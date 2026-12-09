@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Practice Arcade</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="site.css?v=01bcd08006">
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-t"><span class="eyebrow">Electrochemistry · Practice</span><h1>Practice Arcade</h1><p>Games from the whole unit in one place, plus Regents-style questions. These games are for practice and do not give a completion code.</p></div>
+    <div class="hero-art" id="hero"></div>
+  </section>
+  <nav class="jump" aria-label="Jump to"><b>Jump to:</b> <a href="#a0">Crosscutting Challenge</a> <a href="#a1">Oxidation Number Challenge</a> <a href="#a2">Redox Detective</a> <a href="#a3">Half-Reaction Builder</a> <a href="#a4">Will It React?</a> <a href="#a5">Voltaic, Electrolytic or Both?</a> <a href="#lc">Regents Practice</a></nav>
+
+  <section class="lab" id="a0">
+    <div class="lab-h"><span class="tag game">Game</span><h3>Crosscutting Challenge</h3></div>
+    <div id="ccc-host"></div>
+  </section>
+
+  <section class="lab" id="a1">
+    <div class="lab-h"><span class="tag game">Game</span><h3>Oxidation Number Challenge</h3></div>
+    <div id="on-host"></div>
+  </section>
+
+  <section class="lab" id="a2">
+    <div class="lab-h"><span class="tag game">Game</span><h3>Redox Detective</h3></div>
+    <div id="rd-host"></div>
+  </section>
+
+  <section class="lab" id="a3">
+    <div class="lab-h"><span class="tag game">Game</span><h3>Half-Reaction Builder</h3></div>
+    <div id="hg-host"></div>
+  </section>
+
+  <section class="lab" id="a4">
+    <div class="lab-h"><span class="tag game">Game</span><h3>Will It React?</h3></div>
+    <div id="act-host"></div>
+  </section>
+
+  <section class="lab" id="a5">
+    <div class="lab-h"><span class="tag game">Game</span><h3>Voltaic, Electrolytic or Both?</h3></div>
+    <div id="ts-host"></div>
+  </section>
+
+  <div class="part lc" id="lc" data-short="Regents Practice"><div class="pn"><small>Check</small><span>✓</span></div><h2>Regents Practice</h2><p>Your first answer to each question is your score.</p></div>
+  <section class="note lc"><div class="body" id="qs"></div></section>
+</main>
+
+
+<script>window.SITE_MODE="gsites";</script>
+<script src="site.js?v=01bcd08006"></script>
+<script>(function(){
+
+const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
+const EC=A.U14; A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${EC.figOilRig()}</div>`;
+A.CCCChallenge(A.$("#ccc-host"),[{"c": "patterns", "stem": "Mg, Zn and Cu strips are each placed in an acid. Mg bubbles fastest, Zn bubbles slowly and Cu does not react. Which pattern explains this?", "ch": ["The heavier the metal, the faster it reacts.", "All metals react with acids at the same rate.", "Metals with more protons react faster.", "The higher a metal is on the activity series, the more easily it is oxidized."], "a": 3, "ex": "Mg is above Zn, and Cu is below H₂ on the activity series."}, {"c": "cause", "stem": "The salt bridge is removed from an operating zinc–copper voltaic cell. What happens, and why?", "ch": ["The current stops, because charge builds up in each half-cell.", "The current increases, because ions can no longer escape.", "Nothing changes, because electrons still flow through the wire.", "The voltage doubles, because the half-cells are separated."], "a": 0, "ex": "Without ion flow to balance charge, electron flow stops."}, {"c": "energy", "stem": "Which statement describes the energy change in a battery that is powering a flashlight?", "ch": ["Electrical energy is converted to chemical energy.", "Chemical energy is converted to electrical energy.", "Electrical energy is converted to nuclear energy.", "Nuclear energy is converted to electrical energy."], "a": 1, "ex": "A battery in use is a voltaic cell."}, {"c": "energy", "stem": "In Zn + 2Ag⁺ → Zn²⁺ + 2Ag, why are two silver ions needed for each zinc atom?", "ch": ["Zn loses 2 electrons, and each Ag⁺ gains only 1.", "Zn needs two partners to form a compound.", "Silver atoms are lighter than zinc atoms.", "Ag⁺ ions lose electrons to zinc."], "a": 0, "ex": "Electrons lost must equal electrons gained."}, {"c": "systems", "stem": "A spoon is silver-plated in an electrolytic cell. Which part of the system must be connected to the negative terminal of the battery?", "ch": ["the solution", "the spoon", "the silver bar", "the beaker"], "a": 1, "ex": "The object to be plated is the cathode, where Ag⁺ ions are reduced."}, {"c": "stability", "stem": "As a voltaic cell runs, its voltage slowly drops. Which change causes this?", "ch": ["Electrons are destroyed at the cathode.", "The metal electrodes become heavier.", "Product ions build up and reactant ions are used up.", "The wire becomes shorter."], "a": 2, "ex": "As the reaction approaches equilibrium, the driving force decreases."}, {"c": "scale", "stem": "During a reaction, 6.0 moles of electrons are lost by aluminum. How many moles of electrons are gained by the copper(II) ions?", "ch": ["6.0 mol", "12 mol", "3.0 mol", "2.0 mol"], "a": 0, "ex": "Charge is conserved: electrons lost = electrons gained."}, {"c": "structure", "stem": "Why does a sodium atom form Na⁺ when it reacts with chlorine?", "ch": ["It gains a proton from chlorine.", "It shares its electron equally with chlorine.", "It loses its single valence electron, so it is oxidized.", "It gains an electron, so it is reduced."], "a": 2, "ex": "Losing electrons is oxidation."}]);
+EC.OxNum(A.$("#on-host")); EC.RedoxID(A.$("#rd-host")); EC.HalfGame(A.$("#hg-host")); EC.Activity(A.$("#act-host"));
+P.TapSort(A.$("#ts-host"),{prompt:"This describes…",how:"Ask where the energy comes from, and whether a power source is needed.",choices:[["v","a voltaic cell"],["e","an electrolytic cell"],["b","both"]],items:[["converts chemical energy into electrical energy","v","A voltaic cell produces electricity."],["requires an external power source","e","The battery drives a nonspontaneous reaction."],["oxidation occurs at the anode","b","An Ox applies to every cell."],["gold-plating a ring","e","Electroplating uses an electrolytic cell."],["the reaction is spontaneous","v","Voltaic cells use spontaneous reactions."],["reduction occurs at the cathode","b","Red Cat applies to every cell."],["decomposing water into H<sub>2</sub> and O<sub>2</sub>","e","Electrolysis forces a nonspontaneous reaction."],["a phone battery while the phone is in use","v","A battery in use is a voltaic cell."]]});
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which value changes when a Cu atom becomes a Cu<sup>2+</sup> ion?", "choices": ["mass number", "oxidation number", "number of protons", "number of neutrons"], "ans": 2, "explain": "Cu loses two electrons; its oxidation number goes from 0 to +2."}, {"type": "mc", "stem": "What is the oxidation number of manganese in KMnO<sub>4</sub>?", "choices": ["+1", "+4", "+7", "−1"], "ans": 3, "explain": "(+1) + x + 4(−2) = 0, so x = +7."}, {"type": "mc", "stem": "Given the reaction Zn(s) + 2HCl(aq) → ZnCl<sub>2</sub>(aq) + H<sub>2</sub>(g). Which statement correctly describes what occurs?", "choices": ["Atoms of Zn lose electrons and are oxidized.", "Atoms of Zn gain electrons and are reduced.", "There is a net loss of mass.", "There is a net gain of mass."], "ans": 1, "explain": "Zn goes from 0 to +2."}, {"type": "mc", "stem": "In the reaction 2Fe<sup>3+</sup> + S<sup>2−</sup> → 2Fe<sup>2+</sup> + S, the species oxidized is", "choices": ["Fe<sup>3+</sup>", "S<sup>2−</sup>", "Fe<sup>2+</sup>", "S"], "ans": 2, "explain": "S goes from −2 to 0."}, {"type": "mc", "stem": "Which metal will react spontaneously with Ni<sup>2+</sup>(aq)?", "choices": ["Cu", "Ag", "Au", "Zn"], "ans": 4, "explain": "Only Zn is above Ni on the activity series."}, {"type": "mc", "stem": "Which equation represents a reduction half-reaction?", "choices": ["Al → Al<sup>3+</sup> + 3e<sup>−</sup>", "Al<sup>3+</sup> + 3e<sup>−</sup> → Al", "Al + 3e<sup>−</sup> → Al<sup>3+</sup>", "Al<sup>3+</sup> → Al + 3e<sup>−</sup>"], "ans": 2, "explain": "Al³⁺ gains 3 electrons and the charge balances."}, {"type": "mc", "stem": "In a voltaic cell, electrons flow through the external circuit from the", "choices": ["cathode to the anode", "anode to the cathode", "salt bridge to the anode", "salt bridge to the cathode"], "ans": 2, "explain": "Electrons leave the anode, where oxidation occurs."}, {"type": "mc", "stem": "Which statement describes an electrolytic cell?", "choices": ["A spontaneous reaction produces electrical energy.", "Electrical energy drives a nonspontaneous reaction.", "No power source is connected.", "Oxidation occurs at the cathode."], "ans": 2, "explain": "Electrolytic cells need an outside power source."}, {"type": "cr", "stem": "One type of battery uses the reaction Zn(s) + HgO(s) → ZnO(s) + Hg(ℓ). Determine the change in the oxidation number of zinc during the operation of the cell.", "parts": ["Change in oxidation number"], "model": ["from 0 to +2"], "noCredit": "Only “+2” with no starting value."}, {"type": "cr", "stem": "A student places a strip of iron in a solution of copper(II) sulfate, and a reddish-brown coating forms on the iron. Write the balanced half-reaction for the reduction that occurs.", "parts": ["Reduction half-reaction"], "model": ["Cu<sup>2+</sup> + 2e<sup>−</sup> → Cu"], "noCredit": "Electrons on the product side, or a half-reaction for iron."}]);
+
+})();</script>
+<script>AS.U3.addSources("ec-practice");AS.completion(document.querySelector(".wrap"),"ec-practice");AS.chrome("ec-practice");</script>
+</body>
+</html>

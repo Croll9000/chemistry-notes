@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Reduction Potentials</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="site.css?v=01bcd08006">
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-t"><span class="eyebrow">Electrochemistry · 8 · Enrichment</span><h1>Reduction Potentials</h1><p>Standard reduction potentials put a number on how strongly each species attracts electrons. The difference between two of them gives the voltage of a cell.</p>
+    <div class="pe-chips"><span>HS-PS1-4</span><span>SEP: Using Mathematics</span><span>CCC: Energy &amp; Matter</span></div></div>
+    <div class="hero-art" id="hero"></div>
+  </section>
+
+  <div class="part enr" id="p1" data-short="E°"><div class="pn"><small>Part</small><span>1</span></div><h2>Standard Reduction Potentials</h2></div>
+
+  <section class="note enr">
+    <div class="tile"><h2>Standard Reduction Potentials</h2></div>
+    <div class="body">
+      <div class="prose"><p>The activity series ranks metals in order, but it does not say how much more easily zinc is oxidized than copper. To measure this, each half-reaction is connected to a standard hydrogen electrode, which is assigned a potential of exactly 0 V, and the voltage is measured at 25 °C with all ions at 1 M. The result is the <span class="def">standard reduction potential</span>, E°, of that half-reaction.</p>
+<p>Every half-reaction in the table is written as a reduction. <span class="kr">The more positive the E°, the more easily the species is reduced</span>. Ag<sup>+</sup> (+0.80 V) is reduced much more easily than Zn<sup>2+</sup> (−0.76 V). Notice that the table is the activity series turned upside down: the metals at the bottom of the table are the most active.</p>
+<div class="pr-slot" data-fig="0"></div>
+<p>When two half-cells are joined, the half-reaction with the higher E° runs as a reduction, and the other runs backward as an oxidation. Reversing a half-reaction changes the sign of its E°. The <span class="def">standard cell potential</span> is found by adding the two: <span class="kb">E°<sub>cell</sub> = E°<sub>reduction</sub> + E°<sub>oxidation</sub></span>. For silver and copper, (+0.80 V) + (−0.34 V) = +0.46 V. Multiplying a half-reaction by a coefficient to balance electrons does <b>not</b> change its E°. A positive E°<sub>cell</sub> means the reaction is spontaneous.</p></div><!--/prose-->
+<ul>
+        <li><span class="def">Standard Reduction Potential (E°)</span> – measurement in volts of the tendency for a species to be reduced at 25 °C.</li>
+        <li><span class="kr">The more positive the E°, the more easily the species is reduced.</span></li>
+        <li>Reversing a half-reaction (to write it as an oxidation) changes the sign of E°. Multiplying it by a coefficient does not.</li>
+        <li><span class="def">Standard Cell Potential (E°<sub>cell</sub>)</span> – difference in standard reduction potentials between the anode and cathode of an electrochemical cell. Measured in volts.
+          <ul><li><span class="kb">E°<sub>cell</sub> = E°<sub>reduction</sub> + E°<sub>oxidation</sub></span></li><li>E°<sub>cell</sub> &gt; 0: spontaneous.</li></ul></li>
+      </ul>
+      <div class="t7-fig" id="pot-fig"></div>
+      <div id="ex-pot" style="margin-top:12px"></div>
+
+    </div>
+  </section>
+
+  <section class="lab" id="pg">
+    <div class="lab-h"><span class="tag game">Game</span><h3>Cell Potential Challenge</h3></div>
+    <div id="pg-host"></div>
+  </section>
+
+  <div class="part lc" id="lc" data-short="Learning Check"><div class="pn"><small>Check</small><span>✓</span></div><h2>Learning Check</h2></div>
+  <section class="note lc"><div class="body" id="qs"></div></section>
+</main>
+
+
+<script>window.SITE_MODE="gsites";</script>
+<script src="site.js?v=01bcd08006"></script>
+<script>(function(){
+
+const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
+const EC=A.U14;
+A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:8px;max-width:330px">${EC.potTable(["Ag","Cu"])}</div>`;
+A.$("#pot-fig").innerHTML=`<div style="max-width:360px;margin:0 auto">${EC.potTable()}</div>`; EC.PotGame(A.$("#pg-host"));
+S.workedTabs(A.$("#ex-pot"),[{label:"Ag and Cu",...S.wk("Ex: A cell is made from Ag<sup>+</sup>/Ag and Cu<sup>2+</sup>/Cu half-cells. Find E°<sub>cell</sub>.",[["Higher E° is reduced.","Ag<sup>+</sup> + e<sup>−</sup> → Ag &nbsp; E° = +0.80 V (cathode)"],["Reverse the other half and change its sign.","Cu → Cu<sup>2+</sup> + 2e<sup>−</sup> &nbsp; E° = −0.34 V (anode)"],["Multiply silver by 2 to match electrons; E° stays the same.","2Ag<sup>+</sup> + Cu → 2Ag + Cu<sup>2+</sup>"],["Add the potentials.","E°<sub>cell</sub> = 0.80 + (−0.34) = <b>+0.46 V</b> (spontaneous)"]])}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which ion is most easily reduced?", "choices": ["Zn<sup>2+</sup> (E° = −0.76 V)", "Ni<sup>2+</sup> (E° = −0.25 V)", "Cu<sup>2+</sup> (E° = +0.34 V)", "Ag<sup>+</sup> (E° = +0.80 V)"], "ans": 4, "explain": "The most positive E°."}, {"type": "mc", "stem": "What is E°<sub>cell</sub> for Zn(s) + Cu<sup>2+</sup>(aq) → Zn<sup>2+</sup>(aq) + Cu(s)? (Cu<sup>2+</sup>/Cu: +0.34 V; Zn<sup>2+</sup>/Zn: −0.76 V)", "choices": ["−1.10 V", "−0.42 V", "+0.42 V", "+1.10 V"], "ans": 4, "explain": "0.34 + 0.76 = 1.10 V."}, {"type": "mc", "stem": "When the half-reaction Ag<sup>+</sup> + e<sup>−</sup> → Ag (E° = +0.80 V) is multiplied by 2, its E° becomes", "choices": ["+0.40 V", "+0.80 V", "+1.60 V", "−0.80 V"], "ans": 2, "explain": "E° does not depend on the coefficient."}, {"type": "cr", "stem": "A cell is made from Mg<sup>2+</sup>/Mg (E° = −2.37 V) and Ni<sup>2+</sup>/Ni (E° = −0.25 V). Identify the cathode and calculate E°<sub>cell</sub>.", "parts": ["Cathode", "E°<sub>cell</sub>"], "model": ["Ni<sup>2+</sup>/Ni (higher E°)", "(−0.25 V) + (+2.37 V) = +2.12 V"], "noCredit": "Choosing Mg as the cathode, or adding −2.37 without changing its sign."}]);
+
+})();</script>
+<script>AS.U3.addSources("ec-potentials");AS.completion(document.querySelector(".wrap"),"ec-potentials");AS.chrome("ec-potentials");</script>
+</body>
+</html>

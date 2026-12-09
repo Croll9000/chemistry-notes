@@ -68,6 +68,10 @@
     <div id="cs-host"></div>
   </section>
 
+  <section class="lab" id="coll2">
+    <div class="lab-h"><span class="tag game">Game</span><h3>Effective or Not?</h3></div>
+    <div id="coll2-host"></div>
+  </section>
   <section class="lab" id="vocab">
     <div class="lab-h"><span class="tag game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
@@ -87,6 +91,7 @@ const K=A.U10;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${K.figCollide()}</div>`;
 A.$("#col-art").innerHTML=K.figCollide();
 K.Orientation(A.$("#or-host")); K.CollisionSim(A.$("#cs-host"));
+A.X87.Collide(A.$("#coll2-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "The study of reaction rates is called ___.", "a": "kinetics"}, {"s": "The minimum energy needed to start a reaction is the ___.", "a": "activation energy"}, {"s": "A collision that produces a reaction is an ___ collision.", "a": "effective"}, {"s": "Reactants must collide with the proper ___ and enough energy.", "a": "orientation"}]);
 A.QSet(A.$("#qs"),[
 {type:"mc",stem:"According to collision theory, which two conditions must be met for a collision between reactant particles to produce a reaction?",choices:["same mass and same speed", "high pressure and a catalyst", "proper orientation and enough energy", "a solid reactant and a liquid reactant"],ans:3,explain:"An effective collision needs the proper orientation and at least the activation energy."},

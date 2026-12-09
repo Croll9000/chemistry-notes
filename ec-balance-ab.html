@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Balancing Redox in Acid and Base</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="site.css?v=01bcd08006">
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-t"><span class="eyebrow">Electrochemistry · 6 · Enrichment</span><h1>Balancing Redox in Acid and Base</h1><p>Many redox reactions take place in water, where H₂O, H⁺ and OH⁻ can take part. These extra steps balance oxygen, hydrogen and charge.</p>
+    <div class="pe-chips"><span>HS-PS1-7</span><span>SEP: Using Mathematics</span><span>CCC: Energy &amp; Matter</span></div></div>
+    <div class="hero-art" id="hero"></div>
+  </section>
+
+  <div class="part enr" id="p1" data-short="Acid and Base"><div class="pn"><small>Part</small><span>1</span></div><h2>Acidic and Basic Solutions</h2></div>
+
+  <section class="lab" id="bab">
+    <div class="lab-h"><span class="tag game">Game</span><h3>Step-by-Step Balancer</h3></div>
+    <div id="bab-host"></div>
+  </section>
+
+  <section class="note enr">
+    <div class="tile"><h2>Balancing Redox in Acidic and Basic Solutions</h2></div>
+    <div class="body">
+      <div class="prose"><p>The purple permanganate ion, MnO<sub>4</sub><sup>−</sup>, turns colorless as it reacts with iron(II) ions in acid. Writing the half-reaction for manganese shows a problem: MnO<sub>4</sub><sup>−</sup> → Mn<sup>2+</sup> leaves four oxygen atoms with nowhere to go. In water, those oxygen atoms end up in water molecules, and the hydrogen for those molecules comes from H<sup>+</sup> ions in the acidic solution.</p>
+<p>So in acidic solution, oxygen is balanced by adding H<sub>2</sub>O to the side that needs oxygen, and hydrogen is then balanced by adding H<sup>+</sup> to the side that needs hydrogen. Only after the atoms are balanced are electrons added to balance the charge. The manganese half becomes MnO<sub>4</sub><sup>−</sup> + 8H<sup>+</sup> + 5e<sup>−</sup> → Mn<sup>2+</sup> + 4H<sub>2</sub>O.</p>
+<p>A basic solution contains very few H<sup>+</sup> ions, so H<sup>+</sup> should not appear in the final answer. After balancing hydrogen with H<sup>+</sup>, add the same number of OH<sup>−</sup> ions to <b>both</b> sides. Each H<sup>+</sup> and OH<sup>−</sup> on the same side combine into a water molecule, and any extra water molecules on both sides cancel.</p></div><!--/prose-->
+<ul>
+        <li>Steps to balancing redox reactions in acidic or basic solution:
+          <ol style="margin:4px 0;padding-left:22px"><li><b>Write</b> the oxidation and reduction half-reactions.</li><li><b>Balance</b> all elements other than O and H.</li><li><b>Balance O</b> by adding H<sub>2</sub>O to the side that needs oxygen.</li><li><b>Balance H</b> by adding H<sup>+</sup> to the side that needs hydrogen.</li><li><b>In base only:</b> add OH<sup>−</sup> to both sides, equal to the number of H<sup>+</sup>. Combine H<sup>+</sup> + OH<sup>−</sup> into H<sub>2</sub>O.</li><li><b>Balance charge</b> by adding electrons.</li><li><b>Multiply</b> so the electrons lost equal the electrons gained.</li><li><b>Add</b> the halves and cancel like terms (electrons, H<sub>2</sub>O, H<sup>+</sup>, OH<sup>−</sup>).</li></ol></li>
+      </ul>
+      <div id="ex-ab" style="margin-top:12px"></div>
+
+    </div>
+  </section>
+
+  <div class="part lc" id="lc" data-short="Learning Check"><div class="pn"><small>Check</small><span>✓</span></div><h2>Learning Check</h2></div>
+  <section class="note lc"><div class="body" id="qs"></div></section>
+</main>
+
+
+<script>window.SITE_MODE="gsites";</script>
+<script src="site.js?v=01bcd08006"></script>
+<script>(function(){
+
+const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
+const EC=A.U14;
+A.$("#hero").innerHTML=`<div class="ec-final" style="font-size:18px">MnO<sub>4</sub><sup>−</sup> + 8H<sup>+</sup> + 5e<sup>−</sup> → Mn<sup>2+</sup> + 4H<sub>2</sub>O</div>`;
+EC.BalanceAB(A.$("#bab-host"));
+S.workedTabs(A.$("#ex-ab"),[{label:"Acidic",...S.wk("Ex: Balance PbO<sub>2</sub> + I<sub>2</sub> → Pb<sup>2+</sup> + IO<sub>3</sub><sup>−</sup> in acidic solution.",[["Half-reactions.","I<sub>2</sub> → IO<sub>3</sub><sup>−</sup> &nbsp;·&nbsp; PbO<sub>2</sub> → Pb<sup>2+</sup>"],["Balance I, then O with H<sub>2</sub>O.","6H<sub>2</sub>O + I<sub>2</sub> → 2IO<sub>3</sub><sup>−</sup> &nbsp;·&nbsp; PbO<sub>2</sub> → Pb<sup>2+</sup> + 2H<sub>2</sub>O"],["Balance H with H<sup>+</sup>.","6H<sub>2</sub>O + I<sub>2</sub> → 2IO<sub>3</sub><sup>−</sup> + 12H<sup>+</sup> &nbsp;·&nbsp; 4H<sup>+</sup> + PbO<sub>2</sub> → Pb<sup>2+</sup> + 2H<sub>2</sub>O"],["Balance charge with electrons.","… + 10e<sup>−</sup> on the oxidation side; 2e<sup>−</sup> + … on the reduction side"],["Multiply the reduction half by 5, add and cancel.","I<sub>2</sub> + 5PbO<sub>2</sub> + 8H<sup>+</sup> → 2IO<sub>3</sub><sup>−</sup> + 5Pb<sup>2+</sup> + 4H<sub>2</sub>O"]])},{label:"Basic",...S.wk("Ex: Balance Al + OH<sup>−</sup> → AlO<sub>2</sub><sup>−</sup> + H<sub>2</sub> in basic solution.",[["Balance the oxidation half with H<sub>2</sub>O and H<sup>+</sup>.","Al + 2H<sub>2</sub>O → AlO<sub>2</sub><sup>−</sup> + 4H<sup>+</sup>"],["Add 4OH<sup>−</sup> to both sides and combine.","Al + 4OH<sup>−</sup> → AlO<sub>2</sub><sup>−</sup> + 2H<sub>2</sub>O"],["Balance charge.","Al + 4OH<sup>−</sup> → AlO<sub>2</sub><sup>−</sup> + 2H<sub>2</sub>O + 3e<sup>−</sup>"],["The reduction half in base.","2H<sub>2</sub>O + 2e<sup>−</sup> → H<sub>2</sub> + 2OH<sup>−</sup>"],["Multiply by 2 and 3, add and cancel.","2Al + 2H<sub>2</sub>O + 2OH<sup>−</sup> → 2AlO<sub>2</sub><sup>−</sup> + 3H<sub>2</sub>"]])}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "When balancing a redox half-reaction in acidic solution, oxygen atoms are balanced by adding", "choices": ["O<sub>2</sub>", "H<sub>2</sub>O", "H<sup>+</sup>", "OH<sup>−</sup>"], "ans": 2, "explain": "Water supplies oxygen."}, {"type": "mc", "stem": "In the balanced half-reaction MnO<sub>4</sub><sup>−</sup> + 8H<sup>+</sup> + ___e<sup>−</sup> → Mn<sup>2+</sup> + 4H<sub>2</sub>O, how many electrons are needed?", "choices": ["2", "3", "5", "7"], "ans": 3, "explain": "Left charge: −1 + 8 = +7; right: +2. Add 5 electrons."}, {"type": "mc", "stem": "When a redox reaction is balanced in basic solution, OH<sup>−</sup> ions are added to", "choices": ["the reactant side only", "the product side only", "both sides, equal to the number of H<sup>+</sup> ions", "both sides, equal to the number of electrons"], "ans": 3, "explain": "They neutralize the H⁺ to form water."}, {"type": "cr", "stem": "Balance the half-reaction Cr<sub>2</sub>O<sub>7</sub><sup>2−</sup> → Cr<sup>3+</sup> in acidic solution.", "parts": ["Balanced half-reaction"], "model": ["Cr<sub>2</sub>O<sub>7</sub><sup>2−</sup> + 14H<sup>+</sup> + 6e<sup>−</sup> → 2Cr<sup>3+</sup> + 7H<sub>2</sub>O"], "noCredit": "Missing electrons, or atoms balanced but charge not balanced."}]);
+
+})();</script>
+<script>AS.U3.addSources("ec-balance-ab");AS.completion(document.querySelector(".wrap"),"ec-balance-ab");AS.chrome("ec-balance-ab");</script>
+</body>
+</html>

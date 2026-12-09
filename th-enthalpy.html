@@ -66,6 +66,10 @@
     <div id="dh-host"></div>
   </section>
 
+  <section class="lab" id="heat2">
+    <div class="lab-h"><span class="tag game">Game</span><h3>Where Does the Heat Go?</h3></div>
+    <div id="heat2-host"></div>
+  </section>
   <section class="lab" id="vocab">
     <div class="lab-h"><span class="tag game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
@@ -84,6 +88,7 @@ const A=AS, G=A.U8, T=A.U7, S=A.U6, L=A.U0, P=A.U3, INK="#1b2328";
 const K=A.U10, E=A.EQ, TH=A.TH;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${K.peSVG({R:250,P:330,Pr:100,C:300},{marks:false,nums:false}).svg}</div>`;
 TH.SysSurr(A.$("#ss-host")); T.DeltaHGame(A.$("#dh-host"));
+A.X87.HeatFlow(A.$("#heat2-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "Everything outside the system is the ___.", "a": "surroundings"}, {"s": "A system that exchanges energy but not matter is ___.", "a": "closed"}, {"s": "A negative ΔH means the process is ___.", "a": "exothermic"}]);
 A.QSet(A.$("#qs"),[
 {type:"mc",stem:"When ammonium nitrate dissolves in water, the water gets colder. This process is",choices:["exothermic, because heat flows from the surroundings into the system", "endothermic, because heat flows from the system into the surroundings", "endothermic, because heat flows from the surroundings into the system", "exothermic, because heat flows from the system into the surroundings"],ans:3,explain:"The surroundings lose heat to the dissolving salt."},

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Oxidizing and Reducing Agents</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="site.css?v=01bcd08006">
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-t"><span class="eyebrow">Electrochemistry · 4</span><h1>Oxidizing and Reducing Agents</h1><p>In every redox reaction, one reactant causes the other to be oxidized and is itself reduced. That reactant is the oxidizing agent; its partner is the reducing agent.</p>
+    <div class="pe-chips"><span>HS-PS1-2</span><span>SEP: Developing &amp; Using Models</span><span>CCC: Cause &amp; Effect</span></div></div>
+    <div class="hero-art" id="hero"></div>
+  </section>
+
+  <div class="part" id="p1" data-short="Agents"><div class="pn"><small>Part</small><span>1</span></div><h2>Agents</h2></div>
+
+  <section class="note">
+    <div class="tile"><h2>Oxidizing and Reducing Agents</h2></div>
+    <div class="body">
+      <div class="prose"><p class="pr-q">Why is bleach called an oxidizing agent?</p>
+<p>Bleach removes stains and kills bacteria because it is an oxidizing agent: it pulls electrons away from the molecules it touches. Iron, on the other hand, is used in some hand warmers because it gives up electrons to oxygen easily, releasing heat as it rusts. Chemists describe each reactant in a redox reaction by what it does to its partner.</p>
+<p>In the reaction between zinc and copper(II) ions, copper(II) ions take electrons from zinc. By taking them, Cu<sup>2+</sup> causes zinc to be oxidized, so Cu<sup>2+</sup> is the <span class="def">oxidizing agent</span>. Zinc gives its electrons to Cu<sup>2+</sup>, which causes Cu<sup>2+</sup> to be reduced, so zinc is the <span class="def">reducing agent</span>.</p>
+<div class="pr-slot" data-fig="0"></div>
+<p>This can feel backwards at first, so look at it from the electrons’ point of view. <span class="kr">The oxidizing agent is the species that is reduced, and the reducing agent is the species that is oxidized</span>. To find the agents, first find which species was oxidized and which was reduced, then swap the labels. Agents are always reactants, never products.</p></div><!--/prose-->
+<ul>
+        <li><span class="def">Oxidizing Agent</span> – the species that is reduced in a redox reaction, thereby allowing oxidation to occur.</li>
+        <li><span class="def">Reducing Agent</span> – the species that is oxidized in a redox reaction, thereby allowing reduction to occur.</li>
+        <li><span class="kr">Oxidizing agent = species reduced. Reducing agent = species oxidized.</span></li>
+        <li>For example, in Zn + Cu<sup>2+</sup> → Zn<sup>2+</sup> + Cu:
+          <ul><li>Zn is oxidized, so Zn is the reducing agent.</li><li>Cu<sup>2+</sup> is reduced, so Cu<sup>2+</sup> is the oxidizing agent.</li></ul></li>
+      </ul>
+      <div class="t7-fig" id="ag-fig"></div>
+
+    </div>
+  </section>
+
+  <section class="lab" id="rd">
+    <div class="lab-h"><span class="tag game">Game</span><h3>Redox Detective</h3></div>
+    <div id="rd-host"></div>
+  </section>
+
+  <section class="lab" id="vocab">
+    <div class="lab-h"><span class="tag game">Game</span><h3>Words We Need</h3></div>
+    <div id="vc-host"></div>
+  </section>
+
+  <div class="part lc" id="lc" data-short="Learning Check"><div class="pn"><small>Check</small><span>✓</span></div><h2>Learning Check</h2></div>
+  <section class="note lc"><div class="body" id="qs"></div></section>
+</main>
+
+
+<script>window.SITE_MODE="gsites";</script>
+<script src="site.js?v=01bcd08006"></script>
+<script>(function(){
+
+const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
+const EC=A.U14;
+A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${EC.figAgents()}</div>`;
+A.$("#ag-fig").innerHTML=EC.figAgents(); EC.RedoxID(A.$("#rd-host"));
+A.VocabCheck(A.$("#vc-host"),[{"s": "The species that is reduced and causes oxidation is the ___ agent.", "a": "oxidizing"}, {"s": "The species that is oxidized and causes reduction is the ___ agent.", "a": "reducing"}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Given the redox reaction 2Cr(s) + 3Sn<sup>2+</sup>(aq) → 2Cr<sup>3+</sup>(aq) + 3Sn(s). Which species serves as the reducing agent?", "choices": ["Cr", "Sn<sup>2+</sup>", "Cr<sup>3+</sup>", "Sn"], "ans": 1, "explain": "Cr is oxidized (0 → +3), so it is the reducing agent."}, {"type": "mc", "stem": "Given the reaction Zn(s) + Ni<sup>2+</sup>(aq) → Zn<sup>2+</sup>(aq) + Ni(s). Which species is the reducing agent?", "choices": ["Zn", "Ni<sup>2+</sup>", "Zn<sup>2+</sup>", "Ni"], "ans": 1, "explain": "Zinc is oxidized."}, {"type": "mc", "stem": "In the equation Cu(s) + 2Ag<sup>+</sup>(aq) → Cu<sup>2+</sup>(aq) + 2Ag(s), the oxidizing agent is", "choices": ["Cu", "Ag<sup>+</sup>", "Cu<sup>2+</sup>", "Ag"], "ans": 2, "explain": "Ag⁺ is reduced, so it is the oxidizing agent."}, {"type": "mc", "stem": "In the reaction Sn<sup>2+</sup>(aq) + 2Ag<sup>+</sup>(aq) → Sn<sup>4+</sup>(aq) + 2Ag(s), the species reduced is", "choices": ["Sn<sup>2+</sup>", "Ag<sup>+</sup>", "Sn<sup>4+</sup>", "Ag"], "ans": 2, "explain": "Ag⁺ goes from +1 to 0."}, {"type": "mc", "stem": "Given the reaction 2Al(s) + Fe<sub>2</sub>O<sub>3</sub>(s) → Al<sub>2</sub>O<sub>3</sub>(s) + 2Fe(s). Which species undergoes reduction?", "choices": ["Al", "Fe", "Al<sup>3+</sup>", "Fe<sup>3+</sup>"], "ans": 4, "explain": "Iron goes from +3 in Fe₂O₃ to 0."}, {"type": "cr", "stem": "Given the reaction Fe<sub>2</sub>O<sub>3</sub> + 3CO → 2Fe + 3CO<sub>2</sub>. Identify the oxidizing agent and explain your choice in terms of oxidation numbers.", "parts": ["Oxidizing agent", "Explanation"], "model": ["Fe<sub>2</sub>O<sub>3</sub> (Fe<sup>3+</sup>)", "The oxidation number of Fe decreases from +3 to 0, so it is reduced, and the species reduced is the oxidizing agent."], "noCredit": "Naming CO, or naming Fe₂O₃ with no oxidation numbers."}]);
+
+})();</script>
+<script>AS.U3.addSources("ec-agents");AS.completion(document.querySelector(".wrap"),"ec-agents");AS.chrome("ec-agents");</script>
+</body>
+</html>

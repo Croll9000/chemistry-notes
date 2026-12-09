@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Buffer Solutions</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="site.css?v=01bcd08006">
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-t"><span class="eyebrow">Acids and Bases · 14 · Enrichment</span><h1>Buffer Solutions</h1><p>A buffer is a mixture of a weak acid and its conjugate base (or a weak base and its conjugate acid). It holds its pH nearly steady when a strong acid or base is added.</p>
+    <div class="pe-chips"><span>HS-PS1-6</span><span>SEP: Planning &amp; Carrying Out Investigations</span><span>CCC: Stability &amp; Change</span></div></div>
+    <div class="hero-art" id="hero"></div>
+  </section>
+
+  <div class="part enr" id="p1" data-short="Buffers"><div class="pn"><small>Part</small><span>1</span></div><h2>Resisting a Change in pH</h2></div>
+
+  <section class="lab" id="bl">
+    <div class="lab-h"><span class="tag sim">Simulation</span><h3>Buffer or Water?</h3></div>
+    <div id="bl-host"></div>
+  </section>
+
+  <section class="note enr">
+    <div class="tile"><h2>Buffer Solutions</h2></div>
+    <div class="body">
+      <div class="prose"><p class="pr-q">How does blood stay between pH 7.35 and 7.45?</p>
+<p>Your blood is kept between pH 7.35 and 7.45. If it drops below 7.35, a condition called acidosis, the enzymes and proteins in your cells stop working properly, and a pH outside about 6.8 to 7.8 can be fatal. Yet every minute your cells release carbon dioxide, which forms carbonic acid in the blood, and the food you eat adds acids and bases of its own. Blood stays in its narrow range because it is buffered.</p>
+<p>A <span class="def">buffer</span> is a solution containing a weak acid or base along with its conjugate, whose pH will change only slightly in response to the addition of a strong acid or base. As you saw in the simulation, the same few milliliters of HCl dropped the pH of pure water by more than four units but barely moved the pH of the acetic acid–acetate buffer. In blood, the buffer is carbonic acid (H<sub>2</sub>CO<sub>3</sub>) and its conjugate base, the hydrogen carbonate ion (HCO<sub>3</sub><sup>−</sup>).</p>
+<div class="pr-slot" data-fig="0"></div>
+<p>The two parts of a buffer each handle one kind of threat. Consider a buffer of ammonia and ammonium ions. <span class="kr">When a strong acid is added, the weak base of the buffer accepts many of the H<sup>+</sup> ions produced</span>, so NH<sub>3</sub> + H<sup>+</sup> → NH<sub>4</sub><sup>+</sup>, and the added H<sup>+</sup> has little effect on the pH. <span class="kb">When a strong base is added, the weak acid of the buffer donates H<sup>+</sup> ions to neutralize the OH<sup>−</sup> ions</span>, so NH<sub>4</sub><sup>+</sup> + OH<sup>−</sup> → NH<sub>3</sub> + H<sub>2</sub>O. Either way, the added ion is used up and replaced by more of a weak acid or weak base, which barely ionizes. A buffer is not unlimited, however. Once one of its two parts has been used up, it can no longer absorb that kind of addition, and the pH changes sharply. The amount of acid or base a buffer can absorb is called its buffer capacity.</p></div><!--/prose-->
+<ul>
+        <li><span class="def">Buffer</span> – a solution containing a weak acid or base along with its conjugate, whose pH changes only slightly in response to the addition of a strong acid or base.
+          <ul><li>Examples: CH<sub>3</sub>COOH and CH<sub>3</sub>COO<sup>−</sup>; NH<sub>3</sub> and NH<sub>4</sub><sup>+</sup>; H<sub>2</sub>CO<sub>3</sub> and HCO<sub>3</sub><sup>−</sup> (blood).</li></ul></li>
+        <li><span class="kr">Added strong acid: the weak base of the buffer accepts the H<sup>+</sup>.</span> NH<sub>3</sub> + H<sup>+</sup> → NH<sub>4</sub><sup>+</sup></li>
+        <li><span class="kb">Added strong base: the weak acid of the buffer donates H<sup>+</sup> to neutralize the OH<sup>−</sup>.</span> NH<sub>4</sub><sup>+</sup> + OH<sup>−</sup> → NH<sub>3</sub> + H<sub>2</sub>O</li>
+        <li>A buffer stops working once one of its two parts is used up (its buffer capacity is exceeded).</li>
+      </ul>
+      <div class="t7-fig" id="buf-art"></div>
+
+    </div>
+  </section>
+
+  <div class="part enr" id="p2" data-short="Buffer pH"><div class="pn"><small>Part</small><span>2</span></div><h2>The pH of a Buffer</h2></div>
+
+  <section class="note enr">
+    <div class="tile"><h2>Calculating the pH of a Buffer</h2></div>
+    <div class="body">
+      <div class="prose"><p>The pH of a buffer can be found with the same ICE table method used for a weak acid, with one difference: the conjugate base is already present at the start. If a strong acid or base is added to a buffer, it can be assumed that the addition shifts the equilibrium completely to the side opposite the addition. That is, an added strong acid is used up converting the weak base into the weak acid, so the concentration of the strong acid is subtracted from the initial concentration of the weak base and added to the initial concentration of the weak acid. The opposite is true for an added strong base.</p>
+<p>Consider a buffer made from 0.60 mol of acetic acid and 0.55 mol of acetate dissolved in 1.0 L of water. Before anything is added, solving the K<sub>a</sub> expression gives [H<sup>+</sup>] = 2.0 × 10<sup>−5</sup> M and a pH of 4.71. After 0.020 mol of HCl is added, the acid becomes 0.62 M and the acetate 0.53 M, and the pH falls only to 4.68. The same 0.020 mol of HCl added to 1.0 L of pure water would drop the pH from 7.00 to 1.70. <span class="kg">The buffer limited the change to 0.03 pH units instead of more than 5</span>.</p></div><!--/prose-->
+<ul>
+        <li>Steps to finding the pH of a buffer after a strong acid or base is added:
+          <ol style="margin:4px 0;padding-left:22px"><li><b>Write down the balanced equation</b> for the weak acid’s dissociation.</li><li><b>Create an ICE table</b> with the initial concentrations of the weak acid and its conjugate base.</li><li><b>Shift completely for the addition.</b> Added strong acid: subtract it from the base and add it to the weak acid. Added strong base: do the opposite.</li><li><b>Treat the change as x</b>, insert the equilibrium values into the K<sub>a</sub> expression and solve for x = [H<sup>+</sup>].</li><li><b>Find the pH</b> with pH = −log[H<sup>+</sup>].</li></ol></li>
+        <li><span class="kg">A buffer limits the change in pH</span>: 0.020 mol HCl moves the buffer above from pH 4.71 to 4.68, but would move pure water from 7.00 to 1.70.</li>
+      </ul>
+      <div id="ex1" style="margin-top:12px"></div>
+
+    </div>
+  </section>
+
+  <section class="lab" id="vocab">
+    <div class="lab-h"><span class="tag game">Game</span><h3>Words We Need</h3></div>
+    <div id="vc-host"></div>
+  </section>
+
+  <div class="part lc" id="lc" data-short="Learning Check"><div class="pn"><small>Check</small><span>✓</span></div><h2>Learning Check</h2></div>
+  <section class="note lc"><div class="body" id="qs"></div></section>
+</main>
+
+
+<script>window.SITE_MODE="gsites";</script>
+<script src="site.js?v=01bcd08006"></script>
+<script>(function(){
+
+const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
+A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${AC.figBuffer()}</div>`;
+A.$("#buf-art").innerHTML=AC.figBuffer(); AC.BufferLab(A.$("#bl-host"));
+S.workedTabs(A.$("#ex1"),[{label:"Buffer pH",enr:true,...S.wk("Ex: A buffer is made from 0.60 mol of acetic acid and 0.55 mol of acetate in 1.0 L of solution (K<sub>a</sub> = 1.8 × 10⁻⁵). What is its pH?",[["Write down the balanced equation.","CH₃COOH ⇌ H⁺ + CH₃COO⁻"],["Create an ICE table.","Initial: 0.60 M, 0, 0.55 M. Change: −x, +x, +x. Equilibrium: 0.60 − x, x, 0.55 + x"],["Insert into the K<sub>a</sub> expression.","1.8 × 10⁻⁵ = <span class='wf'><span>(x)(0.55 + x)</span><span>0.60 − x</span></span> ≈ <span class='wf'><span>0.55x</span><span>0.60</span></span>"],["Solve for x.","x = [H⁺] = 2.0 × 10⁻⁵ M"],["Find the pH.","pH = −log(2.0 × 10⁻⁵) = 4.71"]])},
+{label:"After adding HCl",enr:true,...S.wk("Ex: 0.020 mol of HCl is added to the buffer above. What is the new pH?",[["Write down the balanced equation.","CH₃COOH ⇌ H⁺ + CH₃COO⁻"],["Shift completely for the added acid.","CH₃COOH: 0.60 + 0.020 = 0.62 M; CH₃COO⁻: 0.55 − 0.020 = 0.53 M"],["Create an ICE table.","Initial: 0.62 M, 0, 0.53 M. Change: −x, +x, +x. Equilibrium: 0.62 − x, x, 0.53 + x"],["Insert and solve for x.","1.8 × 10⁻⁵ = <span class='wf'><span>0.53x</span><span>0.62</span></span>, so x = 2.1 × 10⁻⁵ M"],["Find the pH.","pH = −log(2.1 × 10⁻⁵) = 4.68"]])}]);
+A.VocabCheck(A.$("#vc-host"),[{"s": "A solution that resists a change in pH is a ___.", "a": "buffer"}, {"s": "A buffer contains a weak acid and its conjugate ___.", "a": "base"}, {"s": "The amount of acid or base a buffer can absorb is its buffer ___.", "a": "capacity"}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which pair of substances can form a buffer?", "choices": ["HCl and NaCl", "CH<sub>3</sub>COOH and CH<sub>3</sub>COONa", "NaOH and NaCl", "HNO<sub>3</sub> and KOH"], "ans": 2, "explain": "A weak acid and its conjugate base (as a salt)."}, {"type": "mc", "stem": "When a small amount of HCl is added to an NH<sub>3</sub>/NH<sub>4</sub><sup>+</sup> buffer, the added H<sup>+</sup> ions react with", "choices": ["NH<sub>4</sub><sup>+</sup>", "NH<sub>3</sub>", "Cl<sup>−</sup>", "H<sub>2</sub>O"], "ans": 2, "explain": "The weak base accepts the H⁺."}, {"type": "mc", "stem": "Which statement describes a buffer solution?", "choices": ["Its pH never changes.", "Its pH changes only slightly when a small amount of strong acid or base is added.", "It contains only a strong acid.", "It always has a pH of 7."], "ans": 2, "explain": "Buffers resist, but do not stop, changes in pH."}, {"type": "mc", "stem": "Which buffer keeps the pH of human blood between 7.35 and 7.45?", "choices": ["HCl / Cl<sup>−</sup>", "H<sub>2</sub>CO<sub>3</sub> / HCO<sub>3</sub><sup>−</sup>", "NaOH / Na<sup>+</sup>", "H<sub>2</sub>SO<sub>4</sub> / HSO<sub>4</sub><sup>−</sup>"], "ans": 2, "explain": "Carbonic acid and hydrogen carbonate."}, {"type": "cr", "stem": "A buffer contains CH<sub>3</sub>COOH and CH<sub>3</sub>COO<sup>−</sup>. Write the equation for the reaction that occurs when a small amount of OH<sup>−</sup> is added, and explain why the pH changes only slightly.", "parts": ["Equation and explanation"], "model": ["CH<sub>3</sub>COOH + OH<sup>−</sup> → CH<sub>3</sub>COO<sup>−</sup> + H<sub>2</sub>O. The added OH<sup>−</sup> is used up by the weak acid, so it cannot build up and raise the pH much."], "noCredit": "An equation with no explanation, or an explanation that the buffer “absorbs” the base with no reaction shown."}]);
+
+})();</script>
+<script>AS.U3.addSources("ab-buffers");AS.completion(document.querySelector(".wrap"),"ab-buffers");AS.chrome("ab-buffers");</script>
+</body>
+</html>

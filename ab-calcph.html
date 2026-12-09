@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Calculating pH</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="site.css?v=01bcd08006">
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-t"><span class="eyebrow">Acids and Bases · 10 · Enrichment</span><h1>Calculating pH</h1><p>pH is the negative logarithm of the hydrogen ion concentration. With pH = −log[H⁺], any concentration can be turned into a pH and back again.</p>
+    <div class="pe-chips"><span>HS-PS1-2</span><span>SEP: Using Mathematics &amp; Computational Thinking</span><span>CCC: Scale, Proportion &amp; Quantity</span></div></div>
+    <div class="hero-art" id="hero"></div>
+  </section>
+
+  <div class="part enr" id="p1" data-short="pH = −log[H⁺]"><div class="pn"><small>Part</small><span>1</span></div><h2>pH = −log[H⁺]</h2></div>
+
+  <section class="note enr">
+    <div class="tile"><h2>Calculating pH</h2></div>
+    <div class="body">
+      <div class="prose"><p class="pr-q">Why is pH written as a small positive number?</p>
+<p>The concentrations of H<sup>+</sup> in everyday solutions span an enormous range, from about 1 M in battery acid to 0.00000000000001 M in a strong drain cleaner. Writing numbers like these is clumsy, and in 1909 the Danish chemist Søren Sørensen, who was studying enzymes at the Carlsberg brewery laboratory, proposed a shortcut. Instead of the concentration itself, he used the power of 10 it contained, with the sign changed so that the result is a positive number.</p>
+<p>The pH value of a solution is equal to the negative log of the concentration of H<sup>+</sup>, written in square brackets, which mean “concentration in moles per liter”:</p>
+<div class="pr-slot" data-fig="0"></div>
+<p>Recall that the log of a number is the power to which 10 must be raised to give that number, so log(10<sup>−3</sup>) = −3. A solution with [H<sup>+</sup>] = 1 × 10<sup>−3</sup> M therefore has a pH of 3, and each time the concentration of H<sup>+</sup> falls by a factor of 10, the pH rises by exactly 1. This is the reason the pH scale is logarithmic. When the concentration is not an exact power of 10, the pH falls between two whole numbers. For example, [H<sup>+</sup>] = 3.2 × 10<sup>−4</sup> M gives pH = −log(3.2 × 10<sup>−4</sup>) = 3.49. The calculation also runs in reverse: <span class="kr">[H<sup>+</sup>] = 10<sup>−pH</sup></span>, so a solution with a pH of 5.0 has [H<sup>+</sup>] = 1 × 10<sup>−5</sup> M.</p>
+<p>Sometimes the concentration of H<sup>+</sup> is not given and must be found first, using the molarity formula from the Solutions unit. Since a strong acid such as HCl dissociates completely, every mole of HCl dissolved produces one mole of H<sup>+</sup>, so the molarity of the acid is also the molarity of H<sup>+</sup>.</p></div><!--/prose-->
+<ul>
+        <li>pH is the negative log of the concentration of H<sup>+</sup>:</li>
+      </ul>
+<div class="center"><div class="fbox"><span>pH</span><span>=</span><span>−log[H<sup>+</sup>]</span></div><div class="mathbox" style="font-size:16px"><span>pH – pH (no unit)</span><span>[H<sup>+</sup>] – concentration of H<sup>+</sup> (M)</span></div></div>      <ul>
+        <li><span class="kr">[H<sup>+</sup>] = 10<sup>−pH</sup></span>. When [H<sup>+</sup>] = 1 × 10<sup>−n</sup> M, the pH is n.</li>
+        <li>Steps to solving pH problems:
+          <ol style="margin:4px 0;padding-left:22px"><li><b>Write down the given information.</b></li><li><b>Choose the correct formula.</b></li><li><b>Make sure the units are correct.</b> Concentration must be in M (mol/L).</li><li><b>Solve for the molarity of H<sup>+</sup></b> if necessary, using M = n/V.</li><li><b>Solve the equation algebraically.</b> Round pH to two decimal places.</li></ol></li>
+      </ul>
+      <div id="ex1" style="margin-top:12px"></div>
+
+    </div>
+  </section>
+
+  <section class="lab" id="pc">
+    <div class="lab-h"><span class="tag game">Game</span><h3>pH Calculator Challenge</h3></div>
+    <div id="pc-host"></div>
+  </section>
+
+  <section class="lab" id="vocab">
+    <div class="lab-h"><span class="tag game">Game</span><h3>Words We Need</h3></div>
+    <div id="vc-host"></div>
+  </section>
+
+  <div class="part lc" id="lc" data-short="Learning Check"><div class="pn"><small>Check</small><span>✓</span></div><h2>Learning Check</h2></div>
+  <section class="note lc"><div class="body" id="qs"></div></section>
+</main>
+
+
+<script>window.SITE_MODE="gsites";</script>
+<script src="site.js?v=01bcd08006"></script>
+<script>(function(){
+
+const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
+A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${AC.figPH()}</div>`;
+S.workedTabs(A.$("#ex1"),[{label:"From [H⁺]",...S.wk("Ex: What is the pH of a solution in which [H⁺] = 3.2 × 10⁻⁴ M?",[["Write down the given information.","[H⁺] = 3.2 × 10⁻⁴ M, pH = ?"],["Choose the correct formula.","pH = −log[H⁺]"],["Make sure the units are correct.","[H⁺] is in M."],["Solve the equation.","pH = −log(3.2 × 10⁻⁴) = 3.49"]])},
+{label:"From moles",...S.wk("Ex: What is the pH of a solution containing 0.0015 moles of H⁺ dissolved in 0.50 L of solution?",[["Write down the given information.","n = 0.0015 mol H⁺, V = 0.50 L, pH = ?"],["Choose the correct formulas.","M = <span class='wf'><span>n</span><span>V</span></span> and pH = −log[H⁺]"],["Solve for the molarity of H⁺.","M = <span class='wf'><span>0.0015 mol</span><span>0.50 L</span></span> = 0.0030 M"],["Solve the equation.","pH = −log(0.0030) = 2.52"]])},
+{label:"Find [H⁺]",...S.wk("Ex: A sample of rain has a pH of 4.3. What is its concentration of H⁺?",[["Write down the given information.","pH = 4.3, [H⁺] = ?"],["Choose the correct formula.","pH = −log[H⁺], so [H⁺] = 10⁻ᵖᴴ"],["Solve the equation.","[H⁺] = 10⁻⁴·³ = 5.0 × 10⁻⁵ M"]])}]);
+AC.PHCalc(A.$("#pc-host"),{kinds:["pH","mol","H"]});
+A.VocabCheck(A.$("#vc-host"),[{"s": "pH equals the negative ___ of the concentration of H⁺.", "a": "log"}, {"s": "Square brackets around a formula mean its ___ in mol/L.", "a": "concentration"}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "What is the pH of a solution with a hydrogen ion concentration of 1 × 10<sup>−4</sup> M?", "choices": ["1", "4", "10", "−4"], "ans": 2, "explain": "pH = −log(10⁻⁴) = 4."}, {"type": "mc", "stem": "A solution has a pH of 9. What is its hydrogen ion concentration?", "choices": ["1 × 10<sup>−9</sup> M", "1 × 10<sup>−5</sup> M", "9 M", "1 × 10<sup>9</sup> M"], "ans": 1, "explain": "[H⁺] = 10⁻⁹ M."}, {"type": "mc", "stem": "What is the pH of 0.010 M HCl(aq)?", "choices": ["0.010", "1", "2", "12"], "ans": 3, "explain": "HCl is strong, so [H⁺] = 0.010 M = 10⁻² M and pH = 2."}, {"type": "mc", "stem": "Which [H<sup>+</sup>] corresponds to a pH between 3 and 4?", "choices": ["2.5 × 10<sup>−2</sup> M", "2.5 × 10<sup>−3</sup> M", "2.5 × 10<sup>−4</sup> M", "2.5 × 10<sup>−5</sup> M"], "ans": 3, "explain": "2.5 × 10⁻⁴ is between 10⁻⁴ and 10⁻³, so pH = 3.60."}, {"type": "cr", "stem": "Calculate the pH of a solution that contains 0.0025 mol of HCl dissolved in 0.25 L of solution. Show your work.", "parts": ["Work and pH"], "model": ["[H<sup>+</sup>] = 0.0025 mol ÷ 0.25 L = 0.010 M; pH = −log(0.010) = 2.0"], "noCredit": "A pH without first finding the molarity of H⁺."}]);
+
+})();</script>
+<script>AS.U3.addSources("ab-calcph");AS.completion(document.querySelector(".wrap"),"ab-calcph");AS.chrome("ab-calcph");</script>
+</body>
+</html>

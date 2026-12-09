@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Half-Reactions</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="site.css?v=01bcd08006">
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-t"><span class="eyebrow">Electrochemistry · 3</span><h1>Half-Reactions</h1><p>A redox reaction can be split into two half-reactions, one for the oxidation and one for the reduction. Electrons appear in each half-reaction to show where they go.</p>
+    <div class="pe-chips"><span>HS-PS1-7</span><span>SEP: Developing &amp; Using Models</span><span>CCC: Energy &amp; Matter</span></div></div>
+    <div class="hero-art" id="hero"></div>
+  </section>
+
+  <div class="part" id="p1" data-short="Half-Reactions"><div class="pn"><small>Part</small><span>1</span></div><h2>Writing Half-Reactions</h2></div>
+
+  <section class="note">
+    <div class="tile"><h2>Half-Reactions</h2></div>
+    <div class="body">
+      <div class="prose"><p>When zinc metal is placed in a solution of copper(II) ions, the zinc slowly dissolves and a dark coating of copper metal forms on it. The overall equation is Zn + Cu<sup>2+</sup> → Zn<sup>2+</sup> + Cu, but it hides the electrons that moved from zinc to copper. To show them, the reaction can be split into two parts, each showing only what happens to one species.</p>
+<p>A <span class="def">half-reaction</span> shows only the oxidation or only the reduction part of a redox reaction. The zinc atom loses two electrons, so the electrons are written as a product of the oxidation half-reaction. Each copper(II) ion gains two electrons, so they are written as a reactant of the reduction half-reaction:</p>
+<p class="pr-eq">Oxidation: Zn → Zn<sup>2+</sup> + 2e<sup>−</sup><br>Reduction: Cu<sup>2+</sup> + 2e<sup>−</sup> → Cu</p>
+<p>Both half-reactions are balanced for charge as well as atoms. In the oxidation half, the left side has a charge of 0 and the right side has +2 + 2(−1) = 0. This leads to a simple rule: <span class="kr">in an oxidation half-reaction the electrons are on the product side, and in a reduction half-reaction they are on the reactant side</span>. Adding the two half-reactions and canceling the electrons, which now appear on both sides, gives back the overall equation.</p></div><!--/prose-->
+<ul>
+        <li><span class="def">Half-Reaction</span> – reaction which isolates the oxidation or reduction component of a redox reaction. The sum of the oxidation and reduction half-reactions yields the overall redox reaction.</li>
+        <li><span class="kr">Oxidation half-reaction: electrons are products. Reduction half-reaction: electrons are reactants.</span>
+          <ul><li>Oxidation: Zn → Zn<sup>2+</sup> + 2e<sup>−</sup></li><li>Reduction: Cu<sup>2+</sup> + 2e<sup>−</sup> → Cu</li></ul></li>
+        <li>Each half-reaction must be balanced for atoms <b>and</b> charge.</li>
+        <li>Steps to writing half-reactions:
+          <ol style="margin:4px 0;padding-left:22px"><li><b>Assign oxidation numbers</b> and find the oxidized and reduced species.</li><li><b>Write each half-reaction</b> using only the element that changes (keep the subscript of a diatomic element).</li><li><b>Add electrons</b> to balance the charge: to the products of the oxidation half and the reactants of the reduction half.</li></ol></li>
+      </ul>
+      <div id="ex-half" style="margin-top:12px"></div>
+
+    </div>
+  </section>
+
+  <section class="lab" id="hs">
+    <div class="lab-h"><span class="tag game">Game</span><h3>Which Half-Reaction?</h3></div>
+    <div id="ts-host"></div>
+  </section>
+
+  <section class="lab" id="hg">
+    <div class="lab-h"><span class="tag game">Game</span><h3>Half-Reaction Builder</h3></div>
+    <div id="hg-host"></div>
+  </section>
+
+  <section class="lab" id="vocab">
+    <div class="lab-h"><span class="tag game">Game</span><h3>Words We Need</h3></div>
+    <div id="vc-host"></div>
+  </section>
+
+  <div class="part lc" id="lc" data-short="Learning Check"><div class="pn"><small>Check</small><span>✓</span></div><h2>Learning Check</h2></div>
+  <section class="note lc"><div class="body" id="qs"></div></section>
+</main>
+
+
+<script>window.SITE_MODE="gsites";</script>
+<script src="site.js?v=01bcd08006"></script>
+<script>(function(){
+
+const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
+const EC=A.U14;
+A.$("#hero").innerHTML=`<div class="ec-halves" style="background:#fff;border-radius:10px;padding:10px"><div class="ec-half"><small>Oxidation</small><div class="ec-hr">Zn → Zn<sup>2+</sup> + <span class="ec-e">2e<sup>−</sup></span></div></div><div class="ec-half"><small>Reduction</small><div class="ec-hr">Cu<sup>2+</sup> + <span class="ec-e">2e<sup>−</sup></span> → Cu</div></div></div>`;
+S.workedTabs(A.$("#ex-half"),[{label:"Single replacement",...S.wk("Ex: Write the half-reactions for 2NaBr + Cl<sub>2</sub> → 2NaCl + Br<sub>2</sub>.",[["Assign oxidation numbers.","Br: −1 → 0 (oxidized). Cl: 0 → −1 (reduced). Na stays +1."],["Write the oxidation half. Keep Br<sub>2</sub> diatomic.","2Br<sup>−</sup> → Br<sub>2</sub> + 2e<sup>−</sup>"],["Write the reduction half.","Cl<sub>2</sub> + 2e<sup>−</sup> → 2Cl<sup>−</sup>"]])},{label:"Ions",...S.wk("Ex: Write the half-reactions for 2Fe<sup>3+</sup> + S<sup>2−</sup> → 2Fe<sup>2+</sup> + S.",[["Find the changes.","Fe: +3 → +2 (reduced). S: −2 → 0 (oxidized)."],["Oxidation half.","S<sup>2−</sup> → S + 2e<sup>−</sup>"],["Reduction half (for one Fe).","Fe<sup>3+</sup> + e<sup>−</sup> → Fe<sup>2+</sup>"]])}]);
+P.TapSort(A.$("#ts-host"),{prompt:"This half-reaction is…",how:"Check where the electrons are and whether the charge balances. A correct half-reaction has the same total charge on both sides.",choices:[["o","a correct oxidation"],["r","a correct reduction"],["x","written incorrectly"]],items:[
+["Zn → Zn<sup>2+</sup> + 2e<sup>−</sup>","o","Electrons are products and the charge balances (0 = +2 − 2)."],["Fe<sup>3+</sup> + 3e<sup>−</sup> → Fe","r","Electrons are reactants and the charge balances."],["Fe + 3e<sup>−</sup> → Fe<sup>3+</sup>","x","Left: −3. Right: +3. The charge does not balance."],["Sn<sup>2+</sup> → Sn<sup>4+</sup> + 2e<sup>−</sup>","o","+2 = +4 − 2. Sn²⁺ loses electrons."],
+["Mn<sup>7+</sup> + 3e<sup>−</sup> → Mn<sup>4+</sup>","r","+7 − 3 = +4. Mn gains electrons."],["S<sup>2−</sup> + 2e<sup>−</sup> → S","x","Left: −4. Right: 0. The electrons belong on the product side."],["Cd + 2e<sup>−</sup> → Cd<sup>2+</sup>","x","Left: −2. Right: +2. Cd loses electrons, so they are products."],["Ag<sup>+</sup> + e<sup>−</sup> → Ag","r","+1 − 1 = 0."]]});
+EC.HalfGame(A.$("#hg-host"));
+A.VocabCheck(A.$("#vc-host"),[{"s": "A reaction that shows only the oxidation or only the reduction part of a redox reaction is a ___.", "a": "half-reaction"}, {"s": "In an oxidation half-reaction, the electrons are on the ___ side.", "a": "product"}, {"s": "In a reduction half-reaction, the electrons are on the ___ side.", "a": "reactant"}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which half-reaction correctly represents reduction?", "choices": ["S<sup>2−</sup> + 2e<sup>−</sup> → S", "S<sup>2−</sup> → S + 2e<sup>−</sup>", "Mn<sup>7+</sup> + 3e<sup>−</sup> → Mn<sup>4+</sup>", "Mn<sup>7+</sup> → Mn<sup>4+</sup> + 3e<sup>−</sup>"], "ans": 3, "explain": "Mn⁷⁺ gains 3 electrons and the charge balances."}, {"type": "mc", "stem": "Given the balanced ionic equation Zn(s) + Cu<sup>2+</sup>(aq) → Zn<sup>2+</sup>(aq) + Cu(s). Which equation represents the oxidation half-reaction?", "choices": ["Zn(s) + 2e<sup>−</sup> → Zn<sup>2+</sup>(aq)", "Zn(s) → Zn<sup>2+</sup>(aq) + 2e<sup>−</sup>", "Cu<sup>2+</sup>(aq) → Cu(s) + 2e<sup>−</sup>", "Cu<sup>2+</sup>(aq) + 2e<sup>−</sup> → Cu(s)"], "ans": 2, "explain": "Zinc loses two electrons."}, {"type": "mc", "stem": "Which equation represents a reduction half-reaction?", "choices": ["Fe → Fe<sup>3+</sup> + 3e<sup>−</sup>", "Fe + 3e<sup>−</sup> → Fe<sup>3+</sup>", "Fe<sup>3+</sup> → Fe + 3e<sup>−</sup>", "Fe<sup>3+</sup> + 3e<sup>−</sup> → Fe"], "ans": 4, "explain": "Fe³⁺ gains 3 electrons."}, {"type": "mc", "stem": "Which half-reaction correctly represents oxidation?", "choices": ["Sn<sup>2+</sup> + 2e<sup>−</sup> → Sn", "Sn<sup>4+</sup> + 2e<sup>−</sup> → Sn<sup>2+</sup>", "Sn<sup>2+</sup> → Sn + 2e<sup>−</sup>", "Sn<sup>2+</sup> → Sn<sup>4+</sup> + 2e<sup>−</sup>"], "ans": 4, "explain": "Sn²⁺ loses 2 electrons; charge balances."}, {"type": "cr", "stem": "Given the reaction Cd + NiO<sub>2</sub> + 2H<sub>2</sub>O → Cd(OH)<sub>2</sub> + Ni(OH)<sub>2</sub>. Write the half-reaction for the oxidation that occurs.", "parts": ["Oxidation half-reaction"], "model": ["Cd → Cd<sup>2+</sup> + 2e<sup>−</sup>"], "noCredit": "Electrons on the reactant side, or a half-reaction for nickel."}]);
+
+})();</script>
+<script>AS.U3.addSources("ec-half");AS.completion(document.querySelector(".wrap"),"ec-half");AS.chrome("ec-half");</script>
+</body>
+</html>

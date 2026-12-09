@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>The Activity Series</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="site.css?v=01bcd08006">
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-t"><span class="eyebrow">Electrochemistry · 7</span><h1>The Activity Series</h1><p>Some metals give up electrons more easily than others. The activity series ranks them, which makes it possible to predict which redox reactions will happen.</p>
+    <div class="pe-chips"><span>HS-PS1-2</span><span>SEP: Analyzing &amp; Interpreting Data</span><span>CCC: Patterns</span></div></div>
+    <div class="hero-art" id="hero"></div>
+  </section>
+
+  <div class="part" id="p1" data-short="Activity Series"><div class="pn"><small>Part</small><span>1</span></div><h2>Predicting Redox Reactions</h2></div>
+
+  <section class="lab" id="act">
+    <div class="lab-h"><span class="tag game">Lab</span><h3>Will It React?</h3></div>
+    <div id="act-host"></div>
+  </section>
+
+  <section class="note">
+    <div class="tile"><h2>The Activity Series</h2></div>
+    <div class="body">
+      <div class="prose"><p class="pr-q">Why does zinc react with copper ions, but copper does not react with zinc ions?</p>
+<p>A strip of zinc placed in blue copper(II) sulfate solution quickly darkens with a coating of copper, and the blue color fades. A strip of copper placed in zinc sulfate solution, however, stays shiny no matter how long it sits. Zinc gives its electrons to copper(II) ions, but copper will not give its electrons to zinc ions.</p>
+<p>Metals can be ranked by how easily they lose electrons. This ranking is known as the <span class="def">activity series</span>. <span class="kr">A metal higher on the activity series is more easily oxidized, so it will give electrons to the ions of any metal below it</span>. Zinc is above copper, so Zn + Cu<sup>2+</sup> reacts. Copper is below zinc, so Cu + Zn<sup>2+</sup> does not react. Hydrogen is included in the list as a reference point: metals above H<sub>2</sub> react with acids to release hydrogen gas, while metals below it, such as copper, silver and gold, do not.</p>
+<div class="pr-slot" data-fig="0"></div>
+<p>Nonmetals are ranked the same way, but in the opposite sense. Nonmetals gain electrons, so <span class="kb">a nonmetal higher on the list is more easily reduced</span>. Fluorine is the most active nonmetal. Chlorine is above bromine, so chlorine gas takes electrons from bromide ions: Cl<sub>2</sub> + 2Br<sup>−</sup> → 2Cl<sup>−</sup> + Br<sub>2</sub>. Iodine is below bromine, so I<sub>2</sub> cannot take electrons from Br<sup>−</sup>.</p></div><!--/prose-->
+<ul>
+        <li><span class="def">Activity Series</span> – a list of elements ranked by how easily they are oxidized (metals) or reduced (nonmetals).</li>
+        <li><span class="kr">Metals higher on the list are more easily oxidized.</span>
+          <ul><li>A metal reacts with the ions of any metal below it.</li><li>Metals above H<sub>2</sub> react with acids to produce hydrogen gas.</li></ul></li>
+        <li><span class="kb">Nonmetals higher on the list are more easily reduced.</span>
+          <ul><li>A halogen reacts with the ions of any halogen below it.</li></ul></li>
+        <li>The ion of a metal low on the list (such as Ag<sup>+</sup> or Au<sup>3+</sup>) is the most easily reduced.</li>
+      </ul>
+      <div class="t7-fig" id="act-fig"></div>
+
+    </div>
+  </section>
+
+  <section class="lab" id="mr">
+    <div class="lab-h"><span class="tag game">Game</span><h3>Most Easily Oxidized?</h3></div>
+    <div id="ts-host"></div>
+  </section>
+
+  <section class="lab" id="vocab">
+    <div class="lab-h"><span class="tag game">Game</span><h3>Words We Need</h3></div>
+    <div id="vc-host"></div>
+  </section>
+
+  <div class="part lc" id="lc" data-short="Learning Check"><div class="pn"><small>Check</small><span>✓</span></div><h2>Learning Check</h2></div>
+  <section class="note lc"><div class="body" id="qs"></div></section>
+</main>
+
+
+<script>window.SITE_MODE="gsites";</script>
+<script src="site.js?v=01bcd08006"></script>
+<script>(function(){
+
+const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
+const EC=A.U14;
+A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px;max-width:300px">${EC.activityFig(["Zn","Cu"])}</div>`;
+A.$("#act-fig").innerHTML=`<div style="max-width:320px;margin:0 auto">${EC.activityFig()}</div>`; EC.Activity(A.$("#act-host"));
+P.TapSort(A.$("#ts-host"),{prompt:"Will this reaction happen?",how:"A metal reacts with the ions of a metal below it. A halogen reacts with the ions of a halogen below it.",choices:[["y","yes"],["n","no"]],items:[
+["Mg + Zn<sup>2+</sup> → Mg<sup>2+</sup> + Zn","y","Mg is above Zn."],["Cu + Zn<sup>2+</sup> → Cu<sup>2+</sup> + Zn","n","Cu is below Zn."],["Fe + 2H<sup>+</sup> → Fe<sup>2+</sup> + H<sub>2</sub>","y","Fe is above H₂, so it reacts with acid."],["Ag + 2H<sup>+</sup> → …","n","Ag is below H₂."],
+["Cl<sub>2</sub> + 2I<sup>−</sup> → 2Cl<sup>−</sup> + I<sub>2</sub>","y","Cl₂ is above I₂."],["Br<sub>2</sub> + 2Cl<sup>−</sup> → 2Br<sup>−</sup> + Cl<sub>2</sub>","n","Br₂ is below Cl₂."],["Ni + 2Ag<sup>+</sup> → Ni<sup>2+</sup> + 2Ag","y","Ni is above Ag."],["Pb + Mg<sup>2+</sup> → Pb<sup>2+</sup> + Mg","n","Pb is below Mg."]]});
+A.VocabCheck(A.$("#vc-host"),[{"s": "A list that ranks metals by how easily they are oxidized is the ___ series.", "a": "activity"}, {"s": "A metal higher on the list is more easily ___.", "a": "oxidized"}, {"s": "A nonmetal higher on the list is more easily ___.", "a": "reduced"}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which ion is most easily reduced?", "choices": ["Zn<sup>2+</sup>", "Mg<sup>2+</sup>", "Co<sup>2+</sup>", "Ca<sup>2+</sup>"], "ans": 3, "explain": "Cobalt is the least active metal of the choices, so its ion most easily gains electrons."}, {"type": "mc", "stem": "Which metal reacts spontaneously with Cu<sup>2+</sup>(aq)?", "choices": ["Au(s)", "Ag(s)", "Zn(s)", "Cu(s)"], "ans": 3, "explain": "Zinc is above copper."}, {"type": "mc", "stem": "Which metal will react with hydrochloric acid to produce hydrogen gas?", "choices": ["Ag", "Au", "Cu", "Mg"], "ans": 4, "explain": "Only Mg is above H₂."}, {"type": "mc", "stem": "Which halogen will react spontaneously with Br<sup>−</sup>(aq)?", "choices": ["F<sub>2</sub>", "I<sub>2</sub>", "Br<sub>2</sub>", "none of these"], "ans": 1, "explain": "Fluorine is above bromine."}, {"type": "cr", "stem": "A strip of nickel is placed in a solution of silver nitrate, and a second strip of nickel is placed in a solution of zinc nitrate. Using the activity series, explain why a reaction occurs in only one of the solutions.", "parts": ["Explanation"], "model": ["Ni is above Ag in the activity series, so Ni is more easily oxidized and gives electrons to Ag<sup>+</sup>. Ni is below Zn, so it cannot give electrons to Zn<sup>2+</sup>, and no reaction occurs."], "noCredit": "“Nickel is more reactive” without comparing to both metals."}]);
+
+})();</script>
+<script>AS.U3.addSources("ec-activity");AS.completion(document.querySelector(".wrap"),"ec-activity");AS.chrome("ec-activity");</script>
+</body>
+</html>
