@@ -36,16 +36,16 @@
     <div class="tile"><h2>Why Round?</h2></div>
     <div class="body">
       <div class="prose"><p>A calculator does not know how precisely a measurement was made, so it often shows far more digits than the measurements can support. <span class="kr">A calculated answer cannot be more precise than the least precise measurement used to calculate it</span>. A chain is only as strong as its weakest link, and in the same way, a calculation is only as precise as its least precise measurement.</p>
-<p>For instance, a student measures a sample of aluminum with a mass of 12.50 g and a volume of 4.6 mL, then divides to find its density. The calculator shows 2.7173913… g/mL. However, the volume was only measured to the tenths place, so the student does not truly know the density to the ten-millionths place. All of those extra digits were created by the calculator, not by the measurements.</p>
+<p>For instance, a student measures a sample of copper with a mass of 41.20 g and a volume of 4.6 mL, then divides to find its density. The calculator shows 8.9565217… g/mL. However, the volume was only measured to the tenths place, so the student does not truly know the density to the ten-millionths place. All of those extra digits were created by the calculator, not by the measurements.</p>
 <div class="pr-slot" data-fig="0"></div>
-<p>Therefore, The calculator’s answer is always written down first, followed by the final rounded answer, 2.7 g/mL, which shows honestly how well the density is known.</p></div><!--/prose-->
+<p>Therefore, the calculator’s answer is always written down first, followed by the final rounded answer, 9.0 g/mL, which shows honestly how well the density is known.</p></div><!--/prose-->
 <ul>
         <li>A calculated answer <span class="kr">cannot be more precise than the least precise measurement</span> used to calculate it.</li>
         <li>Your calculator will often show many more digits than you actually know.
-          <div class="xbox"><span class="xtag">Example</span><div class="xbody"><div class="xl">A sample of aluminum has a mass of 12.50 g and a volume of 4.6 mL.</div><div class="xl keep-div">The calculator says 12.50 ÷ 4.6 = 2.7173913… g/mL.</div><div class="xl">The volume was only measured to 2 significant figures, so the density can only have 2 significant figures: 2.7 g/mL.</div></div></div></li>
+          <div class="xbox"><span class="xtag">Example</span><div class="xbody"><div class="xl">A sample of copper has a mass of 41.20 g and a volume of 4.6 mL.</div><div class="xl keep-div">The calculator says 41.20 ÷ 4.6 = 8.9565217… g/mL.</div><div class="xl">The volume was only measured to 2 significant figures, so the density can only have 2 significant figures: 9.0 g/mL.</div></div></div></li>
         <li>We always write down the calculator’s answer first, then the final rounded answer.</li>
       </ul>
-      <div class="cr"><span><span class="crl">measurements</span><span class="bx"><span class="mth"><span class="wf"><span>12.50 g</span><span>4.6 mL</span></span></span></span></span>=<span><span class="crl">calculator’s answer</span><span class="bx">2.7173913</span></span>→<span><span class="crl">final rounded answer</span><span class="fin">2.7 g/mL</span></span></div>
+      <div class="cr"><span><span class="crl">measurements</span><span class="bx"><span class="mth"><span class="wf"><span>41.20 g</span><span>4.6 mL</span></span></span></span></span>=<span><span class="crl">calculator’s answer</span><span class="bx">8.9565217</span></span>→<span><span class="crl">final rounded answer</span><span class="fin">9.0 g/mL</span></span></div>
     </div>
   </section>
 
@@ -94,7 +94,7 @@
   <section class="note">
     <div class="tile"><h2>Multiplying and Dividing</h2></div>
     <div class="body">
-      <div class="prose"><p>Multiplying and dividing work differently from adding, since they scale the uncertainty instead of lining it up by place value. Recall the aluminum sample: a density calculated from a mass with 4 significant figures and a volume with 2 significant figures can only be trusted to 2. Thus, <span class="kr">when multiplying or dividing, the answer can have no more significant figures than the measurement with the fewest significant figures</span>. When multiplying and dividing, we count significant figures, not decimal places.</p>
+      <div class="prose"><p>Multiplying and dividing work differently from adding, since they scale the uncertainty instead of lining it up by place value. Recall the copper sample: a density calculated from a mass with 4 significant figures and a volume with 2 significant figures can only be trusted to 2. Thus, <span class="kr">when multiplying or dividing, the answer can have no more significant figures than the measurement with the fewest significant figures</span>. When multiplying and dividing, we count significant figures, not decimal places.</p>
 <div class="pr-slot" data-fig="0"></div>
 <div class="pr-slot" data-fig="1"></div></div><!--/prose-->
 <ul><li>When multiplying or dividing, the answer can have <span class="kr">no more significant figures</span> than the measurement with the <span class="kr">fewest significant figures</span>.</li>
@@ -173,7 +173,7 @@ L.RoundGame(A.$("#rd-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "When adding or subtracting, round to the fewest ___.", "a": "decimal places"}, {"s": "When multiplying or dividing, round to the fewest ___.", "a": "significant figures"}, {"s": "A counted number, such as 24 students, is an ___ number.", "a": "exact"}]);
 A.QSet(A.$("#qs"),[
  {type:"mc",stem:"Expressed to the correct number of significant figures, the sum of two masses is 445.2 grams. Which two masses produce this answer?",choices:["210.10 g + 235.100 g","210.100 g + 235.10 g","210.1 g + 235.1 g","210.10 g + 235.10 g"],ans:3,explain:"A sum is rounded to the fewest decimal places. Only 210.1 g + 235.1 g (one decimal place each) gives an answer to the tenths place: 445.2 g."},
- {type:"mc",stem:"During a laboratory experiment, a sample of aluminum is found to have a mass of 12.50 grams and a volume of 4.6 milliliters. What is the density of this sample, expressed to the correct number of significant figures?",choices:["2.717 g/mL","2.72 g/mL","3 g/mL","2.7 g/mL"],ans:4,explain:"12.50 ÷ 4.6 = 2.717…; 4.6 has only 2 sig figs, so the answer has 2: 2.7 g/mL."},
+ {type:"mc",stem:"During a laboratory experiment, a sample of copper is found to have a mass of 41.20 grams and a volume of 4.6 milliliters. What is the density of this sample, expressed to the correct number of significant figures?",choices:["8.957 g/mL","8.96 g/mL","9 g/mL","9.0 g/mL"],ans:4,explain:"41.20 ÷ 4.6 = 8.956…; 4.6 has only 2 sig figs, so the answer has 2: 9.0 g/mL."},
  {type:"mc",stem:"What is the quotient of 8.01 grams divided by 3.127 grams, expressed to the correct number of significant figures?",choices:["2.6","2.56","2.562","2.5616"],ans:2,explain:"8.01 has 3 sig figs and 3.127 has 4. The answer has 3: 2.5615… → 2.56."},
  {type:"text",stem:"Add the measurements and round correctly: 576.0301 g + 0.9 g",unit:"g",width:140,check:v=>{ const r=checkDp(v,576.9301,1); return r.ok||r.msg; },explain:"Calculator: 576.9301. The least precise measurement (0.9 g) has 1 decimal place, so the answer is 576.9 g."},
  {type:"text",stem:"Multiply and round correctly: 2.50 cm × 3.1 cm",unit:"cm²",width:140,check:v=>{ const r=checkSig(v,7.75,2); return r.ok||r.msg; },explain:"Calculator: 7.75. 3.1 has only 2 sig figs, so round to 2: 7.8 cm²."}

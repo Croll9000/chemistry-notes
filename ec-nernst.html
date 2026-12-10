@@ -19,15 +19,10 @@
 
   <div class="part enr" id="p1" data-short="Nernst"><div class="pn"><small>Part</small><span>1</span></div><h2>Cells Under Nonstandard Conditions</h2></div>
 
-  <section class="lab" id="nx">
-    <div class="lab-h"><span class="tag sim">Simulation</span><h3>Nernst Explorer</h3></div>
-    <div id="nx-host"></div>
-  </section>
-
   <section class="note enr">
     <div class="tile"><h2>The Nernst Equation</h2></div>
     <div class="body">
-      <div class="prose"><p>A new battery and a nearly dead one contain the same metals, so they have the same E°<sub>cell</sub>, yet the dead one delivers less voltage. The difference is concentration. As the zinc–nickel cell runs, Zn<sup>2+</sup> ions pile up at the anode and Ni<sup>2+</sup> ions are used up at the cathode. In the explorer, raising [Zn<sup>2+</sup>] or lowering [Ni<sup>2+</sup>] made the voltage drop.</p>
+      <div class="prose"><p>A new battery and a nearly dead one contain the same metals, so they have the same E°<sub>cell</sub>, yet the dead one delivers less voltage. The difference is concentration. As the zinc–nickel cell runs, Zn<sup>2+</sup> ions pile up at the anode and Ni<sup>2+</sup> ions are used up at the cathode. Raising [Zn<sup>2+</sup>] or lowering [Ni<sup>2+</sup>] makes the voltage drop.</p>
 <p>This should make sense from equilibrium. The reaction quotient Q compares products to reactants, just as it did in equilibrium problems. When Q is less than 1, the reaction has a strong push forward and the voltage is higher than E°. As products build up and Q grows, the push weakens and the voltage falls. The <span class="def">Nernst equation</span> describes this:</p>
 <div class="center"><div class="fbox"><span>E</span><span>=</span><span>E° − <span class="cx-frac"><span>RT</span><span>nF</span></span> ln Q</span></div><div class="mathbox" style="font-size:16px"><span>E = cell potential (V)</span><span>E° = standard cell potential (V)</span><span>R = 8.314 J/(mol·K)</span><span>T = temperature (K)</span><span>n = moles of electrons transferred</span><span>F = 96,485 C/mol</span><span>Q = reaction quotient</span></div></div>
 <p>When Q = 1, ln Q = 0 and E = E°. <span class="kr">As Q increases, E decreases</span>, and when the cell reaches equilibrium, E drops all the way to 0: the battery is dead. Solids such as Zn(s) and Ni(s) are left out of Q, just as they are left out of an equilibrium expression.</p></div><!--/prose-->
@@ -43,6 +38,16 @@
     </div>
   </section>
 
+  <section class="lab" id="nx">
+    <div class="lab-h"><span class="tag sim">Simulation</span><h3>Nernst Explorer</h3></div>
+    <div id="nx-host"></div>
+  </section>
+
+  <section class="lab" id="bat">
+    <div class="lab-h"><span class="tag sim">Simulation</span><h3>A Battery Running Down</h3></div>
+    <div id="bat-host"></div>
+  </section>
+
   <div class="part lc" id="lc" data-short="Learning Check"><div class="pn"><small>Check</small><span>✓</span></div><h2>Learning Check</h2></div>
   <section class="note lc"><div class="body" id="qs"></div></section>
 </main>
@@ -55,6 +60,7 @@
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
 const EC=A.U14;
 A.$("#hero").innerHTML=`<div class="center"><div class="fbox" style="font-size:24px"><span>E</span><span>=</span><span>E° − (RT/nF) ln Q</span></div></div>`;
+EC.Battery(A.$("#bat-host"));
 EC.Nernst(A.$("#nx-host"),{an:"Zn",ca:"Ni",how:"The Zn–Ni cell: Zn(s) + Ni<sup>2+</sup>(aq) → Zn<sup>2+</sup>(aq) + Ni(s), E° = 0.51 V. Change the ion concentrations and the temperature, and watch the cell potential."});
 S.workedTabs(A.$("#ex-n"),[{label:"Zn–Ni at 50 °C",...S.wk("Ex: Find the voltage of Zn(s) + Ni<sup>2+</sup>(aq) → Zn<sup>2+</sup>(aq) + Ni(s) at 50 °C, if [Ni<sup>2+</sup>] = 3.00 M and [Zn<sup>2+</sup>] = 0.100 M.",[["Find E° and n.","E° = (−0.25) + (+0.76) = 0.51 V; n = 2 mol e<sup>−</sup>"],["Write Q.","Q = [Zn<sup>2+</sup>]/[Ni<sup>2+</sup>] = 0.100/3.00 = 0.033"],["Convert the temperature.","T = 50 + 273 = 323 K"],["Substitute.","E = 0.51 − (8.314 × 323)/(2 × 96,485) × ln(0.033) = 0.51 + 0.05 = <b>0.56 V</b>"]])}]);
 A.QSet(A.$("#qs"),[{"type": "mc", "stem": "For a voltaic cell, which change will increase the cell potential?", "choices": ["increasing the concentration of the product ions", "decreasing the concentration of the reactant ions", "decreasing the concentration of the product ions", "letting the cell run longer"], "ans": 3, "explain": "Lowering products lowers Q, which raises E."}, {"type": "mc", "stem": "When Q = 1, the cell potential E is", "choices": ["0", "equal to E°", "greater than E°", "less than E°"], "ans": 2, "explain": "ln 1 = 0."}, {"type": "mc", "stem": "A voltaic cell that has reached equilibrium has a cell potential of", "choices": ["0 V", "E°", "1 V", "a negative value"], "ans": 1, "explain": "At equilibrium there is no driving force: the battery is dead."}, {"type": "cr", "stem": "For the Zn–Ni cell at 25 °C, [Zn<sup>2+</sup>] = 1.0 M and [Ni<sup>2+</sup>] = 0.010 M. Calculate the cell potential. (E° = 0.51 V, n = 2)", "parts": ["Work and answer"], "model": ["Q = 1.0/0.010 = 100; E = 0.51 − (8.314 × 298)/(2 × 96,485) × ln 100 = 0.51 − 0.059 = 0.45 V"], "noCredit": "Using log instead of ln with the RT/nF form, or Q inverted (giving 0.57 V)."}]);

@@ -26,6 +26,10 @@
 <p>A <span class="def">Lewis acid</span> is a species that accepts a pair of electrons, while a <span class="def">Lewis base</span> is a species that donates a pair of electrons. Recall that the boron atom in BF<sub>3</sub> has only six valence electrons, two short of an octet. Ammonia, on the other hand, has a lone pair on its nitrogen atom. When the two meet, <span class="kr">the lone pair of NH<sub>3</sub> forms a new covalent bond to the boron atom</span>, and both electrons in that bond come from the nitrogen. BF<sub>3</sub> accepts the pair, so it is the Lewis acid, and NH<sub>3</sub> donates it, so it is the Lewis base.</p>
 <div class="pr-slot" data-fig="0"></div>
 <p>The Lewis definition includes every Brønsted–Lowry reaction as well. When a hydrogen ion attaches to a water molecule to form H<sub>3</sub>O<sup>+</sup>, the H<sup>+</sup> has no electrons of its own and accepts one of oxygen’s lone pairs. Thus, H<sup>+</sup> is a Lewis acid and H<sub>2</sub>O is a Lewis base. <span class="kb">Every Brønsted–Lowry base is also a Lewis base</span>, since accepting an H<sup>+</sup> requires a lone pair to bond to it. Lewis acids are a much larger group, however, and include species such as BF<sub>3</sub>, AlCl<sub>3</sub> and metal ions such as Cu<sup>2+</sup> and Fe<sup>3+</sup>, which accept lone pairs from water or ammonia molecules.</p></div><!--/prose-->
+  <section class="lab lab-in" id="ma">
+    <div class="lab-h"><span class="tag sim">Animation</span><h3>Follow the Electron Pair</h3></div>
+    <div id="ma-host"></div>
+  </section>
 <ul>
         <li><span class="def">Lewis Acid</span> – a species that accepts a pair of electrons. Examples: BF<sub>3</sub>, H<sup>+</sup>, AlCl<sub>3</sub>, Cu<sup>2+</sup>.</li>
         <li><span class="def">Lewis Base</span> – a species that donates a pair of electrons. Examples: NH<sub>3</sub>, H<sub>2</sub>O, OH<sup>−</sup>, F<sup>−</sup>.
@@ -59,7 +63,7 @@
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${AC.figLewis()}</div>`;
-A.$("#lw-art").innerHTML=AC.figLewis();
+A.$("#lw-art").innerHTML=AC.figLewis(); AC.MolAnim(A.$("#ma-host"),{keys:["bf3","nh4"],how:"Step through each reaction and watch the unshared pair of electrons on nitrogen. Which particle gives the pair, and which particle accepts it?"});
 P.TapSort(A.$("#ts-host"),{prompt:"In its reaction, this species acts as…",how:"A Lewis base has a lone pair to donate. A Lewis acid has room to accept a pair (an incomplete octet or a positive charge).",choices:[["a","a Lewis acid"],["b","a Lewis base"]],items:[
 ["BF<sub>3</sub> in BF<sub>3</sub> + NH<sub>3</sub> → F<sub>3</sub>B–NH<sub>3</sub>","a","Boron has only six valence electrons and accepts a pair."],["NH<sub>3</sub> in BF<sub>3</sub> + NH<sub>3</sub> → F<sub>3</sub>B–NH<sub>3</sub>","b","Nitrogen donates its lone pair."],
 ["H<sup>+</sup> in H<sup>+</sup> + H<sub>2</sub>O → H<sub>3</sub>O<sup>+</sup>","a","H⁺ has no electrons and accepts a pair from oxygen."],["H<sub>2</sub>O in H<sup>+</sup> + H<sub>2</sub>O → H<sub>3</sub>O<sup>+</sup>","b","Oxygen donates one of its lone pairs."],

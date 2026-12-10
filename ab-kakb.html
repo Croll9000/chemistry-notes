@@ -22,8 +22,7 @@
   <section class="note enr">
     <div class="tile"><h2>Acid and Base Dissociation Constants</h2></div>
     <div class="body">
-      <div class="prose"><p class="pr-q">How weak is a weak acid?</p>
-<p>Calling an acid “weak” leaves an obvious question unanswered: how weak? Acetic acid and hydrocyanic acid are both weak acids, but at the same concentration, a solution of acetic acid holds about 170 times as much H<sup>+</sup> as a solution of hydrocyanic acid. To compare weak acids, chemists treat their dissociation as the equilibrium it is and use the equilibrium constant.</p>
+      <div class="prose"><p>Calling an acid “weak” leaves an obvious question unanswered: how weak? Acetic acid and hydrocyanic acid are both weak acids, but at the same concentration, a solution of acetic acid holds about 170 times as much H<sup>+</sup> as a solution of hydrocyanic acid. To compare weak acids, chemists treat their dissociation as the equilibrium it is and use the equilibrium constant.</p>
 <p>Recall that the equilibrium constant K is the ratio of products to reactants at equilibrium, with each concentration raised to the power of its coefficient. For a weak acid, the products are the dissolved ions and the reactant is the acid. The <span class="def">acid dissociation constant (K<sub>a</sub>)</span> is the equilibrium constant for the dissociation of an acid in water, the ratio of dissolved ions to acid at equilibrium. For acetic acid:</p>
 <p class="pr-eq">CH<sub>3</sub>COOH(aq) ⇌ H<sup>+</sup>(aq) + CH<sub>3</sub>COO<sup>−</sup>(aq)</p>
 <div class="pr-slot" data-fig="0"></div>
@@ -41,6 +40,11 @@
 <table class="cmp"><caption style="caption-side:top;font-weight:700;padding-bottom:6px">Some Weak Acids and Bases at 25 °C</caption><tr><th>Acid or base</th><th>Dissociation</th><th>K<sub>a</sub> or K<sub>b</sub></th></tr><tr><td>hydrofluoric acid</td><td>HF ⇌ H<sup>+</sup> + F<sup>−</sup></td><td>6.3 × 10<sup>−4</sup></td></tr><tr><td>nitrous acid</td><td>HNO<sub>2</sub> ⇌ H<sup>+</sup> + NO<sub>2</sub><sup>−</sup></td><td>5.6 × 10<sup>−4</sup></td></tr><tr><td>acetic acid</td><td>CH<sub>3</sub>COOH ⇌ H<sup>+</sup> + CH<sub>3</sub>COO<sup>−</sup></td><td>1.8 × 10<sup>−5</sup></td></tr><tr><td>carbonic acid</td><td>H<sub>2</sub>CO<sub>3</sub> ⇌ H<sup>+</sup> + HCO<sub>3</sub><sup>−</sup></td><td>4.5 × 10<sup>−7</sup></td></tr><tr><td>hydrocyanic acid</td><td>HCN ⇌ H<sup>+</sup> + CN<sup>−</sup></td><td>6.2 × 10<sup>−10</sup></td></tr><tr><td>ammonia (base)</td><td>NH<sub>3</sub> + H<sub>2</sub>O ⇌ NH<sub>4</sub><sup>+</sup> + OH<sup>−</sup></td><td>K<sub>b</sub> = 1.8 × 10<sup>−5</sup></td></tr></table><p class="muted" style="text-align:center;font-size:13px">Values calculated from pK<sub>a</sub> and pK<sub>b</sub> data in the CRC Handbook of Chemistry and Physics.</p>
 
     </div>
+  </section>
+
+  <section class="lab" id="kal">
+    <div class="lab-h"><span class="tag sim">Simulation</span><h3>How Weak Is Weak?</h3></div>
+    <div id="kal-host"></div>
   </section>
 
   <section class="lab" id="kq">
@@ -104,7 +108,7 @@ const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${AC.figStrongWeak({seed:9})}</div>`;
 S.workedTabs(A.$("#ex1"),[{label:"pH of a weak acid",enr:true,...S.wk("Ex: What is the pH of a 0.10 M solution of acetic acid? (K<sub>a</sub> = 1.8 × 10⁻⁵)",[["Write down the balanced equation.","CH₃COOH ⇌ H⁺ + CH₃COO⁻"],["Create an ICE table.","Initial: 0.10 M, 0, 0. Change: −x, +x, +x. Equilibrium: 0.10 − x, x, x"],["Insert into the K<sub>a</sub> expression.","1.8 × 10⁻⁵ = <span class='wf'><span>(x)(x)</span><span>0.10 − x</span></span> ≈ <span class='wf'><span>x²</span><span>0.10</span></span>"],["Solve for x.","x² = 1.8 × 10⁻⁶, so x = [H⁺] = 1.3 × 10⁻³ M"],["Find the pH.","pH = −log(1.3 × 10⁻³) = 2.87"]])},
 {label:"pOH of a weak base",enr:true,...S.wk("Ex: What is [OH⁻] in a 0.20 M solution of ammonia? (K<sub>b</sub> = 1.8 × 10⁻⁵)",[["Write down the balanced equation.","NH₃ + H₂O ⇌ NH₄⁺ + OH⁻"],["Create an ICE table.","Initial: 0.20 M, 0, 0. Change: −x, +x, +x. Equilibrium: 0.20 − x, x, x"],["Insert into the K<sub>b</sub> expression.","1.8 × 10⁻⁵ = <span class='wf'><span>x²</span><span>0.20</span></span>"],["Solve for x.","x² = 3.6 × 10⁻⁶, so x = [OH⁻] = 1.9 × 10⁻³ M"],["Find pOH and pH.","pOH = 2.72, so pH = 11.28"]])}]);
-A.EQ2.ICE(A.$("#iceab-host"),{acid:true});
+A.EQ2.ICE(A.$("#iceab-host"),{acid:true}); AC.KaLab(A.$("#kal-host"));
 P.TapSort(A.$("#ts-host"),{prompt:"The stronger acid (or base) is…",how:"Compare the K values: a higher K<sub>a</sub> (or K<sub>b</sub>) means the substance dissociates more, so it is stronger. A smaller negative exponent means a larger number.",choices:[["1","the first one"],["2","the second one"]],items:[
 ["HF (K<sub>a</sub> = 6.3 × 10⁻⁴) or CH₃COOH (K<sub>a</sub> = 1.8 × 10⁻⁵)","1","6.3 × 10⁻⁴ is larger than 1.8 × 10⁻⁵."],["HCN (K<sub>a</sub> = 6.2 × 10⁻¹⁰) or H₂CO₃ (K<sub>a</sub> = 4.5 × 10⁻⁷)","2","10⁻⁷ is larger than 10⁻¹⁰."],
 ["HNO₂ (K<sub>a</sub> = 5.6 × 10⁻⁴) or HF (K<sub>a</sub> = 6.3 × 10⁻⁴)","2","Same power of ten; 6.3 is larger than 5.6."],["Acid X (K<sub>a</sub> = 2 × 10⁻³) or acid Y (K<sub>a</sub> = 2 × 10⁻⁸)","1","10⁻³ is 100,000 times larger than 10⁻⁸."],

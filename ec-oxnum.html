@@ -38,6 +38,11 @@
     </div>
   </section>
 
+  <section class="lab" id="onb">
+    <div class="lab-h"><span class="tag sim">Animation</span><h3>Oxidation Number Bookkeeping</h3></div>
+    <div id="onb-host"></div>
+  </section>
+
   <section class="lab" id="on">
     <div class="lab-h"><span class="tag game">Game</span><h3>Oxidation Number Challenge</h3></div>
     <div id="on-host"></div>
@@ -83,7 +88,7 @@ const EC=A.U14;
 A.$("#hero").innerHTML=`<div class="ec-formula" style="background:#fff;border-radius:10px;padding:18px 10px;font-size:40px">K<span style="color:#c55a11">Mn</span>O<sub>4</sub><div style="font-size:16px;color:#5f6b72;margin-top:6px">(+1) + <b style="color:#c55a11">(+7)</b> + 4(−2) = 0</div></div>`;
 const OXF=()=>{ const rows=[["O<sub>2</sub>","0","uncombined element"],["Al<sup>3+</sup>","+3","monatomic ion"],["Na<b>Cl</b>","Na +1, Cl −1","Group 1 is +1"],["H<sub>2</sub>O<sub>2</sub>","H +1, O −1","peroxide"],["Na<b>H</b>","Na +1, H −1","H with a metal"],["<b>N</b>H<sub>4</sub><sup>+</sup>","N −3, H +1","ion adds to +1"]];
   return `<table class="cmp"><caption style="caption-side:top;font-weight:700;padding-bottom:6px">Oxidation Number Examples</caption><tr><th>Formula</th><th>Oxidation numbers</th><th>Rule used</th></tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table>`; };
-A.$("#ox-fig").innerHTML=OXF(); EC.OxNum(A.$("#on-host"));
+A.$("#ox-fig").innerHTML=OXF(); EC.OxNum(A.$("#on-host")); EC.ONBook(A.$("#onb-host"));
 S.workedTabs(A.$("#ex-on"),[{label:"Compound",...S.wk("Ex: Find the oxidation number of S in H<sub>2</sub>SO<sub>4</sub>.",[["Use the known values.","H is +1 and O is −2."],["Set the total equal to 0.","2(+1) + x + 4(−2) = 0"],["Solve.","2 + x − 8 = 0, so x = <b>+6</b>"]])},{label:"Polyatomic ion",...S.wk("Ex: Find the oxidation number of Cr in CrO<sub>4</sub><sup>2−</sup>.",[["Use the known value.","O is −2."],["Set the total equal to the ion charge.","x + 4(−2) = −2"],["Solve.","x − 8 = −2, so x = <b>+6</b>"]])},{label:"Two atoms",...S.wk("Ex: Find the oxidation number of S in Na<sub>2</sub>S<sub>2</sub>O<sub>3</sub>.",[["Use the known values.","Na is +1 and O is −2."],["There are two S atoms, so write 2x.","2(+1) + 2x + 3(−2) = 0"],["Solve.","2 + 2x − 6 = 0, so 2x = 4 and x = <b>+2</b>"]])}]);
 P.TapSort(A.$("#ts-host"),{prompt:"This reaction is…",how:"Assign oxidation numbers. If any oxidation number changes, it is a redox reaction.",choices:[["y","a redox reaction"],["n","not a redox reaction"]],items:[
 ["Zn + CuSO<sub>4</sub> → ZnSO<sub>4</sub> + Cu","y","Zn goes from 0 to +2 and Cu from +2 to 0."],["HCl + KOH → KCl + H<sub>2</sub>O","n","Neutralization: no oxidation numbers change."],["2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O","y","H goes from 0 to +1 and O from 0 to −2."],["AgNO<sub>3</sub> + NaCl → AgCl + NaNO<sub>3</sub>","n","Double replacement: ions trade partners."],

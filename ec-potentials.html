@@ -39,6 +39,11 @@
     </div>
   </section>
 
+  <section class="lab" id="lad">
+    <div class="lab-h"><span class="tag game">Lab</span><h3>The Potential Ladder</h3></div>
+    <div id="lad-host"></div>
+  </section>
+
   <section class="lab" id="pg">
     <div class="lab-h"><span class="tag game">Game</span><h3>Cell Potential Challenge</h3></div>
     <div id="pg-host"></div>
@@ -56,7 +61,7 @@
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
 const EC=A.U14;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:8px;max-width:330px">${EC.potTable(["Ag","Cu"])}</div>`;
-A.$("#pot-fig").innerHTML=`<div style="max-width:360px;margin:0 auto">${EC.potTable()}</div>`; EC.PotGame(A.$("#pg-host"));
+A.$("#pot-fig").innerHTML=`<div style="max-width:360px;margin:0 auto">${EC.potTable()}</div>`; EC.PotGame(A.$("#pg-host")); EC.Ladder(A.$("#lad-host"));
 S.workedTabs(A.$("#ex-pot"),[{label:"Ag and Cu",...S.wk("Ex: A cell is made from Ag<sup>+</sup>/Ag and Cu<sup>2+</sup>/Cu half-cells. Find E°<sub>cell</sub>.",[["Higher E° is reduced.","Ag<sup>+</sup> + e<sup>−</sup> → Ag &nbsp; E° = +0.80 V (cathode)"],["Reverse the other half and change its sign.","Cu → Cu<sup>2+</sup> + 2e<sup>−</sup> &nbsp; E° = −0.34 V (anode)"],["Multiply silver by 2 to match electrons; E° stays the same.","2Ag<sup>+</sup> + Cu → 2Ag + Cu<sup>2+</sup>"],["Add the potentials.","E°<sub>cell</sub> = 0.80 + (−0.34) = <b>+0.46 V</b> (spontaneous)"]])}]);
 A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which ion is most easily reduced?", "choices": ["Zn<sup>2+</sup> (E° = −0.76 V)", "Ni<sup>2+</sup> (E° = −0.25 V)", "Cu<sup>2+</sup> (E° = +0.34 V)", "Ag<sup>+</sup> (E° = +0.80 V)"], "ans": 4, "explain": "The most positive E°."}, {"type": "mc", "stem": "What is E°<sub>cell</sub> for Zn(s) + Cu<sup>2+</sup>(aq) → Zn<sup>2+</sup>(aq) + Cu(s)? (Cu<sup>2+</sup>/Cu: +0.34 V; Zn<sup>2+</sup>/Zn: −0.76 V)", "choices": ["−1.10 V", "−0.42 V", "+0.42 V", "+1.10 V"], "ans": 4, "explain": "0.34 + 0.76 = 1.10 V."}, {"type": "mc", "stem": "When the half-reaction Ag<sup>+</sup> + e<sup>−</sup> → Ag (E° = +0.80 V) is multiplied by 2, its E° becomes", "choices": ["+0.40 V", "+0.80 V", "+1.60 V", "−0.80 V"], "ans": 2, "explain": "E° does not depend on the coefficient."}, {"type": "cr", "stem": "A cell is made from Mg<sup>2+</sup>/Mg (E° = −2.37 V) and Ni<sup>2+</sup>/Ni (E° = −0.25 V). Identify the cathode and calculate E°<sub>cell</sub>.", "parts": ["Cathode", "E°<sub>cell</sub>"], "model": ["Ni<sup>2+</sup>/Ni (higher E°)", "(−0.25 V) + (+2.37 V) = +2.12 V"], "noCredit": "Choosing Mg as the cathode, or adding −2.37 without changing its sign."}]);
 
