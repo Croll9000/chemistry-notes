@@ -23,6 +23,7 @@
     <div class="tile"><h2>Hypotheses and Predictions</h2></div>
     <div class="body">
       <div class="prose"><p>Sometimes more than one explanation seems to fit what scientists observe. This was the case at Lake Nyos, a lake that fills an old volcanic crater in Cameroon, in western Africa. On the night of August 21, 1986, a cloud of gas poured out of the lake and flowed down into the valleys below. At least 1,700 people and thousands of cattle died. Scientists from several countries arrived to find out what had happened, and two explanations soon stood out. Since the lake sits in a volcano, some scientists proposed that an eruption beneath the lake had blasted out hot, poisonous gases. Others proposed that carbon dioxide had been seeping up from deep underground for many years. The weight of the water above would have held the gas in the bottom of the lake until something caused all of it to rise and escape at once.</p>
+<div class="pr-slot" data-fig="0"></div>
 <p>Each of these explanations is a <span class="def">hypothesis</span>. For a hypothesis to be useful, it has to be <span class="kr">testable</span>. That is, it must lead to a prediction that could turn out to be wrong. Predictions are often written in an “If…, then…” form. For example, if the gas came from a volcanic eruption, then the area around the lake should show burns and damage from a hot blast. On the other hand, if the gas had been stored in the bottom water, then the bottom water should slowly fill up with carbon dioxide again after the disaster.</p>
 <p>A hypothesis is often more useful when it also gives the reason behind the prediction. Adding a “because” to the end of an “If…, then…” statement does this: if the gas had been stored in the bottom water, then the bottom water should fill up with carbon dioxide again, because carbon dioxide from deep underground would keep seeping into it. The “because” is the explanation the scientist is proposing. When the test is over, that explanation is either supported by the data or ruled out.</p>
 <p class="pr-def"><span class="def">Hypothesis</span> – a proposed, testable answer to a scientific question, often written as an “If…, then…” statement that predicts how the independent variable will affect the dependent variable.</p>
@@ -33,6 +34,7 @@
         <li>Adding a “because” gives the reason behind the prediction: the explanation the scientist is proposing.</li>
         <li><span class="kr">A useful hypothesis is testable</span>: it leads to a prediction that could turn out to be wrong.</li>
       </ul>
+      <div class="t7-fig" id="nyos-fig"></div>
 
     </div>
   </section>
@@ -55,7 +57,7 @@
   </section>
 
   <section class="lab" id="ro">
-    <div class="lab-h"><span class="tag game">Game</span><h3>Rule It Out</h3></div>
+    <div class="lab-h"><span class="tag game">Game</span><h3>Test the Hypotheses</h3></div>
     <div id="ro-host"></div>
   </section>
 
@@ -81,12 +83,7 @@
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
 const SM=A.SM, L=A.U0;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:8px;display:flex;gap:8px;justify-content:center">${SM.ERUPT}${SM.STORED}</div>`;
-SM.RuleOut(A.$("#ro-host"),{how:"Two hypotheses for the Lake Nyos disaster. Turn over the evidence one card at a time and decide which hypothesis, if either, each card rules out.",
- hyp:[["erupt","A volcanic eruption beneath the lake",SM.ERUPT],["stored","Gas stored in the bottom water",SM.STORED]],
- ev:[["The gas cloud flowed downhill into the valleys.","none","Rules out neither: both hypotheses predict a heavy gas that flows downhill."],
-  ["The victims died from breathing carbon dioxide.","none","Rules out neither: both an eruption and stored gas could release carbon dioxide."],
-  ["Plants around the lake were not burned, and buildings were barely damaged.","erupt","A hot volcanic blast would have burned and damaged them, so the eruption hypothesis is ruled out."],
-  ["Years later, carbon dioxide had built up again in the bottom water.","none","Rules out neither, but it matches the prediction of the stored-gas hypothesis exactly."]]});
+A.CER2.TestHyp(A.$("#ro-host"));
 P.TapSort(A.$("#ts-host"),{prompt:"This statement is…",how:"A testable statement leads to a prediction that could be checked with observations or measurements, and could turn out to be wrong.",choices:[["t","Testable"],["n","Not testable"]],hint:"Could an observation or measurement ever show it to be wrong?",items:[
  ["Sugar dissolves faster in hot water than in cold water.","t","Time how long sugar takes to dissolve at two temperatures."],
  ["Dark-colored cars get hotter in the sun than light-colored cars.","t","Measure the temperature inside each car."],
@@ -97,6 +94,7 @@ P.TapSort(A.$("#ts-host"),{prompt:"This statement is…",how:"A testable stateme
  ["An invisible force that no instrument can detect makes the room feel cold.","n","If nothing can detect it, no observation could ever rule it out."],
  ["Chemistry is more interesting than biology.","n","An opinion: no test could show it to be wrong."]]});
 A.CER2.Hyp(A.$("#hb-host"));
+A.$("#nyos-fig").innerHTML=A.U0F.nyos();
 A.VocabCheck(A.$("#vc-host"),[{"s": "A proposed, testable answer to a scientific question is a ___.", "a": "hypothesis"}, {"s": "A statement of what should happen in a test if a hypothesis is correct is a ___.", "a": "prediction"}]);
 A.QSet(A.$("#qs"),[{"type": "mc", "stem": "A student notices that a puddle disappears faster on sunny days than on cloudy days. Which statement is a hypothesis based on this observation?", "choices": ["The puddle disappeared by 3:00 p.m.", "If water is warmer, then it will evaporate faster.", "Water evaporates.", "Sunny days are better than cloudy days."], "ans": 2, "explain": "A hypothesis is a testable prediction, often written “If…, then…”."}, {"type": "mc", "stem": "Which statement is not testable?", "choices": ["Iron rusts faster in salt water than in fresh water.", "Plants grow taller with fertilizer.", "Red is a better color than green.", "Ice melts faster in warm water."], "ans": 3, "explain": "An opinion cannot be shown wrong by any measurement."}, {"type": "mc", "stem": "After many tests, the evidence agrees with a hypothesis. The hypothesis is best described as", "choices": ["proven true", "supported", "ruled out", "a law"], "ans": 2, "explain": "Evidence can support a hypothesis but never prove it beyond all doubt."}]);
 

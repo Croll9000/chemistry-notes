@@ -25508,7 +25508,183 @@ U0.push({id:'sunshade',type:'controlled',unit:'Scientific Method',title:'Windshi
  samples:{credit:['Yes, the sunshade keeps the car cooler. Cars A and B are both dark and differ only in the sunshade: A reached 58 °C without one, while B reached only 47 °C. The light cars show the same pattern, 51 °C without and 42 °C with. The shiny shade reflects sunlight back out through the windshield, so less light energy is absorbed inside the car.'],
   nocredit:[['“A reached 58 °C and D reached 42 °C.”','D is also light-colored, so this can’t separate the two causes.'],['“The sunshade reflects sunlight.”','True, but it never connects to the data.']]}});
 
+U0.push({id:'socks',type:'controlled',unit:'Scientific Method',title:'Which socks dry faster?',
+ intro:'A runner soaked four new socks of the same size in water, squeezed each one the same way and weighed it: 60 g each. Two socks were cotton and two were polyester. One sock of each kind was hung indoors and the other outdoors in a light breeze. After two hours, each sock was weighed again to find how much water it still held.',
+ table:{cols:['Sock','Fabric','Where it dried','Water still held after 2 h (g)'],rows:[['A','cotton','indoors',34],['B','polyester','indoors',13],['C','cotton','outdoors',21],['D','polyester','outdoors',6]]},
+ question:'Does a polyester sock dry faster than a cotton sock? Make a claim, support it with evidence from the table, and explain why the comparison is fair and how a fabric that soaks water into its fibers could change how fast it dries.',
+ claim:{kind:'choice',correct:'yes',options:[{id:'no',priority:true,re:[/\b(does not|doesn.t|no effect|no difference|cotton dries faster|cotton dried faster|polyester (is|was) slower)\b/g]},{id:'yes',re:[/\byes\b/g,/\bpolyester\b[^.]*\b(faster|quicker|sooner|less water|drier|dries first|dried first)/g,/\b(faster|quicker)\b[^.]*\bpolyester/g,/\bcotton\b[^.]*\b(slower|more water|longer)/g]}]},
+ evidence:{extraOK:[21,8,15,47,26],ignore:[60,2],checks:[
+  pairCheck([[0,1],[2,3]],[[0,3],[1,2]],'socks','the fabric','A and B, or C and D'),
+  CK.soft((E)=>[0,1,2,3].every(r=>E.used.some(u=>u.ri==r)),'Sufficient: using both pairs makes the evidence stronger')]},
+ reasoning:{parts:[
+  {id:'logic',label:'Logical connection: explains why the comparison is fair (only the fabric differs)',miss:'Why do these two socks tell you about the fabric and not about where they dried?',
+   ideas:[[FAIR,['indoor','outdoor','inside','outside','where','place','location','fabric','cotton','polyester','variable','differ','thing','sock','size','water']]],win:12},
+  {id:'sci',label:'Scientific principle: cotton fibers soak water inside them, so it takes longer to evaporate; polyester holds water only on the surface of its fibers',miss:'Where does each fabric hold the water, and why would that change how fast it evaporates?',
+   ideas:[[['cotton'],['absorb','soak','inside','into','hold','held','trap','fiber','fibre']],[['polyester'],['surface','outside','not absorb','doesn','does not','less','repel','on top']],[['absorb','soak'],['inside','into','fiber','fibre','deep'],['longer','slower','harder','more time']]],win:14}]},
+ samples:{credit:['Yes, polyester dries faster. Socks A and B both dried indoors, so only the fabric differs: the cotton sock still held 34 g of water and the polyester sock only 13 g. Outdoors, C held 21 g and D only 6 g. Cotton fibers soak water into themselves, so the water takes longer to evaporate, while polyester holds water only on the surface of its fibers.'],
+  nocredit:[['“A held 34 g and D held 6 g.”','D also dried outdoors, so this can’t separate the two causes.'],['“Polyester is a fast-drying fabric.”','Restates the claim and never uses the data.']]}});
+
 if(typeof module!='undefined')module.exports={U0};else root.CERU0=U0;
+})(this);
+
+/* ---- ptekit.js ---- */
+/* ptekit.js (Dec 12): Predict, Then Explain. A student commits to a prediction, sees the real result, then explains it.
+   Grading of the explanation (one credit, Regents-rater style):
+   - obs: names what was actually observed (or a value from the result, rounded values accepted)
+   - sci: the principle the question names, stated as a cause (ideas within a window)
+   - any number that matches nothing in the result is stray data: no credit
+   - keyword lists get no credit; misconceptions get their own message
+   The prediction itself is never graded against the student: a wrong prediction that is explained well earns the credit. */
+(function(root){
+const K=(typeof module!='undefined')?require('./cerkit.js'):root.CERKit;
+function judge(item,text,pred){ const raw=String(text||''); const msgs=[]; const R={ok:false,msgs,parts:{}};
+  if(!raw.trim()){ msgs.push(['no','Write your explanation first.']); return R; }
+  if(!item._sv) item._sv={intro:[item.setup,item.result].join(' '),question:item.q,title:item.title,table:{cols:[],rows:[]},samples:{credit:[item.sample]},reasoning:{chain:{concepts:[{terms:item.parts.flatMap(p=>p.ideas.flat(2))}]}}};
+  const fixed=K.spellfix(K.norm(raw),item._sv).replace(/\bcannot\b/g,'can not'), tk=K.toks(fixed);
+  const G=K.guard(raw); if(G.listLike){ msgs.push(['no','Write your explanation in sentences that connect the ideas, not as a list of terms.']); return R; }
+  // numbers: every number must come from the setup or the result (rounding accepted)
+  const allowed=(item.values||[]); const stray=K.nums(fixed).filter(n=>!allowed.some(v=>K.roundOf(n,v))&&!(item.ignore||[]).includes(n));
+  // misconceptions
+  const mis=(item.misc||[]).find(m=>m.re.test(fixed));
+  item.parts.forEach(p=>{ const ok=p.ideas.some(g=>K.idea(tk,g,p.win||12))&&!(p.not&&p.not.test(fixed)); R.parts[p.id]=ok; msgs.push([ok?'ok':(p.need===false?'mid':'no'),ok?p.label:p.miss]); });
+  if(stray.length) msgs.push(['no',stray.slice(0,2).join(', ')+' doesn’t match the result. Check the numbers you used.']);
+  if(mis) msgs.push(['no',mis.msg]);
+  if(pred&&item.predict&&pred!==item.predict.correct&&!/\b(predict\w*|thought|expected|guess\w*|was wrong|wrong|instead|but)\b/.test(fixed)) msgs.push(['mid','Your prediction did not match. Strong explanations say so and tell what the result showed instead.']);
+  R.ok=item.parts.filter(p=>p.need!==false).every(p=>R.parts[p.id])&&!stray.length&&!mis;
+  return R; }
+const api={judge};
+if(typeof module!='undefined') module.exports=api; else root.PTEKit=api;
+})(this);
+
+/* ---- ptes.js ---- */
+/* ptes.js (Dec 12): Predict, Then Explain items. Results marked illustrative are realistic class-style values. */
+(function(root){
+const PTES=[
+{id:'pepper',title:'Pepper and soap',
+ setup:'Ground pepper is sprinkled over the surface of a shallow dish of water. The pepper floats in an even layer. A student then touches the middle of the water with a fingertip dipped in dish soap.',
+ predict:{q:'What will the pepper do when the soapy finger touches the water?',options:[['sink','It will sink to the bottom.'],['edge','It will rush away from the finger toward the edges.'],['finger','It will move toward the finger and stick to it.'],['still','It will stay where it is.']],correct:'edge'},
+ result:'The pepper shot away from the finger to the edges of the dish within a second. Almost none of it sank.',
+ q:'Explain what happened. Use what you know about the pull between water particles at the surface, and how soap changes that pull where it touches.',
+ values:[],ignore:[],
+ parts:[
+  {id:'obs',label:'Describes the result: the pepper moved out to the edges',miss:'Say what the pepper actually did.',ideas:[[['pepper','flake','it'],['edge','side','outward','away','spread','rush','move','shot','push','pull']]]},
+  {id:'sci',label:'Principle: soap weakens the pull between surface water particles where it touches, so the stronger pull at the edges drags the surface (and pepper) outward',miss:'What does soap do to the pull between the water particles at the surface, and what pulls the pepper outward?',
+   ideas:[[['soap','detergent'],['weak','break','less','reduc','lower','decreas','loosen','disrupt']],[['stronger','strong','more'],['pull','tension','edge','rest','outside','other']],[['surface tension','tension'],['soap','break','weak','lower']]],win:14}],
+ misc:[{re:/\bpepper (is|was) (scared|afraid)|\brepel\w* the pepper because .*charge|\bmagnet/,msg:'The pepper is not pushed by the soap itself. Think about the water’s surface pulling.'}],
+ sample:'I predicted the pepper would sink, but it rushed to the edges instead. Water particles at the surface pull on each other. Soap weakens that pull where the finger touches, so the stronger pull from the water near the edges drags the surface outward, carrying the pepper with it.',
+ nocredit:[['“The soap pushed the pepper away.”','Never explains the pull between the water particles.'],['“The pepper went to the edges.”','Describes the result but gives no reason.']]},
+{id:'bottle',title:'A water bottle in the freezer',
+ setup:'A plastic water bottle is filled to the very top with water, capped tightly and weighed: 512 g. It is left in a freezer overnight.',
+ predict:{q:'What will the frozen bottle look like, and what will it weigh?',options:[['shrink','Caved in, and lighter than 512 g'],['bulge','Bulging outward, still 512 g'],['bulge2','Bulging outward, heavier than 512 g'],['same','Unchanged, still 512 g']],correct:'bulge'},
+ result:'In the morning the bottle was bulging outward, and its bottom had pushed out into a dome. It still had a mass of 512 g.',
+ q:'Explain the result. Use what happens to the volume of water when it freezes, and why the mass did not change.',
+ values:[512],ignore:[],
+ parts:[
+  {id:'obs',label:'Describes the result: the bottle bulged outward',miss:'Say what happened to the bottle.',ideas:[[['bulg','expand','swell','push','dome','bigger','stretch','pop','out']]]},
+  {id:'sci',label:'Principle: water expands (takes up more space) when it freezes',miss:'What happens to the space water takes up when it freezes? Why is the mass unchanged?',
+   ideas:[[['ice','freez','frozen','solid'],['expand','more space','bigger','more room','larger','takes up more','increas']],[['volume'],['increas','larger','bigger','more']]],win:14},
+  {id:'mass',label:'Logical connection: the bottle is sealed, so no water was added or lost and the mass stays the same',miss:'Explain why the mass stayed 512 g.',
+   ideas:[[['seal','cap','closed','nothing','no water','no matter','same amount','same water','none of the water'],['enter','leave','escap','added','lost','in','out','same','gone','taken']],[['mass','weigh','weight'],['same','stay','unchanged','constant','conserv']],[['same','no','not'],['matter','water','particles','molecules'],['added','lost','gained','removed','left']]],win:14}],
+ misc:[{re:/\bice (is|was) heavier|\bfreezing (adds|added) mass|\bwater gets heavier|\bcold (makes|made) it heavier/,msg:'Freezing does not change the mass: the same water is still in the bottle.'}],
+ sample:'The bottle bulged outward but its mass stayed 512 g. When water freezes, it expands and takes up more space, so the ice pushed the plastic out. The bottle was sealed, so no water got in or out, and the mass did not change.',
+ nocredit:[['“It froze so it got bigger.”','Doesn’t say what expanded or address the mass.'],['“Ice is heavier, so it bulged.”','The mass did not change.']]},
+{id:'lids',title:'A lid on a hot drink',
+ setup:'Two identical mugs are filled with 250 mL of water at 80 °C. One mug is covered with a lid and the other is left open. Both sit on the same counter for 30 minutes.',
+ predict:{q:'Which mug will be cooler after 30 minutes?',options:[['open','The open mug'],['lid','The covered mug'],['same','They will be the same temperature']],correct:'open'},
+ result:'After 30 minutes, the open mug was at 52 °C and the covered mug was at 61 °C. Small drops of water had collected on the underside of the lid. (Illustrative class data.)',
+ q:'Explain the result. Use what happens when water evaporates from the surface, and what the lid does to the water vapor.',
+ values:[250,80,30,52,61],ignore:[],
+ parts:[
+  {id:'obs',label:'Uses the result: the open mug cooled more (for example, 52 °C compared with 61 °C)',miss:'Use the temperatures to say which mug cooled more.',ideas:[[['open','uncovered','without','no lid','52'],['cool','colder','lower','less','52','dropped','faster','more']],[['lid','covered','61'],['warm','hotter','higher','61','slower','less']]],win:14},
+  {id:'sci',label:'Principle: evaporation carries energy away from the water; the lid traps the vapor, so less water escapes and less energy is lost',miss:'What does evaporation take away from the water, and how does the lid change that?',
+   ideas:[[['evapor','vapor','steam','escap'],['energy','heat','cool','carr','take','remov']]],win:14},
+  {id:'lid',label:'Logical connection: the lid traps the vapor, so less water evaporates from the covered mug',miss:'What does the lid do to the water vapor?',
+   ideas:[[['lid','cover','covered'],['trap','stop','block','keep','hold','held','less','condens','drop','back','prevent','can.t','cannot']]],win:14}],
+ misc:[{re:/\blid (makes|made|adds|added|gives|gave) heat|\bcold (gets|got|went) in/,msg:'The lid does not add heat. Think about what leaves the open mug.'}],
+ sample:'The open mug cooled to 52 °C while the covered mug was still 61 °C. As water evaporates, the escaping particles carry energy away, so the water cools. The lid trapped the vapor (it condensed into drops on the lid), so less water escaped and less energy was carried away.',
+ nocredit:[['“The open mug was colder because it had no lid.”','Restates the setup; never explains evaporation.'],['“Heat rises.”','Too general, and never connects to the data.']]},
+{id:'shirts',title:'Black shirt, white shirt',
+ setup:'Two identical cotton shirts, one black and one white, are laid side by side in bright sunlight. A thermometer is placed under each shirt.',
+ predict:{q:'Which thermometer will read higher after 30 minutes?',options:[['black','Under the black shirt'],['white','Under the white shirt'],['same','Both the same']],correct:'black'},
+ result:'After 30 minutes the thermometer under the black shirt read 41 °C and the one under the white shirt read 33 °C. (Illustrative class data.)',
+ q:'Explain the result. Use what the color of a surface does to the sunlight that strikes it.',
+ values:[30,41,33,8],ignore:[],
+ parts:[
+  {id:'obs',label:'Uses the result: the black shirt got warmer (41 °C compared with 33 °C)',miss:'Use the temperatures to say which shirt got warmer.',ideas:[[['black','dark','41'],['warm','hot','higher','more','41']]],win:12},
+  {id:'sci',label:'Principle: the black shirt absorbs more of the sunlight’s energy, while the white shirt reflects more of it',miss:'What does a dark surface do with sunlight compared with a white one?',
+   ideas:[[['black','dark'],['absorb','soak','take in','trap']],[['white','light'],['reflect','bounce']]],win:14}],
+ misc:[{re:/\bblack (attracts|attract) (heat|the sun)|\bwhite (repels|repel)/,msg:'Colors don’t attract or repel heat. Say what each surface does with the light: absorb it or reflect it.'}],
+ sample:'The black shirt reached 41 °C and the white shirt only 33 °C. A black surface absorbs most of the sunlight that strikes it, turning that light energy into heat, while a white surface reflects most of the light away.',
+ nocredit:[['“Black attracts heat.”','Not how it works: the dark surface absorbs light.'],['“The black shirt was hotter.”','Describes the result but gives no reason.']]}];
+if(typeof module!='undefined') module.exports={PTES}; else root.PTES=PTES;
+})(this);
+
+/* ---- sandbox.js ---- */
+/* sandbox.js (Dec 12): Design-and-Run Sandbox. Ice cubes melting on blocks (illustrative model, realistic class-scale values).
+   SANDBOX.model(row, trial) gives a melt time; SANDBOX.fair(rows, iv) checks the plan; SANDBOX.judge(iv, rows, results, ans) grades the conclusion
+   against the student's OWN data: claim must fit their data, evidence must use two of their values from different conditions (rounding accepted,
+   stray numbers fail), reasoning must use the principle the question names. */
+(function(root){
+const K=(typeof module!='undefined')?require('./cerkit.js'):root.CERKit;
+const PK=(typeof module!='undefined')?require('./patternkit.js'):root.PatternKit;
+const VARS={
+ mat:{label:'Block material',opts:['aluminum','steel','wood','plastic foam'],def:'aluminum'},
+ mass:{label:'Mass of ice cube (g)',opts:[5,10,15,20],def:10},
+ temp:{label:'Block temperature (°C)',opts:[10,20,30,40],def:20}};
+const BASE={aluminum:95,steel:170,wood:640,'plastic foam':910};
+const QS={
+ mat:{q:'Does the material of a block affect how fast an ice cube melts on it?',principle:'how well each material conducts heat into the ice'},
+ mass:{q:'How does the mass of an ice cube affect how long it takes to melt on a block?',principle:'how much energy a larger piece of ice needs to melt'},
+ temp:{q:'How does the temperature of a block affect how long an ice cube takes to melt on it?',principle:'how heat flows from a warmer object to a cooler one'}};
+function rnd(seed){ let x=Math.sin(seed*9301+49297)*233280; return x-Math.floor(x); }
+function model(r,trial,seed){ const t=BASE[r.mat]*Math.pow(r.mass/10,0.9)*(20/r.temp); const n=1+(rnd((seed||1)*31+trial*7+r.mass+r.temp+BASE[r.mat])-.5)*0.1; return Math.round(t*n); }
+function fair(rows,iv){ const others=Object.keys(VARS).filter(k=>k!==iv); const bad=others.filter(k=>new Set(rows.map(r=>String(r[k]))).size>1);
+  const ivVals=new Set(rows.map(r=>String(r[iv])));
+  if(bad.length) return {ok:false,msg:'More than one variable changes: '+bad.map(k=>VARS[k].label.toLowerCase().replace(/ \(.*\)/,'')).join(' and ')+' should be the same in every condition.'};
+  if(ivVals.size<rows.length) return {ok:false,msg:'Two conditions are the same. Give each condition a different '+VARS[iv].label.toLowerCase().replace(/ \(.*\)/,'')+'.'};
+  return {ok:true}; }
+const mean=a=>Math.round(a.reduce((s,x)=>s+x,0)/a.length);
+const PT={mass:{kind:'same',x_:['mass','size','bigger','larger','heavier','smaller','gram','=g','cube','ice'],y_:['time','seconds','=sec','=s','long','melt','faster','slower','quick'],xName:'the mass of the ice',yName:'the melting time',speed:true},
+          temp:{kind:'opp',x_:['temperature','temp','warm','hot','cold','cool','=°c','degrees'],y_:['time','seconds','=sec','=s','long','melt','faster','slower','quick'],xName:'the block temperature',yName:'the melting time',speed:true}};
+const SCI={
+ mat:{label:'Scientific principle: metals conduct heat well, so heat flows from the block into the ice faster',miss:'Why would heat reach the ice faster through some materials than others?',
+  ideas:[[['metal','aluminum','aluminium','steel'],['conduct','transfer','move','flow','carr','pass']],[['wood','foam','plastic'],['insulat','poor','slow','bad','not conduct','doesn','does not']],[['conduct','conductor','conductivity'],['heat','energy','thermal']]]},
+ mass:{label:'Scientific principle: a larger ice cube needs more energy (heat) to melt completely',miss:'Why would a bigger piece of ice take longer to melt?',
+  ideas:[[['more','bigger','larger','heavier','greater'],['energy','heat']],[['energy','heat'],['need','requir','absorb','take','melt']]]},
+ temp:{label:'Scientific principle: heat flows from the warmer block into the ice, and a warmer block passes heat to the ice faster',miss:'Which way does heat flow, and why would a warmer block melt the ice faster?',
+  ideas:[[['heat','energy'],['flow','transfer','move','pass','go'],['warm','hot','higher','cold','cool','ice']],[['warm','hot','higher'],['more','faster','quick'],['heat','energy']]]}};
+function judge(iv,rows,results,ans,seed){ const msgs={claim:[],evidence:[],reasoning:[]}; const out={ok:false,msgs};
+  const means=rows.map((r,k)=>mean(results[k]));
+  // claim
+  const c=String(ans.claim||'').trim(); let cOK=false;
+  if(!c) msgs.claim.push(['no','Write a claim that answers the question.']);
+  else if(iv==='mat'){ const n=K.norm(c); const order=rows.map((r,k)=>[r.mat,means[k]]).sort((a,b)=>a[1]-b[1]); const fast=order[0][0], slow=order[order.length-1][0];
+    const nm=m=>m==='plastic foam'?/(plastic|foam)/:new RegExp(m.slice(0,5)); const metalFast=/\bmetal/.test(n)&&['aluminum','steel'].includes(fast);
+    const saysFast=new RegExp('('+nm(fast).source+'[^.]*\\b(fast|quick|less time|shortest|first|soonest|best)|\\b(fast|quick|shortest|first)[^.]*'+nm(fast).source+')').test(n)||(metalFast&&/\bmetal[^.]*\b(fast|quick|less time|shortest|first)/.test(n));
+    const saysSlow=new RegExp('('+nm(slow).source+'[^.]*\\b(slow|longest|most time|last|longer)|\\b(slow|longest|last)[^.]*'+nm(slow).source+')').test(n);
+    const yes=/\b(yes|does affect|affects|matters|depends)\b/.test(n)&&!/\b(does not|doesn.t|no effect|not affect)\b/.test(n);
+    cOK=saysFast||saysSlow||(yes&&(saysFast||saysSlow||/\bmetal/.test(n)));
+    msgs.claim.push(cOK?['ok','Answers the question, and it fits your data']:['no',yes?'Say which material melted the ice fastest (or slowest) in your data.':'Check your data again: which material melted the ice fastest?']); }
+  else { const task=Object.assign({title:'',intro:QS[iv].q,q1:QS[iv].q,x:{label:VARS[iv].label},y:{label:'Melting time (s)'}},PT[iv]); const R=PK.judge(task,c.replace(/\blonger\b/gi,'more time').replace(/\bshorter\b/gi,'less time')); cOK=R.ok; msgs.claim.push(cOK?['ok','Answers the question, and it fits your data']:['no',(R.msgs.find(m=>m[0]==='no')||['','Say how the melting time changes as the '+VARS[iv].label.toLowerCase().replace(/ \(.*\)/,'')+' increases.'])[1]]); }
+  // evidence: two values from different conditions, no stray numbers
+  const e=String(ans.evidence||''); let eOK=false;
+  if(!e.trim()) msgs.evidence.push(['no','Use values from your data table.']);
+  else { const ns=K.nums(K.norm(e)); const cond=new Set(), stray=[];
+    const setv=Object.keys(VARS).filter(k=>k!=='mat').flatMap(k=>rows.map(r=>r[k]));
+    ns.forEach(n=>{ let hit=false; rows.forEach((r,k)=>{ if(results[k].some(v=>K.roundOf(n,v))||K.roundOf(n,means[k])){ cond.add(k); hit=true; } }); if(!hit&&(setv.includes(n)||n===3||n===0)) hit=true; if(!hit) stray.push(n); });
+    if(cond.size>=2&&!stray.length){ eOK=true; msgs.evidence.push(['ok','Sufficient: compares values from at least two of your conditions']); }
+    else if(stray.length) msgs.evidence.push(['no',stray.slice(0,2).join(', ')+' isn’t in your data table. Copy values carefully (rounding is fine).']);
+    else msgs.evidence.push(['no','Compare values from at least two different conditions in your table.']);
+    if(eOK&&!/\b(s|sec|secs|second|seconds)\b/.test(K.norm(e))) msgs.evidence.push(['mid','Include units (seconds) with your values.']); }
+  // reasoning
+  const r=String(ans.reasoning||''); let rOK=false;
+  if(!r.trim()) msgs.reasoning.push(['no','Explain why the data support your claim.']);
+  else { const G=K.guard(r); if(G.listLike) msgs.reasoning.push(['no','Write your reasoning in sentences that connect the ideas, not as a list of terms.']);
+    else { const tk=K.toks(K.norm(r)); rOK=SCI[iv].ideas.some(g=>K.idea(tk,g,14)); msgs.reasoning.push(rOK?['ok',SCI[iv].label]:['no',SCI[iv].miss]);
+      if(/\bcold(ness)?\b[^.]{0,25}\b(flows?|moves?|goes|went|travels?|transfers?|transferred|passes|spreads?)\b|\bice gives (off )?cold/.test(K.norm(r))){ rOK=false; msgs.reasoning.push(['no','Cold does not flow. Heat flows from the warmer object into the colder one.']); } } }
+  out.claim=cOK; out.evidence=eOK; out.reasoning=rOK; out.ok=cOK&&eOK&&rOK; out.means=means; return out; }
+const api={VARS,QS,model,fair,judge,mean};
+if(typeof module!='undefined') module.exports=api; else root.SANDBOX=api;
 })(this);
 
 /* ---- word list for spelling repair (loaded once, on first use) ---- */
@@ -25738,6 +25914,385 @@ CR.Writer=function(host,list){ const K=window.CERKit; if(!K) return; if(window.C
     if(all){ g.win(); g.msg("Every part passes. Compare your answer with the sample below."); } else { g.lose(); g.msg(!R.claim.ok?"Your claim doesn’t fit the data yet. Fix the items marked ✘.":!R.evidence.ok?"Your evidence is missing something it needs. Fix the items marked ✘.":"Your claim and evidence pass. Your reasoning still needs the items marked ✘."); }
     fb.innerHTML=`<details class="cr-smpd"${all?" open":""}><summary>Show a sample answer</summary>${t.samples.credit.map(s=>`<p>${esc(s)}</p>`).join("")}<p class="cr-nc"><b>Answers that don’t earn credit</b></p><ul>${t.samples.nocredit.map(([a,w])=>`<li>${esc(a)} <span>${esc(w)}</span></li>`).join("")}</ul></details>`; }
   host._t={go:j=>{ i=j; load(); },fill:(c,e,r)=>{ [["c",c],["e",e],["r",r]].forEach(([k,v])=>{ g.stage.querySelector(`[data-b="${k}"] .cr-ta`).value=v; }); live(); check(); return [...g.stage.querySelectorAll(".cr-box")].map(b=>b.className.includes("right")?1:0).join(""); }};
+  load(); };
+})();
+
+/* c98_figs.js (Dec 12): more detail for the Designing Experiments figures (his request).
+   Overrides A.U0F.yeastRig, insulin, ptfe, rate (c96) and A.U0.figControl; adds SM.loopOzone, A.U0F.nyos, A.U0F.paint, A.U0F.cuox.
+   Every label comes from the page's own notes. */
+(function(){
+"use strict";
+const A=window.AS, T=A&&A.U7; if(!T||!A.U0F) return;
+const F=A.U0F, INK="#1b2328", GRAY="#5f6b72", BLUE="#2E75D6", RED="#E00000", GREEN="#0a7a2f", ORANGE="#c55a11", PURPLE="#7030A0";
+const t=(x,y,s,o={})=>T.t(x,y,s,Object.assign({math:false},o));
+const lead=(x1,y1,x2,y2)=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${GRAY}" stroke-width="1.3"/><circle cx="${x2}" cy="${y2}" r="2.4" fill="${GRAY}"/>`;
+const lbl=(x,y,s,a="start")=>t(x,y,s,{fs:12.5,a,w:600});
+
+/* ---------- yeast gas-collection set-up ---------- */
+F.yeastRig=()=>{ const W=500,H=290; let s="";
+  // water bath with thermometer
+  s+=`<rect x="30" y="140" width="170" height="110" rx="6" fill="#e6f2fb" stroke="${INK}" stroke-width="2"/><path d="M30 160H200" stroke="#9cc5e8" stroke-width="2"/>`;
+  for(let k=0;k<5;k++) s+=`<path d="M${44+k*34} 178q8 -5 16 0" fill="none" stroke="#9cc5e8" stroke-width="1.5"/>`;
+  s+=`<rect x="172" y="96" width="9" height="130" rx="4.5" fill="#fff" stroke="${INK}" stroke-width="1.5"/><rect x="174.5" y="150" width="4" height="72" fill="${RED}"/><circle cx="176.5" cy="228" r="7" fill="${RED}" stroke="${INK}" stroke-width="1.5"/>`;
+  for(let k=0;k<6;k++) s+=`<path d="M181 ${110+k*18}h5" stroke="${INK}" stroke-width="1"/>`;
+  // flask
+  s+=`<path d="M95 86V122L64 206Q60 220 74 220H146Q160 220 156 206L125 122V86Z" fill="#fff8d6" stroke="${INK}" stroke-width="2"/>`;
+  s+=`<path d="M69 186H151" stroke="#e6cf6a" stroke-width="1.5"/>`;
+  for(const [x,y] of [[80,202],[103,208],[128,200],[112,194],[90,212],[140,212],[96,196]]) s+=`<ellipse cx="${x}" cy="${y}" rx="3.2" ry="2.6" fill="#b88a2f"/>`;
+  for(const [x,y,r] of [[102,170,3.4],[115,158,2.8],[106,144,2.4],[121,132,2]]) s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${GRAY}" stroke-width="1.2"/>`;
+  s+=`<path d="M90 76H130L127 92H93Z" fill="#7a5a3a" stroke="${INK}" stroke-width="1.5"/>`;
+  // delivery tube to the cylinder, with gas bubbles leaving its end
+  s+=`<path d="M110 78V40H330V176" fill="none" stroke="${INK}" stroke-width="5.5"/><path d="M110 78V40H330V176" fill="none" stroke="#fff" stroke-width="2.6"/>`;
+  // trough and upside-down graduated cylinder
+  s+=`<rect x="262" y="180" width="160" height="70" rx="5" fill="#e6f2fb" stroke="${INK}" stroke-width="2"/><path d="M262 196H422" stroke="#9cc5e8" stroke-width="2"/>`;
+  s+=`<rect x="312" y="70" width="36" height="168" fill="#e6f2fb" stroke="${INK}" stroke-width="2"/><rect x="313" y="71" width="34" height="56" fill="#fff"/>`;
+  for(let k=0;k<10;k++) s+=`<path d="M348 ${84+k*15}h${k%2?-6:-11}" stroke="${INK}" stroke-width="1.2"/>`;
+  for(const [y,r] of [[166,3.4],[150,2.8],[137,2.3]]) s+=`<circle cx="330" cy="${y}" r="${r}" fill="#fff" stroke="${GRAY}" stroke-width="1.2"/>`;
+  // labels
+  s+=lead(60,26,100,150)+lbl(10,20,"Yeast and sugar water");
+  s+=lead(150,64,124,84)+lbl(140,60,"Stopper");
+  s+=lead(240,26,240,40)+lbl(206,20,"Delivery tube");
+  s+=lead(188,118,181,130)+lbl(190,116,"Thermometer");
+  s+=lead(402,96,349,100)+lbl(406,92,"CO₂ gas");
+  s+=lbl(406,108,"collected");
+  s+=lead(402,146,349,150)+lbl(406,142,"Graduated");
+  s+=lbl(406,158,"cylinder");
+  s+=t(115,270,"Water bath (set temperature)",{fs:12.5})+t(342,270,"Trough of water",{fs:12.5});
+  return T.svg(W,H,s,"A flask of yeast and sugar water, closed with a stopper, sits in a water bath with a thermometer. A delivery tube carries the carbon dioxide gas into an upside-down graduated cylinder standing in a trough of water, where the gas collects at the top."); };
+F.yeast=()=>`<div class="u0f-pair">${F.yeastRig()}${F.yeastGraph(false)}</div>`;
+
+/* ---------- insulin shipping box, cut away ---------- */
+F.insulin=()=>{ const W=600,H=334; let s=`<rect x="0" y="0" width="${W}" height="${H}" fill="#fff4ec"/>`+t(W/2,22,"Room at 30 °C",{fs:13.5,c:ORANGE});
+  s+=`<defs><pattern id="u0foam2" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#fffdf5"/><circle cx="2" cy="2" r="1.4" fill="#e3dccb"/><circle cx="6" cy="6" r="1.4" fill="#e3dccb"/></pattern></defs>`;
+  const box=(x,tk,lab,aw,big)=>{ const w=210,h=180,y=58; let b=`<rect x="${x-4}" y="${y-16}" width="${w+8}" height="14" rx="3" fill="#e8dcc4" stroke="${INK}" stroke-width="1.6"/>`+t(x+w/2,y-5,"lid",{fs:10.5,c:GRAY,w:600});
+    b+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#u0foam2)" stroke="${INK}" stroke-width="2"/>`;
+    b+=`<rect x="${x+tk}" y="${y+tk}" width="${w-2*tk}" height="${h-2*tk}" fill="#eef7ff" stroke="${INK}" stroke-width="1.4"/>`;
+    const cx=x+w/2, cy=y+h/2+6;
+    b+=`<rect x="${cx-52}" y="${cy-28}" width="24" height="52" rx="5" fill="#9fd2f3" stroke="${INK}" stroke-width="1.4"/><rect x="${cx+28}" y="${cy-28}" width="24" height="52" rx="5" fill="#9fd2f3" stroke="${INK}" stroke-width="1.4"/>`;
+    for(const dx of [-40,40]) b+=`<path d="M${cx+dx-4} ${cy-8}l8 8m0 -8l-8 8" stroke="#fff" stroke-width="1.6"/>`;
+    b+=`<rect x="${cx-9}" y="${cy-20}" width="18" height="42" rx="3" fill="#fff" stroke="${INK}" stroke-width="1.4"/><rect x="${cx-9}" y="${cy-27}" width="18" height="8" fill="#e8a33b" stroke="${INK}" stroke-width="1.2"/><rect x="${cx-6}" y="${cy-6}" width="12" height="16" fill="#fdf3d8"/>`;
+    // temperature probe and logger
+    b+=`<path d="M${cx+14} ${cy+16}Q${cx+20} ${y+h+10} ${x+w-20} ${y+h+24}" fill="none" stroke="${GRAY}" stroke-width="2"/><rect x="${x+w-30}" y="${y+h+14}" width="40" height="22" rx="4" fill="#1b2328"/>`+t(x+w-10,y+h+29,"°C",{fs:11,c:"#7CFC9A"});
+    const n=big?3:2;
+    for(let k=0;k<n;k++){ const yy=y+40+k*50; b+=T.arrow(x-30,yy,x+tk+2,yy,RED,aw,9); }
+    for(const xx of [x+60,x+150]) b+=T.arrow(xx,y-44,xx,y-18,RED,aw,9);
+    b+=t(x+w/2,y+h+80,lab,{fs:12.5}); return b; };
+  s+=box(60,12,"2 cm foam walls: heat enters faster",4,true)+box(340,34,"6 cm foam walls: heat enters more slowly",2,false);
+  // part labels on the right box
+  s+=lead(560,80,532,86)+lbl(562,78,"foam");
+  s+=lbl(562,92,"wall");
+  s+=lead(565,145,503,150)+lbl(567,142,"cold");
+  s+=lbl(567,156,"pack");
+  s+=lead(392,288,440,172)+t(400,300,"insulin vial",{fs:12.5,w:600,a:"end"});
+  s+=lead(560,288,550,276)+t(596,300,"temperature logger",{fs:12.5,w:600,a:"end"});
+  return T.svg(W,H,s,"Two insulin shipping boxes in a 30 °C room, each with a lid, foam walls, two cold packs, an insulin vial and a temperature probe wired to a logger. Thick red arrows show heat entering the box with thin 2 cm walls; thin arrows show heat entering the box with 6 cm walls more slowly."); };
+
+/* ---------- Plunkett's cylinder ---------- */
+F.ptfe=()=>{ const W=640,H=330; let s="";
+  const cyl=(x,cut)=>{ let o=`<rect x="${x}" y="70" width="74" height="150" rx="18" fill="#cfd8dc" stroke="${INK}" stroke-width="2"/><rect x="${x+25}" y="44" width="24" height="28" fill="#9aa7ae" stroke="${INK}" stroke-width="1.8"/><circle cx="${x+37}" cy="36" r="12" fill="#fff" stroke="${INK}" stroke-width="2"/><path d="M${x+37} 24v24M${x+25} 36h24" stroke="${INK}" stroke-width="2"/>`;
+    o+=t(x+37,148,"C₂F₄",{fs:13,c:GRAY});
+    if(cut){ o=`<rect x="${x}" y="70" width="74" height="150" rx="18" fill="#cfd8dc" stroke="${INK}" stroke-width="2"/><rect x="${x+25}" y="44" width="24" height="28" fill="#9aa7ae" stroke="${INK}" stroke-width="1.8"/><circle cx="${x+37}" cy="36" r="12" fill="#fff" stroke="${INK}" stroke-width="2"/><path d="M${x+37} 24v24M${x+25} 36h24" stroke="${INK}" stroke-width="2"/>`;
+      o+=`<path d="M${x-4} 116l10 -6l10 6l10 -6l10 6l10 -6l10 6l10 -6l8 5" fill="none" stroke="${INK}" stroke-width="2"/><path d="M${x+6} 120H${x+68}V202Q${x+68} 212 ${x+58} 212H${x+16}Q${x+6} 212 ${x+6} 202Z" fill="#fbfbf6" stroke="${GRAY}" stroke-width="1.4"/>`;
+      for(let k=0;k<26;k++){ const px=x+13+(k*13)%50, py=132+((k*7)%6)*13; o+=`<circle cx="${px}" cy="${py}" r="${2.4+(k%3)}" fill="#fff" stroke="#b9c2c7" stroke-width="1"/>`; } }
+    return o; };
+  const lab=(x,a,b)=>t(x,246,a,{fs:12.5})+t(x,262,b,{fs:12.5,w:400,c:GRAY});
+  s+=cyl(50,false)+lab(87,"1. Valve opened","No gas comes out");
+  s+=`<path d="M232 214H352" stroke="${INK}" stroke-width="3"/><path d="M262 214l-8 -20h112l-8 20" fill="#eef2f4" stroke="${INK}" stroke-width="2"/><rect x="250" y="142" width="120" height="52" rx="6" fill="#eef2f4" stroke="${INK}" stroke-width="2"/><rect x="266" y="154" width="88" height="26" rx="3" fill="#1b2328"/><path d="M276 172h68" stroke="#7CFC9A" stroke-width="2" stroke-dasharray="6 4"/>`+lab(310,"2. Weighed","Same mass as a full cylinder");
+  s+=cyl(470,true)+lab(507,"3. Cut open","White, waxy powder inside");
+  s+=T.arrow(140,140,224,140,GRAY,3,10)+T.arrow(390,140,462,140,GRAY,3,10);
+  // inset: small molecules joined into a long chain
+  const mol=(x,y)=>`<circle cx="${x}" cy="${y}" r="5" fill="#9fb3bd" stroke="${INK}" stroke-width="1"/><circle cx="${x+9}" cy="${y}" r="5" fill="#9fb3bd" stroke="${INK}" stroke-width="1"/>`;
+  let ins=`<rect x="90" y="280" width="460" height="44" rx="8" fill="#f6f8f9" stroke="#cfd8dc"/>`;
+  ins+=mol(108,302)+mol(134,296)+mol(130,312)+mol(156,304)+t(172,307,"C₂F₄ molecules",{fs:12,w:600,c:GRAY,a:"start"});
+  ins+=T.arrow(272,302,302,302,GRAY,2.5,8);
+  let ch=""; for(let k=0;k<16;k++) ch+=`<circle cx="${316+k*9}" cy="${302+(k%2?3:-3)}" r="5" fill="#fff" stroke="${INK}" stroke-width="1"/>`;
+  ins+=ch+t(530,307,"long chains",{fs:12,w:600,c:GRAY,a:"end"});
+  s+=ins;
+  return T.svg(W,H,s,"Three steps: a cylinder of C2F4 gas releases no gas when its valve is opened; on a balance it has the same mass as a full cylinder; cut open, it is packed with a white, waxy powder. An inset shows small C2F4 molecules joining into long chains."); };
+
+/* ---------- two strains, with timers ---------- */
+F.rate=()=>{ const W=640,H=300; let s="";
+  const clock=(x,y,min)=>{ const a=-Math.PI/2+min/60*2*Math.PI; return `<circle cx="${x}" cy="${y}" r="17" fill="#fff" stroke="${INK}" stroke-width="2"/><rect x="${x-4}" y="${y-24}" width="8" height="6" fill="${INK}"/><path d="M${x} ${y}L${x} ${y-17}A17 17 0 ${min>30?1:0} 1 ${(x+17*Math.cos(a)).toFixed(1)} ${(y+17*Math.sin(a)).toFixed(1)}Z" fill="#ffe0b3"/><path d="M${x} ${y}L${(x+13*Math.cos(a)).toFixed(1)} ${(y+13*Math.sin(a)).toFixed(1)}" stroke="${INK}" stroke-width="2"/>`+t(x,y+34,`${min} min`,{fs:12.5}); };
+  const syr=(x,v,lab,min)=>{ const top=60,h=160,fill=v/80*h; let o=`<rect x="${x}" y="${top}" width="54" height="${h}" rx="5" fill="#fff" stroke="${INK}" stroke-width="2"/><rect x="${x+2}" y="${top+h-fill}" width="50" height="${fill-2}" fill="#e6f2fb"/><rect x="${x+2}" y="${top+h-fill-8}" width="50" height="8" fill="#9aa7ae" stroke="${INK}" stroke-width="1.2"/><path d="M${x+27} ${top+h-fill-8}V${top-20}" stroke="${INK}" stroke-width="3"/><rect x="${x+12}" y="${top-26}" width="30" height="7" rx="2" fill="#9aa7ae" stroke="${INK}" stroke-width="1.2"/>`;
+     for(let k=1;k<8;k++) o+=`<path d="M${x+54} ${top+h-k*h/8}h-10" stroke="${INK}" stroke-width="1.2"/>`;
+     o+=`<path d="M${x+20} ${top+h}h14v14h-14z" fill="#fff" stroke="${INK}" stroke-width="1.5"/>`;
+     return o+t(x+27,top+h+34,lab,{fs:13})+t(x+70,top+h/2-8,`${v} mL`,{fs:14,a:"start"})+clock(x+90,top+h/2+30,min); };
+  s+=syr(30,60,"Strain A",20)+syr(170,75,"Strain B",30);
+  const L=360,base=220,sc=46; s+=`<path d="M${L} 60V${base}H${L+250}" fill="none" stroke="${INK}" stroke-width="2"/>`;
+  [[3.0,"Strain A","60 ÷ 20"],[2.5,"Strain B","75 ÷ 30"]].forEach(([v,lab,c],k)=>{ const x=L+40+k*110; s+=`<rect x="${x}" y="${base-v*sc}" width="64" height="${v*sc}" fill="${k?"#dbe9fb":"#dff2e5"}" stroke="${k?BLUE:GREEN}" stroke-width="2"/>`+t(x+32,base-v*sc-10,`${v.toFixed(1)} mL/min`,{fs:13.5})+t(x+32,base-v*sc+20,c,{fs:12,w:600,c:GRAY})+t(x+32,base+22,lab,{fs:13}); });
+  s+=t(L+125,base+46,"Gas produced per minute",{fs:12.5,w:400,c:GRAY})+t(150,22,"Total gas collected in each gas syringe",{fs:12.5,w:400,c:GRAY});
+  return T.svg(W,H,s,"Two gas syringes: Strain A collected 60 mL in 20 minutes and Strain B 75 mL in 30 minutes, with a timer beside each. A bar graph shows 60 ÷ 20 = 3.0 mL per minute for Strain A and 75 ÷ 30 = 2.5 mL per minute for Strain B."); };
+
+/* ---------- outlier: look for a cause ---------- */
+const trials0=F.trials;
+F.trials=(vals,opt={})=>{ let s=trials0(vals,opt); if(opt.out==null) return s;
+  return `<div class="u0f-pair" style="align-items:center">${s}<div class="u0f-note"><b>Trial 3: look for a cause first</b><span>Did the tubing slip off the flask?</span><span><b>Yes:</b> leave the trial out, repeat it, and report why.</span><span><b>No:</b> keep it in the data and repeat the test.</span></div></div>`; };
+
+/* ---------- control and experimental groups (Experimental Design) ---------- */
+const L0=A.U0;
+if(L0) L0.figControl=()=>{ const W=760,H=380; let s="";
+  // grow lamp
+  s+=`<rect x="70" y="28" width="620" height="14" rx="7" fill="#fff3b0" stroke="${INK}" stroke-width="1.6"/>`;
+  for(let k=0;k<12;k++) s+=`<path d="M${100+k*52} 46l-3 7" stroke="#f2c94c" stroke-width="2"/>`;
+  s+=t(380,22,"Same light for every plant",{fs:12,w:600,c:GRAY});
+  const pot=(x,h,lab,col,ctrl,fert)=>{ let o=`<path d="M${x-36} 250h72l-8 46h-56z" fill="#c8704a" stroke="${INK}" stroke-width="1.6"/><rect x="${x-40}" y="242" width="80" height="10" rx="2" fill="#b0603d" stroke="${INK}" stroke-width="1.4"/><path d="M${x-34} 252h68" stroke="#5a3a22" stroke-width="5"/>`;
+    for(let k=0;k<fert;k++) o+=`<circle cx="${x-14+k*14}" cy="${251}" r="3" fill="#fff" stroke="${GRAY}" stroke-width="1"/>`;
+    o+=`<path d="M${x} 242V${242-h}" stroke="#3c8a3c" stroke-width="4" stroke-linecap="round"/>`;
+    for(let k=0;k<Math.max(1,Math.round(h/30));k++){ const y=242-22-k*28, sg=k%2?1:-1; if(y<242-h+6) break; o+=`<path d="M${x} ${y}q${sg*22} -14 ${sg*34} -2q${-sg*14} 12 ${-sg*34} 2z" fill="#5cb85c" stroke="#2f6f2f" stroke-width="1.2"/>`; }
+    // ruler
+    o+=`<rect x="${x+44}" y="${242-170}" width="12" height="170" fill="#fdf0c2" stroke="${INK}" stroke-width="1.2"/>`;
+    for(let k=0;k<=17;k++) o+=`<path d="M${x+44} ${242-k*10}h${k%5?4:8}" stroke="${INK}" stroke-width="1"/>`;
+    o+=`<path d="M${x+2} ${242-h}H${x+44}" stroke="${ORANGE}" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+    o+=t(x,318,lab,{fs:13.5,w:800,c:col});
+    if(ctrl) o+=`<rect x="${x-52}" y="${242-h-42}" width="104" height="22" rx="11" fill="#eef7ff" stroke="${BLUE}" stroke-width="1.4"/>`+t(x,242-h-27,"control group",{fs:12,w:800,c:BLUE});
+    return o; };
+  s+=pot(110,62,"0 g fertilizer",BLUE,true,0)+pot(290,88,"1 g fertilizer",INK,false,1)+pot(470,114,"2 g fertilizer",INK,false,2)+pot(650,130,"3 g fertilizer",INK,false,3);
+  s+=`<path d="M230 72H710" stroke="${GRAY}" stroke-width="1.4"/>`+[230,710].map(x=>`<path d="M${x} 72v6" stroke="${GRAY}" stroke-width="1.4"/>`).join("")+t(470,68,"experimental groups",{fs:12.5,w:800,c:GRAY});
+  s+=t(380,346,"Independent variable: mass of fertilizer · Dependent variable: height of the plant (measured with the ruler)",{fs:12.5,w:600,c:INK});
+  s+=t(380,366,"Controlled variables: same kind of bean, same pot and soil, same water, same light",{fs:12.5,w:600,c:GRAY});
+  return T.svg(W,H,s,"Four bean plants in identical pots under the same lamp, each with a ruler beside it. The control group gets no fertilizer; the experimental groups get 1, 2 and 3 grams. The independent variable is the mass of fertilizer, the dependent variable is the height of the plant, and the pot, soil, water and light are controlled."); };
+
+/* ---------- the investigation loop, with the ozone story ---------- */
+const SM=A.SM;
+if(SM&&SM.loopFig) SM.loopOzone=()=>{ const loop=SM.loopFig(); const ex=[
+  ["Observe","Ozone over Antarctica drops every October (measured since 1957)","#2E75D6"],
+  ["Ask a question","What is destroying the ozone?","#7030A0"],
+  ["Propose a hypothesis","Chlorine from CFCs (or winds, or the Sun)","#c55a11"],
+  ["Test it","1987 flight: most ClO where ozone is lowest","#0a7a2f"],
+  ["Draw a conclusion","The chlorine explanation is kept","#b8860b"],
+  ["Share the results","Published in 1985; Montreal Protocol ends CFCs","#E00000"]];
+  return `<div class="u0f-loop"><div class="u0f-lc">${loop}</div><ol class="u0f-ex">${ex.map(([a,b,c])=>`<li style="border-color:${c}"><b style="color:${c}">${a}</b><span>${b}</span></li>`).join("")}</ol></div>`; };
+
+/* ---------- Lake Nyos: the two hypotheses (Hypotheses page) ---------- */
+F.nyos=()=>{ const W=640,H=300; let s="";
+  const scene=(x,kind)=>{ let o=`<rect x="${x}" y="30" width="300" height="230" rx="8" fill="${kind==="erupt"?"#fff4ec":"#eef7ff"}" stroke="#cfd8dc"/>`;
+    o+=`<path d="M${x+10} 250L${x+70} 120L${x+110} 150H${x+190}L${x+230} 120L${x+290} 250Z" fill="#a1887f" stroke="${INK}" stroke-width="1.8"/>`;
+    o+=`<path d="M${x+110} 150H${x+190}L${x+176} 214Q${x+150} 226 ${x+124} 214Z" fill="#9fd2f3" stroke="${INK}" stroke-width="1.6"/>`;
+    if(kind==="erupt"){ o+=`<path d="M${x+150} 250V222" stroke="${RED}" stroke-width="10"/><path d="M${x+150} 250V222" stroke="#ffb74d" stroke-width="4"/>`;
+      for(const [dx,dy] of [[-30,10],[0,0],[30,10]]) o+=T.arrow(x+150,150,x+150+dx,104+dy,RED,3,9);
+      o+=t(x+150,64,"Hot gases blast out",{fs:12.5,c:RED})+t(x+150,80,"Prediction: burned plants, damaged buildings",{fs:11.5,w:600,c:GRAY});
+      o+=t(x+150,244,"magma",{fs:11.5,c:"#fff"}); }
+    else { o+=`<path d="M${x+124} 198H${x+176}L${x+174} 208Q${x+150} 222 ${x+126} 208Z" fill="#7aa6c9"/>`;
+      for(const [dx,dy] of [[-16,8],[0,14],[14,6],[-6,2],[8,18]]) o+=`<circle cx="${x+150+dx}" cy="${196+dy}" r="2.4" fill="#fff" stroke="${INK}" stroke-width=".8"/>`;
+      o+=`<path d="M${x+150} 250V222" stroke="${GRAY}" stroke-width="2" stroke-dasharray="4 3"/>`+T.arrow(x+150,246,x+150,224,GRAY,2,7);
+      o+=t(x+150,64,"CO₂ stored in the bottom water",{fs:12.5,c:BLUE})+t(x+150,80,"Prediction: CO₂ builds up again in the bottom water",{fs:11.5,w:600,c:GRAY});
+      o+=lead(x+56,112,x+132,204)+t(x+20,100,"CO₂-rich bottom water",{fs:11.5,a:"start",w:600});
+      o+=t(x+150,244,"CO₂ seeping up",{fs:11.5,c:"#fff"}); }
+    o+=`<path d="M${x+190} 150q30 20 50 50q20 30 50 40" fill="none" stroke="#9e9e9e" stroke-width="10" stroke-opacity=".45" stroke-linecap="round"/>`+lead(x+262,118,x+236,186)+t(x+262,104,"gas flows",{fs:11,w:600,c:GRAY})+t(x+262,116,"downhill",{fs:11,w:600,c:GRAY});
+    return o; };
+  s+=scene(10,"erupt")+scene(330,"stored")+t(160,288,"Hypothesis 1: an eruption beneath the lake",{fs:12.5})+t(480,288,"Hypothesis 2: gas stored in the lake",{fs:12.5});
+  return T.svg(W,H,s,"Two cross-sections of Lake Nyos in its volcanic crater. Left: hot gases blast up from magma beneath the lake; the prediction is burned plants and damaged buildings. Right: carbon dioxide seeps up and is stored in the bottom water; the prediction is that carbon dioxide builds up again in the bottom water. In both, the gas flows downhill into the valleys."); };
+
+/* ---------- observation and inference: the darkened lead white (Observations page) ---------- */
+F.paint=()=>{ const W=640,H=230; let s="";
+  const frame=(x,col,cap)=>`<rect x="${x}" y="30" width="150" height="110" rx="4" fill="#c49a5a" stroke="${INK}" stroke-width="2"/><rect x="${x+10}" y="40" width="130" height="90" fill="#f3ead6"/><path d="M${x+20} 120q30 -50 60 -20q25 -40 50 10" fill="none" stroke="#7a9e7e" stroke-width="6"/><circle cx="${x+100}" cy="70" r="14" fill="${col}" stroke="#b9a98c" stroke-width="1.2"/><path d="M${x+40} 82q12 -10 26 0" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round"/>`+t(x+75,160,cap,{fs:12.5});
+  s+=frame(20,"#fffdf7","Painted: white highlights")+frame(245,"#8a7a62","Years later: gray-brown")+frame(470,"#fffdf7","After hydrogen peroxide");
+  s+=T.arrow(178,85,236,85,GRAY,3,9)+T.arrow(403,85,461,85,GRAY,3,9);
+  s+=`<rect x="20" y="176" width="290" height="44" rx="8" fill="#eef5ff" stroke="${BLUE}"/>`+t(30,194,"Observation:",{fs:12.5,a:"start",c:BLUE})+t(30,211,"“The white paint has darkened.”",{fs:12.5,a:"start",w:500});
+  s+=`<rect x="330" y="176" width="290" height="44" rx="8" fill="#fdf1e8" stroke="${ORANGE}"/>`+t(340,194,"Inference:",{fs:12.5,a:"start",c:ORANGE})+t(340,211,"“It reacted with a gas in the air.”",{fs:12.5,a:"start",w:500});
+  return T.svg(W,H,s,"Three views of a watercolor: the white highlights when painted, the same highlights gray-brown years later, and white again after hydrogen peroxide is brushed on. Below, the observation 'the white paint has darkened' and the inference 'it reacted with a gas in the air'."); };
+
+/* ---------- copper oxides with the law and theory labels (Laws page) ---------- */
+F.cuox=()=>{ const W=520,H=270; let s=`<rect x="0" y="0" width="${W}" height="${H}" rx="10" fill="#f8fbfd" stroke="#cfe0e8"/>`;
+  const at=(x,y,el)=>`<circle cx="${x}" cy="${y}" r="${el==="Cu"?15:11}" fill="${el==="Cu"?"#c87533":RED}" stroke="#000" stroke-width="1.2"/>`+t(x,y+4,el,{fs:el==="Cu"?11:10,c:"#fff"});
+  const pile=(x,col)=>{ let o=`<path d="M${x} 78q70 -46 140 0z" fill="${col}" stroke="${INK}" stroke-width="1.4"/><path d="M${x-10} 78h160" stroke="${INK}" stroke-width="2"/>`; for(let k=0;k<14;k++) o+=`<circle cx="${x+22+(k*17)%100}" cy="${66-(k%4)*6}" r="1.6" fill="#fff" fill-opacity=".35"/>`; return o; };
+  s+=pile(50,"#222")+t(120,100,"black powder",{fs:13})+pile(330,"#b3261e")+t(400,100,"red powder",{fs:13});
+  s+=at(70,134,"Cu")+at(96,134,"O")+at(144,134,"Cu")+at(170,134,"O");
+  s+=at(322,134,"Cu")+at(348,134,"O")+at(374,134,"Cu")+at(414,134,"Cu")+at(440,134,"O")+at(466,134,"Cu");
+  s+=t(120,172,"1 Cu : 1 O",{fs:13})+t(120,190,"0.25 g O per 1 g Cu",{fs:12,w:400,c:GRAY});
+  s+=t(394,172,"2 Cu : 1 O",{fs:13})+t(394,190,"0.13 g O per 1 g Cu",{fs:12,w:400,c:GRAY});
+  s+=`<rect x="20" y="206" width="232" height="52" rx="8" fill="#fff" stroke="${RED}" stroke-width="1.6"/>`+t(30,226,"Law (what happens):",{fs:12.5,a:"start",c:RED})+t(30,245,"0.25 g : 0.13 g is about 2 : 1",{fs:12.5,a:"start",w:500});
+  s+=`<rect x="268" y="206" width="232" height="52" rx="8" fill="#fff" stroke="#0070C0" stroke-width="1.6"/>`+t(278,226,"Theory (why it happens):",{fs:12.5,a:"start",c:"#0070C0"})+t(278,245,"atoms combine as whole units",{fs:12.5,a:"start",w:500});
+  return T.svg(W,H,s,"Two oxides of copper: in the black powder one copper atom joins one oxygen atom, 0.25 g of oxygen per gram of copper; in the red powder two copper atoms share one oxygen atom, 0.13 g of oxygen per gram of copper. The law describes the 2 to 1 ratio; atomic theory explains it: atoms combine as whole units."); };
+})();
+
+/* c99_games.js (Dec 12): Test the Hypotheses (Lake Nyos; replaces Rule It Out on l-hypothesis)
+   and Which Model Fits? (replaces The Sealed Box on l-observe). Facts come from the page notes. */
+(function(){
+"use strict";
+const A=window.AS, T=A&&A.U7; if(!A||!T) return;
+const CR=A.CER2=A.CER2||{};
+const INK="#1b2328", GRAY="#5f6b72", BLUE="#2E75D6", RED="#E00000", GREEN="#0a7a2f", ORANGE="#c55a11";
+const t=(x,y,s,o={})=>T.t(x,y,s,Object.assign({math:false},o));
+const opt=(k,html,extra="")=>`<button type="button" class="th-o" data-k="${k}"${extra}>${html}</button>`;
+
+/* ================= Test the Hypotheses ================= */
+const H={erupt:"Eruption beneath the lake",stored:"Gas stored in the bottom water"};
+const TESTS=[
+ {id:"plants",name:"Look at the plants and buildings around the lake",
+  pr:{erupt:[["burn","Burned plants and damaged buildings"],["none","Plants and buildings unharmed"]],stored:[["burn","Burned plants and damaged buildings"],["none","Plants and buildings unharmed"]]},
+  key:{erupt:"burn",stored:"none"},
+  why:{erupt:"A hot volcanic blast would scorch plants and damage buildings.",stored:"Cold gas rising out of the water would not burn anything."},
+  result:"The plants around the lake were not burned, and the buildings were barely damaged.",resKey:"none",
+  verdict:"rules out the eruption",vk:"erupt-out"},
+ {id:"death",name:"Find out what gas the victims breathed",
+  pr:{erupt:[["co2","Carbon dioxide (with other volcanic gases)"],["none","No gas at all"]],stored:[["co2","Carbon dioxide"],["none","No gas at all"]]},
+  key:{erupt:"co2",stored:"co2"},
+  why:{erupt:"An eruption can release carbon dioxide.",stored:"The stored gas is carbon dioxide."},
+  result:"The victims died from breathing carbon dioxide.",resKey:"co2",
+  verdict:"cannot tell them apart",vk:"neither"},
+ {id:"bottom",name:"Measure the bottom water in the years after the disaster",
+  pr:{erupt:[["up","CO₂ builds up again in the bottom water"],["no","No build-up: the gas came from a single blast"]],stored:[["up","CO₂ builds up again in the bottom water"],["no","No build-up: the gas came from a single blast"]]},
+  key:{erupt:"no",stored:"up"},
+  why:{erupt:"A one-time blast leaves nothing to refill the bottom water.",stored:"Carbon dioxide from deep underground keeps seeping into the bottom water."},
+  result:"In the years that followed, carbon dioxide built up again in the lake’s bottom water.",resKey:"up",
+  verdict:"supports the stored gas",vk:"stored-sup"},
+ {id:"flow",name:"Trace where the gas cloud went",
+  pr:{erupt:[["down","The cloud flows downhill into the valleys"],["up","The cloud rises straight up and spreads out"]],stored:[["down","The cloud flows downhill into the valleys"],["up","The cloud rises straight up and spreads out"]]},
+  key:{erupt:"down",stored:"down"},
+  why:{erupt:"Carbon dioxide is heavier than air, so it sinks and flows downhill.",stored:"Carbon dioxide is heavier than air, so it sinks and flows downhill."},
+  result:"The gas cloud poured out of the lake and flowed down into the valleys below.",resKey:"down",
+  verdict:"cannot tell them apart",vk:"neither"}];
+const VERD=[["erupt-out","Rules out the eruption hypothesis"],["stored-out","Rules out the stored-gas hypothesis"],["stored-sup","Supports the stored-gas hypothesis (it matches only its prediction)"],["neither","Cannot tell the two hypotheses apart"]];
+CR.TestHyp=function(host){ let i=0,stage=0,pred={},done=new Set(),score=0;
+  const g=A.Game(host,{how:"Two hypotheses could explain the Lake Nyos disaster. For each test, predict what each hypothesis says you will find. Then see the real result and decide what the test shows.",scoreText:()=>`Test ${Math.min(i+1,TESTS.length)} of ${TESTS.length} · ${score} decided correctly`});
+  g.button("Check",()=>check());
+  function load(){ g.fresh(); g.msg(""); g.paint(); stage=0; pred={}; const T0=TESTS[i];
+    g.stage.innerHTML=`<div class="th-hyps"><div class="th-h th-e"><b>Hypothesis 1</b>${H.erupt}</div><div class="th-h th-s"><b>Hypothesis 2</b>${H.stored}</div></div>
+     <div class="cr-q"><b>Test ${i+1}: ${T0.name}</b></div>
+     <div class="th-pr"><div class="th-col"><h4 class="th-e">If the gas came from an eruption, then you should find…</h4><div class="th-opts" data-h="erupt">${T0.pr.erupt.map(([k,h])=>opt(k,h)).join("")}</div><p class="th-why" data-w="erupt" hidden></p></div>
+      <div class="th-col"><h4 class="th-s">If the gas was stored in the bottom water, then you should find…</h4><div class="th-opts" data-h="stored">${T0.pr.stored.map(([k,h])=>opt(k,h)).join("")}</div><p class="th-why" data-w="stored" hidden></p></div></div>
+     <div class="th-res" data-r="res" hidden></div>
+     <div class="th-v" data-r="v" hidden><h4>What does this result show?</h4><div class="th-opts th-colm" data-h="v">${VERD.map(([k,h])=>opt(k,h)).join("")}</div></div>
+     <div class="th-done" data-r="done" hidden></div>`;
+    g.stage.querySelectorAll(".th-opts").forEach(box=>box.addEventListener("click",e=>{ const b=e.target.closest(".th-o"); if(!b||b.disabled) return; box.querySelectorAll(".th-o").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); pred[box.dataset.h]=b.dataset.k; }));
+  }
+  function mark(box,good){ box.querySelectorAll(".th-o").forEach(x=>{ x.disabled=true; x.classList.toggle("right",x.dataset.k===good); x.classList.toggle("wrong",x.getAttribute("aria-pressed")==="true"&&x.dataset.k!==good); }); }
+  function check(){ const T0=TESTS[i], S=g.stage;
+    if(stage===0){ if(!pred.erupt||!pred.stored){ g.msg("Make a prediction for both hypotheses first."); return; }
+      const ok=pred.erupt===T0.key.erupt&&pred.stored===T0.key.stored;
+      ["erupt","stored"].forEach(h=>{ mark(S.querySelector(`[data-h="${h}"]`),T0.key[h]); const w=S.querySelector(`[data-w="${h}"]`); w.hidden=false; w.textContent=T0.why[h]; });
+      const same=T0.key.erupt===T0.key.stored;
+      g.msg(ok?(same?"Both predictions are right. Notice that the two hypotheses predict the same thing here.":"Both predictions are right. The two hypotheses predict different results, so this test can tell them apart."):"Read why each hypothesis predicts what it does, then look at the result.",ok?"ok":"bad");
+      const r=S.querySelector('[data-r="res"]'); r.hidden=false; r.innerHTML=`<b>Result:</b> ${T0.result}`; S.querySelector('[data-r="v"]').hidden=false; stage=1; return; }
+    if(stage===1){ if(!pred.v){ g.msg("Choose what the result shows."); return; }
+      const ok=pred.v===T0.vk; mark(S.querySelector('[data-h="v"]'),T0.vk);
+      if(ok){ score++; g.win(); } else g.lose();
+      const msg=T0.vk==="neither"?"Both hypotheses predicted this result, so it cannot decide between them, even though it is true.":T0.vk==="erupt-out"?"The eruption hypothesis predicted burned plants and damaged buildings. The result did not match, so that hypothesis is ruled out.":"Only the stored-gas hypothesis predicted the build-up, and the measurements matched it. The hypothesis is supported, not proven.";
+      g.msg((ok?"Right. ":"Not quite. ")+msg,ok?"ok":"bad"); done.add(i); stage=2;
+      const d=S.querySelector('[data-r="done"]'); d.hidden=false;
+      if(i<TESTS.length-1) d.innerHTML=`<button type="button" class="btn" data-nx>Next test</button>`;
+      else d.innerHTML=`<p><b>All four tests done (${score} of 4 decided correctly).</b> One result ruled out the eruption, and one matched a prediction that only the stored-gas hypothesis made. Two results were true but could not tell the hypotheses apart, since both hypotheses predicted them.</p><button type="button" class="btn ghost" data-again>Start over</button>`;
+      const nx=d.querySelector("[data-nx]"); if(nx) nx.onclick=()=>{ i++; load(); };
+      const ag=d.querySelector("[data-again]"); if(ag) ag.onclick=()=>{ i=0; score=0; done.clear(); load(); };
+      g.paint(); return; }
+  }
+  host._t={pick:(h,k)=>{ const b=g.stage.querySelector(`[data-h="${h}"] [data-k="${k}"]`); b.click(); },check:()=>check(),next:()=>{ i++; load(); },msg:()=>host.querySelector(".g-msg").textContent,score:()=>score,go:j=>{ i=j; load(); }};
+  load(); };
+
+/* ================= Which Model Fits? ================= */
+const box=(inner,lab)=>`<svg viewBox="0 0 200 150" width="200" role="img" aria-label="${lab}"><rect width="200" height="150" rx="8" fill="#fff"/>${inner}</svg>`;
+const dots=(n,seed,x0,y0,w,h,r,col)=>{ let s=""; for(let k=0;k<n;k++){ const a=(k*73+seed*31)%997/997, b=(k*151+seed*17)%991/991; s+=`<circle cx="${(x0+a*w).toFixed(1)}" cy="${(y0+b*h).toFixed(1)}" r="${r}" fill="${col}" stroke="${INK}" stroke-width=".8"/>`; } return s; };
+const ROUNDS=[
+ {title:"Inside a gold atom",
+  intro:"A very thin sheet of gold foil is hit with a beam of tiny, fast, positively charged particles (alpha particles). A screen around the foil shows where each particle ends up.",
+  obs:["Almost all of the particles pass straight through the foil.","A few particles are turned slightly to the side.","A very small number bounce almost straight back."],
+  models:[
+   {k:"solid",lab:"Atoms are solid balls packed tightly together, with no space between them.",pic:box(`${Array.from({length:4},(_,r)=>Array.from({length:6},(_,c)=>`<circle cx="${30+c*28}" cy="${30+r*30}" r="14" fill="#f2c94c" stroke="${INK}"/>`).join("")).join("")}`,"Tightly packed solid balls"),fail:"If the atoms were packed solid, almost none of the particles could pass straight through."},
+   {k:"spread",lab:"Each atom’s mass and positive charge are spread evenly through the whole atom.",pic:box(`<circle cx="100" cy="75" r="58" fill="#fde7e7" stroke="${INK}"/>${dots(18,3,58,35,84,80,4,"#9fc5f8")}${Array.from({length:10},(_,k)=>t(64+(k%5)*18,52+Math.floor(k/5)*40,"+",{fs:14,c:RED})).join("")}`,"Positive charge spread evenly through the atom"),fail:"Charge and mass spread thinly everywhere could only nudge the particles. Nothing would be dense enough to send one straight back."},
+   {k:"nucleus",lab:"Each atom is mostly empty space, with a tiny, dense, positive center.",pic:box(`<circle cx="100" cy="75" r="58" fill="#f6f8f9" stroke="${GRAY}" stroke-dasharray="4 4"/><circle cx="100" cy="75" r="5" fill="${RED}" stroke="${INK}"/>${dots(6,5,50,30,100,90,2.4,"#9fc5f8")}`,"Mostly empty space with a tiny dense center"),fail:""}],
+  key:"nucleus",why:"Empty space lets most particles pass straight through. A tiny, dense, positive center explains why the few particles that come close are pushed aside or bounce back."},
+ {title:"The mystery tube",
+  intro:"A cardboard tube has four strings sticking out, A and B at the top and C and D at the bottom. No one can see inside.",
+  obs:["Pulling string A down pulls string D into the tube.","Pulling string D down pulls string A into the tube.","Pulling string B pulls only string B out; nothing else moves.","Pulling C makes A and D both move toward the tube."],
+  models:[
+   {k:"straight",lab:"String A is tied straight to string D, and B and C are separate strings.",pic:box(`<rect x="70" y="20" width="60" height="110" fill="#f3e6d0" stroke="${INK}"/><path d="M85 12V138" stroke="${BLUE}" stroke-width="3"/><path d="M115 12V40M115 110V138" stroke="${GREEN}" stroke-width="3"/>`+t(85,10,"A",{fs:11})+t(115,10,"B",{fs:11})+t(85,148,"D",{fs:11})+t(115,148,"C",{fs:11}),"A tied straight to D"),fail:"A straight string from A to D cannot explain why pulling C moves both A and D."},
+   {k:"ring",lab:"Strings A and D are one string that passes through a ring, and string C is tied to the ring. String B is a separate string.",pic:box(`<rect x="70" y="20" width="60" height="110" fill="#f3e6d0" stroke="${INK}"/><path d="M85 12V75Q85 88 98 88Q85 88 85 100V138" fill="none" stroke="${BLUE}" stroke-width="3"/><circle cx="100" cy="88" r="7" fill="none" stroke="${ORANGE}" stroke-width="3"/><path d="M107 92L115 138" stroke="${ORANGE}" stroke-width="3"/><path d="M115 12V45" stroke="${GREEN}" stroke-width="3"/>`+t(85,10,"A",{fs:11})+t(115,10,"B",{fs:11})+t(85,148,"D",{fs:11})+t(115,148,"C",{fs:11}),"A and D pass through a ring tied to C"),fail:""},
+   {k:"knot",lab:"All four strings are tied together in one knot in the middle.",pic:box(`<rect x="70" y="20" width="60" height="110" fill="#f3e6d0" stroke="${INK}"/><path d="M85 12L100 75L85 138M115 12L100 75L115 138" fill="none" stroke="${BLUE}" stroke-width="3"/><circle cx="100" cy="75" r="6" fill="${INK}"/>`+t(85,10,"A",{fs:11})+t(115,10,"B",{fs:11})+t(85,148,"D",{fs:11})+t(115,148,"C",{fs:11}),"All four strings knotted together"),fail:"If all four were knotted together, pulling B would move the other strings too."}],
+  key:"ring",why:"Only the ring model explains every observation: A and D are one string, pulling C drags the ring and both ends of the A–D string, and B is not connected to anything."},
+ {title:"A balloon in the freezer",
+  intro:"A sealed balloon is put in a freezer for an hour, then taken out into a warm room.",
+  obs:["In the freezer, the balloon shrinks.","Back in the warm room, it grows to its original size.","The mass of the balloon is the same before, during and after."],
+  models:[
+   {k:"leak",lab:"Cold makes some of the gas particles escape through the rubber.",pic:box(`<ellipse cx="80" cy="70" rx="44" ry="50" fill="#fde7e7" stroke="${INK}"/>${dots(8,7,50,35,60,70,4,"#9fc5f8")}${[[140,40],[160,70],[146,100]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="#9fc5f8" stroke="${INK}" stroke-width=".8"/>`).join("")}<path d="M126 70h14" stroke="${GRAY}" stroke-width="2"/>`,"Gas particles escaping"),fail:"If particles escaped, the mass would drop, and the balloon could not grow back when it warmed up."},
+   {k:"vanish",lab:"Cold makes some of the gas particles disappear, and warmth makes new ones appear.",pic:box(`<ellipse cx="100" cy="75" rx="50" ry="56" fill="#fde7e7" stroke="${INK}"/>${dots(6,9,64,35,72,80,4,"#9fc5f8")}${[[80,60],[118,96]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="none" stroke="${GRAY}" stroke-dasharray="2 2"/>`).join("")}`,"Particles disappearing"),fail:"Particles that disappeared and reappeared would change the mass, but the mass stays the same."},
+   {k:"motion",lab:"Gas particles move more slowly when cold, so they push less on the rubber; they speed up again when warm.",pic:box(`<ellipse cx="100" cy="75" rx="50" ry="56" fill="#fde7e7" stroke="${INK}"/>${dots(12,11,64,35,72,80,4,"#9fc5f8")}${[[70,50],[120,90],[96,110]].map(([x,y])=>`<path d="M${x} ${y}l10 -4" stroke="${GRAY}" stroke-width="2"/>`).join("")}`,"Slower-moving particles"),fail:""}],
+  key:"motion",why:"The same particles stay inside, so the mass does not change. Slower particles push less on the rubber, so the balloon shrinks, and faster particles push it back out when it warms."}];
+CR.ModelFit=function(host,list){ const R=list||ROUNDS; let i=0,pick=null,tries=0,score=0;
+  const g=A.Game(host,{how:"Scientists cannot see inside an atom, a sealed tube or a balloon. Read the observations, then choose the model that explains all of them.",scoreText:()=>`Puzzle ${i+1} of ${R.length} · Correct ${score}`});
+  g.button("Check",()=>check()); g.button("Next puzzle",()=>{ i=(i+1)%R.length; load(); },"ghost");
+  function load(){ const r=R[i]; pick=null; tries=0; g.fresh(); g.msg(""); g.paint();
+    g.stage.innerHTML=`<div class="cr-q"><b>${r.title}</b><p>${r.intro}</p></div><h4 class="mf-h">Observations</h4><ol class="mf-obs">${r.obs.map(o=>`<li>${o}</li>`).join("")}</ol>
+     <h4 class="mf-h">Which model explains every observation?</h4><div class="mf-models">${r.models.map(m=>`<button type="button" class="mf-m" data-k="${m.k}">${m.pic}<span>${m.lab}</span><em class="mf-f" hidden></em></button>`).join("")}</div>`;
+    g.stage.querySelectorAll(".mf-m").forEach(b=>b.addEventListener("click",()=>{ if(b.disabled) return; pick=b.dataset.k; g.stage.querySelectorAll(".mf-m").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); })); }
+  function check(){ const r=R[i]; if(!pick){ g.msg("Choose a model first."); return; }
+    const b=g.stage.querySelector(`.mf-m[data-k="${pick}"]`), m=r.models.find(x=>x.k===pick);
+    if(pick===r.key){ if(tries===0){ score++; g.win(); } g.msg("Right. "+r.why,"ok"); g.stage.querySelectorAll(".mf-m").forEach(x=>{ x.disabled=true; x.classList.toggle("right",x===b); }); }
+    else { tries++; g.lose(); b.classList.add("wrong"); b.disabled=true; const f=b.querySelector(".mf-f"); f.hidden=false; f.textContent=m.fail; g.msg("That model does not fit every observation. Read why, then try another.","bad"); }
+    g.paint(); }
+  host._t={pick:k=>{ g.stage.querySelector(`.mf-m[data-k="${k}"]`).click(); check(); return host.querySelector(".g-msg").textContent; },go:j=>{ i=j; load(); },score:()=>score};
+  load(); };
+})();
+
+/* c9a_pte.js (Dec 12): Predict, Then Explain on the site. Step 1 choose a prediction (and say why, ungraded),
+   step 2 see the real result, step 3 explain it (checked by PTEKit in the browser; nothing is sent anywhere). */
+(function(){
+"use strict";
+const A=window.AS; if(!A) return;
+const CR=A.CER2=A.CER2||{};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const li=([c,m])=>`<li class="${c}">${c==="ok"?"✔":c==="mid"?"•":"✘"} ${esc(m)}</li>`;
+CR.PTE=function(host,list){ const K=window.CERKit; if(!K||!window.PTEKit) return; if(window.CERKIT_DICT&&!CR._dict){ K.setDict(window.CERKIT_DICT); CR._dict=1; }
+  const T=list||window.PTES; let i=0,step=0,pred=null,tries=0;
+  const g=A.Game(host,{how:"Predict what will happen, then see the real result and explain it. A wrong prediction is fine: the explanation is what counts.",scoreText:()=>`Demo ${i+1} of ${T.length}`});
+  g.button("Check",()=>check()); g.button("Next demo",()=>{ i=(i+1)%T.length; load(); },"ghost");
+  function load(){ const t=T[i]; step=0; pred=null; tries=0; g.fresh(); g.msg(""); g.paint();
+    g.stage.innerHTML=`<div class="cr-q"><b>${esc(t.title)}</b><p>${esc(t.setup)}</p></div>
+     <div class="cr-box cr-c" data-b="p"><h4>1. Predict: ${esc(t.predict.q)}</h4><div class="th-opts">${t.predict.options.map(([k,h])=>`<button type="button" class="th-o" data-k="${k}">${esc(h)}</button>`).join("")}</div>
+      <textarea class="cr-ta" rows="2" placeholder="Why do you think so? (optional)" aria-label="Why do you think so"></textarea></div>
+     <div class="th-res" data-r="res" hidden></div>
+     <div class="cr-box cr-r" data-b="x" hidden><h4>2. Explain: ${esc(t.q)}</h4><textarea class="cr-ta" rows="4" aria-label="Your explanation"></textarea><ul class="cr-ck" data-r="ck" aria-live="polite"></ul></div>
+     <details class="cr-smpd" data-r="smp" hidden><summary>Show a sample answer</summary><p>${esc(t.sample)}</p><p class="cr-nc"><b>Answers that don’t earn credit</b></p><ul>${t.nocredit.map(([a,w])=>`<li>${esc(a)} <span>${esc(w)}</span></li>`).join("")}</ul></details>`;
+    g.stage.querySelectorAll('[data-b="p"] .th-o').forEach(b=>b.addEventListener("click",()=>{ if(b.disabled) return; pred=b.dataset.k; g.stage.querySelectorAll('[data-b="p"] .th-o').forEach(x=>x.setAttribute("aria-pressed",String(x===b))); }));
+    g.stage.querySelector('[data-b="x"] .cr-ta').addEventListener("input",()=>g.stage.querySelector('[data-b="x"]').classList.remove("right","wrong")); }
+  function check(){ const t=T[i], S=g.stage;
+    if(step===0){ if(!pred){ g.msg("Choose a prediction first."); return; }
+      S.querySelectorAll('[data-b="p"] .th-o').forEach(x=>{ x.disabled=true; x.classList.toggle("right",x.dataset.k===t.predict.correct); x.classList.toggle("wrong",x.dataset.k===pred&&pred!==t.predict.correct); });
+      const r=S.querySelector('[data-r="res"]'); r.hidden=false; r.innerHTML=`<b>Result:</b> ${esc(t.result)}`; S.querySelector('[data-b="x"]').hidden=false;
+      g.msg(pred===t.predict.correct?"Your prediction matched. Now explain why it happened.":"The result did not match your prediction. That is useful: explain what really happened and why.",pred===t.predict.correct?"ok":""); step=1; return; }
+    const txt=S.querySelector('[data-b="x"] .cr-ta').value, R=window.PTEKit.judge(t,txt,pred); tries++;
+    const b=S.querySelector('[data-b="x"]'); b.classList.remove("right","wrong"); b.classList.add(R.ok?"right":"wrong"); S.querySelector('[data-r="ck"]').innerHTML=R.msgs.map(li).join("");
+    if(R.ok){ g.win(); g.msg("Your explanation has every part it needs. Compare it with the sample.","ok"); } else { g.lose(); g.msg("Fix the items marked ✘ and check again.","bad"); }
+    if(R.ok||tries>=2) S.querySelector('[data-r="smp"]').hidden=false; }
+  host._t={go:j=>{ i=j; load(); },pred:k=>{ g.stage.querySelector(`[data-b="p"] [data-k="${k}"]`).click(); check(); },ex:s=>{ g.stage.querySelector('[data-b="x"] .cr-ta').value=s; check(); return g.stage.querySelector('[data-b="x"]').className; }};
+  load(); };
+})();
+
+/* c9b_sandbox.js (Dec 12): Design-and-Run Sandbox on the site. Plan a fair test of one variable, run three trials of each condition,
+   then write a claim, evidence and reasoning from your own data (checked by SANDBOX.judge in the browser). */
+(function(){
+"use strict";
+const A=window.AS; if(!A) return;
+const CR=A.CER2=A.CER2||{};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const li=([c,m])=>`<li class="${c}">${c==="ok"?"✔":c==="mid"?"•":"✘"} ${esc(m)}</li>`;
+CR.Sandbox=function(host){ const K=window.CERKit, S=window.SANDBOX; if(!K||!S) return; if(window.CERKIT_DICT&&!CR._dict){ K.setDict(window.CERKIT_DICT); CR._dict=1; }
+  let iv="mat", rows=null, results=null, seed=1+Math.floor(Math.random()*997);
+  const V=S.VARS, keys=Object.keys(V);
+  const g=A.Game(host,{how:"Choose a question, plan four conditions that change only that variable, and run three trials of each. Then write a claim, evidence and reasoning using your own data.",scoreText:()=>results?"Data collected":"Plan your test"});
+  g.seg("Question:",[["mat","Material"],["mass","Ice mass"],["temp","Block temperature"]],iv,v=>{ iv=v; load(); });
+  g.button("Run 3 trials",()=>runIt()); g.button("Check",()=>check(),"ghost");
+  const def=()=>[0,1,2,3].map(()=>Object.fromEntries(keys.map(k=>[k,V[k].def])));
+  function table(){ return `<div class="tbl-wrap"><table class="nt sb-t"><tr><th>Condition</th>${keys.map(k=>`<th${k===iv?' class="sb-iv"':""}>${V[k].label}</th>`).join("")}<th>Trial 1 (s)</th><th>Trial 2 (s)</th><th>Trial 3 (s)</th><th>Mean (s)</th></tr>${rows.map((r,i)=>`<tr><td><b>${i+1}</b></td>${keys.map(k=>`<td${k===iv?' class="sb-iv"':""}><select class="inp" data-i="${i}" data-k="${k}" aria-label="Condition ${i+1}: ${V[k].label}"${results?" disabled":""}>${V[k].opts.map(o=>`<option${String(o)===String(r[k])?" selected":""}>${o}</option>`).join("")}</select></td>`).join("")}${[0,1,2].map(t=>`<td class="sb-v">${results?results[i][t]:"?"}</td>`).join("")}<td class="sb-v"><b>${results?S.mean(results[i]):"?"}</b></td></tr>`).join("")}</table></div>`; }
+  function load(){ rows=def(); results=null; g.fresh(); g.msg(""); g.paint(); draw(); }
+  function draw(){ const q=S.QS[iv];
+    g.stage.innerHTML=`<div class="cr-q"><b>${esc(q.q)}</b><p>Each trial: an ice cube is placed on a block of the chosen material, and the time until it has completely melted is recorded. The column for the variable you are testing is shaded.</p></div><div data-r="tbl">${table()}</div>
+     ${results?`<p class="cr-ask">Write your conclusion. In your reasoning, use ${esc(q.principle)}.</p>
+     <div class="cr-box cr-c" data-b="c"><h4>Claim</h4><textarea class="cr-ta" rows="2"></textarea><ul class="cr-ck" data-r="c"></ul></div>
+     <div class="cr-box cr-e" data-b="e"><h4>Evidence (from your data)</h4><textarea class="cr-ta" rows="2"></textarea><ul class="cr-ck" data-r="e"></ul></div>
+     <div class="cr-box cr-r" data-b="r"><h4>Reasoning</h4><textarea class="cr-ta" rows="3"></textarea><ul class="cr-ck" data-r="r"></ul></div>
+     <button type="button" class="btn ghost" data-new>Plan a new test</button>`:""}`;
+    g.stage.querySelectorAll("select").forEach(s=>s.addEventListener("change",()=>{ const v=s.value; rows[+s.dataset.i][s.dataset.k]=isNaN(+v)?v:+v; }));
+    const nw=g.stage.querySelector("[data-new]"); if(nw) nw.onclick=()=>{ results=null; g.msg(""); g.paint(); draw(); }; }
+  function runIt(){ if(results){ g.msg("Your data are already collected. Write your conclusion, or plan a new test."); return; }
+    const f=S.fair(rows,iv); if(!f.ok){ g.msg(f.msg,"bad"); return; }
+    results=rows.map(r=>[1,2,3].map(t=>S.model(r,t,seed))); g.msg("Data collected. Look for a pattern in the means, then write your conclusion.","ok"); g.paint(); draw(); }
+  function check(){ if(!results){ g.msg("Run your test first."); return; }
+    const v=k=>g.stage.querySelector(`[data-b="${k}"] .cr-ta`).value;
+    const R=S.judge(iv,rows,results,{claim:v("c"),evidence:v("e"),reasoning:v("r")});
+    ["c","e","r"].forEach((k,j)=>{ const part=["claim","evidence","reasoning"][j]; g.stage.querySelector(`[data-r="${k}"]`).innerHTML=R.msgs[part].map(li).join(""); const b=g.stage.querySelector(`[data-b="${k}"]`); b.classList.remove("right","wrong"); b.classList.add(R[part]?"right":"wrong"); });
+    if(R.ok){ g.win(); g.msg("Every part passes, and it is all built on your own data.","ok"); } else { g.lose(); g.msg("Fix the items marked ✘ and check again.","bad"); } }
+  host._t={set:(i,k,v)=>{ rows[i][k]=v; },iv:v=>{ iv=v; load(); },run:()=>{ runIt(); return results; },write:(c,e,r)=>{ ["c","e","r"].forEach((k,j)=>g.stage.querySelector(`[data-b="${k}"] .cr-ta`).value=[c,e,r][j]); check(); return [...g.stage.querySelectorAll(".cr-box")].map(b=>b.className.includes("right")?1:0).join(""); },msg:()=>host.querySelector(".g-msg").textContent};
   load(); };
 })();
 

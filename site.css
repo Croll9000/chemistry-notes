@@ -2914,5 +2914,36 @@ table.cmp td:first-child{text-align:left;font-weight:600}
 .cr-t td.cr-hit{background:#dbe9fb;font-weight:700}
 .cr-ck li.mid{color:#8a6100}
 .fbox.u0-up,.fbox.u0-up span{font-style:normal!important}
+.u0f-note{flex:0 1 250px;display:flex;flex-direction:column;gap:6px;background:#fdf1e8;border:1.5px solid #c55a11;border-radius:10px;padding:10px 12px;font-size:14px}
+.u0f-note b:first-child{color:#c55a11}
+.u0f-loop{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center}
+.u0f-lc{flex:0 1 360px}
+.u0f-ex{flex:1 1 260px;list-style:none;margin:0;padding:0;display:grid;gap:6px;counter-reset:none}
+.u0f-ex li{border-left:5px solid;padding:4px 10px;background:#fff;border-radius:4px;font-size:14px;display:flex;flex-direction:column}
+.th-hyps{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.th-h{border-radius:10px;padding:8px 12px;font-size:15px;display:flex;flex-direction:column;border:2px solid}
+.th-h.th-e{border-color:#E00000;background:#fff4f4}.th-h.th-s{border-color:#2E75D6;background:#eef5ff}
+h4.th-e{color:#b00000}h4.th-s{color:#1d5bb0}
+.th-pr{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.th-pr,.th-hyps{grid-template-columns:1fr}}
+.th-col h4,.th-v h4,.mf-h{margin:6px 0;font-size:15px}
+.th-opts{display:flex;flex-direction:column;gap:6px}
+.th-o,.mf-m{border:2px solid var(--line-strong);background:#f6f8f9;border-radius:8px;padding:8px 12px;font:inherit;font-size:15px;color:var(--ink);cursor:pointer;text-align:left;line-height:1.4}
+.th-o[aria-pressed=true],.mf-m[aria-pressed=true]{border-color:#2E75D6;background:#eef5ff}
+.th-o.right,.mf-m.right{border-color:#0a7a2f;background:#e8f6ec}
+.th-o.wrong,.mf-m.wrong{border-color:#E00000;background:#fdeeee}
+.th-o:disabled,.mf-m:disabled{cursor:default}
+.th-why{font-size:14px;color:var(--ink-2,#5f6b72);margin:6px 0 0}
+.th-res{margin:12px 0;padding:10px 12px;border-radius:10px;background:#fff8e1;border:2px solid #f2c94c;font-size:15px}
+.th-done{margin-top:10px}
+.mf-obs{margin:0 0 8px 20px;font-size:15px}
+.mf-models{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.mf-m{display:flex;flex-direction:column;align-items:center;gap:6px}
+.mf-m svg{max-width:100%;height:auto}
+.mf-f{font-size:13.5px;color:#a00000;font-style:normal}
+.sb-t td.sb-iv{background:#fff3d6}
+.sb-t th.sb-iv{background:#b8860b;color:#fff}
+.sb-t td.sb-v{text-align:center;font-variant-numeric:tabular-nums;min-width:64px}
+.sb-t select{max-width:140px}
 
 /* ==== DEC9 END ==== */

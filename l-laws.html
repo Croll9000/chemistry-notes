@@ -131,7 +131,7 @@ const cuFig=()=>{ const at=(x,y,s)=>`<circle cx="${x}" cy="${y}" r="${s==="Cu"?1
   s+=`<text x="115" y="150" text-anchor="middle" font-size="12.5" font-weight="700" font-family="Inter,Arial">1 Cu : 1 O</text><text x="115" y="170" text-anchor="middle" font-size="12" font-family="Inter,Arial" fill="#5f6b72">0.25 g O per 1 g Cu</text>`;
   s+=`<text x="358" y="150" text-anchor="middle" font-size="12.5" font-weight="700" font-family="Inter,Arial">2 Cu : 1 O</text><text x="358" y="170" text-anchor="middle" font-size="12" font-family="Inter,Arial" fill="#5f6b72">0.13 g O per 1 g Cu</text>`;
   return `<svg viewBox="0 0 460 190" style="width:100%;max-width:460px;height:auto" role="img" aria-label="Two oxides of copper: in the black powder one copper atom joins one oxygen atom; in the red powder two copper atoms share one oxygen atom">${s}</svg>`; };
-A.$("#cu-fig").innerHTML=cuFig();
+A.$("#cu-fig").innerHTML=A.U0F.cuox?A.U0F.cuox():cuFig();
 const WW=[["When two elements form more than one compound, their masses combine in small whole-number ratios.","what","It describes a pattern in measurements: what happens.","cu"],
  ["A hot object left in a room always cools to the temperature of the room.","what","It describes what always happens, without saying why.","cool"],
  ["A gas always spreads out to fill its whole container.","what","It describes a pattern, not its cause.","gas"],

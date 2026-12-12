@@ -44,6 +44,11 @@
     <div id="lp-host"></div>
   </section>
 
+  <section class="lab" id="pte">
+    <div class="lab-h"><span class="tag game">Game</span><h3>Predict, Then Explain</h3></div>
+    <div id="pte-host"></div>
+  </section>
+
   <div class="part" id="p2" data-short="The steps"><div class="pn"><small>Part</small><span>2</span></div><h2>The Steps, One Page Each</h2></div>
 
   <section class="note"><div class="body"><div id="sm-cards"></div></div></section>
@@ -60,7 +65,7 @@
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
 const SM=A.SM, L=A.U0;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${SM.loopFig()}</div>`;
-A.$("#loop-fig").innerHTML=`<div style="max-width:380px;margin:0 auto">${SM.loopFig()}</div>`;
+A.$("#loop-fig").innerHTML=SM.loopOzone?SM.loopOzone():`<div style="max-width:380px;margin:0 auto">${SM.loopFig()}</div>`;
 SM.Loop(A.$("#lp-host"),{how:"Each card is an event from the ozone investigation. Pick a card, then pick the step of the loop it belongs to.",end:"The answer to one question raised new ones.",items:[
  ["October ozone readings at Halley Bay keep dropping.","obs","Measurements of what is happening are observations.","Is this something the scientists measured, a question, an explanation, a test, a conclusion or a report?"],
  ["Why is the ozone above Antarctica disappearing each spring?","q","A question to be answered.","It ends with a question mark."],
@@ -69,6 +74,7 @@ SM.Loop(A.$("#lp-host"),{how:"Each card is an event from the ozone investigation
  ["Where ozone is lowest, chlorine monoxide is highest, so the chlorine explanation is kept.","conc","Deciding which explanation the evidence supports is a conclusion.","It decides between the explanations."],
  ["The Halley Bay team publishes its measurements.","share","Publishing lets others check the work.","Who gets to see the results?"]]});
 A.$("#sm-cards").innerHTML=SM.cards([["l-hypothesis.html","💡","Hypotheses","Testable explanations, and how evidence decides"],["l-observe.html","👁","Observations and Inferences","What we see, and what we conclude from it"],["l-analyze.html","📈","Analyzing Data","Patterns, means and results that don’t fit"],["l-cer.html","✍","Claims, Evidence and Reasoning","Answering the question with data"],["l-laws.html","⚖","Laws, Theories and Peer Review","What happens, why it happens, and who checks it"]]);
+A.CER2.PTE(A.$("#pte-host"));
 A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which step of an investigation comes right after proposing a hypothesis?", "choices": ["asking a question", "sharing the results", "gathering evidence to test it", "making the first observation"], "ans": 3, "explain": "A hypothesis is tested by gathering evidence."}, {"type": "mc", "stem": "Why are the steps of the scientific method often drawn as a loop?", "choices": ["Scientists always follow the steps in the same order.", "The conclusion of one investigation often raises new questions.", "Every investigation must be repeated exactly six times.", "Hypotheses are never tested."], "ans": 2, "explain": "Answers lead to new questions, which start the loop again."}, {"type": "cr", "stem": "Explain why scientists share their methods and results with other scientists instead of keeping them private.", "parts": ["Explanation"], "model": ["Other scientists can repeat (replicate) the investigation and review the methods and conclusions. This helps catch mistakes and bias and shows whether the results can be trusted."]}]);
 
 })();</script>

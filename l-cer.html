@@ -140,6 +140,11 @@
     <div id="cw-host"></div>
   </section>
 
+  <section class="lab" id="sb">
+    <div class="lab-h"><span class="tag sim">Simulation</span><h3>Design-and-Run Sandbox</h3></div>
+    <div id="sb-host"></div>
+  </section>
+
   <section class="lab" id="vocab">
     <div class="lab-h"><span class="tag game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
@@ -158,7 +163,7 @@ const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
 const SM=A.SM, F=A.U0F;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:8px">${F.parallel()}</div>`;
 A.$("#box-fig").innerHTML=F.insulin(); A.$("#par-fig").innerHTML=F.parallel(); A.$("#bars-fig").innerHTML=F.insulinBars();
-A.CER2.Sharpen(A.$("#sh-host")); A.CER2.Builder(A.$("#cb-host")); A.CER2.Rater(A.$("#ra-host")); A.CER2.Writer(A.$("#cw-host"));
+A.CER2.Sharpen(A.$("#sh-host")); A.CER2.Builder(A.$("#cb-host")); A.CER2.Rater(A.$("#ra-host")); A.CER2.Writer(A.$("#cw-host")); A.CER2.Sandbox(A.$("#sb-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "A clear, concise statement that answers a question is a ___.", "a": "claim"}, {"s": "Specific observations, data or facts that support a claim are ___.", "a": "evidence"}, {"s": "An explanation of how the evidence supports the claim is the ___.", "a": "reasoning"}, {"s": "Evidence that is relevant to the claim is ___.", "a": "appropriate"}, {"s": "Evidence that is broad enough in quantity and scope is ___.", "a": "sufficient"}]);
 A.QSet(A.$("#qs"),[{"type": "mc", "stem": "What is the difference between a hypothesis and a claim?", "choices": ["A hypothesis is always correct, and a claim may be wrong.", "A hypothesis is proposed before a test, and a claim is stated after the test from the data.", "A hypothesis uses numbers, and a claim does not.", "A claim is a guess, and a hypothesis is a conclusion."], "ans": 2, "explain": "The same statement can be both; what differs is when it is made."}, {"type": "mc", "stem": "A student claims that a thicker fishing line holds more weight before breaking. Which evidence is sufficient to support this claim?", "choices": ["The 0.5 mm line held 12 kg.", "The lines were made of the same material.", "The 0.5 mm line held 12 kg, while the 0.2 mm line held 3 kg.", "Thick lines are used to catch large fish."], "ans": 3, "explain": "A claim about a change needs a comparison: at least two values."}, {"type": "mc", "stem": "Which statement is an example of qualitative evidence?", "choices": ["The plant grew 4.2 cm in one week.", "The leaves of the plant turned yellow.", "The soil held 35 mL of water.", "The temperature was 22 °C."], "ans": 2, "explain": "Qualitative evidence describes without numbers."}, {"type": "mc", "stem": "A student wrote: “Dish B dried fastest. Dish B lost 40 mL and Dish A lost 15 mL, so Dish B dried fastest because it lost more water.” What is wrong with the reasoning?", "choices": ["It has no claim.", "It uses only one value.", "It repeats the evidence instead of explaining it with a scientific principle.", "It uses numbers from the data."], "ans": 3, "explain": "Reasoning must bring in an idea that is not in the data table."}, {"type": "cr", "stem": "A student grew bean plants with two different plant foods for four weeks, using the same soil, water and light. The plants given Food A grew an average of 14 cm. The plants given Food B grew an average of 6 cm. Make a claim about which plant food helps the plants grow taller, and cite evidence from the data.", "parts": ["Claim", "Evidence"], "model": ["Food A helps the plants grow taller.", "The plants given Food A grew an average of 14 cm, while the plants given Food B grew only 6 cm."], "noCredit": ["“Food A works better because the plants grew 14 cm.” (one value and no comparison)", "“Food A works better because it has more nutrients.” (not from the data)"]}]);
 
