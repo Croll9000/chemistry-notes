@@ -45,7 +45,7 @@
   </section>
 
   <section class="lab" id="sim">
-    <div class="lab-h"><span class="tag game">Lab</span><h3>Gay-Lussac’s Law Lab</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Gay-Lussac’s Law Lab</h3></div>
     <div id="sim-host"></div>
   </section>
 
@@ -69,12 +69,12 @@
   </section>
 
   <section class="lab" id="game">
-    <div class="lab-h"><span class="tag game">Game</span><h3>Gay-Lussac’s Law Problems</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Gay-Lussac’s Law Problems</h3></div>
     <div id="gl-host"></div>
   </section>
 
   <section class="lab" id="vocab">
-    <div class="lab-h"><span class="tag game">Game</span><h3>Words We Need</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
   </section>
 
@@ -99,7 +99,7 @@ A.QSet(A.$("#qs"),[
  {type:"text",stem:"A gas in a rigid container is at 100. kPa and 250. K. What is its pressure at 500. K?",unit:"kPa",width:100,check:v=>A.lenient(v,200,{sf:3}),explain:"Doubling the Kelvin temperature doubles the pressure: 200. kPa."},
  {type:"text",stem:"The air in a sealed container is at 1.20 atm and 300. K. At what Kelvin temperature will its pressure be 1.50 atm?",unit:"K",width:100,check:v=>A.lenient(v,375,{sf:3}),explain:"(1.20 atm)/(300. K) = (1.50 atm)/T₂, so T₂ = 375 K."},
  {type:"mc",stem:"A gas in a rigid container is cooled from 400. K to 200. K. Its pressure",choices:["doubles","is halved","stays the same","is quartered"],ans:2,explain:"Halving the Kelvin temperature halves the pressure."},
- {type:"cr",stem:"Explain, in terms of particle collisions, why the pressure of a gas in a rigid container increases when the gas is heated.",parts:["Explanation"],model:["Heating increases the average kinetic energy of the particles, so they move faster and collide with the walls more often and with more force. The container cannot expand, so the pressure increases."],noCredit:"An answer that says the volume increases."},
+ {type:"cr",stem:"Using your knowledge of particle collisions, explain why the pressure of a gas in a rigid container increases when the gas is heated.",parts:["Explanation"],model:["Heating increases the average kinetic energy of the particles, so they move faster and collide with the walls more often and with more force. The container cannot expand, so the pressure increases."],noCredit:"An answer that says the volume increases."},
  {type:"mc",stem:"An engineer designs a steel tank that will be stored outdoors in summer. Why must the tank be built to hold a higher pressure than the pressure it is filled to on a cool day?",choices:["The volume of the tank shrinks when it is heated.","On a hot day the gas particles move faster and hit the walls harder and more often, so the pressure rises.","Gas particles are added to the tank when it is heated.","The gas condenses on a hot day."],ans:2,explain:"At constant volume, pressure rises in proportion to the Kelvin temperature, because faster particles strike the walls more often and harder."},
  {type:"text",stem:"A sealed glass jar holds air at 100. kPa and 20. °C. The jar is placed in boiling water at 100. °C. What is the new pressure of the air?",unit:"kPa",width:100,check:v=>A.lenient(v,100*373/293,{sf:3}),explain:"T₁ = 293 K, T₂ = 373 K: P₂ = (100. kPa)(373 K)/(293 K) = 127 kPa."}
 ]);

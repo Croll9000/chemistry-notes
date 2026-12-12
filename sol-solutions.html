@@ -12,7 +12,7 @@
 <body>
 <main class="wrap">
   <section class="hero">
-    <div class="hero-t"><span class="eyebrow">Solutions · 1</span><h1>Solutions</h1><p>A solution is a homogeneous mixture in which a dissolved solute is separated into individual molecules or ions and spread evenly throughout a solvent. Colloids and suspensions look mixed but hold larger particles, which scatter light.</p>
+    <div class="hero-t"><span class="eyebrow">Solutions · 1</span><h1>Solutions</h1><p>A solution is a homogeneous mixture in which dissolved solute particles are spread evenly throughout a solvent. Colloids and suspensions look mixed but hold larger particles, which scatter light.</p>
     <div class="pe-chips"><span>HS-PS1-3</span><span>SEP: Developing &amp; Using Models</span><span>CCC: Structure &amp; Function</span></div></div>
     <div class="hero-art" id="hero"></div>
   </section>
@@ -27,7 +27,7 @@
 <p>A homogeneous mixture is also known as a <span class="def">solution</span>. At the particle level, this means that one of the substances, known as the <span class="def">solute</span>, is separated into individual molecules or ions and evenly dispersed throughout the other substance, known as the <span class="def">solvent</span>. Salt dissolved in water is an example of a solution in which the salt is the solute and the water is the solvent. Since salt is an ionic compound, it breaks apart into its component sodium and chloride ions in water, which then spread out evenly among the water molecules. The solvent is usually the substance present in the larger amount. Since no matter is created or destroyed when a solute dissolves, <span class="kr">the mass of a solution equals the mass of the solute plus the mass of the solvent</span>: 35 g of salt dissolved in 965 g of water gives 1,000 g of seawater.</p>
 <div class="pr-slot" data-fig="0"></div><p>The solute particles that make up a solution are very small, usually near or below 1 nm in diameter. They are too small to separate out of the mixture by filtration, so the salt passes straight through a filter along with the water. In fact, the particles are so small that they cannot be seen and do not scatter light. This means that <span class="kb">light rays pass straight through a solution</span>. A solution may be colored, like the blue of copper(II) sulfate dissolved in water, but it is always clear. However, if the water is boiled away, a white crust of salt is left behind. Sea salt is made the same way, by letting seawater evaporate in shallow ponds.</p></div><!--/prose-->
 <ul>
-        <li><span class="def">Solution</span> – a homogeneous mixture in which a dissolved solute is separated into individual molecules or ions and spread evenly throughout a solvent.
+        <li><span class="def">Solution</span> – a homogeneous mixture in which dissolved solute particles are spread evenly throughout a solvent.
           <ul><li><span class="def">Solute</span> – the substance in a solution that gets dissolved.</li>
           <li><span class="def">Solvent</span> – the substance in a solution that dissolves the solute. It is usually the substance present in the larger amount.</li></ul></li>
         <li>Salt dissolved in water is a solution. Salt (NaCl) is the solute and water is the solvent.
@@ -74,7 +74,7 @@
   </section>
 
   <section class="lab" id="ssg">
-    <div class="lab-h"><span class="tag game">Game</span><h3>Solute or Solvent?</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Solute or Solvent?</h3></div>
     <div id="ss-host"></div>
   </section>
 
@@ -111,7 +111,7 @@
   </section>
 
   <section class="lab" id="zm">
-    <div class="lab-h"><span class="tag game">Lab</span><h3>Mixture Detective</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Mixture Detective</h3></div>
     <div id="zm-host"></div>
   </section>
 
@@ -148,7 +148,7 @@
   </section>
 
   <section class="lab" id="mixg">
-    <div class="lab-h"><span class="tag game">Game</span><h3>Solution, Colloid or Suspension?</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Solution, Colloid or Suspension?</h3></div>
     <div id="mx-host"></div>
   </section>
 
@@ -184,12 +184,12 @@
   </section>
 
   <section class="lab" id="dis">
-    <div class="lab-h"><span class="tag sim">Simulation</span><h3>Dissolving Salt, Sugar and Ink</h3></div>
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Dissolving Salt, Sugar and Ink</h3></div>
     <div id="ds-host"></div>
   </section>
 
   <section class="lab" id="vocab">
-    <div class="lab-h"><span class="tag game">Game</span><h3>Words We Need</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
   </section>
 
@@ -208,7 +208,7 @@ A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6
 A.$("#sol-art").innerHTML=Z.figSolution(); A.$("#hyd-art").innerHTML=Z.figHydration(); A.$("#tyn-art").innerHTML=Z.figTyndall(); Z.MixtureLab(A.$("#zm-host"));
 A.U3.TapSort(A.$("#mx-host"),{prompt:"This mixture is a…",how:"Think about the size of the dispersed particles: do they scatter light, settle or get caught by filter paper?",choices:[["sol","Solution"],["col","Colloid"],["sus","Suspension"]],items:[["Vinegar is clear, and a flashlight beam cannot be seen inside it.","sol","Its dissolved particles are too small to scatter light."],["A laser beam shows a glowing path through a glass of skim milk, and nothing settles.","col","The particles scatter light (the Tyndall effect) but never settle."],["Muddy pond water leaves a layer of silt on the bottom of a jar overnight.","sus","Particles larger than 1000 nm settle out."],["Smoke from a campfire shows bright sunbeams, and it does not settle.","col","Smoke is solid particles in a gas that scatter light."],["Brass is a metal in which zinc atoms are spread evenly among copper atoms.","sol","The zinc is separated into individual atoms, so brass is a solid solution."],["Oil and vinegar dressing separates into layers soon after it is shaken.","sus","The droplets are large enough to separate out."],["Whipped cream holds tiny pockets of gas that never rise out of it.","col","Gas dispersed in a liquid, in clumps too small to separate out."],["Dust swirling in the air of an attic eventually lands on the floor.","sus","The dust particles are large enough to settle."],["Humid air holds water vapor spread evenly among the nitrogen and oxygen molecules.","sol","Water is separated into individual molecules among the gas molecules."],["Paint is opaque, and it stays mixed for months without settling.","col","Paint holds solid particles in a liquid that scatter light but stay dispersed."]]});
 Z.SoluteGame(A.$("#ss-host")); Z.DissolveSim(A.$("#ds-host"));
-A.VocabCheck(A.$("#vc-host"),[{"s": "A homogeneous mixture in which a dissolved solute is separated into individual molecules or ions and spread evenly throughout a solvent is a ___.", "a": "solution"}, {"s": "The substance in a solution that gets dissolved is the ___.", "a": "solute"}, {"s": "The substance in a solution that dissolves the solute is the ___.", "a": "solvent"}, {"s": "A heterogeneous mixture of particles 1 nm to 1000 nm in size that scatter light is a ___.", "a": "colloid"}, {"s": "A heterogeneous mixture of particles larger than 1000 nm that eventually settle is a ___.", "a": "suspension"}, {"s": "A solution in which water is the solvent is an ___ solution.", "a": "aqueous"}, {"s": "A substance that conducts electricity when dissolved in water is an ___.", "a": "electrolyte"}, {"s": "Able to dissolve in a given solvent: ___.", "a": "soluble"}]);
+A.VocabCheck(A.$("#vc-host"),[{"s": "A homogeneous mixture in which dissolved solute particles are spread evenly throughout a solvent is a ___.", "a": "solution"}, {"s": "The substance in a solution that gets dissolved is the ___.", "a": "solute"}, {"s": "The substance in a solution that dissolves the solute is the ___.", "a": "solvent"}, {"s": "A heterogeneous mixture of particles 1 nm to 1000 nm in size that scatter light is a ___.", "a": "colloid"}, {"s": "A heterogeneous mixture of particles larger than 1000 nm that eventually settle is a ___.", "a": "suspension"}, {"s": "A solution in which water is the solvent is an ___ solution.", "a": "aqueous"}, {"s": "A substance that conducts electricity when dissolved in water is an ___.", "a": "electrolyte"}, {"s": "Able to dissolve in a given solvent: ___.", "a": "soluble"}]);
 A.QSet(A.$("#qs"),[
 {type:"mc",stem:"Which sample of matter is a mixture?",choices:["H<sub>2</sub>O(s)","H<sub>2</sub>O(ℓ)","NaCl(ℓ)","NaCl(aq)"],ans:4,explain:"NaCl(aq) is sodium chloride dissolved in water: a solution, which is a mixture."},
  {type:"mc",stem:"In an aqueous solution of potassium chloride, the solute is",choices:["Cl","K","KCl","H<sub>2</sub>O"],ans:3,explain:"Potassium chloride is the substance being dissolved; water is the solvent."},
@@ -217,7 +217,7 @@ A.QSet(A.$("#qs"),[
  {type:"mc",stem:"Solutions are classified as homogeneous mixtures because the solute particles are",choices:["evenly distributed among the solvent particles","unevenly distributed among the solvent particles","visible to the naked eye","unaffected by changes in temperature"],ans:1,explain:"In a solution, the solute particles are spread evenly, so every part has the same composition."},
  {type:"mc",stem:"When NaCl(s) dissolves in water, the sodium ions are attracted to the water molecule’s",choices:["negative end, which is hydrogen","negative end, which is oxygen","positive end, which is hydrogen","positive end, which is oxygen"],ans:2,explain:"Na⁺ is positive, so it attracts the partially negative oxygen end of each water molecule."},
  {type:"mc",stem:"Which substance is an electrolyte?",choices:["C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>(aq)","KNO<sub>3</sub>(aq)","CH<sub>3</sub>OH(aq)","C<sub>12</sub>H<sub>22</sub>O<sub>11</sub>(aq)"],ans:2,explain:"KNO₃ is a soluble ionic compound: it forms mobile ions that conduct electricity."},
- {type:"cr",stem:"A student shakes powdered chalk into one beaker of water and table salt into a second beaker. After an hour, the chalk has formed a layer on the bottom of the first beaker, while the second beaker is clear with no solid. Explain, in terms of particles, why the salt formed a solution but the chalk did not.",parts:["Explanation"],model:["The salt separated into individual ions that spread evenly through the water, so it dissolved. The chalk particles did not separate at the ion level; they stayed as large particles (larger than 1000 nm) that settled out."],noCredit:"“the salt dissolved and the chalk did not” with no reference to particles."}
+ {type:"cr",stem:"A student shakes powdered chalk into one beaker of water and table salt into a second beaker. After an hour, the chalk has formed a layer on the bottom of the first beaker, while the second beaker is clear with no solid. Using your knowledge of particles, explain why the salt formed a solution but the chalk did not.",parts:["Explanation"],model:["The salt separated into individual ions that spread evenly through the water, so it dissolved. The chalk particles did not separate at the ion level; they stayed as large particles (larger than 1000 nm) that settled out."],noCredit:"“the salt dissolved and the chalk did not” with no reference to particles."}
 ]);
 
 })();</script>

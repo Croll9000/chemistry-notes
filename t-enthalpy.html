@@ -23,7 +23,7 @@
   <section class="note">
     <div class="tile"><h2>Bond Energies</h2></div>
     <div class="body">
-      <div class="prose"><p>The energy released or absorbed in a reaction comes from the difference between the bonds that are broken and the bonds that are formed. Recall that to break a bond, <span class="kr">energy must be added</span> to pull the atoms apart against their attraction. When a bond forms, the reverse happens. <span class="kb">Energy is released</span> as the atoms come together and become more stable. For instance, burning a single gram of hydrogen gas in oxygen releases about 120 kJ of energy, more energy per gram than any other fuel, which is why liquid hydrogen is used to power the upper stages of many rockets.</p>
+      <div class="prose"><p>The energy released or absorbed in a reaction comes from the difference between the bonds that are broken and the bonds that are formed. Recall that to break a bond, <span class="kr">energy must be added</span> to pull the atoms apart against their attraction. When a bond forms, the reverse happens. <span class="kb">Energy is released</span> as the atoms come together and become more stable. For instance, burning a single gram of hydrogen gas in oxygen releases about 120 kJ of energy, more energy per gram than any other fuel. This makes liquid hydrogen useful for powering the upper stages of many rockets.</p>
 <p>Bonds store energy as potential energy, just like the particles in a phase change. Two hydrogen atoms that are far apart have the most potential energy. As they approach, each nucleus attracts the other atom’s electron, and their potential energy decreases. At the bond length, attraction and repulsion are balanced, and the potential energy is at its lowest. If they are pushed any closer, the two nuclei repel, and the potential energy rises again. To break the bond, the atoms must be lifted back out of this low point, which takes exactly the energy that was released when the bond formed. Thus, <span class="kg">the energy needed to break a bond is equal to the energy released when that same bond forms</span>.</p>
 <div class="pr-slot" data-fig="0"></div>
 <p>Not every bond takes the same amount of energy to break, and we compare them using their <span class="def">bond energy</span>. The stronger the bond, the larger its bond energy and the more stable the molecule. Bond strength depends on the elements involved, their sizes and the number of shared electron pairs. A double bond between two carbon atoms (614 kJ/mol) is stronger than a single bond (347 kJ/mol), and a triple bond (839 kJ/mol) is stronger still.</p>
@@ -51,7 +51,7 @@
   </section>
 
   <section class="lab" id="bondpe">
-    <div class="lab-h"><span class="tag sim">Simulation</span><h3>Pull Two Atoms Apart</h3></div>
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Pull Two Atoms Apart</h3></div>
     <div id="bpe-host"></div>
   </section>
 
@@ -77,7 +77,7 @@
   </section>
 
   <section class="lab" id="steps">
-    <div class="lab-h"><span class="tag sim">Simulation</span><h3>Break, Make, Overall</h3></div>
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Break, Make, Overall</h3></div>
     <div id="bs-host"></div>
   </section>
 
@@ -145,7 +145,7 @@
   </section>
 
   <section class="lab" id="arrows">
-    <div class="lab-h"><span class="tag game">Game</span><h3>Bond Energy Arrows</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Bond Energy Arrows</h3></div>
     <div id="ba-host"></div>
   </section>
 
@@ -178,12 +178,12 @@
   </section>
 
   <section class="lab" id="dissolve">
-    <div class="lab-h"><span class="tag sim">Simulation</span><h3>Hot or Cold Dissolving</h3></div>
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Hot or Cold Dissolving</h3></div>
     <div id="dl-host"></div>
   </section>
 
   <section class="lab" id="stations">
-    <div class="lab-h"><span class="tag game">Game</span><h3>Energy Stations</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Energy Stations</h3></div>
     <div id="es-host"></div>
   </section>
 
@@ -216,12 +216,12 @@
   </section>
 
   <section class="lab" id="dh">
-    <div class="lab-h"><span class="tag game">Game</span><h3>Change the Equation, Change ΔH</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Change the Equation, Change ΔH</h3></div>
     <div id="dh-host"></div>
   </section>
 
   <section class="lab" id="vocab">
-    <div class="lab-h"><span class="tag game">Game</span><h3>Words We Need</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
   </section>
 
@@ -266,7 +266,7 @@ A.QSet(A.$("#qs"),[
  {type:"mc",stem:"N<sub>2</sub>(g) + O<sub>2</sub>(g) + 182.6 kJ → 2NO(g). Which statement is true?",choices:["ΔH = −182.6 kJ and the reaction is exothermic.","ΔH = +182.6 kJ and the reaction is endothermic.","Heat is a product.","The products have less energy than the reactants."],ans:2,explain:"Heat is written as a reactant, so heat is absorbed: endothermic, ΔH positive."},
  {type:"text",stem:"C(s) + O<sub>2</sub>(g) → CO<sub>2</sub>(g) &nbsp;ΔH = −393.5 kJ. What is ΔH for 3C(s) + 3O<sub>2</sub>(g) → 3CO<sub>2</sub>(g)?",unit:"kJ",width:120,check:v=>{ const p=A.parseTyped(String(v).replace(/−/g,"-")); return !!p&&Math.abs(p.v+1180.5)<.06; },explain:"× 3: ΔH = 3 × (−393.5 kJ) = −1180.5 kJ."},
  {type:"text",stem:"H<sub>2</sub>(g) + I<sub>2</sub>(g) → 2HI(g) &nbsp;ΔH = +53.0 kJ. What is ΔH for 2HI(g) → H<sub>2</sub>(g) + I<sub>2</sub>(g)?",unit:"kJ",width:120,check:v=>{ const p=A.parseTyped(String(v).replace(/−/g,"-")); return !!p&&Math.abs(p.v+53.0)<.06; },explain:"Reversed: switch the sign. ΔH = −53.0 kJ."},
- {type:"cr",stem:"The reaction 2H<sub>2</sub>(g) + O<sub>2</sub>(g) → 2H<sub>2</sub>O(ℓ) has ΔH = −571.6 kJ. Explain, in terms of bond breaking and bond forming, why the reaction is exothermic.",parts:["Explanation"],model:["More energy is released when the O–H bonds in the water molecules form than is absorbed to break the H–H and O=O bonds in the reactants, so there is a net release of energy."],noCredit:"“Because ΔH is negative” with no reference to bonds."}]);
+ {type:"cr",stem:"The reaction 2H<sub>2</sub>(g) + O<sub>2</sub>(g) → 2H<sub>2</sub>O(ℓ) has ΔH = −571.6 kJ. Using your knowledge of bond breaking and bond forming, explain why the reaction is exothermic.",parts:["Explanation"],model:["More energy is released when the O–H bonds in the water molecules form than is absorbed to break the H–H and O=O bonds in the reactants, so there is a net release of energy."],noCredit:"“Because ΔH is negative” with no reference to bonds."}]);
 
 })();</script>
 <script>AS.U3.addSources("t-enthalpy");AS.completion(document.querySelector(".wrap"),"t-enthalpy");AS.chrome("t-enthalpy");</script>

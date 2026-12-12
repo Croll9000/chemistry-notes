@@ -23,7 +23,7 @@
       <div class="prose"><p>Before the season starts, the crew at a hockey arena floods the concrete floor with water and runs a refrigeration system for several days to freeze it. How much heat has to be removed? The water from the hose starts at about 15 °C. It must first be cooled to 0 °C, then frozen, and then the ice must be cooled a few more degrees below 0 °C so that it stays hard under the skates. Each of these steps is a different segment of a cooling curve, and each needs its own calculation.</p>
 <div class="pr-slot" data-fig="0"></div>
 <p>For a typical rink, the sheet of ice has a mass of about 30,000 kg. Cooling the water to 0 °C requires removing about 1.9 billion joules. Cooling the finished ice to −5 °C requires about 0.3 billion joules more. Freezing the water, however, requires removing about 10 billion joules. The phase change, where the temperature does not change at all, accounts for most of the work.</p>
-<p>For this reason, a heat problem must always be broken into the segments of a heating or cooling curve, and two different kinds of equations are needed. On a <span class="kr">sloped segment</span>, the temperature changes, and the heat goes into the kinetic energy of the particles. The amount of heat depends on how much the temperature changes, so we calculate it with an equation that includes ΔT: q = mcΔT.</p>
+<p>Thus, a heat problem must always be broken into the segments of a heating or cooling curve, and two different kinds of equations are needed. On a <span class="kr">sloped segment</span>, the temperature changes, and the heat goes into the kinetic energy of the particles. The amount of heat depends on how much the temperature changes, so we calculate it with an equation that includes ΔT: q = mcΔT.</p>
 <p>On a <span class="kb">flat segment at the melting point</span>, the substance melts or freezes. On a <span class="kg">flat segment at the boiling point</span>, it vaporizes or condenses. On these segments the temperature does not change, so an equation built on ΔT would give zero, even though a great deal of heat is involved. Instead, the heat depends only on how much substance changes phase, and we calculate it with q = mH<sub>f</sub> or q = mH<sub>v</sub>. Choosing the right equation always comes back to one question: is the temperature changing, or is the phase changing?</p></div><!--/prose-->
 <ul>
         <li>We use several different equations to calculate the heat added to or removed from a substance. Which one to use depends on what is happening on the heating curve:
@@ -55,7 +55,7 @@
   </section>
 
   <section class="lab" id="heatanim">
-    <div class="lab-h"><span class="tag sim">Animation</span><h3>Heating Water</h3></div>
+    <div class="lab-h"><span class="tag t-anim">Animation</span><h3>Heating Water</h3></div>
     <div id="ha-host"></div>
   </section>
 
@@ -83,7 +83,7 @@
   </section>
 
   <section class="lab" id="cap">
-    <div class="lab-h"><span class="tag sim">Simulation</span><h3>Same Heat, Different Substances</h3></div>
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Same Heat, Different Substances</h3></div>
     <div id="cap-host"></div>
   </section>
 
@@ -92,7 +92,7 @@
     <div class="body">
       <div class="prose"><p>Thermal conductivity and specific heat capacity are easy to confuse, since both describe how a material behaves when it is heated. However, they answer different questions. <span class="kr">Thermal conductivity</span> describes <span class="kr">how quickly heat moves through</span> a material. <span class="kb">Specific heat capacity</span> describes <span class="kb">how much heat is needed to change the temperature</span> of a material.</p>
 <p>A material can be high in one and low in the other. Copper has a very high thermal conductivity, so heat from a burner spreads through it quickly. It also has a low specific heat capacity, so only a little heat raises its temperature. Together, these make a copper-bottomed pan heat up within seconds and cool down just as fast. Water is the reverse. It has a low thermal conductivity, so heat moves through it slowly, but a high specific heat capacity, so it takes a great deal of heat to warm it.</p>
-<p>In short, thermal conductivity is about the rate of heat transfer. Specific heat capacity is about the amount of heat.</p>
+<p>Thermal conductivity describes the rate of heat transfer. Specific heat capacity is about the amount of heat.</p>
 <div class="pr-slot" data-fig="0"></div></div><!--/prose-->
 <ul>
         <li>Thermal conductivity and specific heat capacity are related, but they measure different properties:
@@ -109,7 +109,7 @@
   </section>
 
   <section class="lab" id="kc">
-    <div class="lab-h"><span class="tag sim">Animation</span><h3>Conductivity vs. Specific Heat</h3></div>
+    <div class="lab-h"><span class="tag t-anim">Animation</span><h3>Conductivity vs. Specific Heat</h3></div>
     <div id="kc-host"></div>
   </section>
 
@@ -140,12 +140,12 @@
   </section>
 
   <section class="lab" id="game">
-    <div class="lab-h"><span class="tag game">Game</span><h3>q = mcΔT Problems</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>q = mcΔT Problems</h3></div>
     <div id="hg-host"></div>
   </section>
 
   <section class="lab" id="vocab">
-    <div class="lab-h"><span class="tag game">Game</span><h3>Words We Need</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
   </section>
 
@@ -173,7 +173,7 @@ A.QSet(A.$("#qs"),[
  {type:"mc",stem:"Equal masses of water and aluminum each absorb 500. J of heat. Which statement is true?",choices:["The water’s temperature rises more, because water has a higher specific heat capacity.","The aluminum’s temperature rises more, because aluminum has a lower specific heat capacity.","Both temperatures rise by the same amount, because they absorb the same heat.","The aluminum’s temperature rises more, because aluminum has a higher thermal conductivity."],ans:2,explain:"The lower the specific heat capacity, the larger the temperature change for the same heat."},
  {type:"text",stem:"A 25.0 g sample of iron absorbs 449 J of heat. By how many degrees does its temperature rise? (c = 0.449 J/g·K)",unit:"°C",width:110,check:v=>S.chk(v,40.0,{minSf:2}),explain:"449 J = (25.0 g)(0.449 J/g·K)ΔT, so ΔT = 449 J ÷ [(25.0 g)(0.449 J/g·K)] = 40.0 °C."},
  {type:"mc",stem:"A metal spoon and a plastic spoon are placed in the same cup of hot coffee. The handle of the metal spoon becomes hot first because the metal has a",choices:["higher specific heat capacity","higher thermal conductivity","lower melting point","greater mass"],ans:2,explain:"Thermal conductivity describes how quickly heat moves through a material."},
- {type:"cr",stem:"On a sunny day, the sand at a beach becomes much hotter than the ocean water, even though both receive the same sunlight. Explain why, in terms of specific heat capacity.",parts:["Explanation"],model:["Water has a much higher specific heat capacity than sand, so the same amount of heat raises the temperature of the water much less than the temperature of the sand."],noCredit:"An answer that does not compare the specific heat capacities of sand and water."}]);
+ {type:"cr",stem:"On a sunny day, the sand at a beach becomes much hotter than the ocean water, even though both receive the same sunlight. Using your knowledge of specific heat capacity, explain why.",parts:["Explanation"],model:["Water has a much higher specific heat capacity than sand, so the same amount of heat raises the temperature of the water much less than the temperature of the sand."],noCredit:"An answer that does not compare the specific heat capacities of sand and water."}]);
 
 })();</script>
 <script>AS.U3.addSources("t-calc");AS.completion(document.querySelector(".wrap"),"t-calc");AS.chrome("t-calc");</script>
