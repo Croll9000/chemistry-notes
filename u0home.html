@@ -71,12 +71,13 @@ const blurbs={
  "l-convert":["Equivalences, conversion factors and the step-by-step factor-label method, including metric prefixes and multistep conversions.",["Conversion factor builder","Which conversion factor?"]],
  "l-method":["How a scientific investigation works, told through the discovery of the ozone hole, with each step drawn as a loop.",["The investigation loop"]],
  "l-observe":["Observations and inferences, qualitative and quantitative observations, and models of things too small to see.",["What do you see?","The sealed box"]],
- "l-hypothesis":["Testable hypotheses, predictions and how evidence rules explanations out, told through the Lake Nyos disaster.",["Rule it out","Testable or not?"]],
- "l-laws":["What a scientific law describes, what a theory explains, and why neither one turns into the other.",["What or why?","Law or theory?"]],
- "l-review":["How peer review and replication catch mistakes before scientists trust a result.",["A paper's journey","Would you trust it?"]],
- "l-design":["Independent, dependent and controlled variables, control groups and how to design a controlled experiment.",["Independent, dependent or controlled?","Design a controlled experiment","What’s wrong with this experiment?"]],
+ "l-hypothesis":["Testable hypotheses, predictions and the “because” behind them, and how evidence rules explanations out, told through the Lake Nyos disaster.",["Hypothesis builder","Rule it out","Testable or not?"]],
+ "l-laws":["What a scientific law describes, what a theory explains, and how peer review and replication check a claim before it is trusted.",["What or why?","Law or theory?","A paper's journey","Would you trust it?"]],
+  "l-design":["Independent, dependent and controlled variables, control groups and how to design a controlled experiment.",["Independent, dependent or controlled?","Plan an investigation","Design a controlled experiment","What’s wrong with this experiment?"]],
+ "l-analyze":["Describing patterns and trends, the mean of repeated trials, outliers, and calculations that put results on the same basis.",["Describe the pattern","Spot the outlier"]],
  "l-graphs":["Making and reading graphs, slope, and direct and inverse relationships.",["Build a graph","Relationship explorer","Which graph?"]],
  "l-linearize":["Enrichment: turning a curved graph into a straight line to find the relationship and its constant.",["Make it straight"]],
+ "l-cer":["Claims, evidence and reasoning: how to answer a scientific question and how written answers are scored.",["CER builder","Sharpen the evidence","Score it like a rater","CER writer"]],
  "l-practice":["Games from every subtopic in one place.",["Measurement station","Sig figs","Conversions"]]
 };
 A.$("#toc").innerHTML=A.UNIT0.map((p,i)=>{ const b=blurbs[p.slug]; const last=p.slug==="l-practice"; return `<a class="tcard${last?" arcade":""}" href="${p.slug}.html"><span class="num">${last?"★":i+1}</span><span class="tc"><h3>${p.title}</h3><p>${b[0]}</p><span class="tools">${b[1].map(t=>`<span>${t}</span>`).join("")}</span></span></a>`; }).join("");

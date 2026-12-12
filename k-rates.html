@@ -24,6 +24,7 @@
     <div class="body">
       <div class="prose"><p>A car that travels 120 miles in 2 hours has an average speed of 60 miles per hour, even though its speedometer showed many different speeds along the way. The average describes the whole trip, without saying what happened at any one moment. A reaction rate can be described the same way, by the total change in concentration over a period of time.</p>
 <p>The <span class="def">average rate</span> is the change in the concentration of a reactant or product over a period of time. Since reactants are used up, their concentration decreases, so <span class="kr">a minus sign is placed in front of each reactant’s change to keep the rate positive</span>. Consider the reaction N<sub>2</sub> + 3H<sub>2</sub> → 2NH<sub>3</sub>. For every 1 mole of N<sub>2</sub> used up, 3 moles of H<sub>2</sub> are used up and 2 moles of NH<sub>3</sub> form, so hydrogen disappears three times as fast as nitrogen. To give one rate for the whole reaction, <span class="kb">each change is divided by the coefficient of that substance in the balanced equation</span>, so that the rate is the same no matter which substance is measured.</p>
+<p>Say, for instance, that over 10 seconds the concentration of H<sub>2</sub> drops from 0.90 M to 0.60 M, so hydrogen is used up at 0.030 M/s. Since only 1 N<sub>2</sub> is used for every 3 H<sub>2</sub>, nitrogen is used up one-third as fast, at 0.010 M/s. Since 2 NH<sub>3</sub> form for every 3 H<sub>2</sub> used, ammonia forms two-thirds as fast as hydrogen is used, at 0.020 M/s. Dividing each of these rates by its coefficient (0.030 ÷ 3, 0.010 ÷ 1 and 0.020 ÷ 2) gives the same number, 0.010 M/s, which is the rate of the reaction.</p>
 <div class="pr-slot" data-fig="0"></div><p>To solve an average rate problem:</p></div><!--/prose-->
 <ul>
         <li><span class="def">Average rate</span> – the change in the concentration of a reactant or product over a period of time.</li>
@@ -41,6 +42,11 @@
     </div>
   </section>
 
+  <section class="lab enr" id="slow">
+    <div class="lab-h"><span class="tag sim">Simulation</span><h3>Watch a Reaction Slow Down</h3></div>
+    <div id="slow-host"></div>
+  </section>
+
   <section class="lab enr" id="rr">
     <div class="lab-h"><span class="tag game">Game</span><h3>Rate Relationships</h3></div>
     <div id="rr-host"></div>
@@ -52,7 +58,7 @@
     <div class="tile"><h2>Instantaneous Rate</h2></div>
     <div class="body">
       <div class="prose"><p>A speedometer shows how fast a car is going at one moment, not its average for the whole trip. Reactions usually start fast and slow down as the reactants are used up, so the rate at one moment can be very different from the average rate over a longer time. A chemist who wants to know how fast a reaction is going right now needs the instantaneous rate.</p>
-<p>The <span class="def">instantaneous rate</span> is the change in the concentration of a reactant or product at a single moment in time. On a graph of concentration against time, the two kinds of rate are both slopes. <span class="kr">The average rate is the slope of a secant line drawn between two points on the curve</span>, while <span class="kb">the instantaneous rate is the slope of a tangent line drawn at one point on the curve</span>, a line that just touches the curve at that point.</p>
+<p>The <span class="def">instantaneous rate</span> is the change in the concentration of a reactant or product at a single moment in time. On a graph of concentration against time, the two kinds of rate are both slopes. <span class="kr">The average rate is the slope of a secant line drawn between two points on the curve</span>. <span class="kb">The instantaneous rate is the slope of a tangent line drawn at one point on the curve</span>, a line that just touches the curve at that point.</p>
 <p>The steepest part of the curve is almost always the beginning. <span class="kg">Most reactions are fastest at the start, when the reactant concentration is highest, and slow down as the reactants are used up</span>, since fewer reactant particles mean fewer collisions per second. Thus, the curve flattens out over time until the reaction stops.</p></div><!--/prose-->
 <ul>
         <li><span class="def">Instantaneous rate</span> – the change in the concentration of a reactant or product at a single moment in time.</li>
@@ -88,6 +94,7 @@ const K=A.U10;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${K.figRateHero()}</div>`;
 S.workedTabs(A.$("#ex1"),[{label:"H₂ + I₂",enr:true,...S.wk("Ex: Given the reaction H<sub>2</sub>(g) + I<sub>2</sub>(g) → 2HI(g), how many moles of HI are produced in a 1.0 L container in 2.0 s if 4.5 moles of I<sub>2</sub> are used up in the same time?",[["Write the balanced equation.","H<sub>2</sub>(g) + I<sub>2</sub>(g) → 2HI(g)"],["Write the rate expression for each substance.","rate = −<span class='wf'><span>Δ[H<sub>2</sub>]</span><span>Δt</span></span> = −<span class='wf'><span>Δ[I<sub>2</sub>]</span><span>Δt</span></span> = <span class='wf'><span>1</span><span>2</span></span><span class='wf'><span>Δ[HI]</span><span>Δt</span></span>"],["Substitute and solve.","−<span class='wf'><span>0 M − 4.5 M</span><span>2.0 s</span></span> = <span class='wf'><span>1</span><span>2</span></span><span class='wf'><span>Δ[HI]</span><span>2.0 s</span></span>; Δ[HI] = 9.0 M"],["Write the final answer with units.","9.0 mol of HI"]])},{label:"N₂ + 3H₂",enr:true,...S.wk("Ex: In the reaction N<sub>2</sub>(g) + 3H<sub>2</sub>(g) → 2NH<sub>3</sub>(g), H<sub>2</sub> is used up at 0.060 M/s. How fast is NH<sub>3</sub> made?",[["Write the balanced equation.","N<sub>2</sub>(g) + 3H<sub>2</sub>(g) → 2NH<sub>3</sub>(g)"],["Write the rate expression for each substance.","rate = −<span class='wf'><span>1</span><span>3</span></span><span class='wf'><span>Δ[H<sub>2</sub>]</span><span>Δt</span></span> = <span class='wf'><span>1</span><span>2</span></span><span class='wf'><span>Δ[NH<sub>3</sub>]</span><span>Δt</span></span>"],["Substitute and solve.","<span class='wf'><span>1</span><span>3</span></span>(0.060 M/s) = <span class='wf'><span>1</span><span>2</span></span><span class='wf'><span>Δ[NH<sub>3</sub>]</span><span>Δt</span></span>; <span class='wf'><span>Δ[NH<sub>3</sub>]</span><span>Δt</span></span> = 0.040 M/s"],["Write the final answer with units.","0.040 M/s"]])}]);
 K.RateRatio(A.$("#rr-host")); K.RateGraph(A.$("#rg-host"));
+A.U10.SlowDown(A.$("#slow-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "The change in concentration over a period of time is the ___ rate.", "a": "average"}, {"s": "The rate at a single moment is the ___ rate.", "a": "instantaneous"}, {"s": "The instantaneous rate is the slope of a ___ line.", "a": "tangent"}]);
 A.QSet(A.$("#qs"),[
 {type:"mc",stem:"In the reaction 2H<sub>2</sub>(g) + O<sub>2</sub>(g) → 2H<sub>2</sub>O(g), O<sub>2</sub> is used up at 0.030 M/s. At what rate is H<sub>2</sub>O produced?",choices:["0.015 M/s", "0.030 M/s", "0.060 M/s", "0.090 M/s"],ans:3,explain:"Two H₂O form for each O₂ used: 2 × 0.030 M/s."},

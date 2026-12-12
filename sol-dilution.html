@@ -22,11 +22,12 @@
   <section class="note enr">
     <div class="tile"><h2>Dilution</h2></div>
     <div class="body">
-      <div class="prose"><p>Hydrochloric acid is sold to schools as a 12 M solution, far too concentrated to use safely in most labs. Before class, a teacher measures out a small volume of the concentrated acid and adds it to water to make a larger volume of a weaker solution, such as 1.0 M. No acid is added or taken away in the process; the same number of moles is simply spread through a larger volume. Adding solvent to a solution to lower its concentration is referred to as <span class="def">dilution</span>.</p>
+      <div class="prose"><p>Hydrochloric acid is sold to schools as a 12 M solution, far too concentrated to use safely in most labs. Before class, a teacher measures out a small volume of the concentrated acid and adds it to water to make a larger volume of a weaker solution, such as 1.0 M. No acid is added or taken away in the process. The same number of moles is spread through a larger volume. Adding solvent to a solution to lower its concentration is referred to as <span class="def">dilution</span>.</p>
 <p>If we analyze the definition of molarity, it becomes clear how to calculate a dilution. Rearranging M = <span class="mth"><span class="wf"><span>n</span><span>V</span></span></span> gives n = MV, so the moles of solute in any solution equal its molarity times its volume. During a dilution, <span class="kr">the moles of solute do not change</span>, so the moles before must equal the moles after:</p>
 <p class="pr-eq">n<sub>1</sub> = n<sub>2</sub>  so  M<sub>1</sub>V<sub>1</sub> = M<sub>2</sub>V<sub>2</sub></p>
 <div class="pr-slot" data-fig="0"></div><p>Molarity and volume are inversely proportional during a dilution: doubling the volume halves the molarity, and increasing the volume tenfold lowers the molarity to one-tenth. The two volumes may be in milliliters or liters, as long as both are in the same unit, because the units cancel. The equation gives the final volume of the solution, so <span class="kb">the volume of water to add is the final volume minus the starting volume</span>.</p>
-<p>When diluting an acid, the acid is always added to the water, and never the water to the acid. Mixing a concentrated acid with water releases a large amount of heat. Pouring a little acid into a lot of water spreads that heat through the water safely, while pouring water into the acid can make the small amount of water boil instantly and spatter acid out of the container.</p></div><!--/prose-->
+<p>Consider the teacher from before, who needs 500. mL of 1.0 M hydrochloric acid. The final solution will contain (1.0 M)(0.500 L) = 0.50 mol of HCl. All of that acid has to come from the 12 M stock, and every liter of stock holds 12 moles, so the volume of stock needed is 0.50 mol divided by 12 mol/L, or 0.042 L (42 mL). Using M<sub>1</sub>V<sub>1</sub> = M<sub>2</sub>V<sub>2</sub> directly gives the same answer, since it combines both steps into one: V<sub>1</sub> = (1.0 M)(500. mL)/(12 M) = 42 mL. The teacher measures 42 mL of the concentrated acid, adds it to some water, and then adds more water until the total volume reaches 500. mL.</p>
+<p>When diluting an acid, the acid is always added to the water, and never the water to the acid. Mixing a concentrated acid with water releases a large amount of heat. Pouring a little acid into a lot of water spreads that heat through the water safely. Pouring water into the acid, on the other hand, can make the small amount of water boil instantly and spatter acid out of the container.</p></div><!--/prose-->
 <ul>
         <li><span class="def">Dilution</span> – adding solvent to a solution to lower its concentration.</li>
         <li>The moles of solute do not change: <span class="mth">M<sub>1</sub>V<sub>1</sub> = M<sub>2</sub>V<sub>2</sub></span></li>
@@ -38,7 +39,15 @@
     </div>
   </section>
 
-    <section class="lab" id="vocab">
+    <section class="lab enr" id="dlab">
+    <div class="lab-h"><span class="tag game">Lab</span><h3>Dilution Lab</h3></div>
+    <div id="dlab-host"></div>
+  </section>
+  <section class="lab enr" id="dgame">
+    <div class="lab-h"><span class="tag game">Game</span><h3>Dilution Problems</h3></div>
+    <div id="dgame-host"></div>
+  </section>
+  <section class="lab" id="vocab">
     <div class="lab-h"><span class="tag game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
   </section>
@@ -55,8 +64,10 @@
 
 const A=AS, G=A.U8, T=A.U7, S=A.U6, L=A.U0, P=A.U3, INK="#1b2328";
 const Z=A.U9;
-A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${Z.figMolarity()}</div>`;
+A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${Z.figDilution()}</div>`;
 S.workedTabs(A.$("#ex2"),[{label:"Dilute 12 M HCl",enr:true,...S.wk("Ex: How much water should be added to 250. mL of 12.0 M HCl to make a 6.00 M solution?",[["List the variables and the unknown.","M<sub>1</sub> = 12.0 M, V<sub>1</sub> = 250. mL, M<sub>2</sub> = 6.00 M, V<sub>2</sub> = ?"],["Write down the equation.","M<sub>1</sub>V<sub>1</sub> = M<sub>2</sub>V<sub>2</sub>"],["Substitute and solve.","(12.0 M)(250. mL) = (6.00 M)V<sub>2</sub>, so V<sub>2</sub> = 500. mL"],["Find the water to add.","500. mL − 250. mL = 250. mL"],["Write the final answer with units.","add 250. mL of water"]])}]);
+Z.DilutionLab(A.$("#dlab-host"));
+Z.ConcSolve(A.$("#dgame-host"),{types:["dil"]});
 A.VocabCheck(A.$("#vc-host"),[{"s": "Adding solvent to a solution to lower its concentration is called ___.", "a": "dilution"}, {"s": "When a solution is diluted, the number of ___ of solute stays the same.", "a": "moles"}]);
 A.QSet(A.$("#qs"),[{"type": "mc", "stem": "When water is added to a solution, which quantity stays the same?", "choices": ["the moles of solute", "the molarity", "the volume of the solution", "the mass of the solution"], "ans": 1, "explain": "Adding water spreads the same moles of solute through a larger volume."}, {"type": "mc", "stem": "What volume of 12.0 M HCl is needed to make 1.00 L of 3.00 M HCl?", "choices": ["0.250 L", "4.00 L", "0.333 L", "36.0 L"], "ans": 1, "explain": "V₁ = (3.00 M × 1.00 L) ÷ 12.0 M = 0.250 L."}, {"type": "mc", "stem": "100. mL of 6.0 M NaOH is diluted to a total volume of 300. mL. What is the new molarity?", "choices": ["2.0 M", "3.0 M", "18 M", "0.50 M"], "ans": 1, "explain": "M₂ = (6.0 M × 100. mL) ÷ 300. mL = 2.0 M."}, {"type": "mc", "stem": "How much water must be added to 250. mL of 2.00 M NaCl to make a 0.500 M solution?", "choices": ["750. mL", "1000. mL", "500. mL", "62.5 mL"], "ans": 1, "explain": "The final volume is (2.00 × 250.) ÷ 0.500 = 1000. mL, so 1000. − 250. = 750. mL of water is added."}]);
 
