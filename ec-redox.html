@@ -27,7 +27,7 @@
 <div class="pr-slot" data-fig="0"></div>
 <p>Notice that the electron lost by sodium did not disappear. It went straight to chlorine. Electrons cannot be lost unless something takes them, so <span class="kr">oxidation and reduction always happen together</span>. A reaction in which electrons move from one particle to another is known as a <span class="def">redox reaction</span>, short for reduction-oxidation. Two handy ways to remember which is which are <b>OIL RIG</b> (<b>O</b>xidation <b>I</b>s <b>L</b>oss, <b>R</b>eduction <b>I</b>s <b>G</b>ain) and <b>LEO the lion says GER</b> (<b>L</b>osing <b>E</b>lectrons is <b>O</b>xidation, <b>G</b>aining <b>E</b>lectrons is <b>R</b>eduction).</p></div><!--/prose-->
   <section class="lab lab-in" id="tr">
-    <div class="lab-h"><span class="tag sim">Animation</span><h3>Electron Transfer, Up Close</h3></div>
+    <div class="lab-h"><span class="tag t-anim">Animation</span><h3>Electron Transfer, Up Close</h3></div>
     <div id="tr-host"></div>
   </section>
 <ul>
@@ -46,7 +46,7 @@
   </section>
 
   <section class="lab" id="or">
-    <div class="lab-h"><span class="tag game">Game</span><h3>Oxidation or Reduction?</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Oxidation or Reduction?</h3></div>
     <div id="ts-host"></div>
   </section>
 
@@ -68,7 +68,7 @@
   </section>
 
   <section class="lab" id="vocab">
-    <div class="lab-h"><span class="tag game">Game</span><h3>Words We Need</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
   </section>
 
@@ -89,7 +89,7 @@ P.TapSort(A.$("#ts-host"),{prompt:"This change is…",how:"Oxidation is loss of 
 ["Ca → Ca<sup>2+</sup> + 2e<sup>−</sup>","o","Calcium loses two electrons."],["Br<sub>2</sub> + 2e<sup>−</sup> → 2Br<sup>−</sup>","r","Bromine gains electrons."],["Fe<sup>2+</sup> → Fe<sup>3+</sup> + e<sup>−</sup>","o","The charge rises from +2 to +3: an electron was lost."],["Cu<sup>2+</sup> + 2e<sup>−</sup> → Cu","r","Copper(II) ions gain two electrons."],
 ["Al → Al<sup>3+</sup> + 3e<sup>−</sup>","o","Aluminum loses three electrons."],["O<sub>2</sub> + 4e<sup>−</sup> → 2O<sup>2−</sup>","r","Oxygen gains electrons."],["Sn<sup>4+</sup> + 2e<sup>−</sup> → Sn<sup>2+</sup>","r","The charge drops from +4 to +2."],["2Cl<sup>−</sup> → Cl<sub>2</sub> + 2e<sup>−</sup>","o","Chloride ions lose electrons."]]});
 A.VocabCheck(A.$("#vc-host"),[{"s": "The process of losing electrons is ___.", "a": "oxidation"}, {"s": "The process of gaining electrons is ___.", "a": "reduction"}, {"s": "A reaction that transfers electrons from one species to another is a ___ reaction.", "a": "redox"}, {"s": "In a redox reaction, electrons lost = electrons ___.", "a": "gained"}]);
-A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which process involves the transfer of electrons?", "choices": ["double replacement", "neutralization", "oxidation-reduction", "sublimation"], "ans": 3, "explain": "Redox reactions transfer electrons."}, {"type": "mc", "stem": "During an oxidation-reduction reaction, the number of electrons gained is", "choices": ["equal to the number of electrons lost", "equal to the number of protons gained", "less than the number of electrons lost", "less than the number of protons gained"], "ans": 1, "explain": "Charge is conserved."}, {"type": "mc", "stem": "In an oxidation-reduction reaction, reduction is defined as the", "choices": ["loss of protons", "gain of protons", "loss of electrons", "gain of electrons"], "ans": 4, "explain": "Reduction is gain of electrons."}, {"type": "mc", "stem": "Which half-reaction represents oxidation?", "choices": ["Ca → Ca<sup>2+</sup> + 2e<sup>−</sup>", "Ca<sup>2+</sup> + 2e<sup>−</sup> → Ca", "Br<sub>2</sub> + 2e<sup>−</sup> → 2Br<sup>−</sup>", "2Br<sup>−</sup> + 2e<sup>−</sup> → Br<sub>2</sub>"], "ans": 1, "explain": "Calcium loses electrons."}, {"type": "cr", "stem": "Given the equation Zn(s) + 2Ag<sup>+</sup>(aq) → Zn<sup>2+</sup>(aq) + 2Ag(s). Explain, in terms of electrons, why two silver ions are needed for each zinc atom.", "parts": ["Explanation"], "model": ["Each Zn atom loses 2 electrons, but each Ag<sup>+</sup> ion gains only 1 electron, so two Ag<sup>+</sup> ions are needed to gain the 2 electrons lost (electrons lost = electrons gained)."], "noCredit": "“To balance the equation” with no mention of electrons."}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which process involves the transfer of electrons?", "choices": ["double replacement", "neutralization", "oxidation-reduction", "sublimation"], "ans": 3, "explain": "Redox reactions transfer electrons."}, {"type": "mc", "stem": "During an oxidation-reduction reaction, the number of electrons gained is", "choices": ["equal to the number of electrons lost", "equal to the number of protons gained", "less than the number of electrons lost", "less than the number of protons gained"], "ans": 1, "explain": "Charge is conserved."}, {"type": "mc", "stem": "In an oxidation-reduction reaction, reduction is defined as the", "choices": ["loss of protons", "gain of protons", "loss of electrons", "gain of electrons"], "ans": 4, "explain": "Reduction is gain of electrons."}, {"type": "mc", "stem": "Which half-reaction represents oxidation?", "choices": ["Ca → Ca<sup>2+</sup> + 2e<sup>−</sup>", "Ca<sup>2+</sup> + 2e<sup>−</sup> → Ca", "Br<sub>2</sub> + 2e<sup>−</sup> → 2Br<sup>−</sup>", "2Br<sup>−</sup> + 2e<sup>−</sup> → Br<sub>2</sub>"], "ans": 1, "explain": "Calcium loses electrons."}, {"type": "cr", "stem": "Given the equation Zn(s) + 2Ag<sup>+</sup>(aq) → Zn<sup>2+</sup>(aq) + 2Ag(s). Using your knowledge of electrons, explain why two silver ions are needed for each zinc atom.", "parts": ["Explanation"], "model": ["Each Zn atom loses 2 electrons, but each Ag<sup>+</sup> ion gains only 1 electron, so two Ag<sup>+</sup> ions are needed to gain the 2 electrons lost (electrons lost = electrons gained)."], "noCredit": "“To balance the equation” with no mention of electrons."}]);
 
 })();</script>
 <script>AS.U3.addSources("ec-redox");AS.completion(document.querySelector(".wrap"),"ec-redox");AS.chrome("ec-redox");</script>

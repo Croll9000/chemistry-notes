@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
-<title>Atomic Structure Practice Arcade</title>
+<title>Atomic Structure Unit Practice</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=01bcd08006">
@@ -12,19 +12,19 @@
 <body>
 <main class="wrap">
   <section class="hero">
-    <div class="hero-t"><span class="eyebrow">Atomic Structure · Practice</span><h1>Practice Arcade</h1><p>Every game from the unit in one place. These games are for practice and do not give a completion code.</p></div>
+    <div class="hero-t"><span class="eyebrow">Atomic Structure · Practice</span><h1>Unit Practice</h1><p>Every game from the unit in one place. These games are for practice and do not give a completion code.</p></div>
     <div class="hero-art" id="hero"></div>
   </section>
 
   <nav class="controls" aria-label="Jump to a game"><span class="ctl-label">Jump to:</span><a class="btn ghost sm" href="#g-shell">Shell Notation Sprint</a><a class="btn ghost sm" href="#g-iso">Symbol Writer</a><a class="btn ghost sm" href="#g-ion">Ion Symbol Writer</a><a class="btn ghost sm" href="#g-det">Element Detective</a><a class="btn ghost sm" href="#g-free">Free Symbol Typing</a><a class="btn ghost sm" href="#g-reg">Regents Practice</a><a class="btn ghost sm" href="#g-pt">Periodic Table Explorer</a></nav>
 
-  <section class="lab" id="g-shell"><div class="lab-h"><span class="tag game">Game</span><h3>Shell Notation Sprint</h3></div><div id="h-shell"></div></section>
-  <section class="lab" id="g-iso"><div class="lab-h"><span class="tag game">Game</span><h3>Isotope Symbol Writer</h3></div><div id="h-iso"></div></section>
-  <section class="lab" id="g-ion"><div class="lab-h"><span class="tag game">Game</span><h3>Ion Symbol Writer</h3></div><div id="h-ion"></div></section>
-  <section class="lab" id="g-det"><div class="lab-h"><span class="tag game">Game</span><h3>Element Detective</h3></div><div id="h-det"></div></section>
+  <section class="lab" id="g-shell"><div class="lab-h"><span class="tag t-game">Game</span><h3>Shell Notation Sprint</h3></div><div id="h-shell"></div></section>
+  <section class="lab" id="g-iso"><div class="lab-h"><span class="tag t-game">Game</span><h3>Isotope Symbol Writer</h3></div><div id="h-iso"></div></section>
+  <section class="lab" id="g-ion"><div class="lab-h"><span class="tag t-game">Game</span><h3>Ion Symbol Writer</h3></div><div id="h-ion"></div></section>
+  <section class="lab" id="g-det"><div class="lab-h"><span class="tag t-game">Game</span><h3>Element Detective</h3></div><div id="h-det"></div></section>
 
   <section class="lab" id="g-free">
-    <div class="lab-h"><span class="tag">Free practice</span><h3>Symbol Writer</h3></div>
+    <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Symbol Writer</h3></div>
     <div class="lab-b">
       <p class="how">Type any isotope or ion symbol: numbers <b>before</b> the symbol (mass number, then atomic number) and the charge <b>after</b>. It formats itself and counts the particles. Hyphen notation (like <code>Mg-24</code>) works too.</p>
       <div id="w-host"></div>
@@ -33,9 +33,9 @@
     </div>
   </section>
 
-  <section class="lab" id="g-pt"><div class="lab-h"><span class="tag ptag">Periodic table</span><h3>Periodic Table Explorer</h3></div><div id="h-pt"></div></section>
+  <section class="lab" id="g-pt"><div class="lab-h"><span class="tag t-ref">Reference</span><h3>Periodic Table Explorer</h3></div><div id="h-pt"></div></section>
 
-  <section class="lab" id="g-reg"><div class="lab-h"><span class="tag">Regents</span><h3>Regents Practice</h3></div><div class="lab-b" id="h-reg"></div></section>
+  <section class="lab" id="g-reg"><div class="lab-h"><span class="tag t-prac">Practice</span><h3>Regents Practice</h3></div><div class="lab-b" id="h-reg"></div></section>
 
   <section class="note"><div class="tile"><h2>More Games on the Notes Pages</h2></div><div class="body"><ul>
     <li><a href="overview.html#lab-sort">Particle Sort</a> · <a href="history.html#match-lab">Evidence Match</a> · <a href="counting.html#counter">Particle Counter</a> · <a href="isotopes.html#sorter">Isotopes or Not?</a></li>
@@ -95,7 +95,7 @@ W.set("27 13 Al 3+");
     fig:tbl("Figure 1: Results",["Observation","How Often"],[["Alpha particles passed straight through the foil","nearly all"],["Alpha particles were deflected at small angles","a few"],["Alpha particles bounced almost straight back","very rare"]]),
     qs:[{type:"mc",stem:"Which conclusion is supported by the observation that nearly all of the alpha particles passed straight through the foil?",choices:["The atom is mostly empty space.","The atom has a positive nucleus.","Electrons are found in specific energy levels.","Atoms of the same element are identical."],ans:1,explain:"If most particles hit nothing, most of the atom must be empty space."},
         {type:"mc",stem:"Which row describes the nucleus, based on the results?",table:tbl("",["Row","Size of Nucleus","Charge of Nucleus"],[["(1)","small","positive"],["(2)","small","negative"],["(3)","large","positive"],["(4)","large","negative"]]),choices:["","","",""],ans:1,explain:"Only a few particles were deflected (small target), and they were pushed away from a positive alpha particle (like charges repel): small and positive."},
-        {type:"cr",stem:"Explain, in terms of charge, why some alpha particles were deflected.",parts:["Explanation"],model:["Alpha particles are positive and the nucleus is positive, so like charges repel and the particle is pushed away when it passes close to the nucleus."],noCredit:"“They hit the electrons” or an answer that does not mention like charges repelling."}]},
+        {type:"cr",stem:"Using your knowledge of charge, explain why some alpha particles were deflected.",parts:["Explanation"],model:["Alpha particles are positive and the nucleus is positive, so like charges repel and the particle is pushed away when it passes close to the nucleus."],noCredit:"“They hit the electrons” or an answer that does not mention like charges repelling."}]},
    {title:"Sodium Atoms and Sodium Ions",intro:"<p>Sodium is a soft, very reactive metal. In table salt, sodium is found as positive sodium ions, Na⁺. A sodium ion forms when a sodium atom loses one electron. Figure 1 compares a sodium atom and a sodium ion.</p>",
     fig:tbl("Figure 1: A Sodium Atom and a Sodium Ion",["Particle","Protons","Electrons","Electron Shell Configuration"],[["Na atom","11","11","2-8-1"],["Na⁺ ion","11","?","?"]]),
     qs:[{type:"mc",stem:"Which row shows the number of electrons and the electron shell configuration of the Na⁺ ion?",table:tbl("",["Row","Electrons","Configuration"],[["(1)","10","2-8"],["(2)","10","2-8-1"],["(3)","12","2-8-2"],["(4)","11","2-8"]]),choices:["","","",""],ans:1,explain:"Losing 1 electron leaves 10 electrons: 2-8. The outermost electron is the one lost."},

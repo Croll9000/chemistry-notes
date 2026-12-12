@@ -49,12 +49,12 @@
   </section>
 
   <section class="lab" id="bl">
-    <div class="lab-h"><span class="tag sim">Animation</span><h3>Balloon Demo: Heating and Cooling a Balloon</h3></div>
+    <div class="lab-h"><span class="tag t-anim">Animation</span><h3>Balloon Demo: Heating and Cooling a Balloon</h3></div>
     <div id="bl-host"></div>
   </section>
 
   <section class="lab" id="sim">
-    <div class="lab-h"><span class="tag game">Lab</span><h3>Charles’s Law Lab</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Charles’s Law Lab</h3></div>
     <div id="sim-host"></div>
   </section>
 
@@ -78,17 +78,17 @@
   </section>
 
   <section class="lab" id="game">
-    <div class="lab-h"><span class="tag game">Game</span><h3>Charles’s Law Problems</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Charles’s Law Problems</h3></div>
     <div id="gl-host"></div>
   </section>
 
   <section class="lab" id="mission">
-    <div class="lab-h"><span class="tag game">Lab</span><h3>Hot-Air Balloon Mission</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Hot-Air Balloon Mission</h3></div>
     <div id="hm-host"></div>
   </section>
 
   <section class="lab" id="vocab">
-    <div class="lab-h"><span class="tag game">Game</span><h3>Words We Need</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
   </section>
 
@@ -113,7 +113,7 @@ A.QSet(A.$("#qs"),[
  {type:"mc",stem:"Which graph represents the relationship between the volume and the Kelvin temperature of a gas at constant pressure?",choices:["a straight line with a positive slope that passes through the origin","a curve that falls and levels off","a horizontal line","a straight line that falls"],ans:1,explain:"V and T (K) are directly proportional: a straight line with a positive slope that passes through the origin."},
  {type:"text",stem:"A gas occupies 2.00 L at 300. K. What is its volume at 450. K at constant pressure?",unit:"L",width:100,check:v=>A.lenient(v,3.0,{dp:1}),explain:"(2.00 L)/(300. K) = V₂/(450. K), so V₂ = 3.00 L."},
  {type:"text",stem:"A 1.50 L sample of gas at 27 °C is cooled to −73 °C at constant pressure. What is its new volume?",unit:"L",width:100,check:v=>A.lenient(v,1.0,{dp:1}),explain:"T₁ = 300 K, T₂ = 200 K: (1.50 L)/(300 K) = V₂/(200 K), so V₂ = 1.00 L."},
- {type:"cr",stem:"A balloon is placed in a freezer. Explain, in terms of the motion of the gas particles, why the balloon shrinks.",parts:["Explanation"],model:["At a lower temperature the particles have less kinetic energy and move more slowly. They push on the inside of the balloon less, so the balloon shrinks until the pressure inside equals the pressure outside."],noCredit:"An answer that says the particles shrink."},
+ {type:"cr",stem:"A balloon is placed in a freezer. Using your knowledge of the motion of the gas particles, explain why the balloon shrinks.",parts:["Explanation"],model:["At a lower temperature the particles have less kinetic energy and move more slowly. They push on the inside of the balloon less, so the balloon shrinks until the pressure inside equals the pressure outside."],noCredit:"An answer that says the particles shrink."},
  {type:"mc",stem:"A student says that heating a gas from 10 °C to 20 °C at constant pressure doubles its volume. Which statement best evaluates the claim?",choices:["Correct, because the temperature doubled.","Incorrect, because the Kelvin temperature only rises from 283 K to 293 K, so the volume increases by about 4%.","Incorrect, because volume does not depend on temperature.","Correct, because volume and temperature are inversely proportional."],ans:2,explain:"Charles’s law uses Kelvin temperatures: 293 ÷ 283 = 1.04, so the volume increases by only about 4%."},
  {type:"text",stem:"A 2.00 L balloon at 300. K is cooled at constant pressure until its volume is 1.50 L. What is its new temperature in kelvin?",unit:"K",width:100,check:v=>A.lenient(v,225,{sf:3}),explain:"(2.00 L)/(300. K) = (1.50 L)/(T₂), so T₂ = 225 K."}
 ]);

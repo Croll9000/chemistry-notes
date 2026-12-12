@@ -49,7 +49,7 @@
 <div class="pr-slot" data-fig="0"></div>
 <div class="pr-slot" data-fig="1"></div>
 <p>However, the increase is not steady. Consider magnesium. Removing its first electron takes 738 kJ/mol, and removing its second takes 1451 kJ/mol, about twice as much. The third takes 7733 kJ/mol, more than five times the second. The first two electrons came from magnesium’s outer shell. The third would have to come from the full shell beneath it, which is much closer to the nucleus and far less shielded.</p>
-<p>This explains why magnesium always forms Mg<sup>2+</sup> and never Mg<sup>3+</sup>. It also gives chemists a tool. <span class="kb">A huge jump in ionization energy shows when an inner shell is reached</span>, so the position of that jump reveals how many valence electrons an atom has.</p></div><!--/prose-->
+<p>Thus, magnesium always forms Mg<sup>2+</sup> and never Mg<sup>3+</sup>. It also gives chemists a tool. <span class="kb">A huge jump in ionization energy shows when an inner shell is reached</span>, so the position of that jump reveals how many valence electrons an atom has.</p></div><!--/prose-->
 <ul>
         <li>Not every electron in an atom requires the same amount of energy to remove.</li>
         <li>The valence electrons, farthest from the nucleus, are the most loosely held and the easiest to remove.</li>
@@ -129,7 +129,7 @@
   <p class="bridge">Add energy to an atom until an electron is removed. Compare the energy needed for different elements, and for the 1st and 2nd electrons.</p>
 
   <section class="lab" id="ionize">
-    <div class="lab-h"><span class="tag">Lab</span><h3>Ionization Lab: Remove an Electron</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Ionization Lab: Remove an Electron</h3></div>
     <div id="iz"></div>
     <div class="labq" id="lq-ionize"></div>
   </section>
@@ -137,12 +137,12 @@
   <p class="bridge">Build atoms across a period by adding protons and electrons, or down a group by adding energy levels. Compare the ionization energy of each atom.</p>
 
   <section class="lab" id="sim">
-    <div class="lab-h"><span class="tag">Lab</span><h3>Trend Lab: Across a Period</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Trend Lab: Across a Period</h3></div>
     <div id="sim1"></div>
   </section>
 
   <section class="lab" id="sim-g">
-    <div class="lab-h"><span class="tag">Lab</span><h3>Trend Lab: Down a Group</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Trend Lab: Down a Group</h3></div>
     <div id="sim2"></div>
     <div class="labq" id="lq-sim-g"></div>
   </section>
@@ -150,24 +150,24 @@
   <div class="part" id="p3" data-short="The data"><div class="pn"><small>Part</small><span>3</span></div><h2>Looking at the Data</h2></div>
 
   <section class="lab" id="graph">
-    <div class="lab-h"><span class="tag">Lab</span><h3>Trend Graph</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Trend Graph</h3></div>
     <div id="tg"></div>
   </section>
 
   <section class="lab" id="explore">
-    <div class="lab-h"><span class="tag">Lab</span><h3>Periodic Table Explorer: Ionization Energy</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Periodic Table Explorer: Ionization Energy</h3></div>
     <div id="pt-host"></div>
   </section>
 
   <section class="lab" id="order">
-    <div class="lab-h"><span class="tag game">Game</span><h3>Lowest to Highest</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Lowest to Highest</h3></div>
     <div id="og"></div>
   </section>
 
   <p class="bridge">Enrichment: continue on <a href="p-iedips.html">Advanced Ionization Energy Patterns</a>.</p>
 
   <section class="lab" id="vocab">
-    <div class="lab-h"><span class="tag game">Game</span><h3>Words We Need</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
   </section>
 
@@ -223,8 +223,8 @@ A.QSet(A.$("#qs"),[
  {type:"mc",stem:"Which statement explains why the first ionization energy of potassium is lower than the first ionization energy of sodium?",choices:["A potassium atom has more occupied energy levels, so its valence electron is farther from the nucleus.","A potassium atom has fewer protons than a sodium atom.","A potassium atom has more valence electrons than a sodium atom.","A potassium atom has a smaller nuclear charge than a sodium atom."],ans:1,explain:"Potassium has 4 energy levels and sodium has 3. Potassium’s valence electron is farther from the nucleus and more shielded, so it is easier to remove."},
  {type:"text",stem:"State the general trend in first ionization energy as the elements in Period 3 are considered from left to right.",width:420,check:v=>/increas/i.test(v)&&!/decreas/i.test(v)? true : "Describe whether it increases or decreases.",explain:"First ionization energy generally increases across Period 3."},
  {type:"mc",stem:"Atoms of metals tend to lose electrons when they form ions because metals generally have",choices:["high first ionization energies","low first ionization energies","many valence electrons","full valence shells"],ans:2,explain:"Metals have low first ionization energies, so little energy is needed to remove their valence electrons."},
- {type:"cr",stem:"Explain, in terms of nuclear charge, why the first ionization energy of chlorine is greater than the first ionization energy of sodium.",parts:["Explanation"],model:["A chlorine atom has a greater nuclear charge (17 protons) than a sodium atom (11 protons), and both have 3 energy levels, so chlorine holds its valence electrons more tightly."],noCredit:"“Chlorine is a nonmetal” or “chlorine is farther right” without the greater nuclear charge."},
- {type:"cr",stem:"The first ionization energy of lithium is 520 kJ/mol and its second ionization energy is 7298 kJ/mol. Explain, in terms of electron shells, why the second ionization energy is so much larger.",parts:["Explanation"],model:["The second electron comes from the first shell, which is much closer to the nucleus than lithium’s valence electron in the second shell, so it is held much more strongly."],noCredit:"“Because it is the second electron” without referring to an inner shell or distance from the nucleus."}
+ {type:"cr",stem:"Using your knowledge of nuclear charge, explain why the first ionization energy of chlorine is greater than the first ionization energy of sodium.",parts:["Explanation"],model:["A chlorine atom has a greater nuclear charge (17 protons) than a sodium atom (11 protons), and both have 3 energy levels, so chlorine holds its valence electrons more tightly."],noCredit:"“Chlorine is a nonmetal” or “chlorine is farther right” without the greater nuclear charge."},
+ {type:"cr",stem:"The first ionization energy of lithium is 520 kJ/mol and its second ionization energy is 7298 kJ/mol. Using your knowledge of electron shells, explain why the second ionization energy is so much larger.",parts:["Explanation"],model:["The second electron comes from the first shell, which is much closer to the nucleus than lithium’s valence electron in the second shell, so it is held much more strongly."],noCredit:"“Because it is the second electron” without referring to an inner shell or distance from the nucleus."}
 ],{id:"ione",title:"Regents-Style Questions"});
 A.QSet(A.$("#lq-ionize"),[{"type": "mc", "stem": "In the Ionization Lab, removing a second electron from sodium took much more energy than removing the first because", "choices": ["the second electron comes from a full inner shell closer to the nucleus", "sodium gains a proton", "the second electron is farther from the nucleus", "the first electron was a neutron"], "ans": 1, "explain": "After the first electron leaves, the next one is in the full inner shell, which is much closer to the nucleus."}],{id:"lq-ionize",title:"Lab Questions"});
 A.QSet(A.$("#lq-sim-g"),[{"type": "mc", "stem": "Across a period, first ionization energy increased because", "choices": ["the nuclear charge increased while the number of shells stayed the same", "the number of shells increased", "the atoms got larger", "the valence electrons were farther away"], "ans": 1, "explain": "More protons with the same number of shells hold the valence electrons more tightly."}, {"type": "mc", "stem": "Down a group, first ionization energy decreased because", "choices": ["the nuclear charge decreased", "the valence electron was farther from the nucleus and more shielded", "there were fewer protons", "the atoms had fewer shells"], "ans": 2, "explain": "More shells put the valence electron farther away, so less energy is needed to remove it."}],{id:"lq-sim-g",title:"Lab Questions"});

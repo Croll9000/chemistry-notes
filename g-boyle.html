@@ -46,12 +46,12 @@
   </section>
 
   <section class="lab" id="bl">
-    <div class="lab-h"><span class="tag sim">Animation</span><h3>Balloon Demo: Squeezing a Balloon</h3></div>
+    <div class="lab-h"><span class="tag t-anim">Animation</span><h3>Balloon Demo: Squeezing a Balloon</h3></div>
     <div id="bl-host"></div>
   </section>
 
   <section class="lab" id="sim">
-    <div class="lab-h"><span class="tag game">Lab</span><h3>Boyle’s Law Lab</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Boyle’s Law Lab</h3></div>
     <div id="sim-host"></div>
   </section>
 
@@ -74,12 +74,12 @@
   </section>
 
   <section class="lab" id="game">
-    <div class="lab-h"><span class="tag game">Game</span><h3>Boyle’s Law Problems</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Boyle’s Law Problems</h3></div>
     <div id="gl-host"></div>
   </section>
 
   <section class="lab" id="vocab">
-    <div class="lab-h"><span class="tag game">Game</span><h3>Words We Need</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
   </section>
 
@@ -104,7 +104,7 @@ A.QSet(A.$("#qs"),[
  {type:"mc",stem:"Which graph shape represents the relationship between pressure and volume for a sample of an ideal gas at constant temperature?",choices:["a straight line with a positive slope that passes through the origin","a horizontal line","a curve that falls steeply and then levels off","a straight line falling to zero"],ans:3,explain:"P and V are inversely proportional, so the graph is a curve (hyperbola)."},
  {type:"text",stem:"A gas occupies 6.0 L at 150 kPa. At constant temperature, what is its volume at 300 kPa?",unit:"L",width:100,check:v=>A.lenient(v,3.0,{dp:1}),explain:"(150 kPa)(6.0 L) = (300 kPa)(V₂), so V₂ = 3.0 L."},
  {type:"text",stem:"A 500. mL sample of gas at 1.00 atm is compressed to 125 mL at constant temperature. What is its new pressure?",unit:"atm",width:100,check:v=>A.lenient(v,4.0,{dp:1}),explain:"(1.00 atm)(500. mL) = P₂(125 mL), so P₂ = 4.00 atm."},
- {type:"cr",stem:"The volume of a sealed syringe of air is decreased at constant temperature. Explain, in terms of particle collisions, why the pressure increases.",parts:["Explanation"],model:["In a smaller volume the particles have less distance to travel, so they collide with the walls more often. More collisions each second means a greater pressure."],noCredit:"An answer that says the particles move faster or get bigger."},
+ {type:"cr",stem:"The volume of a sealed syringe of air is decreased at constant temperature. Using your knowledge of particle collisions, explain why the pressure increases.",parts:["Explanation"],model:["In a smaller volume the particles have less distance to travel, so they collide with the walls more often. More collisions each second means a greater pressure."],noCredit:"An answer that says the particles move faster or get bigger."},
  {type:"mc",stem:"A syringe holds 40.0 mL of air at 100. kPa. The plunger is pulled out until the volume is 80.0 mL, at constant temperature. Which statement describes the air?",choices:["The pressure is 200. kPa because the particles hit the walls more often.","The pressure is 50.0 kPa because the particles hit the walls less often.","The pressure is 50.0 kPa because the particles move more slowly.","The pressure stays 100. kPa because the temperature is constant."],ans:2,explain:"Doubling the volume halves the pressure: the particles travel farther between collisions with the walls, so they hit them less often."},
  {type:"text",stem:"A balloon holds 2.50 L of helium at 101.3 kPa. It rises to a height where the pressure is 50.0 kPa, at constant temperature. What is its new volume?",unit:"L",width:100,check:v=>A.lenient(v,2.5*101.3/50,{sf:3}),explain:"(101.3 kPa)(2.50 L) = (50.0 kPa)(V₂), so V₂ = 5.07 L."}
 ]);

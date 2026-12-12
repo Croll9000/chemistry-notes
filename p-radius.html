@@ -98,12 +98,12 @@
   <p class="bridge">Build atoms across a period by adding protons and electrons, or down a group by adding energy levels. The atoms are drawn to scale.</p>
 
   <section class="lab" id="across">
-    <div class="lab-h"><span class="tag">Lab</span><h3>Add Protons: Across a Period</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Add Protons: Across a Period</h3></div>
     <div id="sim1"></div>
   </section>
 
   <section class="lab" id="down">
-    <div class="lab-h"><span class="tag">Lab</span><h3>Add Shells: Down a Group</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Add Shells: Down a Group</h3></div>
     <div id="sim2"></div>
     <div class="labq" id="lq-down"></div>
   </section>
@@ -113,13 +113,13 @@
   <p class="bridge">Atomic radius vs. atomic number. Each period begins with a large alkali metal (red) and decreases toward the halogen (orange).</p>
 
   <section class="lab" id="graph">
-    <div class="lab-h"><span class="tag">Lab</span><h3>Trend Graph</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Trend Graph</h3></div>
     <div class="with-aside"><div id="tg"></div>
     <aside class="side-box"><b>Why do some noble gases break the pattern?</b><br>Look closely at neon and argon. Each is slightly larger than the halogen just before it. An atom’s radius is found by measuring the distance between the nuclei of two bonded atoms. Since noble gases almost never form bonds, their radii can only be estimated, and different tables list different values for them. The small jump comes from the way the radius is estimated, not from a real change in the trend.</aside></div>
   </section>
 
   <section class="lab" id="explore">
-    <div class="lab-h"><span class="tag">Lab</span><h3>Periodic Table Explorer: Atomic Radius</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Periodic Table Explorer: Atomic Radius</h3></div>
     <div id="pt-host"></div>
     <aside class="side-box below"><b>Why is gallium about the same size as aluminum?</b><br>Click on aluminum (121 pm) and then gallium (122 pm). Gallium has a whole extra energy level, so it should be noticeably larger. However, between aluminum and gallium sit the ten transition metals of period 4, which add ten protons to the nucleus. The inner electrons added along with them do a poor job of shielding the valence electrons, so gallium’s nucleus pulls its outer electrons in more tightly than expected. Below gallium, the trend picks up again.</aside>
   </section>
@@ -127,12 +127,12 @@
   <p class="bridge">Use the trends to put atoms in order of atomic radius.</p>
 
   <section class="lab" id="order">
-    <div class="lab-h"><span class="tag game">Game</span><h3>Smallest to Largest</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Smallest to Largest</h3></div>
     <div id="og"></div>
   </section>
 
     <section class="lab" id="vocab">
-    <div class="lab-h"><span class="tag game">Game</span><h3>Words We Need</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
   </section>
 
@@ -170,9 +170,9 @@ A.VocabCheck(A.$("#vc-host"),[{"s": "The distance from the nucleus to the outerm
 A.QSet(A.$("#qs"),[
  {type:"mc",stem:"Which element in Period 3 has the largest atomic radius?",choices:["Cl","Al","Na","P"],ans:3,explain:"Atomic radius decreases across a period, so sodium, farthest left, is the largest."},
  {type:"mc",stem:"Which grouping of circles, when considered in order from the top to the bottom, best represents the relative size of the atoms of Li, Na, K, and Rb, respectively?",choices:[circ([7,9,12,15]),circ([10,8,12,9]),circ([12,15,6,8]),circ([15,12,9,7])],ans:1,explain:"Atomic radius increases down a group, so the circles should get larger from Li to Rb."},
- {type:"cr",stem:"Explain, in terms of nuclear charge, why the atomic radius of chlorine is smaller than the atomic radius of sodium.",parts:["Explanation"],model:["A chlorine atom has a greater nuclear charge (17 protons) than a sodium atom (11 protons), and both have 3 energy levels, so the nucleus of chlorine pulls its electrons closer."],noCredit:"“Chlorine is farther right” or “chlorine has more electrons” without the greater nuclear charge."},
+ {type:"cr",stem:"Using your knowledge of nuclear charge, explain why the atomic radius of chlorine is smaller than the atomic radius of sodium.",parts:["Explanation"],model:["A chlorine atom has a greater nuclear charge (17 protons) than a sodium atom (11 protons), and both have 3 energy levels, so the nucleus of chlorine pulls its electrons closer."],noCredit:"“Chlorine is farther right” or “chlorine has more electrons” without the greater nuclear charge."},
  {type:"text",stem:"The table below shows the atomic radii of the elements in Period 3.<br>"+A.tbl("Atomic Radii of Period 3 Elements",["Element","Atomic number","Atomic radius (pm)"],[11,12,13,14,15,16,17].map(Z=>[A.EL[Z].name,Z,A.EL[Z].radius]))+"State the general relationship between atomic number and atomic radius for these elements.",check:v=>/decreas|smaller|shrink/i.test(v)? true : "Describe what happens to the radius as the atomic number increases.",width:420,explain:"As atomic number increases, atomic radius decreases."},
- {type:"cr",stem:"Explain, in terms of atomic structure, why the atomic radius of iodine is greater than the atomic radius of fluorine.",parts:["Explanation"],model:["An iodine atom has more electron shells (5) than a fluorine atom (2), so its outermost electrons are farther from the nucleus."],noCredit:"“Iodine is heavier” or “iodine has more protons” (more protons alone would make it smaller)."},
+ {type:"cr",stem:"Using your knowledge of atomic structure, explain why the atomic radius of iodine is greater than the atomic radius of fluorine.",parts:["Explanation"],model:["An iodine atom has more electron shells (5) than a fluorine atom (2), so its outermost electrons are farther from the nucleus."],noCredit:"“Iodine is heavier” or “iodine has more protons” (more protons alone would make it smaller)."},
  {type:"mc",stem:"As the elements in Group 2 are considered from top to bottom, the atomic radius",choices:["increases because the number of shells increases","increases because the nuclear charge decreases","decreases because the nuclear charge increases","decreases because the number of shells decreases"],ans:1,explain:"Down a group each element has one more shell, so the radius increases. (The nuclear charge actually increases down a group.)"}
 ],{id:"radi",title:"Regents-Style Questions"});
 

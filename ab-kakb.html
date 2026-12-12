@@ -43,12 +43,12 @@
   </section>
 
   <section class="lab" id="kal">
-    <div class="lab-h"><span class="tag sim">Simulation</span><h3>How Weak Is Weak?</h3></div>
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>How Weak Is Weak?</h3></div>
     <div id="kal-host"></div>
   </section>
 
   <section class="lab" id="kq">
-    <div class="lab-h"><span class="tag game">Game</span><h3>Which Is Stronger?</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Which Is Stronger?</h3></div>
     <div id="ts-host"></div>
   </section>
 
@@ -86,12 +86,12 @@
   </section>
 
   <section class="lab" id="ice-ab">
-    <div class="lab-h"><span class="tag game">Game</span><h3>Weak Acid and Base ICE Tables</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Weak Acid and Base ICE Tables</h3></div>
     <div id="iceab-host"></div>
   </section>
 
   <section class="lab" id="vocab">
-    <div class="lab-h"><span class="tag game">Game</span><h3>Words We Need</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
   </section>
 
@@ -114,7 +114,7 @@ P.TapSort(A.$("#ts-host"),{prompt:"The stronger acid (or base) is…",how:"Compa
 ["HNO₂ (K<sub>a</sub> = 5.6 × 10⁻⁴) or HF (K<sub>a</sub> = 6.3 × 10⁻⁴)","2","Same power of ten; 6.3 is larger than 5.6."],["Acid X (K<sub>a</sub> = 2 × 10⁻³) or acid Y (K<sub>a</sub> = 2 × 10⁻⁸)","1","10⁻³ is 100,000 times larger than 10⁻⁸."],
 ["Base A (K<sub>b</sub> = 1.8 × 10⁻⁵) or base B (K<sub>b</sub> = 4.3 × 10⁻⁴)","2","4.3 × 10⁻⁴ is larger."],["CH₃COOH (K<sub>a</sub> = 1.8 × 10⁻⁵) or HCN (K<sub>a</sub> = 6.2 × 10⁻¹⁰)","1","Acetic acid has the larger K<sub>a</sub>."]]});
 A.VocabCheck(A.$("#vc-host"),[{"s": "The equilibrium constant for the dissociation of an acid in water is the acid dissociation ___.", "a": "constant"}, {"s": "A higher Ka value means a ___ acid.", "a": "stronger"}, {"s": "An Initial-Change-Equilibrium table is an ___ table.", "a": "ICE"}]);
-A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which acid is the strongest?", "choices": ["HF, K<sub>a</sub> = 6.3 × 10<sup>−4</sup>", "CH<sub>3</sub>COOH, K<sub>a</sub> = 1.8 × 10<sup>−5</sup>", "H<sub>2</sub>CO<sub>3</sub>, K<sub>a</sub> = 4.5 × 10<sup>−7</sup>", "HCN, K<sub>a</sub> = 6.2 × 10<sup>−10</sup>"], "ans": 1, "explain": "The largest Kₐ is the strongest acid."}, {"type": "mc", "stem": "Which expression is K<sub>a</sub> for HNO<sub>2</sub> ⇌ H<sup>+</sup> + NO<sub>2</sub><sup>−</sup>?", "choices": ["[HNO<sub>2</sub>] / [H<sup>+</sup>][NO<sub>2</sub><sup>−</sup>]", "[H<sup>+</sup>][NO<sub>2</sub><sup>−</sup>] / [HNO<sub>2</sub>]", "[H<sup>+</sup>] + [NO<sub>2</sub><sup>−</sup>]", "[H<sup>+</sup>][NO<sub>2</sub><sup>−</sup>][HNO<sub>2</sub>]"], "ans": 2, "explain": "Products over reactants."}, {"type": "mc", "stem": "Why does H<sub>2</sub>O not appear in the K<sub>b</sub> expression for NH<sub>3</sub>?", "choices": ["It is a gas.", "It is a pure liquid.", "It is a product.", "It is a strong acid."], "ans": 2, "explain": "Pure liquids and solids are left out of K expressions."}, {"type": "mc", "stem": "A 0.10 M solution of a weak acid has [H<sup>+</sup>] = 1.0 × 10<sup>−3</sup> M at equilibrium. What is K<sub>a</sub>?", "choices": ["1.0 × 10<sup>−2</sup>", "1.0 × 10<sup>−3</sup>", "1.0 × 10<sup>−5</sup>", "1.0 × 10<sup>−6</sup>"], "ans": 3, "explain": "Kₐ = (10⁻³)² ÷ 0.10 = 1.0 × 10⁻⁵."}, {"type": "cr", "stem": "Explain, in terms of dissociation, why an acid with K<sub>a</sub> = 1 × 10<sup>−3</sup> produces a lower pH than an acid with K<sub>a</sub> = 1 × 10<sup>−6</sup> at the same concentration.", "parts": ["Explanation"], "model": ["The acid with the larger K<sub>a</sub> dissociates more, producing a higher concentration of H<sup>+</sup>, so its pH is lower."], "noCredit": "“It is stronger” with no reference to dissociation or H⁺ concentration."}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which acid is the strongest?", "choices": ["HF, K<sub>a</sub> = 6.3 × 10<sup>−4</sup>", "CH<sub>3</sub>COOH, K<sub>a</sub> = 1.8 × 10<sup>−5</sup>", "H<sub>2</sub>CO<sub>3</sub>, K<sub>a</sub> = 4.5 × 10<sup>−7</sup>", "HCN, K<sub>a</sub> = 6.2 × 10<sup>−10</sup>"], "ans": 1, "explain": "The largest Kₐ is the strongest acid."}, {"type": "mc", "stem": "Which expression is K<sub>a</sub> for HNO<sub>2</sub> ⇌ H<sup>+</sup> + NO<sub>2</sub><sup>−</sup>?", "choices": ["[HNO<sub>2</sub>] / [H<sup>+</sup>][NO<sub>2</sub><sup>−</sup>]", "[H<sup>+</sup>][NO<sub>2</sub><sup>−</sup>] / [HNO<sub>2</sub>]", "[H<sup>+</sup>] + [NO<sub>2</sub><sup>−</sup>]", "[H<sup>+</sup>][NO<sub>2</sub><sup>−</sup>][HNO<sub>2</sub>]"], "ans": 2, "explain": "Products over reactants."}, {"type": "mc", "stem": "Why does H<sub>2</sub>O not appear in the K<sub>b</sub> expression for NH<sub>3</sub>?", "choices": ["It is a gas.", "It is a pure liquid.", "It is a product.", "It is a strong acid."], "ans": 2, "explain": "Pure liquids and solids are left out of K expressions."}, {"type": "mc", "stem": "A 0.10 M solution of a weak acid has [H<sup>+</sup>] = 1.0 × 10<sup>−3</sup> M at equilibrium. What is K<sub>a</sub>?", "choices": ["1.0 × 10<sup>−2</sup>", "1.0 × 10<sup>−3</sup>", "1.0 × 10<sup>−5</sup>", "1.0 × 10<sup>−6</sup>"], "ans": 3, "explain": "Kₐ = (10⁻³)² ÷ 0.10 = 1.0 × 10⁻⁵."}, {"type": "cr", "stem": "Using your knowledge of dissociation, explain why an acid with K<sub>a</sub> = 1 × 10<sup>−3</sup> produces a lower pH than an acid with K<sub>a</sub> = 1 × 10<sup>−6</sup> at the same concentration.", "parts": ["Explanation"], "model": ["The acid with the larger K<sub>a</sub> dissociates more, producing a higher concentration of H<sup>+</sup>, so its pH is lower."], "noCredit": "“It is stronger” with no reference to dissociation or H⁺ concentration."}]);
 
 })();</script>
 <script>AS.U3.addSources("ab-kakb");AS.completion(document.querySelector(".wrap"),"ab-kakb");AS.chrome("ab-kakb");</script>

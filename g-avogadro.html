@@ -48,12 +48,12 @@
   </section>
 
   <section class="lab" id="bl">
-    <div class="lab-h"><span class="tag sim">Animation</span><h3>Balloon Demo: Filling a Balloon</h3></div>
+    <div class="lab-h"><span class="tag t-anim">Animation</span><h3>Balloon Demo: Filling a Balloon</h3></div>
     <div id="bl-host"></div>
   </section>
 
   <section class="lab" id="sim">
-    <div class="lab-h"><span class="tag game">Lab</span><h3>Avogadro’s Law Lab</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Avogadro’s Law Lab</h3></div>
     <div id="sim-host"></div>
   </section>
 
@@ -76,12 +76,12 @@
   </section>
 
   <section class="lab" id="game">
-    <div class="lab-h"><span class="tag game">Game</span><h3>Avogadro’s Law Problems</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Avogadro’s Law Problems</h3></div>
     <div id="av-host"></div>
   </section>
 
   <section class="lab" id="vocab">
-    <div class="lab-h"><span class="tag game">Game</span><h3>Words We Need</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
   </section>
 
@@ -106,7 +106,7 @@ A.QSet(A.$("#qs"),[
  {type:"text",stem:"At constant temperature and pressure, 0.500 mol of a gas occupies 11.2 L. What volume does 1.50 mol of the gas occupy?",unit:"L",width:100,check:v=>A.lenient(v,33.6,{sf:3}),explain:"(11.2 L)/(0.500 mol) = V₂/(1.50 mol), so V₂ = 33.6 L."},
  {type:"mc",stem:"Which graph represents the relationship between the volume of a gas and the number of moles of the gas at constant temperature and pressure?",choices:["a straight line with a positive slope that passes through the origin","a curve that falls steeply and then levels off","a horizontal line","a straight line that falls to zero"],ans:1,explain:"Volume is directly proportional to the number of moles."},
  {type:"text",stem:"A 5.00 L container holds 0.200 mol of argon gas. At constant temperature and pressure, how many moles of argon fill an 8.00 L container?",unit:"mol",width:100,check:v=>A.lenient(v,0.320,{sf:3}),explain:"(5.00 L)/(0.200 mol) = (8.00 L)/n₂, so n₂ = 0.320 mol."},
- {type:"cr",stem:"Gas is pumped into a balloon at constant temperature. Explain, in terms of gas particles, why the volume of the balloon increases.",parts:["Explanation"],model:["More gas particles hit the inside of the balloon more often, so the balloon stretches outward until the pressure inside again equals the pressure outside. The larger number of particles takes up a larger volume."],noCredit:"An answer that says the particles get bigger."},
+ {type:"cr",stem:"Gas is pumped into a balloon at constant temperature. Using your knowledge of gas particles, explain why the volume of the balloon increases.",parts:["Explanation"],model:["More gas particles hit the inside of the balloon more often, so the balloon stretches outward until the pressure inside again equals the pressure outside. The larger number of particles takes up a larger volume."],noCredit:"An answer that says the particles get bigger."},
  {type:"mc",stem:"In the reaction N<sub>2</sub>(g) + 3H<sub>2</sub>(g) → 2NH<sub>3</sub>(g), carried out at constant temperature and pressure, what happens to the volume of the gas mixture as the reaction goes to completion?",choices:["It increases, because more molecules form.","It decreases, because 4 molecules of gas become 2.","It stays the same, because mass is conserved.","It doubles, because NH<sub>3</sub> is a larger molecule."],ans:2,explain:"Volume is proportional to moles of gas: 4 mol of reactant gas become 2 mol of product gas, so the volume is cut in half."},
  {type:"text",stem:"A balloon holds 0.200 mol of helium in 4.80 L. How many liters will it hold after 0.100 mol more helium is added at the same temperature and pressure?",unit:"L",width:100,check:v=>A.lenient(v,7.2,{sf:3}),explain:"V₂ = (4.80 L)(0.300 mol)/(0.200 mol) = 7.20 L."}
 ]);

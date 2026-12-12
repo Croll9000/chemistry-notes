@@ -41,22 +41,22 @@
   </section>
 
   <section class="lab" id="sl">
-    <div class="lab-h"><span class="tag game">Lab</span><h3>Strong or Weak? Lab</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Strong or Weak? Lab</h3></div>
     <div id="sl-host"></div>
   </section>
 
   <section class="lab" id="sw-anim">
-    <div class="lab-h"><span class="tag sim">Animation</span><h3>Strong vs. Weak, Particle by Particle</h3></div>
+    <div class="lab-h"><span class="tag t-anim">Animation</span><h3>Strong vs. Weak, Particle by Particle</h3></div>
     <div id="ma-host"></div>
   </section>
 
   <section class="lab" id="sd">
-    <div class="lab-h"><span class="tag game">Game</span><h3>Strong or Weak Showdown</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Strong or Weak Showdown</h3></div>
     <div id="sd-host"></div>
   </section>
 
   <section class="lab" id="ps">
-    <div class="lab-h"><span class="tag game">Game</span><h3>Particle View</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Particle View</h3></div>
     <div id="psort-host"></div>
   </section>
 
@@ -82,12 +82,12 @@
   </section>
 
   <section class="lab" id="swg">
-    <div class="lab-h"><span class="tag game">Game</span><h3>Strong, Weak or Non?</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Strong, Weak or Non?</h3></div>
     <div id="ts-host"></div>
   </section>
 
   <section class="lab" id="vocab">
-    <div class="lab-h"><span class="tag game">Game</span><h3>Words We Need</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
   </section>
 
@@ -107,7 +107,7 @@ P.TapSort(A.$("#ts-host"),{prompt:"In water, this substance is…",how:"Strong a
 ["HCl","s","Hydrochloric acid is a strong acid."],["CH<sub>3</sub>COOH","w","Acetic acid is a weak acid."],["C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> (glucose)","n","Glucose dissolves as neutral molecules."],["NaOH","s","Sodium hydroxide is a strong base."],
 ["NH<sub>3</sub>","w","Ammonia is a weak base."],["HNO<sub>3</sub>","s","Nitric acid is a strong acid."],["CH<sub>3</sub>OH","n","Methanol is an alcohol, a nonelectrolyte."],["HF","w","Hydrofluoric acid is weak."],["Ba(OH)<sub>2</sub>","s","Barium hydroxide is a strong base."],["H<sub>2</sub>CO<sub>3</sub>","w","Carbonic acid is weak."],["KCl","s","A soluble salt breaks apart completely."]]});
 A.VocabCheck(A.$("#vc-host"),[{"s": "An acid that breaks apart completely into ions in water is a ___ acid.", "a": "strong"}, {"s": "An acid that only partly breaks apart into ions is a ___ acid.", "a": "weak"}, {"s": "A substance that conducts electricity when dissolved in water is an ___.", "a": "electrolyte"}, {"s": "Conductivity depends on the concentration of ___.", "a": "ions"}]);
-A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which compound is a strong acid?", "choices": ["HF", "CH<sub>3</sub>COOH", "HNO<sub>3</sub>", "H<sub>2</sub>CO<sub>3</sub>"], "ans": 3, "explain": "Nitric acid is on the list of strong acids."}, {"type": "mc", "stem": "Which aqueous solution is the best conductor of electricity?", "choices": ["0.10 M CH<sub>3</sub>OH", "1.0 M CH<sub>3</sub>OH", "0.10 M NaOH", "1.0 M NaOH"], "ans": 4, "explain": "NaOH is a strong electrolyte, and the 1.0 M solution has the most ions."}, {"type": "mc", "stem": "The electrical conductivity of an aqueous solution depends on the concentration of which particles in the solution?", "choices": ["molecules", "electrons", "atoms", "ions"], "ans": 4, "explain": "Mobile ions carry the current."}, {"type": "mc", "stem": "As water is added to a 0.10 M NaCl aqueous solution, the conductivity of the resulting solution", "choices": ["decreases because the concentration of ions decreases", "decreases, but the concentration of ions remains the same", "increases because the concentration of ions decreases", "increases, but the concentration of ions remains the same"], "ans": 1, "explain": "Dilution spreads the ions out, lowering their concentration."}, {"type": "mc", "stem": "Which two compounds are electrolytes?", "choices": ["C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> and CH<sub>3</sub>CH<sub>2</sub>OH", "C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> and HCl", "NaOH and HCl", "NaOH and CH<sub>3</sub>CH<sub>2</sub>OH"], "ans": 3, "explain": "A base and an acid: both form ions."}, {"type": "cr", "stem": "A 0.10 M solution of HCl and a 0.10 M solution of CH<sub>3</sub>COOH are each tested with a conductivity apparatus. The bulb glows brightly in the HCl solution but only dimly in the CH<sub>3</sub>COOH solution. Explain this difference in terms of ions.", "parts": ["Explanation"], "model": ["HCl is a strong acid that dissociates completely, so its solution has a higher concentration of ions than CH<sub>3</sub>COOH, a weak acid that only partly dissociates."], "noCredit": "“HCl is stronger” with no mention of ions or dissociation."}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which compound is a strong acid?", "choices": ["HF", "CH<sub>3</sub>COOH", "HNO<sub>3</sub>", "H<sub>2</sub>CO<sub>3</sub>"], "ans": 3, "explain": "Nitric acid is on the list of strong acids."}, {"type": "mc", "stem": "Which aqueous solution is the best conductor of electricity?", "choices": ["0.10 M CH<sub>3</sub>OH", "1.0 M CH<sub>3</sub>OH", "0.10 M NaOH", "1.0 M NaOH"], "ans": 4, "explain": "NaOH is a strong electrolyte, and the 1.0 M solution has the most ions."}, {"type": "mc", "stem": "The electrical conductivity of an aqueous solution depends on the concentration of which particles in the solution?", "choices": ["molecules", "electrons", "atoms", "ions"], "ans": 4, "explain": "Mobile ions carry the current."}, {"type": "mc", "stem": "As water is added to a 0.10 M NaCl aqueous solution, the conductivity of the resulting solution", "choices": ["decreases because the concentration of ions decreases", "decreases, but the concentration of ions remains the same", "increases because the concentration of ions decreases", "increases, but the concentration of ions remains the same"], "ans": 1, "explain": "Dilution spreads the ions out, lowering their concentration."}, {"type": "mc", "stem": "Which two compounds are electrolytes?", "choices": ["C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> and CH<sub>3</sub>CH<sub>2</sub>OH", "C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> and HCl", "NaOH and HCl", "NaOH and CH<sub>3</sub>CH<sub>2</sub>OH"], "ans": 3, "explain": "A base and an acid: both form ions."}, {"type": "cr", "stem": "A 0.10 M solution of HCl and a 0.10 M solution of CH<sub>3</sub>COOH are each tested with a conductivity apparatus. The bulb glows brightly in the HCl solution but only dimly in the CH<sub>3</sub>COOH solution. Using your knowledge of ions, explain this difference.", "parts": ["Explanation"], "model": ["HCl is a strong acid that dissociates completely, so its solution has a higher concentration of ions than CH<sub>3</sub>COOH, a weak acid that only partly dissociates."], "noCredit": "“HCl is stronger” with no mention of ions or dissociation."}]);
 
 })();</script>
 <script>AS.U3.addSources("ab-strength");AS.completion(document.querySelector(".wrap"),"ab-strength");AS.chrome("ab-strength");</script>
