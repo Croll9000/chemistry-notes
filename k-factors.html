@@ -52,7 +52,7 @@
   </section>
 
   <section class="lab" id="nat">
-    <div class="lab-h"><span class="tag sim">Simulation</span><h3>Ions or Molecules?</h3></div>
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Ions or Molecules?</h3></div>
     <div id="nat-host"></div>
   </section>
 
@@ -75,7 +75,7 @@
   </section>
 
   <section class="lab" id="conc">
-    <div class="lab-h"><span class="tag sim">Simulation</span><h3>Change the Concentration</h3></div>
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Change the Concentration</h3></div>
     <div id="conc-host"></div>
   </section>
 
@@ -97,7 +97,7 @@
   </section>
 
   <section class="lab" id="surf">
-    <div class="lab-h"><span class="tag sim">Simulation</span><h3>Grind the Solid</h3></div>
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Grind the Solid</h3></div>
     <div id="surf-host"></div>
   </section>
 
@@ -121,12 +121,12 @@
   </section>
 
   <section class="lab" id="temp">
-    <div class="lab-h"><span class="tag sim">Simulation</span><h3>Heat It Up</h3></div>
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Heat It Up</h3></div>
     <div id="temp-host"></div>
   </section>
 
   <section class="lab" id="edist">
-    <div class="lab-h"><span class="tag sim">Simulation</span><h3>Energy of the Collisions</h3></div>
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Energy of the Collisions</h3></div>
     <div id="edist-host"></div>
   </section>
 
@@ -136,7 +136,7 @@
     <div class="tile"><h2>Pressure (Gases Only)</h2></div>
     <div class="body">
       <div class="prose"><p>Factories that make ammonia from nitrogen and hydrogen gases run their reactors at about 200 times normal air pressure. Squeezing the gases into a smaller space crowds the molecules together, so they collide with one another far more often than they would at ordinary pressure, and the reaction goes faster.</p>
-<p><span class="kr">Increasing the pressure on reacting gases increases the rate of the reaction.</span> Pushing a gas into a smaller volume crowds its particles together, so they collide more frequently. In other words, increasing the pressure of a gas increases its concentration, and the effect on the rate is the same. <span class="kb">Pressure affects only reactions with gaseous reactants.</span> Solids and liquids cannot be compressed, so a change in pressure does not change how often their particles collide.</p></div><!--/prose-->
+<p><span class="kr">Increasing the pressure on reacting gases increases the rate of the reaction.</span> Pushing a gas into a smaller volume crowds its particles together, so they collide more frequently. This means that increasing the pressure of a gas increases its concentration, and the effect on the rate is the same. <span class="kb">Pressure affects only reactions with gaseous reactants.</span> Solids and liquids cannot be compressed, so a change in pressure does not change how often their particles collide.</p></div><!--/prose-->
 <ul>
         <li><span class="kr">Increasing the pressure on reacting gases increases the rate of the reaction.</span></li>
         <li>Pushing the gas into a smaller volume crowds the particles together, so they collide more frequently. Increasing the pressure of a gas increases its concentration.</li>
@@ -146,7 +146,7 @@
   </section>
 
   <section class="lab" id="pres">
-    <div class="lab-h"><span class="tag sim">Simulation</span><h3>Push the Piston</h3></div>
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Push the Piston</h3></div>
     <div id="pres-host"></div>
   </section>
 
@@ -169,7 +169,7 @@
   </section>
 
   <section class="lab" id="cat">
-    <div class="lab-h"><span class="tag sim">Simulation</span><h3>Add a Catalyst</h3></div>
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Add a Catalyst</h3></div>
     <div id="cat-host"></div>
   </section>
 
@@ -188,17 +188,17 @@
   </section>
 
   <section class="lab" id="food">
-    <div class="lab-h"><span class="tag game">Lab</span><h3>Keep the Food Fresh</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Keep the Food Fresh</h3></div>
     <div id="food-host"></div>
   </section>
 
   <section class="lab" id="race">
-    <div class="lab-h"><span class="tag game">Game</span><h3>Reaction Races</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Reaction Races</h3></div>
     <div id="race-host"></div>
   </section>
 
   <section class="lab" id="vocab">
-    <div class="lab-h"><span class="tag game">Game</span><h3>Words We Need</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
   </section>
 
@@ -226,7 +226,7 @@ A.QSet(A.$("#qs"),[
  {type:"mc",stem:"For a given chemical reaction, the addition of a catalyst provides a different reaction pathway that",choices:["decreases the reaction rate and has a higher activation energy", "decreases the reaction rate and has a lower activation energy", "increases the reaction rate and has a higher activation energy", "increases the reaction rate and has a lower activation energy"],ans:4,explain:"A catalyst lowers the activation energy, which speeds up the reaction."},
  {type:"mc",stem:"Based on the nature of the reactants, which reaction at 25°C will occur at the fastest rate?",choices:["C(s) + O<sub>2</sub>(g) → CO<sub>2</sub>(g)", "NaOH(aq) + HCl(aq) → NaCl(aq) + H<sub>2</sub>O(l)", "CH<sub>3</sub>OH(l) + CH<sub>3</sub>COOH(l) → CH<sub>3</sub>COOCH<sub>3</sub>(aq) + H<sub>2</sub>O(l)", "CaCO<sub>3</sub>(s) → CaO(s) + CO<sub>2</sub>(g)"],ans:2,explain:"Ions in solution react fastest."},
  {type:"mc",stem:"Increasing the pressure would increase the rate of which reaction?",choices:["Zn(s) + 2HCl(aq) → ZnCl<sub>2</sub>(aq) + H<sub>2</sub>(g)", "AgNO<sub>3</sub>(aq) + NaCl(aq) → AgCl(s) + NaNO<sub>3</sub>(aq)", "N<sub>2</sub>(g) + 3H<sub>2</sub>(g) → 2NH<sub>3</sub>(g)", "CaCO<sub>3</sub>(s) → CaO(s) + CO<sub>2</sub>(g)"],ans:3,explain:"Pressure affects the rate only when the reactants are gases."},
- {type:"cr",stem:"A medication is sold both as a solid tablet and as a powder in a capsule. Explain, in terms of collisions, why the powder dissolves and reacts in the body faster than the tablet.",parts:["Explanation"],model:["The powder has a greater surface area, so more particles are exposed and there are more (effective) collisions per second."],noCredit:"An answer that says only that the powder is smaller."}
+ {type:"cr",stem:"A medication is sold both as a solid tablet and as a powder in a capsule. Using your knowledge of collisions, explain why the powder dissolves and reacts in the body faster than the tablet.",parts:["Explanation"],model:["The powder has a greater surface area, so more particles are exposed and there are more (effective) collisions per second."],noCredit:"An answer that says only that the powder is smaller."}
 ]);
 
 })();</script>

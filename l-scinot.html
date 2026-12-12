@@ -59,7 +59,7 @@
   <section class="note">
     <div class="tile"><h2>Converting to Scientific Notation</h2></div>
     <div class="body">
-      <div class="prose"><p>To write a number in scientific notation, we move the decimal point until only one nonzero digit is in front of it, and the number of places it moved becomes the exponent. For instance, consider the distance from Earth to the sun, about 150,000,000 km. Moving the decimal point 8 places to the left gives 1.5, so the distance is 1.5 × 10<sup>8</sup> km. Note how moving the decimal point to the left made the coefficient smaller. In order to keep the value the same, the power of 10 must make up for it by being larger, which is why the exponent is positive.</p>
+      <div class="prose"><p>To write a number in scientific notation, we move the decimal point until only one nonzero digit is in front of it, and the number of places it moved becomes the exponent. For instance, consider the distance from Earth to the sun, about 150,000,000 km. Moving the decimal point 8 places to the left gives 1.5, so the distance is 1.5 × 10<sup>8</sup> km. Note how moving the decimal point to the left made the coefficient smaller. In order to keep the value the same, the power of 10 must make up for it by being larger; therefore, the exponent is positive.</p>
 <div class="pr-slot" data-fig="0"></div>
 <p>Thus, <span class="kr">the exponent is positive if the original number is larger than 1</span>, and <span class="kb">negative if the original number is smaller than 1</span>. When converting, leading and trailing zeros are left off, since the exponent now holds the place value they used to show. However, zeros in the middle of the number are kept, since they are part of the measured value.</p></div><!--/prose-->
 <ol style="margin:0;padding-left:22px;display:flex;flex-direction:column;gap:5px">
@@ -79,7 +79,7 @@
     <div class="body">
       <div class="prose"><p>Converting back to standard form reverses the process. The exponent tells us how many places to move the decimal point, and the sign tells us which way. A positive exponent means the number is large, so the decimal point moves to the right and the number gets bigger, as in 7.98 × 10<sup>6</sup> = 7,980,000. A negative exponent means the number is small, so the decimal point moves to the left and the number gets smaller. Any empty places are filled with zeros.</p>
 <div class="pr-slot" data-fig="0"></div>
-<p>In other words, <span class="kr">if y is positive, move the decimal to the right</span>, and <span class="kb">if y is negative, move the decimal to the left</span>. A quick check catches most mistakes: a positive exponent should give a number of 10 or more, while a negative exponent should give a number less than 1.</p></div><!--/prose-->
+<p>That is, <span class="kr">if y is positive, move the decimal to the right</span>, and <span class="kb">if y is negative, move the decimal to the left</span>. A quick check catches most mistakes: a positive exponent should give a number of 10 or more, while a negative exponent should give a number less than 1.</p></div><!--/prose-->
 <ol style="margin:0;padding-left:22px;display:flex;flex-direction:column;gap:5px">
         <li>Rewrite the number, leaving off the “× 10<sup>y</sup>”.</li>
         <li>Move the decimal point a number of places equal to the exponent, y.
@@ -96,7 +96,7 @@
   <p class="bridge">Move the decimal point. The exponent changes so the value stays the same.</p>
 
   <section class="lab" id="hopper">
-    <div class="lab-h"><span class="tag">Lab</span><h3>Decimal Hopper</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Decimal Hopper</h3></div>
     <div class="lab-b">
       <p class="how">Each hop of the decimal point to the left divides the number by 10, so the exponent goes up by 1 to keep the value the same. Each hop to the right makes the exponent go down by 1. Hop until there is one nonzero digit in front of the decimal point.</p>
       <div class="controls"><button class="btn ghost sm" type="button" id="dh-new">New number</button><span class="ctl-label">or type one</span><input class="inp" id="dh-own" style="width:170px" placeholder="e.g. 0.00052" inputmode="decimal"><button class="btn ghost sm" type="button" id="dh-go">Use it</button></div>
@@ -134,19 +134,19 @@
   <p class="bridge">Convert in both directions. Type the coefficient and the exponent in the dotted boxes.</p>
 
   <section class="lab" id="conv">
-    <div class="lab-h"><span class="tag game">Game</span><h3>Scientific Notation Converter</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Scientific Notation Converter</h3></div>
     <div id="sn-host"></div>
   </section>
 
   <p class="bridge">Compare numbers written in scientific notation, including numbers with negative exponents.</p>
 
   <section class="lab" id="cmp">
-    <div class="lab-h"><span class="tag game">Game</span><h3>Which Is Larger?</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Which Is Larger?</h3></div>
     <div id="cmp-host"></div>
   </section>
 
   <section class="lab" id="vocab">
-    <div class="lab-h"><span class="tag game">Game</span><h3>Words We Need</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
   </section>
 

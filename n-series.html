@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Decay Series</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="site.css?v=01bcd08006">
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-t"><span class="eyebrow">Nuclear Chemistry · 6</span><h1>Decay Series</h1><p>The product of a radioactive decay is often radioactive too. It decays in turn, and the chain continues until a stable nucleus forms.</p>
+    <div class="pe-chips"></div></div>
+    <div class="hero-art" id="hero"></div>
+  </section>
+
+  <div class="part" id="p1" data-short="Decay Series"><div class="pn"><small>Part</small><span>1</span></div><h2>Decay Series</h2></div>
+
+  <section class="note">
+    <div class="tile"><h2>Decay Series</h2></div>
+    <div class="body">
+      <div class="prose"><p>Uranium-238 emits an alpha particle and becomes thorium-234. With 90 protons, thorium-234 is still far beyond 83 protons, so it is radioactive as well. It emits a beta particle and becomes protactinium-234, which also decays. Each product is the starting point for the next decay.</p>
+<p>The chain ends only when a decay produces a stable nucleus. For uranium-238, that takes fourteen decays and ends with lead-206. One of the nuclei along the way is radon-222, a radioactive gas that forms in rocks and soil wherever uranium is present. The whole chain of decays is called a <span class="def">decay series</span>.</p>
+<div class="pr-slot" data-fig="0"></div>
+<p>A decay series is usually drawn on a graph of mass number against atomic number. Each square is one nucleus. An alpha decay lowers the mass number by 4 and the atomic number by 2, so its arrow points down and to the left. A beta decay leaves the mass number the same and raises the atomic number by 1, so its arrow points straight to the right.</p></div><!--/prose-->
+<ul>
+        <li><span class="def">Decay Series</span> – a sequence of radioactive decays that begins with an unstable nucleus and ends with a stable nucleus.
+          <ul><li>Each product is radioactive and decays in turn, until a stable nucleus forms.</li><li>Uranium-238 decays in 14 steps to stable lead-206.</li></ul></li>
+        <li>On a graph of mass number vs. atomic number:
+          <ul><li>Alpha decay: down 4 and left 2 (mass number −4, atomic number −2).</li><li>Beta decay: right 1 (mass number unchanged, atomic number +1).</li></ul></li>
+      </ul>
+      <div class="t7-fig" id="ser-fig"></div>
+
+    </div>
+  </section>
+
+  <section class="lab" id="se">
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Interactive Decay Series</h3></div>
+    <div id="se-host"></div>
+  </section>
+
+  <div class="part" id="p2" data-short="Counting Decays"><div class="pn"><small>Part</small><span>2</span></div><h2>Counting the Decays in a Series</h2></div>
+
+  <section class="note">
+    <div class="tile"><h2>Counting Alpha and Beta Decays</h2></div>
+    <div class="body">
+      <div class="prose"><p>Only alpha decay changes the mass number, and it always lowers it by exactly 4. Uranium-238 ends as lead-206, a drop of 32 in mass number, so the series must contain 32 ÷ 4 = 8 alpha decays.</p>
+<p>Eight alpha decays lower the atomic number by 8 × 2 = 16, from 92 down to 76. Lead has an atomic number of 82, so something raised the atomic number by 6. Each beta decay raises it by 1, so the series must contain 6 beta decays. We can check the totals against the chart without following each step.</p></div><!--/prose-->
+<ul>
+        <li>Number of alpha decays = (drop in mass number) ÷ 4.</li>
+        <li>Number of beta decays = final atomic number − (starting atomic number − 2 × number of alpha decays).</li><li><div class="xbox"><span class="xtag">Example</span><div class="xbody"><div class="xl">Uranium-238 → lead-206</div><div class="xl">Alpha decays: (238 − 206) ÷ 4 = 8</div><div class="xl">Atomic number after 8 alpha decays: 92 − 16 = 76</div><div class="xl">Beta decays: 82 − 76 = 6</div></div></div></li>
+      </ul>
+
+    </div>
+  </section>
+
+  <section class="lab" id="da">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Decay Animations: Predict the Product</h3></div>
+    <div id="da-host"></div>
+  </section>
+
+  <section class="lab" id="vocab">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
+    <div id="vc-host"></div>
+  </section>
+
+  <div class="part lc" id="lc" data-short="Learning Check"><div class="pn"><small>Check</small><span>✓</span></div><h2>Learning Check</h2></div>
+  <section class="note lc"><div class="body" id="qs"></div></section>
+</main>
+
+
+<script>window.SITE_MODE="gsites";</script>
+<script src="site.js?v=01bcd08006"></script>
+<script>(function(){
+
+const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
+const N=A.NUC;
+A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${N.figSeries("u238")}</div>`;
+A.$("#ser-fig").innerHTML=N.figSeries("u238");
+N.SeriesExplorer(A.$("#se-host")); N.DecayAnim(A.$("#da-host"));
+A.VocabCheck(A.$("#vc-host"),[{"s": "A chain of decays that ends with a stable nucleus is a decay ___.", "a": "series"}, {"s": "The uranium-238 decay series ends with stable ___-206.", "a": "lead"}, {"s": "On a decay series chart, a beta decay arrow points straight to the ___.", "a": "right"}, {"s": "Only ___ decay changes the mass number.", "a": "alpha"}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "In a decay series chart of mass number against atomic number, an arrow pointing down and to the left shows", "choices": ["alpha decay", "beta decay", "positron emission", "gamma emission"], "ans": 1, "explain": "Mass number −4 and atomic number −2."}, {"type": "mc", "stem": "Thorium-232 decays in a series to stable lead-208. How many alpha particles are emitted in the series?", "choices": ["4", "6", "8", "24"], "ans": 2, "explain": "(232 − 208) ÷ 4 = 6."}, {"type": "mc", "stem": "In the uranium-238 decay series, lead-214 emits a beta particle. Which nucleus is produced?", "choices": ["<span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">210</span><span class=\"nz-z\">80</span></span><span class=\"nz-s\">Hg</span></span>", "<span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">214</span><span class=\"nz-z\">81</span></span><span class=\"nz-s\">Tl</span></span>", "<span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">214</span><span class=\"nz-z\">83</span></span><span class=\"nz-s\">Bi</span></span>", "<span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">218</span><span class=\"nz-z\">84</span></span><span class=\"nz-s\">Po</span></span>"], "ans": 3, "explain": "Mass number unchanged; atomic number 82 + 1 = 83, bismuth."}, {"type": "mc", "stem": "Which statement explains why a decay series ends?", "choices": ["The last nucleus has no protons left.", "The last nucleus is stable.", "The last nucleus emits only gamma rays.", "The series runs out of energy."], "ans": 2, "explain": "A stable nucleus does not decay."}, {"type": "cr", "stem": "Uranium-235 decays in a series to lead-207. Determine the number of alpha particles and the number of beta particles emitted in the series.", "parts": ["Alpha particles", "Beta particles"], "model": ["7", "4"], "noCredit": "Numbers swapped, or a count based on the atomic numbers alone."}]);
+
+})();</script>
+<script>AS.U3.addSources("n-series");AS.completion(document.querySelector(".wrap"),"n-series");AS.chrome("n-series");</script>
+</body>
+</html>

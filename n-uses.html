@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Uses of Radioisotopes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="site.css?v=01bcd08006">
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-t"><span class="eyebrow">Nuclear Chemistry · 10</span><h1>Uses of Radioisotopes</h1><p>Radioisotopes are chosen for a job by the radiation they give off and by how long they last.</p>
+    <div class="pe-chips"></div></div>
+    <div class="hero-art" id="hero"></div>
+  </section>
+
+  <div class="part" id="p1" data-short="Uses"><div class="pn"><small>Part</small><span>1</span></div><h2>Medicine, Dating and Industry</h2></div>
+
+  <section class="note">
+    <div class="tile"><h2>Uses in Medicine</h2></div>
+    <div class="body">
+      <div class="prose"><p>A radioisotope used inside the body should have a short half-life, so it stops giving off radiation soon after its job is done. Iodine-131, with a half-life of about 8 days, is used to diagnose and treat thyroid disorders because the thyroid gland collects iodine. Technetium-99m lasts only hours and is used to make images of organs and find tumors. Cobalt-60 gives off gamma rays that are aimed at tumors to kill cancer cells.</p>
+<p>A radioisotope that is followed through a process by detecting its radiation is a <span class="def">tracer</span>. Phosphorus-32, for example, shows how plants take up phosphorus.</p></div><!--/prose-->
+<ul>
+        <li>Iodine-131: diagnosis and treatment of thyroid disorders.</li>
+        <li>Technetium-99m: imaging organs and finding tumors.</li>
+        <li>Cobalt-60: cancer treatment; killing bacteria in food and on medical equipment.</li>
+        <li><span class="def">Tracer</span> – a radioisotope that is followed through a process by detecting its radiation.</li>
+      </ul>
+
+    </div>
+  </section>
+
+  <section class="note">
+    <div class="tile"><h2>Dating Objects</h2></div>
+    <div class="body">
+      <div class="prose"><p>Living things take in carbon, and a small fraction of it is carbon-14. After an organism dies it stops taking in carbon, and the carbon-14 it contains decays with a half-life of 5715 years. Comparing the carbon-14 left with the amount in living things gives the age of wood, bone or cloth up to about 50,000 years old.</p>
+<p>Rocks are much older, so geologists use uranium-238, which decays through many steps to lead-206 with a half-life of 4.47 billion years. The ratio of U-238 to Pb-206 in a rock tells its age.</p></div><!--/prose-->
+<ul>
+        <li>Carbon-14: dating once-living materials.</li>
+        <li>Uranium-238: dating rocks and other geologic formations.</li>
+      </ul>
+
+    </div>
+  </section>
+
+  <section class="note">
+    <div class="tile"><h2>Risks</h2></div>
+    <div class="body">
+      <div class="prose"><p>The radiation that makes radioisotopes useful can also damage living cells. Large exposures can cause burns, radiation sickness and cancer, and radiation can damage DNA. Radioactive materials are handled behind shielding, from a distance and for as little time as possible. Nuclear waste from power plants contains isotopes with long half-lives and must be stored safely for thousands of years.</p></div><!--/prose-->
+<ul>
+        <li>Radiation can damage cells and DNA.</li>
+        <li>Long-lived nuclear waste needs safe storage for thousands of years.</li>
+      </ul>
+
+    </div>
+  </section>
+
+  <section class="lab" id="ue">
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Radioisotopes Around You</h3></div>
+    <div id="ue-host"></div>
+  </section>
+
+  <section class="lab" id="ic">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Choose the Isotope for the Job</h3></div>
+    <div id="ic-host"></div>
+  </section>
+
+  <section class="lab" id="vocab">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
+    <div id="vc-host"></div>
+  </section>
+
+  <div class="part lc" id="lc" data-short="Learning Check"><div class="pn"><small>Check</small><span>✓</span></div><h2>Learning Check</h2></div>
+  <section class="note lc"><div class="body" id="qs"></div></section>
+</main>
+
+
+<script>window.SITE_MODE="gsites";</script>
+<script src="site.js?v=01bcd08006"></script>
+<script>(function(){
+
+const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
+const N=A.NUC;
+A.$("#hero").innerHTML=N.figUsesHero();
+N.UsesExplorer(A.$("#ue-host")); N.IsoChooser(A.$("#ic-host"));
+A.VocabCheck(A.$("#vc-host"),[{"s": "Thyroid disorders are treated with ___-131.", "a": "iodine"}, {"s": "Once-living materials are dated with ___-14.", "a": "carbon"}, {"s": "Cancer is treated with gamma rays from ___-60.", "a": "cobalt"}, {"s": "A radioisotope followed through a process is a ___.", "a": "tracer"}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which radioisotope is used to treat thyroid disorders?", "choices": ["C-14", "Co-60", "I-131", "U-238"], "ans": 3, "explain": "The thyroid collects iodine."}, {"type": "mc", "stem": "Which pair of radioisotopes is used to date objects?", "choices": ["C-14 and U-238", "Co-60 and I-131", "I-131 and Tc-99m", "Co-60 and U-238"], "ans": 1, "explain": "C-14 for once-living material, U-238 for rocks."}, {"type": "mc", "stem": "Radioisotopes used for medical diagnosis inside the body should have", "choices": ["long half-lives and be quickly eliminated from the body", "short half-lives and be quickly eliminated from the body", "long half-lives and stay in the body", "short half-lives and stay in the body"], "ans": 2, "explain": "They should stop emitting soon and leave the body."}, {"type": "mc", "stem": "Which statement describes a risk of using radioisotopes?", "choices": ["Radiation can damage living cells.", "Irradiated food becomes radioactive.", "They increase the half-life of other isotopes.", "They always give off alpha particles."], "ans": 1, "explain": "Radiation can damage cells and DNA."}, {"type": "cr", "stem": "Using your knowledge of half-life, explain why carbon-14 is not used to find the age of a rock that is millions of years old.", "parts": ["Explanation"], "model": ["C-14 has a half-life of only 5715 years, so after millions of years almost none would be left to measure (and the rock was never living)."], "noCredit": "Saying only that rocks have no carbon."}]);
+
+})();</script>
+<script>AS.U3.addSources("n-uses");AS.completion(document.querySelector(".wrap"),"n-uses");AS.chrome("n-uses");</script>
+</body>
+</html>

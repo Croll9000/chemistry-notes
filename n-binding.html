@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Mass Defect and Binding Energy</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="site.css?v=01bcd08006">
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-t"><span class="eyebrow">Nuclear Chemistry · Enrichment</span><h1>Mass Defect and Binding Energy</h1><p>A nucleus has less mass than the protons and neutrons that make it up. The missing mass is the energy that holds it together.</p>
+    <div class="pe-chips"></div></div>
+    <div class="hero-art" id="hero"></div>
+  </section>
+
+  <div class="part enr" id="p1" data-short="Mass Defect"><div class="pn"><small>Part</small><span>1</span></div><h2>Mass Defect</h2></div>
+
+  <section class="note enr">
+    <div class="tile"><h2>Mass Defect</h2></div>
+    <div class="body">
+      <div class="prose"><p>A helium-4 nucleus contains 2 protons and 2 neutrons. Separately, these four particles have a mass of 4.03190 u, but a helium-4 nucleus has a mass of only 4.00151 u. The difference, 0.03039 u, is the <span class="def">mass defect</span>.</p>
+<p>The mass defect was converted into energy when the nucleons came together. To pull the nucleus apart again, the same amount of energy would have to be put back in. This energy is the <span class="def">binding energy</span> of the nucleus.</p></div><!--/prose-->
+<ul>
+        <li><span class="def">Mass Defect</span> – the difference between the mass of a nucleus and the total mass of the separate protons and neutrons that make it up.</li>
+        <li><span class="def">Binding Energy</span> – the energy needed to separate a nucleus into its protons and neutrons; it equals the mass defect converted into energy (E = mc²).</li>
+      </ul>
+<div class="center"><div class="fbox"><span>mass defect</span><span>=</span><span>(mass of protons + mass of neutrons) − mass of nucleus</span></div><div class="mathbox" style="font-size:16px"></div></div>
+    </div>
+  </section>
+
+  <section class="note enr">
+    <div class="tile"><h2>Calculating Binding Energy</h2></div>
+    <div class="body">
+      <div class="prose"><p>Convert the mass defect to kilograms (1 u = 1.6605 × 10<sup>−27</sup> kg), then use E = mc².</p></div><!--/prose-->
+<ul>
+        <li><div class="xbox"><span class="xtag">Example</span><div class="xbody"><div class="xl">Helium-4: 2(1.00728 u) + 2(1.00867 u) = 4.03190 u</div><div class="xl">Mass defect: 4.03190 u − 4.00151 u = 0.03039 u</div><div class="xl">In kilograms: 0.03039 × 1.6605 × 10<sup>−27</sup> kg = 5.046 × 10<sup>−29</sup> kg</div><div class="xl">E = (5.046 × 10<sup>−29</sup> kg)(3.00 × 10<sup>8</sup> m/s)<sup>2</sup> = 4.54 × 10<sup>−12</sup> J per nucleus</div></div></div></li>
+      </ul>
+
+    </div>
+  </section>
+
+  <div class="part enr" id="p2" data-short="The Curve"><div class="pn"><small>Part</small><span>2</span></div><h2>Binding Energy per Nucleon</h2></div>
+
+  <section class="note enr">
+    <div class="tile"><h2>Which Nuclei Are Most Stable?</h2></div>
+    <div class="body">
+      <div class="prose"><p>Dividing the binding energy by the number of nucleons shows how tightly each nucleon is held. This value rises quickly for light nuclei, peaks near iron-56 and nickel-62, then slowly falls for heavier nuclei.</p>
+<p>Any reaction that moves nuclei toward the peak releases energy. Joining light nuclei (fusion) moves up the left side of the curve; splitting heavy nuclei (fission) moves up the right side. Iron, at the top, cannot release energy by either process.</p></div><!--/prose-->
+<ul>
+        <li>Binding energy per nucleon is highest near iron-56: these are the most stable nuclei.</li>
+        <li>Fusion of light nuclei and fission of heavy nuclei both form nuclei closer to the peak, so both release energy.</li>
+      </ul>
+
+    </div>
+  </section>
+
+  <section class="lab" id="bc">
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Binding Energy Curve</h3></div>
+    <div id="bc-host"></div>
+  </section>
+
+  <div class="part lc" id="lc" data-short="Learning Check"><div class="pn"><small>Check</small><span>✓</span></div><h2>Learning Check</h2></div>
+  <section class="note lc"><div class="body" id="qs"></div></section>
+</main>
+
+
+<script>window.SITE_MODE="gsites";</script>
+<script src="site.js?v=01bcd08006"></script>
+<script>(function(){
+
+const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
+const N=A.NUC;
+A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${N.figBEsmall()}</div>`;
+N.BindingCurve(A.$("#bc-host"));
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "The mass of a nucleus is less than the total mass of its separate protons and neutrons. This difference is called the", "choices": ["half-life", "mass defect", "mass number", "atomic mass"], "ans": 2, "explain": "It is the mass defect."}, {"type": "mc", "stem": "Which nucleus has the greatest binding energy per nucleon?", "choices": ["He-4", "C-12", "Fe-56", "U-235"], "ans": 3, "explain": "Iron-56 is near the peak of the curve."}, {"type": "cr", "stem": "Using your knowledge of binding energy, explain why both the fission of uranium-235 and the fusion of hydrogen-2 release energy.", "parts": ["Explanation"], "model": ["Both reactions form nuclei with greater binding energy per nucleon (closer to iron, more stable); the mass difference is released as energy."], "noCredit": "Saying only that mass becomes energy without comparing stability."}]);
+
+})();</script>
+<script>AS.U3.addSources("n-binding");AS.completion(document.querySelector(".wrap"),"n-binding");AS.chrome("n-binding");</script>
+</body>
+</html>

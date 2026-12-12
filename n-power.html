@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Nuclear Power Plants</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="site.css?v=01bcd08006">
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-t"><span class="eyebrow">Nuclear Chemistry · 11</span><h1>Nuclear Power Plants</h1><p>A nuclear power plant uses the heat from a controlled fission chain reaction to boil water and turn a generator.</p>
+    <div class="pe-chips"></div></div>
+    <div class="hero-art" id="hero"></div>
+  </section>
+
+  <div class="part" id="p1" data-short="How It Works"><div class="pn"><small>Part</small><span>1</span></div><h2>How a Nuclear Power Plant Works</h2></div>
+
+  <section class="note">
+    <div class="tile"><h2>From Fission to Electricity</h2></div>
+    <div class="body">
+      <div class="prose"><p>In the reactor core, fuel rods containing uranium-235 undergo a controlled chain reaction. The heat released by fission warms the water around the rods. The water also acts as a <span class="def">moderator</span>: it slows down the fast neutrons so they can split more uranium-235 nuclei.</p>
+<p>Rods made of materials such as boron or cadmium are lowered between the fuel rods to absorb neutrons. Lowering these <span class="def">control rods</span> slows the chain reaction; raising them speeds it up.</p>
+<p>The hot water from the reactor boils water in a separate loop into steam. The steam spins a turbine connected to a generator, which produces electricity. A condenser cools the steam back into water, and the waste heat leaves through a cooling tower as water vapor.</p>
+<div class="pr-slot" data-fig="0"></div></div><!--/prose-->
+<ul>
+        <li><span class="def">Nuclear Reactor</span> – a device that converts the energy of a nuclear reaction into electricity.</li>
+        <li><span class="def">Control Rod</span> – a component of a nuclear reactor used to control the rate of a nuclear reaction by absorbing stray neutrons.</li>
+        <li><span class="def">Moderator</span> – a material that slows down neutrons so they can cause more fissions.</li>
+        <li>Energy path: nuclear energy → heat → steam → turbine → generator → electricity.</li>
+      </ul>
+      <div class="t7-fig" id="pp-fig"></div>
+
+    </div>
+  </section>
+
+  <section class="note">
+    <div class="tile"><h2>Benefits and Risks</h2></div>
+    <div class="body">
+      <div class="prose"><p>A nuclear power plant releases no carbon dioxide while it runs, and a small amount of fuel produces a large amount of electricity. The used fuel, however, is radioactive waste with long half-lives that must be stored safely for thousands of years, and an accident can release radioactive material into the environment.</p></div><!--/prose-->
+<ul>
+
+      </ul>
+<table class="cmp"><caption style="caption-side:top;font-weight:700;padding-bottom:6px"></caption><tr><th>Benefits</th><th>Risks</th></tr><tr><td>No carbon dioxide or smoke while running</td><td>Radioactive waste must be stored for thousands of years</td></tr><tr><td>A large amount of energy from a small amount of fuel</td><td>Accidents can release radioactive material</td></tr><tr><td>Runs day and night in any weather</td><td>Expensive to build and to shut down safely</td></tr></table>
+    </div>
+  </section>
+
+  <section class="lab" id="pp">
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Nuclear Power Plant</h3></div>
+    <div id="pp-host"></div>
+  </section>
+
+  <section class="lab" id="pl">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Label the Power Plant</h3></div>
+    <div id="pl-host"></div>
+  </section>
+
+  <section class="lab" id="eo">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Follow the Energy</h3></div>
+    <div id="eo-host"></div>
+  </section>
+
+  <section class="lab" id="vocab">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
+    <div id="vc-host"></div>
+  </section>
+
+  <div class="part lc" id="lc" data-short="Learning Check"><div class="pn"><small>Check</small><span>✓</span></div><h2>Learning Check</h2></div>
+  <section class="note lc"><div class="body" id="qs"></div></section>
+</main>
+
+
+<script>window.SITE_MODE="gsites";</script>
+<script src="site.js?v=01bcd08006"></script>
+<script>(function(){
+
+const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
+const N=A.NUC;
+A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${N.figPlant()}</div>`;
+A.$("#pp-fig").innerHTML=N.figPlant(); N.PowerPlant(A.$("#pp-host")); N.PlantLabel(A.$("#pl-host")); N.EnergyOrder(A.$("#eo-host"));
+A.VocabCheck(A.$("#vc-host"),[{"s": "Rods that absorb neutrons to control the chain reaction are ___ rods.", "a": "control"}, {"s": "A material that slows neutrons is a ___.", "a": "moderator"}, {"s": "Steam from the reactor spins a ___.", "a": "turbine"}, {"s": "The turbine turns a ___ that produces electricity.", "a": "generator"}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "In a nuclear power plant, the control rods", "choices": ["speed up neutrons", "absorb neutrons", "produce steam", "generate electricity"], "ans": 2, "explain": "They absorb neutrons to slow the chain reaction."}, {"type": "mc", "stem": "Which type of nuclear reaction produces the energy in a nuclear power plant?", "choices": ["fusion", "fission", "alpha decay", "electron capture"], "ans": 2, "explain": "Uranium-235 nuclei are split."}, {"type": "mc", "stem": "Which sequence shows the energy changes in a nuclear power plant?", "choices": ["nuclear → heat → mechanical → electrical", "chemical → heat → electrical → mechanical", "nuclear → electrical → heat → mechanical", "heat → nuclear → mechanical → electrical"], "ans": 1, "explain": "Fission heats water, steam turns the turbine, the generator makes electricity."}, {"type": "mc", "stem": "One risk of nuclear power plants is", "choices": ["production of carbon dioxide", "storage of radioactive waste", "running out of fuel within a year", "acid rain from smokestacks"], "ans": 2, "explain": "Used fuel stays radioactive for thousands of years."}, {"type": "cr", "stem": "Using your knowledge of chain reactions, explain how lowering the control rods slows the reaction in a nuclear reactor.", "parts": ["Explanation"], "model": ["The control rods absorb neutrons, so fewer neutrons strike U-235 nuclei and cause more fissions."], "noCredit": "Saying the rods cool the reactor or absorb heat."}]);
+
+})();</script>
+<script>AS.U3.addSources("n-power");AS.completion(document.querySelector(".wrap"),"n-power");AS.chrome("n-power");</script>
+</body>
+</html>

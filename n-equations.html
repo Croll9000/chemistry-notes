@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Nuclear Equations</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="site.css?v=01bcd08006">
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-t"><span class="eyebrow">Nuclear Chemistry · 5</span><h1>Nuclear Equations</h1><p>A nuclear equation shows what happens to a nucleus. Mass number and charge are both conserved, so the numbers on each side must add up to the same totals.</p>
+    <div class="pe-chips"></div></div>
+    <div class="hero-art" id="hero"></div>
+  </section>
+
+  <div class="part" id="p1" data-short="Writing Equations"><div class="pn"><small>Part</small><span>1</span></div><h2>Writing Nuclear Equations</h2></div>
+
+  <section class="note">
+    <div class="tile"><h2>Conservation in Nuclear Equations</h2></div>
+    <div class="body">
+      <div class="prose"><p>A nuclear equation uses nuclear notation for every particle, with the mass number on top and the atomic number, or charge, on the bottom. Consider the alpha decay of uranium-238:</p>
+<div class="center eq-show"><span class="nz"><span class="nz-n"><span class="nz-a">238</span><span class="nz-z">92</span></span><span class="nz-s">U</span></span> → <span class="nz"><span class="nz-n"><span class="nz-a">234</span><span class="nz-z">90</span></span><span class="nz-s">Th</span></span> + <span class="nz"><span class="nz-n"><span class="nz-a">4</span><span class="nz-z">2</span></span><span class="nz-s">He</span></span></div>
+<p>Notice how the mass numbers on the right, 234 + 4, add up to 238, the mass number on the left. The atomic numbers on the right, 90 + 2, add up to 92. Nucleons are not created or destroyed in the reaction, and neither is charge. This gives us two rules: <span class="kr">the sum of the mass numbers is the same on both sides, and the sum of the atomic numbers (charges) is the same on both sides.</span></p>
+<p>We can use these rules to find any missing particle. In beta decay, a neutron changes into a proton and an electron, and the electron leaves the nucleus as a beta particle. For carbon-14:</p>
+<div class="center eq-show"><span class="nz"><span class="nz-n"><span class="nz-a">14</span><span class="nz-z">6</span></span><span class="nz-s">C</span></span> → <span class="nz"><span class="nz-n"><span class="nz-a">14</span><span class="nz-z">7</span></span><span class="nz-s">N</span></span> + <span class="nz"><span class="nz-n"><span class="nz-a">0</span><span class="nz-z">−1</span></span><span class="nz-s">e</span></span></div>
+<p>The mass number does not change (14 = 14 + 0), but the atomic number goes up by one: 6 = 7 + (−1). The product has one more proton, so it is a new element, nitrogen. In positron emission, the opposite happens. A proton becomes a neutron, so the atomic number goes down by one, as in <span class="nz"><span class="nz-n"><span class="nz-a">18</span><span class="nz-z">9</span></span><span class="nz-s">F</span></span> → <span class="nz"><span class="nz-n"><span class="nz-a">18</span><span class="nz-z">8</span></span><span class="nz-s">O</span></span> + <span class="nz"><span class="nz-n"><span class="nz-a">0</span><span class="nz-z">+1</span></span><span class="nz-s">e</span></span>. Gamma rays carry away energy only, so they change neither number.</p></div><!--/prose-->
+<ul>
+        <li><span class="kr">In a nuclear equation, mass number and charge are conserved.</span>
+          <ul><li>Sum of the top numbers (mass numbers) on the left = sum on the right.</li><li>Sum of the bottom numbers (atomic numbers) on the left = sum on the right.</li></ul></li>
+        <li>Effect of each decay on the nucleus:
+          <ul><li>Alpha: mass number −4, atomic number −2.</li><li>Beta: mass number unchanged, atomic number +1.</li><li>Positron: mass number unchanged, atomic number −1.</li><li>Gamma: no change.</li></ul></li>
+        <li>After finding the atomic number, use the periodic table to find the symbol.</li>
+      </ul>
+
+    </div>
+  </section>
+
+  <section class="lab" id="ds">
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Decay Simulator</h3></div>
+    <div id="ds-host"></div>
+  </section>
+
+  <section class="lab" id="eq">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Decay Equation Checker</h3></div>
+    <div id="eq-host"></div>
+  </section>
+
+  <section class="lab" id="vocab">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
+    <div id="vc-host"></div>
+  </section>
+
+  <div class="part lc" id="lc" data-short="Learning Check"><div class="pn"><small>Check</small><span>✓</span></div><h2>Learning Check</h2></div>
+  <section class="note lc"><div class="body" id="qs"></div></section>
+</main>
+
+
+<script>window.SITE_MODE="gsites";</script>
+<script src="site.js?v=01bcd08006"></script>
+<script>(function(){
+
+const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
+const N=A.NUC;
+A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:16px 10px;font-size:28px;text-align:center">${N.nucH(238,92,"U")} → ${N.nucH(234,90,"Th")} + ${N.nucH(4,2,"He")}</div>`;
+N.DecaySim(A.$("#ds-host")); N.EqCheck(A.$("#eq-host"));
+A.VocabCheck(A.$("#vc-host"),[{"s": "In a nuclear equation, the sum of the mass numbers is ___ on both sides.", "a": "the same"}, {"s": "Beta decay ___ the atomic number by one.", "a": "increases"}, {"s": "Alpha decay lowers the mass number by ___.", "a": "4"}, {"s": "Gamma rays change ___ the mass number nor the atomic number.", "a": "neither"}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "In the reaction <span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">239</span><span class=\"nz-z\">93</span></span><span class=\"nz-s\">Np</span></span> → <span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">239</span><span class=\"nz-z\">94</span></span><span class=\"nz-s\">Pu</span></span> + X, what does X represent?", "choices": ["a neutron", "a proton", "an alpha particle", "a beta particle"], "ans": 4, "explain": "Mass 0, charge −1."}, {"type": "mc", "stem": "Which nuclide is produced when radium-226 emits an alpha particle?", "choices": ["<span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">222</span><span class=\"nz-z\">86</span></span><span class=\"nz-s\">Rn</span></span>", "<span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">226</span><span class=\"nz-z\">87</span></span><span class=\"nz-s\">Fr</span></span>", "<span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">222</span><span class=\"nz-z\">88</span></span><span class=\"nz-s\">Ra</span></span>", "<span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">230</span><span class=\"nz-z\">90</span></span><span class=\"nz-s\">Th</span></span>"], "ans": 1, "explain": "226 − 4 = 222; 88 − 2 = 86, radon."}, {"type": "mc", "stem": "Which particle is emitted when <span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">37</span><span class=\"nz-z\">19</span></span><span class=\"nz-s\">K</span></span> changes into <span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">37</span><span class=\"nz-z\">18</span></span><span class=\"nz-s\">Ar</span></span>?", "choices": ["alpha particle", "beta particle", "neutron", "positron"], "ans": 4, "explain": "The atomic number drops by one with no change in mass number."}, {"type": "mc", "stem": "When thorium-234 emits a beta particle, the mass number", "choices": ["decreases by 4", "decreases by 1", "stays the same", "increases by 1"], "ans": 3, "explain": "A beta particle has a mass number of 0."}, {"type": "cr", "stem": "Write a balanced nuclear equation for the beta decay of strontium-90.", "parts": ["Equation"], "model": ["<span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">90</span><span class=\"nz-z\">38</span></span><span class=\"nz-s\">Sr</span></span> → <span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">90</span><span class=\"nz-z\">39</span></span><span class=\"nz-s\">Y</span></span> + <span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">0</span><span class=\"nz-z\">−1</span></span><span class=\"nz-s\">e</span></span>"], "noCredit": "Product written as Sr, or mass number or atomic number not conserved."}]);
+
+})();</script>
+<script>AS.U3.addSources("n-equations");AS.completion(document.querySelector(".wrap"),"n-equations");AS.chrome("n-equations");</script>
+</body>
+</html>

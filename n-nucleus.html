@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>The Nucleus and the Strong Force</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="site.css?v=01bcd08006">
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-t"><span class="eyebrow">Nuclear Chemistry · 2</span><h1>The Nucleus and the Strong Force</h1><p>Protons repel each other, yet dozens of them sit packed together in every nucleus. A force stronger than electric repulsion holds them there, but it only works over very short distances.</p>
+    <div class="pe-chips"></div></div>
+    <div class="hero-art" id="hero"></div>
+  </section>
+
+  <div class="part" id="p1" data-short="The Nucleus"><div class="pn"><small>Part</small><span>1</span></div><h2>A Puzzle in the Nucleus</h2></div>
+
+  <section class="note">
+    <div class="tile"><h2>Inside the Nucleus</h2></div>
+    <div class="body">
+      <div class="prose"><p>Recall that like charges repel. Two protons, both positive, push away from each other, and the closer they are, the harder they push. Inside a nucleus, protons are packed about a quadrillionth of a meter (10<sup>−15</sup> m) apart, closer than anything we have discussed so far. At this distance the electric repulsion between two protons is enormous.</p>
+<p>Based on electric charge alone, a nucleus with more than one proton should fly apart. Since nuclei such as carbon, with 6 protons, and gold, with 79, clearly do not fly apart, there must be another force at work. This force attracts protons and neutrons to one another and is known as the <span class="def">strong force</span>. Protons and neutrons are both affected by it, so they are often grouped together under one name, <span class="def">nucleons</span>.</p>
+<div class="pr-slot" data-fig="0"></div></div><!--/prose-->
+<ul>
+        <li><span class="def">Nucleon</span> – a proton or a neutron, the particles found in the nucleus.</li>
+        <li><span class="def">Strong Force</span> – the attractive force that holds protons and neutrons together in the nucleus; it acts only over very short distances.</li>
+      </ul>
+      <div class="t7-fig" id="forces-fig"></div>
+
+    </div>
+  </section>
+
+  <div class="part" id="p2" data-short="Competing Forces"><div class="pn"><small>Part</small><span>2</span></div><h2>Strong Force vs. Electric Repulsion</h2></div>
+
+  <section class="note">
+    <div class="tile"><h2>Two Competing Forces</h2></div>
+    <div class="body">
+      <div class="prose"><p>The strong force has two important features. First, it is much stronger than the electric repulsion between protons, which is how it can hold a nucleus together. Second, it has a very short range. It only pulls on nucleons that are touching, or very nearly touching. A nucleon on one side of a large nucleus feels almost no strong force from a nucleon on the far side.</p>
+<p>Electric repulsion works differently. It weakens with distance, but it never stops, so every proton in a nucleus repels every other proton, near or far. Think of a crowded room in which each person holds hands only with the people right next to them, but argues with everyone in the room. In a small group, the hand-holding easily wins. As the room fills up, the arguments add up much faster than the handholds.</p>
+<p>Neutrons help hold a nucleus together, since they add strong-force attraction without adding any repulsion. Every nucleus with more than one proton also contains neutrons.</p></div><!--/prose-->
+<ul>
+        <li><span class="kr">The strong force is much stronger than electric repulsion, but it only acts between neighboring nucleons.</span></li>
+        <li>Electric repulsion acts between <b>every</b> pair of protons in the nucleus, near or far.</li>
+        <li>Neutrons add strong-force attraction without adding repulsion.</li>
+      </ul>
+
+    </div>
+  </section>
+
+  <section class="lab" id="nb">
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Nucleus Builder: Forces</h3></div>
+    <div id="nb-host"></div>
+  </section>
+
+  <section class="lab" id="vocab">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
+    <div id="vc-host"></div>
+  </section>
+
+  <div class="part lc" id="lc" data-short="Learning Check"><div class="pn"><small>Check</small><span>✓</span></div><h2>Learning Check</h2></div>
+  <section class="note lc"><div class="body" id="qs"></div></section>
+</main>
+
+
+<script>window.SITE_MODE="gsites";</script>
+<script src="site.js?v=01bcd08006"></script>
+<script>(function(){
+
+const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
+const N=A.NUC;
+A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${N.figForces()}</div>`;
+A.$("#forces-fig").innerHTML=N.figForces(); N.Builder(A.$("#nb-host"),{mode:"forces",Z:2,N:2,how:"Add protons and neutrons, then compare the two bars. Try adding only protons, then add neutrons. Turn on Large nuclei and slide toward 100 protons."});
+A.VocabCheck(A.$("#vc-host"),[{"s": "A proton or a neutron is called a ___.", "a": "nucleon"}, {"s": "The force that holds nucleons together is the ___ force.", "a": "strong"}, {"s": "The strong force acts only over very ___ distances.", "a": "short"}, {"s": "Protons in a nucleus ___ each other because they have the same charge.", "a": "repel"}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which particles are held together by the strong force?", "choices": ["electrons and protons", "protons and neutrons", "electrons and neutrons", "electrons only"], "ans": 2, "explain": "The strong force acts between nucleons."}, {"type": "mc", "stem": "Which statement describes the strong force?", "choices": ["It is weaker than electric repulsion and acts over long distances.", "It is weaker than electric repulsion and acts over short distances.", "It is stronger than electric repulsion and acts over long distances.", "It is stronger than electric repulsion and acts over short distances."], "ans": 4, "explain": "Strong, but only between neighboring nucleons."}, {"type": "mc", "stem": "Adding a neutron to a nucleus adds", "choices": ["attraction only", "repulsion only", "both attraction and repulsion", "neither attraction nor repulsion"], "ans": 1, "explain": "Neutrons have no charge, so they add strong-force attraction only."}, {"type": "cr", "stem": "A helium-4 nucleus contains 2 protons. Using your knowledge of the forces inside the nucleus, explain why the two protons do not fly apart.", "parts": ["Explanation"], "model": ["The protons repel each other, but the strong force, which attracts neighboring protons and neutrons, is stronger than the repulsion at such short distances, so it holds the nucleus together."], "noCredit": "Mentions only that neutrons are present, with no comparison of the forces."}]);
+
+})();</script>
+<script>AS.U3.addSources("n-nucleus");AS.completion(document.querySelector(".wrap"),"n-nucleus");AS.chrome("n-nucleus");</script>
+</body>
+</html>

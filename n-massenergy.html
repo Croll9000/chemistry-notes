@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Mass–Energy Equivalence</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="site.css?v=01bcd08006">
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-t"><span class="eyebrow">Nuclear Chemistry · 8</span><h1>Mass–Energy Equivalence</h1><p>Nuclear reactions release far more energy than chemical reactions. The energy comes from a tiny amount of mass that disappears.</p>
+    <div class="pe-chips"></div></div>
+    <div class="hero-art" id="hero"></div>
+  </section>
+
+  <div class="part" id="p1" data-short="E = mc²"><div class="pn"><small>Part</small><span>1</span></div><h2>Mass Is Converted Into Energy</h2></div>
+
+  <section class="note">
+    <div class="tile"><h2>Where Nuclear Energy Comes From</h2></div>
+    <div class="body">
+      <div class="prose"><p>Careful measurements show that the products of a nuclear reaction have slightly less mass than the reactants. In the fusion of deuterium and tritium, one mole of reactants has a mass of 5.030151 g, but the products have a mass of only 5.011267 g. About 0.019 g of mass is gone.</p>
+<div class="pr-slot" data-fig="0"></div>
+<p>The missing mass has been converted into energy. Albert Einstein showed that mass and energy are related by the equation E = mc², where c is the speed of light, 3.00 × 10<sup>8</sup> m/s. Because c² is such a large number, a very small mass becomes a huge amount of energy.</p>
+<p>Mass is lost when the products are <b>more stable</b> than the reactants. In a more stable nucleus the nucleons are held together more tightly, and that tighter binding shows up as less mass. Fission (splitting heavy nuclei) and fusion (joining light nuclei) both form more stable nuclei, so both release energy.</p></div><!--/prose-->
+<ul>
+        <li>In a nuclear reaction, the products have less mass than the reactants.
+          <ul><li>The lost mass is converted into energy: E = mc².</li><li>Mass is lost when a more stable nucleus forms.</li></ul></li>
+      </ul>
+      <div class="t7-fig" id="me-fig"></div>
+<div class="center"><div class="fbox"><span><i>E</i></span><span>=</span><span><i>m</i><i>c</i><sup>2</sup></span></div><div class="mathbox" style="font-size:16px"><span><i>E</i> = energy released (J)</span><span><i>m</i> = mass converted (kg)</span><span><i>c</i> = speed of light, 3.00 × 10<sup>8</sup> m/s</span></div></div>
+    </div>
+  </section>
+
+  <section class="note">
+    <div class="tile"><h2>Calculating the Energy</h2></div>
+    <div class="body">
+      <div class="prose"><p>To find the energy released, change the mass lost into kilograms, then multiply by c².</p></div><!--/prose-->
+<ul>
+        <li><div class="xbox"><span class="xtag">Example</span><div class="xbody"><div class="xl">Mass lost per mole (D–T fusion): 5.030151 g − 5.011267 g = 0.018884 g</div><div class="xl">In kilograms: 0.018884 g ÷ 1000 = 1.8884 × 10<sup>−5</sup> kg</div><div class="xl">E = mc² = (1.8884 × 10<sup>−5</sup> kg)(3.00 × 10<sup>8</sup> m/s)<sup>2</sup> = 1.70 × 10<sup>12</sup> J</div></div></div></li>
+        <li>For comparison, burning a mole of methane releases about 8.9 × 10<sup>5</sup> J, about two million times less.</li>
+      </ul>
+
+    </div>
+  </section>
+
+  <section class="lab" id="mb">
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Nuclear Ledger: Mass Number, Charge and Mass</h3></div>
+    <div id="mb-host"></div>
+  </section>
+
+  <section class="lab" id="vocab">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
+    <div id="vc-host"></div>
+  </section>
+
+  <div class="part lc" id="lc" data-short="Learning Check"><div class="pn"><small>Check</small><span>✓</span></div><h2>Learning Check</h2></div>
+  <section class="note lc"><div class="body" id="qs"></div></section>
+</main>
+
+
+<script>window.SITE_MODE="gsites";</script>
+<script src="site.js?v=01bcd08006"></script>
+<script>(function(){
+
+const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
+const N=A.NUC;
+A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${N.figMassLoss()}</div>`;
+A.$("#me-fig").innerHTML=N.figMassLoss(); N.MassBalance(A.$("#mb-host"));
+A.VocabCheck(A.$("#vc-host"),[{"s": "In E = mc², c is the speed of ___.", "a": "light"}, {"s": "In a nuclear reaction, the products have ___ mass than the reactants.", "a": "less"}, {"s": "Mass is lost when a more ___ nucleus forms.", "a": "stable"}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "The energy released by a nuclear reaction comes from", "choices": ["breaking chemical bonds", "the conversion of mass into energy", "electrons moving to lower energy levels", "friction between nuclei"], "ans": 2, "explain": "A small mass becomes energy, E = mc²."}, {"type": "mc", "stem": "Compared to the total mass of the reactants in a fusion reaction, the total mass of the products is", "choices": ["less", "greater", "the same", "exactly double"], "ans": 1, "explain": "Some mass is converted into energy."}, {"type": "mc", "stem": "In a nuclear reaction, 1.0 × 10<sup>−6</sup> kg of mass is converted into energy. How much energy is released?", "choices": ["3.0 × 10<sup>2</sup> J", "3.0 × 10<sup>8</sup> J", "9.0 × 10<sup>10</sup> J", "9.0 × 10<sup>16</sup> J"], "ans": 3, "explain": "(1.0 × 10⁻⁶)(3.00 × 10⁸)² = 9.0 × 10¹⁰ J."}, {"type": "cr", "stem": "Using your knowledge of mass and energy, explain why the products of a fission reaction have less mass than the reactants.", "parts": ["Explanation"], "model": ["The products are more stable (more tightly bound) nuclei; the mass difference is converted into energy (E = mc²)."], "noCredit": "Saying mass is destroyed, or escapes as a gas."}]);
+
+})();</script>
+<script>AS.U3.addSources("n-massenergy");AS.completion(document.querySelector(".wrap"),"n-massenergy");AS.chrome("n-massenergy");</script>
+</body>
+</html>

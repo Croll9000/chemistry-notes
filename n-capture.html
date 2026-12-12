@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Electron Capture</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="site.css?v=01bcd08006">
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-t"><span class="eyebrow">Nuclear Chemistry · Enrichment</span><h1>Electron Capture</h1><p>Some nuclei with too few neutrons become more stable by pulling in one of their own inner electrons.</p>
+    <div class="pe-chips"></div></div>
+    <div class="hero-art" id="hero"></div>
+  </section>
+
+  <div class="part enr" id="p1" data-short="Electron Capture"><div class="pn"><small>Part</small><span>1</span></div><h2>Electron Capture</h2></div>
+
+  <section class="note enr">
+    <div class="tile"><h2>Electron Capture</h2></div>
+    <div class="body">
+      <div class="prose"><p>A nucleus with too few neutrons for its number of protons has another way to become more stable besides positron emission. It captures one of the atom's innermost electrons. The electron combines with a proton to form a neutron, so the atomic number goes down by 1 and the mass number stays the same.</p>
+<div class="xbox"><span class="xtag">Example</span><div class="xbody"><div class="xl"><span class="nz"><span class="nz-n"><span class="nz-a">7</span><span class="nz-z">4</span></span><span class="nz-s">Be</span></span> + <span class="nz"><span class="nz-n"><span class="nz-a">0</span><span class="nz-z">−1</span></span><span class="nz-s">e</span></span> → <span class="nz"><span class="nz-n"><span class="nz-a">7</span><span class="nz-z">3</span></span><span class="nz-s">Li</span></span></div></div></div>
+<p>In the equation, the electron appears as a <b>reactant</b>. Other electrons in the atom then move down to fill the gap, giving off energy as x-rays.</p></div><!--/prose-->
+<ul>
+        <li><span class="def">Electron Capture</span> – process in which an electron is captured by a proton in the nucleus, converting it into a neutron.
+          <ul><li>The electron is written on the reactant side.</li><li>Atomic number decreases by 1; mass number stays the same.</li></ul></li>
+      </ul>
+<table class="cmp"><caption style="caption-side:top;font-weight:700;padding-bottom:6px"></caption><tr><th>Change</th><th>Atomic number</th><th>Mass number</th><th>Electron in the equation</th></tr><tr><td>Beta decay</td><td>+1</td><td>same</td><td>product</td></tr><tr><td>Positron emission</td><td>−1</td><td>same</td><td>positron is a product</td></tr><tr><td>Electron capture</td><td>−1</td><td>same</td><td>reactant</td></tr></table>
+    </div>
+  </section>
+
+  <section class="lab" id="ec">
+    <div class="lab-h"><span class="tag t-anim">Animation</span><h3>Watch Electron Capture</h3></div>
+    <div id="ec-host"></div>
+  </section>
+
+  <div class="part lc" id="lc" data-short="Learning Check"><div class="pn"><small>Check</small><span>✓</span></div><h2>Learning Check</h2></div>
+  <section class="note lc"><div class="body" id="qs"></div></section>
+</main>
+
+
+<script>window.SITE_MODE="gsites";</script>
+<script src="site.js?v=01bcd08006"></script>
+<script>(function(){
+
+const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
+const N=A.NUC;
+A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${N.figBand()}</div>`;
+N.ECAnim(A.$("#ec-host"));
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which equation represents electron capture?", "choices": ["<span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">40</span><span class=\"nz-z\">19</span></span><span class=\"nz-s\">K</span></span> + <span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">0</span><span class=\"nz-z\">−1</span></span><span class=\"nz-s\">e</span></span> → <span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">40</span><span class=\"nz-z\">18</span></span><span class=\"nz-s\">Ar</span></span>", "<span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">40</span><span class=\"nz-z\">19</span></span><span class=\"nz-s\">K</span></span> → <span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">40</span><span class=\"nz-z\">20</span></span><span class=\"nz-s\">Ca</span></span> + <span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">0</span><span class=\"nz-z\">−1</span></span><span class=\"nz-s\">e</span></span>", "<span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">40</span><span class=\"nz-z\">19</span></span><span class=\"nz-s\">K</span></span> → <span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">40</span><span class=\"nz-z\">18</span></span><span class=\"nz-s\">Ar</span></span> + <span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">0</span><span class=\"nz-z\">+1</span></span><span class=\"nz-s\">e</span></span>", "<span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">40</span><span class=\"nz-z\">19</span></span><span class=\"nz-s\">K</span></span> → <span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">36</span><span class=\"nz-z\">17</span></span><span class=\"nz-s\">Cl</span></span> + <span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">4</span><span class=\"nz-z\">2</span></span><span class=\"nz-s\">He</span></span>"], "ans": 1, "explain": "The electron is a reactant."}, {"type": "mc", "stem": "During electron capture, a proton in the nucleus becomes", "choices": ["an alpha particle", "a positron", "a neutron", "an electron"], "ans": 3, "explain": "Proton + electron → neutron."}, {"type": "cr", "stem": "Write the nuclear equation for the electron capture of cobalt-57.", "parts": ["Equation"], "model": ["⁵⁷₂₇Co + ⁰₋₁e → ⁵⁷₂₆Fe"], "noCredit": "Writing the electron as a product."}]);
+
+})();</script>
+<script>AS.U3.addSources("n-capture");AS.completion(document.querySelector(".wrap"),"n-capture");AS.chrome("n-capture");</script>
+</body>
+</html>

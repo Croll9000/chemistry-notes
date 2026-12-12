@@ -50,7 +50,7 @@
   </section>
 
   <section class="lab" id="psim">
-    <div class="lab-h"><span class="tag sim">Simulation</span><h3>Collision Counter</h3></div>
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Collision Counter</h3></div>
     <div id="ps-host"></div>
   </section>
 
@@ -79,7 +79,7 @@
   </section>
 
   <section class="lab" id="baro">
-    <div class="lab-h"><span class="tag sim">Simulation</span><h3>Barometer</h3></div>
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Barometer</h3></div>
     <div id="ba-host"></div>
   </section>
 
@@ -114,12 +114,12 @@
   </section>
 
   <section class="lab" id="pconv">
-    <div class="lab-h"><span class="tag game">Game</span><h3>Pressure Conversions</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Pressure Conversions</h3></div>
     <div id="pc-host"></div>
   </section>
 
   <section class="lab" id="vocab">
-    <div class="lab-h"><span class="tag game">Game</span><h3>Words We Need</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
   </section>
 
@@ -163,7 +163,7 @@ A.QSet(A.$("#qs"),[
  {type:"text",stem:"Convert 380 mmHg to atmospheres.",unit:"atm",width:110,check:v=>A.lenient(v,0.5,{dp:2}),explain:"380 mmHg × (1 atm ÷ 760 mmHg) = 0.500 atm."},
  {type:"mc",stem:"The number of gas particles in a rigid container is doubled at constant temperature. The pressure",choices:["decreases","stays the same","increases","becomes zero"],ans:3,explain:"Twice as many particles hit the walls each second, so the pressure increases."},
  {type:"mc",stem:"A barometer is carried from sea level to the top of a mountain. The height of its mercury column",choices:["increases, because the air pressure increases","decreases, because the air pressure decreases","stays the same, because mercury is a liquid","decreases, because the air pressure increases"],ans:2,explain:"There is less air above the top of a mountain, so the air pressure is lower and holds up a shorter column."},
- {type:"cr",stem:"A sealed container of gas is heated. Explain, in terms of particle collisions, why the pressure of the gas increases.",parts:["Explanation"],model:["Heating increases the average kinetic energy of the particles, so they move faster. They collide with the walls more often and with more force, so the pressure increases."],noCredit:"An answer that says the particles get bigger, or that does not mention collisions."},
+ {type:"cr",stem:"A sealed container of gas is heated. Using your knowledge of particle collisions, explain why the pressure of the gas increases.",parts:["Explanation"],model:["Heating increases the average kinetic energy of the particles, so they move faster. They collide with the walls more often and with more force, so the pressure increases."],noCredit:"An answer that says the particles get bigger, or that does not mention collisions."},
  {type:"mc",stem:"A sealed bag of chips bought at sea level puffs up when it is carried to the top of a mountain. Which statement explains this?",choices:["The air pressure outside the bag is lower, so the gas inside pushes the bag outward.","The gas inside the bag gains particles at high altitude.","The temperature at the top of the mountain is higher.","The air pressure outside the bag is higher, so it pushes the bag outward."],ans:1,explain:"With less air above, the outside pressure is lower; the gas inside now pushes harder than the air outside, and the bag expands."},
  {type:"text",stem:"A weather report gives the air pressure as 745 mmHg. What is this pressure in kilopascals?",unit:"kPa",width:110,check:v=>A.lenient(v,745*101.3/760,{sf:3}),explain:"745 mmHg × (101.3 kPa ÷ 760 mmHg) = 99.3 kPa."}
 ]);
