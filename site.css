@@ -3094,4 +3094,8 @@ h4.th-e{color:#b00000}h4.th-s{color:#1d5bb0}
 .xbox .xl:only-child:has(.nz){text-align:center}.ff-eqn,.co-eq,.it-eq{text-align:center}.fb-eq{justify-content:center}
 .nz,.nz *{text-indent:0}
 
+/* c9j.css (Dec 12): nuclear-equation boxes inside a Learning Check written answer */
+.q .lc-eq{font-size:1.4rem;margin:6px 0 4px}
+.q .lc-nuc{display:inline-flex;align-items:center;gap:4px}
+
 /* ==== DEC9 END ==== */
