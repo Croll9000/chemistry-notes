@@ -3098,4 +3098,17 @@ h4.th-e{color:#b00000}h4.th-s{color:#1d5bb0}
 .q .lc-eq{font-size:1.4rem;margin:6px 0 4px}
 .q .lc-nuc{display:inline-flex;align-items:center;gap:4px}
 
+/* c9k.css (Dec 13): power plant zoom views */
+.pp-p.pp-sel{stroke:#1F8FA8!important;stroke-width:4!important}
+.pz{margin-top:12px;border:1px solid #dfe5e8;border-radius:12px;padding:12px;background:#fbfcfd}
+.pz-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.pz-fig{border:1px solid #dfe5e8;border-radius:10px;overflow:hidden;background:#fff}.pz-fig svg{width:100%;height:auto;display:block}
+.pz-cap{font-size:15px;line-height:1.5;margin:8px 2px 0;color:#1b2328}
+.pz-note{font-size:14.5px;margin:8px 2px 0;padding:8px 12px;border-radius:8px;background:#fff4e6;color:#8a4b00}
+.pz-met{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:8px 2px 0}.pz-met b{font-size:15.5px}
+.pz-leg{margin-top:6px}.pz-dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid #000;vertical-align:-1px}.pz-dot.sm{width:9px;height:9px}
+.pz-bar{display:inline-block;width:6px;height:14px;background:#495057;vertical-align:-2px}
+.pp-fig svg *:not(.pp-p){pointer-events:none}.pp-fig svg .pp-p{pointer-events:visiblePainted}
+.pz-scale{font-size:13.5px;margin:6px 2px 0;color:#5f6b72;font-style:italic}
+
 /* ==== DEC9 END ==== */

@@ -27397,22 +27397,40 @@ function plantG(on,rods,temp,power,ph,opt={}){ const W=700,H=340, k=on?Math.max(
 NUC.plantSVG=o=>T.svg(700,340,plantG(false,70,20,0,0,o),"Nuclear power plant",{bg:false});
 NUC.figPlant=()=>T.svg(700,340,plantG(true,45,300,590,6),"Nuclear power plant: reactor, steam generator, turbine, generator, condenser and cooling tower",{bg:false});
 NUC.PowerPlant=function(host){
-  host.innerHTML=`<div class="lab-b pp"><p class="how">Click any part of the plant to learn what it does. Then start the reactor and use the control rods to set the power. Keep the core temperature in the safe range.</p>
+  /* Dec 13: clicks are caught once on the figure (the figure redraws every frame, so listeners on its parts were lost before a click finished);
+     each part can open a particle-level zoom view (NUC.PlantZoom, c9k_plantzoom.js). */
+  host.innerHTML=`<div class="lab-b pp"><p class="how">Click any part of the plant to learn what it does, and zoom in to see the particles. Then start the reactor and use the control rods to set the power. Keep the core temperature in the safe range.</p>
    <div class="controls"><button type="button" class="btn sm" data-r="go">Start reactor</button><span class="ctl-label">Control rods</span><input type="range" min="0" max="100" value="70" data-r="rods" aria-label="control rod depth"><span data-r="rl">70% in</span></div>
-   <div class="pp-wrap"><div class="pp-fig" data-r="fig"></div><div class="pp-side"><div class="pp-meters" data-r="met"></div><div class="pp-card" data-r="card"><p class="it-empty">Click a part of the plant.</p></div></div></div><div class="status" data-r="msg" aria-live="polite"></div></div>`;
-  const $=r=>host.querySelector(`[data-r="${r}"]`); let on=false, rods=70, temp=20, power=0, ph=0, raf=0, last=0, sel=null;
+   <div class="pp-wrap"><div class="pp-fig" data-r="fig"></div><div class="pp-side"><div class="pp-meters" data-r="met"></div><div class="pp-card" data-r="card"><p class="it-empty">Click a part of the plant.</p></div></div></div>
+   <div class="pz" data-r="zoom" hidden><div class="pz-h"><div class="seg" role="group" aria-label="Zoom view" data-r="ztabs"></div><button type="button" class="btn ghost sm" data-r="zclose">Close zoom</button></div><div data-r="zbody"></div></div>
+   <div class="status" data-r="msg" aria-live="polite"></div></div>`;
+  const $=r=>host.querySelector(`[data-r="${r}"]`); let on=false, rods=70, temp=20, power=0, ph=0, raf=0, last=0, sel=null, zview=null, zobj=null;
   const W=700,H=340;
-  function draw(){ const g=plantG(on,rods,temp,power,ph);
+  const ZOOM={core:"core",rods:"core",mod:"core",gen:"gen",turb:"turb",cond:"cond"};
+  const ZBOX={core:[62,56,156,240],gen:[272,102,76,196],turb:[402,82,76,96],cond:[412,212,96,66]};
+  const ZV=NUC.PLANTZOOM||{};
+  function draw(){ let g=plantG(on,rods,temp,power,ph);
+    if(zview&&ZBOX[zview]){ const [x,y,w,h]=ZBOX[zview]; g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="none" stroke="#1F8FA8" stroke-width="3" stroke-dasharray="8 5"/>`; }
     $("fig").innerHTML=T.svg(W,H,g,"Nuclear power plant",{bg:false});
-    $("fig").querySelectorAll(".pp-p").forEach(el=>{ el.style.cursor="pointer"; el.addEventListener("click",()=>{ sel=el.dataset.k; const p=PARTS[sel]; $("card").innerHTML=`<h4>${p.t}</h4><p>${p.d}</p>`; }); });
+    $("fig").querySelectorAll(".pp-p").forEach(el=>{ el.style.cursor="pointer"; if(el.dataset.k===sel) el.classList.add("pp-sel"); });
     $("met").innerHTML=`<div class="pp-m"><span>Core temperature</span><b style="color:${temp>330?"#c40000":temp>290?"#d9480f":INK}">${Math.round(temp)} °C</b></div><div class="pp-m"><span>Electric power</span><b>${Math.round(power)} MW</b></div><div class="pp-bar"><i style="width:${Math.min(100,temp/4)}%;background:${temp>330?"#e03131":temp>290?"#fd7e14":"#40c057"}"></i></div>`; }
+  function pick(k){ if(!PARTS[k]) return; sel=k; const p=PARTS[k], z=ZOOM[k];
+    $("card").innerHTML=`<h4>${p.t}</h4><p>${p.d}</p>`+(z&&NUC.PlantZoom?`<button type="button" class="btn sm" data-r="zgo">Zoom in: see the particles</button>`:"");
+    const zb=$("zgo"); if(zb) zb.addEventListener("click",()=>openZoom(z)); }
+  function openZoom(v){ if(!NUC.PlantZoom) return; zview=v; if(zobj) zobj.stop(); $("zoom").hidden=false;
+    $("ztabs").innerHTML=Object.keys(ZV).map(k=>`<button type="button" data-z="${k}" class="${k===v?"on":""}">${ZV[k].t}</button>`).join("");
+    $("ztabs").querySelectorAll("[data-z]").forEach(b=>b.addEventListener("click",()=>openZoom(b.dataset.z)));
+    zobj=NUC.PlantZoom($("zbody"),v,()=>({on,rods,temp,power})); }
+  $("zclose").addEventListener("click",()=>{ if(zobj) zobj.stop(); zobj=null; zview=null; $("zoom").hidden=true; });
+  /* one listener for every part, kept through redraws */
+  $("fig").addEventListener("pointerdown",e=>{ const el=e.target.closest&&e.target.closest(".pp-p"); if(el) pick(el.dataset.k); });
   function loop(ts){ const dt=Math.min(.05,(ts-(last||ts))/1000); last=ts; ph+=dt*60;
     const k=on?Math.max(0,(100-rods)/100):0, target=20+k*480; temp+=(target-temp)*dt*.35; power=Math.max(0,(temp-110)*3.1)*(on?1:0);
     draw(); const m=$("msg");
     if(on&&temp>330){ m.className="status bad"; m.innerHTML="⚠ The core is overheating! Lower the control rods to absorb more neutrons and slow the chain reaction."; }
     else if(on&&temp>110){ m.className="status good"; m.innerHTML=`The chain reaction is steady. Heat from fission makes steam that spins the turbine and generator: ${Math.round(power)} MW.`; }
     else if(on){ m.className="status"; m.innerHTML="The rods are absorbing most neutrons, so too few fissions happen to boil the water. Raise the rods a little."; }
-    raf=requestAnimationFrame(loop); }
+    if(host.isConnected) raf=requestAnimationFrame(loop); }
   $("go").addEventListener("click",()=>{ on=!on; $("go").textContent=on?"Shut down (rods fully in)":"Start reactor"; if(!on){ rods=100; $("rods").value=100; $("rl").textContent="100% in"; } });
   $("rods").addEventListener("input",e=>{ rods=+e.target.value; $("rl").textContent=`${rods}% in`; });
   draw(); raf=requestAnimationFrame(loop);
@@ -28001,6 +28019,174 @@ A.QSet=function(host,items,opts){
     });
   }catch(e){ if(window.console) console.warn("lcgrade",e); }
   return api;
+};
+})();
+
+/* c9k_plantzoom.js (Dec 13): particle-level zoom views for the Nuclear Power Plant (n-power), asked for by Forrest.
+   NUC.PlantZoom(host, view, state) draws one animated view; state() returns the plant's {on, rods, temp, power}.
+   Views: core (fuel rods, water moderator, control rod: neutrons are slowed by water, split U-235, are absorbed by the rod),
+   gen (steam generator: hot water inside a tube boils the water outside it; the two loops never mix),
+   turb (steam molecules push the turbine blades and leave moving more slowly),
+   cond (steam molecules hit cold tubes, slow down and condense into liquid water).
+   Science notes: fission of U-235 is far more likely with slow (thermal) neutrons, so fast neutrons pass the fuel until the
+   water has slowed them; each fission releases 2 or 3 neutrons; molecules never change color with temperature (only speed changes).
+   Not to scale: nuclei and molecules are drawn far larger than they are, and fuel is shown as half U-235, far more than the 3-5% in real fuel. */
+(function(){
+"use strict";
+const A=window.AS, T=A&&A.U7, NUC=A&&A.NUC; if(!A||!T||!NUC) return;
+const INK="#1b2328", GRAY="#5f6b72", NC="#00B050", TEAL="#1F8FA8";
+const t=(x,y,s,o={})=>T.t(x,y,s,Object.assign({math:false},o));
+const f1=v=>Math.round(v*10)/10;
+const W=640,H=300, LB=272; /* LB: top of the bottom label strip */
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const neutron=(x,y,r)=>A.P?A.P.neutron(f1(x),f1(y),r):`<circle cx="${f1(x)}" cy="${f1(y)}" r="${r}" fill="${NC}" stroke="#000"/>`;
+/* the site's space-filling water molecule (red O, white H), as in the Unit 9 and Unit 12 models */
+const water=(x,y,a,s=1)=>`<g transform="translate(${f1(x)} ${f1(y)}) rotate(${Math.round(a)}) scale(${s})"><circle r="4.4" fill="#E00000" stroke="${INK}" stroke-width=".6"/><circle cx="4.4" cy="-2.8" r="2.4" fill="#fff" stroke="${INK}" stroke-width=".5"/><circle cx="-4.4" cy="-2.8" r="2.4" fill="#fff" stroke="${INK}" stroke-width=".5"/></g>`;
+const star=(x,y,R,c="#ffe066")=>{ let d=""; for(let i=0;i<16;i++){ const a=i*Math.PI/8, r=i%2?R*.45:R; d+=(i?"L":"M")+f1(x+Math.cos(a)*r)+" "+f1(y+Math.sin(a)*r); } return `<path d="${d}Z" fill="${c}" stroke="#f59f00" stroke-width="1"/>`; };
+const arrowR=(x1,y,x2,lab)=>`<path d="M${x1} ${y}H${x2-8}" stroke="${GRAY}" stroke-width="2.4"/><path d="M${x2-10} ${y-6}L${x2} ${y}L${x2-10} ${y+6}" fill="none" stroke="${GRAY}" stroke-width="2.4" stroke-linejoin="round"/>`+(lab?t((x1+x2)/2,y-8,lab,{fs:11,w:700,c:GRAY}):"");
+const pill=(x,y,s,c=INK)=>{ const w=s.length*5.7+16; return `<rect x="${f1(x-w/2)}" y="${y-13}" width="${f1(w)}" height="18" rx="9" fill="#fff" fill-opacity=".92" stroke="#495057" stroke-width="1.2"/>`+t(x,y,s,{fs:11,w:700,c}); };
+/* Dec 13: labels sit in opaque strips at the top or bottom of a view, drawn last, so no particle or object is ever under a label */
+const strip=(y,h,labels)=>`<rect x="0" y="${y}" width="${W}" height="${h}" fill="#fff"/><path d="M0 ${y<1?h:y}H${W}" stroke="#ced4da" stroke-width="1.5"/>`+labels.map(([x,s,c])=>t(x,y+h/2+4.5,s,{fs:12,w:700,c:c||INK})).join("");
+const leg=items=>`<div class="nb-leg pz-leg">${items.map(([sw,lab])=>`<span>${sw} ${lab}</span>`).join("")}</div>`;
+const sw={u235:`<i class="pz-dot" style="background:#e8590c"></i>`,u238:`<i class="pz-dot" style="background:#e9d8a6"></i>`,n:`<i class="pz-dot sm" style="background:${NC}"></i>`,frag:`<i class="pz-dot sm" style="background:#adb5bd"></i>`,
+  w:`<i class="pz-dot sm" style="background:#E00000"></i>`,rod:`<i class="pz-bar"></i>`,tube:`<i class="pz-dot" style="background:#d0ebff"></i>`};
+
+const VIEWS={
+ core:{t:"Inside the reactor",cap:"Fuel rods hold uranium nuclei, surrounded by water. A neutron released by fission moves too fast to split another uranium-235 nucleus. It slows down by colliding with water molecules, and a slow neutron that reaches a uranium-235 nucleus splits it, releasing energy and 2 or 3 more fast neutrons. The energy makes the nearby water molecules move faster: the water heats up. The control rods absorb neutrons, so the deeper they go in, the fewer fissions happen."},
+ gen:{t:"Steam generator",cap:"Hot water from the reactor flows through the tube. It stays liquid because it is kept under high pressure. Its fast-moving molecules collide with the tube wall and pass energy through the metal to the water outside, which is at a lower pressure. Bubbles of steam form at the hot wall and rise, and the steam flows on to the turbine. The water inside the tube never mixes with the water outside it."},
+ turb:{t:"Turbine",cap:"Fast-moving steam molecules strike the curved blades and push them, which spins the turbine. The molecules leave moving more slowly: part of their kinetic energy has gone into turning the turbine and the generator attached to it."},
+ cond:{t:"Condenser",cap:"Cold water from the river or the cooling tower flows through the tubes. Steam molecules that strike a cold tube lose energy, slow down and attract each other, so they condense into liquid water. The liquid drips into the pool below and is pumped back to the steam generator."}};
+NUC.PLANTZOOM=VIEWS;
+
+NUC.PlantZoom=function(host,view,state){
+  let raf=0, last=0, tm=0, S=null, alive=true;
+  const st=()=>{ const s=state?state():{on:true,rods:50,temp:300,power:500}; return Object.assign({on:false,rods:100,temp:20,power:0},s); };
+  const box=host;
+  /* ---------- core ---------- */
+  function initCore(){ const fuel=[[40,100],[290,350],[540,600]], nuc=[], wat=[];
+    fuel.forEach(([x0,x1])=>{ for(let r=0;r<8;r++) for(let c=0;c<2;c++){ const x=x0+15+c*30, y=24+r*32; nuc.push({x,y,k:(r*2+c+Math.round(x0/250))%2===0?"235":"238",gone:0}); } });
+    const inFuel=(x,y)=>fuel.some(([a,b])=>x>a-8&&x<b+8);
+    const rodX=[[180,210],[430,460]];
+    for(let i=0;i<220&&wat.length<64;i++){ const x=rnd(14,W-14), y=rnd(14,LB-16); if(inFuel(x,y)||rodX.some(([a,b])=>x>a-10&&x<b+10)) continue; if(wat.some(w=>Math.hypot(w.hx-x,w.hy-y)<26)) continue; wat.push({hx:x,hy:y,x,y,a:rnd(0,360),kick:0}); }
+    return {fuel,nuc,wat,rodX,ns:[],frags:[],flash:[],fis:[],abs:0,src:0}; }
+  function stepCore(dt){ const s=st(), C=S; const amp=.5+s.temp/140, rodBot=(LB-4)*s.rods/100;
+    C.wat.forEach(w=>{ w.kick=Math.max(0,w.kick-dt*1.5); const a=amp*(1+w.kick*3); w.x=w.hx+Math.sin(tm*7+w.hx)*a*1.4+rnd(-a,a)*.6; w.y=w.hy+Math.cos(tm*6+w.hy)*a*1.4+rnd(-a,a)*.6; w.a+=rnd(-8,8)*a; });
+    /* Each neutron's fate is set when it is released, as in the chain-reaction model: absorbed by a control rod (more likely the deeper the rods),
+       lost from this small window of the core, or slowed by 2-3 collisions with water molecules and then split a uranium-235 nucleus.
+       With 2 or 3 neutrons per fission, the chain holds steady near 60% rods in (the middle of the plant's steady range), grows with the rods farther out and dies out with them farther in. */
+    const pAbs=.8*s.rods/100, pLeak=.1;
+    const plan=(x,y)=>{ const r=Math.random(), path=[]; const wp=()=>{ const cand=C.wat.filter(w=>Math.hypot(w.hx-x,w.hy-y)<200); return cand[Math.floor(Math.random()*cand.length)]||C.wat[0]; };
+      if(r<pAbs&&rodBot>8){ const [a,b]=C.rodX.reduce((m,q)=>Math.abs((q[0]+q[1])/2-x)<Math.abs((m[0]+m[1])/2-x)?q:m); path.push({x:(a+b)/2,y:rnd(10,Math.max(12,rodBot-6)),end:"rod"}); }
+      else if(r<pAbs+pLeak){ const a=rnd(0,Math.PI*2); path.push({x:x+Math.cos(a)*800,y:y+Math.sin(a)*800,end:"out"}); }
+      else { const n=Math.random()<.5?2:3; for(let i=0;i<n;i++){ const w=wp(); path.push({w,end:"water"}); }
+        const free=C.nuc.filter(u=>!u.gone&&!u.tg&&u.k==="235"&&Math.abs(u.x-x)>40); const u=free[Math.floor(Math.random()*free.length)];
+        if(u){ u.tg=true; path.push({u,end:"split"}); } else { const a=rnd(0,Math.PI*2); path.push({x:x+Math.cos(a)*800,y:y+Math.sin(a)*800,end:"out"}); } }
+      return {x,y,sp:10,path}; };
+    C.plan=plan;
+    /* a stray neutron restarts the chain when none are left (real reactors use a startup neutron source) */
+    if(s.on){ C.src-=dt; if(!C.ns.length&&C.src<=0){ const n=plan(rnd(230,270),rnd(60,240)); n.sp=2.6; n.path=n.path.filter(q=>q.end!=="water"); C.ns.push(n); C.src=1.5; } }
+    const nn=[];
+    C.ns.forEach(n=>{ const q=n.path[0]; if(!q) return; const tx=q.w?q.w.x:q.u?q.u.x:q.x, ty=q.w?q.w.y:q.u?q.u.y:q.y;
+      const dx=tx-n.x, dy=ty-n.y, d=Math.hypot(dx,dy), step=n.sp*dt*60; n.vx=dx; n.vy=dy;
+      if(d>step){ n.x+=dx/d*step; n.y+=dy/d*step; if(q.end==="out"&&(n.x<-10||n.x>W+10||n.y<-10||n.y>H+10)) return; nn.push(n); return; }
+      n.x=tx; n.y=ty; n.path.shift();
+      if(q.end==="water"){ q.w.kick=Math.min(1,q.w.kick+.4); n.sp=Math.max(2.6,n.sp*.5); nn.push(n); return; }
+      if(q.end==="rod"){ C.abs++; C.flash.push({x:n.x,y:n.y,t:.5,c:"#495057"}); return; }
+      if(q.end==="split"){ const u=q.u; u.tg=false; if(u.gone){ return; } u.gone=3; C.fis.push(tm); C.flash.push({x:u.x,y:u.y,t:.45,c:"#ffe066",star:1}); const a=rnd(0,Math.PI);
+          C.frags.push({x:u.x,y:u.y,vx:Math.cos(a)*30,vy:Math.sin(a)*30,t:1.6,r:6},{x:u.x,y:u.y,vx:-Math.cos(a)*30,vy:-Math.sin(a)*30,t:1.6,r:5});
+          C.wat.forEach(w=>{ if(Math.hypot(w.hx-u.x,w.hy-u.y)<90) w.kick=1; });
+          const k=Math.random()<.5?2:3; for(let i=0;i<k&&C.ns.length+nn.length<30;i++) nn.push(plan(u.x,u.y)); return; }
+      nn.push(n); });
+    C.ns=nn; C.nuc.forEach(u=>{ if(u.gone){ u.gone-=dt; if(u.gone<=0) u.gone=0; } });
+    C.frags=C.frags.filter(f=>(f.t-=dt)>0); C.frags.forEach(f=>{ f.x+=f.vx*dt; f.y+=f.vy*dt; f.vx*=.9; f.vy*=.9; });
+    C.flash=C.flash.filter(f=>(f.t-=dt)>0); C.fis=C.fis.filter(x=>tm-x<5);
+    if(!s.on) C.ns=[];
+    let g=`<rect width="${W}" height="${H}" fill="#e7f5ff"/>`;
+    C.wat.forEach(w=>{ g+=water(w.x,w.y,w.a); });
+    C.fuel.forEach(([a,b])=>{ g+=`<rect x="${a}" y="4" width="${b-a}" height="${LB-8}" rx="10" fill="#f1f3f5" stroke="#495057" stroke-width="3"/>`; });
+    C.nuc.forEach(u=>{ if(u.gone) return; g+=`<circle cx="${u.x}" cy="${u.y}" r="10" fill="${u.k==="235"?"url(#pzU)":"#e9d8a6"}" stroke="${INK}" stroke-width="1.3"/>`; });
+    C.frags.forEach(f=>{ g+=`<circle cx="${f1(f.x)}" cy="${f1(f.y)}" r="${f.r}" fill="#adb5bd" stroke="${INK}" opacity="${Math.min(1,f.t)}"/>`; });
+    C.rodX.forEach(([a,b])=>{ g+=`<rect x="${a}" y="0" width="${b-a}" height="${f1(rodBot)}" rx="4" fill="#495057" stroke="${INK}" stroke-width="1.5"/>`; });
+    C.flash.forEach(f=>{ g+=f.star?star(f.x,f.y,10+f.t*30):`<circle cx="${f1(f.x)}" cy="${f1(f.y)}" r="${f1(4+f.t*10)}" fill="none" stroke="${f.c}" stroke-width="2" opacity="${f.t*2}"/>`; });
+    C.ns.forEach(n=>{ if(n.sp>3.4){ const d=Math.hypot(n.vx,n.vy)||1; g+=`<path d="M${f1(n.x)} ${f1(n.y)}L${f1(n.x-n.vx/d*16)} ${f1(n.y-n.vy/d*16)}" stroke="${NC}" stroke-width="3" stroke-linecap="round" opacity=".45"/>`; } g+=neutron(n.x,n.y,5.5); });
+    g+=`<defs><radialGradient id="pzU" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffd8a8"/><stop offset="1" stop-color="#e8590c"/></radialGradient></defs>`;
+    g+=strip(LB,H-LB,[[70,"fuel rod"],[195,"control rod"],[320,"fuel rod"],[445,"control rod"],[570,"fuel rod"]]);
+    const meter=`<div class="pz-met"><span>Fissions in the last 5 s: <b>${C.fis.length}</b></span><span>Neutrons absorbed by the control rods: <b>${C.abs}</b></span><span>Neutrons now: <b>${C.ns.length}</b></span></div>`;
+    const note=!s.on?`<p class="pz-note">The reactor is shut down: the control rods are all the way in and no fissions are happening. Start the reactor above to watch the chain reaction.</p>`:"";
+    return {g,extra:meter+note+`<p class="pz-scale">Not to scale: nuclei and molecules are drawn far larger than they really are, and real fuel is only about 3 to 5% uranium-235 (the rest is uranium-238).</p>`,leg:leg([[sw.u235,"uranium-235"],[sw.u238,"uranium-238"],[sw.n,"neutron (streak = fast)"],[sw.frag,"fission products"],[sw.w,"water molecule"],[sw.rod,"control rod"]])}; }
+  /* ---------- steam generator ---------- */
+  function initGen(){ const liq=[], tube=[];
+    for(let r=0;r<5;r++) for(let c=0;c<24;c++) liq.push({hx:14+c*26.5+(r%2)*13,hy:198-r*15,a:rnd(0,360)});
+    for(let i=0;i<34;i++) tube.push({x:rnd(10,W-10),y:rnd(224,254),vx:rnd(1.5,3.5),vy:rnd(-2,2),a:rnd(0,360)});
+    return {liq,tube,gas:[],bub:[],bt:0}; }
+  function stepGen(dt){ const s=st(), G=S, hot=s.on&&s.temp>110, pw=Math.min(1,s.power/1200);
+    const amp=hot?2.2:.8;
+    G.tube.forEach(m=>{ const sp=hot?1:.35; m.x+=m.vx*sp*dt*60; m.y+=m.vy*sp*dt*60; m.a+=m.vx*4; if(m.x>W+8) m.x=-8; if(m.y<222){m.y=222;m.vy*=-1;} if(m.y>254){m.y=254;m.vy*=-1;} });
+    G.bt-=dt; if(hot&&G.bt<=0&&G.bub.length<6){ G.bub.push({x:rnd(30,W-30),y:200,r:4,m:[[rnd(-3,3),rnd(-3,3)],[rnd(-3,3),rnd(-3,3)]]}); G.bt=rnd(.25,.7)/(.3+pw); }
+    G.bub.forEach(b=>{ b.r=Math.min(14,b.r+dt*14); b.y-=dt*(18+b.r*2); b.x+=Math.sin(tm*3+b.r)*.3; });
+    G.bub=G.bub.filter(b=>{ if(b.y-b.r<132){ for(let i=0;i<3;i++) G.gas.push({x:b.x+rnd(-6,6),y:124,vx:rnd(-1.5,1.5),vy:-rnd(2.5,4.5),a:rnd(0,360)}); return false; } return true; });
+    G.gas.forEach(m=>{ m.x+=m.vx*dt*60; m.y+=m.vy*dt*60; m.vx+=rnd(-.3,.3); m.a+=9; if(m.x<6||m.x>W-6) m.vx*=-1; });
+    G.gas=G.gas.filter(m=>m.y>30).slice(-60);
+    let g=`<rect width="${W}" height="${H}" fill="#fff"/><rect y="132" width="${W}" height="${206-132}" fill="#e7f5ff"/><rect y="214" width="${W}" height="48" fill="#fff4e6"/>`;
+    G.liq.forEach(m=>{ if(G.bub.some(b=>Math.hypot(b.x-m.hx,b.y-m.hy)<b.r+5)) return; const a=amp*(1.6-(198-m.hy)/80); g+=water(m.hx+Math.sin(tm*8+m.hx)*a+rnd(-a,a)*.5,m.hy+Math.cos(tm*7+m.hy*1.3)*a+rnd(-a,a)*.5,m.a+Math.sin(tm*5+m.hx)*25); });
+    G.bub.forEach(b=>{ g+=`<circle cx="${f1(b.x)}" cy="${f1(b.y)}" r="${f1(b.r)}" fill="#fff" stroke="#74c0fc" stroke-width="1.5"/>`; b.m.forEach(([dx,dy],i)=>{ g+=water(b.x+dx+Math.sin(tm*20+i)*b.r*.35,b.y+dy+Math.cos(tm*17+i)*b.r*.35,tm*400+i*90,.8); }); });
+    G.gas.forEach(m=>{ g+=water(m.x,m.y,m.a); });
+    G.tube.forEach(m=>{ g+=water(m.x,m.y,m.a); });
+    g+=`<rect x="0" y="206" width="${W}" height="8" fill="#868e96" stroke="${INK}" stroke-width="1.5"/><rect x="0" y="262" width="${W}" height="8" fill="#868e96" stroke="${INK}" stroke-width="1.5"/>`;
+    g+=`<path d="M0 132H${W}" stroke="#74c0fc" stroke-width="1.5" stroke-dasharray="6 5"/>`;
+    g+=strip(0,28,[[320,"steam rising from the water outside the tube (flows on to the turbine)"]])+strip(LB,H-LB,[[200,"inside the tube: hot water from the reactor","#a14a00"],[520,"gray bands: metal tube walls"]]);
+    const note=!hot?`<p class="pz-note">The water from the reactor is not hot enough to boil the water outside the tube. Start the reactor and raise the control rods to make steam.</p>`:"";
+    return {g,extra:note,leg:leg([[sw.w,"water molecule"],[`<i class="pz-dot" style="background:#fff;border-color:#74c0fc"></i>`,"steam bubble"]])}; }
+  /* ---------- turbine ---------- */
+  function initTurb(){ return {gas:[],sp:0,off:0,gt:0}; }
+  function stepTurb(dt){ const s=st(), Tb=S, pw=Math.min(1,s.power/1200), run=s.on&&s.power>5;
+    Tb.sp+=((run?40+pw*110:0)-Tb.sp)*dt*1.2; Tb.off=(Tb.off+Tb.sp*dt)%46;
+    Tb.gt-=dt; if(run&&Tb.gt<=0){ Tb.gas.push({x:-6,y:rnd(40,260),vx:rnd(5,7),vy:rnd(-.6,.6),a:rnd(0,360),hit:false}); Tb.gt=.05/(.3+pw); }
+    const bx=330;
+    Tb.gas.forEach(m=>{ m.x+=m.vx*dt*60; m.y+=m.vy*dt*60; m.a+=m.vx*3; if(!m.hit&&m.x>bx-12){ m.hit=true; m.vx=rnd(1.3,2.1); m.vy=rnd(.2,.8); m.flash=.25; }
+      if(m.hit&&m.x>bx+40) m.vy*=.96; if(m.flash) m.flash=Math.max(0,m.flash-dt); if(m.y<38||m.y>LB-10) m.vy=-m.vy; m.y=Math.max(38,Math.min(LB-10,m.y)); });
+    Tb.gas=Tb.gas.filter(m=>m.x<W+8).slice(-90);
+    let g=`<rect width="${W}" height="${H}" fill="#fff"/>`;
+    g+=`<rect x="${bx-6}" y="0" width="40" height="${H}" fill="#f1f3f5"/>`;
+    for(let y=-70+Tb.off;y<H+70;y+=46) g+=`<path d="M${bx-4} ${f1(y)}Q${bx+22} ${f1(y+6)} ${bx+30} ${f1(y+30)}L${bx+24} ${f1(y+32)}Q${bx+16} ${f1(y+12)} ${bx-6} ${f1(y+8)}Z" fill="#adb5bd" stroke="${INK}" stroke-width="1.8"/>`;
+    Tb.gas.forEach(m=>{ g+=water(m.x,m.y,m.a); if(m.flash) g+=`<circle cx="${f1(m.x)}" cy="${f1(m.y)}" r="9" fill="none" stroke="#f59f00" stroke-width="1.6"/>`; if(!m.hit&&m.vx>3) g+=`<path d="M${f1(m.x-7)} ${f1(m.y)}H${f1(m.x-20)}" stroke="#adb5bd" stroke-width="2" stroke-linecap="round"/>`; });
+    g+=strip(0,28,[[150,"fast steam molecules"],[520,"slower steam molecules"]])+strip(LB,H-LB,[[bx+12,"turbine blades (moving down as the turbine turns)"]]);
+    const note=!run?`<p class="pz-note">No steam is reaching the turbine. Start the reactor and raise the control rods.</p>`:"";
+    return {g,extra:note,leg:leg([[sw.w,"water molecule (steam)"],[`<i class="pz-bar" style="background:#adb5bd"></i>`,"blade"]])}; }
+  /* ---------- condenser ---------- */
+  function initCond(){ const tubes=[]; [[150,110],[290,110],[430,110],[220,190],[360,190],[500,190]].forEach(([x,y])=>tubes.push({x,y,r:26}));
+    const pool=[]; for(let r=0;r<2;r++) for(let c=0;c<24;c++) pool.push({hx:14+c*26.5+(r%2)*13,hy:260-r*15,a:rnd(0,360)});
+    return {tubes,gas:[],drops:[],pool,gt:0,cw:[]}; }
+  function stepCond(dt){ const s=st(), Cn=S, pw=Math.min(1,s.power/1200), run=s.on&&s.power>5;
+    Cn.gt-=dt; if(run&&Cn.gt<=0){ Cn.gas.push({x:rnd(20,W-20),y:32,vx:rnd(-2.5,2.5),vy:rnd(3,5),a:rnd(0,360)}); Cn.gt=.09/(.3+pw); }
+    const ng=[];
+    Cn.gas.forEach(m=>{ m.x+=m.vx*dt*60; m.y+=m.vy*dt*60; m.a+=8; if(m.x<6||m.x>W-6) m.vx*=-1;
+      const tb=Cn.tubes.find(q=>Math.hypot(q.x-m.x,q.y-m.y)<q.r+5);
+      if(tb){ Cn.drops.push({tb,ang:Math.atan2(m.y-tb.y,m.x-tb.x),a:m.a,free:false,x:m.x,y:m.y,vy:0}); return; }
+      if(m.y>226){ m.vy=-Math.abs(m.vy); } if(m.y<30) return; ng.push(m); });
+    Cn.gas=ng.slice(-70);
+    Cn.drops.forEach(d=>{ if(!d.free){ const target=Math.PI/2; d.ang+=(target-d.ang)*dt*1.4; d.x=d.tb.x+Math.cos(d.ang)*(d.tb.r+5); d.y=d.tb.y+Math.sin(d.ang)*(d.tb.r+5); if(Math.abs(d.ang-target)<.08&&Math.random()<dt*1.5) d.free=true; }
+      else { d.vy+=dt*300; d.y+=d.vy*dt; } d.a+=Math.sin(tm*4+d.x)*2; });
+    Cn.drops=Cn.drops.filter(d=>d.y<244).slice(-80);
+    let g=`<rect width="${W}" height="${H}" fill="#fff"/><rect y="238" width="${W}" height="${LB-238}" fill="#e7f5ff"/>`;
+    Cn.pool.forEach(m=>{ g+=water(m.hx+Math.sin(tm*5+m.hx)*1.2,m.hy+Math.cos(tm*4+m.hx)*1.2,m.a+Math.sin(tm*3+m.hx)*20); });
+    Cn.tubes.forEach(q=>{ g+=`<circle cx="${q.x}" cy="${q.y}" r="${q.r}" fill="#d0ebff" stroke="#495057" stroke-width="3"/>`; for(let i=0;i<3;i++){ const a=tm*.8+i*2.1; g+=water(q.x+Math.cos(a)*11,q.y+Math.sin(a)*9,a*40,.8); } });
+    Cn.drops.forEach(d=>{ g+=water(d.x,d.y,d.a); });
+    Cn.gas.forEach(m=>{ g+=water(m.x,m.y,m.a); });
+    g+=strip(0,28,[[180,"steam from the turbine"],[480,"blue circles: tubes of cold water"]])+strip(LB,H-LB,[[320,"liquid water (pumped back to the steam generator)"]]);
+    const note=!run?`<p class="pz-note">No steam is reaching the condenser. Start the reactor and raise the control rods.</p>`:"";
+    return {g,extra:note,leg:leg([[sw.w,"water molecule"],[sw.tube,"cold-water tube"]])}; }
+  const V={core:[initCore,stepCore],gen:[initGen,stepGen],turb:[initTurb,stepTurb],cond:[initCond,stepCond]};
+  const [init,step]=V[view]||V.core; S=init();
+  box.innerHTML=`<div class="pz-fig" data-r="zf"></div><div data-r="zx"></div><div data-r="zl"></div><p class="pz-cap">${VIEWS[view].cap}</p>`;
+  const zf=box.querySelector('[data-r="zf"]'), zx=box.querySelector('[data-r="zx"]'), zl=box.querySelector('[data-r="zl"]');
+  let lx="", ll="";
+  function loop(ts){ if(!alive||!box.isConnected) return; const dt=Math.min(.05,(ts-(last||ts))/1000); last=ts; tm+=dt;
+    const r=step(dt); zf.innerHTML=T.svg(W,H,r.g,VIEWS[view].t+": particle view",{bg:false});
+    if(r.extra!==lx){ zx.innerHTML=r.extra; lx=r.extra; } if(r.leg!==ll){ zl.innerHTML=r.leg; ll=r.leg; }
+    raf=requestAnimationFrame(loop); }
+  raf=requestAnimationFrame(loop);
+  return {stop(){ alive=false; cancelAnimationFrame(raf); }};
 };
 })();
 
