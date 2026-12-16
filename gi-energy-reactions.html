@@ -163,7 +163,7 @@ td .choices{flex-wrap:nowrap}
 /* ================= TEACHER SETUP =================
    After running the gradebook setup script, paste the line it prints
    in place of the GRADEBOOK line below. */
-const GRADEBOOK = {"formUrl":"","fields":{}};
+const GRADEBOOK = {"formUrl":"https://docs.google.com/forms/d/e/1FAIpQLScK-BfuvZr40M-b7UgScCgEtkfdTr3F1PJQl-MPd1OrcjFc8A/viewform","fields":{"last":"entry.24491842","first":"entry.956832311","period":"entry.1802355098","score":"entry.1789321652","possible":"entry.954743325","percent":"entry.1882158329","q6w":"entry.956049778","q14w":"entry.2110933053","q24w":"entry.71611106","q31w":"entry.491444856","q32w":"entry.1116493793","q37a":"entry.1856685223","q37b":"entry.357199755","items":"entry.90679627","version":"entry.1626960141"}};
 /* ================================================= */
 const VERSION = "Energy in Reactions GI v1";
 const TITLE = "Guided Inquiry: Energy in Chemical Reactions";
@@ -219,7 +219,7 @@ function autoSub(e,eq){e.addEventListener("input",()=>{let v=e.value,pos=e.selec
  if(out!==e.value){e.value=out;try{e.setSelectionRange(pos,pos);}catch(x){}}});}
 function fIn(key,answers){const e=h("input",{class:"f",autocomplete:"off",spellcheck:"false","aria-label":"formula"});autoSub(e,false);keep(e,key,()=>e.value,v=>{e.value=v;});
  e._grade=()=>e.value.trim()===""?[e,null]:[e,answers.includes(normF(e.value))];e._reveal=()=>{e.value=subify(answers[0]);S.v[key]=e.value;};return e;}
-const WMAX=300;
+const WMAX=600;
 function wbox(key,label,minc){const ta=h("textarea",{placeholder:"Type your answer here…",maxlength:WMAX});const st=h("span");const cnt=h("span",{class:"small",style:"margin-left:auto"});const cu=()=>cnt.textContent=ta.value.length+" / "+WMAX+" characters";const btn=h("button",{type:"button"},"Save answer");
  if(S.v[key])ta.value=S.v[key];const shown=()=>{st.textContent=S.v[key+"_saved"]?"Saved. You can still edit and save again.":"";};
  ta.addEventListener("input",()=>{S.v[key]=ta.value;save();cu();});cu();
@@ -694,7 +694,7 @@ function paintSubmit(){
   h("table",{class:"sumtab",style:"margin-top:10px"},h("tr",null,h("th",null,"Written question"),h("th",null,"Your answer")),WRITTEN.map(([k,l])=>h("tr",null,h("td",{style:"width:32%"},l),h("td",null,S.v[k]||"—"))))));
  const area=h("div",{class:"q"});subBox.append(area);
  if(!okName){area.append(h("div",{class:"warn"},"You must enter your first name, last name and period before submitting."));return;}
- const vals={last:stu.last,first:stu.first,period:String(stu.period),score:String(sc.pts),possible:String(sc.max),percent:String(Math.round(sc.pts/sc.max*100)),items:items(),version:VERSION};WRITTEN.forEach(([k,l,f])=>vals[f]=S.v[k]||"");
+ const vals={last:stu.last,first:stu.first,period:String(stu.period),score:String(sc.pts),possible:String(sc.max),percent:String(Math.round(sc.pts/sc.max*100)),items:items(),version:VERSION};WRITTEN.forEach(([k,l,f])=>{vals[k]=vals[f]=S.v[k]||"";});
  if(GRADEBOOK.formUrl&&GRADEBOOK.fields&&GRADEBOOK.fields.last){
   const qs=Object.entries(GRADEBOOK.fields).map(([k,e])=>e+"="+encodeURIComponent(vals[k]||"")).join("&");const url=GRADEBOOK.formUrl+(GRADEBOOK.formUrl.includes("?")?"&":"?")+"usp=pp_url&"+qs;
   if(url.length<7500)area.append(h("p",null,"Press the green button. A Google Form opens with your answers already filled in. Check your name and period, then press ",h("b",null,"Submit")," on the form."),h("a",{class:"submit",href:url,target:"_blank",rel:"noopener"},"Open my submission form"));
@@ -702,8 +702,20 @@ function paintSubmit(){
  }else area.append(h("p",{class:"small"},"Your teacher has not connected a gradebook to this activity. Use Print or Copy below to turn in your work."));
  const txt=`${VERSION}\n${stu.first} ${stu.last} — Period ${stu.period}\nScore: ${sc.pts}/${sc.max}\n${items()}\n\n`+WRITTEN.map(([k,l])=>l+":\n"+(S.v[k]||"—")).join("\n\n");
  const ta=h("textarea",{readonly:true,style:"min-height:60px;font-size:12px;margin-top:8px"});ta.value=txt;
- area.append(h("div",{class:"tools",style:"margin-top:12px"},h("button",{type:"button",onclick:()=>{const p=document.getElementById("printsum");p.innerHTML="";p.append(h("h2",null,TITLE),h("pre",{style:"white-space:pre-wrap;font-family:Inter,Arial,sans-serif;font-size:13px"},txt));try{window.print();}catch(e){}}},"Print / Save as PDF"),h("button",{type:"button",onclick:()=>{ta.select();try{document.execCommand("copy");}catch(e){}try{navigator.clipboard.writeText(txt);}catch(e){}}},"Copy my answers")),ta);}
+ area.append(h("div",{class:"tools",style:"margin-top:12px"},h("button",{type:"button",onclick:()=>printOut(TITLE,txt)},"Print / Save as PDF"),h("button",{type:"button",onclick:()=>{ta.select();try{document.execCommand("copy");}catch(e){}try{navigator.clipboard.writeText(txt);}catch(e){}}},"Copy my answers"),h("button",{type:"button",onclick:()=>saveFile(TITLE,txt)},"Download my answers")),ta);}
 
+
+/* print and download work inside the Google Sites embed, which blocks window.print() */
+function framed(){try{return window.self!==window.top;}catch(e){return true;}}
+function escH(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function printOut(title,txt){
+ if(!framed()){const p=document.getElementById("printsum");p.innerHTML="";p.append(h("h2",null,title),h("pre",{style:"white-space:pre-wrap;font-family:Inter,Arial,sans-serif;font-size:13px"},txt));try{window.print();}catch(e){}return;}
+ let w=null;try{w=window.open("","_blank");}catch(e){}
+ if(!w){saveFile(title,txt);return;}
+ w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+escH(title)+'</title></head><body style="font-family:Arial,sans-serif;max-width:760px;margin:24px auto;padding:0 16px"><h2>'+escH(title)+'</h2><pre style="white-space:pre-wrap;font-family:Arial,sans-serif;font-size:13px">'+escH(txt)+'</pre><script>setTimeout(function(){window.print();},400);<\/script></body></html>');
+ w.document.close();}
+function saveFile(title,txt){const stu=S.stu||{};const name=((stu.last||"")+"_"+(stu.first||"")+"_"+title).replace(/[^A-Za-z0-9]+/g,"_").replace(/^_+|_+$/g,"").slice(0,80)||"answers";
+ const a=h("a",{href:URL.createObjectURL(new Blob(["\ufeff"+txt.replace(/\n/g,"\r\n")],{type:"text/plain;charset=utf-8"})),download:name+".txt"});document.body.append(a);a.click();setTimeout(()=>a.remove(),1000);}
 /* ---------- NAV ---------- */
 const main=document.getElementById("main"),tabs=document.getElementById("tabs");
 PARTS.forEach((p,i)=>{main.append(p.sec);p.sec.append(h("div",{class:"navb"},i?h("button",{type:"button",class:"back",onclick:()=>go(i-1)},"← Back"):h("span"),i<PARTS.length-1?h("button",{type:"button",onclick:()=>go(i+1)},"Next →"):h("span")));});
