@@ -28190,4 +28190,204 @@ NUC.PlantZoom=function(host,view,state){
 };
 })();
 
+/* c9l_rxbuild.js (Dec 17): Nuclear Reaction Builder for n-reactions (Unit 15 page 1).
+   Students pick a starting nucleus, then either let it break down on its own (natural) or strike it with a particle (artificial),
+   choose what comes out, and watch the nucleus change. Side panel: element tiles before/after, proton/neutron/mass-number ledger,
+   the nuclear equation with mass-number and nuclear-charge counters. Challenges are real reactions.
+   Science notes (checked Dec 17): decay modes and half-lives from NUC.ISO / NUC.SERIES plus U-239 (beta, 23.5 min), Np-239 (beta, 2.36 d),
+   Au-198 (beta, 2.7 d), P-30 (positron, 2.5 min), H-3 (beta, 12.3 y). Reactions: N-14(a,p)O-17 Rutherford 1919; Al-27(a,n)P-30 Joliot-Curie 1934;
+   Be-9(a,n)C-12 Chadwick 1932; Li-6(n,a)H-3 tritium production; Co-59(n,g)Co-60; Hg-198(n,p)Au-198 (Sherr, Bainbridge and Anderson 1941, fast neutrons);
+   U-238(n,g)U-239 -> Np-239 -> Pu-239 (two beta decays). */
+(function(){
+"use strict";
+const A=window.AS, T=A&&A.U7, NUC=A&&A.NUC; if(!A||!T||!NUC||!NUC.nucleus) return;
+const SYM=NUC.SYM, NAME=NUC.NAME, nucH=NUC.nucH, nucleus=NUC.nucleus;
+const INK="#1b2328", GRAY="#5f6b72", ALPHA="#e8590c", BETA="#E00000", POS="#c2255c", GAM="#7048e8";
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const t=(x,y,s,o={})=>T.t(x,y,s,Object.assign({math:false},o));
+const iname=(Am,Z)=>`${NAME[Z]}-${Am}`;
+const zs=z=>z<0?"−"+(-z):String(z);
+/* particles: A, Z, symbol, name, article */
+const PT={
+  alpha:{A:4,Z:2,s:"He",n:"alpha particle",a:"an",zl:"2"},
+  neutron:{A:1,Z:0,s:"n",n:"neutron",a:"a",zl:"0"},
+  proton:{A:1,Z:1,s:"H",n:"proton",a:"a",zl:"1"},
+  beta:{A:0,Z:-1,s:"e",n:"beta particle",a:"a",zl:"−1"},
+  positron:{A:0,Z:1,s:"e",n:"positron",a:"a",zl:"+1"},
+  gamma:{A:0,Z:0,s:"γ",n:"gamma ray",a:"a",zl:"0"}};
+const ph=k=>nucH(PT[k].A,PT[k].zl,PT[k].s);
+const OUT={nat:["alpha","beta","positron","gamma"],art:["gamma","neutron","proton","alpha"]}, IN=["alpha","neutron","proton"];
+const START={nat:[[238,92],[226,88],[210,84],[241,95],[14,6],[32,15],[131,53],[60,27],[18,9]],
+             art:[[14,7],[27,13],[9,4],[6,3],[59,27],[198,80],[238,92]]};
+/* real behavior of each nucleus (decay mode + half-life, or stable) */
+const EXTRA=[{A:239,Z:92,m:"beta",hl:"23.5 minutes"},{A:239,Z:93,m:"beta",hl:"2.36 days"},{A:198,Z:79,m:"beta",hl:"2.7 days"},{A:30,Z:15,m:"positron",hl:"2.5 minutes"},{A:3,Z:1,m:"beta",hl:"12.3 years"},{A:198,Z:80,m:"stable"},{A:59,Z:27,m:"stable"}];
+const real=(Am,Z)=>(NUC.SERIES||[]).concat(NUC.ISO||[],EXTRA).find(I=>I.A===Am&&I.Z===Z)||(Z<=20&&NUC.STABLE&&NUC.STABLE[Z]&&NUC.STABLE[Z].includes(Am-Z)?{m:"stable"}:null);
+/* challenges: all real reactions */
+const MIS=[
+ {m:"nat",s:[238,92],o:"alpha",g:`Turn uranium-238 into thorium-234.`,f:`This is how the uranium in rocks slowly changes, over billions of years.`},
+ {m:"nat",s:[14,6],o:"beta",g:`Turn carbon-14 into nitrogen-14.`,f:`Carbon-14 in once-living things breaks down this way, which lets scientists find the age of old bones and wood.`},
+ {m:"art",s:[14,7],i:"alpha",o:"proton",g:`Turn nitrogen-14 into oxygen-17.`,f:`Ernest Rutherford did this in 1919, the first time people changed one element into another.`},
+ {m:"art",s:[27,13],i:"alpha",o:"neutron",g:`Make phosphorus-30 from aluminum-27.`,f:`Irène Joliot-Curie and Frédéric Joliot made phosphorus-30 this way in 1934.`},
+ {m:"art",s:[9,4],i:"alpha",o:"neutron",g:`Change beryllium-9 into carbon-12.`,f:`James Chadwick studied the particles knocked out in this reaction and discovered the neutron in 1932.`},
+ {m:"art",s:[6,3],i:"neutron",o:"alpha",g:`Make hydrogen-3 (tritium) from lithium-6.`,f:`Tritium made this way is used in glowing exit signs and as a fuel in fusion experiments.`},
+ {m:"art",s:[59,27],i:"neutron",o:"gamma",g:`Make cobalt-60 from cobalt-59.`,f:`Cobalt-60 made in nuclear reactors is used to treat cancer.`},
+ {m:"art",s:[198,80],i:"neutron",o:"proton",g:`Turn mercury-198 into gold.`,f:`Physicists made gold from mercury this way in 1941. The gold was radioactive, and making it costs far more than mining it.`},
+ {m:"any",p:[239,94],g:`Make plutonium-239, starting from uranium-238. It takes three reactions: after each one, press “Use the product.”`,f:`Nuclear reactors make plutonium-239 from uranium-238 in exactly these steps.`}];
+
+/* a big nucleus as one shaded ball with its name and its proton and neutron counts inside */
+const hue=Z=>(Z*67+190)%360;
+function ball(id,x,y,Am,Z,r){ const fs=Math.max(11,Math.min(15,r*.3)), ir=6, cf=13, pS=String(Z), nS=String(Am-Z), cw=v=>v.length*cf*.62, w1=ir*2+3+cw(pS), w2=ir*2+3+cw(nS), gap=8, x0=x-(w1+gap+w2)/2, yy=y+r*.3;
+  return `<circle cx="${x}" cy="${y}" r="${r}" fill="hsl(${hue(Z)} 70% 80%)" stroke="${INK}" stroke-width="1.6"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#${id}b)"/>`
+   +t(x,y-r*.1,`${SYM[Z]}-${Am}`,{fs,w:800,c:INK})
+   +A.P.proton(x0+ir,yy,ir)+t(x0+ir*2+3,yy+cf*.36,pS,{fs:cf,w:800,c:INK,a:"start"})
+   +A.P.neutron(x0+w1+gap+ir,yy,ir)+t(x0+w1+gap+ir*2+3,yy+cf*.36,nS,{fs:cf,w:800,c:INK,a:"start"}); }
+const posi=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${POS}" stroke="#000" stroke-width="1"/><path d="M${x-r*.55} ${y}h${r*1.1}M${x} ${y-r*.55}v${r*1.1}" stroke="#fff" stroke-width="${r*.26}"/>`;
+const wave=(x,y,c=GAM)=>{ let d=`M${x-26} ${y}`; for(let i=0;i<4;i++) d+=` q3.25 ${i%2?7:-7} 6.5 0`; return `<path d="${d}" stroke="${c}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M${x+2} ${y-5}l7 5l-7 5z" fill="${c}"/>`; };
+
+NUC.RxBuilder=function(host){
+  const id="rx"+Math.random().toString(36).slice(2,7);
+  let mode="art", st={A:14,Z:7}, custom=null, pin="alpha", pout=null, raf=0, busy=false, last=null, detail=false;
+  const done=new Set();
+  host.innerHTML=`<div class="lab-b rx">
+   <p class="how"><b>Investigate:</b> Build a nuclear reaction. Choose a starting nucleus, decide what happens to it, and watch the nucleus change. Which changes turn it into a different element, and which do not?</p>
+   <div class="rx-row"><span class="ctl-label">1. The nucleus</span><div class="seg" role="group" aria-label="What happens to the nucleus"><button type="button" data-m="nat">Breaks down on its own</button><button type="button" data-m="art">Is struck by a particle</button></div>
+     <label class="rx-det"><input type="checkbox" data-r="det"> Show every proton and neutron</label></div>
+   <div class="rx-row"><span class="ctl-label">2. Start with</span><div class="rx-chips" data-r="starts"></div></div>
+   <div class="rx-row" data-r="inrow"><span class="ctl-label">3. Fire in</span><div class="seg" role="group" aria-label="Particle fired at the nucleus" data-r="in"></div></div>
+   <div class="rx-row"><span class="ctl-label" data-r="outlab">4. Comes out</span><div class="seg" role="group" aria-label="What comes out of the nucleus" data-r="out"></div>
+     <button type="button" class="btn" data-r="go">Go</button><button type="button" class="btn ghost sm" data-r="use" disabled>Use the product</button></div>
+   <div class="rx-stage"><div class="rx-fig" data-r="fig"></div>
+     <div class="rx-side"><div class="rx-tiles" data-r="tiles"></div><div data-r="ledger"></div></div></div>
+   <div class="rx-eqw" data-r="eqw"></div>
+   <div class="status" data-r="msg" aria-live="polite"></div>
+   <div class="rx-mis"><h4>Challenges <span data-r="score"></span></h4><p class="rx-mhow">Pick a challenge to load its starting nucleus. Then work out which particles to choose.</p><ol data-r="mis"></ol></div>
+   <div class="rx-key">${A.particleSVG?["proton","neutron","electron"].map(k=>`<span>${A.particleSVG(k,16)} ${k==="electron"?"electron (beta particle)":k}</span>`).join(""):""}<span><svg width="16" height="16" viewBox="-8 -8 16 16" aria-hidden="true">${posi(0,0,6.5)}</svg> positron</span><span><svg width="34" height="16" viewBox="-30 -8 42 16" aria-hidden="true">${wave(0,0)}</svg> gamma ray</span></div>
+  </div>`;
+  const $=r=>host.querySelector(`[data-r="${r}"]`);
+  const msg=(h,c="")=>{ const m=$("msg"); m.className="status "+c; m.innerHTML=h; };
+  const press=(sel,val,attr)=>host.querySelectorAll(sel).forEach(b=>b.setAttribute("aria-pressed",String(b.dataset[attr]===val)));
+  const W=640,H=300,cx=320,cy=152;
+  const defs=`<defs><radialGradient id="${id}b" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset=".5" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></radialGradient>${NUC.defs(id).replace(/^<defs>|<\/defs>$/g,"")}</defs>`;
+
+  /* sizes: draw every nucleon for small nuclei (or always with detail), a labeled ball for big ones */
+  const indiv=Am=>detail||Am<=40;
+  const rbOf=Am=>Math.max(3.6,Math.min(15,74/Math.sqrt(Math.max(Am,1))));
+  const Rof=Am=>indiv(Am)?rbOf(Am)*Math.sqrt(Am)*1.05:13*Math.cbrt(Am);
+  const nuc=(x,y,Am,Z,sc)=>indiv(Am)?nucleus(x,y,Z,Am-Z,rbOf(sc||Am),id,{}):ball(id,x,y,Am,Z,Rof(Am));
+  /* one small particle; s = nucleon size used in the scene */
+  function part(k,x,y,s){ const r=Math.max(8,Math.min(15,s));
+    if(k==="neutron") return A.P.neutron(x,y,r); if(k==="proton") return A.P.proton(x,y,r);
+    if(k==="alpha") return nucleus(x,y,2,2,Math.max(8,Math.min(11,s)),id,{});
+    if(k==="beta") return A.P.electron(x,y,7.5); if(k==="positron") return posi(x,y,7.5); return wave(x,y); }
+  const capt=(x,y,s,c=INK)=>t(x,y,s,{fs:13,w:700,c});
+  const ncap=(x,y,Am,Z,s)=>indiv(Am)?capt(x,y,s):"";
+  const cOff=k=>k==='alpha'?46:k==='gamma'?24:32;
+
+  function inset(k,q){ /* what happens inside the nucleus during beta or positron emission */
+    const a=k==="beta", x=14, y=14, w=262, h=42, o=Math.min(1,q*3);
+    const p1=a?A.P.neutron(x+118,y+26,9):A.P.proton(x+118,y+26,9), p2=a?A.P.proton(x+172,y+26,9):A.P.neutron(x+172,y+26,9);
+    return `<g opacity="${o}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" fill="#fff" stroke="#c9d1d6" stroke-width="1.2"/>`
+      +t(x+10,y+17,"Inside the",{fs:11.5,w:700,c:GRAY,a:"start"})+t(x+10,y+32,"nucleus:",{fs:11.5,w:700,c:GRAY,a:"start"})+p1
+      +T.arrow(x+132,y+26,x+157,y+26,INK,2,7)+p2+t(x+192,y+31,"+",{fs:16,w:800})+(a?A.P.electron(x+214,y+26,7.5):posi(x+214,y+26,7.5))
+      +`</g>`; }
+
+  /* the scene at time q (0..1) of the reaction r, or the waiting scene when r is null */
+  function scene(r,q){ let g=defs+`<rect width="${W}" height="${H}" fill="#fbfcfd"/>`;
+    if(!r){ const R=Rof(st.A); g+=nuc(cx,cy,st.A,st.Z)+ncap(cx,cy+R+20,st.A,st.Z,cap(iname(st.A,st.Z)));
+      if(mode==="art"){ g+=part(pin,70,cy,rbOf(st.A))+capt(70,cy+cOff(pin),PT[pin].n,GRAY); }
+      return g; }
+    const {s,i,o,c,p}=r, ease=v=>v<.5?2*v*v:1-Math.pow(-2*v+2,2)/2, sc=Math.max(s.A,p.A);
+    if(r.mode==="art"){
+      const R0=Rof(s.A);
+      if(q<.36){ const u=ease(q/.36), x=60+(cx-R0-8-60)*u; g+=nuc(cx,cy,s.A,s.Z,sc)+ncap(cx,cy+R0+20,s.A,s.Z,cap(iname(s.A,s.Z)))+part(i,x,cy,rbOf(sc))+capt(x,cy+cOff(i),PT[i].n,GRAY); return g; }
+      if(q<.58){ const u=(q-.36)/.22, j=Math.sin(u*Math.PI*6)*2.2*(1-u*.3), Rc=Rof(c.A);
+        g+=`<circle cx="${cx}" cy="${cy}" r="${Rc+18}" fill="url(#${id}h)" opacity="${.5+.5*Math.sin(u*Math.PI)}"/>`;
+        g+=nuc(cx+j,cy,c.A,c.Z,sc)+capt(cx,cy+Rc+(indiv(c.A)?20:22),`${cap(NAME[c.Z])}-${c.A} (for an instant)`,GRAY); return g; }
+      const u=ease((q-.58)/.42), R1=Rof(p.A), ex=cx+R1+20+(560-cx-R1-20)*u, ey=cy-(cy-82)*u;
+      g+=nuc(cx,cy,p.A,p.Z,sc)+ncap(cx,cy+R1+20,p.A,p.Z,cap(iname(p.A,p.Z)))+part(o,ex,ey,rbOf(sc));
+      if(u>.85) g+=capt(ex,ey+cOff(o),PT[o].n,GRAY);
+      return g; }
+    /* natural */
+    const R0=Rof(s.A);
+    if(q<.3){ const u=q/.3, j=Math.sin(u*Math.PI*8)*2*u; g+=`<circle cx="${cx}" cy="${cy}" r="${R0+16}" fill="url(#${id}h)" opacity="${u}"/>`+nuc(cx+j,cy,s.A,s.Z,sc)+ncap(cx,cy+R0+20,s.A,s.Z,cap(iname(s.A,s.Z))); return g; }
+    const u=ease((q-.3)/.7), R1=Rof(p.A), ex=cx+R1+20+(560-cx-R1-20)*u, ey=cy-(cy-82)*u;
+    g+=nuc(cx,cy,p.A,p.Z,sc)+ncap(cx,cy+R1+20,p.A,p.Z,cap(iname(p.A,p.Z)))+part(o,ex,ey,rbOf(sc));
+    if(u>.85) g+=capt(ex,ey+cOff(o),PT[o].n,GRAY);
+    if(o==="beta"||o==="positron") g+=inset(o,(q-.3)/.7);
+    return g; }
+  const paint=(r,q)=>{ $("fig").innerHTML=T.svg(W,H,scene(r,q),"Nuclear reaction",{bg:false}); };
+
+  function tile(Am,Z,cls){ return `<div class="rx-tile ${cls||""}"><b>${Z}</b><span class="rx-s">${SYM[Z]}</span><span class="rx-n">${NAME[Z]}</span><span class="rx-a">mass number ${Am}</span></div>`; }
+  function panel(r){
+    if(!r){ $("tiles").innerHTML=`<div class="rx-th">Starting nucleus</div><div class="rx-tl">${tile(st.A,st.Z)}</div>`; $("ledger").innerHTML=ledger(st,null); $("eqw").innerHTML=""; return; }
+    const {s,p}=r, same=s.Z===p.Z;
+    $("tiles").innerHTML=`<div class="rx-th">${same?(s.A===p.A?"Same element, same isotope":"Same element, new isotope"):"New element!"}</div><div class="rx-tl">${tile(s.A,s.Z)}<span class="rx-arr">→</span>${tile(p.A,p.Z,same?"same":"new")}</div>`;
+    $("ledger").innerHTML=ledger(s,p);
+    const L=r.mode==="art"?[[s.A,s.Z],[PT[r.i].A,PT[r.i].Z]]:[[s.A,s.Z]], Rr=[[p.A,p.Z],[PT[r.o].A,PT[r.o].Z]], sA=a=>a.reduce((v,x)=>v+x[0],0), sZ=a=>a.reduce((v,x)=>v+x[1],0);
+    const eq=(r.mode==="art"?`${nucH(s.A,s.Z,SYM[s.Z])} + ${ph(r.i)}`:nucH(s.A,s.Z,SYM[s.Z]))+` → ${nucH(p.A,p.Z,SYM[p.Z])} + ${ph(r.o)}`;
+    $("eqw").innerHTML=`<div class="rx-eq">${eq}</div><div class="rx-cnt"><div class="ff-c ok"><span>Mass numbers (top)</span><b>${L.map(x=>x[0]).join(" + ")}${L.length>1?" = "+sA(L):""}</b><i>=</i><b>${Rr.map(x=>x[0]).join(" + ")} = ${sA(Rr)}</b></div><div class="ff-c ok"><span>Nuclear charges (bottom)</span><b>${L.map(x=>zs(x[1])).join(" + ")}${L.length>1?" = "+sZ(L):""}</b><i>=</i><b>${Rr.map(x=>x[1]<0?`(${zs(x[1])})`:zs(x[1])).join(" + ")} = ${sZ(Rr)}</b></div></div>`; }
+  function ledger(s,p){ const row=(lab,a,b,ic)=>{ const d=b==null?"":b-a; return `<tr><th>${ic}${lab}</th><td>${a}</td>${p?`<td>${b}</td><td class="${d>0?"up":d<0?"dn":""}">${d>0?"+"+d:d<0?"−"+(-d):"no change"}</td>`:""}</tr>`; };
+    return `<table class="rx-led"><tr><th></th><th>${p?"Start":"Nucleus"}</th>${p?"<th>Product</th><th>Change</th>":""}</tr>`
+      +row("Protons",s.Z,p&&p.Z,A.particleSVG?A.particleSVG("proton",14)+" ":"")+row("Neutrons",s.A-s.Z,p&&p.A-p.Z,A.particleSVG?A.particleSVG("neutron",14)+" ":"")+row("Mass number",s.A,p&&p.A,"")+`</table>`; }
+
+  function explain(r){ const {s,i,o,p}=r, n0=cap(iname(s.A,s.Z)); let h="";
+    if(r.mode==="art") h+=`${n0} absorbed ${PT[i].a} ${PT[i].n} and gave off ${PT[o].a} ${PT[o].n}. `;
+    else if(o==="beta") h+=`Inside the nucleus, a neutron changed into a proton, and an electron was shot out as a beta particle. `;
+    else if(o==="positron") h+=`Inside the nucleus, a proton changed into a neutron, and a positron was shot out. `;
+    else if(o==="alpha") h+=`The nucleus shot out an alpha particle: 2 protons and 2 neutrons. `;
+    else h+=`A gamma ray carries away energy only. `;
+    if(p.Z!==s.Z) h+=`It now has <b>${p.Z} proton${p.Z===1?"":"s"}</b>, so it is no longer ${NAME[s.Z]}. It is <b>${NAME[p.Z]}</b>: one element changed into another.`;
+    else if(p.A!==s.A) h+=`It still has <b>${s.Z} proton${s.Z===1?"":"s"}</b>, so it is still ${NAME[s.Z]}, now with ${p.A-p.Z} neutron${p.A-p.Z===1?"":"s"}: a new isotope, not a new element.`;
+    else h+=`The protons and neutrons did not change, so it is still ${NAME[s.Z]}-${s.A}.`;
+    return h; }
+  function nature(r){ const {s,i,o}=r;
+    if(r.mode==="nat"){ const R=real(s.A,s.Z); if(!R) return "";
+      if(R.m==="stable") return ` In nature, ${iname(s.A,s.Z)} is stable, so it does not break down on its own.`;
+      if(R.m===o) return ` In nature, ${iname(s.A,s.Z)} really does break down this way (half-life ${R.hl}).`;
+      if(o==="gamma") return ` Gamma rays usually come out along with another kind of radiation. In nature, ${iname(s.A,s.Z)} gives off ${PT[R.m].a} ${PT[R.m].n}.`;
+      return ` In nature, ${iname(s.A,s.Z)} gives off ${PT[R.m].a} ${PT[R.m].n}, not ${PT[o].a} ${PT[o].n}.`; }
+    return (i==="alpha"||i==="proton")?` The ${PT[i].n} and the nucleus are both positive, so the ${PT[i].n} has to be fired very fast to get close enough to react.`:""; }
+
+  function go(){ if(busy) return; if(!pout){ msg(`Choose what comes out of the nucleus.`,"warn"); return; }
+    const s={...st}, I=mode==="art"?PT[pin]:{A:0,Z:0}, O=PT[pout], c={A:s.A+I.A,Z:s.Z+I.Z}, p={A:c.A-O.A,Z:c.Z-O.Z};
+    if(p.Z<1||p.A-p.Z<0||p.A<1){ msg(`That is not possible: the nucleus does not have enough ${p.Z<1?"protons":"neutrons"} to give off ${O.a} ${O.n}. Choose something else.`,"bad"); return; }
+    if(p.Z>=NAME.length){ msg(`That would make an element beyond the ones in this builder. Choose something else.`,"bad"); return; }
+    const r={mode,s,i:mode==="art"?pin:null,o:pout,c,p}; last=r; busy=true; $("use").disabled=true; msg("");
+    const D=mode==="art"?4200:3200, t0=performance.now();
+    const loop=ts=>{ const q=Math.min(1,(ts-t0)/D); paint(r,q); if(q<1) raf=requestAnimationFrame(loop); else finish(r); };
+    cancelAnimationFrame(raf); raf=requestAnimationFrame(loop); }
+  function finish(r){ busy=false; panel(r); $("use").disabled=false;
+    const hit=MIS.findIndex((M,k)=>!done.has(k)&&(M.p?(r.p.A===M.p[0]&&r.p.Z===M.p[1]):(M.m===r.mode&&M.s[0]===r.s.A&&M.s[1]===r.s.Z&&(M.i||null)===(r.i||null)&&M.o===r.o)));
+    let h=explain(r);
+    if(hit>=0){ done.add(hit); h+=` <b>Challenge complete!</b> ${MIS[hit].f}`; drawMis(); msg(h,"good"); }
+    else { h+=nature(r); msg(h,""); } }
+
+  function drawStarts(){ const L=START[mode].slice(); const has=L.some(x=>x[0]===st.A&&x[1]===st.Z);
+    if(!has&&custom) L.push([custom.A,custom.Z]);
+    $("starts").innerHTML=L.map(([a,z])=>`<button type="button" class="rx-chip${custom&&a===custom.A&&z===custom.Z&&!START[mode].some(x=>x[0]===a&&x[1]===z)?" cus":""}" data-a="${a}" data-z="${z}" aria-pressed="${a===st.A&&z===st.Z}" aria-label="${iname(a,z)}">${nucH(a,z,SYM[z])}</button>`).join("");
+    $("starts").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{ if(busy) return; st={A:+b.dataset.a,Z:+b.dataset.z}; drawStarts(); reset(); })); }
+  function drawParts(){ $("inrow").hidden=mode!=="art"; $("outlab").textContent=mode==="art"?"4. Comes out":"3. Gives off";
+    $("in").innerHTML=IN.map(k=>`<button type="button" data-i="${k}" aria-pressed="${k===pin}">${ph(k)} ${PT[k].n}</button>`).join("");
+    $("out").innerHTML=OUT[mode].map(k=>`<button type="button" data-o="${k}" aria-pressed="${k===pout}">${ph(k)} ${PT[k].n}</button>`).join("");
+    $("in").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{ if(busy) return; pin=b.dataset.i; press('[data-r="in"] button',pin,"i"); reset(); }));
+    $("out").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{ if(busy) return; pout=b.dataset.o; press('[data-r="out"] button',pout,"o"); })); }
+  function setMode(m,keep){ mode=m; press("[data-m]",m,"m");
+    const inList=START[m].some(x=>x[0]===st.A&&x[1]===st.Z);
+    if(!keep&&!inList&&!(custom&&custom.A===st.A&&custom.Z===st.Z)){ st={A:START[m][0][0],Z:START[m][0][1]}; }
+    if(!OUT[m].includes(pout)) pout=null; drawStarts(); drawParts(); reset(); }
+  function reset(){ cancelAnimationFrame(raf); busy=false; last=null; $("use").disabled=true; paint(null,0); panel(null); msg(""); }
+  function drawMis(){ $("mis").innerHTML=MIS.map((M,k)=>`<li class="${done.has(k)?"ok":""}"><button type="button" data-k="${k}">${done.has(k)?`<span class="rx-ck" aria-label="done"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.2 6.3l2.5 2.5l5-5.3" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`:`<span class="rx-ck"></span>`}<span>${M.g}</span></button></li>`).join("");
+    $("score").textContent=`(${done.size} of ${MIS.length})`;
+    $("mis").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{ if(busy) return; const M=MIS[+b.dataset.k];
+      const s=M.s||[238,92]; st={A:s[0],Z:s[1]}; custom=null; setMode(M.m==="any"?"art":M.m,true); host.querySelector(".rx-stage").scrollIntoView({behavior:"smooth",block:"nearest"}); })); }
+
+  host.querySelectorAll("[data-m]").forEach(b=>b.addEventListener("click",()=>{ if(!busy) setMode(b.dataset.m,false); }));
+  $("go").addEventListener("click",go);
+  $("use").addEventListener("click",()=>{ if(busy||!last) return; st={...last.p}; custom={...last.p}; drawStarts(); reset();
+    msg(`${cap(iname(st.A,st.Z))} is now the starting nucleus. You can switch between “Breaks down on its own” and “Is struck by a particle.”`,""); });
+  $("det").addEventListener("change",e=>{ detail=e.target.checked; if(last&&!busy){ paint(last,1); } else if(!busy) paint(null,0); });
+  setMode("art",true); drawMis();
+};
+})();
+
 /* ==== DEC9 END ==== */
