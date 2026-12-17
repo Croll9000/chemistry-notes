@@ -26741,14 +26741,18 @@ NUC.Tester=function(host){
   const SH=[["none","Nothing"],["paper","Paper"],["al","Aluminum (5 mm)"],["pb","Lead (5 cm)"]];
   /* what gets through each shield (fraction) */
   const PASS={alpha:{none:1,paper:0,al:0,pb:0},beta:{none:1,paper:.92,al:0,pb:0},positron:{none:1,paper:.92,al:0,pb:0},gamma:{none:1,paper:1,al:.9,pb:.18}};
-  let kind="alpha", test="shield", sh="none", raf=0, parts=[], last=0, count=0, tcount=0, rnd=T.rng(15);
+  let kind="alpha", test="shield", sh="none", raf=0, parts=[], last=0, count=0, tcount=0, rnd=T.rng(15), ionRun=null, ionNote="";
+  const ionBest={};
+  /* air for the ionization test: small two-atom molecules (N2, O2) drawn as gray pairs; 1 cm = 100 px */
+  const MOL=(()=>{ const r=T.rng(31), out=[]; let n=0; while(out.length<175&&n<5000){ n++; const x=96+r()*508, y=44+r()*166; if(out.some(m=>Math.hypot(m.x-x,m.y-y)<13)) continue; out.push({x,y,a:r()*Math.PI,u:r(),e:r()*Math.PI*2}); } return out; })();
+  const ION={alpha:{band:48,p:.92,range:360,v0:.17,v1:.05},beta:{band:24,p:.3,range:1e9,v0:.34,v1:.34},positron:{band:24,p:.3,range:1e9,v0:.34,v1:.34},gamma:{band:10,p:.025,range:1e9,v0:.46,v1:.46}};
   const id="rt"+Math.random().toString(36).slice(2,7);
   host.innerHTML=`<div class="lab-b rt"><p class="how">Choose a type of radiation and a test. Watch what happens, then record your observations in the table below.</p>
    <div class="controls"><span class="ctl-label">Radiation</span><div class="seg" role="group" aria-label="Radiation" data-r="k">${KINDS.map(([k,l])=>`<button type="button" data-k="${k}">${l}</button>`).join("")}</div></div>
    <div class="controls"><span class="ctl-label">Test</span><div class="seg" role="group" aria-label="Test" data-r="t">${TESTS.map(([k,l])=>`<button type="button" data-t="${k}">${l}</button>`).join("")}</div>
-     <div class="seg" role="group" aria-label="Shield" data-r="sh">${SH.map(([k,l])=>`<button type="button" data-s="${k}">${l}</button>`).join("")}</div></div>
+     <div class="seg" role="group" aria-label="Shield" data-r="sh">${SH.map(([k,l])=>`<button type="button" data-s="${k}">${l}</button>`).join("")}</div><button type="button" class="btn" data-r="fire" hidden>Fire one</button></div>
    <div class="rt-fig" data-r="fig"></div>
-   <div class="rt-read" data-r="read" aria-live="polite"></div>
+   <div class="rt-read" data-r="read" aria-live="polite"></div><div class="rt-bars" data-r="bars" hidden></div>
    <h4 style="margin:16px 0 6px">Record what you observed</h4>
    <div class="tbl-wrap"><table class="rt-tab"><thead><tr><th>Radiation</th><th>Stopped by</th><th>Charge (from the electric field)</th><th>Mass (from how much it bends)</th><th>Ionizing power</th></tr></thead><tbody data-r="tb"></tbody></table></div>
    <div class="controls"><button type="button" class="btn" data-r="chk">Check table</button></div>
@@ -26765,13 +26769,17 @@ NUC.Tester=function(host){
   host.querySelectorAll("[data-k]").forEach(b=>b.tagName==="BUTTON"&&b.addEventListener("click",()=>{ kind=b.dataset.k; reset(); }));
   host.querySelectorAll("[data-t]").forEach(b=>b.addEventListener("click",()=>{ test=b.dataset.t; reset(); }));
   host.querySelectorAll("[data-s]").forEach(b=>b.addEventListener("click",()=>{ sh=b.dataset.s; reset(); }));
+  $("fire").addEventListener("click",()=>{ if(ionRun&&!ionRun.done) return; ionRun={kind,s:0,hit:new Set(),seen:new Set(),r:T.rng(Math.floor(Math.random()*1e6)),done:false}; ionNote=""; });
+  const IONTXT={alpha:n=>`The alpha particle made <b>${n} ions</b> and stopped after about 3.6 cm of air. It is large, slow and has a 2+ charge, so it pulls electrons off almost every molecule it passes and uses up its energy quickly.`,beta:n=>`The beta particle made <b>${n} ions</b> and was still going when it left the screen. It is a fast electron with a 1− charge and very little mass, so it knocks electrons off fewer molecules and travels much farther.`,positron:n=>`The positron made <b>${n} ions</b> and was still going when it left the screen. Like a beta particle it is fast, light and has a charge of 1 (but positive), so it ionizes fewer molecules than an alpha particle and travels farther.`,gamma:n=>`The gamma ray made only <b>${n} ion${n===1?"":"s"}</b>. It has no charge and no mass, so it rarely knocks an electron off a molecule. It travels the farthest of all.`};
+  function drawBars(){ const ks=KINDS.map(k=>k[0]), mx=Math.max(1,...ks.map(k=>ionBest[k]||0));
+    $("bars").innerHTML=`<h4>Ions made by one particle</h4>`+ks.map((k,i)=>`<div class="rt-bar"><span>${KINDS[i][1]}</span><i><b style="width:${ionBest[k]==null?0:Math.max(1.5,100*ionBest[k]/mx)}%;background:${COL[k]}"></b></i><em>${ionBest[k]==null?"not tested":ionBest[k]}</em></div>`).join("")+`<p class="rt-note">Only a sample of the air is drawn. In real air, an alpha particle makes tens of thousands of ions in each centimeter.</p>`; }
   const W=640,H=250, SX=70, SY=125, DX=575;
   const COL={alpha:ALPHA,beta:BETA,positron:POS,gamma:PURPLE};
   function reset(){ parts=[]; count=0; tcount=0; last=0;
     host.querySelectorAll("[data-k]").forEach(b=>b.tagName==="BUTTON"&&b.setAttribute("aria-pressed",String(b.dataset.k===kind)));
     host.querySelectorAll("[data-t]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.t===test)));
     host.querySelectorAll("[data-s]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.s===sh)));
-    $("sh").hidden=test!=="shield"; frame(); }
+    $("sh").hidden=test!=="shield"; $("fire").hidden=test!=="ion"; $("bars").hidden=test!=="ion"; ionRun=null; ionNote=""; if(test==="ion") drawBars(); frame(); }
   function scene(){ let g=`<rect width="${W}" height="${H}" fill="#fbfcfd"/>`;
     /* source: lead block with a channel */
     g+=`<rect x="20" y="${SY-34}" width="50" height="68" rx="4" fill="#495057"/><rect x="40" y="${SY-6}" width="32" height="12" fill="#212529"/><circle cx="34" cy="${SY}" r="9" fill="#ffd43b" stroke="#212529" stroke-width="1.5"/>`;
@@ -26786,23 +26794,33 @@ NUC.Tester=function(host){
       for(let i=0;i<7;i++){ g+=t(220+i*40,46,"+",{fs:14,c:"#fff"})+t(220+i*40,212,"−",{fs:14,c:"#fff"}); }
       g+=t(340,26,"positive plate (+)",{fs:12})+t(340,234,"negative plate (−)",{fs:12});
       g+=`<rect x="${DX}" y="30" width="10" height="190" fill="#e9ecef" stroke="${INK}"/>`+t(DX+5,240,"screen",{fs:12,c:GRAY,w:600}); }
-    if(test==="ion"){ g+=t(330,30,"air: each × marks an ion made where the radiation knocked an electron off an air molecule",{fs:12,c:GRAY,w:500}); }
+    if(test==="ion"){ g+=t(350,24,"air molecules",{fs:12,c:GRAY,w:600});
+      for(let c=0;c<=5;c++){ const x=100+c*100; g+=`<line x1="${x}" y1="222" x2="${x}" y2="230" stroke="${INK}" stroke-width="1.2"/>`+t(x,244,c+" cm",{fs:11.5,w:600}); } g+=`<line x1="100" y1="226" x2="600" y2="226" stroke="${INK}" stroke-width="1.2"/>`; }
     return g; }
   function path(p,s){ /* position along path at distance s */
     if(test==="field"){ const k={alpha:-.00055,beta:.0045,positron:-.0045,gamma:0}[kind]; const x=SX+s, dx=Math.max(0,x-200); return [x,SY-k*dx*dx*(kind==="alpha"?1:1)]; }
     return [SX+s,SY+(p.off||0)]; }
   function frame(){ let g=scene();
-    if(test==="ion"){ /* static tracks */ const len={alpha:150,beta:430,positron:430,gamma:520}[kind], dens={alpha:1.6,beta:.09,positron:.09,gamma:.018}[kind]; const r=T.rng(9);
-      let pts=""; for(let s=0;s<len;s+=1){ if(r()<dens){ const [x,y]=[SX+s,SY+(r()-.5)*(kind==="alpha"?10:18)]; pts+=`<path d="M${x-2.5} ${y-2.5}l5 5M${x+2.5} ${y-2.5}l-5 5" stroke="${COL[kind]}" stroke-width="1.4"/>`; } }
-      g+=`<line x1="${SX}" y1="${SY}" x2="${SX+len}" y2="${SY}" stroke="${COL[kind]}" stroke-opacity=".35" stroke-width="2"/>`+pts;
-      g+=t(SX+len,SY-16,{alpha:"stops after a few cm of air",beta:"travels much farther",positron:"travels much farther",gamma:"few ions; keeps going"}[kind],{fs:12,a:len>400?"end":"start",c:COL[kind]}); }
-    parts.forEach(p=>{ const [x,y]=path(p,p.s); if(kind==="gamma"){ g+=`<path d="M${x-14} ${y} q3.5 -6 7 0 t7 0" stroke="${COL.gamma}" stroke-width="2.2" fill="none"/>`; } else if(kind==="alpha"){ g+=[[-2.6,-2.6,1],[2.6,-2.6,0],[-2.6,2.6,0],[2.6,2.6,1]].map(([dx,dy,pp])=>`<circle cx="${(x+dx).toFixed(1)}" cy="${(y+dy).toFixed(1)}" r="3.2" fill="${pp?PC:NC}" stroke="#000" stroke-width=".6"/>`).join(""); }
+    if(test==="ion"){ const run=ionRun, k=run?run.kind:kind, px=run?100+run.s:null;
+      if(run) g+=`<line x1="100" y1="${SY}" x2="${px}" y2="${SY}" stroke="${COL[k]}" stroke-opacity=".3" stroke-width="2"/>`;
+      MOL.forEach((m,i)=>{ const ox=Math.cos(m.a)*3.2, oy=Math.sin(m.a)*3.2, ion=run&&run.hit.has(i);
+        if(ion) g+=`<circle cx="${m.x.toFixed(1)}" cy="${m.y.toFixed(1)}" r="9" fill="#fff3bf" stroke="${COL[k]}" stroke-width="1.4"/>`;
+        g+=`<circle cx="${(m.x-ox).toFixed(1)}" cy="${(m.y-oy).toFixed(1)}" r="3.6" fill="#ced4da" stroke="#868e96" stroke-width=".8"/><circle cx="${(m.x+ox).toFixed(1)}" cy="${(m.y+oy).toFixed(1)}" r="3.6" fill="#ced4da" stroke="#868e96" stroke-width=".8"/>`;
+        if(ion){ g+=`<text x="${(m.x+6).toFixed(1)}" y="${(m.y-5).toFixed(1)}" font-family="Inter,Arial" font-size="10" font-weight="800" fill="${INK}">+</text>`; const ex=m.x+Math.cos(m.e)*15, ey=m.y+Math.sin(m.e)*15; g+=A.P.electron(ex,ey,3.6); } });
+      if(run&&!run.done){ const y=SY; if(k==="gamma") g+=NUC.photon(px+8,y,0,COL.gamma,.6); else if(k==="alpha") g+=[[-3.2,-3.2,1],[3.2,-3.2,0],[-3.2,3.2,0],[3.2,3.2,1]].map(([dx,dy,pp])=>`<circle cx="${(px+dx).toFixed(1)}" cy="${(y+dy).toFixed(1)}" r="3.9" fill="${pp?PC:NC}" stroke="#000" stroke-width=".7"/>`).join(""); else g+=`<circle cx="${px.toFixed(1)}" cy="${y}" r="5" fill="${COL[k]}" stroke="#000" stroke-width=".8"/>`; }
+      if(run&&run.done&&k==="alpha") g+=[[-3.2,-3.2,1],[3.2,-3.2,0],[-3.2,3.2,0],[3.2,3.2,1]].map(([dx,dy,pp])=>`<circle cx="${(px+dx).toFixed(1)}" cy="${(SY+dy).toFixed(1)}" r="3.9" fill="${pp?PC:NC}" stroke="#000" stroke-width=".7"/>`).join("")+t(px,SY-14,"stopped",{fs:11.5,w:700,c:COL.alpha});
+    }
+    parts.forEach(p=>{ const [x,y]=path(p,p.s); if(kind==="gamma"){ g+=NUC.photon?NUC.photon(x+4,y,0,COL.gamma,.55):`<path d="M${x-14} ${y} q3.5 -6 7 0 t7 0" stroke="${COL.gamma}" stroke-width="2.2" fill="none"/>`; } else if(kind==="alpha"){ g+=[[-2.6,-2.6,1],[2.6,-2.6,0],[-2.6,2.6,0],[2.6,2.6,1]].map(([dx,dy,pp])=>`<circle cx="${(x+dx).toFixed(1)}" cy="${(y+dy).toFixed(1)}" r="3.2" fill="${pp?PC:NC}" stroke="#000" stroke-width=".6"/>`).join(""); }
       else g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="${COL[kind]}" stroke="#000" stroke-width=".8"/>`; });
     $("fig").innerHTML=T.svg(W,H,g,"Radiation test",{bg:false,w:"100%"});
-    $("read").innerHTML=test==="shield"?`Detector count: <b>${tcount}</b> ${sh==="none"?"":"with "+{paper:"paper",al:"aluminum",pb:"lead"}[sh]+" in the way"}`:test==="field"?"Watch which plate each particle bends toward, and how far it bends.":"Compare how many ions each kind of radiation makes along its path.";
+    $("read").innerHTML=test==="shield"?`Detector count: <b>${tcount}</b> ${sh==="none"?"":"with "+{paper:"paper",al:"aluminum",pb:"lead"}[sh]+" in the way"}`:test==="field"?"Watch which plate each particle bends toward, and how far it bends.":(ionRun?(ionRun.done?IONTXT[ionRun.kind](ionRun.hit.size):`Ions made so far: <b>${ionRun.hit.size}</b>`):"Press <b>Fire one</b> to send one particle through the air. Each air molecule it knocks an electron off becomes an ion (+), and the freed electron is shown in red.");
   }
   function step(ts){ if(!host.isConnected) return; raf=requestAnimationFrame(step); if(document.hidden) return;
-    const dt=last?Math.min(50,ts-last):16; last=ts; if(test==="ion"){ return; }
+    const dt=last?Math.min(50,ts-last):16; last=ts;
+    if(test==="ion"){ const run=ionRun; if(!run||run.done) return; const P=ION[run.kind], f=Math.min(1,run.s/Math.min(P.range,500)), v=P.v0+(P.v1-P.v0)*f; run.s+=v*dt; const px=100+run.s;
+      MOL.forEach((m,i)=>{ if(m.x<=px&&!run.seen.has(i)){ run.seen.add(i); if(Math.abs(m.y-SY)<P.band&&run.r()<P.p) run.hit.add(i); } });
+      if(run.s>=P.range||px>620){ if(run.s>=P.range) run.s=P.range; run.done=true; ionBest[run.kind]=run.hit.size; drawBars(); }
+      frame(); return; }
     if(rnd()<dt/90) parts.push({s:0,off:(rnd()-.5)*16,dead:false,stopAt:null});
     const v=kind==="alpha"?0.16:kind==="gamma"?0.4:0.3;
     parts.forEach(p=>{ p.s+=v*dt;
@@ -26858,7 +26876,7 @@ NUC.DecaySim=function(host){
     g+=nucleus(cx,cy,showZ,showN,rb,id,{glow:!!from&&p<.6});
     if(from){ const dist=40+p*200, x=cx+dist, y=cy-dist*.18;
       if(k==="alpha"){ g+=nucleus(x,y,2,2,9,id); }
-      else if(k==="gamma"){ g+=`<path d="M${x-30} ${y} q5 -9 10 0 t10 0 t10 0" stroke="${PURPLE}" stroke-width="3" fill="none"/>`; }
+      else if(k==="gamma"){ g+=NUC.photon?NUC.photon(x+10,y,-10.2,PURPLE):`<path d="M${x-30} ${y} q5 -9 10 0 t10 0 t10 0" stroke="${PURPLE}" stroke-width="3" fill="none"/>`; }
       else if(k==="beta") g+=A.P.electron(x,y,8);
       else g+=`<circle cx="${x}" cy="${y}" r="8" fill="${POS}" stroke="#000" stroke-width="1.04"/><path d="M${x-4.4} ${y-1.3}h3.1v-3.1h2.6v3.1h3.1v2.6h-3.1v3.1h-2.6v-3.1h-3.1z" fill="#fff" stroke="#000" stroke-width=".5"/>`;
     }
@@ -27471,7 +27489,7 @@ NUC.ECAnim=function(host){
     const Z=p<.6?4:3, N=p<.6?3:4; g+=NUC.nucleus(cx,cy,Z,N,9,id);
     g+=A.P.electron(cx+Math.cos(2.4)*100,cy+Math.sin(2.4)*100,8)+A.P.electron(cx+Math.cos(5.5)*100,cy+Math.sin(5.5)*100,8);
     if(p<.6){ const r=60*(1-p/.6), a=-.6+p*3; g+=A.P.electron(cx+Math.cos(a)*r,cy+Math.sin(a)*r,8)+A.P.electron(cx+Math.cos(a+3.14)*60,cy+Math.sin(a+3.14)*60,8); }
-    else { g+=A.P.electron(cx+Math.cos(2.5)*60,cy+Math.sin(2.5)*60,8); const q=(p-.6)/.4; g+=`<path d="M${cx+20+q*180} ${cy-6} q5 -9 10 0 t10 0 t10 0" stroke="${PURPLE}" stroke-width="3" fill="none"/>`; if(q>.3) g+=t(cx+50+q*180,cy-20,"energy (x-ray)",{fs:11,c:PURPLE,w:700}); }
+    else { g+=A.P.electron(cx+Math.cos(2.5)*60,cy+Math.sin(2.5)*60,8); const q=(p-.6)/.4; g+=NUC.photon?NUC.photon(cx+66+q*180,cy-6,0,PURPLE):`<path d="M${cx+20+q*180} ${cy-6} q5 -9 10 0 t10 0 t10 0" stroke="${PURPLE}" stroke-width="3" fill="none"/>`; if(q>.3) g+=t(cx+50+q*180,cy-20,"energy (x-ray)",{fs:11,c:PURPLE,w:700}); }
     const lab=p<.6?[7,4,"Be"]:[7,3,"Li"]; g+=nucS(400,70,lab[0],lab[1],lab[2],{fs:30})+t(380,110,p<.6?"beryllium-7":"lithium-7",{fs:13,c:GRAY,w:600});
     $("fig").innerHTML=T.svg(W,H,g,"Electron capture",{bg:false}); }
   $("go").addEventListener("click",()=>{ cancelAnimationFrame(raf); const t0=performance.now(); const L=ts=>{ const p=Math.min(1,(ts-t0)/2600); draw(p); if(p<1) raf=requestAnimationFrame(L); }; raf=requestAnimationFrame(L); });
@@ -28190,10 +28208,11 @@ NUC.PlantZoom=function(host,view,state){
 };
 })();
 
-/* c9l_rxbuild.js (Dec 17): Nuclear Reaction Builder for n-reactions (Unit 15 page 1).
-   Students pick a starting nucleus, then either let it break down on its own (natural) or strike it with a particle (artificial),
-   choose what comes out, and watch the nucleus change. Side panel: element tiles before/after, proton/neutron/mass-number ledger,
-   the nuclear equation with mass-number and nuclear-charge counters. Challenges are real reactions.
+/* c9l_rxbuild.js (Dec 17, v2 drag version): Nuclear Reaction Builder for n-reactions (Unit 15 page 1).
+   Students drag a nucleus into the lab. Artificial: drag a particle into the launcher, pull it back and let go to fire it (aim matters:
+   a miss flies past; a slow alpha or proton is turned back by repulsion). Then the nucleus is unstable for an instant and students drag
+   what comes out onto it. Natural: drag what the nucleus gives off onto it. Side panel: element tiles, proton/neutron ledger, equation with counters.
+   Also defines NUC.photon: the gamma-ray wave packet, drawn exactly like the photons in Excite an Atom.
    Science notes (checked Dec 17): decay modes and half-lives from NUC.ISO / NUC.SERIES plus U-239 (beta, 23.5 min), Np-239 (beta, 2.36 d),
    Au-198 (beta, 2.7 d), P-30 (positron, 2.5 min), H-3 (beta, 12.3 y). Reactions: N-14(a,p)O-17 Rutherford 1919; Al-27(a,n)P-30 Joliot-Curie 1934;
    Be-9(a,n)C-12 Chadwick 1932; Li-6(n,a)H-3 tritium production; Co-59(n,g)Co-60; Hg-198(n,p)Au-198 (Sherr, Bainbridge and Anderson 1941, fast neutrons);
@@ -28202,12 +28221,15 @@ NUC.PlantZoom=function(host,view,state){
 "use strict";
 const A=window.AS, T=A&&A.U7, NUC=A&&A.NUC; if(!A||!T||!NUC||!NUC.nucleus) return;
 const SYM=NUC.SYM, NAME=NUC.NAME, nucH=NUC.nucH, nucleus=NUC.nucleus;
-const INK="#1b2328", GRAY="#5f6b72", ALPHA="#e8590c", BETA="#E00000", POS="#c2255c", GAM="#7048e8";
+const INK="#1b2328", GRAY="#5f6b72", POS="#c2255c", GAM="#7048e8";
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const t=(x,y,s,o={})=>T.t(x,y,s,Object.assign({math:false},o));
 const iname=(Am,Z)=>`${NAME[Z]}-${Am}`;
 const zs=z=>z<0?"−"+(-z):String(z);
-/* particles: A, Z, symbol, name, article */
+const pl=(n,w)=>`${n} ${w}${n===1?"":"s"}`;
+/* gamma ray: a rigid wave packet pointing along +x before rotation (same path as Excite an Atom) */
+const WAVE=(()=>{ let d=""; for(let u=-66;u<=-10;u+=2){ const env=Math.sin(Math.PI*(u+66)/56); d+=(u===-66?"M":"L")+u+" "+(Math.sin(u/12*2*Math.PI)*6.5*env).toFixed(2); } return d; })();
+NUC.photon=(x,y,deg,col,sc)=>`<g transform="translate(${(+x).toFixed(1)} ${(+y).toFixed(1)}) rotate(${deg||0}) scale(${sc||1})"><path d="${WAVE}" fill="none" stroke="${col||GAM}" stroke-width="3.6" stroke-linecap="round"/><path d="M1 0L-12 -7L-12 7z" fill="${col||GAM}" stroke="${INK}" stroke-width=".8"/></g>`;
 const PT={
   alpha:{A:4,Z:2,s:"He",n:"alpha particle",a:"an",zl:"2"},
   neutron:{A:1,Z:0,s:"n",n:"neutron",a:"a",zl:"0"},
@@ -28219,10 +28241,8 @@ const ph=k=>nucH(PT[k].A,PT[k].zl,PT[k].s);
 const OUT={nat:["alpha","beta","positron","gamma"],art:["gamma","neutron","proton","alpha"]}, IN=["alpha","neutron","proton"];
 const START={nat:[[238,92],[226,88],[210,84],[241,95],[14,6],[32,15],[131,53],[60,27],[18,9]],
              art:[[14,7],[27,13],[9,4],[6,3],[59,27],[198,80],[238,92]]};
-/* real behavior of each nucleus (decay mode + half-life, or stable) */
 const EXTRA=[{A:239,Z:92,m:"beta",hl:"23.5 minutes"},{A:239,Z:93,m:"beta",hl:"2.36 days"},{A:198,Z:79,m:"beta",hl:"2.7 days"},{A:30,Z:15,m:"positron",hl:"2.5 minutes"},{A:3,Z:1,m:"beta",hl:"12.3 years"},{A:198,Z:80,m:"stable"},{A:59,Z:27,m:"stable"}];
 const real=(Am,Z)=>(NUC.SERIES||[]).concat(NUC.ISO||[],EXTRA).find(I=>I.A===Am&&I.Z===Z)||(Z<=20&&NUC.STABLE&&NUC.STABLE[Z]&&NUC.STABLE[Z].includes(Am-Z)?{m:"stable"}:null);
-/* challenges: all real reactions */
 const MIS=[
  {m:"nat",s:[238,92],o:"alpha",g:`Turn uranium-238 into thorium-234.`,f:`This is how the uranium in rocks slowly changes, over billions of years.`},
  {m:"nat",s:[14,6],o:"beta",g:`Turn carbon-14 into nitrogen-14.`,f:`Carbon-14 in once-living things breaks down this way, which lets scientists find the age of old bones and wood.`},
@@ -28234,7 +28254,6 @@ const MIS=[
  {m:"art",s:[198,80],i:"neutron",o:"proton",g:`Turn mercury-198 into gold.`,f:`Physicists made gold from mercury this way in 1941. The gold was radioactive, and making it costs far more than mining it.`},
  {m:"any",p:[239,94],g:`Make plutonium-239, starting from uranium-238. It takes three reactions: after each one, press “Use the product.”`,f:`Nuclear reactors make plutonium-239 from uranium-238 in exactly these steps.`}];
 
-/* a big nucleus as one shaded ball with its name and its proton and neutron counts inside */
 const hue=Z=>(Z*67+190)%360;
 function ball(id,x,y,Am,Z,r){ const fs=Math.max(11,Math.min(15,r*.3)), ir=6, cf=13, pS=String(Z), nS=String(Am-Z), cw=v=>v.length*cf*.62, w1=ir*2+3+cw(pS), w2=ir*2+3+cw(nS), gap=8, x0=x-(w1+gap+w2)/2, yy=y+r*.3;
   return `<circle cx="${x}" cy="${y}" r="${r}" fill="hsl(${hue(Z)} 70% 80%)" stroke="${INK}" stroke-width="1.6"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#${id}b)"/>`
@@ -28242,84 +28261,93 @@ function ball(id,x,y,Am,Z,r){ const fs=Math.max(11,Math.min(15,r*.3)), ir=6, cf=
    +A.P.proton(x0+ir,yy,ir)+t(x0+ir*2+3,yy+cf*.36,pS,{fs:cf,w:800,c:INK,a:"start"})
    +A.P.neutron(x0+w1+gap+ir,yy,ir)+t(x0+w1+gap+ir*2+3,yy+cf*.36,nS,{fs:cf,w:800,c:INK,a:"start"}); }
 const posi=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${POS}" stroke="#000" stroke-width="1"/><path d="M${x-r*.55} ${y}h${r*1.1}M${x} ${y-r*.55}v${r*1.1}" stroke="#fff" stroke-width="${r*.26}"/>`;
-const wave=(x,y,c=GAM)=>{ let d=`M${x-26} ${y}`; for(let i=0;i<4;i++) d+=` q3.25 ${i%2?7:-7} 6.5 0`; return `<path d="${d}" stroke="${c}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M${x+2} ${y-5}l7 5l-7 5z" fill="${c}"/>`; };
 
 NUC.RxBuilder=function(host){
   const id="rx"+Math.random().toString(36).slice(2,7);
-  let mode="art", st={A:14,Z:7}, custom=null, pin="alpha", pout=null, raf=0, busy=false, last=null, detail=false;
+  let mode="art", st=null, custom=null, pin=null, raf=0, last=null, detail=false;
+  /* phase: empty | ready | loaded | aim | fly | compound | emit | done */
+  let ph_="empty", comp=null, aim=null, shot=null;
   const done=new Set();
   host.innerHTML=`<div class="lab-b rx">
-   <p class="how"><b>Investigate:</b> Build a nuclear reaction. Choose a starting nucleus, decide what happens to it, and watch the nucleus change. Which changes turn it into a different element, and which do not?</p>
-   <div class="rx-row"><span class="ctl-label">1. The nucleus</span><div class="seg" role="group" aria-label="What happens to the nucleus"><button type="button" data-m="nat">Breaks down on its own</button><button type="button" data-m="art">Is struck by a particle</button></div>
+   <p class="how"><b>Investigate:</b> Build a nuclear reaction and watch the nucleus change. Which changes turn it into a different element, and which do not?</p>
+   <div class="rx-row"><span class="ctl-label">The nucleus</span><div class="seg" role="group" aria-label="What happens to the nucleus"><button type="button" data-m="nat">Breaks down on its own</button><button type="button" data-m="art">Is struck by a particle</button></div>
      <label class="rx-det"><input type="checkbox" data-r="det"> Show every proton and neutron</label></div>
-   <div class="rx-row"><span class="ctl-label">2. Start with</span><div class="rx-chips" data-r="starts"></div></div>
-   <div class="rx-row" data-r="inrow"><span class="ctl-label">3. Fire in</span><div class="seg" role="group" aria-label="Particle fired at the nucleus" data-r="in"></div></div>
-   <div class="rx-row"><span class="ctl-label" data-r="outlab">4. Comes out</span><div class="seg" role="group" aria-label="What comes out of the nucleus" data-r="out"></div>
-     <button type="button" class="btn" data-r="go">Go</button><button type="button" class="btn ghost sm" data-r="use" disabled>Use the product</button></div>
+   <div class="rx-trays">
+     <div class="rx-tray" data-r="t-nuc"><span class="ctl-label">Nuclei</span><div class="rx-chips" data-r="starts"></div></div>
+     <div class="rx-tray" data-r="t-in"><span class="ctl-label">Particles to fire</span><div class="rx-chips" data-r="in"></div></div>
+     <div class="rx-tray" data-r="t-out"><span class="ctl-label" data-r="outlab">What comes out</span><div class="rx-chips" data-r="out"></div></div>
+   </div>
+   <div class="rx-step" data-r="step" aria-live="polite"></div>
    <div class="rx-stage"><div class="rx-fig" data-r="fig"></div>
-     <div class="rx-side"><div class="rx-tiles" data-r="tiles"></div><div data-r="ledger"></div></div></div>
+     <div class="rx-side"><div class="rx-tiles" data-r="tiles"></div><div data-r="ledger"></div><button type="button" class="btn ghost sm" data-r="use" disabled>Use the product</button></div></div>
    <div class="rx-eqw" data-r="eqw"></div>
    <div class="status" data-r="msg" aria-live="polite"></div>
-   <div class="rx-mis"><h4>Challenges <span data-r="score"></span></h4><p class="rx-mhow">Pick a challenge to load its starting nucleus. Then work out which particles to choose.</p><ol data-r="mis"></ol></div>
-   <div class="rx-key">${A.particleSVG?["proton","neutron","electron"].map(k=>`<span>${A.particleSVG(k,16)} ${k==="electron"?"electron (beta particle)":k}</span>`).join(""):""}<span><svg width="16" height="16" viewBox="-8 -8 16 16" aria-hidden="true">${posi(0,0,6.5)}</svg> positron</span><span><svg width="34" height="16" viewBox="-30 -8 42 16" aria-hidden="true">${wave(0,0)}</svg> gamma ray</span></div>
+   <div class="rx-mis"><h4>Challenges <span data-r="score"></span></h4><p class="rx-mhow">Pick a challenge to set up the lab. Then work out which particles to use.</p><ol data-r="mis"></ol></div>
+   <div class="rx-key">${A.particleSVG?["proton","neutron","electron"].map(k=>`<span>${A.particleSVG(k,16)} ${k==="electron"?"electron (beta particle)":k}</span>`).join(""):""}<span><svg width="16" height="16" viewBox="-8 -8 16 16" aria-hidden="true">${posi(0,0,6.5)}</svg> positron</span><span><svg width="40" height="18" viewBox="-70 -9 74 18" aria-hidden="true">${NUC.photon(2,0,0,GAM)}</svg> gamma ray</span></div>
   </div>`;
   const $=r=>host.querySelector(`[data-r="${r}"]`);
   const msg=(h,c="")=>{ const m=$("msg"); m.className="status "+c; m.innerHTML=h; };
-  const press=(sel,val,attr)=>host.querySelectorAll(sel).forEach(b=>b.setAttribute("aria-pressed",String(b.dataset[attr]===val)));
-  const W=640,H=300,cx=320,cy=152;
+  const W=640,H=300,cx=380,cy=150, LX=112, LY=150;
   const defs=`<defs><radialGradient id="${id}b" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset=".5" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></radialGradient>${NUC.defs(id).replace(/^<defs>|<\/defs>$/g,"")}</defs>`;
-
-  /* sizes: draw every nucleon for small nuclei (or always with detail), a labeled ball for big ones */
   const indiv=Am=>detail||Am<=40;
   const rbOf=Am=>Math.max(3.6,Math.min(15,74/Math.sqrt(Math.max(Am,1))));
   const Rof=Am=>indiv(Am)?rbOf(Am)*Math.sqrt(Am)*1.05:13*Math.cbrt(Am);
   const nuc=(x,y,Am,Z,sc)=>indiv(Am)?nucleus(x,y,Z,Am-Z,rbOf(sc||Am),id,{}):ball(id,x,y,Am,Z,Rof(Am));
-  /* one small particle; s = nucleon size used in the scene */
-  function part(k,x,y,s){ const r=Math.max(8,Math.min(15,s));
+  function part(k,x,y,s,deg){ const r=Math.max(8,Math.min(15,s||10));
     if(k==="neutron") return A.P.neutron(x,y,r); if(k==="proton") return A.P.proton(x,y,r);
-    if(k==="alpha") return nucleus(x,y,2,2,Math.max(8,Math.min(11,s)),id,{});
-    if(k==="beta") return A.P.electron(x,y,7.5); if(k==="positron") return posi(x,y,7.5); return wave(x,y); }
+    if(k==="alpha") return nucleus(x,y,2,2,Math.max(8,Math.min(11,s||10)),id,{});
+    if(k==="beta") return A.P.electron(x,y,7.5); if(k==="positron") return posi(x,y,7.5); return NUC.photon(x,y,deg||0,GAM); }
   const capt=(x,y,s,c=INK)=>t(x,y,s,{fs:13,w:700,c});
-  const ncap=(x,y,Am,Z,s)=>indiv(Am)?capt(x,y,s):"";
-  const cOff=k=>k==='alpha'?46:k==='gamma'?24:32;
-
-  function inset(k,q){ /* what happens inside the nucleus during beta or positron emission */
-    const a=k==="beta", x=14, y=14, w=262, h=42, o=Math.min(1,q*3);
-    const p1=a?A.P.neutron(x+118,y+26,9):A.P.proton(x+118,y+26,9), p2=a?A.P.proton(x+172,y+26,9):A.P.neutron(x+172,y+26,9);
+  const ncap=(x,y,Am,s)=>indiv(Am)?capt(x,y,s):"";
+  const cOff=k=>k==="alpha"?46:k==="gamma"?26:32;
+  function inset(k,q){ const a=k==="beta", x=W-276, y=12, w=262, h=42, o=Math.min(1,q*3);
+    const p1=a?A.P.neutron(x+118,y+21,9):A.P.proton(x+118,y+21,9), p2=a?A.P.proton(x+172,y+21,9):A.P.neutron(x+172,y+21,9);
     return `<g opacity="${o}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" fill="#fff" stroke="#c9d1d6" stroke-width="1.2"/>`
       +t(x+10,y+17,"Inside the",{fs:11.5,w:700,c:GRAY,a:"start"})+t(x+10,y+32,"nucleus:",{fs:11.5,w:700,c:GRAY,a:"start"})+p1
-      +T.arrow(x+132,y+26,x+157,y+26,INK,2,7)+p2+t(x+192,y+31,"+",{fs:16,w:800})+(a?A.P.electron(x+214,y+26,7.5):posi(x+214,y+26,7.5))
-      +`</g>`; }
+      +T.arrow(x+132,y+21,x+157,y+21,INK,2,7)+p2+t(x+192,y+26,"+",{fs:16,w:800})+(a?A.P.electron(x+214,y+21,7.5):posi(x+214,y+21,7.5))+`</g>`; }
+  function launcher(){ return `<rect x="14" y="${LY-34}" width="58" height="68" rx="6" fill="#495057" stroke="${INK}" stroke-width="1.5"/><rect x="70" y="${LY-11}" width="22" height="22" rx="3" fill="#343a40" stroke="${INK}" stroke-width="1.5"/>`
+      +`<circle cx="${LX}" cy="${LY}" r="20" fill="none" stroke="#adb5bd" stroke-width="1.5" stroke-dasharray="4 4"/>`+t(48,LY+52,"launcher",{fs:12,c:GRAY,w:600}); }
+  function meter(f){ const x=20,y=24,w=120; return `<rect x="${x}" y="${y}" width="${w}" height="10" rx="5" fill="#e9ecef" stroke="#adb5bd"/><rect x="${x}" y="${y}" width="${w*f}" height="10" rx="5" fill="${f<.55?"#f59f00":"#2b8a3e"}"/>`+t(x,y-6,"speed",{fs:11.5,w:700,c:GRAY,a:"start"}); }
 
-  /* the scene at time q (0..1) of the reaction r, or the waiting scene when r is null */
-  function scene(r,q){ let g=defs+`<rect width="${W}" height="${H}" fill="#fbfcfd"/>`;
-    if(!r){ const R=Rof(st.A); g+=nuc(cx,cy,st.A,st.Z)+ncap(cx,cy+R+20,st.A,st.Z,cap(iname(st.A,st.Z)));
-      if(mode==="art"){ g+=part(pin,70,cy,rbOf(st.A))+capt(70,cy+cOff(pin),PT[pin].n,GRAY); }
+  /* ---------- the scene ---------- */
+  function scene(q){ let g=defs+`<rect width="${W}" height="${H}" fill="#fbfcfd"/>`;
+    if(mode==="art") g+=launcher();
+    if(!st){ g+=`<rect x="${cx-90}" y="${cy-70}" width="180" height="140" rx="16" fill="none" stroke="#9aa7ad" stroke-width="2" stroke-dasharray="7 6"/>`+t(cx,cy-4,"Drag a nucleus",{fs:15,w:700,c:GRAY})+t(cx,cy+16,"into the lab",{fs:15,w:700,c:GRAY}); return g; }
+    const sc=comp?Math.max(st.A,comp.p?comp.p.A:comp.c.A):st.A;
+    if(ph_==="emit"||ph_==="done"){ const r=last, u=ph_==="done"?1:q, uu=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2, R1=Rof(r.p.A), ang=-.5, d0=R1+22, d=d0+(250-d0)*uu, ex=cx+Math.cos(ang)*d, ey=cy+Math.sin(ang)*d;
+      g+=nuc(cx,cy,r.p.A,r.p.Z,sc)+ncap(cx,cy+R1+20,r.p.A,cap(iname(r.p.A,r.p.Z)))+part(r.o,ex,ey,rbOf(sc),ang*180/Math.PI);
+      if(u>.85) g+=capt(ex-(r.o==="gamma"?30:0),ey+cOff(r.o),PT[r.o].n,GRAY);
+      if(r.o==="beta"||r.o==="positron") g+=inset(r.o,u);
       return g; }
-    const {s,i,o,c,p}=r, ease=v=>v<.5?2*v*v:1-Math.pow(-2*v+2,2)/2, sc=Math.max(s.A,p.A);
-    if(r.mode==="art"){
-      const R0=Rof(s.A);
-      if(q<.36){ const u=ease(q/.36), x=60+(cx-R0-8-60)*u; g+=nuc(cx,cy,s.A,s.Z,sc)+ncap(cx,cy+R0+20,s.A,s.Z,cap(iname(s.A,s.Z)))+part(i,x,cy,rbOf(sc))+capt(x,cy+cOff(i),PT[i].n,GRAY); return g; }
-      if(q<.58){ const u=(q-.36)/.22, j=Math.sin(u*Math.PI*6)*2.2*(1-u*.3), Rc=Rof(c.A);
-        g+=`<circle cx="${cx}" cy="${cy}" r="${Rc+18}" fill="url(#${id}h)" opacity="${.5+.5*Math.sin(u*Math.PI)}"/>`;
-        g+=nuc(cx+j,cy,c.A,c.Z,sc)+capt(cx,cy+Rc+(indiv(c.A)?20:22),`${cap(NAME[c.Z])}-${c.A} (for an instant)`,GRAY); return g; }
-      const u=ease((q-.58)/.42), R1=Rof(p.A), ex=cx+R1+20+(560-cx-R1-20)*u, ey=cy-(cy-82)*u;
-      g+=nuc(cx,cy,p.A,p.Z,sc)+ncap(cx,cy+R1+20,p.A,p.Z,cap(iname(p.A,p.Z)))+part(o,ex,ey,rbOf(sc));
-      if(u>.85) g+=capt(ex,ey+cOff(o),PT[o].n,GRAY);
+    if(ph_==="compound"){ const c=comp.c, Rc=Rof(c.A), u=(performance.now()%900)/900, j=Math.sin(u*Math.PI*2*3)*2;
+      g+=`<circle cx="${cx}" cy="${cy}" r="${Rc+18}" fill="url(#${id}h)" opacity="${.65+.35*Math.sin(u*Math.PI*2)}"/>`+nuc(cx+j,cy,c.A,c.Z,sc)
+        +capt(cx,cy+Rc+(indiv(c.A)?20:22),`${cap(NAME[c.Z])}-${c.A} (unstable)`,GRAY);
       return g; }
-    /* natural */
-    const R0=Rof(s.A);
-    if(q<.3){ const u=q/.3, j=Math.sin(u*Math.PI*8)*2*u; g+=`<circle cx="${cx}" cy="${cy}" r="${R0+16}" fill="url(#${id}h)" opacity="${u}"/>`+nuc(cx+j,cy,s.A,s.Z,sc)+ncap(cx,cy+R0+20,s.A,s.Z,cap(iname(s.A,s.Z))); return g; }
-    const u=ease((q-.3)/.7), R1=Rof(p.A), ex=cx+R1+20+(560-cx-R1-20)*u, ey=cy-(cy-82)*u;
-    g+=nuc(cx,cy,p.A,p.Z,sc)+ncap(cx,cy+R1+20,p.A,p.Z,cap(iname(p.A,p.Z)))+part(o,ex,ey,rbOf(sc));
-    if(u>.85) g+=capt(ex,ey+cOff(o),PT[o].n,GRAY);
-    if(o==="beta"||o==="positron") g+=inset(o,(q-.3)/.7);
+    /* nucleus at rest (natural mode: it shimmers to show it is radioactive) */
+    const R0=Rof(st.A); let j=0;
+    if(mode==="nat"&&ph_==="ready"){ const u=(performance.now()%1600)/1600; j=Math.sin(u*Math.PI*2*2)*1.2; g+=`<circle cx="${cx}" cy="${cy}" r="${R0+12}" fill="url(#${id}h)" opacity="${.35+.25*Math.sin(u*Math.PI*2)}"/>`; }
+    g+=nuc(cx+j,cy,st.A,st.Z)+ncap(cx,cy+R0+20,st.A,cap(iname(st.A,st.Z)));
+    if(mode==="art"&&pin){
+      if(ph_==="loaded") g+=part(pin,LX,LY,rbOf(st.A))+capt(LX,LY+cOff(pin)+4,PT[pin].n,GRAY);
+      if(ph_==="aim"&&aim){ const px=LX+aim.dx, py=LY+aim.dy, L=Math.hypot(aim.dx,aim.dy)||1, ux=-aim.dx/L, uy=-aim.dy/L;
+        g+=`<path d="M92 ${LY-6}L${px} ${py}M92 ${LY+6}L${px} ${py}" stroke="#868e96" stroke-width="2"/>`;
+        g+=`<line x1="${px}" y1="${py}" x2="${px+ux*600}" y2="${py+uy*600}" stroke="${GRAY}" stroke-width="1.5" stroke-dasharray="5 6"/>`;
+        g+=part(pin,px,py,rbOf(st.A))+meter(Math.min(1,L/90)); }
+      if(ph_==="fly"&&shot) g+=part(pin,shot.x,shot.y,rbOf(st.A)); }
     return g; }
-  const paint=(r,q)=>{ $("fig").innerHTML=T.svg(W,H,scene(r,q),"Nuclear reaction",{bg:false}); };
+  const paint=q=>{ $("fig").innerHTML=T.svg(W,H,scene(q),"Nuclear reaction lab",{bg:false}); };
 
+  /* idle loop for the shimmering or unstable nucleus; it stops off screen */
+  let vis=true, idleRaf=0;
+  if(window.IntersectionObserver) new IntersectionObserver(es=>{ vis=es[0].isIntersecting; if(vis) kick(); }).observe(host);
+  function kick(){ if(idleRaf) return; const loop=()=>{ idleRaf=0; if(!host.isConnected||!vis||document.hidden) return; if(ph_==="compound"||(mode==="nat"&&ph_==="ready")){ paint(0); idleRaf=requestAnimationFrame(loop); } }; idleRaf=requestAnimationFrame(loop); }
+  document.addEventListener("visibilitychange",()=>{ if(!document.hidden) kick(); });
+
+  /* ---------- side panel ---------- */
   function tile(Am,Z,cls){ return `<div class="rx-tile ${cls||""}"><b>${Z}</b><span class="rx-s">${SYM[Z]}</span><span class="rx-n">${NAME[Z]}</span><span class="rx-a">mass number ${Am}</span></div>`; }
   function panel(r){
-    if(!r){ $("tiles").innerHTML=`<div class="rx-th">Starting nucleus</div><div class="rx-tl">${tile(st.A,st.Z)}</div>`; $("ledger").innerHTML=ledger(st,null); $("eqw").innerHTML=""; return; }
+    if(!st){ $("tiles").innerHTML=""; $("ledger").innerHTML=""; $("eqw").innerHTML=""; return; }
+    if(!r){ $("tiles").innerHTML=`<div class="rx-th">In the lab</div><div class="rx-tl">${tile(st.A,st.Z)}</div>`; $("ledger").innerHTML=ledger(st,null); $("eqw").innerHTML=""; return; }
     const {s,p}=r, same=s.Z===p.Z;
     $("tiles").innerHTML=`<div class="rx-th">${same?(s.A===p.A?"Same element, same isotope":"Same element, new isotope"):"New element!"}</div><div class="rx-tl">${tile(s.A,s.Z)}<span class="rx-arr">→</span>${tile(p.A,p.Z,same?"same":"new")}</div>`;
     $("ledger").innerHTML=ledger(s,p);
@@ -28336,57 +28364,110 @@ NUC.RxBuilder=function(host){
     else if(o==="positron") h+=`Inside the nucleus, a proton changed into a neutron, and a positron was shot out. `;
     else if(o==="alpha") h+=`The nucleus shot out an alpha particle: 2 protons and 2 neutrons. `;
     else h+=`A gamma ray carries away energy only. `;
-    if(p.Z!==s.Z) h+=`It now has <b>${p.Z} proton${p.Z===1?"":"s"}</b>, so it is no longer ${NAME[s.Z]}. It is <b>${NAME[p.Z]}</b>: one element changed into another.`;
-    else if(p.A!==s.A) h+=`It still has <b>${s.Z} proton${s.Z===1?"":"s"}</b>, so it is still ${NAME[s.Z]}, now with ${p.A-p.Z} neutron${p.A-p.Z===1?"":"s"}: a new isotope, not a new element.`;
+    if(p.Z!==s.Z) h+=`It now has <b>${pl(p.Z,"proton")}</b>, so it is no longer ${NAME[s.Z]}. It is <b>${NAME[p.Z]}</b>: one element changed into another.`;
+    else if(p.A!==s.A) h+=`It still has <b>${pl(s.Z,"proton")}</b>, so it is still ${NAME[s.Z]}, now with ${pl(p.A-p.Z,"neutron")}: a new isotope, not a new element.`;
     else h+=`The protons and neutrons did not change, so it is still ${NAME[s.Z]}-${s.A}.`;
     return h; }
-  function nature(r){ const {s,i,o}=r;
-    if(r.mode==="nat"){ const R=real(s.A,s.Z); if(!R) return "";
-      if(R.m==="stable") return ` In nature, ${iname(s.A,s.Z)} is stable, so it does not break down on its own.`;
-      if(R.m===o) return ` In nature, ${iname(s.A,s.Z)} really does break down this way (half-life ${R.hl}).`;
-      if(o==="gamma") return ` Gamma rays usually come out along with another kind of radiation. In nature, ${iname(s.A,s.Z)} gives off ${PT[R.m].a} ${PT[R.m].n}.`;
-      return ` In nature, ${iname(s.A,s.Z)} gives off ${PT[R.m].a} ${PT[R.m].n}, not ${PT[o].a} ${PT[o].n}.`; }
-    return (i==="alpha"||i==="proton")?` The ${PT[i].n} and the nucleus are both positive, so the ${PT[i].n} has to be fired very fast to get close enough to react.`:""; }
+  function nature(r){ const {s,o}=r; if(r.mode!=="nat") return ""; const R=real(s.A,s.Z); if(!R) return "";
+    if(R.m==="stable") return ` In nature, ${iname(s.A,s.Z)} is stable, so it does not break down on its own.`;
+    if(R.m===o) return ` In nature, ${iname(s.A,s.Z)} really does break down this way (half-life ${R.hl}).`;
+    if(o==="gamma") return ` Gamma rays usually come out along with another kind of radiation. In nature, ${iname(s.A,s.Z)} gives off ${PT[R.m].a} ${PT[R.m].n}.`;
+    return ` In nature, ${iname(s.A,s.Z)} gives off ${PT[R.m].a} ${PT[R.m].n}, not ${PT[o].a} ${PT[o].n}.`; }
 
-  function go(){ if(busy) return; if(!pout){ msg(`Choose what comes out of the nucleus.`,"warn"); return; }
-    const s={...st}, I=mode==="art"?PT[pin]:{A:0,Z:0}, O=PT[pout], c={A:s.A+I.A,Z:s.Z+I.Z}, p={A:c.A-O.A,Z:c.Z-O.Z};
+  /* ---------- actions ---------- */
+  const busy=()=>ph_==="fly"||ph_==="emit"||ph_==="aim";
+  function placeNucleus(a,z){ cancelAnimationFrame(raf); st={A:a,Z:z}; comp=null; last=null; shot=null; $("use").disabled=true;
+    ph_=mode==="nat"?"ready":(pin?"loaded":"ready");
+    drawStarts(); panel(null); msg(""); prompt(); paint(0); kick(); }
+  function loadParticle(k){ if(mode!=="art") return; pin=k; drawIn();
+    if(!st){ prompt(); paint(0); return; }
+    comp=null; last=null; $("use").disabled=true; panel(null);
+    ph_="loaded"; msg(""); prompt(); paint(0); }
+  function prompt(){ const s={ready:mode==="art"?"Drag a particle to fire into the launcher on the left.":"This nucleus is radioactive. Drag what it gives off onto the nucleus.",
+      loaded:"Pull the particle back, aim at the nucleus, and let go to fire it.",aim:"Let go to fire.",fly:"",emit:"",
+      compound:"For an instant the nucleus is unstable. Drag what comes out onto the nucleus.",
+      done:mode==="art"?"Fire another particle, use the product, or drag in a new nucleus.":"Drag in another nucleus, or use the product."}[ph_];
+    const txt=!st?"Drag a nucleus from the tray into the lab.":s;
+    $("step").innerHTML=txt?`<span class="rx-next">Next</span> ${txt}`:"";
+    host.querySelectorAll(".rx-tray").forEach(tr=>tr.classList.remove("hot"));
+    const hot=!st?"t-nuc":ph_==="ready"&&mode==="art"?"t-in":(ph_==="compound"||(ph_==="ready"&&mode==="nat"))?"t-out":null; if(hot) $(hot).classList.add("hot"); }
+  function fire(vx,vy,f){ /* f = launch strength 0..1 */
+    const R0=Rof(st.A), sp=90+f*450; const L=Math.hypot(vx,vy)||1, ux=vx/L, uy=vy/L;
+    const b=Math.abs((cx-LX)*uy-(cy-LY)*ux), along=(cx-LX)*ux+(cy-LY)*uy, aimed=along>0&&b<Math.max(R0*.9,16), charged=PT[pin].Z>0, tooSlow=charged&&f<.55;
+    ph_="fly"; shot={x:LX,y:LY}; prompt(); msg(""); let t0=performance.now(), back=false, vxs=ux, vys=uy;
+    const loop=ts=>{ const dt=Math.min(.05,(ts-t0)/1000); t0=ts; shot.x+=vxs*sp*dt; shot.y+=vys*sp*dt;
+      const d=Math.hypot(shot.x-cx,shot.y-cy);
+      if(aimed&&!tooSlow&&d<R0*.6){ hit(); return; }
+      if(aimed&&tooSlow&&!back&&d<R0+42){ back=true; vxs=-ux*.8; vys=-uy*.8-.25; }
+      if(shot.x<-30||shot.x>W+30||shot.y<-30||shot.y>H+30){ ph_="loaded"; shot=null; prompt(); paint(0);
+        msg(back?`The ${PT[pin].n} was pushed back. It and the nucleus are both positive, so they repel each other. Pull back farther to fire it faster.`:`Missed! The particle flew past the nucleus. Nuclei are tiny, so most particles fired at a target miss. Aim at the center and try again.`,back?"warn":""); return; }
+      paint(0); raf=requestAnimationFrame(loop); };
+    cancelAnimationFrame(raf); raf=requestAnimationFrame(loop); }
+  function hit(){ const I=PT[pin]; comp={c:{A:st.A+I.A,Z:st.Z+I.Z}}; ph_="compound"; shot=null; prompt();
+    msg(`Hit! The ${PT[pin].n} joined the nucleus. For an instant it has ${pl(comp.c.Z,"proton")} and ${pl(comp.c.A-comp.c.Z,"neutron")}.`,""); paint(0); kick(); }
+  function emitOut(k){ if(!st){ msg("Drag a nucleus into the lab first.","warn"); return; }
+    if(mode==="art"&&ph_!=="compound"){ msg(ph_==="loaded"?"Fire the particle at the nucleus first.":"Load a particle into the launcher and fire it first.","warn"); return; }
+    if(mode==="nat"&&ph_==="done"){ msg("Drag in a new nucleus, or press “Use the product.”","warn"); return; }
+    if(mode==="nat"&&ph_!=="ready") return;
+    const c=mode==="art"?comp.c:{...st}, O=PT[k], p={A:c.A-O.A,Z:c.Z-O.Z};
     if(p.Z<1||p.A-p.Z<0||p.A<1){ msg(`That is not possible: the nucleus does not have enough ${p.Z<1?"protons":"neutrons"} to give off ${O.a} ${O.n}. Choose something else.`,"bad"); return; }
     if(p.Z>=NAME.length){ msg(`That would make an element beyond the ones in this builder. Choose something else.`,"bad"); return; }
-    const r={mode,s,i:mode==="art"?pin:null,o:pout,c,p}; last=r; busy=true; $("use").disabled=true; msg("");
-    const D=mode==="art"?4200:3200, t0=performance.now();
-    const loop=ts=>{ const q=Math.min(1,(ts-t0)/D); paint(r,q); if(q<1) raf=requestAnimationFrame(loop); else finish(r); };
+    const r={mode,s:{...st},i:mode==="art"?pin:null,o:k,c,p}; last=r; comp={c,p}; ph_="emit"; msg(""); prompt();
+    const D=2600, t0=performance.now();
+    const loop=ts=>{ const q=Math.min(1,(ts-t0)/D); paint(q); if(q<1) raf=requestAnimationFrame(loop); else finish(r); };
     cancelAnimationFrame(raf); raf=requestAnimationFrame(loop); }
-  function finish(r){ busy=false; panel(r); $("use").disabled=false;
+  function finish(r){ ph_="done"; paint(1); panel(r); $("use").disabled=false; prompt();
     const hit=MIS.findIndex((M,k)=>!done.has(k)&&(M.p?(r.p.A===M.p[0]&&r.p.Z===M.p[1]):(M.m===r.mode&&M.s[0]===r.s.A&&M.s[1]===r.s.Z&&(M.i||null)===(r.i||null)&&M.o===r.o)));
-    let h=explain(r);
-    if(hit>=0){ done.add(hit); h+=` <b>Challenge complete!</b> ${MIS[hit].f}`; drawMis(); msg(h,"good"); }
-    else { h+=nature(r); msg(h,""); } }
+    const h=explain(r);
+    if(hit>=0){ done.add(hit); drawMis(); msg(h+` <b>Challenge complete!</b> ${MIS[hit].f}`,"good"); }
+    else msg(h+nature(r),""); }
 
-  function drawStarts(){ const L=START[mode].slice(); const has=L.some(x=>x[0]===st.A&&x[1]===st.Z);
-    if(!has&&custom) L.push([custom.A,custom.Z]);
-    $("starts").innerHTML=L.map(([a,z])=>`<button type="button" class="rx-chip${custom&&a===custom.A&&z===custom.Z&&!START[mode].some(x=>x[0]===a&&x[1]===z)?" cus":""}" data-a="${a}" data-z="${z}" aria-pressed="${a===st.A&&z===st.Z}" aria-label="${iname(a,z)}">${nucH(a,z,SYM[z])}</button>`).join("");
-    $("starts").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{ if(busy) return; st={A:+b.dataset.a,Z:+b.dataset.z}; drawStarts(); reset(); })); }
-  function drawParts(){ $("inrow").hidden=mode!=="art"; $("outlab").textContent=mode==="art"?"4. Comes out":"3. Gives off";
-    $("in").innerHTML=IN.map(k=>`<button type="button" data-i="${k}" aria-pressed="${k===pin}">${ph(k)} ${PT[k].n}</button>`).join("");
-    $("out").innerHTML=OUT[mode].map(k=>`<button type="button" data-o="${k}" aria-pressed="${k===pout}">${ph(k)} ${PT[k].n}</button>`).join("");
-    $("in").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{ if(busy) return; pin=b.dataset.i; press('[data-r="in"] button',pin,"i"); reset(); }));
-    $("out").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{ if(busy) return; pout=b.dataset.o; press('[data-r="out"] button',pout,"o"); })); }
-  function setMode(m,keep){ mode=m; press("[data-m]",m,"m");
-    const inList=START[m].some(x=>x[0]===st.A&&x[1]===st.Z);
-    if(!keep&&!inList&&!(custom&&custom.A===st.A&&custom.Z===st.Z)){ st={A:START[m][0][0],Z:START[m][0][1]}; }
-    if(!OUT[m].includes(pout)) pout=null; drawStarts(); drawParts(); reset(); }
-  function reset(){ cancelAnimationFrame(raf); busy=false; last=null; $("use").disabled=true; paint(null,0); panel(null); msg(""); }
+  /* ---------- drag from the trays (mouse, pen and touch); a click or Enter does the same ---------- */
+  function draggable(btn,onDrop,canDrop){ btn.addEventListener("pointerdown",e=>{ if(e.button>0) return; e.preventDefault();
+      const sx=e.clientX, sy=e.clientY, fig=$("fig"); let gh=null, moved=false;
+      const inside=ev=>{ const rc=fig.getBoundingClientRect(); return ev.clientX>rc.left&&ev.clientX<rc.right&&ev.clientY>rc.top&&ev.clientY<rc.bottom; };
+      const mv=ev=>{ if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<6) return; moved=true;
+        if(!gh){ gh=btn.cloneNode(true); gh.className="rx-chip rx-ghost"+(btn.classList.contains("pc")?" pc":""); document.body.appendChild(gh); }
+        gh.style.left=ev.clientX+"px"; gh.style.top=ev.clientY+"px"; fig.classList.toggle("rx-over",inside(ev)&&canDrop()); };
+      const up=ev=>{ window.removeEventListener("pointermove",mv); window.removeEventListener("pointerup",up); window.removeEventListener("pointercancel",up);
+        if(gh) gh.remove(); fig.classList.remove("rx-over");
+        if(busy()) return; if(!moved||inside(ev)) onDrop(); };
+      window.addEventListener("pointermove",mv); window.addEventListener("pointerup",up); window.addEventListener("pointercancel",up); });
+    btn.addEventListener("click",e=>{ if(e.detail===0&&!busy()) onDrop(); }); /* keyboard activation */ }
+  function drawStarts(){ const L=START[mode].slice(); if(custom&&!L.some(x=>x[0]===custom.A&&x[1]===custom.Z)) L.push([custom.A,custom.Z]);
+    $("starts").innerHTML=L.map(([a,z])=>`<button type="button" class="rx-chip${custom&&a===custom.A&&z===custom.Z&&!START[mode].some(x=>x[0]===a&&x[1]===z)?" cus":""}" data-a="${a}" data-z="${z}" aria-pressed="${!!st&&a===st.A&&z===st.Z}" aria-label="${iname(a,z)}">${nucH(a,z,SYM[z])}</button>`).join("");
+    $("starts").querySelectorAll("button").forEach(b=>draggable(b,()=>placeNucleus(+b.dataset.a,+b.dataset.z),()=>true)); }
+  function drawIn(){ $("in").innerHTML=IN.map(k=>`<button type="button" class="rx-chip pc" data-i="${k}" aria-pressed="${k===pin}">${ph(k)} <span class="pl">${PT[k].n}</span></button>`).join("");
+    $("in").querySelectorAll("button").forEach(b=>draggable(b,()=>loadParticle(b.dataset.i),()=>mode==="art"&&!!st)); }
+  function drawOut(){ $("out").innerHTML=OUT[mode].map(k=>`<button type="button" class="rx-chip pc" data-o="${k}">${ph(k)} <span class="pl">${PT[k].n}</span></button>`).join("");
+    $("out").querySelectorAll("button").forEach(b=>draggable(b,()=>emitOut(b.dataset.o),()=>ph_==="compound"||(mode==="nat"&&ph_==="ready"))); }
+
+  /* ---------- aiming the launcher ---------- */
+  const fig=$("fig"), figXY=e=>{ const rc=fig.getBoundingClientRect(); return [(e.clientX-rc.left)/rc.width*W,(e.clientY-rc.top)/rc.height*H]; };
+  fig.addEventListener("pointerdown",e=>{ if(mode!=="art"||ph_!=="loaded") return; const [x,y]=figXY(e); if(Math.hypot(x-LX,y-LY)>44) return;
+    e.preventDefault(); ph_="aim"; aim={dx:0,dy:0}; prompt(); try{ fig.setPointerCapture(e.pointerId); }catch(_){} paint(0); });
+  fig.addEventListener("pointermove",e=>{ if(ph_!=="aim") return; const [x,y]=figXY(e); let dx=x-LX, dy=y-LY; const L=Math.hypot(dx,dy); if(L>90){ dx*=90/L; dy*=90/L; } dx=Math.min(dx,10); aim={dx,dy}; paint(0); });
+  const release=()=>{ if(ph_!=="aim") return; const L=Math.hypot(aim.dx,aim.dy); if(L<12){ ph_="loaded"; aim=null; prompt(); paint(0); msg("Pull the particle back farther before you let go.","warn"); return; }
+    const a=aim; aim=null; fire(-a.dx,-a.dy,Math.min(1,L/90)); };
+  fig.addEventListener("pointerup",release); fig.addEventListener("pointercancel",release);
+  fig.tabIndex=0; fig.setAttribute("aria-label","Lab. When a particle is loaded, press Enter to fire it straight at the nucleus.");
+  fig.addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ")&&mode==="art"&&ph_==="loaded"){ e.preventDefault(); fire(cx-LX,cy-LY,1); } });
+
+  function setMode(m,keepStart){ cancelAnimationFrame(raf); mode=m; host.querySelectorAll("[data-m]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===m)));
+    $("t-in").hidden=m!=="art"; $("outlab").textContent=m==="art"?"What comes out":"What it gives off";
+    if(!keepStart) st=null; comp=null; last=null; shot=null; aim=null; $("use").disabled=true;
+    ph_=st?(m==="art"?(pin?"loaded":"ready"):"ready"):"empty";
+    drawStarts(); drawIn(); drawOut(); panel(null); msg(""); prompt(); paint(0); kick(); }
   function drawMis(){ $("mis").innerHTML=MIS.map((M,k)=>`<li class="${done.has(k)?"ok":""}"><button type="button" data-k="${k}">${done.has(k)?`<span class="rx-ck" aria-label="done"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.2 6.3l2.5 2.5l5-5.3" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`:`<span class="rx-ck"></span>`}<span>${M.g}</span></button></li>`).join("");
     $("score").textContent=`(${done.size} of ${MIS.length})`;
-    $("mis").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{ if(busy) return; const M=MIS[+b.dataset.k];
-      const s=M.s||[238,92]; st={A:s[0],Z:s[1]}; custom=null; setMode(M.m==="any"?"art":M.m,true); host.querySelector(".rx-stage").scrollIntoView({behavior:"smooth",block:"nearest"}); })); }
+    $("mis").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{ if(busy()) return; const M=MIS[+b.dataset.k];
+      const s=M.s||[238,92]; st={A:s[0],Z:s[1]}; custom=null; pin=null; setMode(M.m==="any"?"art":M.m,true); host.querySelector(".rx-trays").scrollIntoView({behavior:"smooth",block:"nearest"}); })); }
 
-  host.querySelectorAll("[data-m]").forEach(b=>b.addEventListener("click",()=>{ if(!busy) setMode(b.dataset.m,false); }));
-  $("go").addEventListener("click",go);
-  $("use").addEventListener("click",()=>{ if(busy||!last) return; st={...last.p}; custom={...last.p}; drawStarts(); reset();
-    msg(`${cap(iname(st.A,st.Z))} is now the starting nucleus. You can switch between “Breaks down on its own” and “Is struck by a particle.”`,""); });
-  $("det").addEventListener("change",e=>{ detail=e.target.checked; if(last&&!busy){ paint(last,1); } else if(!busy) paint(null,0); });
-  setMode("art",true); drawMis();
+  host.querySelectorAll("[data-m]").forEach(b=>b.addEventListener("click",()=>{ if(!busy()) setMode(b.dataset.m,!!custom&&!!st&&custom.A===st.A&&custom.Z===st.Z); }));
+  $("use").addEventListener("click",()=>{ if(!last||ph_!=="done") return; custom={...last.p}; st={...last.p}; setMode(mode,true);
+    msg(`${cap(iname(st.A,st.Z))} is now in the lab. You can switch between “Breaks down on its own” and “Is struck by a particle.”`,""); });
+  $("det").addEventListener("change",e=>{ detail=e.target.checked; if(!busy()) paint(ph_==="done"?1:0); });
+  setMode("art",false); drawMis();
 };
 })();
 

@@ -3162,5 +3162,30 @@ h4.th-e{color:#b00000}h4.th-s{color:#1d5bb0}
 .rx-mis li.ok .rx-ck{background:#00843c;border-color:#00843c}
 .rx-key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:#4a5257;margin-top:10px}
 .rx-key span{display:inline-flex;align-items:center;gap:5px}
+/* v2: drag trays, launcher, step prompt */
+.rx-trays{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.rx-tray{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:6px 10px;border:1.5px solid transparent;border-radius:10px}
+.rx-tray .ctl-label{min-width:130px}
+.rx-tray[hidden]{display:none!important}
+.rx-tray.hot{border-color:#40BAD2;background:#e7f6f9}
+.rx-chip{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.rx-chip.pc{font-size:15px;display:inline-flex;align-items:center;gap:6px}
+.rx-chip.pc .pl{font-size:14px;font-weight:600}
+.rx-chip.pc[aria-pressed="true"]{background:#e7f6f9;color:var(--ink);border-width:2.5px}
+.rx-ghost{position:fixed;z-index:9999;pointer-events:none;transform:translate(-50%,-50%) rotate(-3deg);box-shadow:0 6px 18px rgba(0,0,0,.25);background:#fff!important;color:var(--ink)!important;opacity:.95}
+.rx-fig{touch-action:none;outline:none}
+.rx-fig:focus-visible{box-shadow:0 0 0 3px #40BAD2}
+.rx-fig.rx-over{box-shadow:0 0 0 3px #00843c;background:#eef9f1}
+.rx-step{font-size:15px;font-weight:600;color:var(--ink);margin:8px 0 2px;min-height:22px}
+.rx-next{display:inline-block;background:#1f8fa8;color:#fff;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:800;padding:2px 8px;border-radius:99px;margin-right:6px;vertical-align:1px}
+.rx-side [data-r="use"]{align-self:flex-start}
+/* Radiation Tester ionization view (Dec 17) */
+.rt-bars{margin:8px 0 4px;max-width:560px}
+.rt-bars h4{margin:4px 0 6px}
+.rt-bar{display:grid;grid-template-columns:130px 1fr 80px;gap:8px;align-items:center;font-size:14px;margin:3px 0}
+.rt-bar i{display:block;height:14px;background:#eef1f3;border-radius:7px;overflow:hidden}
+.rt-bar i b{display:block;height:100%;border-radius:7px;transition:width .4s}
+.rt-bar em{font-style:normal;font-weight:700;color:#4a5257}
+.rt-note{font-size:13px;color:#5f6b72;margin:6px 0 0}
 
 /* ==== DEC9 END ==== */
