@@ -13278,7 +13278,7 @@ Z.DissolveSim=function(host){ let kind="salt", P=[], raf=0, last=0, t=0, stir=fa
     else if(kind==="sugar"){ for(let row=0;row<3;row++) for(let col=0;col<5;col++) P.push({t:"sug",r:R.sug,x:196+col*26,y:Y1-14-row*26,vx:0,vy:0,fixed:true}); }
     else { for(let row=0;row<3;row++) for(let col=0;col<5;col++) P.push({t:"dye",r:R.dye,x:220+col*17+(row%2?8:0),y:Y0+20+row*15,vx:0,vy:0,fixed:true}); }
     /* water molecules everywhere else */
-    let tries=0; while(P.filter(p=>p.t==="w").length<48&&tries<5000){ tries++; const x=X0+12+r()*(X1-X0-24), y=Y0+12+r()*(Y1-Y0-24); if(P.every(q=>Math.hypot(q.x-x,q.y-y)>q.r+R.w+2)){ const a=r()*6.283; P.push({t:"w",r:R.w,x,y,vx:Math.cos(a)*30,vy:Math.sin(a)*30,ang:r()*6.283,fixed:false}); } }
+    let tries=0; while(P.filter(p=>p.t==="w").length<30&&tries<5000){ tries++; const x=X0+12+r()*(X1-X0-24), y=Y0+12+r()*(Y1-Y0-24); if(P.every(q=>Math.hypot(q.x-x,q.y-y)>q.r+R.w+2)){ const a=r()*6.283; P.push({t:"w",r:R.w,x,y,vx:Math.cos(a)*30,vy:Math.sin(a)*30,ang:r()*6.283,fixed:false}); } }
     t=0; bulb=0; }
   const free=()=>P.filter(p=>p.t!=="w"&&!p.fixed);
   function release(){ /* pull one edge particle off the solid: water must be touching it */ const solid=P.filter(p=>p.fixed); if(!solid.length) return;
@@ -13920,13 +13920,13 @@ function lineGraph(Wg,Hg,series,{xmax,ymax,xl,yl,legend}){ const x0=38,y0=Hg-28,
 
 /* ========== 1. Rates meet: 2NO2 ⇌ N2O4 ========== */
 K.RateEquil=function(host){ const W=460,H=320, rnd=T.rng(77); let box, t=0, raf=0, last=0, ev=[], hist=[], paused=false, ff=1, seenEq=false;
-  const PF=.3, KR=.035; /* chance that an NO2–NO2 collision joins; chance per second that one N2O4 splits */
+  const PF=.5, KR=.035; /* chance that an NO2–NO2 collision joins; chance per second that one N2O4 splits */
   host.innerHTML=`<div class="lab-b"><p class="how">Brown nitrogen dioxide (NO<sub>2</sub>) molecules join in pairs to form colorless dinitrogen tetroxide (N<sub>2</sub>O<sub>4</sub>), and N<sub>2</sub>O<sub>4</sub> molecules split back into NO<sub>2</sub>, in a closed container: 2NO<sub>2</sub>(g) ⇌ N<sub>2</sub>O<sub>4</sub>(g). Start the reaction and watch both rates on the graph.</p>
    <div class="controls"><button type="button" class="btn" data-r="sNO2"><span>Start with NO<sub>2</sub> only</span></button><button type="button" class="btn ghost" data-r="sN2O4"><span>Start with N<sub>2</sub>O<sub>4</sub> only</span></button><button type="button" class="btn ghost" data-r="pause">Pause</button><label class="chk"><input type="checkbox" data-r="ff"> Fast-forward (×3)</label></div>
    <div class="g8-row"><div><canvas class="z9-cv" width="${W}" height="${H}" aria-label="Molecules of NO2 joining and N2O4 splitting"></canvas>${keyHTML([["NO2","NO2"],["N2O4","N2O4"]])}</div>
    <div class="g8-side"><div class="g8-read g8-read3" data-r="read"></div><div class="t7-svg" data-r="rg"></div><div class="t7-svg" data-r="cg"></div><div class="t7-card" data-r="info"></div></div></div></div>`;
   const cv=host.querySelector("canvas"), c=cv.getContext("2d"), $=k=>host.querySelector(`[data-r="${k}"]`);
-  function start(kind){ box=Box(W,H,rnd); t=0; ev=[]; hist=[]; seenEq=false; if(kind==="NO2") for(let i=0;i<32;i++) box.add("NO2"); else for(let i=0;i<16;i++) box.add("N2O4"); side(); }
+  function start(kind){ box=Box(W,H,rnd); t=0; ev=[]; hist=[]; seenEq=false; if(kind==="NO2") for(let i=0;i<20;i++) box.add("NO2"); else for(let i=0;i<10;i++) box.add("N2O4"); side(); }
   function step(dt){ t+=dt;
     box.move(dt,0,(a,b)=>{ if(a.k==="NO2"&&b.k==="NO2"&&rnd()<PF){ a.k="N2O4"; a.R=A.molR("N2O4"); a.x=(a.x+b.x)/2; a.y=(a.y+b.y)/2; a.vx=(a.vx+b.vx)/2; a.vy=(a.vy+b.vy)/2; a.fl=1; b.dead=true; ev.push([t,1]); return true; } return false; });
     box.M.slice().forEach(m=>{ if(m.k==="N2O4"&&m.fl===0&&rnd()<KR*dt){ const ca=Math.cos(m.ang), sa=Math.sin(m.ang); m.k="NO2"; m.R=A.molR("NO2"); const v=Math.hypot(m.vx,m.vy)||26;
@@ -13937,7 +13937,7 @@ K.RateEquil=function(host){ const W=460,H=320, rnd=T.rng(77); let box, t=0, raf=
     $("read").innerHTML=`<div><small>NO<sub>2</sub></small><b style="color:#8B2500">${n1}</b></div><div><small>N<sub>2</sub>O<sub>4</sub></small><b>${n2}</b></div><div><small>Time</small><b>${Math.floor(t)} s</b></div>`;
     const rm=Math.max(1,...hist.map(h=>Math.max(h[1],h[2])));
     $("rg").innerHTML=lineGraph(320,170,[{name:"forward rate",col:"#c0392b",pts:hist.map(h=>[h[0],h[1]])},{name:"reverse rate",col:"#2E75D6",dash:1,pts:hist.map(h=>[h[0],h[2]])}],{xmax:tm,ymax:Math.ceil(rm*1.15*10)/10,xl:"time (s)",yl:"rate (changes/s)",legend:1});
-    $("cg").innerHTML=lineGraph(320,150,[{name:"NO₂",col:"#8B2500",pts:hist.map(h=>[h[0],h[3]])},{name:"N₂O₄",col:"#7030A0",dash:1,pts:hist.map(h=>[h[0],h[4]])}],{xmax:tm,ymax:34,xl:"time (s)",yl:"molecules",legend:1});
+    $("cg").innerHTML=lineGraph(320,150,[{name:"NO₂",col:"#8B2500",pts:hist.map(h=>[h[0],h[3]])},{name:"N₂O₄",col:"#7030A0",dash:1,pts:hist.map(h=>[h[0],h[4]])}],{xmax:tm,ymax:22,xl:"time (s)",yl:"molecules",legend:1});
     const close=hist.length>14&&hist.slice(-6).every(h=>Math.abs(h[1]-h[2])<=Math.max(.35,.3*(h[1]+h[2])/2)); if(close) seenEq=true;
     $("info").innerHTML= !hist.length? `<b>Predict</b><span>At the start, which reaction will be faster: forward (2NO<sub>2</sub> → N<sub>2</sub>O<sub>4</sub>) or reverse (N<sub>2</sub>O<sub>4</sub> → 2NO<sub>2</sub>)? Start the reaction and check the rate graph.</span>`
       : !seenEq? `<b>Watch the rates</b><span>${L[1]>L[2]?"Right now the forward rate is greater than the reverse rate.":"Right now the reverse rate is greater than the forward rate."} Keep watching how the two rates and the numbers of molecules change.</span>`
@@ -14340,9 +14340,9 @@ Z.Colligative=function(host){ let kind="nacl", m=0, Tenv=2, win="fp", frame=0, r
   const cv=host.querySelector("canvas"), c=cv.getContext("2d"), $=k=>host.querySelector(`[data-r="${k}"]`);
   const fp=()=>-KF*m*SOL[kind].i, bp=()=>100+KB*m*SOL[kind].i;
   /* water molecules on a lattice (ice) or free (liquid/gas); solute particles always free in the spaces */
-  function build(){ P=[]; const cols=8, rows=4;
+  function build(){ P=[]; const cols=7, rows=3;
     const sx=(W-(cols-1)*50-25)/2; for(let r=0;r<rows;r++) for(let q=0;q<cols;q++){ const lx=sx+q*50+(r%2)*25, ly=H-38-r*52; P.push({w:1,lx,ly,x:lx,y:ly,vx:(rnd()-.5)*40,vy:(rnd()-.5)*40,ang:rnd()*6,va:(rnd()-.5)}); }
-    const n=Math.round(m*4); SOL[kind].parts.forEach(([k,q])=>{ for(let j=0;j<n*q;j++) P.push({w:0,k,x:30+rnd()*(W-60),y:LIQ+20+rnd()*(H-LIQ-40),vx:(rnd()-.5)*40,vy:(rnd()-.5)*40}); });
+    const n=Math.round(m*2); SOL[kind].parts.forEach(([k,q])=>{ for(let j=0;j<n*q;j++) P.push({w:0,k,x:30+rnd()*(W-60),y:LIQ+20+rnd()*(H-LIQ-40),vx:(rnd()-.5)*40,vy:(rnd()-.5)*40}); });
     $("key").innerHTML=`<span>${T.svg(46,40,A.molSVG("H2O",23,22,0,1),"water")}<b>H<sub>2</sub>O</b></span>`+SOL[kind].parts.map(([k])=>`<span><svg width="24" height="24"><circle cx="12" cy="12" r="${PSTY[k].r}" fill="${PSTY[k].col}" stroke="${INK}"/></svg><b>${({sug:"sugar molecule",na:"Na<sup>+</sup>",ca:"Ca<sup>2+</sup>",cl:"Cl<sup>−</sup>"})[k]}</b></span>`).join(""); }
   function step(dt){ const tS=Tenv<fp()-.05?1:0, tB=Tenv>=bp()?1:0; solid+=(tS-solid)*Math.min(1,dt*.6); boil+=(tB-boil)*Math.min(1,dt*.8);
     const sp=(20+Math.max(-10,Tenv)*.6)*(1-solid*.85);
@@ -22298,7 +22298,7 @@ AC.StrengthLab=function(host){ let k="HCl", rec={};
    <div class="controls"><span class="ctl-label">Acid (0.10 M)</span><div class="seg" data-r="pick" role="group" aria-label="Acid">${Object.entries(ACIDS).map(([q,d])=>`<button type="button" data-k="${q}" aria-pressed="${q===k}">${d.f}</button>`).join("")}</div><button type="button" class="btn sm" data-r="rec">● Record</button></div>
    <div class="t7-svg" data-r="pic"></div><div class="tbl-wrap" data-r="tbl"></div><p class="muted" data-r="msg" aria-live="polite" style="min-height:1.3em"></p></div>`;
   const $=q=>host.querySelector(`[data-r="${q}"]`);
-  function pic(){ const d=ACIDS[k], rnd=T.rng(k.length*7+3), W=760,H=290; let s=""; const N=16, nI=d.s?N:Math.max(1,Math.round(N*d.pct/100));
+  function pic(){ const d=ACIDS[k], rnd=T.rng(k.length*7+3), W=760,H=290; let s=""; const N=10, nI=d.s?N:Math.max(1,Math.round(N*d.pct/100));
     const box={x:40,y:30,w:330,h:220}; s+=`<rect x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" rx="10" fill="#f2f8fc" stroke="${INK}" stroke-width="2"/>`;
     const P=[]; for(let q=0;q<6000&&P.length<N+nI;q++){ const px=box.x+24+rnd()*(box.w-48), py=box.y+24+rnd()*(box.h-48); if(P.every(z=>Math.hypot(z[0]-px,z[1]-py)>34)) P.push([px,py]); }
     const anion=k==="HCl"?["#F28C28","Cl"]:k==="HF"?["#9ACD32","F"]:k==="HNO3"?["#7030A0","NO3"]:["#00B050","Ac"];
@@ -24606,7 +24606,7 @@ Z.DilutionLab=function(host){
     const rr=rng(21), ni=phase? Math.max(phase?1:0,Math.round(C*8)) : 0, pts=[];
     const free=(x,y,m)=>pts.every(([a,b])=>Math.hypot(a-x,b-y)>m);
     for(let k=0;k<ni;k++){ for(let tr=0;tr<60;tr++){ const a=rr()*6.283, q=Math.sqrt(rr())*(PR-16), x=pc+q*Math.cos(a), y=pcy+q*Math.sin(a); if(free(x,y,24)){ pts.push([x,y]); const ion=k%2? 1:0; p+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${ion?8:6.5}" fill="${S.ic[ion]}" stroke="${INK}" stroke-width=".9"/>`; break; } } }
-    for(let k=0;k<70;k++){ const a=rr()*6.283, q=Math.sqrt(rr())*(PR-6), x=pc+q*Math.cos(a), y=pcy+q*Math.sin(a); if(!free(x,y,13)) continue; pts.push([x,y]); const ang=rr()*6.283; p+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(ang*57.3).toFixed(0)})"><circle r="4.6" fill="#E00000" stroke="${INK}" stroke-width=".6"/><circle cx="4.6" cy="-3" r="2.6" fill="#fff" stroke="${INK}" stroke-width=".5"/><circle cx="-4.6" cy="-3" r="2.6" fill="#fff" stroke="${INK}" stroke-width=".5"/></g>`; }
+    for(let k=0;k<36;k++){ const a=rr()*6.283, q=Math.sqrt(rr())*(PR-6), x=pc+q*Math.cos(a), y=pcy+q*Math.sin(a); if(!free(x,y,13)) continue; pts.push([x,y]); const ang=rr()*6.283; p+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(ang*57.3).toFixed(0)})"><circle r="4.6" fill="#E00000" stroke="${INK}" stroke-width=".6"/><circle cx="4.6" cy="-3" r="2.6" fill="#fff" stroke="${INK}" stroke-width=".5"/><circle cx="-4.6" cy="-3" r="2.6" fill="#fff" stroke="${INK}" stroke-width=".5"/></g>`; }
     p+=`</g>`+t(pc,20,"zoom: particle level",{fs:12.5});
     p+=`<circle cx="18" cy="244" r="5" fill="${S.ic[0]}" stroke="${INK}"/>`+t(28,248,S.ion[0],{fs:11,a:"start",math:false})+`<circle cx="74" cy="244" r="6" fill="${S.ic[1]}" stroke="${INK}"/>`+t(84,248,S.ion[1],{fs:11,a:"start",math:false})+`<circle cx="140" cy="244" r="4" fill="#E00000" stroke="${INK}"/>`+t(148,248,"H₂O",{fs:11,a:"start",math:false})+t(244,232,"not to scale",{fs:10,c:GRAY,a:"end",w:600});
     $("part").innerHTML=svg(250,262,p,"Particle view: solute ions spread among water molecules");
@@ -24666,7 +24666,7 @@ K.EnergyDist=function(host){ let Tc=25, cat=false, cmp=true;
     const free=(x,y,m)=>pts.every(([a,b])=>Math.hypot(a-x,b-y)>m);
     if(k==="aq"){ for(let i=0;i<6;i++){ for(let tr=0;tr<80;tr++){ const a=r()*6.283, q=Math.sqrt(r())*46, x=100+q*Math.cos(a), y=78+q*Math.sin(a); if(free(x,y,30)){ pts.push([x,y]); s+=ion(x,y,i%2===0); const pos=i%2===0; for(let w=0;w<4;w++){ const b=w*1.571+r()*.5, wx=x+15*Math.cos(b), wy=y+15*Math.sin(b); pts.push([wx,wy]); s+=water(wx,wy,(b*57.3)+(pos?90:-90)); } break; } } } }
     else { for(let i=0;i<4;i++) for(let j=0;j<5;j++){ const x=68+j*16, y=98+i*16-(i%2?0:0); s+=ion(x+(i%2?8:0),y-20,(i+j)%2===0); pts.push([x+(i%2?8:0),y-20]); } }
-    for(let w=0;w<40;w++){ const a=r()*6.283, q=Math.sqrt(r())*58, x=100+q*Math.cos(a), y=78+q*Math.sin(a); if(free(x,y,12)){ pts.push([x,y]); s+=water(x,y,r()*360); } }
+    for(let w=0;w<22;w++){ const a=r()*6.283, q=Math.sqrt(r())*58, x=100+q*Math.cos(a), y=78+q*Math.sin(a); if(free(x,y,12)){ pts.push([x,y]); s+=water(x,y,r()*360); } }
     s+=`</g><text x="100" y="160" text-anchor="middle" font-family="Inter,Arial" font-size="11" font-weight="700" fill="#5f6b72">${k==="aq"?"zoom: ions pulled apart by water":"zoom: ions stay locked together"}</text>`;
     const z=T.svg(200,168,s,k==="aq"?"Particle view: separate ions, each surrounded by water molecules":"Particle view: positive and negative ions stay locked together in a solid",{bg:false});
     return base.replace(/<\/div>$/,`${z}</div>`); };
@@ -24686,7 +24686,7 @@ K.EnergyDist=function(host){ let Tc=25, cat=false, cmp=true;
       for(let i=0;i<nu;i++){ for(let tr=0;tr<80;tr++){ const t=r2()*6.283, q=Math.sqrt(r2())*62, x=110+q*Math.cos(t), y=100+q*Math.sin(t); if(!free(x,y,mol?34:26)) continue; pts.push([x,y]);
           if(mol) b+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><polygon points="-10,-6 0,-12 10,-6 10,6 0,12 -10,6" fill="${c1}" stroke="${INK}" stroke-width="1"/></g>`;
           else { b+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="${c1}" stroke="${INK}"/>`; const x2=x+(r2()>.5?20:-20), y2=y+(r2()-.5)*20; pts.push([x2,y2]); b+=`<circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="8.5" fill="${c2}" stroke="${INK}"/>`; } break; } }
-      for(let w=0;w<60;w++){ const t=r2()*6.283, q=Math.sqrt(r2())*80, x=110+q*Math.cos(t), y=100+q*Math.sin(t); if(!free(x,y,12)) continue; pts.push([x,y]); b+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(r2()*360).toFixed(0)})"><circle r="4.2" fill="#E00000" stroke="${INK}" stroke-width=".6"/><circle cx="4.2" cy="-2.7" r="2.3" fill="#fff" stroke="${INK}" stroke-width=".5"/><circle cx="-4.2" cy="-2.7" r="2.3" fill="#fff" stroke="${INK}" stroke-width=".5"/></g>`; }
+      for(let w=0;w<32;w++){ const t=r2()*6.283, q=Math.sqrt(r2())*80, x=110+q*Math.cos(t), y=100+q*Math.sin(t); if(!free(x,y,12)) continue; pts.push([x,y]); b+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(r2()*360).toFixed(0)})"><circle r="4.2" fill="#E00000" stroke="${INK}" stroke-width=".6"/><circle cx="4.2" cy="-2.7" r="2.3" fill="#fff" stroke="${INK}" stroke-width=".5"/><circle cx="-4.2" cy="-2.7" r="2.3" fill="#fff" stroke="${INK}" stroke-width=".5"/></g>`; }
       b+=`</g>`+T.t(110,206,"zoom: particle level",{fs:12})+T.t(110,222,mol?"whole glucose molecules among water":cu?"Cu²⁺ (blue) and SO₄²⁻ (yellow) among water":"Na⁺ (purple) and Cl⁻ (green) among water",{fs:11,c:"#5f6b72",w:600,math:false});
       z.innerHTML=`<div class="z9-mz-v">${T.svg(220,232,a,"Zoomed in to a 1 mL drop; each dot stands for 0.01 millimoles of solute")}</div><div class="z9-mz-v">${T.svg(220,232,b,"Particle view of the solution: solute particles spread among water molecules (not to scale)")}</div>`; };
     new MutationObserver(paint).observe(read,{childList:true,subtree:true,characterData:true}); paint(); };
@@ -26768,11 +26768,11 @@ NUC.Tester=function(host){
   const SH=[["none","Nothing"],["paper","Paper"],["al","Aluminum (5 mm)"],["pb","Lead (5 cm)"]];
   /* what gets through each shield (fraction) */
   const PASS={alpha:{none:1,paper:0,al:0,pb:0},beta:{none:1,paper:.92,al:0,pb:0},positron:{none:1,paper:.92,al:0,pb:0},gamma:{none:1,paper:1,al:.9,pb:.18}};
-  let kind="alpha", test="shield", sh="none", raf=0, parts=[], last=0, count=0, tcount=0, rnd=T.rng(15), ionRun=null, ionNote="";
+  let gap=0, kind="alpha", test="shield", sh="none", raf=0, parts=[], last=0, count=0, tcount=0, rnd=T.rng(15), ionRun=null, ionNote="";
   const ionBest={};
   /* air for the ionization test: small two-atom molecules (N2, O2) drawn as gray pairs; 1 cm = 100 px */
-  const MOL=(()=>{ const r=T.rng(31), out=[]; let n=0; while(out.length<175&&n<5000){ n++; const x=96+r()*508, y=44+r()*166; if(out.some(m=>Math.hypot(m.x-x,m.y-y)<13)) continue; out.push({x,y,a:r()*Math.PI,u:r(),e:r()*Math.PI*2}); } return out; })();
-  const ION={alpha:{band:48,p:.92,range:360,v0:.17,v1:.05},beta:{band:24,p:.3,range:1e9,v0:.34,v1:.34},positron:{band:24,p:.3,range:1e9,v0:.34,v1:.34},gamma:{band:10,p:.025,range:1e9,v0:.46,v1:.46}};
+  const MOL=(()=>{ const r=T.rng(31), out=[]; let n=0; while(out.length<95&&n<5000){ n++; const x=96+r()*508, y=44+r()*166; if(out.some(m=>Math.hypot(m.x-x,m.y-y)<19)) continue; out.push({x,y,a:r()*Math.PI,u:r(),e:r()*Math.PI*2}); } return out; })();
+  const ION={alpha:{band:48,p:.92,range:360,v0:.12,v1:.04},beta:{band:24,p:.3,range:1e9,v0:.22,v1:.22},positron:{band:24,p:.3,range:1e9,v0:.22,v1:.22},gamma:{band:10,p:.05,range:1e9,v0:.3,v1:.3}};
   const id="rt"+Math.random().toString(36).slice(2,7);
   host.innerHTML=`<div class="lab-b rt"><p class="how">Choose a type of radiation and a test. Watch what happens, then record your observations in the table below.</p>
    <div class="controls"><span class="ctl-label">Radiation</span><div class="seg" role="group" aria-label="Radiation" data-r="k">${KINDS.map(([k,l])=>`<button type="button" data-k="${k}">${l}</button>`).join("")}</div></div>
@@ -26797,12 +26797,12 @@ NUC.Tester=function(host){
   host.querySelectorAll("[data-t]").forEach(b=>b.addEventListener("click",()=>{ test=b.dataset.t; reset(); }));
   host.querySelectorAll("[data-s]").forEach(b=>b.addEventListener("click",()=>{ sh=b.dataset.s; reset(); }));
   $("fire").addEventListener("click",()=>{ if(ionRun&&!ionRun.done) return; ionRun={kind,s:0,hit:new Set(),seen:new Set(),r:T.rng(Math.floor(Math.random()*1e6)),done:false}; ionNote=""; });
-  const IONTXT={alpha:n=>`The alpha particle made <b>${n} ions</b> and stopped after about 3.6 cm of air. It is large, slow and has a 2+ charge, so it pulls electrons off almost every molecule it passes and uses up its energy quickly.`,beta:n=>`The beta particle made <b>${n} ions</b> and was still going when it left the screen. It is a fast electron with a 1− charge and very little mass, so it knocks electrons off fewer molecules and travels much farther.`,positron:n=>`The positron made <b>${n} ions</b> and was still going when it left the screen. Like a beta particle it is fast, light and has a charge of 1 (but positive), so it ionizes fewer molecules than an alpha particle and travels farther.`,gamma:n=>`The gamma ray made only <b>${n} ion${n===1?"":"s"}</b>. It has no charge and no mass, so it rarely knocks an electron off a molecule. It travels the farthest of all.`};
+  const IONTXT={alpha:n=>`The alpha particle made <b>${n} ions</b> and stopped after about 3.6 cm of air. It is large, slow and has a 2+ charge, so it pulls electrons off almost every molecule it passes and uses up its energy quickly.`,beta:n=>`The beta particle made <b>${n} ions</b> and was still going when it left the screen. It is a fast electron with a 1− charge and very little mass, so it knocks electrons off fewer molecules and travels much farther.`,positron:n=>`The positron made <b>${n} ions</b> and was still going when it left the screen. Like a beta particle it is fast, light and has a charge of 1 (but positive), so it ionizes fewer molecules than an alpha particle and travels farther.`,gamma:n=>`The gamma ray made ${n?`only <b>${n} ion${n===1?"":"s"}</b>`:"<b>no ions</b> this time"}. It has no charge and no mass, so it rarely knocks an electron off a molecule. It travels the farthest of all.`};
   function drawBars(){ const ks=KINDS.map(k=>k[0]), mx=Math.max(1,...ks.map(k=>ionBest[k]||0));
     $("bars").innerHTML=`<h4>Ions made by one particle</h4>`+ks.map((k,i)=>`<div class="rt-bar"><span>${KINDS[i][1]}</span><i><b style="width:${ionBest[k]==null?0:Math.max(1.5,100*ionBest[k]/mx)}%;background:${COL[k]}"></b></i><em>${ionBest[k]==null?"not tested":ionBest[k]}</em></div>`).join("")+`<p class="rt-note">Only a sample of the air is drawn. In real air, an alpha particle makes tens of thousands of ions in each centimeter.</p>`; }
   const W=640,H=250, SX=70, SY=125, DX=575;
   const COL={alpha:ALPHA,beta:BETA,positron:POS,gamma:PURPLE};
-  function reset(){ parts=[]; count=0; tcount=0; last=0;
+  function reset(){ parts=[]; count=0; tcount=0; last=0; gap=0;
     host.querySelectorAll("[data-k]").forEach(b=>b.tagName==="BUTTON"&&b.setAttribute("aria-pressed",String(b.dataset.k===kind)));
     host.querySelectorAll("[data-t]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.t===test)));
     host.querySelectorAll("[data-s]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.s===sh)));
@@ -26848,8 +26848,9 @@ NUC.Tester=function(host){
       MOL.forEach((m,i)=>{ if(m.x<=px&&!run.seen.has(i)){ run.seen.add(i); if(Math.abs(m.y-SY)<P.band&&run.r()<P.p) run.hit.add(i); } });
       if(run.s>=P.range||px>620){ if(run.s>=P.range) run.s=P.range; run.done=true; ionBest[run.kind]=run.hit.size; drawBars(); }
       frame(); return; }
-    if(rnd()<dt/90) parts.push({s:0,off:(rnd()-.5)*16,dead:false,stopAt:null});
-    const v=kind==="alpha"?0.16:kind==="gamma"?0.4:0.3;
+    /* calm pace (Dec 18): about one particle every 0.85 s, slower travel, so only a few are on screen at once */
+    gap-=dt; if(gap<=0){ parts.push({s:0,off:(rnd()-.5)*16,dead:false,stopAt:null}); gap=(kind==="alpha"?1200:750)+rnd()*300; }
+    const v=kind==="alpha"?0.085:kind==="gamma"?0.2:0.15;
     parts.forEach(p=>{ p.s+=v*dt;
       if(test==="shield"&&sh!=="none"&&p.stopAt===null){ p.stopAt=rnd()<PASS[kind][sh]?Infinity:260; }
       if(test==="shield"&&p.s>=(p.stopAt||Infinity)) p.dead=true;
@@ -27211,7 +27212,7 @@ NUC.Collider=function(host,opt={}){
       for(let i=0;i<9;i++) for(let j=0;j<5;j++) nuc.push({x:70+i*58+(j%2)*18,y:40+j*52,on:true});
       draw(); $("side").innerHTML=graph(); }
     const rodX=()=>{ const xs=[166,398,282,514]; return xs.slice(0,rods); };
-    function launch(x,y){ const pr=rods*.22, r=R(); const go=(tx,ty,kind,tgt)=>{ const d=Math.hypot(tx-x,ty-y)||1; ns.push({x,y,vx:(tx-x)/d*3.4,vy:(ty-y)/d*3.4,left:Math.ceil(d/3.4),kind,tgt}); };
+    function launch(x,y){ const pr=rods*.22, r=R(); const go=(tx,ty,kind,tgt)=>{ const d=Math.hypot(tx-x,ty-y)||1; ns.push({x,y,vx:(tx-x)/d*1.8,vy:(ty-y)/d*1.8,left:Math.ceil(d/1.8),kind,tgt}); };
       if(r<pr&&rods){ const xs=rodX(), rx=xs.reduce((m,v)=>Math.abs(v-x)<Math.abs(m-x)?v:m,xs[0]); go(rx,Math.max(10,Math.min(H-10,y+(R()-.5)*120)),"rod"); return; }
       const free=nuc.filter(u=>u.on&&!u.tg).sort((p,q)=>Math.hypot(p.x-x,p.y-y)-Math.hypot(q.x-x,q.y-y)).slice(0,6);
       if(free.length&&R()<.85){ const u=free[Math.floor(R()*free.length)]; u.tg=true; go(u.x,u.y,"hit",u); return; }
@@ -27240,7 +27241,7 @@ NUC.Collider=function(host,opt={}){
       g+=t((L+w)/2,h-8,"time",{fs:11,w:600})+`<text transform="translate(12 ${(h-B)/2+4}) rotate(-90)" text-anchor="middle" font-family="Inter,Arial" font-weight="600" font-size="11" fill="${INK}">fissions</text>`;
       return `<h4>Fissions over time</h4>`+T.svg(w,h,g,"Fissions over time",{bg:false}); }
     $("rods").addEventListener("input",e=>{ rods=+e.target.value; $("rl").textContent=rods?`${rods} in`:"out"; if(!running) draw(); });
-    $("go").addEventListener("click",()=>{ if(running) return; if(!ns.length&&nuc.some(u=>!u.on)) reset(); ns=[]; [1,2,3].forEach(i=>{ const u=nuc[i]; u.tg=true; const d=Math.hypot(u.x-8,u.y-144); ns.push({x:8,y:144,vx:(u.x-8)/d*3.4,vy:(u.y-144)/d*3.4,left:Math.ceil(d/3.4),kind:"hit",tgt:u}); }); running=true; msg(""); raf=requestAnimationFrame(step); });
+    $("go").addEventListener("click",()=>{ if(running) return; if(!ns.length&&nuc.some(u=>!u.on)) reset(); ns=[]; [1,2,3].forEach(i=>{ const u=nuc[i]; u.tg=true; const d=Math.hypot(u.x-8,u.y-144); ns.push({x:8,y:144,vx:(u.x-8)/d*1.8,vy:(u.y-144)/d*1.8,left:Math.ceil(d/1.8),kind:"hit",tgt:u}); }); running=true; msg(""); raf=requestAnimationFrame(step); });
     $("reset").addEventListener("click",reset); reset(); }
   /* --- fusion --- */
   function fusion(){ cancelAnimationFrame(raf);
