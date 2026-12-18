@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Esters</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="site.css?v=01bcd08006">
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-t"><span class="eyebrow">Organic Chemistry · Functional Groups</span><h1>Esters</h1><p>The smells of pineapple, apples and wintergreen all come from esters.</p>
+    <div class="pe-chips"></div></div>
+    <div class="hero-art" id="hero"></div>
+  </section>
+
+  <div class="part" id="p1" data-short="Esters"><div class="pn"><small>Part</small><span>1</span></div><h2>Esters</h2></div>
+
+  <section class="note">
+    <div class="tile"><h2>Esters</h2></div>
+    <div class="body">
+      <div class="prose"><p>An <span class="def">ester</span> has an oxygen between two carbon chains with a carbonyl next to it, –COO–. An ester forms when an organic acid reacts with an alcohol (esterification), and its name comes from both. The chain on the single-bonded oxygen came from the alcohol and is named first, with -yl. The chain that includes the C=O came from the acid and is named second, with the ending <b>-oate</b>.</p>
+<div class="pr-slot" data-fig="0"></div>
+<p>For CH<sub>3</sub>COOCH<sub>3</sub>: the chain with the C=O has 2 carbons (ethanoate), and the chain on the other oxygen has 1 carbon (methyl), so the name is methyl ethanoate. Esters have fruity smells and are used in flavorings and perfumes. Ethyl butanoate is part of the smell of pineapple, and methyl salicylate is the smell of wintergreen.</p></div><!--/prose-->
+<ul>
+        <li><span class="def">Ester</span> – functional group consisting of an oxygen between two hydrocarbon chains (–O–) with an adjacent carbonyl (C=O).</li>
+        <li><span class="kr">Name: alcohol chain (-yl) + acid chain (-oate): methyl ethanoate.</span></li>
+        <li>The chain with the C=O gets the -oate ending.</li>
+      </ul>
+      <div class="t7-fig" id="f-est"></div>
+
+    </div>
+  </section>
+
+  <section class="lab" id="gf">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Find the Functional Group</h3></div>
+    <div id="gf-host"></div>
+  </section>
+
+  <section class="lab" id="ng">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Name It: Esters</h3></div>
+    <div id="ng-host"></div>
+  </section>
+
+  <section class="lab" id="dg">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Build It: Esters</h3></div>
+    <div id="dg-host"></div>
+  </section>
+
+  <section class="lab" id="vocab">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
+    <div id="vc-host"></div>
+  </section>
+
+  <div class="part lc" id="lc" data-short="Learning Check"><div class="pn"><small>Check</small><span>✓</span></div><h2>Learning Check</h2></div>
+  <section class="note lc"><div class="body" id="qs"></div></section>
+</main>
+
+
+<script>window.SITE_MODE="gsites";</script>
+<script src="site.js?v=01bcd08006"></script>
+<script>(function(){
+
+const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
+const O=A.ORG; const F=(id,h)=>{ const e=A.$("#"+id); if(e) e.innerHTML=h; };
+A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:8px">${O.structHTML(O.from("CC(=O)OC"),{L:30,fs:13})}</div>`;
+F("f-est",O.figRow([["CC(=O)OC","methyl ethanoate","struct",{boxes:[{atoms:[1,2,3]}]}],["CCCC(=O)OCC","ethyl butanoate (pineapple)","skel"]],{L:38}));
+O.GroupGame(A.$("#gf-host"),{pool:"fg",choices:["alcohol","ether","ald","ketone","acid","ester"]});
+O.NameGame(A.$("#ng-host"),{pools:["ester"]});
+O.DrawGame(A.$("#dg-host"),{pools:["ester"],n:10});
+A.VocabCheck(A.$("#vc-host"),[{"s": "Esters are named with the ending ___.", "a": "-oate"}, {"s": "An ester contains the group ___.", "a": "–COO–"}, {"s": "The -yl part of an ester name comes from the ___.", "a": "alcohol"}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which compound is an ester?", "choices": ["CH<sub>3</sub>OH", "CH<sub>3</sub>COOH", "CH<sub>3</sub>OCH<sub>3</sub>", "CH<sub>3</sub>COOCH<sub>3</sub>"], "ans": 4, "explain": "–COO– between two carbons."}, {"type": "mc", "stem": "What is the name of CH<sub>3</sub>COOCH<sub>2</sub>CH<sub>3</sub>?", "choices": ["ethyl ethanoate", "methyl propanoate", "propyl methanoate", "ethyl methanoate"], "ans": 1, "explain": "2-carbon acid chain (ethanoate), 2-carbon chain on the O (ethyl)."}, {"type": "mc", "stem": "What is the name of HCOOCH<sub>3</sub>?", "choices": ["methyl methanoate", "methyl ethanoate", "ethyl methanoate", "dimethyl ether"], "ans": 1, "explain": "1-carbon acid chain and a methyl on the O."}, {"type": "mc", "stem": "Esters are commonly used in", "choices": ["fuels", "flavorings and perfumes", "soaps", "fertilizers"], "ans": 2, "explain": "Esters have fruity smells."}, {"type": "cr", "stem": "Write the name of the ester CH<sub>3</sub>CH<sub>2</sub>COOCH<sub>2</sub>CH<sub>3</sub>, and explain how you decided which part of the name ends in -oate.", "parts": ["Name and explanation"], "model": ["Ethyl propanoate. The chain that contains the C=O (3 carbons including the carbonyl carbon) came from the acid and gets -oate; the 2-carbon chain on the single-bonded O is ethyl."], "noCredit": "Propyl ethanoate (the two parts reversed)."}]);
+
+})();</script>
+<script>AS.U3.addSources("oc-esters");AS.completion(document.querySelector(".wrap"),"oc-esters");AS.chrome("oc-esters");</script>
+</body>
+</html>

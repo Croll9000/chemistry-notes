@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Halides</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="site.css?v=01bcd08006">
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-t"><span class="eyebrow">Organic Chemistry · Functional Groups</span><h1>Halides</h1><p>Put a halogen where a hydrogen used to be, and you get solvents, refrigerants and nonstick coatings.</p>
+    <div class="pe-chips"></div></div>
+    <div class="hero-art" id="hero"></div>
+  </section>
+
+  <div class="part" id="p1" data-short="Halides"><div class="pn"><small>Part</small><span>1</span></div><h2>Halides</h2></div>
+
+  <section class="note">
+    <div class="tile"><h2>Halides</h2></div>
+    <div class="body">
+      <div class="prose"><p>A <span class="def">halide</span> (also called a halocarbon or alkyl halide) has a halogen atom, F, Cl, Br or I, bonded to a hydrocarbon in place of a hydrogen. Since a halogen forms only one bond, it is always at the end of a branch.</p>
+<p>To name a halide, use the halogen as a prefix: fluoro-, chloro-, bromo- or iodo-. Give the carbon number, then the halogen prefix, then the parent chain name. 2-Chloropropane has a Cl on carbon 2 of propane. Two of the same halogen use di-, as in 1,2-dibromoethane. Dichloromethane, CH<sub>2</sub>Cl<sub>2</sub>, is a solvent used to remove caffeine from coffee beans.</p>
+<div class="pr-slot" data-fig="0"></div></div><!--/prose-->
+<ul>
+        <li><span class="def">Halide</span> – functional group consisting of a halogen bonded to a hydrocarbon.</li>
+        <li><span class="kr">Name: number + halogen prefix (fluoro-, chloro-, bromo-, iodo-) + parent chain.</span></li>
+      </ul>
+      <div class="t7-fig" id="f-hal"></div>
+
+    </div>
+  </section>
+
+  <section class="lab" id="ng">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Name It: Halides</h3></div>
+    <div id="ng-host"></div>
+  </section>
+
+  <section class="lab" id="dg">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Build It: Halides</h3></div>
+    <div id="dg-host"></div>
+  </section>
+
+  <section class="lab" id="vocab">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
+    <div id="vc-host"></div>
+  </section>
+
+  <div class="part lc" id="lc" data-short="Learning Check"><div class="pn"><small>Check</small><span>✓</span></div><h2>Learning Check</h2></div>
+  <section class="note lc"><div class="body" id="qs"></div></section>
+</main>
+
+
+<script>window.SITE_MODE="gsites";</script>
+<script src="site.js?v=01bcd08006"></script>
+<script>(function(){
+
+const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
+const O=A.ORG; const F=(id,h)=>{ const e=A.$("#"+id); if(e) e.innerHTML=h; };
+A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:8px">${O.structHTML(O.from("CC(Cl)C"),{L:30,fs:13})}</div>`;
+F("f-hal",O.figRow([["CC(Cl)C", "2-chloropropane"], ["BrCCBr", "1,2-dibromoethane"], ["ClCCl", "dichloromethane"]],{L:38}));
+O.NameGame(A.$("#ng-host"),{pools:["halide"]});
+O.DrawGame(A.$("#dg-host"),{pools:["halide"],n:10});
+A.VocabCheck(A.$("#vc-host"),[{"s": "A halogen bonded to a hydrocarbon is a ___.", "a": "halide"}, {"s": "The prefix for a chlorine atom in a name is ___.", "a": "chloro-"}, {"s": "Two of the same halogen use the prefix ___.", "a": "di-"}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which compound is a halide?", "choices": ["CH<sub>3</sub>OH", "CH<sub>3</sub>Cl", "CH<sub>3</sub>CHO", "CH<sub>3</sub>NH<sub>2</sub>"], "ans": 2, "explain": "Cl is a halogen."}, {"type": "mc", "stem": "What is the IUPAC name of CH<sub>2</sub>BrCH<sub>2</sub>Br?", "choices": ["dibromoethyne", "dibromoethane", "1,2-dibromoethyne", "1,2-dibromoethane"], "ans": 4, "explain": "One Br on each carbon of ethane."}, {"type": "mc", "stem": "What is the IUPAC name of CH<sub>3</sub>CHClCH<sub>3</sub>?", "choices": ["1-chloropropane", "2-chloropropane", "1-chloropropene", "2-chloropropene"], "ans": 2, "explain": "Cl on carbon 2 of a 3-carbon alkane."}, {"type": "mc", "stem": "Which element could be the functional group atom in a halide?", "choices": ["oxygen", "nitrogen", "iodine", "sulfur"], "ans": 3, "explain": "Halides contain F, Cl, Br or I."}, {"type": "cr", "stem": "Explain why a chlorine atom in an organic molecule can never be bonded between two carbon atoms.", "parts": ["Explanation"], "model": ["Chlorine has 7 valence electrons and needs only one more, so it forms only one covalent bond. It can bond to only one carbon, so it is always at the end of a branch."], "noCredit": "Saying chlorine is too large or too reactive."}]);
+
+})();</script>
+<script>AS.U3.addSources("oc-halides");AS.completion(document.querySelector(".wrap"),"oc-halides");AS.chrome("oc-halides");</script>
+</body>
+</html>

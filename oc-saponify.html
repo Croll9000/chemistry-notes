@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Saponification</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="site.css?v=01bcd08006">
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-t"><span class="eyebrow">Organic Chemistry · Organic Reactions</span><h1>Saponification</h1><p>Boil a fat with a strong base, and you get soap.</p>
+    <div class="pe-chips"></div></div>
+    <div class="hero-art" id="hero"></div>
+  </section>
+
+  <div class="part" id="p1" data-short="Fats"><div class="pn"><small>Part</small><span>1</span></div><h2>Fats</h2></div>
+
+  <section class="note">
+    <div class="tile"><h2>Fats</h2></div>
+    <div class="body">
+      <div class="prose"><p>Fats and oils are esters. Each fat molecule (a triglyceride) is made from one molecule of glycerol, an alcohol with three –OH groups, joined by ester bonds to three long-chain organic acids called fatty acids.</p>
+<div class="pr-slot" data-fig="0"></div></div><!--/prose-->
+<ul>
+        <li>A fat is a triglyceride: glycerol + 3 fatty acids, joined by ester bonds.</li>
+      </ul>
+      <div class="t7-fig" id="f-fat"></div>
+
+    </div>
+  </section>
+
+  <div class="part" id="p2" data-short="Saponification"><div class="pn"><small>Part</small><span>2</span></div><h2>Making Soap</h2></div>
+
+  <section class="note">
+    <div class="tile"><h2>Making Soap</h2></div>
+    <div class="body">
+      <div class="prose"><p>In <span class="def">saponification</span>, a fat reacts with a strong base, usually NaOH, to produce soap and glycerol. The hydroxide ions break the three ester bonds. Glycerol is released, and each fatty acid ends up as its sodium salt. These salts are soap. For centuries, people made soap by boiling animal fat with lye, a strong base.</p>
+<div class="pr-slot" data-fig="0"></div>
+<p>Saponification is a kind of <b>hydrolysis</b>, splitting a molecule with water or a base, the reverse of the esterification that built the fat. A soap molecule has a long nonpolar hydrocarbon tail that dissolves in grease and an ionic head that dissolves in water. That is how soap lifts grease off skin and dishes and carries it away in the rinse water.</p></div><!--/prose-->
+<ul>
+        <li><span class="def">Saponification</span> – a fat reacts with a base to produce soap (salts of fatty acids) and glycerol.</li>
+        <li><span class="kr">Fat + strong base (NaOH) → glycerol + soap.</span></li>
+        <li>A soap molecule has a nonpolar tail (dissolves grease) and an ionic head (dissolves in water).</li>
+      </ul>
+      <div class="t7-fig" id="f-sap"></div>
+
+    </div>
+  </section>
+
+  <section class="lab" id="ms">
+    <div class="lab-h"><span class="tag t-anim">Animation</span><h3>Watch Saponification</h3></div>
+    <div id="ms-host"></div>
+  </section>
+
+  <section class="lab" id="vocab">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
+    <div id="vc-host"></div>
+  </section>
+
+  <div class="part lc" id="lc" data-short="Learning Check"><div class="pn"><small>Check</small><span>✓</span></div><h2>Learning Check</h2></div>
+  <section class="note lc"><div class="body" id="qs"></div></section>
+</main>
+
+
+<script>window.SITE_MODE="gsites";</script>
+<script src="site.js?v=01bcd08006"></script>
+<script>(function(){
+
+const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
+const O=A.ORG; const F=(id,h)=>{ const e=A.$("#"+id); if(e) e.innerHTML=h; };
+A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:8px;font:700 18px Inter,Arial;color:#1B2328;text-align:center">fat + 3 NaOH → glycerol + 3 soap</div>`;
+F("f-fat",O.figRow([["OCC(O)CO","glycerol (1,2,3-propanetriol)"],["CC(=O)OCC(OC(=O)C)COC(=O)C","a simple fat (short chains shown)","skel"]],{L:34}));
+F("f-sap",`<div class="rx-eq" style="font-size:19px">fat + 3 NaOH → glycerol + 3 soap (sodium salts of fatty acids)</div>`);
+O.MechDemo(A.$("#ms-host"),{arrows:false,how:"Press Play to watch the atoms rearrange, or step through one stage at a time.",list:[{"label": "A simple fat + NaOH", "a": "CC(=O)OCC(OC(=O)C)COC(=O)C", "R": ["NaOH"]}, {"label": "An ester + NaOH", "a": "CC(=O)OCC", "R": ["NaOH"]}]});
+A.VocabCheck(A.$("#vc-host"),[{"s": "A fat reacting with a base to produce soap and glycerol is ___.", "a": "saponification"}, {"s": "Fats are made from glycerol and three fatty acids joined by ___ bonds.", "a": "ester"}, {"s": "The base most often used to make soap is ___.", "a": "NaOH"}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Given the reaction: fat + base → soap + glycerol. This reaction is an example of", "choices": ["esterification", "fermentation", "polymerization", "saponification"], "ans": 4, "explain": "Making soap from a fat."}, {"type": "mc", "stem": "Which compound is produced in both saponification and the breakdown of fats in the body?", "choices": ["ethanol", "glucose", "glycerol", "methane"], "ans": 3, "explain": "Glycerol is the alcohol in every fat."}, {"type": "mc", "stem": "A fat molecule belongs to which class of organic compounds?", "choices": ["alcohols", "esters", "ethers", "ketones"], "ans": 2, "explain": "Glycerol and fatty acids joined by ester bonds."}, {"type": "mc", "stem": "Which substance is commonly used as the base in saponification?", "choices": ["CH<sub>3</sub>OH", "H<sub>2</sub>SO<sub>4</sub>", "NaOH", "NaCl"], "ans": 3, "explain": "A strong base such as lye."}, {"type": "cr", "stem": "A soap molecule has a long hydrocarbon tail and an ionic head. Explain how this structure lets soap remove grease from skin.", "parts": ["Explanation"], "model": ["The nonpolar hydrocarbon tail dissolves in the nonpolar grease, and the ionic (polar) head dissolves in water, so the grease is surrounded and carried away by the water."], "noCredit": "Saying soap \"breaks down\" or \"kills\" the grease."}]);
+
+})();</script>
+<script>AS.U3.addSources("oc-saponify");AS.completion(document.querySelector(".wrap"),"oc-saponify");AS.chrome("oc-saponify");</script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Amines and Amides</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="site.css?v=01bcd08006">
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-t"><span class="eyebrow">Organic Chemistry · Functional Groups</span><h1>Amines and Amides</h1><p>Both contain nitrogen. The difference is whether the nitrogen sits next to a C=O.</p>
+    <div class="pe-chips"></div></div>
+    <div class="hero-art" id="hero"></div>
+  </section>
+
+  <div class="part" id="p1" data-short="Amines"><div class="pn"><small>Part</small><span>1</span></div><h2>Amines</h2></div>
+
+  <section class="note">
+    <div class="tile"><h2>Amines</h2></div>
+    <div class="body">
+      <div class="prose"><p>An <span class="def">amine</span> has a nitrogen atom bonded to a hydrocarbon. You can think of an amine as ammonia, NH<sub>3</sub>, with one or more of its hydrogens replaced by carbon chains. Name an amine with a number, the parent chain and the ending <b>-amine</b>: CH<sub>3</sub>CH(NH<sub>2</sub>)CH<sub>2</sub>CH<sub>3</sub> is 2-butanamine.</p>
+<p>Like ammonia, amines are weak bases, and many have strong smells. Two amines, putrescine and cadaverine, form when proteins break down and are responsible for the smell of rotting meat. The amino acids that make up proteins all contain an amine group.</p>
+<div class="pr-slot" data-fig="0"></div></div><!--/prose-->
+<ul>
+        <li><span class="def">Amine</span> – functional group consisting of a nitrogen (–N) bonded to a hydrocarbon.</li>
+        <li><span class="kr">Name: number + parent chain + -amine (1-propanamine).</span></li>
+        <li>Amines are weak bases.</li>
+      </ul>
+      <div class="t7-fig" id="f-amn"></div>
+
+    </div>
+  </section>
+
+  <div class="part" id="p2" data-short="Amides"><div class="pn"><small>Part</small><span>2</span></div><h2>Amides</h2></div>
+
+  <section class="note">
+    <div class="tile"><h2>Amides</h2></div>
+    <div class="body">
+      <div class="prose"><p>An <span class="def">amide</span> has a nitrogen bonded to a carbonyl carbon, –CONH–. Name it with the parent chain and the ending <b>-amide</b>: CH<sub>3</sub>CH<sub>2</sub>CONH<sub>2</sub> is propanamide. Compare it to an amine: in an amine the N is bonded to an ordinary carbon, but in an amide the N is bonded to the C=O carbon.</p>
+<p>Amide bonds hold proteins together (where they are called peptide bonds) and link the units in nylon. The pain reliever acetaminophen also contains an amide group.</p>
+<div class="pr-slot" data-fig="0"></div></div><!--/prose-->
+<ul>
+        <li><span class="def">Amide</span> – functional group consisting of a nitrogen (–N) and adjacent carbonyl (C=O) bonded to a hydrocarbon.</li>
+        <li><span class="kb">Amide: N bonded to the C=O carbon; name ends in -amide (propanamide).</span></li>
+      </ul>
+      <div class="t7-fig" id="f-amd"></div>
+
+    </div>
+  </section>
+
+  <section class="lab" id="gf">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Find the Functional Group: All Groups</h3></div>
+    <div id="gf-host"></div>
+  </section>
+
+  <section class="lab" id="ng">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Name It: Amines and Amides</h3></div>
+    <div id="ng-host"></div>
+  </section>
+
+  <section class="lab" id="dg">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Build It: Amines and Amides</h3></div>
+    <div id="dg-host"></div>
+  </section>
+
+  <section class="lab" id="vocab">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
+    <div id="vc-host"></div>
+  </section>
+
+  <div class="part lc" id="lc" data-short="Learning Check"><div class="pn"><small>Check</small><span>✓</span></div><h2>Learning Check</h2></div>
+  <section class="note lc"><div class="body" id="qs"></div></section>
+</main>
+
+
+<script>window.SITE_MODE="gsites";</script>
+<script src="site.js?v=01bcd08006"></script>
+<script>(function(){
+
+const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
+const O=A.ORG; const F=(id,h)=>{ const e=A.$("#"+id); if(e) e.innerHTML=h; };
+A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:8px">${O.structHTML(O.from("CCC(N)=O"),{L:30,fs:13})}</div>`;
+F("f-amn",O.figRow([["CCCN", "1-propanamine"], ["CC(N)CC", "2-butanamine"]],{L:38}));
+F("f-amd",O.figRow([["CC(N)=O", "ethanamide"], ["CCC(N)=O", "propanamide"]],{L:38}));
+O.GroupGame(A.$("#gf-host"),{pool:"fg"});
+O.NameGame(A.$("#ng-host"),{pools:["amine","amide"]});
+O.DrawGame(A.$("#dg-host"),{pools:["amine","amide"],n:10});
+A.VocabCheck(A.$("#vc-host"),[{"s": "A nitrogen bonded to a hydrocarbon is found in an ___.", "a": "amine"}, {"s": "A nitrogen bonded to a carbonyl carbon is found in an ___.", "a": "amide"}, {"s": "Like ammonia, amines are weak ___.", "a": "bases"}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which element is found in every amine?", "choices": ["chlorine", "nitrogen", "oxygen", "sulfur"], "ans": 2, "explain": "Amines have N bonded to carbon."}, {"type": "mc", "stem": "Which compound contains nitrogen bonded to a carbonyl carbon?", "choices": ["an amine", "an amide", "an ester", "an ether"], "ans": 2, "explain": "Amides have N on the C=O carbon."}, {"type": "mc", "stem": "What is the name of CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>NH<sub>2</sub>?", "choices": ["1-propanamine", "propanamide", "1-propanol", "propanal"], "ans": 1, "explain": "N on carbon 1, no C=O."}, {"type": "mc", "stem": "What is the name of CH<sub>3</sub>CH<sub>2</sub>CONH<sub>2</sub>?", "choices": ["1-propanamine", "propanamide", "propanoic acid", "propanone"], "ans": 2, "explain": "N bonded to the C=O carbon."}, {"type": "cr", "stem": "1-Propanamine, CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>NH<sub>2</sub>, and propanamide, CH<sub>3</sub>CH<sub>2</sub>CONH<sub>2</sub>, both contain nitrogen. Identify the class of each compound and describe the structural difference between them.", "parts": ["Classes and difference"], "model": ["1-Propanamine is an amine; propanamide is an amide. In the amide the N is bonded to a carbonyl (C=O) carbon; in the amine the N is bonded to a carbon with no C=O."], "noCredit": "Naming both as amines, or saying they differ only in number of carbons."}]);
+
+})();</script>
+<script>AS.U3.addSources("oc-amines");AS.completion(document.querySelector(".wrap"),"oc-amines");AS.chrome("oc-amines");</script>
+</body>
+</html>

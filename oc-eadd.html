@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Electrophilic Addition</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="site.css?v=01bcd08006">
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-t"><span class="eyebrow">Organic Chemistry · Enrichment</span><h1>Electrophilic Addition</h1><p>The electrons in a double bond reach out and grab an electrophile. Where the new atoms land follows a simple rule.</p>
+    <div class="pe-chips"></div></div>
+    <div class="hero-art" id="hero"></div>
+  </section>
+
+  <div class="part enr" id="p1" data-short="Electrophilic Addition"><div class="pn"><small>Part</small><span>1</span></div><h2>Electrophilic Addition</h2></div>
+
+  <section class="note enr">
+    <div class="tile"><h2>Electrophilic Addition to Alkenes</h2></div>
+    <div class="body">
+      <div class="prose"><p>A double bond is a region of high electron density, so an alkene acts as a nucleophile. When propene meets HBr, the electrons of one bond in the C=C reach out and grab the H of HBr (the electrophile). The H–Br bond breaks, and Br<sup>−</sup> leaves with both electrons. One carbon of the old double bond now holds the new H, and the other is left as a carbocation. In the second step, Br<sup>−</sup> bonds to the carbocation.</p>
+<div class="pr-slot" data-fig="0"></div>
+<p>Since the reaction begins with an electrophile attacking the double bond, it is called <span class="def">electrophilic addition</span>. Hydration of an alkene, adding water with an acid catalyst, works the same way: H<sup>+</sup> adds first, water bonds to the carbocation, and the extra H<sup>+</sup> is lost to give an alcohol.</p></div><!--/prose-->
+<ul>
+        <li><span class="def">Electrophilic Addition</span> – an electrophile attacks the electrons of a double bond, forming a carbocation, which then bonds to a nucleophile.</li>
+      </ul>
+      <div class="t7-fig" id="f-ea"></div>
+
+    </div>
+  </section>
+
+  <div class="part enr" id="p2" data-short="Markovnikov"><div class="pn"><small>Part</small><span>2</span></div><h2>Markovnikov's Rule</h2></div>
+
+  <section class="note enr">
+    <div class="tile"><h2>Markovnikov's Rule</h2></div>
+    <div class="body">
+      <div class="prose"><p>Propene is not symmetric, so HBr could add two ways, giving 1-bromopropane or 2-bromopropane. Almost all of the product is 2-bromopropane. The H adds to the end carbon so that the positive charge lands on the middle carbon, which is bonded to two other carbons and makes a more stable (secondary) carbocation. <b>Markovnikov's rule</b> summarizes this: when HX or H<sub>2</sub>O adds to an alkene, <b>the H goes to the carbon that already has more hydrogens</b>.</p>
+<div class="pr-slot" data-fig="0"></div></div><!--/prose-->
+<ul>
+        <li><span class="kr">Markovnikov's rule: H adds to the double-bond carbon that already has more H; X (or OH) goes to the other carbon.</span></li>
+      </ul>
+      <div class="t7-fig" id="f-mk"></div>
+
+    </div>
+  </section>
+
+  <section class="lab" id="ma">
+    <div class="lab-h"><span class="tag t-anim">Animation</span><h3>Electrophilic Addition Mechanisms</h3></div>
+    <div id="ma-host"></div>
+  </section>
+
+  <section class="lab" id="pp">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Predict the Product (Markovnikov)</h3></div>
+    <div id="pp-host"></div>
+  </section>
+
+  <section class="lab" id="vocab">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
+    <div id="vc-host"></div>
+  </section>
+
+  <div class="part lc" id="lc" data-short="Learning Check"><div class="pn"><small>Check</small><span>✓</span></div><h2>Learning Check</h2></div>
+  <section class="note lc"><div class="body" id="qs"></div></section>
+</main>
+
+
+<script>window.SITE_MODE="gsites";</script>
+<script src="site.js?v=01bcd08006"></script>
+<script>(function(){
+
+const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
+const O=A.ORG; const F=(id,h)=>{ const e=A.$("#"+id); if(e) e.innerHTML=h; };
+A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:8px">${O.structHTML(O.from("CC(Br)C"),{L:30,fs:13})}</div>`;
+F("f-ea",`<div class="rx-eq" style="font-size:19px">CH<sub>2</sub>=CHCH<sub>3</sub> + HBr → CH<sub>3</sub>CHBrCH<sub>3</sub></div>`);
+F("f-mk",O.figRow([["C=CC", "propene"], ["CC(Br)C", "2-bromopropane (major)"], ["BrCCC", "1-bromopropane (minor)"]],{L:36}));
+O.MechDemo(A.$("#ma-host"),{arrows:true,how:"Press Play, or step through the mechanism one stage at a time. Each curved arrow shows where a pair of electrons moves.",list:[{"label": "Propene + HBr", "a": "C=CC", "R": ["HBr"]}, {"label": "Propene + H₂O (acid)", "a": "C=CC", "R": ["H2O", "H2SO4"]}, {"label": "2-Methylpropene + HCl", "a": "C=C(C)C", "R": ["HCl"]}]});
+O.ProductGame(A.$("#pp-host"),{"items": [{"a": "C=CC", "R": ["HBr"]}, {"a": "C=CCC", "R": ["HCl"]}, {"a": "C=C(C)C", "R": ["HBr"]}, {"a": "C=CC", "R": ["H2O", "H2SO4"]}, {"a": "C=CCC", "R": ["H2O", "H2SO4"]}], "how": "Build the major product. Use Markovnikov's rule: the H goes to the double-bond carbon that already has more H."});
+A.VocabCheck(A.$("#vc-host"),[{"s": "An electrophile attacking a double bond leads to electrophilic ___.", "a": "addition"}, {"s": "The rule that H adds to the carbon with more H is ___'s rule.", "a": "Markovnikov"}, {"s": "The positively charged carbon formed in the first step is a ___.", "a": "carbocation"}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "What is the major product when HBr adds to propene?", "choices": ["1-bromopropane", "2-bromopropane", "1,2-dibromopropane", "bromopropene"], "ans": 2, "explain": "Markovnikov: H to the end carbon, Br to the middle."}, {"type": "mc", "stem": "In electrophilic addition, the double bond acts as", "choices": ["an electrophile", "a nucleophile", "a leaving group", "a catalyst"], "ans": 2, "explain": "Its electrons attack the electrophile."}, {"type": "mc", "stem": "Which intermediate forms in the reaction of an alkene with HBr?", "choices": ["a carbocation", "a carbanion", "a free bromine atom", "an ester"], "ans": 1, "explain": "A positive carbon forms after H<sup>+</sup> adds."}, {"type": "mc", "stem": "What is the major product when water adds to propene with an acid catalyst?", "choices": ["1-propanol", "2-propanol", "propanal", "propane"], "ans": 2, "explain": "H to the end carbon, –OH to the middle carbon."}, {"type": "cr", "stem": "Water adds to 1-butene in the presence of an acid catalyst. Using Markovnikov's rule, name the major product and explain your answer.", "parts": ["Product and explanation"], "model": ["2-Butanol. H adds to carbon 1, which already has more H, so the positive charge (and then the –OH) goes to carbon 2, the more stable secondary carbocation."], "noCredit": "1-Butanol."}]);
+
+})();</script>
+<script>AS.U3.addSources("oc-eadd");AS.completion(document.querySelector(".wrap"),"oc-eadd");AS.chrome("oc-eadd");</script>
+</body>
+</html>

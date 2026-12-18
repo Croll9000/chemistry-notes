@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Ethers</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="site.css?v=01bcd08006">
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-t"><span class="eyebrow">Organic Chemistry · Functional Groups</span><h1>Ethers</h1><p>Move the oxygen from the end of the chain into the middle, and the alcohol becomes an ether.</p>
+    <div class="pe-chips"></div></div>
+    <div class="hero-art" id="hero"></div>
+  </section>
+
+  <div class="part" id="p1" data-short="Ethers"><div class="pn"><small>Part</small><span>1</span></div><h2>Ethers</h2></div>
+
+  <section class="note">
+    <div class="tile"><h2>Ethers</h2></div>
+    <div class="body">
+      <div class="prose"><p>An <span class="def">ether</span> has an oxygen atom between two carbon chains, R–O–R′. Ethers are named by naming the two chains on either side of the oxygen as branches (-yl), in alphabetical order, followed by the word "ether." CH<sub>3</sub>OCH<sub>2</sub>CH<sub>3</sub> has a methyl group and an ethyl group, so it is ethyl methyl ether. If both chains are the same, use di-: CH<sub>3</sub>CH<sub>2</sub>OCH<sub>2</sub>CH<sub>3</sub> is diethyl ether.</p>
+<div class="pr-slot" data-fig="0"></div>
+<p>Diethyl ether was one of the first surgical anesthetics. In 1846, a Boston dentist used it to put a patient to sleep for the removal of a neck tumor. Today ethers are used mainly as solvents. A newer naming style names the shorter chain plus -oxy- in front of the longer chain, so ethyl methyl ether is also called methoxyethane.</p>
+<p>An ether has no H on its oxygen, so ether molecules cannot hydrogen bond with each other. Ethers boil far lower than alcohols with the same formula: ethanol boils at 78 °C, but dimethyl ether is a gas.</p></div><!--/prose-->
+<ul>
+        <li><span class="def">Ether</span> – functional group consisting of an oxygen between two hydrocarbon chains (–O–).</li>
+        <li><span class="kr">Name: chain 1 (-yl) + chain 2 (-yl), in alphabetical order, + ether.</span></li>
+        <li>Ethers cannot hydrogen bond with each other, so they boil lower than alcohols.</li>
+      </ul>
+      <div class="t7-fig" id="f-eth"></div>
+
+    </div>
+  </section>
+
+  <section class="lab" id="gf">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Find the Functional Group</h3></div>
+    <div id="gf-host"></div>
+  </section>
+
+  <section class="lab" id="ng">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Name It: Ethers</h3></div>
+    <div id="ng-host"></div>
+  </section>
+
+  <section class="lab" id="dg">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Build It: Ethers</h3></div>
+    <div id="dg-host"></div>
+  </section>
+
+  <section class="lab" id="vocab">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
+    <div id="vc-host"></div>
+  </section>
+
+  <div class="part lc" id="lc" data-short="Learning Check"><div class="pn"><small>Check</small><span>✓</span></div><h2>Learning Check</h2></div>
+  <section class="note lc"><div class="body" id="qs"></div></section>
+</main>
+
+
+<script>window.SITE_MODE="gsites";</script>
+<script src="site.js?v=01bcd08006"></script>
+<script>(function(){
+
+const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
+const O=A.ORG; const F=(id,h)=>{ const e=A.$("#"+id); if(e) e.innerHTML=h; };
+A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:8px">${O.structHTML(O.from("CCOCC"),{L:30,fs:13})}</div>`;
+F("f-eth",O.figRow([["COCC", "ethyl methyl ether"], ["CCOCC", "diethyl ether"], ["CCCOC", "methyl propyl ether", "skel"]],{L:38}));
+O.GroupGame(A.$("#gf-host"),{pool:"fg1",choices:["halide","alcohol","ether"]});
+O.NameGame(A.$("#ng-host"),{pools:["ether"]});
+O.DrawGame(A.$("#dg-host"),{pools:["ether"],n:10});
+A.VocabCheck(A.$("#vc-host"),[{"s": "An oxygen between two carbon chains is found in an ___.", "a": "ether"}, {"s": "In an ether name, the two chains are listed in ___ order.", "a": "alphabetical"}, {"s": "Two identical chains on an ether use the prefix ___.", "a": "di-"}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which compound is an ether?", "choices": ["CH<sub>3</sub>OH", "CH<sub>3</sub>COOH", "CH<sub>3</sub>OCH<sub>3</sub>", "CH<sub>3</sub>COOCH<sub>3</sub>"], "ans": 3, "explain": "An O between two carbons, no C=O."}, {"type": "mc", "stem": "What is the name of CH<sub>3</sub>OCH<sub>2</sub>CH<sub>3</sub>?", "choices": ["diethyl ether", "dimethyl ether", "ethyl methyl ether", "methyl propyl ether"], "ans": 3, "explain": "One methyl and one ethyl, in alphabetical order."}, {"type": "mc", "stem": "What is the name of CH<sub>3</sub>CH<sub>2</sub>OCH<sub>2</sub>CH<sub>3</sub>?", "choices": ["diethyl ether", "ethyl methyl ether", "butanol", "dipropyl ether"], "ans": 1, "explain": "Two ethyl groups."}, {"type": "mc", "stem": "In an ether, the oxygen atom is bonded to", "choices": ["one carbon and one hydrogen", "two carbon atoms", "a carbon by a double bond", "a nitrogen atom"], "ans": 2, "explain": "R–O–R′."}, {"type": "cr", "stem": "Write the name of CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>OCH<sub>3</sub>, and explain how you decided the order of the two chain names.", "parts": ["Name and explanation"], "model": ["Methyl propyl ether. The chains are a 1-carbon methyl and a 3-carbon propyl; they are listed in alphabetical order, and m comes before p."], "noCredit": "Propyl methyl ether, or naming it as a butanol."}]);
+
+})();</script>
+<script>AS.U3.addSources("oc-ethers");AS.completion(document.querySelector(".wrap"),"oc-ethers");AS.chrome("oc-ethers");</script>
+</body>
+</html>
