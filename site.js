@@ -91,6 +91,7 @@ A.UNIT5 = [
   {slug:"r-conservation", title:"Conservation Laws", short:"Conservation Laws", sites:"conservation-laws", sname:"Conservation Laws"},
   {slug:"r-balancing", title:"Balancing Chemical Equations", short:"Balancing Equations", sites:"balancing-equations", sname:"Balancing Equations"},
   {slug:"r-systems", title:"Systems, Surroundings & Energy", short:"Systems & Energy", sites:"systems-and-surroundings", sname:"Systems and Surroundings"},
+  {slug:"r-bonds", title:"Breaking and Forming Bonds", short:"Breaking & Forming Bonds", sites:"breaking-and-forming-bonds", sname:"Breaking and Forming Bonds"},
   {slug:"r-types", title:"Types of Chemical Reactions", short:"Types of Reactions", sites:"types-of-reactions", sname:"Types of Reactions"},
   {slug:"r-predict-sd", title:"Predicting Synthesis & Decomposition", short:"Predicting Synthesis & Decomposition", sites:"predicting-synthesis-and-decomposition", sname:"Predicting Synthesis and Decomposition"},
   {slug:"r-predict-sd2", title:"Advanced Synthesis and Decomposition Reactions", short:"Advanced Synthesis & Decomposition", sites:"advanced-synthesis-and-decomposition-reactions", sname:"Advanced Synthesis and Decomposition Reactions", enr:true},
@@ -99,7 +100,7 @@ A.UNIT5 = [
   {slug:"r-predict-comb", title:"Predicting Combustion Reactions", short:"Predicting Combustion", sites:"predicting-combustion", sname:"Predicting Combustion"},
   {slug:"r-practice", title:"Unit Practice", short:"Unit Practice", sites:"practice", sname:"Practice"}
 ];
-Object.assign(A.SECTIONS,{"r-reactions":"RXNS","r-conservation":"CONS","r-balancing":"BALN","r-systems":"SYST","r-types":"TYPE","r-predict-sd":"PRSD","r-predict-rep":"PRRP","r-predict-comb":"PRCB"});
+Object.assign(A.SECTIONS,{"r-reactions":"RXNS","r-conservation":"CONS","r-balancing":"BALN","r-systems":"SYST","r-bonds":"BRKF","r-types":"TYPE","r-predict-sd":"PRSD","r-predict-rep":"PRRP","r-predict-comb":"PRCB"});
 A.UNIT6 = [
   {slug:"s-moles", title:"The Mole", short:"The Mole", sites:"the-mole", sname:"The Mole"},
   {slug:"s-molarmass", title:"Molar Mass", short:"Molar Mass", sites:"molar-mass", sname:"Molar Mass"},
@@ -6529,7 +6530,7 @@ B.DissolveLab=function(host){
     let s=`<rect width="640" height="250" fill="#fff"/>`+B.lensSVG(160,120,96,z1,"").replace(/<line[^>]*stroke-width="12"[^>]*\/>/,"")+B.lensSVG(480,120,96,z2,"").replace(/<line[^>]*stroke-width="12"[^>]*\/>/,"");
     s+=`<text x="160" y="14" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="800">Solute: ${S.lab}</text><text x="480" y="14" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="800">Solvent: ${V.lab}</text>`+note(160,S.type)+note(480,V.type);
     look.innerHTML=s; }
-  function draw(now){ if(!host.isConnected) return; lookDraw(now/1000); const S=B.SOLUTES[su], V=B.SOLVENTS[sv], u=mixed?Math.min(1,(now-mixed)/4200):0, d=dis(); let s=`<rect width="640" height="300" fill="#fff"/>`;
+  function draw(now){ if(!host.isConnected) return; lookDraw(now/1000); const S=B.SOLUTES[su], V=B.SOLVENTS[sv], u=mixed?Math.min(1,(now-mixed)/(A.SOLV&&sv==="water"&&dis()?9500:4200)):0, d=dis(); let s=`<rect width="640" height="300" fill="#fff"/>`;
     /* beaker (glass with a lip, rounded bottom, graduations and a highlight), then the solute going in */
     s+=beakerArt(now,S,V,u,d);
     s+=`<text x="140" y="276" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="800">${S.lab} + ${V.lab}</text>`;
@@ -6559,6 +6560,7 @@ B.DissolveLab=function(host){
         cand.sort((a,b)=>a[1]-b[1]).slice(0,su==="nacl"?3:2).forEach(([at,dd])=>{ if(dd<46){ const ux=(at.x-sx)/dd, uy=(at.y-sy)/dd; z+=B.imfLine(sx+ux*(rr+1),sy+uy*(rr+1),at.x-ux*(at.r+1),at.y-uy*(at.r+1),ty,{k:.8}); } }); });
       SA.forEach(m=>z+=B.atomsDraw(m,{text:false}));
       sol.forEach(([x,y],i)=>z+=soluteG(su,x,y,i)); }
+    if(mixed&&d&&sv==="water"&&A.SOLV&&(su==="nacl"||su==="sugar")) z=A.SOLV.labZoom(su,(now-mixed)/1000);
     s+=`<path d="M220 160L340 150" stroke="#2c3438" stroke-width="1.3" stroke-dasharray="4 3"/>`+B.lensSVG(450,150,104,z,"").replace(/<line[^>]*stroke-width="12"[^>]*\/>/,"");
     s+=`<text x="450" y="290" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="700" fill="#5f6b72">${!mixed?"before mixing":d?(u<1?(su==="nacl"?"dissolving: water molecules pull the ions away from the solid":"dissolving: solute particles move in among the solvent molecules"):(su==="nacl"?"dissolved: each ion is surrounded by water molecules":"dissolved: solute particles spread out among the solvent")):"does not dissolve: the solute stays together"}</text>`;
     svg.innerHTML=s; requestAnimationFrame(draw); }
@@ -7792,7 +7794,7 @@ R.energyScene=(kind)=>{ const W=300, H=250; let s=`<svg viewBox="0 0 ${W} ${H}" 
     s+=T(cx+40,by-40,"system",{fs:11,c:"#5f6b72",a:"start"})+T(cx,16,"Heat and light are RELEASED",{fs:13.5,w:800,c:"#c40000"})+T(cx,31,"from the system to the surroundings",{fs:12,w:600,c:"#5f6b72"});
     s+=T(52,by-6,"CH₄ + O₂ burning",{fs:11.5,w:700,a:"middle",c:"#1b2328"}); }
   else { const cx=150, by=H-24; s+=burner(cx,by)+flame(cx,by-96,38,16);
-    s+=`<path d="M${cx-14} ${by-168}V${by-112}a14 14 0 0 0 28 0V${by-168}" fill="#f6fbfd" stroke="#1b2328" stroke-width="2.5"/><path d="M${cx-12} ${by-124}H${cx+12}V${by-112}a12 12 0 0 1 -24 0z" fill="#ffffff" stroke="#c9b48a" stroke-width="1.2"/>${[0,1,2,3,4,5].map(i=>`<circle cx="${cx-8+((i*7)%17)}" cy="${by-118+((i*5)%10)}" r="2" fill="#d8d0c0"/>`).join("")}<path d="M${cx-18} ${by-168}h36" stroke="#1b2328" stroke-width="3" stroke-linecap="round"/>`;
+    s+=`<path d="M${cx-14} ${by-168}V${by-112}a14 14 0 0 0 28 0V${by-168}" fill="#f6fbfd" stroke="#1b2328" stroke-width="2.5"/><path d="M${cx-12} ${by-116}V${by-112}a12 12 0 0 0 24 0V${by-116}Q${cx} ${by-132} ${cx-12} ${by-116}Z" fill="#ffffff" stroke="#c9b48a" stroke-width="1.2"/>${[0,1,2,3,4,5].map(i=>`<circle cx="${cx-8+((i*7)%17)}" cy="${by-118+((i*5)%10)}" r="2" fill="#d8d0c0"/>`).join("")}<path d="M${cx-18} ${by-168}h36" stroke="#1b2328" stroke-width="3" stroke-linecap="round"/>`;
     s+=`<ellipse cx="${cx}" cy="${by-114}" rx="30" ry="24" fill="none" stroke="#5f6b72" stroke-width="1.6" stroke-dasharray="6 4"/>`;
     s+=wavy(cx-96,by-130,cx-36,by-116,"#E00000")+wavy(cx+96,by-130,cx+36,by-116,"#E00000")+wavy(cx-70,by-74,cx-30,by-96,"#E00000")+wavy(cx+70,by-74,cx+30,by-96,"#E00000")+wavy(cx,by-58,cx,by-86,"#E00000",2.2);
     s+=T(cx+20,by-150,"CaCO₃(s)",{fs:11.5,w:700,a:"start"})+T(cx-34,by-146,"system",{fs:11,c:"#5f6b72",a:"end"})+T(cx,20,"Heat is ABSORBED",{fs:13.5,w:800,c:"#005ea3"})+T(cx,36,"by the system from the surroundings",{fs:12,w:600,c:"#5f6b72"}); }
@@ -16104,7 +16106,7 @@ Z.figLike=()=>{ let s=""; const W=700,H=270;
     const lt=top+48; const solv=kind.solv;
     if(kind.layer){ o+=`<path d="M${x+2} ${lt}H${x+w-2}V${top+h-25}a23 23 0 0 1 -46 0z" fill="${kind.c1}"/>`; }
     else o+=`<path d="M${x+2} ${lt}H${x+w-2}V${top+h-25}a23 23 0 0 1 -46 0z" fill="${kind.c1}"/>`;
-    if(kind.solid) o+=`<path d="M${x+10} ${top+h-6}q15 -14 30 0z" fill="${kind.solid}" stroke="${INK}" stroke-width="1"/>`;
+    if(kind.solid) o+=`<path d="M${x+2} ${top+h-23}V${top+h-25}a23 23 0 0 0 46 0V${top+h-23}Q${x+25} ${top+h-45} ${x+2} ${top+h-23}Z" fill="${kind.solid}" stroke="${INK}" stroke-width="1"/>`;
     o+=`<path d="M${x+8} ${top+10}V${top+h-34}" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".55"/><path d="M${x-4} ${top-3}Q${x-1} ${top-2} ${x} ${top+3}V${top+h-25}a25 25 0 0 0 50 0V${top+3}Q${x+51} ${top-2} ${x+54} ${top-3}" fill="none" stroke="#3f4a50" stroke-width="2.4"/>`;
     o+=t(x+25,top+h+26,lab1,{fs:13,c:INK,w:800})+t(x+25,top+h+44,lab2,{fs:12,c:kind.ok?GREEN:RED,w:700});
     return o; };
@@ -16591,7 +16593,7 @@ const SS=[["10. g of sugar dissolved in 150. g of water","sugar","water"],["Salt
 /* a test tube after mixing: "aq" clear with ions, "s" solid settled, "no" unknown */
 Z.tubeSVG=k=>{ const rnd=T.rng(k.length*7); let g=`<path d="M40 14v96a22 22 0 0 0 44 0V14" fill="#fff" stroke="#1b2328" stroke-width="2.4"/><path d="M42 48v62a20 20 0 0 0 40 0V48z" fill="#dcecf7"/>`;
   if(k==="aq") for(let i=0;i<10;i++) g+=`<circle cx="${(50+rnd()*24).toFixed(1)}" cy="${(56+rnd()*62).toFixed(1)}" r="3.2" fill="${i%2?"#8e44ad":"#F28C28"}" stroke="#1b2328" stroke-width=".8"/>`;
-  if(k==="s"){ g+=`<path d="M44 118a18 14 0 0 0 36 0c0-8-8-12-18-12s-18 4-18 12z" fill="#f4f1e4" stroke="#8a979c"/>`; for(let i=0;i<14;i++) g+=`<rect x="${(48+rnd()*26).toFixed(1)}" y="${(108+rnd()*14).toFixed(1)}" width="4" height="4" fill="#fff" stroke="#8a979c" stroke-width=".6"/>`; }
+  if(k==="s"){ g+=`<path d="M42 112V110a20 20 0 0 0 40 0V112Q62 92 42 112Z" fill="#f4f1e4" stroke="#8a979c" stroke-width="1.2"/>`; [[50,118],[58,111],[66,113],[73,118],[55,123],[64,124],[61,104]].forEach(([x,y])=>g+=`<rect x="${x-2}" y="${y-2}" width="4" height="4" fill="#fff" stroke="#8a979c" stroke-width=".6"/>`); }
   if(k==="no") g+=`<text x="62" y="92" text-anchor="middle" font-size="26" font-weight="800" fill="#8a979c">?</text>`;
   const lab={aq:"dissolves: ions spread through the water",s:"does not dissolve: a solid settles",no:"the table does not say"}[k];
   return `<div style="display:flex;align-items:center;gap:10px;justify-content:center">${T.svg(124,140,g,lab,{bg:false})}<b style="font-size:14px">${lab}</b></div>`; };
@@ -17681,6 +17683,7 @@ E.IonEq=function(host,o={}){ const mode=o.mode||"sol", W=360,H=300, rnd=T.rng(21
   function syncIons(){ const want={[cation]:Math.round(nCat()),[anion]:Math.round(nAn())}; if(!CM){ want.Na2=spec.Na; want.NO3=spec.NO3; }
     for(const k in want){ let cur=P.filter(q=>q.k===k); while(cur.length<want[k]){ spawn(k,(k===cation||k===anion)?pileTop():null); cur=P.filter(q=>q.k===k); if(k===cation) fl.push({x:pileTop()[0],y:pileTop()[1],t:.45,c:"43,108,176"}); }
       while(cur.length>want[k]){ const pt=pileTop(); cur.sort((a,b)=>Math.hypot(b.x-pt[0],b.y-pt[1])-Math.hypot(a.x-pt[0],a.y-pt[1])); const q=cur.pop(); P.splice(P.indexOf(q),1); if(k===cation) fl.push({x:pt[0],y:pt[1],t:.45,c:"242,183,5"}); } } }
+  host._iem={get d(){return d;},get V(){return V;},get S(){return S;},get t(){return t;},cm:CM};
   function reset(){ d=d0; S=S0; V=1; addC=0; addA=0; spec={Na:0,NO3:0}; t=0; hist=[]; marks=[]; P=[]; fl=[]; phase=CM?"approach":"eq"; pend=null; seen.clear(); syncIons();
     msg(CM?`<b>Dissolving</b><span>At first the solution is unsaturated: the solid dissolves faster than ions return to the crystal.</span>`:`<b>At equilibrium</b><span>The solution is saturated. Ions leave and rejoin the solid at equal rates.</span>`); if(!CM) $q(host,"st").querySelectorAll("button").forEach(x=>{ x.disabled=false; x.setAttribute("aria-pressed","false"); }); }
   function msg(h){ $q(host,"msg").innerHTML=h; }
@@ -19198,7 +19201,7 @@ const U={
  u2:["unit-2-atomic-structure",{"overview":"the-atom/atom-overview","history":"the-atom/history-of-the-atom","counting":"the-atom/subatomic-particles","coulomb":"the-atom/electric-charge-and-coulombs-law","ions":"the-atom/ions","isotopes":"the-atom/isotopes","avgmass":"the-atom/isotopes/average-atomic-mass","avgmass-ms":"the-atom/isotopes/mass-spectroscopy","bohr":"electrons/bohr-model","lewis":"electrons/lewis-dot-diagrams","valence":"electrons/valence-electrons","light":"light/light-waves","excited":"light/ground-and-excited-states","spectra":"light/emission-spectra","orb-1-shells":"the-modern-model/orbitals","orb-2-aufbau":"the-modern-model/aufbau-principle","orb-3-pauli-hund":"the-modern-model/pauli-and-hund","orb-4-diagrams":"the-modern-model/orbital-diagrams","orb-5-notation":"the-modern-model/orbital-notation","orb-6-exceptions":"the-modern-model/exceptions","orb-q-quantum":"the-modern-model/quantum-numbers","practice":"practice"}],
  u3:["unit-3-periodic-table",{"p-building":"the-periodic-table/building-the-periodic-table","p-organize":"the-periodic-table/groups-and-periods","p-metals":"the-periodic-table/metals-nonmetals-and-metalloids","p-families":"the-periodic-table/families-of-the-periodic-table","p-forces":"periodic-trends/what-causes-the-trends","p-radius":"periodic-trends/atomic-radius","p-ionic":"periodic-trends/ionic-radius","p-ionization":"periodic-trends/ionization-energy","p-iedips":"periodic-trends/ionization-energy/advanced-ionization-energy-patterns","p-electroneg":"periodic-trends/electronegativity","p-practice":"practice"}],
  u4:["unit-4-chemical-bonding",{"b-bonds":"chemical-bonds","b-ionic":"ionic-bonding/ionic-bonding","b-ionprops":"ionic-bonding/properties-of-ionic-compounds","b-ionname":"ionic-bonding/ionic-formulas-and-naming","b-poly":"ionic-bonding/polyatomic-ions","b-covalent":"covalent-bonding/covalent-bonding","b-lewis":"covalent-bonding/lewis-structures","b-lewis-adv":"covalent-bonding/lewis-structures/advanced-lewis-structures","b-geometry":"covalent-bonding/molecular-geometry","b-network":"covalent-bonding/molecular-and-network-solids","b-covname":"covalent-bonding/covalent-formulas-and-naming","b-naming":"covalent-bonding/ionic-or-covalent-naming","b-metallic":"metallic-bonding","b-bondpol":"polarity/bond-polarity","b-molpol":"polarity/molecular-polarity","b-strength":"polarity/bond-strength","b-imf":"intermolecular-forces/intermolecular-forces","b-imfprops":"intermolecular-forces/intermolecular-forces-and-properties","b-compare":"intermolecular-forces/comparing-substances","b-practice":"practice"}],
- u5:["unit-5-chemical-reactions",{"r-reactions":"chemical-equations/chemical-reactions-and-equations","r-conservation":"chemical-equations/conservation-laws","r-balancing":"chemical-equations/balancing-equations","r-systems":"chemical-equations/systems-and-surroundings","r-types":"types-of-chemical-reactions/types-of-reactions","r-predict-sd":"types-of-chemical-reactions/predicting-synthesis-and-decomposition-reactions","r-predict-sd2":"types-of-chemical-reactions/predicting-synthesis-and-decomposition-reactions/advanced-synthesis-and-decomposition-reactions","r-predict-rep":"types-of-chemical-reactions/predicting-replacement-reactions","r-soltable":"types-of-chemical-reactions/predicting-replacement-reactions/advanced-double-replacement-reactions","r-predict-comb":"types-of-chemical-reactions/predicting-combustion-reactions","r-practice":"practice"}],
+ u5:["unit-5-chemical-reactions",{"r-reactions":"chemical-equations/chemical-reactions-and-equations","r-conservation":"chemical-equations/conservation-laws","r-balancing":"chemical-equations/balancing-equations","r-systems":"chemical-equations/systems-and-surroundings","r-bonds":"chemical-equations/breaking-and-forming-bonds","r-types":"types-of-chemical-reactions/types-of-reactions","r-predict-sd":"types-of-chemical-reactions/predicting-synthesis-and-decomposition-reactions","r-predict-sd2":"types-of-chemical-reactions/predicting-synthesis-and-decomposition-reactions/advanced-synthesis-and-decomposition-reactions","r-predict-rep":"types-of-chemical-reactions/predicting-replacement-reactions","r-soltable":"types-of-chemical-reactions/predicting-replacement-reactions/advanced-double-replacement-reactions","r-predict-comb":"types-of-chemical-reactions/predicting-combustion-reactions","r-practice":"practice"}],
  u6:["unit-6-stoichiometry",{"s-moles":"moles/the-mole","s-molarmass":"moles/molar-mass","s-molvolume":"moles/molar-volume","s-ratios":"moles/mole-ratios","s-multistep":"moles/multistep-conversions","s-percent":"chemical-formulas/percent-composition-and-hydrates","s-empirical":"chemical-formulas/empirical-and-molecular-formulas","s-pct-empirical":"chemical-formulas/empirical-and-molecular-formulas/converting-percent-composition-to-empirical-formulas","s-limiting":"limiting-reagents-and-percent-yield/limiting-reagents","s-yield":"limiting-reagents-and-percent-yield/percent-yield","s-practice":"practice"}],
  u7:["unit-7-thermochemistry",{"t-energy":"energy-and-heat/energy","t-heat":"energy-and-heat/heat","t-temp":"energy-and-heat/temperature","t-phases":"phases-of-matter/phases-of-matter","t-diagrams":"phases-of-matter/phase-diagrams","t-curves":"phases-of-matter/heating-and-cooling-curves","t-calc":"heat-calculations/heat-during-temperature-changes","t-calcpc":"heat-calculations/heat-during-phase-changes","t-calcsolve":"heat-calculations/solving-heat-problems","t-calorimetry":"heat-calculations/calorimetry","t-enthalpy":"heats-of-reaction/bond-energy-and-heats-of-reaction","t-hess":"heats-of-reaction/hesss-law","t-practice":"practice"}],
  u8:["unit-8-gas-laws",{"g-variables":"describing-gases/describing-gases","g-pressure":"describing-gases/pressure","g-kmt":"describing-gases/kinetic-molecular-theory","g-boyle":"gas-laws/boyles-law","g-charles":"gas-laws/charless-law","g-gaylussac":"gas-laws/gay-lussacs-law","g-combined":"gas-laws/combined-gas-law","g-avogadro":"gas-laws/avogadros-law","g-ideal":"gas-laws/ideal-gas-law","g-maxwell":"particles-in-motion/maxwell-boltzmann-distribution","g-vapor":"particles-in-motion/vapor-pressure","g-graham":"particles-in-motion/grahams-law-of-effusion","g-dalton":"particles-in-motion/daltons-law-of-partial-pressures","g-practice":"practice"}],
@@ -29603,18 +29606,21 @@ O.MechDemo=function(host,o){ const L=o.list; let i=0, player=null;
 const INK="#1b2328", GRAY="#5f6b72", HOT="#e0502a", COLD="#3b82c4";
 const PK={exo:{name:"Hot pack: CaCl₂ dissolving",salt:"CaCl₂",ions:[["Ca²⁺","#8e44ad",7.5,1,1],["Cl⁻","#F28C28",9.5,2,-1]],target:42},
           endo:{name:"Cold pack: NH₄NO₃ dissolving",salt:"NH₄NO₃",ions:[["NH₄⁺","#4f8fd6",8.5,1,1],["NO₃⁻","#2e9e5b",9.5,1,-1]],target:6}};
-TH.SysSurr=function(host){ const W=720,H=310, ZX=580, ZY=[84,232], ZR=70; let mode="exo", st="ready", sq=0, hold=false, f=0, Ts=22, t=0;
+TH.SysSurr=function(host){ const W=760,H=336, ZX=650, ZY=[104,270], ZRS=[100,62]; let ZR=ZRS[1]; let mode="exo", st="ready", sq=0, hold=false, f=0, Ts=22, t=0;
   host.innerHTML=`<div class="lab-b"><p class="how">The <b>system</b> is the chemicals inside the pack; the <b>surroundings</b> are your hand, the air and everything else. Choose a pack, then <b>squeeze the pack</b> (press and hold on it) to break the inner pouch of water. Watch the particles in both zooms and the thermometer in the surroundings.</p>
    <div class="controls"><div class="seg" data-r="m"><button type="button" aria-pressed="true" data-v="exo">${PK.exo.name}</button><button type="button" aria-pressed="false" data-v="endo">${PK.endo.name}</button></div>
    <span class="mo-hold"><button type="button" class="btn" data-r="sq">Squeeze the pack</button><span class="mo-prog"><i data-r="pg"></i></span></span><button type="button" class="btn ghost sm" data-r="rs">New pack</button></div>
    <div data-r="cv" class="mo-stage"></div><div class="g8-row" style="margin-top:8px"><div class="t7-card" data-r="msg" style="flex:1 1 420px;max-width:none"></div><div class="k10-key" data-r="key"></div></div></div>`;
   const $=k=>host.querySelector(`[data-r="${k}"]`); const {cv,c}=MO.canvas($("cv"),W,H,"A hand holding a pack, with zoomed views of the particles inside the pack and in the hand");
+  const SV=A.SOLV; let ov=null; if(SV){ const box=document.createElement("div"); box.style.cssText=`position:relative;max-width:${W}px;margin:0 auto`; cv.parentNode.insertBefore(box,cv); box.appendChild(cv);
+    const Z=ZRS[0]; ov=document.createElementNS("http://www.w3.org/2000/svg","svg"); ov.setAttribute("viewBox",`0 0 ${2*Z} ${2*Z}`); ov.setAttribute("aria-hidden","true");
+    ov.style.cssText=`position:absolute;left:${((ZX-Z)/W*100).toFixed(3)}%;top:${((ZY[0]-Z)/H*100).toFixed(3)}%;width:${(2*Z/W*100).toFixed(3)}%;height:auto;pointer-events:none`; box.appendChild(ov); }
   const rnd=T.rng(12); let lat=[], free=[], wat=[], sparks=[], hand=[];
   function build(){ const P=PK[mode]; lat=[]; free=[]; sparks=[]; const seq=[]; P.ions.forEach((io,i)=>{ for(let k=0;k<io[3];k++) seq.push(i); });
     for(let r=0;r<3;r++) for(let q=0;q<8;q++){ const i=seq[(q+r)%seq.length]; lat.push({i,x:ZX-56+q*16,y:ZY[0]+46-r*15,gone:false}); }
     wat=[...Array(8)].map(()=>({x:ZX-60+rnd()*120,y:ZY[0]-60+rnd()*80,a:rnd()*6.28,vx:(rnd()-.5)*30,vy:(rnd()-.5)*30,w:(rnd()-.5)*2}));
-    hand=[...Array(26)].map((_,k)=>({hx:ZX-56+(k%7)*18.5+(Math.floor(k/7)%2)*9,hy:ZY[1]-44+Math.floor(k/7)*24,a:rnd()*6.28,b:rnd()*6.28})); }
-  function reset(){ st="ready"; sq=0; f=0; Ts=22; t=0; build(); msg(); }
+    hand=[...Array(26)].map((_,k)=>({hx:ZX-56+(k%7)*18.5+(Math.floor(k/7)%2)*9,hy:ZY[1]-40+Math.floor(k/7)*24,a:rnd()*6.28,b:rnd()*6.28})); }
+  function reset(){ st="ready"; sq=0; f=0; Ts=22; t=0; build(); ksc=null; msg(); }
   function msg(){ const exo=mode==="exo", d=Ts-22;
     $("msg").innerHTML= st==="ready"?`<b>Ready</b><span>The system and the surroundings start at 22.0 °C. The salt and the water are kept apart by the inner pouch.</span>`
       : `<b>${exo?"Exothermic":"Endothermic"}</b><span>Heat flows ${exo?"<b>out of the system into the surroundings</b>":"<b>from the surroundings into the system</b>"}, so the surroundings get ${exo?"warmer":"colder"}.</span><span>ΔH of the system is ${exo?"<b>negative</b> (it lost energy)":"<b>positive</b> (it gained energy)"}.</span><span class="muted">In the hand, the particles move ${exo?"faster":"more slowly"}: a ${exo?"higher":"lower"} temperature means a ${exo?"higher":"lower"} average kinetic energy.</span>`;
@@ -29647,8 +29653,8 @@ TH.SysSurr=function(host){ const W=720,H=310, ZX=580, ZY=[84,232], ZR=70; let mo
     const strength=Math.min(1,(st==="done"?0.35:1)*Math.abs(Ts-22)/6+.25);
     pts.forEach(([x,y,dx,dy],i)=>{ const ph=(t*.8+i*.21)%1, d=exo?ph:1-ph, ax=x+dx*(6+d*26), ay=y+dy*(6+d*26), op=Math.sin(ph*Math.PI)*strength; c.save(); c.globalAlpha=op; c.strokeStyle=col; c.fillStyle=col; c.lineWidth=4; c.lineCap="round";
       const ux=exo?dx:-dx, uy=exo?dy:-dy; c.beginPath(); c.moveTo(ax-ux*12,ay-uy*12); c.lineTo(ax+ux*4,ay+uy*4); c.stroke(); c.beginPath(); c.moveTo(ax+ux*12,ay+uy*12); c.lineTo(ax+ux*2-uy*7,ay+uy*2+ux*7); c.lineTo(ax+ux*2+uy*7,ay+uy*2-ux*7); c.fill(); c.restore(); }); }
-  function zoomFrame(i,title,sub){ const cx=ZX, cy=ZY[i]; c.strokeStyle=INK; c.lineWidth=3; c.beginPath(); c.arc(cx,cy,ZR,0,7); c.stroke(); MO.txt(c,cx-ZR-12,cy-10,title,{fs:12.5,a:"end"}); MO.txt(c,cx-ZR-12,cy+8,sub,{fs:10.5,w:600,c:GRAY,a:"end"}); }
-  function zoomSys(dt){ const P=PK[mode], cx=ZX, cy=ZY[0]; c.save(); c.beginPath(); c.arc(cx,cy,ZR,0,7); c.clip(); c.fillStyle=st==="ready"?"#fbfcfd":"#e3f0fa"; c.fillRect(cx-ZR,cy-ZR,2*ZR,2*ZR);
+  function zoomFrame(i,title,sub){ const cx=ZX, cy=ZY[i]; ZR=ZRS[i]; c.strokeStyle=INK; c.lineWidth=3; c.beginPath(); c.arc(cx,cy,ZR,0,7); c.stroke(); MO.txt(c,cx-ZR-12,cy-10,title,{fs:12.5,a:"end"}); MO.txt(c,cx-ZR-12,cy+8,sub,{fs:10.5,w:600,c:GRAY,a:"end"}); }
+  function zoomSys(dt){ if(ov) return zoomSysK(dt); ZR=ZRS[0]; const P=PK[mode], cx=ZX, cy=ZY[0]; c.save(); c.beginPath(); c.arc(cx,cy,ZR,0,7); c.clip(); c.fillStyle=st==="ready"?"#fbfcfd":"#e3f0fa"; c.fillRect(cx-ZR,cy-ZR,2*ZR,2*ZR);
     if(st==="ready"){ lat.forEach(L=>{ const io=P.ions[L.i]; MO.dot(c,L.x,L.y,io[2]*.8,io[1],INK,1); }); MO.txt(c,cx,cy-30,"solid salt only: no water reaches it",{fs:10,w:600,c:GRAY}); c.restore(); return; }
     /* water */ wat.forEach(w=>{ if(!w.on){ w.x+=w.vx*dt; w.y+=w.vy*dt; w.a+=w.w*dt; if(w.x<cx-ZR+8||w.x>cx+ZR-8) w.vx*=-1; if(w.y<cy-ZR+8||w.y>cy+26) w.vy*=-1; } });
     /* dissolve events */ if(st==="go"&&free.length<6&&Math.random()<dt*1.1){ const cand=lat.filter(L=>!L.gone&&!lat.some(M=>!M.gone&&Math.abs(M.x-L.x)<2&&M.y<L.y-2)); if(cand.length){ const L=cand[Math.floor(Math.random()*cand.length)]; L.gone=true; free.push({i:L.i,x:L.x,y:L.y,vx:(Math.random()-.5)*14,vy:-16-Math.random()*8,a:Math.random()*6.28,t:0}); sparks.push({x:L.x,y:L.y,t:0}); } }
@@ -29661,18 +29667,37 @@ TH.SysSurr=function(host){ const W=720,H=310, ZX=580, ZY=[84,232], ZR=70; let mo
     free=free.filter(q=>q.t<6);
     sparks.forEach(s=>{ s.t+=dt; const exo=mode==="exo", d=exo?s.t*40:(1-s.t)*40, op=Math.sin(Math.min(1,s.t)*Math.PI); c.save(); c.globalAlpha=op; c.strokeStyle=exo?HOT:COLD; c.lineWidth=2.2; c.beginPath(); for(let k=0;k<=12;k++){ const x=s.x+(k-6)*2.2, y=s.y-8-d*.4+Math.sin(k*1.2+s.t*8)*3; k?c.lineTo(x,y):c.moveTo(x,y); } c.stroke(); c.restore(); });
     sparks=sparks.filter(s=>s.t<1); c.restore(); }
+  /* KI-style system zoom (A.SOLV): one ion at a time leaves the crystal with its water shell; a small heat squiggle
+     leaves the spot (hot pack) or comes into it (cold pack). Old ions drift out of view so the picture never crowds. */
+  let ksc=null, kgap=0, kmode=null, kspark=[], kid="pz"+Math.random().toString(36).slice(2,7);
+  const KIND={exo:[["ca",{r:12,R:33,lab:"Ca²⁺",fill:"#8e44ad",cat:1}],["cl",null]],endo:[["nh4",{r:12,R:33,lab:"NH₄⁺",fill:"#4f8fd6",cat:1}],["no3",{r:14,R:37,lab:"NO₃⁻",fill:"#2e9e5b",cat:0}]]};
+  function kbuild(){ const B=A.U4; KIND[mode].forEach(([k,d])=>{ if(d&&!SV.TY[k]) SV.TY[k]={r:d.r,R:d.R,n:4,mode:d.cat?"cat":"an",line:"id",d:(x,y,r)=>B.ion(x,y,!!d.cat,{r,lab:d.lab,fill:d.fill,tc:"#fff"})}; });
+    const Z=ZRS[0], K=.62, sp=27*K, pat=mode==="exo"?[["cl","ca","cl","cl","ca"],["ca","cl","cl","ca","cl"]]:[["nh4","no3","nh4","no3","nh4"],["no3","nh4","no3","nh4","no3"]];
+    const sites=[]; for(let r=0;r<2;r++) for(let q=0;q<5;q++) sites.push({x:Z-2*sp+q*sp,y:2*Z-26-r*sp,k:pat[r][q]});
+    ksc=SV.Scene({sites,slots:[[50,86],[150,86],[100,46]],k:K,ws:.68,dur:2.4,gap:sp,maxGo:1,cc:[Z,2*Z]}); kmode=mode; kgap=.3; kspark=[]; }
+  function zoomSysK(dt){ const Z=ZRS[0], exo=mode==="exo"; if(!ksc||kmode!==mode) kbuild();
+    if(st!=="ready"){ kgap-=dt; const left=ksc.count("solid")+ksc.count("go");
+      if(kgap<=0&&left>0){ if(!ksc.SL.some(q=>!q.p)){ const old=ksc.P.filter(p=>p.st==="free").sort((a,b)=>(a.t0||0)-(b.t0||0))[0]; if(old) ksc.away(old,old.x<Z?-26:26); }
+        const p=ksc.release(); if(p){ p.t0=t; kspark.push({x:p.sx,y:p.sy-6,t:0}); kgap=1.05; } else kgap=.25; }
+      ksc.update(dt); }
+    const sq2=s=>{ s.t+=dt; const d=exo?s.t*34:(1-s.t)*34, op=Math.sin(Math.min(1,s.t)*Math.PI); let pth=""; for(let k=0;k<=12;k++){ const x=s.x+(k-6)*2.4, y=s.y-10-d*.5+Math.sin(k*1.2+s.t*8)*3.2; pth+=(k?"L":"M")+x.toFixed(1)+" "+y.toFixed(1); }
+      return `<path d="${pth}" fill="none" stroke="${exo?HOT:COLD}" stroke-width="2.6" stroke-linecap="round" opacity="${op.toFixed(2)}"/>`; };
+    let s=`<defs><clipPath id="${kid}"><circle cx="${Z}" cy="${Z}" r="${Z-1.5}"/></clipPath></defs><g clip-path="url(#${kid})"><rect width="${2*Z}" height="${2*Z}" fill="${st==="ready"?"#fbfcfd":"#e3f0fa"}"/>${ksc.svg()}${kspark.map(sq2).join("")}</g><circle cx="${Z}" cy="${Z}" r="${Z-1.5}" fill="none" stroke="${INK}" stroke-width="3"/>`;
+    kspark=kspark.filter(q=>q.t<1);
+    if(st==="ready") s+=`<text x="${Z}" y="${Z-28}" text-anchor="middle" font-size="11" font-weight="600" fill="${GRAY}" font-family="Inter,Arial">solid salt only:</text><text x="${Z}" y="${Z-14}" text-anchor="middle" font-size="11" font-weight="600" fill="${GRAY}" font-family="Inter,Arial">no water reaches it</text>`;
+    ov.innerHTML=s; }
   function build2(){ const keep=free; build(); free=keep; lat.forEach(L=>L.gone=f>.98); }
-  function zoomSurr(dt){ const cx=ZX, cy=ZY[1], dT=Ts-22, sp=Math.max(.25,1+dT/12), amp=Math.max(.5,2.4+dT/5); c.save(); c.beginPath(); c.arc(cx,cy,ZR,0,7); c.clip(); c.fillStyle="#fdf3ec"; c.fillRect(cx-ZR,cy-ZR,2*ZR,2*ZR);
+  function zoomSurr(dt){ ZR=ZRS[1]; const cx=ZX, cy=ZY[1], dT=Ts-22, sp=Math.max(.25,1+dT/12), amp=Math.max(.5,2.4+dT/5); c.save(); c.beginPath(); c.arc(cx,cy,ZR,0,7); c.clip(); c.fillStyle="#fdf3ec"; c.fillRect(cx-ZR,cy-ZR,2*ZR,2*ZR);
     hand.forEach(p=>{ p.a+=dt*9*sp; p.b+=dt*7.4*sp; MO.dot(c,p.hx+Math.sin(p.a)*amp,p.hy+Math.cos(p.b)*amp,8,"#e9c4a6",INK,1); });
     c.restore(); MO.txt(c,cx-ZR-12,cy+28,Ts>22.3?"moving faster: warmer":Ts<21.7?"moving more slowly: colder":"",{fs:11,w:700,c:Ts>22.3?HOT:COLD,a:"end"}); }
-  function links(){ c.strokeStyle="#9aa7ad"; c.lineWidth=1.3; c.setLineDash([4,4]); c.beginPath(); c.moveTo(PX+PW,PY+20); c.lineTo(ZX-ZR*.7,ZY[0]-ZR*.7); c.moveTo(286,226); c.lineTo(ZX-ZR*.7,ZY[1]+ZR*.7); c.stroke(); c.setLineDash([]); }
+  function links(){ c.strokeStyle="#9aa7ad"; c.lineWidth=1.3; c.setLineDash([4,4]); c.beginPath(); c.moveTo(PX+PW,PY+20); c.lineTo(ZX-ZRS[0]*.7,ZY[0]-ZRS[0]*.7); c.moveTo(286,226); c.lineTo(ZX-ZRS[1]*.7,ZY[1]+ZRS[1]*.7); c.stroke(); c.setLineDash([]); }
   MO.loop(host,(dt)=>{ t+=dt; if(st==="ready"){ sq=hold?Math.min(1,sq+dt*1.4):Math.max(0,sq-dt*2); if(sq>=1){ st="go"; hold=false; msg(); } }
     else { f=Math.min(1,f+dt/14); const target=PK[mode].target; Ts+=((22+(target-22)*Math.min(1,f*1.6))-Ts)*Math.min(1,dt*.9); if(f>=1&&st==="go"){ st="done"; } if(Math.floor(t*4)!==Math.floor((t-dt)*4)) msg(); }
     $("pg").style.width=(st==="ready"?sq*100:100)+"%"; $("sq").disabled=st!=="ready";
     c.clearRect(0,0,W,H); c.fillStyle="#fff"; c.fillRect(0,0,W,H); c.fillStyle="#eef6fb"; c.beginPath(); c.roundRect(6,6,356,H-12,14); c.fill(); MO.txt(c,20,22,"surroundings: your hand and the air",{fs:11.5,w:700,c:GRAY,a:"start"});
     hand2D(); pack(); arrows(); thermo(); links(); zoomFrame(0,"Zoom: the system",st==="ready"?"before squeezing":"ions pulled into the water"); zoomFrame(1,"Zoom: your hand","part of the surroundings");
     zoomSys(dt); zoomSurr(dt); if(st==="ready"&&sq===0) MO.txt(c,PX+PW/2,PY+PH+44,"press and hold on the pack to squeeze it",{fs:11.5,w:700,c:"#E07B00"}); });
-  reset(); host._ss={squeeze:()=>{ sq=1; },set:m=>{ mode=m; reset(); },get st(){ return {st,f,Ts}; }}; };
+  reset(); host._ss={squeeze:()=>{ if(st==="ready"){ sq=1; st="go"; msg(); } },set:m=>{ mode=m; reset(); },get st(){ return {st,f,Ts}; }}; };
 })();
 
 /* Dec 17 motion pass, Unit 9: particle zooms and drag tools for the Dissolving Race (Z.RateRace) and a rebuilt
@@ -29690,29 +29715,32 @@ if(RR) Z.RateRace=function(host){ RR(host); const cv0=host.querySelector("canvas
   cv0.parentNode.parentNode.insertBefore(wrap.firstChild,cv0.parentNode); host.querySelector(".lab-b").appendChild(wrap);
   const chip=host.querySelector('.mo-chip[data-tool="sugar"]'); MO.drag(chip,cv0,{onDrop(){ const go=host.querySelector('[data-r="go"]'); go&&go.click(); }});
   const zel=wrap.querySelector('[data-r="z"]'); zel.className="mo-zoomwrap"; zel.innerHTML=`<div class="mo-zcap">Zoom: the surface of the sugar (particles not to scale)</div><div data-r="cv"></div><p class="mo-hint" data-r="zt"></p>`;
-  const W=640,H=220; const {c}=MO.canvas(zel.querySelector('[data-r="cv"]'),W,H,"Water molecules pulling sugar molecules off the surface of the solid");
-  const pick=k=>{ const b=host.querySelector(`[data-r="${k}"] button[aria-pressed="true"]`); return b&&b.dataset.v==="1"; };
-  let key="", lat=[], wat=[], dis=[], flow=0; const rnd=T.rng(5);
-  function build(cr){ lat=[]; dis=[]; const bl=cr?[[110,3,3],[300,3,3],[490,3,3]]:[[300,10,4]]; bl.forEach(([cx,nw,nh])=>{ for(let i=0;i<nw;i++) for(let j=0;j<nh;j++) lat.push({x:cx-(nw-1)*8+i*16+(j%2)*0,y:H-14-j*15}); });
-    wat=[...Array(34)].map(()=>({x:rnd()*W,y:10+rnd()*(H-70),a:rnd()*6.28,vx:(rnd()-.5)*60,vy:(rnd()-.5)*60,w:(rnd()-.5)*3})); }
-  MO.loop(zel,(dt)=>{ const hot=pick("hot"), cr=pick("crushed"), st=pick("stir"), k=[hot,cr,st].join(); if(k!==key){ key=k; build(cr); }
-    const sp=hot?1.9:.8; flow+=dt;
-    wat.forEach(w=>{ w.x+=(w.vx*sp+(st?70:0))*dt; w.y+=w.vy*sp*dt; w.a+=w.w*sp*dt; if(w.x<0){ if(st) w.x+=W; else { w.x=0; w.vx*=-1; } } if(w.x>W){ if(st) w.x-=W; else { w.x=W; w.vx*=-1; } } if(w.y<8||w.y>H-8){ w.vy*=-1; w.y=Math.max(8,Math.min(H-8,w.y)); } for(const L of lat){ const dx=w.x-L.x, dy=w.y-L.y, d=Math.hypot(dx,dy); if(d<17){ const nx=dx/d, ny=dy/d, v=w.vx*nx+w.vy*ny; if(v<0){ w.vx-=2*v*nx; w.vy-=2*v*ny; } w.x=L.x+nx*17; w.y=L.y+ny*17; break; } } });
-    /* a surface molecule leaves when a water molecule reaches it; crowding of dissolved sugar near the surface slows this unless the mixture is stirred */
-    const near=dis.filter(d=>d.y>H-90).length, slow=st?1:Math.max(.25,1-near/14);
-    lat.forEach(L=>{ const exposed=!lat.some(M=>M!==L&&Math.abs(M.x-L.x)<2&&M.y<L.y)||!lat.some(M=>M!==L&&Math.abs(M.y-L.y)<2&&Math.abs(M.x-L.x)<17&&M.x<L.x)||!lat.some(M=>M!==L&&Math.abs(M.y-L.y)<2&&Math.abs(M.x-L.x)<17&&M.x>L.x); L.ex=exposed;
-      if(exposed&&!L.go&&Math.random()<dt*.09*sp*sp*slow) L.go=0.001; });
-    lat.forEach(L=>{ if(L.go){ L.go+=dt; if(L.go>.6){ dis.push({x:L.x,y:L.y,vx:(Math.random()-.5)*20,vy:-25-Math.random()*20}); L.dead=true; } } }); lat=lat.filter(L=>!L.dead);
-    dis.forEach(d=>{ d.x+=(d.vx*sp*.6+(st?70:0))*dt; d.y+=d.vy*dt; d.vy+=(-d.vy*.6+(Math.random()-.5)*30)*dt; d.vx+=(Math.random()-.5)*30*dt; if(d.y<10) d.vy=Math.abs(d.vy); if(st&&d.x>W+10) d.gone=true; if(!st){ if(d.x<6||d.x>W-6) d.vx*=-1; } });
-    dis=dis.filter(d=>!d.gone).slice(-60); if(!lat.length&&dis.length===0) key="";
-    if(!lat.length&&!st&&dis.length>40) {}
-    c.clearRect(0,0,W,H); c.fillStyle="#e7f2fb"; c.fillRect(0,0,W,H); if(hot){ c.fillStyle="rgba(240,150,110,.07)"; c.fillRect(0,0,W,H); }
-    wat.forEach(w=>MO.water(c,w.x,w.y,w.a,.55,.8));
-    lat.forEach(L=>{ const j=L.go?Math.sin(L.go*40)*1.5:0; sugar(c,L.x+j,L.y,7.5); if(L.go){ c.strokeStyle="rgba(242,183,5,.8)"; c.lineWidth=2.5; hexP(c,L.x,L.y,10.5); c.stroke(); } });
-    dis.forEach(d=>sugar(c,d.x,d.y,6.5,.95));
-    if(st){ c.strokeStyle="rgba(43,108,176,.35)"; c.lineWidth=2; for(let k=0;k<4;k++){ const x=((flow*90+k*170)%(W+80))-40; c.beginPath(); c.moveTo(x,40+k*30); c.lineTo(x+40,40+k*30); c.lineTo(x+32,34+k*30); c.stroke(); } }
-    c.strokeStyle="#8a979c"; c.lineWidth=1; c.strokeRect(.5,.5,W-1,H-1);
-    zel.querySelector('[data-r="zt"]').innerHTML=`${hot?"<b>Hot water:</b> the water molecules move faster and hit the sugar more often and with more force.":"<b>Cold water:</b> the water molecules move slowly."} ${cr?"<b>Granulated:</b> small crystals put more sugar molecules on the surface.":"<b>Sugar cube:</b> only the molecules on the outside can be reached."} ${st?"<b>Stirring</b> carries dissolved sugar away and brings fresh water to the surface.":"<b>No stirring:</b> dissolved sugar crowds near the solid and slows the dissolving."}`; });
+  const W=640,H=220; const pick=k=>{ const b=host.querySelector(`[data-r="${k}"] button[aria-pressed="true"]`); return b&&b.dataset.v==="1"; };
+  const SV=A.SOLV, zf=zel.querySelector('[data-r="cv"]'); zf.innerHTML=`<svg class="sim" viewBox="0 0 ${W} ${H}" role="img" aria-label="Water molecules pulling sugar molecules off the surface of the solid, one at a time"></svg>`; const zs=zf.firstChild;
+  const cid="rrz"+Math.random().toString(36).slice(2,7);
+  /* Dec 18: KI-style scene. Each sugar molecule that leaves is met by three water molecules (hydrogen bonds), then moves to its own place.
+     Stirred: dissolved molecules are carried to the far side and away. Not stirred: they crowd next to the solid, which slows dissolving. */
+  let key="", sc=null, gap=0, flow=0, idle=0, awayT=0;
+  function build(cr,st){ const sites=[]; const blk=(cx,nw,nh)=>{ for(let i=0;i<nw;i++) for(let j=0;j<nh;j++) sites.push({x:cx-(nw-1)*10+i*20,y:H-14-j*18,k:"sw"}); };
+    if(cr){ blk(170,2,2); blk(320,2,2); blk(470,2,2); } else blk(320,4,3);
+    /* places for dissolved molecules: with no stirring only the ones close to the solid, so they crowd there */
+    let slots=[[95,58],[175,52],[255,58],[335,52],[415,58],[495,52],[575,58],[60,140],[140,132],[500,132],[580,140]];
+    if(!st) slots=slots.filter(([x,y])=>Math.abs(x-320)<200);
+    sc=SV.Scene({sites,slots,k:1,dur:3,gap:20,maxGo:cr?2:1,cc:[320,H],W}); gap=.3; awayT=0; }
+  if(SV&&!SV.TY.sw) SV.TY.sw={r:9,R:25,n:3,mode:"an",line:"hb",d:SV.TY.hex.d};
+  MO.loop(zel,(dt)=>{ if(!SV) return; const hot=pick("hot"), cr=pick("crushed"), st=pick("stir"), k=[hot,cr,st].join(); if(k!==key){ key=k; build(cr,st); }
+    const sp=hot?1.8:.75; flow+=dt;
+    /* crowding: with no stirring, dissolved molecules sit near the solid and slow the next ones down */
+    const crowd=st?0:sc.count("free")/sc.SL.length;
+    gap-=dt*sp*(1-crowd*.85); if(gap<=0){ sc.release(); gap=cr?.9:1.6; }
+    /* stirring carries dissolved sugar away quickly; without stirring a molecule only slowly wanders off */
+    awayT+=dt; if(awayT>(st?1.2:5)){ awayT=0; const fr=sc.P.filter(p=>p.st==="free"); if(fr.length&&(st||crowd>.7)){ fr.sort((a,b)=>b.x-a.x); sc.away(fr[0],st?60:25); } }
+    sc.update(dt,sp); if(!sc.count("solid")&&!sc.P.some(p=>p.st==="go")){ idle+=dt; if(idle>4){ idle=0; key=""; } } else idle=0;
+    let s=`<defs><clipPath id="${cid}"><rect x="1" y="1" width="${W-2}" height="${H-2}"/></clipPath></defs><rect width="${W}" height="${H}" fill="${hot?"#f6ece6":"#e7f2fb"}"/><g clip-path="url(#${cid})">`;
+    if(st) for(let q=0;q<4;q++){ const x=((flow*70+q*170)%(W+80))-40, y=30+q*44; s+=`<path d="M${x.toFixed(0)} ${y}h40l-8 -6" fill="none" stroke="rgba(43,108,176,.35)" stroke-width="2"/>`; }
+    s+=sc.svg(p=>p.st==="solid"&&sc.exposed().includes(p)&&false)+`</g><rect x=".5" y=".5" width="${W-1}" height="${H-1}" fill="none" stroke="#8a979c"/>`;
+    zs.innerHTML=s;
+    zel.querySelector('[data-r="zt"]').innerHTML=`${hot?"<b>Hot water:</b> the water molecules move faster and pull sugar molecules off more often.":"<b>Cold water:</b> the water molecules move slowly, so sugar molecules leave less often."} ${cr?"<b>Granulated:</b> small crystals put more sugar molecules on the surface, so several can leave at once.":"<b>Sugar cube:</b> only the molecules on the outside can be reached."} ${st?"<b>Stirring</b> carries dissolved sugar away and brings fresh water to the surface.":"<b>No stirring:</b> dissolved sugar crowds near the solid and slows the dissolving."}`; });
 };
 
 /* ---------------- Supersaturated sodium acetate, hands-on ---------------- */
@@ -29737,25 +29765,26 @@ Z.SuperSat=function(host){ let st=0, Tc=22, tgt=22, dis=0, cr=0, seedAt=null, t=
   function reset(){ st=0; dis=0; tgt=22; Tc=22; cr=0; seedAt=null; zbuild(); ui(); }
   function act(){ if(st===0){ dis=sol(22); } if(st===1){ tgt=80; } if(st===2){ tgt=22; } if(st===3){ seedAt=t; } st++; ui(); }
   host.querySelectorAll(".mo-chip").forEach(ch=>MO.drag(ch,cv,{onDrop(){ if(+ch.dataset.tool===st) act(); }}));
-  /* zoom particles: Na+ and acetate ions, water */
-  const ZW=640, ZH=200; const Zc=MO.canvas($("z"),ZW,ZH,"Sodium ions, acetate ions and water molecules").c; let ions=[], wat=[], lat=[]; const rnd=T.rng(3);
-  function zbuild(){ ions=[]; lat=[]; wat=[...Array(26)].map(()=>({x:rnd()*ZW,y:rnd()*ZH,a:rnd()*6.28,vx:(rnd()-.5)*40,vy:(rnd()-.5)*40,w:(rnd()-.5)*2})); }
-  const want=()=>st===0?0:st===1?10:st>=4?10:26; /* dissolved ion pairs drawn */
-  const site=k=>{ const i=k%7, j=Math.floor(k/7); return {x:ZW/2-60+i*20,y:ZH/2+40-j*19,na:(i+j)%2===0}; };
-  function zstep(dt){ const sp=.5+Tc/50; while(ions.length<want()*2&&!(st>=4)){ const na=ions.filter(q=>q.na).length<=ions.length/2; ions.push({na,x:20+rnd()*(ZW-40),y:20+rnd()*(ZH-40),vx:(rnd()-.5)*50,vy:(rnd()-.5)*50}); }
-    if(st===1&&lat.length<18){ while(lat.length<18) lat.push(Object.assign({bot:true},{x:30+(lat.length%9)*16,y:ZH-12-Math.floor(lat.length/9)*15,na:lat.length%2===0})); }
-    if(st===2) lat=lat.filter((L,i)=>!(L.bot&&Math.random()<dt*1.5));
-    if(st>=4){ if(!lat.some(L=>L.seed)) [0,1,7,8].forEach(k=>{ const s=site(k); lat.push({x:s.x,y:s.y,tx:s.x,ty:s.y,na:s.na,seed:1}); }); const tt=t-seedAt; /* ions join the crystal one by one, starting from the seed */ const n=Math.min(36,Math.floor(tt*12)); const used=new Set([0,1,7,8]); let kk=0; const nextK=()=>{ while(used.has(kk)) kk++; return kk; }; lat.filter(L=>!L.bot&&!L.seed).forEach(()=>{ used.add(nextK()); }); while(lat.filter(L=>!L.bot).length<n+4){ const k=nextK(); used.add(k); const s=site(k); let best=null,bd=1e9; ions.forEach(q=>{ if(q.na===s.na){ const d=Math.hypot(q.x-s.x,q.y-s.y); if(d<bd){bd=d;best=q;} } }); if(best){ ions.splice(ions.indexOf(best),1); lat.push({x:best.x,y:best.y,tx:s.x,ty:s.y,na:s.na}); } else lat.push({x:s.x,y:s.y,tx:s.x,ty:s.y,na:s.na}); } }
-    ions.forEach(q=>{ q.x+=q.vx*sp*dt; q.y+=q.vy*sp*dt; if(q.x<10||q.x>ZW-10) q.vx*=-1; if(q.y<10||q.y>ZH-10) q.vy*=-1; });
-    wat.forEach(w=>{ w.x+=w.vx*sp*dt; w.y+=w.vy*sp*dt; w.a+=w.w*sp*dt; if(w.x<0||w.x>ZW) w.vx*=-1; if(w.y<0||w.y>ZH) w.vy*=-1; });
-    lat.forEach(L=>{ if(L.tx!=null){ L.x+=(L.tx-L.x)*Math.min(1,dt*5); L.y+=(L.ty-L.y)*Math.min(1,dt*5); } }); }
-  function zdraw(){ Zc.clearRect(0,0,ZW,ZH); Zc.fillStyle=st===0?"#f6f9fb":"#e7f2fb"; Zc.fillRect(0,0,ZW,ZH); if(Tc>40){ Zc.fillStyle="rgba(240,150,110,.07)"; Zc.fillRect(0,0,ZW,ZH); }
-    wat.forEach(w=>MO.water(Zc,w.x,w.y,w.a,.5,.6));
-    const ion=(x,y,na)=>{ MO.dot(Zc,x,y,na?6:9,na?"#9b7bd0":"#F28C28",INK,1); };
-    lat.forEach(L=>ion(L.x,L.y,L.na)); ions.forEach(q=>ion(q.x,q.y,q.na));
-    if(st>=4){ const s=site(0); Zc.strokeStyle="rgba(242,183,5,.95)"; Zc.lineWidth=2.5; Zc.strokeRect(s.x-12,s.y-31,42,42); MO.txt(Zc,s.x+9,s.y+22,"seed crystal",{fs:10.5,c:GRAY}); }
-    Zc.strokeStyle="#8a979c"; Zc.lineWidth=1; Zc.strokeRect(.5,.5,ZW-1,ZH-1);
-    Zc.fillStyle="rgba(255,255,255,.9)"; Zc.fillRect(4,3,210,22); MO.dot(Zc,16,14,6,"#9b7bd0",INK,1); MO.txt(Zc,26,14,"Na⁺",{fs:11,a:"start"}); MO.dot(Zc,66,14,9,"#F28C28",INK,1); MO.txt(Zc,79,14,"acetate ion (C₂H₃O₂⁻)",{fs:11,a:"start"});
+  /* zoom (Dec 18, KI style): sodium ions and acetate ions leave the solid one at a time, each met by water molecules;
+     with the seed crystal they come back one at a time, the waters let go, and the crystal grows from the seed */
+  const ZW=640, ZH=240, SV=A.SOLV; $("z").innerHTML=`<svg class="sim" viewBox="0 0 ${ZW} ${ZH}" role="img" aria-label="Sodium ions and acetate ions with water molecules"></svg>`; const zsv=$("z").firstChild, zid="ssz"+Math.random().toString(36).slice(2,7);
+  let zs=null, zgap=0, seeded=false;
+  function zbuild(){ seeded=false; zgap=.5; if(!SV) return; const sites=[]; for(let r=0;r<2;r++) for(let c=0;c<5;c++) sites.push({x:250+c*28,y:ZH-18-r*28,k:(r+c)%2===0?"nac":"ac",seed:c===0});
+    zs=SV.Scene({sites,slots:[[70,84],[195,80],[320,80],[445,84],[570,84],[95,172],[470,166],[580,172]],k:1,ws:.78,dur:3.2,gap:28,maxGo:1,cc:[306,ZH]});
+    zs.P.forEach((p,i)=>{ if(sites[i].seed) p.st="hidden"; }); }
+  const target=()=>st===1?3:st===2||st===3?8:st>=4?3:0;
+  function zstep(dt){ if(!zs) return; const sp=.6+Tc/40, n=zs.count("free")+zs.count("go")+zs.count("back");
+    if(st>=4&&!seeded){ seeded=true; zs.P.forEach(p=>{ if(p.st==="hidden"){ p.st="solid"; p.x=p.sx; p.y=p.sy; } }); }
+    zgap-=dt*sp; if(zgap<=0){ zgap=st>=4?.7:1.4;
+      if(st>=1&&st<4&&zs.count("free")+zs.count("go")<target()) zs.release();
+      else if(st>=4&&zs.count("free")>target()) zs.grow(); }
+    /* hidden seed sites count as "solid" for the scene, so keep them out of its way */
+    zs.update(dt,sp*(st>=4?1.6:1)); }
+  function zdraw(){ if(!zs) return; let s=`<defs><clipPath id="${zid}"><rect x="1" y="1" width="${ZW-2}" height="${ZH-2}"/></clipPath></defs><rect width="${ZW}" height="${ZH}" fill="${st===0?"#f6f9fb":Tc>40?"#f6ece6":"#e7f2fb"}"/>`;
+    if(st>=1){ const P=zs.P; const hid=P.filter(p=>p.st==="hidden"); hid.forEach(p=>p.st="out"); s+=`<g clip-path="url(#${zid})">${zs.svg()}</g>`; hid.forEach(p=>p.st="hidden"); }
+    if(st>=4){ s+=`<rect x="234" y="${ZH-60}" width="32" height="56" rx="6" fill="none" stroke="rgba(242,183,5,.95)" stroke-width="2.5"/>`+T.t(250,ZH-66,"seed crystal",{fs:11,c:GRAY}); }
+    s+=`<rect x=".5" y=".5" width="${ZW-1}" height="${ZH-1}" fill="none" stroke="#8a979c"/><rect x="4" y="3" width="250" height="24" rx="4" fill="rgba(255,255,255,.92)"/>`+SV.ion("nac",18,15,.8)+`<text x="30" y="19" font-family="Inter,Arial" font-size="11.5" font-weight="700" fill="${INK}">Na⁺</text>`+SV.ion("ac",70,15,.8)+`<text x="84" y="19" font-family="Inter,Arial" font-size="11.5" font-weight="700" fill="${INK}">acetate ion (C₂H₃O₂⁻)</text>`;
+    zsv.innerHTML=s;
     $("zt").innerHTML=st===0?"Pure water. No sodium acetate yet.":st===1?"Some ions are spread among the water molecules; the rest stay locked in the solid on the bottom.":st===2?"The hot, fast-moving water molecules pull the rest of the solid apart. All of it dissolves.":st===3?"Cooled slowly, the solution holds far more ions than it normally can. Nothing has started a crystal, so they stay dissolved.":"The ions line up on the seed crystal's pattern, one layer after another. As they lock into place they release energy, and the flask warms up."; }
   function loop(dt){ t+=dt; if(Math.abs(Tc-tgt)>.3) Tc+=(tgt-Tc)*dt*(st>=4?.2:.8); if(st===2) dis=Math.min(120,Math.max(dis,sol(Tc)));
     if(st>=4){ const tt=t-seedAt; cr=Math.min(1,tt/3); dis=120-(120-sol(22))*cr; if(tt<.6) Tc=Math.max(Tc,22+26*tt/.6); else if(tgt!==22) tgt=22; if(tt>.6&&tt<.7) tgt=22; }
@@ -30056,6 +30085,471 @@ K.FactorSim=function(host,o={}){ FS(host,o); const f=o.f||"conc", fs=host._fs; i
     h.addEventListener("keydown",e=>{ const L=ORDER.pres, i=L.indexOf(cur()); if(e.key==="ArrowDown"&&i<2){ act(L[i+1]); setTimeout(sync,300); } if(e.key==="ArrowUp"&&i>0){ act(L[i-1]); setTimeout(sync,300); } });
     const ctl=host.querySelector(".controls"); ctl.after(hint); hint.textContent="Drag the piston handle down to squeeze the gases into a smaller volume (higher pressure). The stopwatch starts by itself."; }
 };
+})();
+
+/* Dec 18 dissolving pass (Forrest: make the Unit 9 dissolving animations like the KI animation on the IMF Properties page).
+   A.SOLV: a scripted solvation scene in that style. Particles leave the solid one at a time; a few water molecules
+   swing in, turn the correct end toward the particle (oxygen toward a cation, hydrogens toward an anion or a sugar
+   molecule's O–H), the attraction lines appear, and the surrounded particle glides to its own place in the water.
+   Every dissolved particle has a reserved place, so nothing clips through anything else, and no loose water
+   molecules fly around. The same scene runs backward for crystallization (waters let go, the ion joins the solid).
+   Used by: Z.DissolveSim (Dissolving Salt, Sugar and Ink), the Like Dissolves Like lab zoom (U4.DissolveLab, through
+   patch p04_solvlab.py), the Dissolving Race zoom and the supersaturated sodium acetate zoom (c9p_dissolve.js). */
+(function(){ const A=window.AS, B=A&&A.U4, T=A&&A.U7; if(!B||!T) return;
+const S=A.SOLV={}, D218=218.2*Math.PI/180, INK="#1b2328", GRAY="#5f6b72";
+const ease=v=>v<=0?0:v>=1?1:v*v*(3-2*v); S.ease=ease;
+const f1=v=>(+v).toFixed(1);
+const hexS=(x,y,r,fill,stroke)=>{ let d=""; for(let k=0;k<6;k++){ const a=k*Math.PI/3+Math.PI/6; d+=(k?"L":"M")+f1(x+Math.cos(a)*r)+" "+f1(y+Math.sin(a)*r); } return `<path d="${d}Z" fill="${fill}" stroke="${stroke}" stroke-width="1.4"/>`; };
+/* particle kinds: r = drawn radius, R = distance of the water shell, n = waters in the shell, mode = how water faces it */
+S.TY={
+  na:{r:10,R:30,n:4,mode:"cat",line:"id",d:(x,y,r)=>B.ion(x,y,true,{r,lab:"Na⁺"})},
+  cl:{r:14,R:37,n:4,mode:"an",line:"id",d:(x,y,r)=>B.ion(x,y,false,{r,lab:"Cl⁻"})},
+  k:{r:11,R:32,n:4,mode:"cat",line:"id",d:(x,y,r)=>B.kion(x,y,true,r)},
+  i:{r:15,R:40,n:4,mode:"an",line:"id",d:(x,y,r)=>B.kion(x,y,false,r)},
+  nac:{r:9,R:29,n:4,mode:"cat",line:"id",d:(x,y,r)=>B.ion(x,y,true,{r,lab:"Na⁺",fill:"#b9a2e6",tc:INK})},
+  ac:{r:13,R:36,n:4,mode:"an",line:"id",d:(x,y,r)=>B.ion(x,y,false,{r,lab:"Ac⁻",fill:"#F28C28",tc:INK})},
+  sug:{r:20,R:0,n:3,mode:"mol",line:"hb",d:(x,y,r,a,k)=>B.atomsDraw(B.molAtoms("sugar",x,y,a,.46*k),{text:false})},
+  hex:{r:9,R:0,n:0,mode:"none",d:(x,y,r)=>hexS(x,y,r,"#f3dfa8","#b8962e")},
+  dye:{r:7,R:0,n:0,mode:"none",d:(x,y,r)=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="${r}" fill="#7b2cbf" stroke="#000" stroke-width="1.1"/>`}
+};
+S.ion=(k,x,y,sc=1)=>S.TY[k].d(x,y,S.TY[k].r*sc,0,sc);
+/* o: {sites:[{x,y,k,solid}], slots:[[x,y]], k (size), ws (water scale), dur, far (slot order: far-first), q (δ labels)} */
+S.Scene=function(o){ const K=o.k||1, WS=(o.ws||.8)*K, ME={o}; let lastMode=null, clock=0;
+  const P=o.sites.map((s,i)=>({i,k:s.k,sx:s.x,sy:s.y,x:s.x,y:s.y,st:"solid",ph:0,slot:null,rot:i*1.37+.4,a:s.a||0}));
+  const SL=o.slots.map(([x,y])=>({x,y,p:null}));
+  ME.P=P; ME.SL=SL;
+  const ty=p=>S.TY[p.k];
+  const solid=()=>P.filter(p=>p.st==="solid");
+  ME.place=(p)=>{ const sl=SL.filter(s=>!s.p).sort((a,b)=>Math.hypot(a.x-p.sx,a.y-p.sy)-Math.hypot(b.x-p.sx,b.y-p.sy)); const s=o.near?sl[0]:sl[sl.length-1]; if(!s) return false; s.p=p; p.slot=s; p.st="free"; p.x=s.x; p.y=s.y; return true; };
+  /* the particles on the outside of the solid: nothing of the solid directly above it, or nothing beside it */
+  ME.exposed=()=>{ const so=solid(), gap=o.gap||30; return so.filter(p=>!so.some(q=>q!==p&&Math.abs(q.sx-p.sx)<4&&q.sy<p.sy-2&&q.sy>p.sy-gap*1.2)||!so.some(q=>q!==p&&Math.abs(q.sy-p.sy)<4&&q.sx<p.sx&&q.sx>p.sx-gap*1.2)||!so.some(q=>q!==p&&Math.abs(q.sy-p.sy)<4&&q.sx>p.sx&&q.sx<p.sx+gap*1.2)); };
+  ME.release=()=>{ let ex=ME.exposed(); const free=SL.filter(s=>!s.p); if(!ex.length||!free.length) return null;
+    const busy=P.filter(p=>p.st==="go"); if(busy.length>=(o.maxGo||2)) return null;
+    const alt=ex.filter(p=>ty(p).mode!==lastMode&&(ty(p).mode==="cat"||ty(p).mode==="an")); if(alt.length) ex=alt;
+    const cx=o.cx!=null?o.cx:ex.reduce((s,p)=>s+p.sx,0)/ex.length;
+    ex.sort((a,b)=>(a.sy-b.sy)||(Math.abs(b.sx-cx)-Math.abs(a.sx-cx))); const p=ex[0];
+    free.sort((a,b)=>Math.hypot(a.x-p.sx,a.y-p.sy)-Math.hypot(b.x-p.sx,b.y-p.sy)); const s=o.assign?o.assign(p,free,cx):o.near?free[0]:free[free.length-1];
+    s.p=p; p.slot=s; p.st="go"; p.ph=0; lastMode=ty(p).mode;
+    /* lift the particle straight out of the solid while its waters arrive, so its shell does not sit on its neighbors */
+    let ox=0, oy=-1; if(o.cc){ const dx=p.sx-o.cc[0], dy=p.sy-o.cc[1], d=Math.hypot(dx,dy); if(d>1){ ox=dx/d; oy=dy/d; } if(oy>-.5){ oy=-.5; const n=Math.hypot(ox,oy); ox/=n; oy/=n; } }
+    const lift=(ty(p).mode==="none"?0:(ty(p).R||30))*K*.9; p.lx=p.sx+ox*lift; p.ly=p.sy+oy*lift; return p; };
+  /* crystallization: a dissolved particle whose own site touches the solid swings back to that site */
+  ME.grow=()=>{ const so=solid(), sp=o.gap||30; const c=P.filter(p=>p.st==="free"&&(!so.length||so.some(q=>Math.hypot(q.sx-p.sx,q.sy-p.sy)<sp*1.15))); if(!c.length) return null;
+    c.sort((a,b)=>Math.hypot(a.x-a.sx,a.y-a.sy)-Math.hypot(b.x-b.sx,b.y-b.sy)); const p=c[0]; p.st="back"; p.ph=0; return p; };
+  /* send a dissolved particle (with its waters) drifting out of the picture; its place opens up */
+  ME.away=(p,v)=>{ if(!p||p.st!=="free") return; if(p.slot) p.slot.p=null; p.slot=null; p.st="away"; p.v=v; };
+  ME.count=st=>P.filter(p=>st?p.st===st:p.st!=="solid").length;
+  ME.update=(dt,speed=1)=>{ clock+=dt; P.forEach(p=>{ const T0=ty(p);
+      if(p.st==="go"){ p.ph+=dt*speed/(o.dur||3.4); if(p.ph>=1){ p.ph=1; p.st="free"; } }
+      else if(p.st==="back"){ p.ph+=dt*speed/(o.dur||3.4); if(p.ph>=1){ p.st="solid"; if(p.slot) p.slot.p=null; p.slot=null; p.x=p.sx; p.y=p.sy; return; } }
+      if(p.st==="away"){ p.x+=dt*(p.v||40); p.fade=(p.fade==null?1:p.fade)-dt/1.4; if(p.fade<=0) p.st="out"; return; }
+      if(p.st==="out"||p.st==="hidden") return;
+      if(p.st!=="solid") p.rot+=dt*(T0.mode==="none"?0:.22)*(p.i%2?1:-1);
+      const s=p.slot; if(!s) return;
+      if(p.st==="go"){ if(T0.mode==="none"){ const m=ease(p.ph); p.x=p.sx+(s.x-p.sx)*m; p.y=p.sy+(s.y-p.sy)*m+Math.sin(p.ph*9+p.i)*6*(1-p.ph); }
+        else if(p.ph<.35){ const m=ease(p.ph/.35); p.x=p.sx+(p.lx-p.sx)*m; p.y=p.sy+(p.ly-p.sy)*m; }
+        else { const m=ease((p.ph-.35)/.65); p.x=p.lx+(s.x-p.lx)*m; p.y=p.ly+(s.y-p.ly)*m; } }
+      else if(p.st==="back"){ const m=ease(p.ph/.7); p.x=s.x+(p.sx-s.x)*m; p.y=s.y+(p.sy-s.y)*m; }
+      else { p.x=s.x+Math.sin(clock*1.3+p.i)*2*K; p.y=s.y+Math.cos(clock*1.1+p.i*1.7)*2*K; } }); };
+  /* how far the waters have arrived (0 = not there, 1 = in place) */
+  const arr=p=>p.st==="go"?ease(p.ph/.35):p.st==="free"||p.st==="away"?1:p.st==="back"?1-ease((p.ph-.55)/.45):0;
+  function shell(p){ const T0=ty(p), a=arr(p); if(!T0.n||a<=0) return ["","",""]; let w="", l="", q="";
+    const op=p.st==="back"?Math.max(0,a*1.4-.4):Math.min(1,a*1.6);
+    if(T0.mode==="mol"){ /* sugar: one water on each outer O–H group, its oxygen facing the hydrogen */
+      const at=B.molAtoms("sugar",p.x,p.y,p.a+p.rot*.15,.46*K); [7,9,11].forEach((hi,j)=>{ const h=at[hi]; if(!h) return; const dx=h.x-p.x, dy=h.y-p.y, d=Math.hypot(dx,dy)||1, ux=dx/d, uy=dy/d, far=13*K, cm=p.st==="go"?60*K*(1-a):0, out=p.st==="back"?60*K*(1-a):0;
+        const wx=h.x+ux*(far+out)+(o.cc?0:0), wy=h.y+uy*(far+out)-cm, W=B.molAtoms("H2O",wx,wy,Math.atan2(-uy,-ux),WS); w+=B.atomsDraw(W);
+        if(a>.8){ const O=W[0], dd=Math.hypot(O.x-h.x,O.y-h.y)||1, vx=(O.x-h.x)/dd, vy=(O.y-h.y)/dd; l+=`<line x1="${f1(h.x+vx*(h.r+1))}" y1="${f1(h.y+vy*(h.r+1))}" x2="${f1(O.x-vx*(O.r+1))}" y2="${f1(O.y-vy*(O.r+1))}" stroke="#fff" stroke-width="6" opacity=".8" stroke-linecap="round"/>`+B.imfLine(h.x+vx*(h.r+1),h.y+vy*(h.r+1),O.x-vx*(O.r+1),O.y-vy*(O.r+1),"hb",{k:.8}); } });
+      return [`<g opacity="${op.toFixed(2)}">${w}</g>`,`<g opacity="${op.toFixed(2)}">${l}</g>`,""]; }
+    const cat=T0.mode==="cat", R=T0.R*K, ir=T0.r*K;
+    let ox=0, oy=-1; if(o.cc&&p.st==="go"){ const dx=p.sx-o.cc[0], dy=p.sy-o.cc[1], d=Math.hypot(dx,dy); if(d>1){ ox=dx/d; oy=dy/d; } if(oy>-.35){ oy=-.35; const n=Math.hypot(ox,oy); ox/=n; oy/=n; } }
+    for(let k=0;k<T0.n;k++){ const th=k*2*Math.PI/T0.n+p.rot, cm=p.st==="go"?70*K*(1-a):0, out=p.st==="back"?70*K*(1-a):0, wx=p.x+Math.cos(th)*(R+out)+ox*cm, wy=p.y+Math.sin(th)*(R+out)+oy*cm, dir=Math.atan2(p.y-wy,p.x-wx);
+      const at=B.molAtoms("H2O",wx,wy,cat?dir:dir-D218,WS), near=cat?at[0]:at[1]; w+=B.atomsDraw(at);
+      if(a>.8){ const d=Math.hypot(near.x-p.x,near.y-p.y)||1, ux=(near.x-p.x)/d, uy=(near.y-p.y)/d; l+=`<line x1="${f1(p.x+ux*(ir+1))}" y1="${f1(p.y+uy*(ir+1))}" x2="${f1(near.x-ux*(near.r+1))}" y2="${f1(near.y-uy*(near.r+1))}" stroke="#fff" stroke-width="6" opacity=".8" stroke-linecap="round"/>`+B.imfLine(p.x+ux*(ir+1),p.y+uy*(ir+1),near.x-ux*(near.r+1),near.y-uy*(near.r+1),T0.line,{k:.8});
+        if(o.q&&k===0) q+=B.qlab(near.x-uy*12,near.y+ux*12+4,cat?"δ−":"δ+",10.5); } }
+    return [`<g opacity="${op.toFixed(2)}">${w}</g>`,`<g opacity="${op.toFixed(2)}">${l}</g>`,q]; }
+  ME.svg=(glow)=>{ let s=""; solid().forEach(p=>{ s+=S.TY[p.k].d(p.x,p.y,S.TY[p.k].r*K,p.a,K); if(glow&&glow(p)) s+=`<circle cx="${f1(p.x)}" cy="${f1(p.y)}" r="${f1(S.TY[p.k].r*K+4)}" fill="none" stroke="rgba(242,183,5,.85)" stroke-width="2.5"/>`; });
+    const mv=P.filter(p=>p.st!=="solid"&&p.st!=="out"&&p.st!=="hidden").sort((a,b)=>a.y-b.y);
+    mv.forEach(p=>{ const [w,l,q]=shell(p), g=w+l+S.TY[p.k].d(p.x,p.y,S.TY[p.k].r*K,p.a,K)+q; s+=p.st==="away"?`<g opacity="${Math.max(0,p.fade==null?1:p.fade).toFixed(2)}">${g}</g>`:g; });
+    return s; };
+  return ME; };
+
+/* ---------------- Dissolving Salt, Sugar and Ink (sol-solutions), rebuilt in the KI style ---------------- */
+const Z=A.U9;
+if(Z) Z.DissolveSim=function(host){ let kind="salt", sc=null, t=0, gap=0, stir=false, bulb=0;
+  const W=520,H=340, X0=20,X1=500,Y0=14,Y1=314;
+  host.innerHTML=`<div class="lab-b"><p class="how">Drop each solute into water and watch the particles. Water molecules (red oxygen, blue hydrogens) pull particles off the solid one at a time. A conductivity tester shows whether the solution contains ions that are free to move.</p>
+   <div class="controls"><div class="seg" role="group" aria-label="Solute"><button type="button" data-k="salt" aria-pressed="true">Sodium chloride (NaCl)</button><button type="button" data-k="sugar" aria-pressed="false">Sugar (C<sub>12</sub>H<sub>22</sub>O<sub>11</sub>)</button><button type="button" data-k="ink" aria-pressed="false">Ink (dye)</button></div><label class="chk"><input type="checkbox" data-r="stir"> Stir</label><button type="button" class="btn ghost" data-r="reset">Start over</button></div>
+   <div class="g8-row"><div style="flex:1 1 460px;max-width:560px"><svg class="sim" data-r="fig" viewBox="0 0 ${W} ${H}" role="img" aria-label="Particle view of a solid dissolving in water"></svg><div data-r="key"></div></div><div class="g8-side"><div class="t7-svg z9-bulb" data-r="bulb"></div><div class="t7-card" data-r="info"></div></div></div></div>`;
+  const $=k=>host.querySelector(`[data-r="${k}"]`);
+  function setup(){ t=0; gap=.6; bulb=0; let sites=[], slots=[];
+    if(kind==="salt"){ for(let r=0;r<2;r++) for(let c=0;c<4;c++){ const pos=(r+c)%2===0; sites.push({x:218+c*28,y:Y1-20-r*28,k:pos?"na":"cl"}); }
+      slots=[[88,76],[212,70],[336,76],[440,84],[150,182],[378,182],[78,262],[446,262]]; }
+    else if(kind==="sugar"){ for(let r=0;r<2;r++) for(let c=0;c<3;c++) sites.push({x:214+c*46,y:Y1-26-r*46,k:"sug",a:(r+c)%2?Math.PI:0});
+      slots=[[78,72],[260,64],[442,72],[96,196],[424,196],[260,170]]; }
+    else { for(let r=0;r<2;r++) for(let c=0;c<5;c++) sites.push({x:232+c*14+(r%2)*7,y:Y0+24+r*13,k:"dye"});
+      slots=[[70,100],[165,100],[260,100],[355,100],[450,100],[117,196],[212,196],[307,196],[402,196],[260,276]]; }
+    const cc=[sites.reduce((a,p)=>a+p.x,0)/sites.length,sites.reduce((a,p)=>a+p.y,0)/sites.length];
+    sc=A.SOLV.Scene({sites,slots,k:kind==="salt"?.92:1,ws:.8,dur:kind==="ink"?4.5:3.6,gap:kind==="sugar"?46:kind==="ink"?14:28,maxGo:kind==="ink"?3:1,cc});
+    $("key").innerHTML=kind==="salt"?B.imfKey(["id"]):kind==="sugar"?B.imfKey(["hb"]):""; side(); }
+  const cid="dsc"+Math.random().toString(36).slice(2,7);
+  function draw(){ let s=`<defs><clipPath id="${cid}"><rect x="${X0+1}" y="${Y0+1}" width="${X1-X0-2}" height="${Y1-Y0-2}"/></clipPath></defs><rect x="${X0}" y="${Y0}" width="${X1-X0}" height="${Y1-Y0}" fill="#eef7fd"/>`;
+    s+=`<g clip-path="url(#${cid})">${sc.svg()}</g><rect x="${X0}" y="${Y0}" width="${X1-X0}" height="${Y1-Y0}" fill="none" stroke="${INK}" stroke-width="2.5"/>`;
+    s+=`<text x="${X0}" y="${H-6}" font-family="Inter,Arial" font-size="12" font-weight="700" fill="${GRAY}">magnified view (particles not to scale)</text>`;
+    $("fig").innerHTML=s; }
+  function side(){ const n=sc.count(), tot=sc.P.length, b=bulb;
+    $("bulb").innerHTML=T.svg(200,150,`<circle cx="100" cy="52" r="30" fill="${b>.05?`rgba(255,214,10,${(.25+.75*b).toFixed(2)})`:"#f2f4f5"}" stroke="${INK}" stroke-width="2.5"/>${b>.3?[...Array(8)].map((_,i)=>{ const a=i/8*6.283; return `<line x1="${100+Math.cos(a)*36}" y1="${52+Math.sin(a)*36}" x2="${100+Math.cos(a)*46}" y2="${52+Math.sin(a)*46}" stroke="#F2B705" stroke-width="3"/>`; }).join(""):""}<rect x="88" y="80" width="24" height="16" fill="#9aa4ab" stroke="${INK}" stroke-width="1.5"/>`+T.t(100,124,b>.3?"Bulb lights: ions carry the current":"Bulb stays dark",{fs:12.5})+T.t(100,142,"conductivity tester",{fs:11,c:GRAY}),"Conductivity tester");
+    $("info").innerHTML= kind==="salt"? `<b>${n} of ${tot} ions dissolved</b><span>NaCl <b>dissociates</b>: it separates into Na<sup>+</sup> and Cl<sup>−</sup> ions. The partially negative oxygen ends of water molecules face the Na<sup>+</sup> ions, and the partially positive hydrogen ends face the Cl<sup>−</sup> ions. Free-moving ions let the solution conduct electricity.</span>`
+      : kind==="sugar"? `<b>${n} of ${tot} molecules dissolved</b><span>Sugar molecules separate from each other but stay whole: no ions form. Polar water molecules attract the polar sugar molecules (like dissolves like). With no ions, the solution does not conduct electricity.</span>`
+      : `<b>${n} of ${tot} dye molecules spread out</b><span>The dye molecules mix into the water by diffusion: they spread from where they are concentrated to where they are not, until the color is even throughout. No ions form, so the bulb stays dark.</span>`; }
+  let ts=0; A.MO.loop(host,(dt)=>{ const sp=stir?2:1; t+=dt; gap-=dt*sp; if(gap<=0){ sc.release(); gap=(kind==="ink"?1:kind==="sugar"?3:2.8); }
+    sc.update(dt,sp*(stir?1.4:1)); const ions=kind==="salt"?sc.count("free"):0; bulb+=(Math.min(1,ions/8)-bulb)*Math.min(1,dt*2);
+    draw(); ts+=dt; if(ts>.3){ ts=0; side(); } });
+  A.$$("[data-k]",host).forEach(b=>b.addEventListener("click",()=>{ kind=b.dataset.k; A.$$("[data-k]",host).forEach(x=>x.setAttribute("aria-pressed",String(x===b))); setup(); }));
+  $("stir").addEventListener("change",e=>{ stir=e.target.checked; }); $("reset").addEventListener("click",setup);
+  setup(); draw(); host._dsim={get sc(){return sc;}}; };
+
+/* ---------------- Like Dissolves Like zoom (U4.DissolveLab): KI or sugar dissolving in water ---------------- */
+/* tau = seconds since Mix. Deterministic, so it can be drawn from the lab's own frame loop. Coordinates are lens-centered. */
+const LZ={};
+S.labZoom=(su,tau)=>{ let z=LZ[su]; if(!z){ const ion=su!=="sugar";
+    const sites=ion? [[-14,30,"k"],[14,30,"i"],[-14,58,"i"],[14,58,"k"]] : [[-22,26,"sug"],[22,26,"sug"],[0,62,"sug"]];
+    const slots=ion? [[-46,-44],[46,-44],[-60,22],[60,22]] : [[-48,-40],[48,-40],[0,42]];
+    const assign=(p,free)=>{ const side=free.filter(f=>Math.sign(Math.round(f.x))===Math.sign(Math.round(p.sx))); return (side.length?side:free).sort((a,b)=>a.y-b.y)[0]; };
+    z=LZ[su]=A.SOLV.Scene({sites:sites.map(([x,y,k],i)=>({x,y,k,a:i%2?Math.PI:0})),slots,k:ion?.78:.74,ws:.62,dur:3,gap:ion?28:44,maxGo:1,cx:0,assign}); z.t=0; }
+  if(tau<z.t-.01){ /* replay from the start */ delete LZ[su]; return S.labZoom(su,tau); }
+  while(z.t<tau){ const dt=Math.min(.05,tau-z.t); if(!z.nextAt) z.nextAt=.4; if(z.t>=z.nextAt){ z.release(); z.nextAt+= su==="sugar"?2.2:1.7; } z.update(dt); z.t+=dt; }
+  return z.svg(); };
+/* ---------------- Saturating a Solution (E.IonEq, NaCl mode; e-types): the model stays, the picture is KI style ---------------- */
+const EQM=A.EQ;
+if(EQM&&EQM.IonEq){ const IE=EQM.IonEq; EQM.IonEq=function(host,o={}){ IE(host,o); const m=host._iem; if(!m||!m.cm) return;
+  const cv=host.querySelector("canvas"); if(!cv) return; const W=440,H=380, cid="sat"+Math.random().toString(36).slice(2,7);
+  const wrap=document.createElement("div"); wrap.innerHTML=`<svg class="sim" viewBox="0 0 ${W} ${H}" style="max-width:${W}px;width:100%" role="img" aria-label="A beaker of water over solid sodium chloride. Water molecules pull ions off the crystal one at a time, and ions also return to the crystal."></svg>`;
+  const sv=wrap.firstChild; cv.style.display="none"; cv.parentNode.insertBefore(sv,cv);
+  let sc=null, gap=0, lastS=0, lastT=-1;
+  function build(){ const sites=[]; for(let r=0;r<4;r++) for(let c=0;c<6;c++) sites.push({x:W/2-62.5+c*25,y:H-18-r*24,k:(r+c)%2===0?"na":"cl",hid:r===3});
+    sc=S.Scene({sites,slots:[[68,108],[168,104],[272,104],[372,108],[72,184],[168,180],[272,180],[368,184],[64,256],[376,256]],k:.8,ws:.68,dur:3,gap:25,maxGo:1,cc:[W/2,H]});
+    sc.P.forEach((p,i)=>{ if(sites[i].hid) p.st="hidden"; }); lastS=m.S; gap=.4; }
+  A.MO.loop(host,(dt)=>{ if(!sc||m.t<lastT-.01) build(); lastT=m.t;
+    if(m.S>lastS+4){ sc.P.forEach(p=>{ if(p.st==="hidden"){ p.st="solid"; } }); } lastS=Math.max(lastS,Math.min(lastS,m.S)); if(m.S>lastS) lastS=m.S;
+    const want=2*Math.min(5,Math.round(m.d/3.2)), have=sc.count("free")+sc.count("go");
+    gap-=dt; if(gap<=0){ gap=.9; if(have<want) sc.release(); else if(sc.count("free")>want&&!sc.P.some(p=>p.st==="back")) sc.grow(); }
+    sc.update(dt);
+    const top=44-(m.V-1)*40;
+    let s=`<defs><clipPath id="${cid}"><rect x="4" y="${top.toFixed(1)}" width="${W-8}" height="${(H-top-4).toFixed(1)}"/></clipPath></defs><rect width="${W}" height="${H}" fill="#fff"/><rect x="4" y="${top.toFixed(1)}" width="${W-8}" height="${(H-top-4).toFixed(1)}" fill="#e3f2fb"/><path d="M4 ${top.toFixed(1)}H${W-4}" stroke="#7fb3d1" stroke-width="2"/>`;
+    s+=`<g clip-path="url(#${cid})">${sc.svg()}</g><path d="M3 0V${H-3}H${W-3}V0" fill="none" stroke="${INK}" stroke-width="3"/>`;
+    sv.innerHTML=s; });
+  build(); };
+}
+S.labDur=su=>su==="sugar"?10.5:10;
+})();
+
+/* Dec 18: Unit 5 page r-bonds "Breaking and Forming Bonds" (after Systems, Surroundings & Energy).
+   Built from Forrest's Unit 2 Fuels Lesson 3 (Models 6-9; bond energies H–H 436, O=O 498, O–H 464, Cl–Cl 243, H–Cl 432).
+   Namespace A.BM: static figures (figSteps, figPE, figWells), BreakMake (drag bonds apart, drag atoms together, energy ladder),
+   PEBuild (drag the products line to build a simplified PE diagram), Wells (bond energy vs potential energy). */
+(function(){ const A=window.AS; if(!A) return;
+const BM=A.BM={}; const INK="#1b2328", GRAY="#5f6b72", B="#005ea3", R="#c40000", TEAL="#1F8FA8";
+const EC={H:"#2E75D6",Cl:"#F28C28",N:"#7030A0",O:"#E00000",C:"#00B050",F:"#7AB800"};
+const RAD={H:13,C:17,N:17,O:17,F:16,Cl:19};
+const SUB=s=>s.replace(/(\d)/g,d=>"₀₁₂₃₄₅₆₇₈₉"[d]);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const tx=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||"middle"}" font-family="Inter,Arial,sans-serif" font-size="${o.fs||13}" font-weight="${o.w||700}" fill="${o.c||INK}"${o.it?' font-style="italic"':""}>${t}</text>`;
+const svg=(W,H,s,alt)=>`<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;display:block;margin:0 auto" role="img" aria-label="${esc(alt)}">${s}</svg>`;
+const arrow=(x1,y1,x2,y2,c,sw=4,hd=12)=>{ const a=Math.atan2(y2-y1,x2-x1), L=Math.hypot(x2-x1,y2-y1); if(L<2) return ""; const h=Math.min(hd,L*.6), bx=x2-Math.cos(a)*h, by=y2-Math.sin(a)*h, px=-Math.sin(a)*h*.55, py=Math.cos(a)*h*.55;
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${sw}"/><path d="M${x2} ${y2}L${bx+px} ${by+py}L${bx-px} ${by-py}Z" fill="${c}"/>`; };
+const atomS=(x,y,e,o={})=>{ const r=RAD[e]||15; return `<circle cx="${x}" cy="${y}" r="${r}" fill="${EC[e]||"#999"}" stroke="${o.hl||"#000"}" stroke-width="${o.hl?3:1.4}"/>`+tx(x,y+r*.36,e,{fs:r*.9,c:"#fff"}); };
+const bondS=(x1,y1,x2,y2,n=1,c="#000",sw=3)=>{ let s=""; const dx=x2-x1, dy=y2-y1, L=Math.hypot(dx,dy)||1, px=-dy/L*4.5, py=dx/L*4.5; for(let i=0;i<n;i++){ const o=i-(n-1)/2; s+=`<line x1="${x1+px*o}" y1="${y1+py*o}" x2="${x2+px*o}" y2="${y2+py*o}" stroke="${c}" stroke-width="${sw}"/>`; } return s; };
+const BLEN=(a,b)=>(RAD[a]||15)+(RAD[b]||15)+12;
+/* a small molecule drawn at (cx,cy): diatomic [a,b,n] or bent water */
+const molS=(cx,cy,m)=>{ if(m==="H2O"){ const ox=cx, oy=cy-4, L=BLEN("O","H"), a1=(180-52)*Math.PI/180, a2=52*Math.PI/180;
+    const h1=[ox+Math.cos(a1)*L, oy+Math.sin(a1)*L], h2=[ox+Math.cos(a2)*L, oy+Math.sin(a2)*L];
+    return bondS(ox,oy,...h1)+bondS(ox,oy,...h2)+atomS(...h1,"H")+atomS(...h2,"H")+atomS(ox,oy,"O"); }
+  if(m==="CO2"){ const L=BLEN("C","O"); return bondS(cx-L,cy,cx,cy,2)+bondS(cx,cy,cx+L,cy,2)+atomS(cx-L,cy,"O")+atomS(cx+L,cy,"O")+atomS(cx,cy,"C"); }
+  if(m==="CH4"){ const L=BLEN("C","H"); let s=""; [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>s+=bondS(cx,cy,cx+dx*L*.85,cy+dy*L*.85)); [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>s+=atomS(cx+dx*L*.85,cy+dy*L*.85,"H")); return s+atomS(cx,cy,"C"); }
+  const [a,b,n]=m, L=BLEN(a,b); return bondS(cx-L/2,cy,cx+L/2,cy,n)+atomS(cx-L/2,cy,a)+atomS(cx+L/2,cy,b); };
+const molW=m=> m==="H2O"?70 : m==="CO2"?2*BLEN("C","O")+40 : m==="CH4"?2*BLEN("C","H")*.85+30 : BLEN(m[0],m[1])+(RAD[m[0]]+RAD[m[1]]);
+const kj=v=>v.toLocaleString("en-US");
+const sgn=v=>(v>0?"+":v<0?"−":"")+kj(Math.abs(v));
+
+/* ---------- reactions (bond energies from his Lesson 3 models; N≡N 945, N=O 630, C–H 414, C=O 799 standard averages) ---------- */
+BM.BE={"H–H":436,"O=O":498,"O–H":464,"Cl–Cl":243,"H–Cl":432,"N≡N":945,"N=O":630,"C–H":414,"C=O":799,"H–F":565,"F–F":159};
+BM.RX={
+ water:{name:"2H₂ + O₂ → 2H₂O",react:[["H","H",1],["H","H",1],["O","O",2]],rlab:"2H₂ + O₂",plab:"2H₂O",prod:["H2O","H2O"],
+   brk:[["H–H",2],["O=O",1]],frm:[["O–H",4]],cap:{H:1,O:2},need:{"H-O":["O–H",1,4]},
+   tip:"Each oxygen atom bonds to two hydrogen atoms to make H₂O."},
+ hcl:{name:"H₂ + Cl₂ → 2HCl",react:[["H","H",1],["Cl","Cl",1]],rlab:"H₂ + Cl₂",plab:"2HCl",prod:[["H","Cl",1],["H","Cl",1]],
+   brk:[["H–H",1],["Cl–Cl",1]],frm:[["H–Cl",2]],cap:{H:1,Cl:1},need:{"Cl-H":["H–Cl",1,2]},tip:"Each hydrogen atom bonds to one chlorine atom to make HCl."},
+ no:{name:"N₂ + O₂ → 2NO",react:[["N","N",3],["O","O",2]],rlab:"N₂ + O₂",plab:"2NO",prod:[["N","O",2],["N","O",2]],
+   brk:[["N≡N",1],["O=O",1]],frm:[["N=O",2]],cap:{N:1,O:1},need:{"N-O":["N=O",2,2]},tip:"Each nitrogen atom forms a double bond to one oxygen atom to make NO."},
+ split:{name:"2H₂O → 2H₂ + O₂",react:["H2O","H2O"],rlab:"2H₂O",plab:"2H₂ + O₂",prod:[["H","H",1],["H","H",1],["O","O",2]],
+   brk:[["O–H",4]],frm:[["H–H",2],["O=O",1]],cap:{H:1,O:1},need:{"H-H":["H–H",1,2],"O-O":["O=O",2,1]},tip:"Hydrogen atoms pair up to make H₂, and the two oxygen atoms form a double bond to make O₂."},
+ ch4:{name:"CH₄ + 2O₂ → CO₂ + 2H₂O",react:["CH4",["O","O",2],["O","O",2]],rlab:"CH₄ + 2O₂",plab:"CO₂ + 2H₂O",prod:["CO2","H2O","H2O"],
+   brk:[["C–H",4],["O=O",2]],frm:[["C=O",2],["O–H",4]],cap:{},need:{}}};
+const tot=(l)=>l.reduce((t,[b,n])=>t+BM.BE[b]*n,0);
+BM.sums=k=>{ const r=BM.RX[k], brk=tot(r.brk), frm=tot(r.frm); return {brk,frm,dH:brk-frm}; };
+const list=l=>l.map(([b,n])=>`${n>1?n+" × ":""}${b} (${BM.BE[b]} kJ)`).join(" + ");
+
+/* ---------- Figure: the steps of a reaction (his Model 8 style), drawn from the bond energies ---------- */
+const molBox=m=> m==="H2O"?{w:84,dn:42,up:21} : m==="CO2"?{w:2*BLEN("C","O")+34,dn:17,up:17} : m==="CH4"?{w:2*BLEN("C","H")*.85+26,dn:BLEN("C","H")*.85+13,up:BLEN("C","H")*.85+13} : {w:BLEN(m[0],m[1])+RAD[m[0]]+RAD[m[1]],dn:Math.max(RAD[m[0]],RAD[m[1]]),up:Math.max(RAD[m[0]],RAD[m[1]])};
+const row=(ms,gap=16)=>{ const bx=ms.map(molBox); return {bx,w:bx.reduce((t,b)=>t+b.w,0)+gap*(ms.length-1),up:Math.max(...bx.map(b=>b.up+b.dn))}; };
+const putRow=(ms,x0,yLine,gap=16)=>{ const R_=row(ms,gap); let s="", x=x0; ms.forEach((m,i)=>{ const b=R_.bx[i]; s+=molS(x+b.w/2,yLine-8-b.dn,m); x+=b.w+gap; }); return s; };
+BM.figSteps=function(k,o={}){ const r=BM.RX[k], {brk,frm,dH}=BM.sums(k), H=o.H||400;
+  const atoms=[]; r.react.forEach(m=>{ if(m==="H2O") atoms.push("H","H","O"); else if(m==="CH4") atoms.push("C","H","H","H","H"); else atoms.push(m[0],m[1]); });
+  const RR=row(r.react), PR=row(r.prod), aw=atoms.reduce((t,e)=>t+2*RAD[e]+6,0);
+  const lw=Math.max(170,RR.w+24), pw=Math.max(170,PR.w+24);
+  const xR=70, xB=xR+lw+20, xS=xB+150, xF=xS+Math.max(aw,120)+20, xP=xF+150, xD=xP+pw+16, W=xD+110;
+  const lo=Math.min(0,dH), hi=brk, top=64, bot=H-60, Y=e=>bot-(e-lo)/(hi-lo)*(bot-top);
+  const yR=Y(0), yA=Y(brk), yP=Y(dH);
+  let s=`<line x1="40" y1="${H-36}" x2="40" y2="22" stroke="${INK}" stroke-width="2.5"/><path d="M34 32L40 20L46 32" fill="none" stroke="${INK}" stroke-width="2.5"/>`+`<text transform="translate(24 ${(H-36+22)/2}) rotate(-90)" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="700" fill="${INK}">Potential energy of the system</text>`;
+  const lvl=(x1,x2,y,lab,c=INK)=>`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${c}" stroke-width="4"/>`+tx((x1+x2)/2,y+20,lab,{fs:13,c});
+  s+=lvl(xR,xR+lw,yR,r.rlab+" (reactants)",TEAL)+putRow(r.react,xR+(lw-RR.w)/2,yR);
+  s+=`<line x1="${xS-10}" y1="${yA}" x2="${xS+aw+10}" y2="${yA}" stroke="${GRAY}" stroke-width="3" stroke-dasharray="7 5"/>`+tx(xS+aw/2,yA+20,"separate atoms",{fs:13,c:GRAY});
+  let ax=xS; atoms.forEach(e=>{ const rr=RAD[e]; s+=atomS(ax+rr,yA-8-rr,e); ax+=2*rr+6; });
+  s+=`<line x1="${xR+lw}" y1="${yR}" x2="${xB+10}" y2="${yR}" stroke="${GRAY}" stroke-width="1.5" stroke-dasharray="4 4"/><line x1="${xB-10}" y1="${yA}" x2="${xS-10}" y2="${yA}" stroke="${GRAY}" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+  s+=arrow(xB,yR-2,xB,yA+4,B,6,16)+tx(xB+10,(yR+yA)/2-8,"Step 1: break bonds",{fs:13,c:B,a:"start"})+tx(xB+10,(yR+yA)/2+10,`${kj(brk)} kJ absorbed`,{fs:13,c:B,a:"start"});
+  s+=`<line x1="${xS+aw+10}" y1="${yA}" x2="${xF+10}" y2="${yA}" stroke="${GRAY}" stroke-width="1.5" stroke-dasharray="4 4"/><line x1="${xF-10}" y1="${yP}" x2="${xP}" y2="${yP}" stroke="${GRAY}" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+  s+=arrow(xF,yA+2,xF,yP-4,R,6,16)+tx(xF+10,(yA+yP)/2-8,"Step 2: form bonds",{fs:13,c:R,a:"start"})+tx(xF+10,(yA+yP)/2+10,`${kj(frm)} kJ released`,{fs:13,c:R,a:"start"});
+  s+=lvl(xP,xP+pw,yP,r.plab+" (products)",dH<0?R:B)+putRow(r.prod,xP+(pw-PR.w)/2,yP);
+  if(o.dh!==false){ const c=dH<0?R:B; s+=`<line x1="${xR+lw}" y1="${yR}" x2="${xD+6}" y2="${yR}" stroke="${GRAY}" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+    s+=arrow(xD,yR,xD,yP+(dH<0?-2:2),c,3,10)+tx(xD+8,(yR+yP)/2-4,"ΔH =",{fs:14,c,a:"start"})+tx(xD+8,(yR+yP)/2+14,`${sgn(dH)} kJ`,{fs:14,c,a:"start"}); }
+  s+=tx(W/2,H-10,"(Not drawn to scale)",{fs:11,c:GRAY,w:500});
+  return svg(W,H,s,`Energy diagram for ${r.name}: breaking the reactant bonds absorbs ${brk} kilojoules and raises the system to separate atoms; forming the product bonds releases ${frm} kilojoules; overall delta H is ${dH} kilojoules.`); };
+
+/* ---------- Figure: simplified PE diagrams (his Model 6 style), exothermic and endothermic side by side ---------- */
+BM.figPE=function(){ const one=(x0,exo)=>{ const W=330, yR=exo?90:200, yP=exo?200:90, c=exo?R:B; let s="";
+    s+=`<line x1="${x0+40}" y1="250" x2="${x0+40}" y2="40" stroke="${INK}" stroke-width="2.5"/><line x1="${x0+40}" y1="250" x2="${x0+W-10}" y2="250" stroke="${INK}" stroke-width="2.5"/>`;
+    s+=`<text transform="translate(${x0+24} 145) rotate(-90)" text-anchor="middle" font-family="Inter,Arial" font-size="12.5" font-weight="700" fill="${INK}">Potential energy</text>`+tx(x0+40+(W-50)/2,272,"Reaction progress",{fs:12.5});
+    s+=`<line x1="${x0+60}" y1="${yR}" x2="${x0+150}" y2="${yR}" stroke="${TEAL}" stroke-width="5"/>`+tx(x0+105,yR-10,"Reactants",{fs:13,c:TEAL});
+    s+=`<line x1="${x0+200}" y1="${yP}" x2="${x0+290}" y2="${yP}" stroke="${c}" stroke-width="5"/>`+tx(x0+245,yP-10,"Products",{fs:13,c});
+    s+=`<line x1="${x0+150}" y1="${yR}" x2="${x0+300}" y2="${yR}" stroke="${GRAY}" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+    s+=arrow(x0+300,yR,x0+300,yP+(exo?-2:2),c,3.5,11)+tx(x0+296,(yR+yP)/2-4,"ΔH",{fs:14,c,a:"end"})+tx(x0+296,(yR+yP)/2+13,exo?"(−)":"(+)",{fs:13,c,a:"end"});
+    s+=tx(x0+W/2+15,22,exo?"Exothermic":"Endothermic",{fs:16,c});
+    s+=tx(x0+W/2+15,298,exo?"reactants → products + energy":"reactants + energy → products",{fs:13.5,w:600,it:true});
+    s+=tx(x0+W/2+15,318,exo?"Products have LESS energy than reactants":"Products have MORE energy than reactants",{fs:12,c:GRAY,w:600});
+    return s; };
+  return svg(720,330,one(0,true)+one(370,false),"Two simplified potential energy diagrams. Exothermic: the products line is lower than the reactants line and delta H is negative. Endothermic: the products line is higher and delta H is positive."); };
+
+/* ---------- Figure: energy wells (bond energy vs potential energy) ---------- */
+BM.MOLS={Cl2:{lab:"Cl₂",bond:"Cl–Cl",m:["Cl","Cl",1]},H2:{lab:"H₂",bond:"H–H",m:["H","H",1]},O2:{lab:"O₂",bond:"O=O",m:["O","O",2]},HF:{lab:"HF",bond:"H–F",m:["H","F",1]},N2:{lab:"N₂",bond:"N≡N",m:["N","N",3]},F2:{lab:"F₂",bond:"F–F",m:["F","F",1]}};
+const wellS=(cx,yTop,depthPx,w,c)=>{ const yB=yTop+depthPx; return `<path d="M${cx-w/2-30} ${yTop} L${cx-w/2} ${yTop} C${cx-w/2+8} ${yB} ${cx-w/2+8} ${yB} ${cx} ${yB} C${cx+w/2-8} ${yB} ${cx+w/2-8} ${yB} ${cx+w/2} ${yTop} L${cx+w/2+30} ${yTop}" fill="none" stroke="${c}" stroke-width="3"/>`; };
+BM.figWells=function(keys=["Cl2","N2"]){ const W=700, yTop=50, sc=0.24, H=yTop+945*sc+80; let s="";
+  s+=`<line x1="30" y1="${yTop}" x2="${W-20}" y2="${yTop}" stroke="${GRAY}" stroke-width="2" stroke-dasharray="7 5"/>`+tx(34,yTop+18,"separate",{fs:12,c:GRAY,a:"start"})+tx(34,yTop+33,"atoms",{fs:12,c:GRAY,a:"start"});
+  s+=`<text transform="translate(16 ${yTop+110}) rotate(-90)" text-anchor="middle" font-family="Inter,Arial" font-size="12.5" font-weight="700" fill="${INK}">Potential energy</text>`;
+  keys.forEach((k,i)=>{ const M=BM.MOLS[k], E=BM.BE[M.bond], cx=220+i*290, d=E*sc, yB=yTop+d;
+    s+=wellS(cx,yTop,d,120,INK)+molS(cx,yB-RAD[M.m[0]]-3,M.m);
+    s+=arrow(cx+82,yTop+3,cx+82,yB-3,R,3,10)+tx(cx+90,yTop+Math.min(d/2,60)-2,"forming",{fs:12,c:R,a:"start"})+tx(cx+90,yTop+Math.min(d/2,60)+13,`releases`,{fs:12,c:R,a:"start"})+tx(cx+90,yTop+Math.min(d/2,60)+28,`${E} kJ`,{fs:12,c:R,a:"start"});
+    s+=tx(cx,yB+24,`${M.lab}: bond energy ${E} kJ/mol`,{fs:13.5}); });
+  s+=tx(W/2,H-10,"A larger bond energy means a deeper well: the molecule ends up LOWER in potential energy, so it is MORE stable.",{fs:12.5,c:INK,w:600});
+  return svg(W,H,s,"Energy wells. Separate atoms sit at the top. Chlorine's shallow well, bond energy 243 kilojoules per mole, and nitrogen's deep well, 945 kilojoules per mole. The deeper the well, the lower the potential energy of the molecule and the more stable it is."); };
+
+/* ---------- Figure: one H–H bond, broken and formed (Note 1) ---------- */
+BM.figH2=function(){ const W=620, H=250, yLo=190, yHi=70; let s="";
+  s+=`<line x1="40" y1="${H-20}" x2="40" y2="24" stroke="${INK}" stroke-width="2.5"/><path d="M34 34L40 22L46 34" fill="none" stroke="${INK}" stroke-width="2.5"/><text transform="translate(24 ${H/2}) rotate(-90)" text-anchor="middle" font-family="Inter,Arial" font-size="12.5" font-weight="700" fill="${INK}">Potential energy</text>`;
+  s+=`<line x1="70" y1="${yLo}" x2="230" y2="${yLo}" stroke="${INK}" stroke-width="4"/>`+molS(150,yLo-22,["H","H",1])+tx(150,yLo+22,"H₂ molecule (bonded)",{fs:13});
+  s+=`<line x1="390" y1="${yHi}" x2="580" y2="${yHi}" stroke="${INK}" stroke-width="4"/>`+atomS(445,yHi-22,"H")+atomS(525,yHi-22,"H")+tx(485,yHi+22,"2 H atoms (separate)",{fs:13});
+  s+=arrow(270,yLo-4,270,yHi+4,B,5,14)+tx(262,(yLo+yHi)/2-6,"break the bond",{fs:13,c:B,a:"end"})+tx(262,(yLo+yHi)/2+12,"436 kJ absorbed",{fs:13,c:B,a:"end"});
+  s+=arrow(350,yHi+4,350,yLo-4,R,5,14)+tx(358,(yLo+yHi)/2-6,"form the bond",{fs:13,c:R,a:"start"})+tx(358,(yLo+yHi)/2+12,"436 kJ released",{fs:13,c:R,a:"start"});
+  return svg(W,H,s,"Breaking 1 mole of H–H bonds absorbs 436 kilojoules and raises the potential energy; forming 1 mole of H–H bonds releases the same 436 kilojoules."); };
+
+/* ---------- hero ---------- */
+BM.hero=()=>{ const s=molS(70,70,["H","H",1])+arrow(116,70,166,70,B,4,12)+atomS(196,46,"H")+atomS(232,94,"H")+arrow(262,70,312,70,R,4,12)+molS(372,72,"H2O")
+  +tx(141,128,"break:",{fs:13,c:B})+tx(141,145,"absorbs",{fs:13,c:B})+tx(287,128,"form:",{fs:13,c:R})+tx(287,145,"releases",{fs:13,c:R}); return svg(430,160,s,"A hydrogen molecule breaks into separate atoms, which then bond to oxygen to form water"); };
+
+/* ====================================================================================================
+   BreakMake: drag atoms apart to break the reactant bonds, then drag atoms together to form the product bonds.
+   The energy ladder on the right tracks the potential energy of the system. Blue arrows = absorbed, red = released.
+   ==================================================================================================== */
+BM.BreakMake=function(host,o={}){ const keys=o.keys||["water","hcl","no","split"]; let k=keys[0];
+  host.innerHTML=`<div class="lab-b"><p class="how"><b>Step 1:</b> pull the atoms of each reactant molecule apart (drag an atom away from its partner, or tap a bond) to break every bond. <b>Step 2:</b> drag atoms onto each other to form the bonds of the products. Watch the energy of the system on the right.</p>
+   <div class="controls"><div class="seg" data-r="rx">${keys.map(x=>`<button type="button" data-v="${x}" aria-pressed="${x===k}">${BM.RX[x].name}</button>`).join("")}</div>
+   <button type="button" class="btn ghost sm" data-r="auto">Show me</button><button type="button" class="btn ghost sm" data-r="rs">Start over</button></div>
+   <div data-r="cv" style="touch-action:none;user-select:none;background:#fff;border-radius:10px"></div>
+   <div class="status" data-r="msg" aria-live="polite"></div></div>`;
+  const $=x=>host.querySelector(`[data-r="${x}"]`);
+  const W=940, H=460, SX=545; /* stage is x<SX */
+  $("cv").innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;display:block;margin:0 auto" role="img" aria-label="Particle stage and energy ladder"><g data-g="bg"></g><g data-g="fg"></g></svg>`;
+  const root=$("cv").querySelector("svg"), gbg=root.querySelector('[data-g="bg"]'), gfg=root.querySelector('[data-g="fg"]');
+  let at=[], bonds=[], phase="break", E=0, segs=[], busy=false, flash=null, drag=null;
+  const S=()=>BM.sums(k);
+  function setup(){ const r=BM.RX[k]; at=[]; bonds=[]; segs=[]; E=0; phase="break"; busy=false; flash=null;
+    const n=r.react.length, gap=SX/(n+1);
+    r.react.forEach((m,i)=>{ const cx=gap*(i+1), cy=200+(i%2?40:-30);
+      if(m==="H2O"){ const L=BLEN("O","H"), o=at.length; at.push({e:"O",x:cx,y:cy-8}); const a1=(180-52)*Math.PI/180,a2=52*Math.PI/180;
+        at.push({e:"H",x:cx+Math.cos(a1)*L,y:cy-8+Math.sin(a1)*L},{e:"H",x:cx+Math.cos(a2)*L,y:cy-8+Math.sin(a2)*L});
+        bonds.push({a:o,b:o+1,n:1,lab:"O–H",kind:"r"},{a:o,b:o+2,n:1,lab:"O–H",kind:"r"}); }
+      else { const [a,b,nn]=m, L=BLEN(a,b), o=at.length; at.push({e:a,x:cx-L/2,y:cy},{e:b,x:cx+L/2,y:cy});
+        bonds.push({a:o,b:o+1,n:nn,lab:a+(nn===3?"≡":nn===2?"=":"–")+b,kind:"r"}); } });
+    at.forEach(a=>{ a.r=RAD[a.e]; a.used=0; });
+    drawBg(); draw(); msg(); }
+  const Y=e=>{ const {brk,dH}=S(), lo=Math.min(0,dH), hi=brk; return 400-(e-lo)/(hi-lo)*320; };
+  function drawBg(){ const {brk,dH}=S(); let s=`<rect x="0" y="0" width="${SX}" height="${H}" fill="#f7fbfc" rx="10"/><line x1="${SX+10}" y1="16" x2="${SX+10}" y2="${H-16}" stroke="#cfdde1" stroke-width="2"/>`;
+    s+=tx(SX/2,26,BM.RX[k].name,{fs:16})+tx(SX/2,H-14,"Each energy value is for the same very large number (1 mole) of bonds.",{fs:11.5,c:GRAY,w:500});
+    const x0=SX+60; s+=`<line x1="${x0}" y1="${H-30}" x2="${x0}" y2="30" stroke="${INK}" stroke-width="2.5"/><path d="M${x0-6} 40L${x0} 28L${x0+6} 40" fill="none" stroke="${INK}" stroke-width="2.5"/>`;
+    s+=`<text transform="translate(${x0-16} ${H/2}) rotate(-90)" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="700" fill="${INK}">Potential energy of the system</text>`;
+    s+=`<line x1="${x0+10}" y1="${Y(0)}" x2="${x0+110}" y2="${Y(0)}" stroke="${TEAL}" stroke-width="5"/>`+tx(x0+60,Y(0)+20,"reactants",{fs:13,c:TEAL});
+    gbg.innerHTML=s; }
+  function comp(i){ const seen=new Set([i]), st=[i]; while(st.length){ const j=st.pop(); bonds.forEach(b=>{ const o=b.a===j?b.b:b.b===j?b.a:-1; if(o>=0&&!seen.has(o)){ seen.add(o); st.push(o); } }); } return [...seen]; }
+  function draw(){ let s=""; const x0=SX+60, {brk,frm,dH}=S();
+    bonds.forEach(b=>{ const A1=at[b.a], A2=at[b.b], d=Math.hypot(A2.x-A1.x,A2.y-A1.y), L=BLEN(A1.e,A2.e), str=Math.max(0,Math.min(1,(d-L)/(L*.9)));
+      const c=b.kind==="p"?"#000":str>0?`rgb(${Math.round(str*0)},${Math.round(94*str)},${Math.round(163*str)})`:"#000";
+      s+=bondS(A1.x,A1.y,A2.x,A2.y,b.n,c,3-str*1.5); });
+    at.forEach((a,i)=>s+=atomS(a.x,a.y,a.e,{hl:drag&&drag.ids.includes(i)?"#F2B705":null}));
+    if(flash) s+=tx(flash.x,flash.y-flash.t*30,flash.txt,{fs:15,c:flash.c})+"";
+    /* ladder */
+    let yb=Y(0); segs.forEach((g,i)=>{ const y2=Y(g.e1), y1=Y(g.e0), x=g.c===B?x0+30+(i%2)*14:x0+150+(i%2)*14; s+=arrow(x,y1,x,y2,g.c,5,12); });
+    const absN=segs.filter(g=>g.c===B).reduce((t,g)=>t+g.v,0), relN=segs.filter(g=>g.c===R).reduce((t,g)=>t+g.v,0);
+    if(phase!=="break"){ s+=`<line x1="${x0+10}" y1="${Y(brk)}" x2="${x0+300}" y2="${Y(brk)}" stroke="${GRAY}" stroke-width="2" stroke-dasharray="6 5"/>`+tx(x0+250,Y(brk)-8,"separate atoms",{fs:12.5,c:GRAY}); }
+    if(phase!=="done") s+=`<line x1="${x0+70}" y1="${Y(E)}" x2="${x0+190}" y2="${Y(E)}" stroke="#F2B705" stroke-width="4"/><circle cx="${x0+190}" cy="${Y(E)}" r="6" fill="#F2B705" stroke="${INK}"/>`+tx(x0+202,Y(E)+5,"system now",{fs:12,a:"start"});
+    if(phase==="done"){ const c=dH<0?R:B; s+=`<line x1="${x0+200}" y1="${Y(dH)}" x2="${x0+300}" y2="${Y(dH)}" stroke="${c}" stroke-width="5"/>`+tx(x0+250,Y(dH)+20,"products",{fs:13,c});
+      s+=`<line x1="${x0+110}" y1="${Y(0)}" x2="${x0+330}" y2="${Y(0)}" stroke="${GRAY}" stroke-width="1.5" stroke-dasharray="5 4"/>`+arrow(x0+320,Y(0),x0+320,Y(dH)+(dH<0?-2:2),c,3,10) ; }
+    s+=tx(x0+50,H-6,`absorbed: ${kj(absN)} kJ`,{fs:12.5,c:B})+tx(x0+168,H-6,`released: ${kj(relN)} kJ`,{fs:12.5,c:R});
+    if(phase==="done") s+=tx(x0+278,H-6,`ΔH = ${sgn(dH)} kJ`,{fs:13,c:dH<0?R:B});
+    gfg.innerHTML=s; }
+  function msg(t,cls=""){ const r=BM.RX[k], {brk,frm,dH}=S(); const left=bonds.filter(b=>b.kind==="r").length;
+    if(t){ $("msg").className="status "+cls; $("msg").innerHTML=t; return; }
+    $("msg").className="status"+(phase==="done"?" good":"");
+    $("msg").innerHTML= phase==="break"? (left===bonds.length?`<b>${r.name}</b>. The reactant molecules are held together by bonds. Pull them apart: breaking a bond <b>absorbs</b> energy.`:`${left} reactant bond${left===1?"":"s"} left to break. Energy absorbed so far: <b>${kj(E)} kJ</b>.`)
+      : phase==="form"? `All reactant bonds are broken: ${list(r.brk)} = <b>${kj(brk)} kJ absorbed</b>. The separate atoms are at their highest potential energy. Now drag atoms together to form the products. ${r.tip}`
+      : `Breaking bonds absorbed <b>${kj(brk)} kJ</b>. Forming ${list(r.frm)} released <b>${kj(frm)} kJ</b>. ΔH = ${kj(brk)} − ${kj(frm)} = <b>${sgn(dH)} kJ</b>. ${dH<0?"More energy was released forming the new bonds than was absorbed breaking the old ones, so the reaction is <b>exothermic</b> and the products end up <b>lower</b> in potential energy (more stable) than the reactants.":"More energy was absorbed breaking the old bonds than was released forming the new ones, so the reaction is <b>endothermic</b> and the products end up <b>higher</b> in potential energy (less stable) than the reactants."}${k==="no"?" (Average bond energies give an estimate; the measured value is +182.6 kJ.)":""}${k==="water"||k==="split"?" (This value is for water as a gas. For liquid water the value is 571.6 kJ, because water releases more energy as it condenses.)":""}`; }
+  function addSeg(v,c){ const e0=E; E+= c===B? v : -v; segs.push({e0,e1:E,c,v}); }
+  function showFlash(x,y,txt,c){ flash={x,y,txt,c,t:0}; const t0=performance.now(); const step=t=>{ if(!flash) return; flash.t=(t-t0)/900; if(flash.t>1){ flash=null; draw(); return; } draw(); requestAnimationFrame(step); }; requestAnimationFrame(step); }
+  function breakBond(b){ bonds.splice(bonds.indexOf(b),1); const v=BM.BE[b.lab]; addSeg(v,B); const A1=at[b.a],A2=at[b.b]; showFlash((A1.x+A2.x)/2,(A1.y+A2.y)/2-26,`${v} kJ absorbed`,B);
+    if(!bonds.some(x=>x.kind==="r")){ phase="form"; } msg(); }
+  function tween(moves,ms,done){ const t0=performance.now(), from=moves.map(([i])=>[at[i].x,at[i].y]); busy=true;
+    const step=t=>{ const f=Math.min(1,(t-t0)/ms), e=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2; moves.forEach(([i,x,y],j)=>{ at[i].x=from[j][0]+(x-from[j][0])*e; at[i].y=from[j][1]+(y-from[j][1])*e; }); draw(); if(f<1) requestAnimationFrame(step); else { busy=false; done&&done(); } }; requestAnimationFrame(step); }
+  const keyOf=(a,b)=>[a,b].sort().join("-");
+  function canBond(i,j){ const r=BM.RX[k], A1=at[i], A2=at[j], nd=r.need[keyOf(A1.e,A2.e)];
+    if(!nd) return `${A1.e}–${A2.e} is not a bond in the products (${r.plab}).`;
+    const made=bonds.filter(b=>b.kind==="p"&&keyOf(at[b.a].e,at[b.b].e)===keyOf(A1.e,A2.e)).length; if(made>=nd[2]) return `All the ${nd[0]} bonds are already made.`;
+    if(A1.used>=r.cap[A1.e]) return `That ${A1.e} atom already has all its bonds in the products.`;
+    if(A2.used>=r.cap[A2.e]) return `That ${A2.e} atom already has all its bonds in the products.`;
+    if(comp(i).includes(j)) return "Those atoms are already in the same molecule.";
+    return null; }
+  function formBond(i,j,anim=true,done){ const r=BM.RX[k], nd=r.need[keyOf(at[i].e,at[j].e)];
+    /* place i's molecule so that atom i sits one bond length from j */
+    const L=BLEN(at[i].e,at[j].e); let ang=Math.atan2(at[i].y-at[j].y,at[i].x-at[j].x);
+    const nb=bonds.filter(b=>b.kind==="p"&&(b.a===j||b.b===j)); if(nb.length){ const o=at[nb[0].a===j?nb[0].b:nb[0].a]; const a0=Math.atan2(o.y-at[j].y,o.x-at[j].x); ang=a0+(Math.sin(ang-a0)>=0?1:-1)*104.5*Math.PI/180; }
+    const tx_=at[j].x+Math.cos(ang)*L, ty_=at[j].y+Math.sin(ang)*L, dx=tx_-at[i].x, dy=ty_-at[i].y;
+    const ids=comp(i), moves=ids.map(q=>[q,Math.max(24,Math.min(SX-24,at[q].x+dx)),Math.max(50,Math.min(H-40,at[q].y+dy))]);
+    const fin=()=>{ bonds.push({a:i,b:j,n:nd[1],lab:nd[0],kind:"p"}); at[i].used++; at[j].used++; const v=BM.BE[nd[0]]; addSeg(v,R); showFlash(at[j].x,at[j].y-30,`${v} kJ released`,R);
+      const need=Object.values(r.need).reduce((t,x)=>t+x[2],0); if(bonds.filter(b=>b.kind==="p").length>=need) phase="done"; msg(); draw(); done&&done(); };
+    if(anim) tween(moves,260,fin); else { moves.forEach(([q,x,y])=>{ at[q].x=x; at[q].y=y; }); fin(); } }
+  /* pointer handling: hit-test by coordinates so the scene can be redrawn every frame */
+  const pt=ev=>{ const m=root.getScreenCTM().inverse(), p=root.createSVGPoint(); p.x=ev.clientX; p.y=ev.clientY; const q=p.matrixTransform(m); return {x:q.x,y:q.y}; };
+  root.addEventListener("pointerdown",ev=>{ if(busy||phase==="done") return; const p=pt(ev);
+    let hit=-1, bd=1e9; at.forEach((a,i)=>{ const d=Math.hypot(a.x-p.x,a.y-p.y); if(d<a.r+6&&d<bd){ bd=d; hit=i; } });
+    if(hit<0&&phase==="break"){ /* tap a bond */ for(const b of bonds){ if(b.kind!=="r") continue; const A1=at[b.a],A2=at[b.b], vx=A2.x-A1.x, vy=A2.y-A1.y, L2=vx*vx+vy*vy, t=Math.max(0,Math.min(1,((p.x-A1.x)*vx+(p.y-A1.y)*vy)/L2)), d=Math.hypot(A1.x+vx*t-p.x,A1.y+vy*t-p.y);
+        if(d<9){ const ux=vx/Math.sqrt(L2), uy=vy/Math.sqrt(L2); const mv=comp(b.b).length<=comp(b.a).length?b.b:b.a, sg=mv===b.b?1:-1; breakBond(b); tween([[mv,Math.max(24,Math.min(SX-24,at[mv].x+ux*sg*46)),Math.max(50,Math.min(H-40,at[mv].y+uy*sg*46))]],250); return; } } return; }
+    if(hit<0) return; ev.preventDefault(); root.setPointerCapture(ev.pointerId);
+    const ids= phase==="break"? [hit] : comp(hit); drag={i:hit,ids,ox:p.x,oy:p.y,start:ids.map(q=>[at[q].x,at[q].y])}; draw(); });
+  root.addEventListener("pointermove",ev=>{ if(!drag) return; const p=pt(ev), dx=p.x-drag.ox, dy=p.y-drag.oy;
+    drag.ids.forEach((q,j)=>{ at[q].x=Math.max(20,Math.min(SX-20,drag.start[j][0]+dx)); at[q].y=Math.max(46,Math.min(H-36,drag.start[j][1]+dy)); });
+    if(phase==="break"){ bonds.filter(b=>b.kind==="r"&&(b.a===drag.i||b.b===drag.i)).forEach(b=>{ const A1=at[b.a],A2=at[b.b]; if(Math.hypot(A2.x-A1.x,A2.y-A1.y)>BLEN(A1.e,A2.e)*2) breakBond(b); }); }
+    draw(); });
+  const up=ev=>{ if(!drag) return; const d=drag; drag=null;
+    if(phase==="break"){ /* any bond still attached springs back */ const bs=bonds.filter(b=>b.kind==="r"&&(b.a===d.i||b.b===d.i));
+      if(bs.length){ const b=bs[0], o=b.a===d.i?b.b:b.a, L=BLEN(at[d.i].e,at[o].e), a=Math.atan2(at[d.i].y-at[o].y,at[d.i].x-at[o].x); tween([[d.i,at[o].x+Math.cos(a)*L,at[o].y+Math.sin(a)*L]],200); msg("Pull farther. The bond stretches, but it only breaks once enough energy is added to pull the atoms all the way apart.","bad"); return; }
+      draw(); return; }
+    if(phase==="form"){ const near=[]; d.ids.forEach(i=>at.forEach((a,j)=>{ if(d.ids.includes(j)) return; const dd=Math.hypot(a.x-at[i].x,a.y-at[i].y); if(dd<BLEN(at[i].e,a.e)+24) near.push([dd,i,j]); }));
+      near.sort((x,y)=>x[0]-y[0]); const ok=near.find(([,i,j])=>!canBond(i,j));
+      if(ok){ formBond(ok[1],ok[2]); return; } if(near.length){ msg(canBond(near[0][1],near[0][2]),"bad"); tween(d.ids.map((q,j)=>[q,d.start[j][0],d.start[j][1]]),220); return; } draw(); } };
+  root.addEventListener("pointerup",up); root.addEventListener("pointercancel",up);
+  /* Show me: break every bond, then build the products */
+  function auto(){ if(busy) return; setup(); const r=BM.RX[k]; const q=[];
+    bonds.slice().forEach(b=>q.push(()=>new Promise(res=>{ const A1=at[b.a],A2=at[b.b], vx=A2.x-A1.x, vy=A2.y-A1.y, L=Math.hypot(vx,vy)||1; breakBond(b); tween([[b.b,Math.max(24,Math.min(SX-24,A2.x+vx/L*50)),Math.max(50,Math.min(H-40,A2.y+vy/L*50+(Math.random()-.5)*30))]],320,()=>setTimeout(res,250)); })));
+    q.push(()=>new Promise(res=>{ /* spread the atoms out */ const n=at.length; tween(at.map((a,i)=>[i,70+(i%4)*130,120+Math.floor(i/4)*150]),400,()=>setTimeout(res,200)); }));
+    const plan=()=>{ for(let i=0;i<at.length;i++) for(let j=0;j<at.length;j++){ if(i===j) continue; const nd=r.need[keyOf(at[i].e,at[j].e)]; if(!nd) continue;
+        /* prefer to attach the atom with fewer bonds (H) to the central atom */ if((r.cap[at[i].e]||1)>(r.cap[at[j].e]||1)) continue; if(!canBond(i,j)) return [i,j]; } return null; };
+    const formNext=()=>new Promise(res=>{ const p=plan(); if(!p){ res(false); return; } formBond(p[0],p[1],true,()=>setTimeout(()=>res(true),350)); });
+    (async()=>{ for(const f of q) await f(); for(let g=0;g<12;g++){ const ok=await formNext(); if(!ok) break; } })(); }
+  A.$$('[data-r="rx"] button',host).forEach(b=>b.addEventListener("click",()=>{ if(busy) return; k=b.dataset.v; A.$$('[data-r="rx"] button',host).forEach(x=>x.setAttribute("aria-pressed",String(x===b))); setup(); }));
+  $("rs").addEventListener("click",()=>{ if(!busy) setup(); }); $("auto").addEventListener("click",auto);
+  setup(); };
+
+/* ====================================================================================================
+   PEBuild: drag the products line to the right height, then answer one question about the diagram.
+   ==================================================================================================== */
+BM.PE_ITEMS=[
+ {eq:"2H₂(g) + O₂(g) → 2H₂O(ℓ) + 571.6 kJ",r:700,dH:-571.6},
+ {eq:"N₂(g) + O₂(g) + 182.6 kJ → 2NO(g)",r:300,dH:182.6},
+ {eq:"CH₄(g) + 2O₂(g) → CO₂(g) + 2H₂O(ℓ)   ΔH = −890.4 kJ",r:1000,dH:-890.4},
+ {eq:"2HgO(s) + 181.6 kJ → 2Hg(ℓ) + O₂(g)",r:200,dH:181.6},
+ {eq:"H₂(g) + Cl₂(g) → 2HCl(g)   ΔH = −184.6 kJ",r:400,dH:-184.6},
+ {eq:"N₂(g) + 3H₂(g) → 2NH₃(g) + 91.8 kJ",r:300,dH:-91.8},
+ {eq:"2H₂O(ℓ) → 2H₂(g) + O₂(g)   ΔH = +571.6 kJ",r:100,dH:571.6},
+ {eq:"C(s) + O₂(g) → CO₂(g) + 393.5 kJ",r:500,dH:-393.5},
+ {eq:"N₂(g) + 2O₂(g) + 66.4 kJ → 2NO₂(g)",r:200,dH:66.4}];
+BM.PEBuild=function(host){ let cur=null, val=0, placed=false, order=[], qi=0, stage=0;
+  const g=A.Game(host,{how:"Read the equation. The reactants line is already drawn. Drag the <b>products</b> line up or down to the correct energy, then press Check."});
+  g.button("Check",()=>check()); g.button("Skip",()=>next(),"ghost");
+  g.stage.innerHTML=`<div class="qp"><div class="qp-t" data-r="q" style="font-size:18px;text-align:center"></div></div><div data-r="cv" style="touch-action:none;user-select:none;background:#fff;border-radius:10px;margin-top:8px"></div><div class="qc"><div class="qc-o" data-r="o"></div></div>`;
+  const $=x=>g.stage.querySelector(`[data-r="${x}"]`); const W=620, H=420, x0=80, top=30, bot=380, MAX=1200;
+  const Y=v=>bot-v/MAX*(bot-top), V=y=>Math.round(Math.max(0,Math.min(MAX,(bot-y)/(bot-top)*MAX))/10)*10;
+  $("cv").innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;display:block;margin:0 auto" role="img" aria-label="Potential energy diagram with a draggable products line"></svg>`;
+  const root=$("cv").querySelector("svg");
+  function draw(){ const it=cur, tgt=it.r+it.dH; let s="";
+    for(let v=0;v<=MAX;v+=100){ s+=`<line x1="${x0}" y1="${Y(v)}" x2="${W-20}" y2="${Y(v)}" stroke="${v%200?"#eef3f5":"#dbe6ea"}" stroke-width="1"/>`; if(v%200===0) s+=tx(x0-8,Y(v)+4,v,{fs:12,a:"end",w:600,c:GRAY}); }
+    s+=`<line x1="${x0}" y1="${bot}" x2="${x0}" y2="${top-6}" stroke="${INK}" stroke-width="2.5"/><line x1="${x0}" y1="${bot}" x2="${W-20}" y2="${bot}" stroke="${INK}" stroke-width="2.5"/>`;
+    s+=`<text transform="translate(26 ${(top+bot)/2}) rotate(-90)" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="700" fill="${INK}">Potential energy (kJ)</text>`+tx((x0+W)/2,bot+30,"Reaction progress",{fs:13});
+    s+=`<line x1="${x0+30}" y1="${Y(it.r)}" x2="${x0+180}" y2="${Y(it.r)}" stroke="${TEAL}" stroke-width="6"/>`+tx(x0+105,Y(it.r)-10,`Reactants (${it.r} kJ)`,{fs:13,c:TEAL});
+    const pc=placed?(it.dH<0?R:B):"#F2B705";
+    s+=`<rect x="${x0+290}" y="${Y(val)-16}" width="190" height="32" fill="transparent"/><line x1="${x0+300}" y1="${Y(val)}" x2="${x0+470}" y2="${Y(val)}" stroke="${pc}" stroke-width="6" stroke-linecap="round"/>`+tx(x0+385,Y(val)-12,`Products: ${val} kJ`,{fs:13,c:placed?pc:INK});
+    if(!placed) s+=`<path d="M${x0+480} ${Y(val)-14}l8 -10l8 10zM${x0+480} ${Y(val)+14}l8 10l8 -10z" fill="${GRAY}"/>`;
+    if(placed){ const c=it.dH<0?R:B; s+=`<line x1="${x0+180}" y1="${Y(it.r)}" x2="${x0+520}" y2="${Y(it.r)}" stroke="${GRAY}" stroke-width="1.5" stroke-dasharray="5 4"/>`+arrow(x0+510,Y(it.r),x0+510,Y(tgt)+(it.dH<0?-2:2),c,3.5,11)+tx(x0+504,(Y(it.r)+Y(tgt))/2+5,`ΔH = ${it.dH>0?"+":"−"}${Math.abs(it.dH)} kJ`,{fs:13,c,a:"end"}); }
+    root.innerHTML=s; }
+  const pt=ev=>{ const m=root.getScreenCTM().inverse(), p=root.createSVGPoint(); p.x=ev.clientX; p.y=ev.clientY; return p.matrixTransform(m); };
+  let dragging=false;
+  root.addEventListener("pointerdown",ev=>{ if(placed) return; const p=pt(ev); if(p.x<x0+250) return; dragging=true; root.setPointerCapture(ev.pointerId); val=V(p.y); draw(); });
+  root.addEventListener("pointermove",ev=>{ if(!dragging) return; val=V(pt(ev).y); draw(); });
+  const up=()=>{ dragging=false; }; root.addEventListener("pointerup",up); root.addEventListener("pointercancel",up);
+  root.setAttribute("tabindex","0"); root.addEventListener("keydown",ev=>{ if(placed) return; if(ev.key==="ArrowUp"){ val=Math.min(MAX,val+10); draw(); ev.preventDefault(); } if(ev.key==="ArrowDown"){ val=Math.max(0,val-10); draw(); ev.preventDefault(); } });
+  function check(){ if(!cur||placed) return; const it=cur, tgt=it.r+it.dH;
+    if(Math.abs(val-tgt)<=15){ placed=true; val=Math.round(tgt*10)/10; draw(); g.msg(`✔ Products = ${it.r} ${it.dH<0?"−":"+"} ${Math.abs(it.dH)} = ${Math.round(tgt*10)/10} kJ.`,"good"); ask(); }
+    else { g.lose(); const heatSide=/\+ [\d.]+ kJ →/.test(it.eq)?"reactant":/→.*\+ [\d.]+ kJ/.test(it.eq)?"product":null;
+      g.msg(Math.sign(val-it.r)!==Math.sign(it.dH)? (heatSide? `Not quite. Energy is written on the ${heatSide} side, so energy is ${heatSide==="reactant"?"absorbed: the products have MORE":"released: the products have LESS"} energy than the reactants.` : `Not quite. Look at the sign of ΔH: ${it.dH<0?"negative means energy is released, so the products are LOWER":"positive means energy is absorbed, so the products are HIGHER"} than the reactants.`)
+        : `Right direction. Now get the size right: the products should differ from the reactants by ${Math.abs(it.dH)} kJ.`,"bad"); } }
+  function ask(){ const it=cur, exo=it.dH<0; const O=$("o"); O.innerHTML=""; delete O.dataset.done;
+    const Q=[["Is this reaction endothermic or exothermic?",[["x","Exothermic"],["n","Endothermic"]],exo?"x":"n",exo?"The products are lower than the reactants: energy was released.":"The products are higher than the reactants: energy was absorbed."],
+      ["Which is more stable: the reactants or the products?",[["r","The reactants"],["p","The products"]],exo?"p":"r",exo?"The products have less potential energy, so they are more stable.":"The reactants have less potential energy, so they are more stable."]][stage%2];
+    stage++; O.appendChild(A.h("div",{style:"font-weight:700;margin:6px 0;width:100%"},Q[0]));
+    Q[1].forEach(([kk,lb])=>{ const b=A.h("button",{type:"button"},lb); b.addEventListener("click",()=>{ if(O.dataset.done) return; if(kk===Q[2]){ b.classList.add("right"); O.dataset.done=1; g.win(); g.msg("✔ "+Q[3],"good"); const nb=A.h("button",{class:"btn sm",type:"button"},"Next →"); nb.addEventListener("click",next); O.appendChild(nb); } else { b.classList.add("wrong"); g.lose(); g.msg("Not quite. Lower potential energy means more stable. Look at which line is lower.","bad"); } }); O.appendChild(b); }); }
+  function next(){ g.fresh(); g.msg(""); if(qi>=order.length){ order=A.shuffle(BM.PE_ITEMS.slice()); qi=0; } cur=order[qi++]; placed=false; val=Math.min(1100,Math.max(100,cur.r+(cur.dH<0?250:-150))); val=Math.round(val/10)*10; $("q").innerHTML=cur.eq; $("o").innerHTML=""; draw(); }
+  next(); };
+
+/* ====================================================================================================
+   Wells: bond energy vs potential energy. Choose two molecules; form or break their bonds; compare.
+   ==================================================================================================== */
+BM.Wells=function(host){ let pick=["Cl2","N2"], st={}; const keys=Object.keys(BM.MOLS);
+  host.innerHTML=`<div class="lab-b"><p class="how">Choose two molecules to compare. The dashed line at the top is the energy of the <b>separate atoms</b>. Press <b>Form the bonds</b> to let the atoms come together, then <b>Break the bonds</b> to pull them apart again. Compare how far each molecule falls.</p>
+   <div class="controls"><span class="ctl-label">Left</span><div class="seg" data-r="a">${keys.map(x=>`<button type="button" data-v="${x}" aria-pressed="${x===pick[0]}">${BM.MOLS[x].lab}</button>`).join("")}</div></div>
+   <div class="controls"><span class="ctl-label">Right</span><div class="seg" data-r="b">${keys.map(x=>`<button type="button" data-v="${x}" aria-pressed="${x===pick[1]}">${BM.MOLS[x].lab}</button>`).join("")}</div>
+   <button type="button" class="btn sm" data-r="form">Form the bonds</button><button type="button" class="btn ghost sm" data-r="brk">Break the bonds</button></div>
+   <div data-r="cv" style="background:#fff;border-radius:10px"></div><div class="status" data-r="msg" aria-live="polite"></div>
+   <div class="t7-card" data-r="qz" style="max-width:none;margin-top:8px"></div></div>`;
+  const $=x=>host.querySelector(`[data-r="${x}"]`); const W=760, H=400, yTop=80, sc=0.27; let f=0, tgt=0, busy=false; /* f: 0 = separate, 1 = bonded */
+  function draw(){ let s=`<line x1="30" y1="${yTop}" x2="${W-20}" y2="${yTop}" stroke="${GRAY}" stroke-width="2" stroke-dasharray="7 5"/>`+tx(34,yTop+18,"separate",{fs:12,c:GRAY,a:"start"})+tx(34,yTop+33,"atoms",{fs:12,c:GRAY,a:"start"});
+    s+=`<text transform="translate(16 ${yTop+140}) rotate(-90)" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="700" fill="${INK}">Potential energy ↑</text>`;
+    pick.forEach((k,i)=>{ const M=BM.MOLS[k], E=BM.BE[M.bond], cx=210+i*330, d=E*sc, yB=yTop+d, [a,b,n]=M.m, L=BLEN(a,b);
+      s+=wellS(cx,yTop,d,130,INK);
+      const sep=(1-f)*70, y=yTop-24+(yB-yTop-RAD[a]+21)*f;
+      if(f>0.98) s+=bondS(cx-L/2,y,cx+L/2,y,n);
+      s+=atomS(cx-L/2-sep,y,a)+atomS(cx+L/2+sep,y,b);
+      if(f>0.98){ s+=arrow(cx+95,yTop+3,cx+95,yB-3,R,3.5,11)+tx(cx+103,yTop+d/2-2,"released when",{fs:12,c:R,a:"start"})+tx(cx+103,yTop+d/2+13,`it formed: ${E} kJ`,{fs:12,c:R,a:"start"}); }
+      s+=tx(cx,H-34,`${M.lab}  (${M.bond})`,{fs:15})+tx(cx,H-14,`bond energy = ${E} kJ/mol`,{fs:13.5,c:B}); });
+    $("cv").innerHTML=svg(W,H,s,`Energy wells for ${pick.map(k=>BM.MOLS[k].lab).join(" and ")}`); }
+  function go(to){ if(busy) return; busy=true; const f0=f, t0=performance.now(), ms=900; const step=t=>{ const x=Math.min(1,(t-t0)/ms); f=f0+(to-f0)*(to>f0? x*x : 1-(1-x)*(1-x)); draw(); if(x<1) requestAnimationFrame(step); else { busy=false; f=to; draw(); say(); } }; requestAnimationFrame(step); }
+  function say(){ const [p,q]=pick.map(k=>({k,...BM.MOLS[k],E:BM.BE[BM.MOLS[k].bond]})); const hi=p.E>=q.E?p:q, lo=hi===p?q:p;
+    if(p.k===q.k){ $("msg").className="status"; $("msg").innerHTML="Choose two different molecules to compare."; $("qz").innerHTML=""; return; }
+    $("msg").className="status"+(f===1?" good":"");
+    $("msg").innerHTML= f===1? `When the bonds formed, ${hi.lab} released <b>${hi.E} kJ</b> and ${lo.lab} released only <b>${lo.E} kJ</b>. ${hi.lab} fell farther, so it now has the <b>lower potential energy</b>: it is the <b>more stable</b> molecule, and it will take more energy to break it apart again.`
+      : `The atoms are separate and at their highest potential energy. Breaking ${hi.lab} took <b>${hi.E} kJ</b> (it had to be lifted out of a deeper well). Breaking ${lo.lab} took only <b>${lo.E} kJ</b>.`;
+    quiz(hi,lo); }
+  function quiz(hi,lo){ if(f!==1){ $("qz").innerHTML=""; return; } const Qs=[[`Which molecule has the LOWER potential energy?`,hi],[`Which molecule is MORE stable?`,hi],[`Which molecule needs MORE energy to break apart?`,hi],[`Which molecule has the HIGHER potential energy?`,lo]];
+    const [qq,ans]=Qs[Math.floor(Math.random()*Qs.length)]; $("qz").innerHTML=`<b>Check yourself:</b> ${qq} <span data-r="qb"></span> <span data-r="qm" style="margin-left:6px"></span>`;
+    const box=$("qz").querySelector('[data-r="qb"]'); [BM.MOLS[pick[0]],BM.MOLS[pick[1]]].forEach(M=>{ const b=A.h("button",{type:"button",class:"btn ghost sm"},M.lab); b.addEventListener("click",()=>{ const ok=M.lab===ans.lab; $("qz").querySelector('[data-r="qm"]').innerHTML= ok?`<span style="color:#00843c;font-weight:700">✔ Yes. ${hi.lab} has the larger bond energy, so it released more energy when it formed and sits lower.</span>`:`<span style="color:${R};font-weight:700">Not quite. The molecule that released more energy when it formed sits lower in potential energy.</span>`; }); box.appendChild(b); }); }
+  ["a","b"].forEach((s,i)=>A.$$(`[data-r="${s}"] button`,host).forEach(b=>b.addEventListener("click",()=>{ if(busy) return; pick[i]=b.dataset.v; A.$$(`[data-r="${s}"] button`,host).forEach(x=>x.setAttribute("aria-pressed",String(x===b))); f=0; draw(); say(); })));
+  $("form").addEventListener("click",()=>{ if(f<1) go(1); }); $("brk").addEventListener("click",()=>{ if(f>0) go(0); });
+  draw(); say(); };
 })();
 
 /* ==== DEC9 END ==== */
