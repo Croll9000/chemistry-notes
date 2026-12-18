@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Unit Practice</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="site.css?v=01bcd08006">
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-t"><span class="eyebrow">Organic Chemistry · Practice</span><h1>Unit Practice</h1><p>Games from the whole unit in one place, plus Regents-style questions.</p></div>
+    <div class="hero-art" id="hero"></div>
+  </section>
+  <nav class="jump" aria-label="Jump to"><b>Jump to:</b> <a href="#a0">Reaction Lab</a> <a href="#a1">Name It</a> <a href="#a2">Build It</a> <a href="#a3">Formula Writer</a> <a href="#a4">Find the Functional Group</a> <a href="#a5">Isomer Hunt</a> <a href="#a6">Predict the Product</a> <a href="#a7">Sort the Reaction</a> <a href="#a8">Which Boils Higher?</a> <a href="#lc">Regents Practice</a></nav>
+
+  <section class="lab" id="a0">
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Reaction Lab</h3></div>
+    <div id="rl-host"></div>
+  </section>
+
+  <section class="lab" id="a1">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Name It</h3></div>
+    <div id="ng-host"></div>
+  </section>
+
+  <section class="lab" id="a2">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Build It</h3></div>
+    <div id="dg-host"></div>
+  </section>
+
+  <section class="lab" id="a3">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Formula Writer</h3></div>
+    <div id="fw-host"></div>
+  </section>
+
+  <section class="lab" id="a4">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Find the Functional Group</h3></div>
+    <div id="gf-host"></div>
+  </section>
+
+  <section class="lab" id="a5">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Isomer Hunt</h3></div>
+    <div id="ih-host"></div>
+  </section>
+
+  <section class="lab" id="a6">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Predict the Product</h3></div>
+    <div id="pp-host"></div>
+  </section>
+
+  <section class="lab" id="a7">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Sort the Reaction</h3></div>
+    <div id="rs-host"></div>
+  </section>
+
+  <section class="lab" id="a8">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Which Boils Higher?</h3></div>
+    <div id="wh-host"></div>
+  </section>
+
+  <div class="part lc" id="lc" data-short="Regents Practice"><div class="pn"><small>Check</small><span>✓</span></div><h2>Regents Practice</h2><p>Your first answer to each question is your score.</p></div>
+  <section class="note lc"><div class="body" id="qs"></div></section>
+</main>
+
+
+<script>window.SITE_MODE="gsites";</script>
+<script src="site.js?v=01bcd08006"></script>
+<script>(function(){
+
+const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
+const O=A.ORG; const F=(id,h)=>{ const e=A.$("#"+id); if(e) e.innerHTML=h; };
+A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:8px">${O.skelHTML(O.from("CC(=O)OCC"),{L:36,fs:13})}</div>`;
+O.ReactionLab(A.$("#rl-host"),{start:"CC=C",arrowsToggle:true});
+O.NameGame(A.$("#ng-host"),{pools:["all","hydro","branched","fg","ring"]});
+O.DrawGame(A.$("#dg-host"),{pools:["hydro","branched","fg"],n:16});
+O.FormulaGame(A.$("#fw-host"),{pools:["hydro","fg"]});
+O.GroupGame(A.$("#gf-host"),{pool:"fg"});
+O.IsomerHunt(A.$("#ih-host"),{sets:["C5H12","C6H14","C4H8","C5H10","C2H6O","C3H8O","C3H6O","C3H6O2","C2H4Cl2","C4H9Cl"]});
+O.ProductGame(A.$("#pp-host"),{"items": [{"a": "C=CC", "R": ["Br2"]}, {"a": "CC", "R": ["Cl2", "UV"]}, {"a": "CC(=O)O", "b": "CCO", "R": ["H2SO4", "heat"]}, {"a": "CCO", "b": "CCO", "R": ["H2SO4", "heat"]}, {"a": "C=C", "R": ["H2", "Pt"]}, {"a": "C=CC", "R": ["H2O", "H2SO4"]}, {"a": "CC(=O)O", "b": "CCN", "R": ["heat"]}, {"a": "C#C", "R": ["H2", "Pt"]}]});
+P.TapSort(A.$("#rs-host"),{prompt:"This reaction belongs to the family…",how:"Ask what happens to the molecule.",choices:[["b", "burning"], ["s", "swapping an atom"], ["a", "adding across a multiple bond"], ["r", "breaking or removing"], ["j", "joining, losing water"], ["p", "splitting"], ["o", "biological"]],items:[["CH<sub>4</sub> + 2 O<sub>2</sub> → CO<sub>2</sub> + 2 H<sub>2</sub>O", "b", "Burning."], ["C<sub>3</sub>H<sub>8</sub> + Cl<sub>2</sub> → C<sub>3</sub>H<sub>7</sub>Cl + HCl", "s", "Cl swaps in for H."], ["C<sub>3</sub>H<sub>6</sub> + H<sub>2</sub> → C<sub>3</sub>H<sub>8</sub>", "a", "H<sub>2</sub> adds across C=C."], ["CH<sub>3</sub>COOH + C<sub>2</sub>H<sub>5</sub>OH → CH<sub>3</sub>COOC<sub>2</sub>H<sub>5</sub> + H<sub>2</sub>O", "j", "Acid + alcohol, losing water."], ["fat + 3 NaOH → glycerol + 3 soap", "p", "Saponification splits the fat."], ["C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> → 2 C<sub>2</sub>H<sub>5</sub>OH + 2 CO<sub>2</sub>", "o", "Fermentation."], ["<i>n</i> C<sub>2</sub>H<sub>4</sub> → –(C<sub>2</sub>H<sub>4</sub>)–<sub><i>n</i></sub>", "a", "Addition polymerization."], ["C<sub>10</sub>H<sub>22</sub> → C<sub>8</sub>H<sub>18</sub> + C<sub>2</sub>H<sub>4</sub>", "r", "Cracking breaks a large molecule."]]});
+O.WhichHigher(A.$("#wh-host"),{pairs:[[["CCCCC", 36], ["CCCCCCC", 98], "Heptane is larger."], [["CCCO", 97], ["CCOC", 7], "1-Propanol hydrogen bonds; ethyl methyl ether cannot."], [["CC(C)CC", 28], ["CCCCC", 36], "The straight chain has more surface contact."], [["CCCC", -1], ["CCO", 78], "Ethanol hydrogen bonds."]]});
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which formula represents an unsaturated hydrocarbon?", "choices": ["C<sub>2</sub>H<sub>6</sub>", "C<sub>3</sub>H<sub>8</sub>", "C<sub>4</sub>H<sub>8</sub>", "C<sub>5</sub>H<sub>12</sub>"], "ans": 3, "explain": "C<sub>n</sub>H<sub>2n</sub> has a double bond."}, {"type": "mc", "stem": "Which compound is an isomer of butane?", "choices": ["methylpropane", "propane", "butene", "pentane"], "ans": 1, "explain": "Both are C<sub>4</sub>H<sub>10</sub>."}, {"type": "mc", "stem": "What is the IUPAC name of CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>CHO?", "choices": ["butanal", "butanol", "butanone", "butanoic acid"], "ans": 1, "explain": "C=O at the end of a 4-carbon chain."}, {"type": "mc", "stem": "Which class of compounds contains the functional group –COO– between two carbon chains?", "choices": ["aldehydes", "esters", "ethers", "ketones"], "ans": 2, "explain": "The ester group."}, {"type": "mc", "stem": "Given the reaction: C<sub>2</sub>H<sub>4</sub> + Br<sub>2</sub> → C<sub>2</sub>H<sub>4</sub>Br<sub>2</sub>. Which type of reaction is represented?", "choices": ["addition", "combustion", "fermentation", "substitution"], "ans": 1, "explain": "One product; Br<sub>2</sub> adds across the double bond."}, {"type": "mc", "stem": "Which compound has the highest boiling point?", "choices": ["CH<sub>4</sub>", "C<sub>2</sub>H<sub>6</sub>", "C<sub>3</sub>H<sub>8</sub>", "C<sub>4</sub>H<sub>10</sub>"], "ans": 4, "explain": "The largest alkane."}, {"type": "mc", "stem": "Which compound is an alcohol?", "choices": ["CH<sub>3</sub>OCH<sub>3</sub>", "CH<sub>3</sub>CH<sub>2</sub>OH", "CH<sub>3</sub>COOH", "CH<sub>3</sub>CHO"], "ans": 2, "explain": "–OH on a carbon with no C=O."}, {"type": "mc", "stem": "Which reaction produces soap?", "choices": ["esterification", "fermentation", "polymerization", "saponification"], "ans": 4, "explain": "Fat + base → soap + glycerol."}, {"type": "mc", "stem": "What is the name of the ester formed from ethanoic acid and propanol?", "choices": ["ethyl propanoate", "propyl ethanoate", "ethyl ethanoate", "propyl propanoate"], "ans": 2, "explain": "Alcohol → propyl; acid → ethanoate."}, {"type": "mc", "stem": "Which molecular formula represents a member of the alkyne series?", "choices": ["C<sub>3</sub>H<sub>4</sub>", "C<sub>3</sub>H<sub>6</sub>", "C<sub>3</sub>H<sub>8</sub>", "C<sub>4</sub>H<sub>10</sub>"], "ans": 1, "explain": "C<sub>n</sub>H<sub>2n−2</sub>."}, {"type": "cr", "stem": "A student is given an unknown liquid hydrocarbon and bromine water. Describe how the student could use the bromine water to decide whether the hydrocarbon is saturated or unsaturated, and explain the result.", "parts": ["Test and explanation"], "model": ["Shake the hydrocarbon with orange bromine water. If the color disappears, the hydrocarbon is unsaturated: Br<sub>2</sub> adds across its double (or triple) bond. If the color stays, it is saturated (no multiple bond for addition)."], "noCredit": "Saying the color change shows a substitution reaction."}]);
+
+})();</script>
+<script>AS.U3.addSources("oc-practice");AS.completion(document.querySelector(".wrap"),"oc-practice");AS.chrome("oc-practice");</script>
+</body>
+</html>

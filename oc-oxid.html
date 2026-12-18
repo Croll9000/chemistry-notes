@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Oxidation of Alcohols</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="site.css?v=01bcd08006">
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-t"><span class="eyebrow">Organic Chemistry · Enrichment</span><h1>Oxidation of Alcohols</h1><p>An orange solution turns green, and an alcohol becomes an aldehyde, a ketone or an acid, depending on where its –OH sits.</p>
+    <div class="pe-chips"></div></div>
+    <div class="hero-art" id="hero"></div>
+  </section>
+
+  <div class="part enr" id="p1" data-short="Classifying Alcohols"><div class="pn"><small>Part</small><span>1</span></div><h2>Classifying Alcohols</h2></div>
+
+  <section class="note enr">
+    <div class="tile"><h2>Primary, Secondary and Tertiary Alcohols</h2></div>
+    <div class="body">
+      <div class="prose"><p>Alcohols are classified by the carbon that holds the –OH. In a <b>primary (1°)</b> alcohol, that carbon is bonded to one other carbon, as in ethanol or 1-propanol. In a <b>secondary (2°)</b> alcohol, it is bonded to two other carbons, as in 2-propanol. In a <b>tertiary (3°)</b> alcohol, it is bonded to three, as in 2-methyl-2-propanol.</p>
+<div class="pr-slot" data-fig="0"></div></div><!--/prose-->
+<ul>
+        <li><span class="kr">Count the carbons bonded to the –OH carbon: 1 → primary, 2 → secondary, 3 → tertiary.</span></li>
+      </ul>
+      <div class="t7-fig" id="f-cl"></div>
+
+    </div>
+  </section>
+
+  <section class="lab" id="pt">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Primary, Secondary or Tertiary?</h3></div>
+    <div id="pt-host"></div>
+  </section>
+
+  <div class="part enr" id="p2" data-short="Oxidation"><div class="pn"><small>Part</small><span>2</span></div><h2>Oxidizing Alcohols</h2></div>
+
+  <section class="note enr">
+    <div class="tile"><h2>Oxidation with Dichromate</h2></div>
+    <div class="body">
+      <div class="prose"><p>In organic chemistry, <span class="def">oxidation</span> often means a carbon gains bonds to oxygen or loses bonds to hydrogen. An acidified solution of potassium dichromate, K<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub>, oxidizes alcohols. As it does, orange dichromate ions are reduced to green chromium(III) ions, so the color change shows that a reaction happened. Early breath-alcohol testers used this color change to detect ethanol on a driver's breath.</p>
+<p>The –OH carbon loses its H, and the C–O bond becomes C=O. What forms depends on the class of the alcohol.</p>
+<div class="pr-slot" data-fig="0"></div>
+<p>A primary alcohol is oxidized to an aldehyde. If the aldehyde stays in the hot mixture, it is oxidized again to an organic acid. A secondary alcohol is oxidized to a ketone, which is not oxidized further. A tertiary alcohol has no H on its –OH carbon, so it is not oxidized, and the solution stays orange.</p></div><!--/prose-->
+<ul>
+        <li><span class="kb">1° alcohol → aldehyde → organic acid. 2° alcohol → ketone. 3° alcohol → no reaction.</span></li>
+        <li>Dichromate changes from orange to green when it oxidizes an alcohol.</li>
+      </ul>
+      <div class="t7-fig" id="f-ox"></div>
+
+    </div>
+  </section>
+
+  <section class="lab" id="ma">
+    <div class="lab-h"><span class="tag t-anim">Animation</span><h3>Watch the Oxidations</h3></div>
+    <div id="ma-host"></div>
+  </section>
+
+  <section class="lab" id="pp">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Predict the Product</h3></div>
+    <div id="pp-host"></div>
+  </section>
+
+  <section class="lab" id="rl">
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Reaction Lab</h3></div>
+    <div id="rl-host"></div>
+  </section>
+
+  <section class="lab" id="vocab">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
+    <div id="vc-host"></div>
+  </section>
+
+  <div class="part lc" id="lc" data-short="Learning Check"><div class="pn"><small>Check</small><span>✓</span></div><h2>Learning Check</h2></div>
+  <section class="note lc"><div class="body" id="qs"></div></section>
+</main>
+
+
+<script>window.SITE_MODE="gsites";</script>
+<script src="site.js?v=01bcd08006"></script>
+<script>(function(){
+
+const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
+const O=A.ORG; const F=(id,h)=>{ const e=A.$("#"+id); if(e) e.innerHTML=h; };
+A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:8px">${O.structHTML(O.from("CC(C)=O"),{L:30,fs:13})}</div>`;
+F("f-cl",O.figRow([["CCO", "ethanol (1°)"], ["CC(O)C", "2-propanol (2°)"], ["CC(C)(C)O", "2-methyl-2-propanol (3°)"]],{L:36}));
+F("f-ox",`<div class="og-col"><div class="rx-eq" style="font-size:18px">CH<sub>3</sub>CH<sub>2</sub>OH → CH<sub>3</sub>CHO → CH<sub>3</sub>COOH &nbsp;(1°: ethanol → ethanal → ethanoic acid)</div><div class="rx-eq" style="font-size:18px">CH<sub>3</sub>CH(OH)CH<sub>3</sub> → CH<sub>3</sub>COCH<sub>3</sub> &nbsp;(2°: 2-propanol → propanone)</div><div class="rx-eq" style="font-size:18px">(CH<sub>3</sub>)<sub>3</sub>COH → no reaction &nbsp;(3°)</div></div>`);
+P.TapSort(A.$("#pt-host"),{prompt:"This alcohol is…",how:"Count the carbons bonded to the carbon that holds the –OH.",choices:[["1", "primary (1°)"], ["2", "secondary (2°)"], ["3", "tertiary (3°)"]],items:[["CH<sub>3</sub>CH<sub>2</sub>OH", "1", "The –OH carbon is bonded to 1 carbon."], ["CH<sub>3</sub>CH(OH)CH<sub>3</sub>", "2", "Bonded to 2 carbons."], ["(CH<sub>3</sub>)<sub>3</sub>COH", "3", "Bonded to 3 carbons."], ["CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>CH<sub>2</sub>OH", "1", "–OH on an end carbon."], ["CH<sub>3</sub>CH(OH)CH<sub>2</sub>CH<sub>3</sub>", "2", "–OH on carbon 2 of a chain."], ["CH<sub>3</sub>C(OH)(CH<sub>3</sub>)CH<sub>2</sub>CH<sub>3</sub>", "3", "The –OH carbon has three carbon neighbors."], ["CH<sub>3</sub>OH", "1", "Methanol is treated as primary."]]});
+O.MechDemo(A.$("#ma-host"),{arrows:false,how:"Press Play to watch the –OH carbon lose its H and form C=O.",list:[{"label": "Ethanol → ethanal", "a": "CCO", "R": ["Cr"]}, {"label": "Ethanol → ethanoic acid", "a": "CCO", "R": ["Cr", "heat"]}, {"label": "2-Propanol → propanone", "a": "CC(O)C", "R": ["Cr"]}, {"label": "2-Methyl-2-propanol", "a": "CC(C)(C)O", "R": ["Cr"]}]});
+O.ProductGame(A.$("#pp-host"),{"items": [{"a": "CCO", "R": ["Cr"]}, {"a": "CC(O)C", "R": ["Cr"]}, {"a": "CCCO", "R": ["Cr", "heat"]}, {"a": "CC(O)CC", "R": ["Cr"]}, {"a": "CCCCO", "R": ["Cr"]}, {"a": "CCC(O)CC", "R": ["Cr"]}], "how": "Build the organic product of the oxidation."});
+O.ReactionLab(A.$("#rl-host"),{"start": "CCCO", "reagents": ["H2O"], "cats": ["Cr", "heat"], "arrowsToggle": false, "presets": false});
+A.VocabCheck(A.$("#vc-host"),[{"s": "An alcohol with its –OH carbon bonded to two other carbons is ___.", "a": "secondary"}, {"s": "Oxidizing a secondary alcohol produces a ___.", "a": "ketone"}, {"s": "Oxidizing a primary alcohol first produces an ___.", "a": "aldehyde"}, {"s": "Dichromate changes from orange to ___ when it oxidizes an alcohol.", "a": "green"}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which alcohol is tertiary?", "choices": ["1-propanol", "2-propanol", "2-methyl-2-propanol", "2-butanol"], "ans": 3, "explain": "Its –OH carbon has three carbon neighbors."}, {"type": "mc", "stem": "What is formed when 2-propanol is oxidized?", "choices": ["propanal", "propanone", "propanoic acid", "propene"], "ans": 2, "explain": "Secondary → ketone."}, {"type": "mc", "stem": "Which alcohol does NOT react with acidified potassium dichromate?", "choices": ["ethanol", "1-butanol", "2-butanol", "2-methyl-2-propanol"], "ans": 4, "explain": "Tertiary alcohols have no H on the –OH carbon."}, {"type": "mc", "stem": "When ethanol is oxidized and heated with excess oxidizing agent, the final organic product is", "choices": ["ethanal", "ethanoic acid", "ethene", "diethyl ether"], "ans": 2, "explain": "Primary → aldehyde → acid."}, {"type": "cr", "stem": "Three unlabeled bottles contain 1-propanol, 2-propanol and 2-methyl-2-propanol. Describe how acidified potassium dichromate could identify the tertiary alcohol, and explain the result.", "parts": ["Test and explanation"], "model": ["Add dichromate to each and warm: the 1° and 2° alcohols turn the solution green (they are oxidized); 2-methyl-2-propanol stays orange because its –OH carbon has no H to lose, so it is not oxidized."], "noCredit": "Saying the tertiary alcohol turns green."}]);
+
+})();</script>
+<script>AS.U3.addSources("oc-oxid");AS.completion(document.querySelector(".wrap"),"oc-oxid");AS.chrome("oc-oxid");</script>
+</body>
+</html>
