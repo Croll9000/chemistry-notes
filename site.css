@@ -3306,4 +3306,11 @@ h4.th-e{color:#b00000}h4.th-s{color:#1d5bb0}
 .og-card .og-opts.og-pair{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
 .og-pair .og-opt b{font-size:18px;color:#0E5F72}
 
+/* c9t.css (Dec 18, QA): hero pictures sit on a light panel, so their text must be dark (it inherited the banner's white) */
+.hero .hero-art{color:#1B2328}
+/* a data table inside a purple worked-example box inherited the box's white text (k-ratelaw data table was blank) */
+.exbox table,.s6-ftitle table{color:#1B2328}
+/* the selected periodic-table cell inside a lab got the light "selected button" fill but kept white text; make its symbol dark */
+main .lab .cell.sel,main .lab .cell.sel *{color:#1B2328!important}
+
 /* ==== DEC9 END ==== */

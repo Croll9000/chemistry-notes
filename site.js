@@ -2818,7 +2818,7 @@ L.DABuilder=function(host,opt={}){
     P0.ans=P0.v*tops.reduce((a,b)=>a*b,1)/bots.reduce((a,b)=>a*b,1);
     const pw=t=>t.includes("×")||t.includes("<sup>")? `(${t})` : t; const gT=P0.from==="particles"?fmtN(P0.v):L.commas(String(P0.v)); A.$("#da-math").innerHTML=`${pw(gT)} × ${tops.map(n=>`(${fmtN(n)})`).join(" × ")} ÷ ${bots.length>1? "("+bots.map(n=>pw(fmtN(n))).join(" × ")+")" : pw(fmtN(bots[0]))} = ?`;
     A.$("#da-s6").classList.remove("locked"); }
-  function go(){ const v=L.num(A.$("#da-ans").value); const r=isNaN(v)? false : A.lenient(A.$("#da-ans").value,P0.ans,{sf:P0.from==="day"?3:Math.max(2,L.sigCount(String(P0.v))||3)}); if(typeof r==="string"){ g.lose(); g.msg(r,"warn"); return; } const ok=r===true; const i=A.$("#da-ans"); i.classList.toggle("ok",ok); i.classList.toggle("no",!ok);
+  function go(){ if(P0.ans==null||A.$("#da-s6").classList.contains("locked")){ g.msg("Check your setup first. Then calculate the answer.","warn"); return; } const v=L.num(A.$("#da-ans").value); const r=isNaN(v)? false : A.lenient(A.$("#da-ans").value,P0.ans,{sf:P0.from==="day"?3:Math.max(2,L.sigCount(String(P0.v))||3)}); if(typeof r==="string"){ g.lose(); g.msg(r,"warn"); return; } const ok=r===true; const i=A.$("#da-ans"); i.classList.toggle("ok",ok); i.classList.toggle("no",!ok);
     if(ok){ g.win(); A.$$("#da-eq .blank, #da-ch .blank").forEach(b=>b.innerHTML=nice(P0.ans)); g.msg(`✔ ${P0.from==="particles"?fmtN(P0.v):L.commas(String(P0.v))} ${P0.from} = ${nice(P0.ans)} ${P0.to}. Check: the answer has the desired unit.`,"good"); g.later(next,4200); }
     else { g.lose(); g.msg(isNaN(v)? "Type a number." : Math.abs(v*P0.ans)>0&&Math.abs(Math.log10(Math.abs(v/P0.ans)))>1.5? "That’s off by a power of 10. Use parentheses around numbers in scientific notation, and divide by everything on the bottom." : "Recheck the multiplication and division.","bad"); } }
   A.$("#da-chk").addEventListener("click",check); A.$("#da-go").addEventListener("click",go); A.$("#da-ans").addEventListener("keydown",e=>{ if(e.key==="Enter") go(); });
@@ -8071,7 +8071,7 @@ S.Converter=function(host,o){ let done=0, mode="drag";
     if(u==="particles"){ const yrs=v/3.156e7; return `Counting one ${P0.want[0].replace(/s$/,"")} per second, it would take about ${S.sci(yrs,2)} years to count them all. The universe is about 1.4 × 10<sup>10</sup> years old.`; }
     if(u==="mol"&&sp&&S.mm(sp)){ const g=v*S.mm(sp); return `${S.num(v,3)} mol of ${S.f(sp)} has a mass of about ${S.num(g,3)} g and contains ${S.sci(v*S.AV,3)} ${S.pword(sp)}.`; }
     return ""; }
-  function go(){ const raw=$("ans").value, r=A.lenient(raw,P0.ans,{sf:P0.sf||3}); if(typeof r==="string"){ g.lose(); g.msg(r,"warn"); return; }
+  function go(){ if(P0.ans==null||$("s3").classList.contains("locked")){ g.msg("Check your setup first. Then calculate the answer.","warn"); return; } const raw=$("ans").value, r=A.lenient(raw,P0.ans,{sf:P0.sf||3}); if(typeof r==="string"){ g.lose(); g.msg(r,"warn"); return; }
     const ok=r===true, i=$("ans"); i.classList.toggle("ok",ok); i.classList.toggle("no",!ok);
     if(ok){ done++; g.win(); g.paint(); A.$$(".da-want .blank",g.stage).forEach(b=>b.innerHTML=S.num(P0.ans,P0.sf||3)); g.msg(`✔ ${S.q(P0.gTxt,P0.given[1],P0.given[2])} = ${S.q(S.num(P0.ans,P0.sf||3),P0.want[0],P0.want[1])}. ${P0.after||"The answer has the desired unit."}`,"good"); flair(); const rl=realLife(); if(rl) $("flair").insertAdjacentHTML("beforeend",`<div class="s6-real"><b>In real life:</b> ${rl}</div>`); }
     else { const v=A.parseTyped(raw); g.lose(); g.msg(!v? "Type a number." : Math.abs(Math.log10(Math.abs(v.v/P0.ans)))>1.5? "That’s off by a power of 10. Put parentheses around numbers in scientific notation, and divide by everything on the bottom." : "Recheck the multiplication and division.","bad"); } }
@@ -14888,7 +14888,14 @@ const frac=(a,b)=>`<span class="wf"><span>${strip(a)}</span><span>${strip(b)}</s
 /* a match is skipped inside a subscript (C₆÷₆) or when a parenthesis belongs to a name, as in rate(NH₃) or M(CO₂) */
 const okAt=(h,m)=>{ const pre=h.slice(0,m.index); if((pre.match(/<sub/g)||[]).length>(pre.match(/<\/sub/g)||[]).length) return false; if(/^\(/.test(m[1])&&/[A-Za-z]$/.test(pre)) return false; return true; };
 function find(h,re){ const g=new RegExp(re.source,"g"); let m; while((m=g.exec(h))){ if(okAt(h,m)) return m; g.lastIndex=m.index+1; } return null; }
-function fractions(h){ for(let k=0;k<12;k++){ const m=find(h,reDiv)||find(h,reSl)||find(h,reCF); if(!m) break; h=h.slice(0,m.index)+frac(m[1],m[2])+h.slice(m.index+m[0].length); }
+/* words that are never part of a fraction: filler before the top, joining words that end the bottom */
+const LEAD=/^((?:if|then|so|and|or|but|when|because|since|than|of|is|are|the|a|an|that|which|where|while|divide|divided|by|gives|equals)(?:(?:\s|&nbsp;|\u00a0)+|$))+/i;
+const TAIL=/(?:\s|&nbsp;|\u00a0)+(?:is|are|was|were|and|or|but|then|than|before|after|stays|stay|remains|gives|give|equals|equal|if|because|so|to|for|which|that|when|while|with|in|at|on|from|into|as|it|this|these|we|you)\b[\s\S]*$/i;
+const trimFr=(a,b)=>{ let pre="", post=""; const l=a.match(LEAD); if(l){ pre=l[0]; a=a.slice(l[0].length); } const t=b.match(TAIL); if(t){ post=t[0]; b=b.slice(0,t.index); }
+  const real=x=>/[0-9A-Za-zΔ(]/.test(x.replace(/<[^>]+>/g,"")); return real(a)&&real(b)?[pre,a,b,post]:null; };
+function fractions(h){ for(let k=0;k<12;k++){ const m=find(h,reDiv)||find(h,reSl)||find(h,reCF); if(!m) break; const t=trimFr(m[1],m[2]);
+    if(!t){ const j=m[0].indexOf("÷"); h=j<0? h.slice(0,m.index)+m[0].replace("/","/\u2060")+h.slice(m.index+m[0].length) : h.slice(0,m.index)+m[0].slice(0,j+1)+"\u2060"+m[0].slice(j+1)+h.slice(m.index+m[0].length); continue; }
+    h=h.slice(0,m.index)+t[0]+frac(t[1],t[2])+t[3]+h.slice(m.index+m[0].length); }
   /* a lone fraction left inside parentheses, (a/b) × 100: drop the parentheses */
   return h.replace(/\((<span class="wf">(?:(?!<span class="wf">)[\s\S])*?<\/span><\/span>)\)/g,"$1"); }
 /* split on top-level commas/semicolons that start a new "symbol = …" part */
@@ -14934,7 +14941,7 @@ A.fmtWork=function(el){ if(el.dataset.fw) return; el.dataset.fw="1"; const mth=e
   if(/class="(cf|be-chip|hs-wk|da-|wf)|<svg|<table|<br|<div/.test(h)){ if(!/<svg|<table|hs-wk|be-chip/.test(h)){ const f=/class="(cf|da-)/.test(h)?fractions(h):arw(fractions(h)); if(f!==h) mth.innerHTML=f; } return; }
   const t=points(h)||givens(h); if(t){ mth.innerHTML=arw(ital(fractions(t))); mth.classList.add("wk-block"); return; }
   const f=arw(ital(fractions(h))); if(f!==h) mth.innerHTML=f; if(/wk-stack/.test(f)) mth.classList.add("wk-block"); };
-A._divFrac=h=>{ for(let k=0;k<12;k++){ const m=find(h,reDiv); if(!m) break; h=h.slice(0,m.index)+`<span class="mth">${frac(m[1],m[2])}</span>`+h.slice(m.index+m[0].length); } return h; };
+A._divFrac=h=>{ for(let k=0;k<12;k++){ const m=find(h,reDiv); if(!m) break; const t=trimFr(m[1],m[2]); if(!t){ const j=m[0].indexOf("÷"); h=h.slice(0,m.index)+m[0].slice(0,j+1)+"\u2060"+m[0].slice(j+1)+h.slice(m.index+m[0].length); continue; } h=h.slice(0,m.index)+t[0]+`<span class="mth">${frac(t[1],t[2])}</span>`+t[3]+h.slice(m.index+m[0].length); } return h; };
 const run=root=>{ (root.querySelectorAll?root:document).querySelectorAll(".s6-fmath").forEach(A.fmtWork); };
 const start=()=>{ run(document); new MutationObserver(ms=>{ for(const m of ms) m.addedNodes.forEach(n=>{ if(n.nodeType===1){ if(n.matches&&n.matches(".s6-fmath")) A.fmtWork(n); else if(n.querySelectorAll) run(n); } }); }).observe(document.body,{childList:true,subtree:true}); };
 if(document.body) start(); else document.addEventListener("DOMContentLoaded",start);
@@ -29563,7 +29570,7 @@ O.ReactionLab=function(host,o={}){
     A.$$(".rx-card",host).forEach(b=>b.setAttribute("aria-pressed",String(R.has(b.dataset.k)))); }
   $("empty2").addEventListener("click",()=>{ R.clear(); paintIn(); });
   $("run").addEventListener("click",()=>run());
-  function run(){ const m1=ringMol||B1.mol(), m2=two&&B2?B2.mol():null; const out=$("out"); out.hidden=false; if(player) player.stop();
+  function run(){ const m1=ringMol||B1.mol(), m2=two&&B2?B2.mol():null; const out=$("out"); out.hidden=false; if(player){ try{ player.stop(); }catch(e){} player=null; }
     if(!m1){ out.innerHTML=`<div class="status bad">Build a starting molecule first (every atom bonded, no atom with too many bonds).</div>`; return; }
     if(two&&!m2){ out.innerHTML=`<div class="status bad">The second molecule is empty or has a mistake. Remove it or finish drawing it.</div>`; return; }
     res=RX.react({m1,m2,R,pick:{c:pickIdx(m1)}});
@@ -29592,7 +29599,7 @@ O.MechDemo=function(host,o){ const L=o.list; let i=0, player=null;
   host.innerHTML=`<div class="lab-b">${o.how?`<p class="how">${o.how}</p>`:""}<div class="seg" role="group" aria-label="Reaction" data-r="seg">${L.map((x,k)=>`<button type="button" data-k="${k}" aria-pressed="${k===0}">${x.label}</button>`).join("")}</div>
    <div class="rx-type" data-r="ty"></div><div class="rx-eq" data-r="eq"></div><div data-r="pl"></div><p class="rx-note" data-r="nt"></p></div>`;
   const $=k=>host.querySelector(`[data-r="${k}"]`);
-  function go(){ const x=L[i]; const r=RX.react({m1:O.parse(x.a),m2:x.b?O.parse(x.b):null,R:new Set(x.R)}); if(player) player.stop();
+  function go(){ const x=L[i]; const r=RX.react({m1:O.parse(x.a),m2:x.b?O.parse(x.b):null,R:new Set(x.R)}); if(player){ try{ player.stop(); }catch(e){} player=null; }
     if(r.none){ $("ty").textContent="No reaction"; $("eq").innerHTML=""; $("pl").innerHTML=""; $("nt").innerHTML=r.none; return; }
     $("ty").innerHTML=x.title||r.type; $("eq").innerHTML=r.eq; $("nt").innerHTML=(x.note||r.note)+(o.arrows&&r.enrNote?" "+r.enrNote:""); player=RX.Player($("pl"),r,{noArrows:!o.arrows}); }
   A.$$("[data-k]",$("seg")).forEach(b=>b.addEventListener("click",()=>{ i=+b.dataset.k; A.$$("[data-k]",$("seg")).forEach(q=>q.setAttribute("aria-pressed",String(q===b))); go(); }));
@@ -29907,7 +29914,7 @@ O.FormulaGame=function(host,o={}){ const pools=o.pools||["alkane"]; let pool=poo
       A.$('[data-r="undo"]',box).addEventListener("click",()=>{ const b=cur.pick.pop(); if(b) b.disabled=false; paint(); });
       A.$("button.btn:not(.ghost)",box).addEventListener("click",checkCond);
       A.$('[data-r="show"]',box).addEventListener("click",()=>{ g.lose(); slots.innerHTML=cur.tk.map(t=>`<span class="og-slot right">${sub(t)}</span>`).join(""); g.msg(`The condensed formula is ${O.condensed(cur.m)}.`,"bad"); }); } }
-  function checkMol(){ const inp=A.$("input",box); const v=inp.value.replace(/\s/g,""); if(!v){ g.msg("Type a formula first.","bad"); return; }
+  function checkMol(){ const inp=A.$("input",box); if(!inp) return; const v=inp.value.replace(/\s/g,""); if(!v){ g.msg("Type a formula first.","bad"); return; }
     if(v===cur.mol){ inp.className="og-in ok"; g.win(); g.msg(ok(`${O.formula(cur.m)} (${cur.name})`),"good"); g.later(next,1600); return; }
     inp.className="og-in no"; g.lose(); const c=O.count(cur.m), msgs=[]; const got={}; (v.match(/[A-Z][a-z]?\d*/g)||[]).forEach(t=>{ const el=t.match(/[A-Z][a-z]?/)[0]; got[el]=(got[el]||0)+(+(t.match(/\d+/)||[1])[0]); });
     Object.keys(c).forEach(el=>{ if((got[el]||0)!==c[el]) msgs.push(`Count the ${el} atoms again${el==="H"?" (a skeletal formula hides them: each corner or end carbon has enough H to make 4 bonds)":""}.`); });
@@ -30551,5 +30558,102 @@ BM.Wells=function(host){ let pick=["Cl2","N2"], st={}; const keys=Object.keys(BM
   $("form").addEventListener("click",()=>{ if(f<1) go(1); }); $("brk").addEventListener("click",()=>{ if(f>0) go(0); });
   draw(); say(); };
 })();
+
+/* c9t_calcfix.js (Dec 18, calculator QA): fixes found in the site-wide calculator check.
+   S.PctEmpGame: the Round / Multiply choice was judged from the student's own (possibly wrong) ratios and then locked,
+   so a student who rounded 1.88 mol to 2 was told to round, could not switch, and FeO2 was accepted. Now Steps 1-3
+   must be right before the choice, the choice is judged from the true ratios, and editing Steps 1-3 reopens it. */
+(function(){ const A=window.AS, S=A&&A.U6; if(!S||!S.PctEmpGame) return; const B=A.U4, R=A.U5;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const ECOL=e=>(B&&B.ATC&&B.ATC[e])||(R&&R.col?R.col(e):"#9aa7ad");
+S.PctEmpGame=function(host){ let done=0, cur=null, yn=null, k3=0;
+  const g=A.Game(host,{how:"Work through the steps in order; each box opens when the one before it is filled in. Assume a 100 g sample, so each percent becomes grams. Convert each mass to moles and divide every mole value by the smallest one. Then decide: if every ratio is close to a whole number, round; if not, multiply every ratio by the same small number first.",scoreText:()=>`Solved: ${done}`});
+  g.button("Check",()=>check()); g.button("New compound",()=>next(),"ghost");
+  g.stage.innerHTML=`<div class="qp"><small>Determine the empirical formula</small><div class="qp-t" data-r="q"></div></div><div class="s6-pic" data-r="bar"></div><div data-r="t" style="margin-top:10px"></div>`;
+  const $=r=>g.stage.querySelector(`[data-r="${r}"]`);
+  const el=key=>$("t").querySelector(`[data-k="${key}"]`);
+  const v=key=>{ const e=el(key); return e?e.value.trim():""; };
+  const nv=key=>{ const p=A.parseTyped(v(key)); return p?p.v:null; };
+  const cfI=(top,bot)=>`<span class="cf"><span class="pr pl">(</span><span class="fr"><span>${top}</span><span>${bot}</span></span><span class="pr pR">)</span></span>`;
+  let k=0; const bx=(key,w=78)=>`<span class="calc-n">${++k}</span><input class="inp id-bx" data-k="${key}" data-sup="1" style="width:${w}px" inputmode="decimal" autocomplete="off" aria-label="box ${k}">`;
+  const els=()=>cur.map(x=>x[0]);
+  /* the true ratios (from the student's own mole values when they are valid) */
+  function ratios(){ const E=els(), m=E.map(e=>cur.find(x=>x[0]===e)[1]/S.am(e)), mn=Math.min(...m); return Object.fromEntries(E.map((e,i)=>[e,m[i]/mn])); }
+  const near=x=>Math.abs(x-Math.round(x))<=.1;
+  function bestMult(rat){ for(const m of [2,3,4,5,6]) if(Object.values(rat).every(x=>Math.abs(x*m-Math.round(x*m))<=.1*m)) return m; return 2; }
+  let lockAt="";
+  const snap=()=>A.$$("input",$("t")).filter(i=>!$("s4").contains(i)).map(i=>i.value).join("|");
+  function reopen(){ yn=null; $("s4").innerHTML=""; A.$$('[data-r="yn"] button',$("t")).forEach(b=>b.classList.remove("right","wrong")); k=k3; }
+  /* Steps 1-3 must be right before the Round / Multiply choice (same tests as Check) */
+  function upTo3(){ const E=els(), mol={}, M=(key,ok)=>A.markBox(el(key),ok), say=(key,msg)=>{ M(key,false); g.msg("Fix this before you choose. "+msg,"warn"); return false; };
+    for(const [e,p] of cur){ if(!M("g"+e,S.chk(v("g"+e),p,{tol:.001,minSf:1})===true)) return say("g"+e,`Step 1: ${p}% of 100 g = ${p} g of ${e}.`); }
+    for(const [e] of cur){ const am=nv("a"+e); if(!M("a"+e,am!=null&&(Math.abs(am-S.am(e))<=.006||am===Math.round(S.am(e))))) return say("a"+e,`Step 2: the bottom of the conversion factor is the atomic mass of ${e}: ${S.am(e).toFixed(2)} g (or ${Math.round(S.am(e))} g rounded).`);
+      const want=nv("g"+e)/am, r=S.chk(v("m"+e),want,{tol:.03}); if(!M("m"+e,r===true)) return say("m"+e,typeof r==="string"?`Step 2, ${e}: ${r}`:`Step 2: ${v("g"+e)} g ÷ ${am} g/mol = ?`); mol[e]=nv("m"+e); }
+    const mn=Math.min(...E.map(e=>mol[e])); if(!M("min",S.chk(v("min"),mn,{tol:.001,minSf:1})===true)) return say("min","Step 3: the smallest number of moles is the smallest value you found in Step 2.");
+    for(const e of E){ const want=mol[e]/mn, got=nv("r"+e); if(!M("r"+e,got!=null&&Math.abs(got-want)<=Math.max(.06,want*.03))) return say("r"+e,`Step 3: keep two decimal places and do not round yet. ${v("m"+e)} ÷ ${v("min")} = ?`); }
+    return true; }
+  function next(){ g.fresh(); g.msg(""); let c; do{ c=pick(S.PCT2EMP); } while(c===cur); cur=c; yn=null; k=0;
+    const nm=e=>A.bySym[e.toLowerCase()].name.toLowerCase();
+    $("q").innerHTML=`A compound is ${c.map(([e,p])=>`${p.toFixed(1)}% ${nm(e)}`).join(" and ").replace(/ and (?=.* and )/,", ")} by mass.`;
+    $("bar").innerHTML=S.pie(c.map(([e,p])=>({k:e,v:p,col:ECOL(e),lab:`${e}: ${p} g (${p}%)`})),{tot:100,title:"Assume a 100 g sample:",aria:"A 100 gram sample split by mass"});
+    const E=els();
+    const s1=E.map(e=>`<tr><td><b>${e}</b></td><td>${c.find(x=>x[0]===e)[1].toFixed(1)}%</td><td class="op">of 100 g =</td><td>${bx("g"+e,76)} g</td></tr>`).join("");
+    const s2=E.map(e=>`<div class="mth lr-eq s6-da s6-one">${`<span class="s6-dg" data-dg="${e}">? g</span>`}&nbsp;${S.u("g",e)} × ${cfI(`1 ${S.u("mol",e)}`,`${bx("a"+e,76)} ${S.u("g",e)}`)} = ${bx("m"+e,92)} ${S.u("mol",e)}</div>`).join("");
+    const s3=`<div class="id-eq"><span>Smallest number of moles:</span>${bx("min",92)}<span>mol</span></div><div class="tbl-wrap"><table class="nt calc-t s6-ops"><tr><th></th>${E.map(e=>`<th>${e}</th>`).join("")}</tr><tr><td>Moles</td>${E.map(e=>`<td data-mv="${e}">?</td>`).join("")}</tr><tr class="calc-op"><td>Divide</td>${E.map(()=>`<td><span class="opsym">÷</span> <b data-op="min">?</b></td>`).join("")}</tr><tr class="calc-res"><td>= Mole ratio</td>${E.map(e=>`<td>${bx("r"+e,70)}</td>`).join("")}</tr></table></div>`;
+    k3=k;
+    $("t").innerHTML=`<div class="s6-sh">Step 1: Assume 100 g. Each percent becomes grams.</div><div class="tbl-wrap"><table class="nt calc-t"><tr><th>Element</th><th>Percent</th><th></th><th>Mass</th></tr>${s1}</table></div>
+      <div class="s6-sh">Step 2: Convert each mass to moles (dimensional analysis).</div>${s2}
+      <div class="s6-sh">Step 3: Divide every mole value by the smallest one.</div>${s3}
+      <div class="s6-sh">Step 4: Is every mole ratio close to a whole number (within about 0.1)?</div>
+      <div class="qc-o" data-r="yn" style="justify-content:center"><button type="button" data-v="y">Yes: round each ratio</button><button type="button" data-v="n">No: multiply first</button></div>
+      <div data-r="s4"></div>`;
+    A.$$("input",$("t")).forEach(i=>i.addEventListener("input",live));
+    A.$$('[data-r="yn"] button',$("t")).forEach(b=>b.addEventListener("click",()=>choose(b.dataset.v,b)));
+    B.orderBoxes($("t")); live(); }
+  function live(){ const E=els(); if(yn!==null&&snap()!==lockAt) reopen(); E.forEach(e=>{ const q=s=>$("t").querySelector(s); const gv=v("g"+e); q(`[data-dg="${e}"]`).textContent=gv?gv:"? g"; q(`[data-mv="${e}"]`).textContent=v("m"+e)||"?"; A.$$(`[data-rv="${e}"]`,$("t")).forEach(c=>c.textContent=v("r"+e)||"?"); A.$$(`[data-pv="${e}"]`,$("t")).forEach(c=>c.textContent=v("p"+e)||"?"); });
+    A.$$("[data-op]",$("t")).forEach(b=>b.textContent=v(b.dataset.op)||"?");
+    const ready=E.every(e=>v("r"+e)!==""); if(yn===null) A.$$('[data-r="yn"] button',$("t")).forEach(b=>b.disabled=!ready); }
+  function choose(w,btn){ g.msg(""); if(!upTo3()) return; const rat=ratios(), allNear=Object.values(rat).every(near), right=allNear?"y":"n";
+    A.$$('[data-r="yn"] button',$("t")).forEach(b=>b.classList.remove("right","wrong"));
+    if(w!==right){ btn.classList.add("wrong"); const odd=Object.entries(rat).find(([,x])=>!near(x)); return g.msg(w==="y"?`Look again: ${odd[0]}’s ratio is ${v("r"+odd[0])}, which is not within 0.1 of a whole number. Rounding it now would change the formula, so multiply first.`:"Look again: every ratio is within about 0.1 of a whole number, so you can round them.","warn"); }
+    btn.classList.add("right"); A.$$('[data-r="yn"] button',$("t")).forEach(b=>b.disabled=true); yn=w; g.msg(""); lockAt=snap();
+    const E=els(); k=k3;
+    const head=`<tr><th></th>${E.map(e=>`<th>${e}</th>`).join("")}</tr><tr><td>Mole ratio</td>${E.map(e=>`<td data-rv="${e}">?</td>`).join("")}</tr>`;
+    let h;
+    if(w==="y") h=`<div class="s6-sh">Step 5: Round each ratio to the nearest whole number. These are the subscripts.</div><div class="tbl-wrap"><table class="nt calc-t s6-ops">${head}<tr class="calc-res"><td>Round → subscript</td>${E.map(e=>`<td>${bx("s"+e,54)}</td>`).join("")}</tr></table></div>`;
+    else h=`<div class="s6-sh">Step 5: Multiply every ratio by the same small whole number (about .5 → × 2; about .33 or .67 → × 3; about .25 or .75 → × 4). Then round.</div><div class="id-eq"><span>Multiply every ratio by</span>${bx("mult",54)}</div><div class="tbl-wrap"><table class="nt calc-t s6-ops">${head}<tr class="calc-op"><td>Multiply</td>${E.map(()=>`<td><span class="opsym">×</span> <b data-op="mult">?</b></td>`).join("")}</tr><tr class="calc-res"><td>= Product</td>${E.map(e=>`<td>${bx("p"+e,64)}</td>`).join("")}</tr><tr class="calc-res"><td>Round → subscript</td>${E.map(e=>`<td>${bx("s"+e,54)}</td>`).join("")}</tr></table></div>`;
+    h+=`<div class="s6-sh">Step 6: Write the empirical formula.</div><div class="id-eq"><span>Empirical formula:</span>${bx("f",140)}</div>`;
+    $("s4").innerHTML=h; A.$$("input",$("s4")).forEach(i=>i.addEventListener("input",live));
+    el("f").addEventListener("input",()=>B.autoSub&&B.autoSub(el("f"))); B.orderBoxes($("s4")); live(); const first=$("s4").querySelector("input"); if(first) first.focus(); }
+  function check(){ const E=els(), mol={}, M=(key,ok)=>A.markBox(el(key),ok), fail=(key,msg,c="bad")=>{ M(key,false); g.lose(); g.msg(msg,c); };
+    for(const [e,p] of cur){ if(!M("g"+e,S.chk(v("g"+e),p,{tol:.001,minSf:1})===true)) return fail("g"+e,`Step 1: assume 100 g, so ${p}% of 100 g = ${p} g of ${e}.`); }
+    for(const [e] of cur){ const am=nv("a"+e); if(!M("a"+e,am!=null&&(Math.abs(am-S.am(e))<=.006||am===Math.round(S.am(e))))) return fail("a"+e,`Step 2: the bottom of the conversion factor is the atomic mass of ${e}: ${S.am(e).toFixed(2)} g (or ${Math.round(S.am(e))} g rounded).`);
+      const want=nv("g"+e)/am, r=S.chk(v("m"+e),want,{tol:.03}); if(!M("m"+e,r===true)) return fail("m"+e,typeof r==="string"?`Step 2, ${e}: ${r}`:`Step 2: ${v("g"+e)} g ÷ ${am} g/mol = ?`); mol[e]=nv("m"+e); }
+    const mn=Math.min(...E.map(e=>mol[e])); if(!M("min",S.chk(v("min"),mn,{tol:.001,minSf:1})===true)) return fail("min","Step 3: the smallest number of moles is the smallest value you found in Step 2.");
+    const rat={}; for(const e of E){ const want=mol[e]/mn, got=nv("r"+e); if(!M("r"+e,got!=null&&Math.abs(got-want)<=Math.max(.06,want*.03))) return fail("r"+e,`Step 3: ${v("m"+e)} ÷ ${v("min")} = ?`); rat[e]=got; }
+    if(yn===null){ g.lose(); return g.msg("Step 4: are all the mole ratios close to whole numbers? Choose Yes or No.","bad"); }
+    if(yn!==(Object.values(ratios()).every(near)?"y":"n")){ reopen(); live(); g.lose(); return g.msg("Step 4: look at the mole ratios again and choose Yes or No.","bad"); }
+    let mult=1;
+    if(yn==="n"){ mult=bestMult(ratios()); const um=nv("mult");
+      if(!M("mult",um===mult)) return fail("mult",um!=null&&um>mult&&Object.values(rat).every(x=>Math.abs(x*um-Math.round(x*um))<=.1*um)?`Step 5: × ${um} works, but a smaller number (× ${mult}) also makes every ratio whole. Use the smallest.`:`Step 5: ${Object.values(rat).find(x=>!near(x))} is not close to a whole number. Try × 2, × 3 or × 4 until every product is close to a whole number.`);
+      for(const e of E){ const want=rat[e]*mult, got=nv("p"+e); if(!M("p"+e,got!=null&&Math.abs(got-want)<=Math.max(.06,want*.03))) return fail("p"+e,`Step 5: ${rat[e]} × ${mult} = ?`); } }
+    for(const e of E){ const base=yn==="n"?nv("p"+e):rat[e]; if(!M("s"+e,+v("s"+e)===Math.round(base))) return fail("s"+e,`Step 5: ${+base.toFixed(2)} rounds to ${Math.round(base)}.`); }
+    const f=E.map(e=>e+(Math.round(yn==="n"?nv("p"+e):rat[e])>1?Math.round(yn==="n"?nv("p"+e):rat[e]):"")).join("");
+    if(!M("f",B.normF(v("f"))===f)) return fail("f","Step 6: write each symbol with its subscript, in the same order (leave off subscripts of 1).");
+    done++; g.win(); g.paint(); g.msg(`✔ The empirical formula is ${S.f(f)}.`,"good"); }
+  next(); };
+
+})();
+
+/* Dec 18 QA: some hero pictures still carry white text from the old teal banner. On the light art panel, darken any
+   white text that does not sit on its own colored background. */
+(function(){ const parse=c=>(c.match(/[\d.]+/g)||[]).map(Number);
+  const light=c=>c.length>=3&&(c.length<4||c[3]>0.5)&&(0.299*c[0]+0.587*c[1]+0.114*c[2])>200;
+  const bgOf=(e,stop)=>{ while(e&&e!==stop.parentElement){ const cs=getComputedStyle(e); if(cs.backgroundImage!=="none") return null; const c=parse(cs.backgroundColor); if(c.length>=3&&(c.length<4||c[3]>0.5)) return c; e=e.parentElement; } return [255,255,255]; };
+  function fix(art){ art.querySelectorAll("*").forEach(e=>{ if(e.closest("svg")) return; if(![...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())) return;
+      const c=parse(getComputedStyle(e).color); if(!light(c)) return; const b=bgOf(e,art); if(b&&light(b)) e.style.setProperty("color","#1B2328","important"); }); }
+  function run(){ document.querySelectorAll(".hero .hero-art").forEach(a=>{ fix(a); if(!a._qaObs){ a._qaObs=new MutationObserver(()=>fix(a)); a._qaObs.observe(a,{childList:true,subtree:true}); } }); }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",run); else setTimeout(run,0);
+  window.addEventListener("load",run); })();
 
 /* ==== DEC9 END ==== */
