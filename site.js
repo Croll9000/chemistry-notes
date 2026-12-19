@@ -2059,7 +2059,7 @@ U.balance=(reading,obj="",o={})=>{ const W=o.w||280, H=o.h||200;
   ${obj}</svg>`; };
 /* graduated cylinder with a curved meniscus. The reading is the BOTTOM of the meniscus. */
 U.cylinder=(max,level,o={})=>{ const W=o.w||140, H=o.h||300, x0=W/2-26, cw=52, top=30, bot=H-34, h=bot-top, y=v=>bot-v/max*h, L=y(level), d=Math.min(6,cw*.12);
-  let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Graduated cylinder reading ${level} mL">`;
+  let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="overflow:visible" role="img" aria-label="Graduated cylinder reading ${level} mL">`;
   s+=`<path d="M${x0} ${L-d}Q${x0+cw/2} ${L+d} ${x0+cw} ${L-d}V${bot}H${x0}Z" fill="#9fd3f2"/><path d="M${x0} ${L-d}Q${x0+cw/2} ${L+d} ${x0+cw} ${L-d}" fill="none" stroke="#2a7fd0" stroke-width="2"/>`;
   if(o.obj) s+=o.obj(x0,cw,bot);
   s+=`<path d="M${x0-6} ${top-6}h6V${bot}H${x0+cw}V${top-6}h6" fill="none" stroke="#1b2328" stroke-width="3" stroke-linejoin="round"/><path d="M${x0+6} ${top+6}V${bot-8}" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/><path d="M${x0-16} ${bot}h${cw+32}v10h-${cw+32}z" fill="#c9cdd1" stroke="#1b2328" stroke-width="2"/>`;
@@ -2616,7 +2616,7 @@ L.SigCalc=function(host){
     unlock(2); if(!box("lim").value){ g.msg("✔ Step 1 done. Now Step 2.","good"); box("lim").focus(); return; }
     const l2=iv("lim")===P.lim; mark("lim",l2); if(!l2){ g.lose(); g.msg(`The answer is limited by the measurement with the fewest ${P.add?"decimal places":"significant figures"}.`,"bad"); return; }
     unlock(3); if(!box("raw").value){ g.msg("✔ Now do the calculation with the calculator.","good"); box("raw").focus(); return; }
-    const rs=box("raw").value, rv=L.num(rs), r3=Math.abs(rv-P.raw)<=Math.abs(P.raw)*0.001+1e-9; if(!r3){ mark("raw",false); g.lose(); g.msg(`Check the calculation: ${P.a} ${P.op} ${P.b}.`,"bad"); return; }
+    const rs=box("raw").value, rv=L.num(rs), r3=isFinite(rv)&&Math.abs(rv-P.raw)<=Math.max(Math.abs(P.raw)*0.001,/^\s*-?\d*\.\d+\s*$/.test(rs)?Math.pow(10,-L.dp(rs)):0)+1e-9; if(!r3){ mark("raw",false); g.lose(); g.msg(`Check the calculation: ${P.a} ${P.op} ${P.b}.`,"bad"); return; }
     { /* the calculator's answer must keep MORE digits than the final answer (unless the exact answer is that short) */
       const exactStr=String(+P.raw.toPrecision(12)), need= P.add? Math.min(P.lim+1, L.dp(exactStr)) : Math.min(P.lim+1, L.sigCount(exactStr)||P.lim+1), have= P.add? L.dp(rs) : L.sigCount(rs);
       if(have<need){ mark("raw",false); g.lose(); g.msg(`That looks already rounded. Write the calculator’s answer with more digits (at least ${need} ${P.add?"decimal places":"significant figures"}) — you round in the next step.`,"bad"); return; } }
@@ -8650,7 +8650,7 @@ S.LimitingGame=function(host,o={}){ let done=0, cur=null, mode=o.mode||"lim", st
   const cfI=(top,bot)=>`<span class="cf"><span class="pr pl">(</span><span class="fr"><span>${top}</span><span>${bot}</span></span><span class="pr pR">)</span></span>`;
   const val=k=>{ const el=g.stage.querySelector(`[data-k="${k}"]`); const n=el&&A.parseTyped(el.value); return n?n.v:null; };
   const mark=(k,ok)=>{ const el=g.stage.querySelector(`[data-k="${k}"]`); if(!el) return ok; el.classList.toggle("ok",ok); el.classList.toggle("no",!ok&&el.value.trim()!==""); return ok; };
-  function next(){ g.fresh(); g.msg(""); let c0; do{ c0=pick(S.LIMRX); } while(c0===cur); cur=c0; const c=cur; c.mm=c.m.map(x=>+(x*S.rnd(.85,1.15,3)).toFixed(1)); const X=calc(c); st={row:0,done:[false,false],lim:null,theo:null};
+  function next(){ g.fresh(); g.msg(""); let c0; do{ c0=pick(S.LIMRX); } while(c0===cur); cur=c0; const c=cur; { let t=0; do{ c.mm=c.m.map(x=>+(x*S.rnd(.85,1.15,3)).toFixed(1)); const q=calc(c).pr; if(Math.max(...q)/Math.min(...q)>=1.12) break; }while(++t<300); } const X=calc(c); st={row:0,done:[false,false],lim:null,theo:null};
     c.actual=+(X.theo*S.rnd(.62,.94,2)).toPrecision(3);
     const S0=(h,k,id)=>hard?A.chainSrc(h,k,id):h; g.root.classList.toggle("ch-on",hard);
     $("q").innerHTML=`${c.story(S0(c.mm[0].toFixed(1),"start","r0"),S0(c.mm[1].toFixed(1),"start","r1"))}<div class="s6-eq">${S.eqHTML(c,hard?{wrapP:(h,k)=>A.chainSrc(h,"end","p"+k)}:{})}</div>${hard?`<p class="muted lr-tip" style="text-align:center;margin:0 0 6px">Drag the product you want straight from the equation (outlined in blue) into each setup.</p>`:""}<b>${mode==="yield"?`The reaction actually produces ${S.num(c.actual)} g of ${S.f(X.P)}. What are the theoretical yield and the percent yield of ${S.f(X.P)}?`:`Which reactant is the limiting reagent? How many moles of ${S.f(X.P)} can form?`}</b>`;
@@ -8690,7 +8690,7 @@ S.LimitingGame=function(host,o={}){ let done=0, cur=null, mode=o.mode||"lim", st
     if(mode==="yield"&&st.theo!==null&&!st.fin){ const okA=mark("ac",val("ac")!==null&&Math.abs(val("ac")-c.actual)<1e-6), okT=judge("tt",st.thWant);
       if(okA&&okT){ const want=c.actual/val("tt")*100, py=val("py"); if(judge("py",want,{tol:.01})){ st.fin=true; done++; g.win(); g.paint(); meter(want); g.msg(`✔ Percent yield = ${want.toFixed(1)}%. Only ${S.num(c.actual)} g of the possible ${S.num(st.theo,3)} g was collected.`,"good"); } } }
     lock(); }
-  function pickLim(i,b){ const c=cur, X=calc(c); if(st.lim!==null) return; const ok=Math.abs(st.pr[i]-Math.min(...st.pr))<1e-9;
+  function pickLim(i,b){ const c=cur, X=calc(c); if(st.lim!==null) return; const ok=i===X.lim;
     if(!ok){ b.classList.add("wrong"); g.lose(); g.msg("Look at the table: the limiting reagent is the reactant that makes the smaller amount of product.","bad"); return; }
     st.lim=i; b.classList.add("right"); A.$$('[data-r="lim"] button',$("t")).forEach(x=>x.disabled=true); bars();
     g.stage.querySelector(`[data-tr="${i}"]`).classList.add("lr-limrow");
@@ -22414,7 +22414,7 @@ AC.PHCalc=function(host,o={}){ const kinds=o.kinds||["pH"]; let P=null, step=0, 
       else { b.classList.add("wrong"); g.lose(); g.msg("That formula does not connect the given quantity to the unknown.","bad"); } }));
     P.steps.forEach((s,i)=>{ const box=g.stage.querySelector(`[data-s="${i}"]`), inp=box.querySelector("input"), go=()=>{ const v=AC.num(inp.value); if(!isFinite(v)){ g.msg("Type a number, for example 3.2e-4 or 3.2 x 10^-4.","warn"); return; }
         const ok= s[5]==="rel"? Math.abs(v-s[2])<=Math.abs(s[2])*s[4] : Math.abs(v-s[2])<=s[4]+1e-9; A.markBox(inp,ok);
-        if(!ok){ g.lose(); g.msg(s[0].startsWith("p")?"Check the sign: pH = −log[H⁺], so the log of a small number is negative and the pH is positive.":"Check the exponent of 10 in your answer.","bad"); return; }
+        if(!ok){ g.lose(); g.msg(s[0].startsWith("p")? (Math.abs(v+s[2])<=s[4]+1e-9?"Check the sign: pH = −log[H⁺], so the log of a small number is negative and the pH is positive.":Math.abs(v-s[2])<=.06?"Round to two decimal places.":"Recheck the calculation"+(s[1].includes("14")?": pH = 14 − pOH.":" with the formula above.")) : (v>0&&Math.abs(Math.log10(v/s[2]))>.9?"Check the exponent of 10 in your answer.":"Recheck the calculation with the formula above. Keep two or three significant figures."),"bad"); return; }
         inp.disabled=true; if(i<P.steps.length-1){ open(i+1); g.msg("✔ "+s[0]+" = "+(s[5]==="rel"?sci(s[2],2):s[2].toFixed(2))+(s[3]?" "+s[3]:""),"good"); } else { g.win(); g.msg("✔ "+s[0]+" = "+(s[5]==="rel"?sci(s[2],2):s[2].toFixed(2))+(s[3]?" "+s[3]:"")+".","good"); } };
       box.querySelector("button").addEventListener("click",go); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); }); }
   function open(i){ const b=g.stage.querySelector(`[data-s="${i}"]`); b.hidden=false; const inp=b.querySelector("input"); inp&&inp.focus({preventScroll:true}); }
@@ -24709,7 +24709,7 @@ K.EnergyDist=function(host){ let Tc=25, cat=false, cmp=true;
           if(mol) b+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><polygon points="-10,-6 0,-12 10,-6 10,6 0,12 -10,6" fill="${c1}" stroke="${INK}" stroke-width="1"/></g>`;
           else { b+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="${c1}" stroke="${INK}"/>`; const x2=x+(r2()>.5?20:-20), y2=y+(r2()-.5)*20; pts.push([x2,y2]); b+=`<circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="8.5" fill="${c2}" stroke="${INK}"/>`; } break; } }
       for(let w=0;w<32;w++){ const t=r2()*6.283, q=Math.sqrt(r2())*80, x=110+q*Math.cos(t), y=100+q*Math.sin(t); if(!free(x,y,12)) continue; pts.push([x,y]); b+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(r2()*360).toFixed(0)})"><circle r="4.2" fill="#E00000" stroke="${INK}" stroke-width=".6"/><circle cx="4.2" cy="-2.7" r="2.3" fill="#fff" stroke="${INK}" stroke-width=".5"/><circle cx="-4.2" cy="-2.7" r="2.3" fill="#fff" stroke="${INK}" stroke-width=".5"/></g>`; }
-      b+=`</g>`+T.t(110,206,"zoom: particle level",{fs:12})+T.t(110,222,mol?"whole glucose molecules among water":cu?"Cu²⁺ (blue) and SO₄²⁻ (yellow) among water":"Na⁺ (purple) and Cl⁻ (green) among water",{fs:11,c:"#5f6b72",w:600,math:false});
+      b+=`</g>`+T.t(110,206,"zoom: particle level",{fs:12})+T.t(110,222,mol?"glucose molecules in water":cu?"Cu²⁺ (blue), SO₄²⁻ (yellow)":"Na⁺ (purple), Cl⁻ (green)",{fs:11,c:"#5f6b72",w:600,math:false});
       z.innerHTML=`<div class="z9-mz-v">${T.svg(220,232,a,"Zoomed in to a 1 mL drop; each dot stands for 0.01 millimoles of solute")}</div><div class="z9-mz-v">${T.svg(220,232,b,"Particle view of the solution: solute particles spread among water molecules (not to scale)")}</div>`; };
     new MutationObserver(paint).observe(read,{childList:true,subtree:true,characterData:true}); paint(); };
   Z.MolarityLab._z=1; })();
@@ -30749,5 +30749,51 @@ S.PctEmpGame=function(host){ let done=0, cur=null, yn=null, k3=0;
   function run(){ document.querySelectorAll(".hero .hero-art").forEach(a=>{ fix(a); if(!a._qaObs){ a._qaObs=new MutationObserver(()=>fix(a)); a._qaObs.observe(a,{childList:true,subtree:true}); } }); }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",run); else setTimeout(run,0);
   window.addEventListener("load",run); })();
+
+/* ---- Dec 19 (picture QA): header pictures that repeated another page's picture, showed the wrong reaction type, or were too small to read.
+   Page HTML is left alone (the voice-rebuild zip also touches these pages); each page is recognized by its own content. ---- */
+(function(){
+  function swap(){ const A=window.AS||{}; const h=document.querySelector(".hero .hero-art#hero"); if(!h||h.dataset.c9t) return;
+    const title=(document.querySelector(".hero h1")||{}).textContent||"";
+    const card=(inner,pad)=>`<div style="background:#fff;border-radius:10px;padding:${pad||"12px 16px"}">${inner}</div>`;
+    let html=null;
+    /* ab-calcph used the same pH-scale picture as ab-ph: show the calculation itself */
+    if(/^\s*Calculating pH\s*$/.test(title)){
+      const row=(a,b)=>`<div style="display:flex;align-items:center;gap:10px;justify-content:center;margin:6px 0"><span class="mth" style="font-size:18px">${a}</span><span style="font-size:22px;color:#00B050;font-weight:800">→</span><span class="mth" style="font-size:18px">${b}</span></div>`;
+      html=card(`<div style="text-align:center;font-weight:800;font-size:22px;color:#1F8FA8;margin-bottom:6px" class="mth">pH = −log[H<sup>+</sup>]</div>`
+        +row("[H<sup>+</sup>] = 3.2 × 10<sup>−4</sup> M","pH = −log(3.2 × 10<sup>−4</sup>) = <b>3.49</b>")
+        +row("pH = 9.00","[H<sup>+</sup>] = 10<sup>−9.00</sup> = <b>1.0 × 10<sup>−9</sup> M</b>"),"14px 18px");
+    }
+    /* b-lewis-adv used the same water picture as b-lewis: use this page's own ozone resonance figure */
+    else if(document.querySelector("#o3-art")&&document.querySelector("#res-art")){
+      const o3=document.querySelector("#o3-art"); if(o3&&o3.innerHTML.trim()) html=card(`<div style="zoom:.62">${o3.innerHTML}</div>`,"10px 12px");
+    }
+    /* e-ice: the strategy flowchart shrank to unreadable text in the header; show an ICE table instead */
+    else if(document.querySelector("#strat-art")&&/Equilibrium Problems/.test(title)){
+      const c=(t,s)=>`<td style="padding:6px 12px;text-align:center;${s||""}" class="mth">${t}</td>`, hd=(t)=>`<th style="padding:6px 12px">${t}</th>`;
+      html=card(`<div class="mth" style="text-align:center;font-size:17px;margin-bottom:6px">H<sub>2</sub>(g) + I<sub>2</sub>(g) ⇌ 2HI(g)</div><table class="nt" style="margin:0 auto;font-size:15px"><tr>${hd("")}${hd("[H<sub>2</sub>]")}${hd("[I<sub>2</sub>]")}${hd("[HI]")}</tr><tr><th>I</th>${c("1.00")}${c("1.00")}${c("0")}</tr><tr><th>C</th>${c("−<i>x</i>")}${c("−<i>x</i>")}${c("+2<i>x</i>")}</tr><tr><th>E</th>${c("1.00 − <i>x</i>")}${c("1.00 − <i>x</i>")}${c("2<i>x</i>")}</tr></table>`,"12px 16px");
+    }
+    let after=null; const nuc=(a,z,x)=>(A.NUC&&A.NUC.nucH)? A.NUC.nucH(a,z,x) : `<sup>${a}</sup><sub>${z}</sub>${x}`;
+    const rx=(eq,o)=>{ html=card(`<div data-c9t-rx></div>`,"6px"); after=()=>{ const el=h.querySelector("[data-c9t-rx]"); if(el&&A.U5&&A.U5.RxnPlayer) A.U5.RxnPlayer(el,eq,o||{w:320,h:170}); }; };
+    /* s-pct-empirical repeated s-empirical's ethane picture: show percent → moles → ratio → formula (iron oxide) */
+    if(!html&&/Converting Percent Composition/.test(title)){
+      const st=(t,b)=>`<div style="text-align:center"><div style="font-weight:800;font-size:12px;color:#0E5F72;text-transform:uppercase;letter-spacing:.04em">${t}</div><div class="mth" style="font-size:16px;line-height:1.5">${b}</div></div>`, ar=`<span style="font-size:20px;color:#00B050;font-weight:800">→</span>`;
+      html=card(`<div style="display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap">${st("Percent","69.9% Fe<br>30.1% O")}${ar}${st("Moles","1.25 mol Fe<br>1.88 mol O")}${ar}${st("Ratio","1 : 1.50<br>× 2 = 2 : 3")}${ar}${st("Formula",`<b style="font-size:22px">Fe<sub>2</sub>O<sub>3</sub></b>`)}</div>`,"14px 12px");
+    }
+    /* r-soltable (double replacement) showed a single-replacement reaction copied from r-predict-rep */
+    else if(!html&&/Advanced Double Replacement/.test(title)) rx({r:["AgNO3","NaCl"],p:["AgCl","NaNO3"],c:[1,1,1,1]});
+    /* r-predict-comb repeated r-reactions' methane animation: use propane */
+    else if(!html&&/Predicting Combustion Reactions/.test(title)) rx({r:["C3H8","O2"],p:["CO2","H2O"],c:[1,5,3,4]});
+    /* r-predict-sd2 repeated r-predict-sd's Mg + Cl2: use the limestone decomposition its own intro describes */
+    else if(!html&&/Advanced Synthesis and Decomposition/.test(title)) rx({r:["CaCO3"],p:["CaO","CO2"],c:[1,1,1]});
+    /* n-reactions repeated n-nucleus' strong-force picture: show Rutherford's transmutation */
+    else if(!html&&/^\s*Nuclear Reactions and Transmutation\s*$/.test(title)) html=card(`<div style="font-size:26px;text-align:center">${nuc(14,7,"N")} + ${nuc(4,2,"He")} → ${nuc(17,8,"O")} + ${nuc(1,1,"H")}</div><div class="muted" style="text-align:center;font-size:13px;margin-top:6px">Artificial transmutation (Rutherford, 1919)</div>`,"16px 10px");
+    /* n-capture repeated n-stability's band-of-stability graph: show an electron capture equation */
+    else if(!html&&/^\s*Electron Capture\s*$/.test(title)) html=card(`<div style="font-size:26px;text-align:center">${nuc(7,4,"Be")} + ${nuc(0,"−1","e")} → ${nuc(7,3,"Li")}</div><div class="muted" style="text-align:center;font-size:13px;margin-top:6px">An inner electron joins a proton to make a neutron.</div>`,"16px 10px");
+    if(html){ h.innerHTML=html; h.dataset.c9t="1"; if(after) try{ after(); }catch(e){} }
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",()=>setTimeout(swap,0)); else setTimeout(swap,0);
+  window.addEventListener("load",swap);
+})();
 
 /* ==== DEC9 END ==== */
