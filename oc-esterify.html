@@ -67,7 +67,7 @@
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
 const O=A.ORG; const F=(id,h)=>{ const e=A.$("#"+id); if(e) e.innerHTML=h; };
-A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:8px">${O.structHTML(O.from("CC(=O)OC"),{L:30,fs:13})}</div>`;
+A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:10px">${O.structHTML(O.from("CC(=O)OCCC"),{L:54,fs:19})}</div>`;
 F("f-est",`<div class="rx-eq" style="font-size:19px">CH<sub>3</sub>COOH + CH<sub>3</sub>OH <span style="font-size:14px">(H<sub>2</sub>SO<sub>4</sub>)</span> → CH<sub>3</sub>COOCH<sub>3</sub> + H<sub>2</sub>O</div>`+O.figRow([["CC(=O)O","ethanoic acid","struct",{boxes:[{atoms:[3]}]}],["CO","methanol","struct",{boxes:[{atoms:[1]}]}],["CC(=O)OC","methyl ethanoate"]],{L:36}));
 O.MechDemo(A.$("#mc-host"),{arrows:false,how:"Press Play to watch the atoms rearrange, or step through one stage at a time.",list:[{"label": "Ethanoic acid + methanol", "a": "CC(=O)O", "b": "CO", "R": ["H2SO4", "heat"]}, {"label": "Propanoic acid + ethanol", "a": "CCC(=O)O", "b": "CCO", "R": ["H2SO4", "heat"]}]});
 O.ProductGame(A.$("#pp-host"),{"items": [{"a": "CC(=O)O", "b": "CO", "R": ["H2SO4", "heat"]}, {"a": "CCC(=O)O", "b": "CCO", "R": ["H2SO4", "heat"]}, {"a": "OC=O", "b": "CCO", "R": ["H2SO4", "heat"]}, {"a": "CCCC(=O)O", "b": "CO", "R": ["H2SO4", "heat"]}, {"a": "CC(=O)O", "b": "CCCO", "R": ["H2SO4", "heat"]}]});

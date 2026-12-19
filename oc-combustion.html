@@ -84,7 +84,7 @@
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
 const O=A.ORG; const F=(id,h)=>{ const e=A.$("#"+id); if(e) e.innerHTML=h; };
-A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:8px">${O.structHTML(O.from("CCC"),{L:30,fs:13})}</div>`;
+A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:10px">${O.structHTML(O.from("CCC"),{L:54,fs:19})}</div>`;
 F("f-cb",`<div class="rx-eq" style="font-size:20px">CH<sub>4</sub> + 2 O<sub>2</sub> → CO<sub>2</sub> + 2 H<sub>2</sub>O</div>`);
 F("f-inc",`<div class="rx-eq" style="font-size:20px">2 CH<sub>4</sub> + 3 O<sub>2</sub> → 2 CO + 4 H<sub>2</sub>O</div><div class="rx-eq" style="font-size:20px">CH<sub>4</sub> + O<sub>2</sub> → C + 2 H<sub>2</sub>O</div>`);
 O.MechDemo(A.$("#ma-host"),{arrows:false,how:"Press Play to watch the atoms rearrange, or step through one stage at a time.",list:[{"label": "Methane", "a": "C", "R": ["O2", "flame"]}, {"label": "Ethene", "a": "C=C", "R": ["O2", "flame"]}, {"label": "Methanol", "a": "CO", "R": ["O2", "flame"]}, {"label": "Methane, limited O₂", "a": "C", "R": ["O2l", "flame"]}]});

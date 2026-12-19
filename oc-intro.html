@@ -95,7 +95,7 @@
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
 const O=A.ORG; const F=(id,h)=>{ const e=A.$("#"+id); if(e) e.innerHTML=h; };
-A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:8px">${O.structHTML(O.from("CCO"),{L:30,fs:13})}</div>`;
+A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:10px">${O.structHTML(O.from("CCO"),{L:54,fs:19})}</div>`;
 F("f-intro",O.figRow([["C", "methane, CH<sub>4</sub>"], ["CCO", "ethanol, C<sub>2</sub>H<sub>6</sub>O"], ["CC(C)C", "a branched chain"], ["C1CCCCC1", "a ring", "skel"]],{L:40}));
 F("f-bonds",`<div class="og-figrow">${[["C","carbon","4 bonds","#00B050"],["N","nitrogen","3 bonds","#7030A0"],["O","oxygen","2 bonds","#E00000"],["H","hydrogen","1 bond","#2E75D6"],["Cl","chlorine (and F, Br, I)","1 bond","#F28C28"]].map(([e,n,k,c])=>`<figure class="og-fig"><div style="font:800 40px Inter,Arial;color:${c};line-height:1.2">${e}</div><b style="font-size:17px">${k}</b><figcaption>${n}</figcaption></figure>`).join("")}</div>`);
 O.Builder(A.$("#bc-host"),{mode:"free",style:"struct",start:"CCO"});

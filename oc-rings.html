@@ -73,7 +73,7 @@
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
 const O=A.ORG; const F=(id,h)=>{ const e=A.$("#"+id); if(e) e.innerHTML=h; };
-A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:8px">${O.skelHTML(O.from("C1=CC=CC=C1"),{L:40,fs:14})}</div>`;
+A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:8px">${O.skelHTML(O.from("C1=CC=CC=C1"),{L:66,fs:19})}</div>`;
 F("f-cyc",O.figRow([["C1CC1", "cyclopropane", "skel"], ["C1CCCC1", "cyclopentane", "skel"], ["C1CCCCC1", "cyclohexane", "skel"], ["C1CCCCC1", "cyclohexane, C<sub>6</sub>H<sub>12</sub>"], ["C1=CCCCC1", "cyclohexene", "skel"]],{L:34}));
 F("f-benz",O.figRow([["C1=CC=CC=C1","benzene, C<sub>6</sub>H<sub>6</sub>"],["C1=CC=CC=C1","benzene (skeletal)","skel"]],{L:36})+`<div class="og-figrow"><figure class="og-fig"><svg viewBox="0 0 120 110" width="120"><polygon points="60,10 103,35 103,80 60,105 17,80 17,35" fill="none" stroke="#1B2328" stroke-width="2.4"/><circle cx="60" cy="57" r="26" fill="none" stroke="#1B2328" stroke-width="2.2"/></svg><figcaption>electrons shared around the ring</figcaption></figure></div>`+O.figRow([["CC1=CC=CC=C1","methylbenzene","skel"],["ClC1=CC=CC=C1","chlorobenzene","skel"],["OC1=CC=CC=C1","phenol","skel"]],{L:34}));
 O.NameGame(A.$("#nr-host"),{pools:["ring"],modes:[["skel","Skeletal"],["struct","Structural"]],show:"skel"});

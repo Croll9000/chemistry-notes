@@ -66,7 +66,7 @@
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
 const O=A.ORG; const F=(id,h)=>{ const e=A.$("#"+id); if(e) e.innerHTML=h; };
-A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:8px">${O.structHTML(O.from("CCCl"),{L:30,fs:13})}</div>`;
+A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:10px">${O.structHTML(O.from("CCCl"),{L:54,fs:19})}</div>`;
 F("f-sub",`<div class="rx-eq" style="font-size:19px">CH<sub>3</sub>CH<sub>3</sub> + Cl<sub>2</sub> <span style="font-size:14px">(UV light)</span> → CH<sub>3</sub>CH<sub>2</sub>Cl + HCl</div>`);
 O.MechDemo(A.$("#ms-host"),{arrows:false,how:"Press Play to watch the atoms rearrange, or step through one stage at a time.",list:[{"label": "Ethane + Cl₂", "a": "CC", "R": ["Cl2", "UV"]}, {"label": "Propane + Br₂", "a": "CCC", "R": ["Br2", "UV"]}, {"label": "Benzene + Br₂", "a": "C1=CC=CC=C1", "R": ["Br2", "FeX"]}]});
 O.ProductGame(A.$("#pp-host"),{"items": [{"a": "CC", "R": ["Br2", "UV"]}, {"a": "C", "R": ["Cl2", "UV"]}, {"a": "CC", "R": ["Cl2", "UV"]}, {"a": "C", "R": ["Br2", "UV"]}, {"a": "C1=CC=CC=C1", "R": ["Br2", "FeX"]}]});
