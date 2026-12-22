@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Homework: Unit Conversions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#40BAD2;--teal-deep:#1f8fa8;--teal-ink:#0e5f72;--row:#E7F6F9;--row2:#BBE6EF;--ink:#1b2328;--body:#4a5257;--line:#cfdde1;--good:#00843c;--good-bg:#e3f6ea;--bad:#c40000;--bad-bg:#fde8e8;--ch-bg:#eef6f9;--ch-bd:#9fc4d6;--ch-hov:#dceff5;--warn:#8a4b00;--warn-bg:#fff1d6;--math:Cambria,"Cambria Math","STIX Two Text",Caladea,"Times New Roman",serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:var(--ink);font-family:Inter,system-ui,"Segoe UI",Roboto,Arial,sans-serif;font-size:17px;line-height:1.5}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px 60px}
+header.top{background:var(--teal);color:#fff;border-radius:14px;padding:22px 26px;margin:16px 0 12px}
+header.top .eyebrow{font-size:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+header.top h1{margin:4px 0 0;font-size:36px;font-weight:600;line-height:1.15}
+header.top .who{margin-top:6px;font-size:16px;font-weight:500}
+nav{position:sticky;top:0;z-index:20;background:#fff;padding:8px 0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+nav button{border:1.5px solid var(--line);background:#fff;border-radius:20px;padding:6px 13px;font:inherit;font-size:15px;cursor:pointer;color:var(--ink)}
+nav button.on{background:var(--teal-deep);border-color:var(--teal-deep);color:#fff;font-weight:600}
+nav button.rt{margin-left:auto;border-color:var(--teal-deep);color:var(--teal-ink);font-weight:600}
+.band{background:var(--teal);color:#fff;border-radius:12px 12px 0 0;padding:10px 20px;font-size:23px;font-weight:600;margin-top:18px}
+.bandp{border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;padding:12px 20px;color:var(--body)}
+.card{border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;margin:16px 0;background:#fff}
+.qh{display:flex;gap:12px;align-items:flex-start}
+.chip{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--teal-deep);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:16px}
+.qp{flex:1;font-size:19px;font-weight:500;padding-top:2px;min-width:0}
+.pts{display:block;font-size:14px;font-weight:400;color:#5b6b78}
+button.chk,button.big{background:var(--teal-deep);color:#fff;border:0;border-radius:9px;padding:9px 18px;font:inherit;font-weight:600;font-size:16px;cursor:pointer;flex:0 0 auto}
+button.chk:disabled{background:#c6d3d8;cursor:default}
+button.big{padding:12px 24px;font-size:18px}
+button.plain{background:#fff;border:1.5px solid var(--teal-deep);color:var(--teal-ink);border-radius:9px;padding:9px 16px;font:inherit;font-weight:600;font-size:16px;cursor:pointer}
+.ch{display:flex;flex-direction:column;gap:8px;margin:14px 0 0 46px}
+.ch.g2{display:grid;grid-template-columns:1fr 1fr}
+.ch button{display:flex;gap:10px;align-items:center;text-align:left;background:var(--ch-bg);border:1.5px solid var(--ch-bd);border-radius:9px;padding:9px 13px;font:inherit;font-size:17.5px;color:var(--ink);cursor:pointer;min-height:46px}
+.ch button:hover:not(:disabled){background:var(--ch-hov)}
+.ch button:disabled{cursor:default;opacity:1}
+.ch button.sel{background:var(--teal);border-color:var(--teal-deep)}
+.ch button.ok,.slot.ok,.ans .ok{background:var(--good-bg)!important;border-color:var(--good)!important}
+.ch button.no,.slot.no,.ans .no{background:var(--bad-bg)!important;border-color:var(--bad)!important}
+.fb{margin:12px 0 0 46px;border-radius:9px;padding:10px 14px;font-size:16.5px}
+.fb.ok{background:var(--good-bg)}.fb.no{background:var(--bad-bg)}
+.m{font-family:var(--math);font-size:1.1em;white-space:nowrap}
+.m sup{font-size:.72em;line-height:0}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25}
+.fr>span{padding:1px 8px}.fr>span:first-child{border-bottom:2px solid var(--ink)}
+.set{display:inline-flex;align-items:center;gap:8px;flex-wrap:nowrap}
+.scroll{overflow-x:auto;max-width:100%}
+s{text-decoration-color:var(--bad);text-decoration-thickness:2px}
+.stepn{margin:16px 0 6px 46px;font-weight:600;color:var(--teal-ink)}
+.stepn span{display:inline-flex;width:25px;height:25px;border-radius:50%;background:var(--row2);align-items:center;justify-content:center;margin-right:6px;font-size:14px}
+.work{margin-left:46px;padding:14px;border:1.5px solid var(--line);border-radius:10px;background:#fbfdfe;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.slot{border:2px dashed var(--ch-bd);background:#fff;border-radius:9px;min-width:96px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;font:inherit;font-size:17px;color:#6b7782;cursor:pointer;padding:4px 8px}
+.slot.f{border-style:solid;color:var(--ink)}
+.slot.card2{min-width:112px;min-height:80px}
+.slot.hov{background:var(--row2)}
+.vf{display:inline-flex;flex-direction:column;gap:6px}
+.vf i{height:2.5px;background:var(--ink);display:block}
+.bank{margin:10px 0 0 46px;padding:10px;border-radius:10px;background:var(--row);display:flex;flex-wrap:wrap;gap:10px;min-height:64px;align-items:center}
+.tile{background:#fff;border:1.5px solid var(--teal-deep);border-radius:9px;padding:7px 13px;font:inherit;font-size:17px;color:var(--ink);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;min-height:44px}
+.tile.sel{background:var(--teal)}
+.tile.used{visibility:hidden}
+.ghost{position:fixed;z-index:99;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.25);transform:translate(-50%,-50%)}
+.ans{margin:0 0 0 46px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ans input{width:170px}
+input,select{font:inherit;font-size:17px;padding:9px 11px;border:1.5px solid #8c9ba6;border-radius:9px;background:#fff;color:var(--ink);max-width:100%}
+.ans button.u{background:var(--ch-bg);border:1.5px solid var(--ch-bd);border-radius:9px;padding:8px 14px;font:inherit;font-size:17px;cursor:pointer;min-width:50px;color:var(--ink)}
+.ans button.u.sel{background:var(--teal);border-color:var(--teal-deep)}
+.ins{margin:8px 0 0 46px;color:var(--body);font-size:16px}
+table.rt{border-collapse:collapse;margin:8px auto;background:#fff}
+table.rt caption{font-weight:700;padding:4px 0 6px}
+table.rt th,table.rt td{border:1.5px solid var(--ink);padding:6px 20px;text-align:center}
+.pop{position:fixed;right:16px;bottom:16px;z-index:50;background:#fff;border:2px solid var(--teal-deep);border-radius:12px;padding:10px 14px;box-shadow:0 8px 26px rgba(14,95,114,.25)}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+.row label{display:flex;flex-direction:column;font-weight:600;font-size:15px;gap:4px;flex:1 1 180px}
+.warn{background:var(--warn-bg);color:var(--warn);border-radius:9px;padding:10px 14px;margin:12px 0}
+.good{background:var(--good-bg);border-radius:9px;padding:12px 16px;margin:12px 0}
+.score{font-size:40px;font-weight:700;color:var(--teal-ink)}
+.foot{display:flex;justify-content:space-between;margin-top:20px;gap:10px}
+:focus-visible{outline:3px solid #e07b00;outline-offset:2px}
+@media(max-width:600px){header.top{padding:16px 18px}header.top h1{font-size:27px}.ch,.fb,.stepn,.work,.bank,.ans,.ins{margin-left:0}.ch.g2{grid-template-columns:1fr}.card{padding:14px 12px}.qh{flex-wrap:wrap}.qp{flex:1 1 200px;font-size:18px}.work{flex-wrap:nowrap;overflow-x:auto;gap:5px;padding:12px 8px}.work .m{font-size:16px}.work .slot{font-size:15px;min-width:70px;padding:4px 3px}.work .slot.card2{min-width:70px}.work .fr>span{padding:1px 3px}nav button{padding:5px 10px;font-size:14px}table.rt th,table.rt td{padding:4px 12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="eyebrow">Chemistry Homework</div><h1>Unit Conversions</h1><div class="who" id="who"></div></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+</div>
+<div id="pop" class="pop" hidden></div>
+<script id="hwdata">
+/* ===== TEACHER SETTINGS ===== */
+var HW_URL = "";                       /* web app URL of the Homework Gradebook script */
+var HW_NAME = "Unit Conversions";      /* assignment name shown in the gradebook */
+var SECOND_TRY = 0.5;                  /* credit for a correct second try */
+/* ============================ */
+function e10(n){return "10<sup>"+(n<0?"\u2212"+(-n):n)+"</sup>";}
+function M(s){return '<span class="m">'+s+'</span>';}
+function F(a,b){return '<span class="m fr"><span>'+a+'</span><span>'+b+'</span></span>';}
+function X(s){return "<s>"+s+"</s>";}
+function setup(){return '<span class="set">'+[].slice.call(arguments).join("")+'</span>';}
+var TIMES=M("\u00d7"),EQ=M("=");
+function num(v,sf){var s=Number(v.toPrecision(sf)),d=Math.max(0,sf-1-Math.floor(Math.log10(Math.abs(s))));var t=s.toFixed(Math.min(d,12)).split(".");t[0]=t[0].replace(/\B(?=(\d{3})+$)/g,",");return t.join(".");}
+function sci(v,sf){var p=v.toExponential(sf-1).split("e");return p[0]+" \u00d7 "+e10(Number(p[1]));}
+var PREF=[["kilo\u2013","k",3],["milli\u2013","m",-3],["micro\u2013","\u03bc",-6],["nano\u2013","n",-9]];
+/* t = set (0, 1, 2). Each choice is [text, feedback]; the first choice is the correct one. */
+function P(t){return function(a,b,c){return [a,b,c][t];};}
+function QUESTIONS(t){
+ var p=P(t),Q=[],v,sf,u,w;
+ /* ---- Part 1 ---- */
+ u=p(["kilojoule","kJ","J"],["kilogram","kg","g"],["kilometer","km","m"]);
+ Q.push({id:"Q1",part:1,type:"mc",g2:1,stem:"Using the Selected Metric Prefixes, 1 "+u[0]+" ("+u[1]+") is equal to",
+  ch:[[M(e10(3)+" "+u[2])],[M(e10(-3)+" "+u[2]),"That is the factor for milli\u2013. Find the row for kilo\u2013."],[M(e10(-6)+" "+u[2]),"That is the factor for micro\u2013. Find the row for kilo\u2013."],[M(e10(-9)+" "+u[2]),"That is the factor for nano\u2013. Find the row for kilo\u2013."]],
+  ex:"The factor for kilo\u2013 (k) is "+M(e10(3))+", so "+M("1 "+u[1]+" = "+e10(3)+" "+u[2])+"."});
+ u=p(["milliliter","mL","L"],["milligram","mg","g"],["millimeter","mm","m"]);
+ Q.push({id:"Q2",part:1,type:"mc",g2:1,stem:"Using the Selected Metric Prefixes, 1 "+u[0]+" ("+u[1]+") is equal to",
+  ch:[[M(e10(-3)+" "+u[2])],[M(e10(3)+" "+u[2]),"Check the sign of the exponent. Is 1 "+u[1]+" larger or smaller than 1 "+u[2]+"?"],[M(e10(-6)+" "+u[2]),"That is the factor for micro\u2013. Find the row for milli\u2013."],[M(e10(-9)+" "+u[2]),"That is the factor for nano\u2013. Find the row for milli\u2013."]],
+  ex:"The factor for milli\u2013 (m) is "+M(e10(-3))+", so "+M("1 "+u[1]+" = "+e10(-3)+" "+u[2])+"."});
+ u=p(["gram","g"],["liter","L"],["meter","m"]);
+ Q.push({id:"Q3",part:1,type:"mc",g2:1,stem:"Which unit is equal to "+M(e10(-6))+" "+u[0]+"?",
+  ch:[[M("1 \u03bc"+u[1])],[M("1 m"+u[1]),"The symbol m stands for milli\u2013. Look for the prefix whose factor is "+M(e10(-6))+"."],[M("1 n"+u[1]),"The symbol n stands for nano\u2013. Look for the prefix whose factor is "+M(e10(-6))+"."],[M("1 k"+u[1]),"The symbol k stands for kilo\u2013. Look for the prefix whose factor is "+M(e10(-6))+"."]],
+  ex:"Micro\u2013 (\u03bc) has the factor "+M(e10(-6))+", so "+M("1 \u03bc"+u[1]+" = "+e10(-6)+" "+u[1])+"."});
+ u=u[1];
+ Q.push({id:"Q4",part:1,type:"mc",stem:"Which list shows the units in order from smallest to largest?",
+  ch:[[M("n"+u+", \u03bc"+u+", m"+u+", "+u+", k"+u)],[M("k"+u+", "+u+", m"+u+", \u03bc"+u+", n"+u),"This list goes from largest to smallest."],[M("n"+u+", m"+u+", \u03bc"+u+", "+u+", k"+u),"Compare the factors for milli\u2013 and micro\u2013. Which one is smaller?"],[M("\u03bc"+u+", n"+u+", m"+u+", "+u+", k"+u),"Compare the factors for micro\u2013 and nano\u2013. Which one is smaller?"]],
+  ex:"The factors increase in this order: "+M(e10(-9))+", "+M(e10(-6))+", "+M(e10(-3))+", 1, "+M(e10(3))+"."});
+ /* ---- Part 2 ---- */
+ u=p(["joules","J","kilojoules","kJ"],["grams","g","kilograms","kg"],["meters","m","kilometers","km"]);
+ Q.push({id:"Q5",part:2,type:"mc",g2:1,stem:"Which conversion factor should be used to convert "+u[0]+" to "+u[2]+"?",
+  ch:[[F("1 "+u[3],e10(3)+" "+u[1])],[F(e10(3)+" "+u[1],"1 "+u[3]),"This is a true equivalence, but "+u[1]+" is on top. The given unit must cancel."],[F(e10(3)+" "+u[3],"1 "+u[1]),"The units cancel, but "+M(e10(3)+" "+u[3])+" is not equal to "+M("1 "+u[1])+"."],[F("1 "+u[3],e10(-3)+" "+u[1]),"The units cancel, but check the exponent for kilo\u2013."]],
+  ex:"The given unit ("+u[1]+") goes in the denominator so that it cancels, and the desired unit ("+u[3]+") goes in the numerator."});
+ v=p(52500,8400,31200);sf=p(3,2,3);
+ Q.push({id:"Q6",part:2,type:"mc",g2:1,stem:"A chemical reaction releases "+num(v,sf)+" J of energy. How many kilojoules of energy are released?",
+  ch:[[M(num(v/1e3,sf)+" kJ")],[M(num(v*1e3,sf)+" kJ"),"A kilojoule is larger than a joule, so fewer kilojoules are needed for the same energy."],[M(num(v/1e2,sf)+" kJ"),"Check the power of 10. How many joules are in 1 kJ?"],[M(num(v/1e6,sf)+" kJ"),"Check the power of 10. How many joules are in 1 kJ?"]],
+  ex:setup(M(num(v,sf)+" "+X("J")),TIMES,F("1 kJ",e10(3)+" "+X("J")),EQ,M(num(v/1e3,sf)+" kJ"))});
+ v=p(0.45,1.8,0.062);
+ Q.push({id:"Q7",part:2,type:"mc",g2:1,stem:"A sample of sodium chloride has a mass of "+v+" kg. What is the mass of the sample in grams?",
+  ch:[[M(num(v*1e3,2)+" g")],[M(num(v/1e3,2)+" g"),"A gram is smaller than a kilogram, so more grams are needed for the same mass."],[M(num(v*1e2,2)+" g"),"Check the power of 10. How many grams are in 1 kg?"],[M(num(v*1e6,2)+" g"),"Check the power of 10. How many grams are in 1 kg?"]],
+  ex:setup(M(v+" "+X("kg")),TIMES,F(e10(3)+" g","1 "+X("kg")),EQ,M(num(v*1e3,2)+" g"))});
+ w=p(["aspirin",325,3,"One tablet"],["naproxen sodium",220,2,"One tablet"],["aspirin",81,2,"One low-dose tablet"]);v=w[1];sf=w[2];
+ Q.push({id:"Q8",part:2,type:"mc",g2:1,stem:w[3]+" of a pain reliever contains "+v+" mg of "+w[0]+". What is this mass in grams?",
+  ch:[[M(num(v/1e3,sf)+" g")],[M(num(v*1e3,sf)+" g"),"A gram is larger than a milligram, so the number of grams should be smaller."],[M(num(v/1e2,sf)+" g"),"Check the power of 10 for milli\u2013."],[M(num(v/1e6,sf)+" g"),"This uses the factor for micro\u2013. Check the factor for milli\u2013."]],
+  ex:setup(M(v+" "+X("mg")),TIMES,F(e10(-3)+" g","1 "+X("mg")),EQ,M(num(v/1e3,sf)+" g"))});
+ v=p("0.125","0.250","0.075");sf=p(3,3,2);w=Number(v);
+ Q.push({id:"Q9",part:2,type:"mc",g2:1,stem:"A beaker holds "+v+" L of water. What is the volume of the water in milliliters?",
+  ch:[[M(num(w*1e3,sf)+" mL")],[M(num(w/1e3,sf)+" mL"),"A milliliter is smaller than a liter, so more milliliters are needed for the same volume."],[M(num(w*1e2,sf)+" mL"),"Check the power of 10 for milli\u2013."],[M(num(w*1e6,sf)+" mL"),"This uses the factor for micro\u2013. Check the factor for milli\u2013."]],
+  ex:setup(M(v+" "+X("L")),TIMES,F("1 mL",e10(-3)+" "+X("L")),EQ,M(num(w*1e3,sf)+" mL"))});
+ w=p(["red",650],["green",532],["blue",450]);v=w[1];
+ Q.push({id:"Q10",part:2,type:"mc",g2:1,stem:"A laser pointer produces "+w[0]+" light with a wavelength of "+v+" nm. What is this wavelength in meters?",
+  ch:[[M(sci(v*1e-9,3)+" m")],[M(sci(v*1e-6,3)+" m"),"This uses the factor for micro\u2013. Check the factor for nano\u2013."],[M(sci(v*1e-3,3)+" m"),"This uses the factor for milli\u2013. Check the factor for nano\u2013."],[M(sci(v*1e9,3)+" m"),"A meter is much larger than a nanometer. Check which unit cancels."]],
+  ex:setup(M(v+" "+X("nm")),TIMES,F(e10(-9)+" m","1 "+X("nm")),EQ,M(sci(v*1e-9,3)+" m"))});
+ v=p("0.750","0.300","0.500");
+ Q.push({id:"Q11",part:2,type:"mc",stem:"A student is converting "+v+" L to milliliters. The student writes this setup:",fig:setup(M(v+" L"),TIMES,F(e10(-3)+" L","1 mL")),stem2:"Which statement identifies the error in the setup?",
+  ch:[["The conversion factor is upside down, so liters do not cancel."],["The factor for kilo\u2013 should be used instead of the factor for milli\u2013.","The desired unit is milliliters, so milli\u2013 is the correct prefix."],["The equivalence is wrong, because "+M("1 mL")+" is equal to "+M(e10(3)+" L")+".","Check the equivalence with the Selected Metric Prefixes."],["The given quantity should be divided by liters before it is multiplied.","Look at the units in the setup. Which unit is on top twice?"]],
+  ex:"Liters are in the numerator twice, so they cannot cancel. The corrected setup is "+setup(M(v+" "+X("L")),TIMES,F("1 mL",e10(-3)+" "+X("L")))});
+ /* ---- Part 3 ---- */
+ v=p(355,473,591);w=p("can","bottle","bottle");
+ Q.push({id:"Q12",part:3,type:"build",mode:"cards",stem:"A "+w+" of water holds "+v+" mL. Construct a mathematical representation to convert this volume to liters.",
+  given:v+" mL",slots:1,cards:[[e10(-3)+" L","1 mL"],["1 mL",e10(-3)+" L"],[e10(3)+" L","1 mL"],[e10(-6)+" L","1 mL"]],good:[0],
+  hint1:"Milliliters must be in the denominator to cancel, and the numbers must match the factor for milli\u2013.",
+  ans:v/1e3,unit:"L",units:["mL","L","g","kL"],show:num(v/1e3,3)+" L",
+  ex:setup(M(v+" "+X("mL")),TIMES,F(e10(-3)+" L","1 "+X("mL")),EQ,M(num(v/1e3,3)+" L"))});
+ v=p("7.2","3.6","0.95");
+ Q.push({id:"Q13",part:3,type:"build",mode:"tiles",stem:"Burning a small sample of a fuel releases "+v+" kJ of energy. Construct a mathematical representation to convert this energy to joules.",
+  given:v+" kJ",slots:1,tiles:["1 kJ",e10(3)+" J",e10(-3)+" J",e10(3)+" kJ"],good:[[1,0]],
+  hint1:"Kilojoules must be in the denominator to cancel. The top and bottom must also be equal amounts.",
+  ans:v*1e3,unit:"J",units:["kJ","J","g","mJ"],show:num(v*1e3,2)+" J",
+  ex:setup(M(v+" "+X("kJ")),TIMES,F(e10(3)+" J","1 "+X("kJ")),EQ,M(num(v*1e3,2)+" J"))});
+ /* ---- Part 4 ---- */
+ v=p("5,600","7,400","9,100");
+ var a=F(e10(-3)+" g","1 mg"),ai=F("1 mg",e10(-3)+" g"),b=F("1 kg",e10(3)+" g"),bi=F(e10(3)+" g","1 kg"),gv=M(v+" mg");
+ Q.push({id:"Q14",part:4,type:"mc",stem:"Which mathematical representation shows how to convert "+v+" mg to kilograms?",
+  ch:[[setup(gv,TIMES,a,TIMES,b)],[setup(gv,TIMES,a,TIMES,bi),"Follow grams through the setup. They are on top twice, so they do not cancel."],[setup(gv,TIMES,ai,TIMES,b),"Follow milligrams through the setup. They are on top twice, so they do not cancel."],[setup(gv,TIMES,ai,TIMES,bi),"Follow milligrams through the setup. They are on top twice, so they do not cancel."]],
+  ex:"Milligrams cancel, then grams cancel, and kilograms are left: "+setup(M(v+" "+X("mg")),TIMES,F(e10(-3)+" "+X("g"),"1 "+X("mg")),TIMES,F("1 kg",e10(3)+" "+X("g")))});
+ v=p("0.0425","0.0310","0.0068");sf=p(3,3,2);
+ Q.push({id:"Q15",part:4,type:"build",mode:"cards",stem:"A sample of copper has a mass of "+v+" kg. Construct a mathematical representation to convert this mass to milligrams.",
+  given:v+" kg",slots:2,cards:[["1 kg",e10(3)+" g"],["1 mg",e10(-3)+" g"],[e10(3)+" g","1 kg"],[e10(-3)+" g","1 mg"]],good:[2,1],
+  hint1:"Convert to the base unit first. Kilograms must cancel, and then grams must cancel.",
+  ans:v*1e6,unit:"mg",units:["kg","g","mg","\u03bcg"],show:num(v*1e6,sf)+" mg",
+  ex:setup(M(v+" "+X("kg")),TIMES,F(e10(3)+" "+X("g"),"1 "+X("kg")),TIMES,F("1 mg",e10(-3)+" "+X("g")),EQ,M(num(v*1e6,sf)+" mg"))});
+ w=p(["ethanol","0.789","0.250"],["isopropyl alcohol","0.786","0.150"],["glycerol","1.26","0.0500"]);
+ Q.push({id:"Q16",part:4,type:"build",mode:"tiles",stem:"The density of "+w[0]+" is "+w[1]+" g/mL, so "+M("1 mL = "+w[1]+" g")+" of "+w[0]+". Construct a mathematical representation to determine the mass, in grams, of "+w[2]+" L of "+w[0]+".",
+  given:w[2]+" L",slots:2,tiles:["1 mL",e10(-3)+" L",w[1]+" g","1 mL",e10(3)+" L",w[1]+" mL"],good:[[0,1],[2,0]],
+  hint1:"Use one factor to change liters to milliliters. Use the density as the other factor, with milliliters in the denominator.",
+  ans:w[2]*1e3*w[1],unit:"g",units:["L","mL","g","kg"],show:num(w[2]*1e3*w[1],3)+" g",
+  ex:setup(M(w[2]+" "+X("L")),TIMES,F("1 "+X("mL"),e10(-3)+" "+X("L")),TIMES,F(w[1]+" g","1 "+X("mL")),EQ,M(num(w[2]*1e3*w[1],3)+" g"))});
+ /* choice order: fixed for each question and set */
+ var pos=["1302","2031","0312","2103","1230","3021","2310","0231","3102","1023","2301","","","1203"];
+ Q.forEach(function(q,i){if(q.type!=="mc")return;var at=(Number(pos[i][0])+t)%4,rest=[1,2,3];if((i+t)%2)rest=[2,3,1];var o=rest.slice();o.splice(at,0,0);q.ord=o;});
+ return Q;
+}
+var PARTS=[null,["Part 1","Reading Metric Prefixes","Use the Selected Metric Prefixes from your Reference Tables to answer these questions."],["Part 2","One-Step Conversions","The given unit goes in the denominator of the conversion factor so that it cancels."],["Part 3","Build the Setup","Build each setup, then calculate the answer. Drag a piece into a box, or tap the piece and then tap the box."],["Part 4","Multistep Conversions","These conversions need two conversion factors. Track each unit until only the desired unit is left."]];
+function maxPts(q){return q.type==="mc"?1:2;}
+</script>
+<script>
+(function(){
+var KEY="hw-unit-conversions-v1",S,Q,app=document.getElementById("main"),nav=document.getElementById("nav"),pop=document.getElementById("pop"),sel=null,sending=false;
+function fresh(){return{stu:null,set:0,try:1,part:0,q:{},t:0,last:0,sub:null,done:[]};}
+try{S=JSON.parse(localStorage.getItem(KEY))||fresh();}catch(e){S=fresh();}
+function save(){var n=Date.now();if(S.last&&S.stu)S.t+=Math.min(n-S.last,120000);S.last=n;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function el(t,c,h){var x=document.createElement(t);if(c)x.className=c;if(h!=null)x.innerHTML=h;return x;}
+function btn(c,h,f){var b=el("button",c,h);b.type="button";b.onclick=f;return b;}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function plain(h){return String(h).replace(/<sup>/g,"^").replace(/<span class="m fr"><span>(.*?)<\/span><span>(.*?)<\/span><\/span>/g,"($1 / $2)").replace(/<[^>]+>/g,"");}
+function st(id){return S.q[id]||(S.q[id]={});}
+function rtTable(){return '<table class="rt"><caption>Selected Metric Prefixes</caption><tr><th>Name</th><th>Symbol</th><th>Factor</th></tr>'+PREF.map(function(p){return "<tr><td>"+p[0]+"</td><td>"+p[1]+"</td><td>"+M(e10(p[2]))+"</td></tr>";}).join("")+"</table>";}
+function qDone(q){var s=st(q.id);return q.type==="mc"?!!s.done:!!s.d2;}
+function qPts(q){var s=st(q.id);return q.type==="mc"?(s.pts||0):(s.p1||0)+(s.p2||0);}
+function total(){return Q.reduce(function(a,q){return a+qPts(q);},0);}
+function possible(){return Q.reduce(function(a,q){return a+maxPts(q);},0);}
+function credit(n){return n===1?1:n===2?SECOND_TRY:0;}
+
+function paintNav(){
+ document.getElementById("who").textContent=S.stu?S.stu.first+" "+S.stu.last+", Period "+S.stu.period:"";
+ nav.innerHTML="";nav.hidden=!S.stu;if(!S.stu)return;
+ for(var i=1;i<=4;i++)(function(i){var qs=Q.filter(function(q){return q.part===i;}),n=qs.filter(qDone).length;
+  var b=btn(S.part===i?"on":"","Part "+i+" <small>"+(n===qs.length?"\u2713":n+"/"+qs.length)+"</small>",function(){go(i);});nav.append(b);})(i);
+ nav.append(btn(S.part===5?"on":"","Submit",function(){go(5);}));
+ nav.append(btn("rt","Metric Prefixes",function(){pop.hidden=!pop.hidden;}));
+}
+pop.innerHTML=rtTable();var x=btn("plain","Close",function(){pop.hidden=true;});x.style.padding="4px 12px";pop.append(x);
+function go(i){S.part=i;sel=null;save();paint();window.scrollTo(0,0);}
+
+function paint(){
+ paintNav();app.innerHTML="";
+ if(!S.stu)return start();
+ if(S.part===5)return submitView();
+ var p=PARTS[S.part];app.append(el("div","band",p[0]+": "+p[1]),el("div","bandp",p[2]+(S.part===1?rtTable():"")));
+ Q.filter(function(q){return q.part===S.part;}).forEach(function(q){app.append(card(q));});
+ var f=el("div","foot");f.append(S.part>1?btn("plain","\u2190 Back",function(){go(S.part-1);}):el("span"),btn("big",S.part<4?"Next part \u2192":"Finish \u2192",function(){go(S.part+1);}));app.append(f);
+}
+function start(){
+ var c=el("div","card");c.append(el("p","","This homework has 16 questions about metric prefixes and converting units. Have your Reference Tables and a calculator ready. A correct first try earns full credit, and a correct second try earns half credit. Your work saves in this browser."));
+ var r=el("div","row"),f=el("input"),l=el("input"),p=el("select");f.autocomplete=l.autocomplete="off";f.maxLength=l.maxLength=40;f.id="fn";l.id="ln";p.id="pd";
+ p.innerHTML='<option value="">Choose</option>'+[1,2,3,4,5,6,7,8,9].map(function(n){return"<option>"+n+"</option>";}).join("");
+ [["First name",f],["Last name",l],["Period",p]].forEach(function(a){var b=el("label","",a[0]);b.append(a[1]);r.append(b);});
+ var w=el("div","warn","Enter your first name, last name and period.");w.hidden=true;
+ c.append(r,w,btn("big","Start",function(){var a=f.value.trim(),b=l.value.trim();if(!a||!b||!p.value){w.hidden=false;return;}
+  var h=0,k=(b+a).toLowerCase().replace(/[^a-z]/g,"");for(var i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))>>>0;
+  S=fresh();S.stu={first:a,last:b,period:p.value};S.set=h%3;Q=QUESTIONS(S.set);go(1);}));
+ app.append(c);
+}
+function repaint(q){var o=document.getElementById("c-"+q.id);if(o)o.replaceWith(card(q));paintNav();}
+function card(q){return q.type==="mc"?mcCard(q):buildCard(q);}
+function head(q,chk){var h=el("div","qh");h.append(el("div","chip",q.id.slice(1)));var t=el("div","qp",q.stem+(q.fig?'<div class="scroll" style="padding:10px 0">'+q.fig+"</div>"+q.stem2:""));t.append(el("span","pts",qDone(q)?"Earned "+qPts(q)+" of "+maxPts(q):maxPts(q)+(maxPts(q)>1?" points":" point")));h.append(t);if(chk)h.append(chk);return h;}
+function fb(ok,h){return el("div","fb "+(ok?"ok":"no"),h);}
+
+function mcCard(q){
+ var s=st(q.id),c=el("div","card");c.id="c-"+q.id;
+ var chk=s.done?null:btn("chk","Check",function(){
+  if(s.sel==null)return;s.n=(s.n||0)+1;if(s.n===1)s.first=s.sel;s.wrong=null;
+  if(s.sel===0){s.done=1;s.pts=credit(s.n);}else{s.wrong=s.sel;s.out=s.sel;if(s.n>=2){s.done=1;s.pts=0;}else s.sel=null;}
+  save();repaint(q);});
+ if(chk)chk.disabled=s.sel==null;
+ c.append(head(q,chk));
+ var g=el("div","ch"+(q.g2?" g2":""));
+ q.ord.forEach(function(k,i){var cls="";if(s.done){if(k===0)cls="ok";else if(k===s.wrong)cls="no";}else if(s.sel===k)cls="sel";else if(s.out===k)cls="no";
+  var b=btn(cls,"<span>("+(i+1)+")</span><span class='scroll'>"+q.ch[k][0]+"</span>",function(){s.sel=k;save();repaint(q);});b.disabled=!!s.done||s.out===k;b.setAttribute("aria-pressed",s.sel===k);g.append(b);});
+ c.append(g);
+ if(s.done)c.append(fb(s.sel===0,(s.sel===0?"<b>Correct.</b> ":"<b>Incorrect.</b> "+q.ch[s.wrong][1]+"<br><b>The correct choice is ("+(q.ord.indexOf(0)+1)+").</b> ")+"<div class='scroll'>"+q.ex+"</div>"));
+ else if(s.out!=null)c.append(fb(false,"<b>Incorrect.</b> "+q.ch[s.out][1]+" You have one more try."));
+ return c;
+}
+
+/* ---- build-the-setup questions ---- */
+function pieces(q){return q.mode==="cards"?q.cards.map(function(a){return F(a[0],a[1]);}):q.tiles.map(function(a){return M(a);});}
+function setupRight(q,sl){
+ if(q.mode==="cards"){return sl.slice().sort().join()===q.good.slice().sort().join();}
+ var tx=function(i){return q.tiles[i];},want=q.good.map(function(g){return tx(g[0])+"|"+tx(g[1]);}).sort(),got=[];
+ for(var i=0;i<q.slots;i++)got.push(tx(sl[2*i])+"|"+tx(sl[2*i+1]));
+ return got.sort().join(";")===want.join(";");
+}
+function goodSlots(q){if(q.mode==="cards")return q.good.slice();var u={},o=[];q.good.forEach(function(g){g.forEach(function(i){var t=q.tiles[i];for(var j=0;j<q.tiles.length;j++)if(q.tiles[j]===t&&!u[j]){u[j]=1;o.push(j);break;}});});return o;}
+function parseNum(v){v=String(v).trim().replace(/[,\s]/g,"").replace(/[\u2212\u2013]/g,"-").replace(/(?:x|\u00d7|\*)10\^?\(?([+-]?\d+)\)?$/i,"e$1");return /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(v)?Number(v):NaN;}
+function buildCard(q){
+ var s=st(q.id),c=el("div","card"),P=pieces(q),N=q.mode==="cards"?q.slots:q.slots*2;c.id="c-"+q.id;
+ if(!s.sl)s.sl=Array(N).fill(null);
+ var full=s.sl.every(function(x){return x!=null;});
+ var chk=null;
+ if(!s.d1){chk=btn("chk","Check",function(){s.n1=(s.n1||0)+1;var ok=setupRight(q,s.sl);if(s.n1===1)s.first=s.sl.slice();
+   if(ok){s.d1=1;s.p1=credit(s.n1);s.m1="ok";}else if(s.n1>=2){s.d1=1;s.p1=0;s.m1="shown";s.sl=goodSlots(q);}else s.m1="no";sel=null;save();repaint(q);});chk.disabled=!full||s.m1==="no";}
+ else if(!s.d2){chk=btn("chk","Check",function(){var v=parseNum(s.val||"");if(isNaN(v)){s.m2="bad";save();repaint(q);return;}
+   s.n2=(s.n2||0)+1;if(s.n2===1)s.fa=s.val+" "+s.u;var nOk=Math.abs(v-q.ans)<=Math.abs(q.ans)*0.0101,uOk=s.u===q.unit;s.nOk=nOk;s.uOk=uOk;
+   if(nOk&&uOk){s.d2=1;s.p2=credit(s.n2);s.m2="ok";}else if(s.n2>=2){s.d2=1;s.p2=0;s.m2="shown";}else s.m2="no";save();repaint(q);});chk.disabled=!(s.val&&s.u);}
+ c.append(head(q,chk));
+ c.append(el("div","stepn","<span>1</span> "+(q.mode==="cards"?"Drag the conversion factor"+(q.slots>1?"s":"")+" into the setup so the units cancel.":"Drag the numbers and units into the numerator and denominator so the units cancel.")));
+ var w=el("div","work");w.append(el("span","m",q.given));
+ function slot(i,big){var v=s.sl[i],b=btn("slot"+(big?" card2":"")+(v!=null?" f":"")+(s.d1?" ok":s.m1==="no"?" no":""),v!=null?P[v]:"",function(){
+   if(s.d1)return;if(sel&&sel.q===q.id){place(q,sel.i,i);}else if(s.sl[i]!=null){s.sl[i]=null;s.m1=null;save();repaint(q);}});
+   b.dataset.q=q.id;b.dataset.i=i;b.setAttribute("aria-label",(big?"Conversion factor "+(i+1):(i%2?"Denominator ":"Numerator ")+(Math.floor(i/2)+1))+(v!=null?", filled":", empty"));b.disabled=!!s.d1;return b;}
+ for(var k=0;k<q.slots;k++){w.append(el("span","m","\u00d7"));if(q.mode==="cards")w.append(slot(k,true));else{var f=el("span","vf");f.append(slot(2*k),el("i"),slot(2*k+1));w.append(f);}}
+ w.append(el("span","m","="),el("span","m",s.d2?q.show:"? "+q.unit));
+ c.append(w);
+ if(!s.d1){var bank=el("div","bank");P.forEach(function(h,i){var b=el("button","tile"+(sel&&sel.q===q.id&&sel.i===i?" sel":"")+(s.sl.indexOf(i)>=0?" used":""),h);b.type="button";drag(b,q,i);bank.append(b);});c.append(bank);
+  c.append(el("div","ins","Tap a filled box to empty it."));}
+ if(s.m1==="ok")c.append(fb(true,"<b>Correct setup.</b> The units cancel to leave "+q.unit+"."));
+ else if(s.m1==="shown")c.append(fb(false,"<b>Incorrect.</b> The correct setup is now shown above. Use it to calculate the answer."));
+ else if(s.m1==="no")c.append(fb(false,"<b>Incorrect.</b> "+q.hint1+" Change the setup and try once more."));
+ if(s.d1){
+  c.append(el("div","stepn","<span>2</span> Calculate the answer. Type the number and choose the unit."));
+  var a=el("div","ans"),inp=el("input");inp.value=s.val||"";inp.placeholder="Number";inp.setAttribute("aria-label","Answer");inp.autocomplete="off";inp.disabled=!!s.d2;
+  if(s.d2||s.m2==="no")inp.className=s.nOk?"ok":"no";
+  inp.oninput=function(){s.val=inp.value;if(chk)chk.disabled=!(s.val&&s.u);};inp.onchange=save;inp.onkeydown=function(e){if(e.key==="Enter"&&chk&&!chk.disabled)chk.click();};a.append(inp);
+  q.units.forEach(function(u){var b=btn("u"+(s.u===u?" sel":"")+(s.u===u&&(s.d2||s.m2==="no")?(s.uOk?" ok":" no"):""),u,function(){s.u=u;if(s.m2==="no")s.m2="edit";save();repaint(q);});b.disabled=!!s.d2;a.append(b);});c.append(a);
+  if(s.m2==="bad")c.append(fb(false,"Type only a number, such as 0.25 or 2.5 x 10^3."));
+  if(s.m2==="no"||s.m2==="edit"){c.append(fb(false,"<b>Incorrect.</b> "+(!s.nOk&&!s.uOk?"Check both the number and the unit. ":!s.nOk?"The unit is correct. Check the number: multiply by everything on top and divide by everything on the bottom. Put parentheses around powers of 10 in your calculator. ":"The number is correct. Check which unit is left after the others cancel. ")+"You have one more try."));}
+  if(s.d2)c.append(fb(s.m2==="ok",(s.m2==="ok"?"<b>Correct.</b> ":"<b>Incorrect.</b> The answer is "+M(q.show)+". ")+"<div class='scroll'>"+q.ex+"</div>"));
+ }
+ return c;
+}
+function place(q,i,to){var s=st(q.id);if(s.d1)return;var from=s.sl.indexOf(i);if(from>=0)s.sl[from]=null;s.sl[to]=i;s.m1=null;sel=null;save();repaint(q);}
+function drag(b,q,i){
+ b.onclick=function(e){if(b._d){b._d=0;return;}var s=st(q.id),one=s.sl.length===1;if(one){place(q,i,0);return;}sel=sel&&sel.q===q.id&&sel.i===i?null:{q:q.id,i:i};repaint(q);};
+ b.onpointerdown=function(e){if(e.button)return;var x0=e.clientX,y0=e.clientY,g=null,hv=null;b._d=0;
+  function at(ev){var t=document.elementFromPoint(ev.clientX,ev.clientY);t=t&&t.closest(".slot");return t&&t.dataset.q===q.id?t:null;}
+  function mv(ev){if(!g&&Math.hypot(ev.clientX-x0,ev.clientY-y0)>6){g=b.cloneNode(true);g.classList.add("ghost");document.body.append(g);b.style.opacity=.3;}
+   if(g){ev.preventDefault();g.style.left=ev.clientX+"px";g.style.top=ev.clientY+"px";var t=at(ev);if(hv&&hv!==t)hv.classList.remove("hov");if(t)t.classList.add("hov");hv=t;}}
+  function up(ev){document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);document.removeEventListener("pointercancel",up);
+   if(g){g.remove();b.style.opacity="";b._d=1;setTimeout(function(){b._d=0;},50);if(hv)hv.classList.remove("hov");var t=ev.type==="pointerup"&&at(ev);if(t)place(q,i,Number(t.dataset.i));}}
+  document.addEventListener("pointermove",mv,{passive:false});document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up);};
+}
+
+/* ---- submit ---- */
+function firstAns(q){var s=st(q.id);if(q.type==="mc")return s.first==null?"-":"("+(q.ord.indexOf(s.first)+1)+")";
+ var f=s.first?s.first.map(function(i){return plain(q.mode==="cards"?q.cards[i].join(" / "):q.tiles[i]);}).join(q.mode==="cards"?" ; ":" , "):"-";return "["+f+"] "+(s.fa||"-");}
+function payload(){return{act:"submit",id:S.sub.id,hw:HW_NAME,set:"ABC"[S.set],last:S.stu.last,first:S.stu.first,period:S.stu.period,score:total(),possible:possible(),minutes:Math.max(1,Math.round(S.t/60000)),
+ items:Q.map(function(q){return q.id+":"+(qDone(q)?qPts(q):"-");}).join(" "),answers:Q.map(function(q){return q.id+" "+firstAns(q);}).join(" | ")};}
+function send(){
+ if(sending)return;sending=true;S.sub=S.sub||{id:"s-"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)};S.sub.state="sending";save();paint();
+ var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){ctl&&ctl.abort();},40000);
+ fetch(HW_URL,{method:"POST",credentials:"omit",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload()),signal:ctl?ctl.signal:undefined})
+ .then(function(r){return r.json();}).then(function(j){if(!j||!j.ok)throw 0;S.sub.state="sent";S.sub.at=new Date().toLocaleString();S.done.push(Math.round(total()/possible()*100));})
+ .catch(function(){S.sub.state="failed";}).then(function(){clearTimeout(tm);sending=false;save();paint();});
+}
+function report(){return "Homework: "+HW_NAME+" (Set "+"ABC"[S.set]+")\r\n"+S.stu.first+" "+S.stu.last+", Period "+S.stu.period+"\r\nScore: "+total()+" / "+possible()+" ("+Math.round(total()/possible()*100)+"%)\r\n"+new Date().toLocaleString()+"\r\n\r\n"+Q.map(function(q){return q.id+": "+(qDone(q)?qPts(q):"not finished")+" / "+maxPts(q)+"   first answer: "+firstAns(q);}).join("\r\n");}
+function submitView(){
+ var c=el("div","card"),miss=Q.filter(function(q){return!qDone(q);}),sent=S.sub&&S.sub.state==="sent",state=S.sub&&S.sub.state;if(state==="sending"&&!sending)state="failed";
+ c.append(el("div","band","Submit Your Homework"));c.firstChild.style.cssText="margin:-16px -18px 14px";
+ c.append(el("div","","<b>"+esc(S.stu.first+" "+S.stu.last)+"</b>, Period "+S.stu.period),el("div","score",total()+" / "+possible()+" &nbsp;("+Math.round(total()/possible()*100)+"%)"));
+ if(sent){
+  c.append(el("div","good","<b>Your homework was submitted.</b> Recorded "+esc(S.sub.at)+"."));
+  c.append(el("p","","You can try again with different numbers. Your highest score counts."));
+  c.append(btn("plain","Try again with new numbers",function(){S.set=(S.set+1)%3;S.try++;S.q={};S.sub=null;S.t=0;Q=QUESTIONS(S.set);go(1);}));
+ }else{
+  if(miss.length)c.append(el("div","warn","Not finished: "+miss.map(function(q){return"Question "+q.id.slice(1);}).join(", ")+". Finish these before you submit."));
+  if(!HW_URL)c.append(el("div","warn","This homework is not connected to the gradebook yet."));
+  else if(state==="failed")c.append(el("div","warn","<b>Your homework was not recorded.</b> Check your internet connection and press Submit again. If it still does not work, download your results and send the file to Mr. Lipp."));
+  var b=btn("big",sending?"Submitting\u2026":"Submit",send);b.disabled=sending||!!miss.length||!HW_URL;if(b.disabled)b.style.background="#c6d3d8";c.append(b);
+  if(state==="failed"){var d=btn("plain","Download my results",function(){var a=el("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+report()],{type:"text/plain"}));a.download=(S.stu.last+"_"+S.stu.first+"_Unit_Conversions").replace(/[^A-Za-z0-9_]+/g,"_")+".txt";document.body.append(a);a.click();a.remove();});d.style.marginLeft="10px";c.append(d);}
+ }
+ app.append(c);
+}
+Q=QUESTIONS(S.set);paint();
+window.__hw={state:function(){return S;},Q:function(){return Q;}};
+})();
+</script>
+</body>
+</html>
