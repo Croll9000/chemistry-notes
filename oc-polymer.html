@@ -7,7 +7,7 @@
 <title>Polymerization</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=b807ae8c71">
+<link rel="stylesheet" href="site.css?v=c20fbc8783">
 </head>
 <body>
 <main class="wrap">
@@ -72,6 +72,11 @@
     <div id="mp-host"></div>
   </section>
 
+  <section class="lab" id="sim">
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Polymerization Simulator</h3></div>
+    <div id="sim-host"></div>
+  </section>
+
   <section class="lab" id="pt">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Addition or Condensation Polymer?</h3></div>
     <div id="pt-host"></div>
@@ -88,7 +93,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=b807ae8c71"></script>
+<script src="site.js?v=c20fbc8783"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -97,6 +102,7 @@ A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:8
 F("f-addp",`<div class="rx-eq" style="font-size:19px"><i>n</i> CH<sub>2</sub>=CH<sub>2</sub> → –(CH<sub>2</sub>–CH<sub>2</sub>)–<sub><i>n</i></sub> &nbsp;&nbsp;(polyethylene)</div><div class="rx-eq" style="font-size:19px"><i>n</i> CH<sub>2</sub>=CHCl → –(CH<sub>2</sub>–CHCl)–<sub><i>n</i></sub> &nbsp;&nbsp;(PVC)</div>`);
 F("f-condp",`<div class="rx-eq" style="font-size:18px">HOOC–R–COOH + HO–R′–OH → HOOC–R–COO–R′–OH + H<sub>2</sub>O &nbsp;→ … polyester</div>`);
 O.MechDemo(A.$("#mp-host"),{arrows:false,how:"Press Play to watch the atoms rearrange, or step through one stage at a time.",list:[{"label": "Polyethylene", "a": "C=C", "R": ["poly"]}, {"label": "Polypropylene", "a": "C=CC", "R": ["poly"]}, {"label": "Polyester link", "a": "OC(=O)CCC(=O)O", "b": "OCCO", "R": ["H2SO4", "heat"]}]});
+O.RxSim(A.$("#sim-host"),{"name": "addition polymerization", "match": "polymerization", "pattern": "many monomers <small>(initiator, high pressure)</small> → one long polymer", "slots": [{"label": "Choose the monomer", "short": "monomer", "need": "Addition polymerization needs a monomer with a C=C double bond.", "palette": ["C"], "build": false, "opts": [["C=C", "ethene"], ["C=CC", "propene"]]}], "partner": {"label": "Conditions", "opts": [{"R": ["poly"], "label": "Initiator", "sub": "+ high pressure", "cond": true}]}, "what": "<p>Each monomer opened its double bond and bonded to the next monomer, so the chain grows with no atoms lost. The animation shows only a few links; a real polymer chain has thousands.</p>", "how": "Choose the starting molecule (or build your own), choose what to add, then press <b>React</b>. The animation plays slowly; use the Speed buttons under it to change that, or step through it one stage at a time."});
 P.TapSort(A.$("#pt-host"),{prompt:"This polymer is made by…",how:"Does the monomer have a C=C (addition), or does each link release water (condensation)?",choices:[["a", "addition polymerization"], ["c", "condensation polymerization"]],items:[["polyethylene from ethene, CH<sub>2</sub>=CH<sub>2</sub>", "a", "The monomer has a C=C and nothing else forms."], ["polyester from a diacid and a diol, releasing water", "c", "Water forms with each link."], ["nylon from monomers with acid and amine groups", "c", "Amide links release water."], ["polypropylene from propene, CH<sub>2</sub>=CHCH<sub>3</sub>", "a", "The double bonds open; no other product."], ["PVC from chloroethene, CH<sub>2</sub>=CHCl", "a", "The monomer has a C=C."], ["a protein from amino acids", "c", "Peptide (amide) bonds release water."], ["starch from glucose units, releasing water", "c", "Water forms with each link."]]});
 A.VocabCheck(A.$("#vc-host"),[{"s": "A long chain of repeating subunits is a ___.", "a": "polymer"}, {"s": "A single repeating subunit of a polymer is a ___.", "a": "monomer"}, {"s": "Polyethylene forms from ethene by ___ polymerization.", "a": "addition"}, {"s": "Nylon forms by ___ polymerization.", "a": "condensation"}]);
 A.QSet(A.$("#qs"),[{"type": "mc", "stem": "The reaction <i>n</i> C<sub>2</sub>H<sub>4</sub> → –(C<sub>2</sub>H<sub>4</sub>)–<sub><i>n</i></sub> is an example of", "choices": ["addition polymerization", "condensation polymerization", "esterification", "fermentation"], "ans": 1, "explain": "The double bonds open; nothing else forms."}, {"type": "mc", "stem": "Which compound could serve as a monomer for addition polymerization?", "choices": ["C<sub>2</sub>H<sub>6</sub>", "C<sub>3</sub>H<sub>6</sub>", "C<sub>3</sub>H<sub>8</sub>", "C<sub>4</sub>H<sub>10</sub>"], "ans": 2, "explain": "Propene has a C=C."}, {"type": "mc", "stem": "Which type of reaction forms a polymer and water?", "choices": ["addition polymerization", "condensation polymerization", "combustion", "substitution"], "ans": 2, "explain": "Each link releases water."}, {"type": "mc", "stem": "Starch is a polymer. Its monomer is", "choices": ["ethene", "glucose", "an amino acid", "glycerol"], "ans": 2, "explain": "Starch is a chain of glucose units."}, {"type": "cr", "stem": "Explain why ethene can be used as a monomer for addition polymerization but ethane cannot.", "parts": ["Explanation"], "model": ["Ethene has a C=C double bond that can open so each carbon bonds to the next monomer; ethane is saturated (only single bonds), so it has no bond to open."], "noCredit": "Saying ethane has too few carbons."}]);

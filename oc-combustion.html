@@ -7,7 +7,7 @@
 <title>Combustion</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=b807ae8c71">
+<link rel="stylesheet" href="site.css?v=c20fbc8783">
 </head>
 <body>
 <main class="wrap">
@@ -41,6 +41,11 @@
     <div id="ma-host"></div>
   </section>
 
+  <section class="lab" id="sim">
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Combustion Simulator</h3></div>
+    <div id="sim-host"></div>
+  </section>
+
   <div class="part" id="p2" data-short="Incomplete Combustion"><div class="pn"><small>Part</small><span>2</span></div><h2>Incomplete Combustion</h2></div>
 
   <section class="note">
@@ -63,11 +68,6 @@
     <div id="ci-host"></div>
   </section>
 
-  <section class="lab" id="rl">
-    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Burn It: Reaction Lab</h3></div>
-    <div id="rl-host"></div>
-  </section>
-
   <section class="lab" id="vocab">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
@@ -79,7 +79,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=b807ae8c71"></script>
+<script src="site.js?v=c20fbc8783"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -88,8 +88,8 @@ A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:1
 F("f-cb",`<div class="rx-eq" style="font-size:20px">CH<sub>4</sub> + 2 O<sub>2</sub> → CO<sub>2</sub> + 2 H<sub>2</sub>O</div>`);
 F("f-inc",`<div class="rx-eq" style="font-size:20px">2 CH<sub>4</sub> + 3 O<sub>2</sub> → 2 CO + 4 H<sub>2</sub>O</div><div class="rx-eq" style="font-size:20px">CH<sub>4</sub> + O<sub>2</sub> → C + 2 H<sub>2</sub>O</div>`);
 O.MechDemo(A.$("#ma-host"),{arrows:false,how:"Press Play to watch the atoms rearrange, or step through one stage at a time.",list:[{"label": "Methane", "a": "C", "R": ["O2", "flame"]}, {"label": "Ethene", "a": "C=C", "R": ["O2", "flame"]}, {"label": "Methanol", "a": "CO", "R": ["O2", "flame"]}, {"label": "Methane, limited O₂", "a": "C", "R": ["O2l", "flame"]}]});
+O.RxSim(A.$("#sim-host"),{"name": "combustion", "match": "combustion", "pattern": "fuel + oxygen <small>(spark)</small> → carbon dioxide + water", "slots": [{"label": "Choose the fuel", "short": "fuel", "need": "", "palette": ["C", "O"], "opts": [["C", "methane"], ["CC", "ethane"], ["CCC", "propane"], ["C=C", "ethene"], ["CO", "methanol"], ["CCO", "ethanol"]]}], "partner": {"label": "Choose the oxygen supply", "opts": [{"R": ["O2", "flame"], "label": "O<sub>2</sub>", "sub": "plenty of oxygen, spark"}, {"R": ["O2l", "flame"], "label": "O<sub>2</sub>", "sub": "limited oxygen, spark"}, {"R": ["O2"], "label": "O<sub>2</sub>", "sub": "plenty of oxygen, no spark"}]}, "what": "<p>Every carbon atom ends up in CO<sub>2</sub> (or in CO when oxygen is limited), and every hydrogen atom ends up in H<sub>2</sub>O.</p>", "how": "Choose the starting molecule (or build your own), choose what to add, then press <b>React</b>. The animation plays slowly; use the Speed buttons under it to change that, or step through it one stage at a time."});
 P.TapSort(A.$("#ci-host"),{prompt:"This combustion is…",how:"Complete combustion makes only CO<sub>2</sub> and H<sub>2</sub>O. CO or C (soot) means there was not enough oxygen.",choices:[["c", "complete"], ["i", "incomplete"]],items:[["C<sub>3</sub>H<sub>8</sub> + 5 O<sub>2</sub> → 3 CO<sub>2</sub> + 4 H<sub>2</sub>O", "c", "Only CO<sub>2</sub> and H<sub>2</sub>O form."], ["2 C<sub>2</sub>H<sub>6</sub> + 5 O<sub>2</sub> → 4 CO + 6 H<sub>2</sub>O", "i", "Carbon monoxide forms."], ["C<sub>2</sub>H<sub>4</sub> + 3 O<sub>2</sub> → 2 CO<sub>2</sub> + 2 H<sub>2</sub>O", "c", "Only CO<sub>2</sub> and H<sub>2</sub>O form."], ["CH<sub>4</sub> + O<sub>2</sub> → C + 2 H<sub>2</sub>O", "i", "Soot (carbon) forms."], ["2 C<sub>8</sub>H<sub>18</sub> + 17 O<sub>2</sub> → 16 CO + 18 H<sub>2</sub>O", "i", "Carbon monoxide forms."], ["2 CH<sub>3</sub>OH + 3 O<sub>2</sub> → 2 CO<sub>2</sub> + 4 H<sub>2</sub>O", "c", "Only CO<sub>2</sub> and H<sub>2</sub>O form."]]});
-O.ReactionLab(A.$("#rl-host"),{"start": "CCCC", "reagents": ["O2", "O2l"], "cats": ["flame"], "arrowsToggle": false, "presets": false});
 A.VocabCheck(A.$("#vc-host"),[{"s": "A carbon compound reacting with oxygen to form CO2 and H2O is a ___ reaction.", "a": "combustion"}, {"s": "With limited oxygen, the toxic gas carbon ___ forms.", "a": "monoxide"}, {"s": "When balancing a combustion equation, balance ___ last.", "a": "oxygen"}, {"s": "Combustion reactions release energy, so they are ___.", "a": "exothermic"}]);
 A.QSet(A.$("#qs"),[{"type": "mc", "stem": "What are the products of the complete combustion of a hydrocarbon?", "choices": ["carbon and hydrogen", "carbon monoxide and water", "carbon dioxide and water", "carbon dioxide and hydrogen"], "ans": 3, "explain": "All C → CO<sub>2</sub>, all H → H<sub>2</sub>O."}, {"type": "mc", "stem": "Given the balanced equation: 2 C<sub>4</sub>H<sub>10</sub> + 13 O<sub>2</sub> → 8 CO<sub>2</sub> + 10 H<sub>2</sub>O. What type of reaction is represented?", "choices": ["combustion", "esterification", "fermentation", "substitution"], "ans": 1, "explain": "A hydrocarbon reacts with O<sub>2</sub>."}, {"type": "mc", "stem": "Which product forms during incomplete combustion but not complete combustion?", "choices": ["CO", "CO<sub>2</sub>", "H<sub>2</sub>O", "O<sub>2</sub>"], "ans": 1, "explain": "Limited oxygen gives carbon monoxide."}, {"type": "mc", "stem": "What is the coefficient of O<sub>2</sub> when the equation C<sub>3</sub>H<sub>8</sub> + __O<sub>2</sub> → 3 CO<sub>2</sub> + 4 H<sub>2</sub>O is balanced?", "choices": ["3", "4", "5", "10"], "ans": 3, "explain": "6 + 4 = 10 O atoms = 5 O<sub>2</sub>."}, {"type": "cr", "stem": "Write a balanced equation for the complete combustion of butane, C<sub>4</sub>H<sub>10</sub>.", "parts": ["Balanced equation"], "model": ["2 C<sub>4</sub>H<sub>10</sub> + 13 O<sub>2</sub> → 8 CO<sub>2</sub> + 10 H<sub>2</sub>O"], "noCredit": "Leaving 6½ O<sub>2</sub> without doubling, or writing CO as a product."}]);
 

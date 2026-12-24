@@ -7,7 +7,7 @@
 <title>Saponification</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=b807ae8c71">
+<link rel="stylesheet" href="site.css?v=c20fbc8783">
 </head>
 <body>
 <main class="wrap">
@@ -55,6 +55,11 @@
     <div id="ms-host"></div>
   </section>
 
+  <section class="lab" id="sim">
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Saponification Simulator</h3></div>
+    <div id="sim-host"></div>
+  </section>
+
   <section class="lab" id="vocab">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
@@ -66,7 +71,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=b807ae8c71"></script>
+<script src="site.js?v=c20fbc8783"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -75,6 +80,7 @@ A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:8
 F("f-fat",O.figRow([["OCC(O)CO","glycerol (1,2,3-propanetriol)"],["CC(=O)OCC(OC(=O)C)COC(=O)C","a simple fat (short chains shown)","skel"]],{L:34}));
 F("f-sap",`<div class="rx-eq" style="font-size:19px">fat + 3 NaOH → glycerol + 3 soap (sodium salts of fatty acids)</div>`);
 O.MechDemo(A.$("#ms-host"),{arrows:false,how:"Press Play to watch the atoms rearrange, or step through one stage at a time.",list:[{"label": "A simple fat + NaOH", "a": "CC(=O)OCC(OC(=O)C)COC(=O)C", "R": ["NaOH"]}, {"label": "An ester + NaOH", "a": "CC(=O)OCC", "R": ["NaOH"]}]});
+O.RxSim(A.$("#sim-host"),{"name": "saponification", "match": "Saponification", "pattern": "fat (or ester) + strong base → soap (salt) + alcohol", "slots": [{"label": "Choose the fat or ester", "short": "ester", "need": "Saponification needs an ester; a fat is an ester of glycerol.", "palette": ["C", "O"], "opts": [["CC(=O)OCC(OC(=O)C)COC(=O)C", "a simple fat", "skel"], ["CC(=O)OCC", "ethyl ethanoate"], ["CC(=O)OC", "methyl ethanoate"]]}], "partner": {"label": "Choose what to add", "opts": [{"R": ["NaOH"], "label": "NaOH(aq)", "sub": "sodium hydroxide"}, {"R": ["H2O"], "label": "H<sub>2</sub>O", "sub": "water only"}]}, "what": "<p>The hydroxide ion broke the ester link. The acid part became a <b>salt</b> (a soap when the chain is long), and the other part became an <b>alcohol</b>. A fat gives glycerol, 1,2,3-propanetriol.</p>", "how": "Choose the starting molecule (or build your own), choose what to add, then press <b>React</b>. The animation plays slowly; use the Speed buttons under it to change that, or step through it one stage at a time."});
 A.VocabCheck(A.$("#vc-host"),[{"s": "A fat reacting with a base to produce soap and glycerol is ___.", "a": "saponification"}, {"s": "Fats are made from glycerol and three fatty acids joined by ___ bonds.", "a": "ester"}, {"s": "The base most often used to make soap is ___.", "a": "NaOH"}]);
 A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Given the reaction: fat + base → soap + glycerol. This reaction is an example of", "choices": ["esterification", "fermentation", "polymerization", "saponification"], "ans": 4, "explain": "Making soap from a fat."}, {"type": "mc", "stem": "Which compound is produced in both saponification and the breakdown of fats in the body?", "choices": ["ethanol", "glucose", "glycerol", "methane"], "ans": 3, "explain": "Glycerol is the alcohol in every fat."}, {"type": "mc", "stem": "A fat molecule belongs to which class of organic compounds?", "choices": ["alcohols", "esters", "ethers", "ketones"], "ans": 2, "explain": "Glycerol and fatty acids joined by ester bonds."}, {"type": "mc", "stem": "Which substance is commonly used as the base in saponification?", "choices": ["CH<sub>3</sub>OH", "H<sub>2</sub>SO<sub>4</sub>", "NaOH", "NaCl"], "ans": 3, "explain": "A strong base such as lye."}, {"type": "cr", "stem": "A soap molecule has a long hydrocarbon tail and an ionic head. Explain how this structure lets soap remove grease from skin.", "parts": ["Explanation"], "model": ["The nonpolar hydrocarbon tail dissolves in the nonpolar grease, and the ionic (polar) head dissolves in water, so the grease is surrounded and carried away by the water."], "noCredit": "Saying soap \"breaks down\" or \"kills\" the grease."}]);
 

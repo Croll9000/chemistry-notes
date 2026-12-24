@@ -7,7 +7,7 @@
 <title>Esterification</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=b807ae8c71">
+<link rel="stylesheet" href="site.css?v=c20fbc8783">
 </head>
 <body>
 <main class="wrap">
@@ -41,14 +41,14 @@
     <div id="mc-host"></div>
   </section>
 
+  <section class="lab" id="sim">
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Esterification Simulator</h3></div>
+    <div id="sim-host"></div>
+  </section>
+
   <section class="lab" id="pp">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Predict the Product</h3></div>
     <div id="pp-host"></div>
-  </section>
-
-  <section class="lab" id="rl">
-    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Reaction Lab</h3></div>
-    <div id="rl-host"></div>
   </section>
 
   <section class="lab" id="vocab">
@@ -62,7 +62,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=b807ae8c71"></script>
+<script src="site.js?v=c20fbc8783"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -70,8 +70,8 @@ const O=A.ORG; const F=(id,h)=>{ const e=A.$("#"+id); if(e) e.innerHTML=h; };
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:10px">${O.structHTML(O.from("CC(=O)OCCC"),{L:54,fs:19})}</div>`;
 F("f-est",`<div class="rx-eq" style="font-size:19px">CH<sub>3</sub>COOH + CH<sub>3</sub>OH <span style="font-size:14px">(H<sub>2</sub>SO<sub>4</sub>)</span> → CH<sub>3</sub>COOCH<sub>3</sub> + H<sub>2</sub>O</div>`+O.figRow([["CC(=O)O","ethanoic acid","struct",{boxes:[{atoms:[3]}]}],["CO","methanol","struct",{boxes:[{atoms:[1]}]}],["CC(=O)OC","methyl ethanoate"]],{L:36}));
 O.MechDemo(A.$("#mc-host"),{arrows:false,how:"Press Play to watch the atoms rearrange, or step through one stage at a time.",list:[{"label": "Ethanoic acid + methanol", "a": "CC(=O)O", "b": "CO", "R": ["H2SO4", "heat"]}, {"label": "Propanoic acid + ethanol", "a": "CCC(=O)O", "b": "CCO", "R": ["H2SO4", "heat"]}]});
+O.RxSim(A.$("#sim-host"),{"name": "esterification", "match": "Esterification", "pattern": "organic acid + alcohol <small>(H<sub>2</sub>SO<sub>4</sub>, heat)</small> → ester + water", "slots": [{"label": "Choose the organic acid", "short": "acid", "need": "Esterification needs an organic acid (–COOH) and an alcohol (–OH).", "palette": ["C", "O"], "opts": [["OC=O", "methanoic acid"], ["CC(=O)O", "ethanoic acid"], ["CCC(=O)O", "propanoic acid"], ["CCCC(=O)O", "butanoic acid"]]}, {"label": "Choose the alcohol", "short": "alcohol", "need": "", "palette": ["C", "O"], "opts": [["CO", "methanol"], ["CCO", "ethanol"], ["CCCO", "1-propanol"], ["CCCCCO", "1-pentanol"]]}], "partner": {"label": "Choose the conditions", "opts": [{"R": ["H2SO4", "heat"], "label": "H<sub>2</sub>SO<sub>4</sub> + heat", "sub": "acid catalyst", "cond": true}, {"R": [], "label": "No catalyst", "sub": "just mix them", "cond": true}]}, "what": "<p>The –OH from the acid and the H from the alcohol's –OH left together as <b>water</b>. The alcohol's oxygen then bonded to the acid's carbon, joining the two pieces into an <b>ester</b>. The ester is named for the alcohol first (as an \"-yl\" group), then the acid (as \"-oate\").</p>", "how": "Choose the starting molecule (or build your own), choose what to add, then press <b>React</b>. The animation plays slowly; use the Speed buttons under it to change that, or step through it one stage at a time."});
 O.ProductGame(A.$("#pp-host"),{"items": [{"a": "CC(=O)O", "b": "CO", "R": ["H2SO4", "heat"]}, {"a": "CCC(=O)O", "b": "CCO", "R": ["H2SO4", "heat"]}, {"a": "OC=O", "b": "CCO", "R": ["H2SO4", "heat"]}, {"a": "CCCC(=O)O", "b": "CO", "R": ["H2SO4", "heat"]}, {"a": "CC(=O)O", "b": "CCCO", "R": ["H2SO4", "heat"]}]});
-O.ReactionLab(A.$("#rl-host"),{"start": "CC(=O)O", "reagents": ["H2O", "NaOH"], "cats": ["H2SO4", "heat"], "arrowsToggle": false, "presets": false});
 A.VocabCheck(A.$("#vc-host"),[{"s": "An acid and an alcohol combine to form an ester and water in ___.", "a": "esterification"}, {"s": "The catalyst for esterification is concentrated ___ acid.", "a": "sulfuric"}, {"s": "In an ester name, the -oate part comes from the ___.", "a": "acid"}]);
 A.QSet(A.$("#qs"),[{"type": "mc", "stem": "An alcohol and an organic acid are combined to form water and a compound with a pleasant odor. This reaction is an example of", "choices": ["esterification", "polymerization", "fermentation", "saponification"], "ans": 1, "explain": "Acid + alcohol → ester + water."}, {"type": "mc", "stem": "Which compounds react to form ethyl ethanoate?", "choices": ["ethanol and ethanoic acid", "methanol and ethanoic acid", "ethanol and methanoic acid", "ethanol and ethanal"], "ans": 1, "explain": "Ethyl from ethanol, ethanoate from ethanoic acid."}, {"type": "mc", "stem": "Which ester forms from butanoic acid and methanol?", "choices": ["methyl butanoate", "butyl methanoate", "methyl propanoate", "butyl butanoate"], "ans": 1, "explain": "Alcohol → methyl; acid → butanoate."}, {"type": "mc", "stem": "Esterification is classified as a", "choices": ["combustion reaction", "condensation reaction", "substitution reaction", "fermentation reaction"], "ans": 2, "explain": "Two molecules join and water forms."}, {"type": "cr", "stem": "Write the name of the ester formed when butanoic acid reacts with methanol, and identify the other product.", "parts": ["Ester and other product"], "model": ["Methyl butanoate; water."], "noCredit": "Butyl methanoate (the parts reversed)."}]);
 

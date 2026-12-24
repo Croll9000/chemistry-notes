@@ -16526,13 +16526,13 @@ Z.RateRace=function(host){ let cfg={hot:false,crushed:false,stir:false}, runs=[]
   $("go").addEventListener("click",()=>{ if(run) return; const n=cfg.crushed?40:1; const rnd=T.rng(runs.length+3); run={cfg:{...cfg},t:0,T:time(),p:[...Array(n)].map(()=>({x:.3+rnd()*.4,y:0,vy:0,a:rnd()*6.28,r:cfg.crushed?1:1})),dots:[]}; });
   function loop(now){ if(!host.isConnected) return; const dt=Math.min(.05,last?(now-last)/1000:0); last=now; const W=380,H=330, bx=60,bw=220,top=40,wl=110,bot=300;
     c.fillStyle="#fff"; c.fillRect(0,0,W,H); const hot=run?run.cfg.hot:cfg.hot; Z.cvLiquid(c,bx,bw,wl,bot,hot?"#fdeee7":"#e5f1fb",hot?"#f9cdb9":"#bcdcf2");
-    if(run){ run.t+=dt*8; /* 8 simulated seconds per real second */ const f=Math.min(1,run.t/run.T), cr=run.cfg.crushed;
+    if(run){ run.t+=dt*Math.min(8,run.T/6); /* up to 8 simulated seconds per real second; a trial lasts at least 6 s */ const f=Math.min(1,run.t/run.T), cr=run.cfg.crushed;
       run.p.forEach(p=>{ p.vy+=dt*300; p.y=Math.min(bot-(cr?8:24),p.y+p.vy*dt); if(run.cfg.stir){ p.x+=Math.cos(now/400+p.a)*dt*.12; p.x=Math.max(.1,Math.min(.9,p.x)); } });
-      if(Math.random()<dt*30*(1+f)) run.dots.push({x:.1+Math.random()*.8,y:.4+Math.random()*.6,a:Math.random()*6.28});
+      if(Math.random()<dt*10*(1+f)) run.dots.push({x:.1+Math.random()*.8,y:.4+Math.random()*.6,a:Math.random()*6.28});
       run.dots.forEach(d=>{ d.x+=Math.cos(d.a)*dt*(run.cfg.stir?.12:.03); d.y+=Math.sin(d.a)*dt*(run.cfg.stir?.12:.03); if(d.x<.04||d.x>.96) d.a=Math.PI-d.a; if(d.y<.02||d.y>.98) d.a=-d.a; });
-      run.dots=run.dots.slice(-70);
+      run.dots=run.dots.slice(-45);
       run.dots.forEach(d=>{ c.fillStyle=PURPLE; c.beginPath(); c.arc(bx+10+d.x*(bw-20),wl+6+d.y*(bot-wl-14),2.4,0,7); c.fill(); });
-      run.p.forEach(p=>{ const s=(cr?8:40)*Math.sqrt(1-f); if(s<1) return; const x=bx+p.x*bw, y=40+p.y; c.fillStyle="#fff"; c.strokeStyle=INK; c.lineWidth=1.2; c.fillRect(x-s/2,y-s/2+ (cr?0:0),s,s); c.strokeRect(x-s/2,y-s/2,s,s); });
+      run.p.forEach(p=>{ const s=(cr?8:40)*Math.sqrt(1-f); if(s<1) return; const x=bx+p.x*bw, y=Math.min(40+p.y,bot-4-s/2); c.fillStyle="#fff"; c.strokeStyle=INK; c.lineWidth=1.2; c.fillRect(x-s/2,y-s/2+ (cr?0:0),s,s); c.strokeRect(x-s/2,y-s/2,s,s); });
       if(run.cfg.stir){ c.strokeStyle="#8a6a3c"; c.lineWidth=5; c.lineCap="round"; const sx=bx+bw/2+Math.cos(now/300)*50; c.beginPath(); c.moveTo(sx+20,top-10); c.lineTo(sx,bot-30); c.stroke(); }
       if(f>=1){ runs.push({...run.cfg,t:run.T}); run=null; table(); } }
     Z.cvGlass(c,bx,top,bw,bot);
@@ -22832,7 +22832,7 @@ const RX={
    "The ions collide. A hydrogen atom of H₃O⁺ lines up with an unshared electron pair on the oxygen atom of OH⁻.",
    "An H⁺ moves from H₃O⁺ to OH⁻. The positive and negative charges cancel.",
    "Two neutral water molecules remain. The H⁺ from the acid and the OH⁻ from the base have become water."]}};
-AC.RX=RX;
+AC.RX=RX; AC._molRender=(...x)=>render(...x);
 function render(R,s,u){ /* draw between stage s and s+1 at progress u (0..1) */
   const n=R.text.length, s2=Math.min(n-1,s+1), e=ease(u), P={};
   Object.entries(R.atoms).forEach(([id,[el,st]])=>{ const a=st[Math.min(s,st.length-1)]||st[st.length-1], b=st[Math.min(s2,st.length-1)]||a; P[id]=[a[0]+(b[0]-a[0])*e, a[1]+(b[1]-a[1])*e]; });
@@ -29257,14 +29257,16 @@ RX.render=function(g,P,o={}){ let s=""; const op=o.op||{}, bcol=o.bcol||{};
   return s; };
 
 /* ---------- player: steps through states with a tween between each ---------- */
-RX.Player=function(host,rx,o={}){ const st=rx.states; let k=0, t=1, playing=false, raf=0, last=0;
+/* Dec 24: animations slowed way down. Seconds per step by speed; a pause after each step lets students read the caption. */
+RX.SPEEDS={Slow:9,Medium:5.5,Fast:2.8}; RX.speed=(()=>{ try{ const v=localStorage.getItem("orgSpeed"); return RX.SPEEDS[v]?v:"Slow"; }catch(e){ return "Slow"; } })();
+RX.Player=function(host,rx,o={}){ const st=rx.states; let k=0, t=1, playing=false, raf=0, last=0, hold=0;
   const lays=st.map(s=>RX.layout(s.g)); const H0=Math.max(...lays.map(l=>{ const ys=Object.values(l.pos).map(p=>p[1]); return Math.max(...ys)-Math.min(...ys); }))+90;
   const W=Math.max(420,...lays.map(l=>l.W))+40; lays.forEach(l=>{ const off=(W-l.W)/2; const ys=Object.values(l.pos).map(p=>p[1]); const cy=H0/2+6-(Math.max(...ys)+Math.min(...ys))/2*0; Object.keys(l.pos).forEach(id=>{ l.pos[id]=[l.pos[id][0]+off,l.pos[id][1]+H0/2+6]; }); l.plus=l.plus.map(p=>p+off); l.cy=H0/2+6; });
   /* keep each hydrogen near where it was: swap H positions inside a fragment to shorten moves */
   for(let i=1;i<lays.length;i++){ const g=st[i].g, prev=lays[i-1].pos, P=lays[i].pos; g.atoms.filter(a=>a.el!=="H").forEach(a=>{ const hs=RX.Hs(g,a.id).filter(h=>prev[h]); if(hs.length<2) return; const slots=hs.map(h=>P[h]); const left=hs.slice(); const assign={};
       slots.forEach(()=>{}); for(const sl of slots){ let bi=0, bd=1e9; left.forEach((h,j)=>{ const d=Math.hypot(prev[h][0]-sl[0],prev[h][1]-sl[1]); if(d<bd){ bd=d; bi=j; } }); assign[left[bi]]=sl; left.splice(bi,1); } Object.assign(P,assign); }); }
   host.innerHTML=`<div class="rx-stage"><svg viewBox="0 0 ${W} ${H0}" width="${W}" style="max-width:100%;height:auto;display:block" role="img" aria-label="Animated reaction"></svg></div>
-   <div class="rx-ctl" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><button type="button" class="btn sm" data-r="play">▶ Play</button><button type="button" class="btn ghost sm" data-r="back">◀ Step back</button><button type="button" class="btn ghost sm" data-r="fwd">Step ▶</button><span class="rx-steps" data-r="dots"></span></div>
+   <div class="rx-ctl" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><button type="button" class="btn sm" data-r="play">▶ Play</button><button type="button" class="btn ghost sm" data-r="back">◀ Step back</button><button type="button" class="btn ghost sm" data-r="fwd">Step ▶</button><span class="rx-steps" data-r="dots"></span><span class="rx-speed" role="group" aria-label="Animation speed">Speed: ${["Slow","Medium","Fast"].map(x=>`<button type="button" class="btn ghost sm" data-sp="${x}" aria-pressed="${x===RX.speed}">${x}</button>`).join("")}</span></div>
    <div class="rx-note" data-r="note" style="margin-top:6px"></div>`;
   const svg=host.querySelector("svg"), $=q=>host.querySelector(`[data-r="${q}"]`);
   const key=(a,b)=>a<b?a+"_"+b:b+"_"+a;
@@ -29281,10 +29283,13 @@ RX.Player=function(host,rx,o={}){ const st=rx.states; let k=0, t=1, playing=fals
     svg.innerHTML=`<rect width="${W}" height="${H0}" fill="#fff"/>`+RX.render(g,P,{op,bcol,dash,extra,plus,cy:L0.cy,arrows:t<0.3&&!o.noArrows?(s0.arrows||[]):[],lp:t<0.3?s0.lp:[]}); }
   function dots(){ $("dots").innerHTML=st.map((s,i)=>`<button type="button" class="btn ghost sm" data-k="${i}" aria-current="${i===k&&t>=1}">${i===0?"Start":i===st.length-1?"Products":"Step "+i}</button>`).join(""); A.$$("[data-k]",$("dots")).forEach(b=>b.addEventListener("click",()=>{ stop(); k=+b.dataset.k; t=1; show(); })); }
   function show(){ frame(); dots(); const s=st[k]; $("note").innerHTML=(t>=1? (k<st.length-1? (st[k+1].text||"") : (s.text||"")) : (st[k+1]&&st[k+1].text)||"") ; }
-  function tick(now){ if(!host.isConnected) return; const dt=last?Math.min(.05,(now-last)/1000):0; last=now; if(playing){ t+=dt/(o.dur||2.6); if(t>=1){ t=1; if(k<st.length-1){ k++; t=k<st.length-1?0:1; if(k>=st.length-1){ playing=false; $("play").textContent="▶ Replay"; } } } frame(); if(Math.floor(now/250)!==Math.floor((now-dt*1000)/250)) show(); } raf=requestAnimationFrame(tick); }
-  function stop(){ playing=false; $("play").textContent=k>=st.length-1?"▶ Replay":"▶ Play"; }
-  $("play").addEventListener("click",()=>{ if(playing){ stop(); return; } if(k>=st.length-1){ k=0; } t=0; playing=true; $("play").textContent="❚❚ Pause"; });
-  $("fwd").addEventListener("click",()=>{ stop(); if(k<st.length-1){ t=0; playing=true; const kk=k; const w=setInterval(()=>{ if(k>kk||!playing){ clearInterval(w); playing=false; t=1; show(); } },60); } });
+  function tick(now){ if(!host.isConnected) return; const dt=last?Math.min(.05,(now-last)/1000):0; last=now;
+    if(playing&&hold>0){ hold-=dt; if(hold<=0){ hold=0; t=0; show(); } }
+    else if(playing){ t+=dt/(o.dur||RX.SPEEDS[RX.speed]); if(t>=1){ t=1; if(k<st.length-1){ k++; if(k>=st.length-1){ playing=false; $("play").textContent="▶ Replay"; } else { hold=Math.max(1.2,RX.SPEEDS[RX.speed]*0.25); } } show(); } frame(); if(Math.floor(now/250)!==Math.floor((now-dt*1000)/250)) show(); } raf=requestAnimationFrame(tick); }
+  A.$$("[data-sp]",host).forEach(b=>b.addEventListener("click",()=>{ RX.speed=b.dataset.sp; try{ localStorage.setItem("orgSpeed",RX.speed); }catch(e){} A.$$("[data-sp]",host).forEach(q=>q.setAttribute("aria-pressed",String(q===b))); }));
+  function stop(){ playing=false; hold=0; $("play").textContent=k>=st.length-1?"▶ Replay":"▶ Play"; }
+  $("play").addEventListener("click",()=>{ if(playing){ stop(); return; } if(k>=st.length-1){ k=0; } t=0; hold=0; playing=true; $("play").textContent="❚❚ Pause"; });
+  $("fwd").addEventListener("click",()=>{ stop(); if(k<st.length-1){ t=0; hold=0; playing=true; const kk=k; const w=setInterval(()=>{ if(k>kk||!playing){ clearInterval(w); playing=false; t=1; show(); } },60); } });
   $("back").addEventListener("click",()=>{ stop(); if(k>0) k--; t=1; show(); });
   show(); raf=requestAnimationFrame(tick);
   return {stop}; };
@@ -29622,6 +29627,37 @@ O.MechDemo=function(host,o){ const L=o.list; let i=0, player=null;
     $("ty").innerHTML=x.title||r.type; $("eq").innerHTML=r.eq; $("nt").innerHTML=(x.note||r.note)+(o.arrows&&r.enrNote?" "+r.enrNote:""); player=RX.Player($("pl"),r,{noArrows:!o.arrows}); }
   A.$$("[data-k]",$("seg")).forEach(b=>b.addEventListener("click",()=>{ i=+b.dataset.k; A.$$("[data-k]",$("seg")).forEach(q=>q.setAttribute("aria-pressed",String(q===b))); go(); }));
   go(); };
+
+/* Dec 24: focused simulator for ONE reaction type (Forrest: the open lab was confusing; one simulation per type).
+   O.RxSim(host,{how, pattern, match:"regex on res.type", slots:[{label, need, opts:[[smiles,name,how]], build:true}],
+                 partner:{label, opts:[{R:[keys], label, sub}]}, what:"HTML shown after the reaction", arrows:false})
+   Students pick (or build) each organic reactant, pick what to add, press React, and watch a slow animation. */
+O.RxSim=function(host,o){ const RX=O.RX; const sel=o.slots.map(()=>null); let pi=o.partner&&o.partner.opts.length===1?0:null, player=null; const re=new RegExp(o.match||".");
+  const pic=(m,how)=>how==="skel"?O.skelHTML(m,{L:34,fs:15}):O.structHTML(m,{L:40,fs:15});
+  host.innerHTML=`<div class="lab-b rxs">${o.how?`<p class="how">${o.how}</p>`:""}${o.pattern?`<div class="rxs-pat">${o.pattern}</div>`:""}
+    ${o.slots.map((sl,i)=>`<div class="rxs-step"><div class="rxs-h"><span class="rxs-n">${i+1}</span>${sl.label}</div><div class="rxs-cards" data-s="${i}">${sl.opts.map(([sm,nm,how],j)=>`<button type="button" class="rxs-card" data-j="${j}" aria-pressed="false"><span class="rxs-pic">${pic(O.from(sm),how)}</span><span class="rxs-nm">${nm||O.name(O.from(sm))}</span></button>`).join("")}${sl.build!==false?`<button type="button" class="rxs-card rxs-own" data-j="own" aria-pressed="false"><span class="rxs-pic" style="font-size:30px">✎</span><span class="rxs-nm">Build my own</span></button>`:""}</div><div class="rxs-bwrap" data-b="${i}" hidden></div></div>`).join("")}
+    ${o.partner?`<div class="rxs-step"><div class="rxs-h"><span class="rxs-n">${o.slots.length+1}</span>${o.partner.label}</div><div class="rxs-cards" data-p="1">${o.partner.opts.map((x,j)=>`<button type="button" class="rxs-card rxs-reag" data-j="${j}" aria-pressed="${pi===j}"><b>${x.label}</b>${x.sub?`<small>${x.sub}</small>`:""}</button>`).join("")}</div></div>`:""}
+    <div class="rxs-go"><div class="rxs-sum" data-r="sum"></div><button type="button" class="btn" data-r="go">React ▶</button></div>
+    <div class="rx-out" data-r="out" hidden></div></div>`;
+  const $=k=>host.querySelector(`[data-r="${k}"]`); const own=[];
+  o.slots.forEach((sl,i)=>{ const box=host.querySelector(`[data-s="${i}"]`), bw=host.querySelector(`[data-b="${i}"]`);
+    A.$$(".rxs-card",box).forEach(b=>b.addEventListener("click",()=>{ A.$$(".rxs-card",box).forEach(q=>q.setAttribute("aria-pressed",String(q===b)));
+      if(b.dataset.j==="own"){ bw.hidden=false; if(!own[i]){ bw.innerHTML=`<div class="ob-task" style="font-size:15px;margin:6px 0">Draw your molecule on the grid. ${sl.need||""}</div><div></div>`; own[i]=O.Builder(bw.lastElementChild,{mode:"free",cols:13,rows:7,palette:sl.palette||["C","O","N","Cl","Br"],onChange:()=>summary()}); } sel[i]="own"; }
+      else { bw.hidden=true; sel[i]=O.from(sl.opts[+b.dataset.j][0]); } summary(); })); });
+  if(o.partner) A.$$(".rxs-card",host.querySelector('[data-p="1"]')).forEach(b=>b.addEventListener("click",()=>{ pi=+b.dataset.j; A.$$(".rxs-card",host.querySelector('[data-p="1"]')).forEach(q=>q.setAttribute("aria-pressed",String(q===b))); summary(); }));
+  const molOf=i=>sel[i]==="own"?(own[i]&&own[i].mol()):sel[i];
+  function summary(){ const parts=o.slots.map((sl,i)=>{ const m=molOf(i); return m?`<b>${O.name(m)||"your molecule"}</b>`:`<span class="muted">${sl.short||"?"}</span>`; });
+    const p=o.partner&&pi!=null?o.partner.opts[pi]:null; $("sum").innerHTML=parts.join(" + ")+(p?(p.cond?` <small>(${p.label}${p.sub?", "+p.sub:""})</small>`:` + <b>${p.label}</b>`+(p.sub?` <small>(${p.sub})</small>`:"")):"")+" → ?"; }
+  $("go").addEventListener("click",()=>{ const out=$("out"); out.hidden=false; if(player){ try{ player.stop(); }catch(e){} player=null; }
+    for(let i=0;i<o.slots.length;i++){ const m=molOf(i); if(!m){ out.innerHTML=`<div class="status bad">${sel[i]==="own"?"Finish drawing your molecule first: every atom bonded, and no atom with too many bonds.":"Step "+(i+1)+": "+o.slots[i].label.toLowerCase()+" first."}</div>`; return; } }
+    if(o.partner&&pi==null){ out.innerHTML=`<div class="status bad">Step ${o.slots.length+1}: ${o.partner.label.toLowerCase()} first.</div>`; return; }
+    const R=new Set(o.partner?o.partner.opts[pi].R:(o.R||[])); const res=RX.react({m1:molOf(0),m2:o.slots[1]?molOf(1):null,R});
+    if(res.none){ out.innerHTML=`<div class="rx-type">No reaction</div><div class="status bad">${res.none}${res.hint?` ${res.hint}`:""}</div>`; return; }
+    if(!re.test(res.type)){ const own_=o.slots.some((s,i)=>sel[i]==="own"); out.innerHTML=`<div class="rx-type">Not ${o.name||"this reaction type"}</div><div class="status bad">${own_?"Your molecule":"This combination"} reacts by <b>${res.type.toLowerCase()}</b> instead. ${o.slots.map(s=>s.need||"").join(" ")}</div>`; return; }
+    out.innerHTML=`<div class="rx-type">${res.type}</div><div class="rx-eq">${res.eq}</div><div data-r="pl"></div><div class="rxs-what">${res.main&&res.family!=="burn"?`<p><b>Product:</b> ${res.main}.</p>`:""}${o.what||`<p>${res.note||""}</p>`}${res.big?`<p class="rx-note">${res.big}</p>`:""}</div>`;
+    if(res.states) player=RX.Player(out.querySelector('[data-r="pl"]'),res,{noArrows:!o.arrows});
+    out.scrollIntoView({behavior:"smooth",block:"nearest"}); });
+  summary(); };
 })();
 
 /* Dec 17 motion pass: TH.SysSurr rebuilt as a hands-on hot pack / cold pack. Students squeeze the pack to burst the inner
@@ -29751,15 +29787,15 @@ if(RR) Z.RateRace=function(host){ RR(host); const cv0=host.querySelector("canvas
     /* places for dissolved molecules: with no stirring only the ones close to the solid, so they crowd there */
     let slots=[[95,58],[175,52],[255,58],[335,52],[415,58],[495,52],[575,58],[60,140],[140,132],[500,132],[580,140]];
     if(!st) slots=slots.filter(([x,y])=>Math.abs(x-320)<200);
-    sc=SV.Scene({sites,slots,k:1,dur:3,gap:20,maxGo:cr?2:1,cc:[320,H],W}); gap=.3; awayT=0; }
+    sc=SV.Scene({sites,slots,k:1,dur:3,gap:20,maxGo:1,cc:[320,H],W}); gap=.3; awayT=0; }
   if(SV&&!SV.TY.sw) SV.TY.sw={r:9,R:25,n:3,mode:"an",line:"hb",d:SV.TY.hex.d};
   MO.loop(zel,(dt)=>{ if(!SV) return; const hot=pick("hot"), cr=pick("crushed"), st=pick("stir"), k=[hot,cr,st].join(); if(k!==key){ key=k; build(cr,st); }
-    const sp=hot?1.8:.75; flow+=dt;
+    const sp=hot?1.15:.6; flow+=dt;
     /* crowding: with no stirring, dissolved molecules sit near the solid and slow the next ones down */
     const crowd=st?0:sc.count("free")/sc.SL.length;
-    gap-=dt*sp*(1-crowd*.85); if(gap<=0){ sc.release(); gap=cr?.9:1.6; }
+    gap-=dt*sp*(1-crowd*.85); if(gap<=0){ sc.release(); gap=cr?1.5:2.4; }
     /* stirring carries dissolved sugar away quickly; without stirring a molecule only slowly wanders off */
-    awayT+=dt; if(awayT>(st?1.2:5)){ awayT=0; const fr=sc.P.filter(p=>p.st==="free"); if(fr.length&&(st||crowd>.7)){ fr.sort((a,b)=>b.x-a.x); sc.away(fr[0],st?60:25); } }
+    awayT+=dt; if(awayT>(st?2.2:5)){ awayT=0; const fr=sc.P.filter(p=>p.st==="free"); if(fr.length&&(st||crowd>.7)){ fr.sort((a,b)=>b.x-a.x); sc.away(fr[0],st?60:25); } }
     sc.update(dt,sp); if(!sc.count("solid")&&!sc.P.some(p=>p.st==="go")){ idle+=dt; if(idle>4){ idle=0; key=""; } } else idle=0;
     let s=`<defs><clipPath id="${cid}"><rect x="1" y="1" width="${W-2}" height="${H-2}"/></clipPath></defs><rect width="${W}" height="${H}" fill="${hot?"#f6ece6":"#e7f2fb"}"/><g clip-path="url(#${cid})">`;
     if(st) for(let q=0;q<4;q++){ const x=((flow*70+q*170)%(W+80))-40, y=30+q*44; s+=`<path d="M${x.toFixed(0)} ${y}h40l-8 -6" fill="none" stroke="rgba(43,108,176,.35)" stroke-width="2"/>`; }
@@ -30797,6 +30833,179 @@ S.PctEmpGame=function(host){ let done=0, cur=null, yn=null, k3=0;
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",()=>setTimeout(swap,0)); else setTimeout(swap,0);
   window.addEventListener("load",swap);
+})();
+
+/* Dec 24 (Units 9-14 Phase 2). Wrappers only; page HTML adds two new labs (sol-percent, sol-ppm).
+   - AC.MolAnim: "Move the H⁺ yourself" — the student drags the hydrogen that moves onto the unshared pair that takes it.
+   - AC.TitrLab: a calm particle zoom of the flask that follows the titration (H₃O⁺ + OH⁻ → 2H₂O).
+   - EC.Activity (Will It React?): after the answer, a zoom of the metal surface: electrons pass from metal atoms to ions, or the ions only bump.
+   - Z.PctGrid (percent = parts per hundred) and Z.PpmZoom (zoom into a million grams). */
+(function(){ const A=window.AS, T=A&&A.U7, Z=A&&A.U9, AC=A&&A.U13, EC=A&&A.U14, MO=A&&A.MO; if(!T||!Z) return;
+const INK="#1b2328", GRAY="#5f6b72", BLUE="#0070C0", RED="#E00000", ORANGE="#c55a11";
+const ease=u=>u<0?0:u>1?1:u*u*(3-2*u);
+
+/* ---------------- 1. Move the H⁺ yourself ---------------- */
+const DR={hcl:{id:"ha",to:"o",a:"HCl",b:"H₂O",tn:"oxygen"},hf:{id:"ha",to:"o",a:"HF",b:"H₂O",tn:"oxygen"},
+  nh3:{id:"w2",to:"n",a:"H₂O",b:"NH₃",tn:"nitrogen"},neu:{id:"a3",to:"o2",a:"H₃O⁺",b:"OH⁻",tn:"oxygen"}};
+const MA=AC&&AC.MolAnim;
+if(MA&&!MA._mh){ AC.MolAnim=function(host,o={}){ MA(host,o); const render=AC._molRender, keys=o.keys||["hcl"]; if(!render||!keys.some(k=>DR[k])) return;
+  const q=k=>host.querySelector(`[data-r="${k}"]`), ctr=host.querySelector(".controls"), pic=q("pic");
+  const btn=document.createElement("button"); btn.type="button"; btn.className="btn sm u-mh-btn"; btn.textContent="✋ Move the H⁺ yourself"; ctr.appendChild(btn);
+  const tip=document.createElement("p"); tip.className="u-mh-tip"; tip.hidden=true; ctr.after(tip);
+  let on=false, K=keys[0], drag=null, tries=0;
+  const cur=()=>{ const b=q("pick")&&q("pick").querySelector('[aria-pressed="true"]'); return b?b.dataset.k:keys[0]; };
+  const say=(h,c="")=>{ tip.hidden=false; tip.className="u-mh-tip "+c; tip.innerHTML=h; };
+  const paint=(pos,id)=>{ const R=AC.RX[K]; let R2=R; if(pos){ R2=Object.assign({},R,{atoms:Object.assign({},R.atoms)}); const [el,st]=R.atoms[id], st2=st.slice(); st2[1]=pos; R2.atoms[id]=[el,st2]; }
+    pic.innerHTML=render(R2,1,0); pic.classList.add("u-mh-on"); };
+  function start(){ K=cur(); const D=DR[K]; if(!D){ say("No H⁺ moves here: sodium hydroxide only separates into Na⁺ and OH⁻ ions. Pick the other reaction first."); return; }
+    on=true; tries=0; host._t.go(1); paint(); say(`Drag the hydrogen that moves. Which particle gives up the H⁺, and which particle takes it?`); }
+  btn.onclick=start;
+  ctr.addEventListener("click",e=>{ if(e.target!==btn&&e.target.closest("button")){ on=false; drag=null; pic.classList.remove("u-mh-on"); tip.hidden=true; } },true);
+  const toSvg=e=>{ const sv=pic.querySelector("svg"); if(!sv) return null; const p=sv.createSVGPoint(); p.x=e.clientX; p.y=e.clientY; const m=sv.getScreenCTM(); return m? (r=>[r.x,r.y])(p.matrixTransform(m.inverse())) : null; };
+  pic.addEventListener("pointerdown",e=>{ if(!on) return; const p=toSvg(e); if(!p) return; const R=AC.RX[K];
+    let best=null, bd=26; Object.entries(R.atoms).forEach(([id,[el,st]])=>{ if(el!=="H") return; const s=st[1]||st[0], d=Math.hypot(s[0]-p[0],s[1]-p[1]); if(d<bd){ bd=d; best=id; } });
+    if(!best) return; e.preventDefault(); drag=best; pic.setPointerCapture&&pic.setPointerCapture(e.pointerId); paint(p,best); });
+  pic.addEventListener("pointermove",e=>{ if(!on||!drag) return; const p=toSvg(e); if(p) paint(p,drag); });
+  pic.addEventListener("pointerup",e=>{ if(!on||!drag) return; const id=drag; drag=null; const p=toSvg(e)||[0,0], D=DR[K], R=AC.RX[K];
+    const tgt=R.atoms[D.to][1][1], near=Math.hypot(p[0]-tgt[0],p[1]-tgt[1])<52;
+    if(id===D.id&&near){ on=false; pic.classList.remove("u-mh-on"); host._t.go(1); q("step").click();
+      say(`✔ The H⁺ moves from ${D.a} to ${D.b}. ${D.a} gives up the H⁺, and ${D.b} takes it with its unshared pair of electrons.`,"good"); return; }
+    tries++; paint();
+    say(id!==D.id? (tries>2? `That hydrogen stays where it is. The H⁺ that moves is the one on ${D.a}.` : "That hydrogen stays where it is. Look for a hydrogen that is lined up with an unshared pair of electrons on another particle.")
+      : `Close. Drop the H⁺ on the unshared pair of electrons on the ${D.tn} atom of ${D.b}.`,"bad"); });
+  };
+  AC.MolAnim._mh=1; }
+
+/* ---------------- 2. Titration flask zoom ---------------- */
+const TL=AC&&AC.TitrLab;
+if(TL&&!TL._z){ AC.TitrLab=function(host){ TL(host); const t=host._t; if(!t||!AC.pcl) return;
+  const el=document.createElement("div"); el.className="u-tz"; host.appendChild(el);
+  el.innerHTML=`<div class="mo-zcap">Zoom into the flask (not to scale: each particle stands for a huge number of real ones; water already in the flask not shown)</div><div class="u-tz-row"><div data-r="cv"></div><div class="u-tz-side" data-r="side"></div></div>`;
+  const cv=el.querySelector('[data-r="cv"]'), side=el.querySelector('[data-r="side"]'), CX=170, CY=150, R=136; let BASE=3;
+  const cache={}, art=lab=>cache[lab]||(cache[lab]=AC.pcl(0,0,lab,"#ccc",15));
+  /* fixed places inside the circle, spread out so nothing overlaps */
+  const SL=[]; for(let r=0;r<5;r++) for(let c=0;c<5;c++){ const x=CX-R+36+c*54+(r%2)*24, y=CY-R+40+r*50; if(Math.hypot(x-CX,y-CY)<R-26) SL.push([x,y]); }
+  let P=[], key="", n=0, queue=0, busy=null, Sref=null;
+  const free=()=>{ const used=new Set(P.map(p=>p.slot)); const f=SL.map((_,i)=>i).filter(i=>!used.has(i)); return f[Math.floor(Math.random()*f.length)]; };
+  const put=(lab,slot,from)=>{ const s=SL[slot], p={lab,slot,x:from?from[0]:s[0],y:from?from[1]:s[1],op:from?0:1,ph:Math.random()*6.28}; P.push(p); return p; };
+  function names(S){ const acid=S.acidUnk; return {act:acid?"H₃O⁺":"OH⁻", opp:acid?"OH⁻":"H₃O⁺", spU:S.unk.k===2?(acid?"SO₄²⁻":"Ba²⁺"):(acid?"Cl⁻":"Na⁺"), spT:acid?"Na⁺":"Cl⁻"}; }
+  function reset(S){ BASE=S.unk.k===2?4:3; P=[]; n=0; queue=0; busy=null; const N=names(S); for(let i=0;i<BASE;i++) put(N.act,free()); for(let i=0;i<BASE/S.unk.k;i++) put(N.spU,free()); }
+  function addOne(S){ const N=names(S); n++; const sp=put(N.spT,free(),[CX-20,CY-R-10]); sp.tgt=SL[sp.slot];
+    const targ=P.find(p=>p.lab===N.act&&!p.gone);
+    const o=put(N.opp,targ?targ.slot:free(),[CX+20,CY-R-10]); if(targ){ o.slot=-1; o.tgt=[targ.x+18,targ.y]; busy={o,targ,t:0}; } else o.tgt=SL[o.slot]; }
+  function counts(S){ const N=names(S), c=l=>P.filter(p=>p.lab===l&&!p.gone).length, w=P.filter(p=>p.lab==="H₂O").length;
+    side.innerHTML=`<div class="u-tz-c"><b>${N.act}</b> from the ${S.acidUnk?"acid":"base"} left: <b>${c(N.act)}</b></div><div class="u-tz-c"><b>${N.opp}</b> added from the buret: <b>${n}</b></div><div class="u-tz-c">water molecules formed: <b>${w}</b></div>
+      <p class="muted">${c(N.act)>0? `Each ${N.opp} that drips in meets an ${N.act} and they form two water molecules: H₃O⁺ + OH⁻ → 2H₂O.` : c(N.opp)>0? `Past the endpoint: nothing is left to react, so extra ${N.opp} builds up in the flask.` : `Endpoint: every ${N.act} has reacted. Only water and spectator ions (${N.spU}, ${N.spT}) remain.`}</p>`; }
+  function draw(now){ let s=`<defs><clipPath id="u-tzc"><circle cx="${CX}" cy="${CY}" r="${R}"/></clipPath></defs><circle cx="${CX}" cy="${CY}" r="${R}" fill="#eef5fa"/><g clip-path="url(#u-tzc)">`;
+    P.forEach(p=>{ const b=Math.sin(now/900+p.ph)*1.6; s+=`<g transform="translate(${(p.x).toFixed(1)},${(p.y+b).toFixed(1)}) scale(1.2)" opacity="${p.op.toFixed(2)}">${art(p.lab)}</g>`; });
+    s+=`</g><circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="${INK}" stroke-width="3"/>`; cv.innerHTML=`<svg viewBox="0 0 340 300" class="u-tz-svg" role="img" aria-label="Particles in the flask">${s}</svg>`; }
+  let last=0; const loop=now=>{ if(!el.isConnected) return; const dt=Math.min(.05,last?(now-last)/1000:0); last=now; const S=t.S();
+    if(S){ if(S!==Sref){ Sref=S; reset(S); counts(S); }
+      const want=Math.max(0,Math.min(BASE+1,Math.floor(BASE*S.add/S.Veq+1e-6)));
+      if(want<n){ reset(S); counts(S); }
+      if(!busy&&want>n){ if(want-n>2){ while(want-n>1){ addOne(S); if(busy){ finish(S); } } } addOne(S); counts(S); }
+      P.forEach(p=>{ p.op=Math.min(1,p.op+dt*2.2); if(p.gone) p.op=Math.max(0,p.op-dt*4.4); if(p.tgt){ const k=Math.min(1,dt*2.4); p.x+=(p.tgt[0]-p.x)*k; p.y+=(p.tgt[1]-p.y)*k; } });
+      if(busy){ busy.t+=dt; if(busy.t>1.5) finish(S); }
+      P=P.filter(p=>!(p.gone&&p.op<=0)); }
+    draw(now); requestAnimationFrame(loop); };
+  function finish(S){ const {o,targ}=busy; busy=null; o.gone=targ.gone=true; const sl=targ.slot; targ.slot=-1;
+    const w1=put("H₂O",sl,[targ.x,targ.y]); w1.tgt=SL[sl]; const s2=free(); if(s2!=null){ const w2=put("H₂O",s2,[o.x,o.y]); w2.tgt=SL[s2]; } counts(S); }
+  requestAnimationFrame(loop); };
+  AC.TitrLab._z=1; }
+
+/* ---------------- 3. Will It React? surface zoom ---------------- */
+const ACTV=EC&&EC.Activity;
+if(ACTV&&MO&&!ACTV._z){ const MET=Object.assign({Al:[3,"#c9ced2","#f3f7fa"],Sn:[2,"#b5b5ad","#f1f3f3"]},EC.MET||{});
+ const sup=n=>n===1?"⁺":n===2?"²⁺":"³⁺", gcd=(a,b)=>b?gcd(b,a%b):a;
+ EC.Activity=function(host){ ACTV(host); const t=host._t; if(!t) return;
+  const el=document.createElement("div"); el.className="mo-zoomwrap"; el.hidden=true; host.appendChild(el);
+  el.innerHTML=`<div class="mo-zcap">Zoom: the surface of the metal strip (not to scale; water and the negative ions are not shown)</div><div data-r="cv"></div><p class="u-act-cap" data-r="cap"></p>`;
+  const W=600,H=270,CX=300,CY=128,R=112,s=19,rows=11; const {c}=MO.canvas(el.querySelector('[data-r="cv"]'),W,H,"Particle view of the metal surface");
+  let key="", st=null;
+  const rowY=r=>CY-R+16+r*s, colX=col=>CX-36-col*s;
+  function setup(P){ const m=P.m, n=P.ionEl, qm=MET[m][0], qi=MET[n][0], L=qm*qi/gcd(qm,qi);
+    st={m,n,qm,qi,a:L/qm,b:L/qi,go:P.go,atoms:[],ions:[],out:[],ev:null,next:.8,dep:new Set()};
+    for(let col=0;col<5;col++) for(let r=0;r<rows;r++) st.atoms.push({col,r,m});
+    for(let i=0;i<4;i++) st.ions.push({x:CX+30+Math.random()*(R-50),y:CY-R*.7+i*R*.45,vx:(Math.random()-.5)*14,vy:(Math.random()-.5)*14});
+    el.querySelector('[data-r="cap"]').innerHTML=P.go? `${m} atoms give electrons to ${n}${sup(qi)} ions: ${m} → ${m}${sup(qm)} + ${qm}e⁻ and ${n}${sup(qi)} + ${qi}e⁻ → ${n}. ${n} metal coats the strip.` : `${n}${sup(qi)} ions bump into the ${m} surface, but ${m} atoms do not give up their electrons to them. No electrons move, so nothing changes.`; }
+  function event(){ const E={t:0,leave:[],arrive:[]}; const surf=st.atoms.filter(a=>a.col===0&&!a.busy);
+    if(st.go){ for(let i=0;i<st.a&&surf.length;i++){ const a=surf.splice(Math.floor(Math.random()*surf.length),1)[0]; a.busy=true; E.leave.push(a); }
+      const open=[...Array(rows).keys()].filter(r=>!st.dep.has(r)); for(let j=0;j<st.b;j++){ if(!st.ions.length||!open.length) break; const ion=st.ions.shift(), r=open.splice(Math.floor(Math.random()*open.length),1)[0]; E.arrive.push({ion,r,x0:ion.x,y0:ion.y}); }
+      if(!E.leave.length||!E.arrive.length) return null; }
+    else { if(!st.ions.length) return null; const ion=st.ions.shift(); E.bump={ion,x0:ion.x,y0:ion.y,r:Math.floor(Math.random()*rows)}; }
+    return E; }
+  function step(dt){ const E=st.ev;
+    st.ions.forEach(p=>{ p.x+=p.vx*dt; p.y+=p.vy*dt; if(p.x<CX+10||p.x>CX+R-14) p.vx*=-1; if(Math.hypot(p.x-CX,p.y-CY)>R-16||p.y<CY-R+16||p.y>CY+R-16) p.vy*=-1; p.x=Math.max(CX+10,Math.min(CX+R-14,p.x)); p.y=Math.max(CY-R+16,Math.min(CY+R-16,p.y)); });
+    st.out.forEach(p=>{ p.x+=p.vx*dt; p.y+=p.vy*dt; if(p.y<CY-R+16||p.y>CY+R-16) p.vy*=-1; });
+    st.out=st.out.filter(p=>p.x<CX+R+20);
+    if(!E){ st.next-=dt; if(st.next<=0){ st.ev=event(); st.next=st.go?1.6:1.4; if(!st.ev&&st.go){ /* strip fully coated or ions used up: start over */ setup(t.P()); } } return; }
+    E.t+=dt;
+    if(st.go&&E.t>4.2){ E.leave.forEach(a=>{ st.atoms.splice(st.atoms.indexOf(a),1); st.out.push({x:colX(0)+60,y:rowY(a.r),vx:18,vy:(Math.random()-.5)*10,el:st.m}); });
+      E.arrive.forEach(v=>{ st.dep.add(v.r); st.ions.push({x:CX+R-20,y:CY+(Math.random()-.5)*R,vx:-12,vy:(Math.random()-.5)*12}); });
+      if(st.dep.size>=rows-1){ st.ev=null; st.next=2; setup(t.P()); return; } st.ev=null; }
+    else if(!st.go&&E.t>3){ const p=E.bump.ion; st.ions.push(p); st.ev=null; } }
+  function ionDot(x,y,el,q){ MO.dot(c,x,y,8.2,MET[el][2],INK,1); MO.txt(c,x,y+.5,q>1?q+"+":"+",{fs:q>1?9.5:12,w:800}); }
+  function atom(x,y,el,glow){ MO.dot(c,x,y,8.6,MET[el][1],INK,1); c.fillStyle="rgba(255,255,255,.45)"; c.beginPath(); c.arc(x-2.6,y-2.6,2.4,0,7); c.fill();
+    if(glow){ c.strokeStyle=`rgba(242,183,5,${glow.toFixed(2)})`; c.lineWidth=3; c.beginPath(); c.arc(x,y,12,0,7); c.stroke(); } }
+  function draw(){ c.clearRect(0,0,W,H); c.fillStyle="#fff"; c.fillRect(0,0,W,H); c.save(); c.beginPath(); c.arc(CX,CY,R,0,7); c.clip();
+    c.fillStyle=st.n==="Cu"?"#dcebf8":"#eef5fa"; c.fillRect(CX-R,CY-R,2*R,2*R);
+    st.atoms.forEach(a=>{ if(!a.busy) atom(colX(a.col),rowY(a.r),a.m); });
+    st.dep.forEach(r=>atom(colX(-1),rowY(r),st.n));
+    st.ions.forEach(p=>ionDot(p.x,p.y,st.n,st.qi)); st.out.forEach(p=>ionDot(p.x,p.y,st.m,st.qm));
+    const E=st.ev;
+    if(E&&st.go){ const f=E.t;
+      E.leave.forEach((a,i)=>{ const x0=colX(0), y0=rowY(a.r); if(f<2.6) atom(x0,y0,a.m,.4+.6*Math.sin(f*6)**2); else { const g=ease((f-2.6)/1.6); ionDot(x0+g*60,y0,a.m,st.qm); } });
+      E.arrive.forEach(v=>{ const xs=colX(-1), ys=rowY(v.r), g=ease(f/2.2); if(f<2.9) ionDot(v.x0+(xs+10-v.x0)*g,v.y0+(ys-v.y0)*g,st.n,st.qi); else atom(xs,ys,st.n,Math.max(0,1-(f-2.9)/1)); });
+      /* electrons: from leaving atoms to arriving ions, along the surface */
+      let k=0; E.arrive.forEach(v=>{ for(let j=0;j<st.qi;j++,k++){ const a=E.leave[Math.floor(k/st.qm)]; if(!a) continue; const h=ease((f-1.2)/1.6); if(f>1.2&&f<2.9){ const x0=colX(0)+4, y0=rowY(a.r)+(k%st.qm-(st.qm-1)/2)*7, x1=colX(-1)+6, y1=rowY(v.r)+(j-(st.qi-1)/2)*7; MO.electron(c,MO.lerp(x0,x1,h)+Math.sin(h*3.1)*10,MO.lerp(y0,y1,h),4.4); } } }); }
+    else if(E&&E.bump){ const b=E.bump, f=E.t, xs=colX(-1)+4, ys=rowY(b.r), g=f<1.4?ease(f/1.4):1-ease((f-1.6)/1.4);
+      ionDot(b.x0+(xs-b.x0)*g,b.y0+(ys-b.y0)*g,st.n,st.qi); if(f>1.3&&f<1.9){ MO.txt(c,xs+28,ys-16,"bump",{fs:11,c:GRAY}); } }
+    c.restore(); c.strokeStyle=INK; c.lineWidth=3; c.beginPath(); c.arc(CX,CY,R,0,7); c.stroke();
+    MO.txt(c,CX-R*.55,CY+R+16,`${st.m} strip`,{fs:12.5}); MO.txt(c,CX+R*.5,CY+R+16,`${st.n}${sup(st.qi)} ions in solution`,{fs:12.5}); }
+  MO.loop(el,(dt)=>{ const P=t.P(), shown=!!host.querySelector('[data-r="ch"] .right,[data-r="ch"] .wrong'); if(!P||P.hal||!shown||!MET[P.m]||!MET[P.ionEl]){ el.hidden=true; key=""; return; }
+    el.hidden=false; const k=P.m+P.ionEl+P.go; if(k!==key){ key=k; setup(P); } step(dt); draw(); },true);
+ };
+ EC.Activity._z=1; }
+
+/* ---------------- 4. Percent = parts per hundred; ppm = zoom into a million ---------------- */
+const svg=(W,H,s,lab)=>`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${lab}" style="width:100%;max-width:${W}px;height:auto;display:block;margin:0 auto">${s}</svg>`;
+const tx=(x,y,s,o={})=>`<text x="${x}" y="${y}" font-family="Inter,Arial" font-size="${o.fs||13}" font-weight="${o.w||700}" fill="${o.c||INK}" text-anchor="${o.a||"middle"}">${s}</text>`;
+const rng=seed=>()=>{ seed=(seed*16807)%2147483647; return (seed-1)/2147483646; };
+const order=(n,seed)=>{ const r=rng(seed), a=[...Array(n).keys()]; for(let i=n-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+Z.PctGrid=function(host){ let g=12, samp=100;
+  host.innerHTML=`<div class="lab-b"><p class="how">Each square is 1 gram of a sugar-water solution, and the orange squares stand for the grams of sugar. Set the grams of sugar in 100 g of solution, then make the sample bigger. The solution is the same all the way through, so the percent stays the same.</p>
+   <div class="controls g8-ctl"><label class="g8-sl"><span>Sugar in 100 g of solution</span><input type="range" min="1" max="40" step="1" value="${g}" data-r="g" aria-label="grams of sugar in 100 grams"><b data-r="gv"></b></label>
+   <div class="seg" role="group" aria-label="Sample size">${[100,200,300].map(v=>`<button type="button" data-v="${v}" aria-pressed="${v===samp}">${v} g sample</button>`).join("")}</div></div><div data-r="pic"></div><p class="u-pg-eq" data-r="eq"></p></div>`;
+  const q=k=>host.querySelector(`[data-r="${k}"]`);
+  function draw(){ q("gv").textContent=g+" g"; const blocks=samp/100, bw=182, W=40+blocks*(bw+24), H=230; let s="";
+    for(let b=0;b<blocks;b++){ const ord=order(100,17+b*31), x0=30+b*(bw+24), sug=new Set(ord.slice(0,g));
+      for(let i=0;i<100;i++){ const x=x0+(i%10)*18, y=20+Math.floor(i/10)*18; s+=`<rect x="${x}" y="${y}" width="16" height="16" rx="3" fill="${sug.has(i)?"#f2b84b":"#d6e8f8"}" stroke="${sug.has(i)?"#9a6a12":"#8fb3cf"}"/>`; }
+      s+=tx(x0+90,218,`100 g: ${g} g sugar`,{fs:12,c:GRAY}); }
+    q("pic").innerHTML=svg(W,H,s,`${samp} grams of solution drawn as 1-gram squares, ${g*blocks} of them sugar`);
+    const su=g*blocks; q("eq").innerHTML=`percent by mass = (mass of solute ÷ mass of solution) × 100 = (${su} g ÷ ${samp} g) × 100 = <b>${(su/samp*100).toFixed(0)}%</b>. Percent means parts per <b>hundred</b>: ${g} g of sugar in every 100 g of solution.`; }
+  q("g").oninput=e=>{ g=+e.target.value; draw(); };
+  host.querySelector(".seg").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; samp=+b.dataset.v; host.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b)); draw(); };
+  host._t={set:(a,b)=>{ g=a; samp=b||samp; draw(); }}; draw(); };
+
+Z.PpmZoom=function(host){ let ppm=3, lvl=0, seed=5;
+  host.innerHTML=`<div class="lab-b"><p class="how">A tank holds 1 000 000 g of water with a few grams of dissolved lead mixed in. Each zoom shows 100 squares. Click a highlighted square to zoom into it, until each square is just 1 gram.</p>
+   <div class="controls g8-ctl"><label class="g8-sl"><span>Lead in the tank</span><input type="range" min="1" max="9" step="1" value="${ppm}" data-r="p" aria-label="grams of lead in one million grams"><b data-r="pv"></b></label><button type="button" class="btn ghost sm" data-r="out">↺ Zoom out</button></div>
+   <div data-r="pic"></div><p class="u-pg-eq" data-r="eq"></p></div>`;
+  const q=k=>host.querySelector(`[data-r="${k}"]`), SIZE=[10000,100,1];
+  function cells(){ /* which of the 100 squares hold lead at this level */ if(lvl===0) return new Set(order(100,seed).slice(0,ppm)); return new Set([order(100,seed+lvl*7)[0]]); }
+  function draw(){ q("pv").textContent=ppm+" g"; const C=cells(), W=560, H=262; let s="";
+    for(let i=0;i<100;i++){ const x=20+(i%10)*24, y=14+Math.floor(i/10)*24, on=C.has(i), last=lvl===2;
+      s+=`<rect x="${x}" y="${y}" width="22" height="22" rx="3" fill="${on?(last?"#7f8c95":"#fbe3b5"):"#d6e8f8"}" stroke="${on?(last?INK:ORANGE):"#8fb3cf"}" stroke-width="${on?2:1}" ${on&&!last?'class="u-pz-hot" data-i="'+i+'" tabindex="0" role="button" aria-label="zoom into this square"':""}/>`;
+      if(on&&last) s+=tx(x+11,y+15,"Pb",{fs:9,c:"#fff"}); }
+    const xl=290; s+=tx(xl,34,`Zoom ${lvl+1} of 3`,{a:"start",c:GRAY,fs:12})+tx(xl,60,`whole picture: ${(SIZE[lvl]*100).toLocaleString("en-US").replace(/,/g," ")} g`,{a:"start",fs:14})+tx(xl,84,`each square: ${SIZE[lvl].toLocaleString("en-US").replace(/,/g," ")} g`,{a:"start",fs:14});
+    s+=tx(xl,124,lvl<2? (lvl===0?`${ppm} squares each hold 1 g of lead`:"1 square holds the 1 g of lead") : "1 square is the 1 g of lead",{a:"start",fs:12.5,c:ORANGE});
+    s+=tx(xl,148,lvl<2?"Click an orange square to zoom in.":"The other 99 squares are 1 g of water each.",{a:"start",fs:12.5,c:GRAY,w:600});
+    s+=`<rect x="${xl}" y="176" width="250" height="62" rx="8" fill="#f7fafc" stroke="#c8d3d9"/>`+tx(xl+125,200,`${ppm} g lead in 1 000 000 g`,{fs:13.5})+tx(xl+125,224,`= ${ppm} ppm (parts per million)`,{fs:13.5,c:BLUE});
+    q("pic").innerHTML=svg(W,H,s,`Zoom level ${lvl+1}: 100 squares of ${SIZE[lvl]} grams`);
+    q("eq").innerHTML=`ppm = (mass of solute ÷ mass of solution) × 1 000 000. Here ${ppm} g of lead in 1 000 000 g of solution is <b>${ppm} ppm</b>. A percent compares to 100 parts; ppm compares to a million parts, so it fits very small amounts.`;
+    host.querySelectorAll(".u-pz-hot").forEach(r=>{ const go=()=>{ lvl++; seed+=+r.dataset.i; draw(); }; r.onclick=go; r.onkeydown=e=>{ if(e.key==="Enter") go(); }; }); }
+  q("p").oninput=e=>{ ppm=+e.target.value; lvl=0; draw(); }; q("out").onclick=()=>{ lvl=0; draw(); };
+  host._t={lvl:()=>lvl,zoom:()=>{ const h=host.querySelector(".u-pz-hot"); h&&h.onclick(); }}; draw(); };
 })();
 
 /* ==== DEC9 END ==== */
