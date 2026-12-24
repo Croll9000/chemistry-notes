@@ -136,9 +136,11 @@ function clusterHTML(c,pg){ return `<p class="clh">${R2H(c.head)}</p><p class="c
 /* pictures are stored one bundle per website page (builder/pics/<page>.json: file name → base64 PNG) */
 const BUNDLES={};
 const slugOf=f=>f.replace(/-s\d+(-\d+)?(-st\d+)?\.png$/,"");
-function bundle(slug){ return BUNDLES[slug]||(BUNDLES[slug]=fetch("builder/pics/"+slug+".json").then(r=>r.json())); }
-async function imgB64(file){ const b=await bundle(slugOf(file)); return "data:image/png;base64,"+b[file]; }
-async function imgData(file){ if(IMGCACHE[file]) return IMGCACHE[file]; const b=await bundle(slugOf(file)); const bin=atob(b[file]); const u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); IMGCACHE[file]=u.buffer; return u.buffer; }
+function bundle(slug){ return BUNDLES[slug]||(BUNDLES[slug]=fetch("builder/pics/"+slug+".json?v=dec24a").then(r=>r.json())); }
+/* the pictures are stored as WebP to keep the site small; Word and PowerPoint need PNG, so each one is redrawn as a PNG here */
+const PNGS={};
+function imgB64(file){ return PNGS[file]||(PNGS[file]=(async()=>{ const b=await bundle(slugOf(file)); const im=new Image(); im.src="data:image/webp;base64,"+b[file]; await im.decode(); const c=document.createElement("canvas"); c.width=im.naturalWidth; c.height=im.naturalHeight; c.getContext("2d").drawImage(im,0,0); return c.toDataURL("image/png"); })()); }
+async function imgData(file){ if(IMGCACHE[file]) return IMGCACHE[file]; const bin=atob((await imgB64(file)).split(",")[1]); const u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); IMGCACHE[file]=u.buffer; return u.buffer; }
 function hydrate(){ $$("#pv img[data-file]").forEach(im=>{ const f=im.dataset.file; imgB64(f).then(src=>{ if(im.dataset.file===f) im.src=src; }).catch(()=>{}); }); }
 function fname(ext,suffix){ return (($("#title").value||"Chemistry Notes").replace(/[\\/:*?"<>|]+/g,"").trim()||"Chemistry Notes")+(suffix?" - "+suffix:"")+"."+ext; }
 function save(blob,name){ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },4000); }
