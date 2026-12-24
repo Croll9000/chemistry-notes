@@ -7,7 +7,7 @@
 <title>Stoichiometry Unit Practice</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=3d76188680">
+<link rel="stylesheet" href="site.css?v=b807ae8c71">
 </head>
 <body>
 <main class="wrap">
@@ -29,7 +29,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=3d76188680"></script>
+<script src="site.js?v=b807ae8c71"></script>
 <script>(function(){
 
 const A=AS, S=A.U6;
@@ -47,12 +47,12 @@ A.RegentsSet(A.$("#qs"),[
    {type:"cr",stem:"A student claims that the mass of N<sub>2</sub> produced equals the mass of NaN<sub>3</sub> that decomposed. State whether you support or refute the claim, and justify your answer using the conservation of mass.",parts:["Support or refute","Justification"],model:["Refute.","The total mass of the products (Na and N₂) equals the mass of NaN₃. Some of the mass becomes sodium, so the N₂ alone has less mass than the NaN₃."],noCredit:"Support, or a justification that ignores the sodium produced."}]},
  {title:"Iron Supplements",intro:"<p>Iron is needed to make hemoglobin, the protein that carries oxygen in the blood. Many iron supplements contain iron(II) sulfate heptahydrate, FeSO<sub>4</sub>•7H<sub>2</sub>O. Figure 1 lists information about this compound.</p>",fig:tbl("Figure 1: Iron(II) Sulfate Heptahydrate",["Formula","Molar mass (g/mol)","Mass of water per mole (g)"],[["FeSO<sub>4</sub>•7H<sub>2</sub>O","278.05","126.14"]]),
   qs:[{type:"mc",stem:"The prefix in “heptahydrate” indicates that each formula unit of FeSO<sub>4</sub> is combined with",choices:["5 water molecules","6 water molecules","7 water molecules","8 water molecules"],ans:3,explain:"Hepta- means 7."},
-   {type:"text",stem:"Calculate the percent by mass of water in FeSO<sub>4</sub>•7H<sub>2</sub>O.",unit:"%",width:100,check:v=>A.lenient(v,45.37,{sf:3}),explain:"(126.14 ÷ 278.05) × 100 = 45.4%."},
+   {type:"text",stem:"Calculate the percent by mass of water in FeSO<sub>4</sub>•7H<sub>2</sub>O.",unit:"%",width:100,check:v=>A.lenAny(v,[45.37,126/278*100],{sf:3}),explain:"(126.14 ÷ 278.05) × 100 = 45.4%."},
    {type:"mc",stem:"What is the percent by mass of iron in FeSO<sub>4</sub>•7H<sub>2</sub>O?",choices:["7.0%","20.1%","36.8%","55.9%"],ans:2,explain:"(55.85 ÷ 278.05) × 100 = 20.1%."},
    {type:"mc",stem:"A sample of the hydrate is heated until its mass stops changing. Which statement explains the decrease in mass?",choices:["Iron atoms are destroyed by heating.","Water leaves the crystal as a gas.","Sulfate ions turn into water.","The heat adds mass to the crystal."],ans:2,explain:"Heating drives the water out of the lattice as water vapor; the anhydrous compound remains."}]},
  {title:"Nitrogen Fertilizers",intro:"<p>Plants need nitrogen to grow, but most plants cannot use nitrogen gas from the air. Farmers add nitrogen fertilizers to soil. Ammonia, NH<sub>3</sub>, is made by combining nitrogen and hydrogen (Equation 1). Ammonia is then used to make solid fertilizers such as ammonium nitrate and urea (Figure 1).</p><p style=\"text-align:center\">Equation 1: N<sub>2</sub>(g) + 3H<sub>2</sub>(g) → 2NH<sub>3</sub>(g)</p>",fig:tbl("Figure 1: Two Solid Fertilizers",["Fertilizer","Formula","Molar mass (g/mol)"],[["Ammonium nitrate","NH<sub>4</sub>NO<sub>3</sub>","80.06"],["Urea","CO(NH<sub>2</sub>)<sub>2</sub>","60.07"]]),
   qs:[{type:"mc",stem:"How many moles of H<sub>2</sub> are needed to react completely with 4.0 moles of N<sub>2</sub>?",choices:["1.3 mol","4.0 mol","8.0 mol","12 mol"],ans:4,explain:"4.0 mol N₂ × (3 mol H₂ / 1 mol N₂) = 12 mol H₂."},
-   {type:"text",stem:"Calculate the mass of NH<sub>3</sub> (molar mass 17.04 g/mol) produced from 56.04 g of N<sub>2</sub> (molar mass 28.02 g/mol).",unit:"g",width:110,check:v=>A.lenient(v,68.16,{sf:4}),explain:"56.04 g ÷ 28.02 g/mol = 2.000 mol N₂ → × 2 = 4.000 mol NH₃ → × 17.04 g/mol = 68.16 g."},
+   {type:"text",stem:"Calculate the mass of NH<sub>3</sub> (molar mass 17.04 g/mol) produced from 56.04 g of N<sub>2</sub> (molar mass 28.02 g/mol).",unit:"g",width:110,check:v=>A.lenAny(v,[68.16,56.04/28*2*17,56.04/28.02*2*17,56.04/28*2*17.04],{sf:4}),explain:"56.04 g ÷ 28.02 g/mol = 2.000 mol N₂ → × 2 = 4.000 mol NH₃ → × 17.04 g/mol = 68.16 g."},
    {type:"cr",stem:"A farmer wants the fertilizer with the greater percent nitrogen by mass. Make a claim about which fertilizer in Figure 1 to choose, and support it with calculations.",parts:["Claim","Evidence"],model:["Urea.","Ammonium nitrate: <span class='mth'>% N = <span class='wf'><span>2 × 14.01 g</span><span>80.06 g</span></span> × 100 = 35.0%</span>. Urea: <span class='mth'>% N = <span class='wf'><span>2 × 14.01 g</span><span>60.07 g</span></span> × 100 = 46.6%</span>. Urea has the greater percent nitrogen."],noCredit:"A claim without both percents, or ammonium nitrate."}]},
  {title:"Carbonated Water",intro:"<p>Sparkling water is made by dissolving carbon dioxide gas under pressure. A 0.50-liter bottle of sparkling water contains 3.5 g of dissolved CO<sub>2</sub> (molar mass 44.01 g/mol). When the bottle is opened, the gas slowly escapes.</p>",fig:"",
   qs:[{type:"mc",stem:"How many moles of CO<sub>2</sub> are dissolved in the bottle?",choices:["0.080 mol","0.16 mol","1.5 mol","13 mol"],ans:1,explain:"3.5 g ÷ 44.01 g/mol = 0.080 mol."},

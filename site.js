@@ -1055,6 +1055,7 @@ document.addEventListener("DOMContentLoaded",()=>{ const m=document.querySelecto
     if(o.dp!=null){ if(p.dp>o.dp+2) return `Your number is right. Now round it to the ${PLACE[Math.max(0,o.dp)]||o.dp+" decimal places"} place.`;
       if(p.dp<o.dp-1) return `Your answer is rounded too much. Round to the ${PLACE[Math.max(0,o.dp)]} place.`; }
     return true; };
+  A.lenAny=(str,vals,o={})=>{ for(const v of vals.slice(1)) if(A.lenient(str,v,o)===true) return true; return A.lenient(str,vals[0],o); };
 })();
 
 /* A <sup>/<sub> placed directly inside a flex or grid box becomes its own flex item and loses its raised/lowered
@@ -7904,6 +7905,8 @@ S.parse=f=>{ const out={}; const add=(o,k)=>Object.entries(o).forEach(([e,n])=>o
 S.order=f=>{ const seen=[]; String(f).replace(/[A-Z][a-z]?/g,e=>{ if(!seen.includes(e)) seen.push(e); }); return seen; };
 S.am=sym=>{ const e=A.bySym[sym.toLowerCase()]; return e? +e.mass.toFixed(2) : NaN; };   /* atomic mass from the Reference Table, to 2 decimal places */
 S.mm=f=>{ const p=S.parse(f); return Math.round(Object.entries(p).reduce((t,[e,n])=>t+n*S.am(e),0)*100)/100; };
+S.mmAlt=f=>{ const m=S.mm(f); return [m,Object.entries(S.parse(f)).reduce((t,[e,n])=>t+n*Math.round(S.am(e)),0),Math.round(m)]; };
+S.mmIs=(v,f,tol=.011)=>v!=null&&S.mmAlt(f).some((m,i)=>Math.abs(v-m)<=(i?1e-6:tol));
 S.name=f=>({H2O:"water",CO2:"carbon dioxide",NH3:"ammonia",CH4:"methane",O2:"oxygen",H2:"hydrogen",N2:"nitrogen",Cl2:"chlorine",NaCl:"sodium chloride",HCl:"hydrogen chloride",C:"carbon",Fe:"iron",Al:"aluminum",Cu:"copper",Mg:"magnesium",Ne:"neon",He:"helium",Ar:"argon",Ca:"calcium",Na:"sodium",K:"potassium",S:"sulfur",Zn:"zinc",Ag:"silver",Au:"gold",C6H12O6:"glucose",C12H22O11:"sucrose",NaOH:"sodium hydroxide",CaCO3:"calcium carbonate",KClO3:"potassium chlorate",KCl:"potassium chloride",AlCl3:"aluminum chloride",Fe2O3:"iron(III) oxide",MgO:"magnesium oxide",C3H8:"propane",CaO:"calcium oxide",H2SO4:"sulfuric acid",NaHCO3:"sodium hydrogen carbonate",CaCl2:"calcium chloride",SO2:"sulfur dioxide",CO:"carbon monoxide",NO2:"nitrogen dioxide",C2H6:"ethane",Ca:"calcium",Ca_OH_2:"calcium hydroxide"})[f]||"";
 /* the particle word for a substance: atoms (elements that are not diatomic), molecules, or formula units (ionic) */
 S.pword=f=>{ const p=S.parse(f), els=Object.keys(p), metal=e=>{ const z=A.bySym[e.toLowerCase()]; return z&&A.U4&&A.U4.cat? A.U4.cat(z.Z)==="metal" : /^(Na|K|Li|Mg|Ca|Al|Fe|Cu|Zn|Ag|Au|Ba|Pb|Sn|Ni)$/.test(e); };
@@ -7986,7 +7989,7 @@ S.Converter=function(host,o){ let done=0, mode="drag";
       if(!MK("n",!!n&&n.v===p[e])){ g.lose(); g.msg(`Count the ${e} atoms in ${S.f(sp)}.${/\(/.test(sp)?" A subscript after parentheses multiplies every atom inside them.":""}`,"bad"); return; }
       if(!MK("m",!!m&&(Math.abs(m.v-am)<=.006||m.v===Math.round(am)))){ g.lose(); g.msg(`Look up ${e} on the periodic table: its atomic mass is ${am.toFixed(2)} (or ${Math.round(am)} rounded to a whole number).`,"bad"); return; }
       const pi=tr.querySelector('input[data-k="p"]'); if(pi){ const r=S.chk(pi.value,n.v*m.v,{tol:.002,minSf:1}); if(!MK("p",r===true)){ g.lose(); g.msg(typeof r==="string"?`${e} row: ${r}`:`${e} row: multiply ${n.v} × ${m.v}.`,"bad"); return; } tot+=A.parseTyped(pi.value).v; } else tot+=n.v*m.v; }
-    A.$$("input",c)[0].dispatchEvent(new Event("input")); const sm=A.parseTyped(c.querySelector('[data-k="sum"]').value); if(!A.markBox(c.querySelector('[data-k="sum"]'),!!sm&&Math.abs(sm.v-tot)<=.02+tot*1e-4)){ g.lose(); g.msg("Add up the last column to get the molar mass.","bad"); return; }
+    A.$$("input",c)[0].dispatchEvent(new Event("input")); const sm=A.parseTyped(c.querySelector('[data-k="sum"]').value); if(!A.markBox(c.querySelector('[data-k="sum"]'),!!sm&&(Math.abs(sm.v-tot)<=.02+tot*1e-4||sm.v===Math.round(tot)))){ g.lose(); g.msg("Add up the last column to get the molar mass.","bad"); return; }
     P0.mmv[sp]=+sm.v; c.classList.add("ok"); A.$$("input,button",c).forEach(x=>x.disabled=true); c.querySelector(".s6-mmh").innerHTML=`✔ Molar mass of ${S.f(sp)} = ${S.num(sm.v,sm.v>=100?5:4).replace(/,/g,"")} g/mol`;
     chips(); if(P0.need.every(x=>P0.mmv[x]!=null)){ $("s2").classList.remove("locked"); g.msg("✔ Molar mass done. Now set up the conversion factors (Step 2).","good"); buildSetup(); } else g.msg(`✔ ${S.f(sp)} done. Now the next molar mass.`,"good"); }
   /* step 2: the setup, either drag-and-drop cards or typed boxes */
@@ -8031,7 +8034,7 @@ S.Converter=function(host,o){ let done=0, mode="drag";
       $("s3").classList.remove("locked"); return; }
     const at=placed(); if(typeof at==="string"){ g.msg(at,"warn"); return; }
     let cur=key(P0.given[1],P0.given[2]), bad=null; const all=curEqs().map(e=>e.hide? Object.assign({},e,{b:[S.mm(e.b[3]),"","g",e.b[3]]}) : e);
-    const numOK=(c,sd)=>{ if(Math.abs(c.n-sd[0])<=Math.abs(sd[0])*1e-6) return true; if(sd[2]==="g"&&mode==="type"){ const M=S.mm(sd[3]); return Math.abs(c.n-M)<=.011||c.n===Math.round(M)||Math.abs(c.n-sd[0])<=.011; } return false; };
+    const numOK=(c,sd)=>{ if(Math.abs(c.n-sd[0])<=Math.abs(sd[0])*1e-6) return true; if(sd[2]==="g"&&mode==="type"){ return S.mmIs(c.n,sd[3])||Math.abs(c.n-sd[0])<=.011; } return false; };
     const same=(c,sd)=>ucl(c.u)===ucl(sd[2])&&(c.sp||"")===(sd[3]||"")&&numOK(c,sd);
     /* any order of the factors is fine when every unit cancels and only the wanted unit is left */
     const anyOK=(()=>{ const cnt={}, ad=(k,d)=>{ cnt[k]=(cnt[k]||0)+d; }; ad(cur,1); for(let i=0;i<P0.k;i++){ const t=at["t"+i], b=at["b"+i]; if(!all.some(e=>(same(t,e.a)&&same(b,e.b))||(same(t,e.b)&&same(b,e.a)))) return false; ad(key(t.u,t.sp),1); ad(key(b.u,b.sp),-1); }
@@ -8209,8 +8212,8 @@ S.MolarMassGame=function(host,o={}){ let done=0, f=null, shown=0, raf=0;
       if(val("n"+e)!==n){ g.lose(); return g.msg(`Count the ${e} atoms in ${S.f(f)}. ${/\(/.test(f)?"A subscript after parentheses multiplies every atom inside them.":""}`,"bad"); }
       if(!amOK(e,vm)){ g.lose(); return g.msg(`Look up ${A.bySym[e.toLowerCase()].name.toLowerCase()} on the periodic table: its atomic mass is ${m.toFixed(2)} (or ${Math.round(m)} rounded to a whole number).`,"bad"); }
       if(val("t"+e)==null||Math.abs(val("t"+e)-n*vm)>.011){ g.lose(); return g.msg(`${n} × ${vm} = ?`,"bad"); } tot+=n*vm; }
-    if(val("sum")==null||Math.abs(val("sum")-tot)>.021){ g.lose(); return g.msg("Add up the last column.","bad"); }
-    done++; g.win(); g.paint(); const M=+tot.toFixed(2); g.msg(`✔ The molar mass of ${S.f(f)} is ${M} g/mol: 1 mole of ${S.f(f)} (6.02 × 10²³ ${S.pword(f)}) has a mass of ${M} g.`,"good");
+    if(val("sum")==null||Math.abs(val("sum")-tot)>.021&&val("sum")!==Math.round(tot)){ g.lose(); return g.msg("Add up the last column.","bad"); }
+    done++; g.win(); g.paint(); const M=+val("sum").toFixed(2); g.msg(`✔ The molar mass of ${S.f(f)} is ${M} g/mol: 1 mole of ${S.f(f)} (6.02 × 10²³ ${S.pword(f)}) has a mass of ${M} g.`,"good");
     $("party").innerHTML=`<div class="s6-party">${S.order(f).flatMap(e=>Array.from({length:Math.min(p[e],8)},(_,i)=>`<span style="background:${ECOL(e)};animation-delay:${(Math.random()*.5).toFixed(2)}s;left:${(5+Math.random()*90).toFixed(1)}%">${e}</span>`)).join("")}</div>`; }
   host._mm={f:()=>f}; next(); };
 
@@ -8335,7 +8338,7 @@ S.PercentGame=function(host,o={}){ let done=0, f=null, e=null;
       if(!M("n"+x,val("n"+x)===p[x])) return fail("n"+x,`Count the ${x} atoms in ${S.f(f)}.${/\(/.test(f)?" A subscript after parentheses multiplies every atom inside them.":""}`);
       if(!M("m"+x,amOK(x,vm))) return fail("m"+x,`Look up ${x} on the periodic table: ${S.am(x).toFixed(2)} (or ${Math.round(S.am(x))} rounded).`);
       { const r=S.chk(raw("t"+x),p[x]*vm,{tol:.002,minSf:1}); if(!M("t"+x,r===true)) return fail("t"+x,typeof r==="string"?`${x} row: ${r}`:`${p[x]} × ${vm} = ?`); } tot+=val("t"+x); }
-    { const r=S.chk(raw("whole"),tot,{tol:.002,minSf:1}); if(!M("whole",r===true)) return fail("whole",typeof r==="string"?`Molar mass: ${r}`:"The whole is the sum of the last column (the molar mass)."); }
+    { const r=val("whole")===Math.round(tot)||S.chk(raw("whole"),tot,{tol:.002,minSf:1}); if(!M("whole",r===true)) return fail("whole",typeof r==="string"?`Molar mass: ${r}`:"The whole is the sum of the last column (the molar mass)."); }
     const part=p[e]*val("m"+e);
     if(!M("part",S.chk(raw("part"),part,{tol:.003,minSf:1})===true)) return fail("part",`The part is the mass of ${e} in one mole: the highlighted row (${+part.toFixed(2)}).`);
     if(!M("whole2",S.chk(raw("whole2"),val("whole"),{tol:.003,minSf:1})===true)) return fail("whole2","The whole is the molar mass you just added up.");
@@ -8504,7 +8507,7 @@ S.EmpiricalGame=function(host,o={}){ let done=0, mode=o.mode||"emp", cur=null;
     for(const e of ee){ if(!M("n"+e,+v("n"+e)===pe[e])) return fail("n"+e,`Step 1: count the ${e} atoms in ${S.f(E.f)}.`);
       const am=A.parseTyped(v("a"+e)); if(!M("a"+e,!!am&&(Math.abs(am.v-S.am(e))<=.006||am.v===Math.round(S.am(e))))) return fail("a"+e,`Step 1: look up ${e} on the periodic table: ${S.am(e).toFixed(2)} (or ${Math.round(S.am(e))} rounded).`);
       const r=S.chk(v("t"+e),pe[e]*am.v,{tol:.002,minSf:1}); if(!M("t"+e,r===true)) return fail("t"+e,typeof r==="string"?`Step 1, ${e}: ${r}`:`Step 1: ${pe[e]} × ${am.v} = ?`); tot+=A.parseTyped(v("t"+e)).v; }
-    { const r=S.chk(v("me"),tot,{tol:.003,minSf:1}); if(!M("me",r===true)) return fail("me",typeof r==="string"?`Step 1: ${r}`:"Step 1: add up the last column."); }
+    { const r=(A.parseTyped(v("me"))||{}).v===Math.round(tot)||S.chk(v("me"),tot,{tol:.003,minSf:1}); if(!M("me",r===true)) return fail("me",typeof r==="string"?`Step 1: ${r}`:"Step 1: add up the last column."); }
     if(!M("me2",S.chk(v("me2"),A.parseTyped(v("me")).v,{tol:.003,minSf:1})===true)) return fail("me2","Step 2: the bottom is the mass of the empirical formula from Step 1.");
     const xv=A.parseTyped(v("x")); if(!xv) return fail("x","Step 2: divide, then type the whole number.");
     if(!Number.isInteger(xv.v)){ const near=Math.abs(xv.v-x)<.3; return fail("x",near?`Step 2: round ${v("x")} to the nearest whole number. Molecules have whole numbers of atoms.`:`Step 2: ${Mm.toFixed(2)} ÷ ${v("me2")} = ? Then round to the nearest whole number.`,near?"warn":"bad"); }
@@ -8636,7 +8639,7 @@ S.LIMRX=[
  {r:["Fe","O2"],p:["Fe2O3"],c:[4,3,2],m:[11.2,4.0],q:0,story:(a,b)=>`Disposable hand warmers get hot because iron powder rusts quickly when the packet is opened to the air. A hand warmer contains ${a} g of iron powder, and ${b} g of oxygen gas from the air reaches it.`},
  {r:["Na","Cl2"],p:["NaCl"],c:[2,1,2],m:[4.6,10.0],q:0,story:(a,b)=>`Sodium is a soft, reactive metal and chlorine is a toxic gas, yet together they make table salt. A chemist reacts ${a} g of sodium with ${b} g of chlorine gas.`}];
 /* rounded whole-number atomic masses are accepted too */
-const mmOK=(f,v)=>v!=null&&(Math.abs(v-S.mm(f))<=.011||Math.abs(v-Object.entries(S.parse(f)).reduce((t,[e,n])=>t+n*Math.round(S.am(e)),0))<.001);
+const mmOK=(f,v)=>S.mmIs(v,f);
 S.LimitingGame=function(host,o={}){ let done=0, cur=null, mode=o.mode||"lim", st=null, hard=false, CH=[];
   const g=A.Game(host,{how:"Read the problem. Step 1: for each reactant, build the conversion: grams → moles (molar mass) → moles of product (mole ratio). The table fills in as you finish each one. Step 2: the reactant that makes less product runs out first: it is the limiting reagent.",scoreText:()=>`Solved: ${done}`});
   if(!o.mode) g.seg("Find",[["lim","Limiting reagent"],["yield","Theoretical & percent yield"]],mode,v=>{ mode=v; next(); });
@@ -9297,7 +9300,7 @@ S.readQ=(numRaw,unitRaw,subs)=>{ const nv=A.parseTyped(String(numRaw).replace(/�
   const n=nv.v; return {n,nh:(Math.abs(n)>=1e5||Math.abs(n)<1e-3&&n!==0)?S.sci(n,3):String(+n.toPrecision(6)),u,sp}; };
 const mmR=f=>Object.entries(S.parse(f)).reduce((t,[e,n])=>t+n*Math.round(S.am(e)),0);
 /* is top = bottom a true equivalence? rxn: {formula: coefficient} for mole ratios */
-S.validQ=(t,b,rxn)=>{ const molOf=x=>{ const u=ucl(x.u); if(u==="mol") return [x.n]; if(u==="particles") return [x.n/S.AV]; if(u==="L"){ if(!S.GAS.includes(x.sp)&&!["H2","O2","N2","Cl2","F2","CO2","CH4","NH3","He","Ne","Ar","C3H8","CO","NO","SO2"].includes(x.sp)) return "nongas"; return [x.n/22.4]; } if(u==="g") return [x.n/S.mm(x.sp),x.n/mmR(x.sp)]; return null; };
+S.validQ=(t,b,rxn)=>{ const molOf=x=>{ const u=ucl(x.u); if(u==="mol") return [x.n]; if(u==="particles") return [x.n/S.AV]; if(u==="L"){ if(!S.GAS.includes(x.sp)&&!["H2","O2","N2","Cl2","F2","CO2","CH4","NH3","He","Ne","Ar","C3H8","CO","NO","SO2"].includes(x.sp)) return "nongas"; return [x.n/22.4]; } if(u==="g") return [x.n/S.mm(x.sp),x.n/mmR(x.sp),x.n/Math.round(S.mm(x.sp))]; return null; };
   for(const x of [t,b]) if(PW.includes(x.u)&&x.u!=="particles"&&x.u!==S.pword(x.sp)) return `${S.f(x.sp)} is made of ${S.pword(x.sp)}, not ${x.u}.`;
   if(t.sp===b.sp){ const a=molOf(t), c=molOf(b); if(a==="nongas"||c==="nongas") return `${S.f(t.sp)} is not a gas, so 22.4 L per mole does not apply.`;
     if(!a||!c) return "the top and bottom must be equal amounts.";
@@ -12656,7 +12659,7 @@ const readTy=(stage,k)=>{ const sl=stage.querySelector(`.g8-ty[data-s="${k}"]`);
 const readDD=(dd,k)=>{ const pl=dd.placement(), id=Object.keys(pl).find(i=>pl[i]===k); return id||null; };
 const markSlot=(stage,k,ok)=>{ const el=stage.querySelector(`[data-s="${k}"]`); if(el){ el.classList.toggle("good",ok); el.classList.toggle("bad",!ok); } };
 /* a value typed in Hard mode matches [value, unit] (or "?") */
-const tyOK=(r,want)=> want==="?"? r==="?" : !!(r&&r!=="?"&&Math.abs(r.v-want[0])<=Math.max(1e-9,Math.abs(want[0])*2e-3)&&r.u===normU(want[1]));
+const tyOK=(r,want)=> want==="?"? r==="?" : !!(r&&r!=="?"&&(Math.abs(r.v-want[0])<=Math.max(1e-9,Math.abs(want[0])*2e-3)||want[1]==="g/mol"&&r.v===Math.round(want[0]))&&r.u===normU(want[1]));
 /* choose the correct form of the law; wrong choices explain the mistake */
 G._h={FR:(a,b)=>FR(a,b),ROOT:x=>ROOT(x),tySlot:(k,l)=>tySlot(k,l),ddSlot:k=>ddSlot(k),readTy:(st,k)=>readTy(st,k),readDD:(d,k)=>readDD(d,k),markSlot:(st,k,ok)=>markSlot(st,k,ok),tyOK:(r,w)=>tyOK(r,w),lawPick:(...x)=>lawPick(...x),normU};
 function lawPick(g,box,opts,onOK){ box.innerHTML=`<div class="g8-lawch">${A.shuffle(opts.map((o,i)=>({...o,i}))).map(o=>`<button type="button" class="btn ghost g8-lawb" data-i="${o.i}"><span class="g8-eq mth">${(k=>`<span>${o.html.slice(0,k)}</span><span>=</span><span>${o.html.slice(k+3)}</span>`)(o.html.indexOf(" = "))}</span></button>`).join("")}</div>`;
@@ -12730,12 +12733,12 @@ G.GrahamGame=function(host){ let mode="easy", dd=null, P0=null;
     const HM=mode==="hard", o=HM?1:0, qt2=HM? qt.replace(/, <span class="t7-val" data-k="M[ab]">[^<]*<\/span>/g,"") : qt;
     P0.mm=!HM;
     g.stage.innerHTML=`<div class="t7-prob">${qt2}</div>`+
-      (HM? step("mm",1,"Calculate the molar mass of each gas",`<p class="muted g8-tip">Add up the atomic masses from the periodic table (round each atomic mass to two decimal places). Type each value and its unit.</p>${[a,b].map(k=>`<div class="g8-conv"><span class="mth">M<sub>${G.GASES[k].f}</sub> =</span><input class="inp" data-mm="${k}" inputmode="decimal" style="width:100px" aria-label="molar mass of ${G.GASES[k].f}"><input class="inp" data-mu="${k}" style="width:76px" placeholder="unit" aria-label="unit"></div>`).join("")}<div class="controls" style="justify-content:flex-end"><button class="btn sm" type="button" data-r="cmm">Check Step 1</button></div>`,false) : "")+
+      (HM? step("mm",1,"Calculate the molar mass of each gas",`<p class="muted g8-tip">Add up the atomic masses from the periodic table (you may round each atomic mass to a whole number). Type each value and its unit.</p>${[a,b].map(k=>`<div class="g8-conv"><span class="mth">M<sub>${G.GASES[k].f}</sub> =</span><input class="inp" data-mm="${k}" inputmode="decimal" style="width:100px" aria-label="molar mass of ${G.GASES[k].f}"><input class="inp" data-mu="${k}" style="width:76px" placeholder="unit" aria-label="unit"></div>`).join("")}<div class="controls" style="justify-content:flex-end"><button class="btn sm" type="button" data-r="cmm">Check Step 1</button></div>`,false) : "")+
       step("s1",1+o,"Assign gas 1 and gas 2",`<p class="muted" style="margin:0 0 6px">Choose either gas to be gas 1. The other gas is gas 2.</p><div class="g8-rch">${[a,b].map(k=>`<button type="button" class="btn ghost" data-f="${k}">Gas 1 = ${G.GASES[k].f}</button>`).join("")}</div>`,HM)+
       step("s2",2+o,"Write down Graham’s law",`<p class="muted g8-tip">Which equation is Graham’s law?</p><div data-r="law"></div>`)+
       step("s3",3+o,"Substitute and solve",`<div data-r="sub"></div>`)+
       step("s4",4+o,`Write the final answer${type==="rate"?" with units":""}`,`<div data-r="fin"></div>`);
-    if(HM) q('[data-r="cmm"]').addEventListener("click",()=>{ let ok=true; [a,b].forEach(k=>{ const i1=q(`[data-mm="${k}"]`), u1=q(`[data-mu="${k}"]`), r=A.numCheck(i1.value,G.GASES[k].M,{tol:.006,sf:3}), uo=normU(u1.value)==="g/mol"; A.markBox(i1,r===true); A.markBox(u1,uo); if(r!==true||!uo) ok=false; });
+    if(HM) q('[data-r="cmm"]').addEventListener("click",()=>{ let ok=true; [a,b].forEach(k=>{ const i1=q(`[data-mm="${k}"]`), u1=q(`[data-mu="${k}"]`), r=(A.parseTyped(i1.value)||{}).v===Math.round(G.GASES[k].M)||A.numCheck(i1.value,G.GASES[k].M,{tol:.006,sf:3}), uo=normU(u1.value)==="g/mol"; A.markBox(i1,r===true); A.markBox(u1,uo); if(r!==true||!uo) ok=false; });
       if(!ok){ g.lose(); g.msg("Add the atomic masses of every atom in the formula: for example, NH₃ = 14.01 + 3(1.01) = 17.04 g/mol. The unit of molar mass is g/mol.","bad"); return; }
       P0.mm=true; A.$$('[data-r="mm"] input',g.stage).forEach(x=>x.disabled=true); q('[data-r="cmm"]').disabled=true; open("s1"); g.msg("✔ Both molar masses are correct. Now assign gas 1 and gas 2 (Step 2).","good"); });
     A.$$("[data-f]",g.stage).forEach(bt=>bt.addEventListener("click",()=>{ if(P0.g1||!P0.mm) return; P0.g1=bt.dataset.f; A.$$("[data-f]",g.stage).forEach(x=>{ x.disabled=true; x.classList.toggle("on",x===bt); });
@@ -13188,7 +13191,7 @@ S.CopperYieldLab=function(host){ const AL=0.27, THEO=+(AL/26.98*1.5*63.55).toFix
     $("pic").innerHTML=T.svg(260,310,s,"Lab equipment for the current step"); }
   function panel(){ const P=$("panel"); steps();
     if(step===0){ P.innerHTML=`<b>Step 1: Calculate the theoretical yield of copper.</b><br>0.27 g Al → moles Al → moles Cu (3 mol Cu for every 2 mol Al) → grams Cu. Molar masses: Al 26.98 g/mol, Cu 63.55 g/mol.<div class="lg-ans"><input type="text" inputmode="decimal" class="lg-in" data-r="ty" aria-label="theoretical yield in grams"><span>g Cu</span><button type="button" class="btn" data-r="c0">Check Step 1</button></div>`;
-      $("c0").onclick=()=>{ const v=parseFloat($("ty").value); const ok=Math.abs(v-THEO)<=0.006; A.markBox($("ty"),ok); if(!ok){ msg("0.27 g ÷ 26.98 g/mol = 0.0100 mol Al. × (3 mol Cu ÷ 2 mol Al) = 0.0150 mol Cu. × 63.55 g/mol = ? g Cu.","bad"); return; } msg(`✔ Theoretical yield = ${THEO.toFixed(3)} g Cu. This is the most copper that 0.27 g of aluminum can make.`,"good"); step=1; panel(); scene(); }; }
+      $("c0").onclick=()=>{ const v=parseFloat($("ty").value); const ok=[THEO,.96,AL/27*1.5*63.55,AL/26.98*1.5*64].some(t=>Math.abs(v-t)<=0.006); A.markBox($("ty"),ok); if(!ok){ msg("0.27 g ÷ 26.98 g/mol = 0.0100 mol Al. × (3 mol Cu ÷ 2 mol Al) = 0.0150 mol Cu. × 63.55 g/mol = ? g Cu.","bad"); return; } msg(`✔ Theoretical yield = ${THEO.toFixed(3)} g Cu. This is the most copper that 0.27 g of aluminum can make.`,"good"); step=1; panel(); scene(); }; }
     else if(step===1){ P.innerHTML=`<b>Step 2: Run the reaction.</b> Add the foil and wait until it is completely used up.<div class="lg-btns"><button type="button" class="btn" data-r="go">Add the aluminum</button></div>`;
       $("go").onclick=()=>{ cancelAnimationFrame(raf); const t0=performance.now(); const tick=t=>{ f=Math.min(1,(t-t0)/4000); scene(); if(f<1) raf=requestAnimationFrame(tick); else { msg("✔ The foil is gone and copper has formed. The solution is still pale blue: CuSO<sub>4</sub> was in excess.","good"); step=2; panel(); scene(); } }; raf=requestAnimationFrame(tick); }; }
     else if(step===2){ P.innerHTML=`<b>Step 3: Filter out the copper.</b> Pour the mixture through filter paper. Some copper sticks to the beaker.<div class="lg-btns lg-col"><button type="button" class="btn ghost" data-k="rinse">Rinse the beaker with water and pour the rinse through the filter too</button><button type="button" class="btn ghost" data-k="pour">Just pour once and move on</button></div>`;
@@ -20165,8 +20168,8 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
     {type:"mc",stem:"In the equation N<sub>2</sub> + 3H<sub>2</sub> → 2NH<sub>3</sub>, what do the coefficients tell us at the macroscopic level?",choices:["1 g of N<sub>2</sub> reacts with 3 g of H<sub>2</sub>.","1 mol of N<sub>2</sub> reacts with 3 mol of H<sub>2</sub> to form 2 mol of NH<sub>3</sub>.","1 L of N<sub>2</sub> forms 2 g of NH<sub>3</sub>.","The masses of the reactants and products are equal to the coefficients."],ans:2,explain:"Coefficients give the ratio of particles, and therefore of moles, never of grams."}
   ];
   X["s-molarmass"]=[
-    {type:"text",stem:"What is the molar mass of calcium hydroxide, Ca(OH)<sub>2</sub>? (Ca = 40.08, O = 16.00, H = 1.01)",unit:"g/mol",width:110,check:num(40.08+2*17.01,4),explain:"40.08 + 2(16.00 + 1.01) = 74.10 g/mol."},
-    {type:"text",stem:"How many moles are in 9.00 g of water (18.02 g/mol)?",unit:"mol",width:100,check:num(9/18.02,3),explain:"9.00 g ÷ 18.02 g/mol = 0.499 mol."}
+    {type:"text",stem:"What is the molar mass of calcium hydroxide, Ca(OH)<sub>2</sub>? (Ca = 40.08, O = 16.00, H = 1.01)",unit:"g/mol",width:110,check:v=>(A.parseTyped(String(v))||{}).v===74||A.lenient(v,74.10,{sf:4}),explain:"40.08 + 2(16.00 + 1.01) = 74.10 g/mol."},
+    {type:"text",stem:"How many moles are in 9.00 g of water (18.02 g/mol)?",unit:"mol",width:100,check:v=>A.lenAny(v,[9/18.02,0.5],{sf:3}),explain:"9.00 g ÷ 18.02 g/mol = 0.499 mol."}
   ];
   X["s-molvolume"]=[
     {type:"mc",stem:"At STP, which sample occupies the largest volume?",choices:["1.0 mol of He(g)","1.0 mol of O<sub>2</sub>(g)","2.0 mol of H<sub>2</sub>(g)","1.0 mol of H<sub>2</sub>O(l)"],ans:3,explain:"Equal moles of gases fill equal volumes at the same conditions, so 2.0 mol fills twice as much (44.8 L). Liquid water takes up only about 18 mL per mole."},
@@ -20176,7 +20179,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
     {type:"text",stem:"In 2C<sub>4</sub>H<sub>10</sub> + 13O<sub>2</sub> → 8CO<sub>2</sub> + 10H<sub>2</sub>O, how many moles of CO<sub>2</sub> form from 3.0 mol of C<sub>4</sub>H<sub>10</sub>?",unit:"mol",width:100,check:num(12,2),explain:"3.0 mol C₄H₁₀ × (8 mol CO₂ ÷ 2 mol C₄H₁₀) = 12 mol CO₂."}
   ];
   X["s-multistep"]=[
-    {type:"text",stem:"In 2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O, how many grams of water form from 4.00 g of H<sub>2</sub> (2.02 g/mol)? (H<sub>2</sub>O = 18.02 g/mol)",unit:"g",width:100,check:num(4/2.02*18.02,3),explain:"4.00 g ÷ 2.02 g/mol = 1.98 mol H₂ → 1.98 mol H₂O (1 : 1) → × 18.02 g/mol = 35.7 g."}
+    {type:"text",stem:"In 2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O, how many grams of water form from 4.00 g of H<sub>2</sub> (2.02 g/mol)? (H<sub>2</sub>O = 18.02 g/mol)",unit:"g",width:100,check:v=>A.lenAny(v,[4/2.02*18.02,36,4/2.02*18,4/2*18.02],{sf:3}),explain:"4.00 g ÷ 2.02 g/mol = 1.98 mol H₂ → 1.98 mol H₂O (1 : 1) → × 18.02 g/mol = 35.7 g."}
   ];
   X["s-percent"]=[
     {type:"text",stem:"What is the percent by mass of oxygen in CO<sub>2</sub> (44.01 g/mol)? (O = 16.00)",unit:"%",width:100,check:num(32/44.01*100,3),explain:"32.00 ÷ 44.01 × 100 = 72.7%."},
