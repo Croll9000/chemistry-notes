@@ -1,0 +1,1 @@
+TT.app({key:"graph",title:"Graph builder",intro:"Click a graph to start. Then type or paste your data on the right.",palette:TT.graph.palette,onUpdate:TT.eq.wires,tips:["Turn off Show the data for a blank graph that students fill in.","Use cm^3 for a superscript and H_2 for a subscript in labels."]});
