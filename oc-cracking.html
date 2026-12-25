@@ -7,7 +7,7 @@
 <title>Cracking</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=b807ae8c71">
+<link rel="stylesheet" href="site.css?v=c20fbc8783">
 </head>
 <body>
 <main class="wrap">
@@ -41,6 +41,11 @@
     <div id="mk-host"></div>
   </section>
 
+  <section class="lab" id="sim">
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Cracking Simulator</h3></div>
+    <div id="sim-host"></div>
+  </section>
+
   <section class="lab" id="vocab">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
@@ -52,7 +57,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=b807ae8c71"></script>
+<script src="site.js?v=c20fbc8783"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -60,6 +65,7 @@ const O=A.ORG; const F=(id,h)=>{ const e=A.$("#"+id); if(e) e.innerHTML=h; };
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:10px">${O.skelHTML(O.from("CCCCCCCC"),{L:61,fs:19})}</div>`;
 F("f-crack",`<div class="rx-eq" style="font-size:19px">C<sub>8</sub>H<sub>18</sub> <span style="font-size:14px">(heat, catalyst)</span> → C<sub>6</sub>H<sub>14</sub> + C<sub>2</sub>H<sub>4</sub></div>`);
 O.MechDemo(A.$("#mk-host"),{arrows:false,how:"Press Play to watch the atoms rearrange, or step through one stage at a time.",list:[{"label": "Octane", "a": "CCCCCCCC", "R": ["heat2", "zeo"]}, {"label": "Hexane", "a": "CCCCCC", "R": ["heat2", "zeo"]}]});
+O.RxSim(A.$("#sim-host"),{"name": "cracking", "match": "^Cracking", "pattern": "long alkane <small>(heat, catalyst)</small> → shorter alkane + alkene", "slots": [{"label": "Choose the alkane to crack", "short": "alkane", "need": "Cracking breaks a long, saturated chain (an alkane with at least four carbons).", "palette": ["C"], "opts": [["CCCCCC", "hexane"], ["CCCCCCCC", "octane"], ["CCCCCCCCCC", "decane"]]}], "partner": {"label": "Conditions", "opts": [{"R": ["heat2", "zeo"], "label": "Heat + zeolite", "sub": "high temperature, catalyst", "cond": true}]}, "what": "<p>A long alkane broke into two smaller molecules: a shorter <b>alkane</b> and an <b>alkene</b>. Count the atoms: the total number of carbon and hydrogen atoms did not change.</p>", "how": "Choose the starting molecule (or build your own), choose what to add, then press <b>React</b>. The animation plays slowly; use the Speed buttons under it to change that, or step through it one stage at a time."});
 A.VocabCheck(A.$("#vc-host"),[{"s": "Breaking large alkanes into smaller molecules is called ___.", "a": "cracking"}, {"s": "Cracking an alkane makes a smaller alkane and an ___.", "a": "alkene"}, {"s": "Cracking is usually done with heat and a ___.", "a": "catalyst"}]);
 A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which equation represents cracking?", "choices": ["C<sub>10</sub>H<sub>22</sub> → C<sub>8</sub>H<sub>18</sub> + C<sub>2</sub>H<sub>4</sub>", "C<sub>2</sub>H<sub>4</sub> + H<sub>2</sub> → C<sub>2</sub>H<sub>6</sub>", "CH<sub>4</sub> + 2 O<sub>2</sub> → CO<sub>2</sub> + 2 H<sub>2</sub>O", "C<sub>2</sub>H<sub>6</sub> + Cl<sub>2</sub> → C<sub>2</sub>H<sub>5</sub>Cl + HCl"], "ans": 1, "explain": "A large alkane splits into a smaller alkane and an alkene."}, {"type": "mc", "stem": "Given the equation: C<sub>12</sub>H<sub>26</sub> → C<sub>10</sub>H<sub>22</sub> + X. Which formula represents X?", "choices": ["CH<sub>4</sub>", "C<sub>2</sub>H<sub>4</sub>", "C<sub>2</sub>H<sub>6</sub>", "C<sub>3</sub>H<sub>6</sub>"], "ans": 2, "explain": "12 − 10 = 2 C and 26 − 22 = 4 H."}, {"type": "mc", "stem": "Which products are formed when a long-chain alkane is cracked?", "choices": ["a smaller alkane and an alkene", "carbon dioxide and water", "an alcohol and an acid", "a polymer and water"], "ans": 1, "explain": "Cracking gives an alkane plus an alkene."}, {"type": "mc", "stem": "One reason cracking is useful is that it", "choices": ["makes molecules the right size for gasoline", "turns alkenes into alkanes only", "removes carbon from fuels", "produces soap"], "ans": 1, "explain": "Large molecules become gasoline-sized ones."}, {"type": "cr", "stem": "Octane, C<sub>8</sub>H<sub>18</sub>, is cracked to form pentane, C<sub>5</sub>H<sub>12</sub>, and one other product. Write the molecular formula of the other product and identify its homologous series.", "parts": ["Formula and series"], "model": ["C<sub>3</sub>H<sub>6</sub> (propene); alkene series."], "noCredit": "C<sub>3</sub>H<sub>8</sub>, or calling it an alkane."}]);
 

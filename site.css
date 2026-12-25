@@ -3306,11 +3306,44 @@ h4.th-e{color:#b00000}h4.th-s{color:#1d5bb0}
 .og-card .og-opts.og-pair{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
 .og-pair .og-opt b{font-size:18px;color:#0E5F72}
 
+/* Dec 24: focused reaction simulators (O.RxSim) and speed control */
+.rx-speed{margin-left:auto;display:inline-flex;gap:4px;align-items:center;font-size:14px;color:#5f6b72}
+.rx-speed button[aria-pressed="true"]{background:var(--teal);color:#fff}
+.rxs-pat{font-size:17px;text-align:center;padding:8px 10px;background:#e7f6f9;border-radius:10px;margin-bottom:10px;color:#0e5f72;font-weight:600}
+.rxs-step{margin:10px 0}
+.rxs-h{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;color:#1b2328;margin-bottom:6px}
+.rxs-n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--teal);color:#fff;font-size:14px}
+.rxs-cards{display:flex;flex-wrap:wrap;gap:8px}
+.rxs-card{border:1.5px solid #cfdde1;border-radius:10px;background:#fff;padding:6px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:96px;max-width:270px;font:inherit;color:inherit}
+.rxs-card:hover{border-color:var(--teal)}
+.rxs-card[aria-pressed="true"]{background:#e7f6f9;border-color:var(--teal-deep);box-shadow:0 0 0 2px var(--teal) inset}
+.rxs-pic{display:flex;align-items:center;justify-content:center;min-height:58px}
+.rxs-pic svg{max-width:250px;max-height:150px;height:auto}
+.rxs-nm{font-size:13.5px;font-weight:600;text-align:center}
+.rxs-reag{justify-content:center;min-height:56px}
+.rxs-reag b{font-size:16px}.rxs-reag small{font-size:12.5px;color:#5f6b72}
+.rxs-go{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-top:1.5px solid #cfdde1;padding-top:10px;margin-top:12px}
+.rxs-sum{font-size:16px}
+.rxs-what{background:#fff8ef;border-left:4px solid #E07B00;border-radius:8px;padding:8px 12px;margin-top:10px;font-size:15.5px}
+.rxs-what p{margin:4px 0}
+
 /* c9t.css (Dec 18, QA): hero pictures sit on a light panel, so their text must be dark (it inherited the banner's white) */
 .hero .hero-art{color:#1B2328}
 /* a data table inside a purple worked-example box inherited the box's white text (k-ratelaw data table was blank) */
 .exbox table,.s6-ftitle table{color:#1B2328}
 /* the selected periodic-table cell inside a lab got the light "selected button" fill but kept white text; make its symbol dark */
 main .lab .cell.sel,main .lab .cell.sel *{color:#1B2328!important}
+
+/* Dec 24 Phase 2 */
+.u-mh-btn{margin-left:auto}
+.u-mh-tip{margin:6px 0 4px;padding:6px 10px;border-radius:8px;background:#f3f7fa;font-size:15px}
+.u-mh-tip.good{background:#e8f6ec}.u-mh-tip.bad{background:#fdecea}
+.u-mh-on svg{cursor:grab;touch-action:none}
+.u-tz{margin-top:12px}.u-tz-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center}
+.u-tz-svg{width:100%;max-width:340px;height:auto;display:block}
+.u-tz-side{max-width:300px;font-size:15px}.u-tz-c{margin:4px 0}
+.u-act-cap{text-align:center;font-size:15px;margin:6px auto;max-width:600px}
+.u-pg-eq{text-align:center;font-size:15px;margin:8px auto;max-width:640px}
+.u-pz-hot{cursor:pointer}.u-pz-hot:hover{stroke-width:3}
 
 /* ==== DEC9 END ==== */

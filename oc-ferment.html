@@ -7,7 +7,7 @@
 <title>Fermentation</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=b807ae8c71">
+<link rel="stylesheet" href="site.css?v=c20fbc8783">
 </head>
 <body>
 <main class="wrap">
@@ -39,6 +39,11 @@
     <div id="mf-host"></div>
   </section>
 
+  <section class="lab" id="sim">
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Fermentation Simulator</h3></div>
+    <div id="sim-host"></div>
+  </section>
+
   <section class="lab" id="sf">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Saponification, Fermentation or Esterification?</h3></div>
     <div id="sf-host"></div>
@@ -55,7 +60,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=b807ae8c71"></script>
+<script src="site.js?v=c20fbc8783"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -63,6 +68,7 @@ const O=A.ORG; const F=(id,h)=>{ const e=A.$("#"+id); if(e) e.innerHTML=h; };
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:8px;font:700 18px Inter,Arial;color:#1B2328;text-align:center">C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> → 2 C<sub>2</sub>H<sub>5</sub>OH + 2 CO<sub>2</sub></div>`;
 F("f-ferm",`<div class="rx-eq" style="font-size:19px">C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> <span style="font-size:14px">(yeast)</span> → 2 C<sub>2</sub>H<sub>5</sub>OH + 2 CO<sub>2</sub></div>`);
 O.MechDemo(A.$("#mf-host"),{arrows:false,how:"Press Play to watch the atoms rearrange, or step through one stage at a time.",list:[{"label": "Glucose + yeast", "a": "OCC(O)C(O)C(O)C(O)C=O", "R": ["yeast"]}]});
+O.RxSim(A.$("#sim-host"),{"name": "fermentation", "match": "Fermentation", "pattern": "glucose <small>(yeast)</small> → ethanol + carbon dioxide", "slots": [{"label": "The sugar", "short": "glucose", "build": false, "opts": [["OCC(O)C(O)C(O)C(O)C=O", "glucose (open chain)", "skel"]]}], "partner": {"label": "Choose the conditions", "opts": [{"R": ["yeast"], "label": "Yeast", "sub": "no oxygen, warm", "cond": true}, {"R": [], "label": "No yeast", "sub": "just sugar water", "cond": true}]}, "what": "<p>Enzymes in the yeast broke each glucose molecule into two ethanol molecules and two carbon dioxide molecules: C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> → 2C<sub>2</sub>H<sub>5</sub>OH + 2CO<sub>2</sub>.</p>", "how": "Choose the starting molecule (or build your own), choose what to add, then press <b>React</b>. The animation plays slowly; use the Speed buttons under it to change that, or step through it one stage at a time."});
 P.TapSort(A.$("#sf-host"),{prompt:"This reaction is…",how:"Fat + base → saponification. Sugar → ethanol + CO<sub>2</sub> → fermentation. Acid + alcohol → esterification.",choices:[["s", "saponification"], ["f", "fermentation"], ["e", "esterification"]],items:[["fat + 3 NaOH → glycerol + 3 soap", "s", "A fat and a base make soap."], ["C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> → 2 C<sub>2</sub>H<sub>5</sub>OH + 2 CO<sub>2</sub>", "f", "Sugar → ethanol + CO<sub>2</sub>."], ["CH<sub>3</sub>COOH + C<sub>2</sub>H<sub>5</sub>OH → CH<sub>3</sub>COOC<sub>2</sub>H<sub>5</sub> + H<sub>2</sub>O", "e", "Acid + alcohol → ester + water."], ["yeast turns grape sugar into ethanol", "f", "Yeast enzymes ferment the sugar."], ["an oil is boiled with lye (NaOH)", "s", "A fat and a strong base."], ["methanol and butanoic acid make an apple-scented compound", "e", "An acid and an alcohol form an ester."]]});
 A.VocabCheck(A.$("#vc-host"),[{"s": "A sugar broken down into ethanol and carbon dioxide is ___.", "a": "fermentation"}, {"s": "The catalysts in fermentation are ___ made by yeast.", "a": "enzymes"}, {"s": "The gas that inflates a balloon over fermenting sugar is carbon ___.", "a": "dioxide"}]);
 A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which products are formed by the fermentation of glucose?", "choices": ["ethanol and carbon dioxide", "ethanol and water", "methanol and carbon dioxide", "glycerol and soap"], "ans": 1, "explain": "C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> → 2 C<sub>2</sub>H<sub>5</sub>OH + 2 CO<sub>2</sub>."}, {"type": "mc", "stem": "In fermentation, the yeast enzymes act as", "choices": ["reactants", "products", "catalysts", "solvents"], "ans": 3, "explain": "Enzymes are biological catalysts."}, {"type": "mc", "stem": "Given the reaction: C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> → 2 C<sub>2</sub>H<sub>5</sub>OH + 2 CO<sub>2</sub>. Which type of reaction is represented?", "choices": ["esterification", "fermentation", "polymerization", "saponification"], "ans": 2, "explain": "Sugar → ethanol + carbon dioxide."}, {"type": "mc", "stem": "How many molecules of ethanol form from one molecule of glucose in fermentation?", "choices": ["1", "2", "3", "6"], "ans": 2, "explain": "The coefficient of C<sub>2</sub>H<sub>5</sub>OH is 2."}, {"type": "cr", "stem": "Yeast, sugar and warm water are placed in a bottle with a balloon stretched over its mouth. Over an hour the balloon inflates. Identify the gas that fills the balloon, and name the reaction that produces it.", "parts": ["Gas and reaction"], "model": ["Carbon dioxide; fermentation (the yeast breaks down the sugar into ethanol and CO<sub>2</sub>)."], "noCredit": "Oxygen, or calling the reaction combustion."}]);

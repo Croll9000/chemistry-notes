@@ -1,0 +1,1 @@
+TT.app({key:"circuit",title:"Circuit builder",intro:"Click a ready-made circuit, or add parts and wires.",palette:TT.eq.circuitPalette,onUpdate:TT.eq.wires,tools:TT.eq.circuitTools,tips:["Drag the end of a wire onto the end of a part. It stays attached when you move the part.","Drag the middle dot of a wire to move its bend."]});

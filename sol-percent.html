@@ -7,7 +7,7 @@
 <title>Percent by Mass and Volume</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=b807ae8c71">
+<link rel="stylesheet" href="site.css?v=c20fbc8783">
 </head>
 <body>
 <main class="wrap">
@@ -44,6 +44,11 @@
     </div>
   </section>
 
+  <section class="lab" id="pgrid">
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Parts per Hundred</h3></div>
+    <div id="pgr-host"></div>
+  </section>
+
   <section class="lab" id="pcg">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Percent Concentration Problems</h3></div>
     <div id="pc-host"></div>
@@ -60,7 +65,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=b807ae8c71"></script>
+<script src="site.js?v=c20fbc8783"></script>
 <script>(function(){
 
 const A=AS, G=A.U8, T=A.U7, S=A.U6, L=A.U0, P=A.U3, INK="#1b2328";
@@ -68,6 +73,7 @@ const Z=A.U9;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${Z.figPercent()}</div>`;
 A.$("#pct-art").innerHTML=Z.figPercent();
 S.workedTabs(A.$("#ex1"),[{label:"% by mass",...S.wk("Ex: 15.0 g of NaCl is dissolved in 135.0 g of water. What is the percent by mass of NaCl?",[["List the variables and the unknown.","mass of solute = 15.0 g, mass of water = 135.0 g, % by mass = ?"],["Find the mass of the solution.","15.0 g + 135.0 g = 150.0 g"],["Write down the equation.","% by mass = <span class='wf'><span>mass of solute</span><span>mass of solution</span></span> × 100"],["Substitute and solve.","% by mass = <span class='wf'><span>15.0 g</span><span>150.0 g</span></span> × 100"],["Write the final answer with a percent sign.","10.0% NaCl by mass"]])},{label:"% by volume",...S.wk("Ex: An engine coolant contains 40. mL of ethylene glycol in 100. mL of solution. What is its percent by volume?",[["List the variables and the unknown.","volume of solute = 40. mL, volume of solution = 100. mL, % by volume = ?"],["Write down the equation.","% by volume = <span class='wf'><span>volume of solute</span><span>volume of solution</span></span> × 100"],["Substitute and solve.","% by volume = <span class='wf'><span>40. mL</span><span>100. mL</span></span> × 100"],["Write the final answer with a percent sign.","40.% ethylene glycol by volume"]])}]);
+Z.PctGrid(A.$("#pgr-host"));
 Z.ConcSolve(A.$("#pc-host"),{types:["pm","pv"]});
 A.VocabCheck(A.$("#vc-host"),[{"s": "The mass of solute in every 100 g of solution is percent by ___.", "a": "mass"}, {"s": "The volume of solute in every 100 mL of solution is percent by ___.", "a": "volume"}]);
 A.QSet(A.$("#qs"),[

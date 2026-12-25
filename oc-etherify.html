@@ -7,7 +7,7 @@
 <title>Etherification</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=b807ae8c71">
+<link rel="stylesheet" href="site.css?v=c20fbc8783">
 </head>
 <body>
 <main class="wrap">
@@ -39,14 +39,14 @@
     <div id="mc-host"></div>
   </section>
 
+  <section class="lab" id="sim">
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Etherification Simulator</h3></div>
+    <div id="sim-host"></div>
+  </section>
+
   <section class="lab" id="pp">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Predict the Product</h3></div>
     <div id="pp-host"></div>
-  </section>
-
-  <section class="lab" id="rl">
-    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Reaction Lab</h3></div>
-    <div id="rl-host"></div>
   </section>
 
   <section class="lab" id="vocab">
@@ -60,7 +60,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=b807ae8c71"></script>
+<script src="site.js?v=c20fbc8783"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -68,8 +68,8 @@ const O=A.ORG; const F=(id,h)=>{ const e=A.$("#"+id); if(e) e.innerHTML=h; };
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:10px">${O.structHTML(O.from("CCOCC"),{L:54,fs:19})}</div>`;
 F("f-eth",`<div class="rx-eq" style="font-size:19px">CH<sub>3</sub>CH<sub>2</sub>OH + HOCH<sub>2</sub>CH<sub>3</sub> <span style="font-size:14px">(H<sub>2</sub>SO<sub>4</sub>, 140 °C)</span> → CH<sub>3</sub>CH<sub>2</sub>OCH<sub>2</sub>CH<sub>3</sub> + H<sub>2</sub>O</div>`);
 O.MechDemo(A.$("#mc-host"),{arrows:false,how:"Press Play to watch the atoms rearrange, or step through one stage at a time.",list:[{"label": "Ethanol + ethanol", "a": "CCO", "b": "CCO", "R": ["H2SO4", "heat"]}, {"label": "Methanol + methanol", "a": "CO", "b": "CO", "R": ["H2SO4", "heat"]}]});
+O.RxSim(A.$("#sim-host"),{"name": "etherification", "match": "Etherification", "pattern": "alcohol + alcohol <small>(H<sub>2</sub>SO<sub>4</sub>, 140 °C)</small> → ether + water", "slots": [{"label": "Choose the first alcohol", "short": "alcohol", "need": "Etherification needs two alcohols.", "palette": ["C", "O"], "opts": [["CO", "methanol"], ["CCO", "ethanol"], ["CCCO", "1-propanol"]]}, {"label": "Choose the second alcohol", "short": "alcohol", "need": "", "palette": ["C", "O"], "opts": [["CO", "methanol"], ["CCO", "ethanol"], ["CCCO", "1-propanol"]]}], "partner": {"label": "Choose the conditions", "opts": [{"R": ["H2SO4", "heat"], "label": "H<sub>2</sub>SO<sub>4</sub> + heat", "sub": "140 °C", "cond": true}, {"R": ["H2SO4", "heat2"], "label": "H<sub>2</sub>SO<sub>4</sub> + more heat", "sub": "180 °C", "cond": true}]}, "what": "<p>One alcohol lost its whole –OH group, and the other lost only the H from its –OH. Those pieces left together as <b>water</b>. The oxygen that stayed now sits between the two carbon chains: an <b>ether</b>.</p>", "how": "Choose the starting molecule (or build your own), choose what to add, then press <b>React</b>. The animation plays slowly; use the Speed buttons under it to change that, or step through it one stage at a time."});
 O.ProductGame(A.$("#pp-host"),{"items": [{"a": "CCO", "b": "CCO", "R": ["H2SO4", "heat"]}, {"a": "CO", "b": "CO", "R": ["H2SO4", "heat"]}, {"a": "CO", "b": "CCO", "R": ["H2SO4", "heat"]}, {"a": "CCCO", "b": "CCCO", "R": ["H2SO4", "heat"]}]});
-O.ReactionLab(A.$("#rl-host"),{"start": "CCO", "reagents": ["H2O", "HBr"], "cats": ["H2SO4", "heat", "heat2"], "arrowsToggle": false, "presets": false});
 A.VocabCheck(A.$("#vc-host"),[{"s": "Two alcohols combine to form an ___ and water.", "a": "ether"}, {"s": "Etherification is a ___ reaction.", "a": "condensation"}, {"s": "Heating ethanol with sulfuric acid at 180 °C forms ___ instead of an ether.", "a": "ethene"}]);
 A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Given the incomplete equation: CH<sub>3</sub>OH + CH<sub>3</sub>OH → X + H<sub>2</sub>O. Which compound is X?", "choices": ["CH<sub>3</sub>COOH", "CH<sub>3</sub>OCH<sub>3</sub>", "CH<sub>3</sub>CH<sub>2</sub>OH", "HCOOCH<sub>3</sub>"], "ans": 2, "explain": "Two alcohols form an ether."}, {"type": "mc", "stem": "Which compound forms when two ethanol molecules undergo etherification?", "choices": ["diethyl ether", "ethyl ethanoate", "ethene", "butanol"], "ans": 1, "explain": "Two ethyl chains joined by O."}, {"type": "mc", "stem": "Which reactants can form ethyl methyl ether?", "choices": ["methanol and ethanol", "methanol and ethanoic acid", "ethanol and methanoic acid", "methane and ethanol"], "ans": 1, "explain": "One methyl chain and one ethyl chain from two alcohols."}, {"type": "mc", "stem": "What is the other product of every etherification?", "choices": ["carbon dioxide", "hydrogen", "oxygen", "water"], "ans": 4, "explain": "An –OH and an H leave as water."}, {"type": "cr", "stem": "Write a balanced equation, using condensed formulas, for the etherification of two molecules of methanol, and name the organic product.", "parts": ["Equation and name"], "model": ["CH<sub>3</sub>OH + CH<sub>3</sub>OH → CH<sub>3</sub>OCH<sub>3</sub> + H<sub>2</sub>O; dimethyl ether."], "noCredit": "Leaving out water, or naming the product methyl methanoate."}]);
 
