@@ -3503,4 +3503,13 @@ table.nt.vac-tbl{font-size:15px;width:100%;min-width:0}table.nt.vac-tbl th{font-
 @media(max-width:560px){table.nt.vac-tbl{font-size:13.5px}table.nt.vac-tbl th{font-size:12px;padding:5px 4px}table.nt.vac-tbl td{padding:6px 4px}}
 .vac-sc.oc-g{flex:420 1 270px}.oc-g>div{padding:8px 6px}
 
+/* Dec 25 (Forrest): KE solid red, PE solid blue, heat gold (AS.EN). Particles on a Spring had PE red and KE blue. */
+.t7-meter.two>div:nth-child(2) .t7-bar i{background:#E00000}
+.t7-bar.pe i{background:#2E75D6}
+.t7-bar.heat i{background:#FFC000}
+.eb-pe{border-color:#2E75D6;background:#eaf2fc}
+.eb-heat{border-color:#c79600;background:#fff6d6;color:#7a5a00}
+.eb-chip.armed{box-shadow:0 0 0 3px #2E75D6}
+.en-heat{color:#9a7400}
+
 /* ==== DEC9 END ==== */

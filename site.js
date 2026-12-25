@@ -1836,7 +1836,7 @@ const U = A.U1 = {};
 /* ---------------- colors in the style of the notes ---------------- */
 U.COL = {A:"#2E75D6",B:"#E00000",C:"#00B050",D:"#FFD200",
   /* one color per element, used on every page: H blue, O red, C green (as in the notes), N purple, S yellow, Cl orange */
-  H:"#2E75D6",O:"#E00000",Cg:"#00B050",N:"#7030A0",S:"#FFD200",P:"#FF9EC4",Cl:"#F28C28",F:"#9EE6E6",Br:"#8B2E1A",I:"#4B2A7A",
+  H:"#2E75D6",O:"#E00000",Cg:"#00B050",N:"#7030A0",S:"#FFD200",P:"#FF9EC4",Cl:"#F28C28",F:"#19D3E6",Br:"#7B3F00",I:"#4B2A7A",
   He:"#FFE0B3",Ne:"#FF6F61",Ar:"#A6A6A6",Kr:"#7A7A7A",Na:"#A98BDB",Mg:"#9FA8B0",Fe:"#8A929A",Cu:"#D2843B",Al:"#C9CDD1",Zn:"#A9B4BE",Ag:"#D9D9D9",Au:"#F2C230",Si:"#C8A27A",Ca:"#E6E6E6",K:"#B7B7B7",Li:"#CCCCCC",Hg:"#B8C4CC"};
 U.colOf = s => s==="C"? U.COL.Cg : (U.COL[s] || "#9aa7ad");
 const DARKTXT = new Set(["S","D","Fe","He","Ag","Al","Au","P","Na","Zn","Mg","F","Si","Ca","Li","Hg","K"]);
@@ -4485,7 +4485,7 @@ B.SERIES={
 /* B.BondSeries: old version removed (p25) */
 
 /* ================= Intermolecular forces ================= */
-B.ATC={O:"#E00000",N:"#2E75D6",Cl:"#00B050",F:"#9fd36b",C:"#3a3a3a",H:"#c9d0d4",Br:"#8b2b1e",I:"#5b2a86"};
+B.ATC={O:"#E00000",N:"#2E75D6",Cl:"#00B050",F:"#19D3E6",C:"#3a3a3a",H:"#c9d0d4",Br:"#7B3F00",I:"#5b2a86"};
 const atomG=(x,y,r,sym)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${B.ATC[sym]||"#999"}" stroke="#000" stroke-width="1"/><text x="${x}" y="${y+r*.36}" text-anchor="middle" font-family="Inter,Arial" font-size="${(r*.95).toFixed(0)}" font-weight="800" fill="${B.inkOn(sym)}">${sym}</text>`;
 /* a molecule drawn around (0,0), pointing its δ− end along +x. Returns svg and the local points of its δ+ "tail" and δ− "head" */
 /* Nov 14: bonded atoms spaced apart with a bond line (one line per shared pair); pos/neg are the δ+ tail and δ− head */
@@ -4632,7 +4632,7 @@ const sub=s=>String(s).replace(/(\d+)/g,"<sub>$1</sub>");
 const SUBS="₀₁₂₃₄₅₆₇₈₉";
 const svgNS="http://www.w3.org/2000/svg";
 /* one color per element on every page (same as the Unit 1 particle drawings): H blue, O red, C green, N purple, S yellow, Cl orange */
-B.ATC={H:"#2E75D6",O:"#E00000",C:"#00B050",N:"#7030A0",S:"#FFD200",P:"#FF9EC4",Cl:"#F28C28",F:"#9EE6E6",Br:"#8B2E1A",I:"#4B2A7A",Si:"#C8A27A",B:"#f4b183",Xe:"#7fd3e8",Be:"#c7d9a7",Na:"#A98BDB",K:"#B7B7B7"};
+B.ATC={H:"#2E75D6",O:"#E00000",C:"#00B050",N:"#7030A0",S:"#FFD200",P:"#FF9EC4",Cl:"#F28C28",F:"#19D3E6",Br:"#7B3F00",I:"#4B2A7A",Si:"#C8A27A",B:"#f4b183",Xe:"#7fd3e8",Be:"#c7d9a7",Na:"#A98BDB",K:"#B7B7B7"};
 /* one style for each intermolecular force on every page: color = type, thickness and dash = strength */
 B.IMFSTY={id:{c:"#0070C0",w:5,da:"8 4"},hb:{c:"#E00000",w:3.4,da:"6 4"},dd:{c:"#F28C28",w:2.4,da:"5 4"},ldf:{c:"#5f6b72",w:1.4,da:"2 4"}};
 B.imfLine=(x1,y1,x2,y2,t,o={})=>{ const S=B.IMFSTY[t]; return `<line x1="${(+x1).toFixed(1)}" y1="${(+y1).toFixed(1)}" x2="${(+x2).toFixed(1)}" y2="${(+y2).toFixed(1)}" stroke="${S.c}" stroke-width="${S.w*(o.k||1)}" stroke-dasharray="${S.da}" stroke-linecap="round"${o.op!==undefined?` opacity="${o.op}"`:""}/>`; };
@@ -7059,8 +7059,8 @@ R.MissingMass=function(host,SET){ let cur=null, done=0, placed={};
 
 /* energy bars: before and after; heat stacked on the side where it is written */
 R.energyBars=(o)=>{ const W=o.W||300, H=o.H||250, base=H-40, k=o.k||1.4, bw=92, xs=[W*.28,W*.72];
-  const col={pe:"#F28C28",heat:"#E00000"}; let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="${o.label||"energy bar graph"}"><rect width="${W}" height="${H}" fill="#fff"/><path d="M20 ${base}H${W-14}" stroke="#1b2328" stroke-width="2"/>`;
-  const tops=[]; [o.before,o.after].forEach((stack,j)=>{ let y=base; stack.forEach(seg=>{ const h=seg.v*k; y-=h; s+=`<rect x="${xs[j]-bw/2}" y="${y.toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" fill="${col[seg.kind]}" opacity="${seg.kind==="pe"?.85:.9}" stroke="#fff" stroke-width="2"/>`+(h>18?`<text x="${xs[j]}" y="${(y+h/2+4).toFixed(1)}" text-anchor="middle" font-family="Inter,Arial" font-size="11.5" font-weight="800" fill="#fff">${seg.lab}</text>`:""); }); tops.push(y);
+  const col={pe:AS.EN.PE,heat:AS.EN.HEAT}; let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="${o.label||"energy bar graph"}"><rect width="${W}" height="${H}" fill="#fff"/><path d="M20 ${base}H${W-14}" stroke="#1b2328" stroke-width="2"/>`;
+  const tops=[]; [o.before,o.after].forEach((stack,j)=>{ let y=base; stack.forEach(seg=>{ const h=seg.v*k; y-=h; s+=`<rect x="${xs[j]-bw/2}" y="${y.toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" fill="${col[seg.kind]}" opacity="${seg.kind==="pe"?.85:.9}" stroke="#fff" stroke-width="2"/>`+(h>18?`<text x="${xs[j]}" y="${(y+h/2+4).toFixed(1)}" text-anchor="middle" font-family="Inter,Arial" font-size="11.5" font-weight="800" fill="${seg.kind==="heat"?"#1b2328":"#fff"}">${seg.lab}</text>`:""); }); tops.push(y);
     s+=`<text x="${xs[j]}" y="${base+18}" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="800">${j?"After (products)":"Before (reactants)"}</text>`; });
   const eq=Math.abs(tops[0]-tops[1])<.5&&tops[0]<base-1; if(eq) s+=`<path d="M${xs[0]-bw/2-6} ${tops[0]}H${xs[1]+bw/2+6}" stroke="#0a7a2f" stroke-width="2" stroke-dasharray="6 4"/><text x="${W/2}" y="${tops[0]-6}" text-anchor="middle" font-family="Inter,Arial" font-size="12" font-weight="800" fill="#0a7a2f">same total energy</text>`;
   return s+`</svg>`; };
@@ -7161,7 +7161,7 @@ R.SystemSim=function(host){ let lid=false, ins=false;
     const B=U.balanceAt(190,108,mass.toFixed(1)+" g",.95); s+=B.svg; const bx=B.cx-55, bw=110, bh=120, by=B.panY-bh-2;
     s+=U.beakerSVG(bx,by,bw,bh,{level:.62,jacket:ins,lid});
     for(let i=0;i<8;i++){ const p=((t*.5+i*.13)%1), x=bx+14+((i*31)%(bw-28))+Math.sin(t*2+i)*5, y=by+40-p*(lid?28:120); if(lid&&y<by+6) continue; s+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="7" ry="4" fill="#fff" opacity="${((1-p)*.9).toFixed(2)}" stroke="#cfe0ea"/>`; }
-    if(!ins) for(let i=0;i<6;i++){ const ph=((t*.7+i/6)%1), side=i%2?1:-1, x=B.cx+side*(68+ph*60), y=by+40+(i%3)*28; s+=`<path d="M${(x-10).toFixed(1)} ${y}q5 -5 10 0t10 0" fill="none" stroke="#E00000" stroke-width="2.5" opacity="${(1-ph).toFixed(2)}"/>`; }
+    if(!ins) for(let i=0;i<6;i++){ const ph=((t*.7+i/6)%1), side=i%2?1:-1, x=B.cx+side*(68+ph*60), y=by+40+(i%3)*28; s+=`<path d="M${(x-10).toFixed(1)} ${y}q5 -5 10 0t10 0" fill="none" stroke="#FFC000" stroke-width="3" opacity="${(1-ph).toFixed(2)}"/>`; }
     s+=U.thermoAt(470,96,150,(temp-10)/80)+T(490,120,temp.toFixed(1)+" °C",{fs:13,w:800});
     s+=T(18,30,kind==="open"?"Open system":kind==="closed"?"Closed system":"Isolated system",{fs:17,w:800});
     s+=`<text x="18" y="54" font-family="Inter,Arial" font-size="13" font-weight="600" fill="#5f6b72">Matter (steam) leaves: <tspan font-weight="800" fill="${lid?"#0a7a2f":"#c40000"}">${lid?"no":"yes"}</tspan></text><text x="18" y="74" font-family="Inter,Arial" font-size="13" font-weight="600" fill="#5f6b72">Energy (heat) leaves: <tspan font-weight="800" fill="${ins?"#0a7a2f":"#c40000"}">${ins?"no":"yes"}</tspan></text>`;
@@ -7449,18 +7449,18 @@ const flame=(cx,ty,h,w)=>`<path d="M${cx} ${ty}c${w*.55} ${h*.35} ${w*.6} ${h*.7
 R.energyScene=(kind)=>{ const W=300, H=250; let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="${kind==="exo"?"Methane burns at a burner; wavy arrows carry heat and light out of the flame into the surroundings":"Calcium carbonate in a test tube is heated over a flame; wavy arrows carry heat into the test tube"}"><rect width="${W}" height="${H}" fill="#fff"/><rect x="0" y="${H-24}" width="${W}" height="24" fill="#efe6d6"/>`;
   if(kind==="exo"){ const cx=150, by=H-24; s+=burner(cx,by)+flame(cx,by-128,70,26);
     s+=`<ellipse cx="${cx}" cy="${by-96}" rx="44" ry="50" fill="none" stroke="#5f6b72" stroke-width="1.6" stroke-dasharray="6 4"/>`;
-    [[-150,60],[-110,64],[-70,64],[-30,60],[0,58],[30,60],[70,64],[110,64],[150,60]].slice(1,-1).forEach(([a,r],i)=>{ const t=(a-90)*Math.PI/180, x1=cx+Math.cos(t)*r*.85, y1=by-96+Math.sin(t)*r*.95; s+=wavy(x1,y1,cx+Math.cos(t)*(r+36),by-90+Math.sin(t)*(r+28),"#E00000"); });
+    [[-150,60],[-110,64],[-70,64],[-30,60],[0,58],[30,60],[70,64],[110,64],[150,60]].slice(1,-1).forEach(([a,r],i)=>{ const t=(a-90)*Math.PI/180, x1=cx+Math.cos(t)*r*.85, y1=by-96+Math.sin(t)*r*.95; s+=wavy(x1,y1,cx+Math.cos(t)*(r+36),by-90+Math.sin(t)*(r+28),AS.EN.HEAT); });
     s+=T(cx+40,by-40,"system",{fs:11,c:"#5f6b72",a:"start"})+T(cx,16,"Heat and light are RELEASED",{fs:13.5,w:800,c:"#c40000"})+T(cx,31,"from the system to the surroundings",{fs:12,w:600,c:"#5f6b72"});
     s+=T(52,by-6,"CH₄ + O₂ burning",{fs:11.5,w:700,a:"middle",c:"#1b2328"}); }
   else { const cx=150, by=H-24; s+=burner(cx,by)+flame(cx,by-96,38,16);
     s+=`<path d="M${cx-14} ${by-168}V${by-112}a14 14 0 0 0 28 0V${by-168}" fill="#f6fbfd" stroke="#1b2328" stroke-width="2.5"/><path d="M${cx-12} ${by-116}V${by-112}a12 12 0 0 0 24 0V${by-116}Q${cx} ${by-132} ${cx-12} ${by-116}Z" fill="#ffffff" stroke="#c9b48a" stroke-width="1.2"/>${[0,1,2,3,4,5].map(i=>`<circle cx="${cx-8+((i*7)%17)}" cy="${by-118+((i*5)%10)}" r="2" fill="#d8d0c0"/>`).join("")}<path d="M${cx-18} ${by-168}h36" stroke="#1b2328" stroke-width="3" stroke-linecap="round"/>`;
     s+=`<ellipse cx="${cx}" cy="${by-114}" rx="30" ry="24" fill="none" stroke="#5f6b72" stroke-width="1.6" stroke-dasharray="6 4"/>`;
-    s+=wavy(cx-96,by-130,cx-36,by-116,"#E00000")+wavy(cx+96,by-130,cx+36,by-116,"#E00000")+wavy(cx-70,by-74,cx-30,by-96,"#E00000")+wavy(cx+70,by-74,cx+30,by-96,"#E00000")+wavy(cx,by-58,cx,by-86,"#E00000",2.2);
+    s+=wavy(cx-96,by-130,cx-36,by-116,AS.EN.HEAT)+wavy(cx+96,by-130,cx+36,by-116,AS.EN.HEAT)+wavy(cx-70,by-74,cx-30,by-96,AS.EN.HEAT)+wavy(cx+70,by-74,cx+30,by-96,AS.EN.HEAT)+wavy(cx,by-58,cx,by-86,AS.EN.HEAT,2.2);
     s+=T(cx+20,by-150,"CaCO₃(s)",{fs:11.5,w:700,a:"start"})+T(cx-34,by-146,"system",{fs:11,c:"#5f6b72",a:"end"})+T(cx,20,"Heat is ABSORBED",{fs:13.5,w:800,c:"#005ea3"})+T(cx,36,"by the system from the surroundings",{fs:12,w:600,c:"#5f6b72"}); }
   return s+`</svg>`; };
 /* detailed energy bars: axis, totals, and a bracket for the heat */
 R.energyBars=(o)=>{ const W=o.W||320, H=o.H||270, base=H-46, k=o.k||1.3, bw=84, xs=[W*.36,W*.76], top=30;
-  const col={pe:"#F28C28",heat:"#E00000"}; let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="${o.label||"energy bar graph"}"><rect width="${W}" height="${H}" fill="#fff"/>`;
+  const col={pe:AS.EN.PE,heat:AS.EN.HEAT}; let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="${o.label||"energy bar graph"}"><rect width="${W}" height="${H}" fill="#fff"/>`;
   s+=`<path d="M42 ${base}V${top}" stroke="#1b2328" stroke-width="2"/><path d="M42 ${top-6}l-5 9h10z" fill="#1b2328"/><path d="M42 ${base}H${W-10}" stroke="#1b2328" stroke-width="2"/>`+T(16,(base+top)/2,"Energy",{fs:12.5,w:800,a:"middle"}).replace("<text ",`<text transform="rotate(-90 16 ${(base+top)/2})" `);
   const tops=[]; [o.before,o.after].forEach((stack,j)=>{ let y=base; stack.forEach(seg=>{ const h=seg.v*k; y-=h; s+=`<rect x="${xs[j]-bw/2}" y="${y.toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" fill="${col[seg.kind]}" opacity="${seg.kind==="pe"?.85:.9}" stroke="#fff" stroke-width="2"/>`+(h>30?T(xs[j],y+h/2-2,seg.lab,{fs:11,w:800,c:"#fff"})+T(xs[j],y+h/2+12,seg.v+" units",{fs:10.5,w:700,c:"#fff"}):h>16?T(xs[j],y+h/2+4,seg.lab,{fs:11,w:800,c:"#fff"}):""); }); tops.push(y);
     s+=T(xs[j],base+17,j?"After":"Before",{fs:13,w:800})+T(xs[j],base+32,j?"(products)":"(reactants)",{fs:11.5,w:600,c:"#5f6b72"}); });
@@ -7468,7 +7468,7 @@ R.energyBars=(o)=>{ const W=o.W||320, H=o.H||270, base=H-46, k=o.k||1.3, bw=84, 
   /* bracket next to the heat segment */
   [o.before,o.after].forEach((stack,j)=>{ let y=base; stack.forEach(seg=>{ const h=seg.v*k; y-=h; if(seg.kind!=="heat") return; const x=j?xs[j]+bw/2+5:xs[j]-bw/2-5, d=j?6:-6; s+=`<path d="M${x} ${y+1}h${d}V${y+h-1}h${-d}" fill="none" stroke="#E00000" stroke-width="1.8"/>`; }); });
   return s+`</svg>`; };
-R.energyKey=()=>`<div class="en-key"><span><i style="background:#F28C28"></i>chemical potential energy (stored in the bonds of the substances)</span><span><i style="background:#E00000"></i>heat (and light)</span></div>`;
+R.energyKey=()=>`<div class="en-key"><span><i style="background:#2E75D6"></i>chemical potential energy (stored in the bonds of the substances)</span><span><i style="background:#FFC000"></i>heat (and light)</span></div>`;
 })();
 
 /* ================= Which way does it flow? (round 6): drag arrows; every situation has a chemical equation ================= */
@@ -9591,7 +9591,7 @@ T.coil=(x1,x2,y,o={})=>{ const n=o.n||7, b=o.b||22, lead=8, xs=x1+lead, xe=x2-le
   for(let i=0;i<=N;i++){ const t=i/N*n*2*Math.PI, x=xs+L*i/N+a*(Math.cos(t)-1)*(i&&i<N?1:0), yy=y-b*Math.sin(t); p+=`L${x.toFixed(1)} ${yy.toFixed(1)}`; }
   p+=`L${x2} ${y}`; return `<path d="${p}" fill="none" stroke="${o.c||"#3d4a52"}" stroke-width="${o.sw||3}" stroke-linejoin="round"/>`; };
 T.figSpring=(far)=>{ const d=far?190:90, x1=260-d/2, x2=260+d/2;
-  return T.svg(520,150,`${T.coil(x1+22,x2-22,70,{b:18,n:far?8:4,sw:2.6})}${T.ball(x1,70,22,"#2E75D6")}${T.ball(x2,70,22,"#2E75D6")}${T.t(260,130,far?"Farther apart: more potential energy":"Closer together: less potential energy",{fs:15,c:far?"#E00000":"#2E75D6"})}`,far?"Particles pulled apart on a stretched spring":"Particles close together on a relaxed spring"); };
+  return T.svg(520,150,`${T.coil(x1+22,x2-22,70,{b:18,n:far?8:4,sw:2.6})}${T.ball(x1,70,22,"#2E75D6")}${T.ball(x2,70,22,"#2E75D6")}${T.t(260,130,far?"Farther apart: more potential energy":"Closer together: less potential energy",{fs:15,c:INK})}`,far?"Particles pulled apart on a stretched spring":"Particles close together on a relaxed spring"); };
 /* the calorimeter with labels (as on the slides) */
 T.figCalorimeter=()=>{ let s=`<rect x="150" y="70" width="190" height="200" fill="#fff" stroke="${INK}" stroke-width="10"/><rect x="160" y="140" width="170" height="125" fill="#9fd3f2"/><rect x="140" y="58" width="210" height="14" fill="#5f6b72" stroke="${INK}" stroke-width="2"/><rect x="232" y="40" width="40" height="18" fill="#5f6b72" stroke="${INK}" stroke-width="2"/>`;
   s+=`<rect x="196" y="20" width="16" height="170" rx="8" fill="#f6fbfd" stroke="${INK}" stroke-width="2"/><circle cx="204" cy="196" r="15" fill="#e23b3b" stroke="${INK}" stroke-width="2"/><rect x="200" y="120" width="8" height="70" fill="#e23b3b"/>`;
@@ -9899,7 +9899,7 @@ T.CoasterGame=function(host){ const W=680,H=360, g=9.8, LEN=60;
     const cx=px(x), cy=py(hx(x)), ang=Math.atan2(py(hx(Math.min(1,x+.01)))-py(hx(Math.max(0,x-.01))),px(Math.min(1,x+.01))-px(Math.max(0,x-.01)));
     c.save(); c.translate(cx,cy); c.rotate(ang); c.fillStyle="#E00000"; c.strokeStyle=INK; c.lineWidth=2; c.fillRect(-22,-34,44,24); c.strokeRect(-22,-34,44,24); [-12,12].forEach(w=>{ c.beginPath(); c.arc(w,-8,7,0,7); c.fillStyle="#5f6b72"; c.fill(); c.stroke(); }); c.restore();
     if(!run&&x<=.3) T.label(c,cx+30,cy-40,"⟵ drag ⟶",{fs:12,c:"#5f6b72",a:"start"});
-    const max=g*30, bars=[["Potential energy",pe,"#2E75D6"],["Kinetic energy",run?Math.max(0,ke):0,"#E00000"]]; if(fr.checked) bars.push(["Heat",heat,"#F28C28"]); bars.push(["Total",run||heat>0?E:pe,"#6a2c9a"]);
+    const max=g*30, bars=[["Potential energy",pe,"#2E75D6"],["Kinetic energy",run?Math.max(0,ke):0,"#E00000"]]; if(fr.checked) bars.push(["Heat released",heat,AS.EN.HEAT]); bars.push(["Total",run||heat>0?E:pe,AS.EN.TOTAL]);
     $('[data-r="bars"]').innerHTML=bars.map(([nm,val,col])=>`<div><div class="t7-bar"><i style="height:${Math.max(1,Math.min(100,val/max*100)).toFixed(1)}%;background:${col}"></i></div><b>${nm}</b></div>`).join(""); });
   reset(); quiz(); };
 })();
@@ -9909,7 +9909,7 @@ T.CoasterGame=function(host){ const W=680,H=360, g=9.8, LEN=60;
 /* animated heat arrows on a canvas around a box: into the box (endothermic) or out of it (exothermic) */
 T.heatFlow=(c,x,y,w,h,into,t)=>{ const ph=(t*.8)%1, L=46, off=into? 52-ph*30 : 8+ph*30; c.save(); c.globalAlpha=Math.min(1,(into?ph:1-ph)*2.4);
   [[x-off-L,y+h*.3,1],[x-off-L,y+h*.7,1]].forEach(([ax,ay])=>{ if(into) T.blockArrow(c,ax,ay-13,L,26,"","#F2B705",1); else T.blockArrow(c,x-off-L,ay-13,L,26,"","#F2B705",-1); });
-  [[x+w+off,y+h*.3],[x+w+off,y+h*.7]].forEach(([ax,ay])=>{ if(into) T.blockArrow(c,ax,ay-13,L,26,"","#F2B705",-1); else T.blockArrow(c,x+w+off-0,ay-13,L,26,"","#F2B705",1); });
+  [[x+w+off,y+h*.3],[x+w+off,y+h*.7]].forEach(([ax,ay])=>{ if(into) T.blockArrow(c,ax,ay-13,L,26,"",AS.EN.HEAT,-1); else T.blockArrow(c,x+w+off-0,ay-13,L,26,"",AS.EN.HEAT,1); });
   c.restore(); T.label(c,x+w/2,y+h+26,into?"Heat absorbed: heat flows INTO the substance":"Heat released: heat flows OUT of the substance",{fs:14,c:into?R:B}); };
 
 /* the six changes on a triangle: solid (bottom left), liquid (bottom right), gas (top). Endothermic arrows inside, exothermic outside. */
@@ -10226,7 +10226,7 @@ T.u1imf=()=>{ const bl=(x1,y1,x2,y2,n=1)=>{ let o=""; const d=Math.hypot(x2-x1,y
 /* a phase change shown with two particle boxes, an arrow and heat flowing in or out */
 T.figChange=(a,b,endo,name,eq)=>{ const W=560,H=270; const inner=p=>pbox(p,150,130,11).replace(/^<svg[^>]*>|<\/svg>$/g,"");
   let s=`<g transform="translate(20 50)">${inner(a)}</g><g transform="translate(390 50)">${inner(b)}</g>`+T.arrow(186,105,374,105,INK,4,14)+TT(280,90,name,{fs:19,c:endo?R:B});
-  s+= endo? T.arrow(280,190,280,124,R,6,16)+TT(280,212,"Heat absorbed",{fs:14,c:R}) : T.arrow(280,124,280,190,B,6,16)+TT(280,212,"Heat released",{fs:14,c:B});
+  s+= (endo? AS.EN.heat(280,158,0,46) : AS.EN.heat(280,158,180,46))+TT(280,212,endo?"Heat absorbed":"Heat released",{fs:14,c:INK});
   s+=TT(95,40,{s:"Solid",l:"Liquid",g:"Gas"}[a],{fs:16,c:COL[a]})+TT(465,40,{s:"Solid",l:"Liquid",g:"Gas"}[b],{fs:16,c:COL[b]})+TT(280,248,eq,{fs:17,fw:600});
   return T.svg(W,H,s,`${name}: ${{s:"solid",l:"liquid",g:"gas"}[a]} changes to ${{s:"solid",l:"liquid",g:"gas"}[b]}; heat is ${endo?"absorbed":"released"}`); };
 
@@ -10380,7 +10380,7 @@ T.figBoilEvap=()=>{ const beaker=(x,boil)=>{ let s=`<path d="M${x} 80v150q0 6 6 
 T.figTempBox=(hot)=>{ const pts=[[70,60],[160,52],[240,76],[110,120],[200,138],[60,170],[250,168],[150,186]]; const dirs=[[1,.2],[-.6,.8],[-1,.1],[.7,-.7],[-.2,-1],[.9,.4],[.85,-.5],[.3,.95]];
   let s=`<rect x="20" y="24" width="270" height="190" fill="#fff" stroke="${INK}" stroke-width="2.5"/>`;
   pts.forEach(([x,y],i)=>{ let [dx,dy]=dirs[i]; const n=Math.hypot(dx,dy); dx/=n; dy/=n; const L=hot?26:9; { const ex=x-dx*(14+L), ey=y-dy*(14+L), m=8; if(ex<20+m||ex>290-m||ey<24+m||ey>214-m){ dx=-dx; dy=-dy; } } for(let k=0;k<(hot?3:1);k++){ const o=hot?(k-1)*6:0; s+=`<line x1="${(x-dx*14-dy*o).toFixed(1)}" y1="${(y-dy*14+dx*o).toFixed(1)}" x2="${(x-dx*(14+L)-dy*o).toFixed(1)}" y2="${(y-dy*(14+L)+dx*o).toFixed(1)}" stroke="${INK}" stroke-width="1.8"/>`; } s+=T.ball(x,y,11,hot?"#E00000":"#2E75D6"); });
-  s+=`<g transform="translate(300 24)">${U.thermo(22,4,150,18,16,hot?.85:.25,"#e23b3b",2.5)}</g>`+TT(155,240,hot?"High temperature: fast-moving particles":"Low temperature: slow-moving particles",{fs:13.5,c:hot?R:B});
+  s+=`<g transform="translate(300 24)">${U.thermo(22,4,150,18,16,hot?.85:.25,"#e23b3b",2.5)}</g>`+TT(155,240,hot?"High temperature: fast-moving particles":"Low temperature: slow-moving particles",{fs:13.5,c:INK});
   return T.svg(350,252,s,hot?"High temperature: particles move fast and have high average kinetic energy":"Low temperature: particles move slowly and have low average kinetic energy"); };
 
 /* system and surroundings: heat flows in (endothermic) or out (exothermic) across the system's boundary */
@@ -10642,7 +10642,7 @@ T.figPacks=()=>{ const U1=A.U1;
   [[176,166],[190,174],[204,162],[218,178],[232,168],[184,190],[200,186],[216,194],[238,190],[226,160]].forEach(([x,y])=>s+=`<rect x="${x}" y="${y}" width="7" height="7" fill="#fff" stroke="${INK}" stroke-width="1" transform="rotate(25 ${x} ${y})"/>`);
   
   s+=`<g transform="translate(280 130)">${U1.thermo(20,0,110,14,12,.12,"#2E75D6",2)}</g>`+TT(318,248,"≈ 2 °C",{fs:14,c:B,a:"start"});
-  [0,1,2].forEach(k=>{ const y=96+k*46; s+=T.arrow(-2+0,y,34,y,R,4,11); });
+  [0,1,2].forEach(k=>{ const y=96+k*46; s+=AS.EN.heat(16,y,90,30); });
   /* hot pack: iron powder rusting with air that enters through tiny holes */
   const hx=420; s+=pouch(hx,"#f8d6b8","#e7a875","HAND WARMER","Open the package to start");
   s+=`<rect x="${hx+24}" y="134" width="194" height="70" rx="10" fill="#fff" stroke="${INK}" stroke-width="1.5" stroke-dasharray="5 4"/>`+TT(hx+121,152,"iron powder",{fs:11,c:"#5f6b72"});
@@ -10650,7 +10650,7 @@ T.figPacks=()=>{ const U1=A.U1;
   
   [0,1,2,3,4,5].forEach(k=>s+=`<circle cx="${hx+40+k*32}" cy="${74}" r="2.2" fill="#fff" stroke="${INK}" stroke-width="1"/>`)
   s+=`<g transform="translate(${hx+300} 130)">${U1.thermo(20,0,110,14,12,.78,"#e23b3b",2)}</g>`+TT(hx+338,248,"≈ 55 °C",{fs:14,c:R,a:"start"});
-  [0,1,2].forEach(k=>{ const y=96+k*46; s+=T.arrow(hx+250,y,hx+290,y,R,4,11); });
+  [0,1,2].forEach(k=>{ const y=96+k*46; s+=AS.EN.heat(hx+270,y,90,30); });
   s+=TT(160,30,"Cold pack: heat flows IN",{fs:16,c:B})+TT(hx+121,30,"Hand warmer: heat flows OUT",{fs:16,c:R});
   s+=TT(160,292,"NH₄NO₃(s) + 25.69 kJ → NH₄⁺(aq) + NO₃⁻(aq)",{fs:13})+TT(160,312,"Endothermic: ΔH = +25.69 kJ",{fs:14,c:B});
   s+=TT(hx+121,292,"4Fe(s) + 3O₂(g) → 2Fe₂O₃(s) + 1648 kJ",{fs:13})+TT(hx+121,312,"Exothermic: ΔH = −1648 kJ",{fs:14,c:R});
@@ -12663,7 +12663,7 @@ A.TextDrag=function(o){ const cards=new Map(); let armed=null; const root=o.root
 (function(){ const A=window.AS, T=A&&A.U7; if(!T) return; const K=A.U10=A.U10||{};
 const INK="#1b2328", GRAY="#5f6b72";
 /* ---------- molecules with bond lines ---------- */
-A.ACOL=Object.assign({H:"#2E75D6",O:"#E00000",C:"#00B050",N:"#7030A0",Cl:"#F28C28",S:"#FFD200",I:"#6b3fa0",F:"#9ACD32",Br:"#8B2500",A:"#E00000",B:"#2E75D6"},A.ACOL||{});
+A.ACOL=Object.assign({H:"#2E75D6",O:"#E00000",C:"#00B050",N:"#7030A0",Cl:"#F28C28",S:"#FFD200",I:"#6b3fa0",F:"#19D3E6",Br:"#7B3F00",A:"#E00000",B:"#2E75D6"},A.ACOL||{});
 A.ARAD={H:4.6,C:6.6,N:6.6,O:6.6,Cl:7.6,S:7.6,I:8.4,F:6,Br:8,A:6.6,B:6.6};
 /* geometry in px at scale 1: atoms [element, x, y], bonds [i, j, order] */
 A.MOLS=Object.assign({
@@ -13123,7 +13123,7 @@ const KF=1.86, KB=0.512; /* water: °C·kg/mol (CRC Handbook) */
 const SOL={sugar:{n:"Sugar (C<sub>12</sub>H<sub>22</sub>O<sub>11</sub>)",i:1,parts:[["sug",1]]},nacl:{n:"Sodium chloride (NaCl)",i:2,parts:[["na",1],["cl",1]]},cacl2:{n:"Calcium chloride (CaCl<sub>2</sub>)",i:3,parts:[["ca",1],["cl",2]]}};
 const PSTY={sug:{r:10,col:"#00B050",lab:""},na:{r:6.5,col:"#A98BDB",lab:"+"},ca:{r:7.5,col:"#9aa3a8",lab:"2+"},cl:{r:9,col:"#F28C28",lab:"−"}};
 function ionDot(c,k,x,y){ const p=PSTY[k]; if(k==="sug"){ c.beginPath(); for(let j=0;j<6;j++){ const a=j*Math.PI/3; c[j?"lineTo":"moveTo"](x+Math.cos(a)*p.r,y+Math.sin(a)*p.r); } c.closePath(); c.fillStyle=p.col; c.fill(); c.strokeStyle=INK; c.lineWidth=1.3; c.stroke(); return; }
-  c.beginPath(); c.arc(x,y,p.r,0,7); c.fillStyle=p.col; c.fill(); c.strokeStyle=INK; c.lineWidth=1.2; c.stroke(); c.fillStyle=INK; c.font=`800 ${p.r>8?10:9}px Inter,Arial`; c.textAlign="center"; c.fillText(p.lab,x,y+3.5); c.textAlign="left"; }
+  c.beginPath(); c.arc(x,y,p.r,0,7); c.fillStyle=p.col; c.fill(); c.strokeStyle=INK; c.lineWidth=1.2; c.stroke(); c.font=`800 ${p.r>8?10:9}px Inter,Arial`; c.textAlign="center"; c.lineJoin="round"; c.lineWidth=(p.r>8?10:9)*.2; c.strokeStyle="#1b2328"; c.strokeText(p.lab,x,y+3.5); c.fillStyle="#fff"; c.fillText(p.lab,x,y+3.5); c.textAlign="left"; }
 
 /* ---------- colligative properties ---------- */
 Z.Colligative=function(host){ let kind="nacl", m=0, Tenv=2, win="fp", frame=0, raf=0, last=0, solid=0, boil=0, P=[], rnd=T.rng(41);
@@ -13238,7 +13238,7 @@ Z.IonsGame=function(host){ const g=A.Game(host,{how:"Step 1: drag the particles 
 /* Nov 14: Unit 14 Organic Molecule Generator: place atoms on a grid, set bond orders, and the generator fills in hydrogen atoms,
    draws the structural formula and gives the molecular formula (and a name for unbranched chains). Challenge mode checks targets. */
 (function(){ const A=window.AS, T=A&&A.U7; if(!T||!A.U14) return; const OR=A.U14, INK="#1b2328", GRAY="#5f6b72";
-const VAL={C:4,N:3,O:2,F:1,Cl:1,Br:1,I:1}, COL={C:"#00B050",H:"#2E75D6",O:"#E00000",N:"#7030A0",F:"#9ACD32",Cl:"#F28C28",Br:"#8B2500",I:"#6b3fa0"};
+const VAL={C:4,N:3,O:2,F:1,Cl:1,Br:1,I:1}, COL={C:"#00B050",H:"#2E75D6",O:"#E00000",N:"#7030A0",F:"#19D3E6",Cl:"#F28C28",Br:"#7B3F00",I:"#6b3fa0"};
 const HAL={F:"fluoro",Cl:"chloro",Br:"bromo",I:"iodo"};
 const sub=s=>s.replace(/(\d+)/g,"<sub>$1</sub>");
 OR.CHAL=[["methane","CH4"],["ethane","C2H6"],["propane","C3H8"],["butane","C4H10"],["ethene","C2H4"],["propene","C3H6"],["1-butene","C4H8"],["2-butene","C4H8"],["ethyne","C2H2"],["2-pentyne","C5H8"],["methanol","CH4O"],["1-propanol","C3H8O"],["2-propanol","C3H8O"],["chloromethane","CH3Cl"],["2-bromobutane","C4H9Br"],["an isomer of butane (C4H10) that is not butane","C4H10",(nm)=>nm!=="butane"],["an isomer of C5H12 with a branch","C5H12",(nm)=>nm!=="pentane"]];
@@ -19203,7 +19203,7 @@ A.figBoxes=()=>{run();addBoxes();}; window.addEventListener("load",()=>{ A.figBo
 const F='font-family="InterSupSub,Inter,Arial,sans-serif"';
 const C={blue:"#2E75D6",red:"#E00000",green:"#00B050",purple:"#7030A0",orange:"#F28C28",teal:"#40BAD2",tealD:"#1f8fa8",yellow:"#FFD200",gray:"#8a949a",ink:"#1b2328",
   metal:"#f6c3cc",non:"#bfe3f5",mtd:"#d9ec9f"};
-const ATC={H:"#2E75D6",O:"#E00000",C:"#00B050",N:"#7030A0",S:"#FFD200",Cl:"#F28C28",F:"#9EE6E6",Na:"#A98BDB",K:"#B7B7B7",Pb:"#6d7b85",I:"#4B2A7A",Al:"#c9c9c9",Mg:"#c9c9c9"};
+const ATC={H:"#2E75D6",O:"#E00000",C:"#00B050",N:"#7030A0",S:"#FFD200",Cl:"#F28C28",F:"#19D3E6",Na:"#A98BDB",K:"#B7B7B7",Pb:"#6d7b85",I:"#4B2A7A",Al:"#c9c9c9",Mg:"#c9c9c9"};
 const DARK=new Set(["H","O","C","N","I","Pb"]);
 const svg=(W,H,body,alt)=>`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="${alt.replace(/"/g,"&quot;")}" ${F}><rect width="${W}" height="${H}" fill="#fff"/>${body}</svg>`;
 const T=(x,y,s,o={})=>{ const m=window.AS&&AS.U7&&AS.U7.isMath&&AS.U7.isMath(s); return `<text x="${x}" y="${y}" font-size="${(o.s||14)*(m?1.12:1)}" font-weight="${m?400:(o.w||500)}" fill="${o.c||C.ink}" text-anchor="${o.a||"middle"}"${m?' style="font-family:var(--f-math);font-style:italic"':o.it?' font-style="italic"':""}>${s}</text>`; };
@@ -21547,7 +21547,7 @@ X.HeatFlow=function(host){ let P=null, order=[], k=0, st=0, raf=0;
   function next(){ cancelAnimationFrame(raf); g.fresh(); g.msg(""); if(k>=order.length){ order=A.shuffle(HEAT.map((_,i)=>i)); k=0; } P=HEAT[order[k++]]; st=0; draw(0); }
   function pic(u){ const out=P[3]==="out"; let s=`<rect x="20" y="30" width="520" height="190" rx="16" fill="#f3f7fa" stroke="#c8d3d9" stroke-dasharray="6 4"/><text x="34" y="52" font-size="13" font-weight="700" fill="#5f6b72">SURROUNDINGS: ${P[2]}</text>`;
     s+=`<rect x="200" y="80" width="160" height="110" rx="14" fill="${st>=2?(out?"#fde3d3":"#dbe9f7"):"#fff"}" stroke="${INK}" stroke-width="2"/><text x="280" y="128" font-size="13" text-anchor="middle" font-weight="700">SYSTEM</text><text x="280" y="148" font-size="12" text-anchor="middle">${P[1]}</text>`;
-    if(st>=2){ for(let i=0;i<6;i++){ const ang=i/6*Math.PI*2, r0=out?70:150, r1=out?150:70, r=r0+(r1-r0)*((u+i/6)%1); const x=280+Math.cos(ang)*r*1.3, y=135+Math.sin(ang)*r*.55; s+=`<text x="${x}" y="${y}" font-size="20" text-anchor="middle" fill="#e67e22" opacity=".85">♨</text>`; } }
+    if(st>=2){ for(let i=0;i<6;i++){ const ang=i/6*Math.PI*2, r0=out?70:150, r1=out?150:70, r=r0+(r1-r0)*((u+i/6)%1); const x=280+Math.cos(ang)*r*1.3, y=135+Math.sin(ang)*r*.55; s+=`<text x="${x}" y="${y}" font-size="20" text-anchor="middle" fill="#FFC000" stroke="#1b2328" stroke-width=".6" opacity=".95">♨</text>`; } }
     const tl=st>=2?(out?Math.min(1,u*1.5):Math.max(-1,-u*1.5)):0; s+=`<rect x="480" y="70" width="14" height="120" rx="7" fill="#fff" stroke="${INK}"/><circle cx="487" cy="196" r="11" fill="#E00000" stroke="${INK}"/><rect x="483" y="${130-tl*45}" width="8" height="${66+tl*45}" fill="#E00000"/><text x="487" y="62" font-size="11" text-anchor="middle">${st>=2?(out?"warmer":"colder"):"thermometer"}</text>`;
     return T.svg(560,240,s,"System and surroundings with heat flow"); }
   function draw(u){ g.stage.innerHTML=`<div class="qp"><small>Situation</small><div class="qp-t" style="font-size:17px">${P[0]}</div></div><div data-r="pic">${pic(u)}</div><div data-r="q"></div>`; ask(); }
@@ -24648,6 +24648,31 @@ CR.ModelFit=function(host,list){ const R=list||ROUNDS; let i=0,pick=null,tries=0
   load(); };
 })();
 
+/* energy-kit.js: the one way to draw heat, kinetic energy (KE) and potential energy (PE).
+   Rule: Standing Decisions, "Showing heat, KE and PE" (Forrest, Dec 25, 2026). Adds AS.EN. Load it before any module that draws energy.
+   Every function returns SVG text. Sizes are in the drawing's own units. */
+(function(){
+"use strict";
+const A=window.AS=window.AS||{}, N=A.EN={KE:"#E00000",PE:"#2E75D6",HEAT:"#FFC000",TOTAL:"#5f6b72",INK:"#1b2328",START:"#7b878d"};
+const f=v=>(+v).toFixed(1), rect=(x,y,z,a)=>`<rect x="${f(x+z*.04)}" y="${f(y+z*.04)}" width="${f(z*.92)}" height="${f(z*.92)}" rx="${f(z*.15)}" ${a}/>`;
+/* one block of kinetic energy: solid red. x, y = top left corner, z = size */
+N.ke=(x,y,z=17)=>rect(x,y,z,`fill="${N.KE}" stroke="${N.INK}" stroke-width="1.3"`);
+/* one block of potential energy: plain solid blue */
+N.pe=(x,y,z=17)=>rect(x,y,z,`fill="${N.PE}" stroke="${N.INK}" stroke-width="1.3"`);
+/* where a block was at the start: dashed outline */
+N.start=(x,y,z=17)=>rect(x,y,z,`fill="none" stroke="${N.START}" stroke-width="1.3" stroke-dasharray="3 2"`);
+/* one block's worth of heat being transferred: gold arrow centered on x, y. deg: 0 up, 90 right, 180 down, 270 left. z = length */
+N.heat=(x,y,deg=0,z=27)=>`<path transform="translate(${f(x)} ${f(y)}) rotate(${f(deg)}) scale(${(z/27).toFixed(3)})" d="M0-14L12-1H6V13H-6V-1H-12Z" fill="${N.HEAT}" stroke="${N.INK}" stroke-width="1.5" stroke-linejoin="round"/>`;
+/* n blocks in rows of per; kind "ke" | "pe"; from = starting number, so lost blocks show as dashed outlines */
+N.row=(kind,n,x,y,o={})=>{ const z=o.z||17, per=o.per||10, s=z*1.09; return Array.from({length:Math.max(n,o.from||0)},(_,i)=>N[i<n?kind:"start"](x+(i%per)*s,y+Math.floor(i/per)*s,z)).join(""); };
+/* the same look for bars made with CSS (.t7-bar i): N.css.ke, N.css.pe, N.css.heat, N.css.total */
+N.css={ke:N.KE,pe:N.PE,heat:N.HEAT,total:N.TOTAL};
+/* SVG bars: fill with N.KE, N.PE, N.HEAT or N.TOTAL. N.defs stays only so that older callers still work: a plain blue fill, url(#id) */
+N.defs=(id="en-pe")=>`<defs><linearGradient id="${id}"><stop stop-color="${N.PE}"/></linearGradient></defs>`;
+/* key: a small drawing with all three names; parts picks which to show */
+N.key=(parts=["heat","ke","pe"])=>{ const L={heat:["Heat",70],ke:["Kinetic energy (KE)",178],pe:["Potential energy (PE)",186]}; let x=0; const g=parts.map(p=>{ const h=(p==="heat"?N.heat(x+14,15,0,24):N[p](x+4,6,18))+`<text x="${x+30}" y="20" font-family="Inter,Arial" font-size="14" font-weight="700" fill="${N.INK}">${L[p][0]}</text>`; x+=L[p][1]+14; return h; }).join(""); return `<svg viewBox="0 0 ${x} 30" width="${x}" style="max-width:100%;height:auto" role="img" aria-label="Key: ${parts.map(p=>({heat:"gold arrow, heat",ke:"solid red block, kinetic energy",pe:"solid blue block, potential energy"})[p]).join("; ")}">${g}</svg>`; };
+})();
+
 /* c9a_pte.js (Dec 12): Predict, Then Explain on the site. Step 1 choose a prediction (and say why, ungraded),
    step 2 see the real result, step 3 explain it (checked by PTEKit in the browser; nothing is sent anywhere). */
 (function(){
@@ -27665,7 +27690,7 @@ const VAL={C:4,N:3,O:2,H:1,F:1,Cl:1,Br:1,I:1};
 const HALO={F:"fluoro",Cl:"chloro",Br:"bromo",I:"iodo"};
 O.PRE=["","meth","eth","prop","but","pent","hex","hept","oct","non","dec"];
 O.MULT=["","","di","tri","tetra","penta","hexa"];
-O.COL={C:"#00B050",H:"#2E75D6",O:"#E00000",N:"#7030A0",Cl:"#F28C28",F:"#9BC53D",Br:"#A0522D",I:"#6B3FA0"};
+O.COL={C:"#00B050",H:"#2E75D6",O:"#E00000",N:"#7030A0",Cl:"#F28C28",F:"#19D3E6",Br:"#7B3F00",I:"#6B3FA0"};
 
 /* ---------- parse ---------- */
 O.parse=function(smi){ const atoms=[], bonds=[]; let i=0, prev=-1, bo=1; const stack=[], ring={};
@@ -29746,7 +29771,7 @@ S.labDur=su=>su==="sugar"?10.5:10;
    PEBuild (drag the products line to build a simplified PE diagram), Wells (bond energy vs potential energy). */
 (function(){ const A=window.AS; if(!A) return;
 const BM=A.BM={}; const INK="#1b2328", GRAY="#5f6b72", B="#005ea3", R="#c40000", TEAL="#1F8FA8";
-const EC={H:"#2E75D6",Cl:"#F28C28",N:"#7030A0",O:"#E00000",C:"#00B050",F:"#7AB800"};
+const EC={H:"#2E75D6",Cl:"#F28C28",N:"#7030A0",O:"#E00000",C:"#00B050",F:"#19D3E6"};
 const RAD={H:13,C:17,N:17,O:17,F:16,Cl:19};
 const SUB=s=>s.replace(/(\d)/g,d=>"₀₁₂₃₄₅₆₇₈₉"[d]);
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
@@ -33104,22 +33129,28 @@ const old=A.U3&&A.U3.addSources; if(old) A.U3.addSources=slug=>{ const L={"k-ana
 })();
 
 /* c9zv_simkit.js (Dec 25): shared base for the new particle simulations (c9zw_vacuum, c9zx_heat and later). Load before them.
-   A.SIMK: colors, small drawing helpers (molecules, energy squares, clickable parts), collisions without overlap, and a reader for typed predictions.
+   A.SIMK: colors, small drawing helpers (molecules, clickable parts), collisions without overlap, and a reader for typed predictions.
    A.SIMQ: the prediction box (submit, compare with the evidence, revise) and the written explanation box.
    The site has no graders, so students compare written answers with a sample answer. Original code. */
 (function(){
 "use strict";
 const A=window.AS; if(!A||!A.U7) return;
 const T=A.U7, K=A.SIMK={};
-Object.assign(K,{INK:"#1b2328",GRAY:"#5f6b72",RED:"#E00000",BLUE:"#0070C0",KE:"#f08c00",TEAL:"#1f8fa8",EL:{H:"#2E75D6",O:"#E00000",N:"#7030A0",C:"#00B050",Cl:"#F28C28",Ca:"#c2255c"}});
+Object.assign(K,{INK:"#1b2328",GRAY:"#5f6b72",RED:"#E00000",BLUE:"#0070C0",TEAL:"#1f8fa8",EL:{H:"#2E75D6",O:"#E00000",N:"#7030A0",C:"#00B050",Cl:"#F28C28",Ca:"#c2255c"}});
 const {INK,EL}=K; const clamp=K.clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), f1=K.f1=v=>(+v).toFixed(1);
 K.n0=v=>String(Math.round(v)).replace(/^-0$/,"0").replace(/^-/,"−");
 K.tx=(x,y,t,o={})=>T.t(x,y,t,Object.assign({fs:14.5,w:700,c:INK},o));
 K.ease=k=>k*k*(3-2*k);
-/* one square of energy; on=false draws only its outline */
-K.sq=(x,y,on,z=16)=>`<rect x="${f1(x+.8)}" y="${f1(y+.8)}" width="${z-1.6}" height="${z-1.6}" rx="2.5" fill="${on?K.KE:"#fff"}" stroke="${on?"#b35f00":"#c9bba4"}" stroke-width="1.3"${on?"":' stroke-dasharray="2.6 2"'}/>`;
+/* energy is drawn with AS.EN from energy-kit.js: heat = gold arrow, KE = red block, PE = blue block */
 /* atoms and molecules as SVG text. A molecule is {atoms:[[element,x,y,r]], bonds:[[i,j,order]]} around its center, before it is turned by a (radians) and scaled by s */
-K.atom=(x,y,r,el)=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${EL[el]}" stroke="${INK}"/><text x="${f1(x)}" y="${f1(y+r*.37)}" font-size="${f1(r*(el.length>1?.95:1.08))}" font-weight="800" fill="#fff" text-anchor="middle" font-family="Inter,Arial">${el}</text>`;
+/* Letters on anything that moves are drawn as shapes, not as text. A browser moves text in whole-pixel steps, so a text letter shakes inside a circle that moves smoothly.
+   K.GL: letter: [width, outline] on a 1000-unit grid, from the Inter font (SIL Open Font License). K.glyph(text,x,y,{fs,c,a}): y = baseline, a = "start" or middle. */
+K.GL={"H":[749,"M57 0H229V-301H520V0H691V-728H520V-442H229V-728H57Z"],"O":[773,"M387 10C582 10 732 -124 732 -363C732 -604 582 -737 387 -737C191 -737 40 -604 40 -363C40 -125 191 10 387 10ZM387 -142C281 -142 216 -220 216 -363C216 -507 281 -586 387 -586C492 -586 557 -508 557 -363C557 -220 492 -142 387 -142Z"],"C":[744,"M384 10C582 10 693 -127 706 -257H532C520 -186 466 -142 388 -142C283 -142 216 -217 216 -363C216 -504 282 -586 389 -586C467 -586 520 -542 531 -471H706C686 -640 557 -737 384 -737C190 -737 40 -604 40 -363C40 -125 188 10 384 10Z"],"N":[766,"M57 0H233V-301C233 -347 229 -426 223 -513C263 -426 290 -371 333 -301L519 0H709V-728H532V-418C532 -367 538 -284 542 -211C512 -290 481 -345 449 -399L246 -728H57Z"],"l":[283,"M227 -728H56V0H227Z"],"a":[588,"M209 10C285 10 337 -21 367 -77H372V0H532V-371C532 -488 425 -553 289 -553C152 -553 66 -489 45 -396L199 -375C208 -410 240 -432 288 -432C334 -432 362 -410 362 -373V-371C362 -337 325 -330 232 -322C122 -313 29 -272 29 -151C29 -43 104 10 209 10ZM261 -103C220 -103 190 -123 190 -159C190 -195 219 -217 269 -224C301 -229 344 -236 363 -247V-194C363 -141 318 -103 261 -103Z"],"δ":[614,"M307 12C469 12 579 -83 579 -247C579 -405 478 -478 395 -494C294 -512 259 -529 259 -558C259 -582 284 -596 398 -596H469V-728H413C188 -728 92 -671 92 -589C92 -513 178 -493 285 -474C135 -468 35 -403 35 -247C35 -83 145 12 307 12ZM307 -123C249 -123 207 -161 207 -247C207 -334 249 -375 307 -375C365 -375 407 -334 407 -247C407 -161 365 -123 307 -123Z"],"+":[686,"M272 -36H413V-226H599V-360H413V-549H272V-360H87V-226H272Z"],"−":[686,"M598 -363H88V-222H598Z"],"₂":[467,"M55 152H419V53H229V49L255 33C399 -37 411 -88 411 -134C411 -210 341 -261 224 -261C117 -261 44 -210 44 -126H164C164 -153 188 -166 224 -166C260 -166 288 -150 288 -121C288 -100 271 -86 232 -60L55 62Z"],"₃":[482,"M238 157C354 157 437 106 437 32C437 -17 400 -48 319 -56V-60C376 -63 417 -94 417 -137C417 -208 344 -261 239 -261C137 -261 55 -209 55 -132H175C175 -150 201 -163 237 -163C273 -163 295 -150 295 -127C295 -104 271 -88 238 -88H180V-21H238C276 -21 301 -4 301 20C301 43 276 58 238 58C200 58 174 44 174 24H45C46 102 138 157 238 157Z"],"²":[467,"M55 -434H419V-533H229V-537L255 -553C399 -623 411 -674 411 -720C411 -796 341 -847 224 -847C117 -847 44 -796 44 -712H164C164 -739 188 -752 224 -752C260 -752 288 -736 288 -707C288 -686 271 -672 232 -646L55 -523Z"],"⁺":[487,"M193 -479H294V-583H413V-678H294V-782H193V-678H75V-583H193Z"],"⁻":[487,"M413 -676H75V-576H413Z"]};
+/* one rule for the symbol inside every atom (Module 04): white with a thin dark outline, edge = outline width / letter size */
+K.LETTER={c:"#fff",edge:.2};
+K.glyph=(t,x,y,o={})=>{ const z=(o.fs||14.5)/1000, L=[...t].map(ch=>K.GL[ch]), w=L.reduce((s,g)=>s+g[0],0); let u=o.a==="start"?0:-w/2; return `<g transform="translate(${(+x).toFixed(2)} ${(+y).toFixed(2)}) scale(${z.toFixed(5)})" fill="${o.c||INK}"${o.o?` stroke="${INK}" stroke-width="${K.LETTER.edge*1000}" stroke-linejoin="round" paint-order="stroke"`:""}>${L.map(g=>{ const h=`<path transform="translate(${u.toFixed(0)} 0)" d="${g[1]}"/>`; u+=g[0]; return h; }).join("")}</g>`; };
+/* the circle and its letter are one group, so they always move together */
+K.atom=(x,y,r,el)=>`<g transform="translate(${(+x).toFixed(2)} ${(+y).toFixed(2)})"><circle r="${f1(r)}" fill="${EL[el]}" stroke="${INK}"/>${K.glyph(el,0,r*.37,{fs:r*(el.length>1?.95:1.08),c:K.LETTER.c,o:1})}</g>`;
 K.draw=(m,x,y,a=0,s=1)=>{ const c=Math.cos(a), n=Math.sin(a), P=m.atoms.map(q=>[x+(q[1]*c-q[2]*n)*s,y+(q[1]*n+q[2]*c)*s,q[3]*s,q[0]]); let h="";
   m.bonds.forEach(([i,j,o])=>{ const p=P[i], q=P[j], d=Math.hypot(q[0]-p[0],q[1]-p[1])||1, ux=-(q[1]-p[1])/d, uy=(q[0]-p[0])/d; for(let k=0;k<o;k++){ const w=(k-(o-1)/2)*5*s; h+=`<line x1="${f1(p[0]+ux*w)}" y1="${f1(p[1]+uy*w)}" x2="${f1(q[0]+ux*w)}" y2="${f1(q[1]+uy*w)}" stroke="${INK}" stroke-width="${f1(2.4*s)}"/>`; } });
   return h+P.map((p,i)=>[p,i]).sort((u,v)=>u[0][2]-v[0][2]).map(([p])=>K.atom(p[0],p[1],p[2],p[3])).join(""); };
@@ -33300,7 +33331,8 @@ function sceneSVG(){ const cx=(JX0+JX1)/2, st=`stroke="${IN}" stroke-width="2.6"
 const PW=400, PH=434, SURF=244, OC="#E00000", HC="#2E75D6", NC="#7030A0";
 function Particles(cv){ const dpr=Math.min(2,window.devicePixelRatio||1); cv.width=PW*dpr; cv.height=PH*dpr; const c=cv.getContext("2d"), rnd=T.rng(29);
   const z={}; let W=[], gas=[], bub=null, hits=[], evT=2, wait=.3, clock=0; const MR=17;
-  const atom=(x,y,r,col,t)=>{ c.beginPath(); c.arc(x,y,r,0,7); c.fillStyle=col; c.fill(); c.lineWidth=1.1; c.strokeStyle="#000"; c.stroke(); c.fillStyle="#fff"; c.font=`800 ${r*1.02}px Inter,Arial`; c.textAlign="center"; c.textBaseline="middle"; c.fillText(t,x,y+.6); };
+  const GP={}; /* letters as shapes, see K.glyph */
+  const atom=(x,y,r,col,t)=>{ c.beginPath(); c.arc(x,y,r,0,7); c.fillStyle=col; c.fill(); c.lineWidth=1.1; c.strokeStyle="#000"; c.stroke(); const g=GP[t]||(GP[t]=[A.SIMK.GL[t][0],new Path2D(A.SIMK.GL[t][1])]), z=r*1.02/1000; c.save(); c.translate(x,y+r*.37); c.scale(z,z); c.translate(-g[0]/2,0); const E=A.SIMK.LETTER; c.lineJoin="round"; c.lineWidth=E.edge*1000; c.strokeStyle=INK; c.stroke(g[1]); c.fillStyle=E.c; c.fill(g[1]); c.restore(); };
   const water=(x,y,a,al=1)=>{ c.globalAlpha=al; c.strokeStyle=INK; c.lineWidth=2.4; const h=[a-.91,a+.91].map(t=>[x+Math.cos(t)*13,y+Math.sin(t)*13]); h.forEach(p=>{ c.beginPath(); c.moveTo(x,y); c.lineTo(p[0],p[1]); c.stroke(); }); h.forEach(p=>atom(p[0],p[1],5.5,HC,"H")); atom(x,y,8.8,OC,"O"); c.globalAlpha=1; };
   const di=(x,y,a,k)=>{ const n=k==="N"?3:2, dx=Math.cos(a), dy=Math.sin(a); c.strokeStyle=INK; c.lineWidth=1.7; for(let i=0;i<n;i++){ const o=(i-(n-1)/2)*4; c.beginPath(); c.moveTo(x-dx*12-dy*o,y-dy*12+dx*o); c.lineTo(x+dx*12-dy*o,y+dy*12+dx*o); c.stroke(); } const col=k==="N"?NC:OC; atom(x-dx*12,y-dy*12,8,col,k); atom(x+dx*12,y+dy*12,8,col,k); };
   const speed=(k,t)=>(k==="w"?66:k==="N"?53:50)*Math.sqrt((t+273)/293);
@@ -33487,42 +33519,42 @@ V.Chamber=function(host){ const m=V.Model(20); let asked=false, cooled=false, st
   slowParts(); graph(); results(); table(); info(); part.draw(m); };
 
 /* ---------- close-up: energy passes from the liquid to a molecule that leaves ----------
-   12 molecules with 3 squares of energy each. A molecule needs 4 more squares, passed on by its neighbors, to separate. Squares are never lost.
-   One color only. An empty outline marks energy that was there at the start. Nothing heats the water. */
-V.EnergyView=function(host){ const E0=3, NEED=4, MAX=4, N=12, KE="#f08c00", OUT="#a08a6c", D=[2.8,3.2,2.6];
-  let mol,ph=0,u=0,tgt=null,don=[],gas=0,left=0,clock=0,shown=E0;
-  host.innerHTML=`<div class="vac-en"><h4>Energy Transfer During Boiling</h4><p>These water molecules are at the surface of the boiling water in the vacuum chamber. Nothing heats the water. Free one molecule at a time and follow the squares of energy.</p>
+   12 molecules with 3 blocks of kinetic energy (KE) each. A molecule needs 4 more, passed on by its neighbors, to separate. Those 4 become potential energy (PE)
+   as it separates. Blocks are never lost. Drawn with AS.EN (energy-kit.js). A dashed outline marks KE that was there at the start. Nothing heats the water, so there is no heat arrow. */
+V.EnergyView=function(host){ const E0=3, NEED=4, MAX=4, N=12, EN=A.EN, D=[2.8,3.2,2.6];
+  let mol,ph=0,u=0,tgt=null,don=[],gas=0,gasP=0,left=0,clock=0,shown=E0;
+  host.innerHTML=`<div class="vac-en"><h4>Energy Transfer During Boiling</h4><p>These water molecules are at the surface of the boiling water in the vacuum chamber. Nothing heats the water. Free one molecule at a time and follow its energy.</p>
    <div class="controls"><button class="btn sm" type="button" data-e="go">Free one molecule</button><button class="btn ghost sm" type="button" data-e="re">Start over</button></div>
-   <div class="vac-two"><div class="vac-gr vac-e1"><svg data-e="sc" viewBox="0 0 460 400" role="img" aria-label="Twelve water molecules at the surface of boiling water. Each molecule starts with three squares of energy."></svg></div><div class="vac-gr vac-e2"><svg data-e="en" viewBox="0 0 330 400" role="img" aria-label="Energy in the liquid at the start and now, energy in the gas, and the temperature of the liquid"></svg></div></div>
+   <div class="vac-two"><div class="vac-gr vac-e1"><svg data-e="sc" viewBox="0 0 460 400" role="img" aria-label="Twelve water molecules at the surface of boiling water. Each molecule starts with three blocks of kinetic energy."></svg></div><div class="vac-gr vac-e2"><svg data-e="en" viewBox="0 0 330 400" role="img" aria-label="Energy in the liquid at the start and now, energy in the gas, and the temperature of the liquid"></svg></div></div>
    <ol class="vac-steps" data-e="st"><li></li><li></li><li></li></ol><div class="vac-cmp" data-e="cp" aria-live="polite" hidden></div><p class="vac-nt">This model has only 12 molecules, so its temperature changes much more for each molecule than it would in a real beaker.</p></div>`;
   const $=k=>host.querySelector(`[data-e="${k}"]`), liq=()=>mol.filter(q=>!q.gas), sum=()=>liq().reduce((a,q)=>a+q.e,0), avg=()=>{ const L=liq().filter(q=>q!==tgt||ph<2); return L.reduce((a,q)=>a+q.e,0)/L.length; };
   /* rows fill from the bottom; the molecules of a part-filled top row spread out */
   function place(now){ const L=liq(); [...new Set(L.map(q=>q.row))].forEach(rw=>{ const R=L.filter(q=>q.row===rw).sort((a,b)=>a.x-b.x), n=R.length; R.forEach((q,i)=>{ q.tx=n===4?58+i*110:222+(i-(n-1)/2)*(n===3?126:140); q.ty=212+rw*72; if(now){ q.x=q.tx; q.y=q.ty; } }); }); }
-  function reset(){ mol=Array.from({length:N},(_,i)=>({x:58+(i%4)*110,y:0,row:Math.floor(i/4),e:E0,g:E0,a:[.3,-.5,.7,-.2,2.8,.1,-.7,3.3,.5,2.6,-.3,.8][i],p:i*2.4,gas:false})); ph=0; u=0; tgt=null; don=[]; gas=left=0; shown=E0; $("cp").hidden=true; place(true); steps(); draw(); }
-  const S=["Neighboring molecules collide with the circled molecule and pass energy to it.","The molecule uses this energy to overcome the intermolecular forces that hold it in the liquid. It leaves as a gas and takes the energy with it.","The molecules left in the liquid have less kinetic energy, and nothing replaces it. The temperature of the liquid decreases."];
+  function reset(){ mol=Array.from({length:N},(_,i)=>({x:58+(i%4)*110,y:0,row:Math.floor(i/4),e:E0,g:E0,a:[.3,-.5,.7,-.2,2.8,.1,-.7,3.3,.5,2.6,-.3,.8][i],p:i*2.4,gas:false})); ph=0; u=0; tgt=null; don=[]; gas=gasP=left=0; shown=E0; $("cp").hidden=true; place(true); steps(); draw(); }
+  const S=["Neighboring molecules collide with the circled molecule and pass kinetic energy to it.","The molecule uses this energy to overcome the intermolecular forces that hold it in the liquid. As it separates, 4 of its blocks change from kinetic energy to potential energy. It leaves as a gas and takes all of its energy with it.","The molecules left in the liquid have less kinetic energy, and nothing replaces it. The temperature of the liquid decreases."];
   function steps(){ [...$("st").children].forEach((e,i)=>{ e.textContent=ph>i||left>0?S[i]:"…"; e.className=ph===i+1?"on":""; }); $("go").disabled=ph>0||left>=MAX; }
   function go(){ if(ph||left>=MAX) return; tgt=liq().filter(q=>q.row===0).sort((a,b)=>Math.abs(a.x-215)-Math.abs(b.x-215))[0]; const near=q=>Math.hypot(q.x-tgt.x,q.y-tgt.y); don=liq().filter(q=>q!==tgt).sort((a,b)=>b.e-a.e||near(a)-near(b)).slice(0,NEED); tgt.sx=tgt.x; tgt.sy=tgt.y; tgt.nb=liq().filter(q=>q!==tgt).sort((a,b)=>near(a)-near(b)).slice(0,3); ph=1; u=0; steps(); }
-  function next(){ if(ph===1){ don.forEach(q=>q.e--); tgt.own=tgt.e; tgt.e+=NEED; ph=2; } else if(ph===2){ gas+=tgt.e; tgt.gas=true; left++; ph=3; place(); } else { ph=0; tgt=null; $("cp").hidden=false; $("cp").innerHTML=`<span><b>Start:</b> 12 molecules in the liquid with an average of 3.0 squares of energy each</span><span><b>Now:</b> ${liq().length} molecules in the liquid with an average of ${f1(avg())} squares of energy each</span>`; } u=0; steps(); }
-  const W=(q,x,y)=>{ const a=q.a+Math.sin(clock*(.5+q.g*.35)+q.p)*.12*Math.min(3,q.g), h=k=>[x+Math.sin(a+k*.91)*21,y+Math.cos(a+k*.91)*21]; const H=[h(1),h(-1)]; return H.map(c=>`<line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(c[0])}" y2="${f1(c[1])}" stroke="${INK}" stroke-width="3"/>`).join("")+H.map(c=>`<circle cx="${f1(c[0])}" cy="${f1(c[1])}" r="10" fill="${HC}" stroke="${INK}" stroke-width="1.2"/><text x="${f1(c[0])}" y="${f1(c[1]+4)}" font-size="11" font-weight="800" fill="#fff" text-anchor="middle" font-family="Inter,Arial">H</text>`).join("")+`<circle cx="${f1(x)}" cy="${f1(y)}" r="15" fill="${OC}" stroke="${INK}" stroke-width="1.2"/><text x="${f1(x)}" y="${f1(y+5.5)}" font-size="15" font-weight="800" fill="#fff" text-anchor="middle" font-family="Inter,Arial">O</text>`; };
-  const sq=(x,y,on,z=13)=>`<rect x="${f1(x+.8)}" y="${f1(y+.8)}" width="${z-1.6}" height="${z-1.6}" rx="2.5" fill="${on?KE:"#fff"}" stroke="${on?"#b35f00":OUT}" stroke-width="1.4"${on?"":' stroke-dasharray="2.6 2"'}/>`, tx=(x,y,t,o={})=>T.t(x,y,t,Object.assign({fs:14.5,w:700,c:INK},o)), ease=k=>k*k*(3-2*k);
+  function next(){ if(ph===1){ don.forEach(q=>q.e--); tgt.own=tgt.e; tgt.e+=NEED; ph=2; } else if(ph===2){ gas+=tgt.e-NEED; gasP+=NEED; tgt.pe=NEED; tgt.gas=true; left++; ph=3; place(); } else { ph=0; tgt=null; $("cp").hidden=false; $("cp").innerHTML=`<span><b>Start:</b> 12 molecules in the liquid with an average of 3.0 blocks of kinetic energy each</span><span><b>Now:</b> ${liq().length} molecules in the liquid with an average of ${f1(avg())} blocks of kinetic energy each</span>`; } u=0; steps(); }
+  const W=(q,x,y)=>{ const a=q.a+Math.sin(clock*(.5+q.g*.35)+q.p)*.12*Math.min(3,q.g), h=k=>[x+Math.sin(a+k*.91)*21,y+Math.cos(a+k*.91)*21]; const H=[h(1),h(-1)]; return H.map(c=>`<line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(c[0])}" y2="${f1(c[1])}" stroke="${INK}" stroke-width="3"/>`).join("")+H.map(c=>A.SIMK.atom(c[0],c[1],10,"H")).join("")+A.SIMK.atom(x,y,15,"O"); };
+  const sq=(x,y,on,z=13)=>on?EN.ke(x,y,z):EN.start(x,y,z), tx=(x,y,t,o={})=>T.t(x,y,t,Object.assign({fs:14.5,w:700,c:INK},o)), ease=k=>k*k*(3-2*k);
   const pos=q=>{ const g=Math.min(3,q.g), m=g*1.05, k=.8+g*1.4; return [q.x+Math.sin(clock*k*1.7+q.p)*m,q.y+Math.cos(clock*k*1.3+q.p*1.7)*m]; };
   const sent=i=>ph===1&&clamp(u*1.7-i*.2,0,1)>0;
   function draw(){ const top=left>=MAX&&ph===0?244:172, P=new Map(mol.map(q=>[q,pos(q)])), wave=Array.from({length:24},(_,i)=>`L${i*20} ${f1(top+Math.sin(i*.8+clock)*1.8)}`).join(""); let s=`<rect x="0" y="0" width="460" height="400" fill="#fff"/><path d="M0 ${top}${wave}V400H0Z" fill="#def0fb"/><path d="M0 ${top}${wave}" fill="none" stroke="#3f8fd0" stroke-width="2.4"/>`+tx(12,22,"gas",{a:"start",c:"#495057"})+tx(12,top-9,"liquid",{a:"start",c:"#1f6f9c"});
     if(tgt&&ph<3){ const [x,y]=P.get(tgt); tgt.nb.forEach(q=>{ const [a,b]=P.get(q), d=Math.hypot(a-x,b-y), o=ph===1?1:clamp((190-d)/60,0,1); s+=`<line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(a)}" y2="${f1(b)}" stroke="${INK}" stroke-width="2.6" stroke-dasharray="3 6" stroke-linecap="round" opacity="${f1(o)}"/>`; });
       if(ph===1) { const q=tgt.nb.map(z=>P.get(z)).sort((a,b)=>b[0]-a[0])[0]; s+=`<rect x="238" y="100" width="214" height="24" rx="6" fill="#fff" stroke="${INK}" stroke-width="1.2"/>`+tx(345,117,"intermolecular forces",{fs:14})+`<path d="M${f1((x+q[0])/2+20)} 124L${f1((x+q[0])/2+8)} ${f1((y+q[1])/2-5)}" stroke="${INK}" stroke-width="1.6"/>`; } }
     mol.forEach(q=>{ const [x,y]=P.get(q); s+=W(q,x,y); });
-    /* each molecule's own squares: filled = energy it has, outline = energy it had at the start */
+    /* each molecule's own blocks: red = KE it has, outline = KE it had at the start */
     mol.forEach(q=>{ if(q===tgt&&ph===2||q.gas) return; const i=don.indexOf(q), n=q.e-(i>=0&&sent(i)?1:0); for(let k=0;k<E0;k++) s+=sq(q.x+35,q.y+8-k*14,k<n); });
-    const row=(x,y,n)=>Array.from({length:n},(_,i)=>sq(x-n*7+i*14,y,true,14)).join("");
-    mol.forEach(q=>{ if(q.gas) s+=row(q.x,q.y+36,q.e); });
-    if(tgt&&ph<3){ const [x,y]=P.get(tgt); s+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="33" fill="none" stroke="#1f8fa8" stroke-width="3.5"/>`; if(ph===2) s+=row(x,y-54,tgt.e); }
+    const row=(x,y,n,p=0)=>Array.from({length:n},(_,i)=>EN[i<n-p?"ke":"pe"](x-n*7+i*14,y,14)).join("");
+    mol.forEach(q=>{ if(q.gas) s+=row(q.x,q.y+36,q.e,q.pe); });
+    if(tgt&&ph<3){ const [x,y]=P.get(tgt); s+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="33" fill="none" stroke="#1f8fa8" stroke-width="3.5"/>`; if(ph===2) s+=row(x,y-54,tgt.e,Math.round(NEED*ease(clamp(u*1.05,0,1)))); }
     if(ph===1){ const [x,y]=P.get(tgt); don.forEach((q,i)=>{ const k=ease(clamp(u*1.7-i*.2,0,1)); if(!sent(i)) return; const a=[q.x+35,q.y+8-(q.e-1)*14], b=[x-28+i*14,y-54]; s+=sq(a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,true,14); }); }
     $("sc").innerHTML=s;
-    /* the count: starting energy stays outlined */
-    const out=ph===2, lk=sum()-(out?tgt.e:0), gk=gas+(out?tgt.e:0), nl=liq().length-(out?1:0), grid=(x,y,n,of)=>Array.from({length:of},(_,i)=>sq(x+(i%9)*18,y+Math.floor(i/9)*18,i<n,16)).join("");
-    let e=`<rect x="0" y="0" width="330" height="400" fill="#fff"/>`+tx(14,26,"Energy in the gas",{a:"start"})+(gk?grid(14,38,gk,gk):tx(14,54,"none yet",{a:"start",w:500,c:"#5f6b72",fs:14}))+tx(14,160,"Energy in the liquid",{a:"start"})+grid(14,172,lk,N*E0);
-    e+=tx(14,268,`Start: ${N*E0} squares`,{a:"start",w:600,fs:14})+tx(14,288,`Now: ${lk} squares`,{a:"start",w:600,fs:14})+tx(14,312,gk?`The ${gk} squares the liquid lost`:"",{a:"start",w:500,c:"#5f6b72",fs:13.5})+tx(14,329,gk?"are now in the gas.":"",{a:"start",w:500,c:"#5f6b72",fs:13.5});
-    e+=sq(14,356,true,16)+tx(36,369,"energy",{a:"start",w:600,fs:14})+sq(112,356,false,16)+tx(134,369,"energy at the start",{a:"start",w:600,fs:14});
+    /* the count: starting KE stays outlined */
+    const out=ph===2, lk=sum()-(out?tgt.e:0), gp=gasP+(out?Math.round(NEED*ease(clamp(u*1.05,0,1))):0), gk=gas+gasP+(out?tgt.e:0), nl=liq().length-(out?1:0), grid=(x,y,n,of)=>Array.from({length:of},(_,i)=>sq(x+(i%9)*18,y+Math.floor(i/9)*18,i<n,16)).join("");
+    let e=`<rect x="0" y="0" width="330" height="400" fill="#fff"/>`+tx(14,26,"Energy in the gas",{a:"start"})+(gk?tx(14,52,"KE",{a:"start",fs:14})+EN.row("ke",gk-gp,40,38,{z:16,per:11})+tx(14,96,"PE",{a:"start",fs:14})+EN.row("pe",gp,40,82,{z:16,per:11}):tx(14,54,"none yet",{a:"start",w:500,c:"#5f6b72",fs:14}))+tx(14,146,"KE in the liquid",{a:"start"})+grid(14,156,lk,N*E0);
+    e+=tx(14,250,`Start: ${N*E0} blocks`,{a:"start",w:600,fs:14})+tx(14,270,`Now: ${lk} blocks`,{a:"start",w:600,fs:14})+tx(14,292,gk?`The ${gk} blocks the liquid lost`:"",{a:"start",w:500,c:"#5f6b72",fs:13.5})+tx(14,309,gk?"are now in the gas.":"",{a:"start",w:500,c:"#5f6b72",fs:13.5});
+    e+=EN.ke(14,328,16)+tx(36,341,"kinetic energy (KE)",{a:"start",w:600,fs:14})+EN.pe(14,350,16)+tx(36,363,"potential energy (PE)",{a:"start",w:600,fs:14})+EN.start(14,372,16)+tx(36,385,"KE at the start",{a:"start",w:600,fs:14});
     const deg=e=>.12+.7*clamp(e/3,0,1), th=A.SIMK.therm(273,54,248,20,0,1,deg(shown)), y0=th.y(deg(E0)), y1=th.y(deg(shown)); e+=th.svg+tx(273,28,"Temperature",{fs:14})+tx(273,46,"of the liquid",{fs:14})+`<path d="M256 ${f1(y0)}H290" stroke="${INK}" stroke-width="2.2" stroke-dasharray="4 3"/>`+tx(293,y0+4.5,"start",{a:"start",fs:13});
     if(y1-y0>16) e+=`<path d="M256 ${f1(y1)}H290" stroke="${INK}" stroke-width="2.2"/>`+tx(293,y1+4.5,"now",{a:"start",fs:13});
     $("en").innerHTML=e; }
@@ -33531,7 +33563,7 @@ V.EnergyView=function(host){ const E0=3, NEED=4, MAX=4, N=12, KE="#f08c00", OUT=
     const L=liq().filter(q=>q!==tgt); shown+=(L.reduce((a,q)=>a+q.g,0)/L.length-shown)*Math.min(1,dt*4); }
   $("go").addEventListener("click",go); $("re").addEventListener("click",reset);
   reset(); T.loop($("sc"),dt=>{ if(!(dt>0)) return; run(Math.min(dt,.05)); draw(); });
-  V._en={run:s=>{ for(let t=0;t<s;t+=.02) run(.02); draw(); },get s(){ return {ph,left,liq:sum(),gas,avg:avg(),shown}; }}; };
+  V._en={run:s=>{ for(let t=0;t<s;t+=.02) run(.02); draw(); },get s(){ return {ph,left,liq:sum(),gas:gas+gasP,avg:avg(),shown}; }}; };
 
 V.questions=[
  {type:"mc",stem:"Which statement describes the inside of a bubble in the boiling water?",choices:["water molecules that have separated from one another","hydrogen and oxygen molecules that formed when water molecules broke apart","air molecules that the pump pulled into the water","empty space with no particles in it"],ans:1,explain:"Boiling overcomes the intermolecular forces between water molecules. The covalent bonds inside each molecule do not break, so the bubbles contain water vapor."},
@@ -33543,6 +33575,34 @@ V.questions=[
  {type:"cr",gid:"vac_heat",stem:"A student watches bubbles form in the beaker and claims that the pump must have heated the water to 100 °C. Support or refute the student’s claim. Use evidence from the simulation.",parts:["Support or refute","Evidence"],model:["Refute.","Evidence: the water began to boil at 20 °C, and the thermometer showed its temperature decreasing as it boiled. It boiled because the pressure on its surface had decreased to its vapor pressure, 2.3 kPa. Data from another starting temperature also earn credit."],noCredit:"“Refute” with no temperature from the simulation."},
  {type:"cr",gid:"vac_milk",stem:"Milk is concentrated in a sealed tank before it is dried into milk powder. A pump lowers the pressure in the tank so that the water in the milk boils at about 60 °C, which protects the flavor of the milk. Use your results to determine the pressure needed for water to boil at 60 °C. Then explain, in terms of vapor pressure, why the water can boil at this temperature.",parts:["Pressure (kPa)","Explanation"],model:["The pressure is about 20 kPa (19.9 kPa in the data table).","At 60 °C, the vapor pressure of water is about 20 kPa. The water boils because its vapor pressure equals the pressure on its surface."],noCredit:"An explanation that says only that the pressure is low and does not mention vapor pressure."}
 ];
+})();
+
+/* Dec 25 (Forrest): one look for every element symbol drawn inside an atom, site-wide:
+   white letter with a #1b2328 outline 0.2 of the font size, round joins, outline behind the white.
+   The drawing helpers (U.atom, B.atomC, R.atom, A.molSVG, the organic, bond and ion pictures...) each pick black or white,
+   so instead of editing each one this finds atom letters as they reach the page: a short symbol (Cl, Na+, O2-) centred on a circle
+   that is drawn just before it. Atom colors for F and Br are set in the color tables (patch p31_atomcol.py). */
+(function(){
+const A=window.AS; if(!A||A.__atl) return; A.__atl=1;
+const SYM=/^[A-Z][a-z]?(?:\d*[+\u2212\-]|[\u2070-\u209f\u207a\u207b\u00b9\u00b2\u00b3]*)?$/;
+const num=(e,a)=>{ const v=e.getAttribute(a); return v==null||v===""?0:parseFloat(v); };
+function fix(t){
+  if(t.__atl) return; const s=(t.textContent||"").trim(); if(!s||s.length>5||!SYM.test(s)) return;
+  let c=t.previousElementSibling; let k=0; while(c&&c.tagName!=="circle"&&k<2){ c=c.previousElementSibling; k++; }
+  if(!c||c.tagName!=="circle") return;
+  const r=num(c,"r"); if(!(r>3)) return;
+  const dx=num(t,"x")-num(c,"cx"), dy=num(t,"y")-num(c,"cy");
+  if(Math.abs(dx)>r*.5||dy<-r*.2||dy>r*.8) return;
+  const f=c.getAttribute("fill")||""; if(f==="none"||/^url/.test(f)) return;
+  const fs=parseFloat(t.getAttribute("font-size"))||parseFloat(getComputedStyle(t).fontSize)||12;
+  t.__atl=1; t.setAttribute("fill","#fff"); t.setAttribute("stroke","#1b2328"); t.setAttribute("stroke-width",(fs*.2).toFixed(2));
+  t.setAttribute("stroke-linejoin","round"); t.setAttribute("paint-order","stroke");
+  t.querySelectorAll("tspan").forEach(sp=>{ if(sp.getAttribute("fill")) sp.setAttribute("fill","#fff"); });
+}
+function scan(root){ if(root.nodeType!==1) return; if(root.tagName==="text") fix(root); else if(root.querySelectorAll) root.querySelectorAll("svg text").forEach(fix); }
+A.atomLetters=scan;
+const go=()=>{ scan(document.body); new MutationObserver(ms=>{ for(const m of ms) for(const n of m.addedNodes) scan(n); }).observe(document.body,{childList:true,subtree:true}); };
+if(document.body) go(); else document.addEventListener("DOMContentLoaded",go);
 })();
 
 /* ==== DEC9 END ==== */
