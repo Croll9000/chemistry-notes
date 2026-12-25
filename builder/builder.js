@@ -1,356 +1,374 @@
 /* Notes Packet & Slide Builder
-   Reads builder/data.json (made from the website's pages each time the site is built) and makes
-   a guided-notes packet (.docx), a teacher key (.docx) and slides (.pptx) in the browser. */
+   Reads builder/data.json (made from the website's pages by the note-generator extract.js and pack.py) and makes,
+   in the browser: a guided-notes packet (.docx), a teacher key (.docx) and matching slides (.pptx).
+   Slides are written into lib/template.pptx, which is Mr. Lipp's own "Frame" theme deck with the slides taken out. */
 (function(){
 "use strict";
 /* the teacher code is checked against this SHA-256 hash (a deterrent, not real security) */
 const PASS_SHA="22b098870a5404367538814101edc9dd95aaa108c8193699bda0dce58c3a1296";
+const VER="ng1";
 const $=s=>document.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
-const C={teal:"40BAD2",tealDeep:"1F8FA8",tealInk:"0E5F72",purple:"7030A0",orange:"E07B00",ink:"1B2328",body:"4A5257",row:"E7F6F9",row2:"BBE6EF",box:"FFF8DC",boxLine:"E2C766",red:"C40000",key:"C40000"};
+/* house style: key phrases rotate red, blue, green, purple, orange */
+const KEYS=["FF0000","0070C0","00B050","7030A0","E07B00"], TEAL="40BAD2", PURPLE="7030A0", BLUE="0070C0", BODY="595959";
+const FONT="Corbel", MATH="Cambria Math", CV_MATH='"Cambria Math",Cambria,Caladea,"STIX Two Text",serif', CV_TEXT='Corbel,Carlito,Calibri,sans-serif';
 let DATA=null, GLOSS=[];
-const sel=new Set();               /* "slug|secId" */
-const MAN=new Set(), PRE=new Set(); /* token keys that are blanks */
-const O={blank:"pre",lc:"page",ans:"key",intro:true,enr:true};
-const IMGCACHE={};
-const EXMAX=2;
+const sel=new Set();                /* "slug|section id" */
+const MAN=new Set(), PRE=new Set(); /* keys of the blanked words */
+const O={blank:"pre",ex:"2",qs:"5",qpk:false,photos:true,space:"2",enr:true};
 
 /* ---------------- access ---------------- */
 async function sha(t){ const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t.trim().toLowerCase())); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }
-async function unlock(code){ let h; try{ h=await sha(code); }catch(e){ $("#gerr").textContent="This browser could not check the code. Open the page from its https:// address (not a saved file) and try again."; return; } if(h!==PASS_SHA){ $("#gerr").textContent="That code is not right."; return; } try{ sessionStorage.setItem("pb-ok","1"); }catch(e){} start(); }
+async function unlock(code){ let h; try{ h=await sha(code); }catch(e){ $("#gerr").textContent="This browser could not check the code. Open the page from its https:// address (not a saved file) and try again."; return; }
+  if(h!==PASS_SHA){ $("#gerr").textContent="That code is not right."; return; } try{ sessionStorage.setItem("pb-ok","1"); }catch(e){} start(); }
 $("#go").addEventListener("click",()=>unlock($("#code").value)); $("#code").addEventListener("keydown",e=>{ if(e.key==="Enter") unlock($("#code").value); });
-try{ if(sessionStorage.getItem("pb-ok")==="1") start(); }catch(e){}
+
+/* ---------------- text helpers ---------------- */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const plain=runs=>(runs||[]).map(r=>r.fr?`(${plain(r.fr[0])})/(${plain(r.fr[1])})`:r.x).join("");
+const SUBS="₀₁₂₃₄₅₆₇₈₉", SUPS="⁰¹²³⁴⁵⁶⁷⁸⁹";
+/* plain text that keeps subscripts and superscripts readable (speaker notes, alt text) */
+const uni=runs=>(runs||[]).map(r=>r.fr?`(${uni(r.fr[0])})/(${uni(r.fr[1])})`:r.sub?r.x.replace(/\d/g,d=>SUBS[d]):r.sup?r.x.replace(/\d/g,d=>SUPS[d]).replace(/\+/g,"⁺").replace(/[−-]/g,"⁻"):r.x).join("");
+const hasFr=runs=>(runs||[]).some(r=>r.fr);
+const clean=w=>w.toLowerCase().replace(/^[^a-z0-9]+|[^a-z0-9]+$/g,"");
+/* "MgSO4•7H2O" typed as plain text → runs with subscripts */
+const chem=t=>String(t).split(/((?<=[A-Za-z)])\d+)/).filter(Boolean).map((x,i)=>i%2&&/^\d+$/.test(x)?{x,sub:1}:{x});
 
 /* ---------------- data ---------------- */
 async function start(){ $("#gate").hidden=true; $("#app").hidden=false; status("Loading the notes…");
-  try{ DATA=await (await fetch("builder/data.json",{cache:"no-cache"})).json(); }catch(e){ status("Could not load the notes data (builder/data.json).",true); return; }
-  prepare(); tree(); wire(); render(); status(`Notes from ${DATA.units.length} units, updated ${new Date(DATA.built).toLocaleDateString()}.`); }
+  try{ DATA=await (await fetch("builder/data.json?v="+VER,{cache:"no-cache"})).json(); }catch(e){ status("Could not load the notes data (builder/data.json).",true); return; }
+  prepare(); tree(); wire(); render(); const n=Object.keys(DATA.pages).length; status(`Notes from ${DATA.units.length} units (${n} pages), read from the site on ${new Date(DATA.built).toLocaleDateString()}.`); }
 
-/* split styled runs into word tokens; every word gets a key so it can be blanked */
-function tokenize(runs,ctx){ const out=[]; (runs||[]).forEach(r=>{ const st=Object.assign({},r); delete st.x; String(r.x).split(/(\s+)/).forEach(w=>{ if(w==="") return; const sp=/^\s+$/.test(w); out.push({w,st,sp,k:sp?null:ctx.slug+"|"+ctx.sec+"|"+(ctx.n++)}); }); }); return out; }
+/* every word gets a key, so it can be blanked; pieces of one word (H, 2, O) share the key */
+function tokenize(runs,ctx){ const out=[]; let glue=null;
+  (runs||[]).forEach(r=>{ if(r.fr){ out.push({fr:r.fr,st:r,w:""}); glue=null; return; } const st=Object.assign({},r); delete st.x;
+    r.x.split(/(\s+)/).forEach(w=>{ if(w==="") return; if(/^\s+$/.test(w)){ out.push({w,st,sp:1}); glue=null; return; } if(!glue) glue=ctx.k+"|"+(ctx.n++); out.push({w,st,k:glue}); }); });
+  return out; }
+function eachItem(blocks,fn){ blocks.forEach(b=>{ if(b.t==="list") (function w(l){ l.items.forEach(it=>{ fn(it,"li"); it.sub.forEach(w); }); })(b); else if(b.t==="p") fn(b,"p"); }); }
+/* the defined terms of a list of tokens, each as {keys,text} */
+function defsOf(tk){ const out=[]; let cur=null; tk.forEach(t=>{ if(t.sp) return; if(t.st.def&&t.k){ if(!cur) cur={keys:[],w:[]}; if(!cur.keys.includes(t.k)) cur.keys.push(t.k); cur.w.push(t.w); } else if(cur){ out.push(cur); cur=null; } }); if(cur) out.push(cur); return out.map(d=>({keys:d.keys,text:d.w.map(clean).join(" ").trim()})); }
 function prepare(){ const gl=new Set();
-  Object.entries(DATA.pages).forEach(([slug,pg])=>{ pg.sections.forEach(sec=>{ const ctx={slug,sec:sec.id,n:0};
-    const walk=bs=>bs.forEach(b=>{ if(b.t==="p"||b.t==="box") b.tk=tokenize(b.runs,ctx); else if(b.t==="list") b.items.forEach(it=>{ it.tk=tokenize(it.runs,ctx); walk(it.sub); }); else if(b.t==="table") b.rows.forEach(r=>r.forEach(c=>c.tk=tokenize(c.runs,ctx))); });
-    walk(sec.blocks);
-    /* glossary: every defined term on the site */
-    const gw=bs=>bs.forEach(b=>{ if(b.t==="list") b.items.forEach(it=>{ let cur=[]; it.tk.forEach(t=>{ if(t.st.def) cur.push(t.w); else if(!t.sp&&cur.length){ gl.add(cur.join(" ").toLowerCase()); cur=[]; } }); if(cur.length) gl.add(cur.join(" ").toLowerCase()); gw(it.sub); }); }); gw(sec.blocks); }); });
-  GLOSS=[...gl].map(g=>g.replace(/[^a-z0-9 -]/g,"").trim()).filter(g=>g.replace(/[^a-z]/g,"").length>=5).sort((a,b)=>b.length-a.length);
-  Object.entries(DATA.pages).forEach(([slug,pg])=>{ const terms=new Set(); pg.sections.forEach(sec=>{ const w=bs=>bs.forEach(b=>{ if(b.t==="list") b.items.forEach(it=>{ let cur=[]; it.tk.forEach(t=>{ if(t.st.def) cur.push(t.w); else if(!t.sp&&cur.length){ terms.add(cur.join(" ")); cur=[]; } }); if(cur.length) terms.add(cur.join(" ")); w(it.sub); }); }); w(sec.blocks); });
-    const pt=[...terms].map(g=>g.toLowerCase().replace(/[^a-z0-9 -]/g,"").trim()).filter(g=>g.replace(/[^a-z]/g,"").length>=5).sort((a,b)=>b.length-a.length);
-    pg.sections.forEach(sec=>preChoose(sec,pt)); }); }
-/* pre-chosen blanks: the defined terms first, then other terms defined on the same page (or multi-word terms from other pages), at most 4 blanks per section */
-function preChoose(sec,pageTerms){ const groups=[], usedTerms=new Set(); const items=[];
-  const walk=bs=>bs.forEach(b=>{ if(b.t==="list") b.items.forEach(it=>{ items.push(it.tk); walk(it.sub); }); else if(b.t==="p"&&b.style==="body") items.push(b.tk); }); walk(sec.blocks);
-  const clean=w=>w.toLowerCase().replace(/^[^a-z0-9]+|[^a-z0-9]+$/g,"");
-  items.forEach(tk=>{ let cur=[]; tk.forEach(t=>{ if(t.sp) return; if(t.st.def) cur.push(t); else if(cur.length){ groups.push(cur.map(x=>x.k)); usedTerms.add(cur.map(x=>clean(x.w)).join(" ")); cur=[]; } }); if(cur.length){ groups.push(cur.map(x=>x.k)); usedTerms.add(cur.map(x=>clean(x.w)).join(" ")); } });
-  const cands=pageTerms.concat(GLOSS.filter(g=>g.includes(" "))).filter((g,i,a)=>a.indexOf(g)===i);
-  if(groups.length<2){ for(const tk of items){ if(groups.length>=3) break; const words=tk.filter(t=>!t.sp&&!t.st.sub&&!t.st.sup); const low=words.map(t=>clean(t.w));
-      for(const g of cands){ if(usedTerms.has(g)) continue; const gw=g.split(" "); let hit=false; for(let i=0;i+gw.length<=low.length;i++){ if(gw.every((w,j)=>low[i+j]===w)&&!words.slice(i,i+gw.length).some(t=>t.st.def||groups.some(G=>G.includes(t.k)))){ groups.push(words.slice(i,i+gw.length).map(t=>t.k)); usedTerms.add(g); hit=true; break; } } if(hit||groups.length>=3) break; } } }
-  groups.slice(0,4).forEach(G=>G.forEach(k=>PRE.add(k))); }
+  for(const [slug,pg] of Object.entries(DATA.pages)) pg.secs.forEach(s=>{ const ctx={k:slug+"|"+s.id,n:0}; eachItem(s.b,it=>{ it.tk=tokenize(it.r,ctx); defsOf(it.tk).forEach(d=>{ if(d.text.length>4) gl.add(d.text); }); }); });
+  GLOSS=[...gl].sort((a,b)=>b.length-a.length);
+  Object.values(DATA.pages).forEach(pg=>pg.secs.forEach(preChoose)); }
+/* pre-chosen blanks: the terms being defined first, then the deciding word of the highlighted key phrases. Only a few per section. */
+const POLAR=/^(increas\w*|decreas\w*|higher|lower|greater|less|more|fewer|stronger|weaker|larger|smaller|faster|slower|positive|negative|neutral|absorb\w*|releas\w*|endothermic|exothermic|gain\w*|los\w+|donat\w*|shar\w*|direct\w*|invers\w*|constant|equal|same|attract\w*|repel\w*|metal|nonmetal|protons?|neutrons?|electrons?|oxidized|reduced|reactants?|products?|broken|formed|conserved|moles?|kelvin|temperature|pressure|volume)$/;
+const STOP=new Set("the a an of in on to and or is are was were be been it its that this these those from with by as at for than then their they into which when while each every one two three not do does must can has have will only same other another between its".split(" "));
+function preChoose(s){ const items=[]; eachItem(s.b,(it,k)=>items.push(it)); const cap=Math.min(7,3+Math.floor(items.length/4)); const picks=[], seen=new Set(), done=new Set();
+  items.forEach(it=>defsOf(it.tk).forEach(d=>{ if(picks.length<cap&&!seen.has(d.text)&&d.keys.length<=6){ seen.add(d.text); picks.push(d.keys); done.add(it); } }));
+  for(const it of items){ if(picks.length>=cap) break; if(done.has(it)||/[:：]$/.test(plain(it.r).trim())&&it.sub&&it.sub.length&&!it.r.some(r=>r.k)) continue;
+    const words=[]; it.tk.forEach(t=>{ if(t.k&&t.st.k&&!t.st.def){ const L=words[words.length-1]; if(L&&L.k===t.k) L.w+=t.w; else words.push({k:t.k,w:t.w}); } }); if(!words.length) continue;
+    const good=words.map(x=>({k:x.k,c:clean(x.w)})).filter(x=>x.c.length>2&&!STOP.has(x.c)&&!seen.has(x.c)&&/^[a-z-]+$/.test(x.c)); if(!good.length) continue;
+    const g=good.find(x=>POLAR.test(x.c))||good[good.length-1]; seen.add(g.c); picks.push([g.k]); done.add(it); }
+  if(picks.length<2) for(const it of items){ if(picks.length>=2) break; if(done.has(it)) continue; const ws=it.tk.filter(t=>t.k), low=ws.map(t=>clean(t.w));
+      for(const g of GLOSS){ const gw=g.split(" "); if(seen.has(g)) continue; const i=low.findIndex((_,j)=>gw.every((w,m)=>low[j+m]===w)); if(i>=0){ picks.push([...new Set(ws.slice(i,i+gw.length).map(t=>t.k))]); seen.add(g); break; } } }
+  picks.forEach(p=>p.forEach(k=>PRE.add(k))); }
 const blanks=()=>O.blank==="pre"?PRE:O.blank==="man"?MAN:new Set();
+/* tokens → runs; neighboring blanked words become one blank */
+function toRuns(tk,B){ const out=[]; let i=0; const same=(a,b)=>["b","i","u","s","sub","sup","def","k","m","c"].every(k=>(a[k]||0)===(b[k]||0));
+  while(i<tk.length){ const t=tk[i]; if(t.fr){ out.push(Object.assign({},t.st)); i++; continue; }
+    if(t.k&&B.has(t.k)){ const piece=[]; let j=i; while(j<tk.length&&((tk[j].k&&B.has(tk[j].k))||(tk[j].sp&&tk[j+1]&&tk[j+1].k&&B.has(tk[j+1].k)))){ piece.push(Object.assign({x:tk[j].w},tk[j].st)); j++; }
+      const all=piece.map(p=>p.x).join(""); const pre=/^[(“‘"]+/.exec(piece[0].x); if(pre&&!(/^\(/.test(all)&&/\)./.test(all))){ out.push({x:pre[0]}); piece[0].x=piece[0].x.slice(pre[0].length); } const L=piece[piece.length-1], post=/[.,;:!?”’"]+$/.exec(L.x)||(!/\(/.test(piece.map(p=>p.x).join(""))&&/\)[.,;:]?$/.exec(L.x)); if(post) L.x=L.x.slice(0,-post[0].length);
+      out.push({blank:piece.filter(p=>p.x!=="")}); if(post) out.push({x:post[0]}); i=j; continue; }
+    const L=out[out.length-1]; if(L&&!L.blank&&!L.fr&&same(L,t.st)) L.x+=t.w; else out.push(Object.assign({x:t.w},t.st)); i++; }
+  return out; }
 
-/* ---------------- the checklist ---------------- */
-function tree(){ const t=$("#tree"); t.innerHTML=DATA.units.map(u=>{ const pages=u.pages.filter(p=>DATA.pages[p.slug]&&DATA.pages[p.slug].sections.length); if(!pages.length) return "";
-    return `<details class="u"><summary><input type="checkbox" data-u="${u.unit}"> ${u.name}</summary>${pages.map(p=>`<details class="pg"><summary><input type="checkbox" data-p="${p.slug}"> ${p.title}${p.enr?' <span class="tag">ENRICHMENT</span>':""}</summary>${DATA.pages[p.slug].sections.map(s=>`<label class="sec"><input type="checkbox" data-s="${p.slug}|${s.id}"> ${esc(s.title)}${s.enr?' <span class="tag">ENR</span>':""}</label>`).join("")}</details>`).join("")}</details>`; }).join("");
+/* ---------------- the checklist and options ---------------- */
+function tree(){ const t=$("#tree"); t.innerHTML=DATA.units.map(u=>{ const pages=u.pages.filter(p=>DATA.pages[p.slug]&&DATA.pages[p.slug].secs.length); if(!pages.length) return "";
+    return `<details class="u"><summary><input type="checkbox" data-u="${u.n}" aria-label="All of ${esc(u.name)}"> ${esc(u.name)}</summary>${pages.map(p=>`<details class="pg"><summary><input type="checkbox" data-p="${p.slug}" aria-label="All of ${esc(p.title)}"> ${esc(p.title)}${p.enr?' <span class="tag">ENRICHMENT</span>':""}</summary>${DATA.pages[p.slug].secs.map(s=>`<label class="sec"><input type="checkbox" data-s="${p.slug}|${s.id}"> <span>${R2H(s.h)}${s.enr?' <span class="tag">ENR</span>':""}</span></label>`).join("")}</details>`).join("")}</details>`; }).join("");
   t.addEventListener("click",e=>{ if(e.target.matches("summary input")) e.stopPropagation(); },true);
-  t.addEventListener("change",e=>{ const c=e.target; if(c.dataset.u){ DATA.units.find(u=>u.unit==c.dataset.u).pages.forEach(p=>setPage(p.slug,c.checked)); }
-    else if(c.dataset.p) setPage(c.dataset.p,c.checked); else if(c.dataset.s){ c.checked?sel.add(c.dataset.s):sel.delete(c.dataset.s); }
-    syncTree(); render(); }); syncTree(); }
-function setPage(slug,on){ const pg=DATA.pages[slug]; if(!pg) return; pg.sections.forEach(s=>{ const k=slug+"|"+s.id; if(on&&(O.enr||!s.enr)) sel.add(k); else if(!on) sel.delete(k); }); }
-function syncTree(){ $$("#tree [data-s]").forEach(c=>c.checked=sel.has(c.dataset.s));
-  $$("#tree [data-p]").forEach(c=>{ const ss=DATA.pages[c.dataset.p].sections.map(s=>c.dataset.p+"|"+s.id), n=ss.filter(k=>sel.has(k)).length; c.checked=n>0&&n===ss.length; c.indeterminate=n>0&&n<ss.length; });
-  $$("#tree [data-u]").forEach(c=>{ const u=DATA.units.find(x=>x.unit==c.dataset.u); const ss=u.pages.flatMap(p=>(DATA.pages[p.slug]?DATA.pages[p.slug].sections:[]).map(s=>p.slug+"|"+s.id)), n=ss.filter(k=>sel.has(k)).length; c.checked=n>0&&n===ss.length; c.indeterminate=n>0&&n<ss.length; });
-  const pages=new Set([...sel].map(k=>k.split("|")[0])); $("#count").textContent=sel.size? `${sel.size} section${sel.size>1?"s":""} from ${pages.size} page${pages.size>1?"s":""}` : "Nothing chosen yet.";
-  if(!$("#title").dataset.touched) $("#title").value=autoTitle(); }
-function autoTitle(){ const pages=order().map(x=>x.page.title); const u=[...new Set(order().map(x=>x.unit.short))]; if(!pages.length) return ""; return pages.length===1? pages[0] : u.length===1? `${u[0]}: ${[...new Set(pages)].join(", ")}`.slice(0,90) : "Chemistry Notes"; }
+  t.addEventListener("change",e=>{ const c=e.target; if(c.dataset.u) DATA.units.find(u=>u.n==c.dataset.u).pages.forEach(p=>setPage(p.slug,c.checked,p.enr)); else if(c.dataset.p) setPage(c.dataset.p,c.checked); else if(c.dataset.s){ c.checked?sel.add(c.dataset.s):sel.delete(c.dataset.s); } syncTree(); render(); }); 
+  $("#find").addEventListener("input",e=>{ const q=e.target.value.trim().toLowerCase(); $$("#tree .u").forEach(u=>{ let any=false; $$(".pg",u).forEach(p=>{ const hit=!q||p.textContent.toLowerCase().includes(q); p.hidden=!hit; any=any||hit; if(q) p.open=hit&&!p.querySelector("summary").textContent.toLowerCase().includes(q); else p.open=false; }); u.hidden=!any; u.open=!!q&&any; }); });
+  syncTree(); }
+function setPage(slug,on,whole){ const pg=DATA.pages[slug]; if(!pg) return; const u=DATA.units.flatMap(u=>u.pages).find(p=>p.slug===slug); if(whole&&on&&!O.enr) return; pg.secs.forEach(s=>{ const k=slug+"|"+s.id; if(on&&(O.enr||!s.enr||(u&&u.enr))) sel.add(k); else if(!on) sel.delete(k); }); }
+function syncTree(){ const st=(c,ss)=>{ const n=ss.filter(k=>sel.has(k)).length; c.checked=n>0&&n===ss.length; c.indeterminate=n>0&&n<ss.length; }; const keys=s=>(DATA.pages[s]?DATA.pages[s].secs:[]).map(x=>s+"|"+x.id);
+  $$("#tree [data-s]").forEach(c=>c.checked=sel.has(c.dataset.s)); $$("#tree [data-p]").forEach(c=>st(c,keys(c.dataset.p))); $$("#tree [data-u]").forEach(c=>st(c,DATA.units.find(x=>x.n==c.dataset.u).pages.flatMap(p=>keys(p.slug))));
+  if(!$("#title").dataset.touched) $("#title").value=autoTitle(); if(!$("#unit").dataset.touched) $("#unit").value=autoUnit(); }
+const order=()=>DATA.units.flatMap(u=>u.pages.map(p=>({unit:u,page:p,pg:DATA.pages[p.slug]}))).map(x=>Object.assign(x,{secs:x.pg?x.pg.secs.filter(s=>sel.has(x.page.slug+"|"+s.id)):[]})).filter(x=>x.secs.length);
+function autoTitle(){ const o=order(); if(!o.length) return ""; if(o.length===1) return o[0].secs.length===1&&o[0].pg.secs.length>1?plain(o[0].secs[0].h):o[0].page.title; if(o.length===2) return o.map(x=>x.page.title).join(" and "); const u=[...new Set(o.map(x=>x.unit.short))]; return u.length===1?u[0]:"Chemistry Notes"; }
+function autoUnit(){ const u=[...new Set(order().map(x=>x.unit))]; return u.length===1?u[0].name.replace(": "," – "):u.length?"Regents Chemistry":""; }
 function wire(){ const seg=(id,key,after)=>$$(`#${id} button`).forEach(b=>b.addEventListener("click",()=>{ O[key]=b.dataset.v; $$(`#${id} button`).forEach(x=>x.setAttribute("aria-pressed",String(x===b))); after&&after(); render(); }));
-  seg("o-blank","blank",()=>{ $("#seed").hidden=O.blank!=="man"; }); seg("o-lc","lc"); seg("o-ans","ans");
+  seg("o-blank","blank",()=>{ $("#seed").hidden=O.blank!=="man"; }); seg("o-ex","ex"); seg("o-qs","qs",()=>{ $("#qpkw").hidden=O.qs==="0"; }); seg("o-space","space");
   $("#seed").addEventListener("click",()=>{ PRE.forEach(k=>MAN.add(k)); render(); });
-  $("#intro").addEventListener("change",e=>{ O.intro=e.target.checked; render(); }); $("#enr").addEventListener("change",e=>{ O.enr=e.target.checked; });
-  $("#title").addEventListener("input",e=>{ e.target.dataset.touched="1"; });
-  $("#pv").addEventListener("click",e=>{ if(O.blank!=="man") return; const w=e.target.closest(".w"); if(!w||!w.dataset.k) return; MAN.has(w.dataset.k)?MAN.delete(w.dataset.k):MAN.add(w.dataset.k); w.classList.toggle("bl"); });
-  $("#d-stu").addEventListener("click",()=>run(()=>makeDocx(false),"student packet"));
-  $("#d-key").addEventListener("click",()=>run(()=>makeDocx(true),"teacher key"));
-  $("#d-ppt").addEventListener("click",()=>run(makePptx,"slides")); }
+  [["#photos","photos"],["#qpk","qpk"],["#enr","enr"]].forEach(([s,k])=>$(s).addEventListener("change",e=>{ O[k]=e.target.checked; render(); }));
+  ["#title","#unit"].forEach(s=>$(s).addEventListener("input",e=>{ e.target.dataset.touched=e.target.value?"1":""; }));
+  $("#clear").addEventListener("click",()=>{ sel.clear(); $("#title").dataset.touched=""; $("#unit").dataset.touched=""; syncTree(); render(); });
+  $("#pv").addEventListener("click",e=>{ if(O.blank!=="man") return; const w=e.target.closest(".w"); if(!w) return; const k=w.dataset.k, on=!MAN.has(k); on?MAN.add(k):MAN.delete(k); $$(`#pv .w[data-k="${k}"]`).forEach(x=>x.classList.toggle("bl",on)); });
+  $("#d-stu").addEventListener("click",()=>run(async()=>save(await makeDocx(false),fname("docx","Guided Notes")),"student packet"));
+  $("#d-key").addEventListener("click",()=>run(async()=>save(await makeDocx(true),fname("docx","Teacher Key")),"teacher key"));
+  $("#d-ppt").addEventListener("click",()=>run(async()=>save(await makePptx(),fname("pptx","Slides")),"slides"));
+  $("#d-all").addEventListener("click",()=>run(async()=>{ const z=new JSZip(); z.file(fname("docx","Guided Notes"),await makeDocx(false)); z.file(fname("docx","Teacher Key"),await makeDocx(true)); z.file(fname("pptx","Slides"),await makePptx()); save(await z.generateAsync({type:"blob"}),fname("zip","")); },"set")); }
 async function run(fn,what){ if(!sel.size){ status("Check off some notes first.",true); return; } $$(".dl button").forEach(b=>b.disabled=true); status(`Making the ${what}…`);
   try{ await fn(); status(`✔ The ${what} downloaded.`); }catch(e){ console.error(e); status(`Something went wrong making the ${what}: ${e.message}`,true); }
   $$(".dl button").forEach(b=>b.disabled=false); }
 function status(t,err){ const s=$("#status"); s.textContent=t; s.className="status"+(err?" err":""); }
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
-
-/* the chosen sections in site order, grouped by page */
-function order(){ const out=[]; DATA.units.forEach(u=>u.pages.forEach(p=>{ const pg=DATA.pages[p.slug]; if(!pg) return; const secs=pg.sections.filter(s=>sel.has(p.slug+"|"+s.id)); if(secs.length) out.push({unit:u,page:p,pg,secs}); })); return out; }
-
-/* ---------------- the document model shared by the preview, the packet and the slides ---------------- */
-/* tokens → runs, with consecutive blanked words merged into one blank */
-function toRuns(tk,B){ const out=[]; let i=0; while(i<tk.length){ const t=tk[i];
-    if(!t.sp&&B.has(t.k)){ let j=i, words=[t.w], keys=[t.k]; while(j+2<tk.length&&tk[j+1].sp&&!tk[j+2].sp&&B.has(tk[j+2].k)){ words.push(tk[j+2].w); keys.push(tk[j+2].k); j+=2; }
-      const m=words.join(" ").match(/^([(“‘"]*)(.*?)([.,;:!?)”’"]*)$/); if(m[1]) out.push({x:m[1],st:{}}); out.push({x:m[2],blank:true,st:t.st,keys}); if(m[3]) out.push({x:m[3],st:{}}); i=j+1; continue; }
-    const L=out[out.length-1]; if(L&&!L.blank&&same(L.st,t.st)) L.x+=t.w; else out.push({x:t.w,st:t.st}); i++; }
-  return out; }
-const same=(a,b)=>["b","i","u","s","sub","sup","c","def"].every(k=>(a[k]||null)===(b[k]||null));
-function model(){ const B=blanks(), M=[], lcs=[]; let listId=0;
-  order().forEach(({unit,page,pg,secs})=>{ M.push({k:"page",text:page.title,unit:unit.name,enr:page.enr});
-    secs.forEach(sec=>{ M.push({k:"sec",text:sec.title,enr:sec.enr,page:page.title});
-      const walk=(bs,lvl,parentOrdered)=>bs.forEach(b=>{
-        if(b.t==="p"){ if(b.style==="intro"&&!O.intro) return; M.push({k:"p",style:b.style,runs:toRuns(b.tk,B),tk:b.tk}); }
-        else if(b.t==="box") M.push({k:"box",kind:b.kind,runs:toRuns(b.tk,B),tk:b.tk});
-        else if(b.t==="table") M.push({k:"table",rows:b.rows.map(r=>r.map(c=>({runs:toRuns(c.tk,B),tk:c.tk,th:c.th,cs:c.cs,rs:c.rs})))});
-        else if(b.t==="img") imgs(pg,b.snap).forEach(x=>M.push(x));
-        else if(b.t==="list"){ const id=++listId; b.items.forEach(it=>{ M.push({k:"li",level:lvl,ordered:b.ordered,list:id,runs:toRuns(it.tk,B),tk:it.tk}); walk(it.sub,lvl+1,b.ordered); }); } });
-      walk(sec.blocks,0,false); });
-    if(pg.lc&&pg.lc.length&&O.lc!=="none"){ const L={k:"lc",page:page.title,items:pg.lc,pg}; if(O.lc==="page") M.push(L); else lcs.push(L); } });
-  if(O.lc==="end"&&lcs.length){ M.push({k:"page",text:"Learning Check",unit:""}); lcs.forEach(L=>M.push(L)); }
-  return M; }
-function imgs(pg,id){ const s=pg.snaps[id]; if(!s||s.failed) return [];
-  /* a website picture with several examples (tabs) keeps only the first two in a packet or slides */
-  if(s.files) return s.files.slice(0,EXMAX).map((f,i)=>({k:"img",grp:id,file:f,w:s.sizes[i][0],h:s.sizes[i][1],label:s.labels&&s.labels[i],steps:s.stepsV&&s.stepsV[i]}));
-  return [{k:"img",file:s.file,w:s.size[0],h:s.size[1],steps:s.steps}]; }
-
-/* ---------------- preview ---------------- */
-function render(){ const pv=$("#pv"); $("#pvwrap").classList.toggle("manual",O.blank==="man");
-  $("#hint").innerHTML= O.blank==="man"? "<b>Choose my own:</b> click any word in the notes to make it a blank (click again to undo). Blanks are shaded." : O.blank==="pre"? "<b>Pre-chosen blanks</b> are shaded: the defined terms and a few key words in each section. Switch to “Choose my own” to pick them yourself." : "No blanks: the packet has the full notes.";
-  if(!sel.size){ pv.innerHTML=`<div class="empty">Check off some notes to see a preview.</div>`; return; }
-  const B=blanks(); const W=tk=>(tk||[]).map(t=>{ const inner=styleHTML(esc(t.w),t.st); return t.sp? inner : `<span class="w${B.has(t.k)?" bl":""}" data-k="${t.k}">${inner}</span>`; }).join("");
-  let h="", open=[]; const close=(to)=>{ while(open.length>to){ h+=`</${open.pop()}>`; } };
-  model().forEach(m=>{ if(m.k!=="li") close(0);
-    if(m.k==="page") h+=`<div class="pv-page">${esc(m.text)}${m.unit?` <span style="font-size:13px;color:#4a5257;font-weight:600">${esc(m.unit)}</span>`:""}</div>`;
-    else if(m.k==="sec") h+=`<div class="pv-sec${m.enr?" enr":""}">${esc(m.text)}${m.enr?" (Enrichment)":""}</div>`;
-    else if(m.k==="p") h+=`<p class="${m.style}">${W(m.tk)}</p>`;
-    else if(m.k==="box") h+=`<div class="box">${W(m.tk)}</div>`;
-    else if(m.k==="table") h+=`<table>${m.rows.map(r=>`<tr>${r.map(c=>`<${c.th?"th":"td"}${c.cs?` colspan="${c.cs}"`:""}${c.rs?` rowspan="${c.rs}"`:""}>${W(c.tk)}</${c.th?"th":"td"}>`).join("")}</tr>`).join("")}</table>`;
-    else if(m.k==="img") h+=`<figure><img data-file="${m.file}" alt="">${m.label?`<figcaption>Example: ${esc(m.label)}</figcaption>`:""}</figure>`;
-    else if(m.k==="li"){ const want=m.level+1; close(want); while(open.length<want){ const t=m.ordered&&open.length===m.level?"ol":"ul"; h+=`<${t}>`; open.push(t); } h+=`<li>${W(m.tk)}</li>`; }
-    else if(m.k==="lc"){ h+=`<div class="pv-sec lc">Learning Check: ${esc(m.page)}</div>`; m.items.forEach(it=>{ h+= it.t==="cluster"? clusterHTML(it,m.pg) : qHTML(it,m.pg); }); } });
-  close(0); pv.innerHTML=h; hydrate(); }
-function styleHTML(x,st){ if(st.sub) x=`<sub>${x}</sub>`; if(st.sup) x=`<sup>${x}</sup>`; if(st.b||st.def) x=`<b>${x}</b>`; if(st.i) x=`<i>${x}</i>`; if(st.u||st.def) x=`<u>${x}</u>`; if(st.s) x=`<s>${x}</s>`; if(st.c) x=`<span style="color:${st.c}">${x}</span>`; return x; }
-const R2H=runs=>(runs||[]).map(r=>styleHTML(esc(r.x),r)).join("").replace(/\n/g,"<br>");
-const imgTag=(pg,id)=>imgs(pg,id).map(m=>`<figure><img data-file="${m.file}" alt=""></figure>`).join("");
-function qHTML(q,pg){ let h=`<div class="q"><b>${q.n}.</b> ${q.stem?R2H(q.stem):imgTag(pg,q.stemImg)}${q.fig?imgTag(pg,q.fig):""}${q.table?tableHTML(q.table):q.tableImg?imgTag(pg,q.tableImg):""}`;
-  if(q.choices) h+=q.choices.map((c,i)=>`<div class="ch">(${i+1}) ${c.runs?R2H(c.runs):imgTag(pg,c.img)}</div>`).join("");
-  else if(q.parts) h+=q.parts.map(p=>`<div class="ch">${esc(p)}: ______________</div>`).join(""); else h+=`<div class="ch">Answer: ______________ ${q.unit?esc(q.unit):""}</div>`;
-  return h+`<div class="ans">Answer: ${R2H(q.answer)}</div></div>`; }
-const tableHTML=t=>`<table>${t.rows.map(r=>`<tr>${r.map(c=>`<${c.th?"th":"td"}${c.cs?` colspan="${c.cs}"`:""}>${R2H(c.runs)}</${c.th?"th":"td"}>`).join("")}</tr>`).join("")}</table>`;
-function clusterHTML(c,pg){ return `<p class="clh">${R2H(c.head)}</p><p class="clt">${R2H(c.title)}</p>${c.intro?`<p>${R2H(c.intro)}</p>`:imgTag(pg,c.introImg)}${c.cap?`<p style="text-align:center"><b>${R2H(c.cap)}</b></p>`:""}${c.table?tableHTML(c.table):""}${c.fig?imgTag(pg,c.fig):""}`+c.qs.map(q=>qHTML(q,pg)).join(""); }
-
-/* ---------------- pictures ---------------- */
-/* pictures are stored one bundle per website page (builder/pics/<page>.json: file name → base64 PNG) */
-const BUNDLES={};
-const slugOf=f=>f.replace(/-s\d+(-\d+)?(-st\d+)?\.png$/,"");
-function bundle(slug){ return BUNDLES[slug]||(BUNDLES[slug]=fetch("builder/pics/"+slug+".json?v=dec24a").then(r=>r.json())); }
-/* the pictures are stored as WebP to keep the site small; Word and PowerPoint need PNG, so each one is redrawn as a PNG here */
-const PNGS={};
-function imgB64(file){ return PNGS[file]||(PNGS[file]=(async()=>{ const b=await bundle(slugOf(file)); const im=new Image(); im.src="data:image/webp;base64,"+b[file]; await im.decode(); const c=document.createElement("canvas"); c.width=im.naturalWidth; c.height=im.naturalHeight; c.getContext("2d").drawImage(im,0,0); return c.toDataURL("image/png"); })()); }
-async function imgData(file){ if(IMGCACHE[file]) return IMGCACHE[file]; const bin=atob((await imgB64(file)).split(",")[1]); const u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); IMGCACHE[file]=u.buffer; return u.buffer; }
-function hydrate(){ $$("#pv img[data-file]").forEach(im=>{ const f=im.dataset.file; imgB64(f).then(src=>{ if(im.dataset.file===f) im.src=src; }).catch(()=>{}); }); }
-function fname(ext,suffix){ return (($("#title").value||"Chemistry Notes").replace(/[\\/:*?"<>|]+/g,"").trim()||"Chemistry Notes")+(suffix?" - "+suffix:"")+"."+ext; }
+function fname(ext,suffix){ return (($("#title").value||"Chemistry Notes").replace(/[\\/:*?"<>|]+/g,"").replace(/[‘’]/g,"'").replace(/[–—]/g,"-").trim()||"Chemistry Notes")+(suffix?" - "+suffix:"")+"."+ext; }
 function save(blob,name){ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },4000); }
 
+/* ---------------- pictures ---------------- */
+/* figures: one bundle per page, builder/pics/<page>.bin (4-byte length, JSON index, WebP pictures). Photos: read from the website page itself. */
+const BUN={}, PHOTO={}, PNG={};
+const slugOf=f=>f.replace(/-s\d+$/,"");
+const bundle=slug=>BUN[slug]||(BUN[slug]=fetch(`builder/pics/${slug}.bin?v=${VER}`).then(r=>{ if(!r.ok) throw new Error("a picture file is missing ("+slug+")"); return r.arrayBuffer(); }).then(b=>{ const n=new DataView(b).getUint32(0,true); return {ix:JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),b,o:4+n}; }));
+async function loadImg(src){ const im=new Image(); im.src=src; await im.decode(); return im; }
+/* the picture as {data:Uint8Array, ext, url}; Word and PowerPoint cannot read WebP, so figures are redrawn as PNG and photos as JPEG */
+function picture(m){ const id=m.t==="photo"?m.slug+"#"+m.i:m.f; return PNG[id]||(PNG[id]=(async()=>{ let im, url0=null, type="image/png";
+    if(m.t==="photo"){ const list=await (PHOTO[m.slug]||(PHOTO[m.slug]=fetch(m.slug+".html").then(r=>r.text()).then(h=>[...new DOMParser().parseFromString(h,"text/html").querySelectorAll("img")].map(i=>i.getAttribute("src"))))); im=await loadImg(list[m.i]); type="image/jpeg"; }
+    else { const B=await bundle(slugOf(m.f)), [s,n]=B.ix[m.f]; url0=URL.createObjectURL(new Blob([new Uint8Array(B.b,B.o+s,n)],{type:"image/webp"})); im=await loadImg(url0); }
+    const c=document.createElement("canvas"); c.width=im.naturalWidth; c.height=im.naturalHeight; const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); x.drawImage(im,0,0); if(url0) URL.revokeObjectURL(url0); return fromCanvas(c,type); })()); }
+async function fromCanvas(c,type="image/png"){ const b=await new Promise(r=>c.toBlob(r,type,.9)); return {data:new Uint8Array(await b.arrayBuffer()),ext:type==="image/png"?"png":"jpg",url:URL.createObjectURL(b)}; }
+
+/* ---------------- math drawn as a picture: only for lines that hold a stacked fraction ---------------- */
+const CX=document.createElement("canvas").getContext("2d");
+const mfont=(pt,r={})=>`${r.i===0?"":"italic "}${r.b?"bold ":""}${pt}px ${CV_MATH}`;
+/* boxes: {w,a(scent),d(escent),draw(ctx,x,y)} in points */
+function mbox(runs,pt,color){ const parts=[]; if(hasFr(runs)) runs=runs.flatMap(r=>r.fr||r.sub||r.sup||!/[()]/.test(r.x)?[r]:r.x.split(/([()])/).filter(Boolean).map(x=>Object.assign({},r,{x}))); (runs||[]).forEach(r=>{
+    if(r.fr){ const n=mbox(r.fr[0],pt,color), d=mbox(r.fr[1],pt,color), w=Math.max(n.w,d.w)+pt*.3, ax=pt*.28, g=pt*.14; parts.push({w:w+pt*.16,a:ax+g+n.a+n.d,d:g+d.a+d.d-ax,draw(c,x,y){ x+=pt*.08; n.draw(c,x+(w-n.w)/2,y-ax-g-n.d); d.draw(c,x+(w-d.w)/2,y-ax+g+d.a); c.strokeStyle="#000"; c.lineWidth=1.5; c.beginPath(); c.moveTo(x,y-ax); c.lineTo(x+w,y-ax); c.stroke(); }}); return; }
+    const small=r.sub||r.sup, fs=small?pt*.68:pt, dy=r.sub?pt*.18:r.sup?-pt*.36:0; const t=r.x.replace(/\s+/g," ").replace(/·/g,"⋅"); CX.font=mfont(fs,r); const w=CX.measureText(t).width;
+    parts.push({w,a:fs*.78-dy,d:fs*.24+dy,big:/^[()]$/.test(t.trim())?t.trim():null,fs,draw(c,x,y){ c.font=mfont(fs,r); c.fillStyle="#"+(r.c||color||"000000"); c.fillText(t,x,y+dy); if(r.s){ c.strokeStyle="#FF0000"; c.lineWidth=2; c.beginPath(); c.moveTo(x-1,y+dy+fs*.12); c.lineTo(x+w+1,y+dy-fs*.62); c.stroke(); } }}); });
+  const a=Math.max(pt*.78,...parts.map(p=>p.a)), d=Math.max(pt*.24,...parts.map(p=>p.d));
+  /* parentheses around a fraction grow to its height */
+  const tall=parts.some(p=>p.a>pt*1.05); if(tall) parts.forEach(p=>{ if(!p.big) return; const h=a+d-2, k=h/(p.fs*1.05), w=pt*.38, ch=p.big; p.w=w; p.draw=(c,x,y)=>{ c.save(); c.strokeStyle="#000"; c.lineWidth=1.6; c.beginPath(); const x0=ch==="("?x+w*.85:x+w*.15, x1=ch==="("?x-w*.1:x+w*1.1; c.moveTo(x0,y-a+2); c.quadraticCurveTo(x1,y-a+2+h/2,x0,y-a+h); c.stroke(); c.restore(); }; });
+  return {w:parts.reduce((s,p)=>s+p.w,0),a,d,h:a+d,draw(c,x,y){ parts.forEach(p=>{ p.draw(c,x,y); x+=p.w; }); }}; }
+/* a line of math as a picture; long lines break after = or before × ( */
+async function mathPic(runs,pt,maxW,color){ let lines=[runs]; const fits=()=>lines.every(l=>mbox(l,pt,color).w<=maxW);
+  if(!fits()){ const all=runs.flatMap(r=>r.fr||r.sub||r.sup?[r]:r.x.split(/(?<=[=→])|(?=×)|(?=\n)|(?<=;)|(?=\()|(?<=\()/).map(x=>Object.assign({},r,{x}))); lines=[[]]; all.forEach(r=>{ const cur=lines[lines.length-1]; if(cur.length&&(/^\n/.test(r.x)||(mbox(cur.concat([r]),pt,color).w>maxW&&!/^[).,]/.test(r.x)))){ const nl=[]; while(cur.length>1&&!cur[cur.length-1].fr&&/\($/.test(cur[cur.length-1].x)) nl.unshift(cur.pop()); lines.push(nl.concat([r])); } else cur.push(r); }); }
+  const boxes=lines.map(l=>mbox(l,pt,color)), gap=pt*.3, w=Math.ceil(Math.max(...boxes.map(b=>b.w))+6), h=Math.ceil(boxes.reduce((s,b)=>s+b.h+gap,-gap)+6), K=4; const c=document.createElement("canvas"); c.width=w*K; c.height=h*K; const x=c.getContext("2d"); x.scale(K,K); x.fillStyle="#fff"; x.fillRect(0,0,w,h); let y=3; boxes.forEach(b=>{ b.draw(x,(w-b.w)/2,y+b.a); y+=b.h+gap; });
+  return Object.assign(await fromCanvas(c),{w,h}); }
+
+/* ---------------- measuring text (points) ---------------- */
+function lineCount(runs,pt,w,bold,math){ let n=1, x=0; (runs||[]).forEach(r=>{ if(r.fr){ x+=Math.max(...r.fr.map(f=>plain(f).length))*pt*.5+pt*.4; return; } const m=math||r.m; const fs=r.sub||r.sup?pt*.66:pt; CX.font=`${m?"italic ":""}${bold||r.b||r.def||r.k?"bold ":""}${fs}px ${m?CV_MATH:CV_TEXT}`;
+    r.x.split(/(\n|\s+)/).forEach(t=>{ if(!t) return; if(t.includes("\n")){ n++; x=0; return; } const tw=CX.measureText(t).width*1.02; if(x+tw>w&&x>0&&t.trim()){ n++; x=0; } if(t.trim()||x>0) x+=tw; }); }); return n; }
+const SZ=[20,18,16,16], IND=[14.4,54,90,115];
+const paraH=(p,w)=>{ const l=Math.min(p.lvl,3), fs=SZ[l]; const fr=p.r.some(r=>r.fr); return lineCount(p.r,fs,w-IND[l])*fs*1.12*(fr?1.7:1)+(l?5:12); };
+const parasH=(ps,w)=>ps.reduce((a,p)=>a+paraH(p,w),0);
+
+/* ---------------- from website blocks to a teaching sequence, shared by the slides and the packet ---------------- */
+const CW=626, CH=404, CX0=286, CY0=60;   /* content area of a slide in points (panel on the left, bar on the right) */
+const FIG=0.92;                          /* website pixels → slide points for a figure at normal size */
+function plan(x,s){ const G=[], V=[], EX=[]; let lastVis=null, orphan=null;
+  const paras=(it,lvl,o,n)=>{ const a=[{r:it.r,tk:it.tk,lvl,n:o?n:0}]; it.sub.forEach(l=>l.items.forEach((y,j)=>a.push(...paras(y,lvl+1,l.o,j+1)))); return a; };
+  const vis=v=>{ V.push(Object.assign(v,{at:G.length})); lastVis=v; };
+  let run=0;
+  const eq=it=>!it.sub.length&&hasFr(it.r)&&it.r.every(r=>r.fr||r.m||r.sup||r.sub||!/[A-Za-z]{4,}/.test(r.x));
+  s.b.forEach(b=>{
+    if(b.t==="list"&&!b.o&&b.items.some(eq)){ b.items.forEach(it=>{ if(eq(it)) vis({k:"fml",r:it.r,v:[],notes:[]}); else G.push(paras(it,0,0,0)); }); orphan=null; return; }
+    if(b.t==="list"){ if(b.o&&orphan){ const g=orphan; b.items.forEach((it,j)=>g.push(...paras(it,1,1,j+1))); } else if(b.o){ b.items.forEach((it,j)=>{ const p=paras(it,0,1,j+1); p.cont=j>0; G.push(p); }); } else b.items.forEach(it=>G.push(paras(it,0,0,0))); orphan=null; lastVis=null; }
+    else if((b.t==="p"||(b.t==="box"&&!b.tag))&&eq({r:b.r,sub:[]})){ vis({k:"fml",r:b.r,v:[],notes:[]}); orphan=null; }
+    else if(b.t==="p"){ if(b.intro&&s.b.some(q=>q.t==="list")) return; const t=plain(b.r).trim(); if(lastVis&&(b.mu||b.ctr)&&t.length<260&&lastVis.k!=="fml"){ lastVis.notes.push(b.r); return; } const g=[{r:b.r,tk:b.tk,lvl:0,n:0}]; G.push(g); orphan=/:$/.test(t)?g:null; lastVis=null; }
+    else if(b.t==="box"){ if(lastVis&&!b.tag&&plain(b.r).length<330&&lastVis.notes.length<2) lastVis.notes.push(b.r); else vis({k:"box",tag:b.tag,r:b.r,notes:[]}); orphan=null; }
+    else if(b.t==="img") vis({k:"img",m:b,w:b.w*FIG,h:b.h*FIG,notes:b.cap&&b.cap.length?[b.cap]:[]});
+    else if(b.t==="photo"){ if(!O.photos) return; const k=Math.min(360/b.w,215/b.h); vis({k:"photo",m:Object.assign({slug:x.page.slug},b),w:b.w*k,h:b.h*k,notes:[],name:b.name,cap:b.cap,cred:b.cred}); lastVis=null; }
+    else if(b.t==="fml") vis({k:"fml",r:b.m,v:b.v,notes:[]});
+    else if(b.t==="table") vis({k:"table",rows:b.rows,notes:[]});
+    else if(b.t==="ex"){ const n=EX.length; if(n<(O.ex==="all"?99:+O.ex)) EX.push(Object.assign({},b,{q:b.q&&b.q.length?b.q:s.h.concat(b.lab?[{x:": "}].concat(chem(b.lab)):[])})); lastVis=null; orphan=null; } });
+  /* a photo that opens the section goes after the first idea, so the notes open on the chemistry */
+  const out=[]; let cur=null; const q=V.slice(); const open=()=>{ cur={paras:[],v:null}; out.push(cur); };
+  const g2=[]; G.forEach(g=>{ let h=parasH(g,CW); if(h<=CH-10){ g2.push(g); return; } let part=[]; g.forEach(p=>{ if(part.length&&parasH(part.concat([p]),CW)>CH-10){ g2.push(part); part=[]; } part.push(p); }); if(part.length) g2.push(part); });
+  const minV=v=>v?Math.min(visH(v,CW).h,v.k==="table"||v.k==="box"||v.k==="fml"?999:210):0;
+  g2.forEach((g,gi)=>{ const need=parasH(g,CW); const nx=q[0];
+    if(cur){ const room=CH-(cur.v?minV(cur.v)+10:0); if(parasH(cur.paras.concat(g),CW)<=room){ cur.paras.push(...g); return; } }
+    open(); if(nx&&need+minV(nx)+10<=CH) cur.v=q.shift(); cur.paras.push(...g); });
+  while(q.length){ const v=q.shift(); out.push({paras:[],v}); }
+  /* a leftover note or example box joins the slide before it instead of sitting alone */
+  for(let i=1;i<out.length;i++){ const a=out[i-1], b=out[i]; if(b.paras.length||b.v2||!b.v||b.v.k!=="box"||b.v.notes.length) continue; const nt=(b.v.tag?[{x:(b.v.tag==="Example"?"Ex:":b.v.tag+":")+" ",b:1}]:[]).concat(b.v.r); if(!a.v||a.v.notes.length>3) continue;
+    const t=Object.assign({},a.v,{notes:a.v.notes.concat([nt])}), free=CH-(a.paras.length?parasH(a.paras,CW)+14:0); const pic=/^(img|photo)$/.test(a.v.k), full=visH(t,CW).h; if(full<=free||(pic&&free-(full-visH(Object.assign({},a.v,{notes:[]}),CW).h)>=170)){ a.v=t; out.splice(i,1); i--; } }
+  /* a picture that no longer fits its last note moves to its own slide with all of its notes */
+  for(let i=1;i<out.length;i++){ const a=out[i-1], b=out[i]; if(b.paras.length||b.v2||!b.v||b.v.k!=="box"||b.v.notes.length||!a.v||!a.paras.length||a.v.k!=="img") continue; const t=Object.assign({},a.v,{notes:a.v.notes.concat([(b.v.tag?[{x:"Ex: ",b:1}]:[]).concat(b.v.r)])}); if(CH-visH(Object.assign({},t,{h:1}),CW).h>=150){ a.v=null; b.v=t; } }
+  for(let i=0;i+1<out.length;i++){ const a=out[i]; if(a.paras.length||!a.v||a.v.k!=="img"||a.v.h>48||a.v.notes.length||!out[i+1].v||!out[i+1].v.m||!out[i+1].v.m.card) continue; for(let j=i+1;j<out.length&&out[j].v&&out[j].v.m&&out[j].v.m.card;j++){ out[j].key=a.v; out[j].keyN=j===i+1; } out.splice(i,1); }
+  /* formulas that would each sit alone are stacked on one slide */
+  for(let i=1;i<out.length;i++){ const a=out[i-1], b=out[i]; if(b.paras.length||!b.v||b.v.k!=="fml"||!a.v||!["fml","table"].includes(a.v.k)||a.v2) continue; const t=Object.assign({},a.v,{also:(a.v.also||[]).concat([b.v])}); if(visH(t,CW).h+(a.paras.length?parasH(a.paras,CW)+14:0)<=CH){ a.v=t; out.splice(i,1); i--; } }
+  /* two small figures left over share a slide */
+  for(let i=0;i+1<out.length;i++){ const a=out[i], b=out[i+1]; if(!a.paras.length&&!b.paras.length&&a.v&&b.v&&!a.v2&&["img","photo"].includes(a.v.k)&&["img","photo"].includes(b.v.k)&&(a.v.w<300&&b.v.w<300||a.v.m.card&&b.v.m.card)){ a.v2=b.v; out.splice(i+1,1); } }
+  /* a text-only slide next to a slide with a small figure borrows that figure (slides only) */
+  out.forEach((o,i)=>{ if(o.v||!o.paras.length) return; const near=[out[i-1],out[i+1]].find(n=>n&&n.v&&["img","fml"].includes(n.v.k)&&parasH(o.paras,CW)+minV(n.v)+10<=CH); if(near) o.rep=near.v; });
+  return {slides:out,ex:EX}; }
+/* size of a visual when it is given a width and at most a height: {w,h} in points, notes included */
+function visH(v,w,maxH=CH){ if(v.also){ const a=visH(Object.assign({},v,{also:null}),w,maxH), e=v.also.reduce((s,q)=>s+visH(q,w,maxH).h+6,0); return Object.assign(a,{h:a.h+e}); } const notesH=v.notes.reduce((a,n)=>a+lineCount(n,15,Math.min(w,520)-16)*18+14,0);
+  if(v.k==="img"||v.k==="photo"){ const cap=v.k==="photo"?photoCap(v):0; const k=Math.min(1.15,w/v.w,Math.max(60,maxH-notesH-cap)/v.h); return {w:v.w*k,h:v.h*k+notesH+cap,ih:v.h*k,notesH}; }
+  if(v.k==="table"){ const T=tableSize(v.rows,w); return {w:T.w,h:T.h+notesH,notesH,T}; }
+  if(v.k==="fml"){ const b=v.r.length?mbox(v.r,28):{h:0,w:0}; const vh=v.v.reduce((a,r)=>a+lineCount(r,16,w-60)*20,0); return {w,h:(b.h?b.h+22:0)+vh+(v.v.length?10:0)+notesH,notesH,mh:b.h}; }
+  return {w,h:lineCount(v.r,16,w-24)*19.5+(v.tag?24:0)+16+notesH,notesH}; }
+const photoCap=v=>(v.name||(v.cap&&v.cap.length)?lineCount([{x:(v.name?v.name+". ":"")+plain(v.cap)}],14,440)*17+4:0)+(v.cred?12:0);
+function tableSize(rows,w){ const n=Math.max(...rows.map(r=>r.reduce((a,c)=>a+(c.cs||1),0))); const fs=rows.length>9||n>5?13:15; const len=Array(n).fill(30); rows.forEach(r=>{ let c0=0; r.forEach(c=>{ if(!(c.cs>1)){ CX.font=`${c.h?"bold ":""}${fs}px ${CV_TEXT}`; const t=plain(c.r); len[c0]=Math.max(len[c0],Math.min(230,Math.max(CX.measureText(t).width/(t.length>30?1.8:1),...t.split(/\s+/).map(z=>CX.measureText(z).width))+20)); } c0+=c.cs||1; }); });
+  const sum=len.reduce((a,b)=>a+b,0), tw=Math.min(w,Math.max(sum*1.12,Math.min(w,300))), cols=len.map(l=>l/sum*tw); const hs=rows.map(r=>{ let c0=0; return Math.max(...r.map(c=>{ const cw=cols.slice(c0,c0+(c.cs||1)).reduce((a,b)=>a+b,0); c0+=c.cs||1; return (c.rs>1?1:lineCount(c.r,fs,cw-15,c.h))*fs*1.2+8; })); }); return {w:tw,h:hs.reduce((a,b)=>a+b,0),cols,hs,fs,n}; }
+/* practice questions of a page, spread over the whole Learning Check when only some are wanted */
+function questions(x){ const q=x.pg.lc||[]; const n=O.qs==="all"?q.length:+O.qs; if(q.length<=n) return q; return Array.from({length:n},(_,i)=>q[Math.floor(i*q.length/n)]); }
+const answer=q=>{ if(q.k==="mc") return [{x:`(${q.a}) `,b:1}].concat(q.e||[]); if(q.md) return q.md.flatMap((m,i)=>(i?[{x:"\n"}]:[]).concat(q.md.length>1?[{x:"• "}]:[],m)); return (q.v?[{x:q.v+" ",b:1}].concat(q.u||[],[{x:"\n"}]):[]).concat(q.e||[]); };
+
+window.__pb={sel,O,MAN,PRE,order,plan,makeDocx:k=>makeDocx(k),makePptx:()=>makePptx(),setPage:(s,on)=>{ setPage(s,on); syncTree(); render(); },setSec:(k,on)=>{ on?sel.add(k):sel.delete(k); syncTree(); render(); },render,start,data:()=>DATA};
+
+/* ---------------- preview (the packet as students get it) ---------------- */
+function styleHTML(x,st,key){ if(st.sub) x=`<sub>${x}</sub>`; if(st.sup) x=`<sup>${x}</sup>`; if(st.b||st.def||st.k||key) x=`<b>${x}</b>`; if(st.i||st.k||st.m) x=`<i>${x}</i>`; if(st.def||st.u) x=`<u>${x}</u>`; if(st.s) x=`<s>${x}</s>`; if(st.m) x=`<span class="mt">${x}</span>`; return x; }
+const frHTML=r=>`<span class="fr"><span>${R2H(r.fr[0])}</span><span>${R2H(r.fr[1])}</span></span>`;
+function R2H(runs){ return (runs||[]).map(r=>r.fr?frHTML(r):styleHTML(esc(r.x),r).replace(/\n/g,"<br>")).join(""); }
+function render(){ const pv=$("#pv"); $("#pvwrap").classList.toggle("manual",O.blank==="man"); const o=order(); const B=blanks();
+  const pages=o.length, secs=o.reduce((a,x)=>a+x.secs.length,0); $("#count").textContent=secs?`${secs} section${secs>1?"s":""} from ${pages} page${pages>1?"s":""}`:"Nothing chosen yet.";
+  $("#hint").innerHTML=O.blank==="man"?"<b>Choose my own:</b> click any word in the bullets to make it a blank (click again to undo). Blanks are shaded.":O.blank==="pre"?"<b>Pre-chosen blanks</b> are shaded: the defined terms and the deciding word in a few key phrases. Switch to “Choose my own” to change them.":"No blanks: the packet has the full notes.";
+  if(!secs){ pv.innerHTML=`<div class="empty">Check off some notes to see a preview.</div>`; return; }
+  const W=p=>p.tk?p.tk.map(t=>t.fr?frHTML(t.st):t.sp?esc(t.w):`<span class="w${B.has(t.k)?" bl":""}" data-k="${t.k}">${styleHTML(esc(t.w),t.st)}</span>`).join(""):R2H(p.r);
+  let slides=1, h="";
+  const visual=v=>{ let s=""; if(v.k==="img") s=`<figure><img data-f="${v.m.f}" style="width:${Math.round(v.w*.95)}px" alt="${esc(v.m.alt||"")}"></figure>`; else if(v.k==="photo") s=`<figure><img data-ph="${v.m.slug}#${v.m.i}" style="width:${Math.round(v.w*.8)}px" alt="${esc(v.m.alt||"")}"><figcaption>${v.name?`<b>${esc(v.name)}.</b> `:""}${R2H(v.cap)}<small>${esc(v.cred||"")}</small></figcaption></figure>`;
+    else if(v.k==="table") s=`<table>${v.rows.map(r=>`<tr>${r.map(c=>`<t${c.h?"h":"d"}${c.cs?` colspan="${c.cs}"`:""}${c.rs?` rowspan="${c.rs}"`:""}>${R2H(c.r)}</t${c.h?"h":"d"}>`).join("")}</tr>`).join("")}</table>`;
+    else if(v.k==="fml") s=`<div class="fml">${v.r.length?`<div class="eq">${R2H(v.r)}</div>`:""}${v.v.map(r=>`<div>${R2H(r)}</div>`).join("")}</div>`; else s=`<div class="box">${v.tag?`<b>${esc(v.tag==="Example"?"Ex:":v.tag)}</b> `:""}${R2H(v.r)}</div>`;
+    return s+v.notes.map(n=>`<div class="cap">${R2H(n)}</div>`).join("")+(v.also||[]).map(visual).join(""); };
+  PHM={}; o.forEach(x=>{ if(pages>1){ h+=`<h2>${esc(x.page.title)}</h2>`; slides++; } x.secs.forEach(s=>{ const P=plan(x,s); slides+=P.slides.length+P.ex.length; h+=`<h3${s.enr?' class="enr"':""}>${R2H(s.h)}${s.enr?" (Enrichment)":""}</h3>`;
+      P.slides.forEach(u=>{ u.paras.forEach(p=>h+=`<div class="li l${Math.min(p.lvl,3)}"><span class="bu">${p.n?p.n+".":["➢","o","▪","▪"][Math.min(p.lvl,3)]}</span><span>${W(p)}</span></div>`); [u.keyN&&u.key,u.v,u.v2].forEach(v=>{ if(v){ if(v.k==="photo") PHM[v.m.slug+"#"+v.m.i]=v.m; h+=visual(v); } }); });
+      P.ex.forEach(e=>h+=`<div class="ex"><div class="exq"><b>Ex:</b> ${R2H(e.q)}</div>${e.steps.map((t,i)=>`<div class="exs"><div><u><b>Step ${i+1}:</b></u> ${R2H(t.r)}</div><div class="exm">${t.g?`<img data-f="${t.g.f}" style="width:${Math.round(Math.min(300,t.g.w*.7))}px" alt="">`:""}${t.m?`<span class="mt"><i>${R2H(t.m)}</i></span>`:""}${t.tb?tbHTML(t.tb):""}</div></div>`).join("")}</div>`); });
+    const qs=O.qs==="0"?[]:questions(x); slides+=qs.length; });
+  if(O.qs!=="0"&&o.some(x=>questions(x).length)) slides++;
+  $("#count").textContent+=`  ·  about ${slides} slides`; pv.innerHTML=h; hydrate(); }
+const tbHTML=t=>`<table>${t.rows.map(r=>`<tr>${r.map(c=>`<t${c.h?"h":"d"}>${R2H(c.r)}</t${c.h?"h":"d"}>`).join("")}</tr>`).join("")}</table>`;
+let PHM={};
+function hydrate(){ const io=new IntersectionObserver(es=>es.forEach(e=>{ if(!e.isIntersecting) return; io.unobserve(e.target); const im=e.target, m=im.dataset.f?{t:"img",f:im.dataset.f}:PHM[im.dataset.ph]; picture(m).then(p=>{ im.src=p.url; }).catch(()=>{ im.alt="(picture could not be loaded)"; }); }),{rootMargin:"600px"}); $$("#pv img").forEach(i=>{ i.style.minHeight="40px"; io.observe(i); }); }
+
 /* ---------------- Word packet ---------------- */
-async function makeDocx(key){ const D=window.docx; const {Document,Packer,Paragraph,TextRun,ImageRun,Table,TableRow,TableCell,WidthType,ShadingType,AlignmentType,LevelFormat,BorderStyle,Footer,PageNumber,TabStopType}=D;
-  const FONT="Arial", showAns=key||O.ans==="both";
-  const tr=(r,extra={})=>{ const st=r.st||r; const o={text:r.x,font:FONT,bold:!!(st.b||st.def),italics:!!st.i,strike:!!st.s,subScript:!!st.sub,superScript:!!st.sup,color:st.c?st.c.replace("#",""):undefined,underline:(st.u||st.def)?{}:undefined}; return new TextRun(Object.assign(o,extra)); };
-  const runsOf=(runs,size)=>{ const out=[]; (runs||[]).forEach(r=>{ if(r.blank){ if(key) out.push(tr(r,{bold:true,underline:{},highlight:"yellow",size})); else out.push(new TextRun({text:"\u00A0".repeat(Math.max(16,Math.round(r.x.length*2.6))),underline:{},font:FONT,size})); return; }
-      String(r.x).split("\n").forEach((part,i)=>{ if(i) out.push(new TextRun({break:1,font:FONT})); if(part) out.push(tr(Object.assign({},r,{x:part}),{size})); }); }); return out; };
-  /* 1.5 line spacing; while KEEP is on, paragraphs stay on the same page as the next one (a section or question is not split) */
-  let KEEP=false;
-  const P=(children,o={})=>{ const sp=Object.assign({after:80,line:360,lineRule:"auto"},o.spacing||{}); const k=KEEP&&o.keepNext!==false? {keepNext:true,keepLines:true} : {}; return new Paragraph(Object.assign({children},k,o,{spacing:sp})); };
-  const endKeep=()=>{ if(KEEP){ KEEP=false; children.push(P([],{spacing:{after:0,line:240}})); } };
-  const estH=(items)=>items.reduce((h,m)=>{ const len=r=>(r||[]).reduce((a,x)=>a+String(x.x).length,0);
-    if(m.k==="p"||m.k==="li") return h+Math.ceil(len(m.runs)/100)*0.26+0.06; if(m.k==="box") return h+Math.ceil(len(m.runs)/96)*0.26+0.3;
-    if(m.k==="table") return h+m.rows.length*0.32; if(m.k==="img"){ const w=m.w*0.62, hh=m.h*0.62, k=Math.min(1,680/w,420/hh); return h+hh*k/96+0.3; } return h; },0.5);
-  const children=[]; const PAGEW=680;
-  const addImg=async(m,maxW=PAGEW,maxH=420)=>{ const data=await imgData(m.file); let w=m.w*0.62, h=m.h*0.62; const k=Math.min(1,maxW/w,maxH/h); w*=k; h*=k;
-    if(m.label) children.push(P([new TextRun({text:"Example: "+m.label,italics:true,font:FONT,size:18,color:C.body})],{alignment:AlignmentType.CENTER,spacing:{before:120,after:40}}));
-    children.push(P([new ImageRun({type:"png",data,transformation:{width:Math.round(w),height:Math.round(h)}})],{alignment:AlignmentType.CENTER,spacing:{before:60,after:120,line:240}})); };
-  /* two example pictures side by side, centered, in a borderless table */
-  const pairImg=async(a,b,sc)=>{ const nb={style:BorderStyle.NONE,size:0,color:"FFFFFF"}, cell=async x=>{ const data=await imgData(x.file), k=sc(x); const kids=[]; if(x.label) kids.push(P([new TextRun({text:"Example: "+x.label,italics:true,font:FONT,size:18,color:C.body})],{alignment:AlignmentType.CENTER,spacing:{after:40,line:240}})); kids.push(P([new ImageRun({type:"png",data,transformation:{width:Math.round(x.w*0.62*k),height:Math.round(x.h*0.62*k)}})],{alignment:AlignmentType.CENTER,spacing:{after:0,line:240}})); return new TableCell({borders:{top:nb,bottom:nb,left:nb,right:nb},verticalAlign:"center",width:{size:50,type:WidthType.PERCENTAGE},children:kids}); };
-    children.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},alignment:AlignmentType.CENTER,borders:{top:nb,bottom:nb,left:nb,right:nb,insideHorizontal:nb,insideVertical:nb},rows:[new TableRow({children:[await cell(a),await cell(b)]})]})); children.push(P([],{spacing:{after:80,line:240}})); };
-  const tableOf=(rows,size=20)=>{ const n=Math.max(...rows.map(r=>r.reduce((a,c)=>a+(c.cs||1),0)));
-    return new Table({width:{size:100,type:WidthType.PERCENTAGE},rows:rows.map(r=>new TableRow({children:r.map(c=>new TableCell({columnSpan:c.cs,rowSpan:c.rs,shading:c.th?{type:ShadingType.CLEAR,fill:C.row2,color:"auto"}:undefined,margins:{top:40,bottom:40,left:80,right:80},children:[P(runsOf(c.runs,size),{alignment:AlignmentType.CENTER,spacing:{after:0}})]}))}))}); };
-  const boxOf=(runs,fill)=>new Table({width:{size:100,type:WidthType.PERCENTAGE},rows:[new TableRow({children:[new TableCell({shading:{type:ShadingType.CLEAR,fill,color:"auto"},margins:{top:80,bottom:80,left:140,right:140},borders:{top:{style:BorderStyle.SINGLE,size:8,color:C.boxLine},bottom:{style:BorderStyle.SINGLE,size:8,color:C.boxLine},left:{style:BorderStyle.SINGLE,size:8,color:C.boxLine},right:{style:BorderStyle.SINGLE,size:8,color:C.boxLine}},children:[P(runsOf(runs),{spacing:{after:0}})]})]})]});
-  /* title block */
-  children.push(P([new TextRun({text:$("#title").value||"Chemistry Notes",bold:true,size:36,font:FONT,color:C.tealInk})],{spacing:{after:60}}));
-  children.push(P([new TextRun({text:key?"Teacher Key":"Guided Notes",bold:true,size:22,font:FONT,color:key?C.key:C.tealDeep})],{spacing:{after:120}}));
-  if(key) children.push(P([new TextRun({text:"The words students fill in are highlighted.",italics:true,font:FONT,size:20,color:C.body})],{spacing:{after:200}}));
-  if(!key) children.push(P([new TextRun({text:"Name: ________________________________     Date: ______________     Period: ______",font:FONT,size:22})],{spacing:{after:240}}));
-  const lists={}; let inst=0; const listInst=id=>lists[id]||(lists[id]=++inst);
-  const MM=model();
-  for(let mi=0;mi<MM.length;mi++){ const m=MM[mi];
-    if(m.k==="page"||m.k==="sec"||m.k==="lc") endKeep();
-    if(m.k==="sec"){ let j=mi+1; while(j<MM.length&&!["sec","page","lc"].includes(MM[j].k)) j++; KEEP=estH(MM.slice(mi+1,j))<=9.0; }
-    if(m.k==="page") children.push(P([new TextRun({text:m.text,bold:true,size:32,font:FONT,color:C.tealInk})],{spacing:{before:280,after:80},border:{bottom:{style:BorderStyle.SINGLE,size:12,color:C.teal,space:2}},keepNext:true}));
-    else if(m.k==="sec") children.push(P([new TextRun({text:m.text+(m.enr?" (Enrichment)":""),bold:true,size:26,font:FONT,color:"FFFFFF"})],{shading:{type:ShadingType.CLEAR,fill:m.enr?C.purple:C.teal,color:"auto"},spacing:{before:220,after:100},keepNext:true}));
-    else if(m.k==="p") children.push(P(runsOf(m.runs,m.style==="small"||m.style==="cap"?18:undefined),{alignment:m.style==="cap"?AlignmentType.CENTER:undefined}));
-    else if(m.k==="li") children.push(P(runsOf(m.runs),{numbering:m.ordered?{reference:"num",level:Math.min(m.level,4),instance:listInst(m.list)}:{reference:"bul",level:Math.min(m.level,4)},spacing:{after:60}}));
-    else if(m.k==="box"){ children.push(boxOf(m.runs,m.kind==="cause"?"E7F6F9":C.box)); children.push(P([],{spacing:{after:60}})); }
-    else if(m.k==="table"){ children.push(tableOf(m.rows)); children.push(P([],{spacing:{after:60}})); }
-    else if(m.k==="img"){ const n2=MM[mi+1], sc=x=>Math.min(1,(PAGEW/2-16)/(x.w*0.62),300/(x.h*0.62));
-      if(n2&&n2.k==="img"&&n2.grp&&n2.grp===m.grp&&m.w*0.62*sc(m)>=200&&n2.w*0.62*sc(n2)>=200&&m.w*0.62<=PAGEW*0.9&&n2.w*0.62<=PAGEW*0.9){ await pairImg(m,n2,sc); mi++; }
-      else await addImg(m); }
-    else if(m.k==="lc"){ children.push(P([new TextRun({text:"Learning Check: "+m.page,bold:true,size:26,font:FONT,color:"FFFFFF"})],{shading:{type:ShadingType.CLEAR,fill:C.orange,color:"auto"},spacing:{before:240,after:100},keepNext:true}));
-      for(const it of m.items){ if(it.t==="cluster"){ children.push(P(runsOf(it.head,20).map(x=>x),{spacing:{before:160,after:60}})); children.push(P(runsOf(it.title,24),{alignment:AlignmentType.CENTER}));
-          if(it.intro) children.push(P(runsOf(it.intro))); else for(const x of imgs(m.pg,it.introImg)) await addImg(x);
-          if(it.cap) children.push(P(runsOf(it.cap),{alignment:AlignmentType.CENTER})); if(it.table){ children.push(tableOf(it.table.rows)); children.push(P([])); } if(it.fig) for(const x of imgs(m.pg,it.fig)) await addImg(x,520,320);
-          for(const q of it.qs) await question(q,m.pg); }
-        else await question(it,m.pg); } } }
-  endKeep();
-  async function question(q,pg){ KEEP=true; children.push(P([new TextRun({text:q.n+".  ",bold:true,font:FONT})].concat(q.stem?runsOf(q.stem):[]),{spacing:{before:160,after:60},keepNext:true}));
-    if(q.stemImg) for(const x of imgs(pg,q.stemImg)) await addImg(x,560,300);
-    if(q.fig) for(const x of imgs(pg,q.fig)) await addImg(x,480,300);
-    if(q.table){ children.push(tableOf(q.table.rows,18)); children.push(P([])); } if(q.tableImg) for(const x of imgs(pg,q.tableImg)) await addImg(x,520,300);
-    if(q.choices){ for(let i=0;i<q.choices.length;i++){ const c=q.choices[i]; if(c.runs) children.push(P([new TextRun({text:`(${i+1})  `,font:FONT})].concat(runsOf(c.runs)),{indent:{left:440},spacing:{after:40}})); else { for(const x of imgs(pg,c.img)){ const data=await imgData(x.file); let w=x.w*0.62, h=x.h*0.62; const k=Math.min(1,300/w,120/h); children.push(P([new TextRun({text:`(${i+1})   `,font:FONT}),new ImageRun({type:"png",data,transformation:{width:Math.round(w*k),height:Math.round(h*k)}})],{alignment:AlignmentType.CENTER,spacing:{after:60,line:240}})); } } } }
-    else if(q.parts) q.parts.forEach(p=>{ children.push(P([new TextRun({text:p+":",bold:true,font:FONT})],{indent:{left:440},spacing:{after:40}})); for(let i=0;i<3;i++) children.push(P([new TextRun({text:"\u00A0".repeat(120),underline:{},font:FONT})],{indent:{left:440},spacing:{after:120}})); });
-    else children.push(P([new TextRun({text:"Answer: ",font:FONT}),new TextRun({text:"\u00A0".repeat(30),underline:{},font:FONT}),new TextRun({text:q.unit?" "+q.unit.replace(/<[^>]+>/g,""):"",font:FONT})],{indent:{left:440}}));
-    if(showAns) children.push(P([new TextRun({text:"Answer: ",bold:true,font:FONT,color:C.key,size:20})].concat(runsOf(q.answer,20).map(x=>x)),{indent:{left:440},spacing:{after:120}}));
-    endKeep(); }
-  const lvl=(i,fmt,text)=>({level:i,format:fmt,text,alignment:AlignmentType.LEFT,style:{paragraph:{indent:{left:360+i*360,hanging:300}}}});
-  const doc=new Document({creator:"Chemistry Notes",title:$("#title").value||"Chemistry Notes",styles:{default:{document:{run:{font:FONT,size:22,color:C.ink}}}},
-    numbering:{config:[{reference:"bul",levels:["•","◦","▪","•","◦"].map((c,i)=>lvl(i,LevelFormat.BULLET,c))},{reference:"num",levels:[0,1,2,3,4].map(i=>lvl(i,LevelFormat.DECIMAL,`%${i+1}.`))}]},
-    sections:[{properties:{page:{margin:{top:720,bottom:720,left:720,right:720}}},footers:{default:new Footer({children:[new Paragraph({alignment:AlignmentType.CENTER,children:[new TextRun({text:($("#title").value||"")+"  ·  ",size:16,color:C.body,font:FONT}),new TextRun({children:[PageNumber.CURRENT],size:16,color:C.body,font:FONT})]})]})},children}]});
-  save(await Packer.toBlob(doc),fname("docx",key?"Teacher Key":"Guided Notes")); }
+/* his packet: Letter, 0.5 in margins, Corbel 12, centered bold underlined headings, ➢ / o / ▪ bullets, black key phrases */
+async function makeDocx(key){ const D=window.docx, {Paragraph,TextRun,ImageRun,Table,TableRow,TableCell,WidthType,AlignmentType:AL,BorderStyle:BS,VerticalAlign:VA}=D; const B=blanks(), LINE=O.space==="2"?480:360, KEYC="C00000", kids=[];
+  const NB={style:BS.NONE,size:0,color:"auto"}, none={top:NB,bottom:NB,left:NB,right:NB}, bd=(sz,color="000000")=>{ const b={style:BS.SINGLE,size:sz,color}; return {top:b,bottom:b,left:b,right:b}; };
+  const tr=(r,o={})=>new TextRun(Object.assign({text:r.x,font:r.m?MATH:FONT,bold:!!(r.b||r.def||r.k),italics:!!(r.i||r.k||r.m),underline:r.def||r.u?{}:undefined,strike:!!r.s,subScript:!!r.sub,superScript:!!r.sup},o));
+  const mr=runs=>(runs||[]).map(r=>r.fr?frac(r):r.sup?new D.MathSuperScript({children:[new D.MathRun("\u200B")],superScript:[new D.MathRun(r.x)]}):r.sub?new D.MathSubScript({children:[new D.MathRun("\u200B")],subScript:[new D.MathRun(r.x)]}):new D.MathRun(r.x));
+  const frac=r=>new D.MathFraction({numerator:mr(r.fr[0]),denominator:mr(r.fr[1])});
+  const rr=(runs,o={})=>{ const out=[]; (runs||[]).forEach(r=>{ if(r.fr){ out.push(new D.Math({children:[frac(r)]})); return; }
+      if(r.blank){ if(key) r.blank.forEach(p=>out.push(tr(Object.assign({},p,{b:1,i:1}),Object.assign({},o,{color:KEYC,underline:{}})))); else out.push(new TextRun(Object.assign({text:"_".repeat(Math.min(34,Math.max(19,Math.round(r.blank.reduce((a,p)=>a+p.x.length,0)*1.5)))),font:FONT,bold:true,italics:true},o))); return; }
+      r.x.split("\n").forEach((t,i)=>{ if(i) out.push(new TextRun({break:1,font:FONT})); if(t) out.push(tr(Object.assign({},r,{x:t}),o)); }); }); return out; };
+  const P=(children,o={})=>new Paragraph(Object.assign({children},o));
+  const pic=async(m,w,h)=>{ const p=await picture(m); return new ImageRun({type:p.ext,data:p.data,transformation:{width:Math.round(w*4/3),height:Math.round(h*4/3)},altText:{title:"Figure",name:"Figure",description:m.alt||"Figure"}}); };
+  const mpic=async(runs,pt,w)=>{ const p=await mathPic(runs,pt,w); return new ImageRun({type:"png",data:p.data,transformation:{width:Math.round(p.w*4/3),height:Math.round(p.h*4/3)},altText:{title:"Math",name:"Math",description:uni(runs)}}); };
+  const mathP=async(runs,pt,w,o={})=>hasFr(runs)||runs.some(r=>r.s)?P([await mpic(runs,pt,w)],Object.assign({alignment:AL.CENTER},o)):P(rr(runs.map(r=>Object.assign({},r,{m:1})),{size:pt*2}),Object.assign({alignment:AL.CENTER},o));
+  const capP=(n,more)=>P(rr(n,{size:21}),{alignment:AL.LEFT,keepLines:true,keepNext:more,indent:{left:1500,right:1500},spacing:{before:60,after:60},border:{top:{style:BS.SINGLE,size:8,color:"000000",space:3},bottom:{style:BS.SINGLE,size:8,color:"000000",space:3},left:{style:BS.SINGLE,size:8,color:"000000",space:5},right:{style:BS.SINGLE,size:8,color:"000000",space:5}}});
+  const gap=(n=120)=>kids.push(P([],{spacing:{after:0,line:n,lineRule:"exact"}}));
+  const tableOf=(rows,w,o={})=>{ const T=tableSize(rows,w); const fs=o.fs||(T.n>5?18:21); return new Table({width:{size:Math.round(T.w*20),type:WidthType.DXA},columnWidths:T.cols.map(c=>Math.round(c*20)),alignment:AL.CENTER,rows:rows.map((r,i)=>new TableRow({cantSplit:true,tableHeader:i===0&&r.every(c=>c.h),children:r.map(c=>new TableCell({columnSpan:c.cs,rowSpan:c.rs,verticalAlign:VA.CENTER,shading:c.h?{fill:TEAL,color:"auto",type:"clear"}:i%2?{fill:"E7F6F9",color:"auto",type:"clear"}:undefined,borders:bd(4,"BBE6EF"),margins:{top:40,bottom:40,left:80,right:80},children:[P(rr(c.r,Object.assign({size:fs},c.h?{color:"FFFFFF",bold:true}:{})),{alignment:AL.CENTER,keepNext:i<rows.length-1&&rows.length<16})]}))}))}); };
+  const visual=async v=>{ const N=v.notes; if(v.k==="img"||v.k==="photo"){ const k=v.k==="photo"?.72:Math.min(.76,520/v.w,560/v.h); kids.push(P([await pic(v.m,v.w*k,v.h*k)],{alignment:AL.CENTER,spacing:{before:120,after:60},keepNext:!!N.length||v.k==="photo"}));
+      if(v.k==="photo"){ const c=(v.name?[{x:v.name+". ",b:1}]:[]).concat(v.cap||[]); if(c.length) kids.push(P(rr(c,{size:20}),{alignment:AL.CENTER,keepNext:!!v.cred,indent:{left:900,right:900}})); if(v.cred) kids.push(P([new TextRun({text:v.cred,size:14,font:FONT,color:"7F7F7F"})],{alignment:AL.CENTER,spacing:{after:120}})); } }
+    else if(v.k==="table"){ gap(); kids.push(tableOf(v.rows,520)); gap(); }
+    else if(v.k==="fml"){ if(v.r.length) kids.push(await mathP(v.r,18,480,{spacing:{before:120,after:80},keepNext:!!v.v.length,keepLines:true})); for(let i=0;i<v.v.length;i++){ const r=v.v[i]; kids.push(P(hasFr(r)?[await mpic(r,13,500)]:rr(r,{size:22}),{alignment:AL.CENTER,spacing:{after:i===v.v.length-1?140:20},keepNext:i<v.v.length-1})); } }
+    else { const r=(v.tag?[{x:(v.tag==="Example"?"Ex:":v.tag+":")+" ",b:1}]:[]).concat(v.r); kids.push(new Table({width:{size:10400,type:WidthType.DXA},alignment:AL.CENTER,rows:[new TableRow({cantSplit:true,children:[new TableCell({borders:bd(8),margins:{top:90,bottom:90,left:160,right:160},children:[P(rr(r,{size:23}))]})]})]})); gap(); }
+    N.forEach((n,i)=>kids.push(capP(n,i<N.length-1))); if(N.length) gap(); for(const q of v.also||[]) await visual(q); };
+  const example=async e=>{ const rows=[], W=10500, keep=e.steps.length<=7; const R=(cells,h)=>rows.push(new TableRow({cantSplit:true,children:cells}));
+    const cell=(children,o={})=>new TableCell(Object.assign({verticalAlign:VA.CENTER,margins:{top:70,bottom:70,left:130,right:130},children},o));
+    R([cell([P([new TextRun({text:"Ex: ",bold:true,size:26,color:BLUE,font:FONT})].concat(rr(e.q,{size:26,bold:true,color:BLUE})),{keepNext:true})],{columnSpan:2,borders:bd(16)})]);
+    const LN={style:BS.SINGLE,size:16,color:"000000"};
+    for(let i=0;i<e.steps.length;i++){ const s=e.steps[i], last=i===e.steps.length-1, kn={keepNext:keep&&!last};
+      R([cell([P([new TextRun({text:"↓",size:24,bold:true,color:BLUE,font:"Arial"})],{alignment:AL.CENTER,keepNext:true,spacing:{line:230,lineRule:"exact"}})],{columnSpan:2,borders:{top:LN,bottom:LN,left:NB,right:NB},margins:{top:0,bottom:0,left:0,right:0}})]);
+      const text=P([new TextRun({text:`Step ${i+1}:`,bold:true,underline:{},size:23,font:FONT}),new TextRun({text:" ",size:23})].concat(rr(s.r,{size:23})),kn); const right=[];
+      if(s.g){ const k=Math.min(.72,280/s.g.w,190/s.g.h); right.push(P([await pic(s.g,s.g.w*k,s.g.h*k)],Object.assign({alignment:AL.CENTER},kn))); }
+      if(s.m) right.push(await mathP(s.m,15,280,kn)); if(s.tb){ right.push(tableOf(s.tb.rows,230,{fs:19})); right.push(P([],Object.assign({spacing:{line:60,lineRule:"exact"}},kn))); }
+      if(right.length) R([cell([text],{borders:{top:LN,bottom:LN,left:LN,right:NB}}),cell(right,{borders:{top:LN,bottom:LN,left:NB,right:LN}})]); else R([cell([text],{columnSpan:2,borders:bd(16)})]); }
+    kids.push(new Table({width:{size:W,type:WidthType.DXA},columnWidths:[4400,6100],alignment:AL.CENTER,rows})); gap(200); };
+  const H=(t,sz,o={})=>kids.push(P([new TextRun({text:t,bold:true,underline:{},size:sz,font:FONT})],Object.assign({alignment:AL.CENTER,keepNext:true,spacing:{before:0,after:0,line:480,lineRule:"auto"}},o)));
+  if($("#unit").value.trim()) H($("#unit").value.trim(),28); H($("#title").value.trim()||"Chemistry Notes",28); if(key) kids.push(P([new TextRun({text:"Teacher Key",bold:true,size:24,color:KEYC,font:FONT})],{alignment:AL.CENTER,spacing:{after:80}}));
+  const o=order(); let inst=0; const cur={};
+  for(const x of o){ if(o.length>1) H(x.page.title,28,{heading:D.HeadingLevel.HEADING_1,spacing:{before:240,after:0,line:480,lineRule:"auto"}});
+    for(const s of x.secs){ const hd=rr(s.h.map(r=>Object.assign({},r,{b:1,u:1})),{size:24}); if(s.enr) hd.push(new TextRun({text:" (Enrichment)",bold:true,underline:{},size:24,font:FONT})); kids.push(P(hd,{heading:D.HeadingLevel.HEADING_2,alignment:AL.CENTER,keepNext:true,spacing:{before:160,after:0,line:480,lineRule:"auto"}}));
+      const Pn=plan(x,s); for(const u of Pn.slides){ const n=u.paras.length; u.paras.forEach((p,i)=>{ const l=Math.min(p.lvl,3); if(p.n===1||(p.n&&cur[l]==null)) cur[l]=++inst; const runs=p.tk?toRuns(p.tk,B):p.r;
+            kids.push(P(rr(runs),{numbering:p.n?{reference:"num",level:l,instance:cur[l]}:{reference:"bul",level:l},keepLines:true,keepNext:/:$/.test(plain(p.r).trim())&&i<n-1||(i===n-1&&!!u.v),spacing:{line:LINE,lineRule:"auto",after:0}})); });
+          if(u.key&&u.keyN) await visual(u.key);
+          if(u.v&&u.v2&&u.v.k==="img"&&u.v2.k==="img"&&!u.v.notes.length&&!u.v2.notes.length){ const f=v=>Math.min(.72,255/v.w,330/v.h); kids.push(P([await pic(u.v.m,u.v.w*f(u.v),u.v.h*f(u.v)),new TextRun("    "),await pic(u.v2.m,u.v2.w*f(u.v2),u.v2.h*f(u.v2))],{alignment:AL.CENTER,spacing:{before:100,after:80}})); }
+          else { if(u.v) await visual(u.v); if(u.v2) await visual(u.v2); } }
+      for(const e of Pn.ex) await example(e); } }
+  if(O.qpk&&O.qs!=="0"&&o.some(x=>questions(x).length)){ kids.push(P([new TextRun({text:"Building Understandings",bold:true,underline:{},size:28,font:FONT})],{alignment:AL.CENTER,pageBreakBefore:true,keepNext:true,spacing:{after:160}})); let n=0;
+    for(const x of o) for(const q of questions(x)){ n++; const more={keepNext:true,keepLines:true}; kids.push(P([new TextRun({text:n+".  ",bold:true,font:FONT})].concat(rr(q.s)),Object.assign({spacing:{before:220,after:60}},more)));
+        for(const f of q.f||[]){ if(f.t==="table"){ kids.push(tableOf(f.rows,420)); gap(); } else { const k=Math.min(.69,360/f.w,230/f.h); kids.push(P([await pic(f,f.w*k,f.h*k)],Object.assign({alignment:AL.CENTER},more))); } }
+        if(q.c) for(let i=0;i<q.c.length;i++){ const c=q.c[i], lab=new TextRun({text:`(${i+1})  `,font:FONT}); let ch; if(c.f){ const k=Math.min(.69,200/c.w,90/c.h); ch=[lab,await pic(c,c.w*k,c.h*k)]; } else ch=[lab].concat(rr(c.r)); kids.push(P(ch,{indent:{left:440},spacing:{after:30},keepLines:true,keepNext:i<q.c.length-1||key})); }
+        else for(let i=0,m=q.k==="cr"?Math.max(3,(q.p||[]).length*3):q.k==="num"?3:1;i<m;i++) kids.push(P([],{spacing:{line:520,lineRule:"exact"},indent:{left:440},border:{bottom:{style:BS.SINGLE,size:6,color:"7F7F7F",space:1},between:{style:BS.SINGLE,size:6,color:"7F7F7F",space:1}}}));
+        if(key) kids.push(P([new TextRun({text:"Answer: ",bold:true,color:KEYC,font:FONT,size:22})].concat(rr(answer(q),{color:KEYC,size:22})),{indent:{left:440},spacing:{before:40,after:80}})); } }
+  const L=(text,font,i)=>({level:i,format:D.LevelFormat.BULLET,text,alignment:AL.LEFT,style:{paragraph:{indent:{left:360+i*430,hanging:360}},run:{font}}});
+  const doc=new D.Document({creator:"Mr. Lipp",title:$("#title").value||"Chemistry Notes",styles:{default:{document:{run:{font:FONT,size:24}},heading1:{run:{font:FONT,size:28,color:"000000"}},heading2:{run:{font:FONT,size:24,color:"000000"}}}},
+    numbering:{config:[{reference:"bul",levels:[L("\uF0D8","Wingdings",0),L("o","Courier New",1),L("\uF0A7","Wingdings",2),L("\uF0A7","Wingdings",3)]},{reference:"num",levels:[0,1,2,3].map(i=>({level:i,format:i%2===0||i===1?D.LevelFormat.DECIMAL:D.LevelFormat.LOWER_LETTER,text:`%${i+1}.`,alignment:AL.LEFT,style:{paragraph:{indent:{left:360+i*430,hanging:360}}}}))}]},
+    sections:[{properties:{page:{size:{width:12240,height:15840},margin:{top:720,bottom:720,left:720,right:720}}},footers:{default:new D.Footer({children:[P([new TextRun({children:[D.PageNumber.CURRENT],size:18,font:FONT,color:"7F7F7F"})],{alignment:AL.CENTER})]})},children:kids}]});
+  return D.Packer.toBlob(doc); }
 
-/* ---------------- slides ---------------- */
-async function makePptx(){ const pptx=new PptxGenJS(); pptx.layout="LAYOUT_WIDE"; pptx.title=$("#title").value||"Chemistry Notes";
-  const SW=13.333, SH=7.5, M=0.5, TOP=1.25, BOT=6.95, FONT="Arial", FS=24;
-  const title=$("#title").value||"Chemistry Notes";
-  /* title slide */
-  let s=pptx.addSlide(); s.background={color:C.teal}; s.addText(title,{x:M,y:2.3,w:SW-2*M,h:1.4,fontFace:FONT,fontSize:40,bold:true,color:"FFFFFF",align:"center"});
-  s.addText(order().map(x=>x.page.title).filter((v,i,a)=>a.indexOf(v)===i).join("  ·  "),{x:M,y:3.8,w:SW-2*M,h:1,fontFace:FONT,fontSize:18,color:"FFFFFF",align:"center"});
-  const bar=(sl,t,color,sub)=>{ sl.background={color:"FFFFFF"}; sl.addShape(pptx.ShapeType.rect,{x:0,y:0,w:SW,h:1.0,fill:{color},line:{color}}); sl.addText(t,{x:M,y:0.08,w:SW-2*M,h:0.84,fontFace:FONT,fontSize:28,bold:true,color:"FFFFFF",valign:"middle"}); if(sub) sl.addText(sub,{x:M,y:SH-0.42,w:SW-2*M,h:0.3,fontFace:FONT,fontSize:11,color:C.body}); };
-  const pr=(r,extra)=>{ const st=r.st||r; return {text:r.x,options:Object.assign({fontFace:FONT,bold:!!(st.b||st.def),italic:!!st.i,underline:(st.u||st.def)?{style:"sng"}:undefined,strike:st.s?"sngStrike":undefined,subscript:!!st.sub,superscript:!!st.sup,color:st.c?st.c.replace("#",""):C.ink},extra||{})}; };
-  const prRuns=(runs)=>{ const out=[]; (runs||[]).forEach(r=>{ if(r.blank){ out.push(pr(r,{bold:true,color:C.tealDeep,underline:{style:"sng"}})); return; } String(r.x).split("\n").forEach((part,i)=>{ if(i) out.push({text:"",options:{breakLine:true}}); if(part) out.push(pr(Object.assign({},r,{x:part}))); }); }); return out; };
-  const cellRuns=r=>{ const a=prRuns(r); return a.length?a:[{text:" ",options:{fontFace:FONT}}]; };  /* an empty table cell still needs one run, or PowerPoint repairs the file */
-  const plain=runs=>(runs||[]).map(r=>r.x).join("");
-  /* paragraph list → pptx text array (one paragraph per entry) */
-  const paraArr=(paras)=>{ const out=[]; paras.forEach((p,pi)=>{ const rr=prRuns(p.runs); if(!rr.length) rr.push({text:" ",options:{}}); const fs=p.level>0?FS-2:FS;
-      rr.forEach((x,i)=>{ x.options.fontSize=p.size||fs; if(i===0){ if(p.bullet) x.options.bullet=p.ordered?{type:"number",indent:22}:{indent:22}; if(p.bullet||p.level) x.options.indentLevel=p.level; if(p.italic) x.options.italic=true; if(p.color) x.options.color=p.color; x.options.paraSpaceAfter=4; } });
-      rr[rr.length-1].options.breakLine=pi<paras.length-1; out.push(...rr); }); return out; };
-  const lines=(p,wIn)=>{ const cpl=Math.max(20,Math.floor(wIn*72/((p.size||FS)*0.56))); const t=plain(p.runs); return Math.max(1,Math.ceil((t.length+(p.level||0)*3)/cpl))+((t.match(/\n/g)||[]).length); };
-  const LH=(p)=>(p.size||FS)/72*1.32+0.06;
-  /* one idea per slide: a main bullet with its sub-bullets (or one set of numbered steps), plus the pictures, boxes and tables that go with it */
-  const ideaSlides=async(head,color,ideas0,foot,notes)=>{
-    /* estimated height of a group at full size, in the layout it would get */
-    const need=g=>{ const pics=g.extra.filter(x=>x.k==="img"), side=pics.length&&g.paras.length&&!(pics.length>1||pics[0].w/pics[0].h>=1.9), tw=side?5.9:SW-2*M;
-      const tH=g.paras.reduce((a,p)=>a+lines(p,tw)*LH(p),0.1), bH=g.extra.filter(x=>x.k==="box").reduce((a,x)=>a+heightOf([{runs:x.runs,size:18}],tw-0.3)+0.3,0), tabH=g.extra.filter(x=>x.k==="table").reduce((a,t)=>a+t.rows.length*0.42+0.15,0);
-      const picH=pics.length?(side?0:2.6):0; return {h:tH+bH+tabH+picH+(pics.length?0.2:0), pics:pics.length}; };
-    const ideas=[]; for(const I of ideas0){ const L=ideas[ideas.length-1];
-      if(L&&!I.cont){ const g={paras:L.paras.concat(I.paras),extra:L.extra.concat(I.extra)}, n=need(g); if(n.pics<=2&&n.h<=(BOT-TOP)*0.92&&g.extra.filter(x=>x.k==="table").length<=1){ L.paras=g.paras; L.extra=g.extra; continue; } }
-      ideas.push({paras:I.paras.slice(),extra:I.extra.slice(),cont:I.cont}); }
-    /* worked examples (step cards) leave the idea and get their own slides, two or three steps at a time */
-    for(let k=0;k<ideas.length;k++){ const I=ideas[k], ex=I.extra.filter(x=>x.k==="img"&&x.steps&&x.steps.steps.length); if(!ex.length) continue;
-      I.extra=I.extra.filter(x=>!ex.includes(x)); ideas.splice(k+1,0,...ex.map(x=>({paras:[],extra:[],ex:x}))); if(!I.paras.length&&!I.extra.length){ ideas.splice(k,1); k--; } }
-    /* every slide gets a visual: spread the section's pictures over its slides, then a formula/equation card from the slide's own words, then the nearest picture again */
-    const P=I=>I.extra.filter(x=>x.k==="img");
-    for(let k=0;k<ideas.length;k++){ const a=ideas[k], b=ideas[k+1]; if(!b) break;
-      if(P(a).length>=2&&!P(b).length&&b.paras.length){ const m=P(a)[P(a).length-1]; if(!(m.grp&&P(a).some(x=>x!==m&&x.grp===m.grp))){ a.extra.splice(a.extra.indexOf(m),1); b.extra.unshift(m); } }
-      if(!P(a).length&&a.paras.length&&P(b).length>=2){ const m=P(b)[0]; if(!(m.grp&&P(b).some(x=>x!==m&&x.grp===m.grp))){ b.extra.splice(b.extra.indexOf(m),1); a.extra.push(m); } } }
-    ideas.forEach((I,k)=>{ if(I.ex||P(I).length||!I.paras.length) return; const c=cardOf(I.paras); if(c){ I.card=c; return; }
-      for(let d=1;d<ideas.length;d++){ const n=ideas[k-d]&&P(ideas[k-d])[0]||ideas[k+d]&&P(ideas[k+d])[0]; if(n){ I.extra.push(Object.assign({},n,{label:null})); return; } }
-      if(SECPIC) I.extra.push(SECPIC); });
-    for(let ii=0;ii<ideas.length;ii++){ const id=ideas[ii];
-      if(id.ex){ await exampleSlides(head,color,foot,id.ex); continue; }
-      { const P0=id.extra.filter(x=>x.k==="img"); if(P0.length>2){ const more=P0.slice(2); id.extra=id.extra.filter(x=>!more.includes(x)); ideas.splice(ii+1,0,{paras:[],extra:more,cont:true}); } }
-      const pics=id.extra.filter(x=>x.k==="img"), boxes=id.extra.filter(x=>x.k==="box"), tabs=id.extra.filter(x=>x.k==="table");
-      let paras=id.paras.slice(); let cont=false;
-      const wide=pics.length&&(pics.length>1? pics.every(p=>p.w/p.h<1.6)===false : pics[0].w/pics[0].h>=1.9);
-      const side=(pics.length||id.card)&&paras.length&&!wide;   /* text left, pictures right */
-      const tw=side?5.9:SW-2*M;
-      const boxH=boxes.reduce((a,x)=>a+heightOf([{runs:x.runs,size:18}],tw-0.3)+0.3,0), tabH=tabs.reduce((a,t)=>a+t.rows.length*0.42+0.15,0);
-      const picRoom=side?0:(pics.length?2.6:0);   /* pictures get whatever is left under the words, at least this much */
-      /* font: 20 pt, down to 16 pt if the idea is long; anything still left over goes to a second slide */
-      let fs=FS, avail=BOT-TOP-boxH-(side?0:tabH)-picRoom;
-      const H=(ps,f)=>ps.reduce((a,p)=>{ const sz=p.size?p.size*f/FS:f-(p.level?2:0); return a+lines(Object.assign({},p,{size:sz}),tw)*(sz/72*1.32+0.06); },0.1);
-      /* not enough room for the words: the boxes and pictures under them move to the next slide */
-      if(paras.length&&(boxes.length||(pics.length&&!side))&&H(paras,18)>avail){ const mv=id.extra.filter(x=>x.k==="box"||(x.k==="img"&&!side)||x.k==="table"); id.extra=id.extra.filter(x=>!mv.includes(x)); ideas.splice(ii+1,0,{paras:[],extra:mv,cont:true}); ii--; continue; }
-      while(fs>18&&H(paras,fs)>avail) fs-=2;
-      let rest=[]; while(paras.length>1&&H(paras,fs)>avail){ rest.unshift(paras.pop()); }
-      const sl=pptx.addSlide(); bar(sl,head+(id.cont?" (continued)":""),color,foot); let y=TOP; if(ii===0&&notes) sl.addNotes(notes);
-      if(paras.length){ const h=Math.min(H(paras,fs)+0.1,avail); sl.addText(paraArr(paras.map(p=>Object.assign({},p,{size:p.size?Math.round(p.size*fs/FS):(p.level?fs-2:fs)}))),{x:M,y,w:tw,h,fontFace:FONT,valign:"top",margin:2,fit:"shrink"}); y+=h+0.12; }
-      for(const x of boxes){ const h=heightOf([{runs:x.runs,size:18}],tw-0.3)+0.25; sl.addText(paraArr([{runs:x.runs,size:Math.min(fs,18)}]),{x:M,y,w:tw,h:Math.min(h,BOT-y),fill:{color:x.kind==="cause"?C.row:C.box},line:{color:C.boxLine,width:1.25},rectRadius:0.08,shape:pptx.ShapeType.roundRect,margin:8,valign:"middle",fit:"shrink"}); y+=h+0.12; }
-      if(side&&id.card){ const x0=M+tw+0.3, w=SW-M-x0, h=Math.min(3.2,BOT-TOP); sl.addText(prRuns(id.card).map(x=>{ x.options.fontSize=id.card.fs||40; x.options.bold=true; return x; }),{x:x0,y:TOP+(BOT-TOP-h)/2,w,h,align:"center",valign:"middle",fontFace:FONT,fill:{color:C.row},line:{color:C.teal,width:2},shape:pptx.ShapeType.roundRect,rectRadius:0.15,margin:12,fit:"shrink"}); }
-      else if(side){ const x0=M+tw+0.3, w=SW-M-x0; let yy=TOP; const each=(BOT-TOP-0.1*(pics.length-1))/pics.length; for(const m of pics){ yy=await picture(sl,m,x0,yy,w,each)+0.1; } }
-      else if(pics.length){ const n=pics.length, room=BOT-y-tabH, W0=SW-2*M;
-        /* side by side or stacked, whichever lets the pictures be bigger */
-        const kSide=Math.min(...pics.map(m=>Math.min(((W0-0.3*(n-1))/n)/(m.w/96),(room-(m.label?0.4:0))/(m.h/96)))), kStack=Math.min(...pics.map(m=>Math.min(W0/(m.w/96),((room-0.1*(n-1))/n-(m.label?0.4:0))/(m.h/96))));
-        if(n>1&&kStack>kSide*1.15){ let yy=y; for(const m of pics){ yy=await picture(sl,m,M,yy,W0,(room-0.1*(n-1))/n)+0.1; } }
-        else { const w=(W0-0.3*(n-1))/n; let x=M; for(const m of pics){ await picture(sl,m,x,y,w,room); x+=w+0.3; } }
-        y=BOT-tabH; }
-      for(const t of tabs){ const rows=t.rows.length, f=rows>9?12:rows>6?14:16; if(y+rows*0.42>BOT+0.3){ const s2=pptx.addSlide(); bar(s2,head+" (continued)",color,foot); tableAt(s2,t,TOP,f); } else { tableAt(sl,t,y,f); y+=rows*0.42+0.15; } }
-      if(rest.length) ideas.splice(ii+1,0,{paras:rest,extra:[],cont:true}); } };
-  const ELS=new Set("H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce W Pt Au Hg Tl Pb Bi Po At Rn Fr Ra U Pu".split(" "));
-  /* words (with their sub/superscript styles) from paragraph runs */
-  const wordsOf=runs=>{ const W=[]; let cur=[]; (runs||[]).forEach(r=>{ String(r.x).split(/(\s+)/).forEach(t=>{ if(t==="") return; if(/^\s+$/.test(t)){ if(cur.length) W.push(cur); cur=[]; return; } cur.push({x:t,st:r.st||{}}); }); }); if(cur.length) W.push(cur); return W; };
-  const txt=w=>w.map(r=>r.x).join("");
-  const isF=w=>{ let t=txt(w).replace(/^[“"]+|[.,;:!?”"]+$/g,""); if(/^\(/.test(t)){ t=t.slice(1); if((t.match(/\(/g)||[]).length<(t.match(/\)/g)||[]).length) t=t.replace(/\)$/,""); } if(!/^[0-9]*(?:\(?(?:[A-Z][a-z]?)[0-9₀-₉]*\)?[0-9₀-₉]*)+(?:[⁺⁻⁰-⁹+−-]*)(?:\((?:s|l|g|aq)\))?$/.test(t)) return false; const syms=t.match(/[A-Z][a-z]?/g)||[]; if(!syms.every(x=>ELS.has(x))) return false; return /[0-9₀-₉]/.test(t)||w.some(r=>r.st.sub)||syms.length>=2||/[⁺⁻+−]/.test(t); };
-  const isOp=w=>/^(\+|→|⟶|=|×|÷|[0-9.,]+|\(|\))$/.test(txt(w));
-  const trimW=w=>{ const a=w.map(r=>Object.assign({},r)); const op=/^\(/.test(a[0].x); a[0].x=a[0].x.replace(/^[(“"]+/,""); const L=a[a.length-1]; L.x=L.x.replace(/[.,;:!?”"]+$/,""); const t=a.map(r=>r.x).join(""); if(op&&/\)$/.test(t)&&(t.match(/\(/g)||[]).length<(t.match(/\)/g)||[]).length) L.x=L.x.replace(/\)$/,""); return a.filter(r=>r.x!==""); };
-  function cardOf(paras){ let best=null;
-    for(const p of paras){ const W=wordsOf(p.runs); for(let i=0;i<W.length;i++){ if(!isF(W[i])) continue; let j=i; while(j+1<W.length&&(isF(W[j+1])||isOp(W[j+1]))) j++; while(j>i&&isOp(W[j])&&!/\)$/.test(txt(W[j]))) j--; const span=W.slice(i,j+1), eq=span.some(w=>/^(→|⟶|=)$/.test(txt(w))); const score=(eq?100:0)+span.length; if(!best||score>best.score) best={score,span}; i=j; } }
-    if(!best) return null; const out=[]; const add=(span,sep)=>span.forEach((w,k)=>{ if(k) out.push({x:sep,st:{}}); trimW(w).forEach(r=>out.push({x:r.x,st:Object.assign({},r.st,{c:undefined})})); });
-    if(best.score>=100){ add(best.span," "); out.fs=best.span.length>5?32:44; return out; }
-    /* no equation: show up to four different formulas from the slide */
-    const seen=new Set(), list=[]; for(const p of paras) for(const w of wordsOf(p.runs)) if(isF(w)){ const t=txt(trimW(w)); if(!seen.has(t)&&list.length<4){ seen.add(t); list.push(w); } }
-    add(list,"     "); out.fs=list.length>2?36:48; return out; }
-  let SECPIC=null;
-  /* a worked example: the question in a teal bubble, then the step cards as large as they fit (a new slide when they don't) */
-  async function exampleSlides(head,color,foot,m){ const st=m.steps.steps, W0=SW-2*M; let i=0, part=0;
-    const q=m.steps.title||m.label||"";
-    while(i<st.length){ const sl=pptx.addSlide(); bar(sl,head+(part?" (continued)":""),color,foot); let y=TOP;
-      if(q){ const qh=Math.min(1.1,0.5+Math.ceil(q.length/90)*0.38); sl.addText([{text:"EXAMPLE",options:{fontSize:11,bold:true,color:"FFFFFF",charSpacing:2,breakLine:true}},{text:q,options:{fontSize:20,color:"FFFFFF",bold:true}}],{x:M,y,w:W0,h:qh,fontFace:FONT,fill:{color:C.tealDeep},shape:pptx.ShapeType.roundRect,rectRadius:0.12,margin:10,valign:"middle",fit:"shrink"}); y+=qh+0.15; }
-      /* scale: full width, but at most 2.2x, and fit at least one step */
-      let n=0, yy=y; const sc=x=>Math.min(W0/(x.size[0]/96),2.2);
-      while(i+n<st.length){ const x=st[i+n], h=x.size[1]/96*sc(x); if(n&&yy+h>BOT) break; n++; yy+=Math.min(h,BOT-y)+0.12; if(n>=3) break; }
-      for(let j=0;j<n;j++){ const x=st[i+j]; let k=sc(x), w=x.size[0]/96*k, h=x.size[1]/96*k; if(h>BOT-y){ k*=(BOT-y)/h; w*=(BOT-y)/h; h=BOT-y; } sl.addImage({data:await imgB64(x.file),x:M+(W0-w)/2,y,w,h}); y+=h+0.12; }
-      i+=n; part++; } }
-  const heightOf=(paras,w)=>paras.reduce((a,p)=>a+lines(p,w)*LH(p),0.1);
-  const tableAt=(sl,t,y,fs)=>sl.addTable(t.rows.map(r=>r.map(c=>({text:cellRuns(c.runs).map(x=>{ x.options.fontSize=fs; return x; }),options:{fill:{color:c.th?C.row2:"FFFFFF"},colspan:c.cs,rowspan:c.rs,align:"center",valign:"middle",fontFace:FONT,fontSize:fs}}))),{x:M,y,w:SW-2*M,border:{type:"solid",pt:1,color:"9FC4D6"},fontFace:FONT,autoPage:false});
-  /* a picture fitted and centered in its box; returns the bottom edge */
-  async function picture(sl,m,x,yy,w,h){ let labH=0; if(m.label){ sl.addText("Example: "+m.label,{x,y:yy,w,h:0.35,fontFace:FONT,fontSize:14,italic:true,color:C.body,align:"center"}); labH=0.4; }
-    const data=await imgB64(m.file); let iw=m.w/96, ih=m.h/96; const k=Math.min(w/iw,(h-labH)/ih,3); iw*=k; ih*=k; sl.addImage({data,x:x+(w-iw)/2,y:yy+labH+Math.max(0,(h-labH-ih)/2)*(h<3?0:0),w:iw,h:ih}); return yy+labH+ih; }
-  /* group the document model into sections, and each section into ideas */
-  const M2=model(); let cur=null, pageT="", unitT="", pend=[], PAGEPIC=null; const secs=[];
-  const idea=()=>{ const I={paras:[],extra:pend,list:null}; pend=[]; cur.ideas.push(I); return I; };
-  const last=()=>cur.ideas[cur.ideas.length-1];
-  M2.forEach(m=>{ if(m.k==="page"){ pageT=m.text; unitT=m.unit; return; }
-    if(m.k==="sec"||m.k==="lc"){ if(cur&&pend.length){ if(cur.ideas.length) last().extra.push(...pend); else { cur.ideas.push({paras:[],extra:pend}); } pend=[]; } }
-    if(m.k==="sec"){ if(cur&&cur.firstPic) PAGEPIC=cur.firstPic; cur={pagePic:PAGEPIC,head:m.text+(m.enr?" (Enrichment)":""),color:m.enr?C.purple:C.teal,ideas:[],foot:[unitT,pageT].filter(Boolean).join("  ·  ")}; secs.push(cur); return; }
-    if(m.k==="lc"){ secs.push({lc:m}); cur=null; return; }
-    if(!cur) return;
-    if(m.k==="p"){ const para={runs:m.runs,level:0,bullet:false,italic:m.style==="intro",color:m.style==="intro"?C.body:undefined,size:m.style==="small"||m.style==="cap"?15:undefined};
-      /* the narrative intro is not slide text: it goes in the speaker notes of the section’s first slide */
-      if(m.style==="intro"){ cur.notes=(cur.notes?cur.notes+"\n\n":"")+plain(m.runs); return; } if(!cur.ideas.length) idea().paras.push(para); else last().paras.push(para); return; }
-    if(m.k==="li"){ const para={runs:m.runs,level:m.level,bullet:true,ordered:m.ordered};
-      const L=cur.ideas.length?last():null;
-      if(m.level===0&&!(m.ordered&&L&&L.list===m.list)){ const I=idea(); I.list=m.ordered?m.list:null; I.paras.push(para); }
-      else (L||idea()).paras.push(para); return; }
-    /* pictures, boxes and tables: with the idea they follow; anything before the first idea goes with the first idea */
-    if(m.k==="img"&&!cur.firstPic&&!(m.steps&&m.steps.steps.length)) cur.firstPic=m; if(cur.ideas.length&&!pend.length) last().extra.push(m); else pend.push(m); });
-  if(cur&&pend.length){ if(cur.ideas.length) last().extra.push(...pend); else cur.ideas.push({paras:[],extra:pend}); }
-  for(const sc of secs){
-    if(sc.lc){ const m=sc.lc, pg=m.pg; const foot="Learning Check  ·  "+m.page;
-      const qSlide=async(q,ctxTitle)=>{ const sl=pptx.addSlide(); bar(sl,ctxTitle||`Learning Check: ${m.page}`,C.orange,foot); let y=TOP;
-        const stem=[{runs:[{x:q.n+". ",b:1}].concat(q.stem||[]),level:0}]; sl.addText(paraArr(stem),{x:M,y,w:SW-2*M,h:1.1,fontFace:FONT,valign:"top",fit:"shrink"}); y+=1.15;
-        const pics=[].concat(q.stemImg?imgs(pg,q.stemImg):[],q.fig?imgs(pg,q.fig):[],q.tableImg?imgs(pg,q.tableImg):[]);
-        const chH=q.choices?Math.min(3.2,q.choices.length*0.55):0.6;
-        for(const p of pics){ const data=await imgB64(p.file); let iw=p.w/96, ih=p.h/96; const k=Math.min((SW-2*M)/iw,(BOT-y-chH-0.1)/ih,1.4); iw*=k; ih*=k; sl.addImage({data,x:(SW-iw)/2,y,w:iw,h:ih}); y+=ih+0.1; }
-        if(q.table){ sl.addTable(q.table.rows.map(r=>r.map(c=>({text:cellRuns(c.runs).map(x=>{ x.options.fontSize=14; return x; }),options:{fill:{color:c.th?C.row2:"FFFFFF"},colspan:c.cs,align:"center",fontFace:FONT,fontSize:14}}))),{x:M+1,y,w:SW-2*M-2,border:{type:"solid",pt:1,color:"9FC4D6"}}); y+=q.table.rows.length*0.4+0.1; }
-        if(q.choices){ for(let i=0;i<q.choices.length;i++){ const c=q.choices[i]; const cw=(SW-2*M)/2, cx=M+(i%2)*cw, cy=y+Math.floor(i/2)*((BOT-y)/2);
-            if(c.runs) sl.addText(paraArr([{runs:[{x:`(${i+1})  `,b:1}].concat(c.runs),level:0}]),{x:cx,y:cy,w:cw-0.2,h:Math.min(1,(BOT-y)/2),fontFace:FONT,valign:"top",fit:"shrink"});
-            else { sl.addText(`(${i+1})`,{x:cx,y:cy,w:0.6,h:0.4,fontFace:FONT,fontSize:FS,bold:true,color:C.ink}); for(const p of imgs(pg,c.img)){ const data=await imgB64(p.file); let iw=p.w/96, ih=p.h/96; const k=Math.min((cw-0.9)/iw,((BOT-y)/2-0.1)/ih,1.4); sl.addImage({data,x:cx+0.65,y:cy,w:iw*k,h:ih*k}); } } } }
-        if(!q.choices){ const lab=q.parts? q.parts.map(p=>p+": ________________________________________________").join("\n\n") : "Answer: ______________________"+(q.unit?" "+String(q.unit).replace(/<[^>]+>/g,""):""); sl.addText(lab,{x:M,y:Math.min(y+0.2,BOT-1.5),w:SW-2*M,h:1.4,fontFace:FONT,fontSize:FS,color:C.ink,valign:"top"}); }
-        sl.addNotes("Answer: "+plain(q.answer)); };
-      for(const it of m.items){ if(it.t==="cluster"){ const sl=pptx.addSlide(); bar(sl,plain(it.title)||"Learning Check",C.orange,foot); let y=TOP;
-          sl.addText(paraArr([{runs:it.head,level:0,italic:true,size:15}]),{x:M,y,w:SW-2*M,h:0.5,fontFace:FONT}); y+=0.55;
-          if(it.intro){ const h=Math.min(2.6,lines({runs:it.intro},SW-2*M)*LH({})+0.1); sl.addText(paraArr([{runs:it.intro,level:0}]),{x:M,y,w:SW-2*M,h,fontFace:FONT,valign:"top",fit:"shrink"}); y+=h+0.1; }
-          const pics=[].concat(it.introImg?imgs(pg,it.introImg):[],it.fig?imgs(pg,it.fig):[]); for(const p of pics){ const data=await imgB64(p.file); let iw=p.w/96, ih=p.h/96; const k=Math.min((SW-2*M)/iw,(BOT-y)/ih,1.4); iw*=k; ih*=k; sl.addImage({data,x:(SW-iw)/2,y,w:iw,h:ih}); y+=ih+0.1; }
-          if(it.table&&y<BOT-0.8){ sl.addTable(it.table.rows.map(r=>r.map(c=>({text:cellRuns(c.runs).map(x=>{ x.options.fontSize=14; return x; }),options:{fill:{color:c.th?C.row2:"FFFFFF"},colspan:c.cs,align:"center",fontFace:FONT,fontSize:14}}))),{x:M+1,y,w:SW-2*M-2,border:{type:"solid",pt:1,color:"9FC4D6"}}); }
-          for(const q of it.qs) await qSlide(q,plain(it.title)); }
-        else await qSlide(it); } continue; }
-    SECPIC=sc.firstPic||sc.pagePic||null; await ideaSlides(sc.head,sc.color,sc.ideas,sc.foot,sc.notes); }
-  /* pptxgenjs writes an extra paragraph-property tag between runs of one paragraph; remove it so PowerPoint opens the file cleanly */
-  const ab=await pptx.write({outputType:"arraybuffer"}); const z=await JSZip.loadAsync(ab);
-  for(const f of Object.keys(z.files).filter(f=>/ppt\/slides\/slide\d+\.xml$/.test(f))){ let x=await z.file(f).async("string"); x=x.replace(/(<\/a:r>)<a:pPr\b[^>]*?(?:\/>|>.*?<\/a:pPr>)/g,"$1"); z.file(f,x); }
-  save(await z.generateAsync({type:"blob",mimeType:"application/vnd.openxmlformats-officedocument.presentationml.presentation"}),fname("pptx","Slides")); }
+/* ---------------- PowerPoint ---------------- */
+const E=pt=>Math.round(pt*12700);
+async function makePptx(){ const Z=await JSZip.loadAsync(await (await fetch("builder/lib/template.pptx?v="+VER)).arrayBuffer()); const slides=[], media=new Map();
+  const NS='xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"', RT="http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+  const X=s=>esc(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"");
+  class Slide{ constructor(layout){ this.layout=layout; this.sh=[]; this.id=1; this.rels=[]; this.clicks=[]; this.colors={}; this.notes=""; slides.push(this); }
+    nid(){ return ++this.id; }
+    color(k){ if(!(k in this.colors)) this.colors[k]=KEYS[Object.keys(this.colors).length%KEYS.length]; return this.colors[k]; }
+    image(p){ if(!media.has(p)) media.set(p,`image${media.size+1}.${p.ext}`); let r=this.rels.find(q=>q.p===p); if(!r){ r={p,id:"rId"+(this.rels.length+10)}; this.rels.push(r); } return r.id; } }
+  const fill=c=>c?`<a:solidFill><a:srgbClr val="${c}"/></a:solidFill>`:"<a:noFill/>";
+  const rpr=(S,r,o={})=>{ const k=r.k&&!o.nokey, c=r.c||(k?S.color(r.k):o.color); const sz=o.sz?` sz="${Math.round(o.sz*100)}"`:""; const bold=o.b||r.b||r.def||k, it=o.i||r.i||k||r.m||o.math; return `<a:rPr lang="en-US"${sz}${bold?' b="1"':""}${it?' i="1"':""}${r.def||r.u||o.u?' u="sng"':""}${r.s?' strike="sngStrike"':""}${r.sub?' baseline="-25000"':r.sup?' baseline="30000"':""} dirty="0">${c?fill(c):""}${r.m||o.math?`<a:latin typeface="${MATH}"/><a:ea typeface="${MATH}"/>`:""}</a:rPr>`; };
+  const om=(runs,sz)=>(runs||[]).map(r=>{ const pr=`<a:rPr lang="en-US"${sz?` sz="${sz*100}"`:""} i="1"><a:latin typeface="${MATH}"/></a:rPr>`; const t=x=>`<m:r>${pr}<m:t xml:space="preserve">${X(x)}</m:t></m:r>`; if(r.fr) return `<m:f><m:num>${om(r.fr[0],sz)}</m:num><m:den>${om(r.fr[1],sz)}</m:den></m:f>`; if(r.sup) return `<m:sSup><m:e>${t("\u200B")}</m:e><m:sup>${t(r.x)}</m:sup></m:sSup>`; if(r.sub) return `<m:sSub><m:e>${t("\u200B")}</m:e><m:sub>${t(r.x)}</m:sub></m:sSub>`; return t(r.x); }).join("");
+  /* runs → DrawingML; native=true writes stacked fractions as PowerPoint equations, false writes them on one line for programs without equations */
+  const RX=(S,runs,o={},native)=>(runs||[]).map(r=>{ if(r.fr) return native?`<a14:m xmlns:a14="http://schemas.microsoft.com/office/drawing/2010/main"><m:oMath xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math">${om([r],o.sz)}</m:oMath></a14:m>`:RX(S,frLine(r),o); return r.x.split("\n").map((t,i)=>(i?"<a:br/>":"")+(t?`<a:r>${rpr(S,r,o)}<a:t>${X(t)}</a:t></a:r>`:"")).join(""); }).join("");
+  const frLine=r=>{ const w=f=>{ const z=f.map(q=>Object.assign({m:1},q)); return plain(f).length>1&&/[\s+×−-]/.test(plain(f))?[{x:"(",m:1}].concat(z,[{x:")",m:1}]):z; }; return w(r.fr[0]).concat([{x:" / ",m:1}],w(r.fr[1])); };
+  /* a shape whose text holds a fraction is written twice: once with real equations, once on one line */
+  const both=(frac,make)=>frac?`<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:Choice xmlns:a14="http://schemas.microsoft.com/office/drawing/2010/main" Requires="a14">${make(true)}</mc:Choice><mc:Fallback>${make(false)}</mc:Fallback></mc:AlternateContent>`:make(false);
+  const xf=(x,y,w,h)=>`<a:xfrm><a:off x="${E(x)}" y="${E(y)}"/><a:ext cx="${E(w)}" cy="${E(h)}"/></a:xfrm>`;
+  const TB=(S,o)=>{ const id=o.id||S.nid(); const frac=o.paras.some(p=>hasFr(p.r)); return both(frac,nat=>`<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="${X(o.name||"Text "+id)}"/><p:cNvSpPr${o.line||o.fill?"":' txBox="1"'}/><p:nvPr/></p:nvSpPr><p:spPr>${xf(o.x,o.y,o.w,o.h)}<a:prstGeom prst="${o.geom||"rect"}"><a:avLst/></a:prstGeom>${fill(o.fill)}${o.line?`<a:ln w="${E(o.lw||1)}">${fill(o.line)}</a:ln>`:"<a:ln><a:noFill/></a:ln>"}</p:spPr><p:txBody><a:bodyPr wrap="square" lIns="${E(o.in??6)}" tIns="${E(o.inv??3)}" rIns="${E(o.in??6)}" bIns="${E(o.inv??3)}" anchor="${o.anchor||"ctr"}"><a:noAutofit/></a:bodyPr><a:lstStyle/>${o.paras.map(p=>`<a:p><a:pPr algn="${p.al||"l"}"${p.ml?` marL="${E(p.ml)}" indent="${E(-(p.hang||0))}"`:""}>${p.sb?`<a:spcBef><a:spcPts val="${p.sb*100}"/></a:spcBef>`:""}<a:buNone/></a:pPr>${RX(S,p.r,Object.assign({sz:p.sz||16,color:"000000"},p.o),nat)}</a:p>`).join("")||"<a:p/>"}</p:txBody></p:sp>`); };
+  const PIC=(S,p,x,y,w,h,alt)=>{ const id=S.nid(); return `<p:pic><p:nvPicPr><p:cNvPr id="${id}" name="Picture ${id}" descr="${X(alt||"")}"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="${S.image(p)}"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr>${xf(x,y,w,h)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`; };
+  const GRP=(S,name,x,y,w,h,inner)=>{ const id=S.nid(); return {id,xml:`<p:grpSp><p:nvGrpSpPr><p:cNvPr id="${id}" name="${X(name)}"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="${E(x)}" y="${E(y)}"/><a:ext cx="${E(w)}" cy="${E(h)}"/><a:chOff x="${E(x)}" y="${E(y)}"/><a:chExt cx="${E(w)}" cy="${E(h)}"/></a:xfrm></p:grpSpPr>${inner}</p:grpSp>`}; };
+  const TBL=(S,rows,x,y,w,T)=>{ T=T||tableSize(rows,w); const id=S.nid(), n=T.n; const cell=(c)=>`<a:tc${c.cs>1?` gridSpan="${c.cs}"`:""}${c.rs>1?` rowSpan="${c.rs}"`:""}><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:pPr algn="ctr"/>${RX(S,c.r,{sz:T.fs,b:c.h,color:c.h?"FFFFFF":"000000",nokey:c.h})||`<a:endParaRPr lang="en-US" sz="${T.fs*100}"/>`}</a:p></a:txBody><a:tcPr marL="${E(5)}" marR="${E(5)}" marT="${E(3)}" marB="${E(3)}" anchor="ctr">${c.h?fill(TEAL):""}</a:tcPr></a:tc>`;
+    /* merged cells need their covered cells written out */
+    const cover={}; const body=rows.map((r,i)=>{ let c0=0, s=""; const skip=()=>{ while(cover[i+"_"+c0]){ s+=`<a:tc vMerge="1"><a:txBody><a:bodyPr/><a:lstStyle/><a:p/></a:txBody><a:tcPr/></a:tc>`; c0++; } }; r.forEach(c=>{ skip(); s+=cell(c); for(let k=1;k<(c.cs||1);k++) s+=`<a:tc hMerge="1"><a:txBody><a:bodyPr/><a:lstStyle/><a:p/></a:txBody><a:tcPr/></a:tc>`; for(let v=1;v<(c.rs||1);v++) for(let k=0;k<(c.cs||1);k++) cover[(i+v)+"_"+(c0+k)]=1; c0+=c.cs||1; }); skip(); while(c0<n){ s+=`<a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p/></a:txBody><a:tcPr/></a:tc>`; c0++; } return `<a:tr h="${E(T.hs[i])}">${s}</a:tr>`; }).join("");
+    const head=rows[0].every(c=>c.h); return `<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="${id}" name="Table ${id}"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="${E(x)}" y="${E(y)}"/><a:ext cx="${E(T.w)}" cy="${E(T.h)}"/></p:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl><a:tblPr${head?' firstRow="1"':""} bandRow="1"><a:tableStyleId>{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}</a:tableStyleId></a:tblPr><a:tblGrid>${T.cols.map(c=>`<a:gridCol w="${E(c)}"/>`).join("")}</a:tblGrid>${body}</a:tbl></a:graphicData></a:graphic></p:graphicFrame>`; };
+  const PH=(id,name,ph,body,spPr="")=>`<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="${name}"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph ${ph}/></p:nvPr></p:nvSpPr><p:spPr>${spPr}</p:spPr><p:txBody>${body}</p:txBody></p:sp>`;
+  /* the largest of his title sizes that fits the panel without breaking a word */
+  const fitTitle=(t,w,h,sizes)=>sizes.find(z=>{ CX.font=`${z}px ${CV_TEXT}`; return t.split(/[\s–-]+/).every(q=>CX.measureText(q).width<w)&&lineCount([{x:t}],z,w)*z*.95<=h; })||sizes[sizes.length-1];
+  const divider=(t,sub)=>{ const S=new Slide(1); const z=fitTitle(t,540,240,[59,48,40,34,28]); S.sh.push(PH(S.nid(),"Title 1",'type="ctrTitle"',`<a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="en-US" sz="${z*100}" dirty="0"/><a:t>${X(t)}</a:t></a:r></a:p>`)); S.sh.push(PH(S.nid(),"Subtitle 2",'type="subTitle" idx="1"',`<a:bodyPr/><a:lstStyle/><a:p>${sub?`<a:r><a:rPr lang="en-US" dirty="0"/><a:t>${X(sub)}</a:t></a:r>`:'<a:endParaRPr lang="en-US"/>'}</a:p>`)); return S; };
+  const content=(title,enr,layout=6)=>{ const S=new Slide(layout); if(enr) [[0,59.76,271.15,419.76],[930.38,59.76,30.24,419.76]].forEach(([x,y,w,h])=>S.sh.push(`<p:sp><p:nvSpPr><p:cNvPr id="${S.nid()}" name="Enrichment color"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr>${xf(x,y,w,h)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>${fill(PURPLE)}<a:ln><a:noFill/></a:ln></p:spPr></p:sp>`));
+    const z=fitTitle(plain(title),215,340,[36,32,28,24,20]); S.sh.push(PH(S.nid(),"Title 1",'type="title"',`<a:bodyPr/><a:lstStyle/><a:p>${RX(S,title.map(r=>r.sub||r.sup?{x:r.x,sub:r.sub,sup:r.sup}:{x:r.x}),{sz:z})}</a:p>`)); return S; };
+  /* draws one visual inside a box and returns the bottom edge */
+  const drawVis=async(S,v,x,y,w,h)=>{ const D0=visH(v,w,h); let yy=y;
+    if(v.k==="img"||v.k==="photo"){ const iw=D0.w, ih=D0.ih; S.sh.push(PIC(S,await picture(v.m),x+(w-iw)/2,yy,iw,ih,v.m.alt)); yy+=ih+4;
+      if(v.k==="photo"){ const c=(v.name?[{x:v.name+". ",b:1}]:[]).concat(v.cap||[]); const cw=Math.min(w,460), ps=[]; if(c.length) ps.push({r:c,al:"ctr",sz:14}); if(v.cred) ps.push({r:[{x:v.cred}],al:"ctr",sz:8,o:{color:"7F7F7F"}}); const ch=photoCap(v)+4; S.sh.push(TB(S,{name:"Photo caption",x:x+(w-cw)/2,y:yy,w:cw,h:ch,paras:ps,in:0,inv:0,anchor:"t"})); yy+=ch; } }
+    else if(v.k==="table"){ S.sh.push(TBL(S,v.rows,x+(w-D0.T.w)/2,yy,w,D0.T)); yy+=D0.T.h+8; }
+    else if(v.k==="fml"){ if(v.r.length){ if(hasFr(v.r)){ const p=await mathPic(v.r,28,w-20); const k=Math.min(1,(w-20)/p.w); S.sh.push(PIC(S,p,x+(w-p.w*k)/2,yy+4,p.w*k,p.h*k,uni(v.r))); yy+=p.h*k+14; } else { const n=lineCount(v.r,28,w-20,0,1); const fs=n>2?22:28, hh=lineCount(v.r,fs,w-20,0,1)*fs*1.2+10; S.sh.push(TB(S,{name:"Formula",x,y:yy,w,h:hh,paras:[{r:v.r,al:"ctr",sz:fs,o:{math:1}}]})); yy+=hh+4; } }
+      if(v.v.length){ const hh=v.v.reduce((a,r)=>a+lineCount(r,16,w-60)*20,0)+8; S.sh.push(TB(S,{name:"Variables",x:x+20,y:yy,w:w-40,h:hh,paras:v.v.map(r=>({r,al:"ctr",sz:16}))})); yy+=hh+4; } }
+    else { const hh=D0.h-D0.notesH; const ps=(v.tag?[{r:[{x:v.tag==="Example"?"Ex:":v.tag}],sz:18,o:{b:1,color:BLUE}}]:[]).concat([{r:v.r,sz:16}]); S.sh.push(TB(S,{name:v.tag||"Note",x,y:yy,w,h:hh,paras:ps,line:"000000",lw:1,in:10,inv:6})); yy+=hh+6; }
+    for(const n of v.notes){ const nw=Math.min(w,520), hh=lineCount(n,15,nw-16)*18+8; S.sh.push(TB(S,{name:"Caption",x:x+(w-nw)/2,y:yy,w:nw,h:hh,paras:[{r:n,sz:15}],line:"000000",lw:1,in:7,inv:3})); yy+=hh+6; }
+    for(const q of v.also||[]) yy=await drawVis(S,q,x,yy+6,w,h);
+    return yy; };
+  const bodyText=(S,ps,y,h,anchor)=>{ const id=S.nid(), frac=ps.some(p=>hasFr(p.r)); let last=null; S.sh.push(both(frac,nat=>PH(id,"Content Placeholder 2",'idx="1"',`<a:bodyPr anchor="${anchor}"><a:normAutofit/></a:bodyPr><a:lstStyle/>${ps.map(p=>{ const l=Math.min(p.lvl,3); return `<a:p><a:pPr${l?` lvl="${l}"`:""}${p.n?` marL="${[320040,777240,1234440,1600200][l]}" indent="-320040"`:""}>${p.n?`<a:buFont typeface="+mj-lt"/><a:buAutoNum type="arabicPeriod"${p.n>1&&(last===null||last.n!==p.n-1)?` startAt="${p.n}"`:""}/>`:""}</a:pPr>${(last=p,RX(S,p.r,{},nat))}</a:p>`; }).join("")}`,xf(CX0,y,CW,h)))); };
+  const contentSlide=async(title,enr,u,notes)=>{ const v=u.v||u.rep; const S=content(title,enr,u.paras.length?2:6); S.notes=notes||""; let y=CY0+4;
+    if(u.paras.length){ const th=parasH(u.paras,CW); if(!v){ bodyText(S,u.paras,CY0,CH+14,"ctr"); return; } const room=CH+14-th-14, vh=Math.min(visH(v,CW,room).h,room), pad=Math.max(0,(CH+14-th-14-vh)/3); y=CY0+pad; bodyText(S,u.paras,y,th+8,"t"); y+=th+14+pad; await drawVis(S,v,CX0,y,CW,Math.max(80,CY0+CH+20-y)); return; }
+    if(u.v2){ if(u.key){ const kh=visH(u.key,CW,60).h; await drawVis(S,u.key,CX0,CY0-6,CW,60); y=CY0+kh+6; } const w=(CW-16)/2; const hs=[u.v,u.v2].map(q=>visH(q,w).h); await drawVis(S,u.v,CX0,(u.key?y+14:CY0)+(CH-(u.key?y+14-CY0:0)-hs[0])/2,w,CH); await drawVis(S,u.v2,CX0+w+16,(u.key?y+14:CY0)+(CH-(u.key?y+14-CY0:0)-hs[1])/2,w,CH); return; }
+    const vh=visH(v,CW,CH+10).h; await drawVis(S,v,CX0,Math.max(24,CY0+(CH+14-vh)/2),CW,CH+10); };
+  /* a worked example: the question on top, one bordered box per step, blue arrows between them, one step per click */
+  const exampleSlides=async(title,enr,e)=>{ const X0=282, W0=640, TOP=28, BOT=518; let need=0; e.steps.forEach(s=>{ if(s.g) need=Math.max(need,Math.min(s.g.w*1.05,384)); if(s.m) need=Math.max(need,mbox(s.m,24).w+24); if(s.tb) need=Math.max(need,310); }); const RW=Math.max(250,Math.min(395,need)), LW=W0-RW-12; const qh=Math.max(32,lineCount([{x:"Ex: "}].concat(e.q),20,W0-20,1)*24+12);
+    const st=[]; for(let i=0;i<e.steps.length;i++){ const s=e.steps[i], one=!(s.g||s.m||s.tb); const lab=[{x:`Step ${i+1}:`,b:1,u:1},{x:" "}].concat(s.r); const o={lab,one,th:lineCount(lab,16,(one?W0:LW)-16)*19.4+10,mh:0};
+      if(s.g){ const k=Math.min(1.05,(RW-10)/s.g.w,170/s.g.h); o.g={p:await picture(s.g),w:s.g.w*k,h:s.g.h*k,alt:s.g.alt}; o.mh+=o.g.h+6; }
+      if(s.m){ if(hasFr(s.m)||s.m.some(r=>r.s)){ let p=await mathPic(s.m,24,RW-12); if(p.h>110) p=await mathPic(s.m,20,RW-12); const k=Math.min(1,(RW-12)/p.w); o.mp={p,w:p.w*k,h:p.h*k,alt:uni(s.m)}; o.mh+=o.mp.h+6; } else { const fs=[24,20,18,16].find(z=>lineCount(s.m,z,RW-14,0,1)<=2)||16; o.mt={r:s.m,fs,h:lineCount(s.m,fs,RW-14,0,1)*fs*1.22+6}; o.mh+=o.mt.h; } }
+      if(s.tb){ o.T=tableSize(s.tb.rows,Math.min(RW-10,300)); o.rows=s.tb.rows; o.mh+=o.T.h+6; }
+      o.h=Math.max(o.th,o.mh+10,34); st.push(o); }
+    const GAP=19; let i=0; while(i<st.length){ const S=content(title,enr); let n=0, h=qh; while(i+n<st.length&&(n===0||TOP+h+GAP+st[i+n].h<=BOT)){ h+=GAP+st[i+n].h; n++; }
+      if(i+n===st.length-1&&n>2){ n--; h-=GAP+st[i+n].h; }
+      let y=TOP+Math.max(0,(BOT-TOP-h)/2); S.sh.push(TB(S,{name:"Example",x:X0,y,w:W0,h:qh,paras:[{r:[{x:"Ex: "}].concat(e.q),sz:20,o:{b:1,color:BLUE,nokey:1}}],line:"000000",lw:2.5,fill:"FFFFFF",in:8})); y+=qh;
+      for(let j=0;j<n;j++){ const o=st[i+j]; let inner=""; const ar=S.nid(); inner+=`<p:sp><p:nvSpPr><p:cNvPr id="${ar}" name="Arrow ${i+j+1}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr>${xf(X0+W0/2-11,y+2,22,15)}<a:prstGeom prst="downArrow"><a:avLst/></a:prstGeom>${fill(BLUE)}<a:ln w="12700">${fill("000000")}</a:ln></p:spPr></p:sp>`; const y0=y; y+=GAP;
+        inner+=TB(S,{name:`Step ${i+j+1} box`,x:X0,y,w:W0,h:o.h,paras:[],line:"000000",lw:2.5,fill:"FFFFFF"}); inner+=TB(S,{name:`Step ${i+j+1} text`,x:X0+2,y,w:(o.one?W0:LW)-2,h:o.h,paras:[{r:o.lab,sz:16}]});
+        const rx=X0+LW+6, rw=RW; let my=y+(o.h-o.mh)/2+2; if(o.g){ inner+=PIC(S,o.g.p,rx+(rw-o.g.w)/2,my,o.g.w,o.g.h,o.g.alt); my+=o.g.h+6; } if(o.mp){ inner+=PIC(S,o.mp.p,rx+(rw-o.mp.w)/2,my,o.mp.w,o.mp.h,o.mp.alt); my+=o.mp.h+6; } if(o.mt){ inner+=TB(S,{name:`Step ${i+j+1} math`,x:rx,y:my-2,w:rw,h:o.mt.h,paras:[{r:o.mt.r,al:"ctr",sz:o.mt.fs,o:{math:1}}]}); my+=o.mt.h; }
+        let tbl=""; if(o.T) tbl=TBL(S,o.rows,rx+(rw-o.T.w)/2,my,rw,o.T); const g=GRP(S,`Step ${i+j+1}`,X0,y0,W0,GAP+o.h,inner); S.sh.push(g.xml); const ids=[g.id]; if(tbl){ S.sh.push(tbl); ids.push(S.id-1); } S.clicks.push(ids); y+=o.h; }
+      i+=n; } };
+  const questionSlide=async(x,q,n)=>{ const S=content([{x:x.page.title}],false); let y=CY0; const stem=[{x:n+". ",b:1}].concat(q.s), sh=lineCount(stem,20,CW-12)*24.5+8; S.sh.push(TB(S,{name:"Question",x:CX0,y,w:CW,h:sh,paras:[{r:stem,sz:20}],anchor:"t"})); y+=sh+6;
+    if(q.c&&q.c.some(c=>c.r&&hasFr(c.r))) q=Object.assign({},q,{c:await Promise.all(q.c.map(async c=>{ if(!c.r||!hasFr(c.r)) return c; const p=await mathPic(c.r,20,250); return {f:"math",pic:p,w:p.w,h:p.h,alt:uni(c.r)}; }))});
+    const picC=q.c&&q.c.some(c=>c.f), ans=answer(q), afs=16, ah=lineCount([{x:"Answer: "}].concat(ans),afs,CW-20)*19.6+12; const chH=q.c?(picC?Math.min(210,2*Math.min(105,Math.max(...q.c.map(c=>(c.h||30)*FIG+6)))):q.c.reduce((a,c)=>a+lineCount(c.r,18,CW-60)*22+7,0)):0;
+    let room=Math.max(90,CY0+CH+46-y-chH-ah-12); for(const f of q.f||[]){ if(f.t==="table"){ const T=tableSize(f.rows,CW); S.sh.push(TBL(S,f.rows,CX0+(CW-T.w)/2,y,CW,T)); y+=T.h+8; room-=T.h; } else { const k=Math.min(1.1,CW/f.w,room/f.h/(q.f.length)); S.sh.push(PIC(S,await picture(f),CX0+(CW-f.w*k)/2,y,f.w*k,f.h*k,f.alt)); y+=f.h*k+8; } }
+    if(q.c){ if(picC){ const cw=CW/2, ch=chH/2; for(let i=0;i<q.c.length;i++){ const c=q.c[i], cx=CX0+(i%2)*cw, cy=y+Math.floor(i/2)*ch; S.sh.push(TB(S,{name:`Choice ${i+1}`,x:cx,y:cy+ch/2-13,w:34,h:26,paras:[{r:[{x:`(${i+1})`}],sz:18}],in:2})); if(c.f){ const k=Math.min(1,(cw-44)/c.w,(ch-6)/c.h); S.sh.push(PIC(S,c.pic||await picture(c),cx+38,cy+(ch-c.h*k)/2,c.w*k,c.h*k,c.alt)); } else S.sh.push(TB(S,{name:`Choice ${i+1} text`,x:cx+36,y:cy,w:cw-40,h:ch,paras:[{r:c.r,sz:18}]})); } }
+      else S.sh.push(TB(S,{name:"Choices",x:CX0+8,y,w:CW-8,h:chH,paras:q.c.map((c,i)=>({r:[{x:`(${i+1})  `}].concat(c.r),sz:18,sb:5,ml:30,hang:30})),anchor:"t"})); y+=chH+8; }
+    const ay=Math.min(Math.max(y,CY0+CH+30-ah),534-ah); S.sh.push(TB(S,{name:"Answer",x:CX0,y:ay,w:CW,h:ah,paras:[{r:[{x:"Answer: ",b:1}].concat(ans),sz:afs}],line:"00B050",lw:2.5,fill:"FFFFFF",in:9})); S.clicks.push([S.id]); S.notes="Answer: "+uni(ans); };
 
-window.__pb={sel,O,MAN,PRE,model,makeDocx,makePptx,setPage:(s,on)=>{ setPage(s,on); syncTree(); render(); },render,start};
+  const o=order(), many=o.length>1; divider($("#title").value.trim()||"Chemistry Notes",$("#unit").value.trim());
+  for(const x of o){ if(many) divider(x.page.title,many&&new Set(o.map(z=>z.unit)).size>1?x.unit.name:"");
+    for(const s of x.secs){ const P=plan(x,s); let first=true; for(const u of P.slides){ await contentSlide(s.h,s.enr,u,first?s.pr:""); first=false; } for(const e of P.ex) await exampleSlides(s.h,s.enr||e.enr,e); } }
+  if(O.qs!=="0"&&o.some(x=>questions(x).length)){ divider("Building Understandings",""); let n=0; for(const x of o) for(const q of questions(x)) await questionSlide(x,q,++n); }
+
+  /* "appear on click" for each step and answer */
+  const timing=S=>{ if(!S.clicks.length) return ""; let id=2; const eff=(sp,first)=>`<p:par><p:cTn id="${++id}" presetID="1" presetClass="entr" presetSubtype="0" fill="hold"${first?' grpId="0"'.replace(' grpId="0"',""):""} nodeType="${first?"clickEffect":"withEffect"}"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst><p:set><p:cBhvr><p:cTn id="${++id}" dur="1" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid="${sp}"/></p:tgtEl><p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr><p:to><p:strVal val="visible"/></p:to></p:set></p:childTnLst></p:cTn></p:par>`;
+    const cl=S.clicks.map(ids=>`<p:par><p:cTn id="${++id}" fill="hold"><p:stCondLst><p:cond delay="indefinite"/></p:stCondLst><p:childTnLst><p:par><p:cTn id="${++id}" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>${ids.map((s,i)=>eff(s,i===0)).join("")}</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par>`).join("");
+    return `<p:timing><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst><p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq"><p:childTnLst>${cl}</p:childTnLst></p:cTn><p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst><p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst></p:seq></p:childTnLst></p:cTn></p:par></p:tnLst></p:timing>`; };
+  const XML='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', tree0='<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>';
+  let ct=await Z.file("[Content_Types].xml").async("string"), pr=await Z.file("ppt/_rels/presentation.xml.rels").async("string"), ps=await Z.file("ppt/presentation.xml").async("string"), add="", rel="", ids="";
+  if(!/Extension="jpg"/.test(ct)) add+='<Default Extension="jpg" ContentType="image/jpeg"/>';
+  let over=""; slides.forEach((S,i)=>{ const n=i+1; Z.file(`ppt/slides/slide${n}.xml`,`${XML}<p:sld ${NS}><p:cSld><p:spTree>${tree0}${S.sh.join("")}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>${timing(S)}</p:sld>`);
+    let r=`<Relationship Id="rId1" Type="${RT}/slideLayout" Target="../slideLayouts/slideLayout${S.layout}.xml"/>`; S.rels.forEach(q=>r+=`<Relationship Id="${q.id}" Type="${RT}/image" Target="../media/${media.get(q.p)}"/>`);
+    if(S.notes){ r+=`<Relationship Id="rId2" Type="${RT}/notesSlide" Target="../notesSlides/notesSlide${n}.xml"/>`; Z.file(`ppt/notesSlides/notesSlide${n}.xml`,`${XML}<p:notes ${NS}><p:cSld><p:spTree>${tree0}<p:sp><p:nvSpPr><p:cNvPr id="2" name="Slide Image Placeholder 1"/><p:cNvSpPr><a:spLocks noGrp="1" noRot="1" noChangeAspect="1"/></p:cNvSpPr><p:nvPr><p:ph type="sldImg"/></p:nvPr></p:nvSpPr><p:spPr/></p:sp>${PH(3,"Notes Placeholder 2",'type="body" idx="1"',`<a:bodyPr/><a:lstStyle/>${S.notes.split(/\n+/).map(t=>`<a:p><a:r><a:rPr lang="en-US"/><a:t>${X(t)}</a:t></a:r></a:p>`).join("")}`)}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:notes>`);
+      Z.file(`ppt/notesSlides/_rels/notesSlide${n}.xml.rels`,`${XML}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${RT}/notesMaster" Target="../notesMasters/notesMaster1.xml"/><Relationship Id="rId2" Type="${RT}/slide" Target="../slides/slide${n}.xml"/></Relationships>`); over+=`<Override PartName="/ppt/notesSlides/notesSlide${n}.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.notesSlide+xml"/>`; }
+    Z.file(`ppt/slides/_rels/slide${n}.xml.rels`,`${XML}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${r}</Relationships>`); over+=`<Override PartName="/ppt/slides/slide${n}.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>`; rel+=`<Relationship Id="rId${1000+n}" Type="${RT}/slide" Target="slides/slide${n}.xml"/>`; ids+=`<p:sldId id="${255+n}" r:id="rId${1000+n}"/>`; });
+  media.forEach((name,p)=>Z.file("ppt/media/"+name,p.data));
+  Z.file("[Content_Types].xml",ct.replace(/(<Types[^>]*>)/,"$1"+add).replace("</Types>",over+"</Types>")); Z.file("ppt/_rels/presentation.xml.rels",pr.replace("</Relationships>",rel+"</Relationships>")); Z.file("ppt/presentation.xml",ps.replace("<p:sldIdLst/>",`<p:sldIdLst>${ids}</p:sldIdLst>`));
+  const now=new Date().toISOString().slice(0,19)+"Z"; const core=await Z.file("docProps/core.xml").async("string"); Z.file("docProps/core.xml",core.replace("<dc:title/>",`<dc:title>${X($("#title").value)}</dc:title>`).replace(/<cp:revision>\d+/,"<cp:revision>1").replace(/(<dcterms:(?:created|modified)[^>]*>)[^<]*/g,"$1"+now));
+  return Z.generateAsync({type:"blob",compression:"DEFLATE",mimeType:"application/vnd.openxmlformats-officedocument.presentationml.presentation"}); }
+
+try{ if(sessionStorage.getItem("pb-ok")==="1") start(); }catch(e){}
 })();
