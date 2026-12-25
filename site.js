@@ -2472,8 +2472,9 @@ function std(D,e){ /* coefficient D[0].D[1..] × 10^e as a standard-form string 
   else s=D.slice(0,pos)+"."+D.slice(pos);
   return s; }
 function withCommas(s){ const [a,b]=s.split("."); return a.replace(/\B(?=(\d{3})+(?!\d))/g,",")+(b!==undefined?"."+b:""); }
+L.sciSplit=function(t){ const F=window.ChemFmt; t=(F?F.plain(t):t).replace(/[−–]/g,"-").replace(/,/g,"").replace(/\s+/g," ").trim(); let m=t.match(/^([+-]?\d*\.?\d+)\s*(?:[x×*]\s*10\s*\^?\s*\(?\s*([+-]?\d+)\s*\)?)$/i)||t.match(/^([+-]?\d*\.?\d+)\s*e\s*([+-]?\d+)$/i); if(!m) return null; return {c:parseFloat(m[1]),x:parseInt(m[2],10)}; };
 L.SciGame=function(host){
-  const g=A.Game(host,{how:"Type the coefficient and the exponent in the dotted boxes (use a minus sign for negative exponents), or type the standard-form number."});
+  const g=A.Game(host,{how:"Type the whole number in the box. For scientific notation type the coefficient, then x 10^ and the exponent (for example 3.2 x 10^-4). It turns into 3.2 × 10⁻⁴ as you type."});
   let mode="to";
   g.seg("Convert",[["to","Standard → Scientific"],["from","Scientific → Standard"],["mix","Mixed"]],"to",v=>{ mode=v; next(); });
   g.button("New number",()=>next(),"ghost");
@@ -2481,12 +2482,12 @@ L.SciGame=function(host){
   let D,e,m;
   function next(){ g.fresh(); g.msg(""); const sd=A.pick([1,2,2,3,3]); D=String(A.rand(1,9)); for(let i=1;i<sd;i++) D+=String(A.rand(i===sd-1?1:0,9)); e=A.pick([-9,-8,-7,-6,-5,-4,-3,-2,-1,2,3,4,5,6,7,8,9,10,11,12]); m= mode==="mix"? A.pick(["to","from"]) : mode;
     const coef=D[0]+(D.length>1?"."+D.slice(1):"");
-    if(m==="to"){ A.$("#sn-lab").textContent="Write in scientific notation"; A.$("#sn-q").innerHTML=withCommas(std(D,e)); A.$("#sn-a").innerHTML=`<span class="sci-in"><input class="c" inputmode="decimal" aria-label="coefficient" autocomplete="off"> × 10<input class="e" inputmode="numeric" aria-label="exponent" autocomplete="off"></span>`; }
+    if(m==="to"){ A.$("#sn-lab").textContent="Write in scientific notation"; A.$("#sn-q").innerHTML=withCommas(std(D,e)); A.$("#sn-a").innerHTML=`<span class="sci-in"><input class="c sci-one" style="width:300px" inputmode="text" aria-label="answer in scientific notation" placeholder="3.2 x 10^-4" autocomplete="off"></span>`; }
     else { A.$("#sn-lab").textContent="Write in standard form"; A.$("#sn-q").innerHTML=`${coef} × 10<sup>${e<0?"−"+(-e):e}</sup>`; A.$("#sn-a").innerHTML=`<span class="sci-in"><input class="c" style="width:300px" inputmode="decimal" aria-label="standard form" autocomplete="off"></span>`; }
     const f=A.$("#sn-a input"); if(g.started) f&&f.focus(); g.started=true; A.$$("#sn-a input").forEach(i=>i.addEventListener("keydown",ev=>{ if(ev.key==="Enter") check(); })); }
   function check(){ const ins=A.$$("#sn-a input"); const coefV=parseFloat(D[0]+"."+(D.slice(1)||"0")), val=coefV*Math.pow(10,e);
-    if(m==="to"){ const c=L.num(ins[0].value), x=parseInt(ins[1].value.replace(/[−–]/g,"-"),10); const okc=Math.abs(c-coefV)<1e-9, okx=x===e;
-      ins[0].classList.toggle("ok",okc); ins[0].classList.toggle("no",!okc); ins[1].classList.toggle("ok",okx); ins[1].classList.toggle("no",!okx);
+    if(m==="to"){ const sp=L.sciSplit(ins[0].value); if(!sp){ g.msg("Type the number as a coefficient times 10 to a power, for example 3.2 x 10^-4.","warn"); return; } const c=sp.c, x=sp.x; const okc=Math.abs(c-coefV)<1e-9, okx=x===e;
+      ins[0].classList.toggle("ok",okc&&okx); ins[0].classList.toggle("no",!(okc&&okx));
       if(okc&&okx){ g.win(); g.msg(`✔ ${withCommas(std(D,e))} = ${D[0]}${D.length>1?"."+D.slice(1):""} × 10<sup>${e}</sup>. The decimal moved ${Math.abs(e)} place${Math.abs(e)>1?"s":""} ${e>0?"left (large number → positive exponent)":"right (small number → negative exponent)"}.`,"good"); g.later(next,2600); return; }
       g.lose(); if(!isNaN(c)&&(c>=10||c<1)) g.msg("The coefficient must have exactly one nonzero digit in front of the decimal point (between 1 and 10).","bad"); else if(!okc) g.msg("Check the coefficient: keep all the nonzero digits (and zeros between them), with the decimal after the first one.","bad"); else g.msg(Math.abs(x)===Math.abs(e)? `Check the sign of the exponent. Is the number ${e>0?"larger":"smaller"} than 1?` : "Count the hops of the decimal point again: that’s the exponent.","bad"); }
     else { const v=L.num(ins[0].value); const ok=Math.abs(v-val)<=Math.abs(val)*1e-9; ins[0].classList.toggle("ok",ok); ins[0].classList.toggle("no",!ok);
@@ -32427,407 +32428,149 @@ L.thermometer=(x,o={})=>{ const min=o.min??-10, max=o.max??110, px=o.px||2.7, bo
   return card+`<g transform="translate(${f(tx)} ${f(ty)})">${it.g}</g>`; };
 })();
 
+/* chemfmt.js — one formatter for everything students type and everything shown back (Dec 25).
+   Standalone: no other files needed. Defines window.ChemFmt (and window.AS.FMT when the site's AS exists).
 
-/* >>> c9v_ksp.js */
-/* ===== c9v (Dec 24): solution equilibrium and Ksp (Unit 11 pages e-soleq and e-ksp). Namespace A.KSP.
-   Figures: figSlight, figEqParts, figPonds, figCave, figKspParts, figCompare, figRatio, figQ, figCommon.
-   Interactives: Tracer, EqBuild, StressLab, FindConstant, KspCalc, MixPredict, CommonCalc, MoreSoluble.
-   Ksp values: CRC Handbook of Chemistry and Physics, 25 °C, rounded to two significant figures.
-   Typed answers go through the site's shared checker A.CALC.check (c9u_calc.js); the local copy below is used only if it is missing. */
-(function(){ const A=window.AS; if(!A||!A.Game||!A.EQ2||!A.SOLV||!A.MO) return;
-const X=A.KSP={}, T=A.U7, B=A.U4, Z=A.U9, Q2=A.EQ2, INK="#1b2328", GRAY="#5f6b72", RED="#E00000", BLUE="#0070C0", GREEN="#00843c", PUR="#7030A0", ORG="#c55a11";
-const sig=Q2.sig, ease=A.SOLV.ease, f1=v=>(+v).toFixed(1);
-const SUPS={"0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹","+":"⁺","−":"⁻","-":"⁻"}, SUBS="₀₁₂₃₄₅₆₇₈₉";
-const plain=h=>String(h).replace(/<sup>(.*?)<\/sup>/g,(m,q)=>[...q].map(c=>SUPS[c]||c).join("")).replace(/<sub>(\d+)<\/sub>/g,(m,d)=>[...d].map(c=>SUBS[+c]).join("")).replace(/<[^>]+>/g,"");
+   ChemFmt.format(text)  -> Unicode text for an input's value:  H2O -> H₂O, Ca2+ -> Ca²⁺, SO42- -> SO₄²⁻,
+                            6.02 x 10^23 -> 6.02 × 10²³, 10^-5 -> 10⁻⁵, 222/86Rn -> ²²²₈₆Rn, e- -> e⁻, -> -> →, cm3 -> cm³
+   ChemFmt.plain(text)   -> the same text in plain typing:  H2O, Ca2+, 6.02 x 10^23, 222/86Rn, ->   (format(plain(x)) == format(x))
+   ChemFmt.html(text)    -> safe, escaped HTML with <sub>/<sup>; with {fractions:true} also stacked fractions for
+                            calculation setups:  (25.0 g)/(18.02 g/mol)  ->  25.0 g over 18.02 g/mol.  Units like g/mol stay inline.
+   ChemFmt.attach(el, o) -> formats an <input>/<textarea> as the student types. Safe to call again on the same box.
+                            Keeps the cursor in place and fires a normal "input" event after a change.
+                            o.preview: an element (or true for one made under the box) that shows ChemFmt.html(value, {fractions:true}).
+   ChemFmt.attachAll(root, selector)  ->  attach to every matching box under root.
+   Boxes with data-nofmt (or class "nofmt") are never touched.
+   Only formula-shaped words change: every capital-letter group must be a real element symbol, and the word must
+   carry a digit or a charge. So "2 H2O" keeps its coefficient, "Oil A", "in 2024", "PM2.5", "Q2", "Fe(III)" stay as typed. */
+(function(){
+  const EL=("H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe "+
+    "Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr "+
+    "Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og").split(" ");
+  const Z={}; EL.forEach((s,i)=>Z[s]=i+1); Object.assign(Z,{e:-1,n:0,p:1,"β":-1,"α":2});
+  const SUB="₀₁₂₃₄₅₆₇₈₉", SUP="⁰¹²³⁴⁵⁶⁷⁸⁹";
+  const sub=d=>String(d).replace(/[0-9]/g,c=>SUB[c]).replace(/-/g,"₋").replace(/\+/g,"₊");
+  const sup=d=>String(d).replace(/[0-9]/g,c=>SUP[c]).replace(/[-−]/g,"⁻").replace(/\+/g,"⁺");
+  const SUPC="⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻", SUBC="₀₁₂₃₄₅₆₇₈₉₊₋";
+  const unS=c=>{ const i=SUPC.indexOf(c); return i<10?String(i):i===10?"+":"-"; };
+  const unB=c=>{ const i=SUBC.indexOf(c); return i<10?String(i):i===10?"+":"-"; };
+  const SKIP=/^(CC[0-9]?|SN[12]|E[12]|PS[1-4]|ESS[1-3]|ETS[1-2]|LS[1-4]|CO2e)$/;
+  const symsOK=f=>{ const m=f.match(/[A-Z][a-z]?/g); return !!m&&m.every(s=>Z[s]>0) && !/[a-z]{2}/.test(f.replace(/[A-Z][a-z]?/g,"")); };
+  /* boundary: start, or a character that is not a letter, digit or "." */
+  const B0="(^|[^A-Za-z0-9.])", B1="(?=$|[^A-Za-z0-9.]|\\.(?![0-9]))";
+  const FORM="((?:[A-Z][a-z]?[0-9]*|\\((?:[A-Z][a-z]?[0-9]*)+\\)[0-9]*|\\[(?:[A-Z][a-z]?[0-9]*|\\((?:[A-Z][a-z]?[0-9]*)+\\)[0-9]*)+\\][0-9]*)+)";
+  const reNuc=new RegExp(B0+"([0-9]{1,3})\\s?\\/\\s?(-?[0-9]{1,3})\\s?([A-Z][a-z]?|e|n|p|β|α)"+B1,"g");
+  const reFormula=new RegExp(B0+"([0-9]*)"+FORM+"(\\^?[0-9]*[+\\-−])?"+B1,"g");
+  const reElectron=new RegExp(B0+"([0-9]*)e[-−]"+B1,"g");
 
-/* ---------- the compounds: [cation, number, anion, number] ---------- */
-const ion=(h,ch,c,tc)=>({h,t:plain(h),ch,c,tc:tc||INK});
-const I={Ag:ion("Ag<sup>+</sup>",1,"#D9D9D9"),Pb:ion("Pb<sup>2+</sup>",2,"#59636a","#fff"),Ca:ion("Ca<sup>2+</sup>",2,"#E6E6E6"),Ba:ion("Ba<sup>2+</sup>",2,"#BFD8A8"),Sr:ion("Sr<sup>2+</sup>",2,"#d9c7a3"),Mg:ion("Mg<sup>2+</sup>",2,"#9FA8B0"),Ni:ion("Ni<sup>2+</sup>",2,"#AAB7A0"),Fe:ion("Fe<sup>3+</sup>",3,"#c98a5b"),
- Cl:ion("Cl<sup>−</sup>",-1,"#F28C28"),Br:ion("Br<sup>−</sup>",-1,"#a5482a","#fff"),I:ion("I<sup>−</sup>",-1,"#6a3d9a","#fff"),F:ion("F<sup>−</sup>",-1,"#9EE6E6"),OH:ion("OH<sup>−</sup>",-1,"#f4b6b6"),SO4:ion("SO<sub>4</sub><sup>2−</sup>",-2,"#FFD200"),CO3:ion("CO<sub>3</sub><sup>2−</sup>",-2,"#9fdcb8"),PO4:ion("PO<sub>4</sub><sup>3−</sup>",-3,"#f5a86b"),CrO4:ion("CrO<sub>4</sub><sup>2−</sup>",-2,"#ffe27a")};
-X.I=I;
-const C=(f,name,c,nc,a,na,K,M)=>({f,t:plain(f),name,c:I[c],nc,a:I[a],na,K,M,ck:c,ak:a});
-const D=X.D={
- AgCl:C("AgCl","silver chloride","Ag",1,"Cl",1,1.8e-10,143.32),AgBr:C("AgBr","silver bromide","Ag",1,"Br",1,5.4e-13,187.77),
- BaSO4:C("BaSO<sub>4</sub>","barium sulfate","Ba",1,"SO4",1,1.1e-10,233.39),SrSO4:C("SrSO<sub>4</sub>","strontium sulfate","Sr",1,"SO4",1,3.4e-7,183.68),CaCO3:C("CaCO<sub>3</sub>","calcium carbonate","Ca",1,"CO3",1,3.4e-9,100.09),PbSO4:C("PbSO<sub>4</sub>","lead(II) sulfate","Pb",1,"SO4",1,2.5e-8,303.26),SrCO3:C("SrCO<sub>3</sub>","strontium carbonate","Sr",1,"CO3",1,5.6e-10,147.63),
- CaF2:C("CaF<sub>2</sub>","calcium fluoride","Ca",1,"F",2,3.5e-11,78.07),PbI2:C("PbI<sub>2</sub>","lead(II) iodide","Pb",1,"I",2,9.8e-9,461.0),PbCl2:C("PbCl<sub>2</sub>","lead(II) chloride","Pb",1,"Cl",2,1.7e-5,278.1),MgOH2:C("Mg(OH)<sub>2</sub>","magnesium hydroxide","Mg",1,"OH",2,5.6e-12,58.32),NiOH2:C("Ni(OH)<sub>2</sub>","nickel(II) hydroxide","Ni",1,"OH",2,5.5e-16,92.71),CaOH2:C("Ca(OH)<sub>2</sub>","calcium hydroxide","Ca",1,"OH",2,5.0e-6,74.09),
- Ag2CrO4:C("Ag<sub>2</sub>CrO<sub>4</sub>","silver chromate","Ag",2,"CrO4",1,1.1e-12,331.73),Ag2SO4:C("Ag<sub>2</sub>SO<sub>4</sub>","silver sulfate","Ag",2,"SO4",1,1.2e-5,311.8),Ag2CO3:C("Ag<sub>2</sub>CO<sub>3</sub>","silver carbonate","Ag",2,"CO3",1,8.5e-12,275.75),
- FeOH3:C("Fe(OH)<sub>3</sub>","iron(III) hydroxide","Fe",1,"OH",3,2.8e-39,106.87),Ca3PO42:C("Ca<sub>3</sub>(PO<sub>4</sub>)<sub>2</sub>","calcium phosphate","Ca",3,"PO4",2,2.1e-33,310.18)};
-const coef=n=>n>1?n:"";
-const eqH=d=>`${d.f}(s) ⇌ ${coef(d.nc)}${d.c.h}(aq) + ${coef(d.na)}${d.a.h}(aq)`;
-const pw=(h,n)=>`${h}${n>1?`<sup>${n}</sup>`:""}`;
-const exprH=d=>`${pw(`[${d.c.h}]`,d.nc)}${pw(`[${d.a.h}]`,d.na)}`;
-const facS=d=>Math.pow(d.nc,d.nc)*Math.pow(d.na,d.na), ord=d=>d.nc+d.na;
-X.solub=d=>Math.pow(d.K/facS(d),1/ord(d));
-/* ions at equilibrium, starting from c (cation), a (anion) with solid allowed to form (x>0) or, if solid is present, to dissolve (x<0) */
-X.settle=(d,c,a,solid)=>{ const Q=x=>Math.pow(Math.max(0,c-d.nc*x),d.nc)*Math.pow(Math.max(0,a-d.na*x),d.na); if(Q(0)<=d.K&&!solid) return {x:0,c,a};
-  let lo=solid?-1:0, hi=Math.min(c/d.nc,a/d.na); for(let i=0;i<200;i++){ const m=(lo+hi)/2; if(Q(m)>d.K) lo=m; else hi=m; } const x=(lo+hi)/2; return {x,c:c-d.nc*x,a:a-d.na*x}; };
+  /* ---- plain typing -> Unicode ---- */
+  function format(text){
+    let t=plain(text);
+    t=t.replace(/<=>|<->/g,"⇌").replace(/-->|->/g,"→");
+    /* powers of ten: "6.02 x 10^23", "6.02x10-5", "x10^-5" */
+    t=t.replace(/([0-9.])\s*[xX*×]\s*10\s*\^\s*\(?([-−+]?[0-9]+)\)?/g,(m,a,e)=>`${a} × 10${sup(e)}`);
+    t=t.replace(/([0-9.])\s*[xX*×]\s*10([-−][0-9]+)(?![0-9.])/g,(m,a,e)=>`${a} × 10${sup(e)}`);
+    /* nuclear symbols: 222/86Rn, 4/2He, 0/-1e (the atomic number must match the symbol) */
+    t=t.replace(reNuc,(m,b,A,z,s)=>{ if(Z[s]===undefined||+z!==Z[s]||+A<Math.max(0,+z)) return m; return b+sup(A)+sub(z)+s; });
+    /* formulas and ions */
+    t=t.replace(reFormula,(m,b,coef,f,ch,off,all)=>{
+      if(!symsOK(f)) return m;
+      if(SKIP.test(f.replace(/[()]/g,""))) return m;
+      if(/[0-9]{4}|[A-Za-z)\]]0/.test(f)) return m;  /* no 4-digit subscripts, no subscript starting with 0 (CC0, doi numbers) */
+      const after=all.slice(off+m.length); if(/^[-–][0-9A-Za-z]/.test(after)&&!ch) return m;
+      if(b==="-"||b==="–"){ const bef=all.slice(0,off); if(/[A-Za-z0-9]$/.test(bef)) return m; }
+      if(!ch&&!/[0-9]/.test(f)) return m;
+      let body=f, charge="";
+      if(ch){ const cm=ch.replace("−","-").match(/^(\^?)([0-9]*)([+-])$/), caret=cm[1], d=cm[2], s=cm[3];
+        if(caret) charge=d+s;
+        else { /* digits typed straight before the sign: Ca2+ (charge), NH4+ (subscript 4, charge +), SO42- (sub 4, charge 2-) */
+          const lead=body.match(/[0-9]+$/); const single=/^[A-Z][a-z]?[0-9]*$/.test(body);
+          if(d) charge=d+s;
+          else if(lead&&(lead[0].length>=2||single)){ const ld=lead[0]; charge=ld.slice(-1)+s; body=body.slice(0,-1); }
+          else charge=s;
+          if(charge.length>1&&charge[0]==="1") charge=charge.slice(1); } }
+      body=body.replace(/([A-Za-z)\]])([0-9]+)/g,(x,a,dd)=>a+sub(dd));
+      return b+coef+body+(charge?sup(charge):""); });
+    t=t.replace(reElectron,(m,b,c)=>b+c+"e⁻");
+    /* gas-law variables: P1 V1 T1 P2 V2 T2 (and n1, n2) */
+    t=t.replace(new RegExp(B0+"([PVTn])([12])"+B1,"g"),(m,b,v,d)=>b+v+sub(d));
+    /* any other ^: x^2, 10^3, (aq)^2 ; a lone "^" being typed stays */
+    t=t.replace(/\^\s*\(([-−+]?[0-9.]+)\)/g,(m,e)=>sup(e)).replace(/\^([-−+]?[0-9]+[+-]?)/g,(m,e)=>sup(e));
+    /* units */
+    t=t.replace(/\b(c|d|k)?m3\b/g,(m,p)=>(p||"")+"m³").replace(/\b(c|d|k)?m2\b/g,(m,p)=>(p||"")+"m²");
+    return t; }
 
-/* ---------- typed answers ---------- */
-const sfOf=raw=>{ const m=String(raw).replace(/[e×x*].*$/i,"").replace(/[^\d.]/g,""); const d=m.replace(".","").replace(/^0+/,""); return m.includes(".")?d.length:d.replace(/0+$/,"").length||1; };
-function localCheck(raw,want,o={}){ const v=Q2.num(raw), W=[].concat(want), tol=o.tol==null?.02:o.tol; if(!isFinite(v)) return "Type a number in the box."; if(o.exact) return W.includes(v);
-  const dg=sfOf(raw), rnd=(a,b)=>{ for(let n=o.minSf||2;n<=9;n++) if(Math.abs(a-+b.toPrecision(n))<=Math.abs(b)*1e-9) return true; return false; }, near=(a,b)=>Math.abs(a-b)<=Math.abs(b)*tol+1e-300||rnd(a,b);
-  if(!o.sf&&W.some(w=>Math.abs(v-w)<=Math.abs(w)*1e-9)) return true;
-  if(W.some(w=>near(v,w))){ if(o.sf&&dg!==o.sf) return `Your number is right. Round it to ${o.sf} significant figures.`; if(!o.sf&&dg<(o.minSf||2)) return "Keep at least 2 significant figures."; return true; }
-  if(o.sf&&dg<o.sf&&W.some(w=>+(+v).toPrecision(dg)===+w.toPrecision(dg))) return `Your number is right. Round it to ${o.sf} significant figures.`;
-  if(W.some(w=>near(-v,w))) return "Check the sign of your answer.";
-  if(W.some(w=>{ const e=Math.log10(v/w); return v>0&&Math.abs(e-Math.round(e))<.01&&Math.round(e)!==0; })) return "That’s off by a power of 10. Check your exponent."; return false; }
-/* very small numbers are moved up by a power of ten first (the digits the student typed stay the same), so a fixed cut-off in a checker can never swallow them */
-X.check=(raw,want,o)=>{ raw=A.unsup?A.unsup(raw).replace(/\s/g,"").replace(/[−–]/g,"-").replace(/[x×*X]10\^?/,"e").replace(/^([+-]?)10\^/,"$11e"):raw; if(!A.CALC||!A.CALC.check) return localCheck(raw,want,o); const W=[].concat(want), k=Math.floor(Math.log10(Math.abs(W[0]))), m=String(raw).replace(/\s/g,"").match(/^([+-]?[\d.,]+)(?:(?:e|[x×*]10\^?)([+-]?\d+))?$/i);
-  return k<-3&&m? A.CALC.check(`${m[1]}e${(+m[2]||0)-k}`,W.map(w=>w/Math.pow(10,k)),o) : A.CALC.check(raw,W,o); };
-X.localCheck=localCheck;
-/* ================= figures ================= */
-const t=T.t, bk=(x,y,w,h,lv,col)=>Z.beaker(x,y,w,h,lv,col?{col}:{});
-const ball=(x,y,k,r=13)=>{ const l=I[k].t, long=l.length>4; return `<circle cx="${f1(x)}" cy="${f1(y)}" r="${r}" fill="${I[k].c}" stroke="#000" stroke-width="1.6"/><text x="${f1(x)}" y="${f1(y+r*.33)}" text-anchor="middle" font-size="${f1(r*(long?.62:.78))}" font-weight="800" font-family="Inter,Arial" fill="${I[k].tc}">${l}</text>`; };
-const KT='<tspan font-style="italic">K</tspan><tspan font-size="72%" dy="4">sp</tspan><tspan dy="-4">\u200a</tspan>', kt=s=>s.replace(/>([^<>]*?)Ksp/g,(m,a)=>">"+a+KT);
-const pile=(cx,by,n,ks,r=11)=>{ let s=""; const rows=Math.ceil(n/8)||1; let k=0; for(let q=0;q<rows;q++){ const m=Math.min(8-q,n-k); for(let i=0;i<m;i++,k++) s+=ball(cx+(i-(m-1)/2)*r*2,by-r-q*r*1.9,ks[(i+q)%ks.length],r); } return s; };
-X.figSlight=()=>{ const W=720,H=300; let s="";
-  [[40,"NaCl",[["Na",12],["Cl",12]],"Sodium chloride: soluble","about 360 g dissolves in 1 L of water"],[400,"AgCl",[["Ag",1],["Cl",1]],"Silver chloride: slightly soluble","about 0.0019 g dissolves in 1 L of water"]].forEach(([x,k,ions,l1,l2],j)=>{ const b=bk(x,30,280,200,.82); s+=b.back;
-    const NA={c:"#A98BDB",t:"Na⁺",tc:INK}, dr=(px,py,kk)=>kk==="Na"?`<circle cx="${f1(px)}" cy="${f1(py)}" r="12" fill="${NA.c}" stroke="${INK}" stroke-width="1.4"/><text x="${f1(px)}" y="${f1(py+4)}" text-anchor="middle" font-size="10" font-weight="800" font-family="Inter,Arial" fill="${INK}">Na⁺</text>`:ball(px,py,kk,12);
-    if(!j){ for(let r=0;r<4;r++) for(let c=0;c<6;c++) s+=dr(x+36+c*42+(r%2?6:-4),84+r*38+(c%2?6:0),(r+c)%2?"Na":"Cl"); }
-    else { s+=ball(x+80,100,"Ag",12)+ball(x+196,122,"Cl",12)+pile(x+140,227,15,["Ag","Cl"],12); }
-    s+=b.front+t(x+140,256,l1,{fs:15,w:800})+t(x+140,278,l2,{fs:13,c:GRAY,math:false}); });
-  return T.svg(W,H,s,"Two beakers. Sodium chloride is fully dissolved with many ions in the water. Silver chloride sits as a solid on the bottom with only one silver ion and one chloride ion dissolved."); };
-X.figEqParts=()=>{ const W=720,H=270; let s="";
-  /* CaF2(s) <=> Ca2+ + 2F- , with labels under each part */
-  s+=t(130,74,"CaF₂(s)",{fs:32,math:false,w:700})+t(262,74,"⇌",{fs:34,math:false})+t(386,74,"Ca²⁺(aq)",{fs:32,math:false,w:700})+t(500,74,"+",{fs:30,math:false})+`<text x="602" y="74" text-anchor="middle" font-family="Inter,Arial" font-weight="700" font-size="32" fill="${INK}"><tspan fill="${RED}">2</tspan>F⁻(aq)</text>`;
-  s+=`<g transform="translate(84,104)"><rect x="0" y="0" width="92" height="60" rx="10" fill="#eef2f4" stroke="#9aa4ab" stroke-width="1.5"/>${ball(20,30,"F",13)}${ball(46,30,"Ca",13)}${ball(72,30,"F",13)}</g>`+ball(386,134,"Ca",17)+ball(580,134,"F",17)+ball(626,134,"F",17);
-  s+=t(130,196,"solid compound",{fs:14,w:800})+t(130,216,"one formula unit",{fs:13,c:GRAY})+t(262,196,"both ways",{fs:14,w:800})+t(386,196,"1 calcium ion",{fs:14,w:800})+t(386,216,"charge 2+",{fs:13,c:GRAY})+t(602,196,"2 fluoride ions",{fs:14,w:800,c:RED})+t(602,216,"charge 1− each",{fs:13,c:GRAY});
-  s+=t(360,254,"The subscript 2 in CaF₂ becomes the coefficient 2 in front of F⁻.",{fs:14.5,w:700,c:RED,math:false});
-  return T.svg(W,H,s,"The dissolving equation for calcium fluoride: one formula unit of solid forms one calcium ion and two fluoride ions. The subscript 2 becomes the coefficient 2."); };
-X.figPonds=()=>{ const W=720,H=250; let s=""; const sun=`<circle cx="688" cy="38" r="18" fill="#F2B705" stroke="#c99400" stroke-width="1.5"/>`+[...Array(8)].map((_,i)=>{ const a=i*Math.PI/4; return `<line x1="${f1(688+Math.cos(a)*23)}" y1="${f1(38+Math.sin(a)*23)}" x2="${f1(688+Math.cos(a)*31)}" y2="${f1(38+Math.sin(a)*31)}" stroke="#F2B705" stroke-width="3" stroke-linecap="round"/>`; }).join("");
-  [[20,"#dff0f8","Seawater","dilute, unsaturated",null,.9],[258,"#c4e2ef","Concentrating pond","CaSO₄ forms first","#f3efe2",.62],[496,"#a9d3e6","Crystallizing pond","NaCl forms next","#ffffff",.36]].forEach(([x,c,l1,l2,sol,lv],i)=>{ const top=104,h=74, wy=top+h*(1-lv);
-    s+=`<path d="M${x} ${top-6}L${x+16} ${top+h}H${x+188}L${x+204} ${top-6}" fill="#d8c9ac" stroke="none"/><path d="M${f1(x+16*(wy-top+6)/(h+6))} ${f1(wy)}L${x+16} ${top+h}H${x+188}L${f1(x+204-16*(wy-top+6)/(h+6))} ${f1(wy)}Z" fill="${c}"/>`;
-    if(sol) for(let k=0;k<13;k++) s+=`<rect x="${x+22+k*12.4}" y="${top+h-9}" width="9" height="8" fill="${sol}" stroke="#8a979c" stroke-width="1"/>`;
-    s+=`<path d="M${x} ${top-6}L${x+16} ${top+h}H${x+188}L${x+204} ${top-6}" fill="none" stroke="#7a5b35" stroke-width="3" stroke-linejoin="round"/>`;
-    [54,102,150].forEach(dx=>{ s+=`<path d="M${x+dx} ${top-16}q-7 -9 0 -18t0 -18" fill="none" stroke="#5aa5d6" stroke-width="2.4" stroke-linecap="round"/>`; });
-    s+=t(x+102,top+h+26,l1,{fs:15,w:800})+t(x+102,top+h+46,l2,{fs:13.5,c:i?RED:GRAY,math:false});
-    if(i<2) s+=T.arrow(x+208,134,x+234,134,INK,3,9); });
-  s+=sun+t(300,26,"Water evaporates from every pond",{fs:14,c:BLUE});
-  return T.svg(W,H,s,"Seawater flows through a series of shallow ponds as water evaporates. Calcium sulfate crystallizes in the concentrating pond and sodium chloride crystallizes in the last pond."); };
-X.figCave=()=>{ const W=720,H=280; let s=`<rect x="20" y="16" width="300" height="246" rx="8" fill="#5b5148"/><path d="M20 24Q20 16 28 16H312Q320 16 320 24V70Q280 84 250 74L236 150Q232 160 228 150L212 78Q180 88 150 76L132 186Q127 200 122 186L104 76Q60 90 20 72Z" fill="#e8dcc3" stroke="#8b7a5c" stroke-width="2"/><path d="M20 262V244Q70 236 98 240L118 214Q127 204 136 214L156 240Q240 232 320 246V254Q320 262 312 262H28Q20 262 20 254Z" fill="#e8dcc3" stroke="#8b7a5c" stroke-width="2"/><path d="M127 196q-6 9 0 12q6 -3 0 -12Z" fill="#8fc9ee" stroke="#2f6f8f" stroke-width="1.2"/><path d="M232 158q-6 9 0 12q6 -3 0 -12Z" fill="#8fc9ee" stroke="#2f6f8f" stroke-width="1.2"/>`;
-  s+=`<circle cx="520" cy="106" r="74" fill="#dff0f8" stroke="${INK}" stroke-width="2"/><path d="M236 162L449 84M236 169L463 154" stroke="#a9b2b7" stroke-width="1.6" stroke-dasharray="5 4"/>`;
-  s+=ball(482,92,"Ca",16)+`<circle cx="528" cy="78" r="20" fill="#9fdcb8" stroke="${INK}" stroke-width="1.4"/><text x="528" y="82" text-anchor="middle" font-size="10.5" font-weight="800" font-family="Inter,Arial" fill="${INK}">HCO₃⁻</text><circle cx="512" cy="136" r="20" fill="#9fdcb8" stroke="${INK}" stroke-width="1.4"/><text x="512" y="140" text-anchor="middle" font-size="10.5" font-weight="800" font-family="Inter,Arial" fill="${INK}">HCO₃⁻</text>`;
-  s+=T.arrow(566,72,640,40,RED,3.5,11)+t(662,30,"CO₂(g)",{fs:15,c:RED,math:false})+t(655,62,"escapes",{fs:13,c:RED});
-  s+=t(520,206,"drop of cave water",{fs:14,w:800})+t(520,236,"CaCO₃(s) + CO₂ + H₂O ⇌ Ca²⁺ + 2HCO₃⁻",{fs:15.5,math:false})+t(520,260,"← shifts left: solid CaCO₃ forms",{fs:14,c:BLUE,math:false});
-  return T.svg(W,H,s,"A cave with stalactites. In a drop of cave water, carbon dioxide escapes into the air, the equilibrium shifts left and solid calcium carbonate forms."); };
-X.figKspParts=()=>{ const W=720,H=250; let s=t(360,38,"PbI₂(s) ⇌ Pb²⁺(aq) + 2I⁻(aq)",{fs:24,math:false,w:700});
-  s+=`<text x="360" y="126" text-anchor="middle" font-family="Cambria,Caladea,serif" font-size="40" fill="${INK}"><tspan font-style="italic">K</tspan><tspan font-size="24" dy="8">sp</tspan><tspan dy="-8"> = [</tspan><tspan fill="${BLUE}">Pb²⁺</tspan>][<tspan fill="${PUR}">I⁻</tspan>]<tspan font-size="26" dy="-16" fill="${RED}">2</tspan></text>`;
-  s+=T.arrow(160,176,232,142,INK,2.5,9)+t(126,196,"solubility product",{fs:14,w:800})+t(126,214,"constant",{fs:14,w:800});
-  s+=T.arrow(376,182,376,142,BLUE,2.5,9)+t(376,202,"ions only: the solid",{fs:14,c:BLUE})+t(376,220,"is left out",{fs:14,c:BLUE});
-  s+=T.arrow(560,166,494,118,RED,2.5,9)+t(610,184,"coefficient of I⁻",{fs:14,c:RED,math:false})+t(610,202,"becomes the exponent",{fs:14,c:RED});
-  return T.svg(W,H,s,"The solubility product expression for lead(II) iodide: Ksp equals the lead ion concentration times the iodide ion concentration squared. The solid is left out, and the coefficient 2 becomes the exponent."); };
-X.figCompare=()=>{ const L=["SrSO4","PbSO4","CaCO3","SrCO3","AgCl","BaSO4","AgBr"], W=720,H=64+L.length*30, x0=210, x=v=>x0+(Math.log10(v)+7)/4*290; let s=t(100,24,"Compound",{fs:14,w:800})+t(x0+150,24,"Molar solubility at 25 °C",{fs:14,w:800,math:false})+t(655,24,"Ksp",{fs:14,w:800,math:false});
-  L.forEach((k,i)=>{ const d=D[k], y=40+i*30, m=X.solub(d), w=x(m)-x0; s+=t(196,y+18,d.t,{a:"end",fs:15,math:false})+`<rect x="${x0}" y="${y+2}" width="${f1(w)}" height="22" rx="4" fill="${i%2?"#7fc4d8":"#40BAD2"}" stroke="#1F8FA8"/>`+t(x0+w+8,y+18,sig(m,2)+" M",{a:"start",fs:13,math:false})+t(655,y+18,sig(d.K,2),{fs:14,math:false}); });
-  s+=t(x0,H-6,"Each compound forms one positive ion and one negative ion. Bars use a scale of powers of ten.",{a:"middle",fs:12.5,c:GRAY,w:600,math:false}).replace(`x="${x0}"`,`x="${W/2}"`);
-  return T.svg(W,H,kt(s),"Bar chart of seven 1 to 1 compounds. As Ksp decreases from strontium sulfate to silver bromide, molar solubility decreases in the same order."); };
-X.figRatio=()=>{ const W=720,H=236; let s=""; [["AgCl",20],["Ag2CrO4",380]].forEach(([k,x])=>{ const d=D[k]; s+=`<rect x="${x}" y="10" width="320" height="216" rx="12" fill="#f7fafc" stroke="#cfd9de" stroke-width="1.5"/>`+t(x+160,42,d.t,{fs:21,math:false,w:800})+t(x+160,68,`${coef(d.nc)}${d.c.t} + ${coef(d.na)}${d.a.t}`,{fs:16,math:false,c:PUR})+
-    [["Ksp",sig(d.K,2),k==="AgCl"?"larger":"smaller"],["Molar solubility",sig(X.solub(d),2)+" M",k==="AgCl"?"smaller":"larger"]].map(([a,b,c],i)=>{ const y=88+i*66; return `<rect x="${x+18}" y="${y}" width="284" height="56" rx="8" fill="#fff" stroke="#dbe4e9"/>`+t(x+34,y+19,a,{a:"start",fs:13,c:GRAY,math:false})+t(x+34,y+46,b,{a:"start",fs:17,math:false})+t(x+288,y+34,c,{a:"end",fs:15,c:c==="larger"?RED:BLUE}); }).join(""); });
-  return T.svg(W,H,kt(s),"Silver chloride has the larger Ksp but the smaller molar solubility. Silver chromate has the smaller Ksp but the larger molar solubility, because it forms three ions."); };
-X.figQ=()=>{ const W=720,H=270; let s=""; [["Q < Ksp","unsaturated","no solid forms",4,0,BLUE],["Q = Ksp","saturated","at equilibrium",8,0,GREEN],["Q > Ksp","too many ions","a precipitate forms",10,1,RED]].forEach(([a,b,c,n,p,col],i)=>{ const x=32+i*240, k=bk(x,20,176,150,.82); s+=k.back;
-    const pos=[[34,58],[88,74],[140,56],[62,98],[116,98],[150,92],[30,112],[62,50],[60,72],[118,76]].slice(0,p?8:n); pos.forEach(([dx,dy],j)=>s+=ball(x+dx,20+dy,j%2?"Cl":"Ag",11)); if(p) s+=pile(x+88,168,13,["Ag","Cl"],9).replace(/<text.*?<\/text>/g,"");
-    s+=k.front+t(x+88,200,a.replace("<","&lt;").replace(">","&gt;"),{fs:20,c:col,math:false,w:800})+t(x+88,226,b,{fs:14.5})+t(x+88,248,c,{fs:14,c:GRAY}); });
-  return T.svg(W,H,kt(s),"Three beakers of silver chloride solution. When Q is less than Ksp no solid forms, when Q equals Ksp the solution is saturated, and when Q is greater than Ksp a precipitate forms."); };
-X.figCommon=()=>{ const W=720,H=270; let s=""; [[60,"In pure water","1.3 × 10⁻⁵ mol of AgCl dissolves per liter",0],[400,"In 0.10 M NaCl","1.8 × 10⁻⁹ mol of AgCl dissolves per liter",1]].forEach(([x,a,b,m])=>{ const k=bk(x,18,260,180,.82); s+=k.back;
-    if(!m){ [[48,64,"Ag"],[204,70,"Cl"],[108,104,"Cl"],[166,112,"Ag"]].forEach(([dx,dy,q])=>s+=ball(x+dx,18+dy,q,12)); } else { [[36,58],[84,92],[130,56],[176,94],[222,58]].forEach(([dx,dy],j)=>s+=ball(x+dx,18+dy,"Cl",12)); [[58,62],[108,72],[154,74],[200,64],[226,102]].forEach(([dx,dy])=>s+=`<circle cx="${x+dx}" cy="${18+dy+4}" r="9" fill="#A98BDB" stroke="${INK}" stroke-width="1.2"/><text x="${x+dx}" y="${18+dy+7.5}" text-anchor="middle" font-size="8" font-weight="800" font-family="Inter,Arial">Na⁺</text>`); }
-    s+=pile(x+130,196,m?15:11,["Ag","Cl"],10)+k.front+t(x+130,226,a,{fs:16,w:800,math:false})+t(x+130,250,b,{fs:13.5,c:m?RED:GRAY,math:false}); });
-  return T.svg(W,H,s,"Silver chloride in pure water and in 0.10 molar sodium chloride. In the sodium chloride solution, chloride ions are already present and far less silver chloride dissolves."); };
+  /* ---- Unicode -> plain typing ---- */
+  function plain(text){
+    let t=String(text==null?"":text);
+    t=t.replace(/⇌/g,"<=>").replace(/→/g,"->");
+    t=t.replace(/×\s*10([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+)/g,(m,e)=>"x 10^"+[...e].map(unS).join(""));
+    /* nuclear ²²²₈₆Rn */
+    t=t.replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹]+)([₀₁₂₃₄₅₆₇₈₉₋]+)([A-Za-zβα])/g,(m,a,z,s)=>[...a].map(unS).join("")+"/"+[...z].map(unB).join("")+s);
+    /* charges after a formula: Ca²⁺ -> Ca2+ ; other superscripts -> ^n */
+    t=t.replace(/([A-Za-z0-9)\]₀-₉]?)([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+)/g,(m,pre,s)=>{ const p=[...s].map(unS).join("");
+      if(/[+-]$/.test(p)&&/[A-Za-z)\]₀-₉]/.test(pre)) return pre+p.replace(/^1(?=[+-])/,"");
+      return pre+"^"+p; });
+    t=t.replace(/m\^([23])(?![0-9])/g,"m$1");
+    t=t.replace(/[₀₁₂₃₄₅₆₇₈₉]/g,unB);
+    return t; }
 
-X.figRates=()=>{ const W=440,H=280, b=bk(10,14,420,230,.86); let s=b.back+pile(220,240,15,["Ag","Cl"],15); [[70,82,"Cl"],[370,86,"Ag"],[220,76,"Ag"],[282,112,"Cl"]].forEach(([x,y,k])=>s+=ball(x,y,k,15)); s+=T.arrow(150,172,150,104,BLUE,5,14)+T.arrow(316,104,316,172,RED,5,14)+t(140,146,"dissolving",{a:"end",fs:15,c:BLUE})+t(328,146,"crystallizing",{a:"start",fs:15,c:RED})+b.front+t(220,269,"AgCl(s) ⇌ Ag⁺(aq) + Cl⁻(aq)",{fs:17,math:false}); return T.svg(W,H,s,"Silver chloride solid in a saturated solution. Equal arrows show ions dissolving and crystallizing at the same rate."); };
-X.figKspHero=()=>{ let s=t(200,60,"PbI₂(s) ⇌ Pb²⁺(aq) + 2I⁻(aq)",{fs:22,math:false,w:700})+`<text x="200" y="150" text-anchor="middle" font-family="Cambria,Caladea,serif" font-size="46" fill="${INK}"><tspan font-style="italic">K</tspan><tspan font-size="27" dy="9">sp</tspan><tspan dy="-9"> = [</tspan><tspan fill="${BLUE}">Pb²⁺</tspan>][<tspan fill="${PUR}">I⁻</tspan>]<tspan font-size="29" dy="-18" fill="${RED}">2</tspan></text>`; return T.svg(400,200,s,"The dissolving equation and solubility product expression for lead(II) iodide."); };
-X.figLabel=()=>{ const W=600,H=190; let s=""; [[150,"I⁻","iodide ion",0],[430,"I⁻","radioactive iodide ion",1]].forEach(([x,a,l,r])=>{ if(r) s+=[0,1,2,3,4].map(i=>{ const q=(i-2)*.5-Math.PI/2; return T.arrow(x+Math.cos(q)*42,68+Math.sin(q)*42,x+Math.cos(q)*60,68+Math.sin(q)*60,"#d99a00",2.5,8); }).join("")+`<circle cx="${x}" cy="74" r="33" fill="none" stroke="#F2B705" stroke-width="6"/>`; s+=B.kion(x,74,false,28)+t(x,136,l,{fs:15,w:800})+t(x,158,r?"found by a radiation detector":"not found by a detector",{fs:13,c:GRAY}); }); s+=t(290,80,"same chemistry",{fs:14,c:GREEN}); return T.svg(W,H,s,"An iodide ion and a radioactive iodide ion. Both have the same chemistry, but only the radioactive ion can be found by a radiation detector."); };
-X.figTemp=()=>{ const W=720,H=240; let s=""; [[20,"Most ionic solids","heat + solid ⇌ ions",["cold",11],["hot",4]],[380,"Calcium hydroxide","solid ⇌ ions + heat",["cold",7],["hot",12]]].forEach(([x,a,e,L,R])=>{ s+=t(x+160,24,a,{fs:16,w:800})+t(x+160,48,e,{fs:14.5,math:false,c:GRAY}); [[x+16,L,"#e6f2fb"],[x+178,R,"#fde8dc"]].forEach(([bx,[l,n],c])=>{ const b=bk(bx,66,126,120,.8,c); s+=b.back; const rows=[]; let k=0,row=0; while(k<n){ const m=Math.min(8-row*2,n-k); for(let i=0;i<m;i++,k++) rows.push([bx+63+(i-(m-1)/2)*12.5,178-row*11]); row++; } s+=rows.map(([q,y])=>`<rect x="${f1(q-5.5)}" y="${y-5}" width="11" height="10" rx="2" fill="#fbfbf7" stroke="#8a979c" stroke-width="1.1"/>`).join("")+b.front+t(bx+63,210,l+" water",{fs:14,c:l==="hot"?RED:BLUE}); }); }); return T.svg(W,H,s+t(360,234,"The pictures compare the amount of solid left on the bottom.",{fs:12.5,c:GRAY,w:600,math:false}),"For most ionic solids less solid remains in hot water. For calcium hydroxide more solid remains in hot water."); };
-X.figMixes=()=>{ const W=720,H=220; let s=""; [[40,"pure water",[]],[280,"extra I⁻",["I","I","I"]],[520,"extra Pb²⁺",["Pb","Pb","Pb"]]].forEach(([x,l,L])=>{ const b=bk(x,16,160,140,.8); s+=b.back; L.forEach((k,i)=>s+=ball(x+[36,82,126][i],[72,94,70][i],k,14)); const r=T.rng(7); for(let i=0;i<22;i++) s+=`<circle cx="${f1(x+14+r()*132)}" cy="${f1(143+r()*8)}" r="4" fill="#F2C200" stroke="#a88400" stroke-width=".9"/>`; s+=b.front+t(x+80,182,l,{fs:15,math:false})+t(x+80,204,"+ solid PbI₂",{fs:13.5,c:GRAY,math:false}); }); return T.svg(W,H,s,"Solid lead(II) iodide in three liquids: pure water, a solution with extra iodide ions, and a solution with extra lead ions."); };
-X.figS=()=>{ const W=720,H=190; let s=""; const bx=(x,w,c,h,l)=>`<rect x="${x}" y="24" width="${w}" height="104" rx="12" fill="${c}" stroke="#9aa4ab" stroke-width="1.5"/>`+t(x+w/2,62,h,{fs:19,math:false})+t(x+w/2,100,l,{fs:18,math:false,c:RED}); s+=bx(20,190,"#eef2f4","CaF₂ dissolved","x")+bx(290,180,"#f6f6f6","Ca²⁺ formed","x")+bx(520,180,"#e2f8f8","F⁻ formed","2x")+T.arrow(216,76,284,76,INK,3.5,12)+t(495,82,"+",{fs:24,math:false})+t(360,166,"CaF₂(s) ⇌ Ca²⁺(aq) + 2F⁻(aq)",{fs:18,math:false}); return T.svg(W,H,s,"When x moles per liter of calcium fluoride dissolve, x moles per liter of calcium ions and 2x moles per liter of fluoride ions form."); };
-X.figTerms=()=>{ const W=720,H=190; const m=(x,y,h,fs=34)=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="Cambria,Caladea,serif" font-size="${fs}" fill="${INK}">${h}</text>`, up=(v,c)=>`<tspan dy="-14" font-size="22" fill="${c||INK}">${v}</tspan>`; let s=m(360,64,`<tspan font-style="italic">K</tspan><tspan font-size="21" dy="7">sp</tspan><tspan dy="-7"> = (x)(</tspan><tspan fill="${BLUE}">2</tspan>x)${up("2",RED)}<tspan dy="14"> = 4x</tspan>${up("3")}`,38); s+=T.arrow(300,122,364,78,BLUE,2.5,9)+t(260,140,"two F⁻ ions form",{fs:14,c:BLUE,math:false})+t(260,158,"for each CaF₂",{fs:14,c:BLUE,math:false})+T.arrow(478,122,415,64,RED,2.5,9)+t(530,140,"the coefficient of F⁻",{fs:14,c:RED,math:false})+t(530,158,"is also its exponent",{fs:14,c:RED}); return T.svg(W,H,s,"Ksp equals x times 2x squared, which equals 4 x cubed. The 2 inside the parentheses counts the fluoride ions, and the exponent 2 comes from the coefficient."); };
+  /* ---- display ---- */
+  const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  function html(text,o={}){
+    let t=esc(format(text));
+    if(o.fractions) t=fractions(t);
+    t=t.replace(/[₀₁₂₃₄₅₆₇₈₉₊₋]+/g,m=>`<sub>${[...m].map(unB).join("").replace(/-/g,"−")}</sub>`)
+       .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+/g,m=>`<sup>${[...m].map(unS).join("").replace(/-/g,"−")}</sup>`);
+    return t.replace(/\n/g,"<br>"); }
+  /* stacked fractions in calculation setups: (a)/(b), or number-with-unit / number-with-unit.
+     A slash between two units with no number (g/mol, J/g·K, mol/L) stays inline. */
+  const FR=(n,d)=>`<span class="cf-fr" style="display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .15em"><span style="padding:0 .2em">${n}</span><span style="border-top:1.5px solid currentColor;padding:0 .2em;width:100%;text-align:center">${d}</span></span>`;
+  const UNITS=/^(mol|atm|kpa|mmhg|torr|cal|kcal|kj|g|kg|mg|ml|l|j|k|s|min|h|hr|cm|mm|m|km|ppm|amu|u|°c|m³|cm³|dm³)$/i;
+  const wordy=tok=>/^[A-Za-z]{2,}[.,:;]?$/.test(tok)&&!UNITS.test(tok.replace(/[.,:;]$/,""))&&!/^[A-Z][a-z]?$/.test(tok);
+  const unwrap=x=>{ x=x.trim(); if(/^\(.*\)$/.test(x)){ let d=0, ok=true; for(let i=0;i<x.length;i++){ if(x[i]==="(") d++; else if(x[i]===")"){ d--; if(d===0&&i<x.length-1){ ok=false; break; } } } if(ok) return x.slice(1,-1).trim(); } return x; };
+  /* one side of an equation: a single top-level "/" that is not a unit slash (g/mol, and/or) becomes a stacked fraction.
+     Two or more such slashes (a date) or none: left as typed. */
+  function side(t){ let d=0; const cand=[];
+    for(let i=0;i<t.length;i++){ const c=t[i]; if(c==="("||c==="[") d++; else if(c===")"||c==="]") d--; else if(c==="/"&&d===0){
+        const L=t.slice(0,i), R=t.slice(i+1), lw=(L.match(/([A-Za-zΩ°µμ·]+)$/)||[])[1], rw=(R.match(/^([A-Za-zΩ°µμ]+)/)||[])[1];
+        const unit= lw&&rw&&!/[0-9₀-₉)]/.test(L.slice(-1)==="" ? "" : "") && !/\s$/.test(L)&&!/^\s/.test(R) && !/[₀-₉⁰-⁹]$/.test(L);
+        if(!unit) cand.push(i); } }
+    if(cand.length!==1) return t;
+    const i=cand[0]; let L=t.slice(0,i), R=t.slice(i+1);
+    const lt=L.split(/(\s+)/), rt=R.split(/(\s+)/); let a=lt.length; while(a>0&&!wordy(lt[a-1])) a--; let z=0; while(z<rt.length&&!wordy(rt[z])) z++;
+    const pre=lt.slice(0,a).join(""), num=lt.slice(a).join(""), den=rt.slice(0,z).join(""), post=rt.slice(z).join("");
+    if(!num.trim()||!den.trim()) return t;
+    const ws=num.match(/^\s*/)[0]; return pre+ws+FR(unwrap(num),unwrap(den))+(post?" "+post.trim():""); }
+  function fractions(t){ return t.split(/(\s*=\s*|\s*→\s*)/).map((x,i)=>i%2?x:side(x)).join(""); }
 
-/* ================= 1. Following the Ions (radioactive tracer) ================= */
-Object.assign(A.SOLV.TY,{pb:{r:11,R:32,n:4,mode:"cat",line:"id",d:(x,y,r)=>B.ion(x,y,true,{r,lab:"Pb²⁺",fill:I.Pb.c,tc:"#fff"})},
-  it:{r:15,R:40,n:4,mode:"an",line:"id",d:(x,y,r)=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r+3.5)}" fill="none" stroke="#F2B705" stroke-width="4"/>`+B.kion(x,y,false,r)}});
-X.Tracer=function(host){ let run=false, tm=0, sc=null, gap=0, turn=0, pred=null, done=false, speed=1; const W=560,H=370,DUR=55;
-  host.innerHTML=`<div class="lab-b"><p class="how">A saturated solution of lead(II) iodide already has solid on the bottom. A crystal of PbI<sub>2</sub> made with <b>radioactive</b> iodide ions (gold rings) is added. A detector measures the radioactivity of the <b>solution only</b>. Make a prediction, then start the clock.</p>
-   <p class="g-ask">What will the detector show for the solution as time passes?</p>
-   <div class="controls"><div class="seg" data-r="pred" role="group" aria-label="Prediction"><button type="button" data-p="0" aria-pressed="false">It stays at zero</button><button type="button" data-p="1" aria-pressed="false">It increases, then levels off</button><button type="button" data-p="2" aria-pressed="false">It increases without stopping</button></div></div>
-   <div class="controls"><button type="button" class="btn" data-r="go" disabled>Add the crystal</button><button type="button" class="btn ghost" data-r="reset">Start over</button><label class="chk"><input type="checkbox" data-r="fast"> Speed up</label></div>
-   <div class="g8-row"><div style="flex:1 1 440px;max-width:560px"><svg class="sim" data-r="fig" viewBox="0 0 ${W} ${H}" role="img" aria-label="Particle view of solid lead(II) iodide and dissolved ions" style="width:100%"></svg><div class="k10-key"><span>${T.svg(30,30,B.ion(15,15,true,{r:11,lab:"Pb²⁺",fill:I.Pb.c,tc:"#fff"}),"lead ion")}<b>lead(II) ion</b></span><span>${T.svg(30,30,B.kion(15,15,false,11),"iodide ion")}<b>iodide ion</b></span><span>${T.svg(38,38,A.SOLV.TY.it.d(19,19,11),"radioactive iodide ion")}<b>radioactive iodide ion</b></span></div></div>
-   <div class="g8-side"><div data-r="gr"></div><div class="t7-card" data-r="msg" aria-live="polite"></div></div></div></div>`;
-  const $=k=>host.querySelector(`[data-r="${k}"]`), cid="trc"+Math.random().toString(36).slice(2,7);
-  function setup(){ run=false; done=false; tm=0; gap=1; turn=0; $("go").disabled=pred==null; const sites=[], G=27, y0=H-34;
-    /* original solid: 2 rows; pattern I Pb I | I Pb I ; the added crystal sits on the right */
-    for(let r=0;r<3;r++) for(let c=0;c<6;c++) sites.push({x:70+c*G,y:y0-r*G,k:(c+r)%3===1?"pb":"i"});
-    for(let r=0;r<3;r++) for(let c=0;c<6;c++) sites.push({x:330+c*G,y:y0-r*G,k:(c+r)%3===1?"pb":"it",add:1});
-    [["pb",62,72],["i",168,72],["i",274,72],["pb",380,72],["i",486,72],["i",116,178]].forEach(([k,x,y])=>sites.push({x,y,k,sol:1}));
-    sc=A.SOLV.Scene({sites,slots:[[62,72],[168,72],[274,72],[380,72],[486,72],[116,178],[222,182],[330,182],[440,182]],k:.84,ws:.72,dur:4.2,gap:G,maxGo:1});
-    sc.P.forEach((p,i)=>{ const s=sites[i]; if(s.sol){ const sl=sc.SL.find(q=>q.x===s.x&&q.y===s.y); sl.p=p; p.slot=sl; p.st="free"; p.sol=1; } if(s.add) p.st="hidden"; });
-    msg(pred==null?"<b>Make a prediction first.</b>":"<b>Ready</b><span>The solution is saturated, and none of its ions are radioactive yet.</span>"); draw(); graph(); }
-  const msg=h=>{ $("msg").innerHTML=h; };
-  /* one exchange: an ion leaves the solid; when it has settled, a dissolved ion of the same kind takes the empty place */
-  function step(){ const P=sc.P, so=P.filter(p=>p.st==="solid"); if(P.some(p=>p.st==="go"||p.st==="back")) return;
-    if(sc.hole){ const h=sc.hole, c=P.filter(p=>p.st==="free"&&p!==h.p&&(p.k==="pb")===(h.p.k==="pb")).sort((a,b)=>(a.born||0)-(b.born||0)); const q=c[0]; if(q){ q.sx=h.x; q.sy=h.y; q.st="back"; q.ph=0; } sc.hole=null; return; }
-    const top=so.filter(p=>!so.some(q=>q!==p&&Math.abs(q.sx-p.sx)<4&&q.sy<p.sy-2)); const want=[p=>p.k==="it",p=>p.k==="it",p=>p.k==="pb",p=>p.k==="i"][turn++%4]; const L=top.filter(want), p=(L.length?L:top)[Math.floor(Math.random()*(L.length||top.length))]; const free=sc.SL.filter(s=>!s.p); if(!p||!free.length) return;
-    free.sort((a,b)=>Math.hypot(a.x-p.sx,a.y-p.sy)-Math.hypot(b.x-p.sx,b.y-p.sy)); const s=free[0]; s.p=p; p.slot=s; sc.hole={x:p.sx,y:p.sy,p}; p.st="go"; p.ph=0; p.born=tm+1; p.lx=p.sx; p.ly=p.sy-24; }
-  function draw(){ $("fig").innerHTML=`<defs><clipPath id="${cid}"><rect x="5" y="22" width="${W-10}" height="${H-28}"/></clipPath></defs><rect width="${W}" height="${H}" fill="#fff"/><rect x="5" y="22" width="${W-10}" height="${H-28}" fill="#eef7fd"/><path d="M5 22H${W-5}" stroke="#7fb3d1" stroke-width="2"/><g clip-path="url(#${cid})">${sc.svg()}</g><path d="M4 4V${H-5}H${W-4}V4" fill="none" stroke="${INK}" stroke-width="3"/>`; }
-  const act=u=>1-Math.exp(-u*3.6);
-  function graph(){ const w=330,h=220,x0=44,x1=w-10,y0=h-34,y1=30, xx=u=>x0+u*(x1-x0), u=Math.min(1,tm/DUR); let d=""; for(let i=0;i<=40;i++){ const q=u*i/40; d+=(i?"L":"M")+f1(xx(q))+" "+f1(y0-act(q)*(y0-y1)*.62); }
-    $("gr").innerHTML=T.svg(w,h,`<rect x="${x0}" y="${y1}" width="${x1-x0}" height="${y0-y1}" fill="#fbfdfe" stroke="#dbe4e9"/><path d="M${x0} ${y1}V${y0}H${x1}" fill="none" stroke="${INK}" stroke-width="2"/>`+(tm>0?`<path d="M${x0} ${f1(y0-(y0-y1)*.84)}H${f1(xx(u))}" stroke="${PUR}" stroke-width="3"/><path d="${d}" fill="none" stroke="#d99a00" stroke-width="3.5"/>`:"")+t(w/2+14,h-10,"Time",{fs:13})+`<text x="16" y="${(y0+y1)/2}" transform="rotate(-90 16 ${(y0+y1)/2})" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="700" fill="${INK}">Amount in solution</text>`+t(x0+4,16,"[I⁻] in solution",{a:"start",fs:12.5,c:PUR,math:false})+t(x1,16,"radioactivity of solution",{a:"end",fs:12.5,c:"#a87400"}),"Graph of iodide concentration and radioactivity of the solution over time"); }
-  let gt=0; A.MO.loop(host,dt=>{ if(!sc) return; if(run){ const q=dt*speed; tm+=q; gap-=q; if(gap<=0){ step(); gap=.5; } if(tm>=DUR&&!done){ done=true;
-        msg(`<b>${pred===1?"✔ Your prediction matches the detector.":"The detector shows a different result from your prediction."}</b><span>The radioactivity of the solution increased and then leveled off, but the concentration of I<sup>−</sup> never changed. Radioactive ions could only reach the water by leaving the solid. Since the concentration stayed constant, dissolved ions must have been joining the solid at the same rate.</span>`); } sc.update(q); }
-      else sc.update(dt*.6); draw(); gt+=dt; if(run&&gt>.2&&tm<=DUR+.5){ gt=0; graph(); } });
-  host.addEventListener("click",e=>{ const b=e.target.closest("[data-p]"); if(!b||run) return; pred=+b.dataset.p; host.querySelectorAll("[data-p]").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); $("go").disabled=false; if(!done) msg("<b>Prediction recorded</b><span>Add the crystal and watch both the ions and the graph.</span>"); });
-  $("go").onclick=()=>{ if(run) return; run=true; $("go").disabled=true; sc.P.forEach(p=>{ if(p.st==="hidden") p.st="solid"; }); msg("<b>Watch the gold rings</b><span>Follow where the radioactive ions go, and compare the two lines on the graph.</span>"); };
-  $("reset").onclick=()=>{ pred=null; host.querySelectorAll("[data-p]").forEach(x=>x.setAttribute("aria-pressed","false")); setup(); }; $("fast").onchange=e=>{ speed=e.target.checked?2:1; };
-  setup(); host._t={get tm(){return tm;},set tm(v){tm=v;},get sc(){return sc;},pred:v=>{pred=v;}}; };
+  /* ---- live boxes ---- */
+  let busy=false;
+  function fix(el){ if(busy||!el||el.dataset.nofmt!=null||el.classList.contains("nofmt")) return;
+    const v=el.value, pos=el.selectionStart==null?v.length:el.selectionStart, f=format(v);
+    if(f===v) return;
+    const np=format(v.slice(0,pos)).length;
+    el.value=f; try{ if(document.activeElement===el) el.setSelectionRange(np,np); }catch(e){}
+    busy=true; try{ el.dispatchEvent(new Event("input",{bubbles:true})); } finally{ busy=false; } }
+  function attach(el,o={}){ if(!el||el._cfOn) { if(el&&o.preview&&!el._cfPrev) addPrev(el,o.preview); return el; }
+    el._cfOn=true; el.addEventListener("input",()=>{ if(!busy) fix(el); upd(el); });
+    if(o.preview) addPrev(el,o.preview); fix(el); upd(el); return el; }
+  function addPrev(el,p){ const box=p===true? Object.assign(document.createElement("div"),{className:"cf-preview"}) : p; if(p===true) el.insertAdjacentElement("afterend",box); el._cfPrev=box; }
+  function upd(el){ if(el._cfPrev) el._cfPrev.innerHTML=el.value?html(el.value,{fractions:true}):""; }
+  function attachAll(root,sel){ (root||document).querySelectorAll(sel||'input[type="text"],input:not([type]),textarea').forEach(x=>attach(x)); }
 
-/* ================= 2. Write the Dissolving Equation (o.ksp adds the expression) ================= */
-const EB={easy:["AgCl","BaSO4","CaCO3","AgBr","SrSO4","PbSO4"],medium:["CaF2","PbI2","MgOH2","Ag2CrO4","PbCl2","NiOH2","Ag2CO3"],hard:["FeOH3","Ca3PO42","Ag2SO4","CaOH2","Ag2CrO4","NiOH2"]};
-const DIS={Cl:["Cl<sub>2</sub>"],Br:["Br<sub>2</sub>"],I:["I<sub>2</sub>"],F:["F<sub>2</sub>"],OH:["O<sup>2−</sup>","H<sup>+</sup>"],SO4:["S<sup>2−</sup>","O<sup>2−</sup>"],CO3:["C<sup>4+</sup>","O<sup>2−</sup>"],PO4:["P<sup>3−</sup>","O<sup>2−</sup>"],CrO4:["Cr<sup>3+</sup>","O<sup>2−</sup>"]};
-const WRONGC={Ag:"Ag<sup>2+</sup>",Pb:"Pb<sup>+</sup>",Ca:"Ca<sup>+</sup>",Ba:"Ba<sup>+</sup>",Sr:"Sr<sup>+</sup>",Mg:"Mg<sup>+</sup>",Ni:"Ni<sup>+</sup>",Fe:"Fe<sup>2+</sup>"};
-X.EqBuild=function(host,o={}){ const KS=!!o.ksp; let lvl="easy", d=null, ck="", order=[], k=0, slot={}, co={}, ex={}, tiles=[], stage=1;
-  const g=A.Game(host,{how:KS?"<b>1.</b> Drag the ions into the dissolving equation (or tap a tile, then tap a box) and set the coefficients with the arrows. <b>2.</b> Set each exponent in the K<sub>sp</sub> expression.":"Drag the ions that form into the equation (or tap a tile, then tap a box). Then use the arrows to set how many of each ion form from one formula unit."});
-  g.seg("Level",[["easy","Easy"],["medium","Medium"],["hard","Hard"]],"easy",v=>{ lvl=v; order=[]; next(); }); g.button("Check",()=>check()); g.button("New compound",()=>next(),"ghost");
-  function next(){ g.fresh(); g.msg(""); if(k>=order.length){ order=A.shuffle(EB[lvl].slice()); k=0; } ck=order[k++]; d=D[ck]; slot={}; co={c:1,a:1}; ex={c:1,a:1}; stage=1; tiles=A.shuffle([d.c.h,d.a.h,WRONGC[d.ck],...DIS[d.ak]]); draw(); }
-  const stp=(w,v)=>`<span class="kq-step"><button type="button" data-u="${w}" aria-label="increase">▲</button><b>${v}</b><button type="button" data-d="${w}" aria-label="decrease">▼</button></span>`;
-  const zone=(w,cl)=>`<span class="kq-term">${stage===1?stp("co"+w,co[w]):`<b class="kq-n">${coef(co[w])}</b>`}<span class="eq2-zone kq-zone ${cl||""}" data-z="${w}" tabindex="0" aria-label="${w==="c"?"positive":"negative"} ion">${slot[w]?`<span class="kq-f">${slot[w]}</span>`:`<span class="eq2-ph-txt">${w==="c"?"positive ion":"negative ion"}</span>`}</span><span class="kq-ph">(aq)</span></span>`;
-  function draw(){ g.stage.innerHTML=`<p class="g-ask kq-ask">${CTX[ck]}. Write the equation for the small amount of ${d.name} that dissolves in water.</p><div class="kq-eq"><span class="kq-f">${d.f}(s)</span><span class="eq2-arrow">⇌</span>${zone("c")}<span class="eq2-op">+</span>${zone("a")}</div>${stage===1?`<div class="eq2-tray">${tiles.map((h,i)=>`<span class="eq2-tile" role="button" tabindex="0" data-t="${i}">${h}</span>`).join("")}</div>`:`<div class="kq-eq kq-ex"><i>K</i><sub>sp</sub>&nbsp;=&nbsp;<span class="kq-f">[${d.c.h}]</span>${stp("exc",ex.c)}<span class="kq-f">[${d.a.h}]</span>${stp("exa",ex.a)}</div>`}`;
-    g.stage.querySelectorAll("[data-u],[data-d]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); const w=b.dataset.u||b.dataset.d, S=w.startsWith("co")?co:ex, q=w.slice(2); S[q]=Math.max(1,Math.min(4,S[q]+(b.dataset.u?1:-1))); g.msg(""); draw(); }); }
-  Q2.DD(host,{tile:".eq2-tile",zone:".kq-zone",drop:(tl,z)=>{ if(stage!==1) return; slot[z.dataset.z]=tiles[+tl.dataset.t]; g.msg(""); draw(); }});
-  const mark=(w,ok)=>{ const z=g.stage.querySelector(`[data-z="${w}"]`); if(z) z.classList.add(ok?"good":"bad"); };
-  function check(){ if(stage===2){ if(ex.c===d.nc&&ex.a===d.na){ g.win(); g.msg(`✔ <i>K</i><sub>sp</sub> = ${exprH(d)}`,"good"); g.later(next,4200); } else { g.lose(); const c=ex.c!==d.nc; g.msg(`✗ Look at the coefficient of ${c?d.c.h:d.a.h} in the equation. The exponent must match it.`,"bad"); } return; }
-    if(!slot.c||!slot.a){ g.msg("Place an ion in each box first.",""); return; }
-    const sw=slot.c===d.a.h||slot.a===d.c.h, okC=slot.c===d.c.h, okA=slot.a===d.a.h; mark("c",okC&&co.c===d.nc); mark("a",okA&&co.a===d.na);
-    if(!okC||!okA){ g.lose(); g.msg("✗ "+(sw?"The positive ion is written first.":!okC?`Check the charge of the positive ion. The charges in ${d.f} must add up to zero.`:DIS[d.ak].length>1?`The negative ion in ${d.f} is a polyatomic ion. It stays together when the compound dissolves.`:`Dissolving forms ions, not neutral molecules.`),"bad"); return; }
-    if(co.c!==d.nc||co.a!==d.na){ g.lose(); g.msg(`✗ Count the ions in one formula unit of ${d.f}. The subscript tells you how many of each ion form.`,"bad"); return; }
-    if(KS){ stage=2; draw(); g.msg("✔ The equation is correct. Now set the exponents in the K<sub>sp</sub> expression.","good"); } else { g.win(); g.msg(`✔ ${eqH(d)}`,"good"); g.later(next,3600); } }
-  host._t={d:()=>d,solve:()=>{ slot={c:d.c.h,a:d.a.h}; co={c:d.nc,a:d.na}; draw(); check(); if(KS){ ex={c:d.nc,a:d.na}; draw(); check(); } },next,set:(a,b,c)=>{ slot=a; co=b; if(c) ex=c; draw(); },check,level:v=>{ lvl=v; order=[]; next(); }}; next(); };
-
-/* ================= 3. Stress a Saturated Solution (calcium hydroxide) ================= */
-/* model in relative units: Ksp=4 so that [Ca2+]=1 and [OH-]=2 at the start; n = moles of compound per flask */
-const SL=[
- {k:"water",b:"Add water",V:1.5,sh:"r",why:"Adding water lowers both ion concentrations, so dissolving is faster than crystallizing for a while. More solid dissolves until both concentrations return to their original values."},
- {k:"evap",b:"Let water evaporate",V:.55,sh:"l",why:"With less water, both ion concentrations rise above what the solution can hold. Solid forms until both concentrations return to their original values."},
- {k:"solid",b:"Add more solid",add:1.3,sh:"0",why:"The solution is already saturated, and the amount of solid does not change the concentration of the dissolved ions. The added solid settles to the bottom."},
- {k:"ca",b:"Add calcium chloride solution",ca:2,sh:"l",why:"The added Ca<sup>2+</sup> is one of the ions in this equilibrium. The equilibrium shifts to the left, solid forms, and the concentration of OH<sup>−</sup> decreases."},
- {k:"acid",b:"Add hydrochloric acid",oh:-1.5,sh:"r",why:"H<sup>+</sup> from the acid reacts with OH<sup>−</sup> to form water. Removing OH<sup>−</sup> shifts the equilibrium to the right, so more solid dissolves."},
- {k:"heat",b:"Heat the solution",K:.5,sh:"l",why:"Calcium hydroxide releases energy as it dissolves, so heat is on the right side of the equation. Heating shifts the equilibrium to the left, and solid forms. Most solids behave the opposite way."}];
-X.SL=SL;
-X.stressEq=s=>{ const V=s.V||1,K=s.K||4,ca=s.ca||0,oh=s.oh||0; let lo=Math.max(0,-oh/2),hi=9; const q=d=>((d+ca)/V)*Math.pow((2*d+oh)/V,2); for(let i=0;i<100;i++){ const m=(lo+hi)/2; if(q(m)>K) hi=m; else lo=m; } return (lo+hi)/2; };
-X.StressLab=function(host){ const W=380,H=330,N0=4; let cur=null,u=2,pred=null,st=null,rows={},ions=[],right=0,tries=0;
-  host.innerHTML=`<div class="lab-b"><p class="how">This beaker holds a saturated solution of calcium hydroxide with solid on the bottom. Choose a change, predict the result, then apply it. The dashed outlines on the bars mark the starting values. Every change starts from the same original solution.</p>
-   <div class="k10-eq"><span>Ca(OH)<sub>2</sub>(s)</span><span class="k10-arr"><b class="f">⇀</b><b class="b">↽</b></span><span>Ca<sup>2+</sup>(aq) + 2OH<sup>−</sup>(aq) + heat</span></div>
-   <div class="controls"><span class="ctl-label">Change</span><div class="seg kq-wrap" data-r="ch">${SL.map(s=>`<button type="button" data-k="${s.k}" aria-pressed="false">${s.b}</button>`).join("")}</div></div>
-   <div class="controls"><span class="ctl-label">Prediction</span><div class="seg" data-r="pr"><button type="button" data-p="r" aria-pressed="false">More solid dissolves</button><button type="button" data-p="l" aria-pressed="false">More solid forms</button><button type="button" data-p="0" aria-pressed="false">No shift</button></div><button type="button" class="btn" data-r="go" disabled>Apply the change</button><span class="score-chip" data-r="sc">Predictions 0 of 0</span></div>
-   <div class="g8-row"><div style="flex:1 1 340px;max-width:400px"><svg class="sim" data-r="fig" viewBox="0 0 ${W} ${H}" style="width:100%" role="img" aria-label="Beaker of saturated calcium hydroxide solution"></svg></div><div class="g8-side"><div data-r="bars"></div><div class="t7-card" data-r="msg" aria-live="polite"></div></div></div>
-   <div class="tbl-wrap" data-r="tb"></div></div>`;
-  const $=k=>host.querySelector(`[data-r="${k}"]`), S0={V:1,d:1,ca:0,oh:0,n:N0,K:4};
-  const mk=s=>{ const d1=X.stressEq(s); return {a:{V:s.V||1,d:1,ca:s.ca||0,oh:s.oh||0,n:N0+(s.add||0)},d1}; };
-  const now=()=>{ if(!cur) return {...S0}; const e=mk(cur), q=ease(Math.min(1,u/.9)), r=ease((u-1.7)/3.6); return {V:1+(e.a.V-1)*q,ca:e.a.ca*q,oh:e.a.oh*q,n:N0+(e.a.n-N0)*q,d:1+(e.d1-1)*r}; };
-  const SLOT=[[60,150],[128,186],[196,146],[262,184],[324,150],[94,232],[164,236],[232,234],[298,232],[40,196],[340,206],[196,200]];
-  function sync(dt){ const s=now(), want={Ca:Math.max(1,Math.round((s.d+s.ca)*2)),OH:Math.max(1,Math.round((2*s.d+s.oh)*2))}; const lim=12; if(want.Ca+want.OH>lim){ const f=lim/(want.Ca+want.OH); want.Ca=Math.round(want.Ca*f); want.OH=lim-want.Ca; }
-    ["Ca","OH"].forEach(k=>{ const L=ions.filter(i=>i.k===k&&!i.out); for(let j=L.length;j<want[k];j++){ const used=ions.map(i=>i.s), s2=SLOT.findIndex((_,q)=>!used.includes(q)); if(s2<0) break; ions.push({k,s:s2,m:u<1.7&&cur&&cur.ca&&k==="Ca"?1:0,top:u<1.7}); } for(let j=want[k];j<L.length;j++){ L[L.length-1-(j-want[k])].out=1; } });
-    ions.forEach(i=>{ i.m=Math.max(0,Math.min(1,i.m+(i.out?-1:1)*dt/1.6)); }); ions=ions.filter(i=>!(i.out&&i.m<=0)); }
-  function draw(){ const s=now(), by=H-12, lv=Math.min(.95,.62*s.V), h=280, b=Z.beaker(24,by-h,332,h,lv,{}), solid=Math.max(0,s.n-s.d); let g=b.back; const top=b.ly+18, bot=by-52;
-    const cols=13, nb=Math.round(solid*9); let y=by-13, k=0, row=0; const cells=[]; while(k<nb){ const m=Math.min(Math.max(5,cols+6-row*3),nb-k); for(let i=0;i<m;i++,k++) cells.push([190+(i-(m-1)/2)*13,by-11-row*11]); row++; }
-    const ty=by-row*11-14; g+=cells.map(([x,y])=>`<rect x="${f1(x-6)}" y="${f1(y-5)}" width="12" height="10" rx="2" fill="#fbfbf7" stroke="#8a979c" stroke-width="1.1"/>`).join("");
-    const sh=ty-12; ions.forEach(i=>{ const [sx,sy0]=SLOT[i.s], fy=(sy0-146)/90, ay=top+fy*Math.max(26,Math.min(bot,sh)-top-8), m=ease(i.m), x=190+(sx-190)*(.25+.75*m), yy=(i.top&&!i.out?top-10:ty)+(ay-(i.top&&!i.out?top-10:ty))*m; g+=`<g opacity="${Math.min(1,i.m*2.2).toFixed(2)}">${ball(x,yy,i.k,i.k==="Ca"?14:13)}</g>`; });
-    g+=b.front; $("fig").innerHTML=`<rect width="${W}" height="${H}" fill="#fff"/>${g}`; bars(s,solid); }
-  function bars(s,solid){ const ca=(s.d+s.ca)/s.V, oh=(2*s.d+s.oh)/s.V, L=[["solid Ca(OH)₂",solid,N0-1,"#b9c4ca",5.2],["[Ca²⁺]",ca,1,"#8a979e",3.4],["[OH⁻]",oh,2,"#e58a8a",4.6]]; let q=""; L.forEach(([l,v,v0,c,mx],i)=>{ const y=12+i*54, w=x=>Math.min(1,x/mx)*220; q+=t(4,y+12,l,{a:"start",fs:14,math:false})+`<rect x="4" y="${y+18}" width="${f1(w(v))}" height="20" rx="4" fill="${c}" stroke="${INK}" stroke-width="1"/><rect x="4" y="${y+18}" width="${f1(w(v0))}" height="20" rx="4" fill="none" stroke="${INK}" stroke-width="1.6" stroke-dasharray="5 4"/>`; const df=v-v0; if(u>=5.3&&cur) q+=t(Math.max(w(v),w(v0))+14,y+33,Math.abs(df)<.06*v0?"same":df>0?"higher":"lower",{a:"start",fs:13.5,c:Math.abs(df)<.06*v0?GREEN:df>0?RED:BLUE}); });
-    $("bars").innerHTML=T.svg(310,174,q,"Bars for the amount of solid, the calcium ion concentration and the hydroxide ion concentration"); }
-  function table(){ const ks=SL.filter(s=>rows[s.k]); $("tb").innerHTML=ks.length?`<table class="nt" style="margin:8px 0"><tr><th>Change</th><th>Shift</th><th>Amount of solid</th><th>[Ca<sup>2+</sup>]</th><th>[OH<sup>−</sup>]</th></tr>${ks.map(s=>{ const e=mk(s), V=e.a.V, c=(e.d1+e.a.ca)/V, o=(2*e.d1+e.a.oh)/V, w=(v,z)=>Math.abs(v-z)<.03*z?"same":v>z?"higher":"lower"; return `<tr><td>${s.b}</td><td>${{r:"right",l:"left",0:"none"}[s.sh]}</td><td>${{same:"same",higher:"more",lower:"less"}[w(e.a.n-e.d1,N0-1)]}</td><td>${w(c,1)}</td><td>${w(o,2)}</td></tr>`; }).join("")}</table>`:""; }
-  const msg=h=>{ $("msg").innerHTML=h; }, press=(r,a,v)=>$(r).querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset[a]===v)));
-  let next=null; const ready=()=>{ $("go").disabled=!(next&&pred!=null); };
-  $("ch").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; next=SL.find(s=>s.k===b.dataset.k); cur=null; u=9; pred=null; ions=[]; st=null; press("ch","k",next.k); press("pr","p","none"); ready(); sync(9); msg(`<b>${next.b}</b><span>Predict what will happen to the solid.</span>`); };
-  $("pr").onclick=e=>{ const b=e.target.closest("button"); if(!b||!next||(cur&&u<5.4)) return; pred=b.dataset.p; press("pr","p",pred); ready(); };
-  $("go").onclick=()=>{ cur=next; u=0; $("go").disabled=true; st="run"; msg(`<b>${cur.b}</b><span>Watch the solid and the two concentrations.</span>`); };
-  A.MO.loop(host,dt=>{ if(cur&&u<7){ const w=u; u+=dt; if(w<5.4&&u>=5.4&&st==="run"){ st=null; tries++; const ok=pred===cur.sh; if(ok) right++; $("sc").textContent=`Predictions ${right} of ${tries}`; rows[cur.k]=1; table(); msg(`<b>${ok?"✔":"✗"} ${{r:"Shift to the right: more solid dissolved",l:"Shift to the left: more solid formed",0:"No shift"}[cur.sh]}</b><span>${cur.why}</span>`); pred=null; } } sync(dt); draw(); });
-  sync(9); draw(); msg("<b>Saturated</b><span>Choose a change to begin.</span>"); host._t={skip:()=>{ u=5.39; },pick:k=>$("ch").querySelector(`[data-k="${k}"]`).click(),pred:p=>$("pr").querySelector(`[data-p="${p}"]`).click(),go:()=>$("go").click()}; };
-
-/* ================= 4. Find the Constant ================= */
-const FC=[["w","Pure water",0,0],["i1","0.0050 M NaI",0,.005],["i2","0.020 M NaI",0,.02],["p1",'0.0050 M Pb(NO<sub>3</sub>)<sub>2</sub>',.005,0],["p2",'0.020 M Pb(NO<sub>3</sub>)<sub>2</sub>',.02,0]];
-const CAL=[["sum","[Pb<sup>2+</sup>] + [I<sup>−</sup>]",(c,a)=>c+a],["div","<span class='wf'><span>[I<sup>−</sup>]</span><span>[Pb<sup>2+</sup>]</span></span>",(c,a)=>a/c],["mul","[Pb<sup>2+</sup>][I<sup>−</sup>]",(c,a)=>c*a],["sq","[Pb<sup>2+</sup>][I<sup>−</sup>]<sup>2</sup>",(c,a)=>c*a*a]];
-X.FC=FC.map(r=>{ const e=X.settle(D.PbI2,r[2],r[3],true); return {k:r[0],c:e.c,a:e.a}; });
-X.FindConstant=function(host){ let done=[], cols=[], cur=null, u=0; const W=360,H=250;
-  host.innerHTML=`<div class="lab-b"><p class="how"><b>Investigate:</b> Solid lead(II) iodide is stirred into five different liquids at 25 °C until each one is saturated. <b>1.</b> Run at least four beakers. <b>2.</b> Try each calculation and look for one that gives the same number in every beaker.</p>
-   <div class="controls"><span class="ctl-label">Beaker</span><div class="seg kq-wrap" data-r="bk">${FC.map(r=>`<button type="button" data-k="${r[0]}" aria-pressed="false">${r[1]}</button>`).join("")}</div></div>
-   <div class="g8-row"><div style="flex:0 1 380px"><svg class="sim" data-r="fig" viewBox="0 0 ${W} ${H}" style="width:100%" role="img" aria-label="Beaker with yellow lead(II) iodide"></svg></div>
-   <div class="g8-side" style="flex-basis:420px"><div class="controls"><span class="ctl-label">Calculate</span><div class="seg kq-wrap kq-cal" data-r="cal">${CAL.map(c=>`<button type="button" data-c="${c[0]}" aria-pressed="false" disabled>${c[1]}</button>`).join("")}</div></div><div class="t7-card" data-r="msg" aria-live="polite"><b>Choose a beaker to begin.</b></div></div></div><div class="tbl-wrap" data-r="tb" style="margin-top:10px"></div></div>`;
-  const $=k=>host.querySelector(`[data-r="${k}"]`), row=k=>X.FC.find(r=>r.k===k);
-  function draw(){ const m=ease(Math.min(1,u/3)), b=bk(80,20,200,190,.8); let s=b.back; if(cur){ const cloud=u<3?Math.sin(Math.min(1,u/3)*Math.PI)*.55:0; s+=`<rect x="83" y="${f1(b.ly+1)}" width="194" height="${f1(208-b.ly-4)}" rx="7" fill="#F2C200" opacity="${cloud.toFixed(2)}"/>`; const r=T.rng(9); for(let i=0;i<34;i++){ const fx=96+r()*168, fy=195+r()*9, sy=b.ly+12+r()*90; s+=`<circle cx="${f1(fx)}" cy="${f1(sy+(fy-sy)*m)}" r="4" fill="#F2C200" stroke="#a88400" stroke-width=".9"/>`; } }
-    s+=b.front+t(180,236,cur?plain(FC.find(r=>r[0]===cur)[1])+" + solid PbI₂":"",{fs:14,math:false}); $("fig").innerHTML=`<rect width="${W}" height="${H}" fill="#fff"/>${s}`; }
-  function table(){ const L=FC.filter(r=>done.includes(r[0])); $("tb").innerHTML=L.length?`<table class="nt"><tr><th>Beaker</th><th>[Pb<sup>2+</sup>] (M)</th><th>[I<sup>−</sup>] (M)</th>${cols.map(c=>`<th>${CAL.find(q=>q[0]===c)[1]}</th>`).join("")}</tr>${L.map(r=>{ const e=row(r[0]); return `<tr><td>${r[1]}</td><td>${sig(e.c,3)}</td><td>${sig(e.a,3)}</td>${cols.map(c=>`<td${c==="sq"&&done.length>=4?' style="background:#dff5e6;font-weight:700"':""}>${sig(CAL.find(q=>q[0]===c)[2](e.c,e.a),2)}</td>`).join("")}</tr>`; }).join("")}</table>`:""; $("cal").querySelectorAll("button").forEach(b=>{ b.disabled=done.length<2; b.setAttribute("aria-pressed",String(cols.includes(b.dataset.c))); }); }
-  function say(){ const m=$("msg"); if(done.length>=4&&cols.includes("sq")) m.innerHTML=`<b>The number is constant.</b><span>[Pb<sup>2+</sup>][I<sup>−</sup>]<sup>2</sup> is 9.8 × 10<sup>−9</sup> in every beaker, even though the individual concentrations are very different. Look at the coefficients in PbI<sub>2</sub>(s) ⇌ Pb<sup>2+</sup>(aq) + 2I<sup>−</sup>(aq), and compare them with the exponents.</span>`; else if(done.length>=4&&cols.length) m.innerHTML=`<b>Keep looking</b><span>Compare the numbers down each calculated column. None of them stays the same yet.</span>`; else if(done.length<4) m.innerHTML=`<b>${done.length} of 5 beakers measured</b><span>Notice how the two concentrations change when one of the ions is already in the liquid.</span>`; else m.innerHTML=`<b>Now try the calculations.</b>`; }
-  $("bk").onclick=e=>{ const b=e.target.closest("button"); if(!b||(cur&&u<3)) return; cur=b.dataset.k; u=0; $("bk").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); };
-  $("cal").onclick=e=>{ const b=e.target.closest("button"); if(!b||b.disabled) return; const c=b.dataset.c; cols=cols.includes(c)?cols.filter(q=>q!==c):cols.concat(c); table(); say(); };
-  A.MO.loop(host,dt=>{ if(cur&&u<3.2){ const w=u; u+=dt; draw(); if(w<3&&u>=3&&!done.includes(cur)){ done.push(cur); table(); say(); } } });
-  draw(); table(); host._t={fin:()=>{ u=2.99; },get done(){return done;}}; };
-
-/* ================= shared parts of the step-by-step calculation games ================= */
-/* where each compound is met (used in the question text) */
-const CTX=X.CTX={
- AgCl:"Ancient silver coins found in the ground are often covered with a crust of silver chloride",AgBr:"The light-sensitive solid in black-and-white film is silver bromide",BaSO4:"Barium sulfate is a white solid used as a pigment in paint and photo paper",
- CaCO3:"Eggshells and seashells are mostly calcium carbonate",SrSO4:"Celestine is a pale blue mineral made of strontium sulfate",PbSO4:"Lead(II) sulfate forms on the plates of a car battery as the battery is used",SrCO3:"Strontium carbonate is added to fireworks to make a red color",
- CaF2:"Fluorite is a colorful mineral made of calcium fluoride",PbI2:"Lead(II) iodide is a bright yellow solid that was once used as a paint pigment",PbCl2:"White crystals of lead(II) chloride are found around the vents of some volcanoes",MgOH2:"Milk of magnesia contains solid magnesium hydroxide mixed with water",
- NiOH2:"Nickel(II) hydroxide is a green solid used in some rechargeable batteries",CaOH2:"Calcium hydroxide is a white solid used to make mortar for brick walls",Ag2CrO4:"Silver chromate is a brick-red solid used as a color signal when chemists test water for chloride",Ag2SO4:"Silver sulfate is a white solid used in some silver-plating solutions",
- Ag2CO3:"Silver carbonate is a pale yellow solid used to make silver powder for electronics",FeOH3:"Iron(III) hydroxide is a rust-colored solid that forms when iron(III) ions in water meet a base",Ca3PO42:"The hard part of bone is built from compounds of calcium and phosphate ions, such as calcium phosphate"};
-/* one answer box: 3.4e-7, 3.4x10^-7 and 3.4 x 10-7 all turn into 3.4 × 10⁻⁷ while the student types */
-if(A.supify&&!A.supify._ksp){ const S0=A.supify; A.supify=(s,f)=>S0(String(s).replace(/(\d)\s*[x×*X]\s*10\s*[-−–](\d*)$/,(m,a,e)=>`${a} × 10⁻${[...e].map(c=>SUPS[c]).join("")}`),f); A.supify._ksp=1; }
-const ansBox=(k,w)=>`<span class="kq-box"><input class="kq-ans${w?" kq-short":""}" data-b="${k}"${w?"":' data-sup="1" data-grow="1"'} autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="answer">${w?"":`<button type="button" class="kq-x10" tabindex="-1" aria-label="insert times 10 to a power">×10<sup>n</sup></button>`}</span>`;
-const wire=(root,go)=>{ root.querySelectorAll(".kq-ans").forEach(i=>{ i.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); go(); } }; }); root.querySelectorAll(".kq-x10").forEach(b=>b.onclick=()=>{ const i=b.previousElementSibling; let v=i.value.trim(); if(/10|\^/.test(v)){ i.focus(); return; } i.value=(v?v+" × ":"")+"10^"; i.focus(); i.setSelectionRange(i.value.length,i.value.length); }); };
-const rd=[v=>v,v=>+v.toPrecision(3),v=>+v.toPrecision(2)], s2=rd[2], uniq=L=>[...new Set(L)];
-/* Forrest's rule (Dec 25): an answer that follows from rounding a middle step, even to 2 sig figs, gets full credit. These lists hold those answers. */
-const kPaths=(c,nc,a,na)=>uniq(rd.flatMap(r=>rd.map(q=>q(Math.pow(r(c),nc))*q(Math.pow(r(a),na))))), sPaths=(K,F,N)=>uniq(rd.map(r=>Math.pow(r(K/F),1/N)));
-const M=(v,k=2)=>sig(v,k)+" M", KS="<i>K</i><sub>sp</sub>", ions=(n,h)=>`${n} ${h} ion${n>1?"s":""}`;
-const w3=v=>sig(v,Math.abs(s2(v)/v-1)<1e-9?2:3), plus=v=>`(${w3(v)})`;
-/* wrong-expression choices for one compound */
-const exprCh=d=>{ const c=`[${d.c.h}]`,a=`[${d.a.h}]`, w=d.nc===d.na?[`${c} + ${a}`,`${c}<sup>2</sup>${a}<sup>2</sup>`,`<span class='wf'><span>${c}${a}</span><span>[${d.f}]</span></span>`]:[`${c}${a}`,`${pw(c,d.na)}${pw(a,d.nc)}`,`<span class='wf'><span>${exprH(d)}</span><span>[${d.f}]</span></span>`]; return A.shuffle([exprH(d),...w]); };
-const exprStep=(d,sym=KS)=>({k:"e",pick:1,q:`Choose the expression for ${sym}. Use the coefficients in the dissolving equation.`,pre:`${sym} =`,ch:exprCh(d),ans:exprH(d),hint:"The solid is left out. Multiply the two ion concentrations, and raise each one to the power of its coefficient."});
-/* o: {how, levels, make(level,n,previous)->{q, given:[[name,value]], need, eq, st:[steps], win}, pic(P,vals,step,u), anim}
-   step: {k, q, pre, unit, want(vals)->[...], o, hint, work(vals)}  or {pick,ch,ans}  or {two:[{pre,post,want}]} */
-function stepGame(host,C){ let lvl=C.levels[0][0],P=null,step=0,V={},n=0,u=0,raf=0,shown={}; const g=A.Game(host,{how:C.how});
-  g.seg("Level",C.levels,lvl,v=>{ lvl=v; n=0; next(); }); g.button("Check",()=>check()); g.button("Hint",()=>{ const s=P.st[step]; if(s) g.msg(s.hint,""); },"ghost"); g.button("New problem",()=>next(),"ghost");
-  function next(){ cancelAnimationFrame(raf); g.fresh(); g.msg(""); P=C.make(lvl,n++,P); step=0; V={}; shown={}; u=0; draw(); }
-  const pic=()=>{ const h=g.stage.querySelector('[data-r="pic"]'); if(h) h.innerHTML=C.pic(P,V,step,u); };
-  function draw(){ const line=(s,i)=>{ const dn=i<step, on=i===step; let r="";
-      if(s.pick) r=`<span>${s.pre||""}</span> ${dn?`<b>${s.ans}</b>`:on?`<span class="kq-ch" data-r="pk">${s.ch.map(c=>`<button type="button" aria-pressed="false" data-c="${encodeURIComponent(c)}">${c}</button>`).join("")}</span>`:""}`;
-      else if(s.two) r=s.two.map((b,j)=>`<span class="kq-pair"><span>${b.pre} =</span> ${dn?`<b>${b.want>1?b.want:""}</b>`:on?ansBox(j,1):`<span class="kq-lock kq-ls"></span>`}${b.post}</span>`).join("");
-      else r=`<span>${s.pre} =</span> ${dn?`<b>${shown[i]}</b>`:on?ansBox(0):`<span class="kq-lock"></span>`} ${s.unit||""}`;
-      return `<li class="${dn?"done":on?"on":"off"}"><span class="kq-num">${i+1}</span><div>${dn?"":`<p>${s.q}</p>`}<div class="kq-in">${r}</div>${dn&&s.work?`<div class="kq-work">${s.work(V)}</div>`:""}</div></li>`; };
-    g.stage.innerHTML=`<p class="g-ask kq-ask">${P.q}</p><div class="kq-given">${P.given.map(([a,b])=>`<span><small>${a}</small><b>${b}</b></span>`).join("")}<span class="need"><small>Find</small><b>${P.need}</b></span></div><div class="kq-line">${P.eq}</div><div class="kq-cols"><div class="kq-pic" data-r="pic"></div><ol class="kq-steps">${P.st.map(line).join("")}</ol></div>`;
-    pic(); const pk=g.stage.querySelector('[data-r="pk"]'); if(pk) pk.onclick=e=>{ const b=e.target.closest("button"); if(b) pk.querySelectorAll("button").forEach(x=>{ x.setAttribute("aria-pressed",String(x===b)); x.classList.remove("wrong"); }); };
-    wire(g.stage,check); const f=g.stage.querySelector(".kq-ans"); if(f&&step) f.focus({preventScroll:true}); }
-  function check(){ const s=P.st[step]; if(!s) return; const miss=(m,els)=>{ g.lose(); (els||[]).forEach(e=>e.classList.add("bad")); g.msg("✗ "+m,"bad"); };
-    if(s.pick){ const b=g.stage.querySelector('[data-r="pk"] [aria-pressed="true"]'); if(!b){ g.msg("Choose an answer first.",""); return; } if(decodeURIComponent(b.dataset.c)!==s.ans){ b.classList.add("wrong"); miss(s.hint); return; } V[s.k]=s.ans; }
-    else { const I=[...g.stage.querySelectorAll(".kq-ans")]; I.forEach(i=>i.classList.remove("bad"));
-      if(s.two){ const R=I.map(i=>i.value.trim()); if(R.every(r=>r==="")){ g.msg("Type a number in each box first.",""); return; } const bad=I.filter((i,j)=>(R[j]===""?1:+R[j])!==s.two[j].want); if(bad.length){ miss(s.hint,bad); return; } V[s.k]=1; }
-      else { const raw=I[0].value.trim(); if(!raw){ g.msg("Type a number in the box first.",""); return; } const r=X.check(raw,s.want(V),Object.assign({tol:.03},s.o||{})); if(typeof r==="string"){ g.msg(r,""); return; } if(!r){ miss(s.hint,I); return; } const p=A.parseTyped(raw); V[s.k]=p.v; shown[step]=p.v<1e-3||p.v>=1e4?sig(p.v,Math.min(4,Math.max(2,p.sf))):raw; } }
-    step++; draw(); if(step>=P.st.length){ g.win(); g.msg("✔ "+(P.win?P.win(V):"Correct."),"good"); const t0=performance.now(); const fr=q=>{ if(!host.isConnected||step<P.st.length) return; u=(q-t0)/1000; pic(); if(u<4) raf=requestAnimationFrame(fr); }; raf=requestAnimationFrame(fr); g.later(next,14000); } else g.msg("✔ Correct. Go on to the next step.","good"); }
-  host._t={redraw:()=>{ step=0; V={}; shown={}; draw(); },P:()=>P,step:()=>step,V:()=>V,make:C.make,next,level:v=>{ lvl=v; n=0; next(); },check,typeRaw:(...a)=>{ g.stage.querySelectorAll(".kq-ans").forEach((i,j)=>{ i.value=a[j]; }); check(); },pic:(v,s,q)=>C.pic(P,v,s,q)}; next(); }
-const crumbs=(cx,by,n,fc,sc,w=150)=>{ const r=T.rng(9); let s=""; for(let i=0;i<n;i++) s+=`<circle cx="${f1(cx-w/2+r()*w)}" cy="${f1(by-5-r()*8)}" r="4" fill="${fc}" stroke="${sc}" stroke-width=".9"/>`; return s; };
-const SOLC={"PbI₂":["#F2C200","#a88400"],"Ni(OH)₂":["#8fd3a8","#3b8757"],"Ag₂CrO₄":["#b5472f","#7a2a19"],"Ag₂CO₃":["#efe6a8","#a89c4e"]}, solCol=d=>SOLC[d.t]||["#fbfbf7","#8a979c"];
-
-/* ================= 5. Ksp Calculator ================= */
-const KB={easy:[["K",["AgCl","BaSO4","CaCO3","SrSO4","PbSO4"]],["s",["AgCl","BaSO4","CaCO3","SrSO4","AgBr","SrCO3"]]],medium:[["K",["CaF2","PbI2","MgOH2","Ag2CrO4","PbCl2"]],["s",["CaF2","PbI2","MgOH2","Ag2CrO4","NiOH2","Ag2CO3"]]],hard:[["g",["CaF2","PbI2","SrSO4","MgOH2","PbCl2","CaCO3"]],["sg",["AgCl","CaF2","PbI2","BaSO4","MgOH2","Ag2CrO4"]]]};
-X.makeK=(kind,key)=>{ const d=D[key], nc=d.nc,na=d.na,F=facS(d),N=ord(d), st=[exprStep(d)], big=nc>1?["c",d.c,nc,"a",d.a]:na>1?["a",d.a,na,"c",d.c]:null, ctx=CTX[key]+". ", xt=s2(X.solub(d)), given=[], P={kind,d,key};
-  const ionSt=(k,i,m,x0)=>({k,q:`Each ${d.f} that dissolves forms ${ions(m,i.h)}. Multiply the molar solubility by ${m} to find [${i.h}].`,pre:`[${i.h}]`,unit:"M",want:v=>[m*(v.x||x0),m*x0],hint:`The coefficient of ${i.h} in the equation is ${m}.`,work:v=>`[${i.h}] = ${m} × ${w3(v.x||x0)} M`});
-  const kSt=x0=>{ st.push(ionSt("c",d.c,nc,x0),ionSt("a",d.a,na,x0)); const tc=nc*x0,ta=na*x0; if(big){ const [bk,bi,bn]=big; st.push({k:"p",q:`[${bi.h}] has an exponent of ${bn}. Raise it to that power.`,pre:`[${bi.h}]<sup>${bn}</sup>`,want:v=>[Math.pow(v[bk],bn),Math.pow(s2(v[bk]),bn),Math.pow(bk==="c"?tc:ta,bn)],hint:`Multiply [${bi.h}] by itself.`,work:v=>`${plus(v[bk])}<sup>${bn}</sup>`}); }
-      st.push({k:"K",q:"Multiply to find the constant.",pre:KS,want:v=>[...(big?[v.p*v[big[3]],s2(v.p)*s2(v[big[3]])]:[]),...kPaths(v.c,nc,v.a,na),...kPaths(tc,nc,ta,na)],o:{sf:2,tol:.06},hint:big?`Multiply [${big[1].h}]<sup>${big[2]}</sup> by [${big[4].h}].`:"Multiply the two ion concentrations.",work:v=>big?`${w3(v.p)} × ${w3(v[big[3]])}`:`${plus(v.c)}${plus(v.a)}`}); };
-  if(kind==="K"){ P.x0=xt; P.q=`${ctx}A student stirs the solid into pure water at 25 °C until no more dissolves. Tests show that <b>${sig(xt,2)} mole</b> of ${d.name} dissolved to form each liter of saturated solution. Calculate ${KS} for ${d.name}.`; given.push(["Molar solubility",sig(xt,2)+" mol/L"]); P.need=KS; kSt(xt); }
-  if(kind==="g"){ const gl=s2(X.solub(d)*d.M), m=gl/d.M, mr=gl/Math.round(d.M); P.x0=m; P.q=`${ctx}A student fills a flask with water at 25 °C, stirs in the solid until the solution is saturated, and filters it. When 1.0 L of the clear solution is evaporated, <b>${sig(gl,2)} g</b> of ${d.name} is left behind. Calculate ${KS} for ${d.name}.`; given.push(["Dissolved in 1.0 L",sig(gl,2)+" g"],["Molar mass",d.M.toFixed(1)+" g/mol"]); P.need=KS;
-    st.push({k:"x",q:"Convert the grams dissolved in 1.0 L to moles. This is the molar solubility.",pre:"molar solubility",unit:"mol/L",want:()=>[m,mr],hint:"Divide the mass by the molar mass so that grams cancel.",work:()=>`<span class='wf'><span>${sig(gl,2)} g</span><span>1.0 L</span></span> × <span class='wf'><span>1 mol</span><span>${d.M.toFixed(1)} g</span></span>`}); kSt(m); }
-  if(kind==="s"||kind==="sg"){ const x=X.solub(d), xn=`x<sup>${N}</sup>`, term=(n)=>n>1?`(${n}x)<sup>${n}</sup>`:"(x)"; P.x0=x; given.push([KS+" at 25 °C",sig(d.K,2)]); if(kind==="sg") given.push(["Molar mass",d.M.toFixed(1)+" g/mol"]);
-    P.q=`${ctx}${kind==="s"?`At 25 °C, ${KS} for ${d.name} is <b>${sig(d.K,2)}</b>. A student adds extra solid to a flask of pure water and stirs until the solution is saturated. Calculate the molar solubility, x, which is the number of moles that dissolve to form 1 liter of solution.`:`At 25 °C, ${KS} for ${d.name} is <b>${sig(d.K,2)}</b>. A student wants to know how many grams of the solid will dissolve to form 1.0 L of saturated solution. Calculate the solubility in grams per liter.`}`; P.need=kind==="s"?"x (mol/L)":"grams per liter";
-    st.push({k:"r",q:`Let x be the molar solubility of ${d.f}. Write each ion concentration in terms of x. Use the coefficients in the equation.`,two:[{pre:`[${d.c.h}]`,post:"x",want:nc},{pre:`[${d.a.h}]`,post:"x",want:na}],hint:`Each ${d.f} forms ${ions(nc,d.c.h)} and ${ions(na,d.a.h)}. Type 1 if there is only one.`},
-      {k:"t",pick:1,q:`Substitute those into ${exprH(d)} and simplify.`,pre:`${KS} = ${term(nc)}${term(na)} =`,ch:A.shuffle(uniq([`${F>1?F:""}${xn}`,...(N===2?["2x","x<sup>3</sup>","2x<sup>2</sup>"]:["2x<sup>3</sup>","x<sup>3</sup>","4x<sup>2</sup>"])])),ans:`${F>1?F:""}${xn}`,hint:N>2?"The exponent applies to the 2 as well as to the x: (2x)<sup>2</sup> = 4x<sup>2</sup>.":"Multiply x by x."});
-    if(F>1) st.push({k:"q",q:`${sig(d.K,2)} = ${F}${xn}. Divide both sides by ${F}.`,pre:xn,want:()=>[d.K/F],hint:`Divide ${KS} by ${F}.`,work:()=>`<span class='wf'><span>${sig(d.K,2)}</span><span>${F}</span></span>`});
-    st.push({k:"x",q:`${F>1?"":`${sig(d.K,2)} = ${xn}. `}Take the ${N===2?"square":"cube"} root of both sides to find x.`,pre:"x",unit:"mol/L",want:v=>[...(v.q?[Math.pow(v.q,1/N)]:[]),...sPaths(d.K,F,N)],o:kind==="s"?{sf:2,tol:.04}:{tol:.04},hint:N===2?"Use the square root key on your calculator.":"Use the cube root key, or raise the number to the power of (1/3).",work:v=>N===2?`√(${sig(d.K,2)})`:`∛(${w3(v.q)})`});
-    if(kind==="sg") st.push({k:"g",q:"Convert moles per liter to grams per liter. Use the molar mass.",pre:"solubility",unit:"g/L",want:v=>[v.x*d.M,v.x*Math.round(d.M),s2(v.x)*d.M,...sPaths(d.K,F,N).map(z=>z*d.M)],o:{sf:2,tol:.05},hint:"Multiply by the molar mass so that moles cancel.",work:v=>`<span class='wf'><span>${w3(v.x)} mol</span><span>1 L</span></span> × <span class='wf'><span>${d.M.toFixed(1)} g</span><span>1 mol</span></span>`}); }
-  Object.assign(P,{given,st,eq:eqH(d),win:v=>kind==="K"||kind==="g"?`${KS} = ${sig(v.K,2)}. The same constant describes every saturated solution of ${d.name} at 25 °C.`:kind==="s"?`Only ${sig(v.x,2)} mole of ${d.name} dissolves to form 1 liter of solution.`:`Only ${sig(v.g,2)} g of ${d.name} dissolves to form 1 liter of solution.`}); return P; };
-/* picture: the solid and its ions, with the amounts filling in as the student finds them */
-X.picK=(P,V,step,u)=>{ const d=P.d,W=360,H=318,[fc,sc]=solCol(d), known=P.kind==="K"?P.x0:V.x, fin=step>=P.st.length, b=bk(60,8,240,176,.84); let s=b.back+crumbs(180,180,30,fc,sc,190);
-  const L=[[110,72,"c"],[250,66,"c"],[88,128,"a"],[152,104,"a"],[210,118,"a"],[272,122,"a"]], nC=2*d.nc>2?4:2, use=d.nc>1?[["c",110,72],["c",250,66],["c",88,128],["c",272,122],["a",160,98],["a",212,112]]:d.na>1?L.map(q=>[q[2],q[0],q[1]]):[["c",110,72],["a",250,66],["a",96,128],["c",262,122]];
-  use.forEach(([k,x,y],i)=>{ s+=ball(x+(u?Math.sin(u*2+i)*3:0),y+(u?Math.cos(u*1.7+i)*3:0),k==="c"?d.ck:d.ak,14); }); s+=b.front;
-  const tx=n=>`${n>1?n:""}x`, tag=(x,h,v,c)=>`<rect x="${x}" y="216" width="104" height="66" rx="10" fill="#fff" stroke="${v==="?"?"#c8d3d9":c}" stroke-width="2"${v==="?"?' stroke-dasharray="5 4"':""}/>`+t(x+52,239,h,{fs:14,math:false})+t(x+52,267,v,{fs:v.length>9?12.5:15,c:v==="?"?GRAY:c,math:false,w:800});
-  const num=v=>sig(v,2)+" M", x3=V.x&&(P.kind==="s"||P.kind==="sg"), solid=known?num(known):V.r?"x":"?", cv=V.c?num(V.c):x3?num(d.nc*V.x):V.r?tx(d.nc):"?", av=V.a?num(V.a):x3?num(d.na*V.x):V.r?tx(d.na):"?";
-  s+=tag(6,d.t,solid,INK)+tag(130,"["+d.c.t+"]",cv,BLUE)+tag(248,"["+d.a.t+"]",av,RED)+t(120,254,"→",{fs:18})+t(241,254,"+",{fs:18})+t(58,302,"dissolves",{fs:12.5,c:GRAY})+t(182,302,"× "+d.nc,{fs:13.5,c:BLUE,math:false})+t(300,302,"× "+d.na,{fs:13.5,c:RED,math:false});
-  return T.svg(W,H,s,`Beaker of saturated ${d.name} solution with solid on the bottom. Boxes below show the amount that dissolves and the concentration of each ion.`); };
-X.KspCalc=host=>stepGame(host,{levels:[["easy","Easy"],["medium","Medium"],["hard","Hard"]],how:"Solve the problem one step at a time. The boxes under the beaker fill in as you go. Type powers of ten in the same box: 3.4e-7 or 3.4x10-7 becomes 3.4 × 10⁻⁷. Give the final answer with 2 significant figures.",
-  make:(lvl,n,old)=>{ const [kind,L]=KB[lvl][n%2]; let k; do k=A.pick(L); while(old&&old.key===k); return X.makeK(kind,k); }, pic:X.picK});
-
-/* ================= 6. Mix and Predict (Q and Ksp) ================= */
-/* [solid, story, cation salt (solution 1), anion salt (solution 2), starting concentrations] ; each salt supplies one of the ion per formula unit */
-const MX=X.MX=[
- {k:"AgCl",a:"AgNO<sub>3</sub>",b:"NaCl",s:"Rinse water from a silver-plating shop contains silver nitrate. A technician adds sodium chloride solution to a sample to see whether the silver can be collected as solid silver chloride.",c:[2e-6,4e-6,2e-5,4e-4,2e-3],n:[2e-6,1e-5,4e-5,2e-3]},
- {k:"BaSO4",a:"Ba(NO<sub>3</sub>)<sub>2</sub>",b:"Na<sub>2</sub>SO<sub>4</sub>",s:"A lab checks a water sample for sulfate by mixing it with barium nitrate solution. The sulfate in the sample comes from dissolved sodium sulfate.",c:[2e-6,1e-5,4e-5,2e-3],n:[2e-6,1e-5,2e-4]},
- {k:"PbI2",a:"Pb(NO<sub>3</sub>)<sub>2</sub>",b:"NaI",s:"A teacher plans a demonstration in which two clear solutions, lead(II) nitrate and sodium iodide, are mixed to form bright yellow lead(II) iodide.",c:[2e-4,1e-3,4e-3,2e-2],n:[2e-3,4e-3,1e-2,4e-2]},
- {k:"NiOH2",a:"Ni(NO<sub>3</sub>)<sub>2</sub>",b:"NaOH",s:"Rinse water from a nickel-plating shop contains nickel(II) nitrate. An engineer adds sodium hydroxide solution to a sample to remove the nickel as solid nickel(II) hydroxide.",c:[2e-5,2e-4,4e-3],n:[2e-7,2e-6,4e-6,2e-5,2e-4]},
- {k:"CaF2",a:"Ca(NO<sub>3</sub>)<sub>2</sub>",b:"NaF",s:"Wastewater from a glass-etching shop contains sodium fluoride. An engineer adds calcium nitrate solution to a sample to remove the fluoride as solid calcium fluoride.",c:[2e-4,1e-3,2e-3,4e-3],n:[1e-4,2e-4,4e-4,2e-3]}];
-X.makeMix=(lvl,m,c0,a0,V1,V2)=>{ const d=D[m.k], VT=V1+V2, tc=c0*V1/VT, ta=a0*V2/VT, Q=Math.pow(tc,d.nc)*Math.pow(ta,d.na), p=Q>d.K, ml=v=>v.toFixed(1)+" mL";
-  const dil=(k,i,c,v,tv)=>({k,q:`The ${i.h} ions from ${ml(v)} spread through ${VT.toFixed(1)} mL. Find [${i.h}] after mixing.`,pre:`[${i.h}]`,unit:"M",want:()=>[tv],hint:v*2===VT?"The volume doubles, so the concentration is cut in half.":`Multiply the starting concentration by the fraction of the total volume that came from this solution, ${v.toFixed(1)} mL out of ${VT.toFixed(1)} mL.`,work:()=>`${M(c)} × <span class='wf'><span>${ml(v)}</span><span>${VT.toFixed(1)} mL</span></span>`});
-  const st=[{k:"v",q:"Find the total volume after the two solutions are mixed.",pre:"total volume",unit:"mL",want:()=>[VT],hint:"Add the two volumes.",work:()=>`${ml(V1)} + ${ml(V2)}`},dil("c",d.c,c0,V1,tc),dil("a",d.a,a0,V2,ta),exprStep(d,"Q")];
-  if(d.na>1) st.push({k:"p",q:`[${d.a.h}] has an exponent of ${d.na}. Raise it to that power.`,pre:`[${d.a.h}]<sup>${d.na}</sup>`,want:v=>[Math.pow(v.a,d.na),Math.pow(ta,d.na)],hint:`Multiply [${d.a.h}] by itself.`,work:v=>`${plus(v.a)}<sup>${d.na}</sup>`});
-  st.push({k:"Q",q:"Multiply to find Q.",pre:"Q",want:v=>[...(v.p?[v.c*v.p]:[]),...kPaths(v.c,d.nc,v.a,d.na),...kPaths(tc,d.nc,ta,d.na)],o:{tol:.06},hint:d.na>1?`Multiply [${d.c.h}] by [${d.a.h}]<sup>${d.na}</sup>.`:"Multiply the two concentrations.",work:v=>`${w3(v.c)} × ${w3(v.p||v.a)}`},
-    {k:"cmp",pick:1,q:`Compare Q with ${KS}, which is ${sig(d.K,2)}.`,pre:"",ch:["Q &lt; "+KS,"Q = "+KS,"Q &gt; "+KS],ans:(p?"Q &gt; ":"Q &lt; ")+KS,hint:"Compare the exponents first. A less negative exponent means a larger number."},
-    {k:"r",pick:1,q:"Use that comparison to predict what happens in the beaker.",pre:"",ch:[`Solid ${d.f} forms`,`No solid forms`],ans:p?`Solid ${d.f} forms`:"No solid forms",hint:"If Q is greater than "+KS+", there are more ions than the solution can hold."});
-  const e=X.settle(d,tc,ta); return {d,m,lvl,p,Q,tc,ta,c0,a0,V1,V2,st,eq:eqH(d),need:"Does a solid form?",
-    q:`${m.s} The technician mixes <b>${ml(V1)}</b> of <b>${M(c0)}</b> ${m.a} with <b>${ml(V2)}</b> of <b>${M(a0)}</b> ${m.b} at 25 °C. ${KS} for ${d.name} is <b>${sig(d.K,2)}</b>. Determine whether solid ${d.name} forms.`.replace("The technician mixes",m.k==="PbI2"?"The teacher mixes":m.k==="BaSO4"?"A technician mixes":m.k==="AgCl"?"The technician mixes":"The engineer mixes"),
-    given:[["Solution 1",`${ml(V1)}, ${M(c0)} ${m.a}`],["Solution 2",`${ml(V2)}, ${M(a0)} ${m.b}`],[KS,sig(d.K,2)]],
-    win:()=>p?`Q is greater than ${KS}, so a solid forms. Ions leave the solution until Q equals ${KS}. At that point [${d.c.h}] = ${M(e.c)} and [${d.a.h}] = ${M(e.a)}.`:`Q is less than ${KS}, so the solution is unsaturated. All of the ions stay dissolved.`}; };
-X.picMix=(P,V,step,u)=>{ const d=P.d,W=360,H=372,[fc,sc]=solCol(d), fin=step>=P.st.length, cup=(x,k,l1,l2)=>{ const b=bk(x,40,112,72,.72); return t(x+56,12,l1,{fs:12.5,math:false,w:800})+t(x+56,26,l2,{fs:12.5,math:false,c:GRAY})+b.back+ball(x+32,82,k,12)+ball(x+80,86,k,12)+b.front; };
-  let s=cup(14,d.ck,P.V1.toFixed(1)+" mL",sig(P.c0,2)+" M "+plain(P.m.a))+cup(234,d.ak,P.V2.toFixed(1)+" mL",sig(P.a0,2)+" M "+plain(P.m.b))+T.arrow(104,118,130,140,GRAY,3,10)+T.arrow(256,118,230,140,GRAY,3,10);
-  const b=bk(80,142,200,130,.8), m=ease(Math.min(1,u/3)), go=fin&&P.p; s+=b.back; if(go&&u<3) s+=`<rect x="83" y="${f1(b.ly+1)}" width="194" height="${f1(270-b.ly-3)}" rx="6" fill="${fc}" opacity="${(Math.sin(Math.min(1,u/3)*Math.PI)*.55).toFixed(2)}"/>`;
-  if(step>0){ const pos=[[112,196,d.ck],[166,190,d.ak],[222,194,d.ck],[246,226,d.ak],[136,230,d.ak],[190,232,d.ck]]; pos.forEach(([x,y,k],i)=>{ if(go&&i>1&&i<6){ if(u<2.4) s+=`<g opacity="${Math.max(0,1-u/2.4).toFixed(2)}">${ball(x,y+u*12,k,12)}</g>`; } else s+=ball(x,y,k,12); }); }
-  if(go){ const r=T.rng(5); for(let i=0;i<34;i++){ const fx=96+r()*168, fy=258+r()*9, sy=184+r()*50; s+=`<circle cx="${f1(fx)}" cy="${f1(sy+(fy-sy)*m)}" r="4" fill="${fc}" stroke="${sc}" stroke-width=".9" opacity="${Math.min(1,u*1.5).toFixed(2)}"/>`; } }
-  s+=b.front+t(180,290,fin?(P.p?`solid ${d.t} forms`:"no solid forms"):V.v?`${(P.V1+P.V2).toFixed(1)} mL after mixing`:"after mixing",{fs:13.5,math:false});
-  const xx=v=>180+Math.max(-1,Math.min(1,(Math.log10(v)-Math.log10(d.K))/6))*150, q0=V.Q||0, q=go&&q0?Math.pow(10,Math.log10(q0)+(Math.log10(d.K)-Math.log10(q0))*ease((u-.6)/2.8)):q0;
-  s+=`<rect x="24" y="326" width="156" height="12" rx="6" fill="#dbe9f7"/><rect x="180" y="326" width="156" height="12" rx="6" fill="#f8dede"/><path d="M180 320V344" stroke="${INK}" stroke-width="3"/>`+t(180,314,`Ksp = ${sig(d.K,2)}`,{fs:13,math:false})+t(26,358,"no solid",{a:"start",fs:12.5,c:BLUE})+t(334,358,"solid forms",{a:"end",fs:12.5,c:RED}); if(q) s+=`<path d="M${f1(xx(q))} 340l-8 13h16z" fill="${ORG}"/>`+t(xx(q),368,"Q",{fs:13.5,c:ORG,math:false});
-  return T.svg(W,H,kt(s),"Two solutions poured into one beaker, above a number line that compares Q with Ksp."); };
-X.MixPredict=host=>stepGame(host,{levels:[["easy","Easy"],["medium","Medium"],["hard","Hard"]],how:"Two solutions are mixed. Find the ion concentrations after mixing, calculate Q, and compare it with K<sub>sp</sub> to predict whether a solid forms. Type powers of ten in the same box: 3.4e-7 becomes 3.4 × 10⁻⁷.",
-  make:(lvl,n,old)=>{ const up=Math.random()<.5, L=MX.filter(m=>lvl==="easy"?D[m.k].na===1:lvl==="medium"?D[m.k].na===2:true); let r,i=0; do{ const m=A.pick(L), [v1,v2]=lvl==="hard"?A.pick([[25,75],[75,25],[20,80],[60,40],[40,60]]):A.pick([[50,50],[25,25],[100,100]]); const c0=A.pick(m.c),a0=A.pick(m.n),d=D[m.k],Q=Math.pow(c0*v1/(v1+v2),d.nc)*Math.pow(a0*v2/(v1+v2),d.na),z=Q/d.K; if((up?z>4&&z<1e6:z<.25&&z>1e-6)&&!(old&&old.m===m&&old.c0===c0&&old.a0===a0)) r=[lvl,m,c0,a0,v1,v2]; }while(!r&&++i<4000); return X.makeMix(...r); }, pic:X.picMix});
-
-/* ================= 7. Common Ion Calculator ================= */
-/* solid, salt, ions of the common kind per salt formula unit, which ion is common, concentrations, story */
-const CI=X.CI={easy:[
-  {k:"AgCl",salt:"NaCl",n:1,w:"a",c:[.10,.20,.50],s:"A chemist collects solid silver chloride on filter paper and must rinse it without losing much of it."},
-  {k:"BaSO4",salt:"Na<sub>2</sub>SO<sub>4</sub>",n:1,w:"a",c:[.10,.20,.050],s:"A lab measures sulfate by weighing solid barium sulfate, so as little of the solid as possible should dissolve during rinsing."},
-  {k:"PbSO4",salt:"Na<sub>2</sub>SO<sub>4</sub>",n:1,w:"a",c:[.10,.20,.50],s:"A battery recycler rinses solid lead(II) sulfate and must keep lead ions out of the rinse water."},
-  {k:"AgBr",salt:"NaBr",n:1,w:"a",c:[.10,.050,.20],s:"A chemist collects light-sensitive silver bromide and must rinse it without losing much of it."}],
- medium:[
-  {k:"CaF2",salt:"NaF",n:1,w:"a",c:[.10,.050,.20],s:"An engineer removes fluoride from wastewater as solid calcium fluoride and stores the solid under a sodium fluoride solution."},
-  {k:"PbI2",salt:"NaI",n:1,w:"a",c:[.10,.20,.50],s:"A student makes yellow lead(II) iodide and must rinse it without washing lead ions into the sink."},
-  {k:"MgOH2",salt:"NaOH",n:1,w:"a",c:[.10,.050,.20],s:"A factory collects solid magnesium hydroxide from seawater and rinses it with a dilute base."},
-  {k:"NiOH2",salt:"NaOH",n:1,w:"a",c:[.010,.050,.10],s:"A plating shop removes nickel from its wastewater as solid nickel(II) hydroxide and keeps the solid in a dilute base."}],
- hard:[
-  {k:"AgCl",salt:"CaCl<sub>2</sub>",n:2,w:"a",c:[.050,.10,.20],s:"A refinery recovers silver as solid silver chloride and rinses it with a calcium chloride solution."},
-  {k:"PbI2",salt:"MgI<sub>2</sub>",n:2,w:"a",c:[.050,.10,.20],s:"A student makes yellow lead(II) iodide and rinses it with a magnesium iodide solution."},
-  {k:"CaF2",salt:"Ca(NO<sub>3</sub>)<sub>2</sub>",n:1,w:"c",c:[.010,.040,.10],s:"Groundwater often contains calcium ions as it flows past the mineral fluorite, which is calcium fluoride."},
-  {k:"MgOH2",salt:"Mg(NO<sub>3</sub>)<sub>2</sub>",n:1,w:"c",c:[.010,.050,.10],s:"Solid magnesium hydroxide is mixed with water that already contains dissolved magnesium nitrate."}]};
-X.makeCI=(lvl,m,c0)=>{ const d=D[m.k], N=ord(d), x0=s2(X.solub(d)), com=m.w==="a"?d.a:d.c, oth=m.w==="a"?d.c:d.a, nCom=m.w==="a"?d.na:d.nc, nOth=m.w==="a"?d.nc:d.na, cc=m.n*c0, saltIon=m.w==="a"?m.salt.slice(0,2):"NO3", yN=d.K/Math.pow(cc,nCom), y=Math.pow(yN,1/nOth), x=y/nOth;
-  const catH={Na:"Na<sup>+</sup>",Ca:"Ca<sup>2+</sup>",Mg:"Mg<sup>2+</sup>"}[saltIon]||"NO<sub>3</sub><sup>−</sup>", eqn=`${sig(d.K,2)} = ${m.w==="a"?`[${oth.h}](${sig(cc,2)})${nCom>1?`<sup>${nCom}</sup>`:""}`:`(${sig(cc,2)})[${oth.h}]${nOth>1?`<sup>${nOth}</sup>`:""}`}`;
-  const st=[{k:"i",pick:1,q:`The solid and the salt share one ion. Choose the ion that is in both ${d.f} and ${m.salt}.`,pre:"common ion:",ch:A.shuffle([com.h,oth.h,catH].filter((h,i,L)=>L.indexOf(h)===i)),ans:com.h,hint:`Write the ions in ${m.salt} and the ions in ${d.f}. Look for the match.`},
-    {k:"C",q:`Each ${m.salt} forms ${ions(m.n,com.h)}. Find [${com.h}] in ${M(c0)} ${m.salt}. The ${d.f} adds so little that it can be ignored.`,pre:`[${com.h}]`,unit:"M",want:()=>[cc],hint:m.n>1?`Multiply the concentration of ${m.salt} by ${m.n}.`:`[${com.h}] is equal to the concentration of ${m.salt}.`,work:()=>`${m.n} × ${M(c0)}`},exprStep(d)];
-  if(nCom>1) st.push({k:"p",q:`[${com.h}] has an exponent of ${nCom}. Raise it to that power.`,pre:`[${com.h}]<sup>${nCom}</sup>`,want:v=>[Math.pow(v.C,nCom),Math.pow(cc,nCom)],hint:`Multiply [${com.h}] by itself.`,work:v=>`(${sig(v.C,2)})<sup>${nCom}</sup>`});
-  const one=nOth===1; st.push({k:one?"y":"z",q:`Substitute into the ${KS} expression: ${eqn}. Solve for [${oth.h}]${one?"":`<sup>${nOth}</sup>`}.`,pre:`[${oth.h}]${one?"":`<sup>${nOth}</sup>`}`,unit:one?"M":"",want:v=>[d.K/(v.p||Math.pow(v.C,nCom)),d.K/s2(Math.pow(cc,nCom)),yN],o:{tol:.04},hint:`Divide ${KS} by ${nCom>1?`[${com.h}]<sup>${nCom}</sup>`:`[${com.h}]`}.`,work:v=>`<span class='wf'><span>${sig(d.K,2)}</span><span>${sig(v.p||v.C,2)}</span></span>`});
-  if(!one) st.push({k:"y",q:`Take the square root to find [${oth.h}].`,pre:`[${oth.h}]`,unit:"M",want:v=>[Math.sqrt(v.z),y],o:{tol:.04},hint:"Use the square root key on your calculator.",work:v=>`√(${w3(v.z)})`},
-    {k:"x",q:`Each ${d.f} that dissolves forms ${ions(nOth,oth.h)}. Find x, the moles of ${d.f} that dissolve per liter.`,pre:"x",unit:"mol/L",want:v=>[v.y/nOth,x],o:{sf:2,tol:.05},hint:`Divide [${oth.h}] by ${nOth}.`,work:v=>`<span class='wf'><span>${w3(v.y)}</span><span>${nOth}</span></span>`});
-  else Object.assign(st[st.length-1],{o:{sf:2,tol:.05}});
-  const xv=v=>v.x||v.y; st.push({k:"f",q:`Compare the two liquids. In pure water ${sig(x0,2)} mol/L dissolves, and in the ${m.salt} solution [${oth.h}] shows that ${one?"x is the same as ["+oth.h+"]":"x mol/L dissolves"}. How many times more dissolves in pure water?`,pre:"times more",want:v=>uniq([x0/xv(v),x0/x,x0/s2(x),s2(x0)/s2(xv(v))]),o:{tol:.05},hint:"Divide the molar solubility in pure water by the molar solubility in the salt solution.",work:v=>`<span class='wf'><span>${sig(x0,2)}</span><span>${sig(xv(v),2)}</span></span>`});
-  return {d,m,lvl,c0,cc,x0,x,com,oth,nCom,nOth,st,eq:eqH(d),need:`moles of ${d.f} per liter`,xv,
-    q:`${m.s} At 25 °C, ${KS} for ${d.name} is <b>${sig(d.K,2)}</b>, and <b>${sig(x0,2)} mole</b> of it dissolves in each liter of pure water. Calculate how many moles of ${d.name} dissolve in each liter of <b>${M(c0)} ${m.salt}</b>, and compare the two amounts.`,
-    given:[[KS,sig(d.K,2)],["In pure water",sig(x0,2)+" mol/L"],["Salt solution",`${M(c0)} ${m.salt}`]],
-    win:v=>`The extra ${com.h} shifts the equilibrium toward the solid, so only ${sig(xv(v),2)} mol/L dissolves. ${KS} has not changed.`}; };
-X.picCI=(P,V,step,u)=>{ const d=P.d,W=360,H=344,[fc,sc]=solCol(d), fin=step>=P.st.length, xv=V.x||(P.nOth===1?V.y:0), ck=P.m.w==="a"?d.ak:d.ck, ok=P.m.w==="a"?d.ck:d.ak; let s="";
-  const small=(x,y,c,l)=>`<circle cx="${x}" cy="${y}" r="8" fill="${c}" stroke="${INK}" stroke-width="1.1"/>`;
-  [[6,"in pure water",0],[186,`in ${sig(P.c0,2)} M ${plain(P.m.salt)}`,1]].forEach(([x,l,salt])=>{ const b=bk(x,8,168,158,.84), m=salt?ease(Math.min(1,u/3)):0, lose=salt&&fin; s+=b.back+crumbs(x+84,162,salt?22+Math.round(m*12):22,fc,sc,130);
-    const unit=P.nCom>1?[ok,ck,ck]:P.nOth>1?[ck,ok,ok]:[ok,ck], own=[...unit,...unit], gap=134/(own.length-1);
-    own.forEach((k,i)=>{ const px=x+17+i*gap, py=60+(i%2)*7, back=lose&&i>=unit.length; if(!back) s+=ball(px,py,k,11); else if(m<1) s+=`<g opacity="${(1-m).toFixed(2)}">${ball(px,py+m*80,k,11)}</g>`; });
-    if(salt&&step>=1) [[58,92],[104,94],[146,102],[26,102],[82,120]].slice(0,P.m.n>1?5:4).forEach(([dx,dy])=>s+=ball(x+dx,8+dy,ck,12)); s+=b.front+t(x+84,186,l,{fs:13.5,math:false,w:800}); });
-  if(step>=1) s+=t(270,204,`extra ${P.com.t} from the salt`,{fs:12.5,c:GRAY,math:false}); else s+=t(270,204,"solid added to the salt solution",{fs:12.5,c:GRAY});
-  const L0=Math.log10(P.x0), lo=Math.min(L0,Math.log10(P.x))-1, w=v=>Math.max(6,(Math.log10(v)-lo)/(L0-lo)*190), y0=236; s+=t(6,226,"moles that dissolve per liter",{a:"start",fs:13,w:800});
-  s+=t(76,y0+18,"pure water",{a:"end",fs:12.5})+`<rect x="82" y="${y0+4}" width="${f1(w(P.x0))}" height="20" rx="4" fill="#40BAD2" stroke="#1F8FA8"/>`+t(88+w(P.x0),y0+18,sig(P.x0,2),{a:"start",fs:12.5,math:false});
-  s+=t(76,y0+52,"with salt",{a:"end",fs:12.5})+(xv?`<rect x="82" y="${y0+38}" width="${f1(w(xv))}" height="20" rx="4" fill="#F28C28" stroke="#a85a10"/>`+t(88+w(xv),y0+52,sig(xv,2),{a:"start",fs:12.5,math:false}):`<rect x="82" y="${y0+38}" width="190" height="20" rx="4" fill="none" stroke="#9aa4ab" stroke-dasharray="5 4"/>`+t(177,y0+53,"?",{fs:14,c:GRAY}));
-  s+=t(180,y0+80,"The bars use a scale of powers of ten.",{fs:12.5,c:GRAY,w:600})+t(180,y0+97,"The number of ions shown is not to scale.",{fs:12.5,c:GRAY,w:600}); return T.svg(W,H,s,`Two beakers with solid ${d.name}: one with pure water and one with a salt that has an ion in common. Bars compare how much dissolves in each.`); };
-X.CommonCalc=host=>stepGame(host,{levels:[["easy","Easy"],["medium","Medium"],["hard","Hard"]],how:"A solid is placed in a solution that already contains one of its ions. Find how much dissolves, one step at a time, and compare it with pure water. Type powers of ten in the same box: 3.4e-7 becomes 3.4 × 10⁻⁷.",
-  make:(lvl,n,old)=>{ let m; do m=A.pick(CI[lvl]); while(old&&old.m===m); return X.makeCI(lvl,m,A.pick(m.c)); }, pic:X.picCI});
-
-/* ================= 8. Which Is More Soluble? ================= */
-const MSE=[["AgCl","AgBr","BaSO4","CaCO3","SrSO4","PbSO4","SrCO3"],["CaF2","PbCl2","PbI2","MgOH2","NiOH2","Ag2CrO4","Ag2CO3","CaOH2"]];
-X.MoreSoluble=function(host){ let lvl="easy",a,b,ans,done=false,last=""; const g=A.Game(host,{how:"Count the ions that each compound forms, then compare the K<sub>sp</sub> values if you can. The Hard level includes pairs that cannot be compared directly."});
-  g.seg("Level",[["easy","Easy"],["hard","Hard"]],lvl,v=>{ lvl=v; next(); }); g.button("Next pair",()=>next(),"ghost");
-  function next(){ g.fresh(); g.msg(""); done=false; let i=0; do{ const mix=lvl==="hard"&&Math.random()<.5, L=A.pick(MSE); a=A.pick(mix?MSE[0]:L); b=A.pick(mix?MSE[1]:L); if(Math.random()<.5) [a,b]=[b,a]; }while((a===b||a+b===last||b+a===last||(ord(D[a])===ord(D[b])&&Math.max(D[a].K/D[b].K,D[b].K/D[a].K)<2.5))&&++i<500); last=a+b; ans=ord(D[a])!==ord(D[b])?"x":D[a].K>D[b].K?a:b; draw(); }
-  const card=k=>{ const d=D[k]; return `<div class="kq-card"><b class="kq-cf">${d.f}</b><span>${d.name}</span><p>${CTX[k]}.</p><div class="kq-ck">${KS} = ${sig(d.K,2)}</div></div>`; };
-  const bars=()=>{ const v=[a,b].map(k=>X.solub(D[k])), lo=Math.log10(Math.min(...v))-1, hi=Math.log10(Math.max(...v)); return T.svg(520,104,[a,b].map((k,i)=>{ const w=(Math.log10(v[i])-lo)/(hi-lo)*230, y=26+i*32; return t(104,y+16,D[k].t,{a:"end",fs:15,math:false})+`<rect x="114" y="${y}" width="${f1(w)}" height="22" rx="4" fill="${i?"#F28C28":"#40BAD2"}" stroke="${INK}" stroke-width=".8"/>`+t(122+w,y+16,sig(v[i],2)+" mol/L",{a:"start",fs:14,math:false}); }).join("")+t(260,14,"Molar solubility at 25 °C",{fs:13.5,w:800,math:false})+t(260,100,"The bars use a scale of powers of ten.",{fs:12.5,c:GRAY,w:600}),"Bars comparing the molar solubility of the two compounds"); };
-  function draw(){ const A1=D[a],B1=D[b]; g.stage.innerHTML=`<p class="g-ask kq-ask">A student stirs extra solid ${A1.name} into one beaker of water and extra solid ${B1.name} into another beaker at 25 °C. Both solutions become saturated. Which compound has the greater molar solubility?</p><div class="kq-cards">${card(a)}${card(b)}</div><div class="qc"><div class="qc-o" data-r="o"><button type="button" data-a="${a}">${A1.f}</button><button type="button" data-a="${b}">${B1.f}</button><button type="button" data-a="x">The ${KS} values cannot be compared directly</button></div></div><div class="kq-bars" data-r="b"></div>`;
-    g.stage.querySelector('[data-r="o"]').onclick=e=>{ const q=e.target.closest("button"); if(q) choose(q.dataset.a); }; }
-  function choose(k){ if(done) return; const q=g.stage.querySelector(`[data-a="${k}"]`), n=z=>ord(D[z]); if(k!==ans){ q.classList.add("wrong"); g.lose(); g.msg("✗ "+(k==="x"?`${D[a].f} and ${D[b].f} both form ${n(a)} ions, so their ${KS} values can be compared.`:ans==="x"?`Count the ions. ${D[a].f} forms ${n(a)} ions and ${D[b].f} forms ${n(b)} ions.`:"Compare the exponents. A less negative exponent means a larger number."),"bad"); return; }
-    done=true; q.classList.add("right"); g.win(); const hi=X.solub(D[a])>X.solub(D[b])?a:b; g.stage.querySelector('[data-r="b"]').innerHTML=bars(); g.msg("✔ "+(ans==="x"?`${D[a].f} forms ${n(a)} ions and ${D[b].f} forms ${n(b)} ions, so the molar solubilities must be calculated. The calculation shows that ${D[hi].f} is more soluble.`:`Both compounds form ${n(a)} ions, so the larger ${KS} belongs to the more soluble compound.`),"good"); g.later(next,9000); }
-  host._t={get ans(){return ans;},pair:()=>[a,b],choose,next,level:v=>{ lvl=v; next(); }}; next(); };
-
-/* ---------- Data Sources ---------- */
-if(A.DEC_SRC){ const a=(u,x)=>`<a href="${u}" target="_blank" rel="noopener">${x}</a>`; Object.assign(A.DEC_SRC.S,{
-  KSPV:`Solubility product constants at 25 °C: <i>CRC Handbook of Chemistry and Physics</i>, rounded to two significant figures. Molar solubilities and the concentrations in the simulations are calculated from these values.`,
-  SALTW:`Order in which minerals form in solar salt ponds: Government of South Australia, Department for Energy and Mining, “Salt.” ${a("https://www.energymining.sa.gov.au/industry/minerals-and-mining/mineral-commodities/salt","energymining.sa.gov.au")}`,
-  CAVE:`Growth of stalactites: U.S. National Park Service, “How Stalactites and Stalagmites Form.” ${a("https://www.nps.gov/ozar/learn/education/speleothems.htm","nps.gov")}`,
-  PLATE:`Removing metals from plating wastewater as hydroxides: Products Finishing, “Treating Plating Wastewater.” ${a("https://pfonline.com/articles/treating-plating-wastewater","pfonline.com")}`});
-  Object.assign(A.DEC_SRC.PAGES,{"e-soleq":["KSPV","SALTW","CAVE"],"e-ksp":["KSPV","PLATE"]}); }
+  const api={format,plain,html,attach,attachAll,fix,version:"dec25"};
+  window.ChemFmt=api; if(window.AS) window.AS.FMT=api;
 })();
 
-/* <<< c9v_ksp.js */
+/* ---- site hooks (Dec 25): every text box on every page formats as the student types ---- */
+(function(){ const F=window.ChemFmt, A=window.AS; if(!F) return;
+  const ok=t=>(t instanceof HTMLTextAreaElement||(t instanceof HTMLInputElement&&/^(text|search|)$/.test(t.type||"")))&&!t.closest("[data-nofmt],.nofmt")&&!t.readOnly;
+  document.addEventListener("input",ev=>{ const t=ev.target; if(ok(t)) F.fix(t); });
+  /* live preview under calculation setups: any box with data-fmt-preview */
+  const prev=()=>document.querySelectorAll("textarea[data-fmt-preview],input[data-fmt-preview]").forEach(el=>F.attach(el,{preview:true}));
+  if(document.readyState!=="loading") prev(); else document.addEventListener("DOMContentLoaded",prev);
+  if(A&&A.U0&&A.U0.num){ const n0=A.U0.num; A.U0.num=s=>n0(F.plain(s).replace(/\bx\s+10\^/g,"x10^")); }
+})();
+
 /* ==== DEC9 END ==== */
