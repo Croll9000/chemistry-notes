@@ -32095,6 +32095,7 @@ S.PctEmpGame=function(host){ let done=0, cur=null, yn=null, k3=0;
       (callers pass an array of wants: [fromTheirNumbers, fromTrueValues, wholeNumberMolarMasses...]).
    3. A right number with the wrong sig figs is not wrong: the student gets a prompt and retypes with no penalty.
       The prompt names the number of sig figs unless the question tests sig figs (o.testSf).
+   2b. Answers that follow from rounding a middle step (to 2 or more sig figs) count (o.early).
    4. Hints name the slip: sign, power of 10.
    5. Counts are exact (o.exact).
    6. Molar masses may be Reference Table values or whole numbers (callers pass both as wants).
@@ -32131,8 +32132,9 @@ S.PctEmpGame=function(host){ let done=0, cur=null, yn=null, k3=0;
     const rounding=w=>{ if(w===0) return false; for(let n=Math.max(1,minSf);n<=9;n++){ const r=+Number(w).toPrecision(n); if(Math.abs(p.v-r)<=Math.abs(r)*1e-9) return true; } return false; };
     const near=w=>Math.abs(p.v-w)<=range(w)*(1+1e-9)+(w===0?1e-12:Math.abs(w)*1e-12);
     let hit=W.find(rounding), byRound=hit!=null; if(!byRound) hit=W.find(near);
+    /* Forrest (Dec 25): an answer that follows from rounding a middle step (even to 2 sig figs) gets full credit */
+    if(hit==null&&o.early){ const e=o.early.find(x=>x&&isFinite(x)&&(Math.abs(p.v-x)<=Math.abs(x)*.005||rounding(x))); if(e!=null){ hit=e; byRound=true; } }
     if(hit==null){
-      if(o.early&&o.early.some(e=>e&&isFinite(e)&&(Math.abs(p.v-e)<=Math.abs(e)*.005||rounding(e)))) return "Your setup is right, but you rounded too early. Keep at least 3 significant figures until the last step.";
       const w=W[0], err=Math.abs(p.v-w);
       if(w!==0&&W.some(x=>Math.abs(-p.v-x)<=Math.max(range(x),p.unit/2))) return "Check the sign of your answer.";
       if(err<=p.unit*1.000001&&p.sf<Math.max(minSf,o.sf||0)) return o.sf&&!o.testSf? `Round to ${plural(o.sf)}: your answer has too few digits.` : "Keep more digits: your answer is rounded too much.";
@@ -32173,7 +32175,7 @@ S.PctEmpGame=function(host){ let done=0, cur=null, yn=null, k3=0;
   /* every answer a student gets by rounding each middle step (levels: sig figs, null = not rounded) */
   const rs=(x,n)=>n?+Number(x).toPrecision(n):x;
   C.paths=(steps,levels=[null,3,2])=>{ const res=[]; const go=(i,vals)=>{ if(i===steps.length){ res.push(vals[vals.length-1]); return; } for(const n of levels){ let v; try{ v=rs(steps[i](vals),n); }catch(e){ return; } go(i+1,vals.concat([v])); } }; go(0,[]); return res.filter(isFinite); };
-  /* answers made by rounding a middle step to 2 sig figs (beyond the 2% range): these get "you rounded too early", not "wrong" */
+  /* answers made by rounding a middle step to 2 sig figs (beyond the 2% range): these count as right */
   const G=A.U8, T=A.U7;
   const gasVal=(Pb,k,c)=>{ const q=Pb.g[k]; if(!q||(Pb.cons&&k[0]===Pb.cons)) return 1; let [v,u]=q; if(u==="°C") v+=c; if(k[0]==="P"&&u!==Pb.pUnit) v=u==="atm"?v*101.3:v/101.3; return v; };
   C.earlyGas=Pb=>{ try{ const out=[]; for(const c of [273,273.15]){ const X=k=>gasVal(Pb,k,c), u=Pb.unk;
@@ -32183,12 +32185,12 @@ S.PctEmpGame=function(host){ let done=0, cur=null, yn=null, k3=0;
         out.push(...C.paths([()=>g.n?(g.n[1]==="g"?g.n[0]/mm:g.n[0]):1, v=>u==="V"||u==="P"?v[0]*r*TT:P*V, v=>u==="V"?v[1]/P:u==="P"?v[1]/V:u==="n"?v[1]/(r*TT):v[1]/(v[0]*r)],[null,2])); } return out; }catch(e){ return []; } };
   C.earlyHeat=P=>{ try{ const v=P.vals; if(P.eq!=="c") return []; const dT=Math.abs(v.t2[0]-v.t1[0]);
       return P.unk==="q"? C.paths([()=>v.m[0]*v.c[0], x=>x[0]*dT],[null,2]) : C.paths([()=>v.c[0]*dT, x=>v.q[0]/x[0]],[null,2]); }catch(e){ return []; } };
-  /* problem generators: skip number sets where a common mistake lands within 4% of the right answer */
-  const far=(ans,bad)=>bad.every(b=>!isFinite(b)||Math.abs(b/ans-1)>.04);
+  /* problem generators: skip number sets where a common mistake lands within 9% of the right answer (early-rounding answers reach about 8%) */
+  const far=(ans,bad)=>bad.every(b=>!isFinite(b)||Math.abs(b/ans-1)>.09);
   if(G&&G.gasProblem){ const g0=G.gasProblem; G.gasProblem=function(){ let Pb; for(let t=0;t<60;t++){ Pb=g0.apply(this,arguments); try{
         const X=k=>gasVal(Pb,k,273), Cc=k=>{ const q=Pb.g[k]; return q&&q[1]==="°C"&&!(Pb.cons&&k[0]===Pb.cons)?q[0]:X(k); }, u=Pb.unk, L=X("P1")*X("V1")/X("T1"), Lc=Cc("P1")*Cc("V1")/Cc("T1");
         const bad=[ u==="V2"? X("V1")*X("P2")/X("P1")*X("T1")/X("T2") : u==="P2"? X("P1")*X("V2")/X("V1")*X("T1")/X("T2") : X("T1")*X("P1")*X("V1")/(X("P2")*X("V2")),
-          u==="T2"? X("P2")*X("V2")/Lc : u==="P2"? Lc*Cc("T2")/X("V2") : Lc*Cc("T2")/X("P2"),
+          Object.values(Pb.g).some(q=>q&&q[1]==="°C")? (u==="T2"? X("P2")*X("V2")/Lc : u==="P2"? Lc*Cc("T2")/X("V2") : Lc*Cc("T2")/X("P2")) : NaN,
           u==="V2"? X("P2")/(L*X("T2")) : u==="P2"? X("V2")/(L*X("T2")) : L/(X("P2")*X("V2")) ];
         if(far(Pb.ans,bad)) return Pb; }catch(e){ return Pb; } } return Pb; }; }
   if(T&&T.heatProblem){ const h0=T.heatProblem; T.heatProblem=function(){ let P; for(let t=0;t<60;t++){ P=h0.apply(this,arguments); try{ const v=P.vals; if(P.eq!=="c") return P;
