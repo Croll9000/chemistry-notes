@@ -78,17 +78,34 @@
   <div class="part" id="p3" data-short="Bonds"><div class="pn"><small>Part</small><span>3</span></div><h2>Breaking and Forming Bonds</h2></div>
 
   <section class="note">
-    <div class="tile"><h2>Breaking and Forming Bonds</h2></div>
+    <div class="tile"><h2>Bonds That Change</h2></div>
     <div class="body">
-      <div class="prose"><p>In a reaction, only some of the bonds break. When NO<sub>2</sub> reacts with CO, one N–O bond breaks and one C–O bond forms. The other oxygen atom in NO<sub>2</sub> stays bonded to nitrogen, and the oxygen atom in CO stays bonded to carbon.</p>
+      <div class="prose"><p>When NO<sub>2</sub> reacts with CO, only two bonds change. One N–O bond breaks and one new C–O bond forms. In the diagram, the bond that breaks is <span class="kb">blue</span>, the bond that forms is <span class="kr">red</span>, and the bonds that stay are black.</p>
 <div class="pr-slot" data-fig="0"></div>
-<p>It is also important to notice when these changes happen. The new bond begins to form before the old bond has finished breaking. As a result, <span class="kr">the atoms are not all separated from one another at any point in the reaction</span>.</p>
-<p>The same is true for larger molecules. When a chlorine atom reacts with a molecule of methane (CH<sub>4</sub>), it removes one hydrogen atom to form HCl. The other three hydrogen atoms <span class="kb">stay bonded to the carbon atom</span>.</p></div><!--/prose-->
+<p>Follow the oxygen atom in the middle from left to right. In the reactants, it has a full bond to nitrogen. In the activated complex, it has a partial bond to nitrogen and a partial bond to carbon. In the products, it has a full bond to carbon. <span class="kr">The new bond begins to form before the old bond has finished breaking</span>, so the oxygen atom is never on its own.</p>
+<p>The atoms with black bonds stay together the entire time. As a result, <span class="kb">the atoms are never all separated from one another</span>.</p></div><!--/prose-->
 <ul>
-        <li>Only the bonds that change in the reaction break or form. <span class="kb">The other atoms stay bonded to each other.</span></li>
-        <li><span class="kr">The new bond begins to form before the old bond has finished breaking</span>, so the atoms are not all separated from one another.</li>
+        <li>One N–O bond breaks and one C–O bond forms. The other atoms stay bonded.</li>
+        <li><span class="kr">The new bond begins to form before the old bond has finished breaking.</span></li>
+        <li><span class="kb">The atoms are never all separated from one another.</span></li>
       </ul>
-      <div class="tbl-wrap"><table class="nt" style="max-width:640px;margin:8px auto"><tr><th>Atoms</th><th>In the reactants</th><th>In the activated complex</th><th>In the products</th></tr><tr><td>N and the oxygen atom that moves</td><td>bonded</td><td><b>partly bonded</b></td><td>not bonded</td></tr><tr><td>C and the oxygen atom that moves</td><td>not bonded</td><td><b>partly bonded</b></td><td>bonded</td></tr><tr><td>N and the other oxygen atom in NO<sub>2</sub></td><td>bonded</td><td>bonded</td><td>bonded</td></tr><tr><td>C and O in the CO molecule</td><td>bonded</td><td>bonded</td><td>bonded</td></tr></table></div>
+      <div class="t7-fig" id="bd-art"></div>
+
+    </div>
+  </section>
+
+  <section class="note">
+    <div class="tile"><h2>Bonds in a Larger Molecule</h2></div>
+    <div class="body">
+      <div class="prose"><p>The same thing happens in molecules that have more atoms. Take the reaction between a chlorine atom and a molecule of methane (CH<sub>4</sub>) for instance:</p>
+<p class="center"><b>CH<sub>4</sub>(g) + Cl(g) → CH<sub>3</sub>(g) + HCl(g)</b></p>
+<div class="pr-slot" data-fig="0"></div>
+<p>Methane has four C–H bonds, but only one of them breaks. As it breaks, a new H–Cl bond forms. <span class="kr">The other three hydrogen atoms stay bonded to the carbon atom.</span></p></div><!--/prose-->
+<ul>
+        <li>When Cl reacts with CH<sub>4</sub>, one C–H bond breaks and one H–Cl bond forms.</li>
+        <li><span class="kr">The other three hydrogen atoms stay bonded to the carbon atom.</span></li>
+      </ul>
+      <div class="t7-fig" id="me-art"></div>
 
     </div>
   </section>
@@ -114,7 +131,7 @@
 
 const A=AS, X=A.ANAT;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${X.figHero()}</div>`;
-A.$("#eq-art").innerHTML=X.figEq(); A.$("#st-art").innerHTML=X.figStages();
+A.$("#eq-art").innerHTML=X.figEq(); A.$("#st-art").innerHTML=X.figStages(); A.$("#bd-art").innerHTML=X.figBonds(); A.$("#me-art").innerHTML=X.figMethane();
 X.Stages(A.$("#sg-host")); X.Order(A.$("#od-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "The substances that are present at the start of a reaction are the ___.", "a": "reactants"}, {"s": "The substances that are made in a reaction are the ___.", "a": "products"}, {"s": "When two molecules hit each other, it is called a ___.", "a": "collision"}, {"s": "The arrangement of atoms in which old bonds are breaking and new bonds are forming is the ___.", "a": "activated complex"}]);
 A.QSet(A.$("#qs"),[

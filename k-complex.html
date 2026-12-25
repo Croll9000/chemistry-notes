@@ -51,9 +51,11 @@
     <div class="tile"><h2>Activation Energy vs. Bond Energy</h2></div>
     <div class="body">
       <div class="prose"><p>When we use bond energies to calculate the heat of a reaction, we add up the energy needed to break all of the bonds in the reactants and compare it to the energy released when all of the bonds in the products form. This calculation treats the reaction as if every atom were separated first and then put back together. It gives the correct answer because the heat of reaction depends only on the reactants and the products. However, it does not describe what the atoms actually do as they react.</p>
-<p>We can see this by comparing the amounts of energy involved. Breaking every bond in one mole of NO<sub>2</sub> and one mole of CO would take about 2,000 kJ. Breaking only the N–O bond that changes in the reaction would take about 305 kJ. The activation energy is 132 kJ, which is less than either one.</p>
+<p>The diagram below compares two paths from the reactants to the products. On the dashed path, every bond in NO<sub>2</sub> and CO is broken before any new bonds form. This would take about 2,000 kJ/mol. The atoms actually follow the solid path. They only need enough energy to reach the activated complex, which is 132 kJ/mol.</p>
 <div class="pr-slot" data-fig="0"></div>
-<p>This is due to the fact that the C–O bond begins to form before the N–O bond has finished breaking. Forming a bond releases energy, and <span class="kr">the energy released by the new bond supplies part of the energy needed to break the old bond</span>. Also notice that only one oxygen atom moves. The other oxygen atom in NO<sub>2</sub> stays bonded to nitrogen, and the oxygen atom in CO stays bonded to carbon the entire time. Thus, <span class="kb">the activated complex is not a group of separate atoms</span>.</p>
+<p>The activation energy is even less than the energy needed to break the one N–O bond that changes, which is about 305 kJ/mol. This is due to the fact that the C–O bond begins to form before the N–O bond has finished breaking. Forming a bond releases energy, and <span class="kr">the energy released by the new bond supplies part of the energy needed to break the old bond</span>.</p>
+<div class="pr-slot" data-fig="1"></div>
+<p>Also notice that only one oxygen atom moves. The other oxygen atom in NO<sub>2</sub> stays bonded to nitrogen, and the oxygen atom in CO stays bonded to carbon the entire time. Thus, <span class="kb">the activated complex is not a group of separate atoms</span>.</p>
 <p>There are some reactions in which a bond breaks completely before any new bonds form. For example, light can split a molecule of chlorine (Cl<sub>2</sub>) into two chlorine atoms. Even in these reactions, only the bonds that take part are broken, not every bond in the reactants.</p></div><!--/prose-->
 <ul>
         <li>Adding up bond energies gives the heat of reaction. It does not describe the path that the atoms follow.</li>
@@ -61,6 +63,7 @@
         <li><span class="kb">The activated complex is not a group of separate atoms.</span> Only the bonds that change in the reaction are partly broken.</li>
       </ul>
       <div class="t7-fig" id="en-art"></div>
+      <div class="t7-fig" id="io-art"></div>
 
     </div>
   </section>
@@ -70,17 +73,21 @@
   <section class="note">
     <div class="tile"><h2>Stability of the Activated Complex</h2></div>
     <div class="body">
-      <div class="prose"><p>The activated complex is very unstable. Since it has the greatest potential energy of any point in the reaction, any small change in the positions of its atoms lowers their energy. As a result, it exists for only an instant before it comes apart. <span class="kr">The atoms can go on to form the products, or they can go back to forming the reactants.</span></p>
+      <div class="prose"><p>The activated complex is very unstable. Since it has the greatest potential energy of any point in the reaction, any small change in the positions of its atoms lowers their energy. As a result, it exists for only an instant before it comes apart. <span class="kr">The atoms can go on to form the products, or they can go back to forming the reactants.</span> This is similar to a ball at the top of a hill. A small push in either direction causes the ball to roll down.</p>
+<div class="pr-slot" data-fig="0"></div>
 <p>Be careful not to confuse the activated complex with a molecule. A molecule such as NO<sub>2</sub> is stable enough to be collected and stored because energy must be added in order to break it apart. An activated complex cannot be collected or stored.</p>
 <p>For many years, bonds broke and formed too quickly for chemists to observe. In the 1980s, a chemist named Ahmed Zewail developed a method of doing this with flashes of laser light that lasted only femtoseconds. One femtosecond (fs) is equal to 1 × 10<sup>−15</sup> seconds. The first flash of light started a reaction, and the flashes that followed were used to track the atoms as they moved. In one experiment, Zewail and his team observed the bond between iodine and carbon break in a molecule of ICN. The entire process took about 200 femtoseconds. Zewail was awarded the Nobel Prize in Chemistry in 1999 for this work.</p>
+<div class="pr-slot" data-fig="1"></div>
 <p>The activated complex also explains why particles must collide with the proper orientation. In the reaction between NO<sub>2</sub> and CO, the carbon atom has to collide with one of the oxygen atoms in NO<sub>2</sub>. If the oxygen atom in CO collides with it instead, a new C–O bond cannot begin to form. <span class="kb">The activated complex does not form</span>, and the molecules bounce off one another unchanged.</p>
-<div class="pr-slot" data-fig="0"></div>
+<div class="pr-slot" data-fig="2"></div>
 </div><!--/prose-->
 <ul>
         <li><span class="kr">The activated complex can form the products or go back to forming the reactants.</span></li>
         <li>It is unstable and exists for only an instant, so it cannot be collected or stored.</li>
         <li><span class="kb">The activated complex does not form if the particles collide with the wrong orientation.</span></li>
       </ul>
+      <div class="t7-fig" id="sb-art"></div>
+      <div class="t7-fig" id="fs-art"></div>
       <div class="t7-fig" id="or-art"></div>
 
     </div>
@@ -102,7 +109,7 @@
 
 const A=AS, X=A.CATX;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${X.figHero()}</div>`;
-A.$("#ac-art").innerHTML=X.figAC(); A.$("#en-art").innerHTML=X.figEnergy(); A.$("#or-art").innerHTML=X.figOrient();
+A.$("#ac-art").innerHTML=X.figAC(); const V=A.ANAT; A.$("#en-art").innerHTML=V.figPaths(); A.$("#io-art").innerHTML=V.figInOut(); A.$("#sb-art").innerHTML=V.figStable(); A.$("#fs-art").innerHTML=V.figFemto(); A.$("#or-art").innerHTML=X.figOrient();
 X.Hill(A.$("#hill-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "The arrangement of atoms at the highest point of a potential energy curve is the ___.", "a": "activated complex"}, {"s": "The energy needed to form the activated complex from the reactants is the ___.", "a": "activation energy"}, {"s": "In the activated complex, old bonds are breaking and ___ are forming.", "a": "new bonds"}, {"s": "Particles must collide with enough energy and the proper ___.", "a": "orientation"}]);
 A.QSet(A.$("#qs"),[
