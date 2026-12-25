@@ -7,7 +7,7 @@
 <title>Calculations with Significant Figures</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=4612752659">
+<link rel="stylesheet" href="site.css?v=ccaaf5ee70">
 </head>
 <body>
 <style>
@@ -148,7 +148,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=4612752659"></script>
+<script src="site.js?v=ccaaf5ee70"></script>
 <script>(function(){
 
 const A=AS, L=A.U0, T=L.T;
@@ -174,9 +174,9 @@ A.VocabCheck(A.$("#vc-host"),[{"s": "When adding or subtracting, round to the fe
 A.QSet(A.$("#qs"),[
  {type:"mc",stem:"Expressed to the correct number of significant figures, the sum of two masses is 445.2 grams. Which two masses produce this answer?",choices:["210.10 g + 235.100 g","210.100 g + 235.10 g","210.1 g + 235.1 g","210.10 g + 235.10 g"],ans:3,explain:"A sum is rounded to the fewest decimal places. Only 210.1 g + 235.1 g (one decimal place each) gives an answer to the tenths place: 445.2 g."},
  {type:"mc",stem:"During a laboratory experiment, a sample of copper is found to have a mass of 41.20 grams and a volume of 4.6 milliliters. What is the density of this sample, expressed to the correct number of significant figures?",choices:["8.957 g/mL","8.96 g/mL","9 g/mL","9.0 g/mL"],ans:4,explain:"41.20 ÷ 4.6 = 8.956…; 4.6 has only 2 sig figs, so the answer has 2: 9.0 g/mL."},
- {type:"mc",stem:"What is the quotient of 8.01 grams divided by 3.127 grams, expressed to the correct number of significant figures?",choices:["2.6","2.56","2.562","2.5616"],ans:2,explain:"8.01 has 3 sig figs and 3.127 has 4. The answer has 3: 2.5615… → 2.56."},
- {type:"text",stem:"Add the measurements and round correctly: 576.0301 g + 0.9 g",unit:"g",width:140,check:v=>{ const r=checkDp(v,576.9301,1); return r.ok||r.msg; },explain:"Calculator: 576.9301. The least precise measurement (0.9 g) has 1 decimal place, so the answer is 576.9 g."},
- {type:"text",stem:"Multiply and round correctly: 2.50 cm × 3.1 cm",unit:"cm²",width:140,check:v=>{ const r=checkSig(v,7.75,2); return r.ok||r.msg; },explain:"Calculator: 7.75. 3.1 has only 2 sig figs, so round to 2: 7.8 cm²."}
+ {type:"mc",stem:"A student compares two rocks by dividing their masses. The rocks have masses of 8.01 grams and 3.127 grams. What is the quotient of 8.01 grams divided by 3.127 grams, expressed to the correct number of significant figures?",choices:["2.6","2.56","2.562","2.5616"],ans:2,explain:"8.01 has 3 sig figs and 3.127 has 4. The answer has 3: 2.5615… → 2.56."},
+ {type:"text",stem:"A student adds 0.9 g of salt to a beaker of water that has a mass of 576.0301 g. Add the measurements and round correctly.",unit:"g",width:140,check:v=>{ const r=checkDp(v,576.9301,1); return r.ok||r.msg; },explain:"Calculator: 576.9301. The least precise measurement (0.9 g) has 1 decimal place, so the answer is 576.9 g."},
+ {type:"text",stem:"A rectangular label is 2.50 cm tall and 3.1 cm wide. Multiply to find its area and round correctly.",unit:"cm²",width:140,check:v=>{ const r=checkSig(v,7.75,2); return r.ok||r.msg; },explain:"Calculator: 7.75. 3.1 has only 2 sig figs, so round to 2: 7.8 cm²."}
 ],{id:"sgcl",title:"Regents-Style Questions"});
 
 /* rounding rules figure: 3 worked examples, each on one line */

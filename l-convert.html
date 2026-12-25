@@ -7,7 +7,7 @@
 <title>Dimensional Analysis</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=4612752659">
+<link rel="stylesheet" href="site.css?v=ccaaf5ee70">
 </head>
 <body>
 <style>
@@ -125,7 +125,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=4612752659"></script>
+<script src="site.js?v=ccaaf5ee70"></script>
 <script>(function(){
 
 const A=AS, L=A.U0, T=L.T;
@@ -164,10 +164,10 @@ L.WhichFactor(A.$("#wf-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "Two quantities that describe the same amount in different units form an ___.", "a": "equivalence"}, {"s": "An equivalence written as a fraction is a ___.", "a": "conversion factor"}, {"s": "Converting units by multiplying by conversion factors is ___.", "a": "dimensional analysis"}]);
 A.QSet(A.$("#qs"),[
  {type:"mc",stem:"Which conversion factor should be used to convert a mass in grams to kilograms?",choices:[`<span class="mth">${cf(P(3),"g",1,"kg")}</span>`,`<span class="mth">${cf(1,"kg",P(3),"g")}</span>`,`<span class="mth">${cf(1,"g",P(3),"kg")}</span>`,`<span class="mth">${cf(P(3),"kg",1,"g")}</span>`],ans:2,explain:"The given unit (g) goes on the bottom so it cancels, and the desired unit (kg) on top: 1 kg = 10³ g."},
- {type:"mc",stem:"2,000 mL can not be expressed as",choices:["2.0 × 10<sup>3</sup> mL","2 kL","2 L","2.0 × 10<sup>−3</sup> kL"],ans:2,explain:"2,000 mL × (10⁻³ L / 1 mL) = 2 L = 0.002 kL, not 2 kL."},
+ {type:"mc",stem:"A soda bottle holds 2,000 mL. This volume can not be expressed as",choices:["2.0 × 10<sup>3</sup> mL","2 kL","2 L","2.0 × 10<sup>−3</sup> kL"],ans:2,explain:"2,000 mL × (10⁻³ L / 1 mL) = 2 L = 0.002 kL, not 2 kL."},
  {type:"mc",stem:"The thickness of the leg of an ant is 0.035 cm. What is this thickness in millimeters?",choices:["0.0035 mm","0.35 mm","3.5 mm","35 mm"],ans:2,explain:"0.035 cm × (10⁻² m / 1 cm) × (1 mm / 10⁻³ m) = 0.35 mm."},
  {type:"num",stem:"How many seconds are in 2.5 hours? (1 h = 60 min, 1 min = 60 s)",unit:"s",ans:9000,tol:0.5,explain:"2.5 h × (60 min / 1 h) × (60 s / 1 min) = 9,000 s."},
- {type:"mc",stem:"What is 66 micrometers expressed in kilometers?",choices:["6.6 × 10<sup>−2</sup> km","6.6 × 10<sup>−5</sup> km","6.6 × 10<sup>−8</sup> km","6.6 × 10<sup>−9</sup> km"],ans:3,explain:"66 μm × (10⁻⁶ m / 1 μm) × (1 km / 10³ m) = 6.6 × 10⁻⁸ km."},
+ {type:"mc",stem:"A human hair is 66 micrometers wide. What is this width in kilometers?",choices:["6.6 × 10<sup>−2</sup> km","6.6 × 10<sup>−5</sup> km","6.6 × 10<sup>−8</sup> km","6.6 × 10<sup>−9</sup> km"],ans:3,explain:"66 μm × (10⁻⁶ m / 1 μm) × (1 km / 10³ m) = 6.6 × 10⁻⁸ km."},
  {type:"cr",stem:"Using dimensional analysis, show a correct numerical setup for converting 4.2 kilometers to centimeters. Then calculate the answer.",parts:["Setup","Answer"],model:["4.2 km × (10³ m / 1 km) × (1 cm / 10⁻² m): each given unit is on the bottom of the next factor so it cancels.","4.2 × 10⁵ cm (420,000 cm)"],noCredit:"A setup with a conversion factor upside down (units that don’t cancel), or an answer with no units."}
 ],{id:"dima",title:"Regents-Style Questions"});
 

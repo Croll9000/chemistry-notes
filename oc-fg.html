@@ -7,7 +7,7 @@
 <title>Functional Groups</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=4612752659">
+<link rel="stylesheet" href="site.css?v=ccaaf5ee70">
 </head>
 <body>
 <main class="wrap">
@@ -81,13 +81,13 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=4612752659"></script>
+<script src="site.js?v=ccaaf5ee70"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
 const O=A.ORG; const F=(id,h)=>{ const e=A.$("#"+id); if(e) e.innerHTML=h; };
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:10px">${O.structHTML(O.from("CC(O)C(=O)O"),{L:54,fs:19})}</div>`;
-F("f-fgintro",O.figRow([["CC","ethane (hydrocarbon)"],["CCO","ethanol (alcohol group)","struct",{boxes:[{atoms:[2]}]}]],{L:38}));
+F("f-fgintro",`<div class="rxf-wrap">`+O.figRow([["CC","ethane (hydrocarbon)"],["CCO","ethanol (alcohol group)","struct",{boxes:[{atoms:[2]}]}]],{L:38})+`<p class="cap" style="font-size:14px;color:#0e5f72;text-align:center;font-weight:700;margin-top:10px">The functional groups in this unit, each one boxed in red</p>`+O.fgRow(["CCCl","CCO","COC","CC=O","CC(C)=O","CC(=O)O","CC(=O)OC","CCN","CC(N)=O"],{cls:true,L:36})+`</div>`);
 F("f-car",O.figRow([["CCC=O", "aldehyde"], ["CC(C)=O", "ketone"], ["CC(=O)O", "organic acid"], ["CC(=O)OC", "ester"], ["CC(N)=O", "amide"]],{L:32}));
 P.TapSort(A.$("#cy-host"),{prompt:"This compound…",how:"Look for a C=O. In condensed formulas, CHO, CO, COOH, COO and CONH all contain one.",choices:[["y", "has a carbonyl"], ["n", "has no carbonyl"]],items:[["CH<sub>3</sub>CH<sub>2</sub>OH", "n", "–OH on an ordinary carbon; no C=O."], ["CH<sub>3</sub>CHO", "y", "–CHO has a C=O at the end."], ["CH<sub>3</sub>COCH<sub>3</sub>", "y", "–CO– is a C=O in the middle."], ["CH<sub>3</sub>OCH<sub>3</sub>", "n", "Only single bonds to the O."], ["CH<sub>3</sub>COOH", "y", "–COOH contains a C=O."], ["CH<sub>3</sub>CH<sub>2</sub>NH<sub>2</sub>", "n", "N on an ordinary carbon."], ["CH<sub>3</sub>CONH<sub>2</sub>", "y", "–CONH<sub>2</sub> contains a C=O."], ["CH<sub>3</sub>CH<sub>2</sub>Cl", "n", "A halogen, no oxygen at all."], ["HCOOCH<sub>3</sub>", "y", "–COO– contains a C=O."]]});
 A.VocabCheck(A.$("#vc-host"),[{"s": "An atom or group of atoms added to a hydrocarbon chain is a ___ group.", "a": "functional"}, {"s": "In a general formula, the letter ___ stands for the hydrocarbon chain.", "a": "R"}, {"s": "A carbon double bonded to an oxygen is a ___.", "a": "carbonyl"}]);

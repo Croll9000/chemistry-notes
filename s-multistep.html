@@ -7,7 +7,7 @@
 <title>Multistep Conversions</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=4612752659">
+<link rel="stylesheet" href="site.css?v=ccaaf5ee70">
 </head>
 <body>
 <main class="wrap">
@@ -109,7 +109,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=4612752659"></script>
+<script src="site.js?v=ccaaf5ee70"></script>
 <script>(function(){
 
 const A=AS, S=A.U6;
@@ -126,8 +126,8 @@ S.Converter(A.$("#st-host"),{make:l=>S.mkStoich(l),levels:[["mass","Mass to mass
 A.VocabCheck(A.$("#vc-host"),[{"s": "Converting grams of one substance to grams of another uses the ___ ratio from the balanced equation.", "a": "mole"}, {"s": "Grams are converted to moles by dividing by the ___.", "a": "molar mass"}]);
 A.QSet(A.$("#qs"),[
  {type:"mc",stem:"Which sequence of steps converts the mass of one substance into the mass of another substance in a reaction?",choices:["mass → mass","mass → moles → mass","mass → moles → moles → mass","mass → volume → mass"],ans:3,explain:"Mass of given → moles of given (molar mass) → moles of target (mole ratio) → mass of target (molar mass)."},
- {type:"text",stem:"How many liters of O<sub>2</sub>(g) at STP are in 64.0 g of O<sub>2</sub> (molar mass 32.00 g/mol)?",unit:"L",width:110,check:v=>A.lenient(v,44.8,{sf:3}),explain:"64.0 g ÷ 32.00 g/mol = 2.00 mol; 2.00 mol × 22.4 L/mol = 44.8 L."},
- {type:"mc",stem:"How many molecules are present in 11.2 L of N<sub>2</sub>(g) at STP?",choices:["3.01 × 10<sup>23</sup>","6.02 × 10<sup>23</sup>","1.20 × 10<sup>24</sup>","6.74 × 10<sup>24</sup>"],ans:1,explain:"11.2 L ÷ 22.4 L/mol = 0.500 mol; 0.500 mol × 6.02 × 10²³ = 3.01 × 10²³ molecules."},
+ {type:"text",stem:"A small tank at a hospital holds 64.0 g of O<sub>2</sub> (molar mass 32.00 g/mol). How many liters of O<sub>2</sub>(g) is this at STP?",unit:"L",width:110,check:v=>A.lenient(v,44.8,{sf:3}),explain:"64.0 g ÷ 32.00 g/mol = 2.00 mol; 2.00 mol × 22.4 L/mol = 44.8 L."},
+ {type:"mc",stem:"A chip factory uses 11.2 L of N<sub>2</sub>(g) at STP to fill bags of chips. How many molecules of N<sub>2</sub> is this?",choices:["3.01 × 10<sup>23</sup>","6.02 × 10<sup>23</sup>","1.20 × 10<sup>24</sup>","6.74 × 10<sup>24</sup>"],ans:1,explain:"11.2 L ÷ 22.4 L/mol = 0.500 mol; 0.500 mol × 6.02 × 10²³ = 3.01 × 10²³ molecules."},
  {type:"text",stem:"A self-inflating balloon contains 1.439 g of NaHCO<sub>3</sub> (molar mass 84.01 g/mol). Given C<sub>6</sub>H<sub>8</sub>O<sub>7</sub> + 3NaHCO<sub>3</sub> → 3CO<sub>2</sub> + 3H<sub>2</sub>O + Na<sub>3</sub>C<sub>6</sub>H<sub>5</sub>O<sub>7</sub>, calculate the mass of CO<sub>2</sub> (molar mass 44.01 g/mol) produced.",unit:"g CO₂",width:110,check:v=>A.lenAny(v,[0.7538,1.439/84*44],{sf:3}),explain:"1.439 g ÷ 84.01 g/mol = 0.01713 mol NaHCO₃ → × (3 mol CO₂ / 3 mol NaHCO₃) = 0.01713 mol CO₂ → × 44.01 g/mol = 0.754 g CO₂."},
  {type:"cr",stem:"Explain why 2.0 g of H<sub>2</sub> does not produce 2.0 g of H<sub>2</sub>O, even though the mole ratio of H<sub>2</sub> to H<sub>2</sub>O is 1 : 1.",parts:["Explanation"],model:["The mole ratio compares moles, not grams. One mole of H₂O (18.02 g) has a much greater mass than one mole of H₂ (2.02 g), so the same number of moles of water has a greater mass."],noCredit:"An answer that treats the mole ratio as a mass ratio."}]);
 

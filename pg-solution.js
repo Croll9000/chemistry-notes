@@ -1,0 +1,1 @@
+TT.app({key:"solution",title:"Solution builder",intro:"Click a solution, or type your own formulas on the right. The tool works out which particles belong in the water.",palette:TT.solution.palette,start:[],tips:["Salts and strong acids separate into ions. Weak acids mostly stay whole. Sugar stays whole.","Choose Make every particle movable to place particles by hand."]});

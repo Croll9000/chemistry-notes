@@ -3326,6 +3326,29 @@ h4.th-e{color:#b00000}h4.th-s{color:#1d5bb0}
 .rxs-sum{font-size:16px}
 .rxs-what{background:#fff8ef;border-left:4px solid #E07B00;border-radius:8px;padding:8px 12px;margin-top:10px;font-size:15.5px}
 .rxs-what p{margin:4px 0}
+/* Dec 25: clearer animation controls and a numbered step-by-step explanation */
+.rx-ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.rx-where{margin-top:8px;font-size:15px;color:#0e5f72}
+.rx-steplist{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.rx-steplist li button{display:block;width:100%;text-align:left;font:inherit;font-size:15.5px;line-height:1.4;color:#1b2328;background:#fff;border:1.5px solid #cfdde1;border-radius:10px;padding:8px 12px;cursor:pointer}
+.rx-steplist li.done button{color:#5f6b72;background:#f7fafb}
+.rx-steplist li.done button b::after{content:" ✓";color:#00a050}
+.rx-steplist li.now button{border-color:var(--teal-deep);background:#e7f6f9;box-shadow:0 0 0 2px var(--teal) inset}
+.lab-b .rx-steplist li.done button,.rx-steplist li.done button{border-color:#cfdde1;box-shadow:none;background:#f7fafb;color:#5f6b72}
+.lab-b .rx-steplist li:not(.now):not(.done) button{background:#fff;border-color:#cfdde1;box-shadow:none;color:#1b2328}
+/* Dec 25: structural reaction equations (O.rxFig) */
+.rxf{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;margin:8px 0;background:#fff;border:1px solid #CFDDE1;border-radius:12px;padding:10px}
+.rxf-m{margin:0;display:flex;flex-direction:column;align-items:center;gap:2px}
+.rxf-m figcaption{font-size:13.5px;font-weight:600;color:#0e5f72;text-align:center;max-width:220px}
+.rxf-op{font-size:24px;font-weight:700;color:#5f6b72}
+.rxf-t{font-size:20px}
+.rxf-arrow{display:inline-flex;flex-direction:column;align-items:center;font-size:13px;color:#5f6b72;line-height:1.1}
+.rxf-note{font-size:14px;color:#5f6b72;text-align:center;margin:2px 0 8px}
+.og-series{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.og-srow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#f7fcfd;border:1px solid #CFDDE1;border-radius:10px;padding:4px 10px}
+.og-slab{min-width:120px;font-size:15px;color:#0e5f72}
+.og-srow .og-figrow{justify-content:flex-start;margin:2px 0}
+.rxf-wrap{flex:1 1 100%;width:100%;min-width:0}
 
 /* c9t.css (Dec 18, QA): hero pictures sit on a light panel, so their text must be dark (it inherited the banner's white) */
 .hero .hero-art{color:#1B2328}
@@ -3346,8 +3369,6 @@ main .lab .cell.sel,main .lab .cell.sel *{color:#1B2328!important}
 .u-pg-eq{text-align:center;font-size:15px;margin:8px auto;max-width:640px}
 .u-pz-hot{cursor:pointer}.u-pz-hot:hover{stroke-width:3}
 
-
-/* >>> c9v.css */
 /* ===== c9v (Dec 24): solution equilibrium and Ksp pages ===== */
 .kq-eq{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px;font-size:23px;margin:8px 0 12px}
 .kq-term{display:inline-flex;align-items:center;gap:6px}
@@ -3391,5 +3412,9 @@ main .lab .cell.sel,main .lab .cell.sel *{color:#1B2328!important}
 .kq-ch button{font:700 16px var(--f-body,Inter,Arial);line-height:1.5;color:#1b2328;background:#fff;border:2px solid #9fb2bb;border-radius:9px;padding:7px 13px;cursor:pointer;display:inline-flex;align-items:center}
 .kq-ch button>.wf{margin:0}.kq-ch button:hover{border-color:#1F8FA8}.kq-ch button[aria-pressed="true"]{border-color:#1F8FA8;background:#e3f5f9;box-shadow:0 0 0 2px #1F8FA8 inset}.kq-ch button.wrong{border-color:#E00000;background:#ffecec}
 
-/* <<< c9v.css */
+/* Dec 25: the one-sentence situation above a unit conversion */
+.cx-say{font:500 17px/1.45 Inter,Arial,sans-serif;color:#2b3a42;margin:0 0 8px;letter-spacing:0}
+/* keep a value and its unit on one line, so it can be picked up */
+.t7-prob .t7-val:not([data-k="unk"]),.qp-t .t7-val:not([data-k="unk"]){white-space:nowrap}
+
 /* ==== DEC9 END ==== */

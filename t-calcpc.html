@@ -7,7 +7,7 @@
 <title>Heat During Phase Changes</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=4612752659">
+<link rel="stylesheet" href="site.css?v=ccaaf5ee70">
 </head>
 <body>
 <main class="wrap">
@@ -136,7 +136,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=4612752659"></script>
+<script src="site.js?v=ccaaf5ee70"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3;
@@ -148,8 +148,8 @@ S.workedTabs(A.$("#ex1"),[{label:"Melting",...S.wk("Ex: How much heat is needed 
 T.HeatSolve(A.$("#hg-host"),{only:["f","v"]});
 A.VocabCheck(A.$("#vc-host"),[{"s":"The heat needed to melt 1 g of a substance at its melting point is its ___.","a":"heat of fusion"},{"s":"The heat needed to vaporize 1 g of a substance at its boiling point is its ___.","a":"heat of vaporization"},{"s":"During a phase change, the ___ energy of the particles changes.","a":"potential"}]);
 A.QSet(A.$("#qs"),[
- {type:"text",stem:"How much heat is needed to vaporize 5.00 g of water at 100 °C? (H<sub>v</sub> = 2260 J/g)",unit:"J",width:120,check:v=>S.chk(v,11300,{minSf:2}),explain:"q = (5.00 g)(2260 J/g) = 11,300 J."},
- {type:"text",stem:"What mass of ice at 0 °C can be melted by 6680 J of heat? (H<sub>f</sub> = 334 J/g)",unit:"g",width:110,check:v=>S.chk(v,20.0,{minSf:2}),explain:"6680 J = m(334 J/g), so m = 6680 J ÷ 334 J/g = 20.0 g."},
+ {type:"text",stem:"A clothes iron makes steam by vaporizing 5.00 g of water at 100 °C. How much heat is needed? (H<sub>v</sub> = 2260 J/g)",unit:"J",width:120,check:v=>S.chk(v,11300,{minSf:2}),explain:"q = (5.00 g)(2260 J/g) = 11,300 J."},
+ {type:"text",stem:"A cooler full of ice at 0 °C absorbs 6680 J of heat from the warm air around it. What mass of ice melts? (H<sub>f</sub> = 334 J/g)",unit:"g",width:110,check:v=>S.chk(v,20.0,{minSf:2}),explain:"6680 J = m(334 J/g), so m = 6680 J ÷ 334 J/g = 20.0 g."},
  {type:"mc",stem:"Which equation is used to calculate the heat released when liquid water freezes at 0 °C?",choices:["q = mcΔT","q = mH<sub>f</sub>","q = mH<sub>v</sub>","K = °C + 273"],ans:2,explain:"Freezing is the reverse of melting (fusion), so it uses the heat of fusion."},
  {type:"mc",stem:"Why does a burn from steam at 100 °C usually cause more damage than a burn from the same mass of liquid water at 100 °C?",choices:["Steam has a higher temperature.","Steam releases its heat of vaporization as it condenses on the skin.","Liquid water has a lower specific heat capacity.","Steam has less potential energy than liquid water."],ans:2,explain:"Condensing steam releases 2260 J per gram before the water even begins to cool."},
  {type:"cr",stem:"Explain why q = mcΔT cannot be used to calculate the heat needed to boil water at 100 °C.",parts:["Explanation"],model:["During boiling, the temperature stays the same (ΔT = 0), because the heat increases the potential energy of the particles, not their kinetic energy. The heat is calculated with q = mH<sub>v</sub> instead."],noCredit:"An answer that does not mention that the temperature does not change during the phase change."}]);

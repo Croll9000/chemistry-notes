@@ -7,7 +7,7 @@
 <title>Gay-Lussac’s Law</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=4612752659">
+<link rel="stylesheet" href="site.css?v=ccaaf5ee70">
 </head>
 <body>
 <main class="wrap">
@@ -84,7 +84,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=4612752659"></script>
+<script src="site.js?v=ccaaf5ee70"></script>
 <script>(function(){
 
 const A=AS, G=A.U8, T=A.U7, S=A.U6, L=A.U0, P=A.U3, INK="#1b2328";
@@ -96,9 +96,9 @@ G.GasLawGame(A.$("#gl-host"),{only:"gay"});
 A.VocabCheck(A.$("#vc-host"),[{"s": "As the temperature of a gas increases at constant volume, its pressure ___.", "a": "increases"}, {"s": "Pressure and Kelvin temperature are ___ proportional.", "a": "directly"}, {"s": "Gay-Lussac’s law holds the ___ of the gas constant.", "a": "volume"}]);
 A.QSet(A.$("#qs"),[
 {type:"mc",stem:"A sealed rigid container of gas is heated. Which statement describes the gas?",choices:["Its volume increases.","Its pressure increases.","Its particles move more slowly.","Its pressure decreases."],ans:2,explain:"At constant volume, a higher temperature means a higher pressure."},
- {type:"text",stem:"A gas in a rigid container is at 100. kPa and 250. K. What is its pressure at 500. K?",unit:"kPa",width:100,check:v=>A.lenient(v,200,{sf:3}),explain:"Doubling the Kelvin temperature doubles the pressure: 200. kPa."},
- {type:"text",stem:"The air in a sealed container is at 1.20 atm and 300. K. At what Kelvin temperature will its pressure be 1.50 atm?",unit:"K",width:100,check:v=>A.lenient(v,375,{sf:3}),explain:"(1.20 atm)/(300. K) = (1.50 atm)/T₂, so T₂ = 375 K."},
- {type:"mc",stem:"A gas in a rigid container is cooled from 400. K to 200. K. Its pressure",choices:["doubles","is halved","stays the same","is quartered"],ans:2,explain:"Halving the Kelvin temperature halves the pressure."},
+ {type:"text",stem:"A rigid steel can holds gas at 100. kPa and 250. K. The can falls into a fire, and the gas heats up to 500. K. What is the new pressure of the gas?",unit:"kPa",width:100,check:v=>A.lenient(v,200,{sf:3}),explain:"Doubling the Kelvin temperature doubles the pressure: 200. kPa."},
+ {type:"text",stem:"A sealed glass jar holds air at 1.20 atm and 300. K. The jar will crack if the pressure of the air reaches 1.50 atm. At what Kelvin temperature will this happen?",unit:"K",width:100,check:v=>A.lenient(v,375,{sf:3}),explain:"(1.20 atm)/(300. K) = (1.50 atm)/T₂, so T₂ = 375 K."},
+ {type:"mc",stem:"A satellite carries gas in a rigid steel tank. When the satellite moves out of the sunlight, the gas cools from 400. K to 200. K. The pressure of the gas",choices:["doubles","is halved","stays the same","is quartered"],ans:2,explain:"Halving the Kelvin temperature halves the pressure."},
  {type:"cr",stem:"Using your knowledge of particle collisions, explain why the pressure of a gas in a rigid container increases when the gas is heated.",parts:["Explanation"],model:["Heating increases the average kinetic energy of the particles, so they move faster and collide with the walls more often and with more force. The container cannot expand, so the pressure increases."],noCredit:"An answer that says the volume increases."},
  {type:"mc",stem:"An engineer designs a steel tank that will be stored outdoors in summer. Why must the tank be built to hold a higher pressure than the pressure it is filled to on a cool day?",choices:["The volume of the tank shrinks when it is heated.","On a hot day the gas particles move faster and hit the walls harder and more often, so the pressure rises.","Gas particles are added to the tank when it is heated.","The gas condenses on a hot day."],ans:2,explain:"At constant volume, pressure rises in proportion to the Kelvin temperature, because faster particles strike the walls more often and harder."},
  {type:"text",stem:"A sealed glass jar holds air at 100. kPa and 20. °C. The jar is placed in boiling water at 100. °C. What is the new pressure of the air?",unit:"kPa",width:100,check:v=>A.lenient(v,100*373/293,{sf:3}),explain:"T₁ = 293 K, T₂ = 373 K: P₂ = (100. kPa)(373 K)/(293 K) = 127 kPa."}

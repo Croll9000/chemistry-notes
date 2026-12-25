@@ -7,7 +7,7 @@
 <title>Substitution</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=4612752659">
+<link rel="stylesheet" href="site.css?v=ccaaf5ee70">
 </head>
 <body>
 <main class="wrap">
@@ -61,17 +61,17 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=4612752659"></script>
+<script src="site.js?v=ccaaf5ee70"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
 const O=A.ORG; const F=(id,h)=>{ const e=A.$("#"+id); if(e) e.innerHTML=h; };
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:10px">${O.structHTML(O.from("CCCl"),{L:54,fs:19})}</div>`;
-F("f-sub",`<div class="rx-eq" style="font-size:19px">CH<sub>3</sub>CH<sub>3</sub> + Cl<sub>2</sub> <span style="font-size:14px">(UV light)</span> → CH<sub>3</sub>CH<sub>2</sub>Cl + HCl</div>`);
+F("f-sub",O.rxFig(["CC", "+", "=Cl<sub>2</sub>", ">UV light", ["CCCl", {"box": [2]}], "+", "=HCl"],{"note": "The Cl atom (boxed) takes the place of one H; that H leaves as HCl."})+`<div class="rx-eq" style="font-size:19px">CH<sub>3</sub>CH<sub>3</sub> + Cl<sub>2</sub> <span style="font-size:14px">(UV light)</span> → CH<sub>3</sub>CH<sub>2</sub>Cl + HCl</div>`);
 O.MechDemo(A.$("#ms-host"),{arrows:false,how:"Press Play to watch the atoms rearrange, or step through one stage at a time.",list:[{"label": "Ethane + Cl₂", "a": "CC", "R": ["Cl2", "UV"]}, {"label": "Propane + Br₂", "a": "CCC", "R": ["Br2", "UV"]}, {"label": "Benzene + Br₂", "a": "C1=CC=CC=C1", "R": ["Br2", "FeX"]}]});
 O.RxSim(A.$("#sim-host"),{"name": "substitution", "match": "^Substitution", "pattern": "alkane + halogen <small>(UV light)</small> → halide + hydrogen halide", "slots": [{"label": "Choose the alkane", "short": "alkane", "need": "Substitution needs a saturated hydrocarbon (an alkane), with only single bonds between carbons.", "palette": ["C"], "opts": [["C", "methane"], ["CC", "ethane"], ["CCC", "propane"], ["CCCC", "butane"]]}], "partner": {"label": "Choose the halogen and the conditions", "opts": [{"R": ["Cl2", "UV"], "label": "Cl<sub>2</sub>", "sub": "chlorine, UV light"}, {"R": ["Br2", "UV"], "label": "Br<sub>2</sub>", "sub": "bromine, UV light"}, {"R": ["Cl2"], "label": "Cl<sub>2</sub>", "sub": "chlorine, in the dark"}]}, "what": "<p>One halogen atom took the place of one hydrogen atom. That hydrogen left with the other halogen atom, so the reaction makes <b>two products</b>.</p>", "how": "Choose the starting molecule (or build your own), choose what to add, then press <b>React</b>. The animation plays slowly; use the Speed buttons under it to change that, or step through it one stage at a time."});
 O.ProductGame(A.$("#pp-host"),{"items": [{"a": "CC", "R": ["Br2", "UV"]}, {"a": "C", "R": ["Cl2", "UV"]}, {"a": "CC", "R": ["Cl2", "UV"]}, {"a": "C", "R": ["Br2", "UV"]}, {"a": "C1=CC=CC=C1", "R": ["Br2", "FeX"]}]});
-A.VocabCheck(A.$("#vc-host"),[{"s": "One atom replacing a hydrogen on a saturated hydrocarbon is ___.", "a": "substitution"}, {"s": "Substitution of an alkane with a halogen needs ___ light.", "a": "ultraviolet"}, {"s": "Besides the organic product, substitution with Cl2 makes ___.", "a": "HCl"}]);
+A.VocabCheck(A.$("#vc-host"),[{"s": "One atom replacing a hydrogen on a saturated hydrocarbon is ___.", "a": "substitution"}, {"s": "Substitution of an alkane with a halogen needs ___ light.", "a": "ultraviolet"}, {"s": "Besides the organic product, substitution with Cl<sub>2</sub> makes ___.", "a": "HCl"}]);
 A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Given the reaction: C<sub>2</sub>H<sub>6</sub> + Cl<sub>2</sub> → C<sub>2</sub>H<sub>5</sub>Cl + HCl. What type of reaction is represented?", "choices": ["addition", "esterification", "polymerization", "substitution"], "ans": 4, "explain": "Cl replaces an H on a saturated hydrocarbon."}, {"type": "mc", "stem": "Which products form when methane reacts with chlorine in ultraviolet light?", "choices": ["CH<sub>3</sub>Cl and HCl", "CH<sub>2</sub>Cl<sub>2</sub> and H<sub>2</sub>", "CH<sub>4</sub>Cl<sub>2</sub> only", "C and HCl"], "ans": 1, "explain": "One Cl swaps in for one H; the H leaves as HCl."}, {"type": "mc", "stem": "Which hydrocarbon reacts with Br<sub>2</sub> by substitution?", "choices": ["ethene", "propene", "ethane", "ethyne"], "ans": 3, "explain": "Ethane is saturated."}, {"type": "mc", "stem": "Why can an alkane not undergo an addition reaction?", "choices": ["It has no double or triple bond to open.", "It has no hydrogen atoms.", "It is ionic.", "It contains oxygen."], "ans": 1, "explain": "Alkanes are saturated."}, {"type": "cr", "stem": "Ethane reacts with bromine, Br<sub>2</sub>, in ultraviolet light. Write the formulas of both products.", "parts": ["Products"], "model": ["C<sub>2</sub>H<sub>5</sub>Br (bromoethane) and HBr."], "noCredit": "Giving only one product, or C<sub>2</sub>H<sub>6</sub>Br<sub>2</sub>."}]);
 
 })();</script>

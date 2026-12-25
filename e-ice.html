@@ -7,7 +7,7 @@
 <title>Solving Equilibrium Problems</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=4612752659">
+<link rel="stylesheet" href="site.css?v=ccaaf5ee70">
 </head>
 <body>
 <main class="wrap">
@@ -118,7 +118,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=4612752659"></script>
+<script src="site.js?v=ccaaf5ee70"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -132,7 +132,7 @@ S.workedTabs(A.$("#ex4"),[{label:"Perfect square",enr:true,...S.wk("Ex: 0.40 M H
 P.TapSort(A.$("#ts-host"),{prompt:"Which strategy solves this problem?",how:"Read each problem and choose the strategy that fits what it gives you.",choices:Q2.STRAT,items:Q2.STRAT_ITEMS});
 Q2.ICE(A.$("#ice-host"),{level:"easy"}); Q2.ICE(A.$("#ice2-host"),{level:"hard"});
 A.VocabCheck(A.$("#vc-host"),[{"s": "ICE stands for Initial, Change and ___.", "a": "Equilibrium"}, {"s": "Only ___ concentrations are substituted into K.", "a": "equilibrium"}, {"s": "In the Change row, reactants get a ___ sign when the reaction moves forward.", "a": "negative"}, {"s": "If K is very small, x must be less than ___% of the starting concentration for the shortcut to be fair.", "a": "5"}]);
-A.QSet(A.$("#qs"),[{"type": "mc", "stem": "For N<sub>2</sub>(g) + 3H<sub>2</sub>(g) ⇌ 2NH<sub>3</sub>(g), if the change in [N<sub>2</sub>] is −x, what is the change in [H<sub>2</sub>]?", "choices": ["−x", "+3x", "−3x", "+2x"], "ans": 3, "explain": "Three H₂ are used for each N₂."}, {"type": "mc", "stem": "For N<sub>2</sub>O<sub>4</sub>(g) ⇌ 2NO<sub>2</sub>(g), 0.100 M N<sub>2</sub>O<sub>4</sub> is sealed in a flask. At equilibrium [NO<sub>2</sub>] = 0.040 M. What is [N<sub>2</sub>O<sub>4</sub>] at equilibrium?", "choices": ["0.060 M", "0.040 M", "0.020 M", "0.080 M"], "ans": 4, "explain": "2x = 0.040, x = 0.020; 0.100 − 0.020 = 0.080 M."}, {"type": "mc", "stem": "For A(g) ⇌ 2B(g), K = 0.50. At equilibrium [A] = 0.32 M. What is [B]?", "choices": ["0.16 M", "0.40 M", "0.64 M", "0.080 M"], "ans": 2, "explain": "[B]² = (0.50)(0.32) = 0.16, so [B] = 0.40 M."}, {"type": "mc", "stem": "Which problem needs an ICE table?", "choices": ["K and every equilibrium concentration but one are given.", "Every equilibrium concentration is given.", "The starting concentrations and K are given.", "The problem asks only for the K expression."], "ans": 3, "explain": "Starting amounts mean the changes must be tracked."}, {"type": "cr", "stem": "0.30 M CO and 0.30 M H<sub>2</sub>O react: CO(g) + H<sub>2</sub>O(g) ⇌ CO<sub>2</sub>(g) + H<sub>2</sub>(g), K = 4.0. Find [CO<sub>2</sub>] at equilibrium.", "parts": ["ICE table", "Square root step", "[CO₂]"], "model": ["E row: 0.30 − x, 0.30 − x, x, x", "√4.0 = 2.0 = x/(0.30 − x)", "0.60 − 2x = x, so x = 0.20 M = [CO₂]"], "noCredit": "Taking the square root of only one side, or substituting the Initial row."}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "A fertilizer plant makes ammonia: N<sub>2</sub>(g) + 3H<sub>2</sub>(g) ⇌ 2NH<sub>3</sub>(g). If the change in [N<sub>2</sub>] is −x, what is the change in [H<sub>2</sub>]?", "choices": ["−x", "+3x", "−3x", "+2x"], "ans": 3, "explain": "Three H₂ are used for each N₂."}, {"type": "mc", "stem": "Colorless N<sub>2</sub>O<sub>4</sub> gas changes into brown NO<sub>2</sub> gas: N<sub>2</sub>O<sub>4</sub>(g) ⇌ 2NO<sub>2</sub>(g). A student seals 0.100 M N<sub>2</sub>O<sub>4</sub> in a flask. At equilibrium, [NO<sub>2</sub>] = 0.040 M. What is [N<sub>2</sub>O<sub>4</sub>] at equilibrium?", "choices": ["0.060 M", "0.040 M", "0.020 M", "0.080 M"], "ans": 4, "explain": "2x = 0.040, x = 0.020; 0.100 − 0.020 = 0.080 M."}, {"type": "mc", "stem": "A chemist seals gas A in a flask, and part of it changes into gas B: A(g) ⇌ 2B(g). For this reaction, K = 0.50. At equilibrium, [A] = 0.32 M. What is [B]?", "choices": ["0.16 M", "0.40 M", "0.64 M", "0.080 M"], "ans": 2, "explain": "[B]² = (0.50)(0.32) = 0.16, so [B] = 0.40 M."}, {"type": "mc", "stem": "Which problem needs an ICE table?", "choices": ["K and every equilibrium concentration but one are given.", "Every equilibrium concentration is given.", "The starting concentrations and K are given.", "The problem asks only for the K expression."], "ans": 3, "explain": "Starting amounts mean the changes must be tracked."}, {"type": "cr", "stem": "0.30 M CO and 0.30 M H<sub>2</sub>O react: CO(g) + H<sub>2</sub>O(g) ⇌ CO<sub>2</sub>(g) + H<sub>2</sub>(g), K = 4.0. Find [CO<sub>2</sub>] at equilibrium.", "parts": ["ICE table", "Square root step", "[CO₂]"], "model": ["E row: 0.30 − x, 0.30 − x, x, x", "√4.0 = 2.0 = x/(0.30 − x)", "0.60 − 2x = x, so x = 0.20 M = [CO₂]"], "noCredit": "Taking the square root of only one side, or substituting the Initial row."}]);
 
 })();</script>
 <script>AS.U3.addSources("e-ice");AS.completion(document.querySelector(".wrap"),"e-ice");AS.chrome("e-ice");</script>

@@ -1,4 +1,4 @@
-/* Shared library for the Atomic Structure notes site */
+/*p25 dedupe*//* Shared library for the Atomic Structure notes site */
 (function(){
 "use strict";
 const A = window.AS = {};
@@ -1650,6 +1650,8 @@ A.toggleCalc = function(){
 
 /* ---------------- standard game frame ----------------
    Every game: options + buttons in one bar at the top, feedback right below it, then the puzzle. */
+/* p23: count click listeners on buttons (the game frame uses it to keep the Check button that a game actually wired) */
+if(!EventTarget.prototype.addEventListener._clk){ const AEL=EventTarget.prototype.addEventListener; const W=function(t,f,o){ if(t==="click"&&this&&this.tagName==="BUTTON") this._clk=(this._clk||0)+1; return AEL.call(this,t,f,o); }; W._clk=1; EventTarget.prototype.addEventListener=W; }
 A.Game = function(host, o={}){
   const root=A.h("div",{class:"lab-b game"});
   root.innerHTML=`${o.how?`<p class="how">${o.how}</p>`:""}<div class="g-top"><div class="g-opts"></div><div class="g-btns"></div>${o.score!==false?`<span class="score-chip" aria-live="polite"></span>`:""}</div><div class="status g-msg idle" aria-live="polite">${o.idle||""}</div><div class="g-stage"></div>`;
@@ -1674,8 +1676,10 @@ A.Game = function(host, o={}){
   /* one place for Check in every game: a single Check button drawn inside the puzzle moves up to the top-right buttons */
   let adopted=null, home=null;
   const adopt=()=>{ const own=[...btns.querySelectorAll("button")].some(b=>b!==adopted&&/^check$/i.test(b.textContent.trim())); if(own) return;
-    const cands=[...st.stage.querySelectorAll("button")].filter(b=>/^check$/i.test(b.textContent.trim())&&!b.closest(".skf,.xc,.snb"));
-    if(cands.length===1){ const b=cands[0]; if(adopted&&adopted!==b) adopted.remove(); home=b.parentNode; b.classList.remove("sm"); b.style.marginTop=""; btns.insertBefore(b,btns.firstChild); adopted=b; }
+    const cands=[...Element.prototype.querySelectorAll.call(st.stage,"button")].filter(b=>/^check$/i.test(b.textContent.trim())&&!b.closest(".skf,.xc,.snb"));
+    if(cands.length===1){ const b=cands[0];
+      if(adopted&&adopted!==b&&adopted.isConnected&&!(b._clk||b.onclick)&&(adopted._clk||0)>(adopted._clkA||0)){ home=b.parentNode; b.remove(); adopted._clkA=adopted._clk; adopted.hidden=!home.isConnected||!!home.closest("[hidden]"); return; }
+      if(adopted&&adopted!==b) adopted.remove(); b._clkA=b._clk||0; home=b.parentNode; b.classList.remove("sm"); b.style.marginTop=""; btns.insertBefore(b,btns.firstChild); adopted=b; }
     if(adopted&&home) adopted.hidden=!home.isConnected||!!home.closest("[hidden]"); };
   /* the adopted Check button lives in the toolbar, outside the stage. Games look up (and disable) their Check button inside the stage,
      so stage lookups also find the adopted button; otherwise a game could not disable it, and clicking Check again re-ran the step (Nov 15 fix:
@@ -2521,7 +2525,7 @@ L.MetricGame=function(host){
     const b=A.pick(Object.keys(BASE)), pk=A.pick(OK[b]), p=PFX.find(x=>x[0]===pk), toBase=Math.random()<.5;
     const v= toBase? +(A.rand(11,980)/A.pick([1,10,100])).toPrecision(3) : +(A.rand(11,980)/A.pick([1,10,100,1000])).toPrecision(3);
     const from= toBase? p[0]+b : b, to= toBase? b : p[0]+b, ans= toBase? v*Math.pow(10,p[1]) : v/Math.pow(10,p[1]);
-    A.$("#mc-q").innerHTML=`${v} ${from} = ? ${to}`;
+    A.$("#mc-q").innerHTML=`${A.CTX.metric(v,from,to)}${v} ${from} = ? ${to}`;
     const O=A.$("#mc-o"); O.innerHTML=""; delete O.dataset.done;
     const F=Math.pow(10,Math.abs(p[1])), FT=P10(Math.abs(p[1])); const toSmaller= toBase? p[1]>0 : p[1]<0;
     [["mul",`Larger unit → smaller unit: multiply by ${FT}`],["div",`Smaller unit → larger unit: divide by ${FT}`]].forEach(([k,t])=>{ const bt=A.h("button",{type:"button"},t); bt.addEventListener("click",()=>{ if(O.dataset.done) return; const right= (k==="mul")===toSmaller;
@@ -2737,9 +2741,9 @@ L.TempGame=function(host){
   g.button("New temperature",()=>next(),"ghost");
   g.stage.innerHTML=`<div class="qp"><small>Convert</small><div class="qp-t num" id="tc-q"></div><div style="font-size:15px;color:#5f6b72;margin-top:4px">K = °C + 273.15</div></div><div id="tc-c"></div>`;
   function next(){ g.fresh(); g.msg(""); const m= mode==="mix"? A.pick(["CK","KC"]) : mode; const dp=A.pick([0,0,1]);
-    if(m==="CK"){ const c=+(A.rand(-2500,2500)/10).toFixed(dp); const k=c+273.15; A.$("#tc-q").innerHTML=`${c.toFixed(dp)} °C = ? K`;
+    if(m==="CK"){ const c=+(A.rand(-2500,2500)/10).toFixed(dp); const k=c+273.15; A.$("#tc-q").innerHTML=`${A.CTX.temp(c,c.toFixed(dp)+" °C","kelvin")}${c.toFixed(dp)} °C = ? K`;
       U.Calc(A.$("#tc-c"),{lhs:{sym:"K",name:"temperature",unit:"K"},form:"line",terms:[{sym:"°C",name:"Celsius temperature",unit:"°C",val:c,atol:.001},"+",{sym:"273.15",name:"constant",unit:"",val:273.15,atol:.001}],ans:k,ansText:`${k.toFixed(2)} → ${L.roundDp(k,dp).toFixed(dp)}`,check:v=>chk(v,k,dp),onCorrect:()=>win(`${c.toFixed(dp)} °C + 273.15 = ${k.toFixed(2)} → ${L.roundDp(k,dp).toFixed(dp)} K`),onWrong:()=>g.lose()}); }
-    else { const k=+(A.rand(150,6000)/10).toFixed(dp); const c=k-273.15; A.$("#tc-q").innerHTML=`${k.toFixed(dp)} K = ? °C`;
+    else { const k=+(A.rand(150,6000)/10).toFixed(dp); const c=k-273.15; A.$("#tc-q").innerHTML=`${A.CTX.temp(c,k.toFixed(dp)+" K","degrees Celsius")}${k.toFixed(dp)} K = ? °C`;
       U.Calc(A.$("#tc-c"),{lhs:{sym:"K",name:"Kelvin temperature",unit:"K",val:k,atol:.001},form:"line",terms:[{sym:"°C",name:"Celsius temperature",unit:"°C",unk:true},"+",{sym:"273.15",name:"constant",unit:"",val:273.15,atol:.001}],ans:c,ansText:`${c.toFixed(2)} → ${L.roundDp(c,dp).toFixed(dp)}`,check:v=>chk(v,c,dp),onCorrect:()=>win(`${k.toFixed(dp)} K = °C + 273.15, so °C = ${c.toFixed(2)} → ${L.roundDp(c,dp).toFixed(dp)} °C`),onWrong:()=>g.lose()}); } }
   function chk(v,exact,dp){ const x=L.num(v); if(isNaN(x)) return "Type your answer as a number."; if(Math.abs(x+exact)<0.6&&Math.abs(exact)>1) return "Check the sign. Kelvin is always 273.15 more than Celsius."; return A.lenient(v,exact,{dp,abs:Math.max(.16,1.01*Math.pow(10,-dp))}); }
   const win=t=>{ g.win(); g.msg("✔ "+t,"good"); g.later(next,2800); };
@@ -2778,13 +2782,20 @@ L.DABuilder=function(host,opt={}){
    <div class="da-step"><h4><b>1</b>Relevant equivalences (not all of them are needed):</h4><div class="da-eqlist" id="da-eqs"></div></div>
    <div class="da-step"><h4><b>2</b>Set up the conversion factor(s): given unit on the bottom, desired unit on top.</h4><div id="da-ch"></div><div class="da-eq" id="da-eq"></div><div class="dd-pool" id="da-pool" style="margin-top:8px;justify-content:center"></div><div class="center" style="margin-top:8px"><button class="btn" type="button" id="da-chk">Check setup</button></div></div>
    <div class="da-step locked" id="da-s6"><h4><b>3</b>Multiply by the numbers on top, divide by the numbers on the bottom.</h4><div class="mth" id="da-math" style="font-size:19px"></div><div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><span class="cx-slot"><input class="cx-in" id="da-ans" style="width:200px" inputmode="decimal" autocomplete="off" aria-label="answer"><small id="da-ansu">answer</small></span><button class="btn sm" type="button" id="da-go" style="margin-left:6px">Check answer</button></div><p class="muted" style="margin:18px 0 0;font-size:13px">For scientific notation, type x10, a space, then the exponent: 2.5 x10 4 becomes 2.5 × 10⁴.</p></div></div>`;
-  let P0=null, dd=null, cards=[], CH=null;
+  let P0=null, dd=null, cards=[], CH=null; const H=A.HELP(g); /*p22*/
+  const fmtN0=n=>A.HELP.num(+n,6);
+  const plan=()=>{ let cur=P0.from==="day"?"day":P0.from; return P0.path.map(k=>{ const [x,y]=EQ[k]; const bot=x[1]===cur?x:y, top=bot===x?y:x; cur=top[1]; return {k,top,bot,side:bot===x?0:1}; }); };
+  const setupTxt=()=>plan().map((f,i)=>`factor ${i+1} has ${f.bot[1]} on the bottom and ${f.top[1]} on top`).join("; ")+".";
+  function fillSetup(){ if(CH){ CH.fill("g",plan().map(f=>[fmtN0(f.top[0]),f.top[1],fmtN0(f.bot[0]),f.bot[1]]),"w"); check(); return; }
+    const kd=el=>el&&el.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}));
+    plan().forEach((f,i)=>{ [[f.k+"_"+(1-f.side),"t"+i],[f.k+"_"+f.side,"b"+i]].forEach(([cid,sl])=>{ kd(g.root.querySelector(`.dd-card[data-cid="${cid}"]`)); kd(A.$(`#da-eq .da-slot[data-s="${sl}"]`)); }); }); check(); }
+  const setupHelp=()=>({setup:setupTxt,fill:fillSetup});
   function pickProb(){ if(opt.probs) return A.pick(opt.probs); const pool=PROBS.filter(p=> !opt.moles && (p[2].includes("mol")||p[0]==="mol"||p[1]==="mol")? false : lvl==="mix"? true : lvl==="one"? p[2].length===1&&p[0]!=="mol"&&p[1]!=="mol" : lvl==="two"? p[2].length===2&&!/mi|h|day|yd/.test(p[0]) : lvl==="life"? /mi|^h$|day|yd/.test(p[0]) : p[2].includes("mol")); return A.pick(pool); }
-  function next(){ g.fresh(); g.msg(""); const [from,to,path,dis,[lo,hi]]=pickProb();
+  function next(){ g.fresh(); g.msg(""); H.reset(); const [from,to,path,dis,[lo,hi]]=pickProb();
     let v= from==="particles"? +(lo*Math.pow(hi/lo,Math.random())).toPrecision(3) : +(lo+Math.random()*(hi-lo)).toPrecision(A.pick([2,3]));
     if(from==="day") v=A.rand(2,7); P0={from,to,path,dis,v,k:path.length}; const vTxt= from==="particles"? fmtN(v) : L.commas(String(v));
     const build=mode!=="easy", S0=(h,k,id)=>build&&A.chainSrc?A.chainSrc(h,k,id):h;
-    A.$("#da-q").innerHTML=`Convert ${S0(`<span class="mth" style="font-size:22px">${from==="day"? vTxt+"&thinsp;"+un("days") : q(vTxt,from)}</span>`,"start","g")} to ${S0(`<span class="mth" style="font-size:22px">${un(to)}</span>`,"end","w")}.`;
+    { const s1=S0(`<span class="mth" style="font-size:22px">${from==="day"? vTxt+"&thinsp;"+un("days") : q(vTxt,from)}</span>`,"start","g"), s2=S0(`<span class="mth" style="font-size:22px">${un(to)}</span>`,"end","w"); A.$("#da-q").innerHTML=A.CTX.conv(from,to,v,s1,s2)||`Convert ${s1} to ${s2}.`; }
     A.$("#da-eqs").closest(".da-step").hidden=mode==="hard"; A.$("#da-eq").hidden=build; A.$("#da-pool").hidden=build; A.$("#da-ch").innerHTML=""; CH=null; g.root.classList.toggle("ch-on",build);
     A.$("#da-eq").closest(".da-step").querySelector("h4").innerHTML=build? "<b>2</b>Build the setup: drag in the starting quantity, empty conversion factors and the unit you want. Type the number and unit on the top and bottom of each factor." : "<b>2</b>Set up the conversion factor(s): given unit on the bottom, desired unit on top.";
     if(build){ const fu=from==="day"?"day":from; CH=A.Chain(A.$("#da-ch"),{root:g.root,starts:{g:{n:v,u:fu,txt:vTxt}},ends:{w:{u:to}},label:x=>x.u==="day"?`${x.txt}&thinsp;${un("days")}`:q(x.txt,x.u),wantLabel:w=>un(w.u),parse:(n,u)=>L.readQ(n,u),valid:(t,b)=>L.validQ(t,b),key:x=>x.u,keyW:w=>w.u,keyText:k=>k,say:(m,c)=>g.msg(m,c),more:"Go through the base unit (m, g, L or s), or add another factor.",
@@ -2797,8 +2808,8 @@ L.DABuilder=function(host,opt={}){
     const pool=A.$("#da-pool"); dd=A.DragDrop({root:g.root,pool,mode:"later",targets:A.$$("#da-eq .da-slot").map(el=>({el,id:el.dataset.s})),cards:A.shuffle(cards).map(c=>({id:c.id,html:c.html,label:`${c.n} ${c.u}`})),onChange:()=>{}});
     A.$$("#da-pool .dd-card").forEach(c=>c.classList.add("qcard"));
     A.$("#da-s6").classList.add("locked"); A.$("#da-math").innerHTML=""; A.$("#da-ans").value=""; A.$("#da-ans").classList.remove("ok","no"); A.$("#da-ansu").textContent=`answer (${A.subUnit?A.subUnit(to):to})`; A.$("#da-chk").disabled=false; }
-  function check(){ if(CH){ const r=CH.check(); if(!r.ok){ g.lose(); CH.mark(false,r.bad||[]); g.msg(r.msg,"bad"); return; } CH.mark(true); CH.lock(); A.$("#da-chk").disabled=true; g.msg("✔ The setup is correct. Watch the units cancel, then calculate (Step 3).","good");
-      P0.ans=r.ans; const pw=t=>/×|<sup>|e/.test(t)? `(${t})` : t; const gT=P0.from==="particles"?fmtN(P0.v):L.commas(String(P0.v)); const tops=r.factors.map(f=>fmtN(f.t.n)), bots=r.factors.map(f=>fmtN(f.b.n));
+  function check(){ if(CH){ const r=CH.check(); if(!r.ok){ if(/^(Drag|Type a)/.test(r.msg)){ g.msg(r.msg,"warn"); return; } g.lose(); CH.mark(false,r.bad||[]); H.miss("setup",r.msg,setupHelp()); return; } CH.mark(true); CH.lock(); A.$("#da-chk").disabled=true; g.msg("✔ The setup is correct. Watch the units cancel, then calculate (Step 3).","good");
+      P0.ans=r.ans; try{ P0.fac=[r.factors.map(f=>f.t.n),r.factors.map(f=>f.b.n)]; }catch(e){ P0.fac=null; } const pw=t=>/×|<sup>|e/.test(t)? `(${t})` : t; const gT=P0.from==="particles"?fmtN(P0.v):L.commas(String(P0.v)); const tops=r.factors.map(f=>fmtN(f.t.n)), bots=r.factors.map(f=>fmtN(f.b.n));
       A.$("#da-math").innerHTML=`${pw(gT)} × ${tops.map(n=>`(${n})`).join(" × ")} ÷ ${bots.length>1? "("+bots.map(n=>pw(n)).join(" × ")+")" : pw(bots[0])} = ?`; A.$("#da-s6").classList.remove("locked"); return; }
     const pl=dd.placement(), at={}; Object.entries(pl).forEach(([cid,s])=>{ if(s) at[s]=cards.find(c=>c.id===cid); });
     for(let i=0;i<P0.k;i++) if(!at["t"+i]||!at["b"+i]){ g.msg("Fill every box first: each conversion factor needs a top and a bottom.","warn"); return; }
@@ -2813,19 +2824,21 @@ L.DABuilder=function(host,opt={}){
       if(b.u!==cur){ bad= t.u===cur? `Conversion factor ${i+1} is upside down. The unit you are canceling (${cur}) must be on the bottom.` : `The bottom of conversion factor ${i+1} must have the unit you need to cancel: ${cur}.`; break; }
       cur=t.u; }
     if(!bad&&cur!==P0.to) bad=`After canceling, you are left with ${cur}, but you want ${P0.to}. ${P0.k>1?"Go through the base unit: the first factor converts to the base unit, the second converts to the desired unit.":""}`;
-    if(bad){ g.lose(); g.msg(bad,"bad"); dd.mark(()=>false); return; }
+    if(bad){ g.lose(); H.miss("setup",bad,setupHelp()); dd.mark(()=>false); return; }
     dd.mark(()=>true); A.$("#da-chk").disabled=true; g.msg("✔ The setup is correct. Watch the units cancel, then calculate (Step 3).","good");
     /* step 5: strike the canceled units */
     const gi=A.$("#da-given i"); gi&&gi.classList.add("xu");
     for(let i=0;i<P0.k;i++){ const bi=A.$(`#da-eq .da-slot[data-s="b${i}"] i`); bi&&setTimeout(()=>bi.classList.add("xu"),200+i*350); if(i<P0.k-1){ const ti=A.$(`#da-eq .da-slot[data-s="t${i}"] i`); ti&&setTimeout(()=>ti.classList.add("xu"),380+i*350); } }
     const tops=[...Array(P0.k).keys()].map(i=>at["t"+i].n), bots=[...Array(P0.k).keys()].map(i=>at["b"+i].n);
-    P0.ans=P0.v*tops.reduce((a,b)=>a*b,1)/bots.reduce((a,b)=>a*b,1);
+    P0.ans=P0.v*tops.reduce((a,b)=>a*b,1)/bots.reduce((a,b)=>a*b,1); P0.fac=[tops,bots];
     const pw=t=>t.includes("×")||t.includes("<sup>")? `(${t})` : t; const gT=P0.from==="particles"?fmtN(P0.v):L.commas(String(P0.v)); A.$("#da-math").innerHTML=`${pw(gT)} × ${tops.map(n=>`(${fmtN(n)})`).join(" × ")} ÷ ${bots.length>1? "("+bots.map(n=>pw(fmtN(n))).join(" × ")+")" : pw(fmtN(bots[0]))} = ?`;
     A.$("#da-s6").classList.remove("locked"); }
-  function go(){ if(P0.ans==null||A.$("#da-s6").classList.contains("locked")){ g.msg("Check your setup first. Then calculate the answer.","warn"); return; } const v=L.num(A.$("#da-ans").value); const r=isNaN(v)? false : A.lenient(A.$("#da-ans").value,P0.ans,{sf:P0.from==="day"?3:Math.max(2,L.sigCount(String(P0.v))||3)}); if(typeof r==="string"){ g.lose(); g.msg(r,"warn"); return; } const ok=r===true; const i=A.$("#da-ans"); i.classList.toggle("ok",ok); i.classList.toggle("no",!ok);
-    if(ok){ g.win(); A.$$("#da-eq .blank, #da-ch .blank").forEach(b=>b.innerHTML=nice(P0.ans)); g.msg(`✔ ${P0.from==="particles"?fmtN(P0.v):L.commas(String(P0.v))} ${P0.from} = ${nice(P0.ans)} ${P0.to}. Check: the answer has the desired unit.`,"good"); g.later(next,4200); }
-    else { g.lose(); g.msg(isNaN(v)? "Type a number." : Math.abs(v*P0.ans)>0&&Math.abs(Math.log10(Math.abs(v/P0.ans)))>1.5? "That’s off by a power of 10. Use parentheses around numbers in scientific notation, and divide by everything on the bottom." : "Recheck the multiplication and division.","bad"); } }
-  A.$("#da-chk").addEventListener("click",check); A.$("#da-go").addEventListener("click",go); A.$("#da-ans").addEventListener("keydown",e=>{ if(e.key==="Enter") go(); });
+  function go(){ if(P0.ans==null||A.$("#da-s6").classList.contains("locked")){ g.msg("Check your setup first. Then calculate the answer.","warn"); return; } const v=L.num(A.$("#da-ans").value); const r=isNaN(v)? false : A.lenient(A.$("#da-ans").value,P0.ans,{sf:P0.from==="day"?3:Math.max(2,L.sigCount(String(P0.v))||3),early:(A.CALC&&A.CALC.earlyChain&&P0.fac)?A.CALC.earlyChain(P0.v,P0.fac[0],P0.fac[1]):undefined}); if(typeof r==="string"){ g.lose(); g.msg(r,"warn"); return; } const ok=r===true; const i=A.$("#da-ans"); i.classList.toggle("ok",ok); i.classList.toggle("no",!ok);
+    if(ok){ H.win(); A.$$("#da-eq .blank, #da-ch .blank").forEach(b=>b.innerHTML=nice(P0.ans)); g.msg(`✔ ${P0.from==="particles"?fmtN(P0.v):L.commas(String(P0.v))} ${P0.from} = ${nice(P0.ans)} ${P0.to}. Check: the answer has the desired unit.`,"good"); H.done(); if(!H.helped) g.later(next,4200); }
+    else { if(isNaN(v)){ i.classList.remove("no"); g.msg("Type your answer in the box first.","warn"); return; } g.lose(); H.miss("ans",Math.abs(v*P0.ans)>0&&Math.abs(Math.log10(Math.abs(v/P0.ans)))>1.5? "That’s off by a power of 10. Use parentheses around numbers in scientific notation, and divide by everything on the bottom." : "Recheck the multiplication and division.",{setup:()=>P0.fac?`${fmtN0(P0.v)} × ${P0.fac[0].map(fmtN0).join(" × ")} ÷ ${P0.fac[1].length>1?"("+P0.fac[1].map(fmtN0).join(" × ")+")":fmtN0(P0.fac[1][0])}`:"",fill:()=>{ A.$("#da-ans").value=A.HELP.ans(P0.ans,P0.from==="day"?3:Math.max(2,L.sigCount(String(P0.v))||3)); go(); }}); } }
+  A.$("#da-chk").addEventListener("click",check); A.$("#da-go").addEventListener("click",go);
+  A.HELP.enter(g.stage,"#da-ch .ty-n, #da-ch .ty-u",()=>{ if(!A.$("#da-chk").disabled) check(); }); A.HELP.clearRed(g.stage);
+  host._dab={P:()=>P0,help:()=>H,plan:()=>plan(),fillSetup:()=>fillSetup()}; A.$("#da-ans").addEventListener("keydown",e=>{ if(e.key==="Enter") go(); });
   next();
 };
 L.WhichFactor=function(host,opt={}){
@@ -3985,45 +3998,7 @@ B.SAMPLES=[
  {k:"sugar-aq",lab:"C₁₂H₂₂O₁₁(aq)",name:"Sugar dissolved in water",type:"molecular",free:false,cond:false,water:true,why:"Sugar is a molecular (covalent) compound. Its molecules spread through the water, but they have no charge, so they do not carry a current."},
  {k:"water",lab:"H₂O(l)",name:"Distilled water",type:"molecular",free:false,cond:false,water:true,why:"Pure water is made of neutral molecules. With no ions to move, it is a very poor conductor."}
 ];
-B.Conductivity=function(host,o={}){
-  const g=A.Game(host,{how:"Choose a sample and close the switch. Zoom in to see the particles. A current flows only if charged particles are free to move.",score:false});
-  let cur=B.SAMPLES[0], on=false, raf=null, parts=[], tested=new Set();
-  g.seg("Sample",B.SAMPLES.map((s,i)=>[i,s.lab]),0,v=>{ cur=B.SAMPLES[v]; on=false; setup(); });
-  const sw=g.button("Close the switch",()=>{ on=!on; sw.textContent=on?"Open the switch":"Close the switch"; if(on){ tested.add(cur.k); g.msg((cur.cond?"✔ The bulb lights. ":"The bulb does not light. ")+cur.why,cur.cond?"good":""); paintTable(); } else g.msg(""); });
-  g.stage.innerHTML=`<div class="ct-grid"><svg class="sim" data-r="app" viewBox="0 0 320 300" role="img" aria-label="Conductivity apparatus: battery, bulb and two electrodes in the sample"></svg><svg class="sim" data-r="zoom" viewBox="0 0 320 300" role="img" aria-label="Particle view of the sample between the electrodes"></svg></div><div class="tbl-wrap"><table class="nt ct-tbl"><tr><th>Sample</th><th>Type of substance</th><th>Bulb lights?</th><th>Charged particles free to move?</th></tr>${B.SAMPLES.map(s=>`<tr data-k="${s.k}"><td>${s.lab}</td><td>${s.type==="ionic"?"ionic":"molecular"}</td><td class="r1">?</td><td class="r2">?</td></tr>`).join("")}</table></div>`;
-  const app=g.stage.querySelector('[data-r="app"]'), zoom=g.stage.querySelector('[data-r="zoom"]'), rnd=A.U1.rng(3);
-  function paintTable(){ A.$$(".ct-tbl tr[data-k]",g.stage).forEach(r=>{ const s=B.SAMPLES.find(x=>x.k===r.dataset.k); if(tested.has(s.k)){ r.querySelector(".r1").textContent=s.cond?"yes":"no"; r.querySelector(".r2").textContent=s.free?"yes":"no"; r.classList.add("done"); } }); }
-  function setup(){ sw.textContent="Close the switch"; g.msg(""); parts=[];
-    const W=320,H=300;
-    if(cur.k==="nacl-s"){ for(let i=0;i<5;i++) for(let j=0;j<6;j++) parts.push({x:70+j*36,y:70+i*36,pos:(i+j)%2===0,hx:70+j*36,hy:70+i*36,fixed:true}); }
-    else if(cur.type==="ionic"){ const nPos=cur.mg?5:8, nNeg=cur.mg?10:8; for(let i=0;i<nPos;i++) parts.push({x:60+rnd()*200,y:50+rnd()*200,pos:true,mg:cur.mg}); for(let i=0;i<nNeg;i++) parts.push({x:60+rnd()*200,y:50+rnd()*200,pos:false}); }
-    else if(cur.k==="sugar-aq"){ for(let i=0;i<6;i++) parts.push({x:60+rnd()*200,y:50+rnd()*200,sugar:true}); }
-    if(cur.water) for(let i=0;i<(cur.k==="water"?22:14);i++) parts.push({x:50+rnd()*220,y:40+rnd()*220,w:true,rot:rnd()*6});
-    parts.forEach(p=>{ p.vx=(rnd()-.5)*.6; p.vy=(rnd()-.5)*.6; });
-    cancelAnimationFrame(raf); loop(); }
-  function drawApp(){ const lit=on&&cur.cond, liquid=cur.k!=="nacl-s", col=cur.k==="nacl-l"?"#ffb36b":cur.water?"#cfe9f8":"#fff";
-    let s=`<rect width="320" height="300" fill="#fff"/>`;
-    /* wires, battery, bulb, switch */
-    s+=`<path d="M138 40H40V118M86 118H100V150M182 40H300V96H282M242 96H220V150" fill="none" stroke="#1b2328" stroke-width="3"/>`+B.battery(160,40,{w:44,h:22})+`<rect x="179" y="38" width="1" height="4" fill="#1b2328"/>`;
-    s+=`<circle cx="262" cy="96" r="20" fill="${lit?"#ffe066":"#f2f2f2"}" stroke="#1b2328" stroke-width="2.5"/>${lit?`<g stroke="#e0b400" stroke-width="3">${[0,45,90,135,180,225,270,315].map(a=>`<path d="M${262+26*Math.cos(a*Math.PI/180)} ${96+26*Math.sin(a*Math.PI/180)}L${262+34*Math.cos(a*Math.PI/180)} ${96+34*Math.sin(a*Math.PI/180)}"/>`).join("")}</g>`:""}`;
-    s+=`<path d="M40 118L${on?86:80} ${on?118:100}" stroke="#1b2328" stroke-width="3"/><circle cx="40" cy="118" r="3" fill="#1b2328"/><circle cx="86" cy="118" r="3" fill="#1b2328"/><text x="63" y="136" text-anchor="middle" font-size="11" font-family="Inter,Arial" fill="#5f6b72">switch</text>`;
-    /* container + sample */
-    s+= cur.k==="nacl-s"? `<rect x="80" y="210" width="160" height="60" fill="#f6f6f6" stroke="#1b2328" stroke-width="2"/>${[0,1,2,3,4].map(i=>`<rect x="${96+i*28}" y="${232-(i%2)*6}" width="22" height="22" fill="#fff" stroke="#9aa7ad"/>`).join("")}` : `<path d="M70 160V275H250V160" fill="${col}" stroke="#1b2328" stroke-width="2.5"/>${cur.k==="nacl-l"?`<path d="M90 285q70 20 140 0" stroke="#F28C28" stroke-width="5" fill="none"/><text x="160" y="298" text-anchor="middle" font-size="11" font-family="Inter,Arial" fill="#b45f06">heated above 801 °C</text>`:""}`;
-    s+=`<rect x="94" y="150" width="12" height="${cur.k==="nacl-s"?80:110}" fill="#5f6b72"/><rect x="214" y="150" width="12" height="${cur.k==="nacl-s"?80:110}" fill="#5f6b72"/><text x="100" y="146" text-anchor="middle" font-size="16" font-weight="800" font-family="Inter,Arial">−</text><text x="220" y="146" text-anchor="middle" font-size="16" font-weight="800" font-family="Inter,Arial">+</text>`;
-    s+=`<text x="160" y="190" text-anchor="middle" font-size="13" font-weight="700" font-family="Inter,Arial">${cur.lab}</text>`;
-    app.innerHTML=s; }
-  function step(){ const field=on; parts.forEach(p=>{ if(p.fixed){ p.x=p.hx+(rnd()-.5)*3; p.y=p.hy+(rnd()-.5)*3; return; }
-      p.x+=p.vx+(rnd()-.5)*.8; p.y+=p.vy+(rnd()-.5)*.8; if(field&&p.pos!==undefined&&!p.w&&!p.sugar){ p.x+= p.pos? -.9 : .9; }
-      if(p.x<46){ p.x=46; p.vx=Math.abs(p.vx); } if(p.x>274){ p.x=274; p.vx=-Math.abs(p.vx); } if(p.y<34){ p.y=34; p.vy=Math.abs(p.vy); } if(p.y>266){ p.y=266; p.vy=-Math.abs(p.vy); } }); }
-  function drawZoom(){ let s=`<rect width="320" height="300" fill="${cur.k==="nacl-l"?"#fff4e6":cur.water?"#eef7fc":"#fff"}" stroke="#1b2328"/><rect x="8" y="20" width="22" height="270" fill="#5f6b72"/><rect x="290" y="20" width="22" height="270" fill="#5f6b72"/><text x="19" y="15" text-anchor="middle" font-size="15" font-weight="800" font-family="Inter,Arial">−</text><text x="301" y="15" text-anchor="middle" font-size="15" font-weight="800" font-family="Inter,Arial">+</text>`;
-    parts.forEach(p=>{ if(p.w){ const c=Math.cos(p.rot), si=Math.sin(p.rot); s+=`<g transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${(p.rot*57).toFixed(0)})" opacity=".7"><circle r="7" fill="#E00000" stroke="#000" stroke-width=".8"/><circle cx="6" cy="6" r="4" fill="#2E75D6" stroke="#000" stroke-width=".8"/><circle cx="-6" cy="6" r="4" fill="#2E75D6" stroke="#000" stroke-width=".8"/></g>`; }
-      else if(p.sugar) s+=`<g transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})"><rect x="-17" y="-10" width="34" height="20" rx="8" fill="#f2c230" stroke="#000" stroke-width="1.2"/><text y="4" text-anchor="middle" font-size="9" font-weight="800" font-family="Inter,Arial">sugar</text></g>`;
-      else s+=B.ion(p.x,p.y,p.pos,p.mg?{r:13,lab:"Mg²⁺"}:{r:p.pos?11:14,lab:p.pos?"Na⁺":"Cl⁻"}); });
-    s+=`<text x="160" y="296" text-anchor="middle" font-size="12" font-weight="700" font-family="Inter,Arial" fill="#1b2328">${cur.k==="nacl-s"?"ions locked in the lattice":cur.type==="ionic"?(on?"ions moving toward the electrodes":"ions free to move"):"neutral molecules only"}</text>`;
-    zoom.innerHTML=s; }
-  function loop(){ step(); drawApp(); drawZoom(); raf=requestAnimationFrame(loop); }
-  setup();
-};
+/* B.Conductivity: old version removed (p25) */
 
 /* ================= Ionic formulas and naming ================= */
 B.ROMAN=["","I","II","III","IV","V","VI","VII"];
@@ -4091,69 +4066,10 @@ B.IonSnap=function(host){
 };
 
 /* ---------- Find the Metal's Charge: count each kind of ion, make the charges add to zero, then name with a Roman numeral ---------- */
-B.MetalCharge=function(host){
-  let done=0, cur=null;
-  const g=A.Game(host,{how:"Find the charge of the metal ion in each compound. Count the ions of each kind, make the total charge add up to zero, then name the compound with a Roman numeral.",scoreText:()=>`Compounds named: ${done}`});
-  g.button("New compound",()=>next(),"ghost");
-  const holder=A.h("div"); g.stage.appendChild(holder);
-  function next(){ let c; do{ c=A.pick(B.TYPE2); } while(cur&&c===cur); cur=c; build(); }
-  function build(){ g.msg(""); const [Zm,qm,Zn]=cur, qn=B.ANION[Zn], F=B.formula(Zm,qm,Zn,qn), em=A.EL[Zm], en=A.EL[Zn], name=B.nameOf(Zm,qm,Zn), neg=F.nN*qn;
-    holder.innerHTML=`<div class="id-title">Name the compound <b>${sub(F.f)}</b>.</div><div class="id-steps"></div>`;
-    const bx=(k,w=54,ph="")=>`<input class="inp id-bx" data-k="${k}" style="width:${w}px" placeholder="${ph}" autocomplete="off">`;
-    const val=(el,k)=>el.querySelector(`[data-k="${k}"]`).value.trim().replace(/[−–]/g,"-");
-    const chg=s=>{ const m=s.match(/^([+-]?)(\d)([+-]?)$/); if(!m) return NaN; return ((m[1]||m[3]||"+")==="-"?-1:1)*+m[2]; };
-    const steps=[
-     {title:"Find the charge of the nonmetal ion",body:(el)=>{ el.innerHTML=`<p class="muted" style="margin:0 0 6px">Nonmetals have only one possible charge. ${em.name} has more than one possible charge (look at its box on the periodic table), so we work it out from the nonmetal.</p><div class="id-eq">${B.chgCard(en.sym,"n")}</div>`; },
-      check:(el)=>{ const n=+val(el,"n"); return n===qn?true:`${en.name} is in group ${en.group}: it gains ${-qn} electron${qn<-1?"s":""}, so its charge is ${B.chg(qn)}.`; }, good:`Each ${B.ideName(Zn)} ion is ${B.ionLab(Zn,qn)}.`},
-     {title:"Count the ions of each kind",body:(el)=>{ el.innerHTML=`<p class="muted" style="margin:0 0 6px">The subscripts in ${sub(F.f)} tell you how many of each ion there are (no subscript means 1).</p><div class="id-eq"><label>${bx("nm",54)} ${em.sym} ions</label><span style="width:20px"></span><label>${bx("nn",54)} ${en.sym} ions</label></div>`; },
-      check:(el)=>{ if(+val(el,"nm")!==F.nM) return `Look at the subscript after ${em.sym}${F.nM===1?": there is none, so there is 1":""}.`; if(+val(el,"nn")!==F.nN) return `Look at the subscript after ${en.sym}${F.nN===1?": there is none, so there is 1":""}.`; return true; },
-      good:`${F.nM} ${em.sym} ion${F.nM>1?"s":""} and ${F.nN} ${en.sym} ion${F.nN>1?"s":""}.`},
-     {title:"Make the total charge add up to zero",body:(el)=>{ el.innerHTML=`<p class="muted" style="margin:0 0 6px">Add up the negative charge. The metal ions together must have the same amount of positive charge so the compound is neutral.</p><div class="center mc-art"></div><div class="id-eq">( ${F.nN} ${en.sym} ions × ${B.chg(qn)} ) = ${bx("neg",60)} total negative charge</div><div class="id-eq" style="margin-top:6px">Total positive charge needed: ${bx("pos",60)}</div>`;
-        el.querySelector(".mc-art").innerHTML=B.rods([{lab:`${F.nM} ${em.sym} ion${F.nM>1?"s":""}: ? total`,q:-neg,n:1,dash:true}],[{lab:B.lab(Zn,qn),q:qn,n:F.nN}]); },
-      check:(el)=>{ const a=chg(val(el,"neg")), b=chg(val(el,"pos")); if(a!==neg) return `${F.nN} × (${B.chg(qn)}) = ? Include the negative sign.`; if(b!==-neg) return `The positive charge must cancel ${-neg}−, so it is ${-neg}+.`; return true; },
-      good:`${-neg}+ and ${-neg}− add up to zero.`},
-     {title:"Find the charge of each metal ion",body:(el)=>{ el.innerHTML=`<p class="muted" style="margin:0 0 6px">Share the total positive charge equally among the ${em.sym} ions.</p><div class="id-eq">( ${F.nM} ${em.sym} ion${F.nM>1?"s":""} × ${bx("q",60,"?")} ) = ${-neg}+</div>`; },
-      check:(el)=>{ const q=chg(val(el,"q")); return q===qm?true:`${-neg}+ ÷ ${F.nM} = ?`; },
-      good:`Each ${em.sym} ion is ${B.ionLab(Zm,qm)}.`,
-      after:(el)=>{ const art=el.closest(".skf").querySelector(".mc-art"); if(art) art.innerHTML=B.rods([{lab:B.lab(Zm,qm),q:qm,n:F.nM}],[{lab:B.lab(Zn,qn),q:qn,n:F.nN}]); }},
-     {title:"Name the compound",body:(el)=>{ el.innerHTML=`<p class="muted" style="margin:0 0 6px">Name of the metal, its charge as a Roman numeral in parentheses, then the nonmetal with the ending changed to “-ide”.</p><div class="id-eq"><input class="inp id-bx" data-k="nm" style="width:240px" autocomplete="off" aria-label="Name"></div>`; },
-      check:(el)=>{ const v=B.normName(el.querySelector('[data-k="nm"]').value), w=B.normName(name); if(v===w) return true;
-        if(!/\(/.test(v)) return `${em.name} can have more than one charge, so the name needs a Roman numeral in parentheses.`;
-        if(!v.includes(`(${B.ROMAN[qm].toLowerCase()})`)) return `The Roman numeral is the charge of each ${em.sym} ion: ${qm} = ${B.ROMAN[qm]}.`;
-        if(!v.endsWith(B.ideName(Zn))) return `Change the ending of ${en.name.toLowerCase()} to “-ide”: ${B.ideName(Zn)}.`;
-        return `Check the spelling: ${em.name.toLowerCase()}(${B.ROMAN[qm]}) ${B.ideName(Zn)}.`; },
-      good:`${name[0].toUpperCase()+name.slice(1)}.`}];
-    B.Stepper(holder.querySelector(".id-steps"),steps,{onFinish:()=>{ done++; g.paint(); g.win(); g.msg(`✔ ${sub(F.f)} is ${name}. Press “New compound” for another one.`,"good"); },onMiss:()=>g.lose()}); }
-  next();
-};
+/* B.MetalCharge: old version removed (p25) */
 
 /* ---------- Name It: formula → name or name → formula, Type I and Type II ---------- */
-B.NameIt=function(host){
-  let mode="f2n", streak=0, right=0, cur=null, answered=false;
-  const g=A.Game(host,{how:"Formula → Name: first decide whether the metal has one charge (Type I) or more than one (Type II), then write the name. Name → Formula: the name already tells you the charges, so write the formula. The ion puzzle pieces show how the charges balance.",scoreText:()=>`Correct ${right} · Streak ${streak}`});
-  g.seg("Mode",[["f2n","Formula → Name"],["n2f","Name → Formula"]],mode,v=>{ mode=v; next(); });
-  g.button("Next",()=>next(),"ghost");
-  g.stage.innerHTML=`<div class="qp"><small data-r="ask"></small><div class="qp-t" data-r="q"></div></div><div class="ni-art" data-r="art"></div><div class="nm-step" data-r="s1"><div class="ctl-label" style="margin:8px 0 4px">Step 1: Does the metal have one possible charge or more than one?</div><div class="qc-o"><button type="button" data-t="1">Type I (one charge)</button><button type="button" data-t="2">Type II (more than one)</button></div></div><div class="nm-step" data-r="s2" hidden><div class="ctl-label" style="margin:10px 0 4px" data-r="s2l"></div><div class="id-eq"><input class="inp" data-r="in" style="width:260px" autocomplete="off" aria-label="Your answer"><button class="btn sm" type="button" data-r="go">Check</button><span class="id-fp" data-r="fp"></span></div></div>`;
-  const $=k=>g.stage.querySelector(`[data-r="${k}"]`);
-  const pool=()=>Math.random()<.5? A.pick(B.TYPE1) : A.pick(B.TYPE2);
-  function next(){ let c; do{ c=pool(); } while(cur&&c[0]===cur[0]&&c[2]===cur[2]); cur=c; answered=false; g.fresh(); g.msg("");
-    const [Zm,qm,Zn]=cur, F=B.formula(Zm,qm,Zn,B.ANION[Zn]);
-    $("ask").textContent= mode==="f2n"?"Name this compound":"Write the formula for"; $("q").innerHTML= mode==="f2n"? sub(F.f) : B.nameOf(Zm,qm,Zn);
-    A.$$("[data-t]",g.stage).forEach(b=>{ b.classList.remove("right","wrong"); b.disabled=false; }); $("s2").hidden=true; $("in").value=""; $("fp").innerHTML=""; $("in").disabled=false; $("go").disabled=false; $("art").innerHTML="";
-    if(mode==="n2f"){ $("s1").hidden=true; $("s2").hidden=false; $("s2l").textContent="Write the formula. Find each ion’s charge (the Roman numeral gives the metal’s charge), then balance the charges."; $("art").innerHTML=pieces(false); } else $("s1").hidden=false; }
-  function pieces(done){ const [Zm,qm,Zn]=cur, qn=B.ANION[Zn], F=B.formula(Zm,qm,Zn,qn); return done? B.rods([{lab:B.lab(Zm,qm),q:qm,n:F.nM}],[{lab:B.lab(Zn,qn),q:qn,n:F.nN}],{U:40}) : `<div class="ni-ions"><span class="ni-c">${A.EL[Zm].sym}<sup>?</sup></span> <span class="muted" style="font-size:15px">and</span> <span class="ni-c">${A.EL[Zn].sym}<sup>?</sup></span></div><div class="muted" style="font-size:13px">Find each charge, then balance them.</div>`; }
-  A.$$("[data-t]",g.stage).forEach(b=>b.addEventListener("click",()=>{ const want=B.multi(cur[0])?"2":"1", em=A.EL[cur[0]];
-    if(b.dataset.t===want){ b.classList.add("right"); A.$$("[data-t]",g.stage).forEach(x=>x.disabled=true); g.msg(want==="2"?`${em.name} can form more than one ion, so its charge goes in the name as a Roman numeral.`:`${em.name} forms only one ion (${B.ionLab(cur[0],cur[1])}), so no Roman numeral is needed.`,"");
-      $("s2").hidden=false; $("s2l").textContent= mode==="f2n"?"Step 2: Write the name.":"Step 2: Write the formula."; $("in").focus(); }
-    else { b.classList.add("wrong"); g.lose(); streak=0; g.paint(); g.msg(B.multi(cur[0])?`${em.name} is a metal that can form more than one ion (${A.commonCharges(cur[0]).map(q=>B.ionLab(cur[0],q)).join(" or ")}). Check the highlighted periodic table in the Type II notes.`:`${em.name} forms only one ion (${B.ionLab(cur[0],cur[1])}). Groups 1, 2 and 13, plus zinc and silver, have just one charge.`,"bad"); } }));
-  $("in").addEventListener("input",()=>{ if(mode==="n2f") B.autoSub($("in")); if(mode==="n2f") $("fp").innerHTML=$("in").value?"→ "+sub(B.normF($("in").value)):""; });
-  const check=()=>{ if(answered) return; const [Zm,qm,Zn]=cur, F=B.formula(Zm,qm,Zn,B.ANION[Zn]), name=B.nameOf(Zm,qm,Zn), v=$("in").value;
-    const ok= mode==="f2n"? B.normName(v)===B.normName(name) : B.normF(v)===F.f;
-    if(ok){ answered=true; right++; streak++; g.win(); g.paint(); $("in").disabled=true; $("go").disabled=true; $("art").innerHTML=pieces(true)+`<div class="muted center" style="font-size:13px">${F.nM} × (${B.chg(qm)}) + ${F.nN} × (${B.chg(B.ANION[Zn])}) = 0</div>`; g.msg(`✔ ${sub(F.f)} is ${name}.`,"good"); g.later(next,3600); }
-    else { streak=0; g.lose(); g.paint(); g.msg(mode==="f2n"? (B.multi(Zm)?`Find the charge of the ${A.EL[Zm].sym} ion first: the charges must add to zero.`:`Name the metal, then the nonmetal with an “-ide” ending.`) : `Find each ion’s charge, then use the lowest ratio of ions that makes the total charge zero.`,"bad"); } };
-  $("go").addEventListener("click",check); $("in").addEventListener("keydown",e=>{ if(e.key==="Enter") check(); });
-  next();
-};
+/* B.NameIt: old version removed (p25) */
 
 /* ================= Polyatomic ions (exposure list from the notes; questions always supply the formula) ================= */
 B.POLY={ammonium:["NH4",1],nitrite:["NO2",-1],nitrate:["NO3",-1],sulfite:["SO3",-2],sulfate:["SO4",-2],"hydrogen sulfate":["HSO4",-1],thiosulfate:["S2O3",-2],oxalate:["C2O4",-2],hydroxide:["OH",-1],phosphite:["PO3",-3],phosphate:["PO4",-3],"hydrogen phosphate":["HPO4",-2],"dihydrogen phosphate":["H2PO4",-1],peroxide:["O2",-2],
@@ -4242,31 +4158,7 @@ B.SpotPoly=function(host){
 /* ================= Covalent bonding ================= */
 /* Share to Complete: add shared pairs between two nonmetal atoms until both have a full valence shell */
 B.SHARE=[[1,1],[9,9],[17,17],[8,8],[7,7],[1,17],[1,9],[35,35],[53,53],[1,35]];
-B.ShareBuilder=function(host){
-  let cur=null, n=0, done=0, order=[], k=0;
-  const g=A.Game(host,{how:"Add shared pairs of electrons between the two atoms until each atom has a full valence shell (8 electrons, or 2 for hydrogen). Shared electrons count for both atoms.",scoreText:()=>`Molecules built: ${done}`});
-  g.button("New molecule",()=>next(),"ghost");
-  g.stage.innerHTML=`<div class="id-title" data-r="t"></div><div class="center" data-r="art" style="min-height:150px;align-items:center"></div><div class="lw-row" data-r="cnt" style="gap:30px;margin:6px 0"></div><div class="controls" style="justify-content:center;gap:8px"><button class="btn sm ghost" data-r="minus">− shared pair</button><button class="btn sm" data-r="plus">+ shared pair</button><button class="btn sm" data-r="chk">Check</button></div><div class="center" data-r="line"></div>`;
-  const $=r=>g.stage.querySelector(`[data-r="${r}"]`);
-  const v=Z=>A.valence(Z), full=Z=>Z===1?2:8, sym=Z=>A.EL[Z].sym;
-  function draw(){ const [a,b]=cur, ra=v(a)-n, rb=v(b)-n;
-    const face=(arr,side)=>{ const one=arr.find(d=>d.n===1), f=arr.find(d=>d.d===side); if(one&&f&&f!==one){ const t=one.d; one.d=side; f.d=t; } else if(one&&!f) one.d=side; return arr; };
-    $("art").innerHTML=B.lewis({atoms:[{s:sym(a),x:0,y:0,dots:n?B.atomDots(ra,["r"]):face(B.atomDots(ra),"r")},{s:sym(b),x:n?1.3:2.1,y:0,dots:n?B.atomDots(rb,["l"]):face(B.atomDots(rb),"l")}],bonds:n?[{a:0,b:1,n,dot:true}]:[],circles:[]},{style:"dot",scale:1.25,label:`${sym(a)} and ${sym(b)} sharing ${n} pair${n===1?"":"s"} of electrons`});
-    const c=(Z,x)=>{ const t=v(Z)+n, ok=t===full(Z); return `<div class="col" style="gap:2px"><b style="font-size:18px">${sym(Z)}</b><span class="${ok?"kb":t>full(Z)?"kr":""}" style="font-size:15px">${t} of ${full(Z)} valence electrons${ok?" ✓":""}</span></div>`; };
-    $("cnt").innerHTML=c(a)+c(b); }
-  function next(){ if(k>=order.length){ order=A.shuffle(B.SHARE.slice()); k=0; } cur=order[k++]; n=0; g.fresh(); g.msg(""); $("line").innerHTML="";
-    const nm=cur[0]===cur[1]?`two ${A.EL[cur[0]].name.toLowerCase()} atoms (${sym(cur[0])}<sub>2</sub>)`:`hydrogen and ${A.EL[cur[1]].name.toLowerCase()} (H${sym(cur[1])})`;
-    $("t").innerHTML=`Bond ${nm}.`; A.$$("button",g.stage).forEach(x=>x.disabled=false); draw(); }
-  $("plus").addEventListener("click",()=>{ const m=Math.min(v(cur[0]),v(cur[1]),3); if(n<m){ n++; draw(); } else g.msg(cur.includes(1)?"Hydrogen has only 1 electron to share, so it can form only 1 bond.":"That is the most bonds these atoms can form.",""); });
-  $("minus").addEventListener("click",()=>{ if(n>0){ n--; draw(); } });
-  $("chk").addEventListener("click",()=>{ const [a,b]=cur, ta=v(a)+n, tb=v(b)+n;
-    if(ta===full(a)&&tb===full(b)){ done++; g.paint(); g.win(); A.$$("button",g.stage).forEach(x=>{ if(x.dataset.r!=="chk"&&x.dataset.r!=="plus"&&x.dataset.r!=="minus") return; x.disabled=true; });
-      const kind=["","single","double","triple"][n];
-      $("line").innerHTML=`<div class="col" style="gap:4px"><span class="muted">Line notation</span>${B.lewis({atoms:[{s:sym(a),x:0,y:0,dots:B.atomDots(v(a)-n,["r"])},{s:sym(b),x:1.35,y:0,dots:B.atomDots(v(b)-n,["l"])}],bonds:[{a:0,b:1,n}]},{scale:1.1})}</div>`;
-      g.msg(`✔ A ${kind} bond: ${n} shared pair${n>1?"s":""} (${2*n} electrons). ${sym(a)} has ${v(a)} valence electrons and gains ${n} by sharing, giving ${ta}.${a!==b?` ${sym(b)}: ${v(b)} + ${n} = ${tb}.`:""}`,"good"); }
-    else { g.lose(); const need=[a,b].filter(Z=>v(Z)+n<full(Z)); g.msg(need.length? `${sym(need[0])} has only ${v(need[0])+n} valence electrons. Each shared pair adds 1 to the count of each atom.` : "Too many shared pairs: an atom now has more than a full valence shell.","bad"); } });
-  next();
-};
+/* B.ShareBuilder: old version removed (p25) */
 
 /* Bond Length and Strength explorer: single, double and triple bonds between the same two atoms */
 B.BLE={carbon:{lab:"Carbon–carbon (C–C, C=C, C≡C)",s:"C",d:[[154,347],[134,614],[120,839]]},notes:{lab:"From the notes (Cl₂, O₂, N₂)",s:["Cl","O","N"],d:[[199,242],[121,498],[110,945]]}};
@@ -4307,60 +4199,7 @@ B.covSpec=(m,orders,o={})=>{ const w=o.lines?1:o.circles?1.45:1.25, P={r:[1.4*w,
   return {atoms,bonds,circles}; };
 /* electrons counted around each atom (shared pairs count for both atoms) */
 B.covCount=(m,orders)=>{ const v=Z=>A.valence(Z), used=orders.reduce((a,x)=>a+x,0); return [v(m.c)+used, ...m.o.map((Z,i)=>v(Z)+orders[i])]; };
-B.CovDrawer=function(host){
-  let done=0, cur=null, order=[], k=0;
-  const g=A.Game(host,{how:"Draw the Lewis structure for each molecule step by step, the way it is done in the notes. Each step is checked before the next one opens.",scoreText:()=>`Molecules drawn: ${done}`});
-  g.button("New molecule",()=>next(),"ghost");
-  const holder=A.h("div"); g.stage.appendChild(holder);
-  const sy=Z=>A.EL[Z].sym, v=Z=>A.valence(Z), full=Z=>Z===1?2:8, need=Z=>Z===1?1:8-v(Z);
-  function next(){ if(k>=order.length){ order=A.shuffle(B.COVMOL.slice()); k=0; } cur=order[k++]; build(); }
-  function build(){ g.msg(""); const m=cur, els=[...new Set([m.c,...m.o])], orders=m.o.map(()=>0);
-    holder.innerHTML=`<div class="id-title">Draw the Lewis structure for <b>${sub(m.f)}</b>.</div><div class="id-steps"></div>`;
-    const steps=[
-     {title:"Draw the Lewis dot diagram for each atom",body:(el)=>{ el.innerHTML=`<p class="muted" style="margin:0 0 6px">How many valence electrons does each atom have? Use the group number.</p><div class="id-eq">${els.map(Z=>`<label><b>${sy(Z)}</b> <input class="inp id-bx" data-z="${Z}" style="width:54px" inputmode="numeric" autocomplete="off"></label>`).join('<span style="width:14px"></span>')}</div><div class="lw-row cv-dots" style="margin-top:8px" hidden></div>`; },
-      check:(el)=>{ for(const Z of els){ const x=+el.querySelector(`[data-z="${Z}"]`).value; if(x!==v(Z)) return `${A.EL[Z].name} is in group ${A.EL[Z].group}, so it has ${v(Z)} valence electron${v(Z)>1?"s":""}.`; } return true; },
-      good:"Correct valence electrons.",
-      after:(el)=>{ const r=el.querySelector(".cv-dots"); r.innerHTML=els.map(Z=>`<div class="lw-box">${B.lewis({atoms:[{s:sy(Z),x:0,y:0,dots:B.atomDots(v(Z))}]})}</div>`).join(""); r.hidden=false; }},
-     {title:"Place the atom that can form the most bonds in the center",body:(el)=>{ el.innerHTML=`<p class="muted" style="margin:0 0 6px">Each atom forms one bond for each electron it needs. Which atom goes in the center?</p><div class="qc-o">${els.map(Z=>`<button type="button" data-c="${Z}">${sy(Z)} <small>(needs ${need(Z)})</small></button>`).join("")}</div>`;
-        el._pick=null; A.$$("[data-c]",el).forEach(b=>b.addEventListener("click",()=>{ A.$$("[data-c]",el).forEach(x=>x.classList.remove("sel","right","wrong")); b.classList.add("sel"); el._pick=+b.dataset.c; })); },
-      check:(el)=>{ if(!el._pick) return "Click the atom that goes in the center."; if(el._pick!==m.c) return el._pick===1?"Hydrogen can form only 1 bond, so it is never in the center.":`${sy(el._pick)} needs ${need(el._pick)} electron${need(el._pick)>1?"s":""}, but ${sy(m.c)} needs ${need(m.c)}. The atom that can form the most bonds goes in the center.`; el.querySelector(`[data-c="${m.c}"]`).classList.add("right"); return true; },
-      good:`${A.EL[m.c].name} can form ${need(m.c)} bonds, so it goes in the center.`},
-     {title:"Circle shared pairs between the central atom and each outer atom",body:(el)=>{ el.innerHTML=`<p class="muted" style="margin:0 0 6px">Add a shared pair (circle) between the central atom and each outer atom. After each bond, count the electrons around each atom. If an atom still needs electrons, make a double or triple bond.</p><div class="center cv-art"></div><div class="cv-cnt lw-row" style="gap:16px;margin:4px 0 8px"></div><div class="cv-ctl" style="display:flex;flex-direction:column;gap:6px;align-items:center"></div>`;
-        const names={r:"right",l:"left",t:"top",b:"bottom"};
-        el.querySelector(".cv-ctl").innerHTML=m.o.map((Z,i)=>`<div class="controls" style="gap:8px;justify-content:center"><span class="ctl-label" style="min-width:150px">${sy(m.c)} to ${sy(Z)} (${names[m.pos[i]]})</span><button class="btn sm ghost" data-i="${i}" data-d="-1">−</button><b class="cv-n" data-i="${i}" style="min-width:60px;text-align:center">none</b><button class="btn sm" data-i="${i}" data-d="1">+ pair</button></div>`).join("");
-        const paint=()=>{ el.querySelector(".cv-art").innerHTML=B.lewis(B.covSpec(m,orders,{circles:true}),{style:"dot",scale:1.05,label:`Lewis structure of ${m.f} in progress`});
-          const cnt=B.covCount(m,orders), all=[m.c,...m.o];
-          el.querySelector(".cv-cnt").innerHTML=all.map((Z,i)=>{ const ok=cnt[i]===full(Z); return `<span style="font-size:14px"><b>${sy(Z)}${i? `<sub>${m.pos[i-1]}</sub>`:""}</b>: <span class="${ok?"kb":cnt[i]>full(Z)?"kr":""}">${cnt[i]}${ok?" ✓":""}</span></span>`; }).join("");
-          A.$$(".cv-n",el).forEach(x=>x.textContent=["none","single","double","triple"][orders[+x.dataset.i]]); };
-        A.$$("[data-d]",el).forEach(b=>b.addEventListener("click",()=>{ const i=+b.dataset.i, d=+b.dataset.d, Z=m.o[i], nx=orders[i]+d;
-          if(nx<0) return; const usedC=orders.reduce((a,x)=>a+x,0)+d;
-          if(d>0&&(nx>3||nx>v(Z))){ g.msg(Z===1?"Hydrogen has only 1 electron to share: it can form only a single bond.":`${sy(Z)} has no more unpaired electrons to share.`,""); return; }
-          if(d>0&&usedC>v(m.c)){ g.msg(`${sy(m.c)} has no more of its own electrons left to share.`,""); return; }
-          orders[i]=nx; g.msg(""); paint(); }));
-        paint(); el._orders=orders; },
-      check:(el)=>{ const cnt=B.covCount(m,orders), all=[m.c,...m.o];
-        if(orders.some(x=>x===0)) return "Every outer atom must be bonded to the central atom.";
-        for(let i=0;i<all.length;i++) if(cnt[i]>full(all[i])) return `${sy(all[i])} now has ${cnt[i]} valence electrons, more than a full shell. Remove a shared pair.`;
-        for(let i=0;i<all.length;i++) if(cnt[i]<full(all[i])) return `${sy(all[i])} has only ${cnt[i]} valence electrons. ${i===0?"The central atom":"This atom"} needs ${full(all[i])}: make a double or triple bond.`;
-        return true; },
-      good:"Every atom has a full valence shell.",
-      after:(el)=>{ A.$$("[data-d]",el).forEach(b=>b.disabled=true); }},
-     {title:"Redraw the circled electrons as lines",body:(el)=>{
-        const right=B.covSpec(m,m.b,{lines:true}), opts=[["ok",right]], C=x=>JSON.parse(JSON.stringify(x)), cand=[];
-        if(m.o.some(Z=>Z!==1)){ const d=C(right); d.atoms.forEach((a,i)=>{ if(i>0) a.dots=[]; }); cand.push(["lp","Each outer atom keeps its lone pairs. Only the circled (shared) pairs become lines.",d]); }
-        if(m.b.some(x=>x>1)){ const d=C(right); d.bonds.forEach(b=>b.n=1); cand.push(["one","Each circled pair is one line. A double bond (2 pairs) is 2 lines and a triple bond is 3.",d]); }
-        if(right.atoms[0].dots.length){ const d=C(right); d.atoms[0].dots=[]; cand.push(["c","Count the dots on the central atom: lone pairs do not change when you redraw.",d]); }
-        { const d=C(right); const bi=d.bonds.findIndex(b=>b.n===1); if(bi>=0){ d.bonds[bi].n=2; cand.push(["dbl","Each circled pair becomes one line. Count the circled pairs for each bond.",d]); } }
-        { const d=C(right); d.bonds.forEach(b=>b.dot=true); cand.push(["dots","The circled pairs should be redrawn as lines, not left as dots.",d]); }
-        cand.slice(0,2).forEach(x=>opts.push(x));
-        const sh=A.shuffle(opts); el._ans=sh.findIndex(x=>x[0]==="ok"); el._why=sh.map(x=>x[0]==="ok"?"":x[1]);
-        el.innerHTML=`<p class="muted" style="margin:0 0 6px">Which drawing shows the circled pairs redrawn as lines?</p><div class="lw-row cv-opts" style="gap:10px">${sh.map((x,i)=>`<button type="button" class="lw-box cv-o" data-o="${i}" style="cursor:pointer;flex-direction:column;gap:4px"><b>(${i+1})</b>${B.lewis(x[0]==="ok"?x[1]:x[2],{scale:.85})}</button>`).join("")}</div>`;
-        el._pick=null; A.$$(".cv-o",el).forEach(b=>b.addEventListener("click",()=>{ A.$$(".cv-o",el).forEach(x=>x.style.outline=""); b.style.outline="3px solid var(--teal)"; el._pick=+b.dataset.o; })); },
-      check:(el)=>{ if(el._pick===null) return "Click one of the drawings."; if(el._pick!==el._ans) return el._why[el._pick]; return true; },
-      good:"Each shared pair is now a line. Lone pairs stay as dots."}];
-    B.Stepper(holder.querySelector(".id-steps"),steps,{onFinish:()=>{ done++; g.paint(); g.win(); g.msg(`✔ Lewis structure of ${sub(m.f)} complete. Press “New molecule” for another one.`,"good"); },onMiss:()=>g.lose()}); }
-  next();
-};
+/* B.CovDrawer: old version removed (p25) */
 
 /* ================= VSEPR (enrichment) ================= */
 B.GEO={ "1,0":["Linear","—","HCl"], "2,0":["Linear","180°","CO₂"], "2,1":["Bent","less than 120° (about 117° in SO₂)","SO₂"], "2,2":["Bent","about 104.5° (water)","H₂O"],
@@ -4474,37 +4313,7 @@ B.parseBin=f=>{ const m=f.match(/^([A-Z][a-z]?)(\d*)([A-Z][a-z]?)(\d*)$/); retur
 B.covName=(f,keepVowel)=>{ const p=B.parseBin(f), ide=B.IDE[p.Z2].toLowerCase(); let pre=B.PREFIX[p.n2];
   if(!keepVowel&&ide[0]==="o"&&/[ao]$/.test(pre)) pre=pre.slice(0,-1);
   return `${p.n1>1?B.PREFIX[p.n1]:""}${A.EL[p.Z1].name.toLowerCase()} ${pre}${ide}`; };
-B.CovName=function(host){
-  let mode="f2n", done=0, cur=null, order=[], k=0;
-  const g=A.Game(host,{how:"Use the prefix table. Count the atoms of each element, then write the name or the formula.",scoreText:()=>`Completed: ${done}`});
-  g.seg("Mode",[["f2n","Formula → Name"],["n2f","Name → Formula"]],mode,v=>{ mode=v; build(); });
-  g.button("New compound",()=>next(),"ghost");
-  const holder=A.h("div"); g.stage.appendChild(holder);
-  function next(){ if(k>=order.length){ order=A.shuffle(B.COVNAMES.slice()); k=0; } cur=order[k++]; build(); }
-  function build(){ g.msg(""); const p=B.parseBin(cur), name=B.covName(cur), e1=A.EL[p.Z1], e2=A.EL[p.Z2];
-    holder.innerHTML=`<div class="id-title">${mode==="f2n"?`Name the compound <b>${sub(cur)}</b>.`:`Write the formula for <b>${name}</b>.`}</div><div class="id-steps"></div>`;
-    const num=k=>`<input class="inp id-bx" data-k="${k}" style="width:54px" inputmode="numeric" autocomplete="off">`;
-    const steps=[
-     {title:mode==="f2n"?"Count the atoms of each element":"Turn each prefix into a number",body:(el)=>{ el.innerHTML=`<div class="id-eq"><label>${e1.sym} atoms: ${num("a")}</label><span style="width:20px"></span><label>${e2.sym} atoms: ${num("b")}</label></div>${mode==="n2f"?`<p class="muted" style="margin:6px 0 0;font-size:14px">No prefix on the first element means 1.</p>`:""}`; },
-      check:(el)=>{ const a=+el.querySelector('[data-k="a"]').value, b=+el.querySelector('[data-k="b"]').value;
-        if(a!==p.n1) return mode==="f2n"?`Look at the subscript after ${e1.sym}${p.n1===1?" (none means 1)":""}.`:(p.n1===1?"There is no prefix on the first element, so there is 1 atom.":`“${B.PREFIX[p.n1]}-” means ${p.n1}.`);
-        if(b!==p.n2) return mode==="f2n"?`Look at the subscript after ${e2.sym}${p.n2===1?" (none means 1)":""}.`:`“${B.PREFIX[p.n2]}-” means ${p.n2}.`; return true; },
-      good:`${p.n1} ${e1.sym} and ${p.n2} ${e2.sym}.`},
-     mode==="f2n"?
-     {title:"Write the name",body:(el)=>{ el.innerHTML=`<p class="muted" style="margin:0 0 6px">Prefix + first element (leave off “mono-”), then prefix + second element ending in “-ide”.</p><div class="id-eq"><input class="inp id-bx" data-k="n" style="width:280px" autocomplete="off" aria-label="Name"></div>`; },
-      check:(el)=>{ const v=B.normName(el.querySelector('[data-k="n"]').value); if(v===name||v===B.covName(cur,true)) return true;
-        if(/^mono/.test(v)) return "Leave off “mono-” on the first element.";
-        if(!v.endsWith(B.IDE[p.Z2].toLowerCase())) return `The second element ends in “-ide”: ${B.IDE[p.Z2].toLowerCase()}.`;
-        return `Check the prefixes: ${p.n1>1?B.PREFIX[p.n1]+"- for "+p.n1+", ":""}${B.PREFIX[p.n2]}- for ${p.n2}.`; },
-      good:`${sub(cur)} is ${name}.`}
-     :
-     {title:"Write the formula",body:(el)=>{ el.innerHTML=`<div class="id-eq"><input class="inp id-bx" data-k="f" style="width:140px" autocomplete="off" aria-label="Formula"><span class="id-fp"></span></div>`;
-        const f=el.querySelector('[data-k="f"]'), fp=el.querySelector(".id-fp"); f.addEventListener("input",()=>{ fp.innerHTML=f.value?"→ "+sub(B.normF(f.value)):""; }); },
-      check:(el)=>{ const v=B.normF(el.querySelector('[data-k="f"]').value); if(v===cur) return true; if(v.toLowerCase()===cur.toLowerCase()) return "Check your capital letters."; return `Write ${e1.sym} with subscript ${p.n1>1?p.n1:"(none)"}, then ${e2.sym} with subscript ${p.n2>1?p.n2:"(none)"}. Do not reduce: the prefixes give the exact numbers.`; },
-      good:`${name} is ${sub(cur)}.`}];
-    B.Stepper(holder.querySelector(".id-steps"),steps,{onFinish:()=>{ done++; g.paint(); g.win(); g.msg(`✔ ${sub(cur)}: ${name}. Press “New compound” for another one.`,"good"); },onMiss:()=>g.lose()}); }
-  next();
-};
+/* B.CovName: old version removed (p25) */
 
 /* ================= Metallic bonding ================= */
 B.metIon=(x,y,o={})=>`<g><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${o.r||16}" fill="${o.f||"#2E75D6"}" stroke="#000" stroke-width="1.5"/><text x="${x.toFixed(1)}" y="${(y+5).toFixed(1)}" text-anchor="middle" font-family="Inter,Arial" font-size="${o.fs||13}" font-weight="800" fill="#fff">${o.lab||"+"}</text></g>`;
@@ -4623,29 +4432,7 @@ B.polInfo=m=>{ if(m.dia){ const [a,b]=m.dia, d=Math.abs(A.EL[a].en-A.EL[b].en); 
 B.molDraw=(m,o={})=>{ if(m.dia){ const [a,b]=m.dia, sa=A.EL[a].sym, sb=A.EL[b].sym, n=a===8&&b===8?2:1, lpA=["t","l","b"].map(d=>({d,n:2})).slice(0,a===1?0:a===8?2:3), lpB=["t","r","b"].map(d=>({d,n:2})).slice(0,b===1?0:b===8?2:3);
     return B.lewis({atoms:[{s:sa,x:0,y:0,dots:a===8?[{d:"t",n:2},{d:"l",n:2}]:lpA},{s:sb,x:1.3,y:0,dots:b===8?[{d:"t",n:2},{d:"r",n:2}]:lpB}],bonds:[{a:0,b:1,n}]},o); }
   return B.lewis(B.covSpec(m,m.b,{lines:true}),o); };
-B.PolarityPredictor=function(host){
-  let done=0, cur=null, order=[], k=0;
-  const g=A.Game(host,{how:"Decide whether each molecule is polar. First check the bonds, then check the symmetry.",scoreText:()=>`Molecules classified: ${done}`});
-  g.button("New molecule",()=>next(),"ghost");
-  const holder=A.h("div"); g.stage.appendChild(holder);
-  function next(){ if(k>=order.length){ order=A.shuffle(B.POLMOL.slice()); k=0; } cur=order[k++]; build(); }
-  function build(){ g.msg(""); const m=cur, I=B.polInfo(m), atoms=m.dia?[...new Set(m.dia)]:[...new Set([m.c,...m.o])], polar=I.polarBonds&&!I.sym;
-    holder.innerHTML=`<div class="id-title">Is <b>${sub(m.f)}</b> a polar or nonpolar molecule?</div><div class="lw-row" style="gap:14px;margin:6px 0 10px"><div class="lw-box">${B.molDraw(m,{scale:.9})}</div><div class="col" style="gap:4px;font-size:14px">${atoms.map(Z=>`<span>${A.EL[Z].sym}: electronegativity <b>${A.EL[Z].en.toFixed(2)}</b></span>`).join("")}</div></div><div class="id-steps"></div>`;
-    const yn=(a,b)=>`<div class="qc-o"><button type="button" data-v="1">${a}</button><button type="button" data-v="0">${b}</button></div>`;
-    const pick=el=>{ el._p=null; A.$$("[data-v]",el).forEach(b=>b.addEventListener("click",()=>{ A.$$("[data-v]",el).forEach(x=>x.classList.remove("sel")); b.classList.add("sel"); el._p=b.dataset.v==="1"; })); };
-    const steps=[
-     {title:"Does the molecule have polar bonds? (difference 0.4–1.7)",body:(el)=>{ el.innerHTML=yn("Yes, polar bonds","No, nonpolar bonds"); pick(el); },
-      check:(el)=>el._p===null?"Choose an answer.":el._p===I.polarBonds?true:`The largest electronegativity difference in this molecule is ${I.d.toFixed(2)}.`,
-      good:I.polarBonds?`Yes: the difference is ${I.d.toFixed(2)}.`:`No: the difference is only ${I.d.toFixed(2)}, so the bonds are nonpolar. A molecule with only nonpolar bonds is nonpolar.`},
-     ...(I.polarBonds?[{title:"Is the molecule symmetrical?",body:(el)=>{ el.innerHTML=yn("Symmetrical","Asymmetrical")+`<p class="muted" style="margin:6px 0 0;font-size:14px">Compare opposite sides (left vs. right, top vs. bottom). Lone pairs on the central atom count as a “different feature.”</p>`; pick(el); },
-      check:(el)=>el._p===null?"Choose an answer.":el._p===I.sym?true:(I.sym?"The same atoms surround the central atom evenly, with no lone pairs on it, so the pulls cancel.":(m.dia?"The two ends are different atoms.":I.lp?"The lone pairs on the central atom push the bonds to one side.":"The atoms around the central atom are not all the same.")),
-      good:I.sym?"Symmetrical: the pulls cancel.":"Asymmetrical: one side is different from the other."}]:[]),
-     {title:"Polar or nonpolar molecule?",body:(el)=>{ el.innerHTML=yn("Polar molecule","Nonpolar molecule"); pick(el); },
-      check:(el)=>el._p===null?"Choose an answer.":el._p===polar?true:"A molecule is polar only if it has polar bonds AND an asymmetrical shape.",
-      good:polar?"Polar: an uneven distribution of charge.":"Nonpolar: a symmetrical distribution of charge, with no partially positive end and partially negative end."}];
-    B.Stepper(holder.querySelector(".id-steps"),steps,{onFinish:()=>{ done++; g.paint(); g.win(); g.msg(`✔ ${sub(m.f)} is ${polar?"polar":"nonpolar"}.`,"good"); },onMiss:()=>g.lose()}); }
-  next();
-};
+/* B.PolarityPredictor: old version removed (p25) */
 /* Molecules in an Electric Field: polar molecules turn so their δ− end faces the positive plate; nonpolar molecules do not line up */
 B.FieldSim=function(host){
   let key="H2O", on=false, raf=null; const rnd=A.U1.rng(5);
@@ -4690,28 +4477,7 @@ B.SERIES={
  order:{lab:"Bond order (C–C, C=C, C≡C)",items:[["C–C","C","C",1,154,347],["C=C","C","C",2,134,614],["C≡C","C","C",3,120,839]]},
  hx:{lab:"Atom size (H–F, H–Cl, H–Br, H–I)",items:[["H–F","H","F",1,92,570],["H–Cl","H","Cl",1,127,431],["H–Br","H","Br",1,141,366],["H–I","H","I",1,161,299]]},
  x2:{lab:"Halogens (F₂, Cl₂, Br₂, I₂)",items:[["F–F","F","F",1,142,159],["Cl–Cl","Cl","Cl",1,199,242],["Br–Br","Br","Br",1,228,193],["I–I","I","I",1,267,151]]}};
-B.BondSeries=function(host){
-  let set="hx", idx=0;
-  const g=A.Game(host,{how:"Choose a set of bonds, then click each bond. Atoms are drawn to scale. Watch the bond length and the energy needed to break the bond.",score:false});
-  g.seg("Compare",Object.entries(B.SERIES).map(([k,v])=>[k,v.lab]),set,v=>{ set=v; idx=0; tabs(); draw(); });
-  g.stage.innerHTML=`<div class="qc-o bs-tabs" style="margin-bottom:8px"></div><svg class="sim" viewBox="0 0 560 250" role="img" aria-label="Two bonded atoms drawn to scale with bond length and bond energy"></svg><div class="tbl-wrap bs-tbl"></div>`;
-  const svg=g.stage.querySelector("svg");
-  const rad=sym=>({H:53,C:77,F:71,Cl:99,Br:114,I:133}[sym]);
-  function tabs(){ const t=g.stage.querySelector(".bs-tabs"); t.innerHTML=B.SERIES[set].items.map((it,i)=>`<button type="button" data-i="${i}"${i===idx?' class="sel"':""}>${it[0]}</button>`).join("");
-    A.$$("[data-i]",t).forEach(b=>b.addEventListener("click",()=>{ idx=+b.dataset.i; tabs(); draw(); }));
-    g.stage.querySelector(".bs-tbl").innerHTML=`<table class="nt" style="max-width:520px;margin:8px auto 0"><tr><th>Bond</th><th>Bond length (pm)</th><th>Energy to break (kJ/mol)</th></tr>${B.SERIES[set].items.map(it=>`<tr><td>${it[0]}</td><td>${it[4]}</td><td>${it[5]}</td></tr>`).join("")}</table>`; }
-  function draw(){ const [lab,a,b,n,L,E]=B.SERIES[set].items[idx], k=.62, ra=rad(a)*k*.62, rb=rad(b)*k*.62, cx=200, x1=cx-L*k, x2=cx+L*k*0, y=110;
-    const X1=150-L*k/2+40, X2=X1+L*k*1.0;
-    let s=`<rect width="560" height="250" fill="#fff"/>`;
-    s+=`<circle cx="${X1}" cy="${y}" r="${ra}" fill="#e9eef1" stroke="#1b2328" stroke-width="2"/><circle cx="${X2}" cy="${y}" r="${rb}" fill="#e9eef1" stroke="#1b2328" stroke-width="2" fill-opacity=".85"/>`;
-    for(let j=0;j<n;j++){ const t=(j-(n-1)/2)*10; s+=`<line x1="${X1}" y1="${y+t}" x2="${X2}" y2="${y+t}" stroke="#1b2328" stroke-width="4"/>`; }
-    s+=`<circle cx="${X1}" cy="${y}" r="5" fill="#2E75D6"/><circle cx="${X2}" cy="${y}" r="5" fill="#2E75D6"/><text x="${X1}" y="${y-ra-8}" text-anchor="middle" font-family="Inter,Arial" font-size="20" font-weight="800">${a}</text><text x="${X2}" y="${y-rb-8}" text-anchor="middle" font-family="Inter,Arial" font-size="20" font-weight="800">${b}</text>`;
-    s+=`<path d="M${X1} 196V212M${X2} 196V212M${X1} 204H${X2}" stroke="#2E75D6" stroke-width="2.5"/><text x="${(X1+X2)/2}" y="232" text-anchor="middle" font-family="Inter,Arial" font-size="15" font-weight="800" fill="#005ea3">${L} pm</text>`;
-    const H=170, h=E/900*H; s+=`<rect x="450" y="40" width="50" height="${H}" fill="#f2f2f2" stroke="#1b2328" stroke-width="2"/><rect x="450" y="${40+H-h}" width="50" height="${h}" fill="#E00000" opacity=".8"/><text x="475" y="30" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="700">energy to break</text><text x="475" y="232" text-anchor="middle" font-family="Inter,Arial" font-size="15" font-weight="800" fill="#c40000">${E} kJ/mol</text>`;
-    svg.innerHTML=s;
-    g.msg(set==="order"?"More shared pairs between the same two atoms: a shorter, stronger bond.":set==="hx"?"Down group 17 the halogen atom gets larger, so the shared electrons are farther from its nucleus: the bond gets longer and weaker.":idx===0?"F–F is surprisingly weak. Fluorine atoms are so small that the lone pairs on the two atoms are close together and repel each other.":"From Cl₂ to I₂, larger atoms make longer, weaker bonds.",""); }
-  tabs(); draw();
-};
+/* B.BondSeries: old version removed (p25) */
 
 /* ================= Intermolecular forces ================= */
 B.ATC={O:"#E00000",N:"#2E75D6",Cl:"#00B050",F:"#9fd36b",C:"#3a3a3a",H:"#c9d0d4",Br:"#8b2b1e",I:"#5b2a86"};
@@ -4766,82 +4532,14 @@ B.NameForce=function(host){
   next(); loop();
 };
 /* Orient the Water: click each water molecule to rotate it so the correct end faces the ion */
-B.OrientWater=function(host){
-  let ion=1, angs=[], done=false;
-  const g=A.Game(host,{how:"Click a water molecule to turn it. Point the correct end of each molecule toward the ion, then press Check.",score:false});
-  g.seg("Ion",[[1,"Na⁺"],[-1,"Cl⁻"]],1,v=>{ ion=+v; reset(); });
-  g.button("Check",()=>check()); g.button("Shuffle",()=>reset(),"ghost");
-  g.stage.innerHTML=`<svg class="sim" viewBox="0 0 400 320" style="max-width:420px;cursor:pointer" role="img" aria-label="An ion surrounded by six water molecules that can be rotated"></svg>`;
-  const svg=g.stage.querySelector("svg"), cx=200, cy=160, R=105;
-  function reset(){ angs=[0,1,2,3,4,5].map(()=>Math.floor(Math.random()*6)*60); done=false; g.msg(""); draw(); }
-  const want=i=>{ const a=i*60; return ion>0? (a+180)%360 : a%360; }; /* molecule's δ− (+x) points inward for Na+, outward for Cl- */
-  function draw(ok){ let s=`<rect width="400" height="320" fill="#f4f9fc"/>`+B.ion(cx,cy,ion>0,{r:ion>0?22:28,lab:ion>0?"Na⁺":"Cl⁻"});
-    for(let i=0;i<6;i++){ const a=i*Math.PI/3, x=cx+Math.cos(a)*R, y=cy+Math.sin(a)*R, m=B.molG("H2O");
-      s+=`<g data-i="${i}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="40" fill="${ok?(((angs[i]-want(i))%360+360)%360===0?"#e6f6ea":"#fde8e8"):"transparent"}"/><g transform="rotate(${angs[i]}) scale(1.6)">${m.g}</g></g>`; }
-    svg.innerHTML=s; A.$$("[data-i]",svg).forEach(n=>n.addEventListener("click",()=>{ if(done) return; const i=+n.dataset.i; angs[i]=(angs[i]+60)%360; draw(); })); }
-  function check(){ const bad=angs.filter((a,i)=>((a-want(i))%360+360)%360!==0).length; draw(true);
-    if(!bad){ done=true; g.win(); g.msg(ion>0?"✔ Each water molecule points its oxygen end (δ−) toward the positive sodium ion. These ion–dipole attractions pull Na⁺ into solution.":"✔ Each water molecule points its hydrogen end (δ+) toward the negative chloride ion.","good"); }
-    else { g.lose(); g.msg(`${bad} molecule${bad>1?"s are":" is"} pointing the wrong way (red). ${ion>0?"Na⁺ is positive: which end of water is partially negative?":"Cl⁻ is negative: which end of water is partially positive?"}`,"bad"); } }
-  reset();
-};
+/* B.OrientWater: old version removed (p25) */
 /* Boiling race: heat several liquids together; each boils at its own temperature */
 B.BOILERS=[["F2","F₂",-188,"ldf"],["CH4","CH₄",-162,"ldf"],["HCl","HCl",-85,"dd"],["Cl2","Cl₂",-34,"ldf"],["NH3","NH₃",-33,"hb"],["Br2","Br₂",59,"ldf"],["H2O","H₂O",100,"hb"]];
-B.BoilRace=function(host){
-  let T=-200, raf=null, t0=performance.now(), run=false;
-  const g=A.Game(host,{how:"Raise the temperature (or press Heat). Each liquid boils when its particles have enough energy to overcome the attractions between them.",score:false});
-  const btn=g.button("Heat",()=>{ run=!run; btn.textContent=run?"Pause":"Heat"; }); g.button("Reset",()=>{ T=-200; run=false; btn.textContent="Heat"; },"ghost");
-  g.stage.innerHTML=`<div class="controls" style="justify-content:center;gap:10px"><span class="ctl-label">Temperature</span><input type="range" min="-200" max="120" value="-200" style="width:min(420px,70vw)" aria-label="Temperature"><b class="br-t" style="min-width:80px"></b></div><svg class="sim" viewBox="0 0 640 250" role="img" aria-label="Seven flasks of liquid being heated"></svg>`;
-  const sl=g.stage.querySelector("input"), lab=g.stage.querySelector(".br-t"), svg=g.stage.querySelector("svg");
-  sl.addEventListener("input",()=>{ T=+sl.value; });
-  function draw(){ const tt=(performance.now()-t0)/1000; if(run){ T=Math.min(120,T+.35); if(T>=120){ run=false; btn.textContent="Heat"; } } sl.value=T; lab.textContent=Math.round(T)+" °C";
-    let s=`<rect width="640" height="250" fill="#fff"/>`; const boiled=[];
-    B.BOILERS.forEach(([k,lb,bp,t],i)=>{ const x=50+i*90, gas=T>=bp, frac=gas?0:1;
-      s+=`<path d="M${x-28} 80V190q0 22 28 22q28 0 28 -22V80" fill="${gas?"#fff":"#cfe9f8"}" stroke="#1b2328" stroke-width="2.5"/>`;
-      if(!gas) s+=`<rect x="${x-26}" y="120" width="52" height="70" fill="#9fd0ef" opacity=".6"/>`; 
-      else { boiled.push(lb); for(let b=0;b<4;b++){ const yy=70-((tt*30+b*20+i*7)%60); s+=`<circle cx="${x-12+b*8}" cy="${yy}" r="4" fill="none" stroke="#7fb6d6" stroke-width="2"/>`; } }
-      if(!gas&&T>bp-15) for(let b=0;b<3;b++){ const yy=185-((tt*40+b*25)%60); s+=`<circle cx="${x-10+b*10}" cy="${yy}" r="3" fill="#fff" stroke="#7fb6d6"/>`; }
-      s+=`<text x="${x}" y="232" text-anchor="middle" font-family="Inter,Arial" font-size="15" font-weight="800">${lb}</text><text x="${x}" y="248" text-anchor="middle" font-family="Inter,Arial" font-size="11" fill="#5f6b72">${gas?bp+" °C":"liquid"}</text>`; });
-    svg.innerHTML=s;
-    const last=B.BOILERS.filter(b=>T>=b[2]).pop();
-    g.msg(last?`Boiled so far: ${boiled.join(", ")}. ${last[1]} boils at ${last[2]} °C (${last[3]==="ldf"?"London dispersion forces only":last[3]==="hb"?"hydrogen bonding":"dipole–dipole forces"}).`+(T>=100?" Water boils last: its hydrogen bonds are the strongest attractions here.":""):"All seven substances are liquids at −200 °C. Start heating.",T>=100?"good":"");
-    raf=requestAnimationFrame(draw); }
-  draw();
-};
+/* B.BoilRace: old version removed (p25) */
 /* Drops on a Penny: count drops before the dome spills (illustrative typical counts) */
-B.PennyDrops=function(host){
-  const LIQ={water:{lab:"Water",max:38,why:"Water molecules hold onto each other with hydrogen bonds, so the surface can stretch into a tall dome."},alc:{lab:"Rubbing alcohol",max:12,why:"Alcohol molecules attract each other more weakly than water molecules do, so the dome collapses sooner."},soap:{lab:"Soapy water",max:17,why:"Soap gets between water molecules and weakens the attractions at the surface."}};
-  let key="water", n=0, spilled=false;
-  const g=A.Game(host,{how:"Choose a liquid and add drops to the penny one at a time. How many fit before it spills? (Counts are typical classroom results.)",score:false});
-  g.seg("Liquid",Object.entries(LIQ).map(([k,v])=>[k,v.lab]),key,v=>{ key=v; n=0; spilled=false; draw(); g.msg(""); });
-  g.button("Add a drop",()=>{ if(spilled) return; n++; if(n>LIQ[key].max){ spilled=true; g.msg(`Spilled after ${LIQ[key].max} drops! ${LIQ[key].why}`,key==="water"?"good":""); results[key]=LIQ[key].max; } draw(); });
-  g.button("+5 drops",()=>{ for(let i=0;i<5&&!spilled;i++){ n++; if(n>LIQ[key].max){ spilled=true; g.msg(`Spilled after ${LIQ[key].max} drops! ${LIQ[key].why}`,key==="water"?"good":""); results[key]=LIQ[key].max; } } draw(); },"ghost");
-  g.button("Reset",()=>{ n=0; spilled=false; draw(); g.msg(""); },"ghost");
-  const results={};
-  g.stage.innerHTML=`<svg class="sim" viewBox="0 0 520 240" role="img" aria-label="A penny with a dome of liquid on it"></svg><div class="tbl-wrap pd-t"></div>`;
-  const svg=g.stage.querySelector("svg");
-  function draw(){ const L=LIQ[key], f=Math.min(1,n/L.max), h=spilled?14:12+f*58;
-    let s=`<rect width="520" height="240" fill="#fff"/><ellipse cx="260" cy="190" rx="130" ry="22" fill="#b5651d" stroke="#7a3e10" stroke-width="2"/><ellipse cx="260" cy="184" rx="130" ry="22" fill="#d4874a" stroke="#7a3e10" stroke-width="2"/>`;
-    if(n) s+=`<path d="M${spilled?100:140} 184Q260 ${184-h*2} ${spilled?420:380} 184Z" fill="#9fd0ef" opacity=".85" stroke="#5aa5d6"/>`;
-    if(spilled) s+=`<path d="M100 184q-20 20 -40 22M420 184q20 20 40 22" stroke="#5aa5d6" stroke-width="6" fill="none" stroke-linecap="round"/>`;
-    s+=`<path d="M260 20v24" stroke="#5f6b72" stroke-width="6"/><text x="300" y="40" font-family="Inter,Arial" font-size="15" font-weight="700">drops: ${Math.min(n,L.max)}</text>`;
-    svg.innerHTML=s; g.stage.querySelector(".pd-t").innerHTML=Object.keys(results).length?`<table class="nt" style="max-width:420px;margin:6px auto 0"><tr><th>Liquid</th><th>Drops before spilling</th></tr>${Object.entries(results).map(([k,v])=>`<tr><td>${LIQ[k].lab}</td><td>${v}</td></tr>`).join("")}</table>`:""; }
-  draw();
-};
+/* B.PennyDrops: old version removed (p25) */
 /* Viscosity race: a marble sinks through three liquids */
-B.ViscRace=function(host){
-  const LQ=[["Water","H₂O",1,"small molecules held by hydrogen bonds"],["Vegetable oil","large nonpolar molecules",60,"long molecules with strong London forces tangle together"],["Glycerol","C₃H₈O₃",900,"three O–H groups per molecule form many hydrogen bonds"]];
-  let t=0, raf=null, last=0, on=false;
-  const g=A.Game(host,{how:"Drop a marble into each liquid at the same time. The stronger the attractions between the particles, the more the liquid resists flowing.",score:false});
-  g.button("Drop the marbles",()=>{ t=0; on=true; last=performance.now(); }); 
-  g.stage.innerHTML=`<svg class="sim" viewBox="0 0 520 280" role="img" aria-label="Three tall cylinders of liquid with a marble sinking in each"></svg>`;
-  const svg=g.stage.querySelector("svg");
-  function draw(now){ if(on){ t+=(now-last)/1000; last=now; } let s=`<rect width="520" height="280" fill="#fff"/>`; let fin=0;
-    LQ.forEach(([lb,f,v,why],i)=>{ const x=100+i*160, depth=Math.min(1,t*1.6/Math.sqrt(v)); if(depth>=1) fin++;
-      s+=`<rect x="${x-36}" y="30" width="72" height="210" fill="${["#cfe9f8","#f5e6a8","#e9f0f5"][i]}" stroke="#1b2328" stroke-width="2.5"/><circle cx="${x}" cy="${44+depth*180}" r="11" fill="#5f6b72" stroke="#000"/><text x="${x}" y="258" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="800">${lb}</text><text x="${x}" y="274" text-anchor="middle" font-family="Inter,Arial" font-size="11" fill="#5f6b72">${f}</text>`; });
-    svg.innerHTML=s; if(on&&t>1) g.msg(`Water is fastest. Glycerol is slowest: ${LQ[2][3]}. Oil is in between: ${LQ[1][3]}.`,"");
-    raf=requestAnimationFrame(draw); }
-  raf=requestAnimationFrame(draw);
-};
+/* B.ViscRace: old version removed (p25) */
 
 /* ================= Comparing substances: Particle Lab + Mystery Solid ================= */
 B.SUBST={
@@ -5830,23 +5528,7 @@ B.ZOOMCAP={water:"H₂O · many hydrogen bonds",oil:"long nonpolar molecules · 
 B.lensSVG=(x,y,r,inner,cap)=>`<defs><clipPath id="lensclip"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath></defs><g clip-path="url(#lensclip)"><circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/>${inner?`<g transform="translate(${x} ${y})">${inner}</g>`:""}</g><line x1="${x+r*.72}" y1="${y+r*.72}" x2="${x+r*1.25}" y2="${y+r*1.25}" stroke="#5a3d1e" stroke-width="12" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="${r}" fill="${inner?"none":"rgba(210,235,250,.35)"}" stroke="#2c3438" stroke-width="6"/>${cap?`<rect x="${x-130}" y="${y+r+8}" width="260" height="22" rx="6" fill="#fff" stroke="#9fc4d6"/><text x="${x}" y="${y+r+23}" text-anchor="middle" font-family="Inter,Arial" font-size="11.5" font-weight="700" fill="#1b2328">${cap}</text>`:""}`;
 
 /* Viscosity race (round 2): drag the magnifier onto a cylinder to see its molecules */
-B.ViscRace=function(host){
-  const LQ=[["water","Water","H₂O",1],["oil","Vegetable oil","large nonpolar molecules",60],["glyc","Glycerol","C₃H₈O₃",900]];
-  let t=0, on=false, last=0, lens=[580,110];
-  const g=A.Game(host,{how:"Drop a marble into each liquid at the same time. Drag the magnifying glass onto a cylinder to zoom in on its particles and the attractions between them.",score:false});
-  g.button("Drop the marbles",()=>{ t=0; on=true; last=performance.now(); });
-  g.stage.innerHTML=`<svg class="sim" viewBox="0 0 680 300" style="touch-action:none" role="img" aria-label="Three tall cylinders of liquid with a marble sinking in each, and a magnifying glass"></svg>`;
-  const svg=g.stage.querySelector("svg"), X=i=>90+i*150;
-  B.svgDrag(svg,"[data-lens]",{onMove:(el,x,y)=>{ lens=[Math.max(70,Math.min(610,x)),Math.max(70,Math.min(200,y))]; },onDrop:()=>{},onTap:()=>{ const i=LQ.findIndex((q,k)=>Math.abs(lens[0]-X(k))<50); lens=[X((i+1)%3),120]; }});
-  function draw(now){ if(!host.isConnected) return; if(on){ t+=(now-last)/1000; last=now; } let s=`<rect width="680" height="300" fill="#fff"/>`;
-    LQ.forEach(([k,lb,f,v],i)=>{ const x=X(i), depth=Math.min(1,t*1.6/Math.sqrt(v));
-      s+=`<rect x="${x-36}" y="30" width="72" height="210" fill="${["#cfe9f8","#f5e6a8","#e9f0f5"][i]}" stroke="#1b2328" stroke-width="2.5"/><circle cx="${x}" cy="${44+depth*180}" r="11" fill="#5f6b72" stroke="#000"/><text x="${x}" y="260" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="800">${lb}</text><text x="${x}" y="276" text-anchor="middle" font-family="Inter,Arial" font-size="11" fill="#5f6b72">${f}</text>`; });
-    const over=LQ.findIndex((q,i)=>Math.abs(lens[0]-X(i))<46&&lens[1]<250);
-    s+=`<g data-lens="1" style="cursor:grab">${B.lensSVG(lens[0],lens[1],62,over>=0?B.zoomLiquid(LQ[over][0],now/1000):"",over>=0?B.ZOOMCAP[LQ[over][0]]:"")}</g>`;
-    if(over<0) s+=`<text x="${lens[0]}" y="${lens[1]+4}" text-anchor="middle" font-family="Inter,Arial" font-size="11" font-weight="700" fill="#2c3438">drag me</text>`;
-    svg.innerHTML=s; if(on&&t>1) g.msg("Water is fastest. Glycerol is slowest: three O–H groups per molecule form many hydrogen bonds. Oil is in between: long molecules with strong London forces tangle together.","");
-    requestAnimationFrame(draw); }
-  requestAnimationFrame(draw); };
+/* B.ViscRace: old version removed (p25) */
 
 /* Drops on a Penny (round 2): a drop falls each time, the dome grows to the rim, then the dome breaks and spills; zoom in on the surface */
 B.PennyDrops=function(host){
@@ -6780,21 +6462,7 @@ R.Balance=function(host,o={}){
 
 /* ---------- Count the atoms (coefficient × subscript) with a calculation table ---------- */
 R.COUNTSET=["2H2O","3CO2","4NH3","2H2SO4","3Ca(OH)2","2Al2(SO4)3","5O2","2C6H12O6","3Mg(NO3)2","2NaHCO3","4Fe2O3","3CH4","2Ca3(PO4)2","6H2"];
-R.AtomCounter=function(host){ let cur=null, order=[], k=0, done=0;
-  const g=A.Game(host,{how:"Fill in the table for the formula. Subscripts tell how many atoms are in one particle; the coefficient tells how many particles there are. Multiply them for the total. A subscript after parentheses multiplies everything inside.",scoreText:()=>`Formulas counted: ${done}`});
-  g.button("Check",()=>check()); g.button("New formula",()=>next(),"ghost");
-  g.stage.innerHTML=`<div class="r5-cnt"><div class="r5-big" data-r="f"></div><div class="r5-cpic" data-r="pic"></div></div><div class="tbl-wrap" data-r="t"></div>`;
-  const $=x=>g.stage.querySelector(`[data-r="${x}"]`);
-  function next(){ if(k>=order.length){ order=A.shuffle(R.COUNTSET.slice()); k=0; } cur=order[k++]; const m=cur.match(/^(\d*)(.*)$/), c=+m[1]||1, f=m[2], p=R.parse(f); cur={c,f,p}; g.fresh(); g.msg("");
-    $("f").innerHTML=`<b class="r5-co">${c>1?c:""}</b>${sub(f)}<div class="muted" style="font-size:13px;font-weight:600">coefficient = ${c} · ${c>1?`${c} particles of ${sub(f)}`:"1 particle"}</div>`;
-    $("pic").innerHTML=R.molBox(f,Math.min(c,6),{w:180,h:110});
-    $("t").innerHTML=`<table class="nt calc-t"><tr><th>Element</th><th>Atoms in one particle (subscripts)</th><th>×</th><th>Coefficient</th><th>=</th><th>Total atoms</th></tr>${Object.keys(p).map(e=>`<tr><td><span class="r5-el" style="background:${B.tint(R.col(e),.55)};border-color:${R.col(e)}">${e}</span></td><td><input class="inp id-bx" data-a="${e}" style="width:56px" inputmode="numeric" aria-label="atoms of ${e} in one particle"></td><td>×</td><td>${c}</td><td>=</td><td><input class="inp id-bx" data-t="${e}" style="width:60px" inputmode="numeric" aria-label="total atoms of ${e}"></td></tr>`).join("")}<tr class="calc-tot"><td colspan="5" style="text-align:right"><b>Total atoms of all elements</b></td><td><input class="inp id-bx" data-k="all" style="width:64px" inputmode="numeric" aria-label="total atoms"></td></tr></table>`; }
-  function check(){ const {c,f,p}=cur; for(const e of Object.keys(p)){ const a=+$("t").querySelector(`[data-a="${e}"]`).value, t=+$("t").querySelector(`[data-t="${e}"]`).value;
-      if(a!==p[e]) { g.lose(); return g.msg(`${e}: count the ${e} atoms in one ${sub(f)}.${/\(/.test(f)?" Remember that a subscript after parentheses multiplies every atom inside them.":""}`,"bad"); }
-      if(t!==a*c){ g.lose(); return g.msg(`${e}: ${a} atoms × ${c} = ?`,"bad"); } }
-    const tot=Object.values(p).reduce((a,b)=>a+b,0)*c; if(+$("t").querySelector('[data-k="all"]').value!==tot){ g.lose(); return g.msg("Add up the last column for the total number of atoms.","bad"); }
-    done++; g.win(); g.paint(); g.msg(`✔ ${c>1?c:""}${sub(f)} contains ${tot} atoms in all.`,"good"); g.later(next,2400); }
-  next(); };
+/* R.AtomCounter: old version removed (p25) */
 
 /* ---------- Reaction animation: atoms leave the reactant particles and regroup into the product particles ---------- */
 R.rxnScene=(eq,t,o={})=>{ const W=o.w||560, H=o.h||220, n=eq.r.length, all=eq.r.concat(eq.p), c=eq.c;
@@ -7505,25 +7173,7 @@ R.FLOWS=[{s:"Hot soup cooling in an open bowl",sys:"the soup",e:"out",m:"out",wh
  {s:"Baking soda and vinegar in an open flask; the flask feels cold and fizzes",sys:"the reacting particles",e:"in",m:"out",why:"The flask gets cold, so the reaction absorbs heat from the surroundings (endothermic), while carbon dioxide gas escapes."},
  {s:"Water in an open beaker boiling on a hot plate",sys:"the water",e:"in",m:"out",why:"The hot plate transfers heat into the water, and water vapor leaves the beaker."},
  {s:"Hot coffee in a sealed, perfectly insulated thermos",sys:"the coffee",e:"none",m:"none",why:"The lid stops matter and the insulation stops heat: an isolated system."}];
-R.FlowGame=function(host){ let order=[], k=0, cur=null, pick={}, done=0;
-  const g=A.Game(host,{how:"For each situation, decide which way energy moves and which way matter moves between the system and its surroundings. Click one choice in each row, then press Check.",scoreText:()=>`Correct: ${done}`});
-  g.button("Check",()=>check()); g.button("Next situation",()=>next(),"ghost");
-  g.stage.innerHTML=`<div class="qp"><small>Situation</small><div class="qp-t" data-r="s"></div><div class="muted" data-r="sys"></div></div><div class="fw-pic" data-r="pic"></div><div class="fw-rows" data-r="rows"></div>`;
-  const $=x=>g.stage.querySelector(`[data-r="${x}"]`), OPTS=[["out","System → surroundings"],["in","Surroundings → system"],["none","No transfer"]];
-  const pic=(e,m,show)=>{ let s=`<svg viewBox="0 0 420 150" width="420" style="max-width:100%;height:auto" role="img" aria-label="System and surroundings${show?": arrows show the flow":""}"><rect x="4" y="4" width="412" height="142" rx="14" fill="#eef7fc" stroke="#2E75D6" stroke-dasharray="6 4"/><text x="18" y="24" font-family="Inter,Arial" font-size="11" font-weight="800" fill="#005ea3">SURROUNDINGS</text><ellipse cx="210" cy="80" rx="80" ry="44" fill="#fff4e6" stroke="#E00000" stroke-width="2"/><text x="210" y="84" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="800" fill="#c40000">SYSTEM</text>`;
-    if(show){ const arr=(x1,x2,y,c,lab)=>`<path d="M${x1} ${y}H${x2}" stroke="${c}" stroke-width="4"/><path d="M${x2} ${y}l${x2>x1?-11:11} -7v14z" fill="${c}"/><text x="${(x1+x2)/2}" y="${y-8}" text-anchor="middle" font-family="Inter,Arial" font-size="11.5" font-weight="800" fill="${c}">${lab}</text>`;
-      if(e!=="none") s+= e==="out"? arr(292,380,62,"#E00000","energy")+arr(128,40,62,"#E00000","energy") : arr(380,294,62,"#E00000","energy")+arr(40,126,62,"#E00000","energy");
-      if(m!=="none") s+= m==="out"? arr(288,380,104,"#7030A0","matter") : arr(380,290,104,"#7030A0","matter"); }
-    return s+`</svg>`; };
-  function next(){ if(k>=order.length){ order=A.shuffle(R.FLOWS.slice()); k=0; } cur=order[k++]; pick={}; g.fresh(); g.msg("");
-    $("s").textContent=cur.s; $("sys").innerHTML=`System: <b>${cur.sys}</b>`; $("pic").innerHTML=pic(cur.e,cur.m,false);
-    $("rows").innerHTML=[["e","Energy"],["m","Matter"]].map(([key,lab])=>`<div class="fw-row"><b>${lab}</b><div class="qc-o">${OPTS.map(([v,t])=>`<button type="button" data-k="${key}" data-v="${v}">${t}</button>`).join("")}</div></div>`).join("");
-    A.$$("[data-k]",$("rows")).forEach(b=>b.addEventListener("click",()=>{ pick[b.dataset.k]=b.dataset.v; A.$$(`[data-k="${b.dataset.k}"]`,$("rows")).forEach(x=>x.classList.toggle("sel",x===b)); })); }
-  function check(){ if(!pick.e||!pick.m) return g.msg("Choose a direction for energy and for matter.","warn");
-    const ok=pick.e===cur.e&&pick.m===cur.m; $("pic").innerHTML=pic(cur.e,cur.m,true);
-    A.$$("[data-k]",$("rows")).forEach(b=>{ const want=cur[b.dataset.k]; if(b.dataset.v===want) b.classList.add("right"); else if(b.classList.contains("sel")) b.classList.add("wrong"); b.disabled=true; });
-    if(ok){ done++; g.win(); g.paint(); g.msg("✔ "+cur.why,"good"); } else { g.lose(); g.msg(cur.why,"bad"); } }
-  next(); };
+/* R.FlowGame: old version removed (p25) */
 })();
 
 /* ---------- predicting pages (round 5): clickable example tables, acid rain cycle, metal vs nonmetal oxides ---------- */
@@ -7955,7 +7605,7 @@ S.qIcon=(u,sz=34)=>{ const k=ucl(u), v=`<svg viewBox="0 0 40 40" width="${sz}" h
   return v+`</svg>`; };
 S.Converter=function(host,o){ let done=0, mode="drag";
   const g=A.Game(host,{how:o.how||"Read the problem. Drag a card into each box (or tap a card, then tap a box). Each conversion factor uses the two sides of one equivalence: put the unit you want to cancel on the bottom.",scoreText:()=>`Solved: ${done}`});
-  let P0=null, dd=null, cards=[], eqs=[], lvl=o.levels?o.levels[0][0]:null;
+  let P0=null, dd=null, cards=[], eqs=[], lvl=o.levels?o.levels[0][0]:null; const H=A.HELP(g); /*p22*/
   if(o.levels) g.seg(o.levelLabel||"Problems",o.levels,lvl,v=>{ lvl=v; next(); });
   if(o.typed!==false) g.seg("Mode",[["drag","Easy"],["med","Medium"],["hard","Hard"]],mode,v=>{ mode=v; next(); });
   g.button("New problem",()=>next(),"ghost");
@@ -7974,7 +7624,7 @@ S.Converter=function(host,o){ let done=0, mode="drag";
   /* the equivalences, with any molar mass the student calculated in place of the table value */
   const curEqs=()=>eqs.map(e=>{ if(!e.id.startsWith("mm-")||!P0.need.includes(e.a[3])) return e; const v=P0.mmv[e.a[3]]; return v==null? Object.assign({},e,{hide:true}) : Object.assign({},e,{b:[v,S.num(v,v>=100?5:4).replace(/,/g,""),"g",e.b[3]]}); });
   function chips(){ $("eqs").innerHTML=curEqs().map(e=>`<span class="e">${S.q(e.a[1],e.a[2],e.a[3])} = ${e.hide?`<b class="s6-qm">?</b>&thinsp;${S.u("g",e.b[3])}`:S.q(e.b[1],e.b[2],e.b[3])}</span>`).join(""); }
-  function next(){ g.fresh(); g.msg(""); P0=o.make(lvl); P0.k=P0.path.length; P0.mmv={}; P0.need=needMM();
+  function next(){ g.fresh(); g.msg(""); H.reset(); P0=o.make(lvl); P0.k=P0.path.length; P0.mmv={}; P0.need=needMM();
     $("q").innerHTML=P0.text; roadmap(); $("flair").innerHTML="";
     eqs=A.shuffle([...P0.path,...(P0.extra||[])]).filter((e,i,a)=>a.findIndex(x=>x.id===e.id)===i);
     chips(); mmStep();
@@ -7986,13 +7636,22 @@ S.Converter=function(host,o){ let done=0, mode="drag";
     $("mm").innerHTML=P0.need.map(sp=>{ const els=S.order(sp); return `<div class="s6-mmcalc" data-sp="${sp}"><div class="s6-mmh">Molar mass of ${S.f(sp)}</div><table class="nt calc-t"><tr><th>Element</th><th>Atoms</th><th></th><th>Atomic mass</th><th></th><th>Mass (g)</th></tr>${els.map(e=>`<tr data-e="${e}"><td><b>${e}</b></td><td><input class="inp id-bx" data-k="n" style="width:52px" inputmode="numeric" aria-label="number of ${e} atoms"></td><td class="op">×</td><td><input class="inp id-bx" data-k="m" style="width:76px" inputmode="decimal" aria-label="atomic mass of ${e}"></td><td class="op">=</td>${mode==="hard"?`<td><input class="inp id-bx" data-k="p" style="width:80px" inputmode="decimal" aria-label="mass of ${e}"></td>`:`<td class="s6-prod" data-k="p">—</td>`}</tr>`).join("")}<tr class="calc-tot"><td colspan="5" style="text-align:right"><b>Total</b> (add the last column), g/mol</td><td><input class="inp id-bx" data-k="sum" style="width:86px" inputmode="decimal" aria-label="molar mass of ${sp}"></td></tr></table><div class="center"><button class="btn sm" type="button" data-r="mmgo">Check molar mass</button></div></div>`; }).join("");
     A.$$(".s6-mmcalc",$("mm")).forEach(c=>{ const upd=()=>A.$$("tr[data-e]",c).forEach(tr=>{ const n=A.parseTyped(tr.querySelector('[data-k="n"]').value), m=A.parseTyped(tr.querySelector('[data-k="m"]').value); const pc=tr.querySelector('[data-k="p"]'); if(pc.tagName!=="INPUT") pc.textContent= n&&m? (+(n.v*m.v).toFixed(2)).toString() : "—"; });
       A.$$("input",c).forEach(i=>i.addEventListener("input",upd)); c.querySelector('[data-r="mmgo"]').addEventListener("click",()=>checkMM(c)); }); }
+  const mmHelp=c=>{ const sp=c.dataset.sp, p=S.parse(sp); return {setup:`${S.order(sp).map(e=>`${p[e]} × ${S.am(e).toFixed(2)}`).join(" + ")} (atoms × atomic mass for each element, then add)`, fill:()=>fillMM1(c)}; };
+  const fillMM1=c=>{ const p=S.parse(c.dataset.sp); let tot=0; A.$$("tr[data-e]",c).forEach(tr=>{ const e=tr.dataset.e, m=S.am(e); tr.querySelector('[data-k="n"]').value=p[e]; tr.querySelector('[data-k="m"]').value=m; const pi=tr.querySelector('input[data-k="p"]'); if(pi) pi.value=+(p[e]*m).toFixed(2); tot+=p[e]*m; }); c.querySelector('[data-k="sum"]').value=+tot.toFixed(2); checkMM(c); };
+  /* the setup in order: each factor's [top, bottom] equivalence side */
+  const plan=()=>{ const out=[]; let cur=key(P0.given[1],P0.given[2]); const ce=curEqs().map(e=>e.hide? Object.assign({},e,{b:[S.mm(e.b[3]),"","g",e.b[3]]}) : e); P0.path.forEach(e0=>{ const e=ce.find(x=>x.id===e0.id); const side=key(e.a[2],e.a[3])===cur?0:1; const top=side?e.a:e.b, bot=side?e.b:e.a; out.push([top,bot]); cur=key(top[2],top[3]); }); return out; };
+  const setupTxt=()=>plan().map(([tp,bt],i)=>`factor ${i+1} has ${S.u(bt[2],bt[3])} on the bottom and ${S.u(tp[2],tp[3])} on top`).join("; ")+".";
+  function fillSetup(){ if(CH){ CH.fill("g",plan().map(([tp,bt])=>[A.HELP.num(tp[0],6),tp[2]+" "+tp[3],A.HELP.num(bt[0],6),bt[2]+" "+bt[3]]),"w"); check(); return; }
+    const kd=el=>el&&el.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}));
+    host._conv.auto().forEach(([cid,sl])=>{ kd(g.root.querySelector(`.dd-card[data-cid="${cid}"]`)); kd($("eq").querySelector(`.da-slot[data-s="${sl}"]`)); }); check(); }
+  const setupHelp=()=>({setup:setupTxt,fill:fillSetup});
   function checkMM(c){ const sp=c.dataset.sp, p=S.parse(sp); let tot=0;
     for(const tr of A.$$("tr[data-e]",c)){ const e=tr.dataset.e, n=A.parseTyped(tr.querySelector('[data-k="n"]').value), m=A.parseTyped(tr.querySelector('[data-k="m"]').value), am=S.am(e);
       const MK=(k,ok)=>A.markBox(tr.querySelector(`[data-k="${k}"]`),ok);
-      if(!MK("n",!!n&&n.v===p[e])){ g.lose(); g.msg(`Count the ${e} atoms in ${S.f(sp)}.${/\(/.test(sp)?" A subscript after parentheses multiplies every atom inside them.":""}`,"bad"); return; }
-      if(!MK("m",!!m&&(Math.abs(m.v-am)<=.006||m.v===Math.round(am)))){ g.lose(); g.msg(`Look up ${e} on the periodic table: its atomic mass is ${am.toFixed(2)} (or ${Math.round(am)} rounded to a whole number).`,"bad"); return; }
-      const pi=tr.querySelector('input[data-k="p"]'); if(pi){ const r=S.chk(pi.value,n.v*m.v,{tol:.002,minSf:1}); if(!MK("p",r===true)){ g.lose(); g.msg(typeof r==="string"?`${e} row: ${r}`:`${e} row: multiply ${n.v} × ${m.v}.`,"bad"); return; } tot+=A.parseTyped(pi.value).v; } else tot+=n.v*m.v; }
-    A.$$("input",c)[0].dispatchEvent(new Event("input")); const sm=A.parseTyped(c.querySelector('[data-k="sum"]').value); if(!A.markBox(c.querySelector('[data-k="sum"]'),!!sm&&(Math.abs(sm.v-tot)<=.02+tot*1e-4||sm.v===Math.round(tot)))){ g.lose(); g.msg("Add up the last column to get the molar mass.","bad"); return; }
+      if(!MK("n",!!n&&n.v===p[e])){ g.lose(); H.miss("mm"+sp,`Count the ${e} atoms in ${S.f(sp)}.${/\(/.test(sp)?" A subscript after parentheses multiplies every atom inside them.":""}`,mmHelp(c)); return; }
+      if(!MK("m",!!m&&(Math.abs(m.v-am)<=.006||m.v===Math.round(am)))){ g.lose(); H.miss("mm"+sp,`Look up ${e} on the periodic table: its atomic mass is ${am.toFixed(2)} (or ${Math.round(am)} rounded to a whole number).`,mmHelp(c)); return; }
+      const pi=tr.querySelector('input[data-k="p"]'); if(pi){ const r=S.chk(pi.value,n.v*m.v,{tol:.002,minSf:1}); if(!MK("p",r===true)){ g.lose(); H.miss("mm"+sp,typeof r==="string"?`${e} row: ${r}`:`${e} row: multiply ${n.v} × ${m.v}.`,mmHelp(c)); return; } tot+=A.parseTyped(pi.value).v; } else tot+=n.v*m.v; }
+    A.$$("input",c)[0].dispatchEvent(new Event("input")); const sm=A.parseTyped(c.querySelector('[data-k="sum"]').value); if(!A.markBox(c.querySelector('[data-k="sum"]'),!!sm&&(Math.abs(sm.v-tot)<=.02+tot*1e-4||sm.v===Math.round(tot)))){ g.lose(); H.miss("mm"+sp,"Add up the last column to get the molar mass.",mmHelp(c)); return; }
     P0.mmv[sp]=+sm.v; c.classList.add("ok"); A.$$("input,button",c).forEach(x=>x.disabled=true); c.querySelector(".s6-mmh").innerHTML=`✔ Molar mass of ${S.f(sp)} = ${S.num(sm.v,sm.v>=100?5:4).replace(/,/g,"")} g/mol`;
     chips(); if(P0.need.every(x=>P0.mmv[x]!=null)){ $("s2").classList.remove("locked"); g.msg("✔ Molar mass done. Now set up the conversion factors (Step 2).","good"); buildSetup(); } else g.msg(`✔ ${S.f(sp)} done. Now the next molar mass.`,"good"); }
   /* step 2: the setup, either drag-and-drop cards or typed boxes */
@@ -8031,8 +7690,8 @@ S.Converter=function(host,o){ let done=0, mode="drag";
     for(let i=0;i<P0.k;i++) if(!at["t"+i]||!at["b"+i]) return "Fill every box first: each conversion factor needs a top and a bottom.";
     return at; }
   function check(){ if($("s2").classList.contains("locked")){ g.msg("Finish the molar mass (Step 1b) first.","warn"); return; }
-    if(CH){ const r=CH.check(); if(!r.ok){ g.lose(); CH.mark(false,r.bad||[]); g.msg(r.msg,"bad"); return; } CH.mark(true); CH.lock(); $("chk").disabled=true; g.msg("✔ The setup is correct. Watch the units cancel, then calculate (Step 3).","good");
-      P0.ans=r.ans; const pw=t=>/×|sup/.test(t)? `(${t})` : t; const tops=r.factors.map(f=>f.t), bots=r.factors.map(f=>f.b);
+    if(CH){ const r=CH.check(); if(!r.ok){ if(/^(Drag|Type a)/.test(r.msg)){ g.msg(r.msg,"warn"); return; } g.lose(); CH.mark(false,r.bad||[]); H.miss("setup",r.msg,setupHelp()); return; } CH.mark(true); CH.lock(); $("chk").disabled=true; g.msg("✔ The setup is correct. Watch the units cancel, then calculate (Step 3).","good");
+      P0.ans=r.ans; try{ P0.fac=[r.factors.map(f=>f.t.n),r.factors.map(f=>f.b.n)]; }catch(e){ P0.fac=null; } const pw=t=>/×|sup/.test(t)? `(${t})` : t; const tops=r.factors.map(f=>f.t), bots=r.factors.map(f=>f.b);
       $("math").innerHTML=mode==="hard"?"":`${pw(P0.gTxt)} × ${tops.map(c=>pw(c.nh)).join(" × ")} ÷ ${bots.length>1? "("+bots.map(c=>pw(c.nh)).join(" × ")+")" : pw(bots[0].nh)} = ?`;
       $("s3").classList.remove("locked"); return; }
     const at=placed(); if(typeof at==="string"){ g.msg(at,"warn"); return; }
@@ -8050,7 +7709,7 @@ S.Converter=function(host,o){ let done=0, mode="drag";
       if(o.order&&o.order(i,t,b,P0)){ bad=o.order(i,t,b,P0); break; }
       cur=key(t.u,t.sp); }
     if(!bad&&cur!==key(P0.want[0],P0.want[1])){ const [cu,cs]=cur.split("|"); bad=`After canceling, you are left with ${cu}${cs?" of "+cs:""}, but you want ${P0.want[0]}${P0.want[1]?" of "+P0.want[1]:""}.${P0.k>1?" Go through moles: convert to moles first.":""}`; }
-    if(bad){ g.lose(); g.msg(bad,"bad"); dd&&dd.mark(()=>false); A.$$(".da-slot.ty",$("eq")).forEach(x=>x.classList.add("bad")); return; }
+    if(bad){ g.lose(); H.miss("setup",bad,setupHelp()); dd&&dd.mark(()=>false); A.$$(".da-slot.ty",$("eq")).forEach(x=>x.classList.add("bad")); return; }
     A.$$(".da-slot.ty",$("eq")).forEach(x=>{ x.classList.remove("bad"); x.classList.add("good"); A.$$("input",x).forEach(i=>i.disabled=true); });
     dd&&dd.mark(()=>true); $("chk").disabled=true; g.msg("✔ The setup is correct. Watch the units cancel, then calculate (Step 3).","good");
     A.$$("i, .s6-sp",$("given")).forEach(x=>x.classList.add("xu"));
@@ -8058,7 +7717,7 @@ S.Converter=function(host,o){ let done=0, mode="drag";
       const st=g.stage.querySelector(`.s6-st[data-i="${i+1}"]`); st&&setTimeout(()=>st.classList.add("on"),200+i*350); }
     const st0=g.stage.querySelector('.s6-st[data-i="0"]'); st0&&st0.classList.add("on");
     const tops=[...Array(P0.k).keys()].map(i=>at["t"+i]), bots=[...Array(P0.k).keys()].map(i=>at["b"+i]);
-    P0.ans=P0.given[0]*tops.reduce((a,c)=>a*c.n,1)/bots.reduce((a,c)=>a*c.n,1);
+    P0.ans=P0.given[0]*tops.reduce((a,c)=>a*c.n,1)/bots.reduce((a,c)=>a*c.n,1); P0.fac=[tops.map(c=>c.n),bots.map(c=>c.n)];
     const pw=t=>/×|sup/.test(t)? `(${t})` : t;
     $("math").innerHTML=mode==="hard"?"":`${pw(P0.gTxt)} × ${tops.map(c=>pw(c.nh)).join(" × ")} ÷ ${bots.length>1? "("+bots.map(c=>pw(c.nh)).join(" × ")+")" : pw(bots[0].nh)} = ?`;
     $("s3").classList.remove("locked"); }
@@ -8077,13 +7736,14 @@ S.Converter=function(host,o){ let done=0, mode="drag";
     if(u==="particles"){ const yrs=v/3.156e7; return `Counting one ${P0.want[0].replace(/s$/,"")} per second, it would take about ${S.sci(yrs,2)} years to count them all. The universe is about 1.4 × 10<sup>10</sup> years old.`; }
     if(u==="mol"&&sp&&S.mm(sp)){ const g=v*S.mm(sp); return `${S.num(v,3)} mol of ${S.f(sp)} has a mass of about ${S.num(g,3)} g and contains ${S.sci(v*S.AV,3)} ${S.pword(sp)}.`; }
     return ""; }
-  function go(){ if(P0.ans==null||$("s3").classList.contains("locked")){ g.msg("Check your setup first. Then calculate the answer.","warn"); return; } const raw=$("ans").value, r=A.lenient(raw,P0.ans,{sf:P0.sf||3}); if(typeof r==="string"){ g.lose(); g.msg(r,"warn"); return; }
+  function go(){ if(P0.ans==null||$("s3").classList.contains("locked")){ g.msg("Check your setup first. Then calculate the answer.","warn"); return; } const raw=$("ans").value, r=A.lenient(raw,P0.ans,{sf:P0.sf||3,early:(A.CALC&&A.CALC.earlyChain&&P0.fac)?A.CALC.earlyChain(P0.given[0],P0.fac[0],P0.fac[1]):undefined}); if(typeof r==="string"){ g.lose(); g.msg(r,"warn"); return; }
     const ok=r===true, i=$("ans"); i.classList.toggle("ok",ok); i.classList.toggle("no",!ok);
-    if(ok){ done++; g.win(); g.paint(); A.$$(".da-want .blank",g.stage).forEach(b=>b.innerHTML=S.num(P0.ans,P0.sf||3)); g.msg(`✔ ${S.q(P0.gTxt,P0.given[1],P0.given[2])} = ${S.q(S.num(P0.ans,P0.sf||3),P0.want[0],P0.want[1])}. ${P0.after||"The answer has the desired unit."}`,"good"); flair(); const rl=realLife(); if(rl) $("flair").insertAdjacentHTML("beforeend",`<div class="s6-real"><b>In real life:</b> ${rl}</div>`); }
-    else { const v=A.parseTyped(raw); g.lose(); g.msg(!v? "Type a number." : Math.abs(Math.log10(Math.abs(v.v/P0.ans)))>1.5? "That’s off by a power of 10. Put parentheses around numbers in scientific notation, and divide by everything on the bottom." : "Recheck the multiplication and division.","bad"); } }
+    if(ok){ if(H.win()) done++; g.paint(); A.$$(".da-want .blank",g.stage).forEach(b=>b.innerHTML=S.num(P0.ans,P0.sf||3)); g.msg(`✔ ${S.q(P0.gTxt,P0.given[1],P0.given[2])} = ${S.q(S.num(P0.ans,P0.sf||3),P0.want[0],P0.want[1])}. ${P0.after||"The answer has the desired unit."}`,"good"); flair(); const rl=realLife(); if(rl) $("flair").insertAdjacentHTML("beforeend",`<div class="s6-real"><b>In real life:</b> ${rl}</div>`); H.done(); }
+    else { const v=A.parseTyped(raw); if(!v){ i.classList.remove("no"); g.msg("Type your answer in the box first.","warn"); return; } g.lose(); H.miss("ans",Math.abs(Math.log10(Math.abs(v.v/P0.ans)))>1.5? "That’s off by a power of 10. Put parentheses around numbers in scientific notation, and divide by everything on the bottom." : "Recheck the multiplication and division.",{setup:()=>P0.fac?`${A.HELP.num(P0.given[0])} × ${P0.fac[0].map(n=>A.HELP.num(n)).join(" × ")} ÷ ${P0.fac[1].length>1?"("+P0.fac[1].map(n=>A.HELP.num(n)).join(" × ")+")":A.HELP.num(P0.fac[1][0])}`:"",fill:()=>{ $("ans").value=A.HELP.ans(P0.ans,P0.sf||3); go(); }}); } }
   $("chk").addEventListener("click",check); $("go").addEventListener("click",go); $("ans").addEventListener("keydown",e=>{ if(e.key==="Enter") go(); });
-  host._conv={P:()=>P0,mode:m=>{ mode=m; buildSetup(); },
-    fillMM:(rounded)=>{ A.$$(".s6-mmcalc",$("mm")).forEach(c=>{ const p=S.parse(c.dataset.sp); let t=0; A.$$("tr[data-e]",c).forEach(tr=>{ const e=tr.dataset.e, m=rounded?Math.round(S.am(e)):S.am(e); tr.querySelector('[data-k="n"]').value=p[e]; tr.querySelector('[data-k="m"]').value=m; t+=p[e]*m; }); c.querySelector('[data-k="sum"]').value=+t.toFixed(2); checkMM(c); }); },
+  A.HELP.enter($("s2"),".ty-n,.ty-u",()=>{ if(!$("chk").disabled) check(); }); A.HELP.enter($("mm"),"input",el=>{ const c=el.closest(".s6-mmcalc"); c&&!c.classList.contains("ok")&&checkMM(c); }); A.HELP.clearRed(g.stage);
+  host._conv={P:()=>P0,help:()=>H,plan:()=>plan(),fillSetup:()=>fillSetup(),mode:m=>{ mode=m; buildSetup(); },
+    fillMM:(rounded)=>{ A.$$(".s6-mmcalc",$("mm")).forEach(c=>{ const p=S.parse(c.dataset.sp); let t=0; A.$$("tr[data-e]",c).forEach(tr=>{ const e=tr.dataset.e, m=rounded?Math.round(S.am(e)):S.am(e); tr.querySelector('[data-k="n"]').value=p[e]; tr.querySelector('[data-k="m"]').value=m; const pi=tr.querySelector('input[data-k="p"]'); if(pi) pi.value=+(p[e]*m).toFixed(2); t+=p[e]*m; }); c.querySelector('[data-k="sum"]').value=+t.toFixed(2); checkMM(c); }); },
     auto:()=>{ /* test hook: the right card for each slot */ const ids=[], used={}; let cur=key(P0.given[1],P0.given[2]); const ce=curEqs(); P0.path.forEach((e0,i)=>{ const e=ce.find(x=>x.id===e0.id); const side=key(e.a[2],e.a[3])===cur?0:1; const top=side?e.a:e.b, bot=side?e.b:e.a; [[top,"t"+i],[bot,"b"+i]].forEach(([sd,sl])=>{ const kk=sd[0]+"|"+sd[2]+"|"+sd[3]; used[kk]=(used[kk]||0)+1; const c=cards.filter(c=>c.k===kk)[used[kk]-1]||cards.find(c=>c.k===kk); ids.push([c.id,sl]); }); cur=key(top[2],top[3]); }); return ids; },
     typed:()=>{ /* test hook: the right typed values for each slot */ const out=[]; let cur=key(P0.given[1],P0.given[2]); const ce=curEqs(); P0.path.forEach((e0,i)=>{ const e=ce.find(x=>x.id===e0.id); const side=key(e.a[2],e.a[3])===cur?0:1; const top=side?e.a:e.b, bot=side?e.b:e.a; out.push(["t"+i,top[0],top[2]+" "+top[3]],["b"+i,bot[0],bot[2]+" "+bot[3]]); cur=key(top[2],top[3]); }); return out; }};
   next(); };
@@ -8187,38 +7847,7 @@ const near=(v,x,tol)=>{ const n=A.parseTyped(String(v)); return !!n&&Math.abs(n.
 
 /* ---------- Molar mass calculator: number of atoms × atomic mass for each element, then add ---------- */
 S.MOLMASS=["H2O","CO2","NH3","CH4","NaCl","MgCl2","CaCO3","NaOH","H2SO4","C6H12O6","Ca(OH)2","Al2(SO4)3","Fe2O3","KClO3","C3H8","(NH4)2SO4","Mg(NO3)2","CuSO4"];
-S.MolarMassGame=function(host,o={}){ let done=0, f=null, shown=0, raf=0;
-  const ECOL=e=>(B&&B.ATC&&B.ATC[e])||(R&&R.col?R.col(e):"#9aa7ad");
-  const g=A.Game(host,{how:"Fill in the numbered boxes in order. For each element: count its atoms in the formula, look up its atomic mass on the periodic table (the full value or rounded to a whole number), and multiply. Each correct row drops that element onto the balance. Then add the masses to get the molar mass.",scoreText:()=>`Molar masses: ${done}`});
-  g.button("Check",()=>check()); g.button("New compound",()=>next(),"ghost");
-  g.stage.innerHTML=`<div class="qp"><small>Find the molar mass of</small><div class="qp-t" data-r="q"></div></div><div class="s6-mmg"><div class="tbl-wrap" data-r="t"></div><div class="s6-mmbal" data-r="bal"></div></div><div data-r="party"></div>`;
-  const $=r=>g.stage.querySelector(`[data-r="${r}"]`);
-  const val=k=>{ const el=$("t").querySelector(`[data-k="${k}"]`); const n=el&&A.parseTyped(el.value); return n?n.v:null; };
-  const raw=k=>{ const el=$("t").querySelector(`[data-k="${k}"]`); return el?el.value:""; };
-  const amOK=(e,m)=>m!=null&&(Math.abs(m-S.am(e))<=.006||m===Math.round(S.am(e)));
-  /* rows that are correct so far (count, atomic mass and product) */
-  const rowsOK=()=>{ const p=S.parse(f); return S.order(f).filter(e=>{ const n=val("n"+e), m=val("m"+e), t=val("t"+e); return n===p[e]&&amOK(e,m)&&t!=null&&Math.abs(t-n*m)<=.011; }); };
-  function bal(target){ const p=S.parse(f), ok=rowsOK(), W=300, H=330, Bl=U.balanceAt(10,140,(shown).toFixed(2)+" g",1);
-    let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="Balance showing ${shown.toFixed(2)} grams"><rect width="${W}" height="${H}" fill="#fff"/>`+Bl.svg;
-    const M=S.order(f).reduce((t,e)=>t+p[e]*S.am(e),0); let y=Bl.panY-2;
-    ok.forEach(e=>{ const m=val("t"+e), h=Math.max(16,110*(m/M)); y-=h; s+=`<g class="s6-drop"><rect x="${Bl.cx-60}" y="${y}" width="120" height="${h-2}" rx="5" fill="${ECOL(e)}" stroke="#1b2328" stroke-width="1.2"/>${T(Bl.cx,y+h/2+5,`${p[e]} ${e}: ${(+m.toFixed(2))} g`,{fs:12.5,w:800,c:/^(C|Fe|Cu|Al|Mg|Ca|Na|K|S)$/.test(e)?"#fff":"#1b2328"})}</g>`; });
-    s+=T(W/2,22,ok.length?`${ok.length} of ${S.order(f).length} elements on the balance`:"Correct rows go on the balance",{fs:13,w:800,c:"#5f6b72"});
-    $("bal").innerHTML=s+`</svg>`; }
-  function roll(target){ cancelAnimationFrame(raf); const start=shown, t0=performance.now(); const step=()=>{ const k=Math.min(1,(performance.now()-t0)/500); shown=start+(target-start)*(1-Math.pow(1-k,3)); bal(); if(k<1) raf=requestAnimationFrame(step); }; step(); }
-  const live=()=>{ const ok=rowsOK(); roll(ok.reduce((t,e)=>t+val("t"+e),0)); S.order(f).forEach(e=>{ const tr=$("t").querySelector(`tr[data-e="${e}"]`); tr&&tr.classList.toggle("s6-rowok",ok.includes(e)); }); };
-  function next(){ let n; do{ n=pick(o.list||S.MOLMASS); } while(n===f); f=n; g.fresh(); g.msg(""); shown=0; $("party").innerHTML=""; const els=S.order(f); let k=0; const bx=(key,w=72)=>`<span class="calc-n">${++k}</span><input class="inp id-bx" data-k="${key}" style="width:${w}px" inputmode="decimal" autocomplete="off" aria-label="box ${k}">`;
-    $("q").innerHTML=`${S.f(f)}${S.name(f)?` <span class="muted" style="font-size:15px">(${S.name(f)})</span>`:""}`;
-    $("t").innerHTML=`<table class="nt calc-t"><tr><th>Element</th><th>Number of atoms</th><th></th><th>Atomic mass (g/mol)</th><th></th><th>Mass (g/mol)</th></tr>${els.map(e=>`<tr data-e="${e}"><td><b>${e}</b></td><td>${bx("n"+e,54)}</td><td class="op">×</td><td>${bx("m"+e)}</td><td class="op">=</td><td>${bx("t"+e,86)}</td></tr>`).join("")}<tr class="calc-tot"><td colspan="5" style="text-align:right"><b>Molar mass of ${S.f(f)}</b> (add the last column), g/mol</td><td>${bx("sum",86)}</td></tr></table>`;
-    B.orderBoxes($("t")); A.$$("input",$("t")).forEach(i=>i.addEventListener("input",live)); bal(); }
-  function check(){ const p=S.parse(f); let tot=0;
-    for(const e of S.order(f)){ const n=p[e], m=S.am(e), vm=val("m"+e);
-      if(val("n"+e)!==n){ g.lose(); return g.msg(`Count the ${e} atoms in ${S.f(f)}. ${/\(/.test(f)?"A subscript after parentheses multiplies every atom inside them.":""}`,"bad"); }
-      if(!amOK(e,vm)){ g.lose(); return g.msg(`Look up ${A.bySym[e.toLowerCase()].name.toLowerCase()} on the periodic table: its atomic mass is ${m.toFixed(2)} (or ${Math.round(m)} rounded to a whole number).`,"bad"); }
-      if(val("t"+e)==null||Math.abs(val("t"+e)-n*vm)>.011){ g.lose(); return g.msg(`${n} × ${vm} = ?`,"bad"); } tot+=n*vm; }
-    if(val("sum")==null||Math.abs(val("sum")-tot)>.021&&val("sum")!==Math.round(tot)){ g.lose(); return g.msg("Add up the last column.","bad"); }
-    done++; g.win(); g.paint(); const M=+val("sum").toFixed(2); g.msg(`✔ The molar mass of ${S.f(f)} is ${M} g/mol: 1 mole of ${S.f(f)} (6.02 × 10²³ ${S.pword(f)}) has a mass of ${M} g.`,"good");
-    $("party").innerHTML=`<div class="s6-party">${S.order(f).flatMap(e=>Array.from({length:Math.min(p[e],8)},(_,i)=>`<span style="background:${ECOL(e)};animation-delay:${(Math.random()*.5).toFixed(2)}s;left:${(5+Math.random()*90).toFixed(1)}%">${e}</span>`)).join("")}</div>`; }
-  host._mm={f:()=>f}; next(); };
+/* S.MolarMassGame: old version removed (p25) */
 
 /* ---------- the mole map: moles in the middle, mass, particles and volume around it ---------- */
 S.MoleMap=function(host,o={}){ const two=!!o.two; let from=null, to=null;
@@ -8274,18 +7903,7 @@ S.RatioMachine=function(host,e){ e=e||{r:["N2","H2"],p:["NH3"],c:[1,3,2]}; const
   paint(); };
 
 /* ---------- write the mole ratio (Which ratio?) ---------- */
-S.RatioPick=function(host){ let done=0;
-  const g=A.Game(host,{how:"Use the coefficients of the balanced equation to write the mole ratio.",scoreText:()=>`Correct: ${done}`});
-  g.button("Next",()=>next(),"ghost");
-  g.stage.innerHTML=`<div class="qp"><small>Given the balanced equation</small><div class="qp-t" data-r="eq"></div><div class="g-ask" data-r="ask" style="margin-top:6px"></div></div><div class="qc-o" data-r="o" style="justify-content:center;margin-top:10px"></div><div data-r="pic" style="margin-top:10px"></div>`;
-  const $=r=>g.stage.querySelector(`[data-r="${r}"]`);
-  function next(){ g.fresh(); g.msg(""); const e=pick(S.RXN), all=e.r.concat(e.p); let i=Math.floor(Math.random()*all.length), j; do{ j=Math.floor(Math.random()*all.length); } while(j===i);
-    $("eq").innerHTML=S.eqHTML(e); $("ask").innerHTML=`What is the mole ratio of ${S.f(all[i])} to ${S.f(all[j])}?`;
-    const ans=`${e.c[i]} : ${e.c[j]}`, opts=new Set([ans,`${e.c[j]} : ${e.c[i]}`]); all.forEach((f,k)=>{ if(k!==i) opts.add(`${e.c[i]} : ${e.c[k]}`); }); opts.add(`1 : 1`); const L=A.shuffle([...opts].slice(0,4));
-    $("o").innerHTML=L.map(t=>`<button type="button" data-v="${t}">${t}</button>`).join(""); delete $("o").dataset.done; $("pic").innerHTML="";
-    const showPic=()=>{ $("pic").innerHTML=`<div class="r5-pl">${all.map((f,k)=>`${k===e.r.length?`<span class="r5-ar">→</span>`:k?`<span class="r5-op">+</span>`:""}<div class="r5-pc" style="${k===i||k===j?"border:2.5px solid #F28C28;background:#fff8ee":"opacity:.55"}"><div class="r5-pn">${e.c[k]} ${R.pnames(f,e.c[k])}</div>${R.molBox(f,e.c[k],{w:R.ions(f)?150:120,h:90,max:1.3})}</div>`).join("")}</div>`; };
-    A.$$("button",$("o")).forEach(b=>b.addEventListener("click",()=>{ if($("o").dataset.done) return; if(b.dataset.v===ans){ b.classList.add("right"); $("o").dataset.done=1; done++; g.win(); g.paint(); showPic(); g.msg(`✔ The coefficients are ${e.c[i]} for ${S.f(all[i])} and ${e.c[j]} for ${S.f(all[j])}: ${ans}.`,"good"); } else { b.classList.add("wrong"); g.lose(); g.msg(b.dataset.v===`${e.c[j]} : ${e.c[i]}`?`That ratio is backwards: ${S.f(all[i])} comes first.`:"Use the coefficients of the two substances named in the question.","bad"); } })); }
-  next(); };
+/* S.RatioPick: old version removed (p25) */
 })();
 
 /* ================= Percent composition, hydrates, empirical formulas, limiting reagents ================= */
@@ -8317,37 +7935,7 @@ S.pctBar=(f,o={})=>{ const p=S.parse(f), M=S.mm(f), els=S.order(f);
 
 /* percent composition by mass: (mass of part ÷ mass of whole) × 100 */
 S.PCTLIST=["H2O","CO2","NaCl","NH3","CaCO3","C6H12O6","MgO","Fe2O3","(NH4)2CO3","NaOH","CH4","H2SO4","KClO3","Al2O3"];
-S.PercentGame=function(host,o={}){ let done=0, f=null, e=null;
-  const g=A.Game(host,{how:"Find the percent by mass of one element. Step 1: find the mass of every element in one mole (atoms × atomic mass); the highlighted row is the part. Step 2: add them for the whole (the molar mass). Step 3: divide the part by the whole and multiply by 100. Rounded whole-number atomic masses are accepted too.",scoreText:()=>`Solved: ${done}`});
-  g.button("Check",()=>check()); g.button("New compound",()=>next(),"ghost");
-  g.stage.innerHTML=`<div class="qp"><small>Percent composition</small><div class="qp-t" data-r="q"></div></div><div data-r="t" style="margin-top:10px"></div><div class="center" data-r="bar"></div>`;
-  const $=r=>g.stage.querySelector(`[data-r="${r}"]`);
-  const val=k=>{ const el=$("t").querySelector(`[data-k="${k}"]`); const n=el&&A.parseTyped(el.value); return n?n.v:null; };
-  const raw=k=>{ const el=$("t").querySelector(`[data-k="${k}"]`); return el?el.value:""; };
-  const amOK=(x,m)=>m!=null&&(Math.abs(m-S.am(x))<=.006||m===Math.round(S.am(x)));
-  /* a live bar: each finished row adds its slice; the part is outlined */
-  function bar(){ const p=S.parse(f), els=S.order(f); const rows=els.map(x=>{ const n=val("n"+x), m=val("m"+x), t=val("t"+x); return n===p[x]&&amOK(x,m)&&t!=null&&Math.abs(t-n*m)<=.011? t : null; });
-    const M=els.reduce((s0,x)=>s0+p[x]*S.am(x),0);
-    $("bar").innerHTML=S.pie(els.map((x,i)=>({k:x,v:p[x]*S.am(x),col:ECOL(x),skip:rows[i]==null,hi:x===e,cls:"s6-grow",lab:rows[i]==null?`${x}: ?`:`${x}: ${+rows[i].toFixed(2)} g`})),{tot:M,title:`One mole of ${S.svgTxt(S.f(f))}: the ${e} part is outlined in orange`,aria:`Mass of each element in one mole of ${f}`}); }
-  function next(){ let n; do{ n=pick(o.list||S.PCTLIST); } while(n===f); f=n; const els=S.order(f); e=pick(els); g.fresh(); g.msg("");
-    $("q").innerHTML=`What is the percent by mass of <b>${e}</b> in ${S.f(f)}?`;
-    let k=0; const bx=(key,w=78)=>`<span class="calc-n">${++k}</span><input class="inp id-bx" data-k="${key}" style="width:${w}px" inputmode="decimal" autocomplete="off" aria-label="box ${k}">`;
-    $("t").innerHTML=`<div class="tbl-wrap"><table class="nt calc-t"><tr><th>Element</th><th>Number of atoms</th><th></th><th>Atomic mass</th><th></th><th>Mass in 1 mole (g)</th></tr>${els.map(x=>`<tr data-e="${x}" class="${x===e?"s6-part":""}"><td><b>${x}</b>${x===e?` <small class="s6-tag">part</small>`:""}</td><td>${bx("n"+x,52)}</td><td class="op">×</td><td>${bx("m"+x)}</td><td class="op">=</td><td>${bx("t"+x,86)}</td></tr>`).join("")}<tr class="calc-tot"><td colspan="5" style="text-align:right"><b>Whole:</b> molar mass of ${S.f(f)} (add the last column)</td><td>${bx("whole",86)}</td></tr></table></div>
-      <div class="s6-frac"><span>% ${e} =</span><span class="s6-fr"><span>${bx("part",80)} <small>part (${e})</small></span><span>${bx("whole2",80)} <small>whole</small></span></span><span>× 100 =</span>${bx("pct",90)}<b>%</b></div>`;
-    B.orderBoxes($("t")); A.$$("input",$("t")).forEach(i=>i.addEventListener("input",bar)); bar(); }
-  function check(){ const p=S.parse(f); let tot=0; const el=k=>$("t").querySelector(`[data-k="${k}"]`), M=(k,ok)=>A.markBox(el(k),ok);
-    const fail=(k,msg)=>{ M(k,false); g.lose(); g.msg(msg,"bad"); };
-    for(const x of S.order(f)){ const vm=val("m"+x);
-      if(!M("n"+x,val("n"+x)===p[x])) return fail("n"+x,`Count the ${x} atoms in ${S.f(f)}.${/\(/.test(f)?" A subscript after parentheses multiplies every atom inside them.":""}`);
-      if(!M("m"+x,amOK(x,vm))) return fail("m"+x,`Look up ${x} on the periodic table: ${S.am(x).toFixed(2)} (or ${Math.round(S.am(x))} rounded).`);
-      { const r=S.chk(raw("t"+x),p[x]*vm,{tol:.002,minSf:1}); if(!M("t"+x,r===true)) return fail("t"+x,typeof r==="string"?`${x} row: ${r}`:`${p[x]} × ${vm} = ?`); } tot+=val("t"+x); }
-    { const r=val("whole")===Math.round(tot)||S.chk(raw("whole"),tot,{tol:.002,minSf:1}); if(!M("whole",r===true)) return fail("whole",typeof r==="string"?`Molar mass: ${r}`:"The whole is the sum of the last column (the molar mass)."); }
-    const part=p[e]*val("m"+e);
-    if(!M("part",S.chk(raw("part"),part,{tol:.003,minSf:1})===true)) return fail("part",`The part is the mass of ${e} in one mole: the highlighted row (${+part.toFixed(2)}).`);
-    if(!M("whole2",S.chk(raw("whole2"),val("whole"),{tol:.003,minSf:1})===true)) return fail("whole2","The whole is the molar mass you just added up.");
-    const pct=val("part")/val("whole2")*100; { const r=S.chk(raw("pct"),pct,{tol:.006}); if(!M("pct",r===true)) return fail("pct",typeof r==="string"?r:`(${val("part")} ÷ ${val("whole2")}) × 100 = ?`); }
-    done++; g.win(); g.paint(); g.msg(`✔ ${S.f(f)} is ${pct.toFixed(1)}% ${e} by mass: in every 100 g of ${S.f(f)}, about ${pct.toFixed(1)} g is ${e}.`,"good"); $("bar").innerHTML=S.pctBar(f); }
-  host._pc={f:()=>f,e:()=>e}; next(); };
+/* S.PercentGame: old version removed (p25) */
 
 /* ---------- hydrated compounds ---------- */
 S.PREFIX=["","mono","di","tri","tetra","penta","hexa","hepta","octa","nona","deca"];
@@ -8367,50 +7955,9 @@ S.hydPic=(f,n)=>{ const W=170+Math.min(n,5)*44, H=Math.max(110,Math.ceil(n/5)*44
   s+=`<g transform="translate(4 ${(H-100)/2})">${R.molBox(f,1,{w:130,h:100,max:1.3}).replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"")}</g>`+T(148,H/2+8,"•",{fs:26,c:"#5f6b72"});
   for(let i=0;i<n;i++){ const c=i%5, r=Math.floor(i/5); s+=R.molSVG("H2O",182+c*44,24+r*44,{k:.9}); }
   s+=T(182+Math.min(n,5)*22-4,H-6,`${n} H₂O`,{fs:12,c:"#005ea3"}); return s+`</svg>`; };
-S.HydrateName=function(host){ let done=0, mode="n2f", cur=null;
-  const g=A.Game(host,{how:"Formula → Name: name the ionic compound, then add the prefix for the number of water molecules and “-hydrate.” Name → Formula: write the ionic compound’s formula, a dot, then the number of water molecules.",scoreText:()=>`Correct: ${done}`});
-  g.seg("Mode",[["n2f","Formula → Name"],["f2n","Name → Formula"]],mode,v=>{ mode=v; next(); });
-  g.button("New hydrate",()=>next(),"ghost");
-  g.stage.innerHTML=`<div class="qp"><small data-r="ask"></small><div class="qp-t" data-r="q"></div></div><div class="s6-pic" data-r="pic"></div><div data-r="w" style="margin-top:10px"></div>`;
-  const $=r=>g.stage.querySelector(`[data-r="${r}"]`);
-  function next(){ g.fresh(); g.msg(""); cur=pick(S.HYD); const [f,nm,n]=cur, full=`${nm} ${S.PREFIX[n]}hydrate`; $("pic").innerHTML= mode==="n2f"? S.hydPic(f,n) : "";
-    if(mode==="n2f"){ $("ask").textContent="Name this hydrate"; $("q").innerHTML=S.f(S.hydF(f,n));
-      $("w").innerHTML=`<div class="id-eq"><span>${nm}</span><div class="qc-o" data-r="pf">${A.shuffle(S.PREFIX.slice(1)).slice(0,0).join("")}${S.PREFIX.slice(1).map(p=>`<button type="button" data-v="${p}">${p}-</button>`).join("")}</div><span>hydrate</span></div><p class="muted center" style="font-size:14px">Step 1 is done for you: the ionic compound is ${nm}. Step 2: choose the prefix for ${n>1?"the number of":"one"} water molecule${n>1?"s":""}.</p>`;
-      A.$$("[data-v]",$("w")).forEach(b=>b.addEventListener("click",()=>{ A.$$("[data-v]",$("w")).forEach(x=>x.classList.toggle("sel",x===b)); if(b.dataset.v===S.PREFIX[n]){ b.classList.add("right"); done++; g.win(); g.paint(); g.msg(`✔ ${full}: ${n} water molecule${n>1?"s":""} for every formula unit of ${S.f(f)}.`,"good"); } else { b.classList.add("wrong"); g.lose(); g.msg(`Count the water molecules: the number in front of H₂O is ${n}.`,"bad"); } })); }
-    else { $("ask").textContent="Write the formula for"; $("q").innerHTML=full;
-      $("w").innerHTML=`<div class="id-eq"><label class="id-lb"><input class="inp id-bx" data-k="ion" style="width:130px" autocomplete="off" aria-label="ionic formula"><small>ionic compound</small></label><b>•</b><label class="id-lb"><input class="inp id-bx" data-k="n" style="width:60px" inputmode="numeric" aria-label="number of water molecules"><small>number of H₂O</small></label><b>H<sub>2</sub>O</b><button class="btn sm" type="button" data-r="go">Check</button></div>`;
-      A.$$("input",$("w")).forEach(i=>i.addEventListener("input",()=>B.autoSub&&B.autoSub(i)));
-      $("go").addEventListener("click",()=>{ const ion=B.normF($("w").querySelector('[data-k="ion"]').value), k=+$("w").querySelector('[data-k="n"]').value;
-        if(ion!==f){ g.lose(); return g.msg(`Step 1: write the formula of ${nm} (criss-cross the charges).`,"bad"); } if(k!==n){ g.lose(); return g.msg(`Step 2: “${S.PREFIX[n]}-” means ${n}.`,"bad"); }
-        done++; g.win(); g.paint(); $("pic").innerHTML=S.hydPic(f,n); g.msg(`✔ ${S.f(S.hydF(f,n))}: ${n} water molecule${n>1?"s":""} for every formula unit of ${S.f(f)}.`,"good"); }); } }
-  next(); };
+/* S.HydrateName: old version removed (p25) */
 /* heating a hydrate in a crucible: the water leaves, the anhydrous compound stays */
-S.HydrateLab=function(host){ let t=-1, cur=null, last=performance.now(), said=false;
-  const g=A.Game(host,{how:"Choose a hydrate and press “Heat.” Record the mass before and after heating in the notebook, then calculate the percent of water by mass.",score:false});
-  g.seg("Hydrate",S.HYD.slice(0,4).map(([f,nm,n])=>[f,S.f(S.hydF(f,n))]),"CuSO4",v=>{ cur=S.HYD.find(h=>h[0]===v); reset(); });
-  g.button("Heat",()=>{ if(t<0) t=0; }); g.button("Reset",()=>reset(),"ghost");
-  g.stage.innerHTML=`<div class="fl-wrap"><svg class="sim" viewBox="0 0 520 330" role="img" aria-label="A crucible with a hydrate is heated on a balance; water vapor leaves and the mass decreases"></svg><div class="nb fl-nb"><h4>Lab notebook</h4><table><tr><td>Mass of hydrate (before heating)</td><td><input data-k="b" inputmode="decimal" aria-label="mass before"></td></tr><tr><td>Mass of anhydrous compound (after heating)</td><td><input data-k="a" inputmode="decimal" aria-label="mass after"></td></tr><tr><td>Mass of water lost</td><td class="s6-calc" data-k="w">–</td></tr><tr><td>% water = (mass of water ÷ mass of hydrate) × 100</td><td><input data-k="p" inputmode="decimal" aria-label="percent water"></td></tr></table><button class="btn sm" type="button" data-r="chk" style="margin-top:6px">Check</button></div></div>`;
-  const svg=g.stage.querySelector("svg"), nb=g.stage.querySelector(".nb"), inp=k=>nb.querySelector(`[data-k="${k}"]`);
-  let M0=0, MA=0;
-  function reset(){ cur=cur||S.HYD[0]; t=-1; said=false; const [f,,n]=cur, Mh=S.mm(S.hydF(f,n)), mol=+(S.rnd(4,9,3)/Mh).toPrecision(3); M0=+(mol*Mh).toFixed(2); MA=+(mol*S.mm(f)).toFixed(2); ["b","a","p"].forEach(k=>{ inp(k).value=""; inp(k).classList.remove("ok","no"); }); nb.querySelector('[data-k="w"]').textContent="–"; g.msg(""); }
-  ["b","a"].forEach(k=>inp(k).addEventListener("input",()=>{ const b=A.parseTyped(inp("b").value), a=A.parseTyped(inp("a").value); nb.querySelector('[data-k="w"]').textContent= b&&a? (b.v-a.v).toFixed(2)+" g" : "–"; }));
-  g.stage.querySelector('[data-r="chk"]').addEventListener("click",()=>{ const b=A.parseTyped(inp("b").value), a=A.parseTyped(inp("a").value), p=A.parseTyped(inp("p").value);
-    const okB=!!b&&Math.abs(b.v-M0)<.006, okA=!!a&&Math.abs(a.v-MA)<.006; inp("b").classList.toggle("ok",okB); inp("b").classList.toggle("no",!okB); inp("a").classList.toggle("ok",okA); inp("a").classList.toggle("no",!okA);
-    if(!okB) return g.msg("Read the balance before heating.","bad"); if(t<4) return g.msg("Heat the hydrate until the mass stops changing.","warn"); if(!okA) return g.msg("Read the balance after heating.","bad");
-    const pct=(M0-MA)/M0*100, okP=!!p&&(Math.abs(p.v-pct)<.15||(A.CALC&&A.CALC.check(inp("p").value,pct,{tol:.02})===true)); inp("p").classList.toggle("ok",okP); inp("p").classList.toggle("no",!okP);
-    if(!okP) return g.msg(`(${(M0-MA).toFixed(2)} g ÷ ${M0.toFixed(2)} g) × 100 = ?`,"bad");
-    const [f,,n]=cur, th=n*18.02/S.mm(S.hydF(f,n))*100; g.msg(`✔ ${pct.toFixed(1)}% water. The formula ${S.f(S.hydF(f,n))} predicts ${(n*S.mm("H2O")).toFixed(2)} ÷ ${S.mm(S.hydF(f,n)).toFixed(2)} × 100 = ${th.toFixed(1)}%.`,"good"); });
-  function draw(now){ if(!host.isConnected) return; const dt=Math.min(.05,(now-last)/1000); last=now; if(t>=0&&t<6) t+=dt; const u=Math.max(0,Math.min(1,(t-.6)/3.6)), mass=M0-(M0-MA)*u;
-    const [f,,n]=cur, col= f==="CuSO4"? (u<.5?"#2f7fd6":"#f2f2f2") : f==="CoCl2"?"#c2577b":"#f5f5f5";
-    let s=`<rect width="520" height="330" fill="#fbf7f0"/><rect x="0" y="300" width="520" height="30" fill="#d9c9ac"/>`;
-    const Bl=U.balanceAt(150,120,mass.toFixed(2)+" g",.95); s+=Bl.svg; const cx=Bl.cx, by=Bl.panY-4;
-    s+=`<path d="M${cx-40} ${by-46}L${cx-30} ${by}H${cx+30}L${cx+40} ${by-46}Z" fill="#eceae4" stroke="#5f6b72" stroke-width="2.5"/><ellipse cx="${cx}" cy="${by-30}" rx="${32-6*u}" ry="9" fill="${f==="CuSO4"?(u<.5?"#2f7fd6":u<.8?"#9fc4e8":"#f2f2f2"):col}" stroke="#7d878e"/>`;
-    if(t>=0&&t<4.4){ const fl=(Math.sin(now/70)+1)*2; s+=`<g transform="translate(${cx+130} 230)"><rect x="-9" y="-50" width="18" height="50" fill="#9aa7ad" stroke="#1b2328"/><rect x="-24" y="0" width="48" height="9" rx="3" fill="#5f6b72"/><path d="M0 -50C-14 -62 -6 -78 0 -${86+fl}C6 -78 14 -62 0 -50Z" fill="#2E75D6" opacity=".85"/></g>`+S.T(cx+130,262,"heat",{fs:12,c:"#b45f06"});
-      for(let i=0;i<6;i++){ const p=((t*.6+i/6)%1); s+=`<g opacity="${(1-p).toFixed(2)}">${R.molSVG("H2O",cx-20+((i*17)%40),by-46-p*90,{k:.7})}</g>`; } }
-    s+=S.T(20,28,`${S.f(S.hydF(f,n))}`,{a:"start",fs:16,w:800})+S.T(20,48,t<0?"Before heating":t<4.4?"Heating: water vapor leaves":"After heating: the mass stopped changing",{a:"start",fs:13,c:"#5f6b72"});
-    if(t>=4.4&&!said){ said=true; g.msg("The mass stopped changing: all of the water is gone. Record the mass after heating.",""); }
-    svg.innerHTML=s; requestAnimationFrame(draw); }
-  reset(); requestAnimationFrame(draw); };
+/* S.HydrateLab: old version removed (p25) */
 
 /* ---------- steel wool + battery: iron combines with oxygen from the air, so the mass goes UP ----------
    Steps unlock in order: record the mass → drag the battery onto the steel wool → record the new mass → oxygen gained → moles of O2 (scaffolded). */
@@ -8437,7 +7984,7 @@ S.SteelWoolLab=function(host){ let t=-1, last=performance.now(), said=false, M0=
     if(step===4){ if(mark("o",val("o")!==null&&Math.abs(val("o")-dm)<.006)){ step=5; daRow(); wire(); g.msg(`✔ ${dm.toFixed(2)} g of oxygen from the air combined with the iron. Now convert grams of O₂ to moles.`,"good"); } else if(inp("o").value.trim()&&val("o")!==null) g.msg("Subtract the two masses: after − before.","warn"); }
     if(step===5){ const amOK=val("am")!==null&&(Math.abs(val("am")-16)<.006||val("am")===16); mark("am",amOK); if(!amOK&&inp("am").value.trim()&&document.activeElement===inp("am")&&val("am")!==null&&val("am")>20) g.msg("The first box is the atomic mass of ONE oxygen atom (from the Periodic Table). The 2 × takes care of the second atom.","warn"); const mmOK=amOK&&val("mm")!==null&&Math.abs(val("mm")-2*val("am"))<.011; mark("mm",mmOK);
       const M=mmOK?val("mm"):null, t1=val("t1"), b1=val("b1"), fOK=M!==null&&t1===1&&b1!==null&&Math.abs(b1-M)<.011; mark("t1",M!==null&&t1===1); mark("b1",M!==null&&b1!==null&&Math.abs(b1-M)<.011);
-      if(fOK){ const mol=dm/M, n=val("n"), r=S.chk&&inp("n").value.trim()?S.chk(inp("n").value,mol,{tol:.015}):(n!==null&&Math.abs(n-mol)<=Math.abs(mol)*.015), ok=r===true; mark("n",ok); if(typeof r==="string") g.msg(r,"warn");
+      if(fOK){ const mol=dm/M, n=val("n"), r=S.chk&&inp("n").value.trim()?S.chk(inp("n").value,mol,{tol:.02}):(n!==null&&Math.abs(n-mol)<=Math.abs(mol)*.015), ok=r===true; mark("n",ok); if(typeof r==="string") g.msg(r,"warn");
         if(ok){ step=6; g.msg(`✔ ${dm.toFixed(2)} g O₂ ÷ ${M} g/mol = ${S.num(mol,2)} mol of O₂, about ${S.sci(mol*S.AV,2)} molecules. The solid gained mass because atoms from the air joined it; mass is still conserved.`,"good"); } } }
     lock(); }
   function wire(){ A.$$("input",nb).forEach(i=>{ if(!i._w){ i._w=1; i.addEventListener("input",check); } }); }
@@ -8475,116 +8022,10 @@ S.SteelWoolLab=function(host){ let t=-1, last=performance.now(), said=false, M0=
 const gcd=(a,b)=>b?gcd(b,a%b):a;
 S.empirical=f=>{ const p=S.parse(f), els=S.order(f), g=els.reduce((a,e)=>gcd(a,p[e]),0); return {g,f:els.map(e=>e+(p[e]/g>1?p[e]/g:"")).join("")}; };
 S.MOLEC=["C6H12O6","C2H6","N2O4","C4H10","H2O2","C2H4","C6H6","C6H12","C3H6","C8H18","CH4","CO2","NH3","C2H2","B2H6","H2O","C5H10"];
-S.EmpiricalGame=function(host,o={}){ let done=0, mode=o.mode||"emp", cur=null;
-  const g=A.Game(host,{how:o.how||"Empirical: divide every subscript by the largest number that divides all of them evenly. Molecular: find the mass of the empirical formula, divide the mass of the molecular formula (compound) by it, then multiply every subscript by that number.",scoreText:()=>`Correct: ${done}`});
-  if(!o.mode) g.seg("Find the",[["emp","Empirical formula"],["mol","Molecular formula"]],mode,v=>{ mode=v; next(); });
-  g.button("Check",()=>check()); g.button("New formula",()=>next(),"ghost");
-  g.stage.innerHTML=`<div class="qp"><small data-r="ask"></small><div class="qp-t" data-r="q"></div></div><div class="s6-pic" data-r="pic"></div><div data-r="w" style="margin-top:10px"></div>`;
-  const $=r=>g.stage.querySelector(`[data-r="${r}"]`);
-  const pic=(f,lab)=>`<div class="s6-pcard">${R.molBox(f,1,{w:230,h:130,max:1.6})}<b>${lab}</b></div>`;
-  const rpic=(f,lab)=>`<div class="s6-pcard">${R.ratioSVG(f,{k:1.25})}<b>${lab}</b></div>`;
-  let k=0; const bx=(key,w=70,dec)=>`<span class="calc-n">${++k}</span><input class="inp id-bx" data-k="${key}" style="width:${w}px" ${dec?'inputmode="decimal"':""} autocomplete="off" aria-label="box ${k}">`;
-  const v=key=>{ const el=$("w").querySelector(`[data-k="${key}"]`); return el?el.value.trim():""; };
-  /* the operation row of a table: "÷ 6" under every column, filled in from the divisor box */
-  const opRow=(sym,lab,key,els)=>`<tr class="calc-op"><td>${lab}</td>${els.map(()=>`<td><span class="opsym">${sym}</span> <b data-op="${key}">?</b></td>`).join("")}</tr>`;
-  const live=()=>{ A.$$("[data-op]",$("w")).forEach(b=>{ const x=v(b.dataset.op); b.textContent=x||"?"; }); };
-  function next(){ g.fresh(); g.msg(""); k=0; let f; do{ f=pick(S.MOLEC); } while(cur&&f===cur.f); const E=S.empirical(f); cur={f,E};
-    const p=S.parse(f), els=S.order(f), pe=S.parse(E.f);
-    if(mode==="emp"){ $("pic").innerHTML=pic(f,`One molecule of ${S.f(f)}`); $("ask").textContent="Write the empirical formula of"; $("q").innerHTML=`${S.f(f)}`;
-      $("w").innerHTML=`<div class="s6-sh">Step 1: Find the largest number that divides every subscript evenly.</div><div class="id-eq"><span>Divide every subscript by</span>${bx("g",64)}</div>
-       <div class="s6-sh">Step 2: Divide each subscript.</div><div class="tbl-wrap"><table class="nt calc-t s6-ops"><tr><th></th>${els.map(e=>`<th>${e}</th>`).join("")}</tr><tr><td>Subscripts in ${S.f(f)}</td>${els.map(e=>`<td>${p[e]}</td>`).join("")}</tr>${opRow("÷","Divide",  "g",els)}<tr class="calc-res"><td>= Lowest ratio</td>${els.map(e=>`<td>${bx("s"+e,54)}</td>`).join("")}</tr></table></div>
-       <div class="s6-sh">Step 3: Write the formula with the new subscripts.</div><div class="id-eq"><span>Empirical formula:</span>${bx("f",140)}</div>`; }
-    else { const M=S.mm(f); $("pic").innerHTML=rpic(E.f,`Empirical formula ${S.f(E.f)}: a ratio, not a molecule`); $("ask").textContent="Find the molecular formula"; $("q").innerHTML=`Empirical formula ${S.f(E.f)}; molar mass of the compound ${M.toFixed(2)} g/mol`;
-      const ee=S.order(E.f);
-      $("w").innerHTML=`<div class="s6-sh">Step 1: Find the mass of the empirical formula ${S.f(E.f)}.</div><div class="tbl-wrap"><table class="nt calc-t"><tr><th>Element</th><th>Atoms</th><th></th><th>Atomic mass</th><th></th><th>Mass (g/mol)</th></tr>${ee.map(e=>`<tr><td><b>${e}</b></td><td>${bx("n"+e,52)}</td><td class="op">×</td><td>${bx("a"+e,76,1)}</td><td class="op">=</td><td>${bx("t"+e,86,1)}</td></tr>`).join("")}<tr class="calc-tot"><td colspan="5" style="text-align:right"><b>Mass of the empirical formula</b> (add the last column)</td><td>${bx("me",86,1)}</td></tr></table></div>
-       <div class="s6-sh">Step 2: Divide the mass of the molecular formula (compound) by the mass of the empirical formula.</div><div class="s6-frac"><span class="s6-fr"><span>${M.toFixed(2)} g/mol <small>compound</small></span><span>${bx("me2",86,1)} g/mol <small>empirical formula</small></span></span><span>=</span>${bx("x",60,1)}<small class="muted">(a whole number)</small></div>
-       <div class="s6-sh">Step 3: Multiply every subscript in the empirical formula by that number.</div><div class="tbl-wrap"><table class="nt calc-t s6-ops"><tr><th></th>${ee.map(e=>`<th>${e}</th>`).join("")}</tr><tr><td>Subscripts in ${S.f(E.f)}</td>${ee.map(e=>`<td>${pe[e]}</td>`).join("")}</tr>${opRow("×","Multiply","x",ee)}<tr class="calc-res"><td>= Molecular formula subscripts</td>${ee.map(e=>`<td>${bx("s"+e,54)}</td>`).join("")}</tr></table></div>
-       <div class="id-eq"><span>Molecular formula:</span>${bx("f",140)}</div>`; }
-    A.$$("input",$("w")).forEach(i=>{ i.addEventListener("input",live); if(i.dataset.k==="f") i.addEventListener("input",()=>B.autoSub&&B.autoSub(i)); }); B.orderBoxes($("w")); live(); }
-  function check(){ const {f,E}=cur; const el=k=>$("w").querySelector(`[data-k="${k}"]`), M=(k,ok)=>A.markBox(el(k),ok), fail=(k,msg,c="bad")=>{ M(k,false); g.lose(); g.msg(msg,c); };
-    if(mode==="emp"){ const p=S.parse(f), els=S.order(f); if(!M("g",+v("g")===E.g)) return fail("g",E.g===1?`The subscripts ${els.map(e=>p[e]).join(", ")} have no common factor except 1: divide by 1.`:`What is the largest number that divides ${els.map(e=>p[e]).join(", ")} evenly?`);
-      for(const e of els) if(!M("s"+e,+v("s"+e)===p[e]/E.g)) return fail("s"+e,`${p[e]} ÷ ${E.g} = ?`);
-      if(!M("f",B.normF(v("f"))===E.f)) return fail("f","Write the symbols in the same order, with the new subscripts (leave off subscripts of 1).");
-      done++; g.win(); g.paint(); if(E.g>1) $("pic").innerHTML=pic(f,`Molecule: ${S.f(f)}`)+`<span class="s6-par">÷ ${E.g} →</span>`+rpic(E.f,`Simplest ratio: ${S.f(E.f)}`); g.msg(E.g===1?`✔ ${S.f(f)} is already an empirical formula.`:`✔ ${S.f(f)} ÷ ${E.g} → ${S.f(E.f)}: the same ratio of atoms, in the smallest whole numbers.`,"good"); return; }
-    const pe=S.parse(E.f), ee=S.order(E.f), Mm=S.mm(f), x=Math.round(Mm/S.mm(E.f)); let tot=0;
-    for(const e of ee){ if(!M("n"+e,+v("n"+e)===pe[e])) return fail("n"+e,`Step 1: count the ${e} atoms in ${S.f(E.f)}.`);
-      const am=A.parseTyped(v("a"+e)); if(!M("a"+e,!!am&&(Math.abs(am.v-S.am(e))<=.006||am.v===Math.round(S.am(e))))) return fail("a"+e,`Step 1: look up ${e} on the periodic table: ${S.am(e).toFixed(2)} (or ${Math.round(S.am(e))} rounded).`);
-      const r=S.chk(v("t"+e),pe[e]*am.v,{tol:.002,minSf:1}); if(!M("t"+e,r===true)) return fail("t"+e,typeof r==="string"?`Step 1, ${e}: ${r}`:`Step 1: ${pe[e]} × ${am.v} = ?`); tot+=A.parseTyped(v("t"+e)).v; }
-    { const r=(A.parseTyped(v("me"))||{}).v===Math.round(tot)||S.chk(v("me"),tot,{tol:.003,minSf:1}); if(!M("me",r===true)) return fail("me",typeof r==="string"?`Step 1: ${r}`:"Step 1: add up the last column."); }
-    if(!M("me2",S.chk(v("me2"),A.parseTyped(v("me")).v,{tol:.003,minSf:1})===true)) return fail("me2","Step 2: the bottom is the mass of the empirical formula from Step 1.");
-    const xv=A.parseTyped(v("x")); if(!xv) return fail("x","Step 2: divide, then type the whole number.");
-    if(!Number.isInteger(xv.v)){ const near=Math.abs(xv.v-x)<.3; return fail("x",near?`Step 2: round ${v("x")} to the nearest whole number. Molecules have whole numbers of atoms.`:`Step 2: ${Mm.toFixed(2)} ÷ ${v("me2")} = ? Then round to the nearest whole number.`,near?"warn":"bad"); }
-    if(!M("x",xv.v===x)) return fail("x",`Step 2: ${Mm.toFixed(2)} ÷ ${v("me2")} = ? Then round to the nearest whole number.`);
-    for(const e of ee) if(!M("s"+e,+v("s"+e)===pe[e]*x)) return fail("s"+e,`Step 3: ${pe[e]} × ${x} = ?`);
-    if(!M("f",B.normF(v("f"))===f)) return fail("f",`Write each symbol with its new subscript, in the same order as ${S.f(E.f)}.`);
-    done++; g.win(); g.paint(); $("pic").innerHTML=rpic(E.f,`Empirical: ${S.f(E.f)}`)+`<span class="s6-par">× ${x} →</span>`+pic(f,`Molecule: ${S.f(f)}`); g.msg(`✔ ${S.f(E.f)} × ${x} → ${S.f(f)}.`,"good"); }
-  next(); };
+/* S.EmpiricalGame: old version removed (p25) */
 /* percent composition → empirical formula (enrichment): assume 100 g, convert to moles, divide by the smallest */
 S.PCT2EMP=[[["C",74.8],["H",25.2]],[["C",40.0],["H",6.7],["O",53.3]],[["Na",39.3],["Cl",60.7]],[["N",30.4],["O",69.6]],[["Fe",69.9],["O",30.1]],[["C",85.6],["H",14.4]],[["K",52.4],["Cl",47.6]],[["S",50.0],["O",50.0]],[["Mg",60.3],["O",39.7]],[["C",92.3],["H",7.7]],[["Al",52.9],["O",47.1]],[["C",52.1],["H",13.1],["O",34.8]]];
-S.PctEmpGame=function(host){ let done=0, cur=null, yn=null, k3=0;
-  const g=A.Game(host,{how:"Work through the steps in order; each box opens when the one before it is filled in. Assume a 100 g sample, so each percent becomes grams. Convert each mass to moles and divide every mole value by the smallest one. Then decide: if every ratio is close to a whole number, round; if not, multiply every ratio by the same small number first.",scoreText:()=>`Solved: ${done}`});
-  g.button("Check",()=>check()); g.button("New compound",()=>next(),"ghost");
-  g.stage.innerHTML=`<div class="qp"><small>Determine the empirical formula</small><div class="qp-t" data-r="q"></div></div><div class="s6-pic" data-r="bar"></div><div data-r="t" style="margin-top:10px"></div>`;
-  const $=r=>g.stage.querySelector(`[data-r="${r}"]`);
-  const el=key=>$("t").querySelector(`[data-k="${key}"]`);
-  const v=key=>{ const e=el(key); return e?e.value.trim():""; };
-  const nv=key=>{ const p=A.parseTyped(v(key)); return p?p.v:null; };
-  const cfI=(top,bot)=>`<span class="cf"><span class="pr pl">(</span><span class="fr"><span>${top}</span><span>${bot}</span></span><span class="pr pR">)</span></span>`;
-  let k=0; const bx=(key,w=78)=>`<span class="calc-n">${++k}</span><input class="inp id-bx" data-k="${key}" data-sup="1" style="width:${w}px" inputmode="decimal" autocomplete="off" aria-label="box ${k}">`;
-  const els=()=>cur.map(x=>x[0]);
-  /* the true ratios (from the student's own mole values when they are valid) */
-  function ratios(){ const E=els(), m=E.map(e=>nv("m"+e)??cur.find(x=>x[0]===e)[1]/S.am(e)), mn=Math.min(...m); return Object.fromEntries(E.map((e,i)=>[e,nv("r"+e)??m[i]/mn])); }
-  const near=x=>Math.abs(x-Math.round(x))<=.1;
-  function bestMult(rat){ for(const m of [2,3,4,5,6]) if(Object.values(rat).every(x=>Math.abs(x*m-Math.round(x*m))<=.1*m)) return m; return 2; }
-  function next(){ g.fresh(); g.msg(""); let c; do{ c=pick(S.PCT2EMP); } while(c===cur); cur=c; yn=null; k=0;
-    const nm=e=>A.bySym[e.toLowerCase()].name.toLowerCase();
-    $("q").innerHTML=`A compound is ${c.map(([e,p])=>`${p.toFixed(1)}% ${nm(e)}`).join(" and ").replace(/ and (?=.* and )/,", ")} by mass.`;
-    $("bar").innerHTML=S.pie(c.map(([e,p])=>({k:e,v:p,col:ECOL(e),lab:`${e}: ${p} g (${p}%)`})),{tot:100,title:"Assume a 100 g sample:",aria:"A 100 gram sample split by mass"});
-    const E=els();
-    const s1=E.map(e=>`<tr><td><b>${e}</b></td><td>${c.find(x=>x[0]===e)[1].toFixed(1)}%</td><td class="op">of 100 g =</td><td>${bx("g"+e,76)} g</td></tr>`).join("");
-    const s2=E.map(e=>`<div class="mth lr-eq s6-da s6-one">${`<span class="s6-dg" data-dg="${e}">? g</span>`}&nbsp;${S.u("g",e)} × ${cfI(`1 ${S.u("mol",e)}`,`${bx("a"+e,76)} ${S.u("g",e)}`)} = ${bx("m"+e,92)} ${S.u("mol",e)}</div>`).join("");
-    const s3=`<div class="id-eq"><span>Smallest number of moles:</span>${bx("min",92)}<span>mol</span></div><div class="tbl-wrap"><table class="nt calc-t s6-ops"><tr><th></th>${E.map(e=>`<th>${e}</th>`).join("")}</tr><tr><td>Moles</td>${E.map(e=>`<td data-mv="${e}">?</td>`).join("")}</tr><tr class="calc-op"><td>Divide</td>${E.map(()=>`<td><span class="opsym">÷</span> <b data-op="min">?</b></td>`).join("")}</tr><tr class="calc-res"><td>= Mole ratio</td>${E.map(e=>`<td>${bx("r"+e,70)}</td>`).join("")}</tr></table></div>`;
-    k3=k;
-    $("t").innerHTML=`<div class="s6-sh">Step 1: Assume 100 g. Each percent becomes grams.</div><div class="tbl-wrap"><table class="nt calc-t"><tr><th>Element</th><th>Percent</th><th></th><th>Mass</th></tr>${s1}</table></div>
-      <div class="s6-sh">Step 2: Convert each mass to moles (dimensional analysis).</div>${s2}
-      <div class="s6-sh">Step 3: Divide every mole value by the smallest one.</div>${s3}
-      <div class="s6-sh">Step 4: Is every mole ratio close to a whole number (within about 0.1)?</div>
-      <div class="qc-o" data-r="yn" style="justify-content:center"><button type="button" data-v="y">Yes: round each ratio</button><button type="button" data-v="n">No: multiply first</button></div>
-      <div data-r="s4"></div>`;
-    A.$$("input",$("t")).forEach(i=>i.addEventListener("input",live));
-    A.$$('[data-r="yn"] button',$("t")).forEach(b=>b.addEventListener("click",()=>choose(b.dataset.v,b)));
-    B.orderBoxes($("t")); live(); }
-  function live(){ const E=els(); E.forEach(e=>{ const q=s=>$("t").querySelector(s); const gv=v("g"+e); q(`[data-dg="${e}"]`).textContent=gv?gv:"? g"; q(`[data-mv="${e}"]`).textContent=v("m"+e)||"?"; A.$$(`[data-rv="${e}"]`,$("t")).forEach(c=>c.textContent=v("r"+e)||"?"); A.$$(`[data-pv="${e}"]`,$("t")).forEach(c=>c.textContent=v("p"+e)||"?"); });
-    A.$$("[data-op]",$("t")).forEach(b=>b.textContent=v(b.dataset.op)||"?");
-    const ready=E.every(e=>v("r"+e)!==""); if(yn===null) A.$$('[data-r="yn"] button',$("t")).forEach(b=>b.disabled=!ready); }
-  function choose(w,btn){ const rat=ratios(), allNear=Object.values(rat).every(near), right=allNear?"y":"n";
-    A.$$('[data-r="yn"] button',$("t")).forEach(b=>b.classList.remove("right","wrong"));
-    if(w!==right){ btn.classList.add("wrong"); const odd=Object.entries(rat).find(([,x])=>!near(x)); return g.msg(w==="y"?`Look again: ${odd[0]}’s ratio is ${+odd[1].toFixed(2)}, which is not within 0.1 of a whole number. Rounding it would change the formula.`:"Look again: every ratio is within about 0.1 of a whole number, so you can round them.","warn"); }
-    btn.classList.add("right"); A.$$('[data-r="yn"] button',$("t")).forEach(b=>b.disabled=true); yn=w; g.msg("");
-    const E=els(); k=k3;
-    const head=`<tr><th></th>${E.map(e=>`<th>${e}</th>`).join("")}</tr><tr><td>Mole ratio</td>${E.map(e=>`<td data-rv="${e}">?</td>`).join("")}</tr>`;
-    let h;
-    if(w==="y") h=`<div class="s6-sh">Step 5: Round each ratio to the nearest whole number. These are the subscripts.</div><div class="tbl-wrap"><table class="nt calc-t s6-ops">${head}<tr class="calc-res"><td>Round → subscript</td>${E.map(e=>`<td>${bx("s"+e,54)}</td>`).join("")}</tr></table></div>`;
-    else h=`<div class="s6-sh">Step 5: Multiply every ratio by the same small whole number (about .5 → × 2; about .33 or .67 → × 3; about .25 or .75 → × 4). Then round.</div><div class="id-eq"><span>Multiply every ratio by</span>${bx("mult",54)}</div><div class="tbl-wrap"><table class="nt calc-t s6-ops">${head}<tr class="calc-op"><td>Multiply</td>${E.map(()=>`<td><span class="opsym">×</span> <b data-op="mult">?</b></td>`).join("")}</tr><tr class="calc-res"><td>= Product</td>${E.map(e=>`<td>${bx("p"+e,64)}</td>`).join("")}</tr><tr class="calc-res"><td>Round → subscript</td>${E.map(e=>`<td>${bx("s"+e,54)}</td>`).join("")}</tr></table></div>`;
-    h+=`<div class="s6-sh">Step 6: Write the empirical formula.</div><div class="id-eq"><span>Empirical formula:</span>${bx("f",140)}</div>`;
-    $("s4").innerHTML=h; A.$$("input",$("s4")).forEach(i=>i.addEventListener("input",live));
-    el("f").addEventListener("input",()=>B.autoSub&&B.autoSub(el("f"))); B.orderBoxes($("s4")); live(); const first=$("s4").querySelector("input"); if(first) first.focus(); }
-  function check(){ const E=els(), mol={}, M=(key,ok)=>A.markBox(el(key),ok), fail=(key,msg,c="bad")=>{ M(key,false); g.lose(); g.msg(msg,c); };
-    for(const [e,p] of cur){ if(!M("g"+e,S.chk(v("g"+e),p,{tol:.001,minSf:1})===true)) return fail("g"+e,`Step 1: assume 100 g, so ${p}% of 100 g = ${p} g of ${e}.`); }
-    for(const [e] of cur){ const am=nv("a"+e); if(!M("a"+e,am!=null&&(Math.abs(am-S.am(e))<=.006||am===Math.round(S.am(e))))) return fail("a"+e,`Step 2: the bottom of the conversion factor is the atomic mass of ${e}: ${S.am(e).toFixed(2)} g (or ${Math.round(S.am(e))} g rounded).`);
-      const want=nv("g"+e)/am, r=S.chk(v("m"+e),want,{tol:.03}); if(!M("m"+e,r===true)) return fail("m"+e,typeof r==="string"?`Step 2, ${e}: ${r}`:`Step 2: ${v("g"+e)} g ÷ ${am} g/mol = ?`); mol[e]=nv("m"+e); }
-    const mn=Math.min(...E.map(e=>mol[e])); if(!M("min",S.chk(v("min"),mn,{tol:.001,minSf:1})===true)) return fail("min","Step 3: the smallest number of moles is the smallest value you found in Step 2.");
-    const rat={}; for(const e of E){ const want=mol[e]/mn, got=nv("r"+e); if(!M("r"+e,got!=null&&Math.abs(got-want)<=Math.max(.06,want*.03))) return fail("r"+e,`Step 3: ${v("m"+e)} ÷ ${v("min")} = ?`); rat[e]=got; }
-    if(yn===null){ g.lose(); return g.msg("Step 4: are all the mole ratios close to whole numbers? Choose Yes or No.","bad"); }
-    let mult=1;
-    if(yn==="n"){ mult=bestMult(rat); const um=nv("mult");
-      if(!M("mult",um===mult)) return fail("mult",um!=null&&um>mult&&Object.values(rat).every(x=>Math.abs(x*um-Math.round(x*um))<=.1*um)?`Step 5: × ${um} works, but a smaller number (× ${mult}) also makes every ratio whole. Use the smallest.`:`Step 5: ${Object.values(rat).find(x=>!near(x))} is not close to a whole number. Try × 2, × 3 or × 4 until every product is close to a whole number.`);
-      for(const e of E){ const want=rat[e]*mult, got=nv("p"+e); if(!M("p"+e,got!=null&&Math.abs(got-want)<=Math.max(.06,want*.03))) return fail("p"+e,`Step 5: ${rat[e]} × ${mult} = ?`); } }
-    for(const e of E){ const base=yn==="n"?nv("p"+e):rat[e]; if(!M("s"+e,+v("s"+e)===Math.round(base))) return fail("s"+e,`Step 5: ${+base.toFixed(2)} rounds to ${Math.round(base)}.`); }
-    const f=E.map(e=>e+(Math.round(yn==="n"?nv("p"+e):rat[e])>1?Math.round(yn==="n"?nv("p"+e):rat[e]):"")).join("");
-    if(!M("f",B.normF(v("f"))===f)) return fail("f","Step 6: write each symbol with its subscript, in the same order (leave off subscripts of 1).");
-    done++; g.win(); g.paint(); g.msg(`✔ The empirical formula is ${S.f(f)}.`,"good"); }
-  next(); };
+/* S.PctEmpGame: old version removed (p25) */
 
 /* ---------- limiting and excess reagents (enrichment) ---------- */
 S.BurgerLab=function(host){ let buns=12, pat=3;
@@ -8643,20 +8084,20 @@ S.LIMRX=[
  {r:["Na","Cl2"],p:["NaCl"],c:[2,1,2],m:[4.6,10.0],q:0,story:(a,b)=>`Sodium is a soft, reactive metal and chlorine is a toxic gas, yet together they make table salt. A chemist reacts ${a} g of sodium with ${b} g of chlorine gas.`}];
 /* rounded whole-number atomic masses are accepted too */
 const mmOK=(f,v)=>S.mmIs(v,f);
-S.LimitingGame=function(host,o={}){ let done=0, cur=null, mode=o.mode||"lim", st=null, hard=false, CH=[];
+S.LimitingGame=function(host,o={}){ let done=0, cur=null, mode=o.mode||"lim", st=null, hard=false, CH=[]; /*p22*/
   const g=A.Game(host,{how:"Read the problem. Step 1: for each reactant, build the conversion: grams → moles (molar mass) → moles of product (mole ratio). The table fills in as you finish each one. Step 2: the reactant that makes less product runs out first: it is the limiting reagent.",scoreText:()=>`Solved: ${done}`});
   if(!o.mode) g.seg("Find",[["lim","Limiting reagent"],["yield","Theoretical & percent yield"]],mode,v=>{ mode=v; next(); });
   g.seg("Setup",[["easy","Easy"],["hard","Hard"]],"easy",v=>{ hard=v==="hard"; next(); });
   g.button("New problem",()=>next(),"ghost");
   g.stage.innerHTML=`<div class="qp"><small>Problem</small><div class="qp-t txt" data-r="q" style="font-size:18px!important"></div></div><div data-r="t" style="margin-top:10px;display:flex;flex-direction:column;gap:12px"></div>`;
-  const $=r=>g.stage.querySelector(`[data-r="${r}"]`);
+  const $=r=>g.stage.querySelector(`[data-r="${r}"]`); const H=A.HELP(g);
   const all=c=>c.r.concat(c.p);
   function calc(c){ const P=c.p[c.q], cP=c.c[c.r.length+c.q]; const mol=c.mm.map((m,i)=>m/S.mm(c.r[i])), pr=mol.map((m,i)=>m*cP/c.c[i]); const lim=pr[0]<=pr[1]?0:1; return {P,cP,mol,pr,lim,theo:pr[lim]*S.mm(P)}; }
   const inp=(k,w=70,lab="")=>`<input class="lr-in" data-k="${k}" data-sup="1" inputmode="decimal" autocomplete="off" style="width:${w}px" aria-label="${lab||k}">`;
   const cfI=(top,bot)=>`<span class="cf"><span class="pr pl">(</span><span class="fr"><span>${top}</span><span>${bot}</span></span><span class="pr pR">)</span></span>`;
   const val=k=>{ const el=g.stage.querySelector(`[data-k="${k}"]`); const n=el&&A.parseTyped(el.value); return n?n.v:null; };
   const mark=(k,ok)=>{ const el=g.stage.querySelector(`[data-k="${k}"]`); if(!el) return ok; el.classList.toggle("ok",ok); el.classList.toggle("no",!ok&&el.value.trim()!==""); return ok; };
-  function next(){ g.fresh(); g.msg(""); let c0; do{ c0=pick(S.LIMRX); } while(c0===cur); cur=c0; const c=cur; { let t=0; do{ c.mm=c.m.map(x=>+(x*S.rnd(.85,1.15,3)).toFixed(1)); const q=calc(c).pr; if(Math.max(...q)/Math.min(...q)>=1.12) break; }while(++t<300); } const X=calc(c); st={row:0,done:[false,false],lim:null,theo:null};
+  function next(){ g.fresh(); g.msg(""); H.reset(); let c0; do{ c0=pick(S.LIMRX); } while(c0===cur); cur=c0; const c=cur; { let t=0; do{ c.mm=c.m.map(x=>+(x*S.rnd(.85,1.15,3)).toFixed(1)); const q=calc(c).pr; if(Math.max(...q)/Math.min(...q)>=1.12) break; }while(++t<300); } const X=calc(c); st={row:0,done:[false,false],lim:null,theo:null};
     c.actual=+(X.theo*S.rnd(.62,.94,2)).toPrecision(3);
     const S0=(h,k,id)=>hard?A.chainSrc(h,k,id):h; g.root.classList.toggle("ch-on",hard);
     $("q").innerHTML=`${c.story(S0(c.mm[0].toFixed(1),"start","r0"),S0(c.mm[1].toFixed(1),"start","r1"))}<div class="s6-eq">${S.eqHTML(c,hard?{wrapP:(h,k)=>A.chainSrc(h,"end","p"+k)}:{})}</div>${hard?`<p class="muted lr-tip" style="text-align:center;margin:0 0 6px">Drag the product you want straight from the equation (outlined in blue) into each setup.</p>`:""}<b>${mode==="yield"?`The reaction actually produces ${S.num(c.actual)} g of ${S.f(X.P)}. What are the theoretical yield and the percent yield of ${S.f(X.P)}?`:`Which reactant is the limiting reagent? How many moles of ${S.f(X.P)} can form?`}</b>`;
@@ -8667,6 +8108,7 @@ S.LimitingGame=function(host,o={}){ let done=0, cur=null, mode=o.mode||"lim", st
       ${mode==="yield"?`<div class="lr-row" data-row="3"><div class="lr-h">Step 3: Theoretical yield: convert the moles of ${S.f(P)} from the limiting reagent to grams.</div><div class="mth lr-eq"><span data-r="lmol">?</span> ${S.u("mol",P)} × ${cfI(`${inp("mp",80,"molar mass of "+P)} ${S.u("g",P)}`,`1 ${S.u("mol",P)}`)} = ${inp("th",96,"theoretical yield")} ${S.u("g",P)}</div></div>
       <div class="lr-row" data-row="4"><div class="lr-h">Step 4: Percent yield</div><div class="mth lr-eq">% yield = ${cfI(`${inp("ac",80,"actual yield")} g <small>actual</small>`,`${inp("tt",80,"theoretical yield")} g <small>theoretical</small>`)} × 100 = ${inp("py",80,"percent yield")} %</div><div data-r="meter"></div></div>`:""}`;
     A.$$(".lr-in",$("t")).forEach(i=>i.addEventListener("input",live));
+    A.$$(".lr-row",$("t")).forEach(r=>{ if(!r.querySelector(".lr-in")) return; const k=+r.dataset.row, b=A.h("button",{type:"button",class:"btn sm","data-rchk":k},"Check"); b.addEventListener("click",()=>rowCheck(k)); const w=A.h("div",{class:"center lr-chk"}); w.appendChild(b); const an=r.querySelector("[data-ans]"); if(an) an.appendChild(w); else r.querySelector(".lr-eq").insertAdjacentElement("afterend",w); });
     CH=[]; st.hw=[null,null]; st.prod=null;
     if(hard){ const rx=Object.fromEntries(all(c).map((f,k)=>[f,c.c[k]])), ends=Object.fromEntries(c.p.map((f,k)=>["p"+k,{u:"mol",sp:f,k}]));
       [0,1].forEach(i=>{ CH[i]=A.Chain(g.stage.querySelector(`[data-ch="${i}"]`),S.chainOpts(null,{root:g.root,subs:all(c),rxn:rx,say:(m,cl)=>g.msg(m,cl),
@@ -8679,29 +8121,54 @@ S.LimitingGame=function(host,o={}){ let done=0, cur=null, mode=o.mode||"lim", st
     bars(); lock(); }
   function lock(){ const open=[true,st.done[0],st.done[0]&&st.done[1],st.lim!==null,st.theo!==null];
     A.$$(".lr-row",$("t")).forEach(r=>{ const k=+r.dataset.row; r.classList.toggle("lr-lock",!open[k]); A.$$("input,button",r).forEach(x=>{ if(!x.classList.contains("ok")) x.disabled=!open[k]; }); }); }
-  function chainCheck(i){ const r=CH[i].check(); if(!r.ok){ g.lose(); CH[i].mark(false,r.bad||[]); g.msg(r.msg,"bad"); return; }
+  /* what each typed box should hold, from the student's own earlier numbers */
+  const PRB=()=>calc(cur);
+  function boxInfo(k){ const c=cur, X=PRB(), i=+k.slice(-1), R0=c.r[i], P=X.P, M=val("mm"+i);
+    const mmSet=f=>{ const p=S.parse(f); return S.order(f).map(e=>`${p[e]} × ${S.am(e).toFixed(2)}`).join(" + "); };
+    if(/^mm\d$/.test(k)) return {exact:()=>mmOK(R0,val(k)),hint:`Find the molar mass of ${S.f(R0)}: add the atomic masses from the periodic table.`,setup:mmSet(R0),put:S.mm(R0).toFixed(2)};
+    if(/^ct\d$/.test(k)) return {exact:()=>val(k)===X.cP,hint:`The top of the mole ratio is the coefficient of ${S.f(P)} in the balanced equation.`,setup:`${X.cP} ${S.u("mol",P)} on top, ${c.c[i]} ${S.u("mol",R0)} on the bottom`,put:X.cP};
+    if(/^cb\d$/.test(k)) return {exact:()=>val(k)===c.c[i],hint:`The bottom of the mole ratio is the coefficient of ${S.f(R0)} in the balanced equation.`,setup:`${X.cP} ${S.u("mol",P)} on top, ${c.c[i]} ${S.u("mol",R0)} on the bottom`,put:c.c[i]};
+    if(/^x\d$/.test(k)){ const want=hard? st.hw[i] : (M? c.mm[i]/M*X.cP/c.c[i] : null); return {want,hint:"Multiply by the numbers on top and divide by the numbers on the bottom.",setup:hard?"":`${c.mm[i].toFixed(1)} × 1 ÷ ${A.HELP.num(M)} × ${X.cP} ÷ ${c.c[i]}`}; }
+    if(k==="mp") return {exact:()=>mmOK(P,val(k)),hint:`Find the molar mass of ${S.f(P)}: add the atomic masses from the periodic table.`,setup:mmSet(P),put:S.mm(P).toFixed(2)};
+    if(k==="th") return {want:st.lim!=null&&val("mp")? st.pr[st.lim]*val("mp") : null,hint:"Multiply the moles of product from the limiting reagent by the molar mass.",setup:st.lim!=null?`${A.HELP.num(st.pr[st.lim])} × ${A.HELP.num(val("mp"))}`:""};
+    if(k==="ac") return {exact:()=>val(k)!==null&&Math.abs(val(k)-c.actual)<1e-6,hint:"The actual yield is the mass the problem says was really collected.",setup:`${S.num(c.actual)} g`,put:S.num(c.actual).replace(/,/g,"")};
+    if(k==="tt") return {want:st.thWant,hint:"The theoretical yield is your answer to Step 3.",setup:st.theo!=null?`${A.HELP.num(st.theo)} g`:""};
+    if(k==="py") return {want:val("tt")?c.actual/val("tt")*100:null,tol:.02,hint:"Divide the actual yield by the theoretical yield, then multiply by 100.",setup:val("tt")?`${S.num(c.actual)} ÷ ${A.HELP.num(val("tt"))} × 100`:""};
+    return null; }
+  /* Check (or Enter) on a row: the first empty box is a reminder; the first wrong box is a miss */
+  function rowCheck(k){ live(); const r=g.stage.querySelector(`.lr-row[data-row="${k}"]`); if(!r||r.classList.contains("lr-lock")) return;
+    const ins=A.$$(".lr-in",r).filter(x=>!x.closest("[hidden]"));
+    for(const el of ins){ if(el.classList.contains("ok")) continue; const key=el.dataset.k, b=boxInfo(key); if(!b) continue;
+      if(!el.value.trim()){ g.msg(`Fill in the ${el.getAttribute("aria-label")||"next"} box next.`,"warn"); el.focus(); return; }
+      if(b.want!=null){ const res=S.chk(el.value,b.want,b.tol?{tol:b.tol}:undefined); if(typeof res==="string"){ g.msg(res,"warn"); return; } }
+      g.lose(); el.classList.add("no");
+      H.miss(key,b.hint,{setup:b.setup,fill:()=>{ el.value= b.put!=null? b.put : A.HELP.ans(b.want,3); el.classList.remove("no"); live(); }}); return; } }
+  function chainCheck(i){ const r=CH[i].check(); if(!r.ok){ if(/^(Drag|Type a)/.test(r.msg)){ g.msg(r.msg,"warn"); return; } g.lose(); CH[i].mark(false,r.bad||[]);
+      const c=cur, R0=c.r[i], pk=st.prod!=null?st.prod:(c.q||0), P=c.p[pk], cP=c.c[c.r.length+pk];
+      H.miss("ch"+i,r.msg,{setup:`<span class="mth">${S.q(c.mm[i].toFixed(1),"g",R0)} × ${cfI(`1 ${S.u("mol",R0)}`,`${S.mm(R0).toFixed(2)} ${S.u("g",R0)}`)} × ${cfI(`${cP} ${S.u("mol",P)}`,`${c.c[i]} ${S.u("mol",R0)}`)}</span> (molar mass first, then the mole ratio)`,
+        fill:()=>{ CH[i].fill("r"+i,[["1","mol "+R0,S.mm(R0).toFixed(2),"g "+R0],[String(cP),"mol "+P,String(c.c[i]),"mol "+R0]],"p"+pk); chainCheck(i); }}); return; }
     const k=cur.p.indexOf(r.end.sp); if(st.prod===null){ st.prod=k; if(mode==="lim") cur.q=k; }
-    CH[i].mark(true); CH[i].lock(); st.hw[i]=r.ans; const b=g.stage.querySelector(`[data-chk="${i}"]`); b.disabled=true; b.hidden=true;
+    CH[i].mark(true); CH[i].lock(); st.hw[i]=r.ans; try{ st.hwE=st.hwE||[]; st.hwE[i]=(A.CALC&&A.CALC.earlyChain)?A.CALC.earlyChain(r.start.n,r.factors.map(f=>f.t.n),r.factors.map(f=>f.b.n)):undefined; }catch(e){} const b=g.stage.querySelector(`[data-chk="${i}"]`); b.disabled=true; b.hidden=true;
     const an=g.stage.querySelector(`[data-ans="${i}"]`); an.hidden=false; an.querySelector(`[data-pu="${i}"]`).innerHTML=S.u("mol",cur.p[st.prod]);
     g.msg("✔ The setup is correct. Now calculate: multiply by the numbers on top, divide by the numbers on the bottom.","good"); lock(); setTimeout(()=>{ const x=g.stage.querySelector(`[data-k="x${i}"]`); x&&x.focus(); },0); }
   /* one rounding rule for every box in a problem (S.chk): each box is compared with the value made from the student's own earlier numbers */
   const judge=(k,want,o2)=>{ const el=g.stage.querySelector(`[data-k="${k}"]`); if(!el||!el.value.trim()) { mark(k,false); return false; } const r=S.chk(el.value,want,o2); const ok=r===true; mark(k,ok); if(typeof r==="string"&&el===document.activeElement) g.msg(r,"warn"); return ok; };
   /* live checking: each box turns green when right; a finished row fills the table and its bar */
   function live(){ const c=cur, X=calc(c);
-    if(hard) for(let i=0;i<2;i++){ if(st.done[i]||st.hw[i]==null) continue; if(judge("x"+i,st.hw[i])){ const x=val("x"+i); st.done[i]=true; st.pr=st.pr||[]; st.pr[i]=x; g.stage.querySelector(`[data-cell="${i}"]`).innerHTML=`<b>${S.num(x,3)} mol</b>`; g.msg(`✔ ${c.mm[i].toFixed(1)} g of ${S.f(c.r[i])} could make ${S.num(x,3)} mol of ${S.f(calc(c).P)}.${i===0?" Now the other reactant.":" Compare the two amounts."}`,"good"); bars(); } }
+    if(hard) for(let i=0;i<2;i++){ if(st.done[i]||st.hw[i]==null) continue; if(judge("x"+i,st.hw[i],{early:st.hwE&&st.hwE[i]})){ const x=val("x"+i); st.done[i]=true; st.pr=st.pr||[]; st.pr[i]=x; g.stage.querySelector(`[data-cell="${i}"]`).innerHTML=`<b>${S.num(x,3)} mol</b>`; g.msg(`✔ ${c.mm[i].toFixed(1)} g of ${S.f(c.r[i])} could make ${S.num(x,3)} mol of ${S.f(calc(c).P)}.${i===0?" Now the other reactant.":" Compare the two amounts."}`,"good"); bars(); } }
     for(let i=0;i<2;i++){ if(hard||st.done[i]) continue; const M=val("mm"+i), okM=mark("mm"+i,mmOK(c.r[i],M)), okT=mark("ct"+i,val("ct"+i)===X.cP), okB=mark("cb"+i,val("cb"+i)===c.c[i]);
-      if(okM&&okT&&okB){ const want=c.mm[i]/M*X.cP/c.c[i], x=val("x"+i), ok=judge("x"+i,want);
+      if(okM&&okT&&okB){ const want=c.mm[i]/M*X.cP/c.c[i], x=val("x"+i), ok=judge("x"+i,want,{early:(A.CALC&&A.CALC.earlyChain)?A.CALC.earlyChain(c.mm[i],[1,X.cP],[M,c.c[i]]):undefined});
         if(ok){ st.done[i]=true; st.pr=st.pr||[]; st.pr[i]=x; g.stage.querySelector(`[data-cell="${i}"]`).innerHTML=`<b>${S.num(x,3)} mol</b>`; g.msg(`✔ ${c.mm[i].toFixed(1)} g of ${S.f(c.r[i])} could make ${S.num(x,3)} mol of ${S.f(X.P)}.${i===0?" Now the other reactant.":" Compare the two amounts."}`,"good"); bars(); } } }
     if(mode==="yield"&&st.theo===null&&st.lim!==null){ const okM=mark("mp",mmOK(X.P,val("mp"))); if(okM){ const want=st.pr[st.lim]*val("mp"), th=val("th"); st.thWant=want; if(judge("th",want)){ st.theo=th; g.msg(`✔ The theoretical yield is ${S.num(th,3)} g of ${S.f(X.P)}: the most that can form.`,"good"); } } }
     if(mode==="yield"&&st.theo!==null&&!st.fin){ const okA=mark("ac",val("ac")!==null&&Math.abs(val("ac")-c.actual)<1e-6), okT=judge("tt",st.thWant);
-      if(okA&&okT){ const want=c.actual/val("tt")*100, py=val("py"); if(judge("py",want,{tol:.01})){ st.fin=true; done++; g.win(); g.paint(); meter(want); g.msg(`✔ Percent yield = ${want.toFixed(1)}%. Only ${S.num(c.actual)} g of the possible ${S.num(st.theo,3)} g was collected.`,"good"); } } }
+      if(okA&&okT){ const want=c.actual/val("tt")*100, py=val("py"); if(judge("py",want,{tol:.02})){ st.fin=true; if(H.win()) done++; g.paint(); meter(want); g.msg(`✔ Percent yield = ${want.toFixed(1)}%. Only ${S.num(c.actual)} g of the possible ${S.num(st.theo,3)} g was collected.`,"good"); H.done(); } } }
     lock(); }
   function pickLim(i,b){ const c=cur, X=calc(c); if(st.lim!==null) return; const ok=i===X.lim;
     if(!ok){ b.classList.add("wrong"); g.lose(); g.msg("Look at the table: the limiting reagent is the reactant that makes the smaller amount of product.","bad"); return; }
     st.lim=i; b.classList.add("right"); A.$$('[data-r="lim"] button',$("t")).forEach(x=>x.disabled=true); bars();
     g.stage.querySelector(`[data-tr="${i}"]`).classList.add("lr-limrow");
     g.msg(`✔ ${S.f(c.r[i])} runs out first: it is the limiting reagent. ${S.f(c.r[1-i])} is the excess reagent. Only ${S.num(st.pr[i],3)} mol of ${S.f(X.P)} can form.${mode==="yield"?" Now find the theoretical yield.":""}`,"good");
-    if(mode==="yield"){ g.stage.querySelector('[data-r="lmol"]').innerHTML=S.num(st.pr[i],3); } else { done++; g.win(); g.paint(); } lock(); }
+    if(mode==="yield"){ g.stage.querySelector('[data-r="lmol"]').innerHTML=S.num(st.pr[i],3); } else { if(H.win()) done++; g.paint(); H.done(); } lock(); }
   /* two bars: how much product each reactant could make; the shorter one limits the reaction */
   function bars(){ const c=cur, X=calc(c), W=560, pr=(st.pr||[]); const max=Math.max(...X.pr)*1.08; let s=`<svg viewBox="0 0 ${W} 130" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="Moles of product each reactant could make"><rect width="${W}" height="130" fill="#fff"/>`;
     c.r.forEach((f,i)=>{ const y=18+i*52, have=st.done[i], w=have? (W-280)*pr[i]/max : 0, lim=st.lim===i;
@@ -8710,7 +8177,8 @@ S.LimitingGame=function(host,o={}){ let done=0, cur=null, mode=o.mode||"lim", st
     s+=T(W/2,124,st.done[0]&&st.done[1]?"The shorter bar runs out first: that reactant limits how much product forms.":"Each bar fills in when you finish that conversion.",{fs:12.5,c:"#5f6b72"});
     $("bars")&&(g.stage.querySelector('[data-r="bars"]').innerHTML=s+`</svg>`); }
   function meter(p){ const W=520; g.stage.querySelector('[data-r="meter"]').innerHTML=`<svg viewBox="0 0 ${W} 70" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="Percent yield ${p.toFixed(1)} percent"><rect width="${W}" height="70" fill="#fff"/><rect x="10" y="10" width="${W-20}" height="30" rx="6" fill="#f3f6f7" stroke="#9fc4d6"/><rect class="s6-grow" x="10" y="10" width="${((W-20)*Math.min(100,p)/100).toFixed(1)}" height="30" rx="6" fill="#00B050"/>${T(W/2,31,`${p.toFixed(1)}% of the theoretical yield was collected`,{fs:13,w:800})}${T(10,58,"0%",{a:"start",fs:11,c:"#5f6b72"})}${T(W-10,58,"100% (theoretical yield)",{a:"end",fs:11,c:"#5f6b72"})}</svg>`; }
-  host._lr={cur:()=>cur,calc:()=>calc(cur),st:()=>st};
+  A.HELP.enter(g.stage,".lr-in",el=>{ const r=el.closest(".lr-row"); r&&rowCheck(+r.dataset.row); }); A.HELP.enter(g.stage,"[data-ch] .ty-n,[data-ch] .ty-u",el=>{ const i=+el.closest("[data-ch]").dataset.ch; const b=g.stage.querySelector(`[data-chk="${i}"]`); b&&!b.disabled&&chainCheck(i); }); A.HELP.clearRed(g.stage);
+  host._lr={cur:()=>cur,calc:()=>calc(cur),st:()=>st,help:()=>H,rowCheck:k=>rowCheck(k),box:k=>boxInfo(k),chainCheck:i=>chainCheck(i)};
   next(); };
 })();
 
@@ -9513,7 +8981,7 @@ S.HydrateLab=function(host){ let cur=HYD[0], where="bench", heat=0, heated=false
     { const r=S.chk(inp("w").value,nv("b")-nv("a"),{tol:.005,minSf:1}); if(!mk("w",r===true)) return g.msg(typeof r==="string"?`Box 3: ${r}`:"Box 3: mass of water = mass before − mass after.","bad"); }
     if(!mk("w2",S.chk(inp("w2").value,nv("w"),{tol:.005,minSf:1})===true)) return g.msg("Box 4: the top of the fraction is the mass of water (box 3).","bad");
     if(!mk("b2",S.chk(inp("b2").value,nv("b"),{tol:.003,minSf:1})===true)) return g.msg("Box 5: the bottom is the mass of the whole hydrate (box 1), not the anhydrous compound.","bad");
-    const want=nv("w2")/nv("b2")*100, r=S.chk(inp("p").value,want,{tol:.006}); if(!mk("p",r===true)) return g.msg(typeof r==="string"?`Box 6: ${r}`:`Box 6: (${inp("w2").value} ÷ ${inp("b2").value}) × 100 = ?`,"bad");
+    const want=nv("w2")/nv("b2")*100, r=S.chk(inp("p").value,want,{tol:.02}); if(!mk("p",r===true)) return g.msg(typeof r==="string"?`Box 6: ${r}`:`Box 6: (${inp("w2").value} ÷ ${inp("b2").value}) × 100 = ?`,"bad");
     const [f,,n]=cur, th=n*S.mm("H2O")/S.mm(S.hydF(f,n))*100; g.win();
     g.msg(`✔ ${S.num(want,3)}% water by mass. The formula ${S.f(S.hydF(f,n))} predicts (${n} × 18.02 g) ÷ ${S.mm(S.hydF(f,n)).toFixed(2)} g × 100 = ${th.toFixed(1)}%.`,"good"); }
   host._hl={M0:()=>M0,MA:()=>MA,pos:()=>POS,place:w=>{ where=w; if(w==="burner"){ heat=4; heated=true; } }};
@@ -9763,72 +9231,15 @@ T.SpringSim=function(host){ const W=640,H=230;
   draw(); };
 
 /* ---------- Thermal equilibrium: hot block touching a cold block ---------- */
-T.EquilSim=function(host){ const W=640,H=300;
-  host.innerHTML=`<div class="lab-b"><p class="how">Set the starting temperatures, then press <b>Touch</b> to put the blocks in contact.</p>
-    <div class="controls"><span class="ctl-label">Left block</span><input type="range" data-k="h" min="40" max="100" value="100" aria-label="Starting temperature of the left block"><span class="ctl-label">Right block</span><input type="range" data-k="c" min="0" max="40" value="0" aria-label="Starting temperature of the right block"><button class="btn" type="button" data-r="go">Touch</button><button class="btn ghost" type="button" data-r="rs">Reset</button></div>
-    <div class="t7-row"><div class="t7-cv-wrap"></div><div class="t7-svg" data-r="g"></div></div><div class="status" aria-live="polite"></div></div>`;
-  const cv=T.canvas(W,H,"Two blocks of the same material touching"), c=cv.getContext("2d"); host.querySelector(".t7-cv-wrap").appendChild(cv);
-  const $=s=>host.querySelector(s), msg=$(".status"); let Th=100, Tc=0, run=false, t=0, hist=[];
-  const rnd=T.rng(4); const site=(bx)=>{ const L=[]; for(let r=0;r<5;r++) for(let k=0;k<6;k++) L.push({x:bx+34+k*38,y:70+r*38}); return L; };
-  const L1=site(30), L2=site(W/2+10);
-  const reset=()=>{ Th=+$('[data-k="h"]').value; Tc=+$('[data-k="c"]').value; run=false; t=0; hist=[[0,Th,Tc]]; graph(); msg.innerHTML="Heat always flows from the object at the higher temperature to the object at the lower temperature."; };
-  host.querySelectorAll('input[type=range]').forEach(x=>x.addEventListener("input",reset));
-  $('[data-r="go"]').addEventListener("click",()=>{ if(Math.abs(Th-Tc)<.05) reset(); run=true; });
-  $('[data-r="rs"]').addEventListener("click",reset);
-  function graph(){ const GW=300,GH=260,x0=46,y0=220,w=236,h=190, X=s=>x0+Math.min(1,s/12)*w, Y=v=>y0-v/100*h;
-    let s=`<line x1="${x0}" y1="${y0}" x2="${x0+w}" y2="${y0}" stroke="${INK}" stroke-width="2"/><line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y0-h}" stroke="${INK}" stroke-width="2"/>${[0,50,100].map(v=>T.t(x0-6,Y(v)+4,v,{a:"end",fs:11,w:600})).join("")}${T.t(x0+w/2,y0+30,"Time",{fs:13})}<text transform="translate(14 ${y0-h/2}) rotate(-90)" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="700">Temperature (°C)</text>`;
-    const line=(i,col)=>`<polyline points="${hist.map(p=>`${X(p[0]).toFixed(1)},${Y(p[i]).toFixed(1)}`).join(" ")}" fill="none" stroke="${col}" stroke-width="3"/>`;
-    s+=line(1,HOT)+line(2,COLD); $('[data-r="g"]').innerHTML=T.svg(GW,GH,s,"Temperature of both blocks over time",{w:300}); }
-  T.loop(cv,dt=>{ if(run){ const k=.35*dt, dT=Th-Tc, q=dT*k; Th-=q/2*1.0; Tc+=q/2*1.0; t+=dt; hist.push([t,Th,Tc]); if(hist.length>600) hist.shift(); graph();
-      if(Math.abs(Th-Tc)<.15){ run=false; Th=Tc=(Th+Tc)/2; graph(); msg.innerHTML=`<b>Thermal equilibrium:</b> both blocks are at ${Th.toFixed(1)} °C. The particles still collide and transfer energy, but there is no <i>net</i> flow of heat.`; } }
-    c.fillStyle="#fff"; c.fillRect(0,0,W,H);
-    [[30,Th,L1],[W/2+10,Tc,L2]].forEach(([bx,tt,L])=>{ c.fillStyle=T.tcol(tt); c.globalAlpha=.85; c.fillRect(bx,40,W/2-40,200); c.globalAlpha=1; c.lineWidth=3; c.strokeStyle=INK; c.strokeRect(bx,40,W/2-40,200);
-      const amp=.6+tt/100*4.2; L.forEach(p=>{ c.beginPath(); c.arc(p.x+(rnd()-.5)*amp*2,p.y+(rnd()-.5)*amp*2,10,0,7); c.fillStyle=COLD; c.fill(); c.lineWidth=1.5; c.strokeStyle=INK; c.stroke(); });
-      c.fillStyle=INK; c.font="bold 18px Inter,Arial"; c.textAlign="center"; c.fillText(tt.toFixed(1)+" °C",bx+(W/2-40)/2,30); });
-    if(Th-Tc>.15){ const f=Math.min(1,(Th-Tc)/100); c.save(); const x=W/2-60, y=250, w=120, h=26+f*14; c.fillStyle="#F2B705"; c.strokeStyle=INK; c.lineWidth=2; c.beginPath(); c.moveTo(x,y); c.lineTo(x+w-24,y); c.lineTo(x+w-24,y-8); c.lineTo(x+w,y+h/2); c.lineTo(x+w-24,y+h+8); c.lineTo(x+w-24,y+h); c.lineTo(x,y+h); c.closePath(); c.fill(); c.stroke(); c.fillStyle=INK; c.font="bold 14px Inter,Arial"; c.fillText("Heat",x+w/2-10,y+h/2+5); c.restore(); }
-    else { c.fillStyle="#00843c"; c.font="bold 16px Inter,Arial"; c.textAlign="center"; c.fillText("No net flow of heat",W/2,272); } });
-  reset(); };
+/* T.EquilSim: old version removed (p25) */
 
 /* ---------- three ways heat moves ---------- */
-T.TransferSim=function(host){ const W=640,H=300;
-  host.innerHTML=`<div class="lab-b"><div class="controls"><span class="ctl-label">Show</span><div class="seg" role="group" aria-label="Type of heat transfer"><button type="button" data-m="cond" aria-pressed="true">Conduction</button><button type="button" data-m="conv" aria-pressed="false">Convection</button><button type="button" data-m="rad" aria-pressed="false">Radiation</button></div></div><div class="t7-cv-wrap"></div><div class="status" aria-live="polite"></div></div>`;
-  const cv=T.canvas(W,H,"How heat is transferred"), c=cv.getContext("2d"); host.querySelector(".t7-cv-wrap").appendChild(cv); const msg=host.querySelector(".status");
-  let mode="cond", t=0; const rnd=T.rng(9);
-  const TXT={cond:"<b>Conduction:</b> the hot and cold objects are in contact. Fast-moving particles in the hot object collide with particles in the cold object and transfer energy.",conv:"<b>Convection:</b> heat is carried by rising currents of fluid. When the currents cool, they sink and the cycle repeats.",rad:"<b>Radiation:</b> heat is carried by light waves from the hot object to the cold object. No contact is needed."};
-  host.querySelectorAll("[data-m]").forEach(b=>b.addEventListener("click",()=>{ mode=b.dataset.m; host.querySelectorAll("[data-m]").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); msg.innerHTML=TXT[mode]; })); msg.innerHTML=TXT.cond;
-  const block=(x,y,w,h,col,lab)=>{ c.fillStyle=col; c.fillRect(x,y,w,h); c.lineWidth=3; c.strokeStyle=INK; c.strokeRect(x,y,w,h); c.fillStyle="#fff"; c.font="bold 18px Inter,Arial"; c.textAlign="center"; c.fillText(lab,x+w/2,y+26); };
-  const dots=[...Array(18)].map((_,i)=>({x:rnd(),y:rnd(),a:rnd()*6.28,s:i<9?1:0}));
-  const conv=[...Array(26)].map(()=>({u:rnd()}));
-  T.loop(cv,dt=>{ t+=dt; c.fillStyle="#fff"; c.fillRect(0,0,W,H);
-    if(mode==="cond"){ block(70,60,250,180,"#E84A3A","100 °C"); block(320,60,250,180,"#3E83D6","0 °C");
-      dots.forEach(d=>{ const hot=d.s, x0=hot?70:320, sp=hot?5:1.6; d.a+=(rnd()-.5)*.8; const x=x0+20+d.x*210+Math.cos(t*sp*3+d.a)*sp*2, y=95+d.y*130+Math.sin(t*sp*3.3+d.a)*sp*2; c.beginPath(); c.arc(x,y,9,0,7); c.fillStyle="#2E75D6"; c.fill(); c.lineWidth=1.5; c.strokeStyle=INK; c.stroke(); if(hot){ c.beginPath(); c.moveTo(x-12,y); c.lineTo(x-22,y); c.moveTo(x-12,y+5); c.lineTo(x-20,y+5); c.stroke(); } });
-      c.save(); c.fillStyle="#F2B705"; c.strokeStyle=INK; c.lineWidth=2; const ax=270+((t*60)%40); c.beginPath(); c.moveTo(ax,138); c.lineTo(ax+60,138); c.lineTo(ax+60,128); c.lineTo(ax+84,150); c.lineTo(ax+60,172); c.lineTo(ax+60,162); c.lineTo(ax,162); c.closePath(); c.fill(); c.stroke(); c.fillStyle=INK; c.font="bold 13px Inter,Arial"; c.fillText("Heat",ax+34,155); c.restore(); }
-    else if(mode==="conv"){ const bx=200,by=40,bw=240,bh=200; c.fillStyle="#cfe9f7"; c.fillRect(bx,by+20,bw,bh-20); c.lineWidth=3; c.strokeStyle=INK; c.beginPath(); c.moveTo(bx-6,by); c.lineTo(bx,by+6); c.lineTo(bx,by+bh); c.lineTo(bx+bw,by+bh); c.lineTo(bx+bw,by+6); c.lineTo(bx+bw+6,by); c.stroke();
-      c.fillStyle="#E84A3A"; c.fillRect(bx+70,by+bh+6,100,26); c.strokeRect(bx+70,by+bh+6,100,26); c.fillStyle="#fff"; c.font="bold 14px Inter,Arial"; c.textAlign="center"; c.fillText("100 °C",bx+120,by+bh+24);
-      conv.forEach(p=>{ p.u=(p.u+dt*.12)%1; const a=p.u*6.283, side=p.u<.5?1:-1; for(const s of [-1,1]){ const cx=bx+bw/2+s*55, x=cx+Math.cos(a)*45*s*-1, y=by+120+Math.sin(a)*70; const hot=Math.sin(a)>0; c.beginPath(); c.arc(x,y,6,0,7); c.fillStyle=hot?"#E84A3A":"#2E75D6"; c.fill(); c.lineWidth=1; c.strokeStyle=INK; c.stroke(); } });
-      c.strokeStyle="#c40000"; c.lineWidth=3; c.beginPath(); c.moveTo(bx+bw/2,by+170); c.lineTo(bx+bw/2,by+70); c.stroke(); c.beginPath(); c.moveTo(bx+bw/2-8,by+82); c.lineTo(bx+bw/2,by+66); c.lineTo(bx+bw/2+8,by+82); c.stroke();
-      c.fillStyle=INK; c.font="bold 13px Inter,Arial"; c.fillText("warm fluid rises",bx+bw/2,by+60); c.fillText("cool fluid sinks",bx-60,by+120); c.fillText("cool fluid sinks",bx+bw+60,by+120); }
-    else { block(60,70,170,170,"#E84A3A","100 °C"); block(410,70,170,170,"#3E83D6","0 °C");
-      c.strokeStyle="#F2B705"; c.lineWidth=4; for(let k=0;k<3;k++){ c.beginPath(); for(let x=0;x<=150;x+=3){ const y=110+k*45+Math.sin((x/18)-t*8)*9; x?c.lineTo(250+x,y):c.moveTo(250,y); } c.stroke(); c.beginPath(); c.moveTo(400,110+k*45-8); c.lineTo(408,110+k*45); c.lineTo(400,110+k*45+8); c.stroke(); }
-      c.fillStyle=INK; c.font="bold 14px Inter,Arial"; c.textAlign="center"; c.fillText("light waves carry the heat",320,265); } }); };
+/* T.TransferSim: old version removed (p25) */
 
 /* ---------- thermal conductivity race: rods in hot water, a bead of wax on the far end of each ----------
    k values in W/(m·K): copper (CRC Handbook); the others from the August 2026 Regents, Figure 2. Speeds are illustrative. */
 T.CONDUCT=[["Copper",401,"#c9784a"],["Aluminum",205,"#cfd5d9"],["Stainless steel",16.2,"#a7b0b5"],["Glass",1.12,"#cfeaf2"],["Plastic (polypropylene)",0.28,"#f5e6a8"]];
-T.ConductRace=function(host){ const W=680,H=330;
-  host.innerHTML=`<div class="lab-b"><p class="how">Each rod sits in hot water (90 °C) with a wax bead on its far end. Press <b>Start</b> and watch which wax melts first.</p><div class="controls"><button class="btn" type="button" data-r="go">Start</button><button class="btn ghost" type="button" data-r="rs">Reset</button><span class="muted" data-r="tm">0 s</span></div><div class="t7-cv-wrap"></div><div class="status" aria-live="polite"></div></div>`;
-  const cv=T.canvas(W,H,"Rods of different materials heating up"), c=cv.getContext("2d"); host.querySelector(".t7-cv-wrap").appendChild(cv);
-  const $=s=>host.querySelector(s), msg=$(".status"); let run=false, t=0; const prog=T.CONDUCT.map(()=>0), melted=T.CONDUCT.map(()=>null);
-  $('[data-r="go"]').addEventListener("click",()=>{ run=true; });
-  $('[data-r="rs"]').addEventListener("click",()=>{ run=false; t=0; prog.fill(0); melted.fill(null); msg.innerHTML=""; });
-  T.loop(cv,dt=>{ if(run){ t+=dt; T.CONDUCT.forEach((m,i)=>{ prog[i]=Math.min(1,prog[i]+dt*.075*Math.sqrt(m[1]/401)); if(prog[i]>=1&&melted[i]==null) melted[i]=t; }); if(t>45){ run=false; msg.innerHTML=`Materials with a <b>high thermal conductivity</b> (metals, with their mobile electrons) transfer heat quickly. Glass and plastic have a <b>low thermal conductivity</b>: heat flows through them slowly.`; } }
-    $('[data-r="tm"]').textContent=`${t.toFixed(0)} s`;
-    c.fillStyle="#fff"; c.fillRect(0,0,W,H);
-    c.fillStyle="#f6c9b8"; c.fillRect(30,40,120,268); c.lineWidth=3; c.strokeStyle=INK; c.strokeRect(30,40,120,268); c.fillStyle=INK; c.font="bold 14px Inter,Arial"; c.textAlign="center"; c.fillText("Hot water",90,30); c.fillText("90 °C",90,300);
-    T.CONDUCT.forEach((m,i)=>{ const y=62+i*52, x0=60, x1=560; const g=c.createLinearGradient(x0,0,x1,0); const p=prog[i]; g.addColorStop(0,"#E00000"); g.addColorStop(Math.max(.001,p*.95),T.tcol(55)); g.addColorStop(Math.min(1,p+.001),m[2]); g.addColorStop(1,m[2]);
-      c.fillStyle=g; c.fillRect(x0,y,x1-x0,18); c.lineWidth=2; c.strokeStyle=INK; c.strokeRect(x0,y,x1-x0,18);
-      const wax=melted[i]!=null; c.beginPath(); if(wax){ c.ellipse(x1+16,y+20,16,5,0,0,7); } else c.arc(x1+14,y+9,11,0,7); c.fillStyle="#fff3c4"; c.fill(); c.lineWidth=1.5; c.strokeStyle=INK; c.stroke();
-      c.fillStyle=INK; c.textAlign="left"; c.font="bold 13px Inter,Arial"; c.fillText(m[0],170,y-4); c.font="12px Inter,Arial"; c.fillStyle="#4a5257"; c.textAlign="right"; c.fillText(wax?`wax melted at ${melted[i].toFixed(0)} s`:"",x1,y-4); }); }); };
+/* T.ConductRace: old version removed (p25) */
 
 /* ---------- enrichment: what sets the rate of heat transfer ---------- */
 T.RateSim=function(host){ host.innerHTML=`<div class="lab-b"><p class="how">Change one factor at a time and watch the rate of heat transfer.</p>
@@ -9850,23 +9261,7 @@ T.RateSim=function(host){ host.innerHTML=`<div class="lab-b"><p class="how">Chan
 /* one thermometer, three scales (°F, °C, K) */
 T.IMPORTANT=[["Absolute zero",-273.15],["Standard temperature (gases)",0],["Room temperature",22],["Standard conditions (thermodynamic)",25],["Boiling point of water",100]];
 const F=c=>c*9/5+32, K=c=>c+273.15;
-T.TriThermo=function(host){ const W=560,H=440;
-  host.innerHTML=`<div class="lab-b"><p class="how">Drag the slider (or pick a temperature) to read the same temperature on all three scales.</p>
-    <div class="controls"><span class="ctl-label">Temperature</span><input type="range" min="-273.15" max="120" step="0.05" value="25" aria-label="Temperature" style="flex:1;min-width:200px"></div>
-    <div class="controls t7-chips">${T.IMPORTANT.map(([n,c])=>`<button class="btn ghost sm" type="button" data-c="${c}">${n}</button>`).join("")}</div>
-    <div class="t7-svg center"></div><div class="status" aria-live="polite"></div></div>`;
-  const sl=host.querySelector("input"), box=host.querySelector(".t7-svg"), msg=host.querySelector(".status");
-  const draw=()=>{ const c=+sl.value, lo=-273.15, hi=120, top=40, bot=360, y=v=>bot-(v-lo)/(hi-lo)*(bot-top), x=W/2, tw=26, br=24;
-    let s=`<path d="M${x-tw/2} ${top-8}a${tw/2} ${tw/2} 0 0 1 ${tw} 0V${bot+4}A${br} ${br} 0 1 1 ${x-tw/2} ${bot+4}Z" fill="#f6fbfd" stroke="${INK}" stroke-width="3"/><rect x="${x-6}" y="${y(c).toFixed(1)}" width="12" height="${(bot+10-y(c)).toFixed(1)}" fill="#e23b3b"/><circle cx="${x}" cy="${bot+22}" r="${br*.72}" fill="#e23b3b"/>`;
-    T.IMPORTANT.forEach(([n,v],i)=>{ const yy=y(v); s+=`<line x1="${x-110}" y1="${yy}" x2="${x+110}" y2="${yy}" stroke="#9aa7ad" stroke-dasharray="4 4"/>`; });
-    const DY={0:10,22:3,25:-10}, lab=(v,str,side)=>T.t(side<0?x-118:x+118,y(v)+(DY[v]??5),str,{a:side<0?"end":"start",fs:13,w:600});
-    T.IMPORTANT.forEach(([n,v])=>{ s+=lab(v,`${F(v).toFixed(v===-273.15?2:0)} °F  ${v} °C`,-1)+lab(v,`${K(v).toFixed(2)} K`,1); });
-    s+=T.t(x-160,24,"°F and °C",{fs:14})+T.t(x+160,24,"Kelvin",{fs:14});
-    s+=`<rect x="${x+40}" y="${y(c)-16}" width="0" height="0"/>`;
-    box.innerHTML=T.svg(W,H,s+`<g>${T.t(x,425,`${F(c).toFixed(1)} °F  =  ${c.toFixed(2)} °C  =  ${K(c).toFixed(2)} K`,{fs:17})}</g>`,"Thermometer with Fahrenheit, Celsius and Kelvin scales");
-    const imp=T.IMPORTANT.find(([n,v])=>Math.abs(v-c)<.03);
-    msg.innerHTML= c<-273.1? "<b>Absolute zero</b> (0 K) is the lowest possible temperature. At absolute zero, particles have the minimum possible kinetic energy." : imp? `<b>${imp[0]}</b>: ${imp[1]} °C = ${K(imp[1]).toFixed(2)} K.` : `K = °C + 273.15 → ${c.toFixed(2)} + 273.15 = ${K(c).toFixed(2)} K`; };
-  sl.addEventListener("input",draw); host.querySelectorAll("[data-c]").forEach(b=>b.addEventListener("click",()=>{ sl.value=b.dataset.c; draw(); })); draw(); };
+/* T.TriThermo: old version removed (p25) */
 
 /* particles in a phase box (static), same look as the slides */
 T.phaseBox=(ph,W=150,H=120,r=10,col)=>{ const cc=col||PH[ph]; let s=`<rect x="2" y="2" width="${W-4}" height="${H-4}" fill="#fff" stroke="${INK}" stroke-width="2.5"/>`;
@@ -9883,99 +9278,14 @@ T.CHANGES={
   cond:{name:"Condensation",from:"g",to:"l",endo:false,eq:"H<sub>2</sub>O(g) → H<sub>2</sub>O(l) + heat"},
   sub:{name:"Sublimation",from:"s",to:"g",endo:true,eq:"CO<sub>2</sub>(s) + heat → CO<sub>2</sub>(g)"},
   dep:{name:"Deposition",from:"g",to:"s",endo:false,eq:"H<sub>2</sub>O(g) → H<sub>2</sub>O(s) + heat"}};
-T.PhaseExplorer=function(host){ const W=560,H=420, CW=360, CH=260, N=24;
-  host.innerHTML=`<div class="lab-b"><p class="how">Click an arrow to watch that phase change happen.</p><div class="t7-row t7-wr"><div class="t7-svg" data-r="d"></div><div class="col" style="gap:8px;align-items:center"><div class="t7-cv-wrap"></div><div class="t7-card" data-r="info"></div></div></div></div>`;
-  const cv=T.canvas(CW,CH,"Particles during the phase change"), c=cv.getContext("2d"); host.querySelector(".t7-cv-wrap").appendChild(cv);
-  const E=T.Engine({W:CW,H:CH,n:N,cols:6,r:11}); let cur=null, t0=0, from="s", to="s";
-  const cnt=ph=>ph==="s"?[N,0]:ph==="l"?[0,0]:[0,N];
-  const R="#c40000", B="#005ea3";
-  function diagram(){ const cx=280, box=(y,p,t)=>`<rect x="${cx-58}" y="${y-22}" width="116" height="44" rx="6" fill="${PH[p]}" stroke="${INK}" stroke-width="2.5"/>${T.t(cx,y+7,t,{fs:19,c:"#fff"})}`;
-    const arc=(k,d,col,lab,lx,ly,a)=>`<g class="t7-arw${cur===k?" on":""}" data-k="${k}" tabindex="0" role="button" aria-label="${T.CHANGES[k].name}"><path d="${d}" fill="none" stroke="transparent" stroke-width="22"/><path d="${d}" fill="none" stroke="${col}" stroke-width="${cur===k?7:4.5}" marker-end="url(#t7a-${col===R?"r":"b"})"/>${T.t(lx,ly,lab,{fs:15,c:col,a,st:1})}</g>`;
-    const s=`<defs>${[["r",R],["b",B]].map(([n,col])=>`<marker id="t7a-${n}" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="${col}"/></marker>`).join("")}</defs>
-      ${box(50,"s","Solid")}${box(205,"l","Liquid")}${box(360,"g","Gas")}
-      ${arc("melt",`M${cx+58} 62C${cx+110} 96 ${cx+110} 160 ${cx+58} 192`,R,"Melting",cx+104,132,"start")}${arc("freeze",`M${cx-58} 192C${cx-110} 160 ${cx-110} 96 ${cx-58} 62`,B,"Freezing",cx-104,132,"end")}
-      ${arc("vap",`M${cx+58} 216C${cx+110} 250 ${cx+110} 314 ${cx+58} 348`,R,"Vaporization",cx+104,288,"start")}${arc("cond",`M${cx-58} 348C${cx-110} 314 ${cx-110} 250 ${cx-58} 216`,B,"Condensation",cx-104,288,"end")}
-      ${arc("sub",`M${cx+58} 40C${cx+210} 70 ${cx+210} 340 ${cx+58} 370`,R,"Sublimation",cx+176,206,"start")}${arc("dep",`M${cx-58} 370C${cx-210} 340 ${cx-210} 70 ${cx-58} 40`,B,"Deposition",cx-176,206,"end")}`;
-    host.querySelector('[data-r="d"]').innerHTML=T.svg(W,H,s,"Phase change diagram: click an arrow");
-    host.querySelectorAll(".t7-arw").forEach(g=>{ const go=()=>pick(g.dataset.k); g.addEventListener("click",go); g.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } }); }); }
-  function pick(k){ cur=k; const ch=T.CHANGES[k]; from=ch.from; to=ch.to; E.reset(); const [s0,g0]=cnt(from);
-    if(from!=="s"){ E.set(s0,g0,from==="g"?420:330); for(let i=0;i<160;i++) E.step(1/60); } E.set(s0,g0,from==="g"?420:from==="l"?330:240); t0=performance.now(); diagram();
-    host.querySelector('[data-r="info"]').innerHTML=`<b style="font-size:19px">${ch.name}</b><span>${{s:"Solid",l:"Liquid",g:"Gas"}[ch.from]} → ${{s:"solid",l:"liquid",g:"gas"}[ch.to]}</span>
-      <span class="${ch.endo?"t7-endo":"t7-exo"}">${ch.endo?"Endothermic: the particles absorb heat from their surroundings":"Exothermic: the particles release heat to their surroundings"}</span>
-      <span>Particles move ${ch.endo?"<b>farther apart</b>":"<b>closer together</b>"}</span><span>Potential energy ${ch.endo?"<b>increases</b>":"<b>decreases</b>"}</span><span class="t7-eq">${ch.eq}</span>`; }
-  T.loop(cv,dt=>{ if(cur){ const f=Math.min(1,(performance.now()-t0-600)/2600); if(f>0){ const [s0,g0]=cnt(from), [s1,g1]=cnt(to); E.set(s0+(s1-s0)*f,g0+(g1-g0)*f,to==="g"?260+160*f:to==="s"?330-120*f:300); } }
-    E.step(dt); c.fillStyle="#fff"; c.fillRect(0,0,CW,CH); c.lineWidth=3; c.strokeStyle=INK; c.strokeRect(1.5,1.5,CW-3,CH-3); E.draw(c,0,0,1,"#2E75D6");
-    if(cur){ const ch=T.CHANGES[cur]; c.fillStyle=ch.endo?"#c40000":"#005ea3"; c.font="bold 15px Inter,Arial"; c.textAlign="left"; c.fillText(ch.endo?"Heat absorbed ↓":"Heat released ↑",10,22); } });
-  diagram(); host.querySelector('[data-r="info"]').innerHTML=`<b>Click an arrow</b><span>Red arrows absorb heat (endothermic). Blue arrows release heat (exothermic).</span>`; };
+/* T.PhaseExplorer: old version removed (p25) */
 
 /* ---------- phase equilibrium in a closed flask ---------- */
-T.PhaseEquil=function(host){ const W=560,H=360;
-  host.innerHTML=`<div class="lab-b"><p class="how">Water at its boiling point in a closed container. Count the molecules leaving and returning to the liquid.</p>
-    <div class="controls"><div class="seg" role="group" aria-label="Condition"><button type="button" data-m="eq" aria-pressed="true">Closed, no heat added</button><button type="button" data-m="heat" aria-pressed="false">Add heat</button><button type="button" data-m="open" aria-pressed="false">Open the lid</button></div></div>
-    <div class="t7-cv-wrap"></div><div class="status" aria-live="polite"></div></div>`;
-  const cv=T.canvas(W,H,"Water molecules evaporating and condensing in a container"), c=cv.getContext("2d"); host.querySelector(".t7-cv-wrap").appendChild(cv); const msg=host.querySelector(".status");
-  let mode="eq", tv=0, tc=0, nv=0, nc=0, lvl=0; const rnd=T.rng(21);
-  const X0=150,X1=430,Y0=60,Y1=330, LIQ=()=>Y1-90+lvl;
-  const gas=[...Array(9)].map(()=>({x:X0+20+rnd()*(X1-X0-40),y:Y0+20+rnd()*120,vx:(rnd()-.5)*3,vy:(rnd()-.5)*3,st:"g"}));
-  const TXT={eq:"<b>Phase equilibrium:</b> molecules keep vaporizing and condensing, but at the <b>same rate</b>, so there is no net change in the amount of liquid or gas. This needs a closed system at the boiling point with no heat added or removed.",heat:"Adding heat makes molecules vaporize faster than they condense: the amount of liquid decreases. This is <b>not</b> phase equilibrium.",open:"With the lid off, gas molecules escape. They cannot return to condense, so the liquid keeps decreasing. An open system cannot be in phase equilibrium."};
-  host.querySelectorAll("[data-m]").forEach(b=>b.addEventListener("click",()=>{ mode=b.dataset.m; host.querySelectorAll("[data-m]").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); nv=nc=0; tv=tc=0; msg.innerHTML=TXT[mode]; })); msg.innerHTML=TXT.eq;
-  T.loop(cv,dt=>{ tv+=dt; tc+=dt; const rv=mode==="heat"?.35:.7;
-    if(tv>rv&&LIQ()<Y1-20){ tv=0; gas.push({x:X0+30+rnd()*(X1-X0-60),y:LIQ()-8,vx:(rnd()-.5)*2,vy:-2.6-rnd(),st:"g",fresh:1}); nv++; if(mode!=="eq") lvl+=1.2; }
-    gas.forEach(p=>{ p.x+=p.vx*dt*60; p.y+=p.vy*dt*60; if(p.x<X0+10||p.x>X1-10) p.vx*=-1; if(p.y<Y0+10){ if(mode==="open"){ p.gone=1; } else p.vy=Math.abs(p.vy); }
-      if(p.y>LIQ()-10&&p.vy>0){ if(mode==="eq"||(mode==="heat"&&tc>.7)){ p.gone=1; nc++; tc=0; } else p.vy=-Math.abs(p.vy); } });
-    for(let i=gas.length-1;i>=0;i--) if(gas[i].gone) gas.splice(i,1);
-    if(mode==="eq"&&gas.length>14){ /* keep it steady */ gas.shift(); nc++; }
-    if(mode!=="eq"&&lvl>60){ lvl=0; }
-    c.fillStyle="#fff"; c.fillRect(0,0,W,H);
-    c.fillStyle="#cfe9f7"; c.fillRect(X0,LIQ(),X1-X0,Y1-LIQ()); for(let i=0;i<Math.max(4,Math.floor((Y1-LIQ())/22)*9);i++){ const x=X0+16+(i%9)*31+(Math.floor(i/9)%2)*12, y=Y1-12-Math.floor(i/9)*20; if(y<LIQ()+8) break; c.beginPath(); c.arc(x+(rnd()-.5)*3,y+(rnd()-.5)*3,9,0,7); c.fillStyle="#2E75D6"; c.fill(); c.lineWidth=1.3; c.strokeStyle=INK; c.stroke(); }
-    gas.forEach(p=>{ c.beginPath(); c.arc(p.x,p.y,8,0,7); c.fillStyle="#2E75D6"; c.fill(); c.lineWidth=1.3; c.strokeStyle=INK; c.stroke(); });
-    c.lineWidth=3.5; c.strokeStyle=INK; c.beginPath(); c.moveTo(X0,Y0); c.lineTo(X0,Y1); c.lineTo(X1,Y1); c.lineTo(X1,Y0); c.stroke();
-    if(mode!=="open"){ c.fillStyle="#9aa7ad"; c.fillRect(X0-10,Y0-12,X1-X0+20,12); c.strokeRect(X0-10,Y0-12,X1-X0+20,12); }
-    if(mode==="heat"){ c.fillStyle="#e8553a"; c.fillRect(X0+20,Y1+6,X1-X0-40,10); c.strokeRect(X0+20,Y1+6,X1-X0-40,10); }
-    c.fillStyle=INK; c.font="bold 14px Inter,Arial"; c.textAlign="left"; c.fillText("H₂O(g)",X1+12,Y0+60); c.fillText("H₂O(l)",X1+12,Y1-30); c.fillText("100 °C",30,Y1-40);
-    c.textAlign="center"; c.fillStyle="#c40000"; c.fillText(`Vaporized: ${nv}`,(X0+X1)/2-80,30); c.fillStyle="#005ea3"; c.fillText(`Condensed: ${nc}`,(X0+X1)/2+80,30); }); };
+/* T.PhaseEquil: old version removed (p25) */
 
 /* ---------- phase diagram: drag the point; the phase and its particles follow ----------
    schematic (not to scale): x = temperature 0–1, y = pressure 0–1 */
-T.PhaseDiagram=function(host){ const W=600,H=420, x0=70,y0=360,w=500,h=330;
-  host.innerHTML=`<div class="lab-b"><p class="how">Drag the dot (or use the sliders) to change the temperature and pressure. Watch the phase change.</p>
-    <div class="controls"><span class="ctl-label">Substance</span><div class="seg" role="group" aria-label="Substance"><button type="button" data-s="gen" aria-pressed="true">Most substances</button><button type="button" data-s="w" aria-pressed="false">Water</button></div></div>
-    <div class="t7-sliders two"><label><span>Temperature</span><input type="range" data-k="x" min="0" max="1" step="0.002" value="0.55"></label><label><span>Pressure</span><input type="range" data-k="y" min="0" max="1" step="0.002" value="0.6"></label></div>
-    <div class="t7-row t7-wr"><div class="t7-svg" data-r="d"></div><div class="col" style="gap:6px;align-items:center"><div data-r="pb"></div><div class="t7-card" data-r="info"></div></div></div></div>`;
-  const $=s=>host.querySelector(s); let sub="gen", px=.55, py=.6;
-  const P0={xt:.3,yt:.18,xc:.82,yc:.78};
-  const fus=y=>sub==="w"? P0.xt-.07*(y-P0.yt)/(1-P0.yt) : P0.xt+.09*(y-P0.yt)/(1-P0.yt);
-  const vap=x=>P0.yt+(P0.yc-P0.yt)*Math.pow((x-P0.xt)/(P0.xc-P0.xt),1.7);
-  const sbl=x=>P0.yt*Math.exp(5*(x-P0.xt));
-  const phase=(x,y)=>{ const tol=.012; if(Math.hypot(x-P0.xt,y-P0.yt)<.02) return "triple"; if(Math.hypot(x-P0.xc,y-P0.yc)<.02) return "critical";
-    if(y>=P0.yt){ const xf=fus(y); if(Math.abs(x-xf)<tol) return "sl"; if(x<xf) return "s"; if(x<=P0.xc){ const yv=vap(x); if(Math.abs(y-yv)<tol) return "lg"; return y>yv?"l":"g"; } return "g"; }
-    if(x<=P0.xt){ const ys=sbl(x); if(Math.abs(y-ys)<tol) return "sg"; return y>ys?"s":"g"; } const yv=vap(x); if(Math.abs(y-yv)<tol&&x<P0.xc) return "lg"; return y>yv&&x<fus(y)?"s":"g"; };
-  const X=x=>x0+x*w, Y=y=>y0-y*h;
-  function draw(){ const pts=n=>[...Array(n+1)].map((_,i)=>i/n);
-    const fusTop=fus(1), sb=pts(40).map(f=>[f*P0.xt,sbl(f*P0.xt)]), vp=pts(40).map(f=>{ const x=P0.xt+f*(P0.xc-P0.xt); return [x,vap(x)]; });
-    const solid=`M${X(0)} ${Y(1)}L${X(fusTop)} ${Y(1)}L${X(P0.xt)} ${Y(P0.yt)}${sb.slice().reverse().map(([x,y])=>`L${X(x).toFixed(1)} ${Y(y).toFixed(1)}`).join("")}L${X(0)} ${Y(0)}Z`;
-    const liquid=`M${X(fusTop)} ${Y(1)}L${X(1)} ${Y(1)}L${X(1)} ${Y(P0.yc)}L${X(P0.xc)} ${Y(P0.yc)}${vp.slice().reverse().map(([x,y])=>`L${X(x).toFixed(1)} ${Y(y).toFixed(1)}`).join("")}Z`;
-    const line=arr=>`<polyline points="${arr.map(([x,y])=>`${X(x).toFixed(1)},${Y(y).toFixed(1)}`).join(" ")}" fill="none" stroke="${INK}" stroke-width="3"/>`;
-    const one=sub==="w"?.62:.55, mp=sub==="w"?fus(one):fus(one), bpX=(()=>{ let lo=P0.xt,hi=P0.xc; for(let i=0;i<30;i++){ const m=(lo+hi)/2; vap(m)<one?lo=m:hi=m; } return lo; })();
-    let s=`<rect x="${x0}" y="${y0-h}" width="${w}" height="${h}" fill="#f5c9c9"/><path d="${liquid}" fill="#bcd8f4"/><path d="${solid}" fill="#c4ebd2"/>
-      ${line(sb)}${line(vp)}<line x1="${X(P0.xt)}" y1="${Y(P0.yt)}" x2="${X(fusTop)}" y2="${Y(1)}" stroke="${INK}" stroke-width="3"/>
-      <line x1="${x0}" y1="${Y(one)}" x2="${X(bpX)}" y2="${Y(one)}" stroke="#5f6b72" stroke-dasharray="5 4"/><line x1="${X(mp)}" y1="${Y(one)}" x2="${X(mp)}" y2="${y0}" stroke="#5f6b72" stroke-dasharray="5 4"/><line x1="${X(bpX)}" y1="${Y(one)}" x2="${X(bpX)}" y2="${y0}" stroke="#5f6b72" stroke-dasharray="5 4"/>
-      ${T.t(x0-8,Y(one)+5,"1 atm",{a:"end",fs:13})}${T.t(X(mp),y0+18,"mp",{fs:13})}${T.t(X(bpX),y0+18,"bp",{fs:13})}
-      ${T.ball(X(P0.xt),Y(P0.yt),6,"#F2B705")}${T.t(X(P0.xt)+10,Y(P0.yt)+22,"Triple point",{a:"start",fs:13})}${T.ball(X(P0.xc),Y(P0.yc),6,"#F2B705")}${T.t(X(P0.xc)-8,Y(P0.yc)-12,"Critical point",{a:"end",fs:13})}
-      ${T.t(X(.12),Y(.62),"Solid",{fs:22,c:"#00843c"})}${T.t(X(.6),Y(.9),"Liquid",{fs:22,c:"#005ea3"})}${T.t(X(.78),Y(.18),"Gas",{fs:22,c:"#c40000"})}
-      <line x1="${x0}" y1="${y0}" x2="${x0+w}" y2="${y0}" stroke="${INK}" stroke-width="2.5"/><line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y0-h}" stroke="${INK}" stroke-width="2.5"/>
-      ${T.t(x0+w/2,y0+44,"Temperature (°C)",{fs:15})}<text transform="translate(22 ${y0-h/2}) rotate(-90)" text-anchor="middle" font-family="Inter,Arial" font-size="15" font-weight="700">Pressure (atm)</text>
-      <g data-r="pt" style="cursor:grab">${T.ball(X(px),Y(py),11,"#F28C28",{sw:2.5})}<circle cx="${X(px)}" cy="${Y(py)}" r="22" fill="transparent"/></g>`;
-    $('[data-r="d"]').innerHTML=T.svg(W,H,s,`${sub==="w"?"Water":"A typical"} phase diagram with the current temperature and pressure marked`);
-    const ph=phase(px,py), NM={s:"Solid",l:"Liquid",g:"Gas",sl:"Solid ⇌ liquid",lg:"Liquid ⇌ gas",sg:"Solid ⇌ gas",triple:"Triple point",critical:"Critical point"};
-    const one1=ph.length===1? ph : ph==="sl"?"l":ph==="lg"?"g":ph==="sg"?"g":"l";
-    $('[data-r="pb"]').innerHTML= ph.length===1? T.phaseBox(ph,180,140,11) : ph==="triple"? `<div style="display:flex;gap:4px">${["s","l","g"].map(p=>T.phaseBox(p,90,80,6)).join("")}</div>` : ph==="critical"? T.phaseBox("l",180,140,11).replace(/#2E75D6/g,"#8a6fc9") : `<div style="display:flex;gap:6px">${[...ph].map(p=>T.phaseBox(p,120,100,8)).join("")}</div>`;
-    $('[data-r="info"]').innerHTML=`<b style="font-size:19px">${NM[ph]}</b><span>${ph.length===1? (ph==="s"?"Low temperature and high pressure favor the solid.":ph==="g"?"High temperature and low pressure favor the gas.":"Between the lines, the substance is a liquid.") : ph==="triple"? "All three phases exist at the same time." : ph==="critical"? "Above this point, the liquid and gas phases become indistinguishable." : "On a line, two phases exist at the same time: phase equilibrium."}</span>`;
-    const g=$('[data-r="pt"]');
-    g.addEventListener("pointerdown",e=>{ e.preventDefault(); const mv=ev=>{ const r=$('[data-r="d"] svg').getBoundingClientRect(), sx=(ev.clientX-r.left)*W/r.width, sy=(ev.clientY-r.top)*H/r.height; px=Math.max(0,Math.min(1,(sx-x0)/w)); py=Math.max(0,Math.min(1,(y0-sy)/h)); $('[data-k="x"]').value=px; $('[data-k="y"]').value=py; draw(); }; const up=()=>{ document.removeEventListener("pointermove",mv); document.removeEventListener("pointerup",up); }; document.addEventListener("pointermove",mv); document.addEventListener("pointerup",up); }); }
-  host.querySelectorAll("input[type=range]").forEach(r=>r.addEventListener("input",()=>{ px=+$('[data-k="x"]').value; py=+$('[data-k="y"]').value; draw(); }));
-  host.querySelectorAll("[data-s]").forEach(b=>b.addEventListener("click",()=>{ sub=b.dataset.s; host.querySelectorAll("[data-s]").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); draw(); }));
-  draw(); };
+/* T.PhaseDiagram: old version removed (p25) */
 })();
 
 /* ---------- part 3: heating and cooling curves ---------- */
@@ -9987,74 +9297,10 @@ T.curveModel=(S=T.WATER)=>{ const seg=[(S.mp-S.T0)*S.cs*S.m, S.Hf*S.m, (S.bp-S.m
     if(q<=(a+=seg[1])) return {T:S.mp,melt:(q-(a-seg[1]))/seg[1],vap:0,i:1}; if(q<=(a+=seg[2])) return {T:S.mp+(q-(a-seg[2]))/(S.cl*S.m),melt:1,vap:0,i:2};
     if(q<=(a+=seg[3])) return {T:S.bp,melt:1,vap:(q-(a-seg[3]))/seg[3],i:3}; return {T:Math.min(S.T1,S.bp+(q-a)/(S.cg*S.m)),melt:1,vap:1,i:4}; };
   return {seg,tot,at,S}; };
-T.HeatCurve=function(host,o={}){ const M=T.curveModel(), N=30, LW=400,LH=360, GW=480,GH=360;
-  host.innerHTML=`<div class="lab-b"><p class="how">Press <b>Heat</b> to add heat at a steady rate, or <b>Cool</b> to remove it. The magnifying glass shows the water particles.</p>
-    <div class="controls"><button class="btn" type="button" data-d="1">🔥 Heat</button><button class="btn" type="button" data-d="-1">❄ Cool</button><button class="btn ghost" type="button" data-d="0">⏸ Pause</button><span class="ctl-label">Speed</span><div class="seg" role="group" aria-label="Speed"><button type="button" data-v="1" aria-pressed="true">Normal</button><button type="button" data-v="4" aria-pressed="false">Fast</button></div><button class="btn ghost sm" type="button" data-r="rs">Reset</button></div>
-    <div class="t7-read" data-r="read"></div>
-    <div class="t7-grid"><div class="t7-cv-wrap" data-r="l"></div><div class="t7-cv-wrap" data-r="g"></div></div><div class="status" aria-live="polite"></div></div>`;
-  const $=s=>host.querySelector(s), msg=$(".status");
-  const cv=T.canvas(LW,LH,"Water on a hot plate, with a magnifying glass on the particles"), c=cv.getContext("2d"); $('[data-r="l"]').appendChild(cv);
-  const gv=T.canvas(GW,GH,"Heating curve: temperature versus heat added"), gc=gv.getContext("2d"); $('[data-r="g"]').appendChild(gv);
-  const E=T.Engine({W:180,H:170,n:N,cols:6,r:11});
-  let Q=o.cool?M.tot:0, dir=0, speed=1, lo=Q, hi=Q, lastI=-1;
-  host.querySelectorAll("[data-d]").forEach(b=>b.addEventListener("click",()=>{ dir=+b.dataset.d; }));
-  host.querySelectorAll("[data-v]").forEach(b=>b.addEventListener("click",()=>{ speed=+b.dataset.v; host.querySelectorAll("[data-v]").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); }));
-  $('[data-r="rs"]').addEventListener("click",()=>{ dir=0; Q=o.cool?M.tot:0; lo=hi=Q; lastI=-1; E.reset(); });
-  if(o.cool){ E.set(0,N,700); for(let i=0;i<120;i++) E.step(1/60); }
-  const NAMES=["Solid (ice)","Melting","Liquid (water)","Vaporization","Gas (water vapor)"], CNAMES=["Solid (ice)","Freezing","Liquid (water)","Condensation","Gas (water vapor)"];
-  const ENERGY=(i,d)=>i%2===0? `Kinetic energy ${d<0?"decreases":"increases"} (particles move ${d<0?"slower":"faster"}); potential energy stays the same.` : `Potential energy ${d<0?"decreases":"increases"} (particles move ${d<0?"closer together":"farther apart"}); kinetic energy stays the same, so the temperature does not change.`;
-  function graph(st){ const x0=70,y0=310,w=380,h=270, X=q=>x0+(o.cool?(M.tot-q):q)/M.tot*w, Y=t=>y0-(t-M.S.T0)/(M.S.T1-M.S.T0)*h;
-    gc.fillStyle="#fff"; gc.fillRect(0,0,GW,GH); gc.strokeStyle="#d5e3ea"; gc.lineWidth=1; [M.S.mp,M.S.bp].forEach(t=>{ gc.setLineDash([4,4]); gc.beginPath(); gc.moveTo(x0,Y(t)); gc.lineTo(x0+w,Y(t)); gc.stroke(); gc.setLineDash([]); });
-    gc.strokeStyle=INK; gc.lineWidth=2.5; gc.beginPath(); gc.moveTo(x0,y0-h); gc.lineTo(x0,y0); gc.lineTo(x0+w,y0); gc.stroke();
-    gc.fillStyle=INK; gc.font="12px Inter,Arial"; gc.textAlign="right"; [M.S.T0,0,M.S.bp,M.S.T1].forEach(t=>gc.fillText(t+" °C",x0-6,Y(t)+4));
-    gc.font="bold 13px Inter,Arial"; gc.textAlign="center"; gc.fillText(o.cool?"Heat removed / time →":"Heat added / time →",x0+w/2,y0+30);
-    gc.save(); gc.translate(18,y0-h/2); gc.rotate(-Math.PI/2); gc.fillText("Temperature (°C)",0,0); gc.restore();
-    gc.strokeStyle="#c7d2d6"; gc.setLineDash([3,4]); gc.lineWidth=1.5; gc.beginPath(); for(let i=0;i<=200;i++){ const q=M.tot*i/200, s=M.at(q); i?gc.lineTo(X(q),Y(s.T)):gc.moveTo(X(q),Y(s.T)); } gc.stroke(); gc.setLineDash([]);
-    gc.strokeStyle="#E00000"; gc.lineWidth=3.5; gc.beginPath(); for(let i=0;i<=160;i++){ const q=lo+(hi-lo)*i/160, s=M.at(q); i?gc.lineTo(X(q),Y(s.T)):gc.moveTo(X(q),Y(s.T)); } gc.stroke();
-    /* labels on segments already traced */
-    let a=0; M.seg.forEach((sg,i)=>{ const qa=a, qb=a+sg; a=qb; if(hi<qa+sg*.5&&!o.cool) return; if(o.cool&&lo>qb-sg*.5) return; const qm=(qa+qb)/2, s=M.at(qm); gc.fillStyle=i%2?"#6a2c9a":INK; gc.font="bold 12px Inter,Arial"; const lab=(o.cool?CNAMES:NAMES)[i].split(" ")[0]; if(i%2){ gc.textAlign="center"; gc.fillText(lab,X(qm),Y(s.T)-9); } else { gc.textAlign="left"; gc.fillText(lab,X(qm)+10,Y(s.T)+(o.cool?-8:16)); } });
-    gc.beginPath(); gc.arc(X(Q),Y(st.T),7,0,7); gc.fillStyle="#F2B705"; gc.fill(); gc.strokeStyle=INK; gc.lineWidth=1.5; gc.stroke(); }
-  function scene(st){ c.fillStyle="#fff"; c.fillRect(0,0,LW,LH);
-    /* beaker on a hot plate (or ice bath when cooling) */
-    const bx=40,by=170,bw=120,bh=140; c.fillStyle=st.vap>=1?"#fff":"#cfe9f7"; c.fillRect(bx+2,by+bh-(st.vap>=1?0:bh*.55*(1-st.vap*.85)),bw-4,st.vap>=1?0:bh*.55*(1-st.vap*.85));
-    if(st.melt<1){ c.fillStyle="#eaf6fb"; c.strokeStyle="#7fb9db"; for(let k=0;k<Math.ceil(4*(1-st.melt));k++){ c.fillRect(bx+12+k*26,by+bh-34-(k%2)*16,22,22); c.strokeRect(bx+12+k*26,by+bh-34-(k%2)*16,22,22); } }
-    c.lineWidth=3; c.strokeStyle=INK; c.beginPath(); c.moveTo(bx-6,by-4); c.lineTo(bx,by+2); c.lineTo(bx,by+bh); c.lineTo(bx+bw,by+bh); c.lineTo(bx+bw,by+2); c.lineTo(bx+bw+6,by-4); c.stroke();
-    c.fillStyle=dir>0?"#e8553a":"#9aa7ad"; c.fillRect(bx-10,by+bh+4,bw+20,10); c.strokeRect(bx-10,by+bh+4,bw+20,10); c.fillStyle="#dfe5e8"; c.fillRect(bx-18,by+bh+14,bw+36,26); c.strokeRect(bx-18,by+bh+14,bw+36,26);
-    /* thermometer in the beaker */
-    const tx=bx+bw-24, ttop=by-70, tb=by+bh-18, fr=(st.T-M.S.T0)/(M.S.T1-M.S.T0); c.fillStyle="#f6fbfd"; c.fillRect(tx-5,ttop,10,tb-ttop); c.strokeRect(tx-5,ttop,10,tb-ttop); c.beginPath(); c.arc(tx,tb+6,9,0,7); c.fillStyle="#e23b3b"; c.fill(); c.stroke(); c.fillStyle="#e23b3b"; c.fillRect(tx-2.5,tb-(tb-ttop-6)*fr,5,(tb-ttop-6)*fr+2);
-    /* magnifying glass */
-    const mx=290,my=150,mr=104; c.save(); c.beginPath(); c.arc(mx,my,mr,0,7); c.clip(); c.fillStyle="#fff"; c.fillRect(mx-mr,my-mr,2*mr,2*mr); c.fillStyle="#f4f9fc"; c.fillRect(mx-mr,my-mr,2*mr,2*mr); E.draw(c,mx-90,my-110,1,null); c.restore();
-    c.lineWidth=7; c.strokeStyle=INK; c.beginPath(); c.arc(mx,my,mr,0,7); c.stroke(); c.lineWidth=12; c.beginPath(); c.moveTo(mx-mr*.72,my+mr*.72); c.lineTo(mx-mr*1.1,my+mr*1.1); c.stroke();
-    c.lineWidth=1.5; c.setLineDash([4,4]); c.strokeStyle="#5f6b72"; c.beginPath(); c.moveTo(bx+bw/2,by+bh-40); c.lineTo(mx-mr*.9,my+mr*.4); c.stroke(); c.setLineDash([]); }
-  T.loop(cv,dt=>{ Q=Math.max(0,Math.min(M.tot,Q+dir*900*speed*dt)); if((Q<=0&&dir<0)||(Q>=M.tot&&dir>0)) dir=0; lo=Math.min(lo,Q); hi=Math.max(hi,Q);
-    const st=M.at(Q), K=st.T+273.15; E.set(N*(1-st.melt),N*st.vap,K); E.step(dt); scene(st); graph(st);
-    const d=dir||(o.cool?-1:1), nm=(d<0?CNAMES:NAMES)[st.i];
-    $('[data-r="read"]').innerHTML=`<span>Temperature <b>${st.T.toFixed(1)} °C</b></span><span>Heat ${o.cool?"removed":"added"} <b>${Math.round(o.cool?M.tot-Q:Q).toLocaleString()} J</b></span><span>Now: <b style="color:${st.i%2?"#6a2c9a":PH[["s","s","l","g","g"][st.i]]}">${nm}</b></span>`;
-    if(st.i!==lastI){ lastI=st.i; msg.innerHTML=`<b>${nm}:</b> ${ENERGY(st.i,d)}${st.i%2?` The longer this flat segment, the more heat the phase change takes.`:""}`; } });
-};
+/* T.HeatCurve: old version removed (p25) */
 
 /* ---------- label the heating (or cooling) curve ---------- */
-T.CurveMatch=function(host){ const g=A.Game(host,{how:"Drag each card onto the part of the curve it describes (or tap a card, then tap a box)."});
-  let cool=false, kind="phase"; g.seg("Curve",[["h","Heating"],["c","Cooling"]],"h",v=>{ cool=v==="c"; next(); }); g.seg("Label",[["phase","Phases & changes"],["energy","Energy changes"]],"phase",v=>{ kind=v; next(); });
-  g.button("New round",()=>next(),"ghost");
-  g.stage.innerHTML=`<div class="t7-cm"><div class="t7-cm-art" data-r="art"></div></div><div class="dd-pool" data-r="pool" style="justify-content:center;margin-top:10px"></div>`;
-  const $=s=>g.stage.querySelector(s); let dd=null, done=0;
-  function next(){ g.fresh(); g.msg(""); done=0; const W=640,H=330, x0=60,y0=290, xs=[60,150,250,350,500,600], ys=[260,180,180,90,90,30];
-    const pts=cool? xs.map((x,i)=>[x,ys[ys.length-1-i]]) : xs.map((x,i)=>[x,ys[i]]);
-    $('[data-r="art"]').innerHTML=T.svg(W,H,`<line x1="${x0}" y1="${y0}" x2="620" y2="${y0}" stroke="${INK}" stroke-width="2.5"/><line x1="${x0}" y1="${y0}" x2="${x0}" y2="14" stroke="${INK}" stroke-width="2.5"/><polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="#E00000" stroke-width="4"/>${T.t(340,320,cool?"Heat removed / time":"Heat added / time",{fs:14})}<text transform="translate(26 150) rotate(-90)" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="700">Temperature</text>`,"A "+(cool?"cooling":"heating")+" curve with five segments");
-    const segs=[0,1,2,3,4].map(i=>{ const a=pts[i], b=pts[i+1]; return [(a[0]+b[0])/2/W*100,(a[1]+b[1])/2/H*100]; });
-    const art=$('[data-r="art"]'); art.querySelectorAll(".t7-slot").forEach(x=>x.remove());
-    const order=cool?["Gas","Condensation","Liquid","Freezing","Solid"]:["Solid","Melting","Liquid","Vaporization","Gas"];
-    const flat=i=>i%2===1;
-    const label=i=> kind==="phase"? order[i] : flat(i)? `Potential energy ${cool?"decreases":"increases"}; kinetic energy stays the same` : `Kinetic energy ${cool?"decreases":"increases"}; potential energy stays the same`;
-    const POS=cool? [[175,38],[200,124],[355,113],[425,214],[590,185]] : [[165,245],[200,146],[350,160],[425,56],[585,112]];
-    const slots=segs.map((_,i)=>{ const [x,y]=POS[i]; const el=A.h("div",{class:"t7-slot da-slot",style:`left:${x/W*100}%;top:${y/H*100}%`}); el.dataset.i=i; art.appendChild(el); return {el,id:"s"+i}; });
-    const cards=[0,1,2,3,4].map(i=>({id:"c"+i,html:label(i),key:i})).filter((c,i,arr)=>kind==="phase"||arr.findIndex(x=>x.html===c.html)===i);
-    dd=A.DragDrop({mode:"immediate",pool:$('[data-r="pool"]'),targets:slots,cards:A.shuffle(cards.map(c=>Object.assign({},c,{uses:kind==="energy"?(flat(c.key)?2:3):1}))),
-      accept:(c,tid)=>{ const i=+tid.slice(1); const ok= kind==="phase"? c.key===i : flat(c.key)===flat(i); const slot=slots[i].el; if(ok&&slot.querySelector(".dd-card")) return false; return ok; },
-      onPlace:(c,tid,ok)=>{ const i=+tid.slice(1); if(ok){ done++; g.msg(kind==="phase"? `✔ ${order[i]}${flat(i)?": a flat segment. The temperature stays the same during a phase change.":": the temperature "+(cool?"drops":"rises")+"."}` : "✔ "+(flat(i)?"Flat segment: a phase change.":"Sloped segment: a temperature change."),"good"); if(done===5){ g.win(); g.msg("✔ All five segments labeled. Flat segments are phase changes (potential energy changes); sloped segments are temperature changes (kinetic energy changes).","good"); } }
-        else { g.lose(); g.msg(flat(i)? "That segment is flat: the temperature is not changing. Which change happens without a temperature change?" : "That segment slopes: the temperature is changing. Which energy changes when temperature changes?","bad"); } }}); }
-  next(); };
+/* T.CurveMatch: old version removed (p25) */
 })();
 
 /* ---------- part 4: specific heat, heat of fusion and vaporization, heat equation game ---------- */
@@ -10063,31 +9309,10 @@ T.f=s=>String(s).replace(/([A-Za-z\)])(\d+)/g,"$1<sub>$2</sub>");
 T.fu=s=>String(s).replace(/([A-Za-z\)])(\d+)/g,(m,a,d)=>a+[...d].map(x=>"₀₁₂₃₄₅₆₇₈₉"[x]).join(""));
 /* specific heat capacities, J/g·K (CRC Handbook, 25 °C) */
 T.CAP=[["Water","H₂O",4.18,"#2E75D6"],["Aluminum","Al",0.897,"#B7B7B7"],["Iron","Fe",0.449,"#8a5a44"],["Copper","Cu",0.385,"#c87533"]];
-T.CapacityDemo=function(host){ const m=10.0, T0=20.0;
-  host.innerHTML=`<div class="lab-b"><p class="how">Each block has a mass of 10.0 g and starts at 20.0 °C. Press <b>Add 100 J</b> to give every block the same amount of heat.</p>
-   <div class="controls"><button class="btn" type="button" data-r="add">🔥 Add 100 J</button><button class="btn ghost sm" type="button" data-r="rs">Reset</button><span class="t7-read" data-r="q"></span></div><div data-r="art"></div><div class="status" aria-live="polite"></div></div>`;
-  const $=s=>host.querySelector(s); let q=0;
-  function draw(){ const W=640,H=330; let s="";
-    T.CAP.forEach(([n,sym,c,col],i)=>{ const x=40+i*150, Tn=T0+q/(m*c), fr=Math.min(1,(Tn-0)/150);
-      s+=`<rect x="${x}" y="230" width="90" height="56" rx="6" fill="${col}" stroke="${INK}" stroke-width="2"/>${T.t(x+45,264,sym,{fs:20,c:i===1?"#1b2328":"#fff"})}`;
-      const tx=x+45, top=40, bot=200; s+=`<rect x="${tx-7}" y="${top}" width="14" height="${bot-top}" rx="7" fill="#f6fbfd" stroke="${INK}" stroke-width="2"/><circle cx="${tx}" cy="${bot+10}" r="13" fill="#e23b3b" stroke="${INK}" stroke-width="2"/><rect x="${tx-3.5}" y="${(bot-(bot-top-8)*fr).toFixed(1)}" width="7" height="${((bot-top-8)*fr+4).toFixed(1)}" fill="#e23b3b"/>`;
-      s+=T.t(x+45,28,Tn>=150?"150+ °C":Tn.toFixed(1)+" °C",{fs:15,c:T.tcol(Tn,20,120)})+T.t(x+45,306,n,{fs:14})+T.t(x+45,324,`c = ${c} J/g·K`,{fs:12,w:400}); });
-    $('[data-r="art"]').innerHTML=T.svg(640,330,s,"Four 10.0 gram blocks with thermometers: water, aluminum, iron and copper");
-    $('[data-r="q"]').innerHTML=`Heat added to each block: <b>${q} J</b>`;
-    host.querySelector(".status").innerHTML= q? `Same heat, different temperature changes. Copper’s temperature rose the most (ΔT = ${(q/(m*.385)).toFixed(1)} °C) and water’s the least (ΔT = ${(q/(m*4.18)).toFixed(1)} °C). The <b>higher</b> the specific heat capacity, the <b>smaller</b> the temperature change for the same amount of heat.` : "Predict: which block will heat up the most?"; }
-  $('[data-r="add"]').addEventListener("click",()=>{ if(q<500){ q+=100; draw(); } else host.querySelector(".status").innerHTML="That’s enough heat for one round. Press Reset to start again. Notice water is still the coolest."; });
-  $('[data-r="rs"]').addEventListener("click",()=>{ q=0; draw(); }); draw(); };
+/* T.CapacityDemo: old version removed (p25) */
 
 /* melting vs warming vs boiling 10.0 g of water with the same heater */
-T.LatentDemo=function(host){ const m=10.0, P=200, jobs=[["Melt 10.0 g of ice at 0 °C","q = mH<sub>f</sub> = (10.0 g)(334 J/g)",m*334,"#00B050"],["Warm 10.0 g of water from 0 °C to 100 °C","q = mcΔT = (10.0 g)(4.18 J/g·K)(100 K)",m*4.18*100,"#2E75D6"],["Boil 10.0 g of water at 100 °C","q = mH<sub>v</sub> = (10.0 g)(2260 J/g)",m*2260,"#E00000"]];
-  host.innerHTML=`<div class="lab-b"><p class="how">Three identical heaters each deliver 200 J every second. Press <b>Start</b> and watch which job finishes first.</p><div class="controls"><button class="btn" type="button" data-r="go">▶ Start</button><button class="btn ghost sm" type="button" data-r="rs">Reset</button><span class="t7-read" data-r="t"></span></div>
-   <div class="t7-race">${jobs.map((j,i)=>`<div class="t7-job"><div class="t7-job-h"><b>${j[0]}</b><span>${j[1]} = <b>${j[2].toLocaleString()} J</b></span></div><div class="t7-job-bar"><i data-i="${i}" style="background:${j[3]}"></i><span data-l="${i}"></span></div></div>`).join("")}</div><div class="status" aria-live="polite"></div></div>`;
-  const $=s=>host.querySelector(s); let t=0, run=false;
-  const paint=()=>{ const tmax=jobs[2][2]/P; jobs.forEach((j,i)=>{ const q=Math.min(j[2],t*P); $(`[data-i="${i}"]`).style.width=(q/jobs[2][2]*100)+"%"; $(`[data-l="${i}"]`).textContent= q>=j[2]? `done at ${(j[2]/P).toFixed(1)} s` : `${Math.round(q).toLocaleString()} J`; });
-    $('[data-r="t"]').innerHTML=`Time: <b>${t.toFixed(1)} s</b>`; if(t>=tmax){ run=false; host.querySelector(".status").innerHTML="Boiling took about <b>7 times</b> as much heat as melting (2260 J/g vs. 334 J/g), and more than 5 times as much as warming the water all the way from 0 °C to 100 °C. Separating liquid particles completely into a gas takes much more energy than loosening a solid into a liquid."; } };
-  $('[data-r="go"]').addEventListener("click",()=>{ if(t>=jobs[2][2]/P) t=0; run=true; });
-  $('[data-r="rs"]').addEventListener("click",()=>{ t=0; run=false; host.querySelector(".status").innerHTML=""; paint(); });
-  T.loop(host,dt=>{ if(!run) return; t=Math.min(jobs[2][2]/P,t+dt*12); paint(); }); paint(); };
+/* T.LatentDemo: old version removed (p25) */
 
 /* ---------- heat equation game: Easy = drag values from the problem, Medium = type values and units, Hard = choose the equation ---------- */
 const R=(a,b,st=1)=>Math.round((a+Math.random()*(b-a))/st)*st, pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -10346,37 +9571,7 @@ T.DHRX=[[[[1,"CH4","g"],[2,"O2","g"]],[[1,"CO2","g"],[2,"H2O","l"]],-890.4],[[[1
 const frac=x=>{ const t={0.5:"½",1.5:"3/2",2.5:"5/2",0.25:"¼",0.75:"¾"}; return Number.isInteger(x)? (x===1?"":String(x)) : (t[x]||String(x)); };
 const side=L=>L.map(([c,f,p])=>`${frac(c)}${T.f(f)}(${p})`).join(" + ");
 T.eqH=(R,P,dH)=>`${side(R)} → ${side(P)} &nbsp; ΔH = ${dH>0?"+":"−"}${Math.abs(+dH.toFixed(2)).toString()} kJ`;
-T.DeltaHGame=function(host){ let cur=null, mode="easy";
-  const g=A.Game(host,{how:"The first equation and its ΔH are given. The second equation was made from it. Decide what was done to the equation, then find its new ΔH."});
-  g.seg("Level",[["easy","Choose ΔH"],["med","Type ΔH"]],"easy",v=>{ mode=v; next(); }); g.button("New equation",()=>next(),"ghost");
-  function next(){ g.fresh(); g.msg(""); const [R,P,dH]=T.DHRX[Math.floor(Math.random()*T.DHRX.length)];
-    const ops=[[true,1],[false,2],[true,2],[false,.5],[true,.5],[false,3]].filter(([rv,f])=> f!==.5 || R.concat(P).every(([c])=>c%2===0)||Math.random()<.5);
-    const [rev,f]=ops[Math.floor(Math.random()*ops.length)], s=x=>x.map(([c,fo,p])=>[c*f,fo,p]); const nR=rev?s(P):s(R), nP=rev?s(R):s(P), nH=(rev?-1:1)*f*dH;
-    cur={dH,nH,rev,f};
-    g.stage.innerHTML=`<div class="t7-dh"><div><small>Given</small><div class="t7-eqline">${T.eqH(R,P,dH)}</div></div><div><small>New equation</small><div class="t7-eqline">${side(nR)} → ${side(nP)} &nbsp; ΔH = <b>?</b></div></div></div>
-      <div class="da-step"><h4>Step 1: What was done?</h4><div class="controls"><button type="button" class="btn ghost t7-revt" data-r="dir" aria-pressed="false">⇄ Reversed</button>
-        <span class="ctl-label">Multiplied by</span><div class="seg" data-r="fac">${[.5,1,2,3].map(x=>`<button type="button" data-v="${x}" aria-pressed="false">${x===.5?"½":x}</button>`).join("")}</div><button class="btn sm" type="button" data-r="c1">Check</button></div></div>
-      <div class="da-step locked" data-r="s2"><h4>Step 2: The new ΔH</h4><div data-r="ans"></div></div>`;
-    const pickSeg=sel=>A.$$(`[data-r="${sel}"] button`,g.stage).forEach(b=>b.addEventListener("click",()=>A.$$(`[data-r="${sel}"] button`,g.stage).forEach(x=>x.setAttribute("aria-pressed",String(x===b)))));
-    pickSeg("fac"); { const rb=g.stage.querySelector('[data-r="dir"]'); rb.addEventListener("click",()=>rb.setAttribute("aria-pressed",String(rb.getAttribute("aria-pressed")!=="true"))); }
-    g.stage.querySelector('[data-r="c1"]').addEventListener("click",()=>{ if(!g.stage.querySelector('[data-r="s2"]').classList.contains("locked")) return; const d=g.stage.querySelector('[data-r="dir"]'), fa=g.stage.querySelector('[data-r="fac"] [aria-pressed="true"]');
-      if(!fa){ g.msg("Choose the factor the equation was multiplied by. Turn on Reversed if the equation was flipped.","warn"); return; }
-      const okD=(d.getAttribute("aria-pressed")==="true")===cur.rev, okF=+fa.dataset.v===cur.f; A.markBox(d,okD); A.markBox(fa,okF);
-      if(!okD||!okF){ g.lose(); g.msg(!okD? "Compare the two sides: are the reactants of the given equation still on the left?" : "Compare the coefficients of one substance in both equations.","bad"); return; }
-      g.msg(`✔ ${cur.rev?"Reversed":"Not reversed"}${cur.f!==1?`, multiplied by ${cur.f===.5?"½":cur.f}`:""}. ${cur.rev?"Reversing an equation changes the sign of ΔH. ":""}${cur.f!==1?`Multiplying an equation multiplies ΔH by the same factor.`:""}`,"good");
-      A.$$('[data-r="dir"],[data-r="fac"] button,[data-r="c1"]',g.stage).forEach(x=>x.disabled=true); step2(); });
-  }
-  function step2(){ const box=g.stage.querySelector('[data-r="ans"]'); g.stage.querySelector('[data-r="s2"]').classList.remove("locked"); const fm=x=>`${x>0?"+":"−"}${Math.abs(+x.toFixed(2))} kJ`;
-    const done=()=>{ g.win(); g.msg(`✔ ΔH = ${cur.rev?"−(":""}${fm(cur.dH)}${cur.rev?")":""}${cur.f!==1?` × ${cur.f===.5?"½":cur.f}`:""} = <b>${fm(cur.nH)}</b>. ${cur.nH<0?"Negative ΔH: exothermic.":"Positive ΔH: endothermic."}`,"good"); };
-    if(mode==="easy"){ const opts=A.shuffle([...new Map([cur.nH,-cur.nH,cur.dH*(cur.rev?-1:1),cur.nH*(cur.f===1?2:1/cur.f)/(cur.f===1?1:1)].concat([cur.dH]).map(x=>[+x.toFixed(2),x])).values()]).slice(0,4);
-      if(!opts.some(x=>Math.abs(x-cur.nH)<1e-6)) opts[0]=cur.nH;
-      box.innerHTML=`<div class="controls">${A.shuffle(opts).map(x=>`<button class="btn ghost" type="button" data-v="${x}">${fm(x)}</button>`).join("")}</div>`;
-      A.$$("button",box).forEach(b=>b.addEventListener("click",()=>{ const ok=Math.abs(+b.dataset.v-cur.nH)<1e-6; A.markBox(b,ok); if(!ok){ g.lose(); g.msg("Apply both changes to ΔH: flip the sign if reversed, and multiply by the factor.","bad"); return; } A.$$("button",box).forEach(x=>x.disabled=true); done(); })); }
-    else { box.innerHTML=`<div class="controls"><span class="mth">ΔH =</span><input class="inp" data-sup="1" style="width:130px" aria-label="new delta H"><b>kJ</b><button class="btn sm" type="button">Check</button></div>`;
-      const inp=box.querySelector("input"), go=()=>{ const p=A.parseTyped(inp.value.replace(/−/g,"-")); if(!p){ g.msg("Type a number, with a negative sign if ΔH is negative.","warn"); return; } const ok=Math.abs(p.v-cur.nH)<=Math.abs(cur.nH)*.002+.01; A.markBox(inp,ok);
-        if(!ok){ g.lose(); g.msg(Math.abs(p.v+cur.nH)<=Math.abs(cur.nH)*.002+.01? "Check the sign." : "Multiply ΔH by the factor, and flip the sign if the equation was reversed.","bad"); return; } inp.disabled=true; done(); };
-      box.querySelector("button").addEventListener("click",go); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); } }
-  next(); };
+/* T.DeltaHGame: old version removed (p25) */
 })();
 
 /* ---------- part 7: static figures for the notes, and data sources ---------- */
@@ -11751,8 +10946,8 @@ T.HessGame=function(host){ let mode="easy", cur=null, ops=[], open=-1, summed=fa
   const g=A.Game(host,{how:"Click a given equation to reverse it, multiply it or divide it. When the given equations add up to the target equation, press <b>Add equations</b>, then find ΔH. <b>Easy</b>: the unique species are in red and each new ΔH is calculated for you. <b>Medium</b>: find the unique species yourself; the new ΔH appears once you change an equation correctly. <b>Hard</b>: after the equations add up, type the new ΔH of each equation you changed, then add them."});
   g.seg("Level",[["easy","Easy"],["med","Medium"],["hard","Hard"]],"easy",v=>{ mode=v; idx=-1; next(); });
   /* Easy: unique species in red and every new ΔH calculated for you. Medium: find the unique species, and type the new ΔH of each equation you change, one at a time. Hard: no help until the final ΔH. The original ΔH of every equation is always shown. */
-  g.button("New problem",()=>next(),"ghost");
-  function next(){ g.fresh(); g.msg(""); const pool=T.HESS_GAME.filter(p=>mode==="easy"?p.lv===1:mode==="hard"?p.lv>=2:true); let i; do{ i=Math.floor(Math.random()*pool.length); }while(pool.length>1&&i===idx); idx=i;
+  g.button("New problem",()=>next(),"ghost"); const HH=A.HELP(g); /*p24*/
+  function next(){ g.fresh(); g.msg(""); HH.reset(); const pool=T.HESS_GAME.filter(p=>mode==="easy"?p.lv===1:mode==="hard"?p.lv>=2:true); let i; do{ i=Math.floor(Math.random()*pool.length); }while(pool.length>1&&i===idx); idx=i;
     const p=pool[i]; cur={...p,given:p.given.map((e,k)=>({...e,L:"ABC"[k]}))}; cur.right=solveOps(cur); ops=cur.given.map(()=>({rev:false,f:1})); conf=cur.given.map(()=>null); open=-1; summed=false; draw(); }
   function draw(){ const uniq=mode==="easy"?H.unique(cur.target,cur.given):null, man=cur.given.map((e,i)=>H.apply(e,ops[i]));
     const chg=i=>ops[i].rev||ops[i].f!==1, sig=i=>(ops[i].rev?"r":"")+ops[i].f;
@@ -11784,31 +10979,32 @@ T.HessGame=function(host){ let mode="easy", cur=null, ops=[], open=-1, summed=fa
     box.innerHTML=`<div class="hs-row"><div class="hs-step"><span><u>Step 4</u>: Add and cancel</span></div><div class="hs-mid"><div class="hs-eq">${sideH(S.R,uniq,S.both)} → ${sideH(S.P,uniq,S.both)}</div><div class="hs-eq hs-net">${sideH(S.nR,uniq)} → ${sideH(S.nP,uniq)}</div></div><div class="hs-dh"></div></div>`;
     H.fit(g.stage);
     if(!ok){ g.lose(); const miss=[]; cur.target.R.concat(cur.target.P).forEach(s=>{ const inR=cur.target.R.includes(s), side=inR?S.nR:S.nP, f=side.find(x=>key(x)===key(s)); if(!f||Math.abs(f[0]-s[0])>1e-9) miss.push(`${fr(s[0])||1} ${T.f(s[1])}(${s[2]}) on the ${inR?"reactant":"product"} side`); });
-      g.msg(`The sum does not match the target equation yet. The target needs ${miss.length?miss.join(", "):"no extra species"}. Change the equations and add again.`,"bad"); return; }
+      HH.miss("sum",`The sum does not match the target equation yet. The target needs ${miss.length?miss.join(", "):"no extra species"}. Change the equations and add again.`,{setup:cur.right? "the target is made from "+cur.right.map((o,k)=>H.opLabel(cur.given[k].L,o)).join(", ") : "",fill:cur.right? ()=>{ ops=cur.right.map(x=>({...x})); draw(); add(); } : null}); return; }
     summed=true; open=-1; draw(); g.stage.querySelector('[data-r="sum"]').innerHTML=box.innerHTML; if(mode==="hard") newDH(man,S); else step5(man,S); }
   /* Hard: type the new ΔH of each changed equation, checked one at a time, before the final sum */
   function newDH(man,S){ const idxs=cur.given.map((e,i)=>i).filter(i=>ops[i].rev||ops[i].f!==1); if(!idxs.length){ step5(man,S); return; }
     const row=A.h("div",{class:"hs-row hs-ndrow"}); row.innerHTML=`<div class="hs-step"><span><u>Step 5</u>: New ΔH of each changed equation</span></div><div class="hs-mid">${idxs.map(i=>`<div class="hs-newdh" data-nd="${i}"><span><b style="color:${LC[i]}">${H.opLabel(cur.given[i].L,ops[i])}</b> <span class="hs-orig">(original ΔH = ${kJ(cur.given[i].dH)})</span></span><span class="mth">ΔH =</span><input class="inp" style="width:120px" aria-label="new delta H for equation ${cur.given[i].L}"><b>kJ</b><button type="button" class="btn sm">Check</button></div>`).join("")}</div><div class="hs-dh"></div>`;
     g.stage.querySelector('[data-r="sum"]').appendChild(row); H.fit(g.stage); const ok={};
     A.$$("[data-nd]",row).forEach(r=>{ const i=+r.dataset.nd, inp=r.querySelector("input"), b=r.querySelector("button"), go=()=>{ if(ok[i]) return; const p=A.parseTyped(inp.value.replace(/−/g,"-")); if(!p){ g.msg("Type a number, with a negative sign if ΔH is negative.","warn"); return; }
-        const good=Math.abs(p.v-man[i].dH)<=.15; A.markBox(inp,good); if(!good){ g.lose(); g.msg(Math.abs(p.v+man[i].dH)<=.15?"Check the sign: reversing an equation flips the sign of ΔH.":"Start from the original ΔH. Flip its sign if you reversed the equation, and multiply or divide it by the same factor as the equation.","bad"); return; }
+        const good=((v,w)=>Math.abs(v-w)<=.15||(Math.abs(v-w)<=Math.abs(w)*.005&&Math.sign(v)===Math.sign(w)))(p.v,man[i].dH); A.markBox(inp,good); if(!good){ g.lose(); HH.miss("nd"+i,Math.abs(p.v+man[i].dH)<=.15?"Check the sign: reversing an equation flips the sign of ΔH.":"Start from the original ΔH. Flip its sign if you reversed the equation, and multiply or divide it by the same factor as the equation.",{setup:`new ΔH = ${ops[i].rev?"−":""}(${kJ(cur.given[i].dH)}) × ${ops[i].f}`,fill:()=>{ inp.value=String(+man[i].dH.toFixed(2)); go(); }}); return; }
         ok[i]=1; inp.disabled=true; b.disabled=true; { const c=g.stage.querySelector(`.hs-gq[data-i="${i}"] .hs-gdh`); if(c) c.innerHTML=`<span class="hs-orig">original ΔH = ${kJ(cur.given[i].dH)}</span><span>new ΔH = ${kJ(man[i].dH)} ✔</span>`; } g.msg("✔ That is the new ΔH for "+H.opLabel(cur.given[i].L,ops[i])+".","good"); if(idxs.every(k=>ok[k])) step5(man,S,6); };
       b.addEventListener("click",go); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); }); }
   /* the operations that make the given equations add up to the target (used to show Medium's new ΔH) */
-  host._hg={cur:()=>cur};
+  host._hg={cur:()=>cur,help:()=>HH,ops:()=>ops};
   function solveOps(c){ const OPS=[]; [false,true].forEach(rev=>[.5,1,2,3,4].forEach(f=>OPS.push({rev,f}))); const n=c.given.length; const idx=Array(n).fill(0);
     for(;;){ const o=idx.map(k=>OPS[k]); const man=c.given.map((e,i)=>H.apply(e,o[i])), Sm=H.sumFor(man,c.target); if(H.same({R:Sm.nR,P:Sm.nP},c.target)) return o.map(x=>({...x}));
       let k=0; while(k<n&&++idx[k]===OPS.length){ idx[k]=0; k++; } if(k===n) return null; } }
   function step5(man,S,num=5){ const box=A.h("div",{class:"hs-row"}); const total=S.dH;
     box.innerHTML=`<div class="hs-step"><span><u>Step ${num}</u>: Add the enthalpies</span></div><div class="hs-mid" data-r="in"></div><div class="hs-dh"></div>`; g.stage.querySelector('[data-r="sum"]').appendChild(box);
-    const done=()=>{ g.win(); g.msg(`✔ ΔH = ${man.map((m,i)=>i?`(${kJ(m.dH)})`:kJ(m.dH)).join(" + ")} = <b>${kJ(total)}</b>. ${total<0?"Negative ΔH: the target reaction is exothermic.":"Positive ΔH: the target reaction is endothermic."}`,"good"); };
+    const done=()=>{ HH.win(); g.msg(`✔ ΔH = ${man.map((m,i)=>i?`(${kJ(m.dH)})`:kJ(m.dH)).join(" + ")} = <b>${kJ(total)}</b>. ${total<0?"Negative ΔH: the target reaction is exothermic.":"Positive ΔH: the target reaction is endothermic."}`,"good"); HH.done(); };
+    const SU=`ΔH = ${man.map((m,i)=>i?`(${kJ(m.dH)})`:kJ(m.dH)).join(" + ")}: the new ΔH values of the changed equations`;
     const inp=box.querySelector('[data-r="in"]'); H.fit(g.stage);
     if(mode==="easy"){ const raw=cur.given.reduce((a,e)=>a+e.dH,0); let opts=[total,-total,raw,total*2].map(v=>+v.toFixed(1)); opts=[...new Set(opts)]; if(opts.length<4) opts.push(+(total+100).toFixed(1));
       inp.innerHTML=`<div class="controls">${A.shuffle(opts.slice(0,4)).map(v=>`<button type="button" class="btn ghost" data-v="${v}">ΔH = ${kJ(v)}</button>`).join("")}</div>`;
-      A.$$("button",inp).forEach(b=>b.addEventListener("click",()=>{ const ok=Math.abs(+b.dataset.v-total)<.05; A.markBox(b,ok); if(!ok){ g.lose(); g.msg("Add the ΔH values of the equations as you changed them (Step 3), not the original values.","bad"); return; } A.$$("button",inp).forEach(x=>x.disabled=true); done(); })); }
+      A.$$("button",inp).forEach(b=>b.addEventListener("click",()=>{ const ok=Math.abs(+b.dataset.v-total)<.05; A.markBox(b,ok); if(!ok){ g.lose(); b.disabled=true; HH.miss("tot","Add the ΔH values of the equations as you changed them (Step 3), not the original values.",{setup:SU,fill:()=>{ const rb=A.$$("button",inp).find(x=>Math.abs(+x.dataset.v-total)<.05); rb&&rb.click(); }}); return; } A.$$("button",inp).forEach(x=>x.disabled=true); done(); })); }
     else { inp.innerHTML=`<div class="controls"><span class="mth">ΔH =</span><input class="inp" style="width:130px" aria-label="Delta H of the target equation"><b>kJ</b><button class="btn sm" type="button">Check</button></div>`;
-      const box2=inp.querySelector("input"), go=()=>{ const p=A.parseTyped(box2.value.replace(/−/g,"-")); if(!p){ g.msg("Type a number, with a negative sign if ΔH is negative.","warn"); return; } const ok=Math.abs(p.v-total)<=.15; A.markBox(box2,ok);
-        if(!ok){ g.lose(); g.msg(Math.abs(p.v+total)<=.15?"Check the sign.":"Find the new ΔH of each equation you changed: flip the sign if you reversed it, and multiply or divide by the same factor. Then add them.","bad"); return; } box2.disabled=true; done(); };
+      const box2=inp.querySelector("input"), go=()=>{ const p=A.parseTyped(box2.value.replace(/−/g,"-")); if(!p){ g.msg("Type a number, with a negative sign if ΔH is negative.","warn"); return; } const ok=((v,w)=>Math.abs(v-w)<=.15||(Math.abs(v-w)<=Math.abs(w)*.005&&Math.sign(v)===Math.sign(w)))(p.v,total); A.markBox(box2,ok);
+        if(!ok){ g.lose(); HH.miss("tot",Math.abs(p.v+total)<=.15?"Check the sign.":"Find the new ΔH of each equation you changed: flip the sign if you reversed it, and multiply or divide by the same factor. Then add them.",{setup:SU,fill:()=>{ box2.value=String(+total.toFixed(2)); go(); }}); return; } box2.disabled=true; done(); };
       inp.querySelector("button").addEventListener("click",go); box2.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); } }
   next(); };
 })();
@@ -12009,7 +11205,7 @@ G.LawSim=function(host,o={}){ const law=o.law||"boyle", CW=420, CH=420, cx=120, 
         ${ist.length&&ist.length<3?`<p class="muted">Change at least one condition, then save state ${ist.length+1} of 3.</p>`:""}
         <p class="g8-inv-fb" aria-live="polite">${nR>=3?`✔ <b>All three states give the same value, about 8.31 L·kPa/(mol·K).</b> No matter how much gas there is or what its conditions are, ${Fq("PV","nT")} is the same for an ideal gas. This constant is the ideal gas constant, R. In atmospheres, R = 0.0821 L·atm/(mol·K).`:""}</p></div>`;
       A.$$("[data-ci]",gr).forEach(bt=>{ const i=+bt.dataset.ci, inp=gr.querySelector(`.g8-cin[data-i="${i}"]`), r=ist[i], fb=gr.querySelector(".g8-inv-fb"), want=r.P*r.V/(r.n*r.T);
-        const go=()=>{ const res=A.numCheck(inp.value,want,{tol:.015,sf:3}); A.markBox(inp,res===true); if(res!==true){ fb.className="g8-inv-fb bad"; fb.innerHTML= typeof res==="string"? res : "✘ Multiply the pressure by the volume. Then divide by the moles times the Kelvin temperature."; return; } r.R=want; graph(); };
+        const go=()=>{ const res=A.numCheck(inp.value,want,{tol:.02,sf:3}); A.markBox(inp,res===true); if(res!==true){ fb.className="g8-inv-fb bad"; fb.innerHTML= typeof res==="string"? res : "✘ Multiply the pressure by the volume. Then divide by the moles times the Kelvin temperature."; return; } r.R=want; graph(); };
         bt.addEventListener("click",go); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); });
       return; }
     else { const F=(a,b)=>`<span class="cx-frac"><span>${a}</span><span>${b}</span></span>`, s2s=rec.filter(r=>r.lab!=="State 1"), last=s2s.slice(-1)[0];
@@ -12094,26 +11290,7 @@ G.LawSim=function(host,o={}){ const law=o.law||"boyle", CW=420, CH=420, cx=120, 
 
 /* ---------- barometer: air pressure holds up a column of mercury ---------- */
 G.PLACES=[ {k:"sea",name:"Sea level (Long Island, NY)",h:0},{k:"den",name:"Denver, Colorado (1,609 m)",h:1609},{k:"mex",name:"Mexico City (2,240 m)",h:2240},{k:"ev",name:"Summit of Mount Everest (8,849 m)",h:8849},{k:"wil",name:"Eye of Hurricane Wilma, 2005 (sea level)",P:88.2} ];
-G.Barometer=function(host){ let cur=G.PLACES[0];
-  host.innerHTML=`<div class="lab-b"><p class="how">Choose a place. Air pressure pushes down on the open dish of mercury and holds up the column in the sealed tube. The height of the column measures the air pressure.</p>
-    <div class="g8-chips" role="group" aria-label="Place">${G.PLACES.map((p,i)=>`<button type="button" class="chip-b" data-k="${p.k}" aria-pressed="${i?"false":"true"}">${p.name}</button>`).join("")}</div>
-    <div class="g8-row"><div class="t7-svg g8-art" data-r="art"></div><div class="g8-side"><div class="g8-read g8-read3" data-r="read"></div><div class="t7-card" data-r="info"></div></div></div></div>`;
-  function draw(){ const P=cur.P||G.airP(cur.h), mm=P/101.325*760, sc=.38, base=430, y0=base-36, colTop=y0-mm*sc;
-    let s=`<rect x="30" y="${y0}" width="300" height="50" rx="6" fill="#fff" stroke="${INK}" stroke-width="2.5"/><rect x="34" y="${y0+8}" width="292" height="38" fill="#aeb5bb"/>`;
-    s+=`<rect x="160" y="40" width="40" height="${y0+30-40}" fill="#fff" stroke="${INK}" stroke-width="2.5"/><rect x="164" y="${colTop}" width="32" height="${y0+28-colTop}" fill="#aeb5bb"/>`;
-    s+=`<path d="M156 ${(40+colTop)/2}H118" stroke="${INK}" stroke-width="1.3"/>`+T.t(114,(40+colTop)/2+4,"vacuum",{fs:12,c:GRAY,a:"end"});
-    for(let v=0;v<=800;v+=100){ const y=y0-v*sc; s+=`<line x1="200" y1="${y}" x2="210" y2="${y}" stroke="${INK}" stroke-width="1.5"/>`+T.t(214,y+4,String(v),{fs:11,w:600,c:GRAY,a:"start"}); }
-    s+=T.t(214,y0-800*sc-14,"mm",{fs:11,c:GRAY,a:"start"});
-    s+=`<path d="M120 ${colTop}H200" stroke="${RED}" stroke-width="2.5" stroke-dasharray="5 4"/>`+T.t(116,colTop+5,`${Math.round(mm)} mm`,{fs:15,c:RED,a:"end"});
-    const k=Math.max(1,Math.round(P/101.325*4)); for(let i=0;i<k;i++){ const xl=40+i*20, xr=320-i*20; s+=T.arrow(xl,y0-60,xl,y0-6,BLUE,3,10)+T.arrow(xr,y0-60,xr,y0-6,BLUE,3,10); }
-    s+=T.t(70,y0-70,"air pressure",{fs:12,c:BLUE})+T.t(290,y0-70,"air pressure",{fs:12,c:BLUE})+T.t(180,y0+68,"dish of mercury",{fs:12,c:GRAY});
-    host.querySelector('[data-r="art"]').innerHTML=T.svg(360,470,s,`A mercury barometer at ${cur.name}: the column is ${Math.round(mm)} mm tall`);
-    host.querySelector('[data-r="read"]').innerHTML=`<div><small>atm</small><b>${fx(P/101.325,3)}</b></div><div><small>kPa</small><b>${fx(P,1)}</b></div><div><small>mmHg</small><b>${Math.round(mm)}</b></div>`;
-    host.querySelector('[data-r="info"]').innerHTML= cur.k==="sea"? "<b>Standard pressure</b><span>At sea level the air holds up a column of mercury 760 mm tall: 1 atm = 101.3 kPa = 760 mmHg.</span>"
-      : cur.k==="wil"? "<b>A record low at sea level</b><span>The eye of Hurricane Wilma (2005) had the lowest air pressure ever measured in an Atlantic hurricane, 88.2 kPa. Low pressure at the center of a storm draws in the surrounding air.</span>"
-      : `<b>Less air above, less pressure</b><span>At ${cur.h.toLocaleString("en-US")} m there is less air above the barometer pushing down, so the column of mercury is shorter.</span>`; }
-  A.$$("[data-k]",host).forEach(b=>b.addEventListener("click",()=>{ cur=G.PLACES.find(p=>p.k===b.dataset.k); A.$$("[data-k]",host).forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false")); draw(); }));
-  draw(); };
+/* G.Barometer: old version removed (p25) */
 })();
 
 /* Unit 8: Gas Laws (part 2). Kinetic molecular theory, vapor pressure, Dalton and Graham simulations, and figures. */
@@ -12434,130 +11611,7 @@ G.markUnknown=(ctx,unk)=>{ const q=Math.max(ctx.lastIndexOf(". ",ctx.lastIndexOf
 /* ---------- the gas law game: the steps from the notes ----------
    individual law pages (o.only): given → kelvin → write the law → substitute and solve → units
    combined page: given → kelvin → write the combined gas law → cancel what is held constant → substitute and solve → units */
-G.GasLawGame=function(host,o={}){ let mode=o.mode||"easy", Pb=null, dd=null, cancel={P:0,V:0,T:0}, done={}, numOK=false;
-  const ONLY=o.only||null, LAWV={boyle:["P","V"],charles:["V","T"],gay:["P","T"]};
-  const LAWNM={boyle:"Boyle’s law",charles:"Charles’s law",gay:"Gay-Lussac’s law",combined:"the combined gas law"};
-  const v_=(v,i)=>`<i>${v}</i>${sub(i)}`, fr=(a,b)=>`<span class="cx-frac"><span>${a}</span><span>${b}</span></span>`;
-  const EQH={boyle:`<span>${v_("P",1)}${v_("V",1)}</span><b class="cx-op">=</b><span>${v_("P",2)}${v_("V",2)}</span>`,
-    charles:`${fr(v_("V",1),v_("T",1))}<b class="cx-op">=</b>${fr(v_("V",2),v_("T",2))}`,
-    gay:`${fr(v_("P",1),v_("T",1))}<b class="cx-op">=</b>${fr(v_("P",2),v_("T",2))}`,
-    combined:`${fr(v_("P",1)+v_("V",1),v_("T",1))}<b class="cx-op">=</b>${fr(v_("P",2)+v_("V",2),v_("T",2))}`};
-  const g=A.Game(host,{how: ONLY? `Solve each problem with ${LAWNM[ONLY]}, using the steps from the notes. Easy: drag the values from the problem into the table; the substitution is done for you. Medium: also drag each value from your table into its place in the equation${ONLY==='boyle'?'':', and temperatures are often in degrees Celsius'}. Hard: type every value and unit, in the table and in the equation.`
-    : "Solve each problem with the combined gas law, using the steps from the notes. Easy: drag the values from the problem into the table; the variable held constant is named for you and the substitution is done for you. Medium: decide which variable is held constant and drag each value into its place in the equation. Hard: type every value and unit, in the table and in the equation."});
-  g.seg("Level",[["easy","Easy"],["med","Medium"],["hard","Hard"]],mode,v=>{ mode=v; next(); });
-  if(!ONLY) g.seg("Law",[["any","Any"],["boyle","Boyle"],["charles","Charles"],["gay","Gay-Lussac"],["combined","Combined"]],"any",v=>{ o.law=v==="any"?null:v; next(); });
-  g.button("New problem",()=>next(),"ghost");
-  const VARS=ONLY? LAWV[ONLY] : ["P","V","T"], KEYS=VARS.flatMap(v=>[v+"1",v+"2"]), lab=k=>`<span class="mth">${k[0]}${sub(k[1])}</span>`;
-  /* the step numbers, from the notes */
-  const N=ONLY? {giv:1,kel:2,law:3,sol:4,unit:5} : {giv:1,kel:2,can:3,sol:4,unit:5};
-  let conv={}, ds=null;
-  function slot(k){ return mode==="hard"? `<span class="g8-ty" data-s="${k}"><input class="ty-n" data-sup="1" placeholder="number" autocomplete="off" aria-label="${lab(k).replace(/<[^>]+>/g,"")} number"><input class="ty-u" data-unit="1" placeholder="unit" autocomplete="off" aria-label="${k} unit"></span>` : `<span class="da-slot g8-slot" data-s="${k}"></span>`; }
-  const step=(r,title,body,locked=true)=>`<div class="da-step${locked?" locked":""}" data-r="${r}"><h4>Step ${N[r]}: ${title}</h4>${body}</div>`;
-  const chk=(r,t)=>`<div class="controls" style="justify-content:flex-end"><button class="btn sm" type="button" data-r="c-${r}">${t||`Check Step ${N[r]}`}</button></div>`;
-  const UNITS=["kPa","atm","mmHg","L","mL","K","°C"];
-  function next(){ g.fresh(); g.msg(""); cancel={P:0,V:0,T:0}; done={}; numOK=false; conv={}; ds=null; Pb=G.gasProblem(mode,ONLY||o.law);
-    const text=Pb.text.replace(/<v k="(\w+)">(.*?)<\/v>/g,(_,k,t)=>`<span class="t7-val" data-k="${k}">${t}</span>`);
-    const lawChoices=ONLY? ["boyle","charles","gay"] : ["boyle","charles","gay","combined"];
-    g.stage.innerHTML=`<div class="t7-prob">${text}</div>`+
-     step("giv","List the given variables and the unknown",`<p class="muted g8-tip">${mode==="hard"?"Type each value and its unit. Type ? for the unknown. Leave a box empty if the problem does not give that value.":"Drag each highlighted value from the problem into the table. Then drag the highlighted unknown (what the question asks you to find) into its box. Leave a box empty if the problem does not give that value."}</p>
-       <table class="g8-giv"><tr><th></th><th>Initial (1)</th><th>Final (2)</th></tr>${VARS.map(v=>`<tr><th>${NAME[v][0].toUpperCase()+NAME[v].slice(1)}</th><td>${lab(v+"1")} = ${slot(v+"1")}</td><td>${lab(v+"2")} = ${slot(v+"2")}</td></tr>`).join("")}</table>
-       ${mode!=="hard"?`<div class="dd-pool" data-r="pool"></div>`:`<p class="muted g8-tip">Units: kPa, atm, mmHg, L, mL, K, °C (type <b>deg</b> to get °).</p>`}`+chk("giv"),false)+
-     step("kel",ONLY==="boyle"?"If necessary, convert the pressures to the same unit":"If necessary, convert all temperatures to kelvin",`<div data-r="units"></div>`)+
-     (!ONLY?"":step("law","Write down the gas law",`<p class="muted g8-tip">${ONLY?`Which gas law relates the ${VARS.map(v=>NAME[v]).join(" and ")} of a gas?`:"Choose the combined gas law."}</p><div class="g8-lawch">${lawChoices.map(l=>`<button type="button" class="btn ghost g8-lawb" data-law="${l}"><span class="g8-eq">${EQH[l]}</span></button>`).join("")}</div>`))+
-     (ONLY?"":step("can","Write down the combined gas law, then cancel any variable held constant",`<p class="muted g8-tip">${mode==="easy"&&Pb.cons?`The ${NAME[Pb.cons]} is held constant. `:""}Click a variable to cancel it from both sides if it is held constant. If nothing is held constant, cancel nothing.</p><div class="g8-cgl" data-r="cgl"></div>`+chk("can")))+
-     step("sol","Substitute and solve for the unknown",`<div class="g8-subst mth" data-r="sub"></div><div class="controls" data-r="subc" hidden style="justify-content:flex-end"><button class="btn sm" type="button" data-r="c-sub">Check setup</button></div><div class="controls" data-r="ansrow"><b class="t7-line">${lab(Pb.unk)} =</b><input class="inp" data-r="ans" data-sup="1" inputmode="decimal" style="width:140px" aria-label="answer"><button class="btn sm" type="button" data-r="go">Check Step ${N.sol}</button></div>`)+
-     step("unit","Write the final answer with units",`<div class="controls"><b class="t7-line" data-r="final">${lab(Pb.unk)} = ?</b>${mode==="hard"?`<input class="inp" data-r="uin" data-unit="1" placeholder="unit" style="width:90px" aria-label="unit">`+`<button class="btn sm" type="button" data-r="c-unit">Check Step ${N.unit}</button>`:UNITS.map(u=>`<button type="button" class="btn ghost sm g8-ub" data-ub="${u}">${u}</button>`).join("")}</div>`);
-    if(mode!=="hard"){ const cards=Object.entries(Pb.g).filter(([k])=>KEYS.includes(k)&&!(Pb.g.stp&&(k==="P1"||k==="T1"))).map(([k,q])=>({id:k,html:fmtQ(q)})); if(Pb.g.stp) cards.push({id:"P1",html:"101.3 kPa (STP)"},{id:"T1",html:"273 K (STP)"}); cards.push({id:"unk",html:"?"});
-      const srcEls=A.$$(".t7-prob .t7-val",g.stage).filter(el=>cards.some(c=>c.id===el.dataset.k)&&!(Pb.g.stp&&(el.dataset.k==="P1"||el.dataset.k==="T1")));
-      dd=A.TextDrag({root:g.root,pool:g.stage.querySelector('[data-r="pool"]'),targets:A.$$(".g8-slot",g.stage).map(el=>({el,id:el.dataset.s})),
-        sources:srcEls.map(el=>({id:el.dataset.k,el,html:el.dataset.k==="unk"?"?":fmtQ(Pb.g[el.dataset.k])})),extras:cards.filter(c=>!srcEls.some(el=>el.dataset.k===c.id)),onChange:()=>{}}); }
-    else dd=null;
-    if(!ONLY) drawCGL(); const q=s=>g.stage.querySelector(s);
-    q('[data-r="c-giv"]').addEventListener("click",checkGiv);
-    A.$$(".g8-lawb",g.stage).forEach(b=>b.addEventListener("click",()=>pickLaw(b)));
-    if(!ONLY) q('[data-r="c-can"]').addEventListener("click",checkCan);
-    q('[data-r="c-sub"]').addEventListener("click",()=>{ if(checkSub()){ q('[data-r="ansrow"]').hidden=false; q('[data-r="c-sub"]').disabled=true; g.msg(`✔ Every value is in the right place. Now solve for ${lab(Pb.unk)}.`,"good"); q('[data-r="ans"]').focus(); } });
-    q('[data-r="go"]').addEventListener("click",go); q('[data-r="ans"]').addEventListener("keydown",e=>{ if(e.key==="Enter") go(); });
-    A.$$(".g8-ub",g.stage).forEach(b=>b.addEventListener("click",()=>checkUnit(b.dataset.ub,b)));
-    if(mode==="hard"){ const ui=q('[data-r="uin"]'); q('[data-r="c-unit"]').addEventListener("click",()=>checkUnit(ui.value,ui)); ui.addEventListener("keydown",e=>{ if(e.key==="Enter") checkUnit(ui.value,ui); }); } }
-  const open=r=>{ const el=g.stage.querySelector(`[data-r="${r}"]`); el.classList.remove("locked"); };
-  /* the combined gas law with clickable variables */
-  function drawCGL(){ const t=(v,i)=>`<button type="button" class="g8-var${cancel[v]?" x":""}" data-v="${v}">${v}${sub(i)}</button>`;
-    const side=i=>`<span class="cx-frac"><span>${t("P",i)}${t("V",i)}</span><span>${t("T",i)}</span></span>`;
-    const el=g.stage.querySelector('[data-r="cgl"]'); el.innerHTML=`<div class="g8-eq">${side(1)}<b class="cx-op">=</b>${side(2)}</div>`;
-    if(!done.can) A.$$(".g8-var",el).forEach(b=>b.addEventListener("click",()=>{ if(!done.law) return; const v=b.dataset.v; cancel[v]=cancel[v]?0:1; drawCGL(); })); }
-  function read(k){ if(mode!=="hard"){ const pl=dd.placement(); const id=Object.keys(pl).find(i=>pl[i]===k); return id? (id==="unk"? "?" : id) : null; }
-    const sl=g.stage.querySelector(`.g8-ty[data-s="${k}"]`), n=sl.querySelector(".ty-n").value.trim(), u=sl.querySelector(".ty-u").value.trim(); if(!n&&!u) return null; if(n==="?") return "?"; const p=A.parseTyped(n); return {v:p?p.v:NaN,u:normU(u)}; }
-  function checkGiv(){ let bad=null; const mark=(k,ok)=>{ const el=g.stage.querySelector(`[data-s="${k}"]`); el.classList.toggle("good",ok); el.classList.toggle("bad",!ok); };
-    KEYS.forEach(k=>{ const r=read(k), want=Pb.unk===k? "?" : Pb.g[k]||null; let ok;
-      if(mode!=="hard") ok= want==="?"? r==="?" : want? r===k : r===null;
-      else { const asK= want&&want!=="?"&&k[0]==="T"&&want[1]==="°C"&&r&&r!=="?"&&r.u==="K"&&[want[0]+273,want[0]+273.15].some(w=>Math.abs(r.v-w)<=.2);
-        if(asK) conv[k]=r.v; else delete conv[k];
-        ok= want==="?"? r==="?" : want? (asK || (r&&r!=="?"&&Math.abs(r.v-want[0])<=(k[0]==="T"?.2:Math.max(1e-6,Math.abs(want[0])*6e-4))&&r.u===normU(want[1]))) : r===null; }
-      mark(k,ok); if(!ok&&!bad) bad= want==="?"? `${lab(k)} is the unknown. Drag the word in the question that names it into this box.` : want? (mode==="hard"&&r&&r!=="?"&&Math.abs(r.v-want[0])<1e-6*Math.max(1,Math.abs(want[0]))? `Check the unit for ${lab(k)}.` : `Check ${lab(k)}: find the ${k[1]==="1"?"starting":"final"} ${NAME[k[0]]} in the problem.`) : `The problem does not give ${lab(k)}, so leave that box empty.`; });
-    if(bad){ g.lose(); g.msg(bad,"bad"); return; }
-    done.giv=true; if(dd){ dd.mark(()=>true); dd.lock&&dd.lock(); } A.$$(".g8-ty input",g.stage).forEach(i=>i.disabled=true); g.stage.querySelector('[data-r="c-giv"]').disabled=true;
-    g.msg(`✔ The given variables and the unknown are correct. Now check the ${ONLY==="boyle"?"pressure units":"temperatures"} (Step ${N.kel}).`,"good"); units(); }
-  /* step 2: temperatures to kelvin (and both pressures in the same unit) */
-  let need=[];
-  function units(){ need=[]; open("kel"); const el=g.stage.querySelector('[data-r="units"]');
-    ["T1","T2"].forEach(k=>{ const q=Pb.g[k]; if(q&&q[1]==="°C"&&conv[k]==null) need.push({k,from:q,to:"K",ans:[q[0]+273,q[0]+273.15],eq:`${lab(k)} = ${q[0]} °C + 273 =`}); });
-    if(Pb.g.P1&&Pb.g.P2&&Pb.g.P1[1]!==Pb.g.P2[1]){ const q=Pb.g.P1; need.push({k:"P1",from:q,to:Pb.g.P2[1],ans:[q[1]==="atm"?q[0]*101.3:q[0]/101.3],eq:`${lab("P1")} = ${fmtQ(q)} × (${q[1]==="atm"?"101.3 kPa ÷ 1 atm":"1 atm ÷ 101.3 kPa"}) =`}); }
-    const anyT=Pb.g.T1||Pb.g.T2;
-    if(!need.length){ el.innerHTML=`<p class="g8-ok">✔ ${Object.keys(conv).length? "You already converted the temperatures to kelvin in Step 1, so this step is done." : !anyT? (ONLY==="boyle"?"Boyle’s law has no temperatures, so there is nothing to convert.":"No temperatures are given, so there is nothing to convert.") : "The temperatures are already in kelvin."}${Pb.g.P1&&Pb.g.P2?" Both pressures use the same unit.":""}</p>`; lawStep(); return; }
-    el.innerHTML=`<p class="muted g8-tip">${need.some(n=>n.to==="K")?"Gas law calculations need temperatures in kelvin: K = °C + 273. ":""}${need.some(n=>n.to!=="K")?"Both pressures must have the same unit: 1 atm = 101.3 kPa.":""}</p>`+need.map((n,i)=>`<div class="g8-conv"><span class="mth">${n.eq}</span><input class="inp" data-u="${i}" data-sup="1" inputmode="decimal" style="width:120px" aria-label="converted value"><b>${n.to}</b></div>`).join("")+chk("kel");
-    el.querySelector('[data-r="c-kel"]').addEventListener("click",()=>{ let ok=true; need.forEach((n,i)=>{ const inp=el.querySelector(`[data-u="${i}"]`), p=A.parseTyped(inp.value), good=p&&n.ans.some(a=>Math.abs(p.v-a)<=Math.max(.6,Math.abs(a)*.006)); A.markBox(inp,good); if(good) n.val=p.v; else ok=false; });
-      if(!ok){ g.lose(); g.msg(need.some(n=>n.to==="K")?"Add 273 to a Celsius temperature to get kelvin.":"Multiply atmospheres by 101.3 to get kilopascals.","bad"); return; }
-      el.querySelector('[data-r="c-kel"]').disabled=true; A.$$("input",el).forEach(i=>i.disabled=true); g.msg(ONLY?`✔ The units are ready. Now write down the gas law (Step ${N.law}).`:`✔ The units are ready.`,"good"); lawStep(); }); }
-  function lawStep(){ done.kel=true; if(!ONLY){ done.law=true; open("can"); g.msg(`✔ Write down the combined gas law, then cancel any variable held constant (Step ${N.can}).`,"good"); return; } open("law"); }
-  function pickLaw(b){ if(!done.kel||done.law) return; const want=ONLY||"combined", l=b.dataset.law;
-    if(l!==want){ g.lose(); b.classList.add("bad"); setTimeout(()=>b.classList.remove("bad"),700);
-      g.msg(ONLY? `That is ${LAWNM[l]}. This problem changes the ${VARS.map(v=>NAME[v]).join(" and ")}, and ${NAME[Pb.cons]} is held constant.` : "That law is a special case. Start with the combined gas law, then cancel what is held constant.","bad"); return; }
-    done.law=true; A.$$(".g8-lawb",g.stage).forEach(x=>{ x.disabled=true; x.classList.toggle("on",x===b); if(x!==b) x.style.display="none"; });
-    if(ONLY){ g.msg(`✔ ${LAWNM[ONLY][0].toUpperCase()+LAWNM[ONLY].slice(1)}. Substitute the values and solve (Step ${N.sol}).`,"good"); subst(); }
-    else { open("can"); g.msg(`✔ Now cancel any variable that is held constant (Step ${N.can}).`,"good"); } }
-  function checkCan(){ if(!done.law) return; const want=Pb.cons, chosen=Object.keys(cancel).filter(v=>cancel[v]);
-    if(chosen.length>1||(chosen[0]||null)!==want){ g.lose(); g.msg(chosen.length>1? "Only one variable can be held constant in these problems." : want? (chosen.length? `The ${NAME[chosen[0]]} is not held constant: the problem gives two different values for it.` : `One variable is held constant in this problem. Which one does the problem say stays the same (or is not given)?`) : "Nothing is held constant here: the problem gives starting and final values for all three variables, so cancel nothing.","bad"); return; }
-    done.can=true; drawCGL(); g.stage.querySelector('[data-r="c-can"]').disabled=true;
-    const nm=want==="T"?"Boyle’s law: P<sub>1</sub>V<sub>1</sub> = P<sub>2</sub>V<sub>2</sub>":want==="P"?"Charles’s law: V<sub>1</sub>/T<sub>1</sub> = V<sub>2</sub>/T<sub>2</sub>":want==="V"?"Gay-Lussac’s law: P<sub>1</sub>/T<sub>1</sub> = P<sub>2</sub>/T<sub>2</sub>":"the combined gas law: P<sub>1</sub>V<sub>1</sub>/T<sub>1</sub> = P<sub>2</sub>V<sub>2</sub>/T<sub>2</sub>";
-    g.msg(`✔ ${want?`${NAME[want][0].toUpperCase()+NAME[want].slice(1)} cancels, leaving `:"Nothing cancels: use "}${nm}.`,"good"); subst(); }
-  let subOK=true;
-  /* Hard: students substitute the values into the law themselves (a box for each value); Easy/Medium: the substitution is shown */
-  const qOf=k=>{ if(conv[k]!=null) return [conv[k],"K"]; const n=need.find(x=>x.k===k); return n? [n.val??n.ans[0],n.to] : Pb.g[k]; };
-  function subst(){
-    subOK=mode==="easy";
-    const val=k=>{ if(k===Pb.unk) return `${lab(k)}`; const q=qOf(k); return mode==="hard"? `(<input class="inp g8-sb" data-k="${k}" data-sup="1" inputmode="decimal" aria-label="${k} value" placeholder="${k[0]}${"₀₁₂"[+k[1]]}"> <input class="inp g8-su" data-k="${k}" data-unit="1" placeholder="unit" aria-label="${k} unit">)` : mode==="med"? `<span class="g8-slot g8-ss" data-t="${k}"></span>` : `(${nice(q[0])} ${q[1]})`; };
-    const side=i=>{ const top=["P","V"].filter(v=>v!==Pb.cons).map(v=>val(v+i)).join(""), bot=Pb.cons!=="T"? val("T"+i) : ""; return bot? `<span class="cx-frac"><span>${top}</span><span>${bot}</span></span>` : `<span>${top}</span>`; };
-    g.stage.querySelector('[data-r="sub"]').innerHTML=`${mode==="hard"?`<p class="muted g8-tip">Type each value and its unit into its place in the equation, then press Check setup.</p>`:mode==="med"?`<p class="muted g8-tip">Drag each value from your table in Step ${N.giv}${need.length?` (or your converted value in Step ${N.kel})`:""} into its place in the equation, then press Check setup.</p>`:""}<div class="g8-eq">${side(1)}<b class="cx-op">=</b>${side(2)}</div>`;
-    const sq=s2=>g.stage.querySelector(s2); sq('[data-r="subc"]').hidden=mode==="easy"; sq('[data-r="ansrow"]').hidden=mode!=="easy";
-    if(mode==="med"){ const keys=A.$$(".g8-ss",g.stage).map(e=>e.dataset.t);
-      const srcs=KEYS.filter(k=>k!==Pb.unk&&Pb.g[k]&&!cancel[k[0]]&&!(Pb.cons===k[0])).map(k=>{ const ni=need.findIndex(x=>x.k===k); const el= ni>=0? g.stage.querySelector(`[data-r="units"] .g8-conv:nth-of-type(${ni+1})`)||g.stage.querySelector(`.g8-giv [data-s="${k}"]`) : g.stage.querySelector(`.g8-giv [data-s="${k}"]`); const q=qOf(k); return {id:k,el,html:`${nice(q[0])} ${q[1]}`}; }).filter(x=>x.el);
-      A.$$('[data-r="units"] .g8-conv',g.stage).forEach(c=>c.classList.add("g8-srcrow"));
-      ds=A.TextDrag({root:g.root,sources:srcs,targets:A.$$(".g8-ss",g.stage).map(el=>({el,id:el.dataset.t})),onChange:()=>{}}); }
-    open("sol"); A.fitMath&&A.fitMath(g.stage); }
-  function checkSub(){ let ok=true;
-    if(mode==="med"&&ds){ const pl=ds.placement(), at={}; Object.entries(pl).forEach(([id,sl])=>{ if(sl) at[sl]=ds.baseOf(id); }); const slots=A.$$(".g8-ss",g.stage).map(e=>e.dataset.t);
-      if(slots.some(k=>!at[k])){ g.msg("Drag a value into every box in the equation first.","warn"); return false; }
-      ds.mark((c,sl)=>ds.baseOf(c.id)===sl); A.$$(".g8-ss",g.stage).forEach(e=>{ const good=at[e.dataset.t]===e.dataset.t; e.classList.toggle("good",good); e.classList.toggle("bad",!good); if(!good) ok=false; });
-      if(!ok){ g.lose(); g.msg("Each box gets the value of the variable it replaces: the initial values on the left side and the final values on the right. Use the kelvin temperatures from Step "+N.kel+".","bad"); return false; }
-      ds.lock(); subOK=true; return true; }
-    A.$$(".g8-sb",g.stage).forEach(inp=>{ const k=inp.dataset.k, n=need.find(x=>x.k===k), q=qOf(k), want=[q[0]].concat(n?n.ans:[]), p=A.parseTyped(inp.value), good=!!p&&want.some(w=>Math.abs(p.v-w)<=Math.max(.6*(k[0]==="T"),Math.abs(w)*.006)); A.markBox(inp,good); if(!good) ok=false;
-      const ui=g.stage.querySelector(`.g8-su[data-k="${k}"]`); if(ui){ const gu=normU(ui.value)===normU(q[1]); A.markBox(ui,gu); if(!gu) ok=false; } });
-    if(!ok){ g.lose(); g.msg("Each box gets the value of the variable it replaces. Use the kelvin temperatures and matching pressure units from Step 2.","bad"); return false; }
-    A.$$(".g8-sb,.g8-su",g.stage).forEach(i=>i.disabled=true); subOK=true; return true; }
-  function go(){ if(numOK) return; if(!subOK){ g.msg("Press Check setup first.","warn"); return; } const inp=g.stage.querySelector('[data-r="ans"]'), p=A.parseTyped(inp.value); if(!p){ g.msg("Type your answer as a number.","warn"); return; }
-    const subs={}; A.$$(".g8-sb",g.stage).forEach(i=>{ const q=A.parseTyped(i.value); if(q) subs[i.dataset.k]=q.v; }); const needK=Object.keys(Pb.g).filter(kk=>/^[PVT][12]$/.test(kk)&&kk!==Pb.unk&&!(Pb.cons&&kk[0]===Pb.cons)), sv=kk=>(Pb.cons&&kk[0]===Pb.cons)||!(kk in subs)?1:subs[kk], Ls=sv("P1")*sv("V1")/sv("T1"), mine=Pb.unk==="T2"? sv("P2")*sv("V2")/Ls : Pb.unk==="P2"? Ls*sv("T2")/sv("V2") : Ls*sv("T2")/sv("P2"), wants=[Pb.ans,Pb.ans2].concat(needK.length&&needK.every(kk=>kk in subs)&&isFinite(mine)&&mine>0?[mine]:[]); const cr=A.CALC?A.CALC.check(inp.value,wants,{tol:.02,early:A.CALC.earlyGas(Pb)}):wants.some(a=>Math.abs(p.v-a)<=Math.abs(a)*.02); if(typeof cr==="string"){ g.msg(cr,"warn"); return; } const ok=cr===true; A.markBox(inp,ok);
-    if(!ok){ g.lose(); g.msg(`That value of ${lab(Pb.unk)} does not make the two sides of the equation equal. ${Pb.cons==="T"?`Divide both sides by everything multiplied by ${lab(Pb.unk)}.`:`Cross multiply, then divide both sides by everything multiplied by ${lab(Pb.unk)}.`}`,"bad"); return; }
-    numOK=true; inp.disabled=true; g.stage.querySelector('[data-r="go"]').disabled=true; open("unit");
-    g.stage.querySelector('[data-r="final"]').innerHTML=`${lab(Pb.unk)} = ${nice(Pb.ans)}`;
-    g.msg(`✔ ${lab(Pb.unk)} = ${nice(Pb.ans)}. Now give the answer its unit (Step ${N.unit}).`,"good"); }
-  function checkUnit(u,el){ if(!numOK||done.unit) return; const ok=normU(u)===normU(Pb.ansU);
-    if(el.classList.contains("g8-ub")){ el.classList.add(ok?"on":"bad"); if(!ok) setTimeout(()=>el.classList.remove("bad"),700); } else A.markBox(el,ok);
-    if(!ok){ g.lose(); g.msg(Pb.unk[0]==="T"?"Gas law temperatures are always in kelvin.":Pb.unk[0]==="P"?"The new pressure has the same unit as the other pressure in the problem.":"The new volume has the same unit as the starting volume.","bad"); return; }
-    done.unit=true; A.$$(".g8-ub",g.stage).forEach(x=>{ x.disabled=true; if(x!==el) x.style.display="none"; });
-    g.win(); g.msg(`✔ ${lab(Pb.unk)} = ${nice(Pb.ans)} ${Pb.ansU}. ${Pb.unk[0]==="V"? (Pb.ans>(Pb.g.V1||[0])[0]?"The volume increased.":"The volume decreased.") : Pb.unk[0]==="P"? (Pb.ans>((Pb.g.P1||[0])[1]===Pb.ansU?Pb.g.P1[0]:0)?"The pressure increased.":"The pressure decreased.") : Pb.ans>((Pb.g.T1||[0])[1]==="K"?Pb.g.T1[0]:(Pb.g.T1||[0])[0]+273)?"The temperature increased.":"The temperature decreased."}`,"good"); }
-  host._gas={P:()=>Pb};
-  next(); };
+/* G.GasLawGame: old version removed (p25) */
 
 /* ---------- the ideal gas law game (enrichment): PV = nRT ---------- */
 G.idealProblem=function(level){ const gas=A.pick([["He",4.00,"helium"],["Ne",20.18,"neon"],["N2",28.02,"nitrogen"],["O2",32.00,"oxygen"],["CO2",44.01,"carbon dioxide"],["Ar",39.95,"argon"]]);
@@ -12575,55 +11629,7 @@ G.idealProblem=function(level){ const gas=A.pick([["He",4.00,"helium"],["Ne",20.
   const ans={V:nv*R*Tv/Pq[0],P:nv*R*Tv/V,n:Pq[0]*V/(R*Tv),T:Pq[0]*V/(nv*R)}[unk];
   const ansU={V:"L",P:pu,n:"mol",T:"K"}[unk];
   return {gas,g,unk,text:G.markUnknown(text,unk==='V'?'V2':unk==='P'?'P2':unk==='T'?'T2':'n2').replace(/<v k="unk">/,'<v k="unk">'),pu,R,ans,ansU,useMass,Tk,n,V}; };
-G.IdealGame=function(host){ let mode="easy", Pb=null, dd=null;
-  const g=A.Game(host,{how:"Solve PV = nRT in four steps. Easy and Medium: drag the values from the problem. Hard: type every value and its unit. Choose the value of R that matches the pressure unit, and make sure the units match R."});
-  g.seg("Level",[["easy","Easy"],["med","Medium"],["hard","Hard"]],mode,v=>{ mode=v; next(); }); g.button("New problem",()=>next(),"ghost");
-  const KEYS=["P","V","n","T"], NM={P:"Pressure",V:"Volume",n:"Amount",T:"Temperature"};
-  let conv=[], Rpick=null;
-  function slot(k){ return mode==="hard"? `<span class="g8-ty" data-s="${k}"><input class="ty-n" data-sup="1" placeholder="number" autocomplete="off" aria-label="${k} number"><input class="ty-u" data-unit="1" placeholder="unit" autocomplete="off" aria-label="${k} unit"></span>` : `<span class="da-slot g8-slot" data-s="${k}"></span>`; }
-  function next(){ g.fresh(); g.msg(""); Pb=G.idealProblem(mode); conv=[]; Rpick=null; host._ig={P:()=>Pb};
-    g.stage.innerHTML=`<div class="t7-prob">${Pb.text.replace(/<v k="unk">(.*?)<\/v>/g,'<span class="t7-val" data-k="unk">$1</span>').replace(/<v>(.*?)<\/v>/g,'<span class="t7-val">$1</span>')}</div>
-     <div class="da-step" data-r="s1"><h4>Step 1: Write down the given information</h4><table class="g8-giv">${KEYS.map(k=>`<tr><th>${NM[k]}</th><td><i>${k}</i> = ${slot(k)}</td></tr>`).join("")}</table>
-       ${mode!=="hard"?`<div class="dd-pool" data-r="pool"></div>`:`<p class="muted g8-tip">Type ? for the unknown. Units: atm, kPa, L, mL, mol, g, K, °C.</p>`}<div class="controls" style="justify-content:flex-end"><button class="btn sm" type="button" data-r="c1">Check Step 1</button></div></div>
-     <div class="da-step locked" data-r="s2"><h4>Step 2: Choose R</h4><p class="muted g8-tip">The ideal gas constant must use the same pressure unit as the problem.</p><div class="g8-rch">${[["0.08206","0.08206 L·atm/(mol·K)"],["8.314","8.314 L·kPa/(mol·K)"]].map(([v,t])=>`<button type="button" class="btn ghost t7-eqb" data-rv="${v}"><span class="t7-line">R = ${t}</span></button>`).join("")}</div></div>
-     <div class="da-step locked" data-r="s3"><h4>Step 3: Make sure the units are correct</h4><div data-r="units"></div></div>
-     <div class="da-step locked" data-r="s4"><h4>Step 4: Solve the equation</h4><div class="g8-subst mth" data-r="sub"></div><div class="controls"><b class="t7-line">${Pb.unk} =</b><input class="inp" data-r="ans" data-sup="1" inputmode="decimal" style="width:140px" aria-label="answer"><b>${Pb.ansU}</b><button class="btn sm" type="button" data-r="go">Check answer</button></div></div>`;
-    if(mode!=="hard"){ const cards=Object.entries(Pb.g).map(([k,q])=>({id:k,html:fmtQ(q)})).concat([{id:"unk",html:"?"}]);
-      const norm=t=>t.replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim(), used=new Set();
-      const srcs=A.$$(".t7-prob .t7-val",g.stage).map(el=>{ if(el.dataset.k==="unk"){ used.add("unk"); return {id:"unk",el,html:"?"}; } const c=cards.find(c=>!used.has(c.id)&&c.id!=="unk"&&norm(c.html)===norm(el.innerHTML)); if(!c) return null; used.add(c.id); el.dataset.k=c.id; return {id:c.id,el,html:c.html}; }).filter(Boolean);
-      dd=A.TextDrag({root:g.root,pool:g.stage.querySelector('[data-r="pool"]'),targets:A.$$(".g8-slot",g.stage).map(el=>({el,id:el.dataset.s})),sources:srcs,extras:cards.filter(c=>!used.has(c.id)),onChange:()=>{}}); }
-    const q=s=>g.stage.querySelector(s); q('[data-r="c1"]').addEventListener("click",check1);
-    A.$$("[data-rv]",g.stage).forEach(b=>b.addEventListener("click",()=>pickR(b))); q('[data-r="go"]').addEventListener("click",go); q('[data-r="ans"]').addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); }
-  function read(k){ if(mode!=="hard"){ const pl=dd.placement(); const id=Object.keys(pl).find(i=>pl[i]===k); return id? (id==="unk"?"?":id) : null; }
-    const sl=g.stage.querySelector(`.g8-ty[data-s="${k}"]`), n=sl.querySelector(".ty-n").value.trim(), u=sl.querySelector(".ty-u").value.trim(); if(n==="?") return "?"; if(!n) return null; const p=A.parseTyped(n); return {v:p?p.v:NaN,u:normU(u)}; }
-  function check1(){ let bad=null; Pb.kT=null; KEYS.forEach(k=>{ const r=read(k), want=Pb.unk===k?"?":Pb.g[k];
-      const asK= mode==="hard"&&k==="T"&&want&&want!=="?"&&want[1]==="°C"&&r&&r!=="?"&&r.u==="K"&&[want[0]+273,want[0]+273.15].some(w=>Math.abs(r.v-w)<=.2); if(asK) Pb.kT=r.v;
-      const ok= want==="?"? r==="?" : mode!=="hard"? r===k : (asK || (r&&r!=="?"&&Math.abs(r.v-want[0])<1e-6*Math.max(1,Math.abs(want[0]))&&r.u===normU(want[1])));
-      const el=g.stage.querySelector(`[data-s="${k}"]`); el.classList.toggle("good",ok); el.classList.toggle("bad",!ok); if(!ok&&!bad) bad= want==="?"? `${k} is the unknown. Drag the word in the question that names it into this box.` : `Check the ${NM[k].toLowerCase()}.`; });
-    if(bad){ g.lose(); g.msg(bad,"bad"); return; } if(dd) dd.mark(()=>true); A.$$(".g8-ty input",g.stage).forEach(i=>i.disabled=true); g.stage.querySelector('[data-r="c1"]').disabled=true;
-    g.stage.querySelector('[data-r="s2"]').classList.remove("locked"); g.msg("✔ Now choose the value of R (Step 2).","good"); }
-  function pickR(b){ if(Rpick) return; const v=+b.dataset.rv, ok=(v===0.08206)===(Pb.pu==="atm"); A.markBox(b,ok);
-    if(!ok){ g.lose(); g.msg(`The pressure in this problem is in ${Pb.pu}, so R must use ${Pb.pu}.`,"bad"); return; }
-    Rpick=v; A.$$("[data-rv]",g.stage).forEach(x=>x.disabled=true); g.msg("✔ R matches the pressure unit.","good"); units(); }
-  function units(){ const el=g.stage.querySelector('[data-r="units"]'); g.stage.querySelector('[data-r="s3"]').classList.remove("locked"); conv=[];
-    if(Pb.g.T&&Pb.g.T[1]==="°C"&&Pb.kT==null) conv.push({k:"T",eq:`T = ${Pb.g.T[0]} °C + 273 =`,ans:[Pb.g.T[0]+273,Pb.g.T[0]+273.15],to:"K"});
-    if(Pb.g.n&&Pb.g.n[1]==="g") conv.push({k:"n",eq:`n = ${fmtQ(Pb.g.n)} × <span class="cx-frac"><span>1 mol</span><span>${Pb.gas[1]} g</span></span> =`,ans:[Pb.g.n[0]/Pb.gas[1]],to:"mol"});
-    if(!conv.length){ el.innerHTML=`<p class="g8-ok">✔ ${Pb.kT!=null?"You already converted the temperature to kelvin in Step 1. ":""}The units already match R: volume in liters, amount in moles, temperature in kelvin.</p>`; subst(); return; }
-    el.innerHTML=conv.map((c,i)=>`<div class="g8-conv"><span class="mth">${c.eq}</span><input class="inp" data-u="${i}" data-sup="1" inputmode="decimal" style="width:120px" aria-label="converted value"><b>${c.to}</b></div>`).join("")+`<div class="controls" style="justify-content:flex-end"><button class="btn sm" type="button" data-r="c3">Check Step 3</button></div>`;
-    el.querySelector('[data-r="c3"]').addEventListener("click",()=>{ let ok=true; conv.forEach((c,i)=>{ const inp=el.querySelector(`[data-u="${i}"]`), p=A.parseTyped(inp.value), good=p&&c.ans.some(a=>Math.abs(p.v-a)<=Math.max(.6*(c.to==="K"),Math.abs(a)*.01)); A.markBox(inp,good); if(good) c.val=p.v; else ok=false; });
-      if(!ok){ g.lose(); g.msg("Kelvin = °C + 273. To find moles, divide the grams by the molar mass.","bad"); return; } A.$$("input,button",el).forEach(i=>i.disabled=true); g.msg("✔ The units match R. Substitute and solve (Step 4).","good"); subst(); }); }
-  function subst(){ const qOf=k=>{ if(k==="T"&&Pb.kT!=null) return [Pb.kT,"K"]; const c=conv.find(x=>x.k===k); return c?[c.val??c.ans[0],c.to]:Pb.g[k]; };
-    const v=k=>{ if(k===Pb.unk) return k; const q=qOf(k); return mode==="hard"? `(<input class="inp g8-sb" data-k="${k}" inputmode="decimal" aria-label="${k} value" placeholder="${k}"> ${q[1]})` : `(${nice(q[0])} ${q[1]})`; };
-    g.stage._qOf=qOf;
-    g.stage.querySelector('[data-r="sub"]').innerHTML=(mode==="hard"?`<p class="muted g8-tip">Type each value into its place in the equation. Then solve for ${Pb.unk}.</p>`:"")+`<div class="g8-eq"><span>${v("P")}${v("V")}</span><b class="cx-op">=</b><span>${v("n")}(${Rpick} ${Pb.pu==="atm"?"L·atm/(mol·K)":"L·kPa/(mol·K)"})${v("T")}</span></div>`;
-    g.stage.querySelector('[data-r="s4"]').classList.remove("locked"); A.fitMath&&A.fitMath(g.stage); }
-  function go(){ if(mode==="hard"){ let okS=true; A.$$(".g8-sb",g.stage).forEach(i=>{ if(i.disabled) return; const w=g.stage._qOf(i.dataset.k)[0], p=A.parseTyped(i.value), good=!!p&&Math.abs(p.v-w)<=Math.max(i.dataset.k==="T"?.6:0,Math.abs(w)*.006); A.markBox(i,good); if(!good) okS=false; });
-      if(!okS){ g.lose(); g.msg("Each box gets the value of the variable it replaces. Use the converted values from Step 3.","bad"); return; } A.$$(".g8-sb",g.stage).forEach(i=>i.disabled=true); }
-    const inp=g.stage.querySelector('[data-r="ans"]'), p=A.parseTyped(inp.value); if(!p){ g.msg("Type your answer as a number.","warn"); return; }
-    const alt=Pb.unk==="T"? Pb.ans : Pb.ans; const cr=A.CALC?A.CALC.check(inp.value,[Pb.ans,alt],{tol:.02,early:A.CALC.earlyIdeal(Pb)}):Math.abs(p.v-Pb.ans)<=Math.abs(Pb.ans)*.02; if(typeof cr==="string"){ g.msg(cr,"warn"); return; } const ok=cr===true; A.markBox(inp,ok);
-    if(!ok){ g.lose(); g.msg(`Divide both sides by everything multiplied by ${Pb.unk}. Check that R matches the pressure unit.`,"bad"); return; }
-    g.win(); g.msg(`✔ ${Pb.unk} = ${nice(Pb.ans)} ${Pb.ansU}.`,"good"); }
-  next(); };
+/* G.IdealGame: old version removed (p25) */
 
 /* ---------- reading vapor pressure curves ---------- */
 G.vpFig=(o={})=>{ const W=700,H=500, x0=70,y0=446,w=604,h=420, X=t=>x0+t/125*w, Y=p=>y0-p/200*h; let s="";
@@ -12636,23 +11642,7 @@ G.vpFig=(o={})=>{ const W=700,H=500, x0=70,y0=446,w=604,h=420, X=t=>x0+t/125*w, 
   G.LIQ.forEach(l=>{ const pts=[]; for(let t=l.k==="ethanoic"?17:0;t<=125;t++){ const p=G.vp(l.k,t); if(p>205) break; pts.push([X(t),Y(Math.min(p,200))]); } s+=`<path d="${pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join("")}" fill="none" stroke="${l.col}" stroke-width="3.5"/>`; }); s+=G.vpLegend(x0+14,y0-h+16);
   s+=`<path d="M${x0} ${y0-h-4}V${y0}H${x0+w+4}" fill="none" stroke="#1b2328" stroke-width="2.5"/>`+T.t(x0+w/2,H-12,"Temperature (°C)",{fs:15})+`<text transform="translate(16 ${y0-h/2}) rotate(-90)" text-anchor="middle" font-family="Inter,Arial" font-size="15" font-weight="700">Vapor pressure (kPa)</text>`;
   return T.svg(W,H,s,"Vapor pressure curves of propanone, ethanol, water and ethanoic acid"); };
-G.VPQuiz=function(host,o={}){ const MODE=o.mode||"all"; const g=A.Game(host,{how: MODE==="boil"? "A liquid boils when its vapor pressure equals the pressure on its surface. Use the curves to find each boiling point. Read values to the nearest 5 °C." : MODE==="read"? "Read the vapor pressure curves to answer each question: read a vapor pressure, find a temperature, or compare intermolecular forces. Read values to the nearest 5 kPa or 5 °C." : "Read the vapor pressure curves to answer each question. Read values to the nearest 5 kPa or 5 °C."});
-  g.button("Next",()=>next(),"ghost");
-  const near=(v,st)=>Math.round(v/st)*st;
-  function make(){ const L=A.pick(G.LIQ), kind=A.pick(MODE==="read"?["vp","vp","tvp","tvp","imf","hi","lo"]:MODE==="boil"?["bp","bp","nbp","first"]:["vp","vp","bp","nbp","imf","hi"]);
-    if(kind==="tvp"){ const P=A.pick(L.k==="ethanoic"?[10,20,30,40]:[20,30,40,60,80]); const b=near(G.bp(L.k,P),5); return {q:`At what temperature does ${L.name.toLowerCase()} have a vapor pressure of ${P} kPa?`,c0:b+" °C",ch:[b,b+10,b-10,b+20].map(x=>x+" °C"),ex:`Start at ${P} kPa on the y-axis, go across to the ${L.name.toLowerCase()} curve, then down to the temperature axis: about ${b} °C.`}; }
-    if(kind==="lo"){ const t=A.pick([30,50,70]); return {q:`At ${t} °C, which liquid has the lowest vapor pressure?`,c0:"ethanoic acid",ch:["propanone","ethanol","water","ethanoic acid"],ex:"Ethanoic acid’s curve is lowest at every temperature, because its molecules attract one another most strongly."}; }
-    if(kind==="first"){ const P=A.pick([50,75,101.3]); return {q:`The pressure on the surface of all four liquids is ${P} kPa. As they are heated, which liquid boils first?`,c0:"propanone",ch:["propanone","ethanol","water","ethanoic acid"],ex:`Propanone’s curve reaches ${P} kPa at the lowest temperature, so it boils first: it has the weakest intermolecular forces.`}; }
-    if(kind==="vp"){ const t=A.pick(L.k==="ethanoic"?[60,70,80,90,100,110]:L.k==="propanone"?[20,25,30,35,40,45,50,55]:[30,40,50,60,70,80]); const a=near(G.vp(L.k,t),5); return {q:`What is the vapor pressure of ${L.name.toLowerCase()} at ${t} °C?`,ans:a,unit:"kPa",ch:[a,a+15,Math.max(5,a-15),a+30].map(x=>x+" kPa"),c0:a+" kPa",ex:`Go up from ${t} °C to the ${L.name.toLowerCase()} curve, then across to the pressure axis: about ${a} kPa.`}; }
-    if(kind==="bp"){ const P=A.pick([50,75,125,150]); const b=near(G.bp(L.k,P),5); return {q:`What is the boiling point of ${L.name.toLowerCase()} when the pressure on its surface is ${P} kPa?`,c0:b+" °C",ch:[b,b+10,b-10,b+20].map(x=>x+" °C"),ex:`A liquid boils when its vapor pressure equals the pressure on its surface. Go across from ${P} kPa to the curve, then down: about ${b} °C.`}; }
-    if(kind==="nbp"){ const b=near(G.bp(L.k,101.3),1); return {q:`What is the normal boiling point of ${L.name.toLowerCase()}?`,c0:b+" °C",ch:[b,b+12,b-12,100===b?b+25:100].map(x=>x+" °C"),ex:`The normal boiling point is read at standard pressure, 101.3 kPa: about ${b} °C.`}; }
-    if(kind==="imf") return {q:"Which liquid has the strongest intermolecular forces?",c0:"ethanoic acid",ch:["ethanoic acid","water","ethanol","propanone"],ex:"Ethanoic acid has the lowest vapor pressure at every temperature, so its molecules attract one another most strongly."};
-    const t=A.pick([30,40,50,60]); return {q:`At ${t} °C, which liquid has the highest vapor pressure?`,c0:"propanone",ch:["propanone","ethanol","water","ethanoic acid"],ex:"Propanone’s curve is highest at every temperature: its intermolecular forces are the weakest of the four."}; }
-  let cur=null;
-  function next(){ g.fresh(); g.msg(""); cur=make(); const ch=A.shuffle([...new Set(cur.ch)]);
-    g.stage.innerHTML=`<div class="g8-vpq"><div class="t7-svg">${G.vpFig()}</div><div class="g8-side"><div class="qp"><div class="qp-t txt">${cur.q}</div></div><div class="g8-ch">${ch.map(c=>`<button type="button" class="btn ghost" data-c="${c}">${c}</button>`).join("")}</div></div></div>`;
-    A.$$("[data-c]",g.stage).forEach(b=>b.addEventListener("click",()=>{ if(g.stage.dataset.done) return; const ok=b.dataset.c===cur.c0; A.markBox(b,ok); if(ok){ g.win(); g.stage.dataset.done=1; g.msg(`✔ ${cur.ex}`,"good"); } else { g.lose(); g.msg(cur.ex,"bad"); } })); delete g.stage.dataset.done; }
-  next(); };
+/* G.VPQuiz: old version removed (p25) */
 
 /* ---------- shared pieces for the Dalton and Graham games (Easy: drag values; Hard: type value and unit) ---------- */
 const FR=(a,b)=>`<span class="cx-frac"><span>${a}</span><span>${b}</span></span>`, ROOT=x=>`<span class="wrt">√<span>${x}</span></span>`;
@@ -12669,123 +11659,10 @@ function lawPick(g,box,opts,onOK){ box.innerHTML=`<div class="g8-lawch">${A.shuf
   A.$$("[data-i]",box).forEach(b=>b.addEventListener("click",()=>{ if(box.dataset.done) return; const o=opts[+b.dataset.i]; A.markBox(b,!!o.ok); if(!o.ok){ g.lose(); g.msg(o.why,"bad"); return; } box.dataset.done=1; A.$$("[data-i]",box).forEach(x=>{ x.disabled=true; if(x!==b) x.classList.add("dim"); }); onOK(); })); }
 
 /* ---------- Dalton's law: partial pressure from the mole fraction ---------- */
-G.DaltonGame=function(host){ let mode="easy", dd=null, dd2=null, P0=null;
-  const g=A.Game(host,{how:"Find the partial pressure of one gas with the steps from the notes. Easy: drag the values from the problem into the boxes. Hard: type each value and its unit into the correct box."});
-  g.seg("Level",[["easy","Easy"],["hard","Hard"]],mode,v=>{ mode=v; next(); }); g.button("New problem",()=>next(),"ghost");
-  const GS=[["O<sub>2</sub>","oxygen"],["N<sub>2</sub>","nitrogen"],["H<sub>2</sub>","hydrogen"],["He","helium"],["Ar","argon"],["CO<sub>2</sub>","carbon dioxide"]];
-  const step=(r,n,title,body,locked=true)=>`<div class="da-step${locked?" locked":""}" data-r="${r}"><h4>Step ${n}: ${title}</h4>${body}</div>`;
-  const q=s=>g.stage.querySelector(s), open=r=>q(`[data-r="${r}"]`).classList.remove("locked");
-  function next(){ g.fresh(); g.msg(""); dd=dd2=null;
-    const pick=A.shuffle(GS).slice(0,A.pick([2,3])), mol=pick.map(()=>A.pick([.5,1,1.5,2,2.5,3,4])), Pt=A.pick([[101.3,"kPa"],[1.00,"atm"],[2.50,"atm"],[150.,"kPa"],[760,"mmHg"]]), i=A.rand(0,pick.length-1), tot=mol.reduce((a,b)=>a+b,0);
-    P0={pick,mol,Pt,i,tot,frac:mol[i]/tot,ans:mol[i]/tot*Pt[0]}; const A_=pick[i][0].replace(/<sub>(\d)<\/sub>/g,(_,d)=>"₀₁₂₃₄₅₆₇₈₉"[d]), ptS=Pt[0]===1?"1.00":String(Pt[0]);
-    const sym=x=>`<span class="mth">${x}</span>`, slot=(k,l)=>mode==="hard"? tySlot(k,l) : ddSlot(k);
-    g.stage.innerHTML=`<div class="t7-prob">A container holds ${pick.map((x,k)=>`<span class="t7-val" data-k="n${k}">${mol[k]} mol</span> of ${x[1]} (${x[0]})`).join(", ")} at a total pressure of <span class="t7-val" data-k="Pt">${ptS} ${Pt[1]}</span>. What is the <span class="t7-val" data-k="unk">partial pressure of the ${pick[i][1]}</span>?</div>`+
-      step("s1",1,"List the variables and the unknown",`<p class="muted g8-tip">${mode==="hard"?"Type each value and its unit. Type ? for the unknown.":"Drag each highlighted value from the problem into its box. Drag the highlighted unknown into its box."} Then find n<sub>T</sub> by adding the moles of every gas.</p>
-        <table class="g8-giv"><tr><th>Moles of ${A_}</th><td>${sym(`n<sub>${A_}</sub>`)} = ${slot("nA","moles of "+pick[i][1])}</td></tr><tr><th>Total pressure</th><td>${sym("P<sub>T</sub>")} = ${slot("PT","total pressure")}</td></tr><tr><th>Partial pressure of ${A_}</th><td>${sym(`P<sub>${A_}</sub>`)} = ${slot("PA","partial pressure")}</td></tr>
-        <tr><th>Total moles</th><td>${sym("n<sub>T</sub>")} = <input class="inp" data-r="nT" inputmode="decimal" style="width:90px" aria-label="total moles"> mol</td></tr></table>${mode!=="hard"?`<div class="dd-pool" data-r="pool"></div>`:""}
-        <div class="controls" style="justify-content:flex-end"><button class="btn sm" type="button" data-r="c1">Check Step 1</button></div>`,false)+
-      step("s2",2,"Write down the equation",`<p class="muted g8-tip">Which equation gives the partial pressure of one gas in a mixture?</p><div data-r="law"></div>`)+
-      step("s3",3,"Substitute and solve",`<p class="muted g8-tip">${mode==="hard"?"Type each value and its unit into the correct box.":"Drag each value from your list into the correct box."}</p><div class="g8-conv mth g8-subst">P<sub>${A_}</sub> = ${FR(slot("fA","moles of "+pick[i][1]),slot("fT","total moles"))}<span style="white-space:nowrap">(${slot("fP","total pressure")})</span></div>${mode!=="hard"?`<div class="dd-pool" data-r="pool2"></div>`:""}
-        <div class="controls" style="justify-content:flex-end"><button class="btn sm" type="button" data-r="c3">Check my setup</button></div>
-        <div class="controls locked" data-r="solve"><b class="t7-line mth">P<sub>${A_}</sub> =</b><input class="inp" data-r="a" inputmode="decimal" style="width:120px" aria-label="partial pressure"><button class="btn sm" type="button" data-r="c3b">Check answer</button></div>`)+
-      step("s4",4,"Write the final answer with units",`<div class="controls"><b class="t7-line mth" data-r="fin">P<sub>${A_}</sub> = ?</b>${mode==="hard"?`<input class="inp" data-r="uin" data-unit="1" placeholder="unit" style="width:90px" aria-label="unit"><button class="btn sm" type="button" data-r="c4">Check Step 4</button>`:["kPa","atm","mmHg","mol"].map(u=>`<button type="button" class="btn ghost sm g8-ub" data-ub="${u}">${u}</button>`).join("")}</div>`);
-    if(mode!=="hard"){ const srcs=A.$$(".t7-prob .t7-val",g.stage).map(el=>({id:el.dataset.k,el,html:el.dataset.k==="unk"?"?":el.innerHTML}));
-      dd=A.TextDrag({root:g.root,pool:q('[data-r="pool"]'),targets:A.$$('[data-r="s1"] .g8-slot',g.stage).map(el=>({el,id:el.dataset.s})),sources:srcs,extras:[],onChange:()=>{}}); }
-    lawPick(g,q('[data-r="law"]'),[
-      {ok:1,html:`P<sub>${A_}</sub> = ${FR(`n<sub>${A_}</sub>`,"n<sub>T</sub>")}(P<sub>T</sub>)`},
-      {html:`P<sub>${A_}</sub> = ${FR("n<sub>T</sub>",`n<sub>${A_}</sub>`)}(P<sub>T</sub>)`,why:`The fraction of the particles that are ${A_} is the moles of ${A_} divided by the total moles, so n<sub>T</sub> goes on the bottom.`},
-      {html:`P<sub>${A_}</sub> = (n<sub>${A_}</sub>)(n<sub>T</sub>)(P<sub>T</sub>)`,why:"The mole fraction is a fraction: divide the moles of this gas by the total moles. Do not multiply them."}],()=>{ g.msg("✔ The mole fraction of a gas times the total pressure gives its partial pressure.","good"); open("s3"); setup3(); });
-    q('[data-r="c1"]').addEventListener("click",check1); }
-  function check1(){ const {mol,i,Pt,tot}=P0; let bad=null;
-    const want={nA:mode==="hard"?[mol[i],"mol"]:"n"+i, PT:mode==="hard"?Pt:"Pt", PA:mode==="hard"?"?":"unk"};
-    Object.keys(want).forEach(k=>{ const ok= mode==="hard"? tyOK(readTy(g.stage,k),want[k]) : readDD(dd,k)===want[k]; markSlot(g.stage,k,ok);
-      if(!ok&&!bad) bad= k==="nA"? `Find the moles of ${P0.pick[i][1]} in the problem.` : k==="PT"? "Find the total pressure in the problem." : "The partial pressure is the unknown. It goes in as ?."; });
-    const nI=q('[data-r="nT"]'), p=A.parseTyped(nI.value), okT=p&&Math.abs(p.v-tot)<1e-6; A.markBox(nI,!!okT); if(!okT&&!bad) bad="Add the moles of every gas in the container to find n<sub>T</sub>.";
-    if(bad){ g.lose(); g.msg(bad+(mode==="hard"?" Check that each value has its unit.":""),"bad"); return; }
-    dd&&dd.lock(); A.$$('[data-r="s1"] input',g.stage).forEach(x=>x.disabled=true); q('[data-r="c1"]').disabled=true; g.msg("✔ Your list is complete. Now write the equation (Step 2).","good"); open("s2"); }
-  function setup3(){ const {mol,i,Pt,tot}=P0, ptS=Pt[0]===1?"1.00":String(Pt[0]);
-    if(mode!=="hard"){ const other=mol.filter((_,k)=>k!==i)[0];
-      const ex=A.shuffle([{id:"xA",html:`${mol[i]} mol`},{id:"xT",html:`${tot} mol`},{id:"xP",html:`${ptS} ${Pt[1]}`}].concat(other!==undefined&&other!==mol[i]&&other!==tot?[{id:"xO",html:`${other} mol`}]:[]));
-      dd2=A.TextDrag({root:g.root,pool:q('[data-r="pool2"]'),poolLabel:"Values:",targets:A.$$('[data-r="s3"] .g8-slot',g.stage).map(el=>({el,id:el.dataset.s})),sources:[],extras:ex,onChange:()=>{}}); }
-    q('[data-r="c3"]').addEventListener("click",()=>{ let bad=null; const want={fA:mode==="hard"?[mol[i],"mol"]:"xA", fT:mode==="hard"?[tot,"mol"]:"xT", fP:mode==="hard"?Pt:"xP"};
-      Object.keys(want).forEach(k=>{ const ok= mode==="hard"? tyOK(readTy(g.stage,k),want[k]) : readDD(dd2,k)===want[k]; markSlot(g.stage,k,ok);
-        if(!ok&&!bad) bad= k==="fA"? `The top of the fraction is the moles of ${P0.pick[i][1]}.` : k==="fT"? "The bottom of the fraction is the total moles, n<sub>T</sub>." : "Multiply by the total pressure, P<sub>T</sub>."; });
-      if(bad){ g.lose(); g.msg(bad,"bad"); return; } dd2&&dd2.lock(); A.$$('[data-r="s3"] .g8-ty input',g.stage).forEach(x=>x.disabled=true); q('[data-r="c3"]').disabled=true;
-      g.msg("✔ The setup is correct. Now solve.","good"); q('[data-r="solve"]').classList.remove("locked"); q('[data-r="a"]').focus(); });
-    const go=()=>{ const inp=q('[data-r="a"]'); if(inp.disabled) return; const p=A.parseTyped(inp.value), cr=A.CALC?A.CALC.check(inp.value,P0.ans,{tol:.02}):(p&&Math.abs(p.v-P0.ans)<=Math.abs(P0.ans)*.02), ok=cr===true; if(typeof cr==="string"){ g.msg(cr,"warn"); return; } A.markBox(inp,!!ok);
-      if(!ok){ g.lose(); g.msg(`Divide ${mol[i]} by ${tot}, then multiply by ${ptS}.`,"bad"); return; } inp.disabled=true; q('[data-r="c3b"]').disabled=true; g.msg("✔ Correct. Now write the final answer with units (Step 4).","good"); open("s4"); q('[data-r="fin"]').innerHTML=`P<sub>${P0.pick[i][0]}</sub> = ${P0.ans.toPrecision(3)}`; step4(); };
-    q('[data-r="c3b"]').addEventListener("click",go); q('[data-r="a"]').addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); }
-  function step4(){ const u=P0.Pt[1], fin=(val,el)=>{ const ok=normU(val)===u; A.markBox(el,ok); if(!ok){ g.lose(); g.msg("A partial pressure has the same unit as the total pressure.","bad"); return; }
-      A.$$('[data-r="s4"] button,[data-r="s4"] input',g.stage).forEach(x=>x.disabled=true); g.win(); g.msg(`✔ The partial pressure of the ${P0.pick[P0.i][1]} is ${P0.ans.toPrecision(3)} ${u}. It is ${P0.mol[P0.i]} out of every ${P0.tot} mol of gas, so it supplies that fraction of the total pressure.`,"good"); };
-    if(mode==="hard"){ const ui=q('[data-r="uin"]'); q('[data-r="c4"]').addEventListener("click",()=>fin(ui.value,ui)); ui.addEventListener("keydown",e=>{ if(e.key==="Enter") fin(ui.value,ui); }); }
-    else A.$$(".g8-ub",g.stage).forEach(b=>b.addEventListener("click",()=>fin(b.dataset.ub,b))); }
-  host._dg={P:()=>P0,mode:()=>mode};
-  next(); };
+/* G.DaltonGame: old version removed (p25) */
 
 /* ---------- Graham's law calculations ---------- */
-G.GrahamGame=function(host){ let mode="easy", dd=null, P0=null;
-  const g=A.Game(host,{how:"Solve each problem with the steps from the notes. Easy: drag the values from the problem into Graham’s law. Medium: type each value and its unit into the correct box. Hard: the molar masses are not given, so first calculate each one from the periodic table, then type each value and its unit. Either gas can be gas 1, as long as you keep the same choice through the whole problem."});
-  g.seg("Level",[["easy","Easy"],["med","Medium"],["hard","Hard"]],mode,v=>{ mode=v; next(); }); g.button("New problem",()=>next(),"ghost");
-  const K=Object.keys(G.GASES); const f3=v=>v.toPrecision(3), m2=v=>v.toFixed(2);
-  const step=(r,n,title,body,locked=true)=>`<div class="da-step${locked?" locked":""}" data-r="${r}"><h4>Step ${n}: ${title}</h4>${body}</div>`;
-  const q=s=>g.stage.querySelector(s), open=r=>q(`[data-r="${r}"]`).classList.remove("locked");
-  function next(){ g.fresh(); g.msg(""); dd=null; let a,b; do{ a=A.pick(K); b=A.pick(K); } while(a===b||Math.abs(G.GASES[a].M-G.GASES[b].M)<3);
-    const ga=G.GASES[a], gb=G.GASES[b], type=Math.random()<.5?"ratio":"rate", Ra=+(0.0100+Math.random()*0.0400).toFixed(4); P0={a,b,type,Ra,g1:null};
-    const qt= type==="ratio"? `At the same temperature, how many times as fast as ${gb.n.toLowerCase()} (${gb.f}, <span class="t7-val" data-k="Mb">${m2(gb.M)} g/mol</span>) does ${ga.n.toLowerCase()} (${ga.f}, <span class="t7-val" data-k="Ma">${m2(ga.M)} g/mol</span>) effuse?`
-      : `A sample of ${ga.n.toLowerCase()} (${ga.f}, <span class="t7-val" data-k="Ma">${m2(ga.M)} g/mol</span>) effuses at <span class="t7-val" data-k="Ra">${Ra} mol/s</span>. At the same temperature, what is the <span class="t7-val" data-k="unk">rate of effusion of ${gb.n.toLowerCase()}</span> (${gb.f}, <span class="t7-val" data-k="Mb">${m2(gb.M)} g/mol</span>)?`;
-    const HM=mode==="hard", o=HM?1:0, qt2=HM? qt.replace(/, <span class="t7-val" data-k="M[ab]">[^<]*<\/span>/g,"") : qt;
-    P0.mm=!HM;
-    g.stage.innerHTML=`<div class="t7-prob">${qt2}</div>`+
-      (HM? step("mm",1,"Calculate the molar mass of each gas",`<p class="muted g8-tip">Add up the atomic masses from the periodic table (you may round each atomic mass to a whole number). Type each value and its unit.</p>${[a,b].map(k=>`<div class="g8-conv"><span class="mth">M<sub>${G.GASES[k].f}</sub> =</span><input class="inp" data-mm="${k}" inputmode="decimal" style="width:100px" aria-label="molar mass of ${G.GASES[k].f}"><input class="inp" data-mu="${k}" style="width:76px" placeholder="unit" aria-label="unit"></div>`).join("")}<div class="controls" style="justify-content:flex-end"><button class="btn sm" type="button" data-r="cmm">Check Step 1</button></div>`,false) : "")+
-      step("s1",1+o,"Assign gas 1 and gas 2",`<p class="muted" style="margin:0 0 6px">Choose either gas to be gas 1. The other gas is gas 2.</p><div class="g8-rch">${[a,b].map(k=>`<button type="button" class="btn ghost" data-f="${k}">Gas 1 = ${G.GASES[k].f}</button>`).join("")}</div>`,HM)+
-      step("s2",2+o,"Write down Graham’s law",`<p class="muted g8-tip">Which equation is Graham’s law?</p><div data-r="law"></div>`)+
-      step("s3",3+o,"Substitute and solve",`<div data-r="sub"></div>`)+
-      step("s4",4+o,`Write the final answer${type==="rate"?" with units":""}`,`<div data-r="fin"></div>`);
-    if(HM) q('[data-r="cmm"]').addEventListener("click",()=>{ let ok=true; [a,b].forEach(k=>{ const i1=q(`[data-mm="${k}"]`), u1=q(`[data-mu="${k}"]`), r=(A.parseTyped(i1.value)||{}).v===Math.round(G.GASES[k].M)||A.numCheck(i1.value,G.GASES[k].M,{tol:.006,sf:3}), uo=normU(u1.value)==="g/mol"; A.markBox(i1,r===true); A.markBox(u1,uo); if(r!==true||!uo) ok=false; });
-      if(!ok){ g.lose(); g.msg("Add the atomic masses of every atom in the formula: for example, NH₃ = 14.01 + 3(1.01) = 17.04 g/mol. The unit of molar mass is g/mol.","bad"); return; }
-      P0.mm=true; A.$$('[data-r="mm"] input',g.stage).forEach(x=>x.disabled=true); q('[data-r="cmm"]').disabled=true; open("s1"); g.msg("✔ Both molar masses are correct. Now assign gas 1 and gas 2 (Step 2).","good"); });
-    A.$$("[data-f]",g.stage).forEach(bt=>bt.addEventListener("click",()=>{ if(P0.g1||!P0.mm) return; P0.g1=bt.dataset.f; A.$$("[data-f]",g.stage).forEach(x=>{ x.disabled=true; x.classList.toggle("on",x===bt); });
-      g.msg(`✔ Gas 1 is ${G.GASES[P0.g1].f} and gas 2 is ${G.GASES[P0.g1===a?b:a].f}. Keep this choice for the rest of the problem.`,"good"); open("s2");
-      lawPick(g,q('[data-r="law"]'),[
-        {ok:1,html:`${FR("rate<sub>1</sub>","rate<sub>2</sub>")} = ${ROOT(FR("M<sub>2</sub>","M<sub>1</sub>"))}`},
-        {html:`${FR("rate<sub>1</sub>","rate<sub>2</sub>")} = ${ROOT(FR("M<sub>1</sub>","M<sub>2</sub>"))}`,why:"Graham’s law is an inverse relationship: the gas with the smaller molar mass effuses faster. So the molar mass of gas 2 goes on top."},
-        {html:`${FR("rate<sub>1</sub>","rate<sub>2</sub>")} = ${FR("M<sub>2</sub>","M<sub>1</sub>")}`,why:"The rate is inversely proportional to the square root of the molar mass, not to the molar mass itself."}],()=>{ g.msg("✔ That is Graham’s law.","good"); open("s3"); step3(); }); })); }
-  function step3(){ const {a,b,type,Ra,g1}=P0, g2=g1===a?b:a, G1=G.GASES[g1], G2=G.GASES[g2], id=k=>k===a?"a":"b";
-    const slot=(k,l)=>mode!=="easy"? tySlot(k,l) : ddSlot(k);
-    const left= type==="ratio"? FR(`rate<sub>${G1.f}</sub>`,`rate<sub>${G2.f}</sub>`) : FR(slot("r1","rate of gas 1"),slot("r2","rate of gas 2"));
-    const unkK= type==="rate"? (g1===b?"r1":"r2") : null;
-    P0.want= type==="ratio"? Math.sqrt(G2.M/G1.M) : Ra*Math.sqrt(G.GASES[a].M/G.GASES[b].M);
-    const box=q('[data-r="sub"]');
-    box.innerHTML=`<p class="muted g8-tip">Gas 1 is ${G1.f} and gas 2 is ${G2.f}. ${mode!=="easy"?"Type each value and its unit into the correct box"+(type==="rate"?". Type ? for the unknown rate.":"."):"Drag each highlighted value from the problem into the correct box"+(type==="rate"?". Drag the highlighted unknown in as ?.":".")}</p>
-      <div class="g8-conv mth g8-subst">${left} = ${ROOT(FR(slot("M2","molar mass of gas 2"),slot("M1","molar mass of gas 1")))}</div>
-      <div class="controls" style="justify-content:flex-end"><button class="btn sm" type="button" data-r="c3">Check my setup</button></div>
-      <div class="controls locked" data-r="solve"><b class="t7-line mth">${type==="ratio"?FR(`rate<sub>${G1.f}</sub>`,`rate<sub>${G2.f}</sub>`):`rate<sub>${G.GASES[b].f}</sub>`} =</b><input class="inp" data-r="v" inputmode="decimal" style="width:120px" aria-label="answer"><button class="btn sm" type="button" data-r="c3b">Check answer</button></div>`;
-    if(mode==="easy"){ const srcs=A.$$(".t7-prob .t7-val",g.stage).map(el=>({id:el.dataset.k,el,html:el.dataset.k==="unk"?"?":el.innerHTML}));
-      dd=A.TextDrag({root:g.root,targets:A.$$('[data-r="sub"] .g8-slot',g.stage).map(el=>({el,id:el.dataset.s})),sources:srcs,extras:[],onChange:()=>{}}); }
-    const want={M1:"M"+id(g1),M2:"M"+id(g2)}; if(type==="rate"){ want.r1=g1===a?"Ra":"unk"; want.r2=g2===a?"Ra":"unk"; }
-    const tyWant=k=>{ const v=want[k]; return v==="unk"? "?" : v==="Ra"? [Ra,"mol/s"] : [G.GASES[v==="Ma"?a:b].M,"g/mol"]; };
-    q('[data-r="c3"]').addEventListener("click",()=>{ let bad=null;
-      Object.keys(want).forEach(k=>{ let ok; if(mode!=="easy"){ const r=readTy(g.stage,k), w=tyWant(k); ok=tyOK(r,w); } else ok=readDD(dd,k)===want[k];
-        markSlot(g.stage,k,ok); if(!ok&&!bad) bad= k==="M1"? `The bottom of the square root is the molar mass of gas 1 (${G1.f}).` : k==="M2"? `The top of the square root is the molar mass of gas 2 (${G2.f}).` : want[k]==="unk"? `The rate of ${G.GASES[b].f} is the unknown, so it goes in as ?.` : `Put the given rate (of ${ga_f()}) with the gas it belongs to.`; });
-      if(bad){ g.lose(); g.msg(bad+(mode!=="easy"?" Check each unit, too.":""),"bad"); return; }
-      dd&&dd.lock(); A.$$('[data-r="sub"] .g8-ty input',g.stage).forEach(x=>x.disabled=true); q('[data-r="c3"]').disabled=true; g.msg("✔ The setup is correct. Now solve for the unknown.","good"); q('[data-r="solve"]').classList.remove("locked"); q('[data-r="v"]').focus(); });
-    const ga_f=()=>G.GASES[a].f;
-    const inp=q('[data-r="v"]'), go=()=>{ if(inp.disabled) return; const p=A.parseTyped(inp.value), cr=A.CALC?A.CALC.check(inp.value,P0.want,{tol:.02}):(p&&Math.abs(p.v-P0.want)<=P0.want*.02), ok=cr===true; if(typeof cr==="string"){ g.msg(cr,"warn"); return; } A.markBox(inp,!!ok);
-      if(!ok){ g.lose(); g.msg(type==="ratio"? `Divide ${m2(G2.M)} by ${m2(G1.M)}, then take the square root.` : `First take the square root of the molar-mass fraction. Then multiply or divide to get the rate of ${G.GASES[b].f} by itself.`,"bad"); return; }
-      inp.disabled=true; q('[data-r="c3b"]').disabled=true; g.msg("✔ Correct.","good"); step4(); };
-    q('[data-r="c3b"]').addEventListener("click",go); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); }
-  function step4(){ const {a,b,type}=P0, ga=G.GASES[a], gb=G.GASES[b]; open("s4"); const box=q('[data-r="fin"]');
-    if(type==="ratio"){ const want=Math.sqrt(gb.M/ga.M); box.innerHTML=`<div class="g8-conv">${ga.f} effuses <input class="inp" data-r="v" inputmode="decimal" style="width:100px" aria-label="answer"> times as fast as ${gb.f}. <button class="btn sm" type="button" data-r="c4">Check answer</button></div>`;
-      const inp=box.querySelector("input"), go=()=>{ if(inp.disabled) return; const p=A.parseTyped(inp.value), cr=A.CALC?A.CALC.check(inp.value,want,{tol:.02}):(p&&Math.abs(p.v-want)<=want*.02), ok=cr===true; if(typeof cr==="string"){ g.msg(cr,"warn"); return; } A.markBox(inp,!!ok); if(!ok){ g.lose(); g.msg(P0.g1===a? "Use your answer from Step 3." : "Your Step 3 answer is the rate of "+gb.f+" divided by the rate of "+ga.f+". The question asks for the reverse, so divide 1 by your Step 3 answer.","bad"); return; }
-        inp.disabled=true; box.querySelector("button").disabled=true; g.win(); g.msg(`✔ ${ga.f} effuses ${f3(want)} times as fast as ${gb.f}. ${want>1?`It is faster because its molar mass is smaller.`:`It is slower because its molar mass is larger.`}`,"good"); };
-      box.querySelector("button").addEventListener("click",go); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); return; }
-    const fin=(val,el)=>{ const ok=normU(val)==="mol/s"; A.markBox(el,ok); if(!ok){ g.lose(); g.msg("A rate of effusion is an amount of gas per unit of time. Use the same unit as the given rate.","bad"); return; }
-      A.$$('[data-r="fin"] button,[data-r="fin"] input',g.stage).forEach(x=>x.disabled=true); g.win(); g.msg(`✔ The rate of effusion of ${gb.f} is ${f3(P0.want)} mol/s. ${gb.M<ga.M?`It is faster than ${ga.f} because its molar mass is smaller.`:`It is slower than ${ga.f} because its molar mass is larger.`}`,"good"); };
-    box.innerHTML=`<div class="g8-conv">rate<sub>${gb.f}</sub> = <b class="mth">${f3(P0.want)}</b> ${mode!=="easy"?`<input class="inp" data-r="uin" data-unit="1" placeholder="unit" style="width:90px" aria-label="unit"><button class="btn sm" type="button" data-r="c4">Check answer</button>`:`<span class="g8-rch">${["mol/s","g/mol","s/mol"].map(u=>`<button type="button" class="btn ghost sm" data-u="${u}">${u}</button>`).join("")}</span>`}</div>`;
-    if(mode!=="easy"){ const ui=box.querySelector("input"); box.querySelector("button").addEventListener("click",()=>fin(ui.value,ui)); ui.addEventListener("keydown",e=>{ if(e.key==="Enter") fin(ui.value,ui); }); }
-    else A.$$("[data-u]",box).forEach(bt=>bt.addEventListener("click",()=>fin(bt.dataset.u,bt))); }
-  host._gg={P:()=>P0,mode:()=>mode};
-  next(); };
+/* G.GrahamGame: old version removed (p25) */
 
 /* ---------- the four variables that describe a gas ---------- */
 G.figVars=()=>{ let s=G.cyl(120,250,140,150,{handle:1,tall:170}); const r=T.rng(9), pts=[];
@@ -13024,8 +11901,8 @@ L.SLOPE_CTX=[
 L.SlopeGame=function(host){ const g=A.Game(host,{how:"Read two points on the line that are far apart, then divide the change in y (Δy) by the change in x (Δx). Include the unit: the y-axis unit over the x-axis unit."});
   g.button("New graph",()=>next(),"ghost");
   g.stage.innerHTML=`<div class="t7-svg lg-plot" data-r="g"></div><div class="lg-ans"><span>slope =</span><input type="text" inputmode="decimal" class="lg-in" data-r="v" aria-label="slope"><select data-r="u" aria-label="unit"></select><button type="button" class="btn" data-r="c">Check</button></div>`;
-  const $=k=>g.stage.querySelector(`[data-r="${k}"]`); let C, m, b; const cbtn=$("c");
-  function next(){ g.fresh(); g.msg(""); C=A.pick(L.SLOPE_CTX); m=A.pick(C.m); b=C.b!=null?(m<0?60:C.b):0; const v=$("v"); v.value=""; v.classList.remove("ok","no");
+  const $=k=>g.stage.querySelector(`[data-r="${k}"]`); let C, m, b; const cbtn=$("c"), H=A.HELP(g); /*p24*/
+  function next(){ g.fresh(); g.msg(""); H.reset(); C=A.pick(L.SLOPE_CTX); m=A.pick(C.m); b=C.b!=null?(m<0?60:C.b):0; const v=$("v"); v.value=""; v.classList.remove("ok","no");
     const xs=C.x, xmax=xs[xs.length-1], ys=xs.map(x=>m*x+b), ymaxRaw=Math.max(...ys,b), step=ymaxRaw>200?50:ymaxRaw>80?20:ymaxRaw>40?10:ymaxRaw>16?5:ymaxRaw>8?2:1, ymax=Math.ceil(ymaxRaw/step)*step+step;
     const yt=[]; for(let y=0;y<=ymax+1e-9;y+=step) yt.push(+y.toFixed(2));
     const f=frame({W:520,H:340,xmin:0,xmax:xmax,ymin:0,ymax,xt:xs,yt,xl:C.xl,yl:C.yl,top:16});
@@ -13034,12 +11911,12 @@ L.SlopeGame=function(host){ const g=A.Game(host,{how:"Read two points on the lin
     [p1,p2].forEach(p=>{ s+=`<path d="M${f.X(p[0])} ${f.y0}V${f.Y(p[1])}H${f.x0}" fill="none" stroke="${ORANGE}" stroke-width="1.8" stroke-dasharray="5 4"/>`+dot(f,p,ORANGE,6.5)+T.t(f.X(p[0])+(m<0&&p===p1?10:-10),f.Y(p[1])+(m<0&&p===p2?22:-10),`(${p[0]}, ${String(+p[1].toFixed(2)).replace("-","−")})`,{fs:12.5,c:ORANGE,a:m<0&&p===p1?"start":"end",st:1}); });
     $("g").innerHTML=T.svg(f.W,f.H,s+f.axes,`Straight-line graph of ${C.yl} against ${C.xl}`);
     $("u").innerHTML=`<option value="">unit</option>`+A.shuffle([C.u,`${C.xu}/${C.yu}`,`${C.yu}·${C.xu}`]).map(u=>`<option>${u}</option>`).join("");
-    cbtn.onclick=()=>{ const val=parseFloat($("v").value.replace("−","-")), u=$("u").value; if(isNaN(val)){ g.msg("Type the slope as a number.","warn"); return; }
-      const ok=Math.abs(val-m)<=Math.abs(m)*.02+1e-9; A.markBox($("v"),ok);
-      if(!ok){ g.lose(); g.msg(`Slope = (${+p2[1].toFixed(2)} − ${+p1[1].toFixed(2)}) ÷ (${p2[0]} − ${p1[0]}). ${m<0?"The line slopes down, so the slope is negative.":""}`,"bad"); return; }
+    cbtn.onclick=()=>{ const pv=A.parseTyped(String($("v").value).replace(/[−–]/g,"-")), val=pv?pv.v:NaN, u=$("u").value; if(isNaN(val)){ g.msg("Type the slope as a number.","warn"); return; }
+      const ok=Math.abs(val-m)<=Math.abs(m)*.02+1e-9||(!!A.CALC&&A.CALC.check($("v").value,m,{tol:.02,minSf:2})===true); A.markBox($("v"),ok);
+      if(!ok){ g.lose(); H.miss("m",`Use two points on the line: slope = (change in y) ÷ (change in x).${m<0?" The line slopes down, so the slope is negative.":""}`,{setup:`slope = (${+p2[1].toFixed(2)} − ${+p1[1].toFixed(2)}) ÷ (${p2[0]} − ${p1[0]})`,fill:()=>{ $("v").value=String(m); $("u").value=C.u; cbtn.onclick(); }}); return; }
       if(u!==C.u){ g.msg("The number is right. The unit is the y-axis unit divided by the x-axis unit.","bad"); return; }
-      g.win(); g.msg(`✔ Slope = ${String(+(p2[1]-p1[1]).toFixed(2)).replace("-","−")} ${C.yu} ÷ ${p2[0]-p1[0]} ${C.xu} = ${String(m).replace("-","−")} ${C.u}, the ${C.what}.`,"good"); }; }
-  next(); };
+      H.win(); g.msg(`✔ Slope = ${String(+(p2[1]-p1[1]).toFixed(2)).replace("-","−")} ${C.yu} ÷ ${p2[0]-p1[0]} ${C.xu} = ${String(m).replace("-","−")} ${C.u}, the ${C.what}.`,"good"); H.done(); }; }
+  host._sl={P:()=>({m,u:C.u}),help:()=>H}; next(); };
 
 /* ---------- sources ---------- */
 (function(){ const SRC={CO2:'Mauna Loa annual mean carbon dioxide, 1959–2023: X. Lan, P. Tans and K. W. Thoning, <i>Trends in globally-averaged CO<sub>2</sub> determined from NOAA Global Monitoring Laboratory measurements</i>, NOAA GML. <a href="https://gml.noaa.gov/ccgg/trends/data.html" target="_blank" rel="noopener">gml.noaa.gov/ccgg/trends</a>',
@@ -13213,25 +12090,7 @@ S.CopperYieldLab=function(host){ const AL=0.27, THEO=+(AL/26.98*1.5*63.55).toFix
 /* ---------- Unit 1: the sample slicer (intensive vs. extensive properties) ---------- */
 (function(){ const A=window.AS, L=A&&A.U0, T=A&&A.U7; if(!L||!T) return; const INK="#1b2328", GRAY="#5f6b72";
 const SUB={al:{n:"Aluminum",d:2.70,mp:"660 °C",bp:"2519 °C",col:"silver-gray",fill:"#c9cfd4",u:"cm³"},au:{n:"Gold",d:19.3,mp:"1064 °C",bp:"2856 °C",col:"yellow",fill:"#e8c547",u:"cm³"},water:{n:"Water (20 °C)",d:0.998,mp:"0 °C",bp:"100 °C",col:"colorless",fill:"#cfe6f5",u:"mL"}};
-L.SampleSlicer=function(host){ let k="al", V=40, moves=0;
-  host.innerHTML=`<div class="lab-b"><p class="how">Change the size of the sample, or cut it in half. Watch which properties change with the amount of matter (extensive) and which stay the same (intensive).</p>
-   <div class="controls g8-ctl"><div class="seg" role="group" aria-label="Substance">${Object.entries(SUB).map(([q,s])=>`<button type="button" data-k="${q}" aria-pressed="${q===k}">${s.n}</button>`).join("")}</div><label class="g8-sl"><span>Sample size</span><input type="range" min="5" max="80" step="1" value="${V}" data-r="v" aria-label="sample volume"><b data-r="vv"></b></label><button type="button" class="btn ghost" data-r="half">Cut in half</button></div>
-   <div class="g8-row"><div class="t7-svg ss-pic" data-r="pic"></div><div class="g8-side"><table class="nt ss-tbl" data-r="tbl"></table><div class="t7-card" data-r="info"></div></div></div></div>`;
-  const $=q=>host.querySelector(`[data-r="${q}"]`); let last=null;
-  function draw(){ const s=SUB[k]; $("vv").textContent=V+" "+s.u;
-    const side=Math.cbrt(V)*26; let g="";
-    if(k==="water"){ const h=V*2.6; g=`<path d="M70 60V260q0 8 8 8h104q8 0 8-8V60" fill="none" stroke="${INK}" stroke-width="3"/><rect x="73" y="${266-h}" width="114" height="${h}" fill="${s.fill}"/>`+[20,40,60,80].map(m=>`<line x1="70" y1="${266-m*2.6}" x2="84" y2="${266-m*2.6}" stroke="${INK}" stroke-width="1.5"/>`+T.t(92,266-m*2.6+4,m+" mL",{fs:11,c:GRAY,a:"start"})).join(""); }
-    else { const x=130-side*0.55, y=250-side; g=`<path d="M${x} ${y}h${side}l${side*0.35} ${-side*0.3}h${-side}z" fill="#fff" fill-opacity=".55" stroke="${INK}" stroke-width="2"/><path d="M${x+side} ${y}v${side}l${side*0.35} ${-side*0.3}v${-side}z" fill="${s.fill}" stroke="${INK}" stroke-width="2" style="filter:brightness(.8)"/><rect x="${x}" y="${y}" width="${side}" height="${side}" fill="${s.fill}" stroke="${INK}" stroke-width="2"/>`+`<rect x="40" y="250" width="200" height="10" fill="#b7c0c6" stroke="${INK}" stroke-width="1.5"/>`; }
-    $("pic").innerHTML=T.svg(280,290,g,`${s.n} sample, ${V} ${s.u}`);
-    const m=(s.d*V);
-    const rows=[["Mass",(m>=100?m.toFixed(0):m.toFixed(1))+" g","ext"],["Volume",V+" "+s.u,"ext"],["Density",s.d+" g/"+s.u,"int"],["Melting point",s.mp,"int"],["Boiling point",s.bp,"int"],["Color",s.col,"int"]];
-    $("tbl").innerHTML=`<tr><th>Property</th><th>Value</th>${moves>=2?"<th>Type</th>":""}</tr>`+rows.map(([p,v,t])=>`<tr class="${t==="ext"&&last!==null&&last!==V?"ss-ch":""}"><td>${p}</td><td><b>${v}</b></td>${moves>=2?`<td class="${t==="ext"?"ss-ext":"ss-int"}">${t==="ext"?"Extensive: changes":"Intensive: stays the same"}</td>`:""}</tr>`).join("");
-    if(moves<2){ $("info").innerHTML=`<b>Investigate</b><span>Change the size of the sample at least twice, or cut it in half. Watch the table: which properties change when the amount of matter changes, and which stay the same?</span>`; last=V; return; }
-    $("info").innerHTML=`<b>Density = mass ÷ volume = ${(m>=100?m.toFixed(0):m.toFixed(1))} g ÷ ${V} ${s.u} = ${s.d} g/${s.u}</b><span>Mass and volume both change with the size of the sample, but their ratio does not. Thus, density, like melting point and color, can be used to identify a substance.</span>`; last=V; }
-  $("v").addEventListener("input",e=>{ V=+e.target.value; draw(); }); $("v").addEventListener("change",()=>{ moves++; draw(); });
-  $("half").addEventListener("click",()=>{ V=Math.max(5,Math.round(V/2)); $("v").value=V; moves++; draw(); });
-  A.$$("[data-k]",host).forEach(b=>b.addEventListener("click",()=>{ k=b.dataset.k; A.$$("[data-k]",host).forEach(x=>x.setAttribute("aria-pressed",String(x===b))); last=null; draw(); }));
-  draw(); };
+/* L.SampleSlicer: old version removed (p25) */
 })();
 
 /* ---------- Unit 5: testing the products of combustion (r-predict-comb) ---------- */
@@ -13240,44 +12099,7 @@ const FUELS={wax:{n:"Candle (paraffin wax)",C:true,H:true,eq:{r:["C25H52","O2"],
   eth:{n:"Ethanol burner",C:true,H:true,eq:{r:["C2H5OH","O2"],p:["CO2","H2O"],c:[1,3,2,3]},flame:"#3b82f6"},
   but:{n:"Butane lighter",C:true,H:true,eq:{r:["C4H10","O2"],p:["CO2","H2O"],c:[2,13,8,10]},flame:"#F6A21E"},
   h2:{n:"Hydrogen gas jet",C:false,H:true,eq:{r:["H2","O2"],p:["H2O"],c:[2,1,2]},flame:"#9ec5ff"}};
-R.CombustionTests=function(host){ let k="wax", held=0, cobalt=null, lime=null, raf=0, t0=performance.now(), holding=false, hs=0;
-  host.innerHTML=`<div class="lab-b"><p class="how">Hold a cold, dry beaker upside down over the flame, then test what collects inside. Cobalt chloride paper turns from blue to pink when it touches water. Limewater turns milky when carbon dioxide bubbles into it.</p>
-   <div class="controls"><span class="ctl-label">Fuel:</span><div class="seg" role="group" aria-label="Fuel">${Object.entries(FUELS).map(([q,f])=>`<button type="button" data-k="${q}" aria-pressed="${q===k}">${f.n}</button>`).join("")}</div></div>
-   <div class="controls"><button type="button" class="btn" data-r="hold">Hold the beaker over the flame</button><button type="button" class="btn ghost" data-r="co">Touch cobalt chloride paper to the inside</button><button type="button" class="btn ghost" data-r="li">Pour in limewater and swirl</button></div>
-   <div class="g8-row"><div class="t7-svg ct-pic" data-r="pic"></div><div class="g8-side"><table class="nt ct-tbl" data-r="tbl"></table><div class="t7-card" data-r="info"></div><div data-r="q"></div></div></div></div>`;
-  const $=q=>host.querySelector(`[data-r="${q}"]`), F=()=>FUELS[k];
-  function scene(t){ const f=F(); let s="";
-    /* burner / candle */
-    if(k==="wax") s+=`<rect x="122" y="250" width="36" height="70" rx="3" fill="#f7f1e3" stroke="${INK}" stroke-width="2"/><line x1="140" y1="250" x2="140" y2="240" stroke="${INK}" stroke-width="2"/>`;
-    else if(k==="eth") s+=`<path d="M108 320h64l-8-44h-48z" fill="#e8f2fb" stroke="${INK}" stroke-width="2"/><rect x="132" y="252" width="16" height="24" fill="#cfd5da" stroke="${INK}" stroke-width="1.6"/>`;
-    else if(k==="but") s+=`<rect x="124" y="252" width="32" height="68" rx="6" fill="#e05252" stroke="${INK}" stroke-width="2"/><rect x="128" y="240" width="24" height="14" fill="#9aa4ab" stroke="${INK}" stroke-width="1.6"/>`;
-    else s+=`<path d="M136 320V246h8v74" fill="#cfd5da" stroke="${INK}" stroke-width="2"/><rect x="118" y="300" width="44" height="20" rx="3" fill="#9aa4ab" stroke="${INK}" stroke-width="1.6"/>`;
-    const fl=Math.sin(t*9)*2+Math.sin(t*13)*1.5, top=196+fl;
-    s+=`<path d="M140 ${top} C128 214 128 232 140 242 C152 232 152 214 140 ${top}Z" fill="${f.flame}" fill-opacity=".85"/><path d="M140 ${top+18} C134 226 134 236 140 241 C146 236 146 226 140 ${top+18}Z" fill="#fff" fill-opacity=".6"/>`;
-    /* inverted beaker */
-    const by=holding||held? 70 : 20, bx=90;
-    if(lime!==null){ /* beaker turned right side up, set aside, limewater swirled inside */ const bx=172, by=150;
-      s+=`<g><path d="M${bx} ${by}V${by+112}q0 8 8 8h84q8 0 8-8V${by}" transform="scale(1)" fill="#f4f9fc" fill-opacity=".55" stroke="${INK}" stroke-width="2.5"/><path d="M${bx+2} ${by+88}h96v24q0 6-6 6h-84q-6 0-6-6z" fill="${lime?"#dfe3e6":"#e8f4ff"}"/>`+(lime?[...Array(40)].map((_,i)=>`<circle cx="${bx+8+(i*13)%86}" cy="${by+94+(i*7)%20}" r="1.6" fill="#b9c0c6"/>`).join(""):"")+T.t(bx+50,by-8,"limewater, swirled",{fs:12,c:GRAY});
-      s+=`</g>`; return T.svg(280,330,s,`${f.n}: limewater test`); }
-    s+=`<g><path d="M${bx} ${by+120}V${by+8}q0-8 8-8h84q8 0 8 8V${by+120}" fill="#f4f9fc" fill-opacity=".55" stroke="${INK}" stroke-width="2.5"/>`;
-    if(f.H&&hs>0.05){ const n=Math.round(hs*22); for(let i=0;i<n;i++){ const x=bx+10+(i*29)%80, y=by+14+((i*17)%90); s+=`<ellipse cx="${x}" cy="${y}" rx="2.2" ry="3" fill="#cfe8f8" stroke="#7fb3d5" stroke-width=".8"/>`; } }
-    s+=`</g>`;
-    if(cobalt!==null) s+=`<rect x="200" y="${by+40}" width="44" height="14" rx="2" fill="${cobalt?"#e7a2c0":"#5b8fd6"}" stroke="${INK}" stroke-width="1.5"/>`+T.t(222,by+70,cobalt?"pink":"still blue",{fs:12,c:cobalt?"#b0306a":"#2b5aa0"});
-    return T.svg(280,330,s,`${f.n} burning under an upside-down beaker`); }
-  function table(){ const f=F(); $("tbl").innerHTML=`<tr><th>Test</th><th>Result</th><th>Means</th></tr><tr><td>Mist inside the beaker</td><td>${hs<1?"—":f.H?"droplets form":"none"}</td><td>${hs<1?"":f.H?"a liquid formed":""}</td></tr><tr><td>Cobalt chloride paper</td><td>${cobalt===null?"—":cobalt?"blue → pink":"stays blue"}</td><td>${cobalt===null?"":cobalt?"<b>water</b> formed":"no water"}</td></tr><tr><td>Limewater</td><td>${lime===null?"—":lime?"turns milky":"stays clear"}</td><td>${lime===null?"":lime?"<b>carbon dioxide</b> formed":"no carbon dioxide"}</td></tr>`; }
-  function ask(){ if(cobalt===null||lime===null){ $("q").innerHTML=""; $("info").innerHTML=`<b>${F().n}</b><span>${hs<1?"Hold the beaker over the flame first.":"Now test what collected in the beaker."}</span>`; return; }
-    $("info").innerHTML=`<b>Which elements must the fuel contain?</b><span>The oxygen in the products could have come from the air, so only the other elements can be concluded.</span>`;
-    $("q").innerHTML=`<div class="lg-btns">${[["C","carbon"],["H","hydrogen"]].map(([e,n])=>`<label class="chk"><input type="checkbox" data-e="${e}"> ${n}</label>`).join("")}<button type="button" class="btn" data-r="cq">Check</button></div><div class="status" data-r="qm"></div>`;
-    $("cq").onclick=()=>{ const C=host.querySelector('[data-e="C"]').checked, H=host.querySelector('[data-e="H"]').checked, f=F(), m=$("qm");
-      if(C===f.C&&H===f.H){ m.className="status good"; m.innerHTML=`✔ ${f.C?"Carbon dioxide shows the fuel contains carbon, and water shows it contains hydrogen":"Water shows the fuel contains hydrogen. No carbon dioxide formed, so it contains no carbon"}.<div class="ct-eq">${R.eqHTML(f.eq)}</div>${f.C?"":"Burning hydrogen is a synthesis reaction, not the combustion of a hydrocarbon."}`; }
-      else { m.className="status bad"; m.textContent="Use the test results: water contains hydrogen and carbon dioxide contains carbon. Each element in the products came from the fuel or from the oxygen in the air."; } }; }
-  function frame(now){ if(!host.isConnected) return; const t=(now-t0)/1000; if(holding){ hs=Math.min(1,hs+0.004); if(hs>=1){ holding=false; held=1; table(); ask(); } } $("pic").innerHTML=scene(t); raf=requestAnimationFrame(frame); }
-  function reset(){ held=0; holding=false; hs=0; cobalt=null; lime=null; table(); ask(); }
-  $("hold").onclick=()=>{ if(held||holding) return; holding=true; };
-  $("co").onclick=()=>{ if(!held){ $("info").innerHTML="<b>Hold the beaker over the flame first.</b>"; return; } cobalt=F().H; table(); ask(); };
-  $("li").onclick=()=>{ if(!held){ $("info").innerHTML="<b>Hold the beaker over the flame first.</b>"; return; } if(cobalt===null){ $("info").innerHTML="<b>Test the droplets with cobalt chloride paper first</b><span>The limewater would wash them away.</span>"; return; } lime=F().C; table(); ask(); };
-  A.$$("[data-k]",host).forEach(b=>b.addEventListener("click",()=>{ k=b.dataset.k; A.$$("[data-k]",host).forEach(x=>x.setAttribute("aria-pressed",String(x===b))); reset(); }));
-  reset(); raf=requestAnimationFrame(frame); };
+/* R.CombustionTests: old version removed (p25) */
 })();
 
 /* Unit 9 Solutions (saved for later, Nov 12): Interactive #11 dissolving salt vs sugar vs ink, and the solubility curve explorer. Namespace Z = A.U9. */
@@ -13285,58 +12107,7 @@ R.CombustionTests=function(host){ let k="wax", held=0, cobalt=null, lime=null, r
 const INK="#1b2328", GRAY="#5f6b72", BLUE="#2E75D6", RED="#E00000", GREEN="#00843c";
 
 /* ---------- #11 Dissolving: sodium chloride vs sugar vs ink ---------- */
-Z.DissolveSim=function(host){ let kind="salt", P=[], raf=0, last=0, t=0, stir=false, bulb=0;
-  const W=520,H=340, X0=20,X1=500,Y0=14,Y1=314;
-  host.innerHTML=`<div class="lab-b"><p class="how">Drop each solute into water and watch the particles. Water molecules (red oxygen, blue hydrogens) pull particles off the solid. A conductivity tester shows whether the solution contains ions that are free to move.</p>
-   <div class="controls"><div class="seg" role="group" aria-label="Solute"><button type="button" data-k="salt" aria-pressed="true">Sodium chloride (NaCl)</button><button type="button" data-k="sugar" aria-pressed="false">Sugar (C<sub>12</sub>H<sub>22</sub>O<sub>11</sub>)</button><button type="button" data-k="ink" aria-pressed="false">Ink (dye)</button></div><label class="chk"><input type="checkbox" data-r="stir"> Stir</label><button type="button" class="btn ghost" data-r="reset">Start over</button></div>
-   <div class="g8-row"><canvas class="z9-cv" width="${W}" height="${H}" aria-label="Particle view of a solid dissolving in water"></canvas><div class="g8-side"><div class="t7-svg z9-bulb" data-r="bulb"></div><div class="t7-card" data-r="info"></div></div></div></div>`;
-  const cv=host.querySelector("canvas"), c=cv.getContext("2d"), $=k=>host.querySelector(`[data-r="${k}"]`); const rnd=T.rng(17);
-  const R={w:14,na:7,cl:10,sug:12,dye:8};
-  function setup(){ P=[]; const r=T.rng(kind==="salt"?3:kind==="sugar"?5:7);
-    /* the solid, as a block of particles at the bottom center */
-    if(kind==="salt"){ for(let row=0;row<4;row++) for(let col=0;col<6;col++){ const cat=(row+col)%2===0; P.push({t:cat?"na":"cl",r:cat?R.na:R.cl,x:200+col*20,y:Y1-12-row*20,vx:0,vy:0,fixed:true}); } }
-    else if(kind==="sugar"){ for(let row=0;row<3;row++) for(let col=0;col<5;col++) P.push({t:"sug",r:R.sug,x:196+col*26,y:Y1-14-row*26,vx:0,vy:0,fixed:true}); }
-    else { for(let row=0;row<3;row++) for(let col=0;col<5;col++) P.push({t:"dye",r:R.dye,x:220+col*17+(row%2?8:0),y:Y0+20+row*15,vx:0,vy:0,fixed:true}); }
-    /* water molecules everywhere else */
-    let tries=0; while(P.filter(p=>p.t==="w").length<30&&tries<5000){ tries++; const x=X0+12+r()*(X1-X0-24), y=Y0+12+r()*(Y1-Y0-24); if(P.every(q=>Math.hypot(q.x-x,q.y-y)>q.r+R.w+2)){ const a=r()*6.283; P.push({t:"w",r:R.w,x,y,vx:Math.cos(a)*30,vy:Math.sin(a)*30,ang:r()*6.283,fixed:false}); } }
-    t=0; bulb=0; }
-  const free=()=>P.filter(p=>p.t!=="w"&&!p.fixed);
-  function release(){ /* pull one edge particle off the solid: water must be touching it */ const solid=P.filter(p=>p.fixed); if(!solid.length) return;
-    const edge=solid.filter(p=>solid.filter(q=>q!==p&&Math.hypot(q.x-p.x,q.y-p.y)<30).length<(kind==="ink"?6:4));
-    const cand=(edge.length?edge:solid).filter(p=>P.some(w=>w.t==="w"&&Math.hypot(w.x-p.x,w.y-p.y)<p.r+R.w+8));
-    const p=A.pick(cand.length?cand:edge.length?edge:solid); p.fixed=false; const a=-Math.PI/2+(rnd()-.5)*2; p.vx=Math.cos(a)*22; p.vy=Math.sin(a)*22; }
-  function step(dt){ t+=dt; const rate=(kind==="ink"?1.6:0.9)*(stir?2.2:1);
-    if(Math.floor((t-dt)*rate)!==Math.floor(t*rate)) release();
-    P.forEach(p=>{ if(p.fixed) return; const sp=p.t==="w"?34:p.t==="sug"?14:18;
-      p.vx+=(rnd()-.5)*sp*dt*6; p.vy+=(rnd()-.5)*sp*dt*6; if(stir){ const cx=(X0+X1)/2, cy=(Y0+Y1)/2, dx=p.x-cx, dy=p.y-cy, d=Math.hypot(dx,dy)||1; p.vx+=-dy/d*40*dt; p.vy+=dx/d*40*dt; }
-      const v=Math.hypot(p.vx,p.vy), m=sp*(stir?1.8:1); if(v>m){ p.vx*=m/v; p.vy*=m/v; }
-      p.x+=p.vx*dt; p.y+=p.vy*dt;
-      if(p.x<X0+p.r){p.x=X0+p.r;p.vx=Math.abs(p.vx);} if(p.x>X1-p.r){p.x=X1-p.r;p.vx=-Math.abs(p.vx);} if(p.y<Y0+p.r){p.y=Y0+p.r;p.vy=Math.abs(p.vy);} if(p.y>Y1-p.r){p.y=Y1-p.r;p.vy=-Math.abs(p.vy);} });
-    /* keep every particle apart (no overlaps) */
-    for(let pass=0;pass<2;pass++) for(let i=0;i<P.length;i++) for(let j=i+1;j<P.length;j++){ const a=P[i], b=P[j], dx=b.x-a.x, dy=b.y-a.y, d=Math.hypot(dx,dy)||.01, D=a.r+b.r+1; if(d<D){ const o=(D-d), nx=dx/d, ny=dy/d; if(a.fixed&&b.fixed) continue; if(a.fixed){ b.x+=nx*o; b.y+=ny*o; } else if(b.fixed){ a.x-=nx*o; a.y-=ny*o; } else { a.x-=nx*o/2; a.y-=ny*o/2; b.x+=nx*o/2; b.y+=ny*o/2; } } }
-    /* water orientation: oxygen toward a nearby cation, hydrogens toward a nearby anion */
-    P.forEach(w=>{ if(w.t!=="w") return; let best=null, bd=40; free().concat(P.filter(p=>p.fixed)).forEach(p=>{ if(p.t==="na"||p.t==="cl"||p.t==="sug"){ const d=Math.hypot(p.x-w.x,p.y-w.y); if(d<bd){ bd=d; best=p; } } });
-      if(best&&(best.t==="na"||best.t==="cl")){ const to=Math.atan2(best.y-w.y,best.x-w.x); const want=best.t==="na"? to : to+Math.PI; let da=((want-w.ang+Math.PI*3)%(Math.PI*2))-Math.PI; w.ang+=da*Math.min(1,dt*5); } else w.ang+=dt*(rnd()-.5)*3; });
-    const ions=free().filter(p=>p.t==="na"||p.t==="cl").length; bulb+=(Math.min(1,ions/12)-bulb)*Math.min(1,dt*2); }
-  function draw(){ c.clearRect(0,0,W,H); c.fillStyle="#eef7fd"; c.fillRect(X0,Y0,X1-X0,Y1-Y0); c.strokeStyle=INK; c.lineWidth=2.5; c.strokeRect(X0,Y0,X1-X0,Y1-Y0);
-    P.forEach(p=>{ if(p.t==="w"){ const ux=-Math.cos(p.ang), uy=-Math.sin(p.ang); /* hydrogens point away from ang+π side */
-        /* Nov 14: O–H bond lines; atoms spaced so each line shows */ const hx=(k)=>p.x+Math.cos(p.ang+Math.PI+k)*10.5, hy=(k)=>p.y+Math.sin(p.ang+Math.PI+k)*10.5;
-        c.strokeStyle=INK; c.lineWidth=1.3; [.95,-.95].forEach(k=>{ c.beginPath(); c.moveTo(p.x,p.y); c.lineTo(hx(k),hy(k)); c.stroke(); });
-        [.95,-.95].forEach(k=>{ c.beginPath(); c.arc(hx(k),hy(k),3.4,0,7); c.fillStyle="#2E75D6"; c.fill(); c.strokeStyle=INK; c.lineWidth=1; c.stroke(); });
-        c.beginPath(); c.arc(p.x,p.y,5.6,0,7); c.fillStyle=RED; c.fill(); c.stroke(); return; }
-      const col=p.t==="na"?"#A98BDB":p.t==="cl"?"#F28C28":p.t==="sug"?"#f4e3b5":"#7b2cbf";
-      c.beginPath(); c.arc(p.x,p.y,p.r,0,7); c.fillStyle=col; c.fill(); c.strokeStyle=INK; c.lineWidth=1.4; c.stroke();
-      if(p.t==="na"||p.t==="cl"){ c.fillStyle="#fff"; c.font="bold 11px Inter,Arial"; c.textAlign="center"; c.fillText(p.t==="na"?"+":"−",p.x,p.y+4); } });
-    c.fillStyle=GRAY; c.font="bold 12px Inter,Arial"; c.textAlign="left"; c.fillText("magnified view (particles not to scale)",X0,H-6); }
-  function side(){ const n=free().length, tot=P.filter(p=>p.t!=="w").length, b=bulb;
-    $("bulb").innerHTML=T.svg(200,150,`<circle cx="100" cy="52" r="30" fill="${b>.05?`rgba(255,214,10,${(.25+.75*b).toFixed(2)})`:"#f2f4f5"}" stroke="${INK}" stroke-width="2.5"/>${b>.3?[...Array(8)].map((_,i)=>{ const a=i/8*6.283; return `<line x1="${100+Math.cos(a)*36}" y1="${52+Math.sin(a)*36}" x2="${100+Math.cos(a)*46}" y2="${52+Math.sin(a)*46}" stroke="#F2B705" stroke-width="3"/>`; }).join(""):""}<rect x="88" y="80" width="24" height="16" fill="#9aa4ab" stroke="${INK}" stroke-width="1.5"/>`+T.t(100,124,b>.3?"Bulb lights: ions carry the current":"Bulb stays dark",{fs:12.5})+T.t(100,142,"conductivity tester",{fs:11,c:GRAY}),"Conductivity tester");
-    $("info").innerHTML= kind==="salt"? `<b>${n} of ${tot} ions dissolved</b><span>NaCl <b>dissociates</b>: it separates into Na<sup>+</sup> and Cl<sup>−</sup> ions. The partially negative oxygen ends of water molecules face the Na<sup>+</sup> ions, and the partially positive hydrogen ends face the Cl<sup>−</sup> ions. Free-moving ions let the solution conduct electricity.</span>`
-      : kind==="sugar"? `<b>${n} of ${tot} molecules dissolved</b><span>Sugar molecules separate from each other but stay whole: no ions form. Polar water molecules attract the polar sugar molecules (like dissolves like). With no ions, the solution does not conduct electricity.</span>`
-      : `<b>${n} of ${tot} dye molecules spread out</b><span>The dye molecules mix into the water by diffusion: they spread from where they are concentrated to where they are not, until the color is even throughout. No ions form, so the bulb stays dark.</span>`; }
-  function loop(now){ if(!host.isConnected) return; const dt=Math.min(.05,(now-(last||now))/1000); last=now; step(dt); draw(); if(Math.floor(now/300)!==Math.floor((now-dt*1000)/300)) side(); raf=requestAnimationFrame(loop); }
-  A.$$("[data-k]",host).forEach(b=>b.addEventListener("click",()=>{ kind=b.dataset.k; A.$$("[data-k]",host).forEach(x=>x.setAttribute("aria-pressed",String(x===b))); setup(); side(); }));
-  $("stir").addEventListener("change",e=>{ stir=e.target.checked; }); $("reset").addEventListener("click",()=>{ setup(); side(); });
-  setup(); side(); raf=requestAnimationFrame(loop); };
+/* Z.DissolveSim: old version removed (p25) */
 
 /* ---------- Solubility curve explorer ---------- */
 /* g solute per 100 g water at 0, 20, 40, 60, 80, 100 °C (MilliporeSigma solubility table) */
@@ -14631,57 +13402,8 @@ const sub=s=>`<sub>${s}</sub>`;
 const AVO=[
  {t:(v1,n1,n2)=>`A balloon holds <v k="n1">${n1} mol</v> of helium and has a volume of <v k="V1">${v1} L</v>. More helium is added at constant temperature and pressure until the balloon holds <v k="n2">${n2} mol</v>. What is the new volume of the balloon?`,unk:"V2",g:()=>{ const n1=A.pick([0.150,0.200,0.250,0.300]), f=A.pick([1.5,2,2.4]); return {n1,n2:+(n1*f).toFixed(3),V1:A.pick([3.60,4.80,6.10,7.35])}; }},
  {t:(v1,n1,v2)=>`A ${A.pick(["tank","syringe","cylinder with a movable piston"])} holds <v k="V1">${v1} L</v> of nitrogen gas, which is <v k="n1">${n1} mol</v>. Some of the gas is released at constant temperature and pressure until the volume is <v k="V2">${v2} L</v>. How many moles of gas remain?`,unk:"n2",g:()=>{ const V1=A.pick([2.40,3.00,4.50,6.00]), n1=A.pick([0.100,0.125,0.200,0.250]); return {V1,n1,V2:+(V1*A.pick([.4,.5,.6,.75])).toFixed(2)}; }},
- {t:(v1,n1,v2)=>`At constant temperature and pressure, <v k="n1">${n1} mol</v> of oxygen gas occupies <v k="V1">${v1} L</v>. How many moles of oxygen gas occupy <v k="V2">${v2} L</v> under the same conditions?`,unk:"n2",g:()=>{ const n1=A.pick([0.500,0.750,1.20]), V1=+(n1*24.5).toFixed(1); return {n1,V1,V2:A.pick([18.0,30.0,45.5,61.2])}; }}];
-G.AvogadroGame=function(host){ let mode="easy", Pb=null, dd=null, ds=null, ok1=false, ok2=false, okS=false;
-  const g=A.Game(host,{how:"Solve each problem with Avogadro’s law, using the steps from the notes. Easy: drag the values from the problem into the table; the substitution is done for you. Medium: also drag each value from your table into its place in the equation. Hard: type every value and unit, in the table and in the equation."});
-  g.seg("Level",[["easy","Easy"],["med","Medium"],["hard","Hard"]],mode,v=>{ mode=v; next(); });
-  g.button("New problem",()=>next(),"ghost");
-  const KEYS=["V1","n1","V2","n2"], lab=k=>`${k[0]}${sub(k[1])}`, U={V:"L",n:"mol"};
-  function next(){ g.fresh(); g.msg(""); ok1=ok2=okS=false; ds=null; const tpl=A.pick(AVO), v=tpl.g();
-    const vals={V1:v.V1,n1:v.n1,V2:v.V2,n2:v.n2}; vals[tpl.unk]=null;
-    const known=KEYS.filter(k=>vals[k]!=null), ans= tpl.unk==="V2"? v.V1*v.n2/v.n1 : v.n1*v.V2/v.V1;
-    const fm=k=>k[0]==="V"? (+vals[k]).toFixed(2).replace(/\.?0+$/,m=>m.startsWith(".")&&m.length>1?"":m) : String(vals[k]);
-    const fV=x=>(+x).toFixed(2), fN=x=>(+x).toFixed(3), fmt=k=>k[0]==="V"? fV(vals[k]) : fN(vals[k]);
-    const txt=G.markUnknown(tpl.unk==="V2"? tpl.t(fV(vals.V1),fN(vals.n1),fN(v.n2)) : tpl.t(fV(vals.V1),fN(vals.n1),fV(vals.V2)),tpl.unk);
-    Pb={vals,unk:tpl.unk,ans,fmt};
-    g.stage.innerHTML=`<div class="t7-prob">${txt.replace(/<v k="(\w+)">(.*?)<\/v>/g,(_,k,t)=>`<span class="t7-val" data-k="${k}">${t}</span>`)}</div>
-     <div class="da-step" data-r="s1"><h4>Step 1: Read the question and list all given variables and the unknown</h4><p class="muted g8-tip">${mode==="hard"?"Type each value and its unit. Type ? for the unknown (leave its unit empty).":"Drag each highlighted value from the problem into the table. Then drag the highlighted unknown (what the question asks you to find) into its box."}</p>
-       <table class="g8-giv"><tr><th></th><th>Initial (1)</th><th>Final (2)</th></tr>${["V","n"].map(x=>`<tr><th>${x==="V"?"Volume":"Moles"}</th>${[1,2].map(i=>`<td>${lab(x+i)} = ${mode==="hard"?`<input class="inp" data-s="${x+i}" style="width:90px" aria-label="${x+i}"> <input class="inp g8-tu" data-u="${x+i}" style="width:64px" placeholder="unit" aria-label="${x+i} unit">`:`<span class="da-slot g8-slot" data-s="${x+i}"><span class="dd-body"></span></span>`}</td>`).join("")}</tr>`).join("")}</table>
-       ${mode!=="hard"?`<div class="dd-pool" data-r="pool"></div>`:""}<div class="controls" style="justify-content:flex-end"><button class="btn sm" type="button" data-r="c1">Check Step 1</button></div></div>
-     <div class="da-step"><h4>Step 2: If necessary, convert all temperatures to kelvin</h4><p class="muted g8-tip">Temperature is held constant in Avogadro’s law problems, so no conversion is needed.</p></div>
-     <div class="da-step locked" data-r="s3"><h4>Step 3: Write down the gas law</h4><div class="controls" data-r="laws">${A.shuffle([["avo",`<span class="cx-frac"><span>V<sub>1</sub></span><span>n<sub>1</sub></span></span> = <span class="cx-frac"><span>V<sub>2</sub></span><span>n<sub>2</sub></span></span>`],["boy","P<sub>1</sub>V<sub>1</sub> = P<sub>2</sub>V<sub>2</sub>"],["gay",`<span class="cx-frac"><span>P<sub>1</sub></span><span>T<sub>1</sub></span></span> = <span class="cx-frac"><span>P<sub>2</sub></span><span>T<sub>2</sub></span></span>`],["cha",`<span class="cx-frac"><span>V<sub>1</sub></span><span>T<sub>1</sub></span></span> = <span class="cx-frac"><span>V<sub>2</sub></span><span>T<sub>2</sub></span></span>`]]).map(([k,h])=>`<button type="button" class="btn ghost mth g8-law" data-l="${k}">${h}</button>`).join("")}</div></div>
-     <div class="da-step locked" data-r="s4"><h4>Step 4: Substitute the variables and solve for the unknown</h4><div class="g8-subst mth" data-r="sub"></div><div class="controls" data-r="subc" hidden style="justify-content:flex-end"><button class="btn sm" type="button" data-r="c-sub">Check setup</button></div><div class="controls" data-r="ansrow"><b class="t7-line">${lab(Pb.unk)} =</b><input class="inp" data-r="ans" inputmode="decimal" style="width:130px" aria-label="answer"><b>${U[Pb.unk[0]]}</b><button class="btn sm" type="button" data-r="go">Check answer</button></div></div>`;
-    if(mode!=="hard"){ const srcs=A.$$(".t7-prob .t7-val",g.stage).map(el=>({id:el.dataset.k,el,html:el.dataset.k==="unk"?"?":el.innerHTML}));
-      dd=A.TextDrag({root:g.root,pool:g.stage.querySelector('[data-r="pool"]'),targets:A.$$(".g8-slot",g.stage).map(el=>({el,id:el.dataset.s})),sources:srcs,extras:srcs.some(x=>x.id==="unk")?[]:[{id:"unk",html:"?"}],onChange:()=>{}}); }
-    const q=s=>g.stage.querySelector(s);
-    q('[data-r="c1"]').addEventListener("click",check1);
-    A.$$(".g8-law",g.stage).forEach(b=>b.addEventListener("click",()=>{ if(!ok1||ok2) return; const good=b.dataset.l==="avo"; A.markBox(b,good);
-      if(!good){ g.lose(); g.msg("That gas law does not relate the volume and the amount of gas. This problem changes the volume and the moles while the temperature and pressure stay the same.","bad"); return; }
-      ok2=true; q('[data-r="s4"]').classList.remove("locked"); g.msg("");
-      const sv=k=>Pb.vals[k]==null? `<b>${lab(k)}</b>` : mode==="hard"? `(<input class="inp g8-sb" data-k="${k}" inputmode="decimal" aria-label="${k} value" placeholder="${k[0]}${"₀₁₂"[+k[1]]}"> <input class="inp g8-su" data-k="${k}" placeholder="unit" aria-label="${k} unit">)` : mode==="med"? `<span class="g8-slot g8-ss" data-t="${k}"></span>` : `(${Pb.fmt(k)} ${U[k[0]]})`;
-      q('[data-r="sub"]').innerHTML=(mode==="hard"?`<p class="muted g8-tip">Type each value and its unit into its place in the equation, then press Check setup.</p>`:mode==="med"?`<p class="muted g8-tip">Drag each value from your table in Step 1 into its place in the equation, then press Check setup.</p>`:"")+`<div class="g8-eq"><span class="cx-frac"><span>${sv("V1")}</span><span>${sv("n1")}</span></span> = <span class="cx-frac"><span>${sv("V2")}</span><span>${sv("n2")}</span></span></div>`;
-      okS=mode==="easy"; q('[data-r="subc"]').hidden=mode==="easy"; q('[data-r="ansrow"]').hidden=mode!=="easy";
-      if(mode==="med") ds=A.TextDrag({root:g.root,sources:KEYS.filter(k=>Pb.vals[k]!=null).map(k=>({id:k,el:g.stage.querySelector(`.g8-giv [data-s="${k}"]`),html:`${Pb.fmt(k)} ${U[k[0]]}`})),targets:A.$$(".g8-ss",g.stage).map(el=>({el,id:el.dataset.t})),onChange:()=>{}}); }));
-    q('[data-r="c-sub"]').addEventListener("click",()=>{ if(checkSub()){ okS=true; q('[data-r="c-sub"]').disabled=true; q('[data-r="ansrow"]').hidden=false; g.msg(`✔ Every value is in the right place. Now solve for ${lab(Pb.unk)}.`,"good"); } });
-    q('[data-r="go"]').addEventListener("click",go); q('[data-r="ans"]').addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); }
-  function check1(){ if(ok1) return; let bad=null;
-    KEYS.forEach(k=>{ let got; if(mode==="hard"){ const el=g.stage.querySelector(`input[data-s="${k}"]`), ue=g.stage.querySelector(`input[data-u="${k}"]`), t=el.value.trim(); got= t==="?"? "?" : (A.parseTyped(t)||{}).v; const want=Pb.vals[k]==null?"?":Pb.vals[k]; const ok= want==="?"? got==="?" : Math.abs(got-want)<1e-6; const uok= want==="?"? true : ue.value.trim()===U[k[0]]; A.markBox(el,ok); A.markBox(ue,uok); if(!ok&&!bad) bad=k; if(ok&&!uok&&!bad) bad="u"+k; }
-      else { const pl=dd.placement(), id=Object.keys(pl).find(i=>pl[i]===k), want=Pb.vals[k]==null?"unk":k, ok=id===want; const el=g.stage.querySelector(`.g8-slot[data-s="${k}"]`); el.classList.toggle("good",ok); el.classList.toggle("bad",!ok); if(!ok&&!bad) bad=k; } });
-    if(bad){ g.lose(); g.msg(bad[0]==="u"? `Check the unit for ${lab(bad.slice(1))}: volumes are in L and amounts of gas in mol.` : `Check ${lab(bad)}: the initial values come before the change, and the final values after it.`,"bad"); return; }
-    ok1=true; dd&&dd.lock&&dd.lock(); g.stage.querySelector('[data-r="s3"]').classList.remove("locked"); g.msg("✔ Step 1 is correct. Now choose the gas law.","good"); }
-  function checkSub(){ let ok=true;
-    if(mode==="med"&&ds){ const pl=ds.placement(), at={}; Object.entries(pl).forEach(([id,sl])=>{ if(sl) at[sl]=ds.baseOf(id); });
-      const slots=A.$$(".g8-ss",g.stage); if(slots.some(e=>!at[e.dataset.t])){ g.msg("Drag a value into every box in the equation first.","warn"); return false; }
-      slots.forEach(e=>{ const good=at[e.dataset.t]===e.dataset.t; e.classList.toggle("good",good); e.classList.toggle("bad",!good); if(!good) ok=false; }); ds.mark((c,sl)=>ds.baseOf(c.id)===sl);
-      if(!ok){ g.lose(); g.msg("Each box gets the value of the variable it replaces: the initial values on the left side and the final values on the right.","bad"); return false; } ds.lock(); return true; }
-    A.$$(".g8-sb",g.stage).forEach(i=>{ const k=i.dataset.k, p=A.parseTyped(i.value), good=!!p&&Math.abs(p.v-Pb.vals[k])<=Math.abs(Pb.vals[k])*.002; A.markBox(i,good); const ue=g.stage.querySelector(`.g8-su[data-k="${k}"]`), gu=ue.value.trim()===U[k[0]]; A.markBox(ue,gu); if(!good||!gu) ok=false; });
-    if(!ok){ g.lose(); g.msg("Each box gets the value and unit of the variable it replaces, from your table in Step 1.","bad"); return false; } A.$$(".g8-sb,.g8-su",g.stage).forEach(i=>i.disabled=true); return true; }
-  function go(){ if(!ok2) return; if(!okS){ g.msg("Press Check setup first.","warn"); return; }
-    const el=g.stage.querySelector('[data-r="ans"]'), ok=A.lenient(el.value,Pb.ans,{sf:3}); A.markBox(el,ok===true);
-    if(typeof ok==="string"){ g.msg(ok,"warn"); return; }
-    if(!ok){ g.lose(); g.msg("Cross multiply, then divide both sides by the number next to the unknown. Check your arithmetic.","bad"); return; }
-    g.win(); g.msg(`✔ ${lab(Pb.unk)} = ${Pb.ans.toPrecision(3)} ${U[Pb.unk[0]]}. ${Pb.unk==="V2"?"More gas particles → a larger volume.":"A smaller volume → fewer moles of gas."}`,"good"); g.later(next,3200); }
-  next(); host._avo={get Pb(){return Pb;}}; };
+ {t:(v1,n1,v2)=>`A hospital fills a breathing bag with <v k="n1">${n1} mol</v> of oxygen gas, and the bag has a volume of <v k="V1">${v1} L</v>. A second bag at the same temperature and pressure has a volume of <v k="V2">${v2} L</v>. How many moles of oxygen gas are in the second bag?`,unk:"n2",g:()=>{ const n1=A.pick([0.500,0.750,1.20]), V1=+(n1*24.5).toFixed(1); return {n1,V1,V2:A.pick([18.0,30.0,45.5,61.2])}; }}];
+G.AVO=AVO; /* G.AvogadroGame: old version removed (p25) */
 
 /* ---------- Maxwell–Boltzmann distribution ---------- */
 G.figMB=(o={})=>{ const kB=1.381e-23, Wg=o.W||340, Hg=o.H||220, x0=36, y0=Hg-34, w=Wg-x0-12, h=Hg-34-14, Emax=70e-21, X=E=>x0+E/Emax*w, f=(E,t)=>2*Math.sqrt(E/Math.PI)*Math.pow(kB*t,-1.5)*Math.exp(-E/(kB*t)), ym=f(kB*300/2,300)*1.18, Y=v=>y0-v/ym*h;
@@ -15487,17 +14209,7 @@ Q.figShell=(n,sel={})=>{ const rows=[]; for(let l=0;l<n&&l<4;l++) rows.push(l); 
   return T.svg(W,H,s,`Sublevels and orbitals of energy level ${n}`); };
 
 /* ---------- explorer: build a set of quantum numbers and see where it points ---------- */
-Q.Explorer=function(host){ let n=3, l=1, m=-1, sp=1, seen=new Set();
-  host.innerHTML=`<div class="lab-b"><p class="how">Set each quantum number with the arrows. The diagram shows every sublevel and orbital in the energy level, and the electron your set describes. Try to make a set that is not allowed, and read why.</p>
-   <div class="qn-set" data-r="set"></div><div class="g8-row"><div class="t7-svg" data-r="pic"></div><div class="g8-side"><div class="t7-card" data-r="info"></div></div></div></div>`;
-  const $=k=>host.querySelector(`[data-r="${k}"]`);
-  const spin=(k,lab,val,dn,up)=>`<div class="qn-sp"><small>${lab}</small><div><button type="button" class="btn ghost sm" data-d="${k}" data-v="-1" aria-label="decrease ${k}">−</button><b class="mth">${val}</b><button type="button" class="btn ghost sm" data-d="${k}" data-v="1" aria-label="increase ${k}">+</button></div></div>`;
-  function valid(){ if(l>n-1) return `ℓ can only be 0 to n − 1. In energy level ${n}, the largest ℓ is ${n-1}, so there is no ${n}${SUB[l]||"?"} sublevel.`; if(Math.abs(m)>l) return `mℓ can only be −ℓ to +ℓ. For ℓ = ${l} (a ${SUB[l]} sublevel), mℓ goes from ${sgn(-l)} to ${sgn(l)}.`; return null; }
-  function draw(){ $("set").innerHTML=spin("n","principal, n",n)+spin("l","angular momentum, ℓ",l)+spin("m","magnetic, mℓ",sgn(m))+spin("s","spin, ms",half(sp));
-    A.$$("[data-d]",host).forEach(b=>b.addEventListener("click",()=>{ const d=+b.dataset.v, k=b.dataset.d; if(k==="n") n=Math.max(1,Math.min(4,n+d)); if(k==="l") l=Math.max(0,Math.min(3,l+d)); if(k==="m") m=Math.max(-3,Math.min(3,m+d)); if(k==="s") sp=-sp; seen.add(k); draw(); }));
-    const bad=valid(); $("pic").innerHTML=Q.figShell(n,bad?{}:{l,m,s:sp});
-    $("info").innerHTML= bad? `<b>Not allowed</b><span>${bad}</span>` : `<b>Allowed: (${n}, ${l}, ${sgn(m)}, ${half(sp)})</b><span>This electron is in energy level ${n}, in the ${n}${SUB[l]} sublevel, in the orbital with mℓ = ${sgn(m)}, with ${sp>0?"spin up (+½)":"spin down (−½)"}. The ${n}${SUB[l]} sublevel has ${2*l+1} orbital${l?"s":""} and holds up to ${2*(2*l+1)} electrons. Energy level ${n} holds up to ${2*n*n} electrons.</span>`; }
-  draw(); host._qe={set:(a,b,c,d)=>{ n=a; l=b; m=c; sp=d; draw(); },ok:()=>!valid()}; };
+/* Q.Explorer: old version removed (p25) */
 
 /* ---------- game: three kinds of rounds ---------- */
 Q.Game=function(host){ const g=A.Game(host,{how:"Each round asks one question about quantum numbers. Allowed? Decide whether a set of four quantum numbers can describe an electron. Sublevel: name the sublevel that n and ℓ describe. Electron: give the quantum numbers of the highlighted electron in the orbital diagram."});
@@ -15765,72 +14477,7 @@ const UNITS=["J","g","°C","J/g","J/g·K"];
 const UN={g:"g",j:"J","j/g":"J/g","j/g·k":"J/g·K","j/gk":"J/g·K","j/g*k":"J/g·K","j/g.k":"J/g·K","j/g-k":"J/g·K","j/g°c":"J/g·K","j/g·°c":"J/g·K","°c":"°C",degc:"°C",c:"°C"};
 const normU=u=>UN[String(u||"").trim().toLowerCase().replace(/\s+/g,"").replace(/[()]/g,"")]||null;
 const fmt=v=>(+(+v).toPrecision(4)).toLocaleString("en-US");
-T.HeatSolve=function(host,o={}){ const only=o.only||["c","f","v"]; let mode=o.mode||"easy", P=null, eq=null, dd2=null, dd3=null, stage=1, b2=null, b3=null, b4=null;
-  const g=A.Game(host,{how:"Solve each problem with the five steps from the notes: identify the equation, list the variables and the unknown, substitute the values and units, solve, and write the final answer with units. <b>Easy</b>: the equation is chosen for you. <b>Medium</b>: choose the equation and drag each value. <b>Hard</b>: choose the equation and type each value and its unit."});
-  g.seg("Level",[["easy","Easy"],["med","Medium"],["hard","Hard"]],mode,v=>{ mode=v; next(); }); g.button("New problem",()=>next(),"ghost");
-  const lab=k=>(VARS[eq]||VARS.c).find(r=>r[0]===k)[1];
-  const val=k=>P.vals[k]? `${fmt(P.vals[k][0])} ${P.vals[k][1]}` : "?";
-  const $=s=>g.stage.querySelector(s);
-  function next(){ g.fresh(); g.msg(""); let tries=0; do{ P=T.heatProblem(mode!=="easy"); tries++; }while(!only.includes(P.eq)&&tries<200);
-    eq=mode==="easy"?P.eq:null; stage=1;
-    const text=P.text.replace(/<v k="(\w+)">(.*?)<\/v>/g,(_,k,t)=>`<span class="t7-val" data-k="${k}">${t}</span>`);
-    g.stage.innerHTML=`<div class="t7-prob">${text}</div>
-      <div class="da-step" data-r="s1"><h4>Step 1: Identify which equation to use</h4><div class="t7-eqs" data-r="eqs"></div></div>
-      <div class="da-step locked" data-r="s2"><h4>Step 2: List the variables and the unknown</h4><div data-r="giv"></div></div>
-      <div class="da-step locked" data-r="s3"><h4>Step 3: Substitute the values and units into the equation</h4><div data-r="sub"></div></div>
-      <div class="da-step locked" data-r="s4"><h4>Step 4: Solve algebraically</h4><div data-r="sol"></div></div>
-      <div class="da-step locked" data-r="s5"><h4>Step 5: Write the final answer with units</h4><div data-r="fin"></div></div>`;
-    if(mode==="easy"){ $('[data-r="eqs"]').innerHTML=`<div class="t7-eqpick on"><span class="t7-line">${EQ[P.eq].lab}</span> <small>${EQ[P.eq].use}</small></div>`; step2(); }
-    else { $('[data-r="eqs"]').innerHTML=Object.entries(EQ).map(([k,e])=>`<button type="button" class="btn ghost t7-eqb" data-e="${k}"><span class="t7-line">${e.lab}</span><small>${e.use}</small></button>`).join("");
-      A.$$("[data-e]",g.stage).forEach(b=>b.addEventListener("click",()=>{ if(eq) return; if(b.dataset.e!==P.eq){ g.lose(); A.markBox(b,false); g.msg(P.eq==="c"?"The temperature changes and there is no phase change. Which equation uses ΔT?":`This is a phase change at a constant temperature: ${P.eq==="f"?"solid ↔ liquid uses the heat of fusion":"liquid ↔ gas uses the heat of vaporization"}.`,"bad"); return; }
-        eq=b.dataset.e; A.markBox(b,true); A.$$("[data-e]",g.stage).forEach(x=>{ x.disabled=true; x.classList.toggle("on",x===b); }); g.msg(`✔ ${EQ[eq].lab}: ${EQ[eq].use}.`,"good"); step2(); })); } }
-  /* Step 2: a givens table; the unknown gets "?" */
-  function step2(){ stage=2; $('[data-r="s2"]').classList.remove("locked"); const rows=VARS[eq];
-    $('[data-r="giv"]').innerHTML=`<table class="t7-giv"><tbody>${rows.map(([k,l])=>`<tr><td class="mth">${l} =</td><td><span class="da-slot${mode==="hard"?" ty":""}" data-s="${k}">${mode==="hard"?`<input class="ty-n" autocomplete="off" placeholder="number or ?" aria-label="${l.replace(/<[^>]+>/g,"")} value"><input class="ty-u" autocomplete="off" placeholder="unit" aria-label="${l.replace(/<[^>]+>/g,"")} unit">`:""}</span></td></tr>`).join("")}</tbody></table>
-      ${mode!=="hard"?`<div class="tx-pool" data-r="pool2"></div><p class="muted tx-tip">Drag each highlighted value from the problem into the table, and the <b>?</b> into the row of the unknown.</p>`:`<p class="muted" style="margin:6px 0 0">Type <b>?</b> for the unknown. Units: g, J, J/g, J/g·K, °C (type <b>degC</b> for °C).</p>`}
-      <div class="controls" style="justify-content:flex-end"><button class="btn sm" type="button" data-r="c2">Check</button></div>`;
-    if(mode!=="hard") dd2=A.TextDrag({root:g.root,targets:A.$$('[data-r="giv"] .da-slot',g.stage).map(el=>({el,id:el.dataset.s})),sources:A.$$(".t7-prob .t7-val",g.stage).map(el=>({id:el.dataset.k,el,html:val(el.dataset.k)})),extras:[{id:"unk",html:"?"}],pool:$('[data-r="pool2"]'),poolLabel:"Unknown:",onChange:()=>{}});
-    b2=$('[data-r="c2"]'); b2.addEventListener("click",check2); }
-  function read2(k){ if(mode!=="hard"){ const pl=dd2.placement(); const id=Object.keys(pl).find(i=>pl[i]===k); return id===undefined?null:{id}; }
-    const sl=$(`[data-r="giv"] .da-slot[data-s="${k}"]`), n=sl.querySelector(".ty-n").value.trim(), u=sl.querySelector(".ty-u").value; if(!n) return null; if(n==="?") return {id:"unk"}; const p=A.parseTyped(n); return p?{v:p.v,u:normU(u),raw:u}:{bad:true}; }
-  function check2(){ if(!eq||stage!==2||!VARS[eq]) return; let bad=null;
-    for(const [k] of VARS[eq]){ const r=read2(k), sl=$(`[data-r="giv"] .da-slot[data-s="${k}"]`); if(!r){ g.msg("Fill in every row of the table first.","warn"); return; }
-      let ok; if(k===P.unk) ok=r.id==="unk"; else if(mode!=="hard") ok=r.id===k; else ok=!r.bad&&r.id!=="unk"&&Math.abs(r.v-P.vals[k][0])<1e-6&&r.u===P.vals[k][1];
-      sl.classList.toggle("good",ok); sl.classList.toggle("bad",!ok);
-      if(!ok&&!bad) bad= k===P.unk? `What does the question ask you to find? That variable is the unknown: give it the <b>?</b>.` : r.id==="unk"? `The <b>?</b> belongs with the unknown, the quantity the question asks for.` : mode==="hard"&&!r.bad&&Math.abs(r.v-P.vals[k][0])<1e-6? `The number for ${lab(k)} is right, but its unit should be ${P.vals[k][1]}.` : `Check the value for ${lab(k)} against the problem${k==="t1"?" (T<sub>i</sub> is the starting temperature)":k==="t2"?" (T<sub>f</sub> is the final temperature)":""}.`; }
-    if(bad){ g.lose(); g.msg(bad,"bad"); return; }
-    dd2&&dd2.mark(()=>true); A.$$('[data-r="giv"] input',g.stage).forEach(i=>i.disabled=true); b2.disabled=true; b2.hidden=true; stage=3; g.msg("✔ Variables listed. Now substitute them into the equation.","good"); step3(); }
-  /* Step 3: drag the values (with units) into the equation */
-  function step3(){ $('[data-r="s3"]').classList.remove("locked"); const slot=k=>`<span class="da-slot t7-sslot" data-s="${k}"></span>`;
-    const body= eq==="c"? `${slot("q")} <span>=</span> (${slot("m")})(${slot("c")})(${slot("t2")} − ${slot("t1")})` : `${slot("q")} <span>=</span> (${slot("m")})(${slot("H")})`;
-    $('[data-r="sub"]').innerHTML=`<div class="t7-subeq mth"><span class="t7-subform">${eq==="c"?"q = mc(T<sub>f</sub> − T<sub>i</sub>)":EQ[eq].lab}</span><span class="t7-subrow">${body}</span></div>`+(mode==="easy"?`<p class="muted" style="margin:6px 0 0">Each value (with its unit) goes in place of its variable.</p>`:`<div class="tx-pool" data-r="pool3"></div><p class="muted tx-tip">Drag each value from your table (with its unit) into the equation.</p>`)+`<div class="controls" style="justify-content:flex-end"><button class="btn sm" type="button" data-r="c3">${mode==="easy"?"Continue":"Check"}</button></div>`;
-    const keys=VARS[eq].map(r=>r[0]);
-    if(mode==="easy"){ keys.forEach(k=>{ const sl=$(`[data-r="sub"] .da-slot[data-s="${k}"]`); sl.innerHTML=`<span class="tx-chip">${k===P.unk?"?":val(k)}</span>`; sl.classList.add("good"); }); }
-    else dd3=A.TextDrag({root:g.root,targets:A.$$('[data-r="sub"] .da-slot',g.stage).map(el=>({el,id:el.dataset.s})),extras:A.shuffle(keys.map(k=>({id:k,html:k===P.unk?"?":val(k)}))),pool:$('[data-r="pool3"]'),poolLabel:"Values:",onChange:()=>{}});
-    b3=$('[data-r="c3"]'); b3.addEventListener("click",check3); }
-  function check3(){ if(stage!==3) return; if(mode!=="easy"){ const pl=dd3.placement(), keys=VARS[eq].map(r=>r[0]);
-      if(Object.keys(pl).length<keys.length){ g.msg("Put every value into the equation first.","warn"); return; }
-      const wrong=keys.filter(k=>pl[k]!==k); dd3.mark((c,s)=>((c&&c.id)||c)===s);
-      if(wrong.length){ g.lose(); g.msg(wrong.includes("t1")||wrong.includes("t2")? "In ΔT = T<sub>f</sub> − T<sub>i</sub>, the final temperature comes first." : `Check where the value for ${lab(wrong[0])} goes.`,"bad"); return; } }
-    b3.disabled=true; b3.hidden=true; stage=4; g.msg("✔ Substituted. Now solve for the unknown.","good"); step4(); }
-  /* Step 4: solve algebraically */
-  function step4(){ $('[data-r="s4"]').classList.remove("locked"); const pv=k=>k===P.unk?P.unk:`(${val(k)})`;
-    let line; if(eq==="c"){ const dT=P.vals.t2[0]-P.vals.t1[0]; line= P.unk==="q"? `q = (${val("m")})(${val("c")})(${dT} °C)` : `${val("q")} = m(${val("c")})(${dT} °C)`; }
-    else line= P.unk==="q"? `q = (${val("m")})(${val("H")})` : `${val("q")} = m(${val("H")})`;
-    $('[data-r="sol"]').innerHTML=`<div class="t7-line mth" style="margin-bottom:8px">${line}</div><div class="controls"><b class="t7-line mth">${P.unk} =</b><input class="inp" data-r="ans" inputmode="decimal" style="width:150px" aria-label="value of the unknown"><button class="btn sm" type="button" data-r="c4">Check</button></div>`+(P.unk==="m"?`<p class="muted" style="margin:6px 0 0">Divide both sides by everything that is multiplied by m.</p>`:"");
-    const go=()=>{ if(stage>4) return; const inp=$('[data-r="ans"]'), raw=inp.value.replace(/^\s*[-−–]/,""), r=A.U6&&A.U6.chk? A.U6.chk(raw,P.ans,{tol:.02,minSf:2,early:A.CALC?A.CALC.earlyHeat(P):[]}) : A.lenient(raw,P.ans,{sf:3});
-      if(typeof r==="string"){ g.msg(r,"warn"); return; } A.markBox(inp,r===true);
-      if(r!==true){ g.lose(); g.msg(P.unk==="m"?"That value of m does not make both sides equal. Divide the heat by everything multiplied by m.":"Recheck the multiplication.","bad"); return; }
-      inp.disabled=true; b4.disabled=true; b4.hidden=true; stage=5; g.msg("✔ Now write the final answer with its unit.","good"); step5(inp.value.trim()); };
-    b4=$('[data-r="c4"]'); b4.addEventListener("click",go); $('[data-r="ans"]').addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); }
-  function step5(num){ $('[data-r="s5"]').classList.remove("locked"); const want=P.unk==="q"?"J":"g";
-    $('[data-r="fin"]').innerHTML=`<div class="controls"><b class="t7-line mth">${P.unk} = ${num}</b>${UNITS.map(u=>`<button type="button" class="btn ghost sm t7-ub" data-u="${u}">${u}</button>`).join("")}</div>`;
-    A.$$("[data-u]",g.stage).forEach(b=>b.addEventListener("click",()=>{ if(stage>5) return; const ok=b.dataset.u===want; A.markBox(b,ok);
-      if(!ok){ g.lose(); g.msg(P.unk==="q"?"Heat is measured in joules.":"Mass is measured in grams.","bad"); return; }
-      stage=6; A.$$("[data-u]",g.stage).forEach(x=>x.disabled=true); g.win();
-      const neg=/^\s*[-−–]/.test(num); g.msg(`✔ ${P.unk} = ${num} ${want}${P.unk==="q"?` ${P.word}.${P.sign<0&&!neg?" (Heat that is released can also be written as a negative number.)":""}`:"."}`,"good"); })); }
-  host._hs={P:()=>P,eq:()=>eq,stage:()=>stage};
-  next(); };
+/* T.HeatSolve: old version removed (p25) */
 })();
 
 /* ===== common52: heat-calculation pages (Nov 15): heating-curve map, heating animation, beach, conductivity vs. specific heat ===== */
@@ -16366,29 +15013,7 @@ Z.SolubilityLab=function(host){ let k="KNO3", Tc=40, g=50, mode="const", Tend=20
   draw(); host._sl={set:(kk,T0,gg)=>{ k=kk; Tc=T0; g=gg; isSuper=false; draw(); },state:()=>({k,Tc,g,...state()})}; };
 
 /* ---------- Read the Solubility Curves: Regents-style questions on the graph ---------- */
-Z.CurveGame=function(host){ let cur=null, done=false;
-  const g=A.Game(host,{how:"Use the solubility curves to answer each question. Choose an answer, or type a number when asked."}); g.button("Next question",()=>next(),"ghost");
-  const K=Object.keys(Z.CURVES), solidK=K.filter(k=>!Z.CURVES[k].gas), r5=v=>Math.round(v);
-  const gen=[
-   ()=>{ const k=A.pick(solidK.filter(q=>q!=="KI")), T0=A.pick([10,20,30,40,50,60].filter(t=>Z.curveAt(k,t)!=null&&Z.curveAt(k,t)<=150)), v=Z.curveAt(k,T0); return {k,T:T0,q:`How many grams of ${Z.CURVES[k].n} can dissolve in 100. g of water at ${T0} °C?`,num:v,tol:3,unit:"g",why:`Go up from ${T0} °C to the ${Z.CURVES[k].n} curve, then across: about ${r5(v)} g.`}; },
-   ()=>{ const k=A.pick(solidK.filter(q=>q!=="KI"&&q!=="NaCl")), T0=A.pick([20,30,40,50,60].filter(t=>Z.curveAt(k,t)!=null&&Z.curveAt(k,t)<140)), s=Z.curveAt(k,T0), kind=A.pick(["u","s","p"]), gg=kind==="u"?r5(s*.6):kind==="s"?r5(s):r5(s+12);
-     return {k,T:T0,pt:gg,q:`${gg} g of ${Z.CURVES[k].n} is stirred into 100. g of water at ${T0} °C. Which term describes the solution?`,ch:["unsaturated","saturated, with no solid present","saturated, with undissolved solid on the bottom"],ans:kind==="u"?0:kind==="s"?1:2,why:`At ${T0} °C the curve is at about ${r5(s)} g. ${kind==="u"?"The point is below the curve: unsaturated.":kind==="s"?"The point is on the curve: saturated.":`The point is above the curve: only ${r5(s)} g dissolves and the rest settles to the bottom.`}`}; },
-   ()=>{ const k=A.pick(["KNO3","NH4Cl","KCl","KClO3","NaNO3"]), T1=A.pick([60,70,80].filter(t=>Z.curveAt(k,t)!=null&&Z.curveAt(k,t)<=150)), T2=A.pick([10,20,30]), a=Z.curveAt(k,T1), b=Z.curveAt(k,T2);
-     return {k,T:T1,T2,q:`A saturated solution of ${Z.CURVES[k].n} in 100. g of water at ${T1} °C is cooled to ${T2} °C. How many grams of precipitate form?`,num:a-b,tol:4,unit:"g",why:`At ${T1} °C the water holds about ${r5(a)} g; at ${T2} °C it holds about ${r5(b)} g. ${r5(a)} g − ${r5(b)} g = ${r5(a-b)} g settles out.`}; },
-   ()=>{ const T0=A.pick([10,20,30,40]), opts=A.shuffle(["KNO3","NH4Cl","KCl","NaCl","KClO3","NaNO3"]).slice(0,4), vals=opts.map(q=>Z.curveAt(q,T0)), best=vals.indexOf(Math.max(...vals));
-     return {T:T0,q:`Which substance is <b>most</b> soluble in 100. g of water at ${T0} °C?`,ch:opts.map(q=>Z.CURVES[q].n),ans:best,why:`At ${T0} °C, the highest of these curves is ${Z.CURVES[opts[best]].n}.`}; },
-   ()=>{ const k=A.pick(["NH3","HCl","SO2"]); return {k,q:`According to the curves, what happens to the solubility of ${Z.CURVES[k].n}(g) as the temperature increases?`,ch:["It increases.","It decreases.","It stays the same."],ans:1,why:`${Z.CURVES[k].n} is a gas: its curve slopes down. Gases are less soluble at higher temperatures.`}; },
-   ()=>{ const k=A.pick(["KNO3","NH4Cl","KCl"]), T0=A.pick([30,40,50]), s=Z.curveAt(k,T0); return {k,T:T0,q:`How many grams of ${Z.CURVES[k].n} are needed to saturate <b>50. g</b> of water at ${T0} °C?`,num:s/2,tol:2,unit:"g",why:`100. g of water holds about ${r5(s)} g at ${T0} °C, so 50. g of water holds half as much: about ${r5(s/2)} g.`}; }];
-  function next(){ g.fresh(); g.msg(""); done=false; cur=A.pick(gen)();
-    const graph=Z.curveGraph({W:520,H:400,sel:cur.k||null,extra:({X,Y})=>cur.pt!=null?`<circle cx="${X(cur.T)}" cy="${Y(cur.pt)}" r="6" fill="#fff" stroke="${INK}" stroke-width="2.5"/>`:""}).svg;
-    g.stage.innerHTML=`<div class="t7-row t7-wr" style="align-items:flex-start"><div class="t7-svg" style="flex:1 1 380px">${graph}</div><div style="flex:1 1 300px"><div class="t7-prob">${cur.q}</div><div data-r="a"></div></div></div>`;
-    const box=g.stage.querySelector('[data-r="a"]');
-    if(cur.ch){ box.innerHTML=`<div class="z9-ch">${cur.ch.map((c,i)=>`<button type="button" class="btn ghost" data-i="${i}">(${i+1}) ${c}</button>`).join("")}</div>`;
-      A.$$("[data-i]",box).forEach(b=>b.addEventListener("click",()=>{ if(done) return; const ok=+b.dataset.i===cur.ans; A.markBox(b,ok); if(!ok){ g.lose(); g.msg("Not quite. "+cur.why,"bad"); return; } done=true; g.win(); g.msg("✔ "+cur.why,"good"); })); }
-    else { box.innerHTML=`<div class="g8-conv"><input class="inp" inputmode="decimal" style="width:110px" aria-label="answer"><b>${cur.unit}</b><button type="button" class="btn sm">Check answer</button></div>`;
-      const inp=box.querySelector("input"), go=()=>{ if(done) return; const p=A.parseTyped(inp.value); if(!p){ g.msg("Type a number.","warn"); return; } const ok=Math.abs(p.v-cur.num)<=cur.tol; A.markBox(inp,ok); if(!ok){ g.lose(); g.msg("Not quite. Read the graph carefully: each small square is 5 g and 5 °C.","bad"); return; } done=true; g.win(); g.msg("✔ "+cur.why,"good"); };
-      box.querySelector("button").addEventListener("click",go); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); } }
-  host._cg={cur:()=>cur}; next(); };
+/* Z.CurveGame: old version removed (p25) */
 })();
 
 /* ===== common56: Unit 9 games and labs (Nov 15): concentration problems in the standard steps, gas solubility, rate of dissolving,
@@ -16565,29 +15190,7 @@ Z.SolGame=function(host,o={}){ let mode=o.mode||"rt", cur=null, done=false;
   next(); };
 
 /* ---------- supersaturated sodium acetate (a reusable hand warmer) ---------- */
-Z.SuperSat=function(host){ let st=0, last=0, crystals=[], Tc=22;
-  const steps=["Add 120 g of sodium acetate to 100 g of water at room temperature. Only part of it dissolves.","Heat the solution to 80 °C. All of the solid dissolves.","Let the solution cool slowly, without moving it, back to 22 °C. No crystals form.","Drop in one small seed crystal."];
-  host.innerHTML=`<div class="lab-b"><p class="how">Follow the steps to make a supersaturated solution of sodium acetate, the solution inside a reusable hand warmer. Predict what will happen at each step before you press the button.</p>
-   <div class="controls" data-r="btns"></div><div class="g8-row"><canvas width="380" height="320" class="z9-cv" aria-label="A flask of sodium acetate solution"></canvas><div class="g8-side"><div class="g8-read" data-r="read" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div><div class="t7-card" data-r="info"></div></div></div></div>`;
-  const cv=host.querySelector("canvas"), c=cv.getContext("2d"), $=k=>host.querySelector(`[data-r="${k}"]`);
-  const sol=T0=>46.5+(T0-20)*1.6; /* g sodium acetate per 100 g water (approximate, anhydrous) */
-  let dis=46.5, tgt=22;
-  function ui(){ $("btns").innerHTML=steps.map((s,i)=>`<button type="button" class="btn ${i===st?"":"ghost"} sm" data-i="${i}" ${i===st?"":"disabled"}>${i<st?"✔ ":""}${i+1}. ${s.split(".")[0]}</button>`).join("")+`<button type="button" class="btn ghost sm" data-r="rs">Start over</button>`;
-    const b=$("btns").querySelector(`[data-i="${st}"]`); b&&b.addEventListener("click",act); $("rs").addEventListener("click",()=>{ st=0; dis=46.5; tgt=22; Tc=22; crystals=[]; ui(); });
-    const lab= st===0?"Ready" : st===1?"Saturated, with solid on the bottom" : st===2?"Unsaturated (hot)" : st===3?"Supersaturated" : "Saturated again";
-    $("read").innerHTML=`<div><small>Dissolved</small><b>${st>=1?Math.round(dis):0} g</b></div><div><small>Can normally dissolve</small><b>${Math.round(sol(Tc))} g</b></div>`;
-    $("info").innerHTML=`<b>${lab}</b><span>${st===0?steps[0]:st===1?"At 22 °C, 100 g of water can dissolve only about 47 g. The rest stays on the bottom. Next: "+steps[1]:st===2?"Hot water can dissolve more, so all 120 g dissolves. Next: "+steps[2]:st===3?"The solution now holds 120 g of dissolved solute, far more than the 47 g it normally holds at 22 °C. It is supersaturated and unstable. Next: "+steps[3]:"The extra solute crystallized around the seed crystal almost instantly, and the flask warmed up: crystallizing releases heat. That heat is what a reusable hand warmer gives off. What remains is a saturated solution with a lot of solid."}</span>`; }
-  function act(){ if(st===0){ dis=sol(22); } if(st===1){ tgt=80; } if(st===2){ tgt=22; } if(st===3){ /* crystallize */ dis=sol(22); Tc=48; tgt=22; } st++; ui(); }
-  function loop(now){ if(!host.isConnected) return; const dt=Math.min(.05,last?(now-last)/1000:0); last=now; if(Math.abs(Tc-tgt)>.3) Tc+=(tgt-Tc)*dt*(st>=4?.2:.8); if(st===2) dis=Math.min(120,Math.max(dis,sol(Tc)));
-    const W=380,H=320, bx=70,bw=200,top=60,wl=120,bot=290; c.fillStyle="#fff"; c.fillRect(0,0,W,H); Z.cvLiquid(c,bx,bw,wl,bot,"#eef6fc","#cfe4f3");
-    const nd=st>=1?Math.round(dis/3):0; const r=T.rng(4); for(let i=0;i<nd;i++){ c.fillStyle="#9b7bd0"; c.beginPath(); c.arc(bx+12+r()*(bw-24),wl+10+r()*(bot-wl-40),2.6,0,7); c.fill(); }
-    const solid=st>=1?Math.max(0,120-dis):0; const ns=Math.round(solid/3); const r2=T.rng(8); for(let i=0;i<ns;i++){ const x=bx+14+(i%16)*11.2, y=bot-12-Math.floor(i/16)*8; c.fillStyle="#fff"; c.strokeStyle="#9b7bd0"; c.lineWidth=1.3; c.save(); c.translate(x,y); c.rotate(r2()*1.5); c.fillRect(-3.5,-3.5,7,7); c.strokeRect(-3.5,-3.5,7,7); c.restore(); }
-    if(st>=4){ for(let i=0;i<40;i++){ const a=i*2.4, rr=8+i*2.2; c.strokeStyle="#9b7bd0"; c.lineWidth=1.4; c.beginPath(); c.moveTo(bx+bw/2,wl+60); c.lineTo(bx+bw/2+Math.cos(a)*Math.min(rr,90),wl+60+Math.sin(a)*Math.min(rr,60)); c.stroke(); } }
-    if(st===4||st>=3&&st<4){ }
-    Z.cvGlass(c,bx,top,bw,bot);
-    A.U1.cvThermo(c,bx+bw+44,90,170,12,11,(Tc-10)/80,"#e23b3b"); c.font="700 13px Inter,Arial"; c.fillStyle=RED; c.textAlign="center"; c.fillText(Math.round(Tc)+" °C",bx+bw+44,80);
-    if(Math.round(now/250)%2===0) ui.r=1; requestAnimationFrame(loop); }
-  ui(); requestAnimationFrame(loop); };
+/* Z.SuperSat: old version removed (p25) */
 
 /* ---------- unsaturated, saturated or supersaturated? ---------- */
 Z.SatGame=function(host){ let cur=null, done=false;
@@ -16610,23 +15213,7 @@ Z.tubeSVG=k=>{ const rnd=T.rng(k.length*7); let g=`<path d="M40 14v96a22 22 0 0 
   if(k==="no") g+=`<text x="62" y="92" text-anchor="middle" font-size="26" font-weight="800" fill="#8a979c">?</text>`;
   const lab={aq:"dissolves: ions spread through the water",s:"does not dissolve: a solid settles",no:"the table does not say"}[k];
   return `<div style="display:flex;align-items:center;gap:10px;justify-content:center">${T.svg(124,140,g,lab,{bg:false})}<b style="font-size:14px">${lab}</b></div>`; };
-Z.SoluteGame=function(host){ let cur=null, done=0;
-  /* Nov 23: a picture of each mixture, and a third step: what phase is the solution? (the solvent's phase) */
-  const PH={water:"liquid",nitrogen:"gas",copper:"solid","isopropyl alcohol":"liquid",ethanol:"liquid",silver:"solid"};
-  const COL={sugar:"#f4f6f7",water:"#9cc3e6",NaCl:"#f4f6f7",oxygen:"#E00000",nitrogen:"#2E75D6",zinc:"#9aa1a8",copper:"#D2843B","carbon dioxide":"#5f6b72","isopropyl alcohol":"#d7c4ef",iodine:"#7a2e8e",ethanol:"#f3e6b3","KNO<sub>3</sub>":"#f4f6f7",silver:"#c9cfd3"};
-  const pic=c=>{ const nums=[...c[0].matchAll(/(\d+(?:\.\d+)?)\s*(%|mL|\. g| g)/g)].map(m=>parseFloat(m[1])); let a=1,b=4; if(nums.length>=2){ const [x,y]=nums; const sol=c[0].indexOf(c[1].replace(/<[^>]+>/g,""))<c[0].indexOf(c[2])?x:y; a=Math.min(x,y); b=Math.max(x,y); }
-    const n=24, na=Math.max(2,Math.round(n*a/(a+b))), rnd=T.rng(c[0].length); let g=`<rect x="8" y="8" width="224" height="104" rx="10" fill="#f7fbfd" stroke="#1b2328" stroke-width="2"/>`; const pts=[];
-    for(let i=0;i<n;i++){ let x,y,k=0; do{ x=24+rnd()*192; y=24+rnd()*72; k++; } while(k<200&&pts.some(p=>Math.hypot(p[0]-x,p[1]-y)<16)); pts.push([x,y]); g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6.5" fill="${COL[i<na?c[1]:c[2]]||"#ccc"}" stroke="#1b2328" stroke-width="1"/>`; }
-    return `<div class="z9-ssp">${T.svg(240,120,g,"particle picture of the mixture")}<div class="k10-key"><span>${T.svg(22,22,`<circle cx="11" cy="11" r="7" fill="${COL[c[1]]||"#ccc"}" stroke="#1b2328"/>`,"")}<b>${c[1]}</b></span><span>${T.svg(22,22,`<circle cx="11" cy="11" r="7" fill="${COL[c[2]]||"#ccc"}" stroke="#1b2328"/>`,"")}<b>${c[2]}</b></span></div></div>`; };
-  const g=A.Game(host,{how:"Look at the mixture. Click the solute first, then the solvent. The solvent is the substance present in the larger amount. Then decide what phase the solution is."}); g.button("Next solution",()=>next(),"ghost");
-  function next(){ g.fresh(); g.msg(""); done=0; cur=A.pick(SS); const opts=A.shuffle([cur[1],cur[2]]);
-    g.stage.innerHTML=`<div class="t7-prob">${cur[0]}</div>${pic(cur)}<div class="z9-ss"><div><b>Solute:</b> <span data-r="a">?</span></div><div><b>Solvent:</b> <span data-r="b">?</span></div><div><b>Phase of the solution:</b> <span data-r="c">?</span></div></div><div class="z9-ch">${opts.map(o=>`<button type="button" class="btn ghost" data-o="${o}">${o}</button>`).join("")}</div><div class="z9-ch" data-r="ph" hidden>${["solid","liquid","gas"].map(p=>`<button type="button" class="btn ghost" data-p="${p}">${p} solution</button>`).join("")}</div>`;
-    A.$$("[data-o]",g.stage).forEach(b=>b.addEventListener("click",()=>{ if(done>1||b.disabled) return; const want=done===0?cur[1]:cur[2], ok=b.dataset.o===want; A.markBox(b,ok);
-      if(!ok){ g.lose(); g.msg(done===0?"The solute is the substance present in the smaller amount, the one being dissolved.":"The solvent is present in the larger amount.","bad"); return; }
-      g.stage.querySelector(`[data-r="${done?"b":"a"}"]`).innerHTML=b.dataset.o; b.disabled=true; done++; if(done===2){ g.msg("✔ Now: is this a solid, liquid or gas solution?","good"); g.stage.querySelector('[data-r="ph"]').hidden=false; } else g.msg("✔ Now click the solvent.","good"); }));
-    A.$$("[data-p]",g.stage).forEach(b=>b.addEventListener("click",()=>{ if(done!==2) return; const want=PH[cur[2]]||"liquid", ok=b.dataset.p===want; A.markBox(b,ok);
-      if(!ok){ g.lose(); g.msg("A solution has the phase of its solvent.","bad"); return; } g.stage.querySelector('[data-r="c"]').innerHTML=want; done=3; g.win(); g.msg(`✔ ${cur[1]} is the solute, ${cur[2]} is the solvent, and the solution is a ${want}, the phase of its solvent.`,"good"); })); }
-  next(); };
+/* Z.SoluteGame: old version removed (p25) */
 
 /* ---------- which solution has the lowest freezing point / highest boiling point? (visual: count particles, watch them dissolve, then choose) ---------- */
 /* [formula, particles per unit, name, cations, anions, cation label, anion label] */
@@ -17871,7 +16458,7 @@ E.ShiftGame=function(host){ const g=A.Game(host,{how:"Read the equation and the 
     if(S[0]==="heat"||S[0]==="cool"){ txt=`The temperature is ${S[0]==="heat"?"raised":"lowered"}.`; shift=(R.heat==="r")===(S[0]==="heat")?"right":"left"; }
     if(S[0]==="pUp"||S[0]==="pDown"){ txt=`The pressure is ${S[0]==="pUp"?"increased":"decreased"}.`; const a=gas("r"), b=gas("p"); shift=a===b?"none":((S[0]==="pUp")===(b<a))?"right":"left"; }
     if(S[0]==="cat"){ txt="A catalyst is added."; shift="none"; }
-    const cand=mob.filter(x=>!(S[1]&&x===S[1])), Y=cand[Math.floor(Math.random()*cand.length)];
+    const cand=mob.filter(x=>!(S[1]&&x===S[1])); if(!cand.length) return make(); const Y=cand[Math.floor(Math.random()*cand.length)];
     const eff=shift==="none"?"same":((shift==="right")===(Y[3]==="p"))?"up":"down";
     C={shift,eff}; const side=t=>t.map(x=>`${x[0]}(${x[1]})`).join(" + ");
     g.stage.innerHTML=`<p style="font-size:19px;text-align:center"><b>${side(R.r)}${R.heat==="r"?" + heat":""} ⇌ ${side(R.p)}${R.heat==="p"?" + heat":""}</b></p><p class="k60-q" style="text-align:center">${txt}</p>
@@ -18026,23 +16613,7 @@ TH.ThirdLaw=function(host){ const W=420,H=240; let Tk=300, raf=0, last=0, t=0, o
 };
 
 /* ================= TH.SysSurr: heat flow between a reaction (system) and its surroundings ================= */
-TH.SysSurr=function(host){ const W=520,H=250; let mode="exo", Ts=22, t=0, raf=0, last=0, ok=vis(host), running=false;
-  host.innerHTML=`<div class="lab-b"><p class="how">The <b>system</b> is the reaction inside the pack; the <b>surroundings</b> are the water around it, your hand and the air. Choose a pack and press <b>Start the reaction</b>. Watch which way the heat flows and what the thermometer in the surroundings reads.</p>
-   <div class="controls">${seg("m",[["exo","Hot pack: CaCl₂ dissolving"],["endo","Cold pack: NH₄NO₃ dissolving"]],"exo")}<button type="button" class="btn" data-r="go">Start the reaction</button></div>
-   <div class="g8-row"><div class="th-fig" data-r="fig"></div><div class="g8-side"><div class="t7-card" data-r="msg"></div></div></div></div>`;
-  const ok2=ok;
-  function fig(){ const exo=mode==="exo", tt=Ts; let g=`<rect x="10" y="10" width="${W-20}" height="${H-20}" rx="14" fill="#eaf4fb" stroke="#9cc3e6" stroke-width="1.5"/>`+T.t(70,34,"surroundings",{fs:13,c:GRAY});
-    g+=`<rect x="180" y="70" width="160" height="120" rx="18" fill="${exo?"#fde3da":"#dceaf7"}" stroke="${INK}" stroke-width="2.4"/>`+T.t(260,64,"system",{fs:13});
-    const rnd=T.rng(3); for(let i=0;i<12;i++){ const x=198+rnd()*124, y=86+rnd()*90, j=running?Math.sin(t*8+i)*2:0; g+=`<circle cx="${(x+j).toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="${i%2?"#8e44ad":"#F28C28"}" stroke="${INK}"/>`; }
-    if(running){ const dirs=[[0,-1],[0,1],[-1,0],[1,0],[-.7,-.7],[.7,-.7],[-.7,.7],[.7,.7]]; dirs.forEach(([dx,dy],i)=>{ const f=(t*.7+i*.13)%1, r0=exo?0:1, r=r0+(exo?f:-f), ex=80, ey=60, bx=260+dx*(ex+10+r*46), by=130+dy*(ey+10+r*30), ux=dx*(exo?1:-1), uy=dy*(exo?1:-1), op=(Math.sin(f*Math.PI)).toFixed(2);
-        g+=`<g opacity="${op}"><path d="M${(bx-ux*14).toFixed(1)} ${(by-uy*14).toFixed(1)}L${(bx+ux*6).toFixed(1)} ${(by+uy*6).toFixed(1)}" stroke="${exo?HOT:COLD}" stroke-width="4" stroke-linecap="round"/><path d="M${(bx+ux*14).toFixed(1)} ${(by+uy*14).toFixed(1)}l${(-ux*10-uy*6).toFixed(1)} ${(-uy*10+ux*6).toFixed(1)}l${(uy*12).toFixed(1)} ${(-ux*12).toFixed(1)}z" fill="${exo?HOT:COLD}"/></g>`; }); }
-    g+=therm(462,46,130,tt,50)+T.t(462,214,`${tt.toFixed(1)} °C`,{fs:14,c:tt>22.2?HOT:tt<21.8?COLD:INK});
-    $q(host,"fig").innerHTML=T.svg(W,H,g,"system and surroundings"); }
-  function msg(){ const exo=mode==="exo", d=Ts-22; $q(host,"msg").innerHTML=!running&&Math.abs(d)<.05?`<b>Ready</b><span>The system and the surroundings start at 22.0 °C.</span>`:`<b>${exo?"Exothermic":"Endothermic"}</b><span>Heat flows ${exo?"<b>out of the system into the surroundings</b>":"<b>from the surroundings into the system</b>"}, so the surroundings get ${exo?"warmer":"colder"}.</span><span>ΔH of the system is ${exo?"<b>negative</b> (it lost energy)":"<b>positive</b> (it gained energy)"}.</span>`; }
-  function loop(now){ if(!ok2()){ last=0; raf=requestAnimationFrame(loop); return; } const dt=Math.min(.05,(now-(last||now))/1000); last=now; if(running){ t+=dt; const target=mode==="exo"?42:6; Ts+=(target-Ts)*dt*.25; if(Math.abs(Ts-target)<.3) running=false; msg(); } fig(); raf=requestAnimationFrame(loop); }
-  segOn(host,"m",v=>{ mode=v; Ts=22; running=false; msg(); }); $q(host,"go").onclick=()=>{ Ts=22; t=0; running=true; };
-  msg(); raf=requestAnimationFrame(loop);
-};
+/* TH.SysSurr: old version removed (p25) */
 
 /* ================= TH.EntropyLab: phase, temperature and moles of gas ================= */
 TH.EntropyLab=function(host){ const W=420,H=260; let ph="s", Tk=1, n=1, raf=0, last=0, ok=vis(host), P=[]; const rnd=T.rng(5);
@@ -18175,178 +16746,17 @@ const num=s=>parseFloat(String(s).replace(/[−–]/g,"-").replace(/[^0-9.eE+-]/
 const VP={15:1.7,16:1.8,17:1.9,18:2.1,19:2.2,20:2.3,21:2.5,22:2.6,23:2.8,24:3.0,25:3.2,26:3.4,27:3.6,28:3.8,29:4.0,30:4.2}; /* water vapor pressure, kPa */
 
 /* ================= G.GasCollect: hydrogen collected over water ================= */
-G.GasCollect=function(host){ let m=.035, Tc=22, Pa=101.5, run=null, raf=0, last=0, V=0, Vend=0, stage=0;
-  const W=440,H=380, F=(a,b)=>`<span class="cx-frac"><span>${a}</span><span>${b}</span></span>`;
-  const TT=Object.keys(VP).map(Number), row=(a,b)=>`<tr><th>T (°C)</th>${TT.slice(a,b).map(t=>`<th>${t}</th>`).join("")}</tr><tr><th>P<sub>H₂O</sub> (kPa)</th>${TT.slice(a,b).map(t=>`<td>${VP[t].toFixed(1)}</td>`).join("")}</tr>`;
-  host.innerHTML=`<div class="lab-b"><p class="lab-purpose"><b>Purpose:</b> Find the number of moles of hydrogen gas produced when a strip of magnesium reacts with hydrochloric acid, by collecting the gas over water.</p>
-   <div class="t7-card gc-intro"><b>How the setup works</b><span>A tube is filled with water and turned upside down in a tub of water. A strip of magnesium reacts with hydrochloric acid at the mouth of the tube: Mg(s) + 2HCl(aq) → MgCl<sub>2</sub>(aq) + H<sub>2</sub>(g). Bubbles of hydrogen rise into the tube and push water out. Some water also evaporates into the space at the top of the tube, so the gas collected is a <b>mixture of hydrogen and water vapor</b>. The tube is raised or lowered until the water inside is level with the water in the tub, so the pressure of the gas inside equals the air pressure.</span></div>
-   <div class="controls g8-ctl"><label class="g8-sl"><span>Mass of Mg</span><input type="range" min="0.020" max="0.045" step="0.005" value="0.035" data-r="m"><b data-r="mv"></b></label><label class="g8-sl"><span>Water temperature</span><input type="range" min="15" max="30" step="1" value="22" data-r="t"><b data-r="tv"></b></label><label class="g8-sl"><span>Air pressure</span><input type="range" min="98.5" max="103.0" step="0.5" value="101.5" data-r="p"><b data-r="pv"></b></label><button type="button" class="btn" data-r="go">▶ Drop in the magnesium</button></div>
-   <div class="g8-row"><div class="th-fig" data-r="fig" style="flex:0 1 460px"></div><div class="g8-side"><div class="t7-card gc-steps" data-r="steps"></div></div></div>
-   <table class="k10-tab gc-vp"><caption>Vapor pressure of water</caption>${row(0,8)}${row(8,16)}</table></div>`;
-  const volFor=()=>{ const n=m/24.305, T=Tc+273, Ph=Pa-VP[Tc]; return n*8.314*T/Ph*1000; };
-  const tubeX=150,tubeTop=30,tubeH=300,tubeW=54, mlPx=tubeH/50;
-  function fig(t){ const lvl=tubeTop+V*mlPx; let g="";
-    /* tub of water */
-    g+=`<path d="M40 250v100a10 10 0 0 0 10 10h300a10 10 0 0 0 10-10V250" fill="none" stroke="${INK}" stroke-width="2.6"/><rect x="42" y="${tubeTop+tubeH-2}" width="316" height="${358-(tubeTop+tubeH-2)}" fill="${WATER}"/><path d="M42 ${tubeTop+tubeH-2}H358" stroke="#7fb3d1" stroke-width="1.5"/>`;
-    /* water inside the tube with a curved meniscus (the edges climb the glass; read the bottom of the curve) */
-    const mx=tubeX+3, mw=tubeW-6, dip=Math.min(7,V*mlPx);
-    g+=`<path d="M${mx} ${lvl-dip}Q${mx+mw/2} ${lvl+dip} ${mx+mw} ${lvl-dip}V${tubeTop+tubeH+30}H${mx}Z" fill="${WATER}"/><path d="M${mx} ${lvl-dip}Q${mx+mw/2} ${lvl+dip} ${mx+mw} ${lvl-dip}" fill="none" stroke="#3d86b8" stroke-width="2"/>`;
-    if(V<=0) g+=`<rect x="${mx}" y="${tubeTop+4}" width="${mw}" height="${tubeH+26}" fill="${WATER}"/>`;
-    /* graduations on the glass: inside the tube, 0 mL at the top */
-    for(let i=0;i<=50;i++){ const y=tubeTop+i*mlPx, big=i%5===0; g+=`<path d="M${tubeX+tubeW-3} ${y.toFixed(1)}h${big?-16:-8}" stroke="${INK}" stroke-width="${big?1.4:.8}"/>`; if(i%5===0) g+=T.t(tubeX+tubeW+6,y+4,String(i),{fs:11.5,a:"start",c:INK,math:false}); }
-    g+=T.t(tubeX+tubeW+6,tubeTop-12,"mL",{fs:11.5,a:"start",c:GRAY});
-    g+=`<path d="M${tubeX} ${tubeTop+tubeH+30}V${tubeTop+8}a8 8 0 0 1 8-8h${tubeW-16}a8 8 0 0 1 8 8V${tubeTop+tubeH+30}" fill="none" stroke="${INK}" stroke-width="2.6"/>`;
-    /* magnesium and rising bubbles */
-    const my=tubeTop+tubeH+22;
-    if(run&&!run.done){ const k=Math.max(0,1-run.f); g+=`<rect x="${tubeX+12}" y="${my}" width="${(tubeW-24)*k}" height="5" fill="#b7bcc0" stroke="${INK}" stroke-width=".8"/>`; for(let i=0;i<8;i++){ const ph=((t||0)*1.3+i*.125)%1, y=my-ph*(my-lvl-6), x=tubeX+14+((i*37)%(tubeW-28)); g+=`<circle cx="${x}" cy="${y.toFixed(1)}" r="${2+ph*2}" fill="#fff" stroke="#3d86b8" stroke-width="1"/>`; } }
-    else if(!run) g+=`<rect x="${tubeX+12}" y="${my}" width="${tubeW-24}" height="5" fill="#b7bcc0" stroke="${INK}" stroke-width=".8"/>`;
-    if(V>2) g+=T.t(tubeX-10,tubeTop+V*mlPx/2,"H₂ +",{fs:12,a:"end",c:BLUE})+T.t(tubeX-10,tubeTop+V*mlPx/2+15,"water vapor",{fs:12,a:"end",c:BLUE});
-    g+=A.U1&&A.U1.thermo?`<g>${A.U1.thermo(410,60,120,10,9,(Tc-0)/40)}</g>`+T.t(410,206,`${Tc} °C`,{fs:12.5,math:false}):"";
-    g+=T.t(10,18,`air pressure: ${Pa.toFixed(1)} kPa`,{fs:12.5,a:"start"});
-    /* close-up of the meniscus, same scale as the tube: whole mL labeled, 0.2 mL ticks */
-    if(stage>=1){ const zr=58, zx=320-zr, zy=270-zr, cy=zy+zr, s=26; g+=`<defs><clipPath id="gcz"><circle cx="${zx+zr}" cy="${cy}" r="${zr}"/></clipPath></defs><g clip-path="url(#gcz)"><rect x="${zx}" y="${zy}" width="${2*zr}" height="${2*zr}" fill="#fff"/>`;
-      g+=`<path d="M${zx} ${cy-18}Q${zx+zr} ${cy+18} ${zx+2*zr} ${cy-18}V${zy+2*zr}H${zx}Z" fill="${WATER}"/><path d="M${zx} ${cy-18}Q${zx+zr} ${cy+18} ${zx+2*zr} ${cy-18}" fill="none" stroke="#3d86b8" stroke-width="2.5"/>`;
-      const v0=Math.floor(V)-3; for(let k=0;k<=35;k++){ const vv=v0+k*.2, y=cy+(vv-V)*s; const whole=Math.abs(vv-Math.round(vv))<.01; g+=`<path d="M${zx+2*zr} ${y.toFixed(1)}h${whole?-30:-14}" stroke="${INK}" stroke-width="${whole?1.8:1}"/>`; if(whole) g+=T.t(zx+2*zr-34,y+5,String(Math.round(vv)),{fs:13,a:"end",w:700,math:false}); }
-      g+=`</g><circle cx="${zx+zr}" cy="${cy}" r="${zr}" fill="none" stroke="${INK}" stroke-width="2"/>`+T.t(zx+zr-10,zy-6,"close-up",{fs:11.5,c:GRAY,math:false})+`<path d="M${tubeX+tubeW} ${lvl}L${zx+6} ${cy-10}" stroke="${GRAY}" stroke-dasharray="3 3"/>`; }
-    $q(host,"fig").innerHTML=T.svg(W,H,g,"An upside-down graduated tube in a tub of water. Hydrogen from magnesium and acid collects at the top and pushes the water down."); }
-  const chk=(el,ok)=>A.markBox(el,ok);
-  function steps(){ const el=$q(host,"steps"), Vr=Math.round(Vend*10)/10, Ph=+(Pa-VP[Tc]).toFixed(1), Tk=Tc+273, nGas=Ph*(Vr/1000)/(8.314*Tk), nMg=m/24.305;
-    const say=(t,c)=>{ const f=$q(el,"f"); f.className="g8-inv-fb"+(c?" "+c:""); f.innerHTML=t; };
-    const head=n=>`<span class="gc-n">Step ${n} of 5</span>`;
-    if(stage===0){ el.innerHTML=`<b>Run the reaction</b><span>Choose the conditions, then press <b>Drop in the magnesium</b>. When the reaction stops, you will use the data to find the moles of hydrogen.</span>`; return; }
-    if(stage===1){ el.innerHTML=`${head(1)}<b>Read the volume of gas</b><span>Use the close-up. Read the <b>bottom of the curved surface</b> (the meniscus) to the nearest 0.1 mL. The scale increases downward because the tube is upside down.</span><span class="gc-row"><i>V</i> = <input class="inp" data-r="vin" inputmode="decimal" style="width:80px" aria-label="volume"> mL <button type="button" class="btn sm" data-r="c">Check</button></span><p class="g8-inv-fb" data-r="f"></p>`;
-      $q(el,"c").onclick=()=>{ const v=num($q(el,"vin").value), ok=Math.abs(v-Vr)<=.15; chk($q(el,"vin"),ok); if(ok){ stage=2; steps(); } else say("✘ Read the bottom of the curved surface in the close-up, not the edges where the water climbs the glass.","bad"); }; return; }
-    if(stage===2){ el.innerHTML=`${head(2)}<b>Convert the volume to liters</b><span>The gas constant uses liters: 1 L = 1000 mL.</span><span class="gc-row"><i>V</i> = ${Vr.toFixed(1)} mL × ${F("1 L","1000 mL")} = <input class="inp" data-r="lin" inputmode="decimal" style="width:96px" aria-label="volume in liters"> L <button type="button" class="btn sm" data-r="c">Check</button></span><p class="g8-inv-fb" data-r="f"></p>`;
-      $q(el,"c").onclick=()=>{ const r=A.numCheck($q(el,"lin").value,Vr/1000,{tol:.006,sf:3}); chk($q(el,"lin"),r===true); if(r===true){ stage=3; steps(); } else say(typeof r==="string"?r:"✘ Divide the volume in mL by 1000.","bad"); }; return; }
-    if(stage===3){ el.innerHTML=`${head(3)}<b>Which gases are in the tube?</b><div class="gc-ch">${A.shuffle([["only hydrogen",0],["hydrogen and water vapor",1],["only water vapor",0],["hydrogen and air",0]]).map(([t,ok])=>`<button type="button" class="btn ghost sm" data-ok="${ok}">${t}</button>`).join("")}</div><p class="g8-inv-fb" data-r="f"></p>`;
-      A.$$("[data-ok]",el).forEach(b=>b.onclick=()=>{ if(b.dataset.ok==="1"){ stage=4; steps(); } else { b.classList.add("no"); say(b.textContent==="only hydrogen"?"✘ Water evaporates into the space at the top of the tube, so water vapor is mixed with the hydrogen.":"✘ The tube started full of water, so no air was in it. The hydrogen bubbled in, and some water evaporated.","bad"); } }); return; }
-    if(stage===4){ el.innerHTML=`${head(4)}<b>Find the pressure of the hydrogen alone</b><span>The gas inside is level with the tub, so its total pressure equals the air pressure. By Dalton’s law, <span class="mth"><i>P</i><sub>air</sub> = <i>P</i><sub>H₂</sub> + <i>P</i><sub>H₂O</sub></span>. To find the pressure of the hydrogen alone, <b>subtract the vapor pressure of water</b> at the temperature of the water (use the table below).</span>
-        <span class="gc-row"><i>P</i><sub>H₂O</sub> at ${Tc} °C = <input class="inp" data-r="w" inputmode="decimal" style="width:70px" aria-label="vapor pressure of water"> kPa</span>
-        <span class="gc-row"><i>P</i><sub>H₂</sub> = ${Pa.toFixed(1)} kPa − <i>P</i><sub>H₂O</sub> = <input class="inp" data-r="pin" inputmode="decimal" style="width:80px" aria-label="pressure of hydrogen"> kPa <button type="button" class="btn sm" data-r="c">Check</button></span><p class="g8-inv-fb" data-r="f"></p>`;
-      $q(el,"c").onclick=()=>{ const w=num($q(el,"w").value), okW=Math.abs(w-VP[Tc])<.051, p=num($q(el,"pin").value), okP=Math.abs(p-Ph)<.06; chk($q(el,"w"),okW); chk($q(el,"pin"),okP);
-        if(!okW){ say(`✘ Find ${Tc} °C in the vapor pressure table below.`,"bad"); return; } if(!okP){ say(Math.abs(p-Pa)<.06?"✘ That is the total pressure. Subtract the vapor pressure of water.":"✘ Subtract the vapor pressure of water from the air pressure.","bad"); return; } stage=5; steps(); }; return; }
-    if(stage===5){ el.innerHTML=`${head(5)}<b>Calculate the moles of hydrogen</b><span>Use the ideal gas law with the pressure of the hydrogen alone: <span class="mth">PV = nRT</span>, so <span class="mth"><i>n</i> = ${F("<i>PV</i>","<i>RT</i>")}</span>, with R = 8.314 L·kPa/(mol·K) and T in kelvin.</span>
-        <span class="gc-row"><i>T</i> = ${Tc} + 273 = <input class="inp" data-r="tk" inputmode="decimal" style="width:70px" aria-label="temperature in kelvin"> K</span>
-        <span class="gc-row mth"><i>n</i> = ${F(`(${Ph.toFixed(1)} kPa)(${(Vr/1000).toPrecision(3)} L)`,`(8.314 L·kPa/(mol·K))(<i>T</i>)`)} = <input class="inp" data-r="nin" inputmode="decimal" style="width:110px" aria-label="moles of hydrogen"> mol <button type="button" class="btn sm" data-r="c">Check</button></span><p class="g8-inv-fb" data-r="f"></p>`;
-      $q(el,"c").onclick=()=>{ const tk=num($q(el,"tk").value), okT=Math.abs(tk-Tk)<.2, r=A.numCheck($q(el,"nin").value,nGas,{tol:.015,sf:3}); chk($q(el,"tk"),okT); chk($q(el,"nin"),r===true);
-        if(!okT){ say("✘ Add 273 to the Celsius temperature.","bad"); return; } if(r!==true){ say(typeof r==="string"?r:"✘ Multiply the pressure by the volume, then divide by R times the temperature. Use scientific notation on your calculator if it helps.","bad"); return; } stage=6; steps(); }; return; }
-    el.innerHTML=`<b>✔ Results</b><span>Moles of H<sub>2</sub> collected: <b class="mth">${nGas.toExponential(2).replace("e-"," × 10<sup>−").replace(/$/,"</sup>")} mol</b></span><span>The balanced equation gives 1 mol of H<sub>2</sub> for every 1 mol of Mg. The magnesium used was ${m.toFixed(3)} g ÷ 24.31 g/mol = <b class="mth">${nMg.toExponential(2).replace("e-"," × 10<sup>−").replace(/$/,"</sup>")} mol</b>, so the expected moles of H<sub>2</sub> match the moles collected.</span><span class="muted">If you had used the total pressure without subtracting the water vapor, you would have calculated too many moles of hydrogen.</span>`; }
-  function sync(){ $q(host,"mv").textContent=m.toFixed(3)+" g"; $q(host,"tv").textContent=Tc+" °C"; $q(host,"pv").textContent=Pa.toFixed(1)+" kPa"; }
-  ["m","t","p"].forEach(k=>$q(host,k).oninput=e=>{ if(run&&!run.done) return; const v=+e.target.value; if(k==="m") m=v; if(k==="t") Tc=v; if(k==="p") Pa=v; sync(); run=null; V=0; stage=0; fig(0); steps(); });
-  $q(host,"go").onclick=()=>{ if(run&&!run.done) return; V=0; stage=0; Vend=volFor(); run={f:0,done:false}; last=0; $q(host,"go").disabled=true; steps();
-    const loop=now=>{ const dt=Math.min(.05,(now-(last||now))/1000); last=now; run.f=Math.min(1,run.f+dt/6); V=Vend*(1-Math.pow(1-run.f,1.6)); fig(now/1000);
-      if(run.f<1){ raf=requestAnimationFrame(loop); } else { run.done=true; V=Vend; stage=1; fig(0); steps(); $q(host,"go").disabled=false; } }; raf=requestAnimationFrame(loop); };
-  sync(); fig(0); steps(); host._gc={get Vend(){return Vend;},get Ph(){return Pa-VP[Tc];},set stage(v){ stage=v; steps(); fig(0); },get stage(){return stage;}};
-};
+/* G.GasCollect: old version removed (p25) */
 
 /* ================= G.BalloonMission: Charles's law in a hot-air balloon ================= */
 const MISSIONS=[{name:"Morning flight",out:10,P:101.3,load:420,txt:"Lift the balloon, the basket and two passengers (420 kg in all) on a cool 10 °C morning at sea level."},
  {name:"Summer afternoon",out:32,P:101.3,load:420,txt:"The same load on a 32 °C summer afternoon. Will the burner need to work harder?"},
  {name:"Mountain launch",out:10,P:84.0,load:420,txt:"Launch from a field 1500 m up a mountain, where the air pressure is 84.0 kPa and it is 10 °C."},
  {name:"Heavy cargo",out:10,P:101.3,load:900,txt:"Carry 900 kg of cargo on a 10 °C morning. The envelope fabric can safely be heated to 120 °C at most."}];
-G.BalloonMission=function(host){ const Venv=2800; let mi=0, Tin=60, launched=false, y=0, raf=0, last=0, done=MISSIONS.map(()=>false);
-  host.innerHTML=`<div class="lab-b"><p class="lab-purpose"><b>Purpose:</b> Use Charles’s law to calculate the air temperature a hot-air balloon needs to lift its load, then test your calculation with a launch.</p><p class="how">The envelope of a hot-air balloon holds 2800 m<sup>3</sup> of air and is open at the bottom, so the air inside stays at the outside pressure. Heating the air makes it expand, and some of it leaves the envelope: the hot air inside weighs less than the same volume of cooler air outside. Work through the flight plan to calculate the temperature you need, set the burner, then press <b>Launch</b>. Complete all four missions.</p>
-   <div class="controls"><span class="ctl-label">Mission</span>${seg("mi",MISSIONS.map((M,i)=>[String(i),M.name]),"0")}</div>
-   <div class="t7-card" style="max-width:none" data-r="txt"></div>
-   <div class="t7-card bm-plan" style="max-width:none" data-r="plan"></div>
-   <div class="controls g8-ctl"><label class="g8-sl"><span>Air inside the envelope</span><input type="range" min="20" max="140" step="5" value="60" data-r="t"><b data-r="tv"></b></label><button type="button" class="btn" data-r="go">🔥 Launch</button><button type="button" class="btn ghost sm" data-r="rs">Land</button></div>
-   <div class="g8-row"><div class="th-fig" data-r="fig"></div><div class="g8-side"><div class="t7-card" data-r="read"></div><div class="t7-card" data-r="msg"></div></div></div></div>`;
-  const M=()=>MISSIONS[mi];
-  const rho=(Pk,Tc)=>Pk*1000*0.02897/(8.314*(Tc+273)); /* kg/m^3 */
-  const lift=()=>Venv*(rho(M().P,M().out)-rho(M().P,Tin));
-  function fig(){ const W=600,H=340, alt=y, mtn=M().P<90;
-    let g=`<defs><linearGradient id="bmSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mtn?"#9fcdef":"#a9d8f5"}"/><stop offset="1" stop-color="#eef8fd"/></linearGradient>
-      <clipPath id="bmClip"><path id="bmEnvP" d=""/></clipPath><linearGradient id="bmShade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset=".6" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#bmSky)"/>`;
-    /* sun and clouds */
-    g+=`<circle cx="${W-70}" cy="52" r="24" fill="#ffd45c" opacity=".9"/>`;
-    const cloud=(x,yy,s)=>`<g opacity=".95" fill="#fff"><ellipse cx="${x}" cy="${yy}" rx="${30*s}" ry="${13*s}"/><ellipse cx="${x-20*s}" cy="${yy+4*s}" rx="${20*s}" ry="${10*s}"/><ellipse cx="${x+22*s}" cy="${yy+3*s}" rx="${22*s}" ry="${10*s}"/><ellipse cx="${x+4*s}" cy="${yy-9*s}" rx="${18*s}" ry="${12*s}"/></g>`;
-    g+=cloud(90,60+alt*.15,1)+cloud(420,92+alt*.1,.8)+cloud(280,40+alt*.2,.6);
-    /* landscape: distant hills, field, trees */
-    g+=`<path d="M0 ${H-70}Q90 ${H-120} 190 ${H-82}T400 ${H-96}T${W} ${H-78}V${H}H0z" fill="${mtn?"#8ea7b5":"#9cc7a1"}"/>`+(mtn?`<path d="M300 ${H-96}L380 ${H-170}L440 ${H-118}L500 ${H-150}L${W} ${H-92}V${H}H300z" fill="#7d94a3"/><path d="M380 ${H-170}l-16 20h32z" fill="#fff"/>`:"");
-    g+=`<path d="M0 ${H-34}Q150 ${H-54} 300 ${H-38}T${W} ${H-44}V${H}H0z" fill="${mtn?"#8fae8a":"#7fbf6f"}"/>`;
-    [[470,H-52],[500,H-48],[528,H-53],[40,H-44]].forEach(([tx,ty])=>g+=`<rect x="${tx-2}" y="${ty}" width="4" height="12" fill="#6b4a2b"/><circle cx="${tx}" cy="${ty-6}" r="11" fill="#3f8a4a"/>`);
-    /* balloon: teardrop envelope with colored gores */
-    const cx=180, r=70, by=H-150-Math.min(alt,120), top=by-r*1.05, neck=by+r*.95;
-    const env=`M${cx} ${top}C${cx+r*1.38} ${top} ${cx+r*1.12} ${by+r*.55} ${cx+r*.32} ${neck}L${cx-r*.32} ${neck}C${cx-r*1.12} ${by+r*.55} ${cx-r*1.38} ${top} ${cx} ${top}Z`;
-    g=g.replace('<path id="bmEnvP" d=""/>',`<path d="${env}"/>`);
-    const cols=["#e2553b","#f6c344","#2e75d6","#f6c344","#e2553b","#2e9e5b","#e2553b","#f6c344","#2e75d6"];
-    g+=`<g clip-path="url(#bmClip)">`+cols.map((c,k)=>{ const x=cx-r*1.3+k*(r*2.6/cols.length); return `<rect x="${x.toFixed(1)}" y="${top-4}" width="${(r*2.6/cols.length+.6).toFixed(1)}" height="${neck-top+8}" fill="${c}"/>`; }).join("")+`<rect x="${cx-r*1.3}" y="${top}" width="${r*2.6}" height="${neck-top}" fill="url(#bmShade)"/></g>`;
-    for(let k=1;k<cols.length;k++){ const f=-1+2*k/cols.length; g+=`<path d="M${cx} ${top}Q${(cx+f*r*1.45).toFixed(1)} ${(by-r*.1).toFixed(1)} ${(cx+f*r*.32).toFixed(1)} ${neck}" fill="none" stroke="#7a2a1a" stroke-width=".9" opacity=".45"/>`; }
-    g+=`<path d="${env}" fill="none" stroke="${INK}" stroke-width="2"/>`;
-    /* skirt, cables, burner, basket */
-    g+=`<path d="M${cx-r*.32} ${neck}l4 12h${r*.64-8}l4-12z" fill="#c0392b" stroke="${INK}" stroke-width="1.4"/>`;
-    const bt=neck+48, bw=50; g+=`<path d="M${cx-r*.3} ${neck+12}L${cx-bw/2} ${bt}M${cx+r*.3} ${neck+12}L${cx+bw/2} ${bt}M${cx-6} ${neck+12}L${cx-8} ${bt}M${cx+6} ${neck+12}L${cx+8} ${bt}" stroke="${INK}" stroke-width="1.2"/>`;
-    g+=`<rect x="${cx-12}" y="${neck+20}" width="24" height="8" rx="2" fill="#6f7a80" stroke="${INK}" stroke-width="1.2"/>`;
-    if(Tin>M().out+5&&(launched||y>1||raf)){ const fl=8+Math.min(18,(Tin-M().out)/6); g+=`<path d="M${cx} ${neck+20}q-9 -${fl*.6} 0 -${fl}q9 ${fl*.4} 0 ${fl}z" fill="#ffb020" stroke="#e07b00" stroke-width="1.2"/><path d="M${cx} ${neck+20}q-4 -${fl*.35} 0 -${fl*.6}q4 ${fl*.3} 0 ${fl*.6}z" fill="#fff3a0"/>`; }
-    g+=`<rect x="${cx-bw/2}" y="${bt}" width="${bw}" height="30" rx="4" fill="#b07d48" stroke="${INK}" stroke-width="1.6"/>`;
-    for(let k=1;k<5;k++) g+=`<path d="M${cx-bw/2+k*bw/5} ${bt+2}v26" stroke="#7b542c" stroke-width="1"/>`; g+=`<path d="M${cx-bw/2} ${bt+10}h${bw}M${cx-bw/2} ${bt+20}h${bw}" stroke="#7b542c" stroke-width="1"/>`;
-    /* particle zoom: 1 m³ of air inside vs outside */
-    const nIn=Math.round(16*(M().out+273)/(Tin+273)), rnd=T.rng(3), zx=330, zy=150;
-    g+=`<rect x="${zx-8}" y="${zy-30}" width="232" height="156" rx="10" fill="#fff" fill-opacity=".92" stroke="#c7d3d8"/>`+T.t(zx+108,zy-12,"Particles in 1 m³ of air (same pressure)",{fs:12,math:false});
-    g+=`<rect x="${zx}" y="${zy}" width="92" height="92" rx="8" fill="#fff1e6" stroke="${INK}" stroke-width="1.6"/><rect x="${zx+124}" y="${zy}" width="92" height="92" rx="8" fill="#eef6fb" stroke="${INK}" stroke-width="1.6"/>`;
-    const place=(n,x0)=>{ const P=[]; for(let k=0;k<n;k++){ let px,py,t=0; do{ px=x0+10+rnd()*72; py=zy+10+rnd()*72; t++; }while(t<80&&P.some(q=>Math.hypot(q[0]-px,q[1]-py)<11)); P.push([px,py]); } return P; };
-    place(nIn,zx).forEach(([px,py])=>g+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4" fill="${RED}" stroke="${INK}" stroke-width=".8"/>`);
-    place(16,zx+124).forEach(([px,py])=>g+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4" fill="${BLUE}" stroke="${INK}" stroke-width=".8"/>`);
-    g+=T.t(zx+46,zy+108,`inside (${Tin} °C)`,{fs:12,math:false})+T.t(zx+170,zy+108,`outside (${M().out} °C)`,{fs:12,math:false});
-    g+=T.t(W-12,H-10,`altitude: ${Math.round(alt*6)} m`,{fs:12.5,a:"end",math:false});
-    $q(host,"fig").innerHTML=T.svg(W,H,g,"A hot-air balloon above a field, and a comparison of the number of air particles in one cubic meter inside and outside the envelope"); }
-  function read(){ const L=lift(); $q(host,"tv").textContent=Tin+" °C"; $q(host,"txt").innerHTML=`<b>Mission: ${M().name}</b><span>${M().txt}</span>`;
-    $q(host,"read").innerHTML=`<b>Readings</b><span>Outside: ${M().out} °C, ${M().P} kPa</span><span>Mass of air the envelope pushes aside: ${Math.round(Venv*rho(M().P,M().out))} kg</span><span>Mass of hot air inside: ${Math.round(Venv*rho(M().P,Tin))} kg</span><span>Lift: <b>${Math.round(L)} kg</b> · load: ${M().load} kg</span>`; }
-  function msg(h){ $q(host,"msg").innerHTML=h; }
-  /* flight plan: Charles's law calculation of the burner temperature */
-  const plans={};
-  function plan(){ const el=$q(host,"plan"), Mi=M(), T1=Mi.out+273, mOut=Venv*rho(Mi.P,Mi.out), mIn=mOut-Mi.load, T2=T1*mOut/mIn, st=plans[mi]||(plans[mi]={s:0});
-    const F=(a,b)=>`<span class="cx-frac"><span>${a}</span><span>${b}</span></span>`, row=(lab,id,unit,done,val)=>`<span class="gc-row">${lab} ${done?`<b>${val} ${unit}</b>`:`<input class="inp" data-p="${id}" inputmode="decimal" style="width:90px"> ${unit} <button type="button" class="btn sm" data-pc="${id}">Check</button>`}</span>`;
-    let h=`<b>Flight plan: ${Mi.name}</b><span>The envelope pushes aside <b>${Math.round(mOut)} kg</b> of outside air. To lift ${Mi.load} kg, the hot air inside can have a mass of at most the difference.</span>`;
-    h+=row(`1. Mass of hot air allowed inside: ${Math.round(mOut)} kg − ${Mi.load} kg =`,"a","kg",st.s>0,Math.round(mIn));
-    if(st.s>0) h+=`<span>Heating air at constant pressure makes it expand (Charles’s law: <span class="mth">${F("V<sub>1</sub>","T<sub>1</sub>")} = ${F("V<sub>2</sub>","T<sub>2</sub>")}</span>). Only 2800 m³ fits in the envelope, so the rest spills out the bottom. The mass that stays inside falls in the same ratio as the temperatures: <span class="mth">${F("m<sub>inside</sub>","m<sub>outside</sub>")} = ${F("T<sub>1</sub>","T<sub>2</sub>")}</span>.</span>`+row(`2. Outside temperature in kelvin: T<sub>1</sub> = ${Mi.out} + 273 =`,"b","K",st.s>1,T1);
-    if(st.s>1) h+=row(`3. Temperature needed inside: T<sub>2</sub> = T<sub>1</sub> × <span class="mth">${F("m<sub>outside</sub>","m<sub>inside</sub>")}</span> = ${T1} K × <span class="mth">${F(Math.round(mOut)+" kg",Math.round(mIn)+" kg")}</span> =`,"c","K",st.s>2,Math.round(T2));
-    if(st.s>2) h+=row(`4. Convert to degrees Celsius: ${Math.round(T2)} − 273 =`,"d","°C",st.s>3,Math.round(T2-273));
-    if(st.s>3) h+=`<span class="g8-ok">✔ Set the burner to at least ${Math.round(T2-273)} °C (the slider moves in steps of 5 °C), then launch to test your plan.${Mi.load>800?` Is that temperature safe for the fabric?`:""}</span>`;
-    h+=`<p class="g8-inv-fb" data-r="pfb"></p>`; el.innerHTML=h;
-    const want={a:mIn,b:T1,c:T2,d:T2-273}, ord="abcd";
-    A.$$("[data-pc]",el).forEach(bt=>{ const id=bt.dataset.pc, inp=el.querySelector(`[data-p="${id}"]`), fb=el.querySelector('[data-r="pfb"]');
-      const go=()=>{ const r=A.numCheck(inp.value,want[id],{tol:id==="d"?.03:.02,sf:2}); A.markBox(inp,r===true); if(r!==true){ fb.className="g8-inv-fb bad"; fb.innerHTML= typeof r==="string"? r : {a:"✘ Subtract the load from the mass of outside air pushed aside.",b:"✘ Add 273 to the Celsius temperature.",c:"✘ Multiply T₁ by the mass of outside air, then divide by the mass of hot air allowed inside.",d:"✘ Subtract 273 from the Kelvin temperature."}[id]; return; } st.s=ord.indexOf(id)+1; plan(); };
-      bt.addEventListener("click",go); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); }); }
-  function loop(now){ const dt=Math.min(.05,(now-(last||now))/1000); last=now; const net=lift()-M().load, target=net>0?Math.min(160,net*1.2):0; y+=(target-y)*dt*1.2; fig(); if(Math.abs(target-y)>.5) raf=requestAnimationFrame(loop); else { raf=0; finish(net); } }
-  function finish(net){ const ok=net>=0&&net<=60&&!(mi===3&&Tin>120);
-    if(net<0) msg(`<b>The balloon stays on the ground.</b><span>The lift is ${Math.round(-net)} kg short. ${mi===2?"Thinner mountain air is less dense, so the same envelope pushes aside less air.":mi===1?"Warm outside air is already less dense, so the inside air must be hotter.":"Heat the air more: hotter air expands, so less of it fits in the envelope."}</span>`);
-    else if(mi===3&&Tin>120) msg(`<b>Unsafe!</b><span>The envelope fabric is only rated to 120 °C. This mission needs a different solution: what could you change?</span>`);
-    else if(net>60) msg(`<b>The balloon climbs too fast.</b><span>It has ${Math.round(net)} kg of extra lift. A pilot heats the air just enough to rise gently, saving fuel. Try a lower temperature.</span>`);
-    else { done[mi]=true; msg(`<b>Mission complete! ✔</b><span>The balloon rises gently with ${Math.round(net)} kg of spare lift at ${Tin} °C. Compare the particle boxes: at constant pressure, the hotter air takes up more volume, so fewer particles (less mass) fill each cubic meter.</span>`); }
-    $q(host,"go").disabled=false; }
-  segOn(host,"mi",v=>{ mi=+v; y=0; read(); fig(); plan(); msg(`<b>Predict first</b><span>Which way will the burner temperature need to change compared with the morning flight?</span>`); });
-  $q(host,"t").oninput=e=>{ Tin=+e.target.value; read(); fig(); };
-  $q(host,"go").onclick=()=>{ if(raf) return; $q(host,"go").disabled=true; last=0; raf=requestAnimationFrame(loop); };
-  $q(host,"rs").onclick=()=>{ cancelAnimationFrame(raf); raf=0; y=0; fig(); $q(host,"go").disabled=false; };
-  read(); fig(); plan(); msg(`<b>Predict first</b><span>Before you launch, estimate the inside temperature you will need, then check it with the flight plan.</span>`);
-  host._bm={set:(i,t)=>{mi=i;Tin=t;read();fig();},lift,get done(){return done;}};
-};
+/* G.BalloonMission: old version removed (p25) */
 
 /* ================= K.FoodLab: keep food from spoiling ================= */
-K.FoodLab=function(host){ let Tc=22, cut="whole", days=7;
-  host.innerHTML=`<div class="lab-b"><p class="how">Spoilage is a set of chemical reactions, many of them run by bacteria. Choose how to store a chicken salad and press <b>Run 7 days</b>. Food is unsafe once the spoilage reaches 100%. Find conditions that keep it safe for the whole week, and explain them with collision theory.</p>
-   <div class="controls"><span class="ctl-label">Storage</span>${seg("t",[["-18","freezer (−18 °C)"],["4","refrigerator (4 °C)"],["22","counter (22 °C)"],["38","hot car (38 °C)"]],"22")}<span class="ctl-label">Food</span>${seg("c",[["whole","whole pieces"],["chopped","finely chopped"]],"whole")}<button type="button" class="btn" data-r="go">▶ Run 7 days</button></div>
-   <div class="g8-row"><div class="th-fig" data-r="fig"></div><div class="g8-side"><table class="k10-tab"><thead><tr><th>Storage</th><th>Food</th><th>Days until unsafe</th></tr></thead><tbody data-r="tb"></tbody></table><div class="t7-card" data-r="ask"></div></div></div></div>`;
-  const rate=(t,c)=>t<0?0.004:0.12*Math.pow(2.2,(t-22)/10)*(c==="chopped"?1.8:1); /* fraction per day */
-  let curves=[], trials=[];
-  function fig(){ const W=560,H=280,x0=50,y0=240,w=490,h=210,X=d=>x0+d/7*w,Y=v=>y0-Math.min(v,1.2)/1.2*h; let g=`<rect x="${x0}" y="${Y(1.2)}" width="${w}" height="${Y(1)-Y(1.2)}" fill="#fdecea"/>`;
-    for(let d=0;d<=7;d++) g+=`<path d="M${X(d)} ${y0}v5" stroke="${INK}"/>`+T.t(X(d),y0+18,String(d),{fs:11,c:GRAY});
-    g+=`<path d="M${x0} ${Y(1)}H${x0+w}" stroke="${RED}" stroke-dasharray="6 4" stroke-width="1.6"/>`+T.t(x0+8,Y(1)-6,"unsafe",{fs:12,a:"start",c:RED});
-    const cols=["#2b6cb0","#1e7b3c","#e07b00","#7030A0","#c0392b","#5f6b72"];
-    curves.forEach((c,i)=>{ let d=""; for(let t=0;t<=7;t+=.1){ const v=1-Math.exp(-c.k*Math.pow(t,1.6)); d+=(t?"L":"M")+X(t).toFixed(1)+" "+Y(v*1.15).toFixed(1); } g+=`<path d="${d}" fill="none" stroke="${cols[i%6]}" stroke-width="2.6"/>`+T.t(X(7)+2,Y(Math.min(1.15,(1-Math.exp(-c.k*Math.pow(7,1.6)))*1.15))+4,String(i+1),{fs:11.5,a:"start",c:cols[i%6]}); });
-    g+=`<path d="M${x0} ${Y(1.2)}V${y0}H${x0+w}" fill="none" stroke="${INK}" stroke-width="2"/>`+T.t(x0+w/2,y0+34,"Day",{fs:12})+`<text transform="translate(16 ${(y0+Y(1.2))/2}) rotate(-90)" text-anchor="middle" font-family="Inter,Arial" font-size="12" font-weight="700">Spoilage</text>`;
-    $q(host,"fig").innerHTML=T.svg(W,H+16,g,"spoilage against time for each trial"); }
-  function run(){ const k=rate(Tc,cut); curves.push({k}); if(curves.length>6) curves.shift(); const v1=d=>(1-Math.exp(-k*Math.pow(d,1.6)))*1.15; let dd=null; for(let d=0;d<=30;d+=.05){ if(v1(d)>=1){ dd=d; break; } }
-    trials.push([{"-18":"freezer","4":"refrigerator","22":"counter","38":"hot car"}[Tc],cut,dd==null?"more than 30":dd.toFixed(1)]); fig();
-    $q(host,"tb").innerHTML=trials.slice(-6).map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join(""); ask(); }
-  function ask(){ const el=$q(host,"ask"); if(trials.length<3||el.dataset.done){ if(!el.dataset.done) el.innerHTML=`<b>Explain it</b><span class="muted">Run at least three trials first.</span>`; return; }
-    const R=[["The particles move faster, so they collide more often and with more energy.","t"],["More of the food’s surface is exposed, so more particles can collide at once.","s"],["The activation energy is lower.","x"]];
-    el.innerHTML=`<b>Explain it</b><span>Why does food on the counter spoil faster than food in the refrigerator?</span>${seg("q1",R.map(r=>[r[1],r[0]]),null)}<span>Why does chopped food spoil faster than whole pieces?</span>${seg("q2",R.map(r=>[r[1],r[0]]),null)}<button type="button" class="btn sm" data-r="chk">Check</button><span data-r="f"></span>`;
-    const pk={}; segOn(el,"q1",v=>pk.a=v); segOn(el,"q2",v=>pk.b=v);
-    $q(el,"chk").onclick=()=>{ const ok=pk.a==="t"&&pk.b==="s"; $q(el,"f").innerHTML=ok?`<span class="up">✔ Correct: temperature and surface area both change the number of effective collisions.</span>`:`<span class="dn">Not quite. Which factor is different in each comparison?</span>`; if(ok) el.dataset.done=1; }; }
-  segOn(host,"t",v=>Tc=+v); segOn(host,"c",v=>cut=v); $q(host,"go").onclick=run; fig(); ask();
-};
+/* K.FoodLab: old version removed (p25) */
 
 /* ================= A.CCCChallenge: practice aimed at the crosscutting concepts ================= */
 const CN={patterns:"Patterns",cause:"Cause and Effect",scale:"Scale, Proportion and Quantity",systems:"Systems and System Models",energy:"Energy and Matter",structure:"Structure and Function",stability:"Stability and Change"};
@@ -18591,86 +17001,10 @@ const uni=x=>x.replace(/<sub>(\d)<\/sub>/g,(_,d)=>"₀₁₂₃₄₅₆₇₈�
 const nice=v=>String(+v.toPrecision(4));
 function frame(g){ const step=(r,n,title,body,locked=true)=>`<div class="da-step${locked?" locked":""}" data-r="${r}"><h4>Step ${n}: ${title}</h4>${body}</div>`, q=s=>g.stage.querySelector(s), open=r=>q(`[data-r="${r}"]`).classList.remove("locked"); return {step,q,open}; }
 
-G.DaltonGame=function(host){ let mode="easy", dd=null, dd2=null, P0=null;
-  const g=A.Game(host,{how:"Find the partial pressure of one gas with the steps from the notes. Easy: drag every value from the problem into the table, find the total moles, then drag your values into the equation. Hard: type every value and its unit."});
-  g.seg("Level",[["easy","Easy"],["hard","Hard"]],mode,v=>{ mode=v; next(); }); g.button("New problem",()=>next(),"ghost");
-  const {step,q,open}=frame(g);
-  function next(){ g.fresh(); g.msg(""); dd=dd2=null;
-    const pick=A.shuffle(GS).slice(0,A.pick([2,3])), mol=pick.map(()=>A.pick([.5,1,1.5,2,2.5,3,4])), Pt=A.pick([[101.3,"kPa"],[1.00,"atm"],[2.50,"atm"],[150.,"kPa"],[760,"mmHg"]]), i=A.rand(0,pick.length-1), tot=+mol.reduce((a,b)=>a+b,0).toFixed(2);
-    P0={pick,mol,Pt,i,tot,ans:mol[i]/tot*Pt[0]}; const A_=uni(pick[i][0]), ptS=Pt[0]===1?"1.00":String(Pt[0]);
-    const HD=mode==="hard", sym=x=>`<span class="mth">${x}</span>`, slot=(k,l)=>HD? tySlot(k,l) : ddSlot(k);
-    g.stage.innerHTML=`<div class="t7-prob">A container holds ${pick.map((x,k)=>`<span class="t7-val" data-k="n${k}">${mol[k]} mol</span> of ${x[1]} (${x[0]})`).join(", ")} at a total pressure of <span class="t7-val" data-k="Pt">${ptS} ${Pt[1]}</span>. What is the <span class="t7-val" data-k="unk">partial pressure of the ${pick[i][1]}</span>?</div>`+
-      step("s1",1,"List the variables and the unknown",`<p class="muted g8-tip">${HD?"Type each value and its unit. Type ? for the unknown.":"Drag every highlighted value from the problem into its box, including the moles of every gas. Drag the highlighted unknown in as ?."}</p>
-        <table class="g8-giv">${pick.map((x,k)=>`<tr><th>Moles of ${uni(x[0])}</th><td>${sym(`n<sub>${uni(x[0])}</sub>`)} = ${slot("n"+k,"moles of "+x[1])}</td></tr>`).join("")}<tr><th>Total pressure</th><td>${sym("P<sub>T</sub>")} = ${slot("PT","total pressure")}</td></tr><tr><th>Partial pressure of ${A_}</th><td>${sym(`P<sub>${A_}</sub>`)} = ${slot("PA","partial pressure")}</td></tr></table>${HD?"":`<div class="dd-pool" data-r="pool"></div>`}
-        <div class="controls" style="justify-content:flex-end"><button class="btn sm" type="button" data-r="c1">Check Step 1</button></div>`,false)+
-      step("s2",2,"Find the total moles of gas",`<p class="muted g8-tip">Add the moles of every gas in the container.</p><div class="g8-conv" data-r="ntrow"><span class="mth">n<sub>T</sub> = ${pick.map(x=>`n<sub>${uni(x[0])}</sub>`).join(" + ")} =</span><input class="inp" data-r="nT" inputmode="decimal" style="width:90px" aria-label="total moles">${HD?`<input class="inp" data-r="nTu" style="width:70px" placeholder="unit" aria-label="unit of total moles">`:`<b>mol</b>`}<button class="btn sm" type="button" data-r="c2">Check Step 2</button></div>`)+
-      step("s3",3,"Write down the equation",`<p class="muted g8-tip">Which equation gives the partial pressure of one gas in a mixture?</p><div data-r="law"></div>`)+
-      step("s4",4,"Substitute and solve",`<p class="muted g8-tip">${HD?"Type each value and its unit into the correct box.":"Drag each value from your table in Step 1 and your total in Step 2 into the correct box."}</p><div class="g8-conv mth g8-subst">P<sub>${A_}</sub> = ${FR(slot("fA","moles of "+pick[i][1]),slot("fT","total moles"))}<span style="white-space:nowrap">(${slot("fP","total pressure")})</span></div>
-        <div class="controls" style="justify-content:flex-end"><button class="btn sm" type="button" data-r="c4">Check setup</button></div>
-        <div class="controls locked" data-r="solve"><b class="t7-line mth">P<sub>${A_}</sub> =</b><input class="inp" data-r="a" inputmode="decimal" style="width:120px" aria-label="partial pressure"><button class="btn sm" type="button" data-r="c4b">Check answer</button></div>`)+
-      step("s5",5,"Write the final answer with units",`<div class="controls"><b class="t7-line mth" data-r="fin">P<sub>${A_}</sub> = ?</b>${HD?`<input class="inp" data-r="uin" placeholder="unit" style="width:90px" aria-label="unit"><button class="btn sm" type="button" data-r="c5">Check Step 5</button>`:["kPa","atm","mmHg","mol"].map(u=>`<button type="button" class="btn ghost sm g8-ub" data-ub="${u}">${u}</button>`).join("")}</div>`);
-    if(!HD){ const srcs=A.$$(".t7-prob .t7-val",g.stage).map(el=>({id:el.dataset.k,el,html:el.dataset.k==="unk"?"?":el.innerHTML}));
-      dd=A.TextDrag({root:g.root,pool:q('[data-r="pool"]'),targets:A.$$('[data-r="s1"] .g8-slot',g.stage).map(el=>({el,id:el.dataset.s})),sources:srcs,extras:[],onChange:()=>{}}); }
-    q('[data-r="c1"]').addEventListener("click",check1); q('[data-r="c2"]').addEventListener("click",check2);
-    lawPick(g,q('[data-r="law"]'),[
-      {ok:1,html:`P<sub>${A_}</sub> = ${FR(`n<sub>${A_}</sub>`,"n<sub>T</sub>")}(P<sub>T</sub>)`},
-      {html:`P<sub>${A_}</sub> = ${FR("n<sub>T</sub>",`n<sub>${A_}</sub>`)}(P<sub>T</sub>)`,why:`The fraction of the particles that are ${A_} is the moles of ${A_} divided by the total moles, so n<sub>T</sub> goes on the bottom.`},
-      {html:`P<sub>${A_}</sub> = (n<sub>${A_}</sub>)(n<sub>T</sub>)(P<sub>T</sub>)`,why:"The mole fraction is a fraction: divide the moles of this gas by the total moles. Do not multiply them."}],()=>{ g.msg("✔ The mole fraction of a gas times the total pressure gives its partial pressure. Now substitute (Step 4).","good"); open("s4"); setup4(); });
-    q('[data-r="c4"]').addEventListener("click",check4); const ai=q('[data-r="a"]'); q('[data-r="c4b"]').addEventListener("click",solve); ai.addEventListener("keydown",e=>{ if(e.key==="Enter") solve(); });
-    if(HD){ const ui=q('[data-r="uin"]'); q('[data-r="c5"]').addEventListener("click",()=>unit(ui.value,ui)); } else A.$$(".g8-ub",g.stage).forEach(b=>b.addEventListener("click",()=>unit(b.dataset.ub,b))); }
-  function check1(){ const {pick,mol,i,Pt}=P0, HD=mode==="hard"; let bad=null; const want={PT:HD?Pt:"Pt",PA:HD?"?":"unk"}; pick.forEach((_,k)=>want["n"+k]=HD?[mol[k],"mol"]:"n"+k);
-    Object.keys(want).forEach(k=>{ const ok= HD? tyOK(readTy(g.stage,k),want[k]) : readDD(dd,k)===want[k]; markSlot(g.stage,k,ok);
-      if(!ok&&!bad) bad= k[0]==="n"? `Find the moles of ${pick[+k.slice(1)][1]} in the problem.` : k==="PT"? "Find the total pressure in the problem." : "The partial pressure is the unknown. It goes in as ?."; });
-    if(bad){ g.lose(); g.msg(bad+(HD?" Check that each value has its unit.":""),"bad"); return; }
-    dd&&dd.lock(); A.$$('[data-r="s1"] input',g.stage).forEach(x=>x.disabled=true); q('[data-r="c1"]').disabled=true; g.msg("✔ Your list is complete. Now find the total moles (Step 2).","good"); open("s2"); q('[data-r="nT"]').focus(); }
-  function check2(){ const ni=q('[data-r="nT"]'), r=A.numCheck(ni.value,P0.tot,{tol:.001,sf:1}), ui=q('[data-r="nTu"]'), uok=!ui||normU(ui.value)==="mol"; A.markBox(ni,r===true); if(ui) A.markBox(ui,uok);
-    if(r!==true){ g.lose(); g.msg("Add the moles of every gas in the container.","bad"); return; } if(!uok){ g.lose(); g.msg("Total moles are measured in moles: mol.","bad"); return; }
-    A.$$('[data-r="s2"] input',g.stage).forEach(x=>x.disabled=true); q('[data-r="c2"]').disabled=true; g.msg(`✔ n<sub>T</sub> = ${nice(P0.tot)} mol. Now write the equation (Step 3).`,"good"); open("s3"); }
-  function setup4(){ if(mode==="hard") return; const {i}=P0;
-    dd2=A.TextDrag({root:g.root,targets:A.$$('[data-r="s4"] .g8-slot',g.stage).map(el=>({el,id:el.dataset.s})),sources:[{id:"xA",el:q(`[data-r="s1"] [data-s="n${i}"]`),html:`${P0.mol[i]} mol`},{id:"xT",el:q('[data-r="ntrow"]'),html:`${nice(P0.tot)} mol`},{id:"xP",el:q('[data-r="s1"] [data-s="PT"]'),html:`${P0.Pt[0]===1?"1.00":P0.Pt[0]} ${P0.Pt[1]}`}].concat(P0.pick.map((_,k)=>k).filter(k=>k!==i).map(k=>({id:"xo"+k,el:q(`[data-r="s1"] [data-s="n${k}"]`),html:`${P0.mol[k]} mol`}))),onChange:()=>{}}); }
-  function check4(){ const {mol,i,Pt,tot}=P0, HD=mode==="hard"; let bad=null; const want={fA:HD?[mol[i],"mol"]:"xA", fT:HD?[tot,"mol"]:"xT", fP:HD?Pt:"xP"};
-    Object.keys(want).forEach(k=>{ const ok= HD? tyOK(readTy(g.stage,k),want[k]) : (dd2&&dd2.baseOf(Object.keys(dd2.placement()).find(c=>dd2.placement()[c]===k)||"")===want[k]); markSlot(g.stage,k,ok);
-      if(!ok&&!bad) bad= k==="fA"? `The top of the fraction is the moles of ${P0.pick[i][1]}.` : k==="fT"? "The bottom of the fraction is the total moles from Step 2." : "Multiply the mole fraction by the total pressure."; });
-    if(bad){ g.lose(); g.msg(bad,"bad"); return; }
-    dd2&&dd2.lock(); A.$$('[data-r="s4"] .g8-ty input',g.stage).forEach(x=>x.disabled=true); q('[data-r="c4"]').disabled=true; q('[data-r="solve"]').classList.remove("locked"); g.msg("✔ The setup is correct. Now calculate.","good"); q('[data-r="a"]').focus(); }
-  function solve(){ const ai=q('[data-r="a"]'); if(ai.disabled||q('[data-r="solve"]').classList.contains("locked")) return; const r=A.numCheck(ai.value,P0.ans,{tol:.02,sf:3}); A.markBox(ai,r===true);
-    if(r!==true){ g.lose(); g.msg(typeof r==="string"? r : "Divide the moles of this gas by the total moles, then multiply by the total pressure.","bad"); return; }
-    ai.disabled=true; q('[data-r="c4b"]').disabled=true; open("s5"); q('[data-r="fin"]').innerHTML=`P<sub>${uni(P0.pick[P0.i][0])}</sub> = ${nice(+P0.ans.toPrecision(3))}`; g.msg("✔ Correct. Now give the answer its unit (Step 5).","good"); }
-  function unit(u,el){ if(q('[data-r="s5"]').classList.contains("locked")) return; const ok=normU(u)===normU(P0.Pt[1]); A.markBox(el,ok);
-    if(!ok){ g.lose(); g.msg("A partial pressure has the same unit as the total pressure.","bad"); return; }
-    A.$$('[data-r="s5"] button,[data-r="s5"] input',g.stage).forEach(x=>x.disabled=true); g.win(); g.msg(`✔ The partial pressure of the ${P0.pick[P0.i][1]} is ${nice(+P0.ans.toPrecision(3))} ${P0.Pt[1]}. The ${P0.pick[P0.i][1]} is ${nice(P0.mol[P0.i])} of the ${nice(P0.tot)} mol of gas, so it supplies that fraction of the total pressure.`,"good"); }
-  host._dg={P:()=>P0}; next(); };
+/* G.DaltonGame: old version removed (p25) */
 
 /* the simple Dalton's law calculator: add partial pressures, or subtract to find a missing one */
-G.DaltonSum=function(host){ let mode="easy", dd=null, P0=null;
-  const g=A.Game(host,{how:"Use Dalton’s law to find a total pressure or a missing partial pressure. Easy: drag the values from the problem into the equation. Hard: type each value and its unit."});
-  g.seg("Level",[["easy","Easy"],["hard","Hard"]],mode,v=>{ mode=v; next(); }); g.button("New problem",()=>next(),"ghost");
-  const {step,q,open}=frame(g);
-  function next(){ g.fresh(); g.msg(""); dd=null; const HD=mode==="hard";
-    const n=A.pick([2,3]), pick=A.shuffle(GS).slice(0,n), u=A.pick(["kPa","atm","mmHg"]), gen=()=>u==="atm"? +(0.10+Math.random()*1.4).toFixed(2) : u==="kPa"? +(5+Math.random()*90).toFixed(1) : Math.round(20+Math.random()*500);
-    const P=pick.map(gen), tot=+P.reduce((a,b)=>a+b,0).toFixed(u==="atm"?2:u==="kPa"?1:0), type=A.pick(["total","part"]), m=A.rand(0,n-1);
-    P0={pick,P,u,tot,type,m,ans:type==="total"?tot:P[m]};
-    const vals=pick.map((x,k)=>type==="part"&&k===m? null : P[k]);
-    const qt= type==="total"? `A container holds a mixture of ${pick.map((x,k)=>`${x[1]} at <span class="t7-val" data-k="p${k}">${P[k]} ${u}</span>`).join(", ")}. What is the <span class="t7-val" data-k="unk">total pressure</span> of the mixture?`
-      : `A mixture of ${(nm=>nm.length===2?nm.join(" and "):nm.slice(0,-1).join(", ")+" and "+nm[nm.length-1])(pick.map(x=>x[1]))} has a total pressure of <span class="t7-val" data-k="PT">${tot} ${u}</span>. ${pick.map((x,k)=>k===m?"":`The partial pressure of the ${x[1]} is <span class="t7-val" data-k="p${k}">${P[k]} ${u}</span>.`).join(" ")} What is the <span class="t7-val" data-k="unk">partial pressure of the ${pick[m][1]}</span>?`;
-    const slot=(k,l)=>HD? tySlot(k,l) : ddSlot(k);
-    const eqS=`P<sub>T</sub> = ${pick.map(x=>`P<sub>${uni(x[0])}</sub>`).join(" + ")}`;
-    g.stage.innerHTML=`<div class="t7-prob">${qt}</div>`+
-      step("s1",1,"Write down Dalton’s law and substitute",`<p class="muted g8-tip">Dalton’s law: <span class="mth">${eqS}</span>. ${HD?"Type each value and its unit into its box. Type ? for the unknown.":"Drag each highlighted value from the problem into its box. Drag the unknown in as ?."}</p>
-        <div class="g8-conv mth g8-subst">${slot("PT","total pressure")} = ${pick.map((x,k)=>slot("p"+k,"partial pressure of "+x[1])).join(" + ")}</div>${HD?"":`<div class="dd-pool" data-r="pool"></div>`}
-        <div class="controls" style="justify-content:flex-end"><button class="btn sm" type="button" data-r="c1">Check setup</button></div>`,false)+
-      step("s2",2,type==="total"?"Add the partial pressures":"Subtract to find the missing partial pressure",`<div class="controls"><b class="t7-line mth">${type==="total"?"P<sub>T</sub>":`P<sub>${uni(pick[m][0])}</sub>`} =</b><input class="inp" data-r="a" inputmode="decimal" style="width:120px" aria-label="answer">${HD?`<input class="inp" data-r="au" placeholder="unit" style="width:80px" aria-label="unit">`:`<b>${u}</b>`}<button class="btn sm" type="button" data-r="c2">Check answer</button></div>`);
-    if(!HD){ const srcs=A.$$(".t7-prob .t7-val",g.stage).map(el=>({id:el.dataset.k,el,html:el.dataset.k==="unk"?"?":el.innerHTML})); dd=A.TextDrag({root:g.root,pool:q('[data-r="pool"]'),targets:A.$$('[data-r="s1"] .g8-slot',g.stage).map(el=>({el,id:el.dataset.s})),sources:srcs,extras:[],onChange:()=>{}}); }
-    q('[data-r="c1"]').addEventListener("click",()=>{ let bad=null; const want={}; want.PT= type==="total"? (HD?"?":"unk") : (HD?[tot,u]:"PT"); pick.forEach((_,k)=>want["p"+k]= type==="part"&&k===m? (HD?"?":"unk") : (HD?[P[k],u]:"p"+k));
-      Object.keys(want).forEach(k=>{ const ok= HD? tyOK(readTy(g.stage,k),want[k]) : readDD(dd,k)===want[k]; markSlot(g.stage,k,ok); if(!ok&&!bad) bad= want[k]==="?"||want[k]==="unk"? "The unknown goes in as ?." : k==="PT"? "The total pressure goes on the left side." : "Each partial pressure goes in the box for its own gas."; });
-      if(bad){ g.lose(); g.msg(bad+(HD?" Check each unit, too.":""),"bad"); return; }
-      dd&&dd.lock(); A.$$('[data-r="s1"] input',g.stage).forEach(x=>x.disabled=true); q('[data-r="c1"]').disabled=true; open("s2"); g.msg(type==="total"?"✔ Now add the partial pressures.":"✔ Now subtract the known partial pressures from the total pressure.","good"); });
-    const ai=q('[data-r="a"]'), go=()=>{ if(q('[data-r="s2"]').classList.contains("locked")||ai.disabled) return; const dp=u==="atm"?2:u==="kPa"?1:0, r=A.lenient(ai.value,P0.ans,{dp}); A.markBox(ai,r===true);
-      if(typeof r==="string"){ g.msg(r,"warn"); return; } if(r!==true){ g.lose(); g.msg(type==="total"?"Add every partial pressure.":"Subtract each known partial pressure from the total pressure.","bad"); return; }
-      const ue=q('[data-r="au"]'); if(ue){ const ok=normU(ue.value)===normU(u); A.markBox(ue,ok); if(!ok){ g.lose(); g.msg("The answer has the same pressure unit as the values in the problem.","bad"); return; } }
-      ai.disabled=true; q('[data-r="c2"]').disabled=true; g.win(); g.msg(`✔ ${type==="total"?"The total pressure":"The partial pressure of the "+pick[m][1]} is ${P0.ans} ${u}.`,"good"); g.later(next,3500); };
-    q('[data-r="c2"]').addEventListener("click",go); ai.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); }
-  host._ds={P:()=>P0}; next(); };
+/* G.DaltonSum: old version removed (p25) */
 })();
 
 /* Nov 25: every lab states its purpose up front. Keys: "slug|title" or "|title" (any page). Labs that already show a purpose are skipped. */
@@ -19006,98 +17340,7 @@ G.BalloonMission=function(host){ let mi=0, Tin=10, alt=0, vy=0, burn=false, vent
    water inside the tube stands above the water in the tub (0.0978 kPa per cm of water).
    =================================================================================== */
 const VP={15:1.7,16:1.8,17:1.9,18:2.1,19:2.2,20:2.3,21:2.5,22:2.6,23:2.8,24:3.0,25:3.2,26:3.4,27:3.6,28:3.8,29:4.0,30:4.2};
-G.GasCollect=function(host){ let m=.035, Tc=22, Pa=101.5, stage=0, s=27, L=0, prog=0, raf=0, last=0, rec={};
-  const KH=0.0978, TUBE=44, ML=50, CML=ML/TUBE, PX=6.6, Y0=230, TX=210, TW=46;
-  const nH2=()=>m/24.305;
-  const solveL=(f)=>{ let l=L||30; for(let i=0;i<30;i++){ const P=Pa-KH*(s-l)-VP[Tc]; const V=f*nH2()*8.314*(Tc+273)/P*1000; l=V/CML; } return l; };
-  const vol=()=>L*CML, hDiff=()=>s-L;
-  const TT=Object.keys(VP).map(Number);
-  host.innerHTML=`<div class="lab-b gc2"><p class="lab-purpose"><b>Purpose:</b> Find the number of moles of hydrogen gas produced when magnesium reacts with hydrochloric acid, by collecting the gas over water, and compare it with the moles of magnesium used.</p>
-   <p class="how">A gas-measuring tube is filled with dilute hydrochloric acid and water and turned upside down in a tub of water. A coil of magnesium ribbon, held in a small copper-wire cage, sits just inside the mouth of the tube. The reaction Mg(s) + 2HCl(aq) → MgCl<sub>2</sub>(aq) + H<sub>2</sub>(g) makes bubbles of hydrogen that rise and collect at the top of the tube, pushing the liquid down. Water also evaporates into this space, so the tube ends up holding a <b>mixture of hydrogen and water vapor</b>.</p>
-   <div data-r="track"></div>
-   <div class="gc2-main"><div class="gc2-fig" data-r="fig"></div>
-     <div class="gc2-side"><div class="t7-card" data-r="step" style="max-width:none"></div>
-       <table class="gc2-nb"><caption>Lab notebook</caption><tbody data-r="nb"></tbody></table></div></div>
-   <details class="gc2-vp"><summary>Vapor pressure of water table</summary><table class="bm-res"><tbody><tr><th>T (°C)</th>${TT.slice(0,8).map(t=>`<th>${t}</th>`).join("")}</tr><tr><th><i>P</i><sub>H₂O</sub> (kPa)</th>${TT.slice(0,8).map(t=>`<td>${VP[t].toFixed(1)}</td>`).join("")}</tr><tr><th>T (°C)</th>${TT.slice(8).map(t=>`<th>${t}</th>`).join("")}</tr><tr><th><i>P</i><sub>H₂O</sub> (kPa)</th>${TT.slice(8).map(t=>`<td>${VP[t].toFixed(1)}</td>`).join("")}</tr></tbody></table></details></div>`;
-  const W=540,H=520;
-  function fig(t){ const top=Y0-s*PX, mouth=top+TUBE*PX, lvl=top+L*PX; let g="";
-    /* bench, tub and water */
-    g+=`<rect x="0" y="${H-26}" width="${W}" height="26" fill="#d8c6a8"/><path d="M0 ${H-26}H${W}" stroke="#a88f6a" stroke-width="2"/>`;
-    const tl=40, tr=400, tt=Y0-26, tb=H-30;
-    g+=`<rect x="${tl+2}" y="${Y0}" width="${tr-tl-4}" height="${tb-Y0-2}" fill="${WATER}"/><path d="M${tl} ${tt}V${tb-10}a10 10 0 0 0 10 10h${tr-tl-20}a10 10 0 0 0 10-10V${tt}" fill="none" stroke="${INK}" stroke-width="2.6"/>`;
-    g+=`<path d="M${tl+2} ${Y0}H${TX}M${TX+TW} ${Y0}H${tr-2}" stroke="#5c9bc6" stroke-width="2"/>`;
-    /* ring stand and clamp (moves with the tube) */
-    const rx=470; g+=`<rect x="${rx-40}" y="${H-38}" width="90" height="12" rx="3" fill="#59646a" stroke="${INK}" stroke-width="1.2"/><rect x="${rx-3}" y="20" width="6" height="${H-58}" fill="#8b969c" stroke="${INK}" stroke-width="1"/>`;
-    const cy=Math.max(26,top+30); g+=`<rect x="${TX+TW-2}" y="${cy-5}" width="${rx-TX-TW}" height="10" fill="#9aa5ab" stroke="${INK}" stroke-width="1"/><rect x="${rx-9}" y="${cy-10}" width="18" height="20" rx="3" fill="#6f7a80" stroke="${INK}" stroke-width="1"/><path d="M${TX-6} ${cy-9}h${TW+12}v18h-${TW+12}z" fill="none" stroke="${INK}" stroke-width="2"/>`;
-    /* liquid inside the tube with the meniscus */
-    const mx=TX+3, mw=TW-6, dip=L>0.3?5:0;
-    g+=`<rect x="${mx}" y="${top+2}" width="${mw}" height="${Math.max(0,lvl-top)}" fill="#fff"/>`;
-    g+=`<path d="M${mx} ${lvl-dip}Q${mx+mw/2} ${lvl+dip} ${mx+mw} ${lvl-dip}V${mouth}H${mx}Z" fill="${WATER}"/>`+(L>0.3?`<path d="M${mx} ${lvl-dip}Q${mx+mw/2} ${lvl+dip} ${mx+mw} ${lvl-dip}" fill="none" stroke="#2f7ab0" stroke-width="2"/>`:"");
-    if(L>2) g+=T.t(TX-10,top+L*PX/2-2,"H₂ +",{fs:12.5,a:"end",c:BLUE,math:false})+T.t(TX-10,top+L*PX/2+14,"water vapor",{fs:12.5,a:"end",c:BLUE,math:false});
-    /* graduations (0 mL at the closed top) */
-    for(let i=0;i<=ML;i++){ const y=top+i/CML*PX; if(y>mouth-4) break; const big=i%5===0; g+=`<path d="M${TX+TW-3} ${y.toFixed(1)}h${big?-14:-7}" stroke="${INK}" stroke-width="${big?1.3:.7}"/>`; if(big&&y>6&&Math.abs(y-cy)>11) g+=T.t(TX+TW+5,y+4,String(i),{fs:11,a:"start",c:INK,math:false}); }
-    g+=`<path d="M${TX} ${mouth}V${top+8}a8 8 0 0 1 8-8h${TW-16}a8 8 0 0 1 8 8V${mouth}" fill="none" stroke="${INK}" stroke-width="2.6"/>`;
-    /* copper cage with the magnesium coil, just inside the mouth */
-    const cgY=mouth-26, k=Math.max(0,1-prog);
-    g+=`<rect x="${TX+10}" y="${cgY}" width="${TW-20}" height="20" rx="4" fill="none" stroke="#c46a2b" stroke-width="1.4" stroke-dasharray="3 2"/><path d="M${TX+TW/2} ${cgY}V${cgY-10}" stroke="#c46a2b" stroke-width="1.4"/>`;
-    if(k>0){ let p=""; const n=6; for(let i=0;i<=n*8;i++){ const a=i/8*Math.PI*2, x=TX+TW/2+Math.cos(a)*7*k, y=cgY+4+i/(n*8)*12; p+=(i?"L":"M")+x.toFixed(1)+" "+y.toFixed(1); } g+=`<path d="${p}" fill="none" stroke="#8a9096" stroke-width="${1.2+k}"/>`; }
-    if(stage===1&&prog<1){ for(let i=0;i<10;i++){ const ph=((t||0)*1.1+i*.1)%1, y=cgY-ph*(cgY-lvl-4), x=TX+10+((i*29)%(TW-20)); if(y>lvl+3) g+=`<circle cx="${x}" cy="${y.toFixed(1)}" r="${(1.6+ph*2.2).toFixed(1)}" fill="#fff" stroke="#2f7ab0" stroke-width="1"/>`; } }
-    /* level comparison */
-    if(stage>=2&&L>0.3){ const d=hDiff(), ok=Math.abs(d)<0.25; g+=`<path d="M${TX-34} ${Y0}H${TX+TW+34}" stroke="${ok?GREEN:RED}" stroke-width="1.6" stroke-dasharray="5 4"/>`;
-      g+=ok?T.t(TX-14,Y0-10,"levels match ✔",{fs:12.5,a:"end",c:GREEN,math:false}):T.t(TX-14,Y0-26,"water inside is",{fs:12,a:"end",c:RED,math:false})+T.t(TX-14,Y0-11,`${Math.abs(d).toFixed(1)} cm ${d>0?"higher":"lower"}`,{fs:12,a:"end",c:RED,math:false}); }
-    /* thermometer in the tub */
-    g+=`<g>${A.U1.thermo(80,Y0-90,190,10,9,(Tc+10)/50)}</g>`+T.t(80,Y0-100,`${Tc} °C`,{fs:12.5,math:false});
-    /* close-up of the meniscus */
-    if(stage===3){ const zr=58, zx=128-58, zy=Y0+116, ccy=zy+zr, sc=26, V=vol(); g+=`<defs><clipPath id="gc2z"><circle cx="${zx+zr}" cy="${ccy}" r="${zr}"/></clipPath></defs><g clip-path="url(#gc2z)"><rect x="${zx}" y="${zy}" width="${2*zr}" height="${2*zr}" fill="#fff"/>`;
-      g+=`<path d="M${zx} ${ccy-18}Q${zx+zr} ${ccy+18} ${zx+2*zr} ${ccy-18}V${zy+2*zr}H${zx}Z" fill="${WATER}"/><path d="M${zx} ${ccy-18}Q${zx+zr} ${ccy+18} ${zx+2*zr} ${ccy-18}" fill="none" stroke="#2f7ab0" stroke-width="2.5"/>`;
-      const v0=Math.floor(V)-3; for(let q=0;q<=35;q++){ const vv=v0+q*.2, y=ccy+(vv-V)*sc, whole=Math.abs(vv-Math.round(vv))<.01; g+=`<path d="M${zx+2*zr} ${y.toFixed(1)}h${whole?-30:-14}" stroke="${INK}" stroke-width="${whole?1.8:1}"/>`; if(whole) g+=T.t(zx+2*zr-34,y+5,String(Math.round(vv)),{fs:13,a:"end",w:700,math:false}); }
-      g+=`</g><circle cx="${zx+zr}" cy="${ccy}" r="${zr}" fill="none" stroke="${INK}" stroke-width="2"/>`+T.t(zx+zr,zy-8,"close-up",{fs:12,c:GRAY,math:false})+`<path d="M${TX} ${lvl}L${zx+2*zr-8} ${ccy-24}" stroke="${GRAY}" stroke-dasharray="3 3"/>`; }
-    $q(host,"fig").innerHTML=T.svg(W,H,g,"An upside-down gas-measuring tube clamped to a ring stand, with its mouth in a tub of water. Hydrogen collects at the top of the tube and pushes the water down.");
-  }
-  function nb(){ const r=(a,b)=>`<tr><th>${a}</th><td>${b??"—"}</td></tr>`;
-    $q(host,"nb").innerHTML=r("Mass of Mg",m.toFixed(3)+" g")+r("Water temperature",Tc+" °C")+r("Air pressure (barometer)",Pa.toFixed(1)+" kPa")+r("Volume of gas",rec.V!=null?rec.V.toFixed(1)+" mL":null)+r("Vapor pressure of water",rec.w!=null?rec.w.toFixed(1)+" kPa":null)+r("Pressure of H<sub>2</sub>",rec.p!=null?rec.p.toFixed(1)+" kPa":null)+r("Moles of H<sub>2</sub>",rec.n?sci(rec.n)+" mol":null); }
-  const sci=v=>{ const e=Math.floor(Math.log10(v)), c=v/Math.pow(10,e); return `${c.toFixed(2)} × 10<sup>${e<0?"−"+(-e):e}</sup>`; };
-  function track(){ $q(host,"track").innerHTML=tracker(["Set up","React","Level the tube","Read the volume","Calculate"],Math.min(stage,4)); }
-  function step(){ const el=$q(host,"step"); const say=(t,c)=>{ const f=$q(el,"f"); f.className="g8-inv-fb"+(c?" "+c:""); f.innerHTML=t; }; track(); nb();
-    if(stage===0){ el.innerHTML=`<b>1. Set up</b><span>Choose a length of magnesium ribbon and the conditions in the room. Then release the magnesium.</span>
-      <div class="gc2-ctl"><span class="ctl-label">Magnesium</span>${seg("m",[["0.025","0.025 g"],["0.030","0.030 g"],["0.035","0.035 g"],["0.040","0.040 g"]],m.toFixed(3))}</div>
-      <label class="g8-sl"><span>Water temperature</span><input type="range" min="15" max="30" step="1" value="${Tc}" data-r="t"><b data-r="tv">${Tc} °C</b></label>
-      <label class="g8-sl"><span>Air pressure</span><input type="range" min="98.5" max="103.0" step="0.5" value="${Pa}" data-r="p"><b data-r="pv">${Pa.toFixed(1)} kPa</b></label>
-      <button type="button" class="btn" data-r="go">▶ Release the magnesium</button>`;
-      segOn(el,"m",v=>{ m=+v; nb(); }); $q(el,"t").oninput=e=>{ Tc=+e.target.value; $q(el,"tv").textContent=Tc+" °C"; nb(); fig(0); }; $q(el,"p").oninput=e=>{ Pa=+e.target.value; $q(el,"pv").textContent=Pa.toFixed(1)+" kPa"; nb(); };
-      $q(el,"go").onclick=()=>{ stage=1; prog=0; step(); last=0; const loop=now=>{ const dt=Math.min(.05,(now-(last||now))/1000); last=now; prog=Math.min(1,prog+dt/7); L=solveL(1-Math.pow(1-prog,1.5)); fig(now/1000); if(prog<1) raf=requestAnimationFrame(loop); else { stage=2; fig(0); step(); } }; raf=requestAnimationFrame(loop); }; return; }
-    if(stage===1){ el.innerHTML=`<b>2. React</b><span>The acid reaches the magnesium. Watch the bubbles of hydrogen rise and collect at the top of the tube as the coil gets smaller.</span>`; return; }
-    if(stage===2){ const d=hDiff(); el.innerHTML=`<b>3. Level the tube</b><span>The reaction is over. Before reading the volume, the gas must be at the same pressure as the air in the room. Raise or lower the tube until the water inside the tube is <b>level with the water in the tub</b>.</span>
-      <div class="gc2-lv"><button type="button" class="btn ghost sm" data-r="dn" aria-label="lower the tube 0.1 cm">▼ Lower</button><input type="range" min="12" max="42" step="0.1" value="${s}" data-r="h" aria-label="tube height"><button type="button" class="btn ghost sm" data-r="up" aria-label="raise the tube 0.1 cm">▲ Raise</button></div><span class="gc2-hv" data-r="hv"></span>
-      <span class="muted gc2-why">Why it matters: if the water inside stands higher than the water outside, the gas is at a lower pressure than the air. If it stands lower, the gas is at a higher pressure. Only when the levels match does the gas pressure equal the air pressure.</span>
-      <button type="button" class="btn" data-r="ok">Levels match: record the volume</button><p class="g8-inv-fb" data-r="f"></p>`;
-      const upd=()=>{ L=solveL(1); const d=hDiff(); $q(el,"hv").innerHTML=Math.abs(d)<.25?"<b class='up'>The levels match.</b>":d>0?"The water inside the tube is <b>higher</b> than the water in the tub.":"The water inside the tube is <b>lower</b> than the water in the tub."; fig(0); };
-      $q(el,"h").oninput=e=>{ s=+e.target.value; upd(); }; const nudge=dv=>{ s=Math.round((s+dv)*10)/10; $q(el,"h").value=s; upd(); }; $q(el,"dn").onclick=()=>nudge(-.1); $q(el,"up").onclick=()=>nudge(.1); upd();
-      $q(el,"ok").onclick=()=>{ const d=hDiff(); if(Math.abs(d)<0.25){ stage=3; fig(0); step(); } else say(d>0?"✘ The water inside the tube is still higher than the water in the tub, so the gas is at a lower pressure than the air. Lower the tube.":"✘ The water inside the tube is still lower than the water in the tub, so the gas is at a higher pressure than the air. Raise the tube.","bad"); }; return; }
-    const V=Math.round(vol()*10)/10, Ph=+(Pa-VP[Tc]).toFixed(1), Tk=Tc+273, nGas=Ph*(V/1000)/(8.314*Tk);
-    if(stage===3){ el.innerHTML=`<b>4. Read the volume</b><span>Use the close-up. Read the <b>bottom of the curved surface</b> (the meniscus) to the nearest 0.1 mL. The numbers increase downward because the tube is upside down.</span><span class="gc-row"><i>V</i> = <input class="inp" data-r="vin" inputmode="decimal" style="width:80px" aria-label="volume"> mL <button type="button" class="btn sm" data-r="c">Check</button></span><p class="g8-inv-fb" data-r="f"></p>`;
-      $q(el,"c").onclick=()=>{ const v=num($q(el,"vin").value), ok=Math.abs(v-V)<=.15; A.markBox($q(el,"vin"),ok); if(ok){ rec.V=V; stage=4; fig(0); step(); } else say("✘ Read the bottom of the curved surface, not the edges where the water climbs the glass. Each small mark is 0.2 mL.","bad"); }; return; }
-    const sub=rec.sub||0, head=n=>`<b>5. Calculate the moles of hydrogen</b><span class="gc-n">Part ${n} of 4</span>`;
-    if(sub===0){ el.innerHTML=`${head(1)}<span>Which gases are in the tube?</span><div class="gc-ch">${A.shuffle([["only hydrogen",0],["hydrogen and water vapor",1],["only water vapor",0],["hydrogen and air",0]]).map(([t,ok])=>`<button type="button" class="btn ghost sm" data-ok="${ok}">${t}</button>`).join("")}</div><p class="g8-inv-fb" data-r="f"></p>`;
-      A.$$("[data-ok]",el).forEach(b=>b.onclick=()=>{ if(b.dataset.ok==="1"){ rec.sub=1; step(); } else { b.classList.add("no"); say(b.textContent==="only hydrogen"?"✘ Water evaporates into the space at the top of the tube, so water vapor is mixed with the hydrogen.":"✘ The tube started full of liquid, so no air was in it. Hydrogen bubbled in, and some water evaporated.","bad"); } }); return; }
-    if(sub===1){ el.innerHTML=`${head(2)}<span>Because the levels match, the total pressure of the gas equals the air pressure. By Dalton’s law, <span class="mth"><i>P</i><sub>air</sub> = <i>P</i><sub>H₂</sub> + <i>P</i><sub>H₂O</sub></span>, so the pressure of the hydrogen alone is the air pressure minus the vapor pressure of water. Open the vapor pressure table below.</span>
-        <span class="gc-row"><i>P</i><sub>H₂O</sub> at ${Tc} °C = <input class="inp" data-r="w" inputmode="decimal" style="width:70px" aria-label="vapor pressure of water"> kPa</span>
-        <span class="gc-row"><i>P</i><sub>H₂</sub> = ${Pa.toFixed(1)} kPa − <i>P</i><sub>H₂O</sub> = <input class="inp" data-r="pin" inputmode="decimal" style="width:80px" aria-label="pressure of hydrogen"> kPa <button type="button" class="btn sm" data-r="c">Check</button></span><p class="g8-inv-fb" data-r="f"></p>`;
-      host.querySelector(".gc2-vp").open=true;
-      $q(el,"c").onclick=()=>{ const w=num($q(el,"w").value), okW=Math.abs(w-VP[Tc])<.051, p=num($q(el,"pin").value), okP=Math.abs(p-Ph)<.06; A.markBox($q(el,"w"),okW); A.markBox($q(el,"pin"),okP);
-        if(!okW){ say(`✘ Find ${Tc} °C in the vapor pressure table.`,"bad"); return; } if(!okP){ say(Math.abs(p-Pa)<.06?"✘ That is the total pressure. Subtract the vapor pressure of water.":"✘ Subtract the vapor pressure of water from the air pressure.","bad"); return; } rec.w=VP[Tc]; rec.p=Ph; rec.sub=2; step(); }; return; }
-    if(sub===2){ el.innerHTML=`${head(3)}<span>Convert the volume to liters and the temperature to kelvin.</span><span class="gc-row"><i>V</i> = ${V.toFixed(1)} mL × ${F("1 L","1000 mL")} = <input class="inp" data-r="l" inputmode="decimal" style="width:96px" aria-label="volume in liters"> L</span><span class="gc-row"><i>T</i> = ${Tc} + 273 = <input class="inp" data-r="tk" inputmode="decimal" style="width:70px" aria-label="temperature in kelvin"> K <button type="button" class="btn sm" data-r="c">Check</button></span><p class="g8-inv-fb" data-r="f"></p>`;
-      $q(el,"c").onclick=()=>{ const r=A.numCheck($q(el,"l").value,V/1000,{tol:.006,sf:3}), okT=Math.abs(num($q(el,"tk").value)-Tk)<.2; A.markBox($q(el,"l"),r===true); A.markBox($q(el,"tk"),okT); if(r!==true){ say(typeof r==="string"?r:"✘ Divide the volume in mL by 1000.","bad"); return; } if(!okT){ say("✘ Add 273 to the Celsius temperature.","bad"); return; } rec.sub=3; step(); }; return; }
-    if(sub===3){ el.innerHTML=`${head(4)}<span>Use the ideal gas law with the pressure of the hydrogen alone: <span class="mth"><i>PV</i> = <i>nRT</i></span>, so <span class="mth"><i>n</i> = ${F("<i>PV</i>","<i>RT</i>")}</span>, with <i>R</i> = 8.314 L·kPa/(mol·K).</span>
-        <span class="gc-row mth"><i>n</i> = ${F(`(${Ph.toFixed(1)} kPa)(${(V/1000).toPrecision(3)} L)`,`(8.314 L·kPa/(mol·K))(${Tk} K)`)} = <input class="inp" data-r="nin" inputmode="decimal" style="width:120px" aria-label="moles of hydrogen"> mol <button type="button" class="btn sm" data-r="c">Check</button></span><p class="g8-inv-fb" data-r="f"></p>`;
-      $q(el,"c").onclick=()=>{ const r=A.numCheck($q(el,"nin").value,nGas,{tol:.015,sf:3}); A.markBox($q(el,"nin"),r===true); if(r!==true){ say(typeof r==="string"?r:"✘ Multiply the pressure by the volume, then divide by R times the temperature.","bad"); return; } rec.n=nGas; rec.sub=4; step(); }; return; }
-    const nMg=nH2(), err=Math.abs(nGas-nMg)/nMg*100, wrong=(Pa)*(V/1000)/(8.314*Tk);
-    el.innerHTML=`<b>✔ Results</b><span>Moles of H<sub>2</sub> collected: <b class="mth">${sci(nGas)} mol</b></span><span>The balanced equation gives 1 mol of H<sub>2</sub> for every 1 mol of Mg. The magnesium used was <span class="mth">${F(m.toFixed(3)+" g","24.31 g/mol")}</span> = <b class="mth">${sci(nMg)} mol</b>, so the expected moles of hydrogen match the moles collected (a difference of ${err.toFixed(1)}%).</span><span class="muted">If you had used the air pressure without subtracting the water vapor, you would have calculated ${sci(wrong)} mol, too much hydrogen by ${((wrong-nGas)/nGas*100).toFixed(1)}%.</span><button type="button" class="btn ghost sm" data-r="again">Run it again with different conditions</button>`;
-    $q(el,"again").onclick=()=>{ stage=0; L=0; prog=0; s=27; rec={}; host.querySelector(".gc2-vp").open=false; fig(0); step(); };
-  }
-  fig(0); step();
-  host._gc={get stage(){return stage;},set stage(v){stage=v;step();fig(0);},get L(){return L;},get s(){return s;},setS:v=>{s=v;L=solveL(1);fig(0);},vol,hDiff,get rec(){return rec;}};
-};
+/* G.GasCollect: old version removed (p25) */
 
 /* ===================================================================================
    K.FoodLab v2: Keep the Food Fresh. Three variables (storage temperature, surface area,
@@ -19107,89 +17350,7 @@ G.GasCollect=function(host){ let m=.035, Tc=22, Pa=101.5, stage=0, s=27, L=0, pr
    Cooked chicken salad: about 3–4 days in a refrigerator and no more than 2 hours at room temperature (USDA FSIS).
    =================================================================================== */
 const STO={"-18":{n:"freezer",t:-18},"4":{n:"refrigerator",t:4},"22":{n:"kitchen counter",t:22},"38":{n:"hot car",t:38}};
-K.FoodLab=function(host){ let sto="4", cut="whole", air="sealed", day=0, running=false, raf=0, last=0, trials=[], cur=null, zp=null, zraf=0, coll={hit:0,eff:0,t:0,rate:0,erate:0};
-  host.innerHTML=`<div class="lab-b fl2"><p class="lab-purpose"><b>Purpose:</b> Find out how temperature, surface area and the amount of air change how fast the reactions that spoil food happen, and explain the results with collision theory.</p>
-   <p class="how">Food spoils because of chemical reactions. Bacteria growing in the food carry out many of them, and others, such as the reactions that turn fats rancid, use oxygen from the air. Choose how to store a bowl of chicken salad, then run a 7-day time-lapse. Change <b>one variable at a time</b> so that each comparison is a fair test.</p>
-   <div data-r="track"></div>
-   <div class="fl2-ctl"><div><span class="ctl-label">Storage</span>${seg("t",Object.entries(STO).map(([k,v])=>[k,`${v.n} (${v.t} °C)`]),sto)}</div>
-     <div><span class="ctl-label">Food</span>${seg("c",[["whole","whole pieces"],["chopped","finely chopped"]],cut)}</div>
-     <div><span class="ctl-label">Container</span>${seg("a",[["sealed","sealed, little air"],["open","open to the air"]],air)}</div>
-     <button type="button" class="btn" data-r="go">▶ Run 7 days</button></div>
-   <div class="fl2-main"><div class="fl2-scene" data-r="scene"></div>
-     <div class="fl2-zoom"><b>Zoom in on the surface of the food</b><canvas width="300" height="190" data-r="zc"></canvas><div class="fl2-zk"><span><i class="fl2-dot o2"></i>oxygen and other reactant particles</span><span><i class="fl2-dot food"></i>food</span></div><span class="fl2-cnt" data-r="cnt"></span></div></div>
-   <div class="fl2-main"><div class="fl2-graph" data-r="graph"></div>
-     <div class="fl2-side"><b class="bm-cap" style="margin-top:0">Trials</b><table class="bm-res"><thead><tr><th>#</th><th>Storage</th><th>Food</th><th>Container</th><th>Time until unsafe</th></tr></thead><tbody data-r="tb"><tr><td colspan="5" class="muted">No trials yet</td></tr></tbody></table>
-       <div class="fl2-fair" data-r="fair"></div></div></div>
-   <div class="t7-card" style="max-width:none" data-r="ask"></div></div>`;
-  const Dof=(s,c,a)=>{ const T=STO[s].t; if(T<0) return Infinity; return 4.5/(Math.pow(4,(T-4)/10)*(c==="chopped"?1.7:1)*(a==="open"?1.5:1)); };
-  const spoil=(d,D)=>D===Infinity?Math.min(.08,d*.006):Math.min(1.25,Math.pow(d/D,1.5));
-  const fmt=D=>D===Infinity?"more than 7 days":D<1?`${Math.max(1,Math.round(D*24))} hours`:`${D.toFixed(1)} days`;
-  const COLS=["#2b6cb0","#1e7b3c","#e07b00","#7030A0","#c0392b","#138d90","#8a6d3b","#5f6b72"];
-  function track(){ const f=fairDone(); const cur_=trials.length===0?0:Object.values(f).filter(Boolean).length<3?1:2; $q(host,"track").innerHTML=tracker(["Run a trial","Make three fair comparisons","Explain"],cur_); }
-  /* ---------- scene: where the bowl is stored, and how spoiled it looks ---------- */
-  function scene(){ const W=420,H=250, st=STO[sto].t, D=Dof(sto,cut,air), v=spoil(day,D); let g="";
-    if(sto==="-18"||sto==="4"){ const fr=sto==="-18"; g+=`<rect width="${W}" height="${H}" fill="${fr?"#e7f2fb":"#f2f7fa"}"/><rect x="20" y="16" width="${W-40}" height="${H-26}" rx="10" fill="${fr?"#d9ebf8":"#eaf3f8"}" stroke="#9bb3c2" stroke-width="2"/>`;
-      g+=`<path d="M30 ${H-60}H${W-30}" stroke="#b7c9d3" stroke-width="5"/><path d="M30 84H${W-30}" stroke="#b7c9d3" stroke-width="5"/><rect x="${W-150}" y="34" width="44" height="40" rx="5" fill="#f6d36b" stroke="#b39436"/><rect x="40" y="38" width="34" height="46" rx="4" fill="#fff" stroke="#9bb3c2"/>`;
-      if(fr) for(let i=0;i<14;i++) g+=`<path d="M${30+i*27} 18l5 9l5-9" stroke="#fff" stroke-width="2" fill="none"/>`; }
-    else if(sto==="22"){ g+=`<rect width="${W}" height="${H}" fill="#fbf4e8"/><rect x="0" y="0" width="${W}" height="70" fill="#e9dcc6"/><rect x="250" y="18" width="120" height="44" rx="4" fill="#bfe0f3" stroke="#8a7b62" stroke-width="3"/><path d="M310 18v44M250 40h120" stroke="#8a7b62" stroke-width="2"/><rect x="0" y="${H-60}" width="${W}" height="60" fill="#c9b18c"/><path d="M0 ${H-60}H${W}" stroke="#8d7552" stroke-width="3"/>`; }
-    else { g+=`<rect width="${W}" height="${H}" fill="#f4e7d6"/><path d="M0 0H${W}V60Q${W/2} 90 0 60Z" fill="#a7d4f2"/><circle cx="${W-70}" cy="26" r="16" fill="#ffd45c"/><path d="M${W-70} 48l-30 70M${W-70} 48l-5 75M${W-70} 48l25 70" stroke="#ffd45c" stroke-width="3" opacity=".6"/><rect x="0" y="${H-60}" width="${W}" height="60" fill="#5f5a55"/><path d="M0 ${H-60}H${W}" stroke="#3b3733" stroke-width="3"/>`; }
-    /* bowl and salad */
-    const bx=W/2-20, by=H-62, sp=Math.min(1,v); const tint=`rgb(${Math.round(240-60*sp)},${Math.round(222-70*sp)},${Math.round(170-40*sp)})`;
-    g+=`<path d="M${bx-80} ${by-34}Q${bx} ${by+34} ${bx+80} ${by-34}Z" fill="#fff" stroke="${INK}" stroke-width="2"/>`;
-    const rr=T.rng(5); if(cut==="whole") [[-44,-40],[-14,-46],[18,-42],[46,-38],[-28,-30],[4,-32],[32,-30]].forEach(([x,y])=>g+=`<rect x="${bx+x-13}" y="${by+y-9}" width="26" height="18" rx="5" fill="${tint}" stroke="#8c6d3f" stroke-width="1.2"/>`);
-    else for(let i=0;i<46;i++){ const x=bx-62+rr()*124, y=by-48+rr()*20; g+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="8" height="6" rx="2" fill="${tint}" stroke="#8c6d3f" stroke-width=".7"/>`; }
-    if(sp>.6) for(let i=0;i<Math.round((sp-.6)*30);i++){ const x=bx-55+rr()*110, y=by-50+rr()*18; g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(2+rr()*3).toFixed(1)}" fill="#7c9a5a" opacity=".75"/>`; }
-    if(air==="sealed") g+=`<path d="M${bx-86} ${by-36}Q${bx} ${by-90} ${bx+86} ${by-36}" fill="#dff1fb" fill-opacity=".45" stroke="#6d8ea3" stroke-width="2"/>`;
-    g+=`<g>${A.U1.thermo(W-36,H-170,110,9,9,(st+20)/70)}</g>`+T.t(W-36,H-180,`${st} °C`,{fs:12.5,math:false});
-    g+=`<rect x="12" y="${H-44}" width="96" height="32" rx="6" fill="#fff" stroke="${INK}" stroke-width="1.4"/>`+T.t(60,H-23,`Day ${day.toFixed(1)}`,{fs:15,math:false});
-    const safe=v<1; g+=`<rect x="12" y="${H-82}" width="96" height="30" rx="6" fill="${safe?"#e6f4ea":"#fdecea"}" stroke="${safe?GREEN:RED}" stroke-width="1.4"/>`+T.t(60,H-62,safe?"safe to eat":"UNSAFE",{fs:13,c:safe?GREEN:RED,math:false});
-    $q(host,"scene").innerHTML=T.svg(W,H,g,`A bowl of chicken salad stored in the ${STO[sto].n}, on day ${day.toFixed(1)}`); }
-  /* ---------- graph ---------- */
-  function graph(){ const W=520,H=270,x0=52,y0=226,w=440,h=196,X=d=>x0+d/7*w,Y=v=>y0-Math.min(v,1.25)/1.25*h; let g=`<rect x="${x0}" y="${Y(1.25)}" width="${w}" height="${Y(1)-Y(1.25)}" fill="#fdecea"/>`;
-    for(let d=0;d<=7;d++) g+=`<path d="M${X(d)} ${y0}V${Y(1.25)}" stroke="#eef1f3"/><path d="M${X(d)} ${y0}v5" stroke="${INK}"/>`+T.t(X(d),y0+18,String(d),{fs:11.5,c:GRAY,math:false});
-    [0,.25,.5,.75,1].forEach(v=>g+=T.t(x0-6,Y(v)+4,Math.round(v*100)+"%",{fs:11,a:"end",c:GRAY,math:false}));
-    g+=`<path d="M${x0} ${Y(1)}H${x0+w}" stroke="${RED}" stroke-dasharray="6 4" stroke-width="1.6"/>`+T.t(x0+w-4,Y(1)-6,"unsafe",{fs:12,a:"end",c:RED,math:false});
-    const line=(D,upto,col,lab)=>{ let d=""; for(let t=0;t<=upto+1e-9;t+=Math.min(.02,upto/60||.02)){ d+=(d?"L":"M")+X(t).toFixed(1)+" "+Y(spoil(t,D)).toFixed(1); if(spoil(t,D)>=1.25) break; } return `<path d="${d}" fill="none" stroke="${col}" stroke-width="2.6"/>`+(lab?T.t(Math.min(X(Math.min(upto,7))+4,x0+w-6),Math.max(Y(1.25)+10,Y(spoil(Math.min(upto,7),D))-4),lab,{fs:11.5,a:"start",c:col,math:false}):""); };
-    trials.forEach((r,i)=>g+=line(r.D,7,COLS[i%8],""));
-    if(running&&cur) g+=line(cur.D,day,INK,"");
-    g+=`<path d="M${x0} ${Y(1.25)}V${y0}H${x0+w}" fill="none" stroke="${INK}" stroke-width="2"/>`+T.t(x0+w/2,y0+36,"Time (days)",{fs:12.5,math:false})+`<text transform="translate(14 ${(y0+Y(1.25))/2}) rotate(-90)" text-anchor="middle" font-family="Inter,Arial" font-size="12.5" font-weight="700">Spoilage</text>`;
-    $q(host,"graph").innerHTML=T.svg(W,H,g,"Spoilage against time for each trial"); }
-  /* ---------- zoom: collisions at the food's surface ---------- */
-  function zoomSetup(){ const nO=air==="open"?24:9, blocks=cut==="whole"?[[90,100,120,70]]:[[30,130,40,30],[100,140,40,30],[170,128,40,30],[235,142,40,30],[62,78,40,30],[200,72,40,30]];
-    zp={blocks,P:Array.from({length:nO},()=>{ const a=Math.random()*6.283; return {x:10+Math.random()*280,y:10+Math.random()*50,vx:Math.cos(a),vy:Math.sin(a),f:0}; })}; coll={hit:0,eff:0,t:0,rate:0,erate:0}; }
-  function zoom(dt){ const cv=$q(host,"zc"), c=fit(cv), W=300,H=190, T0=STO[sto].t, sp=85*Math.pow(1.45,(T0-4)/10), thr=1.05;
-    c.clearRect(0,0,W,H); c.fillStyle="#fbfdff"; c.fillRect(0,0,W,H); c.strokeStyle=INK; c.lineWidth=2; c.strokeRect(1,1,W-2,H-2);
-    zp.blocks.forEach(([x,y,w,h])=>{ c.fillStyle="#e9cf98"; c.strokeStyle="#8c6d3f"; c.lineWidth=1.4; c.fillRect(x,y,w,h); c.strokeRect(x,y,w,h); });
-    coll.t+=dt; zp.P.forEach(p=>{ const e=.6+Math.random()*.9; p.x+=p.vx*sp*dt; p.y+=p.vy*sp*dt;
-      if(p.x<6){ p.x=6; p.vx=Math.abs(p.vx); } if(p.x>W-6){ p.x=W-6; p.vx=-Math.abs(p.vx); } if(p.y<6){ p.y=6; p.vy=Math.abs(p.vy); } if(p.y>H-6){ p.y=H-6; p.vy=-Math.abs(p.vy); }
-      zp.blocks.forEach(([x,y,w,h])=>{ if(p.x>x-5&&p.x<x+w+5&&p.y>y-5&&p.y<y+h+5){ const dl=p.x-(x-5), dr=x+w+5-p.x, dt_=p.y-(y-5), db=y+h+5-p.y, mn=Math.min(dl,dr,dt_,db);
-          if(mn===dt_){ p.y=y-5; p.vy=-Math.abs(p.vy); } else if(mn===db){ p.y=y+h+5; p.vy=Math.abs(p.vy); } else if(mn===dl){ p.x=x-5; p.vx=-Math.abs(p.vx); } else { p.x=x+w+5; p.vx=Math.abs(p.vx); }
-          coll.hit++; if(e*(sp/85)>thr){ coll.eff++; p.f=.35; } } });
-      if(p.f>0) p.f-=dt;
-      c.beginPath(); c.arc(p.x-3,p.y,4,0,6.283); c.arc(p.x+3,p.y,4,0,6.283); c.fillStyle=p.f>0?"#ffb020":"#e23b3b"; c.fill(); c.strokeStyle=INK; c.lineWidth=.8; c.stroke();
-      if(p.f>0){ c.beginPath(); c.arc(p.x,p.y,10,0,6.283); c.strokeStyle="#ffb020"; c.lineWidth=2; c.stroke(); } });
-    if(coll.t>3){ coll.rate=coll.hit/coll.t; coll.erate=coll.eff/coll.t; coll.hit=coll.eff=0; coll.t=0;
-      $q(host,"cnt").innerHTML=`Collisions with the food: <b>${coll.rate.toFixed(1)}</b> per second · with enough energy to react (flash): <b>${coll.erate.toFixed(1)}</b> per second`; } }
-  function zloop(now){ const dt=Math.min(.05,(now-(last||now))/1000); last=now; if(running&&cur){ day=Math.min(7,day+dt*7/6); if(day>=7) finish(); } zoom(dt); if(running){ scene(); graph(); } zraf=requestAnimationFrame(zloop); }
-  /* ---------- trials and the fair-test checker ---------- */
-  function finish(){ running=false; trials.push(cur); $q(host,"go").disabled=false; cur=null; table(); scene(); graph(); fair(); track(); ask(); }
-  function table(){ $q(host,"tb").innerHTML=trials.map((r,i)=>`<tr><td style="color:${COLS[i%8]};font-weight:700">${i+1}</td><td>${STO[r.s].n}</td><td>${r.c==="whole"?"whole":"chopped"}</td><td>${r.a}</td><td>${fmt(r.D)}</td></tr>`).join("")||`<tr><td colspan="5" class="muted">No trials yet</td></tr>`; }
-  function fairDone(){ const f={t:false,c:false,a:false}; for(let i=0;i<trials.length;i++) for(let j=i+1;j<trials.length;j++){ const a=trials[i], b=trials[j], d=[a.s!==b.s,a.c!==b.c,a.a!==b.a]; if(d.filter(Boolean).length===1){ if(d[0]) f.t=true; if(d[1]) f.c=true; if(d[2]) f.a=true; } } return f; }
-  function fair(){ const f=fairDone(); $q(host,"fair").innerHTML=`<b>Fair comparisons</b><span class="${f.t?"up":""}">${f.t?"✔":"○"} Two trials that differ only in <b>storage temperature</b></span><span class="${f.c?"up":""}">${f.c?"✔":"○"} Two trials that differ only in <b>how finely the food is chopped</b></span><span class="${f.a?"up":""}">${f.a?"✔":"○"} Two trials that differ only in <b>how much air reaches the food</b></span>`; }
-  function ask(){ const el=$q(host,"ask"), f=fairDone(); if(!(f.t&&f.c&&f.a)){ el.innerHTML=`<b>Explain your results</b><span class="muted">Make all three fair comparisons to unlock the questions.</span>`; return; } if(el.dataset.built) return; el.dataset.built=1;
-    const Q=[{q:"Why does chicken salad spoil faster on the kitchen counter than in the refrigerator?",ch:["The particles move faster, so they collide more often and more of the collisions have enough energy to react.","More of the food’s surface is exposed, so more particles can collide with it at once.","More oxygen particles are in each liter of air.","The salad absorbs heat, so the reactions become exothermic."],a:0},
-      {q:"Why does finely chopped salad spoil faster than whole pieces at the same temperature?",ch:["The particles move faster.","Chopping exposes more surface area, so more particles can collide with the food at the same time.","Chopping lowers the temperature of the food.","Chopping removes the oxygen from the food."],a:1},
-      {q:"Why does salad in a sealed container spoil more slowly than salad left open to the air?",ch:["The particles in the sealed container move more slowly.","Sealing the container increases the surface area.","Less oxygen can reach the food, so there are fewer collisions between oxygen and the food.","Sealing the container keeps the food at a higher temperature."],a:2},
-      {q:"A student says that food in a freezer never spoils because its particles stop moving. Which statement corrects the student?",ch:["The particles still move, but slowly, so very few collisions have enough energy to react.","The particles move faster in a freezer.","Freezing increases the surface area of the food.","The particles stop moving only in a sealed container."],a:0}];
-    el.innerHTML=`<b>Explain your results with collision theory</b>`+Q.map((q,i)=>`<div class="bm-cq" data-q="${i}"><span>${i+1}. ${q.q}</span><div class="gc-ch fl2-ch">${q.ch.map((c,j)=>`<button type="button" class="btn ghost sm" data-c="${j}">(${j+1}) ${c}</button>`).join("")}</div><p class="g8-inv-fb"></p></div>`).join("");
-    A.$$(".bm-cq",el).forEach(d=>{ const q=Q[+d.dataset.q]; A.$$("[data-c]",d).forEach(b=>b.onclick=()=>{ const ok=+b.dataset.c===q.a; b.classList.add(ok?"good":"bad"); const fb=d.querySelector(".g8-inv-fb"); fb.className="g8-inv-fb "+(ok?"good":"bad"); fb.innerHTML=ok?"✔ Correct.":"✘ Not quite. Compare the two trials that differ only in this variable, and watch the zoom-in view."; if(ok) A.$$("[data-c]",d).forEach(x=>x.disabled=true); }); }); }
-  const reset=()=>{ if(running) return; day=0; zoomSetup(); scene(); };
-  segOn(host,"t",v=>{ sto=v; reset(); }); segOn(host,"c",v=>{ cut=v; reset(); }); segOn(host,"a",v=>{ air=v; reset(); });
-  $q(host,"go").onclick=()=>{ if(running) return; cur={s:sto,c:cut,a:air,D:Dof(sto,cut,air)}; day=0; running=true; $q(host,"go").disabled=true; };
-  zoomSetup(); scene(); graph(); fair(); ask(); track();
-  const io=("IntersectionObserver" in window)?new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ if(!zraf){ last=0; zraf=requestAnimationFrame(zloop); } } else { cancelAnimationFrame(zraf); zraf=0; } })):null; if(io) io.observe(host); else zraf=requestAnimationFrame(zloop);
-  host._fl={get zp(){return zp;},get coll(){return coll;},run:(s,c,a)=>{ sto=s; cut=c; air=a; zoomSetup(); cur={s,c,a,D:Dof(s,c,a)}; day=7; finish(); },get trials(){return trials;},Dof,fmt};
-};
+/* K.FoodLab: old version removed (p25) */
 
 })();
 
@@ -19344,9 +17505,9 @@ G.GasCollect=function(host){ let yf=.975+Math.random()*.02, m=.035, Tc=22, Pa=10
     if(sub===2){ el.innerHTML=card(H6(2)+"Get the units ready","The gas constant, <i>R</i> = 8.314 L·kPa/(mol·K), uses liters and kelvin, so the volume and temperature must be in those units before they go into the equation.",`<div class="gc3-row"><i>V</i> = ${V.toFixed(1)} mL × ${F("1 L","1000 mL")} = ${inp("l",100,"volume in liters")} L</div><div class="gc3-row"><i>T</i> = ${Tc} °C + 273 = ${inp("k",80,"temperature in kelvin")} K</div><button type="button" class="btn sm" data-r="c">Check</button>`);
       $q(el,"c").onclick=()=>{ const r=A.numCheck(box("l").value,V/1000,{tol:.006,sf:3}), okT=Math.abs(val("k")-Tk)<.2; A.markBox(box("l"),r===true); A.markBox(box("k"),okT); if(r!==true){ say(typeof r==="string"?r:"✘ Divide the volume in mL by 1000.","bad"); return; } if(!okT){ say("✘ Add 273 to the Celsius temperature.","bad"); return; } sub=3; step(); }; return; }
     if(sub===3){ el.innerHTML=card(H6(3)+"Calculate the moles of hydrogen","The ideal gas law, <i>PV</i> = <i>nRT</i>, connects the moles of a gas to its pressure, volume and temperature. Using the pressure of the hydrogen alone makes the answer count only hydrogen molecules. Solving for <i>n</i> gives <i>n</i> = "+F("<i>PV</i>","<i>RT</i>")+".",`<div class="gc3-row"><i>n</i> = ${F(`(${Ph.toFixed(1)} kPa)(${(V/1000).toPrecision(3)} L)`,`(8.314 L·kPa/(mol·K))(${Tk} K)`)} = ${inp("n",120,"moles of hydrogen")} mol</div><button type="button" class="btn sm" data-r="c">Check</button>`);
-      $q(el,"c").onclick=()=>{ const r=A.numCheck(box("n").value,nGas,{tol:.015,sf:3}); A.markBox(box("n"),r===true); if(r!==true){ say(typeof r==="string"?r:"✘ Multiply the pressure by the volume, then divide by R times the temperature. Use your calculator’s EE key for scientific notation.","bad"); return; } rec.n=nGas; sub=4; step(); }; return; }
+      $q(el,"c").onclick=()=>{ const r=(A.CALC&&A.CALC.gasN?A.CALC.gasN(box("n").value,nGas,Pa,Ph,Tk):A.numCheck(box("n").value,nGas,{tol:.02,sf:3})); A.markBox(box("n"),r===true); if(r!==true){ say(typeof r==="string"?r:"✘ Multiply the pressure by the volume, then divide by R times the temperature. Use your calculator’s EE key for scientific notation.","bad"); return; } rec.n=nGas; sub=4; step(); }; return; }
     if(sub===4){ el.innerHTML=card(H6(4)+"Compare with the magnesium","The balanced equation shows 1 mol of H<sub>2</sub> for every 1 mol of Mg. If the experiment worked, the moles of hydrogen collected should match the moles of magnesium that reacted.",`<div class="gc3-row">moles of Mg = ${F(`${m.toFixed(3)} g`,"24.31 g/mol")} = ${inp("g",120,"moles of magnesium")} mol</div><button type="button" class="btn sm" data-r="c">Check</button>`);
-      $q(el,"c").onclick=()=>{ const r=A.numCheck(box("g").value,nMg,{tol:.015,sf:3}); A.markBox(box("g"),r===true); if(r!==true){ say(typeof r==="string"?r:"✘ Divide the mass of magnesium by its molar mass, 24.31 g/mol.","bad"); return; } rec.nMg=nMg; sub=5; step(); conclusions(); }; return; }
+      $q(el,"c").onclick=()=>{ const r=A.numCheck(box("g").value,nMg,{tol:.02,sf:3}); A.markBox(box("g"),r===true); if(r!==true){ say(typeof r==="string"?r:"✘ Divide the mass of magnesium by its molar mass, 24.31 g/mol.","bad"); return; } rec.nMg=nMg; sub=5; step(); conclusions(); }; return; }
     const diff=Math.abs(nGas-nMg)/nMg*100, wrong=Pa*(V/1000)/(8.314*Tk);
     el.innerHTML=card("✔ Results","",`<p>Moles of H<sub>2</sub> collected: <b>${sci(nGas)} mol</b>. Moles of Mg used: <b>${sci(nMg)} mol</b>. They differ by only ${diff.toFixed(1)}%, so the result supports the 1 : 1 mole ratio in the balanced equation. Small differences come from things like a little hydrogen dissolving in the water or an oxide coating on the magnesium.</p><p>If the water vapor had not been subtracted, the calculation would have given ${sci(wrong)} mol, about ${((wrong-nGas)/nGas*100).toFixed(1)}% too much hydrogen. Answer the questions below to finish the lab.</p><button type="button" class="btn ghost sm" data-r="again">Run it again with different conditions</button>`);
     $q(el,"again").onclick=()=>{ stage=0; sub=1; L=0; prog=0; s=27; rec={}; yf=.975+Math.random()*.02; Tc=15+Math.floor(Math.random()*16); Pa=Math.round((99+Math.random()*3.5)*2)/2; fig(0); step(); };
@@ -22392,7 +20553,7 @@ AC.FoldGame=function(host){ let P=null, step=0;
 
 /* ---------- Enrichment: pH, pOH and Kw calculations in steps ---------- */
 AC.PHCalc=function(host,o={}){ const kinds=o.kinds||["pH"]; let P=null, step=0, only="all";
-  const g=A.Game(host,{how:"Solve with the steps from the notes: write down the given information, choose the formula, then solve. Type numbers in scientific notation as 3.2e-4 or 3.2 x 10^-4. Round pH and pOH to two decimal places."});
+  const g=A.Game(host,{how:"Solve with the steps from the notes: write down the given information, choose the formula, then solve. Type numbers in scientific notation as 3.2e-4 or 3.2 x 10^-4. Round pH and pOH to two decimal places."}); const H=A.HELP(g); /*p24*/
   const NAMES={pH:"pH from [H⁺]",mol:"pH from moles",H:"[H⁺] from pH",pOH:"pH from [OH⁻]",Kw:"[OH⁻] from [H⁺]"};
   if(kinds.length>1) g.seg("Problem",[["all","Mixed"]].concat(kinds.map(k=>[k,NAMES[k]])),"all",v=>{ only=v; next(); });
   g.button("New problem",()=>next(),"ghost");
@@ -22400,16 +20561,16 @@ AC.PHCalc=function(host,o={}){ const kinds=o.kinds||["pH"]; let P=null, step=0, 
   const r2=v=>Math.round(v*100)/100;
   const GEN={
     pH:()=>{ const m=+(1+Math.random()*8.9).toFixed(1), e=-(2+Math.floor(Math.random()*10)), H=m*Math.pow(10,e), pH=-Math.log10(H);
-      return {q:`What is the pH of a solution in which [H⁺] = ${sci(H)} M?`,giv:`[H⁺] = ${sci(H)} M`,f:[0],steps:[["pH","pH = −log(${sci(H)})",r2(pH),"",.02]]}; },
+      return {q:A.CTX.say("ph",{k:"pH",pH,x:sci(H)})||`What is the pH of a solution in which [H⁺] = ${sci(H)} M?`,giv:`[H⁺] = ${sci(H)} M`,f:[0],steps:[["pH","pH = −log(${sci(H)})",r2(pH),"",.02]]}; },
     mol:()=>{ const n=+(0.0010+Math.random()*0.02).toFixed(4), V=A.pick([0.250,0.500,1.00,2.00]), M=n/V, pH=-Math.log10(M);
-      return {q:`What is the pH of a solution containing ${n} mol of H⁺ dissolved in ${V.toFixed(V<1?3:2)} L of solution?`,giv:`n = ${n} mol H⁺, V = ${V.toFixed(V<1?3:2)} L`,f:[4,0],steps:[["[H⁺] (M)",`M = ${n} mol ÷ ${V} L`,M,"M",.02,"rel"],["pH",`pH = −log[H⁺]`,r2(pH),"",.02]]}; },
+      return {q:A.CTX.say("ph",{k:"mol",pH,x:n,V:V.toFixed(V<1?3:2)})||`What is the pH of a solution containing ${n} mol of H⁺ dissolved in ${V.toFixed(V<1?3:2)} L of solution?`,giv:`n = ${n} mol H⁺, V = ${V.toFixed(V<1?3:2)} L`,f:[4,0],steps:[["[H⁺] (M)",`M = ${n} mol ÷ ${V} L`,M,"M",.02,"rel"],["pH",`pH = −log[H⁺]`,r2(pH),"",.02]]}; },
     H:()=>{ const pH=+(1+Math.random()*12).toFixed(1), H=Math.pow(10,-pH);
-      return {q:`A solution has a pH of ${pH.toFixed(1)}. What is its concentration of H⁺?`,giv:`pH = ${pH.toFixed(1)}`,f:[0],steps:[["[H⁺] (M)",`[H⁺] = 10<sup>−pH</sup> = 10<sup>−${pH.toFixed(1)}</sup>`,H,"M",.03,"rel"]]}; },
+      return {q:A.CTX.say("ph",{k:"H",pH,x:pH.toFixed(1)})||`A solution has a pH of ${pH.toFixed(1)}. What is its concentration of H⁺?`,giv:`pH = ${pH.toFixed(1)}`,f:[0],steps:[["[H⁺] (M)",`[H⁺] = 10<sup>−pH</sup> = 10<sup>−${pH.toFixed(1)}</sup>`,H,"M",.03,"rel"]]}; },
     pOH:()=>{ const m=+(1+Math.random()*8.9).toFixed(1), e=-(2+Math.floor(Math.random()*9)), OH=m*Math.pow(10,e), pOH=-Math.log10(OH);
-      return {q:`If the concentration of OH⁻ in a solution is ${sci(OH)} M, what is the pH of the solution?`,giv:`[OH⁻] = ${sci(OH)} M`,f:[1,2],steps:[["pOH",`pOH = −log(${sci(OH)})`,r2(pOH),"",.02],["pH",`pH = 14 − pOH`,r2(14-r2(pOH)),"",.02]]}; },
+      return {q:A.CTX.say("ph",{k:"pOH",pH:14-pOH,x:sci(OH)})||`If the concentration of OH⁻ in a solution is ${sci(OH)} M, what is the pH of the solution?`,giv:`[OH⁻] = ${sci(OH)} M`,f:[1,2],steps:[["pOH",`pOH = −log(${sci(OH)})`,r2(pOH),"",.02],["pH",`pH = 14 − pOH`,r2(14-r2(pOH)),"",.02]]}; },
     Kw:()=>{ const m=+(1+Math.random()*8.9).toFixed(1), e=-(3+Math.floor(Math.random()*9)), H=m*Math.pow(10,e), OH=1e-14/H;
-      return {q:`If the concentration of H⁺ in a solution is ${sci(H)} M, what is the concentration of OH⁻?`,giv:`[H⁺] = ${sci(H)} M`,f:[3],steps:[["[OH⁻] (M)",`1.0 × 10⁻¹⁴ = (${sci(H)})[OH⁻]`,OH,"M",.02,"rel"]]}; }};
-  function next(){ g.fresh(); g.msg(""); const k=only==="all"?A.pick(kinds):only; P=GEN[k](); step=0;
+      return {q:A.CTX.say("ph",{k:"Kw",pH:-Math.log10(H),x:sci(H)})||`If the concentration of H⁺ in a solution is ${sci(H)} M, what is the concentration of OH⁻?`,giv:`[H⁺] = ${sci(H)} M`,f:[3],steps:[["[OH⁻] (M)",`1.0 × 10⁻¹⁴ = (${sci(H)})[OH⁻]`,OH,"M",.02,"rel"]]}; }};
+  function next(){ g.fresh(); g.msg(""); H.reset(); const k=only==="all"?A.pick(kinds):only; P=GEN[k](); step=0;
     g.stage.innerHTML=`<div class="qp"><small>Problem</small><div class="qp-t">${P.q}</div></div>
      <div class="s6-flow ac-steps"><div class="ac-st"><b>1. Write down the given information.</b><div class="muted">${P.giv}</div></div>
      <div class="ac-st"><b>2. Choose the correct formula${P.f.length>1?"s (pick each one you need)":""}.</b><div class="qc-o" data-r="f">${A.shuffle(FORMS.map((x,i)=>[x,i])).map(([x,i])=>`<button type="button" data-i="${i}">${x}</button>`).join("")}</div></div>
@@ -22417,14 +20578,15 @@ AC.PHCalc=function(host,o={}){ const kinds=o.kinds||["pH"]; let P=null, step=0, 
     const chosen=new Set();
     g.stage.querySelectorAll('[data-r="f"] button').forEach(b=>b.addEventListener("click",()=>{ if(step) return; const i=+b.dataset.i;
       if(P.f.includes(i)){ b.classList.add("right"); chosen.add(i); if(chosen.size===P.f.length){ step=1; open(0); g.msg("✔ "+(P.f.length>1?"Those are the formulas you need.":"That is the formula you need."),"good"); } }
-      else { b.classList.add("wrong"); g.lose(); g.msg("That formula does not connect the given quantity to the unknown.","bad"); } }));
+      else { b.classList.add("wrong"); g.lose(); H.miss("f","That formula does not connect the given quantity to the unknown.",{setup:"choose the formula that has both the given quantity and the unknown in it",fill:()=>P.f.forEach(fi=>{ const bb=g.stage.querySelector(`[data-r="f"] button[data-i="${fi}"]`); bb&&!bb.classList.contains("right")&&bb.click(); })}); } }));
     P.steps.forEach((s,i)=>{ const box=g.stage.querySelector(`[data-s="${i}"]`), inp=box.querySelector("input"), go=()=>{ const v=AC.num(inp.value); if(!isFinite(v)){ g.msg("Type a number, for example 3.2e-4 or 3.2 x 10^-4.","warn"); return; }
-        const ok= s[5]==="rel"? Math.abs(v-s[2])<=Math.abs(s[2])*s[4] : Math.abs(v-s[2])<=s[4]+1e-9; A.markBox(inp,ok);
-        if(!ok){ g.lose(); g.msg(s[0].startsWith("p")? (Math.abs(v+s[2])<=s[4]+1e-9?"Check the sign: pH = −log[H⁺], so the log of a small number is negative and the pH is positive.":Math.abs(v-s[2])<=.06?"Round to two decimal places.":"Recheck the calculation"+(s[1].includes("14")?": pH = 14 − pOH.":" with the formula above.")) : (v>0&&Math.abs(Math.log10(v/s[2]))>.9?"Check the exponent of 10 in your answer.":"Recheck the calculation with the formula above. Keep two or three significant figures."),"bad"); return; }
-        inp.disabled=true; if(i<P.steps.length-1){ open(i+1); g.msg("✔ "+s[0]+" = "+(s[5]==="rel"?sci(s[2],2):s[2].toFixed(2))+(s[3]?" "+s[3]:""),"good"); } else { g.win(); g.msg("✔ "+s[0]+" = "+(s[5]==="rel"?sci(s[2],2):s[2].toFixed(2))+(s[3]?" "+s[3]:"")+".","good"); } };
+        const pv=(P._v||[])[i-1], w2=(i>0&&s[0]==="pH"&&P.steps[i-1][5]==="rel"&&pv>0)? -Math.log10(pv) : null;
+        const rc= s[5]==="rel"&&A.CALC? A.CALC.check(inp.value,s[2],{tol:s[4],minSf:2}) : null; if(typeof rc==="string"&&A.CALC.isPrompted(inp)){ A.markBox(inp,null); g.msg(rc,"warn"); return; } const ok= s[5]==="rel"? (rc!=null? rc===true : Math.abs(v-s[2])<=Math.abs(s[2])*s[4]) : (Math.abs(v-s[2])<=s[4]+1e-9||(w2!=null&&Math.abs(v-w2)<=s[4]/2+.005+1e-9)); if(ok) (P._v=P._v||[])[i]=v; A.markBox(inp,ok);
+        if(!ok){ const m=s[0].startsWith("p")? (Math.abs(v+s[2])<=s[4]+1e-9?"Check the sign: pH = −log[H⁺], so the log of a small number is negative and the pH is positive.":Math.abs(v-s[2])<=.06?"Round to two decimal places.":"Recheck the calculation"+(s[1].includes("14")?": pH = 14 − pOH.":" with the formula above.")) : (v>0&&Math.abs(Math.log10(v/s[2]))>.9?"Check the exponent of 10 in your answer.":"Recheck the calculation with the formula above. Keep two or three significant figures."); if(m==="Round to two decimal places."){ A.markBox(inp,null); g.msg("Your number is close. Round pH and pOH to two decimal places.","warn"); return; } g.lose(); H.miss("s"+i,m,{setup:s[1],fill:()=>{ inp.value= s[5]==="rel"? A.HELP.ans(s[2],2) : s[2].toFixed(2); A.markBox(inp,null); go(); }}); return; }
+        inp.disabled=true; if(i<P.steps.length-1){ open(i+1); g.msg("✔ "+s[0]+" = "+(s[5]==="rel"?sci(s[2],2):s[2].toFixed(2))+(s[3]?" "+s[3]:""),"good"); } else { H.win(); g.msg("✔ "+s[0]+" = "+(s[5]==="rel"?sci(s[2],2):s[2].toFixed(2))+(s[3]?" "+s[3]:"")+".","good"); H.done(); } };
       box.querySelector("button").addEventListener("click",go); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); }); }
   function open(i){ const b=g.stage.querySelector(`[data-s="${i}"]`); b.hidden=false; const inp=b.querySelector("input"); inp&&inp.focus({preventScroll:true}); }
-  host._pc={P:()=>P}; next(); };
+  A.HELP.clearRed(g.stage); host._pc={P:()=>P,help:()=>H}; next(); };
 
 /* ---------- Enrichment: buffer vs water ---------- */
 AC.BufferLab=function(host){ const pKa=4.74, V0=0.100; let st;
@@ -22672,10 +20834,10 @@ const cx=(s)=>(s.side==="p"?"+":"−")+(s.n===1?"":s.n)+"x";
 const ex=(s,I)=>{ const nx=(s.n===1?"":s.n)+"x"; return I===0? (s.side==="p"?nx:"−"+nx) : `${f3(I)} ${s.side==="p"?"+":"−"} ${nx}`; };
 Q2.ICE=function(host,o={}){ const acid=!!o.acid; let lvl=o.level||"easy", P=null, cells={}, step=1, x=0, eqv=[], known=null, Kv=0;
   const g=A.Game(host,{how:acid?"Set up the ICE table for the weak acid or base. Drag tiles into the <b>Change</b> and <b>Equilibrium</b> rows (or tap a tile, then tap a cell). Water is a liquid, so it gets no column. Then follow the steps to finish the problem.":"Drag tiles into the <b>Change</b> and <b>Equilibrium</b> rows (or tap a tile, then tap a cell). Watch the equation: the species and coefficient for each column light up. Then use the table to finish the problem."});
-  levelSeg(g,v=>{ lvl=v; next(); },lvl); g.button("New problem",()=>next(),"ghost");
+  levelSeg(g,v=>{ lvl=v; next(); },lvl); g.button("New problem",()=>next(),"ghost"); const H=A.HELP(g); /*p24*/
   const bank=()=>acid?(lvl==="easy"?ICEB.acidEasy:ICEB.acidHard):(lvl==="easy"?ICEB.easy:ICEB.hard);
   const cols=()=>P.r.sp.filter(inK);
-  function next(){ g.fresh(); g.msg(""); P=A.pick(bank())(); cells={}; step=1; const sh=cols();
+  function next(){ g.fresh(); g.msg(""); H.reset(); P=A.pick(bank())(); cells={}; step=1; const sh=cols();
     if(P.kind==="findK"){ /* choose x so that every reactant stays positive; give one species at equilibrium */
       const lim=Math.min(...P.r.sp.filter(s=>s.side==="r"&&inK(s)).map(s=>P.I[s.i]/s.n)); x=+(lim*(.25+.5*Math.random())).toFixed(lim>.3?2:3); if(x<=0) x=.05;
       eqv=P.r.sp.map(s=>inK(s)?+(P.I[s.i]+(s.side==="p"?1:-1)*s.n*x).toFixed(4):null);
@@ -22687,10 +20849,10 @@ Q2.ICE=function(host,o={}){ const acid=!!o.acid; let lvl=o.level||"easy", P=null
     else if(P.kind==="findPH"){ x=Math.sqrt(P.K*P.I[0]); eqv=P.r.sp.map(s=>inK(s)?P.I[s.i]+(s.side==="p"?1:-1)*x:null); }
     draw(); }
   function prompt(){ const r=P.r, C=P.I[0];
-    if(P.kind==="findK") return `The starting concentrations are in the Initial row. At equilibrium, <b>[${known.f}] = ${f3(eqv[known.i])} M</b>. Find <i>K</i>.`;
-    if(P.kind==="findConc") return `<i>K</i> = <b>${P.K}</b>. The starting concentrations are in the Initial row. Find the equilibrium concentrations.`;
-    if(P.kind==="findKa") return `A ${f3(C)} M solution of ${r.sp[0].f} has a pH of <b>${P.pH.toFixed(2)}</b>. Find <i>K</i><sub>${P.base?"b":"a"}</sub>.`;
-    return `<i>K</i><sub>${P.base?"b":"a"}</sub> of ${r.sp[0].f} = <b>${sig(P.K,2)}</b>. Find the pH of a ${f3(C)} M solution.`; }
+    const say=A.CTX.ice(r); if(P.kind==="findK") return say+`The starting concentrations are in the Initial row. At equilibrium, <b>[${known.f}] = ${f3(eqv[known.i])} M</b>. Find <i>K</i>.`;
+    if(P.kind==="findConc") return say+`<i>K</i> = <b>${P.K}</b>. The starting concentrations are in the Initial row. Find the equilibrium concentrations.`;
+    if(P.kind==="findKa") return say+`A ${f3(C)} M solution of ${r.sp[0].f} has a pH of <b>${P.pH.toFixed(2)}</b>. Find <i>K</i><sub>${P.base?"b":"a"}</sub>.`;
+    return say+`<i>K</i><sub>${P.base?"b":"a"}</sub> of ${r.sp[0].f} = <b>${sig(P.K,2)}</b>. Find the pH of a ${f3(C)} M solution.`; }
   function tiles(){ const sh=cols(), right=sh.map(cx).concat(sh.map(s=>ex(s,P.I[s.i])));
     const dis=new Set(); sh.forEach(s=>{ const flip={...s,side:s.side==="p"?"r":"p"}; dis.add(cx(flip)); if(s.n>1) dis.add(cx({...s,n:1})); else dis.add(cx({...s,n:2})); dis.add(ex(flip,P.I[s.i])); if(P.I[s.i]===0) dis.add("0"); });
     return A.shuffle([...new Set([...right,...dis])]); }
@@ -22714,10 +20876,10 @@ Q2.ICE=function(host,o={}){ const acid=!!o.acid; let lvl=o.level||"easy", P=null
       if(c!==cx(s)){ const sign=c[0]===(s.side==="p"?"+":"−"); errs.push([s, !sign? `${s.f} is a ${s.side==="p"?"product, so it increases (+)":"reactant, so it is used up (−)"} as the reaction moves forward.` : `The coefficient of ${s.f} is ${s.n}, so its change is ${s.n===1?"x":s.n+"x"}.`, sign?"coef":null,"c"]); }
       else if(e!==ex(s,P.I[s.i])) errs.push([s,`Equilibrium = Initial + Change. For ${s.f}: ${f3(P.I[s.i])} and ${cx(s)}.`,null,"e"]); });
     g.stage.querySelectorAll(".eq2-cell").forEach(z=>{ const bad=errs.some(e=>e[3]&&z.dataset.cell===e[3]+e[0].i); z.classList.toggle("bad",bad); });
-    if(errs.length){ g.lose(); const [s,m,c]=errs[0]; flash(g.stage,s.i,"bad"); if(c) hl(g.stage,s.i,"coef"); g.msg("✗ "+m,"bad"); return; }
+    if(errs.length){ g.lose(); const [s,m,c]=errs[0]; flash(g.stage,s.i,"bad"); if(c) hl(g.stage,s.i,"coef"); H.miss("tbl","✗ "+m,{setup:"Change row: the coefficient times x, minus for reactants and plus for products. Equilibrium row: Initial + Change."}); return; }
     g.msg("✔ The table is set up. Now use it.","good"); step=2; draw(); }
   const field=(lab,key)=>`<div class="controls"><label>${lab} <input class="eq2-in" data-r="${key}" inputmode="decimal" autocomplete="off"></label><button type="button" class="btn sm" data-go="${key}">Enter</button></div>`;
-  function ask(W,key,want,ok,hint,tol=.03){ const inp=W.querySelector(`[data-r="${key}"]`), go=()=>{ const v=num(inp.value); if(close(v,want,tol)){ ok(); } else { g.lose(); inp.classList.add("bad"); g.msg("✗ "+hint,"bad"); } };
+  function ask(W,key,want,ok,hint,tol=.03){ const inp=W.querySelector(`[data-r="${key}"]`), go=()=>{ if(!inp.value.trim()){ g.msg("Type your answer in the box first.","warn"); return; } const v=num(inp.value); if([].concat(want).some(w=>close(v,w,tol))){ inp.classList.remove("bad"); ok(); } else { g.lose(); inp.classList.add("bad"); H.miss(key+step,"✗ "+hint,{fill:()=>{ inp.value=A.HELP.ans([].concat(want)[0],3); go(); }}); } };
     W.querySelector(`[data-go="${key}"]`).onclick=go; inp.onkeydown=e=>{ if(e.key==="Enter") go(); }; inp.focus(); }
   function kSub(){ const t=(arr)=>arr.map(s=>`<span class="eq2-sub" style="--c:${s.c}">(${ex(s,P.I[s.i])})</span>${s.n>1?`<sup>${s.n}</sup>`:""}`).join("");
     const top=cols().filter(s=>s.side==="p"), bot=cols().filter(s=>s.side==="r"); return `<span class="cx-frac"><span>${t(top)}</span><span>${t(bot)}</span></span>`; }
@@ -22727,30 +20889,30 @@ Q2.ICE=function(host,o={}){ const acid=!!o.acid; let lvl=o.level||"easy", P=null
         hl(g.stage,known.i); ask(W,"x",x,()=>{ step=3; g.msg(`✔ x = ${f3(x)} M`,"good"); draw(); },`Set ${ex(known,P.I[known.i])} equal to ${f3(eqv[known.i])} and solve for x.`,.02); return; }
       if(step===3){ W.innerHTML=`<p>x = ${f3(x)} M. <b>Fill in the equilibrium concentrations.</b></p><div class="eq2-eqv">${sh.map(s=>`<label style="--c:${s.c}">[${s.f}] = <input class="eq2-in" data-r="v${s.i}" inputmode="decimal" autocomplete="off"></label>`).join("")}</div><button type="button" class="btn sm" data-go="all">Enter</button>`;
         W.querySelector('[data-go="all"]').onclick=()=>{ let bad=null; sh.forEach(s=>{ const inp=W.querySelector(`[data-r="v${s.i}"]`); const ok=close(num(inp.value),eqv[s.i],.02); inp.classList.toggle("bad",!ok); if(!ok&&!bad) bad=s; });
-          if(bad){ g.lose(); hl(g.stage,bad.i,"bad"); g.msg(`✗ Substitute x = ${f3(x)} into ${ex(bad,P.I[bad.i])} for ${bad.f}.`,"bad"); } else { step=4; g.msg("✔ Now substitute into the expression.","good"); draw(); } }; return; }
+          if(bad){ g.lose(); hl(g.stage,bad.i,"bad"); H.miss("eqv",`✗ Substitute x = ${f3(x)} into ${ex(bad,P.I[bad.i])} for ${bad.f}.`,{fill:()=>{ sh.forEach(s2=>{ const q=W.querySelector(`[data-r="v${s2.i}"]`); if(q) q.value=A.HELP.ans(eqv[s2.i],3); }); W.querySelector('[data-go="all"]').click(); }}); } else { step=4; g.msg("✔ Now substitute into the expression.","good"); draw(); } }; return; }
       if(step===4){ const t=a=>a.map(s=>`<span class="eq2-sub" style="--c:${s.c}">(${f3(eqv[s.i])})</span>${s.n>1?`<sup>${s.n}</sup>`:""}`).join("");
         W.innerHTML=`<p><b>Substitute and solve.</b> Each value sits in the spot for its species.</p><div class="eq2-qexpr"><i>K</i> = <span class="cx-frac"><span>${t(sh.filter(s=>s.side==="p"))}</span><span>${t(sh.filter(s=>s.side==="r"))}</span></span></div>`+field("K =","K");
-        ask(W,"K",Kv,()=>{ step=5; g.win(); g.msg(`✔ K = ${sig(Kv,3)}`,"good"); W.querySelector(".controls").innerHTML=`<b>K = ${sig(Kv,3)}</b>`; g.later(next,4500); },"Raise each equilibrium concentration to its exponent, then divide the top by the bottom."); return; } }
+        ask(W,"K",[Kv,Qof(P.r,eqv.map(v=>v==null?1:+f3(v))),Qof(P.r,eqv.map(v=>v==null?1:+(+v).toPrecision(3))),Qof(P.r,eqv.map(v=>v==null?1:+(+v).toPrecision(2)))].filter(k=>isFinite(k)&&k>0),()=>{ step=5; H.win(); g.msg(`✔ K = ${sig(Kv,3)}`,"good"); W.querySelector(".controls").innerHTML=`<b>K = ${sig(Kv,3)}</b>`; H.done(); if(!H.helped) g.later(next,4500); },"Raise each equilibrium concentration to its exponent, then divide the top by the bottom."); return; } }
     if(P.kind==="findConc"){ const two=P.r.sp.find(s=>s.side==="p").n===2, rt=Math.sqrt(P.K), a=P.I[0];
       if(step===2){ W.innerHTML=`<p><b>Write K with the equilibrium row.</b></p><div class="eq2-qexpr">${P.K} = ${kSub()}</div><p>Both the top and the bottom are perfect squares. Take the square root of both sides: <span class="eq2-qexpr" style="display:inline-block">${sig(rt,3)} = <span class="cx-frac"><span>${two?"2x":"x"}</span><span>${f3(a)} − x</span></span></span></p>`+field("x =","x");
         ask(W,"x",x,()=>{ step=3; g.msg(`✔ x = ${f3(x)} M`,"good"); draw(); },`Multiply both sides by (${f3(a)} − x), collect the x terms on one side, then divide.`,.02); return; }
       if(step===3){ W.innerHTML=`<p>x = ${f3(x)} M. <b>Find the equilibrium concentrations.</b></p><div class="eq2-eqv">${sh.map(s=>`<label style="--c:${s.c}">[${s.f}] = <input class="eq2-in" data-r="v${s.i}" inputmode="decimal" autocomplete="off"></label>`).join("")}</div><button type="button" class="btn sm" data-go="all">Enter</button>`;
         W.querySelector('[data-go="all"]').onclick=()=>{ let bad=null; sh.forEach(s=>{ const inp=W.querySelector(`[data-r="v${s.i}"]`); const ok=close(num(inp.value),eqv[s.i],.02); inp.classList.toggle("bad",!ok); if(!ok&&!bad) bad=s; });
-          if(bad){ g.lose(); hl(g.stage,bad.i,"bad"); g.msg(`✗ Substitute x into ${ex(bad,P.I[bad.i])} for ${bad.f}.`,"bad"); } else { g.win(); g.msg(`✔ Check: K = ${sig(Qof(P.r,eqv.map(v=>v==null?1:v)),3)}, which matches.`,"good"); g.later(next,4500); } }; return; } }
+          if(bad){ g.lose(); hl(g.stage,bad.i,"bad"); H.miss("eqv",`✗ Substitute x = ${f3(x)} into ${ex(bad,P.I[bad.i])} for ${bad.f}.`,{fill:()=>{ sh.forEach(s2=>{ const q=W.querySelector(`[data-r="v${s2.i}"]`); if(q) q.value=A.HELP.ans(eqv[s2.i],3); }); W.querySelector('[data-go="all"]').click(); }}); } else { H.win(); g.msg(`✔ Check: K = ${sig(Qof(P.r,eqv.map(v=>v==null?1:v)),3)}, which matches.`,"good"); H.done(); if(!H.helped) g.later(next,4500); } }; return; } }
     if(P.kind==="findKa"){ const ion=P.base?"OH<sup>−</sup>":"H<sub>3</sub>O<sup>+</sup>", C=P.I[0];
       if(step===2){ W.innerHTML=`<p><b>Find x from the pH.</b> x = [${ion}] at equilibrium.${P.base?` First find pOH = 14 − pH.`:""} Then [${ion}] = 10<sup>−p${P.base?"OH":"H"}</sup>.</p>`+field("x =","x");
         ask(W,"x",x,()=>{ step=3; g.msg(`✔ x = ${sig(x,2)} M`,"good"); draw(); },P.base?"pOH = 14 − pH, then [OH⁻] = 10^(−pOH). Enter it like 1.3e-3.":"[H₃O⁺] = 10^(−pH). Enter it like 1.3e-3.",.04); return; }
       if(step===3){ W.innerHTML=`<p>x = ${sig(x,2)} M. <b>Substitute into ${Kn}.</b></p><div class="eq2-qexpr">${Kn} = ${kSub().replace(/\bx\b/g,sig(x,2))}</div>`+field(`${Kn} =`,"K");
-        ask(W,"K",Kv,()=>{ g.win(); g.msg(`✔ ${Kn} = ${sig(Kv,2)}`,"good"); W.querySelector(".controls").innerHTML=`<b>${Kn} = ${sig(Kv,2)}</b>`; g.later(next,4500); },`Square x for the top. The bottom is ${f3(C)} − x.`,.05); return; } }
+        ask(W,"K",[Kv,Math.pow(+x.toPrecision(2),2)/(C-+x.toPrecision(2)),Math.pow(+x.toPrecision(2),2)/C,x*x/C].filter(k=>isFinite(k)&&k>0),()=>{ H.win(); g.msg(`✔ ${Kn} = ${sig(Kv,2)}`,"good"); W.querySelector(".controls").innerHTML=`<b>${Kn} = ${sig(Kv,2)}</b>`; H.done(); if(!H.helped) g.later(next,4500); },`Square x for the top. The bottom is ${f3(C)} − x.`,.05); return; } }
     if(P.kind==="findPH"){ const ion=P.base?"OH<sup>−</sup>":"H<sub>3</sub>O<sup>+</sup>", C=P.I[0];
       if(step===2){ W.innerHTML=`<p><b>Write ${Kn} with the equilibrium row.</b></p><div class="eq2-qexpr">${sig(P.K,2)} = <span class="cx-frac"><span>x<sup>2</sup></span><span>${f3(C)} − x</span></span></div><p>${Kn} is very small, so only a tiny amount of ${P.r.sp[0].f} reacts, and ${f3(C)} − x ≈ ${f3(C)}. Then x<sup>2</sup> = ${sig(P.K,2)} × ${f3(C)}.</p>`+field(`x = [${ion}] =`,"x");
         ask(W,"x",x,()=>{ step=3; g.msg(`✔ [${ion}] = ${sig(x,2)} M. x is far less than 5% of ${f3(C)}, so the shortcut works.`,"good"); draw(); },`Multiply ${sig(P.K,2)} by ${f3(C)}, then take the square root.`,.04); return; }
       if(step===3){ const pH=P.base? 14+Math.log10(x) : -Math.log10(x);
         W.innerHTML=`<p>[${ion}] = ${sig(x,2)} M. <b>Find the pH.</b>${P.base?" First find pOH = −log[OH⁻], then pH = 14 − pOH.":" pH = −log[H₃O⁺]."}</p>`+field("pH =","pH");
-        const inp=W.querySelector('[data-r="pH"]'), go=()=>{ const v=num(inp.value); if(Math.abs(v-pH)<=.02){ g.win(); g.msg(`✔ pH = ${pH.toFixed(2)}`,"good"); g.later(next,4500); } else { g.lose(); g.msg(P.base?"✗ pOH = −log[OH⁻]; pH = 14 − pOH.":"✗ pH = −log[H₃O⁺]. Round to two decimal places.","bad"); } };
+        const inp=W.querySelector('[data-r="pH"]'), go=()=>{ if(!inp.value.trim()){ g.msg("Type your answer in the box first.","warn"); return; } const v=num(inp.value), x2=+x.toPrecision(2), pH2=P.base? 14+Math.log10(x2) : -Math.log10(x2); if(Math.abs(v-pH)<=.02||Math.abs(v-pH2)<=.02){ H.win(); g.msg(`✔ pH = ${pH.toFixed(2)}`,"good"); H.done(); if(!H.helped) g.later(next,4500); } else { g.lose(); inp.classList.add("bad"); H.miss("pH",P.base?"✗ pOH = −log[OH⁻]; pH = 14 − pOH.":"✗ pH = −log[H₃O⁺]. Round to two decimal places.",{fill:()=>{ inp.value=pH.toFixed(2); go(); }}); } };
         W.querySelector('[data-go="pH"]').onclick=go; inp.onkeydown=e=>{ if(e.key==="Enter") go(); }; return; } }
   }
-  host._t={P:()=>P,x:()=>x,K:()=>Kv,eqv:()=>eqv,fillRight:()=>{ cols().forEach(s=>{ cells["c"+s.i]=cx(s); cells["e"+s.i]=ex(s,P.I[s.i]); }); draw(); },check:()=>checkTable(),setLevel:v=>{ lvl=v; next(); }};
+  host._t={help:()=>H,P:()=>P,x:()=>x,K:()=>Kv,eqv:()=>eqv,fillRight:()=>{ cols().forEach(s=>{ cells["c"+s.i]=cx(s); cells["e"+s.i]=ex(s,P.I[s.i]); }); draw(); },check:()=>checkTable(),setLevel:v=>{ lvl=v; next(); }};
   next(); };
 
 /* ================= 4. Which Strategy? — sort equilibrium problems by what is given ================= */
@@ -23317,7 +21479,7 @@ AC.TitrGame=function(host){ let lvl="easy", P=null, slots={}, step=1;
     g.stage.querySelectorAll("[data-t],[data-slot]").forEach(e=>{ const k=e.dataset.t||e.dataset.slot; e.onmouseenter=()=>lit(k,true); e.onmouseleave=()=>lit(k,false); });
     if(step===2) work(); }
   const lit=(k,on)=>g.stage.querySelectorAll(`.ac-tg-lab[data-k="${k}"]`).forEach(e=>e.classList.toggle("on",on));
-  function q(){ const a=P.a[0], b=P.b[0], V=k=>val(k);
+  function q(){ const a=P.a[0], b=P.b[0], V=k=>val(k); { const s=P.say||(P.say=A.CTX.say("titr",{un:P.un,a,b,Ma:V("Ma"),Mb:V("Mb"),Va:V("Va"),Vb:V("Vb")})); if(s) return s; }
     if(P.un==="Ma") return `${V("Vb")} of ${V("Mb").replace(" M","")} M ${b} exactly neutralizes ${V("Va")} of ${a}. What is the molarity of the ${a}?`;
     if(P.un==="Mb") return `${V("Va")} of ${V("Ma").replace(" M","")} M ${a} is exactly neutralized by ${V("Vb")} of ${b}. What is the molarity of the ${b}?`;
     if(P.un==="Vb") return `What volume of ${V("Mb").replace(" M","")} M ${b} is needed to exactly neutralize ${V("Va")} of ${V("Ma").replace(" M","")} M ${a}?`;
@@ -23772,18 +21934,19 @@ EC.POT=POT;
 EC.potTable=function(hi=[]){ return `<table class="cmp ec-pot"><tr><th>Half-reaction</th><th>E° (V)</th></tr>${POT.slice().reverse().map(([m,ion,n,E])=>`<tr class="${hi.includes(m)?"hi":""}"><td>${ion} + ${n>1?n:""}e<sup>−</sup> → ${m}</td><td>${f2(E)}</td></tr>`).join("")}</table>`; };
 EC.PotGame=function(host){ let P=null, st=0;
   const g=A.Game(host,{how:"Two half-cells are joined. Use the standard reduction potentials to find the cathode, reverse the anode half-reaction (changing the sign of its E°), add the two potentials to get E°<sub>cell</sub>, and decide whether the reaction is spontaneous."});
-  g.button("Next pair",()=>next(),"ghost");
-  function next(){ g.fresh(); g.msg(""); st=0; const two=A.shuffle(POT.filter(p=>!/H/.test(p[0])||true)).slice(0,2); P=two; draw(); }
+  g.button("Next pair",()=>next(),"ghost"); const H=A.HELP(g); /*p24*/
+  function next(){ g.fresh(); g.msg(""); H.reset(); st=0; const two=A.shuffle(POT.filter(p=>!/H/.test(p[0])||true)).slice(0,2); P=two; draw(); }
   function draw(){ const [a,b]=P, ca=a[3]>b[3]?a:b, an=ca===a?b:a, E=+(ca[3]-an[3]).toFixed(2);
     g.stage.innerHTML=`<div class="ec-potg"><div>${EC.potTable([a[0],b[0]])}</div><div><p>Half-cells: <b>${a[0]} | ${a[1]}</b> and <b>${b[0]} | ${b[1]}</b></p><div data-r="q"></div></div></div>`;
     const q=g.stage.querySelector('[data-r="q"]');
     if(st===0){ q.innerHTML=`<p>Which half-cell is the <b>cathode</b> (where reduction happens)?</p><div class="seg" data-r="c"><button type="button" data-v="0">${a[0]} | ${a[1]}</button><button type="button" data-v="1">${b[0]} | ${b[1]}</button></div>`;
-      q.querySelector('[data-r="c"]').onclick=e=>{ const x=e.target.closest("button"); if(!x) return; if(P[+x.dataset.v]===ca){ st=1; g.msg(`✔ ${ca[1]} has the higher (more positive) reduction potential, so it is more easily reduced.`,"good"); draw(); } else { g.lose(); g.msg("✗ The half-reaction with the more positive E° is the one that happens as a reduction.","bad"); } }; }
+      q.querySelector('[data-r="c"]').onclick=e=>{ const x=e.target.closest("button"); if(!x) return; if(P[+x.dataset.v]===ca){ st=1; g.msg(`✔ ${ca[1]} has the higher (more positive) reduction potential, so it is more easily reduced.`,"good"); draw(); } else { g.lose(); H.miss("c","The half-reaction with the more positive E° is the one that happens as a reduction.",{}); } }; }
     else if(st===1){ q.innerHTML=`<p>Reduction at the cathode: ${ca[1]} + ${ca[2]}e<sup>−</sup> → ${ca[0]} &nbsp; E° = ${f2(ca[3])} V<br>Oxidation at the anode: ${an[0]} → ${an[1]} + ${an[2]}e<sup>−</sup> &nbsp; E° = <b>?</b></p><p>E°<sub>cell</sub> = E°<sub>reduction</sub> + E°<sub>oxidation</sub></p><div class="controls"><label>E°<sub>cell</sub> = <input class="eq2-in" data-r="in" style="width:6em" autocomplete="off"> V</label><button type="button" class="btn sm" data-r="go">Check</button></div>`;
-      const inp=q.querySelector('[data-r="in"]'), go=()=>{ const v=num(inp.value); if(v==null||isNaN(v)) return; if(Math.abs(v-E)<=0.011){ st=2; g.win(); g.msg(`✔ Reversing the anode half-reaction changes its sign to ${f2(-an[3])} V. (${f2(ca[3])} V) + (${f2(-an[3])} V) = ${E.toFixed(2)} V. A positive E°<sub>cell</sub> means the reaction is spontaneous: this pair makes a working voltaic cell.`,"good"); draw(); } else if(Math.abs(v+E)<=0.011){ g.lose(); g.msg("✗ The sign is reversed. Check which half-reaction is reversed.","bad"); } else if(Math.abs(v-(ca[3]+an[3]))<=0.011){ g.lose(); g.msg("✗ The anode half-reaction runs as an oxidation, so change the sign of its E° before adding.","bad"); } else { g.lose(); g.msg("✗ Check the values you read from the table.","bad"); } };
+      const inp=q.querySelector('[data-r="in"]'), SU=`E°<sub>cell</sub> = (${f2(ca[3])} V) + (${f2(-an[3])} V): the anode’s E° with its sign changed`, MS=(m)=>{ g.lose(); A.markBox(inp,false); H.miss("e",m,{setup:SU,fill:()=>{ inp.value=E.toFixed(2); go(); }}); },
+            go=()=>{ const v=num(inp.value); if(v==null||isNaN(v)){ g.msg("Type E°<sub>cell</sub> in volts, for example 1.10 or −0.46.","warn"); return; } if(Math.abs(v-E)<=0.011){ st=2; H.win(); g.msg(`✔ Reversing the anode half-reaction changes its sign to ${f2(-an[3])} V. (${f2(ca[3])} V) + (${f2(-an[3])} V) = ${E.toFixed(2)} V. A positive E°<sub>cell</sub> means the reaction is spontaneous: this pair makes a working voltaic cell.`,"good"); H.done(); draw(); } else if(Math.abs(v+E)<=0.011){ MS("The sign is reversed. Check which half-reaction is reversed."); } else if(Math.abs(v-(ca[3]+an[3]))<=0.011){ MS("The anode half-reaction runs as an oxidation, so change the sign of its E° before adding."); } else { MS("Check the values you read from the table."); } };
       q.querySelector('[data-r="go"]').onclick=go; inp.onkeydown=e=>{ if(e.key==="Enter") go(); }; }
-    else { const ov=`${an[0]} | ${an[1]} || ${ca[1]} | ${ca[0]}`; q.innerHTML=`<div class="ec-final" style="font-size:17px">${ov}</div><p class="muted">Cell notation: anode on the left, cathode on the right. E°<sub>cell</sub> = ${E.toFixed(2)} V</p>`; g.later(next,4500); } }
-  host._t={P:()=>P};
+    else { const ov=`${an[0]} | ${an[1]} || ${ca[1]} | ${ca[0]}`; q.innerHTML=`<div class="ec-final" style="font-size:17px">${ov}</div><p class="muted">Cell notation: anode on the left, cathode on the right. E°<sub>cell</sub> = ${E.toFixed(2)} V</p>`; if(!H.helped) g.later(next,4500); } }
+  A.HELP.clearRed(g.stage); host._t={P:()=>P,help:()=>H};
   next(); };
 
 /* ================= Enriched: Nernst explorer ================= */
@@ -24064,7 +22227,7 @@ const txt=(x,y,t,o={})=>`<text x="${x}" y="${y}" font-family="Inter,Arial" font-
 const LAD=["Mg","Al","Zn","Fe","Ni","H<sub>2</sub>","Cu","Ag","Au"];
 EC.Ladder=function(host){ const P=EC.POT.filter(p=>LAD.includes(p[0])); let a="Zn", b="Cu", pred=null, rows=[];
   const E=m=>P.find(p=>p[0]===m)[3], ION=m=>P.find(p=>p[0]===m)[1], N=m=>P.find(p=>p[0]===m)[2];
-  const plain=m=>m.replace(/<[^>]+>/g,"");
+  const plain=m=>m.replace(/<(sub|sup)>(.*?)<\/\1>/g,(_,t,x)=>[...x].map(c=>(t==="sub"?"₀₁₂₃₄₅₆₇₈₉":"⁰¹²³⁴⁵⁶⁷⁸⁹")["0123456789".indexOf(c)]||(t==="sub"?c:({"+":"⁺","-":"⁻","−":"⁻"}[c]||c))).join("")).replace(/<[^>]+>/g,"");
   host.innerHTML=`<div class="lab-b"><p class="how">Each rung on the ladder is a half-reaction placed at its standard reduction potential, E°. Pick two half-cells to join. First predict which one will be <b>reduced</b>, then run the cell and read its voltage. Record several pairs and look for a pattern.</p>
    <div class="controls"><label>Half-cell 1 <select data-r="a">${P.map(p=>`<option value="${p[0]}">${plain(p[1])} / ${plain(p[0])}</option>`).join("")}</select></label>
    <label>Half-cell 2 <select data-r="b">${P.map(p=>`<option value="${p[0]}">${plain(p[1])} / ${plain(p[0])}</option>`).join("")}</select></label></div>
@@ -27511,48 +25674,48 @@ EQ.eye=function(o={}){
   return {g,w:w+2*P,h:h+2*P,cy:P+h/2};
 };
 
-/* Person standing, facing forward (redrawn Dec 24: Forrest said the Dec 12 one looked a little weird). o.h = top of head to soles.
-   The shirt and its sleeves are ONE outline, so the arms grow out of the shoulders. o.pose: "stand", "wave" or "push" (picture-right arm) */
+/* Person (redrawn Dec 24-25 with Forrest's comments). o.h = top of head to soles; o.who: "man" or "woman"; o.pose: "stand", "wave" or "push" (side view).
+   The shirt and its sleeves are ONE outline, so the arms grow out of the shoulders. The long outlines come from equipment-bank/person-shapes/. */
+const BODY={arm:"M28.5 65.2L27.7 65.3L27.0 65.5L26.2 65.9L25.5 66.5L24.9 67.1L24.5 67.7L24.2 68.5L24.0 69.4L24.0 71.2L25.0 92.0L26.7 108.7L26.6 109.3L26.4 110.0L23.7 114.3L23.2 115.3L22.5 118.6L22.3 120.4L22.4 121.2L22.7 121.7L23.1 122.0L23.6 122.3L24.6 122.3L25.1 122.2L25.8 121.8L26.0 121.8L26.2 122.3L26.6 125.2L26.8 126.0L27.2 126.7L28.1 127.5L28.9 128.0L29.8 128.4L30.8 128.4L32.0 128.2L33.0 127.7L33.9 127.0L34.6 125.8L35.5 122.9L35.9 121.2L36.0 120.0L35.9 116.0L35.7 114.2L34.2 109.4L34.0 108.0L34.2 91.8L33.7 71.0L33.6 69.4L33.4 68.4L33.0 67.5L32.4 66.7L31.8 66.2L31.2 65.8L30.3 65.4L29.3 65.2Z",armW:"M47.2 31.4L47.1 31.6L46.7 31.5L45.1 29.5L44.7 29.1L44.4 28.9L43.8 28.8L43.2 29.0L42.6 29.4L42.4 30.0L42.3 30.5L42.4 31.1L44.3 34.7L44.8 35.3L47.4 37.7L47.6 38.1L47.6 38.4L42.2 53.7L41.9 54.4L41.4 55.0L40.9 55.3L40.4 55.5L39.8 55.6L39.0 55.4L24.8 49.0L23.2 48.7L21.8 48.7L20.3 49.1L19.0 50.0L18.0 51.0L17.3 52.4L17.0 54.0L17.1 55.4L17.7 56.9L18.5 58.0L19.4 58.8L20.6 59.4L42.7 67.9L44.0 68.1L45.2 67.9L46.3 67.5L47.3 66.8L48.2 65.7L48.6 65.0L48.8 64.3L53.9 40.2L54.4 39.1L56.5 36.0L57.3 34.2L58.1 32.8L61.5 24.7L61.6 23.9L61.4 23.2L61.0 22.8L60.5 22.6L59.9 22.5L59.4 22.8L58.8 23.3L57.7 25.4L57.4 25.6L57.2 25.5L57.2 24.9L57.7 20.0L57.6 19.2L57.3 18.7L56.8 18.4L56.1 18.2L55.3 18.3L54.8 18.7L54.6 19.0L54.4 19.5L53.9 22.2L53.8 22.6L53.6 22.7L53.4 22.6L53.3 22.3L53.0 18.7L52.7 17.9L52.2 17.3L51.7 17.1L51.2 17.0L50.4 17.2L49.8 17.7L49.6 18.0L49.5 18.6L49.6 23.0L49.6 23.4L49.5 23.6L49.2 23.6L49.0 23.3L48.3 21.1L48.0 20.6L47.6 20.2L46.9 19.9L46.1 20.0L45.5 20.5L45.1 21.2L45.1 21.7L45.1 22.3L47.2 30.7Z",sleeve:"L20 45.5Q28 48 30.5 56Q33.5 66 34.6 76Q29 79.5 22 78.5L20.2 66",sleeveW:"L25.4 46.4L39.3 52.9L33.4 67.0L21.7 62.7L21.2 62.7L20.8 62.8L20.5 63.1L20.3 63.5L20.2 66.0",armN:"M49.6 47.6L48.9 47.9L48.3 48.6L48.0 49.3L48.0 50.2L48.6 53.6L48.9 54.7L49.4 55.6L51.0 57.9L51.3 58.5L51.3 59.2L50.9 59.7L50.3 60.2L49.4 60.6L32.6 66.6L31.8 66.7L31.1 66.7L30.3 66.4L29.6 66.0L14.9 53.4L13.7 52.6L12.6 52.2L11.2 51.9L9.7 52.1L8.4 52.6L7.2 53.4L6.2 54.6L5.7 55.9L5.4 57.3L5.6 58.8L5.9 59.6L6.3 60.5L6.9 61.3L7.6 61.9L26.6 76.6L27.8 77.3L28.9 77.7L30.1 77.8L31.3 77.7L33.1 76.9L54.4 66.2L55.2 65.7L56.4 64.6L58.3 62.9L59.1 61.9L59.5 61.2L59.7 60.5L59.8 58.3L60.1 46.5L60.0 45.5L59.6 44.6L59.1 44.0L58.6 43.7L58.1 43.5L57.5 43.4L57.0 43.4L56.4 43.6L55.9 43.9L55.3 44.4L54.9 45.1L54.7 45.8L53.4 51.9L53.1 52.6L52.9 52.6L52.8 52.3L51.9 49.3L51.4 48.4L51.0 48.0L50.6 47.7Z",armF:"M49.6 32.1L48.9 32.4L48.3 33.1L48.0 33.8L48.0 34.7L48.6 38.1L48.9 39.2L49.4 40.1L51.0 42.4L51.3 43.0L51.3 43.7L50.9 44.3L50.3 44.8L49.5 45.3L32.3 53.8L31.3 54.2L30.6 54.3L29.8 54.3L28.9 53.9L14.1 45.1L12.8 44.5L11.5 44.2L10.1 44.3L8.6 44.7L7.4 45.5L6.5 46.5L5.8 47.7L5.5 49.1L5.5 50.7L5.9 52.0L6.3 52.7L6.9 53.5L7.6 54.2L8.4 54.7L27.4 64.7L28.7 65.3L29.8 65.4L31.0 65.3L32.1 65.0L33.7 64.1L54.7 50.5L55.8 49.7L58.2 47.5L58.9 46.8L59.3 46.1L59.6 45.2L59.8 44.0L60.1 32.0L60.0 30.2L59.8 29.5L59.5 29.0L59.1 28.5L58.7 28.2L58.1 28.0L57.5 27.9L57.0 27.9L56.4 28.1L55.9 28.4L55.3 28.9L54.9 29.6L54.7 30.3L53.4 36.4L53.1 37.1L52.9 37.1L52.8 36.8L51.9 33.8L51.4 32.9L51.0 32.5L50.6 32.2Z",slF:"M21.1 66.0L30.3 53.2L16.7 42.0L15.0 40.9L15.0 62.2Z",bodyM:"M18.6 72.0L27.8 59.2L22.3 54.7L22.2 52.4L21.9 50.9L21.0 48.2L20.3 47.0L19.5 46.0L17.9 44.7L16.6 44.1L14.6 43.3L10.4 42.0L8.4 41.6L7.0 41.5L5.0 41.8L3.5 42.3L2.0 43.0L0.5 44.1L-0.5 45.0L-3.3 48.1L-5.5 51.3L-6.8 53.9L-8.2 58.0L-9.9 64.9L-13.8 78.8L-15.5 83.5L-19.6 94.0L-23.2 101.8L-24.1 104.9L-24.5 108.9L5.9 115.0L5.8 108.2L7.3 100.1L8.3 96.1L9.4 92.7L10.8 89.0L18.0 71.7Z",bodyW:"M18.6 72.0L27.8 59.2L22.1 54.5L21.3 51.9L19.8 48.9L18.0 46.4L16.5 45.1L15.4 44.4L13.7 43.6L10.5 42.5L8.7 42.0L6.4 41.9L5.1 42.2L3.9 42.7L1.9 44.2L-1.0 47.1L-3.0 49.8L-4.8 53.0L-5.9 55.9L-6.8 59.1L-8.7 67.1L-10.5 76.5L-11.8 81.1L-13.5 85.4L-17.0 93.0L-18.2 95.3L-21.6 101.0L-22.8 103.4L-23.7 105.8L-24.4 108.9L6.6 115.1L6.0 105.4L6.1 101.4L6.0 94.5L6.2 92.3L6.6 90.0L7.4 87.6L9.0 84.0L11.5 79.3L14.7 73.9L16.8 70.9Z",legFM:"M-8.5 100.5L-11.2 100.9L-13.8 101.9L-16.0 103.4L-17.9 105.4L-19.2 107.6L-20.2 110.2L-20.5 112.9L-20.2 115.7L-19.4 118.1L-18.1 120.6L0.9 150.7L2.5 154.2L3.6 157.8L4.2 161.7L4.1 165.7L-0.1 206.3L14.3 207.8L23.3 158.2L23.6 155.4L23.4 153.1L22.9 151.3L21.8 148.8L4.5 110.1L2.8 106.7L1.8 105.2L0.7 104.0L-0.7 102.9L-2.0 102.0L-3.5 101.4L-5.2 100.8L-6.9 100.6Z",legNM:"M-49.3 206.9L-22.2 163.1L-2.7 129.5L-1.2 126.7L1.4 120.4L2.6 117.0L3.1 114.3L3.1 111.3L2.4 108.4L1.2 105.7L-0.6 103.3L-2.9 101.4L-5.5 100.0L-8.0 99.3L-10.6 99.0L-13.2 99.2L-15.5 99.8L-17.8 100.9L-19.8 102.2L-21.6 104.1L-23.0 106.2L-24.4 109.5L-27.8 120.6L-38.2 152.5L-39.6 156.3L-41.5 160.3L-62.0 199.6Z",legFW:"M-19.7 112.9L-19.6 114.5L-19.3 116.0L-18.8 117.5L-18.1 119.0L1.2 150.1L3.0 153.8L4.2 157.7L4.7 161.6L4.7 165.6L0.4 206.4L13.8 207.7L22.8 157.7L23.0 154.6L22.8 153.2L22.4 151.7L3.2 109.2L1.7 106.4L0.0 104.4L-1.4 103.3L-2.7 102.5L-4.4 101.8L-6.1 101.4L-7.9 101.3L-9.5 101.4L-11.2 101.7L-12.7 102.3L-14.1 103.0L-15.6 104.0L-16.8 105.3L-17.8 106.5L-18.6 107.9L-19.2 109.6L-19.6 111.3Z",legNW:"M-49.7 206.6L-22.7 163.0L-3.1 130.0L-1.7 127.4L-0.3 124.0L1.9 118.7L2.7 116.0L3.1 113.0L2.8 110.1L2.3 108.6L1.7 106.9L0.9 105.5L-0.2 104.1L-1.3 102.9L-2.7 101.8L-4.0 100.9L-5.4 100.2L-7.9 99.4L-10.6 99.1L-13.4 99.4L-16.1 100.2L-18.5 101.5L-20.7 103.3L-22.4 105.4L-23.7 107.9L-37.7 152.4L-39.1 156.5L-41.0 160.5L-61.6 199.8Z"};
 EQ.person=function(o={}){
-  const H=o.h||220, k=H/220, sw=o.sw||2.2, P=sw+1, ve=VE(o), pose=o.pose||"stand", side=pose==="push", half=side?71:36, right=side?66:pose==="wave"?66:half, cx=P+half*k, top=P;
+  const H=o.h||220, k=H/220, sw=o.sw||2.2, P=sw+1, ve=VE(o), pose=o.pose||"stand", F=o.who==="woman", side=pose==="push", half=side?71:36, right=side?65:pose==="wave"?61:half, cx=P+half*k, top=P, Z=BODY;
   const skin=o.skin||S.skin, hair=o.hair||S.hair, shirt=o.shirt||S.shirt, pants=o.pants||S.pants, dark=shade(pants,.72), fold=shade(shirt,.72);
   const st=`stroke="${S.ink}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"${ve}`;
-  /* d uses units of H/220 with 0,0 at the top of the head, on the center line; f(1) draws the picture-right side, f(-1) mirrors it */
-  const pt=(d,m=1)=>d.replace(/(-?[\d.]+) (-?[\d.]+)/g,(q,x,y)=>r1(cx+m*x*k)+" "+r1(top+y*k)), pa=(d,fill,m,a)=>`<path d="${pt(d,m)}" fill="${fill}" ${a||st}/>`, thin=(c,w)=>`stroke="${c}" stroke-width="${r1(w*k)}" stroke-linecap="round" stroke-linejoin="round"`;
-  const arm="M23.5 71L24.8 96Q25 106 26.4 113Q25 121 28.4 125.5Q32.4 127.5 34.6 122.5Q35.8 117 34.4 112Q35 100 33 71Z", sleeve="L20 45.5Q28 48 30.5 56Q33.5 66 34.6 76Q29 79.5 22 78.5L20.2 66";
-  const armW="M49.3 28.5L49.3 28.9L49.1 29.2L48.8 29.3L48.5 29.3L44.7 26.3L43.8 26.0L43.1 26.1L42.4 26.4L41.9 26.9L41.6 27.6L41.7 28.6L42.1 29.3L50.0 36.5L50.2 36.9L50.3 38.5L50.1 39.3L50.0 40.5L44.7 55.0L44.0 56.1L43.3 56.6L42.4 56.9L41.5 56.9L40.5 56.6L33.3 50.5L31.9 49.7L30.5 49.4L29.4 49.4L28.3 49.7L27.3 50.1L26.4 50.7L25.7 51.5L25.0 52.4L24.6 53.4L24.4 54.5L24.5 55.8L24.7 56.9L25.4 58.1L26.2 59.1L42.4 72.2L43.5 72.8L45.0 73.2L46.7 73.1L48.2 72.4L49.5 71.3L50.3 70.0L57.1 41.9L57.2 40.8L61.0 35.3L61.5 34.3L61.9 32.9L62.0 31.3L67.7 18.2L67.8 17.3L67.5 16.6L66.9 16.1L66.2 15.8L65.4 15.9L64.7 16.3L64.4 16.8L61.6 22.7L61.3 23.0L60.9 22.9L60.6 22.7L60.5 22.3L61.6 12.5L61.5 11.8L61.3 11.3L60.5 10.6L59.6 10.4L58.7 10.6L57.9 11.3L57.6 12.1L56.9 18.3L56.6 18.7L56.2 18.7L55.9 18.6L55.7 18.3L55.0 11.6L54.8 10.9L54.3 10.3L53.5 9.9L52.7 9.8L51.9 10.1L51.2 10.8L51.0 11.7L51.8 20.9L51.6 21.4L51.1 21.5L50.7 21.2L48.6 15.8L47.9 15.0L47.1 14.6L46.1 14.7L45.3 15.3L44.9 16.2L45.0 17.1Z", sleeveW="L20 45.5Q30 46.5 42.4 55.4Q40.8 63.5 32.8 67.4Q26 69.5 20.2 76";
-  const R=pose==="wave"?[armW,sleeveW]:[arm,sleeve], rev=s=>{ const n=s.match(/-?[\d.]+ -?[\d.]+/g); return n; };
+  /* paths use units of H/220 with 0,0 at the top of the head, on the center line; m=-1 mirrors, m=.92 narrows */
+  const pt=(d,m=1)=>d.replace(/(-?[\d.]+) (-?[\d.]+)/g,(q,x,y)=>r1(cx+m*x*k)+" "+r1(top+y*k)), pa=(d,fill,m,a)=>`<path d="${pt(d,m)}" fill="${fill}" ${a||st}/>`, thin=(c,w)=>`stroke="${c}" stroke-width="${r1(w*k)}" stroke-linecap="round" stroke-linejoin="round"`, eye=(x,y)=>`<circle cx="${r1(cx+x*k)}" cy="${r1(top+y*k)}" r="${r1(1.7*k+.3)}" fill="${S.ink}"/>`;
+  const sole=`${thin("#ffffff",1.7)} opacity=".75"`, smile=thin(S.ink,1.6);
   let g="";
-  /* Side view, leaning and pushing to the right with both hands flat. Far arm and leg are drawn first. */
+  /* side view, leaning in and pushing with both hands flat: far arm and leg first */
   if(side){
-    const Z={armN: "M51.0 59.5L50.7 60.0L50.2 60.3L32.4 67.8L31.8 67.9L30.9 67.6L13.1 55.4L11.6 54.6L10.3 54.4L8.9 54.5L7.6 54.9L6.6 55.5L5.7 56.5L4.9 57.6L4.5 58.9L4.4 60.0L4.6 61.4L5.1 62.7L5.9 63.8L6.9 64.7L28.5 78.6L29.5 79.0L30.5 79.2L31.7 79.1L32.8 78.9L54.8 66.1L55.8 65.3L57.0 64.6L57.8 63.7L58.3 62.6L61.0 53.3L61.0 40.8L60.6 39.8L59.8 39.2L59.1 39.0L58.3 39.1L57.7 39.5L57.2 40.1L55.1 48.7L54.6 49.5L53.8 49.8L53.0 49.7L52.5 49.3L51.6 48.0L50.6 47.6L50.0 47.6L49.4 47.9L49.0 48.2L48.7 48.8L48.5 49.4L48.6 50.2L51.8 57.0L51.8 57.8Z", armF: "M50.9 47.6L50.3 48.4L31.2 58.3L30.3 58.2L12.4 48.9L10.8 48.5L9.4 48.4L8.1 48.7L7.1 49.2L6.0 50.1L5.2 51.1L4.6 52.4L4.4 53.7L4.5 54.8L4.8 56.2L5.5 57.4L6.5 58.3L7.6 59.1L29.0 69.2L30.0 69.5L31.2 69.6L32.2 69.4L33.2 69.1L55.8 53.3L56.9 52.7L57.9 51.6L58.3 50.6L61.0 41.3L61.0 28.8L60.6 27.8L59.8 27.2L59.0 27.0L58.3 27.1L57.6 27.6L57.2 28.2L54.4 39.9Z", slF: "M22.2 68.9L30.8 56.0L15.9 44.8L14.0 43.7L14.0 64.3Z", body: "M19.7 75.9L28.3 63.0L21.4 57.8L21.2 56.0L20.8 54.8L20.3 53.5L19.4 51.8L18.6 50.7L17.3 49.2L16.3 48.4L14.7 47.3L12.9 46.4L11.0 45.8L9.0 45.5L7.0 45.5L5.7 45.7L3.8 46.2L1.9 46.9L0.2 48.0L-0.8 48.8L-2.2 50.2L-3.4 51.8L-4.1 52.9L-15.4 78.5L-24.7 107.2L3.4 114.2L9.3 90.8L10.9 86.1L16.2 73.9Z", legF: "M-22.0 112.3L-21.9 113.6L-21.5 115.5L-20.9 117.3L-20.3 118.4L-0.3 148.4L1.7 152.5L3.1 156.8L3.8 161.3L3.9 165.9L-1.0 206.3L14.5 207.8L24.4 155.8L24.6 153.3L24.4 151.9L24.0 150.5L2.6 106.2L1.2 104.0L-0.5 102.2L-1.5 101.4L-3.2 100.4L-4.9 99.7L-6.8 99.2L-8.7 99.0L-10.6 99.1L-12.5 99.5L-14.3 100.1L-16.0 101.0L-17.5 102.2L-18.8 103.5L-20.0 105.0L-20.9 106.7L-21.5 108.5L-21.9 110.4Z", legN: "M-22.7 163.2L0.0 118.0L0.5 116.8L1.1 114.9L1.4 112.3L1.2 109.7L0.5 107.2L-0.7 104.8L-2.3 102.8L-4.3 101.0L-6.6 99.8L-9.1 98.9L-11.0 98.6L-13.0 98.6L-14.9 98.9L-17.4 99.8L-19.2 100.7L-20.7 101.9L-22.1 103.3L-23.7 105.4L-24.7 107.8L-39.3 152.0L-40.4 154.9L-62.9 199.0L-49.2 206.9Z", slL: "M11.5 71.3L19.7 75.9", neck: "M19.0 23.5L17.1 23.8L15.4 24.6L14.0 25.9L13.3 26.9L12.9 27.8L7.1 57.0L7.0 58.3L7.2 59.6L7.6 60.8L8.3 61.9L9.1 62.8L10.2 63.6L11.3 64.1L12.5 64.4L13.5 64.5L14.8 64.4L15.7 64.1L16.8 63.6L17.9 62.8L18.5 62.1L19.2 61.1L19.6 60.2L25.4 31.0L25.5 29.7L25.3 28.4L24.7 26.9L24.0 25.9L23.1 25.0L21.8 24.1L20.3 23.6Z"};
-    const shoe=(d,l)=>pa(d,S.ink)+pa(l,"none",1,`${thin("#ffffff",1.7)} opacity=".75"`);
+    const shoe=(d,l)=>pa(d,S.ink)+pa(l,"none",1,sole);
     g+=pa(Z.armF,shade(skin,.92))+pa(Z.slF,shade(shirt,.86));
-    g+=shoe("M-0.6 205.6L13.6 206Q15 210.5 22 212.6Q28.6 215 28 220L-1.6 220Q-2.4 212 -0.6 205.6Z","M1.4 217.4L25.6 217.4")+pa(Z.legF,shade(pants,.86));
-    g+=shoe("M-63.6 197.5L-50.5 205.5Q-49.5 209.5 -44 214Q-39 218 -42 220L-50 220Q-56 217.5 -61 210.5Q-66.4 204 -63.6 197.5Z","M-62.6 205Q-58 213.5 -49.5 217.6")+pa(Z.legN,pants);
-    g+=pa(Z.neck,shade(skin,.9))+pa(Z.armN,skin)+pa(Z.body,shirt)+pa(Z.slL,"none");
-    g+=pa("M12 31Q5 24 6.5 14Q10 1.5 23 1.5Q34 2.5 36 13L36 16.5L39.6 22.4Q40 24.4 36.8 24.6L36.6 28Q36 34.5 29 35Q22 35.5 17 32Z",skin);
-    g+=pa("M12.4 30Q3.5 23 5.5 12Q9 0 23 0Q35.500 0.5 36.6 12Q30 13 25 10.5Q24.4 15.6 21.6 16.4L20.6 21L15.6 22Q15 27 12.4 30Z",hair)+pa("M17 19.500Q19.4 15.6 22 18.6Q23.4 22 19.6 25.4Q16.4 25 17 19.500Z",skin);
-    g+=`<circle cx="${r1(cx+31.6*k)}" cy="${r1(top+17.8*k)}" r="${r1(1.7*k+.3)}" fill="${S.ink}"/>`+pa("M28.8 13.8Q31.500 12.6 34 13.8","none",1,thin(hair,1.4))+pa("M30.4 28Q32.8 29.8 36 28.6","none",1,thin(S.ink,1.6));
+    g+=shoe("M-0.6 205.6L13.6 206Q15 210.5 22 212.6Q28.6 215 28 220L-1.6 220Q-2.4 212 -0.6 205.6Z","M1.4 217.4L25.6 217.4")+pa(F?Z.legFW:Z.legFM,shade(pants,.86));
+    g+=shoe("M-63.6 197.5L-50.5 205.5Q-49.5 209.5 -44 214Q-39 218 -42 220L-50 220Q-56 217.5 -61 210.5Q-66.4 204 -63.6 197.5Z","M-62.6 205Q-58 213.5 -49.5 217.6")+pa(F?Z.legNW:Z.legNM,pants);
+    g+=pa(Z.armN,skin)+pa(F?Z.bodyW:Z.bodyM,shirt)+pa("M8 28Q8.8 37 5.4 41.6Q10.500 47.6 19.4 46.6Q19.8 42 21.8 36Z",shade(skin,.93))+pa("M3.4 43.6Q10 50.6 20.4 49.4","none",1,thin(fold,1.4))+pa("M11.5 68L18.6 72.3","none");
+    g+=pa("M11 34.4Q4 27.4 5.5 17.4Q9 4.9 22 4.9Q33 5.9 35 16.4L35 19.9L38.6 25.8Q39 27.8 35.8 28L35.6 31.4Q35 37.9 28 38.4Q21 38.9 16 35.4Z",skin);
+    g+=F?pa("M22 3.4Q34.5 3.9 35.6 15.4Q31 15.6 27.4 11.5Q26.500 18.500 20.500 21.5Q17 27 16.500 35Q15 48.500 6 55Q-2 58.500 -9 56Q-3.500 47 -2.500 35Q-2 23 4.5 14Q9 3.4 22 3.4Z",hair):pa("M11.4 33.4Q2.5 26.4 4.5 15.4Q8 3.4 22 3.4Q34.5 3.9 35.6 15.4Q29 16.4 24 13.9Q23.4 19 20.6 19.8L19.6 24.4L14.6 25.4Q14 30.4 11.4 33.4Z",hair)+pa("M16 22.9Q18.4 19 21 22Q22.4 25.4 18.6 28.8Q15.4 28.4 16 22.9Z",skin);
+    g+=eye(30.6,21.2)+pa("M27.8 17.2Q30.5 16 33 17.2","none",1,thin(hair,1.4))+pa("M29.4 31.4Q31.8 33.2 35 32","none",1,smile);
     return {g,w:cx+right*k+P,h:H+2*P,top:P,cx};
   }
+  const up=F?.92:1, wave=pose==="wave";
+  if(F) g+=pa("M-15 12Q-20 26 -18.500 42Q-18 53 -21 58Q-14 62.500 0 60Q14 62.500 21 58Q18 53 18.500 42Q20 26 15 12Z",hair);
   /* shoes, then legs as one pair of pants */
-  [-1,1].forEach(m=>g+=pa("M5.4 205L18.6 205Q19.4 210 23.4 213Q26.4 215.6 25.6 220L5 220Q4.4 212 5.4 205Z",S.ink,m)+pa("M7 217.4L24 217.4","none",m,`${thin("#ffffff",1.7)} opacity=".75"`));
-  g+=pa("M-18 106L18 106Q21.4 128 20.6 152L19.6 208L4.8 208L2.4 152L0 131L-2.4 152L-4.8 208L-19.6 208L-20.6 152Q-21.4 128 -18 106Z",pants);
+  [-1,1].forEach(m=>g+=pa("M5.4 205L18.6 205Q19.4 210 23.4 213Q26.4 215.6 25.6 220L5 220Q4.4 212 5.4 205Z",S.ink,m*(F?.94:1))+pa("M7 217.4L24 217.4","none",m*(F?.94:1),sole));
+  g+=pa(F?"M-17 104L17 104Q21.6 122 19.8 150L17.6 208L5 208L2.4 152L0 131L-2.4 152L-5 208L-17.6 208L-19.8 150Q-21.6 122 -17 104Z":"M-18 106L18 106Q21.4 128 20.6 152L19.6 208L4.8 208L2.4 152L0 131L-2.4 152L-4.8 208L-19.6 208L-20.6 152Q-21.4 128 -18 106Z",pants);
   g+=pa("M0 116L0 131M-14.5 120Q-12 125.500 -8 127M14.5 120Q12 125.500 8 127","none",1,thin(dark,1.5));
   /* bare forearms go under the sleeves */
-  g+=pa(arm,skin,-1)+pa(R[0],skin);
-  g+=`<path d="${pt("M-6 28L-6 43Q0 50 6 43L6 28Z")}" fill="${shade(skin,.9)}" ${st}/>`;
-  /* shirt: neckline, picture-right sleeve, hem, picture-left sleeve */
-  const L=rev(sleeve).map(p=>p.split(" ")).map(([x,y])=>-x+" "+y);
-  g+=pa(`M-8.5 41Q0 51 8.5 41${R[1]}L18.600 90L19.4 112Q0 116 -19.4 112L-18.600 90L${L[7]}L${L[6]}Q${L[5]} ${L[4]}Q${L[3]} ${L[2]}Q${L[1]} ${L[0]}Z`,shirt);
-  g+=pa("M-18.4 74L-18.8 84","none",1,thin(fold,1.5))+(pose==="stand"?pa("M18.4 74L18.8 84","none",1,thin(fold,1.5)):"");
+  const hl="M29.6 120L29 125.4M32.2 120L31.6 125", ht=thin(shade(skin,.68),1.1); g+=pa(Z.arm,skin,-up)+pa(hl,"none",-up,ht)+(wave?pa(Z.armW,skin,up):pa(Z.arm,skin,up)+pa(hl,"none",up,ht));
+  g+=pa("M-6.4 28L-6.7 38Q-7 41.5 -9 43.5Q0 53 9 43.5Q7 41.5 6.7 38L6.4 28Z",shade(skin,.93),up);
+  /* shirt: neckline, picture-right sleeve, side, hem, side, picture-left sleeve */
+  const n=Z.sleeve.match(/-?[\d.]+ -?[\d.]+/g).map(p=>p.split(" ")).map(([x,y])=>-x+" "+y);
+  g+=pa(`M-9 42.5Q0 53 9 42.5${wave?Z.sleeveW:Z.sleeve}${F?"Q14.6 90 19.8 111Q0 115 -19.8 111Q-14.6 90":"L18.600 90L19.4 112Q0 116 -19.4 112L-18.600 90L"} ${n[7]}L${n[6]}Q${n[5]} ${n[4]}Q${n[3]} ${n[2]}Q${n[1]} ${n[0]}Z`,shirt,up);
+  g+=pa("M-10.6 45.3Q0 56.8 10.6 45.3","none",up,thin(fold,1.4));
   /* head: ears, face, hair, features */
-  [-1,1].forEach(m=>g+=pa("M14 17.5Q18.8 15.5 18.4 20.5Q17.6 25 13.4 24Z",skin,m));
+  if(!F) [-1,1].forEach(m=>g+=pa("M14 17.5Q18.8 15.5 18.4 20.5Q17.6 25 13.4 24Z",skin,m));
   g+=pa("M-14.6 14Q-14.6 1.5 0 1.5Q14.6 1.5 14.6 14L14.2 21Q12.5 33.5 0 35.5Q-12.5 33.5 -14.2 21Z",skin);
-  g+=pa("M-14.8 19Q-18.4 6 -10.5 2.6Q-3 -1.6 6.5 1Q17.6 3 14.8 19Q13.4 15.5 12.6 11.2Q4 12.4 -3 8Q-7.5 12 -12.4 12.2Q-13.6 15.500 -14.8 19Z",hair);
-  [-1,1].forEach(m=>{ g+=`<circle cx="${r1(cx+m*5.6*k)}" cy="${r1(top+19.6*k)}" r="${r1(1.7*k+.3)}" fill="${S.ink}"/>`+pa("M3.6 15.4Q5.8 14.2 8 15.4","none",m,thin(hair,1.4)); });
-  g+=pa("M0 20.500Q1.8 23.500 -0.4 24","none",1,thin(shade(skin,.7),1.3))+pa("M-4.8 27.4Q0 31.4 4.8 27.4","none",1,thin(S.ink,1.6));
+  g+=F?pa("M-5 5.500Q-6.500 14 -13.4 17.500Q-15 28 -13.500 40Q-16 47 -20.500 47Q-20.4 38 -19 26Q-19.500 -1 0 -0.500Q19.500 -1 19 26Q20.4 38 20.500 47Q16 47 13.500 40Q15 28 13.4 15.500Q3 12.5 -5 5.500Z",hair):pa("M-14.8 19Q-18.4 6 -10.5 2.6Q-3 -1.6 6.5 1Q17.6 3 14.8 19Q13.4 15.5 12.6 11.2Q4 12.4 -3 8Q-7.5 12 -12.4 12.2Q-13.6 15.500 -14.8 19Z",hair);
+  [-1,1].forEach(m=>{ g+=eye(m*5.6,19.6)+pa("M3.6 15.4Q5.8 14.2 8 15.4","none",m,thin(hair,1.4)); });
+  g+=pa("M0 20.500Q1.8 23.500 -0.4 24","none",1,thin(shade(skin,.7),1.3))+pa("M-4.8 27.4Q0 31.4 4.8 27.4","none",1,smile);
   return {g,w:cx+right*k+P,h:H+2*P,top:P,cx};
 };
 
@@ -28558,40 +26721,7 @@ const RX={
  fis:{n:"Fission: U-235 + n",L:[[235,92,"U",235.043928],[1,0,"n",1.008665]],R:[[141,56,"Ba",140.914403],[92,36,"Kr",91.926173],[1,0,"n",1.008665],[1,0,"n",1.008665],[1,0,"n",1.008665]]},
  alp:{n:"Alpha decay: U-238",L:[[238,92,"U",238.050787]],R:[[234,90,"Th",234.043599],[4,2,"He",4.002602]]}};
 NUC.RX=RX;
-NUC.MassBalance=function(host){
-  host.innerHTML=`<div class="lab-b mb"><p class="how">Each side of the balance holds one mole of the reactants or the products, with their masses in grams. Predict which side is heavier, weigh them, then use E = mc² to find the energy released.</p>
-   <div class="controls"><span class="ctl-label">Reaction</span><select data-r="rx">${Object.keys(RX).map(k=>`<option value="${k}">${RX[k].n}</option>`).join("")}</select></div>
-   <div class="mb-fig" data-r="fig"></div>
-   <div class="controls" data-r="pred"><span class="ctl-label">1. Predict</span><div class="seg" role="group"><button type="button" data-p="L">Reactants are heavier</button><button type="button" data-p="R">Products are heavier</button><button type="button" data-p="E">Equal</button></div></div>
-   <div class="mb-calc" data-r="calc" hidden></div><div class="status" data-r="msg" aria-live="polite"></div></div>`;
-  const $=r=>host.querySelector(`[data-r="${r}"]`); let key="dt", weighed=false;
-  const sum=a=>a.reduce((s,x)=>s+x[3],0);
-  const msg=(h,c="")=>{ const m=$("msg"); m.className="status "+c; m.innerHTML=h; };
-  function draw(tilt){ const W=620,H=270, r=RX[key], cx=310, py=70, arm=200, a=(tilt||0)*Math.PI/180;
-    const lx=cx-Math.cos(a)*arm, ly=py-Math.sin(a)*arm, rx=cx+Math.cos(a)*arm, ry=py+Math.sin(a)*arm;
-    let g=`<rect width="${W}" height="${H}" fill="#fbfcfd"/><path d="M${cx-60} ${H-18}H${cx+60}L${cx+40} ${H-34}H${cx-40}Z" fill="#868e96" stroke="${INK}" stroke-width="2"/><rect x="${cx-6}" y="${py}" width="12" height="${H-34-py}" fill="#adb5bd" stroke="${INK}" stroke-width="2"/>`;
-    g+=`<line x1="${lx}" y1="${ly}" x2="${rx}" y2="${ry}" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><line x1="${lx}" y1="${ly}" x2="${rx}" y2="${ry}" stroke="#ced4da" stroke-width="3" stroke-linecap="round"/><circle cx="${cx}" cy="${py}" r="7" fill="${INK}"/>`;
-    const pan=(x,y,items,lab)=>{ let s=`<line x1="${x}" y1="${y}" x2="${x-70}" y2="${y+70}" stroke="${GRAY}" stroke-width="1.5"/><line x1="${x}" y1="${y}" x2="${x+70}" y2="${y+70}" stroke="${GRAY}" stroke-width="1.5"/><path d="M${x-84} ${y+70}H${x+84}Q${x+70} ${y+86} ${x} ${y+86}Q${x-70} ${y+86} ${x-84} ${y+70}Z" fill="#dee2e6" stroke="${INK}" stroke-width="2"/>`;
-      const n=items.length, w=Math.min(52,150/n); items.forEach((it,i)=>{ const bx=x-(n*w)/2+i*w+w/2, cw=w-6; s+=`<rect x="${r1(bx-cw/2)}" y="${y+34}" width="${r1(cw)}" height="36" rx="7" fill="#fff" stroke="${INK}" stroke-width="1.6"/>`+(()=>{ const fs=Math.min(16,w*.36), scr=.36*fs*Math.max(String(it[0]).length,String(it[1]).length), sym=.66*fs*it[2].length; return nucS(r1(bx+(scr-sym)/2),y+59,it[0],it[1],it[2],{fs}); })(); });
-      s+=t(x,y+108,lab,{fs:12,w:700,c:INK}); return s; };
-    g+=pan(lx,ly,r.L,"reactants")+pan(rx,ry,r.R,"products");
-    if(weighed) g+=t(lx,ly+128,`${sum(r.L).toFixed(6)} g`,{fs:12,c:BLUE,w:700})+t(rx,ry+128,`${sum(r.R).toFixed(6)} g`,{fs:12,c:BLUE,w:700});
-    $("fig").innerHTML=T.svg(W,H+20,g,"Balance comparing the mass of reactants and products",{bg:false}); }
-  function weigh(p){ if(weighed) return; const r=RX[key], dm=sum(r.L)-sum(r.R); weighed=true;
-    let t0=performance.now(); const loop=ts=>{ const q=Math.min(1,(ts-t0)/900); draw(-6*q); if(q<1) requestAnimationFrame(loop); }; requestAnimationFrame(loop);
-    msg(`${p==="L"?"✔ Right: ":"✘ "}the reactants are heavier by ${dm.toFixed(6)} g per mole. That mass did not disappear; it was converted into energy as the more stable products formed.`,p==="L"?"good":"bad");
-    const c=$("calc"); c.hidden=false;
-    c.innerHTML=`<p><b>2. Calculate the energy released per mole.</b> Mass lost = ${dm.toFixed(6)} g = ${(dm/1000).toExponential(4).replace("e-"," × 10^-")} kg. Use E = mc² with c = 3.00 × 10<sup>8</sup> m/s.</p><div class="controls"><span class="ctl-label">E =</span><input data-r="e" size="16" placeholder="e.g. 1.5 x 10^12" aria-label="energy in joules"><span>J</span><button type="button" class="btn sm" data-r="ck">Check</button></div>`;
-    $("ck").addEventListener("click",()=>{ const v=num($("e").value), E=dm/1000*9e16;
-      if(!isFinite(v)){ msg("Type a number, for example 1.5 x 10^12.","bad"); return; }
-      if(Math.abs(v-E)/E<.02) msg(`✔ E = mc² = (${(dm/1000).toExponential(3)} kg)(3.00 × 10<sup>8</sup> m/s)² = ${sci(E,3)} J per mole. Burning a mole of methane releases only about 8.9 × 10<sup>5</sup> J.`,"good");
-      else if(Math.abs(v-E*1000)/E<.02*1000) msg("✘ Convert grams to kilograms before multiplying: divide the mass by 1000.","bad");
-      else if(Math.abs(v-dm/1000*3e8)/(dm/1000*3e8)<.02) msg("✘ Square the speed of light: c² = 9.00 × 10<sup>16</sup> m²/s².","bad");
-      else msg(`✘ Multiply the mass in kilograms by c² = (3.00 × 10<sup>8</sup>)² = 9.00 × 10<sup>16</sup>.`,"bad"); }); }
-  host.querySelectorAll("[data-p]").forEach(b=>b.addEventListener("click",()=>weigh(b.dataset.p)));
-  $("rx").addEventListener("change",e=>{ key=e.target.value; weighed=false; $("calc").hidden=true; msg(""); draw(0); });
-  draw(0);
-};
+/* NUC.MassBalance: old version removed (p25) */
 
 /* ===================== Half-Life Game (randomness) ===================== */
 NUC.HalfLifeGame=function(host){
@@ -28643,6 +26773,7 @@ NUC.HalfLifeProblems=function(host){
     if(type==="n") P={q:`How many half-lives pass while a ${m0}-gram sample of ${nm} decays to ${m0/Math.pow(2,n)} grams?`,a:n,unit:"half-lives",w:`Halve until you reach ${m0/Math.pow(2,n)} g: ${m0} → ${Array.from({length:n},(_,i)=>m0/Math.pow(2,i+1)).join(" → ")}. That is ${n} halvings.`};
     if(type==="orig"){ const mf=m0/Math.pow(2,n); P={q:`After ${fmt(n*hl).toLocaleString("en-US")} ${u}, ${mf} grams of ${nm} (half-life ${hs}) remain in a sample. What was the mass of the original sample?`,a:m0,unit:"g",w:`${fmt(n*hl)} ÷ ${hl} = ${n} half-lives. Double ${n} times: ${mf} → ${Array.from({length:n},(_,i)=>mf*Math.pow(2,i+1)).join(" → ")} g.`}; }
     if(type==="frac") P={q:`What fraction of an original sample of ${nm} (half-life ${hs}) remains unchanged after ${fmt(n*hl).toLocaleString("en-US")} ${u}? Give the fraction as a decimal or as 1/x.`,a:1/Math.pow(2,n),unit:"",frac:true,w:`${n} half-lives: (1/2)<sup>${n}</sup> = 1/${Math.pow(2,n)}.`};
+    P.q=A.CTX.say("half",{type,Z:r.Z,A:r.A,nm,hs,m0,mf:m0/Math.pow(2,n),t:`${fmt(n*hl).toLocaleString("en-US")} ${u}`})||P.q;
     g.stage.innerHTML=`<div class="hp-q">${P.q}</div><div class="controls"><input class="inp" data-r="ans" size="12" aria-label="answer"><span>${P.unit}</span><button type="button" class="btn">Check</button></div>`;
     g.stage.querySelector(".btn").addEventListener("click",check); g.stage.querySelector("input").addEventListener("keydown",e=>{ if(e.key==="Enter") check(); }); }
   function check(){ const s=g.stage.querySelector("input").value.trim(); let v;
@@ -28976,9 +27107,9 @@ NUC.FissionBalance=function(host){
 const GR=[["I",131,8.021,"d","days"],["P",32,14.28,"d","days"],["Rn",222,3.823,"d","days"],["Co",60,5.271,"y","years"],["Sr",90,29.1,"y","years"],["Cs",137,30.2,"y","years"],["H",3,12.31,"y","years"],["K",42,12.36,"h","hours"],["Fe",53,8.51,"min","minutes"],["Kr",85,10.73,"y","years"]];
 NUC.GraphReader=function(host){
   const g=A.Game(host,{how:"Read the half-life from the decay graph. Click the graph to drop guide lines, then type the half-life. Answers within the width of one small grid square are accepted.",scoreText:s=>`Correct ${s.right} · Streak ${s.streak}`});
-  g.button("New graph",()=>make(),"ghost"); let P=null;
+  g.button("New graph",()=>make(),"ghost"); let P=null; const HP=A.HELP(g); /*p24*/
   const W=560,H=330,L=62,B=50,R=18,Tp=16;
-  function make(){ g.fresh(); g.msg(""); const [s,a,hl,u,un]=pick(GR), m0=pick([40,64,80,100,120]), ask=pick(["hl","hl","mass"]), nH=pick([2,3]);
+  function make(){ g.fresh(); g.msg(""); HP.reset(); const [s,a,hl,u,un]=pick(GR), m0=pick([40,64,80,100,120]), ask=pick(["hl","hl","mass"]), nH=pick([2,3]);
     const nice=v=>{ const e=Math.pow(10,Math.floor(Math.log10(v))), f=v/e; return (f<=1?1:f<=2?2:f<=5?5:10)*e; }, step=nice(hl*4.2/8), tmax=Math.ceil(hl*4.2/step)*step;
     P={s,a,hl,u,un,m0,ask,nH,tmax,step,mk:null};
     const Z=Array.isArray(SYM)?SYM.indexOf(s):Object.keys(SYM).find(z=>SYM[z]===s);
@@ -28996,11 +27127,11 @@ NUC.GraphReader=function(host){
     if(P.mk){ const [x,y]=P.mk; s+=`<path d="M${L} ${r1(y)}H${r1(x)}V${H-B}" fill="none" stroke="${ORANGE}" stroke-width="1.6" stroke-dasharray="5 4"/><circle cx="${r1(x)}" cy="${r1(y)}" r="5" fill="${ORANGE}" stroke="${INK}"/>`; }
     s+=t((L+W-R)/2,H-12,`time (${un})`,{fs:12,w:700})+`<text transform="translate(16 ${(Tp+H-B)/2}) rotate(-90)" text-anchor="middle" font-family="Inter,Arial" font-weight="700" font-size="12" fill="${INK}">mass remaining (g)</text>`;
     g.stage.querySelector('[data-r="fig"]').innerHTML=T.svg(W,H,s,"Decay graph",{bg:false}); }
-  function check(){ const v=NUC.num?NUC.num(g.stage.querySelector("input").value):parseFloat(g.stage.querySelector("input").value); if(!isFinite(v)){ g.msg("Type a number.","bad"); return; }
+  function check(){ const v=NUC.num?NUC.num(g.stage.querySelector("input").value):parseFloat(g.stage.querySelector("input").value); const inp=g.stage.querySelector("input"); if(!isFinite(v)){ g.msg("Type your answer in the box first.","warn"); return; }
     const {hl,un,m0,ask,nH,step}=P;
-    if(ask==="hl"){ const tol=step/2*0.55+hl*0.01; if(Math.abs(v-hl)<=tol){ g.win(); g.msg(`✔ The mass falls from ${m0} g to ${m0/2} g in about ${+hl.toPrecision(4)} ${un}, so that is the half-life.`,"good"); } else { g.lose(); g.msg(`✘ Find ${m0/2} g (half of ${m0} g) on the mass axis, go across to the curve, then down to the time axis. The half-life is about ${+hl.toPrecision(4)} ${un}.`,"bad"); } }
-    else { const a=m0/Math.pow(2,nH); if(Math.abs(v-a)<=a*.03){ g.win(); g.msg(`✔ The half-life is about ${+hl.toPrecision(4)} ${un}, so ${+(nH*hl).toPrecision(4)} ${un} is ${nH} half-lives: ${m0} g → ${Array.from({length:nH},(_,i)=>m0/Math.pow(2,i+1)).join(" g → ")} g.`,"good"); } else { g.lose(); g.msg(`✘ First read the half-life: the time for ${m0} g to fall to ${m0/2} g (about ${+hl.toPrecision(4)} ${un}). ${+(nH*hl).toPrecision(4)} ${un} is ${nH} half-lives, so ${a} g remain.`,"bad"); } } }
-  make(); };
+    if(ask==="hl"){ const tol=step/2*0.55+hl*0.01; if(Math.abs(v-hl)<=tol){ A.markBox(inp,true); HP.win(); g.msg(`✔ The mass falls from ${m0} g to ${m0/2} g in about ${+hl.toPrecision(4)} ${un}, so that is the half-life.`,"good"); HP.done(); } else { g.lose(); A.markBox(inp,false); HP.miss("hl","The half-life is the time it takes for half of the sample to decay.",{setup:`find ${m0/2} g (half of ${m0} g) on the mass axis, go across to the curve, then down to the time axis. Click the graph there to drop guide lines.`,fill:()=>{ inp.value=String(+hl.toPrecision(3)); check(); }}); } }
+    else { const a=m0/Math.pow(2,nH); if(Math.abs(v-a)<=a*.03){ A.markBox(inp,true); HP.win(); g.msg(`✔ The half-life is about ${+hl.toPrecision(4)} ${un}, so ${+(nH*hl).toPrecision(4)} ${un} is ${nH} half-lives: ${m0} g → ${Array.from({length:nH},(_,i)=>m0/Math.pow(2,i+1)).join(" g → ")} g.`,"good"); HP.done(); } else { g.lose(); A.markBox(inp,false); HP.miss("m",`First read the half-life from the graph: the time for ${m0} g to fall to ${m0/2} g. Then count how many half-lives fit in ${+(nH*hl).toPrecision(4)} ${un}.`,{setup:`number of half-lives = ${+(nH*hl).toPrecision(4)} ${un} ÷ the half-life; then halve ${m0} g once for each half-life`,fill:()=>{ inp.value=String(+a.toPrecision(3)); check(); }}); } } }
+  A.HELP.clearRed(g.stage); host._gr={P:()=>P,help:()=>HP}; make(); };
 
 /* ===================== Choose the isotope for the job ===================== */
 const JOBS=[
@@ -30499,6 +28630,15 @@ function arrowSVG(p1,p2,obst,toAtom,segs,short){ let [x1,y1]=p1, [x2,y2]=p2; con
 function lpSpot(P,g,id,aim){ const [x,y]=P[id]; const nb=g.bonds.filter(b=>b.a===id||b.b===id).map(b=>b.a===id?b.b:b.a).filter(n=>P[n]).map(n=>Math.atan2(P[n][1]-y,P[n][0]-x)); const at=g.atoms.find(q=>q.id===id); if(at&&at.ch) nb.push(-Math.PI/4);
   let bestA=-Math.PI/2, bestD=-1; for(let k=0;k<16;k++){ const a=-Math.PI/2+k*Math.PI/8; const dmin=nb.length?Math.min(...nb.map(b=>{ let q=Math.abs(a-b)%(2*Math.PI); return q>Math.PI?2*Math.PI-q:q; })):Math.PI; const pref=aim? (dmin<0.9?-5+dmin:0)+Math.cos(a-Math.atan2(aim[1]-y,aim[0]-x)) : dmin-(Math.abs(a+Math.PI/2)<0.01?0:0.05)+(Math.sin(a)<0?0.02:0); if(pref>bestD+1e-6){ bestD=pref; bestA=a; } }
   return [x+Math.cos(bestA)*15,y+Math.sin(bestA)*15,bestA]; }
+/* Dec 25: every lone pair on O, N and halogens (Forrest: showing lone pairs in mechanisms helps). Count = (valence e- - bond order - charge)/2. */
+const LPV={O:6,N:5,F:7,Cl:7,Br:7,I:7,S:6};
+RX.lpCount=function(g,id){ const a=g.atoms.find(q=>q.id===id); if(!a||!LPV[a.el]) return 0; const bo=g.bonds.filter(b=>b.a===id||b.b===id).reduce((t,b)=>t+b.o,0); return Math.max(0,Math.floor((LPV[a.el]-bo-(a.ch||0))/2)); };
+function lpSpots(P,G,g,id,n,aim){ const [x,y]=P[id]; const used=G.bonds.filter(b=>(b.a===id||b.b===id)).map(b=>b.a===id?b.b:b.a).filter(v=>P[v]).map(v=>Math.atan2(P[v][1]-y,P[v][0]-x)); const at=G.atoms.find(q=>q.id===id); if(at&&at.ch) used.push(-Math.PI/4);
+  const out=[]; const dif=(a,b)=>{ let q=Math.abs(a-b)%(2*Math.PI); return q>Math.PI?2*Math.PI-q:q; };
+  if(aim&&n>0){ const f=lpSpot(P,G,id,aim); out.push(f[2]); used.push(f[2]); }
+  while(out.length<n){ let bestA=0, bestS=-1e9; for(let k=0;k<24;k++){ const a=-Math.PI/2+k*Math.PI/12; const d=used.length?Math.min(...used.map(b=>dif(a,b))):Math.PI; const sc=d+(Math.sin(a)<-0.5?0.03:0); if(sc>bestS+1e-6){ bestS=sc; bestA=a; } } out.push(bestA); used.push(bestA); }
+  return out.map(a=>[x+Math.cos(a)*15,y+Math.sin(a)*15,a]); }
+function lpDots(lx,ly,la){ const px=-Math.sin(la)*3.5, py=Math.cos(la)*3.5; return `<circle cx="${(lx+px).toFixed(1)}" cy="${(ly+py).toFixed(1)}" r="2.3" fill="${INK}"/><circle cx="${(lx-px).toFixed(1)}" cy="${(ly-py).toFixed(1)}" r="2.3" fill="${INK}"/>`; }
 /* where an arrow starts or ends: an atom (lone pair), a bond (its middle), or a point between two atoms (a bond about to form) */
 function apos(P,e,g,start,aim){ if(e.atom!=null){ if(start){ const q=lpSpot(P,g,e.atom,aim); return [q[0]+Math.cos(q[2])*5,q[1]+Math.sin(q[2])*5]; } return [P[e.atom][0],P[e.atom][1]]; } const [a,b]=e.bond; return [(P[a][0]+P[b][0])/2+(e.dx||0)*0.5,(P[a][1]+P[b][1])/2+(e.dy||0)*0.5]; }
 RX.render=function(g,P,o={}){ let s=""; const op=o.op||{}, bcol=o.bcol||{};
@@ -30506,7 +28646,8 @@ RX.render=function(g,P,o={}){ let s=""; const op=o.op||{}, bcol=o.bcol||{};
   (o.extra||[]).forEach(e=>{ s+=bline(P[e.a][0],P[e.a][1],P[e.b][0],P[e.b][1],e.o||1,gapOf(RX.at(g,e.a)),gapOf(RX.at(g,e.b)),e.col||GREEN,2.4,e.op==null?1:e.op,e.dash); });
   g.atoms.forEach(a=>{ if(!P[a.id]) return; s+=atomSVG(a,P[a.id][0],P[a.id][1],1,o.hl&&o.hl[a.id]); });
   const aimOf={}; (o.arrows||[]).forEach(r=>{ if(r.from.atom!=null) aimOf[r.from.atom]=apos(P,r.to,g,false); });
-  (o.lp||[]).forEach(id=>{ if(!P[id]) return; const [lx,ly,la]=lpSpot(P,g,id,aimOf[id]); const px=-Math.sin(la)*3.5, py=Math.cos(la)*3.5; s+=`<circle cx="${(lx+px).toFixed(1)}" cy="${(ly+py).toFixed(1)}" r="2.3" fill="${INK}"/><circle cx="${(lx-px).toFixed(1)}" cy="${(ly-py).toFixed(1)}" r="2.3" fill="${INK}"/>`; });
+  if(o.allLP){ const G=o.lpG||g; g.atoms.forEach(a=>{ if(!P[a.id]) return; const n=RX.lpCount(G,a.id); if(n) lpSpots(P,G,g,a.id,n,aimOf[a.id]).forEach(q=>{ s+=lpDots(q[0],q[1],q[2]); }); }); }
+  else (o.lp||[]).forEach(id=>{ if(!P[id]) return; const [lx,ly,la]=lpSpot(P,g,id,aimOf[id]); s+=lpDots(lx,ly,la); });
   (o.plus||[]).forEach(px=>{ s+=`<text x="${px.toFixed(1)}" y="${(o.cy||0)+7}" text-anchor="middle" font-family="Inter,Arial" font-weight="700" font-size="22" fill="${GRAY}">+</text>`; });
   (o.arrows||[]).forEach(r=>{ const ends=new Set([r.from.atom,r.to.atom,...(r.from.bond||[]),...(r.to.bond||[])].filter(v=>v!=null)); const obst=g.atoms.filter(a=>P[a.id]&&!ends.has(a.id)).map(a=>P[a.id]); const segs=[]; g.bonds.forEach(b=>{ if(!P[b.a]||!P[b.b]) return; if(r.from.bond&&r.from.bond.includes(b.a)&&r.from.bond.includes(b.b)) return; for(let q=0.2;q<0.85;q+=0.15) segs.push([P[b.a][0]+(P[b.b][0]-P[b.a][0])*q,P[b.a][1]+(P[b.b][1]-P[b.a][1])*q]); });
     const shortArr=!!(r.from.bond&&r.to.atom!=null&&r.from.bond.includes(r.to.atom)); s+=arrowSVG(apos(P,r.from,g,true,r.from.atom!=null?aimOf[r.from.atom]:null),apos(P,r.to,g,false),obst,r.to.atom!=null,segs,shortArr); });
@@ -30522,13 +28663,14 @@ RX.Player=function(host,rx,o={}){ const st=rx.states; let k=0, t=1, playing=fals
   for(let i=1;i<lays.length;i++){ const g=st[i].g, prev=lays[i-1].pos, P=lays[i].pos; g.atoms.filter(a=>a.el!=="H").forEach(a=>{ const hs=RX.Hs(g,a.id).filter(h=>prev[h]); if(hs.length<2) return; const slots=hs.map(h=>P[h]); const left=hs.slice(); const assign={};
       slots.forEach(()=>{}); for(const sl of slots){ let bi=0, bd=1e9; left.forEach((h,j)=>{ const d=Math.hypot(prev[h][0]-sl[0],prev[h][1]-sl[1]); if(d<bd){ bd=d; bi=j; } }); assign[left[bi]]=sl; left.splice(bi,1); } Object.assign(P,assign); }); }
   host.innerHTML=`<div class="rx-stage"><svg viewBox="0 0 ${W} ${H0}" width="${W}" style="max-width:100%;height:auto;display:block" role="img" aria-label="Animated reaction"></svg></div>
-   <div class="rx-ctl" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><button type="button" class="btn sm" data-r="play">▶ Play</button><button type="button" class="btn ghost sm" data-r="back">◀ Step back</button><button type="button" class="btn ghost sm" data-r="fwd">Step ▶</button><span class="rx-steps" data-r="dots"></span><span class="rx-speed" role="group" aria-label="Animation speed">Speed: ${["Slow","Medium","Fast"].map(x=>`<button type="button" class="btn ghost sm" data-sp="${x}" aria-pressed="${x===RX.speed}">${x}</button>`).join("")}</span></div>
-   <div class="rx-note" data-r="note" style="margin-top:6px"></div>`;
+   <div class="rx-ctl"><button type="button" class="btn sm" data-r="play">▶ Play</button><button type="button" class="btn ghost sm" data-r="back" aria-label="Previous step">◀ Back</button><button type="button" class="btn ghost sm" data-r="fwd">Next step ▶</button><button type="button" class="btn ghost sm" data-r="reset">↺ Start over</button>
+     <span class="rx-speed" role="group" aria-label="Animation speed">Speed: ${["Slow","Medium","Fast"].map(x=>`<button type="button" class="btn ghost sm" data-sp="${x}" aria-pressed="${x===RX.speed}">${x}</button>`).join("")}</span></div>
+   <div class="rx-where" data-r="where"></div><ol class="rx-steplist" data-r="dots"></ol>`;
   const svg=host.querySelector("svg"), $=q=>host.querySelector(`[data-r="${q}"]`);
   const key=(a,b)=>a<b?a+"_"+b:b+"_"+a;
   const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
   function frame(){ const s0=st[k], L0=lays[k];
-    if(t>=1||k>=st.length-1&&t>=1){ const s=st[k]; svg.innerHTML=`<rect width="${W}" height="${H0}" fill="#fff"/>`+RX.render(s.g,L0.pos,{plus:L0.plus,cy:L0.cy,arrows:o.noArrows?[]:(s.arrows||[]),lp:s.lp,hl:s.hl}); return; }
+    if(t>=1||k>=st.length-1&&t>=1){ const s=st[k]; svg.innerHTML=`<rect width="${W}" height="${H0}" fill="#fff"/>`+RX.render(s.g,L0.pos,{plus:L0.plus,cy:L0.cy,arrows:o.noArrows?[]:(s.arrows||[]),lp:s.lp,hl:s.hl,allLP:!o.noArrows}); return; }
     const s1=st[k+1], L1=lays[k+1], e=ease(Math.min(1,Math.max(0,(t-0.3)/0.6)));
     const P={}; s0.g.atoms.forEach(a=>{ const p0=L0.pos[a.id], p1=L1.pos[a.id]||p0; P[a.id]=[p0[0]+(p1[0]-p0[0])*e,p0[1]+(p1[1]-p0[1])*e]; });
     const b0=new Map(s0.g.bonds.map(b=>[key(b.a,b.b),b])), b1=new Map(s1.g.bonds.map(b=>[key(b.a,b.b),b]));
@@ -30536,17 +28678,23 @@ RX.Player=function(host,rx,o={}){ const st=rx.states; let k=0, t=1, playing=fals
     b0.forEach((b,kk)=>{ const n=b1.get(kk); if(!n){ g.bonds.push({...b}); op[kk]=t<0.3?1:Math.max(0,1-e*1.15); bcol[kk]=t<0.3&&Math.floor(t*14)%2?INK:RED; dash[kk]=t>=0.3; } else if(n.o!==b.o){ g.bonds.push({...b,o:e<0.5?b.o:n.o}); bcol[kk]=e<0.5?RED:GREEN; } else g.bonds.push({...b}); });
     b1.forEach((b,kk)=>{ if(!b0.has(kk)&&P[b.a]&&P[b.b]) extra.push({a:b.a,b:b.b,o:b.o,col:GREEN,op:Math.min(1,e*1.2),dash:e<0.6}); });
     const plus=e<0.5?L0.plus:L1.plus;
-    svg.innerHTML=`<rect width="${W}" height="${H0}" fill="#fff"/>`+RX.render(g,P,{op,bcol,dash,extra,plus,cy:L0.cy,arrows:t<0.3&&!o.noArrows?(s0.arrows||[]):[],lp:t<0.3?s0.lp:[]}); }
-  function dots(){ $("dots").innerHTML=st.map((s,i)=>`<button type="button" class="btn ghost sm" data-k="${i}" aria-current="${i===k&&t>=1}">${i===0?"Start":i===st.length-1?"Products":"Step "+i}</button>`).join(""); A.$$("[data-k]",$("dots")).forEach(b=>b.addEventListener("click",()=>{ stop(); k=+b.dataset.k; t=1; show(); })); }
-  function show(){ frame(); dots(); const s=st[k]; $("note").innerHTML=(t>=1? (k<st.length-1? (st[k+1].text||"") : (s.text||"")) : (st[k+1]&&st[k+1].text)||"") ; }
+    svg.innerHTML=`<rect width="${W}" height="${H0}" fill="#fff"/>`+RX.render(g,P,{op,bcol,dash,extra,plus,cy:L0.cy,arrows:t<0.3&&!o.noArrows?(s0.arrows||[]):[],lp:t<0.3?s0.lp:[],allLP:!o.noArrows,lpG:e<0.5?s0.g:s1.g}); }
+  const N=st.length-1;
+  /* the picture resting at state k shows the arrows of step k+1, so step k+1 is the one "up next" */
+  const actOf=()=>k>=N&&t>=1?N+1:k+1;
+  function dots(){ const L=$("dots"); if(!L.children.length){ L.innerHTML=st.slice(1).map((x,i)=>`<li data-k="${i+1}"><button type="button"><b>Step ${i+1}${N>1?" of "+N:""}.</b> ${(x.text||(i+1===N?"The products form.":"")).replace(/^Step \d+\s*\(([^)]*)\):\s*/,"($1) ")}</button></li>`).join(""); A.$$("li",L).forEach(li=>li.querySelector("button").addEventListener("click",()=>{ stop(); k=+li.dataset.k-1; t=1; show(); })); }
+    const act=actOf(); A.$$("li",L).forEach(li=>{ const i=+li.dataset.k; li.className=i===act?"now":i<act?"done":""; }); }
+  function show(){ frame(); dots(); const act=actOf();
+    $("where").innerHTML=act>N?`<b>Done:</b> these are the products. Press <b>Start over</b> to watch again.`:t<1?`<b>Step ${act} of ${N}</b> is playing.`:k===0?`<b>Start:</b> the reactants${o.noArrows?"":", with curved arrows showing step 1"}. Press <b>Play</b> to watch every step, or <b>Next step</b> to go one step at a time.`:`<b>Step ${act} of ${N} is next.</b>${o.noArrows?"":" The curved arrows show what will happen."} Press <b>Next step</b>.`; }
   function tick(now){ if(!host.isConnected) return; const dt=last?Math.min(.05,(now-last)/1000):0; last=now;
     if(playing&&hold>0){ hold-=dt; if(hold<=0){ hold=0; t=0; show(); } }
-    else if(playing){ t+=dt/(o.dur||RX.SPEEDS[RX.speed]); if(t>=1){ t=1; if(k<st.length-1){ k++; if(k>=st.length-1){ playing=false; $("play").textContent="▶ Replay"; } else { hold=Math.max(1.2,RX.SPEEDS[RX.speed]*0.25); } } show(); } frame(); if(Math.floor(now/250)!==Math.floor((now-dt*1000)/250)) show(); } raf=requestAnimationFrame(tick); }
+    else if(playing){ t+=dt/(o.dur||RX.SPEEDS[RX.speed]); if(t>=1){ t=1; if(k<st.length-1){ k++; if(k>=st.length-1){ playing=false; $("play").textContent="▶ Play again"; } else { hold=Math.max(1.2,RX.SPEEDS[RX.speed]*0.25); } } show(); } frame(); if(Math.floor(now/250)!==Math.floor((now-dt*1000)/250)) show(); } raf=requestAnimationFrame(tick); }
   A.$$("[data-sp]",host).forEach(b=>b.addEventListener("click",()=>{ RX.speed=b.dataset.sp; try{ localStorage.setItem("orgSpeed",RX.speed); }catch(e){} A.$$("[data-sp]",host).forEach(q=>q.setAttribute("aria-pressed",String(q===b))); }));
-  function stop(){ playing=false; hold=0; $("play").textContent=k>=st.length-1?"▶ Replay":"▶ Play"; }
+  function stop(){ playing=false; hold=0; $("play").textContent=k>=st.length-1?"▶ Play again":"▶ Play"; }
   $("play").addEventListener("click",()=>{ if(playing){ stop(); return; } if(k>=st.length-1){ k=0; } t=0; hold=0; playing=true; $("play").textContent="❚❚ Pause"; });
   $("fwd").addEventListener("click",()=>{ stop(); if(k<st.length-1){ t=0; hold=0; playing=true; const kk=k; const w=setInterval(()=>{ if(k>kk||!playing){ clearInterval(w); playing=false; t=1; show(); } },60); } });
   $("back").addEventListener("click",()=>{ stop(); if(k>0) k--; t=1; show(); });
+  $("reset").addEventListener("click",()=>{ stop(); k=0; t=1; show(); });
   show(); raf=requestAnimationFrame(tick);
   return {stop}; };
 
@@ -31323,7 +29471,19 @@ O.figRow=function(list,o={}){ return `<div class="og-figrow">${list.map(([s,cap,
 O.fgRow=function(list,o={}){ return O.figRow(list.map(it=>{ const [s,how]=Array.isArray(it)?it:[it]; const m=O.from(s);
     if(o.mode==="formula") return [s,`${O.condensed(m)}<br><span style="color:#5f6b72">${O.formula(m)}</span>`,how||"struct"];
     const drop=["alcohol","halide","amine","ether"]; const G=O.groups(m); const bx=G.map(x=>({atoms:x.atoms.filter(a=>a!=null&&!(drop.includes(x.t)&&m.atoms[a].el==="C"))})).filter(b=>b.atoms.length);
-    return [s,O.name(m),how||"struct",(how||"struct")==="struct"?{boxes:bx}:{}]; }),{L:o.L||36}); };
+    const CLS={halide:"halide",alcohol:"alcohol",ether:"ether",aldehyde:"aldehyde",ald:"aldehyde",ketone:"ketone",acid:"organic acid",ester:"ester",amine:"amine",amide:"amide"};
+    const cl=o.cls&&G.length?CLS[G[0].t]||G[0].t:"";
+    return [s,O.name(m)+(cl?`<br><span style="color:#5f6b72;font-weight:500">${cl}</span>`:""),how||"struct",(how||"struct")==="struct"?{boxes:bx}:{}]; }),{L:o.L||36}); };
+/* Dec 25: reaction equations drawn with structural formulas.
+   parts: "SMILES" | [SMILES,{box:[atom indexes],how:"skel",cap:"caption",col:"#hex"}] | "=text" (formula as text) | "+" | ">conditions" (arrow) */
+O.rxFig=function(parts,o={}){ const L=o.L||44;
+  const cell=x=>{ if(x==="+") return `<span class="rxf-op">+</span>`;
+    if(typeof x==="string"&&x[0]===">") return `<span class="rxf-arrow"><small>${x.slice(1)}</small><svg width="74" height="16" viewBox="0 0 74 16"><path d="M2 8 H66" stroke="#1B2328" stroke-width="2.2"/><path d="M62 3 L71 8 L62 13 Z" fill="#1B2328"/></svg></span>`;
+    if(typeof x==="string"&&x[0]==="=") return `<span class="rxf-t">${x.slice(1)}</span>`;
+    const [sm,op]=Array.isArray(x)?x:[x,{}]; const m=O.from(sm); const how=op.how||"struct";
+    const bl=op.box?(Array.isArray(op.box[0])?op.box:[op.box]):[]; const bx=bl.length?{boxes:bl.map(a=>({atoms:a,col:op.col}))}:{};
+    return `<figure class="rxf-m">${pic(m,how,Object.assign({L,fs:15},bx))}<figcaption>${op.cap===undefined?O.name(m):op.cap}</figcaption></figure>`; };
+  return `<div class="rxf-wrap"><div class="rxf">${parts.map(cell).join("")}</div>${o.note?`<p class="rxf-note">${o.note}</p>`:""}</div>`; };
 /* simple horizontal bar chart (handles negative values). items: [[label, value, color]] */
 O.barChart=function(items,o={}){ const W=620, rowH=34, t=30, b=40, l=150, r=60, H=t+b+items.length*rowH; const vals=items.map(x=>x[1]);
   const lo=Math.min(0,o.min??Math.min(...vals)), hi=Math.max(0,o.max??Math.max(...vals)); const X=v=>l+(v-lo)/(hi-lo)*(W-l-r);
@@ -31952,85 +30112,10 @@ BM.Wells=function(host){ let pick=["Cl2","N2"]; const keys=Object.keys(BM.MOLS);
    S.PctEmpGame: the Round / Multiply choice was judged from the student's own (possibly wrong) ratios and then locked,
    so a student who rounded 1.88 mol to 2 was told to round, could not switch, and FeO2 was accepted. Now Steps 1-3
    must be right before the choice, the choice is judged from the true ratios, and editing Steps 1-3 reopens it. */
-(function(){ const A=window.AS, S=A&&A.U6; if(!S||!S.PctEmpGame) return; const B=A.U4, R=A.U5;
+(function(){ const A=window.AS, S=A&&A.U6; if(!S) return; const B=A.U4, R=A.U5;
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const ECOL=e=>(B&&B.ATC&&B.ATC[e])||(R&&R.col?R.col(e):"#9aa7ad");
-S.PctEmpGame=function(host){ let done=0, cur=null, yn=null, k3=0;
-  const g=A.Game(host,{how:"Work through the steps in order; each box opens when the one before it is filled in. Assume a 100 g sample, so each percent becomes grams. Convert each mass to moles and divide every mole value by the smallest one. Then decide: if every ratio is close to a whole number, round; if not, multiply every ratio by the same small number first.",scoreText:()=>`Solved: ${done}`});
-  g.button("Check",()=>check()); g.button("New compound",()=>next(),"ghost");
-  g.stage.innerHTML=`<div class="qp"><small>Determine the empirical formula</small><div class="qp-t" data-r="q"></div></div><div class="s6-pic" data-r="bar"></div><div data-r="t" style="margin-top:10px"></div>`;
-  const $=r=>g.stage.querySelector(`[data-r="${r}"]`);
-  const el=key=>$("t").querySelector(`[data-k="${key}"]`);
-  const v=key=>{ const e=el(key); return e?e.value.trim():""; };
-  const nv=key=>{ const p=A.parseTyped(v(key)); return p?p.v:null; };
-  const cfI=(top,bot)=>`<span class="cf"><span class="pr pl">(</span><span class="fr"><span>${top}</span><span>${bot}</span></span><span class="pr pR">)</span></span>`;
-  let k=0; const bx=(key,w=78)=>`<span class="calc-n">${++k}</span><input class="inp id-bx" data-k="${key}" data-sup="1" style="width:${w}px" inputmode="decimal" autocomplete="off" aria-label="box ${k}">`;
-  const els=()=>cur.map(x=>x[0]);
-  /* the true ratios (from the student's own mole values when they are valid) */
-  function ratios(){ const E=els(), m=E.map(e=>cur.find(x=>x[0]===e)[1]/S.am(e)), mn=Math.min(...m); return Object.fromEntries(E.map((e,i)=>[e,m[i]/mn])); }
-  const near=x=>Math.abs(x-Math.round(x))<=.1;
-  function bestMult(rat){ for(const m of [2,3,4,5,6]) if(Object.values(rat).every(x=>Math.abs(x*m-Math.round(x*m))<=.1*m)) return m; return 2; }
-  let lockAt="";
-  const snap=()=>A.$$("input",$("t")).filter(i=>!$("s4").contains(i)).map(i=>i.value).join("|");
-  function reopen(){ yn=null; $("s4").innerHTML=""; A.$$('[data-r="yn"] button',$("t")).forEach(b=>b.classList.remove("right","wrong")); k=k3; }
-  /* Steps 1-3 must be right before the Round / Multiply choice (same tests as Check) */
-  function upTo3(){ const E=els(), mol={}, M=(key,ok)=>A.markBox(el(key),ok), say=(key,msg)=>{ M(key,false); g.msg("Fix this before you choose. "+msg,"warn"); return false; };
-    for(const [e,p] of cur){ if(!M("g"+e,S.chk(v("g"+e),p,{tol:.001,minSf:1})===true)) return say("g"+e,`Step 1: ${p}% of 100 g = ${p} g of ${e}.`); }
-    for(const [e] of cur){ const am=nv("a"+e); if(!M("a"+e,am!=null&&(Math.abs(am-S.am(e))<=.006||am===Math.round(S.am(e))))) return say("a"+e,`Step 2: the bottom of the conversion factor is the atomic mass of ${e}: ${S.am(e).toFixed(2)} g (or ${Math.round(S.am(e))} g rounded).`);
-      const want=nv("g"+e)/am, r=S.chk(v("m"+e),want,{tol:.03}); if(!M("m"+e,r===true)) return say("m"+e,typeof r==="string"?`Step 2, ${e}: ${r}`:`Step 2: ${v("g"+e)} g ÷ ${am} g/mol = ?`); mol[e]=nv("m"+e); }
-    const mn=Math.min(...E.map(e=>mol[e])); if(!M("min",S.chk(v("min"),mn,{tol:.001,minSf:1})===true)) return say("min","Step 3: the smallest number of moles is the smallest value you found in Step 2.");
-    for(const e of E){ const want=mol[e]/mn, got=nv("r"+e); if(!M("r"+e,got!=null&&Math.abs(got-want)<=Math.max(.06,want*.03))) return say("r"+e,`Step 3: keep two decimal places and do not round yet. ${v("m"+e)} ÷ ${v("min")} = ?`); }
-    return true; }
-  function next(){ g.fresh(); g.msg(""); let c; do{ c=pick(S.PCT2EMP); } while(c===cur); cur=c; yn=null; k=0;
-    const nm=e=>A.bySym[e.toLowerCase()].name.toLowerCase();
-    $("q").innerHTML=`A compound is ${c.map(([e,p])=>`${p.toFixed(1)}% ${nm(e)}`).join(" and ").replace(/ and (?=.* and )/,", ")} by mass.`;
-    $("bar").innerHTML=S.pie(c.map(([e,p])=>({k:e,v:p,col:ECOL(e),lab:`${e}: ${p} g (${p}%)`})),{tot:100,title:"Assume a 100 g sample:",aria:"A 100 gram sample split by mass"});
-    const E=els();
-    const s1=E.map(e=>`<tr><td><b>${e}</b></td><td>${c.find(x=>x[0]===e)[1].toFixed(1)}%</td><td class="op">of 100 g =</td><td>${bx("g"+e,76)} g</td></tr>`).join("");
-    const s2=E.map(e=>`<div class="mth lr-eq s6-da s6-one">${`<span class="s6-dg" data-dg="${e}">? g</span>`}&nbsp;${S.u("g",e)} × ${cfI(`1 ${S.u("mol",e)}`,`${bx("a"+e,76)} ${S.u("g",e)}`)} = ${bx("m"+e,92)} ${S.u("mol",e)}</div>`).join("");
-    const s3=`<div class="id-eq"><span>Smallest number of moles:</span>${bx("min",92)}<span>mol</span></div><div class="tbl-wrap"><table class="nt calc-t s6-ops"><tr><th></th>${E.map(e=>`<th>${e}</th>`).join("")}</tr><tr><td>Moles</td>${E.map(e=>`<td data-mv="${e}">?</td>`).join("")}</tr><tr class="calc-op"><td>Divide</td>${E.map(()=>`<td><span class="opsym">÷</span> <b data-op="min">?</b></td>`).join("")}</tr><tr class="calc-res"><td>= Mole ratio</td>${E.map(e=>`<td>${bx("r"+e,70)}</td>`).join("")}</tr></table></div>`;
-    k3=k;
-    $("t").innerHTML=`<div class="s6-sh">Step 1: Assume 100 g. Each percent becomes grams.</div><div class="tbl-wrap"><table class="nt calc-t"><tr><th>Element</th><th>Percent</th><th></th><th>Mass</th></tr>${s1}</table></div>
-      <div class="s6-sh">Step 2: Convert each mass to moles (dimensional analysis).</div>${s2}
-      <div class="s6-sh">Step 3: Divide every mole value by the smallest one.</div>${s3}
-      <div class="s6-sh">Step 4: Is every mole ratio close to a whole number (within about 0.1)?</div>
-      <div class="qc-o" data-r="yn" style="justify-content:center"><button type="button" data-v="y">Yes: round each ratio</button><button type="button" data-v="n">No: multiply first</button></div>
-      <div data-r="s4"></div>`;
-    A.$$("input",$("t")).forEach(i=>i.addEventListener("input",live));
-    A.$$('[data-r="yn"] button',$("t")).forEach(b=>b.addEventListener("click",()=>choose(b.dataset.v,b)));
-    B.orderBoxes($("t")); live(); }
-  function live(){ const E=els(); if(yn!==null&&snap()!==lockAt) reopen(); E.forEach(e=>{ const q=s=>$("t").querySelector(s); const gv=v("g"+e); q(`[data-dg="${e}"]`).textContent=gv?gv:"? g"; q(`[data-mv="${e}"]`).textContent=v("m"+e)||"?"; A.$$(`[data-rv="${e}"]`,$("t")).forEach(c=>c.textContent=v("r"+e)||"?"); A.$$(`[data-pv="${e}"]`,$("t")).forEach(c=>c.textContent=v("p"+e)||"?"); });
-    A.$$("[data-op]",$("t")).forEach(b=>b.textContent=v(b.dataset.op)||"?");
-    const ready=E.every(e=>v("r"+e)!==""); if(yn===null) A.$$('[data-r="yn"] button',$("t")).forEach(b=>b.disabled=!ready); }
-  function choose(w,btn){ g.msg(""); if(!upTo3()) return; const rat=ratios(), allNear=Object.values(rat).every(near), right=allNear?"y":"n";
-    A.$$('[data-r="yn"] button',$("t")).forEach(b=>b.classList.remove("right","wrong"));
-    if(w!==right){ btn.classList.add("wrong"); const odd=Object.entries(rat).find(([,x])=>!near(x)); return g.msg(w==="y"?`Look again: ${odd[0]}’s ratio is ${v("r"+odd[0])}, which is not within 0.1 of a whole number. Rounding it now would change the formula, so multiply first.`:"Look again: every ratio is within about 0.1 of a whole number, so you can round them.","warn"); }
-    btn.classList.add("right"); A.$$('[data-r="yn"] button',$("t")).forEach(b=>b.disabled=true); yn=w; g.msg(""); lockAt=snap();
-    const E=els(); k=k3;
-    const head=`<tr><th></th>${E.map(e=>`<th>${e}</th>`).join("")}</tr><tr><td>Mole ratio</td>${E.map(e=>`<td data-rv="${e}">?</td>`).join("")}</tr>`;
-    let h;
-    if(w==="y") h=`<div class="s6-sh">Step 5: Round each ratio to the nearest whole number. These are the subscripts.</div><div class="tbl-wrap"><table class="nt calc-t s6-ops">${head}<tr class="calc-res"><td>Round → subscript</td>${E.map(e=>`<td>${bx("s"+e,54)}</td>`).join("")}</tr></table></div>`;
-    else h=`<div class="s6-sh">Step 5: Multiply every ratio by the same small whole number (about .5 → × 2; about .33 or .67 → × 3; about .25 or .75 → × 4). Then round.</div><div class="id-eq"><span>Multiply every ratio by</span>${bx("mult",54)}</div><div class="tbl-wrap"><table class="nt calc-t s6-ops">${head}<tr class="calc-op"><td>Multiply</td>${E.map(()=>`<td><span class="opsym">×</span> <b data-op="mult">?</b></td>`).join("")}</tr><tr class="calc-res"><td>= Product</td>${E.map(e=>`<td>${bx("p"+e,64)}</td>`).join("")}</tr><tr class="calc-res"><td>Round → subscript</td>${E.map(e=>`<td>${bx("s"+e,54)}</td>`).join("")}</tr></table></div>`;
-    h+=`<div class="s6-sh">Step 6: Write the empirical formula.</div><div class="id-eq"><span>Empirical formula:</span>${bx("f",140)}</div>`;
-    $("s4").innerHTML=h; A.$$("input",$("s4")).forEach(i=>i.addEventListener("input",live));
-    el("f").addEventListener("input",()=>B.autoSub&&B.autoSub(el("f"))); B.orderBoxes($("s4")); live(); const first=$("s4").querySelector("input"); if(first) first.focus(); }
-  function check(){ const E=els(), mol={}, M=(key,ok)=>A.markBox(el(key),ok), fail=(key,msg,c="bad")=>{ M(key,false); g.lose(); g.msg(msg,c); };
-    for(const [e,p] of cur){ if(!M("g"+e,S.chk(v("g"+e),p,{tol:.001,minSf:1})===true)) return fail("g"+e,`Step 1: assume 100 g, so ${p}% of 100 g = ${p} g of ${e}.`); }
-    for(const [e] of cur){ const am=nv("a"+e); if(!M("a"+e,am!=null&&(Math.abs(am-S.am(e))<=.006||am===Math.round(S.am(e))))) return fail("a"+e,`Step 2: the bottom of the conversion factor is the atomic mass of ${e}: ${S.am(e).toFixed(2)} g (or ${Math.round(S.am(e))} g rounded).`);
-      const want=nv("g"+e)/am, r=S.chk(v("m"+e),want,{tol:.03}); if(!M("m"+e,r===true)) return fail("m"+e,typeof r==="string"?`Step 2, ${e}: ${r}`:`Step 2: ${v("g"+e)} g ÷ ${am} g/mol = ?`); mol[e]=nv("m"+e); }
-    const mn=Math.min(...E.map(e=>mol[e])); if(!M("min",S.chk(v("min"),mn,{tol:.001,minSf:1})===true)) return fail("min","Step 3: the smallest number of moles is the smallest value you found in Step 2.");
-    const rat={}; for(const e of E){ const want=mol[e]/mn, got=nv("r"+e); if(!M("r"+e,got!=null&&Math.abs(got-want)<=Math.max(.06,want*.03))) return fail("r"+e,`Step 3: ${v("m"+e)} ÷ ${v("min")} = ?`); rat[e]=got; }
-    if(yn===null){ g.lose(); return g.msg("Step 4: are all the mole ratios close to whole numbers? Choose Yes or No.","bad"); }
-    if(yn!==(Object.values(ratios()).every(near)?"y":"n")){ reopen(); live(); g.lose(); return g.msg("Step 4: look at the mole ratios again and choose Yes or No.","bad"); }
-    let mult=1;
-    if(yn==="n"){ mult=bestMult(ratios()); const um=nv("mult");
-      if(!M("mult",um===mult)) return fail("mult",um!=null&&um>mult&&Object.values(rat).every(x=>Math.abs(x*um-Math.round(x*um))<=.1*um)?`Step 5: × ${um} works, but a smaller number (× ${mult}) also makes every ratio whole. Use the smallest.`:`Step 5: ${Object.values(rat).find(x=>!near(x))} is not close to a whole number. Try × 2, × 3 or × 4 until every product is close to a whole number.`);
-      for(const e of E){ const want=rat[e]*mult, got=nv("p"+e); if(!M("p"+e,got!=null&&Math.abs(got-want)<=Math.max(.06,want*.03))) return fail("p"+e,`Step 5: ${rat[e]} × ${mult} = ?`); } }
-    for(const e of E){ const base=yn==="n"?nv("p"+e):rat[e]; if(!M("s"+e,+v("s"+e)===Math.round(base))) return fail("s"+e,`Step 5: ${+base.toFixed(2)} rounds to ${Math.round(base)}.`); }
-    const f=E.map(e=>e+(Math.round(yn==="n"?nv("p"+e):rat[e])>1?Math.round(yn==="n"?nv("p"+e):rat[e]):"")).join("");
-    if(!M("f",B.normF(v("f"))===f)) return fail("f","Step 6: write each symbol with its subscript, in the same order (leave off subscripts of 1).");
-    done++; g.win(); g.paint(); g.msg(`✔ The empirical formula is ${S.f(f)}.`,"good"); }
-  next(); };
+/* S.PctEmpGame: old version removed (p25) */
 
 })();
 
@@ -32123,8 +30208,13 @@ S.PctEmpGame=function(host){ let done=0, cur=null, yn=null, k3=0;
   C.val=raw=>{ const p=A.parseTyped(clean(raw)); return p&&isFinite(p.v)?p.v:null; };
   C.sfRange=sfRange;
   const plural=n=>`${n} significant figure${n>1?"s":""}`;
+  /* Dec 25 (coordinator's call for Forrest): a sign or power-of-10 slip is a MISS, not a neutral prompt. check() returns false for it,
+     and the game's next "bad" message is led by the slip's hint (A.Game wrapper below). Rounding prompts stay neutral. */
+  const SLIP=/^(Check the sign|That’s off by a power of 10)/; let slip=null, slipQ=false;
+  C.isSlip=r=>typeof r==="string"&&SLIP.test(r);
   C.check=(raw,want,o={})=>{
-    const r=check0(raw,want,o); if(typeof r==="string") note(raw); return r; };
+    const r=check0(raw,want,o); if(C.isSlip(r)){ slip=r; if(!slipQ){ slipQ=true; Promise.resolve().then(()=>{ slip=null; slipQ=false; }); } return false; } if(typeof r==="string") note(raw); return r; };
+  C.lastSlip=()=>slip;
   function check0(raw,want,o){
     const s=clean(raw); if(!s) return false;
     const p=A.parseTyped(s); if(!p||!isFinite(p.v)) return "Type your answer as a number.";
@@ -32159,7 +30249,7 @@ S.PctEmpGame=function(host){ let done=0, cur=null, yn=null, k3=0;
   A.lenient=(str,exact,o={})=>{ const s=clean(str); if(!s) return "Type your answer as a number.";
     const oo={sf:o.sf, dp:o.dp, testSf:o.testSf, minSf:o.minSf};
     if(o.dp!=null&&o.sf==null){ const w0=Math.abs(Array.isArray(exact)?exact[0]:exact); oo.abs=Math.max(1.01*Math.pow(10,-o.dp), w0*.005); }  /* decimal-place answers: about one unit in the last place (temperatures pass abs .16 for 273 vs 273.15) */
-    if(o.tol!=null) oo.tol=o.tol; if(o.abs!=null) oo.abs=o.abs;
+    if(o.tol!=null) oo.tol=o.tol; if(o.abs!=null) oo.abs=o.abs; if(o.early) oo.early=o.early;
     return C.check(s,exact,oo); };
   A.lenient._old=L0;
   A.lenAny=(str,vals,o={})=>A.lenient(str,vals,o);
@@ -32170,7 +30260,7 @@ S.PctEmpGame=function(host){ let done=0, cur=null, yn=null, k3=0;
   if(A.numCheck){ const N0=A.numCheck;
     A.numCheck=(str,want,o={})=>{ const s=clean(str); if(!s) return "Type a number.";
       const oo={minSf:o.sf??3, tol:o.tol??.02}; if(o.abs){ oo.abs=o.tol??.02; delete oo.tol; }
-      if(o.final) oo.sf=o.sf;
+      if(o.final) oo.sf=o.sf; if(o.early) oo.early=o.early;
       const r=C.check(s,want,oo); return r; };
     A.numCheck._old=N0; }
 
@@ -32188,6 +30278,14 @@ S.PctEmpGame=function(host){ let done=0, cur=null, yn=null, k3=0;
         out.push(...C.paths([()=>g.n?(g.n[1]==="g"?g.n[0]/mm:g.n[0]):1, v=>u==="V"||u==="P"?v[0]*r*TT:P*V, v=>u==="V"?v[1]/P:u==="P"?v[1]/V:u==="n"?v[1]/(r*TT):v[1]/(v[0]*r)],[null,2])); } return out; }catch(e){ return []; } };
   C.earlyHeat=P=>{ try{ const v=P.vals; if(P.eq!=="c") return []; const dT=Math.abs(v.t2[0]-v.t1[0]);
       return P.unk==="q"? C.paths([()=>v.m[0]*v.c[0], x=>x[0]*dT],[null,2]) : C.paths([()=>v.c[0]*dT, x=>v.q[0]/x[0]],[null,2]); }catch(e){ return []; } };
+  /* Dec 25: conversion chains (start × tops ÷ bottoms), one rounding after each factor */
+  C.earlyChain=(start,tops,bots)=>{ try{ const st=[]; tops.forEach((t,i)=>st.push(v=>(i?v[v.length-1]:start)*t/bots[i])); return C.paths(st); }catch(e){ return []; } };
+  /* Dec 25: moles of gas collected over water, n = PV/RT. Rounding PV or PV/R counts (early); 273 or 273.15 and R = 8.31 or 8.314 count.
+     An answer made with the total pressure (forgot to subtract water's vapor pressure, 2-4% off) is wrong when it is closer to that than to the right answer. */
+  C.gasN=(raw,n,Pa,Ph,Tk)=>{ const VL=n*8.314*Tk/Ph, mk=P=>{ const o=[]; for(const R of [8.314,8.31]) for(const T of [Tk,Tk+.15]) o.push(...C.paths([()=>P*VL, v=>v[0]/R, v=>v[1]/T],[null,4,3]), ...C.paths([()=>R*T, v=>P*VL/v[0]],[null,4,3])); return o; };
+    const two=[]; for(const R of [8.314,8.31]) for(const T of [Tk,Tk+.15]) two.push(...C.paths([()=>Ph*VL, v=>v[0]/R, v=>v[1]/T],[null,3,2]));
+    const early=mk(Ph).concat(two), wrong=mk(Pa), r=A.numCheck(raw,n,{tol:.02,sf:3,early}); if(r!==true) return r; const p=A.parseTyped(raw); if(!p) return r;
+    const near=(a,l)=>l.some(e=>Math.abs(a-e)<=Math.abs(e)*.003); return near(p.v,wrong)&&!near(p.v,early)? false : true; };
   /* problem generators: skip number sets where a common mistake lands within 9% of the right answer (early-rounding answers reach about 8%) */
   const far=(ans,bad)=>bad.every(b=>!isFinite(b)||Math.abs(b/ans-1)>.09);
   if(G&&G.gasProblem){ const g0=G.gasProblem; G.gasProblem=function(){ let Pb; for(let t=0;t<60;t++){ Pb=g0.apply(this,arguments); try{
@@ -32204,7 +30302,8 @@ S.PctEmpGame=function(host){ let done=0, cur=null, yn=null, k3=0;
   const MB=A.markBox;
   A.markBox=(el,ok)=>{ if(!ok&&el&&C.isPrompted(el)){ el.classList.remove("ok","no"); return ok; } if(!ok&&el){ wrongOther=true; flush(); } return MB(el,ok); };
   const G0=A.Game;
-  A.Game=function(){ const st=G0.apply(this,arguments); if(st&&st.lose){ const l=st.lose; st.lose=()=>{ if(prompted.length&&!wrongOther) return; l(); }; } return st; };
+  A.Game=function(){ const st=G0.apply(this,arguments); if(st&&st.lose){ const l=st.lose; st.lose=()=>{ if(prompted.length&&!wrongOther) return; l(); }; }
+    if(st&&st.msg){ const m0=st.msg; st.msg=(html,cls)=>{ if(cls==="bad"&&slip&&typeof html==="string"&&!/sign|power of 10/i.test(html)) html=slip+" "+html; return m0(html,cls); }; } return st; };
   Object.assign(A.Game,G0);
 })();
 
@@ -32428,153 +30527,6 @@ L.thermometer=(x,o={})=>{ const min=o.min??-10, max=o.max??110, px=o.px||2.7, bo
   return card+`<g transform="translate(${f(tx)} ${f(ty)})">${it.g}</g>`; };
 })();
 
-/* chemfmt.js — one formatter for everything students type and everything shown back (Dec 25).
-   Standalone: no other files needed. Defines window.ChemFmt (and window.AS.FMT when the site's AS exists).
-
-   ChemFmt.format(text)  -> Unicode text for an input's value:  H2O -> H₂O, Ca2+ -> Ca²⁺, SO42- -> SO₄²⁻,
-                            6.02 x 10^23 -> 6.02 × 10²³, 10^-5 -> 10⁻⁵, 222/86Rn -> ²²²₈₆Rn, e- -> e⁻, -> -> →, cm3 -> cm³
-   ChemFmt.plain(text)   -> the same text in plain typing:  H2O, Ca2+, 6.02 x 10^23, 222/86Rn, ->   (format(plain(x)) == format(x))
-   ChemFmt.html(text)    -> safe, escaped HTML with <sub>/<sup>; with {fractions:true} also stacked fractions for
-                            calculation setups:  (25.0 g)/(18.02 g/mol)  ->  25.0 g over 18.02 g/mol.  Units like g/mol stay inline.
-   ChemFmt.attach(el, o) -> formats an <input>/<textarea> as the student types. Safe to call again on the same box.
-                            Keeps the cursor in place and fires a normal "input" event after a change.
-                            o.preview: an element (or true for one made under the box) that shows ChemFmt.html(value, {fractions:true}).
-   ChemFmt.attachAll(root, selector)  ->  attach to every matching box under root.
-   Boxes with data-nofmt (or class "nofmt") are never touched.
-   Only formula-shaped words change: every capital-letter group must be a real element symbol, and the word must
-   carry a digit or a charge. So "2 H2O" keeps its coefficient, "Oil A", "in 2024", "PM2.5", "Q2", "Fe(III)" stay as typed. */
-(function(){
-  const EL=("H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe "+
-    "Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr "+
-    "Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og").split(" ");
-  const Z={}; EL.forEach((s,i)=>Z[s]=i+1); Object.assign(Z,{e:-1,n:0,p:1,"β":-1,"α":2});
-  const SUB="₀₁₂₃₄₅₆₇₈₉", SUP="⁰¹²³⁴⁵⁶⁷⁸⁹";
-  const sub=d=>String(d).replace(/[0-9]/g,c=>SUB[c]).replace(/-/g,"₋").replace(/\+/g,"₊");
-  const sup=d=>String(d).replace(/[0-9]/g,c=>SUP[c]).replace(/[-−]/g,"⁻").replace(/\+/g,"⁺");
-  const SUPC="⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻", SUBC="₀₁₂₃₄₅₆₇₈₉₊₋";
-  const unS=c=>{ const i=SUPC.indexOf(c); return i<10?String(i):i===10?"+":"-"; };
-  const unB=c=>{ const i=SUBC.indexOf(c); return i<10?String(i):i===10?"+":"-"; };
-  const SKIP=/^(CC[0-9]?|SN[12]|E[12]|PS[1-4]|ESS[1-3]|ETS[1-2]|LS[1-4]|CO2e)$/;
-  const symsOK=f=>{ const m=f.match(/[A-Z][a-z]?/g); return !!m&&m.every(s=>Z[s]>0) && !/[a-z]{2}/.test(f.replace(/[A-Z][a-z]?/g,"")); };
-  /* boundary: start, or a character that is not a letter, digit or "." */
-  const B0="(^|[^A-Za-z0-9.])", B1="(?=$|[^A-Za-z0-9.]|\\.(?![0-9]))";
-  const FORM="((?:[A-Z][a-z]?[0-9]*|\\((?:[A-Z][a-z]?[0-9]*)+\\)[0-9]*|\\[(?:[A-Z][a-z]?[0-9]*|\\((?:[A-Z][a-z]?[0-9]*)+\\)[0-9]*)+\\][0-9]*)+)";
-  const reNuc=new RegExp(B0+"([0-9]{1,3})\\s?\\/\\s?(-?[0-9]{1,3})\\s?([A-Z][a-z]?|e|n|p|β|α)"+B1,"g");
-  const reFormula=new RegExp(B0+"([0-9]*)"+FORM+"(\\^?[0-9]*[+\\-−])?"+B1,"g");
-  const reElectron=new RegExp(B0+"([0-9]*)e[-−]"+B1,"g");
-
-  /* ---- plain typing -> Unicode ---- */
-  function format(text){
-    let t=plain(text);
-    t=t.replace(/<=>|<->/g,"⇌").replace(/-->|->/g,"→");
-    /* powers of ten: "6.02 x 10^23", "6.02x10-5", "x10^-5" */
-    t=t.replace(/([0-9.])\s*[xX*×]\s*10\s*\^\s*\(?([-−+]?[0-9]+)\)?/g,(m,a,e)=>`${a} × 10${sup(e)}`);
-    t=t.replace(/([0-9.])\s*[xX*×]\s*10([-−][0-9]+)(?![0-9.])/g,(m,a,e)=>`${a} × 10${sup(e)}`);
-    /* nuclear symbols: 222/86Rn, 4/2He, 0/-1e (the atomic number must match the symbol) */
-    t=t.replace(reNuc,(m,b,A,z,s)=>{ if(Z[s]===undefined||+z!==Z[s]||+A<Math.max(0,+z)) return m; return b+sup(A)+sub(z)+s; });
-    /* formulas and ions */
-    t=t.replace(reFormula,(m,b,coef,f,ch,off,all)=>{
-      if(!symsOK(f)) return m;
-      if(SKIP.test(f.replace(/[()]/g,""))) return m;
-      if(/[0-9]{4}|[A-Za-z)\]]0/.test(f)) return m;  /* no 4-digit subscripts, no subscript starting with 0 (CC0, doi numbers) */
-      const after=all.slice(off+m.length); if(/^[-–][0-9A-Za-z]/.test(after)&&!ch) return m;
-      if(b==="-"||b==="–"){ const bef=all.slice(0,off); if(/[A-Za-z0-9]$/.test(bef)) return m; }
-      if(!ch&&!/[0-9]/.test(f)) return m;
-      let body=f, charge="";
-      if(ch){ const cm=ch.replace("−","-").match(/^(\^?)([0-9]*)([+-])$/), caret=cm[1], d=cm[2], s=cm[3];
-        if(caret) charge=d+s;
-        else { /* digits typed straight before the sign: Ca2+ (charge), NH4+ (subscript 4, charge +), SO42- (sub 4, charge 2-) */
-          const lead=body.match(/[0-9]+$/); const single=/^[A-Z][a-z]?[0-9]*$/.test(body);
-          if(d) charge=d+s;
-          else if(lead&&(lead[0].length>=2||single)){ const ld=lead[0]; charge=ld.slice(-1)+s; body=body.slice(0,-1); }
-          else charge=s;
-          if(charge.length>1&&charge[0]==="1") charge=charge.slice(1); } }
-      body=body.replace(/([A-Za-z)\]])([0-9]+)/g,(x,a,dd)=>a+sub(dd));
-      return b+coef+body+(charge?sup(charge):""); });
-    t=t.replace(reElectron,(m,b,c)=>b+c+"e⁻");
-    /* gas-law variables: P1 V1 T1 P2 V2 T2 (and n1, n2) */
-    t=t.replace(new RegExp(B0+"([PVTn])([12])"+B1,"g"),(m,b,v,d)=>b+v+sub(d));
-    /* any other ^: x^2, 10^3, (aq)^2 ; a lone "^" being typed stays */
-    t=t.replace(/\^\s*\(([-−+]?[0-9.]+)\)/g,(m,e)=>sup(e)).replace(/\^([-−+]?[0-9]+[+-]?)/g,(m,e)=>sup(e));
-    /* units */
-    t=t.replace(/\b(c|d|k)?m3\b/g,(m,p)=>(p||"")+"m³").replace(/\b(c|d|k)?m2\b/g,(m,p)=>(p||"")+"m²");
-    return t; }
-
-  /* ---- Unicode -> plain typing ---- */
-  function plain(text){
-    let t=String(text==null?"":text);
-    t=t.replace(/⇌/g,"<=>").replace(/→/g,"->");
-    t=t.replace(/×\s*10([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+)/g,(m,e)=>"x 10^"+[...e].map(unS).join(""));
-    /* nuclear ²²²₈₆Rn */
-    t=t.replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹]+)([₀₁₂₃₄₅₆₇₈₉₋]+)([A-Za-zβα])/g,(m,a,z,s)=>[...a].map(unS).join("")+"/"+[...z].map(unB).join("")+s);
-    /* charges after a formula: Ca²⁺ -> Ca2+ ; other superscripts -> ^n */
-    t=t.replace(/([A-Za-z0-9)\]₀-₉]?)([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+)/g,(m,pre,s)=>{ const p=[...s].map(unS).join("");
-      if(/[+-]$/.test(p)&&/[A-Za-z)\]₀-₉]/.test(pre)) return pre+p.replace(/^1(?=[+-])/,"");
-      return pre+"^"+p; });
-    t=t.replace(/m\^([23])(?![0-9])/g,"m$1");
-    t=t.replace(/[₀₁₂₃₄₅₆₇₈₉]/g,unB);
-    return t; }
-
-  /* ---- display ---- */
-  const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-  function html(text,o={}){
-    let t=esc(format(text));
-    if(o.fractions) t=fractions(t);
-    t=t.replace(/[₀₁₂₃₄₅₆₇₈₉₊₋]+/g,m=>`<sub>${[...m].map(unB).join("").replace(/-/g,"−")}</sub>`)
-       .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+/g,m=>`<sup>${[...m].map(unS).join("").replace(/-/g,"−")}</sup>`);
-    return t.replace(/\n/g,"<br>"); }
-  /* stacked fractions in calculation setups: (a)/(b), or number-with-unit / number-with-unit.
-     A slash between two units with no number (g/mol, J/g·K, mol/L) stays inline. */
-  const FR=(n,d)=>`<span class="cf-fr" style="display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .15em"><span style="padding:0 .2em">${n}</span><span style="border-top:1.5px solid currentColor;padding:0 .2em;width:100%;text-align:center">${d}</span></span>`;
-  const UNITS=/^(mol|atm|kpa|mmhg|torr|cal|kcal|kj|g|kg|mg|ml|l|j|k|s|min|h|hr|cm|mm|m|km|ppm|amu|u|°c|m³|cm³|dm³)$/i;
-  const wordy=tok=>/^[A-Za-z]{2,}[.,:;]?$/.test(tok)&&!UNITS.test(tok.replace(/[.,:;]$/,""))&&!/^[A-Z][a-z]?$/.test(tok);
-  const unwrap=x=>{ x=x.trim(); if(/^\(.*\)$/.test(x)){ let d=0, ok=true; for(let i=0;i<x.length;i++){ if(x[i]==="(") d++; else if(x[i]===")"){ d--; if(d===0&&i<x.length-1){ ok=false; break; } } } if(ok) return x.slice(1,-1).trim(); } return x; };
-  /* one side of an equation: a single top-level "/" that is not a unit slash (g/mol, and/or) becomes a stacked fraction.
-     Two or more such slashes (a date) or none: left as typed. */
-  function side(t){ let d=0; const cand=[];
-    for(let i=0;i<t.length;i++){ const c=t[i]; if(c==="("||c==="[") d++; else if(c===")"||c==="]") d--; else if(c==="/"&&d===0){
-        const L=t.slice(0,i), R=t.slice(i+1), lw=(L.match(/([A-Za-zΩ°µμ·]+)$/)||[])[1], rw=(R.match(/^([A-Za-zΩ°µμ]+)/)||[])[1];
-        const unit= lw&&rw&&!/[0-9₀-₉)]/.test(L.slice(-1)==="" ? "" : "") && !/\s$/.test(L)&&!/^\s/.test(R) && !/[₀-₉⁰-⁹]$/.test(L);
-        if(!unit) cand.push(i); } }
-    if(cand.length!==1) return t;
-    const i=cand[0]; let L=t.slice(0,i), R=t.slice(i+1);
-    const lt=L.split(/(\s+)/), rt=R.split(/(\s+)/); let a=lt.length; while(a>0&&!wordy(lt[a-1])) a--; let z=0; while(z<rt.length&&!wordy(rt[z])) z++;
-    const pre=lt.slice(0,a).join(""), num=lt.slice(a).join(""), den=rt.slice(0,z).join(""), post=rt.slice(z).join("");
-    if(!num.trim()||!den.trim()) return t;
-    const ws=num.match(/^\s*/)[0]; return pre+ws+FR(unwrap(num),unwrap(den))+(post?" "+post.trim():""); }
-  function fractions(t){ return t.split(/(\s*=\s*|\s*→\s*)/).map((x,i)=>i%2?x:side(x)).join(""); }
-
-  /* ---- live boxes ---- */
-  let busy=false;
-  function fix(el){ if(busy||!el||el.dataset.nofmt!=null||el.classList.contains("nofmt")) return;
-    const v=el.value, pos=el.selectionStart==null?v.length:el.selectionStart, f=format(v);
-    if(f===v) return;
-    const np=format(v.slice(0,pos)).length;
-    el.value=f; try{ if(document.activeElement===el) el.setSelectionRange(np,np); }catch(e){}
-    busy=true; try{ el.dispatchEvent(new Event("input",{bubbles:true})); } finally{ busy=false; } }
-  function attach(el,o={}){ if(!el||el._cfOn) { if(el&&o.preview&&!el._cfPrev) addPrev(el,o.preview); return el; }
-    el._cfOn=true; el.addEventListener("input",()=>{ if(!busy) fix(el); upd(el); });
-    if(o.preview) addPrev(el,o.preview); fix(el); upd(el); return el; }
-  function addPrev(el,p){ const box=p===true? Object.assign(document.createElement("div"),{className:"cf-preview"}) : p; if(p===true) el.insertAdjacentElement("afterend",box); el._cfPrev=box; }
-  function upd(el){ if(el._cfPrev) el._cfPrev.innerHTML=el.value?html(el.value,{fractions:true}):""; }
-  function attachAll(root,sel){ (root||document).querySelectorAll(sel||'input[type="text"],input:not([type]),textarea').forEach(x=>attach(x)); }
-
-  const api={format,plain,html,attach,attachAll,fix,version:"dec25"};
-  window.ChemFmt=api; if(window.AS) window.AS.FMT=api;
-})();
-
-/* ---- site hooks (Dec 25): every text box on every page formats as the student types ---- */
-(function(){ const F=window.ChemFmt, A=window.AS; if(!F) return;
-  const ok=t=>(t instanceof HTMLTextAreaElement||(t instanceof HTMLInputElement&&/^(text|search|)$/.test(t.type||"")))&&!t.closest("[data-nofmt],.nofmt")&&!t.readOnly;
-  document.addEventListener("input",ev=>{ const t=ev.target; if(ok(t)) F.fix(t); });
-  /* live preview under calculation setups: any box with data-fmt-preview */
-  const prev=()=>document.querySelectorAll("textarea[data-fmt-preview],input[data-fmt-preview]").forEach(el=>F.attach(el,{preview:true}));
-  if(document.readyState!=="loading") prev(); else document.addEventListener("DOMContentLoaded",prev);
-  if(A&&A.U0&&A.U0.num){ const n0=A.U0.num; A.U0.num=s=>n0(F.plain(s).replace(/\bx\s+10\^/g,"x10^")); }
-})();
-
-
-/* >>> c9v_ksp.js */
 /* ===== c9v (Dec 24): solution equilibrium and Ksp (Unit 11 pages e-soleq and e-ksp). Namespace A.KSP.
    Figures: figSlight, figEqParts, figPonds, figCave, figKspParts, figCompare, figRatio, figQ, figCommon.
    Interactives: Tracer, EqBuild, StressLab, FindConstant, KspCalc, MixPredict, CommonCalc, MoreSoluble.
@@ -32975,5 +30927,1520 @@ if(A.DEC_SRC){ const a=(u,x)=>`<a href="${u}" target="_blank" rel="noopener">${x
   Object.assign(A.DEC_SRC.PAGES,{"e-soleq":["KSPV","SALTW","CAVE"],"e-ksp":["KSPV","PLATE"]}); }
 })();
 
-/* <<< c9v_ksp.js */
+/* Dec 25: short situations for calculation problems that were only numbers (Forrest: "Flesh out the questions a little more").
+   A.CTX.say(key, p) returns the rewritten question, or "" when no entry fits, and the caller then keeps its old text.
+   Rules: numbers, answers and checks never change here. Every <v> value of the old text is reused as is (A.CTX.swap checks this).
+   Add a situation: push {fits:p=>true/false, t:p=>"text"} onto A.CTX.T[key]. The last entry of a list is the plain fallback. */
+(function(){
+const A=window.AS; if(!A) return; const S=A.U6, T=A.U7, G=A.U8, Z=A.U9, L=A.U0;
+const C=A.CTX={T:{}}, last={};
+/* "an 8 L tank", "an 82.8-liter bag", "an 11 g sample" */
+const an=s=>s.replace(/\b([Aa]) ((?:<[^>]+>)*)(?=8|11(?!\d)|18(?!\d))/g,"$1n $2");
+C.say=(key,p)=>{ try{ const l=(C.T[key]||[]).filter(e=>!e.fits||e.fits(p)); if(!l.length) return ""; const own=l.filter(e=>!e.plain), use=own.length?own:l, fresh=use.filter(e=>e!==last[key]);
+  const e=A.pick(fresh.length?fresh:use); last[key]=e; return an(e.t(p)||""); }catch(err){ return ""; } };
+/* the tagged values of a problem text: by key, and in order */
+C.tags=s=>{ const o={}, l=[]; s.replace(/<v(?: k="([^"]*)")?>.*?<\/v>/g,(m,k)=>{ if(k==="unk") return; if(k) o[k]=m; l.push(m); }); o.l=l; return o; };
+C.swap=(old,nw)=>nw&&C.tags(old).l.every(t=>nw.includes(t))?nw:old;
+const inR=(v,a,b)=>v>=a&&v<b, by=(rows,v)=>{ const r=rows.find(x=>inR(v,x[0],x[1])); return r?r[2]:""; };
+
+/* ---------- gas laws ---------- */
+const kPa=q=>q?(q[1]==="atm"?q[0]*101.3:q[0]):NaN, Kel=q=>q?(q[1]==="°C"?q[0]+273:q[0]):NaN, mL=q=>q?(q[1]==="L"?q[0]*1000:q[0]):NaN;
+const same=" The temperature does not change.";
+C.T["boyle:V2"]=[
+ {fits:p=>p.P2<p.P1&&p.P1<=115,t:p=>`A sealed balloon holds ${p.V1} of air at ${p.P1t}. The balloon is placed in a vacuum chamber, and a pump removes air from the chamber until the pressure is ${p.P2t}.${same} What is the new volume of the balloon?`},
+ {fits:p=>p.P2>p.P1&&p.P1<=135&&p.P2<=400,t:p=>`Divers test how a sealed plastic bag behaves in a pressure chamber. The bag holds ${p.V1} of air at ${p.P1t}. The pressure in the chamber is then raised to ${p.P2t}.${same} What is the new volume of the bag?`},
+ {fits:p=>p.P2<p.P1&&p.P2>=98&&p.V<=600,t:p=>`A scuba diver breathes out a bubble of air deep underwater. The bubble has a volume of ${p.V1} at ${p.P1t}. It rises to a depth where the pressure is ${p.P2t}.${same} What is the new volume of the bubble?`},
+ {fits:p=>p.P2<p.P1&&p.P2>=98&&p.V>600,t:p=>`Divers tie a sealed air bag to a sunken anchor to lift it. Underwater, the bag holds ${p.V1} of air at ${p.P1t}. The bag rises to a depth where the pressure is ${p.P2t}.${same} What is the new volume of the bag?`},
+ {plain:1,t:p=>`An engineer is testing a sealed cylinder with a movable piston. The cylinder holds ${p.V1} of air at ${p.P1t}. The piston is slowly ${p.P2>p.P1?"pushed in":"pulled out"} until a sensor reads ${p.P2t}.${same} What is the new volume of the air?`}];
+C.T["boyle:P2"]=[
+ {fits:p=>p.V2n<p.V&&p.V<=700&&p.P1<=135,t:p=>`A bicycle pump holds ${p.V1} of air at ${p.P1t}. The outlet is blocked, and the handle is slowly pushed in until the air takes up ${p.V2}.${same} What is the new pressure of the air?`},
+ {fits:p=>p.V2n<p.V&&p.V>700,t:p=>`An air compressor traps ${p.V1} of air at ${p.P1t} inside its cylinder. The piston slowly squeezes the air into ${p.V2}. The cylinder is cooled so that the temperature does not change. What is the new pressure of the air?`},
+ {fits:p=>p.V2n>p.V&&p.V<=700&&p.P1<=135,t:p=>`A hand vacuum pump traps ${p.V1} of air at ${p.P1t}. The handle is slowly pulled out until the air fills ${p.V2}.${same} What is the new pressure of the air?`},
+ {plain:1,t:p=>`An engineer is testing a sealed cylinder with a movable piston. The cylinder holds ${p.V1} of air at ${p.P1t}. The piston is slowly ${p.V2n<p.V?"pushed in":"pulled out"} until the volume is ${p.V2}.${same} What is the new pressure of the air?`}];
+C.T["charles:V2"]=[
+ {fits:p=>p.T2<p.T1&&p.T1>=286,t:p=>`A balloon is filled indoors with ${p.V1} of air at ${p.T1t}. It is carried outside on a winter day, and the air inside cools to ${p.T2t}. The pressure stays the same. What is the new volume of the balloon?`},
+ {fits:p=>p.T2>p.T1&&p.T2>=330,t:p=>`A hot air engine uses heated air to push a piston. The cylinder holds ${p.V1} of air at ${p.T1t}. A flame heats the air to ${p.T2t}, and the piston moves freely, so the pressure stays the same. What is the new volume of the air?`},
+ {plain:1,t:p=>`A student tests a gas syringe with a freely moving plunger. In a cold room, the syringe holds ${p.V1} of air at ${p.T1t}. The syringe is moved to a second cold room, and the air ${p.T2<p.T1?"cools":"warms"} to ${p.T2t}. The pressure stays the same. What is the new volume of the air?`}];
+C.T["charles:T2"]=[
+ {plain:1,t:p=>`A gas thermometer finds temperature from the volume of trapped air. The air takes up ${p.V1} at ${p.T1t}. When the thermometer is placed ${p.T2>=330?"in a warm oven":p.T2<=273.5&&p.T2<p.T1?"in a freezer":"in another room"} at the same pressure, the air takes up ${p.V2}. What is the new temperature of the air, in kelvin?`}];
+C.T["gay:P2"]=[
+ {fits:p=>p.T2>p.T1&&p.T2<=346,t:p=>`The air in a car tire has a pressure of ${p.P1t} at ${p.T1t}. During a long drive on the highway, the air warms to ${p.T2t}. The volume of the tire does not change. What is the new pressure of the air in the tire?`},
+ {fits:p=>p.T2>p.T1&&p.T1>=288&&p.T2<=346,t:p=>`A spray can holds gas at ${p.P1t} and ${p.T1t}. The rigid can is left in a car on a hot summer day, and the gas warms to ${p.T2t}. What is the new pressure of the gas in the can?`},
+ {fits:p=>p.T2>p.T1&&p.T2>346,t:p=>`A rigid steel cylinder in a storage room holds nitrogen at ${p.P1t} and ${p.T1t}. A fire starts nearby and heats the gas to ${p.T2t}. What is the new pressure of the gas in the cylinder?`},
+ {fits:p=>p.T2<p.T1&&p.T1>=275,t:p=>`A car is parked outside before a cold winter night. The air in one tire has a pressure of ${p.P1t} at ${p.T1t}. By morning, the air has cooled to ${p.T2t}. The volume of the tire does not change. What is the new pressure of the air in the tire?`},
+ {plain:1,t:p=>`A rigid steel tank holds air for filling tires. The air is at ${p.P1t} and ${p.T1t}. Overnight, it ${p.T2<p.T1?"cools":"warms"} to ${p.T2t}. What is the new pressure of the air in the tank?`}];
+C.T["combined:V2"]=[
+ {fits:p=>!p.stp&&p.P1<=106&&p.P2<p.P1*.95&&p.T2<p.T1,t:p=>`A helium balloon has a volume of ${p.V1} at ${p.P1t} and ${p.T1t} when it is released. The balloon rises to a height where the pressure is ${p.P2t}, and the helium cools to ${p.T2t}. What is the new volume of the balloon?`},
+ {fits:p=>!p.stp&&p.P2>p.P1&&p.T2>p.T1,t:p=>`An air compressor fills its cylinder with ${p.V1} of air at ${p.P1t} and ${p.T1t}. The piston squeezes the air until its pressure is ${p.P2t}, and the air warms to ${p.T2t}. What is the new volume of the air?`},
+ {fits:p=>p.stp,t:p=>`A chemist collects a ${p.V1} sample of nitrogen at STP. The gas is moved to a storage bag, where the pressure is ${p.P2t} and the temperature is ${p.T2t}. What is the new volume of the gas?`},
+ {plain:1,fits:p=>!p.stp,t:p=>`An engineer is testing the seal on a movable piston. The cylinder holds ${p.V1} of nitrogen at ${p.P1t} and ${p.T1t}. During the test, the pressure changes to ${p.P2t} and the temperature changes to ${p.T2t}. What is the new volume of the nitrogen?`}];
+C.T["combined:P2"]=[
+ {fits:p=>p.V2n<p.V&&p.T2>p.T1,t:p=>`An air compressor fills its cylinder with ${p.V1} of air at ${p.P1t} and ${p.T1t}. The piston squeezes the air into ${p.V2}, and the air warms to ${p.T2t}. What is the new pressure of the air?`},
+ {fits:p=>p.V2n>p.V&&p.T2<p.T1,t:p=>`Gas in an engine cylinder pushes a piston outward. The gas starts with a volume of ${p.V1} at ${p.P1t} and ${p.T1t}. It expands to ${p.V2} and cools to ${p.T2t}. What is the new pressure of the gas?`},
+ {plain:1,t:p=>`An engineer is testing the seal on a movable piston. The cylinder holds ${p.V1} of nitrogen at ${p.P1t} and ${p.T1t}. The piston is moved until the volume is ${p.V2}, and the temperature changes to ${p.T2t}. What is the new pressure of the nitrogen?`}];
+if(G&&G.gasProblem){ const g0=G.gasProblem; G.gasProblem=function(){ const P=g0.apply(this,arguments); try{ const t=C.tags(P.text), g=P.g;
+    const p={V1:t.V1,V2:t.V2,P1t:t.P1,P2t:t.P2,T1t:t.T1,T2t:t.T2,V:mL(g.V1),V2n:mL(g.V2),P1:kPa(g.P1),P2:kPa(g.P2),T1:Kel(g.T1),T2:P.unk==="T2"?P.ans:Kel(g.T2),stp:!!g.stp};
+    const s=C.swap(P.text,C.say(P.law+":"+P.unk,p)); if(s!==P.text) P.text=G.markUnknown(s,P.unk); }catch(e){} return P; }; }
+
+/* ---------- ideal gas law ---------- */
+const IG={He:["A party store","to fill balloons"],Ne:["A sign shop","to make glowing signs"],N2:["A chip factory","to keep bags of chips fresh"],O2:["A hospital","to help patients breathe"],CO2:["A restaurant","to add bubbles to soda"],Ar:["A welding shop","to protect hot metal from the air"]};
+["V","P","n","T"].forEach(k=>{
+  const mid={P:(p,w)=>`The ${p.V} ${w} holds ${p.n} of gas at ${p.T}. What is the pressure of the gas?`, n:(p,w)=>`The gas in a ${p.V} ${w} is at ${p.P} and ${p.T}. How many moles of gas are in the ${w}?`,
+    T:(p,w)=>`A ${p.V} ${w} holds ${p.n} of the gas at ${p.P}. What is the temperature of the gas in kelvin?`, V:(p,w)=>`One ${w} holds ${p.n} of the gas at ${p.P} and ${p.T}. What is the volume of the gas?`}[k];
+  C.T["ideal:"+k]=[{fits:p=>inR(p.Tk,270,320),t:p=>`${IG[p.gas][0]} uses ${p.nm} gas (${p.f}) ${IG[p.gas][1]}. ${mid(p,"tank")}`},
+   {plain:1,t:p=>`A chemist seals ${p.nm} gas (${p.f}) in a steel tank to test a pressure sensor. ${mid(p,"tank")}`}]; });
+if(G&&G.idealProblem){ const i0=G.idealProblem; G.idealProblem=function(){ const P=i0.apply(this,arguments); try{ const q=C.tags(P.text).l, ord={V:["n","P","T"],P:["V","n","T"],n:["V","P","T"],T:["n","V","P"]}[P.unk], p={gas:P.gas[0],nm:P.gas[2],f:P.gas[0].replace(/(\d)/g,"<sub>$1</sub>"),Tk:P.Tk}; ord.forEach((k,i)=>p[k]=q[i]);
+    const s=C.swap(P.text,C.say("ideal:"+P.unk,p)); if(s!==P.text) P.text=G.markUnknown(s,{V:"V2",P:"P2",T:"T2",n:"n2"}[P.unk]); }catch(e){} return P; }; }
+
+/* ---------- heat ---------- */
+const THING={aluminum:"An aluminum block",iron:"An iron bolt",copper:"A copper pipe fitting"};
+const cEnd=p=>`The specific heat capacity of ${p.x} is ${p.c}. Calculate the ${p.unk==="m"?`mass of the ${p.x}`:`heat ${p.cool?"released":"absorbed"} by the ${p.x}`}.`;
+C.T["heat:c"]=[
+ {fits:p=>p.x==="water"&&!p.cool&&p.unk==="q"&&p.g>=100,t:p=>`A student making hot chocolate heats ${p.m} of water in a pot from ${p.t1} to ${p.t2}. ${cEnd(p)}`},
+ {fits:p=>p.x==="water"&&!p.cool&&p.unk==="q"&&p.g<100,t:p=>`A beaker on a hot plate holds ${p.m} of water. The water warms from ${p.t1} to ${p.t2}. ${cEnd(p)}`},
+ {fits:p=>p.x==="water"&&!p.cool&&p.unk==="q"&&p.g>=100,t:p=>`An electric kettle holds ${p.m} of water. The kettle is turned on, and the water warms from ${p.t1} to ${p.t2}. ${cEnd(p)}`},
+ {fits:p=>p.x==="water"&&!p.cool&&p.unk==="m",t:p=>`A pot of water on a stove absorbs ${p.q} of heat and warms from ${p.t1} to ${p.t2}. ${cEnd(p)}`},
+ {fits:p=>p.x==="water"&&p.cool&&p.unk==="q",t:p=>`A ${p.g<100?"small cup":"mug"} holds ${p.m} of hot water for tea. The ${p.g<100?"cup":"mug"} is left ${p.b>=22?"on a table":"outside on a cold day"}, and the water cools from ${p.t1} to ${p.t2}. ${cEnd(p)}`},
+ {fits:p=>p.x==="water"&&p.cool&&p.unk==="m",t:p=>`A mug of hot water is left ${p.b>=22?"on a table":"outside on a cold day"}. The water releases ${p.q} of heat as it cools from ${p.t1} to ${p.t2}. ${cEnd(p)}`},
+ {fits:p=>p.x!=="water"&&!p.cool&&p.unk==="q",t:p=>`${THING[p.x]} with a mass of ${p.m} is placed in a hot water bath. The metal warms from ${p.t1} to ${p.t2}. ${cEnd(p)}`},
+ {fits:p=>p.x!=="water"&&p.cool&&p.unk==="q",t:p=>`A student takes a hot piece of ${p.x} with a mass of ${p.m} out of a water bath and drops it into cool water. The ${p.x} cools from ${p.t1} to ${p.t2}. ${cEnd(p)}`},
+ {fits:p=>p.x!=="water"&&p.unk==="m",t:p=>`A ${p.cool?"hot":"cool"} piece of ${p.x} is dropped into ${p.cool?"cool":"hot"} water. The ${p.x} ${p.cool?"releases":"absorbs"} ${p.q} of heat as its temperature changes from ${p.t1} to ${p.t2}. ${cEnd(p)}`}];
+const Hx=(p,f)=>`The heat of ${f?"fusion":"vaporization"} of water is ${p.H}.`;
+C.T["heat:f"]=[
+ {fits:p=>p.unk==="q"&&!p.rev,t:p=>`An ice pack holds ${p.m} of ice. On a warm day, all of the ice melts at 0 °C. ${Hx(p,1)} Calculate the heat absorbed by the ice.`},
+ {fits:p=>p.unk==="q"&&p.rev,t:p=>`An ice cube tray holds ${p.m} of water. In the freezer, all of the water freezes at 0 °C. ${Hx(p,1)} Calculate the heat released by the water.`},
+ {fits:p=>p.unk==="m"&&!p.rev,t:p=>`A cooler full of ice at 0 °C absorbs ${p.q} of heat from the warm air around it. ${Hx(p,1)} What mass of ice melts?`},
+ {fits:p=>p.unk==="m"&&p.rev,t:p=>`Water at 0 °C in a freezer releases ${p.q} of heat as it freezes. ${Hx(p,1)} What mass of water freezes?`}];
+C.T["heat:v"]=[
+ {fits:p=>p.unk==="q"&&!p.rev,t:p=>`A pot of water is boiling on a stove. After a few minutes, ${p.m} of the water has vaporized at 100 °C. ${Hx(p)} Calculate the heat absorbed by the water that vaporized.`},
+ {fits:p=>p.unk==="q"&&p.rev,t:p=>`Steam heats a classroom through a metal radiator. Inside the radiator, ${p.m} of water vapor condenses at 100 °C. ${Hx(p)} Calculate the heat released by the water vapor.`},
+ {fits:p=>p.unk==="m"&&!p.rev,t:p=>`A stove adds ${p.q} of heat to a pot of water that is already boiling at 100 °C. ${Hx(p)} What mass of water vaporizes?`},
+ {fits:p=>p.unk==="m"&&p.rev,t:p=>`Steam heats a classroom through a metal radiator. Water vapor in the radiator condenses at 100 °C and releases ${p.q} of heat. ${Hx(p)} What mass of water vapor condenses?`}];
+if(T&&T.heatProblem){ const h0=T.heatProblem; T.heatProblem=function(){ const P=h0.apply(this,arguments); try{ const t=C.tags(P.text), v=P.vals, p={unk:P.unk,m:t.m,q:t.q,c:t.c,H:t.H,t1:t.t1,t2:t.t2};
+    if(P.eq==="c"){ p.x=(P.text.match(/heat capacity of (\w+) is/)||[])[1]; p.cool=v.t2[0]<v.t1[0]; p.b=v.t2[0]; p.g=v.m?v.m[0]:0; } else p.rev=/released/.test(P.text);
+    P.text=C.swap(P.text,C.say("heat:"+P.eq,p)); }catch(e){} return P; }; }
+
+/* ---------- concentration problems ---------- */
+const plain=f=>f.replace(/<[^>]+>/g,"");
+/* [who dissolves it, what the solution is called] */
+const SOL={NaCl:["A cook makes pickle brine by dissolving","pickle brine"],KCl:["A technician makes a storage solution for a pH meter by dissolving","pH meter solution"],KNO3:["A gardener makes liquid plant food by dissolving","liquid plant food"],
+ C6H12O6:["A biology class makes sugar water to feed yeast by dissolving","sugar water"],NaOH:["A factory worker makes drain cleaner by dissolving","drain cleaner"],CaCl2:["A road crew makes a liquid that melts ice by dissolving","ice-melting liquid"]};
+const fOf=s=>{ const m=s.match(/of ([a-zA-Z() ]+?) \(((?:[A-Z][a-z]?(?:<sub>\d+<\/sub>)?|\d)+)/); return m?{n:m[1],f:m[2],k:plain(m[2])}:null; };
+C.T["conc:M"]=[
+ {fits:p=>p.kind==="gV",t:p=>`${SOL[p.k][0]} ${p.l[0]} of ${p.n} (${p.f}, ${p.l[1]}) in enough water to make ${p.l[2]} of solution. What is the molarity of the solution?`},
+ {fits:p=>p.kind==="nV",t:p=>`${SOL[p.k][0]} ${p.l[0]} of ${p.n} (${p.f}) in enough water to make ${p.l[1]} of solution. What is the molarity of the solution?`},
+ {fits:p=>p.kind==="MV",t:p=>`A bottle holds ${p.l[0]} of ${SOL[p.k][1]}. The label says that it is a ${p.l[1]} solution of ${p.n} (${p.f}). How many moles of ${p.n} are in the bottle?`}];
+C.T["conc:pm"]=[{t:p=>`${SOL[p.k][0]} ${p.l[0]} of ${p.n} (${p.f}) in ${p.l[1]} of water. What is the percent by mass of ${p.n} in the solution?`}];
+C.T["conc:m"]=[{t:p=>`${SOL[p.k][0]} ${p.l[0]} of ${p.n} (${p.f}, ${p.l[1]}) in ${p.l[2]} of water. What is the molality of the solution?`}];
+const WAT={"lead":"Wastewater from a battery recycling plant is tested for lead.","fluoride ions":"Well water from a rocky area is tested for fluoride ions.","dissolved oxygen":"A biologist checks whether a stream has enough oxygen for fish.","nitrate ions":"Water draining from a farm field is tested for nitrate ions from fertilizer.","copper(II) ions":"Wastewater from a metal plating shop is tested for copper(II) ions."};
+C.T["conc:ppm"]=[
+ {fits:p=>p.kind==="ss",t:p=>`${WAT[p.s]} A sample contains ${p.l[0]} of ${p.s} in ${p.l[1]} of water. What is the concentration of ${p.s} in parts per million?`},
+ {fits:p=>p.kind==="sol",t:p=>`${WAT[p.s]} The ${p.s==="dissolved oxygen"?"oxygen":p.s.replace(" ions"," ion")} concentration is ${p.l[0]}. What mass of ${p.s} is in a sample of the solution with a mass of ${p.l[1]}?`}];
+C.T["conc:pv"]=[
+ {fits:p=>p.s==="ethylene glycol",t:p=>`A mechanic makes antifreeze for a car by mixing ${p.l[0]} of ${p.s} with enough water to make ${p.l[1]} of solution. What is the percent by volume of ${p.s}?`},
+ {fits:p=>p.s==="acetic acid",t:p=>`A worker makes a liquid for removing mineral buildup by mixing ${p.l[0]} of ${p.s} with enough water to make ${p.l[1]} of solution. What is the percent by volume of ${p.s}?`},
+ {fits:p=>/alcohol|ethanol/.test(p.s),t:p=>`A lab worker makes a liquid for cleaning glass by mixing ${p.l[0]} of ${p.s} with enough water to make ${p.l[1]} of solution. What is the percent by volume of ${p.s}?`}];
+const FPW={NaCl:["A road crew mixes salt water to spray on a road before it snows. They dissolve","A cook salts a pot of water for pasta. The cook dissolves"],CaCl2:["A road crew mixes a liquid to spray on a road before it snows. They dissolve","In an experiment on boiling points, a student dissolves"],C12H22O11:["A shop makes frozen lemonade. A worker dissolves","A candy maker boils sugar water. The candy maker dissolves"],KBr:["In an experiment on freezing points, a student dissolves","In an experiment on boiling points, a student dissolves"]};
+C.T["conc:fp"]=[{t:p=>`${FPW[p.k][p.bp?1:0]} ${p.l[0]} of ${p.n} (${p.f}, ${p.l[1]}) in ${p.l[2]} of water. By how much is the ${p.bp?"boiling point raised":"freezing point lowered"}? (K<sub>${p.bp?"b":"f"}</sub> for water = ${p.l[3]})`}];
+C.T["conc:titr"]=[
+ {fits:p=>p.kind==="Mb",t:p=>`The label has fallen off a bottle of ${p.b}. To find its concentration, a student adds ${p.l[0]} of ${p.l[1]} ${p.a} to completely neutralize ${p.l[2]} of the ${p.b}. What is the concentration of the ${p.b}?`},
+ {fits:p=>p.kind==="Ma",t:p=>`A factory checks the ${p.a} that it uses to clean metal. A ${p.l[0]} sample is titrated to its endpoint with ${p.l[1]} of ${p.l[2]} ${p.b}. What is the molarity of the ${p.a}?`},
+ {fits:p=>p.kind==="Vb",t:p=>`A burette is filled with ${p.l[0]} ${p.b}. A student will use it to titrate a flask that holds ${p.l[1]} of ${p.l[2]} ${p.a}. What volume of ${p.b} is needed to reach the endpoint?`},
+ {fits:p=>p.kind==="Va",t:p=>`After a lab, a teacher uses ${p.l[0]} ${p.a} to neutralize leftover base. The beaker holds ${p.l[1]} of ${p.l[2]} ${p.b}. What volume of ${p.a} will exactly neutralize it?`}];
+const DIL={HCl:"for cleaning metal",NaOH:"for making soap",KCl:"for storing a pH meter",CuSO4:"for treating fungus on grape vines",HNO3:"for cleaning lab glassware"};
+C.T["conc:dil"]=[
+ {fits:p=>p.kind==="V1",t:p=>`A technician has a bottle of ${p.l[0]} ${p.n} (${p.f}). The technician needs ${p.l[1]} of a ${p.l[2]} solution ${DIL[p.k]}. What volume of the solution in the bottle should be diluted?`},
+ {fits:p=>p.kind==="M2",t:p=>`A technician makes a solution ${DIL[p.k]}. The technician adds water to ${p.l[0]} of ${p.l[1]} ${p.n} (${p.f}) until the final volume is ${p.l[2]}. What is the molarity of the diluted solution?`},
+ {fits:p=>p.kind==="V2",t:p=>`A technician has ${p.l[0]} of ${p.l[1]} ${p.n} (${p.f}) and needs a ${p.l[2]} solution ${DIL[p.k]}. To what final volume should the technician dilute it?`}];
+if(Z&&Z.GEN) Object.keys(Z.GEN).forEach(ty=>{ const f0=Z.GEN[ty]; if(typeof f0!=="function"||!C.T["conc:"+ty]) return;
+  Z.GEN[ty]=Object.assign(function(){ let P; for(let i=0;i<40;i++){ P=f0.apply(this,arguments); /* water holds only about 14 ppm of dissolved oxygen */
+      if(ty==="ppm"&&/dissolved oxygen/.test(P.text)&&(P.unit==="ppm"?P.ans:P.subAns[0])>14) continue; break; }
+    try{ const o=P.text, p={l:C.tags(o).l};
+      if(ty==="ppm"){ p.kind=P.unit==="ppm"?"ss":"sol"; p.s=Object.keys(WAT).find(k=>o.includes(k)); }
+      else if(ty==="pv") p.s=(o.match(/percent by volume of ([a-z ]+)\?/)||[])[1];
+      else if(ty==="titr"){ p.kind={"M<sub>a</sub>":"Ma","M<sub>b</sub>":"Mb","V<sub>a</sub>":"Va","V<sub>b</sub>":"Vb"}[P.find]; const ch=o.replace(/<v>.*?<\/v>/g,"").match(/(?:[A-Z][a-z]?(?:<sub>\d<\/sub>)?){2,}/g); p.a=ch.find(x=>!/OH$/.test(x)); p.b=ch.find(x=>/OH$/.test(x)); }
+      else { const q=ty==="dil"?o.replace(/<v>.*?<\/v>/g,"").match(/(?:a|of) +([a-z]+(?:\(II\))? [a-z]+) \(((?:[A-Z][a-z]?(?:<sub>\d+<\/sub>)?)+)\)/):null, w=q?{n:q[1],f:q[2],k:plain(q[2])}:fOf(o); Object.assign(p,w);
+        if(ty==="dil") p.kind=P.find==="V₁"?"V1":P.find==="M₂"?"M2":"V2"; if(ty==="M") p.kind=P.find==="n"?"MV":P.conv.length?"gV":"nV"; if(ty==="fp") p.bp=/boiling/.test(o); }
+      P.text=C.swap(o,C.say("conc:"+ty,p)); }catch(e){} return P; },f0); });
+
+/* ---------- moles ---------- */
+/* what holds the substance: [sentence start, "in the ..."] */
+const OBJ={H2O:["A glass holds","in the glass"],CO2:["A small tank for a soda maker holds","in the tank"],C:["A piece of charcoal contains","in the charcoal"],Fe:["A steel tool contains","in the tool"],NaCl:["A container of table salt holds","in the container"],NH3:["A test tank at a fertilizer plant holds","in the tank"],Cu:["A coil of wire contains","in the wire"],CH4:["A sample of natural gas contains","in the sample"],Al:["A roll of foil contains","in the foil"],O2:["A tank at a hospital holds","in the tank"],C6H12O6:["A batch of sports drink powder contains","in the powder"],HCl:["A gas cylinder in a lab holds","in the cylinder"],CaCO3:["A box of chalk contains","in the chalk"],NaOH:["A container of drain cleaner holds","in the container"],H2SO4:["A car battery contains","in the battery"],Mg:["A camping fire starter contains","in the fire starter"],MgO:["A bottle of antacid contains","in the bottle"],KCl:["A container of salt substitute holds","in the container"]};
+/* who uses the gas */
+const USE={He:"A party store uses",H2:"A fuel cell car uses",O2:"A patient at a hospital uses",N2:"A chip factory uses",CO2:"A fire extinguisher releases",CH4:"A gas stove burns",Cl2:"A water treatment plant uses",NH3:"A fertilizer plant makes",Ne:"A sign shop uses",Ar:"A welder uses"};
+const nmF=f=>{ const n=S.name(f), h=S.f(f); return n&&n!==f?[n,`${n} (${h})`]:[h,h]; };
+C.T["mol:particles"]=C.T["mol:mass"]=[{t:p=>{ const o=OBJ[p.sp], [n,nf]=nmF(p.sp); return !o?"":/^mass/.test(p.wt)?`${o[0]} ${p.G} of ${nf}. What is the ${p.W} of the ${n}?`:`${o[0]} ${p.G} of ${nf}. How many ${p.W} of ${n} are ${o[1]}?`; }}];
+C.T["mol:volume"]=[{t:p=>{ const [n,nf]=nmF(p.sp); return p.toL?`${USE[p.sp]} ${p.G} of ${nf} gas. How much ${p.W} does the gas take up at STP?`:`A scientist fills a ${p.G} ${p.sp==="He"?"balloon":"gas bag"} with ${nf} at STP. How many ${p.W} of ${n} are in the ${p.sp==="He"?"balloon":"bag"}?`; }}];
+C.T["mol:triangle"]=[{t:p=>{ const [n,nf]=nmF(p.sp), a=`${USE[p.sp]} ${p.G} of ${nf} gas.`; return /^mass/.test(p.wt)?`${a} What is the ${p.W} of the ${n}?`:/^volume/.test(p.wt)?`${a} What ${p.W} does the ${n} take up?`:`${a} How many ${p.W} of ${n} is this?`; }}];
+const RX={"N2+H2":"Fertilizer plants make ammonia from nitrogen and hydrogen.","H2+O2":"A rocket engine burns hydrogen in oxygen.","CH4+O2":"A gas stove burns methane.","Al+Cl2":"A factory makes aluminum chloride by passing chlorine gas over hot aluminum.","Fe+O2":"An old iron gate slowly rusts in the air.","KClO3":"A teacher heats potassium chlorate in a test tube to make oxygen.","C3H8+O2":"A backyard grill burns propane.","Na+Cl2":"Hot sodium metal burns in chlorine gas and forms table salt.","CaCO3":"A cement plant heats limestone, which is mostly calcium carbonate.","Mg+O2":"A flare burns magnesium to make a bright white light."};
+C.rxn=f=>RX[f]||"";
+if(S&&S.mkMass){ const parts=(html)=>{ const d=document.createElement("div"); d.innerHTML=html; const g=d.querySelector(".ch-s-start"), w=d.querySelector(".ch-s-end"); return g&&w?{G:g.outerHTML,W:w.outerHTML,wt:w.textContent}:null; };
+  const wrap=(fn,key)=>{ const f0=S[fn]; S[fn]=function(){ const P=f0.apply(this,arguments); try{ const x=parts(P.text); if(!x) return P;
+      if(P.rxn){ const e=(S.RXN||[]).find(r=>r.r.concat(r.p).join()===Object.keys(P.rxn).join()), lead=e&&C.rxn(e.r.join("+")); if(lead){ /* the old sentence said a product "reacts with" or is "produced from" another product */
+          const n=e.r.length, all=e.r.concat(e.p), gi=all.indexOf(P.given[2])>=n, wi=all.indexOf(P.want[1])>=n; if(gi) P.text=P.text.replace(wi?"are produced from":"are needed to react with",wi?"are produced along with":"are needed to produce"); }
+        if(lead) P.text=P.text.replace(/^Given the balanced equation/,`${lead} The balanced equation is:`); return P; }
+      const s=C.say(key,Object.assign(x,{sp:P.given[2],toL:P.want[0]==="L"})); if(s&&!/undefined/.test(s)) P.text=s; }catch(e){} return P; }; };
+  wrap("mkParticles","mol:particles"); wrap("mkMass","mol:mass"); wrap("mkVolume","mol:volume"); wrap("mkTriangle","mol:triangle"); wrap("mkRatio",""); wrap("mkStoich",""); }
+
+/* ---------- percent composition and percent to formula ---------- */
+const PCT={H2O:"Water covers most of Earth’s surface.",CO2:"Carbon dioxide is the gas in soda bubbles.",NaCl:"Table salt is sodium chloride.",NH3:"Farmers use ammonia to add nitrogen to soil.",CaCO3:"Limestone is mostly calcium carbonate.",C6H12O6:"Plants make glucose during photosynthesis.",MgO:"Magnesium oxide is used in some antacids.",Fe2O3:"Steel mills get iron from an ore that contains iron(III) oxide.","(NH4)2CO3":"Smelling salts contain ammonium carbonate.",NaOH:"Drain cleaner contains sodium hydroxide.",CH4:"Natural gas is mostly methane.",H2SO4:"Car batteries contain sulfuric acid.",KClO3:"Some matches contain potassium chlorate.",Al2O3:"Factories get aluminum metal from aluminum oxide."};
+C.pct=f=>PCT[f]?PCT[f]+" ":"";
+const EMP={"C74.8":"a gas that bubbles up from a swamp","C40.0":"a white solid found in fruit juice","Na39.3":"white crystals left behind when seawater dries","N30.4":"a brown gas in smoggy air","Fe69.9":"a red-brown solid scraped off an old gate","C85.6":"the plastic in a milk jug","K52.4":"white crystals from a mine","S50.0":"a gas from a volcano","Mg60.3":"a white powder left after a flare burns","C92.3":"a gas used in welding torches","Al52.9":"a hard, clear crystal","C52.1":"a clear liquid made by yeast"};
+C.emp=c=>{ const w=EMP[c[0][0]+c[0][1].toFixed(1)]; return w?`A lab tests ${w} and finds that ${/crystals/.test(w)?"they are":"it is"}`:""; };
+
+/* ---------- pH ---------- */
+const PHS=[[1,2,"stomach acid"],[2,2.6,"lemon juice"],[2.6,3.3,"vinegar"],[3.3,4.1,"orange juice"],[4.1,4.7,"tomato juice"],[4.7,5.3,"black coffee"],[5.3,6,"rainwater"],[6,7.9,"lake water"],[7.9,8.4,"seawater"],[8.4,9,"a baking soda solution"],[9,9.9,"a hand soap solution"],[9.9,10.9,"milk of magnesia"],[10.9,12.1,"an ammonia cleaner"],[12.1,14.1,"a drain cleaner"]];
+C.T.ph=[{t:p=>{ const s=by(PHS,p.pH); if(!s) return ""; const th="the "+s.replace(/^an? /,"");
+  return {pH:`A student tests ${s} and finds that [H⁺] = ${p.x} M. What is the pH of ${th}?`, mol:`A ${p.V} L sample of ${s} contains ${p.x} mol of H⁺. What is the pH of ${th}?`, H:`A pH meter placed in ${s} reads ${p.x}. What is the concentration of H⁺ in ${th}?`,
+    pOH:`A student tests ${s} and finds that [OH⁻] = ${p.x} M. What is the pH of ${th}?`, Kw:`A student tests ${s} and finds that [H⁺] = ${p.x} M. What is the concentration of OH⁻ in ${th}?`}[p.k]; }}];
+C.T.titr=[
+ {fits:p=>p.un==="Ma",t:p=>`A factory checks the ${p.a} in a cleaning tank. In a titration, ${p.Vb} of ${p.Mb} ${p.b} exactly neutralizes a ${p.Va} sample of the ${p.a}. What is the molarity of the ${p.a}?`},
+ {fits:p=>p.un==="Mb",t:p=>`The label has fallen off a bottle of ${p.b}. In a titration, ${p.Va} of ${p.Ma} ${p.a} is exactly neutralized by ${p.Vb} of the ${p.b}. What is the molarity of the ${p.b}?`},
+ {fits:p=>p.un==="Vb",t:p=>`After a lab, a beaker holds ${p.Va} of leftover ${p.Ma} ${p.a}. The acid must be neutralized before it is thrown away. What volume of ${p.Mb} ${p.b} is needed to exactly neutralize it?`},
+ {fits:p=>p.un==="Va",t:p=>`After a lab, a beaker holds ${p.Vb} of leftover ${p.Mb} ${p.b}. The base must be neutralized before it is thrown away. What volume of ${p.Ma} ${p.a} is needed to exactly neutralize it?`}];
+/* ---------- equilibrium: what the reaction is ---------- */
+const ICE={"CO+H2O":"A hydrogen plant reacts carbon monoxide with steam in a sealed tank.","PCl5":"Phosphorus pentachloride gas is sealed in a hot flask, and part of it breaks apart.","Fe3++SCN−":"A student mixes Fe<sup>3+</sup> and SCN<sup>−</sup> solutions, and the mixture turns red as FeSCN<sup>2+</sup> forms.","NO2+CO":"Two gases found in car exhaust, NO<sub>2</sub> and CO, react in a sealed tank.","SO2+O2":"A sulfuric acid plant reacts sulfur dioxide with oxygen in a sealed tank.","N2O4":"Colorless N<sub>2</sub>O<sub>4</sub> gas is sealed in a flask, and part of it changes into brown NO<sub>2</sub> gas.","HI":"Hydrogen iodide gas is sealed in a hot flask, and part of it breaks apart.","N2+H2":"A fertilizer plant reacts nitrogen with hydrogen in a sealed tank to make ammonia.","H2+I2":"Hydrogen gas and iodine vapor are sealed in a hot flask.",
+ "CH3COOH+H2O":"Vinegar gets its sour taste from acetic acid, CH<sub>3</sub>COOH.","HNO2+H2O":"Nitrous acid, HNO<sub>2</sub>, forms when some air pollution dissolves in water.","HF+H2O":"Artists use hydrofluoric acid, HF, to etch glass.","HCN+H2O":"Hydrocyanic acid, HCN, can form in the waste from gold mining.","HClO+H2O":"Hypochlorous acid, HClO, kills germs in swimming pools.","H2CO3+H2O":"Carbonic acid, H<sub>2</sub>CO<sub>3</sub>, forms when carbon dioxide dissolves in soda.","NH3+H2O":"Many window cleaners contain ammonia, NH<sub>3</sub>."};
+C.ice=r=>{ const k=r.sp.filter(s=>s.side==="r").map(s=>plain(s.f)).join("+"); return ICE[k]?ICE[k]+" ":""; };
+
+/* ---------- half-life ---------- */
+const acc=["Scientists use a particle accelerator to make",""];
+const HL={"79-198":["A hospital once used","to treat cancer"],"6-14":["A lab uses","to check its dating equipment"],"27-60":["A cancer clinic uses","in its radiation machine"],"55-137":["A nuclear power plant stores","with its waste"],"26-53":acc,"87-220":acc,"19-37":acc,"10-19":acc,"1-3":["A factory uses","to make exit signs that glow"],"53-131":["A hospital uses","to treat thyroid disease"],"19-42":["Researchers use","to follow potassium through living cells"],"36-85":["A factory uses","to find leaks in sealed containers"],"7-16":["The cooling water in a nuclear reactor contains",""],"15-32":["A biology lab uses","to follow phosphorus through plants"],"88-226":["A lab collects","from old glow-in-the-dark watches"],"86-222":["A lab collects","from the air in a basement"],"38-90":["A cleanup crew collects","from nuclear waste"]};
+C.T.half=[{fits:p=>!!HL[p.Z+"-"+p.A],t:p=>{ const [w,y]=HL[p.Z+"-"+p.A], a=`${w} a ${p.type==="orig"||p.type==="frac"?"sample":p.m0+"-gram sample"} of ${p.nm}${y?" "+y:""}.`, h=` The half-life of ${p.nm} is ${p.hs}.`;
+  return {mass:`${a}${h} What mass of ${p.nm} remains unchanged after ${p.t}?`, time:`${a}${h} How long will it take until only ${p.mf} grams of ${p.nm} remain?`, n:`${a} After some time, only ${p.mf} grams of the ${p.nm} remain. How many half-lives have passed?`,
+    orig:`${a}${h} After ${p.t}, ${p.mf} grams of ${p.nm} remain. What was the mass of the ${p.nm} at the start?`, frac:`${a}${h} What fraction of the ${p.nm} remains unchanged after ${p.t}? Give the fraction as a decimal or as 1/x.`}[p.type]; }}];
+
+/* ---------- mixtures of gases: who holds them (keys = formulas in alphabetical order) ---------- */
+const MIX={"N2,O2":"A gas tank at a hospital holds","He,O2":"A gas tank at a hospital holds","He,N2,O2":"A gas tank at a hospital holds","Ar,CO2":"A tank in a welding shop holds","Ar,O2":"A tank in a welding shop holds","Ar,He":"A tank in a welding shop holds","Ar,CO2,O2":"A tank in a welding shop holds","Ar,CO2,He":"A tank in a welding shop holds","CO2,N2":"A tank for a restaurant soda machine holds","CO2,O2":"A tank for testing gas sensors holds","CO2,N2,O2":"A tank for testing gas sensors holds","H2,N2":"A tank at a fertilizer plant holds","He,N2":"A tank for finding leaks in pipes holds"};
+C.mix=f=>MIX[f.map(plain).sort().join(",")]||"A steel tank in a chemistry lab holds";
+
+/* ---------- unit conversions ---------- */
+/* [from unit, low, high, sentence with {v}] */
+const MET=[["km",.1,3,"The walk from a school to a park is {v}."],["km",3,60,"A bike trail is {v} long."],["km",60,1e3,"The highway between two cities is {v} long."],["cm",.1,3,"A beetle is {v} long."],["cm",3,40,"A notebook is {v} wide."],["cm",40,300,"A wooden board is {v} long."],["cm",300,1e3,"A classroom is {v} long."],
+ ["mm",.1,1,"A sheet of plastic is {v} thick."],["mm",1,12,"An ant is {v} long."],["mm",12,200,"A screw is {v} long."],["mm",200,1e3,"A shelf is {v} wide."],["μm",.1,1,"A particle of smoke is {v} wide."],["μm",1,10,"A bacterium is {v} long."],["μm",10,100,"An animal cell is {v} wide."],["μm",100,1e3,"A grain of sand is {v} wide."],["nm",.1,.6,"An atom is {v} wide."],["nm",.6,20,"A tiny carbon tube is {v} wide."],["nm",20,300,"A virus is {v} wide."],["nm",300,1e3,"A beam of light has a wavelength of {v}."],
+ ["m",.01,.2,"A leaf is {v} long."],["m",.2,3,"A table is {v} long."],["m",3,50,"A swimming pool is {v} long."],["m",50,1e3,"A street is {v} long."],["kg",.1,2,"A bag of apples has a mass of {v}."],["kg",2,60,"A dog has a mass of {v}."],["kg",60,200,"A refrigerator has a mass of {v}."],["kg",200,1e3,"A piano has a mass of {v}."],
+ ["mg",.1,5,"A snowflake has a mass of {v}."],["mg",5,60,"A grain of rice has a mass of {v}."],["mg",60,1e3,"A tablet contains {v} of medicine."],["μg",.1,1e3,"A vitamin tablet contains {v} of vitamin B12."],["g",.01,.5,"A pinch of salt has a mass of {v}."],["g",.5,12,"A coin has a mass of {v}."],["g",12,250,"A piece of fruit has a mass of {v}."],["g",250,1e3,"A can of soup has a mass of {v}."],
+ ["L",.01,.1,"A small cup holds {v} of water."],["L",.1,1,"A glass holds {v} of juice."],["L",1,20,"A bucket holds {v} of water."],["L",20,1e3,"A fish tank holds {v} of water."],["mL",.1,10,"A dropper holds {v} of medicine."],["mL",10,60,"A test tube holds {v} of water."],["mL",60,1e3,"A bottle holds {v} of water."],["μL",.1,1e3,"A lab tool called a micropipette holds {v} of water."],
+ ["kJ",.1,10,"A burning match releases {v} of energy."],["kJ",10,1e3,"A snack gives the body {v} of energy."],["J",.01,100,"A rolling ball has {v} of energy."],["J",100,1e3,"A toaster uses {v} of energy each second."],["s",.01,.4,"A camera flash lasts {v}."],["s",.4,5,"A dropped ball falls for {v}."],["s",5,60,"A runner finishes a race in {v}."],["s",60,1e3,"A song lasts {v}."],["ms",.1,50,"A camera shutter stays open for {v}."],["ms",50,400,"The blink of an eye lasts {v}."],["ms",400,1e3,"A heartbeat lasts {v}."],["μs",.1,1e3,"An electric spark lasts {v}."],["ns",.1,1e3,"A flash from a laser lasts {v}."]];
+const UW={km:"kilometers",cm:"centimeters",mm:"millimeters","μm":"micrometers",nm:"nanometers",m:"meters",kg:"kilograms",mg:"milligrams","μg":"micrograms",g:"grams",L:"liters",mL:"milliliters","μL":"microliters",kJ:"kilojoules",J:"joules",s:"seconds",ms:"milliseconds","μs":"microseconds",ns:"nanoseconds"};
+C.metric=(v,from,to)=>{ const r=MET.find(x=>x[0]===from&&inR(v,x[1],x[2])); return r&&UW[to]?`<div class="cx-say">${r[3].replace("{v}",`${v} ${from}`)} What is this in ${UW[to]}?</div>`:""; };
+const TMP=[[-262,-250,"A cooling system keeps a powerful magnet at"],[-250,-218,"The surface of Pluto can be"],[-218,-183,"A rocket fuel tank holds liquid oxygen at"],[-183,-128,"At night, the surface of the Moon can be"],[-128,-89,"On a winter night, the surface of Mars can be"],[-89,-58,"On a winter day in Antarctica, the air is"],[-58,-20,"The air outside a flying airplane is"],[-20,0,"The inside of a freezer is"],[0,18,"On a fall morning, the air is"],[18,27,"The air in a classroom is"],[27,45,"On a desert afternoon, the air is"],[45,71,"In summer, the inside of a parked car is"],[71,100,"A cup of hot tea is"],[100,175,"The steam in a power plant pipe is"],[175,255,"A kitchen oven is set to"],[255,340,"The inside of a pizza oven is"]];
+C.temp=(c,txt,to)=>{ const s=by(TMP,c); return s?`<div class="cx-say">${s} ${txt}. What is this temperature in ${to}?</div>`:""; };
+const DA={"km|m":"A running trail is {s} long. Convert the length to {e}.","g|mg":"A packet of sugar has a mass of {s}. Convert the mass to {e}.","mL|L":"A bottle holds {s} of water. Convert the volume to {e}.","kJ|J":"A bite of a cracker gives the body {s} of energy. Convert the energy to {e}.","nm|m":"A beam of light has a wavelength of {s}. Convert the wavelength to {e}.","m|cm":"A wooden board is {s} long. Convert the length to {e}.","g|kg":"A package at the post office has a mass of {s}. Convert the mass to {e}.","s|ms":"A dropped ball falls for {s}. Convert the time to {e}.","mg|kg":"A bottle of tablets contains {s} of vitamin C. Convert the mass to {e}.","cm|km":"A school hallway is {s} long. Convert the length to {e}.","μm|mm":"A grain of sand is {s} wide. Convert the width to {e}.","nm|cm":"A beam of light has a wavelength of {s}. Convert the wavelength to {e}.","km|mm":"A street is {s} long. Convert the length to {e}.","mi|in":"A road race is {s} long. Convert the length to {e}.","h|s":"An airplane flight lasts {s}. Convert the time to {e}.","day|min":"A camping trip lasts {s}. Convert the time to {e}.","yd|in":"A roll of ribbon is {s} long. Convert the length to {e}.","mol|particles":"A glass contains {s} of water. Convert this amount to {e}.","particles|mol":"A balloon contains {s} of helium. Convert this amount to {e}."};
+C.conv=(from,to,v,s,e)=>{ let t=DA[from+"|"+to]; if(!t&&/^(atm|kPa|mmHg)$/.test(from)){ const a=v/({atm:1,kPa:101.3,mmHg:760}[from]); t=(a<.33?"The air pressure outside a flying airplane is {s}.":a<.95?"The air pressure on a high mountain is {s}.":a<1.05?"The air pressure at the beach is {s}.":"The air pressure inside a tire being filled is {s}.")+" Convert the pressure to {e}."; } return t?t.replace("{s}",()=>s).replace("{e}",()=>e):""; };
+})();
+
+/* chemfmt.js — one formatter for everything students type and everything shown back (Dec 25).
+   Standalone: no other files needed. Defines window.ChemFmt (and window.AS.FMT when the site's AS exists).
+
+   ChemFmt.format(text)  -> Unicode text for an input's value:  H2O -> H₂O, Ca2+ -> Ca²⁺, SO42- -> SO₄²⁻,
+                            6.02 x 10^23 -> 6.02 × 10²³, 10^-5 -> 10⁻⁵, 222/86Rn -> ²²²₈₆Rn, e- -> e⁻, -> -> →, cm3 -> cm³
+   ChemFmt.plain(text)   -> the same text in plain typing:  H2O, Ca2+, 6.02 x 10^23, 222/86Rn, ->   (format(plain(x)) == format(x))
+   ChemFmt.html(text)    -> safe, escaped HTML with <sub>/<sup>; with {fractions:true} also stacked fractions for
+                            calculation setups:  (25.0 g)/(18.02 g/mol)  ->  25.0 g over 18.02 g/mol.  Units like g/mol stay inline.
+   ChemFmt.attach(el, o) -> formats an <input>/<textarea> as the student types. Safe to call again on the same box.
+                            Keeps the cursor in place and fires a normal "input" event after a change.
+                            o.preview: an element (or true for one made under the box) that shows ChemFmt.html(value, {fractions:true}).
+   ChemFmt.attachAll(root, selector)  ->  attach to every matching box under root.
+   Boxes with data-nofmt (or class "nofmt") are never touched.
+   Only formula-shaped words change: every capital-letter group must be a real element symbol, and the word must
+   carry a digit or a charge. So "2 H2O" keeps its coefficient, "Oil A", "in 2024", "PM2.5", "Q2", "Fe(III)" stay as typed. */
+(function(){
+  const EL=("H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe "+
+    "Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr "+
+    "Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og").split(" ");
+  const Z={}; EL.forEach((s,i)=>Z[s]=i+1); Object.assign(Z,{e:-1,n:0,p:1,"β":-1,"α":2});
+  const SUB="₀₁₂₃₄₅₆₇₈₉", SUP="⁰¹²³⁴⁵⁶⁷⁸⁹";
+  const sub=d=>String(d).replace(/[0-9]/g,c=>SUB[c]).replace(/-/g,"₋").replace(/\+/g,"₊");
+  const sup=d=>String(d).replace(/[0-9]/g,c=>SUP[c]).replace(/[-−]/g,"⁻").replace(/\+/g,"⁺");
+  const SUPC="⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻", SUBC="₀₁₂₃₄₅₆₇₈₉₊₋";
+  const unS=c=>{ const i=SUPC.indexOf(c); return i<10?String(i):i===10?"+":"-"; };
+  const unB=c=>{ const i=SUBC.indexOf(c); return i<10?String(i):i===10?"+":"-"; };
+  const SKIP=/^(CC[0-9]?|SN[12]|E[12]|PS[1-4]|ESS[1-3]|ETS[1-2]|LS[1-4]|CO2e)$/;
+  const symsOK=f=>{ const m=f.match(/[A-Z][a-z]?/g); return !!m&&m.every(s=>Z[s]>0) && !/[a-z]{2}/.test(f.replace(/[A-Z][a-z]?/g,"")); };
+  /* boundary: start, or a character that is not a letter, digit or "." */
+  const B0="(^|[^A-Za-z0-9.])", B1="(?=$|[^A-Za-z0-9.]|\\.(?![0-9]))";
+  const FORM="((?:[A-Z][a-z]?[0-9]*|\\((?:[A-Z][a-z]?[0-9]*)+\\)[0-9]*|\\[(?:[A-Z][a-z]?[0-9]*|\\((?:[A-Z][a-z]?[0-9]*)+\\)[0-9]*)+\\][0-9]*)+)";
+  const reNuc=new RegExp(B0+"([0-9]{1,3})\\s?\\/\\s?(-?[0-9]{1,3})\\s?([A-Z][a-z]?|e|n|p|β|α)"+B1,"g");
+  const reFormula=new RegExp(B0+"([0-9]*)"+FORM+"(\\^?[0-9]*[+\\-−])?"+B1,"g");
+  const reElectron=new RegExp(B0+"([0-9]*)e[-−]"+B1,"g");
+
+  /* ---- plain typing -> Unicode ---- */
+  function format(text){
+    let t=plain(text);
+    t=t.replace(/<=>|<->/g,"⇌").replace(/-->|->/g,"→");
+    /* powers of ten: "6.02 x 10^23", "6.02x10-5", "x10^-5" */
+    t=t.replace(/([0-9.])\s*[xX*×]\s*10\s*\^\s*\(?([-−+]?[0-9]+)\)?/g,(m,a,e)=>`${a} × 10${sup(e)}`);
+    t=t.replace(/([0-9.])\s*[xX*×]\s*10([-−][0-9]+)(?![0-9.])/g,(m,a,e)=>`${a} × 10${sup(e)}`);
+    /* nuclear symbols: 222/86Rn, 4/2He, 0/-1e (the atomic number must match the symbol) */
+    t=t.replace(reNuc,(m,b,A,z,s)=>{ if(Z[s]===undefined||+z!==Z[s]||+A<Math.max(0,+z)) return m; return b+sup(A)+sub(z)+s; });
+    /* formulas and ions */
+    t=t.replace(reFormula,(m,b,coef,f,ch,off,all)=>{
+      if(!symsOK(f)) return m;
+      if(SKIP.test(f.replace(/[()]/g,""))) return m;
+      if(/[0-9]{4}|[A-Za-z)\]]0/.test(f)) return m;  /* no 4-digit subscripts, no subscript starting with 0 (CC0, doi numbers) */
+      const after=all.slice(off+m.length); if(/^[-–][0-9A-Za-z]/.test(after)&&!ch) return m;
+      if(b==="-"||b==="–"){ const bef=all.slice(0,off); if(/[A-Za-z0-9]$/.test(bef)) return m; }
+      if(!ch&&!/[0-9]/.test(f)) return m;
+      let body=f, charge="";
+      if(ch){ const cm=ch.replace("−","-").match(/^(\^?)([0-9]*)([+-])$/), caret=cm[1], d=cm[2], s=cm[3];
+        if(caret) charge=d+s;
+        else { /* digits typed straight before the sign: Ca2+ (charge), NH4+ (subscript 4, charge +), SO42- (sub 4, charge 2-) */
+          const lead=body.match(/[0-9]+$/); const single=/^[A-Z][a-z]?[0-9]*$/.test(body);
+          if(d) charge=d+s;
+          else if(lead&&(lead[0].length>=2||single)){ const ld=lead[0]; charge=ld.slice(-1)+s; body=body.slice(0,-1); }
+          else charge=s;
+          if(charge.length>1&&charge[0]==="1") charge=charge.slice(1); } }
+      body=body.replace(/([A-Za-z)\]])([0-9]+)/g,(x,a,dd)=>a+sub(dd));
+      return b+coef+body+(charge?sup(charge):""); });
+    t=t.replace(reElectron,(m,b,c)=>b+c+"e⁻");
+    /* gas-law variables: P1 V1 T1 P2 V2 T2 (and n1, n2) */
+    t=t.replace(new RegExp(B0+"([PVTn])([12])"+B1,"g"),(m,b,v,d)=>b+v+sub(d));
+    /* any other ^: x^2, 10^3, (aq)^2 ; a lone "^" being typed stays */
+    t=t.replace(/\^\s*\(([-−+]?[0-9.]+)\)/g,(m,e)=>sup(e)).replace(/\^([-−+]?[0-9]+[+-]?)/g,(m,e)=>sup(e));
+    /* units */
+    t=t.replace(/\b(c|d|k)?m3\b/g,(m,p)=>(p||"")+"m³").replace(/\b(c|d|k)?m2\b/g,(m,p)=>(p||"")+"m²");
+    return t; }
+
+  /* ---- Unicode -> plain typing ---- */
+  function plain(text){
+    let t=String(text==null?"":text);
+    t=t.replace(/⇌/g,"<=>").replace(/→/g,"->");
+    t=t.replace(/×\s*10([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+)/g,(m,e)=>"x 10^"+[...e].map(unS).join(""));
+    /* nuclear ²²²₈₆Rn */
+    t=t.replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹]+)([₀₁₂₃₄₅₆₇₈₉₋]+)([A-Za-zβα])/g,(m,a,z,s)=>[...a].map(unS).join("")+"/"+[...z].map(unB).join("")+s);
+    /* charges after a formula: Ca²⁺ -> Ca2+ ; other superscripts -> ^n */
+    t=t.replace(/([A-Za-z0-9)\]₀-₉]?)([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+)/g,(m,pre,s)=>{ const p=[...s].map(unS).join("");
+      if(/[+-]$/.test(p)&&/[A-Za-z)\]₀-₉]/.test(pre)) return pre+p.replace(/^1(?=[+-])/,"");
+      return pre+"^"+p; });
+    t=t.replace(/m\^([23])(?![0-9])/g,"m$1");
+    t=t.replace(/[₀₁₂₃₄₅₆₇₈₉]/g,unB);
+    return t; }
+
+  /* ---- display ---- */
+  const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  function html(text,o={}){
+    let t=esc(o.keep?text:format(text));
+    if(o.fractions) t=fractions(t,!!o.keep);
+    t=t.replace(/[₀₁₂₃₄₅₆₇₈₉₊₋]+/g,m=>`<sub>${[...m].map(unB).join("").replace(/-/g,"−")}</sub>`)
+       .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+/g,m=>`<sup>${[...m].map(unS).join("").replace(/-/g,"−")}</sup>`);
+    return t.replace(/\n/g,o.keep?'<span style="display:none">\n</span><br>':"<br>"); }
+  /* stacked fractions in calculation setups: (a)/(b), or number-with-unit / number-with-unit.
+     A slash between two units with no number (g/mol, J/g·K, mol/L) stays inline. */
+  const BP=x=>`<span class="cf-bp" style="font-size:1.9em;line-height:1;vertical-align:middle;font-weight:300;margin:0 .03em">${x}</span>`;
+  const HID=x=>`<span class="cf-h" style="display:none">${x}</span>`;
+  const FR=(n,d,keep)=>`<span class="cf-fr" style="display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .15em"><span style="padding:0 .2em">${n}</span>${keep?HID("/"):""}<span style="border-top:1.5px solid currentColor;padding:0 .2em;width:100%;text-align:center">${d}</span></span>`;
+  const UNITS=/^(mol|mols|moles?|atm|kpa|mmhg|torr|cal|kcal|kj|g|grams?|kg|kilograms?|mg|milligrams?|ml|milliliters?|millilitres?|l|liters?|litres?|j|joules?|kilojoules?|calories?|k|kelvin|s|sec|seconds?|min|minutes?|h|hr|hrs|hours?|days?|years?|cm|mm|m|km|meters?|metres?|centimeters?|ppm|amu|u|°c|m³|cm³|dm³|atoms?|molecules?|particles?|ions?|units?|electrons?)$/i;
+  const wordy=tok=>/^[A-Za-z]{2,}[.,:;]?$/.test(tok)&&!UNITS.test(tok.replace(/[.,:;]$/,""))&&!/^[A-Z][a-z]?$/.test(tok);
+  const unwrap=x=>{ x=x.trim(); if(/^\(.*\)$/.test(x)){ let d=0, ok=true; for(let i=0;i<x.length;i++){ if(x[i]==="(") d++; else if(x[i]===")"){ d--; if(d===0&&i<x.length-1){ ok=false; break; } } } if(ok) return x.slice(1,-1).trim(); } return x; };
+  /* Fractions (Dec 25 v2). A "/" is a unit slash (g/mol, J/g·K, and/or) when letters touch it on both sides.
+     Any other "/" splits its own term: terms end at operators (x × * · ÷ + −) and at words, so
+     "5.0 g/30.0 g x 100" keeps the 100 outside, and "10 g x (1 mol/44 g)" stacks the factor inside the parentheses.
+     Dates (12/25/2026) and terms with two slashes are left as typed. */
+  const isUnit=(L,R)=>/[A-Za-zΩ°µμ·]$/.test(L)&&/^[A-Za-zΩ°µμ]/.test(R)&&!/[₀-₉⁰¹²³⁴-⁹]$/.test(L);
+  /* split a side into [term, op, term, ...] without regex lookbehind (old Safari can't parse it) */
+  function splitOps(t){ const out=[]; let cur="", i=0;
+    while(i<t.length){ const sp=t.slice(i).match(/^\s+[x×*·÷+−–-]\s+/);
+      if(sp&&!/^10[⁰¹²³⁴-⁹⁻]/.test(t.slice(i+sp[0].length))){ out.push(cur,sp[0]); cur=""; i+=sp[0].length; continue; }
+      const c=t[i], pv=t[i-1]||"", nx=t[i+1]||"";
+      if(c===";"||(c===","&&/\s/.test(nx))){ out.push(cur,c); cur=""; i++; continue; }
+      if("x×*÷+".includes(c)&&/[0-9)\u0002]/.test(pv)&&/[0-9(\u0001]/.test(nx)&&!/^10[⁰¹²³⁴-⁹⁻]/.test(t.slice(i+1))){ out.push(cur,c); cur=""; i++; continue; }
+      cur+=c; i++; }
+    out.push(cur); return out; }
+  function side(t,keep){
+    if(/\d\s*\/\s*\d+\s*\/\s*\d/.test(t)) return t;
+    const store=[]; const ph=x=>{ store.push(x); return "\u0001"+(store.length-1)+"\u0002"; };
+        const unwrapR=x=>{ const y=x.trim(), m=y.match(/^\u0001(\d+)\u0002$/); if(m&&typeof store[+m[1]]==="string"&&/^\(.*\)$/.test(store[+m[1]])) return store[+m[1]].slice(1,-1).trim(); return y; };
+    function term(x,inParen){ const sl=[]; for(let i=0;i<x.length;i++) if(x[i]==="/"&&!isUnit(x.slice(0,i),x.slice(i+1))) sl.push(i);
+      if(sl.length!==1) return null; const i=sl[0]; let L=x.slice(0,i), R=x.slice(i+1);
+      const lt=L.split(/(\s+)/), rt=R.split(/(\s+)/); let a=lt.length; while(a>0&&!wordy(lt[a-1])) a--; let z=0; while(z<rt.length&&!wordy(rt[z])) z++;
+      const pre=lt.slice(0,a).join(""), num=lt.slice(a).join(""), den=rt.slice(0,z).join(""), post=rt.slice(z).join("");
+      if(!num.trim()||!den.trim()) return null; if(inParen&&(pre.trim()||post.trim())) return null;
+      if(keep) return pre+ph({fr:[unwrapK(num),unwrapK(den)]})+post;
+      const ws=num.match(/^\s*/)[0]; return pre+ws+ph({fr:[unwrapR(num),unwrapR(den)]})+(post?" "+post.trim():""); }
+    /* keep mode (math box): every typed character stays in the output, removed ones are hidden, so the caret can be mapped */
+    const unwrapK=x=>{ const m=x.match(/^(\s*)\u0001(\d+)\u0002(\s*)$/); if(m&&typeof store[+m[2]]==="string"&&/^\(.*\)$/.test(store[+m[2]])){ const g=store[+m[2]]; return m[1]+HID("(")+g.slice(1,-1)+HID(")")+m[3]; } return x; };
+    /* parentheses, innermost first */
+    for(let k=0;k<12;k++){ const nt=t.replace(/\(([^()\u0001]*(?:\u0001\d+\u0002[^()\u0001]*)*)\)/g,(m,c)=>{ const f=term(c,true); return f===null? ph(m) : ph({wrap:f}); }); if(nt===t) break; t=nt; }
+    /* top level: split into terms */
+    t=splitOps(t).map((x,j)=>j%2?x:(term(x,false)??x)).join("");
+    const out=x=>x.replace(/\u0001(\d+)\u0002/g,(m,n)=>{ const v=store[+n]; return typeof v==="string"? out(v) : v.wrap!=null? BP("(")+out(v.wrap)+BP(")") : FR(out(v.fr[0]),out(v.fr[1]),keep); });
+    return out(t); }
+  function fractions(t,keep){ return t.split(/(\s*=\s*|\s*→\s*)/).map((x,i)=>i%2?x:side(x,keep)).join(""); }
+
+  /* ---- live boxes ---- */
+  let busy=false;
+  function fix(el){ if(busy||!el||el.dataset.nofmt!=null||el.classList.contains("nofmt")) return;
+    const v=el.value, pos=el.selectionStart==null?v.length:el.selectionStart, f=format(v);
+    if(f===v) return;
+    const np=format(v.slice(0,pos)).length;
+    el.value=f; try{ if(document.activeElement===el) el.setSelectionRange(np,np); }catch(e){}
+    busy=true; try{ el.dispatchEvent(new Event("input",{bubbles:true})); } finally{ busy=false; } }
+  function attach(el,o={}){ if(o.live){ const {live,...rest}=o; attach(el,rest); return mathBox(el); }
+    if(!el||el._cfOn) { if(el&&o.preview&&!el._cfPrev) addPrev(el,o.preview); return el; }
+    el._cfOn=true; el.addEventListener("input",()=>{ if(!busy) fix(el); upd(el); });
+    if(o.preview) addPrev(el,o.preview); fix(el); upd(el); return el; }
+  function addPrev(el,p){ const box=p===true? Object.assign(document.createElement("div"),{className:"cf-preview"}) : p; if(p===true) el.insertAdjacentElement("afterend",box); el._cfPrev=box; }
+  function upd(el){ if(el._cfPrev) el._cfPrev.innerHTML=el.value?html(el.value,{fractions:true}):""; }
+  function attachAll(root,sel){ (root||document).querySelectorAll(sel||'input[type="text"],input:not([type]),textarea').forEach(x=>attach(x)); }
+
+
+  /* ---- math box (Dec 25): fractions stack where the student types ----
+     The real input/textarea stays in place, focused and transparent, on top of a display drawn from its value.
+     Everything else (el.value, input events, Enter, undo, phone keyboards, saving, grading) is unchanged. */
+  let mbCss=false;
+  function mbStyle(){ if(mbCss) return; mbCss=true; const st=document.createElement("style"); st.textContent=
+   ".cf-mb{position:relative;display:inline-block;vertical-align:middle;max-width:100%}"+
+   ".cf-mb>.cf-mb-in{position:absolute!important;inset:0;width:100%!important;height:100%!important;opacity:0;color:transparent;background:transparent;caret-color:transparent;font-size:16px;resize:none;z-index:1;cursor:text}"+
+   ".cf-mb-show{box-sizing:border-box;min-height:2.4em;padding:.35em .55em;border:1.5px solid #9fb3ba;border-radius:8px;background:#fff;line-height:1.5;white-space:pre-wrap;word-break:break-word;font:inherit;color:inherit;display:flex;flex-wrap:wrap;align-items:center;align-content:center}"+
+   ".cf-mb.cf-focus .cf-mb-show{border-color:#1F8FA8;box-shadow:0 0 0 3px rgba(64,186,210,.25)}"+
+   ".cf-mb.ok .cf-mb-show{border-color:#2e8b57;background:#eef8f1}.cf-mb.no .cf-mb-show{border-color:#c0392b;background:#fbeeee}"+
+   ".cf-mb-show .cf-car{display:inline-block;width:0;height:1.15em;border-left:1.5px solid currentColor;margin-right:-1.5px;vertical-align:middle;animation:cfBlink 1s steps(1) infinite}"+
+   ".cf-mb-show .cf-sel{background:rgba(64,186,210,.35)}"+
+   ".cf-mb-show .cf-ph{color:#8a9aa0}"+".cf-mb-line{display:block;max-width:100%}"+
+   "@keyframes cfBlink{50%{opacity:0}}"; document.head.appendChild(st); }
+  const textNodes=root=>{ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT), a=[]; let n; while((n=w.nextNode())) a.push(n); return a; };
+  const isHid=n=>!!(n.parentElement&&n.parentElement.closest(".cf-h"));
+  function mathBox(el){ if(!el||el._cfMath) return el; el._cfMath=true; mbStyle(); attach(el);
+    const wrap=document.createElement("span"); wrap.className="cf-mb"; const show=document.createElement("div"); show.className="cf-mb-show"; show.setAttribute("aria-hidden","true");
+    const cs=getComputedStyle(el); const w=el.style.width||(el.offsetWidth?el.offsetWidth+"px":""); if(w) wrap.style.width=w; else wrap.style.width="100%";
+    if(el.tagName==="TEXTAREA"&&el.offsetHeight) show.style.minHeight=el.offsetHeight+"px";
+    show.style.fontSize=Math.max(16,parseFloat(cs.fontSize)||16)+"px"; show.style.textAlign=cs.textAlign;
+    el.parentNode.insertBefore(wrap,el); wrap.appendChild(show); wrap.appendChild(el); el.classList.add("cf-mb-in");
+    const mirror=()=>{ wrap.classList.toggle("ok",el.classList.contains("ok")); wrap.classList.toggle("no",el.classList.contains("no")||el.classList.contains("bad")); };
+    new MutationObserver(mirror).observe(el,{attributes:true,attributeFilter:["class"]});
+    /* map: a click on the display -> index in the value */
+    const idxAt=(x,y)=>{ let node=null, off=0;
+      if(document.caretPositionFromPoint){ const c=document.caretPositionFromPoint(x,y); if(c){ node=c.offsetNode; off=c.offset; } }
+      else if(document.caretRangeFromPoint){ const r=document.caretRangeFromPoint(x,y); if(r){ node=r.startContainer; off=r.startOffset; } }
+      if(!node||!show.contains(node)) return el.value.length;
+      if(node.nodeType!==3){ const kids=[...node.childNodes].slice(0,off); let n2=0; kids.forEach(k=>n2+=(k.textContent||"").replace(/\u200b/g,"").length); const pre=textNodes(show); let tot=0; for(const t of pre){ if(node.contains(t)) break; tot+=t.nodeValue.length; } return Math.min(el.value.length,tot+n2); }
+      let tot=0; for(const t of textNodes(show)){ if(t===node) return Math.min(el.value.length,tot+off); if(!t.parentElement.closest(".cf-car")) tot+=t.nodeValue.length; } return el.value.length; };
+    /* draw: value -> display, with the caret (or selection) put back at its index */
+    const draw=()=>{ const v=el.value, foc=document.activeElement===el && !el.readOnly && !el.disabled;
+      wrap.classList.toggle("cf-focus",foc);
+      if(!v){ show.innerHTML=foc?'<span class="cf-car"></span>':(el.placeholder?`<span class="cf-ph">${esc(el.placeholder)}</span>`:"&#8203;"); return; }
+      show.innerHTML=`<span class="cf-mb-line">${html(v,{fractions:true,keep:true})}</span>`;
+      if(!foc) return;
+      const a=el.selectionStart??v.length, b=el.selectionEnd??a;
+      const nodes=textNodes(show); let tot=0, placed=false;
+      const put=(t,off)=>{ const car=document.createElement("span"); car.className="cf-car";
+        if(isHid(t)){ const h=t.parentElement.closest(".cf-h"); h.parentNode.insertBefore(car, off===0? h : h.nextSibling); }
+        else { const r=t.splitText(off); r.parentNode.insertBefore(car,r); } placed=true; };
+      if(b>a){ /* selection: highlight the chosen characters */
+        for(const t of nodes){ const s0=tot, e0=tot+t.nodeValue.length; tot=e0; if(isHid(t)||e0<=a||s0>=b) continue; const i0=Math.max(a,s0)-s0, i1=Math.min(b,e0)-s0; let mid=t; if(i0>0) mid=t.splitText(i0); if(i1-i0<mid.nodeValue.length) mid.splitText(i1-i0); const sp=document.createElement("span"); sp.className="cf-sel"; mid.parentNode.insertBefore(sp,mid); sp.appendChild(mid); }
+        return; }
+      for(let k=0;k<nodes.length&&!placed;k++){ const t=nodes[k], L=t.nodeValue.length;
+        if(a>=tot&&a<=tot+L){ const last=k===nodes.length-1;
+          if(isHid(t)){ if(a===tot) put(t,0); else if(last) put(t,1); }
+          else put(t,a-tot); }
+        tot+=L; }
+      if(!placed) show.appendChild(Object.assign(document.createElement("span"),{className:"cf-car"})); };
+    el._cfDraw=draw;
+    ["input","keyup","keydown","focus","blur","select","click","mouseup","touchend"].forEach(e=>el.addEventListener(e,()=>setTimeout(draw,0)));
+    document.addEventListener("selectionchange",()=>{ if(document.activeElement===el) draw(); });
+    /* clicks: the transparent box is on top; find where the student clicked in the drawing */
+    el.addEventListener("pointerdown",ev=>{ if(ev.button>0) return; el.style.pointerEvents="none"; const i=idxAt(ev.clientX,ev.clientY); el.style.pointerEvents="";
+      ev.preventDefault(); el.focus(); try{ el.setSelectionRange(i,i); }catch(e){} draw(); });
+    /* up/down: hop between numerator and denominator */
+    el.addEventListener("keydown",ev=>{ if(ev.key!=="ArrowUp"&&ev.key!=="ArrowDown") return; const car=show.querySelector(".cf-car"); if(!car) return; const fr=car.closest(".cf-fr"); if(!fr) return; const r=car.getBoundingClientRect(), part=car.parentElement.closest(".cf-fr>span");
+      const kids=[...fr.children].filter(c=>!c.classList.contains("cf-h")); const target= ev.key==="ArrowDown"? kids[1] : kids[0]; if(!target||target===part) return; const tr=target.getBoundingClientRect();
+      ev.preventDefault(); el.style.pointerEvents="none"; const i=idxAt(Math.min(Math.max(r.left,tr.left+1),tr.right-1),tr.top+tr.height/2); el.style.pointerEvents=""; try{ el.setSelectionRange(i,i); }catch(e){} draw(); });
+    /* value set from code (restored answers, resets) */
+    const proto=Object.getPrototypeOf(el), d=Object.getOwnPropertyDescriptor(proto,"value");
+    if(d&&d.set) Object.defineProperty(el,"value",{configurable:true,get(){ return d.get.call(this); },set(x){ d.set.call(this,x); if(!busy) setTimeout(()=>{ fix(el); draw(); },0); }});
+    draw(); return el; }
+  const api={format,plain,html,attach,attachAll,fix,mathBox,version:"dec25c"};
+  window.ChemFmt=api; if(window.AS) window.AS.FMT=api;
+})();
+
+/* ---- site hooks (Dec 25): every text box on every page formats as the student types ---- */
+(function(){ const F=window.ChemFmt, A=window.AS; if(!F) return;
+  const ok=t=>(t instanceof HTMLTextAreaElement||(t instanceof HTMLInputElement&&/^(text|search|)$/.test(t.type||"")))&&!t.closest("[data-nofmt],.nofmt")&&!t.readOnly;
+  document.addEventListener("input",ev=>{ const t=ev.target; if(ok(t)) F.fix(t); });
+  /* calculation setups: a box with data-fmt-live (or the older data-fmt-preview) becomes a math box: fractions stack where the student types */
+  const SEL="textarea[data-fmt-preview],input[data-fmt-preview],textarea[data-fmt-live],input[data-fmt-live]"; const one=el=>F.attach(el,{live:true}); const prev=()=>document.querySelectorAll(SEL).forEach(one);
+  if(document.readyState!=="loading") prev(); else document.addEventListener("DOMContentLoaded",prev);
+  document.addEventListener("focusin",ev=>{ const t=ev.target; if(t&&t.matches&&t.matches(SEL)) one(t); });
+  if(A&&A.U0&&A.U0.num){ const n0=A.U0.num; A.U0.num=s=>n0(F.plain(s).replace(/\bx\s+10\^/g,"x10^")); }
+})();
+
+/* ---- Dec 25: plain formulas in display text (menus with values, Learning Check vocab) get the same formatting ---- */
+(function(){ const F=window.ChemFmt; if(!F) return;
+  const SCOPE="option[value],.lc-vocab li,.lc-vocab .dd-card,[data-fmt-text]";
+  const skip=n=>n.parentElement&&n.parentElement.closest("input,textarea,script,style,code,pre,.how,[data-nofmt],.nofmt");
+  function fixNode(n){ if(n.nodeType!==3||skip(n)) return; const t=n.nodeValue; if(!/[A-Za-z][0-9+\-]|\^|->|<=>/.test(t)) return; const f=F.format(t); if(f!==t) n.nodeValue=f; }
+  function walk(el){ const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT); let n; while((n=w.nextNode())) fixNode(n); }
+  function run(root){ if(!root||!root.querySelectorAll) return; if(root.matches&&root.matches(SCOPE)) walk(root); root.querySelectorAll(SCOPE).forEach(walk); const c=root.closest&&root.closest(SCOPE); if(c) walk(c); }
+  F.fixText=run;
+  function start(){ run(document.body); let q=new Set(), on=false;
+    new MutationObserver(ms=>{ for(const m of ms){ const t=m.target; if(t.nodeType===1&&(t instanceof SVGElement)) continue; if(m.type==="characterData"){ const e=t.parentElement; if(e&&e.closest(SCOPE)) q.add(e); } else m.addedNodes.forEach(a=>{ if(a.nodeType===1&&!(a instanceof SVGElement)) q.add(a); else if(a.nodeType===3&&a.parentElement&&a.parentElement.closest(SCOPE)) q.add(a.parentElement); }); }
+      if(q.size&&!on){ on=true; queueMicrotask(()=>{ const s=[...q]; q.clear(); on=false; s.forEach(run); }); } }).observe(document.body,{childList:true,subtree:true,characterData:true});
+  }
+  if(document.readyState!=="loading") start(); else document.addEventListener("DOMContentLoaded",start);
+})();
+
+/* Dec 25: A.SOLVE, the shared equation-solver engine (calculation game kind 1).
+   A game is a short description: its problem maker, its givens table and its steps. The engine owns everything a student sees
+   and does the same way in every game (Calculation game rules doc, https://claude.ai/artifact/CXi15RmXvg4Yh9C7mDbiD6):
+   - one frame: level buttons + New problem on top, the one feedback line, then the problem (with A.CTX context when there is one);
+   - numbered steps, each with its own Check button; Enter in any box of a step = its Check; later steps stay locked;
+   - a right box turns green, a wrong one red (cleared as soon as the student types), a rounding prompt stays neutral (yellow line);
+   - after 2 misses on a step the message shows the setup for that step; after 3, a Show me button fills the step in
+     and the problem no longer counts toward the streak;
+   - going back: any earlier step can be changed; the later steps lock again and are rechecked against the new values;
+   - numbers go through A.parseTyped / A.CALC (2% range, early rounding counts, sig-fig prompts); units are forgiving.
+   Step types: givens, choose, convert, solve, unit. Games: SOLVE.GAMES (ideal first). */
+(function(){ const A=window.AS; if(!A||!A.Game) return;
+const S0=A.SOLVE={GAMES:{}};
+const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const UN={"°C":["°c","c","deg c","degc","degrees c","degrees celsius","celsius","oc","º c","ºc"],"K":["k","kelvin","kelvins"],"L":["l","liter","liters","litre","litres"],"mL":["ml","milliliter","milliliters","millilitre","cm3","cm³"],
+  "atm":["atm","atmosphere","atmospheres","atms"],"kPa":["kpa","kilopascal","kilopascals"],"mmHg":["mmhg","mm hg","torr"],"mol":["mol","mole","moles","mols"],"g":["g","gram","grams"],"kg":["kg"],
+  "J":["j","joule","joules"],"kJ":["kj","kilojoule","kilojoules"],"J/g·K":["j/g·k","j/gk","j/g k","j/g*k","j/g.k","j/g-k","j/(g·k)","j/(g*k)","j/g/k","j/g•k","j/g°c","j/g·°c","j/(g·°c)","j/g*°c","j/gc","j/g c","j/g·c","j/g*c","j/g°k","j/g·°k","j/g.°c","j/g-°c","j/(g°c)"],"J/g":["j/g","j/gram","joules per gram","j per g"],"M":["molar","mol/l"],"m":["molal","mol/kg"],"°C/m":["°c/m","c/m","degc/m","°c/molal"],"g/mol":["g/mol"]};
+S0.normU=u=>{ const r0=String(u||"").replace(/[⁰-⁹]/g,"").trim(); if(r0==="M"||r0==="m") return r0;  /* M (molarity) is not m (molality) */
+  const s=r0.toLowerCase().replace(/\s+/g," "); if(!s) return ""; for(const [k,a] of Object.entries(UN)) if(k.toLowerCase()===s||a.includes(s)) return k; return s; };
+S0.nice=v=>{ const a=Math.abs(v); return a>=1000? String(+v.toPrecision(4)) : a>=100? String(+v.toFixed(1)) : a>=10? String(+v.toFixed(2)) : String(+v.toPrecision(3)); };
+S0.show=v=>(+S0.nice(v)).toLocaleString("en-US",{maximumSignificantDigits:6});  /* 35,700 with its comma, as in the problem */
+S0.q=q=>q? `${(+q[0]).toLocaleString("en-US")} ${q[1]}` : "";
+const num=t=>{ const p=A.parseTyped(String(t==null?"":t)); return p? p.v : NaN; };
+const near=(a,b,rel,abs=0)=>isFinite(a)&&Math.abs(a-b)<=Math.max(abs,Math.abs(b)*rel)+1e-12;
+
+S0.game=function(host,def){
+  const LV=def.levels||[["easy","Easy"],["med","Medium"],["hard","Hard"]]; let level=def.level||LV[0][0];
+  const g=A.Game(host,{how:typeof def.how==="function"?def.how(level):def.how}); const howEl=g.root.querySelector(".how");
+  g.seg("Level",LV,level,v=>{ level=v; if(howEl&&typeof def.how==="function") howEl.innerHTML=def.how(level); next(); });
+  const segs=(def.segs||[]).map(sg=>Object.assign({},sg)); segs.forEach(sg=>g.seg(sg.label,sg.choices,sg.value,v=>{ sg.value=v; next(); }));
+  g.button("New problem",()=>next(),"ghost");
+  const GIV={id:"giv",type:"givens",title:def.givTitle||"Write down the given information"};
+  const build=(Pb,lv)=>{ const DS=(def.stepsFor? def.stepsFor(Pb,lv) : typeof def.steps==="function"? def.steps() : def.steps).slice(), at=typeof def.givAt==="function"? def.givAt(Pb,lv) : def.givAt;
+    return at? DS.slice(0,at).concat([GIV],DS.slice(at)) : [GIV].concat(DS); };
+  let STEPS=def.stepsFor? [GIV] : build();  /* def.stepsFor(Pb, level): steps that depend on the problem (Graham: a molar-mass step on Hard) */  /* def.givAt: steps that come before the givens table (heat: pick the equation first) */
+  let S=null, dd=null;
+  const $=sel=>g.stage.querySelector(sel), stepEl=id=>$(`.sv-step[data-id="${id}"]`);
+  const idx=id=>STEPS.findIndex(s=>s.id===id);
+  function next(){ g.fresh(); g.msg(""); const opts={}; segs.forEach(sg=>opts[sg.key||sg.label]=sg.value);
+    const Pb=def.make(level,opts); if(def.stepsFor) STEPS=build(Pb,level); S={Pb,level,vals:{},pick:{},conv:{},subs:{},done:{},miss:{},helped:false}; host._sv={S:()=>S,def,steps:()=>STEPS,show:id=>showMe(id),check:id=>check(id)}; host[def.hostKey||"_ig"]={P:()=>Pb};
+    S.gtxt={}; String(Pb.text).replace(/<v k="(\w+)">(.*?)<\/v>/g,(m0,k,t)=>{ S.gtxt[k]=t.replace(/<(?!\/?su[bp])[^>]+>/g,"").trim(); return m0; });  /* how each value reads in the problem (50.0 mL keeps its zero) */
+    const ctx=def.ctx? def.ctx(Pb) : "";  /* question wording lives in the problem makers (c9w_context.js wraps them), so no extra line by default */
+    const text=Pb.text.replace(/<v k="(\w+)">(.*?)<\/v>/g,(_,k,t)=>`<span class="t7-val" data-k="${k}">${t}</span>`);
+    g.stage.innerHTML=(ctx?`<p class="sv-ctx">${ctx}</p>`:"")+`<div class="t7-prob">${text}</div>`+STEPS.map((s,i)=>`<div class="da-step sv-step${i?" locked":""}" data-id="${s.id}"><h4>Step ${i+1}: ${typeof s.title==="function"?s.title(S):s.title}</h4><div class="sv-body"></div></div>`).join("");
+    render(STEPS[0].id); }
+  /* ---------- drawing one step ---------- */
+  const ctrl=(id,label)=>`<div class="controls sv-ctl" style="justify-content:flex-end"><button class="btn sm" type="button" data-sv-check="${id}">${label||`Check Step ${idx(id)+1}`}</button></div>`;
+  function render(id){ const s=STEPS[idx(id)], el=stepEl(id), body=el.querySelector(".sv-body"); const keep={}; A.$$("input[data-sv]",body).forEach(i=>keep[i.dataset.sv]=i.value);
+    el.classList.remove("locked"); const T=TYPES[s.type]; body.innerHTML=T.html(s,S,level)+(T.noCheck||(s.type==="convert"&&!TYPES.convert.list(s,S).length)?"":ctrl(id,s.checkLabel));
+    A.$$("input[data-sv]",body).forEach(i=>{ if(keep[i.dataset.sv]!=null) i.value=keep[i.dataset.sv];
+      i.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); check(id); } });
+      i.addEventListener("input",()=>{ i.classList.remove("no","bad"); reopen(id); }); });
+    A.$$("[data-sv-check]",body).forEach(b=>b.addEventListener("click",()=>check(b.dataset.svCheck)));
+    T.wire&&T.wire(s,S,body,{reopen:()=>reopen(id),check:()=>check(id),g});
+    if(s.type==="choose"&&s.auto&&s.auto(S,level)) setTimeout(()=>{ if(!S.done[id]){ S._try=String(s.right(S)); check(id); } },0);  /* chosen for the student (easy level) */
+    if(s.type==="convert"&&!TYPES.convert.list(s,S).length) setTimeout(()=>{ if(!S.done[id]&&!stepEl(id).classList.contains("locked")) check(id); },0);  /* nothing to convert: the step passes by itself */
+    A.fitMath&&A.fitMath(g.stage); }
+  /* a change to a solved step: it and every later step must be checked again */
+  function reopen(id){ if(!S.done[id]) return; const i=idx(id); STEPS.slice(i).forEach((s,j)=>{ S.done[s.id]=false; if(j>0){ const el=stepEl(s.id); el.classList.add("locked"); } }); S.finished=false; }
+  function lockAfter(id){ STEPS.slice(idx(id)+1).forEach(s=>{ S.done[s.id]=false; stepEl(s.id).classList.add("locked"); }); }
+  /* ---------- checking ---------- */
+  function check(id){ const i=idx(id), s=STEPS[i]; if(i>0&&!S.done[STEPS[i-1].id]){ g.msg(`Finish Step ${i} first.`,"warn"); return; }
+    const body=stepEl(id).querySelector(".sv-body"), r=TYPES[s.type].check(s,S,body,level);
+    if(r.prompt){ g.msg(r.prompt,"warn"); return; }
+    if(!r.ok){ S.miss[id]=(S.miss[id]||0)+1; g.lose(); const n=S.miss[id];
+      let m=r.msg||"Not yet. Check this step again."; const set=s.setup&&s.setup(S); if(n>=2&&set) m+=`<br><span class="sv-setup">${set}</span>`;
+      g.msg(`Step ${i+1}: ${m}`,"bad"); if(n>=3) offerShow(id); lockAfter(id); return; }
+    S.done[id]=true; const nx=STEPS[i+1];
+    if(!nx){ S.finished=true; const fin=def.finish? def.finish(S) : "✔ Solved."; if(S.helped){ g.msg(fin+" Try a new problem on your own to count it toward your streak.","good"); } else { g.win(); g.msg(fin,"good"); } return; }
+    g.msg(r.msg||`✔ Now Step ${i+2}.`,"good"); render(nx.id); }
+  function offerShow(id){ const el=stepEl(id); if(el.querySelector("[data-sv-show]")) return; const c=el.querySelector(".sv-ctl")||el.querySelector(".sv-body");
+    const b=A.h("button",{type:"button",class:"btn sm ghost","data-sv-show":id},"Show me"); b.addEventListener("click",()=>showMe(id)); c.insertBefore(b,c.firstChild); }
+  function showMe(id){ const s=STEPS[idx(id)], body=stepEl(id).querySelector(".sv-body"); S.helped=true; g.lose(); TYPES[s.type].fill(s,S,body,level); check(id); }
+  /* ---------- step types ---------- */
+  const TYPES={
+    givens:{
+      html(s,S,lv){ const rows=typeof def.table.rows==="function"?def.table.rows(S):def.table.rows, cols=def.table.cols, keyOf=(r,c)=>r.k+(c?c[0]:"");
+        const slot=k=>lv==="hard"? `<span class="g8-ty" data-s="${k}"><input class="ty-n" data-sv="n-${k}" placeholder="number" autocomplete="off" aria-label="${k} number"><input class="ty-u" data-sv="u-${k}" placeholder="unit" autocomplete="off" aria-label="${k} unit"></span>` : `<span class="da-slot g8-slot" data-s="${k}"></span>`;
+        const head=cols?`<tr><th></th>${cols.map(c=>`<th>${c[1]}</th>`).join("")}</tr>`:"";
+        return `<p class="muted g8-tip">${lv==="hard"?"Type each value and its unit. Type ? for the unknown. Leave a box empty if the problem does not give that value.":"Drag each highlighted value from the problem into the table. Then drag the highlighted unknown into its box. Leave a box empty if the problem does not give that value."}</p>
+          <table class="g8-giv">${head}${rows.map(r=>`<tr><th>${r.name}</th>${(cols||[null]).map(c=>`<td>${r.sym?`<span class="mth">${r.sym(c&&c[0])}</span> = `:""}${r.fixed?`<b>${r.fixed}</b>`:slot(keyOf(r,c))}</td>`).join("")}</tr>`).join("")}</table>
+          ${lv!=="hard"?`<div class="dd-pool" data-r="pool"></div>`:`<p class="muted g8-tip">Units: ${def.unitList||"atm, kPa, L, mL, mol, g, K, °C"} (type <b>deg</b> to get °).</p>`}`; },
+      wire(s,S,body,ctl){ if(S.level==="hard"){ dd=null; return; }
+        const Pb=S.Pb, used=new Set(), ov=def.cards?def.cards(Pb):{}, keys=A.$$("[data-s]",body).map(e=>e.dataset.s);
+        const cards=Object.entries(Pb.g).filter(([k])=>keys.includes(k)).map(([k,q])=>({id:k,html:ov[k]||S0.q(q)})).concat(Array.from({length:def.nUnk?def.nUnk(S):1},(_,i)=>({id:i?"unk"+i:"unk",html:"?"})));
+        const srcs=A.$$(".t7-prob .t7-val",g.stage).map(el=>{ const k=el.dataset.k; if(!k||used.has(k)||ov[k]||!(k==="unk"||keys.includes(k)||/^x\d/.test(k))) return null; used.add(k); return {id:k,el,html:k==="unk"?"?":el.innerHTML}; }  /* the card reads exactly as the problem does (50.0 mL keeps its zero) */).filter(Boolean);
+        dd=A.TextDrag({root:g.root,pool:body.querySelector('[data-r="pool"]'),targets:A.$$(".g8-slot",body).map(el=>({el,id:el.dataset.s})),sources:srcs,extras:cards.filter(c=>!used.has(c.id)),onChange:()=>{ ctl.reopen(); A.$$(".g8-slot",body).forEach(x=>x.classList.remove("bad")); }}); },
+      read(k,S,body){ if(S.level!=="hard"){ const pl=dd.placement(); const id=Object.keys(pl).find(i=>pl[i]===k); return id? (/^unk/.test(id)?"?":id) : null; }
+        const n=(body.querySelector(`[data-sv="n-${k}"]`).value||"").trim(), u=(body.querySelector(`[data-sv="u-${k}"]`).value||"").trim(); if(n==="?") return "?"; if(!n) return null; return {v:num(n),u:S0.normU(u)}; },
+      check(s,S,body){ const Pb=S.Pb; let bad=null; S.kT={};
+        A.$$("[data-s]",body).forEach(el=>{ const k=el.dataset.s, r=TYPES.givens.read(k,S,body), want=def.want? def.want(k,S) : Pb.unk===k? "?" : Pb.g[k]||null; let ok;
+          if(want==="?") ok=r==="?"; else if(!want) ok=r==null; else if(S.level!=="hard") ok=r===k;
+          else { const asK=want[1]==="°C"&&r&&r!=="?"&&r.u==="K"&&[want[0]+273,want[0]+273.15].some(w=>Math.abs(r.v-w)<=.2); if(asK) S.kT[k]=r.v;
+            ok=asK||(r&&r!=="?"&&near(r.v,want[0],6e-4,k[0]==="T"?.2:1e-9)&&r.u===S0.normU(want[1])); }
+          el.classList.toggle("good",ok); el.classList.toggle("bad",!ok);
+          if(!ok&&!bad&&def.givBad) bad=def.givBad(k,want,r,S);
+          if(!ok&&!bad) bad= want==="?"? `${def.label(k)} is the unknown. ${S.level==="hard"?"Type ? in its box.":"Drag the words in the question that name it into this box."}` : !want? `The problem does not give ${def.label(k)}. Leave that box empty.` : S.level==="hard"&&r&&r!=="?"&&near(r.v,want[0],1e-6)? `Check the unit of ${def.label(k)}.` : `Check ${def.label(k)}.`; });
+        if(bad) return {ok:false,msg:bad}; if(dd) dd.mark(()=>true);
+        S.vals={}; Object.entries(Pb.g).forEach(([k,q])=>{ if(Array.isArray(q)) S.vals[k]=S.kT[k]!=null?[S.kT[k],"K"]:q.slice(); }); return {ok:true,msg:def.givDone?def.givDone(S):"✔ The table is right."}; },
+      fill(s,S,body){ if(S.level==="hard"){ A.$$("[data-s]",body).forEach(el=>{ const k=el.dataset.s, w=def.want? def.want(k,S) : S.Pb.unk===k?"?":S.Pb.g[k]; body.querySelector(`[data-sv="n-${k}"]`).value= w==="?"?"?":w?w[0]:""; body.querySelector(`[data-sv="u-${k}"]`).value= w&&w!=="?"?w[1]:""; }); return; }
+        const pl=dd.placement(), ov=def.cards?def.cards(S.Pb):{}; A.$$("[data-s]",body).forEach(el=>{ const k=el.dataset.s, w=def.want? def.want(k,S) : S.Pb.unk===k?"?":S.Pb.g[k], id=w==="?"?"unk":w?k:null; if(!id||(id!=="unk"&&pl[id]===k)||(id==="unk"&&Object.keys(pl).some(i=>/^unk/.test(i)&&pl[i]===k))) return;
+          const src=(!ov[id]&&g.root.querySelector(`.t7-val[data-k="${id}"]`))||[...body.querySelectorAll('[data-r="pool"] .tx-extra:not(.used)'),...g.root.querySelectorAll(".tx-extra")].find(x=>x.innerHTML.trim()===(id==="unk"?"?":(ov[id]||S0.q(S.Pb.g[id])).trim())); if(src){ const ent=()=>new KeyboardEvent("keydown",{key:"Enter",bubbles:true}); src.dispatchEvent(ent()); el.dispatchEvent(ent()); } }); } },
+    choose:{ noCheck:true,
+      html(s,S,lv){ if(s.auto&&s.auto(S,lv)){ const o=s.options(S).find(o=>o.v===String(s.right(S))); return `<div class="t7-eqpick on"><span class="t7-line">${o.html}</span></div>${s.autoNote?`<p class="muted g8-tip">${s.autoNote}</p>`:""}`; }
+        return (s.tip?`<p class="muted g8-tip">${s.tip}</p>`:"")+`<div class="g8-rch">${s.options(S).map(o=>`<button type="button" class="btn ghost t7-eqb" data-sv-opt="${esc(o.v)}"><span class="t7-line">${o.html}</span></button>`).join("")}</div>`; },
+      wire(s,S,body,ctl){ A.$$("[data-sv-opt]",body).forEach(b=>b.addEventListener("click",()=>{ if(S.pick[s.id]===b.dataset.svOpt&&S.done[s.id]) return; ctl.reopen(); S._try=b.dataset.svOpt; A.$$("[data-sv-opt]",body).forEach(x=>{ x.classList.remove("ok","no"); x.setAttribute("aria-pressed",String(x===b)); }); ctl.check(); })); },
+      check(s,S,body){ const v=S._try, b=body.querySelector(`[data-sv-opt="${CSS.escape(v||"")}"]`); if(v==null) return {ok:false,msg:"Choose one."}; const ok=String(s.right(S))===v; if(b) A.markBox(b,ok);
+        if(!ok) return {ok:false,msg:s.bad?s.bad(S,v):"Not that one."}; S.pick[s.id]=v; return {ok:true,msg:s.good?s.good(S,v):null}; },
+      fill(s,S,body){ S._try=String(s.right(S)); } },
+    convert:{
+      list(s,S){ return (S._cv=S._cv||{})[s.id]||(S._cv[s.id]=s.list(S)); },
+      html(s,S){ S._cv&&delete S._cv[s.id]; const L=TYPES.convert.list(s,S); if(!L.length) return `<p class="g8-ok">✔ ${s.none?s.none(S):"No conversions are needed."}</p>`;
+        return L.map((c,i)=>`<div class="g8-conv">${c.lab?`<span>${c.lab}:</span> `:""}<span class="mth">${c.eq}</span> <input class="inp" data-sv="cv${i}" inputmode="decimal" style="width:130px" aria-label="converted value"> <b>${c.to}</b></div>`).join(""); },
+      check(s,S,body){ const L=TYPES.convert.list(s,S); let ok=true; L.forEach((c,i)=>{ const inp=body.querySelector(`[data-sv="cv${i}"]`), v=num(inp.value), good=c.ans.some(a=>near(v,a,c.rel??.01,c.abs||0)); A.markBox(inp,good); if(good) S.conv[c.k]=[v,c.to]; else ok=false; });
+        if(!ok) return {ok:false,msg:s.hint?s.hint(S):"Check the conversion."}; L.length||Object.keys(S.conv).forEach(k=>{}); return {ok:true,msg:s.good?s.good(S):null}; },
+      fill(s,S,body){ TYPES.convert.list(s,S).forEach((c,i)=>{ body.querySelector(`[data-sv="cv${i}"]`).value=String(+c.ans[0].toPrecision(4)); }); } },
+    solve:{
+      html(s,S,lv){ const qOf=k=>S.conv[k]||S.vals[k]; S.qOf=qOf; S.qTxt=k=>{ const q=qOf(k); return !S.conv[k]&&!(S.kT&&S.kT[k]!=null)&&S.gtxt&&S.gtxt[k]&&Math.abs(parseFloat(S.gtxt[k].replace(/,/g,""))-q[0])<1e-9? S.gtxt[k] : `${S0.show(q[0])} ${q[1]}`; }; const drag=lv==="med"&&s.medDrag; S._slots=[];
+        const box=k=>{ const q=qOf(k); if(!q) return s.symOf?s.symOf(k):`<i>${k}</i>`; S._slots.push(k);
+          if(lv==="hard") return `(<input class="inp g8-sb" data-sv="sb-${k}" inputmode="decimal" aria-label="${k} value" placeholder="${s.phOf?s.phOf(S,k):k}">${s.subUnits?` <input class="inp g8-su" data-sv="su-${k}" placeholder="unit" style="width:76px;flex:none" aria-label="${k} unit">`:` ${q[1]}`})`;
+          return drag? `<span class="g8-slot g8-ss" data-t="${k}"></span>` : `(${S.qTxt(k)})`; };
+        return (lv==="hard"?`<p class="muted g8-tip">Type each value${s.subUnits?" and its unit":""} into its place in the equation. Then solve.</p>`:drag?`<p class="muted g8-tip">${s.dragTip||"Drag each value (use your converted values from the step before) into its place in the equation. Then solve."}</p>`:"")+(drag?`<div class="dd-pool sv-pool"></div>`:"")+`<div class="g8-subst mth"><div class="g8-eq">${s.eq(S,box)}</div></div><div class="controls"><b class="t7-line">${s.unkLabel(S)} =</b><input class="inp" data-sv="ans" inputmode="decimal" style="width:150px" aria-label="answer">${s.unitShown?`<b>${s.unitShown(S)}</b>`:""}</div>`; },
+      wire(s,S,body,ctl){ if(!(S.level==="med"&&s.medDrag)) { S._ds=null; return; } const ks=[...new Set(S._slots)];
+        const cards=A.shuffle? A.shuffle(ks.slice()) : ks.slice(); const pool=body.querySelector(".sv-pool"); S._dsOrder=cards;
+        S._ds=A.TextDrag({root:g.root,pool,poolLabel:"Values:",targets:A.$$(".g8-ss",body).map(el=>({el,id:el.dataset.t})),extras:cards.map(k=>({id:k,html:s.cardOf?s.cardOf(S,k):S.qTxt(k)})),onChange:()=>{ ctl.reopen(); A.$$(".g8-ss",body).forEach(x=>x.classList.remove("bad","good")); }}); },
+      check(s,S,body,lv){ if(lv==="hard"){ let okS=true; A.$$("input[data-sv^='sb-']",body).forEach(i=>{ const k=i.dataset.sv.slice(3), w=S.qOf(k)[0], v=num(i.value), alt=s.subAlt?s.subAlt(S,k):[], good=[w].concat(alt).some(x=>near(v,x,.006,k[0]==="T"?.6:0)); A.markBox(i,good); if(good) S.subs[k]=v; else okS=false;
+            const ui=body.querySelector(`[data-sv="su-${k}"]`); if(ui){ const gu=S0.normU(ui.value)===S0.normU(S.qOf(k)[1]); A.markBox(ui,gu); if(!gu) okS=false; } });
+          if(!okS) return {ok:false,msg:s.subHint||"Each box gets the value of the variable it replaces. Use the converted values."}; }
+        if(S._ds){ const pl=S._ds.placement(), at={}; Object.entries(pl).forEach(([id,sl])=>{ if(sl) at[sl]=S._ds.baseOf(id); }); const sl=A.$$(".g8-ss",body);
+          if(sl.some(e=>!at[e.dataset.t])) return {prompt:"Drag a value into every box in the equation first."}; let okD=true; sl.forEach(e=>{ const gd=at[e.dataset.t]===e.dataset.t; e.classList.toggle("good",gd); e.classList.toggle("bad",!gd); if(!gd) okD=false; });
+          if(!okD) return {ok:false,msg:s.subHint||"Each box gets the value of the variable it replaces."}; }
+        const inp=body.querySelector('[data-sv="ans"]'); if(!A.parseTyped(inp.value)) return {prompt:"Type your answer as a number."};
+        const wants=s.wants(S).filter(x=>isFinite(x)&&x!==0), cr=A.CALC? A.CALC.check(inp.value,wants,{tol:s.tol||.02,early:s.early?s.early(S):[]}) : wants.some(w=>near(num(inp.value),w,.02));
+        if(typeof cr==="string"){ A.markBox(inp,null); return {prompt:cr}; } A.markBox(inp,cr===true); if(cr!==true) return {ok:false,msg:s.hint(S,num(inp.value))};
+        S.answer=num(inp.value); return {ok:true,msg:s.good?s.good(S):null}; },
+      fill(s,S,body,lv){ if(lv==="hard"){ A.$$("input[data-sv^='sb-']",body).forEach(i=>{ i.value=String(S.qOf(i.dataset.sv.slice(3))[0]); }); A.$$("input[data-sv^='su-']",body).forEach(i=>{ i.value=S.qOf(i.dataset.sv.slice(3))[1]; }); }
+        if(S._ds){ const ent=()=>new KeyboardEvent("keydown",{key:"Enter",bubbles:true}), pl=S._ds.placement(); A.$$(".g8-ss",body).forEach(e=>{ const k=e.dataset.t; if(Object.entries(pl).some(([id,w])=>w===k&&S._ds.baseOf(id)===k)) return; const src=body.querySelectorAll(".sv-pool .tx-extra")[S._dsOrder.indexOf(k)]; if(src){ src.dispatchEvent(ent()); e.dispatchEvent(ent()); } }); } body.querySelector('[data-sv="ans"]').value=String(+s.wants(S)[0].toPrecision(3)); } },
+    cancel:{
+      html(s,S,lv){ S.cancel=S.cancel||{}; return (s.tip?`<p class="muted g8-tip">${s.tip(S,lv)}</p>`:"")+`<div class="g8-cgl"><div class="g8-eq">${s.eq(S,v=>`<button type="button" class="g8-var${S.cancel[v[0]]?" x":""}" data-v="${v[0]}">${v[0]}<sub>${v.slice(1)}</sub></button>`)}</div></div>`; },
+      wire(s,S,body,ctl){ A.$$(".g8-var",body).forEach(b=>b.addEventListener("click",()=>{ const v=b.dataset.v; S.cancel[v]=S.cancel[v]?0:1; ctl.reopen(); A.$$(`.g8-var[data-v="${v}"]`,body).forEach(x=>x.classList.toggle("x",!!S.cancel[v])); })); },
+      check(s,S){ const chosen=Object.keys(S.cancel).filter(v=>S.cancel[v]), want=s.right(S); if(chosen.length>1||(chosen[0]||null)!==want) return {ok:false,msg:s.bad(S,chosen)}; return {ok:true,msg:s.good?s.good(S):null}; },
+      fill(s,S,body){ S.cancel={}; const w=s.right(S); if(w) S.cancel[w]=1; A.$$(".g8-var",body).forEach(x=>x.classList.toggle("x",!!S.cancel[x.dataset.v])); } },
+    unit:{ noCheck:false,
+      html(s,S,lv){ const ans=S.answer!=null?S0.nice(S.answer):"?"; return `<div class="controls"><b class="t7-line">${s.unkLabel(S)} = ${ans}</b>`+(lv==="hard"? `<input class="inp" data-sv="unit" placeholder="unit" style="width:100px" aria-label="unit">` : `<span class="sv-units">${s.options(S).map(u=>`<button type="button" class="btn ghost sm" data-sv-u="${esc(u)}">${u}</button>`).join("")}</span>`)+`</div>`; },
+      wire(s,S,body,ctl){ A.$$("[data-sv-u]",body).forEach(b=>b.addEventListener("click",()=>{ ctl.reopen(); S._u=b.dataset.svU; A.$$("[data-sv-u]",body).forEach(x=>{ x.classList.remove("ok","no"); x.setAttribute("aria-pressed",String(x===b)); }); ctl.check(); })); },
+      check(s,S,body,lv){ const u=lv==="hard"? S0.normU(body.querySelector('[data-sv="unit"]').value) : S._u; if(!u) return {prompt:lv==="hard"?"Type the unit.":"Choose the unit."}; const ok=S0.normU(u)===S0.normU(s.right(S));
+        const el=lv==="hard"? body.querySelector('[data-sv="unit"]') : body.querySelector(`[data-sv-u="${CSS.escape(S._u)}"]`); el&&A.markBox(el,ok); return ok? {ok:true} : {ok:false,msg:s.bad?s.bad(S,u):"Check the unit."}; },
+      fill(s,S,body,lv){ if(lv==="hard") body.querySelector('[data-sv="unit"]').value=s.right(S); else S._u=s.right(S); } } };
+  S0._types=TYPES;
+  next(); return g; };
+})();
+
+/* ============ games on the engine ============ */
+(function(){ const A=window.AS, S0=A&&A.SOLVE, G=A&&A.U8; if(!S0||!G||!G.idealProblem) return;
+/* ---------- ideal gas law, PV = nRT (replaces G.IdealGame; the old one was removed Dec 25) ---------- */
+const NM={P:"the pressure",V:"the volume",n:"the amount of gas",T:"the temperature"};
+const Rtxt=Pb=>Pb.pu==="atm"?"L·atm/(mol·K)":"L·kPa/(mol·K)";
+S0.GAMES.ideal={ key:"ideal",
+  how:lv=>"Solve PV = nRT in five steps. "+(lv==="hard"?"Hard: type every value and its unit, then type each value into the equation.":"Drag the values from the problem into the table.")+" Choose the value of R that matches the pressure unit, and make sure the units match R.",
+  make(lv){ const Pb=G.idealProblem(lv); const order=Object.keys(Pb.g).concat(["unk"]); let used=new Set();
+    /* tag each highlighted value with its key, so it can be dragged into its own box */
+    Pb.text=Pb.text.replace(/<v( k="unk")?>(.*?)<\/v>/g,(m,u,t)=>{ if(u){ used.add("unk"); return `<v k="unk">${t}</v>`; } const k=Object.keys(Pb.g).find(k=>!used.has(k)&&S0.q(Pb.g[k]).replace(/\s+/g," ").trim()===t.replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim()); if(!k) return t; used.add(k); return `<v k="${k}">${t}</v>`; });
+    return Pb; },
+  table:{rows:["P","V","n","T"].map(k=>({k,name:{P:"Pressure",V:"Volume",n:"Amount",T:"Temperature"}[k],sym:()=>`<i>${k}</i>`}))},
+  label:k=>NM[k]||k, unitList:"atm, kPa, L, mL, mol, g, K, °C",
+  givDone:()=>"✔ Now choose the value of R (Step 2).",
+  steps:[
+    {id:"R",type:"choose",title:"Choose R",tip:"The ideal gas constant must use the same pressure unit as the problem.",
+      options:()=>[{v:"0.08206",html:"R = 0.08206 L·atm/(mol·K)"},{v:"8.314",html:"R = 8.314 L·kPa/(mol·K)"}],
+      right:S=>S.Pb.pu==="atm"?"0.08206":"8.314", bad:S=>`The pressure in this problem is in ${S.Pb.pu}, so R must use ${S.Pb.pu}.`, good:()=>"✔ R matches the pressure unit. Now Step 3.",
+      setup:S=>`Look at the pressure unit in the problem: ${S.Pb.pu}.`},
+    {id:"u",type:"convert",title:"Make sure the units are correct",
+      list:S=>{ const Pb=S.Pb, L=[]; if(Pb.g.T&&Pb.g.T[1]==="°C"&&!(S.kT&&S.kT.T!=null)) L.push({k:"T",eq:`T = ${Pb.g.T[0]} °C + 273 =`,ans:[Pb.g.T[0]+273,Pb.g.T[0]+273.15],to:"K",abs:.6});
+        if(Pb.g.n&&Pb.g.n[1]==="g") L.push({k:"n",eq:`n = ${S0.q(Pb.g.n)} × <span class="cx-frac"><span>1 mol</span><span>${Pb.gas[1]} g</span></span> =`,ans:[Pb.g.n[0]/Pb.gas[1],Pb.g.n[0]/Math.round(Pb.gas[1])],to:"mol",rel:.02}); return L; },
+      none:S=>(S.kT&&S.kT.T!=null?"You already converted the temperature to kelvin in Step 1. ":"")+"The units already match R: volume in liters, amount in moles, temperature in kelvin.",
+      hint:()=>"Kelvin = °C + 273. To find moles, divide the grams by the molar mass.", good:()=>"✔ The units match R. Substitute and solve (Step 4).",
+      setup:S=>"Kelvin = °C + 273. Moles = grams divided by the molar mass from the periodic table."},
+    {id:"s",type:"solve",title:"Substitute and solve the equation",
+      eq:(S,box)=>`<span>${box("P")}${box("V")}</span><b class="cx-op">=</b><span>${box("n")}(${S.pick.R} ${Rtxt(S.Pb)})${box("T")}</span>`,
+      unkLabel:S=>S.Pb.unk,
+      wants:S=>{ const Pb=S.Pb, R=+S.pick.R, q=k=>{ const x=S.subs[k]!=null?S.subs[k]:S.qOf(k)&&S.qOf(k)[0]; return x; }, P=q("P"),V=q("V"),n=q("n"),T=q("T");
+        const mine={V:n*R*T/P,P:n*R*T/V,n:P*V/(R*T),T:P*V/(n*R)}[Pb.unk]; return [Pb.ans,mine]; },
+      early:S=>A.CALC&&A.CALC.earlyIdeal? A.CALC.earlyIdeal(S.Pb) : [],
+      hint:S=>`Divide both sides by everything multiplied by ${S.Pb.unk}. Check that R matches the pressure unit.`,
+      subHint:"Each box gets the value of the variable it replaces. Use the converted values from Step 3.",
+      setup:S=>({V:"V = nRT ÷ P",P:"P = nRT ÷ V",n:"n = PV ÷ RT",T:"T = PV ÷ nR"})[S.Pb.unk]},
+    {id:"unit",type:"unit",title:"Write the final answer with its unit",unkLabel:S=>S.Pb.unk,
+      options:S=>["L","atm","kPa","mol","K","g"], right:S=>S.Pb.ansU, bad:S=>`What does ${S.Pb.unk} measure? Use the unit that matches R.`,
+      setup:S=>`${S.Pb.unk} is ${NM[S.Pb.unk]}.`}],
+  finish:S=>`✔ ${S.Pb.unk} = ${S0.nice(S.Pb.ans)} ${S.Pb.ansU}.`};
+G.IdealGame=function(host){ return S0.game(host,S0.GAMES.ideal); };
+})();
+
+/* ---------- gas laws: Boyle, Charles, Gay-Lussac and the combined gas law (replaces G.GasLawGame; the old one was removed Dec 25) ---------- */
+(function(){ const A=window.AS, S0=A&&A.SOLVE, G=A&&A.U8; if(!S0||!G||!G.gasProblem) return;
+const NAME={P:"pressure",V:"volume",T:"temperature"}, LAWV={boyle:["P","V"],charles:["V","T"],gay:["P","T"]};
+const LAWNM={boyle:"Boyle’s law",charles:"Charles’s law",gay:"Gay-Lussac’s law",combined:"the combined gas law"};
+const sb=n=>`<sub>${n}</sub>`, v_=(v,i)=>`<i>${v}</i>${sb(i)}`, fr=(a,b)=>`<span class="cx-frac"><span>${a}</span><span>${b}</span></span>`, lab=k=>`<span class="mth">${k[0]}${sb(k[1])}</span>`;
+const EQH={boyle:`<span>${v_("P",1)}${v_("V",1)}</span><b class="cx-op">=</b><span>${v_("P",2)}${v_("V",2)}</span>`,charles:`${fr(v_("V",1),v_("T",1))}<b class="cx-op">=</b>${fr(v_("V",2),v_("T",2))}`,
+  gay:`${fr(v_("P",1),v_("T",1))}<b class="cx-op">=</b>${fr(v_("P",2),v_("T",2))}`,combined:`${fr(v_("P",1)+v_("V",1),v_("T",1))}<b class="cx-op">=</b>${fr(v_("P",2)+v_("V",2),v_("T",2))}`};
+const LAWOF={T:"Boyle’s law: P<sub>1</sub>V<sub>1</sub> = P<sub>2</sub>V<sub>2</sub>",P:"Charles’s law: V<sub>1</sub>/T<sub>1</sub> = V<sub>2</sub>/T<sub>2</sub>",V:"Gay-Lussac’s law: P<sub>1</sub>/T<sub>1</sub> = P<sub>2</sub>/T<sub>2</sub>"};
+S0.gasDef=function(o={}){ const ONLY=o.only||null, VARS=ONLY?LAWV[ONLY]:["P","V","T"];
+  const conv=S=>S.conv, qv=(S,k)=>{ const x=S.subs[k]!=null?S.subs[k]:(S.qOf&&S.qOf(k)?S.qOf(k)[0]:null); return x; };
+  return { key:"gas", hostKey:"_gas", unitList:"kPa, atm, mmHg, L, mL, K, °C",
+    how:lv=> ONLY? `Solve each problem with ${LAWNM[ONLY]}, using the steps from the notes. Easy: drag the values from the problem into the table; the substitution is done for you. Medium: also drag each value into its place in the equation${ONLY==="boyle"?"":", and temperatures are often in degrees Celsius"}. Hard: type every value and unit, in the table and in the equation.`
+      : "Solve each problem with the combined gas law, using the steps from the notes. Easy: drag the values from the problem into the table; the variable held constant is named for you and the substitution is done for you. Medium: decide which variable is held constant and drag each value into its place in the equation. Hard: type every value and unit, in the table and in the equation.",
+    segs: ONLY? [] : [{label:"Law",key:"law",choices:[["any","Any"],["boyle","Boyle"],["charles","Charles"],["gay","Gay-Lussac"],["combined","Combined"]],value:o.law||"any"}],
+    make:(lv,op)=>G.gasProblem(lv, ONLY||(op.law&&op.law!=="any"?op.law:null)),
+    table:{rows:VARS.map(v=>({k:v,name:NAME[v][0].toUpperCase()+NAME[v].slice(1),sym:i=>`${v}${sb(i)}`})),cols:[["1","Initial (1)"],["2","Final (2)"]]},
+    cards:Pb=>Pb.g.stp? {P1:"101.3 kPa (STP)",T1:"273 K (STP)"} : {},
+    label:k=>lab(k), givTitle:"List the given variables and the unknown",
+    givBad:(k,want,r,S)=> want&&want!=="?"&&!(S.level==="hard"&&r&&r!=="?"&&Math.abs(r.v-want[0])<1e-6*Math.max(1,Math.abs(want[0])))? `Check ${lab(k)}: find the ${k[1]==="1"?"starting":"final"} ${NAME[k[0]]} in the problem.` : null,
+    givDone:()=>`✔ The given variables and the unknown are correct. Now check the ${ONLY==="boyle"?"pressure units":"temperatures"} (Step 2).`,
+    steps:()=>[
+      {id:"kel",type:"convert",title:ONLY==="boyle"?"If necessary, convert the pressures to the same unit":"If necessary, convert all temperatures to kelvin",
+        list:S=>{ const Pb=S.Pb, L=[]; ["T1","T2"].forEach(k=>{ const q=Pb.g[k]; if(q&&q[1]==="°C"&&!(S.kT&&S.kT[k]!=null)) L.push({k,eq:`${lab(k)} = ${q[0]} °C + 273 =`,ans:[q[0]+273,q[0]+273.15],to:"K",abs:.6}); });
+          if(Pb.g.P1&&Pb.g.P2&&Pb.g.P1[1]!==Pb.g.P2[1]){ const q=Pb.g.P1; L.push({k:"P1",eq:`${lab("P1")} = ${S0.q(q)} × (${q[1]==="atm"?"101.3 kPa ÷ 1 atm":"1 atm ÷ 101.3 kPa"}) =`,ans:[q[1]==="atm"?q[0]*101.3:q[0]/101.3,q[1]==="atm"?q[0]*101.325:q[0]/101.325],to:Pb.g.P2[1],rel:.006}); } return L; },
+        none:S=>{ const Pb=S.Pb, anyT=Pb.g.T1||Pb.g.T2; return (S.kT&&Object.keys(S.kT).length? "You already converted the temperatures to kelvin in Step 1, so this step is done." : !anyT? (ONLY==="boyle"?"Boyle’s law has no temperatures, so there is nothing to convert.":"No temperatures are given, so there is nothing to convert.") : "The temperatures are already in kelvin.")+(Pb.g.P1&&Pb.g.P2?" Both pressures use the same unit.":""); },
+        hint:S=>S.Pb.g.P1&&S.Pb.g.P2&&S.Pb.g.P1[1]!==S.Pb.g.P2[1]?"Add 273 to a Celsius temperature to get kelvin. 1 atm = 101.3 kPa.":"Add 273 to a Celsius temperature to get kelvin.",
+        good:()=>ONLY?"✔ The units are ready. Now write down the gas law (Step 3).":"✔ The units are ready. Now write down the combined gas law and cancel what is held constant (Step 3).",
+        setup:()=>"K = °C + 273. 1 atm = 101.3 kPa."},
+      ONLY? {id:"law",type:"choose",title:"Write down the gas law",tip:`Which gas law relates the ${VARS.map(v=>NAME[v]).join(" and ")} of a gas?`,
+          options:()=>["boyle","charles","gay"].map(l=>({v:l,html:`<span class="g8-eq">${EQH[l]}</span>`})), right:()=>ONLY,
+          bad:(S,l)=>`That is ${LAWNM[l]}. This problem changes the ${VARS.map(v=>NAME[v]).join(" and ")}, and ${NAME[S.Pb.cons]} is held constant.`,
+          good:()=>`✔ ${LAWNM[ONLY][0].toUpperCase()+LAWNM[ONLY].slice(1)}. Substitute the values and solve (Step 4).`, setup:S=>`The ${NAME[S.Pb.cons]} does not change in this problem.`}
+      : {id:"can",type:"cancel",title:"Write down the combined gas law, then cancel any variable held constant",
+          tip:(S,lv)=>`${lv==="easy"&&S.Pb.cons?`The ${NAME[S.Pb.cons]} is held constant. `:""}Click a variable to cancel it from both sides if it is held constant. If nothing is held constant, cancel nothing.`,
+          eq:(S,t)=>[1,2].map(i=>fr(t("P"+i)+t("V"+i),t("T"+i))).join('<b class="cx-op">=</b>'), right:S=>S.Pb.cons||null,
+          bad:(S,ch)=>{ const want=S.Pb.cons; return ch.length>1? "Only one variable can be held constant in these problems." : want? (ch.length? `The ${NAME[ch[0]]} is not held constant: the problem gives two different values for it.` : "One variable is held constant in this problem. Which one does the problem say stays the same (or is not given)?") : "Nothing is held constant here: the problem gives starting and final values for all three variables, so cancel nothing."; },
+          good:S=>`✔ ${S.Pb.cons?`${NAME[S.Pb.cons][0].toUpperCase()+NAME[S.Pb.cons].slice(1)} cancels, leaving ${LAWOF[S.Pb.cons]}`:"Nothing cancels: use the combined gas law"}. Substitute and solve (Step 4).`,
+          setup:S=>"A variable is held constant when the problem says it stays the same, or gives no value for it."},
+      {id:"sol",type:"solve",title:"Substitute and solve for the unknown",medDrag:true,subUnits:true,
+        symOf:k=>lab(k),
+        eq:(S,box)=>{ const c=S.Pb.cons, side=i=>{ const top=["P","V"].filter(v=>v!==c).map(v=>box(v+i)).join(""), bot=c!=="T"? box("T"+i) : ""; return bot? fr(top,bot) : `<span>${top}</span>`; }; return side(1)+'<b class="cx-op">=</b>'+side(2); },
+        unkLabel:S=>lab(S.Pb.unk),
+        subAlt:(S,k)=>{ const q=S.Pb.g[k]; return q&&q[1]==="°C"? [q[0]+273,q[0]+273.15] : []; },
+        wants:S=>{ const Pb=S.Pb, c=Pb.cons, sv=k=>(c&&k[0]===c)||k===Pb.unk?1:qv(S,k), L=sv("P1")*sv("V1")/sv("T1"), u=Pb.unk;
+          const mine= u==="T2"? sv("P2")*sv("V2")/L : u==="P2"? L*sv("T2")/sv("V2") : L*sv("T2")/sv("P2"); return [Pb.ans,Pb.ans2,mine]; },
+        early:S=>A.CALC&&A.CALC.earlyGas? A.CALC.earlyGas(S.Pb) : [],
+        hint:S=>`That value of ${lab(S.Pb.unk)} does not make the two sides of the equation equal. ${S.Pb.cons==="T"?`Divide both sides by everything multiplied by ${lab(S.Pb.unk)}.`:`Cross multiply, then divide both sides by everything multiplied by ${lab(S.Pb.unk)}.`}`,
+        subHint:"Each box gets the value of the variable it replaces: the initial values on the left side and the final values on the right. Use the kelvin temperatures and matching pressure units from Step 2.",
+        setup:S=>{ const u=S.Pb.unk, c=S.Pb.cons; return `Solve for ${lab(u)} first: `+({V2:c==="T"?"V₂ = P₁V₁ ÷ P₂":c==="P"?"V₂ = V₁T₂ ÷ T₁":"V₂ = P₁V₁T₂ ÷ (T₁P₂)",P2:c==="T"?"P₂ = P₁V₁ ÷ V₂":c==="V"?"P₂ = P₁T₂ ÷ T₁":"P₂ = P₁V₁T₂ ÷ (T₁V₂)",T2:c==="P"?"T₂ = V₂T₁ ÷ V₁":c==="V"?"T₂ = P₂T₁ ÷ P₁":"T₂ = P₂V₂T₁ ÷ (P₁V₁)"}[u]||"")+"."; }},
+      {id:"unit",type:"unit",title:"Write the final answer with units",unkLabel:S=>lab(S.Pb.unk),options:()=>["kPa","atm","mmHg","L","mL","K","°C"],right:S=>S.Pb.ansU,
+        bad:S=>S.Pb.unk[0]==="T"?"Gas law temperatures are always in kelvin.":S.Pb.unk[0]==="P"?"The new pressure has the same unit as the other pressure in the problem.":"The new volume has the same unit as the starting volume.",
+        setup:S=>S.Pb.unk[0]==="T"?"Kelvin.":`The same unit as ${lab(S.Pb.unk[0]+"1")}.`}],
+    finish:S=>{ const Pb=S.Pb, u=Pb.unk[0]; const dir= u==="V"? (Pb.ans>(Pb.g.V1||[0])[0]?"The volume increased.":"The volume decreased.") : u==="P"? (Pb.ans>((Pb.g.P1||[0])[1]===Pb.ansU?Pb.g.P1[0]:0)?"The pressure increased.":"The pressure decreased.") : (Pb.ans>((Pb.g.T1||[0])[1]==="K"?Pb.g.T1[0]:(Pb.g.T1||[0])[0]+273)?"The temperature increased.":"The temperature decreased.");
+      return `✔ ${lab(Pb.unk)} = ${S0.nice(Pb.ans)} ${Pb.ansU}. ${dir}`; } }; };
+G.GasLawGame=function(host,o={}){ return S0.game(host,Object.assign(S0.gasDef(o),{level:o.mode||"easy"})); };
+})();
+
+/* ---------- heat: q = mcΔT, q = mHf, q = mHv (replaces T.HeatSolve; the old one was removed Dec 25) ----------
+   The notes' five steps in the notes' order: identify the equation, list the variables, substitute, solve, answer with units.
+   T.heatProblem keeps its wording (c9w_context.js wraps it). Keys stay m, c, H, t1, t2, q so A.CALC.earlyHeat reads them. */
+(function(){ const A=window.AS, S0=A&&A.SOLVE, T=A&&A.U7; if(!S0||!T||!T.heatProblem) return;
+const EQ={c:{lab:"q = mcΔT",use:"a temperature change (no phase change)"},f:{lab:"q = mH<sub>f</sub>",use:"melting or freezing (solid ↔ liquid)"},v:{lab:"q = mH<sub>v</sub>",use:"vaporizing or condensing (liquid ↔ gas)"}};
+const SYM={m:"m",c:"c",t1:"T<sub>i</sub>",t2:"T<sub>f</sub>",q:"q"}, NAME={m:"Mass",c:"Specific heat",t1:"Starting temperature",t2:"Final temperature",q:"Heat"};
+const NM={m:"the mass",c:"the specific heat",H:"the heat of the phase change",t1:"the starting temperature (T<sub>i</sub>)",t2:"the final temperature (T<sub>f</sub>)",q:"the heat"};
+const Hs=e=>e==="f"?"H<sub>f</sub>":"H<sub>v</sub>";
+S0.heatDef=function(o={}){ const only=o.only||["c","f","v"];
+  return { key:"heat", hostKey:"_hs", givAt:1, unitList:"g, J, J/g, J/g·K, °C",
+    how:lv=>"Solve each problem with the five steps from the notes: identify the equation, list the variables and the unknown, substitute the values and units, solve, and write the final answer with units. "+(lv==="easy"?"<b>Easy</b>: the equation is chosen for you and the values go into the equation for you.":lv==="med"?"<b>Medium</b>: choose the equation, then drag each value into the table and into the equation.":"<b>Hard</b>: choose the equation, then type each value and its unit."),
+    make(lv){ let P, n=0; do{ P=T.heatProblem(lv!=="easy"); n++; }while(!only.includes(P.eq)&&n<200); P.g=P.vals; return P; },
+    table:{rows:S=>{ const e=S.pick.eq||S.Pb.eq; return (e==="c"?["m","c","t1","t2","q"]:["m","H","q"]).map(k=>({k,name:k==="H"?(e==="f"?"Heat of fusion":"Heat of vaporization"):NAME[k],sym:()=>`<i>${k==="H"?Hs(e):SYM[k]}</i>`})); }},
+    label:k=>NM[k]||k,
+    givBad:(k,want,r,S)=> (k==="t1"||k==="t2")&&want&&want!=="?"&&r&&r!=="?"&&(S.level!=="hard"? r==="t1"||r==="t2" : Math.abs(r.v-S.Pb.vals[k==="t1"?"t2":"t1"][0])<1e-6)? "T<sub>i</sub> is the starting temperature and T<sub>f</sub> is the final temperature. Check which is which." : null,
+    givDone:()=>"✔ Variables listed. Now substitute them into the equation.",
+    steps:[
+      {id:"eq",type:"choose",title:"Identify which equation to use",auto:(S,lv)=>lv==="easy",autoNote:"At this level the equation is chosen for you.",
+        options:()=>Object.entries(EQ).map(([k,e])=>({v:k,html:`${e.lab} <small>${e.use}</small>`})),
+        right:S=>S.Pb.eq,
+        bad:S=>S.Pb.eq==="c"? "The temperature changes and there is no phase change. Which equation uses ΔT?" : `This is a phase change at a constant temperature: ${S.Pb.eq==="f"?"solid ↔ liquid uses the heat of fusion":"liquid ↔ gas uses the heat of vaporization"}.`,
+        good:S=>`✔ ${EQ[S.Pb.eq].lab}: ${EQ[S.Pb.eq].use}. Now list the variables (Step 2).`,
+        setup:S=>"Does the temperature change (q = mcΔT), or does the substance change phase at one temperature (q = mH)?"},
+      {id:"s",type:"solve",title:"Substitute the values and units, then solve",medDrag:true,subUnits:true,dragTip:"Drag each value from your table (with its unit) into its place in the equation. Then solve.",
+        symOf:k=>`<i>${k==="H"?"H":SYM[k]||k}</i>`,
+        eq:(S,box)=> S.Pb.eq==="c"? `<span>${box("q")}</span><b class="cx-op">=</b><span>${box("m")}${box("c")}(${box("t2")} − ${box("t1")})</span>` : `<span>${box("q")}</span><b class="cx-op">=</b><span>${box("m")}${box("H")}</span>`,
+        unkLabel:S=>S.Pb.unk,
+        wants:S=>{ const Pb=S.Pb, v=k=>S.subs[k]!=null?S.subs[k]:S.qOf(k)[0];
+          if(Pb.eq==="c"){ const dT=v("t2")-v("t1"); if(Pb.unk==="q"){ const mine=v("m")*v("c")*dT; return [Pb.ans,-Pb.ans,mine,-mine]; } const mine=Math.abs(v("q")/(v("c")*dT)); return [Pb.ans,mine]; }
+          if(Pb.unk==="q"){ const mine=v("m")*v("H"); return [Pb.ans,-Pb.ans,mine,-mine]; } return [Pb.ans,v("q")/v("H")]; },
+        early:S=>A.CALC&&A.CALC.earlyHeat? A.CALC.earlyHeat(S.Pb) : [],
+        hint:S=>S.Pb.unk==="m"? "That value of m does not make both sides equal. Divide the heat by everything multiplied by m." : S.Pb.eq==="c"? "Recheck the multiplication. ΔT = T<sub>f</sub> − T<sub>i</sub>." : "Recheck the multiplication.",
+        subHint:"Each value (with its unit) goes in place of its variable. In ΔT = T<sub>f</sub> − T<sub>i</sub>, the final temperature comes first.",
+        setup:S=>{ const Pb=S.Pb; if(Pb.eq==="c") return Pb.unk==="q"? "q = m × c × (T<sub>f</sub> − T<sub>i</sub>)" : "m = q ÷ (c × ΔT)"; return Pb.unk==="q"? `q = m × ${Hs(Pb.eq)}` : `m = q ÷ ${Hs(Pb.eq)}`; }},
+      {id:"unit",type:"unit",title:"Write the final answer with units",unkLabel:S=>S.Pb.unk,
+        options:()=>["J","g","°C","J/g","J/g·K"], right:S=>S.Pb.unk==="q"?"J":"g",
+        bad:S=>S.Pb.unk==="q"?"Heat is measured in joules.":"Mass is measured in grams.", setup:S=>S.Pb.unk==="q"?"Heat: joules (J).":"Mass: grams (g)."}],
+    finish:S=>{ const Pb=S.Pb, neg=S.answer<0, a=(+S0.nice(Math.abs(S.answer!=null?S.answer:Pb.ans))).toLocaleString("en-US",{maximumSignificantDigits:4});
+      return Pb.unk==="q"? `✔ q = ${neg?"−":""}${a} J ${Pb.word}.${Pb.sign<0&&!neg?" (Heat that is released can also be written as a negative number.)":""}` : `✔ m = ${a} g.`; } }; };
+T.HeatSolve=function(host,o={}){ return S0.game(host,Object.assign(S0.heatDef(o),{level:o.mode||"easy"})); };
+})();
+
+/* ---------- concentration: molarity, ppm, percent, molality, freezing/boiling point change, titration, dilution
+   (replaces Z.ConcSolve; the old one was removed Dec 25). Z.GEN keeps the problems and their wording (c9w_context.js wraps it). ---------- */
+(function(){ const A=window.AS, S0=A&&A.SOLVE, Z=A&&A.U9; if(!S0||!Z||!Z.GEN||!Z.ConcSolve) return;
+const fr=(a,b)=>`<span class="cx-frac"><span>${a}</span><span>${b}</span></span>`;
+const NAMES={M:"Molarity",ppm:"ppm",pm:"% by mass",pv:"% by volume",m:"Molality",fp:"ΔT",titr:"Titration",dil:"Dilution"};
+const eqHtml=e=>e.replace(/\((mass|volume) of solute ÷ (mass|volume) of solution\)/,(m0,a,b)=>fr(a+" of solute",b+" of solution")).replace(/moles of solute ÷ (kilograms of solvent|liters of solution)/,(m0,a)=>fr("moles of solute",a)).replace(/(\w+) ÷ (\w+)/g,(m0,a,b)=>fr(a,b));
+const pnum=x=>parseFloat(String(x).replace(/,/g,"")), unitOf=x=>String(x).replace(/<[^>]+>/g,"").replace(/^[\s\d.,−-]+/,"").trim();
+const rs=(v,n)=>+(+v).toPrecision(n);
+S0.concDef=function(o={}){ const types=o.types||["M"];
+  return { key:"conc", hostKey:"_cs", unitList:"g, kg, mol, L, mL, M, m, ppm, %, °C, °C/m",
+    segs: types.length>1? [{label:"Problem",key:"only",choices:[["all","Mixed"]].concat(types.map(t=>[t,NAMES[t]||t])),value:"all"}] : [],
+    how:lv=>(o.how?o.how+" ":"Solve each problem with the steps from the notes. Each step opens after the one before it is correct. ")+(lv==="easy"?"<b>Easy</b>: drag the values into the table; the values go into the equation for you.":lv==="med"?"<b>Medium</b>: drag the values into the table and into the equation.":"<b>Hard</b>: type every value and unit, in the table and in the equation."),
+    make(lv,opts){ const ty=!opts.only||opts.only==="all"? A.pick(types) : opts.only, P=Z.GEN[ty](); P.type=ty;
+      /* tag each highlighted value with the row it belongs in (x0, x1 ... = values that belong in no row, kept as distractors) */
+      const vals=[]; P.text.replace(/<v>(.*?)<\/v>/g,(m0,x)=>{ vals.push(x); return m0; }); const own=vals.map(()=>null);
+      P.g={}; P.fixed={}; P.unks=[];
+      P.rows.forEach(([sym,lab,val,u],i)=>{ const k="r"+i; if(val==null){ P.unks.push(k); return; } const j=vals.findIndex((x,jj)=>own[jj]==null&&Math.abs(pnum(x.replace(/<[^>]+>/g,""))-val)<1e-9&&(unitOf(x)===u||!u));
+        if(j<0){ P.fixed[k]=`${val} ${u||""}`.trim(); return; } own[j]=k; P.g[k]=[val,u||""]; });
+      let xi=0; P.text=P.text.replace(/<v>(.*?)<\/v>/g,(m0,x)=>{ const j=vals.indexOf(x); const k=own[j]||("x"+xi++); own[j]=own[j]||"used"; return `<v k="${k==="used"?"x"+xi++:k}">${x}</v>`; });
+      P.subAns.forEach((v,i)=>{ P.g["b"+i]=[v,""]; });
+      const txtNum=vals.map(x=>x.replace(/<[^>]+>/g,"").trim().split(/\s+/)[0]); P.bTxt=P.subAns.map(v=>txtNum.find(t=>Math.abs(pnum(t)-v)<1e-9)||S0.show(v));
+      P.eqOrder=A.shuffle(P.eqs.map((e,i)=>i)); P.unitOrder=A.shuffle(P.units.slice()); return P; },
+    nUnk:S=>S.Pb.unks.length,
+    want:(k,S)=> S.Pb.unks.includes(k)? "?" : S.Pb.g[k]||null,
+    table:{rows:S=>S.Pb.rows.map(([sym,lab],i)=>({k:"r"+i,name:lab[0].toUpperCase()+lab.slice(1),fixed:S.Pb.fixed["r"+i]||null}))},
+    label:k=>k, givBad:(k,want,r,S)=>{ const lab=S.Pb.rows[+k.slice(1)][1]; return want==="?"? `The ${lab} is not given in the problem. ${S.level==="hard"?"Type ? in that row":"Put a ? in that row"}; you will find it later.` : `Find the ${lab} in the problem${S.level==="hard"?" and type its value and unit":""}.`; },
+    givDone:S=>S.Pb.conv.length? "✔ Variables listed. Now convert the units." : "✔ Variables listed.",
+    steps:[
+      {id:"cv",type:"convert",title:"Convert the units and find the missing values",
+        list:S=>S.Pb.conv.map(([lab,ex,ans,u],i)=>({k:"c"+i,lab,eq:ex+" =",ans:[ans],to:u,rel:.02})),
+        none:()=>"No conversions are needed: the values are already in the units of the equation.",
+        hint:()=>"Check each conversion. Divide grams by the molar mass, and divide milliliters by 1000.", good:()=>"✔ Conversions done. Now choose the equation.",
+        setup:()=>"Grams ÷ molar mass = moles. Milliliters ÷ 1000 = liters. Grams ÷ 1000 = kilograms."},
+      {id:"eq",type:"choose",title:"Write down the equation",
+        options:S=>S.Pb.eqOrder.map(i=>({v:String(i),html:`<span class="mth">${eqHtml(S.Pb.eqs[i])}</span>`})),
+        right:S=>S.Pb.eq, bad:()=>"That equation does not relate these variables.", good:()=>"✔ That is the equation. Now substitute and solve.",
+        setup:S=>`Look at the quantities in your table: which equation uses ${S.Pb.rows.map(r=>r[1]).join(", ")}?`},
+      {id:"s",type:"solve",title:"Substitute the values and solve for the unknown",medDrag:true,
+        dragTip:"Drag each value (use your converted values from the step before) into its place in the equation. Then solve.",
+        eq:(S,box)=>{ let i=0; return `<span>${S.Pb.sub[0].replace(/\{\}/g,()=>{ const k="b"+(i++); box(k); return S.level==="hard"? `<input class="inp g8-sb" data-sv="sb-${k}" inputmode="decimal" style="width:96px" aria-label="value ${i}">` : S.level==="med"? `<span class="g8-slot g8-ss" data-t="${k}"></span>` : S.Pb.bTxt[i-1]; })}</span>`; },
+        cardOf:(S,k)=>S.Pb.bTxt[+k.slice(1)],
+        unkLabel:S=>S.Pb.find,
+        /* a substituted value may be the student's own conversion, or the value rounded to 3 or 2 sig figs */
+        subAlt:(S,k)=>{ const v=S.Pb.subAns[+k.slice(1)], out=[rs(v,3),rs(v,2)]; S.Pb.conv.forEach((c,j)=>{ if(Math.abs(c[2]-v)<=Math.abs(v)*1e-9&&S.conv["c"+j]) out.push(S.conv["c"+j][0]); }); return out; },
+        wants:S=>[S.Pb.ans],
+        /* early rounding: each converted value may be rounded to 3 or 2 sig figs before it is used (in a numerator or a denominator) */
+        early:S=>{ const P=S.Pb, out=[]; let set=[1]; P.conv.forEach(c=>{ const cv=c[2], f=[]; [3,2].forEach(n=>{ const r=rs(cv,n)/cv; if(isFinite(r)&&r!==1) f.push(r,1/r); }); set=set.concat(...set.map(a=>f.map(x=>a*x))); });
+          (S.subs?Object.keys(S.subs):[]).length; set.forEach(x=>{ if(x!==1) out.push(P.ans*x); }); return out; },
+        hint:()=>"Solve the equation for the unknown, then calculate.",
+        subHint:"Substitute the value from your table (or your conversion) for each variable.",
+        setup:S=>S.Pb.why.replace(/=\s*[^=]*$/,"= ?")},
+      {id:"unit",type:"unit",title:"Write the final answer with units",unkLabel:S=>S.Pb.find,
+        options:S=>S.Pb.unitOrder, right:S=>S.Pb.unit, bad:()=>"Which unit does this quantity use?", setup:S=>`${S.Pb.find} is measured in ${S.Pb.unit}.`}],
+    finish:S=>"✔ "+S.Pb.why }; };
+Z.ConcSolve=function(host,o={}){ return S0.game(host,Object.assign(S0.concDef(o),{level:o.mode||"easy"})); };
+})();
+
+/* ---------- Avogadro's law, V1/n1 = V2/n2 (replaces G.AvogadroGame; the old one was removed Dec 25).
+   The problems are the old game's list G.AVO (exposed by patch p20_solve.py, wording from p17_context.py). ---------- */
+(function(){ const A=window.AS, S0=A&&A.SOLVE, G=A&&A.U8; if(!S0||!G||!G.markUnknown) return;
+const sb=n=>`<sub>${n}</sub>`, lab=k=>`<span class="mth">${k[0]}${sb(k[1])}</span>`, fr=(a,b)=>`<span class="cx-frac"><span>${a}</span><span>${b}</span></span>`, v_=(v,i)=>`<i>${v}</i>${sb(i)}`;
+const U={V:"L",n:"mol"}, NAME={V:"volume",n:"amount of gas"};
+const LAWS=[["avo",fr(v_("V",1),v_("n",1))+'<b class="cx-op">=</b>'+fr(v_("V",2),v_("n",2))],["boy",`<span>${v_("P",1)}${v_("V",1)}</span><b class="cx-op">=</b><span>${v_("P",2)}${v_("V",2)}</span>`],
+  ["gay",fr(v_("P",1),v_("T",1))+'<b class="cx-op">=</b>'+fr(v_("P",2),v_("T",2))],["cha",fr(v_("V",1),v_("T",1))+'<b class="cx-op">=</b>'+fr(v_("V",2),v_("T",2))]];
+S0.avoDef=function(){
+  return { key:"avo", hostKey:"_avo", unitList:"L, mL, mol",
+    how:lv=>"Solve each problem with Avogadro’s law, using the steps from the notes. "+(lv==="easy"?"Easy: drag the values from the problem into the table; the substitution is done for you.":lv==="med"?"Medium: also drag each value from your table into its place in the equation.":"Hard: type every value and unit, in the table and in the equation."),
+    make(){ const L=G.AVO||[], tpl=A.pick(L), v=tpl.g(); const fV=x=>(+x).toFixed(2), fN=x=>(+x).toFixed(3);
+      const vals={V1:v.V1,n1:v.n1,V2:v.V2,n2:v.n2}; vals[tpl.unk]=null; const ans= tpl.unk==="V2"? v.V1*v.n2/v.n1 : v.n1*v.V2/v.V1;
+      const text=G.markUnknown(tpl.unk==="V2"? tpl.t(fV(v.V1),fN(v.n1),fN(v.n2)) : tpl.t(fV(v.V1),fN(v.n1),fV(v.V2)),tpl.unk);
+      const g={}; Object.keys(vals).forEach(k=>{ if(vals[k]!=null) g[k]=[+(k[0]==="V"?fV(vals[k]):fN(vals[k])),U[k[0]]]; });
+      return {text,g,unk:tpl.unk,ans,ansU:U[tpl.unk[0]],vals}; },
+    table:{rows:["V","n"].map(v=>({k:v,name:v==="V"?"Volume":"Moles",sym:i=>`${v}${sb(i)}`})),cols:[["1","Initial (1)"],["2","Final (2)"]]},
+    label:k=>lab(k), givTitle:"Read the question and list all given variables and the unknown",
+    givBad:(k,want,r,S)=> want&&want!=="?"&&S.level==="hard"&&r&&r!=="?"&&Math.abs(r.v-want[0])<1e-6? `Check the unit for ${lab(k)}: volumes are in L and amounts of gas in mol.` : `Check ${lab(k)}: the initial values come before the change, and the final values after it.`,
+    givDone:()=>"✔ Step 1 is correct. Step 2 needs no work here, so choose the gas law (Step 3).",
+    steps:[
+      {id:"kel",type:"convert",title:"If necessary, convert all temperatures to kelvin",list:()=>[],none:()=>"Temperature is held constant in Avogadro’s law problems, so no conversion is needed."},
+      {id:"law",type:"choose",title:"Write down the gas law",tip:"Which gas law relates the volume and the amount of gas?",
+        options:()=>A.shuffle(LAWS.slice()).map(([v,h])=>({v,html:`<span class="g8-eq">${h}</span>`})), right:()=>"avo",
+        bad:()=>"That gas law does not relate the volume and the amount of gas. This problem changes the volume and the moles while the temperature and pressure stay the same.",
+        good:()=>"✔ Avogadro’s law. Substitute the values and solve (Step 4).", setup:()=>"Avogadro’s law: equal volumes hold equal numbers of moles, so V ÷ n stays the same."},
+      {id:"sol",type:"solve",title:"Substitute the variables and solve for the unknown",medDrag:true,subUnits:true,
+        dragTip:"Drag each value from your table in Step 1 into its place in the equation. Then solve.",
+        symOf:k=>lab(k),
+        eq:(S,box)=>fr(box("V1"),box("n1"))+'<b class="cx-op">=</b>'+fr(box("V2"),box("n2")),
+        unkLabel:S=>lab(S.Pb.unk),
+        wants:S=>{ const Pb=S.Pb, q=k=>S.subs[k]!=null?S.subs[k]:S.qOf(k)[0]; const mine= Pb.unk==="V2"? q("V1")*q("n2")/q("n1") : q("n1")*q("V2")/q("V1"); return [Pb.ans,mine]; },
+        early:S=>{ const C=A.CALC, v=S.Pb.vals; if(!C||!C.earlyChain) return []; return S.Pb.unk==="V2"? C.earlyChain(v.V1,[v.n2],[v.n1]).concat(C.earlyChain(v.n2,[v.V1],[v.n1])) : C.earlyChain(v.n1,[v.V2],[v.V1]).concat(C.earlyChain(v.V2,[v.n1],[v.V1])); },
+        hint:S=>`Cross multiply, then divide both sides by the number next to ${lab(S.Pb.unk)}. Check your arithmetic.`,
+        subHint:"Each box gets the value and unit of the variable it replaces: the initial values on the left side and the final values on the right.",
+        setup:S=>S.Pb.unk==="V2"? "V₂ = V₁n₂ ÷ n₁." : "n₂ = n₁V₂ ÷ V₁."},
+      {id:"unit",type:"unit",title:"Write the final answer with units",unkLabel:S=>lab(S.Pb.unk),options:()=>["L","mL","mol","atm","K"],right:S=>S.Pb.ansU,
+        bad:S=>S.Pb.unk[0]==="V"?"The new volume has the same unit as the starting volume.":"Amounts of gas are measured in moles.", setup:S=>S.Pb.unk[0]==="V"?"Liters, like V₁.":"Moles, like n₁."}],
+    finish:S=>`✔ ${lab(S.Pb.unk)} = ${(+S.Pb.ans.toPrecision(3))} ${S.Pb.ansU}. ${S.Pb.unk==="V2"?"More gas particles → a larger volume.":"A smaller volume → fewer moles of gas."}` }; };
+G.AvogadroGame=function(host){ return S0.game(host,S0.avoDef()); };
+})();
+
+/* ---------- Dalton's law: partial pressure from moles (replaces G.DaltonGame) and adding partial pressures (replaces G.DaltonSum).
+   The problems and wording are the old games' (A.CTX.mix gives each mixture its setting). The old versions were removed Dec 25. ---------- */
+(function(){ const A=window.AS, S0=A&&A.SOLVE, G=A&&A.U8; if(!S0||!G) return;
+const GS=[["O<sub>2</sub>","oxygen"],["N<sub>2</sub>","nitrogen"],["H<sub>2</sub>","hydrogen"],["He","helium"],["Ar","argon"],["CO<sub>2</sub>","carbon dioxide"]];
+const fr=(a,b)=>`<span class="cx-frac"><span>${a}</span><span>${b}</span></span>`, mix=p=>A.CTX&&A.CTX.mix? A.CTX.mix(p.map(x=>x[0])) : "A container holds";
+const andList=a=>a.length<3? a.join(" and ") : a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+const PU=["kPa","atm","mmHg"];
+/* 1. partial pressure = mole fraction × total pressure */
+S0.daltonDef=function(){
+  return { key:"dalton", hostKey:"_dg", unitList:"mol, kPa, atm, mmHg",
+    how:lv=>"Find the partial pressure of one gas with the steps from the notes. "+(lv==="easy"?"Easy: drag the values from the problem into the table; the substitution is done for you.":lv==="med"?"Medium: also drag each value into its place in the equation.":"Hard: type each value and its unit."),
+    make(){ const pick=A.shuffle(GS.slice()).slice(0,A.pick([2,3])), mol=pick.map(()=>A.pick([.5,1,1.5,2,2.5,3,4])), Pt=A.pick([[101.3,"kPa"],[1.00,"atm"],[2.50,"atm"],[150.,"kPa"],[760,"mmHg"]]), i=A.rand(0,pick.length-1), tot=mol.reduce((a,b)=>a+b,0);
+      const ptS=Pt[0]===1?"1.00":String(Pt[0]), A_=pick[i][0]; let xi=0;
+      const text=`${mix(pick)} ${andList(pick.map((x,k)=>`<v k="${k===i?"nA":"x"+(xi++)}">${mol[k]} mol</v> of ${x[1]} (${x[0]})`))} at a total pressure of <v k="PT">${ptS} ${Pt[1]}</v>. What is the <v k="unk">partial pressure of the ${pick[i][1]}</v>?`;
+      return {text,pick,mol,Pt,i,tot,A_,g:{nA:[mol[i],"mol"],PT:[Pt[0],Pt[1]]},unk:"PA",ans:mol[i]/tot*Pt[0],ansU:Pt[1],ptS}; },
+    table:{rows:S=>[{k:"nA",name:`Moles of ${S.Pb.A_}`,sym:()=>`n<sub>${S.Pb.A_}</sub>`},{k:"PT",name:"Total pressure",sym:()=>"P<sub>T</sub>"},{k:"PA",name:`Partial pressure of ${S.Pb.A_}`,sym:()=>`P<sub>${S.Pb.A_}</sub>`}]},
+    label:k=>({nA:"the moles of this gas",PT:"the total pressure",PA:"the partial pressure"})[k]||k, givTitle:"List the variables and the unknown",
+    givBad:(k,want,r,S)=> k==="nA"? `Find the moles of ${S.Pb.pick[S.Pb.i][1]} in the problem.` : k==="PT"? "Find the total pressure in the problem." : "The partial pressure is the unknown. It goes in as ?.",
+    givDone:()=>"✔ Your list is right. Now find the total moles (Step 2).",
+    steps:[
+      {id:"nT",type:"convert",title:"Find the total moles of gas",list:S=>[{k:"nT",eq:`n<sub>T</sub> = ${S.Pb.mol.map(m=>`${m} mol`).join(" + ")} =`,ans:[S.Pb.tot],to:"mol",rel:1e-6,abs:1e-6}],
+        hint:()=>"Add the moles of every gas in the container to find n<sub>T</sub>.", good:()=>"✔ Now write the equation (Step 3).", setup:()=>"n<sub>T</sub> is the sum of the moles of all the gases."},
+      {id:"eq",type:"choose",title:"Write down the equation",tip:"Which equation gives the partial pressure of one gas in a mixture?",
+        options:S=>{ const a=S.Pb.A_; if(!S.Pb.eqo) S.Pb.eqo=A.shuffle(["ok","inv","mul"]); return S.Pb.eqo.map(v=>({v,html:'<span class="mth">'+{ok:`P<sub>${a}</sub> = ${fr(`n<sub>${a}</sub>`,"n<sub>T</sub>")}(P<sub>T</sub>)`,inv:`P<sub>${a}</sub> = ${fr("n<sub>T</sub>",`n<sub>${a}</sub>`)}(P<sub>T</sub>)`,mul:`P<sub>${a}</sub> = (n<sub>${a}</sub>)(n<sub>T</sub>)(P<sub>T</sub>)`}[v]+'</span>'})); },
+        right:()=>"ok", bad:(S,v)=> v==="inv"? `The fraction of the particles that are ${S.Pb.A_} is the moles of ${S.Pb.A_} divided by the total moles, so n<sub>T</sub> goes on the bottom.` : "The mole fraction is a fraction: divide the moles of this gas by the total moles. Do not multiply them.",
+        good:()=>"✔ The mole fraction of a gas times the total pressure gives its partial pressure. Substitute and solve (Step 4).", setup:()=>"Partial pressure = (moles of this gas ÷ total moles) × total pressure."},
+      {id:"sol",type:"solve",title:"Substitute and solve",medDrag:true,subUnits:true,dragTip:"Drag each value from your list into its place in the equation. Then solve.",
+        phOf:(S,k)=>({nA:"n "+S.Pb.A_.replace(/<[^>]+>/g,""),nT:"n total",PT:"P total"})[k]||k,
+        eq:(S,box)=>`<span>P<sub>${S.Pb.A_}</sub></span><b class="cx-op">=</b>${fr(box("nA"),box("nT"))}<span style="white-space:nowrap">${box("PT")}</span>`,
+        unkLabel:S=>`P<sub>${S.Pb.A_}</sub>`,
+        wants:S=>{ const v=k=>S.subs[k]!=null?S.subs[k]:S.qOf(k)[0]; return [S.Pb.ans,v("nA")/v("nT")*v("PT")]; },
+        early:S=>A.CALC&&A.CALC.earlyChain? A.CALC.earlyChain(S.Pb.mol[S.Pb.i],[S.Pb.Pt[0]],[S.Pb.tot]).concat(A.CALC.paths([()=>S.Pb.mol[S.Pb.i]/S.Pb.tot,v=>v[0]*S.Pb.Pt[0]])) : [],
+        hint:S=>`Divide ${S.Pb.mol[S.Pb.i]} by ${S.Pb.tot}, then multiply by ${S.Pb.ptS}.`,
+        subHint:"The top of the fraction is the moles of this gas, the bottom is the total moles, and you multiply by the total pressure.",
+        setup:S=>`P<sub>${S.Pb.A_}</sub> = (${S.Pb.mol[S.Pb.i]} ÷ ${S.Pb.tot}) × ${S.Pb.ptS} ${S.Pb.Pt[1]}`},
+      {id:"unit",type:"unit",title:"Write the final answer with units",unkLabel:S=>`P<sub>${S.Pb.A_}</sub>`,options:()=>["kPa","atm","mmHg","mol"],right:S=>S.Pb.Pt[1],
+        bad:()=>"A partial pressure has the same unit as the total pressure.",setup:S=>`The same unit as the total pressure: ${S.Pb.Pt[1]}.`}],
+    finish:S=>{ const P=S.Pb; return `✔ The partial pressure of the ${P.pick[P.i][1]} is ${P.ans.toPrecision(3)} ${P.Pt[1]}. It is ${P.mol[P.i]} out of every ${P.tot} mol of gas, so it supplies that fraction of the total pressure.`; } }; };
+/* 2. total pressure = the sum of the partial pressures */
+S0.daltonSumDef=function(){
+  return { key:"daltonSum", hostKey:"_ds", unitList:"kPa, atm, mmHg",
+    how:lv=>"Use Dalton’s law to find a total pressure or a missing partial pressure. "+(lv==="easy"?"Easy: drag the values from the problem into the table; the substitution is done for you.":lv==="med"?"Medium: also drag each value into its place in the equation.":"Hard: type each value and its unit."),
+    make(){ const n=A.pick([2,3]), pick=A.shuffle(GS.slice()).slice(0,n), u=A.pick(PU), gen=()=>u==="atm"? +(0.10+Math.random()*1.4).toFixed(2) : u==="kPa"? +(5+Math.random()*90).toFixed(1) : Math.round(20+Math.random()*500);
+      const P=pick.map(gen), dp=u==="atm"?2:u==="kPa"?1:0, tot=+P.reduce((a,b)=>a+b,0).toFixed(dp), type=A.pick(["total","part"]), m=A.rand(0,n-1);
+      const text= type==="total"? `${mix(pick)} a mixture of ${andList(pick.map((x,k)=>`${x[1]} at <v k="p${k}">${P[k]} ${u}</v>`))}. What is the <v k="unk">total pressure</v> of the mixture?`
+        : `${mix(pick)} a mixture of ${andList(pick.map(x=>x[1]))} with a total pressure of <v k="PT">${tot} ${u}</v>. ${pick.map((x,k)=>k===m?"":`The partial pressure of the ${x[1]} is <v k="p${k}">${P[k]} ${u}</v>.`).join(" ").replace(/\s+/g," ").trim()} What is the <v k="unk">partial pressure of the ${pick[m][1]}</v>?`;
+      const g={}; if(type==="part") g.PT=[tot,u]; P.forEach((p,k)=>{ if(!(type==="part"&&k===m)) g["p"+k]=[p,u]; });
+      const ans=type==="total"? tot : +(tot-P.reduce((a,p,k)=>k===m?a:a+p,0)).toFixed(dp);
+      return {text,pick,P,u,dp,tot,type,m,g,unk:type==="total"?"PT":"p"+m,ans,ansU:u}; },
+    table:{rows:S=>[{k:"PT",name:"Total pressure",sym:()=>"P<sub>T</sub>"}].concat(S.Pb.pick.map((x,k)=>({k:"p"+k,name:`Partial pressure of ${x[1]}`,sym:()=>`P<sub>${x[0]}</sub>`})))},
+    label:k=>k==="PT"?"the total pressure":"this partial pressure", givTitle:"List the pressures and the unknown",
+    givBad:(k,want)=> want==="?"? "The unknown goes in as ?." : k==="PT"? "Find the total pressure in the problem." : "Each partial pressure goes in the row for its own gas.",
+    givDone:()=>"✔ Your list is right. Now write down Dalton’s law (Step 2).",
+    steps:[
+      {id:"eq",type:"choose",title:"Write down Dalton’s law",tip:"Which equation relates the total pressure of a mixture to the pressures of the gases in it?",
+        options:S=>{ const ps=S.Pb.pick.map(x=>`P<sub>${x[0]}</sub>`); if(!S.Pb.eqo) S.Pb.eqo=A.shuffle(["sum","prod","avg"]); return S.Pb.eqo.map(v=>({v,html:'<span class="mth">'+{sum:`P<sub>T</sub> = ${ps.join(" + ")}`,prod:`P<sub>T</sub> = ${ps.map(p=>`(${p})`).join("")}`,avg:`P<sub>T</sub> = ${fr(ps.join(" + "),String(ps.length))}`}[v]+'</span>'})); },
+        right:()=>"sum", bad:(S,v)=> v==="prod"? "Each gas adds its own pressure: add the partial pressures, do not multiply them." : "The total pressure is the sum of the partial pressures, not their average.",
+        good:S=>S.Pb.type==="total"? "✔ Dalton’s law. Substitute and add (Step 3)." : "✔ Dalton’s law. Substitute, then subtract the known partial pressures from the total (Step 3).", setup:()=>"Dalton’s law: the total pressure is the sum of the partial pressures."},
+      {id:"sol",type:"solve",title:"Substitute and solve",medDrag:true,subUnits:true,dragTip:"Drag each value from your list into its place in the equation. Then solve.",
+        symOf:k=>k==="PT"?"P<sub>T</sub>":"", phOf:(S,k)=>k==="PT"?"P total":"P "+S.Pb.pick[+k.slice(1)][0].replace(/<[^>]+>/g,""),
+        eq:(S,box)=>{ const P=S.Pb, sym=k=>k==="PT"?"P<sub>T</sub>":`P<sub>${P.pick[+k.slice(1)][0]}</sub>`, b=k=>k===P.unk?`<i>${sym(k)}</i>`:box(k); return `<span>${b("PT")}</span><b class="cx-op">=</b><span>${P.pick.map((x,k)=>b("p"+k)).join(" + ")}</span>`; },
+        unkLabel:S=>S.Pb.unk==="PT"?"P<sub>T</sub>":`P<sub>${S.Pb.pick[S.Pb.m][0]}</sub>`,
+        wants:S=>[S.Pb.ans], tol:.01,
+        hint:S=>S.Pb.type==="total"?"Add every partial pressure.":"Subtract each known partial pressure from the total pressure.",
+        subHint:"The total pressure goes on the left side. Each partial pressure goes in the box for its own gas.",
+        setup:S=>S.Pb.type==="total"? `P<sub>T</sub> = ${S.Pb.P.map(p=>`${p} ${S.Pb.u}`).join(" + ")}` : `P<sub>${S.Pb.pick[S.Pb.m][0]}</sub> = ${S.Pb.tot} ${S.Pb.u} − ${S.Pb.P.filter((_,k)=>k!==S.Pb.m).map(p=>`${p} ${S.Pb.u}`).join(" − ")}`},
+      {id:"unit",type:"unit",title:"Write the final answer with units",unkLabel:S=>S.Pb.unk==="PT"?"P<sub>T</sub>":`P<sub>${S.Pb.pick[S.Pb.m][0]}</sub>`,options:()=>["kPa","atm","mmHg","mol","L"],right:S=>S.Pb.u,
+        bad:()=>"The answer has the same pressure unit as the values in the problem.",setup:S=>`The same unit as the other pressures: ${S.Pb.u}.`}],
+    finish:S=>{ const P=S.Pb; return `✔ ${P.type==="total"?"The total pressure":"The partial pressure of the "+P.pick[P.m][1]} is ${P.ans} ${P.u}.`; } }; };
+G.DaltonGame=function(host){ return S0.game(host,S0.daltonDef()); };
+G.DaltonSum=function(host){ return S0.game(host,S0.daltonSumDef()); };
+})();
+
+/* ---------- Graham's law (replaces G.GrahamGame; the old one was removed Dec 25). Wording as on the live site (p17).
+   The student chooses which gas is gas 1 and keeps that choice; Hard leaves out the molar masses, which are found first. ---------- */
+(function(){ const A=window.AS, S0=A&&A.SOLVE, G=A&&A.U8; if(!S0||!G||!G.GASES) return;
+const FR=(a,b)=>`<span class="cx-frac"><span>${a}</span><span>${b}</span></span>`, ROOT=x=>`<span class="wrt">√<span>${x}</span></span>`, m2=v=>v.toFixed(2), f3=v=>(+v).toPrecision(3);
+const rate=f=>`rate<sub>${f}</sub>`;
+S0.grahamDef=function(){
+  return { key:"graham", hostKey:"_gg", unitList:"g/mol, mol/s",
+    how:lv=>"Solve each problem with the steps from the notes. "+(lv==="easy"?"Easy: drag the values from the problem into the table; the substitution is done for you.":lv==="med"?"Medium: also drag each value into its place in Graham’s law.":"Hard: the molar masses are not given, so first calculate each one from the periodic table, then type each value and its unit.")+" Either gas can be gas 1, as long as you keep the same choice through the whole problem.",
+    make(lv){ const K=Object.keys(G.GASES); let a,b; do{ a=A.pick(K); b=A.pick(K); } while(a===b||Math.abs(G.GASES[a].M-G.GASES[b].M)<3);
+      const ga=G.GASES[a], gb=G.GASES[b], type=Math.random()<.5?"ratio":"rate", Ra=+(0.0100+Math.random()*0.0400).toFixed(4), lc=s=>s.toLowerCase();
+      let text= type==="ratio"? `Two identical tanks each have the same tiny hole. One holds ${lc(ga.n)} (${ga.f}, <v k="Ma">${m2(ga.M)} g/mol</v>), and the other holds ${lc(gb.n)} (${gb.f}, <v k="Mb">${m2(gb.M)} g/mol</v>) at the same temperature. How many times as fast as ${lc(gb.n)} does ${lc(ga.n)} effuse?`
+        : `A tank has a tiny hole in it. When the tank is filled with ${lc(ga.n)} (${ga.f}, <v k="Ma">${m2(ga.M)} g/mol</v>), the gas effuses at <v k="Ra">${Ra} mol/s</v>. The tank is then emptied and filled with ${lc(gb.n)} at the same temperature and pressure. What is the <v k="unk">rate of effusion of ${lc(gb.n)}</v> (${gb.f}, <v k="Mb">${m2(gb.M)} g/mol</v>)?`;
+      if(lv==="hard") text=text.replace(/, <v k="M[ab]">[^<]*<\/v>/g,"");
+      const g={Ma:[+m2(ga.M),"g/mol"],Mb:[+m2(gb.M),"g/mol"]}; if(type==="rate") g.Ra=[Ra,"mol/s"];
+      const want=type==="ratio"? Math.sqrt(gb.M/ga.M) : Ra*Math.sqrt(ga.M/gb.M);
+      return {text,a,b,ga,gb,type,Ra,g,unk:type==="rate"?"Rb":"X",ans:want,ansU:type==="rate"?"mol/s":""}; },
+    givAt:(Pb,lv)=>lv==="hard"?1:0,
+    want:(k,S)=>{ const Pb=S.Pb; if(k===Pb.unk) return "?"; if(S.level==="hard"&&(k==="Ma"||k==="Mb")&&S.conv[k]) return [S.conv[k][0],"g/mol"]; return Pb.g[k]||null; },
+    table:{rows:S=>{ const P=S.Pb, r=[{k:"Ma",name:`Molar mass of ${P.ga.f}`,sym:()=>`M<sub>${P.ga.f}</sub>`},{k:"Mb",name:`Molar mass of ${P.gb.f}`,sym:()=>`M<sub>${P.gb.f}</sub>`}];
+      return P.type==="rate"? r.concat([{k:"Ra",name:`Rate of ${P.ga.f}`,sym:()=>rate(P.ga.f)},{k:"Rb",name:`Rate of ${P.gb.f}`,sym:()=>rate(P.gb.f)}]) : r.concat([{k:"X",name:`How many times as fast`,sym:()=>FR(rate(P.ga.f),rate(P.gb.f))}]); }},
+    label:k=>({Ma:"the first molar mass",Mb:"the second molar mass",Ra:"the given rate",Rb:"the unknown rate",X:"the unknown"})[k]||k, givTitle:"List the given variables and the unknown",
+    givBad:(k,want,r,S)=> want==="?"? "This is what the question asks for, so it goes in as ?." : k==="Ra"? `Put the given rate with the gas it belongs to (${S.Pb.ga.f}).` : S.level==="hard"? `Use the molar mass you calculated in Step 1 for ${(k==="Ma"?S.Pb.ga:S.Pb.gb).f}, with its unit.` : `Find the molar mass of ${(k==="Ma"?S.Pb.ga:S.Pb.gb).f} in the problem.`,
+    givDone:()=>"✔ Your list is right. Now choose gas 1 and gas 2.",
+    stepsFor(Pb,lv){ const ga=Pb.ga, gb=Pb.gb, g1=S=>S.pick.g1||"a", G1=S=>g1(S)==="a"?ga:gb, G2=S=>g1(S)==="a"?gb:ga, k1=S=>"M"+g1(S), k2=S=>g1(S)==="a"?"Mb":"Ma";
+      const L=[];
+      if(lv==="hard") L.push({id:"mm",type:"convert",title:"Calculate the molar mass of each gas",
+        list:()=>[[ga,"Ma"],[gb,"Mb"]].map(([x,k])=>({k,lab:`Molar mass of ${x.f}`,eq:"M =",ans:[x.M,Math.round(x.M)],to:"g/mol",rel:.006})),
+        hint:()=>"Add the atomic masses of every atom in the formula: for example, NH₃ = 14.01 + 3(1.01) = 17.04 g/mol. You may round each atomic mass to a whole number.",
+        good:()=>"✔ Both molar masses are correct. Now list the given variables (Step 2).", setup:()=>"Molar mass = the sum of the atomic masses from the periodic table."});
+      L.push({id:"g1",type:"choose",title:"Choose gas 1 and gas 2",tip:"Either gas can be gas 1. Keep the same choice for the rest of the problem.",
+        options:()=>[["a",ga,gb],["b",gb,ga]].map(([v,x,y])=>({v,html:`Gas 1 = ${x.f}, gas 2 = ${y.f}`})), right:S=>S._try==="b"?"b":"a",
+        good:S=>`✔ Gas 1 is ${G1(S).f} and gas 2 is ${G2(S).f}. Keep this choice for the rest of the problem.`});
+      L.push({id:"law",type:"choose",title:"Write down Graham’s law",tip:"Which equation is Graham’s law?",
+        options:S=>{ if(!S.Pb.lawo) S.Pb.lawo=A.shuffle(["ok","inv","nort"]); return S.Pb.lawo.map(v=>({v,html:'<span class="mth">'+{ok:`${FR("rate<sub>1</sub>","rate<sub>2</sub>")} = ${ROOT(FR("M<sub>2</sub>","M<sub>1</sub>"))}`,inv:`${FR("rate<sub>1</sub>","rate<sub>2</sub>")} = ${ROOT(FR("M<sub>1</sub>","M<sub>2</sub>"))}`,nort:`${FR("rate<sub>1</sub>","rate<sub>2</sub>")} = ${FR("M<sub>2</sub>","M<sub>1</sub>")}`}[v]+'</span>'})); },
+        right:()=>"ok", bad:(S,v)=> v==="inv"? "Graham’s law is an inverse relationship: the gas with the smaller molar mass effuses faster. So the molar mass of gas 2 goes on top." : "The rate is inversely proportional to the square root of the molar mass, not to the molar mass itself.",
+        good:()=>"✔ That is Graham’s law. Substitute and solve.", setup:()=>"rate₁ ÷ rate₂ = √(M₂ ÷ M₁): the lighter gas is faster."});
+      L.push({id:"sol",type:"solve",title:"Substitute and solve",medDrag:true,subUnits:true,dragTip:"Drag each value from your list into its place in Graham’s law. Then solve.",
+        symOf:k=>k==="Rb"?rate(gb.f):k, phOf:(S,k)=>({Ma:"M "+ga.f,Mb:"M "+gb.f,Ra:"rate "+ga.f})[k]||k,
+        eq:(S,box)=>{ const left= Pb.type==="ratio"? FR(rate(G1(S).f),rate(G2(S).f)) : FR(box(g1(S)==="a"?"Ra":"Rb"),box(g1(S)==="a"?"Rb":"Ra")); return `${left}<b class="cx-op">=</b>${ROOT(FR(box(k2(S)),box(k1(S))))}`; },
+        unkLabel:S=>Pb.type==="ratio"? FR(rate(G1(S).f),rate(G2(S).f)) : rate(gb.f),
+        wants:S=>{ const v=k=>S.subs[k]!=null?S.subs[k]:S.qOf(k)[0], r=Math.sqrt(v(k2(S))/v(k1(S))); const mine= Pb.type==="ratio"? r : (g1(S)==="a"? v("Ra")/r : v("Ra")*r);
+          const truth= Pb.type==="ratio"? Math.sqrt((g1(S)==="a"?gb:ga).M/(g1(S)==="a"?ga:gb).M) : Pb.ans; return [truth,mine]; },
+        early:S=>{ const C=A.CALC; if(!C||!C.paths) return []; const M1=(g1(S)==="a"?ga:gb).M, M2=(g1(S)==="a"?gb:ga).M; const st=[()=>M2/M1,v=>Math.sqrt(v[0])]; if(Pb.type==="rate") st.push(v=>g1(S)==="a"? Pb.Ra/v[1] : Pb.Ra*v[1]); return C.paths(st); },
+        hint:S=>Pb.type==="ratio"? `Divide ${m2(G2(S).M)} by ${m2(G1(S).M)}, then take the square root.` : `First take the square root of the molar-mass fraction. Then multiply or divide to get the rate of ${gb.f} by itself.`,
+        subHint:"The top of the square root is the molar mass of gas 2 and the bottom is the molar mass of gas 1. Each rate goes with its own gas.",
+        setup:S=>`${FR(rate(G1(S).f),rate(G2(S).f))} = √(${m2(G2(S).M)} ÷ ${m2(G1(S).M)})`});
+      if(Pb.type==="ratio") L.push({id:"fin",type:"convert",title:"Write the final answer",
+        list:S=>[{k:"fin",eq:`${ga.f} effuses`,ans:[Pb.ans].concat(S.answer? [g1(S)==="a"? S.answer : 1/S.answer] : []),to:`times as fast as ${gb.f}`,rel:.02}],
+        hint:S=> g1(S)==="a"? "Use your answer from the step before." : `Your answer to the step before is the rate of ${gb.f} divided by the rate of ${ga.f}. The question asks for the reverse, so divide 1 by that answer.`,
+        setup:()=>`The question asks for rate of ${ga.f} ÷ rate of ${gb.f}.`});
+      else L.push({id:"unit",type:"unit",title:"Write the final answer with units",unkLabel:()=>rate(gb.f),options:()=>["mol/s","g/mol","s/mol"],right:()=>"mol/s",
+        bad:()=>"A rate of effusion is an amount of gas per unit of time. Use the same unit as the given rate.",setup:()=>"mol/s, like the given rate."});
+      return L; },
+    finish:S=>{ const P=S.Pb, ga=P.ga, gb=P.gb; return P.type==="ratio"? `✔ ${ga.f} effuses ${f3(P.ans)} times as fast as ${gb.f}. ${P.ans>1?"It is faster because its molar mass is smaller.":"It is slower because its molar mass is larger."}`
+      : `✔ The rate of effusion of ${gb.f} is ${f3(P.ans)} mol/s. ${gb.M<ga.M?`It is faster than ${ga.f} because its molar mass is smaller.`:`It is slower than ${ga.f} because its molar mass is larger.`}`; } }; };
+G.GrahamGame=function(host){ return S0.game(host,S0.grahamDef()); };
+})();
+
+/* Dec 25: A.TABLE, the shared table-calculator engine (calculation game kind 2; rules doc https://claude.ai/artifact/CXi15RmXvg4Yh9C7mDbiD6).
+   A table game fills numbered boxes row by row, then adds or divides. The engine owns what is the same in every one:
+   - the game frame: options and New on top, Check (the top-right button), one feedback line, the streak chip;
+   - numbered boxes that open in order; Enter in any box = Check; a red box clears as soon as the student types;
+   - Check goes through the boxes in order and stops at the first one that is not right yet; each box is checked against
+     the student's own earlier boxes (chained), so rounding early never costs anything and an earlier box can be fixed any time;
+   - a right number with too few sig figs gets a yellow prompt (the box stays neutral);
+   - after 2 misses on the same box the message adds the setup for that box; after 3, Show me fills it in
+     and the problem no longer counts toward the streak.
+   A game is a short description: make(), html(P,bx), boxes(P,V) (in order), live(P,V) for its pictures, finish(P,V).
+   Games: molar mass, percent composition, empirical and molecular formula (old versions removed Dec 25). */
+(function(){ const A=window.AS, S=A&&A.U6; if(!A||!A.Game||!S) return; const B=A.U4;
+const TB=A.TABLE={};
+TB.game=function(host,def){ let P=null, miss={}, helped=false, upd=null, solved=false, picks={}, kc=0;
+  const g=A.Game(host,{how:def.how});
+  const segs=(def.segs||[]).map(sg=>Object.assign({},sg)); segs.forEach(sg=>g.seg(sg.label,sg.choices,sg.value,v=>{ sg.value=v; next(); }));
+  g.button("Check",()=>check()); g.button(def.newLabel||"New problem",()=>next(),"ghost");
+  const $=sel=>g.stage.querySelector(sel), el=k=>g.stage.querySelector(`[data-k="${CSS.escape(k)}"]`);
+  const V={ raw:k=>{ const e=el(k); return e? e.value.trim() : ""; }, n:k=>{ const p=A.parseTyped(V.raw(k)); return p? p.v : null; }, el, pick:k=>picks[k]==null?null:picks[k] };
+  const bx=(key,w=78,o={})=>`<span class="calc-n">${++kc}</span><input class="inp id-bx" data-k="${key}" style="width:${w}px"${o.text?"":' inputmode="decimal"'}${o.sup?' data-sup="1"':""} autocomplete="off" aria-label="box ${kc}">`;
+  /* choice buttons: <button data-choice="key" data-v="value"> anywhere in the html; a click picks it and checks */
+  const choiceEl=(k,v)=>g.stage.querySelector(`[data-choice="${CSS.escape(k)}"][data-v="${CSS.escape(String(v))}"]`);
+  function wireIn(root){ A.$$("input[data-k]",root).forEach(i=>{ i.addEventListener("input",()=>{ i.classList.remove("no","bad","ok"); solved=false; live(); });
+      i.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); check(); } }); def.wire&&def.wire(P,i,V); });
+    A.$$("[data-choice]",root).forEach(b=>b.addEventListener("click",()=>{ const k=b.dataset.choice; picks[k]=b.dataset.v; A.$$(`[data-choice="${CSS.escape(k)}"]`,g.stage).forEach(x=>{ x.setAttribute("aria-pressed",String(x===b)); x.classList.remove("ok","no","right","wrong"); }); solved=false; live(); check(k); })); }
+  /* a part of the table that changes with a choice (percent to empirical, Step 5): drawn again, typed values kept */
+  const ctx={ mount(box,html,startK){ if(!box) return; const keep={}; A.$$("input[data-k]",box).forEach(i=>keep[i.dataset.k]=i.value); kc=startK; box.innerHTML=html(bx); A.$$("input[data-k]",box).forEach(i=>{ if(keep[i.dataset.k]!=null) i.value=keep[i.dataset.k]; }); wireIn(box); upd=B&&B.orderBoxes? B.orderBoxes(g.stage) : null; }, bx:()=>bx, k:()=>kc };
+  let showBtn=null; const dropShow=()=>{ if(showBtn){ showBtn.remove(); showBtn=null; } };
+  function next(){ g.fresh(); g.msg(""); miss={}; helped=false; solved=false; dropShow(); const opts={}; segs.forEach(sg=>opts[sg.key||sg.label]=sg.value);
+    P=def.make(opts,P); kc=0; picks={};
+    g.stage.innerHTML=def.html(P,bx); P._k=kc; wireIn(g.stage);
+    upd=B&&B.orderBoxes? B.orderBoxes(g.stage) : null; host[def.hostKey||"_tb"]=def.hook? def.hook(()=>P) : {P:()=>P}; host._tbl={P:()=>P,check,show:k=>showMe(k),pickSet:(k,v)=>{ const b=choiceEl(k,v); b&&b.click(); },V,boxes:()=>def.boxes(P,V),solved:()=>solved}; live(); }
+  function live(){ def.live&&def.live(P,V,g,ctx); }
+  /* upTo: a choice button checks only as far as itself. An empty box is a reminder, never a miss. */
+  function check(upTo){ dropShow(); const L=def.boxes(P,V);
+    for(const b of L){ const e=b.choice? choiceEl(b.k,picks[b.k]) : el(b.k);
+      if(b.choice? picks[b.k]==null : (e&&!V.raw(b.k))){ const nEl=e&&e.previousElementSibling&&e.previousElementSibling.classList.contains("calc-n")? e.previousElementSibling.textContent : null;
+        g.msg(b.choice? (b.bad&&b.bad(V))||"Make a choice." : nEl? `Fill in box ${nEl} next.` : "Fill in the next box.","warn"); e&&e.focus&&!b.choice&&e.focus(); return; }
+      const r=b.ok(V,V.raw(b.k));
+      if(typeof r==="string"){ e&&A.markBox(e,null); g.msg(r,"warn"); return; }
+      if(r!==true){ miss[b.k]=(miss[b.k]||0)+1; const n=miss[b.k]; e&&A.markBox(e,false); g.lose();
+        let m=(b.bad&&b.bad(V))||"Not yet. Check this box again."; const set=b.setup&&b.setup(V); if(n>=2&&set) m+=`<br><span class="sv-setup">${set}</span>`;
+        g.msg(m,"bad"); if(n>=3&&b.fill){ showBtn=A.h("button",{type:"button",class:"btn ghost","data-tb-show":b.k},"Show me"); showBtn.addEventListener("click",()=>showMe(b.k)); g.btns.insertBefore(showBtn,g.btns.firstChild); } return; }
+      e&&A.markBox(e,true); if(upTo&&b.k===upTo){ g.msg((b.good&&b.good(V))||"✔ Right. Go on to the next step.","good"); return; } }
+    solved=true; const fin=def.finish? def.finish(P,V,g) : "✔ Correct.";
+    if(helped) g.msg(fin+" Try a new one on your own to count it toward your streak.","good"); else { g.win(); g.msg(fin,"good"); } }
+  /* fill the first box that is not right yet (or the named one) */
+  function showMe(k){ const L=def.boxes(P,V); const b=k? L.find(x=>x.k===k) : L.find(x=>x.ok(V,V.raw(x.k))!==true); if(!b||!b.fill) return; helped=true; g.lose();
+    if(b.choice){ picks[b.k]=String(b.fill(V)); A.$$(`[data-choice="${CSS.escape(b.k)}"]`,g.stage).forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.v===picks[b.k]))); live(); check(b.k); return; }
+    const e=el(b.k); if(e){ e.disabled=false; e.value=String(b.fill(V)); e.dispatchEvent(new Event("input",{bubbles:true})); } check(); }
+  TB._last={check,showMe}; next(); return g; };
+
+/* ---------- shared checks ---------- */
+const amOK=(e,m)=>m!=null&&(Math.abs(m-S.am(e))<=.006||m===Math.round(S.am(e)));
+const chk=(raw,want,o)=>S.chk? S.chk(raw,want,o) : (A.CALC? A.CALC.check(raw,want,o) : false);
+TB.amOK=amOK;
+const nm=e=>{ const x=A.bySym&&A.bySym[e.toLowerCase()]; return x? x.name.toLowerCase() : e; };
+const sumOK=(raw,tot)=>{ const p=A.parseTyped(raw); if(p&&p.v===Math.round(tot)) return true; return chk(raw,tot,{tol:.002,minSf:1}); };
+const f2=x=>String(+(+x).toFixed(2));
+/* the element rows every table game shares: count × atomic mass = mass. pre = key prefix, f = formula */
+TB.elementRows=(f,{pre="",stepTxt=""}={})=>{ const p=S.parse(f); return S.order(f).flatMap(e=>[
+  {k:pre+"n"+e, ok:V=>V.n(pre+"n"+e)===p[e], bad:()=>`${stepTxt}Count the ${e} atoms in ${S.f(f)}.${/\(/.test(f)?" A subscript after parentheses multiplies every atom inside them.":""}`, setup:()=>/\(/.test(f)? `Count the ${e} atoms inside each set of parentheses, multiply by the subscript after the parentheses, then add any ${e} outside them.` : `The small number after ${e} is its count. No number means 1.`, fill:()=>p[e]},
+  {k:pre+"m"+e, ok:V=>amOK(e,V.n(pre+"m"+e)), bad:()=>`${stepTxt}Look up ${nm(e)} on the periodic table: its atomic mass is ${S.am(e).toFixed(2)} (or ${Math.round(S.am(e))} rounded to a whole number).`, fill:()=>S.am(e).toFixed(2)},
+  {k:pre+"t"+e, ok:(V,raw)=>{ const r=chk(raw,V.n(pre+"n"+e)*V.n(pre+"m"+e),{tol:.002,minSf:1}); return typeof r==="string"? `${e} row: ${r}` : r; }, bad:V=>`${stepTxt}${V.n(pre+"n"+e)} × ${V.raw(pre+"m"+e)} = ?`, setup:V=>`Multiply the number of atoms by the atomic mass: ${V.n(pre+"n"+e)} × ${V.raw(pre+"m"+e)}.`, fill:V=>f2(V.n(pre+"n"+e)*V.n(pre+"m"+e))}]); };
+TB.rowTotal=(f,V,pre="")=>S.order(f).reduce((t,e)=>t+(V.n(pre+"t"+e)||0),0);
+TB.rowsOK=(f,V,pre="")=>{ const p=S.parse(f); return S.order(f).filter(e=>{ const n=V.n(pre+"n"+e), m=V.n(pre+"m"+e), t=V.n(pre+"t"+e); return n===p[e]&&amOK(e,m)&&t!=null&&Math.abs(t-n*m)<=Math.max(.011,Math.abs(n*m)*.002); }); };
+const tableHTML=(f,bx,{massHead="Mass (g/mol)",amHead="Atomic mass (g/mol)",part=null,totLabel})=>{ const els=S.order(f);
+  return `<div class="tbl-wrap"><table class="nt calc-t"><tr><th>Element</th><th>Number of atoms</th><th></th><th>${amHead}</th><th></th><th>${massHead}</th></tr>${els.map(e=>`<tr data-e="${e}" class="${e===part?"s6-part":""}"><td><b>${e}</b>${e===part?` <small class="s6-tag">part</small>`:""}</td><td>${bx("n"+e,54)}</td><td class="op">×</td><td>${bx("m"+e)}</td><td class="op">=</td><td>${bx("t"+e,86)}</td></tr>`).join("")}<tr class="calc-tot"><td colspan="5" style="text-align:right">${totLabel}</td><td>${bx(part?"whole":"sum",86)}</td></tr></table></div>`; };
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const ECOL=e=>(B&&B.ATC&&B.ATC[e])||(A.U5&&A.U5.col?A.U5.col(e):"#9aa7ad");
+
+/* ---------- molar mass (replaces S.MolarMassGame): each right row drops that element onto the balance ---------- */
+{ const U=A.U1, T=S.T;
+TB.molarMassDef=(o={})=>{ let shown=0, raf=0;
+  return { hostKey:"_mm", hook:gp=>({f:()=>gp().f}), newLabel:"New compound",
+    how:"Fill in the numbered boxes in order. For each element: count its atoms in the formula, look up its atomic mass on the periodic table (the full value or rounded to a whole number), and multiply. Each correct row drops that element onto the balance. Then add the masses to get the molar mass. Press Enter or Check to check your work.",
+    make:(op,old)=>{ let f; do{ f=pick(o.list||S.MOLMASS); } while(old&&f===old.f); shown=0; return {f}; },
+    html:(P,bx)=>`<div class="qp"><small>Find the molar mass of</small><div class="qp-t">${S.f(P.f)}${S.name(P.f)?` <span class="muted" style="font-size:15px">(${S.name(P.f)})</span>`:""}</div></div><div class="s6-mmg"><div data-r="t">${tableHTML(P.f,bx,{totLabel:`<b>Molar mass of ${S.f(P.f)}</b> (add the last column), g/mol`})}</div><div class="s6-mmbal" data-r="bal"></div></div><div data-r="party"></div>`,
+    boxes:P=>TB.elementRows(P.f).concat([{k:"sum",ok:(V,raw)=>{ const r=sumOK(raw,TB.rowTotal(P.f,V)); return typeof r==="string"? `Molar mass: ${r}` : r; },bad:()=>"Add up the last column.",setup:V=>`${S.order(P.f).map(e=>V.raw("t"+e)).join(" + ")} = ?`,fill:V=>f2(TB.rowTotal(P.f,V))}]),
+    live(P,V,g){ const st=g.stage, f=P.f, ok=TB.rowsOK(f,V), tgt=ok.reduce((t,e)=>t+V.n("t"+e),0);
+      S.order(f).forEach(e=>{ const tr=st.querySelector(`tr[data-e="${e}"]`); tr&&tr.classList.toggle("s6-rowok",ok.includes(e)); });
+      const draw=()=>{ const p=S.parse(f), W=300, H=330, Bl=U.balanceAt(10,140,shown.toFixed(2)+" g",1); let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="Balance showing ${shown.toFixed(2)} grams"><rect width="${W}" height="${H}" fill="#fff"/>`+Bl.svg;
+        const M=S.order(f).reduce((t,e)=>t+p[e]*S.am(e),0); let y=Bl.panY-2;
+        ok.forEach(e=>{ const m=V.n("t"+e), h=Math.max(16,110*(m/M)); y-=h; s+=`<g class="s6-drop"><rect x="${Bl.cx-60}" y="${y}" width="120" height="${h-2}" rx="5" fill="${ECOL(e)}" stroke="#1b2328" stroke-width="1.2"/>${T(Bl.cx,y+h/2+5,`${p[e]} ${e}: ${(+m.toFixed(2))} g`,{fs:12.5,w:800,c:/^(C|Fe|Cu|Al|Mg|Ca|Na|K|S)$/.test(e)?"#fff":"#1b2328"})}</g>`; });
+        s+=T(W/2,22,ok.length?`${ok.length} of ${S.order(f).length} elements on the balance`:"Correct rows go on the balance",{fs:13,w:800,c:"#5f6b72"}); const b=st.querySelector('[data-r="bal"]'); if(b) b.innerHTML=s+`</svg>`; };
+      cancelAnimationFrame(raf); const start=shown, t0=performance.now(); const step=()=>{ const k=Math.min(1,(performance.now()-t0)/500); shown=start+(tgt-start)*(1-Math.pow(1-k,3)); draw(); if(k<1) raf=requestAnimationFrame(step); }; step(); },
+    finish(P,V,g){ const f=P.f, p=S.parse(f), M=+V.n("sum").toFixed(2);
+      const pt=g.stage.querySelector('[data-r="party"]'); if(pt) pt.innerHTML=`<div class="s6-party">${S.order(f).flatMap(e=>Array.from({length:Math.min(p[e],8)},()=>`<span style="background:${ECOL(e)};animation-delay:${(Math.random()*.5).toFixed(2)}s;left:${(5+Math.random()*90).toFixed(1)}%">${e}</span>`)).join("")}</div>`;
+      return `✔ The molar mass of ${S.f(f)} is ${M} g/mol: 1 mole of ${S.f(f)} (6.02 × 10²³ ${S.pword(f)}) has a mass of ${M} g.`; } }; };
+S.MolarMassGame=function(host,o={}){ return TB.game(host,TB.molarMassDef(o)); }; }
+
+/* ---------- percent composition (replaces S.PercentGame): part ÷ whole × 100, with the live pie ---------- */
+{
+TB.percentDef=(o={})=>({ hostKey:"_pc", hook:gp=>({f:()=>gp().f,e:()=>gp().e}), newLabel:"New compound",
+  how:"Find the percent by mass of one element. Step 1: find the mass of every element in one mole (atoms × atomic mass); the highlighted row is the part. Step 2: add them for the whole (the molar mass). Step 3: divide the part by the whole and multiply by 100. Rounded whole-number atomic masses are accepted too. Press Enter or Check to check your work.",
+  make:(op,old)=>{ let f; do{ f=pick(o.list||S.PCTLIST); } while(old&&f===old.f); return {f,e:pick(S.order(f))}; },
+  html:(P,bx)=>`<div class="qp"><small>Percent composition</small><div class="qp-t">${A.CTX&&A.CTX.pct?A.CTX.pct(P.f):""}What is the percent by mass of <b>${P.e}</b> in ${S.f(P.f)}?</div></div><div style="margin-top:10px">${tableHTML(P.f,bx,{massHead:"Mass in 1 mole (g)",amHead:"Atomic mass",part:P.e,totLabel:`<b>Whole:</b> molar mass of ${S.f(P.f)} (add the last column)`})}
+    <div class="s6-frac"><span>% ${P.e} =</span><span class="s6-fr"><span>${bx("part",80)} <small>part (${P.e})</small></span><span>${bx("whole2",80)} <small>whole</small></span></span><span>× 100 =</span>${bx("pct",90)}<b>%</b></div></div><div class="center" data-r="bar"></div>`,
+  boxes:P=>{ const e=P.e; return TB.elementRows(P.f).concat([
+    {k:"whole",ok:(V,raw)=>{ const r=sumOK(raw,TB.rowTotal(P.f,V)); return typeof r==="string"? `Molar mass: ${r}` : r; },bad:()=>"The whole is the sum of the last column (the molar mass).",setup:V=>`${S.order(P.f).map(x=>V.raw("t"+x)).join(" + ")} = ?`,fill:V=>f2(TB.rowTotal(P.f,V))},
+    {k:"part",ok:(V,raw)=>chk(raw,V.n("t"+e),{tol:.003,minSf:1})===true,bad:V=>`The part is the mass of ${e} in one mole: the highlighted row (${V.raw("t"+e)}).`,setup:()=>`Copy the last box of the ${e} row.`,fill:V=>V.raw("t"+e)},
+    {k:"whole2",ok:(V,raw)=>chk(raw,V.n("whole"),{tol:.003,minSf:1})===true,bad:()=>"The whole is the molar mass you just added up.",setup:()=>"Copy the molar mass from the bottom of the table.",fill:V=>V.raw("whole")},
+    {k:"pct",ok:(V,raw)=>{ const r=chk(raw,V.n("part")/V.n("whole2")*100,{tol:.02}); return r; },bad:V=>`(${V.raw("part")} ÷ ${V.raw("whole2")}) × 100 = ?`,setup:V=>`Divide the part by the whole, then multiply by 100: ${V.raw("part")} ÷ ${V.raw("whole2")} × 100.`,fill:V=>(V.n("part")/V.n("whole2")*100).toFixed(1)}]); },
+  live(P,V,g){ const f=P.f, e=P.e, p=S.parse(f), els=S.order(f), ok=TB.rowsOK(f,V), M=els.reduce((s0,x)=>s0+p[x]*S.am(x),0), b=g.stage.querySelector('[data-r="bar"]'); if(!b||!S.pie) return;
+    b.innerHTML=S.pie(els.map(x=>({k:x,v:p[x]*S.am(x),col:ECOL(x),skip:!ok.includes(x),hi:x===e,cls:"s6-grow",lab:ok.includes(x)?`${x}: ${+V.n("t"+x).toFixed(2)} g`:`${x}: ?`})),{tot:M,title:`One mole of ${S.svgTxt(S.f(f))}: the ${e} part is outlined in orange`,aria:`Mass of each element in one mole of ${f}`}); },
+  finish(P,V,g){ const pct=V.n("part")/V.n("whole2")*100, b=g.stage.querySelector('[data-r="bar"]'); if(b&&S.pctBar) b.innerHTML=S.pctBar(P.f);
+    return `✔ ${S.f(P.f)} is ${pct.toFixed(1)}% ${P.e} by mass: in every 100 g of ${S.f(P.f)}, about ${pct.toFixed(1)} g is ${P.e}.`; } });
+S.PercentGame=function(host,o={}){ return TB.game(host,TB.percentDef(o)); }; }
+
+/* ---------- empirical and molecular formula (replaces S.EmpiricalGame) ---------- */
+if(S.empirical&&S.MOLEC){ const R=A.U5;
+const pic=(f,lab)=>`<div class="s6-pcard">${R.molBox(f,1,{w:230,h:130,max:1.6})}<b>${lab}</b></div>`;
+const rpic=(f,lab)=>`<div class="s6-pcard">${R.ratioSVG(f,{k:1.25})}<b>${lab}</b></div>`;
+const opRow=(sym,lab,key,els)=>`<tr class="calc-op"><td>${lab}</td>${els.map(()=>`<td><span class="opsym">${sym}</span> <b data-op="${key}">?</b></td>`).join("")}</tr>`;
+const normF=t=>B&&B.normF? B.normF(t) : String(t).replace(/<[^>]+>/g,"").replace(/[₀-₉]/g,c=>"0123456789"["₀₁₂₃₄₅₆₇₈₉".indexOf(c)]).replace(/\s+/g,"");
+TB.empiricalDef=(o={})=>({ hostKey:"_em", newLabel:"New formula",
+  how:o.how||"Empirical: divide every subscript by the largest number that divides all of them evenly. Molecular: find the mass of the empirical formula, divide the mass of the molecular formula (compound) by it, then multiply every subscript by that number. Press Enter or Check to check your work.",
+  segs:o.mode? [] : [{label:"Find the",key:"mode",choices:[["emp","Empirical formula"],["mol","Molecular formula"]],value:"emp"}],
+  make:(op,old)=>{ const mode=o.mode||op.mode||"emp"; let f; do{ f=pick(S.MOLEC); } while(old&&f===old.f); return {f,E:S.empirical(f),mode}; },
+  html:(P,bx)=>{ const {f,E}=P, p=S.parse(f), els=S.order(f), pe=S.parse(E.f), ee=S.order(E.f);
+    if(P.mode==="emp") return `<div class="qp"><small>Write the empirical formula of</small><div class="qp-t">${S.f(f)}</div></div><div class="s6-pic" data-r="pic">${pic(f,`One molecule of ${S.f(f)}`)}</div><div style="margin-top:10px">
+      <div class="s6-sh">Step 1: Find the largest number that divides every subscript evenly.</div><div class="id-eq"><span>Divide every subscript by</span>${bx("g",64)}</div>
+      <div class="s6-sh">Step 2: Divide each subscript.</div><div class="tbl-wrap"><table class="nt calc-t s6-ops"><tr><th></th>${els.map(e=>`<th>${e}</th>`).join("")}</tr><tr><td>Subscripts in ${S.f(f)}</td>${els.map(e=>`<td>${p[e]}</td>`).join("")}</tr>${opRow("÷","Divide","g",els)}<tr class="calc-res"><td>= Lowest ratio</td>${els.map(e=>`<td>${bx("s"+e,54)}</td>`).join("")}</tr></table></div>
+      <div class="s6-sh">Step 3: Write the formula with the new subscripts.</div><div class="id-eq"><span>Empirical formula:</span>${bx("f",140,{text:1})}</div></div>`;
+    const M=S.mm(f);
+    return `<div class="qp"><small>Find the molecular formula</small><div class="qp-t">Empirical formula ${S.f(E.f)}; molar mass of the compound ${M.toFixed(2)} g/mol</div></div><div class="s6-pic" data-r="pic">${rpic(E.f,`Empirical formula ${S.f(E.f)}: a ratio, not a molecule`)}</div><div style="margin-top:10px">
+      <div class="s6-sh">Step 1: Find the mass of the empirical formula ${S.f(E.f)}.</div>${tableHTML(E.f,bx,{amHead:"Atomic mass",totLabel:"<b>Mass of the empirical formula</b> (add the last column)"}).replace('data-k="sum"','data-k="me"')}
+      <div class="s6-sh">Step 2: Divide the mass of the molecular formula (compound) by the mass of the empirical formula.</div><div class="s6-frac"><span class="s6-fr"><span>${M.toFixed(2)} g/mol <small>compound</small></span><span>${bx("me2",86)} g/mol <small>empirical formula</small></span></span><span>=</span>${bx("x",60)}<small class="muted">(a whole number)</small></div>
+      <div class="s6-sh">Step 3: Multiply every subscript in the empirical formula by that number.</div><div class="tbl-wrap"><table class="nt calc-t s6-ops"><tr><th></th>${ee.map(e=>`<th>${e}</th>`).join("")}</tr><tr><td>Subscripts in ${S.f(E.f)}</td>${ee.map(e=>`<td>${pe[e]}</td>`).join("")}</tr>${opRow("×","Multiply","x",ee)}<tr class="calc-res"><td>= Molecular formula subscripts</td>${ee.map(e=>`<td>${bx("s"+e,54)}</td>`).join("")}</tr></table></div>
+      <div class="id-eq"><span>Molecular formula:</span>${bx("f",140,{text:1})}</div></div>`; },
+  wire:(P,i)=>{ if(i.dataset.k==="f") i.addEventListener("input",()=>B.autoSub&&B.autoSub(i)); },
+  boxes:P=>{ const {f,E}=P;
+    if(P.mode==="emp"){ const p=S.parse(f), els=S.order(f);
+      return [{k:"g",ok:V=>V.n("g")===E.g,bad:()=>E.g===1?`The subscripts ${els.map(e=>p[e]).join(", ")} have no common factor except 1: divide by 1.`:`What is the largest number that divides ${els.map(e=>p[e]).join(", ")} evenly?`,setup:()=>`Try ${els.map(e=>p[e]).join(", ")} ÷ 2, ÷ 3, ... and keep the largest number that gives whole numbers for all of them.`,fill:()=>E.g}]
+        .concat(els.map(e=>({k:"s"+e,ok:V=>V.n("s"+e)===p[e]/V.n("g"),bad:V=>`${p[e]} ÷ ${V.raw("g")} = ?`,fill:V=>p[e]/V.n("g")})))
+        .concat([{k:"f",ok:V=>normF(V.raw("f"))===E.f,bad:()=>"Write the symbols in the same order, with the new subscripts (leave off subscripts of 1).",setup:()=>`Write ${els.join(", ")} in that order, each followed by its new subscript.`,fill:()=>E.f}]); }
+    const pe=S.parse(E.f), ee=S.order(E.f), Mm=S.mm(f), x=Math.round(Mm/S.mm(E.f));
+    return TB.elementRows(E.f,{stepTxt:"Step 1: "}).concat([
+      {k:"me",ok:(V,raw)=>{ const r=sumOK(raw,TB.rowTotal(E.f,V)); return typeof r==="string"? `Step 1: ${r}` : r; },bad:()=>"Step 1: add up the last column.",fill:V=>f2(TB.rowTotal(E.f,V))},
+      {k:"me2",ok:(V,raw)=>chk(raw,V.n("me"),{tol:.003,minSf:1})===true,bad:()=>"Step 2: the bottom is the mass of the empirical formula from Step 1.",fill:V=>V.raw("me")},
+      {k:"x",ok:V=>{ const xv=V.n("x"); if(xv==null) return false; if(!Number.isInteger(xv)&&Math.abs(xv-x)<.3) return `Step 2: round ${V.raw("x")} to the nearest whole number. Molecules have whole numbers of atoms.`; return xv===x; },bad:V=>`Step 2: ${Mm.toFixed(2)} ÷ ${V.raw("me2")} = ? Then round to the nearest whole number.`,fill:()=>x}]
+      .concat(ee.map(e=>({k:"s"+e,ok:V=>V.n("s"+e)===pe[e]*x,bad:()=>`Step 3: ${pe[e]} × ${x} = ?`,fill:()=>pe[e]*x})))
+      .concat([{k:"f",ok:V=>normF(V.raw("f"))===f,bad:()=>`Write each symbol with its new subscript, in the same order as ${S.f(E.f)}.`,fill:()=>f}])); },
+  live(P,V,g){ A.$$("[data-op]",g.stage).forEach(b=>{ b.textContent=V.raw(b.dataset.op)||"?"; }); },
+  finish(P,V,g){ const {f,E}=P, pc=g.stage.querySelector('[data-r="pic"]');
+    if(P.mode==="emp"){ if(E.g>1&&pc) pc.innerHTML=pic(f,`Molecule: ${S.f(f)}`)+`<span class="s6-par">÷ ${E.g} →</span>`+rpic(E.f,`Simplest ratio: ${S.f(E.f)}`); return E.g===1?`✔ ${S.f(f)} is already an empirical formula.`:`✔ ${S.f(f)} ÷ ${E.g} → ${S.f(E.f)}: the same ratio of atoms, in the smallest whole numbers.`; }
+    const x=Math.round(S.mm(f)/S.mm(E.f)); if(pc) pc.innerHTML=rpic(E.f,`Empirical: ${S.f(E.f)}`)+`<span class="s6-par">× ${x} →</span>`+pic(f,`Molecule: ${S.f(f)}`); return `✔ ${S.f(E.f)} × ${x} → ${S.f(f)}.`; } });
+S.EmpiricalGame=function(host,o={}){ return TB.game(host,TB.empiricalDef(o)); }; }
+/* ---------- percent composition to empirical formula (replaces S.PctEmpGame, the Dec 18 c9t version, removed Dec 25).
+   Assume 100 g, convert to moles, divide by the smallest, then decide: round, or multiply first. The decision is judged
+   from the true ratios (Dec 18 rule), and only after Steps 1-3 are right; editing Steps 1-3 sends Check back to them. ---------- */
+if(S.PCT2EMP){
+const near=x=>Math.abs(x-Math.round(x))<=.1;
+const bestMult=rat=>{ for(const m of [2,3,4,5,6]) if(Object.values(rat).every(x=>Math.abs(x*m-Math.round(x*m))<=.1*m)) return m; return 2; };
+const cfI=(top,bot)=>`<span class="cf"><span class="pr pl">(</span><span class="fr"><span>${top}</span><span>${bot}</span></span><span class="pr pR">)</span></span>`;
+const normF=t=>B&&B.normF? B.normF(t) : String(t).replace(/\s+/g,"");
+TB.pctEmpDef=()=>({ hostKey:"_pe", newLabel:"New compound",
+  how:"Work through the steps in order; each box opens when the one before it is filled in. Assume a 100 g sample, so each percent becomes grams. Convert each mass to moles and divide every mole value by the smallest one. Then decide: if every ratio is close to a whole number, round; if not, multiply every ratio by the same small number first. Press Enter or Check to check your work.",
+  make:(op,old)=>{ let c; do{ c=pick(S.PCT2EMP); } while(old&&c===old.c); const E=c.map(x=>x[0]), m=E.map(e=>c.find(x=>x[0]===e)[1]/S.am(e)), mn=Math.min(...m);
+    const rat=Object.fromEntries(E.map((e,i)=>[e,m[i]/mn])), yn=Object.values(rat).every(near)?"y":"n", mult=yn==="n"?bestMult(rat):1;
+    return {c,E,rat,yn,mult,f:E.map(e=>{ const n=Math.round(rat[e]*mult); return e+(n>1?n:""); }).join("")}; },
+  html:(P,bx)=>{ const {c,E}=P, nm=e=>A.bySym[e.toLowerCase()].name.toLowerCase();
+    const s1=E.map(e=>`<tr><td><b>${e}</b></td><td>${c.find(x=>x[0]===e)[1].toFixed(1)}%</td><td class="op">of 100 g =</td><td>${bx("g"+e,76)} g</td></tr>`).join("");
+    const s2=E.map(e=>`<div class="mth lr-eq s6-da s6-one"><span class="s6-dg" data-dg="${e}">? g</span>&nbsp;${S.u("g",e)} × ${cfI(`1 ${S.u("mol",e)}`,`${bx("a"+e,76)} ${S.u("g",e)}`)} = ${bx("m"+e,92)} ${S.u("mol",e)}</div>`).join("");
+    const s3=`<div class="id-eq"><span>Smallest number of moles:</span>${bx("min",92)}<span>mol</span></div><div class="tbl-wrap"><table class="nt calc-t s6-ops"><tr><th></th>${E.map(e=>`<th>${e}</th>`).join("")}</tr><tr><td>Moles</td>${E.map(e=>`<td data-mv="${e}">?</td>`).join("")}</tr><tr class="calc-op"><td>Divide</td>${E.map(()=>`<td><span class="opsym">÷</span> <b data-op="min">?</b></td>`).join("")}</tr><tr class="calc-res"><td>= Mole ratio</td>${E.map(e=>`<td>${bx("r"+e,70)}</td>`).join("")}</tr></table></div>`;
+    return `<div class="qp"><small>Determine the empirical formula</small><div class="qp-t">${(A.CTX&&A.CTX.emp&&A.CTX.emp(c))||"A compound is"} ${c.map(([e,p])=>`${p.toFixed(1)}% ${nm(e)}`).join(" and ").replace(/ and (?=.* and )/,", ")} by mass.</div></div>
+      <div class="s6-pic" data-r="bar">${S.pie?S.pie(c.map(([e,p])=>({k:e,v:p,col:ECOL(e),lab:`${e}: ${p} g (${p}%)`})),{tot:100,title:"Assume a 100 g sample:",aria:"A 100 gram sample split by mass"}):""}</div>
+      <div style="margin-top:10px"><div class="s6-sh">Step 1: Assume 100 g. Each percent becomes grams.</div><div class="tbl-wrap"><table class="nt calc-t"><tr><th>Element</th><th>Percent</th><th></th><th>Mass</th></tr>${s1}</table></div>
+      <div class="s6-sh">Step 2: Convert each mass to moles (dimensional analysis).</div>${s2}
+      <div class="s6-sh">Step 3: Divide every mole value by the smallest one.</div>${s3}
+      <div class="s6-sh">Step 4: Is every mole ratio close to a whole number (within about 0.1)?</div>
+      <div class="qc-o" style="justify-content:center"><button type="button" data-choice="yn" data-v="y">Yes: round each ratio</button><button type="button" data-choice="yn" data-v="n">No: multiply first</button></div>
+      <div data-r="s5"></div></div>`; },
+  wire:(P,i)=>{ if(i.dataset.k==="f") i.addEventListener("input",()=>B.autoSub&&B.autoSub(i)); },
+  boxes:P=>{ const {c,E}=P; const L=[];
+    c.forEach(([e,p])=>L.push({k:"g"+e,ok:(V,raw)=>chk(raw,p,{tol:.001,minSf:1})===true,bad:()=>`Step 1: assume 100 g, so ${p}% of 100 g = ${p} g of ${e}.`,fill:()=>p}));
+    E.forEach(e=>{ L.push({k:"a"+e,ok:V=>amOK(e,V.n("a"+e)),bad:()=>`Step 2: the bottom of the conversion factor is the atomic mass of ${e}: ${S.am(e).toFixed(2)} g (or ${Math.round(S.am(e))} g rounded).`,fill:()=>S.am(e).toFixed(2)});
+      L.push({k:"m"+e,ok:(V,raw)=>{ const r=chk(raw,V.n("g"+e)/V.n("a"+e),{tol:.03}); return typeof r==="string"? `Step 2, ${e}: ${r}` : r; },bad:V=>`Step 2: ${V.raw("g"+e)} g ÷ ${V.raw("a"+e)} g/mol = ?`,setup:()=>"Grams × (1 mol ÷ grams per mole): divide the mass by the atomic mass.",fill:V=>(V.n("g"+e)/V.n("a"+e)).toPrecision(3)}); });
+    const mol=V=>E.map(e=>V.n("m"+e)), mn=V=>Math.min(...mol(V));
+    L.push({k:"min",ok:(V,raw)=>chk(raw,mn(V),{tol:.001,minSf:1})===true,bad:()=>"Step 3: the smallest number of moles is the smallest value you found in Step 2.",fill:V=>V.raw("m"+E[mol(V).indexOf(mn(V))])});
+    E.forEach(e=>L.push({k:"r"+e,ok:V=>{ const w=V.n("m"+e)/V.n("min"), x=V.n("r"+e); return x!=null&&Math.abs(x-w)<=Math.max(.06,w*.03); },bad:V=>`Step 3: keep two decimal places and do not round yet. ${V.raw("m"+e)} ÷ ${V.raw("min")} = ?`,fill:V=>(V.n("m"+e)/V.n("min")).toFixed(2)}));
+    L.push({k:"yn",choice:true,ok:V=>V.pick("yn")===P.yn,
+      bad:V=>{ if(V.pick("yn")==null) return "Step 4: are all the mole ratios close to whole numbers? Choose Yes or No."; const odd=E.find(e=>!near(P.rat[e])); return V.pick("yn")==="y"? `Step 4: look again: ${odd}’s ratio is ${V.raw("r"+odd)}, which is not within 0.1 of a whole number. Rounding it now would change the formula, so multiply first.` : "Step 4: look again: every ratio is within about 0.1 of a whole number, so you can round them."; },
+      good:V=>V.pick("yn")==="y"? "✔ Every ratio is close to a whole number, so round them (Step 5)." : "✔ At least one ratio is not close to a whole number, so multiply first (Step 5).",
+      setup:()=>"A ratio like 1.5, 1.33 or 1.25 is not close to a whole number. A ratio like 1.98 or 3.04 is.",fill:()=>P.yn});
+    if(P.yn==="n"){ L.push({k:"mult",ok:V=>V.n("mult")===P.mult,bad:V=>{ const um=V.n("mult"); return um!=null&&um>P.mult&&E.every(e=>{ const x=V.n("r"+e)*um; return Math.abs(x-Math.round(x))<=.1*um; })? `Step 5: × ${um} works, but a smaller number (× ${P.mult}) also makes every ratio whole. Use the smallest.` : `Step 5: ${V.raw("r"+E.find(e=>!near(P.rat[e])))} is not close to a whole number. Try × 2, × 3 or × 4 until every product is close to a whole number.`; },setup:()=>"About .5 → × 2; about .33 or .67 → × 3; about .25 or .75 → × 4.",fill:()=>P.mult});
+      E.forEach(e=>L.push({k:"p"+e,ok:V=>{ const w=V.n("r"+e)*V.n("mult"), x=V.n("p"+e); return x!=null&&Math.abs(x-w)<=Math.max(.06,w*.03); },bad:V=>`Step 5: ${V.raw("r"+e)} × ${V.raw("mult")} = ?`,fill:V=>(V.n("r"+e)*V.n("mult")).toFixed(2)})); }
+    E.forEach(e=>L.push({k:"s"+e,ok:V=>{ const base=P.yn==="n"?V.n("p"+e):V.n("r"+e); return V.n("s"+e)===Math.round(base); },bad:V=>{ const base=P.yn==="n"?V.n("p"+e):V.n("r"+e); return `Step 5: ${+base.toFixed(2)} rounds to ${Math.round(base)}.`; },fill:V=>Math.round(P.yn==="n"?V.n("p"+e):V.n("r"+e))}));
+    L.push({k:"f",ok:V=>normF(V.raw("f"))===P.f,bad:()=>"Step 6: write each symbol with its subscript, in the same order (leave off subscripts of 1).",setup:()=>`Write ${E.join(", ")} in that order, each followed by its subscript (no 1s).`,fill:()=>P.f});
+    return L; },
+  live(P,V,g,ctx){ const st=g.stage, E=P.E, q=s=>st.querySelector(s);
+    const want=V.pick("yn"); if(want&&P._s5!==want){ P._s5=want; const head=`<tr><th></th>${E.map(e=>`<th>${e}</th>`).join("")}</tr><tr><td>Mole ratio</td>${E.map(e=>`<td data-rv="${e}">?</td>`).join("")}</tr>`;
+      ctx.mount(q('[data-r="s5"]'),bx=>{ let h= want==="y"? `<div class="s6-sh">Step 5: Round each ratio to the nearest whole number. These are the subscripts.</div><div class="tbl-wrap"><table class="nt calc-t s6-ops">${head}<tr class="calc-res"><td>Round → subscript</td>${E.map(e=>`<td>${bx("s"+e,54)}</td>`).join("")}</tr></table></div>`
+        : `<div class="s6-sh">Step 5: Multiply every ratio by the same small whole number (about .5 → × 2; about .33 or .67 → × 3; about .25 or .75 → × 4). Then round.</div><div class="id-eq"><span>Multiply every ratio by</span>${bx("mult",54)}</div><div class="tbl-wrap"><table class="nt calc-t s6-ops">${head}<tr class="calc-op"><td>Multiply</td>${E.map(()=>`<td><span class="opsym">×</span> <b data-op="mult">?</b></td>`).join("")}</tr><tr class="calc-res"><td>= Product</td>${E.map(e=>`<td>${bx("p"+e,64)}</td>`).join("")}</tr><tr class="calc-res"><td>Round → subscript</td>${E.map(e=>`<td>${bx("s"+e,54)}</td>`).join("")}</tr></table></div>`;
+        return h+`<div class="s6-sh">Step 6: Write the empirical formula.</div><div class="id-eq"><span>Empirical formula:</span>${bx("f",140,{text:1})}</div>`; },P._k); }
+    E.forEach(e=>{ const dg=q(`[data-dg="${e}"]`); if(dg) dg.textContent=V.raw("g"+e)||"? g"; const mv=q(`[data-mv="${e}"]`); if(mv) mv.textContent=V.raw("m"+e)||"?"; A.$$(`[data-rv="${e}"]`,st).forEach(c=>c.textContent=V.raw("r"+e)||"?"); });
+    A.$$("[data-op]",st).forEach(b=>b.textContent=V.raw(b.dataset.op)||"?");
+    const ready=E.every(e=>V.raw("r"+e)!==""); A.$$('[data-choice="yn"]',st).forEach(b=>b.disabled=!ready); },
+  finish:P=>`✔ The empirical formula is ${S.f(P.f)}.` });
+S.PctEmpGame=function(host){ return TB.game(host,TB.pctEmpDef()); }; }
+
+})();
+
+/* Dec 25: A.HELP, the shared "stuck" rules for the step games that are not on A.SOLVE or A.TABLE
+   (mole converter, dimensional analysis builder, limiting reactant / percent yield; wired by patch p22_stephelp.py).
+   The same rules as those two engines:
+   - an empty box is a reminder, not a miss;
+   - a miss shows a hint; after 2 misses on the same step the hint also shows that step's setup;
+   - after 3 misses a Show me button (in the game's top button row) fills that step in, and the problem earns no streak credit;
+   - Enter in a box does the same as that step's Check button; a red box clears when the student types in it. */
+(function(){ const A=window.AS; if(!A) return;
+A.HELP=function(g){ let miss={}, helped=false, btns={};
+  const msgEl=()=>g.root&&g.root.querySelector(".g-msg");
+  const H={
+    reset(){ miss={}; helped=false; Object.values(btns).forEach(b=>b.remove()); btns={}; },
+    /* o: {setup: html or ()=>html, fill: ()=>void, cls} */
+    miss(id,msg,o={}){ const n=miss[id]=(miss[id]||0)+1; let m=msg;
+      if(n>=2&&o.setup){ const su=typeof o.setup==="function"? o.setup() : o.setup; if(su) m+=` <span class="hp-su"><b>Setup:</b> ${su}${/[.!?)>]\s*$/.test(su)?"":"."}</span>`; }
+      if(n>=3&&o.fill) m+=" Or press <b>Show me</b>.";
+      g.msg(m,o.cls||"bad");
+      if(n>=3&&o.fill&&!btns[id]){ const b=A.h("button",{type:"button",class:"btn ghost","data-help-show":id},"Show me");
+        b.addEventListener("click",()=>{ helped=true; b.remove(); delete btns[id]; o.fill(); });
+        g.btns.insertBefore(b,g.btns.firstChild); btns[id]=b; }
+      return n; },
+    ok(id){ if(btns[id]){ btns[id].remove(); delete btns[id]; } },
+    count:id=>miss[id]||0,
+    get helped(){ return helped; },
+    /* call instead of g.win(): true when the problem counts */
+    win(){ if(helped) return false; const m=g.missed; g.win(); return !m; },
+    /* call after the final ✔ message */
+    done(){ if(!helped) return; const el=msgEl(); if(el&&!/on your own/.test(el.textContent)) el.insertAdjacentHTML("beforeend"," Try a new problem on your own to count it toward your streak."); }
+  };
+  return H; };
+/* Enter in a box matching sel runs fn(box) */
+A.HELP.enter=(root,sel,fn)=>root.addEventListener("keydown",e=>{ const t=e.target; if(e.key==="Enter"&&t&&t.matches&&t.matches(sel)){ e.preventDefault(); fn(t); } });
+/* a red box clears the moment the student types in it */
+A.HELP.clearRed=root=>root.addEventListener("input",e=>{ const t=e.target; if(!t||!t.classList) return; t.classList.remove("no","bad"); const s=t.closest&&t.closest(".da-slot.bad"); s&&s.classList.remove("bad"); });
+/* a number for a box: plain text the number reader takes (1.05e24 for big or small numbers) */
+A.HELP.num=(x,sf=4)=>{ if(x==null||!isFinite(x)) return ""; const a=Math.abs(x); if(a!==0&&(a>=1e5||a<1e-3)){ const [m,e]=x.toExponential(sf-1).split("e"); return `${+m}e${+e}`; } return String(+x.toPrecision(sf)); };
+/* an answer to sf sig figs, trailing zeros kept (2.50, 1.20e3) so the sig-fig prompt is satisfied */
+A.HELP.ans=(x,sf=3)=>{ if(x==null||!isFinite(x)) return ""; const t=x.toPrecision(sf); if(/e/.test(t)){ const [m,e]=t.split("e"); return `${m}e${+e}`; } return t; };
+
+/* ---- A.DRILL: the quick-drill answer bank (kind 4). One typed answer box (or a row of choice buttons) with the shared rules:
+   Enter = Check; empty = reminder; A.CALC rounding rules (prompt = neutral, no penalty); a miss names the slip
+   (sign, power of 10) or gives the drill's hint; 2 misses = setup; 3 = Show me (no streak credit).
+   box(g, H, where, {id, pre, unit, w, want (number | array | fn), o (A.CALC options), judge(raw,p) (own check: true|false|string),
+        hint(p,want) -> html, setup -> html | fn, put (fill text) , onRight(p), label})  -> {inp, check}
+   choice(g, H, where, {id, options:[{html, v, ok}], hint(v), setup, onRight(v)}) -> {btns} */
+A.DRILL={
+  box(g,H,where,d){ const id=d.id||"ans"; where.innerHTML=`<div class="controls dr-row">${d.pre?`<span class="mth">${d.pre}</span>`:""}<input class="inp" data-sup="1" autocomplete="off" style="width:${d.w||130}px" aria-label="${d.label||"answer"}">${d.unit?`<b class="dr-u">${d.unit}</b>`:""}<button class="btn sm" type="button">Check</button></div>`;
+    const inp=where.querySelector("input"), btn=where.querySelector("button"); const W=()=>typeof d.want==="function"? d.want() : d.want;
+    const first=w=>Array.isArray(w)? w[0] : w;
+    function check(){ if(inp.disabled) return; const raw=inp.value; if(!raw.trim()){ g.msg(d.empty||"Type your answer in the box first.","warn"); inp.focus(); return; }
+      const p=A.parseTyped(String(raw).replace(/[−–]/g,"-")); const want=W();
+      let r= d.judge? d.judge(raw,p) : (p? A.CALC.check(raw,want,Object.assign({tol:.02,minSf:2},d.o||{})) : false);
+      if(typeof r==="string"&&(d.judge||!A.CALC.isPrompted||A.CALC.isPrompted(inp))){ A.markBox(inp,null); g.msg(r,"warn"); return; }
+      const slip= typeof r==="string"? r : "";
+      if(r===true){ A.markBox(inp,true); inp.disabled=true; btn.disabled=true; H.ok(id); d.onRight&&d.onRight(p); return; }
+      A.markBox(inp,false); g.lose(); const w=first(want);
+      let m= !p? (d.notNum||"Type a number.") : (!d.judge&&A.CALC.lastSlip&&A.CALC.lastSlip())? A.CALC.lastSlip() : (w&&isFinite(w)&&Math.abs(p.v+w)<=Math.abs(w)*.02&&w!==0)? "Check the sign." : (w&&p.v&&Math.sign(p.v)===Math.sign(w)&&Math.abs(Math.log10(Math.abs(p.v/w)))>0.9&&Math.abs(Math.log10(Math.abs(p.v/w))-Math.round(Math.log10(Math.abs(p.v/w))))<.02)? "That’s off by a power of 10." : "";
+      const h=d.hint? d.hint(p,want) : ""; if(slip) m=slip; m= m&&h? `${m} ${h}` : (m||h||"Not quite. Check your work.");
+      H.miss(id,m,{setup:d.setup,fill:()=>{ inp.value= d.put!=null? (typeof d.put==="function"? d.put() : d.put) : A.HELP.ans(w,(d.o&&d.o.sf)||3); A.markBox(inp,null); check(); }}); }
+    btn.addEventListener("click",check); inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); check(); } });
+    inp.addEventListener("input",()=>inp.classList.remove("no","bad"));
+    where._dr={d,inp,check,want:W}; return {inp,btn,check}; },
+  choice(g,H,where,d){ const id=d.id||"pick"; where.innerHTML=`<div class="controls dr-pick">${d.options.map((o,i)=>`<button class="btn ghost" type="button" data-i="${i}">${o.html}</button>`).join("")}</div>`;
+    const bs=A.$$("button",where);
+    const pick=i=>{ const o=d.options[i], b=bs[i]; if(b.disabled) return; if(o.ok){ A.markBox(b,true); bs.forEach(x=>x.disabled=true); H.ok(id); d.onRight&&d.onRight(o.v); return; }
+      A.markBox(b,false); b.disabled=true; g.lose(); H.miss(id,d.hint? d.hint(o.v) : "Not that one. Try again.",{setup:d.setup,fill:()=>pick(d.options.findIndex(x=>x.ok))}); };
+    bs.forEach((b,i)=>b.addEventListener("click",()=>pick(i))); where._dr={d,pick,btns:bs}; return {btns:bs,pick}; }
+};
+})();
+
+/* Dec 25: quick one-step drills (kind 4) on the shared drill bank A.DRILL + A.HELP (c9z_help.js).
+   Same problems and wording as before; the answer step now follows the calculation-game rules:
+   the first miss gives a hint (never the answer), 2 misses show the setup, 3 bring Show me (no streak credit),
+   Enter checks, and rounding goes through A.CALC. The old versions were removed Dec 25 (dedupe step). */
+(function(){ const A=window.AS; if(!A||!A.DRILL) return;
+const S=A.U6, R=A.U5, G=A.U8, Z=A.U9, T=A.U7;
+const pickA=a=>a[Math.floor(Math.random()*a.length)];
+const V2=A._drillV2=A._drillV2||{};  /* built once (no reads of the old games, so the build can drop them) */
+
+/* ---------- Unit 6: mole ratio pick (s-ratios) ---------- */
+if(S&&!V2.ratioPick){
+S.RatioPick=function(host){ let done=0;
+  const g=A.Game(host,{how:"Use the coefficients of the balanced equation to write the mole ratio.",scoreText:()=>`Correct: ${done}`}); const H=A.HELP(g);
+  g.button("Next",()=>next(),"ghost");
+  g.stage.innerHTML=`<div class="qp"><small>Given the balanced equation</small><div class="qp-t" data-r="eq"></div><div class="g-ask" data-r="ask" style="margin-top:6px"></div></div><div data-r="o" style="margin-top:10px"></div><div data-r="pic" style="margin-top:10px"></div>`;
+  const $=r=>g.stage.querySelector(`[data-r="${r}"]`); let cur=null;
+  function next(){ g.fresh(); g.msg(""); H.reset(); const e=pickA(S.RXN), all=e.r.concat(e.p); let i=Math.floor(Math.random()*all.length), j; do{ j=Math.floor(Math.random()*all.length); } while(j===i);
+    $("eq").innerHTML=S.eqHTML(e); $("ask").innerHTML=`What is the mole ratio of ${S.f(all[i])} to ${S.f(all[j])}?`;
+    const ans=`${e.c[i]} : ${e.c[j]}`, back=`${e.c[j]} : ${e.c[i]}`, opts=new Set([ans,back]); all.forEach((f,k)=>{ if(k!==i) opts.add(`${e.c[i]} : ${e.c[k]}`); }); opts.add(`1 : 1`); const L=A.shuffle([...opts].slice(0,4));
+    cur={e,i,j,ans}; $("pic").innerHTML="";
+    const showPic=()=>{ $("pic").innerHTML=`<div class="r5-pl">${all.map((f,k)=>`${k===e.r.length?`<span class="r5-ar">→</span>`:k?`<span class="r5-op">+</span>`:""}<div class="r5-pc" style="${k===i||k===j?"border:2.5px solid #F28C28;background:#fff8ee":"opacity:.55"}"><div class="r5-pn">${e.c[k]} ${R.pnames(f,e.c[k])}</div>${R.molBox(f,e.c[k],{w:R.ions(f)?150:120,h:90,max:1.3})}</div>`).join("")}</div>`; };
+    A.DRILL.choice(g,H,$("o"),{options:L.map(t=>({html:t,v:t,ok:t===ans})),
+      hint:v=> v===back&&back!==ans? `That ratio is backwards: ${S.f(all[i])} comes first.` : "Use the coefficients of the two substances named in the question.",
+      setup:`the coefficient of ${S.f(all[i])} comes first, then the coefficient of ${S.f(all[j])}`,
+      onRight:()=>{ if(H.win()) done++; g.paint(); showPic(); g.msg(`✔ The coefficients are ${e.c[i]} for ${S.f(all[i])} and ${e.c[j]} for ${S.f(all[j])}: ${ans}.`,"good"); H.done(); }}); }
+  host._rp={P:()=>cur,help:()=>H};
+  next(); };
+V2.ratioPick=1; }
+
+/* ---------- Unit 8: vapor pressure curve questions (g-vapor) ---------- */
+if(G&&!V2.vpQuiz){
+G.VPQuiz=function(host,o={}){ const MODE=o.mode||"all"; const g=A.Game(host,{how: MODE==="boil"? "A liquid boils when its vapor pressure equals the pressure on its surface. Use the curves to find each boiling point. Read values to the nearest 5 °C." : MODE==="read"? "Read the vapor pressure curves to answer each question: read a vapor pressure, find a temperature, or compare intermolecular forces. Read values to the nearest 5 kPa or 5 °C." : "Read the vapor pressure curves to answer each question. Read values to the nearest 5 kPa or 5 °C."});
+  const H=A.HELP(g); g.button("Next",()=>next(),"ghost");
+  const near=(v,st)=>Math.round(v/st)*st, IMF="The lower a liquid’s curve, the stronger the attractions between its molecules.";
+  function make(){ const L=A.pick(G.LIQ), nm=L.name.toLowerCase(), kind=A.pick(MODE==="read"?["vp","vp","tvp","tvp","imf","hi","lo"]:MODE==="boil"?["bp","bp","nbp","first"]:["vp","vp","bp","nbp","imf","hi"]);
+    if(kind==="tvp"){ const P=A.pick(L.k==="ethanoic"?[10,20,30,40]:[20,30,40,60,80]); const b=near(G.bp(L.k,P),5); return {q:`At what temperature does ${nm} have a vapor pressure of ${P} kPa?`,c0:b+" °C",ch:[b,b+10,b-10,b+20].map(x=>x+" °C"),hint:"Start on the pressure axis and read across to the curve.",path:`start at ${P} kPa on the y-axis, go across to the ${nm} curve, then down to the temperature axis`,ex:`Start at ${P} kPa on the y-axis, go across to the ${nm} curve, then down to the temperature axis: about ${b} °C.`}; }
+    if(kind==="lo"){ const t=A.pick([30,50,70]); return {q:`At ${t} °C, which liquid has the lowest vapor pressure?`,c0:"ethanoic acid",ch:["propanone","ethanol","water","ethanoic acid"],hint:`Go up from ${t} °C and see which curve you reach first.`,path:`at ${t} °C, the lowest curve has the lowest vapor pressure`,ex:"Ethanoic acid’s curve is lowest at every temperature, because its molecules attract one another most strongly."}; }
+    if(kind==="first"){ const P=A.pick([50,75,101.3]); return {q:`The pressure on the surface of all four liquids is ${P} kPa. As they are heated, which liquid boils first?`,c0:"propanone",ch:["propanone","ethanol","water","ethanoic acid"],hint:"A liquid boils when its vapor pressure reaches the pressure on its surface.",path:`go across from ${P} kPa: the curve you reach at the lowest temperature boils first`,ex:`Propanone’s curve reaches ${P} kPa at the lowest temperature, so it boils first: it has the weakest intermolecular forces.`}; }
+    if(kind==="vp"){ const t=A.pick(L.k==="ethanoic"?[60,70,80,90,100,110]:L.k==="propanone"?[20,25,30,35,40,45,50,55]:[30,40,50,60,70,80]); const a=near(G.vp(L.k,t),5); return {q:`What is the vapor pressure of ${nm} at ${t} °C?`,c0:a+" kPa",ch:[a,a+15,Math.max(5,a-15),a+30].map(x=>x+" kPa"),hint:"Start on the temperature axis and read up to the curve.",path:`go up from ${t} °C to the ${nm} curve, then across to the pressure axis`,ex:`Go up from ${t} °C to the ${nm} curve, then across to the pressure axis: about ${a} kPa.`}; }
+    if(kind==="bp"){ const P=A.pick([50,75,125,150]); const b=near(G.bp(L.k,P),5); return {q:`What is the boiling point of ${nm} when the pressure on its surface is ${P} kPa?`,c0:b+" °C",ch:[b,b+10,b-10,b+20].map(x=>x+" °C"),hint:"A liquid boils when its vapor pressure equals the pressure on its surface.",path:`go across from ${P} kPa to the ${nm} curve, then down to the temperature axis`,ex:`A liquid boils when its vapor pressure equals the pressure on its surface. Go across from ${P} kPa to the curve, then down: about ${b} °C.`}; }
+    if(kind==="nbp"){ const b=near(G.bp(L.k,101.3),1); return {q:`What is the normal boiling point of ${nm}?`,c0:b+" °C",ch:[b,b+12,b-12,100===b?b+25:100].map(x=>x+" °C"),hint:"“Normal” boiling point means the boiling point at standard pressure.",path:`go across from 101.3 kPa (standard pressure) to the ${nm} curve, then down`,ex:`The normal boiling point is read at standard pressure, 101.3 kPa: about ${b} °C.`}; }
+    if(kind==="imf") return {q:"Which liquid has the strongest intermolecular forces?",c0:"ethanoic acid",ch:["ethanoic acid","water","ethanol","propanone"],hint:IMF,path:"find the curve with the lowest vapor pressure at any temperature",ex:"Ethanoic acid has the lowest vapor pressure at every temperature, so its molecules attract one another most strongly."};
+    const t=A.pick([30,40,50,60]); return {q:`At ${t} °C, which liquid has the highest vapor pressure?`,c0:"propanone",ch:["propanone","ethanol","water","ethanoic acid"],hint:`Go up from ${t} °C and see which curve is highest.`,path:`at ${t} °C, the highest curve has the highest vapor pressure`,ex:"Propanone’s curve is highest at every temperature: its intermolecular forces are the weakest of the four."}; }
+  let cur=null;
+  function next(){ g.fresh(); g.msg(""); H.reset(); cur=make(); const ch=A.shuffle([...new Set(cur.ch)]);
+    g.stage.innerHTML=`<div class="g8-vpq"><div class="t7-svg">${G.vpFig()}</div><div class="g8-side"><div class="qp"><div class="qp-t txt">${cur.q}</div></div><div class="g8-ch" data-r="ch"></div></div></div>`;
+    A.DRILL.choice(g,H,g.stage.querySelector('[data-r="ch"]'),{options:ch.map(c=>({html:c,v:c,ok:c===cur.c0})),hint:()=>cur.hint,setup:cur.path,
+      onRight:()=>{ H.win(); g.msg(`✔ ${cur.ex}`,"good"); H.done(); }}); }
+  host._vq={P:()=>cur,help:()=>H};
+  next(); };
+V2.vpQuiz=1; }
+
+/* ---------- Unit 9: solubility curve questions ---------- */
+if(Z&&!V2.curveGame){
+Z.CurveGame=function(host){ let cur=null;
+  const g=A.Game(host,{how:"Use the solubility curves to answer each question. Choose an answer, or type a number when asked."}); const H=A.HELP(g); g.button("Next question",()=>next(),"ghost");
+  const K=Object.keys(Z.CURVES), solidK=K.filter(k=>!Z.CURVES[k].gas), r5=v=>Math.round(v), N=k=>Z.CURVES[k].n;
+  const gen=[
+   ()=>{ const k=A.pick(solidK.filter(q=>q!=="KI")), T0=A.pick([10,20,30,40,50,60].filter(t=>Z.curveAt(k,t)!=null&&Z.curveAt(k,t)<=150)), v=Z.curveAt(k,T0); return {k,T:T0,q:`A student stirs ${N(k)} into 100. g of water at ${T0} °C until no more will dissolve. How many grams of ${N(k)} dissolved?`,num:v,tol:3,unit:"g",hint:"A saturated solution is a point on the curve. Read the curve carefully: each small square is 5 g and 5 °C.",path:`go up from ${T0} °C to the ${N(k)} curve, then across to the grams axis`,why:`Go up from ${T0} °C to the ${N(k)} curve, then across: about ${r5(v)} g.`}; },
+   ()=>{ const k=A.pick(solidK.filter(q=>q!=="KI"&&q!=="NaCl")), T0=A.pick([20,30,40,50,60].filter(t=>Z.curveAt(k,t)!=null&&Z.curveAt(k,t)<140)), s=Z.curveAt(k,T0), kind=A.pick(["u","s","p"]), gg=kind==="u"?r5(s*.6):kind==="s"?r5(s):r5(s+12);
+     return {k,T:T0,pt:gg,q:`A student stirs ${gg} g of ${N(k)} into a beaker with 100. g of water at ${T0} °C. Which term describes the solution?`,ch:["unsaturated","saturated, with no solid present","saturated, with undissolved solid on the bottom"],ans:kind==="u"?0:kind==="s"?1:2,hint:"Compare the point (circled on the graph) with the curve: below, on, or above it?",path:`at ${T0} °C the curve is at about ${r5(s)} g; below the curve = unsaturated, on it = saturated, above it = saturated with extra solid`,why:`At ${T0} °C the curve is at about ${r5(s)} g. ${kind==="u"?"The point is below the curve: unsaturated.":kind==="s"?"The point is on the curve: saturated.":`The point is above the curve: only ${r5(s)} g dissolves and the rest settles to the bottom.`}`}; },
+   ()=>{ const k=A.pick(["KNO3","NH4Cl","KCl","KClO3","NaNO3"]), T1=A.pick([60,70,80].filter(t=>Z.curveAt(k,t)!=null&&Z.curveAt(k,t)<=150)), T2=A.pick([10,20,30]), a=Z.curveAt(k,T1), b=Z.curveAt(k,T2);
+     return {k,T:T1,T2,q:`To grow crystals, a student makes a saturated solution of ${N(k)} in 100. g of water at ${T1} °C. The solution is then cooled to ${T2} °C. How many grams of precipitate form?`,num:a-b,tol:4,unit:"g",hint:"Read how much dissolves at each temperature. The difference settles out.",path:`(grams dissolved at ${T1} °C) − (grams dissolved at ${T2} °C), both read from the ${N(k)} curve`,why:`At ${T1} °C the water holds about ${r5(a)} g; at ${T2} °C it holds about ${r5(b)} g. ${r5(a)} g − ${r5(b)} g = ${r5(a-b)} g settles out.`}; },
+   ()=>{ const T0=A.pick([10,20,30,40]), opts=A.shuffle(["KNO3","NH4Cl","KCl","NaCl","KClO3","NaNO3"]).slice(0,4), vals=opts.map(q=>Z.curveAt(q,T0)), best=vals.indexOf(Math.max(...vals));
+     return {T:T0,q:`Four beakers each hold 100. g of water at ${T0} °C. A student dissolves as much of one substance as possible in each beaker. Which substance is <b>most</b> soluble?`,ch:opts.map(q=>N(q)),ans:best,hint:`Go up from ${T0} °C and compare the curves of these four substances.`,path:`at ${T0} °C, the highest of these four curves is the most soluble`,why:`At ${T0} °C, the highest of these curves is ${N(opts[best])}.`}; },
+   ()=>{ const k=A.pick(["NH3","HCl","SO2"]); return {k,q:`According to the curves, what happens to the solubility of ${N(k)}(g) as the temperature increases?`,ch:["It increases.","It decreases.","It stays the same."],ans:1,hint:`Follow the ${N(k)} curve from left to right.`,path:`look at which way the ${N(k)} curve slopes as the temperature goes up`,why:`${N(k)} is a gas: its curve slopes down. Gases are less soluble at higher temperatures.`}; },
+   ()=>{ const k=A.pick(["KNO3","NH4Cl","KCl"]), T0=A.pick([30,40,50]), s=Z.curveAt(k,T0); return {k,T:T0,q:`A student has only <b>50. g</b> of water at ${T0} °C and wants to make a saturated solution of ${N(k)}. How many grams of ${N(k)} are needed?`,num:s/2,tol:2,unit:"g",hint:"The curves are for 100. g of water.",path:`read the ${N(k)} curve at ${T0} °C (grams per 100. g of water), then take half for 50. g of water`,why:`100. g of water holds about ${r5(s)} g at ${T0} °C, so 50. g of water holds half as much: about ${r5(s/2)} g.`}; }];
+  function next(){ g.fresh(); g.msg(""); H.reset(); cur=A.pick(gen)();
+    const graph=Z.curveGraph({W:520,H:400,sel:cur.k||null,extra:({X,Y})=>cur.pt!=null?`<circle cx="${X(cur.T)}" cy="${Y(cur.pt)}" r="6" fill="#fff" stroke="#1b2328" stroke-width="2.5"/>`:""}).svg;
+    g.stage.innerHTML=`<div class="t7-row t7-wr" style="align-items:flex-start"><div class="t7-svg" style="flex:1 1 380px">${graph}</div><div style="flex:1 1 300px"><div class="t7-prob">${cur.q}</div><div data-r="a"></div></div></div>`;
+    const box=g.stage.querySelector('[data-r="a"]'), right=()=>{ H.win(); g.msg("✔ "+cur.why,"good"); H.done(); };
+    if(cur.ch) A.DRILL.choice(g,H,box,{options:cur.ch.map((c,i)=>({html:`(${i+1}) ${c}`,v:i,ok:i===cur.ans})),hint:()=>cur.hint,setup:cur.path,onRight:right});
+    else A.DRILL.box(g,H,box,{unit:cur.unit,w:110,want:cur.num,judge:(raw,p)=>!!p&&Math.abs(p.v-cur.num)<=cur.tol,hint:()=>cur.hint,setup:cur.path,put:String(r5(cur.num)),onRight:right}); }
+  host._cg={cur:()=>cur,help:()=>H}; next(); };
+V2.curveGame=1; }
+
+/* ---------- Unit 7: ΔH when an equation is reversed or multiplied (t-hess) ---------- */
+if(T&&T.DHRX&&T.eqH&&!V2.deltaH){
+T.DeltaHGame=function(host){ let cur=null, mode="easy";
+  const g=A.Game(host,{how:"The first equation and its ΔH are given. The second equation was made from it. Decide what was done to the equation, then find its new ΔH."}); const H=A.HELP(g);
+  g.seg("Level",[["easy","Choose ΔH"],["med","Type ΔH"]],"easy",v=>{ mode=v; next(); }); g.button("New equation",()=>next(),"ghost");
+  const side=(L)=>T.eqH(L,[],0).split(" →")[0], fm=x=>`${x>0?"+":"−"}${Math.abs(+x.toFixed(2))} kJ`, fT=f=>f===.5?"½":f;
+  function next(){ g.fresh(); g.msg(""); H.reset(); const [R0,P0,dH]=T.DHRX[Math.floor(Math.random()*T.DHRX.length)];
+    const ops=[[true,1],[false,2],[true,2],[false,.5],[true,.5],[false,3]].filter(([rv,f])=> f!==.5 || R0.concat(P0).every(([c])=>c%2===0)||Math.random()<.5);
+    const [rev,f]=ops[Math.floor(Math.random()*ops.length)], s=x=>x.map(([c,fo,p])=>[c*f,fo,p]); const nR=rev?s(P0):s(R0), nP=rev?s(R0):s(P0), nH=(rev?-1:1)*f*dH;
+    cur={dH,nH,rev,f};
+    g.stage.innerHTML=`<div class="t7-dh"><div><small>Given</small><div class="t7-eqline">${T.eqH(R0,P0,dH)}</div></div><div><small>New equation</small><div class="t7-eqline">${side(nR)} → ${side(nP)} &nbsp; ΔH = <b>?</b></div></div></div>
+      <div class="da-step"><h4>Step 1: What was done?</h4><div class="controls"><button type="button" class="btn ghost t7-revt" data-r="dir" aria-pressed="false">⇄ Reversed</button>
+        <span class="ctl-label">Multiplied by</span><div class="seg" data-r="fac">${[.5,1,2,3].map(x=>`<button type="button" data-v="${x}" aria-pressed="false">${fT(x)}</button>`).join("")}</div><button class="btn sm" type="button" data-r="c1">Check</button></div></div>
+      <div class="da-step locked" data-r="s2"><h4>Step 2: The new ΔH</h4><div data-r="ans"></div></div>`;
+    const q=r=>g.stage.querySelector(`[data-r="${r}"]`);
+    A.$$('[data-r="fac"] button',g.stage).forEach(b=>b.addEventListener("click",()=>A.$$('[data-r="fac"] button',g.stage).forEach(x=>x.setAttribute("aria-pressed",String(x===b)))));
+    q("dir").addEventListener("click",()=>q("dir").setAttribute("aria-pressed",String(q("dir").getAttribute("aria-pressed")!=="true")));
+    const c1=()=>{ if(!q("s2").classList.contains("locked")) return; const d=q("dir"), fa=q("fac").querySelector('[aria-pressed="true"]');
+      if(!fa){ g.msg("Choose the factor the equation was multiplied by. Turn on Reversed if the equation was flipped.","warn"); return; }
+      const okD=(d.getAttribute("aria-pressed")==="true")===cur.rev, okF=+fa.dataset.v===cur.f; A.markBox(d,okD); A.markBox(fa,okF);
+      if(!okD||!okF){ g.lose(); H.miss("s1",!okD? "Compare the two sides: are the reactants of the given equation still on the left?" : "Compare the coefficients of one substance in both equations.",
+        {setup:"the given equation is reversed if its reactants are now on the right; the factor is a new coefficient divided by the old coefficient of the same substance",
+         fill:()=>{ d.setAttribute("aria-pressed",String(cur.rev)); A.$$('[data-r="fac"] button',g.stage).forEach(x=>x.setAttribute("aria-pressed",String(+x.dataset.v===cur.f))); c1(); }}); return; }
+      H.ok("s1"); g.msg(`✔ ${cur.rev?"Reversed":"Not reversed"}${cur.f!==1?`, multiplied by ${fT(cur.f)}`:""}. ${cur.rev?"Reversing an equation changes the sign of ΔH. ":""}${cur.f!==1?`Multiplying an equation multiplies ΔH by the same factor.`:""}`,"good");
+      A.$$('[data-r="dir"],[data-r="fac"] button,[data-r="c1"]',g.stage).forEach(x=>x.disabled=true); step2(); };
+    q("c1").addEventListener("click",c1); }
+  function step2(){ const box=g.stage.querySelector('[data-r="ans"]'); g.stage.querySelector('[data-r="s2"]').classList.remove("locked");
+    const done=()=>{ H.win(); g.msg(`✔ ΔH = ${cur.rev?"−(":""}${fm(cur.dH)}${cur.rev?")":""}${cur.f!==1?` × ${fT(cur.f)}`:""} = <b>${fm(cur.nH)}</b>. ${cur.nH<0?"Negative ΔH: exothermic.":"Positive ΔH: endothermic."}`,"good"); H.done(); };
+    const setup=`ΔH = ${cur.rev?"−(":""}${fm(cur.dH)}${cur.rev?")":""} × ${fT(cur.f)}`, hint="Apply both changes to ΔH: flip the sign if reversed, and multiply by the factor.";
+    if(mode==="easy"){ const opts=A.shuffle([...new Map([cur.nH,-cur.nH,cur.dH*(cur.rev?-1:1),cur.nH*(cur.f===1?2:1/cur.f)].concat([cur.dH]).map(x=>[+x.toFixed(2),x])).values()]).slice(0,4);
+      if(!opts.some(x=>Math.abs(x-cur.nH)<1e-6)) opts[0]=cur.nH;
+      A.DRILL.choice(g,H,box,{options:A.shuffle(opts).map(x=>({html:fm(x),v:x,ok:Math.abs(x-cur.nH)<1e-6})),hint:()=>hint,setup,onRight:done}); }
+    else A.DRILL.box(g,H,box,{pre:"ΔH =",unit:"kJ",label:"new delta H",want:cur.nH,o:{tol:.005},hint:()=>hint,setup,put:String(+cur.nH.toFixed(2)),empty:"Type a number, with a negative sign if ΔH is negative.",onRight:done}); }
+  host._dh={P:()=>cur,help:()=>H};
+  next(); };
+V2.deltaH=1; }
+})();
+
+/* Dec 25: lab calculation panels (kind 3) follow the shared "stuck" rule too.
+   The labs already grade every typed answer through A.CALC (S.chk, A.numCheck, A.lenient all run through A.CALC.check),
+   so rounding is never penalized and sign / power-of-10 slips are named. What they lacked was the way out when stuck:
+   - after 3 misses on the same box, a small "Show me" button appears beside that box; it fills in the answer the lab expects
+     (from the student's own data), and the student presses the lab's Check to go on;
+   - a lab that keeps a streak (A.Game) gives that run no streak credit once Show me was used.
+   Boxes that are measurements read off the equipment (balance, thermometer, buret) do not go through A.CALC, so they never get Show me:
+   reading the equipment is the skill. The labs' own hints already give the method on the first miss.
+   Works by watching A.CALC.check calls made while a lab is on the page: a check whose typed value matches a box inside a lab
+   counts as that box's try (one per click, true wins). No page HTML or lab code changes. */
+(function(){ const A=window.AS; if(!A||!A.CALC||!A.CALC.check) return;
+const LABS=["HydrateLab","SteelWoolLab","CalLab","GasCollect","BalloonMission","TitrationLab","LinLab","CopperYieldLab","FoodLab","GraphLab"];
+const clean=s=>String(s==null?"":s).replace(/[−–]/g,"-").trim();
+const LH=A.LABHELP={ need:3 };
+/* the answer text for a box */
+LH.put=(w,o={})=>{ if(w==null||!isFinite(w)) return ""; if(o.exact) return String(w); if(o.dp!=null) return (+w).toFixed(o.dp);
+  if(o.abs!=null&&!o.sf){ const a=Math.abs(w); return String(+(+w).toFixed(a>=100?1:2)); } return A.HELP? A.HELP.ans(+w,o.sf||3) : String(+(+w).toPrecision(3)); };
+/* tries this tick: input -> {ok, want, o} */
+let tick=new Map(), q=false;
+const boxesFor=raw=>{ const v=clean(raw); if(!v) return []; return [...document.querySelectorAll("[data-lh] input")].filter(i=>clean(i.value)===v); };
+const settle=()=>{ q=false; const T=tick; tick=new Map(); T.forEach((t,inp)=>{ if(t.ok) LH.ok(inp); else LH.miss(inp,t.want,t.o); }); };
+const C0=A.CALC.check;
+A.CALC.check=function(raw,want,o={}){ const r=C0.apply(this,arguments);
+  try{ if(document.querySelector("[data-lh]")){ const L=boxesFor(raw); if(L.length){ const inp=L.length>1&&L.includes(document.activeElement)? document.activeElement : L[0];
+      const w=Array.isArray(want)? want.find(x=>x!=null&&isFinite(x)) : want; const t=tick.get(inp)||{ok:false};
+      if(r===true) t.ok=true; else if(r===false&&t.want==null&&w!=null&&isFinite(w)){ t.want=w; t.o=o||{}; }
+      if(r===true||t.want!=null) tick.set(inp,t); if(!q){ q=true; Promise.resolve().then(settle); } } } }catch(e){}
+  return r; };
+LH.ok=inp=>{ inp._lhN=0; inp._lhB&&inp._lhB.remove(); inp._lhB=null; };
+LH.miss=(inp,want,o)=>{ if(want==null) return; const n=inp._lhN=(inp._lhN||0)+1; inp._lhW=want; inp._lhO=o;
+  if(n<LH.need||inp._lhB&&inp._lhB.isConnected) return;
+  const b=document.createElement("button"); b.type="button"; b.className="btn ghost sm lh-show"; b.textContent="Show me"; b.style.marginLeft="6px";
+  b.addEventListener("click",()=>{ const host=inp.closest("[data-lh]"); inp.value=LH.put(inp._lhW,inp._lhO||{}); inp.classList.remove("no","bad"); inp.dispatchEvent(new Event("input",{bubbles:true}));
+    if(host){ host._lhHelped=true; } b.remove(); inp._lhB=null; inp._lhN=0; inp.focus();
+    const tip=document.createElement("span"); tip.className="lh-tip"; tip.style.cssText="margin-left:6px;font-size:.9em;color:#5f6b72"; tip.textContent="Filled in for you. Press Check to go on.";
+    inp.insertAdjacentElement("afterend",tip); setTimeout(()=>tip.remove(),6000); });
+  /* after the box's unit label, if there is one */
+  let at=inp; const nx=inp.nextElementSibling; if(nx&&/^(B|SPAN|SMALL|EM)$/.test(nx.tagName)&&!nx.querySelector("input,button")&&nx.textContent.length<16) at=nx;
+  at.insertAdjacentElement("afterend",b); inp._lhB=b; };
+/* labs that keep a streak: no credit for a run where Show me was used */
+const G0=A.Game;
+A.Game=function(host){ const st=G0.apply(this,arguments);
+  if(st&&host&&host.dataset&&host.dataset.lh){ const w=st.win, f=st.fresh;
+    st.win=function(){ if(host._lhHelped){ host._lhHelped=false; return st.paint&&st.paint(); } return w.apply(this,arguments); };
+    st.fresh=function(){ host._lhHelped=false; host.querySelectorAll(".lh-show").forEach(b=>b.remove()); host.querySelectorAll("input").forEach(i=>{ i._lhN=0; i._lhB=null; }); return f.apply(this,arguments); }; }
+  return st; };
+Object.assign(A.Game,G0);
+/* mark the labs' hosts */
+Object.keys(A).forEach(k=>{ const ns=A[k]; if(!ns||typeof ns!=="object"||ns===A) return;
+  LABS.forEach(n=>{ const fn=ns[n]; if(typeof fn!=="function"||fn._lh) return;
+    const W=function(host){ if(host&&host.dataset) host.dataset.lh="1"; return fn.apply(this,arguments); };
+    Object.assign(W,fn); W._lh=fn; W.prototype=fn.prototype; ns[n]=W; }); });
+})();
+
+/* Dec 25: Unit 0 skill drills (kind 5) get the shared "stuck" rule. They keep their own checking, because rounding and
+   sig figs are the skill they test (a wrong rounding is still a miss here), and they already use the game frame,
+   the feedback line, Enter = Check and the shared number reader (L.num).
+   Added, for Round It, Count the Sig Figs, Tap the Sig Figs, Sig-Fig Calculations and Scientific Notation:
+   - after 2 misses on a problem, the message also shows the setup for it;
+   - after 3 misses, a Show me button (top button row) works the problem and shows the answer; that problem earns no streak credit.
+   Each game is wrapped: its frame (A.Game) gets the counter, and its numbers are read from the problem on screen,
+   so the game code itself is unchanged. */
+(function(){ const A=window.AS; if(!A||!A.U0||!A.Game) return; const L=A.U0;
+let hook=null;
+const G0=A.Game;
+A.Game=function(){ const st=G0.apply(this,arguments); if(hook&&st){ const h=hook; hook=null; try{ h(st); }catch(e){} } return st; };
+Object.assign(A.Game,G0);
+const NEED_SETUP=2, NEED_SHOW=3;
+/* d: {setup(root) -> html, fill(root) -> void (fills the boxes and runs the game's Check)} */
+function stuck(st,d){ let n=0, pend=false, helped=false, btn=null, key=null;
+  const root=st.root, drop=()=>{ if(btn){ btn.remove(); btn=null; } };
+  const L0=st.lose, W0=st.win, F0=st.fresh, M0=st.msg;
+  st.lose=function(){ let k=null; try{ k=d.key? d.key(st.root) : null; }catch(e){} if(k!==key){ key=k; n=0; drop(); } n++; pend=true; return L0.apply(this,arguments); };
+  st.fresh=function(){ n=0; pend=false; helped=false; key=null; drop(); return F0.apply(this,arguments); };
+  st.win=function(){ if(helped) return st.paint&&st.paint(); return W0.apply(this,arguments); };
+  st.msg=function(html,cls){ if(cls==="bad"&&pend){ pend=false;
+      if(n>=NEED_SETUP){ let su=""; try{ su=d.setup(root)||""; }catch(e){} if(su) html+=` <span class="hp-su"><b>Setup:</b> ${su}${/[.!?)>]\s*$/.test(su)?"":"."}</span>`; }
+      if(n>=NEED_SHOW){ html+=" Or press <b>Show me</b>."; if(!btn){ btn=A.h("button",{type:"button",class:"btn ghost","data-help-show":"skill"},"Show me");
+          btn.addEventListener("click",()=>{ helped=true; drop(); try{ d.fill(root); }catch(e){} }); st.btns.insertBefore(btn,st.btns.firstChild); } } }
+    else if(cls==="good"&&helped&&html&&/✔/.test(html)&&!/✔ (Step|Now)/.test(html)&&!/on your own/.test(html)) html+=" Try a new problem on your own to count it toward your streak.";
+    return M0.call(this,html,cls); };
+  st._stuck={count:()=>n, get helped(){ return helped; }};
+}
+const wrap=(name,d)=>{ const F=L[name]; if(typeof F!=="function"||F._sk) return;
+  const W=function(host){ hook=st=>stuck(st,d); try{ return F.apply(this,arguments); } finally{ hook=null; } };
+  Object.assign(W,F); W._sk=F; L[name]=W; };
+const $=(root,sel)=>root.querySelector(sel);
+const put=(inp,v)=>{ inp.value=v; inp.classList.remove("no","bad"); inp.dispatchEvent(new Event("input",{bubbles:true})); };
+const press=(root,sel)=>{ const b=$(root,sel)||[...root.querySelectorAll("button")].find(x=>/^check$/i.test(x.textContent.trim())); b&&b.click(); };
+/* the digits of a plain number string, and where its significant digits start */
+function digitsOf(s){ s=String(s).replace(/[,\s]/g,""); const dot=s.indexOf("."), ds=s.replace(/[^0-9]/g,""); const first=ds.search(/[1-9]/); return {s,dot,ds,first}; }
+/* rounding setup: keep k digits; the next digit decides */
+function roundSetup(x,n,isDp){ const s=String(+x); if(/e/i.test(s)) return "";
+  const {ds,first}=digitsOf(s), intLen=(s.replace("-","").split(".")[0]).length;
+  const keepTo= isDp? intLen+n : first+n; if(keepTo<=0) return "";
+  const kept=ds.slice(0,keepTo), next=ds[keepTo]||"0", up=+next>=5;
+  return `${isDp?`Keep ${n===0?"no digits after the decimal point":`${n} digit${n>1?"s":""} after the decimal point`}`:`Keep ${n} digit${n>1?"s":""}, starting at the first nonzero digit`}. The next digit is <b>${next}</b>, so ${up?"round the last digit you keep up by one":"leave the last digit you keep as it is"}${!isDp&&kept.replace(/^0+/,"").length<n?"":""}`; }
+function countSetup(num){ const dec=/\./.test(num), sci=/×|x\s*10|e/i.test(num);
+  if(sci) return "In scientific notation, count every digit in the coefficient (the number in front of × 10)";
+  const {ds,first}=digitsOf(num); const fd=ds[first];
+  return dec? `There is a decimal point, so start at the first nonzero digit from the left (<b>${fd}</b>) and count it and every digit after it, zeros too`
+            : `There is no decimal point, so start at the first nonzero digit from the right and count it and every digit to its left. Zeros at the end don’t count`; }
+
+/* x to n sig figs as text the sig-fig counter reads as exactly n (scientific notation when plain digits can't show it) */
+const sigText=(x,n)=>{ const f=L.fmtSig(x,n); if(f!=null&&L.sigCount(f)===n) return f; const [m,e]=(+x).toExponential(n-1).split("e"); return `${m} x 10^${+e}`; };
+/* Round It (l-sigcalc, l-practice) */
+wrap("RoundGame",{
+  info(root){ const X=+$(root,"#rd-q").textContent.trim(), t=$(root,"#rd-t").textContent; let m=/(\d+) significant/.exec(t);
+    if(m) return {X,n:+m[1],dp:false}; const w=(/the (\S+) place/.exec(t)||[])[1]; for(let k=0;k<6;k++) if(L.placeName(k)===w) return {X,n:k,dp:true}; return {X,n:0,dp:true}; },
+  setup(root){ const i=this.info(root); return roundSetup(i.X,i.n,i.dp); },
+  fill(root){ const i=this.info(root); put($(root,"#rd-in"), i.dp? L.roundDp(i.X,i.n).toFixed(i.n) : sigText(i.X,i.n)); press(root,"#rd-c"); } });
+/* Count the Sig Figs (l-sigfigs) */
+const cgNum=root=>{ const t=$(root,"#cg-q").textContent.trim(); if(/×/.test(t)) return {sci:true,c:t.split("×")[0].trim()}; return {sci:false,c:t.split(/\s+/)[0]}; };
+wrap("CountGame",{
+  setup(root){ const q=cgNum(root); return countSetup(q.sci? q.c+" × 10" : q.c); },
+  fill(root){ const q=cgNum(root); put($(root,"#cg-in"), String(q.sci? L.sigCount(q.c+"e0") : L.sigCount(q.c))); press(root,"#cg-c"); } });
+/* Tap the Sig Figs (l-sigfigs) */
+wrap("TapGame",{
+  num(root){ return $(root,"#tp-d").textContent.trim(); },
+  setup(root){ return countSetup(this.num(root)); },
+  fill(root){ const map=L.sigMap(this.num(root)); root.querySelectorAll("#tp-d button").forEach(b=>{ b.classList.toggle("on",!!map[+b.dataset.i].sig); b.classList.remove("bad"); }); press(root,"#tp-c"); } });
+/* Sig-Fig Calculations (l-sigcalc): Show me fills the step that is wrong (or the next empty one) */
+/* the two measurements come from the step 1 labels (the formatter draws ÷ as a fraction in the problem line) */
+const sgP=root=>{ const t=$(root,"#sg-q").textContent, labs=[...root.querySelectorAll('#sg-steps .sg-step[data-s="1"] label')].map(l=>l.textContent.trim()); if(labs.length<2) return null;
+  const [a,b]=labs, op=/×/.test(t)?"×":/\+/.test(t)?"+":/−/.test(t)?"−":"÷", x=parseFloat(a), y=parseFloat(b);
+  const raw= op==="+"?x+y : op==="−"?x-y : op==="×"?x*y : x/y, add=op==="+"||op==="−", la=add?L.dp(a):L.sigCount(a), lb=add?L.dp(b):L.sigCount(b);
+  return {a,b,op,raw,add,la,lb,lim:Math.min(la,lb)}; };
+const sgBox=(root,k)=>$(root,`#sg-steps input[data-k="${k}"]`);
+const sgStep=root=>{ const order=["la","lb","lim","raw","fin"]; const bad=order.find(k=>{ const e=sgBox(root,k); return e&&e.classList.contains("no"); }); if(bad) return bad==="lb"?"la":bad;
+  return order.find(k=>{ const e=sgBox(root,k); return e&&!e.closest(".locked")&&!e.classList.contains("ok"); })||"fin"; };
+wrap("SigCalc",{
+  key(root){ return sgStep(root); },
+  setup(root){ const P=sgP(root); if(!P) return ""; const k=sgStep(root), what=P.add?"decimal places":"significant figures";
+    if(k==="la") return P.add? `Count only the digits after the decimal point in ${P.a} and in ${P.b}` : `Use the Atlantic-Pacific rule on each measurement. For ${P.a}: ${countSetup(P.a).replace(/^T/,"t")}`;
+    if(k==="lim") return `Pick the smaller of your two counts (${P.la} and ${P.lb}): the answer can’t have more ${what} than the least precise measurement`;
+    if(k==="raw") return `Type ${P.a} ${P.op==="−"?"−":P.op} ${P.b} into the calculator and copy every digit it shows`;
+    return roundSetup(P.raw,P.lim,P.add); },
+  fill(root){ const P=sgP(root); if(!P) return; const k=sgStep(root);
+    const v={la:String(P.la),lb:String(P.lb),lim:String(P.lim),raw:String(+P.raw.toPrecision(8)),fin:P.add? L.roundDp(P.raw,P.lim).toFixed(P.lim) : sigText(P.raw,P.lim)};
+    (k==="la"?["la","lb"]:[k]).forEach(x=>{ const e=sgBox(root,x); e&&put(e,v[x]); });
+    press(root,"#sg-chk"); } });
+/* Scientific Notation (l-scinot) */
+const snP=root=>{ const to=/scientific/i.test($(root,"#sn-lab").textContent), q=$(root,"#sn-q").textContent.replace(/[,\s]/g,"");
+  if(to){ const v=+q, {ds,first}=digitsOf(q); const D=ds.slice(first).replace(/0+$/,"")||"1", e=Math.floor(Math.log10(Math.abs(v))+1e-9); return {to,D,e,coef:D[0]+(D.length>1?"."+D.slice(1):"")}; }
+  const m=/^([\d.]+)×10([−-]?\d+)$/.exec(q.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g,c=>({"⁻":"-"})[c]||String("⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(c)))); if(!m) return null;
+  const coef=m[1], e=+m[2].replace("−","-"), D=coef.replace(".",""); return {to,D,e,coef}; };
+const stdOf=(D,e)=>{ if(e>=0){ const s=D.padEnd(e+1,"0"); return s.length>e+1? s.slice(0,e+1)+"."+s.slice(e+1) : s; } return "0."+"0".repeat(-e-1)+D; };
+wrap("SciGame",{
+  setup(root){ const P=snP(root); if(!P) return "";
+    return P.to? `The coefficient is ${P.coef}. Count how many places the decimal point moves to get from the number to ${P.coef}: that count is the exponent, ${P.e>0?"positive because the number is larger than 1":"negative because the number is smaller than 1"}`
+               : `Start from ${P.coef} and move the decimal point ${Math.abs(P.e)} place${Math.abs(P.e)>1?"s":""} to the ${P.e>0?"right":"left"}, filling empty places with zeros`; },
+  fill(root){ const P=snP(root); if(!P) return; const inp=$(root,"#sn-a input"); put(inp, P.to? `${P.coef} x 10^${P.e}` : stdOf(P.D,P.e)); press(root,"#sn-c"); } });
+A.SKILLHELP={stuck,wrap};
+})();
+
 /* ==== DEC9 END ==== */

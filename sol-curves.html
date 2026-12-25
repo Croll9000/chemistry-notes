@@ -7,7 +7,7 @@
 <title>Solubility Curves</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=4612752659">
+<link rel="stylesheet" href="site.css?v=ccaaf5ee70">
 </head>
 <body>
 <main class="wrap">
@@ -86,7 +86,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=4612752659"></script>
+<script src="site.js?v=ccaaf5ee70"></script>
 <script>(function(){
 
 const A=AS, G=A.U8, T=A.U7, S=A.U6, L=A.U0, P=A.U3, INK="#1b2328";
@@ -99,9 +99,9 @@ Z.CurveGame(A.$("#cg-host")); Z.SolubilityLab(A.$("#sl-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "A graph of how much solute dissolves at each temperature is a ___.", "a": "solubility curve"}, {"s": "A point below a solubility curve is an ___ solution.", "a": "unsaturated"}, {"s": "A point on a solubility curve is a ___ solution.", "a": "saturated"}, {"s": "The curves of gases slope ___.", "a": "down"}]);
 A.QSet(A.$("#qs"),[
 {type:"mc",fig:()=>A.U9.figCurves({W:480,H:380}),stem:"According to the curves below, which substance is most soluble at 60 °C?",choices:["NaCl","KCl","NH<sub>4</sub>Cl","KClO<sub>3</sub>"],ans:3,explain:"At 60 °C, the NH₄Cl curve (about 56 g) is the highest of the four."},
- {type:"mc",fig:()=>A.U9.figCurves({W:480,H:380}),stem:"A solution contains 50. g of KCl dissolved in 100. g of water at 50 °C. The solution is",choices:["unsaturated","saturated with no solid","saturated with solid on the bottom","not possible to classify"],ans:3,explain:"At 50 °C the KCl curve is at about 42 g; 50 g is above the curve, so only about 42 g dissolves and the rest settles."},
+ {type:"mc",fig:()=>A.U9.figCurves({W:480,H:380}),stem:"A student stirs 50. g of KCl into 100. g of water at 50 °C. The solution is",choices:["unsaturated","saturated with no solid","saturated with solid on the bottom","not possible to classify"],ans:3,explain:"At 50 °C the KCl curve is at about 42 g; 50 g is above the curve, so only about 42 g dissolves and the rest settles."},
  {type:"mc",fig:()=>A.U9.figCurves({W:480,H:380}),stem:"Based on the curves below, the solubility of which substance decreases as temperature increases?",choices:["KNO<sub>3</sub>","NaNO<sub>3</sub>","NH<sub>3</sub>","KI"],ans:3,explain:"NH₃ is a gas; its curve slopes down."},
- {type:"mc",fig:()=>A.U9.figCurves({W:480,H:380}),stem:"A saturated solution of NH<sub>4</sub>Cl in 100. g of water is cooled from 80 °C to 20 °C. About how many grams of NH<sub>4</sub>Cl precipitate?",choices:["20. g","29 g","38 g","66 g"],ans:2,explain:"About 67 g dissolves at 80 °C and about 38 g at 20 °C: 67 g − 38 g ≈ 29 g."},
+ {type:"mc",fig:()=>A.U9.figCurves({W:480,H:380}),stem:"To grow crystals, a student makes a saturated solution of NH<sub>4</sub>Cl in 100. g of water at 80 °C and cools it to 20 °C. About how many grams of NH<sub>4</sub>Cl precipitate?",choices:["20. g","29 g","38 g","66 g"],ans:2,explain:"About 67 g dissolves at 80 °C and about 38 g at 20 °C: 67 g − 38 g ≈ 29 g."},
  {type:"cr",fig:()=>A.U9.figCurves({W:480,H:380}),stem:"Determine the mass of KClO<sub>3</sub> needed to saturate 200. g of water at 50 °C.",parts:["Mass"],model:["about 42 g (21 g per 100. g of water × 2)"],noCredit:"21 g (not scaled to 200. g of water)."}
 ]);
 
