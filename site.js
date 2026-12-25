@@ -2470,8 +2470,9 @@ function std(D,e){ /* coefficient D[0].D[1..] × 10^e as a standard-form string 
   else s=D.slice(0,pos)+"."+D.slice(pos);
   return s; }
 function withCommas(s){ const [a,b]=s.split("."); return a.replace(/\B(?=(\d{3})+(?!\d))/g,",")+(b!==undefined?"."+b:""); }
+L.sciSplit=function(t){ const F=window.ChemFmt; t=(F?F.plain(t):t).replace(/[−–]/g,"-").replace(/,/g,"").replace(/\s+/g," ").trim(); let m=t.match(/^([+-]?\d*\.?\d+)\s*(?:[x×*]\s*10\s*\^?\s*\(?\s*([+-]?\d+)\s*\)?)$/i)||t.match(/^([+-]?\d*\.?\d+)\s*e\s*([+-]?\d+)$/i); if(!m) return null; return {c:parseFloat(m[1]),x:parseInt(m[2],10)}; };
 L.SciGame=function(host){
-  const g=A.Game(host,{how:"Type the coefficient and the exponent in the dotted boxes (use a minus sign for negative exponents), or type the standard-form number."});
+  const g=A.Game(host,{how:"Type the whole number in the box. For scientific notation type the coefficient, then x 10^ and the exponent (for example 3.2 x 10^-4). It turns into 3.2 × 10⁻⁴ as you type."});
   let mode="to";
   g.seg("Convert",[["to","Standard → Scientific"],["from","Scientific → Standard"],["mix","Mixed"]],"to",v=>{ mode=v; next(); });
   g.button("New number",()=>next(),"ghost");
@@ -2479,12 +2480,12 @@ L.SciGame=function(host){
   let D,e,m;
   function next(){ g.fresh(); g.msg(""); const sd=A.pick([1,2,2,3,3]); D=String(A.rand(1,9)); for(let i=1;i<sd;i++) D+=String(A.rand(i===sd-1?1:0,9)); e=A.pick([-9,-8,-7,-6,-5,-4,-3,-2,-1,2,3,4,5,6,7,8,9,10,11,12]); m= mode==="mix"? A.pick(["to","from"]) : mode;
     const coef=D[0]+(D.length>1?"."+D.slice(1):"");
-    if(m==="to"){ A.$("#sn-lab").textContent="Write in scientific notation"; A.$("#sn-q").innerHTML=withCommas(std(D,e)); A.$("#sn-a").innerHTML=`<span class="sci-in"><input class="c" inputmode="decimal" aria-label="coefficient" autocomplete="off"> × 10<input class="e" inputmode="numeric" aria-label="exponent" autocomplete="off"></span>`; }
+    if(m==="to"){ A.$("#sn-lab").textContent="Write in scientific notation"; A.$("#sn-q").innerHTML=withCommas(std(D,e)); A.$("#sn-a").innerHTML=`<span class="sci-in"><input class="c sci-one" style="width:300px" inputmode="text" aria-label="answer in scientific notation" placeholder="3.2 x 10^-4" autocomplete="off"></span>`; }
     else { A.$("#sn-lab").textContent="Write in standard form"; A.$("#sn-q").innerHTML=`${coef} × 10<sup>${e<0?"−"+(-e):e}</sup>`; A.$("#sn-a").innerHTML=`<span class="sci-in"><input class="c" style="width:300px" inputmode="decimal" aria-label="standard form" autocomplete="off"></span>`; }
     const f=A.$("#sn-a input"); if(g.started) f&&f.focus(); g.started=true; A.$$("#sn-a input").forEach(i=>i.addEventListener("keydown",ev=>{ if(ev.key==="Enter") check(); })); }
   function check(){ const ins=A.$$("#sn-a input"); const coefV=parseFloat(D[0]+"."+(D.slice(1)||"0")), val=coefV*Math.pow(10,e);
-    if(m==="to"){ const c=L.num(ins[0].value), x=parseInt(ins[1].value.replace(/[−–]/g,"-"),10); const okc=Math.abs(c-coefV)<1e-9, okx=x===e;
-      ins[0].classList.toggle("ok",okc); ins[0].classList.toggle("no",!okc); ins[1].classList.toggle("ok",okx); ins[1].classList.toggle("no",!okx);
+    if(m==="to"){ const sp=L.sciSplit(ins[0].value); if(!sp){ g.msg("Type the number as a coefficient times 10 to a power, for example 3.2 x 10^-4.","warn"); return; } const c=sp.c, x=sp.x; const okc=Math.abs(c-coefV)<1e-9, okx=x===e;
+      ins[0].classList.toggle("ok",okc&&okx); ins[0].classList.toggle("no",!(okc&&okx));
       if(okc&&okx){ g.win(); g.msg(`✔ ${withCommas(std(D,e))} = ${D[0]}${D.length>1?"."+D.slice(1):""} × 10<sup>${e}</sup>. The decimal moved ${Math.abs(e)} place${Math.abs(e)>1?"s":""} ${e>0?"left (large number → positive exponent)":"right (small number → negative exponent)"}.`,"good"); g.later(next,2600); return; }
       g.lose(); if(!isNaN(c)&&(c>=10||c<1)) g.msg("The coefficient must have exactly one nonzero digit in front of the decimal point (between 1 and 10).","bad"); else if(!okc) g.msg("Check the coefficient: keep all the nonzero digits (and zeros between them), with the decimal after the first one.","bad"); else g.msg(Math.abs(x)===Math.abs(e)? `Check the sign of the exponent. Is the number ${e>0?"larger":"smaller"} than 1?` : "Count the hops of the decimal point again: that’s the exponent.","bad"); }
     else { const v=L.num(ins[0].value); const ok=Math.abs(v-val)<=Math.abs(val)*1e-9; ins[0].classList.toggle("ok",ok); ins[0].classList.toggle("no",!ok);
@@ -32423,6 +32424,151 @@ L.thermometer=(x,o={})=>{ const min=o.min??-10, max=o.max??110, px=o.px||2.7, bo
   const tx=x-it.read.x, ty=G.yAt(min)-it.yAt(min), top=G.yAt(max)-14;
   const card=o.bare?"":`<rect x="${x-19}" y="${f(top-6)}" width="70" height="${f(G.yAt(min)-top+40)}" rx="8" fill="#ffffff" stroke="#c8d3d8" stroke-width="1.5" opacity=".92"/>`;
   return card+`<g transform="translate(${f(tx)} ${f(ty)})">${it.g}</g>`; };
+})();
+
+/* chemfmt.js — one formatter for everything students type and everything shown back (Dec 25).
+   Standalone: no other files needed. Defines window.ChemFmt (and window.AS.FMT when the site's AS exists).
+
+   ChemFmt.format(text)  -> Unicode text for an input's value:  H2O -> H₂O, Ca2+ -> Ca²⁺, SO42- -> SO₄²⁻,
+                            6.02 x 10^23 -> 6.02 × 10²³, 10^-5 -> 10⁻⁵, 222/86Rn -> ²²²₈₆Rn, e- -> e⁻, -> -> →, cm3 -> cm³
+   ChemFmt.plain(text)   -> the same text in plain typing:  H2O, Ca2+, 6.02 x 10^23, 222/86Rn, ->   (format(plain(x)) == format(x))
+   ChemFmt.html(text)    -> safe, escaped HTML with <sub>/<sup>; with {fractions:true} also stacked fractions for
+                            calculation setups:  (25.0 g)/(18.02 g/mol)  ->  25.0 g over 18.02 g/mol.  Units like g/mol stay inline.
+   ChemFmt.attach(el, o) -> formats an <input>/<textarea> as the student types. Safe to call again on the same box.
+                            Keeps the cursor in place and fires a normal "input" event after a change.
+                            o.preview: an element (or true for one made under the box) that shows ChemFmt.html(value, {fractions:true}).
+   ChemFmt.attachAll(root, selector)  ->  attach to every matching box under root.
+   Boxes with data-nofmt (or class "nofmt") are never touched.
+   Only formula-shaped words change: every capital-letter group must be a real element symbol, and the word must
+   carry a digit or a charge. So "2 H2O" keeps its coefficient, "Oil A", "in 2024", "PM2.5", "Q2", "Fe(III)" stay as typed. */
+(function(){
+  const EL=("H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe "+
+    "Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr "+
+    "Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og").split(" ");
+  const Z={}; EL.forEach((s,i)=>Z[s]=i+1); Object.assign(Z,{e:-1,n:0,p:1,"β":-1,"α":2});
+  const SUB="₀₁₂₃₄₅₆₇₈₉", SUP="⁰¹²³⁴⁵⁶⁷⁸⁹";
+  const sub=d=>String(d).replace(/[0-9]/g,c=>SUB[c]).replace(/-/g,"₋").replace(/\+/g,"₊");
+  const sup=d=>String(d).replace(/[0-9]/g,c=>SUP[c]).replace(/[-−]/g,"⁻").replace(/\+/g,"⁺");
+  const SUPC="⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻", SUBC="₀₁₂₃₄₅₆₇₈₉₊₋";
+  const unS=c=>{ const i=SUPC.indexOf(c); return i<10?String(i):i===10?"+":"-"; };
+  const unB=c=>{ const i=SUBC.indexOf(c); return i<10?String(i):i===10?"+":"-"; };
+  const SKIP=/^(CC[0-9]?|SN[12]|E[12]|PS[1-4]|ESS[1-3]|ETS[1-2]|LS[1-4]|CO2e)$/;
+  const symsOK=f=>{ const m=f.match(/[A-Z][a-z]?/g); return !!m&&m.every(s=>Z[s]>0) && !/[a-z]{2}/.test(f.replace(/[A-Z][a-z]?/g,"")); };
+  /* boundary: start, or a character that is not a letter, digit or "." */
+  const B0="(^|[^A-Za-z0-9.])", B1="(?=$|[^A-Za-z0-9.]|\\.(?![0-9]))";
+  const FORM="((?:[A-Z][a-z]?[0-9]*|\\((?:[A-Z][a-z]?[0-9]*)+\\)[0-9]*|\\[(?:[A-Z][a-z]?[0-9]*|\\((?:[A-Z][a-z]?[0-9]*)+\\)[0-9]*)+\\][0-9]*)+)";
+  const reNuc=new RegExp(B0+"([0-9]{1,3})\\s?\\/\\s?(-?[0-9]{1,3})\\s?([A-Z][a-z]?|e|n|p|β|α)"+B1,"g");
+  const reFormula=new RegExp(B0+"([0-9]*)"+FORM+"(\\^?[0-9]*[+\\-−])?"+B1,"g");
+  const reElectron=new RegExp(B0+"([0-9]*)e[-−]"+B1,"g");
+
+  /* ---- plain typing -> Unicode ---- */
+  function format(text){
+    let t=plain(text);
+    t=t.replace(/<=>|<->/g,"⇌").replace(/-->|->/g,"→");
+    /* powers of ten: "6.02 x 10^23", "6.02x10-5", "x10^-5" */
+    t=t.replace(/([0-9.])\s*[xX*×]\s*10\s*\^\s*\(?([-−+]?[0-9]+)\)?/g,(m,a,e)=>`${a} × 10${sup(e)}`);
+    t=t.replace(/([0-9.])\s*[xX*×]\s*10([-−][0-9]+)(?![0-9.])/g,(m,a,e)=>`${a} × 10${sup(e)}`);
+    /* nuclear symbols: 222/86Rn, 4/2He, 0/-1e (the atomic number must match the symbol) */
+    t=t.replace(reNuc,(m,b,A,z,s)=>{ if(Z[s]===undefined||+z!==Z[s]||+A<Math.max(0,+z)) return m; return b+sup(A)+sub(z)+s; });
+    /* formulas and ions */
+    t=t.replace(reFormula,(m,b,coef,f,ch,off,all)=>{
+      if(!symsOK(f)) return m;
+      if(SKIP.test(f.replace(/[()]/g,""))) return m;
+      if(/[0-9]{4}|[A-Za-z)\]]0/.test(f)) return m;  /* no 4-digit subscripts, no subscript starting with 0 (CC0, doi numbers) */
+      const after=all.slice(off+m.length); if(/^[-–][0-9A-Za-z]/.test(after)&&!ch) return m;
+      if(b==="-"||b==="–"){ const bef=all.slice(0,off); if(/[A-Za-z0-9]$/.test(bef)) return m; }
+      if(!ch&&!/[0-9]/.test(f)) return m;
+      let body=f, charge="";
+      if(ch){ const cm=ch.replace("−","-").match(/^(\^?)([0-9]*)([+-])$/), caret=cm[1], d=cm[2], s=cm[3];
+        if(caret) charge=d+s;
+        else { /* digits typed straight before the sign: Ca2+ (charge), NH4+ (subscript 4, charge +), SO42- (sub 4, charge 2-) */
+          const lead=body.match(/[0-9]+$/); const single=/^[A-Z][a-z]?[0-9]*$/.test(body);
+          if(d) charge=d+s;
+          else if(lead&&(lead[0].length>=2||single)){ const ld=lead[0]; charge=ld.slice(-1)+s; body=body.slice(0,-1); }
+          else charge=s;
+          if(charge.length>1&&charge[0]==="1") charge=charge.slice(1); } }
+      body=body.replace(/([A-Za-z)\]])([0-9]+)/g,(x,a,dd)=>a+sub(dd));
+      return b+coef+body+(charge?sup(charge):""); });
+    t=t.replace(reElectron,(m,b,c)=>b+c+"e⁻");
+    /* gas-law variables: P1 V1 T1 P2 V2 T2 (and n1, n2) */
+    t=t.replace(new RegExp(B0+"([PVTn])([12])"+B1,"g"),(m,b,v,d)=>b+v+sub(d));
+    /* any other ^: x^2, 10^3, (aq)^2 ; a lone "^" being typed stays */
+    t=t.replace(/\^\s*\(([-−+]?[0-9.]+)\)/g,(m,e)=>sup(e)).replace(/\^([-−+]?[0-9]+[+-]?)/g,(m,e)=>sup(e));
+    /* units */
+    t=t.replace(/\b(c|d|k)?m3\b/g,(m,p)=>(p||"")+"m³").replace(/\b(c|d|k)?m2\b/g,(m,p)=>(p||"")+"m²");
+    return t; }
+
+  /* ---- Unicode -> plain typing ---- */
+  function plain(text){
+    let t=String(text==null?"":text);
+    t=t.replace(/⇌/g,"<=>").replace(/→/g,"->");
+    t=t.replace(/×\s*10([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+)/g,(m,e)=>"x 10^"+[...e].map(unS).join(""));
+    /* nuclear ²²²₈₆Rn */
+    t=t.replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹]+)([₀₁₂₃₄₅₆₇₈₉₋]+)([A-Za-zβα])/g,(m,a,z,s)=>[...a].map(unS).join("")+"/"+[...z].map(unB).join("")+s);
+    /* charges after a formula: Ca²⁺ -> Ca2+ ; other superscripts -> ^n */
+    t=t.replace(/([A-Za-z0-9)\]₀-₉]?)([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+)/g,(m,pre,s)=>{ const p=[...s].map(unS).join("");
+      if(/[+-]$/.test(p)&&/[A-Za-z)\]₀-₉]/.test(pre)) return pre+p.replace(/^1(?=[+-])/,"");
+      return pre+"^"+p; });
+    t=t.replace(/m\^([23])(?![0-9])/g,"m$1");
+    t=t.replace(/[₀₁₂₃₄₅₆₇₈₉]/g,unB);
+    return t; }
+
+  /* ---- display ---- */
+  const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  function html(text,o={}){
+    let t=esc(format(text));
+    if(o.fractions) t=fractions(t);
+    t=t.replace(/[₀₁₂₃₄₅₆₇₈₉₊₋]+/g,m=>`<sub>${[...m].map(unB).join("").replace(/-/g,"−")}</sub>`)
+       .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+/g,m=>`<sup>${[...m].map(unS).join("").replace(/-/g,"−")}</sup>`);
+    return t.replace(/\n/g,"<br>"); }
+  /* stacked fractions in calculation setups: (a)/(b), or number-with-unit / number-with-unit.
+     A slash between two units with no number (g/mol, J/g·K, mol/L) stays inline. */
+  const FR=(n,d)=>`<span class="cf-fr" style="display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .15em"><span style="padding:0 .2em">${n}</span><span style="border-top:1.5px solid currentColor;padding:0 .2em;width:100%;text-align:center">${d}</span></span>`;
+  const UNITS=/^(mol|atm|kpa|mmhg|torr|cal|kcal|kj|g|kg|mg|ml|l|j|k|s|min|h|hr|cm|mm|m|km|ppm|amu|u|°c|m³|cm³|dm³)$/i;
+  const wordy=tok=>/^[A-Za-z]{2,}[.,:;]?$/.test(tok)&&!UNITS.test(tok.replace(/[.,:;]$/,""))&&!/^[A-Z][a-z]?$/.test(tok);
+  const unwrap=x=>{ x=x.trim(); if(/^\(.*\)$/.test(x)){ let d=0, ok=true; for(let i=0;i<x.length;i++){ if(x[i]==="(") d++; else if(x[i]===")"){ d--; if(d===0&&i<x.length-1){ ok=false; break; } } } if(ok) return x.slice(1,-1).trim(); } return x; };
+  /* one side of an equation: a single top-level "/" that is not a unit slash (g/mol, and/or) becomes a stacked fraction.
+     Two or more such slashes (a date) or none: left as typed. */
+  function side(t){ let d=0; const cand=[];
+    for(let i=0;i<t.length;i++){ const c=t[i]; if(c==="("||c==="[") d++; else if(c===")"||c==="]") d--; else if(c==="/"&&d===0){
+        const L=t.slice(0,i), R=t.slice(i+1), lw=(L.match(/([A-Za-zΩ°µμ·]+)$/)||[])[1], rw=(R.match(/^([A-Za-zΩ°µμ]+)/)||[])[1];
+        const unit= lw&&rw&&!/[0-9₀-₉)]/.test(L.slice(-1)==="" ? "" : "") && !/\s$/.test(L)&&!/^\s/.test(R) && !/[₀-₉⁰-⁹]$/.test(L);
+        if(!unit) cand.push(i); } }
+    if(cand.length!==1) return t;
+    const i=cand[0]; let L=t.slice(0,i), R=t.slice(i+1);
+    const lt=L.split(/(\s+)/), rt=R.split(/(\s+)/); let a=lt.length; while(a>0&&!wordy(lt[a-1])) a--; let z=0; while(z<rt.length&&!wordy(rt[z])) z++;
+    const pre=lt.slice(0,a).join(""), num=lt.slice(a).join(""), den=rt.slice(0,z).join(""), post=rt.slice(z).join("");
+    if(!num.trim()||!den.trim()) return t;
+    const ws=num.match(/^\s*/)[0]; return pre+ws+FR(unwrap(num),unwrap(den))+(post?" "+post.trim():""); }
+  function fractions(t){ return t.split(/(\s*=\s*|\s*→\s*)/).map((x,i)=>i%2?x:side(x)).join(""); }
+
+  /* ---- live boxes ---- */
+  let busy=false;
+  function fix(el){ if(busy||!el||el.dataset.nofmt!=null||el.classList.contains("nofmt")) return;
+    const v=el.value, pos=el.selectionStart==null?v.length:el.selectionStart, f=format(v);
+    if(f===v) return;
+    const np=format(v.slice(0,pos)).length;
+    el.value=f; try{ if(document.activeElement===el) el.setSelectionRange(np,np); }catch(e){}
+    busy=true; try{ el.dispatchEvent(new Event("input",{bubbles:true})); } finally{ busy=false; } }
+  function attach(el,o={}){ if(!el||el._cfOn) { if(el&&o.preview&&!el._cfPrev) addPrev(el,o.preview); return el; }
+    el._cfOn=true; el.addEventListener("input",()=>{ if(!busy) fix(el); upd(el); });
+    if(o.preview) addPrev(el,o.preview); fix(el); upd(el); return el; }
+  function addPrev(el,p){ const box=p===true? Object.assign(document.createElement("div"),{className:"cf-preview"}) : p; if(p===true) el.insertAdjacentElement("afterend",box); el._cfPrev=box; }
+  function upd(el){ if(el._cfPrev) el._cfPrev.innerHTML=el.value?html(el.value,{fractions:true}):""; }
+  function attachAll(root,sel){ (root||document).querySelectorAll(sel||'input[type="text"],input:not([type]),textarea').forEach(x=>attach(x)); }
+
+  const api={format,plain,html,attach,attachAll,fix,version:"dec25"};
+  window.ChemFmt=api; if(window.AS) window.AS.FMT=api;
+})();
+
+/* ---- site hooks (Dec 25): every text box on every page formats as the student types ---- */
+(function(){ const F=window.ChemFmt, A=window.AS; if(!F) return;
+  const ok=t=>(t instanceof HTMLTextAreaElement||(t instanceof HTMLInputElement&&/^(text|search|)$/.test(t.type||"")))&&!t.closest("[data-nofmt],.nofmt")&&!t.readOnly;
+  document.addEventListener("input",ev=>{ const t=ev.target; if(ok(t)) F.fix(t); });
+  /* live preview under calculation setups: any box with data-fmt-preview */
+  const prev=()=>document.querySelectorAll("textarea[data-fmt-preview],input[data-fmt-preview]").forEach(el=>F.attach(el,{preview:true}));
+  if(document.readyState!=="loading") prev(); else document.addEventListener("DOMContentLoaded",prev);
+  if(A&&A.U0&&A.U0.num){ const n0=A.U0.num; A.U0.num=s=>n0(F.plain(s).replace(/\bx\s+10\^/g,"x10^")); }
 })();
 
 /* ==== DEC9 END ==== */
