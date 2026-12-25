@@ -33289,4 +33289,246 @@ C.conv=(from,to,v,s,e)=>{ let t=DA[from+"|"+to]; if(!t&&/^(atm|kPa|mmHg)$/.test(
   if(document.readyState!=="loading") start(); else document.addEventListener("DOMContentLoaded",start);
 })();
 
+/* Dec 25: A.SOLVE, the shared equation-solver engine (calculation game kind 1).
+   A game is a short description: its problem maker, its givens table and its steps. The engine owns everything a student sees
+   and does the same way in every game (Calculation game rules doc, https://claude.ai/artifact/CXi15RmXvg4Yh9C7mDbiD6):
+   - one frame: level buttons + New problem on top, the one feedback line, then the problem (with A.CTX context when there is one);
+   - numbered steps, each with its own Check button; Enter in any box of a step = its Check; later steps stay locked;
+   - a right box turns green, a wrong one red (cleared as soon as the student types), a rounding prompt stays neutral (yellow line);
+   - after 2 misses on a step the message shows the setup for that step; after 3, a Show me button fills the step in
+     and the problem no longer counts toward the streak;
+   - going back: any earlier step can be changed; the later steps lock again and are rechecked against the new values;
+   - numbers go through A.parseTyped / A.CALC (2% range, early rounding counts, sig-fig prompts); units are forgiving.
+   Step types: givens, choose, convert, solve, unit. Games: SOLVE.GAMES (ideal first). */
+(function(){ const A=window.AS; if(!A||!A.Game) return;
+const S0=A.SOLVE={GAMES:{}};
+const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const UN={"°C":["°c","c","deg c","degc","degrees c","degrees celsius","celsius","oc","º c","ºc"],"K":["k","kelvin","kelvins"],"L":["l","liter","liters","litre","litres"],"mL":["ml","milliliter","milliliters","millilitre","cm3","cm³"],
+  "atm":["atm","atmosphere","atmospheres","atms"],"kPa":["kpa","kilopascal","kilopascals"],"mmHg":["mmhg","mm hg","torr"],"mol":["mol","mole","moles","mols"],"g":["g","gram","grams"],"kg":["kg"],
+  "J":["j","joule","joules"],"kJ":["kj","kilojoule","kilojoules"],"J/g·°C":["j/g°c","j/g·°c","j/(g·°c)","j/g*°c","j/gc","j/g c","j/g°c"],"M":["m","molar","mol/l"],"g/mol":["g/mol"]};
+S0.normU=u=>{ const s=String(u||"").replace(/[⁰-⁹]/g,"").trim().toLowerCase().replace(/\s+/g," "); if(!s) return ""; for(const [k,a] of Object.entries(UN)) if(k.toLowerCase()===s||a.includes(s)) return k; return s; };
+S0.nice=v=>{ const a=Math.abs(v); return a>=1000? String(+v.toPrecision(4)) : a>=100? String(+v.toFixed(1)) : a>=10? String(+v.toFixed(2)) : String(+v.toPrecision(3)); };
+S0.q=q=>q? `${(+q[0]).toLocaleString("en-US")} ${q[1]}` : "";
+const num=t=>{ const p=A.parseTyped(String(t==null?"":t)); return p? p.v : NaN; };
+const near=(a,b,rel,abs=0)=>isFinite(a)&&Math.abs(a-b)<=Math.max(abs,Math.abs(b)*rel)+1e-12;
+
+S0.game=function(host,def){
+  const LV=def.levels||[["easy","Easy"],["med","Medium"],["hard","Hard"]]; let level=def.level||LV[0][0];
+  const g=A.Game(host,{how:typeof def.how==="function"?def.how(level):def.how}); const howEl=g.root.querySelector(".how");
+  g.seg("Level",LV,level,v=>{ level=v; if(howEl&&typeof def.how==="function") howEl.innerHTML=def.how(level); next(); });
+  const segs=(def.segs||[]).map(sg=>Object.assign({},sg)); segs.forEach(sg=>g.seg(sg.label,sg.choices,sg.value,v=>{ sg.value=v; next(); }));
+  g.button("New problem",()=>next(),"ghost");
+  const STEPS=[{id:"giv",type:"givens",title:def.givTitle||"Write down the given information"}].concat(typeof def.steps==="function"?def.steps():def.steps);
+  let S=null, dd=null;
+  const $=sel=>g.stage.querySelector(sel), stepEl=id=>$(`.sv-step[data-id="${id}"]`);
+  const idx=id=>STEPS.findIndex(s=>s.id===id);
+  function next(){ g.fresh(); g.msg(""); const opts={}; segs.forEach(sg=>opts[sg.key||sg.label]=sg.value);
+    const Pb=def.make(level,opts); S={Pb,level,vals:{},pick:{},conv:{},subs:{},done:{},miss:{},helped:false}; host._sv={S:()=>S,def,show:id=>showMe(id),check:id=>check(id)}; host[def.hostKey||"_ig"]={P:()=>Pb};
+    const ctx=def.ctx? def.ctx(Pb) : "";  /* question wording lives in the problem makers (c9w_context.js wraps them), so no extra line by default */
+    const text=Pb.text.replace(/<v k="(\w+)">(.*?)<\/v>/g,(_,k,t)=>`<span class="t7-val" data-k="${k}">${t}</span>`);
+    g.stage.innerHTML=(ctx?`<p class="sv-ctx">${ctx}</p>`:"")+`<div class="t7-prob">${text}</div>`+STEPS.map((s,i)=>`<div class="da-step sv-step${i?" locked":""}" data-id="${s.id}"><h4>Step ${i+1}: ${typeof s.title==="function"?s.title(S):s.title}</h4><div class="sv-body"></div></div>`).join("");
+    render("giv"); }
+  /* ---------- drawing one step ---------- */
+  const ctrl=(id,label)=>`<div class="controls sv-ctl" style="justify-content:flex-end"><button class="btn sm" type="button" data-sv-check="${id}">${label||`Check Step ${idx(id)+1}`}</button></div>`;
+  function render(id){ const s=STEPS[idx(id)], el=stepEl(id), body=el.querySelector(".sv-body"); const keep={}; A.$$("input[data-sv]",body).forEach(i=>keep[i.dataset.sv]=i.value);
+    el.classList.remove("locked"); const T=TYPES[s.type]; body.innerHTML=T.html(s,S,level)+(T.noCheck?"":ctrl(id,s.checkLabel));
+    A.$$("input[data-sv]",body).forEach(i=>{ if(keep[i.dataset.sv]!=null) i.value=keep[i.dataset.sv];
+      i.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); check(id); } });
+      i.addEventListener("input",()=>{ i.classList.remove("no","bad"); reopen(id); }); });
+    A.$$("[data-sv-check]",body).forEach(b=>b.addEventListener("click",()=>check(b.dataset.svCheck)));
+    T.wire&&T.wire(s,S,body,{reopen:()=>reopen(id),check:()=>check(id),g});
+    if(s.type==="convert"&&!TYPES.convert.list(s,S).length) setTimeout(()=>{ if(!S.done[id]&&!stepEl(id).classList.contains("locked")) check(id); },0);  /* nothing to convert: the step passes by itself */
+    A.fitMath&&A.fitMath(g.stage); }
+  /* a change to a solved step: it and every later step must be checked again */
+  function reopen(id){ if(!S.done[id]) return; const i=idx(id); STEPS.slice(i).forEach((s,j)=>{ S.done[s.id]=false; if(j>0){ const el=stepEl(s.id); el.classList.add("locked"); } }); S.finished=false; }
+  function lockAfter(id){ STEPS.slice(idx(id)+1).forEach(s=>{ S.done[s.id]=false; stepEl(s.id).classList.add("locked"); }); }
+  /* ---------- checking ---------- */
+  function check(id){ const i=idx(id), s=STEPS[i]; if(i>0&&!S.done[STEPS[i-1].id]){ g.msg(`Finish Step ${i} first.`,"warn"); return; }
+    const body=stepEl(id).querySelector(".sv-body"), r=TYPES[s.type].check(s,S,body,level);
+    if(r.prompt){ g.msg(r.prompt,"warn"); return; }
+    if(!r.ok){ S.miss[id]=(S.miss[id]||0)+1; g.lose(); const n=S.miss[id];
+      let m=r.msg||"Not yet. Check this step again."; const set=s.setup&&s.setup(S); if(n>=2&&set) m+=`<br><span class="sv-setup">${set}</span>`;
+      g.msg(`Step ${i+1}: ${m}`,"bad"); if(n>=3) offerShow(id); lockAfter(id); return; }
+    S.done[id]=true; const nx=STEPS[i+1];
+    if(!nx){ S.finished=true; const fin=def.finish? def.finish(S) : "✔ Solved."; if(S.helped){ g.msg(fin+" Try a new problem on your own to count it toward your streak.","good"); } else { g.win(); g.msg(fin,"good"); } return; }
+    g.msg(r.msg||`✔ Now Step ${i+2}.`,"good"); render(nx.id); }
+  function offerShow(id){ const el=stepEl(id); if(el.querySelector("[data-sv-show]")) return; const c=el.querySelector(".sv-ctl")||el.querySelector(".sv-body");
+    const b=A.h("button",{type:"button",class:"btn sm ghost","data-sv-show":id},"Show me"); b.addEventListener("click",()=>showMe(id)); c.insertBefore(b,c.firstChild); }
+  function showMe(id){ const s=STEPS[idx(id)], body=stepEl(id).querySelector(".sv-body"); S.helped=true; g.lose(); TYPES[s.type].fill(s,S,body,level); check(id); }
+  /* ---------- step types ---------- */
+  const TYPES={
+    givens:{
+      html(s,S,lv){ const rows=typeof def.table.rows==="function"?def.table.rows():def.table.rows, cols=def.table.cols, keyOf=(r,c)=>r.k+(c?c[0]:"");
+        const slot=k=>lv==="hard"? `<span class="g8-ty" data-s="${k}"><input class="ty-n" data-sv="n-${k}" placeholder="number" autocomplete="off" aria-label="${k} number"><input class="ty-u" data-sv="u-${k}" placeholder="unit" autocomplete="off" aria-label="${k} unit"></span>` : `<span class="da-slot g8-slot" data-s="${k}"></span>`;
+        const head=cols?`<tr><th></th>${cols.map(c=>`<th>${c[1]}</th>`).join("")}</tr>`:"";
+        return `<p class="muted g8-tip">${lv==="hard"?"Type each value and its unit. Type ? for the unknown. Leave a box empty if the problem does not give that value.":"Drag each highlighted value from the problem into the table. Then drag the highlighted unknown into its box. Leave a box empty if the problem does not give that value."}</p>
+          <table class="g8-giv">${head}${rows.map(r=>`<tr><th>${r.name}</th>${(cols||[null]).map(c=>`<td><span class="mth">${r.sym(c&&c[0])}</span> = ${slot(keyOf(r,c))}</td>`).join("")}</tr>`).join("")}</table>
+          ${lv!=="hard"?`<div class="dd-pool" data-r="pool"></div>`:`<p class="muted g8-tip">Units: ${def.unitList||"atm, kPa, L, mL, mol, g, K, °C"} (type <b>deg</b> to get °).</p>`}`; },
+      wire(s,S,body,ctl){ if(S.level==="hard"){ dd=null; return; }
+        const Pb=S.Pb, used=new Set(), ov=def.cards?def.cards(Pb):{}, keys=A.$$("[data-s]",body).map(e=>e.dataset.s);
+        const cards=Object.entries(Pb.g).filter(([k])=>keys.includes(k)).map(([k,q])=>({id:k,html:ov[k]||S0.q(q)})).concat([{id:"unk",html:"?"}]);
+        const srcs=A.$$(".t7-prob .t7-val",g.stage).map(el=>{ const k=el.dataset.k; if(!k||used.has(k)||ov[k]||!(k==="unk"||keys.includes(k))) return null; used.add(k); return {id:k,el,html:k==="unk"?"?":S0.q(Pb.g[k])}; }).filter(Boolean);
+        dd=A.TextDrag({root:g.root,pool:body.querySelector('[data-r="pool"]'),targets:A.$$(".g8-slot",body).map(el=>({el,id:el.dataset.s})),sources:srcs,extras:cards.filter(c=>!used.has(c.id)),onChange:()=>{ ctl.reopen(); A.$$(".g8-slot",body).forEach(x=>x.classList.remove("bad")); }}); },
+      read(k,S,body){ if(S.level!=="hard"){ const pl=dd.placement(); const id=Object.keys(pl).find(i=>pl[i]===k); return id? (id==="unk"?"?":id) : null; }
+        const n=(body.querySelector(`[data-sv="n-${k}"]`).value||"").trim(), u=(body.querySelector(`[data-sv="u-${k}"]`).value||"").trim(); if(n==="?") return "?"; if(!n) return null; return {v:num(n),u:S0.normU(u)}; },
+      check(s,S,body){ const Pb=S.Pb; let bad=null; S.kT={};
+        A.$$("[data-s]",body).forEach(el=>{ const k=el.dataset.s, r=TYPES.givens.read(k,S,body), want=Pb.unk===k? "?" : Pb.g[k]||null; let ok;
+          if(want==="?") ok=r==="?"; else if(!want) ok=r==null; else if(S.level!=="hard") ok=r===k;
+          else { const asK=want[1]==="°C"&&r&&r!=="?"&&r.u==="K"&&[want[0]+273,want[0]+273.15].some(w=>Math.abs(r.v-w)<=.2); if(asK) S.kT[k]=r.v;
+            ok=asK||(r&&r!=="?"&&near(r.v,want[0],6e-4,k[0]==="T"?.2:1e-9)&&r.u===S0.normU(want[1])); }
+          el.classList.toggle("good",ok); el.classList.toggle("bad",!ok);
+          if(!ok&&!bad&&def.givBad) bad=def.givBad(k,want,r,S);
+          if(!ok&&!bad) bad= want==="?"? `${def.label(k)} is the unknown. ${S.level==="hard"?"Type ? in its box.":"Drag the words in the question that name it into this box."}` : !want? `The problem does not give ${def.label(k)}. Leave that box empty.` : S.level==="hard"&&r&&r!=="?"&&near(r.v,want[0],1e-6)? `Check the unit of ${def.label(k)}.` : `Check ${def.label(k)}.`; });
+        if(bad) return {ok:false,msg:bad}; if(dd) dd.mark(()=>true);
+        S.vals={}; Object.entries(Pb.g).forEach(([k,q])=>{ if(Array.isArray(q)) S.vals[k]=S.kT[k]!=null?[S.kT[k],"K"]:q.slice(); }); return {ok:true,msg:def.givDone?def.givDone(S):"✔ The table is right."}; },
+      fill(s,S,body){ if(S.level==="hard"){ A.$$("[data-s]",body).forEach(el=>{ const k=el.dataset.s, w=S.Pb.unk===k?"?":S.Pb.g[k]; body.querySelector(`[data-sv="n-${k}"]`).value= w==="?"?"?":w?w[0]:""; body.querySelector(`[data-sv="u-${k}"]`).value= w&&w!=="?"?w[1]:""; }); return; }
+        const pl=dd.placement(), ov=def.cards?def.cards(S.Pb):{}; A.$$("[data-s]",body).forEach(el=>{ const k=el.dataset.s, id=S.Pb.unk===k?"unk":S.Pb.g[k]?k:null; if(!id||pl[id]===k) return;
+          const src=(!ov[id]&&g.root.querySelector(`.t7-val[data-k="${id}"]`))||[...g.root.querySelectorAll(".tx-extra")].find(x=>x.innerHTML.trim()===(id==="unk"?"?":(ov[id]||S0.q(S.Pb.g[id])).trim())); if(src){ const ent=()=>new KeyboardEvent("keydown",{key:"Enter",bubbles:true}); src.dispatchEvent(ent()); el.dispatchEvent(ent()); } }); } },
+    choose:{ noCheck:true,
+      html(s,S){ return (s.tip?`<p class="muted g8-tip">${s.tip}</p>`:"")+`<div class="g8-rch">${s.options(S).map(o=>`<button type="button" class="btn ghost t7-eqb" data-sv-opt="${esc(o.v)}"><span class="t7-line">${o.html}</span></button>`).join("")}</div>`; },
+      wire(s,S,body,ctl){ A.$$("[data-sv-opt]",body).forEach(b=>b.addEventListener("click",()=>{ if(S.pick[s.id]===b.dataset.svOpt&&S.done[s.id]) return; ctl.reopen(); S._try=b.dataset.svOpt; A.$$("[data-sv-opt]",body).forEach(x=>{ x.classList.remove("ok","no"); x.setAttribute("aria-pressed",String(x===b)); }); ctl.check(); })); },
+      check(s,S,body){ const v=S._try, b=body.querySelector(`[data-sv-opt="${CSS.escape(v||"")}"]`); if(v==null) return {ok:false,msg:"Choose one."}; const ok=String(s.right(S))===v; if(b) A.markBox(b,ok);
+        if(!ok) return {ok:false,msg:s.bad?s.bad(S,v):"Not that one."}; S.pick[s.id]=v; return {ok:true,msg:s.good?s.good(S,v):null}; },
+      fill(s,S,body){ S._try=String(s.right(S)); } },
+    convert:{
+      list(s,S){ return (S._cv=S._cv||{})[s.id]||(S._cv[s.id]=s.list(S)); },
+      html(s,S){ S._cv&&delete S._cv[s.id]; const L=TYPES.convert.list(s,S); if(!L.length) return `<p class="g8-ok">✔ ${s.none?s.none(S):"No conversions are needed."}</p>`;
+        return L.map((c,i)=>`<div class="g8-conv"><span class="mth">${c.eq}</span> <input class="inp" data-sv="cv${i}" inputmode="decimal" style="width:130px" aria-label="converted value"> <b>${c.to}</b></div>`).join(""); },
+      check(s,S,body){ const L=TYPES.convert.list(s,S); let ok=true; L.forEach((c,i)=>{ const inp=body.querySelector(`[data-sv="cv${i}"]`), v=num(inp.value), good=c.ans.some(a=>near(v,a,c.rel??.01,c.abs||0)); A.markBox(inp,good); if(good) S.conv[c.k]=[v,c.to]; else ok=false; });
+        if(!ok) return {ok:false,msg:s.hint?s.hint(S):"Check the conversion."}; L.length||Object.keys(S.conv).forEach(k=>{}); return {ok:true,msg:s.good?s.good(S):null}; },
+      fill(s,S,body){ TYPES.convert.list(s,S).forEach((c,i)=>{ body.querySelector(`[data-sv="cv${i}"]`).value=String(+c.ans[0].toPrecision(4)); }); } },
+    solve:{
+      html(s,S,lv){ const qOf=k=>S.conv[k]||S.vals[k]; S.qOf=qOf; const drag=lv==="med"&&s.medDrag; S._slots=[];
+        const box=k=>{ const q=qOf(k); if(!q) return s.symOf?s.symOf(k):`<i>${k}</i>`; S._slots.push(k);
+          if(lv==="hard") return `(<input class="inp g8-sb" data-sv="sb-${k}" inputmode="decimal" aria-label="${k} value" placeholder="${k}">${s.subUnits?` <input class="inp g8-su" data-sv="su-${k}" placeholder="unit" aria-label="${k} unit">`:` ${q[1]}`})`;
+          return drag? `<span class="g8-slot g8-ss" data-t="${k}"></span>` : `(${S0.nice(q[0])} ${q[1]})`; };
+        return (lv==="hard"?`<p class="muted g8-tip">Type each value${s.subUnits?" and its unit":""} into its place in the equation. Then solve.</p>`:drag?`<p class="muted g8-tip">Drag each value (use your converted values from the step before) into its place in the equation. Then solve.</p>`:"")+(drag?`<div class="dd-pool sv-pool"></div>`:"")+`<div class="g8-subst mth"><div class="g8-eq">${s.eq(S,box)}</div></div><div class="controls"><b class="t7-line">${s.unkLabel(S)} =</b><input class="inp" data-sv="ans" inputmode="decimal" style="width:150px" aria-label="answer">${s.unitShown?`<b>${s.unitShown(S)}</b>`:""}</div>`; },
+      wire(s,S,body,ctl){ if(!(S.level==="med"&&s.medDrag)) { S._ds=null; return; } const ks=[...new Set(S._slots)];
+        const cards=A.shuffle? A.shuffle(ks.slice()) : ks.slice(); const pool=body.querySelector(".sv-pool"); S._dsOrder=cards;
+        S._ds=A.TextDrag({root:g.root,pool,poolLabel:"Values:",targets:A.$$(".g8-ss",body).map(el=>({el,id:el.dataset.t})),extras:cards.map(k=>({id:k,html:`${S0.nice(S.qOf(k)[0])} ${S.qOf(k)[1]}`})),onChange:()=>{ ctl.reopen(); A.$$(".g8-ss",body).forEach(x=>x.classList.remove("bad","good")); }}); },
+      check(s,S,body,lv){ if(lv==="hard"){ let okS=true; A.$$("input[data-sv^='sb-']",body).forEach(i=>{ const k=i.dataset.sv.slice(3), w=S.qOf(k)[0], v=num(i.value), alt=s.subAlt?s.subAlt(S,k):[], good=[w].concat(alt).some(x=>near(v,x,.006,k[0]==="T"?.6:0)); A.markBox(i,good); if(good) S.subs[k]=v; else okS=false;
+            const ui=body.querySelector(`[data-sv="su-${k}"]`); if(ui){ const gu=S0.normU(ui.value)===S0.normU(S.qOf(k)[1]); A.markBox(ui,gu); if(!gu) okS=false; } });
+          if(!okS) return {ok:false,msg:s.subHint||"Each box gets the value of the variable it replaces. Use the converted values."}; }
+        if(S._ds){ const pl=S._ds.placement(), at={}; Object.entries(pl).forEach(([id,sl])=>{ if(sl) at[sl]=S._ds.baseOf(id); }); const sl=A.$$(".g8-ss",body);
+          if(sl.some(e=>!at[e.dataset.t])) return {prompt:"Drag a value into every box in the equation first."}; let okD=true; sl.forEach(e=>{ const gd=at[e.dataset.t]===e.dataset.t; e.classList.toggle("good",gd); e.classList.toggle("bad",!gd); if(!gd) okD=false; });
+          if(!okD) return {ok:false,msg:s.subHint||"Each box gets the value of the variable it replaces."}; }
+        const inp=body.querySelector('[data-sv="ans"]'); if(!A.parseTyped(inp.value)) return {prompt:"Type your answer as a number."};
+        const wants=s.wants(S).filter(x=>isFinite(x)&&x!==0), cr=A.CALC? A.CALC.check(inp.value,wants,{tol:s.tol||.02,early:s.early?s.early(S):[]}) : wants.some(w=>near(num(inp.value),w,.02));
+        if(typeof cr==="string"){ A.markBox(inp,null); return {prompt:cr}; } A.markBox(inp,cr===true); if(cr!==true) return {ok:false,msg:s.hint(S,num(inp.value))};
+        S.answer=num(inp.value); return {ok:true,msg:s.good?s.good(S):null}; },
+      fill(s,S,body,lv){ if(lv==="hard"){ A.$$("input[data-sv^='sb-']",body).forEach(i=>{ i.value=String(S.qOf(i.dataset.sv.slice(3))[0]); }); A.$$("input[data-sv^='su-']",body).forEach(i=>{ i.value=S.qOf(i.dataset.sv.slice(3))[1]; }); }
+        if(S._ds){ const ent=()=>new KeyboardEvent("keydown",{key:"Enter",bubbles:true}), pl=S._ds.placement(); A.$$(".g8-ss",body).forEach(e=>{ const k=e.dataset.t; if(Object.entries(pl).some(([id,w])=>w===k&&S._ds.baseOf(id)===k)) return; const src=body.querySelectorAll(".sv-pool .tx-extra")[S._dsOrder.indexOf(k)]; if(src){ src.dispatchEvent(ent()); e.dispatchEvent(ent()); } }); } body.querySelector('[data-sv="ans"]').value=String(+s.wants(S)[0].toPrecision(3)); } },
+    cancel:{
+      html(s,S,lv){ S.cancel=S.cancel||{}; return (s.tip?`<p class="muted g8-tip">${s.tip(S,lv)}</p>`:"")+`<div class="g8-cgl"><div class="g8-eq">${s.eq(S,v=>`<button type="button" class="g8-var${S.cancel[v[0]]?" x":""}" data-v="${v[0]}">${v[0]}<sub>${v.slice(1)}</sub></button>`)}</div></div>`; },
+      wire(s,S,body,ctl){ A.$$(".g8-var",body).forEach(b=>b.addEventListener("click",()=>{ const v=b.dataset.v; S.cancel[v]=S.cancel[v]?0:1; ctl.reopen(); A.$$(`.g8-var[data-v="${v}"]`,body).forEach(x=>x.classList.toggle("x",!!S.cancel[v])); })); },
+      check(s,S){ const chosen=Object.keys(S.cancel).filter(v=>S.cancel[v]), want=s.right(S); if(chosen.length>1||(chosen[0]||null)!==want) return {ok:false,msg:s.bad(S,chosen)}; return {ok:true,msg:s.good?s.good(S):null}; },
+      fill(s,S,body){ S.cancel={}; const w=s.right(S); if(w) S.cancel[w]=1; A.$$(".g8-var",body).forEach(x=>x.classList.toggle("x",!!S.cancel[x.dataset.v])); } },
+    unit:{ noCheck:false,
+      html(s,S,lv){ const ans=S.answer!=null?S0.nice(S.answer):"?"; return `<div class="controls"><b class="t7-line">${s.unkLabel(S)} = ${ans}</b>`+(lv==="hard"? `<input class="inp" data-sv="unit" placeholder="unit" style="width:100px" aria-label="unit">` : `<span class="sv-units">${s.options(S).map(u=>`<button type="button" class="btn ghost sm" data-sv-u="${esc(u)}">${u}</button>`).join("")}</span>`)+`</div>`; },
+      wire(s,S,body,ctl){ A.$$("[data-sv-u]",body).forEach(b=>b.addEventListener("click",()=>{ ctl.reopen(); S._u=b.dataset.svU; A.$$("[data-sv-u]",body).forEach(x=>{ x.classList.remove("ok","no"); x.setAttribute("aria-pressed",String(x===b)); }); ctl.check(); })); },
+      check(s,S,body,lv){ const u=lv==="hard"? S0.normU(body.querySelector('[data-sv="unit"]').value) : S._u; if(!u) return {prompt:lv==="hard"?"Type the unit.":"Choose the unit."}; const ok=S0.normU(u)===S0.normU(s.right(S));
+        const el=lv==="hard"? body.querySelector('[data-sv="unit"]') : body.querySelector(`[data-sv-u="${CSS.escape(S._u)}"]`); el&&A.markBox(el,ok); return ok? {ok:true} : {ok:false,msg:s.bad?s.bad(S,u):"Check the unit."}; },
+      fill(s,S,body,lv){ if(lv==="hard") body.querySelector('[data-sv="unit"]').value=s.right(S); else S._u=s.right(S); } } };
+  S0._types=TYPES;
+  next(); return g; };
+})();
+
+/* ============ games on the engine ============ */
+(function(){ const A=window.AS, S0=A&&A.SOLVE, G=A&&A.U8; if(!S0||!G||!G.idealProblem) return;
+/* ---------- ideal gas law, PV = nRT (replaces G.IdealGame; the old one stays as G.IdealGame._old) ---------- */
+const NM={P:"the pressure",V:"the volume",n:"the amount of gas",T:"the temperature"};
+const Rtxt=Pb=>Pb.pu==="atm"?"L·atm/(mol·K)":"L·kPa/(mol·K)";
+S0.GAMES.ideal={ key:"ideal",
+  how:lv=>"Solve PV = nRT in five steps. "+(lv==="hard"?"Hard: type every value and its unit, then type each value into the equation.":"Drag the values from the problem into the table.")+" Choose the value of R that matches the pressure unit, and make sure the units match R.",
+  make(lv){ const Pb=G.idealProblem(lv); const order=Object.keys(Pb.g).concat(["unk"]); let used=new Set();
+    /* tag each highlighted value with its key, so it can be dragged into its own box */
+    Pb.text=Pb.text.replace(/<v( k="unk")?>(.*?)<\/v>/g,(m,u,t)=>{ if(u){ used.add("unk"); return `<v k="unk">${t}</v>`; } const k=Object.keys(Pb.g).find(k=>!used.has(k)&&S0.q(Pb.g[k]).replace(/\s+/g," ").trim()===t.replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim()); if(!k) return t; used.add(k); return `<v k="${k}">${t}</v>`; });
+    return Pb; },
+  table:{rows:["P","V","n","T"].map(k=>({k,name:{P:"Pressure",V:"Volume",n:"Amount",T:"Temperature"}[k],sym:()=>`<i>${k}</i>`}))},
+  label:k=>NM[k]||k, unitList:"atm, kPa, L, mL, mol, g, K, °C",
+  givDone:()=>"✔ Now choose the value of R (Step 2).",
+  steps:[
+    {id:"R",type:"choose",title:"Choose R",tip:"The ideal gas constant must use the same pressure unit as the problem.",
+      options:()=>[{v:"0.08206",html:"R = 0.08206 L·atm/(mol·K)"},{v:"8.314",html:"R = 8.314 L·kPa/(mol·K)"}],
+      right:S=>S.Pb.pu==="atm"?"0.08206":"8.314", bad:S=>`The pressure in this problem is in ${S.Pb.pu}, so R must use ${S.Pb.pu}.`, good:()=>"✔ R matches the pressure unit. Now Step 3.",
+      setup:S=>`Look at the pressure unit in the problem: ${S.Pb.pu}.`},
+    {id:"u",type:"convert",title:"Make sure the units are correct",
+      list:S=>{ const Pb=S.Pb, L=[]; if(Pb.g.T&&Pb.g.T[1]==="°C"&&!(S.kT&&S.kT.T!=null)) L.push({k:"T",eq:`T = ${Pb.g.T[0]} °C + 273 =`,ans:[Pb.g.T[0]+273,Pb.g.T[0]+273.15],to:"K",abs:.6});
+        if(Pb.g.n&&Pb.g.n[1]==="g") L.push({k:"n",eq:`n = ${S0.q(Pb.g.n)} × <span class="cx-frac"><span>1 mol</span><span>${Pb.gas[1]} g</span></span> =`,ans:[Pb.g.n[0]/Pb.gas[1],Pb.g.n[0]/Math.round(Pb.gas[1])],to:"mol",rel:.02}); return L; },
+      none:S=>(S.kT&&S.kT.T!=null?"You already converted the temperature to kelvin in Step 1. ":"")+"The units already match R: volume in liters, amount in moles, temperature in kelvin.",
+      hint:()=>"Kelvin = °C + 273. To find moles, divide the grams by the molar mass.", good:()=>"✔ The units match R. Substitute and solve (Step 4).",
+      setup:S=>"Kelvin = °C + 273. Moles = grams divided by the molar mass from the periodic table."},
+    {id:"s",type:"solve",title:"Substitute and solve the equation",
+      eq:(S,box)=>`<span>${box("P")}${box("V")}</span><b class="cx-op">=</b><span>${box("n")}(${S.pick.R} ${Rtxt(S.Pb)})${box("T")}</span>`,
+      unkLabel:S=>S.Pb.unk,
+      wants:S=>{ const Pb=S.Pb, R=+S.pick.R, q=k=>{ const x=S.subs[k]!=null?S.subs[k]:S.qOf(k)&&S.qOf(k)[0]; return x; }, P=q("P"),V=q("V"),n=q("n"),T=q("T");
+        const mine={V:n*R*T/P,P:n*R*T/V,n:P*V/(R*T),T:P*V/(n*R)}[Pb.unk]; return [Pb.ans,mine]; },
+      early:S=>A.CALC&&A.CALC.earlyIdeal? A.CALC.earlyIdeal(S.Pb) : [],
+      hint:S=>`Divide both sides by everything multiplied by ${S.Pb.unk}. Check that R matches the pressure unit.`,
+      subHint:"Each box gets the value of the variable it replaces. Use the converted values from Step 3.",
+      setup:S=>({V:"V = nRT ÷ P",P:"P = nRT ÷ V",n:"n = PV ÷ RT",T:"T = PV ÷ nR"})[S.Pb.unk]},
+    {id:"unit",type:"unit",title:"Write the final answer with its unit",unkLabel:S=>S.Pb.unk,
+      options:S=>["L","atm","kPa","mol","K","g"], right:S=>S.Pb.ansU, bad:S=>`What does ${S.Pb.unk} measure? Use the unit that matches R.`,
+      setup:S=>`${S.Pb.unk} is ${NM[S.Pb.unk]}.`}],
+  finish:S=>`✔ ${S.Pb.unk} = ${S0.nice(S.Pb.ans)} ${S.Pb.ansU}.`};
+const OLD=G.IdealGame; G.IdealGame=function(host){ return S0.game(host,S0.GAMES.ideal); }; G.IdealGame._old=OLD;
+})();
+
+/* ---------- gas laws: Boyle, Charles, Gay-Lussac and the combined gas law (replaces G.GasLawGame; old one kept as ._old) ---------- */
+(function(){ const A=window.AS, S0=A&&A.SOLVE, G=A&&A.U8; if(!S0||!G||!G.gasProblem||!G.GasLawGame) return;
+const NAME={P:"pressure",V:"volume",T:"temperature"}, LAWV={boyle:["P","V"],charles:["V","T"],gay:["P","T"]};
+const LAWNM={boyle:"Boyle’s law",charles:"Charles’s law",gay:"Gay-Lussac’s law",combined:"the combined gas law"};
+const sb=n=>`<sub>${n}</sub>`, v_=(v,i)=>`<i>${v}</i>${sb(i)}`, fr=(a,b)=>`<span class="cx-frac"><span>${a}</span><span>${b}</span></span>`, lab=k=>`<span class="mth">${k[0]}${sb(k[1])}</span>`;
+const EQH={boyle:`<span>${v_("P",1)}${v_("V",1)}</span><b class="cx-op">=</b><span>${v_("P",2)}${v_("V",2)}</span>`,charles:`${fr(v_("V",1),v_("T",1))}<b class="cx-op">=</b>${fr(v_("V",2),v_("T",2))}`,
+  gay:`${fr(v_("P",1),v_("T",1))}<b class="cx-op">=</b>${fr(v_("P",2),v_("T",2))}`,combined:`${fr(v_("P",1)+v_("V",1),v_("T",1))}<b class="cx-op">=</b>${fr(v_("P",2)+v_("V",2),v_("T",2))}`};
+const LAWOF={T:"Boyle’s law: P<sub>1</sub>V<sub>1</sub> = P<sub>2</sub>V<sub>2</sub>",P:"Charles’s law: V<sub>1</sub>/T<sub>1</sub> = V<sub>2</sub>/T<sub>2</sub>",V:"Gay-Lussac’s law: P<sub>1</sub>/T<sub>1</sub> = P<sub>2</sub>/T<sub>2</sub>"};
+S0.gasDef=function(o={}){ const ONLY=o.only||null, VARS=ONLY?LAWV[ONLY]:["P","V","T"];
+  const conv=S=>S.conv, qv=(S,k)=>{ const x=S.subs[k]!=null?S.subs[k]:(S.qOf&&S.qOf(k)?S.qOf(k)[0]:null); return x; };
+  return { key:"gas", hostKey:"_gas", unitList:"kPa, atm, mmHg, L, mL, K, °C",
+    how:lv=> ONLY? `Solve each problem with ${LAWNM[ONLY]}, using the steps from the notes. Easy: drag the values from the problem into the table; the substitution is done for you. Medium: also drag each value into its place in the equation${ONLY==="boyle"?"":", and temperatures are often in degrees Celsius"}. Hard: type every value and unit, in the table and in the equation.`
+      : "Solve each problem with the combined gas law, using the steps from the notes. Easy: drag the values from the problem into the table; the variable held constant is named for you and the substitution is done for you. Medium: decide which variable is held constant and drag each value into its place in the equation. Hard: type every value and unit, in the table and in the equation.",
+    segs: ONLY? [] : [{label:"Law",key:"law",choices:[["any","Any"],["boyle","Boyle"],["charles","Charles"],["gay","Gay-Lussac"],["combined","Combined"]],value:o.law||"any"}],
+    make:(lv,op)=>G.gasProblem(lv, ONLY||(op.law&&op.law!=="any"?op.law:null)),
+    table:{rows:VARS.map(v=>({k:v,name:NAME[v][0].toUpperCase()+NAME[v].slice(1),sym:i=>`${v}${sb(i)}`})),cols:[["1","Initial (1)"],["2","Final (2)"]]},
+    cards:Pb=>Pb.g.stp? {P1:"101.3 kPa (STP)",T1:"273 K (STP)"} : {},
+    label:k=>lab(k), givTitle:"List the given variables and the unknown",
+    givBad:(k,want,r,S)=> want&&want!=="?"&&!(S.level==="hard"&&r&&r!=="?"&&Math.abs(r.v-want[0])<1e-6*Math.max(1,Math.abs(want[0])))? `Check ${lab(k)}: find the ${k[1]==="1"?"starting":"final"} ${NAME[k[0]]} in the problem.` : null,
+    givDone:()=>`✔ The given variables and the unknown are correct. Now check the ${ONLY==="boyle"?"pressure units":"temperatures"} (Step 2).`,
+    steps:()=>[
+      {id:"kel",type:"convert",title:ONLY==="boyle"?"If necessary, convert the pressures to the same unit":"If necessary, convert all temperatures to kelvin",
+        list:S=>{ const Pb=S.Pb, L=[]; ["T1","T2"].forEach(k=>{ const q=Pb.g[k]; if(q&&q[1]==="°C"&&!(S.kT&&S.kT[k]!=null)) L.push({k,eq:`${lab(k)} = ${q[0]} °C + 273 =`,ans:[q[0]+273,q[0]+273.15],to:"K",abs:.6}); });
+          if(Pb.g.P1&&Pb.g.P2&&Pb.g.P1[1]!==Pb.g.P2[1]){ const q=Pb.g.P1; L.push({k:"P1",eq:`${lab("P1")} = ${S0.q(q)} × (${q[1]==="atm"?"101.3 kPa ÷ 1 atm":"1 atm ÷ 101.3 kPa"}) =`,ans:[q[1]==="atm"?q[0]*101.3:q[0]/101.3,q[1]==="atm"?q[0]*101.325:q[0]/101.325],to:Pb.g.P2[1],rel:.006}); } return L; },
+        none:S=>{ const Pb=S.Pb, anyT=Pb.g.T1||Pb.g.T2; return (S.kT&&Object.keys(S.kT).length? "You already converted the temperatures to kelvin in Step 1, so this step is done." : !anyT? (ONLY==="boyle"?"Boyle’s law has no temperatures, so there is nothing to convert.":"No temperatures are given, so there is nothing to convert.") : "The temperatures are already in kelvin.")+(Pb.g.P1&&Pb.g.P2?" Both pressures use the same unit.":""); },
+        hint:S=>S.Pb.g.P1&&S.Pb.g.P2&&S.Pb.g.P1[1]!==S.Pb.g.P2[1]?"Add 273 to a Celsius temperature to get kelvin. 1 atm = 101.3 kPa.":"Add 273 to a Celsius temperature to get kelvin.",
+        good:()=>ONLY?"✔ The units are ready. Now write down the gas law (Step 3).":"✔ The units are ready. Now write down the combined gas law and cancel what is held constant (Step 3).",
+        setup:()=>"K = °C + 273. 1 atm = 101.3 kPa."},
+      ONLY? {id:"law",type:"choose",title:"Write down the gas law",tip:`Which gas law relates the ${VARS.map(v=>NAME[v]).join(" and ")} of a gas?`,
+          options:()=>["boyle","charles","gay"].map(l=>({v:l,html:`<span class="g8-eq">${EQH[l]}</span>`})), right:()=>ONLY,
+          bad:(S,l)=>`That is ${LAWNM[l]}. This problem changes the ${VARS.map(v=>NAME[v]).join(" and ")}, and ${NAME[S.Pb.cons]} is held constant.`,
+          good:()=>`✔ ${LAWNM[ONLY][0].toUpperCase()+LAWNM[ONLY].slice(1)}. Substitute the values and solve (Step 4).`, setup:S=>`The ${NAME[S.Pb.cons]} does not change in this problem.`}
+      : {id:"can",type:"cancel",title:"Write down the combined gas law, then cancel any variable held constant",
+          tip:(S,lv)=>`${lv==="easy"&&S.Pb.cons?`The ${NAME[S.Pb.cons]} is held constant. `:""}Click a variable to cancel it from both sides if it is held constant. If nothing is held constant, cancel nothing.`,
+          eq:(S,t)=>[1,2].map(i=>fr(t("P"+i)+t("V"+i),t("T"+i))).join('<b class="cx-op">=</b>'), right:S=>S.Pb.cons||null,
+          bad:(S,ch)=>{ const want=S.Pb.cons; return ch.length>1? "Only one variable can be held constant in these problems." : want? (ch.length? `The ${NAME[ch[0]]} is not held constant: the problem gives two different values for it.` : "One variable is held constant in this problem. Which one does the problem say stays the same (or is not given)?") : "Nothing is held constant here: the problem gives starting and final values for all three variables, so cancel nothing."; },
+          good:S=>`✔ ${S.Pb.cons?`${NAME[S.Pb.cons][0].toUpperCase()+NAME[S.Pb.cons].slice(1)} cancels, leaving ${LAWOF[S.Pb.cons]}`:"Nothing cancels: use the combined gas law"}. Substitute and solve (Step 4).`,
+          setup:S=>"A variable is held constant when the problem says it stays the same, or gives no value for it."},
+      {id:"sol",type:"solve",title:"Substitute and solve for the unknown",medDrag:true,subUnits:true,
+        symOf:k=>lab(k),
+        eq:(S,box)=>{ const c=S.Pb.cons, side=i=>{ const top=["P","V"].filter(v=>v!==c).map(v=>box(v+i)).join(""), bot=c!=="T"? box("T"+i) : ""; return bot? fr(top,bot) : `<span>${top}</span>`; }; return side(1)+'<b class="cx-op">=</b>'+side(2); },
+        unkLabel:S=>lab(S.Pb.unk),
+        subAlt:(S,k)=>{ const q=S.Pb.g[k]; return q&&q[1]==="°C"? [q[0]+273,q[0]+273.15] : []; },
+        wants:S=>{ const Pb=S.Pb, c=Pb.cons, sv=k=>(c&&k[0]===c)||k===Pb.unk?1:qv(S,k), L=sv("P1")*sv("V1")/sv("T1"), u=Pb.unk;
+          const mine= u==="T2"? sv("P2")*sv("V2")/L : u==="P2"? L*sv("T2")/sv("V2") : L*sv("T2")/sv("P2"); return [Pb.ans,Pb.ans2,mine]; },
+        early:S=>A.CALC&&A.CALC.earlyGas? A.CALC.earlyGas(S.Pb) : [],
+        hint:S=>`That value of ${lab(S.Pb.unk)} does not make the two sides of the equation equal. ${S.Pb.cons==="T"?`Divide both sides by everything multiplied by ${lab(S.Pb.unk)}.`:`Cross multiply, then divide both sides by everything multiplied by ${lab(S.Pb.unk)}.`}`,
+        subHint:"Each box gets the value of the variable it replaces: the initial values on the left side and the final values on the right. Use the kelvin temperatures and matching pressure units from Step 2.",
+        setup:S=>{ const u=S.Pb.unk, c=S.Pb.cons; return `Solve for ${lab(u)} first: `+({V2:c==="T"?"V₂ = P₁V₁ ÷ P₂":c==="P"?"V₂ = V₁T₂ ÷ T₁":"V₂ = P₁V₁T₂ ÷ (T₁P₂)",P2:c==="T"?"P₂ = P₁V₁ ÷ V₂":c==="V"?"P₂ = P₁T₂ ÷ T₁":"P₂ = P₁V₁T₂ ÷ (T₁V₂)",T2:c==="P"?"T₂ = V₂T₁ ÷ V₁":c==="V"?"T₂ = P₂T₁ ÷ P₁":"T₂ = P₂V₂T₁ ÷ (P₁V₁)"}[u]||"")+"."; }},
+      {id:"unit",type:"unit",title:"Write the final answer with units",unkLabel:S=>lab(S.Pb.unk),options:()=>["kPa","atm","mmHg","L","mL","K","°C"],right:S=>S.Pb.ansU,
+        bad:S=>S.Pb.unk[0]==="T"?"Gas law temperatures are always in kelvin.":S.Pb.unk[0]==="P"?"The new pressure has the same unit as the other pressure in the problem.":"The new volume has the same unit as the starting volume.",
+        setup:S=>S.Pb.unk[0]==="T"?"Kelvin.":`The same unit as ${lab(S.Pb.unk[0]+"1")}.`}],
+    finish:S=>{ const Pb=S.Pb, u=Pb.unk[0]; const dir= u==="V"? (Pb.ans>(Pb.g.V1||[0])[0]?"The volume increased.":"The volume decreased.") : u==="P"? (Pb.ans>((Pb.g.P1||[0])[1]===Pb.ansU?Pb.g.P1[0]:0)?"The pressure increased.":"The pressure decreased.") : (Pb.ans>((Pb.g.T1||[0])[1]==="K"?Pb.g.T1[0]:(Pb.g.T1||[0])[0]+273)?"The temperature increased.":"The temperature decreased.");
+      return `✔ ${lab(Pb.unk)} = ${S0.nice(Pb.ans)} ${Pb.ansU}. ${dir}`; } }; };
+const OLD=G.GasLawGame; G.GasLawGame=function(host,o={}){ return S0.game(host,Object.assign(S0.gasDef(o),{level:o.mode||"easy"})); }; G.GasLawGame._old=OLD;
+})();
+
 /* ==== DEC9 END ==== */
