@@ -17871,7 +17871,7 @@ E.ShiftGame=function(host){ const g=A.Game(host,{how:"Read the equation and the 
     if(S[0]==="heat"||S[0]==="cool"){ txt=`The temperature is ${S[0]==="heat"?"raised":"lowered"}.`; shift=(R.heat==="r")===(S[0]==="heat")?"right":"left"; }
     if(S[0]==="pUp"||S[0]==="pDown"){ txt=`The pressure is ${S[0]==="pUp"?"increased":"decreased"}.`; const a=gas("r"), b=gas("p"); shift=a===b?"none":((S[0]==="pUp")===(b<a))?"right":"left"; }
     if(S[0]==="cat"){ txt="A catalyst is added."; shift="none"; }
-    const cand=mob.filter(x=>!(S[1]&&x===S[1])), Y=cand[Math.floor(Math.random()*cand.length)];
+    const cand=mob.filter(x=>!(S[1]&&x===S[1])); if(!cand.length) return make(); const Y=cand[Math.floor(Math.random()*cand.length)];
     const eff=shift==="none"?"same":((shift==="right")===(Y[3]==="p"))?"up":"down";
     C={shift,eff}; const side=t=>t.map(x=>`${x[0]}(${x[1]})`).join(" + ");
     g.stage.innerHTML=`<p style="font-size:19px;text-align:center"><b>${side(R.r)}${R.heat==="r"?" + heat":""} ⇌ ${side(R.p)}${R.heat==="p"?" + heat":""}</b></p><p class="k60-q" style="text-align:center">${txt}</p>
@@ -33320,13 +33320,15 @@ S0.game=function(host,def){
   g.seg("Level",LV,level,v=>{ level=v; if(howEl&&typeof def.how==="function") howEl.innerHTML=def.how(level); next(); });
   const segs=(def.segs||[]).map(sg=>Object.assign({},sg)); segs.forEach(sg=>g.seg(sg.label,sg.choices,sg.value,v=>{ sg.value=v; next(); }));
   g.button("New problem",()=>next(),"ghost");
-  const GIV={id:"giv",type:"givens",title:def.givTitle||"Write down the given information"}, DS=(typeof def.steps==="function"?def.steps():def.steps).slice();
-  const STEPS=def.givAt? DS.slice(0,def.givAt).concat([GIV],DS.slice(def.givAt)) : [GIV].concat(DS);  /* def.givAt: steps that come before the givens table (heat: pick the equation first) */
+  const GIV={id:"giv",type:"givens",title:def.givTitle||"Write down the given information"};
+  const build=(Pb,lv)=>{ const DS=(def.stepsFor? def.stepsFor(Pb,lv) : typeof def.steps==="function"? def.steps() : def.steps).slice(), at=typeof def.givAt==="function"? def.givAt(Pb,lv) : def.givAt;
+    return at? DS.slice(0,at).concat([GIV],DS.slice(at)) : [GIV].concat(DS); };
+  let STEPS=def.stepsFor? [GIV] : build();  /* def.stepsFor(Pb, level): steps that depend on the problem (Graham: a molar-mass step on Hard) */  /* def.givAt: steps that come before the givens table (heat: pick the equation first) */
   let S=null, dd=null;
   const $=sel=>g.stage.querySelector(sel), stepEl=id=>$(`.sv-step[data-id="${id}"]`);
   const idx=id=>STEPS.findIndex(s=>s.id===id);
   function next(){ g.fresh(); g.msg(""); const opts={}; segs.forEach(sg=>opts[sg.key||sg.label]=sg.value);
-    const Pb=def.make(level,opts); S={Pb,level,vals:{},pick:{},conv:{},subs:{},done:{},miss:{},helped:false}; host._sv={S:()=>S,def,show:id=>showMe(id),check:id=>check(id)}; host[def.hostKey||"_ig"]={P:()=>Pb};
+    const Pb=def.make(level,opts); if(def.stepsFor) STEPS=build(Pb,level); S={Pb,level,vals:{},pick:{},conv:{},subs:{},done:{},miss:{},helped:false}; host._sv={S:()=>S,def,steps:()=>STEPS,show:id=>showMe(id),check:id=>check(id)}; host[def.hostKey||"_ig"]={P:()=>Pb};
     S.gtxt={}; String(Pb.text).replace(/<v k="(\w+)">(.*?)<\/v>/g,(m0,k,t)=>{ S.gtxt[k]=t.replace(/<(?!\/?su[bp])[^>]+>/g,"").trim(); return m0; });  /* how each value reads in the problem (50.0 mL keeps its zero) */
     const ctx=def.ctx? def.ctx(Pb) : "";  /* question wording lives in the problem makers (c9w_context.js wraps them), so no extra line by default */
     const text=Pb.text.replace(/<v k="(\w+)">(.*?)<\/v>/g,(_,k,t)=>`<span class="t7-val" data-k="${k}">${t}</span>`);
@@ -33406,7 +33408,7 @@ S0.game=function(host,def){
     solve:{
       html(s,S,lv){ const qOf=k=>S.conv[k]||S.vals[k]; S.qOf=qOf; S.qTxt=k=>{ const q=qOf(k); return !S.conv[k]&&!(S.kT&&S.kT[k]!=null)&&S.gtxt&&S.gtxt[k]&&Math.abs(parseFloat(S.gtxt[k].replace(/,/g,""))-q[0])<1e-9? S.gtxt[k] : `${S0.show(q[0])} ${q[1]}`; }; const drag=lv==="med"&&s.medDrag; S._slots=[];
         const box=k=>{ const q=qOf(k); if(!q) return s.symOf?s.symOf(k):`<i>${k}</i>`; S._slots.push(k);
-          if(lv==="hard") return `(<input class="inp g8-sb" data-sv="sb-${k}" inputmode="decimal" aria-label="${k} value" placeholder="${k}">${s.subUnits?` <input class="inp g8-su" data-sv="su-${k}" placeholder="unit" aria-label="${k} unit">`:` ${q[1]}`})`;
+          if(lv==="hard") return `(<input class="inp g8-sb" data-sv="sb-${k}" inputmode="decimal" aria-label="${k} value" placeholder="${s.phOf?s.phOf(S,k):k}">${s.subUnits?` <input class="inp g8-su" data-sv="su-${k}" placeholder="unit" style="width:76px;flex:none" aria-label="${k} unit">`:` ${q[1]}`})`;
           return drag? `<span class="g8-slot g8-ss" data-t="${k}"></span>` : `(${S.qTxt(k)})`; };
         return (lv==="hard"?`<p class="muted g8-tip">Type each value${s.subUnits?" and its unit":""} into its place in the equation. Then solve.</p>`:drag?`<p class="muted g8-tip">${s.dragTip||"Drag each value (use your converted values from the step before) into its place in the equation. Then solve."}</p>`:"")+(drag?`<div class="dd-pool sv-pool"></div>`:"")+`<div class="g8-subst mth"><div class="g8-eq">${s.eq(S,box)}</div></div><div class="controls"><b class="t7-line">${s.unkLabel(S)} =</b><input class="inp" data-sv="ans" inputmode="decimal" style="width:150px" aria-label="answer">${s.unitShown?`<b>${s.unitShown(S)}</b>`:""}</div>`; },
       wire(s,S,body,ctl){ if(!(S.level==="med"&&s.medDrag)) { S._ds=null; return; } const ks=[...new Set(S._slots)];
@@ -33675,6 +33677,137 @@ S0.avoDef=function(){
         bad:S=>S.Pb.unk[0]==="V"?"The new volume has the same unit as the starting volume.":"Amounts of gas are measured in moles.", setup:S=>S.Pb.unk[0]==="V"?"Liters, like V₁.":"Moles, like n₁."}],
     finish:S=>`✔ ${lab(S.Pb.unk)} = ${(+S.Pb.ans.toPrecision(3))} ${S.Pb.ansU}. ${S.Pb.unk==="V2"?"More gas particles → a larger volume.":"A smaller volume → fewer moles of gas."}` }; };
 const OLD=G.AvogadroGame; G.AvogadroGame=function(host){ return S0.game(host,S0.avoDef()); }; G.AvogadroGame._old=OLD;
+})();
+
+/* ---------- Dalton's law: partial pressure from moles (replaces G.DaltonGame) and adding partial pressures (replaces G.DaltonSum).
+   The problems and wording are the old games' (A.CTX.mix gives each mixture its setting). Old versions stay as ._old. ---------- */
+(function(){ const A=window.AS, S0=A&&A.SOLVE, G=A&&A.U8; if(!S0||!G||!G.DaltonGame||!G.DaltonSum) return;
+const GS=[["O<sub>2</sub>","oxygen"],["N<sub>2</sub>","nitrogen"],["H<sub>2</sub>","hydrogen"],["He","helium"],["Ar","argon"],["CO<sub>2</sub>","carbon dioxide"]];
+const fr=(a,b)=>`<span class="cx-frac"><span>${a}</span><span>${b}</span></span>`, mix=p=>A.CTX&&A.CTX.mix? A.CTX.mix(p.map(x=>x[0])) : "A container holds";
+const andList=a=>a.length<3? a.join(" and ") : a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+const PU=["kPa","atm","mmHg"];
+/* 1. partial pressure = mole fraction × total pressure */
+S0.daltonDef=function(){
+  return { key:"dalton", hostKey:"_dg", unitList:"mol, kPa, atm, mmHg",
+    how:lv=>"Find the partial pressure of one gas with the steps from the notes. "+(lv==="easy"?"Easy: drag the values from the problem into the table; the substitution is done for you.":lv==="med"?"Medium: also drag each value into its place in the equation.":"Hard: type each value and its unit."),
+    make(){ const pick=A.shuffle(GS.slice()).slice(0,A.pick([2,3])), mol=pick.map(()=>A.pick([.5,1,1.5,2,2.5,3,4])), Pt=A.pick([[101.3,"kPa"],[1.00,"atm"],[2.50,"atm"],[150.,"kPa"],[760,"mmHg"]]), i=A.rand(0,pick.length-1), tot=mol.reduce((a,b)=>a+b,0);
+      const ptS=Pt[0]===1?"1.00":String(Pt[0]), A_=pick[i][0]; let xi=0;
+      const text=`${mix(pick)} ${andList(pick.map((x,k)=>`<v k="${k===i?"nA":"x"+(xi++)}">${mol[k]} mol</v> of ${x[1]} (${x[0]})`))} at a total pressure of <v k="PT">${ptS} ${Pt[1]}</v>. What is the <v k="unk">partial pressure of the ${pick[i][1]}</v>?`;
+      return {text,pick,mol,Pt,i,tot,A_,g:{nA:[mol[i],"mol"],PT:[Pt[0],Pt[1]]},unk:"PA",ans:mol[i]/tot*Pt[0],ansU:Pt[1],ptS}; },
+    table:{rows:S=>[{k:"nA",name:`Moles of ${S.Pb.A_}`,sym:()=>`n<sub>${S.Pb.A_}</sub>`},{k:"PT",name:"Total pressure",sym:()=>"P<sub>T</sub>"},{k:"PA",name:`Partial pressure of ${S.Pb.A_}`,sym:()=>`P<sub>${S.Pb.A_}</sub>`}]},
+    label:k=>({nA:"the moles of this gas",PT:"the total pressure",PA:"the partial pressure"})[k]||k, givTitle:"List the variables and the unknown",
+    givBad:(k,want,r,S)=> k==="nA"? `Find the moles of ${S.Pb.pick[S.Pb.i][1]} in the problem.` : k==="PT"? "Find the total pressure in the problem." : "The partial pressure is the unknown. It goes in as ?.",
+    givDone:()=>"✔ Your list is right. Now find the total moles (Step 2).",
+    steps:[
+      {id:"nT",type:"convert",title:"Find the total moles of gas",list:S=>[{k:"nT",eq:`n<sub>T</sub> = ${S.Pb.mol.map(m=>`${m} mol`).join(" + ")} =`,ans:[S.Pb.tot],to:"mol",rel:1e-6,abs:1e-6}],
+        hint:()=>"Add the moles of every gas in the container to find n<sub>T</sub>.", good:()=>"✔ Now write the equation (Step 3).", setup:()=>"n<sub>T</sub> is the sum of the moles of all the gases."},
+      {id:"eq",type:"choose",title:"Write down the equation",tip:"Which equation gives the partial pressure of one gas in a mixture?",
+        options:S=>{ const a=S.Pb.A_; if(!S.Pb.eqo) S.Pb.eqo=A.shuffle(["ok","inv","mul"]); return S.Pb.eqo.map(v=>({v,html:'<span class="mth">'+{ok:`P<sub>${a}</sub> = ${fr(`n<sub>${a}</sub>`,"n<sub>T</sub>")}(P<sub>T</sub>)`,inv:`P<sub>${a}</sub> = ${fr("n<sub>T</sub>",`n<sub>${a}</sub>`)}(P<sub>T</sub>)`,mul:`P<sub>${a}</sub> = (n<sub>${a}</sub>)(n<sub>T</sub>)(P<sub>T</sub>)`}[v]+'</span>'})); },
+        right:()=>"ok", bad:(S,v)=> v==="inv"? `The fraction of the particles that are ${S.Pb.A_} is the moles of ${S.Pb.A_} divided by the total moles, so n<sub>T</sub> goes on the bottom.` : "The mole fraction is a fraction: divide the moles of this gas by the total moles. Do not multiply them.",
+        good:()=>"✔ The mole fraction of a gas times the total pressure gives its partial pressure. Substitute and solve (Step 4).", setup:()=>"Partial pressure = (moles of this gas ÷ total moles) × total pressure."},
+      {id:"sol",type:"solve",title:"Substitute and solve",medDrag:true,subUnits:true,dragTip:"Drag each value from your list into its place in the equation. Then solve.",
+        phOf:(S,k)=>({nA:"n "+S.Pb.A_.replace(/<[^>]+>/g,""),nT:"n total",PT:"P total"})[k]||k,
+        eq:(S,box)=>`<span>P<sub>${S.Pb.A_}</sub></span><b class="cx-op">=</b>${fr(box("nA"),box("nT"))}<span style="white-space:nowrap">${box("PT")}</span>`,
+        unkLabel:S=>`P<sub>${S.Pb.A_}</sub>`,
+        wants:S=>{ const v=k=>S.subs[k]!=null?S.subs[k]:S.qOf(k)[0]; return [S.Pb.ans,v("nA")/v("nT")*v("PT")]; },
+        early:S=>A.CALC&&A.CALC.earlyChain? A.CALC.earlyChain(S.Pb.mol[S.Pb.i],[S.Pb.Pt[0]],[S.Pb.tot]).concat(A.CALC.paths([()=>S.Pb.mol[S.Pb.i]/S.Pb.tot,v=>v[0]*S.Pb.Pt[0]])) : [],
+        hint:S=>`Divide ${S.Pb.mol[S.Pb.i]} by ${S.Pb.tot}, then multiply by ${S.Pb.ptS}.`,
+        subHint:"The top of the fraction is the moles of this gas, the bottom is the total moles, and you multiply by the total pressure.",
+        setup:S=>`P<sub>${S.Pb.A_}</sub> = (${S.Pb.mol[S.Pb.i]} ÷ ${S.Pb.tot}) × ${S.Pb.ptS} ${S.Pb.Pt[1]}`},
+      {id:"unit",type:"unit",title:"Write the final answer with units",unkLabel:S=>`P<sub>${S.Pb.A_}</sub>`,options:()=>["kPa","atm","mmHg","mol"],right:S=>S.Pb.Pt[1],
+        bad:()=>"A partial pressure has the same unit as the total pressure.",setup:S=>`The same unit as the total pressure: ${S.Pb.Pt[1]}.`}],
+    finish:S=>{ const P=S.Pb; return `✔ The partial pressure of the ${P.pick[P.i][1]} is ${P.ans.toPrecision(3)} ${P.Pt[1]}. It is ${P.mol[P.i]} out of every ${P.tot} mol of gas, so it supplies that fraction of the total pressure.`; } }; };
+/* 2. total pressure = the sum of the partial pressures */
+S0.daltonSumDef=function(){
+  return { key:"daltonSum", hostKey:"_ds", unitList:"kPa, atm, mmHg",
+    how:lv=>"Use Dalton’s law to find a total pressure or a missing partial pressure. "+(lv==="easy"?"Easy: drag the values from the problem into the table; the substitution is done for you.":lv==="med"?"Medium: also drag each value into its place in the equation.":"Hard: type each value and its unit."),
+    make(){ const n=A.pick([2,3]), pick=A.shuffle(GS.slice()).slice(0,n), u=A.pick(PU), gen=()=>u==="atm"? +(0.10+Math.random()*1.4).toFixed(2) : u==="kPa"? +(5+Math.random()*90).toFixed(1) : Math.round(20+Math.random()*500);
+      const P=pick.map(gen), dp=u==="atm"?2:u==="kPa"?1:0, tot=+P.reduce((a,b)=>a+b,0).toFixed(dp), type=A.pick(["total","part"]), m=A.rand(0,n-1);
+      const text= type==="total"? `${mix(pick)} a mixture of ${andList(pick.map((x,k)=>`${x[1]} at <v k="p${k}">${P[k]} ${u}</v>`))}. What is the <v k="unk">total pressure</v> of the mixture?`
+        : `${mix(pick)} a mixture of ${andList(pick.map(x=>x[1]))} with a total pressure of <v k="PT">${tot} ${u}</v>. ${pick.map((x,k)=>k===m?"":`The partial pressure of the ${x[1]} is <v k="p${k}">${P[k]} ${u}</v>.`).join(" ").replace(/\s+/g," ").trim()} What is the <v k="unk">partial pressure of the ${pick[m][1]}</v>?`;
+      const g={}; if(type==="part") g.PT=[tot,u]; P.forEach((p,k)=>{ if(!(type==="part"&&k===m)) g["p"+k]=[p,u]; });
+      const ans=type==="total"? tot : +(tot-P.reduce((a,p,k)=>k===m?a:a+p,0)).toFixed(dp);
+      return {text,pick,P,u,dp,tot,type,m,g,unk:type==="total"?"PT":"p"+m,ans,ansU:u}; },
+    table:{rows:S=>[{k:"PT",name:"Total pressure",sym:()=>"P<sub>T</sub>"}].concat(S.Pb.pick.map((x,k)=>({k:"p"+k,name:`Partial pressure of ${x[1]}`,sym:()=>`P<sub>${x[0]}</sub>`})))},
+    label:k=>k==="PT"?"the total pressure":"this partial pressure", givTitle:"List the pressures and the unknown",
+    givBad:(k,want)=> want==="?"? "The unknown goes in as ?." : k==="PT"? "Find the total pressure in the problem." : "Each partial pressure goes in the row for its own gas.",
+    givDone:()=>"✔ Your list is right. Now write down Dalton’s law (Step 2).",
+    steps:[
+      {id:"eq",type:"choose",title:"Write down Dalton’s law",tip:"Which equation relates the total pressure of a mixture to the pressures of the gases in it?",
+        options:S=>{ const ps=S.Pb.pick.map(x=>`P<sub>${x[0]}</sub>`); if(!S.Pb.eqo) S.Pb.eqo=A.shuffle(["sum","prod","avg"]); return S.Pb.eqo.map(v=>({v,html:'<span class="mth">'+{sum:`P<sub>T</sub> = ${ps.join(" + ")}`,prod:`P<sub>T</sub> = ${ps.map(p=>`(${p})`).join("")}`,avg:`P<sub>T</sub> = ${fr(ps.join(" + "),String(ps.length))}`}[v]+'</span>'})); },
+        right:()=>"sum", bad:(S,v)=> v==="prod"? "Each gas adds its own pressure: add the partial pressures, do not multiply them." : "The total pressure is the sum of the partial pressures, not their average.",
+        good:S=>S.Pb.type==="total"? "✔ Dalton’s law. Substitute and add (Step 3)." : "✔ Dalton’s law. Substitute, then subtract the known partial pressures from the total (Step 3).", setup:()=>"Dalton’s law: the total pressure is the sum of the partial pressures."},
+      {id:"sol",type:"solve",title:"Substitute and solve",medDrag:true,subUnits:true,dragTip:"Drag each value from your list into its place in the equation. Then solve.",
+        symOf:k=>k==="PT"?"P<sub>T</sub>":"", phOf:(S,k)=>k==="PT"?"P total":"P "+S.Pb.pick[+k.slice(1)][0].replace(/<[^>]+>/g,""),
+        eq:(S,box)=>{ const P=S.Pb, sym=k=>k==="PT"?"P<sub>T</sub>":`P<sub>${P.pick[+k.slice(1)][0]}</sub>`, b=k=>k===P.unk?`<i>${sym(k)}</i>`:box(k); return `<span>${b("PT")}</span><b class="cx-op">=</b><span>${P.pick.map((x,k)=>b("p"+k)).join(" + ")}</span>`; },
+        unkLabel:S=>S.Pb.unk==="PT"?"P<sub>T</sub>":`P<sub>${S.Pb.pick[S.Pb.m][0]}</sub>`,
+        wants:S=>[S.Pb.ans], tol:.01,
+        hint:S=>S.Pb.type==="total"?"Add every partial pressure.":"Subtract each known partial pressure from the total pressure.",
+        subHint:"The total pressure goes on the left side. Each partial pressure goes in the box for its own gas.",
+        setup:S=>S.Pb.type==="total"? `P<sub>T</sub> = ${S.Pb.P.map(p=>`${p} ${S.Pb.u}`).join(" + ")}` : `P<sub>${S.Pb.pick[S.Pb.m][0]}</sub> = ${S.Pb.tot} ${S.Pb.u} − ${S.Pb.P.filter((_,k)=>k!==S.Pb.m).map(p=>`${p} ${S.Pb.u}`).join(" − ")}`},
+      {id:"unit",type:"unit",title:"Write the final answer with units",unkLabel:S=>S.Pb.unk==="PT"?"P<sub>T</sub>":`P<sub>${S.Pb.pick[S.Pb.m][0]}</sub>`,options:()=>["kPa","atm","mmHg","mol","L"],right:S=>S.Pb.u,
+        bad:()=>"The answer has the same pressure unit as the values in the problem.",setup:S=>`The same unit as the other pressures: ${S.Pb.u}.`}],
+    finish:S=>{ const P=S.Pb; return `✔ ${P.type==="total"?"The total pressure":"The partial pressure of the "+P.pick[P.m][1]} is ${P.ans} ${P.u}.`; } }; };
+const OLD1=G.DaltonGame; G.DaltonGame=function(host){ return S0.game(host,S0.daltonDef()); }; G.DaltonGame._old=OLD1;
+const OLD2=G.DaltonSum; G.DaltonSum=function(host){ return S0.game(host,S0.daltonSumDef()); }; G.DaltonSum._old=OLD2;
+})();
+
+/* ---------- Graham's law (replaces G.GrahamGame; the old one stays as ._old). Wording as on the live site (p17).
+   The student chooses which gas is gas 1 and keeps that choice; Hard leaves out the molar masses, which are found first. ---------- */
+(function(){ const A=window.AS, S0=A&&A.SOLVE, G=A&&A.U8; if(!S0||!G||!G.GrahamGame||!G.GASES) return;
+const FR=(a,b)=>`<span class="cx-frac"><span>${a}</span><span>${b}</span></span>`, ROOT=x=>`<span class="wrt">√<span>${x}</span></span>`, m2=v=>v.toFixed(2), f3=v=>(+v).toPrecision(3);
+const rate=f=>`rate<sub>${f}</sub>`;
+S0.grahamDef=function(){
+  return { key:"graham", hostKey:"_gg", unitList:"g/mol, mol/s",
+    how:lv=>"Solve each problem with the steps from the notes. "+(lv==="easy"?"Easy: drag the values from the problem into the table; the substitution is done for you.":lv==="med"?"Medium: also drag each value into its place in Graham’s law.":"Hard: the molar masses are not given, so first calculate each one from the periodic table, then type each value and its unit.")+" Either gas can be gas 1, as long as you keep the same choice through the whole problem.",
+    make(lv){ const K=Object.keys(G.GASES); let a,b; do{ a=A.pick(K); b=A.pick(K); } while(a===b||Math.abs(G.GASES[a].M-G.GASES[b].M)<3);
+      const ga=G.GASES[a], gb=G.GASES[b], type=Math.random()<.5?"ratio":"rate", Ra=+(0.0100+Math.random()*0.0400).toFixed(4), lc=s=>s.toLowerCase();
+      let text= type==="ratio"? `Two identical tanks each have the same tiny hole. One holds ${lc(ga.n)} (${ga.f}, <v k="Ma">${m2(ga.M)} g/mol</v>), and the other holds ${lc(gb.n)} (${gb.f}, <v k="Mb">${m2(gb.M)} g/mol</v>) at the same temperature. How many times as fast as ${lc(gb.n)} does ${lc(ga.n)} effuse?`
+        : `A tank has a tiny hole in it. When the tank is filled with ${lc(ga.n)} (${ga.f}, <v k="Ma">${m2(ga.M)} g/mol</v>), the gas effuses at <v k="Ra">${Ra} mol/s</v>. The tank is then emptied and filled with ${lc(gb.n)} at the same temperature and pressure. What is the <v k="unk">rate of effusion of ${lc(gb.n)}</v> (${gb.f}, <v k="Mb">${m2(gb.M)} g/mol</v>)?`;
+      if(lv==="hard") text=text.replace(/, <v k="M[ab]">[^<]*<\/v>/g,"");
+      const g={Ma:[+m2(ga.M),"g/mol"],Mb:[+m2(gb.M),"g/mol"]}; if(type==="rate") g.Ra=[Ra,"mol/s"];
+      const want=type==="ratio"? Math.sqrt(gb.M/ga.M) : Ra*Math.sqrt(ga.M/gb.M);
+      return {text,a,b,ga,gb,type,Ra,g,unk:type==="rate"?"Rb":"X",ans:want,ansU:type==="rate"?"mol/s":""}; },
+    givAt:(Pb,lv)=>lv==="hard"?1:0,
+    want:(k,S)=>{ const Pb=S.Pb; if(k===Pb.unk) return "?"; if(S.level==="hard"&&(k==="Ma"||k==="Mb")&&S.conv[k]) return [S.conv[k][0],"g/mol"]; return Pb.g[k]||null; },
+    table:{rows:S=>{ const P=S.Pb, r=[{k:"Ma",name:`Molar mass of ${P.ga.f}`,sym:()=>`M<sub>${P.ga.f}</sub>`},{k:"Mb",name:`Molar mass of ${P.gb.f}`,sym:()=>`M<sub>${P.gb.f}</sub>`}];
+      return P.type==="rate"? r.concat([{k:"Ra",name:`Rate of ${P.ga.f}`,sym:()=>rate(P.ga.f)},{k:"Rb",name:`Rate of ${P.gb.f}`,sym:()=>rate(P.gb.f)}]) : r.concat([{k:"X",name:`How many times as fast`,sym:()=>FR(rate(P.ga.f),rate(P.gb.f))}]); }},
+    label:k=>({Ma:"the first molar mass",Mb:"the second molar mass",Ra:"the given rate",Rb:"the unknown rate",X:"the unknown"})[k]||k, givTitle:"List the given variables and the unknown",
+    givBad:(k,want,r,S)=> want==="?"? "This is what the question asks for, so it goes in as ?." : k==="Ra"? `Put the given rate with the gas it belongs to (${S.Pb.ga.f}).` : S.level==="hard"? `Use the molar mass you calculated in Step 1 for ${(k==="Ma"?S.Pb.ga:S.Pb.gb).f}, with its unit.` : `Find the molar mass of ${(k==="Ma"?S.Pb.ga:S.Pb.gb).f} in the problem.`,
+    givDone:()=>"✔ Your list is right. Now choose gas 1 and gas 2.",
+    stepsFor(Pb,lv){ const ga=Pb.ga, gb=Pb.gb, g1=S=>S.pick.g1||"a", G1=S=>g1(S)==="a"?ga:gb, G2=S=>g1(S)==="a"?gb:ga, k1=S=>"M"+g1(S), k2=S=>g1(S)==="a"?"Mb":"Ma";
+      const L=[];
+      if(lv==="hard") L.push({id:"mm",type:"convert",title:"Calculate the molar mass of each gas",
+        list:()=>[[ga,"Ma"],[gb,"Mb"]].map(([x,k])=>({k,lab:`Molar mass of ${x.f}`,eq:"M =",ans:[x.M,Math.round(x.M)],to:"g/mol",rel:.006})),
+        hint:()=>"Add the atomic masses of every atom in the formula: for example, NH₃ = 14.01 + 3(1.01) = 17.04 g/mol. You may round each atomic mass to a whole number.",
+        good:()=>"✔ Both molar masses are correct. Now list the given variables (Step 2).", setup:()=>"Molar mass = the sum of the atomic masses from the periodic table."});
+      L.push({id:"g1",type:"choose",title:"Choose gas 1 and gas 2",tip:"Either gas can be gas 1. Keep the same choice for the rest of the problem.",
+        options:()=>[["a",ga,gb],["b",gb,ga]].map(([v,x,y])=>({v,html:`Gas 1 = ${x.f}, gas 2 = ${y.f}`})), right:S=>S._try==="b"?"b":"a",
+        good:S=>`✔ Gas 1 is ${G1(S).f} and gas 2 is ${G2(S).f}. Keep this choice for the rest of the problem.`});
+      L.push({id:"law",type:"choose",title:"Write down Graham’s law",tip:"Which equation is Graham’s law?",
+        options:S=>{ if(!S.Pb.lawo) S.Pb.lawo=A.shuffle(["ok","inv","nort"]); return S.Pb.lawo.map(v=>({v,html:'<span class="mth">'+{ok:`${FR("rate<sub>1</sub>","rate<sub>2</sub>")} = ${ROOT(FR("M<sub>2</sub>","M<sub>1</sub>"))}`,inv:`${FR("rate<sub>1</sub>","rate<sub>2</sub>")} = ${ROOT(FR("M<sub>1</sub>","M<sub>2</sub>"))}`,nort:`${FR("rate<sub>1</sub>","rate<sub>2</sub>")} = ${FR("M<sub>2</sub>","M<sub>1</sub>")}`}[v]+'</span>'})); },
+        right:()=>"ok", bad:(S,v)=> v==="inv"? "Graham’s law is an inverse relationship: the gas with the smaller molar mass effuses faster. So the molar mass of gas 2 goes on top." : "The rate is inversely proportional to the square root of the molar mass, not to the molar mass itself.",
+        good:()=>"✔ That is Graham’s law. Substitute and solve.", setup:()=>"rate₁ ÷ rate₂ = √(M₂ ÷ M₁): the lighter gas is faster."});
+      L.push({id:"sol",type:"solve",title:"Substitute and solve",medDrag:true,subUnits:true,dragTip:"Drag each value from your list into its place in Graham’s law. Then solve.",
+        symOf:k=>k==="Rb"?rate(gb.f):k, phOf:(S,k)=>({Ma:"M "+ga.f,Mb:"M "+gb.f,Ra:"rate "+ga.f})[k]||k,
+        eq:(S,box)=>{ const left= Pb.type==="ratio"? FR(rate(G1(S).f),rate(G2(S).f)) : FR(box(g1(S)==="a"?"Ra":"Rb"),box(g1(S)==="a"?"Rb":"Ra")); return `${left}<b class="cx-op">=</b>${ROOT(FR(box(k2(S)),box(k1(S))))}`; },
+        unkLabel:S=>Pb.type==="ratio"? FR(rate(G1(S).f),rate(G2(S).f)) : rate(gb.f),
+        wants:S=>{ const v=k=>S.subs[k]!=null?S.subs[k]:S.qOf(k)[0], r=Math.sqrt(v(k2(S))/v(k1(S))); const mine= Pb.type==="ratio"? r : (g1(S)==="a"? v("Ra")/r : v("Ra")*r);
+          const truth= Pb.type==="ratio"? Math.sqrt((g1(S)==="a"?gb:ga).M/(g1(S)==="a"?ga:gb).M) : Pb.ans; return [truth,mine]; },
+        early:S=>{ const C=A.CALC; if(!C||!C.paths) return []; const M1=(g1(S)==="a"?ga:gb).M, M2=(g1(S)==="a"?gb:ga).M; const st=[()=>M2/M1,v=>Math.sqrt(v[0])]; if(Pb.type==="rate") st.push(v=>g1(S)==="a"? Pb.Ra/v[1] : Pb.Ra*v[1]); return C.paths(st); },
+        hint:S=>Pb.type==="ratio"? `Divide ${m2(G2(S).M)} by ${m2(G1(S).M)}, then take the square root.` : `First take the square root of the molar-mass fraction. Then multiply or divide to get the rate of ${gb.f} by itself.`,
+        subHint:"The top of the square root is the molar mass of gas 2 and the bottom is the molar mass of gas 1. Each rate goes with its own gas.",
+        setup:S=>`${FR(rate(G1(S).f),rate(G2(S).f))} = √(${m2(G2(S).M)} ÷ ${m2(G1(S).M)})`});
+      if(Pb.type==="ratio") L.push({id:"fin",type:"convert",title:"Write the final answer",
+        list:S=>[{k:"fin",eq:`${ga.f} effuses`,ans:[Pb.ans].concat(S.answer? [g1(S)==="a"? S.answer : 1/S.answer] : []),to:`times as fast as ${gb.f}`,rel:.02}],
+        hint:S=> g1(S)==="a"? "Use your answer from the step before." : `Your answer to the step before is the rate of ${gb.f} divided by the rate of ${ga.f}. The question asks for the reverse, so divide 1 by that answer.`,
+        setup:()=>`The question asks for rate of ${ga.f} ÷ rate of ${gb.f}.`});
+      else L.push({id:"unit",type:"unit",title:"Write the final answer with units",unkLabel:()=>rate(gb.f),options:()=>["mol/s","g/mol","s/mol"],right:()=>"mol/s",
+        bad:()=>"A rate of effusion is an amount of gas per unit of time. Use the same unit as the given rate.",setup:()=>"mol/s, like the given rate."});
+      return L; },
+    finish:S=>{ const P=S.Pb, ga=P.ga, gb=P.gb; return P.type==="ratio"? `✔ ${ga.f} effuses ${f3(P.ans)} times as fast as ${gb.f}. ${P.ans>1?"It is faster because its molar mass is smaller.":"It is slower because its molar mass is larger."}`
+      : `✔ The rate of effusion of ${gb.f} is ${f3(P.ans)} mol/s. ${gb.M<ga.M?`It is faster than ${ga.f} because its molar mass is smaller.`:`It is slower than ${ga.f} because its molar mass is larger.`}`; } }; };
+const OLD=G.GrahamGame; G.GrahamGame=function(host){ return S0.game(host,S0.grahamDef()); }; G.GrahamGame._old=OLD;
 })();
 
 /* ==== DEC9 END ==== */
