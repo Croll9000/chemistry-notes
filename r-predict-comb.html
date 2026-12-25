@@ -7,7 +7,7 @@
 <title>Predicting Combustion Reactions</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=8f1056112e">
+<link rel="stylesheet" href="site.css?v=a40d179f05">
 </head>
 <body>
 <main class="wrap">
@@ -63,7 +63,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=8f1056112e"></script>
+<script src="site.js?v=a40d179f05"></script>
 <script>(function(){
 
 const A=AS, R=A.U5, sub=R.sub;
@@ -82,7 +82,7 @@ R.RxnPlayer(A.$("#ex-tbl"),{r:["C3H8","O2"],p:["CO2","H2O"],c:[1,5,3,4],heatP:tr
   A.$$("input",$("w")).forEach(x=>x.addEventListener("input",()=>A.U4.autoSub(x)));
   function check(){ if(!bal) return g.msg("Write the products first.","warn"); const r=bal.check(); if(r===true){ done++; g.win(); g.paint(); g.msg(`✔ ${R.eqHTML({r:[cur[0],"O2"],p:["CO2","H2O"],c:bal.coef()})} + heat`,"good"); } else { g.lose(); g.msg(r,"bad"); } }
   const fl=()=>{ if(!host.isConnected) return; const t=(performance.now()-t0)/1000; let s=`<rect width="160" height="170" fill="#fbf7f0" rx="10"/><rect x="66" y="112" width="28" height="44" fill="#9aa7ad" stroke="#1b2328"/><rect x="54" y="152" width="52" height="10" rx="3" fill="#5f6b72"/>`;
-    if(lit){ const h=50+Math.sin(t*9)*5; s+=`<path d="M80 112C58 ${112-h*.5} 70 ${112-h*.85} 80 ${112-h}C90 ${112-h*.85} 102 ${112-h*.5} 80 112Z" fill="#2E75D6" opacity=".85"/><path d="M80 112C70 ${112-h*.35} 76 ${112-h*.6} 80 ${112-h*.7}C84 ${112-h*.6} 90 ${112-h*.35} 80 112Z" fill="#9fd0ef"/>`; for(let i=0;i<3;i++){ const p=((t*.6+i/3)%1); s+=`<g opacity="${(1-p).toFixed(2)}">${R.molSVG(i%2?"H2O":"CO2",60+i*20+Math.sin(t+i)*6,50-p*40,{k:.5})}</g>`; } s+=`<text x="80" y="14" text-anchor="middle" font-family="Inter,Arial" font-size="10" font-weight="700" fill="#c40000">heat released</text>`; }
+    if(lit){ const h=50+Math.sin(t*9)*5; s+=`<path d="M80 112C58 ${112-h*.5} 70 ${112-h*.85} 80 ${112-h}C90 ${112-h*.85} 102 ${112-h*.5} 80 112Z" fill="#2E75D6" opacity=".85"/><path d="M80 112C70 ${112-h*.35} 76 ${112-h*.6} 80 ${112-h*.7}C84 ${112-h*.6} 90 ${112-h*.35} 80 112Z" fill="#9fd0ef"/>`; for(let i=0;i<3;i++){ const p=((t*.6+i/3)%1); s+=`<g opacity="${(1-p).toFixed(2)}">${R.molSVG(i%2?"H2O":"CO2",60+i*20+Math.sin(t+i)*6,50-p*40,{k:.5})}</g>`; } s+=[[26,92,-50],[134,92,50]].map(([x,y,d],k)=>{ const ph=(t*.7+k/2)%1; return `<g opacity="${(.35+.65*Math.sin(ph*Math.PI)).toFixed(2)}">${AS.EN.heat(x+(d<0?-1:1)*ph*6,y-ph*6,d,22)}</g>`; }).join("")+`<text x="80" y="14" text-anchor="middle" font-family="Inter,Arial" font-size="10" font-weight="700" fill="#1b2328">heat released</text>`; }
     else s+=`<text x="80" y="70" text-anchor="middle" font-family="Inter,Arial" font-size="11" fill="#5f6b72">write the products</text><text x="80" y="84" text-anchor="middle" font-family="Inter,Arial" font-size="11" fill="#5f6b72">to light it</text>`;
     flame.innerHTML=s; setTimeout(()=>requestAnimationFrame(fl),60); }; fl();
   next(); })();

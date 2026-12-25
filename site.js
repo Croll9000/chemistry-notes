@@ -7161,7 +7161,7 @@ R.SystemSim=function(host){ let lid=false, ins=false;
     const B=U.balanceAt(190,108,mass.toFixed(1)+" g",.95); s+=B.svg; const bx=B.cx-55, bw=110, bh=120, by=B.panY-bh-2;
     s+=U.beakerSVG(bx,by,bw,bh,{level:.62,jacket:ins,lid});
     for(let i=0;i<8;i++){ const p=((t*.5+i*.13)%1), x=bx+14+((i*31)%(bw-28))+Math.sin(t*2+i)*5, y=by+40-p*(lid?28:120); if(lid&&y<by+6) continue; s+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="7" ry="4" fill="#fff" opacity="${((1-p)*.9).toFixed(2)}" stroke="#cfe0ea"/>`; }
-    if(!ins) for(let i=0;i<6;i++){ const ph=((t*.7+i/6)%1), side=i%2?1:-1, x=B.cx+side*(68+ph*60), y=by+40+(i%3)*28; s+=`<path d="M${(x-10).toFixed(1)} ${y}q5 -5 10 0t10 0" fill="none" stroke="#FFC000" stroke-width="3" opacity="${(1-ph).toFixed(2)}"/>`; }
+    if(!ins) for(let i=0;i<6;i++){ const ph=((t*.7+i/6)%1), side=i%2?1:-1, x=B.cx+side*(68+ph*60), y=by+40+(i%3)*28; s+=`<g opacity="${(1-ph).toFixed(2)}">${AS.EN.heat(x,y,side>0?90:270,24)}</g>`; }
     s+=U.thermoAt(470,96,150,(temp-10)/80)+T(490,120,temp.toFixed(1)+" °C",{fs:13,w:800});
     s+=T(18,30,kind==="open"?"Open system":kind==="closed"?"Closed system":"Isolated system",{fs:17,w:800});
     s+=`<text x="18" y="54" font-family="Inter,Arial" font-size="13" font-weight="600" fill="#5f6b72">Matter (steam) leaves: <tspan font-weight="800" fill="${lid?"#0a7a2f":"#c40000"}">${lid?"no":"yes"}</tspan></text><text x="18" y="74" font-family="Inter,Arial" font-size="13" font-weight="600" fill="#5f6b72">Energy (heat) leaves: <tspan font-weight="800" fill="${ins?"#0a7a2f":"#c40000"}">${ins?"no":"yes"}</tspan></text>`;
@@ -7446,27 +7446,27 @@ const wavy=(x1,y1,x2,y2,col,w=2.6)=>{ const L=Math.hypot(x2-x1,y2-y1), ang=Math.
 const burner=(cx,by)=>`<g><rect x="${cx-9}" y="${by-58}" width="18" height="50" rx="2" fill="#9aa7ad" stroke="#1b2328" stroke-width="2"/><rect x="${cx-28}" y="${by-10}" width="56" height="10" rx="3" fill="#5f6b72" stroke="#1b2328" stroke-width="2"/><rect x="${cx-3}" y="${by-40}" width="6" height="8" fill="#1b2328"/></g>`;
 const flame=(cx,ty,h,w)=>`<path d="M${cx} ${ty}c${w*.55} ${h*.35} ${w*.6} ${h*.7} 0 ${h}c${-w*.6} ${-h*.3} ${-w*.55} ${-h*.65} 0 ${-h}z" fill="#F28C28" opacity=".9"/><path d="M${cx} ${ty+h*.35}c${w*.3} ${h*.25} ${w*.3} ${h*.45} 0 ${h*.65}c${-w*.3} ${-h*.2} ${-w*.3} ${-h*.45} 0 ${-h*.65}z" fill="#4da3ff" opacity=".9"/>`;
 /* kind: "exo" (methane burning, heat and light released) or "endo" (calcium carbonate heated, heat absorbed) */
-R.energyScene=(kind)=>{ const W=300, H=250; let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="${kind==="exo"?"Methane burns at a burner; wavy arrows carry heat and light out of the flame into the surroundings":"Calcium carbonate in a test tube is heated over a flame; wavy arrows carry heat into the test tube"}"><rect width="${W}" height="${H}" fill="#fff"/><rect x="0" y="${H-24}" width="${W}" height="24" fill="#efe6d6"/>`;
+R.energyScene=(kind)=>{ const W=300, H=250; let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="${kind==="exo"?"Methane burns at a burner; arrows carry heat, and a wavy arrow carries light, out of the flame into the surroundings":"Calcium carbonate in a test tube is heated over a flame; arrows carry heat into the test tube"}"><rect width="${W}" height="${H}" fill="#fff"/><rect x="0" y="${H-24}" width="${W}" height="24" fill="#efe6d6"/>`;
   if(kind==="exo"){ const cx=150, by=H-24; s+=burner(cx,by)+flame(cx,by-128,70,26);
     s+=`<ellipse cx="${cx}" cy="${by-96}" rx="44" ry="50" fill="none" stroke="#5f6b72" stroke-width="1.6" stroke-dasharray="6 4"/>`;
-    [[-150,60],[-110,64],[-70,64],[-30,60],[0,58],[30,60],[70,64],[110,64],[150,60]].slice(1,-1).forEach(([a,r],i)=>{ const t=(a-90)*Math.PI/180, x1=cx+Math.cos(t)*r*.85, y1=by-96+Math.sin(t)*r*.95; s+=wavy(x1,y1,cx+Math.cos(t)*(r+36),by-90+Math.sin(t)*(r+28),AS.EN.HEAT); });
+    [[-150,60],[-110,64],[-70,64],[-30,60],[0,58],[30,60],[70,64],[110,64],[150,60]].slice(1,-1).forEach(([a,r],i)=>{ const t=(a-90)*Math.PI/180, x1=cx+Math.cos(t)*r*.85, y1=by-96+Math.sin(t)*r*.95; const x2=cx+Math.cos(t)*(r+36), y2=by-90+Math.sin(t)*(r+28); s+= i===3? wavy(x1,y1,x2,y2,AS.EN.HEAT)+T(x2+12,y2+6,"light",{fs:11.5,w:800,a:"start",c:"#1b2328"}) : AS.EN.heatTo(x1,y1,x2,y2,23); });
     s+=T(cx+40,by-40,"system",{fs:11,c:"#5f6b72",a:"start"})+T(cx,16,"Heat and light are RELEASED",{fs:13.5,w:800,c:"#c40000"})+T(cx,31,"from the system to the surroundings",{fs:12,w:600,c:"#5f6b72"});
     s+=T(52,by-6,"CH₄ + O₂ burning",{fs:11.5,w:700,a:"middle",c:"#1b2328"}); }
   else { const cx=150, by=H-24; s+=burner(cx,by)+flame(cx,by-96,38,16);
     s+=`<path d="M${cx-14} ${by-168}V${by-112}a14 14 0 0 0 28 0V${by-168}" fill="#f6fbfd" stroke="#1b2328" stroke-width="2.5"/><path d="M${cx-12} ${by-116}V${by-112}a12 12 0 0 0 24 0V${by-116}Q${cx} ${by-132} ${cx-12} ${by-116}Z" fill="#ffffff" stroke="#c9b48a" stroke-width="1.2"/>${[0,1,2,3,4,5].map(i=>`<circle cx="${cx-8+((i*7)%17)}" cy="${by-118+((i*5)%10)}" r="2" fill="#d8d0c0"/>`).join("")}<path d="M${cx-18} ${by-168}h36" stroke="#1b2328" stroke-width="3" stroke-linecap="round"/>`;
     s+=`<ellipse cx="${cx}" cy="${by-114}" rx="30" ry="24" fill="none" stroke="#5f6b72" stroke-width="1.6" stroke-dasharray="6 4"/>`;
-    s+=wavy(cx-96,by-130,cx-36,by-116,AS.EN.HEAT)+wavy(cx+96,by-130,cx+36,by-116,AS.EN.HEAT)+wavy(cx-70,by-74,cx-30,by-96,AS.EN.HEAT)+wavy(cx+70,by-74,cx+30,by-96,AS.EN.HEAT)+wavy(cx,by-58,cx,by-86,AS.EN.HEAT,2.2);
+    s+=AS.EN.heatTo(cx-96,by-130,cx-36,by-116,26)+AS.EN.heatTo(cx+96,by-130,cx+36,by-116,26)+AS.EN.heatTo(cx-70,by-74,cx-30,by-96,26)+AS.EN.heatTo(cx+70,by-74,cx+30,by-96,26);
     s+=T(cx+20,by-150,"CaCO₃(s)",{fs:11.5,w:700,a:"start"})+T(cx-34,by-146,"system",{fs:11,c:"#5f6b72",a:"end"})+T(cx,20,"Heat is ABSORBED",{fs:13.5,w:800,c:"#005ea3"})+T(cx,36,"by the system from the surroundings",{fs:12,w:600,c:"#5f6b72"}); }
   return s+`</svg>`; };
 /* detailed energy bars: axis, totals, and a bracket for the heat */
 R.energyBars=(o)=>{ const W=o.W||320, H=o.H||270, base=H-46, k=o.k||1.3, bw=84, xs=[W*.36,W*.76], top=30;
   const col={pe:AS.EN.PE,heat:AS.EN.HEAT}; let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="${o.label||"energy bar graph"}"><rect width="${W}" height="${H}" fill="#fff"/>`;
   s+=`<path d="M42 ${base}V${top}" stroke="#1b2328" stroke-width="2"/><path d="M42 ${top-6}l-5 9h10z" fill="#1b2328"/><path d="M42 ${base}H${W-10}" stroke="#1b2328" stroke-width="2"/>`+T(16,(base+top)/2,"Energy",{fs:12.5,w:800,a:"middle"}).replace("<text ",`<text transform="rotate(-90 16 ${(base+top)/2})" `);
-  const tops=[]; [o.before,o.after].forEach((stack,j)=>{ let y=base; stack.forEach(seg=>{ const h=seg.v*k; y-=h; s+=`<rect x="${xs[j]-bw/2}" y="${y.toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" fill="${col[seg.kind]}" opacity="${seg.kind==="pe"?.85:.9}" stroke="#fff" stroke-width="2"/>`+(h>30?T(xs[j],y+h/2-2,seg.lab,{fs:11,w:800,c:"#fff"})+T(xs[j],y+h/2+12,seg.v+" units",{fs:10.5,w:700,c:"#fff"}):h>16?T(xs[j],y+h/2+4,seg.lab,{fs:11,w:800,c:"#fff"}):""); }); tops.push(y);
+  const tops=[]; [o.before,o.after].forEach((stack,j)=>{ let y=base; stack.forEach(seg=>{ const h=seg.v*k; y-=h; s+=`<rect x="${xs[j]-bw/2}" y="${y.toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" fill="${col[seg.kind]}" opacity="${seg.kind==="pe"?.85:.9}" stroke="#fff" stroke-width="2"/>`+(h>30?T(xs[j],y+h/2-2,seg.lab,{fs:11,w:800,c:seg.kind==="heat"?"#1b2328":"#fff"})+T(xs[j],y+h/2+12,seg.v+" units",{fs:10.5,w:700,c:seg.kind==="heat"?"#1b2328":"#fff"}):h>16?T(xs[j],y+h/2+4,seg.lab,{fs:11,w:800,c:seg.kind==="heat"?"#1b2328":"#fff"}):""); }); tops.push(y);
     s+=T(xs[j],base+17,j?"After":"Before",{fs:13,w:800})+T(xs[j],base+32,j?"(products)":"(reactants)",{fs:11.5,w:600,c:"#5f6b72"}); });
   const tot=o.before.reduce((a,b)=>a+b.v,0); s+=`<path d="M${xs[0]-bw/2-6} ${tops[0]}H${xs[1]+bw/2+6}" stroke="#0a7a2f" stroke-width="2" stroke-dasharray="6 4"/>`+T((xs[0]+xs[1])/2,tops[0]-8,`same total energy: ${tot} units`,{fs:11.5,w:800,c:"#0a7a2f"});
   /* bracket next to the heat segment */
-  [o.before,o.after].forEach((stack,j)=>{ let y=base; stack.forEach(seg=>{ const h=seg.v*k; y-=h; if(seg.kind!=="heat") return; const x=j?xs[j]+bw/2+5:xs[j]-bw/2-5, d=j?6:-6; s+=`<path d="M${x} ${y+1}h${d}V${y+h-1}h${-d}" fill="none" stroke="#E00000" stroke-width="1.8"/>`; }); });
+  [o.before,o.after].forEach((stack,j)=>{ let y=base; stack.forEach(seg=>{ const h=seg.v*k; y-=h; if(seg.kind!=="heat") return; const x=j?xs[j]+bw/2+5:xs[j]-bw/2-5, d=j?6:-6; s+=`<path d="M${x} ${y+1}h${d}V${y+h-1}h${-d}" fill="none" stroke="#1b2328" stroke-width="1.8"/>`; }); });
   return s+`</svg>`; };
 R.energyKey=()=>`<div class="en-key"><span><i style="background:#2E75D6"></i>chemical potential energy (stored in the bonds of the substances)</span><span><i style="background:#FFC000"></i>heat (and light)</span></div>`;
 })();
@@ -7483,8 +7483,8 @@ R.FLOWS=[
  {s:"Water boils in an open beaker on a hot plate.",eq:"H₂O(l) + heat → H₂O(g)",sys:"the water",e:"in",m:"out",why:"The hot plate transfers heat into the water. The water vapor leaves the open beaker."},
  {s:"A strip of zinc reacts with copper(II) sulfate solution in an open beaker. The solution warms up and copper metal forms. No gas forms.",eq:"Zn(s) + CuSO₄(aq) → ZnSO₄(aq) + Cu(s) + heat",sys:"the reacting particles",e:"out",m:"none",why:"Heat is a product, so energy flows out. Every product stays in the beaker (no gas), so no matter crosses."},
  {s:"Magnesium reacts with hydrochloric acid inside a sealed, perfectly insulated container.",eq:"Mg(s) + 2HCl(aq) → MgCl₂(aq) + H₂(g) + heat",sys:"everything inside the container",e:"none",m:"none",why:"The seal keeps the gas in and the insulation keeps the heat in: an isolated system. Nothing crosses the boundary."}];
-const ARR=(x1,x2,y,c,lab,op=1)=>`<g opacity="${op}"><path d="M${x1} ${y}H${x2+(x2>x1?-12:12)}" stroke="${c}" stroke-width="6"/><path d="M${x2} ${y}l${x2>x1?-13:13} -8v16z" fill="${c}"/><text x="${(x1+x2)/2}" y="${y-10}" text-anchor="middle" font-family="Inter,Arial" font-size="12" font-weight="800" fill="${c}">${lab}</text></g>`;
-const COL={e:"#E00000",m:"#7030A0"}, NAME={e:"energy",m:"matter"};
+const ARR=(x1,x2,y,c,lab,op=1)=>`<g opacity="${op}">${c==="#FFC000"?`<path d="M${x1} ${y}H${x2+(x2>x1?-12:12)}" stroke="#1b2328" stroke-width="9"/>`:""}<path d="M${x1} ${y}H${x2+(x2>x1?-12:12)}" stroke="${c}" stroke-width="6"/><path d="M${x2} ${y}l${x2>x1?-13:13} -8v16z" fill="${c}" stroke="#1b2328" stroke-width="${c==="#FFC000"?1.5:0}"/><text x="${(x1+x2)/2}" y="${y-10}" text-anchor="middle" font-family="Inter,Arial" font-size="12" font-weight="800" fill="${TXC(c)}">${lab}</text></g>`;
+const COL={e:"#FFC000",m:"#7030A0"}, TXC=c=>c==="#FFC000"?"#1b2328":c, NAME={e:"energy",m:"matter"};
 const chipSVG=(k,v)=>v==="none"?`<span class="fw-x" style="color:${COL[k]}">✕</span>`:`<svg viewBox="0 0 60 20" width="54" height="18" aria-hidden="true"><path d="M${v==="out"?6:54} 10H${v==="out"?46:14}" stroke="${COL[k]}" stroke-width="4"/><path d="M${v==="out"?54:6} 10l${v==="out"?-11:11} -7v14z" fill="${COL[k]}"/></svg>`;
 R.FlowGame=function(host){ let order=[], k=0, cur=null, pick={}, done=0, shown=false, pen="e", live=null;
   const g=A.Game(host,{how:"Read the situation and its equation. Choose Energy or Matter, then draw an arrow on the picture: press inside the system and drag out, or press in the surroundings and drag into the system. Use the ✕ buttons if nothing crosses. Then press Check.",scoreText:()=>`Correct: ${done}`});
@@ -7497,13 +7497,13 @@ R.FlowGame=function(host){ let order=[], k=0, cur=null, pick={}, done=0, shown=f
   const mark=()=>{ A.$$(".fw-pen",$("tools")).forEach(b=>b.classList.toggle("sel",b.dataset.p===pen)); A.$$(".fw-no",$("tools")).forEach(b=>b.classList.toggle("sel",pick[b.dataset.n]==="none")); };
   const laneY={e:58,m:136};
   const pic=()=>{ let s=`<svg viewBox="0 0 440 190" width="440" style="max-width:100%;height:auto;touch-action:none;cursor:crosshair" role="img" aria-label="System and surroundings. Draw arrows across the boundary."><rect x="4" y="4" width="432" height="182" rx="14" fill="#eef7fc" stroke="#2E75D6" stroke-dasharray="6 4"/><text x="18" y="24" font-family="Inter,Arial" font-size="11" font-weight="800" fill="#005ea3">SURROUNDINGS</text><ellipse cx="${CX}" cy="${CY}" rx="${RX}" ry="${RY}" fill="#fff4e6" stroke="#E00000" stroke-width="2"/><text x="${CX}" y="${CY+4}" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="800" fill="#c40000" pointer-events="none">SYSTEM</text>`;
-    ["e","m"].forEach(key=>{ const v=pick[key], y=laneY[key]; if(v==="none") s+=`<text x="380" y="${y+5}" text-anchor="middle" font-family="Inter,Arial" font-size="12.5" font-weight="800" fill="${COL[key]}">✕ no ${NAME[key]} transfer</text>`; else if(v) s+=v==="out"?ARR(298,420,y,COL[key],NAME[key]):ARR(420,300,y,COL[key],NAME[key]); });
-    if(shown){ [["e"],["m"]].forEach(([key])=>{ const y=laneY[key], ok=pick[key]===cur[key]; s+=`<text x="428" y="${y-18}" text-anchor="end" font-family="Inter,Arial" font-size="14" font-weight="800" fill="${ok?"#0a7a2f":"#c40000"}">${ok?"✔":"✘"}</text>`; if(!ok){ s+= cur[key]==="none"? `<text x="76" y="${y+5}" text-anchor="middle" font-family="Inter,Arial" font-size="12" font-weight="800" fill="${COL[key]}">answer: no transfer</text>` : (cur[key]==="out"?ARR(140,20,y,COL[key],"answer",.55):ARR(20,140,y,COL[key],"answer",.55)); } }); }
+    ["e","m"].forEach(key=>{ const v=pick[key], y=laneY[key]; if(v==="none") s+=`<text x="380" y="${y+5}" text-anchor="middle" font-family="Inter,Arial" font-size="12.5" font-weight="800" fill="${TXC(COL[key])}">✕ no ${NAME[key]} transfer</text>`; else if(v) s+=v==="out"?ARR(298,420,y,COL[key],NAME[key]):ARR(420,300,y,COL[key],NAME[key]); });
+    if(shown){ [["e"],["m"]].forEach(([key])=>{ const y=laneY[key], ok=pick[key]===cur[key]; s+=`<text x="428" y="${y-18}" text-anchor="end" font-family="Inter,Arial" font-size="14" font-weight="800" fill="${ok?"#0a7a2f":"#c40000"}">${ok?"✔":"✘"}</text>`; if(!ok){ s+= cur[key]==="none"? `<text x="76" y="${y+5}" text-anchor="middle" font-family="Inter,Arial" font-size="12" font-weight="800" fill="${TXC(COL[key])}">answer: no transfer</text>` : (cur[key]==="out"?ARR(140,20,y,COL[key],"answer",.55):ARR(20,140,y,COL[key],"answer",.55)); } }); }
     s+=`<g class="fw-live"></g>`;
     $("pic").innerHTML=s+`</svg>`; wire(); };
   function wire(){ const svg=$("pic").querySelector("svg"), lv=svg.querySelector(".fw-live");
     svg.addEventListener("pointerdown",ev=>{ if(shown) return; ev.preventDefault(); const p0=A.U4.svgPt(svg,ev); let raf=0, p1=p0; try{ svg.setPointerCapture(ev.pointerId); }catch(e){}
-      const mv=e=>{ p1=A.U4.svgPt(svg,e); if(!raf) raf=requestAnimationFrame(()=>{ raf=0; const L=Math.hypot(p1.x-p0.x,p1.y-p0.y); if(L<6){ lv.innerHTML=""; return; } const ang=Math.atan2(p1.y-p0.y,p1.x-p0.x)*180/Math.PI; lv.innerHTML=`<g transform="translate(${p0.x} ${p0.y}) rotate(${ang})"><path d="M0 0H${L-8}" stroke="${COL[pen]}" stroke-width="6" stroke-linecap="round"/><path d="M${L+4} 0l-13 -8v16z" fill="${COL[pen]}"/></g>`; }); };
+      const mv=e=>{ p1=A.U4.svgPt(svg,e); if(!raf) raf=requestAnimationFrame(()=>{ raf=0; const L=Math.hypot(p1.x-p0.x,p1.y-p0.y); if(L<6){ lv.innerHTML=""; return; } const ang=Math.atan2(p1.y-p0.y,p1.x-p0.x)*180/Math.PI; lv.innerHTML=`<g transform="translate(${p0.x} ${p0.y}) rotate(${ang})"><path d="M0 0H${L-8}" stroke="#1b2328" stroke-width="${pen==="e"?9:0}" stroke-linecap="round"/><path d="M0 0H${L-8}" stroke="${COL[pen]}" stroke-width="6" stroke-linecap="round"/><path d="M${L+4} 0l-13 -8v16z" fill="${COL[pen]}" stroke="#1b2328" stroke-width="${pen==="e"?1.5:0}"/></g>`; }); };
       const up=e=>{ svg.removeEventListener("pointermove",mv); svg.removeEventListener("pointerup",up); svg.removeEventListener("pointercancel",up); lv.innerHTML=""; const p=A.U4.svgPt(svg,e);
         if(Math.hypot(p.x-p0.x,p.y-p0.y)<20) return g.msg("Drag farther: start on one side of the system boundary and end on the other side.","warn");
         const a=inSys(p0), b=inSys(p); if(a===b) return g.msg(a?"That arrow stays inside the system. Drag it out across the boundary.":"That arrow stays in the surroundings. Start outside and drag it into the system (or start inside and drag out).","warn");
@@ -10096,6 +10096,7 @@ T.HeatCurve=function(host,o={}){ const M=T.curveModel(), N=30, LW=470,LH=360, GW
     if(st.i>=3){ c.strokeStyle="#b9c4c9"; c.lineWidth=3; for(let k=0;k<3;k++){ const x=bx+30+k*35; c.beginPath(); for(let y=0;y<50;y+=2){ const xx=x+Math.sin(y/7+performance.now()/650+k)*5; y?c.lineTo(xx,by-6-y):c.moveTo(xx,by-6); } c.stroke(); } }
     c.lineWidth=3.5; c.strokeStyle=INK; c.beginPath(); c.moveTo(bx-6,by-4); c.lineTo(bx,by+2); c.lineTo(bx,by+bh); c.lineTo(bx+bw,by+bh); c.lineTo(bx+bw,by+2); c.lineTo(bx+bw+6,by-4); c.stroke();
     c.fillStyle=dir===(cool?-1:1)&&!cool?"#e8553a":dir>0?"#e8553a":"#9aa7ad"; c.fillRect(bx-10,by+bh+4,bw+20,10); c.strokeRect(bx-10,by+bh+4,bw+20,10); c.fillStyle="#dfe5e8"; c.fillRect(bx-18,by+bh+14,bw+36,28); c.strokeRect(bx-18,by+bh+14,bw+36,28);
+    if(dir) for(let k=0;k<3;k++){ const ph=(performance.now()/1400+k/3)%1, inn=dir>0; AS.EN.heatC(c,bx+28+k*37,by+bh-(inn?6+ph*30:36-ph*30),inn?0:180,22,Math.sin(ph*Math.PI)); }
     T.label(c,bx+bw/2,by+bh+34,dir>0?"heating":dir<0?"cooling":"off",{fs:12,c:dir>0?"#c40000":dir<0?"#005ea3":"#5f6b72"});
     const tx=bx+bw-24, ttop=by-80, tb=by+bh-20, fr=(st.T-M.S.T0)/(M.S.T1-M.S.T0); c.fillStyle="#f6fbfd"; c.fillRect(tx-6,ttop,12,tb-ttop); c.lineWidth=2; c.strokeRect(tx-6,ttop,12,tb-ttop); c.beginPath(); c.arc(tx,tb+7,10,0,7); c.fillStyle="#e23b3b"; c.fill(); c.stroke(); c.fillStyle="#e23b3b"; c.fillRect(tx-3,tb-(tb-ttop-6)*fr,6,(tb-ttop-6)*fr+2);
     T.label(c,tx,ttop-8,st.T.toFixed(1)+" °C",{fs:15,c:"#c40000"});
@@ -10179,12 +10180,12 @@ T.LatentDemo=function(host){ const P=100, m=50, W=660,H=340;
     c.fillStyle="#fff"; c.fillRect(0,0,W,H);
     /* left: ice melting */ const lx=70, ly=110, bw=170, bh=150; const water=melted/m; c.fillStyle="#cfe9f7"; const wl=12+water*70; c.fillRect(lx+2,ly+bh-wl,bw-4,wl);
     const ice=1-water; if(ice>0.002){ const sz=36*Math.sqrt(ice); c.fillStyle="#f1fafe"; c.strokeStyle="#6aa9cf"; c.lineWidth=2.2; for(let k=0;k<4;k++){ const x=lx+14+k*38+(36-sz)/2, y=Math.min(ly+bh-3-sz,ly+bh-wl-sz*.45); c.fillRect(x,y,sz,sz); c.strokeRect(x,y,sz,sz); } }
-    beaker(lx,ly,bw,bh); plate(lx,ly+bh,bw,run); therm(lx+bw-20,ly-30,0);
+    beaker(lx,ly,bw,bh); plate(lx,ly+bh,bw,run); if(run) [.3,.7].forEach((f,k)=>{ const ph=(t*.8+k/2)%1; AS.EN.heatC(c,lx+bw*f,ly+bh-8-ph*24,0,20,Math.sin(ph*Math.PI)); }); therm(lx+bw-20,ly-30,0);
     T.label(c,lx+bw/2,40,"Ice at 0 °C: melting",{fs:16,c:"#00843c"}); T.label(c,lx+bw/2,ly+bh+66,`Melted: ${melted.toFixed(1)} g of 50 g`,{fs:15});
     /* right: water boiling */ const rx=420; const left=1-boiled/m, wl2=12+left*70; c.fillStyle="#cfe9f7"; c.fillRect(rx+2,ly+bh-wl2,bw-4,wl2);
     bub.forEach((b,i)=>{ if(run){ b.y+=dt*1.4; if(b.y>1){ b.y=0; b.x=Math.random(); } } const x=rx+14+b.x*(bw-28), y=ly+bh-6-b.y*(wl2-10); c.beginPath(); c.arc(x,y,3+b.y*3,0,7); c.lineWidth=1.5; c.strokeStyle="#5f6b72"; c.stroke(); });
     c.strokeStyle="#b9c4c9"; c.lineWidth=3; for(let k=0;k<3;k++){ const x=rx+40+k*45; c.beginPath(); for(let y=0;y<60;y+=2){ const xx=x+Math.sin(y/8+t*4+k)*6; y?c.lineTo(xx,ly-8-y):c.moveTo(xx,ly-8); } c.stroke(); }
-    beaker(rx,ly,bw,bh); plate(rx,ly+bh,bw,run); therm(rx+bw-20,ly-30,100);
+    beaker(rx,ly,bw,bh); plate(rx,ly+bh,bw,run); if(run) [.3,.7].forEach((f,k)=>{ const ph=(t*.8+k/2)%1; AS.EN.heatC(c,rx+bw*f,ly+bh-8-ph*24,0,20,Math.sin(ph*Math.PI)); }); therm(rx+bw-20,ly-30,100);
     T.label(c,rx+bw/2,40,"Water at 100 °C: boiling",{fs:16,c:"#c40000"}); T.label(c,rx+bw/2,ly+bh+66,`Boiled away: ${boiled.toFixed(1)} g of 50 g`,{fs:15}); });
 };
 })();
@@ -10343,13 +10344,13 @@ T.figKEPE=(cool)=>{ const U=A.U1, L1=cool?15:5, L2=cool?5:15, BW=104, BH=96;
   const tight=(x,y)=>[[30,30],[52,30],[74,30],[41,49],[63,49],[30,68],[52,68],[74,68]].map(([px,py])=>T.ball(x+px,y+py,10,COL.l)).join("");
   const loose=(x,y)=>[[18,18],[54,16],[88,24],[32,50],[72,52],[16,80],[52,80],[88,78]].map(([px,py])=>T.ball(x+px,y+py,10,COL.l)).join("");
   let s=TT(330,26,cool?"Heat removed comes out of one kind of energy at a time":"Heat added goes into one kind of energy at a time",{fs:17});
-  s+=`<rect x="10" y="42" width="315" height="252" rx="10" fill="#fde9e9" stroke="${R}" stroke-width="2"/>`+TT(167,68,"Kinetic energy",{fs:16,c:R})+TT(167,88,"changes while the temperature changes",{fs:12.5,fw:600});
+  s+=`<rect x="10" y="42" width="315" height="256" rx="10" fill="#fde9e9" stroke="${R}" stroke-width="2"/>`+TT(167,68,"Kinetic energy",{fs:16,c:R})+TT(167,88,"changes while the temperature changes",{fs:12.5,fw:600});
   s+=box(22,106,gas(22,106,L1))+U.thermo(140,112,64,9,8,cool?.8:.3,"#e23b3b",2)+T.arrow(152,154,170,154,INK,2.5,8)+box(176,106,gas(176,106,L2))+U.thermo(294,112,64,9,8,cool?.3:.8,"#e23b3b",2);
-  s+=TT(167,230,cool?"Particles slow down.":"Particles speed up.",{fs:13.5,fw:700})+TT(167,250,cool?"Temperature falls.":"Temperature rises.",{fs:13.5,fw:700,c:R})+TT(167,276,"Distance between particles: about the same",{fs:12,fw:600,c:"#5f6b72"});
-  s+=`<rect x="335" y="42" width="315" height="252" rx="10" fill="#e6f0fb" stroke="${B}" stroke-width="2"/>`+TT(492,68,"Potential energy",{fs:16,c:B})+TT(492,88,"changes during a phase change",{fs:12.5,fw:600});
+  s+=AS.EN.row("ke",cool?4:2,40,208,{z:13,from:cool?4:2})+AS.EN.row("ke",cool?2:4,194,208,{z:13,from:4})+TT(167,240,cool?"Particles slow down.":"Particles speed up.",{fs:13.5,fw:700})+TT(167,259,cool?"Temperature falls.":"Temperature rises.",{fs:13.5,fw:700,c:R})+TT(167,282,"Distance between particles: about the same",{fs:12,fw:600,c:"#5f6b72"});
+  s+=`<rect x="335" y="42" width="315" height="256" rx="10" fill="#e6f0fb" stroke="${B}" stroke-width="2"/>`+TT(492,68,"Potential energy",{fs:16,c:B})+TT(492,88,"changes during a phase change",{fs:12.5,fw:600});
   s+=box(355,106,cool?loose(355,106):tight(355,106))+T.arrow(470,154,512,154,INK,2.5,8)+box(525,106,cool?tight(525,106):loose(525,106));
-  s+=TT(492,230,cool?"Particles move closer together.":"Particles move farther apart.",{fs:13.5,fw:700})+TT(492,250,"Temperature stays the same.",{fs:13.5,fw:700,c:B})+TT(492,276,"Speed of the particles: about the same",{fs:12,fw:600,c:"#5f6b72"});
-  return T.svg(660,302,s,cool?"Heat removed lowers either the kinetic energy of the particles (they slow down and the temperature falls) or their potential energy (they move closer together at a constant temperature), one at a time":"Heat added raises either the kinetic energy of the particles (they speed up and the temperature rises) or their potential energy (they move farther apart at a constant temperature), one at a time"); };
+  s+=AS.EN.row("pe",cool?4:2,373,208,{z:13,from:cool?4:2})+AS.EN.row("pe",cool?2:4,543,208,{z:13,from:4})+TT(492,240,cool?"Particles move closer together.":"Particles move farther apart.",{fs:13.5,fw:700})+TT(492,259,"Temperature stays the same.",{fs:13.5,fw:700,c:B})+TT(492,282,"Speed of the particles: about the same",{fs:12,fw:600,c:"#5f6b72"});
+  return T.svg(660,306,s,cool?"Heat removed lowers either the kinetic energy of the particles (they slow down and the temperature falls) or their potential energy (they move closer together at a constant temperature), one at a time":"Heat added raises either the kinetic energy of the particles (they speed up and the temperature rises) or their potential energy (they move farther apart at a constant temperature), one at a time"); };
 
 /* sand vs. water on a sunny day */
 T.figBeach=()=>{ let s=`<rect x="0" y="0" width="620" height="140" fill="#dff1fb"/><circle cx="80" cy="60" r="34" fill="#F2B705" stroke="${INK}" stroke-width="2.5"/>${[...Array(12)].map((_,k)=>{ const a=k*Math.PI/6; return `<line x1="${80+42*Math.cos(a)}" y1="${60+42*Math.sin(a)}" x2="${80+54*Math.cos(a)}" y2="${60+54*Math.sin(a)}" stroke="${INK}" stroke-width="2.5"/>`; }).join("")}`;
@@ -10546,12 +10547,12 @@ T.RateSim2=function(host){ const W=760,H=380;
     /* heat packets: more and faster when the rate is higher */
     acc+=dt*(1+L*26); while(acc>1){ acc-=1; packets.push({x:sx-6,y:cy+(Math.random()-.5)*(slabH-14),s:30+L*260}); }
     packets.forEach(p=>p.x+=p.s*dt); packets=packets.filter(p=>p.x<cx2+30);
-    packets.forEach(p=>{ c.beginPath(); c.arc(p.x,p.y,6,0,7); c.fillStyle="#F2B705"; c.fill(); c.lineWidth=1; c.strokeStyle=INK; c.stroke(); });
+    packets.forEach(p=>AS.EN.heatC(c,p.x,p.y,90,16));
     /* rate meter (log scale) with the previous value faded */
     const mx=150,my=H-38,mw=W-300; c.fillStyle="#eef3f5"; c.fillRect(mx,my,mw,18); c.strokeStyle=INK; c.lineWidth=2; c.strokeRect(mx,my,mw,18);
-    if(prev){ c.fillStyle="rgba(242,140,40,.3)"; c.fillRect(mx,my,mw*lg(prev.r),18); }
-    c.fillStyle="#F28C28"; c.fillRect(mx,my,mw*L,18); c.strokeRect(mx,my,mw,18);
-    T.label(c,mx-10,my+14,"Rate of heat transfer",{fs:13,a:"end"}); T.label(c,mx+mw+10,my+14,fmt(r)+" J/s",{fs:15,a:"start",c:"#b05d00"});
+    if(prev){ c.fillStyle="rgba(255,192,0,.3)"; c.fillRect(mx,my,mw*lg(prev.r),18); }
+    c.fillStyle=AS.EN.HEAT; c.fillRect(mx,my,mw*L,18); c.strokeRect(mx,my,mw,18);
+    T.label(c,mx-10,my+14,"Rate of heat transfer",{fs:13,a:"end"}); T.label(c,mx+mw+10,my+14,fmt(r)+" J/s",{fs:15,a:"start",c:INK});
     ["0.0001","0.01","1","100","10,000"].forEach((t,i)=>T.label(c,mx+mw*i/4,my+34,t,{fs:11,c:"#5f6b72",w:600})); });
   paint(); };
 
@@ -10658,10 +10659,10 @@ T.figPacks=()=>{ const U1=A.U1;
 
 /* ---------- steam burns: 1 g of steam vs 1 g of boiling water cooling to skin temperature ---------- */
 T.figSteam=()=>{ const X0=230, sc=.17; let s="";
-  const row=(y,lab,parts)=>{ let x=X0, out=TT(X0-12,y+22,lab,{fs:15,a:"end"}); parts.forEach(([v,col,t])=>{ out+=`<rect x="${x}" y="${y}" width="${v*sc}" height="34" fill="${col}" stroke="${INK}" stroke-width="2"/>`; if(v*sc>90) out+=TT(x+v*sc/2,y+22,t,{fs:13,c:"#fff"}); x+=v*sc; }); return out+TT(x+8,y+22,`${parts.reduce((a,p)=>a+p[0],0).toLocaleString()} J`,{fs:15,a:"start"}); };
-  s+=row(40,"1 g boiling water",[[263,"#2E75D6","cools 100 → 37 °C"]]);
-  s+=row(100,"1 g steam at 100 °C",[[2260,"#E00000","condenses: 2260 J"],[263,"#2E75D6",""]]);
-  s+=TT(X0+(2523*sc)/2,170,"Heat released into your skin",{fs:14,c:"#5f6b72"})+TT(380,196,"Steam releases about 10 times as much heat, because it condenses on your skin first.",{fs:14,c:R});
+  const row=(y,lab,parts)=>{ let x=X0, out=TT(X0-12,y+22,lab,{fs:15,a:"end"}); parts.forEach(([v,col,t])=>{ out+=`<rect x="${x}" y="${y}" width="${v*sc}" height="34" fill="${col}" stroke="${INK}" stroke-width="2"/>`; if(v*sc>90) out+=TT(x+v*sc/2,y+22,t,{fs:13,c:INK}); else if(t) out+=TT(x+v*sc/2,y+52,t,{fs:12,c:INK}); x+=v*sc; }); return out+TT(x+8,y+22,`${parts.reduce((a,p)=>a+p[0],0).toLocaleString()} J`,{fs:15,a:"start"}); };
+  s+=row(40,"1 g boiling water",[[263,AS.EN.HEAT,"cools: 263 J"]]);
+  s+=row(100,"1 g steam at 100 °C",[[2260,AS.EN.HEAT,"condenses: 2260 J"],[263,AS.EN.HEAT,"cools: 263 J"]]);
+  s+=TT(X0+(2523*sc)/2,176,"Heat released into your skin",{fs:14,c:"#5f6b72"})+TT(380,196,"Steam releases about 10 times as much heat, because it condenses on your skin first.",{fs:14,c:R});
   return T.svg(760,210,s,"One gram of boiling water releases 263 joules cooling to body temperature; one gram of steam releases 2260 joules condensing plus 263 joules cooling, 2523 joules in all"); };
 
 /* ---------- Hess's law: add the steps, add the ΔH values ---------- */
@@ -14528,7 +14529,8 @@ T.HeatAnim=function(host){ const W=640,H=300; let q=0, on=false, Tc=20;
     P.forEach(p=>{ c.beginPath(); c.arc(p.x,p.y,R,0,7); c.fillStyle="#2E75D6"; c.fill(); c.lineWidth=1.6; c.strokeStyle=INK; c.stroke(); });
     /* flame and heat arrow under the box */
     if(on){ const f=Math.sin(performance.now()/90)*3; c.fillStyle="#F2B705"; c.beginPath(); c.moveTo(bx+bw/2-16,by+bh+52); c.quadraticCurveTo(bx+bw/2-18,by+bh+26+f,bx+bw/2,by+bh+12); c.quadraticCurveTo(bx+bw/2+18,by+bh+26-f,bx+bw/2+16,by+bh+52); c.fill(); c.fillStyle=RED; c.beginPath(); c.moveTo(bx+bw/2-7,by+bh+52); c.quadraticCurveTo(bx+bw/2,by+bh+30,bx+bw/2+7,by+bh+52); c.fill(); }
-    T.label(c,bx+bw/2,by+bh+70,on?"heat added":"",{fs:13,c:RED});
+    if(on) [-38,38].forEach((dx,k)=>{ const ph=(performance.now()/1300+k/2)%1; AS.EN.heatC(c,bx+bw/2+dx,by+bh+40-ph*22,0,24,Math.sin(ph*Math.PI)*.9+.1); });
+    T.label(c,bx+bw/2,by+bh+70,on?"heat added":"",{fs:13,c:INK});
     A.U1.cvThermo(c,520,40,180,16,15,(Tc)/110,"#e23b3b",Tc.toFixed(1)+" °C");
     host.querySelector('[data-r="q"]').innerHTML=`Heat added: <b>${Math.round(q).toLocaleString("en-US")} J</b>`; });
 };
@@ -14580,7 +14582,7 @@ T.KCDemo=function(host){ const W=760,H=360; let t=0, run=false;
     /* water vs iron with thermometers */
     const q=2000*t/tmax, Tw=20+q/(100*4.18), Ti=20+q/(100*.449);
     const blk=(x,lab,fill,Tc)=>{ c.fillStyle=fill; c.fillRect(x,250,90,64); c.strokeStyle=INK; c.lineWidth=2.5; c.strokeRect(x,250,90,64); T.label(c,x+45,287,lab,{fs:12.5,c:"#fff"}); A.U1.cvThermo(c,x+45,96,130,14,13,(Tc-10)/60,"#e23b3b",Tc.toFixed(1)+" °C"); };
-    blk(420,"100 g water","#4c9ad6",Tw); blk(600,"100 g iron","#7b878d",Ti);
+    blk(420,"100 g water","#4c9ad6",Tw); blk(600,"100 g iron","#7b878d",Ti); if(run) [492,672].forEach((x,k)=>{ const ph=(performance.now()/1300+k/2)%1; AS.EN.heatC(c,x,226+ph*12,180,22,.35+.65*Math.sin(ph*Math.PI)); });
     c.fillStyle="#F2B705"; c.fillRect(420,322,270,18); c.strokeStyle=INK; c.lineWidth=1.5; c.strokeRect(420,322,270,18); T.label(c,555,335,`heat added to each: ${Math.round(q)} J`,{fs:12,c:INK});
     host.querySelector('[data-r="t"]').innerHTML=`Time: <b>${(t*10).toFixed(0)} s</b>`; });
 };
@@ -16564,7 +16566,7 @@ TH.FirstLaw=function(host){ let q=40, w=0, task=0, done=[false,false,false];
     g+=`<rect x="20" y="30" width="250" height="230" rx="12" fill="#f4f8fa" stroke="#c9d2d7"/>`+T.t(145,22,"surroundings",{fs:13,c:GRAY});
     g+=`<path d="M80 ${pist}V210h130V${pist}" fill="none" stroke="${INK}" stroke-width="3"/><rect x="82" y="${pist+12}" width="126" height="${198-pist-12}" fill="${tcol(50+(q+w)/2)}" fill-opacity=".25"/><rect x="82" y="${pist}" width="126" height="12" fill="#7b858c"/><rect x="139" y="${pist-50}" width="12" height="50" fill="#9aa1a8"/>`+T.t(145,190,"system (gas)",{fs:12.5});
     for(let i=0;i<9;i++){ const x=96+(i%3)*40+(i%2)*8, y=pist+30+Math.floor(i/3)*((198-pist-40)/3); g+=`<circle cx="${x}" cy="${y.toFixed(1)}" r="6" fill="${BLUE}" stroke="${INK}"/>`; }
-    if(q){ const dir=q>0?1:-1, n=Math.min(3,Math.ceil(Math.abs(q)/20)); for(let i=0;i<n;i++){ const x=110+i*36; g+=dir>0?`<path d="M${x} 252V222" stroke="${HOT}" stroke-width="4"/><path d="M${x} 214l-7 10h14z" fill="${HOT}"/>`:`<path d="M${x} 216V244" stroke="${COLD}" stroke-width="4"/><path d="M${x} 252l-7 -10h14z" fill="${COLD}"/>`; } g+=T.t(250,240,`q = ${q>0?"+":""}${q} J`,{fs:13,a:"end",c:q>0?HOT:COLD}); }
+    if(q){ const dir=q>0?1:-1, n=Math.min(3,Math.ceil(Math.abs(q)/20)); for(let i=0;i<n;i++){ const x=110+i*36; g+=AS.EN.heat(x,233,dir>0?0:180,34); } g+=T.t(250,240,`q = ${q>0?"+":""}${q} J`,{fs:13,a:"end",c:INK}); }
     if(w){ const dir=w>0?1:-1, y0=pist-60; g+=dir>0?`<path d="M145 ${y0-24}V${y0-4}" stroke="${GREEN}" stroke-width="4"/><path d="M145 ${y0+4}l-7 -10h14z" fill="${GREEN}"/>`:`<path d="M145 ${y0}V${y0-20}" stroke="${GREEN}" stroke-width="4"/><path d="M145 ${y0-28}l-7 10h14z" fill="${GREEN}"/>`; g+=T.t(170,y0-8,`w = ${w>0?"+":""}${w} J`,{fs:13,a:"start",c:GREEN}); }
     /* energy bars */ const bx=310, base=170, sc=1.1, bar=(x,v,col,l)=>`<rect x="${x}" y="${v>=0?base-v*sc:base}" width="56" height="${Math.abs(v)*sc}" fill="${col}"/>`+T.t(x+28,v>=0?base-v*sc-6:base+Math.abs(v)*sc+16,`${v>0?"+":""}${v} J`,{fs:12.5})+T.t(x+28,262,l,{fs:12});
     const dU=q+w; g+=`<path d="M${bx-6} ${base}H${bx+232}" stroke="${INK}" stroke-width="1.6"/>`+bar(bx,dU,BLUE,"system")+bar(bx+82,-dU,"#9aa1a8","surroundings")+bar(bx+164,0,GREEN,"universe")+T.t(bx+113,32,"Energy change, ΔE",{fs:13});
@@ -29147,8 +29149,8 @@ TH.SysSurr=function(host){ const W=760,H=336, ZX=650, ZY=[104,270], ZRS=[100,62]
     MO.txt(c,x,top-24,`${Ts.toFixed(1)} °C`,{fs:14,c:Ts>22.2?HOT:Ts<21.8?COLD:INK}); MO.txt(c,x,top-10,"thermometer in the surroundings",{fs:10,w:600,c:GRAY}); }
   function arrows(){ if(st==="ready") return; const exo=mode==="exo", col=exo?HOT:COLD; const pts=[[PX+PW/2,PY+PH,0,1],[PX+PW,PY+PH/2,1,0],[PX+PW*.25,PY+PH,0,1],[PX+PW*.75,PY+PH,0,1],[PX,PY+PH/2,-1,0]];
     const strength=Math.min(1,(st==="done"?0.35:1)*Math.abs(Ts-22)/6+.25);
-    pts.forEach(([x,y,dx,dy],i)=>{ const ph=(t*.8+i*.21)%1, d=exo?ph:1-ph, ax=x+dx*(6+d*26), ay=y+dy*(6+d*26), op=Math.sin(ph*Math.PI)*strength; c.save(); c.globalAlpha=op; c.strokeStyle=col; c.fillStyle=col; c.lineWidth=4; c.lineCap="round";
-      const ux=exo?dx:-dx, uy=exo?dy:-dy; c.beginPath(); c.moveTo(ax-ux*12,ay-uy*12); c.lineTo(ax+ux*4,ay+uy*4); c.stroke(); c.beginPath(); c.moveTo(ax+ux*12,ay+uy*12); c.lineTo(ax+ux*2-uy*7,ay+uy*2+ux*7); c.lineTo(ax+ux*2+uy*7,ay+uy*2-ux*7); c.fill(); c.restore(); }); }
+    pts.forEach(([x,y,dx,dy],i)=>{ const ph=(t*.8+i*.21)%1, d=exo?ph:1-ph, ax=x+dx*(6+d*26), ay=y+dy*(6+d*26), op=Math.sin(ph*Math.PI)*strength; c.save(); c.globalAlpha=op; c.restore();
+      const ux=exo?dx:-dx, uy=exo?dy:-dy; AS.EN.heatC(c,ax,ay,Math.atan2(ux,-uy)*180/Math.PI,24,op); }); }
   function zoomFrame(i,title,sub){ const cx=ZX, cy=ZY[i]; ZR=ZRS[i]; c.strokeStyle=INK; c.lineWidth=3; c.beginPath(); c.arc(cx,cy,ZR,0,7); c.stroke(); MO.txt(c,cx-ZR-12,cy-10,title,{fs:12.5,a:"end"}); MO.txt(c,cx-ZR-12,cy+8,sub,{fs:10.5,w:600,c:GRAY,a:"end"}); }
   function zoomSys(dt){ if(ov) return zoomSysK(dt); ZR=ZRS[0]; const P=PK[mode], cx=ZX, cy=ZY[0]; c.save(); c.beginPath(); c.arc(cx,cy,ZR,0,7); c.clip(); c.fillStyle=st==="ready"?"#fbfcfd":"#e3f0fa"; c.fillRect(cx-ZR,cy-ZR,2*ZR,2*ZR);
     if(st==="ready"){ lat.forEach(L=>{ const io=P.ions[L.i]; MO.dot(c,L.x,L.y,io[2]*.8,io[1],INK,1); }); MO.txt(c,cx,cy-30,"solid salt only: no water reaches it",{fs:10,w:600,c:GRAY}); c.restore(); return; }
@@ -33938,6 +33940,19 @@ function scan(root){ if(root.nodeType!==1) return; if(root.tagName==="text") fix
 A.atomLetters=scan;
 const go=()=>{ scan(document.body); new MutationObserver(ms=>{ for(const m of ms) for(const n of m.addedNodes) scan(n); }).observe(document.body,{childList:true,subtree:true}); };
 if(document.body) go(); else document.addEventListener("DOMContentLoaded",go);
+})();
+
+/* c9zz_energy2.js (Dec 25): helpers for the second pass of Forrest's energy standard (heat = gold arrow, AS.EN.heat).
+   AS.EN.heatC draws the same arrow on a canvas; AS.EN.heatTo puts one SVG arrow halfway along a line, pointing along it. */
+(function(){
+"use strict";
+const N=window.AS&&window.AS.EN; if(!N) return;
+/* canvas: x, y = center; deg 0 up, 90 right, 180 down, 270 left; z = length; al = opacity */
+N.heatC=(c,x,y,deg=0,z=27,al=1)=>{ c.save(); c.globalAlpha*=al; c.translate(x,y); c.rotate(deg*Math.PI/180); const k=z/27; c.scale(k,k);
+  c.beginPath(); c.moveTo(0,-14); c.lineTo(12,-1); c.lineTo(6,-1); c.lineTo(6,13); c.lineTo(-6,13); c.lineTo(-6,-1); c.lineTo(-12,-1); c.closePath();
+  c.fillStyle=N.HEAT; c.fill(); c.lineJoin="round"; c.lineWidth=1.5/k*k; c.strokeStyle=N.INK; c.stroke(); c.restore(); };
+/* SVG: one heat arrow centered between (x1,y1) and (x2,y2), pointing from 1 to 2 */
+N.heatTo=(x1,y1,x2,y2,z=24)=>N.heat((x1+x2)/2,(y1+y2)/2,Math.atan2(x2-x1,-(y2-y1))*180/Math.PI,z);
 })();
 
 /* ==== DEC9 END ==== */

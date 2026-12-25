@@ -7,7 +7,7 @@
 <title>Systems, Surroundings & Energy</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=8f1056112e">
+<link rel="stylesheet" href="site.css?v=a40d179f05">
 </head>
 <body>
 <main class="wrap">
@@ -186,7 +186,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=8f1056112e"></script>
+<script src="site.js?v=a40d179f05"></script>
 <script>(function(){
 
 const A=AS, R=A.U5, P=A.U3, sub=R.sub;
@@ -253,7 +253,7 @@ P.TapSort(A.$("#ws-host"),{prompt:"This is…",how:"Decide whether matter, energ
     let s=`<svg viewBox="0 0 520 250" width="520" style="max-width:100%;height:auto" role="img" aria-label="Fast particles in a hot block collide at the boundary with slow particles in a cold block and transfer kinetic energy"><rect width="520" height="250" fill="#fff"/><rect x="20" y="20" width="240" height="180" fill="#fde6e1" stroke="#c94a4a" stroke-width="2"/><rect x="260" y="20" width="240" height="180" fill="#e3f0fb" stroke="#2E75D6" stroke-width="2"/>`;
     F.H.forEach(([x,y,a])=>s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="#E00000" opacity=".85"/><line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x-Math.cos(a)*vH*.12).toFixed(1)}" y2="${(y-Math.sin(a)*vH*.12).toFixed(1)}" stroke="#E00000" stroke-width="2" opacity=".35"/>`);
     F.C.forEach(([x,y,a])=>s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="#2E75D6" opacity=".85"/><line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x-Math.cos(a)*vC*.12).toFixed(1)}" y2="${(y-Math.sin(a)*vC*.12).toFixed(1)}" stroke="#2E75D6" stroke-width="2" opacity=".35"/>`);
-    const eq=F.Th-F.Tc<2; s+=eq?T(260,226,"Same temperature: no more net heat flow",{fs:12.5,c:"#0a7a2f"}):`<path d="M230 222h60" stroke="#E00000" stroke-width="4"/><path d="M298 222l-12 -7v14z" fill="#E00000"/>${T(260,244,"heat flows from hot to cold",{fs:12,c:"#c40000"})}`;
+    const eq=F.Th-F.Tc<2; s+=eq?T(260,226,"Same temperature: no more net heat flow",{fs:12.5,c:"#0a7a2f"}):`${AS.EN.heat(262,224,90,30)}${T(260,248,"heat flows from hot to cold",{fs:12,c:"#1b2328"})}`;
     s+=`${T(140,216,`hot: ${F.Th.toFixed(0)} °C`)}${T(380,216,`cold: ${F.Tc.toFixed(0)} °C`)}`;
     box.innerHTML=s+`</svg>`; sl.value=fi; tl.textContent=(fi/FPS).toFixed(1)+" s"; };
   const loop=now=>{ if(!el.isConnected) return; const d=Math.min(.1,(now-last)/1000); last=now; if(!paused){ acc+=d*FPS; const st=Math.floor(acc); acc-=st; fi=Math.min(N-1,fi+st); if(fi>=N-1) setP(true); } draw(); requestAnimationFrame(loop); };
@@ -261,7 +261,7 @@ P.TapSort(A.$("#ws-host"),{prompt:"This is…",how:"Decide whether matter, energ
 /* endothermic vs exothermic side by side */
 live(A.$("#endo-exo"),t=>{ const u=Math.min(1,(t%12)/9); let s=`<svg viewBox="0 0 600 260" width="600" style="max-width:100%;height:auto" role="img" aria-label="Endothermic: heat flows into the system and the surroundings get colder. Exothermic: heat flows out of the system and the surroundings get warmer."><rect width="600" height="260" fill="#fff"/>`;
   const panel=(x,endo)=>{ let q=`<rect x="${x}" y="10" width="280" height="240" rx="12" fill="${endo?"#eef5fc":"#fff4ec"}" stroke="${endo?"#2E75D6":"#E00000"}"/>${T(x+140,34,endo?"Endothermic process":"Exothermic process",{c:endo?"#005ea3":"#c40000",fs:15})}<ellipse cx="${x+120}" cy="140" rx="62" ry="48" fill="#fff" stroke="${endo?"#2E75D6":"#E00000"}" stroke-width="2"/>${T(x+120,136,"SYSTEM",{fs:12})}${T(x+120,152,endo?"absorbs heat":"releases heat",{fs:11,w:600,c:"#5f6b72"})}`;
-    for(let i=0;i<6;i++){ const a=i*Math.PI/3+.3, ph=((t*.5+i/6)%1), r0=endo?110-ph*44:66+ph*44, X=x+120+Math.cos(a)*r0, Y=140+Math.sin(a)*r0*.75, ang=a*180/Math.PI+(endo?180:0); q+=`<g transform="translate(${X.toFixed(1)} ${Y.toFixed(1)}) rotate(${ang.toFixed(0)})" opacity="${(1-Math.abs(ph-.5)*1.5).toFixed(2)}"><path d="M-10 0h16" stroke="#E00000" stroke-width="3"/><path d="M10 0l-7 -5v10z" fill="#E00000"/></g>`; }
+    for(let i=0;i<6;i++){ const a=i*Math.PI/3+.3, ph=((t*.5+i/6)%1), r0=endo?110-ph*44:66+ph*44, X=x+120+Math.cos(a)*r0, Y=140+Math.sin(a)*r0*.75, ang=a*180/Math.PI+(endo?180:0); q+=`<g opacity="${(1-Math.abs(ph-.5)*1.5).toFixed(2)}">${AS.EN.heat(X,Y,ang+90,22)}</g>`; }
     q+=therm(x+240,64,endo?22-12*u:22+18*u,0,45,true)+T(x+140,238,endo?"surroundings get colder":"surroundings get warmer",{fs:12,c:endo?"#005ea3":"#c40000"}); return q; };
   return s+panel(10,true)+panel(310,false)+`</svg>`; });
 A.$("#heat-eq").innerHTML=`<div class="col" style="gap:10px;align-items:center"><div class="he-row"><span class="he-tag endo">Endothermic</span><span style="font-size:22px">${R.eqHTML({r:["CaCO3"],p:["CaO","CO2"],c:[1,1,1],st:["s","s","g"]}).replace('<span class="r5-eq">','<span class="r5-eq"><span class="r5-heat">178 kJ</span> <span class="r5-op">+</span> ')}</span><small class="muted">heat is a reactant (absorbed)</small></div><div class="he-row"><span class="he-tag exo">Exothermic</span><span style="font-size:22px">${R.eqHTML({r:["H2","O2"],p:["H2O"],c:[2,1,2],st:["g","g","l"]}).replace(/<\/span>$/,' <span class="r5-op">+</span> <span class="r5-heat">572 kJ</span></span>')}</span><small class="muted">heat is a product (released)</small></div></div>`;
