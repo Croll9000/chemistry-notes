@@ -3346,4 +3346,33 @@ main .lab .cell.sel,main .lab .cell.sel *{color:#1B2328!important}
 .u-pg-eq{text-align:center;font-size:15px;margin:8px auto;max-width:640px}
 .u-pz-hot{cursor:pointer}.u-pz-hot:hover{stroke-width:3}
 
+
+/* >>> c9v.css */
+/* ===== c9v (Dec 24): solution equilibrium and Ksp pages ===== */
+.kq-eq{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px;font-size:23px;margin:8px 0 12px}
+.kq-term{display:inline-flex;align-items:center;gap:6px}
+.kq-f{font-weight:600;white-space:nowrap}
+.kq-ph{font-size:.72em;color:#5f6b72}
+.kq-n{min-width:10px;text-align:right}
+.kq-zone{min-width:118px;min-height:50px;background:#fff}
+.kq-zone.good{background:#e3f7e9;border-color:#00843c;border-style:solid}.kq-zone.bad{background:#ffecec;border-color:#E00000;border-style:solid}
+.kq-step{display:inline-flex;flex-direction:column;align-items:center;font-size:18px;line-height:1.15}
+.kq-step button{border:1px solid #c8d3d9;background:#eef2f4;border-radius:5px;font-size:11px;line-height:1;padding:5px 9px;cursor:pointer}
+.kq-ex .kq-step{align-self:flex-start;font-size:15px}
+.kq-wrap{display:flex!important;flex-wrap:wrap}
+.kq-cal button{min-height:44px}
+.kq-line{text-align:center;font-size:18px;font-weight:600;margin:4px 0 8px;overflow-x:auto}
+.kq-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.kq-steps li{display:flex;gap:12px;align-items:flex-start;border:1.5px solid #cfdde1;border-radius:12px;padding:9px 13px;background:#fff}
+.kq-steps li.done{background:#e9f7ee;border-color:#8fcfa5}.kq-steps li.off{opacity:.5;background:#f6f8f9}
+.kq-steps p{margin:0 0 5px}
+.kq-num{flex:0 0 28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.enr-page .kq-num{background:var(--purple)}
+.kq-in{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:18px}
+.kq-in .wrong{background:#ffecec!important;border-color:#E00000!important;color:#a00000!important}
+.kq-sci{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.kq-m{width:5.2em}.kq-e{width:3.4em;font-size:.95em}
+.kq-lock{display:inline-block;width:96px;height:30px;border:2px dashed #c8d3d9;border-radius:7px}
+
+/* <<< c9v.css */
 /* ==== DEC9 END ==== */
