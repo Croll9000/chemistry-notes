@@ -3326,6 +3326,29 @@ h4.th-e{color:#b00000}h4.th-s{color:#1d5bb0}
 .rxs-sum{font-size:16px}
 .rxs-what{background:#fff8ef;border-left:4px solid #E07B00;border-radius:8px;padding:8px 12px;margin-top:10px;font-size:15.5px}
 .rxs-what p{margin:4px 0}
+/* Dec 25: clearer animation controls and a numbered step-by-step explanation */
+.rx-ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.rx-where{margin-top:8px;font-size:15px;color:#0e5f72}
+.rx-steplist{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.rx-steplist li button{display:block;width:100%;text-align:left;font:inherit;font-size:15.5px;line-height:1.4;color:#1b2328;background:#fff;border:1.5px solid #cfdde1;border-radius:10px;padding:8px 12px;cursor:pointer}
+.rx-steplist li.done button{color:#5f6b72;background:#f7fafb}
+.rx-steplist li.done button b::after{content:" ✓";color:#00a050}
+.rx-steplist li.now button{border-color:var(--teal-deep);background:#e7f6f9;box-shadow:0 0 0 2px var(--teal) inset}
+.lab-b .rx-steplist li.done button,.rx-steplist li.done button{border-color:#cfdde1;box-shadow:none;background:#f7fafb;color:#5f6b72}
+.lab-b .rx-steplist li:not(.now):not(.done) button{background:#fff;border-color:#cfdde1;box-shadow:none;color:#1b2328}
+/* Dec 25: structural reaction equations (O.rxFig) */
+.rxf{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;margin:8px 0;background:#fff;border:1px solid #CFDDE1;border-radius:12px;padding:10px}
+.rxf-m{margin:0;display:flex;flex-direction:column;align-items:center;gap:2px}
+.rxf-m figcaption{font-size:13.5px;font-weight:600;color:#0e5f72;text-align:center;max-width:220px}
+.rxf-op{font-size:24px;font-weight:700;color:#5f6b72}
+.rxf-t{font-size:20px}
+.rxf-arrow{display:inline-flex;flex-direction:column;align-items:center;font-size:13px;color:#5f6b72;line-height:1.1}
+.rxf-note{font-size:14px;color:#5f6b72;text-align:center;margin:2px 0 8px}
+.og-series{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.og-srow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#f7fcfd;border:1px solid #CFDDE1;border-radius:10px;padding:4px 10px}
+.og-slab{min-width:120px;font-size:15px;color:#0e5f72}
+.og-srow .og-figrow{justify-content:flex-start;margin:2px 0}
+.rxf-wrap{flex:1 1 100%;width:100%;min-width:0}
 
 /* c9t.css (Dec 18, QA): hero pictures sit on a light panel, so their text must be dark (it inherited the banner's white) */
 .hero .hero-art{color:#1B2328}

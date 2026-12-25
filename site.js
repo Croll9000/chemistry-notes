@@ -22439,7 +22439,7 @@ AC.FoldGame=function(host){ let P=null, step=0;
 
 /* ---------- Enrichment: pH, pOH and Kw calculations in steps ---------- */
 AC.PHCalc=function(host,o={}){ const kinds=o.kinds||["pH"]; let P=null, step=0, only="all";
-  const g=A.Game(host,{how:"Solve with the steps from the notes: write down the given information, choose the formula, then solve. Type numbers in scientific notation as 3.2e-4 or 3.2 x 10^-4. Round pH and pOH to two decimal places."}); const H=A.HELP(g); /*p24*/
+  const g=A.Game(host,{how:"Solve with the steps from the notes: write down the given information, choose the formula, then solve. Type numbers in scientific notation as 3.2e-4 or 3.2 x 10^-4. Round pH and pOH to two decimal places."});
   const NAMES={pH:"pH from [H⁺]",mol:"pH from moles",H:"[H⁺] from pH",pOH:"pH from [OH⁻]",Kw:"[OH⁻] from [H⁺]"};
   if(kinds.length>1) g.seg("Problem",[["all","Mixed"]].concat(kinds.map(k=>[k,NAMES[k]])),"all",v=>{ only=v; next(); });
   g.button("New problem",()=>next(),"ghost");
@@ -22456,7 +22456,7 @@ AC.PHCalc=function(host,o={}){ const kinds=o.kinds||["pH"]; let P=null, step=0, 
       return {q:A.CTX.say("ph",{k:"pOH",pH:14-pOH,x:sci(OH)})||`If the concentration of OH⁻ in a solution is ${sci(OH)} M, what is the pH of the solution?`,giv:`[OH⁻] = ${sci(OH)} M`,f:[1,2],steps:[["pOH",`pOH = −log(${sci(OH)})`,r2(pOH),"",.02],["pH",`pH = 14 − pOH`,r2(14-r2(pOH)),"",.02]]}; },
     Kw:()=>{ const m=+(1+Math.random()*8.9).toFixed(1), e=-(3+Math.floor(Math.random()*9)), H=m*Math.pow(10,e), OH=1e-14/H;
       return {q:A.CTX.say("ph",{k:"Kw",pH:-Math.log10(H),x:sci(H)})||`If the concentration of H⁺ in a solution is ${sci(H)} M, what is the concentration of OH⁻?`,giv:`[H⁺] = ${sci(H)} M`,f:[3],steps:[["[OH⁻] (M)",`1.0 × 10⁻¹⁴ = (${sci(H)})[OH⁻]`,OH,"M",.02,"rel"]]}; }};
-  function next(){ g.fresh(); g.msg(""); H.reset(); const k=only==="all"?A.pick(kinds):only; P=GEN[k](); step=0;
+  function next(){ g.fresh(); g.msg(""); const k=only==="all"?A.pick(kinds):only; P=GEN[k](); step=0;
     g.stage.innerHTML=`<div class="qp"><small>Problem</small><div class="qp-t">${P.q}</div></div>
      <div class="s6-flow ac-steps"><div class="ac-st"><b>1. Write down the given information.</b><div class="muted">${P.giv}</div></div>
      <div class="ac-st"><b>2. Choose the correct formula${P.f.length>1?"s (pick each one you need)":""}.</b><div class="qc-o" data-r="f">${A.shuffle(FORMS.map((x,i)=>[x,i])).map(([x,i])=>`<button type="button" data-i="${i}">${x}</button>`).join("")}</div></div>
@@ -22464,15 +22464,15 @@ AC.PHCalc=function(host,o={}){ const kinds=o.kinds||["pH"]; let P=null, step=0, 
     const chosen=new Set();
     g.stage.querySelectorAll('[data-r="f"] button').forEach(b=>b.addEventListener("click",()=>{ if(step) return; const i=+b.dataset.i;
       if(P.f.includes(i)){ b.classList.add("right"); chosen.add(i); if(chosen.size===P.f.length){ step=1; open(0); g.msg("✔ "+(P.f.length>1?"Those are the formulas you need.":"That is the formula you need."),"good"); } }
-      else { b.classList.add("wrong"); g.lose(); H.miss("f","That formula does not connect the given quantity to the unknown.",{setup:"choose the formula that has both the given quantity and the unknown in it",fill:()=>P.f.forEach(fi=>{ const bb=g.stage.querySelector(`[data-r="f"] button[data-i="${fi}"]`); bb&&!bb.classList.contains("right")&&bb.click(); })}); } }));
+      else { b.classList.add("wrong"); g.lose(); g.msg("That formula does not connect the given quantity to the unknown.","bad"); } }));
     P.steps.forEach((s,i)=>{ const box=g.stage.querySelector(`[data-s="${i}"]`), inp=box.querySelector("input"), go=()=>{ const v=AC.num(inp.value); if(!isFinite(v)){ g.msg("Type a number, for example 3.2e-4 or 3.2 x 10^-4.","warn"); return; }
         const pv=(P._v||[])[i-1], w2=(i>0&&s[0]==="pH"&&P.steps[i-1][5]==="rel"&&pv>0)? -Math.log10(pv) : null;
-        const rc= s[5]==="rel"&&A.CALC? A.CALC.check(inp.value,s[2],{tol:s[4],minSf:2}) : null; if(typeof rc==="string"&&A.CALC.isPrompted(inp)){ A.markBox(inp,null); g.msg(rc,"warn"); return; } const ok= s[5]==="rel"? (rc!=null? rc===true : Math.abs(v-s[2])<=Math.abs(s[2])*s[4]) : (Math.abs(v-s[2])<=s[4]+1e-9||(w2!=null&&Math.abs(v-w2)<=s[4]/2+.005+1e-9)); if(ok) (P._v=P._v||[])[i]=v; A.markBox(inp,ok);
-        if(!ok){ const m=s[0].startsWith("p")? (Math.abs(v+s[2])<=s[4]+1e-9?"Check the sign: pH = −log[H⁺], so the log of a small number is negative and the pH is positive.":Math.abs(v-s[2])<=.06?"Round to two decimal places.":"Recheck the calculation"+(s[1].includes("14")?": pH = 14 − pOH.":" with the formula above.")) : (v>0&&Math.abs(Math.log10(v/s[2]))>.9?"Check the exponent of 10 in your answer.":"Recheck the calculation with the formula above. Keep two or three significant figures."); if(m==="Round to two decimal places."){ A.markBox(inp,null); g.msg("Your number is close. Round pH and pOH to two decimal places.","warn"); return; } g.lose(); H.miss("s"+i,m,{setup:s[1],fill:()=>{ inp.value= s[5]==="rel"? A.HELP.ans(s[2],2) : s[2].toFixed(2); A.markBox(inp,null); go(); }}); return; }
-        inp.disabled=true; if(i<P.steps.length-1){ open(i+1); g.msg("✔ "+s[0]+" = "+(s[5]==="rel"?sci(s[2],2):s[2].toFixed(2))+(s[3]?" "+s[3]:""),"good"); } else { H.win(); g.msg("✔ "+s[0]+" = "+(s[5]==="rel"?sci(s[2],2):s[2].toFixed(2))+(s[3]?" "+s[3]:"")+".","good"); H.done(); } };
+        const ok= s[5]==="rel"? Math.abs(v-s[2])<=Math.abs(s[2])*s[4] : (Math.abs(v-s[2])<=s[4]+1e-9||(w2!=null&&Math.abs(v-w2)<=s[4]/2+.005+1e-9)); if(ok) (P._v=P._v||[])[i]=v; A.markBox(inp,ok);
+        if(!ok){ g.lose(); g.msg(s[0].startsWith("p")? (Math.abs(v+s[2])<=s[4]+1e-9?"Check the sign: pH = −log[H⁺], so the log of a small number is negative and the pH is positive.":Math.abs(v-s[2])<=.06?"Round to two decimal places.":"Recheck the calculation"+(s[1].includes("14")?": pH = 14 − pOH.":" with the formula above.")) : (v>0&&Math.abs(Math.log10(v/s[2]))>.9?"Check the exponent of 10 in your answer.":"Recheck the calculation with the formula above. Keep two or three significant figures."),"bad"); return; }
+        inp.disabled=true; if(i<P.steps.length-1){ open(i+1); g.msg("✔ "+s[0]+" = "+(s[5]==="rel"?sci(s[2],2):s[2].toFixed(2))+(s[3]?" "+s[3]:""),"good"); } else { g.win(); g.msg("✔ "+s[0]+" = "+(s[5]==="rel"?sci(s[2],2):s[2].toFixed(2))+(s[3]?" "+s[3]:"")+".","good"); } };
       box.querySelector("button").addEventListener("click",go); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); }); }
   function open(i){ const b=g.stage.querySelector(`[data-s="${i}"]`); b.hidden=false; const inp=b.querySelector("input"); inp&&inp.focus({preventScroll:true}); }
-  A.HELP.clearRed(g.stage); host._pc={P:()=>P,help:()=>H}; next(); };
+  host._pc={P:()=>P}; next(); };
 
 /* ---------- Enrichment: buffer vs water ---------- */
 AC.BufferLab=function(host){ const pKa=4.74, V0=0.100; let st;
@@ -22720,10 +22720,10 @@ const cx=(s)=>(s.side==="p"?"+":"−")+(s.n===1?"":s.n)+"x";
 const ex=(s,I)=>{ const nx=(s.n===1?"":s.n)+"x"; return I===0? (s.side==="p"?nx:"−"+nx) : `${f3(I)} ${s.side==="p"?"+":"−"} ${nx}`; };
 Q2.ICE=function(host,o={}){ const acid=!!o.acid; let lvl=o.level||"easy", P=null, cells={}, step=1, x=0, eqv=[], known=null, Kv=0;
   const g=A.Game(host,{how:acid?"Set up the ICE table for the weak acid or base. Drag tiles into the <b>Change</b> and <b>Equilibrium</b> rows (or tap a tile, then tap a cell). Water is a liquid, so it gets no column. Then follow the steps to finish the problem.":"Drag tiles into the <b>Change</b> and <b>Equilibrium</b> rows (or tap a tile, then tap a cell). Watch the equation: the species and coefficient for each column light up. Then use the table to finish the problem."});
-  levelSeg(g,v=>{ lvl=v; next(); },lvl); g.button("New problem",()=>next(),"ghost"); const H=A.HELP(g); /*p24*/
+  levelSeg(g,v=>{ lvl=v; next(); },lvl); g.button("New problem",()=>next(),"ghost");
   const bank=()=>acid?(lvl==="easy"?ICEB.acidEasy:ICEB.acidHard):(lvl==="easy"?ICEB.easy:ICEB.hard);
   const cols=()=>P.r.sp.filter(inK);
-  function next(){ g.fresh(); g.msg(""); H.reset(); P=A.pick(bank())(); cells={}; step=1; const sh=cols();
+  function next(){ g.fresh(); g.msg(""); P=A.pick(bank())(); cells={}; step=1; const sh=cols();
     if(P.kind==="findK"){ /* choose x so that every reactant stays positive; give one species at equilibrium */
       const lim=Math.min(...P.r.sp.filter(s=>s.side==="r"&&inK(s)).map(s=>P.I[s.i]/s.n)); x=+(lim*(.25+.5*Math.random())).toFixed(lim>.3?2:3); if(x<=0) x=.05;
       eqv=P.r.sp.map(s=>inK(s)?+(P.I[s.i]+(s.side==="p"?1:-1)*s.n*x).toFixed(4):null);
@@ -22762,10 +22762,10 @@ Q2.ICE=function(host,o={}){ const acid=!!o.acid; let lvl=o.level||"easy", P=null
       if(c!==cx(s)){ const sign=c[0]===(s.side==="p"?"+":"−"); errs.push([s, !sign? `${s.f} is a ${s.side==="p"?"product, so it increases (+)":"reactant, so it is used up (−)"} as the reaction moves forward.` : `The coefficient of ${s.f} is ${s.n}, so its change is ${s.n===1?"x":s.n+"x"}.`, sign?"coef":null,"c"]); }
       else if(e!==ex(s,P.I[s.i])) errs.push([s,`Equilibrium = Initial + Change. For ${s.f}: ${f3(P.I[s.i])} and ${cx(s)}.`,null,"e"]); });
     g.stage.querySelectorAll(".eq2-cell").forEach(z=>{ const bad=errs.some(e=>e[3]&&z.dataset.cell===e[3]+e[0].i); z.classList.toggle("bad",bad); });
-    if(errs.length){ g.lose(); const [s,m,c]=errs[0]; flash(g.stage,s.i,"bad"); if(c) hl(g.stage,s.i,"coef"); H.miss("tbl","✗ "+m,{setup:"Change row: the coefficient times x, minus for reactants and plus for products. Equilibrium row: Initial + Change."}); return; }
+    if(errs.length){ g.lose(); const [s,m,c]=errs[0]; flash(g.stage,s.i,"bad"); if(c) hl(g.stage,s.i,"coef"); g.msg("✗ "+m,"bad"); return; }
     g.msg("✔ The table is set up. Now use it.","good"); step=2; draw(); }
   const field=(lab,key)=>`<div class="controls"><label>${lab} <input class="eq2-in" data-r="${key}" inputmode="decimal" autocomplete="off"></label><button type="button" class="btn sm" data-go="${key}">Enter</button></div>`;
-  function ask(W,key,want,ok,hint,tol=.03){ const inp=W.querySelector(`[data-r="${key}"]`), go=()=>{ if(!inp.value.trim()){ g.msg("Type your answer in the box first.","warn"); return; } const v=num(inp.value); if([].concat(want).some(w=>close(v,w,tol))){ inp.classList.remove("bad"); ok(); } else { g.lose(); inp.classList.add("bad"); H.miss(key+step,"✗ "+hint,{fill:()=>{ inp.value=A.HELP.ans([].concat(want)[0],3); go(); }}); } };
+  function ask(W,key,want,ok,hint,tol=.03){ const inp=W.querySelector(`[data-r="${key}"]`), go=()=>{ const v=num(inp.value); if([].concat(want).some(w=>close(v,w,tol))){ ok(); } else { g.lose(); inp.classList.add("bad"); g.msg("✗ "+hint,"bad"); } };
     W.querySelector(`[data-go="${key}"]`).onclick=go; inp.onkeydown=e=>{ if(e.key==="Enter") go(); }; inp.focus(); }
   function kSub(){ const t=(arr)=>arr.map(s=>`<span class="eq2-sub" style="--c:${s.c}">(${ex(s,P.I[s.i])})</span>${s.n>1?`<sup>${s.n}</sup>`:""}`).join("");
     const top=cols().filter(s=>s.side==="p"), bot=cols().filter(s=>s.side==="r"); return `<span class="cx-frac"><span>${t(top)}</span><span>${t(bot)}</span></span>`; }
@@ -22775,30 +22775,30 @@ Q2.ICE=function(host,o={}){ const acid=!!o.acid; let lvl=o.level||"easy", P=null
         hl(g.stage,known.i); ask(W,"x",x,()=>{ step=3; g.msg(`✔ x = ${f3(x)} M`,"good"); draw(); },`Set ${ex(known,P.I[known.i])} equal to ${f3(eqv[known.i])} and solve for x.`,.02); return; }
       if(step===3){ W.innerHTML=`<p>x = ${f3(x)} M. <b>Fill in the equilibrium concentrations.</b></p><div class="eq2-eqv">${sh.map(s=>`<label style="--c:${s.c}">[${s.f}] = <input class="eq2-in" data-r="v${s.i}" inputmode="decimal" autocomplete="off"></label>`).join("")}</div><button type="button" class="btn sm" data-go="all">Enter</button>`;
         W.querySelector('[data-go="all"]').onclick=()=>{ let bad=null; sh.forEach(s=>{ const inp=W.querySelector(`[data-r="v${s.i}"]`); const ok=close(num(inp.value),eqv[s.i],.02); inp.classList.toggle("bad",!ok); if(!ok&&!bad) bad=s; });
-          if(bad){ g.lose(); hl(g.stage,bad.i,"bad"); H.miss("eqv",`✗ Substitute x = ${f3(x)} into ${ex(bad,P.I[bad.i])} for ${bad.f}.`,{fill:()=>{ sh.forEach(s2=>{ const q=W.querySelector(`[data-r="v${s2.i}"]`); if(q) q.value=A.HELP.ans(eqv[s2.i],3); }); W.querySelector('[data-go="all"]').click(); }}); } else { step=4; g.msg("✔ Now substitute into the expression.","good"); draw(); } }; return; }
+          if(bad){ g.lose(); hl(g.stage,bad.i,"bad"); g.msg(`✗ Substitute x = ${f3(x)} into ${ex(bad,P.I[bad.i])} for ${bad.f}.`,"bad"); } else { step=4; g.msg("✔ Now substitute into the expression.","good"); draw(); } }; return; }
       if(step===4){ const t=a=>a.map(s=>`<span class="eq2-sub" style="--c:${s.c}">(${f3(eqv[s.i])})</span>${s.n>1?`<sup>${s.n}</sup>`:""}`).join("");
         W.innerHTML=`<p><b>Substitute and solve.</b> Each value sits in the spot for its species.</p><div class="eq2-qexpr"><i>K</i> = <span class="cx-frac"><span>${t(sh.filter(s=>s.side==="p"))}</span><span>${t(sh.filter(s=>s.side==="r"))}</span></span></div>`+field("K =","K");
-        ask(W,"K",[Kv,Qof(P.r,eqv.map(v=>v==null?1:+f3(v))),Qof(P.r,eqv.map(v=>v==null?1:+(+v).toPrecision(3))),Qof(P.r,eqv.map(v=>v==null?1:+(+v).toPrecision(2)))].filter(k=>isFinite(k)&&k>0),()=>{ step=5; H.win(); g.msg(`✔ K = ${sig(Kv,3)}`,"good"); W.querySelector(".controls").innerHTML=`<b>K = ${sig(Kv,3)}</b>`; H.done(); if(!H.helped) g.later(next,4500); },"Raise each equilibrium concentration to its exponent, then divide the top by the bottom."); return; } }
+        ask(W,"K",[Kv,Qof(P.r,eqv.map(v=>v==null?1:+f3(v))),Qof(P.r,eqv.map(v=>v==null?1:+(+v).toPrecision(3))),Qof(P.r,eqv.map(v=>v==null?1:+(+v).toPrecision(2)))].filter(k=>isFinite(k)&&k>0),()=>{ step=5; g.win(); g.msg(`✔ K = ${sig(Kv,3)}`,"good"); W.querySelector(".controls").innerHTML=`<b>K = ${sig(Kv,3)}</b>`; g.later(next,4500); },"Raise each equilibrium concentration to its exponent, then divide the top by the bottom."); return; } }
     if(P.kind==="findConc"){ const two=P.r.sp.find(s=>s.side==="p").n===2, rt=Math.sqrt(P.K), a=P.I[0];
       if(step===2){ W.innerHTML=`<p><b>Write K with the equilibrium row.</b></p><div class="eq2-qexpr">${P.K} = ${kSub()}</div><p>Both the top and the bottom are perfect squares. Take the square root of both sides: <span class="eq2-qexpr" style="display:inline-block">${sig(rt,3)} = <span class="cx-frac"><span>${two?"2x":"x"}</span><span>${f3(a)} − x</span></span></span></p>`+field("x =","x");
         ask(W,"x",x,()=>{ step=3; g.msg(`✔ x = ${f3(x)} M`,"good"); draw(); },`Multiply both sides by (${f3(a)} − x), collect the x terms on one side, then divide.`,.02); return; }
       if(step===3){ W.innerHTML=`<p>x = ${f3(x)} M. <b>Find the equilibrium concentrations.</b></p><div class="eq2-eqv">${sh.map(s=>`<label style="--c:${s.c}">[${s.f}] = <input class="eq2-in" data-r="v${s.i}" inputmode="decimal" autocomplete="off"></label>`).join("")}</div><button type="button" class="btn sm" data-go="all">Enter</button>`;
         W.querySelector('[data-go="all"]').onclick=()=>{ let bad=null; sh.forEach(s=>{ const inp=W.querySelector(`[data-r="v${s.i}"]`); const ok=close(num(inp.value),eqv[s.i],.02); inp.classList.toggle("bad",!ok); if(!ok&&!bad) bad=s; });
-          if(bad){ g.lose(); hl(g.stage,bad.i,"bad"); H.miss("eqv",`✗ Substitute x = ${f3(x)} into ${ex(bad,P.I[bad.i])} for ${bad.f}.`,{fill:()=>{ sh.forEach(s2=>{ const q=W.querySelector(`[data-r="v${s2.i}"]`); if(q) q.value=A.HELP.ans(eqv[s2.i],3); }); W.querySelector('[data-go="all"]').click(); }}); } else { H.win(); g.msg(`✔ Check: K = ${sig(Qof(P.r,eqv.map(v=>v==null?1:v)),3)}, which matches.`,"good"); H.done(); if(!H.helped) g.later(next,4500); } }; return; } }
+          if(bad){ g.lose(); hl(g.stage,bad.i,"bad"); g.msg(`✗ Substitute x into ${ex(bad,P.I[bad.i])} for ${bad.f}.`,"bad"); } else { g.win(); g.msg(`✔ Check: K = ${sig(Qof(P.r,eqv.map(v=>v==null?1:v)),3)}, which matches.`,"good"); g.later(next,4500); } }; return; } }
     if(P.kind==="findKa"){ const ion=P.base?"OH<sup>−</sup>":"H<sub>3</sub>O<sup>+</sup>", C=P.I[0];
       if(step===2){ W.innerHTML=`<p><b>Find x from the pH.</b> x = [${ion}] at equilibrium.${P.base?` First find pOH = 14 − pH.`:""} Then [${ion}] = 10<sup>−p${P.base?"OH":"H"}</sup>.</p>`+field("x =","x");
         ask(W,"x",x,()=>{ step=3; g.msg(`✔ x = ${sig(x,2)} M`,"good"); draw(); },P.base?"pOH = 14 − pH, then [OH⁻] = 10^(−pOH). Enter it like 1.3e-3.":"[H₃O⁺] = 10^(−pH). Enter it like 1.3e-3.",.04); return; }
       if(step===3){ W.innerHTML=`<p>x = ${sig(x,2)} M. <b>Substitute into ${Kn}.</b></p><div class="eq2-qexpr">${Kn} = ${kSub().replace(/\bx\b/g,sig(x,2))}</div>`+field(`${Kn} =`,"K");
-        ask(W,"K",[Kv,Math.pow(+x.toPrecision(2),2)/(C-+x.toPrecision(2)),Math.pow(+x.toPrecision(2),2)/C,x*x/C].filter(k=>isFinite(k)&&k>0),()=>{ H.win(); g.msg(`✔ ${Kn} = ${sig(Kv,2)}`,"good"); W.querySelector(".controls").innerHTML=`<b>${Kn} = ${sig(Kv,2)}</b>`; H.done(); if(!H.helped) g.later(next,4500); },`Square x for the top. The bottom is ${f3(C)} − x.`,.05); return; } }
+        ask(W,"K",[Kv,Math.pow(+x.toPrecision(2),2)/(C-+x.toPrecision(2)),Math.pow(+x.toPrecision(2),2)/C,x*x/C].filter(k=>isFinite(k)&&k>0),()=>{ g.win(); g.msg(`✔ ${Kn} = ${sig(Kv,2)}`,"good"); W.querySelector(".controls").innerHTML=`<b>${Kn} = ${sig(Kv,2)}</b>`; g.later(next,4500); },`Square x for the top. The bottom is ${f3(C)} − x.`,.05); return; } }
     if(P.kind==="findPH"){ const ion=P.base?"OH<sup>−</sup>":"H<sub>3</sub>O<sup>+</sup>", C=P.I[0];
       if(step===2){ W.innerHTML=`<p><b>Write ${Kn} with the equilibrium row.</b></p><div class="eq2-qexpr">${sig(P.K,2)} = <span class="cx-frac"><span>x<sup>2</sup></span><span>${f3(C)} − x</span></span></div><p>${Kn} is very small, so only a tiny amount of ${P.r.sp[0].f} reacts, and ${f3(C)} − x ≈ ${f3(C)}. Then x<sup>2</sup> = ${sig(P.K,2)} × ${f3(C)}.</p>`+field(`x = [${ion}] =`,"x");
         ask(W,"x",x,()=>{ step=3; g.msg(`✔ [${ion}] = ${sig(x,2)} M. x is far less than 5% of ${f3(C)}, so the shortcut works.`,"good"); draw(); },`Multiply ${sig(P.K,2)} by ${f3(C)}, then take the square root.`,.04); return; }
       if(step===3){ const pH=P.base? 14+Math.log10(x) : -Math.log10(x);
         W.innerHTML=`<p>[${ion}] = ${sig(x,2)} M. <b>Find the pH.</b>${P.base?" First find pOH = −log[OH⁻], then pH = 14 − pOH.":" pH = −log[H₃O⁺]."}</p>`+field("pH =","pH");
-        const inp=W.querySelector('[data-r="pH"]'), go=()=>{ if(!inp.value.trim()){ g.msg("Type your answer in the box first.","warn"); return; } const v=num(inp.value), x2=+x.toPrecision(2), pH2=P.base? 14+Math.log10(x2) : -Math.log10(x2); if(Math.abs(v-pH)<=.02||Math.abs(v-pH2)<=.02){ H.win(); g.msg(`✔ pH = ${pH.toFixed(2)}`,"good"); H.done(); if(!H.helped) g.later(next,4500); } else { g.lose(); inp.classList.add("bad"); H.miss("pH",P.base?"✗ pOH = −log[OH⁻]; pH = 14 − pOH.":"✗ pH = −log[H₃O⁺]. Round to two decimal places.",{fill:()=>{ inp.value=pH.toFixed(2); go(); }}); } };
+        const inp=W.querySelector('[data-r="pH"]'), go=()=>{ const v=num(inp.value), x2=+x.toPrecision(2), pH2=P.base? 14+Math.log10(x2) : -Math.log10(x2); if(Math.abs(v-pH)<=.02||Math.abs(v-pH2)<=.02){ g.win(); g.msg(`✔ pH = ${pH.toFixed(2)}`,"good"); g.later(next,4500); } else { g.lose(); g.msg(P.base?"✗ pOH = −log[OH⁻]; pH = 14 − pOH.":"✗ pH = −log[H₃O⁺]. Round to two decimal places.","bad"); } };
         W.querySelector('[data-go="pH"]').onclick=go; inp.onkeydown=e=>{ if(e.key==="Enter") go(); }; return; } }
   }
-  host._t={help:()=>H,P:()=>P,x:()=>x,K:()=>Kv,eqv:()=>eqv,fillRight:()=>{ cols().forEach(s=>{ cells["c"+s.i]=cx(s); cells["e"+s.i]=ex(s,P.I[s.i]); }); draw(); },check:()=>checkTable(),setLevel:v=>{ lvl=v; next(); }};
+  host._t={P:()=>P,x:()=>x,K:()=>Kv,eqv:()=>eqv,fillRight:()=>{ cols().forEach(s=>{ cells["c"+s.i]=cx(s); cells["e"+s.i]=ex(s,P.I[s.i]); }); draw(); },check:()=>checkTable(),setLevel:v=>{ lvl=v; next(); }};
   next(); };
 
 /* ================= 4. Which Strategy? — sort equilibrium problems by what is given ================= */
@@ -23820,19 +23820,18 @@ EC.POT=POT;
 EC.potTable=function(hi=[]){ return `<table class="cmp ec-pot"><tr><th>Half-reaction</th><th>E° (V)</th></tr>${POT.slice().reverse().map(([m,ion,n,E])=>`<tr class="${hi.includes(m)?"hi":""}"><td>${ion} + ${n>1?n:""}e<sup>−</sup> → ${m}</td><td>${f2(E)}</td></tr>`).join("")}</table>`; };
 EC.PotGame=function(host){ let P=null, st=0;
   const g=A.Game(host,{how:"Two half-cells are joined. Use the standard reduction potentials to find the cathode, reverse the anode half-reaction (changing the sign of its E°), add the two potentials to get E°<sub>cell</sub>, and decide whether the reaction is spontaneous."});
-  g.button("Next pair",()=>next(),"ghost"); const H=A.HELP(g); /*p24*/
-  function next(){ g.fresh(); g.msg(""); H.reset(); st=0; const two=A.shuffle(POT.filter(p=>!/H/.test(p[0])||true)).slice(0,2); P=two; draw(); }
+  g.button("Next pair",()=>next(),"ghost");
+  function next(){ g.fresh(); g.msg(""); st=0; const two=A.shuffle(POT.filter(p=>!/H/.test(p[0])||true)).slice(0,2); P=two; draw(); }
   function draw(){ const [a,b]=P, ca=a[3]>b[3]?a:b, an=ca===a?b:a, E=+(ca[3]-an[3]).toFixed(2);
     g.stage.innerHTML=`<div class="ec-potg"><div>${EC.potTable([a[0],b[0]])}</div><div><p>Half-cells: <b>${a[0]} | ${a[1]}</b> and <b>${b[0]} | ${b[1]}</b></p><div data-r="q"></div></div></div>`;
     const q=g.stage.querySelector('[data-r="q"]');
     if(st===0){ q.innerHTML=`<p>Which half-cell is the <b>cathode</b> (where reduction happens)?</p><div class="seg" data-r="c"><button type="button" data-v="0">${a[0]} | ${a[1]}</button><button type="button" data-v="1">${b[0]} | ${b[1]}</button></div>`;
-      q.querySelector('[data-r="c"]').onclick=e=>{ const x=e.target.closest("button"); if(!x) return; if(P[+x.dataset.v]===ca){ st=1; g.msg(`✔ ${ca[1]} has the higher (more positive) reduction potential, so it is more easily reduced.`,"good"); draw(); } else { g.lose(); H.miss("c","The half-reaction with the more positive E° is the one that happens as a reduction.",{}); } }; }
+      q.querySelector('[data-r="c"]').onclick=e=>{ const x=e.target.closest("button"); if(!x) return; if(P[+x.dataset.v]===ca){ st=1; g.msg(`✔ ${ca[1]} has the higher (more positive) reduction potential, so it is more easily reduced.`,"good"); draw(); } else { g.lose(); g.msg("✗ The half-reaction with the more positive E° is the one that happens as a reduction.","bad"); } }; }
     else if(st===1){ q.innerHTML=`<p>Reduction at the cathode: ${ca[1]} + ${ca[2]}e<sup>−</sup> → ${ca[0]} &nbsp; E° = ${f2(ca[3])} V<br>Oxidation at the anode: ${an[0]} → ${an[1]} + ${an[2]}e<sup>−</sup> &nbsp; E° = <b>?</b></p><p>E°<sub>cell</sub> = E°<sub>reduction</sub> + E°<sub>oxidation</sub></p><div class="controls"><label>E°<sub>cell</sub> = <input class="eq2-in" data-r="in" style="width:6em" autocomplete="off"> V</label><button type="button" class="btn sm" data-r="go">Check</button></div>`;
-      const inp=q.querySelector('[data-r="in"]'), SU=`E°<sub>cell</sub> = (${f2(ca[3])} V) + (${f2(-an[3])} V): the anode’s E° with its sign changed`, MS=(m)=>{ g.lose(); A.markBox(inp,false); H.miss("e",m,{setup:SU,fill:()=>{ inp.value=E.toFixed(2); go(); }}); },
-        go=()=>{ const v=num(inp.value); if(v==null||isNaN(v)){ g.msg("Type E°<sub>cell</sub> in volts, for example 1.10 or −0.46.","warn"); return; } if(Math.abs(v-E)<=0.011){ st=2; H.win(); g.msg(`✔ Reversing the anode half-reaction changes its sign to ${f2(-an[3])} V. (${f2(ca[3])} V) + (${f2(-an[3])} V) = ${E.toFixed(2)} V. A positive E°<sub>cell</sub> means the reaction is spontaneous: this pair makes a working voltaic cell.`,"good"); H.done(); draw(); } else if(Math.abs(v+E)<=0.011){ MS("The sign is reversed. Check which half-reaction is reversed."); } else if(Math.abs(v-(ca[3]+an[3]))<=0.011){ MS("The anode half-reaction runs as an oxidation, so change the sign of its E° before adding."); } else { MS("Check the values you read from the table."); } };
+      const inp=q.querySelector('[data-r="in"]'), go=()=>{ const v=num(inp.value); if(v==null||isNaN(v)) return; if(Math.abs(v-E)<=0.011){ st=2; g.win(); g.msg(`✔ Reversing the anode half-reaction changes its sign to ${f2(-an[3])} V. (${f2(ca[3])} V) + (${f2(-an[3])} V) = ${E.toFixed(2)} V. A positive E°<sub>cell</sub> means the reaction is spontaneous: this pair makes a working voltaic cell.`,"good"); draw(); } else if(Math.abs(v+E)<=0.011){ g.lose(); g.msg("✗ The sign is reversed. Check which half-reaction is reversed.","bad"); } else if(Math.abs(v-(ca[3]+an[3]))<=0.011){ g.lose(); g.msg("✗ The anode half-reaction runs as an oxidation, so change the sign of its E° before adding.","bad"); } else { g.lose(); g.msg("✗ Check the values you read from the table.","bad"); } };
       q.querySelector('[data-r="go"]').onclick=go; inp.onkeydown=e=>{ if(e.key==="Enter") go(); }; }
-    else { const ov=`${an[0]} | ${an[1]} || ${ca[1]} | ${ca[0]}`; q.innerHTML=`<div class="ec-final" style="font-size:17px">${ov}</div><p class="muted">Cell notation: anode on the left, cathode on the right. E°<sub>cell</sub> = ${E.toFixed(2)} V</p>`; if(!H.helped) g.later(next,4500); } }
-  A.HELP.clearRed(g.stage); host._t={P:()=>P,help:()=>H};
+    else { const ov=`${an[0]} | ${an[1]} || ${ca[1]} | ${ca[0]}`; q.innerHTML=`<div class="ec-final" style="font-size:17px">${ov}</div><p class="muted">Cell notation: anode on the left, cathode on the right. E°<sub>cell</sub> = ${E.toFixed(2)} V</p>`; g.later(next,4500); } }
+  host._t={P:()=>P};
   next(); };
 
 /* ================= Enriched: Nernst explorer ================= */
@@ -29026,9 +29025,9 @@ NUC.FissionBalance=function(host){
 const GR=[["I",131,8.021,"d","days"],["P",32,14.28,"d","days"],["Rn",222,3.823,"d","days"],["Co",60,5.271,"y","years"],["Sr",90,29.1,"y","years"],["Cs",137,30.2,"y","years"],["H",3,12.31,"y","years"],["K",42,12.36,"h","hours"],["Fe",53,8.51,"min","minutes"],["Kr",85,10.73,"y","years"]];
 NUC.GraphReader=function(host){
   const g=A.Game(host,{how:"Read the half-life from the decay graph. Click the graph to drop guide lines, then type the half-life. Answers within the width of one small grid square are accepted.",scoreText:s=>`Correct ${s.right} · Streak ${s.streak}`});
-  g.button("New graph",()=>make(),"ghost"); let P=null; const HP=A.HELP(g); /*p24*/
+  g.button("New graph",()=>make(),"ghost"); let P=null;
   const W=560,H=330,L=62,B=50,R=18,Tp=16;
-  function make(){ g.fresh(); g.msg(""); HP.reset(); const [s,a,hl,u,un]=pick(GR), m0=pick([40,64,80,100,120]), ask=pick(["hl","hl","mass"]), nH=pick([2,3]);
+  function make(){ g.fresh(); g.msg(""); const [s,a,hl,u,un]=pick(GR), m0=pick([40,64,80,100,120]), ask=pick(["hl","hl","mass"]), nH=pick([2,3]);
     const nice=v=>{ const e=Math.pow(10,Math.floor(Math.log10(v))), f=v/e; return (f<=1?1:f<=2?2:f<=5?5:10)*e; }, step=nice(hl*4.2/8), tmax=Math.ceil(hl*4.2/step)*step;
     P={s,a,hl,u,un,m0,ask,nH,tmax,step,mk:null};
     const Z=Array.isArray(SYM)?SYM.indexOf(s):Object.keys(SYM).find(z=>SYM[z]===s);
@@ -29046,11 +29045,11 @@ NUC.GraphReader=function(host){
     if(P.mk){ const [x,y]=P.mk; s+=`<path d="M${L} ${r1(y)}H${r1(x)}V${H-B}" fill="none" stroke="${ORANGE}" stroke-width="1.6" stroke-dasharray="5 4"/><circle cx="${r1(x)}" cy="${r1(y)}" r="5" fill="${ORANGE}" stroke="${INK}"/>`; }
     s+=t((L+W-R)/2,H-12,`time (${un})`,{fs:12,w:700})+`<text transform="translate(16 ${(Tp+H-B)/2}) rotate(-90)" text-anchor="middle" font-family="Inter,Arial" font-weight="700" font-size="12" fill="${INK}">mass remaining (g)</text>`;
     g.stage.querySelector('[data-r="fig"]').innerHTML=T.svg(W,H,s,"Decay graph",{bg:false}); }
-  function check(){ const v=NUC.num?NUC.num(g.stage.querySelector("input").value):parseFloat(g.stage.querySelector("input").value); const inp=g.stage.querySelector("input"); if(!isFinite(v)){ g.msg("Type your answer in the box first.","warn"); return; }
+  function check(){ const v=NUC.num?NUC.num(g.stage.querySelector("input").value):parseFloat(g.stage.querySelector("input").value); if(!isFinite(v)){ g.msg("Type a number.","bad"); return; }
     const {hl,un,m0,ask,nH,step}=P;
-    if(ask==="hl"){ const tol=step/2*0.55+hl*0.01; if(Math.abs(v-hl)<=tol){ A.markBox(inp,true); HP.win(); g.msg(`✔ The mass falls from ${m0} g to ${m0/2} g in about ${+hl.toPrecision(4)} ${un}, so that is the half-life.`,"good"); HP.done(); } else { g.lose(); A.markBox(inp,false); HP.miss("hl","The half-life is the time it takes for half of the sample to decay.",{setup:`find ${m0/2} g (half of ${m0} g) on the mass axis, go across to the curve, then down to the time axis. Click the graph there to drop guide lines.`,fill:()=>{ inp.value=String(+hl.toPrecision(3)); check(); }}); } }
-    else { const a=m0/Math.pow(2,nH); if(Math.abs(v-a)<=a*.03){ A.markBox(inp,true); HP.win(); g.msg(`✔ The half-life is about ${+hl.toPrecision(4)} ${un}, so ${+(nH*hl).toPrecision(4)} ${un} is ${nH} half-lives: ${m0} g → ${Array.from({length:nH},(_,i)=>m0/Math.pow(2,i+1)).join(" g → ")} g.`,"good"); HP.done(); } else { g.lose(); A.markBox(inp,false); HP.miss("m",`First read the half-life from the graph: the time for ${m0} g to fall to ${m0/2} g. Then count how many half-lives fit in ${+(nH*hl).toPrecision(4)} ${un}.`,{setup:`number of half-lives = ${+(nH*hl).toPrecision(4)} ${un} ÷ the half-life; then halve ${m0} g once for each half-life`,fill:()=>{ inp.value=String(+a.toPrecision(3)); check(); }}); } } }
-  A.HELP.clearRed(g.stage); host._gr={P:()=>P,help:()=>HP}; make(); };
+    if(ask==="hl"){ const tol=step/2*0.55+hl*0.01; if(Math.abs(v-hl)<=tol){ g.win(); g.msg(`✔ The mass falls from ${m0} g to ${m0/2} g in about ${+hl.toPrecision(4)} ${un}, so that is the half-life.`,"good"); } else { g.lose(); g.msg(`✘ Find ${m0/2} g (half of ${m0} g) on the mass axis, go across to the curve, then down to the time axis. The half-life is about ${+hl.toPrecision(4)} ${un}.`,"bad"); } }
+    else { const a=m0/Math.pow(2,nH); if(Math.abs(v-a)<=a*.03){ g.win(); g.msg(`✔ The half-life is about ${+hl.toPrecision(4)} ${un}, so ${+(nH*hl).toPrecision(4)} ${un} is ${nH} half-lives: ${m0} g → ${Array.from({length:nH},(_,i)=>m0/Math.pow(2,i+1)).join(" g → ")} g.`,"good"); } else { g.lose(); g.msg(`✘ First read the half-life: the time for ${m0} g to fall to ${m0/2} g (about ${+hl.toPrecision(4)} ${un}). ${+(nH*hl).toPrecision(4)} ${un} is ${nH} half-lives, so ${a} g remain.`,"bad"); } } }
+  make(); };
 
 /* ===================== Choose the isotope for the job ===================== */
 const JOBS=[
@@ -30549,6 +30548,15 @@ function arrowSVG(p1,p2,obst,toAtom,segs,short){ let [x1,y1]=p1, [x2,y2]=p2; con
 function lpSpot(P,g,id,aim){ const [x,y]=P[id]; const nb=g.bonds.filter(b=>b.a===id||b.b===id).map(b=>b.a===id?b.b:b.a).filter(n=>P[n]).map(n=>Math.atan2(P[n][1]-y,P[n][0]-x)); const at=g.atoms.find(q=>q.id===id); if(at&&at.ch) nb.push(-Math.PI/4);
   let bestA=-Math.PI/2, bestD=-1; for(let k=0;k<16;k++){ const a=-Math.PI/2+k*Math.PI/8; const dmin=nb.length?Math.min(...nb.map(b=>{ let q=Math.abs(a-b)%(2*Math.PI); return q>Math.PI?2*Math.PI-q:q; })):Math.PI; const pref=aim? (dmin<0.9?-5+dmin:0)+Math.cos(a-Math.atan2(aim[1]-y,aim[0]-x)) : dmin-(Math.abs(a+Math.PI/2)<0.01?0:0.05)+(Math.sin(a)<0?0.02:0); if(pref>bestD+1e-6){ bestD=pref; bestA=a; } }
   return [x+Math.cos(bestA)*15,y+Math.sin(bestA)*15,bestA]; }
+/* Dec 25: every lone pair on O, N and halogens (Forrest: showing lone pairs in mechanisms helps). Count = (valence e- - bond order - charge)/2. */
+const LPV={O:6,N:5,F:7,Cl:7,Br:7,I:7,S:6};
+RX.lpCount=function(g,id){ const a=g.atoms.find(q=>q.id===id); if(!a||!LPV[a.el]) return 0; const bo=g.bonds.filter(b=>b.a===id||b.b===id).reduce((t,b)=>t+b.o,0); return Math.max(0,Math.floor((LPV[a.el]-bo-(a.ch||0))/2)); };
+function lpSpots(P,G,g,id,n,aim){ const [x,y]=P[id]; const used=G.bonds.filter(b=>(b.a===id||b.b===id)).map(b=>b.a===id?b.b:b.a).filter(v=>P[v]).map(v=>Math.atan2(P[v][1]-y,P[v][0]-x)); const at=G.atoms.find(q=>q.id===id); if(at&&at.ch) used.push(-Math.PI/4);
+  const out=[]; const dif=(a,b)=>{ let q=Math.abs(a-b)%(2*Math.PI); return q>Math.PI?2*Math.PI-q:q; };
+  if(aim&&n>0){ const f=lpSpot(P,G,id,aim); out.push(f[2]); used.push(f[2]); }
+  while(out.length<n){ let bestA=0, bestS=-1e9; for(let k=0;k<24;k++){ const a=-Math.PI/2+k*Math.PI/12; const d=used.length?Math.min(...used.map(b=>dif(a,b))):Math.PI; const sc=d+(Math.sin(a)<-0.5?0.03:0); if(sc>bestS+1e-6){ bestS=sc; bestA=a; } } out.push(bestA); used.push(bestA); }
+  return out.map(a=>[x+Math.cos(a)*15,y+Math.sin(a)*15,a]); }
+function lpDots(lx,ly,la){ const px=-Math.sin(la)*3.5, py=Math.cos(la)*3.5; return `<circle cx="${(lx+px).toFixed(1)}" cy="${(ly+py).toFixed(1)}" r="2.3" fill="${INK}"/><circle cx="${(lx-px).toFixed(1)}" cy="${(ly-py).toFixed(1)}" r="2.3" fill="${INK}"/>`; }
 /* where an arrow starts or ends: an atom (lone pair), a bond (its middle), or a point between two atoms (a bond about to form) */
 function apos(P,e,g,start,aim){ if(e.atom!=null){ if(start){ const q=lpSpot(P,g,e.atom,aim); return [q[0]+Math.cos(q[2])*5,q[1]+Math.sin(q[2])*5]; } return [P[e.atom][0],P[e.atom][1]]; } const [a,b]=e.bond; return [(P[a][0]+P[b][0])/2+(e.dx||0)*0.5,(P[a][1]+P[b][1])/2+(e.dy||0)*0.5]; }
 RX.render=function(g,P,o={}){ let s=""; const op=o.op||{}, bcol=o.bcol||{};
@@ -30556,7 +30564,8 @@ RX.render=function(g,P,o={}){ let s=""; const op=o.op||{}, bcol=o.bcol||{};
   (o.extra||[]).forEach(e=>{ s+=bline(P[e.a][0],P[e.a][1],P[e.b][0],P[e.b][1],e.o||1,gapOf(RX.at(g,e.a)),gapOf(RX.at(g,e.b)),e.col||GREEN,2.4,e.op==null?1:e.op,e.dash); });
   g.atoms.forEach(a=>{ if(!P[a.id]) return; s+=atomSVG(a,P[a.id][0],P[a.id][1],1,o.hl&&o.hl[a.id]); });
   const aimOf={}; (o.arrows||[]).forEach(r=>{ if(r.from.atom!=null) aimOf[r.from.atom]=apos(P,r.to,g,false); });
-  (o.lp||[]).forEach(id=>{ if(!P[id]) return; const [lx,ly,la]=lpSpot(P,g,id,aimOf[id]); const px=-Math.sin(la)*3.5, py=Math.cos(la)*3.5; s+=`<circle cx="${(lx+px).toFixed(1)}" cy="${(ly+py).toFixed(1)}" r="2.3" fill="${INK}"/><circle cx="${(lx-px).toFixed(1)}" cy="${(ly-py).toFixed(1)}" r="2.3" fill="${INK}"/>`; });
+  if(o.allLP){ const G=o.lpG||g; g.atoms.forEach(a=>{ if(!P[a.id]) return; const n=RX.lpCount(G,a.id); if(n) lpSpots(P,G,g,a.id,n,aimOf[a.id]).forEach(q=>{ s+=lpDots(q[0],q[1],q[2]); }); }); }
+  else (o.lp||[]).forEach(id=>{ if(!P[id]) return; const [lx,ly,la]=lpSpot(P,g,id,aimOf[id]); s+=lpDots(lx,ly,la); });
   (o.plus||[]).forEach(px=>{ s+=`<text x="${px.toFixed(1)}" y="${(o.cy||0)+7}" text-anchor="middle" font-family="Inter,Arial" font-weight="700" font-size="22" fill="${GRAY}">+</text>`; });
   (o.arrows||[]).forEach(r=>{ const ends=new Set([r.from.atom,r.to.atom,...(r.from.bond||[]),...(r.to.bond||[])].filter(v=>v!=null)); const obst=g.atoms.filter(a=>P[a.id]&&!ends.has(a.id)).map(a=>P[a.id]); const segs=[]; g.bonds.forEach(b=>{ if(!P[b.a]||!P[b.b]) return; if(r.from.bond&&r.from.bond.includes(b.a)&&r.from.bond.includes(b.b)) return; for(let q=0.2;q<0.85;q+=0.15) segs.push([P[b.a][0]+(P[b.b][0]-P[b.a][0])*q,P[b.a][1]+(P[b.b][1]-P[b.a][1])*q]); });
     const shortArr=!!(r.from.bond&&r.to.atom!=null&&r.from.bond.includes(r.to.atom)); s+=arrowSVG(apos(P,r.from,g,true,r.from.atom!=null?aimOf[r.from.atom]:null),apos(P,r.to,g,false),obst,r.to.atom!=null,segs,shortArr); });
@@ -30572,13 +30581,14 @@ RX.Player=function(host,rx,o={}){ const st=rx.states; let k=0, t=1, playing=fals
   for(let i=1;i<lays.length;i++){ const g=st[i].g, prev=lays[i-1].pos, P=lays[i].pos; g.atoms.filter(a=>a.el!=="H").forEach(a=>{ const hs=RX.Hs(g,a.id).filter(h=>prev[h]); if(hs.length<2) return; const slots=hs.map(h=>P[h]); const left=hs.slice(); const assign={};
       slots.forEach(()=>{}); for(const sl of slots){ let bi=0, bd=1e9; left.forEach((h,j)=>{ const d=Math.hypot(prev[h][0]-sl[0],prev[h][1]-sl[1]); if(d<bd){ bd=d; bi=j; } }); assign[left[bi]]=sl; left.splice(bi,1); } Object.assign(P,assign); }); }
   host.innerHTML=`<div class="rx-stage"><svg viewBox="0 0 ${W} ${H0}" width="${W}" style="max-width:100%;height:auto;display:block" role="img" aria-label="Animated reaction"></svg></div>
-   <div class="rx-ctl" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><button type="button" class="btn sm" data-r="play">▶ Play</button><button type="button" class="btn ghost sm" data-r="back">◀ Step back</button><button type="button" class="btn ghost sm" data-r="fwd">Step ▶</button><span class="rx-steps" data-r="dots"></span><span class="rx-speed" role="group" aria-label="Animation speed">Speed: ${["Slow","Medium","Fast"].map(x=>`<button type="button" class="btn ghost sm" data-sp="${x}" aria-pressed="${x===RX.speed}">${x}</button>`).join("")}</span></div>
-   <div class="rx-note" data-r="note" style="margin-top:6px"></div>`;
+   <div class="rx-ctl"><button type="button" class="btn sm" data-r="play">▶ Play</button><button type="button" class="btn ghost sm" data-r="back" aria-label="Previous step">◀ Back</button><button type="button" class="btn ghost sm" data-r="fwd">Next step ▶</button><button type="button" class="btn ghost sm" data-r="reset">↺ Start over</button>
+     <span class="rx-speed" role="group" aria-label="Animation speed">Speed: ${["Slow","Medium","Fast"].map(x=>`<button type="button" class="btn ghost sm" data-sp="${x}" aria-pressed="${x===RX.speed}">${x}</button>`).join("")}</span></div>
+   <div class="rx-where" data-r="where"></div><ol class="rx-steplist" data-r="dots"></ol>`;
   const svg=host.querySelector("svg"), $=q=>host.querySelector(`[data-r="${q}"]`);
   const key=(a,b)=>a<b?a+"_"+b:b+"_"+a;
   const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
   function frame(){ const s0=st[k], L0=lays[k];
-    if(t>=1||k>=st.length-1&&t>=1){ const s=st[k]; svg.innerHTML=`<rect width="${W}" height="${H0}" fill="#fff"/>`+RX.render(s.g,L0.pos,{plus:L0.plus,cy:L0.cy,arrows:o.noArrows?[]:(s.arrows||[]),lp:s.lp,hl:s.hl}); return; }
+    if(t>=1||k>=st.length-1&&t>=1){ const s=st[k]; svg.innerHTML=`<rect width="${W}" height="${H0}" fill="#fff"/>`+RX.render(s.g,L0.pos,{plus:L0.plus,cy:L0.cy,arrows:o.noArrows?[]:(s.arrows||[]),lp:s.lp,hl:s.hl,allLP:!o.noArrows}); return; }
     const s1=st[k+1], L1=lays[k+1], e=ease(Math.min(1,Math.max(0,(t-0.3)/0.6)));
     const P={}; s0.g.atoms.forEach(a=>{ const p0=L0.pos[a.id], p1=L1.pos[a.id]||p0; P[a.id]=[p0[0]+(p1[0]-p0[0])*e,p0[1]+(p1[1]-p0[1])*e]; });
     const b0=new Map(s0.g.bonds.map(b=>[key(b.a,b.b),b])), b1=new Map(s1.g.bonds.map(b=>[key(b.a,b.b),b]));
@@ -30586,17 +30596,23 @@ RX.Player=function(host,rx,o={}){ const st=rx.states; let k=0, t=1, playing=fals
     b0.forEach((b,kk)=>{ const n=b1.get(kk); if(!n){ g.bonds.push({...b}); op[kk]=t<0.3?1:Math.max(0,1-e*1.15); bcol[kk]=t<0.3&&Math.floor(t*14)%2?INK:RED; dash[kk]=t>=0.3; } else if(n.o!==b.o){ g.bonds.push({...b,o:e<0.5?b.o:n.o}); bcol[kk]=e<0.5?RED:GREEN; } else g.bonds.push({...b}); });
     b1.forEach((b,kk)=>{ if(!b0.has(kk)&&P[b.a]&&P[b.b]) extra.push({a:b.a,b:b.b,o:b.o,col:GREEN,op:Math.min(1,e*1.2),dash:e<0.6}); });
     const plus=e<0.5?L0.plus:L1.plus;
-    svg.innerHTML=`<rect width="${W}" height="${H0}" fill="#fff"/>`+RX.render(g,P,{op,bcol,dash,extra,plus,cy:L0.cy,arrows:t<0.3&&!o.noArrows?(s0.arrows||[]):[],lp:t<0.3?s0.lp:[]}); }
-  function dots(){ $("dots").innerHTML=st.map((s,i)=>`<button type="button" class="btn ghost sm" data-k="${i}" aria-current="${i===k&&t>=1}">${i===0?"Start":i===st.length-1?"Products":"Step "+i}</button>`).join(""); A.$$("[data-k]",$("dots")).forEach(b=>b.addEventListener("click",()=>{ stop(); k=+b.dataset.k; t=1; show(); })); }
-  function show(){ frame(); dots(); const s=st[k]; $("note").innerHTML=(t>=1? (k<st.length-1? (st[k+1].text||"") : (s.text||"")) : (st[k+1]&&st[k+1].text)||"") ; }
+    svg.innerHTML=`<rect width="${W}" height="${H0}" fill="#fff"/>`+RX.render(g,P,{op,bcol,dash,extra,plus,cy:L0.cy,arrows:t<0.3&&!o.noArrows?(s0.arrows||[]):[],lp:t<0.3?s0.lp:[],allLP:!o.noArrows,lpG:e<0.5?s0.g:s1.g}); }
+  const N=st.length-1;
+  /* the picture resting at state k shows the arrows of step k+1, so step k+1 is the one "up next" */
+  const actOf=()=>k>=N&&t>=1?N+1:k+1;
+  function dots(){ const L=$("dots"); if(!L.children.length){ L.innerHTML=st.slice(1).map((x,i)=>`<li data-k="${i+1}"><button type="button"><b>Step ${i+1}${N>1?" of "+N:""}.</b> ${(x.text||(i+1===N?"The products form.":"")).replace(/^Step \d+\s*\(([^)]*)\):\s*/,"($1) ")}</button></li>`).join(""); A.$$("li",L).forEach(li=>li.querySelector("button").addEventListener("click",()=>{ stop(); k=+li.dataset.k-1; t=1; show(); })); }
+    const act=actOf(); A.$$("li",L).forEach(li=>{ const i=+li.dataset.k; li.className=i===act?"now":i<act?"done":""; }); }
+  function show(){ frame(); dots(); const act=actOf();
+    $("where").innerHTML=act>N?`<b>Done:</b> these are the products. Press <b>Start over</b> to watch again.`:t<1?`<b>Step ${act} of ${N}</b> is playing.`:k===0?`<b>Start:</b> the reactants${o.noArrows?"":", with curved arrows showing step 1"}. Press <b>Play</b> to watch every step, or <b>Next step</b> to go one step at a time.`:`<b>Step ${act} of ${N} is next.</b>${o.noArrows?"":" The curved arrows show what will happen."} Press <b>Next step</b>.`; }
   function tick(now){ if(!host.isConnected) return; const dt=last?Math.min(.05,(now-last)/1000):0; last=now;
     if(playing&&hold>0){ hold-=dt; if(hold<=0){ hold=0; t=0; show(); } }
-    else if(playing){ t+=dt/(o.dur||RX.SPEEDS[RX.speed]); if(t>=1){ t=1; if(k<st.length-1){ k++; if(k>=st.length-1){ playing=false; $("play").textContent="▶ Replay"; } else { hold=Math.max(1.2,RX.SPEEDS[RX.speed]*0.25); } } show(); } frame(); if(Math.floor(now/250)!==Math.floor((now-dt*1000)/250)) show(); } raf=requestAnimationFrame(tick); }
+    else if(playing){ t+=dt/(o.dur||RX.SPEEDS[RX.speed]); if(t>=1){ t=1; if(k<st.length-1){ k++; if(k>=st.length-1){ playing=false; $("play").textContent="▶ Play again"; } else { hold=Math.max(1.2,RX.SPEEDS[RX.speed]*0.25); } } show(); } frame(); if(Math.floor(now/250)!==Math.floor((now-dt*1000)/250)) show(); } raf=requestAnimationFrame(tick); }
   A.$$("[data-sp]",host).forEach(b=>b.addEventListener("click",()=>{ RX.speed=b.dataset.sp; try{ localStorage.setItem("orgSpeed",RX.speed); }catch(e){} A.$$("[data-sp]",host).forEach(q=>q.setAttribute("aria-pressed",String(q===b))); }));
-  function stop(){ playing=false; hold=0; $("play").textContent=k>=st.length-1?"▶ Replay":"▶ Play"; }
+  function stop(){ playing=false; hold=0; $("play").textContent=k>=st.length-1?"▶ Play again":"▶ Play"; }
   $("play").addEventListener("click",()=>{ if(playing){ stop(); return; } if(k>=st.length-1){ k=0; } t=0; hold=0; playing=true; $("play").textContent="❚❚ Pause"; });
   $("fwd").addEventListener("click",()=>{ stop(); if(k<st.length-1){ t=0; hold=0; playing=true; const kk=k; const w=setInterval(()=>{ if(k>kk||!playing){ clearInterval(w); playing=false; t=1; show(); } },60); } });
   $("back").addEventListener("click",()=>{ stop(); if(k>0) k--; t=1; show(); });
+  $("reset").addEventListener("click",()=>{ stop(); k=0; t=1; show(); });
   show(); raf=requestAnimationFrame(tick);
   return {stop}; };
 
@@ -31373,7 +31389,19 @@ O.figRow=function(list,o={}){ return `<div class="og-figrow">${list.map(([s,cap,
 O.fgRow=function(list,o={}){ return O.figRow(list.map(it=>{ const [s,how]=Array.isArray(it)?it:[it]; const m=O.from(s);
     if(o.mode==="formula") return [s,`${O.condensed(m)}<br><span style="color:#5f6b72">${O.formula(m)}</span>`,how||"struct"];
     const drop=["alcohol","halide","amine","ether"]; const G=O.groups(m); const bx=G.map(x=>({atoms:x.atoms.filter(a=>a!=null&&!(drop.includes(x.t)&&m.atoms[a].el==="C"))})).filter(b=>b.atoms.length);
-    return [s,O.name(m),how||"struct",(how||"struct")==="struct"?{boxes:bx}:{}]; }),{L:o.L||36}); };
+    const CLS={halide:"halide",alcohol:"alcohol",ether:"ether",aldehyde:"aldehyde",ald:"aldehyde",ketone:"ketone",acid:"organic acid",ester:"ester",amine:"amine",amide:"amide"};
+    const cl=o.cls&&G.length?CLS[G[0].t]||G[0].t:"";
+    return [s,O.name(m)+(cl?`<br><span style="color:#5f6b72;font-weight:500">${cl}</span>`:""),how||"struct",(how||"struct")==="struct"?{boxes:bx}:{}]; }),{L:o.L||36}); };
+/* Dec 25: reaction equations drawn with structural formulas.
+   parts: "SMILES" | [SMILES,{box:[atom indexes],how:"skel",cap:"caption",col:"#hex"}] | "=text" (formula as text) | "+" | ">conditions" (arrow) */
+O.rxFig=function(parts,o={}){ const L=o.L||44;
+  const cell=x=>{ if(x==="+") return `<span class="rxf-op">+</span>`;
+    if(typeof x==="string"&&x[0]===">") return `<span class="rxf-arrow"><small>${x.slice(1)}</small><svg width="74" height="16" viewBox="0 0 74 16"><path d="M2 8 H66" stroke="#1B2328" stroke-width="2.2"/><path d="M62 3 L71 8 L62 13 Z" fill="#1B2328"/></svg></span>`;
+    if(typeof x==="string"&&x[0]==="=") return `<span class="rxf-t">${x.slice(1)}</span>`;
+    const [sm,op]=Array.isArray(x)?x:[x,{}]; const m=O.from(sm); const how=op.how||"struct";
+    const bl=op.box?(Array.isArray(op.box[0])?op.box:[op.box]):[]; const bx=bl.length?{boxes:bl.map(a=>({atoms:a,col:op.col}))}:{};
+    return `<figure class="rxf-m">${pic(m,how,Object.assign({L,fs:15},bx))}<figcaption>${op.cap===undefined?O.name(m):op.cap}</figcaption></figure>`; };
+  return `<div class="rxf-wrap"><div class="rxf">${parts.map(cell).join("")}</div>${o.note?`<p class="rxf-note">${o.note}</p>`:""}</div>`; };
 /* simple horizontal bar chart (handles negative values). items: [[label, value, color]] */
 O.barChart=function(items,o={}){ const W=620, rowH=34, t=30, b=40, l=150, r=60, H=t+b+items.length*rowH; const vals=items.map(x=>x[1]);
   const lo=Math.min(0,o.min??Math.min(...vals)), hi=Math.max(0,o.max??Math.max(...vals)); const X=v=>l+(v-lo)/(hi-lo)*(W-l-r);
@@ -32173,8 +32201,13 @@ S.PctEmpGame=function(host){ let done=0, cur=null, yn=null, k3=0;
   C.val=raw=>{ const p=A.parseTyped(clean(raw)); return p&&isFinite(p.v)?p.v:null; };
   C.sfRange=sfRange;
   const plural=n=>`${n} significant figure${n>1?"s":""}`;
+  /* Dec 25 (coordinator's call for Forrest): a sign or power-of-10 slip is a MISS, not a neutral prompt. check() returns false for it,
+     and the game's next "bad" message is led by the slip's hint (A.Game wrapper below). Rounding prompts stay neutral. */
+  const SLIP=/^(Check the sign|That’s off by a power of 10)/; let slip=null, slipQ=false;
+  C.isSlip=r=>typeof r==="string"&&SLIP.test(r);
   C.check=(raw,want,o={})=>{
-    const r=check0(raw,want,o); if(typeof r==="string") note(raw); return r; };
+    const r=check0(raw,want,o); if(C.isSlip(r)){ slip=r; if(!slipQ){ slipQ=true; Promise.resolve().then(()=>{ slip=null; slipQ=false; }); } return false; } if(typeof r==="string") note(raw); return r; };
+  C.lastSlip=()=>slip;
   function check0(raw,want,o){
     const s=clean(raw); if(!s) return false;
     const p=A.parseTyped(s); if(!p||!isFinite(p.v)) return "Type your answer as a number.";
@@ -32262,7 +32295,8 @@ S.PctEmpGame=function(host){ let done=0, cur=null, yn=null, k3=0;
   const MB=A.markBox;
   A.markBox=(el,ok)=>{ if(!ok&&el&&C.isPrompted(el)){ el.classList.remove("ok","no"); return ok; } if(!ok&&el){ wrongOther=true; flush(); } return MB(el,ok); };
   const G0=A.Game;
-  A.Game=function(){ const st=G0.apply(this,arguments); if(st&&st.lose){ const l=st.lose; st.lose=()=>{ if(prompted.length&&!wrongOther) return; l(); }; } return st; };
+  A.Game=function(){ const st=G0.apply(this,arguments); if(st&&st.lose){ const l=st.lose; st.lose=()=>{ if(prompted.length&&!wrongOther) return; l(); }; }
+    if(st&&st.msg){ const m0=st.msg; st.msg=(html,cls)=>{ if(cls==="bad"&&slip&&typeof html==="string"&&!/sign|power of 10/i.test(html)) html=slip+" "+html; return m0(html,cls); }; } return st; };
   Object.assign(A.Game,G0);
 })();
 
@@ -34117,7 +34151,7 @@ A.DRILL={
       const slip= typeof r==="string"? r : "";
       if(r===true){ A.markBox(inp,true); inp.disabled=true; btn.disabled=true; H.ok(id); d.onRight&&d.onRight(p); return; }
       A.markBox(inp,false); g.lose(); const w=first(want);
-      let m= !p? (d.notNum||"Type a number.") : (w&&isFinite(w)&&Math.abs(p.v+w)<=Math.abs(w)*.02&&w!==0)? "Check the sign." : (w&&p.v&&Math.sign(p.v)===Math.sign(w)&&Math.abs(Math.log10(Math.abs(p.v/w)))>0.9&&Math.abs(Math.log10(Math.abs(p.v/w))-Math.round(Math.log10(Math.abs(p.v/w))))<.02)? "That’s off by a power of 10." : "";
+      let m= !p? (d.notNum||"Type a number.") : (!d.judge&&A.CALC.lastSlip&&A.CALC.lastSlip())? A.CALC.lastSlip() : (w&&isFinite(w)&&Math.abs(p.v+w)<=Math.abs(w)*.02&&w!==0)? "Check the sign." : (w&&p.v&&Math.sign(p.v)===Math.sign(w)&&Math.abs(Math.log10(Math.abs(p.v/w)))>0.9&&Math.abs(Math.log10(Math.abs(p.v/w))-Math.round(Math.log10(Math.abs(p.v/w))))<.02)? "That’s off by a power of 10." : "";
       const h=d.hint? d.hint(p,want) : ""; if(slip) m=slip; m= m&&h? `${m} ${h}` : (m||h||"Not quite. Check your work.");
       H.miss(id,m,{setup:d.setup,fill:()=>{ inp.value= d.put!=null? (typeof d.put==="function"? d.put() : d.put) : A.HELP.ans(w,(d.o&&d.o.sf)||3); A.markBox(inp,null); check(); }}); }
     btn.addEventListener("click",check); inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); check(); } });
