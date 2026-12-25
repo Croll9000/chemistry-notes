@@ -7,7 +7,7 @@
 <title>Intermolecular Forces &amp; Properties</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=c805deacc6">
+<link rel="stylesheet" href="site.css?v=8f1056112e">
 </head>
 <body>
 <main class="wrap">
@@ -161,7 +161,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=c805deacc6"></script>
+<script src="site.js?v=8f1056112e"></script>
 <script>(function(){
 
 const A=AS, B=A.U4;
@@ -171,11 +171,7 @@ const live=(id,k,o)=>{ const el=A.$(id); const f=()=>{ if(el.isConnected) el.inn
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px" id="hero-live"></div>`; anim("#hero-live",t=>B.propArt("bp",t)); 
 A.$("#prop-key").innerHTML=B.imfKey(["id","hb","dd","ldf"]);
 anim("#bp-art",t=>B.propArt("bp",t)); anim("#st-art",t=>B.propArt("st",t)); anim("#visc-art",t=>B.propArt("visc",t)); A.$("#sol-art").innerHTML=B.propArt("sol"); anim("#solv-art",t=>B.solvationArt(t));
-B.BoilRace(A.$("#br-host"));
-A.QSet(A.$("#lq-br"),[
- {type:"mc",stem:"In the Boiling Race with the other molecules (CH<sub>4</sub>, HCl, NH<sub>3</sub>, H<sub>2</sub>O), which substance boiled last?",choices:["CH<sub>4</sub>","HCl","NH<sub>3</sub>","H<sub>2</sub>O"],ans:4,explain:"Water’s hydrogen bonds are the strongest attractions among these molecules, so it needs the highest temperature (100 °C)."},
- {type:"mc",stem:"F<sub>2</sub>, Cl<sub>2</sub> and Br<sub>2</sub> all have only London dispersion forces. Why did Br<sub>2</sub> boil at the highest temperature of the three?",choices:["Br<sub>2</sub> is polar.","Br<sub>2</sub> molecules are the largest, so their London forces are strongest.","Br<sub>2</sub> has hydrogen bonds.","Br<sub>2</sub> has the strongest covalent bond."],ans:2,explain:"Larger electron clouds form temporary dipoles more easily."}
-],{id:"lq-br",title:"Lab Questions"});
+A.BOILR.Lab(A.$("#br-host"),{questions:A.$("#lq-br")});
 B.PennyDrops(A.$("#pd-host"));
 B.ViscRace(A.$("#vr-host"));
 B.DissolveLab(A.$("#dl-host"));

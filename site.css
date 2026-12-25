@@ -3503,6 +3503,35 @@ table.nt.vac-tbl{font-size:15px;width:100%;min-width:0}table.nt.vac-tbl th{font-
 @media(max-width:560px){table.nt.vac-tbl{font-size:13.5px}table.nt.vac-tbl th{font-size:12px;padding:5px 4px}table.nt.vac-tbl td{padding:6px 4px}}
 .vac-sc.oc-g{flex:420 1 270px}.oc-g>div{padding:8px 6px}
 
+/* ===== c9zy (Dec 25): upgrades of older labs. Needs c9zw.css ===== */
+.vac-sc.ml-sc{flex:1 1 330px}.ml-eq{font-size:16px;font-weight:600}
+.ml-nb input{width:86px;text-align:center}.ml-nb input:disabled{background:#eef2f4;border-color:var(--line)}.ml-nb input.ok{background:#e2f6e6;border-color:#2f9e44}.ml-nb input.no{background:#fde8e8;border-color:#d64545}
+.vac-key>span.ml-eq{display:block;line-height:1.7}
+@media(max-width:560px){.ml-nb input{width:62px;padding:6px 4px}table.nt.vac-tbl th,table.nt.vac-tbl td{padding:6px 4px;font-size:13.5px}}
+.vac-key svg{flex:none}
+@media(max-width:560px){table.nt.vac-tbl.gp-tbl{table-layout:fixed;width:100%}table.nt.vac-tbl.gp-tbl th{font-size:11.5px;padding:6px 2px;overflow-wrap:normal;letter-spacing:-.02em}table.nt.vac-tbl.gp-tbl th:nth-child(2){width:25%}}
+.st-mol{margin:14px 0;display:block;max-width:none;width:auto}.vac-key>span.ml-eq[hidden]{display:none}.st-mol .sw-row{flex-wrap:wrap;white-space:normal;margin-top:6px}.st-mol .inp{width:84px;text-align:center}.st-mol .inp.ok{background:#e2f6e6;border-color:#2f9e44}.st-mol .inp.no{background:#fde8e8;border-color:#d64545}
+.law-more{padding-top:0}.law-more:empty{display:none}.law-left{display:flex;flex-direction:column;gap:10px;min-width:0}.law-heat svg{display:block;width:100%;max-width:420px}
+.law-wait .g8-cv,.law-wait .law-heat,.law-wait .g8-ctl{opacity:.6}.law-ct{display:block;max-width:420px}.law-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:8px}.law-bar{flex:1 1 70px;height:12px;border-radius:6px;background:#e6edf0;overflow:hidden}.law-bar i{display:block;height:100%;width:0;background:#1f8fa8}
+[data-w="lab"] .status[hidden],[data-w="lab"] .chk[hidden]{display:none}
+.law-left .g8-cv{flex:none}
+.law-hidek .g8-tbl th:last-child,.law-hidek .g8-tbl tr>td:nth-child(5){display:none}
+.br-nb select{max-width:158px;padding:7px 6px;font-size:14px}.br-nb select.ok{background:#e2f6e6;border-color:#2f9e44}.br-nb select.no{background:#fde8e8;border-color:#d64545}
+@media(max-width:560px){.br-nb select{max-width:112px;font-size:12.5px;padding:6px 2px}table.nt.vac-tbl.br-nb th{font-size:11.5px;padding:6px 2px}}
+/* the drawings inside a clickable part are redrawn many times a second, and a click is lost when its target is replaced between press and release. Only the fixed first rectangle takes the pointer */
+.vac-hit>*{pointer-events:none}.vac-hit>rect:first-child{pointer-events:all}
+[data-r="lb"]{pointer-events:none}
+.br-pic{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;padding-top:6px}.br-cols{display:grid;grid-template-columns:repeat(4,1fr);gap:0}.br-cols.n3{grid-template-columns:repeat(3,1fr)}.br-cols svg{display:block;overflow:visible;width:100%;height:auto}
+.br-bar{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px 26px;padding:12px 14px 14px;margin:-3px 0 12px;background:linear-gradient(#f05252,#e03131 30%,#a51d1d);border:2.4px solid #3b332e;border-radius:6px 6px 14px 14px;position:relative}
+.br-lcd{background:#dcefc0;border:6px solid #1b2328;border-radius:9px;color:#1f3315;font:700 26px/1.25 'JetBrains Mono',ui-monospace,monospace;padding:4px 16px;min-width:158px;text-align:center}
+.br-sw{display:flex;align-items:center;gap:12px;border:2.4px solid #3b332e;border-radius:12px;background:#fff;color:#1b2328;padding:9px 18px 9px 12px;font:inherit;text-align:left;cursor:pointer}.br-sw:hover{background:#eef9fb}.br-sw:focus-visible{outline:3px solid #1f8fa8;outline-offset:2px}.br-sw b,.br-sw small{display:block}.br-sw small{font-size:14px;color:#0e5f72;font-weight:600}.br-sw i{width:58px;height:30px;border-radius:15px;background:#868e96;border:2px solid #3b332e;position:relative;flex:none}.br-sw i:after{content:"";position:absolute;left:3px;top:2px;width:22px;height:22px;border-radius:50%;background:#fff;border:1.5px solid #3b332e;transition:left .15s}.br-sw[aria-pressed="true"] i{background:#e8590c}.br-sw[aria-pressed="true"] i:after{left:28px}.br-sw.off{cursor:not-allowed;opacity:.75}
+.br-wide{display:none}@media(max-width:640px){.br-cols,.br-cols.n3{grid-template-columns:repeat(2,1fr)}.br-cols.n3 svg:last-child{grid-column:span 2;width:50%;margin:0 auto}.br-cols.n3 svg:last-child .br-wide{display:inline}}
+.vac-gr.br-gr{margin:14px 0;flex:none}.br-gr [data-r="g"]{min-height:0}.br-tb{flex:2 1 520px;min-width:0}.br-gr svg{display:block;width:100%;height:auto}
+
+.std-a .btn.std-ok,.std-a .btn.std-ok:disabled{opacity:1;color:#0b6b36;background:#e9f7ee;border-color:#00A04A}
+
+.std-keep{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin:12px 16px 0;padding:8px 14px;border:1px solid #cfdde1;border-radius:10px;background:#fff;font-size:15px}
+
 /* Dec 25 (Forrest): KE solid red, PE solid blue, heat gold (AS.EN). Particles on a Spring had PE red and KE blue. */
 .t7-meter.two>div:nth-child(2) .t7-bar i{background:#E00000}
 .t7-bar.pe i{background:#2E75D6}

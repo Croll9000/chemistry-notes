@@ -7,7 +7,7 @@
 <title>Conservation Laws</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=c805deacc6">
+<link rel="stylesheet" href="site.css?v=8f1056112e">
 </head>
 <body>
 <main class="wrap">
@@ -56,10 +56,10 @@
     </div>
   </section>
 
-  <p class="bridge">Run the same reaction in an open flask and in a closed flask on a balance.</p>
+  <p class="bridge">Run the same reaction in an open bottle and in a capped bottle on a balance.</p>
 
   <section class="lab" id="flask">
-    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Open or Closed Flask?</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Mass in Open and Closed Bottles</h3></div>
     <div id="fl-host"></div>
     <div class="labq" id="lq-fl"></div>
   </section>
@@ -160,7 +160,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=c805deacc6"></script>
+<script src="site.js?v=8f1056112e"></script>
 <script>(function(){
 
 const A=AS, R=A.U5, B=A.U4, sub=R.sub;
@@ -172,11 +172,7 @@ const onPan=(x,y,f,n)=>{ let s=""; for(let i=0;i<n;i++){ const c=n===1?0:(i-(n-1
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${scaleSVG(onPan(78,90,"H2",2)+onPan(150,90,"O2",1),onPan(390,90,"H2O",2),0,{w:480,h:200,l:"2H₂ + O₂",r:"2H₂O"})}</div>`;
 A.$("#scale-art").innerHTML=scaleSVG(onPan(62,88,"CH4",1)+onPan(100,90,"O2",1)+onPan(136,90,"O2",1),onPan(362,88,"CO2",1)+onPan(425,90,"H2O",2),0,{l:"CH₄ + 2O₂ (reactants)",r:"CO₂ + 2H₂O (products)"});
 A.$("#mass-ex").innerHTML=R.massExample({r:["Na","Cl2"],p:["NaCl"],c:[2,1,2]},[5.00,null,12.71]);
-R.FlaskLab(A.$("#fl-host"));
-A.QSet(A.$("#lq-fl"),[
- {type:"mc",stem:"In the open flask, the balance reading decreased. Which statement explains this?",choices:["Mass was destroyed by the reaction.","A gaseous product escaped from the flask.","The baking soda changed into energy.","The balance stopped working."],ans:2,explain:"Carbon dioxide gas left the open flask, so its mass was no longer measured."},
- {type:"mc",stem:"Why did the mass stay the same in the closed flask?",choices:["No reaction took place.","All of the products, including the gas, stayed in the system.","The balloon added mass.","Gases have no mass."],ans:2,explain:"Nothing could leave the closed system, so the total mass of the products equaled the total mass of the reactants."}
-],{id:"lq-fl",title:"Lab Questions"});
+A.MASSLAB.Lab(A.$("#fl-host"),{questions:A.$("#lq-fl")});
 /* Missing mass with a calculation table */
 (function(){ const SET=[
  {eq:{r:["Na","Cl2"],p:["NaCl"],c:[2,1,2]},m:[5.00,null,12.71],story:"5.00 g of sodium metal reacts completely with chlorine gas, producing 12.71 g of sodium chloride. What mass of chlorine gas reacted?"},
