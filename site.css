@@ -3417,4 +3417,16 @@ main .lab .cell.sel,main .lab .cell.sel *{color:#1B2328!important}
 /* keep a value and its unit on one line, so it can be picked up */
 .t7-prob .t7-val:not([data-k="unk"]),.qp-t .t7-val:not([data-k="unk"]){white-space:nowrap}
 
+/* Dec 25: c9zk_kinetics.js */
+.kst{margin-top:10px;padding:10px 12px;border:1.5px solid #cfe0ea;border-radius:12px;background:#f7fbfd}
+.kst-h{margin-bottom:6px}
+.kst-s{display:flex;gap:10px;align-items:flex-start;margin:7px 0}
+.kst-s.kst-off{opacity:.45}
+.kst-n{flex:0 0 22px;height:22px;border-radius:50%;background:#1b6f8a;color:#fff;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center}
+.kst-eq{font-size:16px;margin-top:4px}
+.kst-fb.good{color:#2b8a3e;font-weight:600}.kst-fb.bad{color:#c92a2a;font-weight:600}
+.kog{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+.kog-c{flex:1 1 220px;max-width:250px;border:1.5px solid #e1e8ec;border-radius:12px;padding:8px;background:#fff;text-align:center}
+.kog-r{font-weight:700;margin-top:2px}
+
 /* ==== DEC9 END ==== */
