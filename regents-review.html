@@ -9,36 +9,63 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=c20fbc8783">
 <style>
-.rr-top{width:100%;border-collapse:collapse;font-size:15.5px;color:var(--ink)}
-.rr-top th{background:var(--teal);color:#fff;text-align:left;padding:8px 12px;font-weight:600}
-.rr-top td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
-.rr-top tr:nth-child(even) td{background:var(--row)}
-.rr-top td:first-child b{font-size:16.5px}
-.rr-top small{display:block;color:#56636a;font-size:13px}
-.rr-top a{color:var(--teal-ink)}
-.rr-bar{display:flex;align-items:center;gap:8px;min-width:130px}
-.rr-bar b{min-width:20px;text-align:right}
-.rr-bar i{display:block;height:14px;background:var(--teal);border-radius:2px}
-.rr-bar i+i{margin-left:-8px;background:#0e5f72}
+[hidden]{display:none!important}
+.rr-tabs{display:flex;gap:4px;border-bottom:3px solid var(--teal);margin-top:22px;scroll-margin-top:70px}
+.rr-tab{font:600 17px/1.2 Inter,system-ui,sans-serif;color:var(--teal-ink);background:var(--row);border:0;border-radius:8px 8px 0 0;padding:13px 24px;cursor:pointer}
+.rr-tab[aria-selected=true]{background:var(--teal);color:#fff}
+.rr-tab:not([aria-selected=true]):hover{background:var(--ch-hov,#e2f1f6)}
+.rr-panel{padding:18px 0 0;color:var(--ink)}
+.rr-lead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 20px;margin-bottom:16px}
+.rr-lead p{margin:0;font-size:17px}
+.rr-seg{display:flex;gap:6px}
+.rr-exams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+.rr-exam h2{font-size:23px;margin:0;color:var(--ink)}
+.rr-exam>p{margin:2px 0 10px;font-size:15px;color:#56636a}
+.rr-tile{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;text-align:left;font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;padding:11px 14px;margin-bottom:8px;cursor:pointer}
+.rr-tile:hover,.rr-qb:hover{border-color:var(--teal);background:var(--row)}
+.rr-tile b{font-size:16.5px;line-height:1.3}
+.rr-tile small{grid-column:1;color:#56636a;font-size:14px}
+.rr-st{grid-column:2;grid-row:1/3;font-size:14px;color:#56636a;white-space:nowrap}
+.rr-st.part{color:var(--teal-ink);font-weight:600}
+.rr-st.done{color:var(--good);font-weight:700}
+.rr-topic{border:1px solid var(--line);border-radius:8px;background:#fff;margin-bottom:8px}
+.rr-topic summary{display:grid;grid-template-columns:minmax(0,1fr) 220px 96px;gap:14px;align-items:center;padding:11px 14px;cursor:pointer;list-style:none}
+.rr-topic summary::-webkit-details-marker{display:none}
+.rr-topic summary:hover{background:var(--row)}
+.rr-tn b{display:block;font-size:16.5px;padding-left:18px}.rr-tn b::before{content:"›";display:inline-block;width:18px;margin-left:-18px;color:var(--teal-ink);font-weight:700}
+.rr-topic[open] .rr-tn b::before{transform:rotate(90deg) translateY(4px)}
+.rr-tn small{display:block;color:#56636a;font-size:13px;margin-left:18px}
+.rr-bar{display:flex}.rr-bar i{display:block;height:14px;background:var(--teal)}.rr-bar i+i{background:#0e5f72}
+.rr-n{font-size:15px;font-weight:600;text-align:right;white-space:nowrap}
+.rr-more{padding:4px 14px 14px 32px;font-size:16px}
+.rr-more p{margin:0 0 8px}
+.rr-ql{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.rr-qb{display:flex;gap:10px;align-items:baseline;text-align:left;font:inherit;font-size:15px;color:var(--ink);background:#fff;border:1px solid var(--line);border-left:5px solid #b9c7cd;border-radius:6px;padding:9px 12px;cursor:pointer}
+.rr-qb b{white-space:nowrap}
+.rr-qb.g{border-left-color:#00843c}.rr-qb.b{border-left-color:#c40000}
+.rr-nav{position:sticky;top:var(--under,0px);z-index:5;display:flex;justify-content:space-between;align-items:center;gap:14px;background:#fff;border-bottom:2px solid var(--teal);padding:10px 0;margin-bottom:16px}
+.rr-nav1{display:flex;align-items:center;gap:14px}
+.rr-nav .btn{white-space:nowrap;flex:none}
+.rr-where{font-size:15px;color:#56636a;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.rr-dots .rr-rd{width:auto;border-radius:20px;padding:0 14px;font-weight:600;font-size:14.5px}
+.rr-title{font-size:28px;line-height:1.2;margin:0 0 10px;color:var(--ink);outline:0}
+.rr-dots{display:flex;gap:8px;flex:none}
+.rr-dots button{width:40px;height:40px;border-radius:50%;border:2px solid #9fb0b7;background:#fff;color:var(--ink);font:700 15px/1 Inter,sans-serif;cursor:pointer;padding:0}
+.rr-dots button:hover{border-color:var(--teal);background:var(--row)}
+.rr-dots .g{background:#00843c;border-color:#00843c;color:#fff}.rr-dots .b{background:#c40000;border-color:#c40000;color:#fff}
+.rr-dots button.g:hover{background:#006b31}.rr-dots button.b:hover{background:#a00000}
+.rr-body{display:flex;flex-direction:column;gap:14px}
+.rr-body .q{transition:box-shadow .4s}.rr-hit{box-shadow:0 0 0 4px rgba(64,186,210,.55)}
+.rr-end{border-top:2px solid var(--line);margin-top:20px;padding-top:14px}
+.rr-sum{color:var(--ink);font-size:17px;margin:0 0 12px}
+.rr-pn{display:flex;justify-content:space-between;gap:12px}.rr-pn .btn{max-width:48%}
+.rr-src{font-size:13.5px;color:#56636a;margin:26px 0 0}
+#rr-results{font-size:16px}
 .rr-key i{display:inline-block;width:14px;height:12px;border-radius:2px;margin:0 4px 0 10px;background:var(--teal);vertical-align:-1px}
 .rr-key i.a{background:#0e5f72}
-.rr-chips{display:flex;flex-wrap:wrap;gap:6px}
 .rr-chip{font:inherit;font-size:14.5px;background:#fff;color:var(--ink);border:1.5px solid var(--ch-bd,#9fc4d6);border-radius:8px;padding:6px 11px;cursor:pointer}
 .rr-chip:hover{background:var(--ch-hov,#e2f1f6)}
 .rr-chip[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
-.rr-now{background:var(--row);border-left:4px solid var(--teal);padding:8px 12px;color:var(--ink);font-size:15.5px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
-.rr-ex{font-size:20px;margin:8px 0 0}
-.rr-c{border:1px solid var(--line);border-radius:6px;background:#fff;scroll-margin-top:70px}
-.rr-ch{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;text-align:left;background:none;border:0;padding:12px 16px;cursor:pointer;color:var(--ink);font:inherit}
-.rr-ch:hover{background:var(--row)}
-.rr-ch b{font-size:18px;line-height:1.25}
-.rr-ch small{color:#56636a;font-size:14px;grid-column:1}
-.rr-dots{display:flex;gap:5px;grid-row:1/3;grid-column:2;align-items:center}
-.rr-dots i{width:26px;height:26px;border-radius:50%;border:2px solid #b9c7cd;font:700 12px/22px Inter,sans-serif;text-align:center;color:#56636a}
-.rr-dots i.g{background:#00843c;border-color:#00843c;color:#fff}
-.rr-dots i.b{background:#c40000;border-color:#c40000;color:#fff}
-.rr-body{padding:4px 16px 18px;display:flex;flex-direction:column;gap:14px;border-top:1px solid var(--line)}
-.rr-body .rcl-h{padding-top:12px}
 .rr-p{color:var(--ink);font-size:17px;line-height:1.6;margin:0;max-width:760px;width:100%;align-self:center;text-indent:1.4em}
 .rr-ul{color:var(--ink);font-size:17px;line-height:1.55;max-width:720px;align-self:center;margin:0;padding-left:26px}
 .rr-eq{align-self:center;color:var(--ink);font-size:18px;text-align:center;font-family:var(--f-math);max-width:100%;overflow-x:auto}
@@ -74,16 +101,17 @@
 .rr-body tr.right td{background:var(--good-bg)}.rr-body tr.wrong td{background:var(--bad-bg)}
 .rr-row tr[tabindex]{cursor:pointer}.rr-row tr[tabindex]:hover td{box-shadow:inset 0 0 0 99px rgba(64,186,210,.18)}
 .rr-row tr:focus-visible{outline:3px solid var(--orange);outline-offset:-2px}
-.rr-src{font-size:13.5px;color:#56636a;margin:0}
 .rr-res{width:100%;border-collapse:collapse;color:var(--ink);font-size:16px}
 .rr-res td,.rr-res th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
 .rr-list{display:flex;flex-wrap:wrap;gap:8px}
 .rr-wide{align-self:center;max-width:100%}
 @media (max-width:640px){
- .rr-top thead{display:none}.rr-top tr{display:block;border-bottom:2px solid var(--line);padding:8px 0}
- .rr-top td{display:block;border:0;padding:4px 10px}
- .rr-ch{grid-template-columns:1fr}.rr-dots{grid-row:auto;grid-column:1}
- .rr-body{padding:4px 10px 14px}
+ .rr-exams{grid-template-columns:minmax(0,1fr)}
+ .rr-tab{flex:1;padding:12px 6px}
+ .rr-topic summary{grid-template-columns:minmax(0,1fr) auto}.rr-bar{display:none}
+ .rr-ql{grid-template-columns:minmax(0,1fr)}
+ .rr-nav{flex-direction:column;align-items:stretch;gap:8px}.rr-nav .rr-dots{justify-content:space-between}.rr-nav1{justify-content:space-between}.rr-where{justify-content:flex-end}
+ .rr-pn{flex-direction:column-reverse;align-items:stretch}.rr-pn .btn{max-width:none}
  .rr-over{min-width:480px}
  .rr-over .rr-sel{width:36px;height:28px}
  .rr-g4 .choice{min-width:0;flex-direction:column;align-items:flex-start}
@@ -92,30 +120,28 @@
 </head>
 <body>
 <main class="wrap">
+  <div id="rr-home">
   <section class="hero">
-    <div class="hero-t"><span class="eyebrow">Regents Chemistry</span><h1>Regents Review</h1><p>This page has all 98 questions from the June 2026 and August 2026 Regents exams. Use the table to see how many points each topic was worth. Then practice with the released questions and find the notes for the ones you miss.</p></div>
+    <div class="hero-t"><span class="eyebrow">Regents Chemistry</span><h1>Regents Review</h1><p>This page has all 98 questions from the June 2026 and August 2026 Regents exams. Choose a cluster to practice, or find the questions on one topic. Your first answer to each question is your score.</p></div>
     <div class="hero-art" id="hero"></div>
   </section>
-
-  <div class="part" id="exam" data-short="What Is on the Exam"><div class="pn"><small>Part</small><span>1</span></div><h2>What Is on the Exam</h2><p>The topics are listed from the most points to the fewest.</p></div>
-  <section class="note"><div class="body">
-    <p>Each exam question is worth 1 point. The June exam had 50 questions and the August exam had 48. The number for each topic is the total from both exams.<span class="rr-key"><i></i>June<i class="a"></i>August</span></p>
-    <div class="tbl-wrap"><table class="rr-top" id="rr-topics"></table></div>
-  </div></section>
-
-  <div class="part" id="clusters" data-short="Released Questions"><div class="pn"><small>Part</small><span>2</span></div><h2>Released Questions</h2><p>Your first answer to each question is your score.</p></div>
-  <section class="note"><div class="body">
-    <p>Regents questions come in clusters. Each cluster has a reading with figures and tables, followed by 4 or 5 questions about that information. For a written answer, compare your work with the official rating guide and decide whether it earns the credit.</p>
-    <b style="color:var(--ink)">Choose the units you have finished:</b>
-    <div class="rr-chips" id="rr-units"></div>
-    <div class="controls"><button class="btn" type="button" id="rr-mix">Give me a mixed set</button><span class="muted" style="font-size:15px">Opens two clusters chosen at random from the units above.</span></div>
-    <div class="rr-now" id="rr-now" aria-live="polite" style="scroll-margin-top:70px"></div>
-    <div id="rr-list" style="display:flex;flex-direction:column;gap:10px"></div>
-    <p class="rr-src">Questions, figures and scoring information: New York State Education Department, Regents Examination in Physical Science: Chemistry, June 9, 2026 and August 19, 2026. Explanations by Mr. Lipp’s Chemistry Notes.</p>
-  </div></section>
-
-  <div class="part lc" id="results" data-short="What to Review Next"><div class="pn"><small>Part</small><span>3</span></div><h2>What to Review Next</h2><p>Your results by topic, with the notes that go with each question you missed.</p></div>
-  <section class="note lc"><div class="body" id="rr-results"></div></section>
+  <div class="rr-tabs" id="rr-tabs" role="tablist" aria-label="Regents Review">
+    <button class="rr-tab" type="button" role="tab" data-t="exam" id="rr-t-exam" aria-controls="rr-p-exam">By Exam</button>
+    <button class="rr-tab" type="button" role="tab" data-t="topic" id="rr-t-topic" aria-controls="rr-p-topic">By Topic</button>
+    <button class="rr-tab" type="button" role="tab" data-t="results" id="rr-t-results" aria-controls="rr-p-results">My Results</button>
+  </div>
+  <section class="rr-panel" id="rr-p-exam" role="tabpanel" aria-labelledby="rr-t-exam">
+    <div class="rr-lead"><p>Each cluster has a reading with figures and tables, followed by 4 or 5 questions.</p><button class="btn" type="button" id="rr-mix">Mixed set of 2 clusters</button></div>
+    <div class="rr-exams" id="rr-exams"></div>
+  </section>
+  <section class="rr-panel" id="rr-p-topic" role="tabpanel" aria-labelledby="rr-t-topic" hidden>
+    <div class="rr-lead"><p>Open a topic to see its notes and questions. Each question is worth 1 point.<span class="rr-key" id="rr-key"><i></i>June<i class="a"></i>August</span></p><div class="rr-seg"><button class="rr-chip" type="button" data-g="topic">Exam topics</button><button class="rr-chip" type="button" data-g="unit">Units</button></div></div>
+    <div id="rr-topics"></div>
+  </section>
+  <section class="rr-panel" id="rr-p-results" role="tabpanel" aria-labelledby="rr-t-results" hidden><div id="rr-results"></div></section>
+  </div>
+  <section id="rr-view" hidden></section>
+  <p class="rr-src">Questions, figures and scoring information: New York State Education Department, Regents Examination in Physical Science: Chemistry, June 9, 2026 and August 19, 2026. Explanations by Mr. Lipp’s Chemistry Notes.</p>
 </main>
 
 <script>window.SITE_MODE="gsites";</script>
@@ -129,53 +155,74 @@ const topic=x=>T.find(t=>t.pe===x.pe);
 let S=A.store.get("rr",{})||{}; const save=()=>A.store.set("rr",S);
 const pages={}; Object.values(A.UNITS).forEach(u=>(A[u.list]||[]).forEach(p=>pages[p.slug]=p.title));
 const links=a=>a.map(s=>`<a href="${s}.html">${pages[s]||s}</a>`).join(", ");
-const F={units:new Set(),pe:null,mix:null};
-const hit=x=>F.pe?x.pe===F.pe:(!F.units.size||F.units.has(String(x.u)));
-const go=el=>el&&el.scrollIntoView({behavior:"smooth",block:"start"});
+const byId=Object.fromEntries(Q.map(x=>[x.id,x])), cById=Object.fromEntries(C.map(c=>[c.id,c])), qsOf=c=>c.b.filter(x=>x.q);
+const under=()=>{ const t=document.querySelector(".topbar"); return t&&/sticky|fixed/.test(getComputedStyle(t).position)?t.offsetHeight:0; };
+const plural=(n,w)=>`${n} ${w}${n===1?"":"s"}`;
+const state=x=>{ const s=S[x.id]; return s?(s.p?"credit":"no credit"):"not answered"; };
+const cls=x=>{ const s=S[x.id]; return s?(s.p?"g":"b"):""; };
+const top0=()=>window.scrollTo(0,0);
 
-/* ---------- exam topic table ---------- */
-const mx=Math.max(...T.map(t=>t.j+t.a));
-$("#rr-topics").innerHTML=`<thead><tr><th>Topic</th><th>Points</th><th>Notes</th><th>Practice</th><th>Released Questions</th></tr></thead><tbody>`+T.map(t=>`<tr><td><b>${t.name}</b><small>${t.lab}</small></td><td><div class="rr-bar" title="June: ${t.j}, August: ${t.a}"><b>${t.j+t.a}</b><i style="width:${t.j/mx*110}px"></i><i style="width:${t.a/mx*110}px"></i></div></td><td>${links(t.notes)}</td><td>${t.prac?`<a href="${t.prac}.html">${t.pname}</a>`:"Released questions"}</td><td><button class="btn sm" type="button" data-pe="${t.pe}">Show ${t.j+t.a} question${t.j+t.a>1?"s":""}</button></td></tr>`).join("")+"</tbody>";
-$("#rr-topics").addEventListener("click",e=>{ const b=e.target.closest("[data-pe]"); if(!b) return; F.pe=b.dataset.pe; F.units.clear(); F.mix=null; draw(); go($("#rr-now")); });
+/* ---------- three tabs: by exam, by topic, my results ---------- */
+let tab="exam", group="topic", cur=null, set=null, run=null, back=0; /* set: mixed-set cluster ids. run: the questions of one topic or unit, in order */
+const tabs=[...document.querySelectorAll(".rr-tab")];
+function show(t){ tab=t; tabs.forEach(b=>{ const on=b.dataset.t===t; b.setAttribute("aria-selected",String(on)); b.tabIndex=on?0:-1; $("#rr-p-"+b.dataset.t).hidden=!on; }); ({exam:drawExam,topic:drawTopics,results:results})[t](); }
+tabs.forEach((b,i)=>{ b.addEventListener("click",()=>show(b.dataset.t)); b.addEventListener("keydown",e=>{ const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0; if(d){ const n=tabs[(i+d+tabs.length)%tabs.length]; n.focus(); show(n.dataset.t); } }); });
 
-/* ---------- filters ---------- */
-const chips=$("#rr-units");
-chips.innerHTML=UN.map(([u,n])=>`<button class="rr-chip" type="button" data-u="${u}" aria-pressed="false">${n}</button>`).join("");
-chips.addEventListener("click",e=>{ const b=e.target.closest("[data-u]"); if(!b) return; F.pe=null; F.mix=null; const u=b.dataset.u; F.units.has(u)?F.units.delete(u):F.units.add(u); draw(); });
-$("#rr-mix").addEventListener("click",()=>{ F.pe=null; const pool=C.filter(c=>qs(c).length); let left=pool.filter(c=>qs(c).some(x=>!S[x.id])); if(left.length<2) left=pool; const pick=A.shuffle(left.slice()).slice(0,2); F.mix=pick.map(c=>c.id); openSet=new Set(F.mix); draw(); go($("#rr-now")); });
-const qs=c=>c.b.filter(x=>x.q&&hit(x));
-let openSet=new Set(), showAll=new Set();
-
-function draw(){
-  A.$$(".rr-chip[data-u]",chips).forEach(b=>b.setAttribute("aria-pressed",String(F.units.has(b.dataset.u))));
-  const list=C.filter(c=>qs(c).length&&(!F.mix||F.mix.includes(c.id))), n=list.reduce((a,c)=>a+qs(c).length,0);
-  const what=F.pe?T.find(t=>t.pe===F.pe).name:F.units.size?UN.filter(([u])=>F.units.has(String(u))).map(u=>u[1]).join(", "):"";
-  $("#rr-now").innerHTML=`<span>${F.mix?"Mixed set: ":""}<b>${n} question${n===1?"":"s"}</b> in ${list.length} cluster${list.length===1?"":"s"}${what?" from <b>"+what+"</b>":""}</span>${what||F.mix?`<button class="btn sm ghost" type="button" id="rr-all">Show all clusters</button>`:""}`;
-  const al=$("#rr-all"); if(al) al.onclick=()=>{ F.pe=null; F.mix=null; F.units.clear(); openSet.clear(); draw(); };
-  const host=$("#rr-list"); host.innerHTML="";
-  ["June","August"].forEach(ex=>{ const g=list.filter(c=>c.ex===ex); if(!g.length) return; host.appendChild(h("h3",{class:"rr-ex"},ex+" 2026 Exam")); g.forEach(c=>host.appendChild(card(c))); });
-  results();
+function drawExam(){
+  $("#rr-exams").innerHTML=["June","August"].map(ex=>{ const cs=C.filter(c=>c.ex===ex), qs=cs.flatMap(qsOf), n=qs.filter(x=>S[x.id]).length;
+    return `<section class="rr-exam"><h2>${ex} 2026 Exam</h2><p>${n} of ${qs.length} questions answered</p>${cs.map(c=>{ const q=qsOf(c), d=q.filter(x=>S[x.id]).length, g=q.filter(x=>S[x.id]&&S[x.id].p).length;
+      return `<button class="rr-tile" type="button" data-open="${c.id}"><b>${c.title}</b><small>Questions ${q[0].q}–${q[q.length-1].q}</small><span class="rr-st ${d===q.length?"done":d?"part":""}">${d===q.length?`${g} of ${q.length} credits`:d?`${d} of ${q.length} answered`:"Not started"}</span></button>`; }).join("")}</section>`; }).join("");
 }
-const dots=c=>c.b.filter(x=>x.q).map(x=>{ const s=S[x.id]; return hit(x)||showAll.has(c.id)?`<i class="${s?(s.p?"g":"b"):""}" title="Question ${x.q}: ${s?(s.p?"credit":"no credit"):"not answered"}">${x.q}</i>`:""; }).join("");
-function card(c){
-  const el=h("article",{class:"rr-c",id:"c-"+c.id}), all=c.b.filter(x=>x.q);
-  const names=[...new Set(all.map(x=>topic(x).name))].join(", ");
-  el.innerHTML=`<button class="rr-ch" type="button" aria-expanded="false"><b>${c.title}</b><small>Questions ${all[0].q}–${all[all.length-1].q} · ${names}</small><span class="rr-dots">${dots(c)}</span></button><div class="rr-body" hidden></div>`;
-  const btn=el.querySelector(".rr-ch"), body=el.querySelector(".rr-body");
-  const set=o=>{ btn.setAttribute("aria-expanded",String(o)); body.hidden=!o; o?openSet.add(c.id):openSet.delete(c.id); if(o&&!body.firstChild) fill(c,body); };
-  btn.addEventListener("click",()=>set(body.hidden)); if(openSet.has(c.id)) set(true);
-  c.paint=()=>{ el.querySelector(".rr-dots").innerHTML=dots(c); };
-  return el;
+$("#rr-exams").addEventListener("click",e=>{ const b=e.target.closest("[data-open]"); if(b){ set=run=null; open(b.dataset.open); } });
+$("#rr-mix").addEventListener("click",()=>{ let left=C.filter(c=>qsOf(c).some(x=>!S[x.id])); if(left.length<2) left=C; run=null; set=A.shuffle(left.slice()).slice(0,2).map(c=>c.id); open(set[0]); });
+
+const mx=Math.max(...T.map(t=>t.j+t.a)), opened=new Set();
+const qlist=qs=>`<div class="rr-ql">${qs.map(x=>`<button class="rr-qb ${cls(x)}" type="button" data-q="${x.id}" title="${state(x)}"><b>${x.c.ex} ${x.q}</b><span>${x.c.title}</span></button>`).join("")}</div>`;
+function drawTopics(){
+  document.querySelectorAll("[data-g]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.g===group)));
+  $("#rr-key").hidden=group!=="topic";
+  const rows=group==="topic"?T.map(t=>({k:"t"+t.pe,n:t.name,lab:t.lab,qs:Q.filter(x=>x.pe===t.pe),bar:[t.j,t.a],more:`<p><b>Notes:</b> ${links(t.notes)}</p>${t.prac?`<p><b>More practice:</b> <a href="${t.prac}.html">${t.pname}</a></p>`:""}`}))
+    :UN.map(([u,n])=>({k:"u"+u,n:u==="E"?n:`Unit ${u}: ${n}`,qs:Q.filter(x=>String(x.u)===String(u)),more:""}));
+  $("#rr-topics").innerHTML=rows.map(r=>`<details class="rr-topic" data-k="${r.k}"${opened.has(r.k)?" open":""}><summary><span class="rr-tn"><b>${r.n}</b>${r.lab?`<small>${r.lab}</small>`:""}</span>${r.bar?`<span class="rr-bar" title="June: ${r.bar[0]}, August: ${r.bar[1]}"><i style="width:${r.bar[0]/mx*100}%"></i><i style="width:${r.bar[1]/mx*100}%"></i></span>`:""}<span class="rr-n">${plural(r.qs.length,r.bar?"point":"question")}</span></summary><div class="rr-more">${r.more}${qlist(r.qs)}</div></details>`).join("");
+  A.fixSitesLinks&&A.fixSitesLinks();
 }
+$("#rr-topics").addEventListener("toggle",e=>{ const d=e.target; if(d.dataset&&d.dataset.k) d.open?opened.add(d.dataset.k):opened.delete(d.dataset.k); },true);
+$("#rr-topics").addEventListener("click",e=>{ const b=e.target.closest("[data-q]"); if(!b) return; const d=b.closest(".rr-topic"); set=null; run={name:d.querySelector(".rr-tn b").textContent,ids:[...d.querySelectorAll("[data-q]")].map(z=>z.dataset.q)}; openQ(b.dataset.q); });
+document.querySelectorAll("[data-g]").forEach(b=>b.addEventListener("click",()=>{ group=b.dataset.g; drawTopics(); }));
+
+/* ---------- one cluster at a time ---------- */
+function openQ(id){ const c=byId[id].c; if(cur===c){ run.at=id; where(); jump(id,true); } else { run.at=id; open(c.id,id); } }
+function where(){ const w=$("#rr-view .rr-where"), seq=set||[]; if(!run){ w.textContent=set?`Mixed set, cluster ${seq.indexOf(cur.id)+1} of ${seq.length}`:`${cur.ex} 2026 Exam`; return; }
+  const i=run.ids.indexOf(run.at), n=run.ids.length; w.innerHTML=`<span>${run.name}: question ${i+1} of ${n}</span>${n>1?`<button class="btn sm" type="button" data-step="-1"${i?"":" disabled"} aria-label="Previous question in this group">‹ Previous</button><button class="btn sm" type="button" data-step="1"${i<n-1?"":" disabled"} aria-label="Next question in this group">Next ›</button>`:""}`; }
+function open(id,qid){
+  if(!cur) back=window.scrollY;
+  const c=cur=cById[id], seq=set||C.filter(z=>z.ex===c.ex).map(z=>z.id), i=seq.indexOf(id), pv=cById[seq[i-1]], nx=cById[seq[i+1]];
+  $("#rr-home").hidden=true; const v=$("#rr-view"); v.hidden=false;
+  v.innerHTML=`<div class="rr-nav"><div class="rr-nav1"><button class="btn sm ghost" type="button" data-home>‹ ${tab==="topic"?"Topics":tab==="results"?"My results":"All clusters"}</button><span class="rr-where"></span></div><nav class="rr-dots" aria-label="Questions in this cluster"></nav></div>
+  <h2 class="rr-title" tabindex="-1">${c.title}</h2><div class="rr-body"></div>
+  <div class="rr-end"><p class="rr-sum" role="status"></p><div class="rr-pn">${pv?`<button class="btn ghost" type="button" data-open="${pv.id}">‹ ${pv.title}</button>`:"<span></span>"}${nx?`<button class="btn" type="button" data-open="${nx.id}">Next: ${nx.title} ›</button>`:`<button class="btn" type="button" data-res>See my results</button>`}</div></div>`;
+  fill(c,v.querySelector(".rr-body")); paint(); where();
+  v.style.setProperty("--under",under()+"px");
+  if(qid) jump(qid,true); else { top0(); v.querySelector(".rr-title").focus({preventScroll:true}); }
+}
+function paint(){ if(!cur) return; const q=qsOf(cur), v=$("#rr-view"), n=q.filter(x=>S[x.id]).length, g=q.filter(x=>S[x.id]&&S[x.id].p).length;
+  v.querySelector(".rr-dots").innerHTML=`<button type="button" class="rr-rd" data-top>Reading</button>`+q.map(x=>`<button type="button" class="${cls(x)}" data-j="${x.id}" aria-label="Question ${x.q}, ${state(x)}">${x.q}</button>`).join("");
+  v.querySelector(".rr-sum").innerHTML=n===q.length?`You earned <b>${g} of ${q.length}</b> credits on this cluster.`:`You have answered ${n} of ${q.length} questions in this cluster.`; }
+function jump(id,mark){ const el=document.getElementById("q-"+id); if(!el) return; const y=()=>el.getBoundingClientRect().top+window.scrollY-under()-$("#rr-view .rr-nav").offsetHeight-12;
+  const imgs=[...$("#rr-view").querySelectorAll("img")].filter(m=>!m.complete); window.scrollTo(0,y()); /* figures above can still be loading and push the question down */
+  if(imgs.length) Promise.all(imgs.map(m=>new Promise(r=>{ m.onload=m.onerror=r; }))).then(()=>cur&&window.scrollTo(0,y()));
+  if(mark){ el.classList.add("rr-hit"); setTimeout(()=>el.classList.remove("rr-hit"),2500); } }
+function home(t){ cur=null; $("#rr-view").hidden=true; $("#rr-view").innerHTML=""; $("#rr-home").hidden=false; const same=!t||t===tab; show(t||tab); if(same) window.scrollTo(0,back); else $("#rr-tabs").scrollIntoView(); }
+$("#rr-view").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; if(b.dataset.home!==undefined) home(); else if(b.dataset.res!==undefined) home("results"); else if(b.dataset.open){ run=null; open(b.dataset.open); } else if(b.dataset.step) openQ(run.ids[run.ids.indexOf(run.at)+ +b.dataset.step]); else if(b.dataset.top!==undefined) top0(); else if(b.dataset.j) jump(b.dataset.j); });
+C.forEach(c=>{ c.paint=()=>{ if(cur===c) paint(); }; });
 const figure=x=>`<figure class="rr-fig">${x.cap?`<figcaption>${x.cap}</figcaption>`:""}<img src="rr-${x.fig}.webp" alt="${x.alt}" width="${x.w}" height="${x.ht}" loading="lazy">${x.scale?"<small>(Not drawn to scale)</small>":""}</figure>`;
 const table=x=>`<figure class="rr-fig">${x.cap?`<figcaption>${x.cap}</figcaption>`:""}<div class="tbl-wrap"><table class="nt">${x.head?`<tr>${x.head.map(t=>`<th>${t}</th>`).join("")}</tr>`:""}${x.tbl.map(r=>`<tr>${r.map(t=>`<td>${t}</td>`).join("")}</tr>`).join("")}</table></div>${x.foot?`<small>${x.foot}</small>`:""}</figure>`;
 const block=x=>typeof x==="string"?`<p class="rr-p">${x}</p>`:x.fig?figure(x):x.tbl?table(x):x.eq?`<div class="rr-eq">${x.eq}</div>`:x.ul?`<ul class="rr-ul">${x.ul.map(t=>`<li>${t}</li>`).join("")}</ul>`:"";
 function fill(c,body){
-  const all=c.b.filter(x=>x.q), some=!showAll.has(c.id)&&all.some(x=>!hit(x));
+  const all=qsOf(c);
   const dir=c.ex==="June"?`Base your answers to questions ${all[0].q} through ${all[all.length-1].q} on the information below and on your knowledge of chemistry. ${c.rt}`:`Base your answers to questions ${all[0].q} through ${all[all.length-1].q} on the information below, on your knowledge of chemistry, and on the 2025 Edition Reference Tables for Physical Science: Chemistry.`;
   body.innerHTML=`<div class="rcl-h">${dir}</div>`;
-  c.b.forEach(x=>{ if(x.q){ if(!some||hit(x)) body.appendChild(question(x)); } else { const t=document.createElement("template"); t.innerHTML=block(x); body.appendChild(t.content); } });
-  if(some){ const b=h("button",{class:"btn sm ghost",type:"button",style:"align-self:center"},"Show all "+all.length+" questions in this cluster"); b.onclick=()=>{ showAll.add(c.id); body.innerHTML=""; fill(c,body); c.paint(); }; body.appendChild(b); }
+  c.b.forEach(x=>{ if(x.q){ body.appendChild(question(x)); } else { const t=document.createElement("template"); t.innerHTML=block(x); body.appendChild(t.content); } });
 }
 
 /* ---------- questions ---------- */
@@ -254,10 +301,10 @@ function results(){
   <div class="tbl-wrap"><table class="rr-res"><tr><th>Topic</th><th>Credits</th><th>Notes to Review</th></tr>${rows.map(r=>`<tr><td><b>${r.t.name}</b></td><td>${r.g} of ${r.n}</td><td>${r.g===r.n?"No missed questions":links([...new Set(done.filter(x=>x.pe===r.t.pe&&!S[x.id].p).flatMap(x=>x.see))])}</td></tr>`).join("")}</table></div>
   ${miss.length?`<h3 style="font-size:19px">Questions to Try Again</h3><div class="rr-list">${miss.map(x=>`<button class="btn sm ghost" type="button" data-again="${x.id}">${x.c.ex} ${x.q}</button>`).join("")}</div>`:""}
   <p class="muted" style="font-size:14.5px">Your answers are saved in this browser on this device. <button class="btn sm ghost" type="button" id="rr-reset">Clear my answers</button></p>`;
-  const rs=$("#rr-reset"); rs.onclick=()=>{ if(!rs.dataset.arm){ rs.dataset.arm=1; rs.textContent="Click again to clear everything"; return; } S={}; save(); openSet.clear(); draw(); };
+  const rs=$("#rr-reset"); rs.onclick=()=>{ if(!rs.dataset.arm){ rs.dataset.arm=1; rs.textContent="Click again to clear everything"; return; } S={}; save(); results(); };
 }
-$("#rr-results").addEventListener("click",e=>{ const b=e.target.closest("[data-again]"); if(!b) return; const x=Q.find(z=>z.id===b.dataset.again); delete S[x.id]; save(); F.pe=null; F.mix=null; F.units.clear(); openSet=new Set([x.c.id]); draw(); setTimeout(()=>go($("#q-"+x.id)),60); });
-draw();
+$("#rr-results").addEventListener("click",e=>{ const b=e.target.closest("[data-again]"); if(!b) return; const x=byId[b.dataset.again]; delete S[x.id]; save(); set=run=null; open(x.c.id,x.id); });
+show("exam");
 
 /* ---------- header picture: points by topic ---------- */
 const top=T.slice(0,8), W=360;
