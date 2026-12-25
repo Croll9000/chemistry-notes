@@ -31298,7 +31298,7 @@ C.conv=(from,to,v,s,e)=>{ let t=DA[from+"|"+to]; if(!t&&/^(atm|kPa|mmHg)$/.test(
    ".cf-mb.ok .cf-mb-show{border-color:#2e8b57;background:#eef8f1}.cf-mb.no .cf-mb-show{border-color:#c0392b;background:#fbeeee}"+
    ".cf-mb-show .cf-car{display:inline-block;width:0;height:1.15em;border-left:1.5px solid currentColor;margin-right:-1.5px;vertical-align:middle;animation:cfBlink 1s steps(1) infinite}"+
    ".cf-mb-show .cf-sel{background:rgba(64,186,210,.35)}"+
-   ".cf-mb-show .cf-ph{color:#8a9aa0}"+".cf-mb-line{display:block;max-width:100%}"+
+   ".cf-mb-show .cf-ph{color:#8a9aa0}"+".cf-mb-line{display:block;flex:1 1 100%;width:100%;min-width:0}"+
    "@keyframes cfBlink{50%{opacity:0}}"; document.head.appendChild(st); }
   const textNodes=root=>{ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT), a=[]; let n; while((n=w.nextNode())) a.push(n); return a; };
   const isHid=n=>!!(n.parentElement&&n.parentElement.closest(".cf-h"));
@@ -31351,7 +31351,7 @@ C.conv=(from,to,v,s,e)=>{ let t=DA[from+"|"+to]; if(!t&&/^(atm|kPa|mmHg)$/.test(
     const proto=Object.getPrototypeOf(el), d=Object.getOwnPropertyDescriptor(proto,"value");
     if(d&&d.set) Object.defineProperty(el,"value",{configurable:true,get(){ return d.get.call(this); },set(x){ d.set.call(this,x); if(!busy) setTimeout(()=>{ fix(el); draw(); },0); }});
     draw(); return el; }
-  const api={format,plain,html,attach,attachAll,fix,mathBox,version:"dec25c"};
+  const api={format,plain,html,attach,attachAll,fix,mathBox,version:"dec25d"};
   window.ChemFmt=api; if(window.AS) window.AS.FMT=api;
 })();
 
