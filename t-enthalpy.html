@@ -7,7 +7,7 @@
 <title>Bond Energy & Heats of Reaction</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=4612752659">
+<link rel="stylesheet" href="site.css?v=9d6c6e9af2">
 </head>
 <body>
 <main class="wrap">
@@ -262,7 +262,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=4612752659"></script>
+<script src="site.js?v=9d6c6e9af2"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, INK="#1b2328";
@@ -294,10 +294,10 @@ T.DeltaHGame(A.$("#dh-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "The energy required to break 1 mole of a specific bond is its ___.", "a": "bond energy"}, {"s": "The energy absorbed or released during a reaction is its ___.", "a": "enthalpy of reaction"}, {"s": "A reaction that absorbs energy from its surroundings is ___.", "a": "endothermic"}, {"s": "A reaction that releases energy to its surroundings is ___.", "a": "exothermic"}]);
 A.QSet(A.$("#qs"),[
  {type:"mc",stem:"Which statement describes bond breaking and bond forming?",choices:["Both absorb energy.","Both release energy.","Breaking bonds absorbs energy; forming bonds releases energy.","Breaking bonds releases energy; forming bonds absorbs energy."],ans:3,explain:"Energy must be added to overcome the attraction in a bond; the same energy is released when the bond forms."},
- {type:"mc",stem:"In a reaction, 1,200 kJ is absorbed to break the bonds in the reactants and 1,650 kJ is released when the bonds in the products form. The reaction is",choices:["endothermic, ΔH = +450 kJ","exothermic, ΔH = −450 kJ","endothermic, ΔH = −450 kJ","exothermic, ΔH = +2,850 kJ"],ans:2,explain:"More energy is released than absorbed: ΔH ≈ 1,200 − 1,650 = −450 kJ, exothermic."},
+ {type:"mc",stem:"An engineer tests a reaction to see if it could be used in a hand warmer. In the reaction, 1,200 kJ is absorbed to break the bonds in the reactants and 1,650 kJ is released when the bonds in the products form. The reaction is",choices:["endothermic, ΔH = +450 kJ","exothermic, ΔH = −450 kJ","endothermic, ΔH = −450 kJ","exothermic, ΔH = +2,850 kJ"],ans:2,explain:"More energy is released than absorbed: ΔH ≈ 1,200 − 1,650 = −450 kJ, exothermic."},
  {type:"mc",stem:"N<sub>2</sub>(g) + O<sub>2</sub>(g) + 182.6 kJ → 2NO(g). Which statement is true?",choices:["ΔH = −182.6 kJ and the reaction is exothermic.","ΔH = +182.6 kJ and the reaction is endothermic.","Heat is a product.","The products have less energy than the reactants."],ans:2,explain:"Heat is written as a reactant, so heat is absorbed: endothermic, ΔH positive."},
- {type:"text",stem:"C(s) + O<sub>2</sub>(g) → CO<sub>2</sub>(g) &nbsp;ΔH = −393.5 kJ. What is ΔH for 3C(s) + 3O<sub>2</sub>(g) → 3CO<sub>2</sub>(g)?",unit:"kJ",width:120,check:v=>{ const p=A.parseTyped(String(v).replace(/−/g,"-")); return !!p&&Math.abs(p.v+1180.5)<.06; },explain:"× 3: ΔH = 3 × (−393.5 kJ) = −1180.5 kJ."},
- {type:"text",stem:"H<sub>2</sub>(g) + I<sub>2</sub>(g) → 2HI(g) &nbsp;ΔH = +53.0 kJ. What is ΔH for 2HI(g) → H<sub>2</sub>(g) + I<sub>2</sub>(g)?",unit:"kJ",width:120,check:v=>{ const p=A.parseTyped(String(v).replace(/−/g,"-")); return !!p&&Math.abs(p.v+53.0)<.06; },explain:"Reversed: switch the sign. ΔH = −53.0 kJ."},
+ {type:"text",stem:"Charcoal burns in a grill: C(s) + O<sub>2</sub>(g) → CO<sub>2</sub>(g) &nbsp;ΔH = −393.5 kJ. What is ΔH for 3C(s) + 3O<sub>2</sub>(g) → 3CO<sub>2</sub>(g)?",unit:"kJ",width:120,check:v=>{ const p=A.parseTyped(String(v).replace(/−/g,"-")); return !!p&&Math.abs(p.v+1180.5)<.06; },explain:"× 3: ΔH = 3 × (−393.5 kJ) = −1180.5 kJ."},
+ {type:"text",stem:"A chemist makes hydrogen iodide gas: H<sub>2</sub>(g) + I<sub>2</sub>(g) → 2HI(g) &nbsp;ΔH = +53.0 kJ. What is ΔH for 2HI(g) → H<sub>2</sub>(g) + I<sub>2</sub>(g)?",unit:"kJ",width:120,check:v=>{ const p=A.parseTyped(String(v).replace(/−/g,"-")); return !!p&&Math.abs(p.v+53.0)<.06; },explain:"Reversed: switch the sign. ΔH = −53.0 kJ."},
  {type:"cr",stem:"The reaction 2H<sub>2</sub>(g) + O<sub>2</sub>(g) → 2H<sub>2</sub>O(ℓ) has ΔH = −571.6 kJ. Using your knowledge of bond breaking and bond forming, explain why the reaction is exothermic.",parts:["Explanation"],model:["More energy is released when the O–H bonds in the water molecules form than is absorbed to break the H–H and O=O bonds in the reactants, so there is a net release of energy."],noCredit:"“Because ΔH is negative” with no reference to bonds."}]);
 
 })();</script>

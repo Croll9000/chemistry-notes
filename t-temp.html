@@ -7,7 +7,7 @@
 <title>Temperature & Temperature Scales</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=4612752659">
+<link rel="stylesheet" href="site.css?v=9d6c6e9af2">
 </head>
 <body>
 <main class="wrap">
@@ -165,7 +165,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=4612752659"></script>
+<script src="site.js?v=9d6c6e9af2"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, L=A.U0, P=A.U3, S=A.U6, INK="#1b2328";
@@ -204,8 +204,8 @@ T.TriThermo(A.$("#tri-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "A measurement of the average kinetic energy of the particles in a sample is ___.", "a": "temperature"}, {"s": "The lowest possible temperature, 0 K, is ___.", "a": "absolute zero"}, {"s": "Temperature is measured with a ___.", "a": "thermometer"}, {"s": "The temperature scale that starts at 0 K is the ___.", "a": "Kelvin scale"}]);
 A.QSet(A.$("#qs"),[
  {type:"mc",stem:"Temperature is a measure of the",choices:["total energy of a sample","average kinetic energy of the particles in a sample","heat stored in a sample","potential energy of the particles in a sample"],ans:2,explain:"Temperature measures the average kinetic energy of the particles."},
- {type:"text",stem:"Convert 37 °C to kelvin.",unit:"K",width:110,check:v=>A.lenient(v,310.15,{dp:0}),explain:"K = 37 + 273.15 = 310.15 K (310 K)."},
- {type:"text",stem:"Convert 77 K to degrees Celsius.",unit:"°C",width:110,check:v=>A.lenient(v,-196.15,{dp:0}),explain:"°C = 77 − 273.15 = −196.15 °C (−196 °C)."},
+ {type:"text",stem:"A healthy person has a body temperature of 37 °C. Convert this temperature to kelvin.",unit:"K",width:110,check:v=>A.lenient(v,310.15,{dp:0}),explain:"K = 37 + 273.15 = 310.15 K (310 K)."},
+ {type:"text",stem:"Liquid nitrogen, used to freeze food quickly, boils at 77 K. Convert this temperature to degrees Celsius.",unit:"°C",width:110,check:v=>A.lenient(v,-196.15,{dp:0}),explain:"°C = 77 − 273.15 = −196.15 °C (−196 °C)."},
  {type:"mc",stem:"A sample is heated so that its temperature rises by 15 °C. By how many kelvins does its temperature rise?",choices:["15 K","258 K","273 K","288 K"],ans:1,explain:"A change of 1 °C equals a change of 1 K, so a 15 °C rise is a 15 K rise."},
  {type:"mc",stem:"Which sample has particles with the lowest average kinetic energy?",choices:["10 °C","263 K","280 K","5 °C"],ans:2,explain:"263 K = −10 °C, the lowest temperature of the four. Lowest temperature means lowest average kinetic energy."},
  {type:"cr",stem:"A swimming pool at 26 °C and a cup of tea at 80 °C are compared. Explain why the tea has the higher temperature, but the pool can transfer more heat to a cold object.",parts:["Temperature","Heat"],model:["The tea’s particles have a higher average kinetic energy, so its temperature is higher.","The pool has far more particles (much more mass), so it can transfer more total energy as heat."],noCredit:"An answer that treats heat and temperature as the same thing."}]);

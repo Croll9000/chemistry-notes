@@ -7,7 +7,7 @@
 <title>The Mole</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=4612752659">
+<link rel="stylesheet" href="site.css?v=9d6c6e9af2">
 </head>
 <body>
 <main class="wrap">
@@ -160,7 +160,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=4612752659"></script>
+<script src="site.js?v=9d6c6e9af2"></script>
 <script>(function(){
 
 const A=AS, S=A.U6, L=A.U0;
@@ -188,9 +188,9 @@ S.Converter(A.$("#pc-host"),{make:()=>S.mkParticles(),how:"Read the problem. Dra
 A.$("#lv-art").innerHTML=S.levelsArt();
 A.VocabCheck(A.$("#vc-host"),[{"s": "Two equal quantities with different units form an ___.", "a": "equivalence"}, {"s": "A fraction of two equal quantities with different units is a ___.", "a": "conversion factor"}, {"s": "A method of unit conversion that multiplies by conversion factors is ___.", "a": "dimensional analysis"}, {"s": "The number of particles in one mole, 6.02 × 10²³, is ___.", "a": "avogadro’s number"}]);
 A.QSet(A.$("#qs"),[
- {type:"mc",stem:"How many molecules are in 2.00 moles of H<sub>2</sub>O?",choices:["2.00 molecules","3.01 × 10<sup>23</sup> molecules","6.02 × 10<sup>23</sup> molecules","1.20 × 10<sup>24</sup> molecules"],ans:4,explain:"2.00 mol × (6.02 × 10²³ molecules / 1 mol) = 1.20 × 10²⁴ molecules."},
+ {type:"mc",stem:"A sip of water contains 2.00 moles of H<sub>2</sub>O. How many molecules of H<sub>2</sub>O are in the sip?",choices:["2.00 molecules","3.01 × 10<sup>23</sup> molecules","6.02 × 10<sup>23</sup> molecules","1.20 × 10<sup>24</sup> molecules"],ans:4,explain:"2.00 mol × (6.02 × 10²³ molecules / 1 mol) = 1.20 × 10²⁴ molecules."},
  {type:"mc",stem:"Which conversion factor is used to change a number of atoms into moles?",choices:[`<span class="mth">${S.cf(S.AVH,"atoms","",1,"mol","")}</span>`,`<span class="mth">${S.cf(1,"mol","",S.AVH,"atoms","")}</span>`,`<span class="mth">${S.cf(1,"atoms","",S.AVH,"mol","")}</span>`,`<span class="mth">${S.cf(S.AVH,"mol","",1,"atoms","")}</span>`],ans:2,explain:"Atoms (the given unit) go on the bottom so they cancel, and moles go on top: 1 mol = 6.02 × 10²³ atoms."},
- {type:"text",stem:"How many moles of carbon are in 3.01 × 10<sup>23</sup> atoms of carbon?",unit:"mol",width:120,check:v=>{ const n=A.parseTyped(String(v)); return !n? "Type a number." : Math.abs(n.v-0.5)<0.006; },explain:"(3.01 × 10²³ atoms) ÷ (6.02 × 10²³ atoms/mol) = 0.500 mol."},
+ {type:"text",stem:"A piece of charcoal contains 3.01 × 10<sup>23</sup> atoms of carbon. How many moles of carbon are in the charcoal?",unit:"mol",width:120,check:v=>{ const n=A.parseTyped(String(v)); return !n? "Type a number." : Math.abs(n.v-0.5)<0.006; },explain:"(3.01 × 10²³ atoms) ÷ (6.02 × 10²³ atoms/mol) = 0.500 mol."},
  {type:"mc",stem:"The equation 2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O can be read as",choices:["2 grams of hydrogen react with 1 gram of oxygen","2 moles of hydrogen react with 1 mole of oxygen","2 atoms of hydrogen react with 1 atom of oxygen","2 liters of water are produced"],ans:2,explain:"Coefficients give numbers of molecules or moles, not grams."},
  {type:"cr",stem:"Explain why chemists count atoms in moles instead of one at a time.",parts:["Explanation"],model:["Atoms are extremely small, so even a tiny sample contains a huge number of them (about 6.02 × 10²³ in one mole). Counting in moles groups the particles into a usable number."],noCredit:"An answer that does not mention the very large number of particles in a sample."}]);
 
