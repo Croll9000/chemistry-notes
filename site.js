@@ -31227,22 +31227,24 @@ C.conv=(from,to,v,s,e)=>{ let t=DA[from+"|"+to]; if(!t&&/^(atm|kPa|mmHg)$/.test(
     return t.replace(/\n/g,o.keep?'<span style="display:none">\n</span><br>':"<br>"); }
   /* stacked fractions in calculation setups: (a)/(b), or number-with-unit / number-with-unit.
      A slash between two units with no number (g/mol, J/g·K, mol/L) stays inline. */
+  const BP=x=>`<span class="cf-bp" style="font-size:1.9em;line-height:1;vertical-align:middle;font-weight:300;margin:0 .03em">${x}</span>`;
   const HID=x=>`<span class="cf-h" style="display:none">${x}</span>`;
   const FR=(n,d,keep)=>`<span class="cf-fr" style="display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .15em"><span style="padding:0 .2em">${n}</span>${keep?HID("/"):""}<span style="border-top:1.5px solid currentColor;padding:0 .2em;width:100%;text-align:center">${d}</span></span>`;
-  const UNITS=/^(mol|atm|kpa|mmhg|torr|cal|kcal|kj|g|kg|mg|ml|l|j|k|s|min|h|hr|cm|mm|m|km|ppm|amu|u|°c|m³|cm³|dm³)$/i;
+  const UNITS=/^(mol|mols|moles?|atm|kpa|mmhg|torr|cal|kcal|kj|g|grams?|kg|kilograms?|mg|milligrams?|ml|milliliters?|millilitres?|l|liters?|litres?|j|joules?|kilojoules?|calories?|k|kelvin|s|sec|seconds?|min|minutes?|h|hr|hrs|hours?|days?|years?|cm|mm|m|km|meters?|metres?|centimeters?|ppm|amu|u|°c|m³|cm³|dm³|atoms?|molecules?|particles?|ions?|units?|electrons?)$/i;
   const wordy=tok=>/^[A-Za-z]{2,}[.,:;]?$/.test(tok)&&!UNITS.test(tok.replace(/[.,:;]$/,""))&&!/^[A-Z][a-z]?$/.test(tok);
   const unwrap=x=>{ x=x.trim(); if(/^\(.*\)$/.test(x)){ let d=0, ok=true; for(let i=0;i<x.length;i++){ if(x[i]==="(") d++; else if(x[i]===")"){ d--; if(d===0&&i<x.length-1){ ok=false; break; } } } if(ok) return x.slice(1,-1).trim(); } return x; };
   /* Fractions (Dec 25 v2). A "/" is a unit slash (g/mol, J/g·K, and/or) when letters touch it on both sides.
      Any other "/" splits its own term: terms end at operators (x × * · ÷ + −) and at words, so
      "5.0 g/30.0 g x 100" keeps the 100 outside, and "10 g x (1 mol/44 g)" stacks the factor inside the parentheses.
      Dates (12/25/2026) and terms with two slashes are left as typed. */
-  const isUnit=(L,R)=>/[A-Za-zΩ°µμ·]$/.test(L)&&/^[A-Za-zΩ°µμ]/.test(R)&&!/[₀-₉⁰-⁹]$/.test(L);
+  const isUnit=(L,R)=>/[A-Za-zΩ°µμ·]$/.test(L)&&/^[A-Za-zΩ°µμ]/.test(R)&&!/[₀-₉⁰¹²³⁴-⁹]$/.test(L);
   /* split a side into [term, op, term, ...] without regex lookbehind (old Safari can't parse it) */
   function splitOps(t){ const out=[]; let cur="", i=0;
     while(i<t.length){ const sp=t.slice(i).match(/^\s+[x×*·÷+−–-]\s+/);
-      if(sp&&!/^10[⁰-⁹⁻]/.test(t.slice(i+sp[0].length))){ out.push(cur,sp[0]); cur=""; i+=sp[0].length; continue; }
+      if(sp&&!/^10[⁰¹²³⁴-⁹⁻]/.test(t.slice(i+sp[0].length))){ out.push(cur,sp[0]); cur=""; i+=sp[0].length; continue; }
       const c=t[i], pv=t[i-1]||"", nx=t[i+1]||"";
-      if("x×*÷+".includes(c)&&/[0-9)\u0002]/.test(pv)&&/[0-9(\u0001]/.test(nx)&&!/^10[⁰-⁹⁻]/.test(t.slice(i+1))){ out.push(cur,c); cur=""; i++; continue; }
+      if(c===";"||(c===","&&/\s/.test(nx))){ out.push(cur,c); cur=""; i++; continue; }
+      if("x×*÷+".includes(c)&&/[0-9)\u0002]/.test(pv)&&/[0-9(\u0001]/.test(nx)&&!/^10[⁰¹²³⁴-⁹⁻]/.test(t.slice(i+1))){ out.push(cur,c); cur=""; i++; continue; }
       cur+=c; i++; }
     out.push(cur); return out; }
   function side(t,keep){
@@ -31259,10 +31261,10 @@ C.conv=(from,to,v,s,e)=>{ let t=DA[from+"|"+to]; if(!t&&/^(atm|kPa|mmHg)$/.test(
     /* keep mode (math box): every typed character stays in the output, removed ones are hidden, so the caret can be mapped */
     const unwrapK=x=>{ const m=x.match(/^(\s*)\u0001(\d+)\u0002(\s*)$/); if(m&&typeof store[+m[2]]==="string"&&/^\(.*\)$/.test(store[+m[2]])){ const g=store[+m[2]]; return m[1]+HID("(")+g.slice(1,-1)+HID(")")+m[3]; } return x; };
     /* parentheses, innermost first */
-    for(let k=0;k<12;k++){ const nt=t.replace(/\(([^()\u0001]*(?:\u0001\d+\u0002[^()\u0001]*)*)\)/g,(m,c)=>{ const f=term(c,true); return f===null? ph(m) : keep? ph({wrap:f}) : f; }); if(nt===t) break; t=nt; }
+    for(let k=0;k<12;k++){ const nt=t.replace(/\(([^()\u0001]*(?:\u0001\d+\u0002[^()\u0001]*)*)\)/g,(m,c)=>{ const f=term(c,true); return f===null? ph(m) : ph({wrap:f}); }); if(nt===t) break; t=nt; }
     /* top level: split into terms */
     t=splitOps(t).map((x,j)=>j%2?x:(term(x,false)??x)).join("");
-    const out=x=>x.replace(/\u0001(\d+)\u0002/g,(m,n)=>{ const v=store[+n]; return typeof v==="string"? out(v) : v.wrap!=null? HID("(")+out(v.wrap)+HID(")") : FR(out(v.fr[0]),out(v.fr[1]),keep); });
+    const out=x=>x.replace(/\u0001(\d+)\u0002/g,(m,n)=>{ const v=store[+n]; return typeof v==="string"? out(v) : v.wrap!=null? BP("(")+out(v.wrap)+BP(")") : FR(out(v.fr[0]),out(v.fr[1]),keep); });
     return out(t); }
   function fractions(t,keep){ return t.split(/(\s*=\s*|\s*→\s*)/).map((x,i)=>i%2?x:side(x,keep)).join(""); }
 
@@ -31295,7 +31297,7 @@ C.conv=(from,to,v,s,e)=>{ let t=DA[from+"|"+to]; if(!t&&/^(atm|kPa|mmHg)$/.test(
    ".cf-mb.ok .cf-mb-show{border-color:#2e8b57;background:#eef8f1}.cf-mb.no .cf-mb-show{border-color:#c0392b;background:#fbeeee}"+
    ".cf-mb-show .cf-car{display:inline-block;width:0;height:1.15em;border-left:1.5px solid currentColor;margin-right:-1.5px;vertical-align:middle;animation:cfBlink 1s steps(1) infinite}"+
    ".cf-mb-show .cf-sel{background:rgba(64,186,210,.35)}"+
-   ".cf-mb-show .cf-ph{color:#8a9aa0}"+
+   ".cf-mb-show .cf-ph{color:#8a9aa0}"+".cf-mb-line{display:block;max-width:100%}"+
    "@keyframes cfBlink{50%{opacity:0}}"; document.head.appendChild(st); }
   const textNodes=root=>{ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT), a=[]; let n; while((n=w.nextNode())) a.push(n); return a; };
   const isHid=n=>!!(n.parentElement&&n.parentElement.closest(".cf-h"));
@@ -31318,7 +31320,7 @@ C.conv=(from,to,v,s,e)=>{ let t=DA[from+"|"+to]; if(!t&&/^(atm|kPa|mmHg)$/.test(
     const draw=()=>{ const v=el.value, foc=document.activeElement===el && !el.readOnly && !el.disabled;
       wrap.classList.toggle("cf-focus",foc);
       if(!v){ show.innerHTML=foc?'<span class="cf-car"></span>':(el.placeholder?`<span class="cf-ph">${esc(el.placeholder)}</span>`:"&#8203;"); return; }
-      show.innerHTML=html(v,{fractions:true,keep:true});
+      show.innerHTML=`<span class="cf-mb-line">${html(v,{fractions:true,keep:true})}</span>`;
       if(!foc) return;
       const a=el.selectionStart??v.length, b=el.selectionEnd??a;
       const nodes=textNodes(show); let tot=0, placed=false;
@@ -31348,7 +31350,7 @@ C.conv=(from,to,v,s,e)=>{ let t=DA[from+"|"+to]; if(!t&&/^(atm|kPa|mmHg)$/.test(
     const proto=Object.getPrototypeOf(el), d=Object.getOwnPropertyDescriptor(proto,"value");
     if(d&&d.set) Object.defineProperty(el,"value",{configurable:true,get(){ return d.get.call(this); },set(x){ d.set.call(this,x); if(!busy) setTimeout(()=>{ fix(el); draw(); },0); }});
     draw(); return el; }
-  const api={format,plain,html,attach,attachAll,fix,mathBox,version:"dec25b"};
+  const api={format,plain,html,attach,attachAll,fix,mathBox,version:"dec25c"};
   window.ChemFmt=api; if(window.AS) window.AS.FMT=api;
 })();
 
