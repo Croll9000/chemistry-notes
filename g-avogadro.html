@@ -7,7 +7,7 @@
 <title>Avogadro’s Law</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=4612752659">
+<link rel="stylesheet" href="site.css?v=8623e71f59">
 </head>
 <body>
 <main class="wrap">
@@ -91,7 +91,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=4612752659"></script>
+<script src="site.js?v=8623e71f59"></script>
 <script>(function(){
 
 const A=AS, G=A.U8, T=A.U7, S=A.U6, L=A.U0, P=A.U3, INK="#1b2328";
@@ -103,9 +103,9 @@ G.AvogadroGame(A.$("#av-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "At constant temperature and pressure, the volume of a gas is directly proportional to the number of ___ of gas.", "a": "moles"}, {"s": "Increasing the number of gas particles at constant temperature and pressure will ___ the volume.", "a": "increase"}, {"s": "Equal volumes of gases at the same temperature and pressure contain equal numbers of ___.", "a": "particles"}]);
 A.QSet(A.$("#qs"),[
 {type:"mc",stem:"At constant temperature and pressure, the number of moles of gas in a balloon is doubled. What happens to the volume of the balloon?",choices:["It is halved.","It stays the same.","It doubles.","It quadruples."],ans:3,explain:"Volume and moles are directly proportional, so doubling the moles doubles the volume."},
- {type:"text",stem:"At constant temperature and pressure, 0.500 mol of a gas occupies 11.2 L. What volume does 1.50 mol of the gas occupy?",unit:"L",width:100,check:v=>A.lenient(v,33.6,{sf:3}),explain:"(11.2 L)/(0.500 mol) = V₂/(1.50 mol), so V₂ = 33.6 L."},
+ {type:"text",stem:"Two balloons are at the same temperature and pressure. The first balloon holds 0.500 mol of helium and has a volume of 11.2 L. The second balloon holds 1.50 mol of helium. What is the volume of the second balloon?",unit:"L",width:100,check:v=>A.lenient(v,33.6,{sf:3}),explain:"(11.2 L)/(0.500 mol) = V₂/(1.50 mol), so V₂ = 33.6 L."},
  {type:"mc",stem:"Which graph represents the relationship between the volume of a gas and the number of moles of the gas at constant temperature and pressure?",choices:["a straight line with a positive slope that passes through the origin","a curve that falls steeply and then levels off","a horizontal line","a straight line that falls to zero"],ans:1,explain:"Volume is directly proportional to the number of moles."},
- {type:"text",stem:"A 5.00 L container holds 0.200 mol of argon gas. At constant temperature and pressure, how many moles of argon fill an 8.00 L container?",unit:"mol",width:100,check:v=>A.lenient(v,0.320,{sf:3}),explain:"(5.00 L)/(0.200 mol) = (8.00 L)/n₂, so n₂ = 0.320 mol."},
+ {type:"text",stem:"A welder has two flexible bags of argon gas at the same temperature and pressure. The first bag holds 0.200 mol of argon and has a volume of 5.00 L. The second bag has a volume of 8.00 L. How many moles of argon are in the second bag?",unit:"mol",width:100,check:v=>A.lenient(v,0.320,{sf:3}),explain:"(5.00 L)/(0.200 mol) = (8.00 L)/n₂, so n₂ = 0.320 mol."},
  {type:"cr",stem:"Gas is pumped into a balloon at constant temperature. Using your knowledge of gas particles, explain why the volume of the balloon increases.",parts:["Explanation"],model:["More gas particles hit the inside of the balloon more often, so the balloon stretches outward until the pressure inside again equals the pressure outside. The larger number of particles takes up a larger volume."],noCredit:"An answer that says the particles get bigger."},
  {type:"mc",stem:"In the reaction N<sub>2</sub>(g) + 3H<sub>2</sub>(g) → 2NH<sub>3</sub>(g), carried out at constant temperature and pressure, what happens to the volume of the gas mixture as the reaction goes to completion?",choices:["It increases, because more molecules form.","It decreases, because 4 molecules of gas become 2.","It stays the same, because mass is conserved.","It doubles, because NH<sub>3</sub> is a larger molecule."],ans:2,explain:"Volume is proportional to moles of gas: 4 mol of reactant gas become 2 mol of product gas, so the volume is cut in half."},
  {type:"text",stem:"A balloon holds 0.200 mol of helium in 4.80 L. How many liters will it hold after 0.100 mol more helium is added at the same temperature and pressure?",unit:"L",width:100,check:v=>A.lenient(v,7.2,{sf:3}),explain:"V₂ = (4.80 L)(0.300 mol)/(0.200 mol) = 7.20 L."}

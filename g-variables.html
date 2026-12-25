@@ -7,7 +7,7 @@
 <title>Describing Gases</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=4612752659">
+<link rel="stylesheet" href="site.css?v=8623e71f59">
 </head>
 <body>
 <main class="wrap">
@@ -107,7 +107,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=4612752659"></script>
+<script src="site.js?v=8623e71f59"></script>
 <script>(function(){
 
 const A=AS, G=A.U8, T=A.U7, S=A.U6, L=A.U0, P=A.U3, INK="#1b2328";
@@ -120,7 +120,7 @@ A.QSet(A.$("#qs"),[
 {type:"mc",stem:"Which unit is used for temperature in gas calculations?",choices:["degrees Celsius","degrees Fahrenheit","kelvin","joules"],ans:3,explain:"Gas calculations use the Kelvin scale, because only Kelvin temperatures are proportional to the average kinetic energy of the particles."},
  {type:"mc",stem:"What are the conditions of STP?",choices:["0 K and 1 kPa","273 K and 101.3 kPa","298 K and 101.3 kPa","273 K and 1 kPa"],ans:2,explain:"STP is 0 °C (273 K) and 1 atm (101.3 kPa)."},
  {type:"mc",stem:"A gas is moved from a 2.0 L flask into a 5.0 L flask. What is the volume of the gas now?",choices:["2.0 L","3.0 L","5.0 L","7.0 L"],ans:3,explain:"A gas fills its container, so its volume is the volume of the container: 5.0 L."},
- {type:"text",stem:"Convert 25 °C to kelvin for a gas calculation (K = °C + 273).",unit:"K",width:110,check:v=>A.lenient(v,298,{dp:0}),explain:"K = 25 + 273 = 298 K."},
+ {type:"text",stem:"A balloon is in a room at 25 °C. What temperature, in kelvin, should be used in a gas calculation? (K = °C + 273)",unit:"K",width:110,check:v=>A.lenient(v,298,{dp:0}),explain:"K = 25 + 273 = 298 K."},
  {type:"mc",stem:"Which property allows a gas to be squeezed into a smaller container?",choices:["Its particles are spaced very far apart.","Its particles are in fixed positions.","Its particles do not move.","Its particles are larger than liquid particles."],ans:1,explain:"Gas particles are far apart, so there is room to push them closer together."},
  {type:"cr",stem:"A balloon contains 0.50 mol of helium. Name the other three variables needed to describe the gas completely, and give a unit for each.",parts:["Variables and units"],model:["Pressure (kPa, atm or mmHg), volume (L or mL) and temperature (K)."],noCredit:"An answer that lists the variables without units."},
  {type:"mc",stem:"A student seals 0.50 mol of air in a syringe and measures its volume. To let another class repeat the measurement and get the same volume, which other information must the student report?",choices:["the mass of the syringe and the color of the air","the temperature and the pressure of the air","the shape of the syringe and the time of day","the volume of the room and the number of students"],ans:2,explain:"The volume of a gas depends on its temperature and pressure, so both must be stated with the volume."},

@@ -7,7 +7,7 @@
 <title>Condensation Reactions</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=4612752659">
+<link rel="stylesheet" href="site.css?v=8623e71f59">
 </head>
 <body>
 <main class="wrap">
@@ -75,13 +75,13 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=4612752659"></script>
+<script src="site.js?v=8623e71f59"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
 const O=A.ORG; const F=(id,h)=>{ const e=A.$("#"+id); if(e) e.innerHTML=h; };
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:10px">${O.structHTML(O.from("CC(=O)NCC"),{L:54,fs:19})}</div>`;
-F("f-amd",`<div class="rx-eq" style="font-size:19px">CH<sub>3</sub>COOH + H<sub>2</sub>NCH<sub>2</sub>CH<sub>3</sub> → CH<sub>3</sub>CONHCH<sub>2</sub>CH<sub>3</sub> + H<sub>2</sub>O</div>`);
+F("f-amd",O.rxFig(["CC(=O)O", "+", "CCN", ">heat", ["CC(=O)NCC", {"box": [1, 2, 3]}], "+", "=H<sub>2</sub>O"],{"note": "The new amide link is boxed. The –OH of the acid and an H from the amine leave as water."})+`<div class="rx-eq" style="font-size:19px">CH<sub>3</sub>COOH + H<sub>2</sub>NCH<sub>2</sub>CH<sub>3</sub> → CH<sub>3</sub>CONHCH<sub>2</sub>CH<sub>3</sub> + H<sub>2</sub>O</div>`);
 O.MechDemo(A.$("#mc-host"),{arrows:false,how:"Press Play to watch the atoms rearrange, or step through one stage at a time.",list:[{"label": "Ethanoic acid + ethanamine", "a": "CC(=O)O", "b": "CCN", "R": ["heat"]}, {"label": "Ethanoic acid + methanamine", "a": "CC(=O)O", "b": "CN", "R": ["heat"]}]});
 O.RxSim(A.$("#sim-host"),{"name": "amide formation", "match": "Amide", "pattern": "organic acid + amine <small>(heat)</small> → amide + water", "slots": [{"label": "Choose the organic acid", "short": "acid", "need": "The first molecule must be an organic acid (–COOH).", "palette": ["C", "O"], "opts": [["OC=O", "methanoic acid"], ["CC(=O)O", "ethanoic acid"], ["CCC(=O)O", "propanoic acid"]]}, {"label": "Choose the amine", "short": "amine", "need": "The second molecule must be an amine (–NH<sub>2</sub>).", "palette": ["C", "N"], "opts": [["CN", "methanamine"], ["CCN", "ethanamine"], ["CCCN", "1-propanamine"]]}], "partner": {"label": "Conditions", "opts": [{"R": ["heat"], "label": "Heat", "sub": "", "cond": true}]}, "what": "<p>The –OH from the acid and one H from the amine's nitrogen left together as <b>water</b>. The carbon of the C=O then bonded to the nitrogen, joining the two molecules with an <b>amide</b> link.</p>", "how": "Choose the starting molecule (or build your own), choose what to add, then press <b>React</b>. The animation plays slowly; use the Speed buttons under it to change that, or step through it one stage at a time."});
 O.ProductGame(A.$("#pp-host"),{"items": [{"a": "CC(=O)O", "b": "CN", "R": ["heat"]}, {"a": "CC(=O)O", "b": "CCN", "R": ["heat"]}, {"a": "CCC(=O)O", "b": "CN", "R": ["heat"]}]});

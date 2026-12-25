@@ -3326,6 +3326,29 @@ h4.th-e{color:#b00000}h4.th-s{color:#1d5bb0}
 .rxs-sum{font-size:16px}
 .rxs-what{background:#fff8ef;border-left:4px solid #E07B00;border-radius:8px;padding:8px 12px;margin-top:10px;font-size:15.5px}
 .rxs-what p{margin:4px 0}
+/* Dec 25: clearer animation controls and a numbered step-by-step explanation */
+.rx-ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.rx-where{margin-top:8px;font-size:15px;color:#0e5f72}
+.rx-steplist{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.rx-steplist li button{display:block;width:100%;text-align:left;font:inherit;font-size:15.5px;line-height:1.4;color:#1b2328;background:#fff;border:1.5px solid #cfdde1;border-radius:10px;padding:8px 12px;cursor:pointer}
+.rx-steplist li.done button{color:#5f6b72;background:#f7fafb}
+.rx-steplist li.done button b::after{content:" ✓";color:#00a050}
+.rx-steplist li.now button{border-color:var(--teal-deep);background:#e7f6f9;box-shadow:0 0 0 2px var(--teal) inset}
+.lab-b .rx-steplist li.done button,.rx-steplist li.done button{border-color:#cfdde1;box-shadow:none;background:#f7fafb;color:#5f6b72}
+.lab-b .rx-steplist li:not(.now):not(.done) button{background:#fff;border-color:#cfdde1;box-shadow:none;color:#1b2328}
+/* Dec 25: structural reaction equations (O.rxFig) */
+.rxf{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;margin:8px 0;background:#fff;border:1px solid #CFDDE1;border-radius:12px;padding:10px}
+.rxf-m{margin:0;display:flex;flex-direction:column;align-items:center;gap:2px}
+.rxf-m figcaption{font-size:13.5px;font-weight:600;color:#0e5f72;text-align:center;max-width:220px}
+.rxf-op{font-size:24px;font-weight:700;color:#5f6b72}
+.rxf-t{font-size:20px}
+.rxf-arrow{display:inline-flex;flex-direction:column;align-items:center;font-size:13px;color:#5f6b72;line-height:1.1}
+.rxf-note{font-size:14px;color:#5f6b72;text-align:center;margin:2px 0 8px}
+.og-series{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.og-srow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#f7fcfd;border:1px solid #CFDDE1;border-radius:10px;padding:4px 10px}
+.og-slab{min-width:120px;font-size:15px;color:#0e5f72}
+.og-srow .og-figrow{justify-content:flex-start;margin:2px 0}
+.rxf-wrap{flex:1 1 100%;width:100%;min-width:0}
 
 /* c9t.css (Dec 18, QA): hero pictures sit on a light panel, so their text must be dark (it inherited the banner's white) */
 .hero .hero-art{color:#1B2328}
@@ -3345,5 +3368,53 @@ main .lab .cell.sel,main .lab .cell.sel *{color:#1B2328!important}
 .u-act-cap{text-align:center;font-size:15px;margin:6px auto;max-width:600px}
 .u-pg-eq{text-align:center;font-size:15px;margin:8px auto;max-width:640px}
 .u-pz-hot{cursor:pointer}.u-pz-hot:hover{stroke-width:3}
+
+/* ===== c9v (Dec 24): solution equilibrium and Ksp pages ===== */
+.kq-eq{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px;font-size:23px;margin:8px 0 12px}
+.kq-term{display:inline-flex;align-items:center;gap:6px}
+.kq-f{font-weight:600;white-space:nowrap}
+.kq-ph{font-size:.72em;color:#5f6b72}
+.kq-n{min-width:10px;text-align:right}
+.kq-zone{min-width:118px;min-height:50px;background:#fff}
+.kq-zone.good{background:#e3f7e9;border-color:#00843c;border-style:solid}.kq-zone.bad{background:#ffecec;border-color:#E00000;border-style:solid}
+.kq-step{display:inline-flex;flex-direction:column;align-items:center;font-size:18px;line-height:1.15}
+.kq-step button{border:1px solid #c8d3d9;background:#eef2f4;border-radius:5px;font-size:11px;line-height:1;padding:5px 9px;cursor:pointer}
+.kq-ex .kq-step{align-self:flex-start;font-size:15px}
+.kq-wrap{display:flex!important;flex-wrap:wrap}
+.kq-cal button{min-height:44px}
+.kq-line{text-align:center;font-size:18px;font-weight:600;margin:4px 0 8px;overflow-x:auto}
+.kq-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.kq-steps li{display:flex;gap:12px;align-items:flex-start;border:1.5px solid #cfdde1;border-radius:12px;padding:9px 13px;background:#fff}
+.kq-steps li.done{background:#e9f7ee;border-color:#8fcfa5}.kq-steps li.off{opacity:.5;background:#f6f8f9}
+.kq-steps p{margin:0 0 5px}
+.kq-num{flex:0 0 28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.enr-page .kq-num{background:var(--purple)}
+.kq-in{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:18px}
+.kq-in .wrong{background:#ffecec!important;border-color:#E00000!important;color:#a00000!important}
+.kq-lock{display:inline-block;width:96px;height:30px;border:2px dashed #c8d3d9;border-radius:7px}
+.kq-ask{font-size:17px;line-height:1.55;font-weight:500;text-align:left}
+.kq-given{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.kq-given span{display:flex;flex-direction:column;border:1.5px solid #cfdde1;border-radius:10px;padding:5px 12px;background:#fff;font-size:15.5px}
+.kq-given small{font-size:12.5px;color:#5f6b72;font-weight:600}.kq-given .need{border-color:#E07B00;background:#fff7ec}
+.kq-cols{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+.kq-pic{flex:0 1 360px;min-width:260px;background:#fff;border:1px solid #dbe4e9;border-radius:12px;padding:8px}.kq-pic svg{width:100%;height:auto;display:block}
+.kq-cols .kq-steps{flex:1 1 380px;min-width:0}.kq-steps li>div{min-width:0;flex:1}
+.kq-box{display:inline-flex;align-items:center;gap:5px}
+.kq-ans{width:8.2em;max-width:100%;font:600 17px var(--f-body,Inter,Arial);padding:7px 10px;border:2px solid #9fb2bb;border-radius:8px;background:#fff;color:#1b2328}.kq-ans:focus{outline:3px solid #bfe6ef;border-color:#1F8FA8}
+.kq-ans.kq-short{width:3em;text-align:center}.kq-ans.bad{background:#ffecec;border-color:#E00000}
+.kq-x10{border:1px solid #c8d3d9;background:#eef2f4;border-radius:7px;font-size:13px;font-weight:700;padding:8px 9px;cursor:pointer;color:#1b2328;white-space:nowrap}
+.kq-pair{display:inline-flex;align-items:center;gap:5px;margin-right:16px}.kq-ls{width:44px}
+.kq-work{font-family:Cambria,Caladea,serif;font-size:17px;color:#33424a;margin-top:3px}
+.kq-cards{display:flex;flex-wrap:wrap;gap:12px;margin:4px 0 12px}.kq-card{flex:1 1 240px;border:2px solid #cfdde1;border-radius:14px;background:#fff;padding:12px 16px;text-align:center}
+.kq-card .kq-cf{display:block;font-size:25px}.kq-card span{font-weight:600}.kq-card p{margin:6px 0;font-size:14.5px;color:#4c5a61}.kq-ck{font-size:18px;font-weight:700}
+.kq-bars{max-width:520px;margin:10px auto 0}.kq-bars svg{width:100%;height:auto}
+.kq-ch{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.kq-ch button{font:700 16px var(--f-body,Inter,Arial);line-height:1.5;color:#1b2328;background:#fff;border:2px solid #9fb2bb;border-radius:9px;padding:7px 13px;cursor:pointer;display:inline-flex;align-items:center}
+.kq-ch button>.wf{margin:0}.kq-ch button:hover{border-color:#1F8FA8}.kq-ch button[aria-pressed="true"]{border-color:#1F8FA8;background:#e3f5f9;box-shadow:0 0 0 2px #1F8FA8 inset}.kq-ch button.wrong{border-color:#E00000;background:#ffecec}
+
+/* Dec 25: the one-sentence situation above a unit conversion */
+.cx-say{font:500 17px/1.45 Inter,Arial,sans-serif;color:#2b3a42;margin:0 0 8px;letter-spacing:0}
+/* keep a value and its unit on one line, so it can be picked up */
+.t7-prob .t7-val:not([data-k="unk"]),.qp-t .t7-val:not([data-k="unk"]){white-space:nowrap}
 
 /* ==== DEC9 END ==== */

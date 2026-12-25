@@ -7,7 +7,7 @@
 <title>Average and Instantaneous Rates</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=4612752659">
+<link rel="stylesheet" href="site.css?v=8623e71f59">
 </head>
 <body>
 <main class="wrap">
@@ -84,7 +84,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=4612752659"></script>
+<script src="site.js?v=8623e71f59"></script>
 <script>(function(){
 
 const A=AS, G=A.U8, T=A.U7, S=A.U6, L=A.U0, P=A.U3, INK="#1b2328";
@@ -95,8 +95,8 @@ K.RateRatio(A.$("#rr-host")); K.RateGraph(A.$("#rg-host"));
 A.U10.SlowDown(A.$("#slow-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "The change in concentration over a period of time is the ___ rate.", "a": "average"}, {"s": "The rate at a single moment is the ___ rate.", "a": "instantaneous"}, {"s": "The instantaneous rate is the slope of a ___ line.", "a": "tangent"}]);
 A.QSet(A.$("#qs"),[
-{type:"mc",stem:"In the reaction 2H<sub>2</sub>(g) + O<sub>2</sub>(g) → 2H<sub>2</sub>O(g), O<sub>2</sub> is used up at 0.030 M/s. At what rate is H<sub>2</sub>O produced?",choices:["0.015 M/s", "0.030 M/s", "0.060 M/s", "0.090 M/s"],ans:3,explain:"Two H₂O form for each O₂ used: 2 × 0.030 M/s."},
- {type:"mc",stem:"The concentration of a reactant falls from 0.80 M to 0.50 M in 15 s. What is the average rate over this time?",choices:["0.020 M/s", "0.030 M/s", "0.053 M/s", "0.30 M/s"],ans:1,explain:"(0.80 M − 0.50 M) / 15 s = 0.020 M/s."},
+{type:"mc",stem:"Hydrogen burns inside a sealed test chamber: 2H<sub>2</sub>(g) + O<sub>2</sub>(g) → 2H<sub>2</sub>O(g). If O<sub>2</sub> is used up at 0.030 M/s, at what rate is H<sub>2</sub>O produced?",choices:["0.015 M/s", "0.030 M/s", "0.060 M/s", "0.090 M/s"],ans:3,explain:"Two H₂O form for each O₂ used: 2 × 0.030 M/s."},
+ {type:"mc",stem:"A student adds a catalyst to hydrogen peroxide, and the hydrogen peroxide breaks down. Its concentration falls from 0.80 M to 0.50 M in 15 s. What is the average rate over this time?",choices:["0.020 M/s", "0.030 M/s", "0.053 M/s", "0.30 M/s"],ans:1,explain:"(0.80 M − 0.50 M) / 15 s = 0.020 M/s."},
  {type:"mc",stem:"On a graph of reactant concentration against time, the instantaneous rate at 10 s is found from the",choices:["height of the curve at 10 s", "slope of the tangent line at 10 s", "slope of a line from 0 s to 10 s", "area under the curve up to 10 s"],ans:2,explain:"A tangent line touches the curve at one point."},
  {type:"cr",stem:"Explain why the rate of most reactions decreases as the reaction goes on.",parts:["Explanation"],model:["The reactants are used up, so their concentration decreases and there are fewer collisions per second."],noCredit:"An answer that does not mention concentration or collisions."}
 ]);

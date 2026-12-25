@@ -7,7 +7,7 @@
 <title>Graham’s Law of Effusion</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=4612752659">
+<link rel="stylesheet" href="site.css?v=8623e71f59">
 </head>
 <body>
 <main class="wrap">
@@ -80,7 +80,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=4612752659"></script>
+<script src="site.js?v=8623e71f59"></script>
 <script>(function(){
 
 const A=AS, G=A.U8, T=A.U7, S=A.U6, L=A.U0, P=A.U3, INK="#1b2328";
@@ -89,12 +89,12 @@ S.workedTabs(A.$("#ex1"),[{label:"NH₃ vs CO₂",...S.wk("Ex: At the same tempe
 G.GrahamSim(A.$("#gs-host")); G.GrahamGame(A.$("#gg-host")); G.DiffAnim(A.$("#diff-anim")); G.EffAnim(A.$("#eff-anim"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "The escape of gas particles through a tiny opening is ___.", "a": "effusion"}, {"s": "The spreading of one gas through another is ___.", "a": "diffusion"}, {"s": "At the same temperature, lighter gas particles move ___.", "a": "faster"}]);
 A.QSet(A.$("#qs"),[
-{type:"mc",stem:"According to Graham’s law, how many times faster does helium (He, 4.00 g/mol) effuse than sulfur dioxide (SO<sub>2</sub>, 64.07 g/mol) at the same temperature?",choices:["0.25","2.0","4.0","16"],ans:3,explain:"√(64.07 ÷ 4.00) = √16.0 = 4.0."},
+{type:"mc",stem:"Helium (He, 4.00 g/mol) and sulfur dioxide (SO<sub>2</sub>, 64.07 g/mol) are in two tanks with the same tiny leak. The tanks are at the same temperature. According to Graham’s law, how many times faster does helium effuse than sulfur dioxide?",choices:["0.25","2.0","4.0","16"],ans:3,explain:"√(64.07 ÷ 4.00) = √16.0 = 4.0."},
  {type:"mc",stem:"At the same temperature, which gas effuses fastest?",choices:["Xe","O<sub>2</sub>","He","CO<sub>2</sub>"],ans:3,explain:"Helium has the smallest molar mass, so its particles move fastest."},
- {type:"text",stem:"How many times faster does H<sub>2</sub> (2.02 g/mol) effuse than O<sub>2</sub> (32.00 g/mol)?",unit:"",width:100,check:v=>A.lenient(v,3.98,{sf:2}),explain:"√(32.00 ÷ 2.02) = 3.98."},
+ {type:"text",stem:"Hydrogen is hard to store because it leaks through tiny cracks. At the same temperature, how many times faster does H<sub>2</sub> (2.02 g/mol) effuse than O<sub>2</sub> (32.00 g/mol)?",unit:"",width:100,check:v=>A.lenient(v,3.98,{sf:2}),explain:"√(32.00 ÷ 2.02) = 3.98."},
  {type:"cr",stem:"Two gases are at the same temperature. Explain why the gas with smaller particles effuses faster.",parts:["Explanation"],model:["At the same temperature the gases have the same average kinetic energy (½mv²). Particles with a smaller mass must therefore move faster, so they reach and pass through the opening more often."],noCredit:"An answer that says smaller particles fit through the hole more easily."},
  {type:"mc",stem:"A balloon filled with helium shrinks overnight much faster than an identical balloon filled with air at the same temperature. Which statement explains this?",choices:["Helium atoms are lighter, so they move faster and escape through tiny holes in the rubber more quickly.","Helium atoms are heavier, so they push the rubber outward.","Helium reacts with the rubber.","Air particles move faster than helium atoms."],ans:1,explain:"At the same temperature, lighter particles move faster, so helium effuses through the rubber faster than the nitrogen and oxygen in air."},
- {type:"text",stem:"At the same temperature, how many times as fast as oxygen (O<sub>2</sub>, 32.00 g/mol) does methane (CH<sub>4</sub>, 16.04 g/mol) effuse?",unit:"times",width:90,check:v=>A.lenient(v,Math.sqrt(32/16.04),{sf:3}),explain:"√(32.00 ÷ 16.04) = 1.41 times as fast."}
+ {type:"text",stem:"Oxygen (O<sub>2</sub>, 32.00 g/mol) and methane (CH<sub>4</sub>, 16.04 g/mol) are in two tanks with the same tiny leak. The tanks are at the same temperature. How many times as fast as oxygen does methane effuse?",unit:"times",width:90,check:v=>A.lenient(v,Math.sqrt(32/16.04),{sf:3}),explain:"√(32.00 ÷ 16.04) = 1.41 times as fast."}
 ]);
 
 })();</script>

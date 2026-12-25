@@ -7,7 +7,7 @@
 <title>Solving Heat Problems</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=4612752659">
+<link rel="stylesheet" href="site.css?v=8623e71f59">
 </head>
 <body>
 <main class="wrap">
@@ -92,7 +92,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=4612752659"></script>
+<script src="site.js?v=8623e71f59"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3;
@@ -109,9 +109,9 @@ T.HeatSolve(A.$("#hg-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s":"A temperature change uses the equation q = m___ΔT.","a":"c"},{"s":"Melting and freezing use the heat of ___.","a":"fusion"},{"s":"Boiling and condensing use the heat of ___.","a":"vaporization"}]);
 A.QSet(A.$("#qs"),[
  {type:"mc",stem:"Which equation should be used to calculate the heat needed to boil 30.0 g of water at 100 °C?",choices:["q = mcΔT","q = mH<sub>f</sub>","q = mH<sub>v</sub>","q = mc"],ans:3,explain:"Boiling is vaporizing at the boiling point, so it uses the heat of vaporization."},
- {type:"text",stem:"How much heat is released when 15.0 g of water freezes at 0 °C? (H<sub>f</sub> = 334 J/g)",unit:"J",width:120,check:v=>S.chk(v,5010,{minSf:2}),explain:"q = (15.0 g)(334 J/g) = 5,010 J released."},
- {type:"text",stem:"How much heat is absorbed when 60.0 g of water warms from 20.0 °C to 45.0 °C? (c = 4.18 J/g·K)",unit:"J",width:120,check:v=>S.chk(v,6270,{minSf:2}),explain:"q = (60.0 g)(4.18 J/g·K)(45.0 °C − 20.0 °C) = 6,270 J."},
- {type:"text",stem:"How much heat is needed to melt 10.0 g of ice at 0 °C and then warm the water to 20.0 °C? (H<sub>f</sub> = 334 J/g, c = 4.18 J/g·K)",unit:"J",width:120,check:v=>S.chk(v,4176,{minSf:2}),explain:"q<sub>1</sub> = (10.0 g)(334 J/g) = 3,340 J; q<sub>2</sub> = (10.0 g)(4.18 J/g·K)(20.0 °C) = 836 J; total = 4,176 J."},
+ {type:"text",stem:"One section of an ice cube tray holds 15.0 g of water. How much heat is released when the water freezes at 0 °C? (H<sub>f</sub> = 334 J/g)",unit:"J",width:120,check:v=>S.chk(v,5010,{minSf:2}),explain:"q = (15.0 g)(334 J/g) = 5,010 J released."},
+ {type:"text",stem:"A parent warms a baby bottle that holds 60.0 g of water. How much heat is absorbed when the water warms from 20.0 °C to 45.0 °C? (c = 4.18 J/g·K)",unit:"J",width:120,check:v=>S.chk(v,6270,{minSf:2}),explain:"q = (60.0 g)(4.18 J/g·K)(45.0 °C − 20.0 °C) = 6,270 J."},
+ {type:"text",stem:"A student drops 10.0 g of ice at 0 °C into a drink. How much heat is needed to melt the ice and then warm the melted water to 20.0 °C? (H<sub>f</sub> = 334 J/g, c = 4.18 J/g·K)",unit:"J",width:120,check:v=>S.chk(v,4176,{minSf:2}),explain:"q<sub>1</sub> = (10.0 g)(334 J/g) = 3,340 J; q<sub>2</sub> = (10.0 g)(4.18 J/g·K)(20.0 °C) = 836 J; total = 4,176 J."},
  {type:"cr",stem:"A student calculates the heat needed to melt 20.0 g of ice at 0 °C using q = mcΔT and gets 0 J. Explain the student’s error.",parts:["Explanation"],model:["During melting the temperature does not change, so ΔT = 0 and q = mcΔT gives zero. Melting is a phase change, so the student should use q = mH<sub>f</sub> = (20.0 g)(334 J/g) = 6,680 J."],noCredit:"An answer that does not identify that a phase change needs q = mH<sub>f</sub>."}]);
 
 })();</script>

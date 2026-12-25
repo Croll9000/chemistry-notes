@@ -7,7 +7,7 @@
 <title>Dalton’s Law of Partial Pressures</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=4612752659">
+<link rel="stylesheet" href="site.css?v=8623e71f59">
 </head>
 <body>
 <main class="wrap">
@@ -97,7 +97,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=4612752659"></script>
+<script src="site.js?v=8623e71f59"></script>
 <script>(function(){
 
 const A=AS, G=A.U8, T=A.U7, S=A.U6, L=A.U0, P=A.U3, INK="#1b2328";
@@ -106,9 +106,9 @@ S.workedTabs(A.$("#ex1"),[{label:"Find the total pressure",...S.wk("Ex: A sealed
 G.DaltonSim(A.$("#ds-host")); G.GasCollect(A.$("#gc-host")); G.DaltonGame(A.$("#dg-host")); G.DaltonSum(A.$("#dsum-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "The pressure one gas in a mixture would exert if it were alone is its ___.", "a": "partial pressure"}, {"s": "The total pressure of a gas mixture is the ___ of the partial pressures.", "a": "sum"}, {"s": "A gas’s share of the total moles is its mole ___.", "a": "fraction"}]);
 A.QSet(A.$("#qs"),[
-{type:"mc",stem:"4.00 mol of O<sub>2</sub>, 3.00 mol of H<sub>2</sub> and 1.00 mol of N<sub>2</sub> are combined at standard pressure. What is the partial pressure of the H<sub>2</sub>?",choices:["1.00 atm","0.125 atm","3.00 atm","0.375 atm"],ans:4,explain:"(3.00 ÷ 8.00)(1.00 atm) = 0.375 atm."},
- {type:"text",stem:"A mixture of 3.5 mol of H<sub>2</sub> and 1.7 mol of I<sub>2</sub> exerts 4.5 atm. What is the partial pressure of the H<sub>2</sub>?",unit:"atm",width:100,check:v=>A.lenient(v,3.029,{sf:2}),explain:"(3.5 ÷ 5.2)(4.5 atm) = 3.0 atm."},
- {type:"text",stem:"Oxygen, nitrogen and argon in a tank have partial pressures of 20.0 kPa, 78.0 kPa and 1.0 kPa. What is the total pressure?",unit:"kPa",width:100,check:v=>A.lenient(v,99,{dp:0}),explain:"20.0 + 78.0 + 1.0 = 99.0 kPa."},
+{type:"mc",stem:"A chemist fills a steel tank with 4.00 mol of O<sub>2</sub>, 3.00 mol of H<sub>2</sub> and 1.00 mol of N<sub>2</sub>. The mixture is at standard pressure. What is the partial pressure of the H<sub>2</sub>?",choices:["1.00 atm","0.125 atm","3.00 atm","0.375 atm"],ans:4,explain:"(3.00 ÷ 8.00)(1.00 atm) = 0.375 atm."},
+ {type:"text",stem:"To make hydrogen iodide, a chemist seals 3.5 mol of H<sub>2</sub> and 1.7 mol of I<sub>2</sub> gas in a hot tank. Before they react, the total pressure is 4.5 atm. What is the partial pressure of the H<sub>2</sub>?",unit:"atm",width:100,check:v=>A.lenient(v,3.029,{sf:2}),explain:"(3.5 ÷ 5.2)(4.5 atm) = 3.0 atm."},
+ {type:"text",stem:"A tank of dry air contains oxygen, nitrogen and argon. Their partial pressures are 20.0 kPa, 78.0 kPa and 1.0 kPa. What is the total pressure in the tank?",unit:"kPa",width:100,check:v=>A.lenient(v,99,{dp:0}),explain:"20.0 + 78.0 + 1.0 = 99.0 kPa."},
  {type:"cr",stem:"Explain, using the kinetic molecular theory, why each gas in a mixture exerts its own pressure.",parts:["Explanation"],model:["Gas particles are far apart and have no attractions, so each gas’s particles collide with the walls independently of the other gases. Each gas produces its own pressure, and the pressures add up."],noCredit:"An answer that does not mention independent collisions."},
  {type:"mc",stem:"A diver’s tank holds a mixture of oxygen and nitrogen at 200. atm. Oxygen makes up 21% of the molecules. What is the partial pressure of the oxygen?",choices:["21 atm","42 atm","158 atm","200. atm"],ans:2,explain:"The partial pressure equals the mole fraction times the total pressure: 0.21 × 200. atm = 42 atm."},
  {type:"cr",stem:"Hydrogen gas is collected over water at 25 °C, where the vapor pressure of water is 3.2 kPa. The total pressure of the gas in the tube is 101.3 kPa. Explain why the pressure of the hydrogen alone is not 101.3 kPa, and calculate it.",parts:["Explanation","Pressure of hydrogen"],model:["Water evaporates into the tube, so the gas is a mixture of hydrogen and water vapor. By Dalton’s law the total pressure is the sum of the two partial pressures.","P(H₂) = 101.3 kPa − 3.2 kPa = 98.1 kPa"],noCredit:"An answer that does not mention the water vapor."}

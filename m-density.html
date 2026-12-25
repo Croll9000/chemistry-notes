@@ -7,7 +7,7 @@
 <title>Density & Identifying Substances</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=4612752659">
+<link rel="stylesheet" href="site.css?v=8623e71f59">
 </head>
 <body>
 <style>
@@ -306,7 +306,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=4612752659"></script>
+<script src="site.js?v=8623e71f59"></script>
 <script>(function(){
 
 const A=AS, U=A.U1;
@@ -393,11 +393,11 @@ A.$("#calc-art").innerHTML=`<div style="display:flex;gap:10px;align-items:flex-e
   const win=t=>{ g.win(); g.msg("✔ "+t,"good"); setTimeout(next,2600); };
   function next(){ g.fresh(); g.msg(""); A.$("#dc-c1").innerHTML=""; A.$("#dc-c2").innerHTML="";
     const kind=A.pick(["D","D","m","V","disp"]); const mat=A.pick([[0.8,"wood"],[2.70,"aluminum"],[7.87,"iron"],[1.74,"magnesium"],[8.96,"copper"],[11.3,"lead"]]);
-    if(kind==="D"){ const m=+(A.rand(10,200)+Math.random()).toFixed(1), V=+(A.rand(5,80)+Math.random()).toFixed(1), D=m/V; A.$("#dc-q").innerHTML=`A sample has a mass of ${hv(m,m+" g")} and a volume of ${hv(V,V+" cm³")}. What is its ${hu("density")}?`;
+    if(kind==="D"){ const m=+(A.rand(10,200)+Math.random()).toFixed(1), V=+(A.rand(5,80)+Math.random()).toFixed(1), D=m/V; A.$("#dc-q").innerHTML=`A student is trying to identify an unknown solid. The solid has a mass of ${hv(m,m+" g")} and a volume of ${hv(V,V+" cm³")}. What is its ${hu("density")}?`;
       U.Calc(A.$("#dc-c1"),{drag:DG(),lhs:{sym:"D",name:"density",unit:"g/cm³"},form:"frac",num:{sym:"m",name:"mass",unit:"g",val:m},den:{sym:"V",name:"volume",unit:"cm³",val:V},ans:D,atol:Math.max(.011,D*.005),onCorrect:()=>win(`D = ${m} ÷ ${V} = ${D.toFixed(2)} g/cm³`),onWrong:()=>g.lose()}); }
-    else if(kind==="m"){ const D=mat[0], V=+(A.rand(4,40)+A.pick([0,.5])).toFixed(1), m=D*V; A.$("#dc-q").innerHTML=`A piece of ${mat[1]} (density ${hv(D,D.toFixed(2)+" g/cm³")}) has a volume of ${hv(V,V+" cm³")}. What is its ${hu("mass")}?`;
+    else if(kind==="m"){ const D=mat[0], V=+(A.rand(4,40)+A.pick([0,.5])).toFixed(1), m=D*V; A.$("#dc-q").innerHTML=`A ${mat[1]==="wood"?"carpenter":"machine shop"} cuts a piece of ${mat[1]} (density ${hv(D,D.toFixed(2)+" g/cm³")}) with a volume of ${hv(V,V+" cm³")}. What is its ${hu("mass")}?`;
       U.Calc(A.$("#dc-c1"),{drag:DG(),lhs:{sym:"D",name:"density",unit:"g/cm³",val:D},form:"frac",num:{sym:"m",name:"mass",unit:"g",unk:true},den:{sym:"V",name:"volume",unit:"cm³",val:V},ans:m,atol:Math.max(.011,m*.003),onCorrect:()=>win(`${D.toFixed(2)} g/cm³ = m ÷ ${V} cm³, so m = ${m.toFixed(2)} g`),onWrong:()=>g.lose()}); }
-    else if(kind==="V"){ const D=mat[0], m=+(A.rand(10,250)+Math.random()).toFixed(1), V=m/D; A.$("#dc-q").innerHTML=`A sample of ${mat[1]} (density ${hv(D,D.toFixed(2)+" g/cm³")}) has a mass of ${hv(m,m+" g")}. What is its ${hu("volume")}?`;
+    else if(kind==="V"){ const D=mat[0], m=+(A.rand(10,250)+Math.random()).toFixed(1), V=m/D; A.$("#dc-q").innerHTML=`A ${mat[1]==="wood"?"carpenter":"scrap yard"} weighs a piece of ${mat[1]} (density ${hv(D,D.toFixed(2)+" g/cm³")}) and finds that its mass is ${hv(m,m+" g")}. What is its ${hu("volume")}?`;
       U.Calc(A.$("#dc-c1"),{drag:DG(),lhs:{sym:"D",name:"density",unit:"g/cm³",val:D},form:"frac",num:{sym:"m",name:"mass",unit:"g",val:m},den:{sym:"V",name:"volume",unit:"cm³",unk:true},ans:V,atol:Math.max(.011,V*.004),onCorrect:()=>win(`${D.toFixed(2)} g/cm³ = ${m} g ÷ V, so V = ${V.toFixed(2)} cm³`),onWrong:()=>g.lose()}); }
     else if(kind==="cube"){ const sd=A.pick([1.5,2.0,2.5,3.0]), V=sd*sd*sd, m=+(V*mat[0]).toFixed(1), D=m/V; A.$("#dc-q").innerHTML=`A cube is ${hv(sd,sd.toFixed(1)+" cm")} on each side and has a mass of ${hv(m,m+" g")}. What is its density? <span class="muted">(First find the volume.)</span>`;
       U.Calc(A.$("#dc-c1"),{drag:DG(),lhs:{sym:"V",name:"volume",unit:"cm³"},form:"line",terms:[{sym:"l",name:"length",unit:"cm",val:sd},"×",{sym:"w",name:"width",unit:"cm",val:sd},"×",{sym:"h",name:"height",unit:"cm",val:sd}],ans:V,atol:.02,dp:3,onWrong:()=>g.lose(),onCorrect:()=>U.Calc(A.$("#dc-c2"),{drag:DG(+V.toFixed(3),`${V.toFixed(3)} cm³`),lhs:{sym:"D",name:"density",unit:"g/cm³"},form:"frac",num:{sym:"m",name:"mass",unit:"g",val:m},den:{sym:"V",name:"volume",unit:"cm³",val:V,atol:.02},ans:D,atol:Math.max(.011,D*.005),onCorrect:()=>win(`V = ${V.toFixed(3)} cm³, so D = ${m} ÷ ${V.toFixed(3)} = ${D.toFixed(2)} g/cm³`),onWrong:()=>g.lose()})}); }
@@ -411,7 +411,7 @@ A.VocabCheck(A.$("#vc-host"),[{"s": "The amount of space an object occupies is i
 A.QSet(A.$("#qs"),[
  {type:"mc",stem:"Mass is a measure of",choices:["the space an object takes up","the amount of matter in an object","how tightly packed an object is","the temperature of an object"],ans:2,explain:"Mass is the amount of matter (“stuff”) in an object. Volume is the space it takes up; density is how tightly packed it is."},
  {type:"num",stem:"A graduated cylinder contains 20.0 mL of water. When a stone is added, the water level rises to 26.5 mL. What is the volume of the stone, in mL?",ans:6.5,round:{sf:2},explain:"26.5 mL − 20.0 mL = 6.5 mL."},
- {type:"num",stem:"A sample has a mass of 54.0 g and a volume of 20.0 cm³. What is its density, in g/cm³?",ans:2.7,round:{sf:2},explain:"D = m/V = 54.0 g ÷ 20.0 cm³ = 2.70 g/cm³."},
+ {type:"num",stem:"A metal part falls off a bicycle. The part has a mass of 54.0 g and a volume of 20.0 cm³. What is its density, in g/cm³?",ans:2.7,round:{sf:2},explain:"D = m/V = 54.0 g ÷ 20.0 cm³ = 2.70 g/cm³."},
  {type:"mc",stem:"Block A and block B have the same volume, but block A has more mass. Compared to block B, block A has",choices:["a lower density","a higher density","the same density","a smaller volume"],ans:2,explain:"More mass in the same volume means the matter is more tightly packed: higher density."},
  {type:"cr",stem:"A block of wood floats in water, but a steel bolt sinks. Using your knowledge of density, explain this observation.",parts:["Explanation"],model:["The wood is less dense than water (less than about 1.00 g/mL), so it floats. The steel bolt is more dense than water, so it sinks."],noCredit:"Explanations based only on weight or size (“the bolt is heavier”)."}
 ],{id:"den",title:"Regents-Style Questions"});
@@ -554,7 +554,7 @@ A.QSet(A.$("#qs2"),[
 
 /* lab questions: what each lab showed */
 A.QSet(A.$("#lq-explore"),[{"type": "mc", "stem": "In the Density Explorer, two samples have the same mass, but sample B has a larger volume. Compared to sample A, sample B has", "choices": ["a higher density", "a lower density", "the same density", "a greater mass"], "ans": 2, "explain": "D = m/V. The same mass in a larger volume gives a lower density."}],{id:"lq-explore",title:"Lab Questions"});
-A.QSet(A.$("#lq-dlab"),[{"type": "num", "stem": "A sample has a mass of 27.0 g. When it is placed in a graduated cylinder, the water level rises from 20.0 mL to 30.0 mL. What is its density?", "ans": 2.7, "tol": 0.01, "explain": "V = 30.0 − 20.0 = 10.0 mL. D = 27.0 g ÷ 10.0 mL = 2.70 g/mL.", "unit": "g/mL"}],{id:"lq-dlab",title:"Lab Questions"});
+A.QSet(A.$("#lq-dlab"),[{"type": "num", "stem": "A student wants to identify a piece of scrap metal with a mass of 27.0 g. When the metal is placed in a graduated cylinder, the water level rises from 20.0 mL to 30.0 mL. What is its density?", "ans": 2.7, "tol": 0.01, "explain": "V = 30.0 − 20.0 = 10.0 mL. D = 27.0 g ÷ 10.0 mL = 2.70 g/mL.", "unit": "g/mL"}],{id:"lq-dlab",title:"Lab Questions"});
 
 })();</script>
 <script>AS.U3.addSources("m-density");AS.completion(document.querySelector(".wrap"),"m-density");AS.chrome("m-density");</script>

@@ -7,7 +7,7 @@
 <title>The Combined Gas Law</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=4612752659">
+<link rel="stylesheet" href="site.css?v=8623e71f59">
 </head>
 <body>
 <main class="wrap">
@@ -90,7 +90,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=4612752659"></script>
+<script src="site.js?v=8623e71f59"></script>
 <script>(function(){
 
 const A=AS, G=A.U8, T=A.U7, S=A.U6, L=A.U0, P=A.U3, INK="#1b2328";
@@ -100,14 +100,14 @@ S.workedTabs(A.$("#ex1"),[{label:"Find V₂ (nothing constant)",...S.wk("Ex: A 1
 G.GasLawGame(A.$("#gl-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "The law that relates the pressure, volume and temperature of a fixed amount of gas is the ___.", "a": "combined gas law"}, {"s": "A variable held constant in a gas law problem ___ from both sides of the equation.", "a": "cancels"}, {"s": "Pressure and volume are ___ proportional.", "a": "inversely"}, {"s": "Standard temperature and pressure is abbreviated ___.", "a": "STP"}]);
 A.QSet(A.$("#qs"),[
-{type:"mc",stem:"A cylinder with a movable piston contains a gas at 300. K, 240. kPa and 70.0 mL. What is its volume at 150. K and 160. kPa?",choices:["35.0 mL","52.5 mL","70.0 mL","105 mL"],ans:2,explain:"(240)(70.0)/300 = (160)(V₂)/150, so V₂ = 52.5 mL."},
- {type:"text",stem:"Determine the new pressure of a 6.40 L sample of oxygen gas at 300. K and 100. kPa after the gas is compressed to 2.40 L at 900. K.",unit:"kPa",width:110,check:v=>A.lenient(v,800,{sf:3}),explain:"(100.)(6.40)/300. = P₂(2.40)/900., so P₂ = 800. kPa."},
- {type:"text",stem:"A 5.0 L sample of gas at STP is cooled to −30. °C while its pressure is increased to 2.5 atm. What is its new volume?",unit:"L",width:100,check:v=>A.lenient(v,1.78,{sf:2}),explain:"T₁ = 273 K, T₂ = 243 K: (1.0 atm)(5.0 L)/273 = (2.5 atm)(V₂)/243, so V₂ = 1.8 L."},
+{type:"mc",stem:"An engineer tests a movable piston for a spacecraft. The cylinder contains 70.0 mL of gas at 300. K and 240. kPa. What is the volume of the gas at 150. K and 160. kPa?",choices:["35.0 mL","52.5 mL","70.0 mL","105 mL"],ans:2,explain:"(240)(70.0)/300 = (160)(V₂)/150, so V₂ = 52.5 mL."},
+ {type:"text",stem:"An engine cylinder holds 6.40 L of oxygen gas at 300. K and 100. kPa. The piston compresses the gas to 2.40 L, and its temperature rises to 900. K. Determine the new pressure of the gas.",unit:"kPa",width:110,check:v=>A.lenient(v,800,{sf:3}),explain:"(100.)(6.40)/300. = P₂(2.40)/900., so P₂ = 800. kPa."},
+ {type:"text",stem:"A sealed plastic bag holds 5.0 L of gas at STP. The bag is placed in a cold pressure chamber, where the gas cools to −30. °C and the pressure rises to 2.5 atm. What is the new volume of the bag?",unit:"L",width:100,check:v=>A.lenient(v,1.78,{sf:2}),explain:"T₁ = 273 K, T₂ = 243 K: (1.0 atm)(5.0 L)/273 = (2.5 atm)(V₂)/243, so V₂ = 1.8 L."},
  {type:"mc",stem:"In the combined gas law, which variable cancels when a gas is heated in a sealed, rigid container?",choices:["pressure","volume","temperature","none"],ans:2,explain:"A rigid container keeps the volume constant, so V cancels."},
  {type:"mc",stem:"A gas is compressed to half its volume while its Kelvin temperature is doubled. Its pressure becomes",choices:["the same","2 times as large","4 times as large","half as large"],ans:3,explain:"Halving V doubles P, and doubling T doubles P again: 4 times."},
  {type:"cr",stem:"An aerosol can is a sealed, rigid container. Its label warns: “Do not store above 50 °C.” Using the combined gas law and the motion of the gas particles, explain why heating the can is dangerous.",parts:["Which variable cancels, and why","What happens to the pressure, in terms of particle collisions"],model:["The can is rigid, so its volume cannot change: V cancels and P/T stays constant, so the pressure rises in proportion to the Kelvin temperature.","Heating makes the particles move faster, so they hit the walls of the can more often and with more force. The pressure can rise until the can bursts."],noCredit:"An answer that says the gas expands (the volume cannot change in a rigid can), or that does not mention collisions with the walls."},
- {type:"mc",stem:"A gas is heated from 200. K to 400. K while its volume is doubled. What happens to its pressure?",choices:["It doubles.","It is cut in half.","It stays the same.","It is four times as large."],ans:3,explain:"Doubling T doubles P, and doubling V halves P; the two effects cancel, so the pressure stays the same."},
- {type:"text",stem:"A 500. mL sample of gas at 27 °C and 100. kPa is changed to 250. mL and 127 °C. What is its new pressure?",unit:"kPa",width:100,check:v=>A.lenient(v,100*500/250*400/300,{sf:3}),explain:"T₁ = 300. K, T₂ = 400. K: (100.)(500.)/300. = P₂(250.)/400., so P₂ = 267 kPa."}
+ {type:"mc",stem:"An engineer tests a sealed cylinder with a movable piston. The gas inside is heated from 200. K to 400. K while the piston moves out until the volume is doubled. What happens to the pressure of the gas?",choices:["It doubles.","It is cut in half.","It stays the same.","It is four times as large."],ans:3,explain:"Doubling T doubles P, and doubling V halves P; the two effects cancel, so the pressure stays the same."},
+ {type:"text",stem:"A piston in a test engine holds 500. mL of gas at 27 °C and 100. kPa. The piston moves in until the volume is 250. mL, and the gas warms to 127 °C. What is the new pressure of the gas?",unit:"kPa",width:100,check:v=>A.lenient(v,100*500/250*400/300,{sf:3}),explain:"T₁ = 300. K, T₂ = 400. K: (100.)(500.)/300. = P₂(250.)/400., so P₂ = 267 kPa."}
 ]);
 
 })();</script>

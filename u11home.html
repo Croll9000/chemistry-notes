@@ -7,7 +7,7 @@
 <title>Equilibrium Notes</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=4612752659">
+<link rel="stylesheet" href="site.css?v=8623e71f59">
 </head>
 <body>
 <style>
@@ -34,7 +34,7 @@
     <div class="hero-t">
       <span class="eyebrow">Regents Chemistry · Unit 11</span>
       <h1>Equilibrium</h1>
-      <p>Reversible reactions and dynamic equilibrium, phase and solution equilibrium, Le Châtelier’s principle and the common ion effect, and (enrichment) equilibrium constants, the reaction quotient and ICE tables.</p>
+      <p>Reversible reactions and dynamic equilibrium, phase and solution equilibrium, Le Châtelier’s principle and the common ion effect, and (enrichment) equilibrium constants, the reaction quotient, ICE tables and the solubility product constant.</p>
       <div class="pe-chips"><span>HS-PS1-6</span><span>CCC: Stability and Change</span><span>SEP: Constructing Explanations and Designing Solutions</span></div>
     </div>
     <div class="hero-art" id="hero-art"></div>
@@ -54,7 +54,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=4612752659"></script>
+<script src="site.js?v=8623e71f59"></script>
 <script>(function(){
 
 const A=AS, K=A.U10, E=A.EQ;
@@ -65,6 +65,8 @@ const blurbs={
  "e-lechat":["How an equilibrium shifts when concentration, temperature or pressure changes, and the common ion effect.",["Shift labs","Common ion lab","Design an ammonia plant","Predict the shift"]],
  "e-keq":["Enrichment: writing and calculating K, and comparing Q with K.",["Build the expression","Q meets K"]],
  "e-ice":["Enrichment: Initial, Change and Equilibrium tables.",["ICE table builder"]],
+ "e-soleq":["Slightly soluble compounds, dissolving equations, and how a saturated solution responds to a stress.",["Following the ions","Write the dissolving equation","Stress a saturated solution"]],
+ "e-ksp":["Enrichment: the solubility product constant, molar solubility, and predicting whether a precipitate forms.",["Find the constant","Ksp calculator practice","Mix and predict","Common ion calculator"]],
  "e-practice":["Games from every subtopic plus Regents-style questions.",["Predict the shift","Regents practice"]]};
 A.$("#toc").innerHTML=A.UNIT11.map((p,i)=>{ const b=blurbs[p.slug]||["",[]]; const last=p.slug==="e-practice"; return `<a class="tcard${last?" arcade":p.enr?" enr":""}" href="${p.slug}.html"><span class="num">${last?"★":i+1}</span><span class="tc"><h3>${p.title}${p.enr?' <span style="color:var(--purple);font-size:12px;font-weight:800;letter-spacing:.05em">ENRICHMENT</span>':""}</h3><p>${b[0]}</p><span class="tools">${b[1].map(t=>`<span>${t}</span>`).join("")}</span></span></a>`; }).join("");
 
