@@ -7,7 +7,7 @@
 <title>Density & Identifying Substances</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=c20fbc8783">
+<link rel="stylesheet" href="site.css?v=8165173e6f">
 </head>
 <body>
 <style>
@@ -306,7 +306,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=c20fbc8783"></script>
+<script src="site.js?v=8165173e6f"></script>
 <script>(function(){
 
 const A=AS, U=A.U1;
@@ -324,7 +324,7 @@ A.$("#calc-art").innerHTML=`<div style="display:flex;gap:10px;align-items:flex-e
 
 /* ---------- density lab: drag the sample to the balance and the cylinder, record in the notebook ---------- */
 (function(){
-  const svg=A.$("#dl-svg"); const BAL={x:30,y:150,w:250}, CYL={x0:400,cw:56,top:70,bot:360,max:50}, TABLE=372;
+  const svg=A.$("#dl-svg"); const BAL={x:30,y:165,w:250}, CYL={x0:400,cw:56,top:70,bot:360,max:50}, TABLE=372;
   const cy=v=>CYL.bot-v/CYL.max*(CYL.bot-CYL.top);
   let S=null, pos=null, where="table", drag=null, stage=0, calcs=0;
   const SHAPES=[ (s)=>`M${-14*s} ${10*s}L${-18*s} ${-2*s}L${-8*s} ${-14*s}L${8*s} ${-15*s}L${18*s} ${-4*s}L${16*s} ${10*s}Z`, (s)=>`M${-16*s} ${8*s}L${-12*s} ${-10*s}L${4*s} ${-14*s}L${17*s} ${-6*s}L${14*s} ${11*s}L${-2*s} ${13*s}Z` ];
@@ -338,8 +338,8 @@ A.$("#calc-art").innerHTML=`<div style="display:flex;gap:10px;align-items:flex-e
     let s=`<rect width="560" height="400" fill="#fff"/><rect x="0" y="${TABLE}" width="560" height="28" fill="#c9a77a"/><line x1="0" y1="${TABLE}" x2="560" y2="${TABLE}" stroke="#8b6b3d" stroke-width="2"/>`;
     s+=`<g transform="translate(${BAL.x},${BAL.y+30}) scale(${BAL.w/280})">${U.balance(onPan? S.mass.toFixed(2)+" g" : "0.00 g","").replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"")}</g>`;
     s+=`<g transform="translate(${CYL.x0-44},${CYL.top-30})">${U.cylinder(CYL.max,level,{w:150,h:CYL.bot-CYL.top+64,step:1,major:10,half:true,obj: inCyl? (x0,cw,bot)=>`<g transform="translate(${x0+cw/2},${bot-14})">${`<path d="${S.shape(.9)}" fill="${S.col}" stroke="#000" stroke-width="2"/>`}</g>` : null}).replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"")}</g>`;
-    s+=`<text x="${CYL.x0+28}" y="24" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="700" fill="#1b2328">graduated cylinder</text><text x="155" y="240" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="700" fill="#1b2328">electronic balance</text>`;
-    if(!inCyl){ const p= onPan? {x:BAL.x+BAL.w/2, y:BAL.y+30+92*BAL.w/280-12} : pos; s+=sampleSVG(drag?drag.x:p.x, drag?drag.y:p.y); }
+    s+=`<text x="${CYL.x0+28}" y="24" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="700" fill="#1b2328">graduated cylinder</text><text x="155" y="${(BAL.y+58+(U.balDy||0)*BAL.w/280).toFixed(1)}" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="700" fill="#1b2328">electronic balance</text>`;
+    if(!inCyl){ const p= onPan? {x:BAL.x+BAL.w/2, y:BAL.y+30+(92+(U.balDy||0))*BAL.w/280-12} : pos; s+=sampleSVG(drag?drag.x:p.x, drag?drag.y:p.y); }
     if(where==="table"&&!drag) s+=`<text x="${pos.x}" y="${TABLE+20}" text-anchor="middle" font-family="Inter,Arial" font-size="12" font-weight="700" fill="#5e3a17">sample</text>`;
     svg.innerHTML=s; svg.setAttribute("data-level",level);
   }
@@ -430,7 +430,7 @@ const cubeDims=(x,y,s,col,lab)=>`${cubeSVG(x,y,s,col)}${dimLine(x,y+s+14,x+s,y+s
 A.$("#be-art").innerHTML=`<div style="display:flex;gap:6px;align-items:flex-end;flex-wrap:wrap;justify-content:center">${balance("4.44 g",cubeSVG(122,66,30,"#9fa8b0"),{w:220,h:157})}<svg width="230" height="170" viewBox="0 0 230 170" role="img" aria-label="Cube 1.34 cm on each side">${cubeDims(30,52,80,"#9fa8b0","1.34 cm")}</svg></div><div class="fbox" style="font-size:17px"><span>V = 1.34 cm × 1.34 cm × 1.34 cm = <b>2.40 cm³</b></span></div>`;
 /* ---------- Density Detective (drag to balance, ruler or cylinder; scaffolded math) ---------- */
 (function(){
-  const LIST=U.DENSITY, svg=A.$("#dd-svg"), TABLE=372, BAL={x:10,y:150,w:210}, PXCM=30, RUL={x:330,y:TABLE-2,len:6}, CYL={x0:430,cw:56,top:70,bot:360,max:30};
+  const LIST=U.DENSITY, svg=A.$("#dd-svg"), TABLE=372, BAL={x:10,y:193,w:210}, PXCM=30, RUL={x:330,y:TABLE-2,len:6}, CYL={x0:430,cw:56,top:70,bot:360,max:30};
   let cur=null, where="table", pos=null, drag=null, stage=0, solved=0;
   const COLS={Gold:"#f2c230",Copper:"#c87533",Silver:"#d9d9d9",Lead:"#7d8590",Zinc:"#a9b4be",Aluminum:"#c9cdd1",Iron:"#8a929a",Tin:"#bfc5ca",Titanium:"#9aa4ad",Magnesium:"#c0c6cc",Nickel:"#b8b8a8",Chromium:"#c7ccd1"};
   const col="#9aa7ad"; /* every mystery sample looks the same gray, so color can't give it away */
@@ -445,7 +445,7 @@ A.$("#be-art").innerHTML=`<div style="display:flex;gap:6px;align-items:flex-end;
   function sampleAt(x,y){ /* x,y = bottom-left (cube) or bottom-center (rock) */ return `<g id="dd-samp" style="cursor:grab">${sampleShape(x,y)}</g>`; }
   function draw(){
     let s=`<rect width="560" height="400" fill="#fff"/><rect x="0" y="${TABLE}" width="560" height="28" fill="#c9a77a"/><line x1="0" y1="${TABLE}" x2="560" y2="${TABLE}" stroke="#8b6b3d" stroke-width="2"/>`;
-    const sc=BAL.w/280, panY=BAL.y+30+98*sc;
+    const sc=BAL.w/280, panY=BAL.y+30+(98+(U.balDy||0))*sc;
     s+=`<g transform="translate(${BAL.x},${BAL.y+30}) scale(${sc})">${U.balance(where==="pan"? cur.m.toFixed(2)+" g":"0.00 g","").replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"")}</g>${T(BAL.x+BAL.w/2,panY-34,"electronic balance",{fs:13})}`;
     if(cur.shape==="cube"){ // ruler
       const L=RUL.len*PXCM; s+=`<rect x="${RUL.x-10}" y="${RUL.y-26}" width="${L+20}" height="26" fill="#f6e7a6" stroke="#1b2328" stroke-width="2"/>`;
