@@ -32540,8 +32540,6 @@ wrap("SciGame",{
 A.SKILLHELP={stuck,wrap};
 })();
 
-
-/* >>> c9zt_catalyst.js */
 /* ===== c9zt (Dec 25): Unit 10 page k-catalyst "The Activated Complex and Catalysts". Namespace A.CATX.
    Figures: figHero, figAC, figTwo, figSurf, figEnz.
    Interactives: Hill (push NO2 + CO over the hill, let go), Iodide (peroxide + iodide cycle), Surface (CO + O2 on platinum),
@@ -32799,9 +32797,6 @@ const old=A.U3&&A.U3.addSources; if(old) A.U3.addSources=slug=>{ if(slug!=="k-ca
   box.innerHTML=`<h3>Data Sources</h3><ol><li>Activation energies and heat of reaction for NO<sub>2</sub> + CO: University of Oxford, Virtual Chemistry, Rates of Chemical Reactions (converted from kcal).</li><li>Energy needed to separate NO<sub>2</sub> and CO into atoms: calculated from heats of formation in the NIST Chemistry WebBook.</li><li>Activation energies for hydrogen peroxide: Royal Society of Chemistry, Education in Chemistry; Purdue University, Chemical Education Demonstrations.</li><li>Observation of a breaking bond: The Royal Swedish Academy of Sciences, press release for the 1999 Nobel Prize in Chemistry.</li></ol>`; const lc=wrap.querySelector(".part.lc"); lc?wrap.insertBefore(box,lc):wrap.appendChild(box); };
 })();
 
-/* <<< c9zt_catalyst.js */
-
-/* >>> c9zu_mech.js */
 /* ===== c9zu (Dec 25): Unit 10 Enrichment page k-mechanism "Reaction Mechanisms". Namespace A.MECH. Needs c9zt (A.CATX).
    Figures: figHero, figMany, figSteps, figPE, figRate, figStatin, figLC.
    Interactives: AddSteps (cancel substances to find the overall reaction), Path (move NO2 + CO through two steps), RateLab (two steps with different activation energies). */
@@ -32920,5 +32915,4 @@ const old=A.U3&&A.U3.addSources; if(old) A.U3.addSources=slug=>{ if(slug!=="k-me
   box.innerHTML=`<h3>Data Sources</h3><ol><li>Mechanisms of NO<sub>2</sub> + CO and H<sub>2</sub> + ICl: General Chemistry for Gee-Gees, University of Ottawa, section 7.7; UC Davis Chem 2C, LibreTexts, section 5.9.</li><li>Rate-limiting step of cholesterol synthesis and statins: StatPearls, National Library of Medicine.</li></ol>`; const lc=wrap.querySelector(".part.lc"); lc?wrap.insertBefore(box,lc):wrap.appendChild(box); };
 })();
 
-/* <<< c9zu_mech.js */
 /* ==== DEC9 END ==== */

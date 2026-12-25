@@ -3429,8 +3429,6 @@ main .lab .cell.sel,main .lab .cell.sel *{color:#1B2328!important}
 .kog-c{flex:1 1 220px;max-width:250px;border:1.5px solid #e1e8ec;border-radius:12px;padding:8px;background:#fff;text-align:center}
 .kog-r{font-weight:700;margin-top:2px}
 
-
-/* >>> c9zt.css */
 /* ===== c9zt (Dec 25): k-catalyst page ===== */
 .kcat-two{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:flex-start;margin:8px 0}.kcat-two>div{flex:1 1 380px;min-width:0;max-width:460px}
 .kcat-two svg{width:100%;height:auto}
@@ -3451,5 +3449,4 @@ main .lab .cell.sel,main .lab .cell.sel *{color:#1B2328!important}
 .kcat-pt{fill:#fff;fill-opacity:.55;stroke:#1F8FA8;stroke-width:2.5;cursor:pointer}.kcat-pt:hover,.kcat-pt:focus{fill:#e7f6f9;fill-opacity:.9;outline:none}.kcat-pt.ok{fill:#8fdca8;stroke:#00843c;fill-opacity:.8}.kcat-pt.no{fill:#ffb3b3;stroke:#E00000;fill-opacity:.8}
 .kcat-seg>span{min-width:250px}
 
-/* <<< c9zt.css */
 /* ==== DEC9 END ==== */
