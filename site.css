@@ -3429,4 +3429,27 @@ main .lab .cell.sel,main .lab .cell.sel *{color:#1B2328!important}
 .kog-c{flex:1 1 220px;max-width:250px;border:1.5px solid #e1e8ec;border-radius:12px;padding:8px;background:#fff;text-align:center}
 .kog-r{font-weight:700;margin-top:2px}
 
+
+/* >>> c9zt.css */
+/* ===== c9zt (Dec 25): k-catalyst page ===== */
+.kcat-two{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:flex-start;margin:8px 0}.kcat-two>div{flex:1 1 380px;min-width:0;max-width:460px}
+.kcat-two svg{width:100%;height:auto}
+.kcat-cap{min-height:46px;padding:7px 10px;text-align:center;font-size:15.5px;line-height:1.45;color:var(--ink)}
+.kcat-tally{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:6px 0 10px}.kcat-tally span{background:#fff;border:1.5px solid #cfdde1;border-radius:10px;padding:6px 14px;text-align:center;font-size:14px;color:#4c5a61}.kcat-tally b{display:block;font-size:19px;color:#1b2328}
+.kcat-q{border:1.5px solid #cfdde1;border-radius:12px;background:#fff;padding:12px 16px;margin-top:10px}
+.kcat-ch{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.kcat-ch button{font:600 15.5px var(--f-body,Inter,Arial);text-align:left;color:#1b2328;background:#fff;border:2px solid #9fb2bb;border-radius:9px;padding:8px 13px;cursor:pointer}.kcat-ch button:hover:not(:disabled){border-color:#1F8FA8}
+.kcat-ch button.ok{background:#e3f7e9;border-color:#00843c}.kcat-ch button.no{background:#ffecec;border-color:#E00000}
+.kcat-fb{font-size:15.5px;line-height:1.5}.kcat-fb.good,.kcat-fb.bad{padding:8px 12px;border-radius:9px;margin:6px 0}.kcat-fb.good{background:#e3f7e9}.kcat-fb.bad{background:#ffecec}
+.kcat-ctx{font-size:16.5px;line-height:1.55}
+.kcat-eq{display:flex;flex-direction:column;gap:9px;align-items:center;margin:10px 0}.kcat-eq>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;font-size:20px}.kcat-eq>div>b{font-size:14px;color:#0E5F72;margin-right:6px}.kcat-eq i{font-style:normal}
+.kcat-t{font:600 20px var(--f-body,Inter,Arial);color:#1b2328;background:#fff;border:2px solid #9fb2bb;border-radius:9px;padding:6px 14px;cursor:pointer}.kcat-t:hover{border-color:#1F8FA8}
+.kcat-t.cat{background:#e3f7e9;border-color:#00843c}.kcat-t.mid{background:#fff1e3;border-color:#c55a11}.kcat-t.no{background:#ffecec;border-color:#E00000}
+.kcat-eq .ov{border-top:2px solid #1b2328;padding-top:9px;font-weight:700}
+.kcat-stim{display:block;font-weight:500;line-height:1.6;background:#f7fbfc;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 10px}
+/* k-mechanism page */
+.kcat-t.sel{background:#e7f6f9;border-color:#1F8FA8;box-shadow:0 0 0 2px #1F8FA8}.kcat-t.gone{color:#8b989e;background:linear-gradient(#E00000,#E00000) center/80% 2.5px no-repeat #fff;border-style:dashed}
+.kcat-pt{fill:#fff;fill-opacity:.55;stroke:#1F8FA8;stroke-width:2.5;cursor:pointer}.kcat-pt:hover,.kcat-pt:focus{fill:#e7f6f9;fill-opacity:.9;outline:none}.kcat-pt.ok{fill:#8fdca8;stroke:#00843c;fill-opacity:.8}.kcat-pt.no{fill:#ffb3b3;stroke:#E00000;fill-opacity:.8}
+.kcat-seg>span{min-width:250px}
+
+/* <<< c9zt.css */
 /* ==== DEC9 END ==== */
