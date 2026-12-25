@@ -7,7 +7,7 @@
 <title>Kinetics Notes</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=0aaafe0565">
+<link rel="stylesheet" href="site.css?v=5e4acb1ea6">
 </head>
 <body>
 <style>
@@ -34,14 +34,14 @@
     <div class="hero-t">
       <span class="eyebrow">Regents Chemistry · Unit 10</span>
       <h1>Kinetics</h1>
-      <p>How fast reactions happen: collision theory, the factors that change a reaction rate, potential energy diagrams and activation energy, how catalysts work, and (enrichment) reaction mechanisms, measuring rates and finding rate laws.</p>
+      <p>How fast reactions happen: the stages of a reaction, collision theory, the factors that change a reaction rate, potential energy diagrams, catalysts and the activated complex, and (enrichment) measuring rates, finding rate laws and reaction mechanisms.</p>
       <div class="pe-chips"><span>HS-PS1-4</span><span>HS-PS1-5</span><span>CCC: Patterns</span><span>CCC: Energy and Matter</span></div>
     </div>
     <div class="hero-art" id="hero-art"></div>
   </section>
 
   <section class="howto" aria-label="How to use these pages">
-    <div><b>Read the notes</b>Work through each page from top to bottom. The pages build on each other: what a reaction rate is and what makes a collision effective first, then the factors that change the rate, then the energy of a reaction on a potential energy diagram, and last, the activated complex and how catalysts work.</div>
+    <div><b>Read the notes</b>Work through each page from top to bottom. The pages build on each other: the stages of a chemical reaction first, then what a reaction rate is and what makes a collision effective, then the factors that change the rate, then potential energy diagrams, catalysts and the activated complex.</div>
     <div><b>Run the labs</b>Aim collisions, race reactions against the clock, grind solids, heat containers, push a piston, add a catalyst, and click your way around a potential energy diagram.</div>
     <div><b>Check yourself</b>Every page ends with a Learning Check of Regents-style questions. Your first answer is the one that counts.</div><div><b>Enrichment</b>Purple sections and pages are enrichment.</div>
   </section>
@@ -54,19 +54,21 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=0aaafe0565"></script>
+<script src="site.js?v=5e4acb1ea6"></script>
 <script>(function(){
 
 const A=AS, K=A.U10;
 A.$("#hero-art").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px;max-width:440px">${K.figCollide()}</div>`;
 const blurbs={
+ "k-anatomy":["The stages from reactants to products, and the bonds that break and form in a reaction.",["Stages of a reaction","Order the stages"]],
  "k-collision":["What a reaction rate is, and the orientation and energy a collision needs to be effective.",["Aim the collision","Collision counter"]],
  "k-factors":["The nature of the reactants, concentration, surface area, temperature, pressure and catalysts.",["Six factor labs","Reaction races","Reaction rate lab"]],
  "k-pe":["Heat of reaction, activation energy, the activated complex and catalysts on a potential energy diagram.",["Explore a PE diagram","Draw it as it reacts","PE challenge"]],
- "k-catalyst":["How bonds break and form in the activated complex, and how ions, metals and enzymes lower the activation energy.",["Forming the activated complex","Peroxide and iodide ions","Reactions on platinum","Lactase"]],
- "k-mechanism":["Enrichment: elementary steps, intermediates and the rate-determining step.",["Adding elementary steps","Two steps on a PE diagram","Rate of a two-step reaction"]],
+ "k-catalyst":["How ions, metals and enzymes take part in a reaction and lower its activation energy.",["Peroxide and iodide ions","Reactions on platinum","Lactase"]],
+ "k-complex":["Partial bonds, activation energy and the stability of the activated complex.",["Forming the activated complex"]],
  "k-rates":["Enrichment: average rates, rates of different substances, and instantaneous rates from a tangent line.",["Rate relationships","Secant and tangent explorer"]],
  "k-ratelaw":["Enrichment: rate laws, orders and the rate constant from experimental data.",["Mystery rate law lab","Find the order"]],
+ "k-mechanism":["Enrichment: elementary steps, intermediates and the rate-determining step.",["Adding elementary steps","Two steps on a PE diagram","Rate of a two-step reaction"]],
  "k-practice":["Games from every subtopic plus Regents-style questions.",["Faster or slower?","Regents practice"]]};
 A.$("#toc").innerHTML=A.UNIT10.map((p,i)=>{ const b=blurbs[p.slug]||["",[]]; const last=p.slug==="k-practice"; return `<a class="tcard${last?" arcade":p.enr?" enr":""}" href="${p.slug}.html"><span class="num">${last?"★":i+1}</span><span class="tc"><h3>${p.title}${p.enr?' <span style="color:var(--purple);font-size:12px;font-weight:800;letter-spacing:.05em">ENRICHMENT</span>':""}</h3><p>${b[0]}</p><span class="tools">${b[1].map(t=>`<span>${t}</span>`).join("")}</span></span></a>`; }).join("");
 

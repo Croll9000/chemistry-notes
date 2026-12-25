@@ -3455,4 +3455,9 @@ main .lab .cell.sel,main .lab .cell.sel *{color:#1B2328!important}
 .kcat-pt{fill:#fff;fill-opacity:.55;stroke:#1F8FA8;stroke-width:2.5;cursor:pointer}.kcat-pt:hover,.kcat-pt:focus{fill:#e7f6f9;fill-opacity:.9;outline:none}.kcat-pt.ok{fill:#8fdca8;stroke:#00843c;fill-opacity:.8}.kcat-pt.no{fill:#ffb3b3;stroke:#E00000;fill-opacity:.8}
 .kcat-seg>span{min-width:250px}
 
+/* k-anatomy page */
+.anat-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin:10px 0}.anat-g button{position:relative;background:#fff;border:2px solid #9fb2bb;border-radius:10px;padding:8px 10px;cursor:pointer;font:600 15px var(--f-body,Inter,Arial);color:#1b2328}.anat-g button:hover:not(:disabled){border-color:#1F8FA8}.anat-g button.sel{border-color:#1F8FA8;background:#e7f6f9}.anat-g svg{width:100%;height:auto;display:block}.anat-g b{position:absolute;top:6px;left:8px;min-width:26px;height:26px;line-height:26px;border-radius:50%;text-align:center}.anat-g .sel b{background:#1F8FA8;color:#fff}.anat-g span{display:block;margin-top:4px}
+.anat-3{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px}.anat-3 svg{flex:0 1 246px;width:246px;max-width:100%;height:auto;margin:0}.anat-3>i{width:16px;height:16px;flex:0 0 16px;background:#1b2328;clip-path:polygon(0 38%,50% 38%,50% 8%,100% 50%,50% 92%,50% 62%,0 62%)}@media(max-width:820px){.anat-3{flex-direction:column}.anat-3 svg{flex-basis:auto}.anat-3>i{transform:rotate(90deg)}}
+.anat-w{overflow-x:auto}@media(max-width:620px){.anat-w svg{min-width:600px}.anat-w::before{content:"Swipe to see the whole diagram.";position:sticky;left:0;display:block;font-size:14px;color:#4c5a61}}
+
 /* ==== DEC9 END ==== */
