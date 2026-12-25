@@ -298,7 +298,7 @@ function question(x){
     if(canvas){ q.appendChild(canvas); G.widget(canvas,gid,art,v=>{ art=v; }); }
     else if(x.draw) q.appendChild(h("div",{class:"muted"},"Make your drawing on paper, then compare it with the rating guide."));
     else (x.parts||["Answer"]).forEach((lab,i)=>{ const id=`t-${x.id}-${i}`; const ta=h("textarea",{id,rows:x.math?4:2}); if(old&&old.a) ta.value=old.a[i]||""; const out=h("div",{class:"rr-found",role:"status"}); out.hidden=true; ta.rrOut=out; tas.push(ta); q.append(h("label",{for:id,style:"font-weight:600;color:var(--ink)"},lab+":"),ta,out); });
-    if(x.math&&window.ChemFmt) tas.forEach(t=>window.ChemFmt.attach(t,{preview:true})); /* stacked fractions under the box */
+    if(x.math&&window.ChemFmt) tas.forEach(t=>window.ChemFmt.attach(t,{live:true})); /* stacked fractions under the box */
     if(x.math){ q.appendChild(h("div",{class:"muted",style:"font-size:14.5px"},"You can work this out on paper and type your final setup or answer here.")); pick(); }
     const chk=h("button",{class:"btn sm",type:"button"},"Check my answer"), btn=h("button",{class:"btn sm"+(gf?" ghost":""),type:"button"},"See the rating guide"), acts=h("div",{class:"rr-acts"});
     if(gf) acts.appendChild(chk); acts.appendChild(btn);
