@@ -3417,23 +3417,16 @@ main .lab .cell.sel,main .lab .cell.sel *{color:#1B2328!important}
 /* keep a value and its unit on one line, so it can be picked up */
 .t7-prob .t7-val:not([data-k="unk"]),.qp-t .t7-val:not([data-k="unk"]){white-space:nowrap}
 
+/* Dec 25: c9zk_kinetics.js */
+.kst{margin-top:10px;padding:10px 12px;border:1.5px solid #cfe0ea;border-radius:12px;background:#f7fbfd}
+.kst-h{margin-bottom:6px}
+.kst-s{display:flex;gap:10px;align-items:flex-start;margin:7px 0}
+.kst-s.kst-off{opacity:.45}
+.kst-n{flex:0 0 22px;height:22px;border-radius:50%;background:#1b6f8a;color:#fff;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center}
+.kst-eq{font-size:16px;margin-top:4px}
+.kst-fb.good{color:#2b8a3e;font-weight:600}.kst-fb.bad{color:#c92a2a;font-weight:600}
+.kog{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+.kog-c{flex:1 1 220px;max-width:250px;border:1.5px solid #e1e8ec;border-radius:12px;padding:8px;background:#fff;text-align:center}
+.kog-r{font-weight:700;margin-top:2px}
 
-/* >>> c9zt.css */
-/* ===== c9zt (Dec 25): k-catalyst page ===== */
-.kcat-two{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:flex-start;margin:8px 0}.kcat-two>div{flex:1 1 380px;min-width:0;max-width:460px}
-.kcat-two svg{width:100%;height:auto}
-.kcat-cap{min-height:46px;padding:7px 10px;text-align:center;font-size:15.5px;line-height:1.45;color:var(--ink)}
-.kcat-tally{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:6px 0 10px}.kcat-tally span{background:#fff;border:1.5px solid #cfdde1;border-radius:10px;padding:6px 14px;text-align:center;font-size:14px;color:#4c5a61}.kcat-tally b{display:block;font-size:19px;color:#1b2328}
-.kcat-q{border:1.5px solid #cfdde1;border-radius:12px;background:#fff;padding:12px 16px;margin-top:10px}
-.kcat-ch{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.kcat-ch button{font:600 15.5px var(--f-body,Inter,Arial);text-align:left;color:#1b2328;background:#fff;border:2px solid #9fb2bb;border-radius:9px;padding:8px 13px;cursor:pointer}.kcat-ch button:hover:not(:disabled){border-color:#1F8FA8}
-.kcat-ch button.ok{background:#e3f7e9;border-color:#00843c}.kcat-ch button.no{background:#ffecec;border-color:#E00000}
-.kcat-fb{font-size:15.5px;line-height:1.5}.kcat-fb.good,.kcat-fb.bad{padding:8px 12px;border-radius:9px;margin:6px 0}.kcat-fb.good{background:#e3f7e9}.kcat-fb.bad{background:#ffecec}
-.kcat-ctx{font-size:16.5px;line-height:1.55}
-.kcat-eq{display:flex;flex-direction:column;gap:9px;align-items:center;margin:10px 0}.kcat-eq>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;font-size:20px}.kcat-eq>div>b{font-size:14px;color:#0E5F72;margin-right:6px}.kcat-eq i{font-style:normal}
-.kcat-t{font:600 20px var(--f-body,Inter,Arial);color:#1b2328;background:#fff;border:2px solid #9fb2bb;border-radius:9px;padding:6px 14px;cursor:pointer}.kcat-t:hover{border-color:#1F8FA8}
-.kcat-t.cat{background:#e3f7e9;border-color:#00843c}.kcat-t.mid{background:#fff1e3;border-color:#c55a11}.kcat-t.no{background:#ffecec;border-color:#E00000}
-.kcat-eq .ov{border-top:2px solid #1b2328;padding-top:9px;font-weight:700}
-.kcat-stim{display:block;font-weight:500;line-height:1.6;background:#f7fbfc;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 10px}
-
-/* <<< c9zt.css */
 /* ==== DEC9 END ==== */

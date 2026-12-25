@@ -7,7 +7,7 @@
 <title>Rate Laws</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=aeed705d00">
+<link rel="stylesheet" href="site.css?v=bbde7bf2da">
 </head>
 <body>
 <main class="wrap">
@@ -43,6 +43,10 @@
     </div>
   </section>
 
+  <section class="lab enr" id="kog">
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Order and Rate on a Graph</h3></div>
+    <div id="kog-host"></div>
+  </section>
   <section class="lab enr" id="rll">
     <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Mystery Rate Law Lab</h3></div>
     <div id="rll-host"></div>
@@ -64,14 +68,14 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=aeed705d00"></script>
+<script src="site.js?v=bbde7bf2da"></script>
 <script>(function(){
 
 const A=AS, G=A.U8, T=A.U7, S=A.U6, L=A.U0, P=A.U3, INK="#1b2328";
 const K=A.U10;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:10px;font-size:15px;color:#1b2328"><table class="k10-tab"><tr><th>[A] (M)</th><th>[B] (M)</th><th>Rate (M/s)</th></tr><tr><td>0.10</td><td>0.10</td><td>0.020</td></tr><tr><td>0.20</td><td>0.10</td><td>0.040</td></tr><tr><td>0.10</td><td>0.20</td><td>0.080</td></tr></table></div>`;
 S.workedTabs(A.$("#ex1"),[{label:"PO₃ + H₂",enr:true,...S.wk("Ex: Given the data for PO<sub>3</sub> + H<sub>2</sub> → H<sub>2</sub>PO<sub>3</sub>, find the order with respect to each reactant, the overall order, and the rate constant.<table class='k10-tab' style='max-width:420px;margin:6px 0'><tr><th>Trial</th><th>[PO<sub>3</sub>] (M)</th><th>[H<sub>2</sub>] (M)</th><th>Rate (M/s)</th></tr><tr><td>1</td><td>0.100</td><td>0.100</td><td>1.50</td></tr><tr><td>2</td><td>0.200</td><td>0.100</td><td>3.00</td></tr><tr><td>3</td><td>0.100</td><td>0.200</td><td>6.00</td></tr></table>",[["Write the general form of the rate law.","rate = <i>k</i>[PO<sub>3</sub>]<sup><i>m</i></sup>[H<sub>2</sub>]<sup><i>n</i></sup>"],["Find two trials in which only one concentration changes.","Trials 1 and 2: only [PO<sub>3</sub>] changes.<br>Trials 1 and 3: only [H<sub>2</sub>] changes."],["Compare the changes to find each exponent.","[PO<sub>3</sub>] doubles and the rate doubles: 2 = 2<sup><i>m</i></sup>, so <i>m</i> = 1.<br>[H<sub>2</sub>] doubles and the rate quadruples: 4 = 2<sup><i>n</i></sup>, so <i>n</i> = 2.<br>Overall order = 1 + 2 = 3."],["Substitute one trial to solve for k.","1.50 M/s = <i>k</i>(0.100 M)(0.100 M)<sup>2</sup>; <i>k</i> = 1500 M<sup>−2</sup>s<sup>−1</sup>"]])}]);
-K.RateLawLab(A.$("#rll-host")); K.OrderGame(A.$("#og-host"));
+K.OrderGraphs(A.$("#kog-host")); K.RateLawLab(A.$("#rll-host")); K.OrderGame(A.$("#og-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "The exponent on a concentration in a rate law is the ___ of that reactant.", "a": "order"}, {"s": "The number k in a rate law is the rate ___.", "a": "constant"}, {"s": "The overall order is the ___ of the exponents.", "a": "sum"}]);
 A.QSet(A.$("#qs"),[
 {type:"mc",stem:"A chemist runs a reaction with the rate law rate = k[A]<sup>2</sup>[B]. In a second trial, [A] is doubled and [B] stays the same. What happens to the rate?",choices:["It does not change.", "It doubles.", "It increases by a factor of 4.", "It increases by a factor of 8."],ans:3,explain:"Second order in A: 2² = 4."},
