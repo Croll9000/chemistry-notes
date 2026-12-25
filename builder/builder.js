@@ -6,7 +6,7 @@
 "use strict";
 /* the teacher code is checked against this SHA-256 hash (a deterrent, not real security) */
 const PASS_SHA="22b098870a5404367538814101edc9dd95aaa108c8193699bda0dce58c3a1296";
-const VER="ng9";
+const VER="ng10";
 const $=s=>document.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 /* house style: key phrases rotate red, blue, green, purple, orange */
 const KEYS=["FF0000","0070C0","00B050","7030A0","E07B00"], TEAL="40BAD2", PURPLE="7030A0", BLUE="0070C0", BODY="595959";
@@ -51,7 +51,7 @@ function prepare(){ const gl=new Set();
   GLOSS=[...gl].sort((a,b)=>b.length-a.length);
   for(const [slug,pg] of Object.entries(DATA.pages)){ const v=new Set(); pg.secs.forEach(s=>eachItem(s.b,it=>defsOf(it.tk).forEach(d=>{ [d.text,d.text.replace(/\(.*?\)/g,"").trim(),d.text.replace(/s$/,"")].forEach(x=>v.add(x)); }))); pg.secs.forEach(s=>{ s.pk=slug+"|"+plain(s.h); }); pg.voc=v; }
   countWords(); DATA.units.forEach(u=>{ const unit={}; u.pages.forEach(p=>{ const pg=DATA.pages[p.slug]; if(pg) preChoosePage(pg,pg.voc,unit); }); }); }
-const PICKS={};
+const PICKS={"n-uses|Carbon-14 Dating":["photosynthesis","stays constant","no new carbon-14","cut in half"],"n-uses|Dating Rocks with Uranium-238":["very long half-life","50,000","older the rock","age of the object"]};
 /* pre-chosen blanks (Forrest, Dec 25): mostly key words from the explanation of an idea ("increases", "strong attraction", "more collisions"), now and then the vocabulary term itself, with variety: the same idea at most twice a page. Only a few per section. */
 const NOUN="attractions?|bonds?|bonding|forces?|energy|energies|collisions?|particles?|charges?|electrons?|protons?|neutrons?|ions?|atoms?|molecules?|stable|reactive|soluble|polar|nonpolar|heat|volume|pressure|temperatures?|mass|space|moles|layers?|shells?|levels?|area|frequently|often|slowly|quickly|strongly|weakly|tightly|loosely|easily|likely|disorder|entropy|density|rate|products?|reactants?|acidic|basic|concentrated|dilute|pull|speeds?|distances?|wavelengths?|frequency|room|contact|elements?|substances?|solute|electronegative|electronegativity|electronegativities|metallic|reliable|accurate|precise|points?|barrier|organized|together|apart|carbons?|hydrogens?|oxygen|branches|chains?|numbers?|direction|amounts?|value|size|shape|properties|composition|ratio|proportions?|signs?|sides?|spins?|orbitals?";
 const CMP="more|fewer|less|greater|higher|lower|stronger|weaker|larger|smaller|faster|slower|closer|farther|further|shorter|longer|easier|harder|heavier|lighter|bigger|deeper|warmer|cooler|hotter|colder|steeper";
