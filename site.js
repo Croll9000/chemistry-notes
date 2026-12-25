@@ -2129,7 +2129,7 @@ U.Calc = (host, spec)=>{
     ins.forEach((el,i)=>{ const ok= terms[i].atol!=null? Math.abs(num(el.value)-terms[i].val)<=terms[i].atol : near(num(el.value),terms[i].val,.005); el.classList.toggle("ok",ok); el.classList.toggle("no",!ok); if(!ok) bad.push(terms[i].name); });
     if(bad.length){ ans.classList.remove("ok","no"); msg.className="status cx-msg bad"; msg.innerHTML=`Check the box${bad.length>1?"es":""} for <b>${bad.join("</b> and <b>")}</b>. Plug in the measured values first.`; spec.onWrong&&spec.onWrong(); return; }
     const a=num(ans.value), ck=spec.check? spec.check(ans.value,a) : spec.strict? null : A.lenient(ans.value,spec.ans,spec.round||{sf:spec.sf||3}), ok= ck!=null? ck===true : spec.atol!=null? Math.abs(a-spec.ans)<=spec.atol : near(a,spec.ans,spec.tol??.02);
-    if(typeof ck==="string"){ ans.classList.add("no"); msg.className="status cx-msg bad"; msg.innerHTML=ck; spec.onWrong&&spec.onWrong(); return; }
+    if(typeof ck==="string"){ ans.classList.remove("no","ok"); msg.className="status cx-msg warn"; msg.innerHTML=ck; spec.onWrong&&spec.onWrong(); return; }
     ans.classList.toggle("ok",ok); ans.classList.toggle("no",!ok);
     if(ok){ done=true; dd&&dd.lock(); msg.className="status cx-msg good"; msg.innerHTML=`✔ ${ansT.sym} = ${spec.ansText??spec.ans.toFixed(spec.dp??2)} ${ansT.unit||""}`; spec.onCorrect&&spec.onCorrect(); }
     else { msg.className="status cx-msg bad"; msg.innerHTML= isNaN(a)? "Now do the math and type the answer in the last box." : solving? `Your numbers are in the right place, but the value of ${ansT.sym} isn’t right. Rearrange the equation to get ${ansT.sym} by itself, then calculate (use the calculator in the top bar).` : `Your numbers are in the right place, but the answer isn’t right. Redo the ${spec.form==="frac"?"division":"math"} (use the calculator in the top bar).`; spec.onWrong&&spec.onWrong(); }
@@ -2738,7 +2738,7 @@ L.TempGame=function(host){
       U.Calc(A.$("#tc-c"),{lhs:{sym:"K",name:"temperature",unit:"K"},form:"line",terms:[{sym:"°C",name:"Celsius temperature",unit:"°C",val:c,atol:.001},"+",{sym:"273.15",name:"constant",unit:"",val:273.15,atol:.001}],ans:k,ansText:`${k.toFixed(2)} → ${L.roundDp(k,dp).toFixed(dp)}`,check:v=>chk(v,k,dp),onCorrect:()=>win(`${c.toFixed(dp)} °C + 273.15 = ${k.toFixed(2)} → ${L.roundDp(k,dp).toFixed(dp)} K`),onWrong:()=>g.lose()}); }
     else { const k=+(A.rand(150,6000)/10).toFixed(dp); const c=k-273.15; A.$("#tc-q").innerHTML=`${k.toFixed(dp)} K = ? °C`;
       U.Calc(A.$("#tc-c"),{lhs:{sym:"K",name:"Kelvin temperature",unit:"K",val:k,atol:.001},form:"line",terms:[{sym:"°C",name:"Celsius temperature",unit:"°C",unk:true},"+",{sym:"273.15",name:"constant",unit:"",val:273.15,atol:.001}],ans:c,ansText:`${c.toFixed(2)} → ${L.roundDp(c,dp).toFixed(dp)}`,check:v=>chk(v,c,dp),onCorrect:()=>win(`${k.toFixed(dp)} K = °C + 273.15, so °C = ${c.toFixed(2)} → ${L.roundDp(c,dp).toFixed(dp)} °C`),onWrong:()=>g.lose()}); } }
-  function chk(v,exact,dp){ const x=L.num(v); if(isNaN(x)) return "Type your answer as a number."; if(Math.abs(x+exact)<0.6&&Math.abs(exact)>1) return "Check the sign. Kelvin is always 273.15 more than Celsius."; return A.lenient(v,exact,{dp}); }
+  function chk(v,exact,dp){ const x=L.num(v); if(isNaN(x)) return "Type your answer as a number."; if(Math.abs(x+exact)<0.6&&Math.abs(exact)>1) return "Check the sign. Kelvin is always 273.15 more than Celsius."; return A.lenient(v,exact,{dp,abs:Math.max(.16,1.01*Math.pow(10,-dp))}); }
   const win=t=>{ g.win(); g.msg("✔ "+t,"good"); g.later(next,2800); };
   next();
 };
@@ -2885,7 +2885,7 @@ L.U0BANK=[
   fig:A.tbl("Figure 1: Body Temperatures",["Condition","Temperature (°C)"],[["Normal","37.0"],["Patient with fever","39.2"]]),
   qs:[{type:"mc",stem:"What is the patient’s temperature in kelvin?",choices:["233.9 K","312.4 K","351.4 K","585.4 K"],ans:2,explain:"K = °C + 273.15 = 39.2 + 273.15 = 312.35 → 312.4 K (rounded to the tenths place, like 39.2)."},
       {type:"mc",stem:"Compared to the particles in a body at normal temperature, the particles in the patient’s body have a",choices:["lower average kinetic energy","higher average kinetic energy","lower total mass","higher total mass"],ans:2,explain:"A higher temperature means a higher average kinetic energy of the particles."},
-      {type:"text",stem:"Convert normal body temperature, 37.0 °C, to kelvin.",unit:"K",width:120,check:v=>A.lenient(v,310.15,{dp:1}),explain:"K = °C + 273.15 = 37.0 + 273.15 = 310.15 → 310.2 K."},
+      {type:"text",stem:"Convert normal body temperature, 37.0 °C, to kelvin.",unit:"K",width:120,check:v=>A.lenient(v,310.15,{dp:1,abs:.16}),explain:"K = °C + 273.15 = 37.0 + 273.15 = 310.15 → 310.2 K."},
       {type:"mc",stem:"Which statement explains why there are no negative temperatures on the Kelvin scale?",choices:["The Kelvin scale is based on the boiling point of water.","The Kelvin scale starts at absolute zero, the lowest possible temperature.","Kelvin degrees are larger than Celsius degrees.","The Kelvin scale is only used for gases."],ans:2,explain:"0 K is absolute zero. Nothing can be colder, so Kelvin temperatures are never negative."}]},
  {topics:["scinot","metric"],title:"From the Very Large to the Very Small",
   intro:"<p>Scientists measure objects of every size, from the distance to the Moon to the width of a single hair. Figure 1 lists some measurements. Very large and very small values are easier to compare when they are written in scientific notation.</p>",
@@ -8394,7 +8394,7 @@ S.HydrateLab=function(host){ let t=-1, cur=null, last=performance.now(), said=fa
   g.stage.querySelector('[data-r="chk"]').addEventListener("click",()=>{ const b=A.parseTyped(inp("b").value), a=A.parseTyped(inp("a").value), p=A.parseTyped(inp("p").value);
     const okB=!!b&&Math.abs(b.v-M0)<.006, okA=!!a&&Math.abs(a.v-MA)<.006; inp("b").classList.toggle("ok",okB); inp("b").classList.toggle("no",!okB); inp("a").classList.toggle("ok",okA); inp("a").classList.toggle("no",!okA);
     if(!okB) return g.msg("Read the balance before heating.","bad"); if(t<4) return g.msg("Heat the hydrate until the mass stops changing.","warn"); if(!okA) return g.msg("Read the balance after heating.","bad");
-    const pct=(M0-MA)/M0*100, okP=!!p&&Math.abs(p.v-pct)<.15; inp("p").classList.toggle("ok",okP); inp("p").classList.toggle("no",!okP);
+    const pct=(M0-MA)/M0*100, okP=!!p&&(Math.abs(p.v-pct)<.15||(A.CALC&&A.CALC.check(inp("p").value,pct,{tol:.02})===true)); inp("p").classList.toggle("ok",okP); inp("p").classList.toggle("no",!okP);
     if(!okP) return g.msg(`(${(M0-MA).toFixed(2)} g ÷ ${M0.toFixed(2)} g) × 100 = ?`,"bad");
     const [f,,n]=cur, th=n*18.02/S.mm(S.hydF(f,n))*100; g.msg(`✔ ${pct.toFixed(1)}% water. The formula ${S.f(S.hydF(f,n))} predicts ${(n*S.mm("H2O")).toFixed(2)} ÷ ${S.mm(S.hydF(f,n)).toFixed(2)} × 100 = ${th.toFixed(1)}%.`,"good"); });
   function draw(now){ if(!host.isConnected) return; const dt=Math.min(.05,(now-last)/1000); last=now; if(t>=0&&t<6) t+=dt; const u=Math.max(0,Math.min(1,(t-.6)/3.6)), mass=M0-(M0-MA)*u;
@@ -10150,7 +10150,7 @@ T.HeatGame=function(host,o={}){ let mode=o.mode||"easy", P=null, eq=null, dd=nul
     A.markBox(inp,r===true); if(r!==true){ g.lose(); g.msg(P.unk==="m"? "That value of m doesn’t make the two sides of the equation equal. Check your algebra and your calculation." : "Recheck the multiplication.","bad"); return; }
     done++; g.win(); const neg=/^\s*[-−–]/.test(inp.value);
     g.msg(`✔ ${P.unk==="q"? `q = ${A.U6&&A.U6.num? A.U6.num(P.ans,3) : (+P.ans.toPrecision(3)).toLocaleString()} J ${P.word}.${P.sign<0?` ${neg?"The negative sign shows the heat is released.":"(A calculation gives a negative q when heat is released. The problem asks how much heat, so the size is the answer.)"}`:""}` : `m = ${(+P.ans.toPrecision(3)).toLocaleString()} g.`}`,"good"); }
-  const S_chk=(raw,want)=> (A.U6&&A.U6.chk)? A.U6.chk(raw,want,{tol:.01,minSf:2}) : (A.lenient(raw,want,{sf:3}));
+  const S_chk=(raw,want)=> (A.U6&&A.U6.chk)? A.U6.chk(raw,want,{tol:.02,minSf:2,early:A.CALC?A.CALC.earlyHeat(P):[]}) : (A.lenient(raw,want,{sf:3}));
   function next(){ g.fresh(); g.msg(""); P=T.heatProblem(mode!=="easy"); eq=mode==="easy"?P.eq:null;
     const text=P.text.replace(/<v k="(\w+)">(.*?)<\/v>/g,(_,k,t)=>`<span class="t7-val" data-k="${k}">${t}</span>`);
     g.stage.innerHTML=`<div class="t7-prob">${text}</div>
@@ -10284,7 +10284,7 @@ T.CalLab=function(host,o={}){ let mode=o.mode||"rxn", st=null;
     box.innerHTML=`<div class="da-step"><h4>Calculate with your data</h4>${rows.map(([k,l,m,v,u,sg],i)=>`<div class="t7-calc${i?" locked":""}" data-c="${k}"><div><b>${i+1}.</b> ${l}</div><div class="controls"><span class="mth">${m} =</span><input class="inp" data-sup="1" inputmode="decimal" style="width:130px" aria-label="${l.replace(/<[^>]+>/g,"")}"><b>${u}</b><button class="btn sm" type="button">Check</button></div></div>`).join("")}</div>`;
     const vals={}; rows.forEach(([k,l,m,v,u,sg],i)=>{ const el=box.querySelector(`[data-c="${k}"]`), inp=el.querySelector("input");
       const go=()=>{ let want=v; if(k==="pe") want=Math.abs(vals.hf-334)/334*100; if(k==="qr"||k==="qi") want=-vals.qw; if(k==="dh") want=vals.qr/vals.n/1000; if(k==="hf") want=vals.qi/R.mi;
-        const raw=inp.value; let r=S.chk(raw,want,{tol:.012,minSf:2});
+        const raw=inp.value; let r=S.chk(raw,want,{tol:.02,minSf:2});
         if(r!==true&&sg!==false&&want!==0){ const p=A.parseTyped(raw.replace(/−/g,"-")); if(p&&Math.abs(Math.abs(p.v)-Math.abs(want))<=Math.abs(want)*.012&&Math.sign(p.v)!==Math.sign(want)) r="sign"; }
         if(k==="pe"&&r!==true){ const p=A.parseTyped(raw); if(p&&Math.abs(p.v-want)<=.15) r=true; }
         A.markBox(inp,r===true);
@@ -12543,7 +12543,7 @@ G.GasLawGame=function(host,o={}){ let mode=o.mode||"easy", Pb=null, dd=null, can
     if(!ok){ g.lose(); g.msg("Each box gets the value of the variable it replaces. Use the kelvin temperatures and matching pressure units from Step 2.","bad"); return false; }
     A.$$(".g8-sb,.g8-su",g.stage).forEach(i=>i.disabled=true); subOK=true; return true; }
   function go(){ if(numOK) return; if(!subOK){ g.msg("Press Check setup first.","warn"); return; } const inp=g.stage.querySelector('[data-r="ans"]'), p=A.parseTyped(inp.value); if(!p){ g.msg("Type your answer as a number.","warn"); return; }
-    const ok=[Pb.ans,Pb.ans2].some(a=>Math.abs(p.v-a)<=Math.abs(a)*.012); A.markBox(inp,ok);
+    const subs={}; A.$$(".g8-sb",g.stage).forEach(i=>{ const q=A.parseTyped(i.value); if(q) subs[i.dataset.k]=q.v; }); const needK=Object.keys(Pb.g).filter(kk=>/^[PVT][12]$/.test(kk)&&kk!==Pb.unk&&!(Pb.cons&&kk[0]===Pb.cons)), sv=kk=>(Pb.cons&&kk[0]===Pb.cons)||!(kk in subs)?1:subs[kk], Ls=sv("P1")*sv("V1")/sv("T1"), mine=Pb.unk==="T2"? sv("P2")*sv("V2")/Ls : Pb.unk==="P2"? Ls*sv("T2")/sv("V2") : Ls*sv("T2")/sv("P2"), wants=[Pb.ans,Pb.ans2].concat(needK.length&&needK.every(kk=>kk in subs)&&isFinite(mine)&&mine>0?[mine]:[]); const cr=A.CALC?A.CALC.check(inp.value,wants,{tol:.02,early:A.CALC.earlyGas(Pb)}):wants.some(a=>Math.abs(p.v-a)<=Math.abs(a)*.02); if(typeof cr==="string"){ g.msg(cr,"warn"); return; } const ok=cr===true; A.markBox(inp,ok);
     if(!ok){ g.lose(); g.msg(`That value of ${lab(Pb.unk)} does not make the two sides of the equation equal. ${Pb.cons==="T"?`Divide both sides by everything multiplied by ${lab(Pb.unk)}.`:`Cross multiply, then divide both sides by everything multiplied by ${lab(Pb.unk)}.`}`,"bad"); return; }
     numOK=true; inp.disabled=true; g.stage.querySelector('[data-r="go"]').disabled=true; open("unit");
     g.stage.querySelector('[data-r="final"]').innerHTML=`${lab(Pb.unk)} = ${nice(Pb.ans)}`;
@@ -12617,7 +12617,7 @@ G.IdealGame=function(host){ let mode="easy", Pb=null, dd=null;
   function go(){ if(mode==="hard"){ let okS=true; A.$$(".g8-sb",g.stage).forEach(i=>{ if(i.disabled) return; const w=g.stage._qOf(i.dataset.k)[0], p=A.parseTyped(i.value), good=!!p&&Math.abs(p.v-w)<=Math.max(i.dataset.k==="T"?.6:0,Math.abs(w)*.006); A.markBox(i,good); if(!good) okS=false; });
       if(!okS){ g.lose(); g.msg("Each box gets the value of the variable it replaces. Use the converted values from Step 3.","bad"); return; } A.$$(".g8-sb",g.stage).forEach(i=>i.disabled=true); }
     const inp=g.stage.querySelector('[data-r="ans"]'), p=A.parseTyped(inp.value); if(!p){ g.msg("Type your answer as a number.","warn"); return; }
-    const alt=Pb.unk==="T"? Pb.ans : Pb.ans; const ok=Math.abs(p.v-Pb.ans)<=Math.abs(Pb.ans)*.015||Math.abs(p.v-alt)<=Math.abs(alt)*.015; A.markBox(inp,ok);
+    const alt=Pb.unk==="T"? Pb.ans : Pb.ans; const cr=A.CALC?A.CALC.check(inp.value,[Pb.ans,alt],{tol:.02,early:A.CALC.earlyIdeal(Pb)}):Math.abs(p.v-Pb.ans)<=Math.abs(Pb.ans)*.02; if(typeof cr==="string"){ g.msg(cr,"warn"); return; } const ok=cr===true; A.markBox(inp,ok);
     if(!ok){ g.lose(); g.msg(`Divide both sides by everything multiplied by ${Pb.unk}. Check that R matches the pressure unit.`,"bad"); return; }
     g.win(); g.msg(`✔ ${Pb.unk} = ${nice(Pb.ans)} ${Pb.ansU}.`,"good"); }
   next(); };
@@ -12709,7 +12709,7 @@ G.DaltonGame=function(host){ let mode="easy", dd=null, dd2=null, P0=null;
         if(!ok&&!bad) bad= k==="fA"? `The top of the fraction is the moles of ${P0.pick[i][1]}.` : k==="fT"? "The bottom of the fraction is the total moles, n<sub>T</sub>." : "Multiply by the total pressure, P<sub>T</sub>."; });
       if(bad){ g.lose(); g.msg(bad,"bad"); return; } dd2&&dd2.lock(); A.$$('[data-r="s3"] .g8-ty input',g.stage).forEach(x=>x.disabled=true); q('[data-r="c3"]').disabled=true;
       g.msg("✔ The setup is correct. Now solve.","good"); q('[data-r="solve"]').classList.remove("locked"); q('[data-r="a"]').focus(); });
-    const go=()=>{ const inp=q('[data-r="a"]'); if(inp.disabled) return; const p=A.parseTyped(inp.value), ok=p&&Math.abs(p.v-P0.ans)<=Math.abs(P0.ans)*.012; A.markBox(inp,!!ok);
+    const go=()=>{ const inp=q('[data-r="a"]'); if(inp.disabled) return; const p=A.parseTyped(inp.value), cr=A.CALC?A.CALC.check(inp.value,P0.ans,{tol:.02}):(p&&Math.abs(p.v-P0.ans)<=Math.abs(P0.ans)*.02), ok=cr===true; if(typeof cr==="string"){ g.msg(cr,"warn"); return; } A.markBox(inp,!!ok);
       if(!ok){ g.lose(); g.msg(`Divide ${mol[i]} by ${tot}, then multiply by ${ptS}.`,"bad"); return; } inp.disabled=true; q('[data-r="c3b"]').disabled=true; g.msg("✔ Correct. Now write the final answer with units (Step 4).","good"); open("s4"); q('[data-r="fin"]').innerHTML=`P<sub>${P0.pick[i][0]}</sub> = ${P0.ans.toPrecision(3)}`; step4(); };
     q('[data-r="c3b"]').addEventListener("click",go); q('[data-r="a"]').addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); }
   function step4(){ const u=P0.Pt[1], fin=(val,el)=>{ const ok=normU(val)===u; A.markBox(el,ok); if(!ok){ g.lose(); g.msg("A partial pressure has the same unit as the total pressure.","bad"); return; }
@@ -12767,13 +12767,13 @@ G.GrahamGame=function(host){ let mode="easy", dd=null, P0=null;
       if(bad){ g.lose(); g.msg(bad+(mode!=="easy"?" Check each unit, too.":""),"bad"); return; }
       dd&&dd.lock(); A.$$('[data-r="sub"] .g8-ty input',g.stage).forEach(x=>x.disabled=true); q('[data-r="c3"]').disabled=true; g.msg("✔ The setup is correct. Now solve for the unknown.","good"); q('[data-r="solve"]').classList.remove("locked"); q('[data-r="v"]').focus(); });
     const ga_f=()=>G.GASES[a].f;
-    const inp=q('[data-r="v"]'), go=()=>{ if(inp.disabled) return; const p=A.parseTyped(inp.value), ok=p&&Math.abs(p.v-P0.want)<=P0.want*.012; A.markBox(inp,!!ok);
+    const inp=q('[data-r="v"]'), go=()=>{ if(inp.disabled) return; const p=A.parseTyped(inp.value), cr=A.CALC?A.CALC.check(inp.value,P0.want,{tol:.02}):(p&&Math.abs(p.v-P0.want)<=P0.want*.02), ok=cr===true; if(typeof cr==="string"){ g.msg(cr,"warn"); return; } A.markBox(inp,!!ok);
       if(!ok){ g.lose(); g.msg(type==="ratio"? `Divide ${m2(G2.M)} by ${m2(G1.M)}, then take the square root.` : `First take the square root of the molar-mass fraction. Then multiply or divide to get the rate of ${G.GASES[b].f} by itself.`,"bad"); return; }
       inp.disabled=true; q('[data-r="c3b"]').disabled=true; g.msg("✔ Correct.","good"); step4(); };
     q('[data-r="c3b"]').addEventListener("click",go); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); }
   function step4(){ const {a,b,type}=P0, ga=G.GASES[a], gb=G.GASES[b]; open("s4"); const box=q('[data-r="fin"]');
     if(type==="ratio"){ const want=Math.sqrt(gb.M/ga.M); box.innerHTML=`<div class="g8-conv">${ga.f} effuses <input class="inp" data-r="v" inputmode="decimal" style="width:100px" aria-label="answer"> times as fast as ${gb.f}. <button class="btn sm" type="button" data-r="c4">Check answer</button></div>`;
-      const inp=box.querySelector("input"), go=()=>{ if(inp.disabled) return; const p=A.parseTyped(inp.value), ok=p&&Math.abs(p.v-want)<=want*.012; A.markBox(inp,!!ok); if(!ok){ g.lose(); g.msg(P0.g1===a? "Use your answer from Step 3." : "Your Step 3 answer is the rate of "+gb.f+" divided by the rate of "+ga.f+". The question asks for the reverse, so divide 1 by your Step 3 answer.","bad"); return; }
+      const inp=box.querySelector("input"), go=()=>{ if(inp.disabled) return; const p=A.parseTyped(inp.value), cr=A.CALC?A.CALC.check(inp.value,want,{tol:.02}):(p&&Math.abs(p.v-want)<=want*.02), ok=cr===true; if(typeof cr==="string"){ g.msg(cr,"warn"); return; } A.markBox(inp,!!ok); if(!ok){ g.lose(); g.msg(P0.g1===a? "Use your answer from Step 3." : "Your Step 3 answer is the rate of "+gb.f+" divided by the rate of "+ga.f+". The question asks for the reverse, so divide 1 by your Step 3 answer.","bad"); return; }
         inp.disabled=true; box.querySelector("button").disabled=true; g.win(); g.msg(`✔ ${ga.f} effuses ${f3(want)} times as fast as ${gb.f}. ${want>1?`It is faster because its molar mass is smaller.`:`It is slower because its molar mass is larger.`}`,"good"); };
       box.querySelector("button").addEventListener("click",go); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); return; }
     const fin=(val,el)=>{ const ok=normU(val)==="mol/s"; A.markBox(el,ok); if(!ok){ g.lose(); g.msg("A rate of effusion is an amount of gas per unit of time. Use the same unit as the given rate.","bad"); return; }
@@ -13200,7 +13200,7 @@ S.CopperYieldLab=function(host){ const AL=0.27, THEO=+(AL/26.98*1.5*63.55).toFix
       A.$$("[data-k]",P).forEach(b=>b.onclick=()=>{ dry=b.dataset.k; const water=dry==="wet"?0.135:0; actual=+(THEO-loss+water).toFixed(3); msg(dry==="dry"?"Dried: only copper is left on the paper.":"The paper and copper still hold water, and the balance will count that water as copper.",dry==="dry"?"good":"warn"); step=4; panel(); scene(); }); }
     else if(step===4){ P.innerHTML=`<b>Step 5: Weigh the copper.</b> The balance was zeroed (tared) with a clean, dry filter paper, so it shows the mass of whatever is on the paper.<div class="lg-btns"><button type="button" class="btn" data-r="w">Record the mass</button></div>`; $("w").onclick=()=>{ msg(`Actual yield = ${actual.toFixed(3)} g.`,""); step=5; panel(); }; }
     else if(step===5){ P.innerHTML=`<b>Step 6: Calculate the percent yield.</b><br>Percent yield = (actual yield ÷ theoretical yield) × 100 = (${actual.toFixed(3)} g ÷ ${THEO.toFixed(3)} g) × 100<div class="lg-ans"><input type="text" inputmode="decimal" class="lg-in" data-r="py" aria-label="percent yield"><span>%</span><button type="button" class="btn" data-r="c5">Check Step 6</button></div>`;
-      $("c5").onclick=()=>{ const v=parseFloat($("py").value), pyv=actual/THEO*100, ok=Math.abs(v-pyv)<=0.6; A.markBox($("py"),ok); if(!ok){ msg("Divide the actual yield by the theoretical yield, then multiply by 100.","bad"); return; }
+      $("c5").onclick=()=>{ const v=parseFloat($("py").value), pyv=actual/THEO*100, ok=Math.abs(v-pyv)<=0.6||(!!A.CALC&&[THEO,.96,AL/27*1.5*63.55,AL/26.98*1.5*64].some(t=>A.CALC.check($("py").value,actual/t*100,{tol:.01})===true)); A.markBox($("py"),ok); if(!ok){ msg("Divide the actual yield by the theoretical yield, then multiply by 100.","bad"); return; }
         const why= pyv>100? `Over 100%: the damp copper carried water onto the balance, so the actual yield is too high.` : rinse? `Close to 100%: rinsing and drying kept the losses small. The little copper still lost stayed on the glassware.` : `Below 100%: copper left in the beaker was never weighed.`;
         P.innerHTML=`<b>Percent yield = ${pyv.toFixed(1)}%</b><br>${why}${!rinse&&dry==="wet"?" Here two errors partly cancel: lost copper lowers the mass while water raises it.":""}<div class="lg-btns"><button type="button" class="btn ghost" data-r="again">Try different choices</button></div>`; msg("✔ "+pyv.toFixed(1)+"%","good");
         $("again").onclick=()=>{ step=1; f=0; rinse=null; dry=null; msg("Theoretical yield is still "+THEO.toFixed(3)+" g. Run the reaction again."); panel(); scene(); }; }; } }
@@ -15815,7 +15815,7 @@ T.HeatSolve=function(host,o={}){ const only=o.only||["c","f","v"]; let mode=o.mo
     let line; if(eq==="c"){ const dT=P.vals.t2[0]-P.vals.t1[0]; line= P.unk==="q"? `q = (${val("m")})(${val("c")})(${dT} °C)` : `${val("q")} = m(${val("c")})(${dT} °C)`; }
     else line= P.unk==="q"? `q = (${val("m")})(${val("H")})` : `${val("q")} = m(${val("H")})`;
     $('[data-r="sol"]').innerHTML=`<div class="t7-line mth" style="margin-bottom:8px">${line}</div><div class="controls"><b class="t7-line mth">${P.unk} =</b><input class="inp" data-r="ans" inputmode="decimal" style="width:150px" aria-label="value of the unknown"><button class="btn sm" type="button" data-r="c4">Check</button></div>`+(P.unk==="m"?`<p class="muted" style="margin:6px 0 0">Divide both sides by everything that is multiplied by m.</p>`:"");
-    const go=()=>{ if(stage>4) return; const inp=$('[data-r="ans"]'), raw=inp.value.replace(/^\s*[-−–]/,""), r=A.U6&&A.U6.chk? A.U6.chk(raw,P.ans,{tol:.01,minSf:2}) : A.lenient(raw,P.ans,{sf:3});
+    const go=()=>{ if(stage>4) return; const inp=$('[data-r="ans"]'), raw=inp.value.replace(/^\s*[-−–]/,""), r=A.U6&&A.U6.chk? A.U6.chk(raw,P.ans,{tol:.02,minSf:2,early:A.CALC?A.CALC.earlyHeat(P):[]}) : A.lenient(raw,P.ans,{sf:3});
       if(typeof r==="string"){ g.msg(r,"warn"); return; } A.markBox(inp,r===true);
       if(r!==true){ g.lose(); g.msg(P.unk==="m"?"That value of m does not make both sides equal. Divide the heat by everything multiplied by m.":"Recheck the multiplication.","bad"); return; }
       inp.disabled=true; b4.disabled=true; b4.hidden=true; stage=5; g.msg("✔ Now write the final answer with its unit.","good"); step5(inp.value.trim()); };
@@ -16439,7 +16439,7 @@ Z.ConcSolve=function(host,o={}){ const types=o.types||["M"]; let P=null, step=1,
   g.seg("Level",[["easy","Easy"],["hard","Hard"]],mode,v=>{ mode=v; next(); });
   if(types.length>1) g.seg("Problem",[["all","Mixed"]].concat(types.map(t=>[t,{M:"Molarity",ppm:"ppm",pm:"% by mass",pv:"% by volume",m:"Molality",fp:"ΔT"}[t]])),"all",v=>{ only=v; next(); });
   g.button("New problem",()=>next(),"ghost");
-  const near=(a,b)=>Math.abs(a-b)<=Math.max(Math.abs(b)*.012,1e-9);
+  const near=(a,b)=>Math.abs(a-b)<=Math.max(Math.abs(b)*.02,1e-9);
   function next(){ g.fresh(); g.msg(""); const ty=only==="all"?A.pick(types):only; P=Z.GEN[ty](); step=1;
     let vi=0; const vals=[]; const text=P.text.replace(/<v>(.*?)<\/v>/g,(m0,x)=>{ vals.push(x); return `<span class="t7-val" data-k="v${vi++}">${x}</span>`; });
     /* which highlighted value belongs in each row (null = the row is an unknown, typed or dragged in as ?) */
@@ -18303,7 +18303,7 @@ G.BalloonMission=function(host){ const Venv=2800; let mi=0, Tin=60, launched=fal
     h+=`<p class="g8-inv-fb" data-r="pfb"></p>`; el.innerHTML=h;
     const want={a:mIn,b:T1,c:T2,d:T2-273}, ord="abcd";
     A.$$("[data-pc]",el).forEach(bt=>{ const id=bt.dataset.pc, inp=el.querySelector(`[data-p="${id}"]`), fb=el.querySelector('[data-r="pfb"]');
-      const go=()=>{ const r=A.numCheck(inp.value,want[id],{tol:id==="d"?.03:.012,sf:2}); A.markBox(inp,r===true); if(r!==true){ fb.className="g8-inv-fb bad"; fb.innerHTML= typeof r==="string"? r : {a:"✘ Subtract the load from the mass of outside air pushed aside.",b:"✘ Add 273 to the Celsius temperature.",c:"✘ Multiply T₁ by the mass of outside air, then divide by the mass of hot air allowed inside.",d:"✘ Subtract 273 from the Kelvin temperature."}[id]; return; } st.s=ord.indexOf(id)+1; plan(); };
+      const go=()=>{ const r=A.numCheck(inp.value,want[id],{tol:id==="d"?.03:.02,sf:2}); A.markBox(inp,r===true); if(r!==true){ fb.className="g8-inv-fb bad"; fb.innerHTML= typeof r==="string"? r : {a:"✘ Subtract the load from the mass of outside air pushed aside.",b:"✘ Add 273 to the Celsius temperature.",c:"✘ Multiply T₁ by the mass of outside air, then divide by the mass of hot air allowed inside.",d:"✘ Subtract 273 from the Kelvin temperature."}[id]; return; } st.s=ord.indexOf(id)+1; plan(); };
       bt.addEventListener("click",go); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); }); }
   function loop(now){ const dt=Math.min(.05,(now-(last||now))/1000); last=now; const net=lift()-M().load, target=net>0?Math.min(160,net*1.2):0; y+=(target-y)*dt*1.2; fig(); if(Math.abs(target-y)>.5) raf=requestAnimationFrame(loop); else { raf=0; finish(net); } }
   function finish(net){ const ok=net>=0&&net<=60&&!(mi===3&&Tin>120);
@@ -18630,7 +18630,7 @@ G.DaltonGame=function(host){ let mode="easy", dd=null, dd2=null, P0=null;
       if(!ok&&!bad) bad= k==="fA"? `The top of the fraction is the moles of ${P0.pick[i][1]}.` : k==="fT"? "The bottom of the fraction is the total moles from Step 2." : "Multiply the mole fraction by the total pressure."; });
     if(bad){ g.lose(); g.msg(bad,"bad"); return; }
     dd2&&dd2.lock(); A.$$('[data-r="s4"] .g8-ty input',g.stage).forEach(x=>x.disabled=true); q('[data-r="c4"]').disabled=true; q('[data-r="solve"]').classList.remove("locked"); g.msg("✔ The setup is correct. Now calculate.","good"); q('[data-r="a"]').focus(); }
-  function solve(){ const ai=q('[data-r="a"]'); if(ai.disabled||q('[data-r="solve"]').classList.contains("locked")) return; const r=A.numCheck(ai.value,P0.ans,{tol:.012,sf:3}); A.markBox(ai,r===true);
+  function solve(){ const ai=q('[data-r="a"]'); if(ai.disabled||q('[data-r="solve"]').classList.contains("locked")) return; const r=A.numCheck(ai.value,P0.ans,{tol:.02,sf:3}); A.markBox(ai,r===true);
     if(r!==true){ g.lose(); g.msg(typeof r==="string"? r : "Divide the moles of this gas by the total moles, then multiply by the total pressure.","bad"); return; }
     ai.disabled=true; q('[data-r="c4b"]').disabled=true; open("s5"); q('[data-r="fin"]').innerHTML=`P<sub>${uni(P0.pick[P0.i][0])}</sub> = ${nice(+P0.ans.toPrecision(3))}`; g.msg("✔ Correct. Now give the answer its unit (Step 5).","good"); }
   function unit(u,el){ if(q('[data-r="s5"]').classList.contains("locked")) return; const ok=normU(u)===normU(P0.Pt[1]); A.markBox(el,ok);
@@ -20284,7 +20284,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
     {type:"cr",stem:"Explain why a road treated with salt stays wet on a day when the air temperature is −5 °C.",parts:["Explanation"],model:["Dissolved salt ions get in the way of water molecules forming ice crystals, so the salt water freezes at a temperature below 0 °C (freezing point depression). At −5 °C the salt water is still above its freezing point, so it stays liquid."],noCredit:"An answer that says salt “melts ice by heating it” or does not mention the lower freezing point."}
   ];
   X["sol-fpbp"]=[
-    {type:"text",stem:"What is the boiling point of a solution containing 1.00 mol of NaCl dissolved in 1.00 kg of water? (K<sub>b</sub> = 0.512 °C/m)",unit:"°C",width:100,check:v=>{const p=A.parseTyped(String(v));return !!p&&Math.abs(p.v-101.024)<0.006;},explain:"ΔT = iKm = (2)(0.512 °C/m)(1.00 m) = 1.024 °C; boiling point = 100.000 + 1.024 = 101.024 °C."}
+    {type:"text",stem:"What is the boiling point of a solution containing 1.00 mol of NaCl dissolved in 1.00 kg of water? (K<sub>b</sub> = 0.512 °C/m)",unit:"°C",width:100,check:v=>{const p=A.parseTyped(String(v));return !!p&&Math.abs(p.v-101.024)<0.03;},explain:"ΔT = iKm = (2)(0.512 °C/m)(1.00 m) = 1.024 °C; boiling point = 100.000 + 1.024 = 101.024 °C."}
   ];
 })();
 
@@ -32088,6 +32088,121 @@ S.PctEmpGame=function(host){ let done=0, cur=null, yn=null, k3=0;
   window.addEventListener("load",swap);
 })();
 
+/* ==== Dec 24: one shared answer checker for every typed calculation (A.CALC) ====
+   Forrest's rounding rules (Dec 24):
+   1. Any sensible rounding counts: within 2% of the right value, or the right value correctly rounded to 2+ sig figs.
+   2. Multi-step problems check each box against the value made from the student's own earlier answers
+      (callers pass an array of wants: [fromTheirNumbers, fromTrueValues, wholeNumberMolarMasses...]).
+   3. A right number with the wrong sig figs is not wrong: the student gets a prompt and retypes with no penalty.
+      The prompt names the number of sig figs unless the question tests sig figs (o.testSf).
+   4. Hints name the slip: sign, power of 10.
+   5. Counts are exact (o.exact).
+   6. Molar masses may be Reference Table values or whole numbers (callers pass both as wants).
+   7. pH/pOH: absolute range (o.abs .02).
+   check(raw, want, o) -> true | false | "prompt"   (a prompt keeps the box neutral and costs nothing)
+   o: {tol (relative, default .02), abs (absolute range), sf, dp, testSf, minSf (default 2), exact}
+   Older helpers (A.lenient, A.lenAny, S.chk = A.U6.chk, A.numCheck) now run through check(). */
+(function(){ const A=window.AS; if(!A||!A.parseTyped) return;
+  const PLACE=["ones","tenths","hundredths","thousandths","ten-thousandths"];
+  const clean=s=>String(s==null?"":s).replace(/[−–]/g,"-").trim();
+  /* sig figs the student wrote, as a range: "400" could be 1, 2 or 3 */
+  const sfRange=raw=>{ const s=A.unsup(clean(raw)).replace(/,/g,"").replace(/\s+/g,"").replace(/^[-+]/,"");
+    const mant=s.split(/[eE]|[x×*]10/)[0]; const dot=mant.includes("."), dig=mant.replace(".","").replace(/^0+/,"");
+    if(!dig.length) return [1,1]; if(dot) return [dig.length,dig.length];
+    const lo=Math.max(1,dig.replace(/0+$/,"").length); return [lo,dig.length]; };
+  const C=A.CALC={ version:"dec24" };
+  /* prompts given in this tick: a box that got a prompt stays neutral, and the game takes no point away */
+  let prompted=[], wrongOther=false, flushQ=false;
+  const flush=()=>{ if(flushQ) return; flushQ=true; Promise.resolve().then(()=>{ prompted=[]; wrongOther=false; flushQ=false; }); };
+  const note=raw=>{ prompted.push(clean(raw)); flush(); };
+  C.isPrompted=el=>!!el&&prompted.includes(clean(el.value));
+  C.val=raw=>{ const p=A.parseTyped(clean(raw)); return p&&isFinite(p.v)?p.v:null; };
+  C.sfRange=sfRange;
+  const plural=n=>`${n} significant figure${n>1?"s":""}`;
+  C.check=(raw,want,o={})=>{
+    const r=check0(raw,want,o); if(typeof r==="string") note(raw); return r; };
+  function check0(raw,want,o){
+    const s=clean(raw); if(!s) return false;
+    const p=A.parseTyped(s); if(!p||!isFinite(p.v)) return "Type your answer as a number.";
+    const W=(Array.isArray(want)?want:[want]).filter(w=>w!=null&&isFinite(w)); if(!W.length) return false;
+    if(o.exact) return W.some(w=>Math.abs(p.v-w)<1e-9)? true : (W.some(w=>Math.abs(p.v+w)<1e-9&&w!==0)?"Check the sign of your answer.":false);
+    const minSf=o.minSf??2, tol=o.tol??.02;
+    const range=w=>o.abs!=null? o.abs : Math.abs(w)*tol;
+    const rounding=w=>{ if(w===0) return false; for(let n=Math.max(1,minSf);n<=9;n++){ const r=+Number(w).toPrecision(n); if(Math.abs(p.v-r)<=Math.abs(r)*1e-9) return true; } return false; };
+    const near=w=>Math.abs(p.v-w)<=range(w)*(1+1e-9)+(w===0?1e-12:Math.abs(w)*1e-12);
+    let hit=W.find(rounding), byRound=hit!=null; if(!byRound) hit=W.find(near);
+    if(hit==null){
+      if(o.early&&o.early.some(e=>e&&isFinite(e)&&(Math.abs(p.v-e)<=Math.abs(e)*.005||rounding(e)))) return "Your setup is right, but you rounded too early. Keep at least 3 significant figures until the last step.";
+      const w=W[0], err=Math.abs(p.v-w);
+      if(w!==0&&W.some(x=>Math.abs(-p.v-x)<=Math.max(range(x),p.unit/2))) return "Check the sign of your answer.";
+      if(err<=p.unit*1.000001&&p.sf<Math.max(minSf,o.sf||0)) return o.sf&&!o.testSf? `Round to ${plural(o.sf)}: your answer has too few digits.` : "Keep more digits: your answer is rounded too much.";
+      if(w!==0&&p.v!==0&&Math.sign(p.v)===Math.sign(w)){ const L=Math.log10(Math.abs(p.v/w)), k=Math.round(L);
+        if(Math.abs(k)>=1&&Math.abs(L-k)<.02) return "That’s off by a power of 10. Check your exponent or decimal point."; }
+      return false; }
+    /* the value is right; now the digits */
+    const [lo,hi]=sfRange(s);
+    if(o.sf){ if(lo>o.sf&&hi>o.sf) return o.testSf? "Your number is right. Now round it to the correct number of significant figures." : `Your number is right. Now round it to ${plural(o.sf)}.`;
+      if(hi<o.sf) return o.testSf? "Your number is right, but it is rounded too much. Check your significant figures." : `Your number is right, but it is rounded too much. Give it to ${plural(o.sf)}.`; }
+    else if(o.dp!=null){ const pl=PLACE[Math.max(0,o.dp)]||`${o.dp} decimal places`;
+      if(p.dp>o.dp+1) return `Your number is right. Now round it to the ${pl} place.`;
+      if(p.dp<o.dp-1||(p.dp<o.dp&&!near(hit))) return `Your answer is rounded too much. Round to the ${pl} place.`; }
+    else if(!byRound&&hit!==0&&hi<minSf) return `Keep at least ${plural(minSf)}.`;
+    return true; }
+
+  /* ---- the older helpers, now one rule set ---- */
+  const L0=A.lenient;
+  A.lenient=(str,exact,o={})=>{ const s=clean(str); if(!s) return "Type your answer as a number.";
+    const oo={sf:o.sf, dp:o.dp, testSf:o.testSf, minSf:o.minSf};
+    if(o.dp!=null&&o.sf==null){ const w0=Math.abs(Array.isArray(exact)?exact[0]:exact); oo.abs=Math.max(1.01*Math.pow(10,-o.dp), w0*.005); }  /* decimal-place answers: about one unit in the last place (temperatures pass abs .16 for 273 vs 273.15) */
+    if(o.tol!=null) oo.tol=o.tol; if(o.abs!=null) oo.abs=o.abs;
+    return C.check(s,exact,oo); };
+  A.lenient._old=L0;
+  A.lenAny=(str,vals,o={})=>A.lenient(str,vals,o);
+  if(A.U6&&A.U6.chk){ const S=A.U6, K0=S.chk;
+    S.chk=(raw,want,o={})=>{ const s=clean(raw); if(!s) return false; if(!A.parseTyped(s)) return false;
+      return C.check(s,want,{tol:o.tol??.02, minSf:o.minSf??2, sf:o.sf, testSf:o.testSf, abs:o.abs, early:o.early}); };
+    S.chk._old=K0; }
+  if(A.numCheck){ const N0=A.numCheck;
+    A.numCheck=(str,want,o={})=>{ const s=clean(str); if(!s) return "Type a number.";
+      const oo={minSf:o.sf??3, tol:o.tol??.02}; if(o.abs){ oo.abs=o.tol??.02; delete oo.tol; }
+      if(o.final) oo.sf=o.sf;
+      const r=C.check(s,want,oo); return r; };
+    A.numCheck._old=N0; }
+
+
+  /* every answer a student gets by rounding each middle step (levels: sig figs, null = not rounded) */
+  const rs=(x,n)=>n?+Number(x).toPrecision(n):x;
+  C.paths=(steps,levels=[null,3,2])=>{ const res=[]; const go=(i,vals)=>{ if(i===steps.length){ res.push(vals[vals.length-1]); return; } for(const n of levels){ let v; try{ v=rs(steps[i](vals),n); }catch(e){ return; } go(i+1,vals.concat([v])); } }; go(0,[]); return res.filter(isFinite); };
+  /* answers made by rounding a middle step to 2 sig figs (beyond the 2% range): these get "you rounded too early", not "wrong" */
+  const G=A.U8, T=A.U7;
+  const gasVal=(Pb,k,c)=>{ const q=Pb.g[k]; if(!q||(Pb.cons&&k[0]===Pb.cons)) return 1; let [v,u]=q; if(u==="°C") v+=c; if(k[0]==="P"&&u!==Pb.pUnit) v=u==="atm"?v*101.3:v/101.3; return v; };
+  C.earlyGas=Pb=>{ try{ const out=[]; for(const c of [273,273.15]){ const X=k=>gasVal(Pb,k,c), u=Pb.unk;
+      out.push(...C.paths([()=>X("P1")*X("V1"), v=>v[0]/X("T1"), v=> u==="T2"? X("P2")*X("V2")/v[1] : u==="P2"? v[1]*X("T2")/X("V2") : v[1]*X("T2")/X("P2")],[null,2])); } return out; }catch(e){ return []; } };
+  C.earlyIdeal=Pb=>{ try{ const g=Pb.g,u=Pb.unk,out=[], P=g.P&&g.P[0], V=g.V&&g.V[0];
+      for(const r of [Pb.R, Pb.R<1?0.0821:8.31]) for(const c of [273,273.15]) for(const mm of [Pb.gas[1],Math.round(Pb.gas[1])]){ const TT=g.T?(g.T[1]==="°C"?g.T[0]+c:g.T[0]):null;
+        out.push(...C.paths([()=>g.n?(g.n[1]==="g"?g.n[0]/mm:g.n[0]):1, v=>u==="V"||u==="P"?v[0]*r*TT:P*V, v=>u==="V"?v[1]/P:u==="P"?v[1]/V:u==="n"?v[1]/(r*TT):v[1]/(v[0]*r)],[null,2])); } return out; }catch(e){ return []; } };
+  C.earlyHeat=P=>{ try{ const v=P.vals; if(P.eq!=="c") return []; const dT=Math.abs(v.t2[0]-v.t1[0]);
+      return P.unk==="q"? C.paths([()=>v.m[0]*v.c[0], x=>x[0]*dT],[null,2]) : C.paths([()=>v.c[0]*dT, x=>v.q[0]/x[0]],[null,2]); }catch(e){ return []; } };
+  /* problem generators: skip number sets where a common mistake lands within 4% of the right answer */
+  const far=(ans,bad)=>bad.every(b=>!isFinite(b)||Math.abs(b/ans-1)>.04);
+  if(G&&G.gasProblem){ const g0=G.gasProblem; G.gasProblem=function(){ let Pb; for(let t=0;t<60;t++){ Pb=g0.apply(this,arguments); try{
+        const X=k=>gasVal(Pb,k,273), Cc=k=>{ const q=Pb.g[k]; return q&&q[1]==="°C"&&!(Pb.cons&&k[0]===Pb.cons)?q[0]:X(k); }, u=Pb.unk, L=X("P1")*X("V1")/X("T1"), Lc=Cc("P1")*Cc("V1")/Cc("T1");
+        const bad=[ u==="V2"? X("V1")*X("P2")/X("P1")*X("T1")/X("T2") : u==="P2"? X("P1")*X("V2")/X("V1")*X("T1")/X("T2") : X("T1")*X("P1")*X("V1")/(X("P2")*X("V2")),
+          u==="T2"? X("P2")*X("V2")/Lc : u==="P2"? Lc*Cc("T2")/X("V2") : Lc*Cc("T2")/X("P2"),
+          u==="V2"? X("P2")/(L*X("T2")) : u==="P2"? X("V2")/(L*X("T2")) : L/(X("P2")*X("V2")) ];
+        if(far(Pb.ans,bad)) return Pb; }catch(e){ return Pb; } } return Pb; }; }
+  if(T&&T.heatProblem){ const h0=T.heatProblem; T.heatProblem=function(){ let P; for(let t=0;t<60;t++){ P=h0.apply(this,arguments); try{ const v=P.vals; if(P.eq!=="c") return P;
+        const bad= P.unk==="q"? [v.m[0]*v.c[0]*v.t2[0], v.m[0]*v.c[0]*v.t1[0]] : [v.q[0]/(v.c[0]*v.t2[0]), v.q[0]/(v.c[0]*v.t1[0])];
+        if(far(P.ans,bad)) return P; }catch(e){ return P; } } return P; }; }
+
+  /* a prompt is not a wrong answer: keep the box neutral and keep the streak */
+  const MB=A.markBox;
+  A.markBox=(el,ok)=>{ if(!ok&&el&&C.isPrompted(el)){ el.classList.remove("ok","no"); return ok; } if(!ok&&el){ wrongOther=true; flush(); } return MB(el,ok); };
+  const G0=A.Game;
+  A.Game=function(){ const st=G0.apply(this,arguments); if(st&&st.lose){ const l=st.lose; st.lose=()=>{ if(prompted.length&&!wrongOther) return; l(); }; } return st; };
+  Object.assign(A.Game,G0);
+})();
+
 /* Dec 24 (Units 9-14 Phase 2). Wrappers only; page HTML adds two new labs (sol-percent, sol-ppm).
    - AC.MolAnim: "Move the H⁺ yourself" — the student drags the hydrogen that moves onto the unshared pair that takes it.
    - AC.TitrLab: a calm particle zoom of the flask that follows the titration (H₃O⁺ + OH⁻ → 2H₂O).
@@ -32283,6 +32398,29 @@ U.cylinder=(max,level,o={})=>{ const W=o.w||140, H=o.h||300, top=30, bot=H-34;
     /* the object sits in the water: draw it, then a light wash of water over the part below the surface */
     g+=o.obj(x0,tw,bot)+`<rect x="${f1(x0+1)}" y="${f1(L+2)}" width="${f1(tw-2)}" height="${f1(bot-L-2)}" fill="#b3daf3" opacity=".28"/>`; }
   return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="overflow:visible" role="img" aria-label="Graduated cylinder reading ${level} mL">${g}</svg>`; };
+})();
+/* Step 2 (Dec 25): the Unit 0 shared ruler, graduated cylinder and thermometer (A.U0 L.ruler, L.cyl, L.thermometer) draw the bank
+   versions at exactly the old marks: L.cylGeom and L.thermoGeom are unchanged, so magnifiers, readings and drop targets still line up. */
+(function(){ const A=window.AS, EQ=A&&A.LABEQ, L=A&&A.U0; if(!EQ||!L||L._eq||!L.ruler) return; L._eq=1;
+const f=v=>Math.round(v*1000)/1000;
+/* the bank bulb needs 11 px more below the lowest mark, so the scale moves up 5 px and the bulb ends 6 px below o.bot */
+L.thermoGeom=(o={})=>{ const min=o.min??-10, px=o.px||2.7, bot=o.bot||380, br=12, y0=bot-br-15; return {yAt:v=>y0-(v-min)*px, bulbY:bot-br}; };
+L.ruler=(x,y,o={})=>{ const cm=o.cm||15, px=o.px||36, mm=o.mm!==false, H=o.h||46;
+  const it=EQ.ruler({from:0,to:cm,pxu:px,sub:mm?10:2,labelEvery:1,midEvery:mm?.5:1,face:H-8});
+  return `<g transform="translate(${f(x-it.xAt(0))} ${f(y-2.2)})">${it.g}</g>`; };
+const cylBank=(o)=>{ const top=o.top, bot=o.bot, max=o.max, step=o.step||1, major=o.major||10, h=Math.max(120,bot-top+60);
+  const opt={level:"read",max,value:o.level||0,h,minor:step,major,mid:major/2,labelEvery:major,start:+(step*Math.max(1,Math.round(max/10/step))).toFixed(6),liquid:o.liq};
+  let it=EQ.cylinder(opt); const s=(bot-top)/(it.yAt(0)-it.yAt(max)); it=EQ.cylinder(Object.assign(opt,{tw:(o.cw||54)/s})); return {it,s}; };
+L.cyl=(x0,o)=>{ const cw=o.cw||54, {it,s}=cylBank(o), tx=x0+cw/2-it.read.x*s, ty=o.bot-it.yAt(0)*s;
+  let g=`<g transform="translate(${f(tx)} ${f(ty)}) scale(${f(s)})">${it.g}</g>`;
+  if(o.extra){ const Ly=L.cylGeom(o).y(o.level||0); g+=o.extra+`<rect x="${f(x0+1)}" y="${f(Ly+2)}" width="${f(cw-2)}" height="${f(Math.max(0,o.bot-Ly-2))}" fill="#b3daf3" opacity=".28"/>`; }
+  return g; };
+L.thermometer=(x,o={})=>{ const min=o.min??-10, max=o.max??110, px=o.px||2.7, bot=o.bot||380, val=o.val??20, G=L.thermoGeom(o);
+  const want=(max-min)*px, opt={level:o.bare?"scene":"read",min,max,value:val,tw:10,h:want+90};
+  let it=EQ.thermometer(opt); opt.h+=want-(it.yAt(min)-it.yAt(max)); it=EQ.thermometer(opt);
+  const tx=x-it.read.x, ty=G.yAt(min)-it.yAt(min), top=G.yAt(max)-14;
+  const card=o.bare?"":`<rect x="${x-19}" y="${f(top-6)}" width="70" height="${f(G.yAt(min)-top+40)}" rx="8" fill="#ffffff" stroke="#c8d3d8" stroke-width="1.5" opacity=".92"/>`;
+  return card+`<g transform="translate(${f(tx)} ${f(ty)})">${it.g}</g>`; };
 })();
 
 /* ==== DEC9 END ==== */
