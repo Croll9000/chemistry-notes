@@ -1674,7 +1674,7 @@ A.Game = function(host, o={}){
   /* one place for Check in every game: a single Check button drawn inside the puzzle moves up to the top-right buttons */
   let adopted=null, home=null;
   const adopt=()=>{ const own=[...btns.querySelectorAll("button")].some(b=>b!==adopted&&/^check$/i.test(b.textContent.trim())); if(own) return;
-    const cands=[...st.stage.querySelectorAll("button")].filter(b=>/^check$/i.test(b.textContent.trim())&&!b.closest(".skf,.xc,.snb"));
+    const cands=[...Element.prototype.querySelectorAll.call(st.stage,"button")].filter(b=>/^check$/i.test(b.textContent.trim())&&!b.closest(".skf,.xc,.snb"));
     if(cands.length===1){ const b=cands[0]; if(adopted&&adopted!==b) adopted.remove(); home=b.parentNode; b.classList.remove("sm"); b.style.marginTop=""; btns.insertBefore(b,btns.firstChild); adopted=b; }
     if(adopted&&home) adopted.hidden=!home.isConnected||!!home.closest("[hidden]"); };
   /* the adopted Check button lives in the toolbar, outside the stage. Games look up (and disable) their Check button inside the stage,
@@ -11797,8 +11797,8 @@ T.HessGame=function(host){ let mode="easy", cur=null, ops=[], open=-1, summed=fa
   const g=A.Game(host,{how:"Click a given equation to reverse it, multiply it or divide it. When the given equations add up to the target equation, press <b>Add equations</b>, then find ΔH. <b>Easy</b>: the unique species are in red and each new ΔH is calculated for you. <b>Medium</b>: find the unique species yourself; the new ΔH appears once you change an equation correctly. <b>Hard</b>: after the equations add up, type the new ΔH of each equation you changed, then add them."});
   g.seg("Level",[["easy","Easy"],["med","Medium"],["hard","Hard"]],"easy",v=>{ mode=v; idx=-1; next(); });
   /* Easy: unique species in red and every new ΔH calculated for you. Medium: find the unique species, and type the new ΔH of each equation you change, one at a time. Hard: no help until the final ΔH. The original ΔH of every equation is always shown. */
-  g.button("New problem",()=>next(),"ghost");
-  function next(){ g.fresh(); g.msg(""); const pool=T.HESS_GAME.filter(p=>mode==="easy"?p.lv===1:mode==="hard"?p.lv>=2:true); let i; do{ i=Math.floor(Math.random()*pool.length); }while(pool.length>1&&i===idx); idx=i;
+  g.button("New problem",()=>next(),"ghost"); const HH=A.HELP(g); /*p24*/
+  function next(){ g.fresh(); g.msg(""); HH.reset(); const pool=T.HESS_GAME.filter(p=>mode==="easy"?p.lv===1:mode==="hard"?p.lv>=2:true); let i; do{ i=Math.floor(Math.random()*pool.length); }while(pool.length>1&&i===idx); idx=i;
     const p=pool[i]; cur={...p,given:p.given.map((e,k)=>({...e,L:"ABC"[k]}))}; cur.right=solveOps(cur); ops=cur.given.map(()=>({rev:false,f:1})); conf=cur.given.map(()=>null); open=-1; summed=false; draw(); }
   function draw(){ const uniq=mode==="easy"?H.unique(cur.target,cur.given):null, man=cur.given.map((e,i)=>H.apply(e,ops[i]));
     const chg=i=>ops[i].rev||ops[i].f!==1, sig=i=>(ops[i].rev?"r":"")+ops[i].f;
@@ -11830,31 +11830,32 @@ T.HessGame=function(host){ let mode="easy", cur=null, ops=[], open=-1, summed=fa
     box.innerHTML=`<div class="hs-row"><div class="hs-step"><span><u>Step 4</u>: Add and cancel</span></div><div class="hs-mid"><div class="hs-eq">${sideH(S.R,uniq,S.both)} → ${sideH(S.P,uniq,S.both)}</div><div class="hs-eq hs-net">${sideH(S.nR,uniq)} → ${sideH(S.nP,uniq)}</div></div><div class="hs-dh"></div></div>`;
     H.fit(g.stage);
     if(!ok){ g.lose(); const miss=[]; cur.target.R.concat(cur.target.P).forEach(s=>{ const inR=cur.target.R.includes(s), side=inR?S.nR:S.nP, f=side.find(x=>key(x)===key(s)); if(!f||Math.abs(f[0]-s[0])>1e-9) miss.push(`${fr(s[0])||1} ${T.f(s[1])}(${s[2]}) on the ${inR?"reactant":"product"} side`); });
-      g.msg(`The sum does not match the target equation yet. The target needs ${miss.length?miss.join(", "):"no extra species"}. Change the equations and add again.`,"bad"); return; }
+      HH.miss("sum",`The sum does not match the target equation yet. The target needs ${miss.length?miss.join(", "):"no extra species"}. Change the equations and add again.`,{setup:cur.right? "the target is made from "+cur.right.map((o,k)=>H.opLabel(cur.given[k].L,o)).join(", ") : "",fill:cur.right? ()=>{ ops=cur.right.map(x=>({...x})); draw(); add(); } : null}); return; }
     summed=true; open=-1; draw(); g.stage.querySelector('[data-r="sum"]').innerHTML=box.innerHTML; if(mode==="hard") newDH(man,S); else step5(man,S); }
   /* Hard: type the new ΔH of each changed equation, checked one at a time, before the final sum */
   function newDH(man,S){ const idxs=cur.given.map((e,i)=>i).filter(i=>ops[i].rev||ops[i].f!==1); if(!idxs.length){ step5(man,S); return; }
     const row=A.h("div",{class:"hs-row hs-ndrow"}); row.innerHTML=`<div class="hs-step"><span><u>Step 5</u>: New ΔH of each changed equation</span></div><div class="hs-mid">${idxs.map(i=>`<div class="hs-newdh" data-nd="${i}"><span><b style="color:${LC[i]}">${H.opLabel(cur.given[i].L,ops[i])}</b> <span class="hs-orig">(original ΔH = ${kJ(cur.given[i].dH)})</span></span><span class="mth">ΔH =</span><input class="inp" style="width:120px" aria-label="new delta H for equation ${cur.given[i].L}"><b>kJ</b><button type="button" class="btn sm">Check</button></div>`).join("")}</div><div class="hs-dh"></div>`;
     g.stage.querySelector('[data-r="sum"]').appendChild(row); H.fit(g.stage); const ok={};
     A.$$("[data-nd]",row).forEach(r=>{ const i=+r.dataset.nd, inp=r.querySelector("input"), b=r.querySelector("button"), go=()=>{ if(ok[i]) return; const p=A.parseTyped(inp.value.replace(/−/g,"-")); if(!p){ g.msg("Type a number, with a negative sign if ΔH is negative.","warn"); return; }
-        const good=Math.abs(p.v-man[i].dH)<=.15; A.markBox(inp,good); if(!good){ g.lose(); g.msg(Math.abs(p.v+man[i].dH)<=.15?"Check the sign: reversing an equation flips the sign of ΔH.":"Start from the original ΔH. Flip its sign if you reversed the equation, and multiply or divide it by the same factor as the equation.","bad"); return; }
+        const good=((v,w)=>Math.abs(v-w)<=.15||(Math.abs(v-w)<=Math.abs(w)*.005&&Math.sign(v)===Math.sign(w)))(p.v,man[i].dH); A.markBox(inp,good); if(!good){ g.lose(); HH.miss("nd"+i,Math.abs(p.v+man[i].dH)<=.15?"Check the sign: reversing an equation flips the sign of ΔH.":"Start from the original ΔH. Flip its sign if you reversed the equation, and multiply or divide it by the same factor as the equation.",{setup:`new ΔH = ${ops[i].rev?"−":""}(${kJ(cur.given[i].dH)}) × ${ops[i].f}`,fill:()=>{ inp.value=String(+man[i].dH.toFixed(2)); go(); }}); return; }
         ok[i]=1; inp.disabled=true; b.disabled=true; { const c=g.stage.querySelector(`.hs-gq[data-i="${i}"] .hs-gdh`); if(c) c.innerHTML=`<span class="hs-orig">original ΔH = ${kJ(cur.given[i].dH)}</span><span>new ΔH = ${kJ(man[i].dH)} ✔</span>`; } g.msg("✔ That is the new ΔH for "+H.opLabel(cur.given[i].L,ops[i])+".","good"); if(idxs.every(k=>ok[k])) step5(man,S,6); };
       b.addEventListener("click",go); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); }); }
   /* the operations that make the given equations add up to the target (used to show Medium's new ΔH) */
-  host._hg={cur:()=>cur};
+  host._hg={cur:()=>cur,help:()=>HH,ops:()=>ops};
   function solveOps(c){ const OPS=[]; [false,true].forEach(rev=>[.5,1,2,3,4].forEach(f=>OPS.push({rev,f}))); const n=c.given.length; const idx=Array(n).fill(0);
     for(;;){ const o=idx.map(k=>OPS[k]); const man=c.given.map((e,i)=>H.apply(e,o[i])), Sm=H.sumFor(man,c.target); if(H.same({R:Sm.nR,P:Sm.nP},c.target)) return o.map(x=>({...x}));
       let k=0; while(k<n&&++idx[k]===OPS.length){ idx[k]=0; k++; } if(k===n) return null; } }
   function step5(man,S,num=5){ const box=A.h("div",{class:"hs-row"}); const total=S.dH;
     box.innerHTML=`<div class="hs-step"><span><u>Step ${num}</u>: Add the enthalpies</span></div><div class="hs-mid" data-r="in"></div><div class="hs-dh"></div>`; g.stage.querySelector('[data-r="sum"]').appendChild(box);
-    const done=()=>{ g.win(); g.msg(`✔ ΔH = ${man.map((m,i)=>i?`(${kJ(m.dH)})`:kJ(m.dH)).join(" + ")} = <b>${kJ(total)}</b>. ${total<0?"Negative ΔH: the target reaction is exothermic.":"Positive ΔH: the target reaction is endothermic."}`,"good"); };
+    const done=()=>{ HH.win(); g.msg(`✔ ΔH = ${man.map((m,i)=>i?`(${kJ(m.dH)})`:kJ(m.dH)).join(" + ")} = <b>${kJ(total)}</b>. ${total<0?"Negative ΔH: the target reaction is exothermic.":"Positive ΔH: the target reaction is endothermic."}`,"good"); HH.done(); };
+    const SU=`ΔH = ${man.map((m,i)=>i?`(${kJ(m.dH)})`:kJ(m.dH)).join(" + ")}: the new ΔH values of the changed equations`;
     const inp=box.querySelector('[data-r="in"]'); H.fit(g.stage);
     if(mode==="easy"){ const raw=cur.given.reduce((a,e)=>a+e.dH,0); let opts=[total,-total,raw,total*2].map(v=>+v.toFixed(1)); opts=[...new Set(opts)]; if(opts.length<4) opts.push(+(total+100).toFixed(1));
       inp.innerHTML=`<div class="controls">${A.shuffle(opts.slice(0,4)).map(v=>`<button type="button" class="btn ghost" data-v="${v}">ΔH = ${kJ(v)}</button>`).join("")}</div>`;
-      A.$$("button",inp).forEach(b=>b.addEventListener("click",()=>{ const ok=Math.abs(+b.dataset.v-total)<.05; A.markBox(b,ok); if(!ok){ g.lose(); g.msg("Add the ΔH values of the equations as you changed them (Step 3), not the original values.","bad"); return; } A.$$("button",inp).forEach(x=>x.disabled=true); done(); })); }
+      A.$$("button",inp).forEach(b=>b.addEventListener("click",()=>{ const ok=Math.abs(+b.dataset.v-total)<.05; A.markBox(b,ok); if(!ok){ g.lose(); b.disabled=true; HH.miss("tot","Add the ΔH values of the equations as you changed them (Step 3), not the original values.",{setup:SU,fill:()=>{ const rb=A.$$("button",inp).find(x=>Math.abs(+x.dataset.v-total)<.05); rb&&rb.click(); }}); return; } A.$$("button",inp).forEach(x=>x.disabled=true); done(); })); }
     else { inp.innerHTML=`<div class="controls"><span class="mth">ΔH =</span><input class="inp" style="width:130px" aria-label="Delta H of the target equation"><b>kJ</b><button class="btn sm" type="button">Check</button></div>`;
-      const box2=inp.querySelector("input"), go=()=>{ const p=A.parseTyped(box2.value.replace(/−/g,"-")); if(!p){ g.msg("Type a number, with a negative sign if ΔH is negative.","warn"); return; } const ok=Math.abs(p.v-total)<=.15; A.markBox(box2,ok);
-        if(!ok){ g.lose(); g.msg(Math.abs(p.v+total)<=.15?"Check the sign.":"Find the new ΔH of each equation you changed: flip the sign if you reversed it, and multiply or divide by the same factor. Then add them.","bad"); return; } box2.disabled=true; done(); };
+      const box2=inp.querySelector("input"), go=()=>{ const p=A.parseTyped(box2.value.replace(/−/g,"-")); if(!p){ g.msg("Type a number, with a negative sign if ΔH is negative.","warn"); return; } const ok=((v,w)=>Math.abs(v-w)<=.15||(Math.abs(v-w)<=Math.abs(w)*.005&&Math.sign(v)===Math.sign(w)))(p.v,total); A.markBox(box2,ok);
+        if(!ok){ g.lose(); HH.miss("tot",Math.abs(p.v+total)<=.15?"Check the sign.":"Find the new ΔH of each equation you changed: flip the sign if you reversed it, and multiply or divide by the same factor. Then add them.",{setup:SU,fill:()=>{ box2.value=String(+total.toFixed(2)); go(); }}); return; } box2.disabled=true; done(); };
       inp.querySelector("button").addEventListener("click",go); box2.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); } }
   next(); };
 })();
@@ -13070,8 +13071,8 @@ L.SLOPE_CTX=[
 L.SlopeGame=function(host){ const g=A.Game(host,{how:"Read two points on the line that are far apart, then divide the change in y (Δy) by the change in x (Δx). Include the unit: the y-axis unit over the x-axis unit."});
   g.button("New graph",()=>next(),"ghost");
   g.stage.innerHTML=`<div class="t7-svg lg-plot" data-r="g"></div><div class="lg-ans"><span>slope =</span><input type="text" inputmode="decimal" class="lg-in" data-r="v" aria-label="slope"><select data-r="u" aria-label="unit"></select><button type="button" class="btn" data-r="c">Check</button></div>`;
-  const $=k=>g.stage.querySelector(`[data-r="${k}"]`); let C, m, b; const cbtn=$("c");
-  function next(){ g.fresh(); g.msg(""); C=A.pick(L.SLOPE_CTX); m=A.pick(C.m); b=C.b!=null?(m<0?60:C.b):0; const v=$("v"); v.value=""; v.classList.remove("ok","no");
+  const $=k=>g.stage.querySelector(`[data-r="${k}"]`); let C, m, b; const cbtn=$("c"), H=A.HELP(g); /*p24*/
+  function next(){ g.fresh(); g.msg(""); H.reset(); C=A.pick(L.SLOPE_CTX); m=A.pick(C.m); b=C.b!=null?(m<0?60:C.b):0; const v=$("v"); v.value=""; v.classList.remove("ok","no");
     const xs=C.x, xmax=xs[xs.length-1], ys=xs.map(x=>m*x+b), ymaxRaw=Math.max(...ys,b), step=ymaxRaw>200?50:ymaxRaw>80?20:ymaxRaw>40?10:ymaxRaw>16?5:ymaxRaw>8?2:1, ymax=Math.ceil(ymaxRaw/step)*step+step;
     const yt=[]; for(let y=0;y<=ymax+1e-9;y+=step) yt.push(+y.toFixed(2));
     const f=frame({W:520,H:340,xmin:0,xmax:xmax,ymin:0,ymax,xt:xs,yt,xl:C.xl,yl:C.yl,top:16});
@@ -13080,12 +13081,12 @@ L.SlopeGame=function(host){ const g=A.Game(host,{how:"Read two points on the lin
     [p1,p2].forEach(p=>{ s+=`<path d="M${f.X(p[0])} ${f.y0}V${f.Y(p[1])}H${f.x0}" fill="none" stroke="${ORANGE}" stroke-width="1.8" stroke-dasharray="5 4"/>`+dot(f,p,ORANGE,6.5)+T.t(f.X(p[0])+(m<0&&p===p1?10:-10),f.Y(p[1])+(m<0&&p===p2?22:-10),`(${p[0]}, ${String(+p[1].toFixed(2)).replace("-","−")})`,{fs:12.5,c:ORANGE,a:m<0&&p===p1?"start":"end",st:1}); });
     $("g").innerHTML=T.svg(f.W,f.H,s+f.axes,`Straight-line graph of ${C.yl} against ${C.xl}`);
     $("u").innerHTML=`<option value="">unit</option>`+A.shuffle([C.u,`${C.xu}/${C.yu}`,`${C.yu}·${C.xu}`]).map(u=>`<option>${u}</option>`).join("");
-    cbtn.onclick=()=>{ const val=parseFloat($("v").value.replace("−","-")), u=$("u").value; if(isNaN(val)){ g.msg("Type the slope as a number.","warn"); return; }
-      const ok=Math.abs(val-m)<=Math.abs(m)*.02+1e-9; A.markBox($("v"),ok);
-      if(!ok){ g.lose(); g.msg(`Slope = (${+p2[1].toFixed(2)} − ${+p1[1].toFixed(2)}) ÷ (${p2[0]} − ${p1[0]}). ${m<0?"The line slopes down, so the slope is negative.":""}`,"bad"); return; }
+    cbtn.onclick=()=>{ const pv=A.parseTyped(String($("v").value).replace(/[−–]/g,"-")), val=pv?pv.v:NaN, u=$("u").value; if(isNaN(val)){ g.msg("Type the slope as a number.","warn"); return; }
+      const ok=Math.abs(val-m)<=Math.abs(m)*.02+1e-9||(!!A.CALC&&A.CALC.check($("v").value,m,{tol:.02,minSf:2})===true); A.markBox($("v"),ok);
+      if(!ok){ g.lose(); H.miss("m",`Use two points on the line: slope = (change in y) ÷ (change in x).${m<0?" The line slopes down, so the slope is negative.":""}`,{setup:`slope = (${+p2[1].toFixed(2)} − ${+p1[1].toFixed(2)}) ÷ (${p2[0]} − ${p1[0]})`,fill:()=>{ $("v").value=String(m); $("u").value=C.u; cbtn.onclick(); }}); return; }
       if(u!==C.u){ g.msg("The number is right. The unit is the y-axis unit divided by the x-axis unit.","bad"); return; }
-      g.win(); g.msg(`✔ Slope = ${String(+(p2[1]-p1[1]).toFixed(2)).replace("-","−")} ${C.yu} ÷ ${p2[0]-p1[0]} ${C.xu} = ${String(m).replace("-","−")} ${C.u}, the ${C.what}.`,"good"); }; }
-  next(); };
+      H.win(); g.msg(`✔ Slope = ${String(+(p2[1]-p1[1]).toFixed(2)).replace("-","−")} ${C.yu} ÷ ${p2[0]-p1[0]} ${C.xu} = ${String(m).replace("-","−")} ${C.u}, the ${C.what}.`,"good"); H.done(); }; }
+  host._sl={P:()=>({m,u:C.u}),help:()=>H}; next(); };
 
 /* ---------- sources ---------- */
 (function(){ const SRC={CO2:'Mauna Loa annual mean carbon dioxide, 1959–2023: X. Lan, P. Tans and K. W. Thoning, <i>Trends in globally-averaged CO<sub>2</sub> determined from NOAA Global Monitoring Laboratory measurements</i>, NOAA GML. <a href="https://gml.noaa.gov/ccgg/trends/data.html" target="_blank" rel="noopener">gml.noaa.gov/ccgg/trends</a>',
@@ -22438,7 +22439,7 @@ AC.FoldGame=function(host){ let P=null, step=0;
 
 /* ---------- Enrichment: pH, pOH and Kw calculations in steps ---------- */
 AC.PHCalc=function(host,o={}){ const kinds=o.kinds||["pH"]; let P=null, step=0, only="all";
-  const g=A.Game(host,{how:"Solve with the steps from the notes: write down the given information, choose the formula, then solve. Type numbers in scientific notation as 3.2e-4 or 3.2 x 10^-4. Round pH and pOH to two decimal places."});
+  const g=A.Game(host,{how:"Solve with the steps from the notes: write down the given information, choose the formula, then solve. Type numbers in scientific notation as 3.2e-4 or 3.2 x 10^-4. Round pH and pOH to two decimal places."}); const H=A.HELP(g); /*p24*/
   const NAMES={pH:"pH from [H⁺]",mol:"pH from moles",H:"[H⁺] from pH",pOH:"pH from [OH⁻]",Kw:"[OH⁻] from [H⁺]"};
   if(kinds.length>1) g.seg("Problem",[["all","Mixed"]].concat(kinds.map(k=>[k,NAMES[k]])),"all",v=>{ only=v; next(); });
   g.button("New problem",()=>next(),"ghost");
@@ -22455,7 +22456,7 @@ AC.PHCalc=function(host,o={}){ const kinds=o.kinds||["pH"]; let P=null, step=0, 
       return {q:A.CTX.say("ph",{k:"pOH",pH:14-pOH,x:sci(OH)})||`If the concentration of OH⁻ in a solution is ${sci(OH)} M, what is the pH of the solution?`,giv:`[OH⁻] = ${sci(OH)} M`,f:[1,2],steps:[["pOH",`pOH = −log(${sci(OH)})`,r2(pOH),"",.02],["pH",`pH = 14 − pOH`,r2(14-r2(pOH)),"",.02]]}; },
     Kw:()=>{ const m=+(1+Math.random()*8.9).toFixed(1), e=-(3+Math.floor(Math.random()*9)), H=m*Math.pow(10,e), OH=1e-14/H;
       return {q:A.CTX.say("ph",{k:"Kw",pH:-Math.log10(H),x:sci(H)})||`If the concentration of H⁺ in a solution is ${sci(H)} M, what is the concentration of OH⁻?`,giv:`[H⁺] = ${sci(H)} M`,f:[3],steps:[["[OH⁻] (M)",`1.0 × 10⁻¹⁴ = (${sci(H)})[OH⁻]`,OH,"M",.02,"rel"]]}; }};
-  function next(){ g.fresh(); g.msg(""); const k=only==="all"?A.pick(kinds):only; P=GEN[k](); step=0;
+  function next(){ g.fresh(); g.msg(""); H.reset(); const k=only==="all"?A.pick(kinds):only; P=GEN[k](); step=0;
     g.stage.innerHTML=`<div class="qp"><small>Problem</small><div class="qp-t">${P.q}</div></div>
      <div class="s6-flow ac-steps"><div class="ac-st"><b>1. Write down the given information.</b><div class="muted">${P.giv}</div></div>
      <div class="ac-st"><b>2. Choose the correct formula${P.f.length>1?"s (pick each one you need)":""}.</b><div class="qc-o" data-r="f">${A.shuffle(FORMS.map((x,i)=>[x,i])).map(([x,i])=>`<button type="button" data-i="${i}">${x}</button>`).join("")}</div></div>
@@ -22463,15 +22464,15 @@ AC.PHCalc=function(host,o={}){ const kinds=o.kinds||["pH"]; let P=null, step=0, 
     const chosen=new Set();
     g.stage.querySelectorAll('[data-r="f"] button').forEach(b=>b.addEventListener("click",()=>{ if(step) return; const i=+b.dataset.i;
       if(P.f.includes(i)){ b.classList.add("right"); chosen.add(i); if(chosen.size===P.f.length){ step=1; open(0); g.msg("✔ "+(P.f.length>1?"Those are the formulas you need.":"That is the formula you need."),"good"); } }
-      else { b.classList.add("wrong"); g.lose(); g.msg("That formula does not connect the given quantity to the unknown.","bad"); } }));
+      else { b.classList.add("wrong"); g.lose(); H.miss("f","That formula does not connect the given quantity to the unknown.",{setup:"choose the formula that has both the given quantity and the unknown in it",fill:()=>P.f.forEach(fi=>{ const bb=g.stage.querySelector(`[data-r="f"] button[data-i="${fi}"]`); bb&&!bb.classList.contains("right")&&bb.click(); })}); } }));
     P.steps.forEach((s,i)=>{ const box=g.stage.querySelector(`[data-s="${i}"]`), inp=box.querySelector("input"), go=()=>{ const v=AC.num(inp.value); if(!isFinite(v)){ g.msg("Type a number, for example 3.2e-4 or 3.2 x 10^-4.","warn"); return; }
         const pv=(P._v||[])[i-1], w2=(i>0&&s[0]==="pH"&&P.steps[i-1][5]==="rel"&&pv>0)? -Math.log10(pv) : null;
-        const ok= s[5]==="rel"? Math.abs(v-s[2])<=Math.abs(s[2])*s[4] : (Math.abs(v-s[2])<=s[4]+1e-9||(w2!=null&&Math.abs(v-w2)<=s[4]/2+.005+1e-9)); if(ok) (P._v=P._v||[])[i]=v; A.markBox(inp,ok);
-        if(!ok){ g.lose(); g.msg(s[0].startsWith("p")? (Math.abs(v+s[2])<=s[4]+1e-9?"Check the sign: pH = −log[H⁺], so the log of a small number is negative and the pH is positive.":Math.abs(v-s[2])<=.06?"Round to two decimal places.":"Recheck the calculation"+(s[1].includes("14")?": pH = 14 − pOH.":" with the formula above.")) : (v>0&&Math.abs(Math.log10(v/s[2]))>.9?"Check the exponent of 10 in your answer.":"Recheck the calculation with the formula above. Keep two or three significant figures."),"bad"); return; }
-        inp.disabled=true; if(i<P.steps.length-1){ open(i+1); g.msg("✔ "+s[0]+" = "+(s[5]==="rel"?sci(s[2],2):s[2].toFixed(2))+(s[3]?" "+s[3]:""),"good"); } else { g.win(); g.msg("✔ "+s[0]+" = "+(s[5]==="rel"?sci(s[2],2):s[2].toFixed(2))+(s[3]?" "+s[3]:"")+".","good"); } };
+        const rc= s[5]==="rel"&&A.CALC? A.CALC.check(inp.value,s[2],{tol:s[4],minSf:2}) : null; if(typeof rc==="string"&&A.CALC.isPrompted(inp)){ A.markBox(inp,null); g.msg(rc,"warn"); return; } const ok= s[5]==="rel"? (rc!=null? rc===true : Math.abs(v-s[2])<=Math.abs(s[2])*s[4]) : (Math.abs(v-s[2])<=s[4]+1e-9||(w2!=null&&Math.abs(v-w2)<=s[4]/2+.005+1e-9)); if(ok) (P._v=P._v||[])[i]=v; A.markBox(inp,ok);
+        if(!ok){ const m=s[0].startsWith("p")? (Math.abs(v+s[2])<=s[4]+1e-9?"Check the sign: pH = −log[H⁺], so the log of a small number is negative and the pH is positive.":Math.abs(v-s[2])<=.06?"Round to two decimal places.":"Recheck the calculation"+(s[1].includes("14")?": pH = 14 − pOH.":" with the formula above.")) : (v>0&&Math.abs(Math.log10(v/s[2]))>.9?"Check the exponent of 10 in your answer.":"Recheck the calculation with the formula above. Keep two or three significant figures."); if(m==="Round to two decimal places."){ A.markBox(inp,null); g.msg("Your number is close. Round pH and pOH to two decimal places.","warn"); return; } g.lose(); H.miss("s"+i,m,{setup:s[1],fill:()=>{ inp.value= s[5]==="rel"? A.HELP.ans(s[2],2) : s[2].toFixed(2); A.markBox(inp,null); go(); }}); return; }
+        inp.disabled=true; if(i<P.steps.length-1){ open(i+1); g.msg("✔ "+s[0]+" = "+(s[5]==="rel"?sci(s[2],2):s[2].toFixed(2))+(s[3]?" "+s[3]:""),"good"); } else { H.win(); g.msg("✔ "+s[0]+" = "+(s[5]==="rel"?sci(s[2],2):s[2].toFixed(2))+(s[3]?" "+s[3]:"")+".","good"); H.done(); } };
       box.querySelector("button").addEventListener("click",go); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); }); }
   function open(i){ const b=g.stage.querySelector(`[data-s="${i}"]`); b.hidden=false; const inp=b.querySelector("input"); inp&&inp.focus({preventScroll:true}); }
-  host._pc={P:()=>P}; next(); };
+  A.HELP.clearRed(g.stage); host._pc={P:()=>P,help:()=>H}; next(); };
 
 /* ---------- Enrichment: buffer vs water ---------- */
 AC.BufferLab=function(host){ const pKa=4.74, V0=0.100; let st;
@@ -22719,10 +22720,10 @@ const cx=(s)=>(s.side==="p"?"+":"−")+(s.n===1?"":s.n)+"x";
 const ex=(s,I)=>{ const nx=(s.n===1?"":s.n)+"x"; return I===0? (s.side==="p"?nx:"−"+nx) : `${f3(I)} ${s.side==="p"?"+":"−"} ${nx}`; };
 Q2.ICE=function(host,o={}){ const acid=!!o.acid; let lvl=o.level||"easy", P=null, cells={}, step=1, x=0, eqv=[], known=null, Kv=0;
   const g=A.Game(host,{how:acid?"Set up the ICE table for the weak acid or base. Drag tiles into the <b>Change</b> and <b>Equilibrium</b> rows (or tap a tile, then tap a cell). Water is a liquid, so it gets no column. Then follow the steps to finish the problem.":"Drag tiles into the <b>Change</b> and <b>Equilibrium</b> rows (or tap a tile, then tap a cell). Watch the equation: the species and coefficient for each column light up. Then use the table to finish the problem."});
-  levelSeg(g,v=>{ lvl=v; next(); },lvl); g.button("New problem",()=>next(),"ghost");
+  levelSeg(g,v=>{ lvl=v; next(); },lvl); g.button("New problem",()=>next(),"ghost"); const H=A.HELP(g); /*p24*/
   const bank=()=>acid?(lvl==="easy"?ICEB.acidEasy:ICEB.acidHard):(lvl==="easy"?ICEB.easy:ICEB.hard);
   const cols=()=>P.r.sp.filter(inK);
-  function next(){ g.fresh(); g.msg(""); P=A.pick(bank())(); cells={}; step=1; const sh=cols();
+  function next(){ g.fresh(); g.msg(""); H.reset(); P=A.pick(bank())(); cells={}; step=1; const sh=cols();
     if(P.kind==="findK"){ /* choose x so that every reactant stays positive; give one species at equilibrium */
       const lim=Math.min(...P.r.sp.filter(s=>s.side==="r"&&inK(s)).map(s=>P.I[s.i]/s.n)); x=+(lim*(.25+.5*Math.random())).toFixed(lim>.3?2:3); if(x<=0) x=.05;
       eqv=P.r.sp.map(s=>inK(s)?+(P.I[s.i]+(s.side==="p"?1:-1)*s.n*x).toFixed(4):null);
@@ -22761,10 +22762,10 @@ Q2.ICE=function(host,o={}){ const acid=!!o.acid; let lvl=o.level||"easy", P=null
       if(c!==cx(s)){ const sign=c[0]===(s.side==="p"?"+":"−"); errs.push([s, !sign? `${s.f} is a ${s.side==="p"?"product, so it increases (+)":"reactant, so it is used up (−)"} as the reaction moves forward.` : `The coefficient of ${s.f} is ${s.n}, so its change is ${s.n===1?"x":s.n+"x"}.`, sign?"coef":null,"c"]); }
       else if(e!==ex(s,P.I[s.i])) errs.push([s,`Equilibrium = Initial + Change. For ${s.f}: ${f3(P.I[s.i])} and ${cx(s)}.`,null,"e"]); });
     g.stage.querySelectorAll(".eq2-cell").forEach(z=>{ const bad=errs.some(e=>e[3]&&z.dataset.cell===e[3]+e[0].i); z.classList.toggle("bad",bad); });
-    if(errs.length){ g.lose(); const [s,m,c]=errs[0]; flash(g.stage,s.i,"bad"); if(c) hl(g.stage,s.i,"coef"); g.msg("✗ "+m,"bad"); return; }
+    if(errs.length){ g.lose(); const [s,m,c]=errs[0]; flash(g.stage,s.i,"bad"); if(c) hl(g.stage,s.i,"coef"); H.miss("tbl","✗ "+m,{setup:"Change row: the coefficient times x, minus for reactants and plus for products. Equilibrium row: Initial + Change."}); return; }
     g.msg("✔ The table is set up. Now use it.","good"); step=2; draw(); }
   const field=(lab,key)=>`<div class="controls"><label>${lab} <input class="eq2-in" data-r="${key}" inputmode="decimal" autocomplete="off"></label><button type="button" class="btn sm" data-go="${key}">Enter</button></div>`;
-  function ask(W,key,want,ok,hint,tol=.03){ const inp=W.querySelector(`[data-r="${key}"]`), go=()=>{ const v=num(inp.value); if([].concat(want).some(w=>close(v,w,tol))){ ok(); } else { g.lose(); inp.classList.add("bad"); g.msg("✗ "+hint,"bad"); } };
+  function ask(W,key,want,ok,hint,tol=.03){ const inp=W.querySelector(`[data-r="${key}"]`), go=()=>{ if(!inp.value.trim()){ g.msg("Type your answer in the box first.","warn"); return; } const v=num(inp.value); if([].concat(want).some(w=>close(v,w,tol))){ inp.classList.remove("bad"); ok(); } else { g.lose(); inp.classList.add("bad"); H.miss(key+step,"✗ "+hint,{fill:()=>{ inp.value=A.HELP.ans([].concat(want)[0],3); go(); }}); } };
     W.querySelector(`[data-go="${key}"]`).onclick=go; inp.onkeydown=e=>{ if(e.key==="Enter") go(); }; inp.focus(); }
   function kSub(){ const t=(arr)=>arr.map(s=>`<span class="eq2-sub" style="--c:${s.c}">(${ex(s,P.I[s.i])})</span>${s.n>1?`<sup>${s.n}</sup>`:""}`).join("");
     const top=cols().filter(s=>s.side==="p"), bot=cols().filter(s=>s.side==="r"); return `<span class="cx-frac"><span>${t(top)}</span><span>${t(bot)}</span></span>`; }
@@ -22774,30 +22775,30 @@ Q2.ICE=function(host,o={}){ const acid=!!o.acid; let lvl=o.level||"easy", P=null
         hl(g.stage,known.i); ask(W,"x",x,()=>{ step=3; g.msg(`✔ x = ${f3(x)} M`,"good"); draw(); },`Set ${ex(known,P.I[known.i])} equal to ${f3(eqv[known.i])} and solve for x.`,.02); return; }
       if(step===3){ W.innerHTML=`<p>x = ${f3(x)} M. <b>Fill in the equilibrium concentrations.</b></p><div class="eq2-eqv">${sh.map(s=>`<label style="--c:${s.c}">[${s.f}] = <input class="eq2-in" data-r="v${s.i}" inputmode="decimal" autocomplete="off"></label>`).join("")}</div><button type="button" class="btn sm" data-go="all">Enter</button>`;
         W.querySelector('[data-go="all"]').onclick=()=>{ let bad=null; sh.forEach(s=>{ const inp=W.querySelector(`[data-r="v${s.i}"]`); const ok=close(num(inp.value),eqv[s.i],.02); inp.classList.toggle("bad",!ok); if(!ok&&!bad) bad=s; });
-          if(bad){ g.lose(); hl(g.stage,bad.i,"bad"); g.msg(`✗ Substitute x = ${f3(x)} into ${ex(bad,P.I[bad.i])} for ${bad.f}.`,"bad"); } else { step=4; g.msg("✔ Now substitute into the expression.","good"); draw(); } }; return; }
+          if(bad){ g.lose(); hl(g.stage,bad.i,"bad"); H.miss("eqv",`✗ Substitute x = ${f3(x)} into ${ex(bad,P.I[bad.i])} for ${bad.f}.`,{fill:()=>{ sh.forEach(s2=>{ const q=W.querySelector(`[data-r="v${s2.i}"]`); if(q) q.value=A.HELP.ans(eqv[s2.i],3); }); W.querySelector('[data-go="all"]').click(); }}); } else { step=4; g.msg("✔ Now substitute into the expression.","good"); draw(); } }; return; }
       if(step===4){ const t=a=>a.map(s=>`<span class="eq2-sub" style="--c:${s.c}">(${f3(eqv[s.i])})</span>${s.n>1?`<sup>${s.n}</sup>`:""}`).join("");
         W.innerHTML=`<p><b>Substitute and solve.</b> Each value sits in the spot for its species.</p><div class="eq2-qexpr"><i>K</i> = <span class="cx-frac"><span>${t(sh.filter(s=>s.side==="p"))}</span><span>${t(sh.filter(s=>s.side==="r"))}</span></span></div>`+field("K =","K");
-        ask(W,"K",[Kv,Qof(P.r,eqv.map(v=>v==null?1:+f3(v))),Qof(P.r,eqv.map(v=>v==null?1:+(+v).toPrecision(3))),Qof(P.r,eqv.map(v=>v==null?1:+(+v).toPrecision(2)))].filter(k=>isFinite(k)&&k>0),()=>{ step=5; g.win(); g.msg(`✔ K = ${sig(Kv,3)}`,"good"); W.querySelector(".controls").innerHTML=`<b>K = ${sig(Kv,3)}</b>`; g.later(next,4500); },"Raise each equilibrium concentration to its exponent, then divide the top by the bottom."); return; } }
+        ask(W,"K",[Kv,Qof(P.r,eqv.map(v=>v==null?1:+f3(v))),Qof(P.r,eqv.map(v=>v==null?1:+(+v).toPrecision(3))),Qof(P.r,eqv.map(v=>v==null?1:+(+v).toPrecision(2)))].filter(k=>isFinite(k)&&k>0),()=>{ step=5; H.win(); g.msg(`✔ K = ${sig(Kv,3)}`,"good"); W.querySelector(".controls").innerHTML=`<b>K = ${sig(Kv,3)}</b>`; H.done(); if(!H.helped) g.later(next,4500); },"Raise each equilibrium concentration to its exponent, then divide the top by the bottom."); return; } }
     if(P.kind==="findConc"){ const two=P.r.sp.find(s=>s.side==="p").n===2, rt=Math.sqrt(P.K), a=P.I[0];
       if(step===2){ W.innerHTML=`<p><b>Write K with the equilibrium row.</b></p><div class="eq2-qexpr">${P.K} = ${kSub()}</div><p>Both the top and the bottom are perfect squares. Take the square root of both sides: <span class="eq2-qexpr" style="display:inline-block">${sig(rt,3)} = <span class="cx-frac"><span>${two?"2x":"x"}</span><span>${f3(a)} − x</span></span></span></p>`+field("x =","x");
         ask(W,"x",x,()=>{ step=3; g.msg(`✔ x = ${f3(x)} M`,"good"); draw(); },`Multiply both sides by (${f3(a)} − x), collect the x terms on one side, then divide.`,.02); return; }
       if(step===3){ W.innerHTML=`<p>x = ${f3(x)} M. <b>Find the equilibrium concentrations.</b></p><div class="eq2-eqv">${sh.map(s=>`<label style="--c:${s.c}">[${s.f}] = <input class="eq2-in" data-r="v${s.i}" inputmode="decimal" autocomplete="off"></label>`).join("")}</div><button type="button" class="btn sm" data-go="all">Enter</button>`;
         W.querySelector('[data-go="all"]').onclick=()=>{ let bad=null; sh.forEach(s=>{ const inp=W.querySelector(`[data-r="v${s.i}"]`); const ok=close(num(inp.value),eqv[s.i],.02); inp.classList.toggle("bad",!ok); if(!ok&&!bad) bad=s; });
-          if(bad){ g.lose(); hl(g.stage,bad.i,"bad"); g.msg(`✗ Substitute x into ${ex(bad,P.I[bad.i])} for ${bad.f}.`,"bad"); } else { g.win(); g.msg(`✔ Check: K = ${sig(Qof(P.r,eqv.map(v=>v==null?1:v)),3)}, which matches.`,"good"); g.later(next,4500); } }; return; } }
+          if(bad){ g.lose(); hl(g.stage,bad.i,"bad"); H.miss("eqv",`✗ Substitute x = ${f3(x)} into ${ex(bad,P.I[bad.i])} for ${bad.f}.`,{fill:()=>{ sh.forEach(s2=>{ const q=W.querySelector(`[data-r="v${s2.i}"]`); if(q) q.value=A.HELP.ans(eqv[s2.i],3); }); W.querySelector('[data-go="all"]').click(); }}); } else { H.win(); g.msg(`✔ Check: K = ${sig(Qof(P.r,eqv.map(v=>v==null?1:v)),3)}, which matches.`,"good"); H.done(); if(!H.helped) g.later(next,4500); } }; return; } }
     if(P.kind==="findKa"){ const ion=P.base?"OH<sup>−</sup>":"H<sub>3</sub>O<sup>+</sup>", C=P.I[0];
       if(step===2){ W.innerHTML=`<p><b>Find x from the pH.</b> x = [${ion}] at equilibrium.${P.base?` First find pOH = 14 − pH.`:""} Then [${ion}] = 10<sup>−p${P.base?"OH":"H"}</sup>.</p>`+field("x =","x");
         ask(W,"x",x,()=>{ step=3; g.msg(`✔ x = ${sig(x,2)} M`,"good"); draw(); },P.base?"pOH = 14 − pH, then [OH⁻] = 10^(−pOH). Enter it like 1.3e-3.":"[H₃O⁺] = 10^(−pH). Enter it like 1.3e-3.",.04); return; }
       if(step===3){ W.innerHTML=`<p>x = ${sig(x,2)} M. <b>Substitute into ${Kn}.</b></p><div class="eq2-qexpr">${Kn} = ${kSub().replace(/\bx\b/g,sig(x,2))}</div>`+field(`${Kn} =`,"K");
-        ask(W,"K",[Kv,Math.pow(+x.toPrecision(2),2)/(C-+x.toPrecision(2)),Math.pow(+x.toPrecision(2),2)/C,x*x/C].filter(k=>isFinite(k)&&k>0),()=>{ g.win(); g.msg(`✔ ${Kn} = ${sig(Kv,2)}`,"good"); W.querySelector(".controls").innerHTML=`<b>${Kn} = ${sig(Kv,2)}</b>`; g.later(next,4500); },`Square x for the top. The bottom is ${f3(C)} − x.`,.05); return; } }
+        ask(W,"K",[Kv,Math.pow(+x.toPrecision(2),2)/(C-+x.toPrecision(2)),Math.pow(+x.toPrecision(2),2)/C,x*x/C].filter(k=>isFinite(k)&&k>0),()=>{ H.win(); g.msg(`✔ ${Kn} = ${sig(Kv,2)}`,"good"); W.querySelector(".controls").innerHTML=`<b>${Kn} = ${sig(Kv,2)}</b>`; H.done(); if(!H.helped) g.later(next,4500); },`Square x for the top. The bottom is ${f3(C)} − x.`,.05); return; } }
     if(P.kind==="findPH"){ const ion=P.base?"OH<sup>−</sup>":"H<sub>3</sub>O<sup>+</sup>", C=P.I[0];
       if(step===2){ W.innerHTML=`<p><b>Write ${Kn} with the equilibrium row.</b></p><div class="eq2-qexpr">${sig(P.K,2)} = <span class="cx-frac"><span>x<sup>2</sup></span><span>${f3(C)} − x</span></span></div><p>${Kn} is very small, so only a tiny amount of ${P.r.sp[0].f} reacts, and ${f3(C)} − x ≈ ${f3(C)}. Then x<sup>2</sup> = ${sig(P.K,2)} × ${f3(C)}.</p>`+field(`x = [${ion}] =`,"x");
         ask(W,"x",x,()=>{ step=3; g.msg(`✔ [${ion}] = ${sig(x,2)} M. x is far less than 5% of ${f3(C)}, so the shortcut works.`,"good"); draw(); },`Multiply ${sig(P.K,2)} by ${f3(C)}, then take the square root.`,.04); return; }
       if(step===3){ const pH=P.base? 14+Math.log10(x) : -Math.log10(x);
         W.innerHTML=`<p>[${ion}] = ${sig(x,2)} M. <b>Find the pH.</b>${P.base?" First find pOH = −log[OH⁻], then pH = 14 − pOH.":" pH = −log[H₃O⁺]."}</p>`+field("pH =","pH");
-        const inp=W.querySelector('[data-r="pH"]'), go=()=>{ const v=num(inp.value), x2=+x.toPrecision(2), pH2=P.base? 14+Math.log10(x2) : -Math.log10(x2); if(Math.abs(v-pH)<=.02||Math.abs(v-pH2)<=.02){ g.win(); g.msg(`✔ pH = ${pH.toFixed(2)}`,"good"); g.later(next,4500); } else { g.lose(); g.msg(P.base?"✗ pOH = −log[OH⁻]; pH = 14 − pOH.":"✗ pH = −log[H₃O⁺]. Round to two decimal places.","bad"); } };
+        const inp=W.querySelector('[data-r="pH"]'), go=()=>{ if(!inp.value.trim()){ g.msg("Type your answer in the box first.","warn"); return; } const v=num(inp.value), x2=+x.toPrecision(2), pH2=P.base? 14+Math.log10(x2) : -Math.log10(x2); if(Math.abs(v-pH)<=.02||Math.abs(v-pH2)<=.02){ H.win(); g.msg(`✔ pH = ${pH.toFixed(2)}`,"good"); H.done(); if(!H.helped) g.later(next,4500); } else { g.lose(); inp.classList.add("bad"); H.miss("pH",P.base?"✗ pOH = −log[OH⁻]; pH = 14 − pOH.":"✗ pH = −log[H₃O⁺]. Round to two decimal places.",{fill:()=>{ inp.value=pH.toFixed(2); go(); }}); } };
         W.querySelector('[data-go="pH"]').onclick=go; inp.onkeydown=e=>{ if(e.key==="Enter") go(); }; return; } }
   }
-  host._t={P:()=>P,x:()=>x,K:()=>Kv,eqv:()=>eqv,fillRight:()=>{ cols().forEach(s=>{ cells["c"+s.i]=cx(s); cells["e"+s.i]=ex(s,P.I[s.i]); }); draw(); },check:()=>checkTable(),setLevel:v=>{ lvl=v; next(); }};
+  host._t={help:()=>H,P:()=>P,x:()=>x,K:()=>Kv,eqv:()=>eqv,fillRight:()=>{ cols().forEach(s=>{ cells["c"+s.i]=cx(s); cells["e"+s.i]=ex(s,P.I[s.i]); }); draw(); },check:()=>checkTable(),setLevel:v=>{ lvl=v; next(); }};
   next(); };
 
 /* ================= 4. Which Strategy? — sort equilibrium problems by what is given ================= */
@@ -23819,18 +23820,19 @@ EC.POT=POT;
 EC.potTable=function(hi=[]){ return `<table class="cmp ec-pot"><tr><th>Half-reaction</th><th>E° (V)</th></tr>${POT.slice().reverse().map(([m,ion,n,E])=>`<tr class="${hi.includes(m)?"hi":""}"><td>${ion} + ${n>1?n:""}e<sup>−</sup> → ${m}</td><td>${f2(E)}</td></tr>`).join("")}</table>`; };
 EC.PotGame=function(host){ let P=null, st=0;
   const g=A.Game(host,{how:"Two half-cells are joined. Use the standard reduction potentials to find the cathode, reverse the anode half-reaction (changing the sign of its E°), add the two potentials to get E°<sub>cell</sub>, and decide whether the reaction is spontaneous."});
-  g.button("Next pair",()=>next(),"ghost");
-  function next(){ g.fresh(); g.msg(""); st=0; const two=A.shuffle(POT.filter(p=>!/H/.test(p[0])||true)).slice(0,2); P=two; draw(); }
+  g.button("Next pair",()=>next(),"ghost"); const H=A.HELP(g); /*p24*/
+  function next(){ g.fresh(); g.msg(""); H.reset(); st=0; const two=A.shuffle(POT.filter(p=>!/H/.test(p[0])||true)).slice(0,2); P=two; draw(); }
   function draw(){ const [a,b]=P, ca=a[3]>b[3]?a:b, an=ca===a?b:a, E=+(ca[3]-an[3]).toFixed(2);
     g.stage.innerHTML=`<div class="ec-potg"><div>${EC.potTable([a[0],b[0]])}</div><div><p>Half-cells: <b>${a[0]} | ${a[1]}</b> and <b>${b[0]} | ${b[1]}</b></p><div data-r="q"></div></div></div>`;
     const q=g.stage.querySelector('[data-r="q"]');
     if(st===0){ q.innerHTML=`<p>Which half-cell is the <b>cathode</b> (where reduction happens)?</p><div class="seg" data-r="c"><button type="button" data-v="0">${a[0]} | ${a[1]}</button><button type="button" data-v="1">${b[0]} | ${b[1]}</button></div>`;
-      q.querySelector('[data-r="c"]').onclick=e=>{ const x=e.target.closest("button"); if(!x) return; if(P[+x.dataset.v]===ca){ st=1; g.msg(`✔ ${ca[1]} has the higher (more positive) reduction potential, so it is more easily reduced.`,"good"); draw(); } else { g.lose(); g.msg("✗ The half-reaction with the more positive E° is the one that happens as a reduction.","bad"); } }; }
+      q.querySelector('[data-r="c"]').onclick=e=>{ const x=e.target.closest("button"); if(!x) return; if(P[+x.dataset.v]===ca){ st=1; g.msg(`✔ ${ca[1]} has the higher (more positive) reduction potential, so it is more easily reduced.`,"good"); draw(); } else { g.lose(); H.miss("c","The half-reaction with the more positive E° is the one that happens as a reduction.",{}); } }; }
     else if(st===1){ q.innerHTML=`<p>Reduction at the cathode: ${ca[1]} + ${ca[2]}e<sup>−</sup> → ${ca[0]} &nbsp; E° = ${f2(ca[3])} V<br>Oxidation at the anode: ${an[0]} → ${an[1]} + ${an[2]}e<sup>−</sup> &nbsp; E° = <b>?</b></p><p>E°<sub>cell</sub> = E°<sub>reduction</sub> + E°<sub>oxidation</sub></p><div class="controls"><label>E°<sub>cell</sub> = <input class="eq2-in" data-r="in" style="width:6em" autocomplete="off"> V</label><button type="button" class="btn sm" data-r="go">Check</button></div>`;
-      const inp=q.querySelector('[data-r="in"]'), go=()=>{ const v=num(inp.value); if(v==null||isNaN(v)) return; if(Math.abs(v-E)<=0.011){ st=2; g.win(); g.msg(`✔ Reversing the anode half-reaction changes its sign to ${f2(-an[3])} V. (${f2(ca[3])} V) + (${f2(-an[3])} V) = ${E.toFixed(2)} V. A positive E°<sub>cell</sub> means the reaction is spontaneous: this pair makes a working voltaic cell.`,"good"); draw(); } else if(Math.abs(v+E)<=0.011){ g.lose(); g.msg("✗ The sign is reversed. Check which half-reaction is reversed.","bad"); } else if(Math.abs(v-(ca[3]+an[3]))<=0.011){ g.lose(); g.msg("✗ The anode half-reaction runs as an oxidation, so change the sign of its E° before adding.","bad"); } else { g.lose(); g.msg("✗ Check the values you read from the table.","bad"); } };
+      const inp=q.querySelector('[data-r="in"]'), SU=`E°<sub>cell</sub> = (${f2(ca[3])} V) + (${f2(-an[3])} V): the anode’s E° with its sign changed`, MS=(m)=>{ g.lose(); A.markBox(inp,false); H.miss("e",m,{setup:SU,fill:()=>{ inp.value=E.toFixed(2); go(); }}); },
+        go=()=>{ const v=num(inp.value); if(v==null||isNaN(v)){ g.msg("Type E°<sub>cell</sub> in volts, for example 1.10 or −0.46.","warn"); return; } if(Math.abs(v-E)<=0.011){ st=2; H.win(); g.msg(`✔ Reversing the anode half-reaction changes its sign to ${f2(-an[3])} V. (${f2(ca[3])} V) + (${f2(-an[3])} V) = ${E.toFixed(2)} V. A positive E°<sub>cell</sub> means the reaction is spontaneous: this pair makes a working voltaic cell.`,"good"); H.done(); draw(); } else if(Math.abs(v+E)<=0.011){ MS("The sign is reversed. Check which half-reaction is reversed."); } else if(Math.abs(v-(ca[3]+an[3]))<=0.011){ MS("The anode half-reaction runs as an oxidation, so change the sign of its E° before adding."); } else { MS("Check the values you read from the table."); } };
       q.querySelector('[data-r="go"]').onclick=go; inp.onkeydown=e=>{ if(e.key==="Enter") go(); }; }
-    else { const ov=`${an[0]} | ${an[1]} || ${ca[1]} | ${ca[0]}`; q.innerHTML=`<div class="ec-final" style="font-size:17px">${ov}</div><p class="muted">Cell notation: anode on the left, cathode on the right. E°<sub>cell</sub> = ${E.toFixed(2)} V</p>`; g.later(next,4500); } }
-  host._t={P:()=>P};
+    else { const ov=`${an[0]} | ${an[1]} || ${ca[1]} | ${ca[0]}`; q.innerHTML=`<div class="ec-final" style="font-size:17px">${ov}</div><p class="muted">Cell notation: anode on the left, cathode on the right. E°<sub>cell</sub> = ${E.toFixed(2)} V</p>`; if(!H.helped) g.later(next,4500); } }
+  A.HELP.clearRed(g.stage); host._t={P:()=>P,help:()=>H};
   next(); };
 
 /* ================= Enriched: Nernst explorer ================= */
@@ -29024,9 +29026,9 @@ NUC.FissionBalance=function(host){
 const GR=[["I",131,8.021,"d","days"],["P",32,14.28,"d","days"],["Rn",222,3.823,"d","days"],["Co",60,5.271,"y","years"],["Sr",90,29.1,"y","years"],["Cs",137,30.2,"y","years"],["H",3,12.31,"y","years"],["K",42,12.36,"h","hours"],["Fe",53,8.51,"min","minutes"],["Kr",85,10.73,"y","years"]];
 NUC.GraphReader=function(host){
   const g=A.Game(host,{how:"Read the half-life from the decay graph. Click the graph to drop guide lines, then type the half-life. Answers within the width of one small grid square are accepted.",scoreText:s=>`Correct ${s.right} · Streak ${s.streak}`});
-  g.button("New graph",()=>make(),"ghost"); let P=null;
+  g.button("New graph",()=>make(),"ghost"); let P=null; const HP=A.HELP(g); /*p24*/
   const W=560,H=330,L=62,B=50,R=18,Tp=16;
-  function make(){ g.fresh(); g.msg(""); const [s,a,hl,u,un]=pick(GR), m0=pick([40,64,80,100,120]), ask=pick(["hl","hl","mass"]), nH=pick([2,3]);
+  function make(){ g.fresh(); g.msg(""); HP.reset(); const [s,a,hl,u,un]=pick(GR), m0=pick([40,64,80,100,120]), ask=pick(["hl","hl","mass"]), nH=pick([2,3]);
     const nice=v=>{ const e=Math.pow(10,Math.floor(Math.log10(v))), f=v/e; return (f<=1?1:f<=2?2:f<=5?5:10)*e; }, step=nice(hl*4.2/8), tmax=Math.ceil(hl*4.2/step)*step;
     P={s,a,hl,u,un,m0,ask,nH,tmax,step,mk:null};
     const Z=Array.isArray(SYM)?SYM.indexOf(s):Object.keys(SYM).find(z=>SYM[z]===s);
@@ -29044,11 +29046,11 @@ NUC.GraphReader=function(host){
     if(P.mk){ const [x,y]=P.mk; s+=`<path d="M${L} ${r1(y)}H${r1(x)}V${H-B}" fill="none" stroke="${ORANGE}" stroke-width="1.6" stroke-dasharray="5 4"/><circle cx="${r1(x)}" cy="${r1(y)}" r="5" fill="${ORANGE}" stroke="${INK}"/>`; }
     s+=t((L+W-R)/2,H-12,`time (${un})`,{fs:12,w:700})+`<text transform="translate(16 ${(Tp+H-B)/2}) rotate(-90)" text-anchor="middle" font-family="Inter,Arial" font-weight="700" font-size="12" fill="${INK}">mass remaining (g)</text>`;
     g.stage.querySelector('[data-r="fig"]').innerHTML=T.svg(W,H,s,"Decay graph",{bg:false}); }
-  function check(){ const v=NUC.num?NUC.num(g.stage.querySelector("input").value):parseFloat(g.stage.querySelector("input").value); if(!isFinite(v)){ g.msg("Type a number.","bad"); return; }
+  function check(){ const v=NUC.num?NUC.num(g.stage.querySelector("input").value):parseFloat(g.stage.querySelector("input").value); const inp=g.stage.querySelector("input"); if(!isFinite(v)){ g.msg("Type your answer in the box first.","warn"); return; }
     const {hl,un,m0,ask,nH,step}=P;
-    if(ask==="hl"){ const tol=step/2*0.55+hl*0.01; if(Math.abs(v-hl)<=tol){ g.win(); g.msg(`✔ The mass falls from ${m0} g to ${m0/2} g in about ${+hl.toPrecision(4)} ${un}, so that is the half-life.`,"good"); } else { g.lose(); g.msg(`✘ Find ${m0/2} g (half of ${m0} g) on the mass axis, go across to the curve, then down to the time axis. The half-life is about ${+hl.toPrecision(4)} ${un}.`,"bad"); } }
-    else { const a=m0/Math.pow(2,nH); if(Math.abs(v-a)<=a*.03){ g.win(); g.msg(`✔ The half-life is about ${+hl.toPrecision(4)} ${un}, so ${+(nH*hl).toPrecision(4)} ${un} is ${nH} half-lives: ${m0} g → ${Array.from({length:nH},(_,i)=>m0/Math.pow(2,i+1)).join(" g → ")} g.`,"good"); } else { g.lose(); g.msg(`✘ First read the half-life: the time for ${m0} g to fall to ${m0/2} g (about ${+hl.toPrecision(4)} ${un}). ${+(nH*hl).toPrecision(4)} ${un} is ${nH} half-lives, so ${a} g remain.`,"bad"); } } }
-  make(); };
+    if(ask==="hl"){ const tol=step/2*0.55+hl*0.01; if(Math.abs(v-hl)<=tol){ A.markBox(inp,true); HP.win(); g.msg(`✔ The mass falls from ${m0} g to ${m0/2} g in about ${+hl.toPrecision(4)} ${un}, so that is the half-life.`,"good"); HP.done(); } else { g.lose(); A.markBox(inp,false); HP.miss("hl","The half-life is the time it takes for half of the sample to decay.",{setup:`find ${m0/2} g (half of ${m0} g) on the mass axis, go across to the curve, then down to the time axis. Click the graph there to drop guide lines.`,fill:()=>{ inp.value=String(+hl.toPrecision(3)); check(); }}); } }
+    else { const a=m0/Math.pow(2,nH); if(Math.abs(v-a)<=a*.03){ A.markBox(inp,true); HP.win(); g.msg(`✔ The half-life is about ${+hl.toPrecision(4)} ${un}, so ${+(nH*hl).toPrecision(4)} ${un} is ${nH} half-lives: ${m0} g → ${Array.from({length:nH},(_,i)=>m0/Math.pow(2,i+1)).join(" g → ")} g.`,"good"); HP.done(); } else { g.lose(); A.markBox(inp,false); HP.miss("m",`First read the half-life from the graph: the time for ${m0} g to fall to ${m0/2} g. Then count how many half-lives fit in ${+(nH*hl).toPrecision(4)} ${un}.`,{setup:`number of half-lives = ${+(nH*hl).toPrecision(4)} ${un} ÷ the half-life; then halve ${m0} g once for each half-life`,fill:()=>{ inp.value=String(+a.toPrecision(3)); check(); }}); } } }
+  A.HELP.clearRed(g.stage); host._gr={P:()=>P,help:()=>HP}; make(); };
 
 /* ===================== Choose the isotope for the job ===================== */
 const JOBS=[
@@ -34084,7 +34086,7 @@ A.HELP=function(g){ let miss={}, helped=false, btns={};
     count:id=>miss[id]||0,
     get helped(){ return helped; },
     /* call instead of g.win(): true when the problem counts */
-    win(){ if(helped) return false; g.win(); return true; },
+    win(){ if(helped) return false; const m=g.missed; g.win(); return !m; },
     /* call after the final ✔ message */
     done(){ if(!helped) return; const el=msgEl(); if(el&&!/on your own/.test(el.textContent)) el.insertAdjacentHTML("beforeend"," Try a new problem on your own to count it toward your streak."); }
   };
@@ -34097,6 +34099,149 @@ A.HELP.clearRed=root=>root.addEventListener("input",e=>{ const t=e.target; if(!t
 A.HELP.num=(x,sf=4)=>{ if(x==null||!isFinite(x)) return ""; const a=Math.abs(x); if(a!==0&&(a>=1e5||a<1e-3)){ const [m,e]=x.toExponential(sf-1).split("e"); return `${+m}e${+e}`; } return String(+x.toPrecision(sf)); };
 /* an answer to sf sig figs, trailing zeros kept (2.50, 1.20e3) so the sig-fig prompt is satisfied */
 A.HELP.ans=(x,sf=3)=>{ if(x==null||!isFinite(x)) return ""; const t=x.toPrecision(sf); if(/e/.test(t)){ const [m,e]=t.split("e"); return `${m}e${+e}`; } return t; };
+
+/* ---- A.DRILL: the quick-drill answer bank (kind 4). One typed answer box (or a row of choice buttons) with the shared rules:
+   Enter = Check; empty = reminder; A.CALC rounding rules (prompt = neutral, no penalty); a miss names the slip
+   (sign, power of 10) or gives the drill's hint; 2 misses = setup; 3 = Show me (no streak credit).
+   box(g, H, where, {id, pre, unit, w, want (number | array | fn), o (A.CALC options), judge(raw,p) (own check: true|false|string),
+        hint(p,want) -> html, setup -> html | fn, put (fill text) , onRight(p), label})  -> {inp, check}
+   choice(g, H, where, {id, options:[{html, v, ok}], hint(v), setup, onRight(v)}) -> {btns} */
+A.DRILL={
+  box(g,H,where,d){ const id=d.id||"ans"; where.innerHTML=`<div class="controls dr-row">${d.pre?`<span class="mth">${d.pre}</span>`:""}<input class="inp" data-sup="1" autocomplete="off" style="width:${d.w||130}px" aria-label="${d.label||"answer"}">${d.unit?`<b class="dr-u">${d.unit}</b>`:""}<button class="btn sm" type="button">Check</button></div>`;
+    const inp=where.querySelector("input"), btn=where.querySelector("button"); const W=()=>typeof d.want==="function"? d.want() : d.want;
+    const first=w=>Array.isArray(w)? w[0] : w;
+    function check(){ if(inp.disabled) return; const raw=inp.value; if(!raw.trim()){ g.msg(d.empty||"Type your answer in the box first.","warn"); inp.focus(); return; }
+      const p=A.parseTyped(String(raw).replace(/[−–]/g,"-")); const want=W();
+      let r= d.judge? d.judge(raw,p) : (p? A.CALC.check(raw,want,Object.assign({tol:.02,minSf:2},d.o||{})) : false);
+      if(typeof r==="string"&&(d.judge||!A.CALC.isPrompted||A.CALC.isPrompted(inp))){ A.markBox(inp,null); g.msg(r,"warn"); return; }
+      const slip= typeof r==="string"? r : "";
+      if(r===true){ A.markBox(inp,true); inp.disabled=true; btn.disabled=true; H.ok(id); d.onRight&&d.onRight(p); return; }
+      A.markBox(inp,false); g.lose(); const w=first(want);
+      let m= !p? (d.notNum||"Type a number.") : (w&&isFinite(w)&&Math.abs(p.v+w)<=Math.abs(w)*.02&&w!==0)? "Check the sign." : (w&&p.v&&Math.sign(p.v)===Math.sign(w)&&Math.abs(Math.log10(Math.abs(p.v/w)))>0.9&&Math.abs(Math.log10(Math.abs(p.v/w))-Math.round(Math.log10(Math.abs(p.v/w))))<.02)? "That’s off by a power of 10." : "";
+      const h=d.hint? d.hint(p,want) : ""; if(slip) m=slip; m= m&&h? `${m} ${h}` : (m||h||"Not quite. Check your work.");
+      H.miss(id,m,{setup:d.setup,fill:()=>{ inp.value= d.put!=null? (typeof d.put==="function"? d.put() : d.put) : A.HELP.ans(w,(d.o&&d.o.sf)||3); A.markBox(inp,null); check(); }}); }
+    btn.addEventListener("click",check); inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); check(); } });
+    inp.addEventListener("input",()=>inp.classList.remove("no","bad"));
+    where._dr={d,inp,check,want:W}; return {inp,btn,check}; },
+  choice(g,H,where,d){ const id=d.id||"pick"; where.innerHTML=`<div class="controls dr-pick">${d.options.map((o,i)=>`<button class="btn ghost" type="button" data-i="${i}">${o.html}</button>`).join("")}</div>`;
+    const bs=A.$$("button",where);
+    const pick=i=>{ const o=d.options[i], b=bs[i]; if(b.disabled) return; if(o.ok){ A.markBox(b,true); bs.forEach(x=>x.disabled=true); H.ok(id); d.onRight&&d.onRight(o.v); return; }
+      A.markBox(b,false); b.disabled=true; g.lose(); H.miss(id,d.hint? d.hint(o.v) : "Not that one. Try again.",{setup:d.setup,fill:()=>pick(d.options.findIndex(x=>x.ok))}); };
+    bs.forEach((b,i)=>b.addEventListener("click",()=>pick(i))); where._dr={d,pick,btns:bs}; return {btns:bs,pick}; }
+};
+})();
+
+/* Dec 25: quick one-step drills (kind 4) on the shared drill bank A.DRILL + A.HELP (c9z_help.js).
+   Same problems and wording as before; the answer step now follows the calculation-game rules:
+   the first miss gives a hint (never the answer), 2 misses show the setup, 3 bring Show me (no streak credit),
+   Enter checks, and rounding goes through A.CALC. The old versions stay as ._old. */
+(function(){ const A=window.AS; if(!A||!A.DRILL) return;
+const S=A.U6, R=A.U5, G=A.U8, Z=A.U9, T=A.U7;
+const pickA=a=>a[Math.floor(Math.random()*a.length)];
+
+/* ---------- Unit 6: mole ratio pick (s-ratios) ---------- */
+if(S&&S.RatioPick&&!S.RatioPick._old){ const OLD=S.RatioPick;
+S.RatioPick=function(host){ let done=0;
+  const g=A.Game(host,{how:"Use the coefficients of the balanced equation to write the mole ratio.",scoreText:()=>`Correct: ${done}`}); const H=A.HELP(g);
+  g.button("Next",()=>next(),"ghost");
+  g.stage.innerHTML=`<div class="qp"><small>Given the balanced equation</small><div class="qp-t" data-r="eq"></div><div class="g-ask" data-r="ask" style="margin-top:6px"></div></div><div data-r="o" style="margin-top:10px"></div><div data-r="pic" style="margin-top:10px"></div>`;
+  const $=r=>g.stage.querySelector(`[data-r="${r}"]`); let cur=null;
+  function next(){ g.fresh(); g.msg(""); H.reset(); const e=pickA(S.RXN), all=e.r.concat(e.p); let i=Math.floor(Math.random()*all.length), j; do{ j=Math.floor(Math.random()*all.length); } while(j===i);
+    $("eq").innerHTML=S.eqHTML(e); $("ask").innerHTML=`What is the mole ratio of ${S.f(all[i])} to ${S.f(all[j])}?`;
+    const ans=`${e.c[i]} : ${e.c[j]}`, back=`${e.c[j]} : ${e.c[i]}`, opts=new Set([ans,back]); all.forEach((f,k)=>{ if(k!==i) opts.add(`${e.c[i]} : ${e.c[k]}`); }); opts.add(`1 : 1`); const L=A.shuffle([...opts].slice(0,4));
+    cur={e,i,j,ans}; $("pic").innerHTML="";
+    const showPic=()=>{ $("pic").innerHTML=`<div class="r5-pl">${all.map((f,k)=>`${k===e.r.length?`<span class="r5-ar">→</span>`:k?`<span class="r5-op">+</span>`:""}<div class="r5-pc" style="${k===i||k===j?"border:2.5px solid #F28C28;background:#fff8ee":"opacity:.55"}"><div class="r5-pn">${e.c[k]} ${R.pnames(f,e.c[k])}</div>${R.molBox(f,e.c[k],{w:R.ions(f)?150:120,h:90,max:1.3})}</div>`).join("")}</div>`; };
+    A.DRILL.choice(g,H,$("o"),{options:L.map(t=>({html:t,v:t,ok:t===ans})),
+      hint:v=> v===back&&back!==ans? `That ratio is backwards: ${S.f(all[i])} comes first.` : "Use the coefficients of the two substances named in the question.",
+      setup:`the coefficient of ${S.f(all[i])} comes first, then the coefficient of ${S.f(all[j])}`,
+      onRight:()=>{ if(H.win()) done++; g.paint(); showPic(); g.msg(`✔ The coefficients are ${e.c[i]} for ${S.f(all[i])} and ${e.c[j]} for ${S.f(all[j])}: ${ans}.`,"good"); H.done(); }}); }
+  host._rp={P:()=>cur,help:()=>H};
+  next(); };
+S.RatioPick._old=OLD; }
+
+/* ---------- Unit 8: vapor pressure curve questions (g-vapor) ---------- */
+if(G&&G.VPQuiz&&!G.VPQuiz._old){ const OLD=G.VPQuiz;
+G.VPQuiz=function(host,o={}){ const MODE=o.mode||"all"; const g=A.Game(host,{how: MODE==="boil"? "A liquid boils when its vapor pressure equals the pressure on its surface. Use the curves to find each boiling point. Read values to the nearest 5 °C." : MODE==="read"? "Read the vapor pressure curves to answer each question: read a vapor pressure, find a temperature, or compare intermolecular forces. Read values to the nearest 5 kPa or 5 °C." : "Read the vapor pressure curves to answer each question. Read values to the nearest 5 kPa or 5 °C."});
+  const H=A.HELP(g); g.button("Next",()=>next(),"ghost");
+  const near=(v,st)=>Math.round(v/st)*st, IMF="The lower a liquid’s curve, the stronger the attractions between its molecules.";
+  function make(){ const L=A.pick(G.LIQ), nm=L.name.toLowerCase(), kind=A.pick(MODE==="read"?["vp","vp","tvp","tvp","imf","hi","lo"]:MODE==="boil"?["bp","bp","nbp","first"]:["vp","vp","bp","nbp","imf","hi"]);
+    if(kind==="tvp"){ const P=A.pick(L.k==="ethanoic"?[10,20,30,40]:[20,30,40,60,80]); const b=near(G.bp(L.k,P),5); return {q:`At what temperature does ${nm} have a vapor pressure of ${P} kPa?`,c0:b+" °C",ch:[b,b+10,b-10,b+20].map(x=>x+" °C"),hint:"Start on the pressure axis and read across to the curve.",path:`start at ${P} kPa on the y-axis, go across to the ${nm} curve, then down to the temperature axis`,ex:`Start at ${P} kPa on the y-axis, go across to the ${nm} curve, then down to the temperature axis: about ${b} °C.`}; }
+    if(kind==="lo"){ const t=A.pick([30,50,70]); return {q:`At ${t} °C, which liquid has the lowest vapor pressure?`,c0:"ethanoic acid",ch:["propanone","ethanol","water","ethanoic acid"],hint:`Go up from ${t} °C and see which curve you reach first.`,path:`at ${t} °C, the lowest curve has the lowest vapor pressure`,ex:"Ethanoic acid’s curve is lowest at every temperature, because its molecules attract one another most strongly."}; }
+    if(kind==="first"){ const P=A.pick([50,75,101.3]); return {q:`The pressure on the surface of all four liquids is ${P} kPa. As they are heated, which liquid boils first?`,c0:"propanone",ch:["propanone","ethanol","water","ethanoic acid"],hint:"A liquid boils when its vapor pressure reaches the pressure on its surface.",path:`go across from ${P} kPa: the curve you reach at the lowest temperature boils first`,ex:`Propanone’s curve reaches ${P} kPa at the lowest temperature, so it boils first: it has the weakest intermolecular forces.`}; }
+    if(kind==="vp"){ const t=A.pick(L.k==="ethanoic"?[60,70,80,90,100,110]:L.k==="propanone"?[20,25,30,35,40,45,50,55]:[30,40,50,60,70,80]); const a=near(G.vp(L.k,t),5); return {q:`What is the vapor pressure of ${nm} at ${t} °C?`,c0:a+" kPa",ch:[a,a+15,Math.max(5,a-15),a+30].map(x=>x+" kPa"),hint:"Start on the temperature axis and read up to the curve.",path:`go up from ${t} °C to the ${nm} curve, then across to the pressure axis`,ex:`Go up from ${t} °C to the ${nm} curve, then across to the pressure axis: about ${a} kPa.`}; }
+    if(kind==="bp"){ const P=A.pick([50,75,125,150]); const b=near(G.bp(L.k,P),5); return {q:`What is the boiling point of ${nm} when the pressure on its surface is ${P} kPa?`,c0:b+" °C",ch:[b,b+10,b-10,b+20].map(x=>x+" °C"),hint:"A liquid boils when its vapor pressure equals the pressure on its surface.",path:`go across from ${P} kPa to the ${nm} curve, then down to the temperature axis`,ex:`A liquid boils when its vapor pressure equals the pressure on its surface. Go across from ${P} kPa to the curve, then down: about ${b} °C.`}; }
+    if(kind==="nbp"){ const b=near(G.bp(L.k,101.3),1); return {q:`What is the normal boiling point of ${nm}?`,c0:b+" °C",ch:[b,b+12,b-12,100===b?b+25:100].map(x=>x+" °C"),hint:"“Normal” boiling point means the boiling point at standard pressure.",path:`go across from 101.3 kPa (standard pressure) to the ${nm} curve, then down`,ex:`The normal boiling point is read at standard pressure, 101.3 kPa: about ${b} °C.`}; }
+    if(kind==="imf") return {q:"Which liquid has the strongest intermolecular forces?",c0:"ethanoic acid",ch:["ethanoic acid","water","ethanol","propanone"],hint:IMF,path:"find the curve with the lowest vapor pressure at any temperature",ex:"Ethanoic acid has the lowest vapor pressure at every temperature, so its molecules attract one another most strongly."};
+    const t=A.pick([30,40,50,60]); return {q:`At ${t} °C, which liquid has the highest vapor pressure?`,c0:"propanone",ch:["propanone","ethanol","water","ethanoic acid"],hint:`Go up from ${t} °C and see which curve is highest.`,path:`at ${t} °C, the highest curve has the highest vapor pressure`,ex:"Propanone’s curve is highest at every temperature: its intermolecular forces are the weakest of the four."}; }
+  let cur=null;
+  function next(){ g.fresh(); g.msg(""); H.reset(); cur=make(); const ch=A.shuffle([...new Set(cur.ch)]);
+    g.stage.innerHTML=`<div class="g8-vpq"><div class="t7-svg">${G.vpFig()}</div><div class="g8-side"><div class="qp"><div class="qp-t txt">${cur.q}</div></div><div class="g8-ch" data-r="ch"></div></div></div>`;
+    A.DRILL.choice(g,H,g.stage.querySelector('[data-r="ch"]'),{options:ch.map(c=>({html:c,v:c,ok:c===cur.c0})),hint:()=>cur.hint,setup:cur.path,
+      onRight:()=>{ H.win(); g.msg(`✔ ${cur.ex}`,"good"); H.done(); }}); }
+  host._vq={P:()=>cur,help:()=>H};
+  next(); };
+G.VPQuiz._old=OLD; }
+
+/* ---------- Unit 9: solubility curve questions ---------- */
+if(Z&&Z.CurveGame&&!Z.CurveGame._old){ const OLD=Z.CurveGame;
+Z.CurveGame=function(host){ let cur=null;
+  const g=A.Game(host,{how:"Use the solubility curves to answer each question. Choose an answer, or type a number when asked."}); const H=A.HELP(g); g.button("Next question",()=>next(),"ghost");
+  const K=Object.keys(Z.CURVES), solidK=K.filter(k=>!Z.CURVES[k].gas), r5=v=>Math.round(v), N=k=>Z.CURVES[k].n;
+  const gen=[
+   ()=>{ const k=A.pick(solidK.filter(q=>q!=="KI")), T0=A.pick([10,20,30,40,50,60].filter(t=>Z.curveAt(k,t)!=null&&Z.curveAt(k,t)<=150)), v=Z.curveAt(k,T0); return {k,T:T0,q:`A student stirs ${N(k)} into 100. g of water at ${T0} °C until no more will dissolve. How many grams of ${N(k)} dissolved?`,num:v,tol:3,unit:"g",hint:"A saturated solution is a point on the curve. Read the curve carefully: each small square is 5 g and 5 °C.",path:`go up from ${T0} °C to the ${N(k)} curve, then across to the grams axis`,why:`Go up from ${T0} °C to the ${N(k)} curve, then across: about ${r5(v)} g.`}; },
+   ()=>{ const k=A.pick(solidK.filter(q=>q!=="KI"&&q!=="NaCl")), T0=A.pick([20,30,40,50,60].filter(t=>Z.curveAt(k,t)!=null&&Z.curveAt(k,t)<140)), s=Z.curveAt(k,T0), kind=A.pick(["u","s","p"]), gg=kind==="u"?r5(s*.6):kind==="s"?r5(s):r5(s+12);
+     return {k,T:T0,pt:gg,q:`A student stirs ${gg} g of ${N(k)} into a beaker with 100. g of water at ${T0} °C. Which term describes the solution?`,ch:["unsaturated","saturated, with no solid present","saturated, with undissolved solid on the bottom"],ans:kind==="u"?0:kind==="s"?1:2,hint:"Compare the point (circled on the graph) with the curve: below, on, or above it?",path:`at ${T0} °C the curve is at about ${r5(s)} g; below the curve = unsaturated, on it = saturated, above it = saturated with extra solid`,why:`At ${T0} °C the curve is at about ${r5(s)} g. ${kind==="u"?"The point is below the curve: unsaturated.":kind==="s"?"The point is on the curve: saturated.":`The point is above the curve: only ${r5(s)} g dissolves and the rest settles to the bottom.`}`}; },
+   ()=>{ const k=A.pick(["KNO3","NH4Cl","KCl","KClO3","NaNO3"]), T1=A.pick([60,70,80].filter(t=>Z.curveAt(k,t)!=null&&Z.curveAt(k,t)<=150)), T2=A.pick([10,20,30]), a=Z.curveAt(k,T1), b=Z.curveAt(k,T2);
+     return {k,T:T1,T2,q:`To grow crystals, a student makes a saturated solution of ${N(k)} in 100. g of water at ${T1} °C. The solution is then cooled to ${T2} °C. How many grams of precipitate form?`,num:a-b,tol:4,unit:"g",hint:"Read how much dissolves at each temperature. The difference settles out.",path:`(grams dissolved at ${T1} °C) − (grams dissolved at ${T2} °C), both read from the ${N(k)} curve`,why:`At ${T1} °C the water holds about ${r5(a)} g; at ${T2} °C it holds about ${r5(b)} g. ${r5(a)} g − ${r5(b)} g = ${r5(a-b)} g settles out.`}; },
+   ()=>{ const T0=A.pick([10,20,30,40]), opts=A.shuffle(["KNO3","NH4Cl","KCl","NaCl","KClO3","NaNO3"]).slice(0,4), vals=opts.map(q=>Z.curveAt(q,T0)), best=vals.indexOf(Math.max(...vals));
+     return {T:T0,q:`Four beakers each hold 100. g of water at ${T0} °C. A student dissolves as much of one substance as possible in each beaker. Which substance is <b>most</b> soluble?`,ch:opts.map(q=>N(q)),ans:best,hint:`Go up from ${T0} °C and compare the curves of these four substances.`,path:`at ${T0} °C, the highest of these four curves is the most soluble`,why:`At ${T0} °C, the highest of these curves is ${N(opts[best])}.`}; },
+   ()=>{ const k=A.pick(["NH3","HCl","SO2"]); return {k,q:`According to the curves, what happens to the solubility of ${N(k)}(g) as the temperature increases?`,ch:["It increases.","It decreases.","It stays the same."],ans:1,hint:`Follow the ${N(k)} curve from left to right.`,path:`look at which way the ${N(k)} curve slopes as the temperature goes up`,why:`${N(k)} is a gas: its curve slopes down. Gases are less soluble at higher temperatures.`}; },
+   ()=>{ const k=A.pick(["KNO3","NH4Cl","KCl"]), T0=A.pick([30,40,50]), s=Z.curveAt(k,T0); return {k,T:T0,q:`A student has only <b>50. g</b> of water at ${T0} °C and wants to make a saturated solution of ${N(k)}. How many grams of ${N(k)} are needed?`,num:s/2,tol:2,unit:"g",hint:"The curves are for 100. g of water.",path:`read the ${N(k)} curve at ${T0} °C (grams per 100. g of water), then take half for 50. g of water`,why:`100. g of water holds about ${r5(s)} g at ${T0} °C, so 50. g of water holds half as much: about ${r5(s/2)} g.`}; }];
+  function next(){ g.fresh(); g.msg(""); H.reset(); cur=A.pick(gen)();
+    const graph=Z.curveGraph({W:520,H:400,sel:cur.k||null,extra:({X,Y})=>cur.pt!=null?`<circle cx="${X(cur.T)}" cy="${Y(cur.pt)}" r="6" fill="#fff" stroke="#1b2328" stroke-width="2.5"/>`:""}).svg;
+    g.stage.innerHTML=`<div class="t7-row t7-wr" style="align-items:flex-start"><div class="t7-svg" style="flex:1 1 380px">${graph}</div><div style="flex:1 1 300px"><div class="t7-prob">${cur.q}</div><div data-r="a"></div></div></div>`;
+    const box=g.stage.querySelector('[data-r="a"]'), right=()=>{ H.win(); g.msg("✔ "+cur.why,"good"); H.done(); };
+    if(cur.ch) A.DRILL.choice(g,H,box,{options:cur.ch.map((c,i)=>({html:`(${i+1}) ${c}`,v:i,ok:i===cur.ans})),hint:()=>cur.hint,setup:cur.path,onRight:right});
+    else A.DRILL.box(g,H,box,{unit:cur.unit,w:110,want:cur.num,judge:(raw,p)=>!!p&&Math.abs(p.v-cur.num)<=cur.tol,hint:()=>cur.hint,setup:cur.path,put:String(r5(cur.num)),onRight:right}); }
+  host._cg={cur:()=>cur,help:()=>H}; next(); };
+Z.CurveGame._old=OLD; }
+
+/* ---------- Unit 7: ΔH when an equation is reversed or multiplied (t-hess) ---------- */
+if(T&&T.DeltaHGame&&T.DHRX&&T.eqH&&!T.DeltaHGame._old){ const OLD=T.DeltaHGame;
+T.DeltaHGame=function(host){ let cur=null, mode="easy";
+  const g=A.Game(host,{how:"The first equation and its ΔH are given. The second equation was made from it. Decide what was done to the equation, then find its new ΔH."}); const H=A.HELP(g);
+  g.seg("Level",[["easy","Choose ΔH"],["med","Type ΔH"]],"easy",v=>{ mode=v; next(); }); g.button("New equation",()=>next(),"ghost");
+  const side=(L)=>T.eqH(L,[],0).split(" →")[0], fm=x=>`${x>0?"+":"−"}${Math.abs(+x.toFixed(2))} kJ`, fT=f=>f===.5?"½":f;
+  function next(){ g.fresh(); g.msg(""); H.reset(); const [R0,P0,dH]=T.DHRX[Math.floor(Math.random()*T.DHRX.length)];
+    const ops=[[true,1],[false,2],[true,2],[false,.5],[true,.5],[false,3]].filter(([rv,f])=> f!==.5 || R0.concat(P0).every(([c])=>c%2===0)||Math.random()<.5);
+    const [rev,f]=ops[Math.floor(Math.random()*ops.length)], s=x=>x.map(([c,fo,p])=>[c*f,fo,p]); const nR=rev?s(P0):s(R0), nP=rev?s(R0):s(P0), nH=(rev?-1:1)*f*dH;
+    cur={dH,nH,rev,f};
+    g.stage.innerHTML=`<div class="t7-dh"><div><small>Given</small><div class="t7-eqline">${T.eqH(R0,P0,dH)}</div></div><div><small>New equation</small><div class="t7-eqline">${side(nR)} → ${side(nP)} &nbsp; ΔH = <b>?</b></div></div></div>
+      <div class="da-step"><h4>Step 1: What was done?</h4><div class="controls"><button type="button" class="btn ghost t7-revt" data-r="dir" aria-pressed="false">⇄ Reversed</button>
+        <span class="ctl-label">Multiplied by</span><div class="seg" data-r="fac">${[.5,1,2,3].map(x=>`<button type="button" data-v="${x}" aria-pressed="false">${fT(x)}</button>`).join("")}</div><button class="btn sm" type="button" data-r="c1">Check</button></div></div>
+      <div class="da-step locked" data-r="s2"><h4>Step 2: The new ΔH</h4><div data-r="ans"></div></div>`;
+    const q=r=>g.stage.querySelector(`[data-r="${r}"]`);
+    A.$$('[data-r="fac"] button',g.stage).forEach(b=>b.addEventListener("click",()=>A.$$('[data-r="fac"] button',g.stage).forEach(x=>x.setAttribute("aria-pressed",String(x===b)))));
+    q("dir").addEventListener("click",()=>q("dir").setAttribute("aria-pressed",String(q("dir").getAttribute("aria-pressed")!=="true")));
+    const c1=()=>{ if(!q("s2").classList.contains("locked")) return; const d=q("dir"), fa=q("fac").querySelector('[aria-pressed="true"]');
+      if(!fa){ g.msg("Choose the factor the equation was multiplied by. Turn on Reversed if the equation was flipped.","warn"); return; }
+      const okD=(d.getAttribute("aria-pressed")==="true")===cur.rev, okF=+fa.dataset.v===cur.f; A.markBox(d,okD); A.markBox(fa,okF);
+      if(!okD||!okF){ g.lose(); H.miss("s1",!okD? "Compare the two sides: are the reactants of the given equation still on the left?" : "Compare the coefficients of one substance in both equations.",
+        {setup:"the given equation is reversed if its reactants are now on the right; the factor is a new coefficient divided by the old coefficient of the same substance",
+         fill:()=>{ d.setAttribute("aria-pressed",String(cur.rev)); A.$$('[data-r="fac"] button',g.stage).forEach(x=>x.setAttribute("aria-pressed",String(+x.dataset.v===cur.f))); c1(); }}); return; }
+      H.ok("s1"); g.msg(`✔ ${cur.rev?"Reversed":"Not reversed"}${cur.f!==1?`, multiplied by ${fT(cur.f)}`:""}. ${cur.rev?"Reversing an equation changes the sign of ΔH. ":""}${cur.f!==1?`Multiplying an equation multiplies ΔH by the same factor.`:""}`,"good");
+      A.$$('[data-r="dir"],[data-r="fac"] button,[data-r="c1"]',g.stage).forEach(x=>x.disabled=true); step2(); };
+    q("c1").addEventListener("click",c1); }
+  function step2(){ const box=g.stage.querySelector('[data-r="ans"]'); g.stage.querySelector('[data-r="s2"]').classList.remove("locked");
+    const done=()=>{ H.win(); g.msg(`✔ ΔH = ${cur.rev?"−(":""}${fm(cur.dH)}${cur.rev?")":""}${cur.f!==1?` × ${fT(cur.f)}`:""} = <b>${fm(cur.nH)}</b>. ${cur.nH<0?"Negative ΔH: exothermic.":"Positive ΔH: endothermic."}`,"good"); H.done(); };
+    const setup=`ΔH = ${cur.rev?"−(":""}${fm(cur.dH)}${cur.rev?")":""} × ${fT(cur.f)}`, hint="Apply both changes to ΔH: flip the sign if reversed, and multiply by the factor.";
+    if(mode==="easy"){ const opts=A.shuffle([...new Map([cur.nH,-cur.nH,cur.dH*(cur.rev?-1:1),cur.nH*(cur.f===1?2:1/cur.f)].concat([cur.dH]).map(x=>[+x.toFixed(2),x])).values()]).slice(0,4);
+      if(!opts.some(x=>Math.abs(x-cur.nH)<1e-6)) opts[0]=cur.nH;
+      A.DRILL.choice(g,H,box,{options:A.shuffle(opts).map(x=>({html:fm(x),v:x,ok:Math.abs(x-cur.nH)<1e-6})),hint:()=>hint,setup,onRight:done}); }
+    else A.DRILL.box(g,H,box,{pre:"ΔH =",unit:"kJ",label:"new delta H",want:cur.nH,o:{tol:.005},hint:()=>hint,setup,put:String(+cur.nH.toFixed(2)),empty:"Type a number, with a negative sign if ΔH is negative.",onRight:done}); }
+  host._dh={P:()=>cur,help:()=>H};
+  next(); };
+T.DeltaHGame._old=OLD; }
 })();
 
 /* ==== DEC9 END ==== */
