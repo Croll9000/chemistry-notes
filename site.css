@@ -3460,4 +3460,47 @@ main .lab .cell.sel,main .lab .cell.sel *{color:#1B2328!important}
 .anat-3{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px}.anat-3 svg{flex:0 1 246px;width:246px;max-width:100%;height:auto;margin:0}.anat-3>i{width:16px;height:16px;flex:0 0 16px;background:#1b2328;clip-path:polygon(0 38%,50% 38%,50% 8%,100% 50%,50% 92%,50% 62%,0 62%)}@media(max-width:820px){.anat-3{flex-direction:column}.anat-3 svg{flex-basis:auto}.anat-3>i{transform:rotate(90deg)}}
 .anat-w{overflow-x:auto}@media(max-width:620px){.anat-w svg{min-width:600px}.anat-w::before{content:"Swipe to see the whole diagram.";position:sticky;left:0;display:block;font-size:14px;color:#4c5a61}}
 
+/* ===== c9zw (Dec 25): Boiling Water in a Vacuum Chamber (g-vapor) ===== */
+.vac-pred{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;color:var(--ink)}
+.vac-ps{display:flex;flex-wrap:wrap;gap:10px 16px;margin:9px 0 8px}.vac-ps label{flex:1 1 320px;min-width:0}
+.vac-pred label,.vac-why label{display:flex;flex-direction:column;gap:5px;font-size:15px}
+.vac-pred textarea,.vac-why textarea{font:400 16px/1.4 var(--f-body);color:var(--ink);background:#fff;border:1.5px solid var(--teal);border-radius:9px;padding:8px 11px;width:100%;resize:vertical}.vac-pred textarea[readonly]{background:var(--row);border-color:var(--line)}
+.vac-pa{display:flex;flex-wrap:wrap;gap:8px;margin:7px 0 5px}.vac-pa [hidden],.vac-rev[hidden],.vac-sa[hidden]{display:none!important}.vac-rev{border-top:1px solid var(--line);margin-top:8px;padding-top:10px}.vac-sa{background:var(--row);border-radius:9px;padding:9px 13px;margin-top:7px}
+.vac-pm{font-size:14.5px;color:var(--body)}.vac-pm.good{color:var(--good);font-weight:600}.vac-pm.ask{color:var(--warn);font-weight:600}
+.vac-read{display:flex;flex-wrap:wrap;gap:8px}
+.vac-read>div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 12px;display:flex;flex-direction:column;min-width:132px;color:var(--ink)}
+.vac-read>div[hidden],.vac-inv[hidden]{display:none!important}.vac-read small{font-size:13px;font-weight:600;color:#5f6b72}.vac-read>div>b{font-size:19px;font-variant-numeric:tabular-nums}
+.vac-read .vac-now{flex:1 1 270px;background:var(--row)}.vac-read .vac-now b{font-size:16px}.vac-read .vac-now span{font-size:14.5px;line-height:1.35}
+.vac-two{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch}
+.vac-sc,.vac-pv{min-width:0;border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}
+.vac-sc{flex:560 1 330px}.vac-pv{flex:400 1 260px}
+.vac-sc svg,.vac-pv canvas,.vac-gr svg{display:block;width:100%;height:auto}
+.vac-key{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:14px;color:var(--ink)}.vac-key>span{display:inline-flex;align-items:center;gap:6px}.vac-key em{flex:1 1 100%;font-size:13.5px;color:#5f6b72;font-style:normal}
+.vac-low{align-items:flex-start}.vac-gr{flex:1 1 400px;min-width:0;border:1px solid var(--line);border-radius:10px;background:#fff}.vac-gr>div{padding:8px 10px}
+.vac-side{flex:1 1 330px;min-width:0;display:flex;flex-direction:column;gap:12px}.vac-side .vac-inv{max-width:none}.vac-inv .btn{align-self:flex-start;margin-top:4px}
+table.nt.vac-tbl{font-size:15px;width:100%;min-width:0}table.nt.vac-tbl th{font-size:13.5px;line-height:1.3;padding:7px 8px}.vac-tbl small{display:block;font-size:12.5px;color:#5f6b72}
+.vac-key b{font-weight:500}.vac-sc h4,.vac-pv h4,.vac-gr h4{font-size:14.5px;text-align:center;color:var(--teal-ink);padding:8px 10px 6px;border-bottom:1px solid var(--line)}
+.vac-hit{cursor:pointer;outline:none}.vac-hit:hover [data-v="vh"] rect,.vac-hit:hover>rect:nth-of-type(2){filter:brightness(1.12)}.vac-hit:focus-visible>rect:first-child{stroke:#1f8fa8;stroke-width:3}.vac-hit.off{cursor:not-allowed}.vac-hit.off [data-v="lamp"]{opacity:.6}
+.vac-hit.next [data-v="lamp"]{animation:vacp 1.5s ease-in-out infinite}@keyframes vacp{50%{fill:#ffd43b}}
+.vac-why{display:flex;flex-wrap:wrap;gap:14px}.vac-why:empty{display:none}.vac-why>div{flex:1 1 340px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 16px;color:var(--ink);font-size:15.5px}.vac-why p{margin-top:4px}
+@media(max-width:560px){.vac-read>div{min-width:0;flex:1 1 130px}}
+
+.vac-en{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;color:var(--ink);display:flex;flex-direction:column;gap:10px;font-size:15.5px}.vac-en>h4{font-size:17px;color:var(--teal-ink)}
+.vac-gr.vac-e1,.vac-gr.vac-e2{padding:0;overflow:hidden}.vac-e1{flex:460 1 300px}.vac-e2{flex:330 1 250px}
+.vac-steps{margin:0;padding-left:26px;display:flex;flex-direction:column;gap:5px}.vac-steps li{padding:5px 10px;border-radius:8px}.vac-steps li.on{background:#fff3d6;font-weight:600}
+.vac-cmp{display:flex;flex-direction:column;gap:3px;background:var(--row);border-radius:9px;padding:9px 13px}.vac-cmp[hidden]{display:none!important}
+.vac-en .vac-nt{font-size:13.5px;color:#5f6b72}
+/* ===== c9zx (Dec 25): Follow the Heat ===== */
+.fh-two{align-items:flex-start}.vac-gr.fh-card{flex:1 1 330px}.vac-gr.fh-card>svg{padding:0}.fh-card>svg+svg{border-top:1px solid var(--line)}
+/* ===== c9zx (Dec 25): Pulling Molecules Apart ===== */
+.pl-st>svg{display:block;width:100%;height:auto}.pl-mv{cursor:grab;touch-action:none;outline:none}.pl-mv:active{cursor:grabbing}.pl-mv:focus-visible>g>circle{stroke-width:4.5}.vac-gr.pl-st{padding:0;flex:none;width:100%}.vac-gr>svg{display:block;width:100%;height:auto}
+.vac-gr>div>svg[aria-label^="Graph"]{max-width:640px;margin:0 auto}
+/* ===== c9zx (Dec 25): Carbon Dioxide in Deep Water ===== */
+.vac-sc.lk-pv{flex:420 1 270px}
+.sk-pick{max-width:220px;align-self:flex-start}
+/* ===== c9zx (Dec 25): Greenhouse Gases and Infrared Radiation ===== */
+.gr-hit{cursor:pointer;outline:none}.gr-hit:hover>g>rect{filter:brightness(1.05)}.gr-hit:focus-visible>g>rect{stroke:#0e5f72;stroke-width:4.5}tr.gr-now td:first-child{font-weight:800}
+@media(max-width:560px){table.nt.vac-tbl{font-size:13.5px}table.nt.vac-tbl th{font-size:12px;padding:5px 4px}table.nt.vac-tbl td{padding:6px 4px}}
+.vac-sc.oc-g{flex:420 1 270px}.oc-g>div{padding:8px 6px}
+
 /* ==== DEC9 END ==== */

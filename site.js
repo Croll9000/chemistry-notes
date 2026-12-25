@@ -33103,4 +33103,446 @@ const old=A.U3&&A.U3.addSources; if(old) A.U3.addSources=slug=>{ const L={"k-ana
   const wrap=document.querySelector(".wrap"); if(!wrap||wrap.querySelector(".sources")) return; const box=A.h("section",{class:"sources"}); box.innerHTML=`<h3>Data Sources</h3><ol>${L.map(x=>`<li>${x}</li>`).join("")}</ol>`; const lc=wrap.querySelector(".part.lc"); lc?wrap.insertBefore(box,lc):wrap.appendChild(box); };
 })();
 
+/* c9zv_simkit.js (Dec 25): shared base for the new particle simulations (c9zw_vacuum, c9zx_heat and later). Load before them.
+   A.SIMK: colors, small drawing helpers (molecules, energy squares, clickable parts), collisions without overlap, and a reader for typed predictions.
+   A.SIMQ: the prediction box (submit, compare with the evidence, revise) and the written explanation box.
+   The site has no graders, so students compare written answers with a sample answer. Original code. */
+(function(){
+"use strict";
+const A=window.AS; if(!A||!A.U7) return;
+const T=A.U7, K=A.SIMK={};
+Object.assign(K,{INK:"#1b2328",GRAY:"#5f6b72",RED:"#E00000",BLUE:"#0070C0",KE:"#f08c00",TEAL:"#1f8fa8",EL:{H:"#2E75D6",O:"#E00000",N:"#7030A0",C:"#00B050",Cl:"#F28C28",Ca:"#c2255c"}});
+const {INK,EL}=K; const clamp=K.clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), f1=K.f1=v=>(+v).toFixed(1);
+K.n0=v=>String(Math.round(v)).replace(/^-0$/,"0").replace(/^-/,"−");
+K.tx=(x,y,t,o={})=>T.t(x,y,t,Object.assign({fs:14.5,w:700,c:INK},o));
+K.ease=k=>k*k*(3-2*k);
+/* one square of energy; on=false draws only its outline */
+K.sq=(x,y,on,z=16)=>`<rect x="${f1(x+.8)}" y="${f1(y+.8)}" width="${z-1.6}" height="${z-1.6}" rx="2.5" fill="${on?K.KE:"#fff"}" stroke="${on?"#b35f00":"#c9bba4"}" stroke-width="1.3"${on?"":' stroke-dasharray="2.6 2"'}/>`;
+/* atoms and molecules as SVG text. A molecule is {atoms:[[element,x,y,r]], bonds:[[i,j,order]]} around its center, before it is turned by a (radians) and scaled by s */
+K.atom=(x,y,r,el)=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${EL[el]}" stroke="${INK}"/><text x="${f1(x)}" y="${f1(y+r*.37)}" font-size="${f1(r*(el.length>1?.95:1.08))}" font-weight="800" fill="#fff" text-anchor="middle" font-family="Inter,Arial">${el}</text>`;
+K.draw=(m,x,y,a=0,s=1)=>{ const c=Math.cos(a), n=Math.sin(a), P=m.atoms.map(q=>[x+(q[1]*c-q[2]*n)*s,y+(q[1]*n+q[2]*c)*s,q[3]*s,q[0]]); let h="";
+  m.bonds.forEach(([i,j,o])=>{ const p=P[i], q=P[j], d=Math.hypot(q[0]-p[0],q[1]-p[1])||1, ux=-(q[1]-p[1])/d, uy=(q[0]-p[0])/d; for(let k=0;k<o;k++){ const w=(k-(o-1)/2)*5*s; h+=`<line x1="${f1(p[0]+ux*w)}" y1="${f1(p[1]+uy*w)}" x2="${f1(q[0]+ux*w)}" y2="${f1(q[1]+uy*w)}" stroke="${INK}" stroke-width="${f1(2.4*s)}"/>`; } });
+  return h+P.map((p,i)=>[p,i]).sort((u,v)=>u[0][2]-v[0][2]).map(([p])=>K.atom(p[0],p[1],p[2],p[3])).join(""); };
+const S=Math.sin(.91)*17.5, C=Math.cos(.91)*17.5, H=8, O=12.5;
+K.MOL={ H2O:{atoms:[["O",0,0,O],["H",S,C,H],["H",-S,C,H]],bonds:[[0,1,1],[0,2,1]]}, CO2:{atoms:[["C",0,0,12],["O",-25,0,O],["O",25,0,O]],bonds:[[0,1,2],[0,2,2]]}, N2:{atoms:[["N",-13,0,12],["N",13,0,12]],bonds:[[0,1,3]]}, O2:{atoms:[["O",-13,0,O],["O",13,0,O]],bonds:[[0,1,2]]} };
+K.water=(x,y,a,s=1)=>K.draw(K.MOL.H2O,x,y,-a,s);
+/* keep particles at least D apart. L: [{x,y,vx,vy,free}]; a particle with free=false does not move */
+K.apart=(L,D,n=4)=>{ for(let r=0;r<n;r++) for(let i=0;i<L.length;i++) for(let j=i+1;j<L.length;j++){ const a=L[i], b=L[j], fa=a.free!==false, fb=b.free!==false; if(!fa&&!fb) continue; const min=typeof D==="function"?D(a,b):D, dx=b.x-a.x, dy=b.y-a.y, d=Math.hypot(dx,dy)||1; if(d<min){ const ux=dx/d, uy=dy/d, o=min-d, ka=fa?(fb?.5:1):0, kb=fb?1-ka:0; a.x-=ux*o*ka; a.y-=uy*o*ka; b.x+=ux*o*kb; b.y+=uy*o*kb; const p=(a.vx-b.vx)*ux+(a.vy-b.vy)*uy; if(p>0){ if(fa){ a.vx-=p*ux; a.vy-=p*uy; } if(fb){ b.vx+=p*ux; b.vy+=p*uy; } } } } };
+/* the equipment bank's thermometer with its tube centered on cx: {svg, y(v)}. y(v) is the height of the liquid at value v, for "start" and "now" marks */
+K.therm=(cx,top,h,tw,min,max,v)=>{ const E=A.LABEQ, t=E.thermometer({level:"icon",h,tw,min,max,value:v}); return {svg:E.at(t,cx-t.read.x,top),y:u=>top+t.yAt(clamp(u,min,max))}; };
+/* a part of a picture that works as a button, by mouse, touch or keyboard */
+/* K.face(g,html,[x,y,w,h]): redraws a clickable or draggable group. The drawing never takes the pointer. One clear rectangle does, and it is
+   never replaced, so a slow press and release both land on the same element (replacing it between the two loses the click). */
+K.face=(g,html,b)=>{ if(!g._f){ g.innerHTML='<g pointer-events="none"></g><rect class="k-hit" fill="#fff" fill-opacity="0" pointer-events="all"/>'; g._f=g.firstChild; g._r=g.lastChild; }
+  if(g._h!==html){ g._h=html; g._f.innerHTML=html; }
+  ["x","y","width","height"].forEach((n,i)=>g._r.setAttribute(n,b[i])); };
+K.tap=(e,f)=>{ e.addEventListener("click",f); e.addEventListener("keydown",v=>{ if(v.key==="Enter"||v.key===" "){ v.preventDefault(); f(v); } }); };
+/* a row of buttons where one is chosen; f(value) */
+K.seg=(host,f)=>host.addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; host.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false")); f(b.dataset.s); });
+
+/* ---------- typed predictions ----------
+   Reads which way a prediction points. It never judges whether the prediction is right, and it holds no answers.
+   K.readPrediction("boil"|"temp", text) gives {ok, pos, msg, note}. pos: boil = yes, no; temp = up, down, same; mixed = different at different times. */
+const REASON=/\b(air|pressure|heat|hot|warm|cold|cool|temperature|temp|energy|molecules?|particles?|pump\w*|vacuum|gas|vapou?r|liquid|push\w*|boil\w*|degrees?|100|space|room|evaporat\w*|forces?|attract\w*|burner|stove|fire|flame|water|collisions?|collid\w*|jar|sealed|bubbl\w*|freez\w*|oxygen|nitrogen|atoms?|kinetic|it|nothing|same)\b/;
+function clean(t){ return " "+String(t).toLowerCase().replace(/[’‘]/g,"'").replace(/won'?t\b/g,"will not").replace(/\bcan'?t\b|\bcannot\b/g,"can not").replace(/n't\b/g," not").replace(/\b(doesnt|isnt|wouldnt|didnt|dont)\b/g,"not").replace(/\b(boyl|biol|boli|boill|bol)(s|ing|ed)?\b/g,"boil$2").replace(/\btemp(e|a|r)+ture\b|\btemps?\b|\btemperture\b|\btempature\b/g,"temperature").replace(/\b(incr\w*s\w*|increas\w*|inscrease\w*)\b/g,"increase").replace(/\b(decr\w*s\w*|decreas\w*|descrease\w*|dicrease\w*)\b/g,"decrease").replace(/\s+/g," ").trim()+" "; }
+const ORDER=/\b(then|at first|first|until|eventually|later|afterwards?|after|before|at the end|once)\b/;
+/* the claim is what comes before the reason, or after it when the sentence starts with the reason */
+function split(t){ const m=t.match(/^(.*?)\b(because|since|cause|cuz|bc|due to|as the|as there|so that)\b(.*)$/); if(!m) return [t,null]; if(m[1].trim().length>1) return [m[1],m[3]]; const c=m[3].match(/^(.*?)(?:,| so | then )(.*)$/); return c?[c[2],c[1]]:[m[3],null]; }
+K.readPrediction=function(kind,text,base=20){ const raw=String(text||"").trim(), t=clean(raw), no=msg=>({ok:false,pos:null,msg});
+  const ask=kind==="boil"?"Say whether the water will boil or will not boil.":"Say whether the temperature of the water will increase, decrease or stay the same.";
+  if(!raw) return no("Type a prediction here. "+ask);
+  if(/^\W*(i )?(do not know|not know|idk|dk|dunno|no idea|not sure|have no idea|no clue|nothing|\?+|n\/?a|i guess|whatever)\W*(what will happen)?\W*$/.test(t)) return no("A prediction can be wrong, so make your best guess. "+ask);
+  if(/\?\s*$/.test(raw)||/^ (will|does|do|what|why|how|is|can|would) /.test(t)) return no("Write your prediction as a statement. "+ask);
+  if(/\b(million|billion|trillion|thousands?|infinit\w*|explod\w*|explosion|magic\w*|aliens?|lava|gold)\b/.test(t)) return no("Predict something that could really happen to the water. "+ask);
+  const [claim,why]=split(t); let r=read(kind,claim,base); if(!r.pos&&!r.msg&&why!=null) r=read(kind,t,base);
+  if(r.msg) return no(r.msg); if(!r.pos) return no(ask);
+  if(why!=null&&!REASON.test(why)) return no("Connect your reason to something in the simulation, such as the pressure, the heat or the energy of the water.");
+  const reason=why!=null||/\bso\b|\bmeans\b|\bif\b|\bwhen\b|\bwithout\b|\bno (heat|air|pressure)\b/.test(t);
+  return {ok:true,pos:r.pos,msg:"",note:reason?"":"You can also add a reason."}; };
+K.readParts={clean,split,REASON};
+function read(kind,t,base){
+  if(kind==="boil"){ /* set aside facts about boiling, such as "water boils at 100", so that only the prediction is read */
+    let u=t.replace(/\b(water )?(only |usually |normally )?(boils|boiling)( only)? (at|when|above)( it is| it reaches| it gets to)? ?(about )?\d+( ?°? ?[cf]\b| degrees( celsius| fahrenheit)?)?/g," ").replace(/\b(boiling (point|temperature)|hot enough to boil|heat to boil|(need|needs|has|have|must|be|reach|get) [^.,;]{0,24}\bto (be able to )?boil)\b/g,m=>/^(be|get)/.test(m)?" notboil ":" ");
+    const enough=/\b(not|never)\b[^.,;]{0,20}(notboil|(hot|warm) enough)/.test(t.replace(/hot enough to boil/g,"hot enough")); u=u.replace(/notboil/g," ");
+    let neg=/\b(not|never|no|nothing|without|stop)\b( \w+){0,3} (boil\w*|bubbl\w*)|\b(stays?|remains?|still be|be|staying|keep) (as )?(a )?(liquid|the same|still|calm)\b|\bnothing (will )?(happen\w*|chang\w*)|\bnot (do anything|change|happen)|\bnot\b *$|^ (no|nope|nah)\b|(\bso|,) no\W*$/.test(u)||enough;
+    const v=u.replace(/\b(not|never|no|nothing|without|stop)\b( (?!but|then|and)\w+){0,3} (boil\w*|bubbl\w*)/g," "), pos=/\b(boil\w*|bubbl\w*|evaporat\w*|vapori[sz]\w*)\b|\b(turns?|becomes?|changes?)( in)?to (a )?(gas|vapou?r|steam)\b|^ (yes|yeah|yep|yea)\b/.test(v)||/^ it (will|does)\W*$/.test(u);
+    if(/\bboil\w* or not\b|\bmaybe\b.*\bmaybe\b|\bmight or might not\b/.test(t)) return {msg:"Choose one. Say whether the water will boil or will not boil."};
+    if(pos&&neg) return ORDER.test(t)?{pos:"mixed"}:{msg:"This says two different things. Say whether the water will boil or will not boil."};
+    return {pos:pos?"yes":neg?"no":null}; }
+  let u=t.replace(/\bat the same time\b/g," ").replace(/\b(low|lower|less|lowered|high|higher|more|decrease|increase|dropping|falling|reduced)( in| of| the| air| amount)* pressure\b/g," ").replace(/\bpressure( in the (jar|chamber))?( will| is| gets| goes| would)? (be )?(decrease|increase|drops?|falls?|lower|higher|low|high|down|up|less|more)\b/g," ").replace(/\bintermolecular\b/g," ");
+  const nums=[...u.matchAll(/(-|negative )?(\d+(?:\.\d+)?) ?(?:°|degrees?|deg)? ?(f\b|fahrenheit)?/g)].map(m=>{ let v=+m[2]*(m[1]?-1:1); return m[3]?(v-32)*5/9:v; });
+  if(/\bby \d/.test(u)?nums.some(v=>v>120):nums.some(v=>v>120||v<-60)) return {msg:"The water could not reach that temperature. Predict a value that is reasonable."};
+  let same=/\b(same|constant|unchanged|steady|no change|still (20|0))\b|\b(not|never|nothing)\b( \w+){0,2} (change|chang\w*|affect\w*|happen\w*)|\b(stays?|remains?|staying)( at| around| about)? ?(20|0|zero|room temperature|the same)|\b(not|neither)\b( \w+)? increase (or|nor|and) decrease|\b(not|neither)\b( \w+)? decrease (or|nor|and) increase/.test(u);
+  let v=u.replace(/\b(not|never|neither|without|no)\b( \w+){0,3}( (or|nor) \w+)?/g," "), up=/\b(increase|rises?|rising|rose|goes? up|going up|gets? up|up|warm\w*|hot|hotter|higher|heats? up|heating up|heats|climbs?|more)\b/.test(v), dn=/\b(decrease|drops?|dropping|falls?|falling|goes? down|going down|down|cools?|cooler|cooling|cold|colder|lower|lowers|freez\w*|froze\w*|ice|less|chill\w*)\b/.test(v);
+  if(same&&!ORDER.test(t)&&!(up&&dn)&&!/\bbut\b/.test(t)){ if(!up&&!dn) return {pos:"same"}; }
+  if(!up&&!dn&&!same&&nums.length&&!/\bnot\b/.test(u)){ const n=nums[nums.length-1]; if(/\bby \d/.test(u)) return {pos:null}; return {pos:Math.abs(n-base)<.6?"same":n>base?"up":"down"}; }
+  const k=(up?1:0)+(dn?1:0)+(same?1:0); if(k>1) return ORDER.test(t)||/\bbut\b/.test(t)?{pos:"mixed"}:{msg:"This says two different things. Say whether the temperature will increase, decrease or stay the same."};
+  return {pos:up?"up":dn?"down":same?"same":null}; }
+
+/* ---------------- typed predictions, comparison with the evidence, revision ----------------
+   cfg = {intro, go, items:[{q, read(text)->{ok,pos,msg,note}, yes:[positions the data support], saw}], start(), revise:{q, check(text)->message or null}} */
+const Q=A.SIMQ={};
+Q.predict=function(host,cfg){ let done=false, ran=false, said=false, tries=0, res=[];
+  host.innerHTML=`<div class="vac-pred"><b>${cfg.intro}</b><div class="vac-ps">${cfg.items.map((it,i)=>`<label><span>${it.q}</span><textarea rows="2" data-p="t${i}" maxlength="400"></textarea><span class="vac-pm" data-p="m${i}"></span></label>`).join("")}</div>
+   <div class="vac-pa"><button class="btn sm" type="button" data-p="go">Submit prediction</button><button class="btn ghost sm" type="button" data-p="sk" hidden>Skip the prediction</button></div><div class="vac-pm" data-p="m" aria-live="polite">${cfg.wait} It does not have to be correct.</div>
+   <div class="vac-rev" data-p="rv" hidden><label><span>${cfg.revise.q}</span><textarea rows="2" data-p="rt" maxlength="500"></textarea></label><div class="vac-pa"><button class="btn sm" type="button" data-p="rg">Check</button></div><div class="vac-pm" data-p="rm" aria-live="polite"></div></div></div>`;
+  const $=k=>host.querySelector(`[data-p="${k}"]`), say=(k,c,t)=>{ const e=$(k); e.className="vac-pm"+(c?" "+c:""); e.textContent=t; };
+  function submit(skip){ res=cfg.items.map((it,i)=>it.read($("t"+i).value)); const all=res.every(r=>r.ok);
+    if(!skip&&!all){ tries++; res.forEach((r,i)=>say("m"+i,r.ok?"":"ask",r.ok?r.note||"":r.msg)); say("m","",""); $("sk").hidden=tries<2; return; }
+    done=true; res.forEach((r,i)=>say("m"+i,"",r.ok?r.note||"":"")); $("sk").hidden=true; $("go").hidden=true; say("m","good",cfg.go); cfg.start(); }
+  cfg.items.forEach((it,i)=>$("t"+i).addEventListener("input",()=>{ if(done&&!ran){ done=false; $("go").hidden=false; say("m","","Submit your prediction again."); cfg.start(); } }));
+  $("go").addEventListener("click",()=>submit(false)); $("sk").addEventListener("click",()=>submit(true));
+  $("rg").addEventListener("click",()=>{ const x=$("rt").value; if(!x.trim()) return say("rm","ask","Type your revised prediction here."); const m=cfg.revise.check(x); say("rm",m?"ask":"good",m||"Your data support this."); });
+  return { get ready(){ return done; }, first(){ if(!done) say("m","ask","Submit a prediction first."); },
+    lock(){ if(ran) return; ran=true; cfg.items.forEach((it,i)=>$("t"+i).readOnly=true); },
+    evidence(){ if(!done||said) return; said=true; let right=true; res.forEach((r,i)=>{ const it=cfg.items[i], ok=it.yes.includes(r.pos), open=r.pos==null||r.pos==="mixed"; if(!ok) right=false; say("m"+i,ok?"good":open?"":"ask",it.saw+(ok?" This matches your prediction.":open?" Compare this with what you wrote.":" This does not match your prediction.")); }); say("m","",right?"Your data support both predictions.":""); $("rv").hidden=right; } }; };
+/* the written explanation. Q.graders[id] = function(text) -> {v:"ok"|"no"|"ask", msg}; none is set on the site, so students compare with a sample answer */
+Q.graders={};
+Q.explain=function(host,o){ const g=Q.graders[o.id];
+  host.innerHTML=`<label><span>${o.q}</span><textarea rows="4" data-x="t" maxlength="900"></textarea></label><div class="vac-pa"><button class="btn sm" type="button" data-x="go">${g?"Check my explanation":"Compare with a sample answer"}</button><button class="btn ghost sm" type="button" data-x="sh" hidden>Show a sample answer</button></div><div class="vac-pm" data-x="m" aria-live="polite"></div><div class="vac-sa" data-x="s" hidden><b>Sample answer</b><p>${o.sample}</p></div>`;
+  const $=k=>host.querySelector(`[data-x="${k}"]`), say=(c,t)=>{ $("m").className="vac-pm"+(c?" "+c:""); $("m").textContent=t; }, open=()=>{ $("s").hidden=false; $("sh").hidden=true; if(o.done) o.done(); };
+  $("sh").addEventListener("click",open);
+  $("go").addEventListener("click",()=>{ const x=$("t").value.trim(); if(x.split(/\s+/).length<4) return say("ask","Write your own explanation first."); const r=g?g(x):null;
+    if(!r){ say("","Compare your explanation with the sample answer. Add anything that is missing."); return open(); }
+    if(r.v==="ok"){ say("good",o.good); return open(); } if(r.v==="ask"){ say("","This answer could not be checked. Compare it with the sample answer."); return open(); }
+    say("ask",r.msg||"Read the question again and add to your explanation."); if($("s").hidden) $("sh").hidden=false; }); };
+
+/* the questions under a simulation: A.QSet, plus a checker for the written ones. A written item with gid is checked by Q.graders[gid](array of answers) -> {v, msg, parts:[{v,msg}]}.
+   Q.graders[gid].opts[k], when set, turns box k into a choice. With no grader (the site), students compare with the model answer as they do now. */
+Q.qset=function(host,items,opts){ const api=A.QSet(host,items,opts); const qs=[...api.box.children].filter(e=>e.classList.contains("q"));
+  items.forEach((it,i)=>{ const g=it.type==="cr"&&it.gid&&Q.graders[it.gid], q=qs[i]; if(!g||!q) return; const old=[...q.querySelectorAll("button.btn")].find(b=>/model answer/i.test(b.textContent)), model=q.querySelector(".model"); if(!old||!model) return;
+    const get=[...q.querySelectorAll("textarea")].map((ta,k)=>{ const O=g.opts&&g.opts[k]; if(!O) return ()=>ta.value.trim(); const sl=document.createElement("select"); sl.id=ta.id; sl.className="inp sk-pick"; sl.innerHTML=`<option value="">Choose</option>`+O.map((t,j)=>`<option value="${j}">${t}</option>`).join(""); ta.replaceWith(sl); return ()=>sl.value; });
+    const btn=A.h("button",{class:"btn sm",type:"button",style:"align-self:flex-start"},"Check my answer"), fb=A.h("div",{class:"fb",role:"status"}); fb.hidden=true; let tries=0; old.style.display="none"; old.after(btn); btn.after(fb); fb.after(model);
+    btn.addEventListener("click",()=>{ const x=get.map(f=>f()); fb.hidden=false; if(x.some(v=>!v)){ fb.className="fb info"; fb.textContent=x.length>1?"Fill in every part first.":"Write your answer first."; return; }
+      const r=g(x); tries++; q.classList.toggle("ok",r.v==="ok"); q.classList.toggle("no",r.v==="no");
+      if(r.v==="ok"){ fb.className="fb good"; fb.textContent="✔ Your answer includes what a full-credit answer needs. Compare it with the model answer below."; model.hidden=false; }
+      else if(r.v==="ask"){ fb.className="fb info"; fb.textContent="This answer could not be checked. Compare it with the model answer below."; model.hidden=false; }
+      else { fb.className="fb bad"; fb.textContent="✘ Not yet. "+(r.msg||"Read the question again and add to your answer.")+(tries>1?" You can also compare your answer with the model answer below.":""); if(tries>1) model.hidden=false; } }); });
+  return api; };
+
+})();
+
+/* c9zw_vacuum.js (Dec 25): A.VAC, "Boiling Water in a Vacuum Chamber" (g-vapor, Part 3).
+   Students set a starting temperature, pump the air out of a bell jar and record the pressure at which the water starts to boil.
+   After three temperatures they can lay the vapor pressure curve over their own points.
+
+   Model (A.VAC.Model, no drawing code, so it can be tested by itself):
+     - vapor pressure of water: G.vp (the site's Antoine equation), so this sim and the page's graphs give the same numbers
+     - pumping removes air by first-order decay; the time scale is shortened, the pressures and temperatures are not
+     - the water boils when its vapor pressure is at least the total pressure in the chamber
+     - while it boils nothing heats it, so its temperature falls and the chamber pressure follows the vapor pressure curve down
+     - at 0 °C the water freezes while it boils (the triple point, 0.6 kPa)
+     - the small amount of heat that enters from the room is left out
+   Original code and drawings. Beaker, gauge and thermometer come from the equipment bank (A.LABEQ). */
+(function(){
+"use strict";
+const A=window.AS; if(!A||!A.U8||!A.U7||!A.LABEQ||!A.SIMK) return;
+const V=A.VAC={}, G=A.U8, T=A.U7, EQ=A.LABEQ;
+const INK="#1b2328", GRAY="#5f6b72", RED="#E00000", BLUE="#0070C0", ATM=101.3;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), f1=v=>(+v).toFixed(1);
+V.vp=t=>G.vp("water",Math.max(0,t));
+
+/* ---------------- the model ---------------- */
+V.Model=function(T0=20){ const m={T:T0,Pa:ATM,Pv:0,pump:false,vent:false,boil:0,ice:0,onset:null};
+  m.P=()=>m.Pa+m.Pv;
+  m.reset=t=>{ m.T=t; m.Pa=ATM; m.Pv=0; m.pump=false; m.vent=false; m.boil=0; m.ice=0; m.onset=null; };
+  /* returns "onset" on the step where boiling begins */
+  m.step=dt=>{ const pv=V.vp(m.T), was=m.boil>0; let ev=null;
+    if(m.vent){ m.Pa+=(ATM+.6-m.P())*dt/1.1; if(m.P()>=ATM){ m.Pa=ATM-m.Pv; m.vent=false; } }
+    if(m.pump){ m.Pa*=Math.exp(-dt/2.6); if(!was&&m.ice<1) m.Pv*=Math.exp(-dt/2.6); }
+    const frozen=m.ice>=1;
+    if(!was&&!frozen&&m.P()<=pv&&m.pump){ m.onset={T:m.T,P:pv}; m.boil=.05; ev="onset"; }
+    if(m.boil>0){
+      if(frozen||m.P()>=pv*1.02) m.boil=Math.max(0,m.boil-dt/.35);
+      else if(m.pump) m.boil=Math.min(1,m.boil+dt/.8);
+      else m.boil=Math.max(0,m.boil-dt/1.4);
+      if(m.pump&&!frozen){ const r=1.6*Math.pow(pv/2.33,.3)*m.boil;
+        if(m.T>0) m.T=Math.max(0,m.T-r*dt); else m.ice=Math.min(1,m.ice+dt*m.boil/13); } }
+    /* vapor from the water refills what the pump takes away; it can never pass the vapor pressure */
+    const room=V.vp(m.T)-m.Pa;
+    if((m.boil>0||m.pump||m.P()<pv)&&!m.vent&&room>0&&(was||ev||m.onset)) m.Pv+=(room*(m.pump?.985:1)-m.Pv)*Math.min(1,dt/(m.pump&&m.boil>0?.1:.5));
+    m.Pv=clamp(m.Pv,0,V.vp(m.T));
+    return ev; };
+  return m; };
+
+/* ---------------- the chamber (SVG, bank equipment) ---------------- */
+const SW=560, SH=392, JX0=34, JX1=286, JT=26, PLY=304, BKX=66, BKW=132;
+const jar=`M${JX0+10} ${PLY}V150C${JX0+10} 78 ${(JX0+JX1)/2-62} ${JT+16} ${(JX0+JX1)/2} ${JT+16}C${(JX0+JX1)/2+62} ${JT+16} ${JX1-10} 78 ${JX1-10} 150V${PLY}Z`;
+const IN="#3b332e";
+/* the space inside the beaker glass, from height a to height b */
+const inside=(a,b)=>`M${BKX+10.4} ${a}V${b-12}Q${BKX+10.4} ${b} ${BKX+22.4} ${b}H${BKX+BKW-20.4}Q${BKX+BKW-8.4} ${b} ${BKX+BKW-8.4} ${b-12}V${a}Z`;
+function sceneSVG(){ const cx=(JX0+JX1)/2, st=`stroke="${IN}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"`;
+  const bk=EQ.beaker({level:"scene",w:BKW,fill:.6}); V._bk={x:BKX,y:PLY-bk.h+5,ly:bk.liquidY,h:bk.h};
+  const by=V._bk.y, hose=`M${cx} 332V340Q${cx} 352 ${cx+12} 352H424`;
+  return `<defs><linearGradient id="vacM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef1f3"/><stop offset="1" stop-color="#a8b1b8"/></linearGradient><linearGradient id="vacB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b9cf0"/><stop offset=".16" stop-color="#2f6fd6"/><stop offset="1" stop-color="#1f4ea3"/></linearGradient><clipPath id="vacC"><path d="${inside(by+bk.liquidY-14-7,by+bk.h-8.4)}"/></clipPath><linearGradient id="vacI" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#a9d4ea"/></linearGradient></defs>
+  <rect x="0" y="372" width="${SW}" height="20" fill="#eadfca"/><line x1="0" y1="372" x2="${SW}" y2="372" stroke="${IN}" stroke-width="2.4"/>
+  <path d="${jar}" fill="#f3f9fc" stroke="none"/>
+  <rect x="${JX0+18}" y="318" width="16" height="54" fill="url(#vacM)" ${st}/><rect x="${JX1-34}" y="318" width="16" height="54" fill="url(#vacM)" ${st}/>
+  <rect x="${cx-9}" y="318" width="18" height="16" fill="url(#vacM)" ${st}/>${EQ.tubing(hose,9)}
+  <g data-v="gauge"></g>
+  <g>${EQ.at(bk,BKX,by)}</g>
+  <g clip-path="url(#vacC)" data-v="bub"></g><g clip-path="url(#vacC)" data-v="ice"></g>
+  <circle cx="${BKX+32}" cy="${by+bk.liquidY}" r="13" fill="none" stroke="#1f8fa8" stroke-width="3"/><text x="${BKX+32}" y="${by+bk.liquidY-19}" font-family="Inter,Arial" font-size="12.5" font-weight="700" fill="#17697d" text-anchor="middle">zoom</text><g data-v="therm"></g>
+  <path d="${jar}" fill="#d9ecf5" fill-opacity=".16" ${st} stroke-width="3"/><path d="M${JX0+24} ${PLY-22}V152C${JX0+24} 122 ${JX0+36} 96 ${JX0+56} 78" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".95"/><path d="M${JX1-22} ${PLY-22}V214" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+  <g data-v="valve" class="vac-hit" role="button" tabindex="0" aria-label="Air valve"><rect x="${cx-34}" y="-36" width="200" height="74" fill="#fff" fill-opacity="0"/>
+   <rect x="${cx-7}" y="8" width="14" height="33" fill="url(#vacM)" ${st}/><rect x="${cx}" y="-6" width="58" height="13" fill="url(#vacM)" ${st}/><rect x="${cx-15}" y="-13" width="30" height="27" rx="6" fill="url(#vacM)" ${st}/>
+   <g data-v="vh"><rect x="${cx-6}" y="-29" width="12" height="35" rx="5" fill="#e03131" ${st}/><circle cx="${cx}" cy="0" r="5.5" fill="#a51d1d" ${st}/></g>
+   <text x="${cx+68}" y="-3" font-family="Inter,Arial" font-size="15" font-weight="700" fill="${INK}">Air valve</text><text data-v="vt" x="${cx+68}" y="15" font-family="Inter,Arial" font-size="13.5" font-weight="600" fill="#0e5f72"></text></g>
+  <rect x="${JX0-6}" y="${PLY}" width="${JX1-JX0+12}" height="16" rx="4" fill="url(#vacM)" ${st}/>
+  <g data-v="pumpb" class="vac-hit" role="button" tabindex="0" aria-label="Vacuum pump"><rect x="410" y="226" width="146" height="146" fill="#fff" fill-opacity="0"/>
+   <text x="483" y="258" font-family="Inter,Arial" font-size="15" font-weight="700" fill="${INK}" text-anchor="middle">Vacuum pump</text><text data-v="pt" x="483" y="276" font-family="Inter,Arial" font-size="13.5" font-weight="600" fill="#0e5f72" text-anchor="middle"></text>
+   <rect x="424" y="288" width="118" height="74" rx="9" fill="url(#vacB)" ${st}/><rect x="436" y="362" width="18" height="10" fill="#495057" ${st}/><rect x="512" y="362" width="18" height="10" fill="#495057" ${st}/><rect x="418" y="343" width="10" height="18" rx="2" fill="url(#vacM)" ${st}/>
+   ${[0,1,2].map(i=>`<line x1="${508+i*10}" y1="306" x2="${508+i*10}" y2="344" stroke="#163a7a" stroke-width="4" stroke-linecap="round"/>`).join("")}
+   <circle data-v="lamp" cx="464" cy="325" r="21" fill="#e9ecef" ${st}/><path d="M457 318a10 10 0 1 0 14 0M464 311v12" fill="none" stroke="${IN}" stroke-width="3.4" stroke-linecap="round"/></g>
+  <g data-v="flow"></g>`; }
+
+/* ---------------- the particle view (canvas) ---------------- */
+const PW=400, PH=434, SURF=244, OC="#E00000", HC="#2E75D6", NC="#7030A0";
+function Particles(cv){ const dpr=Math.min(2,window.devicePixelRatio||1); cv.width=PW*dpr; cv.height=PH*dpr; const c=cv.getContext("2d"), rnd=T.rng(29);
+  const z={}; let W=[], gas=[], bub=null, hits=[], evT=2, wait=.3, clock=0; const MR=17;
+  const atom=(x,y,r,col,t)=>{ c.beginPath(); c.arc(x,y,r,0,7); c.fillStyle=col; c.fill(); c.lineWidth=1.1; c.strokeStyle="#000"; c.stroke(); c.fillStyle="#fff"; c.font=`800 ${r*1.02}px Inter,Arial`; c.textAlign="center"; c.textBaseline="middle"; c.fillText(t,x,y+.6); };
+  const water=(x,y,a,al=1)=>{ c.globalAlpha=al; c.strokeStyle=INK; c.lineWidth=2.4; const h=[a-.91,a+.91].map(t=>[x+Math.cos(t)*13,y+Math.sin(t)*13]); h.forEach(p=>{ c.beginPath(); c.moveTo(x,y); c.lineTo(p[0],p[1]); c.stroke(); }); h.forEach(p=>atom(p[0],p[1],5.5,HC,"H")); atom(x,y,8.8,OC,"O"); c.globalAlpha=1; };
+  const di=(x,y,a,k)=>{ const n=k==="N"?3:2, dx=Math.cos(a), dy=Math.sin(a); c.strokeStyle=INK; c.lineWidth=1.7; for(let i=0;i<n;i++){ const o=(i-(n-1)/2)*4; c.beginPath(); c.moveTo(x-dx*12-dy*o,y-dy*12+dx*o); c.lineTo(x+dx*12-dy*o,y+dy*12+dx*o); c.stroke(); } const col=k==="N"?NC:OC; atom(x-dx*12,y-dy*12,8,col,k); atom(x+dx*12,y+dy*12,8,col,k); };
+  const speed=(k,t)=>(k==="w"?66:k==="N"?53:50)*Math.sqrt((t+273)/293);
+  const airWant=P=>Math.round(P/ATM*13);
+  z.reset=m=>{ W=[]; gas=[]; bub=null; hits=[]; evT=2; wait=.3; for(let r=0;r<5;r++) for(let i=0;i<9;i++) W.push({x:26+i*43.5+(r%2?20:0)-4,y:SURF+24+r*39,vx:0,vy:0,a:rnd()*6.28,w:(rnd()-.5),s:"l"});
+    for(let i=0;i<airWant(m.Pa);i++) addAir(false); };
+  function addAir(top){ const k=gas.filter(g=>g.k!=="w").length%5===4?"O":"N"; let x,y,n=0; do{ x=30+rnd()*(PW-60); y=top?-24-rnd()*30:26+rnd()*(SURF-60); }while(!top&&++n<60&&gas.some(g=>Math.hypot(g.x-x,g.y-y)<42)); const t=top?.5+rnd()*2.1:rnd()*6.28; gas.push({k,x,y,vx:Math.cos(t),vy:top?Math.abs(Math.sin(t)):Math.sin(t),a:rnd()*6.28,w:(rnd()-.5)*2,in:!top}); }
+  z.surf=()=>SURF-(bub?Math.PI*bub.r*bub.r/PW*.9:0);
+  const lift=(q,x,y,vx,vy)=>{ gas.push({k:"w",x,y,vx,vy,a:q.a,w:q.w,in:true,age:0,from:[]}); W.splice(W.indexOf(q),1); };
+  /* the picture shows a small part of the water, so molecules that leave are replaced from below */
+  const refill=()=>{ if(W.length<45) W.push({x:30+rnd()*(PW-60),y:PH+22,vx:0,vy:-14,a:rnd()*6.28,w:rnd()-.5,s:"l"}); };
+  z.step=(dt,m)=>{ clock+=dt; const surf=z.surf(), pv=V.vp(m.T), hot=Math.sqrt((m.T+273)/293)*(1+(m.T-20)/160), icy=m.ice;
+    /* air: molecules leave through the top as the pump removes them and return when air is let in */
+    const air=gas.filter(g=>g.k!=="w"), stay=air.filter(g=>!g.out), want=airWant(m.Pa); if(stay.length>want){ const g=stay.sort((a,b)=>a.y-b.y)[0]; g.out=1; } else if(stay.length<want&&m.vent) addAir(true);
+    const vap=gas.filter(g=>g.k==="w"&&!g.out), vw=Math.max(m.boil>0||m.P()<ATM*.4?2:1,Math.round(m.Pv/ATM*13)+1); if(vap.length>vw+1&&m.pump){ vap.sort((a,b)=>a.y-b.y)[0].out=1; }
+    gas.forEach(g=>{ if(g.exit&&g.y<surf-24) g.exit=0; const s=speed(g.k,m.T)*(g.exit?1.5:1), n=Math.hypot(g.vx,g.vy)||1; g.vx=g.vx/n*s; g.vy=g.vy/n*s; if(g.age!=null) g.age+=dt; if(g.out&&g.y<SURF-30) g.vy-=s*dt*3; g.x+=g.vx*dt; g.y+=g.vy*dt; g.a+=g.w*dt;
+      if(g.x<20){ g.x=20; g.vx=Math.abs(g.vx); } if(g.x>PW-20){ g.x=PW-20; g.vx=-Math.abs(g.vx); }
+      if(!g.in){ if(g.y>24) g.in=true; } else if(!g.out&&g.y<20){ g.y=20; g.vy=Math.abs(g.vy); }
+      const lim=surf-20; if(!g.exit&&g.y>lim&&g.vy>0){ if(g.k==="w"&&!m.pump&&vap.length>vw&&rnd()<.6&&icy<.05){ g.dead=1; W.push({x:g.x,y:surf+18,vx:g.vx*.2,vy:10,a:g.a,w:rnd()-.5,s:"l"}); } else { g.y=lim; g.vy=-Math.abs(g.vy)-8; if(g.k!=="w") hits.push({x:g.x,y:surf,t:0}); } } });
+    for(let i=0;i<gas.length;i++) for(let j=i+1;j<gas.length;j++){ const a=gas[i],b=gas[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1; if(a.exit||b.exit){ if(!(a.exit&&b.exit)&&d<40){ const g=a.exit?b:a, k=(a.exit?1:-1)*(40-d)/d; g.x+=dx*k; g.y=Math.min(g.y+dy*k,surf-20); } continue; } if(d<40){ const ux=dx/d,uy=dy/d,p=(a.vx-b.vx)*ux+(a.vy-b.vy)*uy; if(p>0){ a.vx-=p*ux;a.vy-=p*uy;b.vx+=p*ux;b.vy+=p*uy; } const o=(40-d)/2*.35; if(a.age==null||a.age>.8) {a.x-=ux*o;a.y-=uy*o;} if(b.age==null||b.age>.8){b.x+=ux*o;b.y+=uy*o;} } }
+    gas=gas.filter(g=>!g.dead&&g.y>-60);
+    /* evaporation from the surface: one molecule at a time, more often at a higher vapor pressure */
+    evT-=dt; if(evT<0&&icy<.2&&m.boil<.4&&!bub){ evT=clamp(9-pv*.16,2.2,9); const top=W.filter(q=>q.y<surf+34&&q.x>60&&q.x<PW-60).sort((a,b)=>a.y-b.y)[0]; if(top&&vap.length<=vw+1){ const nb=W.filter(q=>q!==top).sort((a,b)=>Math.hypot(a.x-top.x,a.y-top.y)-Math.hypot(b.x-top.x,b.y-top.y)).slice(0,2); lift(top,top.x,surf-14,(rnd()-.5)*30,-60); gas[gas.length-1].from=nb; } }
+    /* a bubble of vapor */
+    if(!bub){ wait-=dt*(m.boil>.15?1:0); if(m.boil>.15&&wait<=0&&icy<.35){ bub={x:110+rnd()*(PW-220),y:PH-74,r:5,mol:[],t:0,pop:0}; } }
+    else { const b=bub; b.t+=dt; if(b.open){ b.open+=dt; b.r=Math.max(0,b.r-dt*50); b.y-=dt*50; if(b.r<=1){ bub=null; wait=.6; } } else { const live=m.P()<=pv*1.02&&!m.vent&&(m.boil>.05); const R=live?56:0;
+      b.r+=(R-b.r)*Math.min(1,dt*(live?.75:2.6)); b.y-=dt*(live?6+b.r*.34:4);
+      const need=live?Math.min(4,Math.floor((b.r-7)/11)):0;
+      if(b.mol.length<need){ const q=W.slice().sort((a,c2)=>Math.hypot(a.x-b.x,a.y-b.y)-Math.hypot(c2.x-b.x,c2.y-b.y))[0]; if(q){ W.splice(W.indexOf(q),1); const t=rnd()*6.28; b.mol.push({x:q.x-b.x,y:q.y-b.y,vx:Math.cos(t),vy:Math.sin(t),a:q.a,w:(rnd()-.5)*2,age:0}); } }
+      const s=speed("w",m.T)*.8, lim=Math.max(2,b.r-20); b.mol.forEach(q=>{ const n=Math.hypot(q.vx,q.vy)||1; q.vx=q.vx/n*s; q.vy=q.vy/n*s; q.x+=q.vx*dt; q.y+=q.vy*dt; q.a+=q.w*dt; q.age+=dt; const d=Math.hypot(q.x,q.y); if(d>lim){ const ux=q.x/d,uy=q.y/d,p=q.vx*ux+q.vy*uy; q.x=ux*(d+(lim-d)*Math.min(1,q.age*2)); q.y=uy*(d+(lim-d)*Math.min(1,q.age*2)); if(p>0){ q.vx-=2*p*ux; q.vy-=2*p*uy; if(q.age>.5) hits.push({b:1,ux,uy,t:0}); } } });
+      for(let i=0;i<b.mol.length;i++) for(let j=i+1;j<b.mol.length;j++){ const p=b.mol[i],q=b.mol[j],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||1; if(d<39){ const o=(39-d)*Math.min(.5,dt*6),ux=dx/d,uy=dy/d; p.x-=ux*o;p.y-=uy*o;q.x+=ux*o;q.y+=uy*o; const v=(p.vx-q.vx)*ux+(p.vy-q.vy)*uy; if(v>0){p.vx-=v*ux;p.vy-=v*uy;q.vx+=v*ux;q.vy+=v*uy;} } }
+      if(!live&&b.r<14){ b.mol.forEach(q=>W.push({x:b.x+q.x,y:b.y+q.y,vx:0,vy:0,a:q.a,w:q.w*.4,s:"l"})); bub=null; wait=.5; hits=hits.filter(h=>!h.b); }
+      else if(b.y-b.r<surf-7){ b.mol.forEach(q=>gas.push({k:"w",x:b.x+q.x,y:b.y+q.y,vx:q.x*.5,vy:-70,a:q.a,w:q.w*.5,in:true,exit:1})); b.mol=[]; b.open=.01; hits=hits.filter(h=>!h.b); } } }
+    if(W.length<45&&icy<.9) refill();
+    /* the liquid: molecules slide past one another but stay close; in ice they settle into fixed places */
+    if(icy>.02&&!z.lat){ z.lat=[]; for(let q=0;q<6;q++) for(let k=0;k<9;k++){ const x=22+k*44.5+(q%2?22:0); if(x<PW-8) z.lat.push([x,SURF+22+q*37+(k%2?6:-6)]); } }
+    if(icy<=.02) z.lat=null;
+    if(z.lat){ const free=z.lat.filter(p=>!W.some(q=>q.site===p)), n=Math.ceil(icy*1.25*z.lat.length); free.sort((a,b)=>a[1]-b[1]); if(W.filter(q=>q.site).length<n&&free.length){ const p=free[0], q=W.filter(q=>!q.site).sort((a,b)=>Math.hypot(a.x-p[0],a.y-p[1])-Math.hypot(b.x-p[0],b.y-p[1]))[0]; if(q){ q.site=p; q.ta=(z.lat.indexOf(p)%2?Math.PI/2:-Math.PI/2); } } } else W.forEach(q=>q.site=null);
+    W.forEach((q,i)=>{ if(q.site){ q.x+=(q.site[0]+Math.sin(clock*5+i)*.8-q.x)*Math.min(1,dt*2.2); q.y+=(q.site[1]+Math.cos(clock*4.4+i*2)*.8-q.y)*Math.min(1,dt*2.2); let d=((q.ta-q.a+Math.PI)%6.283+6.283)%6.283-Math.PI; q.a+=d*Math.min(1,dt*2); q.vx=q.vy=0; return; }
+      const k=26*hot; q.vx+=(rnd()-.5)*k*Math.sqrt(dt)*7; q.vy+=(rnd()-.5)*k*Math.sqrt(dt)*7; q.w+=(rnd()-.5)*dt*9*hot; q.w*=1-dt*1.2; q.vx*=1-Math.min(1,dt*2.4); q.vy*=1-Math.min(1,dt*2.4); q.a+=q.w*hot*dt; });
+    for(let n=0;n<2;n++) for(let i=0;i<W.length;i++) for(let j=i+1;j<W.length;j++){ const a=W[i],b=W[j],dx=b.x-a.x,dy=b.y-a.y; if(Math.abs(dx)>40||Math.abs(dy)>40) continue; const d=Math.hypot(dx,dy)||1; if(d<39){ const o=(39-d)*Math.min(.5,dt*7),ux=dx/d,uy=dy/d; if(!a.site){a.x-=ux*o;a.y-=uy*o;} if(!b.site){b.x+=ux*o;b.y+=uy*o;} } }
+    W.forEach(q=>{ if(q.site) return; if(bub){ const dx=q.x-bub.x,dy=q.y-bub.y,d=Math.hypot(dx,dy)||1,lim=bub.r+(bub.r>12?19:0); if(d<lim){ q.x+=dx/d*(lim-d)*Math.min(1,dt*9); q.y+=dy/d*(lim-d)*Math.min(1,dt*9); } }
+      q.x+=q.vx*dt; q.y+=q.vy*dt; q.x=clamp(q.x,18,PW-18); if(q.y<surf+19){ q.y+=(surf+19-q.y)*Math.min(1,dt*8); if(q.vy<0) q.vy*=-.3; } if(q.y>PH-16){ q.y-=dt*24; if(q.vy>0) q.vy=0; } });
+    hits.forEach(h=>h.t+=dt); hits=hits.filter(h=>h.t<.45);
+    z.n={ok:W.concat(gas).every(q=>isFinite(q.x+q.y+q.a)),W:W.length,air:gas.filter(g=>g.k!=="w").length,vap:gas.filter(g=>g.k==="w").length,bub:bub?bub.r:0}; };
+  z.draw=m=>{ const surf=z.surf(); c.setTransform(dpr,0,0,dpr,0,0); c.fillStyle="#fff"; c.fillRect(0,0,PW,PH);
+    c.beginPath(); c.moveTo(0,PH); c.lineTo(0,surf); if(m.ice<.5) for(let x=0;x<=PW;x+=10) c.lineTo(x,surf+Math.sin(x/26+clock*1.4)*1.6*(1-m.ice*2)); else c.lineTo(PW,surf); c.lineTo(PW,PH); c.closePath(); c.fillStyle=m.ice>0?`rgb(${Math.round(222+12*m.ice)},${Math.round(240+6*m.ice)},${Math.round(251+2*m.ice)})`:"#def0fb"; c.fill();
+    c.beginPath(); for(let x=0;x<=PW;x+=10){ const y=surf+(m.ice<.5?Math.sin(x/26+clock*1.4)*1.6*(1-m.ice*2):0); x?c.lineTo(x,y):c.moveTo(x,y); } c.strokeStyle="#3f8fd0"; c.lineWidth=2.4; c.stroke();
+    if(bub){ c.save(); if(bub.open){ c.beginPath(); c.rect(0,surf,PW,PH); c.clip(); } c.beginPath(); c.arc(bub.x,bub.y,bub.r,0,7); c.fillStyle="#fff"; c.fill(); c.strokeStyle="#3f8fd0"; c.lineWidth=2.2; c.stroke(); c.restore(); if(bub.open&&bub.y-bub.r<surf){ const w=Math.sqrt(Math.max(0,bub.r*bub.r-(surf-bub.y)*(surf-bub.y))); c.fillStyle="#fff"; c.fillRect(bub.x-w+1,surf-4,2*w-2,8); } }
+    hits.forEach(h=>{ const f=1-h.t/.45; c.globalAlpha=f; c.lineWidth=3; c.lineCap="round"; c.strokeStyle=h.b?RED:BLUE; c.beginPath(); if(h.b){ if(bub){ const t=Math.atan2(h.uy,h.ux); c.arc(bub.x,bub.y,bub.r+3,t-.28,t+.28); } } else { c.moveTo(h.x-11,h.y); c.lineTo(h.x+11,h.y); } c.stroke(); c.globalAlpha=1; c.lineCap="butt"; });
+    /* attractions stretch and let go as a molecule leaves the surface */
+    gas.forEach(g=>{ (g.from||[]).forEach(q=>{ const d=Math.hypot(q.x-g.x,q.y-g.y); if(g.age>1.6||d>88) return; c.globalAlpha=clamp(1-(d-45)/43,0,1); c.setLineDash([6,4]); c.lineWidth=2.6; c.strokeStyle=RED; c.beginPath(); const u=[(q.x-g.x)/d,(q.y-g.y)/d]; c.moveTo(g.x+u[0]*13,g.y+u[1]*13); c.lineTo(q.x-u[0]*13,q.y-u[1]*13); c.stroke(); c.setLineDash([]); c.globalAlpha=1; }); });
+    W.forEach(q=>water(q.x,q.y,q.a)); if(bub) bub.mol.forEach(q=>water(bub.x+q.x,bub.y+q.y,q.a));
+    gas.forEach(g=>g.k==="w"?water(g.x,g.y,g.a):di(g.x,g.y,g.a,g.k)); };
+  return z; }
+
+/* ---------------- the simulation ---------------- */
+V.readPrediction=A.SIMK.readPrediction; /* typed predictions: see c9zv_simkit.js */
+/* optional checker for the written explanation: a function (text) that returns {v:"ok"|"no"|"ask", msg}. Not set on the site. */
+V.grader=null;
+const QX="No heat was added to the water in the chamber, but its temperature decreased while it boiled. Explain why the temperature decreased, in terms of energy and intermolecular forces.";
+const QB="Describe how reducing the atmospheric pressure on a liquid changes its boiling point. Explain this change in terms of vapor pressure.";
+V.Chamber=function(host){ const m=V.Model(20); let asked=false, cooled=false, start=20, slow=true, paused=false, pred=null, ran=false, tries=0, said=0, trials=[], cur=null, log=[{t:0,T:20,P:ATM,s:0}], clk=0, curve=false, open=false, tick=0, note="full";
+  host.innerHTML=`<div class="lab-b"><p class="lab-purpose"><b>Purpose:</b> Find out how the pressure on water affects the temperature at which it boils.</p>
+   <p class="how">The beaker holds water inside a sealed glass jar. Nothing heats the water. Click the <b>vacuum pump</b> in the picture to remove air from the jar. Click the <b>air valve</b> to let air back in.</p>
+   <div class="vac-pred"><b>Predict what will happen to water at 20 °C when the air is pumped out.</b><div class="vac-ps"><label><span>Will the water boil? Explain your thinking.</span><textarea rows="2" data-r="pb" maxlength="400"></textarea><span class="vac-pm" data-r="pbm"></span></label><label><span>What will happen to its temperature? Explain your thinking.</span><textarea rows="2" data-r="pt" maxlength="400"></textarea><span class="vac-pm" data-r="ptm"></span></label></div><div class="vac-pa"><button class="btn sm" type="button" data-r="pgo">Submit prediction</button><button class="btn ghost sm" type="button" data-r="psk" hidden>Skip the prediction</button></div><div class="vac-pm" data-r="pm" aria-live="polite">Submit a prediction to turn on the pump. It does not have to be correct.</div>
+    <div class="vac-rev" data-r="rev" hidden><label><span>Revise your prediction. Describe what happened to the water, and use your data.</span><textarea rows="2" data-r="rv" maxlength="500"></textarea></label><div class="vac-pa"><button class="btn sm" type="button" data-r="rgo">Check</button></div><div class="vac-pm" data-r="rm" aria-live="polite"></div></div></div>
+   <div class="controls"><span class="ctl-label">Starting temperature</span><div class="seg" role="group" aria-label="Starting temperature" data-r="tmp">${[[20,"20 °C"],[37,"37 °C (body)"],[60,"60 °C"],[80,"80 °C"]].map(([v,t])=>`<button type="button" data-t="${v}" aria-pressed="${v===20}">${t}</button>`).join("")}</div></div>
+   <div class="controls"><button class="btn ghost" type="button" data-r="pause">Pause</button><span class="ctl-label">Speed</span><div class="seg" role="group" aria-label="Speed" data-r="spd"><button type="button" data-s="1" aria-pressed="true">Slow</button><button type="button" data-s="0" aria-pressed="false">Normal</button></div><button class="btn ghost sm" type="button" data-r="new">Fresh water</button></div>
+   <div class="vac-read"><div><small>Chamber pressure</small><b data-r="rP"></b></div><div><small>Water temperature</small><b data-r="rT"></b></div><div data-r="rVbox" hidden><small>Vapor pressure of the water</small><b data-r="rV"></b></div><div class="vac-now" aria-live="polite"><b data-r="stt"></b><span data-r="stx"></span></div></div>
+   <div class="vac-two"><div class="vac-sc"><h4>Vacuum chamber</h4><svg data-r="sc" viewBox="0 -42 ${SW} ${SH+42}" role="group" aria-label="A beaker of water in a glass jar connected to a vacuum pump, with a pressure gauge and a thermometer">${sceneSVG()}</svg></div>
+    <div class="vac-pv"><h4>Zoom: surface of the water</h4><canvas data-r="pv" role="img" aria-label="Particle view of the surface of the water and the gas above it"></canvas></div></div>
+   <div class="vac-key" data-r="key"></div>
+   <div class="vac-two vac-live"><div class="vac-gr"><h4>Chamber pressure</h4><div data-r="gP"></div></div><div class="vac-gr"><h4>Water temperature</h4><div data-r="gT"></div></div></div>
+   <div class="vac-two vac-low"><div class="vac-gr"><h4>Your results: where boiling began</h4><div data-r="g"></div></div>
+    <div class="vac-side"><table class="nt vac-tbl"><thead><tr><th>Water temperature when boiling began (°C)</th><th>Chamber pressure when boiling began (kPa)</th><th>Lowest water temperature after boiling (°C)</th></tr></thead><tbody data-r="tb"></tbody></table><div class="t7-card vac-inv" data-r="inv" aria-live="polite"></div></div></div><div class="vac-why" data-r="bpq"></div><div data-r="enr" hidden></div><div class="vac-why" data-r="why" aria-live="polite"></div></div>`;
+  const $=k=>host.querySelector(`[data-r="${k}"]`), sv=k=>host.querySelector(`[data-v="${k}"]`), press=(k,on)=>$(k).querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",on(b)?"true":"false"));
+  const part=Particles($("pv")); part.reset(m); V._last={m,part,get trials(){return trials;}};
+  const key=(k,t)=>`<span>${k}<b>${t}</b></span>`, dot=(x,y,r,f,t)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="#000"/><text x="${x}" y="${y+r*.36}" font-size="${r}" font-weight="800" fill="#fff" text-anchor="middle" font-family="Inter,Arial">${t}</text>`;
+  const pair=(f,t,n)=>`<svg width="46" height="24" aria-hidden="true">${Array.from({length:n},(_,i)=>`<line x1="12" x2="34" y1="${12+(i-(n-1)/2)*4}" y2="${12+(i-(n-1)/2)*4}" stroke="${INK}" stroke-width="1.6"/>`).join("")}${dot(12,12,8,f,t)}${dot(34,12,8,f,t)}</svg>`;
+  $("key").innerHTML=key(`<svg width="46" height="30" aria-hidden="true"><path d="M23 11L11 21M23 11L35 21" stroke="${INK}" stroke-width="2"/>${dot(11,21,6,HC,"H")}${dot(35,21,6,HC,"H")}${dot(23,11,9.5,OC,"O")}</svg>`,"water, H₂O")+key(pair(NC,"N",3),"nitrogen, N₂")+key(pair(OC,"O",2),"oxygen, O₂")+key(`<svg width="34" height="14" aria-hidden="true"><line x1="4" x2="30" y1="7" y2="7" stroke="${BLUE}" stroke-width="4" stroke-linecap="round"/></svg>`,"air hitting the surface")+key(`<svg width="34" height="14" aria-hidden="true"><path d="M4 11Q17 1 30 11" fill="none" stroke="${RED}" stroke-width="4" stroke-linecap="round"/></svg>`,"vapor pushing on the bubble")+`<em>Particles are not to scale. Real gas particles are much farther apart, and extra water vapor is drawn so that it can be seen. Time is sped up, and the small amount of heat that enters from the room is left out.</em>`;
+  /* bubbles in the beaker */
+  const bub=[]; const NB=16; for(let i=0;i<NB;i++) bub.push({on:false,x:0,y:0,r:2,w:i*.11}); sv("bub").innerHTML=bub.map(()=>`<circle r="0" fill="#fff" fill-opacity=".85" stroke="#3f8fd0" stroke-width="1.5"/>`).join(""); const bc=[...sv("bub").children], rnd=T.rng(8);
+  const bk=V._bk, top=bk.y+bk.ly, bot=PLY-7;
+  /* ice: opaque and white, with a frosted top that rises above the old water line, flat faces inside and trapped bubbles */
+  const L0=BKX+10.4, R0=BKX+BKW-8.4, dome=a=>`Q${f1(L0+3)} ${a-6} ${f1(L0+16)} ${a-6.5}Q${f1((L0+R0)/2)} ${a-11} ${f1(R0-16)} ${a-6.5}Q${f1(R0-3)} ${a-6} ${f1(R0)} ${a}`;
+  sv("ice").innerHTML=`<path fill="url(#vacI)" stroke="#4d9cc8" stroke-width="2" stroke-linejoin="round"/><g><g stroke="#fff" stroke-width="7" stroke-linecap="round"><line x1="${L0+12}" y1="${top+66}" x2="${L0+30}" y2="${top+48}"/><line x1="${L0+30}" y1="${top+66}" x2="${L0+42}" y2="${top+54}"/></g>${[[66,52,2.2],[74,60,1.6],[80,49,1.5],[60,28,1.7]].map(q=>`<circle cx="${L0+q[0]}" cy="${top+q[1]}" r="${q[2]}" fill="#fff" stroke="#8cc3df" stroke-width=".9"/>`).join("")}</g><text x="${BKX+40}" y="${top+37}" font-family="Inter,Arial" font-size="18" font-weight="800" fill="#175d86" text-anchor="middle">ice</text>`;
+  const [iceB,iceG,iceT]=sv("ice").children;
+  function drawIce(){ const f=m.ice; sv("ice").setAttribute("visibility",f>0?"visible":"hidden"); if(!f) return; const a=top-1, b=top+Math.max(6,f*(PLY-3.5-top)); const D=dome(a); iceB.setAttribute("d",f>.93?`M${L0} ${a}${D}V${b-12}Q${R0} ${b} ${R0-12} ${b}H${L0+12}Q${L0} ${b} ${L0} ${b-12}Z`:`M${L0} ${a}${D}V${f1(b-3)}Q${R0-26} ${f1(b+4)} ${BKX+BKW/2} ${f1(b-1)}T${L0} ${f1(b-2)}Z`);
+    iceG.setAttribute("opacity",f1(clamp((f-.85)*8,0,1))); iceT.setAttribute("opacity",f1(clamp((f-.5)*6,0,1))); }
+  function bubbles(dt,t){ const n=m.boil*NB; bub.forEach((b,i)=>{ if(!b.on){ b.w-=dt; if(i<n&&b.w<0&&m.ice<.8){ b.on=true; b.x=BKX+20+rnd()*(BKW-40); b.y=bot-rnd()*46; b.r=1.6; } }
+      const lid=top+(m.ice>0?m.ice*(PLY-3.5-top):0); if(b.on){ b.y-=dt*(26+b.r*5); b.r=m.boil>0?Math.min(8.5,b.r+dt*5.5):b.r-dt*16; if(b.y-b.r<lid||b.r<=0){ b.on=false; b.w=rnd()*.5; } }
+      const e=bc[i]; e.setAttribute("r",b.on?f1(Math.max(0,b.r)):0); if(b.on){ e.setAttribute("cx",f1(b.x+Math.sin(t/260+i)*2)); e.setAttribute("cy",f1(b.y)); } }); }
+  function flow(t){ const cx=(JX0+JX1)/2; let h=""; if(m.pump&&m.ice<1) for(let i=0;i<4;i++){ const u=((t/2200+i/4)%1); h+=`<circle cx="${f1(cx+22+u*236)}" cy="352" r="2.8" fill="#fff" stroke="${IN}" stroke-width="1"/>`; } sv("flow").innerHTML=h+(m.vent?`<g transform="translate(-14 0)">${Array.from({length:3},(_,i)=>{ const u=((t/1100+i/3)%1); return `<circle cx="${cx+14}" cy="${f1(48+u*66)}" r="4.5" fill="${BLUE}" opacity="${f1(Math.sin(u*3.14))}"/>`; }).join("")}</g>`:""); }
+  function slowParts(){ const P=m.P();
+    sv("gauge").innerHTML=EQ.at(EQ.gauge({max:120,value:P,r:44}),306,222.5);
+    const th=EQ.digitalThermometer({w:64,h:192,value:f1(m.T)}); sv("therm").innerHTML=`<g transform="translate(134 108) rotate(6 32 190)">${th.g}</g>`;
+    sv("lamp").setAttribute("fill",m.pump?"#51cf66":"#e9ecef");
+    drawIce();
+    $("rP").textContent=f1(P)+" kPa"; $("rT").textContent=f1(m.T)+" °C"; $("rV").textContent=f1(V.vp(m.T))+" kPa"; $("rVbox").hidden=!curve;
+    const boiling=m.boil>.05, S=
+      m.ice>=1?["Frozen","The water that was left has turned into ice."]:
+      m.ice>0&&boiling?["Boiling and freezing","The water is at 0 °C. Ice is forming while the water still boils."]:
+      boiling&&m.pump?["Boiling","Bubbles of water vapor are forming. Watch the thermometer."]:
+      boiling?["Boiling is stopping","The pump is off, so water vapor is collecting in the jar."]:
+      m.vent?["Air is entering","More molecules hit the surface of the water."]:
+      m.pump?["Not boiling","The pump is removing air. Fewer molecules hit the surface of the water."]:
+      m.P()<ATM-1?["Not boiling","The pump is off and the jar is sealed."]:["Not boiling","The jar is full of air."];
+    if($("stt").textContent!==S[0]) $("stt").textContent=S[0]; if($("stx").textContent!==S[1]) $("stx").textContent=S[1];
+    const lock=pred==null; sv("pumpb").setAttribute("aria-pressed",m.pump); sv("pumpb").setAttribute("aria-disabled",lock); sv("pumpb").classList.toggle("off",lock); sv("pumpb").classList.toggle("next",!lock&&!m.pump&&m.P()>ATM-.2&&!trials.length); sv("pt").textContent=lock?"Predict first":m.pump?"On (click to stop)":"Off (click to start)";
+    if(m.vent) open=true; if(m.pump) open=false; sv("valve").setAttribute("aria-pressed",open); sv("vh").setAttribute("transform",open?`rotate(90 ${(JX0+JX1)/2} 0)`:""); sv("vt").textContent=open?"Open (click to close)":"Closed (click to open)"; }
+  /* live graphs: pressure and temperature against time, with the boiling and freezing stages shaded */
+  const LW=470,LH=226,lx=54,ly=172,lw=402,lh=138; const txt=(x,y,t,o={})=>T.t(x,y,t,Object.assign({fs:13,w:600,c:GRAY},o));
+  function live(key,max,step,unit,col){ const tm=Math.max(20,Math.ceil(clk*1.06/10)*10), X=t=>lx+t/tm*lw, Y=v=>ly-v/max*lh, now=log[log.length-1]; let s=`<rect x="${lx}" y="${ly-lh}" width="${lw}" height="${lh}" fill="#fbfdfe"/>`;
+    /* stages */
+    const st=[]; log.forEach((q,i)=>{ const p=st[st.length-1]; if(p&&p.s===q.s) p.b=q.t; else { if(p) p.b=q.t; st.push({s:q.s,a:q.t,b:q.t}); } });
+    const SC={1:["#ffe9d6","boiling","#b04a00"],2:["#dcefff","freezing","#005ea3"],3:["#e6f5e9","air let in","#00713a"]};
+    st.forEach(q=>{ const S=SC[q.s]; if(!S) return; const a=X(q.a), w=X(q.b)-a; s+=`<rect x="${f1(a)}" y="${ly-lh}" width="${f1(w)}" height="${lh}" fill="${S[0]}"/>`; if(w>62) s+=txt(a+w/2,ly-lh-7,S[1],{c:S[2],w:700}); });
+    for(let v=0;v<=max;v+=step) s+=`<line x1="${lx}" y1="${Y(v)}" x2="${lx+lw}" y2="${Y(v)}" stroke="#d5e0e5"/>`+txt(lx-8,Y(v)+4.5,String(v),{a:"end"});
+    s+=`<path d="${log.map((q,i)=>(i?"L":"M")+f1(X(q.t))+" "+f1(Y(q[key]))).join("")}" fill="none" stroke="${col}" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/>`;
+    const nx=X(now.t), ny=Y(now[key]), left=nx>lx+lw-96, lab=f1(now[key])+" "+unit, low=ny>ly-lh+30; s+=`<circle cx="${f1(nx)}" cy="${f1(ny)}" r="6.5" fill="#F2B705" stroke="${INK}" stroke-width="2"/>`+txt(left?nx-4:nx+8,low?ny-13:ny+22,lab,{fs:14.5,w:800,c:INK,a:left?"end":"start"});
+    s+=`<path d="M${lx} ${ly-lh}V${ly}H${lx+lw}" fill="none" stroke="${INK}" stroke-width="2.4"/>`+txt(lx+lw/2,ly+24,"Time",{fs:14.5,w:700,c:INK});
+    return `<svg viewBox="0 0 ${LW} ${LH-22}" role="img" aria-label="${key==="P"?"Chamber pressure":"Water temperature"} against time">${s}</svg>`; }
+  function graph(){ $("gP").innerHTML=live("P",120,30,"kPa",BLUE); $("gT").innerHTML=live("T",start>40?100:start>20?40:25,start>40?25:start>20?10:5,"°C",RED); }
+  /* results graph: only the points where boiling began, then the curve */
+  const GW=520,GH=330,gx=62,gy=276,gw=440,gh=256;
+  function results(){ const X=t=>gx+t/100*gw, Y=p=>gy-p/110*gh; let s=`<rect x="${gx}" y="${gy-gh}" width="${gw}" height="${gh}" fill="#fbfdfe"/>`;
+    for(let t=0;t<=100;t+=20) s+=`<line x1="${X(t)}" y1="${gy}" x2="${X(t)}" y2="${gy-gh}" stroke="#e3ebee"/>`+txt(X(t),gy+18,String(t)); for(let p=0;p<=100;p+=20) s+=`<line x1="${gx}" y1="${Y(p)}" x2="${gx+gw}" y2="${Y(p)}" stroke="#e3ebee"/>`+txt(gx-9,Y(p)+4.5,String(p),{a:"end"});
+    if(curve){ let d=""; for(let t=0;t<=100;t++) d+=(t?"L":"M")+f1(X(t))+" "+f1(Y(V.vp(t))); s+=`<path d="${d}" fill="none" stroke="${RED}" stroke-width="3.5"/>`+txt(X(66),Y(62),"vapor pressure curve",{c:RED,w:700,fs:14.5,a:"middle"}); }
+    trials.concat([{T:100,P:ATM}]).forEach(q=>{ s+=`<circle cx="${f1(X(q.T))}" cy="${f1(Y(q.P))}" r="7.5" fill="${BLUE}" stroke="#fff" stroke-width="1.8"/>`; });
+    s+=`<path d="M${gx} ${gy-gh}V${gy}H${gx+gw}" fill="none" stroke="${INK}" stroke-width="2.4"/>`+txt(gx+gw/2,gy+42,"Water temperature (°C)",{fs:14.5,w:700,c:INK})+`<g transform="rotate(-90 18 ${gy-gh/2})">${txt(18,gy-gh/2,"Pressure (kPa)",{fs:14.5,w:700,c:INK})}</g>`;
+    $("g").innerHTML=`<svg viewBox="0 0 ${GW} ${GH}" role="img" aria-label="Graph of the pressure at which boiling began against water temperature">${s}</svg>`; }
+  function table(){ $("tb").innerHTML=trials.map(q=>`<tr><td>${f1(q.T)}</td><td>${f1(q.P)}</td><td>${q.min<q.T-.05?f1(q.min):"–"}</td></tr>`).join("")+`<tr><td>100.0 <small>(heated in an open pot)</small></td><td>101.3</td><td>–</td></tr>`; }
+  const seen=()=>trials.length;
+  function info(){ const n=seen(); let h;
+    if(!curve) h=`<b>Investigate</b><span>Find the pressure at which boiling begins for three different water temperatures. So far you have ${n} of 3.</span>${n?`<span>Try stopping the pump, or letting air back in, while the water is boiling.</span>`:""}`+($("bpq").firstChild&&!asked?`<span>Compare the pressure and the temperature in each row of your table. Then answer the question in <b>Pressure and boiling point</b>, below.</span>`:"")+($("enr").firstChild?`<span>The temperature decreased as the water boiled. Use <b>Energy Transfer During Boiling</b>, below, to find out where the energy went.</span>`:"")+(n>=3?`<span>Compare the first two columns of your table. Then add the curve to your graph.</span><button class="btn sm" type="button" data-r="cv">Show the vapor pressure curve</button>`:"");
+    else { h=""; if(!$("why").firstChild) reveal(); }
+    $("inv").hidden=!h;
+    $("inv").innerHTML=h; const b=host.querySelector('[data-r="cv"]'); if(b) b.addEventListener("click",()=>{ curve=true; info(); results(); slowParts(); predMsg(); }); }
+  function reveal(){ $("why").innerHTML=`<div><b>Pressure and boiling</b><p>Your points fall on the vapor pressure curve. Water boils when its vapor pressure equals the pressure on its surface. The pump lowered the pressure on the surface until the two were equal, so the water boiled without being heated.</p></div><div><b>Temperature and boiling</b><label><span>${QX}</span><textarea rows="4" data-r="ex" maxlength="900"></textarea></label><div class="vac-pa"><button class="btn sm" type="button" data-r="ego">${V.grader?"Check my explanation":"Compare with a sample answer"}</button><button class="btn ghost sm" type="button" data-r="esh" hidden>Show a sample answer</button></div><div class="vac-pm" data-r="em" aria-live="polite"></div><div class="vac-sa" data-r="es" hidden><b>Sample answer</b><p>Energy is needed to overcome the intermolecular forces between water molecules as they change from liquid to gas. This energy came from the liquid water, so the average kinetic energy of the molecules left in the liquid decreased, and the temperature decreased.</p></div></div>`;
+    $("esh").addEventListener("click",()=>{ $("es").hidden=false; $("esh").hidden=true; });
+    $("ego").addEventListener("click",()=>{ const x=$("ex").value.trim(); if(x.split(/\s+/).length<4) return say("em","ask","Write your own explanation first."); const g=V.grader?V.grader(x):null, open=()=>{ $("es").hidden=false; $("esh").hidden=true; };
+      if(!g){ say("em","","Compare your explanation with the sample answer. Add anything that is missing."); return open(); }
+      if(g.v==="ok"){ say("em","good","Your explanation has the energy, the intermolecular forces and the reason the temperature decreased."); return open(); }
+      if(g.v==="ask"){ say("em","","This answer could not be checked. Compare it with the sample answer."); return open(); }
+      say("em","ask",g.msg||"Read the question again and add to your explanation."); if($("es").hidden) $("esh").hidden=false; }); }
+  /* predictions: submit, run, compare with the evidence, revise */
+  const say=(k,c,t)=>{ const e=$(k); e.className="vac-pm"+(c?" "+c:""); e.textContent=t; };
+  function submit(skip){ const B=V.readPrediction("boil",$("pb").value), K=V.readPrediction("temp",$("pt").value);
+    if(!skip&&!(B.ok&&K.ok)){ tries++; say("pbm",B.ok?"":"ask",B.ok?B.note:B.msg); say("ptm",K.ok?"":"ask",K.ok?K.note:K.msg); say("pm","",""); $("psk").hidden=tries<2; return; }
+    pred={B:B.pos,K:K.pos}; say("pbm","",B.ok?B.note:""); say("ptm","",K.ok?K.note:""); $("psk").hidden=true; $("pgo").hidden=true; predMsg(); slowParts(); }
+  /* the question on pressure and boiling point opens with the first result; the energy close-up opens after it */
+  function ask(){ if($("bpq").firstChild) return; $("bpq").innerHTML=`<div><b>Pressure and boiling point</b><div data-r="bpx"></div></div>`; A.SIMQ.explain($("bpx"),{id:"vboil",q:QB,good:"Your answer connects the lower pressure, the lower boiling point and the vapor pressure of the liquid.",sample:"Reducing the atmospheric pressure on a liquid lowers its boiling point. A liquid boils when its vapor pressure equals the pressure on its surface. When that pressure is lower, the vapor pressure of the liquid can equal it at a lower temperature.",done:()=>{ asked=true; if(cooled) energy(); }}); info(); }
+  function energy(){ cooled=true; if(!asked||$("enr").firstChild) return; $("enr").hidden=false; V.EnergyView($("enr")); info(); }
+  function predMsg(){ if(pred==null||said) return; const t0=trials.find(q=>Math.abs(q.T-20)<1);
+    if(!t0||t0.min>=13){ say("pm","good","Prediction recorded. Click the vacuum pump in the picture and compare what happens."); return; }
+    said=1; const res=(p,yes,saw)=>p===yes?["good",saw+" This matches your prediction."]:p==null||p==="mixed"?["",saw+" Compare this with what you wrote."]:["ask",saw+" This does not match your prediction."];
+    say("pbm",...res(pred.B,"yes","The water boiled.")); say("ptm",...res(pred.K,"down","The temperature of the water decreased."));
+    const right=pred.B==="yes"&&pred.K==="down"; say("pm","",right?"Your data support both predictions.":""); $("rev").hidden=right; }
+  function revise(){ const x=$("rv").value, B=V.readPrediction("boil",x), K=V.readPrediction("temp",x), nb=pred.B!=="yes", nk=pred.K!=="down";
+    if(!x.trim()) return say("rm","ask","Type your revised prediction here.");
+    if(nb&&B.pos!=="yes"&&B.pos!=="mixed") return say("rm","ask",B.pos==="no"?"Watch the beaker again. Were there bubbles in the water?":"Include whether the water boiled.");
+    if(nk&&K.pos!=="down") return say("rm","ask",K.pos&&K.pos!=="mixed"?"Look at the temperature graph again. Which way did the line go while the water boiled?":"Include what happened to the temperature of the water.");
+    say("rm","good","Your data support this."); }
+  ["pb","pt"].forEach(k=>$(k).addEventListener("input",()=>{ if(pred&&!ran){ pred=null; $("pgo").hidden=false; say("pm","","Submit your prediction again to turn on the pump."); slowParts(); } }));
+  $("pgo").addEventListener("click",()=>submit(false)); $("psk").addEventListener("click",()=>submit(true)); $("rgo").addEventListener("click",revise);
+  function newWater(t){ start=t; m.reset(t); cur=null; log=[{t:0,T:t,P:ATM,s:0}]; clk=0; open=false; part.reset(m); press("tmp",b=>+b.dataset.t===t); slowParts(); graph(); }
+  $("tmp").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) newWater(+b.dataset.t); });
+  $("new").addEventListener("click",()=>newWater(start));
+  const tap=(k,f)=>{ const e=sv(k); e.addEventListener("click",f); e.addEventListener("keydown",v=>{ if(v.key==="Enter"||v.key===" "){ v.preventDefault(); f(); } }); };
+  const play=()=>{ paused=false; $("pause").textContent="Pause"; };
+  tap("pumpb",()=>{ if(pred==null){ say("pm","ask","Submit a prediction first. Then the pump will turn on."); return; } ran=true; $("pb").readOnly=$("pt").readOnly=true; m.pump=!m.pump; if(m.pump){ m.vent=false; open=false; } play(); slowParts(); });
+  tap("valve",()=>{ if(open){ open=false; m.vent=false; } else { open=true; m.pump=false; m.vent=m.P()<ATM-.05; } play(); slowParts(); });
+  $("pause").addEventListener("click",()=>{ paused=!paused; $("pause").textContent=paused?"Play":"Pause"; });
+  $("spd").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; slow=b.dataset.s==="1"; press("spd",x=>x===b); });
+  let vis=0;
+  function advance(dt){ const ev=m.step(dt);
+    if(ev==="onset"){ const o=m.onset; cur=trials.find(q=>Math.abs(q.T-o.T)<1.5)||null; if(!cur){ cur={T:o.T,P:o.P,min:o.T}; trials.push(cur); trials.sort((a,b)=>a.T-b.T); if(trials.length>6){ const x=trials.find(q=>q!==cur&&![20,37,60,80].some(s=>Math.abs(s-q.T)<.1)); if(x) trials.splice(trials.indexOf(x),1); } } table(); info(); results(); ask(); }
+    if(cur&&m.T<cur.min){ const was=cur.min; cur.min=m.T; if(cur.T-m.T>7) energy(); if(Math.floor(was*2)!==Math.floor(m.T*2)||m.T===0) table(); if(was>=13&&m.T<13) predMsg(); }
+    /* the clock of the live graphs runs only while something is changing */
+    const q=log[log.length-1], moving=m.vent||(m.pump&&m.ice<1)||m.boil>0||Math.abs(q.P-m.P())>.02; if(moving){ clk+=dt; if(clk-q.t>.12){ log.push({t:clk,T:m.T,P:m.P(),s:m.vent?3:m.ice>0&&m.boil>0?2:m.boil>.05?1:0}); if(log.length>1600) log=log.filter((_,i)=>i%2===0||i>1500); } } }
+  V._last.advance=(s)=>{ for(let t=0;t<s;t+=.02){ advance(.02); part.step(.02,m); } slowParts(); graph(); part.draw(m); };
+  T.loop($("pv"),(dt,t)=>{ if(paused||!(dt>0)) return; /* the first frame can report a time step below zero */ const k=slow?.6:1; dt*=k; vis+=dt; advance(dt); part.step(dt,m); part.draw(m); bubbles(dt,t*k); flow(t*k); tick+=dt; if(tick>.09){ tick=0; slowParts(); graph(); } });
+  slowParts(); graph(); results(); table(); info(); part.draw(m); };
+
+/* ---------- close-up: energy passes from the liquid to a molecule that leaves ----------
+   12 molecules with 3 squares of energy each. A molecule needs 4 more squares, passed on by its neighbors, to separate. Squares are never lost.
+   One color only. An empty outline marks energy that was there at the start. Nothing heats the water. */
+V.EnergyView=function(host){ const E0=3, NEED=4, MAX=4, N=12, KE="#f08c00", OUT="#a08a6c", D=[2.8,3.2,2.6];
+  let mol,ph=0,u=0,tgt=null,don=[],gas=0,left=0,clock=0,shown=E0;
+  host.innerHTML=`<div class="vac-en"><h4>Energy Transfer During Boiling</h4><p>These water molecules are at the surface of the boiling water in the vacuum chamber. Nothing heats the water. Free one molecule at a time and follow the squares of energy.</p>
+   <div class="controls"><button class="btn sm" type="button" data-e="go">Free one molecule</button><button class="btn ghost sm" type="button" data-e="re">Start over</button></div>
+   <div class="vac-two"><div class="vac-gr vac-e1"><svg data-e="sc" viewBox="0 0 460 400" role="img" aria-label="Twelve water molecules at the surface of boiling water. Each molecule starts with three squares of energy."></svg></div><div class="vac-gr vac-e2"><svg data-e="en" viewBox="0 0 330 400" role="img" aria-label="Energy in the liquid at the start and now, energy in the gas, and the temperature of the liquid"></svg></div></div>
+   <ol class="vac-steps" data-e="st"><li></li><li></li><li></li></ol><div class="vac-cmp" data-e="cp" aria-live="polite" hidden></div><p class="vac-nt">This model has only 12 molecules, so its temperature changes much more for each molecule than it would in a real beaker.</p></div>`;
+  const $=k=>host.querySelector(`[data-e="${k}"]`), liq=()=>mol.filter(q=>!q.gas), sum=()=>liq().reduce((a,q)=>a+q.e,0), avg=()=>{ const L=liq().filter(q=>q!==tgt||ph<2); return L.reduce((a,q)=>a+q.e,0)/L.length; };
+  /* rows fill from the bottom; the molecules of a part-filled top row spread out */
+  function place(now){ const L=liq(); [...new Set(L.map(q=>q.row))].forEach(rw=>{ const R=L.filter(q=>q.row===rw).sort((a,b)=>a.x-b.x), n=R.length; R.forEach((q,i)=>{ q.tx=n===4?58+i*110:222+(i-(n-1)/2)*(n===3?126:140); q.ty=212+rw*72; if(now){ q.x=q.tx; q.y=q.ty; } }); }); }
+  function reset(){ mol=Array.from({length:N},(_,i)=>({x:58+(i%4)*110,y:0,row:Math.floor(i/4),e:E0,g:E0,a:[.3,-.5,.7,-.2,2.8,.1,-.7,3.3,.5,2.6,-.3,.8][i],p:i*2.4,gas:false})); ph=0; u=0; tgt=null; don=[]; gas=left=0; shown=E0; $("cp").hidden=true; place(true); steps(); draw(); }
+  const S=["Neighboring molecules collide with the circled molecule and pass energy to it.","The molecule uses this energy to overcome the intermolecular forces that hold it in the liquid. It leaves as a gas and takes the energy with it.","The molecules left in the liquid have less kinetic energy, and nothing replaces it. The temperature of the liquid decreases."];
+  function steps(){ [...$("st").children].forEach((e,i)=>{ e.textContent=ph>i||left>0?S[i]:"…"; e.className=ph===i+1?"on":""; }); $("go").disabled=ph>0||left>=MAX; }
+  function go(){ if(ph||left>=MAX) return; tgt=liq().filter(q=>q.row===0).sort((a,b)=>Math.abs(a.x-215)-Math.abs(b.x-215))[0]; const near=q=>Math.hypot(q.x-tgt.x,q.y-tgt.y); don=liq().filter(q=>q!==tgt).sort((a,b)=>b.e-a.e||near(a)-near(b)).slice(0,NEED); tgt.sx=tgt.x; tgt.sy=tgt.y; tgt.nb=liq().filter(q=>q!==tgt).sort((a,b)=>near(a)-near(b)).slice(0,3); ph=1; u=0; steps(); }
+  function next(){ if(ph===1){ don.forEach(q=>q.e--); tgt.own=tgt.e; tgt.e+=NEED; ph=2; } else if(ph===2){ gas+=tgt.e; tgt.gas=true; left++; ph=3; place(); } else { ph=0; tgt=null; $("cp").hidden=false; $("cp").innerHTML=`<span><b>Start:</b> 12 molecules in the liquid with an average of 3.0 squares of energy each</span><span><b>Now:</b> ${liq().length} molecules in the liquid with an average of ${f1(avg())} squares of energy each</span>`; } u=0; steps(); }
+  const W=(q,x,y)=>{ const a=q.a+Math.sin(clock*(.5+q.g*.35)+q.p)*.12*Math.min(3,q.g), h=k=>[x+Math.sin(a+k*.91)*21,y+Math.cos(a+k*.91)*21]; const H=[h(1),h(-1)]; return H.map(c=>`<line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(c[0])}" y2="${f1(c[1])}" stroke="${INK}" stroke-width="3"/>`).join("")+H.map(c=>`<circle cx="${f1(c[0])}" cy="${f1(c[1])}" r="10" fill="${HC}" stroke="${INK}" stroke-width="1.2"/><text x="${f1(c[0])}" y="${f1(c[1]+4)}" font-size="11" font-weight="800" fill="#fff" text-anchor="middle" font-family="Inter,Arial">H</text>`).join("")+`<circle cx="${f1(x)}" cy="${f1(y)}" r="15" fill="${OC}" stroke="${INK}" stroke-width="1.2"/><text x="${f1(x)}" y="${f1(y+5.5)}" font-size="15" font-weight="800" fill="#fff" text-anchor="middle" font-family="Inter,Arial">O</text>`; };
+  const sq=(x,y,on,z=13)=>`<rect x="${f1(x+.8)}" y="${f1(y+.8)}" width="${z-1.6}" height="${z-1.6}" rx="2.5" fill="${on?KE:"#fff"}" stroke="${on?"#b35f00":OUT}" stroke-width="1.4"${on?"":' stroke-dasharray="2.6 2"'}/>`, tx=(x,y,t,o={})=>T.t(x,y,t,Object.assign({fs:14.5,w:700,c:INK},o)), ease=k=>k*k*(3-2*k);
+  const pos=q=>{ const g=Math.min(3,q.g), m=g*1.05, k=.8+g*1.4; return [q.x+Math.sin(clock*k*1.7+q.p)*m,q.y+Math.cos(clock*k*1.3+q.p*1.7)*m]; };
+  const sent=i=>ph===1&&clamp(u*1.7-i*.2,0,1)>0;
+  function draw(){ const top=left>=MAX&&ph===0?244:172, P=new Map(mol.map(q=>[q,pos(q)])), wave=Array.from({length:24},(_,i)=>`L${i*20} ${f1(top+Math.sin(i*.8+clock)*1.8)}`).join(""); let s=`<rect x="0" y="0" width="460" height="400" fill="#fff"/><path d="M0 ${top}${wave}V400H0Z" fill="#def0fb"/><path d="M0 ${top}${wave}" fill="none" stroke="#3f8fd0" stroke-width="2.4"/>`+tx(12,22,"gas",{a:"start",c:"#495057"})+tx(12,top-9,"liquid",{a:"start",c:"#1f6f9c"});
+    if(tgt&&ph<3){ const [x,y]=P.get(tgt); tgt.nb.forEach(q=>{ const [a,b]=P.get(q), d=Math.hypot(a-x,b-y), o=ph===1?1:clamp((190-d)/60,0,1); s+=`<line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(a)}" y2="${f1(b)}" stroke="${INK}" stroke-width="2.6" stroke-dasharray="3 6" stroke-linecap="round" opacity="${f1(o)}"/>`; });
+      if(ph===1) { const q=tgt.nb.map(z=>P.get(z)).sort((a,b)=>b[0]-a[0])[0]; s+=`<rect x="238" y="100" width="214" height="24" rx="6" fill="#fff" stroke="${INK}" stroke-width="1.2"/>`+tx(345,117,"intermolecular forces",{fs:14})+`<path d="M${f1((x+q[0])/2+20)} 124L${f1((x+q[0])/2+8)} ${f1((y+q[1])/2-5)}" stroke="${INK}" stroke-width="1.6"/>`; } }
+    mol.forEach(q=>{ const [x,y]=P.get(q); s+=W(q,x,y); });
+    /* each molecule's own squares: filled = energy it has, outline = energy it had at the start */
+    mol.forEach(q=>{ if(q===tgt&&ph===2||q.gas) return; const i=don.indexOf(q), n=q.e-(i>=0&&sent(i)?1:0); for(let k=0;k<E0;k++) s+=sq(q.x+35,q.y+8-k*14,k<n); });
+    const row=(x,y,n)=>Array.from({length:n},(_,i)=>sq(x-n*7+i*14,y,true,14)).join("");
+    mol.forEach(q=>{ if(q.gas) s+=row(q.x,q.y+36,q.e); });
+    if(tgt&&ph<3){ const [x,y]=P.get(tgt); s+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="33" fill="none" stroke="#1f8fa8" stroke-width="3.5"/>`; if(ph===2) s+=row(x,y-54,tgt.e); }
+    if(ph===1){ const [x,y]=P.get(tgt); don.forEach((q,i)=>{ const k=ease(clamp(u*1.7-i*.2,0,1)); if(!sent(i)) return; const a=[q.x+35,q.y+8-(q.e-1)*14], b=[x-28+i*14,y-54]; s+=sq(a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,true,14); }); }
+    $("sc").innerHTML=s;
+    /* the count: starting energy stays outlined */
+    const out=ph===2, lk=sum()-(out?tgt.e:0), gk=gas+(out?tgt.e:0), nl=liq().length-(out?1:0), grid=(x,y,n,of)=>Array.from({length:of},(_,i)=>sq(x+(i%9)*18,y+Math.floor(i/9)*18,i<n,16)).join("");
+    let e=`<rect x="0" y="0" width="330" height="400" fill="#fff"/>`+tx(14,26,"Energy in the gas",{a:"start"})+(gk?grid(14,38,gk,gk):tx(14,54,"none yet",{a:"start",w:500,c:"#5f6b72",fs:14}))+tx(14,160,"Energy in the liquid",{a:"start"})+grid(14,172,lk,N*E0);
+    e+=tx(14,268,`Start: ${N*E0} squares`,{a:"start",w:600,fs:14})+tx(14,288,`Now: ${lk} squares`,{a:"start",w:600,fs:14})+tx(14,312,gk?`The ${gk} squares the liquid lost`:"",{a:"start",w:500,c:"#5f6b72",fs:13.5})+tx(14,329,gk?"are now in the gas.":"",{a:"start",w:500,c:"#5f6b72",fs:13.5});
+    e+=sq(14,356,true,16)+tx(36,369,"energy",{a:"start",w:600,fs:14})+sq(112,356,false,16)+tx(134,369,"energy at the start",{a:"start",w:600,fs:14});
+    const deg=e=>.12+.7*clamp(e/3,0,1), th=A.SIMK.therm(273,54,248,20,0,1,deg(shown)), y0=th.y(deg(E0)), y1=th.y(deg(shown)); e+=th.svg+tx(273,28,"Temperature",{fs:14})+tx(273,46,"of the liquid",{fs:14})+`<path d="M256 ${f1(y0)}H290" stroke="${INK}" stroke-width="2.2" stroke-dasharray="4 3"/>`+tx(293,y0+4.5,"start",{a:"start",fs:13});
+    if(y1-y0>16) e+=`<path d="M256 ${f1(y1)}H290" stroke="${INK}" stroke-width="2.2"/>`+tx(293,y1+4.5,"now",{a:"start",fs:13});
+    $("en").innerHTML=e; }
+  function run(dt){ clock+=dt; if(ph){ u+=dt/D[ph-1]; if(ph===2){ const k=ease(clamp(u*1.05,0,1)), gx=62+left*112, gy=62; tgt.x=tgt.sx+(gx-tgt.sx)*k; tgt.y=tgt.sy+(gy-tgt.sy)*k; } if(u>=1) next(); }
+    mol.forEach(q=>{ let e=q.e; if(ph===1&&don.includes(q)) e-=clamp(u*1.4-.2,0,1); if(q===tgt||q.gas) e=E0; q.g+=(e-q.g)*Math.min(1,dt*3); if(!q.gas&&q!==tgt){ q.x+=(q.tx-q.x)*Math.min(1,dt*2); q.y+=(q.ty-q.y)*Math.min(1,dt*2); } });
+    const L=liq().filter(q=>q!==tgt); shown+=(L.reduce((a,q)=>a+q.g,0)/L.length-shown)*Math.min(1,dt*4); }
+  $("go").addEventListener("click",go); $("re").addEventListener("click",reset);
+  reset(); T.loop($("sc"),dt=>{ if(!(dt>0)) return; run(Math.min(dt,.05)); draw(); });
+  V._en={run:s=>{ for(let t=0;t<s;t+=.02) run(.02); draw(); },get s(){ return {ph,left,liq:sum(),gas,avg:avg(),shown}; }}; };
+
+V.questions=[
+ {type:"mc",stem:"Which statement describes the inside of a bubble in the boiling water?",choices:["water molecules that have separated from one another","hydrogen and oxygen molecules that formed when water molecules broke apart","air molecules that the pump pulled into the water","empty space with no particles in it"],ans:1,explain:"Boiling overcomes the intermolecular forces between water molecules. The covalent bonds inside each molecule do not break, so the bubbles contain water vapor."},
+ {type:"mc",stem:"A sample of water at 60 °C is placed in the chamber. Based on the data from the simulation, at which chamber pressure will the water boil?",choices:["101.3 kPa","47.3 kPa","25.0 kPa","19.0 kPa"],ans:4,explain:"At 60 °C, boiling begins at 19.9 kPa. Only 19.0 kPa is at or below that pressure."},
+ {type:"mc",stem:"Water at 37 °C is boiling in the chamber. A student turns off the pump and leaves the air valve closed. Which statement explains why the water soon stops boiling?",choices:["Air leaks into the jar and warms the water.","Water vapor collects in the jar, so the pressure on the water increases until it equals the vapor pressure of the water.","The water runs out of molecules that have enough energy to leave the liquid.","The vapor pressure of the water decreases to 0 kPa."],ans:2,explain:"With the pump off, the water vapor has nowhere to go. The pressure in the jar rises until it equals the vapor pressure of the water, so bubbles can no longer form."},
+ {type:"mc",stem:"No heat is added to the water in the chamber as it boils. Which statement describes the energy changes as some of the water changes from liquid to gas?",choices:["The average kinetic energy of the remaining liquid increases, and the potential energy of the molecules that become gas increases.","The average kinetic energy of the remaining liquid increases, and the potential energy of the molecules that become gas decreases.","The average kinetic energy of the remaining liquid decreases, and the potential energy of the molecules that become gas increases.","The average kinetic energy of the remaining liquid decreases, and the potential energy of the molecules that become gas decreases."],ans:3,explain:"The thermometer shows that the temperature decreases, so the average kinetic energy of the liquid decreases. Molecules that separate from one another gain potential energy."},
+ {type:"mc",stem:"Water boiling in a pot on a stove stays at 100 °C, but water boiling in the vacuum chamber gets colder. Which statement explains this difference?",choices:["The stove replaces the energy that the liquid loses as molecules separate, but nothing replaces it in the chamber.","Molecules need energy to separate in the pot, but they need no energy to separate in the chamber.","The covalent bonds in water break in the chamber, but they do not break in the pot.","The vacuum pump cools the glass jar, and the jar cools the water."],ans:1,explain:"Energy is needed to overcome intermolecular forces in both places. On the stove, the burner supplies it. In the chamber, it comes from the liquid, so the average kinetic energy of the liquid decreases."},
+ {type:"cr",gid:"vac_eth",stem:"A student repeats the investigation with ethanol and lowers the pressure in the chamber to 50. kPa. Use Reference Table H to determine the boiling point of ethanol at this pressure. Then compare it with the boiling point of ethanol at standard pressure.",parts:["Boiling point at 50. kPa (°C)","Comparison"],model:["About 62 °C. Values from 60 °C to 64 °C earn credit.","Ethanol boils at a lower temperature at 50. kPa than at standard pressure, where its boiling point is about 78 °C."],noCredit:"A comparison that gives no direction, such as “it is different.”"},
+ {type:"cr",gid:"vac_heat",stem:"A student watches bubbles form in the beaker and claims that the pump must have heated the water to 100 °C. Support or refute the student’s claim. Use evidence from the simulation.",parts:["Support or refute","Evidence"],model:["Refute.","Evidence: the water began to boil at 20 °C, and the thermometer showed its temperature decreasing as it boiled. It boiled because the pressure on its surface had decreased to its vapor pressure, 2.3 kPa. Data from another starting temperature also earn credit."],noCredit:"“Refute” with no temperature from the simulation."},
+ {type:"cr",gid:"vac_milk",stem:"Milk is concentrated in a sealed tank before it is dried into milk powder. A pump lowers the pressure in the tank so that the water in the milk boils at about 60 °C, which protects the flavor of the milk. Use your results to determine the pressure needed for water to boil at 60 °C. Then explain, in terms of vapor pressure, why the water can boil at this temperature.",parts:["Pressure (kPa)","Explanation"],model:["The pressure is about 20 kPa (19.9 kPa in the data table).","At 60 °C, the vapor pressure of water is about 20 kPa. The water boils because its vapor pressure equals the pressure on its surface."],noCredit:"An explanation that says only that the pressure is low and does not mention vapor pressure."}
+];
+})();
+
 /* ==== DEC9 END ==== */
