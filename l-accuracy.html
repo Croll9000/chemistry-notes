@@ -7,7 +7,7 @@
 <title>Accuracy, Precision & Percent Error</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=c20fbc8783">
+<link rel="stylesheet" href="site.css?v=8165173e6f">
 </head>
 <body>
 <style>
@@ -159,7 +159,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=c20fbc8783"></script>
+<script src="site.js?v=8165173e6f"></script>
 <script>(function(){
 
 const A=AS, L=A.U0, U=A.U1, T=L.T;
@@ -216,7 +216,7 @@ L.PlaceTrials(A.$("#pt-host"));
     else { const meas=A.pick([A.rand(965,998),A.rand(1003,1016)])/10; S={acc:100.0,meas,dp:1,u:"°C"}; A.$("#cb-acc").innerHTML=`100.0 °C (water boils at 100.0 °C at 1 atm)`; }
     A.$("#cb-u").textContent=S.u; draw(); msg(mode==="bal"? "The standard mass is on the balance. Record the reading." : "The thermometer is in boiling water (at 1 atm). Use the zoom window to read it.",""); }
   function draw(){ let s=`<rect width="560" height="380" fill="#fff"/><rect x="0" y="350" width="560" height="30" fill="#c9a77a"/>`;
-    if(mode==="bal"){ const w=320,x=120, y=350-214*w/280; const panY=y+98*w/280; s+=L.balance(x,y,w,S.meas.toFixed(2)+" g");
+    if(mode==="bal"){ const w=320,x=120, y=350-197*w/280; const panY=y+(98+(AS.U1.balDy||0))*w/280; s+=L.balance(x,y,w,S.meas.toFixed(2)+" g");
       const cx=x+w/2; s+=`<g transform="translate(${cx},${panY})"><rect x="-26" y="-14" width="52" height="14" rx="3" fill="#c9a24a" stroke="#1b2328" stroke-width="2"/><rect x="-14" y="-38" width="28" height="24" rx="4" fill="#d8b45a" stroke="#1b2328" stroke-width="2"/><rect x="-7" y="-50" width="14" height="12" rx="3" fill="#d8b45a" stroke="#1b2328" stroke-width="2"/>${T(0,-20,S.acc+" g",{fs:10})}</g>`;
       sc.innerHTML=s; if(lens){ lens.show(false); } }
     else { s+=`<rect x="196" y="334" width="128" height="16" rx="3" fill="#5b6168" stroke="#1b2328" stroke-width="1.5"/><path d="M210 230V326a4 4 0 0 0 4 4h92a4 4 0 0 0 4-4V230" fill="#f6fbfd" stroke="#1b2328" stroke-width="2.5"/><path d="M212 262H308V326a2 2 0 0 1-2 2h-92a2 2 0 0 1-2-2Z" fill="#cfe9f7"/>`;

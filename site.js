@@ -2129,7 +2129,7 @@ U.Calc = (host, spec)=>{
     ins.forEach((el,i)=>{ const ok= terms[i].atol!=null? Math.abs(num(el.value)-terms[i].val)<=terms[i].atol : near(num(el.value),terms[i].val,.005); el.classList.toggle("ok",ok); el.classList.toggle("no",!ok); if(!ok) bad.push(terms[i].name); });
     if(bad.length){ ans.classList.remove("ok","no"); msg.className="status cx-msg bad"; msg.innerHTML=`Check the box${bad.length>1?"es":""} for <b>${bad.join("</b> and <b>")}</b>. Plug in the measured values first.`; spec.onWrong&&spec.onWrong(); return; }
     const a=num(ans.value), ck=spec.check? spec.check(ans.value,a) : spec.strict? null : A.lenient(ans.value,spec.ans,spec.round||{sf:spec.sf||3}), ok= ck!=null? ck===true : spec.atol!=null? Math.abs(a-spec.ans)<=spec.atol : near(a,spec.ans,spec.tol??.02);
-    if(typeof ck==="string"){ ans.classList.add("no"); msg.className="status cx-msg bad"; msg.innerHTML=ck; spec.onWrong&&spec.onWrong(); return; }
+    if(typeof ck==="string"){ ans.classList.remove("no","ok"); msg.className="status cx-msg warn"; msg.innerHTML=ck; spec.onWrong&&spec.onWrong(); return; }
     ans.classList.toggle("ok",ok); ans.classList.toggle("no",!ok);
     if(ok){ done=true; dd&&dd.lock(); msg.className="status cx-msg good"; msg.innerHTML=`✔ ${ansT.sym} = ${spec.ansText??spec.ans.toFixed(spec.dp??2)} ${ansT.unit||""}`; spec.onCorrect&&spec.onCorrect(); }
     else { msg.className="status cx-msg bad"; msg.innerHTML= isNaN(a)? "Now do the math and type the answer in the last box." : solving? `Your numbers are in the right place, but the value of ${ansT.sym} isn’t right. Rearrange the equation to get ${ansT.sym} by itself, then calculate (use the calculator in the top bar).` : `Your numbers are in the right place, but the answer isn’t right. Redo the ${spec.form==="frac"?"division":"math"} (use the calculator in the top bar).`; spec.onWrong&&spec.onWrong(); }
@@ -2406,8 +2406,8 @@ L.Station = function(host, o={}){
     task.innerHTML= S.inB<0? `Drag the thermometer into one of the beakers. Wait for the red liquid to stop moving, then read it.` : `The thermometer is in the ${BEAK[S.inB].name}. ${Math.abs(S.shown-S.target)>0.02?"Wait for the liquid to stop moving…":"Read the top of the red liquid."} It is marked every 1 °C.`; unitEl.textContent="°C"; }
   /* ---- balance ---- */
   function newBal(){ const w=A.pick(L.weighables); S={tool:"bal",w,mass:A.rand(150,25000)/100,placed:false,pos:{x:470,y:FLOOR},inc:0.01,unit:"g",digital:true}; }
-  function drawBal(){ let s=table(); const bx=90, bw=300; s+=L.balance(bx,FLOOR-214*bw/280,bw,S.placed? S.mass.toFixed(2)+" g":"0.00 g");
-    const panY=FLOOR-214*bw/280+98*bw/280; const p= drag? drag : S.placed? {x:bx+bw/2,y:panY} : S.pos;
+  function drawBal(){ let s=table(); const bx=90, bw=300; s+=L.balance(bx,FLOOR-197*bw/280,bw,S.placed? S.mass.toFixed(2)+" g":"0.00 g");
+    const panY=FLOOR-197*bw/280+(98+(A.U1.balDy||0))*bw/280; const p= drag? drag : S.placed? {x:bx+bw/2,y:panY} : S.pos;
     s+=`<g class="st-obj" style="cursor:grab">${S.w.draw(p.x,p.y)}<rect x="${p.x-30}" y="${p.y-44}" width="60" height="46" fill="transparent"/></g>`;
     scn.innerHTML=s+(!S.placed&&!drag?T(470,300,`Drag the ${S.w.name} onto the balance`,{fs:14,c:"#5f6b72"}):"");
     task.innerHTML=`Find the mass of the ${S.w.name}. A digital balance does the estimating for you: record every digit it shows.`; unitEl.textContent="g"; }
@@ -2738,7 +2738,7 @@ L.TempGame=function(host){
       U.Calc(A.$("#tc-c"),{lhs:{sym:"K",name:"temperature",unit:"K"},form:"line",terms:[{sym:"°C",name:"Celsius temperature",unit:"°C",val:c,atol:.001},"+",{sym:"273.15",name:"constant",unit:"",val:273.15,atol:.001}],ans:k,ansText:`${k.toFixed(2)} → ${L.roundDp(k,dp).toFixed(dp)}`,check:v=>chk(v,k,dp),onCorrect:()=>win(`${c.toFixed(dp)} °C + 273.15 = ${k.toFixed(2)} → ${L.roundDp(k,dp).toFixed(dp)} K`),onWrong:()=>g.lose()}); }
     else { const k=+(A.rand(150,6000)/10).toFixed(dp); const c=k-273.15; A.$("#tc-q").innerHTML=`${k.toFixed(dp)} K = ? °C`;
       U.Calc(A.$("#tc-c"),{lhs:{sym:"K",name:"Kelvin temperature",unit:"K",val:k,atol:.001},form:"line",terms:[{sym:"°C",name:"Celsius temperature",unit:"°C",unk:true},"+",{sym:"273.15",name:"constant",unit:"",val:273.15,atol:.001}],ans:c,ansText:`${c.toFixed(2)} → ${L.roundDp(c,dp).toFixed(dp)}`,check:v=>chk(v,c,dp),onCorrect:()=>win(`${k.toFixed(dp)} K = °C + 273.15, so °C = ${c.toFixed(2)} → ${L.roundDp(c,dp).toFixed(dp)} °C`),onWrong:()=>g.lose()}); } }
-  function chk(v,exact,dp){ const x=L.num(v); if(isNaN(x)) return "Type your answer as a number."; if(Math.abs(x+exact)<0.6&&Math.abs(exact)>1) return "Check the sign. Kelvin is always 273.15 more than Celsius."; return A.lenient(v,exact,{dp}); }
+  function chk(v,exact,dp){ const x=L.num(v); if(isNaN(x)) return "Type your answer as a number."; if(Math.abs(x+exact)<0.6&&Math.abs(exact)>1) return "Check the sign. Kelvin is always 273.15 more than Celsius."; return A.lenient(v,exact,{dp,abs:Math.max(.16,1.01*Math.pow(10,-dp))}); }
   const win=t=>{ g.win(); g.msg("✔ "+t,"good"); g.later(next,2800); };
   next();
 };
@@ -2885,7 +2885,7 @@ L.U0BANK=[
   fig:A.tbl("Figure 1: Body Temperatures",["Condition","Temperature (°C)"],[["Normal","37.0"],["Patient with fever","39.2"]]),
   qs:[{type:"mc",stem:"What is the patient’s temperature in kelvin?",choices:["233.9 K","312.4 K","351.4 K","585.4 K"],ans:2,explain:"K = °C + 273.15 = 39.2 + 273.15 = 312.35 → 312.4 K (rounded to the tenths place, like 39.2)."},
       {type:"mc",stem:"Compared to the particles in a body at normal temperature, the particles in the patient’s body have a",choices:["lower average kinetic energy","higher average kinetic energy","lower total mass","higher total mass"],ans:2,explain:"A higher temperature means a higher average kinetic energy of the particles."},
-      {type:"text",stem:"Convert normal body temperature, 37.0 °C, to kelvin.",unit:"K",width:120,check:v=>A.lenient(v,310.15,{dp:1}),explain:"K = °C + 273.15 = 37.0 + 273.15 = 310.15 → 310.2 K."},
+      {type:"text",stem:"Convert normal body temperature, 37.0 °C, to kelvin.",unit:"K",width:120,check:v=>A.lenient(v,310.15,{dp:1,abs:.16}),explain:"K = °C + 273.15 = 37.0 + 273.15 = 310.15 → 310.2 K."},
       {type:"mc",stem:"Which statement explains why there are no negative temperatures on the Kelvin scale?",choices:["The Kelvin scale is based on the boiling point of water.","The Kelvin scale starts at absolute zero, the lowest possible temperature.","Kelvin degrees are larger than Celsius degrees.","The Kelvin scale is only used for gases."],ans:2,explain:"0 K is absolute zero. Nothing can be colder, so Kelvin temperatures are never negative."}]},
  {topics:["scinot","metric"],title:"From the Very Large to the Very Small",
   intro:"<p>Scientists measure objects of every size, from the distance to the Moon to the width of a single hair. Figure 1 lists some measurements. Very large and very small values are easier to compare when they are written in scientific notation.</p>",
@@ -8394,7 +8394,7 @@ S.HydrateLab=function(host){ let t=-1, cur=null, last=performance.now(), said=fa
   g.stage.querySelector('[data-r="chk"]').addEventListener("click",()=>{ const b=A.parseTyped(inp("b").value), a=A.parseTyped(inp("a").value), p=A.parseTyped(inp("p").value);
     const okB=!!b&&Math.abs(b.v-M0)<.006, okA=!!a&&Math.abs(a.v-MA)<.006; inp("b").classList.toggle("ok",okB); inp("b").classList.toggle("no",!okB); inp("a").classList.toggle("ok",okA); inp("a").classList.toggle("no",!okA);
     if(!okB) return g.msg("Read the balance before heating.","bad"); if(t<4) return g.msg("Heat the hydrate until the mass stops changing.","warn"); if(!okA) return g.msg("Read the balance after heating.","bad");
-    const pct=(M0-MA)/M0*100, okP=!!p&&Math.abs(p.v-pct)<.15; inp("p").classList.toggle("ok",okP); inp("p").classList.toggle("no",!okP);
+    const pct=(M0-MA)/M0*100, okP=!!p&&(Math.abs(p.v-pct)<.15||(A.CALC&&A.CALC.check(inp("p").value,pct,{tol:.02})===true)); inp("p").classList.toggle("ok",okP); inp("p").classList.toggle("no",!okP);
     if(!okP) return g.msg(`(${(M0-MA).toFixed(2)} g ÷ ${M0.toFixed(2)} g) × 100 = ?`,"bad");
     const [f,,n]=cur, th=n*18.02/S.mm(S.hydF(f,n))*100; g.msg(`✔ ${pct.toFixed(1)}% water. The formula ${S.f(S.hydF(f,n))} predicts ${(n*S.mm("H2O")).toFixed(2)} ÷ ${S.mm(S.hydF(f,n)).toFixed(2)} × 100 = ${th.toFixed(1)}%.`,"good"); });
   function draw(now){ if(!host.isConnected) return; const dt=Math.min(.05,(now-last)/1000); last=now; if(t>=0&&t<6) t+=dt; const u=Math.max(0,Math.min(1,(t-.6)/3.6)), mass=M0-(M0-MA)*u;
@@ -10150,7 +10150,7 @@ T.HeatGame=function(host,o={}){ let mode=o.mode||"easy", P=null, eq=null, dd=nul
     A.markBox(inp,r===true); if(r!==true){ g.lose(); g.msg(P.unk==="m"? "That value of m doesn’t make the two sides of the equation equal. Check your algebra and your calculation." : "Recheck the multiplication.","bad"); return; }
     done++; g.win(); const neg=/^\s*[-−–]/.test(inp.value);
     g.msg(`✔ ${P.unk==="q"? `q = ${A.U6&&A.U6.num? A.U6.num(P.ans,3) : (+P.ans.toPrecision(3)).toLocaleString()} J ${P.word}.${P.sign<0?` ${neg?"The negative sign shows the heat is released.":"(A calculation gives a negative q when heat is released. The problem asks how much heat, so the size is the answer.)"}`:""}` : `m = ${(+P.ans.toPrecision(3)).toLocaleString()} g.`}`,"good"); }
-  const S_chk=(raw,want)=> (A.U6&&A.U6.chk)? A.U6.chk(raw,want,{tol:.01,minSf:2}) : (A.lenient(raw,want,{sf:3}));
+  const S_chk=(raw,want)=> (A.U6&&A.U6.chk)? A.U6.chk(raw,want,{tol:.02,minSf:2,early:A.CALC?A.CALC.earlyHeat(P):[]}) : (A.lenient(raw,want,{sf:3}));
   function next(){ g.fresh(); g.msg(""); P=T.heatProblem(mode!=="easy"); eq=mode==="easy"?P.eq:null;
     const text=P.text.replace(/<v k="(\w+)">(.*?)<\/v>/g,(_,k,t)=>`<span class="t7-val" data-k="${k}">${t}</span>`);
     g.stage.innerHTML=`<div class="t7-prob">${text}</div>
@@ -10284,7 +10284,7 @@ T.CalLab=function(host,o={}){ let mode=o.mode||"rxn", st=null;
     box.innerHTML=`<div class="da-step"><h4>Calculate with your data</h4>${rows.map(([k,l,m,v,u,sg],i)=>`<div class="t7-calc${i?" locked":""}" data-c="${k}"><div><b>${i+1}.</b> ${l}</div><div class="controls"><span class="mth">${m} =</span><input class="inp" data-sup="1" inputmode="decimal" style="width:130px" aria-label="${l.replace(/<[^>]+>/g,"")}"><b>${u}</b><button class="btn sm" type="button">Check</button></div></div>`).join("")}</div>`;
     const vals={}; rows.forEach(([k,l,m,v,u,sg],i)=>{ const el=box.querySelector(`[data-c="${k}"]`), inp=el.querySelector("input");
       const go=()=>{ let want=v; if(k==="pe") want=Math.abs(vals.hf-334)/334*100; if(k==="qr"||k==="qi") want=-vals.qw; if(k==="dh") want=vals.qr/vals.n/1000; if(k==="hf") want=vals.qi/R.mi;
-        const raw=inp.value; let r=S.chk(raw,want,{tol:.012,minSf:2});
+        const raw=inp.value; let r=S.chk(raw,want,{tol:.02,minSf:2});
         if(r!==true&&sg!==false&&want!==0){ const p=A.parseTyped(raw.replace(/−/g,"-")); if(p&&Math.abs(Math.abs(p.v)-Math.abs(want))<=Math.abs(want)*.012&&Math.sign(p.v)!==Math.sign(want)) r="sign"; }
         if(k==="pe"&&r!==true){ const p=A.parseTyped(raw); if(p&&Math.abs(p.v-want)<=.15) r=true; }
         A.markBox(inp,r===true);
@@ -12543,7 +12543,7 @@ G.GasLawGame=function(host,o={}){ let mode=o.mode||"easy", Pb=null, dd=null, can
     if(!ok){ g.lose(); g.msg("Each box gets the value of the variable it replaces. Use the kelvin temperatures and matching pressure units from Step 2.","bad"); return false; }
     A.$$(".g8-sb,.g8-su",g.stage).forEach(i=>i.disabled=true); subOK=true; return true; }
   function go(){ if(numOK) return; if(!subOK){ g.msg("Press Check setup first.","warn"); return; } const inp=g.stage.querySelector('[data-r="ans"]'), p=A.parseTyped(inp.value); if(!p){ g.msg("Type your answer as a number.","warn"); return; }
-    const ok=[Pb.ans,Pb.ans2].some(a=>Math.abs(p.v-a)<=Math.abs(a)*.012); A.markBox(inp,ok);
+    const subs={}; A.$$(".g8-sb",g.stage).forEach(i=>{ const q=A.parseTyped(i.value); if(q) subs[i.dataset.k]=q.v; }); const needK=Object.keys(Pb.g).filter(kk=>/^[PVT][12]$/.test(kk)&&kk!==Pb.unk&&!(Pb.cons&&kk[0]===Pb.cons)), sv=kk=>(Pb.cons&&kk[0]===Pb.cons)||!(kk in subs)?1:subs[kk], Ls=sv("P1")*sv("V1")/sv("T1"), mine=Pb.unk==="T2"? sv("P2")*sv("V2")/Ls : Pb.unk==="P2"? Ls*sv("T2")/sv("V2") : Ls*sv("T2")/sv("P2"), wants=[Pb.ans,Pb.ans2].concat(needK.length&&needK.every(kk=>kk in subs)&&isFinite(mine)&&mine>0?[mine]:[]); const cr=A.CALC?A.CALC.check(inp.value,wants,{tol:.02,early:A.CALC.earlyGas(Pb)}):wants.some(a=>Math.abs(p.v-a)<=Math.abs(a)*.02); if(typeof cr==="string"){ g.msg(cr,"warn"); return; } const ok=cr===true; A.markBox(inp,ok);
     if(!ok){ g.lose(); g.msg(`That value of ${lab(Pb.unk)} does not make the two sides of the equation equal. ${Pb.cons==="T"?`Divide both sides by everything multiplied by ${lab(Pb.unk)}.`:`Cross multiply, then divide both sides by everything multiplied by ${lab(Pb.unk)}.`}`,"bad"); return; }
     numOK=true; inp.disabled=true; g.stage.querySelector('[data-r="go"]').disabled=true; open("unit");
     g.stage.querySelector('[data-r="final"]').innerHTML=`${lab(Pb.unk)} = ${nice(Pb.ans)}`;
@@ -12617,7 +12617,7 @@ G.IdealGame=function(host){ let mode="easy", Pb=null, dd=null;
   function go(){ if(mode==="hard"){ let okS=true; A.$$(".g8-sb",g.stage).forEach(i=>{ if(i.disabled) return; const w=g.stage._qOf(i.dataset.k)[0], p=A.parseTyped(i.value), good=!!p&&Math.abs(p.v-w)<=Math.max(i.dataset.k==="T"?.6:0,Math.abs(w)*.006); A.markBox(i,good); if(!good) okS=false; });
       if(!okS){ g.lose(); g.msg("Each box gets the value of the variable it replaces. Use the converted values from Step 3.","bad"); return; } A.$$(".g8-sb",g.stage).forEach(i=>i.disabled=true); }
     const inp=g.stage.querySelector('[data-r="ans"]'), p=A.parseTyped(inp.value); if(!p){ g.msg("Type your answer as a number.","warn"); return; }
-    const alt=Pb.unk==="T"? Pb.ans : Pb.ans; const ok=Math.abs(p.v-Pb.ans)<=Math.abs(Pb.ans)*.015||Math.abs(p.v-alt)<=Math.abs(alt)*.015; A.markBox(inp,ok);
+    const alt=Pb.unk==="T"? Pb.ans : Pb.ans; const cr=A.CALC?A.CALC.check(inp.value,[Pb.ans,alt],{tol:.02,early:A.CALC.earlyIdeal(Pb)}):Math.abs(p.v-Pb.ans)<=Math.abs(Pb.ans)*.02; if(typeof cr==="string"){ g.msg(cr,"warn"); return; } const ok=cr===true; A.markBox(inp,ok);
     if(!ok){ g.lose(); g.msg(`Divide both sides by everything multiplied by ${Pb.unk}. Check that R matches the pressure unit.`,"bad"); return; }
     g.win(); g.msg(`✔ ${Pb.unk} = ${nice(Pb.ans)} ${Pb.ansU}.`,"good"); }
   next(); };
@@ -12709,7 +12709,7 @@ G.DaltonGame=function(host){ let mode="easy", dd=null, dd2=null, P0=null;
         if(!ok&&!bad) bad= k==="fA"? `The top of the fraction is the moles of ${P0.pick[i][1]}.` : k==="fT"? "The bottom of the fraction is the total moles, n<sub>T</sub>." : "Multiply by the total pressure, P<sub>T</sub>."; });
       if(bad){ g.lose(); g.msg(bad,"bad"); return; } dd2&&dd2.lock(); A.$$('[data-r="s3"] .g8-ty input',g.stage).forEach(x=>x.disabled=true); q('[data-r="c3"]').disabled=true;
       g.msg("✔ The setup is correct. Now solve.","good"); q('[data-r="solve"]').classList.remove("locked"); q('[data-r="a"]').focus(); });
-    const go=()=>{ const inp=q('[data-r="a"]'); if(inp.disabled) return; const p=A.parseTyped(inp.value), ok=p&&Math.abs(p.v-P0.ans)<=Math.abs(P0.ans)*.012; A.markBox(inp,!!ok);
+    const go=()=>{ const inp=q('[data-r="a"]'); if(inp.disabled) return; const p=A.parseTyped(inp.value), cr=A.CALC?A.CALC.check(inp.value,P0.ans,{tol:.02}):(p&&Math.abs(p.v-P0.ans)<=Math.abs(P0.ans)*.02), ok=cr===true; if(typeof cr==="string"){ g.msg(cr,"warn"); return; } A.markBox(inp,!!ok);
       if(!ok){ g.lose(); g.msg(`Divide ${mol[i]} by ${tot}, then multiply by ${ptS}.`,"bad"); return; } inp.disabled=true; q('[data-r="c3b"]').disabled=true; g.msg("✔ Correct. Now write the final answer with units (Step 4).","good"); open("s4"); q('[data-r="fin"]').innerHTML=`P<sub>${P0.pick[i][0]}</sub> = ${P0.ans.toPrecision(3)}`; step4(); };
     q('[data-r="c3b"]').addEventListener("click",go); q('[data-r="a"]').addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); }
   function step4(){ const u=P0.Pt[1], fin=(val,el)=>{ const ok=normU(val)===u; A.markBox(el,ok); if(!ok){ g.lose(); g.msg("A partial pressure has the same unit as the total pressure.","bad"); return; }
@@ -12767,13 +12767,13 @@ G.GrahamGame=function(host){ let mode="easy", dd=null, P0=null;
       if(bad){ g.lose(); g.msg(bad+(mode!=="easy"?" Check each unit, too.":""),"bad"); return; }
       dd&&dd.lock(); A.$$('[data-r="sub"] .g8-ty input',g.stage).forEach(x=>x.disabled=true); q('[data-r="c3"]').disabled=true; g.msg("✔ The setup is correct. Now solve for the unknown.","good"); q('[data-r="solve"]').classList.remove("locked"); q('[data-r="v"]').focus(); });
     const ga_f=()=>G.GASES[a].f;
-    const inp=q('[data-r="v"]'), go=()=>{ if(inp.disabled) return; const p=A.parseTyped(inp.value), ok=p&&Math.abs(p.v-P0.want)<=P0.want*.012; A.markBox(inp,!!ok);
+    const inp=q('[data-r="v"]'), go=()=>{ if(inp.disabled) return; const p=A.parseTyped(inp.value), cr=A.CALC?A.CALC.check(inp.value,P0.want,{tol:.02}):(p&&Math.abs(p.v-P0.want)<=P0.want*.02), ok=cr===true; if(typeof cr==="string"){ g.msg(cr,"warn"); return; } A.markBox(inp,!!ok);
       if(!ok){ g.lose(); g.msg(type==="ratio"? `Divide ${m2(G2.M)} by ${m2(G1.M)}, then take the square root.` : `First take the square root of the molar-mass fraction. Then multiply or divide to get the rate of ${G.GASES[b].f} by itself.`,"bad"); return; }
       inp.disabled=true; q('[data-r="c3b"]').disabled=true; g.msg("✔ Correct.","good"); step4(); };
     q('[data-r="c3b"]').addEventListener("click",go); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); }
   function step4(){ const {a,b,type}=P0, ga=G.GASES[a], gb=G.GASES[b]; open("s4"); const box=q('[data-r="fin"]');
     if(type==="ratio"){ const want=Math.sqrt(gb.M/ga.M); box.innerHTML=`<div class="g8-conv">${ga.f} effuses <input class="inp" data-r="v" inputmode="decimal" style="width:100px" aria-label="answer"> times as fast as ${gb.f}. <button class="btn sm" type="button" data-r="c4">Check answer</button></div>`;
-      const inp=box.querySelector("input"), go=()=>{ if(inp.disabled) return; const p=A.parseTyped(inp.value), ok=p&&Math.abs(p.v-want)<=want*.012; A.markBox(inp,!!ok); if(!ok){ g.lose(); g.msg(P0.g1===a? "Use your answer from Step 3." : "Your Step 3 answer is the rate of "+gb.f+" divided by the rate of "+ga.f+". The question asks for the reverse, so divide 1 by your Step 3 answer.","bad"); return; }
+      const inp=box.querySelector("input"), go=()=>{ if(inp.disabled) return; const p=A.parseTyped(inp.value), cr=A.CALC?A.CALC.check(inp.value,want,{tol:.02}):(p&&Math.abs(p.v-want)<=want*.02), ok=cr===true; if(typeof cr==="string"){ g.msg(cr,"warn"); return; } A.markBox(inp,!!ok); if(!ok){ g.lose(); g.msg(P0.g1===a? "Use your answer from Step 3." : "Your Step 3 answer is the rate of "+gb.f+" divided by the rate of "+ga.f+". The question asks for the reverse, so divide 1 by your Step 3 answer.","bad"); return; }
         inp.disabled=true; box.querySelector("button").disabled=true; g.win(); g.msg(`✔ ${ga.f} effuses ${f3(want)} times as fast as ${gb.f}. ${want>1?`It is faster because its molar mass is smaller.`:`It is slower because its molar mass is larger.`}`,"good"); };
       box.querySelector("button").addEventListener("click",go); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); return; }
     const fin=(val,el)=>{ const ok=normU(val)==="mol/s"; A.markBox(el,ok); if(!ok){ g.lose(); g.msg("A rate of effusion is an amount of gas per unit of time. Use the same unit as the given rate.","bad"); return; }
@@ -13200,7 +13200,7 @@ S.CopperYieldLab=function(host){ const AL=0.27, THEO=+(AL/26.98*1.5*63.55).toFix
       A.$$("[data-k]",P).forEach(b=>b.onclick=()=>{ dry=b.dataset.k; const water=dry==="wet"?0.135:0; actual=+(THEO-loss+water).toFixed(3); msg(dry==="dry"?"Dried: only copper is left on the paper.":"The paper and copper still hold water, and the balance will count that water as copper.",dry==="dry"?"good":"warn"); step=4; panel(); scene(); }); }
     else if(step===4){ P.innerHTML=`<b>Step 5: Weigh the copper.</b> The balance was zeroed (tared) with a clean, dry filter paper, so it shows the mass of whatever is on the paper.<div class="lg-btns"><button type="button" class="btn" data-r="w">Record the mass</button></div>`; $("w").onclick=()=>{ msg(`Actual yield = ${actual.toFixed(3)} g.`,""); step=5; panel(); }; }
     else if(step===5){ P.innerHTML=`<b>Step 6: Calculate the percent yield.</b><br>Percent yield = (actual yield ÷ theoretical yield) × 100 = (${actual.toFixed(3)} g ÷ ${THEO.toFixed(3)} g) × 100<div class="lg-ans"><input type="text" inputmode="decimal" class="lg-in" data-r="py" aria-label="percent yield"><span>%</span><button type="button" class="btn" data-r="c5">Check Step 6</button></div>`;
-      $("c5").onclick=()=>{ const v=parseFloat($("py").value), pyv=actual/THEO*100, ok=Math.abs(v-pyv)<=0.6; A.markBox($("py"),ok); if(!ok){ msg("Divide the actual yield by the theoretical yield, then multiply by 100.","bad"); return; }
+      $("c5").onclick=()=>{ const v=parseFloat($("py").value), pyv=actual/THEO*100, ok=Math.abs(v-pyv)<=0.6||(!!A.CALC&&[THEO,.96,AL/27*1.5*63.55,AL/26.98*1.5*64].some(t=>A.CALC.check($("py").value,actual/t*100,{tol:.01})===true)); A.markBox($("py"),ok); if(!ok){ msg("Divide the actual yield by the theoretical yield, then multiply by 100.","bad"); return; }
         const why= pyv>100? `Over 100%: the damp copper carried water onto the balance, so the actual yield is too high.` : rinse? `Close to 100%: rinsing and drying kept the losses small. The little copper still lost stayed on the glassware.` : `Below 100%: copper left in the beaker was never weighed.`;
         P.innerHTML=`<b>Percent yield = ${pyv.toFixed(1)}%</b><br>${why}${!rinse&&dry==="wet"?" Here two errors partly cancel: lost copper lowers the mass while water raises it.":""}<div class="lg-btns"><button type="button" class="btn ghost" data-r="again">Try different choices</button></div>`; msg("✔ "+pyv.toFixed(1)+"%","good");
         $("again").onclick=()=>{ step=1; f=0; rinse=null; dry=null; msg("Theoretical yield is still "+THEO.toFixed(3)+" g. Run the reaction again."); panel(); scene(); }; }; } }
@@ -15815,7 +15815,7 @@ T.HeatSolve=function(host,o={}){ const only=o.only||["c","f","v"]; let mode=o.mo
     let line; if(eq==="c"){ const dT=P.vals.t2[0]-P.vals.t1[0]; line= P.unk==="q"? `q = (${val("m")})(${val("c")})(${dT} °C)` : `${val("q")} = m(${val("c")})(${dT} °C)`; }
     else line= P.unk==="q"? `q = (${val("m")})(${val("H")})` : `${val("q")} = m(${val("H")})`;
     $('[data-r="sol"]').innerHTML=`<div class="t7-line mth" style="margin-bottom:8px">${line}</div><div class="controls"><b class="t7-line mth">${P.unk} =</b><input class="inp" data-r="ans" inputmode="decimal" style="width:150px" aria-label="value of the unknown"><button class="btn sm" type="button" data-r="c4">Check</button></div>`+(P.unk==="m"?`<p class="muted" style="margin:6px 0 0">Divide both sides by everything that is multiplied by m.</p>`:"");
-    const go=()=>{ if(stage>4) return; const inp=$('[data-r="ans"]'), raw=inp.value.replace(/^\s*[-−–]/,""), r=A.U6&&A.U6.chk? A.U6.chk(raw,P.ans,{tol:.01,minSf:2}) : A.lenient(raw,P.ans,{sf:3});
+    const go=()=>{ if(stage>4) return; const inp=$('[data-r="ans"]'), raw=inp.value.replace(/^\s*[-−–]/,""), r=A.U6&&A.U6.chk? A.U6.chk(raw,P.ans,{tol:.02,minSf:2,early:A.CALC?A.CALC.earlyHeat(P):[]}) : A.lenient(raw,P.ans,{sf:3});
       if(typeof r==="string"){ g.msg(r,"warn"); return; } A.markBox(inp,r===true);
       if(r!==true){ g.lose(); g.msg(P.unk==="m"?"That value of m does not make both sides equal. Divide the heat by everything multiplied by m.":"Recheck the multiplication.","bad"); return; }
       inp.disabled=true; b4.disabled=true; b4.hidden=true; stage=5; g.msg("✔ Now write the final answer with its unit.","good"); step5(inp.value.trim()); };
@@ -16439,7 +16439,7 @@ Z.ConcSolve=function(host,o={}){ const types=o.types||["M"]; let P=null, step=1,
   g.seg("Level",[["easy","Easy"],["hard","Hard"]],mode,v=>{ mode=v; next(); });
   if(types.length>1) g.seg("Problem",[["all","Mixed"]].concat(types.map(t=>[t,{M:"Molarity",ppm:"ppm",pm:"% by mass",pv:"% by volume",m:"Molality",fp:"ΔT"}[t]])),"all",v=>{ only=v; next(); });
   g.button("New problem",()=>next(),"ghost");
-  const near=(a,b)=>Math.abs(a-b)<=Math.max(Math.abs(b)*.012,1e-9);
+  const near=(a,b)=>Math.abs(a-b)<=Math.max(Math.abs(b)*.02,1e-9);
   function next(){ g.fresh(); g.msg(""); const ty=only==="all"?A.pick(types):only; P=Z.GEN[ty](); step=1;
     let vi=0; const vals=[]; const text=P.text.replace(/<v>(.*?)<\/v>/g,(m0,x)=>{ vals.push(x); return `<span class="t7-val" data-k="v${vi++}">${x}</span>`; });
     /* which highlighted value belongs in each row (null = the row is an unknown, typed or dragged in as ?) */
@@ -18303,7 +18303,7 @@ G.BalloonMission=function(host){ const Venv=2800; let mi=0, Tin=60, launched=fal
     h+=`<p class="g8-inv-fb" data-r="pfb"></p>`; el.innerHTML=h;
     const want={a:mIn,b:T1,c:T2,d:T2-273}, ord="abcd";
     A.$$("[data-pc]",el).forEach(bt=>{ const id=bt.dataset.pc, inp=el.querySelector(`[data-p="${id}"]`), fb=el.querySelector('[data-r="pfb"]');
-      const go=()=>{ const r=A.numCheck(inp.value,want[id],{tol:id==="d"?.03:.012,sf:2}); A.markBox(inp,r===true); if(r!==true){ fb.className="g8-inv-fb bad"; fb.innerHTML= typeof r==="string"? r : {a:"✘ Subtract the load from the mass of outside air pushed aside.",b:"✘ Add 273 to the Celsius temperature.",c:"✘ Multiply T₁ by the mass of outside air, then divide by the mass of hot air allowed inside.",d:"✘ Subtract 273 from the Kelvin temperature."}[id]; return; } st.s=ord.indexOf(id)+1; plan(); };
+      const go=()=>{ const r=A.numCheck(inp.value,want[id],{tol:id==="d"?.03:.02,sf:2}); A.markBox(inp,r===true); if(r!==true){ fb.className="g8-inv-fb bad"; fb.innerHTML= typeof r==="string"? r : {a:"✘ Subtract the load from the mass of outside air pushed aside.",b:"✘ Add 273 to the Celsius temperature.",c:"✘ Multiply T₁ by the mass of outside air, then divide by the mass of hot air allowed inside.",d:"✘ Subtract 273 from the Kelvin temperature."}[id]; return; } st.s=ord.indexOf(id)+1; plan(); };
       bt.addEventListener("click",go); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); }); }
   function loop(now){ const dt=Math.min(.05,(now-(last||now))/1000); last=now; const net=lift()-M().load, target=net>0?Math.min(160,net*1.2):0; y+=(target-y)*dt*1.2; fig(); if(Math.abs(target-y)>.5) raf=requestAnimationFrame(loop); else { raf=0; finish(net); } }
   function finish(net){ const ok=net>=0&&net<=60&&!(mi===3&&Tin>120);
@@ -18630,7 +18630,7 @@ G.DaltonGame=function(host){ let mode="easy", dd=null, dd2=null, P0=null;
       if(!ok&&!bad) bad= k==="fA"? `The top of the fraction is the moles of ${P0.pick[i][1]}.` : k==="fT"? "The bottom of the fraction is the total moles from Step 2." : "Multiply the mole fraction by the total pressure."; });
     if(bad){ g.lose(); g.msg(bad,"bad"); return; }
     dd2&&dd2.lock(); A.$$('[data-r="s4"] .g8-ty input',g.stage).forEach(x=>x.disabled=true); q('[data-r="c4"]').disabled=true; q('[data-r="solve"]').classList.remove("locked"); g.msg("✔ The setup is correct. Now calculate.","good"); q('[data-r="a"]').focus(); }
-  function solve(){ const ai=q('[data-r="a"]'); if(ai.disabled||q('[data-r="solve"]').classList.contains("locked")) return; const r=A.numCheck(ai.value,P0.ans,{tol:.012,sf:3}); A.markBox(ai,r===true);
+  function solve(){ const ai=q('[data-r="a"]'); if(ai.disabled||q('[data-r="solve"]').classList.contains("locked")) return; const r=A.numCheck(ai.value,P0.ans,{tol:.02,sf:3}); A.markBox(ai,r===true);
     if(r!==true){ g.lose(); g.msg(typeof r==="string"? r : "Divide the moles of this gas by the total moles, then multiply by the total pressure.","bad"); return; }
     ai.disabled=true; q('[data-r="c4b"]').disabled=true; open("s5"); q('[data-r="fin"]').innerHTML=`P<sub>${uni(P0.pick[P0.i][0])}</sub> = ${nice(+P0.ans.toPrecision(3))}`; g.msg("✔ Correct. Now give the answer its unit (Step 5).","good"); }
   function unit(u,el){ if(q('[data-r="s5"]').classList.contains("locked")) return; const ok=normU(u)===normU(P0.Pt[1]); A.markBox(el,ok);
@@ -20284,7 +20284,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
     {type:"cr",stem:"Explain why a road treated with salt stays wet on a day when the air temperature is −5 °C.",parts:["Explanation"],model:["Dissolved salt ions get in the way of water molecules forming ice crystals, so the salt water freezes at a temperature below 0 °C (freezing point depression). At −5 °C the salt water is still above its freezing point, so it stays liquid."],noCredit:"An answer that says salt “melts ice by heating it” or does not mention the lower freezing point."}
   ];
   X["sol-fpbp"]=[
-    {type:"text",stem:"What is the boiling point of a solution containing 1.00 mol of NaCl dissolved in 1.00 kg of water? (K<sub>b</sub> = 0.512 °C/m)",unit:"°C",width:100,check:v=>{const p=A.parseTyped(String(v));return !!p&&Math.abs(p.v-101.024)<0.006;},explain:"ΔT = iKm = (2)(0.512 °C/m)(1.00 m) = 1.024 °C; boiling point = 100.000 + 1.024 = 101.024 °C."}
+    {type:"text",stem:"What is the boiling point of a solution containing 1.00 mol of NaCl dissolved in 1.00 kg of water? (K<sub>b</sub> = 0.512 °C/m)",unit:"°C",width:100,check:v=>{const p=A.parseTyped(String(v));return !!p&&Math.abs(p.v-101.024)<0.03;},explain:"ΔT = iKm = (2)(0.512 °C/m)(1.00 m) = 1.024 °C; boiling point = 100.000 + 1.024 = 101.024 °C."}
   ];
 })();
 
@@ -26985,6 +26985,1259 @@ NUC.EqCheck=function(host){
 };
 })();
 
+/* c9f_equip.js (Dec 12, v3): A.LABEQ, the shared bank of lab equipment and everyday objects.
+   Style (his choice after v2): soft "2.5D". Flat front views with a little depth, readability first.
+     - glass: flat silhouette, rounded corners, a rim flange at the mouth, light edge-to-edge shading,
+       a long rounded glare streak on the LEFT wall and a thin one on the right; scales on the right, never under glare
+     - liquids: flat fill; a visible concave meniscus (a gentle curve, edges 2-4 px higher than the middle)
+     - boxes and round tops (balance, hot plate, blocks, well plate, pan): one shallow top face (depth x 0.2),
+       all with the same vanishing point (tops narrow slightly toward the back)
+     - every part touches the part it attaches to; warm outline #3b332e, round caps and joins
+   Zoom levels: "icon" (shape only), "scene" (a few marks, no numbers), "read" (every graduation and number),
+   EQ.inset() for a magnified, readable piece of a scale. Major marks > mid marks > minor marks everywhere;
+   equal empty space before the first and after the last graduation. Every function returns {g,w,h,...}. */
+(function(){
+"use strict";
+const A=window.AS; if(!A) return;
+const EQ=A.LABEQ={};
+const S=EQ.S={
+  ink:"#3b332e", ink2:"#7a6f66", text:"#3b332e",
+  glassL:"#dcecf4", glassM:"#f5fafc", glassR:"#d6e7f0", rim:"#e7f2f7",
+  waterL:"#b3daf3", waterM:"#cbe6f8", waterR:"#aed6f1", waterLine:"#3f8fd0",
+  red:"#e03131", redHi:"#ff8f8f",
+  woodTop:"#f7e2ad", woodEdge:"#ddb86a", woodEnd:"#c99b4c",
+  blue:"#2f6fd6", blueTop:"#6b9cf0", blueDark:"#1f4ea3",
+  redBody:"#e03131", redTop:"#f37272", redDark:"#a51d1d",
+  metalL:"#c3cad0", metalM:"#eef1f3", metalR:"#a8b1b8", metalDark:"#7d878f",
+  steelDark:"#4b5359", steelTop:"#7a838a",
+  porcelain:"#fbfaf7", porcelainShade:"#e6e1d8",
+  lcd:"#dcefc6", lcdInk:"#26331f",
+  rubber:"#e8590c", rubberHi:"#ff8a3d",
+  plate:"#495057", plateTop:"#6c757d", hot:"#ff922b",
+  skin:"#f2c9a5", hair:"#6b4426", shirt:"#2f7fc1", pants:"#4a5a7a",
+  E:0.2
+};
+const E=S.E, F='font-family="Inter,Arial,sans-serif"';
+const r1=v=>Math.round(v*10)/10;
+let TS=1, UID=0; const uid=p=>p+(++UID);
+const tx=(x,y,s,o={})=>`<text x="${r1(x)}" y="${r1(y)}" ${F} font-size="${r1((o.fs||12)*TS*100)/100}" font-weight="${o.w||600}" fill="${o.c||S.text}" text-anchor="${o.a||"middle"}">${s}</text>`;
+const lvl=o=>o.level||"read";
+const SW=o=>o.sw||(lvl(o)==="icon"?1.8:2.2);
+const VE=o=>o.zoomable?' vector-effect="non-scaling-stroke"':"";
+EQ.tx=tx;
+
+/* ---------- shared pieces ---------- */
+const grad=(id,a,b,c)=>`<linearGradient id="${id}" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="${a}"/><stop offset=".42" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>`;
+const vgrad=(id,a,b)=>`<linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+const rgrad=(id,a,b)=>`<radialGradient id="${id}" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient>`;
+function glassDefs(){ const g=uid("eg"), w=uid("ew"), m=uid("em"); return {defs:`<defs>${grad(g,S.glassL,S.glassM,S.glassR)}${grad(w,S.waterL,S.waterM,S.waterR)}${grad(m,S.metalL,S.metalM,S.metalR)}</defs>`,glass:`url(#${g})`,water:`url(#${w})`,metal:`url(#${m})`}; }
+const st=(sw,ve)=>`stroke="${S.ink}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"${ve}`;
+/* rounded glare streaks: a long one on the left wall, an optional thin one on the right */
+function glare(d,w,ve){ return `<path d="${d}" pathLength="100" stroke-dasharray="14 ${12+w*1.5} 58 200" fill="none" stroke="#fff" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity=".85"${ve}/>`; }
+/* rim flange: a slim rounded band slightly wider than the mouth */
+const flange=(x0,x1,y,sw,ve,extraL=0)=>`<rect x="${r1(x0-3-extraL)}" y="${r1(y-2.5)}" width="${r1(x1-x0+6+extraL)}" height="5.5" rx="2.75" fill="${S.rim}" ${st(sw,ve)}/>`;
+/* liquid inside a closed vessel path: clipped fill with a meniscus top (bottom of the curve = reading y) */
+function liquid(vessel,x0,x1,ly,m,H,W,G,ve,o={}){ const id=uid("lq"), cx=(x0+x1)/2, xa=W?0:r1(x0-2), xb=W||r1(x1+2); /* the fill stops at the item's own box, so measured sizes stay true */
+  const top=`M${r1(x0-2)} ${r1(ly-m)}Q${r1(cx)} ${r1(ly+m)} ${r1(x1+2)} ${r1(ly-m)}`;
+  return `<clipPath id="${id}"><path d="${vessel}Z"/></clipPath><g clip-path="url(#${id})"><path d="M${xa} ${r1(ly-m)}H${r1(x0-2)}Q${r1(cx)} ${r1(ly+m)} ${r1(x1+2)} ${r1(ly-m)}H${xb}V${r1(H)}H${xa}Z" fill="${o.fill||G.water}"${ve}/><path d="${top}" fill="none" stroke="${o.line||S.waterLine}" stroke-width="1.8"${ve}/></g>`; }
+const menOf=(w,L)=>L==="icon"?1.2:Math.max(2,Math.min(4,w*.09));
+/* tick marks: major > mid > minor */
+function ticks(o){ let s=""; const n=Math.round((o.to-o.from)/o.step);
+  const isM=(v,m)=>m&&Math.abs(v/m-Math.round(v/m))<1e-6;
+  for(let i=0;i<=n;i++){ const v=+(o.from+i*o.step).toFixed(6); if(o.skip&&o.skip(v)) continue;
+    const maj=isM(v,o.major), mid=!maj&&isM(v,o.mid), L=maj?o.lens[0]:mid?o.lens[1]:o.lens[2], c=o.pos(v);
+    s+=o.draw(c,L,maj,mid); if(o.label&&isM(v,o.labelEvery||o.major)) s+=o.label(v,c); }
+  return s; }
+const hline=(x,y,len,maj,mid,ve,dir=-1)=>`<line x1="${r1(x)}" y1="${r1(y)}" x2="${r1(x+dir*len)}" y2="${r1(y)}" stroke="${S.ink}" stroke-width="${maj?1.6:mid?1.25:.95}" stroke-linecap="round"${ve}/>`;
+const vline=(x,y,len,maj,mid,ve,dir=1)=>`<line x1="${r1(x)}" y1="${r1(y)}" x2="${r1(x)}" y2="${r1(y+dir*len)}" stroke="${S.ink}" stroke-width="${maj?1.6:mid?1.25:.95}" stroke-linecap="round"${ve}/>`;
+/* box: front face + one shallow top face. All tops share one vanishing point: the back edge is 90% as wide, centered. */
+const BACK=1;
+function topFace(x,y,w,d,back=BACK){ const dy=d*E, ins=w*(1-back)/2; return [[x,y],[x+ins,y-dy],[x+w-ins,y-dy],[x+w,y]]; }
+/* a smaller rectangle on a top face, with the same vanishing point: fx0..fx1 across, fy0..fy1 front-to-back (0 = front) */
+function onTop(x,y,w,d,fx0,fx1,fy0,fy1,back=BACK){ const dy=d*E, pt=(fx,fy)=>{ const ww=w*(1-(1-back)*fy), xx=x+(w-ww)/2+ww*fx; return [xx,y-dy*fy]; };
+  return [pt(fx0,fy0),pt(fx0,fy1),pt(fx1,fy1),pt(fx1,fy0)]; }
+const poly=p=>"M"+p.map(q=>r1(q[0])+" "+r1(q[1])).join("L")+"Z";
+function box(x,y,w,h,d,front,top,sw,ve,rx=4,back=BACK){
+  return `<path d="${poly(topFace(x,y,w,d,back))}" fill="${top}" ${st(sw,ve)}/>`
+    +`<path d="M${r1(x)} ${r1(y)}H${r1(x+w)}V${r1(y+h-rx)}q0 ${rx} -${rx} ${rx}H${r1(x+rx)}q-${rx} 0 -${rx} -${rx}Z" fill="${front}" ${st(sw,ve)}/>`; }
+EQ.box=box; EQ.onTop=onTop;
+/* round top seen from slightly above (pans, burner base): shallow ellipse + front band */
+const disc=(cx,y,rx,band,top,side,sw,ve)=>`<path d="M${r1(cx-rx)} ${r1(y)}v${band}A${r1(rx)} ${r1(rx*E)} 0 0 0 ${r1(cx+rx)} ${r1(y+band)}v-${band}" fill="${side}" ${st(sw,ve)}/><ellipse cx="${r1(cx)}" cy="${r1(y)}" rx="${r1(rx)}" ry="${r1(rx*E)}" fill="${top}" ${st(sw,ve)}/>`;
+
+/* ================= GLASSWARE ================= */
+
+/* Beaker */
+EQ.beaker=function(o={}){
+  const L=lvl(o), sw=SW(o), ve=VE(o), G=glassDefs(), W=o.w||(L==="icon"?56:L==="scene"?110:150), H=o.h||W*1.12, P=sw+5;
+  const x0=P+2, x1=W-P, y0=P+3, yb=H-P, r=Math.min(14,W*.1), fill=o.fill==null?.55:o.fill;
+  const vessel=`M${x0} ${y0}V${yb-r}Q${x0} ${yb} ${x0+r} ${yb}H${x1-r}Q${x1} ${yb} ${x1} ${yb-r}V${y0}`;
+  const inner=yb-y0-8, ly=yb-inner*fill;
+  let g=G.defs+`<path d="${vessel}Z" fill="${G.glass}"${ve}/>`;
+  if(fill>0) g+=liquid(vessel,x0,x1,ly,menOf(x1-x0,L)*.6,H,W,G,ve,o.liquid?{fill:o.liquid}:{});
+  if(L!=="icon"){ const marks=4, gap=inner/(marks+1);
+    for(let i=1;i<=marks;i++){ const y=r1(yb-gap*i); g+=hline(x1-sw/2-1,y,L==="read"?(i%2?10:17):(i%2?8:13),i%2===0,false,ve);
+      if(L==="read"&&o.max) g+=tx(x1-22,y+4,Math.round(o.max*i/(marks+1)),{fs:11,a:"end"}); }
+    if(L==="read"&&o.max) g+=tx((x0+x1)/2,y0+20,`${o.max} mL`,{fs:10,c:S.ink2}); }
+  g+=glare(`M${x0+7} ${y0+12}V${yb-r-2}`,L==="icon"?3:Math.max(4,W*.035),ve,`M${x0+15} ${y0+14}V${y0+W*.3}`);
+  g+=`<path d="${vessel}" fill="none" ${st(sw,ve)}/>`+flange(x0,x1,y0,sw,ve);
+  return {g,w:W,h:H,mouth:{x:(x0+x1)/2,y:y0},liquidY:ly};
+};
+
+/* Erlenmeyer flask: smooth rounded base */
+EQ.flask=function(o={}){
+  const L=lvl(o), sw=SW(o), ve=VE(o), G=glassDefs(), W=o.w||(L==="icon"?54:L==="scene"?100:140), H=o.h||W*1.22, P=sw+5;
+  const cx=W/2, nr=W*.12, y0=P+3, neckB=y0+H*.26, bx0=P, bx1=W-P, yb=H-P, r=W*.09;
+  const vessel=`M${cx-nr} ${y0}V${neckB}L${bx0+r*.55} ${yb-r*1.1}Q${bx0} ${yb} ${bx0+r*1.3} ${yb}H${bx1-r*1.3}Q${bx1} ${yb} ${bx1-r*.55} ${yb-r*1.1}L${cx+nr} ${neckB}V${y0}`;
+  const fill=o.fill==null?.35:o.fill, ly=yb-(yb-neckB)*fill, half=y=>nr+((bx1-bx0)/2-nr)*((y-neckB)/(yb-neckB));
+  let g=G.defs+`<path d="${vessel}Z" fill="${G.glass}"${ve}/>`;
+  if(fill>0){ const hw=half(ly); g+=liquid(vessel,cx-hw,cx+hw,ly,menOf(hw,L)*.5,H,W,G,ve,o.liquid?{fill:o.liquid}:{}); }
+  if(L!=="icon") for(let i=1;i<=3;i++){ const y=r1(yb-(yb-neckB)*i/4.2), hw=half(y); g+=`<path d="M${r1(cx+hw*.35)} ${y}h${r1(hw*(i===2?.42:.28))}" stroke="${S.ink}" stroke-width="${i===2?1.5:1.1}" stroke-linecap="round"${ve}/>`; }
+  g+=glare(`M${cx-nr*.5} ${y0+10}V${neckB}L${bx0+(cx-bx0)*.42} ${yb-H*.12}`,L==="icon"?2.6:Math.max(3.5,W*.03),ve,`M${cx+nr*.5} ${y0+12}V${y0+H*.16}`);
+  g+=`<path d="${vessel}" fill="none" ${st(sw,ve)}/>`+flange(cx-nr,cx+nr,y0,sw,ve);
+  return {g,w:W,h:H,mouth:{x:cx,y:y0}};
+};
+
+/* Round-bottom flask */
+EQ.roundFlask=function(o={}){
+  const L=lvl(o), sw=SW(o), ve=VE(o), G=glassDefs(), W=o.w||(L==="icon"?54:L==="scene"?100:130), P=sw+5;
+  const R=(W-2*P)/2, cx=W/2, nr=R*.24, y0=P+3, cy=y0+R*.95+R*.97, H=cy+R+P;
+  const ny=cy-Math.sqrt(R*R-nr*nr);
+  const vessel=`M${cx-nr} ${y0}V${ny}A${R} ${R} 0 1 0 ${cx+nr} ${ny}V${y0}`;
+  const fill=o.fill==null?.45:o.fill, ly=cy+R-2*R*fill, hw=Math.sqrt(Math.max(0,R*R-(ly-cy)**2));
+  let g=G.defs+`<path d="${vessel}Z" fill="${G.glass}"${ve}/>`;
+  if(fill>0) g+=liquid(vessel,cx-hw,cx+hw,ly,menOf(hw,L)*.5,H,W,G,ve,o.liquid?{fill:o.liquid}:{});
+  g+=glare(`M${cx-R*.22} ${cy-R*.64}A${R*.72} ${R*.72} 0 0 0 ${cx-R*.66} ${cy+R*.1}`,L==="icon"?2.6:Math.max(3.5,W*.035),ve,`M${cx+R*.5} ${cy-R*.45}A${R*.7} ${R*.7} 0 0 1 ${cx+R*.66} ${cy-R*.2}`);
+  g+=`<path d="${vessel}" fill="none" ${st(sw,ve)}/>`+flange(cx-nr,cx+nr,y0,sw,ve);
+  return {g,w:W,h:H};
+};
+
+/* Volumetric flask: pear bulb, long neck, fill line */
+EQ.volFlask=function(o={}){
+  const L=lvl(o), sw=SW(o), ve=VE(o), G=glassDefs(), W=o.w||(L==="icon"?50:L==="scene"?90:120), P=sw+5;
+  const cx=W/2, nr=W*.08, y0=P+3, neckB=y0+W*1.05, bw=(W-2*P)/2, yb=neckB+W*.95, H=yb+P, r=W*.12;
+  const vessel=`M${cx-nr} ${y0}V${neckB}C${cx-nr} ${neckB+W*.2} ${cx-bw} ${neckB+W*.32} ${cx-bw} ${yb-W*.25}Q${cx-bw} ${yb} ${cx-bw+r*2} ${yb}H${cx+bw-r*2}Q${cx+bw} ${yb} ${cx+bw} ${yb-W*.25}C${cx+bw} ${neckB+W*.32} ${cx+nr} ${neckB+W*.2} ${cx+nr} ${neckB}V${y0}`;
+  const mark=y0+(neckB-y0)*.4, ly=o.fill===0?null:(o.filled===false?neckB+W*.5:mark);
+  let g=G.defs+`<path d="${vessel}Z" fill="${G.glass}"${ve}/>`;
+  if(ly!=null) g+=liquid(vessel,cx-nr,cx+nr,ly,ly<neckB?1.5:2,H,W,G,ve,o.liquid?{fill:o.liquid}:{});
+  if(L!=="icon") g+=`<line x1="${cx-nr+.5}" y1="${mark}" x2="${cx+nr-.5}" y2="${mark}" stroke="${S.ink}" stroke-width="1.6"${ve}/>`;
+  g+=glare(`M${cx-bw*.3} ${neckB+W*.24}Q${cx-bw*.7} ${neckB+W*.38} ${cx-bw*.66} ${yb-W*.18}`,L==="icon"?2.4:3.5,ve,`M${cx-nr*.4} ${y0+10}V${mark-6}`);
+  g+=`<path d="${vessel}" fill="none" ${st(sw,ve)}/>`+flange(cx-nr,cx+nr,y0,sw,ve);
+  return {g,w:W,h:H};
+};
+
+/* Graduated cylinder: tube flows into a connected foot */
+EQ.cylinder=function(o={}){
+  const L=lvl(o), sw=SW(o), ve=VE(o), G=glassDefs(), max=o.max||50, val=o.value==null?max*.6:o.value;
+  const H=o.h||(L==="icon"?90:L==="scene"?180:300), tw=o.tw||(L==="icon"?18:L==="scene"?28:40), fs=o.fs||12, P=sw+5;
+  const numW=L==="read"?fs*2.4+8:0, fw=tw*1.9, x0=P+(fw-tw)/2, x1=x0+tw, cx=(x0+x1)/2;
+  const top=P+(L==="read"?fs+4:3), footH=L==="icon"?6:10, footTop=H-P-footH;
+  const minor=o.minor||(L==="read"?max/50:max/10), major=o.major||max/5, mid=o.mid||(L==="read"?major/2:0);
+  /* like a real cylinder: graduations start at o.start (default max/10, e.g. 5 mL, unlabeled); the gap from the base to the
+     first mark is that much volume, so it matches the spacing of the marks above */
+  const start=o.start==null?max/10:o.start, Gp=L==="icon"?6:14;
+  const yTopMark=top+Gp, yb=footTop, k=(yb-yTopMark)/max, yAt=v=>yb-v*k;
+  const vessel=`M${x0} ${top}V${footTop}H${x1}V${top}`;
+  let g=G.defs+`<path d="${vessel}Z" fill="${G.glass}"${ve}/>`;
+  const ly=yAt(val), clipV=`M${x0} ${top}V${yb}H${x1}V${top}`;
+  g+=liquid(clipV,x0,x1,ly,menOf(tw,L),H,0,G,ve,o.liquid?{fill:o.liquid}:{});
+  if(L!=="icon") g+=ticks({from:start,to:max,step:L==="read"?minor:major/2,major,mid:L==="read"?mid:0,pos:yAt,lens:[tw*.48,tw*.34,tw*.2],
+    draw:(y,len,maj,md)=>hline(x1-1,y,len,maj,md,ve),labelEvery:o.labelEvery||major,label:L==="read"?(v,y)=>tx(x1+7,y+fs*TS*.36,+v.toFixed(3),{fs,a:"start"}):null});
+  if(L==="read") g+=tx(x1+7,top-2,"mL",{fs:fs-1,a:"start",c:S.ink2});
+  g+=glare(`M${x0+tw*.2} ${top+10}V${footTop-6}`,tw>30?4:3,ve,`M${x0+tw*.36} ${top+12}V${top+(footTop-top)*.18}`);
+  g+=`<path d="M${x0} ${top}V${footTop}M${x1} ${footTop}V${top}" fill="none" ${st(sw,ve)}/>`;
+  /* foot: one connected rounded slab under the tube */
+  g+=`<path d="M${cx-fw/2+3} ${footTop}H${cx+fw/2-3}Q${cx+fw/2} ${footTop} ${cx+fw/2} ${footTop+3}V${H-P-3}Q${cx+fw/2} ${H-P} ${cx+fw/2-3} ${H-P}H${cx-fw/2+3}Q${cx-fw/2} ${H-P} ${cx-fw/2} ${H-P-3}V${footTop+3}Q${cx-fw/2} ${footTop} ${cx-fw/2+3} ${footTop}Z" fill="${S.glassR}" ${st(sw,ve)}/>`;
+  g+=flange(x0,x1,top,sw,ve);
+  return {g,w:Math.max(x1+numW+P,cx+fw/2+P),h:H,read:{x:cx,y:ly},yAt};
+};
+
+/* Buret: 0 at the top, numbers increase downward; closed taper, stopcock and tip */
+EQ.buret=function(o={}){
+  const L=lvl(o), sw=SW(o), ve=VE(o), G=glassDefs(), max=o.max||50, val=o.value==null?12.4:o.value;
+  const H=o.h||(L==="icon"?110:L==="scene"?220:380), tw=o.tw||(L==="icon"?10:L==="scene"?16:24), fs=o.fs||11, P=sw+5, sc=H/380;
+  const numW=L==="read"?fs*1.9+10:0, x0=P+4, x1=x0+tw, cx=(x0+x1)/2, top=P+3;
+  const taperTop=H-P-62*sc, Gp=L==="icon"?5:12, y0=top+Gp, y50=taperTop-Gp, yAt=v=>y0+(y50-y0)*(v/max);
+  const cock=taperTop+22*sc, tipY=H-P, nw=Math.max(2.2,tw*.18);
+  const minor=o.minor||(L==="read"?max/50:max/10), major=o.major||max/10, mid=o.mid||(L==="read"?max/10/2:0);
+  const vessel=`M${x0} ${top}V${taperTop}Q${x0} ${taperTop+10*sc} ${cx-nw} ${taperTop+14*sc}V${cock+10*sc}L${cx-nw*.5} ${tipY}H${cx+nw*.5}L${cx+nw} ${cock+10*sc}V${taperTop+14*sc}Q${x1} ${taperTop+10*sc} ${x1} ${taperTop}V${top}`;
+  let g=G.defs+`<path d="${vessel}Z" fill="${G.glass}"${ve}/>`;
+  const ly=yAt(val);
+  g+=liquid(vessel,x0,x1,ly,menOf(tw,L),H,0,G,ve,o.liquid?{fill:o.liquid}:{});
+  if(L!=="icon") g+=ticks({from:0,to:max,step:L==="read"?minor:major,major,mid:L==="read"?mid:0,pos:yAt,lens:[tw*.62,tw*.42,tw*.24],
+    draw:(y,len,maj,md)=>hline(x1-1,y,len,maj,md,ve),labelEvery:o.labelEvery||major,label:L==="read"?(v,y)=>tx(x1+6,y+fs*TS*.36,+v.toFixed(2),{fs,a:"start"}):null});
+  g+=glare(`M${x0+tw*.22} ${top+8}V${taperTop-4}`,Math.max(2.4,tw*.14),ve);
+  g+=`<path d="${vessel}" fill="none" ${st(sw,ve)}/>`;
+  const bw=tw*.9, bh=Math.max(5,8*sc);
+  g+=`<rect x="${cx-bw}" y="${cock-bh/2}" width="${2*bw}" height="${bh}" rx="${bh/2}" fill="${S.rim}" ${st(sw*.8,ve)}/>`;
+  g+=`<rect x="${cx+bw-2}" y="${cock-bh*.95}" width="${Math.max(4,7*sc)+2}" height="${bh*1.9}" rx="${Math.max(1.5,2.5*sc)}" fill="${S.rubber}" ${st(sw*.8,ve)}/>`;
+  g+=flange(x0,x1,top,sw,ve);
+  return {g,w:Math.max(x1+numW+P,cx+bw+7*sc+P+4),h:H,read:{x:cx,y:ly},yAt};
+};
+
+/* Test tube */
+EQ.testTube=function(o={}){
+  const L=lvl(o), sw=SW(o), ve=VE(o), G=glassDefs(), H=o.h||(L==="icon"?70:L==="scene"?130:170), tw=o.tw||H*.22, P=sw+5;
+  const rx=tw/2, x0=P+3, x1=x0+tw, top=P+3, yb=H-P-rx, fill=o.fill==null?.4:o.fill, ly=yb+rx-(yb+rx-top)*fill;
+  const vessel=`M${x0} ${top}V${yb}A${rx} ${rx} 0 0 0 ${x1} ${yb}V${top}`;
+  let g=G.defs+`<path d="${vessel}Z" fill="${G.glass}"${ve}/>`;
+  if(fill>0) g+=liquid(vessel,x0,x1,ly,menOf(tw,L)*.8,H,0,G,ve,o.liquid?{fill:o.liquid}:{});
+  /* Dec 18 (his rule): a precipitate fills the rounded bottom snugly, domed top, liquid above. o.ppt = solid color, o.pptH = wall height above the arc center */
+  if(o.ppt){ const cx=(x0+x1)/2, r=rx-sw*.45, h=o.pptH==null?rx*.3:o.pptH, d=rx*.42; g+=`<path d="M${r1(cx-r)} ${r1(yb-h)}V${r1(yb)}A${r1(r)} ${r1(r)} 0 0 0 ${r1(cx+r)} ${r1(yb)}V${r1(yb-h)}Q${r1(cx)} ${r1(yb-h-2*d)} ${r1(cx-r)} ${r1(yb-h)}Z" fill="${o.ppt}" stroke="${o.pptS||"#8a979c"}" stroke-width="1.1"${ve}/>`; }
+  g+=glare(`M${x0+tw*.24} ${top+8}V${yb}`,Math.max(2.4,tw*.14),ve,`M${x1-tw*.24} ${top+10}V${top+H*.22}`);
+  g+=`<path d="${vessel}" fill="none" ${st(sw,ve)}/>`+flange(x0,x1,top,sw,ve);
+  return {g,w:x1+P+4,h:H,cx:(x0+x1)/2};
+};
+
+/* Dropper (pipet with rubber bulb) */
+EQ.dropper=function(o={}){
+  const L=lvl(o), sw=SW(o), ve=VE(o), G=glassDefs(), H=o.h||(L==="icon"?70:120), P=sw+3, bw=H*.24, cx=P+bw/2+2;
+  const bulbH=H*.3, tr=bw*.2, tubeTop=P+bulbH, tipY=H-P, taper=tipY-H*.16;
+  const tube=`M${cx-tr} ${tubeTop}V${taper}L${cx-1.2} ${tipY}H${cx+1.2}L${cx+tr} ${taper}V${tubeTop}`;
+  let g=G.defs+`<path d="${tube}Z" fill="${G.glass}"${ve}/>`;
+  if(o.fill!==0) g+=`<path d="M${cx-tr+1} ${taper-H*.16}V${taper}L${cx} ${tipY-2}L${cx+tr-1} ${taper}V${taper-H*.16}Z" fill="${o.liquid||G.water}"${ve}/>`;
+  g+=glare(`M${cx-tr*.35} ${tubeTop+6}V${taper-4}`,1.8,ve);
+  g+=`<path d="${tube}" fill="none" ${st(sw*.85,ve)}/>`;
+  g+=`<path d="M${cx-bw/2} ${tubeTop}V${P+bw/2}a${bw/2} ${bw/2} 0 0 1 ${bw} 0V${tubeTop}Z" fill="${S.rubber}" ${st(sw,ve)}/>`;
+  g+=`<rect x="${cx-bw/2-2}" y="${tubeTop-3}" width="${bw+4}" height="6" rx="3" fill="${S.rubber}" ${st(sw*.85,ve)}/>`;
+  g+=`<path d="M${cx-bw*.22} ${P+bw*.35}V${tubeTop-6}" stroke="#fff" stroke-width="${Math.max(2,bw*.14)}" stroke-linecap="round" opacity=".5"/>`;
+  return {g,w:bw+2*P+6,h:H};
+};
+
+/* Dropper bottle */
+EQ.dropperBottle=function(o={}){
+  const L=lvl(o), sw=SW(o), ve=VE(o), G=glassDefs(), W=o.w||(L==="icon"?40:64), P=sw+3, H=W*1.75, cx=W/2;
+  const brx=(W-2*P)/2, shoulder=P+H*.36, yb=H-P, nr=brx*.38, neckTop=P+H*.22, r=W*.14, id=uid("db");
+  const amber=o.amber!==false;
+  let g=G.defs+`<defs>${grad(id,"#c46a1c","#e3a058","#b25d16")}</defs>`;
+  const body=`M${cx-nr} ${neckTop}V${shoulder-10}Q${cx-brx} ${shoulder-6} ${cx-brx} ${shoulder+10}V${yb-r}Q${cx-brx} ${yb} ${cx-brx+r} ${yb}H${cx+brx-r}Q${cx+brx} ${yb} ${cx+brx} ${yb-r}V${shoulder+10}Q${cx+brx} ${shoulder-6} ${cx+nr} ${shoulder-10}V${neckTop}`;
+  g+=`<path d="${body}Z" fill="${amber?`url(#${id})`:G.glass}" ${st(sw,ve)}/>`;
+  g+=glare(`M${cx-brx+8} ${shoulder+10}V${yb-r-4}`,Math.max(2.2,W*.045),ve);
+  if(L!=="icon"){ const ly=shoulder+H*.1, lh=H*.24; g+=`<rect x="${cx-brx+5}" y="${ly}" width="${2*brx-10}" height="${lh}" rx="2" fill="#fffdf7" stroke="${S.ink}" stroke-width="1.2"${ve}/>`+(o.label?tx(cx,ly+lh*.62,o.label,{fs:Math.min(11,W*.17)}):""); }
+  g+=`<rect x="${cx-nr-3}" y="${neckTop-9}" width="${2*nr+6}" height="12" rx="3" fill="#343a40" ${st(sw*.85,ve)}/>`;
+  g+=`<path d="M${cx-nr*.85} ${neckTop-9}V${P+nr}a${nr*.85} ${nr*.85} 0 0 1 ${nr*1.7} 0V${neckTop-9}Z" fill="${S.rubber}" ${st(sw,ve)}/>`;
+  return {g,w:W,h:H};
+};
+
+/* Funnel */
+EQ.funnel=function(o={}){
+  const L=lvl(o), sw=SW(o), ve=VE(o), G=glassDefs(), W=o.w||(L==="icon"?54:100), P=sw+5, cx=W/2, rx=(W-2*P)/2, top=P+3;
+  const sr=W*.07, coneB=top+W*.5, stemB=coneB+W*.5, H=stemB+P+4;
+  const vessel=`M${cx-rx} ${top}L${cx-sr} ${coneB}V${stemB-4}L${cx+sr} ${stemB+3}V${coneB}L${cx+rx} ${top}`;
+  let g=G.defs+`<path d="${vessel}Z" fill="${G.glass}"${ve}/>`;
+  if(o.paper) g+=`<path d="M${cx-rx*.82} ${top+3}L${cx} ${coneB-3}L${cx+rx*.82} ${top+3}Z" fill="#fff" stroke="${S.ink2}" stroke-width="1.1"${ve}/><path d="M${cx-rx*.3} ${top+3}L${cx} ${coneB-3}" stroke="${S.ink2}" stroke-width=".9" opacity=".6"/>`;
+  g+=glare(`M${cx-rx*.68} ${top+7}L${cx-sr-1} ${coneB-5}`,Math.max(2.4,W*.035),ve,`M${cx-sr*.3} ${coneB+5}V${stemB-10}`);
+  g+=`<path d="${vessel}" fill="none" ${st(sw,ve)}/>`+flange(cx-rx,cx+rx,top,sw,ve);
+  return {g,w:W,h:H};
+};
+
+/* Watch glass */
+EQ.watchGlass=function(o={}){
+  const sw=SW(o), ve=VE(o), G=glassDefs(), W=o.w||110, P=sw+3, cx=W/2, top=P+(o.solid?10:3), H=top+W*.16+P;
+  let g=G.defs;
+  if(o.solid) g+=`<path d="M${cx-W*.18} ${top+1}Q${cx} ${top-12} ${cx+W*.18} ${top+1}Z" fill="${o.solid}" ${st(1.4,ve)}/>`;
+  g+=`<path d="M${P} ${top}Q${cx} ${top+W*.26} ${W-P} ${top}Z" fill="${G.glass}" ${st(sw,ve)}/><line x1="${P+2}" y1="${top}" x2="${W-P-2}" y2="${top}" stroke="${S.ink}" stroke-width="${sw}" stroke-linecap="round"${ve}/>`;
+  g+=glare(`M${P+W*.2} ${top+W*.035}Q${P+W*.3} ${top+W*.075} ${cx-W*.14} ${top+W*.088}`,2.2,ve);
+  return {g,w:W,h:H};
+};
+
+/* Evaporating dish (porcelain bowl, pour spout) */
+EQ.evapDish=function(o={}){
+  const sw=SW(o), ve=VE(o), W=o.w||120, P=sw+3, x0=P, x1=W-P-8, cx=(x0+x1)/2, top=P+8, H=top+W*.32+P, id=uid("ed");
+  let g=`<defs>${grad(id,S.porcelainShade,S.porcelain,"#d8d1c5")}</defs>`;
+  if(o.solid) g+=`<path d="M${cx-W*.2} ${top+1}Q${cx} ${top-9} ${cx+W*.2} ${top+1}Z" fill="${o.solid}" ${st(1.4,ve)}/>`;
+  g+=`<path d="M${x0} ${top}Q${x0+2} ${H-P} ${cx} ${H-P}Q${x1-2} ${H-P} ${x1} ${top}Z" fill="url(#${id})" ${st(sw,ve)}/>`;
+  g+=`<path d="M${x1-2} ${top}q8 -1 12 -5" fill="none" ${st(sw,ve)}/>`+`<rect x="${x0-3}" y="${top-2.5}" width="${x1-x0+6}" height="5.5" rx="2.75" fill="${S.porcelain}" ${st(sw,ve)}/>`;
+  g+=`<rect x="${cx-W*.14}" y="${H-P-1}" width="${W*.28}" height="4" rx="2" fill="#d8d1c5" ${st(sw*.8,ve)}/>`;
+  g+=glare(`M${x0+W*.08} ${top+8}Q${x0+W*.12} ${top+W*.2} ${cx-W*.18} ${top+W*.26}`,3,ve);
+  return {g,w:W,h:H+4};
+};
+
+/* Crucible with lid */
+EQ.crucible=function(o={}){
+  const sw=SW(o), ve=VE(o), W=o.w||70, P=sw+3, x0=P+3, x1=W-P-3, cx=W/2, lid=o.lid!==false, top=P+(lid?16:3), bw=(x1-x0)*.32, yb=top+W*.72, H=yb+P, id=uid("cr");
+  let g=`<defs>${grad(id,S.porcelainShade,S.porcelain,"#d8d1c5")}</defs>`;
+  g+=`<path d="M${x0} ${top}L${cx-bw} ${yb-4}Q${cx-bw} ${yb} ${cx-bw+4} ${yb}H${cx+bw-4}Q${cx+bw} ${yb} ${cx+bw} ${yb-4}L${x1} ${top}Z" fill="url(#${id})" ${st(sw,ve)}/>`;
+  g+=glare(`M${x0+8} ${top+8}L${cx-bw+5} ${yb-8}`,3,ve);
+  if(lid) g+=`<path d="M${x0-4} ${top+1}Q${cx} ${top-17} ${x1+4} ${top+1}Z" fill="url(#${id})" ${st(sw,ve)}/><rect x="${cx-5}" y="${top-14}" width="10" height="6" rx="3" fill="${S.porcelain}" ${st(sw*.8,ve)}/>`;
+  else g+=`<rect x="${x0-3}" y="${top-2.5}" width="${x1-x0+6}" height="5.5" rx="2.75" fill="${S.porcelain}" ${st(sw,ve)}/>`;
+  return {g,w:W,h:H};
+};
+
+/* ================= MEASURING TOOLS ================= */
+
+/* Liquid thermometer: bulb centered on the tube; flat red column and bulb with one matching highlight */
+EQ.thermometer=function(o={}){
+  const L=lvl(o), sw=SW(o), ve=VE(o), G=glassDefs(), min=o.min==null?-10:o.min, max=o.max==null?110:o.max, val=o.value==null?25:o.value;
+  const H=o.h||(L==="icon"?90:L==="scene"?170:320), tw=o.tw||(L==="icon"?10:L==="scene"?13:16), br=tw*1.1, fs=o.fs||11, P=sw+3;
+  const numW=L==="read"?fs*2.3+10:0, cx=P+br+1, x0=cx-tw/2, x1=cx+tw/2;
+  const top=P+(L==="read"?fs+8:2), bulbY=H-P-br, neck=bulbY-Math.sqrt(br*br-(tw/2)**2);
+  const Gp=L==="icon"?6:Math.max(12,tw*1.1), yMax=top+tw/2+Gp, yMin=neck-Gp, yAt=v=>yMin-(yMin-yMax)*((v-min)/(max-min));
+  const outline=`M${x0} ${neck}V${top+tw/2}a${tw/2} ${tw/2} 0 0 1 ${tw} 0V${neck}A${br} ${br} 0 1 1 ${x0} ${neck}Z`;
+  let g=G.defs+`<path d="${outline}" fill="${G.glass}"${ve}/>`;
+  const ly=yAt(Math.max(min,Math.min(max,val))), cw=Math.max(2.6,tw*.34), lr=br*.66;
+  g+=`<path d="M${cx-cw/2} ${ly}V${bulbY-lr*.8}A${lr} ${lr} 0 1 0 ${cx+cw/2} ${bulbY-lr*.8}V${ly}Z" fill="${S.red}"${ve}/>`;
+  if(bulbY-lr-ly>14) g+=`<line x1="${r1(cx-cw*.18)}" y1="${r1(ly+6)}" x2="${r1(cx-cw*.18)}" y2="${r1(bulbY-lr)}" stroke="${S.redHi}" stroke-width="${Math.max(1,cw*.24)}" stroke-linecap="round" opacity=".8"/>`;
+  g+=`<path d="M${cx-lr*.45} ${bulbY-lr*.15}A${lr*.5} ${lr*.5} 0 0 1 ${cx-lr*.05} ${bulbY-lr*.55}" fill="none" stroke="${S.redHi}" stroke-width="${Math.max(1.4,lr*.22)}" stroke-linecap="round"/>`;
+  if(L!=="icon"){ const minor=o.minor||(L==="read"?1:5), major=o.major||10, mid=o.mid||5;
+    g+=ticks({from:min,to:max,step:L==="read"?minor:Math.max(minor,5),major,mid:L==="read"?mid:0,pos:yAt,lens:[11,7.5,4.5],
+      draw:(y,len,maj,md)=>hline(x1+3,y,len,maj,md,ve,1),labelEvery:o.labelEvery||major,label:L==="read"?(v,y)=>tx(x1+17,y+fs*TS*.36,v,{fs,a:"start"}):null});
+    if(L==="read") g+=tx(x1+17,top-2,"°C",{fs:fs-1,a:"start",c:S.ink2}); }
+  g+=glare(`M${x0+tw*.22} ${top+tw*.7}V${neck-3}`,Math.max(1.6,tw*.13),ve);
+  g+=`<path d="${outline}" fill="none" ${st(sw,ve)}/>`;
+  return {g,w:Math.max(x1+3+numW+(L==="scene"?12:0)+P,cx+br+P),h:H,read:{x:cx,y:ly},yAt};
+};
+
+/* Digital thermometer */
+EQ.digitalThermometer=function(o={}){
+  const L=lvl(o), sw=SW(o), ve=VE(o), G=glassDefs(), W=o.w||(L==="icon"?34:62), P=sw+3, H=o.h||W*3.1, cx=W/2, bh=W*1.25, id=uid("dt");
+  const val=o.value==null?"21.4":o.value;
+  let g=G.defs+`<defs>${grad(id,S.blueDark,S.blue,S.blueDark)}</defs>`;
+  g+=`<path d="M${cx-W*.06} ${P+bh}V${H-P-W*.2}L${cx} ${H-P}L${cx+W*.06} ${H-P-W*.2}V${P+bh}Z" fill="${G.metal}" ${st(sw*.8,ve)}/>`;
+  g+=`<rect x="${cx-W*.18}" y="${P+bh-2}" width="${W*.36}" height="${W*.16}" rx="2" fill="#343a40" ${st(sw*.8,ve)}/>`;
+  g+=`<path d="M${P} ${P+W*.3}a${cx-P} ${W*.3} 0 0 1 ${W-2*P} 0V${P+bh-6}q0 6 -6 6H${P+6}q-6 0 -6 -6Z" fill="url(#${id})" ${st(sw,ve)}/>`;
+  if(L!=="icon"){ const dy=P+W*.32;
+    g+=`<rect x="${P+5}" y="${dy}" width="${W-2*P-10}" height="${W*.42}" rx="4" fill="${S.lcd}" stroke="${S.ink}" stroke-width="1.3"${ve}/>`+`<text x="${cx}" y="${dy+W*.3}" font-family="'JetBrains Mono',ui-monospace,monospace" font-weight="700" font-size="${W*.2*TS}" fill="${S.lcdInk}" text-anchor="middle">${val}°</text>`;
+    g+=`<circle cx="${cx-W*.17}" cy="${dy+W*.66}" r="${W*.08}" fill="#ffd43b" stroke="${S.ink}" stroke-width="1.2"${ve}/><circle cx="${cx+W*.17}" cy="${dy+W*.66}" r="${W*.08}" fill="#fff" stroke="${S.ink}" stroke-width="1.2"${ve}/>`; }
+  g+=`<path d="M${P+W*.12} ${P+W*.4}V${P+bh-8}" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".45"/>`;
+  return {g,w:W,h:H};
+};
+
+/* Ruler / meter stick: reading face + front edge + right end */
+EQ.ruler=function(o={}){
+  const L=lvl(o), sw=SW(o), ve=VE(o), from=o.from||0, to=o.to==null?10:o.to, unit=o.unit||"cm";
+  const pxu=o.pxu||(L==="icon"?8:L==="scene"?22:40), pad=o.pad||(L==="read"?16:10), P=sw+2, endW=0;
+  const W=P*2+pad*2+(to-from)*pxu+endW, face=o.face||(L==="icon"?12:L==="scene"?26:38), edge=L==="icon"?4:7, H=P*2+face+edge, fs=o.fs||(L==="read"?12:10);
+  const fw=W-2*P-endW, xAt=v=>P+pad+(v-from)*pxu, y0=P+0;
+  let g=`<rect x="${P}" y="${y0+face-5}" width="${fw}" height="${edge+5}" rx="3" fill="${S.woodEdge}" ${st(sw,ve)}/>`;
+  g+=`<rect x="${P}" y="${y0}" width="${fw}" height="${face}" rx="3" fill="${S.woodTop}" ${st(sw,ve)}/>`;
+  if(L!=="icon"){ const sub=o.sub||(L==="read"?10:2), le=o.labelEvery||1, mid=o.midEvery||(le/2);
+    g+=ticks({from,to,step:1/sub,major:le,mid,pos:xAt,lens:[face*.5,face*.36,face*.22],draw:(x,len,maj,md)=>vline(x,y0+sw/2,len,maj,md,ve),
+      labelEvery:le,label:L==="read"?(v,x)=>tx(x,y0+face*.5+fs*TS+3,+v.toFixed(2),{fs}):null});
+    if(L==="read") g+=tx(xAt(from+le/2),y0+face*.5+fs*TS+3,unit,{fs:fs-2,c:S.ink2}); }
+  return {g,w:W,h:H,xAt};
+};
+
+/* Height chart / yardstick standing upright */
+EQ.heightChart=function(o={}){
+  const L=lvl(o), sw=SW(o), ve=VE(o), from=o.from||0, to=o.to==null?7:o.to, unit=o.unit||"ft";
+  const pxu=o.pxu||40, pad=o.pad||12, P=sw+2, bw=o.bw||(L==="read"?44:26), edge=6, fs=o.fs||12;
+  const head=L==="read"?fs+8:0, H=P*2+head+pad*2+(to-from)*pxu, yAt=v=>H-P-pad-(v-from)*pxu, W=bw+edge+2*P;
+  let g=`<rect x="${P+bw-5}" y="${P+head}" width="${edge+5}" height="${H-2*P-head}" rx="3" fill="${S.woodEdge}" ${st(sw,ve)}/>`;
+  g+=`<rect x="${P}" y="${P+head}" width="${bw}" height="${H-2*P-head}" rx="3" fill="${S.woodTop}" ${st(sw,ve)}/>`;
+  const sub=o.sub||10, le=o.labelEvery||1;
+  g+=ticks({from,to,step:1/sub,major:o.labelEvery?le:1,mid:o.labelEvery?le/2:.5,pos:yAt,lens:[bw*.46,bw*.32,bw*.18],draw:(y,len,maj,md)=>hline(P+sw/2,y,len,maj,md,ve,1),
+    labelEvery:le,label:L==="read"?(v,y)=>(v>from||o.labelEvery?(o.labelEvery?tx(P+bw*.52,y+fs*TS*.36,v.toFixed(1),{fs,a:"start"}):tx(P+bw*.72,y+fs*TS*.36,v,{fs})):""):null});
+  if(L==="read") g+=tx(P+bw*.5,P+fs,unit,{fs:fs-1,c:S.ink2});
+  return {g,w:W,h:H,yAt};
+};
+
+/* Electronic balance: blue body with a shallow top, short post, pan close to the body */
+EQ.balance=function(o={}){
+  const L=lvl(o), sw=SW(o), ve=VE(o), G=glassDefs(), W=o.w||(L==="icon"?70:L==="scene"?170:240), P=sw+3, k=W/240;
+  const objH=o.objH||0, prx=52*k, depth=104*k, band=5*k, panY=P+objH+prx*E+2*k, postH=10*k, bodyTop=panY+band+postH+depth*E*.55, bodyH=62*k, H=bodyTop+bodyH+5*k+P;
+  const cx=W/2, bx=P+4*k, bw=W-2*P-8*k, id=uid("bl");
+  let g=G.defs+`<defs>${vgrad(id,S.blue,S.blueDark)}${vgrad(id+"t",S.blueTop,S.blue)}</defs>`;
+  g+=box(bx,bodyTop,bw,bodyH,depth,`url(#${id})`,`url(#${id}t)`,sw,ve,9*k,.95);
+  g+=`<rect x="${bx+14*k}" y="${bodyTop+bodyH}" width="${18*k}" height="${5*k}" rx="${2*k}" fill="${S.ink}"/><rect x="${bx+bw-32*k}" y="${bodyTop+bodyH}" width="${18*k}" height="${5*k}" rx="${2*k}" fill="${S.ink}"/>`;
+  /* post rises from the middle of the top face into the pan */
+  const postBase=bodyTop-depth*E*.5;
+  g+=`<path d="M${cx-9*k} ${postBase}V${panY+band}H${cx+9*k}V${postBase}" fill="${G.metal}" ${st(sw*.8,ve)}/>`+`<ellipse cx="${cx}" cy="${postBase}" rx="${9*k}" ry="${9*k*E}" fill="${S.metalDark}" ${st(sw*.8,ve)}/>`;
+  g+=disc(cx,panY,prx,band,G.metal,S.metalR,sw,ve)+`<ellipse cx="${cx}" cy="${panY}" rx="${prx*.8}" ry="${prx*.8*E}" fill="none" stroke="${S.metalL}" stroke-width="1.2"${ve}/>`;
+  if(L!=="icon"){ const dw=110*k, dh=30*k, dx=bx+18*k, dy=bodyTop+15*k;
+    g+=`<rect x="${dx-3*k}" y="${dy-3*k}" width="${dw+6*k}" height="${dh+6*k}" rx="${7*k}" fill="#1b2328"${ve}/><rect x="${dx}" y="${dy}" width="${dw}" height="${dh}" rx="${5*k}" fill="${S.lcd}"${ve}/>`;
+    const val=o.value==null?"12.50":o.value, unit=o.unit||"g";
+    g+=`<text x="${dx+dw-9*k}" y="${dy+dh*.72}" font-family="'JetBrains Mono',ui-monospace,monospace" font-weight="700" font-size="${19*k*TS}" fill="${S.lcdInk}" text-anchor="end">${val} ${unit}</text>`;
+    const by=dy+dh/2, b1=dx+dw+28*k, b2=b1+30*k;
+    g+=`<circle cx="${b1}" cy="${by}" r="${10*k}" fill="#fff" stroke="${S.ink}" stroke-width="${sw*.75}"${ve}/><circle cx="${b2}" cy="${by}" r="${10*k}" fill="#ffd43b" stroke="${S.ink}" stroke-width="${sw*.75}"${ve}/>`;
+    if(L==="read") g+=tx(b1,by+23*k,"ON",{fs:8.5*k+1,c:"#fff",w:700})+tx(b2,by+23*k,"TARE",{fs:8.5*k+1,c:"#fff",w:700}); }
+  if(o.obj) g+=`<g transform="translate(${cx} ${panY+prx*E*.2})">${o.obj}</g>`;
+  return {g,w:W,h:H,pan:{x:cx,y:panY}};
+};
+
+/* Syringe */
+EQ.syringe=function(o={}){
+  const L=lvl(o), sw=SW(o), ve=VE(o), G=glassDefs(), max=o.max||10, val=o.value==null?max*.6:o.value, H=o.h||(L==="icon"?90:200), tw=o.tw||H*.17, P=sw+3, fs=o.fs||10;
+  const cx=P+tw*.9, x0=cx-tw/2, x1=cx+tw/2, top=P+H*.2, barB=H-P-H*.1, r=tw*.25, Gp=8, y0=barB-Gp-r*.5, yMax=top+Gp+4, yAt=v=>y0-(y0-yMax)*(v/max), pl=yAt(val);
+  const barrel=`M${x0} ${top}V${barB-r}Q${x0} ${barB} ${x0+r} ${barB}H${x1-r}Q${x1} ${barB} ${x1} ${barB-r}V${top}`;
+  let g=G.defs;
+  g+=`<rect x="${cx-tw*.12}" y="${P+4}" width="${tw*.24}" height="${pl-P-4}" fill="#e9ecef" ${st(sw*.8,ve)}/><rect x="${cx-tw*.6}" y="${P}" width="${tw*1.2}" height="5" rx="2.5" fill="#e9ecef" ${st(sw,ve)}/>`;
+  g+=`<path d="M${cx-tw*.1} ${barB}V${H-P-4}L${cx} ${H-P}L${cx+tw*.1} ${H-P-4}V${barB}" fill="${G.glass}" ${st(sw*.8,ve)}/>`;
+  g+=`<path d="${barrel}Z" fill="${G.glass}"${ve}/>`;
+  const id=uid("sy"); g+=`<clipPath id="${id}"><path d="${barrel}Z"/></clipPath><rect x="${x0}" y="${pl}" width="${tw}" height="${barB-pl}" fill="${o.liquid||G.water}" clip-path="url(#${id})"${ve}/>`;
+  g+=`<rect x="${x0+1}" y="${pl-6}" width="${tw-2}" height="7" rx="2" fill="#343a40"${ve}/>`;
+  if(L!=="icon") g+=ticks({from:0,to:max,step:max/20,major:max/5,mid:max/10,pos:yAt,lens:[tw*.42,tw*.3,tw*.18],draw:(y,len,maj,md)=>hline(x1-1,y,len,maj,md,ve),labelEvery:max/5,label:L==="read"?(v,y)=>tx(x1+5,y+fs*TS*.36,v,{fs,a:"start"}):null});
+  g+=glare(`M${x0+tw*.2} ${top+6}V${barB-r-2}`,Math.max(2.4,tw*.13),ve);
+  g+=`<path d="${barrel}" fill="none" ${st(sw,ve)}/><rect x="${x0-tw*.35}" y="${top-3}" width="${tw*1.7}" height="6" rx="3" fill="${S.rim}" ${st(sw,ve)}/>`;
+  return {g,w:x1+(L==="read"?fs*2+8:4)+P+tw*.2,h:H};
+};
+
+/* Stopwatch */
+EQ.stopwatch=function(o={}){
+  const L=lvl(o), sw=SW(o), ve=VE(o), G=glassDefs(), R=o.r||(L==="icon"?22:40), P=sw+3, cx=P+R, cy=P+R*.45+R, s=o.value==null?12:o.value;
+  let g=G.defs+`<rect x="${cx-R*.15}" y="${P+R*.12}" width="${R*.3}" height="${R*.4}" fill="${G.metal}" ${st(sw*.8,ve)}/><rect x="${cx-R*.24}" y="${P}" width="${R*.48}" height="${R*.16}" rx="${R*.07}" fill="${S.metalM}" ${st(sw*.8,ve)}/>`;
+  g+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="${S.red}" ${st(sw,ve)}/><circle cx="${cx}" cy="${cy}" r="${R*.8}" fill="#fff" stroke="${S.ink}" stroke-width="1.3"${ve}/>`;
+  if(L!=="icon") for(let i=0;i<60;i+=5){ const a=i/60*2*Math.PI, maj=i%15===0; g+=`<line x1="${r1(cx+Math.sin(a)*R*(maj?.6:.66))}" y1="${r1(cy-Math.cos(a)*R*(maj?.6:.66))}" x2="${r1(cx+Math.sin(a)*R*.76)}" y2="${r1(cy-Math.cos(a)*R*.76)}" stroke="${S.ink}" stroke-width="${maj?1.8:1.1}" stroke-linecap="round"${ve}/>`; }
+  const a=s/60*2*Math.PI;
+  g+=`<line x1="${cx}" y1="${cy}" x2="${r1(cx+Math.sin(a)*R*.62)}" y2="${r1(cy-Math.cos(a)*R*.62)}" stroke="${S.red}" stroke-width="2.2" stroke-linecap="round"${ve}/><circle cx="${cx}" cy="${cy}" r="2.6" fill="${S.ink}"/>`;
+  g+=`<path d="M${cx-R*.62} ${cy-R*.4}a${R*.8} ${R*.8} 0 0 1 ${R*.45} -${R*.36}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".55"/>`;
+  return {g,w:2*R+2*P,h:cy+R+P};
+};
+
+/* ================= HEAT AND SUPPORT ================= */
+
+/* Hot plate: red body; the heating plate uses the same vanishing point as the body top */
+EQ.hotplate=function(o={}){
+  const L=lvl(o), sw=SW(o), ve=VE(o), W=o.w||(L==="icon"?70:150), k=W/150, P=sw+3, on=o.on!==false, depth=120*k, bodyH=40*k, top=P+depth*E+2, H=top+bodyH+P+2, id=uid("hp");
+  const bx=P, bw=W-2*P;
+  let g=`<defs>${vgrad(id,S.redBody,S.redDark)}${vgrad(id+"t",S.redTop,S.redBody)}${vgrad(id+"g","#ffd8a8",S.hot)}</defs>`;
+  g+=box(bx,top,bw,bodyH,depth,`url(#${id})`,`url(#${id}t)`,sw,ve,8*k,.95);
+  const pl=onTop(bx,top,bw,depth,.12,.88,.2,.86,.95), rz=5*k, up=pl.map(q=>[q[0],q[1]-rz]);
+  g+=`<path d="M${r1(up[0][0])} ${r1(up[0][1])}V${r1(pl[0][1])}H${r1(pl[3][0])}V${r1(up[3][1])}Z" fill="${S.plate}" ${st(sw*.85,ve)}/>`+`<path d="${poly(up)}" fill="${on?`url(#${id}g)`:S.plateTop}" ${st(sw*.85,ve)}/>`;
+  if(L!=="icon"){ const ky=top+bodyH*.5;
+    g+=`<circle cx="${bx+bw-26*k}" cy="${ky}" r="${11*k}" fill="#f1f3f5" stroke="${S.ink}" stroke-width="${sw*.85}"${ve}/><line x1="${bx+bw-26*k}" y1="${ky}" x2="${bx+bw-26*k+6*k}" y2="${ky-7*k}" stroke="${S.ink}" stroke-width="${2.2*k}" stroke-linecap="round"${ve}/>`;
+    g+=`<circle cx="${bx+22*k}" cy="${ky}" r="${4.5*k}" fill="${on?"#ffe066":"#7a1515"}" stroke="${S.ink}" stroke-width="1.2"${ve}/>`; }
+  return {g,w:W,h:H,top:top-depth*E*.5};
+};
+
+/* Bunsen burner (flat front view, connected parts) */
+EQ.burner=function(o={}){
+  const L=lvl(o), sw=SW(o), ve=VE(o), G=glassDefs(), H=o.h||(L==="icon"?80:150), k=H/150, P=sw+3, W=80*k+2*P, cx=P+32*k, on=o.on!==false;
+  const baseH=12*k, baseY=H-P-baseH, barR=8*k, barTop=on?P+54*k:P+10*k;
+  let g=G.defs;
+  if(on) g+=`<path d="M${cx} ${P}C${cx+20*k} ${P+28*k} ${cx+15*k} ${barTop-3} ${cx} ${barTop-1}C${cx-15*k} ${barTop-3} ${cx-20*k} ${P+28*k} ${cx} ${P}Z" fill="#d0ebff" stroke="#4c6ef5" stroke-width="1.6"${ve}/><path d="M${cx} ${P+20*k}C${cx+9*k} ${P+36*k} ${cx+7*k} ${barTop-3} ${cx} ${barTop-1}C${cx-7*k} ${barTop-3} ${cx-9*k} ${P+36*k} ${cx} ${P+20*k}Z" fill="#4c6ef5"${ve}/>`;
+  g+=`<path d="M${cx+barR} ${baseY-16*k}h${30*k}" stroke="${S.ink}" stroke-width="${7*k+2*sw}" stroke-linecap="round"/><path d="M${cx+barR} ${baseY-16*k}h${30*k}" stroke="${S.rubber}" stroke-width="${7*k}" stroke-linecap="round"/>`;
+  g+=`<rect x="${cx-barR}" y="${barTop}" width="${2*barR}" height="${baseY-barTop+2}" fill="${G.metal}" ${st(sw,ve)}/>`;
+  g+=`<rect x="${cx-barR-3*k}" y="${baseY-32*k}" width="${2*barR+6*k}" height="${11*k}" rx="${2*k}" fill="${S.metalR}" ${st(sw*.85,ve)}/>`;
+  g+=`<path d="M${cx-barR-6*k} ${baseY}H${cx+barR+6*k}L${cx+30*k} ${baseY+baseH-3}q0 3 -3 3H${cx-27*k}q-3 0 -3 -3Z" fill="${S.steelDark}" ${st(sw,ve)}/>`;
+  return {g,w:W,h:H};
+};
+
+/* Ring stand with clamp */
+EQ.ringStand=function(o={}){
+  const L=lvl(o), sw=SW(o), ve=VE(o), G=glassDefs(), H=o.h||(L==="icon"?90:220), k=H/220, P=sw+3, depth=70*k, W=o.w||124*k+2*P, baseH=10*k;
+  const baseTop=H-P-baseH, rodX=P+24*k, cy=P+(o.clampY==null?.3:o.clampY)*(H-2*P), arm=(o.armLen||60)*k;
+  let g=G.defs+box(P,baseTop,W-2*P,baseH,depth,S.steelDark,S.steelTop,sw,ve,3*k);
+  g+=`<rect x="${rodX-4*k}" y="${P}" width="${8*k}" height="${baseTop-depth*E*.45-P}" rx="${3*k}" fill="${G.metal}" ${st(sw*.8,ve)}/>`;
+  g+=`<rect x="${rodX}" y="${cy-3*k}" width="${arm+7*k}" height="${6*k}" rx="${3*k}" fill="${G.metal}" ${st(sw*.8,ve)}/>`;
+  g+=`<rect x="${rodX-8*k}" y="${cy-8*k}" width="${16*k}" height="${16*k}" rx="${3*k}" fill="${S.steelDark}" ${st(sw*.8,ve)}/><circle cx="${rodX+12*k}" cy="${cy}" r="${3*k}" fill="${S.metalDark}"/>`;
+  return {g,w:W,h:H,clamp:{x:rodX+7*k+arm,y:cy},base:baseTop};
+};
+
+/* Crucible tongs */
+EQ.tongs=function(o={}){
+  const sw=SW(o), ve=VE(o), W=o.w||150, k=W/150, P=sw+3, H=60*k+2*P, id=uid("tg");
+  const arm=(d)=>`<path d="${d}" fill="none" stroke="${S.ink}" stroke-width="${7*k+2*sw}" stroke-linecap="round" stroke-linejoin="round"${ve}/><path d="${d}" fill="none" stroke="url(#${id})" stroke-width="${7*k}" stroke-linecap="round" stroke-linejoin="round"${ve}/>`;
+  let g=`<defs>${vgrad(id,S.metalM,S.metalR)}</defs>`;
+  g+=arm(`M${P+6} ${P+12*k}Q${W*.38} ${P+16*k} ${W*.55} ${P+34*k}L${W-P-16*k} ${P+46*k}q8 2 10 -6`);
+  g+=arm(`M${P+6} ${P+56*k}Q${W*.38} ${P+52*k} ${W*.55} ${P+34*k}L${W-P-16*k} ${P+22*k}q8 -2 10 6`);
+  g+=`<circle cx="${W*.55}" cy="${P+34*k}" r="${5*k}" fill="${S.metalDark}" stroke="${S.ink}" stroke-width="${sw*.8}"${ve}/>`;
+  return {g,w:W,h:H};
+};
+
+/* Well plate: wells laid out on the top face with the shared vanishing point */
+EQ.wellPlate=function(o={}){
+  const sw=SW(o), ve=VE(o), rows=o.rows||3, cols=o.cols||4, W=o.w||(cols*36+30), P=sw+3, depth=rows*95, frontH=16, top=P+depth*E, H=top+frontH+P+2;
+  const x0=P, w=W-2*P;
+  let g=box(x0,top,w,frontH,depth,"#e3e9ed","#f8fafb",sw,ve,4);
+  for(let r=rows-1;r>=0;r--){ const fy=(r+.5)/rows, sc=1-(1-BACK)*fy;
+    for(let c=0;c<cols;c++){ const p=onTop(x0,top,w,depth,(c+.5)/cols,(c+.5)/cols,fy,fy)[0], wr=Math.min(13,w/cols*.34)*sc, col=o.fills&&o.fills[(rows-1-r)*cols+c];
+      const ex=r1(p[0]), ey=r1(p[1]), ry=wr*.55;
+      g+=`<ellipse cx="${ex}" cy="${ey}" rx="${r1(wr)}" ry="${r1(ry)}" fill="#b9c4cb" ${st(1.3,ve)}/>`+`<ellipse cx="${ex}" cy="${r1(ey+ry*.12)}" rx="${r1(wr*.72)}" ry="${r1(ry*.58)}" fill="${col||"#dfe6ea"}"/>`+`<path d="M${r1(ex-wr)} ${ey}A${r1(wr)} ${r1(ry)} 0 0 1 ${r1(ex+wr)} ${ey}" fill="none" stroke="${S.ink}" stroke-width="1.3"/>`; } }
+  return {g,w:W,h:H};
+};
+
+/* Coffee-cup calorimeter: thermometer and stirrer pass through holes in the lid */
+EQ.calorimeter=function(o={}){
+  const L=lvl(o), sw=SW(o), ve=VE(o), G=glassDefs(), W=o.w||(L==="icon"?60:130), k=W/130, P=sw+3;
+  const x0=P+8*k, x1=W-P-8*k, cx=W/2, top=P+56*k, bw=(x1-x0)*.36, yb=top+96*k, H=yb+P, id=uid("ca");
+  const tX=cx+(x1-x0)*.16, sX=cx-(x1-x0)*.18;
+  let g=G.defs+`<defs>${grad(id,"#ece7de","#fbfaf7","#ddd6ca")}</defs>`;
+  g+=`<path d="M${x0} ${top}L${cx-bw} ${yb-4}Q${cx-bw} ${yb} ${cx-bw+4} ${yb}H${cx+bw-4}Q${cx+bw} ${yb} ${cx+bw} ${yb-4}L${x1} ${top}Z" fill="url(#${id})" ${st(sw,ve)}/>`;
+  g+=`<path d="M${x0+2*k} ${top+16*k}L${x1-2*k} ${top+16*k}" stroke="${S.ink}" stroke-width="1.1" opacity=".45"${ve}/>`;
+  if(L!=="icon"){
+    /* stirrer and thermometer, drawn only above the lid; each ends in a hole */
+    g+=`<path d="M${sX} ${P+20*k}V${top-3}" stroke="${S.metalDark}" stroke-width="${3*k}" stroke-linecap="round"${ve}/><path d="M${sX-7*k} ${P+20*k}h${14*k}" stroke="${S.metalDark}" stroke-width="${3*k}" stroke-linecap="round"${ve}/>`;
+    g+=`<rect x="${tX-3.5*k}" y="${P}" width="${7*k}" height="${top-P-2}" rx="${3.5*k}" fill="${G.glass}" ${st(sw*.8,ve)}/><rect x="${tX-1.3*k}" y="${P+18*k}" width="${2.6*k}" height="${top-P-20*k}" fill="${S.red}"${ve}/>`; }
+  g+=`<rect x="${x0-5*k}" y="${top-4*k}" width="${x1-x0+10*k}" height="${9*k}" rx="${4*k}" fill="#e6dfd3" ${st(sw,ve)}/>`;
+  if(L!=="icon") g+=`<rect x="${tX-5*k}" y="${top-5*k}" width="${10*k}" height="${4*k}" rx="${2*k}" fill="#5c524b" ${st(sw*.7,ve)}/><rect x="${sX-4*k}" y="${top-5*k}" width="${8*k}" height="${4*k}" rx="${2*k}" fill="#5c524b" ${st(sw*.7,ve)}/>`;
+  return {g,w:W,h:H};
+};
+
+/* ================= EVERYDAY OBJECTS ================= */
+
+
+const shade=(hex,f)=>{ const n=parseInt(hex.slice(1),16); const r=n>>16,g=n>>8&255,b=n&255; const m=v=>Math.max(0,Math.min(255,Math.round(f>1?v+(255-v)*(f-1):v*f))); return "#"+((1<<24)+(m(r)<<16)+(m(g)<<8)+m(b)).toString(16).slice(1); };
+EQ.shade=shade;
+/* Block (cube or box): front face + shallow top face, same vanishing point as every other top.
+   o.anchor==="bottom" draws it with its bottom-center at (0,0) for placing on the balance pan. */
+EQ.cube=function(o={}){
+  const s=o.s||40, wd=o.wd||s, ht=o.ht||s, d=o.d||s, sw=o.sw||2, c=o.c||"#9aa3ab", P=sw+1, ve=VE(o), dy=d*E;
+  const id=uid("cb");
+  let g=`<defs>${vgrad(id,c,shade(c,.86))}</defs>`+box(P,P+dy,wd,ht,d,`url(#${id})`,shade(c,1.32),sw,ve,2);
+  if(o.shine!==false) g+=`<path d="M${P+wd*.14} ${P+dy+ht*.16}V${P+dy+ht*.62}" stroke="#fff" stroke-width="${Math.max(2,wd*.06)}" stroke-linecap="round" opacity=".35"/>`;
+  const W=wd+2*P, H=ht+dy+2*P;
+  if(o.anchor==="bottom") g=`<g transform="translate(${-W/2} ${-H+P})">${g}</g>`;
+  return {g,w:W,h:H};
+};
+
+/* Irregular rock: lit facets on top */
+EQ.rock=function(o={}){
+  const s=o.s||48, sw=o.sw||2, c=o.c||"#8d8f91", P=sw+1, ve=VE(o), h=s*.6;
+  const pt=(fx,fy)=>`${r1(P+s*fx)} ${r1(P+h*fy)}`;
+  let g=`<path d="M${pt(0,1)}L${pt(.1,.45)}L${pt(.32,.12)}L${pt(.64,0)}L${pt(.9,.28)}L${pt(1,1)}Z" fill="${shade(c,.82)}" stroke="${S.ink}" stroke-width="${sw}" stroke-linejoin="round"${ve}/>`;
+  g+=`<path d="M${pt(.1,.45)}L${pt(.32,.12)}L${pt(.64,0)}L${pt(.9,.28)}L${pt(.55,.5)}L${pt(.3,.55)}Z" fill="${shade(c,1.25)}" stroke="${S.ink}" stroke-width="${sw*.6}" stroke-linejoin="round"${ve}/>`;
+  g+=`<path d="M${pt(.55,.5)}L${pt(.62,1)}M${pt(.3,.55)}L${pt(.22,1)}" stroke="${S.ink}" stroke-width="${sw*.55}" opacity=".5"${ve}/>`;
+  if(o.anchor==="bottom") g=`<g transform="translate(${-(s+2*P)/2} ${-(h+P)})">${g}</g>`;
+  return {g,w:s+2*P,h:h+2*P};
+};
+
+/* Balloon */
+EQ.balloon=function(o={}){
+  const r=o.r||30, sw=o.sw||2, c=o.c||"#e03131", P=sw+1, ve=VE(o), cx=P+r, cy=P+r*1.1, id=uid("bn");
+  let g=`<defs>${rgrad(id,shade(c,1.45),c)}</defs><path d="M${cx} ${cy+r*1.12}C${cx-r*1.3} ${cy+r*.6} ${cx-r*1.05} ${cy-r*1.12} ${cx} ${cy-r*1.1}C${cx+r*1.05} ${cy-r*1.12} ${cx+r*1.3} ${cy+r*.6} ${cx} ${cy+r*1.12}Z" fill="url(#${id})" stroke="${S.ink}" stroke-width="${sw}"${ve}/>`;
+  g+=`<path d="M${cx-4} ${cy+r*1.12+5}L${cx} ${cy+r*1.1}L${cx+4} ${cy+r*1.12+5}Z" fill="${c}" stroke="${S.ink}" stroke-width="${sw*.8}" stroke-linejoin="round"${ve}/>`;
+  g+=`<path d="M${cx} ${cy+r*1.12+5}q-6 12 0 22t0 22" fill="none" stroke="${S.ink2}" stroke-width="1.4"${ve}/>`;
+  g+=`<ellipse cx="${cx-r*.38}" cy="${cy-r*.45}" rx="${r*.14}" ry="${r*.26}" transform="rotate(25 ${cx-r*.38} ${cy-r*.45})" fill="#fff" opacity=".6"/>`;
+  return {g,w:2*r+2*P+r*.3,h:cy+r*1.12+5+46+P};
+};
+
+/* Eye (reading at eye level) */
+EQ.eye=function(o={}){
+  const w=o.w||34, h=w*.5, sw=o.sw||2, P=sw+1, ve=VE(o);
+  const g=`<path d="M${P} ${P+h/2}Q${P+w/2} ${P-h*.25} ${P+w} ${P+h/2}Q${P+w/2} ${P+h*1.25} ${P} ${P+h/2}Z" fill="#fff" stroke="${S.ink}" stroke-width="${sw}" stroke-linejoin="round"${ve}/><circle cx="${P+w*.56}" cy="${P+h/2}" r="${h*.36}" fill="#3d7fc1"/><circle cx="${P+w*.56}" cy="${P+h/2}" r="${h*.16}" fill="${S.ink}"/><circle cx="${P+w*.6}" cy="${P+h*.38}" r="${h*.07}" fill="#fff"/>`;
+  return {g,w:w+2*P,h:h+2*P,cy:P+h/2};
+};
+
+/* Person standing, facing forward (redrawn Dec 24: Forrest said the Dec 12 one looked a little weird). o.h = top of head to soles.
+   The shirt and its sleeves are ONE outline, so the arms grow out of the shoulders. o.pose: "stand", "wave" or "push" (picture-right arm) */
+EQ.person=function(o={}){
+  const H=o.h||220, k=H/220, sw=o.sw||2.2, P=sw+1, ve=VE(o), pose=o.pose||"stand", side=pose==="push", half=side?71:36, right=side?66:pose==="wave"?66:half, cx=P+half*k, top=P;
+  const skin=o.skin||S.skin, hair=o.hair||S.hair, shirt=o.shirt||S.shirt, pants=o.pants||S.pants, dark=shade(pants,.72), fold=shade(shirt,.72);
+  const st=`stroke="${S.ink}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"${ve}`;
+  /* d uses units of H/220 with 0,0 at the top of the head, on the center line; f(1) draws the picture-right side, f(-1) mirrors it */
+  const pt=(d,m=1)=>d.replace(/(-?[\d.]+) (-?[\d.]+)/g,(q,x,y)=>r1(cx+m*x*k)+" "+r1(top+y*k)), pa=(d,fill,m,a)=>`<path d="${pt(d,m)}" fill="${fill}" ${a||st}/>`, thin=(c,w)=>`stroke="${c}" stroke-width="${r1(w*k)}" stroke-linecap="round" stroke-linejoin="round"`;
+  const arm="M23.5 71L24.8 96Q25 106 26.4 113Q25 121 28.4 125.5Q32.4 127.5 34.6 122.5Q35.8 117 34.4 112Q35 100 33 71Z", sleeve="L20 45.5Q28 48 30.5 56Q33.5 66 34.6 76Q29 79.5 22 78.5L20.2 66";
+  const armW="M49.3 28.5L49.3 28.9L49.1 29.2L48.8 29.3L48.5 29.3L44.7 26.3L43.8 26.0L43.1 26.1L42.4 26.4L41.9 26.9L41.6 27.6L41.7 28.6L42.1 29.3L50.0 36.5L50.2 36.9L50.3 38.5L50.1 39.3L50.0 40.5L44.7 55.0L44.0 56.1L43.3 56.6L42.4 56.9L41.5 56.9L40.5 56.6L33.3 50.5L31.9 49.7L30.5 49.4L29.4 49.4L28.3 49.7L27.3 50.1L26.4 50.7L25.7 51.5L25.0 52.4L24.6 53.4L24.4 54.5L24.5 55.8L24.7 56.9L25.4 58.1L26.2 59.1L42.4 72.2L43.5 72.8L45.0 73.2L46.7 73.1L48.2 72.4L49.5 71.3L50.3 70.0L57.1 41.9L57.2 40.8L61.0 35.3L61.5 34.3L61.9 32.9L62.0 31.3L67.7 18.2L67.8 17.3L67.5 16.6L66.9 16.1L66.2 15.8L65.4 15.9L64.7 16.3L64.4 16.8L61.6 22.7L61.3 23.0L60.9 22.9L60.6 22.7L60.5 22.3L61.6 12.5L61.5 11.8L61.3 11.3L60.5 10.6L59.6 10.4L58.7 10.6L57.9 11.3L57.6 12.1L56.9 18.3L56.6 18.7L56.2 18.7L55.9 18.6L55.7 18.3L55.0 11.6L54.8 10.9L54.3 10.3L53.5 9.9L52.7 9.8L51.9 10.1L51.2 10.8L51.0 11.7L51.8 20.9L51.6 21.4L51.1 21.5L50.7 21.2L48.6 15.8L47.9 15.0L47.1 14.6L46.1 14.7L45.3 15.3L44.9 16.2L45.0 17.1Z", sleeveW="L20 45.5Q30 46.5 42.4 55.4Q40.8 63.5 32.8 67.4Q26 69.5 20.2 76";
+  const R=pose==="wave"?[armW,sleeveW]:[arm,sleeve], rev=s=>{ const n=s.match(/-?[\d.]+ -?[\d.]+/g); return n; };
+  let g="";
+  /* Side view, leaning and pushing to the right with both hands flat. Far arm and leg are drawn first. */
+  if(side){
+    const Z={armN: "M51.0 59.5L50.7 60.0L50.2 60.3L32.4 67.8L31.8 67.9L30.9 67.6L13.1 55.4L11.6 54.6L10.3 54.4L8.9 54.5L7.6 54.9L6.6 55.5L5.7 56.5L4.9 57.6L4.5 58.9L4.4 60.0L4.6 61.4L5.1 62.7L5.9 63.8L6.9 64.7L28.5 78.6L29.5 79.0L30.5 79.2L31.7 79.1L32.8 78.9L54.8 66.1L55.8 65.3L57.0 64.6L57.8 63.7L58.3 62.6L61.0 53.3L61.0 40.8L60.6 39.8L59.8 39.2L59.1 39.0L58.3 39.1L57.7 39.5L57.2 40.1L55.1 48.7L54.6 49.5L53.8 49.8L53.0 49.7L52.5 49.3L51.6 48.0L50.6 47.6L50.0 47.6L49.4 47.9L49.0 48.2L48.7 48.8L48.5 49.4L48.6 50.2L51.8 57.0L51.8 57.8Z", armF: "M50.9 47.6L50.3 48.4L31.2 58.3L30.3 58.2L12.4 48.9L10.8 48.5L9.4 48.4L8.1 48.7L7.1 49.2L6.0 50.1L5.2 51.1L4.6 52.4L4.4 53.7L4.5 54.8L4.8 56.2L5.5 57.4L6.5 58.3L7.6 59.1L29.0 69.2L30.0 69.5L31.2 69.6L32.2 69.4L33.2 69.1L55.8 53.3L56.9 52.7L57.9 51.6L58.3 50.6L61.0 41.3L61.0 28.8L60.6 27.8L59.8 27.2L59.0 27.0L58.3 27.1L57.6 27.6L57.2 28.2L54.4 39.9Z", slF: "M22.2 68.9L30.8 56.0L15.9 44.8L14.0 43.7L14.0 64.3Z", body: "M19.7 75.9L28.3 63.0L21.4 57.8L21.2 56.0L20.8 54.8L20.3 53.5L19.4 51.8L18.6 50.7L17.3 49.2L16.3 48.4L14.7 47.3L12.9 46.4L11.0 45.8L9.0 45.5L7.0 45.5L5.7 45.7L3.8 46.2L1.9 46.9L0.2 48.0L-0.8 48.8L-2.2 50.2L-3.4 51.8L-4.1 52.9L-15.4 78.5L-24.7 107.2L3.4 114.2L9.3 90.8L10.9 86.1L16.2 73.9Z", legF: "M-22.0 112.3L-21.9 113.6L-21.5 115.5L-20.9 117.3L-20.3 118.4L-0.3 148.4L1.7 152.5L3.1 156.8L3.8 161.3L3.9 165.9L-1.0 206.3L14.5 207.8L24.4 155.8L24.6 153.3L24.4 151.9L24.0 150.5L2.6 106.2L1.2 104.0L-0.5 102.2L-1.5 101.4L-3.2 100.4L-4.9 99.7L-6.8 99.2L-8.7 99.0L-10.6 99.1L-12.5 99.5L-14.3 100.1L-16.0 101.0L-17.5 102.2L-18.8 103.5L-20.0 105.0L-20.9 106.7L-21.5 108.5L-21.9 110.4Z", legN: "M-22.7 163.2L0.0 118.0L0.5 116.8L1.1 114.9L1.4 112.3L1.2 109.7L0.5 107.2L-0.7 104.8L-2.3 102.8L-4.3 101.0L-6.6 99.8L-9.1 98.9L-11.0 98.6L-13.0 98.6L-14.9 98.9L-17.4 99.8L-19.2 100.7L-20.7 101.9L-22.1 103.3L-23.7 105.4L-24.7 107.8L-39.3 152.0L-40.4 154.9L-62.9 199.0L-49.2 206.9Z", slL: "M11.5 71.3L19.7 75.9", neck: "M19.0 23.5L17.1 23.8L15.4 24.6L14.0 25.9L13.3 26.9L12.9 27.8L7.1 57.0L7.0 58.3L7.2 59.6L7.6 60.8L8.3 61.9L9.1 62.8L10.2 63.6L11.3 64.1L12.5 64.4L13.5 64.5L14.8 64.4L15.7 64.1L16.8 63.6L17.9 62.8L18.5 62.1L19.2 61.1L19.6 60.2L25.4 31.0L25.5 29.7L25.3 28.4L24.7 26.9L24.0 25.9L23.1 25.0L21.8 24.1L20.3 23.6Z"};
+    const shoe=(d,l)=>pa(d,S.ink)+pa(l,"none",1,`${thin("#ffffff",1.7)} opacity=".75"`);
+    g+=pa(Z.armF,shade(skin,.92))+pa(Z.slF,shade(shirt,.86));
+    g+=shoe("M-0.6 205.6L13.6 206Q15 210.5 22 212.6Q28.6 215 28 220L-1.6 220Q-2.4 212 -0.6 205.6Z","M1.4 217.4L25.6 217.4")+pa(Z.legF,shade(pants,.86));
+    g+=shoe("M-63.6 197.5L-50.5 205.5Q-49.5 209.5 -44 214Q-39 218 -42 220L-50 220Q-56 217.5 -61 210.5Q-66.4 204 -63.6 197.5Z","M-62.6 205Q-58 213.5 -49.5 217.6")+pa(Z.legN,pants);
+    g+=pa(Z.neck,shade(skin,.9))+pa(Z.armN,skin)+pa(Z.body,shirt)+pa(Z.slL,"none");
+    g+=pa("M12 31Q5 24 6.5 14Q10 1.5 23 1.5Q34 2.5 36 13L36 16.5L39.6 22.4Q40 24.4 36.8 24.6L36.6 28Q36 34.5 29 35Q22 35.5 17 32Z",skin);
+    g+=pa("M12.4 30Q3.5 23 5.5 12Q9 0 23 0Q35.500 0.5 36.6 12Q30 13 25 10.5Q24.4 15.6 21.6 16.4L20.6 21L15.6 22Q15 27 12.4 30Z",hair)+pa("M17 19.500Q19.4 15.6 22 18.6Q23.4 22 19.6 25.4Q16.4 25 17 19.500Z",skin);
+    g+=`<circle cx="${r1(cx+31.6*k)}" cy="${r1(top+17.8*k)}" r="${r1(1.7*k+.3)}" fill="${S.ink}"/>`+pa("M28.8 13.8Q31.500 12.6 34 13.8","none",1,thin(hair,1.4))+pa("M30.4 28Q32.8 29.8 36 28.6","none",1,thin(S.ink,1.6));
+    return {g,w:cx+right*k+P,h:H+2*P,top:P,cx};
+  }
+  /* shoes, then legs as one pair of pants */
+  [-1,1].forEach(m=>g+=pa("M5.4 205L18.6 205Q19.4 210 23.4 213Q26.4 215.6 25.6 220L5 220Q4.4 212 5.4 205Z",S.ink,m)+pa("M7 217.4L24 217.4","none",m,`${thin("#ffffff",1.7)} opacity=".75"`));
+  g+=pa("M-18 106L18 106Q21.4 128 20.6 152L19.6 208L4.8 208L2.4 152L0 131L-2.4 152L-4.8 208L-19.6 208L-20.6 152Q-21.4 128 -18 106Z",pants);
+  g+=pa("M0 116L0 131M-14.5 120Q-12 125.500 -8 127M14.5 120Q12 125.500 8 127","none",1,thin(dark,1.5));
+  /* bare forearms go under the sleeves */
+  g+=pa(arm,skin,-1)+pa(R[0],skin);
+  g+=`<path d="${pt("M-6 28L-6 43Q0 50 6 43L6 28Z")}" fill="${shade(skin,.9)}" ${st}/>`;
+  /* shirt: neckline, picture-right sleeve, hem, picture-left sleeve */
+  const L=rev(sleeve).map(p=>p.split(" ")).map(([x,y])=>-x+" "+y);
+  g+=pa(`M-8.5 41Q0 51 8.5 41${R[1]}L18.600 90L19.4 112Q0 116 -19.4 112L-18.600 90L${L[7]}L${L[6]}Q${L[5]} ${L[4]}Q${L[3]} ${L[2]}Q${L[1]} ${L[0]}Z`,shirt);
+  g+=pa("M-18.4 74L-18.8 84","none",1,thin(fold,1.5))+(pose==="stand"?pa("M18.4 74L18.8 84","none",1,thin(fold,1.5)):"");
+  /* head: ears, face, hair, features */
+  [-1,1].forEach(m=>g+=pa("M14 17.5Q18.8 15.5 18.4 20.5Q17.6 25 13.4 24Z",skin,m));
+  g+=pa("M-14.6 14Q-14.6 1.5 0 1.5Q14.6 1.5 14.6 14L14.2 21Q12.5 33.5 0 35.5Q-12.5 33.5 -14.2 21Z",skin);
+  g+=pa("M-14.8 19Q-18.4 6 -10.5 2.6Q-3 -1.6 6.5 1Q17.6 3 14.8 19Q13.4 15.5 12.6 11.2Q4 12.4 -3 8Q-7.5 12 -12.4 12.2Q-13.6 15.500 -14.8 19Z",hair);
+  [-1,1].forEach(m=>{ g+=`<circle cx="${r1(cx+m*5.6*k)}" cy="${r1(top+19.6*k)}" r="${r1(1.7*k+.3)}" fill="${S.ink}"/>`+pa("M3.6 15.4Q5.8 14.2 8 15.4","none",m,thin(hair,1.4)); });
+  g+=pa("M0 20.500Q1.8 23.500 -0.4 24","none",1,thin(shade(skin,.7),1.3))+pa("M-4.8 27.4Q0 31.4 4.8 27.4","none",1,thin(S.ink,1.6));
+  return {g,w:cx+right*k+P,h:H+2*P,top:P,cx};
+};
+
+/* ================= COMPOSITION HELPERS ================= */
+EQ.svg=function(it,o={}){ const pad=o.pad==null?2:o.pad, W=it.w+2*pad, H=it.h+2*pad, sc=o.scale||1;
+  return `<svg viewBox="0 0 ${r1(W)} ${r1(H)}" width="${r1(W*sc)}" style="max-width:100%;height:auto" role="img" aria-label="${o.aria||""}"><g transform="translate(${pad} ${pad})">${it.g}</g></svg>`; };
+EQ.at=(it,x,y,s)=>`<g transform="translate(${r1(x)} ${r1(y)})${s?` scale(${s})`:""}">${it.g}</g>`;
+/* zoom inset around (px,py) of item `it` (drawn with zoomable:true) */
+EQ.zoom=function(it,px,py,o){
+  const id=uid("eqz"), r=o.r||70, f=o.f||4, ringR=o.ringR||r/f;
+  let s=`<defs><clipPath id="${id}"><circle cx="${o.cx}" cy="${o.cy}" r="${r}"/></clipPath></defs>`;
+  if(o.from){ const fx=o.from.x, fy=o.from.y, dx=o.cx-fx, dy=o.cy-fy, d=Math.hypot(dx,dy), a=Math.atan2(dy,dx), b=Math.asin(Math.min(1,(r-ringR)/d));
+    [1,-1].forEach(sg=>{ const t=a+sg*(Math.PI/2-b); s+=`<line x1="${r1(fx+Math.cos(t)*ringR)}" y1="${r1(fy+Math.sin(t)*ringR)}" x2="${r1(o.cx+Math.cos(t)*r)}" y2="${r1(o.cy+Math.sin(t)*r)}" stroke="${S.ink2}" stroke-width="1.4" stroke-dasharray="4 4"/>`; });
+    s+=`<circle cx="${fx}" cy="${fy}" r="${ringR}" fill="none" stroke="${S.ink}" stroke-width="2"/>`; }
+  s+=`<g clip-path="url(#${id})"><circle cx="${o.cx}" cy="${o.cy}" r="${r}" fill="${o.bg||"#fff"}"/><g transform="translate(${o.cx} ${o.cy}) scale(${f}) translate(${-px} ${-py})">${it.g}</g>${o.extra||""}</g>`;
+  s+=`<circle cx="${o.cx}" cy="${o.cy}" r="${r}" fill="none" stroke="${S.ink}" stroke-width="2.6"/>`;
+  if(o.label) s+=tx(o.cx,o.cy+r+18,o.label,{fs:13,c:S.ink2});
+  return s;
+};
+EQ.zoomOf=function(name,o,px,py,zo){ const f=zo.f||4; TS=zo.ts||1.5/f;
+  let it; try{ it=EQ[name](Object.assign({},o,{zoomable:true})); } finally{ TS=1; }
+  return EQ.zoom(it,px,py,zo); };
+
+
+/* Scale inset: a magnified piece of a vertical scale, drawn at its own size so 0.1-mL or 0.1-degree marks stay readable.
+   o: cx, cy, r, value, minor, mid, major, labelEvery, px (pixels per minor mark), up (true: numbers grow upward, false: downward, buret),
+   kind "liquid" (water with meniscus) | "column" (thermometer liquid), from:{x,y}, ringR, label, dec (decimals in labels) */
+EQ.inset=function(o){
+  const id=uid("ins"), r=o.r||80, cx=o.cx, cy=o.cy, sp=o.px||9, up=o.up!==false, wall=cx+r*.12, ve="";
+  const yAt=v=>cy-(up?1:-1)*(v-o.value)/o.minor*sp, span=r/sp*o.minor+o.minor;
+  const v0=Math.floor((o.value-span)/o.minor)*o.minor, v1=o.value+span;
+  let s=`<defs><clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath>${grad(id+"g",S.glassL,S.glassM,S.glassR)}${grad(id+"w",S.waterL,S.waterM,S.waterR)}</defs>`;
+  if(o.from){ const fx=o.from.x, fy=o.from.y, ringR=o.ringR||12, dx=cx-fx, dy=cy-fy, d=Math.hypot(dx,dy), a=Math.atan2(dy,dx), b=Math.asin(Math.min(1,(r-ringR)/d));
+    [1,-1].forEach(sg=>{ const t=a+sg*(Math.PI/2-b); s+=`<line x1="${r1(fx+Math.cos(t)*ringR)}" y1="${r1(fy+Math.sin(t)*ringR)}" x2="${r1(cx+Math.cos(t)*r)}" y2="${r1(cy+Math.sin(t)*r)}" stroke="${S.ink2}" stroke-width="1.4" stroke-dasharray="4 4"/>`; });
+    s+=`<circle cx="${fx}" cy="${fy}" r="${ringR}" fill="none" stroke="${S.ink}" stroke-width="2"/>`; }
+  s+=`<g clip-path="url(#${id})"><circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff"/>`;
+  const gx0=cx-r-2, gw=wall-gx0;
+  s+=`<rect x="${gx0}" y="${cy-r}" width="${gw}" height="${2*r}" fill="url(#${id}g)"/>`;
+  const ly=yAt(o.value);
+  if(o.kind==="column"){ const cw=r*.22; s+=`<rect x="${wall-r*.62-cw/2}" y="${up?ly:cy-r}" width="${cw}" height="${up?cy+r-ly:ly-cy+r}" fill="${S.red}"/>`; }
+  else { const mr=r*.95, mry=Math.min(sp*.9,9); /* meniscus: front edge of the surface ellipse dips to the reading */
+    s+=`<path d="M${gx0} ${ly-mry}Q${wall-gw*.55} ${ly+mry} ${wall} ${ly-mry}V${cy+r}H${gx0}Z" fill="url(#${id}w)"/><path d="M${gx0} ${ly-mry}Q${wall-gw*.55} ${ly+mry} ${wall} ${ly-mry}" fill="none" stroke="${S.waterLine}" stroke-width="2.2"/>`; void mr; }
+  for(let v=v0; v<=v1+1e-9; v+=o.minor){ const vv=+v.toFixed(6), y=r1(yAt(vv)); if(Math.abs(y-cy)>r+2) continue;
+    const isM=(m)=>m&&Math.abs(vv/m-Math.round(vv/m))<1e-6, maj=isM(o.major), mid=!maj&&isM(o.mid);
+    const len=maj?r*.62:mid?r*.42:r*.24;
+    s+=`<line x1="${wall}" y1="${y}" x2="${r1(wall-len)}" y2="${y}" stroke="${S.ink}" stroke-width="${maj?2:mid?1.6:1.2}" stroke-linecap="round"/>`;
+    if(isM(o.labelEvery||o.major)) s+=tx(wall+10,y+6,vv.toFixed(o.dec||0),{fs:17,a:"start"}); }
+  s+=`<line x1="${wall}" y1="${cy-r}" x2="${wall}" y2="${cy+r}" stroke="${S.ink}" stroke-width="2.6"/>`;
+  s+=`</g><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${S.ink}" stroke-width="2.6"/>`;
+  if(o.label) s+=tx(cx,cy+r+18,o.label,{fs:13,c:S.ink2});
+  return s;
+};
+
+/* ================= BATCH 1 (Dec 12): circuits, gas laws, voltaic cell, acids/bases, baths, small kit ================= */
+
+/* wire along a path: dark outline with a colored core */
+EQ.wire=(d,c="#c92a2a",w=3.2)=>`<path d="${d}" fill="none" stroke="${S.ink}" stroke-width="${w+2.6}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+/* rubber tubing along a path */
+EQ.tubing=(d,w=6)=>`<path d="${d}" fill="none" stroke="${S.ink}" stroke-width="${w+2.6}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#f4a261" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#fff" stroke-width="${w*.25}" stroke-linecap="round" opacity=".5" transform="translate(-${w*.18} -${w*.18})"/>`;
+
+
+/* Volumetric pipet with a pipet bulb */
+EQ.pipet=function(o={}){
+  const sw=SW(o), ve=VE(o), G=glassDefs(), H=o.h||240, P=sw+3, tw=7, cx=P+16, bulbR=13, bulbY=H*.55, mark=H*.26, bulb=o.bulb!==false;
+  const top=P+(bulb?44:4), tip=H-P;
+  const d=`M${cx-tw/2} ${top}V${bulbY-bulbR*1.6}C${cx-tw/2} ${bulbY-bulbR} ${cx-bulbR} ${bulbY-bulbR} ${cx-bulbR} ${bulbY}C${cx-bulbR} ${bulbY+bulbR} ${cx-tw/2} ${bulbY+bulbR} ${cx-tw/2} ${bulbY+bulbR*1.6}V${tip-18}L${cx-1} ${tip}H${cx+1}L${cx+tw/2} ${tip-18}V${bulbY+bulbR*1.6}C${cx+tw/2} ${bulbY+bulbR} ${cx+bulbR} ${bulbY+bulbR} ${cx+bulbR} ${bulbY}C${cx+bulbR} ${bulbY-bulbR} ${cx+tw/2} ${bulbY-bulbR} ${cx+tw/2} ${bulbY-bulbR*1.6}V${top}`;
+  let g=G.defs+`<path d="${d}Z" fill="${G.glass}"${ve}/>`;
+  if(o.fill!==0) g+=liquid(d,cx-tw/2,cx+tw/2,mark+P,1.2,H,2*cx,G,ve,o.liquid?{fill:o.liquid}:{});
+  g+=`<line x1="${cx-tw/2}" y1="${mark+P}" x2="${cx+tw/2}" y2="${mark+P}" stroke="${S.ink}" stroke-width="1.6"/>`;
+  g+=glare(`M${cx-bulbR*.55} ${bulbY-bulbR*.5}V${bulbY+bulbR*.5}`,2.4,ve);
+  g+=`<path d="${d}" fill="none" ${st(sw,ve)}/>`;
+  if(bulb) g+=`<path d="M${cx-tw/2-1} ${top+2}V${top-8}C${cx-tw/2-1} ${top-14} ${cx-15} ${top-16} ${cx-15} ${top-28}A15 15 0 1 1 ${cx+15} ${top-28}C${cx+15} ${top-16} ${cx+tw/2+1} ${top-14} ${cx+tw/2+1} ${top-8}V${top+2}Z" fill="${S.rubber}" ${st(sw,ve)}/><path d="M${cx-8} ${top-36}v10" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".5"/>`;
+  return {g,w:2*cx,h:H};
+};
+
+/* Gas syringe (horizontal, graduated). o.max (100 mL), o.value */
+EQ.gasSyringe=function(o={}){
+  const sw=SW(o), ve=VE(o), G=glassDefs(), max=o.max||100, val=o.value==null?40:o.value, W=o.w||320, P=sw+3, th=34, y0=P+4, y1=y0+th, cy=(y0+y1)/2;
+  const xL=P+16, xR=W-P-70, Gp=10, x0s=xL+Gp, x1s=xR-Gp, xAt=v=>x0s+(x1s-x0s)*(v/max), pl=xAt(val), fs=10, H=y1+fs+16+P;
+  let g=G.defs;
+  g+=`<rect x="${P}" y="${cy-3}" width="${xL-P+2}" height="6" fill="${G.glass}" ${st(sw*.8,ve)}/>`;
+  g+=`<rect x="${pl}" y="${cy-4}" width="${W-P-pl-8}" height="8" fill="#e9ecef" ${st(sw*.8,ve)}/><rect x="${W-P-10}" y="${y0-6}" width="8" height="${th+12}" rx="4" fill="#e9ecef" ${st(sw,ve)}/>`;
+  g+=`<path d="M${xL} ${y0}H${xR}V${y1}H${xL}Z" fill="${G.glass}"${ve}/><rect x="${pl}" y="${y0+1}" width="7" height="${th-2}" rx="2" fill="#343a40"/>`;
+  g+=ticks({from:0,to:max,step:max/50,major:max/5,mid:max/10,pos:xAt,lens:[th*.42,th*.3,th*.18],draw:(x,len,maj,md)=>vline(x,y1-1,len,maj,md,ve,-1),labelEvery:max/5,label:(v,x)=>tx(x,y1+fs+5,v,{fs})});
+  g+=tx(xR-4,y1+fs+5,"mL",{fs:fs-1,a:"start",c:S.ink2});
+  g+=glare(`M${xL+8} ${y0+6}H${xR-8}`,3,ve);
+  g+=`<path d="M${xL} ${y0}H${xR}V${y1}H${xL}Z" fill="none" ${st(sw,ve)}/><path d="M${xR} ${y0-5}V${y1+5}" ${st(sw*1.6,ve)}/>`;
+  return {g,w:W,h:H};
+};
+
+/* pH meter: handheld meter with probe on a cable */
+EQ.pHMeter=function(o={}){
+  const sw=SW(o), ve=VE(o), G=glassDefs(), P=sw+3, W=150, bw=70, bh=104, val=o.value==null?"7.00":o.value, id=uid("ph");
+  let g=G.defs+`<defs>${vgrad(id,"#ffd43b","#f59f00")}</defs>`;
+  g+=`<path d="M${P+bw/2} ${P+bh}C${P+bw/2} ${P+bh+40} ${W-P-18} ${P+bh+30} ${W-P-18} ${P+40}" fill="none" stroke="${S.ink}" stroke-width="3.4"/>`;
+  g+=`<rect x="${W-P-24}" y="${P+10}" width="12" height="${bh+60}" rx="6" fill="${G.glass}" ${st(sw,ve)}/><circle cx="${W-P-18}" cy="${P+bh+70}" r="8" fill="${G.glass}" ${st(sw,ve)}/><rect x="${W-P-26}" y="${P+4}" width="16" height="16" rx="3" fill="#343a40" ${st(sw*.8,ve)}/>`;
+  g+=`<rect x="${P}" y="${P}" width="${bw}" height="${bh}" rx="12" fill="url(#${id})" ${st(sw,ve)}/><rect x="${P+8}" y="${P+12}" width="${bw-16}" height="34" rx="4" fill="${S.lcd}" ${st(1.3,ve)}/>`;
+  g+=`<text x="${P+bw/2}" y="${P+35}" font-family="'JetBrains Mono',ui-monospace,monospace" font-weight="700" font-size="16" fill="${S.lcdInk}" text-anchor="middle">${val}</text>`+tx(P+bw/2,P+60,"pH",{fs:11,w:800});
+  g+=`<circle cx="${P+bw*.32}" cy="${P+82}" r="7" fill="#fff" ${st(1.3,ve)}/><circle cx="${P+bw*.68}" cy="${P+82}" r="7" fill="#fff" ${st(1.3,ve)}/>`;
+  return {g,w:W,h:P+bh+82+P};
+};
+
+/* Ice cube: tilted, translucent, with a glint */
+EQ.iceCube=function(o={}){
+  const s=o.s||26, sw=o.sw||1.6, P=sw+3, c=P+s*.62, rot=o.rot==null?-12:o.rot;
+  const g=`<g transform="rotate(${rot} ${c} ${c})"><rect x="${c-s/2}" y="${c-s/2}" width="${s}" height="${s}" rx="${s*.22}" fill="#e3f3ff" fill-opacity=".9" stroke="#4dabf7" stroke-width="${sw}"/><path d="M${c-s*.3} ${c-s*.18}V${c-s*.3}H${c-s*.12}" fill="none" stroke="#fff" stroke-width="${Math.max(2,s*.1)}" stroke-linecap="round"/><path d="M${c+s*.18} ${c+s*.3}h${s*.1}" stroke="#a5d8ff" stroke-width="${Math.max(1.4,s*.06)}" stroke-linecap="round"/></g>`;
+  return {g,w:2*c,h:2*c};
+};
+
+/* Water bath on a hot plate, or an ice bath; a test tube stands in it. o.kind "water"|"ice" */
+EQ.bath=function(o={}){
+  const ice=o.kind==="ice", big=EQ.beaker({level:"scene",w:170,fill:ice?.62:.58}), tt=EQ.testTube({level:"scene",h:150,fill:.35,liquid:o.liquid}), th=EQ.thermometer({level:"scene",h:200,value:ice?2:60,min:-10,max:110});
+  const hp=ice?null:EQ.hotplate({level:"scene",w:200}), W=220, bx=(W-big.w)/2, by=60, hpY=hp?by+big.h-hp.top:0, H=hp?hpY+hp.h+4:by+big.h+4;
+  let g="";
+  if(hp) g+=EQ.at(hp,(W-hp.w)/2,hpY);
+  g+=EQ.at(tt,bx+big.w*.52,by-34);
+  g+=EQ.at(th,bx+big.w*.18,by-60);
+  g+=EQ.at(big,bx,by);
+  if(ice){ const cubes=[[.14,.33,-14],[.36,.35,10],[.72,.34,-6],[.24,.62,18],[.66,.7,-20]]; cubes.forEach(([fx,fy,r],i)=>{ const c=EQ.iceCube({s:24-i%2*3,rot:r}); g+=EQ.at(c,bx+big.w*fx-c.w/2,by+big.h*fy-c.h/2); }); }
+  return {g,w:W,h:H};
+};
+
+/* Rubber stopper (o.holes 0, 1 or 2) */
+EQ.stopper=function(o={}){
+  const sw=SW(o), ve=VE(o), W=o.w||56, P=sw+2, h=W*.62, H=h+2*P, top=W, bot=W*.72, cx=W/2+P, id=uid("rs");
+  let g=`<defs>${grad(id,"#c92a2a","#e8590c","#a51d1d")}</defs><path d="M${cx-top/2} ${P}H${cx+top/2}L${cx+bot/2} ${P+h}H${cx-bot/2}Z" fill="url(#${id})" ${st(sw,ve)}/>`;
+  const holes=o.holes||0; for(let i=0;i<holes;i++){ const x=cx+(holes===2?(i?1:-1)*W*.18:0); g+=`<rect x="${x-3}" y="${P+3}" width="6" height="${h-6}" rx="3" fill="#5c1a1a" opacity=".55"/>`; }
+  return {g,w:W+2*P,h:H};
+};
+
+/* Safety goggles */
+EQ.goggles=function(o={}){
+  const sw=SW(o), ve=VE(o), W=o.w||140, k=W/140, P=sw+3, H=60*k+2*P, G=glassDefs();
+  let g=G.defs+`<path d="M${P} ${P+28*k}h${W-2*P}" stroke="${S.ink}" stroke-width="${9*k+2*sw}" stroke-linecap="round"/><path d="M${P} ${P+28*k}h${W-2*P}" stroke="#4c6ef5" stroke-width="${9*k}" stroke-linecap="round"/>`;
+  g+=`<path d="M${P+16*k} ${P+12*k}Q${W/2} ${P+2*k} ${W-P-16*k} ${P+12*k}Q${W-P-6*k} ${P+30*k} ${W-P-16*k} ${P+50*k}Q${W/2+12*k} ${P+58*k} ${W/2} ${P+44*k}Q${W/2-12*k} ${P+58*k} ${P+16*k} ${P+50*k}Q${P+6*k} ${P+30*k} ${P+16*k} ${P+12*k}Z" fill="#e7f5ff" ${st(sw,ve)}/>`;
+  g+=`<path d="M${P+26*k} ${P+18*k}Q${W/2} ${P+10*k} ${W-P-26*k} ${P+18*k}" fill="none" stroke="#a5d8ff" stroke-width="${3*k}" stroke-linecap="round"/>`;
+  g+=glare(`M${P+26*k} ${P+26*k}L${P+40*k} ${P+42*k}`,3*k,ve);
+  return {g,w:W,h:H};
+};
+
+
+/* Battery (D cell, lying down): one body; the copper + end is part of the same outline */
+EQ.battery=function(o={}){
+  const sw=SW(o), ve=VE(o), W=o.w||96, k=W/96, P=sw+2, h=34*k, nubW=5*k, bw=W-2*P-nubW+1, H=h+2*P, r=7*k, cw=bw*.3, id=uid("bt");
+  const body=`M${P+r} ${P}H${P+bw-r}Q${P+bw} ${P} ${P+bw} ${P+r}V${P+h-r}Q${P+bw} ${P+h} ${P+bw-r} ${P+h}H${P+r}Q${P} ${P+h} ${P} ${P+h-r}V${P+r}Q${P} ${P} ${P+r} ${P}Z`;
+  let g=`<defs>${vgrad(id,"#5c636a","#212529")}${vgrad(id+"c","#f0b34e","#b86e12")}<clipPath id="${id}k"><path d="${body}"/></clipPath></defs>`;
+  g+=`<rect x="${P+bw-2}" y="${P+h*.32}" width="${nubW+2}" height="${h*.36}" rx="${1.6*k}" fill="${S.metalL}" ${st(sw*.8,ve)}/>`;
+  g+=`<path d="${body}" fill="url(#${id})"/><rect x="${P+bw-cw}" y="${P-2}" width="${cw+2}" height="${h+4}" fill="url(#${id}c)" clip-path="url(#${id}k)"/>`;
+  g+=`<line x1="${P+bw-cw}" y1="${P}" x2="${P+bw-cw}" y2="${P+h}" stroke="${S.ink}" stroke-width="${sw*.8}"/>`;
+  g+=`<path d="M${P+8*k} ${P+6*k}H${P+bw-cw-6*k}" stroke="#fff" stroke-width="${2.4*k}" stroke-linecap="round" opacity=".3"/>`;
+  g+=`<path d="${body}" fill="none" ${st(sw,ve)}/>`;
+  const px=P+bw-cw/2, py=P+h/2, pl=h*.18; g+=`<path d="M${px-pl} ${py}H${px+pl}M${px} ${py-pl}V${py+pl}" stroke="#fff" stroke-width="${3*k}" stroke-linecap="round"/>`;
+  g+=`<path d="M${P+10*k-pl*.8} ${py}H${P+10*k+pl*.8}" stroke="#fff" stroke-width="${3*k}" stroke-linecap="round"/>`;
+  return {g,w:W,h:H,neg:{x:P,y:py},pos:{x:W-P,y:py}};
+};
+
+/* Light bulb: round glass, short neck, screw base. o.on lights it */
+EQ.bulb=function(o={}){
+  const sw=SW(o), ve=VE(o), R=o.r||22, P=sw+2+(o.on?12:0), cx=P+R, cy=P+R, baseW=R*.86, neckY=cy+R*.92, baseTop=neckY+R*.16, baseB=baseTop+R*.72, H=baseB+R*.25+P, id=uid("lb");
+  let g=`<defs>${rgrad(id,"#fff9db","#ffe066")}</defs>`;
+  if(o.on){ g+=`<circle cx="${cx}" cy="${cy}" r="${R+10}" fill="#fff3bf" opacity=".85"/>`; for(let i=0;i<8;i++){ const a=i*Math.PI/4-Math.PI/2; if(Math.sin(a)>.6) continue; g+=`<line x1="${r1(cx+Math.cos(a)*(R+4))}" y1="${r1(cy+Math.sin(a)*(R+4))}" x2="${r1(cx+Math.cos(a)*(R+11))}" y2="${r1(cy+Math.sin(a)*(R+11))}" stroke="#f59f00" stroke-width="2.4" stroke-linecap="round"/>`; } }
+  const a=Math.asin((baseW/2)/R), ny=cy+R*Math.cos(a);
+  const shape=`M${cx-baseW/2} ${baseTop}V${ny}A${R} ${R} 0 1 1 ${cx+baseW/2} ${ny}V${baseTop}`;
+  g+=`<path d="${shape}Z" fill="${o.on?`url(#${id})`:"#f3f8fb"}"${ve}/>`;
+  g+=`<path d="M${cx-R*.2} ${baseTop}V${cy+R*.15}M${cx+R*.2} ${baseTop}V${cy+R*.15}" stroke="${S.ink2}" stroke-width="1.2"/><path d="M${cx-R*.2} ${cy+R*.15}q${R*.1} -${R*.25} ${R*.2} 0t${R*.2} 0" fill="none" stroke="${o.on?"#e8590c":S.ink}" stroke-width="1.8" stroke-linecap="round"/>`;
+  g+=glare(`M${cx-R*.22} ${cy-R*.66}A${R*.7} ${R*.7} 0 0 0 ${cx-R*.66} ${cy+R*.14}`,Math.max(2.4,R*.13),ve);
+  g+=`<path d="${shape}" fill="none" ${st(sw,ve)}/>`;
+  for(let i=0;i<3;i++) g+=`<rect x="${cx-baseW/2-1}" y="${baseTop+i*R*.24}" width="${baseW+2}" height="${R*.24}" rx="${R*.08}" fill="${i%2?S.metalR:S.metalL}" ${st(sw*.75,ve)}/>`;
+  g+=`<path d="M${cx-baseW*.3} ${baseB}L${cx-baseW*.15} ${baseB+R*.22}H${cx+baseW*.15}L${cx+baseW*.3} ${baseB}Z" fill="${S.ink}"/>`;
+  return {g,w:2*P+2*R,h:H,base:{x:cx,y:baseB+R*.22}};
+};
+
+/* Electrode bar */
+const bar=(x,y,w,h,metal)=>{ const c={Zn:["#ced4da","#868e96"],Cu:["#f2b366","#c27417"],Ag:["#f1f3f5","#adb5bd"],Pb:["#868e96","#495057"],C:["#868e96","#495057"],Fe:["#adb5bd","#6c757d"],Mg:["#e9ecef","#adb5bd"],Ni:["#dee2e6","#999"]}[metal]||["#ced4da","#868e96"], id=uid("el");
+  return `<defs>${grad(id,c[1],c[0],c[1])}</defs><rect x="${r1(x-w/2)}" y="${r1(y)}" width="${r1(w)}" height="${r1(h)}" rx="2" fill="url(#${id})" ${st(1.8,"")}/>`; };
+EQ.bar=bar;
+
+
+
+/* Mercury barometer: tube centered in the dish; mercury fills the dish wall to wall */
+EQ.barometer=function(o={}){
+  const sw=SW(o), ve=VE(o), G=glassDefs(), mm=o.mm||760, P=sw+3, tw=18, k=.34, dishW=120, dx0=P, dx1=dx0+dishW, cx=(dx0+dx1)/2, x0=cx-tw/2, x1=cx+tw/2, top=P+8;
+  const dishY=top+300, dishH=36, surf=dishY+14, colTop=surf-mm*k, H=dishY+dishH+P, HG="#adb5bd", HGd="#868e96", id=uid("bm");
+  const dish=`M${dx0} ${dishY}V${dishY+dishH-8}Q${dx0} ${dishY+dishH} ${dx0+8} ${dishY+dishH}H${dx1-8}Q${dx1} ${dishY+dishH} ${dx1} ${dishY+dishH-8}V${dishY}`;
+  let g=G.defs+`<defs><clipPath id="${id}"><path d="${dish}Z"/></clipPath></defs><path d="${dish}Z" fill="${G.glass}"/>`;
+  g+=`<g clip-path="url(#${id})"><rect x="${dx0-2}" y="${surf}" width="${dishW+4}" height="${dishH}" fill="${HG}"/><line x1="${dx0}" y1="${surf}" x2="${dx1}" y2="${surf}" stroke="${HGd}" stroke-width="1.6"/></g>`;
+  const tube=`M${x0} ${dishY+dishH-10}V${top+tw/2}a${tw/2} ${tw/2} 0 0 1 ${tw} 0V${dishY+dishH-10}`;
+  g+=`<path d="${tube}" fill="${G.glass}"${ve}/><rect x="${x0+1}" y="${colTop}" width="${tw-2}" height="${dishY+dishH-10-colTop}" fill="${HG}"/><path d="M${x0+1} ${colTop+2}Q${cx} ${colTop-5} ${x1-1} ${colTop+2}" fill="${HG}" stroke="${HGd}" stroke-width="1.4"/>`;
+  g+=glare(`M${x0+5} ${top+12}V${dishY-6}`,3,ve);
+  g+=`<path d="${tube}" fill="none" ${st(sw,ve)}/><path d="${dish}" fill="none" ${st(sw,ve)}/>`;
+  g+=tx(x0-8,colTop-14,"vacuum",{fs:10,a:"end",c:S.ink2})+`<line x1="${x0-6}" y1="${colTop-17}" x2="${cx}" y2="${colTop-17}" stroke="${S.ink2}" stroke-width="1"/>`;
+  const sx=dx1+14;
+  g+=`<line x1="${sx}" y1="${surf}" x2="${sx}" y2="${surf-800*k}" stroke="${S.ink}" stroke-width="1.4"/><line x1="${dx1-2}" y1="${surf}" x2="${sx}" y2="${surf}" stroke="${S.ink2}" stroke-width="1" stroke-dasharray="3 3"/>`;
+  for(let v=0;v<=800;v+=20){ const y=surf-v*k, maj=v%100===0, mid=!maj&&v%50===0; g+=`<line x1="${sx}" y1="${r1(y)}" x2="${sx+(maj?10:mid?7:4)}" y2="${r1(y)}" stroke="${S.ink}" stroke-width="${maj?1.5:1}"/>`; if(maj) g+=tx(sx+14,y+4,v,{fs:10,a:"start"}); }
+  g+=tx(sx+14,surf-800*k-12,"mm",{fs:10,a:"start",c:S.ink2});
+  return {g,w:sx+46,h:H,colTop};
+};
+
+/* Meter box with a little depth (voltmeter, power supply) */
+function meterBox(x,y,w,h,label,read,col="#ffd43b"){
+  let s=box(x,y,w,h,22,col,shade(col,1.25),2,"",7);
+  s+=`<rect x="${x+8}" y="${y+7}" width="${w-16}" height="${h-20}" rx="4" fill="${S.lcd}" ${st(1.3,"")}/>`;
+  s+=`<text x="${x+w/2}" y="${y+7+(h-20)*.72}" font-family="'JetBrains Mono',ui-monospace,monospace" font-weight="700" font-size="${Math.min(15,(h-20)*.62)}" fill="${S.lcdInk}" text-anchor="middle">${read}</text>`+tx(x+w/2,y+h-3.5,label,{fs:8});
+  return s; }
+
+function T7arrow(x1,y1,x2,y2,c){ const a=Math.atan2(y2-y1,x2-x1), h=8; return `<line x1="${x1}" y1="${y1}" x2="${r1(x2-Math.cos(a)*h*.6)}" y2="${r1(y2-Math.sin(a)*h*.6)}" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/><path d="M${x2} ${y2}L${r1(x2-Math.cos(a)*h-Math.sin(a)*h*.5)} ${r1(y2-Math.sin(a)*h+Math.cos(a)*h*.5)}L${r1(x2-Math.cos(a)*h+Math.sin(a)*h*.5)} ${r1(y2-Math.sin(a)*h-Math.cos(a)*h*.5)}Z" fill="${c}"/>`; }
+
+
+/* pH color chart */
+EQ.pHChart=function(o={}){
+  const cols=["#e03131","#f03e3e","#fd7e14","#ff922b","#fab005","#fcc419","#94d82d","#51cf66","#20c997","#22b8cf","#339af0","#4c6ef5","#7048e8","#862e9c"], c=22, P=3, W=cols.length*c+2*P, H=c+28+2*P;
+  let g=`<rect x="${P}" y="${P}" width="${W-2*P}" height="${H-2*P}" rx="6" fill="#fff" ${st(1.8,"")}/>`;
+  cols.forEach((col,i)=>{ g+=`<rect x="${P+4+i*(c-.6)}" y="${P+6}" width="${c-4}" height="${c-4}" rx="3" fill="${col}" stroke="${S.ink}" stroke-width="1"/>`+tx(P+4+i*(c-.6)+(c-4)/2,P+c+14,i+1,{fs:9}); });
+  return {g,w:W+8,h:H};
+};
+
+
+/* Magnifying glass: beveled gray ring, shaded wooden handle */
+EQ.magnifier=function(o={}){
+  const sw=SW(o), ve=VE(o), R=o.r||34, P=sw+3, cx=P+R, cy=P+R, L=R*1.55, W=cx+R*.7+L*.72+P, id=uid("mg");
+  const h0=[cx+R*.72,cy+R*.72], h1=[h0[0]+L*.7,h0[1]+L*.7], hw=R*.36;
+  let g=`<defs>${grad(id,"#5c2d00","#a0581d","#5c2d00")}<linearGradient id="${id}r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#adb5bd"/><stop offset="1" stop-color="#343a40"/></linearGradient></defs>`;
+  g+=`<g transform="rotate(45 ${h0[0]} ${h0[1]})"><rect x="${h0[0]}" y="${h0[1]-hw/2}" width="${L}" height="${hw}" rx="${hw/2}" fill="url(#${id})" ${st(sw,ve)}/><rect x="${h0[0]-2}" y="${h0[1]-hw*.62}" width="${hw*.8}" height="${hw*1.24}" rx="3" fill="#868e96" ${st(sw*.9,ve)}/><line x1="${h0[0]+hw*1.1}" y1="${h0[1]-hw*.22}" x2="${h0[0]+L-hw*.5}" y2="${h0[1]-hw*.22}" stroke="#fff" stroke-width="${hw*.18}" stroke-linecap="round" opacity=".35"/></g>`;
+  g+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#${id}r)" ${st(sw,ve)}/><circle cx="${cx}" cy="${cy}" r="${R*.82}" fill="#e7f5ff" ${st(1.4,ve)}/><circle cx="${cx}" cy="${cy}" r="${R*.91}" fill="none" stroke="#fff" stroke-width="1.2" opacity=".4"/>`;
+  g+=glare(`M${cx-R*.1} ${cy-R*.52}A${R*.55} ${R*.55} 0 0 0 ${cx-R*.52} ${cy+R*.1}`,R*.1,ve);
+  return {g,w:W,h:W};
+};
+
+/* ================= BATCH 2 (Dec 12): everyday objects ================= */
+
+/* flame (teardrop, yellow outside, orange core) */
+const flame=(cx,by,h,o={})=>{ const w=h*.42; return `<path d="M${cx} ${by-h}C${cx+w*.9} ${by-h*.45} ${cx+w} ${by-h*.1} ${cx} ${by}C${cx-w} ${by-h*.1} ${cx-w*.9} ${by-h*.45} ${cx} ${by-h}Z" fill="${o.out||"#ffd43b"}" stroke="#f08c00" stroke-width="1.6"/><path d="M${cx} ${by-h*.55}C${cx+w*.4} ${by-h*.3} ${cx+w*.45} ${by-h*.08} ${cx} ${by-1}C${cx-w*.45} ${by-h*.08} ${cx-w*.4} ${by-h*.3} ${cx} ${by-h*.55}Z" fill="${o.core||"#ff922b"}"/>`; };
+EQ.flame=flame;
+
+/* Candle (o.lit) */
+EQ.candle=function(o={}){
+  const sw=SW(o), W=o.w||44, P=sw+3, fh=o.lit===false?0:W*.85, top=P+fh+8, H=top+W*1.9+P, cx=W/2, id=uid("cd"), ve="";
+  let g=`<defs>${grad(id,"#f1e3c6","#fffaf0","#e8d5ae")}</defs>`;
+  if(fh) g+=`<circle cx="${cx}" cy="${top-fh*.45}" r="${fh*.55}" fill="#fff3bf" opacity=".7"/>`+flame(cx,top-2,fh);
+  g+=`<line x1="${cx}" y1="${top-5}" x2="${cx}" y2="${top+4}" stroke="${S.ink}" stroke-width="2" stroke-linecap="round"/>`;
+  g+=`<path d="M${P} ${top+4}Q${cx} ${top-2} ${W-P} ${top+4}V${H-P-4}Q${W-P} ${H-P} ${W-P-4} ${H-P}H${P+4}Q${P} ${H-P} ${P} ${H-P-4}Z" fill="url(#${id})" ${st(sw,ve)}/>`;
+  g+=`<path d="M${P+W*.28} ${top+5}q2 10 0 18" fill="none" stroke="#e8d5ae" stroke-width="3" stroke-linecap="round"/>`;
+  return {g,w:W,h:H};
+};
+
+/* Match (o.lit) */
+EQ.matchstick=function(o={}){
+  const sw=SW(o), H=o.h||90, P=sw+3, fh=o.lit===false?0:H*.38, W=24, cx=W/2, head=P+fh+6;
+  let g=fh?flame(cx,head+3,fh):"";
+  g+=`<rect x="${cx-3}" y="${head+6}" width="6" height="${H-head-P}" rx="2" fill="#e9c48a" ${st(sw*.8,"")}/>`;
+  g+=`<ellipse cx="${cx}" cy="${head+6}" rx="5.5" ry="7" fill="${o.lit===false?"#c92a2a":"#3b332e"}" ${st(sw*.8,"")}/>`;
+  return {g,w:W,h:H};
+};
+
+/* Iron nail (o.rust 0-1) */
+EQ.nail=function(o={}){
+  const sw=SW(o), W=o.w||130, P=sw+3, h=10, cy=P+12, id=uid("nl"), rust=o.rust||0;
+  let g=`<defs>${vgrad(id,"#dee2e6","#868e96")}</defs>`;
+  g+=`<path d="M${P+10} ${cy-h/2}H${W-P-18}L${W-P} ${cy}L${W-P-18} ${cy+h/2}H${P+10}Z" fill="url(#${id})" ${st(sw,"")}/>`;
+  g+=`<rect x="${P}" y="${cy-11}" width="10" height="22" rx="3" fill="url(#${id})" ${st(sw,"")}/>`;
+  for(let i=0;i<4;i++) g+=`<line x1="${P+16+i*5}" y1="${cy-h/2+1}" x2="${P+19+i*5}" y2="${cy+h/2-1}" stroke="${S.ink2}" stroke-width="1"/>`;
+  if(rust) for(let i=0;i<Math.round(rust*9);i++){ const x=P+30+((i*37)%(W-60)), y=cy-3+((i*13)%6); g+=`<ellipse cx="${x}" cy="${y}" rx="${4+i%3}" ry="${2.5+i%2}" fill="#b5541c" opacity=".85"/>`; }
+  g+=`<path d="M${P+14} ${cy-2.5}H${W-P-24}" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".6"/>`;
+  return {g,w:W,h:cy+12+P};
+};
+
+/* Aluminum foil (crinkled sheet) */
+EQ.foil=function(o={}){
+  const sw=SW(o), W=o.w||110, P=sw+3, H=W*.7, id=uid("fo");
+  const pts=[[0,.08],[.3,0],[.62,.05],[1,0],[.97,.42],[1,.92],[.6,1],[.28,.95],[0,1],[.04,.5]].map(([x,y])=>[P+x*(W-2*P),P+y*(H-2*P)]);
+  let g=`<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8f9fa"/><stop offset=".5" stop-color="#ced4da"/><stop offset="1" stop-color="#f1f3f5"/></linearGradient></defs><path d="${poly(pts)}" fill="url(#${id})" ${st(sw,"")}/>`;
+  [[.3,0,.4,.5],[.62,.05,.5,.55],[.4,.5,.6,1],[.5,.55,1,.42],[.04,.5,.4,.5]].forEach(([a,b,c,d])=>{ g+=`<line x1="${P+a*(W-2*P)}" y1="${P+b*(H-2*P)}" x2="${P+c*(W-2*P)}" y2="${P+d*(H-2*P)}" stroke="#adb5bd" stroke-width="1.2"/>`; });
+  g+=`<path d="M${P+W*.12} ${P+H*.2}L${P+W*.25} ${P+H*.12}" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>`;
+  return {g,w:W,h:H};
+};
+
+/* Soda can */
+EQ.sodaCan=function(o={}){
+  const sw=SW(o), W=o.w||58, P=sw+3, H=W*1.85, c=o.c||"#e03131", rx=(W-2*P)/2, cx=W/2, id=uid("sc"), top=P+6, yb=H-P-4;
+  let g=`<defs>${grad(id,shade(c,.7),shade(c,1.25),shade(c,.65))}${grad(id+"m","#868e96","#f1f3f5","#868e96")}</defs>`;
+  g+=`<path d="M${P+4} ${top}H${W-P-4}L${W-P} ${top+8}V${yb-8}L${W-P-4} ${yb}H${P+4}L${P} ${yb-8}V${top+8}Z" fill="url(#${id})" ${st(sw,"")}/>`;
+  g+=`<path d="M${P+4} ${top}H${W-P-4}L${W-P} ${top+8}H${P}Z" fill="url(#${id}m)" ${st(sw,"")}/><path d="M${P} ${yb-8}H${W-P}L${W-P-4} ${yb}H${P+4}Z" fill="url(#${id}m)" ${st(sw,"")}/>`;
+  g+=`<path d="M${P} ${top+H*.44}q${rx*.5} -${H*.08} ${rx} 0t${rx} 0" fill="none" stroke="#fff" stroke-width="5" opacity=".85"/>`;
+  g+=`<line x1="${P+W*.2}" y1="${top+14}" x2="${P+W*.2}" y2="${yb-14}" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".35"/>`;
+  return {g,w:W,h:H};
+};
+
+/* Hot pack / cold pack (pouch). o.kind "hot"|"cold" */
+EQ.pack=function(o={}){
+  const sw=SW(o), W=o.w||110, P=sw+3, H=W*.72, hot=o.kind!=="cold", c=hot?"#ff922b":"#4dabf7", id=uid("pk");
+  let g=`<defs>${vgrad(id,shade(c,1.3),c)}</defs><rect x="${P}" y="${P}" width="${W-2*P}" height="${H-2*P}" rx="12" fill="url(#${id})" ${st(sw,"")}/>`;
+  g+=`<rect x="${P+6}" y="${P+6}" width="${W-2*P-12}" height="${H-2*P-12}" rx="8" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="4 4" opacity=".8"/>`;
+  g+=tx(W/2,H/2+5,hot?"HOT PACK":"COLD PACK",{fs:W*.12,c:"#fff",w:800});
+  g+=hot?`<path d="M${W/2-14} ${P+14}q-4 -6 0 -10M${W/2} ${P+14}q-4 -6 0 -10M${W/2+14} ${P+14}q-4 -6 0 -10" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".9"/>`:`<path d="M${W/2} ${P+6}v14M${W/2-6} ${P+9}l12 8M${W/2+6} ${P+9}l-12 8" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`;
+  return {g,w:W,h:H};
+};
+
+/* Coin (copper penny by default), face view */
+EQ.coin=function(o={}){
+  const R=o.r||26, sw=o.sw||2, P=sw+2, c=o.c||"#d9822b", cx=P+R, id=uid("cn");
+  const g=`<defs>${rgrad(id,shade(c,1.4),c)}</defs><circle cx="${cx}" cy="${cx}" r="${R}" fill="url(#${id})" ${st(sw,"")}/><circle cx="${cx}" cy="${cx}" r="${R*.82}" fill="none" stroke="${shade(c,.7)}" stroke-width="1.4"/>`+tx(cx,cx+R*.22,o.label||"1¢",{fs:R*.62,c:shade(c,.55),w:800})+`<path d="M${cx-R*.55} ${cx-R*.3}a${R*.65} ${R*.65} 0 0 1 ${R*.4} -${R*.35}" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".55"/>`;
+  return {g,w:2*cx,h:2*cx};
+};
+
+
+/* Glow stick (o.c color, o.on) */
+EQ.glowStick=function(o={}){
+  const sw=SW(o), H=o.h||120, P=sw+3+(o.on!==false?8:0), w=16, W=w+2*P, c=o.c||"#69db7c";
+  let g=o.on!==false?`<rect x="${P-8}" y="${P-8}" width="${w+16}" height="${H-2*P+16}" rx="16" fill="${c}" opacity=".3"/>`:"";
+  g+=`<rect x="${P}" y="${P}" width="${w}" height="${H-2*P}" rx="${w/2}" fill="${o.on!==false?c:shade(c,.8)}" ${st(sw,"")}/><rect x="${P+w*.3}" y="${P+6}" width="${w*.18}" height="${H-2*P-12}" rx="2" fill="#fff" opacity=".6"/><circle cx="${P+w/2}" cy="${P+3}" r="3.5" fill="none" stroke="${S.ink}" stroke-width="1.6"/>`;
+  return {g,w:W,h:H};
+};
+
+/* Aerosol can */
+EQ.aerosolCan=function(o={}){
+  const sw=SW(o), W=o.w||56, P=sw+3, H=W*2.1, c=o.c||"#4c6ef5", id=uid("ac"), top=P+W*.36, yb=H-P;
+  let g=`<defs>${grad(id,shade(c,.7),shade(c,1.3),shade(c,.65))}</defs>`;
+  g+=`<rect x="${W/2-7}" y="${P}" width="14" height="10" rx="2" fill="#f1f3f5" ${st(sw*.8,"")}/><path d="M${W/2+7} ${P+4}h6" stroke="${S.ink}" stroke-width="1.6"/>`;
+  g+=`<path d="M${W/2-10} ${P+10}H${W/2+10}L${W-P-6} ${top}H${P+6}Z" fill="#dee2e6" ${st(sw,"")}/>`;
+  g+=`<path d="M${P} ${top+6}Q${P} ${top} ${P+6} ${top}H${W-P-6}Q${W-P} ${top} ${W-P} ${top+6}V${yb-6}Q${W-P} ${yb} ${W-P-6} ${yb}H${P+6}Q${P} ${yb} ${P} ${yb-6}Z" fill="url(#${id})" ${st(sw,"")}/>`;
+  g+=`<rect x="${P+4}" y="${top+H*.22}" width="${W-2*P-8}" height="${H*.18}" rx="3" fill="#fff" opacity=".9"/><line x1="${P+W*.22}" y1="${top+8}" x2="${P+W*.22}" y2="${yb-8}" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".35"/>`;
+  return {g,w:W+8,h:H};
+};
+
+/* Scuba tank */
+EQ.scubaTank=function(o={}){
+  const sw=SW(o), W=o.w||60, P=sw+3, H=W*3, c=o.c||"#fab005", id=uid("st"), r=(W-2*P)/2, top=P+26;
+  let g=`<defs>${grad(id,shade(c,.75),shade(c,1.3),shade(c,.7))}</defs>`;
+  g+=`<rect x="${W/2-6}" y="${P}" width="12" height="14" fill="#adb5bd" ${st(sw*.8,"")}/><rect x="${W/2-14}" y="${P+4}" width="28" height="8" rx="3" fill="#343a40" ${st(sw*.8,"")}/><rect x="${W/2-8}" y="${P+14}" width="16" height="12" fill="#868e96" ${st(sw*.8,"")}/>`;
+  g+=`<path d="M${P} ${top+r}A${r} ${r} 0 0 1 ${W-P} ${top+r}V${H-P-r*.4}Q${W-P} ${H-P} ${W/2} ${H-P}Q${P} ${H-P} ${P} ${H-P-r*.4}Z" fill="url(#${id})" ${st(sw,"")}/>`;
+  g+=`<rect x="${P}" y="${top+H*.32}" width="${W-2*P}" height="10" fill="#343a40"/><line x1="${P+W*.24}" y1="${top+r}" x2="${P+W*.24}" y2="${H-P-r}" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".35"/>`;
+  return {g,w:W,h:H};
+};
+
+
+
+/* wire routed through corner points with equal rounded corners (no kinks) */
+EQ.route=function(pts,r=10){ let d=`M${r1(pts[0][0])} ${r1(pts[0][1])}`;
+  for(let i=1;i<pts.length-1;i++){ const [x0,y0]=pts[i-1],[x1,y1]=pts[i],[x2,y2]=pts[i+1];
+    const l1=Math.hypot(x1-x0,y1-y0), l2=Math.hypot(x2-x1,y2-y1), rr=Math.min(r,l1/2,l2/2);
+    const ax=x1-(x1-x0)/l1*rr, ay=y1-(y1-y0)/l1*rr, bx=x1+(x2-x1)/l2*rr, by=y1+(y2-y1)/l2*rr;
+    d+=`L${r1(ax)} ${r1(ay)}Q${r1(x1)} ${r1(y1)} ${r1(bx)} ${r1(by)}`; }
+  const e=pts[pts.length-1]; return d+`L${r1(e[0])} ${r1(e[1])}`; };
+
+/* Pressure gauge: dial, collar, hex nut and threaded stem */
+EQ.gauge=function(o={}){
+  const sw=SW(o), ve=VE(o), R=o.r||46, P=sw+3, cx=P+R, cy=P+R, max=o.max||200, val=o.value==null?max*.4:o.value, id=uid("ga");
+  const cTop=cy+R-3, nutY=cTop+10, stemY=nutY+12, H=stemY+16+P;
+  let g=`<defs>${vgrad(id,"#dee2e6","#868e96")}${grad(id+"m",S.metalR,S.metalM,S.metalR)}</defs>`;
+  g+=`<rect x="${cx-5}" y="${stemY-2}" width="10" height="16" fill="url(#${id}m)" ${st(sw*.8,ve)}/>`;
+  for(let i=0;i<3;i++) g+=`<line x1="${cx-5}" y1="${stemY+3+i*4}" x2="${cx+5}" y2="${stemY+1+i*4}" stroke="${S.ink}" stroke-width="1"/>`;
+  g+=`<path d="M${cx-13} ${nutY}H${cx+13}L${cx+15} ${nutY+6}L${cx+13} ${stemY}H${cx-13}L${cx-15} ${nutY+6}Z" fill="#868e96" ${st(sw*.85,ve)}/><line x1="${cx-5}" y1="${nutY}" x2="${cx-5}" y2="${stemY}" stroke="${S.ink}" stroke-width="1"/><line x1="${cx+5}" y1="${nutY}" x2="${cx+5}" y2="${stemY}" stroke="${S.ink}" stroke-width="1"/>`;
+  g+=`<rect x="${cx-8}" y="${cTop-4}" width="16" height="${nutY-cTop+5}" rx="2" fill="url(#${id}m)" ${st(sw*.8,ve)}/>`;
+  g+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#${id})" ${st(sw,ve)}/><circle cx="${cx}" cy="${cy}" r="${R*.86}" fill="#fff" ${st(1.4,ve)}/>`;
+  const a0=-225*Math.PI/180, a1=45*Math.PI/180, ang=v=>a0+(a1-a0)*(v/max);
+  for(let i=0;i<=20;i++){ const v=max*i/20, a=ang(v), maj=i%5===0, r0=R*(maj?.62:.7), r2=R*.78;
+    g+=`<line x1="${r1(cx+Math.cos(a)*r0)}" y1="${r1(cy+Math.sin(a)*r0)}" x2="${r1(cx+Math.cos(a)*r2)}" y2="${r1(cy+Math.sin(a)*r2)}" stroke="${S.ink}" stroke-width="${maj?1.6:1}" stroke-linecap="round"/>`;
+    if(maj) g+=tx(cx+Math.cos(a)*R*.46,cy+Math.sin(a)*R*.46+3.5,+v.toFixed(1),{fs:Math.max(8,R*.19)}); }
+  g+=tx(cx,cy+R*.66,o.unit||"kPa",{fs:Math.max(8,R*.17),c:S.ink2});
+  const a=ang(Math.max(0,Math.min(max,val)));
+  g+=`<line x1="${cx}" y1="${cy}" x2="${r1(cx+Math.cos(a)*R*.72)}" y2="${r1(cy+Math.sin(a)*R*.72)}" stroke="${S.red}" stroke-width="2.6" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="4" fill="${S.ink}"/>`;
+  g+=`<path d="M${cx-R*.6} ${cy-R*.45}a${R*.78} ${R*.78} 0 0 1 ${R*.4} -${R*.3}" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>`;
+  return {g,w:2*P+2*R,h:H};
+};
+
+/* Conductivity tester: smooth routed wires, tucked under each part */
+EQ.condTester=function(o={}){
+  const on=!!o.on, bk=EQ.beaker({level:"scene",w:110,fill:.6,liquid:o.liquid}), bt=EQ.battery({w:80}), bl=EQ.bulb({r:17,on});
+  const W=262, bx=132, by=128, H=by+bk.h+4, eL=bx+36, eR=bx+76, eTop=by-18, eBot=by+bk.h-22, ew=11;
+  const btx=8, bty=by+bk.h-bt.h-2, byc=bty+bt.h/2, sockX=eR, sockY=74, blx=sockX-bl.w/2, bly=sockY-bl.h+bl.h*.02, topY=44, xr=bx-22;
+  let g="";
+  g+=EQ.wire(EQ.route([[btx+bt.w-4,byc],[xr,byc],[xr,eTop-26],[eL,eTop-26],[eL,eTop+4]],12),"#c92a2a");
+  g+=EQ.wire(`M${eR} ${eTop+4}V${sockY+12}`,"#343a40");
+  g+=EQ.wire(EQ.route([[sockX+14,sockY+8],[W-8,sockY+8],[W-8,topY],[btx+2,topY],[btx+2,byc],[btx+8,byc]],12),"#343a40");
+  g+=EQ.at(bk,bx,by)+bar(eL,eTop,ew,eBot-eTop,"Fe")+bar(eR,eTop,ew,eBot-eTop,"Fe");
+  g+=EQ.at(bt,btx,bty)+EQ.at(bl,blx,bly)+`<rect x="${sockX-18}" y="${sockY}" width="36" height="16" rx="4" fill="#343a40" ${st(1.8,"")}/>`;
+  return {g,w:W,h:H};
+};
+
+/* Gas in a steel cylinder with a piston; o.mass (kg) sits on the piston as ONE shaded block */
+EQ.pistonCylinder=function(o={}){
+  const sw=SW(o), ve=VE(o), G=glassDefs(), W=o.w||136, P=sw+3, wall=9, x0=P, x1=W-P, ix0=x0+wall, ix1=x1-wall, mass=o.mass||(o.weights?o.weights:0);
+  const bh=mass?12+mass*7:0, top=P+16+bh, yb=top+(o.h||170), H=yb+wall+P, frac=o.frac==null?.6:o.frac, ph=16, py=yb-(yb-top-24)*frac, id=uid("pc");
+  let g=G.defs+`<defs>${grad(id,"#868e96","#dee2e6","#6c757d")}${vgrad(id+"p","#ced4da","#868e96")}${vgrad(id+"w","#6c757d","#343a40")}</defs>`;
+  g+=`<rect x="${ix0}" y="${top}" width="${ix1-ix0}" height="${yb-top}" fill="#f1f6f9"/>`;
+  const n=o.n||14, rg=(()=>{ let a=7; return ()=>((a=(a*16807)%2147483647)/2147483647); })();
+  for(let i=0;i<n;i++){ const x=ix0+8+rg()*(ix1-ix0-16), y=py+ph+8+rg()*(yb-py-ph-14); g+=`<circle cx="${r1(x)}" cy="${r1(y)}" r="4.5" fill="${o.pc||"#4dabf7"}" ${st(1.3,ve)}/>`; }
+  if(!mass) g+=`<rect x="${W/2-4}" y="${P+2}" width="8" height="${py-P}" fill="${G.metal}" ${st(sw*.8,ve)}/><rect x="${W/2-22}" y="${P}" width="44" height="8" rx="4" fill="${G.metal}" ${st(sw*.8,ve)}/>`;
+  g+=box(ix0,py,ix1-ix0,ph,20,`url(#${id}p)`,"#dee2e6",sw,ve,2);
+  if(mass){ const mw=60, d=30; g+=box(W/2-mw/2,py-bh+d*E*0,mw,bh-1,d,`url(#${id}w)`,"#868e96",sw,ve,3)+tx(W/2,py-bh/2+4,`${mass} kg`,{fs:11,c:"#fff",w:800}); }
+  g+=`<path d="M${x0} ${top}V${yb+wall-4}Q${x0} ${yb+wall} ${x0+4} ${yb+wall}H${x1-4}Q${x1} ${yb+wall} ${x1} ${yb+wall-4}V${top}H${ix1}V${yb}H${ix0}V${top}Z" fill="url(#${id})" ${st(sw,ve)}/>`;
+  return {g,w:W,h:H};
+};
+
+/* Voltaic cell at three zoom levels; the voltmeter sits clear of the salt bridge */
+EQ.voltaic=function(o={}){
+  const L=lvl(o)==="read"&&!o.level?"scene":lvl(o), L1=o.left||"Zn", R1=o.right||"Cu", cL=o.cL||"#e9ecef", cR=o.cR||"#74c0fc", V=o.volts==null?"1.10":o.volts;
+  const ic=L==="icon", bw=ic?70:110, bL=EQ.beaker({level:ic?"icon":"scene",w:bw,fill:.62,liquid:cL}), bR=EQ.beaker({level:ic?"icon":"scene",w:bw,fill:.62,liquid:cR});
+  const W=ic?200:L==="read"?380:340, sbw=ic?10:14, vw=ic?46:80, vh=ic?30:46, vy=ic?8:(L==="read"?30:14);
+  const sbTop=vy+vh+sbw/2+(ic?10:16), by=sbTop+(ic?22:34), lx=10, rx=W-10-bR.w, H=by+bL.h+(L==="read"?30:6), vx=W/2-vw/2;
+  const ew=ic?11:18, ex1=lx+bL.w*.36, ex2=rx+bR.w*.64, eTop=by-(ic?18:30), eBot=by+bL.h-(ic?12:22);
+  const sbL=lx+bL.w*.74, sbR=rx+bR.w*.26, sbBot=by+bL.h*.66, wy=vy+vh/2+(ic?2:3);
+  let g=EQ.wire(EQ.route([[ex1,eTop+4],[ex1,wy],[vx+4,wy]],8),"#343a40",ic?2.4:3.2)+EQ.wire(EQ.route([[ex2,eTop+4],[ex2,wy],[vx+vw-4,wy]],8),"#c92a2a",ic?2.4:3.2);
+  g+=EQ.at(bL,lx,by)+EQ.at(bR,rx,by);
+  const sb=`M${sbL} ${sbBot}V${sbTop+16}Q${sbL} ${sbTop} ${sbL+16} ${sbTop}H${sbR-16}Q${sbR} ${sbTop} ${sbR} ${sbTop+16}V${sbBot}`;
+  g+=`<path d="${sb}" fill="none" stroke="${S.ink}" stroke-width="${sbw+4.4}" stroke-linecap="round"/><path d="${sb}" fill="none" stroke="#fff4e6" stroke-width="${sbw}" stroke-linecap="round"/>`;
+  g+=bar(ex1,eTop,ew,eBot-eTop,L1)+bar(ex2,eTop,ew,eBot-eTop,R1);
+  g+=meterBox(vx,vy+(ic?4:6),vw,vh-(ic?4:6),ic?"":"voltmeter",ic?"V":`${V} V`);
+  if(!ic){ g+=tx(ex1-ew/2-6,by-8,L1,{fs:13,w:700,a:"end"})+tx(ex2+ew/2+6,by-8,R1,{fs:13,w:700,a:"start"})+tx((sbL+sbR)/2,sbTop+24,"salt bridge",{fs:10,c:S.ink2}); }
+  if(L==="read"){ const ay=wy-14;
+    g+=tx(ex1,H-8,"anode (−)",{fs:12,w:700})+tx(ex2,H-8,"cathode (+)",{fs:12,w:700});
+    g+=T7arrow(ex1+18,ay,vx-10,ay,"#1c6dd0")+tx((ex1+vx)/2,ay-7,"e⁻",{fs:12,c:"#1c6dd0",w:700})+T7arrow(vx+vw+10,ay,ex2-18,ay,"#1c6dd0")+tx((vx+vw+ex2)/2,ay-7,"e⁻",{fs:12,c:"#1c6dd0",w:700}); }
+  return {g,w:W,h:H};
+};
+
+/* Electrolytic cell: one beaker, two graphite electrodes, a battery; three zoom levels */
+EQ.electrolytic=function(o={}){
+  const L=lvl(o)==="read"&&!o.level?"scene":lvl(o), ic=L==="icon", bw=ic?120:L==="read"?230:190, bk=EQ.beaker({level:ic?"icon":"scene",w:bw,fill:.62,liquid:o.liquid||"#e7f5ff"});
+  const W=ic?150:L==="read"?320:250, bt=EQ.battery({w:ic?42:L==="read"?84:70}), btx=W/2-bt.w/2, bty=ic?6:(L==="read"?24:12), wy=bty+bt.h/2;
+  const bx=(W-bk.w)/2, by=bty+bt.h+(ic?34:62), H=by+bk.h+(L==="read"?28:6);
+  const ew=ic?11:18, ex1=bx+bk.w*.24, ex2=bx+bk.w*.76, eTop=by-(ic?16:26), eBot=by+bk.h-(ic?12:22);
+  let g=EQ.wire(EQ.route([[ex1,eTop+4],[ex1,wy],[btx+4,wy]],8),"#343a40",ic?2.4:3.2)+EQ.wire(EQ.route([[ex2,eTop+4],[ex2,wy],[btx+bt.w-4,wy]],8),"#c92a2a",ic?2.4:3.2);
+  g+=EQ.at(bk,bx,by)+bar(ex1,eTop,ew,eBot-eTop,o.left||"C")+bar(ex2,eTop,ew,eBot-eTop,o.right||"C")+EQ.at(bt,btx,bty);
+  if(L==="read"){ g+=tx(ex1,H-8,"cathode (−)",{fs:12,w:700})+tx(ex2,H-8,"anode (+)",{fs:12,w:700});
+    const y1=wy+16, y2=eTop-8; g+=T7arrow(ex1-14,y1,ex1-14,y2,"#1c6dd0")+T7arrow(ex2+14,y2,ex2+14,y1,"#1c6dd0")+tx(ex1-20,(y1+y2)/2+4,"e⁻",{fs:12,c:"#1c6dd0",w:700,a:"end"})+tx(ex2+20,(y1+y2)/2+4,"e⁻",{fs:12,c:"#1c6dd0",w:700,a:"start"}); }
+  return {g,w:W,h:H};
+};
+
+/* Indicator strip: plain paper strip; optional dipped (wet) end and color pads */
+EQ.strip=function(o={}){
+  const sw=o.sw||1.8, ve=VE(o), W=o.w||22, H=o.h||112, P=sw+2, id=uid("sp"), base=o.color||"#f8f0e3";
+  let g=`<defs><clipPath id="${id}"><rect x="${P}" y="${P}" width="${W}" height="${H}" rx="3"/></clipPath></defs><rect x="${P}" y="${P}" width="${W}" height="${H}" rx="3" fill="${base}"/>`;
+  if(o.dipped){ const dy=P+H*.56; g+=`<g clip-path="url(#${id})"><path d="M${P} ${dy}Q${P+W/2} ${dy-4} ${P+W} ${dy}V${P+H}H${P}Z" fill="${o.dipped}"/><path d="M${P} ${dy}Q${P+W/2} ${dy-4} ${P+W} ${dy}" fill="none" stroke="${shade(o.dipped,.75)}" stroke-width="1"/></g>`; }
+  if(o.pads) o.pads.forEach((c,i)=>{ g+=`<rect x="${P+3}" y="${P+H-15-(i*14)}" width="${W-6}" height="10" rx="2" fill="${c}" stroke="${S.ink}" stroke-width="1"/>`; });
+  g+=`<rect x="${P}" y="${P}" width="${W}" height="${H}" rx="3" fill="none" ${st(sw,ve)}/>`;
+  return {g,w:W+2*P,h:H+2*P};
+};
+
+/* Test tube rack: two side panels, a top board with holes, a base; tubes centered in the holes and resting on the base */
+EQ.rack=function(o={}){
+  const sw=SW(o), ve=VE(o), n=o.n||4, tw=20, gap=38, side=12, inner=n*gap, P=sw+3, W=inner+2*side+12+2*P, H=180, wood="#d9a066", woodT="#ecc08a", woodD="#b07a3f";
+  const x0=P, x1=W-P, baseY=H-P-12, boardY=P+64, depth=34, dy=depth*E, tubeTop=boardY-56;
+  let g=box(x0,baseY,x1-x0,12,depth,woodD,wood,sw,ve,3);
+  g+=`<path d="${poly(topFace(x0,boardY,x1-x0,depth,1))}" fill="${woodT}" ${st(sw,ve)}/>`;
+  const cxs=[]; for(let i=0;i<n;i++) cxs.push((x0+x1)/2-inner/2+gap*(i+.5));
+  const holeY=boardY-dy*.5, hrx=tw/2+3, hry=dy*.32;
+  cxs.forEach(c=>{ g+=`<ellipse cx="${r1(c)}" cy="${r1(holeY)}" rx="${hrx}" ry="${r1(hry)}" fill="#7a4f1f"/>`; });
+  cxs.forEach((c,i)=>{ const t=EQ.testTube({level:"scene",tw,h:baseY-dy*.5-tubeTop,fill:o.fills&&o.fills[i]?.38:0,liquid:o.fills&&o.fills[i]}); g+=EQ.at(t,c-t.cx,tubeTop);
+    g+=`<path d="M${r1(c-hrx)} ${r1(holeY)}A${hrx} ${r1(hry)} 0 0 0 ${r1(c+hrx)} ${r1(holeY)}" fill="none" stroke="#7a4f1f" stroke-width="2"/>`; });
+  g+=`<rect x="${x0}" y="${boardY}" width="${x1-x0}" height="14" rx="3" fill="${wood}" ${st(sw,ve)}/>`;
+  g+=`<rect x="${x0}" y="${boardY-dy}" width="${side}" height="${baseY-boardY+dy+2}" rx="3" fill="${wood}" ${st(sw,ve)}/><rect x="${x1-side}" y="${boardY-dy}" width="${side}" height="${baseY-boardY+dy+2}" rx="3" fill="${wood}" ${st(sw,ve)}/>`;
+  return {g,w:W,h:H};
+};
+
+/* Kettle: rounded stainless body, domed lid with knob, arched handle, spout from the lower body */
+EQ.kettle=function(o={}){
+  const sw=SW(o), W=o.w||140, k=W/140, P=sw+3, H=120*k+2*P, id=uid("kt"), steam=o.steam!==false;
+  const bx0=P+10*k, bx1=P+100*k, bt=P+48*k, bb=H-P, cx=(bx0+bx1)/2;
+  let g=`<defs>${grad(id,"#adb5bd","#f8f9fa","#868e96")}</defs>`;
+  if(steam) g+=`<path d="M${W-P-8*k} ${P+30*k}q-7 -8 0 -15t0 -15" fill="none" stroke="#adb5bd" stroke-width="2.6" stroke-linecap="round"/>`;
+  /* spout */
+  g+=`<path d="M${bx1-6*k} ${bb-34*k}C${bx1+14*k} ${bb-40*k} ${W-P-16*k} ${P+56*k} ${W-P-6*k} ${P+40*k}L${W-P} ${P+46*k}C${W-P-10*k} ${P+64*k} ${bx1+16*k} ${bb-18*k} ${bx1-6*k} ${bb-16*k}Z" fill="url(#${id})" ${st(sw,"")}/>`;
+  /* handle (behind the lid) */
+  g+=`<path d="M${bx0+14*k} ${bt+4*k}C${bx0+14*k} ${P+6*k} ${bx1-14*k} ${P+6*k} ${bx1-14*k} ${bt+4*k}" fill="none" stroke="${S.ink}" stroke-width="${8*k+2*sw}" stroke-linecap="round"/><path d="M${bx0+14*k} ${bt+4*k}C${bx0+14*k} ${P+6*k} ${bx1-14*k} ${P+6*k} ${bx1-14*k} ${bt+4*k}" fill="none" stroke="#343a40" stroke-width="${8*k}" stroke-linecap="round"/>`;
+  /* body */
+  g+=`<path d="M${bx0+14*k} ${bt}H${bx1-14*k}C${bx1+2*k} ${bt+18*k} ${bx1+6*k} ${bb-24*k} ${bx1+4*k} ${bb-6*k}Q${bx1+3*k} ${bb} ${bx1-4*k} ${bb}H${bx0+4*k}Q${bx0-3*k} ${bb} ${bx0-4*k} ${bb-6*k}C${bx0-6*k} ${bb-24*k} ${bx0-2*k} ${bt+18*k} ${bx0+14*k} ${bt}Z" fill="url(#${id})" ${st(sw,"")}/>`;
+  g+=`<rect x="${bx0-4*k}" y="${bb-10*k}" width="${bx1-bx0+8*k}" height="${10*k}" rx="${4*k}" fill="#343a40" ${st(sw,"")}/>`;
+  /* lid and knob */
+  g+=`<path d="M${bx0+16*k} ${bt+1}Q${cx} ${bt-14*k} ${bx1-16*k} ${bt+1}Z" fill="#dee2e6" ${st(sw,"")}/><rect x="${cx-6*k}" y="${bt-16*k}" width="${12*k}" height="${7*k}" rx="${3.5*k}" fill="#343a40" ${st(sw*.8,"")}/>`;
+  g+=glare(`M${bx0+10*k} ${bt+16*k}L${bx0+6*k} ${bb-18*k}`,3.4,"");
+  return {g,w:W,h:H};
+};
+
+/* Hot air balloon: smooth envelope with curved gores, skirt, ropes, woven basket, burner flame */
+EQ.hotAirBalloon=function(o={}){
+  const sw=SW(o), W=o.w||130, P=sw+3, R=(W-2*P)/2, cx=W/2, cy=P+R, id=uid("hb"), lit=o.lit!==false, c1=o.c1||"#e03131", c2=o.c2||"#ffd43b";
+  const neck=R*.3, envB=cy+R*1.18;
+  const env=`M${cx-neck} ${envB}C${cx-R*.7} ${cy+R*.85} ${cx-R} ${cy+R*.45} ${cx-R} ${cy}A${R} ${R} 0 0 1 ${cx+R} ${cy}C${cx+R} ${cy+R*.45} ${cx+R*.7} ${cy+R*.85} ${cx+neck} ${envB}Z`;
+  let g=`<defs><clipPath id="${id}"><path d="${env}"/></clipPath>${grad(id+"s","rgba(0,0,0,.18)","rgba(255,255,255,0)","rgba(0,0,0,.22)")}</defs><path d="${env}" fill="${c1}"/>`;
+  g+=`<g clip-path="url(#${id})">`;
+  for(const f of [-.5,.5]){ const x=cx+f*R*.62; g+=`<path d="M${cx} ${P-2}C${x-f*R*.25} ${cy-R*.5} ${x+f*R*.12} ${cy+R*.5} ${cx+f*neck*.5} ${envB+2}L${cx+f*neck*1.2} ${envB+2}C${x+f*R*.48} ${cy+R*.5} ${x+f*R*.2} ${cy-R*.5} ${cx} ${P-2}Z" fill="${c2}"/>`; }
+  g+=`<rect x="${P}" y="${P}" width="${2*R}" height="${envB}" fill="url(#${id}s)"/></g><path d="${env}" fill="none" ${st(sw,"")}/>`;
+  g+=`<rect x="${cx-neck-2}" y="${envB-4}" width="${2*neck+4}" height="8" rx="3" fill="#495057" ${st(sw*.8,"")}/>`;
+  const by=envB+R*.5, bw=R*.42, bh=R*.32;
+  g+=`<path d="M${cx-neck} ${envB+4}L${cx-bw/2+2} ${by}M${cx+neck} ${envB+4}L${cx+bw/2-2} ${by}M${cx-neck*.35} ${envB+4}L${cx-bw*.18} ${by}M${cx+neck*.35} ${envB+4}L${cx+bw*.18} ${by}" stroke="${S.ink}" stroke-width="1.3"/>`;
+  if(lit) g+=flame(cx,envB+R*.22,R*.22);
+  g+=`<rect x="${cx-bw/2}" y="${by}" width="${bw}" height="${bh}" rx="3" fill="#c8955a" ${st(sw,"")}/>`;
+  for(let i=1;i<3;i++) g+=`<line x1="${cx-bw/2}" y1="${by+bh*i/3}" x2="${cx+bw/2}" y2="${by+bh*i/3}" stroke="#8c5a2b" stroke-width="1.2"/>`;
+  for(let i=1;i<4;i++) g+=`<line x1="${cx-bw/2+bw*i/4}" y1="${by}" x2="${cx-bw/2+bw*i/4}" y2="${by+bh}" stroke="#8c5a2b" stroke-width="1"/>`;
+  g+=`<rect x="${cx-bw/2-2}" y="${by-3}" width="${bw+4}" height="5" rx="2.5" fill="#8c5a2b" ${st(sw*.8,"")}/>`;
+  g+=`<path d="M${cx-R*.72} ${cy-R*.2}A${R*.85} ${R*.85} 0 0 1 ${cx-R*.32} ${cy-R*.72}" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity=".55"/>`;
+  return {g,w:W,h:by+bh+P};
+};
+
+/* Lemon battery: a lemon (oval with pointed tips, dimpled peel) with zinc and copper strips wired to a small voltmeter */
+EQ.lemon=function(o={}){
+  const sw=SW(o), W=o.w||200, k=W/200, P=sw+3, id=uid("lm");
+  const lx0=P+14*k, lx1=P+124*k, ry=34*k, sTop=P+40*k, cy=sTop+24*k+ry, cx=(lx0+lx1)/2, H=cy+ry+P+2;
+  const zx=cx-20*k, ux=cx+20*k, y1=sTop-26*k, y2=sTop-10*k, mw=74*k, mh=46*k, mx=W-P-mw, my=y1-14*k;
+  let g=`<defs>${rgrad(id,"#fff7b0","#f5c518")}</defs>`;
+  g+=EQ.wire(EQ.route([[zx,sTop+4],[zx,y1],[mx+4,y1]],8),"#343a40",2.6)+EQ.wire(EQ.route([[ux,sTop+4],[ux,y2],[mx+4,y2]],8),"#c92a2a",2.6);
+  g+=bar(zx,sTop,9*k,ry+26*k,"Zn")+bar(ux,sTop,9*k,ry+26*k,"Cu");
+  const lrx=(lx1-lx0)/2, lemon=`M${lx0} ${cy}A${lrx} ${ry} 0 0 1 ${lx1} ${cy}A${lrx} ${ry} 0 0 1 ${lx0} ${cy}Z`;
+  g+=`<ellipse cx="${lx0+2}" cy="${cy}" rx="${9*k}" ry="${7*k}" fill="#f5c518" ${st(sw,"")}/><ellipse cx="${lx1-2}" cy="${cy}" rx="${9*k}" ry="${7*k}" fill="#f5c518" ${st(sw,"")}/>`;
+  g+=`<path d="${lemon}" fill="url(#${id})" ${st(sw,"")}/>`+`<ellipse cx="${lx0+5*k}" cy="${cy}" rx="${6*k}" ry="${5*k}" fill="#f5c518"/><ellipse cx="${lx1-5*k}" cy="${cy}" rx="${6*k}" ry="${5*k}" fill="#f5c518"/>`;
+  for(let i=0;i<14;i++){ const a=i*2.4, r=.25+.6*((i*37)%10)/10; g+=`<circle cx="${r1(cx+Math.cos(a)*r*(lx1-lx0)*.42)}" cy="${r1(cy+Math.sin(a)*r*ry*.75)}" r="1" fill="#d9a400" opacity=".6"/>`; }
+  g+=`<path d="M${lx0+18*k} ${cy-12*k}C${lx0+24*k} ${cy-24*k} ${cx-16*k} ${cy-26*k} ${cx-4*k} ${cy-26*k}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/>`;
+  g+=meterBox(mx,my,mw,mh,"voltmeter",o.volts||"0.9 V");
+  g+=tx(zx-9*k,sTop+12,"Zn",{fs:10,w:700,a:"end"})+tx(ux+9*k,sTop+12,"Cu",{fs:10,w:700,a:"start"});
+  return {g,w:W,h:H};
+};
+
+/* ================= BATCH 3 (Dec 12): nuclear and light ================= */
+
+
+
+
+/* Radiation warning sign (trefoil) */
+EQ.radiationSign=function(o={}){
+  const R=o.r||40, P=3, cx=P+R, id=uid("rs");
+  let g=`<circle cx="${cx}" cy="${cx}" r="${R}" fill="#ffd43b" ${st(2.2,"")}/><circle cx="${cx}" cy="${cx}" r="${R*.15}" fill="#1b2328"/>`;
+  for(let i=0;i<3;i++){ const a0=(-90+i*120-30)*Math.PI/180, a1=(-90+i*120+30)*Math.PI/180, r0=R*.24, r2=R*.8;
+    g+=`<path d="M${r1(cx+Math.cos(a0)*r0)} ${r1(cx+Math.sin(a0)*r0)}L${r1(cx+Math.cos(a0)*r2)} ${r1(cx+Math.sin(a0)*r2)}A${r2} ${r2} 0 0 1 ${r1(cx+Math.cos(a1)*r2)} ${r1(cx+Math.sin(a1)*r2)}L${r1(cx+Math.cos(a1)*r0)} ${r1(cx+Math.sin(a1)*r0)}A${r0} ${r0} 0 0 0 ${r1(cx+Math.cos(a0)*r0)} ${r1(cx+Math.sin(a0)*r0)}Z" fill="#1b2328"/>`; }
+  return {g,w:2*cx,h:2*cx};
+};
+
+/* Lead shielding block */
+EQ.leadBlock=function(o={}){
+  const c=EQ.cube({wd:o.w||80,ht:o.h||46,d:40,c:"#6c757d"});
+  return {g:c.g+tx(c.w/2,c.h-(o.h||46)/2+4,"Pb",{fs:16,c:"#fff",w:800}),w:c.w,h:c.h};
+};
+
+
+/* Geiger counter: meter box (dial + count display) and a Geiger-Muller probe: metal tube with a thin end window and a ridged grip */
+EQ.geiger=function(o={}){
+  const sw=SW(o), W=o.w||250, k=W/250, P=sw+3, bw=118*k, bh=84*k, bx=P, by=P+18*k, id=uid("gc"), cpm=o.cpm==null?"120":o.cpm;
+  const plen=96*k, pr=12*k, px1=W-P, px0=px1-plen, py=by+bh+20*k, H=py+pr+P+4;
+  let g=`<defs>${vgrad(id,"#ffd43b","#f59f00")}${vgrad(id+"p","#e9ecef","#868e96")}${vgrad(id+"g","#495057","#212529")}</defs>`;
+  g+=`<path d="M${bx+bw*.8} ${by+bh-2}C${bx+bw*.8} ${py+30*k} ${px0-40*k} ${py+26*k} ${px0+4} ${py}" fill="none" stroke="${S.ink}" stroke-width="3.4" stroke-linecap="round"/>`;
+  /* grip (back) and metal tube (front) with the window cap at the far end */
+  g+=`<rect x="${px0}" y="${py-pr*.85}" width="${plen*.36}" height="${pr*1.7}" rx="${pr*.6}" fill="url(#${id}g)" ${st(sw,"")}/>`;
+  for(let i=1;i<5;i++) g+=`<line x1="${px0+plen*.36*i/5}" y1="${py-pr*.7}" x2="${px0+plen*.36*i/5}" y2="${py+pr*.7}" stroke="#868e96" stroke-width="1.2"/>`;
+  g+=`<rect x="${px0+plen*.34}" y="${py-pr}" width="${plen*.6}" height="${2*pr}" rx="3" fill="url(#${id}p)" ${st(sw,"")}/>`;
+  g+=`<rect x="${px1-plen*.08}" y="${py-pr-2}" width="${plen*.08}" height="${2*pr+4}" rx="2" fill="#adb5bd" ${st(sw,"")}/><line x1="${px1-1.5}" y1="${py-pr+3}" x2="${px1-1.5}" y2="${py+pr-3}" stroke="#7048e8" stroke-width="2.4"/>`;
+  g+=`<line x1="${px0+plen*.4}" y1="${py-pr*.5}" x2="${px1-plen*.12}" y2="${py-pr*.5}" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/>`;
+  if(o.labels!==false) g+=tx(px1-plen*.04,py-pr-8,"window",{fs:9,c:S.ink2});
+  g+=`<path d="M${bx+26*k} ${by}V${P+4*k}Q${bx+26*k} ${P} ${bx+30*k} ${P}H${bx+bw-30*k}Q${bx+bw-26*k} ${P} ${bx+bw-26*k} ${P+4*k}V${by}" fill="none" stroke="${S.ink}" stroke-width="${6*k+2*sw}" stroke-linecap="round"/><path d="M${bx+26*k} ${by}V${P+4*k}Q${bx+26*k} ${P} ${bx+30*k} ${P}H${bx+bw-30*k}Q${bx+bw-26*k} ${P} ${bx+bw-26*k} ${P+4*k}V${by}" fill="none" stroke="#343a40" stroke-width="${6*k}" stroke-linecap="round"/>`;
+  g+=box(bx,by+8*k,bw,bh-8*k,24*k,`url(#${id})`,"#ffe066",sw,"",8*k);
+  const dcx=bx+bw*.34, dcy=by+bh*.62, dr=26*k;
+  g+=`<path d="M${dcx-dr} ${dcy}A${dr} ${dr} 0 0 1 ${dcx+dr} ${dcy}Z" fill="#fff" ${st(1.4,"")}/>`;
+  for(let i=0;i<=6;i++){ const a=Math.PI+i*Math.PI/6; g+=`<line x1="${r1(dcx+Math.cos(a)*dr*.72)}" y1="${r1(dcy+Math.sin(a)*dr*.72)}" x2="${r1(dcx+Math.cos(a)*dr*.9)}" y2="${r1(dcy+Math.sin(a)*dr*.9)}" stroke="${S.ink}" stroke-width="1.2"/>`; }
+  const na=Math.PI+Math.min(1,(+cpm||0)/300)*Math.PI; g+=`<line x1="${dcx}" y1="${dcy}" x2="${r1(dcx+Math.cos(na)*dr*.8)}" y2="${r1(dcy+Math.sin(na)*dr*.8)}" stroke="${S.red}" stroke-width="2" stroke-linecap="round"/>`;
+  g+=`<rect x="${bx+bw*.62}" y="${by+bh*.36}" width="${bw*.32}" height="${bh*.26}" rx="3" fill="${S.lcd}" ${st(1.2,"")}/>`+`<text x="${bx+bw*.78}" y="${by+bh*.55}" font-family="'JetBrains Mono',ui-monospace,monospace" font-weight="700" font-size="${11*k*TS}" fill="${S.lcdInk}" text-anchor="middle">${cpm}</text>`+tx(bx+bw*.78,by+bh*.78,"counts/min",{fs:7*k+1,c:S.ink});
+  return {g,w:W,h:H};
+};
+
+
+
+
+/* Hand spectroscope (direct-vision type): slim metal tube, slit cap with adjusting tab, knurled focusing ring, rubber eyepiece.
+   o.scene adds a lamp, the light path and an eye; o.lines adds the spectrum the eye sees. */
+EQ.spectroscope=function(o={}){
+  const sw=SW(o), sc=!!o.scene, W=o.w||(sc?320:220), k=W/(sc?320:220), P=sw+3, th=26*k, tl=150*k, x0=P+(sc?72*k:6*k), ty=P+16*k, cy=ty+th/2, id=uid("sp"), lamp=o.lamp||"#ff6b6b";
+  let g=`<defs>${vgrad(id,"#6c757d","#212529")}${vgrad(id+"c","#dee2e6","#868e96")}</defs>`;
+  if(sc){ g+=`<circle cx="${P+22*k}" cy="${cy}" r="${20*k}" fill="${lamp}" opacity=".25"/><circle cx="${P+22*k}" cy="${cy}" r="${11*k}" fill="${lamp}" ${st(sw,"")}/><path d="M${P+38*k} ${cy}H${x0-6}" stroke="${lamp}" stroke-width="2.4" stroke-dasharray="5 4"/><path d="M${x0-12} ${cy-5}l8 5l-8 5" fill="none" stroke="${lamp}" stroke-width="2.4"/>`; }
+  /* slit cap with tab */
+  g+=`<rect x="${x0+4*k}" y="${ty-10*k}" width="${8*k}" height="${12*k}" rx="2" fill="url(#${id}c)" ${st(sw*.8,"")}/>`;
+  g+=`<rect x="${x0}" y="${ty-2*k}" width="${18*k}" height="${th+4*k}" rx="3" fill="url(#${id}c)" ${st(sw,"")}/><rect x="${x0+7.5*k}" y="${ty+4*k}" width="${2.6*k}" height="${th-8*k}" fill="#fff" stroke="${S.ink}" stroke-width=".9"/>`;
+  /* body */
+  g+=`<rect x="${x0+18*k}" y="${ty+2*k}" width="${tl}" height="${th-4*k}" fill="url(#${id})" ${st(sw,"")}/>`;
+  /* knurled focusing ring */
+  const rx=x0+18*k+tl*.55, rw=30*k; g+=`<rect x="${rx}" y="${ty-1*k}" width="${rw}" height="${th+2*k}" rx="2" fill="url(#${id}c)" ${st(sw,"")}/>`; for(let i=1;i<10;i++) g+=`<line x1="${rx+rw*i/10}" y1="${ty}" x2="${rx+rw*i/10}" y2="${ty+th}" stroke="#868e96" stroke-width="1"/>`;
+  /* eyepiece */
+  const ex=x0+18*k+tl; g+=`<path d="M${ex} ${ty}H${ex+18*k}Q${ex+26*k} ${ty-4*k} ${ex+26*k} ${ty+4*k}V${ty+th-4*k}Q${ex+26*k} ${ty+th+4*k} ${ex+18*k} ${ty+th}H${ex}Z" fill="#343a40" ${st(sw,"")}/>`;
+  g+=`<line x1="${x0+24*k}" y1="${ty+6*k}" x2="${rx-4*k}" y2="${ty+6*k}" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".35"/>`;
+  if(sc){ g+=`<g transform="translate(${ex+32*k} ${cy-9*k})">${EQ.eye({w:30*k}).g}</g>`+tx(x0+9*k,ty-16*k,"slit",{fs:10,c:S.ink2})+tx(ex+13*k,ty-12*k,"eyepiece",{fs:10,c:S.ink2}); }
+  let H=ty+th+10*k+P, Wt=sc?W:ex+26*k+P;
+  if(o.lines){ const sy=H+8, sx0=P+10, sx1=Wt-P-10, nm=v=>sx0+(sx1-sx0)*(v-400)/300;
+    g+=tx(sx0,sy,"what you see:",{fs:10,a:"start",c:S.ink2})+`<rect x="${sx0}" y="${sy+6}" width="${sx1-sx0}" height="22" rx="3" fill="#1b2328" ${st(1.4,"")}/>`;
+    o.lines.forEach(l=>{ g+=`<rect x="${r1(nm(l.nm)-1.8)}" y="${sy+7}" width="3.6" height="20" fill="${l.c}"/>`; });
+    [400,500,600,700].forEach(v=>{ g+=tx(nm(v),sy+40,v,{fs:9})}); H=sy+46+P; }
+  return {g,w:Wt,h:H};
+};
+
+/* Spectrum tube power supply (the classroom kind): an upright box; the gas tube stands in front of it between two spring clips */
+EQ.dischargeTube=function(o={}){
+  const sw=SW(o), W=o.w||130, k=W/130, P=sw+3, c=o.c||"#ff6b6b", on=o.on!==false, cx=W/2, bx=P+16*k, bw=W-2*P-32*k, top=P+4*k, bh=210*k, baseY=top+bh, H=baseY+28*k+P+(o.label?18:0), id=uid("dt");
+  let g=`<defs>${vgrad(id,"#495057","#212529")}${vgrad(id+"m","#dee2e6","#868e96")}</defs>`;
+  /* base and tall box */
+  g+=box(P,baseY,W-2*P,22*k,40*k,"#343a40","#495057",sw,"",4);
+  g+=`<rect x="${bx}" y="${top}" width="${bw}" height="${bh}" rx="${8*k}" fill="url(#${id})" ${st(sw,"")}/>`;
+  g+=`<circle cx="${P+18*k}" cy="${baseY+11*k}" r="${5*k}" fill="${on?"#ff6b6b":"#5c1a1a"}" ${st(1.2,"")}/><rect x="${W-P-34*k}" y="${baseY+5*k}" width="${20*k}" height="${12*k}" rx="3" fill="#f1f3f5" ${st(1.2,"")}/>`;
+  /* clips (top and bottom) */
+  const ct=top+22*k, cb=baseY-26*k;
+  g+=`<rect x="${cx-12*k}" y="${ct-10*k}" width="${24*k}" height="${14*k}" rx="3" fill="url(#${id}m)" ${st(sw*.8,"")}/><rect x="${cx-12*k}" y="${cb-4*k}" width="${24*k}" height="${14*k}" rx="3" fill="url(#${id}m)" ${st(sw*.8,"")}/>`;
+  /* tube: metal end caps, bulbs, thin capillary */
+  const cw=3.4*k, br=8*k, y1=ct+6*k, y2=cb-2*k;
+  if(on) g+=`<rect x="${cx-11*k}" y="${y1+2*br+6*k}" width="${22*k}" height="${y2-y1-4*br-12*k}" rx="${11*k}" fill="${c}" opacity=".35"/>`;
+  g+=`<path d="M${cx-cw} ${y1+2*br+4*k}V${y2-2*br-4*k}C${cx-cw} ${y2-2*br} ${cx-br} ${y2-2*br} ${cx-br} ${y2-br}A${br} ${br} 0 0 0 ${cx+br} ${y2-br}C${cx+br} ${y2-2*br} ${cx+cw} ${y2-2*br} ${cx+cw} ${y2-2*br-4*k}V${y1+2*br+4*k}C${cx+cw} ${y1+2*br} ${cx+br} ${y1+2*br} ${cx+br} ${y1+br}A${br} ${br} 0 0 0 ${cx-br} ${y1+br}C${cx-br} ${y1+2*br} ${cx-cw} ${y1+2*br} ${cx-cw} ${y1+2*br+4*k}Z" fill="${on?c:"#f1f3f5"}" fill-opacity="${on?.9:1}" ${st(sw,"")}/>`;
+  g+=`<line x1="${cx-cw*.3}" y1="${y1+2*br+8*k}" x2="${cx-cw*.3}" y2="${y2-2*br-8*k}" stroke="#fff" stroke-width="${1.1*k}" opacity=".85"/>`;
+  g+=`<rect x="${cx-5*k}" y="${y1-4*k}" width="${10*k}" height="${8*k}" rx="2" fill="#adb5bd" ${st(sw*.7,"")}/><rect x="${cx-5*k}" y="${y2-4*k}" width="${10*k}" height="${8*k}" rx="2" fill="#adb5bd" ${st(sw*.7,"")}/>`;
+  if(o.label) g+=tx(cx,baseY+44*k,o.label,{fs:12,w:700});
+  return {g,w:W,h:H};
+};
+
+/* Smoke detector, side view: mounted under the ceiling; low dome with a ring of vent slots and an LED */
+EQ.smokeDetector=function(o={}){
+  const sw=SW(o), W=o.w||140, k=W/140, P=sw+3, cx=W/2, ceil=P+4*k, baseH=8*k, domeH=26*k, H=ceil+baseH+domeH+P, id=uid("sd");
+  let g=`<defs>${vgrad(id,"#ffffff","#ced4da")}</defs>`;
+  if(o.ceiling!==false) g+=`<rect x="0" y="0" width="${W}" height="${ceil}" fill="#e9ecef"/><line x1="0" y1="${ceil}" x2="${W}" y2="${ceil}" stroke="${S.ink2}" stroke-width="1.6"/>`;
+  g+=`<rect x="${P+8*k}" y="${ceil}" width="${W-2*P-16*k}" height="${baseH}" rx="2" fill="#f1f3f5" ${st(sw,"")}/>`;
+  const d0=ceil+baseH; g+=`<path d="M${P} ${d0}H${W-P}Q${W-P-6*k} ${d0+domeH} ${cx} ${d0+domeH}Q${P+6*k} ${d0+domeH} ${P} ${d0}Z" fill="url(#${id})" ${st(sw,"")}/>`;
+  for(let i=0;i<9;i++){ const x=P+16*k+i*(W-2*P-32*k)/8; g+=`<line x1="${x}" y1="${d0+4*k}" x2="${x}" y2="${d0+11*k}" stroke="#868e96" stroke-width="${2.2*k}" stroke-linecap="round"/>`; }
+  g+=`<ellipse cx="${cx}" cy="${d0+domeH-4*k}" rx="${14*k}" ry="${3.5*k}" fill="#e9ecef" stroke="${S.ink}" stroke-width="1.2"/><circle cx="${W-P-24*k}" cy="${d0+15*k}" r="${2.6*k}" fill="#e03131"/>`;
+  return {g,w:W,h:H};
+};
+
+EQ.LIST=["geiger","spectroscope","dischargeTube","radiationSign","leadBlock","smokeDetector","candle","matchstick","nail","foil","sodaCan","pack","coin","kettle","glowStick","aerosolCan","scubaTank","hotAirBalloon","lemon","battery","bulb","condTester","pistonCylinder","gauge","barometer","voltaic","electrolytic","pipet","gasSyringe","strip","pHChart","pHMeter","iceCube","bath","rack","stopper","goggles","magnifier","beaker","flask","roundFlask","volFlask","cylinder","buret","testTube","dropper","dropperBottle","funnel","watchGlass","evapDish","crucible","thermometer","digitalThermometer","ruler","heightChart","balance","syringe","stopwatch","hotplate","burner","ringStand","tongs","wellPlate","calorimeter","cube","rock","balloon","eye","person"];
+})();
+
+/* ---- Dec 18 additions: his physics/everyday object list (pencil, shoe, planet, rocket, skateboard, inclined plane).
+   Drawn in the same outline/colors; shoe and inclined plane include his Dec 18 comments (more detail; box flush on the slope). ---- */
+(function(){ const A=window.AS, EQ=A&&A.LABEQ; if(!EQ) return; const E={};
+const OUT="#3b332e", GLASS="#f3f9fc", WATER="#cbe6f8", SURF="#4f93c9", METAL1="#eef1f3", METAL2="#a9b2b8", RED="#e03131", BLUE="#2f6fd6", YEL="#f5c518", WOOD="#d9a86c", WOODD="#b98445", PORC="#fbfaf6", RUB="#c0392b";
+const f=v=>(+v).toFixed(1); let uid=0; const id=p=>p+(++uid)+Math.random().toString(36).slice(2,5);
+E.C={OUT,GLASS,WATER,SURF,RED,BLUE,YEL};
+/* helpers; lw = outline width in item units */
+const pth=(d,fill,lw,o={})=>`<path d="${d}" fill="${fill}" stroke="${o.st||OUT}" stroke-width="${f(lw*(o.w||1))}" stroke-linecap="round" stroke-linejoin="round"${o.op!=null?` opacity="${o.op}"`:""}/>`;
+const line=(x1,y1,x2,y2,lw,col=OUT)=>`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${col}" stroke-width="${f(lw)}" stroke-linecap="round"/>`;
+const rr=(x,y,w,h,r,fill,lw,o={})=>`<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" rx="${f(r)}" fill="${fill}" stroke="${o.st||OUT}" stroke-width="${f(lw*(o.w||1))}"${o.op!=null?` opacity="${o.op}"`:""}/>`;
+const txt=(x,y,s,fs,o={})=>`<text x="${f(x)}" y="${f(y)}" text-anchor="${o.a||"middle"}" font-family="Inter,Arial" font-size="${fs}" font-weight="${o.w||700}" fill="${o.c||OUT}">${s}</text>`;
+/* split glare on the left wall: a short capsule on top, a long capsule below */
+const glare=(x,y,h,wd=3.2)=>`<g opacity=".85">${line(x,y,x,y+h*.14,wd,"#fff")}${line(x,y+h*.26,x,y+h,wd,"#fff")}</g>`;
+/* a slim rim flange centered on the mouth */
+const flange=(cx,y,w,lw)=>rr(cx-w/2-3.5,y-2.2,w+7,4.4,2.2,GLASS,lw*.9);
+const metalGrad=(g)=>`<linearGradient id="${g}" x1="0" x2="1"><stop offset="0" stop-color="${METAL2}"/><stop offset=".35" stop-color="${METAL1}"/><stop offset="1" stop-color="${METAL2}"/></linearGradient>`;
+/* liquid inside a container: clip = the inner outline path; top = liquid surface y; meniscus depth m */
+function liquid(inner,x0,x1,top,bot,col,o={}){ const c=id("lq"), m=o.m==null?2.4:o.m, cx=(x0+x1)/2;
+  const d=`M${f(x0-4)} ${f(top-m)}Q${f(cx)} ${f(top+m)} ${f(x1+4)} ${f(top-m)}V${f(bot+20)}H${f(x0-4)}Z`;
+  return `<clipPath id="${c}"><path d="${inner}"/></clipPath><g clip-path="url(#${c})"><path d="${d}" fill="${col}"/>${o.surf===false?"":`<path d="M${f(x0-4)} ${f(top-m)}Q${f(cx)} ${f(top+m)} ${f(x1+4)} ${f(top-m)}" fill="none" stroke="${o.sc||SURF}" stroke-width="1.6"/>`}${o.extra||""}</g>`; }
+/* a precipitate snug in a rounded bottom: inner arc center (cx,cy) radius r, wall height h above cy, dome d */
+E.pptTube=(cx,cy,r,h,dome,fill="#f4f1e4",st="#8a979c",lw=1.2)=>`<path d="M${f(cx-r)} ${f(cy-h)}V${f(cy)}a${f(r)} ${f(r)} 0 0 0 ${f(2*r)} 0V${f(cy-h)}Q${f(cx)} ${f(cy-h-2*dome)} ${f(cx-r)} ${f(cy-h)}Z" fill="${fill}" stroke="${st}" stroke-width="${lw}"/>`;
+const flameSVG=(cx,by,h,w,lw)=>{ const o=`M${f(cx)} ${f(by-h)}C${f(cx+w*.55)} ${f(by-h*.55)} ${f(cx+w*.6)} ${f(by-h*.12)} ${f(cx)} ${f(by)}C${f(cx-w*.6)} ${f(by-h*.12)} ${f(cx-w*.55)} ${f(by-h*.55)} ${f(cx)} ${f(by-h)}Z`;
+  const i=`M${f(cx)} ${f(by-h*.55)}C${f(cx+w*.28)} ${f(by-h*.32)} ${f(cx+w*.3)} ${f(by-h*.08)} ${f(cx)} ${f(by)}C${f(cx-w*.3)} ${f(by-h*.08)} ${f(cx-w*.28)} ${f(by-h*.32)} ${f(cx)} ${f(by-h*.55)}Z`;
+  return pth(o,"#f6a524",lw,{st:"#d9480f"})+`<path d="${i}" fill="#4dabf7" opacity=".9"/>`; };
+E.flame=flameSVG;
+
+
+const I={};
+I.pencil={w:180,h:30,cat:"Everyday objects",name:"Pencil",draw(o,lw){ return rr(4,8,16,14,3,"#f783ac",lw)+rr(18,7,12,16,1,"#adb5bd",lw*.9)+pth(`M30 7H140V23H30Z`,"#fcc419",lw)+line(30,15,140,15,1,"#e0a800")+pth(`M140 7L166 15L140 23Z`,"#f3d9b1",lw)+pth(`M159 13L166 15L159 17Z`,"#343a40",lw*.5); }};
+I.sneaker={w:160,h:80,cat:"Everyday objects",name:"Shoe",draw(o,lw){ const c=o.c||"#4dabf7", cd=o.cd||"#1c7ed6";
+  let s=pth(`M12 58V30Q12 16 26 16H40Q50 16 54 24L64 38Q96 40 124 46Q144 50 148 62V64H12Z`,c,lw);                 /* upper */
+  s+=pth(`M12 34Q24 34 28 46Q30 56 26 64H12Z`,cd,lw*.8)+rr(14,10,9,12,3,cd,lw*.7);                                   /* heel counter + pull tab */
+  s+=pth(`M112 44Q128 46 140 52Q148 56 148 62V64H112Q106 54 112 44Z`,"#f8f9fa",lw*.8);                               /* toe cap */
+  /* tongue and lace panel along the instep */
+  s+=pth(`M44 18Q50 10 58 14L66 34Q60 34 56 30Z`,"#a5d8ff",lw*.8);
+  const A=[[58,28],[66,35],[76,39],[87,41],[98,43]], B=[[52,36],[62,42],[73,45],[84,47],[95,48]];
+  s+=pth(`M${A.map(p=>p.join(" ")).join("L")}L${[...B].reverse().map(p=>p.join(" ")).join("L")}Z`,"#e7f5ff",lw*.7);
+  for(let i=0;i<A.length-1;i++) s+=line(A[i][0],A[i][1],B[i+1][0],B[i+1][1],2.6,"#fff")+line(B[i][0],B[i][1],A[i+1][0],A[i+1][1],2.6,"#fff")+line(A[i][0],A[i][1],B[i+1][0],B[i+1][1],.7,"#868e96");
+  [...A,...B].forEach(([x,y])=>s+=`<circle cx="${x}" cy="${y}" r="1.8" fill="#fff" stroke="${OUT}" stroke-width="${f(lw*.5)}"/>`);
+  s+=pth(`M56 30Q46 22 44 28Q48 32 56 30Q60 20 66 22Q66 28 56 30`,"#fff",lw*.6)+pth(`M56 30Q52 38 48 44M56 30Q58 40 60 46`,"none",lw*.9,{st:"#fff"}); /* bow */
+  s+=pth(`M30 54Q66 56 104 50`,"none",lw*2.4,{st:"#fff"})+pth(`M12 58V30Q12 16 26 16H40Q50 16 54 24L64 38Q96 40 124 46Q144 50 148 62V64H12Z`,"none",lw); /* stripe + outline */
+  s+=rr(8,62,144,9,4,"#f8f9fa",lw)+pth(`M10 71H150Q150 76 144 76H16Q10 76 10 71Z`,"#495057",lw*.9);                  /* midsole + tread */
+  for(let x=20;x<146;x+=10) s+=line(x,71.5,x+4,75.5,1,"#adb5bd");
+  return s; }};
+I.planet={w:130,h:90,cat:"Everyday objects",name:"Planet",draw(o,lw){ return `<ellipse cx="65" cy="45" rx="60" ry="14" fill="none" stroke="${OUT}" stroke-width="${f(lw*3.2)}"/><ellipse cx="65" cy="45" rx="60" ry="14" fill="none" stroke="#e9c46a" stroke-width="${f(lw*2)}"/>`+`<circle cx="65" cy="45" r="34" fill="${o.c||"#f4a261"}" stroke="${OUT}" stroke-width="${f(lw)}"/>`+line(36,36,94,36,3,"rgba(255,255,255,.3)")+`<path d="M5 45A60 14 0 0 0 125 45" fill="none" stroke="${OUT}" stroke-width="${f(lw*3.2)}"/><path d="M5 45A60 14 0 0 0 125 45" fill="none" stroke="#e9c46a" stroke-width="${f(lw*2)}"/>`; }};
+I.rocket={w:70,h:160,cat:"Everyday objects",name:"Rocket",draw(o,lw){ let s=o.fire?flameSVG(35,154,-30,20,lw).replace(/^/,""):""; if(o.fire) s=`<g transform="translate(0,300) scale(1,-1)">${flameSVG(35,154,30,22,lw)}</g>`;
+  return s+pth(`M18 120L4 144H22Z M52 120L66 144H48Z`,"#e03131",lw)+pth(`M35 4C52 20 52 60 52 130H18C18 60 18 20 35 4Z`,"#f1f3f5",lw)+pth(`M35 4C45 12 49 24 50 34H20C21 24 25 12 35 4Z`,"#e03131",lw)+`<circle cx="35" cy="62" r="9" fill="#a5d8ff" stroke="${OUT}" stroke-width="${f(lw)}"/>`+rr(22,130,26,10,2,"#868e96",lw); }};
+I.skateboard={w:170,h:50,cat:"Everyday objects",name:"Skateboard",draw(o,lw){ return pth(`M6 14Q10 24 22 24H148Q160 24 164 14L158 12Q154 18 146 18H24Q16 18 12 12Z`,o.c||"#7048e8",lw)+rr(36,24,18,6,2,"#adb5bd",lw*.8)+rr(116,24,18,6,2,"#adb5bd",lw*.8)+`<circle cx="38" cy="36" r="8" fill="#fff3bf" stroke="${OUT}" stroke-width="${f(lw)}"/><circle cx="52" cy="36" r="8" fill="#fff3bf" stroke="${OUT}" stroke-width="${f(lw)}"/><circle cx="118" cy="36" r="8" fill="#fff3bf" stroke="${OUT}" stroke-width="${f(lw)}"/><circle cx="132" cy="36" r="8" fill="#fff3bf" stroke="${OUT}" stroke-width="${f(lw)}"/>`; }};
+I.incline={w:220,h:130,cat:"Everyday objects",name:"Inclined plane",draw(o,lw){ /* 2.5D wooden ramp: front triangle, sloped top face, back edge; the box's bottom edge lies ON the sloped face */
+  const L=[14,112], R=[194,112], T=[194,30], D=[12,-9], P2=(a,b)=>`${f(a[0])} ${f(a[1])}`, add=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k];
+  let s=`<ellipse cx="110" cy="116" rx="104" ry="5" fill="#000" opacity=".08"/>`;
+  s+=pth(`M${P2(L)}L${P2(T)}L${P2(add(T,D))}L${P2(add(L,D))}Z`,"#e8bf86",lw);                 /* sloped top face */
+  s+=pth(`M${P2(T)}L${P2(add(T,D))}L${P2(add(R,D))}L${P2(R)}Z`,WOODD,lw);                        /* right end face */
+  s+=pth(`M${P2(L)}L${P2(R)}L${P2(T)}Z`,WOOD,lw);                                                   /* front face */
+  [[.25,.5],[.45,.72],[.62,.4]].forEach(([u,v])=>{ const x=14+180*u, y0=112-82*u; s+=pth(`M${f(x)} ${f(y0+4)}Q${f(x+20)} ${f(y0+10+v*10)} ${f(x+42)} ${f(Math.min(110,y0+8+v*30))}`,"none",.9,{st:"#b98445",op:.7}); }); /* wood grain */
+  for(let k=1;k<6;k++){ const a=add(L,[180*k/6,-82*k/6]); s+=line(a[0],a[1],a[0]+D[0],a[1]+D[1],.8,"#c99a5e"); } /* plank seams on the top face */
+  const ang=Math.atan2(82,180); s+=pth(`M${f(L[0]+34)} ${L[1]}A34 34 0 0 0 ${f(L[0]+34*Math.cos(ang))} ${f(L[1]-34*Math.sin(ang))}`,"none",1.3,{st:"#5c3d1e"})+txt(L[0]+44,L[1]-6,"θ",11,{w:700,c:"#5c3d1e",a:"start"});
+  /* the box: bottom edge on the slope, a little in from the front edge */
+  const u=[Math.cos(ang),-Math.sin(ang)], n=[-Math.sin(ang),-Math.cos(ang)], base=add(L,[D[0]*.25,D[1]*.25]), t=(o.at==null?.52:o.at)*196, P=add(base,u,t);
+  const bw=40, bh=30, A1=add(P,u,-bw/2), A2=add(P,u,bw/2), A3=add(A2,n,bh), A4=add(A1,n,bh), d=[D[0]*.55,D[1]*.55], col=o.c||"#4dabf7";
+  s+=pth(`M${P2(A4)}L${P2(A3)}L${P2(add(A3,d))}L${P2(add(A4,d))}Z`,"#a5d8ff",lw)+pth(`M${P2(A2)}L${P2(A3)}L${P2(add(A3,d))}L${P2(add(A2,d))}Z`,"#1c7ed6",lw)+pth(`M${P2(A1)}L${P2(A2)}L${P2(A3)}L${P2(A4)}Z`,col,lw);
+  const h1=add(add(A1,u,5),n,6), h2=add(add(A1,u,5),n,bh-5); s+=line(h1[0],h1[1],h2[0],h2[1],2.4,"rgba(255,255,255,.6)");
+  return s; }};
+const wrap=(k,nm)=>{ EQ[nm]=function(o={}){ const it=I[k], lw=o.sw||2.2; return {g:it.draw(o,lw),w:it.w,h:it.h}; }; if(EQ.LIST&&!EQ.LIST.includes(nm)) EQ.LIST.push(nm); };
+wrap("pencil","pencil"); wrap("sneaker","shoe"); wrap("planet","planet"); wrap("rocket","rocket"); wrap("skateboard","skateboard"); wrap("incline","incline");
+})();
+
 /* c9g_nuclear2.js (Dec 12): Unit 15 interactables, part 2.
    Interactive Decay Series (U-238, U-235, Th-232; main branches; half-lives rounded from the chart of nuclides)
    Decay Animations: Predict the Product (watch an emission, identify the particle, write the product). */
@@ -30835,6 +32088,123 @@ S.PctEmpGame=function(host){ let done=0, cur=null, yn=null, k3=0;
   window.addEventListener("load",swap);
 })();
 
+/* ==== Dec 24: one shared answer checker for every typed calculation (A.CALC) ====
+   Forrest's rounding rules (Dec 24):
+   1. Any sensible rounding counts: within 2% of the right value, or the right value correctly rounded to 2+ sig figs.
+   2. Multi-step problems check each box against the value made from the student's own earlier answers
+      (callers pass an array of wants: [fromTheirNumbers, fromTrueValues, wholeNumberMolarMasses...]).
+   3. A right number with the wrong sig figs is not wrong: the student gets a prompt and retypes with no penalty.
+      The prompt names the number of sig figs unless the question tests sig figs (o.testSf).
+   2b. Answers that follow from rounding a middle step (to 2 or more sig figs) count (o.early).
+   4. Hints name the slip: sign, power of 10.
+   5. Counts are exact (o.exact).
+   6. Molar masses may be Reference Table values or whole numbers (callers pass both as wants).
+   7. pH/pOH: absolute range (o.abs .02).
+   check(raw, want, o) -> true | false | "prompt"   (a prompt keeps the box neutral and costs nothing)
+   o: {tol (relative, default .02), abs (absolute range), sf, dp, testSf, minSf (default 2), exact}
+   Older helpers (A.lenient, A.lenAny, S.chk = A.U6.chk, A.numCheck) now run through check(). */
+(function(){ const A=window.AS; if(!A||!A.parseTyped) return;
+  const PLACE=["ones","tenths","hundredths","thousandths","ten-thousandths"];
+  const clean=s=>String(s==null?"":s).replace(/[−–]/g,"-").trim();
+  /* sig figs the student wrote, as a range: "400" could be 1, 2 or 3 */
+  const sfRange=raw=>{ const s=A.unsup(clean(raw)).replace(/,/g,"").replace(/\s+/g,"").replace(/^[-+]/,"");
+    const mant=s.split(/[eE]|[x×*]10/)[0]; const dot=mant.includes("."), dig=mant.replace(".","").replace(/^0+/,"");
+    if(!dig.length) return [1,1]; if(dot) return [dig.length,dig.length];
+    const lo=Math.max(1,dig.replace(/0+$/,"").length); return [lo,dig.length]; };
+  const C=A.CALC={ version:"dec24" };
+  /* prompts given in this tick: a box that got a prompt stays neutral, and the game takes no point away */
+  let prompted=[], wrongOther=false, flushQ=false;
+  const flush=()=>{ if(flushQ) return; flushQ=true; Promise.resolve().then(()=>{ prompted=[]; wrongOther=false; flushQ=false; }); };
+  const note=raw=>{ prompted.push(clean(raw)); flush(); };
+  C.isPrompted=el=>!!el&&prompted.includes(clean(el.value));
+  C.val=raw=>{ const p=A.parseTyped(clean(raw)); return p&&isFinite(p.v)?p.v:null; };
+  C.sfRange=sfRange;
+  const plural=n=>`${n} significant figure${n>1?"s":""}`;
+  C.check=(raw,want,o={})=>{
+    const r=check0(raw,want,o); if(typeof r==="string") note(raw); return r; };
+  function check0(raw,want,o){
+    const s=clean(raw); if(!s) return false;
+    const p=A.parseTyped(s); if(!p||!isFinite(p.v)) return "Type your answer as a number.";
+    const W=(Array.isArray(want)?want:[want]).filter(w=>w!=null&&isFinite(w)); if(!W.length) return false;
+    if(o.exact) return W.some(w=>Math.abs(p.v-w)<1e-9)? true : (W.some(w=>Math.abs(p.v+w)<1e-9&&w!==0)?"Check the sign of your answer.":false);
+    const minSf=o.minSf??2, tol=o.tol??.02;
+    const range=w=>o.abs!=null? o.abs : Math.abs(w)*tol;
+    const rounding=w=>{ if(w===0) return false; for(let n=Math.max(1,minSf);n<=9;n++){ const r=+Number(w).toPrecision(n); if(Math.abs(p.v-r)<=Math.abs(r)*1e-9) return true; } return false; };
+    const near=w=>Math.abs(p.v-w)<=range(w)*(1+1e-9)+(w===0?1e-12:Math.abs(w)*1e-12);
+    let hit=W.find(rounding), byRound=hit!=null; if(!byRound) hit=W.find(near);
+    /* Forrest (Dec 25): an answer that follows from rounding a middle step (even to 2 sig figs) gets full credit */
+    if(hit==null&&o.early){ const e=o.early.find(x=>x&&isFinite(x)&&(Math.abs(p.v-x)<=Math.abs(x)*.005||rounding(x))); if(e!=null){ hit=e; byRound=true; } }
+    if(hit==null){
+      const w=W[0], err=Math.abs(p.v-w);
+      if(w!==0&&W.some(x=>Math.abs(-p.v-x)<=Math.max(range(x),p.unit/2))) return "Check the sign of your answer.";
+      if(err<=p.unit*1.000001&&p.sf<Math.max(minSf,o.sf||0)) return o.sf&&!o.testSf? `Round to ${plural(o.sf)}: your answer has too few digits.` : "Keep more digits: your answer is rounded too much.";
+      if(w!==0&&p.v!==0&&Math.sign(p.v)===Math.sign(w)){ const L=Math.log10(Math.abs(p.v/w)), k=Math.round(L);
+        if(Math.abs(k)>=1&&Math.abs(L-k)<.02) return "That’s off by a power of 10. Check your exponent or decimal point."; }
+      return false; }
+    /* the value is right; now the digits */
+    const [lo,hi]=sfRange(s);
+    if(o.sf){ if(lo>o.sf&&hi>o.sf) return o.testSf? "Your number is right. Now round it to the correct number of significant figures." : `Your number is right. Now round it to ${plural(o.sf)}.`;
+      if(hi<o.sf) return o.testSf? "Your number is right, but it is rounded too much. Check your significant figures." : `Your number is right, but it is rounded too much. Give it to ${plural(o.sf)}.`; }
+    else if(o.dp!=null){ const pl=PLACE[Math.max(0,o.dp)]||`${o.dp} decimal places`;
+      if(p.dp>o.dp+1) return `Your number is right. Now round it to the ${pl} place.`;
+      if(p.dp<o.dp-1||(p.dp<o.dp&&!near(hit))) return `Your answer is rounded too much. Round to the ${pl} place.`; }
+    else if(!byRound&&hit!==0&&hi<minSf) return `Keep at least ${plural(minSf)}.`;
+    return true; }
+
+  /* ---- the older helpers, now one rule set ---- */
+  const L0=A.lenient;
+  A.lenient=(str,exact,o={})=>{ const s=clean(str); if(!s) return "Type your answer as a number.";
+    const oo={sf:o.sf, dp:o.dp, testSf:o.testSf, minSf:o.minSf};
+    if(o.dp!=null&&o.sf==null){ const w0=Math.abs(Array.isArray(exact)?exact[0]:exact); oo.abs=Math.max(1.01*Math.pow(10,-o.dp), w0*.005); }  /* decimal-place answers: about one unit in the last place (temperatures pass abs .16 for 273 vs 273.15) */
+    if(o.tol!=null) oo.tol=o.tol; if(o.abs!=null) oo.abs=o.abs;
+    return C.check(s,exact,oo); };
+  A.lenient._old=L0;
+  A.lenAny=(str,vals,o={})=>A.lenient(str,vals,o);
+  if(A.U6&&A.U6.chk){ const S=A.U6, K0=S.chk;
+    S.chk=(raw,want,o={})=>{ const s=clean(raw); if(!s) return false; if(!A.parseTyped(s)) return false;
+      return C.check(s,want,{tol:o.tol??.02, minSf:o.minSf??2, sf:o.sf, testSf:o.testSf, abs:o.abs, early:o.early}); };
+    S.chk._old=K0; }
+  if(A.numCheck){ const N0=A.numCheck;
+    A.numCheck=(str,want,o={})=>{ const s=clean(str); if(!s) return "Type a number.";
+      const oo={minSf:o.sf??3, tol:o.tol??.02}; if(o.abs){ oo.abs=o.tol??.02; delete oo.tol; }
+      if(o.final) oo.sf=o.sf;
+      const r=C.check(s,want,oo); return r; };
+    A.numCheck._old=N0; }
+
+
+  /* every answer a student gets by rounding each middle step (levels: sig figs, null = not rounded) */
+  const rs=(x,n)=>n?+Number(x).toPrecision(n):x;
+  C.paths=(steps,levels=[null,3,2])=>{ const res=[]; const go=(i,vals)=>{ if(i===steps.length){ res.push(vals[vals.length-1]); return; } for(const n of levels){ let v; try{ v=rs(steps[i](vals),n); }catch(e){ return; } go(i+1,vals.concat([v])); } }; go(0,[]); return res.filter(isFinite); };
+  /* answers made by rounding a middle step to 2 sig figs (beyond the 2% range): these count as right */
+  const G=A.U8, T=A.U7;
+  const gasVal=(Pb,k,c)=>{ const q=Pb.g[k]; if(!q||(Pb.cons&&k[0]===Pb.cons)) return 1; let [v,u]=q; if(u==="°C") v+=c; if(k[0]==="P"&&u!==Pb.pUnit) v=u==="atm"?v*101.3:v/101.3; return v; };
+  C.earlyGas=Pb=>{ try{ const out=[]; for(const c of [273,273.15]){ const X=k=>gasVal(Pb,k,c), u=Pb.unk;
+      out.push(...C.paths([()=>X("P1")*X("V1"), v=>v[0]/X("T1"), v=> u==="T2"? X("P2")*X("V2")/v[1] : u==="P2"? v[1]*X("T2")/X("V2") : v[1]*X("T2")/X("P2")],[null,2])); } return out; }catch(e){ return []; } };
+  C.earlyIdeal=Pb=>{ try{ const g=Pb.g,u=Pb.unk,out=[], P=g.P&&g.P[0], V=g.V&&g.V[0];
+      for(const r of [Pb.R, Pb.R<1?0.0821:8.31]) for(const c of [273,273.15]) for(const mm of [Pb.gas[1],Math.round(Pb.gas[1])]){ const TT=g.T?(g.T[1]==="°C"?g.T[0]+c:g.T[0]):null;
+        out.push(...C.paths([()=>g.n?(g.n[1]==="g"?g.n[0]/mm:g.n[0]):1, v=>u==="V"||u==="P"?v[0]*r*TT:P*V, v=>u==="V"?v[1]/P:u==="P"?v[1]/V:u==="n"?v[1]/(r*TT):v[1]/(v[0]*r)],[null,2])); } return out; }catch(e){ return []; } };
+  C.earlyHeat=P=>{ try{ const v=P.vals; if(P.eq!=="c") return []; const dT=Math.abs(v.t2[0]-v.t1[0]);
+      return P.unk==="q"? C.paths([()=>v.m[0]*v.c[0], x=>x[0]*dT],[null,2]) : C.paths([()=>v.c[0]*dT, x=>v.q[0]/x[0]],[null,2]); }catch(e){ return []; } };
+  /* problem generators: skip number sets where a common mistake lands within 9% of the right answer (early-rounding answers reach about 8%) */
+  const far=(ans,bad)=>bad.every(b=>!isFinite(b)||Math.abs(b/ans-1)>.09);
+  if(G&&G.gasProblem){ const g0=G.gasProblem; G.gasProblem=function(){ let Pb; for(let t=0;t<60;t++){ Pb=g0.apply(this,arguments); try{
+        const X=k=>gasVal(Pb,k,273), Cc=k=>{ const q=Pb.g[k]; return q&&q[1]==="°C"&&!(Pb.cons&&k[0]===Pb.cons)?q[0]:X(k); }, u=Pb.unk, L=X("P1")*X("V1")/X("T1"), Lc=Cc("P1")*Cc("V1")/Cc("T1");
+        const bad=[ u==="V2"? X("V1")*X("P2")/X("P1")*X("T1")/X("T2") : u==="P2"? X("P1")*X("V2")/X("V1")*X("T1")/X("T2") : X("T1")*X("P1")*X("V1")/(X("P2")*X("V2")),
+          Object.values(Pb.g).some(q=>q&&q[1]==="°C")? (u==="T2"? X("P2")*X("V2")/Lc : u==="P2"? Lc*Cc("T2")/X("V2") : Lc*Cc("T2")/X("P2")) : NaN,
+          u==="V2"? X("P2")/(L*X("T2")) : u==="P2"? X("V2")/(L*X("T2")) : L/(X("P2")*X("V2")) ];
+        if(far(Pb.ans,bad)) return Pb; }catch(e){ return Pb; } } return Pb; }; }
+  if(T&&T.heatProblem){ const h0=T.heatProblem; T.heatProblem=function(){ let P; for(let t=0;t<60;t++){ P=h0.apply(this,arguments); try{ const v=P.vals; if(P.eq!=="c") return P;
+        const bad= P.unk==="q"? [v.m[0]*v.c[0]*v.t2[0], v.m[0]*v.c[0]*v.t1[0]] : [v.q[0]/(v.c[0]*v.t2[0]), v.q[0]/(v.c[0]*v.t1[0])];
+        if(far(P.ans,bad)) return P; }catch(e){ return P; } } return P; }; }
+
+  /* a prompt is not a wrong answer: keep the box neutral and keep the streak */
+  const MB=A.markBox;
+  A.markBox=(el,ok)=>{ if(!ok&&el&&C.isPrompted(el)){ el.classList.remove("ok","no"); return ok; } if(!ok&&el){ wrongOther=true; flush(); } return MB(el,ok); };
+  const G0=A.Game;
+  A.Game=function(){ const st=G0.apply(this,arguments); if(st&&st.lose){ const l=st.lose; st.lose=()=>{ if(prompted.length&&!wrongOther) return; l(); }; } return st; };
+  Object.assign(A.Game,G0);
+})();
+
 /* Dec 24 (Units 9-14 Phase 2). Wrappers only; page HTML adds two new labs (sol-percent, sol-ppm).
    - AC.MolAnim: "Move the H⁺ yourself" — the student drags the hydrogen that moves onto the unshared pair that takes it.
    - AC.TitrLab: a calm particle zoom of the flask that follows the titration (H₃O⁺ + OH⁻ → 2H₂O).
@@ -31006,6 +32376,53 @@ Z.PpmZoom=function(host){ let ppm=3, lvl=0, seed=5;
     host.querySelectorAll(".u-pz-hot").forEach(r=>{ const go=()=>{ lvl++; seed+=+r.dataset.i; draw(); }; r.onclick=go; r.onkeydown=e=>{ if(e.key==="Enter") go(); }; }); }
   q("p").oninput=e=>{ ppm=+e.target.value; lvl=0; draw(); }; q("out").onclick=()=>{ lvl=0; draw(); };
   host._t={lvl:()=>lvl,zoom:()=>{ const h=host.querySelector(".u-pz-hot"); h&&h.onclick(); }}; draw(); };
+})();
+
+/* Dec 24-25: site drawings switch to Forrest's equipment bank (A.LABEQ, c9f_equip.js). Step 1: the shared Unit 1 balance and
+   graduated cylinder (A.U1.balance, A.U1.cylinder; used on Density, Properties, Unit 0 pages and L.balance).
+   Same call, same outer <svg> size and the SAME inner coordinate frame as the old drawings, so pages that strip the <svg>
+   tag and place the drawing in their own scene (the Density Lab), overlays (o.obj, objects on the pan) and hit tests keep working.
+   Readings are exact: the bank cylinder is scaled so its 0 and max marks land where the old ones did. */
+(function(){ const A=window.AS, EQ=A&&A.LABEQ, U=A&&A.U1; if(!EQ||!U||U._eq) return; U._eq=1;
+const f1=v=>Math.round(v*100)/100;
+U.balance=(reading,obj="",o={})=>{ const W=o.w||280, H=o.h||200;
+  const m=String(reading).trim().match(/^(.*?)\s*([a-zA-Zµ]+)?$/), val=m?m[1]:reading, unit=m&&m[2]?m[2]:"g";
+  const it=EQ.balance({level:"read",value:val,unit,w:240}), s=.82, gx=140-it.w*s/2, gy=196-it.h*s, panY=gy+it.pan.y*s;
+  /* objects were drawn for a pan whose top is at y = 101; move them onto the new pan */
+  const dy=f1(panY-101); U.balDy=dy;
+  return `<svg width="${W}" height="${H}" viewBox="0 0 280 200" style="overflow:visible" role="img" aria-label="Electronic balance reading ${reading}"><g transform="translate(${f1(gx)} ${f1(gy)}) scale(${s})">${it.g}</g>${obj?`<g transform="translate(0 ${dy})">${obj}</g>`:""}</svg>`; };
+U.balance("0.00 g"); /* sets U.balDy: how far the pan moved from the old drawing (y = 101) */
+U.cylinder=(max,level,o={})=>{ const W=o.w||140, H=o.h||300, top=30, bot=H-34;
+  const step=o.step||1, major=o.major||5, it=EQ.cylinder({level:"read",max,value:level,h:Math.max(160,H),minor:step,major,mid:o.half?major/2:major,start:+(step*Math.max(1,Math.round(max/10/step))).toFixed(6),labelEvery:major});
+  const y0=it.yAt(0), yM=it.yAt(max), s=(bot-top)/(y0-yM), tx=W/2-it.read.x*s, ty=bot-y0*s;
+  let g=`<g transform="translate(${f1(tx)} ${f1(ty)}) scale(${f1(s*1000)/1000})">${it.g}</g>`;
+  if(o.obj){ const tw=40*s, x0=W/2-tw/2, L=bot-level/max*(bot-top);
+    /* the object sits in the water: draw it, then a light wash of water over the part below the surface */
+    g+=o.obj(x0,tw,bot)+`<rect x="${f1(x0+1)}" y="${f1(L+2)}" width="${f1(tw-2)}" height="${f1(bot-L-2)}" fill="#b3daf3" opacity=".28"/>`; }
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="overflow:visible" role="img" aria-label="Graduated cylinder reading ${level} mL">${g}</svg>`; };
+})();
+/* Step 2 (Dec 25): the Unit 0 shared ruler, graduated cylinder and thermometer (A.U0 L.ruler, L.cyl, L.thermometer) draw the bank
+   versions at exactly the old marks: L.cylGeom and L.thermoGeom are unchanged, so magnifiers, readings and drop targets still line up. */
+(function(){ const A=window.AS, EQ=A&&A.LABEQ, L=A&&A.U0; if(!EQ||!L||L._eq||!L.ruler) return; L._eq=1;
+const f=v=>Math.round(v*1000)/1000;
+/* the bank bulb needs 11 px more below the lowest mark, so the scale moves up 5 px and the bulb ends 6 px below o.bot */
+L.thermoGeom=(o={})=>{ const min=o.min??-10, px=o.px||2.7, bot=o.bot||380, br=12, y0=bot-br-15; return {yAt:v=>y0-(v-min)*px, bulbY:bot-br}; };
+L.ruler=(x,y,o={})=>{ const cm=o.cm||15, px=o.px||36, mm=o.mm!==false, H=o.h||46;
+  const it=EQ.ruler({from:0,to:cm,pxu:px,sub:mm?10:2,labelEvery:1,midEvery:mm?.5:1,face:H-8});
+  return `<g transform="translate(${f(x-it.xAt(0))} ${f(y-2.2)})">${it.g}</g>`; };
+const cylBank=(o)=>{ const top=o.top, bot=o.bot, max=o.max, step=o.step||1, major=o.major||10, h=Math.max(120,bot-top+60);
+  const opt={level:"read",max,value:o.level||0,h,minor:step,major,mid:major/2,labelEvery:major,start:+(step*Math.max(1,Math.round(max/10/step))).toFixed(6),liquid:o.liq};
+  let it=EQ.cylinder(opt); const s=(bot-top)/(it.yAt(0)-it.yAt(max)); it=EQ.cylinder(Object.assign(opt,{tw:(o.cw||54)/s})); return {it,s}; };
+L.cyl=(x0,o)=>{ const cw=o.cw||54, {it,s}=cylBank(o), tx=x0+cw/2-it.read.x*s, ty=o.bot-it.yAt(0)*s;
+  let g=`<g transform="translate(${f(tx)} ${f(ty)}) scale(${f(s)})">${it.g}</g>`;
+  if(o.extra){ const Ly=L.cylGeom(o).y(o.level||0); g+=o.extra+`<rect x="${f(x0+1)}" y="${f(Ly+2)}" width="${f(cw-2)}" height="${f(Math.max(0,o.bot-Ly-2))}" fill="#b3daf3" opacity=".28"/>`; }
+  return g; };
+L.thermometer=(x,o={})=>{ const min=o.min??-10, max=o.max??110, px=o.px||2.7, bot=o.bot||380, val=o.val??20, G=L.thermoGeom(o);
+  const want=(max-min)*px, opt={level:o.bare?"scene":"read",min,max,value:val,tw:10,h:want+90};
+  let it=EQ.thermometer(opt); opt.h+=want-(it.yAt(min)-it.yAt(max)); it=EQ.thermometer(opt);
+  const tx=x-it.read.x, ty=G.yAt(min)-it.yAt(min), top=G.yAt(max)-14;
+  const card=o.bare?"":`<rect x="${x-19}" y="${f(top-6)}" width="70" height="${f(G.yAt(min)-top+40)}" rx="8" fill="#ffffff" stroke="#c8d3d8" stroke-width="1.5" opacity=".92"/>`;
+  return card+`<g transform="translate(${f(tx)} ${f(ty)})">${it.g}</g>`; };
 })();
 
 /* ==== DEC9 END ==== */
