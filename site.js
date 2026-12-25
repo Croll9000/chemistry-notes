@@ -2778,9 +2778,16 @@ L.DABuilder=function(host,opt={}){
    <div class="da-step"><h4><b>1</b>Relevant equivalences (not all of them are needed):</h4><div class="da-eqlist" id="da-eqs"></div></div>
    <div class="da-step"><h4><b>2</b>Set up the conversion factor(s): given unit on the bottom, desired unit on top.</h4><div id="da-ch"></div><div class="da-eq" id="da-eq"></div><div class="dd-pool" id="da-pool" style="margin-top:8px;justify-content:center"></div><div class="center" style="margin-top:8px"><button class="btn" type="button" id="da-chk">Check setup</button></div></div>
    <div class="da-step locked" id="da-s6"><h4><b>3</b>Multiply by the numbers on top, divide by the numbers on the bottom.</h4><div class="mth" id="da-math" style="font-size:19px"></div><div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><span class="cx-slot"><input class="cx-in" id="da-ans" style="width:200px" inputmode="decimal" autocomplete="off" aria-label="answer"><small id="da-ansu">answer</small></span><button class="btn sm" type="button" id="da-go" style="margin-left:6px">Check answer</button></div><p class="muted" style="margin:18px 0 0;font-size:13px">For scientific notation, type x10, a space, then the exponent: 2.5 x10 4 becomes 2.5 × 10⁴.</p></div></div>`;
-  let P0=null, dd=null, cards=[], CH=null;
+  let P0=null, dd=null, cards=[], CH=null; const H=A.HELP(g); /*p22*/
+  const fmtN0=n=>A.HELP.num(+n,6);
+  const plan=()=>{ let cur=P0.from==="day"?"day":P0.from; return P0.path.map(k=>{ const [x,y]=EQ[k]; const bot=x[1]===cur?x:y, top=bot===x?y:x; cur=top[1]; return {k,top,bot,side:bot===x?0:1}; }); };
+  const setupTxt=()=>plan().map((f,i)=>`factor ${i+1} has ${f.bot[1]} on the bottom and ${f.top[1]} on top`).join("; ")+".";
+  function fillSetup(){ if(CH){ CH.fill("g",plan().map(f=>[fmtN0(f.top[0]),f.top[1],fmtN0(f.bot[0]),f.bot[1]]),"w"); check(); return; }
+    const kd=el=>el&&el.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}));
+    plan().forEach((f,i)=>{ [[f.k+"_"+(1-f.side),"t"+i],[f.k+"_"+f.side,"b"+i]].forEach(([cid,sl])=>{ kd(g.root.querySelector(`.dd-card[data-cid="${cid}"]`)); kd(A.$(`#da-eq .da-slot[data-s="${sl}"]`)); }); }); check(); }
+  const setupHelp=()=>({setup:setupTxt,fill:fillSetup});
   function pickProb(){ if(opt.probs) return A.pick(opt.probs); const pool=PROBS.filter(p=> !opt.moles && (p[2].includes("mol")||p[0]==="mol"||p[1]==="mol")? false : lvl==="mix"? true : lvl==="one"? p[2].length===1&&p[0]!=="mol"&&p[1]!=="mol" : lvl==="two"? p[2].length===2&&!/mi|h|day|yd/.test(p[0]) : lvl==="life"? /mi|^h$|day|yd/.test(p[0]) : p[2].includes("mol")); return A.pick(pool); }
-  function next(){ g.fresh(); g.msg(""); const [from,to,path,dis,[lo,hi]]=pickProb();
+  function next(){ g.fresh(); g.msg(""); H.reset(); const [from,to,path,dis,[lo,hi]]=pickProb();
     let v= from==="particles"? +(lo*Math.pow(hi/lo,Math.random())).toPrecision(3) : +(lo+Math.random()*(hi-lo)).toPrecision(A.pick([2,3]));
     if(from==="day") v=A.rand(2,7); P0={from,to,path,dis,v,k:path.length}; const vTxt= from==="particles"? fmtN(v) : L.commas(String(v));
     const build=mode!=="easy", S0=(h,k,id)=>build&&A.chainSrc?A.chainSrc(h,k,id):h;
@@ -2797,7 +2804,7 @@ L.DABuilder=function(host,opt={}){
     const pool=A.$("#da-pool"); dd=A.DragDrop({root:g.root,pool,mode:"later",targets:A.$$("#da-eq .da-slot").map(el=>({el,id:el.dataset.s})),cards:A.shuffle(cards).map(c=>({id:c.id,html:c.html,label:`${c.n} ${c.u}`})),onChange:()=>{}});
     A.$$("#da-pool .dd-card").forEach(c=>c.classList.add("qcard"));
     A.$("#da-s6").classList.add("locked"); A.$("#da-math").innerHTML=""; A.$("#da-ans").value=""; A.$("#da-ans").classList.remove("ok","no"); A.$("#da-ansu").textContent=`answer (${A.subUnit?A.subUnit(to):to})`; A.$("#da-chk").disabled=false; }
-  function check(){ if(CH){ const r=CH.check(); if(!r.ok){ g.lose(); CH.mark(false,r.bad||[]); g.msg(r.msg,"bad"); return; } CH.mark(true); CH.lock(); A.$("#da-chk").disabled=true; g.msg("✔ The setup is correct. Watch the units cancel, then calculate (Step 3).","good");
+  function check(){ if(CH){ const r=CH.check(); if(!r.ok){ if(/^(Drag|Type a)/.test(r.msg)){ g.msg(r.msg,"warn"); return; } g.lose(); CH.mark(false,r.bad||[]); H.miss("setup",r.msg,setupHelp()); return; } CH.mark(true); CH.lock(); A.$("#da-chk").disabled=true; g.msg("✔ The setup is correct. Watch the units cancel, then calculate (Step 3).","good");
       P0.ans=r.ans; try{ P0.fac=[r.factors.map(f=>f.t.n),r.factors.map(f=>f.b.n)]; }catch(e){ P0.fac=null; } const pw=t=>/×|<sup>|e/.test(t)? `(${t})` : t; const gT=P0.from==="particles"?fmtN(P0.v):L.commas(String(P0.v)); const tops=r.factors.map(f=>fmtN(f.t.n)), bots=r.factors.map(f=>fmtN(f.b.n));
       A.$("#da-math").innerHTML=`${pw(gT)} × ${tops.map(n=>`(${n})`).join(" × ")} ÷ ${bots.length>1? "("+bots.map(n=>pw(n)).join(" × ")+")" : pw(bots[0])} = ?`; A.$("#da-s6").classList.remove("locked"); return; }
     const pl=dd.placement(), at={}; Object.entries(pl).forEach(([cid,s])=>{ if(s) at[s]=cards.find(c=>c.id===cid); });
@@ -2813,19 +2820,21 @@ L.DABuilder=function(host,opt={}){
       if(b.u!==cur){ bad= t.u===cur? `Conversion factor ${i+1} is upside down. The unit you are canceling (${cur}) must be on the bottom.` : `The bottom of conversion factor ${i+1} must have the unit you need to cancel: ${cur}.`; break; }
       cur=t.u; }
     if(!bad&&cur!==P0.to) bad=`After canceling, you are left with ${cur}, but you want ${P0.to}. ${P0.k>1?"Go through the base unit: the first factor converts to the base unit, the second converts to the desired unit.":""}`;
-    if(bad){ g.lose(); g.msg(bad,"bad"); dd.mark(()=>false); return; }
+    if(bad){ g.lose(); H.miss("setup",bad,setupHelp()); dd.mark(()=>false); return; }
     dd.mark(()=>true); A.$("#da-chk").disabled=true; g.msg("✔ The setup is correct. Watch the units cancel, then calculate (Step 3).","good");
     /* step 5: strike the canceled units */
     const gi=A.$("#da-given i"); gi&&gi.classList.add("xu");
     for(let i=0;i<P0.k;i++){ const bi=A.$(`#da-eq .da-slot[data-s="b${i}"] i`); bi&&setTimeout(()=>bi.classList.add("xu"),200+i*350); if(i<P0.k-1){ const ti=A.$(`#da-eq .da-slot[data-s="t${i}"] i`); ti&&setTimeout(()=>ti.classList.add("xu"),380+i*350); } }
     const tops=[...Array(P0.k).keys()].map(i=>at["t"+i].n), bots=[...Array(P0.k).keys()].map(i=>at["b"+i].n);
-    P0.ans=P0.v*tops.reduce((a,b)=>a*b,1)/bots.reduce((a,b)=>a*b,1);
+    P0.ans=P0.v*tops.reduce((a,b)=>a*b,1)/bots.reduce((a,b)=>a*b,1); P0.fac=[tops,bots];
     const pw=t=>t.includes("×")||t.includes("<sup>")? `(${t})` : t; const gT=P0.from==="particles"?fmtN(P0.v):L.commas(String(P0.v)); A.$("#da-math").innerHTML=`${pw(gT)} × ${tops.map(n=>`(${fmtN(n)})`).join(" × ")} ÷ ${bots.length>1? "("+bots.map(n=>pw(fmtN(n))).join(" × ")+")" : pw(fmtN(bots[0]))} = ?`;
     A.$("#da-s6").classList.remove("locked"); }
-  function go(){ if(P0.ans==null||A.$("#da-s6").classList.contains("locked")){ g.msg("Check your setup first. Then calculate the answer.","warn"); return; } const v=L.num(A.$("#da-ans").value); const r=isNaN(v)? false : A.lenient(A.$("#da-ans").value,P0.ans,{sf:P0.from==="day"?3:Math.max(2,L.sigCount(String(P0.v))||3)}); if(typeof r==="string"){ g.lose(); g.msg(r,"warn"); return; } const ok=r===true; const i=A.$("#da-ans"); i.classList.toggle("ok",ok); i.classList.toggle("no",!ok);
-    if(ok){ g.win(); A.$$("#da-eq .blank, #da-ch .blank").forEach(b=>b.innerHTML=nice(P0.ans)); g.msg(`✔ ${P0.from==="particles"?fmtN(P0.v):L.commas(String(P0.v))} ${P0.from} = ${nice(P0.ans)} ${P0.to}. Check: the answer has the desired unit.`,"good"); g.later(next,4200); }
-    else { g.lose(); g.msg(isNaN(v)? "Type a number." : Math.abs(v*P0.ans)>0&&Math.abs(Math.log10(Math.abs(v/P0.ans)))>1.5? "That’s off by a power of 10. Use parentheses around numbers in scientific notation, and divide by everything on the bottom." : "Recheck the multiplication and division.","bad"); } }
-  A.$("#da-chk").addEventListener("click",check); A.$("#da-go").addEventListener("click",go); A.$("#da-ans").addEventListener("keydown",e=>{ if(e.key==="Enter") go(); });
+  function go(){ if(P0.ans==null||A.$("#da-s6").classList.contains("locked")){ g.msg("Check your setup first. Then calculate the answer.","warn"); return; } const v=L.num(A.$("#da-ans").value); const r=isNaN(v)? false : A.lenient(A.$("#da-ans").value,P0.ans,{sf:P0.from==="day"?3:Math.max(2,L.sigCount(String(P0.v))||3),early:(A.CALC&&A.CALC.earlyChain&&P0.fac)?A.CALC.earlyChain(P0.v,P0.fac[0],P0.fac[1]):undefined}); if(typeof r==="string"){ g.lose(); g.msg(r,"warn"); return; } const ok=r===true; const i=A.$("#da-ans"); i.classList.toggle("ok",ok); i.classList.toggle("no",!ok);
+    if(ok){ H.win(); A.$$("#da-eq .blank, #da-ch .blank").forEach(b=>b.innerHTML=nice(P0.ans)); g.msg(`✔ ${P0.from==="particles"?fmtN(P0.v):L.commas(String(P0.v))} ${P0.from} = ${nice(P0.ans)} ${P0.to}. Check: the answer has the desired unit.`,"good"); H.done(); if(!H.helped) g.later(next,4200); }
+    else { if(isNaN(v)){ i.classList.remove("no"); g.msg("Type your answer in the box first.","warn"); return; } g.lose(); H.miss("ans",Math.abs(v*P0.ans)>0&&Math.abs(Math.log10(Math.abs(v/P0.ans)))>1.5? "That’s off by a power of 10. Use parentheses around numbers in scientific notation, and divide by everything on the bottom." : "Recheck the multiplication and division.",{setup:()=>P0.fac?`${fmtN0(P0.v)} × ${P0.fac[0].map(fmtN0).join(" × ")} ÷ ${P0.fac[1].length>1?"("+P0.fac[1].map(fmtN0).join(" × ")+")":fmtN0(P0.fac[1][0])}`:"",fill:()=>{ A.$("#da-ans").value=A.HELP.ans(P0.ans,P0.from==="day"?3:Math.max(2,L.sigCount(String(P0.v))||3)); go(); }}); } }
+  A.$("#da-chk").addEventListener("click",check); A.$("#da-go").addEventListener("click",go);
+  A.HELP.enter(g.stage,"#da-ch .ty-n, #da-ch .ty-u",()=>{ if(!A.$("#da-chk").disabled) check(); }); A.HELP.clearRed(g.stage);
+  host._dab={P:()=>P0,help:()=>H,plan:()=>plan(),fillSetup:()=>fillSetup()}; A.$("#da-ans").addEventListener("keydown",e=>{ if(e.key==="Enter") go(); });
   next();
 };
 L.WhichFactor=function(host,opt={}){
@@ -7955,7 +7964,7 @@ S.qIcon=(u,sz=34)=>{ const k=ucl(u), v=`<svg viewBox="0 0 40 40" width="${sz}" h
   return v+`</svg>`; };
 S.Converter=function(host,o){ let done=0, mode="drag";
   const g=A.Game(host,{how:o.how||"Read the problem. Drag a card into each box (or tap a card, then tap a box). Each conversion factor uses the two sides of one equivalence: put the unit you want to cancel on the bottom.",scoreText:()=>`Solved: ${done}`});
-  let P0=null, dd=null, cards=[], eqs=[], lvl=o.levels?o.levels[0][0]:null;
+  let P0=null, dd=null, cards=[], eqs=[], lvl=o.levels?o.levels[0][0]:null; const H=A.HELP(g); /*p22*/
   if(o.levels) g.seg(o.levelLabel||"Problems",o.levels,lvl,v=>{ lvl=v; next(); });
   if(o.typed!==false) g.seg("Mode",[["drag","Easy"],["med","Medium"],["hard","Hard"]],mode,v=>{ mode=v; next(); });
   g.button("New problem",()=>next(),"ghost");
@@ -7974,7 +7983,7 @@ S.Converter=function(host,o){ let done=0, mode="drag";
   /* the equivalences, with any molar mass the student calculated in place of the table value */
   const curEqs=()=>eqs.map(e=>{ if(!e.id.startsWith("mm-")||!P0.need.includes(e.a[3])) return e; const v=P0.mmv[e.a[3]]; return v==null? Object.assign({},e,{hide:true}) : Object.assign({},e,{b:[v,S.num(v,v>=100?5:4).replace(/,/g,""),"g",e.b[3]]}); });
   function chips(){ $("eqs").innerHTML=curEqs().map(e=>`<span class="e">${S.q(e.a[1],e.a[2],e.a[3])} = ${e.hide?`<b class="s6-qm">?</b>&thinsp;${S.u("g",e.b[3])}`:S.q(e.b[1],e.b[2],e.b[3])}</span>`).join(""); }
-  function next(){ g.fresh(); g.msg(""); P0=o.make(lvl); P0.k=P0.path.length; P0.mmv={}; P0.need=needMM();
+  function next(){ g.fresh(); g.msg(""); H.reset(); P0=o.make(lvl); P0.k=P0.path.length; P0.mmv={}; P0.need=needMM();
     $("q").innerHTML=P0.text; roadmap(); $("flair").innerHTML="";
     eqs=A.shuffle([...P0.path,...(P0.extra||[])]).filter((e,i,a)=>a.findIndex(x=>x.id===e.id)===i);
     chips(); mmStep();
@@ -7986,13 +7995,22 @@ S.Converter=function(host,o){ let done=0, mode="drag";
     $("mm").innerHTML=P0.need.map(sp=>{ const els=S.order(sp); return `<div class="s6-mmcalc" data-sp="${sp}"><div class="s6-mmh">Molar mass of ${S.f(sp)}</div><table class="nt calc-t"><tr><th>Element</th><th>Atoms</th><th></th><th>Atomic mass</th><th></th><th>Mass (g)</th></tr>${els.map(e=>`<tr data-e="${e}"><td><b>${e}</b></td><td><input class="inp id-bx" data-k="n" style="width:52px" inputmode="numeric" aria-label="number of ${e} atoms"></td><td class="op">×</td><td><input class="inp id-bx" data-k="m" style="width:76px" inputmode="decimal" aria-label="atomic mass of ${e}"></td><td class="op">=</td>${mode==="hard"?`<td><input class="inp id-bx" data-k="p" style="width:80px" inputmode="decimal" aria-label="mass of ${e}"></td>`:`<td class="s6-prod" data-k="p">—</td>`}</tr>`).join("")}<tr class="calc-tot"><td colspan="5" style="text-align:right"><b>Total</b> (add the last column), g/mol</td><td><input class="inp id-bx" data-k="sum" style="width:86px" inputmode="decimal" aria-label="molar mass of ${sp}"></td></tr></table><div class="center"><button class="btn sm" type="button" data-r="mmgo">Check molar mass</button></div></div>`; }).join("");
     A.$$(".s6-mmcalc",$("mm")).forEach(c=>{ const upd=()=>A.$$("tr[data-e]",c).forEach(tr=>{ const n=A.parseTyped(tr.querySelector('[data-k="n"]').value), m=A.parseTyped(tr.querySelector('[data-k="m"]').value); const pc=tr.querySelector('[data-k="p"]'); if(pc.tagName!=="INPUT") pc.textContent= n&&m? (+(n.v*m.v).toFixed(2)).toString() : "—"; });
       A.$$("input",c).forEach(i=>i.addEventListener("input",upd)); c.querySelector('[data-r="mmgo"]').addEventListener("click",()=>checkMM(c)); }); }
+  const mmHelp=c=>{ const sp=c.dataset.sp, p=S.parse(sp); return {setup:`${S.order(sp).map(e=>`${p[e]} × ${S.am(e).toFixed(2)}`).join(" + ")} (atoms × atomic mass for each element, then add)`, fill:()=>fillMM1(c)}; };
+  const fillMM1=c=>{ const p=S.parse(c.dataset.sp); let tot=0; A.$$("tr[data-e]",c).forEach(tr=>{ const e=tr.dataset.e, m=S.am(e); tr.querySelector('[data-k="n"]').value=p[e]; tr.querySelector('[data-k="m"]').value=m; const pi=tr.querySelector('input[data-k="p"]'); if(pi) pi.value=+(p[e]*m).toFixed(2); tot+=p[e]*m; }); c.querySelector('[data-k="sum"]').value=+tot.toFixed(2); checkMM(c); };
+  /* the setup in order: each factor's [top, bottom] equivalence side */
+  const plan=()=>{ const out=[]; let cur=key(P0.given[1],P0.given[2]); const ce=curEqs().map(e=>e.hide? Object.assign({},e,{b:[S.mm(e.b[3]),"","g",e.b[3]]}) : e); P0.path.forEach(e0=>{ const e=ce.find(x=>x.id===e0.id); const side=key(e.a[2],e.a[3])===cur?0:1; const top=side?e.a:e.b, bot=side?e.b:e.a; out.push([top,bot]); cur=key(top[2],top[3]); }); return out; };
+  const setupTxt=()=>plan().map(([tp,bt],i)=>`factor ${i+1} has ${S.u(bt[2],bt[3])} on the bottom and ${S.u(tp[2],tp[3])} on top`).join("; ")+".";
+  function fillSetup(){ if(CH){ CH.fill("g",plan().map(([tp,bt])=>[A.HELP.num(tp[0],6),tp[2]+" "+tp[3],A.HELP.num(bt[0],6),bt[2]+" "+bt[3]]),"w"); check(); return; }
+    const kd=el=>el&&el.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}));
+    host._conv.auto().forEach(([cid,sl])=>{ kd(g.root.querySelector(`.dd-card[data-cid="${cid}"]`)); kd($("eq").querySelector(`.da-slot[data-s="${sl}"]`)); }); check(); }
+  const setupHelp=()=>({setup:setupTxt,fill:fillSetup});
   function checkMM(c){ const sp=c.dataset.sp, p=S.parse(sp); let tot=0;
     for(const tr of A.$$("tr[data-e]",c)){ const e=tr.dataset.e, n=A.parseTyped(tr.querySelector('[data-k="n"]').value), m=A.parseTyped(tr.querySelector('[data-k="m"]').value), am=S.am(e);
       const MK=(k,ok)=>A.markBox(tr.querySelector(`[data-k="${k}"]`),ok);
-      if(!MK("n",!!n&&n.v===p[e])){ g.lose(); g.msg(`Count the ${e} atoms in ${S.f(sp)}.${/\(/.test(sp)?" A subscript after parentheses multiplies every atom inside them.":""}`,"bad"); return; }
-      if(!MK("m",!!m&&(Math.abs(m.v-am)<=.006||m.v===Math.round(am)))){ g.lose(); g.msg(`Look up ${e} on the periodic table: its atomic mass is ${am.toFixed(2)} (or ${Math.round(am)} rounded to a whole number).`,"bad"); return; }
-      const pi=tr.querySelector('input[data-k="p"]'); if(pi){ const r=S.chk(pi.value,n.v*m.v,{tol:.002,minSf:1}); if(!MK("p",r===true)){ g.lose(); g.msg(typeof r==="string"?`${e} row: ${r}`:`${e} row: multiply ${n.v} × ${m.v}.`,"bad"); return; } tot+=A.parseTyped(pi.value).v; } else tot+=n.v*m.v; }
-    A.$$("input",c)[0].dispatchEvent(new Event("input")); const sm=A.parseTyped(c.querySelector('[data-k="sum"]').value); if(!A.markBox(c.querySelector('[data-k="sum"]'),!!sm&&(Math.abs(sm.v-tot)<=.02+tot*1e-4||sm.v===Math.round(tot)))){ g.lose(); g.msg("Add up the last column to get the molar mass.","bad"); return; }
+      if(!MK("n",!!n&&n.v===p[e])){ g.lose(); H.miss("mm"+sp,`Count the ${e} atoms in ${S.f(sp)}.${/\(/.test(sp)?" A subscript after parentheses multiplies every atom inside them.":""}`,mmHelp(c)); return; }
+      if(!MK("m",!!m&&(Math.abs(m.v-am)<=.006||m.v===Math.round(am)))){ g.lose(); H.miss("mm"+sp,`Look up ${e} on the periodic table: its atomic mass is ${am.toFixed(2)} (or ${Math.round(am)} rounded to a whole number).`,mmHelp(c)); return; }
+      const pi=tr.querySelector('input[data-k="p"]'); if(pi){ const r=S.chk(pi.value,n.v*m.v,{tol:.002,minSf:1}); if(!MK("p",r===true)){ g.lose(); H.miss("mm"+sp,typeof r==="string"?`${e} row: ${r}`:`${e} row: multiply ${n.v} × ${m.v}.`,mmHelp(c)); return; } tot+=A.parseTyped(pi.value).v; } else tot+=n.v*m.v; }
+    A.$$("input",c)[0].dispatchEvent(new Event("input")); const sm=A.parseTyped(c.querySelector('[data-k="sum"]').value); if(!A.markBox(c.querySelector('[data-k="sum"]'),!!sm&&(Math.abs(sm.v-tot)<=.02+tot*1e-4||sm.v===Math.round(tot)))){ g.lose(); H.miss("mm"+sp,"Add up the last column to get the molar mass.",mmHelp(c)); return; }
     P0.mmv[sp]=+sm.v; c.classList.add("ok"); A.$$("input,button",c).forEach(x=>x.disabled=true); c.querySelector(".s6-mmh").innerHTML=`✔ Molar mass of ${S.f(sp)} = ${S.num(sm.v,sm.v>=100?5:4).replace(/,/g,"")} g/mol`;
     chips(); if(P0.need.every(x=>P0.mmv[x]!=null)){ $("s2").classList.remove("locked"); g.msg("✔ Molar mass done. Now set up the conversion factors (Step 2).","good"); buildSetup(); } else g.msg(`✔ ${S.f(sp)} done. Now the next molar mass.`,"good"); }
   /* step 2: the setup, either drag-and-drop cards or typed boxes */
@@ -8031,7 +8049,7 @@ S.Converter=function(host,o){ let done=0, mode="drag";
     for(let i=0;i<P0.k;i++) if(!at["t"+i]||!at["b"+i]) return "Fill every box first: each conversion factor needs a top and a bottom.";
     return at; }
   function check(){ if($("s2").classList.contains("locked")){ g.msg("Finish the molar mass (Step 1b) first.","warn"); return; }
-    if(CH){ const r=CH.check(); if(!r.ok){ g.lose(); CH.mark(false,r.bad||[]); g.msg(r.msg,"bad"); return; } CH.mark(true); CH.lock(); $("chk").disabled=true; g.msg("✔ The setup is correct. Watch the units cancel, then calculate (Step 3).","good");
+    if(CH){ const r=CH.check(); if(!r.ok){ if(/^(Drag|Type a)/.test(r.msg)){ g.msg(r.msg,"warn"); return; } g.lose(); CH.mark(false,r.bad||[]); H.miss("setup",r.msg,setupHelp()); return; } CH.mark(true); CH.lock(); $("chk").disabled=true; g.msg("✔ The setup is correct. Watch the units cancel, then calculate (Step 3).","good");
       P0.ans=r.ans; try{ P0.fac=[r.factors.map(f=>f.t.n),r.factors.map(f=>f.b.n)]; }catch(e){ P0.fac=null; } const pw=t=>/×|sup/.test(t)? `(${t})` : t; const tops=r.factors.map(f=>f.t), bots=r.factors.map(f=>f.b);
       $("math").innerHTML=mode==="hard"?"":`${pw(P0.gTxt)} × ${tops.map(c=>pw(c.nh)).join(" × ")} ÷ ${bots.length>1? "("+bots.map(c=>pw(c.nh)).join(" × ")+")" : pw(bots[0].nh)} = ?`;
       $("s3").classList.remove("locked"); return; }
@@ -8050,7 +8068,7 @@ S.Converter=function(host,o){ let done=0, mode="drag";
       if(o.order&&o.order(i,t,b,P0)){ bad=o.order(i,t,b,P0); break; }
       cur=key(t.u,t.sp); }
     if(!bad&&cur!==key(P0.want[0],P0.want[1])){ const [cu,cs]=cur.split("|"); bad=`After canceling, you are left with ${cu}${cs?" of "+cs:""}, but you want ${P0.want[0]}${P0.want[1]?" of "+P0.want[1]:""}.${P0.k>1?" Go through moles: convert to moles first.":""}`; }
-    if(bad){ g.lose(); g.msg(bad,"bad"); dd&&dd.mark(()=>false); A.$$(".da-slot.ty",$("eq")).forEach(x=>x.classList.add("bad")); return; }
+    if(bad){ g.lose(); H.miss("setup",bad,setupHelp()); dd&&dd.mark(()=>false); A.$$(".da-slot.ty",$("eq")).forEach(x=>x.classList.add("bad")); return; }
     A.$$(".da-slot.ty",$("eq")).forEach(x=>{ x.classList.remove("bad"); x.classList.add("good"); A.$$("input",x).forEach(i=>i.disabled=true); });
     dd&&dd.mark(()=>true); $("chk").disabled=true; g.msg("✔ The setup is correct. Watch the units cancel, then calculate (Step 3).","good");
     A.$$("i, .s6-sp",$("given")).forEach(x=>x.classList.add("xu"));
@@ -8079,11 +8097,12 @@ S.Converter=function(host,o){ let done=0, mode="drag";
     return ""; }
   function go(){ if(P0.ans==null||$("s3").classList.contains("locked")){ g.msg("Check your setup first. Then calculate the answer.","warn"); return; } const raw=$("ans").value, r=A.lenient(raw,P0.ans,{sf:P0.sf||3,early:(A.CALC&&A.CALC.earlyChain&&P0.fac)?A.CALC.earlyChain(P0.given[0],P0.fac[0],P0.fac[1]):undefined}); if(typeof r==="string"){ g.lose(); g.msg(r,"warn"); return; }
     const ok=r===true, i=$("ans"); i.classList.toggle("ok",ok); i.classList.toggle("no",!ok);
-    if(ok){ done++; g.win(); g.paint(); A.$$(".da-want .blank",g.stage).forEach(b=>b.innerHTML=S.num(P0.ans,P0.sf||3)); g.msg(`✔ ${S.q(P0.gTxt,P0.given[1],P0.given[2])} = ${S.q(S.num(P0.ans,P0.sf||3),P0.want[0],P0.want[1])}. ${P0.after||"The answer has the desired unit."}`,"good"); flair(); const rl=realLife(); if(rl) $("flair").insertAdjacentHTML("beforeend",`<div class="s6-real"><b>In real life:</b> ${rl}</div>`); }
-    else { const v=A.parseTyped(raw); g.lose(); g.msg(!v? "Type a number." : Math.abs(Math.log10(Math.abs(v.v/P0.ans)))>1.5? "That’s off by a power of 10. Put parentheses around numbers in scientific notation, and divide by everything on the bottom." : "Recheck the multiplication and division.","bad"); } }
+    if(ok){ if(H.win()) done++; g.paint(); A.$$(".da-want .blank",g.stage).forEach(b=>b.innerHTML=S.num(P0.ans,P0.sf||3)); g.msg(`✔ ${S.q(P0.gTxt,P0.given[1],P0.given[2])} = ${S.q(S.num(P0.ans,P0.sf||3),P0.want[0],P0.want[1])}. ${P0.after||"The answer has the desired unit."}`,"good"); flair(); const rl=realLife(); if(rl) $("flair").insertAdjacentHTML("beforeend",`<div class="s6-real"><b>In real life:</b> ${rl}</div>`); H.done(); }
+    else { const v=A.parseTyped(raw); if(!v){ i.classList.remove("no"); g.msg("Type your answer in the box first.","warn"); return; } g.lose(); H.miss("ans",Math.abs(Math.log10(Math.abs(v.v/P0.ans)))>1.5? "That’s off by a power of 10. Put parentheses around numbers in scientific notation, and divide by everything on the bottom." : "Recheck the multiplication and division.",{setup:()=>P0.fac?`${A.HELP.num(P0.given[0])} × ${P0.fac[0].map(n=>A.HELP.num(n)).join(" × ")} ÷ ${P0.fac[1].length>1?"("+P0.fac[1].map(n=>A.HELP.num(n)).join(" × ")+")":A.HELP.num(P0.fac[1][0])}`:"",fill:()=>{ $("ans").value=A.HELP.ans(P0.ans,P0.sf||3); go(); }}); } }
   $("chk").addEventListener("click",check); $("go").addEventListener("click",go); $("ans").addEventListener("keydown",e=>{ if(e.key==="Enter") go(); });
-  host._conv={P:()=>P0,mode:m=>{ mode=m; buildSetup(); },
-    fillMM:(rounded)=>{ A.$$(".s6-mmcalc",$("mm")).forEach(c=>{ const p=S.parse(c.dataset.sp); let t=0; A.$$("tr[data-e]",c).forEach(tr=>{ const e=tr.dataset.e, m=rounded?Math.round(S.am(e)):S.am(e); tr.querySelector('[data-k="n"]').value=p[e]; tr.querySelector('[data-k="m"]').value=m; t+=p[e]*m; }); c.querySelector('[data-k="sum"]').value=+t.toFixed(2); checkMM(c); }); },
+  A.HELP.enter($("s2"),".ty-n,.ty-u",()=>{ if(!$("chk").disabled) check(); }); A.HELP.enter($("mm"),"input",el=>{ const c=el.closest(".s6-mmcalc"); c&&!c.classList.contains("ok")&&checkMM(c); }); A.HELP.clearRed(g.stage);
+  host._conv={P:()=>P0,help:()=>H,plan:()=>plan(),fillSetup:()=>fillSetup(),mode:m=>{ mode=m; buildSetup(); },
+    fillMM:(rounded)=>{ A.$$(".s6-mmcalc",$("mm")).forEach(c=>{ const p=S.parse(c.dataset.sp); let t=0; A.$$("tr[data-e]",c).forEach(tr=>{ const e=tr.dataset.e, m=rounded?Math.round(S.am(e)):S.am(e); tr.querySelector('[data-k="n"]').value=p[e]; tr.querySelector('[data-k="m"]').value=m; const pi=tr.querySelector('input[data-k="p"]'); if(pi) pi.value=+(p[e]*m).toFixed(2); t+=p[e]*m; }); c.querySelector('[data-k="sum"]').value=+t.toFixed(2); checkMM(c); }); },
     auto:()=>{ /* test hook: the right card for each slot */ const ids=[], used={}; let cur=key(P0.given[1],P0.given[2]); const ce=curEqs(); P0.path.forEach((e0,i)=>{ const e=ce.find(x=>x.id===e0.id); const side=key(e.a[2],e.a[3])===cur?0:1; const top=side?e.a:e.b, bot=side?e.b:e.a; [[top,"t"+i],[bot,"b"+i]].forEach(([sd,sl])=>{ const kk=sd[0]+"|"+sd[2]+"|"+sd[3]; used[kk]=(used[kk]||0)+1; const c=cards.filter(c=>c.k===kk)[used[kk]-1]||cards.find(c=>c.k===kk); ids.push([c.id,sl]); }); cur=key(top[2],top[3]); }); return ids; },
     typed:()=>{ /* test hook: the right typed values for each slot */ const out=[]; let cur=key(P0.given[1],P0.given[2]); const ce=curEqs(); P0.path.forEach((e0,i)=>{ const e=ce.find(x=>x.id===e0.id); const side=key(e.a[2],e.a[3])===cur?0:1; const top=side?e.a:e.b, bot=side?e.b:e.a; out.push(["t"+i,top[0],top[2]+" "+top[3]],["b"+i,bot[0],bot[2]+" "+bot[3]]); cur=key(top[2],top[3]); }); return out; }};
   next(); };
@@ -8643,20 +8662,20 @@ S.LIMRX=[
  {r:["Na","Cl2"],p:["NaCl"],c:[2,1,2],m:[4.6,10.0],q:0,story:(a,b)=>`Sodium is a soft, reactive metal and chlorine is a toxic gas, yet together they make table salt. A chemist reacts ${a} g of sodium with ${b} g of chlorine gas.`}];
 /* rounded whole-number atomic masses are accepted too */
 const mmOK=(f,v)=>S.mmIs(v,f);
-S.LimitingGame=function(host,o={}){ let done=0, cur=null, mode=o.mode||"lim", st=null, hard=false, CH=[];
+S.LimitingGame=function(host,o={}){ let done=0, cur=null, mode=o.mode||"lim", st=null, hard=false, CH=[]; /*p22*/
   const g=A.Game(host,{how:"Read the problem. Step 1: for each reactant, build the conversion: grams → moles (molar mass) → moles of product (mole ratio). The table fills in as you finish each one. Step 2: the reactant that makes less product runs out first: it is the limiting reagent.",scoreText:()=>`Solved: ${done}`});
   if(!o.mode) g.seg("Find",[["lim","Limiting reagent"],["yield","Theoretical & percent yield"]],mode,v=>{ mode=v; next(); });
   g.seg("Setup",[["easy","Easy"],["hard","Hard"]],"easy",v=>{ hard=v==="hard"; next(); });
   g.button("New problem",()=>next(),"ghost");
   g.stage.innerHTML=`<div class="qp"><small>Problem</small><div class="qp-t txt" data-r="q" style="font-size:18px!important"></div></div><div data-r="t" style="margin-top:10px;display:flex;flex-direction:column;gap:12px"></div>`;
-  const $=r=>g.stage.querySelector(`[data-r="${r}"]`);
+  const $=r=>g.stage.querySelector(`[data-r="${r}"]`); const H=A.HELP(g);
   const all=c=>c.r.concat(c.p);
   function calc(c){ const P=c.p[c.q], cP=c.c[c.r.length+c.q]; const mol=c.mm.map((m,i)=>m/S.mm(c.r[i])), pr=mol.map((m,i)=>m*cP/c.c[i]); const lim=pr[0]<=pr[1]?0:1; return {P,cP,mol,pr,lim,theo:pr[lim]*S.mm(P)}; }
   const inp=(k,w=70,lab="")=>`<input class="lr-in" data-k="${k}" data-sup="1" inputmode="decimal" autocomplete="off" style="width:${w}px" aria-label="${lab||k}">`;
   const cfI=(top,bot)=>`<span class="cf"><span class="pr pl">(</span><span class="fr"><span>${top}</span><span>${bot}</span></span><span class="pr pR">)</span></span>`;
   const val=k=>{ const el=g.stage.querySelector(`[data-k="${k}"]`); const n=el&&A.parseTyped(el.value); return n?n.v:null; };
   const mark=(k,ok)=>{ const el=g.stage.querySelector(`[data-k="${k}"]`); if(!el) return ok; el.classList.toggle("ok",ok); el.classList.toggle("no",!ok&&el.value.trim()!==""); return ok; };
-  function next(){ g.fresh(); g.msg(""); let c0; do{ c0=pick(S.LIMRX); } while(c0===cur); cur=c0; const c=cur; { let t=0; do{ c.mm=c.m.map(x=>+(x*S.rnd(.85,1.15,3)).toFixed(1)); const q=calc(c).pr; if(Math.max(...q)/Math.min(...q)>=1.12) break; }while(++t<300); } const X=calc(c); st={row:0,done:[false,false],lim:null,theo:null};
+  function next(){ g.fresh(); g.msg(""); H.reset(); let c0; do{ c0=pick(S.LIMRX); } while(c0===cur); cur=c0; const c=cur; { let t=0; do{ c.mm=c.m.map(x=>+(x*S.rnd(.85,1.15,3)).toFixed(1)); const q=calc(c).pr; if(Math.max(...q)/Math.min(...q)>=1.12) break; }while(++t<300); } const X=calc(c); st={row:0,done:[false,false],lim:null,theo:null};
     c.actual=+(X.theo*S.rnd(.62,.94,2)).toPrecision(3);
     const S0=(h,k,id)=>hard?A.chainSrc(h,k,id):h; g.root.classList.toggle("ch-on",hard);
     $("q").innerHTML=`${c.story(S0(c.mm[0].toFixed(1),"start","r0"),S0(c.mm[1].toFixed(1),"start","r1"))}<div class="s6-eq">${S.eqHTML(c,hard?{wrapP:(h,k)=>A.chainSrc(h,"end","p"+k)}:{})}</div>${hard?`<p class="muted lr-tip" style="text-align:center;margin:0 0 6px">Drag the product you want straight from the equation (outlined in blue) into each setup.</p>`:""}<b>${mode==="yield"?`The reaction actually produces ${S.num(c.actual)} g of ${S.f(X.P)}. What are the theoretical yield and the percent yield of ${S.f(X.P)}?`:`Which reactant is the limiting reagent? How many moles of ${S.f(X.P)} can form?`}</b>`;
@@ -8667,6 +8686,7 @@ S.LimitingGame=function(host,o={}){ let done=0, cur=null, mode=o.mode||"lim", st
       ${mode==="yield"?`<div class="lr-row" data-row="3"><div class="lr-h">Step 3: Theoretical yield: convert the moles of ${S.f(P)} from the limiting reagent to grams.</div><div class="mth lr-eq"><span data-r="lmol">?</span> ${S.u("mol",P)} × ${cfI(`${inp("mp",80,"molar mass of "+P)} ${S.u("g",P)}`,`1 ${S.u("mol",P)}`)} = ${inp("th",96,"theoretical yield")} ${S.u("g",P)}</div></div>
       <div class="lr-row" data-row="4"><div class="lr-h">Step 4: Percent yield</div><div class="mth lr-eq">% yield = ${cfI(`${inp("ac",80,"actual yield")} g <small>actual</small>`,`${inp("tt",80,"theoretical yield")} g <small>theoretical</small>`)} × 100 = ${inp("py",80,"percent yield")} %</div><div data-r="meter"></div></div>`:""}`;
     A.$$(".lr-in",$("t")).forEach(i=>i.addEventListener("input",live));
+    A.$$(".lr-row",$("t")).forEach(r=>{ if(!r.querySelector(".lr-in")) return; const k=+r.dataset.row, b=A.h("button",{type:"button",class:"btn sm","data-rchk":k},"Check"); b.addEventListener("click",()=>rowCheck(k)); const w=A.h("div",{class:"center lr-chk"}); w.appendChild(b); const an=r.querySelector("[data-ans]"); if(an) an.appendChild(w); else r.querySelector(".lr-eq").insertAdjacentElement("afterend",w); });
     CH=[]; st.hw=[null,null]; st.prod=null;
     if(hard){ const rx=Object.fromEntries(all(c).map((f,k)=>[f,c.c[k]])), ends=Object.fromEntries(c.p.map((f,k)=>["p"+k,{u:"mol",sp:f,k}]));
       [0,1].forEach(i=>{ CH[i]=A.Chain(g.stage.querySelector(`[data-ch="${i}"]`),S.chainOpts(null,{root:g.root,subs:all(c),rxn:rx,say:(m,cl)=>g.msg(m,cl),
@@ -8679,29 +8699,54 @@ S.LimitingGame=function(host,o={}){ let done=0, cur=null, mode=o.mode||"lim", st
     bars(); lock(); }
   function lock(){ const open=[true,st.done[0],st.done[0]&&st.done[1],st.lim!==null,st.theo!==null];
     A.$$(".lr-row",$("t")).forEach(r=>{ const k=+r.dataset.row; r.classList.toggle("lr-lock",!open[k]); A.$$("input,button",r).forEach(x=>{ if(!x.classList.contains("ok")) x.disabled=!open[k]; }); }); }
-  function chainCheck(i){ const r=CH[i].check(); if(!r.ok){ g.lose(); CH[i].mark(false,r.bad||[]); g.msg(r.msg,"bad"); return; }
+  /* what each typed box should hold, from the student's own earlier numbers */
+  const PRB=()=>calc(cur);
+  function boxInfo(k){ const c=cur, X=PRB(), i=+k.slice(-1), R0=c.r[i], P=X.P, M=val("mm"+i);
+    const mmSet=f=>{ const p=S.parse(f); return S.order(f).map(e=>`${p[e]} × ${S.am(e).toFixed(2)}`).join(" + "); };
+    if(/^mm\d$/.test(k)) return {exact:()=>mmOK(R0,val(k)),hint:`Find the molar mass of ${S.f(R0)}: add the atomic masses from the periodic table.`,setup:mmSet(R0),put:S.mm(R0).toFixed(2)};
+    if(/^ct\d$/.test(k)) return {exact:()=>val(k)===X.cP,hint:`The top of the mole ratio is the coefficient of ${S.f(P)} in the balanced equation.`,setup:`${X.cP} ${S.u("mol",P)} on top, ${c.c[i]} ${S.u("mol",R0)} on the bottom`,put:X.cP};
+    if(/^cb\d$/.test(k)) return {exact:()=>val(k)===c.c[i],hint:`The bottom of the mole ratio is the coefficient of ${S.f(R0)} in the balanced equation.`,setup:`${X.cP} ${S.u("mol",P)} on top, ${c.c[i]} ${S.u("mol",R0)} on the bottom`,put:c.c[i]};
+    if(/^x\d$/.test(k)){ const want=hard? st.hw[i] : (M? c.mm[i]/M*X.cP/c.c[i] : null); return {want,hint:"Multiply by the numbers on top and divide by the numbers on the bottom.",setup:hard?"":`${c.mm[i].toFixed(1)} × 1 ÷ ${A.HELP.num(M)} × ${X.cP} ÷ ${c.c[i]}`}; }
+    if(k==="mp") return {exact:()=>mmOK(P,val(k)),hint:`Find the molar mass of ${S.f(P)}: add the atomic masses from the periodic table.`,setup:mmSet(P),put:S.mm(P).toFixed(2)};
+    if(k==="th") return {want:st.lim!=null&&val("mp")? st.pr[st.lim]*val("mp") : null,hint:"Multiply the moles of product from the limiting reagent by the molar mass.",setup:st.lim!=null?`${A.HELP.num(st.pr[st.lim])} × ${A.HELP.num(val("mp"))}`:""};
+    if(k==="ac") return {exact:()=>val(k)!==null&&Math.abs(val(k)-c.actual)<1e-6,hint:"The actual yield is the mass the problem says was really collected.",setup:`${S.num(c.actual)} g`,put:S.num(c.actual).replace(/,/g,"")};
+    if(k==="tt") return {want:st.thWant,hint:"The theoretical yield is your answer to Step 3.",setup:st.theo!=null?`${A.HELP.num(st.theo)} g`:""};
+    if(k==="py") return {want:val("tt")?c.actual/val("tt")*100:null,tol:.02,hint:"Divide the actual yield by the theoretical yield, then multiply by 100.",setup:val("tt")?`${S.num(c.actual)} ÷ ${A.HELP.num(val("tt"))} × 100`:""};
+    return null; }
+  /* Check (or Enter) on a row: the first empty box is a reminder; the first wrong box is a miss */
+  function rowCheck(k){ live(); const r=g.stage.querySelector(`.lr-row[data-row="${k}"]`); if(!r||r.classList.contains("lr-lock")) return;
+    const ins=A.$$(".lr-in",r).filter(x=>!x.closest("[hidden]"));
+    for(const el of ins){ if(el.classList.contains("ok")) continue; const key=el.dataset.k, b=boxInfo(key); if(!b) continue;
+      if(!el.value.trim()){ g.msg(`Fill in the ${el.getAttribute("aria-label")||"next"} box next.`,"warn"); el.focus(); return; }
+      if(b.want!=null){ const res=S.chk(el.value,b.want,b.tol?{tol:b.tol}:undefined); if(typeof res==="string"){ g.msg(res,"warn"); return; } }
+      g.lose(); el.classList.add("no");
+      H.miss(key,b.hint,{setup:b.setup,fill:()=>{ el.value= b.put!=null? b.put : A.HELP.ans(b.want,3); el.classList.remove("no"); live(); }}); return; } }
+  function chainCheck(i){ const r=CH[i].check(); if(!r.ok){ if(/^(Drag|Type a)/.test(r.msg)){ g.msg(r.msg,"warn"); return; } g.lose(); CH[i].mark(false,r.bad||[]);
+      const c=cur, R0=c.r[i], pk=st.prod!=null?st.prod:(c.q||0), P=c.p[pk], cP=c.c[c.r.length+pk];
+      H.miss("ch"+i,r.msg,{setup:`<span class="mth">${S.q(c.mm[i].toFixed(1),"g",R0)} × ${cfI(`1 ${S.u("mol",R0)}`,`${S.mm(R0).toFixed(2)} ${S.u("g",R0)}`)} × ${cfI(`${cP} ${S.u("mol",P)}`,`${c.c[i]} ${S.u("mol",R0)}`)}</span> (molar mass first, then the mole ratio)`,
+        fill:()=>{ CH[i].fill("r"+i,[["1","mol "+R0,S.mm(R0).toFixed(2),"g "+R0],[String(cP),"mol "+P,String(c.c[i]),"mol "+R0]],"p"+pk); chainCheck(i); }}); return; }
     const k=cur.p.indexOf(r.end.sp); if(st.prod===null){ st.prod=k; if(mode==="lim") cur.q=k; }
-    CH[i].mark(true); CH[i].lock(); st.hw[i]=r.ans; const b=g.stage.querySelector(`[data-chk="${i}"]`); b.disabled=true; b.hidden=true;
+    CH[i].mark(true); CH[i].lock(); st.hw[i]=r.ans; try{ st.hwE=st.hwE||[]; st.hwE[i]=(A.CALC&&A.CALC.earlyChain)?A.CALC.earlyChain(r.start.n,r.factors.map(f=>f.t.n),r.factors.map(f=>f.b.n)):undefined; }catch(e){} const b=g.stage.querySelector(`[data-chk="${i}"]`); b.disabled=true; b.hidden=true;
     const an=g.stage.querySelector(`[data-ans="${i}"]`); an.hidden=false; an.querySelector(`[data-pu="${i}"]`).innerHTML=S.u("mol",cur.p[st.prod]);
     g.msg("✔ The setup is correct. Now calculate: multiply by the numbers on top, divide by the numbers on the bottom.","good"); lock(); setTimeout(()=>{ const x=g.stage.querySelector(`[data-k="x${i}"]`); x&&x.focus(); },0); }
   /* one rounding rule for every box in a problem (S.chk): each box is compared with the value made from the student's own earlier numbers */
   const judge=(k,want,o2)=>{ const el=g.stage.querySelector(`[data-k="${k}"]`); if(!el||!el.value.trim()) { mark(k,false); return false; } const r=S.chk(el.value,want,o2); const ok=r===true; mark(k,ok); if(typeof r==="string"&&el===document.activeElement) g.msg(r,"warn"); return ok; };
   /* live checking: each box turns green when right; a finished row fills the table and its bar */
   function live(){ const c=cur, X=calc(c);
-    if(hard) for(let i=0;i<2;i++){ if(st.done[i]||st.hw[i]==null) continue; if(judge("x"+i,st.hw[i])){ const x=val("x"+i); st.done[i]=true; st.pr=st.pr||[]; st.pr[i]=x; g.stage.querySelector(`[data-cell="${i}"]`).innerHTML=`<b>${S.num(x,3)} mol</b>`; g.msg(`✔ ${c.mm[i].toFixed(1)} g of ${S.f(c.r[i])} could make ${S.num(x,3)} mol of ${S.f(calc(c).P)}.${i===0?" Now the other reactant.":" Compare the two amounts."}`,"good"); bars(); } }
+    if(hard) for(let i=0;i<2;i++){ if(st.done[i]||st.hw[i]==null) continue; if(judge("x"+i,st.hw[i],{early:st.hwE&&st.hwE[i]})){ const x=val("x"+i); st.done[i]=true; st.pr=st.pr||[]; st.pr[i]=x; g.stage.querySelector(`[data-cell="${i}"]`).innerHTML=`<b>${S.num(x,3)} mol</b>`; g.msg(`✔ ${c.mm[i].toFixed(1)} g of ${S.f(c.r[i])} could make ${S.num(x,3)} mol of ${S.f(calc(c).P)}.${i===0?" Now the other reactant.":" Compare the two amounts."}`,"good"); bars(); } }
     for(let i=0;i<2;i++){ if(hard||st.done[i]) continue; const M=val("mm"+i), okM=mark("mm"+i,mmOK(c.r[i],M)), okT=mark("ct"+i,val("ct"+i)===X.cP), okB=mark("cb"+i,val("cb"+i)===c.c[i]);
-      if(okM&&okT&&okB){ const want=c.mm[i]/M*X.cP/c.c[i], x=val("x"+i), ok=judge("x"+i,want);
+      if(okM&&okT&&okB){ const want=c.mm[i]/M*X.cP/c.c[i], x=val("x"+i), ok=judge("x"+i,want,{early:(A.CALC&&A.CALC.earlyChain)?A.CALC.earlyChain(c.mm[i],[1,X.cP],[M,c.c[i]]):undefined});
         if(ok){ st.done[i]=true; st.pr=st.pr||[]; st.pr[i]=x; g.stage.querySelector(`[data-cell="${i}"]`).innerHTML=`<b>${S.num(x,3)} mol</b>`; g.msg(`✔ ${c.mm[i].toFixed(1)} g of ${S.f(c.r[i])} could make ${S.num(x,3)} mol of ${S.f(X.P)}.${i===0?" Now the other reactant.":" Compare the two amounts."}`,"good"); bars(); } } }
     if(mode==="yield"&&st.theo===null&&st.lim!==null){ const okM=mark("mp",mmOK(X.P,val("mp"))); if(okM){ const want=st.pr[st.lim]*val("mp"), th=val("th"); st.thWant=want; if(judge("th",want)){ st.theo=th; g.msg(`✔ The theoretical yield is ${S.num(th,3)} g of ${S.f(X.P)}: the most that can form.`,"good"); } } }
     if(mode==="yield"&&st.theo!==null&&!st.fin){ const okA=mark("ac",val("ac")!==null&&Math.abs(val("ac")-c.actual)<1e-6), okT=judge("tt",st.thWant);
-      if(okA&&okT){ const want=c.actual/val("tt")*100, py=val("py"); if(judge("py",want,{tol:.02})){ st.fin=true; done++; g.win(); g.paint(); meter(want); g.msg(`✔ Percent yield = ${want.toFixed(1)}%. Only ${S.num(c.actual)} g of the possible ${S.num(st.theo,3)} g was collected.`,"good"); } } }
+      if(okA&&okT){ const want=c.actual/val("tt")*100, py=val("py"); if(judge("py",want,{tol:.02})){ st.fin=true; if(H.win()) done++; g.paint(); meter(want); g.msg(`✔ Percent yield = ${want.toFixed(1)}%. Only ${S.num(c.actual)} g of the possible ${S.num(st.theo,3)} g was collected.`,"good"); H.done(); } } }
     lock(); }
   function pickLim(i,b){ const c=cur, X=calc(c); if(st.lim!==null) return; const ok=i===X.lim;
     if(!ok){ b.classList.add("wrong"); g.lose(); g.msg("Look at the table: the limiting reagent is the reactant that makes the smaller amount of product.","bad"); return; }
     st.lim=i; b.classList.add("right"); A.$$('[data-r="lim"] button',$("t")).forEach(x=>x.disabled=true); bars();
     g.stage.querySelector(`[data-tr="${i}"]`).classList.add("lr-limrow");
     g.msg(`✔ ${S.f(c.r[i])} runs out first: it is the limiting reagent. ${S.f(c.r[1-i])} is the excess reagent. Only ${S.num(st.pr[i],3)} mol of ${S.f(X.P)} can form.${mode==="yield"?" Now find the theoretical yield.":""}`,"good");
-    if(mode==="yield"){ g.stage.querySelector('[data-r="lmol"]').innerHTML=S.num(st.pr[i],3); } else { done++; g.win(); g.paint(); } lock(); }
+    if(mode==="yield"){ g.stage.querySelector('[data-r="lmol"]').innerHTML=S.num(st.pr[i],3); } else { if(H.win()) done++; g.paint(); H.done(); } lock(); }
   /* two bars: how much product each reactant could make; the shorter one limits the reaction */
   function bars(){ const c=cur, X=calc(c), W=560, pr=(st.pr||[]); const max=Math.max(...X.pr)*1.08; let s=`<svg viewBox="0 0 ${W} 130" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="Moles of product each reactant could make"><rect width="${W}" height="130" fill="#fff"/>`;
     c.r.forEach((f,i)=>{ const y=18+i*52, have=st.done[i], w=have? (W-280)*pr[i]/max : 0, lim=st.lim===i;
@@ -8710,7 +8755,8 @@ S.LimitingGame=function(host,o={}){ let done=0, cur=null, mode=o.mode||"lim", st
     s+=T(W/2,124,st.done[0]&&st.done[1]?"The shorter bar runs out first: that reactant limits how much product forms.":"Each bar fills in when you finish that conversion.",{fs:12.5,c:"#5f6b72"});
     $("bars")&&(g.stage.querySelector('[data-r="bars"]').innerHTML=s+`</svg>`); }
   function meter(p){ const W=520; g.stage.querySelector('[data-r="meter"]').innerHTML=`<svg viewBox="0 0 ${W} 70" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="Percent yield ${p.toFixed(1)} percent"><rect width="${W}" height="70" fill="#fff"/><rect x="10" y="10" width="${W-20}" height="30" rx="6" fill="#f3f6f7" stroke="#9fc4d6"/><rect class="s6-grow" x="10" y="10" width="${((W-20)*Math.min(100,p)/100).toFixed(1)}" height="30" rx="6" fill="#00B050"/>${T(W/2,31,`${p.toFixed(1)}% of the theoretical yield was collected`,{fs:13,w:800})}${T(10,58,"0%",{a:"start",fs:11,c:"#5f6b72"})}${T(W-10,58,"100% (theoretical yield)",{a:"end",fs:11,c:"#5f6b72"})}</svg>`; }
-  host._lr={cur:()=>cur,calc:()=>calc(cur),st:()=>st};
+  A.HELP.enter(g.stage,".lr-in",el=>{ const r=el.closest(".lr-row"); r&&rowCheck(+r.dataset.row); }); A.HELP.enter(g.stage,"[data-ch] .ty-n,[data-ch] .ty-u",el=>{ const i=+el.closest("[data-ch]").dataset.ch; const b=g.stage.querySelector(`[data-chk="${i}"]`); b&&!b.disabled&&chainCheck(i); }); A.HELP.clearRed(g.stage);
+  host._lr={cur:()=>cur,calc:()=>calc(cur),st:()=>st,help:()=>H,rowCheck:k=>rowCheck(k),box:k=>boxInfo(k),chainCheck:i=>chainCheck(i)};
   next(); };
 })();
 
@@ -34011,6 +34057,46 @@ TB.pctEmpDef=()=>({ hostKey:"_pe", newLabel:"New compound",
   finish:P=>`✔ The empirical formula is ${S.f(P.f)}.` });
 const OLD=S.PctEmpGame; S.PctEmpGame=function(host){ return TB.game(host,TB.pctEmpDef()); }; S.PctEmpGame._old=OLD; }
 
+})();
+
+/* Dec 25: A.HELP, the shared "stuck" rules for the step games that are not on A.SOLVE or A.TABLE
+   (mole converter, dimensional analysis builder, limiting reactant / percent yield; wired by patch p22_stephelp.py).
+   The same rules as those two engines:
+   - an empty box is a reminder, not a miss;
+   - a miss shows a hint; after 2 misses on the same step the hint also shows that step's setup;
+   - after 3 misses a Show me button (in the game's top button row) fills that step in, and the problem earns no streak credit;
+   - Enter in a box does the same as that step's Check button; a red box clears when the student types in it. */
+(function(){ const A=window.AS; if(!A) return;
+A.HELP=function(g){ let miss={}, helped=false, btns={};
+  const msgEl=()=>g.root&&g.root.querySelector(".g-msg");
+  const H={
+    reset(){ miss={}; helped=false; Object.values(btns).forEach(b=>b.remove()); btns={}; },
+    /* o: {setup: html or ()=>html, fill: ()=>void, cls} */
+    miss(id,msg,o={}){ const n=miss[id]=(miss[id]||0)+1; let m=msg;
+      if(n>=2&&o.setup){ const su=typeof o.setup==="function"? o.setup() : o.setup; if(su) m+=` <span class="hp-su"><b>Setup:</b> ${su}${/[.!?)>]\s*$/.test(su)?"":"."}</span>`; }
+      if(n>=3&&o.fill) m+=" Or press <b>Show me</b>.";
+      g.msg(m,o.cls||"bad");
+      if(n>=3&&o.fill&&!btns[id]){ const b=A.h("button",{type:"button",class:"btn ghost","data-help-show":id},"Show me");
+        b.addEventListener("click",()=>{ helped=true; b.remove(); delete btns[id]; o.fill(); });
+        g.btns.insertBefore(b,g.btns.firstChild); btns[id]=b; }
+      return n; },
+    ok(id){ if(btns[id]){ btns[id].remove(); delete btns[id]; } },
+    count:id=>miss[id]||0,
+    get helped(){ return helped; },
+    /* call instead of g.win(): true when the problem counts */
+    win(){ if(helped) return false; g.win(); return true; },
+    /* call after the final ✔ message */
+    done(){ if(!helped) return; const el=msgEl(); if(el&&!/on your own/.test(el.textContent)) el.insertAdjacentHTML("beforeend"," Try a new problem on your own to count it toward your streak."); }
+  };
+  return H; };
+/* Enter in a box matching sel runs fn(box) */
+A.HELP.enter=(root,sel,fn)=>root.addEventListener("keydown",e=>{ const t=e.target; if(e.key==="Enter"&&t&&t.matches&&t.matches(sel)){ e.preventDefault(); fn(t); } });
+/* a red box clears the moment the student types in it */
+A.HELP.clearRed=root=>root.addEventListener("input",e=>{ const t=e.target; if(!t||!t.classList) return; t.classList.remove("no","bad"); const s=t.closest&&t.closest(".da-slot.bad"); s&&s.classList.remove("bad"); });
+/* a number for a box: plain text the number reader takes (1.05e24 for big or small numbers) */
+A.HELP.num=(x,sf=4)=>{ if(x==null||!isFinite(x)) return ""; const a=Math.abs(x); if(a!==0&&(a>=1e5||a<1e-3)){ const [m,e]=x.toExponential(sf-1).split("e"); return `${+m}e${+e}`; } return String(+x.toPrecision(sf)); };
+/* an answer to sf sig figs, trailing zeros kept (2.50, 1.20e3) so the sig-fig prompt is satisfied */
+A.HELP.ans=(x,sf=3)=>{ if(x==null||!isFinite(x)) return ""; const t=x.toPrecision(sf); if(/e/.test(t)){ const [m,e]=t.split("e"); return `${m}e${+e}`; } return t; };
 })();
 
 /* ==== DEC9 END ==== */
