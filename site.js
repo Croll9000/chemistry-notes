@@ -14632,7 +14632,7 @@ const AVO=[
  {t:(v1,n1,n2)=>`A balloon holds <v k="n1">${n1} mol</v> of helium and has a volume of <v k="V1">${v1} L</v>. More helium is added at constant temperature and pressure until the balloon holds <v k="n2">${n2} mol</v>. What is the new volume of the balloon?`,unk:"V2",g:()=>{ const n1=A.pick([0.150,0.200,0.250,0.300]), f=A.pick([1.5,2,2.4]); return {n1,n2:+(n1*f).toFixed(3),V1:A.pick([3.60,4.80,6.10,7.35])}; }},
  {t:(v1,n1,v2)=>`A ${A.pick(["tank","syringe","cylinder with a movable piston"])} holds <v k="V1">${v1} L</v> of nitrogen gas, which is <v k="n1">${n1} mol</v>. Some of the gas is released at constant temperature and pressure until the volume is <v k="V2">${v2} L</v>. How many moles of gas remain?`,unk:"n2",g:()=>{ const V1=A.pick([2.40,3.00,4.50,6.00]), n1=A.pick([0.100,0.125,0.200,0.250]); return {V1,n1,V2:+(V1*A.pick([.4,.5,.6,.75])).toFixed(2)}; }},
  {t:(v1,n1,v2)=>`A hospital fills a breathing bag with <v k="n1">${n1} mol</v> of oxygen gas, and the bag has a volume of <v k="V1">${v1} L</v>. A second bag at the same temperature and pressure has a volume of <v k="V2">${v2} L</v>. How many moles of oxygen gas are in the second bag?`,unk:"n2",g:()=>{ const n1=A.pick([0.500,0.750,1.20]), V1=+(n1*24.5).toFixed(1); return {n1,V1,V2:A.pick([18.0,30.0,45.5,61.2])}; }}];
-G.AvogadroGame=function(host){ let mode="easy", Pb=null, dd=null, ds=null, ok1=false, ok2=false, okS=false;
+G.AVO=AVO; G.AvogadroGame=function(host){ let mode="easy", Pb=null, dd=null, ds=null, ok1=false, ok2=false, okS=false;
   const g=A.Game(host,{how:"Solve each problem with Avogadro’s law, using the steps from the notes. Easy: drag the values from the problem into the table; the substitution is done for you. Medium: also drag each value from your table into its place in the equation. Hard: type every value and unit, in the table and in the equation."});
   g.seg("Level",[["easy","Easy"],["med","Medium"],["hard","Hard"]],mode,v=>{ mode=v; next(); });
   g.button("New problem",()=>next(),"ghost");
@@ -33305,9 +33305,11 @@ const S0=A.SOLVE={GAMES:{}};
 const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const UN={"°C":["°c","c","deg c","degc","degrees c","degrees celsius","celsius","oc","º c","ºc"],"K":["k","kelvin","kelvins"],"L":["l","liter","liters","litre","litres"],"mL":["ml","milliliter","milliliters","millilitre","cm3","cm³"],
   "atm":["atm","atmosphere","atmospheres","atms"],"kPa":["kpa","kilopascal","kilopascals"],"mmHg":["mmhg","mm hg","torr"],"mol":["mol","mole","moles","mols"],"g":["g","gram","grams"],"kg":["kg"],
-  "J":["j","joule","joules"],"kJ":["kj","kilojoule","kilojoules"],"J/g·°C":["j/g°c","j/g·°c","j/(g·°c)","j/g*°c","j/gc","j/g c","j/g°c"],"M":["m","molar","mol/l"],"g/mol":["g/mol"]};
-S0.normU=u=>{ const s=String(u||"").replace(/[⁰-⁹]/g,"").trim().toLowerCase().replace(/\s+/g," "); if(!s) return ""; for(const [k,a] of Object.entries(UN)) if(k.toLowerCase()===s||a.includes(s)) return k; return s; };
+  "J":["j","joule","joules"],"kJ":["kj","kilojoule","kilojoules"],"J/g·K":["j/g·k","j/gk","j/g k","j/g*k","j/g.k","j/g-k","j/(g·k)","j/(g*k)","j/g/k","j/g•k","j/g°c","j/g·°c","j/(g·°c)","j/g*°c","j/gc","j/g c","j/g·c","j/g*c","j/g°k","j/g·°k","j/g.°c","j/g-°c","j/(g°c)"],"J/g":["j/g","j/gram","joules per gram","j per g"],"M":["molar","mol/l"],"m":["molal","mol/kg"],"°C/m":["°c/m","c/m","degc/m","°c/molal"],"g/mol":["g/mol"]};
+S0.normU=u=>{ const r0=String(u||"").replace(/[⁰-⁹]/g,"").trim(); if(r0==="M"||r0==="m") return r0;  /* M (molarity) is not m (molality) */
+  const s=r0.toLowerCase().replace(/\s+/g," "); if(!s) return ""; for(const [k,a] of Object.entries(UN)) if(k.toLowerCase()===s||a.includes(s)) return k; return s; };
 S0.nice=v=>{ const a=Math.abs(v); return a>=1000? String(+v.toPrecision(4)) : a>=100? String(+v.toFixed(1)) : a>=10? String(+v.toFixed(2)) : String(+v.toPrecision(3)); };
+S0.show=v=>(+S0.nice(v)).toLocaleString("en-US",{maximumSignificantDigits:6});  /* 35,700 with its comma, as in the problem */
 S0.q=q=>q? `${(+q[0]).toLocaleString("en-US")} ${q[1]}` : "";
 const num=t=>{ const p=A.parseTyped(String(t==null?"":t)); return p? p.v : NaN; };
 const near=(a,b,rel,abs=0)=>isFinite(a)&&Math.abs(a-b)<=Math.max(abs,Math.abs(b)*rel)+1e-12;
@@ -33318,25 +33320,28 @@ S0.game=function(host,def){
   g.seg("Level",LV,level,v=>{ level=v; if(howEl&&typeof def.how==="function") howEl.innerHTML=def.how(level); next(); });
   const segs=(def.segs||[]).map(sg=>Object.assign({},sg)); segs.forEach(sg=>g.seg(sg.label,sg.choices,sg.value,v=>{ sg.value=v; next(); }));
   g.button("New problem",()=>next(),"ghost");
-  const STEPS=[{id:"giv",type:"givens",title:def.givTitle||"Write down the given information"}].concat(typeof def.steps==="function"?def.steps():def.steps);
+  const GIV={id:"giv",type:"givens",title:def.givTitle||"Write down the given information"}, DS=(typeof def.steps==="function"?def.steps():def.steps).slice();
+  const STEPS=def.givAt? DS.slice(0,def.givAt).concat([GIV],DS.slice(def.givAt)) : [GIV].concat(DS);  /* def.givAt: steps that come before the givens table (heat: pick the equation first) */
   let S=null, dd=null;
   const $=sel=>g.stage.querySelector(sel), stepEl=id=>$(`.sv-step[data-id="${id}"]`);
   const idx=id=>STEPS.findIndex(s=>s.id===id);
   function next(){ g.fresh(); g.msg(""); const opts={}; segs.forEach(sg=>opts[sg.key||sg.label]=sg.value);
     const Pb=def.make(level,opts); S={Pb,level,vals:{},pick:{},conv:{},subs:{},done:{},miss:{},helped:false}; host._sv={S:()=>S,def,show:id=>showMe(id),check:id=>check(id)}; host[def.hostKey||"_ig"]={P:()=>Pb};
+    S.gtxt={}; String(Pb.text).replace(/<v k="(\w+)">(.*?)<\/v>/g,(m0,k,t)=>{ S.gtxt[k]=t.replace(/<(?!\/?su[bp])[^>]+>/g,"").trim(); return m0; });  /* how each value reads in the problem (50.0 mL keeps its zero) */
     const ctx=def.ctx? def.ctx(Pb) : "";  /* question wording lives in the problem makers (c9w_context.js wraps them), so no extra line by default */
     const text=Pb.text.replace(/<v k="(\w+)">(.*?)<\/v>/g,(_,k,t)=>`<span class="t7-val" data-k="${k}">${t}</span>`);
     g.stage.innerHTML=(ctx?`<p class="sv-ctx">${ctx}</p>`:"")+`<div class="t7-prob">${text}</div>`+STEPS.map((s,i)=>`<div class="da-step sv-step${i?" locked":""}" data-id="${s.id}"><h4>Step ${i+1}: ${typeof s.title==="function"?s.title(S):s.title}</h4><div class="sv-body"></div></div>`).join("");
-    render("giv"); }
+    render(STEPS[0].id); }
   /* ---------- drawing one step ---------- */
   const ctrl=(id,label)=>`<div class="controls sv-ctl" style="justify-content:flex-end"><button class="btn sm" type="button" data-sv-check="${id}">${label||`Check Step ${idx(id)+1}`}</button></div>`;
   function render(id){ const s=STEPS[idx(id)], el=stepEl(id), body=el.querySelector(".sv-body"); const keep={}; A.$$("input[data-sv]",body).forEach(i=>keep[i.dataset.sv]=i.value);
-    el.classList.remove("locked"); const T=TYPES[s.type]; body.innerHTML=T.html(s,S,level)+(T.noCheck?"":ctrl(id,s.checkLabel));
+    el.classList.remove("locked"); const T=TYPES[s.type]; body.innerHTML=T.html(s,S,level)+(T.noCheck||(s.type==="convert"&&!TYPES.convert.list(s,S).length)?"":ctrl(id,s.checkLabel));
     A.$$("input[data-sv]",body).forEach(i=>{ if(keep[i.dataset.sv]!=null) i.value=keep[i.dataset.sv];
       i.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); check(id); } });
       i.addEventListener("input",()=>{ i.classList.remove("no","bad"); reopen(id); }); });
     A.$$("[data-sv-check]",body).forEach(b=>b.addEventListener("click",()=>check(b.dataset.svCheck)));
     T.wire&&T.wire(s,S,body,{reopen:()=>reopen(id),check:()=>check(id),g});
+    if(s.type==="choose"&&s.auto&&s.auto(S,level)) setTimeout(()=>{ if(!S.done[id]){ S._try=String(s.right(S)); check(id); } },0);  /* chosen for the student (easy level) */
     if(s.type==="convert"&&!TYPES.convert.list(s,S).length) setTimeout(()=>{ if(!S.done[id]&&!stepEl(id).classList.contains("locked")) check(id); },0);  /* nothing to convert: the step passes by itself */
     A.fitMath&&A.fitMath(g.stage); }
   /* a change to a solved step: it and every later step must be checked again */
@@ -33358,21 +33363,21 @@ S0.game=function(host,def){
   /* ---------- step types ---------- */
   const TYPES={
     givens:{
-      html(s,S,lv){ const rows=typeof def.table.rows==="function"?def.table.rows():def.table.rows, cols=def.table.cols, keyOf=(r,c)=>r.k+(c?c[0]:"");
+      html(s,S,lv){ const rows=typeof def.table.rows==="function"?def.table.rows(S):def.table.rows, cols=def.table.cols, keyOf=(r,c)=>r.k+(c?c[0]:"");
         const slot=k=>lv==="hard"? `<span class="g8-ty" data-s="${k}"><input class="ty-n" data-sv="n-${k}" placeholder="number" autocomplete="off" aria-label="${k} number"><input class="ty-u" data-sv="u-${k}" placeholder="unit" autocomplete="off" aria-label="${k} unit"></span>` : `<span class="da-slot g8-slot" data-s="${k}"></span>`;
         const head=cols?`<tr><th></th>${cols.map(c=>`<th>${c[1]}</th>`).join("")}</tr>`:"";
         return `<p class="muted g8-tip">${lv==="hard"?"Type each value and its unit. Type ? for the unknown. Leave a box empty if the problem does not give that value.":"Drag each highlighted value from the problem into the table. Then drag the highlighted unknown into its box. Leave a box empty if the problem does not give that value."}</p>
-          <table class="g8-giv">${head}${rows.map(r=>`<tr><th>${r.name}</th>${(cols||[null]).map(c=>`<td><span class="mth">${r.sym(c&&c[0])}</span> = ${slot(keyOf(r,c))}</td>`).join("")}</tr>`).join("")}</table>
+          <table class="g8-giv">${head}${rows.map(r=>`<tr><th>${r.name}</th>${(cols||[null]).map(c=>`<td>${r.sym?`<span class="mth">${r.sym(c&&c[0])}</span> = `:""}${r.fixed?`<b>${r.fixed}</b>`:slot(keyOf(r,c))}</td>`).join("")}</tr>`).join("")}</table>
           ${lv!=="hard"?`<div class="dd-pool" data-r="pool"></div>`:`<p class="muted g8-tip">Units: ${def.unitList||"atm, kPa, L, mL, mol, g, K, °C"} (type <b>deg</b> to get °).</p>`}`; },
       wire(s,S,body,ctl){ if(S.level==="hard"){ dd=null; return; }
         const Pb=S.Pb, used=new Set(), ov=def.cards?def.cards(Pb):{}, keys=A.$$("[data-s]",body).map(e=>e.dataset.s);
-        const cards=Object.entries(Pb.g).filter(([k])=>keys.includes(k)).map(([k,q])=>({id:k,html:ov[k]||S0.q(q)})).concat([{id:"unk",html:"?"}]);
-        const srcs=A.$$(".t7-prob .t7-val",g.stage).map(el=>{ const k=el.dataset.k; if(!k||used.has(k)||ov[k]||!(k==="unk"||keys.includes(k))) return null; used.add(k); return {id:k,el,html:k==="unk"?"?":S0.q(Pb.g[k])}; }).filter(Boolean);
+        const cards=Object.entries(Pb.g).filter(([k])=>keys.includes(k)).map(([k,q])=>({id:k,html:ov[k]||S0.q(q)})).concat(Array.from({length:def.nUnk?def.nUnk(S):1},(_,i)=>({id:i?"unk"+i:"unk",html:"?"})));
+        const srcs=A.$$(".t7-prob .t7-val",g.stage).map(el=>{ const k=el.dataset.k; if(!k||used.has(k)||ov[k]||!(k==="unk"||keys.includes(k)||/^x\d/.test(k))) return null; used.add(k); return {id:k,el,html:k==="unk"?"?":el.innerHTML}; }  /* the card reads exactly as the problem does (50.0 mL keeps its zero) */).filter(Boolean);
         dd=A.TextDrag({root:g.root,pool:body.querySelector('[data-r="pool"]'),targets:A.$$(".g8-slot",body).map(el=>({el,id:el.dataset.s})),sources:srcs,extras:cards.filter(c=>!used.has(c.id)),onChange:()=>{ ctl.reopen(); A.$$(".g8-slot",body).forEach(x=>x.classList.remove("bad")); }}); },
-      read(k,S,body){ if(S.level!=="hard"){ const pl=dd.placement(); const id=Object.keys(pl).find(i=>pl[i]===k); return id? (id==="unk"?"?":id) : null; }
+      read(k,S,body){ if(S.level!=="hard"){ const pl=dd.placement(); const id=Object.keys(pl).find(i=>pl[i]===k); return id? (/^unk/.test(id)?"?":id) : null; }
         const n=(body.querySelector(`[data-sv="n-${k}"]`).value||"").trim(), u=(body.querySelector(`[data-sv="u-${k}"]`).value||"").trim(); if(n==="?") return "?"; if(!n) return null; return {v:num(n),u:S0.normU(u)}; },
       check(s,S,body){ const Pb=S.Pb; let bad=null; S.kT={};
-        A.$$("[data-s]",body).forEach(el=>{ const k=el.dataset.s, r=TYPES.givens.read(k,S,body), want=Pb.unk===k? "?" : Pb.g[k]||null; let ok;
+        A.$$("[data-s]",body).forEach(el=>{ const k=el.dataset.s, r=TYPES.givens.read(k,S,body), want=def.want? def.want(k,S) : Pb.unk===k? "?" : Pb.g[k]||null; let ok;
           if(want==="?") ok=r==="?"; else if(!want) ok=r==null; else if(S.level!=="hard") ok=r===k;
           else { const asK=want[1]==="°C"&&r&&r!=="?"&&r.u==="K"&&[want[0]+273,want[0]+273.15].some(w=>Math.abs(r.v-w)<=.2); if(asK) S.kT[k]=r.v;
             ok=asK||(r&&r!=="?"&&near(r.v,want[0],6e-4,k[0]==="T"?.2:1e-9)&&r.u===S0.normU(want[1])); }
@@ -33381,11 +33386,12 @@ S0.game=function(host,def){
           if(!ok&&!bad) bad= want==="?"? `${def.label(k)} is the unknown. ${S.level==="hard"?"Type ? in its box.":"Drag the words in the question that name it into this box."}` : !want? `The problem does not give ${def.label(k)}. Leave that box empty.` : S.level==="hard"&&r&&r!=="?"&&near(r.v,want[0],1e-6)? `Check the unit of ${def.label(k)}.` : `Check ${def.label(k)}.`; });
         if(bad) return {ok:false,msg:bad}; if(dd) dd.mark(()=>true);
         S.vals={}; Object.entries(Pb.g).forEach(([k,q])=>{ if(Array.isArray(q)) S.vals[k]=S.kT[k]!=null?[S.kT[k],"K"]:q.slice(); }); return {ok:true,msg:def.givDone?def.givDone(S):"✔ The table is right."}; },
-      fill(s,S,body){ if(S.level==="hard"){ A.$$("[data-s]",body).forEach(el=>{ const k=el.dataset.s, w=S.Pb.unk===k?"?":S.Pb.g[k]; body.querySelector(`[data-sv="n-${k}"]`).value= w==="?"?"?":w?w[0]:""; body.querySelector(`[data-sv="u-${k}"]`).value= w&&w!=="?"?w[1]:""; }); return; }
-        const pl=dd.placement(), ov=def.cards?def.cards(S.Pb):{}; A.$$("[data-s]",body).forEach(el=>{ const k=el.dataset.s, id=S.Pb.unk===k?"unk":S.Pb.g[k]?k:null; if(!id||pl[id]===k) return;
-          const src=(!ov[id]&&g.root.querySelector(`.t7-val[data-k="${id}"]`))||[...g.root.querySelectorAll(".tx-extra")].find(x=>x.innerHTML.trim()===(id==="unk"?"?":(ov[id]||S0.q(S.Pb.g[id])).trim())); if(src){ const ent=()=>new KeyboardEvent("keydown",{key:"Enter",bubbles:true}); src.dispatchEvent(ent()); el.dispatchEvent(ent()); } }); } },
+      fill(s,S,body){ if(S.level==="hard"){ A.$$("[data-s]",body).forEach(el=>{ const k=el.dataset.s, w=def.want? def.want(k,S) : S.Pb.unk===k?"?":S.Pb.g[k]; body.querySelector(`[data-sv="n-${k}"]`).value= w==="?"?"?":w?w[0]:""; body.querySelector(`[data-sv="u-${k}"]`).value= w&&w!=="?"?w[1]:""; }); return; }
+        const pl=dd.placement(), ov=def.cards?def.cards(S.Pb):{}; A.$$("[data-s]",body).forEach(el=>{ const k=el.dataset.s, w=def.want? def.want(k,S) : S.Pb.unk===k?"?":S.Pb.g[k], id=w==="?"?"unk":w?k:null; if(!id||(id!=="unk"&&pl[id]===k)||(id==="unk"&&Object.keys(pl).some(i=>/^unk/.test(i)&&pl[i]===k))) return;
+          const src=(!ov[id]&&g.root.querySelector(`.t7-val[data-k="${id}"]`))||[...body.querySelectorAll('[data-r="pool"] .tx-extra:not(.used)'),...g.root.querySelectorAll(".tx-extra")].find(x=>x.innerHTML.trim()===(id==="unk"?"?":(ov[id]||S0.q(S.Pb.g[id])).trim())); if(src){ const ent=()=>new KeyboardEvent("keydown",{key:"Enter",bubbles:true}); src.dispatchEvent(ent()); el.dispatchEvent(ent()); } }); } },
     choose:{ noCheck:true,
-      html(s,S){ return (s.tip?`<p class="muted g8-tip">${s.tip}</p>`:"")+`<div class="g8-rch">${s.options(S).map(o=>`<button type="button" class="btn ghost t7-eqb" data-sv-opt="${esc(o.v)}"><span class="t7-line">${o.html}</span></button>`).join("")}</div>`; },
+      html(s,S,lv){ if(s.auto&&s.auto(S,lv)){ const o=s.options(S).find(o=>o.v===String(s.right(S))); return `<div class="t7-eqpick on"><span class="t7-line">${o.html}</span></div>${s.autoNote?`<p class="muted g8-tip">${s.autoNote}</p>`:""}`; }
+        return (s.tip?`<p class="muted g8-tip">${s.tip}</p>`:"")+`<div class="g8-rch">${s.options(S).map(o=>`<button type="button" class="btn ghost t7-eqb" data-sv-opt="${esc(o.v)}"><span class="t7-line">${o.html}</span></button>`).join("")}</div>`; },
       wire(s,S,body,ctl){ A.$$("[data-sv-opt]",body).forEach(b=>b.addEventListener("click",()=>{ if(S.pick[s.id]===b.dataset.svOpt&&S.done[s.id]) return; ctl.reopen(); S._try=b.dataset.svOpt; A.$$("[data-sv-opt]",body).forEach(x=>{ x.classList.remove("ok","no"); x.setAttribute("aria-pressed",String(x===b)); }); ctl.check(); })); },
       check(s,S,body){ const v=S._try, b=body.querySelector(`[data-sv-opt="${CSS.escape(v||"")}"]`); if(v==null) return {ok:false,msg:"Choose one."}; const ok=String(s.right(S))===v; if(b) A.markBox(b,ok);
         if(!ok) return {ok:false,msg:s.bad?s.bad(S,v):"Not that one."}; S.pick[s.id]=v; return {ok:true,msg:s.good?s.good(S,v):null}; },
@@ -33393,19 +33399,19 @@ S0.game=function(host,def){
     convert:{
       list(s,S){ return (S._cv=S._cv||{})[s.id]||(S._cv[s.id]=s.list(S)); },
       html(s,S){ S._cv&&delete S._cv[s.id]; const L=TYPES.convert.list(s,S); if(!L.length) return `<p class="g8-ok">✔ ${s.none?s.none(S):"No conversions are needed."}</p>`;
-        return L.map((c,i)=>`<div class="g8-conv"><span class="mth">${c.eq}</span> <input class="inp" data-sv="cv${i}" inputmode="decimal" style="width:130px" aria-label="converted value"> <b>${c.to}</b></div>`).join(""); },
+        return L.map((c,i)=>`<div class="g8-conv">${c.lab?`<span>${c.lab}:</span> `:""}<span class="mth">${c.eq}</span> <input class="inp" data-sv="cv${i}" inputmode="decimal" style="width:130px" aria-label="converted value"> <b>${c.to}</b></div>`).join(""); },
       check(s,S,body){ const L=TYPES.convert.list(s,S); let ok=true; L.forEach((c,i)=>{ const inp=body.querySelector(`[data-sv="cv${i}"]`), v=num(inp.value), good=c.ans.some(a=>near(v,a,c.rel??.01,c.abs||0)); A.markBox(inp,good); if(good) S.conv[c.k]=[v,c.to]; else ok=false; });
         if(!ok) return {ok:false,msg:s.hint?s.hint(S):"Check the conversion."}; L.length||Object.keys(S.conv).forEach(k=>{}); return {ok:true,msg:s.good?s.good(S):null}; },
       fill(s,S,body){ TYPES.convert.list(s,S).forEach((c,i)=>{ body.querySelector(`[data-sv="cv${i}"]`).value=String(+c.ans[0].toPrecision(4)); }); } },
     solve:{
-      html(s,S,lv){ const qOf=k=>S.conv[k]||S.vals[k]; S.qOf=qOf; const drag=lv==="med"&&s.medDrag; S._slots=[];
+      html(s,S,lv){ const qOf=k=>S.conv[k]||S.vals[k]; S.qOf=qOf; S.qTxt=k=>{ const q=qOf(k); return !S.conv[k]&&!(S.kT&&S.kT[k]!=null)&&S.gtxt&&S.gtxt[k]&&Math.abs(parseFloat(S.gtxt[k].replace(/,/g,""))-q[0])<1e-9? S.gtxt[k] : `${S0.show(q[0])} ${q[1]}`; }; const drag=lv==="med"&&s.medDrag; S._slots=[];
         const box=k=>{ const q=qOf(k); if(!q) return s.symOf?s.symOf(k):`<i>${k}</i>`; S._slots.push(k);
           if(lv==="hard") return `(<input class="inp g8-sb" data-sv="sb-${k}" inputmode="decimal" aria-label="${k} value" placeholder="${k}">${s.subUnits?` <input class="inp g8-su" data-sv="su-${k}" placeholder="unit" aria-label="${k} unit">`:` ${q[1]}`})`;
-          return drag? `<span class="g8-slot g8-ss" data-t="${k}"></span>` : `(${S0.nice(q[0])} ${q[1]})`; };
-        return (lv==="hard"?`<p class="muted g8-tip">Type each value${s.subUnits?" and its unit":""} into its place in the equation. Then solve.</p>`:drag?`<p class="muted g8-tip">Drag each value (use your converted values from the step before) into its place in the equation. Then solve.</p>`:"")+(drag?`<div class="dd-pool sv-pool"></div>`:"")+`<div class="g8-subst mth"><div class="g8-eq">${s.eq(S,box)}</div></div><div class="controls"><b class="t7-line">${s.unkLabel(S)} =</b><input class="inp" data-sv="ans" inputmode="decimal" style="width:150px" aria-label="answer">${s.unitShown?`<b>${s.unitShown(S)}</b>`:""}</div>`; },
+          return drag? `<span class="g8-slot g8-ss" data-t="${k}"></span>` : `(${S.qTxt(k)})`; };
+        return (lv==="hard"?`<p class="muted g8-tip">Type each value${s.subUnits?" and its unit":""} into its place in the equation. Then solve.</p>`:drag?`<p class="muted g8-tip">${s.dragTip||"Drag each value (use your converted values from the step before) into its place in the equation. Then solve."}</p>`:"")+(drag?`<div class="dd-pool sv-pool"></div>`:"")+`<div class="g8-subst mth"><div class="g8-eq">${s.eq(S,box)}</div></div><div class="controls"><b class="t7-line">${s.unkLabel(S)} =</b><input class="inp" data-sv="ans" inputmode="decimal" style="width:150px" aria-label="answer">${s.unitShown?`<b>${s.unitShown(S)}</b>`:""}</div>`; },
       wire(s,S,body,ctl){ if(!(S.level==="med"&&s.medDrag)) { S._ds=null; return; } const ks=[...new Set(S._slots)];
         const cards=A.shuffle? A.shuffle(ks.slice()) : ks.slice(); const pool=body.querySelector(".sv-pool"); S._dsOrder=cards;
-        S._ds=A.TextDrag({root:g.root,pool,poolLabel:"Values:",targets:A.$$(".g8-ss",body).map(el=>({el,id:el.dataset.t})),extras:cards.map(k=>({id:k,html:`${S0.nice(S.qOf(k)[0])} ${S.qOf(k)[1]}`})),onChange:()=>{ ctl.reopen(); A.$$(".g8-ss",body).forEach(x=>x.classList.remove("bad","good")); }}); },
+        S._ds=A.TextDrag({root:g.root,pool,poolLabel:"Values:",targets:A.$$(".g8-ss",body).map(el=>({el,id:el.dataset.t})),extras:cards.map(k=>({id:k,html:s.cardOf?s.cardOf(S,k):S.qTxt(k)})),onChange:()=>{ ctl.reopen(); A.$$(".g8-ss",body).forEach(x=>x.classList.remove("bad","good")); }}); },
       check(s,S,body,lv){ if(lv==="hard"){ let okS=true; A.$$("input[data-sv^='sb-']",body).forEach(i=>{ const k=i.dataset.sv.slice(3), w=S.qOf(k)[0], v=num(i.value), alt=s.subAlt?s.subAlt(S,k):[], good=[w].concat(alt).some(x=>near(v,x,.006,k[0]==="T"?.6:0)); A.markBox(i,good); if(good) S.subs[k]=v; else okS=false;
             const ui=body.querySelector(`[data-sv="su-${k}"]`); if(ui){ const gu=S0.normU(ui.value)===S0.normU(S.qOf(k)[1]); A.markBox(ui,gu); if(!gu) okS=false; } });
           if(!okS) return {ok:false,msg:s.subHint||"Each box gets the value of the variable it replaces. Use the converted values."}; }
@@ -33529,6 +33535,146 @@ S0.gasDef=function(o={}){ const ONLY=o.only||null, VARS=ONLY?LAWV[ONLY]:["P","V"
     finish:S=>{ const Pb=S.Pb, u=Pb.unk[0]; const dir= u==="V"? (Pb.ans>(Pb.g.V1||[0])[0]?"The volume increased.":"The volume decreased.") : u==="P"? (Pb.ans>((Pb.g.P1||[0])[1]===Pb.ansU?Pb.g.P1[0]:0)?"The pressure increased.":"The pressure decreased.") : (Pb.ans>((Pb.g.T1||[0])[1]==="K"?Pb.g.T1[0]:(Pb.g.T1||[0])[0]+273)?"The temperature increased.":"The temperature decreased.");
       return `✔ ${lab(Pb.unk)} = ${S0.nice(Pb.ans)} ${Pb.ansU}. ${dir}`; } }; };
 const OLD=G.GasLawGame; G.GasLawGame=function(host,o={}){ return S0.game(host,Object.assign(S0.gasDef(o),{level:o.mode||"easy"})); }; G.GasLawGame._old=OLD;
+})();
+
+/* ---------- heat: q = mcΔT, q = mHf, q = mHv (replaces T.HeatSolve; the old one stays as T.HeatSolve._old) ----------
+   The notes' five steps in the notes' order: identify the equation, list the variables, substitute, solve, answer with units.
+   T.heatProblem keeps its wording (c9w_context.js wraps it). Keys stay m, c, H, t1, t2, q so A.CALC.earlyHeat reads them. */
+(function(){ const A=window.AS, S0=A&&A.SOLVE, T=A&&A.U7; if(!S0||!T||!T.heatProblem||!T.HeatSolve) return;
+const EQ={c:{lab:"q = mcΔT",use:"a temperature change (no phase change)"},f:{lab:"q = mH<sub>f</sub>",use:"melting or freezing (solid ↔ liquid)"},v:{lab:"q = mH<sub>v</sub>",use:"vaporizing or condensing (liquid ↔ gas)"}};
+const SYM={m:"m",c:"c",t1:"T<sub>i</sub>",t2:"T<sub>f</sub>",q:"q"}, NAME={m:"Mass",c:"Specific heat",t1:"Starting temperature",t2:"Final temperature",q:"Heat"};
+const NM={m:"the mass",c:"the specific heat",H:"the heat of the phase change",t1:"the starting temperature (T<sub>i</sub>)",t2:"the final temperature (T<sub>f</sub>)",q:"the heat"};
+const Hs=e=>e==="f"?"H<sub>f</sub>":"H<sub>v</sub>";
+S0.heatDef=function(o={}){ const only=o.only||["c","f","v"];
+  return { key:"heat", hostKey:"_hs", givAt:1, unitList:"g, J, J/g, J/g·K, °C",
+    how:lv=>"Solve each problem with the five steps from the notes: identify the equation, list the variables and the unknown, substitute the values and units, solve, and write the final answer with units. "+(lv==="easy"?"<b>Easy</b>: the equation is chosen for you and the values go into the equation for you.":lv==="med"?"<b>Medium</b>: choose the equation, then drag each value into the table and into the equation.":"<b>Hard</b>: choose the equation, then type each value and its unit."),
+    make(lv){ let P, n=0; do{ P=T.heatProblem(lv!=="easy"); n++; }while(!only.includes(P.eq)&&n<200); P.g=P.vals; return P; },
+    table:{rows:S=>{ const e=S.pick.eq||S.Pb.eq; return (e==="c"?["m","c","t1","t2","q"]:["m","H","q"]).map(k=>({k,name:k==="H"?(e==="f"?"Heat of fusion":"Heat of vaporization"):NAME[k],sym:()=>`<i>${k==="H"?Hs(e):SYM[k]}</i>`})); }},
+    label:k=>NM[k]||k,
+    givBad:(k,want,r,S)=> (k==="t1"||k==="t2")&&want&&want!=="?"&&r&&r!=="?"&&(S.level!=="hard"? r==="t1"||r==="t2" : Math.abs(r.v-S.Pb.vals[k==="t1"?"t2":"t1"][0])<1e-6)? "T<sub>i</sub> is the starting temperature and T<sub>f</sub> is the final temperature. Check which is which." : null,
+    givDone:()=>"✔ Variables listed. Now substitute them into the equation.",
+    steps:[
+      {id:"eq",type:"choose",title:"Identify which equation to use",auto:(S,lv)=>lv==="easy",autoNote:"At this level the equation is chosen for you.",
+        options:()=>Object.entries(EQ).map(([k,e])=>({v:k,html:`${e.lab} <small>${e.use}</small>`})),
+        right:S=>S.Pb.eq,
+        bad:S=>S.Pb.eq==="c"? "The temperature changes and there is no phase change. Which equation uses ΔT?" : `This is a phase change at a constant temperature: ${S.Pb.eq==="f"?"solid ↔ liquid uses the heat of fusion":"liquid ↔ gas uses the heat of vaporization"}.`,
+        good:S=>`✔ ${EQ[S.Pb.eq].lab}: ${EQ[S.Pb.eq].use}. Now list the variables (Step 2).`,
+        setup:S=>"Does the temperature change (q = mcΔT), or does the substance change phase at one temperature (q = mH)?"},
+      {id:"s",type:"solve",title:"Substitute the values and units, then solve",medDrag:true,subUnits:true,dragTip:"Drag each value from your table (with its unit) into its place in the equation. Then solve.",
+        symOf:k=>`<i>${k==="H"?"H":SYM[k]||k}</i>`,
+        eq:(S,box)=> S.Pb.eq==="c"? `<span>${box("q")}</span><b class="cx-op">=</b><span>${box("m")}${box("c")}(${box("t2")} − ${box("t1")})</span>` : `<span>${box("q")}</span><b class="cx-op">=</b><span>${box("m")}${box("H")}</span>`,
+        unkLabel:S=>S.Pb.unk,
+        wants:S=>{ const Pb=S.Pb, v=k=>S.subs[k]!=null?S.subs[k]:S.qOf(k)[0];
+          if(Pb.eq==="c"){ const dT=v("t2")-v("t1"); if(Pb.unk==="q"){ const mine=v("m")*v("c")*dT; return [Pb.ans,-Pb.ans,mine,-mine]; } const mine=Math.abs(v("q")/(v("c")*dT)); return [Pb.ans,mine]; }
+          if(Pb.unk==="q"){ const mine=v("m")*v("H"); return [Pb.ans,-Pb.ans,mine,-mine]; } return [Pb.ans,v("q")/v("H")]; },
+        early:S=>A.CALC&&A.CALC.earlyHeat? A.CALC.earlyHeat(S.Pb) : [],
+        hint:S=>S.Pb.unk==="m"? "That value of m does not make both sides equal. Divide the heat by everything multiplied by m." : S.Pb.eq==="c"? "Recheck the multiplication. ΔT = T<sub>f</sub> − T<sub>i</sub>." : "Recheck the multiplication.",
+        subHint:"Each value (with its unit) goes in place of its variable. In ΔT = T<sub>f</sub> − T<sub>i</sub>, the final temperature comes first.",
+        setup:S=>{ const Pb=S.Pb; if(Pb.eq==="c") return Pb.unk==="q"? "q = m × c × (T<sub>f</sub> − T<sub>i</sub>)" : "m = q ÷ (c × ΔT)"; return Pb.unk==="q"? `q = m × ${Hs(Pb.eq)}` : `m = q ÷ ${Hs(Pb.eq)}`; }},
+      {id:"unit",type:"unit",title:"Write the final answer with units",unkLabel:S=>S.Pb.unk,
+        options:()=>["J","g","°C","J/g","J/g·K"], right:S=>S.Pb.unk==="q"?"J":"g",
+        bad:S=>S.Pb.unk==="q"?"Heat is measured in joules.":"Mass is measured in grams.", setup:S=>S.Pb.unk==="q"?"Heat: joules (J).":"Mass: grams (g)."}],
+    finish:S=>{ const Pb=S.Pb, neg=S.answer<0, a=(+S0.nice(Math.abs(S.answer!=null?S.answer:Pb.ans))).toLocaleString("en-US",{maximumSignificantDigits:4});
+      return Pb.unk==="q"? `✔ q = ${neg?"−":""}${a} J ${Pb.word}.${Pb.sign<0&&!neg?" (Heat that is released can also be written as a negative number.)":""}` : `✔ m = ${a} g.`; } }; };
+const OLD=T.HeatSolve; T.HeatSolve=function(host,o={}){ return S0.game(host,Object.assign(S0.heatDef(o),{level:o.mode||"easy"})); }; T.HeatSolve._old=OLD;
+})();
+
+/* ---------- concentration: molarity, ppm, percent, molality, freezing/boiling point change, titration, dilution
+   (replaces Z.ConcSolve; the old one stays as Z.ConcSolve._old). Z.GEN keeps the problems and their wording (c9w_context.js wraps it). ---------- */
+(function(){ const A=window.AS, S0=A&&A.SOLVE, Z=A&&A.U9; if(!S0||!Z||!Z.GEN||!Z.ConcSolve) return;
+const fr=(a,b)=>`<span class="cx-frac"><span>${a}</span><span>${b}</span></span>`;
+const NAMES={M:"Molarity",ppm:"ppm",pm:"% by mass",pv:"% by volume",m:"Molality",fp:"ΔT",titr:"Titration",dil:"Dilution"};
+const eqHtml=e=>e.replace(/\((mass|volume) of solute ÷ (mass|volume) of solution\)/,(m0,a,b)=>fr(a+" of solute",b+" of solution")).replace(/moles of solute ÷ (kilograms of solvent|liters of solution)/,(m0,a)=>fr("moles of solute",a)).replace(/(\w+) ÷ (\w+)/g,(m0,a,b)=>fr(a,b));
+const pnum=x=>parseFloat(String(x).replace(/,/g,"")), unitOf=x=>String(x).replace(/<[^>]+>/g,"").replace(/^[\s\d.,−-]+/,"").trim();
+const rs=(v,n)=>+(+v).toPrecision(n);
+S0.concDef=function(o={}){ const types=o.types||["M"];
+  return { key:"conc", hostKey:"_cs", unitList:"g, kg, mol, L, mL, M, m, ppm, %, °C, °C/m",
+    segs: types.length>1? [{label:"Problem",key:"only",choices:[["all","Mixed"]].concat(types.map(t=>[t,NAMES[t]||t])),value:"all"}] : [],
+    how:lv=>(o.how?o.how+" ":"Solve each problem with the steps from the notes. Each step opens after the one before it is correct. ")+(lv==="easy"?"<b>Easy</b>: drag the values into the table; the values go into the equation for you.":lv==="med"?"<b>Medium</b>: drag the values into the table and into the equation.":"<b>Hard</b>: type every value and unit, in the table and in the equation."),
+    make(lv,opts){ const ty=!opts.only||opts.only==="all"? A.pick(types) : opts.only, P=Z.GEN[ty](); P.type=ty;
+      /* tag each highlighted value with the row it belongs in (x0, x1 ... = values that belong in no row, kept as distractors) */
+      const vals=[]; P.text.replace(/<v>(.*?)<\/v>/g,(m0,x)=>{ vals.push(x); return m0; }); const own=vals.map(()=>null);
+      P.g={}; P.fixed={}; P.unks=[];
+      P.rows.forEach(([sym,lab,val,u],i)=>{ const k="r"+i; if(val==null){ P.unks.push(k); return; } const j=vals.findIndex((x,jj)=>own[jj]==null&&Math.abs(pnum(x.replace(/<[^>]+>/g,""))-val)<1e-9&&(unitOf(x)===u||!u));
+        if(j<0){ P.fixed[k]=`${val} ${u||""}`.trim(); return; } own[j]=k; P.g[k]=[val,u||""]; });
+      let xi=0; P.text=P.text.replace(/<v>(.*?)<\/v>/g,(m0,x)=>{ const j=vals.indexOf(x); const k=own[j]||("x"+xi++); own[j]=own[j]||"used"; return `<v k="${k==="used"?"x"+xi++:k}">${x}</v>`; });
+      P.subAns.forEach((v,i)=>{ P.g["b"+i]=[v,""]; });
+      const txtNum=vals.map(x=>x.replace(/<[^>]+>/g,"").trim().split(/\s+/)[0]); P.bTxt=P.subAns.map(v=>txtNum.find(t=>Math.abs(pnum(t)-v)<1e-9)||S0.show(v));
+      P.eqOrder=A.shuffle(P.eqs.map((e,i)=>i)); P.unitOrder=A.shuffle(P.units.slice()); return P; },
+    nUnk:S=>S.Pb.unks.length,
+    want:(k,S)=> S.Pb.unks.includes(k)? "?" : S.Pb.g[k]||null,
+    table:{rows:S=>S.Pb.rows.map(([sym,lab],i)=>({k:"r"+i,name:lab[0].toUpperCase()+lab.slice(1),fixed:S.Pb.fixed["r"+i]||null}))},
+    label:k=>k, givBad:(k,want,r,S)=>{ const lab=S.Pb.rows[+k.slice(1)][1]; return want==="?"? `The ${lab} is not given in the problem. ${S.level==="hard"?"Type ? in that row":"Put a ? in that row"}; you will find it later.` : `Find the ${lab} in the problem${S.level==="hard"?" and type its value and unit":""}.`; },
+    givDone:S=>S.Pb.conv.length? "✔ Variables listed. Now convert the units." : "✔ Variables listed.",
+    steps:[
+      {id:"cv",type:"convert",title:"Convert the units and find the missing values",
+        list:S=>S.Pb.conv.map(([lab,ex,ans,u],i)=>({k:"c"+i,lab,eq:ex+" =",ans:[ans],to:u,rel:.02})),
+        none:()=>"No conversions are needed: the values are already in the units of the equation.",
+        hint:()=>"Check each conversion. Divide grams by the molar mass, and divide milliliters by 1000.", good:()=>"✔ Conversions done. Now choose the equation.",
+        setup:()=>"Grams ÷ molar mass = moles. Milliliters ÷ 1000 = liters. Grams ÷ 1000 = kilograms."},
+      {id:"eq",type:"choose",title:"Write down the equation",
+        options:S=>S.Pb.eqOrder.map(i=>({v:String(i),html:`<span class="mth">${eqHtml(S.Pb.eqs[i])}</span>`})),
+        right:S=>S.Pb.eq, bad:()=>"That equation does not relate these variables.", good:()=>"✔ That is the equation. Now substitute and solve.",
+        setup:S=>`Look at the quantities in your table: which equation uses ${S.Pb.rows.map(r=>r[1]).join(", ")}?`},
+      {id:"s",type:"solve",title:"Substitute the values and solve for the unknown",medDrag:true,
+        dragTip:"Drag each value (use your converted values from the step before) into its place in the equation. Then solve.",
+        eq:(S,box)=>{ let i=0; return `<span>${S.Pb.sub[0].replace(/\{\}/g,()=>{ const k="b"+(i++); box(k); return S.level==="hard"? `<input class="inp g8-sb" data-sv="sb-${k}" inputmode="decimal" style="width:96px" aria-label="value ${i}">` : S.level==="med"? `<span class="g8-slot g8-ss" data-t="${k}"></span>` : S.Pb.bTxt[i-1]; })}</span>`; },
+        cardOf:(S,k)=>S.Pb.bTxt[+k.slice(1)],
+        unkLabel:S=>S.Pb.find,
+        /* a substituted value may be the student's own conversion, or the value rounded to 3 or 2 sig figs */
+        subAlt:(S,k)=>{ const v=S.Pb.subAns[+k.slice(1)], out=[rs(v,3),rs(v,2)]; S.Pb.conv.forEach((c,j)=>{ if(Math.abs(c[2]-v)<=Math.abs(v)*1e-9&&S.conv["c"+j]) out.push(S.conv["c"+j][0]); }); return out; },
+        wants:S=>[S.Pb.ans],
+        /* early rounding: each converted value may be rounded to 3 or 2 sig figs before it is used (in a numerator or a denominator) */
+        early:S=>{ const P=S.Pb, out=[]; let set=[1]; P.conv.forEach(c=>{ const cv=c[2], f=[]; [3,2].forEach(n=>{ const r=rs(cv,n)/cv; if(isFinite(r)&&r!==1) f.push(r,1/r); }); set=set.concat(...set.map(a=>f.map(x=>a*x))); });
+          (S.subs?Object.keys(S.subs):[]).length; set.forEach(x=>{ if(x!==1) out.push(P.ans*x); }); return out; },
+        hint:()=>"Solve the equation for the unknown, then calculate.",
+        subHint:"Substitute the value from your table (or your conversion) for each variable.",
+        setup:S=>S.Pb.why.replace(/=\s*[^=]*$/,"= ?")},
+      {id:"unit",type:"unit",title:"Write the final answer with units",unkLabel:S=>S.Pb.find,
+        options:S=>S.Pb.unitOrder, right:S=>S.Pb.unit, bad:()=>"Which unit does this quantity use?", setup:S=>`${S.Pb.find} is measured in ${S.Pb.unit}.`}],
+    finish:S=>"✔ "+S.Pb.why }; };
+const OLD=Z.ConcSolve; Z.ConcSolve=function(host,o={}){ return S0.game(host,Object.assign(S0.concDef(o),{level:o.mode||"easy"})); }; Z.ConcSolve._old=OLD;
+})();
+
+/* ---------- Avogadro's law, V1/n1 = V2/n2 (replaces G.AvogadroGame; the old one stays as ._old).
+   The problems are the old game's list G.AVO (exposed by patch p20_solve.py, wording from p17_context.py). ---------- */
+(function(){ const A=window.AS, S0=A&&A.SOLVE, G=A&&A.U8; if(!S0||!G||!G.AvogadroGame||!G.markUnknown) return;
+const sb=n=>`<sub>${n}</sub>`, lab=k=>`<span class="mth">${k[0]}${sb(k[1])}</span>`, fr=(a,b)=>`<span class="cx-frac"><span>${a}</span><span>${b}</span></span>`, v_=(v,i)=>`<i>${v}</i>${sb(i)}`;
+const U={V:"L",n:"mol"}, NAME={V:"volume",n:"amount of gas"};
+const LAWS=[["avo",fr(v_("V",1),v_("n",1))+'<b class="cx-op">=</b>'+fr(v_("V",2),v_("n",2))],["boy",`<span>${v_("P",1)}${v_("V",1)}</span><b class="cx-op">=</b><span>${v_("P",2)}${v_("V",2)}</span>`],
+  ["gay",fr(v_("P",1),v_("T",1))+'<b class="cx-op">=</b>'+fr(v_("P",2),v_("T",2))],["cha",fr(v_("V",1),v_("T",1))+'<b class="cx-op">=</b>'+fr(v_("V",2),v_("T",2))]];
+S0.avoDef=function(){
+  return { key:"avo", hostKey:"_avo", unitList:"L, mL, mol",
+    how:lv=>"Solve each problem with Avogadro’s law, using the steps from the notes. "+(lv==="easy"?"Easy: drag the values from the problem into the table; the substitution is done for you.":lv==="med"?"Medium: also drag each value from your table into its place in the equation.":"Hard: type every value and unit, in the table and in the equation."),
+    make(){ const L=G.AVO||[], tpl=A.pick(L), v=tpl.g(); const fV=x=>(+x).toFixed(2), fN=x=>(+x).toFixed(3);
+      const vals={V1:v.V1,n1:v.n1,V2:v.V2,n2:v.n2}; vals[tpl.unk]=null; const ans= tpl.unk==="V2"? v.V1*v.n2/v.n1 : v.n1*v.V2/v.V1;
+      const text=G.markUnknown(tpl.unk==="V2"? tpl.t(fV(v.V1),fN(v.n1),fN(v.n2)) : tpl.t(fV(v.V1),fN(v.n1),fV(v.V2)),tpl.unk);
+      const g={}; Object.keys(vals).forEach(k=>{ if(vals[k]!=null) g[k]=[+(k[0]==="V"?fV(vals[k]):fN(vals[k])),U[k[0]]]; });
+      return {text,g,unk:tpl.unk,ans,ansU:U[tpl.unk[0]],vals}; },
+    table:{rows:["V","n"].map(v=>({k:v,name:v==="V"?"Volume":"Moles",sym:i=>`${v}${sb(i)}`})),cols:[["1","Initial (1)"],["2","Final (2)"]]},
+    label:k=>lab(k), givTitle:"Read the question and list all given variables and the unknown",
+    givBad:(k,want,r,S)=> want&&want!=="?"&&S.level==="hard"&&r&&r!=="?"&&Math.abs(r.v-want[0])<1e-6? `Check the unit for ${lab(k)}: volumes are in L and amounts of gas in mol.` : `Check ${lab(k)}: the initial values come before the change, and the final values after it.`,
+    givDone:()=>"✔ Step 1 is correct. Step 2 needs no work here, so choose the gas law (Step 3).",
+    steps:[
+      {id:"kel",type:"convert",title:"If necessary, convert all temperatures to kelvin",list:()=>[],none:()=>"Temperature is held constant in Avogadro’s law problems, so no conversion is needed."},
+      {id:"law",type:"choose",title:"Write down the gas law",tip:"Which gas law relates the volume and the amount of gas?",
+        options:()=>A.shuffle(LAWS.slice()).map(([v,h])=>({v,html:`<span class="g8-eq">${h}</span>`})), right:()=>"avo",
+        bad:()=>"That gas law does not relate the volume and the amount of gas. This problem changes the volume and the moles while the temperature and pressure stay the same.",
+        good:()=>"✔ Avogadro’s law. Substitute the values and solve (Step 4).", setup:()=>"Avogadro’s law: equal volumes hold equal numbers of moles, so V ÷ n stays the same."},
+      {id:"sol",type:"solve",title:"Substitute the variables and solve for the unknown",medDrag:true,subUnits:true,
+        dragTip:"Drag each value from your table in Step 1 into its place in the equation. Then solve.",
+        symOf:k=>lab(k),
+        eq:(S,box)=>fr(box("V1"),box("n1"))+'<b class="cx-op">=</b>'+fr(box("V2"),box("n2")),
+        unkLabel:S=>lab(S.Pb.unk),
+        wants:S=>{ const Pb=S.Pb, q=k=>S.subs[k]!=null?S.subs[k]:S.qOf(k)[0]; const mine= Pb.unk==="V2"? q("V1")*q("n2")/q("n1") : q("n1")*q("V2")/q("V1"); return [Pb.ans,mine]; },
+        early:S=>{ const C=A.CALC, v=S.Pb.vals; if(!C||!C.earlyChain) return []; return S.Pb.unk==="V2"? C.earlyChain(v.V1,[v.n2],[v.n1]).concat(C.earlyChain(v.n2,[v.V1],[v.n1])) : C.earlyChain(v.n1,[v.V2],[v.V1]).concat(C.earlyChain(v.V2,[v.n1],[v.V1])); },
+        hint:S=>`Cross multiply, then divide both sides by the number next to ${lab(S.Pb.unk)}. Check your arithmetic.`,
+        subHint:"Each box gets the value and unit of the variable it replaces: the initial values on the left side and the final values on the right.",
+        setup:S=>S.Pb.unk==="V2"? "V₂ = V₁n₂ ÷ n₁." : "n₂ = n₁V₂ ÷ V₁."},
+      {id:"unit",type:"unit",title:"Write the final answer with units",unkLabel:S=>lab(S.Pb.unk),options:()=>["L","mL","mol","atm","K"],right:S=>S.Pb.ansU,
+        bad:S=>S.Pb.unk[0]==="V"?"The new volume has the same unit as the starting volume.":"Amounts of gas are measured in moles.", setup:S=>S.Pb.unk[0]==="V"?"Liters, like V₁.":"Moles, like n₁."}],
+    finish:S=>`✔ ${lab(S.Pb.unk)} = ${(+S.Pb.ans.toPrecision(3))} ${S.Pb.ansU}. ${S.Pb.unk==="V2"?"More gas particles → a larger volume.":"A smaller volume → fewer moles of gas."}` }; };
+const OLD=G.AvogadroGame; G.AvogadroGame=function(host){ return S0.game(host,S0.avoDef()); }; G.AvogadroGame._old=OLD;
 })();
 
 /* ==== DEC9 END ==== */
