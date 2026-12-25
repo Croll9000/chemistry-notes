@@ -7485,7 +7485,7 @@ R.FLOWS=[
  {s:"Magnesium reacts with hydrochloric acid inside a sealed, perfectly insulated container.",eq:"Mg(s) + 2HCl(aq) → MgCl₂(aq) + H₂(g) + heat",sys:"everything inside the container",e:"none",m:"none",why:"The seal keeps the gas in and the insulation keeps the heat in: an isolated system. Nothing crosses the boundary."}];
 const ARR=(x1,x2,y,c,lab,op=1)=>`<g opacity="${op}">${c==="#FFC000"?`<path d="M${x1} ${y}H${x2+(x2>x1?-12:12)}" stroke="#1b2328" stroke-width="9"/>`:""}<path d="M${x1} ${y}H${x2+(x2>x1?-12:12)}" stroke="${c}" stroke-width="6"/><path d="M${x2} ${y}l${x2>x1?-13:13} -8v16z" fill="${c}" stroke="#1b2328" stroke-width="${c==="#FFC000"?1.5:0}"/><text x="${(x1+x2)/2}" y="${y-10}" text-anchor="middle" font-family="Inter,Arial" font-size="12" font-weight="800" fill="${TXC(c)}">${lab}</text></g>`;
 const COL={e:"#FFC000",m:"#7030A0"}, TXC=c=>c==="#FFC000"?"#1b2328":c, NAME={e:"energy",m:"matter"};
-const chipSVG=(k,v)=>v==="none"?`<span class="fw-x" style="color:${COL[k]}">✕</span>`:`<svg viewBox="0 0 60 20" width="54" height="18" aria-hidden="true"><path d="M${v==="out"?6:54} 10H${v==="out"?46:14}" stroke="${COL[k]}" stroke-width="4"/><path d="M${v==="out"?54:6} 10l${v==="out"?-11:11} -7v14z" fill="${COL[k]}"/></svg>`;
+const chipSVG=(k,v)=>v==="none"?`<span class="fw-x" style="color:${TXC(COL[k])}">✕</span>`:`<svg viewBox="0 0 60 20" width="54" height="18" aria-hidden="true"><path d="M${v==="out"?6:54} 10H${v==="out"?46:14}" stroke="${COL[k]}" stroke-width="4"/><path d="M${v==="out"?54:6} 10l${v==="out"?-11:11} -7v14z" fill="${COL[k]}"/></svg>`;
 R.FlowGame=function(host){ let order=[], k=0, cur=null, pick={}, done=0, shown=false, pen="e", live=null;
   const g=A.Game(host,{how:"Read the situation and its equation. Choose Energy or Matter, then draw an arrow on the picture: press inside the system and drag out, or press in the surroundings and drag into the system. Use the ✕ buttons if nothing crosses. Then press Check.",scoreText:()=>`Correct: ${done}`});
   g.button("Check",()=>check()); g.button("Next situation",()=>next(),"ghost");
@@ -9545,7 +9545,7 @@ const tot=L=>L.reduce((a,b)=>a+b[1]*b[2],0);
 T.BondArrows=function(host){ let k=0, dd=null;
   const g=A.Game(host,{how:"Add up the bond energies, then drag the right arrow into each box: one for the energy <b>absorbed</b> to break the bonds in the reactants, one for the energy <b>released</b> when the bonds in the products form. The size of each arrow shows the amount of energy."});
   g.seg("Reaction",T.BONDRX.map((r,i)=>[String(i),r.eq]),"0",v=>{ k=+v; next(); });
-  const arrowCard=(v,up,sc)=>{ const h=Math.round(v*sc), W=70; return `<svg viewBox="0 0 ${W} ${h+30}" width="${W}" height="${h+30}" aria-hidden="true">${up? T.arrow(35,h+24,35,6,"#2E75D6",10,20) : T.arrow(35,6,35,h+24,"#E00000",10,20)}</svg><b>${up?"+":"−"}${v.toLocaleString()} kJ</b>`; };
+  const arrowCard=(v,up,sc)=>{ const h=Math.round(v*sc), W=70; return `<svg viewBox="0 0 ${W} ${h+30}" width="${W}" height="${h+30}" aria-hidden="true">${up? AS.EN.heatLine(35,h+24,35,6,12,20) : AS.EN.heatLine(35,6,35,h+24,12,20)}</svg><b>${up?"+":"−"}${v.toLocaleString()} kJ</b>`; };
   function next(){ g.fresh(); g.msg(""); const r=T.BONDRX[k], B=tot(r.brk), F=tot(r.frm), sc=150/Math.max(B,F);
     const tb=(L,lab)=>`<table class="nt calc-t t7-bt"><tr><th>${lab}</th><th>How many</th><th class="calc-op"></th><th>Energy each (kJ)</th><th class="calc-op"></th><th>Total (kJ)</th></tr>${L.map(b=>`<tr><td><b>${b[0]}</b></td><td>${b[1]}</td><td class="calc-op">×</td><td>${b[2]}</td><td class="calc-op">=</td><td>${(b[1]*b[2]).toLocaleString()}</td></tr>`).join("")}<tr class="calc-tot"><td colspan="5" style="text-align:right"><b>Total</b></td><td><b>${tot(L).toLocaleString()}</b></td></tr></table>`;
     g.stage.innerHTML=`<p class="t7-prob" style="text-align:center;font-size:1.25em">${r.eq}</p><div class="t7-grid">${tb(r.brk,"Bonds broken")}${tb(r.frm,"Bonds formed")}</div>
@@ -9563,7 +9563,7 @@ T.BondArrows=function(host){ let k=0, dd=null;
     const base=Math.max(yR,yP)+10, off=230-base; const Y=y=>y+off;
     let s=`<line x1="20" y1="${Y(top)}" x2="280" y2="${Y(top)}" stroke="${INK}" stroke-width="2" stroke-dasharray="5 4"/>${T.t(150,Y(top)-8,"Separate atoms",{fs:13})}`;
     s+=`<line x1="20" y1="${Y(yR)}" x2="120" y2="${Y(yR)}" stroke="${INK}" stroke-width="4"/>${T.t(70,Y(yR)+18,"Reactants",{fs:13})}<line x1="190" y1="${Y(yP)}" x2="285" y2="${Y(yP)}" stroke="${INK}" stroke-width="4"/>${T.t(240,Y(yP)+18,"Products",{fs:13})}`;
-    s+=T.arrow(50,Y(yR),50,Y(top)+2,"#2E75D6",6,14)+T.arrow(260,Y(top),260,Y(yP)-2,"#E00000",6,14);
+    s+=AS.EN.heatLine(50,Y(yR),50,Y(top)+2,8,15)+AS.EN.heatLine(260,Y(top),260,Y(yP)-2,8,15);
     s+=`<line x1="120" y1="${Y(yR)}" x2="205" y2="${Y(yR)}" stroke="#6a2c9a" stroke-width="2" stroke-dasharray="5 4"/>`+T.arrow(205,Y(yR),205,Y(yP),"#6a2c9a",4,11)+T.t(198,(Y(yR)+Y(yP))/2+5,`ΔH ≈ ${dH>0?"+":"−"}${Math.abs(dH)} kJ`,{fs:13,c:"#6a2c9a",a:"end",st:true});
     g.stage.querySelector('[data-r="dia"]').innerHTML=T.svg(W,H,s,"Energy diagram: energy absorbed to break bonds, energy released to form bonds, and the net change");
     g.win(); g.msg(`✔ ΔH = energy absorbed − energy released = ${B.toLocaleString()} − ${F.toLocaleString()} = <b>${dH>0?"+":"−"}${Math.abs(dH).toLocaleString()} kJ</b>. ${dH<0? "More energy is released forming the new bonds than is absorbed breaking the old ones, so the reaction is <b>exothermic</b>." : "More energy is absorbed breaking the old bonds than is released forming the new ones, so the reaction is <b>endothermic</b>."} Average bond energies give an estimate: the measured value is ${r.real>0?"+":"−"}${Math.abs(r.real)} kJ.`,"good"); }
@@ -10745,8 +10745,8 @@ T.BondSteps=function(host){ let k="hcl", step=0;
     let s=`<line x1="40" y1="20" x2="40" y2="${H-20}" stroke="${INK}" stroke-width="2.5"/><path d="M34 30L40 18L46 30" fill="none" stroke="${INK}" stroke-width="2.5"/>`+`<text transform="translate(22 ${H/2}) rotate(-90)" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="700">Energy of the system</text>`;
     const lvl=(x,y,lab)=>`<line x1="${x}" y1="${y}" x2="${x+160}" y2="${y}" stroke="${INK}" stroke-width="4"/>`+TT(x+80,y+20,lab,{fs:13,c:"#5f6b72"});
     s+=lvl(70,y0,"reactants")+mol(115,y0-30,r.react[0])+mol(190,y0-30,r.react[1]);
-    if(step>=1){ s+=lvl(400,yA,"separate atoms"); r.atoms.forEach((e,i)=>s+=atom(422+i*39,yA-24,e)); s+=`<line x1="230" y1="${y0}" x2="270" y2="${y0}" stroke="#9aa7ad" stroke-dasharray="4 4"/><line x1="262" y1="${yA}" x2="400" y2="${yA}" stroke="#9aa7ad" stroke-dasharray="4 4"/>`+T.arrow(262,y0-2,262,yA+4,B,5,14)+TT(274,(y0+yA)/2-4,"break bonds",{fs:13,c:B,a:"start"})+TT(274,(y0+yA)/2+14,`${brk} kJ absorbed`,{fs:13,c:B,a:"start"}); }
-    if(step>=2){ s+=lvl(730,yP,"products")+mol(770,yP-30,r.prod[0])+mol(850,yP-30,r.prod[1]); s+=`<line x1="560" y1="${yA}" x2="600" y2="${yA}" stroke="#9aa7ad" stroke-dasharray="4 4"/><line x1="600" y1="${yP}" x2="730" y2="${yP}" stroke="#9aa7ad" stroke-dasharray="4 4"/>`+T.arrow(600,yA+2,600,yP-4,R,5,14)+TT(612,(yA+yP)/2-4,"form bonds",{fs:13,c:R,a:"start"})+TT(612,(yA+yP)/2+14,`${frm} kJ released`,{fs:13,c:R,a:"start"}); }
+    if(step>=1){ s+=lvl(400,yA,"separate atoms"); r.atoms.forEach((e,i)=>s+=atom(422+i*39,yA-24,e)); s+=`<line x1="230" y1="${y0}" x2="270" y2="${y0}" stroke="#9aa7ad" stroke-dasharray="4 4"/><line x1="262" y1="${yA}" x2="400" y2="${yA}" stroke="#9aa7ad" stroke-dasharray="4 4"/>`+AS.EN.heatLine(262,y0-2,262,yA+4,8,15)+TT(276,(y0+yA)/2-4,"break bonds",{fs:13,c:INK,a:"start"})+TT(276,(y0+yA)/2+14,`${brk} kJ absorbed`,{fs:13,c:INK,a:"start"}); }
+    if(step>=2){ s+=lvl(730,yP,"products")+mol(770,yP-30,r.prod[0])+mol(850,yP-30,r.prod[1]); s+=`<line x1="560" y1="${yA}" x2="600" y2="${yA}" stroke="#9aa7ad" stroke-dasharray="4 4"/><line x1="600" y1="${yP}" x2="730" y2="${yP}" stroke="#9aa7ad" stroke-dasharray="4 4"/>`+AS.EN.heatLine(600,yA+2,600,yP-4,8,15)+TT(614,(yA+yP)/2-4,"form bonds",{fs:13,c:INK,a:"start"})+TT(614,(yA+yP)/2+14,`${frm} kJ released`,{fs:13,c:INK,a:"start"}); }
     if(step>=3){ s+=`<line x1="230" y1="${y0}" x2="890" y2="${y0}" stroke="#9aa7ad" stroke-dasharray="5 4"/>`+T.arrow(715,y0,715,yP+(dH<0?-3:3),dH<0?R:B,4,12)+TT(810,Math.max(y0,yP)+48,`ΔH = ${dH>0?"+":"−"}${Math.abs(dH)} kJ`,{fs:16,c:dH<0?R:B}); }
     $("pic").innerHTML=T.svg(W,H,s,`Energy diagram for ${r.name}`);
     const bl=r.brk.map(([b,e,n])=>`${n>1?n+" × ":""}${b} (${e})`).join(" + "), fl=r.frm.map(([b,e,n])=>`${n>1?n+" × ":""}${b} (${e})`).join(" + ");
@@ -11046,8 +11046,8 @@ T.figNH3=()=>{ const N=(x,y)=>T.ball(x,y,13,"#7030A0")+T.t(x,y+5,"N",{fs:12,c:"#
   /* the reaction moves left to right along gray arrows; energy goes INTO the bond-breaking step from below and comes OUT of the bond-forming step */
   const step=(x1,x2,l1)=>T.arrow(x1+10,120,x2-10,120,"#5f6b72",7,16)+T.t((x1+x2)/2,100,l1,{fs:13.5,c:"#3d4a52"});
   s+=step(170,285,"Break bonds")+step(435,550,"Form bonds");
-  s+=T.arrow(227.5,236,227.5,132,"#0070C0",9,20)+T.t(227.5,256,"Energy absorbed",{fs:13.5,c:"#0070C0"})+T.t(227.5,274,"2237 kJ",{fs:13.5,c:"#0070C0"});
-  s+=T.arrow(492.5,132,492.5,236,"#E00000",9,20)+T.t(492.5,256,"Energy released",{fs:13.5,c:"#E00000"})+T.t(492.5,274,"2346 kJ",{fs:13.5,c:"#E00000"});
+  s+=AS.EN.heatLine(227.5,236,227.5,132,11,22)+T.t(227.5,256,"Energy absorbed",{fs:13.5,c:"#1b2328"})+T.t(227.5,274,"2237 kJ",{fs:13.5,c:"#1b2328"});
+  s+=AS.EN.heatLine(492.5,132,492.5,236,11,22)+T.t(492.5,256,"Energy released",{fs:13.5,c:"#1b2328"})+T.t(492.5,274,"2346 kJ",{fs:13.5,c:"#1b2328"});
   s+=`<rect x="140" y="292" width="440" height="44" rx="8" fill="#f6fafb" stroke="#dbe5ea"/>`+T.t(360,312,"More energy is released than absorbed, so the reaction is exothermic.",{fs:13.5})+`<text x="360" y="331" text-anchor="middle" font-size="15" fill="#c40000" style="font-family:var(--f-math);font-style:italic">ΔH ≈ 2237 kJ − 2346 kJ = −109 kJ</text>`;
   return T.svg(720,344,s,"Nitrogen and hydrogen: breaking the N≡N bond and three H–H bonds absorbs 2237 kJ, giving separate atoms. Forming six N–H bonds in two ammonia molecules releases 2346 kJ. More energy is released than absorbed, so the reaction is exothermic."); };
 
@@ -14397,7 +14397,7 @@ G.lawInv=function(host,law,inv,rec,api){ const C=CFG[law], box=host.querySelecto
       else { b.classList.add("no"); b.disabled=true; say(inverse?`✘ Not that one. If P × V = constant, divide both sides by V to get P by itself.`:`✘ Not that one. If <span class="mth">${C.kh}</span> = constant, multiply both sides by ${C.x} to get ${C.y} by itself.`,"bad"); } }));
     box.querySelector('[data-r="schk"]').addEventListener("click",()=>{ if(!td) return; const pl=td.placement(), at={}; Object.entries(pl).forEach(([id,sl])=>{ if(sl) at[sl]=td.baseOf?td.baseOf(id):id; });
       if(!at.k||!at.x){ say("Drag a value into each box first.","warn"); return; }
-      const ok=at.k==="k"&&at.x==="x"; td.mark((c,sl)=>sl===(td.baseOf?td.baseOf(c.id):c.id));
+      const ok=(at.k==="k"&&at.x==="x")||(!inverse&&at.k==="x"&&at.x==="k"); td.mark((c,sl)=>ok||sl===(td.baseOf?td.baseOf(c.id):c.id));
       if(!ok){ say(inverse?"✘ The constant goes on top and the new volume goes on the bottom.":`✘ Multiply the constant by the new ${C.xn}: each value goes in its own parentheses.`,"bad"); return; }
       say("✔ The setup is correct. Now calculate.","good"); box.querySelector('[data-r="schk"]').disabled=true; box.querySelector('[data-r="calc"]').hidden=false; box.querySelector('[data-r="calc"] input').focus(); });
     const inp=box.querySelector('[data-r="calc"] input');
@@ -21162,7 +21162,7 @@ AC.PHScale=function(host,o={}){ const pohMode=o.mode==="pOH"; let v=7.0, prev=7.
     for(let i=0;i<=14;i++) g+=`<line x1="${X(i)}" y1="${Y0+26}" x2="${X(i)}" y2="${Y0+34}" stroke="${INK}"/><text x="${X(i)}" y="${Y0+50}" font-size="13" text-anchor="middle" font-weight="700">${i}</text>`;
     g+=`<text x="30" y="${Y0+70}" font-size="12" fill="#5f6b72">${pohMode?"more basic":"more acidic"}</text><text x="${W-30}" y="${Y0+70}" font-size="12" text-anchor="end" fill="#5f6b72">${pohMode?"more acidic":"more basic"}</text><text x="${W/2}" y="${Y0+70}" font-size="12" text-anchor="middle" fill="#5f6b72">${L}</text>`;
     const ends=[-99,-99,-99,-99,-99]; SUBST.map(([n,p])=>[n,p,pohMode?14-p:p]).sort((a,b)=>a[2]-b[2]).forEach(([n,p,q])=>{ const x=X(q), w=n.length*6.1+8; let r=ends.findIndex(e=>e<x-w/2); if(r<0) r=ends.indexOf(Math.min(...ends)); ends[r]=x+w/2; const y=20+r*22;
-      g+=`<g class="ac-phs-pin" data-p="${q}" role="button" tabindex="0"><line x1="${x}" y1="${y+6}" x2="${x}" y2="${Y0}" stroke="#9aa7ae" stroke-dasharray="2 2"/><circle cx="${x}" cy="${y+1}" r="5" fill="${uni(p)}" stroke="${INK}"/><text x="${x}" y="${y-7}" font-size="11" text-anchor="middle">${n}</text></g>`; });
+      g+=`<g class="ac-phs-pin" data-p="${q}" role="button" tabindex="0"><rect x="${(x-w/2).toFixed(1)}" y="${y-19}" width="${w.toFixed(1)}" height="27" fill="transparent"/><rect x="${x-6}" y="${y+6}" width="12" height="${Y0-y-6}" fill="transparent"/><line x1="${x}" y1="${y+6}" x2="${x}" y2="${Y0}" stroke="#9aa7ae" stroke-dasharray="2 2"/><circle cx="${x}" cy="${y+1}" r="5" fill="${uni(p)}" stroke="${INK}"/><text x="${x}" y="${y-7}" font-size="11" text-anchor="middle">${n}</text></g>`; });
     g+=`<g data-r="knob"><path d="M${X(v)} ${Y0-4} l-8 -10 h16z" fill="${INK}"/><circle cx="${X(v)}" cy="${Y0+13}" r="11" fill="#fff" stroke="${INK}" stroke-width="2.5"/></g>`;
     $("scale").innerHTML=T.svg(W,Y0+76,g,"Scale with everyday substances"); $("scale").querySelectorAll(".ac-phs-pin").forEach(e=>{ const go=()=>set(+e.dataset.p); e.onclick=go; e.onkeydown=ev=>{ if(ev.key==="Enter") go(); }; }); }
   function set(nv){ prev=v; v=Math.round(nv*10)/10; $("sl").value=v; draw(); }
@@ -29163,9 +29163,9 @@ TH.SysSurr=function(host){ const W=760,H=336, ZX=650, ZY=[104,270], ZRS=[100,62]
       for(let k=0;k<3;k++){ const th=q.a+k*2.094, d=rr+11, wx=q.x+Math.cos(th)*d, wy=q.y+Math.sin(th)*d; MO.water(c,wx,wy,io[4]>0?th-Math.PI/2:th+Math.PI/2,.42,.95); }
       MO.dot(c,q.x,q.y,rr,io[1],INK,1); });
     free=free.filter(q=>q.t<6);
-    sparks.forEach(s=>{ s.t+=dt; const exo=mode==="exo", d=exo?s.t*40:(1-s.t)*40, op=Math.sin(Math.min(1,s.t)*Math.PI); c.save(); c.globalAlpha=op; c.strokeStyle=exo?HOT:COLD; c.lineWidth=2.2; c.beginPath(); for(let k=0;k<=12;k++){ const x=s.x+(k-6)*2.2, y=s.y-8-d*.4+Math.sin(k*1.2+s.t*8)*3; k?c.lineTo(x,y):c.moveTo(x,y); } c.stroke(); c.restore(); });
+    sparks.forEach(s=>{ s.t+=dt; const exo=mode==="exo", d=exo?s.t*40:(1-s.t)*40, op=Math.sin(Math.min(1,s.t)*Math.PI); c.save(); c.globalAlpha=op; AS.EN.heatC(c,s.x,s.y-8-d*.4,exo?0:180,18); c.restore(); });   /* Dec 25: heat = gold arrow (AS.EN), up when it leaves, down when it comes in */
     sparks=sparks.filter(s=>s.t<1); c.restore(); }
-  /* KI-style system zoom (A.SOLV): one ion at a time leaves the crystal with its water shell; a small heat squiggle
+  /* KI-style system zoom (A.SOLV): one ion at a time leaves the crystal with its water shell; a small gold heat arrow
      leaves the spot (hot pack) or comes into it (cold pack). Old ions drift out of view so the picture never crowds. */
   let ksc=null, kgap=0, kmode=null, kspark=[], kid="pz"+Math.random().toString(36).slice(2,7);
   const KIND={exo:[["ca",{r:12,R:33,lab:"Ca²⁺",fill:"#8e44ad",cat:1}],["cl",null]],endo:[["nh4",{r:12,R:33,lab:"NH₄⁺",fill:"#4f8fd6",cat:1}],["no3",{r:14,R:37,lab:"NO₃⁻",fill:"#2e9e5b",cat:0}]]};
@@ -29178,8 +29178,7 @@ TH.SysSurr=function(host){ const W=760,H=336, ZX=650, ZY=[104,270], ZRS=[100,62]
       if(kgap<=0&&left>0){ if(!ksc.SL.some(q=>!q.p)){ const old=ksc.P.filter(p=>p.st==="free").sort((a,b)=>(a.t0||0)-(b.t0||0))[0]; if(old) ksc.away(old,old.x<Z?-26:26); }
         const p=ksc.release(); if(p){ p.t0=t; kspark.push({x:p.sx,y:p.sy-6,t:0}); kgap=1.05; } else kgap=.25; }
       ksc.update(dt); }
-    const sq2=s=>{ s.t+=dt; const d=exo?s.t*34:(1-s.t)*34, op=Math.sin(Math.min(1,s.t)*Math.PI); let pth=""; for(let k=0;k<=12;k++){ const x=s.x+(k-6)*2.4, y=s.y-10-d*.5+Math.sin(k*1.2+s.t*8)*3.2; pth+=(k?"L":"M")+x.toFixed(1)+" "+y.toFixed(1); }
-      return `<path d="${pth}" fill="none" stroke="${exo?HOT:COLD}" stroke-width="2.6" stroke-linecap="round" opacity="${op.toFixed(2)}"/>`; };
+    const sq2=s=>{ s.t+=dt; const d=exo?s.t*34:(1-s.t)*34, op=Math.sin(Math.min(1,s.t)*Math.PI); return `<g opacity="${op.toFixed(2)}">${AS.EN.heat(s.x,s.y-10-d*.5,exo?0:180,18)}</g>`; };
     let s=`<defs><clipPath id="${kid}"><circle cx="${Z}" cy="${Z}" r="${Z-1.5}"/></clipPath></defs><g clip-path="url(#${kid})"><rect width="${2*Z}" height="${2*Z}" fill="${st==="ready"?"#fbfcfd":"#e3f0fa"}"/>${ksc.svg()}${kspark.map(sq2).join("")}</g><circle cx="${Z}" cy="${Z}" r="${Z-1.5}" fill="none" stroke="${INK}" stroke-width="3"/>`;
     kspark=kspark.filter(q=>q.t<1);
     if(st==="ready") s+=`<text x="${Z}" y="${Z-28}" text-anchor="middle" font-size="11" font-weight="600" fill="${GRAY}" font-family="Inter,Arial">solid salt only:</text><text x="${Z}" y="${Z-14}" text-anchor="middle" font-size="11" font-weight="600" fill="${GRAY}" font-family="Inter,Arial">no water reaches it</text>`;
@@ -31538,11 +31537,16 @@ S0.game=function(host,def){
       wire(s,S,body,ctl){ if(!(S.level==="med"&&s.medDrag)) { S._ds=null; return; } const ks=[...new Set(S._slots)];
         const cards=A.shuffle? A.shuffle(ks.slice()) : ks.slice(); const pool=body.querySelector(".sv-pool"); S._dsOrder=cards;
         S._ds=A.TextDrag({root:g.root,pool,poolLabel:"Values:",targets:A.$$(".g8-ss",body).map(el=>({el,id:el.dataset.t})),extras:cards.map(k=>({id:k,html:s.cardOf?s.cardOf(S,k):S.qTxt(k)})),onChange:()=>{ ctl.reopen(); A.$$(".g8-ss",body).forEach(x=>x.classList.remove("bad","good")); }}); },
-      check(s,S,body,lv){ if(lv==="hard"){ let okS=true; A.$$("input[data-sv^='sb-']",body).forEach(i=>{ const k=i.dataset.sv.slice(3), w=S.qOf(k)[0], v=num(i.value), alt=s.subAlt?s.subAlt(S,k):[], good=[w].concat(alt).some(x=>near(v,x,.006,k[0]==="T"?.6:0)); A.markBox(i,good); if(good) S.subs[k]=v; else okS=false;
+      check(s,S,body,lv){ if(lv==="hard"){ let okS=true; const SB=A.$$("input[data-sv^='sb-']",body);
+          if(s.subUnits&&A.ANY){ A.ANY.runs(SB).forEach(run=>{ if(run.length<2) return; const ks=run.map(i=>i.dataset.sv.slice(3)), uOf=i=>{ const u=body.querySelector(`[data-sv="su-${i.dataset.sv.slice(3)}"]`); return u?S0.normU(u.value):""; };
+            const fits=(i,k)=>{ const w=S.qOf(k)[0], alt=s.subAlt?s.subAlt(S,k):[]; return [w].concat(alt).some(x=>near(num(i.value),x,.006,k[0]==="T"?.6:0))&&uOf(i)===S0.normU(S.qOf(k)[1]); };
+            const used=new Set(), map=new Map(); run.forEach(i=>{ const own=i.dataset.sv.slice(3); const k=fits(i,own)&&!used.has(own)? own : ks.find(k=>!used.has(k)&&fits(i,k)); if(k){ used.add(k); map.set(i,k); } });
+            if(map.size===run.length) run.forEach(i=>{ const k=map.get(i), o=i.dataset.sv.slice(3); if(k!==o){ i._anyK=k; } }); }); }
+          SB.forEach(i=>{ if(i._anyK){ const k=i._anyK; delete i._anyK; A.markBox(i,true); S.subs[k]=num(i.value); const ui=body.querySelector(`[data-sv="su-${i.dataset.sv.slice(3)}"]`); if(ui) A.markBox(ui,true); return; } const k=i.dataset.sv.slice(3), w=S.qOf(k)[0], v=num(i.value), alt=s.subAlt?s.subAlt(S,k):[], good=[w].concat(alt).some(x=>near(v,x,.006,k[0]==="T"?.6:0)); A.markBox(i,good); if(good) S.subs[k]=v; else okS=false;
             const ui=body.querySelector(`[data-sv="su-${k}"]`); if(ui){ const gu=S0.normU(ui.value)===S0.normU(S.qOf(k)[1]); A.markBox(ui,gu); if(!gu) okS=false; } });
           if(!okS) return {ok:false,msg:s.subHint||"Each box gets the value of the variable it replaces. Use the converted values."}; }
         if(S._ds){ const pl=S._ds.placement(), at={}; Object.entries(pl).forEach(([id,sl])=>{ if(sl) at[sl]=S._ds.baseOf(id); }); const sl=A.$$(".g8-ss",body);
-          if(sl.some(e=>!at[e.dataset.t])) return {prompt:"Drag a value into every box in the equation first."}; let okD=true; sl.forEach(e=>{ const gd=at[e.dataset.t]===e.dataset.t; e.classList.toggle("good",gd); e.classList.toggle("bad",!gd); if(!gd) okD=false; });
+          if(sl.some(e=>!at[e.dataset.t])) return {prompt:"Drag a value into every box in the equation first."}; let okD=true; const runOf=new Map(); (A.ANY?A.ANY.runs(sl):sl.map(x=>[x])).forEach(r=>r.forEach(x=>runOf.set(x,r))); sl.forEach(e=>{ let gd=at[e.dataset.t]===e.dataset.t; if(!gd){ const mine=runOf.get(e)||[e]; gd=mine.length>1&&mine.map(x=>x.dataset.t).sort().join()===mine.map(x=>at[x.dataset.t]).sort().join(); } e.classList.toggle("good",gd); e.classList.toggle("bad",!gd); if(!gd) okD=false; });
           if(!okD) return {ok:false,msg:s.subHint||"Each box gets the value of the variable it replaces."}; }
         const inp=body.querySelector('[data-sv="ans"]'); if(!A.parseTyped(inp.value)) return {prompt:"Type your answer as a number."};
         const wants=s.wants(S).filter(x=>isFinite(x)&&x!==0), cr=A.CALC? A.CALC.check(inp.value,wants,{tol:s.tol||.02,early:s.early?s.early(S):[]}) : wants.some(w=>near(num(inp.value),w,.02));
@@ -33914,6 +33918,21 @@ D.keep=function(id,roots,sim){ const KEY="as-keep-"+id, CT="input,textarea,selec
   return { mark(n){ if(!busy){ log.push(["m",n]); save(); } } }; };
 })();
 
+/* c9zz_anyorder.js (Dec 25, Forrest's rule: "always allow students to do things like that" = any mathematically equivalent order).
+   AS.ANY.runs(els): splits unlabeled answer boxes into groups whose members may trade places: boxes side by side in one product
+   (nothing between them but spaces, ×, · or parentheses) or every box of one plain sum (only + between them). A fraction bar,
+   a minus sign, an equals sign or a printed number between two boxes keeps them apart. Labeled boxes should not use this. */
+(function(){
+"use strict";
+const A=window.AS=window.AS||{};
+const bal=g=>(g.split("(").length)===(g.split(")").length), PRODR=/^[\s()×·]*$/, SUMR=/^[\s()]*\+[\s()]*$/, PROD={test:g=>PRODR.test(g)&&bal(g)}, SUM={test:g=>SUMR.test(g)&&bal(g)};   /* a lone ( or ) between two boxes means one of them is inside a bracket, so they stay apart */
+A.ANY={ runs(els){ const out=[], byP=new Map(); els.forEach(e=>{ const p=e.parentElement; if(!byP.has(p)) byP.set(p,[]); byP.get(p).push(e); });
+  byP.forEach((L,p)=>{ const ns=[...p.childNodes], set=new Set(L), gaps=[]; let cur=null; ns.forEach(n=>{ if(set.has(n)){ if(cur!==null) gaps.push(cur); cur=""; } else if(cur!==null&&!(n.tagName==="INPUT")) cur+=n.textContent; });
+    if(gaps.length&&gaps.every(g=>SUM.test(g))){ out.push(L.slice()); return; }
+    let run=[L[0]]; gaps.forEach((g,i)=>{ if(PROD.test(g)) run.push(L[i+1]); else { out.push(run); run=[L[i+1]]; } }); out.push(run); });
+  return out; } };
+})();
+
 /* Dec 25 (Forrest): one look for every element symbol drawn inside an atom, site-wide:
    white letter with a #1b2328 outline 0.2 of the font size, round joins, outline behind the white.
    The drawing helpers (U.atom, B.atomC, R.atom, A.molSVG, the organic, bond and ion pictures...) each pick black or white,
@@ -33953,6 +33972,22 @@ N.heatC=(c,x,y,deg=0,z=27,al=1)=>{ c.save(); c.globalAlpha*=al; c.translate(x,y)
   c.fillStyle=N.HEAT; c.fill(); c.lineJoin="round"; c.lineWidth=1.5/k*k; c.strokeStyle=N.INK; c.stroke(); c.restore(); };
 /* SVG: one heat arrow centered between (x1,y1) and (x2,y2), pointing from 1 to 2 */
 N.heatTo=(x1,y1,x2,y2,z=24)=>N.heat((x1+x2)/2,(y1+y2)/2,Math.atan2(x2-x1,-(y2-y1))*180/Math.PI,z);
+/* SVG: a long gold heat arrow from (x1,y1) to (x2,y2) with an ink edge; w = shaft width, head = head length (same sizes as T.arrow).
+   Forrest, Dec 25: energy absorbed and released in bond breaking and forming are both gold; direction and words tell them apart. */
+N.heatLine=(x1,y1,x2,y2,w=6,head=14)=>{ const a=Math.atan2(y2-y1,x2-x1), c=Math.cos(a), s=Math.sin(a), bx=x2-c*head, by=y2-s*head, hw=w/2, hh=Math.max(head*.6,hw+3), P=(x,y)=>`${x.toFixed(1)} ${y.toFixed(1)}`;
+  return `<path d="M${P(x1-s*hw,y1+c*hw)}L${P(bx-s*hw,by+c*hw)}L${P(bx-s*hh,by+c*hh)}L${P(x2,y2)}L${P(bx+s*hh,by-c*hh)}L${P(bx+s*hw,by-c*hw)}L${P(x1+s*hw,y1-c*hw)}Z" fill="${N.HEAT}" stroke="${N.INK}" stroke-width="1.5" stroke-linejoin="round"/>`; };
+})();
+
+/* c9zz_fit.js (Dec 25, Forrest: a check mark, unit or number must never run into a box's outline).
+   An answer box that is too narrow for what it shows (for example 6.02 × 10²³ after the formatter) grows to fit it. */
+(function(){
+"use strict";
+const TXT=/^(text|search|)$/;
+const fit=el=>{ if(!el||el.tagName!=="INPUT"||!TXT.test(el.type==="text"?"text":el.getAttribute("type")||"")) return;
+  el.style.minWidth=""; if(el.scrollWidth>el.clientWidth+1){ const room=(el.parentElement&&el.parentElement.clientWidth)||480; el.style.minWidth=Math.min(el.scrollWidth+30,Math.max(room,el.clientWidth))+"px"; } };
+const later=e=>{ setTimeout(()=>fit(e.target),0); setTimeout(()=>fit(e.target),80); };
+["input","change","focusout","keyup"].forEach(t=>document.addEventListener(t,later,true));
+(window.AS=window.AS||{}).fitBox=fit;
 })();
 
 /* ==== DEC9 END ==== */
