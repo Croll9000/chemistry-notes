@@ -33810,4 +33810,207 @@ S0.grahamDef=function(){
 const OLD=G.GrahamGame; G.GrahamGame=function(host){ return S0.game(host,S0.grahamDef()); }; G.GrahamGame._old=OLD;
 })();
 
+/* Dec 25: A.TABLE, the shared table-calculator engine (calculation game kind 2; rules doc https://claude.ai/artifact/CXi15RmXvg4Yh9C7mDbiD6).
+   A table game fills numbered boxes row by row, then adds or divides. The engine owns what is the same in every one:
+   - the game frame: options and New on top, Check (the top-right button), one feedback line, the streak chip;
+   - numbered boxes that open in order; Enter in any box = Check; a red box clears as soon as the student types;
+   - Check goes through the boxes in order and stops at the first one that is not right yet; each box is checked against
+     the student's own earlier boxes (chained), so rounding early never costs anything and an earlier box can be fixed any time;
+   - a right number with too few sig figs gets a yellow prompt (the box stays neutral);
+   - after 2 misses on the same box the message adds the setup for that box; after 3, Show me fills it in
+     and the problem no longer counts toward the streak.
+   A game is a short description: make(), html(P,bx), boxes(P,V) (in order), live(P,V) for its pictures, finish(P,V).
+   Games: molar mass, percent composition, empirical and molecular formula (old versions kept as ._old). */
+(function(){ const A=window.AS, S=A&&A.U6; if(!A||!A.Game||!S) return; const B=A.U4;
+const TB=A.TABLE={};
+TB.game=function(host,def){ let P=null, miss={}, helped=false, upd=null, solved=false, picks={}, kc=0;
+  const g=A.Game(host,{how:def.how});
+  const segs=(def.segs||[]).map(sg=>Object.assign({},sg)); segs.forEach(sg=>g.seg(sg.label,sg.choices,sg.value,v=>{ sg.value=v; next(); }));
+  g.button("Check",()=>check()); g.button(def.newLabel||"New problem",()=>next(),"ghost");
+  const $=sel=>g.stage.querySelector(sel), el=k=>g.stage.querySelector(`[data-k="${CSS.escape(k)}"]`);
+  const V={ raw:k=>{ const e=el(k); return e? e.value.trim() : ""; }, n:k=>{ const p=A.parseTyped(V.raw(k)); return p? p.v : null; }, el, pick:k=>picks[k]==null?null:picks[k] };
+  const bx=(key,w=78,o={})=>`<span class="calc-n">${++kc}</span><input class="inp id-bx" data-k="${key}" style="width:${w}px"${o.text?"":' inputmode="decimal"'}${o.sup?' data-sup="1"':""} autocomplete="off" aria-label="box ${kc}">`;
+  /* choice buttons: <button data-choice="key" data-v="value"> anywhere in the html; a click picks it and checks */
+  const choiceEl=(k,v)=>g.stage.querySelector(`[data-choice="${CSS.escape(k)}"][data-v="${CSS.escape(String(v))}"]`);
+  function wireIn(root){ A.$$("input[data-k]",root).forEach(i=>{ i.addEventListener("input",()=>{ i.classList.remove("no","bad","ok"); solved=false; live(); });
+      i.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); check(); } }); def.wire&&def.wire(P,i,V); });
+    A.$$("[data-choice]",root).forEach(b=>b.addEventListener("click",()=>{ const k=b.dataset.choice; picks[k]=b.dataset.v; A.$$(`[data-choice="${CSS.escape(k)}"]`,g.stage).forEach(x=>{ x.setAttribute("aria-pressed",String(x===b)); x.classList.remove("ok","no","right","wrong"); }); solved=false; live(); check(k); })); }
+  /* a part of the table that changes with a choice (percent to empirical, Step 5): drawn again, typed values kept */
+  const ctx={ mount(box,html,startK){ if(!box) return; const keep={}; A.$$("input[data-k]",box).forEach(i=>keep[i.dataset.k]=i.value); kc=startK; box.innerHTML=html(bx); A.$$("input[data-k]",box).forEach(i=>{ if(keep[i.dataset.k]!=null) i.value=keep[i.dataset.k]; }); wireIn(box); upd=B&&B.orderBoxes? B.orderBoxes(g.stage) : null; }, bx:()=>bx, k:()=>kc };
+  let showBtn=null; const dropShow=()=>{ if(showBtn){ showBtn.remove(); showBtn=null; } };
+  function next(){ g.fresh(); g.msg(""); miss={}; helped=false; solved=false; dropShow(); const opts={}; segs.forEach(sg=>opts[sg.key||sg.label]=sg.value);
+    P=def.make(opts,P); kc=0; picks={};
+    g.stage.innerHTML=def.html(P,bx); P._k=kc; wireIn(g.stage);
+    upd=B&&B.orderBoxes? B.orderBoxes(g.stage) : null; host[def.hostKey||"_tb"]=def.hook? def.hook(()=>P) : {P:()=>P}; host._tbl={P:()=>P,check,show:k=>showMe(k),pickSet:(k,v)=>{ const b=choiceEl(k,v); b&&b.click(); },V,boxes:()=>def.boxes(P,V),solved:()=>solved}; live(); }
+  function live(){ def.live&&def.live(P,V,g,ctx); }
+  /* upTo: a choice button checks only as far as itself. An empty box is a reminder, never a miss. */
+  function check(upTo){ dropShow(); const L=def.boxes(P,V);
+    for(const b of L){ const e=b.choice? choiceEl(b.k,picks[b.k]) : el(b.k);
+      if(b.choice? picks[b.k]==null : (e&&!V.raw(b.k))){ const nEl=e&&e.previousElementSibling&&e.previousElementSibling.classList.contains("calc-n")? e.previousElementSibling.textContent : null;
+        g.msg(b.choice? (b.bad&&b.bad(V))||"Make a choice." : nEl? `Fill in box ${nEl} next.` : "Fill in the next box.","warn"); e&&e.focus&&!b.choice&&e.focus(); return; }
+      const r=b.ok(V,V.raw(b.k));
+      if(typeof r==="string"){ e&&A.markBox(e,null); g.msg(r,"warn"); return; }
+      if(r!==true){ miss[b.k]=(miss[b.k]||0)+1; const n=miss[b.k]; e&&A.markBox(e,false); g.lose();
+        let m=(b.bad&&b.bad(V))||"Not yet. Check this box again."; const set=b.setup&&b.setup(V); if(n>=2&&set) m+=`<br><span class="sv-setup">${set}</span>`;
+        g.msg(m,"bad"); if(n>=3&&b.fill){ showBtn=A.h("button",{type:"button",class:"btn ghost","data-tb-show":b.k},"Show me"); showBtn.addEventListener("click",()=>showMe(b.k)); g.btns.insertBefore(showBtn,g.btns.firstChild); } return; }
+      e&&A.markBox(e,true); if(upTo&&b.k===upTo){ g.msg((b.good&&b.good(V))||"✔ Right. Go on to the next step.","good"); return; } }
+    solved=true; const fin=def.finish? def.finish(P,V,g) : "✔ Correct.";
+    if(helped) g.msg(fin+" Try a new one on your own to count it toward your streak.","good"); else { g.win(); g.msg(fin,"good"); } }
+  /* fill the first box that is not right yet (or the named one) */
+  function showMe(k){ const L=def.boxes(P,V); const b=k? L.find(x=>x.k===k) : L.find(x=>x.ok(V,V.raw(x.k))!==true); if(!b||!b.fill) return; helped=true; g.lose();
+    if(b.choice){ picks[b.k]=String(b.fill(V)); A.$$(`[data-choice="${CSS.escape(b.k)}"]`,g.stage).forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.v===picks[b.k]))); live(); check(b.k); return; }
+    const e=el(b.k); if(e){ e.disabled=false; e.value=String(b.fill(V)); e.dispatchEvent(new Event("input",{bubbles:true})); } check(); }
+  TB._last={check,showMe}; next(); return g; };
+
+/* ---------- shared checks ---------- */
+const amOK=(e,m)=>m!=null&&(Math.abs(m-S.am(e))<=.006||m===Math.round(S.am(e)));
+const chk=(raw,want,o)=>S.chk? S.chk(raw,want,o) : (A.CALC? A.CALC.check(raw,want,o) : false);
+TB.amOK=amOK;
+const nm=e=>{ const x=A.bySym&&A.bySym[e.toLowerCase()]; return x? x.name.toLowerCase() : e; };
+const sumOK=(raw,tot)=>{ const p=A.parseTyped(raw); if(p&&p.v===Math.round(tot)) return true; return chk(raw,tot,{tol:.002,minSf:1}); };
+const f2=x=>String(+(+x).toFixed(2));
+/* the element rows every table game shares: count × atomic mass = mass. pre = key prefix, f = formula */
+TB.elementRows=(f,{pre="",stepTxt=""}={})=>{ const p=S.parse(f); return S.order(f).flatMap(e=>[
+  {k:pre+"n"+e, ok:V=>V.n(pre+"n"+e)===p[e], bad:()=>`${stepTxt}Count the ${e} atoms in ${S.f(f)}.${/\(/.test(f)?" A subscript after parentheses multiplies every atom inside them.":""}`, setup:()=>/\(/.test(f)? `Count the ${e} atoms inside each set of parentheses, multiply by the subscript after the parentheses, then add any ${e} outside them.` : `The small number after ${e} is its count. No number means 1.`, fill:()=>p[e]},
+  {k:pre+"m"+e, ok:V=>amOK(e,V.n(pre+"m"+e)), bad:()=>`${stepTxt}Look up ${nm(e)} on the periodic table: its atomic mass is ${S.am(e).toFixed(2)} (or ${Math.round(S.am(e))} rounded to a whole number).`, fill:()=>S.am(e).toFixed(2)},
+  {k:pre+"t"+e, ok:(V,raw)=>{ const r=chk(raw,V.n(pre+"n"+e)*V.n(pre+"m"+e),{tol:.002,minSf:1}); return typeof r==="string"? `${e} row: ${r}` : r; }, bad:V=>`${stepTxt}${V.n(pre+"n"+e)} × ${V.raw(pre+"m"+e)} = ?`, setup:V=>`Multiply the number of atoms by the atomic mass: ${V.n(pre+"n"+e)} × ${V.raw(pre+"m"+e)}.`, fill:V=>f2(V.n(pre+"n"+e)*V.n(pre+"m"+e))}]); };
+TB.rowTotal=(f,V,pre="")=>S.order(f).reduce((t,e)=>t+(V.n(pre+"t"+e)||0),0);
+TB.rowsOK=(f,V,pre="")=>{ const p=S.parse(f); return S.order(f).filter(e=>{ const n=V.n(pre+"n"+e), m=V.n(pre+"m"+e), t=V.n(pre+"t"+e); return n===p[e]&&amOK(e,m)&&t!=null&&Math.abs(t-n*m)<=Math.max(.011,Math.abs(n*m)*.002); }); };
+const tableHTML=(f,bx,{massHead="Mass (g/mol)",amHead="Atomic mass (g/mol)",part=null,totLabel})=>{ const els=S.order(f);
+  return `<div class="tbl-wrap"><table class="nt calc-t"><tr><th>Element</th><th>Number of atoms</th><th></th><th>${amHead}</th><th></th><th>${massHead}</th></tr>${els.map(e=>`<tr data-e="${e}" class="${e===part?"s6-part":""}"><td><b>${e}</b>${e===part?` <small class="s6-tag">part</small>`:""}</td><td>${bx("n"+e,54)}</td><td class="op">×</td><td>${bx("m"+e)}</td><td class="op">=</td><td>${bx("t"+e,86)}</td></tr>`).join("")}<tr class="calc-tot"><td colspan="5" style="text-align:right">${totLabel}</td><td>${bx(part?"whole":"sum",86)}</td></tr></table></div>`; };
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const ECOL=e=>(B&&B.ATC&&B.ATC[e])||(A.U5&&A.U5.col?A.U5.col(e):"#9aa7ad");
+
+/* ---------- molar mass (replaces S.MolarMassGame): each right row drops that element onto the balance ---------- */
+if(S.MolarMassGame){ const U=A.U1, T=S.T;
+TB.molarMassDef=(o={})=>{ let shown=0, raf=0;
+  return { hostKey:"_mm", hook:gp=>({f:()=>gp().f}), newLabel:"New compound",
+    how:"Fill in the numbered boxes in order. For each element: count its atoms in the formula, look up its atomic mass on the periodic table (the full value or rounded to a whole number), and multiply. Each correct row drops that element onto the balance. Then add the masses to get the molar mass. Press Enter or Check to check your work.",
+    make:(op,old)=>{ let f; do{ f=pick(o.list||S.MOLMASS); } while(old&&f===old.f); shown=0; return {f}; },
+    html:(P,bx)=>`<div class="qp"><small>Find the molar mass of</small><div class="qp-t">${S.f(P.f)}${S.name(P.f)?` <span class="muted" style="font-size:15px">(${S.name(P.f)})</span>`:""}</div></div><div class="s6-mmg"><div data-r="t">${tableHTML(P.f,bx,{totLabel:`<b>Molar mass of ${S.f(P.f)}</b> (add the last column), g/mol`})}</div><div class="s6-mmbal" data-r="bal"></div></div><div data-r="party"></div>`,
+    boxes:P=>TB.elementRows(P.f).concat([{k:"sum",ok:(V,raw)=>{ const r=sumOK(raw,TB.rowTotal(P.f,V)); return typeof r==="string"? `Molar mass: ${r}` : r; },bad:()=>"Add up the last column.",setup:V=>`${S.order(P.f).map(e=>V.raw("t"+e)).join(" + ")} = ?`,fill:V=>f2(TB.rowTotal(P.f,V))}]),
+    live(P,V,g){ const st=g.stage, f=P.f, ok=TB.rowsOK(f,V), tgt=ok.reduce((t,e)=>t+V.n("t"+e),0);
+      S.order(f).forEach(e=>{ const tr=st.querySelector(`tr[data-e="${e}"]`); tr&&tr.classList.toggle("s6-rowok",ok.includes(e)); });
+      const draw=()=>{ const p=S.parse(f), W=300, H=330, Bl=U.balanceAt(10,140,shown.toFixed(2)+" g",1); let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="Balance showing ${shown.toFixed(2)} grams"><rect width="${W}" height="${H}" fill="#fff"/>`+Bl.svg;
+        const M=S.order(f).reduce((t,e)=>t+p[e]*S.am(e),0); let y=Bl.panY-2;
+        ok.forEach(e=>{ const m=V.n("t"+e), h=Math.max(16,110*(m/M)); y-=h; s+=`<g class="s6-drop"><rect x="${Bl.cx-60}" y="${y}" width="120" height="${h-2}" rx="5" fill="${ECOL(e)}" stroke="#1b2328" stroke-width="1.2"/>${T(Bl.cx,y+h/2+5,`${p[e]} ${e}: ${(+m.toFixed(2))} g`,{fs:12.5,w:800,c:/^(C|Fe|Cu|Al|Mg|Ca|Na|K|S)$/.test(e)?"#fff":"#1b2328"})}</g>`; });
+        s+=T(W/2,22,ok.length?`${ok.length} of ${S.order(f).length} elements on the balance`:"Correct rows go on the balance",{fs:13,w:800,c:"#5f6b72"}); const b=st.querySelector('[data-r="bal"]'); if(b) b.innerHTML=s+`</svg>`; };
+      cancelAnimationFrame(raf); const start=shown, t0=performance.now(); const step=()=>{ const k=Math.min(1,(performance.now()-t0)/500); shown=start+(tgt-start)*(1-Math.pow(1-k,3)); draw(); if(k<1) raf=requestAnimationFrame(step); }; step(); },
+    finish(P,V,g){ const f=P.f, p=S.parse(f), M=+V.n("sum").toFixed(2);
+      const pt=g.stage.querySelector('[data-r="party"]'); if(pt) pt.innerHTML=`<div class="s6-party">${S.order(f).flatMap(e=>Array.from({length:Math.min(p[e],8)},()=>`<span style="background:${ECOL(e)};animation-delay:${(Math.random()*.5).toFixed(2)}s;left:${(5+Math.random()*90).toFixed(1)}%">${e}</span>`)).join("")}</div>`;
+      return `✔ The molar mass of ${S.f(f)} is ${M} g/mol: 1 mole of ${S.f(f)} (6.02 × 10²³ ${S.pword(f)}) has a mass of ${M} g.`; } }; };
+const OLD=S.MolarMassGame; S.MolarMassGame=function(host,o={}){ return TB.game(host,TB.molarMassDef(o)); }; S.MolarMassGame._old=OLD; }
+
+/* ---------- percent composition (replaces S.PercentGame): part ÷ whole × 100, with the live pie ---------- */
+if(S.PercentGame){
+TB.percentDef=(o={})=>({ hostKey:"_pc", hook:gp=>({f:()=>gp().f,e:()=>gp().e}), newLabel:"New compound",
+  how:"Find the percent by mass of one element. Step 1: find the mass of every element in one mole (atoms × atomic mass); the highlighted row is the part. Step 2: add them for the whole (the molar mass). Step 3: divide the part by the whole and multiply by 100. Rounded whole-number atomic masses are accepted too. Press Enter or Check to check your work.",
+  make:(op,old)=>{ let f; do{ f=pick(o.list||S.PCTLIST); } while(old&&f===old.f); return {f,e:pick(S.order(f))}; },
+  html:(P,bx)=>`<div class="qp"><small>Percent composition</small><div class="qp-t">${A.CTX&&A.CTX.pct?A.CTX.pct(P.f):""}What is the percent by mass of <b>${P.e}</b> in ${S.f(P.f)}?</div></div><div style="margin-top:10px">${tableHTML(P.f,bx,{massHead:"Mass in 1 mole (g)",amHead:"Atomic mass",part:P.e,totLabel:`<b>Whole:</b> molar mass of ${S.f(P.f)} (add the last column)`})}
+    <div class="s6-frac"><span>% ${P.e} =</span><span class="s6-fr"><span>${bx("part",80)} <small>part (${P.e})</small></span><span>${bx("whole2",80)} <small>whole</small></span></span><span>× 100 =</span>${bx("pct",90)}<b>%</b></div></div><div class="center" data-r="bar"></div>`,
+  boxes:P=>{ const e=P.e; return TB.elementRows(P.f).concat([
+    {k:"whole",ok:(V,raw)=>{ const r=sumOK(raw,TB.rowTotal(P.f,V)); return typeof r==="string"? `Molar mass: ${r}` : r; },bad:()=>"The whole is the sum of the last column (the molar mass).",setup:V=>`${S.order(P.f).map(x=>V.raw("t"+x)).join(" + ")} = ?`,fill:V=>f2(TB.rowTotal(P.f,V))},
+    {k:"part",ok:(V,raw)=>chk(raw,V.n("t"+e),{tol:.003,minSf:1})===true,bad:V=>`The part is the mass of ${e} in one mole: the highlighted row (${V.raw("t"+e)}).`,setup:()=>`Copy the last box of the ${e} row.`,fill:V=>V.raw("t"+e)},
+    {k:"whole2",ok:(V,raw)=>chk(raw,V.n("whole"),{tol:.003,minSf:1})===true,bad:()=>"The whole is the molar mass you just added up.",setup:()=>"Copy the molar mass from the bottom of the table.",fill:V=>V.raw("whole")},
+    {k:"pct",ok:(V,raw)=>{ const r=chk(raw,V.n("part")/V.n("whole2")*100,{tol:.02}); return r; },bad:V=>`(${V.raw("part")} ÷ ${V.raw("whole2")}) × 100 = ?`,setup:V=>`Divide the part by the whole, then multiply by 100: ${V.raw("part")} ÷ ${V.raw("whole2")} × 100.`,fill:V=>(V.n("part")/V.n("whole2")*100).toFixed(1)}]); },
+  live(P,V,g){ const f=P.f, e=P.e, p=S.parse(f), els=S.order(f), ok=TB.rowsOK(f,V), M=els.reduce((s0,x)=>s0+p[x]*S.am(x),0), b=g.stage.querySelector('[data-r="bar"]'); if(!b||!S.pie) return;
+    b.innerHTML=S.pie(els.map(x=>({k:x,v:p[x]*S.am(x),col:ECOL(x),skip:!ok.includes(x),hi:x===e,cls:"s6-grow",lab:ok.includes(x)?`${x}: ${+V.n("t"+x).toFixed(2)} g`:`${x}: ?`})),{tot:M,title:`One mole of ${S.svgTxt(S.f(f))}: the ${e} part is outlined in orange`,aria:`Mass of each element in one mole of ${f}`}); },
+  finish(P,V,g){ const pct=V.n("part")/V.n("whole2")*100, b=g.stage.querySelector('[data-r="bar"]'); if(b&&S.pctBar) b.innerHTML=S.pctBar(P.f);
+    return `✔ ${S.f(P.f)} is ${pct.toFixed(1)}% ${P.e} by mass: in every 100 g of ${S.f(P.f)}, about ${pct.toFixed(1)} g is ${P.e}.`; } });
+const OLD=S.PercentGame; S.PercentGame=function(host,o={}){ return TB.game(host,TB.percentDef(o)); }; S.PercentGame._old=OLD; }
+
+/* ---------- empirical and molecular formula (replaces S.EmpiricalGame) ---------- */
+if(S.EmpiricalGame&&S.empirical&&S.MOLEC){ const R=A.U5;
+const pic=(f,lab)=>`<div class="s6-pcard">${R.molBox(f,1,{w:230,h:130,max:1.6})}<b>${lab}</b></div>`;
+const rpic=(f,lab)=>`<div class="s6-pcard">${R.ratioSVG(f,{k:1.25})}<b>${lab}</b></div>`;
+const opRow=(sym,lab,key,els)=>`<tr class="calc-op"><td>${lab}</td>${els.map(()=>`<td><span class="opsym">${sym}</span> <b data-op="${key}">?</b></td>`).join("")}</tr>`;
+const normF=t=>B&&B.normF? B.normF(t) : String(t).replace(/<[^>]+>/g,"").replace(/[₀-₉]/g,c=>"0123456789"["₀₁₂₃₄₅₆₇₈₉".indexOf(c)]).replace(/\s+/g,"");
+TB.empiricalDef=(o={})=>({ hostKey:"_em", newLabel:"New formula",
+  how:o.how||"Empirical: divide every subscript by the largest number that divides all of them evenly. Molecular: find the mass of the empirical formula, divide the mass of the molecular formula (compound) by it, then multiply every subscript by that number. Press Enter or Check to check your work.",
+  segs:o.mode? [] : [{label:"Find the",key:"mode",choices:[["emp","Empirical formula"],["mol","Molecular formula"]],value:"emp"}],
+  make:(op,old)=>{ const mode=o.mode||op.mode||"emp"; let f; do{ f=pick(S.MOLEC); } while(old&&f===old.f); return {f,E:S.empirical(f),mode}; },
+  html:(P,bx)=>{ const {f,E}=P, p=S.parse(f), els=S.order(f), pe=S.parse(E.f), ee=S.order(E.f);
+    if(P.mode==="emp") return `<div class="qp"><small>Write the empirical formula of</small><div class="qp-t">${S.f(f)}</div></div><div class="s6-pic" data-r="pic">${pic(f,`One molecule of ${S.f(f)}`)}</div><div style="margin-top:10px">
+      <div class="s6-sh">Step 1: Find the largest number that divides every subscript evenly.</div><div class="id-eq"><span>Divide every subscript by</span>${bx("g",64)}</div>
+      <div class="s6-sh">Step 2: Divide each subscript.</div><div class="tbl-wrap"><table class="nt calc-t s6-ops"><tr><th></th>${els.map(e=>`<th>${e}</th>`).join("")}</tr><tr><td>Subscripts in ${S.f(f)}</td>${els.map(e=>`<td>${p[e]}</td>`).join("")}</tr>${opRow("÷","Divide","g",els)}<tr class="calc-res"><td>= Lowest ratio</td>${els.map(e=>`<td>${bx("s"+e,54)}</td>`).join("")}</tr></table></div>
+      <div class="s6-sh">Step 3: Write the formula with the new subscripts.</div><div class="id-eq"><span>Empirical formula:</span>${bx("f",140,{text:1})}</div></div>`;
+    const M=S.mm(f);
+    return `<div class="qp"><small>Find the molecular formula</small><div class="qp-t">Empirical formula ${S.f(E.f)}; molar mass of the compound ${M.toFixed(2)} g/mol</div></div><div class="s6-pic" data-r="pic">${rpic(E.f,`Empirical formula ${S.f(E.f)}: a ratio, not a molecule`)}</div><div style="margin-top:10px">
+      <div class="s6-sh">Step 1: Find the mass of the empirical formula ${S.f(E.f)}.</div>${tableHTML(E.f,bx,{amHead:"Atomic mass",totLabel:"<b>Mass of the empirical formula</b> (add the last column)"}).replace('data-k="sum"','data-k="me"')}
+      <div class="s6-sh">Step 2: Divide the mass of the molecular formula (compound) by the mass of the empirical formula.</div><div class="s6-frac"><span class="s6-fr"><span>${M.toFixed(2)} g/mol <small>compound</small></span><span>${bx("me2",86)} g/mol <small>empirical formula</small></span></span><span>=</span>${bx("x",60)}<small class="muted">(a whole number)</small></div>
+      <div class="s6-sh">Step 3: Multiply every subscript in the empirical formula by that number.</div><div class="tbl-wrap"><table class="nt calc-t s6-ops"><tr><th></th>${ee.map(e=>`<th>${e}</th>`).join("")}</tr><tr><td>Subscripts in ${S.f(E.f)}</td>${ee.map(e=>`<td>${pe[e]}</td>`).join("")}</tr>${opRow("×","Multiply","x",ee)}<tr class="calc-res"><td>= Molecular formula subscripts</td>${ee.map(e=>`<td>${bx("s"+e,54)}</td>`).join("")}</tr></table></div>
+      <div class="id-eq"><span>Molecular formula:</span>${bx("f",140,{text:1})}</div></div>`; },
+  wire:(P,i)=>{ if(i.dataset.k==="f") i.addEventListener("input",()=>B.autoSub&&B.autoSub(i)); },
+  boxes:P=>{ const {f,E}=P;
+    if(P.mode==="emp"){ const p=S.parse(f), els=S.order(f);
+      return [{k:"g",ok:V=>V.n("g")===E.g,bad:()=>E.g===1?`The subscripts ${els.map(e=>p[e]).join(", ")} have no common factor except 1: divide by 1.`:`What is the largest number that divides ${els.map(e=>p[e]).join(", ")} evenly?`,setup:()=>`Try ${els.map(e=>p[e]).join(", ")} ÷ 2, ÷ 3, ... and keep the largest number that gives whole numbers for all of them.`,fill:()=>E.g}]
+        .concat(els.map(e=>({k:"s"+e,ok:V=>V.n("s"+e)===p[e]/V.n("g"),bad:V=>`${p[e]} ÷ ${V.raw("g")} = ?`,fill:V=>p[e]/V.n("g")})))
+        .concat([{k:"f",ok:V=>normF(V.raw("f"))===E.f,bad:()=>"Write the symbols in the same order, with the new subscripts (leave off subscripts of 1).",setup:()=>`Write ${els.join(", ")} in that order, each followed by its new subscript.`,fill:()=>E.f}]); }
+    const pe=S.parse(E.f), ee=S.order(E.f), Mm=S.mm(f), x=Math.round(Mm/S.mm(E.f));
+    return TB.elementRows(E.f,{stepTxt:"Step 1: "}).concat([
+      {k:"me",ok:(V,raw)=>{ const r=sumOK(raw,TB.rowTotal(E.f,V)); return typeof r==="string"? `Step 1: ${r}` : r; },bad:()=>"Step 1: add up the last column.",fill:V=>f2(TB.rowTotal(E.f,V))},
+      {k:"me2",ok:(V,raw)=>chk(raw,V.n("me"),{tol:.003,minSf:1})===true,bad:()=>"Step 2: the bottom is the mass of the empirical formula from Step 1.",fill:V=>V.raw("me")},
+      {k:"x",ok:V=>{ const xv=V.n("x"); if(xv==null) return false; if(!Number.isInteger(xv)&&Math.abs(xv-x)<.3) return `Step 2: round ${V.raw("x")} to the nearest whole number. Molecules have whole numbers of atoms.`; return xv===x; },bad:V=>`Step 2: ${Mm.toFixed(2)} ÷ ${V.raw("me2")} = ? Then round to the nearest whole number.`,fill:()=>x}]
+      .concat(ee.map(e=>({k:"s"+e,ok:V=>V.n("s"+e)===pe[e]*x,bad:()=>`Step 3: ${pe[e]} × ${x} = ?`,fill:()=>pe[e]*x})))
+      .concat([{k:"f",ok:V=>normF(V.raw("f"))===f,bad:()=>`Write each symbol with its new subscript, in the same order as ${S.f(E.f)}.`,fill:()=>f}])); },
+  live(P,V,g){ A.$$("[data-op]",g.stage).forEach(b=>{ b.textContent=V.raw(b.dataset.op)||"?"; }); },
+  finish(P,V,g){ const {f,E}=P, pc=g.stage.querySelector('[data-r="pic"]');
+    if(P.mode==="emp"){ if(E.g>1&&pc) pc.innerHTML=pic(f,`Molecule: ${S.f(f)}`)+`<span class="s6-par">÷ ${E.g} →</span>`+rpic(E.f,`Simplest ratio: ${S.f(E.f)}`); return E.g===1?`✔ ${S.f(f)} is already an empirical formula.`:`✔ ${S.f(f)} ÷ ${E.g} → ${S.f(E.f)}: the same ratio of atoms, in the smallest whole numbers.`; }
+    const x=Math.round(S.mm(f)/S.mm(E.f)); if(pc) pc.innerHTML=rpic(E.f,`Empirical: ${S.f(E.f)}`)+`<span class="s6-par">× ${x} →</span>`+pic(f,`Molecule: ${S.f(f)}`); return `✔ ${S.f(E.f)} × ${x} → ${S.f(f)}.`; } });
+const OLD=S.EmpiricalGame; S.EmpiricalGame=function(host,o={}){ return TB.game(host,TB.empiricalDef(o)); }; S.EmpiricalGame._old=OLD; }
+/* ---------- percent composition to empirical formula (replaces S.PctEmpGame, the Dec 18 c9t version; kept as ._old).
+   Assume 100 g, convert to moles, divide by the smallest, then decide: round, or multiply first. The decision is judged
+   from the true ratios (Dec 18 rule), and only after Steps 1-3 are right; editing Steps 1-3 sends Check back to them. ---------- */
+if(S.PctEmpGame&&S.PCT2EMP){
+const near=x=>Math.abs(x-Math.round(x))<=.1;
+const bestMult=rat=>{ for(const m of [2,3,4,5,6]) if(Object.values(rat).every(x=>Math.abs(x*m-Math.round(x*m))<=.1*m)) return m; return 2; };
+const cfI=(top,bot)=>`<span class="cf"><span class="pr pl">(</span><span class="fr"><span>${top}</span><span>${bot}</span></span><span class="pr pR">)</span></span>`;
+const normF=t=>B&&B.normF? B.normF(t) : String(t).replace(/\s+/g,"");
+TB.pctEmpDef=()=>({ hostKey:"_pe", newLabel:"New compound",
+  how:"Work through the steps in order; each box opens when the one before it is filled in. Assume a 100 g sample, so each percent becomes grams. Convert each mass to moles and divide every mole value by the smallest one. Then decide: if every ratio is close to a whole number, round; if not, multiply every ratio by the same small number first. Press Enter or Check to check your work.",
+  make:(op,old)=>{ let c; do{ c=pick(S.PCT2EMP); } while(old&&c===old.c); const E=c.map(x=>x[0]), m=E.map(e=>c.find(x=>x[0]===e)[1]/S.am(e)), mn=Math.min(...m);
+    const rat=Object.fromEntries(E.map((e,i)=>[e,m[i]/mn])), yn=Object.values(rat).every(near)?"y":"n", mult=yn==="n"?bestMult(rat):1;
+    return {c,E,rat,yn,mult,f:E.map(e=>{ const n=Math.round(rat[e]*mult); return e+(n>1?n:""); }).join("")}; },
+  html:(P,bx)=>{ const {c,E}=P, nm=e=>A.bySym[e.toLowerCase()].name.toLowerCase();
+    const s1=E.map(e=>`<tr><td><b>${e}</b></td><td>${c.find(x=>x[0]===e)[1].toFixed(1)}%</td><td class="op">of 100 g =</td><td>${bx("g"+e,76)} g</td></tr>`).join("");
+    const s2=E.map(e=>`<div class="mth lr-eq s6-da s6-one"><span class="s6-dg" data-dg="${e}">? g</span>&nbsp;${S.u("g",e)} × ${cfI(`1 ${S.u("mol",e)}`,`${bx("a"+e,76)} ${S.u("g",e)}`)} = ${bx("m"+e,92)} ${S.u("mol",e)}</div>`).join("");
+    const s3=`<div class="id-eq"><span>Smallest number of moles:</span>${bx("min",92)}<span>mol</span></div><div class="tbl-wrap"><table class="nt calc-t s6-ops"><tr><th></th>${E.map(e=>`<th>${e}</th>`).join("")}</tr><tr><td>Moles</td>${E.map(e=>`<td data-mv="${e}">?</td>`).join("")}</tr><tr class="calc-op"><td>Divide</td>${E.map(()=>`<td><span class="opsym">÷</span> <b data-op="min">?</b></td>`).join("")}</tr><tr class="calc-res"><td>= Mole ratio</td>${E.map(e=>`<td>${bx("r"+e,70)}</td>`).join("")}</tr></table></div>`;
+    return `<div class="qp"><small>Determine the empirical formula</small><div class="qp-t">${(A.CTX&&A.CTX.emp&&A.CTX.emp(c))||"A compound is"} ${c.map(([e,p])=>`${p.toFixed(1)}% ${nm(e)}`).join(" and ").replace(/ and (?=.* and )/,", ")} by mass.</div></div>
+      <div class="s6-pic" data-r="bar">${S.pie?S.pie(c.map(([e,p])=>({k:e,v:p,col:ECOL(e),lab:`${e}: ${p} g (${p}%)`})),{tot:100,title:"Assume a 100 g sample:",aria:"A 100 gram sample split by mass"}):""}</div>
+      <div style="margin-top:10px"><div class="s6-sh">Step 1: Assume 100 g. Each percent becomes grams.</div><div class="tbl-wrap"><table class="nt calc-t"><tr><th>Element</th><th>Percent</th><th></th><th>Mass</th></tr>${s1}</table></div>
+      <div class="s6-sh">Step 2: Convert each mass to moles (dimensional analysis).</div>${s2}
+      <div class="s6-sh">Step 3: Divide every mole value by the smallest one.</div>${s3}
+      <div class="s6-sh">Step 4: Is every mole ratio close to a whole number (within about 0.1)?</div>
+      <div class="qc-o" style="justify-content:center"><button type="button" data-choice="yn" data-v="y">Yes: round each ratio</button><button type="button" data-choice="yn" data-v="n">No: multiply first</button></div>
+      <div data-r="s5"></div></div>`; },
+  wire:(P,i)=>{ if(i.dataset.k==="f") i.addEventListener("input",()=>B.autoSub&&B.autoSub(i)); },
+  boxes:P=>{ const {c,E}=P; const L=[];
+    c.forEach(([e,p])=>L.push({k:"g"+e,ok:(V,raw)=>chk(raw,p,{tol:.001,minSf:1})===true,bad:()=>`Step 1: assume 100 g, so ${p}% of 100 g = ${p} g of ${e}.`,fill:()=>p}));
+    E.forEach(e=>{ L.push({k:"a"+e,ok:V=>amOK(e,V.n("a"+e)),bad:()=>`Step 2: the bottom of the conversion factor is the atomic mass of ${e}: ${S.am(e).toFixed(2)} g (or ${Math.round(S.am(e))} g rounded).`,fill:()=>S.am(e).toFixed(2)});
+      L.push({k:"m"+e,ok:(V,raw)=>{ const r=chk(raw,V.n("g"+e)/V.n("a"+e),{tol:.03}); return typeof r==="string"? `Step 2, ${e}: ${r}` : r; },bad:V=>`Step 2: ${V.raw("g"+e)} g ÷ ${V.raw("a"+e)} g/mol = ?`,setup:()=>"Grams × (1 mol ÷ grams per mole): divide the mass by the atomic mass.",fill:V=>(V.n("g"+e)/V.n("a"+e)).toPrecision(3)}); });
+    const mol=V=>E.map(e=>V.n("m"+e)), mn=V=>Math.min(...mol(V));
+    L.push({k:"min",ok:(V,raw)=>chk(raw,mn(V),{tol:.001,minSf:1})===true,bad:()=>"Step 3: the smallest number of moles is the smallest value you found in Step 2.",fill:V=>V.raw("m"+E[mol(V).indexOf(mn(V))])});
+    E.forEach(e=>L.push({k:"r"+e,ok:V=>{ const w=V.n("m"+e)/V.n("min"), x=V.n("r"+e); return x!=null&&Math.abs(x-w)<=Math.max(.06,w*.03); },bad:V=>`Step 3: keep two decimal places and do not round yet. ${V.raw("m"+e)} ÷ ${V.raw("min")} = ?`,fill:V=>(V.n("m"+e)/V.n("min")).toFixed(2)}));
+    L.push({k:"yn",choice:true,ok:V=>V.pick("yn")===P.yn,
+      bad:V=>{ if(V.pick("yn")==null) return "Step 4: are all the mole ratios close to whole numbers? Choose Yes or No."; const odd=E.find(e=>!near(P.rat[e])); return V.pick("yn")==="y"? `Step 4: look again: ${odd}’s ratio is ${V.raw("r"+odd)}, which is not within 0.1 of a whole number. Rounding it now would change the formula, so multiply first.` : "Step 4: look again: every ratio is within about 0.1 of a whole number, so you can round them."; },
+      good:V=>V.pick("yn")==="y"? "✔ Every ratio is close to a whole number, so round them (Step 5)." : "✔ At least one ratio is not close to a whole number, so multiply first (Step 5).",
+      setup:()=>"A ratio like 1.5, 1.33 or 1.25 is not close to a whole number. A ratio like 1.98 or 3.04 is.",fill:()=>P.yn});
+    if(P.yn==="n"){ L.push({k:"mult",ok:V=>V.n("mult")===P.mult,bad:V=>{ const um=V.n("mult"); return um!=null&&um>P.mult&&E.every(e=>{ const x=V.n("r"+e)*um; return Math.abs(x-Math.round(x))<=.1*um; })? `Step 5: × ${um} works, but a smaller number (× ${P.mult}) also makes every ratio whole. Use the smallest.` : `Step 5: ${V.raw("r"+E.find(e=>!near(P.rat[e])))} is not close to a whole number. Try × 2, × 3 or × 4 until every product is close to a whole number.`; },setup:()=>"About .5 → × 2; about .33 or .67 → × 3; about .25 or .75 → × 4.",fill:()=>P.mult});
+      E.forEach(e=>L.push({k:"p"+e,ok:V=>{ const w=V.n("r"+e)*V.n("mult"), x=V.n("p"+e); return x!=null&&Math.abs(x-w)<=Math.max(.06,w*.03); },bad:V=>`Step 5: ${V.raw("r"+e)} × ${V.raw("mult")} = ?`,fill:V=>(V.n("r"+e)*V.n("mult")).toFixed(2)})); }
+    E.forEach(e=>L.push({k:"s"+e,ok:V=>{ const base=P.yn==="n"?V.n("p"+e):V.n("r"+e); return V.n("s"+e)===Math.round(base); },bad:V=>{ const base=P.yn==="n"?V.n("p"+e):V.n("r"+e); return `Step 5: ${+base.toFixed(2)} rounds to ${Math.round(base)}.`; },fill:V=>Math.round(P.yn==="n"?V.n("p"+e):V.n("r"+e))}));
+    L.push({k:"f",ok:V=>normF(V.raw("f"))===P.f,bad:()=>"Step 6: write each symbol with its subscript, in the same order (leave off subscripts of 1).",setup:()=>`Write ${E.join(", ")} in that order, each followed by its subscript (no 1s).`,fill:()=>P.f});
+    return L; },
+  live(P,V,g,ctx){ const st=g.stage, E=P.E, q=s=>st.querySelector(s);
+    const want=V.pick("yn"); if(want&&P._s5!==want){ P._s5=want; const head=`<tr><th></th>${E.map(e=>`<th>${e}</th>`).join("")}</tr><tr><td>Mole ratio</td>${E.map(e=>`<td data-rv="${e}">?</td>`).join("")}</tr>`;
+      ctx.mount(q('[data-r="s5"]'),bx=>{ let h= want==="y"? `<div class="s6-sh">Step 5: Round each ratio to the nearest whole number. These are the subscripts.</div><div class="tbl-wrap"><table class="nt calc-t s6-ops">${head}<tr class="calc-res"><td>Round → subscript</td>${E.map(e=>`<td>${bx("s"+e,54)}</td>`).join("")}</tr></table></div>`
+        : `<div class="s6-sh">Step 5: Multiply every ratio by the same small whole number (about .5 → × 2; about .33 or .67 → × 3; about .25 or .75 → × 4). Then round.</div><div class="id-eq"><span>Multiply every ratio by</span>${bx("mult",54)}</div><div class="tbl-wrap"><table class="nt calc-t s6-ops">${head}<tr class="calc-op"><td>Multiply</td>${E.map(()=>`<td><span class="opsym">×</span> <b data-op="mult">?</b></td>`).join("")}</tr><tr class="calc-res"><td>= Product</td>${E.map(e=>`<td>${bx("p"+e,64)}</td>`).join("")}</tr><tr class="calc-res"><td>Round → subscript</td>${E.map(e=>`<td>${bx("s"+e,54)}</td>`).join("")}</tr></table></div>`;
+        return h+`<div class="s6-sh">Step 6: Write the empirical formula.</div><div class="id-eq"><span>Empirical formula:</span>${bx("f",140,{text:1})}</div>`; },P._k); }
+    E.forEach(e=>{ const dg=q(`[data-dg="${e}"]`); if(dg) dg.textContent=V.raw("g"+e)||"? g"; const mv=q(`[data-mv="${e}"]`); if(mv) mv.textContent=V.raw("m"+e)||"?"; A.$$(`[data-rv="${e}"]`,st).forEach(c=>c.textContent=V.raw("r"+e)||"?"); });
+    A.$$("[data-op]",st).forEach(b=>b.textContent=V.raw(b.dataset.op)||"?");
+    const ready=E.every(e=>V.raw("r"+e)!==""); A.$$('[data-choice="yn"]',st).forEach(b=>b.disabled=!ready); },
+  finish:P=>`✔ The empirical formula is ${S.f(P.f)}.` });
+const OLD=S.PctEmpGame; S.PctEmpGame=function(host){ return TB.game(host,TB.pctEmpDef()); }; S.PctEmpGame._old=OLD; }
+
+})();
+
 /* ==== DEC9 END ==== */
