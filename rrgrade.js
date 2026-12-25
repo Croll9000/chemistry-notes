@@ -425,7 +425,7 @@ const CUT=/^(because|since|so|while|whereas|but|therefore|thus|which|although|ho
 /* ---------- text preparation ---------- */
 const SB={'₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9','⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁺':'+','⁻':'-'};
 function prep(s,voc){
- s=String(s||'').replace(/[₀-₉⁰¹²³⁴-⁹⁺⁻]/g,c=>SB[c]||c).replace(/[Δ∆△]\s*H/g,' deltah ').replace(/\bdelta\s*h\b/gi,' deltah ').replace(/δ\s*\+/g,' partially positive ').replace(/δ\s*[-−–]/g,' partially negative ')
+ s=String(s||'').replace(/n["“”]t\b/g,"n't").replace(/[₀-₉⁰¹²³⁴-⁹⁺⁻]/g,c=>SB[c]||c).replace(/[Δ∆△]\s*H/g,' deltah ').replace(/\bdelta\s*h\b/gi,' deltah ').replace(/δ\s*\+/g,' partially positive ').replace(/δ\s*[-−–]/g,' partially negative ')
   .replace(/\(?\b(aq|ℓ)\)/g,' ').replace(/([A-Za-z0-9])\((s|l|g)\)/g,'$1 ').replace(/\n+/g,'. ').replace(/([a-z0-9%°)]) (?=(?:They|It|The|This|These|Because|Its|In|Both|Also|Therefore|However|Since|When|As|So|Even|On)\b)/g,'$1. ');
  s=s.replace(/([a-z])\s*[<]\s*/gi,'$1 less than ').replace(/([a-z])\s*[>](?!\s*\d*[A-Z])\s*/gi,'$1 greater than ').replace(/\s*(?:→|⟶|-+>|=+>)\s*/g,' yields ');
  s=s.replace(/(^|[^\d.])\.(\d)/g,'$10.$2').replace(/\b([A-D])\b(?=\s+(?:has|had|is|was|will|would|took|takes|evap|does|did|because))/g,(m,a,i,all)=>a=='A'&&i==0&&!/^A (has|had|is|was|will|would|took|takes|evap|does|did|because)/.test(all)?m:'letter-'+a);
@@ -449,7 +449,7 @@ const SPLIT=/\s*(?:[;!?]+|\.(?!\d))\s*/;
 function sentences(s){return s.split(SPLIT).map(x=>x.replace(/,/g,' , ')).filter(x=>x.trim()).map(x=>{
   const raw=x.trim().split(/\s+/);const tk=[],cl=[];let c=0;raw.forEach(w=>{if(w==','){c++;return;}toks(w).forEach(t=>{if(CUT.test(t))c++;tk.push(t);cl.push(c);});});return {tk,cl};});}
 function negAt(S,i,end){for(let j=i-1;j>=0&&j>=i-9;j--)if(/^(prevent|unable|stops?$|stopp|keeps?$)/.test(S.tk[j])&&(/^(prevent|unable|stop)/.test(S.tk[j])||S.tk.slice(j,i).includes('from')))return true;
- for(let j=i-1;j>=0&&j>=i-5;j--){if(S.cl[j]!==S.cl[i])break;if(NEG.includes(S.tk[j])&&!(S.tk[j]=='no'&&S.tk[j+1]=='matter')&&!(S.tk[j]=='not'&&/^(only|valid|true|correct|right|accurate)$/.test(S.tk[j+1]||'')))return true;}
+ for(let j=i-1;j>=0&&j>=i-5;j--){if(S.cl[j]!==S.cl[i])break;if(PRON.includes(S.tk[j])&&S.tk.slice(j+1,j+5).some(w=>/^(is|are|was|were|has|have|will|melts|boils)$/.test(w))&&j>0&&!/^(if|that|when)$/.test(S.tk[j-1])&&S.tk[j+1]!='not')break; /* run-on: "it is not metal its melting point is ..." starts a new statement */if(NEG.includes(S.tk[j])&&!(S.tk[j]=='no'&&S.tk[j+1]=='matter')&&!(S.tk[j]=='not'&&/^(only|valid|true|correct|right|accurate)$/.test(S.tk[j+1]||'')))return true;}
  return S.tk[i]=='nonreactive'?false:false;}
 const DM=(w)=>UP.some(t=>hit(w,t))&&!/^(over|under)[a-z]/.test(w)?'up':DN.some(t=>hit(w,t))?'down':null;
 const flip=d=>d=='up'?'down':'up';
