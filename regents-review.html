@@ -100,6 +100,8 @@
 .rr-body .model p{margin:8px 0 0}
 .rr-body tr.right td{background:var(--good-bg)}.rr-body tr.wrong td{background:var(--bad-bg)}
 .rr-row tr[tabindex]{cursor:pointer}.rr-row tr[tabindex]:hover td{box-shadow:inset 0 0 0 99px rgba(64,186,210,.18)}
+.rr-body .choice.sel{border-color:var(--teal-deep);background:#d5eff5;box-shadow:inset 0 0 0 1px var(--teal-deep)}
+.rr-body tr.sel td,.rr-row tr.sel:hover td{background:#aee0ea;box-shadow:inset 0 2px 0 var(--teal-deep),inset 0 -2px 0 var(--teal-deep);font-weight:600}
 .rr-row tr:focus-visible{outline:3px solid var(--orange);outline-offset:-2px}
 .rr-res{width:100%;border-collapse:collapse;color:var(--ink);font-size:16px}
 .rr-res td,.rr-res th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
@@ -131,7 +133,7 @@
 <main class="wrap">
   <div id="rr-home">
   <section class="hero">
-    <div class="hero-t"><span class="eyebrow">Regents Chemistry</span><h1>Regents Review</h1><p>This page has all 98 questions from the June 2026 and August 2026 Regents exams. Choose a cluster to practice, or find the questions on one topic. Your first answer to each question is your score.</p></div>
+    <div class="hero-t"><span class="eyebrow">Regents Chemistry</span><h1>Regents Review</h1><p>This page has all 98 questions from the June 2026 and August 2026 Regents exams. Choose a cluster to practice, or find the questions on one topic. Your final answer to each question is your score.</p></div>
     <div class="hero-art" id="hero"></div>
   </section>
   <div class="rr-tabs" id="rr-tabs" role="tablist" aria-label="Regents Review">
@@ -245,30 +247,33 @@ const SVG={
  co2:`<svg viewBox="0 0 260 80" width="260" role="img" aria-label="Electron-dot diagram of carbon dioxide" style="display:block;margin:6px 0"><g font-family="Inter,sans-serif" font-size="34" font-weight="600" text-anchor="middle" fill="#1b2328"><text x="50" y="52">O</text><text x="130" y="52">C</text><text x="210" y="52">O</text></g><g fill="#1b2328">${[[86,30],[86,50],[96,30],[96,50],[164,30],[164,50],[174,30],[174,50],[44,14],[56,14],[44,66],[56,66],[204,14],[216,14],[204,66],[216,66]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.4"/>`).join("")}</g></svg>`,
  he4:`<svg viewBox="0 0 110 100" width="110" role="img" aria-label="A nucleus with two protons and two neutrons" style="display:block;margin:6px 0"><g stroke="#1b2328" stroke-width="2"><circle cx="38" cy="34" r="19" fill="#c9ced1"/><circle cx="70" cy="66" r="19" fill="#c9ced1"/><circle cx="72" cy="32" r="19" fill="#fff"/><circle cx="36" cy="68" r="19" fill="#fff"/></g><g font-family="Inter,sans-serif" font-size="24" text-anchor="middle" fill="#1b2328"><text x="72" y="40">+</text><text x="36" y="76">+</text></g></svg>`};
 function question(x){
-  const q=h("div",{class:"q",id:"q-"+x.id}); let tries=0;
+  const q=h("div",{class:"q",id:"q-"+x.id}); 
   q.innerHTML=`<div class="stem"><span class="qn">${x.q}</span>${x.stem} [1]</div>${x.pre?block(x.pre):""}`;
   const fb=h("div",{class:"fb",role:"status"}); fb.hidden=true;
   const see=()=>`<div class="rr-see" style="margin-top:6px"><b>${topic(x).name}.</b> Notes: ${links(x.see)}</div>`;
   const keep=(p,a)=>{ if(!S[x.id]){ S[x.id]={p:p?1:0}; if(a!==undefined) S[x.id].a=a; save(); x.c.paint(); results(); } q.classList.toggle("ok",!!p); q.classList.toggle("no",!p); };
-  const say=(ok,done)=>{ fb.hidden=false; fb.className="fb "+(ok?"good":"bad"); fb.innerHTML=(ok?"✔ Correct. ":"✘ Not quite. ")+(ok||done?x.why+see():"Your first answer is the one that counts. You can try one more time."); };
+  const say=ok=>{ fb.hidden=false; fb.className="fb "+(ok?"good":"bad"); fb.innerHTML=(ok?"✔ Correct. ":x.t==="fill"?`✘ Not quite. <b>Correct answer:</b> ${x.key.join(" <i>or</i> ")}. `:`✘ Not quite. The correct answer is <b>(${x.ans})</b>. `)+x.why+see(); };
   const old=S[x.id];
   if(x.t==="mc"||x.t==="row"){
     let items, box, over=false;
     if(x.t==="mc"){ box=h("div",{class:"choices"+(x.g4?" rr-g4":"")}); items=x.ch.map((c,i)=>{ const g=x.g4&&c.slice(1).split("|"); const b=h("button",{class:"choice",type:"button"},`<span class="cn">(${i+1})</span>${g?`<img src="rr-${g[0]}.webp" alt="${g[1]}" width="190" height="190">`:`<span>${c}</span>`}`); box.appendChild(b); return b; }); }
     else { box=h("div",{class:"tbl-wrap rr-row"}); box.innerHTML=`<table class="nt"><tr><th>Row</th>${x.head.map(t=>`<th>${t}</th>`).join("")}</tr>${x.rows.map((r,i)=>`<tr tabindex="0" role="button" aria-label="Row ${i+1}"><td>(${i+1})</td>${r.map(t=>`<td>${t}</td>`).join("")}</tr>`).join("")}</table>`; items=[...box.querySelectorAll("tr[tabindex]")]; q.appendChild(h("div",{class:"muted",style:"font-size:14.5px"},"Select a row in the table.")); }
-    const lock=()=>{ over=true; items.forEach((b,i)=>{ if(b.tagName==="BUTTON") b.disabled=true; else b.removeAttribute("tabindex"); if(i+1===x.ans) b.classList.add("right"); }); };
-    const pick=i=>{ if(over||items[i].classList.contains("wrong")) return; const ok=i+1===x.ans; tries++; keep(tries===1?ok:!!(S[x.id]&&S[x.id].p),i+1); if(!ok) items[i].classList.add("wrong"); const done=ok||tries>1; if(done) lock(); say(ok,done); };
+    let sel=-1; const btn=h("button",{class:"btn sm",type:"button",style:"align-self:flex-start"},"Check my final answer");
+    const lock=()=>{ over=true; btn.hidden=true; items.forEach((b,i)=>{ if(b.tagName==="BUTTON") b.disabled=true; else b.removeAttribute("tabindex"); if(i+1===x.ans) b.classList.add("right"); }); };
+    const pick=i=>{ if(over) return; sel=i; items.forEach((b,k)=>{ b.classList.toggle("sel",k===i); b.setAttribute("aria-pressed",String(k===i)); }); fb.hidden=true; };
+    btn.addEventListener("click",()=>{ if(sel<0){ fb.hidden=false; fb.className="fb info"; fb.textContent="Choose an answer first."; return; }
+      const ok=sel+1===x.ans; keep(ok,sel+1); items[sel].classList.remove("sel"); if(!ok) items[sel].classList.add("wrong"); lock(); say(ok); });
     items.forEach((b,i)=>{ b.addEventListener("click",()=>pick(i)); if(b.tagName==="TR") b.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); pick(i); } }); });
-    q.append(box,fb);
-    if(old){ if(!old.p&&old.a&&items[old.a-1]) items[old.a-1].classList.add("wrong"); lock(); q.classList.add(old.p?"ok":"no"); say(!!old.p,true); }
+    q.append(box,btn,fb);
+    if(old){ if(!old.p&&old.a&&items[old.a-1]) items[old.a-1].classList.add("wrong"); lock(); q.classList.add(old.p?"ok":"no"); say(!!old.p); }
   } else if(x.t==="fill"){
     const els=x.fields.map((f,i)=>{ let e; if(f.sel){ e=h("select",{class:"rr-sel","aria-label":f.lab}); e.innerHTML=`<option value=""></option>`+f.sel.map((s,k)=>`<option value="${k}">${s}</option>`).join(""); } else { e=h("input",{class:"rr-in",type:"text",autocomplete:"off",spellcheck:"false","aria-label":f.lab}); if(f.w) e.style.width=f.w+"px"; } return e; });
     const put=(host,part)=>typeof part==="string"?host.insertAdjacentHTML("beforeend",`<span>${part}</span>`):host.appendChild(els[part.f]);
     if(x.line){ const l=h("div",{class:"rr-line"}); x.line.forEach(p=>put(l,p)); q.appendChild(l); }
     if(x.grid){ const w=h("div",{class:"tbl-wrap"}); const t=h("table",{class:"nt"}); t.innerHTML=`<tr>${x.grid.head.map(s=>`<th>${s}</th>`).join("")}</tr>`; x.grid.rows.forEach(r=>{ const tr=h("tr"); r.forEach(p=>{ const td=h("td"); put(td,p); tr.appendChild(td); }); t.appendChild(tr); }); w.appendChild(t); q.appendChild(w); }
     if(x.over){ const o=h("div",{class:"rr-over",style:`width:${x.over.w}px`}); o.innerHTML=`<img src="rr-${x.over.fig}.webp" alt="${x.over.alt}" width="${x.over.w}" height="${x.over.ht}">`; x.over.at.forEach((p,i)=>{ els[i].style.left=p[0]+"%"; els[i].style.top=p[1]+"%"; o.appendChild(els[i]); }); const w=h("div",{class:"tbl-wrap rr-wide"}); w.appendChild(o); q.appendChild(w); }
-    const btn=h("button",{class:"btn sm",type:"button",style:"align-self:flex-start"},"Check"); q.append(btn,fb);
-    const finish=(ok)=>{ els.forEach(e=>e.disabled=true); btn.disabled=true; say(ok,true); fb.insertAdjacentHTML("afterbegin",""); if(!ok) fb.innerHTML=`✘ Not quite. <b>Rating guide:</b> ${x.key.join(" <i>or</i> ")}. ${x.why}${see()}`; };
+    const btn=h("button",{class:"btn sm",type:"button",style:"align-self:flex-start"},"Check my final answer"); q.append(btn,fb);
+    const finish=ok=>{ els.forEach(e=>e.disabled=true); btn.hidden=true; say(ok); };
     const judge=()=>{ /* fields in a group (either side of an arrow) may be filled in any order */
       const r=els.map((e,i)=>{ const f=x.fields[i], v=e.value.trim(); if(f.num){ const n=parse(v); return n>=f.num[0]&&n<=f.num[1]; } if(f.chem) return f.chem.includes(norm(v))||f.chem.includes(v.toLowerCase()); return +v===f.ans; });
       (x.any||[]).forEach(g=>{ const left=g.map(i=>x.fields[i].ans); g.forEach(i=>{ const k=left.indexOf(+els[i].value); r[i]=k>=0; if(k>=0) left.splice(k,1); }); }); return r; };
@@ -277,9 +282,9 @@ function question(x){
       if(els.some(e=>!e.value.trim())) return info("Fill in every blank before you check.");
       if(els.some((e,i)=>x.fields[i].num&&isNaN(parse(e.value)))) return info("Type a number.");
       const r=judge();
-      if(els.some((e,i)=>x.fields[i].chem&&!r[i]&&x.fields[i].chem.some(c=>c.toLowerCase()===norm(e.value).toLowerCase()))) return info("Check the capital and lowercase letters in the formula. This try does not count.");
-      const ok=r.every(Boolean); tries++; keep(tries===1?ok:!!S[x.id].p,els.map(e=>e.value)); els.forEach((e,i)=>{ e.classList.toggle("ok",r[i]); e.classList.toggle("no",!r[i]); });
-      if(ok||tries>1) finish(ok); else say(false,false); });
+      if(els.some((e,i)=>x.fields[i].chem&&!r[i]&&x.fields[i].chem.some(c=>c.toLowerCase()===norm(e.value).toLowerCase()))) return info("Check the capital and lowercase letters in the formula. Then check it again.");
+      const ok=r.every(Boolean); keep(ok,els.map(e=>e.value)); els.forEach((e,i)=>{ e.classList.toggle("ok",r[i]); e.classList.toggle("no",!r[i]); });
+      finish(ok); });
     els.forEach(e=>e.addEventListener("keydown",v=>{ if(v.key==="Enter") btn.click(); }));
     if(old){ (old.a||[]).forEach((v,i)=>{ if(els[i]) els[i].value=v; }); const r=judge(); els.forEach((e,i)=>e.classList.add(r[i]?"ok":"no")); q.classList.add(old.p?"ok":"no"); finish(!!old.p); }
   } else {
