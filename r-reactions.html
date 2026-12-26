@@ -7,7 +7,7 @@
 <title>Chemical Reactions & Equations</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=d82c2e1798">
+<link rel="stylesheet" href="site.css?v=">
 </head>
 <body>
 <main class="wrap">
@@ -161,7 +161,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=d82c2e1798"></script>
+<script src="site.js?v="></script>
 <script>(function(){
 
 const A=AS, R=A.U5, B=A.U4, sub=R.sub;
@@ -179,7 +179,7 @@ A.$("#sub-art").innerHTML=`<div class="r5-pl"><div class="r5-pc"><div class="r5-
 (function(){ const host=A.$("#pe-host"); const EQS=[{r:["CH4","O2"],p:["CO2","H2O"],c:[1,2,1,2]},{r:["N2","H2"],p:["NH3"],c:[1,3,2]},{r:["Mg","HCl"],p:["MgCl2","H2"],c:[1,2,1,1]},{r:["Al","O2"],p:["Al2O3"],c:[4,3,2]},{r:["CaCO3"],p:["CaO","CO2"],c:[1,1,1]},{r:["Na","Cl2"],p:["NaCl"],c:[2,1,2]}];
   const ASK=[["reactant","Click a reactant."],["product","Click a product."],["arrow","Click the part that means “yields.”"],["coef","Click a coefficient (larger than 1)."],["sub","Click a subscript."]];
   let eq=null, ask=null, done=0;
-  const g=A.Game(host,{how:"Click the part of the equation that is asked for.",scoreText:()=>`Found: ${done}`}); g.button("Next",()=>next(),"ghost");
+  const g=A.Game(host,{how:"Click the part of the equation that is asked for.",scoreText:()=>`Found ${done}`}); g.button("Next",()=>next(),"ghost");
   g.stage.innerHTML=`<div class="qp"><small data-r="ask"></small><div class="qp-t pe-eq" data-r="eq"></div></div>`;
   const $=k=>g.stage.querySelector(`[data-r="${k}"]`);
   function next(){ eq=A.pick(EQS); const opts=ASK.filter(a=>a[0]!=="coef"||eq.c.some(x=>x>1)); ask=A.pick(opts); g.fresh(); g.msg(""); $("ask").textContent=ask[1]; const n=eq.r.length;
@@ -196,7 +196,7 @@ R.phaseTable(A.$("#phase-t"));
 R.EqFlip(A.$("#flip-host"));
 /* Coefficient or Subscript: match a particle diagram to its formula */
 (function(){ const host=A.$("#cs-host"); const SET=[["O2",3,["3O2","2O3","O6","6O"]],["O3",2,["2O3","3O2","O6","6O"]],["H2O",2,["2H2O","H2O2","H4O2","2H2O2"]],["H2O2",1,["H2O2","2H2O","2HO","H2O"]],["N2",2,["2N2","N4","4N","2N"]],["CO2",2,["2CO2","C2O4","2CO","CO4"]],["CO",3,["3CO","C3O3","3CO2","CO3"]],["NH3",2,["2NH3","N2H6","NH6","2NH"]]];
-  let cur=null, done=0; const g=A.Game(host,{how:"Each box shows some molecules. Choose the formula (with its coefficient) that matches the box exactly.",scoreText:()=>`Correct: ${done}`}); g.button("Next",()=>next(),"ghost");
+  let cur=null, done=0; const g=A.Game(host,{how:"Each box shows some molecules. Choose the formula (with its coefficient) that matches the box exactly.",scoreText:()=>`Correct ${done}`}); g.button("Next",()=>next(),"ghost");
   g.stage.innerHTML=`<div class="center" data-r="pic"></div><div class="qc"><div class="qc-o" data-r="o"></div></div>`; const $=k=>g.stage.querySelector(`[data-r="${k}"]`);
   function next(){ let c; do{ c=A.pick(SET); } while(cur&&c===cur); cur=c; g.fresh(); g.msg(""); $("pic").innerHTML=`<div class="r5-pc" style="padding:8px">${R.molBox(c[0],c[1],{w:200,h:110})}</div>`; const O=$("o"); O.innerHTML=""; delete O.dataset.done;
     A.shuffle(c[2].slice()).forEach(opt=>{ const b=A.h("button",{type:"button"},opt.replace(/^(\d+)/,'<b class="r5-co">$1</b>').replace(/([A-Za-z\)])(\d+)/g,"$1<sub>$2</sub>")); b.addEventListener("click",()=>{ if(O.dataset.done) return;

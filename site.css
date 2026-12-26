@@ -204,9 +204,16 @@ canvas{display:block;max-width:100%}
 .g-top .g-opts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .g-top .g-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto}
 .score-chip{font-size:13.5px;font-weight:700;color:var(--teal-ink);background:var(--row);border:1px solid var(--row2);padding:4px 10px;border-radius:99px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.g-msg{min-height:40px}
 .g-msg.idle{background:transparent;border:1.5px dashed var(--line);color:#8a979c;font-weight:500}
 .g-stage{display:flex;flex-direction:column;gap:12px}
+/* every button and choice in the bar is 38 px high with 16 px text; the message line is hidden until there is feedback */
+.g-top .btn,.g-top .seg button{font-size:16px;min-height:38px;padding:6px 14px}
+.g-top .g8-sl{flex:0 1 auto}.g-top .g8-sl>*{white-space:nowrap}.g-top .g8-sl input{width:130px}
+.g-top .ctl-label,.g-top .score-chip{font-size:14px}
+.g-msg:empty,.g-fb>:empty,.g-fb:not(:has(>:not(:empty))){display:none}
+.g-fb>*{min-height:0;margin:0;padding:8px 12px;border-radius:8px;font-weight:600;font-size:15px;line-height:1.5;background:var(--row);color:var(--ink)}
+.g-fb>.good,.g-fb>:has(>.good){background:var(--good-bg);color:var(--good)}
+.g-fb>.bad,.g-fb>:has(>.bad){background:var(--bad-bg);color:var(--bad)}
 .prompt{font-size:17px;color:var(--ink)}
 .clue-card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;min-height:120px}
 .count-chips{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
@@ -457,6 +464,7 @@ details.enr-box>summary{color:var(--purple);font-weight:600;cursor:pointer}
 @media (max-width:900px){.lab2{grid-template-columns:minmax(0,1fr)}}
 .lab2 svg.scene{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:10px;touch-action:none;user-select:none;-webkit-user-select:none}
 .nb{background:#fffdf3;border:1px solid #e6d9a8;border-radius:10px;padding:10px 12px 12px;color:var(--ink)}
+.nb td:has(>input){white-space:nowrap}
 .nb h4{margin:0 0 6px;font-size:18px;color:#7a4d00}
 .nb table{width:100%;border-collapse:collapse;font-size:15px}
 .nb td{padding:0 4px;height:44px;border-bottom:1.5px solid #c9dcea;vertical-align:middle}
@@ -2949,7 +2957,7 @@ h4.th-e{color:#b00000}h4.th-s{color:#1d5bb0}
 
 /* Dec 12 review: standards chips off page headers; empty feedback boxes stay hidden until there is feedback */
 .pe-chips{display:none!important}
-.status:empty,.msg:empty,.g-msg:empty{visibility:hidden}
+.status:empty,.msg:empty{visibility:hidden}
 
 /* Dec 12: one badge style per activity type, each with its own color and drawn icon (fixed colors, independent of page theme) */
 .tag{display:inline-flex;align-items:center;gap:5px;background:#0f6e86;line-height:1.35}

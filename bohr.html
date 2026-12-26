@@ -7,7 +7,7 @@
 <title>Bohr Models</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=d82c2e1798">
+<link rel="stylesheet" href="site.css?v=">
 </head>
 <body>
 <style>
@@ -132,10 +132,10 @@
   <section class="lab" id="builder">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Atom Builder</h3></div>
     <div class="lab-b">
-      <div class="controls"><span class="ctl-label">Mode</span><div class="seg" id="ab-mode" role="group" aria-label="Builder mode"><button type="button" aria-pressed="true" data-m="free">Free build</button><button type="button" aria-pressed="false" data-m="game">Symbol challenge</button></div>
-        <span class="ctl-label">Electrons</span><div class="seg" id="ab-fill" role="group" aria-label="Electron placement"><button type="button" aria-pressed="true" data-m="free">I choose the level</button><button type="button" aria-pressed="false" data-m="auto">Fill automatically</button></div><button class="btn ghost sm" type="button" id="ab-clear">Clear atom</button></div>
-      <div id="ab-game" hidden></div>
       <p class="how" id="ab-how">Drag protons and neutrons into the nucleus and electrons onto an energy level (or tap a particle, then tap the atom). To remove a particle, <b>drag it off the atom</b> (or click it). The element, isotope symbol and shell notation update as you build.</p>
+      <div class="g-top"><div class="g-opts"><span class="ctl-label">Mode</span><div class="seg" id="ab-mode" role="group" aria-label="Builder mode"><button type="button" aria-pressed="true" data-m="free">Free build</button><button type="button" aria-pressed="false" data-m="game">Symbol challenge</button></div>
+        <span class="ctl-label">Electrons</span><div class="seg" id="ab-fill" role="group" aria-label="Electron placement"><button type="button" aria-pressed="true" data-m="free">I choose the level</button><button type="button" aria-pressed="false" data-m="auto">Fill automatically</button></div></div><div class="g-btns"><button class="btn ghost" type="button" id="ab-clear">Clear atom</button></div></div>
+      <div id="ab-game" hidden></div>
       <div class="status" id="ab-state" aria-live="polite"></div>
       <div class="ptx" style="display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px">
         <div class="stage" style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px">
@@ -196,7 +196,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=d82c2e1798"></script>
+<script src="site.js?v="></script>
 <script>(function(){
 
 const A=AS;
