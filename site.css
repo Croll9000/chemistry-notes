@@ -3502,6 +3502,10 @@ table.nt.vac-tbl{font-size:15px;width:100%;min-width:0}table.nt.vac-tbl th{font-
 .gr-hit{cursor:pointer;outline:none}.gr-hit:hover>g>rect{filter:brightness(1.05)}.gr-hit:focus-visible>g>rect{stroke:#0e5f72;stroke-width:4.5}tr.gr-now td:first-child{font-weight:800}
 @media(max-width:560px){table.nt.vac-tbl{font-size:13.5px}table.nt.vac-tbl th{font-size:12px;padding:5px 4px}table.nt.vac-tbl td{padding:6px 4px}}
 .vac-sc.oc-g{flex:420 1 270px}.oc-g>div{padding:8px 6px}
+/* written answers: same block as in c9zy.css */
+.sk-cmp{display:flex;flex-direction:column}.sk-cmp [hidden]{display:none!important}.vac-pm:empty{display:none}
+.self-p{background:var(--row,#e7f6f9);border-radius:9px;padding:11px 14px;margin-top:4px;font-size:15.5px;color:var(--ink)}.self-p[hidden]{display:none!important}.self-p p{margin:3px 0 0}.self-p ul{margin:4px 0 0;padding-left:20px}
+.self-p fieldset{border:0;border-top:1px solid var(--line,#cfdde1);margin:10px 0 0;padding:9px 0 0;min-width:0}.self-p legend{float:left;width:100%;padding:0;margin:0 0 4px;font-weight:700}.self-p fieldset label{clear:both;display:flex!important;flex-direction:row!important;gap:10px;align-items:flex-start;padding:5px 0;font-weight:400;cursor:pointer}.self-p input{flex:none;width:19px;height:19px;margin:2px 0 0;accent-color:#0E5F72}.self-p .self-m{margin-top:4px;color:var(--body);font-size:14.5px}
 
 /* ===== c9zy (Dec 25): upgrades of older labs. Needs c9zw.css ===== */
 .vac-sc.ml-sc{flex:1 1 330px}.ml-eq{font-size:16px;font-weight:600}
