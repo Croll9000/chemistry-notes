@@ -7,7 +7,7 @@
 <title>Calorimetry</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=8038004b84">
+<link rel="stylesheet" href="site.css?v=e25b45dc86">
 </head>
 <body>
 <main class="wrap">
@@ -100,6 +100,11 @@
     <div id="lab-host"></div>
   </section>
 
+  <section class="lab" id="lab-ice">
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Heat of Fusion of Ice</h3></div>
+    <div id="ice-host"></div>
+  </section>
+
   <section class="lab" id="vocab">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
@@ -111,7 +116,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=8038004b84"></script>
+<script src="site.js?v=e25b45dc86"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6;
@@ -137,7 +142,8 @@ const W3=S.wk("Ex: Ice is added to 120.0 g of water at 32.0 °C. When the water 
  ["<b>Step 4:</b> Solve algebraically.","(48.1 g)H<sub>f</sub> = 16,051 J → H<sub>f</sub> = 16,051 J ÷ 48.1 g = 334 J/g"],
  ["<b>Step 5:</b> Write the final answer with units.","H<sub>f</sub> = 334 J/g"]]);
 S.workedTabs(A.$("#ex2"),[{label:"Heat of fusion of ice",...W3}]);
-T.CalLab(A.$("#lab-host"));
+A.STO.Calor(A.$("#lab-host"));
+A.STO.Ice(A.$("#ice-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "Measuring the heat absorbed or released in a change is ___.", "a": "calorimetry"}, {"s": "An insulated device used to measure heat is a ___.", "a": "calorimeter"}, {"s": "If the water in a calorimeter gets warmer, the reaction is ___.", "a": "exothermic"}]);
 A.QSet(A.$("#qs"),[
  {type:"mc",stem:"Why is a calorimeter insulated?",choices:["to keep the reaction from happening too fast","so that heat is not exchanged with the surroundings","to keep the water from evaporating","to increase the specific heat capacity of the water"],ans:2,explain:"Calorimetry assumes all the heat goes between the reaction and the water, so heat must not escape."},

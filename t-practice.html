@@ -7,7 +7,7 @@
 <title>Thermochemistry Unit Practice</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=8038004b84">
+<link rel="stylesheet" href="site.css?v=e25b45dc86">
 </head>
 <body>
 <main class="wrap">
@@ -16,13 +16,17 @@
     <div class="hero-art" id="hero"></div>
   </section>
 
-  <nav class="controls" aria-label="Jump to a game"><span class="ctl-label">Jump to:</span><a class="btn ghost sm" href="#g-heat">Heat Equations</a><a class="btn ghost sm" href="#g-curve">Label the Curve</a><a class="btn ghost sm" href="#g-temp">Temperature Conversions</a><a class="btn ghost sm" href="#g-dh">Changing ΔH</a><a class="btn ghost sm" href="#g-lab">Calorimetry Lab</a><a class="btn ghost sm" href="#g-reg">Regents Practice</a></nav>
+  <nav class="controls" aria-label="Jump to a game"><span class="ctl-label">Jump to:</span><a class="btn ghost sm" href="#g-heat">Heat Equations</a><a class="btn ghost sm" href="#g-curve">Label the Curve</a><a class="btn ghost sm" href="#g-temp">Temperature Conversions</a><a class="btn ghost sm" href="#g-dh">Changing ΔH</a><a class="btn ghost sm" href="#g-lab">Calorimetry Lab</a><a class="btn ghost sm" href="#g-ice">Heat of Fusion of Ice</a><a class="btn ghost sm" href="#g-reg">Regents Practice</a></nav>
 
   <section class="lab" id="g-heat"><div class="lab-h"><span class="tag t-game">Game</span><h3>Heat Equation Workout</h3></div><div id="h-heat"></div></section>
   <section class="lab" id="g-curve"><div class="lab-h"><span class="tag t-game">Game</span><h3>Label the Curve</h3></div><div id="h-curve"></div></section>
   <section class="lab" id="g-temp"><div class="lab-h"><span class="tag t-game">Game</span><h3>Convert It</h3></div><div id="h-temp"></div></section>
   <section class="lab" id="g-dh"><div class="lab-h"><span class="tag t-game">Game</span><h3>Change the Equation, Change ΔH</h3></div><div id="h-dh"></div></section>
   <section class="lab" id="g-lab"><div class="lab-h"><span class="tag t-lab">Lab</span><h3>Calorimetry Lab</h3></div><div id="h-lab"></div></section>
+  <section class="lab" id="g-ice">
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Heat of Fusion of Ice</h3></div>
+    <div id="h-ice"></div>
+  </section>
 
   <div class="part lc" id="g-reg" data-short="Regents practice"><div class="pn"><small>Set</small><span>✓</span></div><h2>Regents Practice</h2><p>Question clusters from the whole unit.</p></div>
   <section class="note lc"><div class="body" id="qs"></div></section>
@@ -30,7 +34,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=8038004b84"></script>
+<script src="site.js?v=e25b45dc86"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, L=A.U0;
@@ -39,7 +43,8 @@ T.HeatSolve(A.$("#h-heat"),{mode:"hard"});
 T.CurveMatch(A.$("#h-curve"));
 L.TempGame(A.$("#h-temp"));
 T.DeltaHGame(A.$("#h-dh"));
-T.CalLab(A.$("#h-lab"));
+A.STO.Calor(A.$("#h-lab"));
+A.STO.Ice(A.$("#h-ice"));
 const curve=()=>{ const xs=[60,100,190,300,560,600], ys=[260,200,200,110,110,40]; let s=`<line x1="50" y1="280" x2="620" y2="280" stroke="#1b2328" stroke-width="2.5"/><line x1="50" y1="280" x2="50" y2="20" stroke="#1b2328" stroke-width="2.5"/><polyline points="${xs.map((x,i)=>x+","+ys[i]).join(" ")}" fill="none" stroke="#E00000" stroke-width="4"/>`;
   s+=`<line x1="44" y1="200" x2="50" y2="200" stroke="#1b2328" stroke-width="2"/><line x1="44" y1="110" x2="50" y2="110" stroke="#1b2328" stroke-width="2"/>`+T.t(40,204,"0",{fs:12,a:"end",w:400})+T.t(40,114,"100",{fs:12,a:"end",w:400})+T.t(40,264,"−20",{fs:12,a:"end",w:400});
   "ABCDE".split("").forEach((l,i)=>{ const mx=(xs[i]+xs[i+1])/2, my=(ys[i]+ys[i+1])/2; const dx=xs[i+1]-xs[i], dy=ys[i+1]-ys[i], L=Math.hypot(dx,dy), bx=mx+dy/L*22, by=my-dx/L*22; s+=`<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="12" fill="#fff" stroke="#1b2328" stroke-width="2"/>`+T.t(bx,by+5,l,{fs:13}); });
