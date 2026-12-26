@@ -202,16 +202,28 @@ function QUESTIONS(t){
 }
 var PARTS=[null,["Part 1","Reading Metric Prefixes","Use the Selected Metric Prefixes from your Reference Tables to answer these questions."],["Part 2","One-Step Conversions","The given unit goes in the denominator of the conversion factor so that it cancels."],["Part 3","Build the Setup","Build each setup, then calculate the answer. Drag a piece into a box, or tap the piece and then tap the box."],["Part 4","Multistep Conversions","These conversions need two conversion factors. Track each unit until only the desired unit is left."]];
 function maxPts(q){return q.type==="mc"?1:2;}
+/* topic of each question, shown in the review list on the Homework page */
+var TOPICS={Q1:"Metric Prefixes",Q2:"Metric Prefixes",Q3:"Metric Prefixes",Q4:"Metric Prefixes",Q5:"Conversion Factors",Q11:"Conversion Factors",Q14:"Multistep Conversions",Q15:"Multistep Conversions",Q16:"Multistep Conversions"};
+function topic(q){return TOPICS[q.id]||"One-Step Conversions";}
 </script>
 <script>
 (function(){
 var KEY="hw-unit-conversions-v1",PROG="hw:hw-unit-conversions",S,Q,app=document.getElementById("main"),nav=document.getElementById("nav"),pop=document.getElementById("pop"),sel=null,sending=false;
-function fresh(){return{stu:null,set:0,try:1,part:0,q:{},t:0,last:0,sub:null,done:[]};}
+function fresh(){return{stu:null,set:0,try:1,part:0,q:{},t:0,last:0,sub:null,done:[],qs:{},res:{}};}
 try{S=JSON.parse(localStorage.getItem(KEY))||fresh();}catch(e){S=fresh();}
 if(!HW_URL&&S.stu)S.stu={}; /* drop a name saved by an earlier version */
-function save(){var n=Date.now();if(S.last&&S.stu)S.t+=Math.min(n-S.last,120000);S.last=n;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}progress();}
-/* what the Homework page shows for this assignment. It stays in this browser. */
-function progress(){if(!S.stu)return;var d=Q.filter(qDone).length;if(d===Q.length&&!HW_URL)S.best=Math.max(S.best==null?-1:S.best,total());if(HW_URL&&S.sub&&S.sub.state==="sent")S.best=Math.max(S.best==null?-1:S.best,total());try{localStorage.setItem(PROG,JSON.stringify({done:d,total:Q.length,best:S.best==null?null:S.best,possible:possible()}));}catch(e){}}
+function save(){var n=Date.now();if(S.last&&S.stu)S.t+=Math.min(n-S.last,120000);S.last=n;if(S.stu)progress();else try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+/* each question can come from a different set, so missed questions can be redone with new numbers */
+function build(){S.qs=S.qs||{};S.res=S.res||{};var all=[0,1,2].map(QUESTIONS);Q=all[S.set].map(function(q,i){var t=S.qs[q.id];return all[t==null?S.set:t][i];});}
+/* what the Homework page shows for this assignment. It stays in this browser. S.res holds the latest finished result of each question. */
+function progress(){if(!S.stu)return;var d=0;
+ Q.forEach(function(q){if(!qDone(q))return;d++;S.res[q.id]={pts:qPts(q),stem:brief(q)};});
+ if(d===Q.length&&(!HW_URL||S.sub&&S.sub.state==="sent"))S.best=Math.max(S.best==null?-1:S.best,total());
+ try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(PROG,JSON.stringify({done:d,total:Q.length,best:S.best==null?null:S.best,possible:possible(),
+  q:Q.filter(function(q){return S.res[q.id];}).map(function(q){var x=S.res[q.id];return{id:q.id,n:Number(q.id.slice(1)),topic:topic(q),stem:x.stem,pts:x.pts,max:maxPts(q)};})}));}catch(e){}}
+function brief(q){return String(q.stem).replace(/<(?!\/?sup>)[^>]+>/g,"");}
+function missed(){return Q.filter(function(q){return qDone(q)&&qPts(q)<maxPts(q);});}
+function allDone(){return Q.every(qDone);}
 function el(t,c,h){var x=document.createElement(t);if(c)x.className=c;if(h!=null)x.innerHTML=h;return x;}
 function btn(c,h,f){var b=el("button",c,h);b.type="button";b.onclick=f;return b;}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
@@ -245,14 +257,14 @@ function paint(){
 }
 function start(){
  var c=el("div","card");c.append(el("p","","This homework has 16 questions about metric prefixes and converting units. Have your Reference Tables and a calculator ready. A correct first try earns full credit, and a correct second try earns half credit. Your work saves in this browser."));
- if(!HW_URL){c.append(btn("big","Start",function(){S=fresh();S.stu={};S.set=Math.floor(Math.random()*3);Q=QUESTIONS(S.set);go(1);}));app.append(c);return;}
+ if(!HW_URL){c.append(btn("big","Start",function(){S=fresh();S.stu={};S.set=Math.floor(Math.random()*3);build();go(1);}));app.append(c);return;}
  var r=el("div","row"),f=el("input"),l=el("input"),p=el("select");f.autocomplete=l.autocomplete="off";f.maxLength=l.maxLength=40;f.id="fn";l.id="ln";p.id="pd";
  p.innerHTML='<option value="">Choose</option>'+[1,2,3,4,5,6,7,8,9].map(function(n){return"<option>"+n+"</option>";}).join("");
  [["First name",f],["Last name",l],["Period",p]].forEach(function(a){var b=el("label","",a[0]);b.append(a[1]);r.append(b);});
  var w=el("div","warn","Enter your first name, last name and period.");w.hidden=true;
  c.append(r,w,btn("big","Start",function(){var a=f.value.trim(),b=l.value.trim();if(!a||!b||!p.value){w.hidden=false;return;}
   var h=0,k=(b+a).toLowerCase().replace(/[^a-z]/g,"");for(var i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))>>>0;
-  S=fresh();S.stu={first:a,last:b,period:p.value};S.set=h%3;Q=QUESTIONS(S.set);go(1);}));
+  S=fresh();S.stu={first:a,last:b,period:p.value};S.set=h%3;build();go(1);}));
  app.append(c);
 }
 function repaint(q){var o=document.getElementById("c-"+q.id);if(o)o.replaceWith(card(q));paintNav();}
@@ -352,7 +364,10 @@ function results(){return HW_NAME+" (Set "+"ABC"[S.set]+")\nScore: "+total()+" /
 function copyText(t,done){
  function old(){var a=el("textarea"),ok=false;a.value=t;a.style.cssText="position:fixed;top:0;opacity:0";document.body.append(a);a.select();try{ok=document.execCommand("copy");}catch(e){}a.remove();done(ok);}
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){done(true);},old);else old();}
-function newNumbers(){S.set=(S.set+1)%3;S.try++;S.q={};S.sub=null;S.t=0;Q=QUESTIONS(S.set);go(1);}
+function newNumbers(){S.set=(S.set+1)%3;S.qs={};S.try++;S.q={};S.sub=null;S.t=0;build();go(1);}
+/* only the missed questions start over, each with new numbers. The rest keep their points. */
+function redoMissed(){var m=missed();if(!m.length)return;m.forEach(function(q){var t=S.qs[q.id];S.qs[q.id]=((t==null?S.set:t)+1)%3;delete S.q[q.id];});S.try++;S.sub=null;build();openQ(m[0].id);}
+function openQ(id){var q=Q.filter(function(x){return x.id===id;})[0];if(!q)return;go(q.part);var c=document.getElementById("c-"+id);if(c)c.scrollIntoView({block:"center"});}
 /* finish page when nothing is sent */
 function finishView(){
  var c=el("div","card"),miss=Q.filter(function(q){return!qDone(q);});
@@ -360,8 +375,10 @@ function finishView(){
  c.append(el("div","score",total()+" / "+possible()+" &nbsp;("+Math.round(total()/possible()*100)+"%)"));
  if(miss.length){c.append(el("div","warn","Not finished: "+miss.map(function(q){return"Question "+q.id.slice(1);}).join(", ")+"."));app.append(c);return;}
  c.append(el("div","good","<b>You finished this homework.</b> Your best score is "+S.best+" / "+possible()+". It is saved in this browser."));
+ var m=missed();if(m.length)c.append(el("p","","<b>Missed:</b> "+m.map(function(q){return"Question "+q.id.slice(1);}).join(", ")+". Redo these to raise your score, or redo the whole assignment."));
  var r=el("div","row"),b=btn("plain","Copy my results",function(){copyText(results(),function(ok){b.textContent=ok?"Copied":"Your browser blocked copying";setTimeout(function(){b.textContent="Copy my results";},2500);});});
- r.append(b,btn("plain","Try again with new numbers",newNumbers));c.append(r);app.append(c);
+ if(m.length)r.append(btn("plain","Redo missed questions",redoMissed));
+ r.append(btn("plain","Redo all questions",newNumbers),b);c.append(r);app.append(c);
 }
 function submitView(){
  if(!HW_URL)return finishView();
@@ -380,7 +397,10 @@ function submitView(){
  }
  app.append(c);
 }
-Q=QUESTIONS(S.set);if(S.stu)progress();paint();
+build();if(S.stu)progress();paint();
+/* links from the Homework page: #redo, #redo-missed and #q5 */
+(function(){var h=location.hash.slice(1);if(!S.stu||!/^(redo|redo-missed|q\d+)$/.test(h))return;try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}
+ if(h==="redo"&&allDone())newNumbers();else if(h==="redo-missed"&&allDone())redoMissed();else if(/^q\d+$/.test(h))openQ(h.toUpperCase());})();
 window.__hw={state:function(){return S;},Q:function(){return Q;}};
 })();
 </script>

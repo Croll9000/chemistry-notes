@@ -33,30 +33,62 @@ h3{font-size:20px;font-weight:600;margin:0}
 .st.done b{background:var(--good-bg);border-radius:99px;padding:3px 11px;font-weight:600}
 .go{display:inline-block;background:var(--teal-deep);color:#fff;font-weight:600;font-size:16px;text-decoration:none;border-radius:9px;padding:10px 20px;white-space:nowrap}
 .go:hover{background:var(--teal-ink)}
+.acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 10px;border-top:1px solid var(--line);padding-top:12px}
+.plain{display:inline-block;background:#fff;border:1.5px solid var(--teal-deep);color:var(--teal-ink);border-radius:9px;padding:7px 14px;font:inherit;font-weight:600;font-size:16px;text-decoration:none;cursor:pointer}
+.plain:hover{background:var(--row)}
+.grade{font-size:24px;font-weight:700;color:var(--teal-ink);line-height:1.2}
+.bar{display:flex;flex-wrap:wrap;gap:10px 24px;margin:0 0 6px}
+.bar div{display:flex;align-items:center;gap:8px}
+.bar b{font-size:16px;font-weight:600}
+.seg{display:inline-flex}
+.seg button{font:inherit;font-size:16px;height:38px;padding:0 14px;border:1.5px solid var(--teal-deep);background:#fff;color:var(--teal-ink);cursor:pointer}
+.seg button:first-child{border-radius:9px 0 0 9px}.seg button:last-child{border-radius:0 9px 9px 0;border-left:0}
+.seg button[aria-pressed=true]{background:var(--teal-deep);color:#fff;font-weight:600}
+.grp{border:1.5px solid var(--line);border-radius:14px;overflow:hidden;margin-top:14px}
+.gh{background:var(--row);padding:10px 18px;display:flex;flex-wrap:wrap;gap:2px 18px;align-items:baseline;justify-content:space-between}
+.gh h3{font-size:18px}
+.gh span{font-size:16px;color:var(--body)}
+.qr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 18px;align-items:center;padding:11px 18px;border-top:1px solid var(--line)}
+.qr p{margin:0;font-size:16px}
+.qr p b{display:block;font-weight:600}
+.qr p small{display:block;font-size:14px;color:var(--body)}
+.qr sup{font-size:.72em;line-height:0}
+.pt{font-size:16px;font-weight:600;white-space:nowrap;color:#c40000}
+.pt.full{color:var(--good)}
+.empty{color:var(--body);margin:12px 0 0}
 .keep{margin:22px 0 0;color:var(--body);font-size:15px}
 :focus-visible{outline:3px solid #e07b00;outline-offset:2px}
-@media(max-width:640px){header{padding:16px 18px}header h1{font-size:27px}li{grid-template-columns:minmax(0,1fr);padding:14px}.art{display:none}.side{flex-direction:row;align-items:center;justify-content:space-between;text-align:left}}
+@media(max-width:640px){header{padding:16px 18px}header h1{font-size:27px}li{grid-template-columns:minmax(0,1fr);padding:14px}.art{display:none}.side{flex-direction:row;align-items:center;justify-content:space-between;text-align:left}.qr{grid-template-columns:minmax(0,1fr) auto;padding:11px 14px}.qr p{grid-column:1/-1}.gh{padding:10px 14px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><div class="eyebrow">Regents Chemistry</div><h1>Homework</h1><p>Assignments are listed by unit. Each question is checked as you work.</p></header>
+<header><div class="eyebrow">Regents Chemistry</div><h1>Homework</h1><p>See your grades, redo an assignment, and review the questions you missed.</p></header>
 <main>
 <p class="sum" id="sum"></p>
 <div id="list"></div>
-<p class="keep">Your progress is saved in this browser on this device. It does not move to another computer.</p>
+<section id="review" hidden>
+<h2>Review Your Questions</h2>
+<div class="bar"><div><b id="l1">Show</b><span class="seg" role="group" aria-labelledby="l1"><button type="button" data-k="show" data-v="missed">Missed</button><button type="button" data-k="show" data-v="all">All</button></span></div>
+<div><b id="l2">Sort by</b><span class="seg" role="group" aria-labelledby="l2"><button type="button" data-k="sort" data-v="topic">Topic</button><button type="button" data-k="sort" data-v="hw">Assignment</button></span></div></div>
+<div id="qs"></div>
+</section>
+<p class="keep">Your progress is saved in this browser on this device, and nothing is sent to anyone. To continue on another computer, copy your link inside the assignment.</p>
 </main>
 </div>
 <script>
 /* ===== HOMEWORK LIST =====
    Add an assignment by adding one entry here. "page" is its file name without .html.
    Each assignment page saves its own progress in this browser as localStorage["hw:" + page]:
-   {done, total, best, possible}: questions done now, questions in all, best finished score (or null), points possible.
-   This page only reads it. Nothing is sent anywhere. */
+   {done, total, best, possible, q}: questions done now, questions in all, best finished score (or null), points possible,
+   and q = the latest result of each answered question: [{id, n, topic, stem, pts, max}].
+   Each assignment page also answers three links: #redo, #redo-missed and #q5 (open question 5).
+   "topics" gives the notes page for each topic. This page only reads progress. Nothing is sent anywhere. */
 var HOMEWORK = [
  {unit:"Unit 0: Lab Skills & Measurement", page:"hw-unit-conversions", title:"Unit Conversions",
   about:"16 questions on metric prefixes, one-step conversions and multistep conversions",
   notes:["l-convert.html","Review the Notes: Dimensional Analysis"],
+  topics:{"Metric Prefixes":["l-metric.html","The Metric System"],"Conversion Factors":["l-convert.html","Dimensional Analysis"],"One-Step Conversions":["l-convert.html","Dimensional Analysis"],"Multistep Conversions":["l-convert.html","Dimensional Analysis"]},
   art:"<div><span>10<sup>3</sup> g</span><span>1 kg</span></div>"}
 ];
 (function(){
@@ -68,17 +100,41 @@ function paint(){
  HOMEWORK.forEach(function(h){if(units.indexOf(h.unit)<0)units.push(h.unit);});
  list.innerHTML=units.map(function(u){
   return "<h2>"+esc(u)+"</h2><ul>"+HOMEWORK.filter(function(h){return h.unit===u;}).map(function(h){
-   var p=progress(h.page),fin=p.best!=null,going=p.done>0&&p.done<p.total,st,go;
+   var p=progress(h.page),fin=p.best!=null,going=p.done>0&&p.done<p.total,st,go,miss,acts;
    if(fin)finished++;
-   st=fin?'<span class="st done"><b>\u2713 Finished</b><small>Best score: '+Number(p.best)+" / "+Number(p.possible)+"</small></span>"
+   miss=(p.q||[]).filter(function(q){return q.pts<q.max;}).length;
+   st=fin?'<span class="st"><span class="grade">'+Math.round(p.best/p.possible*100)+'%</span><small>Best score: '+Number(p.best)+" / "+Number(p.possible)+"</small>"+(going||!p.done?"<small>Redo: "+Number(p.done)+" of "+Number(p.total)+" done</small>":"")+"</span>"
      :going?'<span class="st">In progress<small>'+Number(p.done)+" of "+Number(p.total)+" questions</small></span>"
      :'<span class="st">Not started</span>';
-   go=going?"Continue":fin?"Open":"Start";
-   return '<li><div class="art" aria-hidden="true">'+h.art+"</div><div><h3>"+esc(h.title)+'</h3><p class="about">'+esc(h.about)+'</p><a class="notes" href="'+h.notes[0]+'">'+esc(h.notes[1])+'</a></div><div class="side">'+st+'<a class="go" href="'+h.page+'.html" aria-label="'+go+" "+esc(h.title)+'">'+go+"</a></div></li>";
+   go=going||fin&&!p.done?"Continue":fin?"Open":"Start";
+   acts=fin&&p.done===p.total?'<div class="acts">'+(miss?'<a class="plain" href="'+h.page+'.html#redo-missed">Redo missed questions ('+miss+')</a>':"")+'<a class="plain" href="'+h.page+'.html#redo">Redo all questions</a></div>':"";
+   return '<li><div class="art" aria-hidden="true">'+h.art+"</div><div><h3>"+esc(h.title)+'</h3><p class="about">'+esc(h.about)+'</p><a class="notes" href="'+h.notes[0]+'">'+esc(h.notes[1])+'</a></div><div class="side">'+st+'<a class="go" href="'+h.page+'.html" aria-label="'+go+" "+esc(h.title)+'">'+go+"</a></div>"+acts+"</li>";
   }).join("")+"</ul>";
  }).join("");
  document.getElementById("sum").textContent=finished+" of "+HOMEWORK.length+(HOMEWORK.length===1?" assignment":" assignments")+" finished";
+ review();
 }
+/* ---- review list ---- */
+var view={show:"missed",sort:"topic"};
+function stem(s){return esc(s).replace(/&lt;(\/?sup)>/g,"<$1>");}
+function review(){
+ var all=[],groups={},keys=[];
+ HOMEWORK.forEach(function(h){(progress(h.page).q||[]).forEach(function(q){all.push({h:h,q:q,miss:q.pts<q.max});});});
+ document.getElementById("review").hidden=!all.length;
+ document.querySelectorAll(".seg button").forEach(function(b){b.setAttribute("aria-pressed",view[b.dataset.k]===b.dataset.v);});
+ all.forEach(function(x){var k=view.sort==="topic"?x.q.topic:x.h.title;if(!groups[k]){groups[k]={k:k,all:[],miss:0};keys.push(k);}groups[k].all.push(x);if(x.miss)groups[k].miss++;});
+ /* topics with the most missed questions come first */
+ var g=keys.map(function(k){return groups[k];});if(view.sort==="topic")g.sort(function(a,b){return b.miss-a.miss;});
+ if(view.show==="missed")g=g.filter(function(x){return x.miss;});
+ document.getElementById("qs").innerHTML=g.map(function(x){
+  var t=view.sort==="topic"&&x.all[0].h.topics&&x.all[0].h.topics[x.k];
+  return '<div class="grp"><div class="gh"><h3>'+esc(x.k)+"</h3><span>"+x.miss+" of "+x.all.length+" missed"+(t?' &nbsp; <a class="notes" href="'+t[0]+'">Notes: '+esc(t[1])+"</a>":"")+"</span></div>"+
+   x.all.filter(function(y){return y.miss||view.show==="all";}).map(function(y){
+    return '<div class="qr"><p><b>Question '+Number(y.q.n)+"</b>"+stem(y.q.stem)+"<small>"+esc(view.sort==="topic"?y.h.title:y.q.topic)+'</small></p><span class="pt'+(y.miss?"":" full")+'">'+Number(y.q.pts)+" / "+Number(y.q.max)+'</span><a class="plain" href="'+y.h.page+".html#q"+Number(y.q.n)+'" aria-label="See question '+Number(y.q.n)+'">See question</a></div>';
+   }).join("")+"</div>";
+ }).join("")||'<p class="empty">You have not missed any questions.</p>';
+}
+document.querySelectorAll(".seg button").forEach(function(b){b.onclick=function(){view[b.dataset.k]=b.dataset.v;review();};});
 paint();window.addEventListener("pageshow",paint);
 })();
 </script>
