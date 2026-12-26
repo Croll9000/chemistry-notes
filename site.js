@@ -6443,7 +6443,7 @@ R.BALSETS={
  medium:[{r:["Al","O2"],p:["Al2O3"],c:[4,3,2]},{r:["CH4","O2"],p:["CO2","H2O"],c:[1,2,1,2]},{r:["Fe","O2"],p:["Fe2O3"],c:[4,3,2]},{r:["Na","H2O"],p:["NaOH","H2"],c:[2,2,2,1]},{r:["KClO3"],p:["KCl","O2"],c:[2,2,3]},{r:["Al","HCl"],p:["AlCl3","H2"],c:[2,6,2,3]},{r:["BaCl2","AgNO3"],p:["Ba(NO3)2","AgCl"],c:[1,2,1,2],units:["NO3"]},{r:["Fe","Cl2"],p:["FeCl3"],c:[2,3,2]},{r:["N2","O2"],p:["NO2"],c:[1,2,2]},{r:["P4","O2"],p:["P4O10"],c:[1,5,1]}],
  hard:[{r:["C3H8","O2"],p:["CO2","H2O"],c:[1,5,3,4]},{r:["C2H6","O2"],p:["CO2","H2O"],c:[2,7,4,6]},{r:["Al","CuSO4"],p:["Al2(SO4)3","Cu"],c:[2,3,1,3],units:["SO4"]},{r:["Ca(OH)2","H3PO4"],p:["Ca3(PO4)2","H2O"],c:[3,2,1,6],units:["PO4"]},{r:["Fe2O3","CO"],p:["Fe","CO2"],c:[1,3,2,3]},{r:["NH3","O2"],p:["NO","H2O"],c:[4,5,4,6]},{r:["C4H10","O2"],p:["CO2","H2O"],c:[2,13,8,10]},{r:["Pb(NO3)2","KI"],p:["PbI2","KNO3"],c:[1,2,1,2],units:["NO3"]},{r:["Al","Fe2O3"],p:["Al2O3","Fe"],c:[2,1,1,2]},{r:["Na3PO4","CaCl2"],p:["Ca3(PO4)2","NaCl"],c:[2,3,1,6],units:["PO4"]}]};
 R.countTable=(eq,coef,o={})=>{ const rows=R.count(eq,coef,o.units!==false); const ok=r=>r.l===r.r;
-  return `<table class="nt r5-ct"><tr><th>Reactants</th><th>${(eq.units||[]).length&&o.units!==false?"Element / polyatomic ion":"Element"}</th><th>Products</th></tr>${rows.map(r=>`<tr class="${ok(r)?"ok":"no"}"><td>${r.l}</td><td><span class="r5-el" style="background:${(eq.units||[]).includes(r.k)?"#efe3f8":B.tint?B.tint(R.col(r.k),.55):"#eee"};border-color:${(eq.units||[]).includes(r.k)?"#7030A0":R.col(r.k)}">${sub(r.k)}</span></td><td>${r.r}</td></tr>`).join("")}</table>`; };
+  return `<table class="nt r5-ct"><tr><th>Reactants</th><th>${(eq.units||[]).length&&o.units!==false?"Element / polyatomic ion":"Element"}</th><th>Products</th></tr>${rows.map(r=>`<tr class="${ok(r)?"ok":"no"}"><td>${r.l}</td><td><span class="r5-el${(eq.units||[]).includes(r.k)?"":" r5-atom"}" style="background:${(eq.units||[]).includes(r.k)?"#efe3f8":R.col(r.k)};border-color:${(eq.units||[]).includes(r.k)?"#7030A0":"#000"}">${sub(r.k)}</span></td><td>${r.r}</td></tr>`).join("")}</table>`; };
 R.Balance=function(host,o={}){
   let level=o.level||"easy", order=[], k=0, eq=null, coef=[], done=0, useU=true;
   const g=A.Game(host,{how:o.how||"Change the coefficients with the arrows. The table keeps track of the atoms on each side as you go. When every row matches (green), press Check. Never change a subscript: only the coefficients.",scoreText:()=>`Balanced: ${done}`});
@@ -33988,6 +33988,16 @@ const fit=el=>{ if(!el||el.tagName!=="INPUT"||!TXT.test(el.type==="text"?"text":
 const later=e=>{ setTimeout(()=>fit(e.target),0); setTimeout(()=>fit(e.target),80); };
 ["input","change","focusout","keyup"].forEach(t=>document.addEventListener(t,later,true));
 (window.AS=window.AS||{}).fitBox=fit;
+})();
+/* Dec 25 real-input test: in a few games, Check (or Guess) with an empty answer box did nothing at all, so a student could not tell
+   whether the press counted. If a press changes nothing in the game and a visible answer box is empty, say what to do. */
+(function(){
+"use strict";
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("button"); if(!b||!/^(check|check answer|guess)$/i.test(b.textContent.trim())) return;
+  const g=b.closest(".game")||(b.closest(".lab-b")); if(!g) return; const msg=g.querySelector(".g-msg"); if(!msg) return;
+  const empty=[...g.querySelectorAll("input[type=text],input:not([type]),input[inputmode]")].filter(i=>i.offsetParent&&!i.disabled&&!i.value.trim());
+  if(!empty.length) return; const before=g.innerHTML;
+  setTimeout(()=>{ if(g.innerHTML!==before) return; msg.className="status g-msg warn"; msg.innerHTML="Type your answer in the box first, then press "+b.textContent.trim()+"."; empty[0].focus({preventScroll:true}); },250); },true);
 })();
 
 /* ==== DEC9 END ==== */

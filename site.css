@@ -3549,5 +3549,8 @@ table.nt.vac-tbl{font-size:15px;width:100%;min-width:0}table.nt.vac-tbl th{font-
 /* Dec 25 (Forrest): words, units and check marks never sit on a box's outline. The small label under an answer box gets its own room,
    so a wrapped button or the next line cannot cover it. */
 .cx-slot:has(> small){margin-bottom:24px}
+/* element pills in the balancing tables: the site atom style (white letter, dark outline) */
+.r5-el.r5-atom{color:#fff;border-width:1px;-webkit-text-stroke:.2em #1b2328;paint-order:stroke fill;text-shadow:none}
+.r5-el.r5-atom sub{-webkit-text-stroke:.2em #1b2328}
 
 /* ==== DEC9 END ==== */
