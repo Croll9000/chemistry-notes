@@ -7,7 +7,7 @@
 <title>Heat & Heat Transfer</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=481f1fe35f">
+<link rel="stylesheet" href="site.css?v=de009d9afb">
 </head>
 <body>
 <main class="wrap">
@@ -97,6 +97,12 @@
   <section class="lab" id="label">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Label the Heat Transfer</h3></div>
     <div id="lh-host"></div>
+  </section>
+
+  <section class="lab" id="gh">
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Greenhouse Gases and Infrared Radiation</h3></div>
+    <div id="gh-host"></div>
+    <div class="labq" id="gh-q"></div>
   </section>
 
   <div class="part" id="p3" data-short="Thermal equilibrium"><div class="pn"><small>Part</small><span>3</span></div><h2>Thermal Equilibrium</h2></div>
@@ -199,13 +205,13 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=481f1fe35f"></script>
+<script src="site.js?v=de009d9afb"></script>
 <script>(function(){
 
 const A=AS, T=A.U7;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${T.figHeatFlow()}</div>`;
 A.$("#flow-art").innerHTML=T.figHeatFlow("90 °C","20 °C");
-T.TransferSim(A.$("#tr-host"));
+T.TransferSim(A.$("#tr-host")); A.GREEN.Sim(A.$("#gh-host")); A.SIMQ.qset(A.$("#gh-q"),A.GREEN.questions,{title:"Check Your Understanding",after:A.$("#gh-host")});
 T.LabelHeat(A.$("#lh-host"));
 A.$("#eq-art").innerHTML=T.figEquil();
 A.$("#tr-art").innerHTML=T.figTransfer();

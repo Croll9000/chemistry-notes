@@ -7,7 +7,7 @@
 <title>Vapor Pressure</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=481f1fe35f">
+<link rel="stylesheet" href="site.css?v=de009d9afb">
 </head>
 <body>
 <main class="wrap">
@@ -167,7 +167,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=481f1fe35f"></script>
+<script src="site.js?v=de009d9afb"></script>
 <script>(function(){
 
 const A=AS, G=A.U8, T=A.U7, S=A.U6, L=A.U0, P=A.U3, INK="#1b2328";
@@ -177,7 +177,7 @@ A.$("#vpeq-art").innerHTML=G.figVPeq(); A.$("#vpt-art").innerHTML=G.figVPtemp();
 S.workedTabs(A.$("#ex-vp"),[{label:"Find the vapor pressure",...S.wk("Ex: What is the vapor pressure of propanone at 50 °C?",[["Find the given temperature on the x-axis.","T = 50 °C"],["Move up to the curve of the substance.","up from 50 °C to the propanone curve"],["Move across to the y-axis.","across to the pressure axis"],["Read the vapor pressure and write it with units.","vapor pressure ≈ 82 kPa"]])},{label:"Find the temperature",...S.wk("Ex: At what temperature does water have a vapor pressure of 60 kPa?",[["Find the given vapor pressure on the y-axis.","P = 60 kPa"],["Move across to the curve of the substance.","across from 60 kPa to the water curve"],["Move down to the x-axis.","down to the temperature axis"],["Read the temperature and write it with units.","T ≈ 86 °C"]])},{label:"Compare liquids",...S.wk("Ex: Which liquid has the strongest intermolecular forces?",[["Choose one temperature and compare the curves there.","at 60 °C"],["Find the liquid with the lowest vapor pressure.","ethanoic acid: lowest curve"],["Lowest vapor pressure means the strongest intermolecular forces.","ethanoic acid has the strongest intermolecular forces"]])}]);
 S.workedTabs(A.$("#ex-bp"),[{label:"Normal boiling point",...S.wk("Ex: What is the normal boiling point of ethanol?",[["Find the pressure on the surface on the y-axis.","standard pressure: P = 101.3 kPa"],["Move across to the curve of the substance.","across from 101.3 kPa to the ethanol curve"],["Move down to the x-axis.","down to the temperature axis"],["Read the boiling point and write it with units.","normal boiling point ≈ 78 °C"]])},{label:"Boiling point at another pressure",...S.wk("Ex: On a mountain, the air pressure is 70 kPa. At what temperature does water boil there?",[["Find the pressure on the surface on the y-axis.","P = 70 kPa"],["Move across to the curve of the substance.","across from 70 kPa to the water curve"],["Move down to the x-axis.","down to the temperature axis"],["Read the boiling point and write it with units.","boiling point ≈ 90 °C"]])}]);
 G.VaporFlask(A.$("#vf-host")); G.VPCurve(A.$("#vc2-host")); G.VPQuiz(A.$("#vq-host"),{mode:"read"}); G.VPQuiz(A.$("#bq-host"),{mode:"boil"}); G.BoilSim(A.$("#bo-host"));
-A.VAC.Chamber(A.$("#vac-host")); A.SIMQ.qset(A.$("#vac-q"),A.VAC.questions,{title:"Check Your Understanding"});
+A.VAC.Chamber(A.$("#vac-host")); A.SIMQ.qset(A.$("#vac-q"),A.VAC.questions,{title:"Check Your Understanding",after:A.$("#vac-host")});
 A.VocabCheck(A.$("#vc-host"),[{"s": "The pressure applied by the gas above a liquid is the ___.", "a": "vapor pressure"}, {"s": "As temperature increases, vapor pressure ___.", "a": "increases"}, {"s": "The temperature at which vapor pressure equals the pressure on the surface is the ___.", "a": "boiling point"}, {"s": "The boiling point at 101.3 kPa is the ___.", "a": "normal boiling point"}, {"s": "Liquids with weaker intermolecular forces have ___ vapor pressures.", "a": "higher"}]);
 A.QSet(A.$("#qs"),[
 {type:"mc",fig:()=>G.vpFig(),stem:"Using the vapor pressure curves below, what is the vapor pressure of ethanol at 70 °C?",choices:["25 kPa","45 kPa","70 kPa","100 kPa"],ans:3,explain:"Up from 70 °C to the ethanol curve, then across: about 70 kPa."},
