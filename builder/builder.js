@@ -6,7 +6,7 @@
 "use strict";
 /* the teacher code is checked against this SHA-256 hash (a deterrent, not real security) */
 const PASS_SHA="22b098870a5404367538814101edc9dd95aaa108c8193699bda0dce58c3a1296";
-const VER="ng14";
+const VER="ng15";
 const $=s=>document.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 /* house style: key phrases rotate red, blue, green, purple, orange */
 const KEYS=["FF0000","0070C0","00B050","7030A0","E07B00"], TEAL="40BAD2", PURPLE="7030A0", BLUE="0070C0", BODY="595959";

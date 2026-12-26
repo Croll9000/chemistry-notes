@@ -8271,7 +8271,7 @@ NB.EQS=[
   res:x=>x.q-x.m*x.Hv, lhs:"q", disp:[v("q"),"=",v("m"),v("Hv")], unitOf:{q:["J"]}},
  {id:"ppm",grp:"Equations",name:"Parts per million",
   vars:[Vr("ppm","ppm","parts per million",["ppm"]),Vr("ms","mass of solute","mass of solute",["g"]),Vr("mt","mass of solution","mass of solution",["g"])],
-  res:x=>x.ppm-x.ms/x.mt*1e6, lhs:"ppm", disp:[v("ppm"),"=",F([v("ms")],[v("mt")]),"× 1 000 000"]},
+  res:x=>x.ppm-x.ms/x.mt*1e6, lhs:"ppm", disp:[v("ppm"),"=",F([v("ms")],[v("mt")]),"× 1,000,000"]},
  {id:"mol",grp:"Equations",name:"Molarity (n = MV)",
   vars:[Vr("n","n","moles",["mol"]),Vr("M","M","molarity",["M","mol/L"]),Vr("V","V","volume",["L"])],
   res:x=>x.n-x.M*x.V, lhs:"n", disp:[v("n"),"=",v("M"),v("V")]},
@@ -11685,7 +11685,7 @@ const U=A.U1;
 
 /* ---------- data sources for Unit 8 pages ---------- */
 (function(){ const SRC=A.SOURCES=A.SOURCES||{};
-  Object.assign(SRC,{ NISTK:`Molar gas constant R = 8.314 462 618 J/(mol·K) (= 8.314 L·kPa/(mol·K)) and Boltzmann constant k = 1.380 649 × 10<sup>−23</sup> J/K: NIST, <i>CODATA Internationally Recommended Values of the Fundamental Physical Constants</i> (physics.nist.gov/constants).`, RT25G:`Combined gas law, STP, 1 atm = 101.3 kPa and K = °C + 273.15: New York State Education Department, <i>Reference Tables for Physical Science: Chemistry</i>, 2025 Edition.`,
+  Object.assign(SRC,{ NISTK:`Molar gas constant R = 8.314462618 J/(mol·K) (= 8.314 L·kPa/(mol·K)) and Boltzmann constant k = 1.380649 × 10<sup>−23</sup> J/K: NIST, <i>CODATA Internationally Recommended Values of the Fundamental Physical Constants</i> (physics.nist.gov/constants).`, RT25G:`Combined gas law, STP, 1 atm = 101.3 kPa and K = °C + 273.15: New York State Education Department, <i>Reference Tables for Physical Science: Chemistry</i>, 2025 Edition.`,
     USSA:`Air pressure at altitude: <i>U.S. Standard Atmosphere, 1976</i>, NOAA, NASA and U.S. Air Force, 1976. Pressure = 101.325 kPa × (1 − 2.25577 × 10<sup>−5</sup> h)<sup>5.25588</sup>.`,
     WILMA:`Hurricane Wilma, 882 mb: R. J. Pasch, E. S. Blake, H. D. Cobb III and D. P. Roberts, <i>Tropical Cyclone Report: Hurricane Wilma</i>, National Hurricane Center, NOAA, 2006.`,
     ANT:`Vapor pressures from the Antoine equation: J. A. Dean, <i>Lange’s Handbook of Chemistry</i>, 15th ed., McGraw-Hill, 1999 (propanone, ethanol, water, ethanoic acid).`,
@@ -15041,24 +15041,24 @@ Z.GEN={
      return {text:`What is the molarity of a solution that contains <v>${g} g</v> of ${n} (${f}, <v>${mm} g/mol</v>) in <v>${mL} mL</v> of solution?`,rows:[["n","moles of solute",null,"mol"],["V","volume of solution",mL,"mL"],["M","molarity",null,"M"]],
        conv:[["Convert grams to moles",`n = ${fr(g+" g",mm+" g/mol")}`,mol,"mol"],["Convert milliliters to liters",`V = ${fr(mL+" mL","1000 mL/L")}`,L,"L"]],eqs:["n = MV","M = mV","q = mcΔT"],eq:0,sub:[`${sf(mol)} mol = M ({} L)`],subAns:[L],ans:M,unit:"M",units:["M","mol","g/L"],why:`n = MV, so ${sf(mol)} mol = M(${sf(L)} L) and M = ${fr(sf(mol)+" mol",sf(L)+" L")} = ${sf(M)} M.`,find:"M"}; }
    if(kind==="nV"){ const mol=R(.10,2.5,2), L=R(.25,2,2), M=mol/L;
-     return {text:`<v>${mol} mol</v> of ${n} (${f}) is dissolved in enough water to make <v>${L} L</v> of solution. What is the molarity?`,rows:[["n","moles of solute",mol,"mol"],["V","volume of solution",L,"L"],["M","molarity",null,"M"]],conv:[],eqs:["n = MV","M = mV","ppm = (mass of solute ÷ mass of solution) × 1 000 000"],eq:0,sub:[`{} mol = M ({} L)`],subAns:[mol,L],ans:M,unit:"M",units:["M","mol","L"],why:`M = ${fr(mol+" mol",L+" L")} = ${sf(M)} M.`,find:"M"}; }
+     return {text:`<v>${mol} mol</v> of ${n} (${f}) is dissolved in enough water to make <v>${L} L</v> of solution. What is the molarity?`,rows:[["n","moles of solute",mol,"mol"],["V","volume of solution",L,"L"],["M","molarity",null,"M"]],conv:[],eqs:["n = MV","M = mV","ppm = (mass of solute ÷ mass of solution) × 1,000,000"],eq:0,sub:[`{} mol = M ({} L)`],subAns:[mol,L],ans:M,unit:"M",units:["M","mol","L"],why:`M = ${fr(mol+" mol",L+" L")} = ${sf(M)} M.`,find:"M"}; }
    const M=R(.10,3,2), L=R(.20,2,2), mol=M*L;
    return {text:`How many moles of ${n} (${f}) are in <v>${L} L</v> of a <v>${M} M</v> solution?`,rows:[["M","molarity",M,"M"],["V","volume of solution",L,"L"],["n","moles of solute",null,"mol"]],conv:[],eqs:["n = MV","M = mV","PV = nRT"],eq:0,sub:[`n = ({} M)({} L)`],subAns:[M,L],ans:mol,unit:"mol",units:["mol","M","L"],why:`n = (${M} M)(${L} L) = ${sf(mol)} mol.`,find:"n"}; },
  ppm:()=>{ const kind=A.pick(["ss","sol"]); const sub=A.pick([["lead","Pb"],["fluoride ions","F<sup>−</sup>"],["dissolved oxygen","O<sub>2</sub>"],["nitrate ions","NO<sub>3</sub><sup>−</sup>"],["copper(II) ions","Cu<sup>2+</sup>"]]);
    if(kind==="ss"){ const g=R(.0010,.0500,4), w=A.pick([500,1000,2000,250]), tot=g+w, p=g/tot*1e6;
      return {text:`A sample of water contains <v>${g} g</v> of ${sub[0]} dissolved in <v>${w} g</v> of water. What is the concentration of ${sub[0]} in parts per million?`,rows:[["mass of solute","mass of solute",g,"g"],["mass of solvent","mass of water",w,"g"],["ppm","concentration",null,"ppm"]],
-       conv:[["Find the mass of the solution",`mass of solution = ${g} g + ${w} g`,tot,"g"]],eqs:["ppm = (mass of solute ÷ mass of solution) × 1 000 000","n = MV","% by mass = (mass of solute ÷ mass of solution) × 100"],eq:0,sub:[`ppm = ${fr("{} g","{} g")} × 1 000 000`],subAns:[g,tot],ans:p,unit:"ppm",units:["ppm","g","%"],why:`ppm = ${fr(g+" g",sf(tot,6)+" g")} × 1 000 000 = ${sf(p)} ppm.`,find:"ppm"}; }
+       conv:[["Find the mass of the solution",`mass of solution = ${g} g + ${w} g`,tot,"g"]],eqs:["ppm = (mass of solute ÷ mass of solution) × 1,000,000","n = MV","% by mass = (mass of solute ÷ mass of solution) × 100"],eq:0,sub:[`ppm = ${fr("{} g","{} g")} × 1,000,000`],subAns:[g,tot],ans:p,unit:"ppm",units:["ppm","g","%"],why:`ppm = ${fr(g+" g",sf(tot,6)+" g")} × 1,000,000 = ${sf(p)} ppm.`,find:"ppm"}; }
    const P=R(2,40,1), tot=A.pick([1000,5000,2500,10000]), g=P*tot/1e6;
-   return {text:`A ${tot.toLocaleString("en-US")} g sample of water has a ${sub[0]} concentration of <v>${P} ppm</v>. What mass of ${sub[0]} is dissolved in the sample? (mass of solution = <v>${tot} g</v>)`,rows:[["ppm","concentration",P,"ppm"],["mass of solution","mass of solution",tot,"g"],["mass of solute","mass of solute",null,"g"]],conv:[],eqs:["ppm = (mass of solute ÷ mass of solution) × 1 000 000","M = n ÷ V","q = mH<sub>f</sub>"],eq:0,sub:[`{} ppm = ${fr("mass of solute","{} g")} × 1 000 000`],subAns:[P,tot],ans:g,unit:"g",units:["g","ppm","mol"],why:`${P} ppm = ${fr("mass of solute",tot+" g")} × 1 000 000, so mass of solute = ${fr(P+" × "+tot+" g","1 000 000")} = ${sf(g)} g.`,find:"mass of solute"}; },
+   return {text:`A ${tot.toLocaleString("en-US")} g sample of water has a ${sub[0]} concentration of <v>${P} ppm</v>. What mass of ${sub[0]} is dissolved in the sample? (mass of solution = <v>${tot} g</v>)`,rows:[["ppm","concentration",P,"ppm"],["mass of solution","mass of solution",tot,"g"],["mass of solute","mass of solute",null,"g"]],conv:[],eqs:["ppm = (mass of solute ÷ mass of solution) × 1,000,000","M = n ÷ V","q = mH<sub>f</sub>"],eq:0,sub:[`{} ppm = ${fr("mass of solute","{} g")} × 1,000,000`],subAns:[P,tot],ans:g,unit:"g",units:["g","ppm","mol"],why:`${P} ppm = ${fr("mass of solute",tot+" g")} × 1,000,000, so mass of solute = ${fr(P+" × "+tot+" g","1,000,000")} = ${sf(g)} g.`,find:"mass of solute"}; },
  pm:()=>{ const [f,n]=A.pick(SOLUTES), g=R(2,40,1), w=R(50,250,1), tot=g+w, p=g/tot*100;
    return {text:`<v>${g} g</v> of ${n} (${f}) is dissolved in <v>${w} g</v> of water. What is the percent by mass of ${n} in the solution?`,rows:[["mass of solute","mass of solute",g,"g"],["mass of solvent","mass of water",w,"g"],["% by mass","percent by mass",null,"%"]],
-     conv:[["Find the mass of the solution",`mass of solution = ${g} g + ${w} g`,tot,"g"]],eqs:["% by mass = (mass of solute ÷ mass of solution) × 100","% by volume = (volume of solute ÷ volume of solution) × 100","ppm = (mass of solute ÷ mass of solution) × 1 000 000"],eq:0,sub:[`% by mass = ${fr("{} g","{} g")} × 100`],subAns:[g,tot],ans:p,unit:"%",units:["%","g","ppm"],why:`% by mass = ${fr(g+" g",sf(tot,4)+" g")} × 100 = ${sf(p)}%.`,find:"% by mass"}; },
+     conv:[["Find the mass of the solution",`mass of solution = ${g} g + ${w} g`,tot,"g"]],eqs:["% by mass = (mass of solute ÷ mass of solution) × 100","% by volume = (volume of solute ÷ volume of solution) × 100","ppm = (mass of solute ÷ mass of solution) × 1,000,000"],eq:0,sub:[`% by mass = ${fr("{} g","{} g")} × 100`],subAns:[g,tot],ans:p,unit:"%",units:["%","g","ppm"],why:`% by mass = ${fr(g+" g",sf(tot,4)+" g")} × 100 = ${sf(p)}%.`,find:"% by mass"}; },
  pv:()=>{ const s=A.pick(["ethanol","ethylene glycol","isopropyl alcohol","acetic acid"]), v=R(5,70,1), tot=A.pick([100,250,500,200]), p=v/tot*100;
    return {text:`A solution is made by mixing <v>${v} mL</v> of ${s} with enough water to make <v>${tot} mL</v> of solution. What is the percent by volume of ${s}?`,rows:[["volume of solute","volume of solute",v,"mL"],["volume of solution","volume of solution",tot,"mL"],["% by volume","percent by volume",null,"%"]],
      conv:[],eqs:["% by volume = (volume of solute ÷ volume of solution) × 100","% by mass = (mass of solute ÷ mass of solution) × 100","n = MV"],eq:0,sub:[`% by volume = ${fr("{} mL","{} mL")} × 100`],subAns:[v,tot],ans:p,unit:"%",units:["%","mL","M"],why:`% by volume = ${fr(v+" mL",tot+" mL")} × 100 = ${sf(p)}%.`,find:"% by volume"}; },
  m:()=>{ const [f,n,mm]=A.pick(SOLUTES), g=R(5,60,1), w=A.pick([250,500,750,1000,400]), mol=g/mm, kg=w/1000, m=mol/kg;
    return {text:`What is the molality of a solution made by dissolving <v>${g} g</v> of ${n} (${f}, <v>${mm} g/mol</v>) in <v>${w} g</v> of water?`,rows:[["mol solute","moles of solute",null,"mol"],["kg solvent","mass of solvent",w,"g"],["m","molality",null,"m"]],
-     conv:[["Convert grams of solute to moles",`moles = ${fr(g+" g",mm+" g/mol")}`,mol,"mol"],["Convert grams of solvent to kilograms",`kg = ${fr(w+" g","1000 g/kg")}`,kg,"kg"]],eqs:["molality = moles of solute ÷ kilograms of solvent","molarity = moles of solute ÷ liters of solution","ppm = (mass of solute ÷ mass of solution) × 1 000 000"],eq:0,sub:[`molality = ${fr("{} mol","{} kg")}`],subAns:[mol,kg],ans:m,unit:"m",units:["m","M","mol"],why:`molality = ${fr(sf(mol)+" mol",sf(kg)+" kg")} = ${sf(m)} m.`,find:"molality"}; },
+     conv:[["Convert grams of solute to moles",`moles = ${fr(g+" g",mm+" g/mol")}`,mol,"mol"],["Convert grams of solvent to kilograms",`kg = ${fr(w+" g","1000 g/kg")}`,kg,"kg"]],eqs:["molality = moles of solute ÷ kilograms of solvent","molarity = moles of solute ÷ liters of solution","ppm = (mass of solute ÷ mass of solution) × 1,000,000"],eq:0,sub:[`molality = ${fr("{} mol","{} kg")}`],subAns:[mol,kg],ans:m,unit:"m",units:["m","M","mol"],why:`molality = ${fr(sf(mol)+" mol",sf(kg)+" kg")} = ${sf(m)} m.`,find:"molality"}; },
  fp:()=>{ const C=A.pick([["NaCl","sodium chloride",58.44,2],["CaCl<sub>2</sub>","calcium chloride",110.98,3],["C<sub>12</sub>H<sub>22</sub>O<sub>11</sub>","sucrose",342.30,1],["KBr","potassium bromide",119.00,2]]), bp=Math.random()<.4, K=bp?0.512:1.86, g=R(5,60,1), w=A.pick([250,500,1000]), mol=g/C[2], m=mol/(w/1000), dT=C[3]*K*m;
    return {text:`<v>${g} g</v> of ${C[1]} (${C[0]}, <v>${C[2]} g/mol</v>) is dissolved in <v>${w} g</v> of water. By how much is the ${bp?"boiling point raised":"freezing point lowered"}? (K<sub>${bp?"b":"f"}</sub> for water = <v>${K} °C/m</v>)`,rows:[["i","ions or molecules per unit",null,""],["m","molality",null,"m"],["K","constant for water",K,"°C/m"],["ΔT","change in temperature",null,"°C"]],
      conv:[["Count the particles each unit forms in water (i)",`${C[0]} → ${C[3]>1?C[3]+" ions":"1 molecule"}`,C[3],""],["Find the molality",`${fr(sf(mol)+" mol",(w/1000)+" kg")}`,m,"m"]],eqs:[`ΔT = iK<sub>${bp?"b":"f"}</sub>m`,"q = mcΔT","n = MV"],eq:0,sub:[`ΔT = ({})({} °C/m)({} m)`],subAns:[C[3],K,m],ans:dT,unit:"°C",units:["°C","m","K/m"],why:`ΔT = (${C[3]})(${K} °C/m)(${sf(m)} m) = ${sf(dT)} °C. The ${bp?"boiling point is "+(100+dT).toFixed(2)+" °C":"freezing point is "+sf(-dT,3).replace("-","−")+" °C"}.`,find:"ΔT"}; }};
@@ -16381,7 +16381,7 @@ E.QK=function(host){ const Kc=50; let H2=.5,I2=.5,HI=.5, anim=null, task=0, done
   const Q=()=>HI*HI/(H2*I2);
   function fig(){ const W=600,H=220,x0=40,w=520,lo=-2,hi=4,X=v=>x0+(Math.log10(v)-lo)/(hi-lo)*w, q=Q(), y=96; let g="";
     g+=`<rect x="${x0}" y="${y-10}" width="${X(Kc)-x0}" height="20" fill="#fde2df"/><rect x="${X(Kc)}" y="${y-10}" width="${x0+w-X(Kc)}" height="20" fill="#dbe9f7"/><path d="M${x0} ${y-10}h${w}v20h${-w}z" fill="none" stroke="${INK}" stroke-width="1.6"/>`;
-    for(let e=lo;e<=hi;e++){ const x=X(Math.pow(10,e)); g+=`<path d="M${x} ${y+10}v8" stroke="${INK}" stroke-width="1.5"/>`+T.t(x,y+32,({"-2":"0.01","-1":"0.1","0":"1","1":"10","2":"100","3":"1000","4":"10 000"})[e],{fs:12.5,c:GRAY}); }
+    for(let e=lo;e<=hi;e++){ const x=X(Math.pow(10,e)); g+=`<path d="M${x} ${y+10}v8" stroke="${INK}" stroke-width="1.5"/>`+T.t(x,y+32,({"-2":"0.01","-1":"0.1","0":"1","1":"10","2":"100","3":"1000","4":"10,000"})[e],{fs:12.5,c:GRAY}); }
     g+=`<path d="M${X(Kc)} ${y-26}V${y+10}" stroke="${GREEN}" stroke-width="3"/>`+T.t(X(Kc),y-34,"K = 50",{fs:15,c:GREEN});
     const qx=Math.max(x0,Math.min(x0+w,X(q))); g+=`<path d="M${qx} ${y+40}l-10 16h20z" fill="${INK}"/>`+T.t(qx,y+80,`Q = ${q<10?q.toFixed(2):q.toFixed(0)}`,{fs:15});
     const dir=Math.abs(Math.log(q/Kc))<.08?0:q<Kc?1:-1;
@@ -18086,7 +18086,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
 
   /* ---------- Unit 1 ---------- */
   X["m-chemistry"]=[
-    {type:"mc",stem:"Which of these is NOT matter?",choices:["the air in a balloon","the light from a flashlight","a drop of water","a grain of sand"],ans:2,explain:"Light has no mass and takes up no space, so it is energy, not matter."},
+    /*p46*/{type:"mc",stem:"A flat basketball has a mass of 600. g. After air is pumped into it, its mass is 608 g. What does this show about air?",choices:["Air is a form of energy.", "Air has mass, so it is matter.", "Air has no mass.", "Air is not matter, because it cannot be seen."],ans:2,explain:"The added air has a mass of 8 g and fills the space inside the ball. Anything with mass and volume is matter."},
     {type:"mc",stem:"When a battery powers a flashlight, which energy change takes place in the battery?",choices:["chemical energy to electrical energy","light energy to chemical energy","electrical energy to chemical energy","heat to chemical energy"],ans:1,explain:"A reaction in the battery converts stored chemical energy into electrical energy; the bulb then converts it into light and heat."}
   ];
   X["m-atoms"]=[
@@ -18111,7 +18111,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
   ];
   X["m-phases"]=[
     {type:"mc",stem:"Substance X melts at −20 °C and boils at 60 °C. What is its phase at 25 °C?",choices:["solid","liquid","gas","both solid and gas"],ans:2,explain:"25 °C is between the melting point and the boiling point, so X is a liquid."},
-    {type:"mc",stem:"Which change is exothermic?",choices:["melting","vaporization","sublimation","condensation"],ans:4,explain:"Condensation releases energy as gas particles come together. Melting, vaporization and sublimation absorb energy."}
+    /*p46*/{type:"mc",stem:"On a cold night, water vapor in the air turns directly into frost on a car window. Which phase change is this, and what happens to energy?",choices:["deposition, and energy is released", "deposition, and energy is absorbed", "sublimation, and energy is released", "sublimation, and energy is absorbed"],ans:1,explain:"Gas → solid is deposition. The particles move closer together, so energy is released."}
   ];
   X["m-density"]=[
     {type:"text",stem:"A rock with a mass of 52.0 g is placed in a graduated cylinder, and the water level rises from 30.0 mL to 50.0 mL. What is the density of the rock?",unit:"g/mL",width:100,check:num(2.6,3),explain:"V = 50.0 − 30.0 = 20.0 mL; D = 52.0 g ÷ 20.0 mL = 2.60 g/mL."},
@@ -18124,12 +18124,12 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
 
   /* ---------- Unit 2 ---------- */
   X["overview"]=[
-    {type:"mc",stem:"Which subatomic particles are found in the nucleus of an atom?",choices:["protons and electrons","protons and neutrons","neutrons and electrons","electrons only"],ans:2,explain:"The nucleus contains protons and neutrons; electrons are found outside the nucleus."},
-    {type:"mc",stem:"Which statement explains why electrons stay in an atom?",choices:["They are attracted to the positive nucleus.","They are repelled by the neutrons.","They are attracted to one another.","They have no charge."],ans:1,explain:"Negative electrons are attracted to the positive protons in the nucleus."}
+    /*p46*/{type:"mc",stem:"If an atom were the size of a football stadium, its nucleus would be about the size of a pea. What takes up most of the volume of an atom?",choices:["the protons", "the neutrons", "the nucleus", "the space where the electrons are found"],ans:4,explain:"The nucleus holds almost all of the mass but takes up very little of the volume. The rest is the space where the electrons are found."},
+    /*p46*/{type:"mc",stem:"Which two subatomic particles have about the same mass?",choices:["a proton and an electron", "a neutron and an electron", "a proton and a neutron", "two electrons and one proton"],ans:3,explain:"Protons and neutrons each have a mass of about 1 u. An electron’s mass is about 1/1836 of that."}
   ];
   X["history"]=[
-    {type:"mc",stem:"In the gold foil experiment, most alpha particles passed straight through the foil. Which conclusion did this support?",choices:["Atoms are mostly empty space.","Atoms contain negative electrons.","Electrons are in energy levels.","Atoms are solid spheres."],ans:1,explain:"If most particles passed through without hitting anything, most of the atom must be empty space."},
-    {type:"mc",stem:"Which observation led Bohr to propose that electrons occupy specific energy levels?",choices:["Cathode rays bend toward a positive plate.","Excited atoms give off only certain colors of light.","Alpha particles bounce off gold foil.","Atoms combine in whole-number ratios."],ans:2,explain:"Bright-line spectra showed that electrons can only have certain energies."}
+    /*p46*/{type:"mc",stem:"Scientists changed the model of the atom as new evidence was found. Which list is in order from the earliest model to the most recent?",choices:["solid sphere, plum pudding, nuclear, Bohr, wave-mechanical", "plum pudding, solid sphere, nuclear, Bohr, wave-mechanical", "solid sphere, nuclear, plum pudding, wave-mechanical, Bohr", "nuclear, solid sphere, Bohr, plum pudding, wave-mechanical"],ans:1,explain:"Dalton’s solid sphere came first, then Thomson’s plum pudding, Rutherford’s nuclear model, Bohr’s energy levels and the wave-mechanical model."},
+    /*p46*/{type:"mc",stem:"Some of the ideas in Dalton’s atomic theory were later changed. Which of his ideas is still accepted today?",choices:["Atoms cannot be divided.", "All atoms of an element have the same mass.", "Atoms are solid spheres.", "Atoms combine in whole-number ratios to form compounds."],ans:4,explain:"Atoms do combine in whole-number ratios. Atoms can be divided into smaller particles, and isotopes of an element have different masses."}
   ];
   X["counting"]=[
     {type:"mc",stem:"How many neutrons are in an atom of <sup>56</sup>Fe?",choices:["26","30","56","82"],ans:2,explain:"Neutrons = mass number − atomic number = 56 − 26 = 30."},
@@ -18144,7 +18144,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
     {type:"mc",stem:"Which ion has the same electron arrangement as a neon atom?",choices:["K<sup>+</sup>","Cl<sup>−</sup>","Mg<sup>2+</sup>","S<sup>2−</sup>"],ans:3,explain:"Mg²⁺ has 12 − 2 = 10 electrons (2-8), the same as neon."}
   ];
   X["isotopes"]=[
-    {type:"mc",stem:"Carbon-12 and carbon-14 have the same chemical properties. Which statement explains this?",choices:["They have the same mass.","They have the same number of neutrons.","They have the same number and arrangement of electrons.","Both are radioactive."],ans:3,explain:"Chemical properties depend on electrons. Isotopes have the same number of protons and electrons; only the neutrons differ."},
+    /*p46*/{type:"mc",stem:"Scientists use carbon-14 to find the age of old bones. How is the nucleus of a carbon-14 atom different from the nucleus of a carbon-12 atom?",choices:["It has two more protons.", "It has two more neutrons.", "It has two more electrons.", "It has one more proton and one more neutron."],ans:2,explain:"Both nuclei have 6 protons. Carbon-12 has 6 neutrons and carbon-14 has 8."},
     {type:"mc",stem:"Which pair of atoms are isotopes of one another?",choices:["<sup>14</sup>C and <sup>14</sup>N","<sup>35</sup>Cl and <sup>37</sup>Cl","<sup>40</sup>K and <sup>40</sup>Ca","<sup>16</sup>O and <sup>32</sup>S"],ans:2,explain:"Isotopes have the same element (same protons) but different mass numbers."}
   ];
   X["avgmass"]=[
@@ -18152,7 +18152,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
     {type:"mc",stem:"An element has two isotopes, with masses of 10 u and 11 u. Its average atomic mass is 10.81 u. Which isotope is more abundant?",choices:["the 10 u isotope","the 11 u isotope","They are equally abundant.","It cannot be determined."],ans:2,explain:"The average is closer to 11 u, so the heavier isotope must be more common."}
   ];
   X["avgmass-ms"]=[
-    {type:"mc",stem:"In a mass spectrometer, which ions are bent the most by the magnet?",choices:["the heaviest ions","the lightest ions","neutral atoms","all ions bend equally"],ans:2,explain:"Lighter ions have less mass to resist the magnetic force, so their paths curve more."}
+    /*p46*/{type:"mc",stem:"A sample of magnesium is placed in a mass spectrometer. The mass spectrum has three peaks, at 24 u, 25 u and 26 u. What do the three peaks show?",choices:["The sample contains three isotopes of magnesium.", "The sample contains three different elements.", "Magnesium atoms have three protons.", "Magnesium ions can have three different charges."],ans:1,explain:"Each peak is an ion of a different mass. Atoms of the same element with different masses are isotopes."}
   ];
   X["bohr"]=[
     {type:"mc",stem:"Which electron configuration represents an atom of phosphorus in the ground state?",choices:["2-8-5","2-8-6","2-7-6","2-8-8-5"],ans:1,explain:"Phosphorus has 15 electrons: 2 + 8 + 5."},
@@ -18171,7 +18171,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
     {type:"mc",stem:"Why can ultraviolet light cause sunburn while visible light cannot?",choices:["Ultraviolet light is brighter.","Each ultraviolet photon has more energy.","Ultraviolet light has a longer wavelength.","Ultraviolet light travels faster."],ans:2,explain:"Ultraviolet photons have higher frequency and energy, enough to damage molecules in skin cells."}
   ];
   X["excited"]=[
-    {type:"mc",stem:"Which electron configuration represents a sodium atom in an excited state?",choices:["2-8-1","2-7-2","2-8","2-8-2"],ans:2,explain:"2-7-2 still has 11 electrons, but one has moved up from the second level to the third."},
+    /*p46*/{type:"mc",stem:"An atom in an excited state has the electron configuration 2-6-1. Which element is it?",choices:["oxygen", "fluorine", "neon", "sodium"],ans:2,explain:"The atom has 2 + 6 + 1 = 9 electrons, so it has 9 protons and is fluorine. Its ground state is 2-7."},
     {type:"mc",stem:"What happens when an electron in an atom moves from the third energy level to the second?",choices:["Energy is absorbed.","Energy is released as light.","The atom becomes an ion.","The nucleus gains a proton."],ans:2,explain:"Falling to a lower energy level releases the energy difference as a photon of light."}
   ];
   X["spectra"]=[
@@ -18188,7 +18188,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
   /* ---------- Unit 3 ---------- */
   X["p-building"]=[
     {type:"mc",stem:"Mendeleev left a gap below silicon and predicted the properties of the missing element. Why was the later discovery of germanium important?",choices:["It proved that atoms contain electrons.","Its properties matched the prediction, showing the table reflected a real pattern.","It showed that elements should be ordered by mass.","It was the first metal ever discovered."],ans:2,explain:"A correct prediction about an undiscovered element convinced scientists that the periodic pattern was real."},
-    {type:"mc",stem:"The modern periodic table is arranged in order of increasing",choices:["atomic mass","number of neutrons","atomic number","number of valence electrons"],ans:3,explain:"Elements are ordered by atomic number (number of protons), which fixes the pairs Mendeleev had to switch by hand."}
+    /*p46*/{type:"mc",stem:"Tellurium has a greater average atomic mass than iodine, but it comes before iodine on the periodic table. Which statement explains why?",choices:["Tellurium has fewer protons than iodine.", "Tellurium has fewer neutrons than iodine.", "Tellurium was discovered before iodine.", "Tellurium has more valence electrons than iodine."],ans:1,explain:"The modern table is in order of atomic number, not mass. Tellurium has 52 protons and iodine has 53."}
   ];
   X["p-organize"]=[
     {type:"mc",stem:"An element is in period 4 and group 2. How many energy levels and valence electrons does an atom of this element have?",choices:["2 energy levels, 4 valence electrons","4 energy levels, 2 valence electrons","4 energy levels, 4 valence electrons","2 energy levels, 2 valence electrons"],ans:2,explain:"The period number gives the number of energy levels (4), and group 2 elements have 2 valence electrons. The element is calcium (2-8-8-2)."},
@@ -18214,7 +18214,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
     {type:"mc",stem:"When a calcium atom becomes a Ca<sup>2+</sup> ion, its radius",choices:["increases, because it gains electrons","decreases, because it loses its outermost energy level","increases, because it loses protons","stays the same"],ans:2,explain:"Calcium loses its 2 valence electrons and with them its entire fourth shell, so the ion is smaller."}
   ];
   X["p-ionization"]=[
-    {type:"mc",stem:"The first three ionization energies of an element are 578, 1817 and 2745 kJ/mol, and the fourth is 11 577 kJ/mol. How many valence electrons does the element have?",choices:["1","2","3","4"],ans:3,explain:"The huge jump comes after the third electron, so the fourth must come from an inner shell. The element has 3 valence electrons (it is aluminum)."},
+    {type:"mc",stem:"The first three ionization energies of an element are 578, 1817 and 2745 kJ/mol, and the fourth is 11,577 kJ/mol. How many valence electrons does the element have?",choices:["1","2","3","4"],ans:3,explain:"The huge jump comes after the third electron, so the fourth must come from an inner shell. The element has 3 valence electrons (it is aluminum)."},
     {type:"mc",stem:"Which element has the highest first ionization energy?",choices:["Li","Na","Ne","K"],ans:3,explain:"Ionization energy increases across a period and decreases down a group. Neon, a noble gas at the top right, holds its electrons most tightly."}
   ];
   X["p-iedips"]=[
@@ -18227,8 +18227,8 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
 
   /* ---------- Unit 4 ---------- */
   X["b-bonds"]=[
-    {type:"mc",stem:"Which statement describes the energy change when a chemical bond forms?",choices:["Energy is absorbed, and the atoms become less stable.","Energy is released, and the atoms become more stable.","Energy is absorbed, and the atoms become more stable.","No energy change occurs."],ans:2,explain:"Forming a bond releases energy (exothermic) and leaves the bonded atoms at lower energy, so they are more stable."},
-    {type:"mc",stem:"Which pair of elements is most likely to form an ionic bond?",choices:["C and O","K and Br","N and H","Cu and Zn"],ans:2,explain:"Potassium is a metal with low electronegativity and bromine a nonmetal with high electronegativity, so bromine takes potassium’s electron."}
+    /*p46*/{type:"mc",stem:"A copper wire is made of only copper atoms. What holds the atoms in the wire together?",choices:["Electrons are transferred from one copper atom to another.", "Each pair of copper atoms shares two electrons.", "Positive copper ions are attracted to a sea of mobile electrons.", "Copper atoms are attracted to oxygen in the air."],ans:3,explain:"Copper is a metal. Its valence electrons move freely among the positive ions, and the attraction between them is a metallic bond."},
+    /*p46*/{type:"mc",stem:"Table salt, NaCl, and sugar, C<sub>12</sub>H<sub>22</sub>O<sub>11</sub>, are both white solids found in a kitchen. Which statement compares their bonds?",choices:["Both have ionic bonds.", "Both have covalent bonds.", "Salt has ionic bonds, and sugar has covalent bonds.", "Salt has covalent bonds, and sugar has ionic bonds."],ans:3,explain:"Sodium is a metal and chlorine is a nonmetal, so electrons are transferred. Carbon, hydrogen and oxygen are all nonmetals, so they share electrons."}
   ];
   X["b-ionic"]=[
     {type:"mc",stem:"When magnesium reacts with chlorine to form MgCl<sub>2</sub>, what happens to the electrons?",choices:["Each chlorine atom gives 1 electron to magnesium.","Magnesium gives 1 electron to each of two chlorine atoms.","Magnesium and chlorine share 2 pairs of electrons.","Magnesium gives 2 electrons to one chlorine atom."],ans:2,explain:"Magnesium loses its 2 valence electrons, one to each chlorine atom, forming Mg²⁺ and two Cl⁻ ions."}
@@ -18238,7 +18238,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
     {type:"cr",stem:"A salt crystal shatters when it is hit with a hammer. Using your knowledge of the ions in the crystal lattice, explain this property.",parts:["Explanation"],model:["The hammer shifts one layer of ions past another, which puts ions with the same charge next to each other. The like charges repel, pushing the layers apart, so the crystal breaks."],noCredit:"An answer that does not mention like charges being placed next to each other and repelling."}
   ];
   X["b-ionname"]=[
-    {type:"mc",stem:"What is the correct formula for aluminum sulfide?",choices:["AlS","Al<sub>2</sub>S<sub>3</sub>","Al<sub>3</sub>S<sub>2</sub>","AlS<sub>3</sub>"],ans:2,explain:"Al³⁺ and S²⁻: two aluminum ions (6+) balance three sulfide ions (6−)."},
+    /*p46*/{type:"mc",stem:"The white color in many paints comes from titanium(IV) oxide. What is its formula?",choices:["TiO", "TiO<sub>2</sub>", "Ti<sub>2</sub>O", "TiO<sub>4</sub>"],ans:2,explain:"The Roman numeral means the titanium ion is 4+. Two O²⁻ ions (4−) balance it."},
     {type:"mc",stem:"What is the name of FeCl<sub>3</sub>?",choices:["iron chloride","iron(II) chloride","iron(III) chloride","iron trichloride"],ans:3,explain:"Three Cl⁻ ions give 3−, so the iron ion must be 3+: iron(III) chloride. Ionic names do not use prefixes."}
   ];
   X["b-poly"]=[
@@ -18262,7 +18262,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
     {type:"mc",stem:"Quartz (SiO<sub>2</sub>) melts at about 1700 °C, while dry ice (CO<sub>2</sub>) sublimes at −78 °C. Which statement explains the difference?",choices:["Si–O bonds are ionic, while C–O bonds are covalent.","Quartz is a network solid, so melting it breaks covalent bonds; dry ice is molecular, so only weak attractions between molecules are overcome.","CO<sub>2</sub> molecules are larger than SiO<sub>2</sub> molecules.","Quartz contains more oxygen."],ans:2,explain:"In quartz every atom is covalently bonded into one network; in dry ice the CO₂ molecules are held together only by weak intermolecular forces."}
   ];
   X["b-covname"]=[
-    {type:"mc",stem:"What is the formula for diphosphorus pentoxide?",choices:["P<sub>2</sub>O<sub>5</sub>","P<sub>5</sub>O<sub>2</sub>","PO<sub>5</sub>","P<sub>2</sub>O"],ans:1,explain:"Di- means 2 phosphorus atoms and pent- means 5 oxygen atoms."},
+    /*p46*/{type:"mc",stem:"Dentists sometimes give patients laughing gas, which is named dinitrogen monoxide. What is its formula?",choices:["NO", "NO<sub>2</sub>", "N<sub>2</sub>O", "N<sub>2</sub>O<sub>2</sub>"],ans:3,explain:"Di- means 2 nitrogen atoms and mon- means 1 oxygen atom."},
     {type:"mc",stem:"Why are prefixes used in the name CO<sub>2</sub> but not in the name CaCl<sub>2</sub>?",choices:["CO<sub>2</sub> is a gas.","Carbon and oxygen can combine in more than one ratio, while the charges of Ca<sup>2+</sup> and Cl<sup>−</sup> fix the ratio.","Calcium has more than one possible charge.","CaCl<sub>2</sub> is covalent."],ans:2,explain:"Covalent compounds have no charges to fix the ratio (CO and CO₂ both exist), so the name must state the numbers. In ionic compounds the charges decide the ratio."}
   ];
   X["b-naming"]=[
@@ -18276,15 +18276,15 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
     {type:"mc",stem:"Which bond is the most polar?",choices:["C–H","N–H","O–H","H–H"],ans:3,explain:"O–H has the largest electronegativity difference (3.44 − 2.20 = 1.24), so it is the most polar."}
   ];
   X["b-molpol"]=[
-    {type:"mc",stem:"Which molecule is polar?",choices:["CO<sub>2</sub>","CH<sub>4</sub>","NH<sub>3</sub>","CCl<sub>4</sub>"],ans:3,explain:"NH₃ has polar bonds and an asymmetrical shape (the lone pair is on one side), so its charge is uneven. The others are symmetrical."},
+    /*p46*/{type:"mc",stem:"A charged comb is held near a thin stream of water and then near a thin stream of hexane. The water bends toward the comb, but the hexane does not. Which statement explains this?",choices:["Water molecules are polar, and hexane molecules are nonpolar.", "Water molecules are nonpolar, and hexane molecules are polar.", "Water molecules have more mass than hexane molecules.", "Water contains ionic bonds, and hexane contains covalent bonds."],ans:1,explain:"A polar molecule has a partially positive end and a partially negative end, so a charged object can attract it. Hexane has no charged ends to attract."},
     {type:"cr",stem:"Both CO<sub>2</sub> and H<sub>2</sub>O contain polar bonds, but only water is a polar molecule. Explain why.",parts:["Explanation"],model:["CO₂ is linear and symmetrical, so the pulls of its two C=O bonds point in opposite directions and cancel. H₂O is bent, so the pulls of its O–H bonds do not cancel, and the molecule has a partially negative end and a partially positive end."],noCredit:"An answer that does not refer to the shape or symmetry of the molecules."}
   ];
   X["b-strength"]=[
     {type:"mc",stem:"Which bond requires the most energy to break?",choices:["H–I","H–Br","H–Cl","H–F"],ans:4,explain:"All are single bonds, so atom size decides: fluorine is smallest, so the H–F bond is shortest and strongest."}
   ];
   X["b-imf"]=[
-    {type:"mc",stem:"Which substance has hydrogen bonding between its molecules?",choices:["CH<sub>4</sub>","HCl","NH<sub>3</sub>","H<sub>2</sub>"],ans:3,explain:"Hydrogen bonds form between molecules with H bonded to N, O or F. NH₃ has N–H bonds."},
-    {type:"mc",stem:"Why does iodine (I<sub>2</sub>) have a higher boiling point than fluorine (F<sub>2</sub>)?",choices:["I<sub>2</sub> is polar.","I<sub>2</sub> has hydrogen bonding.","I<sub>2</sub> molecules are larger, so their London dispersion forces are stronger.","F<sub>2</sub> has stronger covalent bonds."],ans:3,explain:"Both are nonpolar, so only London dispersion forces act. Larger molecules with more electrons have stronger dispersion forces."}
+    /*p46*/{type:"mc",stem:"Hydrogen bonds form between the molecules in a glass of water. Each hydrogen bond is an attraction between",choices:["two hydrogen atoms in the same molecule", "a hydrogen atom of one molecule and an oxygen atom of another molecule", "the oxygen atoms of two different molecules", "a hydrogen atom and the oxygen atom it is covalently bonded to"],ans:2,explain:"The partially positive hydrogen of one water molecule is attracted to the partially negative oxygen of another. The O–H bond inside a molecule is a covalent bond."},
+    /*p46*/{type:"mc",stem:"Nitrogen gas, N<sub>2</sub>, becomes a liquid when it is cooled to −196 °C. Which attraction holds the N<sub>2</sub> molecules together in the liquid?",choices:["ionic bonds", "hydrogen bonding", "dipole–dipole forces", "London dispersion forces"],ans:4,explain:"N₂ is nonpolar, so London dispersion forces are the only attractions between its molecules."}
   ];
   X["b-imfprops"]=[
     {type:"mc",stem:"At the same temperature, which liquid would have the highest vapor pressure?",choices:["water (hydrogen bonding)","ethanol (hydrogen bonding, larger molecules)","propanone (dipole–dipole)","glycerol (three O–H groups)"],ans:3,explain:"Propanone has the weakest intermolecular forces of the four, so its molecules escape most easily."}
@@ -18311,7 +18311,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
   ];
   X["r-types"]=[
     {type:"mc",stem:"Which type of reaction is represented by Fe + CuSO<sub>4</sub> → FeSO<sub>4</sub> + Cu?",choices:["synthesis","decomposition","single replacement","double replacement"],ans:3,explain:"A lone element (Fe) replaces another element (Cu) in a compound."},
-    {type:"mc",stem:"Which equation represents a synthesis reaction?",choices:["2KClO<sub>3</sub> → 2KCl + 3O<sub>2</sub>","2Na + Cl<sub>2</sub> → 2NaCl","CH<sub>4</sub> + 2O<sub>2</sub> → CO<sub>2</sub> + 2H<sub>2</sub>O","NaCl + AgNO<sub>3</sub> → AgCl + NaNO<sub>3</sub>"],ans:2,explain:"Two substances combine to form one product."}
+    /*p46*/{type:"mc",stem:"When two clear solutions are mixed, a bright yellow solid forms: Pb(NO<sub>3</sub>)<sub>2</sub> + 2KI → PbI<sub>2</sub> + 2KNO<sub>3</sub>. Which type of reaction is this?",choices:["synthesis", "decomposition", "single replacement", "double replacement"],ans:4,explain:"The positive ions swap partners: Pb²⁺ pairs with I⁻, and K⁺ pairs with NO₃⁻."}
   ];
   X["r-predict-sd"]=[
     {type:"mc",stem:"What is the product when calcium reacts with oxygen?",choices:["CaO<sub>2</sub>","Ca<sub>2</sub>O","CaO","Ca<sub>2</sub>O<sub>2</sub>"],ans:3,explain:"Ca²⁺ and O²⁻ balance one-to-one: 2Ca + O₂ → 2CaO."},
@@ -18366,10 +18366,10 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
     {type:"text",stem:"A compound has the empirical formula CH<sub>2</sub> (14.03 g/mol) and a molar mass of 56.12 g/mol. How many CH<sub>2</sub> units are in one molecule?",unit:"units",width:90,check:v=>{const p=A.parseTyped(String(v));return !!p&&Math.abs(p.v-4)<0.01;},explain:"56.12 ÷ 14.03 = 4, so the molecular formula is C₄H₈."}
   ];
   X["s-pct-empirical"]=[
-    {type:"mc",stem:"A compound is 75.0% carbon and 25.0% hydrogen by mass. What is its empirical formula?",choices:["CH","CH<sub>2</sub>","CH<sub>3</sub>","CH<sub>4</sub>"],ans:4,explain:"75.0 g C ÷ 12.01 = 6.25 mol; 25.0 g H ÷ 1.01 = 24.8 mol. 24.8 ÷ 6.25 ≈ 4, so CH₄."}
+    /*p46*/{type:"mc",stem:"A lab tests a white solid from a cliff. The solid is 40.0% calcium, 12.0% carbon and 48.0% oxygen by mass. What is its empirical formula?",choices:["CaCO", "CaCO<sub>3</sub>", "Ca<sub>3</sub>CO<sub>4</sub>", "CaC<sub>2</sub>O<sub>4</sub>"],ans:2,explain:"In 100 g: 40.0 g ÷ 40 g/mol = 1.0 mol Ca, 12.0 g ÷ 12 g/mol = 1.0 mol C and 48.0 g ÷ 16 g/mol = 3.0 mol O. The ratio is 1 : 1 : 3."}
   ];
   X["s-limiting"]=[
-    {type:"mc",stem:"In 2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O, 4 mol of H<sub>2</sub> is mixed with 3 mol of O<sub>2</sub>. Which is the limiting reagent?",choices:["H<sub>2</sub>","O<sub>2</sub>","neither","H<sub>2</sub>O"],ans:1,explain:"4 mol H₂ needs only 2 mol O₂, so 1 mol O₂ is left over. H₂ runs out first."},
+    /*p46*/{type:"mc",stem:"Fertilizer factories make ammonia with the reaction N<sub>2</sub> + 3H<sub>2</sub> → 2NH<sub>3</sub>. How many moles of NH<sub>3</sub> can be made from 2 mol of N<sub>2</sub> and 3 mol of H<sub>2</sub>?",choices:["2 mol", "3 mol", "4 mol", "5 mol"],ans:1,explain:"3 mol H₂ makes 2 mol NH₃, and 2 mol N₂ could make 4 mol NH₃. H₂ makes less, so it is the limiting reagent and 2 mol NH₃ forms."},
     {type:"cr",stem:"A student says the reactant with the smaller mass is always the limiting reagent. Explain why this is not correct.",parts:["Explanation"],model:["Substances react in mole ratios, not mass ratios. A reactant with a small mass may have a small molar mass (many moles), and the coefficients in the equation also change how many moles of each reactant are needed."],noCredit:"An answer that does not mention moles or the mole ratio."}
   ];
   X["s-yield"]=[
@@ -18391,7 +18391,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
     {type:"mc",stem:"Why does water have a much higher boiling point than methane, CH<sub>4</sub>?",choices:["Water molecules are much heavier.","Water molecules are held together by stronger intermolecular forces (hydrogen bonds).","Boiling water breaks its O–H bonds.","Methane is a liquid at room temperature."],ans:2,explain:"Boiling only separates molecules. Water’s hydrogen bonds take more energy to overcome than methane’s weak dispersion forces."}
   ];
   X["t-diagrams"]=[
-    {type:"mc",stem:"On a phase diagram, what does a point on the line between the liquid and gas regions represent?",choices:["only liquid present","only gas present","liquid and gas at equilibrium","the critical point"],ans:3,explain:"Along a line, the two neighboring phases exist together in equilibrium."}
+    /*p46*/{type:"mc",stem:"The triple point of carbon dioxide is at 5.1 atm. A block of dry ice, solid CO<sub>2</sub>, is left on a table at 1 atm. What happens as it warms?",choices:["It melts into a liquid and then boils.", "It sublimes directly into a gas.", "It stays a solid at any temperature.", "It reaches the critical point."],ans:2,explain:"At 1 atm the pressure is below the triple point, so the liquid region is never reached and the solid turns directly into a gas."}
   ];
   X["t-curves"]=[
     {type:"mc",stem:"On a heating curve for water, the temperature stays at 100 °C for several minutes while heat is added. What is the added energy doing?",choices:["increasing the kinetic energy of the molecules","overcoming the attractions between molecules","breaking the O–H bonds in the molecules","raising the temperature of the container"],ans:2,explain:"During a phase change, added energy increases potential energy by separating molecules, not kinetic energy, so the temperature stays constant."}
@@ -18403,7 +18403,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
     {type:"text",stem:"How much heat is needed to melt 25.0 g of ice at 0 °C? (H<sub>f</sub> = 334 J/g)",unit:"J",width:110,check:num(25*334,3),explain:"q = mH_f = (25.0 g)(334 J/g) = 8350 J."}
   ];
   X["t-calcsolve"]=[
-    {type:"mc",stem:"Which equation should be used to find the heat needed to boil away 10.0 g of water at 100 °C?",choices:["q = mcΔT","q = mH<sub>f</sub>","q = mH<sub>v</sub>","q = mΔT"],ans:3,explain:"Boiling is a liquid → gas change at constant temperature, so q = mHᵥ."}
+    /*p46*/{type:"mc",stem:"A 20.0 g ice cube at 0 °C melts in a glass. How much heat does the ice absorb as it melts at 0 °C? (H<sub>f</sub> = 334 J/g)",choices:["16.7 J", "83.6 J", "6,680 J", "45,200 J"],ans:3,explain:"Melting is a solid → liquid change at constant temperature: q = mH<sub>f</sub> = (20.0 g)(334 J/g) = 6,680 J."}
   ];
   X["t-calorimetry"]=[
     {type:"mc",stem:"In a coffee-cup calorimeter, the temperature of the water rises when a reaction occurs. Which statement is correct?",choices:["The reaction is endothermic.","The reaction released heat into the water.","The water released heat into the reaction.","No heat was transferred."],ans:2,explain:"The water (surroundings) gained heat, so the reaction (system) released it: exothermic."}
@@ -18421,7 +18421,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
     {type:"mc",stem:"When NaCl dissolves, which part of a water molecule is attracted to a Na<sup>+</sup> ion?",choices:["the hydrogen atoms, which are partially positive","the oxygen atom, which is partially negative","the whole molecule equally","neither part"],ans:2,explain:"Opposite charges attract: the partially negative oxygen end faces the positive sodium ion."}
   ];
   X["sol-factors"]=[
-    {type:"mc",stem:"Under which conditions is carbon dioxide most soluble in water?",choices:["high temperature, low pressure","high temperature, high pressure","low temperature, high pressure","low temperature, low pressure"],ans:3,explain:"Gases dissolve best at low temperature (less kinetic energy to escape) and high pressure (more molecules pushed in)."},
+    /*p46*/{type:"mc",stem:"A sealed bottle of seltzer has no bubbles. When the cap is opened, bubbles of CO<sub>2</sub> form right away. Which statement explains this?",choices:["The pressure above the liquid drops, so less CO<sub>2</sub> can stay dissolved.", "The pressure above the liquid rises, so less CO<sub>2</sub> can stay dissolved.", "The temperature of the liquid rises, so more CO<sub>2</sub> dissolves.", "Opening the bottle starts a reaction that makes new CO<sub>2</sub>."],ans:1,explain:"The solubility of a gas decreases when the pressure decreases, so some of the dissolved CO₂ leaves the liquid as bubbles."},
     {type:"mc",stem:"Iodine (I<sub>2</sub>) dissolves well in hexane but poorly in water. Which statement explains this?",choices:["Iodine is ionic.","Iodine and hexane are both nonpolar.","Water is nonpolar.","Hexane is a stronger solvent for all solutes."],ans:2,explain:"Like dissolves like: nonpolar iodine dissolves in nonpolar hexane."}
   ];
   X["sol-rate"]=[
@@ -18447,7 +18447,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
     {type:"text",stem:"What volume of 6.0 M HCl is needed to make 500. mL of 1.5 M HCl?",unit:"mL",width:100,check:num(125,2),explain:"V₁ = M₂V₂ ÷ M₁ = (1.5 M)(500. mL) ÷ 6.0 M = 125 mL (1.3 × 10² mL to 2 significant figures)."}
   ];
   X["sol-ppm"]=[
-    {type:"text",stem:"A 2000. g sample of well water contains 0.010 g of dissolved iron. What is the concentration of iron in parts per million?",unit:"ppm",width:100,check:num(5,2),explain:"0.010 g ÷ 2000. g × 1 000 000 = 5.0 ppm."}
+    {type:"text",stem:"A 2000. g sample of well water contains 0.010 g of dissolved iron. What is the concentration of iron in parts per million?",unit:"ppm",width:100,check:num(5,2),explain:"0.010 g ÷ 2000. g × 1,000,000 = 5.0 ppm."}
   ];
   X["sol-percent"]=[
     {type:"text",stem:"What is the percent by mass of sugar in a solution made from 20.0 g of sugar and 80.0 g of water?",unit:"%",width:100,check:num(20,3),explain:"20.0 g ÷ (20.0 g + 80.0 g) × 100 = 20.0%. The whole solution goes in the denominator."}
@@ -18456,7 +18456,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
     {type:"text",stem:"What is the molality of a solution made by dissolving 0.50 mol of glucose in 250. g of water?",unit:"m",width:100,check:num(2,2),explain:"250. g = 0.250 kg; 0.50 mol ÷ 0.250 kg = 2.0 m."}
   ];
   X["sol-colligative"]=[
-    {type:"mc",stem:"Which 1.0 M solution has the lowest freezing point?",choices:["C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>","NaCl","CaCl<sub>2</sub>","AlCl<sub>3</sub>"],ans:4,explain:"AlCl₃ forms 4 ions per formula unit, the most dissolved particles, so it lowers the freezing point the most."},
+    /*p46*/{type:"mc",stem:"Drivers add antifreeze to the water in a car’s radiator. How does the dissolved antifreeze change the water?",choices:["It raises the freezing point and raises the boiling point.", "It raises the freezing point and lowers the boiling point.", "It lowers the freezing point and raises the boiling point.", "It lowers the freezing point and lowers the boiling point."],ans:3,explain:"Dissolved particles lower the freezing point and raise the boiling point, so the liquid does not freeze in winter or boil as easily in summer."},
     {type:"cr",stem:"Explain why a road treated with salt stays wet on a day when the air temperature is −5 °C.",parts:["Explanation"],model:["Dissolved salt ions get in the way of water molecules forming ice crystals, so the salt water freezes at a temperature below 0 °C (freezing point depression). At −5 °C the salt water is still above its freezing point, so it stays liquid."],noCredit:"An answer that says salt “melts ice by heating it” or does not mention the lower freezing point."}
   ];
   X["sol-fpbp"]=[
@@ -18479,7 +18479,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
   ];
   X["k-pe"]=[
     {type:"mc",stem:"On a potential energy diagram for an exothermic reaction, which statement is true?",choices:["The products are higher than the reactants, and ΔH is positive.","The products are lower than the reactants, and ΔH is negative.","The activation energy is negative.","The activated complex is lower than the products."],ans:2,explain:"Exothermic products have less potential energy than the reactants, so ΔH = PE(products) − PE(reactants) is negative."},
-    {type:"mc",stem:"Which part of a potential energy diagram changes when a catalyst is added?",choices:["the potential energy of the reactants","the potential energy of the products","the heat of reaction","the activation energy"],ans:4,explain:"A catalyst lowers only the energy hill; the starting and ending energies, and ΔH, stay the same."}
+    /*p46*/{type:"mc",stem:"A factory makes ammonia with a reaction that has a ΔH of −92 kJ. Under other conditions, the same amount of ammonia breaks back down into nitrogen and hydrogen. What is ΔH when it breaks down?",choices:["−92 kJ", "0 kJ", "+46 kJ", "+92 kJ"],ans:4,explain:"Breaking down is the reverse reaction. It goes from the products back up to the reactants, so the same amount of energy is absorbed instead of released."}
   ];
   X["k-rates"]=[
     {type:"text",stem:"In a reaction, the concentration of a reactant falls from 0.90 M to 0.30 M in 20. s. What is the average rate at which the reactant is used up?",unit:"M/s",width:110,check:num(0.03,2),explain:"(0.90 − 0.30) M ÷ 20. s = 0.030 M/s."}
@@ -22709,7 +22709,7 @@ const PIC={
    s+=`<circle cx="300" cy="122" r="72" fill="#eef6fb" stroke="${INK}" stroke-width="2"/>`; const r=rng(5); for(let k=0;k<26;k++){ const a=r()*6.28, d=Math.sqrt(r())*58; s+=`<circle cx="${(300+d*Math.cos(a)).toFixed(1)}" cy="${(122+d*Math.sin(a)).toFixed(1)}" r="3" fill="#9cc4ea"/>`; }
    s+=`<circle cx="300" cy="122" r="6" fill="${ORANGE}" stroke="${INK}"/>`+t(300,212-6,"zoomed in: a few solute particles among a great many water molecules",{fs:11,c:GRAY,w:600});
    s+=t(400,60,"solute in the sample",{fs:12,c:GRAY,a:"start"})+lbl(400,78,sf(g),"g",known("solute"),{a:"start"});
-   s+=t(400,112,"solute in every",{fs:12,c:GRAY,a:"start"})+t(400,128,"1 000 000 g of solution",{fs:12,c:GRAY,a:"start"})+lbl(400,146,sf(p),"g  (ppm)",known("ppm"),{a:"start"});
+   s+=t(400,112,"solute in every",{fs:12,c:GRAY,a:"start"})+t(400,128,"1,000,000 g of solution",{fs:12,c:GRAY,a:"start"})+lbl(400,146,sf(p),"g  (ppm)",known("ppm"),{a:"start"});
    return svg(W,H,s,"Picture of the problem: a water sample, zoomed in to show a tiny amount of solute among water molecules"); },
  fp(P,done){ const i=P.conv[0][2], m=P.conv[1][2], Kc=P.rows.find(r=>r[0]==="K")[2], dT=P.ans, bp=Kc<1; const W=620,H=220; let s="";
    const unit=P.text.match(/\(([^,]+), <v>/); s+=t(20,26,"Each formula unit or molecule breaks into",{fs:12,c:GRAY,a:"start"})+(done.conv? t(298,26,`${i} particle${i>1?"s":""}`,{fs:12.5,a:"start",c:INK}) : t(298,26,"?",{fs:12.5,a:"start",c:RED}));
@@ -30497,7 +30497,7 @@ Z.PctGrid=function(host){ let g=12, samp=100;
   host._t={set:(a,b)=>{ g=a; samp=b||samp; draw(); }}; draw(); };
 
 Z.PpmZoom=function(host){ let ppm=3, lvl=0, seed=5;
-  host.innerHTML=`<div class="lab-b"><p class="how">A tank holds 1 000 000 g of water with a few grams of dissolved lead mixed in. Each zoom shows 100 squares. Click a highlighted square to zoom into it, until each square is just 1 gram.</p>
+  host.innerHTML=`<div class="lab-b"><p class="how">A tank holds 1,000,000 g of water with a few grams of dissolved lead mixed in. Each zoom shows 100 squares. Click a highlighted square to zoom into it, until each square is just 1 gram.</p>
    <div class="controls g8-ctl"><label class="g8-sl"><span>Lead in the tank</span><input type="range" min="1" max="9" step="1" value="${ppm}" data-r="p" aria-label="grams of lead in one million grams"><b data-r="pv"></b></label><button type="button" class="btn ghost sm" data-r="out">↺ Zoom out</button></div>
    <div data-r="pic"></div><p class="u-pg-eq" data-r="eq"></p></div>`;
   const q=k=>host.querySelector(`[data-r="${k}"]`), SIZE=[10000,100,1];
@@ -30506,12 +30506,12 @@ Z.PpmZoom=function(host){ let ppm=3, lvl=0, seed=5;
     for(let i=0;i<100;i++){ const x=20+(i%10)*24, y=14+Math.floor(i/10)*24, on=C.has(i), last=lvl===2;
       s+=`<rect x="${x}" y="${y}" width="22" height="22" rx="3" fill="${on?(last?"#7f8c95":"#fbe3b5"):"#d6e8f8"}" stroke="${on?(last?INK:ORANGE):"#8fb3cf"}" stroke-width="${on?2:1}" ${on&&!last?'class="u-pz-hot" data-i="'+i+'" tabindex="0" role="button" aria-label="zoom into this square"':""}/>`;
       if(on&&last) s+=tx(x+11,y+15,"Pb",{fs:9,c:"#fff"}); }
-    const xl=290; s+=tx(xl,34,`Zoom ${lvl+1} of 3`,{a:"start",c:GRAY,fs:12})+tx(xl,60,`whole picture: ${(SIZE[lvl]*100).toLocaleString("en-US").replace(/,/g," ")} g`,{a:"start",fs:14})+tx(xl,84,`each square: ${SIZE[lvl].toLocaleString("en-US").replace(/,/g," ")} g`,{a:"start",fs:14});
+    const xl=290; s+=tx(xl,34,`Zoom ${lvl+1} of 3`,{a:"start",c:GRAY,fs:12})+tx(xl,60,`whole picture: ${(SIZE[lvl]*100).toLocaleString("en-US")} g`,{a:"start",fs:14})+tx(xl,84,`each square: ${SIZE[lvl].toLocaleString("en-US")} g`,{a:"start",fs:14});
     s+=tx(xl,124,lvl<2? (lvl===0?`${ppm} squares each hold 1 g of lead`:"1 square holds the 1 g of lead") : "1 square is the 1 g of lead",{a:"start",fs:12.5,c:ORANGE});
     s+=tx(xl,148,lvl<2?"Click an orange square to zoom in.":"The other 99 squares are 1 g of water each.",{a:"start",fs:12.5,c:GRAY,w:600});
-    s+=`<rect x="${xl}" y="176" width="250" height="62" rx="8" fill="#f7fafc" stroke="#c8d3d9"/>`+tx(xl+125,200,`${ppm} g lead in 1 000 000 g`,{fs:13.5})+tx(xl+125,224,`= ${ppm} ppm (parts per million)`,{fs:13.5,c:BLUE});
+    s+=`<rect x="${xl}" y="176" width="250" height="62" rx="8" fill="#f7fafc" stroke="#c8d3d9"/>`+tx(xl+125,200,`${ppm} g lead in 1,000,000 g`,{fs:13.5})+tx(xl+125,224,`= ${ppm} ppm (parts per million)`,{fs:13.5,c:BLUE});
     q("pic").innerHTML=svg(W,H,s,`Zoom level ${lvl+1}: 100 squares of ${SIZE[lvl]} grams`);
-    q("eq").innerHTML=`ppm = (mass of solute ÷ mass of solution) × 1 000 000. Here ${ppm} g of lead in 1 000 000 g of solution is <b>${ppm} ppm</b>. A percent compares to 100 parts; ppm compares to a million parts, so it fits very small amounts.`;
+    q("eq").innerHTML=`ppm = (mass of solute ÷ mass of solution) × 1,000,000. Here ${ppm} g of lead in 1,000,000 g of solution is <b>${ppm} ppm</b>. A percent compares to 100 parts; ppm compares to a million parts, so it fits very small amounts.`;
     host.querySelectorAll(".u-pz-hot").forEach(r=>{ const go=()=>{ lvl++; seed+=+r.dataset.i; draw(); }; r.onclick=go; r.onkeydown=e=>{ if(e.key==="Enter") go(); }; }); }
   q("p").oninput=e=>{ ppm=+e.target.value; lvl=0; draw(); }; q("out").onclick=()=>{ lvl=0; draw(); };
   host._t={lvl:()=>lvl,zoom:()=>{ const h=host.querySelector(".u-pz-hot"); h&&h.onclick(); }}; draw(); };

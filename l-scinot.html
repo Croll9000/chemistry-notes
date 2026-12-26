@@ -7,7 +7,7 @@
 <title>Scientific Notation</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=de009d9afb">
+<link rel="stylesheet" href="site.css?v=1ff371e9df">
 </head>
 <body>
 <style>
@@ -38,7 +38,7 @@
   <section class="note">
     <div class="tile"><h2>Scientific Notation</h2></div>
     <div class="body">
-      <div class="prose"><p>Chemistry deals with very large and very small numbers. For instance, a single drop of water contains about 1,700,000,000,000,000,000,000 water molecules, while each of those molecules is only about 0.000 000 000 28 m across. Writing numbers like these in full is slow, and it is very easy to miscount the zeros. A missing or extra zero changes a number by a factor of ten.</p>
+      <div class="prose"><p>Chemistry deals with very large and very small numbers. For instance, a single drop of water contains about 1,700,000,000,000,000,000,000 water molecules, while each of those molecules is only about 0.00000000028 m across. Writing numbers like these in full is slow, and it is very easy to miscount the zeros. A missing or extra zero changes a number by a factor of ten.</p>
 <p>We avoid this problem by writing such numbers in <span class="def">scientific notation</span>, a shorthand that writes a number as a coefficient multiplied by a power of 10. In scientific notation, the drop of water holds about 1.7 × 10<sup>21</sup> molecules, and the exponent, 21, keeps track of the place value for us. <span class="kr">A number in scientific notation has only a single nonzero digit in front of the decimal point</span>, with all other digits following it: #.## × 10<sup>y</sup>.</p>
 <p class="pr-def"><span class="def">Scientific Notation</span> – a shorthand way of writing very large or very small numbers as a number multiplied by a power of 10.</p>
 <div class="pr-slot" data-fig="0"></div>
@@ -52,7 +52,7 @@
           <li>A <span class="kb">negative (−) exponent</span> means a <span class="kb">small</span> number (less than 1).</li></ul></li>
       </ul>
       <div class="anat" id="anat"></div>
-      <div class="tbl-wrap"><table class="nt"><tr><th>Standard form</th><th>Scientific notation</th><th>Example</th></tr><tr><td>602,000,000,000,000,000,000,000</td><td>6.02 × 10<sup>23</sup></td><td>number of particles in 1 mole</td></tr><tr><td>4,500,000</td><td>4.5 × 10<sup>6</sup></td><td>a large number: positive exponent</td></tr><tr><td>5.8</td><td>5.8 × 10<sup>0</sup></td><td>between 1 and 10: exponent of 0</td></tr><tr><td>0.0078</td><td>7.8 × 10<sup>−3</sup></td><td>a small number: negative exponent</td></tr><tr><td>0.000 000 000 1</td><td>1 × 10<sup>−10</sup></td><td>about the width of an atom, in meters</td></tr></table></div>
+      <div class="tbl-wrap"><table class="nt"><tr><th>Standard form</th><th>Scientific notation</th><th>Example</th></tr><tr><td>602,000,000,000,000,000,000,000</td><td>6.02 × 10<sup>23</sup></td><td>number of particles in 1 mole</td></tr><tr><td>4,500,000</td><td>4.5 × 10<sup>6</sup></td><td>a large number: positive exponent</td></tr><tr><td>5.8</td><td>5.8 × 10<sup>0</sup></td><td>between 1 and 10: exponent of 0</td></tr><tr><td>0.0078</td><td>7.8 × 10<sup>−3</sup></td><td>a small number: negative exponent</td></tr><tr><td>0.0000000001</td><td>1 × 10<sup>−10</sup></td><td>about the width of an atom, in meters</td></tr></table></div>
     </div>
   </section>
 
@@ -156,7 +156,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=de009d9afb"></script>
+<script src="site.js?v=1ff371e9df"></script>
 <script>(function(){
 
 const A=AS, L=A.U0, T=L.T;
@@ -187,7 +187,7 @@ A.$("#anat").innerHTML=`<svg width="420" height="130" viewBox="0 0 420 130" role
  ${T(120,70,"6.02",{fs:52,fw:500,c:"#2E75D6"})}${T(206,70,"×",{fs:44,fw:500})}${T(262,70,"10",{fs:52,fw:500,c:"#00B050"})}${T(314,40,"23",{fs:30,fw:500,c:"#E00000",a:"start"})}
  <line x1="64" y1="84" x2="176" y2="84" stroke="#2E75D6" stroke-width="3"/><line x1="232" y1="84" x2="292" y2="84" stroke="#00B050" stroke-width="3"/><line x1="312" y1="48" x2="350" y2="48" stroke="#E00000" stroke-width="3"/><path d="M331 50V100" stroke="#E00000" stroke-width="1.5" stroke-dasharray="3 3"/>
  ${T(120,106,"coefficient (1 to 9.99…)",{fs:13,c:"#2E75D6"})}${T(262,106,"base",{fs:13,c:"#00B050"})}${T(352,118,"exponent",{fs:13,c:"#E00000"})}</svg>`;
-A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;align-items:center;color:#1b2328"><div style="font-size:24px">602,000,000,000,000,000,000,000</div><div style="font-size:30px;color:#2E75D6">= 6.02 × 10<sup style="color:#E00000">23</sup></div><div style="font-size:24px;margin-top:6px">0.000 000 000 1 m</div><div style="font-size:30px;color:#2E75D6">= 1 × 10<sup style="color:#E00000">−10</sup> m</div></div>`;
+A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;align-items:center;color:#1b2328"><div style="font-size:24px">602,000,000,000,000,000,000,000</div><div style="font-size:30px;color:#2E75D6">= 6.02 × 10<sup style="color:#E00000">23</sup></div><div style="font-size:24px;margin-top:6px">0.0000000001 m</div><div style="font-size:30px;color:#2E75D6">= 1 × 10<sup style="color:#E00000">−10</sup> m</div></div>`;
 
 /* ---------- Decimal Hopper ---------- */
 (function(){
