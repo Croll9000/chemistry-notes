@@ -3955,7 +3955,9 @@ B.IonicDrawer=function(host,o={}){
 
 /* ---------- ions drawn as in the notes' lattice slides: Na⁺ blue, Cl⁻ red (larger), symbol inside ---------- */
 const IONCOL={Na:"#FF7800",Cl:"#05DB04"};
-B.ion=(x,y,pos,o={})=>{ const r=o.r||(pos?15:21), lab=o.lab||(pos?"Na⁺":"Cl⁻"), sy=(/^([A-Z][a-z]?)[⁺⁻²³+\-−]/.exec(lab)||[])[1], ec=!o.fill&&IONCOL[sy]; if(ec&&!o.tc) o=Object.assign({},o,{tc:"#1b2328"}); return `<g><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${o.fill||ec||(pos?"#2E75D6":"#E00000")}" stroke="#000" stroke-width="1.6"/>${o.text===false?"":`<text x="${x.toFixed(1)}" y="${(y+r*.33).toFixed(1)}" text-anchor="middle" font-size="${(r*.78).toFixed(1)}" font-weight="800" fill="${o.tc||"#fff"}" font-family="Inter,Arial">${lab}</text>`}</g>`; };
+/* the color of an ion drawn as one circle: its element's color, or the color of the central atom of a polyatomic ion (OH⁻ and H₃O⁺ take oxygen's) */
+A.ionColor=lab=>{ const t=String(lab).replace(/[\s\u200b-\u200d\u2060]/g,""); if(!/[⁺⁻+\-−]$/.test(t)) return null; const E=(t.match(/[A-Z][a-z]?/g)||[]), k=E.length>1?(E.find(e=>e!=="H"&&e!=="O")||"O"):E[0], C=A.ELCOL||IONCOL; return C[k]||null; };
+B.ion=(x,y,pos,o={})=>{ const r=o.r||(pos?15:21), lab=o.lab||(pos?"Na⁺":"Cl⁻"), ec=!o.fill&&A.ionColor(lab); if(ec&&!o.tc) o=Object.assign({},o,{tc:"#1b2328"}); return `<g><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${o.fill||ec||(pos?"#2E75D6":"#E00000")}" stroke="#000" stroke-width="1.6"/>${o.text===false?"":`<text x="${x.toFixed(1)}" y="${(y+r*.33).toFixed(1)}" text-anchor="middle" font-size="${(r*.78).toFixed(1)}" font-weight="800" fill="${o.tc||"#fff"}" font-family="Inter,Arial">${lab}</text>`}</g>`; };
 /* one battery drawing for every circuit on the site: a cell with − (left) and + (right, copper cap) */
 B.battery=(cx,cy,o={})=>{ const w=o.w||64, h=o.h||26, x=cx-w/2, y=cy-h/2; return `<g><rect x="${x}" y="${y}" width="${w-8}" height="${h}" rx="5" fill="#2c3438" stroke="#111" stroke-width="1.5"/><rect x="${x+w-10}" y="${y+3}" width="10" height="${h-6}" rx="2" fill="#c8743f" stroke="#6b3618" stroke-width="1.2"/><text x="${x+12}" y="${cy+5.5}" text-anchor="middle" font-family="Inter,Arial" font-size="16" font-weight="900" fill="#fff">−</text><text x="${x+w-22}" y="${cy+5.5}" text-anchor="middle" font-family="Inter,Arial" font-size="16" font-weight="900" fill="#fff">+</text>${o.label===false?"":`<text x="${cx}" y="${y+h+14}" text-anchor="middle" font-family="Inter,Arial" font-size="11" fill="#5f6b72">${o.label||"battery"}</text>`}</g>`; };
 /* potassium iodide for the dissolving animations: ion colors that do not match water's red O and blue H */
@@ -4179,7 +4181,7 @@ B.BondLE=function(host){
   function draw(){ const S=B.BLE[set], [L,E]=S.d[n-1], sy=Array.isArray(S.s)?S.s[n-1]:S.s, px=1.25, cx=200, x1=cx-L*px/2, x2=cx+L*px/2, y=105;
     let s=`<rect width="560" height="250" fill="#fff"/>`;
     for(let j=0;j<n;j++){ const t=(j-(n-1)/2)*14; s+=`<line x1="${x1+28}" y1="${y+t}" x2="${x2-28}" y2="${y+t}" stroke="#1b2328" stroke-width="5"/>`; }
-    [x1,x2].forEach(x=>{ s+=`<circle cx="${x}" cy="${y}" r="26" fill="#e9eef1" stroke="#1b2328" stroke-width="2.5"/><text x="${x}" y="${y+8}" text-anchor="middle" font-family="Inter,Arial" font-size="22" font-weight="800">${sy}</text>`; });
+    [x1,x2].forEach(x=>{ s+=`<circle cx="${x}" cy="${y}" r="26" fill="${A.ELCOL[sy]||"#e9eef1"}" stroke="#1b2328" stroke-width="2.5"/><text x="${x}" y="${y+8}" text-anchor="middle" font-family="Inter,Arial" font-size="22" font-weight="800">${sy}</text>`; });
     s+=`<path d="M${x1} 160V176M${x2} 160V176M${x1} 168H${x2}" stroke="#2E75D6" stroke-width="2.5"/><text x="${cx}" y="196" text-anchor="middle" font-family="Inter,Arial" font-size="16" font-weight="800" fill="#005ea3">bond length: ${L} pm</text>`;
     /* energy meter */
     const H=170, h=E/950*H; s+=`<rect x="440" y="${40}" width="50" height="${H}" fill="#f2f2f2" stroke="#1b2328" stroke-width="2"/><rect x="440" y="${40+H-h}" width="50" height="${h}" fill="#E00000" opacity=".8"/><text x="465" y="30" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="700">energy to break</text><text x="465" y="232" text-anchor="middle" font-family="Inter,Arial" font-size="16" font-weight="800" fill="#c40000">${E} kJ/mol</text>`;
@@ -4370,9 +4372,9 @@ B.AlloyBuilder=function(host){
   const pct=()=> base==="Cu"? Math.round(sites.size/(rows*cols)*100) : holes.size;
   function paint(off=0){ let s=`<rect width="460" height="280" fill="#fff"/>`;
     for(let i=0;i<rows;i++) for(let j=0;j<cols;j++){ const k=i*cols+j, x=X0+j*D+(i<2?off:0), y=Y0+i*D, sub=sites.has(k);
-      s+=`<g data-k="${k}" style="cursor:${base==="Cu"?"pointer":"default"}"><circle cx="${x}" cy="${y}" r="${sub?24:21}" fill="${sub?"#8a8f94":base==="Cu"?"#e08a4f":"#9aa7ad"}" stroke="#000" stroke-width="1.5"/><text x="${x}" y="${y+5}" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="800">${sub?"Sn":base}</text></g>`; }
+      s+=`<g data-k="${k}" style="cursor:${base==="Cu"?"pointer":"default"}"><circle cx="${x}" cy="${y}" r="${sub?24:21}" fill="${sub?"#8a8f94":A.ELCOL[base]}" stroke="#000" stroke-width="1.5"/><text x="${x}" y="${y+5}" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="800">${sub?"Sn":base}</text></g>`; }
     if(base==="Fe") for(let i=0;i<rows-1;i++) for(let j=0;j<cols-1;j++){ const k=i*cols+j, x=X0+j*D+D/2+(i<1?off:0), y=Y0+i*D+D/2, has=holes.has(k);
-      s+=`<g data-h="${k}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="${has?9:6}" fill="${has?"#1b2328":"transparent"}" stroke="${has?"#000":"#c9d0d4"}" stroke-dasharray="${has?"":"3 3"}"/>${has?`<text x="${x}" y="${y+4}" text-anchor="middle" font-family="Inter,Arial" font-size="9" font-weight="800" fill="#fff">C</text>`:""}</g>`; }
+      s+=`<g data-h="${k}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="${has?9:6}" fill="${has?A.ELCOL.C:"transparent"}" stroke="${has?"#000":"#c9d0d4"}" stroke-dasharray="${has?"":"3 3"}"/>${has?`<text x="${x}" y="${y+4}" text-anchor="middle" font-family="Inter,Arial" font-size="9" font-weight="800" fill="#fff">C</text>`:""}</g>`; }
     svg.innerHTML=s;
     A.$$("[data-k]",svg).forEach(n=>n.addEventListener("click",()=>{ if(base!=="Cu") return; const k=+n.dataset.k; sites.has(k)?sites.delete(k):sites.add(k); paint(); }));
     A.$$("[data-h]",svg).forEach(n=>n.addEventListener("click",()=>{ const k=+n.dataset.h; holes.has(k)?holes.delete(k):holes.add(k); paint(); }));
@@ -10693,7 +10695,7 @@ T.BondPE=function(host){ const W=760,H=380, x0=80,y0=40,w=420,h=290, De=436, re=
     s+=TT(x0+w/2,y0+h+42,"Distance between nuclei →",{fs:15})+`<text transform="translate(30 ${y0+h/2}) rotate(-90)" text-anchor="middle" font-family="Inter,Arial" font-size="15" font-weight="700">Potential energy →</text>`;
     /* the two atoms */
     const cx=640, sc=.42, R0=22, vis=Math.max(r*sc,R0*1.7); const ax=cx-vis/2, bx=cx+vis/2;
-    s+=`<rect x="530" y="70" width="220" height="150" rx="10" fill="#fbfdfe" stroke="#cfe3ea" stroke-width="2"/>`+T.ball(ax,145,R0,"#2E75D6",{sw:2})+T.ball(bx,145,R0,"#2E75D6",{sw:2})+TT(ax,150,"H",{fs:15,c:"#fff"})+TT(bx,150,"H",{fs:15,c:"#fff"});
+    s+=`<rect x="530" y="70" width="220" height="150" rx="10" fill="#fbfdfe" stroke="#cfe3ea" stroke-width="2"/>`+T.ball(ax,145,R0,"#0070C0",{sw:2})+T.ball(bx,145,R0,"#0070C0",{sw:2})+TT(ax,150,"H",{fs:15,c:"#fff"})+TT(bx,150,"H",{fs:15,c:"#fff"});
     const zone= r<re-6?"rep": r<=re+8?"bond": r<190?"att":"far";
     if(zone==="rep") s+=T.arrow(ax-8,108,ax-40,108,R,3,9)+T.arrow(bx+8,108,bx+40,108,R,3,9)+TT(640,90,"repel",{fs:14,c:R});
     if(zone==="att") s+=T.arrow(ax-18,108,ax+12,108,G,3,9)+T.arrow(bx+18,108,bx-12,108,G,3,9)+TT(640,90,"attract",{fs:14,c:G});
@@ -29109,7 +29111,7 @@ O.RxSim=function(host,o){ const RX=O.RX; const sel=o.slots.map(()=>null); let pi
 (function(){ const A=window.AS, T=A&&A.U7, MO=A&&A.MO, TH=A&&A.TH; if(!T||!MO||!TH) return;
 const INK="#1b2328", GRAY="#5f6b72", HOT="#e0502a", COLD="#3b82c4";
 const PK={exo:{name:"Hot pack: CaCl₂ dissolving",salt:"CaCl₂",ions:[["Ca²⁺","#CECECE",7.5,1,1],["Cl⁻","#05DB04",9.5,2,-1]],target:42},
-          endo:{name:"Cold pack: NH₄NO₃ dissolving",salt:"NH₄NO₃",ions:[["NH₄⁺","#4f8fd6",8.5,1,1],["NO₃⁻","#2e9e5b",9.5,1,-1]],target:6}};
+          endo:{name:"Cold pack: NH₄NO₃ dissolving",salt:"NH₄NO₃",ions:[["NH₄⁺","#7030A0",8.5,1,1],["NO₃⁻","#7030A0",9.5,1,-1]],target:6}};
 TH.SysSurr=function(host){ const W=760,H=336, ZX=650, ZY=[104,270], ZRS=[100,62]; let ZR=ZRS[1]; let mode="exo", st="ready", sq=0, hold=false, f=0, Ts=22, t=0;
   host.innerHTML=`<div class="lab-b"><p class="how">The <b>system</b> is the chemicals inside the pack; the <b>surroundings</b> are your hand, the air and everything else. Choose a pack, then <b>squeeze the pack</b> (press and hold on it) to break the inner pouch of water. Watch the particles in both zooms and the thermometer in the surroundings.</p>
    <div class="controls"><div class="seg" data-r="m"><button type="button" aria-pressed="true" data-v="exo">${PK.exo.name}</button><button type="button" aria-pressed="false" data-v="endo">${PK.endo.name}</button></div>
@@ -30642,7 +30644,7 @@ X.figPonds=()=>{ const W=720,H=250; let s=""; const sun=`<circle cx="688" cy="38
   return T.svg(W,H,s,"Seawater flows through a series of shallow ponds as water evaporates. Calcium sulfate crystallizes in the concentrating pond and sodium chloride crystallizes in the last pond."); };
 X.figCave=()=>{ const W=720,H=280; let s=`<rect x="20" y="16" width="300" height="246" rx="8" fill="#5b5148"/><path d="M20 24Q20 16 28 16H312Q320 16 320 24V70Q280 84 250 74L236 150Q232 160 228 150L212 78Q180 88 150 76L132 186Q127 200 122 186L104 76Q60 90 20 72Z" fill="#e8dcc3" stroke="#8b7a5c" stroke-width="2"/><path d="M20 262V244Q70 236 98 240L118 214Q127 204 136 214L156 240Q240 232 320 246V254Q320 262 312 262H28Q20 262 20 254Z" fill="#e8dcc3" stroke="#8b7a5c" stroke-width="2"/><path d="M127 196q-6 9 0 12q6 -3 0 -12Z" fill="#8fc9ee" stroke="#2f6f8f" stroke-width="1.2"/><path d="M232 158q-6 9 0 12q6 -3 0 -12Z" fill="#8fc9ee" stroke="#2f6f8f" stroke-width="1.2"/>`;
   s+=`<circle cx="520" cy="106" r="74" fill="#dff0f8" stroke="${INK}" stroke-width="2"/><path d="M236 162L449 84M236 169L463 154" stroke="#a9b2b7" stroke-width="1.6" stroke-dasharray="5 4"/>`;
-  s+=ball(482,92,"Ca",16)+`<circle cx="528" cy="78" r="20" fill="#9fdcb8" stroke="${INK}" stroke-width="1.4"/><text x="528" y="82" text-anchor="middle" font-size="10.5" font-weight="800" font-family="Inter,Arial" fill="${INK}">HCO₃⁻</text><circle cx="512" cy="136" r="20" fill="#9fdcb8" stroke="${INK}" stroke-width="1.4"/><text x="512" y="140" text-anchor="middle" font-size="10.5" font-weight="800" font-family="Inter,Arial" fill="${INK}">HCO₃⁻</text>`;
+  s+=ball(482,92,"Ca",16)+`<circle cx="528" cy="78" r="20" fill="#00B050" stroke="${INK}" stroke-width="1.4"/><text x="528" y="82" text-anchor="middle" font-size="10.5" font-weight="800" font-family="Inter,Arial" fill="${INK}">HCO₃⁻</text><circle cx="512" cy="136" r="20" fill="#00B050" stroke="${INK}" stroke-width="1.4"/><text x="512" y="140" text-anchor="middle" font-size="10.5" font-weight="800" font-family="Inter,Arial" fill="${INK}">HCO₃⁻</text>`;
   s+=T.arrow(566,72,640,40,RED,3.5,11)+t(662,30,"CO₂(g)",{fs:15,c:RED,math:false})+t(655,62,"escapes",{fs:13,c:RED});
   s+=t(520,206,"drop of cave water",{fs:14,w:800})+t(520,236,"CaCO₃(s) + CO₂ + H₂O ⇌ Ca²⁺ + 2HCO₃⁻",{fs:15.5,math:false})+t(520,260,"← shifts left: solid CaCO₃ forms",{fs:14,c:BLUE,math:false});
   return T.svg(W,H,s,"A cave with stalactites. In a drop of cave water, carbon dioxide escapes into the air, the equilibrium shifts left and solid calcium carbonate forms."); };
@@ -36238,15 +36240,18 @@ const ELNEW={"H":"#0070C0","O":"#E00000","C":"#00B050","N":"#7030A0","S":"#FAEE0
 window.AS&&(window.AS.ELCOL=ELNEW);
 function elRecolor(c,s){ const k=(s.match(/^[A-Z][a-z]?/)||[])[0]; if(!k||!ELNEW[k]||!ELOLD[k]) return; const f=(c.getAttribute("fill")||"").trim().toUpperCase(); if(ELOLD[k].indexOf(f)>=0) c.setAttribute("fill",ELNEW[k]); }
 const SYM=/^[A-Z][a-z]?(?:\d*[+\u2212\-]|[\u2070-\u209f\u207a\u207b\u00b9\u00b2\u00b3]*)?$/;
+/* Dec 26: ions of more than one element too (NH4+, SO4 2-, OH-, HCO3-). They must end in a charge, so words and formulas are left alone. */
+const POLY=/^(?:[A-Z][a-z]?[\d\u2080-\u2089]*){2,5}[\d\u00b9\u00b2\u00b3\u2070-\u2079]*[+\u2212\-\u207a\u207b]$/;
+/* a near-white circle is not an atom (a graph marker, a nucleus dot, a pale highlight behind a structural formula): white letters would vanish on it */
+const pale=f=>{ const m=/^#([0-9a-f]{6})$/i.exec(f); if(/^(white|#fff)$/i.test(f)) return true; if(!m) return false; const n=parseInt(m[1],16); return Math.min(n>>16,n>>8&255,n&255)>=225; };
 const num=(e,a)=>{ const v=e.getAttribute(a); return v==null||v===""?0:parseFloat(v); };
 function fix(t){
-  if(t.__atl) return; const s=(t.textContent||"").trim(); if(!s||s.length>5||!SYM.test(s)) return;
-  let c=t.previousElementSibling; let k=0; while(c&&c.tagName!=="circle"&&k<2){ c=c.previousElementSibling; k++; }
-  if(!c||c.tagName!=="circle") return;
-  const r=num(c,"r"); if(!(r>3)) return;
-  const dx=num(t,"x")-num(c,"cx"), dy=num(t,"y")-num(c,"cy");
-  if(Math.abs(dx)>r*.5||dy<-r*.2||dy>r*.8) return;
-  const f=c.getAttribute("fill")||""; if(f==="none"||/^url/.test(f)) return; elRecolor(c,s);
+  if(t.__atl) return; const s=(t.textContent||"").replace(/[\s\u200b-\u200d\u2060\ufeff]/g,""); if(!s||s.length>10||!(s.length<=5&&SYM.test(s)||POLY.test(s))) return;
+  /* the circle under the letter: usually the one just before it, but two atoms can be drawn before their two letters */
+  const under=c=>{ const r=num(c,"r"), dx=num(t,"x")-num(c,"cx"), dy=num(t,"y")-num(c,"cy"); return r>3&&Math.abs(dx)<=r*.5&&dy>=-r*.2&&dy<=r*.8; };
+  let c=t.previousElementSibling, k=0; while(c&&k<4&&!(c.tagName==="circle"&&under(c))){ c=c.previousElementSibling; k++; }
+  if(!c||c.tagName!=="circle"||!under(c)) return;
+  const f=c.getAttribute("fill")||""; if(f==="none"||/^url/.test(f)) return; elRecolor(c,s); if(pale(c.getAttribute("fill")||"")) return;
   const fs=parseFloat(t.getAttribute("font-size"))||parseFloat(getComputedStyle(t).fontSize)||12;
   t.__atl=1; t.setAttribute("fill","#fff"); t.setAttribute("stroke","#1b2328"); t.setAttribute("stroke-width",(fs*.2).toFixed(2));
   t.setAttribute("stroke-linejoin","round"); t.setAttribute("paint-order","stroke");
