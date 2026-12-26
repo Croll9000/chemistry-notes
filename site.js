@@ -33604,21 +33604,6 @@ F.state=function(kind,T0,q){ if(kind==="liquid") return {T:Math.min(100,T0+q/(M*
   const r=q-warm-melt; return {T:r/(M*CL),f:1,k:warm+r,p:melt}; };
 F.SAMPLES={ice0:["ice",0,"Ice at 0 °C","ice"],liq0:["liquid",0,"Liquid water at 0 °C","liquid water"],ice20:["ice",-20,"Ice at −20 °C","colder ice"]};
 
-/* which sample is warmer: "liquid", "ice" or "same" */
-F.readWhich=function(text){ const raw=String(text||"").trim(), R=K.readParts, ask="Say which sample will have the higher temperature, or say that the temperatures will be the same.", no=m=>({ok:false,pos:null,msg:m});
-  if(!raw) return no("Type a prediction here. "+ask); const t=R.clean(raw);
-  if(/^\W*(i )?(do not know|not know|idk|dk|dunno|no idea|not sure|no clue|nothing|whatever|\?+)\W*$/.test(t)) return no("A prediction can be wrong, so make your best guess. "+ask);
-  if(/\?\s*$/.test(raw)||/^ (will|does|which|what|why|how) /.test(t)) return no("Write your prediction as a statement. "+ask);
-  const [claim,why]=R.split(t); let r=which(claim); if(!r&&why!=null) r=which(t); if(!r) return no(ask);
-  if(why!=null&&!R.REASON.test(why)&&!/\b(melt\w*|ice|solid|frozen)\b/.test(why)) return no("Connect your reason to something in the simulation, such as the heat, the ice or the molecules.");
-  return {ok:true,pos:r,msg:"",note:why!=null||/\bso\b|\bif\b|\bwhen\b/.test(t)?"":"You can also add a reason."}; };
-function which(t){ t=t.replace(/\b(ice|cold|icy) water\b/g,"water").replace(/\bwater (ice|in the ice)\b/g,"ice").replace(/\bmelted ice\b/g,"ice");
-  if(/\b(not|neither)\b[^.,;]{0,18}\b(same|equal)\b|\bdifferent\b/.test(t)&&!/\b(warmer|hotter|higher|colder|cooler|lower)\b/.test(t)) return null;
-  if(/\b(same|equal|identical)\b/.test(t.replace(/\bsame (amount|heat|energy|mass)\b/g," "))||/\bneither\b/.test(t)) return "same";
-  const a=t.search(/\b(ice|solid|frozen|left|first)\b/), b=t.search(/\b(water|liquid|right|second)\b/); if(a<0&&b<0) return null; if(a>=0&&b>=0&&!/\b(than|and|but|while|,)\b|,|\b(not)\b/.test(t)) return null;
-  const s=a<0?"liquid":b<0?"ice":a<b?"ice":"liquid", m=t.match(/\b(warmer|hotter|higher|warmest|hottest|highest|faster|more|greater|warm|hot|increase|rise|up|colder|cooler|lower|lowest|coldest|less|slower|cold|cool)\b/);
-  const down=m&&/^(col|coo|low|les|slo)/.test(m[1]), neg=/\bnot\b/.test(t); return (!!down!==neg)?(s==="ice"?"liquid":"ice"):s; }
-
 /* ---------------- one sample: beaker on a hot plate, and a close-up of 12 molecules ---------------- */
 const CW=480, CH=282, ZX=206, ZY=30, ZW=264, ZH=226, HPW=176, BW=96, BX=52;
 function Card(host,side,toggle){ let key, kind, T0, mol=[], clock=0, name; const rnd=T.rng(side?17:41);
@@ -33670,9 +33655,9 @@ F.Sim=function(host){ let q=0,on=false,slow=true,right="liq0",rows=[],pr=null,op
   const $=k=>host.querySelector(`[data-r="${k}"]`), can=()=>pr.ready&&q<F.QMAX;
   const toggle=()=>{ if(!pr.ready){ pr.first(); return; } if(q>=F.QMAX) return; on=!on; if(on) pr.lock(); paint(); };
   const L=Card($("a"),0,toggle), R=Card($("b"),1,toggle); L.set("ice0"); R.set(right);
-  pr=Q.predict($("pr"),{intro:"Predict what will happen when ice at 0 °C and liquid water at 0 °C absorb the same amount of heat.",wait:"Submit a prediction to turn on the hot plates.",go:"Prediction recorded. Click a hot plate in the picture and compare what happens.",start:()=>paint(),
-   items:[{q:"Which sample will have the higher temperature? Explain your thinking.",read:F.readWhich,saw:"The liquid water had the higher temperature."},{q:"What will happen to the temperature of the ice as it absorbs heat? Explain your thinking.",read:t=>K.readPrediction("temp",t,0),saw:"The temperature of the ice stayed at 0 °C while it melted."}],
-   revise:{q:"Revise your prediction. Describe what happened to both samples, and use your data.",sample:"The ice stayed at 0 °C while it melted, but the temperature of the liquid water increased.",key:["The temperature of the ice stayed the same, 0 °C, while it melted.", "The temperature of the liquid water increased."]}});
+  pr=Q.predict($("pr"),{intro:"The ice and the liquid water both start at 0 °C, and both will absorb the same amount of heat.",wait:"Submit a prediction to turn on the hot plates.",go:"Prediction recorded. Click a hot plate in the picture and compare what happens.",start:()=>paint(),
+   items:[{q:"What will happen to the temperature of the ice as it absorbs heat? Explain your thinking.",read:t=>K.readPrediction("temp",t,0),saw:"The temperature of the ice stayed at 0 °C while it melted."}],
+   revise:{q:"Revise your prediction. Describe what happened to the temperature of the ice as it absorbed heat, and use your data.",sample:"The temperature of the ice stayed at 0 °C while the ice melted.",key:["The temperature of the ice stayed the same, 0 °C, while it melted."]}});
   function graph(){ const W=520,H=322,x0=62,y0=268,w=436,h=248,X=v=>x0+v/F.QMAX*w,lo=-20,Y=t=>y0-(t-lo)/(100-lo)*h; let s=`<rect x="${x0}" y="${y0-h}" width="${w}" height="${h}" fill="#fbfdfe"/>`;
     for(let t=lo;t<=100;t+=20) s+=`<line x1="${x0}" x2="${x0+w}" y1="${Y(t)}" y2="${Y(t)}" stroke="${t===0?"#9fb3bd":"#dfe7eb"}"/>`+tx(x0-9,Y(t)+4.5,n0(t),{a:"end",w:600,fs:13,c:GRAY}); for(let v=0;v<=4000;v+=1000) s+=`<line y1="${y0}" y2="${y0-h}" x1="${X(v)}" x2="${X(v)}" stroke="#eaf0f3"/>`+tx(X(v),y0+18,String(v),{w:600,fs:13,c:GRAY});
     const line=(C,col)=>{ let d=""; const n=60; for(let i=0;i<=n;i++){ const v=q*i/n; d+=(i?"L":"M")+f1(X(v))+" "+f1(Y(C.state(v).T)); } return `<path d="${d}" fill="none" stroke="${col}" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/>`; };
@@ -33728,19 +33713,10 @@ P.ORDER=["CH4","HCl","NH3","H2O"];
 const L=45, D0=104, KS=.0013, FREE=.95;
 P.energy=(k,y)=>P.MOL[k].D*(1-(1+y)*Math.exp(-y)); P.pull=(k,y)=>P.MOL[k].D*y*Math.exp(-y)/L;
 
-/* reads which substance a prediction names */
-const NAMES=[["CH4",/\b(ch4|ch₄|methane|c h 4)\b|ch₄/],["HCl",/\b(hcl|hydrogen chloride|chlor\w*)\b/],["NH3",/\b(nh3|ammonia|amonia|ammonium)\b|nh₃/],["H2O",/\b(h2o|water|h20)\b|h₂o/]];
-P.readName=function(text){ const raw=String(text||"").trim(), R=K.readParts, ask="Name one of the four substances.", no=m=>({ok:false,pos:null,msg:m}); if(!raw) return no("Type a prediction here. "+ask); const t=R.clean(raw);
-  if(/^\W*(i )?(do not know|not know|idk|dk|dunno|no idea|not sure|no clue|whatever|\?+)\W*$/.test(t)) return no("A prediction can be wrong, so make your best guess. "+ask); if(/\?\s*$/.test(raw)) return no("Write your prediction as a statement. "+ask);
-  const [claim,why]=R.split(t), find=s=>NAMES.map(([k,re])=>[k,s.search(re)]).filter(q=>q[1]>=0).sort((a,b)=>a[1]-b[1]); let f=find(claim); if(!f.length&&why!=null) f=find(t); if(!f.length) return no(ask);
-  if(f.length>1&&!/\b(than|not|then|over|compared|while)\b/.test(claim)) return no("Choose one substance.");
-  if(why!=null&&!R.REASON.test(why)&&!/\b(polar\w*|nonpolar|charges?|bonds?|bonding|bonded|strong\w*|weak\w*|electroneg\w*|heav\w*|light\w*|mass|small\w*|big\w*|large\w*|size|hydrogens?|carbon|imfs?|dipoles?|dispersion|shape|symmetr\w*|electrons?|hold|stick\w*|pull\w*)\b/.test(why)) return no("Connect your reason to the molecules, such as their polarity, their charges or the forces between them.");
-  return {ok:true,pos:f[0][0],msg:"",note:why!=null||/\bso\b|\bbecuase\b/.test(t)?"":"You can also add a reason."}; };
-
 P.QX="Water boils at 100 °C, but methane boils at −162 °C. Explain this difference in terms of molecular polarity and the strength of the intermolecular forces.";
 P.Sim=function(host){ let key="CH4", d=0, p=0, grab=null, auto=false, done={}, state="together", clock=0, best=0, shown=false, u=0; const W=640, H=286, LX=120, CY=150, SC=1.6;
   host.innerHTML=`<div class="lab-b"><p class="lab-purpose"><b>Purpose:</b> Find out how molecular polarity affects the energy needed to pull molecules apart, and how that energy is related to boiling point.</p>
-   <p class="how">Two molecules of the same substance attract each other. Drag the <b>molecule on the right</b> away from the other one until it is free. If you let go too soon, the attraction pulls it back.</p><div data-r="pr"></div>
+   <p class="how">Two molecules of the same substance attract each other. Drag the <b>molecule on the right</b> away from the other one until it is free. If you let go too soon, the attraction pulls it back.</p>
    <div class="controls"><span class="ctl-label">Substance</span><div class="seg" role="group" aria-label="Substance" data-r="sb">${P.ORDER.map(k=>`<button type="button" data-s="${k}" aria-pressed="${k===key}">${P.MOL[k].n} (${P.MOL[k].name})</button>`).join("")}</div></div>
    <div class="controls"><button class="btn sm" type="button" data-r="au">Pull slowly for me</button><button class="btn ghost sm" type="button" data-r="re">Put them back together</button></div>
    <div class="vac-gr pl-st"><svg data-r="sc" viewBox="0 0 ${W} ${H}" role="group" aria-label="Two molecules that attract each other"><g data-r="bg"></g><g data-r="mv" class="pl-mv" role="button" tabindex="0" aria-label="Molecule on the right. Drag it, or press the right arrow key to pull harder."></g></svg></div>
@@ -33750,9 +33726,6 @@ P.Sim=function(host){ let key="CH4", d=0, p=0, grab=null, auto=false, done={}, s
    <div class="vac-key"><span><svg width="46" height="14" aria-hidden="true"><line x1="3" x2="43" y1="7" y2="7" stroke="${INK}" stroke-width="3" stroke-dasharray="3 6" stroke-linecap="round"/></svg><b>intermolecular force</b></span><span><svg width="18" height="18" aria-hidden="true">${EN.pe(1,1,16)}</svg><b>1 kJ/mol of potential energy (PE)</b></span><em>Particles are not to scale. The energies are for one pair of molecules in the gas phase. In a liquid, each molecule is attracted to several neighbors. The size of a molecule also affects its intermolecular forces, and larger nonpolar molecules can have higher boiling points than these.</em></div>
    <div data-r="gb" hidden class="vac-gr"><h4>Energy to separate the molecules and boiling point</h4><div data-r="g"></div></div><div class="vac-why" data-r="why"></div></div>`;
   const $=k=>host.querySelector(`[data-r="${k}"]`), all=()=>P.ORDER.every(k=>done[k]), M=()=>P.MOL[key];
-  const pr=Q.predict($("pr"),{intro:"Predict how these four substances will compare: CH₄, HCl, NH₃ and H₂O.",wait:"Submit a prediction, then pull the molecules apart.",go:"Prediction recorded. Pull apart the molecules of all four substances and compare the energy.",start:()=>info(),
-   items:[{q:"Which molecules will take the most energy to pull apart? Explain your thinking.",read:P.readName,saw:"The H₂O molecules took the most energy."},{q:"Which substance will have the lowest boiling point? Explain your thinking.",read:P.readName,saw:"CH₄ has the lowest boiling point."}],
-   revise:{q:"Revise your prediction. Describe how the energy needed to separate the molecules is related to boiling point, and use your data.",sample:"The more energy needed to separate the molecules, the higher the boiling point. Water needed the most energy and has the highest boiling point, 100 °C. Methane needed the least and has the lowest, −162 °C.",key:["More energy to separate the molecules goes with a higher boiling point.", "Data for at least one substance."]}});
   const X=()=>LX+D0+d, y=()=>d/L;
   function reset(k){ if(k) key=k; d=p=0; grab=null; auto=false; state="together"; best=0; u=0; info(); paint(); }
   function step(dt){ clock+=dt; if(state==="free"){ d+=(300-d)*Math.min(1,dt*2); return; } if(auto) p+=dt*34; const F=P.pull(key,y())/KS, held=grab!=null||auto||p>0, v=held?9*(p-d-F):-9*F; d=clamp(d+clamp(v,-420,420)*dt,0,320); u=P.energy(key,y());
@@ -33765,7 +33738,7 @@ P.Sim=function(host){ let key="CH4", d=0, p=0, grab=null, auto=false, done={}, s
     if(state!=="free") s+=tx((x1+x2)/2+4,CY+92,m.force,{fs:14.5,c:"#0e5f72"})+`<path d="M${f1((a1+a2)/2)} ${CY+76}V${CY+12}" stroke="#0e5f72" stroke-width="1.4"/>`; else s+=tx(LX+190,CY+92,"The molecules are separated.",{fs:14.5,c:"#0e5f72"});
     s+=K.draw(m.m,x1,y1,m.a[0],SC)+label(m,x1,y1,m.a[0],SC); $("bg").innerHTML=s;
     const hx=LX+D0+Math.max(d,p)+62, sx=x2+(key==="HCl"?50:30), held=state!=="free"&&(grab!=null||auto||p>0), n=9, zz=Array.from({length:n*2+1},(_,i)=>`${f1(sx+(hx-sx)*i/(n*2))} ${f1(y2+(i===0||i===n*2?0:i%2?-7:7))}`).join("L");
-    let g=""; if(state!=="free") g+=`<path d="M${zz}" fill="none" stroke="#868e96" stroke-width="2.6" stroke-linejoin="round"/><circle cx="${f1(hx+12)}" cy="${f1(y2)}" r="13" fill="${held?"#ffe066":"#e7f5f8"}" stroke="${TEAL}" stroke-width="3"/><path d="M${f1(hx+7)} ${f1(y2)}h9m-4 -4l4 4l-4 4" fill="none" stroke="${INK}" stroke-width="2"/>`+(d<2&&!held?tx(hx+34,y2+5,pr.ready?"Drag to pull":"Predict first",{a:"start",fs:14.5,c:"#0e5f72"}):"");
+    let g=""; if(state!=="free") g+=`<path d="M${zz}" fill="none" stroke="#868e96" stroke-width="2.6" stroke-linejoin="round"/><circle cx="${f1(hx+12)}" cy="${f1(y2)}" r="13" fill="${held?"#ffe066":"#e7f5f8"}" stroke="${TEAL}" stroke-width="3"/><path d="M${f1(hx+7)} ${f1(y2)}h9m-4 -4l4 4l-4 4" fill="none" stroke="${INK}" stroke-width="2"/>`+(d<2&&!held?tx(hx+34,y2+5,"Drag to pull",{a:"start",fs:14.5,c:"#0e5f72"}):"");
     g+=K.draw(m.m,x2,y2,m.a[1],SC)+label(m,x2,y2,m.a[1],SC); K.face($("mv"),g,[f1(x2-46),f1(y2-52),f1(Math.max(104,hx-x2+74)),104]); bars(); }
   function bars(){ let s=""; P.ORDER.forEach((k,i)=>{ const yy=18+i*60, now=k===key&&!done[k]||k===key&&state!=="free"&&(grab!=null||auto), n=k===key&&state!=="free"?(done[k]&&!now?Math.floor(P.MOL[k].D):Math.floor(u+.02)):done[k]?Math.floor(P.MOL[k].D):0; s+=`<rect x="4" y="${yy-14}" width="512" height="54" rx="8" fill="${k===key?"#e7f5f8":"#fff"}"/>`+tx(14,yy+6,`${P.MOL[k].n} (${P.MOL[k].name})`,{a:"start",fs:14})+tx(506,yy+6,done[k]?f1(P.MOL[k].D)+" kJ/mol":"",{a:"end",fs:14})+(n?EN.row("pe",n,14,yy+13,{z:21,per:21}):tx(14,yy+30,done[k]||k===key?"0 blocks":"not tested yet",{a:"start",w:500,fs:14,c:GRAY})); }); $("en").innerHTML=s; }
   function table(){ $("tb").innerHTML=P.ORDER.map(k=>{ const m=P.MOL[k]; return `<tr><td>${m.n}</td><td>${m.polar?"polar":"nonpolar"}</td><td>${done[k]?f1(m.D):"–"}</td><td>${shown?n0(m.bp):"–"}</td></tr>`; }).join(""); }
@@ -33774,13 +33747,13 @@ P.Sim=function(host){ let key="CH4", d=0, p=0, grab=null, auto=false, done={}, s
   function graph(){ const GW=560,GH=320,x0=74,y0=262,w=462,h=240,X=v=>x0+v/24*w,Y=t=>y0-(t+200)/340*h; let s=`<rect x="${x0}" y="${y0-h}" width="${w}" height="${h}" fill="#fbfdfe"/>`; for(let t=-200;t<=100;t+=50) s+=`<line x1="${x0}" x2="${x0+w}" y1="${Y(t)}" y2="${Y(t)}" stroke="#dfe7eb"/>`+tx(x0-9,Y(t)+4.5,n0(t),{a:"end",w:600,fs:13,c:GRAY}); for(let v=0;v<=20;v+=5) s+=`<line y1="${y0}" y2="${y0-h}" x1="${X(v)}" x2="${X(v)}" stroke="#eaf0f3"/>`+tx(X(v),y0+18,String(v),{w:600,fs:13,c:GRAY});
     P.ORDER.forEach(k=>{ const m=P.MOL[k]; s+=`<circle cx="${f1(X(m.D))}" cy="${f1(Y(m.bp))}" r="7.5" fill="${m.polar?BLUE:"#c05600"}" stroke="#fff" stroke-width="1.6"/>`+tx(X(m.D)+(k==="H2O"?-13:13),Y(m.bp)+5,`${m.n}: ${n0(m.bp)} °C`,{a:k==="H2O"?"end":"start",fs:14}); });
     s+=`<path d="M${x0} ${y0-h}V${y0}H${x0+w}" fill="none" stroke="${INK}" stroke-width="2.4"/>`+tx(x0+w/2,y0+42,"Energy to separate two molecules (kJ/mol)")+`<g transform="rotate(-90 20 ${y0-h/2})">${tx(20,y0-h/2,"Boiling point (°C)")}</g>`; $("g").innerHTML=`<svg viewBox="0 0 ${GW} ${GH}" role="img" aria-label="Graph of boiling point against the energy needed to separate two molecules">${s}</svg>`; }
-  function reveal(){ shown=true; table(); $("gb").hidden=false; graph(); pr.evidence(); $("why").innerHTML=`<div><b>Polarity, energy and boiling point</b><div data-r="ex"></div></div>`; Q.explain($("ex"),{id:"pull",q:P.QX,key:["Water is polar, and methane is nonpolar.", "The intermolecular forces between water molecules are stronger."],sample:"Water molecules are polar, and methane molecules are nonpolar. The intermolecular forces between water molecules are much stronger than those between methane molecules. The stronger forces take more energy to overcome, so water boils at a much higher temperature."}); info(); }
-  const svg=$("sc"), mv=$("mv"), at=e=>{ const r=svg.getBoundingClientRect(); return (e.clientX-r.left)*W/r.width; }, can=()=>{ if(!pr.ready){ pr.first(); return false; } pr.lock(); return true; };
-  mv.addEventListener("pointerdown",e=>{ if(state==="free"||!can()) return; e.preventDefault(); auto=false; grab=at(e)-p; try{ mv.setPointerCapture(e.pointerId); }catch(_){} });
+  function reveal(){ shown=true; table(); $("gb").hidden=false; graph(); $("why").innerHTML=`<div><b>Polarity, energy and boiling point</b><div data-r="ex"></div></div>`; Q.explain($("ex"),{id:"pull",q:P.QX,key:["Water is polar, and methane is nonpolar.", "The intermolecular forces between water molecules are stronger."],sample:"Water molecules are polar, and methane molecules are nonpolar. The intermolecular forces between water molecules are much stronger than those between methane molecules. The stronger forces take more energy to overcome, so water boils at a much higher temperature."}); info(); }
+  const svg=$("sc"), mv=$("mv"), at=e=>{ const r=svg.getBoundingClientRect(); return (e.clientX-r.left)*W/r.width; };
+  mv.addEventListener("pointerdown",e=>{ if(state==="free") return; e.preventDefault(); auto=false; grab=at(e)-p; try{ mv.setPointerCapture(e.pointerId); }catch(_){} });
   mv.addEventListener("pointermove",e=>{ if(grab!=null) p=clamp(at(e)-grab,0,W-LX-D0-86); });
   const drop=()=>{ if(grab!=null){ grab=null; p=0; } }; mv.addEventListener("pointerup",drop); mv.addEventListener("pointercancel",drop);
-  mv.addEventListener("keydown",e=>{ if(state==="free") return; if(e.key==="ArrowRight"||e.key==="ArrowLeft"){ e.preventDefault(); if(!can()) return; auto=false; p=clamp(p+(e.key==="ArrowRight"?14:-14),0,400); } });
-  $("au").addEventListener("click",()=>{ if(!can()) return; if(state==="free") reset(); auto=true; }); $("re").addEventListener("click",()=>reset());
+  mv.addEventListener("keydown",e=>{ if(state==="free") return; if(e.key==="ArrowRight"||e.key==="ArrowLeft"){ e.preventDefault(); auto=false; p=clamp(p+(e.key==="ArrowRight"?14:-14),0,400); } });
+  $("au").addEventListener("click",()=>{ if(state==="free") reset(); auto=true; }); $("re").addEventListener("click",()=>reset());
   K.seg($("sb"),k=>reset(k)); table(); info(); reset();
   T.loop(svg,dt=>{ if(!(dt>0)) return; step(Math.min(dt,.04)); paint(); });
   P._last={get s(){ return {key,d,u,state,done:Object.keys(done)}; },advance:s=>{ for(let t=0;t<s;t+=.02) step(.02); paint(); },set p(v){ p=v; }}; };
