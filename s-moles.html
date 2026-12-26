@@ -7,7 +7,7 @@
 <title>The Mole</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=23e652df3c">
+<link rel="stylesheet" href="site.css?v=25f964c02b">
 </head>
 <body>
 <main class="wrap">
@@ -94,8 +94,9 @@
   </section>
 
   <section class="lab" id="mag">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>1 Mole Under the Magnifying Glass</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>1 Mole Under the Magnifying Glass</h3></div>
     <div id="ml-host"></div>
+    <div class="labq" id="ml-q"></div>
   </section>
 
   <div class="part" id="p3" data-short="Mole–particle conversions"><div class="pn"><small>Part</small><span>3</span></div><h2>Mole–Particle Conversions</h2></div>
@@ -160,7 +161,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=23e652df3c"></script>
+<script src="site.js?v=25f964c02b"></script>
 <script>(function(){
 
 const A=AS, S=A.U6, L=A.U0;
@@ -171,7 +172,7 @@ A.$("#da-ex").innerHTML=S.worked("Ex: How many inches are in 3.5 feet?",[
  ["<b>Steps 3–5:</b> Use 1 foot = 12 inches, with feet on the bottom so they cancel.",`${S.q("3.5","foot","",1)}${S.cf(12,"inches","",1,"foot","",0,1)}`],
  ["<b>Steps 6–7:</b> Multiply and check the unit.",`3.5 × 12 = 42 ${S.u("inches")}`]]);
 A.$("#dozen-art").innerHTML=S.dozenArt();
-S.MoleLab(A.$("#ml-host"));
+A.STO.Mole(A.$("#ml-host"),{questions:A.$("#ml-q")});
 A.$("#eq-mol").innerHTML=S.eqFig([1,"mol"],[S.AVH,"particles"],"The particles can be atoms, molecules or formula units, depending on the substance.");
 A.$("#pm-art").innerHTML=S.pairArt("Particles","Moles",`÷ 6.02 × 10²³`,`× 6.02 × 10²³`);
 const W1=S.wk("Ex: How many molecules are in 1.75 moles of HCl?",[

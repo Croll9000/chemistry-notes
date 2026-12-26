@@ -3686,3 +3686,14 @@ table.nt.vac-tbl{font-size:15px;width:100%;min-width:0}table.nt.vac-tbl th{font-
 .r5-el.r5-atom sub{-webkit-text-stroke:.2em #1b2328}
 
 /* ==== DEC9 END ==== */
+/* stoichiometry labs (c9zy_oldkit.css, c9zy_relook.css) */
+.ok-calc{max-width:none;width:auto}.ok-calc>b{display:block;font-size:16px}.ok-step{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.ok-step .sw-row{font-size:16px;color:#1b2328;gap:8px;margin:0}.ok-step .vac-pa{margin-top:8px}.ok-step .vac-pm{margin:6px 0 0}.ok-step .inp[readonly]{background:#e2f6e6;border:1.5px solid #2f9e44}
+.ok-step .cf .fr>span{display:flex;align-items:center;gap:6px;padding:4px 6px;white-space:nowrap}
+.ok-grab{cursor:grab;outline:none}.ok-grab>*{pointer-events:none}.ok-grab>rect:first-child{pointer-events:all}.ok-grab:active{cursor:grabbing}.ok-grab:focus-visible>rect:first-child{stroke:#1f8fa8;stroke-width:3}
+.lk .ok-sel{font-size:16px;font-weight:600;min-height:38px;border:1.5px solid var(--teal);border-radius:8px;padding:0 10px;background:#fff;color:#0e5f72}
+/* Equal Volumes, Equal Moles: gases side by side, one column for each gas. The first column stays in place when the table moves sideways */
+.vl-w{overflow-x:auto;margin:14px 0;position:relative}.lk table.nt.vac-tbl.vl-s{margin:0;border-collapse:separate;border-spacing:0}.lk table.nt.vac-tbl.vl-s th,.lk table.nt.vac-tbl.vl-s td{text-align:center;min-width:92px}.lk table.nt.vac-tbl.vl-s tr>:first-child:not([colspan]){position:sticky;left:0;z-index:1;text-align:left;min-width:104px;background:#3cb6d1}.lk table.nt.vac-tbl.vl-s .vl-g{border-left:3px solid #0e5f72}
+@media(max-width:560px){.lk .sg-f{align-items:stretch}.lk .sg-f button{flex:1 1 auto}}
+.vl-st{position:sticky;left:112px;right:4px;display:inline-block}
+/* constructed-response questions with a labeled space for each part */
+.cr-parts{display:grid;gap:8px;margin:8px 0}.cr-parts [hidden]{display:none}.cr-p{display:grid;gap:4px}.cr-p span{font-weight:600}.cr-pick{display:flex;gap:22px}.cr-pick label{display:inline-flex;align-items:center;gap:7px}.cr-pick input{width:18px;height:18px}

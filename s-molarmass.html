@@ -7,7 +7,7 @@
 <title>Molar Mass</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=23e652df3c">
+<link rel="stylesheet" href="site.css?v=25f964c02b">
 </head>
 <body>
 <main class="wrap">
@@ -37,8 +37,9 @@
   </section>
 
   <section class="lab" id="mscale">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Weigh 1 Mole</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Weigh 1 Mole</h3></div>
     <div id="ms-host"></div>
+    <div class="labq" id="ms-q"></div>
   </section>
 
   <section class="note">
@@ -120,13 +121,13 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=23e652df3c"></script>
+<script src="site.js?v=25f964c02b"></script>
 <script>(function(){
 
 const A=AS, S=A.U6, B=A.U4;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${S.moleScaleArt([["C","12.01 g","#3b4148","#111","carbon"],["Mg","24.31 g","#c9cdd1","#7d878e","magnesium"]])}</div>`;
 A.$("#scale-art").innerHTML=S.moleScaleArt();
-S.MoleLab(A.$("#ms-host"),{scale:true,items:["C","H2O","NaCl","Cu","Al"]});
+A.STO.Mole(A.$("#ms-host"),{scale:true,questions:A.$("#ms-q")});
 A.$("#mm-ex").innerHTML=`<div class="exbox">Ex: Calculate the molar mass of water, H<sub>2</sub>O.</div><div class="tbl-wrap"><table class="nt calc-t" style="margin:6px auto"><tr><th>Element</th><th>Number of atoms</th><th></th><th>Atomic mass (g/mol)</th><th></th><th>Mass (g/mol)</th></tr><tr><td><b>H</b></td><td>2</td><td>×</td><td>1.01</td><td>=</td><td>2.02</td></tr><tr><td><b>O</b></td><td>1</td><td>×</td><td>16.00</td><td>=</td><td>16.00</td></tr><tr class="calc-tot"><td colspan="5" style="text-align:right"><b>Molar mass of H<sub>2</sub>O</b> (g/mol)</td><td><b>18.02</b></td></tr></table></div>`;
 S.MolarMassGame(A.$("#mm-host"));
 S.SteelWoolLab(A.$("#sw-host"));

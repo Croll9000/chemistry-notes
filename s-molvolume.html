@@ -7,7 +7,7 @@
 <title>Molar Volume</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=23e652df3c">
+<link rel="stylesheet" href="site.css?v=25f964c02b">
 </head>
 <body>
 <main class="wrap">
@@ -38,6 +38,7 @@
   <section class="lab" id="balloons">
     <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Equal Volumes, Equal Moles</h3></div>
     <div id="av-host"></div>
+    <div class="labq" id="av-q"></div>
   </section>
 
 
@@ -104,7 +105,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=23e652df3c"></script>
+<script src="site.js?v=25f964c02b"></script>
 <script>(function(){
 
 const A=AS, S=A.U6;
@@ -123,7 +124,7 @@ const W2=S.wk("Ex: How many moles of hydrogen gas are in a 12.2-liter container 
  ["<b>Step 3:</b> Divide and write the answer with units.",`12.2 ÷ 22.4 = 0.545 ${S.u("mol","H2")}`]]);
 S.workedTabs(A.$("#ex1"),[{label:"Moles → liters (neon)",...W1},{label:"Liters → moles (hydrogen)",...W2}]);
 S.Converter(A.$("#mv-host"),{make:()=>S.mkVolume()});
-S.AvogadroBalloons(A.$("#av-host"));
+A.STO.Volumes(A.$("#av-host"),{questions:A.$("#av-q")});
 A.VocabCheck(A.$("#vc-host"),[{"s": "Equal volumes of gas at the same pressure and temperature contain the same number of molecules. This is ___.", "a": "avogadro’s law"}, {"s": "One mole of any gas at STP occupies ___ liters.", "a": "22.4"}, {"s": "STP stands for standard temperature and ___.", "a": "pressure"}]);
 A.QSet(A.$("#qs"),[
  {type:"mc",stem:"At STP, which sample contains the same number of molecules as 22.4 L of O<sub>2</sub>(g)?",choices:["11.2 L of N<sub>2</sub>(g)","22.4 L of CO<sub>2</sub>(g)","44.8 L of H<sub>2</sub>(g)","32.0 L of He(g)"],ans:2,explain:"Avogadro’s law: equal volumes at the same temperature and pressure contain equal numbers of particles."},
