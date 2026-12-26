@@ -392,7 +392,7 @@ function submitView(){
 }
 build();if(S.stu)progress();paint();
 /* links from the Homework page: #redo, #redo-missed and #q5 */
-(function(){var h=location.hash.slice(1);if(!h||!S.stu)return;try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}
+(function(){var h=location.hash.slice(1);if(!S.stu||!/^(redo|redo-missed|q\d+)$/.test(h))return;try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}
  if(h==="redo"&&allDone())newNumbers();else if(h==="redo-missed"&&allDone())redoMissed();else if(/^q\d+$/.test(h))openQ(h.toUpperCase());})();
 window.__hw={state:function(){return S;},Q:function(){return Q;}};
 })();
