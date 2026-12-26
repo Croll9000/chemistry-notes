@@ -15,12 +15,15 @@ html,body{margin:0;background:#fff;color:var(--ink);font-family:Inter,system-ui,
 header.top{background:var(--teal);color:#fff;border-radius:14px;padding:22px 26px;margin:16px 0 12px}
 header.top .eyebrow{font-size:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
 header.top h1{margin:4px 0 0;font-size:36px;font-weight:600;line-height:1.15}
+header.top .back{display:inline-block;margin-bottom:8px;color:#fff;font-size:16px;font-weight:600}
 header.top .who{margin-top:6px;font-size:16px;font-weight:500}
 nav{position:sticky;top:0;z-index:20;background:#fff;padding:8px 0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+nav[hidden]{display:none}
 nav button{border:1.5px solid var(--line);background:#fff;border-radius:20px;padding:6px 13px;font:inherit;font-size:15px;cursor:pointer;color:var(--ink)}
 nav button.on{background:var(--teal-deep);border-color:var(--teal-deep);color:#fff;font-weight:600}
 nav button.rt{margin-left:auto;border-color:var(--teal-deep);color:var(--teal-ink);font-weight:600}
 .band{background:var(--teal);color:#fff;border-radius:12px 12px 0 0;padding:10px 20px;font-size:23px;font-weight:600;margin-top:18px}
+.band.top0{margin:-16px -18px 14px}
 .bandp{border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;padding:12px 20px;color:var(--body)}
 .card{border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;margin:16px 0;background:#fff}
 .qh{display:flex;gap:12px;align-items:flex-start}
@@ -79,19 +82,19 @@ table.rt th,table.rt td{border:1.5px solid var(--ink);padding:6px 20px;text-alig
 .score{font-size:40px;font-weight:700;color:var(--teal-ink)}
 .foot{display:flex;justify-content:space-between;margin-top:20px;gap:10px}
 :focus-visible{outline:3px solid #e07b00;outline-offset:2px}
-@media(max-width:600px){header.top{padding:16px 18px}header.top h1{font-size:27px}.ch,.fb,.stepn,.work,.bank,.ans,.ins{margin-left:0}.ch.g2{grid-template-columns:1fr}.card{padding:14px 12px}.qh{flex-wrap:wrap}.qp{flex:1 1 200px;font-size:18px}.work{flex-wrap:nowrap;overflow-x:auto;gap:5px;padding:12px 8px}.work .m{font-size:16px}.work .slot{font-size:15px;min-width:70px;padding:4px 3px}.work .slot.card2{min-width:70px}.work .fr>span{padding:1px 3px}nav button{padding:5px 10px;font-size:14px}table.rt th,table.rt td{padding:4px 12px}}
+@media(max-width:600px){header.top{padding:16px 18px}header.top h1{font-size:27px}.ch,.fb,.stepn,.work,.bank,.ans,.ins{margin-left:0}.ch.g2{grid-template-columns:1fr}.card{padding:14px 12px}.band.top0{margin:-14px -12px 14px}.qh{flex-wrap:wrap}.qp{flex:1 1 200px;font-size:18px}.work{flex-wrap:nowrap;overflow-x:auto;gap:5px;padding:12px 8px}.work .m{font-size:16px}.work .slot{font-size:15px;min-width:70px;padding:4px 3px}.work .slot.card2{min-width:70px}.work .fr>span{padding:1px 3px}nav button{padding:5px 10px;font-size:14px}table.rt th,table.rt td{padding:4px 12px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header class="top"><div class="eyebrow">Chemistry Homework</div><h1>Unit Conversions</h1><div class="who" id="who"></div></header>
+<header class="top"><a class="back" href="homework.html">← All Homework</a><div class="eyebrow">Chemistry Homework</div><h1>Unit Conversions</h1><div class="who" id="who"></div></header>
 <nav id="nav"></nav>
 <main id="main"></main>
 </div>
 <div id="pop" class="pop" hidden></div>
 <script id="hwdata">
 /* ===== TEACHER SETTINGS ===== */
-var HW_URL = "https://script.google.com/macros/s/AKfycbxtaFo-CtYYR4qt_puTwyq1iXelXJvuJJK-3WBPOOnHF7XMAsWh-aoQVsgPt4q16ETp/exec"; /* web app URL of the Homework Gradebook script */
+var HW_URL = "";                       /* leave empty: no names are asked for and nothing is sent. A gradebook web app URL here turns names and submitting on. */
 var HW_NAME = "Unit Conversions";      /* assignment name shown in the gradebook */
 var SECOND_TRY = 0.5;                  /* credit for a correct second try */
 /* ============================ */
@@ -195,10 +198,13 @@ function maxPts(q){return q.type==="mc"?1:2;}
 </script>
 <script>
 (function(){
-var KEY="hw-unit-conversions-v1",S,Q,app=document.getElementById("main"),nav=document.getElementById("nav"),pop=document.getElementById("pop"),sel=null,sending=false;
+var KEY="hw-unit-conversions-v1",PROG="hw:hw-unit-conversions",S,Q,app=document.getElementById("main"),nav=document.getElementById("nav"),pop=document.getElementById("pop"),sel=null,sending=false;
 function fresh(){return{stu:null,set:0,try:1,part:0,q:{},t:0,last:0,sub:null,done:[]};}
 try{S=JSON.parse(localStorage.getItem(KEY))||fresh();}catch(e){S=fresh();}
-function save(){var n=Date.now();if(S.last&&S.stu)S.t+=Math.min(n-S.last,120000);S.last=n;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+if(!HW_URL&&S.stu)S.stu={}; /* drop a name saved by an earlier version */
+function save(){var n=Date.now();if(S.last&&S.stu)S.t+=Math.min(n-S.last,120000);S.last=n;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}progress();}
+/* what the Homework page shows for this assignment. It stays in this browser. */
+function progress(){if(!S.stu)return;var d=Q.filter(qDone).length;if(d===Q.length&&!HW_URL)S.best=Math.max(S.best==null?-1:S.best,total());if(HW_URL&&S.sub&&S.sub.state==="sent")S.best=Math.max(S.best==null?-1:S.best,total());try{localStorage.setItem(PROG,JSON.stringify({done:d,total:Q.length,best:S.best==null?null:S.best,possible:possible()}));}catch(e){}}
 function el(t,c,h){var x=document.createElement(t);if(c)x.className=c;if(h!=null)x.innerHTML=h;return x;}
 function btn(c,h,f){var b=el("button",c,h);b.type="button";b.onclick=f;return b;}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
@@ -212,11 +218,11 @@ function possible(){return Q.reduce(function(a,q){return a+maxPts(q);},0);}
 function credit(n){return n===1?1:n===2?SECOND_TRY:0;}
 
 function paintNav(){
- document.getElementById("who").textContent=S.stu?S.stu.first+" "+S.stu.last+", Period "+S.stu.period:"";
+ document.getElementById("who").textContent=HW_URL&&S.stu?S.stu.first+" "+S.stu.last+", Period "+S.stu.period:"";
  nav.innerHTML="";nav.hidden=!S.stu;if(!S.stu)return;
  for(var i=1;i<=4;i++)(function(i){var qs=Q.filter(function(q){return q.part===i;}),n=qs.filter(qDone).length;
   var b=btn(S.part===i?"on":"","Part "+i+" <small>"+(n===qs.length?"\u2713":n+"/"+qs.length)+"</small>",function(){go(i);});nav.append(b);})(i);
- nav.append(btn(S.part===5?"on":"","Submit",function(){go(5);}));
+ nav.append(btn(S.part===5?"on":"",HW_URL?"Submit":"Finish",function(){go(5);}));
  nav.append(btn("rt","Metric Prefixes",function(){pop.hidden=!pop.hidden;}));
 }
 pop.innerHTML=rtTable();var x=btn("plain","Close",function(){pop.hidden=true;});x.style.padding="4px 12px";pop.append(x);
@@ -232,6 +238,7 @@ function paint(){
 }
 function start(){
  var c=el("div","card");c.append(el("p","","This homework has 16 questions about metric prefixes and converting units. Have your Reference Tables and a calculator ready. A correct first try earns full credit, and a correct second try earns half credit. Your work saves in this browser."));
+ if(!HW_URL){c.append(btn("big","Start",function(){S=fresh();S.stu={};S.set=Math.floor(Math.random()*3);Q=QUESTIONS(S.set);go(1);}));app.append(c);return;}
  var r=el("div","row"),f=el("input"),l=el("input"),p=el("select");f.autocomplete=l.autocomplete="off";f.maxLength=l.maxLength=40;f.id="fn";l.id="ln";p.id="pd";
  p.innerHTML='<option value="">Choose</option>'+[1,2,3,4,5,6,7,8,9].map(function(n){return"<option>"+n+"</option>";}).join("");
  [["First name",f],["Last name",l],["Period",p]].forEach(function(a){var b=el("label","",a[0]);b.append(a[1]);r.append(b);});
@@ -334,24 +341,39 @@ function send(){
  .catch(function(){S.sub.state="failed";}).then(function(){clearTimeout(tm);sending=false;save();paint();});
 }
 function report(){return "Homework: "+HW_NAME+" (Set "+"ABC"[S.set]+")\r\n"+S.stu.first+" "+S.stu.last+", Period "+S.stu.period+"\r\nScore: "+total()+" / "+possible()+" ("+Math.round(total()/possible()*100)+"%)\r\n"+new Date().toLocaleString()+"\r\n\r\n"+Q.map(function(q){return q.id+": "+(qDone(q)?qPts(q):"not finished")+" / "+maxPts(q)+"   first answer: "+firstAns(q);}).join("\r\n");}
+function results(){return HW_NAME+" (Set "+"ABC"[S.set]+")\nScore: "+total()+" / "+possible()+" ("+Math.round(total()/possible()*100)+"%)\n"+new Date().toLocaleString()+"\n\n"+Q.map(function(q){return q.id+": "+(qDone(q)?qPts(q):"not finished")+" / "+maxPts(q);}).join("\n");}
+function copyText(t,done){
+ function old(){var a=el("textarea"),ok=false;a.value=t;a.style.cssText="position:fixed;top:0;opacity:0";document.body.append(a);a.select();try{ok=document.execCommand("copy");}catch(e){}a.remove();done(ok);}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){done(true);},old);else old();}
+function newNumbers(){S.set=(S.set+1)%3;S.try++;S.q={};S.sub=null;S.t=0;Q=QUESTIONS(S.set);go(1);}
+/* finish page when nothing is sent */
+function finishView(){
+ var c=el("div","card"),miss=Q.filter(function(q){return!qDone(q);});
+ c.append(el("div","band","Your Results"));c.firstChild.className="band top0";
+ c.append(el("div","score",total()+" / "+possible()+" &nbsp;("+Math.round(total()/possible()*100)+"%)"));
+ if(miss.length){c.append(el("div","warn","Not finished: "+miss.map(function(q){return"Question "+q.id.slice(1);}).join(", ")+"."));app.append(c);return;}
+ c.append(el("div","good","<b>You finished this homework.</b> Your best score is "+S.best+" / "+possible()+". It is saved in this browser."));
+ var r=el("div","row"),b=btn("plain","Copy my results",function(){copyText(results(),function(ok){b.textContent=ok?"Copied":"Your browser blocked copying";setTimeout(function(){b.textContent="Copy my results";},2500);});});
+ r.append(b,btn("plain","Try again with new numbers",newNumbers));c.append(r);app.append(c);
+}
 function submitView(){
+ if(!HW_URL)return finishView();
  var c=el("div","card"),miss=Q.filter(function(q){return!qDone(q);}),sent=S.sub&&S.sub.state==="sent",state=S.sub&&S.sub.state;if(state==="sending"&&!sending)state="failed";
- c.append(el("div","band","Submit Your Homework"));c.firstChild.style.cssText="margin:-16px -18px 14px";
+ c.append(el("div","band","Submit Your Homework"));c.firstChild.className="band top0";
  c.append(el("div","","<b>"+esc(S.stu.first+" "+S.stu.last)+"</b>, Period "+S.stu.period),el("div","score",total()+" / "+possible()+" &nbsp;("+Math.round(total()/possible()*100)+"%)"));
  if(sent){
   c.append(el("div","good","<b>Your homework was submitted.</b> Recorded "+esc(S.sub.at)+"."));
   c.append(el("p","","You can try again with different numbers. Your highest score counts."));
-  c.append(btn("plain","Try again with new numbers",function(){S.set=(S.set+1)%3;S.try++;S.q={};S.sub=null;S.t=0;Q=QUESTIONS(S.set);go(1);}));
+  c.append(btn("plain","Try again with new numbers",newNumbers));
  }else{
   if(miss.length)c.append(el("div","warn","Not finished: "+miss.map(function(q){return"Question "+q.id.slice(1);}).join(", ")+". Finish these before you submit."));
-  if(!HW_URL)c.append(el("div","warn","This homework is not connected to the gradebook yet."));
-  else if(state==="failed")c.append(el("div","warn","<b>Your homework was not recorded.</b> Check your internet connection and press Submit again. If it still does not work, download your results and send the file to Mr. Lipp."));
-  var b=btn("big",sending?"Submitting\u2026":"Submit",send);b.disabled=sending||!!miss.length||!HW_URL;if(b.disabled)b.style.background="#c6d3d8";c.append(b);
+  if(state==="failed")c.append(el("div","warn","<b>Your homework was not recorded.</b> Check your internet connection and press Submit again. If it still does not work, download your results and send the file to Mr. Lipp."));
+  var b=btn("big",sending?"Submitting\u2026":"Submit",send);b.disabled=sending||!!miss.length;if(b.disabled)b.style.background="#c6d3d8";c.append(b);
   if(state==="failed"){var d=btn("plain","Download my results",function(){var a=el("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+report()],{type:"text/plain"}));a.download=(S.stu.last+"_"+S.stu.first+"_Unit_Conversions").replace(/[^A-Za-z0-9_]+/g,"_")+".txt";document.body.append(a);a.click();a.remove();});d.style.marginLeft="10px";c.append(d);}
  }
  app.append(c);
 }
-Q=QUESTIONS(S.set);paint();
+Q=QUESTIONS(S.set);if(S.stu)progress();paint();
 window.__hw={state:function(){return S;},Q:function(){return Q;}};
 })();
 </script>

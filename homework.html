@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chemistry Homework</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#40BAD2;--teal-deep:#1f8fa8;--teal-ink:#0e5f72;--row:#E7F6F9;--ink:#1b2328;--body:#4a5257;--line:#cfdde1;--good:#00843c;--good-bg:#e3f6ea;--math:Cambria,"Cambria Math","STIX Two Text",Caladea,"Times New Roman",serif}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font-family:Inter,system-ui,"Segoe UI",Roboto,Arial,sans-serif;font-size:17px;line-height:1.5}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px 40px}
+header{background:var(--teal);color:#fff;border-radius:14px;padding:22px 26px;margin:16px 0 20px}
+header .eyebrow{font-size:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+header h1{margin:4px 0 6px;font-size:36px;font-weight:600;line-height:1.15}
+header p{margin:0;max-width:620px}
+.sum{font-weight:600;color:var(--teal-ink);margin:0 0 4px}
+h2{font-size:22px;font-weight:600;margin:22px 0 10px}
+ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+li{display:grid;grid-template-columns:118px minmax(0,1fr) auto;gap:8px 20px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:16px 18px}
+.art{background:var(--row);border-radius:10px;align-self:stretch;display:flex;align-items:center;justify-content:center;padding:12px 6px;font-family:var(--math);font-size:20px;line-height:1.3;text-align:center}
+.art span{display:block;padding:1px 10px}
+.art span:first-child{border-bottom:2px solid var(--ink)}
+.art sup{font-size:.72em;line-height:0}
+h3{font-size:20px;font-weight:600;margin:0}
+.about{margin:2px 0 6px;color:var(--body);font-size:16px}
+.notes{font-size:16px;color:var(--teal-ink)}
+.side{display:flex;flex-direction:column;align-items:flex-end;gap:10px;text-align:right}
+.st{font-size:15px;font-weight:600;color:var(--body)}
+.st small{display:block;font-size:14px;font-weight:400}
+.st.done{color:var(--good)}
+.st.done b{background:var(--good-bg);border-radius:99px;padding:3px 11px;font-weight:600}
+.go{display:inline-block;background:var(--teal-deep);color:#fff;font-weight:600;font-size:16px;text-decoration:none;border-radius:9px;padding:10px 20px;white-space:nowrap}
+.go:hover{background:var(--teal-ink)}
+.keep{margin:22px 0 0;color:var(--body);font-size:15px}
+:focus-visible{outline:3px solid #e07b00;outline-offset:2px}
+@media(max-width:640px){header{padding:16px 18px}header h1{font-size:27px}li{grid-template-columns:minmax(0,1fr);padding:14px}.art{display:none}.side{flex-direction:row;align-items:center;justify-content:space-between;text-align:left}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="eyebrow">Regents Chemistry</div><h1>Homework</h1><p>Assignments are listed by unit. Each question is checked as you work.</p></header>
+<main>
+<p class="sum" id="sum"></p>
+<div id="list"></div>
+<p class="keep">Your progress is saved in this browser on this device. It does not move to another computer.</p>
+</main>
+</div>
+<script>
+/* ===== HOMEWORK LIST =====
+   Add an assignment by adding one entry here. "page" is its file name without .html.
+   Each assignment page saves its own progress in this browser as localStorage["hw:" + page]:
+   {done, total, best, possible}: questions done now, questions in all, best finished score (or null), points possible.
+   This page only reads it. Nothing is sent anywhere. */
+var HOMEWORK = [
+ {unit:"Unit 0: Lab Skills & Measurement", page:"hw-unit-conversions", title:"Unit Conversions",
+  about:"16 questions on metric prefixes, one-step conversions and multistep conversions",
+  notes:["l-convert.html","Review the Notes: Dimensional Analysis"],
+  art:"<div><span>10<sup>3</sup> g</span><span>1 kg</span></div>"}
+];
+(function(){
+var list=document.getElementById("list");
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function progress(page){try{var p=JSON.parse(localStorage.getItem("hw:"+page));return p&&p.total?p:{};}catch(e){return{};}}
+function paint(){
+ var units=[],finished=0;
+ HOMEWORK.forEach(function(h){if(units.indexOf(h.unit)<0)units.push(h.unit);});
+ list.innerHTML=units.map(function(u){
+  return "<h2>"+esc(u)+"</h2><ul>"+HOMEWORK.filter(function(h){return h.unit===u;}).map(function(h){
+   var p=progress(h.page),fin=p.best!=null,going=p.done>0&&p.done<p.total,st,go;
+   if(fin)finished++;
+   st=fin?'<span class="st done"><b>\u2713 Finished</b><small>Best score: '+Number(p.best)+" / "+Number(p.possible)+"</small></span>"
+     :going?'<span class="st">In progress<small>'+Number(p.done)+" of "+Number(p.total)+" questions</small></span>"
+     :'<span class="st">Not started</span>';
+   go=going?"Continue":fin?"Open":"Start";
+   return '<li><div class="art" aria-hidden="true">'+h.art+"</div><div><h3>"+esc(h.title)+'</h3><p class="about">'+esc(h.about)+'</p><a class="notes" href="'+h.notes[0]+'">'+esc(h.notes[1])+'</a></div><div class="side">'+st+'<a class="go" href="'+h.page+'.html" aria-label="'+go+" "+esc(h.title)+'">'+go+"</a></div></li>";
+  }).join("")+"</ul>";
+ }).join("");
+ document.getElementById("sum").textContent=finished+" of "+HOMEWORK.length+(HOMEWORK.length===1?" assignment":" assignments")+" finished";
+}
+paint();window.addEventListener("pageshow",paint);
+})();
+</script>
+</body>
+</html>
