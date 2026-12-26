@@ -7,7 +7,7 @@
 <title>Heat & Heat Transfer</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=1ff371e9df">
+<link rel="stylesheet" href="site.css?v=23e652df3c">
 </head>
 <body>
 <main class="wrap">
@@ -130,6 +130,7 @@
   <section class="lab" id="equil">
     <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Reaching Thermal Equilibrium</h3></div>
     <div id="eq-host"></div>
+    <div class="labq" id="lq-eq"></div>
   </section>
 
   <div class="part" id="p4" data-short="Thermal conductivity"><div class="pn"><small>Part</small><span>4</span></div><h2>Thermal Conductivity</h2></div>
@@ -205,7 +206,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=1ff371e9df"></script>
+<script src="site.js?v=23e652df3c"></script>
 <script>(function(){
 
 const A=AS, T=A.U7;
@@ -217,7 +218,7 @@ A.$("#eq-art").innerHTML=T.figEquil();
 A.$("#tr-art").innerHTML=T.figTransfer();
 A.$("#rate-art").innerHTML=T.figRate();
 A.$("#sys-art").innerHTML=T.figSystem();
-T.EquilSim(A.$("#eq-host"));
+A.THEQ.Sim(A.$("#eq-host"),{questions:A.$("#lq-eq")});
 A.$("#cond-art").innerHTML=T.figConduct();
 T.ConductRace(A.$("#race-host"));
 T.RateSim2(A.$("#rate-host"));
