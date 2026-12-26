@@ -7,7 +7,7 @@
 <title>Density & Identifying Substances</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=d82c2e1798">
+<link rel="stylesheet" href="site.css?v=">
 </head>
 <body>
 <style>
@@ -265,10 +265,10 @@
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Density Detective</h3></div>
     <div class="lab-b">
       <p class="how">Drag the mystery sample onto the balance, then onto the ruler (a block) or into the graduated cylinder (a rock). Record your measurements, do the calculations, and identify the metal.</p>
-      <div class="controls"><button class="btn ghost sm" type="button" id="dd-new">New mystery sample</button><div class="steps" id="dd-steps"></div><span class="score-chip" id="dd-score">Solved 0</span></div>
+      <div class="g-top"><div class="g-opts"><div class="steps" id="dd-steps"></div></div><div class="g-btns"><button class="btn ghost" type="button" id="dd-new">New mystery sample</button></div><span class="score-chip" id="dd-score">Solved 0</span></div>
+      <div class="status" id="dd-msg" aria-live="polite"></div>
       <div class="lab2"><svg class="scene" id="dd-svg" viewBox="0 0 560 400" role="img" aria-label="Lab bench with a balance, a ruler or graduated cylinder, and a mystery sample"></svg>
         <div class="nb"><h4>Detective notebook</h4><table id="dd-nb"></table><div style="margin-top:8px"><button class="btn sm" type="button" id="dd-check">Check measurements</button></div><div id="dd-calc"></div><div id="dd-tblwrap"></div></div></div>
-      <div class="status" id="dd-msg" aria-live="polite"></div>
     </div>
   </section>
 
@@ -287,10 +287,10 @@
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Mystery Substance: Melting &amp; Boiling Point Lab</h3></div>
     <div class="lab-b">
       <p class="how">The unknown starts frozen solid. Turn on the heat and watch the digital thermometer. Record the temperature while it <b>melts</b> and while it <b>boils</b> (the temperature stays constant during each phase change). Then identify the substance.</p>
-      <div class="controls"><button class="btn" type="button" id="ms-heat">🔥 Turn on the heat</button><button class="btn ghost sm" type="button" id="ms-restart">↺ Restart (same unknown)</button><button class="btn ghost sm" type="button" id="ms-new">New unknown</button><span class="ctl-label">Speed</span><div class="seg" id="ms-speed" role="group" aria-label="Animation speed"><button type="button" data-v="0.4">Slow</button><button type="button" data-v="1" aria-pressed="true">Normal</button></div><span class="score-chip" id="ms-score">Solved 0</span></div>
+      <div class="g-top"><div class="g-opts"><span class="ctl-label">Speed</span><div class="seg" id="ms-speed" role="group" aria-label="Animation speed"><button type="button" data-v="0.4">Slow</button><button type="button" data-v="1" aria-pressed="true">Normal</button></div></div><div class="g-btns"><button class="btn" type="button" id="ms-heat">🔥 Turn on the heat</button><button class="btn ghost" type="button" id="ms-restart">↺ Restart (same unknown)</button><button class="btn ghost" type="button" id="ms-new">New unknown</button></div><span class="score-chip" id="ms-score">Solved 0</span></div>
+      <div class="status" id="ms-msg" aria-live="polite"></div>
       <div class="lab2"><svg class="scene" id="ms-svg" viewBox="0 0 560 380" role="img" aria-label="Test tube of an unknown substance being heated, with a digital thermometer"></svg>
         <div class="nb"><h4>Lab notebook</h4><table><tr><td>Melting point</td><td><input id="ms-mp" inputmode="decimal"> <span class="ms-u">K</span></td></tr><tr><td>Boiling point</td><td><input id="ms-bp" inputmode="decimal"> <span class="ms-u">K</span></td></tr></table><div style="margin-top:8px"><button class="btn sm" type="button" id="ms-check">Check readings</button></div><div id="ms-conv"></div><div id="ms-tbl" style="margin-top:8px"></div></div></div>
-      <div class="status" id="ms-msg" aria-live="polite"></div>
     </div>
   </section>
 
@@ -306,7 +306,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=d82c2e1798"></script>
+<script src="site.js?v="></script>
 <script>(function(){
 
 const A=AS, U=A.U1;
