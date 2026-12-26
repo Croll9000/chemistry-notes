@@ -2680,7 +2680,7 @@ L.APGame=function(host){
     const shift= accurate? 0 : A.pick([-1,1])*(0.15+Math.random()*0.10);
     let t; do{ const sp= precise? 0.004 : 0.15+Math.random()*0.15; t=[-1,0,1].map(k=>acc*(1+shift+k*sp*(0.6+Math.random()*0.4))); t=A.shuffle(t); }
     while(accurate && Math.abs((t[0]+t[1]+t[2])/3-acc)>acc*0.01);
-    const tr=t.map(v=>v.toFixed(dp)), avg=(t.reduce((a,b)=>a+b,0)/3).toFixed(dp);
+    const tr=t.map(v=>v.toFixed(dp)), avg=(tr.reduce((a,b)=>a+ +b,0)/3).toFixed(dp);
     A.$("#cl-line").innerHTML=numLine(t,acc,u,dp);
     A.$("#cl-q").innerHTML=`A student measured the ${nm} three times. Accepted value: ${acc.toFixed(dp)} ${u}<div class="tbl-wrap" style="margin-top:6px"><table class="nt"><tr><th>Trial 1</th><th>Trial 2</th><th>Trial 3</th><th>Average</th></tr><tr>${tr.map(v=>`<td>${v} ${u}</td>`).join("")}<td>${avg} ${u}</td></tr></table></div>`;
     const O=A.$("#cl-o"); O.innerHTML=""; delete O.dataset.done;
@@ -2925,9 +2925,9 @@ L.U0BANK=[
  {topics:["convert","metric"],title:"Measuring a Liquid Medicine",
   intro:"<p>A pharmacist prepares a liquid antibiotic for a patient. The label on the bottle says the liquid contains 250 mg of the medicine in every 5.0 mL. The doctor’s order calls for a dose of 0.150 g of medicine.</p>",
   fig:A.tbl("Figure 1: Information from the Label",["Item","Value"],[["Concentration","250 mg per 5.0 mL"],["Ordered dose","0.150 g"]]),
-  qs:[{type:"mc",stem:"Which conversion factor converts the ordered dose from grams into milligrams?",choices:["1 g ÷ 10<sup>3</sup> mg","10<sup>3</sup> mg ÷ 1 g","1 g ÷ 10<sup>−3</sup> mg","10<sup>−3</sup> mg ÷ 1 g"],ans:2,explain:"1 g = 10<sup>3</sup> mg. Put the desired unit (mg) on top and the given unit (g) on the bottom so grams cancel."},
-      {type:"num",stem:"Express the ordered dose in milligrams.",unit:"mg",ans:150,tol:0.5,explain:"0.150 g × (10<sup>3</sup> mg ÷ 1 g) = 150. mg."},
-      {type:"text",stem:"Using dimensional analysis, determine the volume of liquid that contains 150. mg of medicine.",unit:"mL",width:110,check:v=>A.lenient(v,3.0,{sf:2}),explain:"150. mg × (5.0 mL ÷ 250 mg) = 3.0 mL. The milligrams cancel, leaving mL."}]},
+  qs:[{type:"mc",stem:"Which conversion factor converts the ordered dose from grams into milligrams?",choices:["<span class='wf'><span>1 g</span><span>10<sup>3</sup> mg</span></span>","<span class='wf'><span>10<sup>3</sup> mg</span><span>1 g</span></span>","<span class='wf'><span>1 g</span><span>10<sup>−3</sup> mg</span></span>","<span class='wf'><span>10<sup>−3</sup> mg</span><span>1 g</span></span>"],ans:2,explain:"1 g = 10<sup>3</sup> mg. Put the desired unit (mg) on top and the given unit (g) on the bottom so grams cancel."},
+      {type:"num",stem:"Express the ordered dose in milligrams.",unit:"mg",ans:150,tol:0.5,explain:"0.150 g × <span class='wf'><span>10<sup>3</sup> mg</span><span>1 g</span></span> = 150. mg."},
+      {type:"text",stem:"Using dimensional analysis, determine the volume of liquid that contains 150. mg of medicine.",unit:"mL",width:110,check:v=>A.lenient(v,3.0,{sf:2}),explain:"150. mg × <span class='wf'><span>5.0 mL</span><span>250 mg</span></span> = 3.0 mL. The milligrams cancel, leaving mL."}]},
  {topics:["sigfigs","measure"],title:"Choosing the Right Graduated Cylinder",
   intro:"<p>Two students each measure out water for an experiment. Student 1 uses a 10-mL graduated cylinder marked every 0.1 mL. Student 2 uses a 100-mL graduated cylinder marked every 1 mL. Figure 1 shows Student 1’s cylinder.</p>",
   fig:cylFig(6.45,10,0.1,1,"Figure 1: Student 1’s Cylinder"),
@@ -3395,9 +3395,11 @@ P.OrderGame=function(host,o={}){
   g.stage.innerHTML=`<div class="qp"><small>Put in order</small><div class="qp-t txt" id="og-q"></div></div><div class="og-slots" id="og-slots"></div><div class="dd-pool" id="og-pool" style="justify-content:center;margin-top:10px"></div><div id="og-vals" class="center" style="margin-top:8px;min-height:28px;font-size:15px;color:var(--ink)"></div>`;
   let set=[], inc=true, dd=null, kind="";
   const ok=Z=>{ const e=A.EL[Z]; return e[prop]!=null && MAIN_GROUPS.includes(e.group) && Z!==1 && e.period<=6; };
-  function pickSet(){ for(let tries=0;tries<200;tries++){ if(Math.random()<.5){ kind="period"; const per=A.pick([2,3,4,5]); const pool=[]; for(let Z=1;Z<=88;Z++){ const e=A.EL[Z]; if(e.period===per&&ok(Z)) pool.push(Z); } if(pool.length>=4) return A.shuffle(pool).slice(0,4); }
-      else { kind="group"; const gr=A.pick(prop==="en"?[1,2,13,14,15,16,17]:[1,2,13,14,15,16,17]); const pool=[]; for(let Z=1;Z<=88;Z++){ const e=A.EL[Z]; if(e.group===gr&&ok(Z)) pool.push(Z); } if(pool.length>=4){ const s=A.shuffle(pool).slice(0,4); const vals=s.map(z=>A.EL[z][prop]); if(new Set(vals).size===4) return s; } } }
-    return [3,4,5,6]; }
+  /* p44 */ /* the measured values must follow the trend: skips exceptions such as Be/B, N/O and Ga/Al */
+  const follows=s=>{ const up=(kind==="period")!==(prop==="radius"), v=[...s].sort((a,b)=>a-b).map(z=>A.EL[z][prop]); return v.every((x,k)=>!k||(up?x>v[k-1]:x<v[k-1])); };
+  function pickSet(){ for(let tries=0;tries<200;tries++){ if(Math.random()<.5){ kind="period"; const per=A.pick([2,3,4,5]); const pool=[]; for(let Z=1;Z<=88;Z++){ const e=A.EL[Z]; if(e.period===per&&ok(Z)) pool.push(Z); } if(pool.length>=4){ const s=A.shuffle(pool).slice(0,4); if(follows(s)) return s; } }
+      else { kind="group"; const gr=A.pick(prop==="en"?[1,2,13,14,15,16,17]:[1,2,13,14,15,16,17]); const pool=[]; for(let Z=1;Z<=88;Z++){ const e=A.EL[Z]; if(e.group===gr&&ok(Z)) pool.push(Z); } if(pool.length>=4){ const s=A.shuffle(pool).slice(0,4); const vals=s.map(z=>A.EL[z][prop]); if(new Set(vals).size===4&&follows(s)) return s; } } }
+    kind="period"; return [11,12,14,17]; }
   const word=()=> prop==="radius"? (inc?"smallest → largest":"largest → smallest") : (inc?"lowest → highest":"highest → lowest");
   function next(){ g.fresh(); g.msg(""); A.$("#og-vals").innerHTML=""; inc=Math.random()<.5;
     do{ set=pickSet(); } while(new Set(set.map(z=>A.EL[z][prop])).size<4);
@@ -3733,7 +3735,7 @@ B.BondMaker=function(host){
 
 /* ---------- Bond Breaker: pull two bonded atoms apart (energy absorbed), let them bond (energy released) ----------
    Bond energies (kJ/mol): Darwent, B. deB. (1970) NSRDS-NBS 31 / CRC Handbook, rounded. */
-B.BONDS=[{f:"H2",a:1,b:1,n:1,E:436,lab:"H–H"},{f:"Cl2",a:17,b:17,n:1,E:242,lab:"Cl–Cl"},{f:"HCl",a:1,b:17,n:1,E:431,lab:"H–Cl"},{f:"O2",a:8,b:8,n:2,E:498,lab:"O=O"},{f:"N2",a:7,b:7,n:3,E:945,lab:"N≡N"}];
+B.BONDS=[{f:"H2",a:1,b:1,n:1,E:436,lab:"H–H"},{f:"Cl2",a:17,b:17,n:1,E:243,lab:"Cl–Cl"},{f:"HCl",a:1,b:17,n:1,E:432,lab:"H–Cl"},{f:"O2",a:8,b:8,n:2,E:498,lab:"O=O"},{f:"N2",a:7,b:7,n:3,E:945,lab:"N≡N"}];
 B.BondBreaker=function(host){
   const g=A.Game(host,{how:"Choose a molecule. Drag the right-hand atom away to break the bond: watch how much energy has to be absorbed. Then let go of it near the other atom and the bond forms again, releasing energy.",score:false});
   let cur=B.BONDS[0], x=0, broken=false, drag=false, absorbed=0, flash=0;
@@ -4166,7 +4168,7 @@ B.SHARE=[[1,1],[9,9],[17,17],[8,8],[7,7],[1,17],[1,9],[35,35],[53,53],[1,35]];
 /* B.ShareBuilder: old version removed (p25) */
 
 /* Bond Length and Strength explorer: single, double and triple bonds between the same two atoms */
-B.BLE={carbon:{lab:"Carbon–carbon (C–C, C=C, C≡C)",s:"C",d:[[154,347],[134,614],[120,839]]},notes:{lab:"From the notes (Cl₂, O₂, N₂)",s:["Cl","O","N"],d:[[199,242],[121,498],[110,945]]}};
+B.BLE={carbon:{lab:"Carbon–carbon (C–C, C=C, C≡C)",s:"C",d:[[154,347],[134,614],[120,839]]},notes:{lab:"From the notes (Cl₂, O₂, N₂)",s:["Cl","O","N"],d:[[199,243],[121,498],[110,945]]}};
 B.BondLE=function(host){
   let set="carbon", n=1;
   const g=A.Game(host,{how:"Choose single, double or triple. Compare the distance between the nuclei (bond length) and the energy needed to break the bond (bond strength).",score:false});
@@ -4480,8 +4482,8 @@ B.FieldSim=function(host){
 /* ================= What affects bond strength ================= */
 B.SERIES={
  order:{lab:"Bond order (C–C, C=C, C≡C)",items:[["C–C","C","C",1,154,347],["C=C","C","C",2,134,614],["C≡C","C","C",3,120,839]]},
- hx:{lab:"Atom size (H–F, H–Cl, H–Br, H–I)",items:[["H–F","H","F",1,92,570],["H–Cl","H","Cl",1,127,431],["H–Br","H","Br",1,141,366],["H–I","H","I",1,161,299]]},
- x2:{lab:"Halogens (F₂, Cl₂, Br₂, I₂)",items:[["F–F","F","F",1,142,159],["Cl–Cl","Cl","Cl",1,199,242],["Br–Br","Br","Br",1,228,193],["I–I","I","I",1,267,151]]}};
+ hx:{lab:"Atom size (H–F, H–Cl, H–Br, H–I)",items:[["H–F","H","F",1,92,570],["H–Cl","H","Cl",1,127,432],["H–Br","H","Br",1,141,366],["H–I","H","I",1,161,299]]},
+ x2:{lab:"Halogens (F₂, Cl₂, Br₂, I₂)",items:[["F–F","F","F",1,142,159],["Cl–Cl","Cl","Cl",1,199,243],["Br–Br","Br","Br",1,228,193],["I–I","I","I",1,267,151]]}};
 /* B.BondSeries: old version removed (p25) */
 
 /* ================= Intermolecular forces ================= */
@@ -5420,8 +5422,8 @@ B.PolarityPredictor=function(host){
 /* ---------- Bond Strength Explorer (round 2): detailed atoms drawn to scale, with lone pairs counted and shown ---------- */
 B.SERIES={
  order:{lab:"Bond order (C–C, C=C, C≡C)",items:[["C–C","C","C",1,154,347],["C=C","C","C",2,134,614],["C≡C","C","C",3,120,839]],lp:[[0,0],[0,0],[0,0]]},
- hx:{lab:"Atom size (H–F to H–I)",items:[["H–F","H","F",1,92,570],["H–Cl","H","Cl",1,127,431],["H–Br","H","Br",1,141,366],["H–I","H","I",1,161,299]],lp:[[0,3],[0,3],[0,3],[0,3]]},
- x2:{lab:"Halogens (F₂ to I₂)",items:[["F–F","F","F",1,142,159],["Cl–Cl","Cl","Cl",1,199,242],["Br–Br","Br","Br",1,228,193],["I–I","I","I",1,267,151]],lp:[[3,3],[3,3],[3,3],[3,3]]},
+ hx:{lab:"Atom size (H–F to H–I)",items:[["H–F","H","F",1,92,570],["H–Cl","H","Cl",1,127,432],["H–Br","H","Br",1,141,366],["H–I","H","I",1,161,299]],lp:[[0,3],[0,3],[0,3],[0,3]]},
+ x2:{lab:"Halogens (F₂ to I₂)",items:[["F–F","F","F",1,142,159],["Cl–Cl","Cl","Cl",1,199,243],["Br–Br","Br","Br",1,228,193],["I–I","I","I",1,267,151]],lp:[[3,3],[3,3],[3,3],[3,3]]},
  pol:{lab:"Polarity (H–H, F–F, H–F)",items:[["H–H","H","H",1,74,436],["F–F","F","F",1,142,159],["H–F","H","F",1,92,570]],lp:[[0,0],[3,3],[0,3]]}};
 B.BSMSG={
  order:()=>"More shared pairs between the same two atoms: a shorter, stronger bond.",
@@ -5885,8 +5887,8 @@ B.RepelSim=function(host,o={}){
 };
 
 /* ---------- packet-style bond length / bond strength visual: Cl–Cl, O=O, N≡N with a trend arrow ---------- */
-B.bondTrendArt=function(kind){ const rows=[["Cl","Cl",1,199,242,"Single bond"],["O","O",2,121,498,"Double bond"],["N","N",3,110,945,"Triple bond"]];
-  const W=600, rh=92, H=rh*3+34; let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="${kind==="len"?"Bond length: single 199 pm, double 121 pm, triple 110 pm":"Bond strength: single 242, double 498, triple 945 kilojoules per mole"}">`;
+B.bondTrendArt=function(kind){ const rows=[["Cl","Cl",1,199,243,"Single bond"],["O","O",2,121,498,"Double bond"],["N","N",3,110,945,"Triple bond"]];
+  const W=600, rh=92, H=rh*3+34; let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="${kind==="len"?"Bond length: single 199 pm, double 121 pm, triple 110 pm":"Bond strength: single 243, double 498, triple 945 kilojoules per mole"}">`;
   const len=kind==="len", ax=24, top=22, bot=top+rh*3-18, col=len?"#E00000":"#00B050";
   /* trend arrow along the left */
   s+=`<defs><linearGradient id="bta${kind}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".25"/><stop offset="1" stop-color="${col}"/></linearGradient></defs><rect x="${ax-9}" y="${top}" width="18" height="${bot-top-14}" fill="url(#bta${kind})" rx="3"/><path d="M${ax-17} ${bot-16}h34l-17 22z" fill="${col}"/>`;
@@ -10557,7 +10559,7 @@ T.RateSim2=function(host){ const W=760,H=380;
   paint(); };
 
 /* ---------- What Phase Is It? melting point, boiling point and the temperature outside ---------- */
-const SUBS=[["Water","H<sub>2</sub>O",0,100],["Ethanol","C<sub>2</sub>H<sub>5</sub>OH",-114,78],["Mercury","Hg",-39,357],["Bromine","Br<sub>2</sub>",-7,59],["Gallium","Ga",30,2400],["Butane","C<sub>4</sub>H<sub>10</sub>",-138,-1],["Iodine","I<sub>2</sub>",114,184],["Sodium chloride","NaCl",801,1413],["Nitrogen","N<sub>2</sub>",-210,-196],["Acetone","C<sub>3</sub>H<sub>6</sub>O",-95,56]];
+const SUBS=[["Water","H<sub>2</sub>O",0,100],["Ethanol","C<sub>2</sub>H<sub>5</sub>OH",-114,78],["Mercury","Hg",-39,357],["Bromine","Br<sub>2</sub>",-7,59],["Gallium","Ga",30,2400],["Butane","C<sub>4</sub>H<sub>10</sub>",-138,-1],["Iodine","I<sub>2</sub>",114,184],["Sodium chloride","NaCl",801,1465],["Nitrogen","N<sub>2</sub>",-210,-196],["Acetone","C<sub>3</sub>H<sub>6</sub>O",-95,56]];
 const PLACES=[["Antarctica in winter",-60,"❄"],["Buffalo, NY in January",-12,"❄"],["Inside a kitchen freezer",-18,"🧊"],["A classroom",21,"🏫"],["Held in your hand",37,"✋"],["A summer afternoon in NYC",32,"☀"],["Death Valley in July",50,"☀"],["Inside a kitchen oven",200,"🔥"],["Inside a pizza oven",400,"🔥"],["The surface of Venus",464,"🌋"],["A cold drink cooler",4,"🥤"]];
 T.PhaseQuiz=function(host){ let cur=null, n=0, right=0;
   const g=A.Game(host,{how:"Compare the temperature with the substance’s melting point and boiling point, then choose its phase.",scoreText:()=>`Round ${Math.min(n,8)} of 8 · Correct ${right}`});
@@ -10940,7 +10942,7 @@ T.HESS_EX=[
   {label:"Ethanol",q:"Use equations A, B and C to find ΔH for the target equation.",given:[E([[1,"C","s"],[1,"O2","g"]],[[1,"CO2","g"]],-393.5),E([[1,"H2","g"],[.5,"O2","g"]],[[1,"H2O","l"]],-285.8),E([[1,"C2H5OH","l"],[3,"O2","g"]],[[2,"CO2","g"],[3,"H2O","l"]],-1366.8)],target:E([[2,"C","s"],[3,"H2","g"],[.5,"O2","g"]],[[1,"C2H5OH","l"]]),ops:[{rev:false,f:2},{rev:false,f:3},{rev:true,f:1}],note:"Multiply A by 2 to get 2C(s), multiply B by 3 to get 3H₂(g), and reverse C to get C₂H₅OH(l) on the product side."}];
 T.HESS_GAME=[
   {lv:1,given:[E([[1,"C","s, graphite"],[1,"O2","g"]],[[1,"CO2","g"]],-393.5),E([[1,"C","s, diamond"],[1,"O2","g"]],[[1,"CO2","g"]],-395.4)],target:E([[1,"C","s, graphite"]],[[1,"C","s, diamond"]]),ans:1.9},
-  {lv:1,given:[E([[1,"N2","g"],[1,"O2","g"]],[[2,"NO","g"]],180.6),E([[2,"NO2","g"]],[[2,"NO","g"],[1,"O2","g"]],114.1)],target:E([[1,"N2","g"],[2,"O2","g"]],[[2,"NO2","g"]]),ans:66.5},
+  {lv:1,given:[E([[1,"N2","g"],[1,"O2","g"]],[[2,"NO","g"]],182.6),E([[2,"NO2","g"]],[[2,"NO","g"],[1,"O2","g"]],116.2)],target:E([[1,"N2","g"],[2,"O2","g"]],[[2,"NO2","g"]]),ans:66.4},
   {lv:1,given:[E([[1,"H2","g"],[1,"O2","g"]],[[1,"H2O2","l"]],-187.8),E([[1,"H2","g"],[.5,"O2","g"]],[[1,"H2O","l"]],-285.8)],target:E([[2,"H2O2","l"]],[[2,"H2O","l"],[1,"O2","g"]]),ans:-196.0},
   {lv:1,given:[E([[1,"Sn","s"],[1,"Cl2","g"]],[[1,"SnCl2","s"]],-325.1),E([[1,"SnCl2","s"],[1,"Cl2","g"]],[[1,"SnCl4","l"]],-186.2)],target:E([[1,"Sn","s"],[2,"Cl2","g"]],[[1,"SnCl4","l"]]),ans:-511.3},
   {lv:2,given:[E([[1,"C","s"],[1,"O2","g"]],[[1,"CO2","g"]],-393.5),E([[1,"H2","g"],[.5,"O2","g"]],[[1,"H2O","l"]],-285.8),E([[1,"CH4","g"],[2,"O2","g"]],[[1,"CO2","g"],[2,"H2O","l"]],-890.3)],target:E([[1,"C","s"],[2,"H2","g"]],[[1,"CH4","g"]]),ans:-74.8},
@@ -17044,7 +17046,7 @@ const P={
 "|Change Station":"Decide whether each change is a physical change or a chemical change from the evidence.",
 "|Charges and Distance":"Find out how the size of the charges and the distance between them change the force of attraction.",
 "|Chromatography Lab":"Separate the colors in an ink mixture by chromatography.",
-"|Click the Particles":"Sort particle diagrams into elements, compounds and mixtures.",
+"|Click the Particles":"Find each kind of particle in an atom, where it is, and its mass and charge.",
 "|Collect the Copper":"Measure the mass of copper produced in a reaction and calculate the percent yield.",
 "|Conductivity Tester":"Find out which substances conduct electricity as solids, as liquids and when dissolved.",
 "|Density Explorer":"Find out how the mass and volume of a sample are related to its density.",
@@ -17058,7 +17060,7 @@ const P={
 "|Free Energy Lab":"Find out how ΔH, ΔS and temperature decide whether a reaction is spontaneous.",
 "|Group vs. Period Explorer":"Compare the electron arrangements of elements in the same group and in the same period.",
 "|Heat It Up":"Watch the particles of a substance as it is heated through its phase changes.",
-"|Heat the Solids":"Compare the melting points of ionic, molecular, metallic and network solids.",
+"|Heat the Solids":"Compare the melting points of a molecular solid (iodine) and a network solid (quartz).",
 "|Heating a Hydrate":"Heat a hydrate to drive off its water, then find the percent of water by mass.",
 "|Hot Pack or Cold Pack?":"Decide whether a dissolving process is endothermic or exothermic from temperature data.",
 "|Ion Builder":"Build ions by adding or removing electrons and find the charge each element forms.",
@@ -17367,7 +17369,7 @@ const STO={"-18":{n:"freezer",t:-18},"4":{n:"refrigerator",t:4},"22":{n:"kitchen
 const SKIP="svg,canvas,input,textarea,select,.s6-fmath,.keep-div,.snb,.eqt,.calc-keys,script,style";
 const LIVE="button,input,select,textarea,a,canvas,svg,label,[data-r],[data-c],[data-v],[data-ok]";
 function conv(el){ if(!el||el.nodeType!==1||el.closest(SKIP)) return; if(el.textContent.indexOf("÷")<0) return;
-  if(!el.querySelector(LIVE)){ const h=el.innerHTML, f=A._divFrac(h); if(f!==h) el.innerHTML=f; return; }
+  if(!el.querySelector(LIVE+",.keep-div")){ const h=el.innerHTML, f=A._divFrac(h); if(f!==h) el.innerHTML=f; return; }
   [...el.childNodes].forEach(n=>{ if(n.nodeType===1) conv(n); else if(n.nodeType===3&&n.nodeValue.indexOf("÷")>=0){ const esc=n.nodeValue.replace(/&/g,"&amp;").replace(/</g,"&lt;"), f=A._divFrac(esc); if(f!==esc){ const sp=document.createElement("span"); sp.innerHTML=f; n.replaceWith(sp); } } }); }
 const start=()=>{ conv(document.body);
   new MutationObserver(ms=>{ for(const m of ms){ const t=m.target; if(t.nodeType===1&&t.closest&&t.closest("svg")) continue; m.addedNodes.forEach(n=>{ if(n.nodeType===1) conv(n); else if(n.nodeType===3&&n.parentElement&&n.nodeValue.indexOf("÷")>=0) conv(n.parentElement); }); } }).observe(document.body,{childList:true,subtree:true}); };
@@ -17389,7 +17391,10 @@ const U={
  u9:["unit-9-solutions",{"sol-solutions":"solutions","sol-factors":"factors-affecting-solubility","sol-rate":"rate-of-dissolving","sol-rules":"solubility-of-ionic-compounds","sol-srules":"solubility-rules","sol-saturation":"saturation-and-concentration","sol-curves":"solubility-curves","sol-molarity":"molarity","sol-dilution":"molarity/dilutions","sol-ppm":"parts-per-million","sol-percent":"percent-by-mass-and-volume","sol-molality":"molality","sol-colligative":"colligative-properties","sol-fpbp":"calculating-freezing-points-and-boiling-points","e-soleq":"solution-equilibrium","e-ksp":"solubility-product-constant","sol-practice":"practice"}],
  u10:["unit-10-kinetics",{"k-anatomy":"anatomy-of-a-chemical-reaction","k-collision":"collision-theory","k-factors":"factors-affecting-reaction-rate","k-pe":"potential-energy-diagrams","k-catalyst":"catalysts","k-complex":"activated-complex","k-rates":"average-and-instantaneous-rates","k-ratelaw":"rate-laws","k-mechanism":"reaction-mechanisms","k-practice":"practice"}],
  u11:["unit-11-equilibrium",{"e-dynamic":"dynamic-equilibrium","e-chemeq":"chemical-equilibrium","e-types":"phase-and-solution-equilibrium","e-lechat":"le-châteliers-principle","e-keq":"equilibrium-constants","e-ice":"solving-equilibrium-problems","e-practice":"practice"}],
- u12:["unit-12-thermodynamics",{"th-laws":"laws-of-thermodynamics","th-enthalpy":"enthalpy","th-entropy":"entropy","th-spont":"spontaneous-reactions","th-gibbs":"gibbs-free-energy","th-geq":"gibbs-free-energy-and-equilibrium","th-practice":"practice"}]};
+ u12:["unit-12-thermodynamics",{"th-laws":"laws-of-thermodynamics","th-enthalpy":"enthalpy","th-entropy":"entropy","th-spont":"spontaneous-reactions","th-gibbs":"gibbs-free-energy","th-geq":"gibbs-free-energy-and-equilibrium","th-practice":"practice"}],
+ u13:["unit-13-acids-and-bases",{"ab-props":"acid-and-base-definitions/properties-of-acids-and-bases","ab-arrhenius":"acid-and-base-definitions/arrhenius-acids-and-bases","ab-bronsted":"acid-and-base-definitions/brønsted-lowry-acids-and-bases","ab-lewis":"acid-and-base-definitions/lewis-acids-and-bases","ab-conjugate":"acid-and-base-definitions/conjugate-acid-base-pairs","ab-strength":"acidbase-strength-and-neutralization-reactions/strong-and-weak-acids-and-bases","ab-neutral":"acidbase-strength-and-neutralization-reactions/neutralization-reactions","ab-ph":"the-ph-scale/the-ph-scale","ab-poh":"the-ph-scale/the-poh-scale-and-kw","ab-calcph":"the-ph-scale/calculating-ph","ab-indicators":"the-ph-scale/indicators","ab-titration":"titration/titration","ab-kakb":"equilibrium/ka-and-kb","ab-buffers":"equilibrium/buffer-solutions"}],
+ u14:["unit-14-electrochemistry",{"ec-activity":"predicting-redox-reactions","ec-balance-ab":"balancing-redox-reactions-in-acidsbases"}],
+ u15:["unit-15-nuclear-chemistry",{"n-nucleus":"the-nucleus-and-strong-force"}]};
 Object.values(U).forEach(([base,map])=>Object.entries(map).forEach(([slug,p])=>{ A.SITES_PATH[slug]="@"+base+"/"+p; }));
 })();
 
@@ -17937,7 +17942,7 @@ U.u1=[
 U.u2=[
  q("structure","Radium-226 was once used in glow-in-the-dark paint. Workers who swallowed it suffered bone damage because radium took the place of calcium in their bones.","","Which statement explains why radium can substitute for calcium?",["Radium and calcium both have 2 outermost electrons, so they form ions with the same charge and similar compounds.","Radium and calcium have the same mass number.","Radium and calcium have the same number of neutrons.","Radium is a nonmetal and calcium is a metal."],"Chemical behavior depends on the outermost electrons. Both form 2+ ions. (Rating guides do not accept “same group” without mentioning outermost electrons.)"),
  q("energy","A phosphor watch face glows in the dark for several hours after being placed in sunlight.","","Which statement supports the claim that the glow comes from electrons in the phosphor?",["Electrons absorbed energy from sunlight, moved to higher energy levels, and release light as they return to lower levels.","Electrons gain energy as they return to the ground state.","The nucleus releases particles that become light.","Light is absorbed as electrons move to lower energy levels."],"Absorbing energy raises electrons to excited states; light is emitted when they fall back."),
- q("patterns","",tbl(["Element","Bright-line wavelengths (nm)"],[["Hydrogen","410, 434, 486, 656"],["Helium","447, 492, 502, 588, 668"],["Sodium","589, 590"],["Unknown gas","434, 486, 589, 590, 656"]]),"Which elements are present in the unknown gas?",["hydrogen and sodium","helium and sodium","hydrogen and helium","hydrogen only"],"Every line of the unknown matches a line of hydrogen or sodium, and no helium lines (447, 492, 502, 668) appear."),
+ q("patterns","",tbl(["Element","Bright-line wavelengths (nm)"],[["Hydrogen","410, 434, 486, 656"],["Helium","447, 492, 502, 588, 668"],["Sodium","589, 590"],["Unknown gas","410, 434, 486, 589, 590, 656"]]),"Which elements are present in the unknown gas?",["hydrogen and sodium","helium and sodium","hydrogen and helium","hydrogen only"],"Every line of the unknown matches a line of hydrogen or sodium, and no helium lines (447, 492, 502, 668) appear."),
  q("scale","Chlorine has two naturally occurring isotopes: Cl-35 (about 76%) and Cl-37 (about 24%).","","Which value is closest to the average atomic mass of chlorine, and why?",["35.5 u, because the average is weighted toward the more abundant Cl-35","36.0 u, because it is halfway between the two masses","37.0 u, because the heavier isotope contributes more","35.0 u, because only the most abundant isotope counts"],"(0.76)(35) + (0.24)(37) ≈ 35.5 u."),
  q("cause","In Rutherford’s experiment, most alpha particles passed straight through gold foil, but a few bounced back.","","Which row correctly connects each observation to its cause?",[["the atom is mostly empty space","a small, dense, positive nucleus"],["electrons are spread throughout the atom","electrons repel the alpha particles"],["the nucleus is very large","the atom is mostly empty space"],["the foil was too thin","neutrons block the particles"]],"Most particles met nothing (empty space); the few that bounced back hit the tiny, dense, positive nucleus.",["Most pass straight through","A few bounce back"]),
  q("energy","Ultraviolet light (wavelength 280–400 nm) damages skin cells, while infrared light (wavelength about 10⁻⁵ m) only warms the skin.","","Which row explains the difference?",[["longer","less energy per photon"],["shorter","less energy per photon"],["longer","more energy per photon"],["shorter","the same energy per photon"]],"Infrared has a longer wavelength and lower frequency, so each photon carries less energy than UV.",["Infrared wavelength compared with UV","Infrared photon energy"])];
@@ -17961,7 +17966,7 @@ U.u5=[
  q("energy","",tbl(["Reactants","Products"],[["2H₂ + O₂","2H₂O"]],"Hydrogen burns in oxygen."),"Which statement shows that matter is conserved in this reaction?",["There are 4 hydrogen atoms and 2 oxygen atoms on each side.","There are 3 molecules on the left and 2 on the right.","The products have more mass than the reactants.","Water is a different substance from hydrogen."],"Atoms are rearranged, not created or destroyed: count atoms, not molecules."),
  q("cause","Solid NaHCO₃ and a pouch of citric acid solution sit inside a self-inflating balloon. Squeezing the pouch inflates the balloon, and it feels cold.","","Which row describes the reaction?",[["endothermic","on the reactant side"],["exothermic","on the product side"],["endothermic","on the product side"],["exothermic","on the reactant side"]],"The balloon feels cold because the reaction absorbs heat from its surroundings: endothermic, with energy as a reactant.",["Type of reaction","Energy term"]),
  q("patterns","Magnesium ions in hard water form a white solid with carbonate ions, but sodium ions do not.","","Which type of reaction forms the white solid?",["double replacement, producing an insoluble precipitate","synthesis, producing an element","decomposition, producing a gas","combustion, producing CO₂"],"Two ionic compounds exchange partners, and the insoluble product comes out of solution."),
- q("systems","Aluminum is produced by passing electricity through molten Al₂O₃: Al³⁺ + 3e⁻ → Al.","","Which row describes this process?",[["Al³⁺ gains electrons","electrical to chemical"],["Al³⁺ loses electrons","chemical to electrical"],["Al gains protons","electrical to chemical"],["Al³⁺ gains electrons","chemical to electrical"]],"Reduction (gain of electrons) is driven by electrical energy, which is stored in the chemical bonds of the metal.",["Electron transfer","Energy conversion"])];
+ q("systems","Aluminum is produced by passing electricity through molten Al₂O₃: Al³⁺ + 3e⁻ → Al.","","Which row describes this process?",[["Al³⁺ gains electrons","electrical to chemical"],["Al³⁺ loses electrons","chemical to electrical"],["Al gains protons","electrical to chemical"],["Al³⁺ gains electrons","chemical to electrical"]],"Reduction (gain of electrons) is driven by electrical energy. The products have more potential energy than Al₂O₃.",["Electron transfer","Energy conversion"])];
 U.u6=[
  q("scale","A soda contains 8.0 g of CO₂ per liter when sealed. It tastes flat below 6.2 g/L.","","About how many CO₂ molecules are in 1.0 L of soda when it first tastes flat? (CO₂ = 44.01 g/mol)",["8.5 × 10²² molecules","1.1 × 10²³ molecules","2.5 × 10²² molecules","3.7 × 10²⁴ molecules"],"6.2 g ÷ 44.01 g/mol = 0.141 mol; × 6.02 × 10²³ = 8.5 × 10²² molecules."),
  q("scale","A balloon contains 1.439 g of NaHCO₃ (84.01 g/mol), which reacts completely: C₆H₈O₇ + 3NaHCO₃ → 3CO₂ + 3H₂O + Na₃C₆H₅O₇.","","How many grams of CO₂ (44.01 g/mol) form?",["0.7538 g","0.2513 g","2.261 g","1.439 g"],"1.439 g ÷ 84.01 = 0.01713 mol NaHCO₃ → 0.01713 mol CO₂ (3 : 3) × 44.01 = 0.7538 g."),
@@ -17982,7 +17987,7 @@ U.u8=[
  q("patterns","",tbl(["Pressure (kPa)","Volume (L)"],[["50","24.0"],["100","12.0"],["200","6.0"]],"A gas at constant temperature"),"Which claim is supported?",["Pressure and volume are inversely proportional, because P × V = 1200 kPa·L for every row.","Pressure and volume are directly proportional, because both change.","Volume increases as pressure increases.","Pressure does not affect volume."],"The product is constant: an inverse proportion (Boyle’s law)."),
  q("structure","A balloon filled with helium floats, and helium is chosen over hydrogen for parade balloons.","","Which statement explains why helium is safer?",["Helium has a full outermost shell, so it does not react, while hydrogen burns in air.","Helium is denser than hydrogen.","Helium has more outermost electrons than neon.","Helium forms stable bonds with oxygen."],"A full first shell (2 electrons) makes helium unreactive; hydrogen reacts explosively with oxygen."),
  q("systems","A sealed, rigid can of air is heated.","","Which row describes what happens inside the can?",[["increases","increases"],["increases","stays the same"],["stays the same","increases"],["decreases","increases"]],"Faster particles hit the walls more often and harder: the pressure rises. The can is rigid and sealed, so the volume and amount of gas stay the same, and the particles’ average kinetic energy rises with temperature.",["Average kinetic energy of particles","Pressure"]),
- q("scale","Air quality alerts are issued when ozone reaches 0.070 ppm.","","What does a concentration of 0.070 ppm mean?",["0.070 g of ozone in every 10⁶ g of air","0.070 g of ozone in every 100 g of air","70 g of ozone in every 10⁶ g of air","0.070 mol of ozone in every liter of air"],"Parts per million compares the mass of solute to 10⁶ parts of solution.")];
+ q("scale","Air quality alerts are issued when ozone reaches 0.070 ppm.","","What does a concentration of 0.070 ppm mean?",["0.070 molecule of ozone in every 10⁶ molecules of air","0.070 molecule of ozone in every 100 molecules of air","70 molecules of ozone in every 10⁶ molecules of air","0.070 mol of ozone in every liter of air"],"Parts per million means parts in every 10⁶ parts. For a gas in the air, the parts are molecules.")];
 U.u9=[
  q("stability","An opened bottle of soda is kept in a refrigerator (5 °C) and an identical one is kept on a shelf (25 °C).","","Which bottle goes flat first, and why?",["The shelf bottle, because gases are less soluble at higher temperatures.","The refrigerator bottle, because gases are less soluble at lower temperatures.","Both at the same time, because they started with the same amount of CO₂.","The refrigerator bottle, because cold air pushes the CO₂ out."],"CO₂(aq) + energy → CO₂(g): adding heat favors the gas, so warmer soda loses CO₂ faster."),
  q("structure","Formaldehyde, CH₂O, dissolves in water.","","Which statement describes the orientation of water molecules around a formaldehyde molecule?",["The δ+ hydrogens of water face formaldehyde’s δ− oxygen.","The δ− oxygen of water faces formaldehyde’s δ− oxygen.","Water molecules do not attract formaldehyde.","The δ+ hydrogens of water face formaldehyde’s δ+ hydrogens."],"Opposite partial charges attract between polar solute and polar solvent."),
@@ -18094,7 +18099,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
   ];
   X["m-classify"]=[
     {type:"mc",stem:"A sample contains only H<sub>2</sub>O molecules. How is the sample classified?",choices:["element","compound","homogeneous mixture","heterogeneous mixture"],ans:2,explain:"Every particle is the same (a pure substance), and each particle contains two different elements bonded together (a compound)."},
-    {type:"mc",stem:"Which property shows that air is a mixture rather than a compound?",choices:["It is invisible.","Its composition can vary from place to place.","It contains gases.","It has mass."],ans:2,explain:"A compound has a fixed composition; a mixture’s proportions can vary, as air’s do (for example, less oxygen high on a mountain)."}
+    {type:"mc",stem:"Which property shows that air is a mixture rather than a compound?",choices:["It is invisible.","Its composition can vary from place to place.","It contains gases.","It has mass."],ans:2,explain:"A compound has a fixed composition; a mixture’s proportions can vary, as air’s do (for example, more water vapor on a humid day)."}
   ];
   X["m-props"]=[
     {type:"mc",stem:"Which is a chemical property of iron?",choices:["It is gray.","It melts at 1538 °C.","It rusts in moist air.","It has a density of 7.87 g/cm³."],ans:3,explain:"Rusting describes how iron reacts to form a new substance, so it is a chemical property."},
@@ -18477,7 +18482,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
     {type:"mc",stem:"Which part of a potential energy diagram changes when a catalyst is added?",choices:["the potential energy of the reactants","the potential energy of the products","the heat of reaction","the activation energy"],ans:4,explain:"A catalyst lowers only the energy hill; the starting and ending energies, and ΔH, stay the same."}
   ];
   X["k-rates"]=[
-    {type:"text",stem:"In a reaction, the concentration of a reactant falls from 0.80 M to 0.50 M in 15 s. What is the average rate at which the reactant is used up?",unit:"M/s",width:110,check:num(0.02,2),explain:"(0.80 − 0.50) M ÷ 15 s = 0.020 M/s."}
+    {type:"text",stem:"In a reaction, the concentration of a reactant falls from 0.90 M to 0.30 M in 20. s. What is the average rate at which the reactant is used up?",unit:"M/s",width:110,check:num(0.03,2),explain:"(0.90 − 0.30) M ÷ 20. s = 0.030 M/s."}
   ];
   X["k-ratelaw"]=[
     {type:"mc",stem:"When the concentration of reactant A is doubled, the rate of the reaction becomes 4 times as fast. What is the order of the reaction with respect to A?",choices:["0","1","2","4"],ans:3,explain:"2ⁿ = 4, so n = 2 (second order in A)."}
@@ -19120,7 +19125,7 @@ const ADD=[
 },
 {
 "p": "b-covalent",
-"a": "Bond strength: single 242",
+"a": "Bond strength: single 243",
 "h": "Note that the triple bond in N<sub>2</sub> takes almost four times as much energy to break as the single bond in Cl<sub>2</sub>."
 },
 {
@@ -19596,11 +19601,11 @@ add(35,"b-naming","Deciding: Ionic or Covalent",
   ${box(20,166,14,14,{f:C.metal})}${T(40,178,"metal",{s:12,a:"start"})}${box(90,166,14,14,{f:C.non})}${T(110,178,"nonmetal",{s:12,a:"start"})}`);
 
 /* 37 Bond strength exceptions: bar chart */
-(()=>{ const d=[["F–F",159,C.blue],["Cl–Cl",242,C.green],["H–Cl",431,C.orange],["H–H",436,C.purple]]; let o="";
+(()=>{ const d=[["F–F",159,C.blue],["Cl–Cl",243,C.green],["H–Cl",432,C.orange],["H–H",436,C.purple]]; let o="";
  d.forEach(([l,v,c],i)=>{ const x=80+i*90, h=v*.34; o+=`<rect x="${x}" y="${180-h}" width="56" height="${h}" fill="${c}" stroke="#000" stroke-width="1.2"/>`+T(x+28,174-h,v,{s:13.5,w:800})+T(x+28,200,l,{s:14,w:800}); });
  add(37,"b-strength","Patterns, Exceptions and Interactions",
  "Fluorine atoms are smaller than chlorine atoms, so you might expect F–F to be stronger. It is actually the weakest bond here. When the patterns don’t agree, the measured bond energy is the answer.",
- "A bar graph of bond energies in kilojoules per mole: F–F 159, Cl–Cl 242, H–Cl 431, H–H 436.",440,215,
+ "A bar graph of bond energies in kilojoules per mole: F–F 159, Cl–Cl 243, H–Cl 432, H–H 436.",440,215,
  `<line x1="60" y1="180" x2="430" y2="180" stroke="#000" stroke-width="1.5"/><line x1="60" y1="20" x2="60" y2="180" stroke="#000" stroke-width="1.5"/>${o}
   ${T(30,100,"Bond energy (kJ/mol)",{s:12,w:700}).replace("<text",'<text transform="rotate(-90 30 100)"')}`); })();
 
@@ -20043,13 +20048,13 @@ add(101,"l-accuracy","Percent Error",
 
 /* 102 Why round: the calculator shows more digits than the measurement */
 add(102,"l-sigcalc","Why Round?",
- "A calculator does not know how carefully you measured. If the volume was read as 4.6 mL, the tenths place is the last digit you actually know, so the density can only be reported to 2 significant figures. Writing 2.7173913 g/mL would claim a precision the measurement never had.",
- "A graduated cylinder read as 4.6 milliliters beside a calculator showing 2.7173913; the reported answer is 2.7 grams per milliliter.",
+ "A calculator does not know how carefully you measured. If the volume was read as 4.6 mL, the tenths place is the last digit you actually know, so the density can only be reported to 2 significant figures. Writing 8.9565217 g/mL would claim a precision the measurement never had.",
+ "A graduated cylinder read as 4.6 milliliters beside a calculator showing 8.9565217; the reported answer is 9.0 grams per milliliter.",
  ()=>{ let s=`<g transform="translate(0 0)">${U.cylinder(10,4.6,{w:140,h:250,step:.2,major:1,half:true}).replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"")}</g>`;
    s+=T(70,262,"4.6 mL",{s:15,c:C.B})+T(70,280,"2 significant figures",{s:12,c:C.gray});
-   s+=A.calcSVG("2.7173913",{x:180,y:30});
-   s+=arr(352,75,402,75,C.R,3,10)+`<rect x="408" y="52" width="112" height="46" rx="8" fill="#fff" stroke="${C.R}" stroke-width="2"/>`+T(464,82,"2.7 g/mL",{s:18,w:800,c:C.R})+T(464,118,"reported answer",{s:13,c:C.R});
-   return svg(540,290,s,"A graduated cylinder read as 4.6 milliliters beside a calculator showing 2.7173913; the reported answer is 2.7 grams per milliliter."); });
+   s+=A.calcSVG("8.9565217",{x:180,y:30});
+   s+=arr(352,75,402,75,C.R,3,10)+`<rect x="408" y="52" width="112" height="46" rx="8" fill="#fff" stroke="${C.R}" stroke-width="2"/>`+T(464,82,"9.0 g/mL",{s:18,w:800,c:C.R})+T(464,118,"reported answer",{s:13,c:C.R});
+   return svg(540,290,s,"A graduated cylinder read as 4.6 milliliters beside a calculator showing 8.9565217; the reported answer is 9.0 grams per milliliter."); });
 
 /* 103 Kelvin and Celsius side by side */
 add(103,"l-temp","Converting Between Kelvin and Celsius",
@@ -22071,7 +22076,7 @@ const S={
  BLOOD:`Blood pH (7.35–7.45): OpenStax, <i>Fundamentals of Nursing</i>, 20.2 Acid-Base Balances. ${a("https://openstax.org/books/fundamentals-nursing/pages/20-2-acid-base-balances","openstax.org")}`,
  STOM:`Stomach pH: G. K. Schwalfenberg (2012), <i>Journal of Environmental and Public Health</i>, Table 1, “pH of selected fluids, organs, and membranes” (gastric pH 1.35–3.5). doi:10.1155/2012/727630 ${a("https://pmc.ncbi.nlm.nih.gov/articles/PMC3195546/table/tab1","ncbi.nlm.nih.gov")}`,
  LIB1:`Statue of Liberty copper (3/32 in thick, about two pennies) and the roughly thirty years it took to form its patina: National Park Service, Statue of Liberty National Monument, Frequently Asked Questions. ${a("https://www.nps.gov/stli/faqs.htm","nps.gov")}`,
- LIB2:`Patina fully formed by 1906 and protecting the copper beneath: American Chemical Society, “How the Statue of Liberty Became Green” (Reactions infographic). ${a("https://www.acs.org/content/dam/acsorg/pressroom/reactions/infographics/statue-of-liberty-became-green.pdf","acs.org")}`,
+ LIB2:`How the patina formed and why it protects the copper beneath: American Chemical Society, “How the Statue of Liberty Became Green” (Reactions infographic). ${a("https://www.acs.org/content/dam/acsorg/pressroom/reactions/infographics/statue-of-liberty-became-green.pdf","acs.org")}`,
  EPOT:`Standard reduction potentials (25 °C): P. Vanýsek, “Electrochemical Series,” <i>CRC Handbook of Chemistry and Physics</i>.`,
  THERMO:`Standard enthalpies of formation and standard entropies: “Standard Thermodynamic Properties of Chemical Substances,” <i>CRC Handbook of Chemistry and Physics</i>. Crossover temperatures were calculated from these values as T = ΔH° ÷ ΔS°.`
 };
@@ -26801,9 +26806,9 @@ NUC.HalfLifeProblems=function(host){
   const fmt=v=>+v.toPrecision(4);
   function make(){ g.fresh(); g.msg(""); const r=pick(POOL), n=pick([1,2,3,4,5]), m0=pick([8,16,20,32,40,48,64,80,100,160]), hl=r.hl, u=UN[r.u], nm=`${NAME[r.Z]}-${r.A}`, hs=`${hl.toLocaleString("en-US")} ${u}`;
     const type=pick(["mass","time","n","orig","frac"]);
-    if(type==="mass") P={q:`The half-life of ${nm} is ${hs}. What mass of a ${m0}-gram sample remains unchanged after ${fmt(n*hl).toLocaleString("en-US")} ${u}?`,a:m0/Math.pow(2,n),unit:"g",w:`${fmt(n*hl)} ÷ ${hl} = ${n} half-lives. ${m0} g ${"→ ".repeat(1)}${Array.from({length:n},(_,i)=>m0/Math.pow(2,i+1)).join(" g → ")} g.`};
-    if(type==="time") P={q:`The half-life of ${nm} is ${hs}. How long will it take for a ${m0}-gram sample to decay until only ${m0/Math.pow(2,n)} grams remain?`,a:n*hl,unit:u,w:`${m0} g → ${Array.from({length:n},(_,i)=>m0/Math.pow(2,i+1)).join(" g → ")} g is ${n} half-lives. ${n} × ${hl} ${u} = ${fmt(n*hl)} ${u}.`};
-    if(type==="n") P={q:`How many half-lives pass while a ${m0}-gram sample of ${nm} decays to ${m0/Math.pow(2,n)} grams?`,a:n,unit:"half-lives",w:`Halve until you reach ${m0/Math.pow(2,n)} g: ${m0} → ${Array.from({length:n},(_,i)=>m0/Math.pow(2,i+1)).join(" → ")}. That is ${n} halvings.`};
+    if(type==="mass") P={q:`The half-life of ${nm} is ${hs}. What mass of ${/^(8|11$|18$)/.test(m0)?"an":"a"} ${m0}-gram sample remains unchanged after ${fmt(n*hl).toLocaleString("en-US")} ${u}?`,a:m0/Math.pow(2,n),unit:"g",w:`${fmt(n*hl)} ÷ ${hl} = ${n} half-lives. ${m0} g ${"→ ".repeat(1)}${Array.from({length:n},(_,i)=>m0/Math.pow(2,i+1)).join(" g → ")} g.`};
+    if(type==="time") P={q:`The half-life of ${nm} is ${hs}. How long will it take for ${/^(8|11$|18$)/.test(m0)?"an":"a"} ${m0}-gram sample to decay until only ${m0/Math.pow(2,n)} grams remain?`,a:n*hl,unit:u,w:`${m0} g → ${Array.from({length:n},(_,i)=>m0/Math.pow(2,i+1)).join(" g → ")} g is ${n} half-lives. ${n} × ${hl} ${u} = ${fmt(n*hl)} ${u}.`};
+    if(type==="n") P={q:`How many half-lives pass while ${/^(8|11$|18$)/.test(m0)?"an":"a"} ${m0}-gram sample of ${nm} decays to ${m0/Math.pow(2,n)} grams?`,a:n,unit:"half-lives",w:`Halve until you reach ${m0/Math.pow(2,n)} g: ${m0} → ${Array.from({length:n},(_,i)=>m0/Math.pow(2,i+1)).join(" → ")}. That is ${n} halvings.`};
     if(type==="orig"){ const mf=m0/Math.pow(2,n); P={q:`After ${fmt(n*hl).toLocaleString("en-US")} ${u}, ${mf} grams of ${nm} (half-life ${hs}) remain in a sample. What was the mass of the original sample?`,a:m0,unit:"g",w:`${fmt(n*hl)} ÷ ${hl} = ${n} half-lives. Double ${n} times: ${mf} → ${Array.from({length:n},(_,i)=>mf*Math.pow(2,i+1)).join(" → ")} g.`}; }
     if(type==="frac") P={q:`What fraction of an original sample of ${nm} (half-life ${hs}) remains unchanged after ${fmt(n*hl).toLocaleString("en-US")} ${u}? Give the fraction as a decimal or as 1/x.`,a:1/Math.pow(2,n),unit:"",frac:true,w:`${n} half-lives: (1/2)<sup>${n}</sup> = 1/${Math.pow(2,n)}.`};
     P.q=A.CTX.say("half",{type,Z:r.Z,A:r.A,nm,hs,m0,mf:m0/Math.pow(2,n),t:`${fmt(n*hl).toLocaleString("en-US")} ${u}`})||P.q;
@@ -27146,7 +27151,7 @@ NUC.GraphReader=function(host){
     const nice=v=>{ const e=Math.pow(10,Math.floor(Math.log10(v))), f=v/e; return (f<=1?1:f<=2?2:f<=5?5:10)*e; }, step=nice(hl*4.2/8), tmax=Math.ceil(hl*4.2/step)*step;
     P={s,a,hl,u,un,m0,ask,nH,tmax,step,mk:null};
     const Z=Array.isArray(SYM)?SYM.indexOf(s):Object.keys(SYM).find(z=>SYM[z]===s);
-    g.stage.innerHTML=`<div class="hp-q">The graph shows the mass of a ${m0}-gram sample of ${NAME[Z]}-${a} over time. ${ask==="hl"?`What is the half-life of ${NAME[Z]}-${a}?`:`How much of the sample remains after ${+(nH*hl).toPrecision(4)} ${un}? (Use the graph to find the half-life first.)`}</div><div class="gr-fig" data-r="fig"></div><div class="controls"><input class="inp" data-r="ans" size="10" aria-label="answer"><span>${ask==="hl"?un:"g"}</span><button type="button" class="btn">Check</button></div>`;
+    g.stage.innerHTML=`<div class="hp-q">The graph shows the mass of ${/^(8|11$|18$)/.test(m0)?"an":"a"} ${m0}-gram sample of ${NAME[Z]}-${a} over time. ${ask==="hl"?`What is the half-life of ${NAME[Z]}-${a}?`:`How much of the sample remains after ${+(nH*hl).toPrecision(4)} ${un}? (Use the graph to find the half-life first.)`}</div><div class="gr-fig" data-r="fig"></div><div class="controls"><input class="inp" data-r="ans" size="10" aria-label="answer"><span>${ask==="hl"?un:"g"}</span><button type="button" class="btn">Check</button></div>`;
     draw(); const f=g.stage.querySelector('[data-r="fig"]');
     f.addEventListener("click",e=>{ const svg=f.querySelector("svg"), b=svg.getBoundingClientRect(), x=(e.clientX-b.left)*W/b.width, y=(e.clientY-b.top)*H/b.height; if(x<L||x>W-R||y<Tp||y>H-B) return; P.mk=[x,y]; draw(); });
     g.stage.querySelector(".btn").addEventListener("click",check); g.stage.querySelector("input").addEventListener("keydown",e=>{ if(e.key==="Enter") check(); }); }
@@ -31786,7 +31791,7 @@ S0.avoDef=function(){
     givBad:(k,want,r,S)=> want&&want!=="?"&&S.level==="hard"&&r&&r!=="?"&&Math.abs(r.v-want[0])<1e-6? `Check the unit for ${lab(k)}: volumes are in L and amounts of gas in mol.` : `Check ${lab(k)}: the initial values come before the change, and the final values after it.`,
     givDone:()=>"✔ Step 1 is correct. Step 2 needs no work here, so choose the gas law (Step 3).",
     steps:[
-      {id:"kel",type:"convert",title:"If necessary, convert all temperatures to kelvin",list:()=>[],none:()=>"Temperature is held constant in Avogadro’s law problems, so no conversion is needed."},
+      {id:"kel",type:"convert",title:"Make sure both volumes have the same unit",list:()=>[],none:()=>"Both volumes are already in liters, so no conversion is needed."},
       {id:"law",type:"choose",title:"Write down the gas law",tip:"Which gas law relates the volume and the amount of gas?",
         options:()=>A.shuffle(LAWS.slice()).map(([v,h])=>({v,html:`<span class="g8-eq">${h}</span>`})), right:()=>"avo",
         bad:()=>"That gas law does not relate the volume and the amount of gas. This problem changes the volume and the moles while the temperature and pressure stay the same.",

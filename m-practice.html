@@ -7,7 +7,7 @@
 <title>Matter Unit Practice</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=aee21bc1aa">
+<link rel="stylesheet" href="site.css?v=dbb7e90c03">
 </head>
 <body>
 <style>
@@ -64,7 +64,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=aee21bc1aa"></script>
+<script src="site.js?v=dbb7e90c03"></script>
 <script>(function(){
 
 const A=AS, U=A.U1;
@@ -278,7 +278,7 @@ const sh=(hex,k)=>{ const n=parseInt(hex.slice(1),16); let r=n>>16,g=n>>8&255,b=
   const D=(items,seed)=>U.diagram({items,w:170,h:130,r:9,seed});
   const C=[
    {title:"Fresh Water from the Sea",intro:"<p>Some coastal cities get drinking water from seawater. In one process, seawater is heated until the water boils. The water vapor is cooled in a separate container, where it condenses into pure liquid water. The dissolved salts are left behind. Figure 1 lists information about the main substances in seawater.</p>",
-    fig:tbl("Figure 1: Substances in Seawater",["Substance","Formula","Boiling Point at 1 atm (°C)"],[["Water","H₂O","100"],["Sodium chloride","NaCl","1413"],["Magnesium chloride","MgCl₂","1412"]]),
+    fig:tbl("Figure 1: Substances in Seawater",["Substance","Formula","Boiling Point at 1 atm (°C)"],[["Water","H₂O","100"],["Sodium chloride","NaCl","1465"],["Magnesium chloride","MgCl₂","1412"]]),
     qs:[{type:"mc",stem:"Seawater is classified as",choices:["an element","a compound","a homogeneous mixture","a heterogeneous mixture"],ans:3,explain:"The salts are dissolved evenly in the water: a solution, which is a homogeneous mixture."},
         {type:"mc",stem:"Which row identifies the separation method described in the passage and the property it is based on?",table:tbl("",["Row","Method","Property"],[["(1)","filtration","particle size"],["(2)","filtration","boiling point"],["(3)","distillation","particle size"],["(4)","distillation","boiling point"]]),choices:["","","",""],ans:4,explain:"Boiling the water and condensing the vapor is distillation. It works because water boils at a much lower temperature than the salts."},
         {type:"cr",stem:"Using Figure 1, explain why the salts are left behind when the seawater is boiled.",parts:["Explanation"],model:["Water boils at 100 °C, but the salts boil at over 1400 °C, so only the water turns to vapor at the temperature used."],noCredit:"“The salt is heavier” or “the salt is a solid” without comparing boiling points."}]},

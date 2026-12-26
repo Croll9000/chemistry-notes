@@ -7,7 +7,7 @@
 <title>Naming and Drawing Hydrocarbons</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=aee21bc1aa">
+<link rel="stylesheet" href="site.css?v=dbb7e90c03">
 </head>
 <body>
 <main class="wrap">
@@ -74,7 +74,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=aee21bc1aa"></script>
+<script src="site.js?v=dbb7e90c03"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -84,7 +84,7 @@ F("f-num",O.figRow([["C=CCC", "1-butene"], ["CC=CC", "2-butene"], ["C=CCCC", "1-
 O.NameGame(A.$("#nh-host"),{pools:["alkane","alkene","alkyne","hydro"]});
 A.$("#dw-host").innerHTML=`<div class="seg" role="group" aria-label="drawing style" style="margin-bottom:8px"><button type="button" aria-pressed="true" data-s="struct">Structural formula</button><button type="button" aria-pressed="false" data-s="skel">Skeletal formula</button></div><div id="dw-in"></div>`;
 const dw=s=>{ A.$("#dw-in").innerHTML=""; O.DrawGame(A.$("#dw-in"),{pools:["alkane","alkene","alkyne"],style:s,n:12}); }; dw("struct"); A.$$("#dw-host [data-s]").forEach(b=>b.addEventListener("click",()=>{ A.$$("#dw-host [data-s]").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); dw(b.dataset.s); }));
-A.VocabCheck(A.$("#vc-host"),[{"s": "The prefix for a chain of 5 carbons is ___-.", "a": "pent"}, {"s": "The ending for a hydrocarbon with a triple bond is ___.", "a": "-yne"}, {"s": "Number the chain from the end closest to the ___ bond.", "a": "double"}, {"s": "The prefix for 8 carbons is ___-.", "a": "oct"}]);
+A.VocabCheck(A.$("#vc-host"),[{"s": "The prefix for a chain of 5 carbons is ___-.", "a": "pent"}, {"s": "The ending for a hydrocarbon with a triple bond is ___.", "a": "-yne"}, {"s": "Number the chain from the end closest to the double or ___ bond.", "a": "triple"}, {"s": "The prefix for 8 carbons is ___-.", "a": "oct"}]);
 A.QSet(A.$("#qs"),[{"type": "mc", "stem": "What is the name of CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>CH<sub>3</sub>?", "choices": ["butane", "butene", "propane", "pentane"], "ans": 1, "explain": "4 carbons, single bonds."}, {"type": "mc", "stem": "Which is the molecular formula of 2-pentene?", "choices": ["C<sub>5</sub>H<sub>8</sub>", "C<sub>5</sub>H<sub>10</sub>", "C<sub>5</sub>H<sub>12</sub>", "C<sub>2</sub>H<sub>5</sub>"], "ans": 2, "explain": "An alkene, C<sub>n</sub>H<sub>2n</sub>."}, {"type": "mc", "stem": "What is the name of CH≡CCH<sub>2</sub>CH<sub>3</sub>?", "choices": ["1-butene", "1-butyne", "2-butyne", "3-butyne"], "ans": 2, "explain": "Triple bond starting at carbon 1 of a 4-carbon chain."}, {"type": "mc", "stem": "Which name is correct?", "choices": ["3-butene", "4-pentene", "2-hexyne", "1-ethene"], "ans": 3, "explain": "The others are numbered from the wrong end or need no number."}, {"type": "cr", "stem": "Draw a structural formula for 3-hexyne.", "parts": ["Structure"], "model": ["CH<sub>3</sub>CH<sub>2</sub>C≡CCH<sub>2</sub>CH<sub>3</sub>: a 6-carbon chain with a triple bond between carbons 3 and 4; every carbon has 4 bonds."], "noCredit": "Placing the triple bond between carbons 2 and 3, or giving a carbon 5 bonds."}]);
 
 })();</script>

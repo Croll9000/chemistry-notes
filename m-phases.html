@@ -7,7 +7,7 @@
 <title>Temperature & Phases of Matter</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=aee21bc1aa">
+<link rel="stylesheet" href="site.css?v=dbb7e90c03">
 </head>
 <body>
 <style>
@@ -97,7 +97,7 @@ canvas.sim{width:100%;max-width:520px;height:auto;background:#fff;border:1px sol
       </ul>
       <div class="center" id="imf-art"></div>
       <div class="center" id="imf-scale"></div>
-      <div class="tbl-wrap added"><table class="nt"><tr><th>Substance</th><th>Boiling point at 1 atm</th><th>Phase at room temperature</th><th>Attractions between particles</th></tr><tr><td>Oxygen, O<sub>2</sub></td><td>−183 °C</td><td>gas</td><td>very weak</td></tr><tr><td>Ethanol, C<sub>2</sub>H<sub>5</sub>OH</td><td>78 °C</td><td>liquid</td><td>moderate</td></tr><tr><td>Water, H<sub>2</sub>O</td><td>100 °C</td><td>liquid</td><td>moderate</td></tr><tr><td>Sodium chloride, NaCl</td><td>1413 °C</td><td>solid</td><td>very strong</td></tr></table></div>
+      <div class="tbl-wrap added"><table class="nt"><tr><th>Substance</th><th>Boiling point at 1 atm</th><th>Phase at room temperature</th><th>Attractions between particles</th></tr><tr><td>Oxygen, O<sub>2</sub></td><td>−183 °C</td><td>gas</td><td>very weak</td></tr><tr><td>Ethanol, C<sub>2</sub>H<sub>5</sub>OH</td><td>78 °C</td><td>liquid</td><td>moderate</td></tr><tr><td>Water, H<sub>2</sub>O</td><td>100 °C</td><td>liquid</td><td>moderate</td></tr><tr><td>Sodium chloride, NaCl</td><td>1465 °C</td><td>solid</td><td>very strong</td></tr></table></div>
     </div>
   </section>
 
@@ -290,7 +290,7 @@ canvas.sim{width:100%;max-width:520px;height:auto;background:#fff;border:1px sol
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=aee21bc1aa"></script>
+<script src="site.js?v=dbb7e90c03"></script>
 <script>(function(){
 
 const A=AS, U=A.U1;
@@ -438,7 +438,7 @@ A.$("#endo-pics").innerHTML=(()=>{ const inA=(x,y,a,c)=>{ const dx=Math.cos(a), 
    Melting/boiling points at 1 atm. Elements: CRC Handbook of Chemistry and Physics (K converted to °C).
    Compounds: CRC Handbook of Chemistry and Physics. */
 (function(){
-  const SUBS=[["Water","H₂O",0,100],["Ethanol","C₂H₅OH",-114,78],["Oxygen","O₂",-219,-183],["Nitrogen","N₂",-210,-196],["Mercury","Hg",-39,357],["Bromine","Br₂",-7,59],["Iron","Fe",1538,2861],["Sodium chloride","NaCl",801,1413],["Acetone","C₃H₆O",-95,56],["Ammonia","NH₃",-78,-33],["Methane","CH₄",-182,-162],["Butane","C₄H₁₀",-138,-1]];
+  const SUBS=[["Water","H₂O",0,100],["Ethanol","C₂H₅OH",-114,78],["Oxygen","O₂",-219,-183],["Nitrogen","N₂",-210,-196],["Mercury","Hg",-39,357],["Bromine","Br₂",-7,59],["Iron","Fe",1538,2861],["Sodium chloride","NaCl",801,1465],["Acetone","C₃H₆O",-95,56],["Ammonia","NH₃",-78,-33],["Methane","CH₄",-182,-162],["Butane","C₄H₁₀",-138,-1]];
   const PLACES=[["Antarctica in winter",-60,"snow"],["Buffalo, NY in January",-12,"snow"],["A freezer",-18,"snow"],["Long Island in spring",15,"sun"],["Room temperature",22,"room"],["A summer day in NYC",32,"sun"],["Death Valley in July",50,"sun"],["Inside a pizza oven",400,"fire"]];
   const NAME={s:"Solid",l:"Liquid",g:"Gas"};
   const phaseAt=(S,T)=> T<S[2]?"s": T<S[3]?"l":"g";

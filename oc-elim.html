@@ -7,7 +7,7 @@
 <title>Elimination: E1 and E2</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=aee21bc1aa">
+<link rel="stylesheet" href="site.css?v=dbb7e90c03">
 </head>
 <body>
 <main class="wrap">
@@ -103,7 +103,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=aee21bc1aa"></script>
+<script src="site.js?v=dbb7e90c03"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -113,7 +113,7 @@ F("f-el",`<div class="rx-eq" style="font-size:19px">CH<sub>3</sub>CH<sub>2</sub>
 F("f-e1",`<div class="rx-eq" style="font-size:19px">CH<sub>3</sub>CH(OH)CH<sub>2</sub>CH<sub>3</sub> <span style="font-size:14px">(H<sub>2</sub>SO<sub>4</sub>, 180 °C)</span> → CH<sub>3</sub>CH=CHCH<sub>3</sub> + H<sub>2</sub>O</div>`);
 F("f-e2",`<div class="rx-eq" style="font-size:19px">CH<sub>3</sub>CHBrCH<sub>2</sub>CH<sub>3</sub> + KOH <span style="font-size:14px">(hot ethanol)</span> → CH<sub>3</sub>CH=CHCH<sub>3</sub> + H<sub>2</sub>O + KBr</div>`);
 F("f-z",O.figRow([["CC(O)CC", "2-butanol"], ["CC=CC", "2-butene (major)", "skel"], ["C=CCC", "1-butene (minor)", "skel"]],{L:38}));
-O.MechDemo(A.$("#ma-host"),{arrows:true,how:"Press Play, or step through the mechanism one stage at a time. Each curved arrow shows where a pair of electrons moves.",list:[{"label": "E1: 2-butanol + H₂SO₄", "a": "CC(O)CC", "R": ["H2SO4", "heat2"]}, {"label": "E2: 2-bromobutane + KOH", "a": "CC(Br)CC", "R": ["KOH"]}, {"label": "E1: ethanol", "a": "CCO", "R": ["H2SO4", "heat2"]}]});
+O.MechDemo(A.$("#ma-host"),{arrows:true,how:"Press Play, or step through the mechanism one stage at a time. Each curved arrow shows where a pair of electrons moves.",list:[{"label": "E1: 2-butanol + H₂SO₄", "a": "CC(O)CC", "R": ["H2SO4", "heat2"]}, {"label": "E2: 2-bromobutane + KOH", "a": "CC(Br)CC", "R": ["KOH"]}]});
 O.ProductGame(A.$("#pp-host"),{"items": [{"a": "CCO", "R": ["H2SO4", "heat2"]}, {"a": "CC(O)CC", "R": ["H2SO4", "heat2"]}, {"a": "CC(C)(C)O", "R": ["H2SO4", "heat2"]}, {"a": "CC(Br)CC", "R": ["KOH"]}, {"a": "CCCBr", "R": ["KOH"]}, {"a": "CC(O)CCC", "R": ["H2SO4", "heat2"]}], "how": "Build the main alkene product. Use Zaitsev's rule when more than one alkene could form."});
 A.VocabCheck(A.$("#vc-host"),[{"s": "A reaction that removes an H and a group to form a double bond is ___.", "a": "elimination"}, {"s": "Elimination through a carbocation is ___.", "a": "E1"}, {"s": "One-step elimination by a base is ___.", "a": "E2"}, {"s": "The rule that the more substituted alkene forms is ___'s rule.", "a": "Zaitsev"}]);
 A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which product forms when ethanol is heated to 180 °C with concentrated H<sub>2</sub>SO<sub>4</sub>?", "choices": ["ethene", "ethane", "diethyl ether", "ethanoic acid"], "ans": 1, "explain": "Dehydration (elimination)."}, {"type": "mc", "stem": "Elimination reactions are the reverse of", "choices": ["addition reactions", "combustion reactions", "esterification reactions", "fermentation reactions"], "ans": 1, "explain": "Addition opens a double bond; elimination forms one."}, {"type": "mc", "stem": "What is the major product when 2-butanol undergoes dehydration?", "choices": ["1-butene", "2-butene", "butane", "butanone"], "ans": 2, "explain": "Zaitsev's rule."}, {"type": "mc", "stem": "Which conditions favor elimination over substitution for a haloalkane?", "choices": ["aqueous NaOH, gentle warming", "KOH in hot ethanol", "cold water", "UV light"], "ans": 2, "explain": "Hot ethanolic base removes H<sup>+</sup>."}, {"type": "cr", "stem": "2-Bromobutane reacts with KOH in hot ethanol. Two alkenes can form. Name both, identify the major product, and explain your choice.", "parts": ["Products and explanation"], "model": ["1-Butene and 2-butene. 2-Butene is the major product (Zaitsev's rule): it is the more substituted alkene, formed by removing H from the neighboring carbon with fewer hydrogens."], "noCredit": "Naming only one alkene, or choosing 1-butene."}]);

@@ -7,7 +7,7 @@
 <title>Electric Charge & Coulomb’s Law</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=aee21bc1aa">
+<link rel="stylesheet" href="site.css?v=dbb7e90c03">
 </head>
 <body>
 <style>
@@ -174,7 +174,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=aee21bc1aa"></script>
+<script src="site.js?v=dbb7e90c03"></script>
 <script>(function(){
 
 const A=AS, U=A.U1;
@@ -198,8 +198,8 @@ function graph(kind, mark){ const W=260,H=200,x0=44,y0=170,w=196,h=150; graph.n=
   if(mark) s+=mark(x0,y0,w,h,clip);
   return s+T(x0+w/2,196,kind==="charge"?"Charge":"Distance",{fs:14})+`<text x="16" y="${y0-h/2}" transform="rotate(-90 16 ${y0-h/2})" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="700" fill="#1b2328">Force</text></svg>`; }
 const ex=(q1,q2,d,F)=>`<div style="border:1.5px solid var(--ink);padding:6px 10px;display:flex;flex-direction:column;align-items:center;background:#fff"><span class="math">q₁ = ${q1}, q₂ = ${q2}, d = ${d}</span><b style="color:var(--ink)">F = ${F}</b></div>`;
-A.$("#g-charge").innerHTML=graph("charge")+`<div style="display:flex;flex-direction:column;gap:8px;justify-content:center">${ex("1C","1C","1m","1 N")}${ex("2C","1C","1m","2 N")}${ex("0.5C","1C","1m","0.5 N")}</div>`;
-A.$("#g-dist").innerHTML=graph("distance")+`<div style="display:flex;flex-direction:column;gap:8px;justify-content:center">${ex("1C","1C","1m","1 N")}${ex("1C","1C","2m","0.25 N")}${ex("1C","1C","0.5m","4 N")}</div>`;
+A.$("#g-charge").innerHTML=graph("charge")+`<div style="display:flex;flex-direction:column;gap:8px;justify-content:center">${ex("1","1","1","1")}${ex("2","1","1","2")}${ex("0.5","1","1","0.5")}</div>`;
+A.$("#g-dist").innerHTML=graph("distance")+`<div style="display:flex;flex-direction:column;gap:8px;justify-content:center">${ex("1","1","1","1")}${ex("1","1","2","0.25")}${ex("1","1","0.5","4")}</div>`;
 A.$("#atom-art").innerHTML=(()=>{ const cx=250, cy=165; let g=`<svg width="520" height="340" viewBox="0 0 520 340" role="img" aria-label="The nucleus attracts a close electron strongly and a far electron weakly"><circle cx="${cx}" cy="${cy}" r="80" fill="none" stroke="#1b2328" stroke-width="1.5"/><circle cx="${cx}" cy="${cy}" r="150" fill="none" stroke="#1b2328" stroke-width="1.5"/>${A.P.proton(cx,cy,24)}`;
   const arrow=(x1,x2,y,w)=>{ const d=x2>x1?1:-1; return `<line x1="${x1}" y1="${y}" x2="${x2-d*14}" y2="${y}" stroke="#0070C0" stroke-width="${w}"/><path d="M${x2} ${y}l${-d*16} ${-(w+5)}v${2*(w+5)}z" fill="#0070C0"/>`; };
   g+=A.P.electron(cx-80,cy,15)+arrow(cx-64,cx-30,cy,8)+A.P.electron(cx+150,cy,15)+arrow(cx+134,cx+112,cy,3);
