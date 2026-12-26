@@ -3547,6 +3547,10 @@ table.nt.vac-tbl{font-size:15px;width:100%;min-width:0}table.nt.vac-tbl th{font-
 .law-steps p{margin:2px 0 6px}.law-steps ol{margin:0 0 10px;padding-left:24px}.law-steps li{padding:5px 0;line-height:1.9}.law-steps select{width:auto;max-width:100%;padding:5px 8px;margin:0 3px;font:inherit}.law-steps+[data-w="ex"]{margin-top:12px}
 .law-steps select:disabled{opacity:1;color:#0b6b36;-webkit-text-fill-color:#0b6b36;background:#e9f7ee;border-color:#00A04A;font-weight:600}
 
+/* values to drag stay on one line; slider rows fit a phone */
+.g8-pq .g8-src{display:inline-block;white-space:nowrap}
+@media(max-width:480px){.g8-sl{flex-wrap:wrap;min-width:0;max-width:100%}.g8-sl input[type=range]{min-width:80px}.g8-sl>:last-child{min-width:0}}
+
 /* Dec 25 (Forrest): KE solid red, PE solid blue, heat gold (AS.EN). Particles on a Spring had PE red and KE blue. */
 .t7-meter.two>div:nth-child(2) .t7-bar i{background:#E00000}
 .t7-bar.pe i{background:#2E75D6}

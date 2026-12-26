@@ -1836,8 +1836,8 @@ const U = A.U1 = {};
 /* ---------------- colors in the style of the notes ---------------- */
 U.COL = {A:"#2E75D6",B:"#E00000",C:"#00B050",D:"#FFD200",
   /* one color per element, used on every page: H blue, O red, C green (as in the notes), N purple, S yellow, Cl orange */
-  H:"#0070C0",O:"#FF0000",Cg:"#00B050",N:"#7030A0",S:"#FAEE03",P:"#C70C00",Cl:"#05DB04",F:"#CCFF00",Br:"#7B3F00",I:"#AC00A0",
-  He:"#6BD3FE",Ne:"#E1043B",Ar:"#0477C4",Kr:"#7A7A7A",Na:"#FF7800",Mg:"#AFB3A4",Fe:"#30271F",Cu:"#D35828",Al:"#64727B",Zn:"#8B7F76",Ag:"#A4B4BD",Au:"#DEB13C",Si:"#828282",Ca:"#CECECE",K:"#0ED6D6",Li:"#FF007A",Hg:"#B8C4CC"};
+  H:"#0070C0",O:"#E00000",Cg:"#00B050",N:"#7030A0",S:"#FAEE03",P:"#8E2323",Cl:"#05DB04",F:"#CCFF00",Br:"#7B3F00",I:"#AC00A0",
+  He:"#6BD3FE",Ne:"#E1043B",Ar:"#FF00EC",Kr:"#7A7A7A",Na:"#FF7800",Mg:"#AFB3A4",Fe:"#30271F",Cu:"#D35828",Al:"#64727B",Zn:"#8B7F76",Ag:"#A4B4BD",Au:"#DEB13C",Si:"#828282",Ca:"#CECECE",K:"#0ED6D6",Li:"#FF007A",Hg:"#B8C4CC"};
 U.colOf = s => s==="C"? U.COL.Cg : (U.COL[s] || "#9aa7ad");
 const DARKTXT = new Set(["S","D","Fe","He","Ag","Al","Au","P","Na","Zn","Mg","F","Si","Ca","Li","Hg","K"]);
 
@@ -4485,7 +4485,7 @@ B.SERIES={
 /* B.BondSeries: old version removed (p25) */
 
 /* ================= Intermolecular forces ================= */
-B.ATC={O:"#FF0000",N:"#7030A0",Cl:"#05DB04",F:"#CCFF00",C:"#00B050",H:"#0070C0",Br:"#7B3F00",I:"#AC00A0"};
+B.ATC={O:"#E00000",N:"#7030A0",Cl:"#05DB04",F:"#CCFF00",C:"#00B050",H:"#0070C0",Br:"#7B3F00",I:"#AC00A0"};
 const atomG=(x,y,r,sym)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${B.ATC[sym]||"#999"}" stroke="#000" stroke-width="1"/><text x="${x}" y="${y+r*.36}" text-anchor="middle" font-family="Inter,Arial" font-size="${(r*.95).toFixed(0)}" font-weight="800" fill="${B.inkOn(sym)}">${sym}</text>`;
 /* a molecule drawn around (0,0), pointing its δ− end along +x. Returns svg and the local points of its δ+ "tail" and δ− "head" */
 /* Nov 14: bonded atoms spaced apart with a bond line (one line per shared pair); pos/neg are the δ+ tail and δ− head */
@@ -4632,7 +4632,7 @@ const sub=s=>String(s).replace(/(\d+)/g,"<sub>$1</sub>");
 const SUBS="₀₁₂₃₄₅₆₇₈₉";
 const svgNS="http://www.w3.org/2000/svg";
 /* one color per element on every page (same as the Unit 1 particle drawings): H blue, O red, C green, N purple, S yellow, Cl orange */
-B.ATC={H:"#0070C0",O:"#FF0000",C:"#00B050",N:"#7030A0",S:"#FAEE03",P:"#C70C00",Cl:"#05DB04",F:"#CCFF00",Br:"#7B3F00",I:"#AC00A0",Si:"#828282",B:"#00C78F",Xe:"#7fd3e8",Be:"#c7d9a7",Na:"#FF7800",K:"#0ED6D6"};
+B.ATC={H:"#0070C0",O:"#E00000",C:"#00B050",N:"#7030A0",S:"#FAEE03",P:"#8E2323",Cl:"#05DB04",F:"#CCFF00",Br:"#7B3F00",I:"#AC00A0",Si:"#828282",B:"#00C78F",Xe:"#7fd3e8",Be:"#c7d9a7",Na:"#FF7800",K:"#0ED6D6"};
 /* one style for each intermolecular force on every page: color = type, thickness and dash = strength */
 B.IMFSTY={id:{c:"#0070C0",w:5,da:"8 4"},hb:{c:"#E00000",w:3.4,da:"6 4"},dd:{c:"#F28C28",w:2.4,da:"5 4"},ldf:{c:"#5f6b72",w:1.4,da:"2 4"}};
 B.imfLine=(x1,y1,x2,y2,t,o={})=>{ const S=B.IMFSTY[t]; return `<line x1="${(+x1).toFixed(1)}" y1="${(+y1).toFixed(1)}" x2="${(+x2).toFixed(1)}" y2="${(+y2).toFixed(1)}" stroke="${S.c}" stroke-width="${S.w*(o.k||1)}" stroke-dasharray="${S.da}" stroke-linecap="round"${o.op!==undefined?` opacity="${o.op}"`:""}/>`; };
@@ -7468,7 +7468,7 @@ R.energyBars=(o)=>{ const W=o.W||320, H=o.H||270, base=H-46, k=o.k||1.3, bw=84, 
   /* bracket next to the heat segment */
   [o.before,o.after].forEach((stack,j)=>{ let y=base; stack.forEach(seg=>{ const h=seg.v*k; y-=h; if(seg.kind!=="heat") return; const x=j?xs[j]+bw/2+5:xs[j]-bw/2-5, d=j?6:-6; s+=`<path d="M${x} ${y+1}h${d}V${y+h-1}h${-d}" fill="none" stroke="#1b2328" stroke-width="1.8"/>`; }); });
   return s+`</svg>`; };
-R.energyKey=()=>`<div class="en-key"><span><i style="background:#2E75D6"></i>chemical potential energy (stored in the bonds of the substances)</span><span><i style="background:#FFC000"></i>heat (and light)</span></div>`;
+R.energyKey=()=>`<div class="en-key"><span><i style="background:#2E75D6"></i>chemical potential energy (stored in the particles of the substances)</span><span><i style="background:#FFC000"></i>heat (and light)</span></div>`;
 })();
 
 /* ================= Which way does it flow? (round 6): drag arrows; every situation has a chemical equation ================= */
@@ -10725,7 +10725,7 @@ T.figJoules=()=>{ const pts=[[0,"1 J","lift an apple 1 m"],[1,"10 J","an LED bul
    and A.VocabCheck ("Words We Need") used on every notes page. */
 (function(){ const A=window.AS, T=A&&A.U7; if(!A) return; const INK="#1b2328", R="#c40000", B="#005ea3", G="#00843c";
 const TT=(x,y,t,o={})=>T.t(x,y,t,o);
-const EC={H:"#0070C0",Cl:"#05DB04",N:"#7030A0",O:"#FF0000",C:"#00B050"};
+const EC={H:"#0070C0",Cl:"#05DB04",N:"#7030A0",O:"#E00000",C:"#00B050"};
 const atom=(x,y,e)=>{ const r=e==="H"?11:15; return `<circle cx="${x}" cy="${y}" r="${r}" fill="${EC[e]}" stroke="#000" stroke-width="1.4"/>`+TT(x,y+r*.36,e,{fs:r*.9,c:"#fff"}); };
 const bondLine=(x1,y1,x2,y2,n=1)=>{ let s=""; const dx=x2-x1, dy=y2-y1, L=Math.hypot(dx,dy), px=-dy/L*4, py=dx/L*4; for(let i=0;i<n;i++){ const o=(i-(n-1)/2); s+=`<line x1="${x1+px*o}" y1="${y1+py*o}" x2="${x2+px*o}" y2="${y2+py*o}" stroke="#000" stroke-width="3"/>`; } return s; };
 
@@ -11447,7 +11447,7 @@ G.BoilSim=function(host){ let Tc=60, Pout=101.3; const W=520,H=340, rnd=T.rng(5)
   ui(); };
 
 /* ---------- Dalton: each gas in a mixture contributes its own pressure ---------- */
-G.DaltonSim=function(host){ const gases=[{k:"N2",name:"Nitrogen, N₂",col:BLUE,n:12},{k:"O2",name:"Oxygen, O₂",col:RED,n:6},{k:"Ar",name:"Argon, Ar",col:"#0477C4",n:2}]; const W=360,H=300, perP=5; /* each particle stands for 5 kPa */
+G.DaltonSim=function(host){ const gases=[{k:"N2",name:"Nitrogen, N₂",col:BLUE,n:12},{k:"O2",name:"Oxygen, O₂",col:RED,n:6},{k:"Ar",name:"Argon, Ar",col:"#FF00EC",n:2}]; const W=360,H=300, perP=5; /* each particle stands for 5 kPa */
   host.innerHTML=`<div class="lab-b"><p class="how">Add or remove particles of each gas. Every gas hits the walls on its own, so each one contributes its own partial pressure. The total pressure is the sum.</p>
     <div class="controls g8-ctl">${gases.map(g=>`<label class="g8-sl"><span style="color:${g.col}">${g.name}</span><input type="range" data-k="${g.k}" min="0" max="20" step="1" value="${g.n}" aria-label="${g.name} particles"><b data-v="${g.k}"></b></label>`).join("")}</div>
     <div class="g8-row"><div class="t7-cv-wrap g8-cvw"></div><div class="g8-side"><div class="t7-svg" data-r="bars"></div><div class="t7-card" data-r="info"></div></div></div></div>`;
@@ -12020,7 +12020,7 @@ const INK="#1b2328", GRAY="#5f6b72", BLUE="#2E75D6", RED="#E00000", GREEN="#0084
 const fx=(v,d)=>Number(v).toFixed(d).replace("-","−");
 
 /* ---------- Equal Volumes, Equal Moles (Avogadro's law) ---------- */
-const GASES={He:{n:"Helium",f:"He",M:4.00,col:"#6BD3FE",atoms:1},CH4:{n:"Methane",f:"CH<sub>4</sub>",M:16.05,col:"#00B050",atoms:5},N2:{n:"Nitrogen",f:"N<sub>2</sub>",M:28.02,col:"#7030A0",atoms:2},O2:{n:"Oxygen",f:"O<sub>2</sub>",M:32.00,col:"#E00000",atoms:2},Ar:{n:"Argon",f:"Ar",M:39.95,col:"#0477C4",atoms:1},CO2:{n:"Carbon dioxide",f:"CO<sub>2</sub>",M:44.01,col:"#00B050",atoms:3}};
+const GASES={He:{n:"Helium",f:"He",M:4.00,col:"#6BD3FE",atoms:1},CH4:{n:"Methane",f:"CH<sub>4</sub>",M:16.05,col:"#00B050",atoms:5},N2:{n:"Nitrogen",f:"N<sub>2</sub>",M:28.02,col:"#7030A0",atoms:2},O2:{n:"Oxygen",f:"O<sub>2</sub>",M:32.00,col:"#E00000",atoms:2},Ar:{n:"Argon",f:"Ar",M:39.95,col:"#FF00EC",atoms:1},CO2:{n:"Carbon dioxide",f:"CO<sub>2</sub>",M:44.01,col:"#00B050",atoms:3}};
 S.AvogadroBalloons=function(host){ const st=[{g:"He",n:1.0},{g:"CO2",n:1.0}]; let touched=0, cond="stp", raf=0, t0=performance.now();
   const VM={stp:22.4,room:24.5};
   host.innerHTML=`<div class="lab-b"><p class="how">Fill two balloons with any gases and choose the number of moles in each. Both balloons are at the same temperature and pressure. Compare their volumes, the number of particles and their masses.</p>
@@ -13239,7 +13239,7 @@ Z.IonsGame=function(host){ const g=A.Game(host,{how:"Step 1: drag the particles 
 /* Nov 14: Unit 14 Organic Molecule Generator: place atoms on a grid, set bond orders, and the generator fills in hydrogen atoms,
    draws the structural formula and gives the molecular formula (and a name for unbranched chains). Challenge mode checks targets. */
 (function(){ const A=window.AS, T=A&&A.U7; if(!T||!A.U14) return; const OR=A.U14, INK="#1b2328", GRAY="#5f6b72";
-const VAL={C:4,N:3,O:2,F:1,Cl:1,Br:1,I:1}, COL={C:"#00B050",H:"#0070C0",O:"#FF0000",N:"#7030A0",F:"#CCFF00",Cl:"#05DB04",Br:"#7B3F00",I:"#AC00A0"};
+const VAL={C:4,N:3,O:2,F:1,Cl:1,Br:1,I:1}, COL={C:"#00B050",H:"#0070C0",O:"#E00000",N:"#7030A0",F:"#CCFF00",Cl:"#05DB04",Br:"#7B3F00",I:"#AC00A0"};
 const HAL={F:"fluoro",Cl:"chloro",Br:"bromo",I:"iodo"};
 const sub=s=>s.replace(/(\d+)/g,"<sub>$1</sub>");
 OR.CHAL=[["methane","CH4"],["ethane","C2H6"],["propane","C3H8"],["butane","C4H10"],["ethene","C2H4"],["propene","C3H6"],["1-butene","C4H8"],["2-butene","C4H8"],["ethyne","C2H2"],["2-pentyne","C5H8"],["methanol","CH4O"],["1-propanol","C3H8O"],["2-propanol","C3H8O"],["chloromethane","CH3Cl"],["2-bromobutane","C4H9Br"],["an isomer of butane (C4H10) that is not butane","C4H10",(nm)=>nm!=="butane"],["an isomer of C5H12 with a branch","C5H12",(nm)=>nm!=="pentane"]];
@@ -19205,7 +19205,7 @@ A.figBoxes=()=>{run();addBoxes();}; window.addEventListener("load",()=>{ A.figBo
 const F='font-family="InterSupSub,Inter,Arial,sans-serif"';
 const C={blue:"#2E75D6",red:"#E00000",green:"#00B050",purple:"#7030A0",orange:"#F28C28",teal:"#40BAD2",tealD:"#1f8fa8",yellow:"#FFD200",gray:"#8a949a",ink:"#1b2328",
   metal:"#f6c3cc",non:"#bfe3f5",mtd:"#d9ec9f"};
-const ATC={H:"#0070C0",O:"#FF0000",C:"#00B050",N:"#7030A0",S:"#FAEE03",Cl:"#05DB04",F:"#CCFF00",Na:"#FF7800",K:"#0ED6D6",Pb:"#535353",I:"#AC00A0",Al:"#64727B",Mg:"#AFB3A4"};
+const ATC={H:"#0070C0",O:"#E00000",C:"#00B050",N:"#7030A0",S:"#FAEE03",Cl:"#05DB04",F:"#CCFF00",Na:"#FF7800",K:"#0ED6D6",Pb:"#535353",I:"#AC00A0",Al:"#64727B",Mg:"#AFB3A4"};
 const DARK=new Set(["H","O","C","N","I","Pb"]);
 const svg=(W,H,body,alt)=>`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="${alt.replace(/"/g,"&quot;")}" ${F}><rect width="${W}" height="${H}" fill="#fff"/>${body}</svg>`;
 const T=(x,y,s,o={})=>{ const m=window.AS&&AS.U7&&AS.U7.isMath&&AS.U7.isMath(s); return `<text x="${x}" y="${y}" font-size="${(o.s||14)*(m?1.12:1)}" font-weight="${m?400:(o.w||500)}" fill="${o.c||C.ink}" text-anchor="${o.a||"middle"}"${m?' style="font-family:var(--f-math);font-style:italic"':o.it?' font-style="italic"':""}>${s}</text>`; };
@@ -20945,7 +20945,7 @@ Q2.figStrategy=function(){ const W=780,H=300, box=(x,y,w,h,fill,stroke,lines,fs=
 /* ===== common84 (Dec 9): Unit 13 animations — molecule-level proton transfer and dissociation, strong vs weak games. AC = A.U13 ===== */
 (function(){ const A=window.AS, T=A&&A.U7, Z=A&&A.U9, AC=A&&A.U13, AB=A&&A.U11; if(!T||!Z||!AC) return;
 const INK="#1b2328";
-const EL={O:["#FF0000","#fff",19],H:["#0070C0","#fff",12],Cl:["#05DB04","#fff",22],N:["#7030A0","#fff",18],F:["#9EE6E6",INK,17],Na:["#A98BDB",INK,17],C:["#00B050","#fff",17],B:["#00C78F","#1b2328",16]};
+const EL={O:["#E00000","#fff",19],H:["#0070C0","#fff",12],Cl:["#05DB04","#fff",22],N:["#7030A0","#fff",18],F:["#9EE6E6",INK,17],Na:["#A98BDB",INK,17],C:["#00B050","#fff",17],B:["#00C78F","#1b2328",16]};
 const ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
 /* reaction script: atoms {id:[el, [[x,y] per stage]]}, bonds per stage ["a-b", ...], lone pairs per stage [[atom, angleDeg]], labels per stage [[text,x,y,color]], text per stage */
 const RX={
@@ -22875,7 +22875,7 @@ K.EnergyDist=function(host){ let Tc=25, cat=false, cmp=true;
   Z.MolarityLab=function(host){ old(host); const row=host.querySelector(".g8-row"), read=host.querySelector('[data-r="read"]'); if(!row||!read) return;
     const z=document.createElement("div"); z.className="z9-mz"; row.after(z);
     const paint=()=>{ const bs=read.querySelectorAll("b"); const M=parseFloat((bs[2]&&bs[2].textContent)||"0"); const nm=(host.querySelector('[data-k][aria-pressed="true"]')||{}).textContent||"";
-      const mol=/glucose/i.test(nm), cu=/copper/i.test(nm); const c1=cu?"#1d6fc9":mol?"#f2c200":"#8e44ad", c2=cu?"#f2c200":"#2ea44f";
+      const mol=/glucose/i.test(nm), cu=/copper/i.test(nm); const c1=cu?"#1d6fc9":mol?"#f2c200":"#FF7800", c2=cu?"#f2c200":"#05DB04";
       const nd=Math.min(90,Math.round(M*100)); let a=`<circle cx="110" cy="100" r="82" fill="#f4f9fd" stroke="${INK}" stroke-width="2"/>`; const r=rng(5);
       for(let i=0;i<nd;i++){ const t=r()*6.283, q=Math.sqrt(r())*74; a+=`<circle cx="${(110+q*Math.cos(t)).toFixed(1)}" cy="${(100+q*Math.sin(t)).toFixed(1)}" r="3.4" fill="${c1}" stroke="#fff" stroke-width="1"/>`; }
       a+=T.t(110,206,`zoom: 1 mL drop, ${nd} dots`,{fs:12})+T.t(110,222,"each dot = 0.01 mmol",{fs:11,c:"#5f6b72",w:600,math:false});
@@ -22885,7 +22885,7 @@ K.EnergyDist=function(host){ let Tc=25, cat=false, cmp=true;
           if(mol) b+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><polygon points="-10,-6 0,-12 10,-6 10,6 0,12 -10,6" fill="${c1}" stroke="${INK}" stroke-width="1"/></g>`;
           else { b+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="${c1}" stroke="${INK}"/>`; const x2=x+(r2()>.5?20:-20), y2=y+(r2()-.5)*20; pts.push([x2,y2]); b+=`<circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="8.5" fill="${c2}" stroke="${INK}"/>`; } break; } }
       for(let w=0;w<32;w++){ const t=r2()*6.283, q=Math.sqrt(r2())*80, x=110+q*Math.cos(t), y=100+q*Math.sin(t); if(!free(x,y,12)) continue; pts.push([x,y]); b+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(r2()*360).toFixed(0)})"><circle r="4.2" fill="#E00000" stroke="${INK}" stroke-width=".6"/><circle cx="4.2" cy="-2.7" r="2.3" fill="#fff" stroke="${INK}" stroke-width=".5"/><circle cx="-4.2" cy="-2.7" r="2.3" fill="#fff" stroke="${INK}" stroke-width=".5"/></g>`; }
-      b+=`</g>`+T.t(110,206,"zoom: particle level",{fs:12})+T.t(110,222,mol?"glucose molecules in water":cu?"Cu²⁺ (blue), SO₄²⁻ (yellow)":"Na⁺ (purple), Cl⁻ (green)",{fs:11,c:"#5f6b72",w:600,math:false});
+      b+=`</g>`+T.t(110,206,"zoom: particle level",{fs:12})+T.t(110,222,mol?"glucose molecules in water":cu?"Cu²⁺ (blue), SO₄²⁻ (yellow)":"Na⁺ (orange), Cl⁻ (green)",{fs:11,c:"#5f6b72",w:600,math:false});
       z.innerHTML=`<div class="z9-mz-v">${T.svg(220,232,a,"Zoomed in to a 1 mL drop; each dot stands for 0.01 millimoles of solute")}</div><div class="z9-mz-v">${T.svg(220,232,b,"Particle view of the solution: solute particles spread among water molecules (not to scale)")}</div>`; };
     new MutationObserver(paint).observe(read,{childList:true,subtree:true,characterData:true}); paint(); };
   Z.MolarityLab._z=1; })();
@@ -27692,7 +27692,7 @@ const VAL={C:4,N:3,O:2,H:1,F:1,Cl:1,Br:1,I:1};
 const HALO={F:"fluoro",Cl:"chloro",Br:"bromo",I:"iodo"};
 O.PRE=["","meth","eth","prop","but","pent","hex","hept","oct","non","dec"];
 O.MULT=["","","di","tri","tetra","penta","hexa"];
-O.COL={C:"#00B050",H:"#0070C0",O:"#FF0000",N:"#7030A0",Cl:"#05DB04",F:"#CCFF00",Br:"#7B3F00",I:"#AC00A0"};
+O.COL={C:"#00B050",H:"#0070C0",O:"#E00000",N:"#7030A0",Cl:"#05DB04",F:"#CCFF00",Br:"#7B3F00",I:"#AC00A0"};
 
 /* ---------- parse ---------- */
 O.parse=function(smi){ const atoms=[], bonds=[]; let i=0, prev=-1, bo=1; const stack=[], ring={};
@@ -29772,7 +29772,7 @@ S.labDur=su=>su==="sugar"?10.5:10;
    PEBuild (drag the products line to build a simplified PE diagram), Wells (bond energy vs potential energy). */
 (function(){ const A=window.AS; if(!A) return;
 const BM=A.BM={}; const INK="#1b2328", GRAY="#5f6b72", B="#005ea3", R="#c40000", TEAL="#1F8FA8";
-const EC={H:"#0070C0",Cl:"#05DB04",N:"#7030A0",O:"#FF0000",C:"#00B050",F:"#CCFF00"};
+const EC={H:"#0070C0",Cl:"#05DB04",N:"#7030A0",O:"#E00000",C:"#00B050",F:"#CCFF00"};
 const RAD={H:13,C:17,N:17,O:17,F:16,Cl:19};
 const SUB=s=>s.replace(/(\d)/g,d=>"₀₁₂₃₄₅₆₇₈₉"[d]);
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
@@ -30573,7 +30573,7 @@ const plain=h=>String(h).replace(/<sup>(.*?)<\/sup>/g,(m,q)=>[...q].map(c=>SUPS[
 /* ---------- the compounds: [cation, number, anion, number] ---------- */
 const ion=(h,ch,c,tc)=>({h,t:plain(h),ch,c,tc:tc||INK});
 const I={Ag:ion("Ag<sup>+</sup>",1,"#A4B4BD"),Pb:ion("Pb<sup>2+</sup>",2,"#535353","#fff"),Ca:ion("Ca<sup>2+</sup>",2,"#CECECE"),Ba:ion("Ba<sup>2+</sup>",2,"#4D23FE"),Sr:ion("Sr<sup>2+</sup>",2,"#d9c7a3"),Mg:ion("Mg<sup>2+</sup>",2,"#AFB3A4"),Ni:ion("Ni<sup>2+</sup>",2,"#AAB7A0"),Fe:ion("Fe<sup>3+</sup>",3,"#30271F"),
- Cl:ion("Cl<sup>−</sup>",-1,"#05DB04"),Br:ion("Br<sup>−</sup>",-1,"#7B3F00","#fff"),I:ion("I<sup>−</sup>",-1,"#AC00A0","#fff"),F:ion("F<sup>−</sup>",-1,"#CCFF00"),OH:ion("OH<sup>−</sup>",-1,"#FF0000"),SO4:ion("SO<sub>4</sub><sup>2−</sup>",-2,"#FAEE03"),CO3:ion("CO<sub>3</sub><sup>2−</sup>",-2,"#00B050"),PO4:ion("PO<sub>4</sub><sup>3−</sup>",-3,"#C70C00"),CrO4:ion("CrO<sub>4</sub><sup>2−</sup>",-2,"#ffe27a")};
+ Cl:ion("Cl<sup>−</sup>",-1,"#05DB04"),Br:ion("Br<sup>−</sup>",-1,"#7B3F00","#fff"),I:ion("I<sup>−</sup>",-1,"#AC00A0","#fff"),F:ion("F<sup>−</sup>",-1,"#CCFF00"),OH:ion("OH<sup>−</sup>",-1,"#E00000"),SO4:ion("SO<sub>4</sub><sup>2−</sup>",-2,"#FAEE03"),CO3:ion("CO<sub>3</sub><sup>2−</sup>",-2,"#00B050"),PO4:ion("PO<sub>4</sub><sup>3−</sup>",-3,"#8E2323"),CrO4:ion("CrO<sub>4</sub><sup>2−</sup>",-2,"#ffe27a")};
 X.I=I;
 const C=(f,name,c,nc,a,na,K,M)=>({f,t:plain(f),name,c:I[c],nc,a:I[a],na,K,M,ck:c,ak:a});
 const D=X.D={
@@ -33142,7 +33142,7 @@ const old=A.U3&&A.U3.addSources; if(old) A.U3.addSources=slug=>{ const L={"k-ana
 "use strict";
 const A=window.AS; if(!A||!A.U7) return;
 const T=A.U7, K=A.SIMK={};
-Object.assign(K,{INK:"#1b2328",GRAY:"#5f6b72",RED:"#E00000",BLUE:"#0070C0",TEAL:"#1f8fa8",EL:{H:"#0070C0",O:"#FF0000",C:"#00B050",N:"#7030A0",S:"#FAEE03",P:"#C70C00",F:"#CCFF00",Cl:"#05DB04",Br:"#7B3F00",I:"#AC00A0",He:"#6BD3FE",Ne:"#E1043B",Ar:"#0477C4",Li:"#FF007A",Na:"#FF7800",K:"#0ED6D6",Mg:"#AFB3A4",Ca:"#CECECE",Ba:"#4D23FE",Al:"#64727B",Si:"#828282",B:"#00C78F",Fe:"#30271F",Cu:"#D35828",Zn:"#8B7F76",Ag:"#A4B4BD",Au:"#DEB13C",Pb:"#535353"}});
+Object.assign(K,{INK:"#1b2328",GRAY:"#5f6b72",RED:"#E00000",BLUE:"#0070C0",TEAL:"#1f8fa8",EL:{H:"#0070C0",O:"#E00000",C:"#00B050",N:"#7030A0",S:"#FAEE03",P:"#8E2323",F:"#CCFF00",Cl:"#05DB04",Br:"#7B3F00",I:"#AC00A0",He:"#6BD3FE",Ne:"#E1043B",Ar:"#FF00EC",Li:"#FF007A",Na:"#FF7800",K:"#0ED6D6",Mg:"#AFB3A4",Ca:"#CECECE",Ba:"#4D23FE",Al:"#64727B",Si:"#828282",B:"#00C78F",Fe:"#30271F",Cu:"#D35828",Zn:"#8B7F76",Ag:"#A4B4BD",Au:"#DEB13C",Pb:"#535353"}});
 const {INK,EL}=K; const clamp=K.clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), f1=K.f1=v=>(+v).toFixed(1);
 K.n0=v=>String(Math.round(v)).replace(/^-0$/,"0").replace(/^-/,"−");
 K.tx=(x,y,t,o={})=>T.t(x,y,t,Object.assign({fs:14.5,w:700,c:INK},o));
@@ -34101,7 +34101,7 @@ F.left=(t,cap,tl)=>cap?(tl<0?0:sm(tl/5)):sm((t-T1-2.5)/12);
 F.mass=(t,cap,tl)=>F.M0-F.CO2*F.left(t,cap,tl);
 /* 14 atoms of one set of reactants: HC2H3O2 + NaHCO3 -> NaC2H3O2 + H2O + CO2 */
 F.ATOMS=["C","H","H","H","C","O","O","H","C","O","O","O","H","Na"];
-const COL={C:"#00B050",H:"#0070C0",O:"#FF0000",Na:"#FF7800"}, RAD={C:16,O:16,H:11.5,Na:19};
+const COL={C:"#00B050",H:"#0070C0",O:"#E00000",Na:"#FF7800"}, RAD={C:16,O:16,H:11.5,Na:19};
 const P0=[[96,338],[92,305],[64,350],[104,371],[134,326],[142,290],[168,346],[198,339],[296,334],[296,298],[328,355],[262,350],[254,380],[338,394]];
 const P1=P0.map(p=>p.slice()); P1[7]=[232,340];
 const P2=P1.map((p,i)=>i<7?[p[0]-10,p[1]]:p.slice()); P2[8]=[314,292]; P2[9]=[297,262]; P2[10]=[331,322]; P2[11]=[246,360]; P2[7]=[221,342]; P2[12]=[241,391]; P2[13]=[345,380];
@@ -34294,7 +34294,7 @@ const G=A.U8, T=A.U7, EQ=A.LABEQ, B=A.U4, INK="#1b2328", GRAY="#5f6b72", ORANGE=
 const f1=v=>(+v).toFixed(1), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), D=A.STD={old:{LawSim:G.LawSim,cyl:G.cyl,gauge:G.gauge,lawInv:G.lawInv}};
 
 /* ---- 1. colors ---- */
-D.EL={"H":"#0070C0","O":"#FF0000","C":"#00B050","N":"#7030A0","S":"#FAEE03","P":"#C70C00","F":"#CCFF00","Cl":"#05DB04","Br":"#7B3F00","I":"#AC00A0","He":"#6BD3FE","Ne":"#E1043B","Ar":"#0477C4","Li":"#FF007A","Na":"#FF7800","K":"#0ED6D6","Mg":"#AFB3A4","Ca":"#CECECE","Ba":"#4D23FE","Al":"#64727B","Si":"#828282","B":"#00C78F","Fe":"#30271F","Cu":"#D35828","Zn":"#8B7F76","Ag":"#A4B4BD","Au":"#DEB13C","Pb":"#535353"};
+D.EL={"H":"#0070C0","O":"#E00000","C":"#00B050","N":"#7030A0","S":"#FAEE03","P":"#8E2323","F":"#CCFF00","Cl":"#05DB04","Br":"#7B3F00","I":"#AC00A0","He":"#6BD3FE","Ne":"#E1043B","Ar":"#FF00EC","Li":"#FF007A","Na":"#FF7800","K":"#0ED6D6","Mg":"#AFB3A4","Ca":"#CECECE","Ba":"#4D23FE","Al":"#64727B","Si":"#828282","B":"#00C78F","Fe":"#30271F","Cu":"#D35828","Zn":"#8B7F76","Ag":"#A4B4BD","Au":"#DEB13C","Pb":"#535353"};
 [B&&B.ATC,A.ACOL,A.U1&&A.U1.COL].forEach(o=>{ if(o) Object.assign(o,D.EL); });
 
 /* the symbol inside an atom (Forrest, Dec 25: the same letter color in every atom): white with a thin dark outline.
@@ -34399,8 +34399,8 @@ A.ANY={ runs(els){ const out=[], byP=new Map(); els.forEach(e=>{ const p=e.paren
 const A=window.AS; if(!A||A.__atl) return; A.__atl=1;
 /* Dec 26: Forrest's element colors (Style Guide/element-colors.json). An atom circle drawn with an OLD color of the element
    it is labeled with takes the new color; any other fill (charge shading, gradients, generic A/B particles) is left alone. */
-const ELNEW={"H":"#0070C0","O":"#FF0000","C":"#00B050","N":"#7030A0","S":"#FAEE03","P":"#C70C00","F":"#CCFF00","Cl":"#05DB04","Br":"#7B3F00","I":"#AC00A0","He":"#6BD3FE","Ne":"#E1043B","Ar":"#0477C4","Li":"#FF007A","Na":"#FF7800","K":"#0ED6D6","Mg":"#AFB3A4","Ca":"#CECECE","Ba":"#4D23FE","Al":"#64727B","Si":"#828282","B":"#00C78F","Fe":"#30271F","Cu":"#D35828","Zn":"#8B7F76","Ag":"#A4B4BD","Au":"#DEB13C","Pb":"#535353"}, ELOLD={}; "Ag:D9DDE0;Al:C9C9C9,C9CED2;Au:D4AF37;B:E599F7,F4B183;Ba:BFD8A8;C:222222,333,333333,3A3A3A,444444,555555;Ca:C2255C;Cl:00B050,F28C28;Cu:C87533;F:19D3E6;Fe:6F7A80;H:2E75D6,74C0FC,C9D0D4,EEEEEE,F2F2F2,FFF,FFFFFF;He:FFD43B;I:4B2A7A,5B2A86,6B3FA0;K:B7B7B7;Li:CCCCCC,FF8787;Mg:B9C0C6,C9C9C9;N:2E75D6;Na:A98BDB;O:E00000;P:FF9EC4;Pb:6B7077,6D7B85,6E7A84;S:FFD200;Si:C8A27A;Zn:9FA9B0".split(";").forEach(e=>{ const [k,v]=e.split(":"); ELOLD[k]=v.split(",").map(x=>"#"+x); });
- "Na:8E44AD,C9B3DD;Ca:9AA3A8,8E44AD,E6E6E6;Pb:59636A;F:9EE6E6,9ACD32;Li:C9A7E8;Fe:B5651D,C98A5B,8A929A;Al:B0B8C0,C9CDD1;Br:A5482A;Ne:FF6F61,C9A227;Ar:A6A6A6,F28C28;Mg:9FA8B0;Cu:D2843B,138D90;Zn:A9B4BE;Ag:D9D9D9,B7BEC3;Au:F2C230;He:A98BDB,FFE0B3;Kr:7A7A7A".split(";").forEach(e=>{ const [k,v]=e.split(":"); ELOLD[k]=(ELOLD[k]||[]).concat(v.split(",").map(x=>"#"+x)); });
+const ELNEW={"H":"#0070C0","O":"#E00000","C":"#00B050","N":"#7030A0","S":"#FAEE03","P":"#8E2323","F":"#CCFF00","Cl":"#05DB04","Br":"#7B3F00","I":"#AC00A0","He":"#6BD3FE","Ne":"#E1043B","Ar":"#FF00EC","Li":"#FF007A","Na":"#FF7800","K":"#0ED6D6","Mg":"#AFB3A4","Ca":"#CECECE","Ba":"#4D23FE","Al":"#64727B","Si":"#828282","B":"#00C78F","Fe":"#30271F","Cu":"#D35828","Zn":"#8B7F76","Ag":"#A4B4BD","Au":"#DEB13C","Pb":"#535353"}, ELOLD={}; "Ag:D9DDE0;Al:C9C9C9,C9CED2;Au:D4AF37;B:E599F7,F4B183;Ba:BFD8A8;C:222222,333,333333,3A3A3A,444444,555555;Ca:C2255C;Cl:00B050,F28C28;Cu:C87533;F:19D3E6;Fe:6F7A80;H:2E75D6,74C0FC,C9D0D4,EEEEEE,F2F2F2,FFF,FFFFFF;He:FFD43B;I:4B2A7A,5B2A86,6B3FA0;K:B7B7B7;Li:CCCCCC,FF8787;Mg:B9C0C6,C9C9C9;N:2E75D6;Na:A98BDB;O:E00000;P:FF9EC4;Pb:6B7077,6D7B85,6E7A84;S:FFD200;Si:C8A27A;Zn:9FA9B0".split(";").forEach(e=>{ const [k,v]=e.split(":"); ELOLD[k]=v.split(",").map(x=>"#"+x); });
+ "O:FF0000;P:C70C00,800033;Ar:0477C4;Na:8E44AD,C9B3DD;Ca:9AA3A8,8E44AD,E6E6E6;Pb:59636A;F:9EE6E6,9ACD32;Li:C9A7E8;Fe:B5651D,C98A5B,8A929A;Al:B0B8C0,C9CDD1;Br:A5482A;Ne:FF6F61,C9A227;Ar:A6A6A6,F28C28;Mg:9FA8B0;Cu:D2843B,138D90;Zn:A9B4BE;Ag:D9D9D9,B7BEC3;Au:F2C230;He:A98BDB,FFE0B3;Kr:7A7A7A".split(";").forEach(e=>{ const [k,v]=e.split(":"); ELOLD[k]=(ELOLD[k]||[]).concat(v.split(",").map(x=>"#"+x)); });
 window.AS&&(window.AS.ELCOL=ELNEW);
 function elRecolor(c,s){ const k=(s.match(/^[A-Z][a-z]?/)||[])[0]; if(!k||!ELNEW[k]||!ELOLD[k]) return; const f=(c.getAttribute("fill")||"").trim().toUpperCase(); if(ELOLD[k].indexOf(f)>=0) c.setAttribute("fill",ELNEW[k]); }
 const SYM=/^[A-Z][a-z]?(?:\d*[+\u2212\-]|[\u2070-\u209f\u207a\u207b\u00b9\u00b2\u00b3]*)?$/;
@@ -34461,6 +34461,36 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   const empty=[...g.querySelectorAll("input[type=text],input:not([type]),input[inputmode]")].filter(i=>i.offsetParent&&!i.disabled&&!i.value.trim());
   if(!empty.length) return; const before=g.innerHTML;
   setTimeout(()=>{ if(g.innerHTML!==before) return; msg.className="status g-msg warn"; msg.innerHTML="Type your answer in the box first, then press "+b.textContent.trim()+"."; empty[0].focus({preventScroll:true}); },250); },true);
+})();
+
+/* Dec 26 (Forrest: "the numerical setup questions don't use the calculation formatting. Can we make sure that is implemented on all calculation questions."):
+   every box where a student types a number or a setup becomes a math box (AS.FMT.mathBox: fractions stack as they type), not only boxes marked data-fmt-live.
+   Left as plain boxes: symbols, names, formulas, electron configurations and shell notation, guesses, search, very narrow boxes,
+   and written-answer boxes unless their question asks for a calculation or a setup. Opt out with data-nofmt or data-nomath. */
+(function(){
+const A=window.AS; if(!A||A.__mall) return; A.__mall=1;
+const SKIP=/symbol|\bsym\b|name|formula|notation|config|shell|guess|search|e\.g\.,?\s*\[|variable|what will you|\bfind\b|1s2|2-8|mass number|atomic number|charge|letter|word|email|password|^\s*\?\s*$/i;
+const CALC=/calculat|numerical setup|set ?up|show (that|your work|the math)|dimensional analysis|determine the (mass|volume|number|moles|concentration|temperature|pressure|ph|heat)/i;
+function q(el){ let c=el.parentElement; for(let k=0;k<5&&c;k++){ const t=c.innerText||""; if(t.length>40) return t.slice(0,600); c=c.parentElement; } return ""; }
+function ok(el){
+  if(el._cfMath||el.readOnly||el.disabled&&!el.closest("[data-step]")) return false;
+  if(el.hasAttribute("data-nofmt")||el.hasAttribute("data-nomath")||el.classList.contains("nofmt")) return false;
+  if(el.closest("header,nav,.search,.gls,.tt-kit,[contenteditable]")) return false;
+  const lab=(el.getAttribute("aria-label")||"")+" "+(el.placeholder||"")+" "+(el.title||"");
+  if(SKIP.test(lab)) return false;
+  if(el.tagName==="TEXTAREA") return CALC.test(q(el));
+  const t=(el.type||"text").toLowerCase(); if(t!=="text"&&t!=="search"&&t!=="") return false; if(t==="search") return false;
+  const w=el.offsetWidth; if(w&&w<64) return false;
+  return true;
+}
+function scan(root){ const F=A.FMT; if(!F||!F.mathBox||!root||!root.querySelectorAll) return;
+  const L=root.matches&&root.matches("input,textarea")?[root]:root.querySelectorAll("input,textarea");
+  L.forEach(el=>{ try{ if(ok(el)) F.mathBox(el); }catch(e){} }); }
+A.mathAll=scan;
+let pend=null; const later=n=>{ (pend=pend||[]).push(n); if(pend.length===1) setTimeout(()=>{ const P=pend; pend=null; P.forEach(scan); },60); };
+const go=()=>{ scan(document.body); new MutationObserver(ms=>{ for(const m of ms) for(const n of m.addedNodes) if(n.nodeType===1) later(n); }).observe(document.body,{childList:true,subtree:true});
+  document.addEventListener("focusin",e=>{ const el=e.target; if(el&&/^(INPUT|TEXTAREA)$/.test(el.tagName)&&!el._cfMath&&ok(el)) try{ A.FMT.mathBox(el); }catch(_){} },true); };
+if(document.readyState!=="loading") setTimeout(go,0); else document.addEventListener("DOMContentLoaded",go);
 })();
 
 /* ==== DEC9 END ==== */
