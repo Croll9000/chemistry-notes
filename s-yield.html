@@ -7,7 +7,7 @@
 <title>Theoretical & Percent Yield</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=25f964c02b">
+<link rel="stylesheet" href="site.css?v=75a8f14758">
 </head>
 <body>
 <main class="wrap">
@@ -90,7 +90,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=25f964c02b"></script>
+<script src="site.js?v=75a8f14758"></script>
 <script>(function(){
 
 const A=AS, S=A.U6;
@@ -98,7 +98,7 @@ A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:8
 A.$("#ty-art").innerHTML=S.yieldArt("20.0","17.0","product").replace(/<text[^>]*>% yield[^<]*<\/text>/,"");
 A.$("#py-art").innerHTML=S.yieldArt("20.0","17.0","product");
 S.LimitingGame(A.$("#py-host"),{mode:"yield"});
-S.CopperYieldLab(A.$("#cy-host"));
+A.STO.Copper(A.$("#cy-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "The maximum amount of product that can be made is the ___.", "a": "theoretical yield"}, {"s": "The amount of product that is truly produced is the ___.", "a": "actual yield"}, {"s": "The actual yield as a percent of the theoretical yield is the ___.", "a": "percent yield"}]);
 A.QSet(A.$("#qs"),[
  {type:"text",stem:"A student makes aspirin in a lab. The theoretical yield is 42.0 g, and the student collects 35.7 g of aspirin. What is the percent yield?",unit:"%",width:100,check:v=>A.lenient(v,85.0,{sf:3}),explain:"(35.7 ÷ 42.0) × 100 = 85.0%."},
