@@ -7,7 +7,7 @@
 <title>Boyle’s Law</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=01608d8753">
+<link rel="stylesheet" href="site.css?v=e4cdff64f4">
 </head>
 <body>
 <main class="wrap">
@@ -53,6 +53,7 @@
   <section class="lab" id="sim">
     <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Boyle’s Law Lab</h3></div>
     <div id="sim-host"></div>
+    <div class="labq" id="lq-sim"></div>
   </section>
 
   <div class="part" id="p2" data-short="Solving problems"><div class="pn"><small>Part</small><span>2</span></div><h2>Solving Boyle’s Law Problems</h2></div>
@@ -89,13 +90,13 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=01608d8753"></script>
+<script src="site.js?v=e4cdff64f4"></script>
 <script>(function(){
 
 const A=AS, G=A.U8, T=A.U7, S=A.U6, L=A.U0, P=A.U3, INK="#1b2328";
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${G.figLaw("boyle")}</div>`;
 A.$("#law-art").innerHTML=G.figLaw("boyle"); A.$("#gr-art").innerHTML=G.figGraph("boyle",{W:320,H:250});
-G.LawSim(A.$("#sim-host"),{law:"boyle"});G.BalloonLab(A.$("#bl-host"),{mode:"boyle"});
+A.LAWLAB.Lab(A.$("#sim-host"),{law:"boyle",questions:A.$("#lq-sim")});G.BalloonLab(A.$("#bl-host"),{mode:"boyle"});
 S.workedTabs(A.$("#ex1"),[{label:"Find V₂",...S.wk("Ex: A balloon holds 4.00 L of helium at 100. kPa. At constant temperature, the pressure is increased to 250. kPa. What is the new volume?",[["List the variables and the unknown.","P₁ = 100. kPa, V₁ = 4.00 L, P₂ = 250. kPa, V₂ = ?"],["If necessary, convert the units.","Both pressures are in kPa, so no conversion is needed."],["Write down Boyle’s Law.","P₁V₁ = P₂V₂"],["Substitute and solve.","(100. kPa)(4.00 L) = (250. kPa)(V₂) → V₂ = (100. kPa)(4.00 L)/(250. kPa) → V₂ = 1.60 L"],["Write the final answer with units.","V₂ = 1.60 L"]])},{label:"Find P₂",...S.wk("Ex: A syringe holds 60.0 mL of air at 101 kPa. At constant temperature, the plunger is pushed in until the volume is 20.0 mL. What is the new pressure of the air?",[["List the variables and the unknown.","P₁ = 101 kPa, V₁ = 60.0 mL, V₂ = 20.0 mL, P₂ = ?"],["If necessary, convert the units.","Both volumes are in mL, so no conversion is needed."],["Write down Boyle’s Law.","P₁V₁ = P₂V₂"],["Substitute and solve.","(101 kPa)(60.0 mL) = (P₂)(20.0 mL) → P₂ = (101 kPa)(60.0 mL)/(20.0 mL) → P₂ = 303 kPa"],["Write the final answer with units.","P₂ = 303 kPa"]])},{label:"Find V₂ (unit conversion)",...S.wk("Ex: A 2.75 L sample of H₂(g) at 3.00 atm is decompressed to 55.0 kPa at constant temperature. What is the new volume?",[["List the variables and the unknown.","P₁ = 3.00 atm, V₁ = 2.75 L, P₂ = 55.0 kPa, V₂ = ?"],["If necessary, convert the units.","P₁ = 3.00 atm × (101.3 kPa ÷ 1 atm) = 304 kPa"],["Write down Boyle’s Law.","P₁V₁ = P₂V₂"],["Substitute and solve.","(304 kPa)(2.75 L) = (55.0 kPa)(V₂) → V₂ = (304 kPa)(2.75 L)/(55.0 kPa) → V₂ = 15.2 L"],["Write the final answer with units.","V₂ = 15.2 L"]])}]);
 G.GasLawGame(A.$("#gl-host"),{only:"boyle"});
 A.VocabCheck(A.$("#vc-host"),[{"s": "As the pressure on a gas increases at constant temperature, its volume ___.", "a": "decreases"}, {"s": "Pressure and volume are ___ proportional.", "a": "inversely"}, {"s": "At constant temperature, doubling the pressure on a gas cuts its volume in ___.", "a": "half"}]);

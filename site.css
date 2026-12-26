@@ -3519,7 +3519,6 @@ table.nt.vac-tbl{font-size:15px;width:100%;min-width:0}table.nt.vac-tbl th{font-
 .law-wait .g8-cv,.law-wait .law-heat,.law-wait .g8-ctl{opacity:.6}.law-ct{display:block;max-width:420px}.law-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:8px}.law-bar{flex:1 1 70px;height:12px;border-radius:6px;background:#e6edf0;overflow:hidden}.law-bar i{display:block;height:100%;width:0;background:#1f8fa8}
 [data-w="lab"] .status[hidden],[data-w="lab"] .chk[hidden]{display:none}
 .law-left .g8-cv{flex:none}
-.law-hidek .g8-tbl th:last-child,.law-hidek .g8-tbl tr>td:nth-child(5){display:none}
 .br-nb select{max-width:158px;padding:7px 6px;font-size:14px}.br-nb select.ok{background:#e2f6e6;border-color:#2f9e44}.br-nb select.no{background:#fde8e8;border-color:#d64545}
 @media(max-width:560px){.br-nb select{max-width:112px;font-size:12.5px;padding:6px 2px}table.nt.vac-tbl.br-nb th{font-size:11.5px;padding:6px 2px}}
 /* the drawings inside a clickable part are redrawn many times a second, and a click is lost when its target is replaced between press and release. Only the fixed first rectangle takes the pointer */
@@ -3532,9 +3531,21 @@ table.nt.vac-tbl{font-size:15px;width:100%;min-width:0}table.nt.vac-tbl th{font-
 .br-wide{display:none}@media(max-width:640px){.br-cols,.br-cols.n3{grid-template-columns:repeat(2,1fr)}.br-cols.n3 svg:last-child{grid-column:span 2;width:50%;margin:0 auto}.br-cols.n3 svg:last-child .br-wide{display:inline}}
 .vac-gr.br-gr{margin:14px 0;flex:none}.br-gr [data-r="g"]{min-height:0}.br-tb{flex:2 1 520px;min-width:0}.br-gr svg{display:block;width:100%;height:auto}
 
-.std-a .btn.std-ok,.std-a .btn.std-ok:disabled{opacity:1;color:#0b6b36;background:#e9f7ee;border-color:#00A04A}
+.std-a .btn.std-ok,.std-a .btn.std-ok:disabled,[data-r="inv3"] .btn.std-ok:disabled{opacity:1;color:#0b6b36;background:#e9f7ee;border-color:#00A04A}
 
 .std-keep{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin:12px 16px 0;padding:8px 14px;border:1px solid #cfdde1;border-radius:10px;background:#fff;font-size:15px}
+
+/* gas labs: the burner and the ice move under the bath */
+.law-stack{gap:0}.law-heat{max-width:420px}.law-heat svg{overflow:visible}.law-mv{transition:transform .35s ease;touch-action:none;cursor:grab}.law-mv.law-drag{transition:none;cursor:grabbing}
+.g8-tbl .law-next td{height:30px}
+/* room between an answer box and its unit, bracket, fraction bar or button, also when the box is highlighted */
+.g8-inv-in{gap:10px}.g8-inv-in .mth{white-space:nowrap}.g8-inv-in .cx-frac>span{align-items:center;gap:12px;padding:10px 12px}.g8-inv-in input.inp:focus-visible{outline-width:2.5px;outline-offset:1px}.g8-inv-in .g8-slot{margin:4px 6px}.g8-inv-in .g8-slot .tx-chip{margin:3px 6px}
+@media(max-width:560px){.g8-inv-in{gap:8px 7px}.g8-inv-in .cx-frac>span{gap:8px;padding:8px 2px}[data-r="inv3"] .g8-inv-in .inp[data-v="P"],[data-r="inv3"] .g8-inv-in .inp[data-v="V"]{width:66px!important;padding-left:6px;padding-right:6px}.g8-slot{min-width:96px}}
+/* written answers: sample answer and key points to tick */
+.self-p{background:var(--row,#e7f6f9);border-radius:9px;padding:11px 14px;margin-top:4px;font-size:15.5px;color:var(--ink)}.self-p[hidden]{display:none!important}.self-p p{margin:3px 0 0}.self-p ul{margin:4px 0 0;padding-left:20px}
+.self-p fieldset{border:0;border-top:1px solid var(--line,#cfdde1);margin:10px 0 0;padding:9px 0 0;min-width:0}.self-p legend{float:left;width:100%;padding:0;margin:0 0 4px;font-weight:700}.self-p fieldset label{clear:both;display:flex!important;flex-direction:row!important;gap:10px;align-items:flex-start;padding:5px 0;font-weight:400;cursor:pointer}.self-p input{flex:none;width:19px;height:19px;margin:2px 0 0;accent-color:#0E5F72}.self-p .self-m{margin-top:4px;color:var(--body);font-size:14.5px}
+.law-steps p{margin:2px 0 6px}.law-steps ol{margin:0 0 10px;padding-left:24px}.law-steps li{padding:5px 0;line-height:1.9}.law-steps select{width:auto;max-width:100%;padding:5px 8px;margin:0 3px;font:inherit}.law-steps+[data-w="ex"]{margin-top:12px}
+.law-steps select:disabled{opacity:1;color:#0b6b36;-webkit-text-fill-color:#0b6b36;background:#e9f7ee;border-color:#00A04A;font-weight:600}
 
 /* Dec 25 (Forrest): KE solid red, PE solid blue, heat gold (AS.EN). Particles on a Spring had PE red and KE blue. */
 .t7-meter.two>div:nth-child(2) .t7-bar i{background:#E00000}

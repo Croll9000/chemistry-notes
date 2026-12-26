@@ -1836,8 +1836,8 @@ const U = A.U1 = {};
 /* ---------------- colors in the style of the notes ---------------- */
 U.COL = {A:"#2E75D6",B:"#E00000",C:"#00B050",D:"#FFD200",
   /* one color per element, used on every page: H blue, O red, C green (as in the notes), N purple, S yellow, Cl orange */
-  H:"#2E75D6",O:"#E00000",Cg:"#00B050",N:"#7030A0",S:"#FFD200",P:"#FF9EC4",Cl:"#F28C28",F:"#19D3E6",Br:"#7B3F00",I:"#4B2A7A",
-  He:"#FFE0B3",Ne:"#FF6F61",Ar:"#A6A6A6",Kr:"#7A7A7A",Na:"#A98BDB",Mg:"#9FA8B0",Fe:"#8A929A",Cu:"#D2843B",Al:"#C9CDD1",Zn:"#A9B4BE",Ag:"#D9D9D9",Au:"#F2C230",Si:"#C8A27A",Ca:"#E6E6E6",K:"#B7B7B7",Li:"#CCCCCC",Hg:"#B8C4CC"};
+  H:"#0070C0",O:"#FF0000",Cg:"#00B050",N:"#7030A0",S:"#FAEE03",P:"#C70C00",Cl:"#05DB04",F:"#CCFF00",Br:"#7B3F00",I:"#AC00A0",
+  He:"#6BD3FE",Ne:"#E1043B",Ar:"#0477C4",Kr:"#7A7A7A",Na:"#FF7800",Mg:"#AFB3A4",Fe:"#30271F",Cu:"#D35828",Al:"#64727B",Zn:"#8B7F76",Ag:"#A4B4BD",Au:"#DEB13C",Si:"#828282",Ca:"#CECECE",K:"#0ED6D6",Li:"#FF007A",Hg:"#B8C4CC"};
 U.colOf = s => s==="C"? U.COL.Cg : (U.COL[s] || "#9aa7ad");
 const DARKTXT = new Set(["S","D","Fe","He","Ag","Al","Au","P","Na","Zn","Mg","F","Si","Ca","Li","Hg","K"]);
 
@@ -3952,12 +3952,12 @@ B.IonicDrawer=function(host,o={}){
 };
 
 /* ---------- ions drawn as in the notes' lattice slides: Na⁺ blue, Cl⁻ red (larger), symbol inside ---------- */
-const IONCOL={Na:"#A98BDB",Cl:"#F28C28"};
+const IONCOL={Na:"#FF7800",Cl:"#05DB04"};
 B.ion=(x,y,pos,o={})=>{ const r=o.r||(pos?15:21), lab=o.lab||(pos?"Na⁺":"Cl⁻"), sy=(/^([A-Z][a-z]?)[⁺⁻²³+\-−]/.exec(lab)||[])[1], ec=!o.fill&&IONCOL[sy]; if(ec&&!o.tc) o=Object.assign({},o,{tc:"#1b2328"}); return `<g><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${o.fill||ec||(pos?"#2E75D6":"#E00000")}" stroke="#000" stroke-width="1.6"/>${o.text===false?"":`<text x="${x.toFixed(1)}" y="${(y+r*.33).toFixed(1)}" text-anchor="middle" font-size="${(r*.78).toFixed(1)}" font-weight="800" fill="${o.tc||"#fff"}" font-family="Inter,Arial">${lab}</text>`}</g>`; };
 /* one battery drawing for every circuit on the site: a cell with − (left) and + (right, copper cap) */
 B.battery=(cx,cy,o={})=>{ const w=o.w||64, h=o.h||26, x=cx-w/2, y=cy-h/2; return `<g><rect x="${x}" y="${y}" width="${w-8}" height="${h}" rx="5" fill="#2c3438" stroke="#111" stroke-width="1.5"/><rect x="${x+w-10}" y="${y+3}" width="10" height="${h-6}" rx="2" fill="#c8743f" stroke="#6b3618" stroke-width="1.2"/><text x="${x+12}" y="${cy+5.5}" text-anchor="middle" font-family="Inter,Arial" font-size="16" font-weight="900" fill="#fff">−</text><text x="${x+w-22}" y="${cy+5.5}" text-anchor="middle" font-family="Inter,Arial" font-size="16" font-weight="900" fill="#fff">+</text>${o.label===false?"":`<text x="${cx}" y="${y+h+14}" text-anchor="middle" font-family="Inter,Arial" font-size="11" fill="#5f6b72">${o.label||"battery"}</text>`}</g>`; };
 /* potassium iodide for the dissolving animations: ion colors that do not match water's red O and blue H */
-B.kion=(x,y,pos,r)=>B.ion(x,y,pos,pos?{r,lab:"K⁺",fill:"#F2A93B",tc:"#1b2328"}:{r,lab:"I⁻",fill:"#6a3d9a",tc:"#fff"});
+B.kion=(x,y,pos,r)=>B.ion(x,y,pos,pos?{r,lab:"K⁺",fill:"#0ED6D6",tc:"#1b2328"}:{r,lab:"I⁻",fill:"#AC00A0",tc:"#fff"});
 /* a 3-D NaCl lattice: an n×n×n cube of alternating ions joined by lattice lines (oblique view, drawn back to front) */
 B.latticeSVG=(o={})=>{ const n=o.n||3, d=o.d||56, k2=.5, W=(n-1)*d*(1+k2)+60, H=(n-1)*d*(1+k2)+60, X0=30, Y0=30+(n-1)*d*k2;
   const P=(i,j,k)=>[X0+j*d+k*d*k2, Y0+i*d-k*d*k2];
@@ -4291,7 +4291,7 @@ B.HeatIt=function(host){
     let s=`<rect width="300" height="260" fill="${m==="solid"?"#fff":m==="liquid"?"#f6f0ff":"#fbf9ff"}" stroke="#1b2328"/>`;
     mol.forEach(p=>{ if(m==="solid"){ p.x=p.hx+Math.sin(tt*9+p.hx)*1.5; p.y=p.hy+Math.cos(tt*8+p.hy)*1.5; }
       else { const sp=m==="liquid"?.45:1.6; p.x+=p.vx*sp; p.y+=p.vy*sp; p.a+=p.va*sp; const lo=m==="liquid"?110:20; if(p.x<20||p.x>280) p.vx*=-1; if(p.y<lo||p.y>240) p.vy*=-1; p.x=Math.max(20,Math.min(280,p.x)); p.y=Math.max(lo,Math.min(240,p.y)); }
-      const dx=Math.cos(p.a)*11, dy=Math.sin(p.a)*11; s+=`<line x1="${p.x-dx}" y1="${p.y-dy}" x2="${p.x+dx}" y2="${p.y+dy}" stroke="#7030A0" stroke-width="4"/><circle cx="${p.x-dx}" cy="${p.y-dy}" r="11" fill="#4B2A7A" stroke="#000"/><circle cx="${p.x+dx}" cy="${p.y+dy}" r="11" fill="#4B2A7A" stroke="#000"/>`; });
+      const dx=Math.cos(p.a)*11, dy=Math.sin(p.a)*11; s+=`<line x1="${p.x-dx}" y1="${p.y-dy}" x2="${p.x+dx}" y2="${p.y+dy}" stroke="#7030A0" stroke-width="4"/><circle cx="${p.x-dx}" cy="${p.y-dy}" r="11" fill="#AC00A0" stroke="#000"/><circle cx="${p.x+dx}" cy="${p.y+dy}" r="11" fill="#AC00A0" stroke="#000"/>`; });
     s+=`<text x="150" y="252" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="700">I₂: ${m}</text>`; sm.innerHTML=s;
     /* network: Si (gray) at grid points, O (red) between them */
     let q=`<rect width="300" height="260" fill="${n==="solid"?"#fff":"#fff4e6"}" stroke="#1b2328"/>`; const f=n==="liquid"?Math.min(1,.35+(T-1700)/700):0, amp=n==="solid"?Math.min(3.5,T/450):3, brk=n==="liquid";
@@ -4485,7 +4485,7 @@ B.SERIES={
 /* B.BondSeries: old version removed (p25) */
 
 /* ================= Intermolecular forces ================= */
-B.ATC={O:"#E00000",N:"#2E75D6",Cl:"#00B050",F:"#19D3E6",C:"#3a3a3a",H:"#c9d0d4",Br:"#7B3F00",I:"#5b2a86"};
+B.ATC={O:"#FF0000",N:"#7030A0",Cl:"#05DB04",F:"#CCFF00",C:"#00B050",H:"#0070C0",Br:"#7B3F00",I:"#AC00A0"};
 const atomG=(x,y,r,sym)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${B.ATC[sym]||"#999"}" stroke="#000" stroke-width="1"/><text x="${x}" y="${y+r*.36}" text-anchor="middle" font-family="Inter,Arial" font-size="${(r*.95).toFixed(0)}" font-weight="800" fill="${B.inkOn(sym)}">${sym}</text>`;
 /* a molecule drawn around (0,0), pointing its δ− end along +x. Returns svg and the local points of its δ+ "tail" and δ− "head" */
 /* Nov 14: bonded atoms spaced apart with a bond line (one line per shared pair); pos/neg are the δ+ tail and δ− head */
@@ -4632,7 +4632,7 @@ const sub=s=>String(s).replace(/(\d+)/g,"<sub>$1</sub>");
 const SUBS="₀₁₂₃₄₅₆₇₈₉";
 const svgNS="http://www.w3.org/2000/svg";
 /* one color per element on every page (same as the Unit 1 particle drawings): H blue, O red, C green, N purple, S yellow, Cl orange */
-B.ATC={H:"#2E75D6",O:"#E00000",C:"#00B050",N:"#7030A0",S:"#FFD200",P:"#FF9EC4",Cl:"#F28C28",F:"#19D3E6",Br:"#7B3F00",I:"#4B2A7A",Si:"#C8A27A",B:"#f4b183",Xe:"#7fd3e8",Be:"#c7d9a7",Na:"#A98BDB",K:"#B7B7B7"};
+B.ATC={H:"#0070C0",O:"#FF0000",C:"#00B050",N:"#7030A0",S:"#FAEE03",P:"#C70C00",Cl:"#05DB04",F:"#CCFF00",Br:"#7B3F00",I:"#AC00A0",Si:"#828282",B:"#00C78F",Xe:"#7fd3e8",Be:"#c7d9a7",Na:"#FF7800",K:"#0ED6D6"};
 /* one style for each intermolecular force on every page: color = type, thickness and dash = strength */
 B.IMFSTY={id:{c:"#0070C0",w:5,da:"8 4"},hb:{c:"#E00000",w:3.4,da:"6 4"},dd:{c:"#F28C28",w:2.4,da:"5 4"},ldf:{c:"#5f6b72",w:1.4,da:"2 4"}};
 B.imfLine=(x1,y1,x2,y2,t,o={})=>{ const S=B.IMFSTY[t]; return `<line x1="${(+x1).toFixed(1)}" y1="${(+y1).toFixed(1)}" x2="${(+x2).toFixed(1)}" y2="${(+y2).toFixed(1)}" stroke="${S.c}" stroke-width="${S.w*(o.k||1)}" stroke-dasharray="${S.da}" stroke-linecap="round"${o.op!==undefined?` opacity="${o.op}"`:""}/>`; };
@@ -5633,7 +5633,7 @@ B.Bench=function(host){
     if(heating&&F().melt!==true){ const u=Math.min(1,(now-anim.t0)/1500); s+=`<defs><radialGradient id="bglow"><stop offset="0" stop-color="#ff7b39" stop-opacity=".55"/><stop offset="1" stop-color="#ff7b39" stop-opacity="0"/></radialGradient></defs><ellipse cx="${SX}" cy="${SY-8}" rx="80" ry="46" fill="url(#bglow)" opacity="${(u*.9).toFixed(2)}"/>`; }
     if(heating) for(let w=0;w<3;w++){ const ph=now/220+w*2; s+=`<path d="M${SX-30+w*30} ${SY-40}q6 -10 0 -20t0 -20" fill="none" stroke="#f28c28" stroke-width="1.6" opacity="${(.25+.2*Math.sin(ph)).toFixed(2)}" transform="translate(${(Math.sin(ph)*3).toFixed(1)} ${(-((now/30+w*20)%20)).toFixed(1)})"/>`; }
     /* dissolving: particles spread through the water */
-    if(st.aq&&F().dis){ const age=Math.min(1,(now-(st.aqT||0))/1200), IC={nacl:["Na","Cl"],kcl:["K","Cl"]}[k]||["Na","Cl"]; for(let q=0;q<26;q++){ const fr=v=>v-Math.floor(v), r1=fr(Math.sin(q*12.9898+1)*43758.5), r2=fr(Math.sin(q*78.233+3)*24634.6), px=SX-52+104*fr(r1+now/9000*(q%2?1:-1)), py=SY-42+54*fr(r2+Math.sin(now/700+q)*.03); const x=SX+(px-SX)*age, y=SY+4+(py-SY-4)*age; s+=T==="ionic"?`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="${({Na:"#A98BDB",K:"#B7B7B7",Cl:"#F28C28"})[IC[q%2?0:1]]||(q%2?"#2E75D6":"#E00000")}" stroke="#000" stroke-width=".6"/>`:`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="#fff" stroke="#7a8fa0" stroke-width=".8"/>`; } }
+    if(st.aq&&F().dis){ const age=Math.min(1,(now-(st.aqT||0))/1200), IC={nacl:["Na","Cl"],kcl:["K","Cl"]}[k]||["Na","Cl"]; for(let q=0;q<26;q++){ const fr=v=>v-Math.floor(v), r1=fr(Math.sin(q*12.9898+1)*43758.5), r2=fr(Math.sin(q*78.233+3)*24634.6), px=SX-52+104*fr(r1+now/9000*(q%2?1:-1)), py=SY-42+54*fr(r2+Math.sin(now/700+q)*.03); const x=SX+(px-SX)*age, y=SY+4+(py-SY-4)*age; s+=T==="ionic"?`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="${({Na:"#FF7800",K:"#0ED6D6",Cl:"#05DB04"})[IC[q%2?0:1]]||(q%2?"#2E75D6":"#E00000")}" stroke="#000" stroke-width=".6"/>`:`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="#fff" stroke="#7a8fa0" stroke-width=".8"/>`; } }
     if(F().melt==="burn"&&rec[k]&&rec[k].heat&&rec[k].heat.startsWith("burns")&&!st.aq) s+=`<circle cx="${SX}" cy="${SY-10}" r="${30+Math.sin(now/50)*4}" fill="#fff" opacity=".9"/><circle cx="${SX}" cy="${SY-10}" r="50" fill="#fffbe0" opacity=".5"/>`;
     /* hammer swing */
     if(anim&&anim.t==="hammer"&&now-anim.t0<1100){ /* raised overhead (0–250 ms), strikes the top of the sample (250–420 ms), lifts back up (420–1100 ms) */
@@ -6368,7 +6368,7 @@ const A=window.AS, B=A.U4, R=A.U5={};
 const sub=s=>String(s).replace(/(\d+)/g,"<sub>$1</sub>");
 R.sub=sub;
 /* ---------- colors: one color per element, the same as Units 1 and 4 ---------- */
-const EXTRA={Ba:"#BFD8A8",Pb:"#6E7A84",Sr:"#D8C9A8",Ni:"#AAB7A0",Sn:"#BFC5CB",Cr:"#9DB4C0",Mn:"#B5A0A8",Co:"#7F95C2",Hg:"#B8C4CC",Ti:"#A7AFB6",Rb:"#C9B6E4",Cs:"#E2D3A2",Li:"#CCCCCC"};
+const EXTRA={Ba:"#4D23FE",Pb:"#535353",Sr:"#D8C9A8",Ni:"#AAB7A0",Sn:"#BFC5CB",Cr:"#9DB4C0",Mn:"#B5A0A8",Co:"#7F95C2",Hg:"#B8C4CC",Ti:"#A7AFB6",Rb:"#C9B6E4",Cs:"#E2D3A2",Li:"#FF007A"};
 R.col=s=>(B.ATC&&B.ATC[s])||(A.U1&&A.U1.COL&&A.U1.COL[s])||EXTRA[s]||"#9aa7ad";
 const LIGHT=new Set(["S","F","P","Si","B","Xe","Be","Na","Mg","Fe","Al","Zn","Ag","Au","Ca","Li","Hg","K","Ba","Sr","Ni","Sn","Cr","Mn","Ti","Rb","Cs","Pb","Cu"]);
 R.ink=s=>LIGHT.has(s)?"#1b2328":"#fff";
@@ -7228,7 +7228,7 @@ R.oxideArt=()=>{ const W=620, H=280; let s=`<svg viewBox="0 0 ${W} ${H}" width="
 
 /* ---------- double replacement: pour one clear solution into another; a zoom shows the ions swap partners and AgCl forms a solid ---------- */
 (function(){ const A=window.AS, B=A.U4, U=A.U1, R=A.U5; if(!R) return;
-const ION={Ag:["Ag⁺","#B7BEC3","#1b2328",11],NO3:["NO₃⁻","#7030A0","#fff",14],Na:["Na⁺","#A98BDB","#1b2328",10],Cl:["Cl⁻","#F28C28","#1b2328",14]};
+const ION={Ag:["Ag⁺","#A4B4BD","#1b2328",11],NO3:["NO₃⁻","#7030A0","#fff",14],Na:["Na⁺","#FF7800","#1b2328",10],Cl:["Cl⁻","#05DB04","#1b2328",14]};
 const ion=(x,y,k)=>{ const [lab,f,tc,r]=ION[k]; return B.ion(x,y,k==="Ag"||k==="Na",{r,lab,fill:f,tc}); };
 R.pptArt=(t)=>{ const W=640, H=300, T=8, u=t%T, pour=Math.min(1,u/1.6), mix=Math.max(0,Math.min(1,(u-1.4)/3.2));
   let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="Silver nitrate solution is poured into sodium chloride solution. In the zoomed view, silver ions and chloride ions join into solid silver chloride while sodium and nitrate ions stay dissolved."><rect width="${W}" height="${H}" fill="#fff"/>`;
@@ -8921,7 +8921,7 @@ S.HydrateName=function(host){ let done=0, mode="f2n", cur=null;
 
 /* the lattice picture: Cl⁻ in the site's chlorine color; each water sits in a gap between four ions */
 S.hydrateArt=()=>{ const W=560, H=262; let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="Anhydrous copper(II) chloride is a lattice of ions with one Cu2+ ion for every two Cl- ions and no water. In the hydrate CuCl2•2H2O, two water molecules sit in the spaces between the ions for every Cu2+ ion."><rect width="${W}" height="${H}" fill="#fff"/>`;
-  const ion=(x,y,cat)=>B.ion(x,y,cat,{r:cat?13:16,lab:cat?"Cu²⁺":"Cl⁻",fill:cat?"#138D90":"#F28C28",tc:cat?"#fff":"#1b2328"});
+  const ion=(x,y,cat)=>B.ion(x,y,cat,{r:cat?13:16,lab:cat?"Cu²⁺":"Cl⁻",fill:cat?"#D35828":"#05DB04",tc:cat?"#fff":"#1b2328"});
   const lat=(x0,y0,dx,dy)=>{ let q=""; for(let r=0;r<3;r++) for(let c=0;c<3;c++){ const cat=(c+r)%3===1; q+=ion(x0+c*dx,y0+r*dy,cat); } return q; };
   s+=lat(62,62,44,44);
   /* the hydrate lattice is spread out: the ions are farther apart because water molecules fill the spaces */
@@ -10725,7 +10725,7 @@ T.figJoules=()=>{ const pts=[[0,"1 J","lift an apple 1 m"],[1,"10 J","an LED bul
    and A.VocabCheck ("Words We Need") used on every notes page. */
 (function(){ const A=window.AS, T=A&&A.U7; if(!A) return; const INK="#1b2328", R="#c40000", B="#005ea3", G="#00843c";
 const TT=(x,y,t,o={})=>T.t(x,y,t,o);
-const EC={H:"#2E75D6",Cl:"#F28C28",N:"#7030A0",O:"#E00000",C:"#00B050"};
+const EC={H:"#0070C0",Cl:"#05DB04",N:"#7030A0",O:"#FF0000",C:"#00B050"};
 const atom=(x,y,e)=>{ const r=e==="H"?11:15; return `<circle cx="${x}" cy="${y}" r="${r}" fill="${EC[e]}" stroke="#000" stroke-width="1.4"/>`+TT(x,y+r*.36,e,{fs:r*.9,c:"#fff"}); };
 const bondLine=(x1,y1,x2,y2,n=1)=>{ let s=""; const dx=x2-x1, dy=y2-y1, L=Math.hypot(dx,dy), px=-dy/L*4, py=dx/L*4; for(let i=0;i<n;i++){ const o=(i-(n-1)/2); s+=`<line x1="${x1+px*o}" y1="${y1+py*o}" x2="${x2+px*o}" y2="${y2+py*o}" stroke="#000" stroke-width="3"/>`; } return s; };
 
@@ -11447,7 +11447,7 @@ G.BoilSim=function(host){ let Tc=60, Pout=101.3; const W=520,H=340, rnd=T.rng(5)
   ui(); };
 
 /* ---------- Dalton: each gas in a mixture contributes its own pressure ---------- */
-G.DaltonSim=function(host){ const gases=[{k:"N2",name:"Nitrogen, N₂",col:BLUE,n:12},{k:"O2",name:"Oxygen, O₂",col:RED,n:6},{k:"Ar",name:"Argon, Ar",col:"#F28C28",n:2}]; const W=360,H=300, perP=5; /* each particle stands for 5 kPa */
+G.DaltonSim=function(host){ const gases=[{k:"N2",name:"Nitrogen, N₂",col:BLUE,n:12},{k:"O2",name:"Oxygen, O₂",col:RED,n:6},{k:"Ar",name:"Argon, Ar",col:"#0477C4",n:2}]; const W=360,H=300, perP=5; /* each particle stands for 5 kPa */
   host.innerHTML=`<div class="lab-b"><p class="how">Add or remove particles of each gas. Every gas hits the walls on its own, so each one contributes its own partial pressure. The total pressure is the sum.</p>
     <div class="controls g8-ctl">${gases.map(g=>`<label class="g8-sl"><span style="color:${g.col}">${g.name}</span><input type="range" data-k="${g.k}" min="0" max="20" step="1" value="${g.n}" aria-label="${g.name} particles"><b data-v="${g.k}"></b></label>`).join("")}</div>
     <div class="g8-row"><div class="t7-cv-wrap g8-cvw"></div><div class="g8-side"><div class="t7-svg" data-r="bars"></div><div class="t7-card" data-r="info"></div></div></div></div>`;
@@ -11466,7 +11466,7 @@ G.DaltonSim=function(host){ const gases=[{k:"N2",name:"Nitrogen, N₂",col:BLUE,
   sync(); ui(); };
 
 /* ---------- Graham: lighter gases effuse faster through a pinhole ---------- */
-G.GASES={H2:{n:"Hydrogen",f:"H₂",M:2.02,col:"#7aa7d9"},He:{n:"Helium",f:"He",M:4.00,col:"#F2B705"},NH3:{n:"Ammonia",f:"NH₃",M:17.04,col:"#7030A0"},Ne:{n:"Neon",f:"Ne",M:20.18,col:"#E8590C"},N2:{n:"Nitrogen",f:"N₂",M:28.02,col:"#2E75D6"},O2:{n:"Oxygen",f:"O₂",M:32.00,col:"#E00000"},HCl:{n:"Hydrogen chloride",f:"HCl",M:36.46,col:"#00843c"},CO2:{n:"Carbon dioxide",f:"CO₂",M:44.01,col:"#5f6b72"},Xe:{n:"Xenon",f:"Xe",M:131.29,col:"#A98BDB"}};
+G.GASES={H2:{n:"Hydrogen",f:"H₂",M:2.02,col:"#7aa7d9"},He:{n:"Helium",f:"He",M:4.00,col:"#6BD3FE"},NH3:{n:"Ammonia",f:"NH₃",M:17.04,col:"#7030A0"},Ne:{n:"Neon",f:"Ne",M:20.18,col:"#E1043B"},N2:{n:"Nitrogen",f:"N₂",M:28.02,col:"#2E75D6"},O2:{n:"Oxygen",f:"O₂",M:32.00,col:"#E00000"},HCl:{n:"Hydrogen chloride",f:"HCl",M:36.46,col:"#00843c"},CO2:{n:"Carbon dioxide",f:"CO₂",M:44.01,col:"#5f6b72"},Xe:{n:"Xenon",f:"Xe",M:131.29,col:"#A98BDB"}};
 G.GrahamSim=function(host){ let a="He", b="O2"; const W=600,H=300, rnd=T.rng(13);
   host.innerHTML=`<div class="lab-b"><p class="lab-purpose"><b>Purpose:</b> Compare how fast two gases effuse at the same temperature, and test the ratio that Graham’s law predicts.</p><p class="how">Choose two gases at the same temperature. Both start on the left; molecules escape through the pinhole into the empty chamber on the right. Press <b>Start</b> and compare how fast each gas effuses.</p>
     <div class="controls g8-ctl"><label class="g8-sl"><span>Gas 1</span><select data-g="a">${Object.entries(G.GASES).map(([k,g])=>`<option value="${k}"${k===a?" selected":""}>${g.n} (${g.f}, ${g.M} g/mol)</option>`).join("")}</select></label><label class="g8-sl"><span>Gas 2</span><select data-g="b">${Object.entries(G.GASES).map(([k,g])=>`<option value="${k}"${k===b?" selected":""}>${g.n} (${g.f}, ${g.M} g/mol)</option>`).join("")}</select></label><button class="btn sm" type="button" data-r="go">▶ Start</button></div>
@@ -12020,7 +12020,7 @@ const INK="#1b2328", GRAY="#5f6b72", BLUE="#2E75D6", RED="#E00000", GREEN="#0084
 const fx=(v,d)=>Number(v).toFixed(d).replace("-","−");
 
 /* ---------- Equal Volumes, Equal Moles (Avogadro's law) ---------- */
-const GASES={He:{n:"Helium",f:"He",M:4.00,col:"#E8A33D",atoms:1},CH4:{n:"Methane",f:"CH<sub>4</sub>",M:16.05,col:"#00B050",atoms:5},N2:{n:"Nitrogen",f:"N<sub>2</sub>",M:28.02,col:"#7030A0",atoms:2},O2:{n:"Oxygen",f:"O<sub>2</sub>",M:32.00,col:"#E00000",atoms:2},Ar:{n:"Argon",f:"Ar",M:39.95,col:"#A6A6A6",atoms:1},CO2:{n:"Carbon dioxide",f:"CO<sub>2</sub>",M:44.01,col:"#00B050",atoms:3}};
+const GASES={He:{n:"Helium",f:"He",M:4.00,col:"#6BD3FE",atoms:1},CH4:{n:"Methane",f:"CH<sub>4</sub>",M:16.05,col:"#00B050",atoms:5},N2:{n:"Nitrogen",f:"N<sub>2</sub>",M:28.02,col:"#7030A0",atoms:2},O2:{n:"Oxygen",f:"O<sub>2</sub>",M:32.00,col:"#E00000",atoms:2},Ar:{n:"Argon",f:"Ar",M:39.95,col:"#0477C4",atoms:1},CO2:{n:"Carbon dioxide",f:"CO<sub>2</sub>",M:44.01,col:"#00B050",atoms:3}};
 S.AvogadroBalloons=function(host){ const st=[{g:"He",n:1.0},{g:"CO2",n:1.0}]; let touched=0, cond="stp", raf=0, t0=performance.now();
   const VM={stp:22.4,room:24.5};
   host.innerHTML=`<div class="lab-b"><p class="how">Fill two balloons with any gases and choose the number of moles in each. Both balloons are at the same temperature and pressure. Compare their volumes, the number of particles and their masses.</p>
@@ -13122,7 +13122,7 @@ AB.TitrationLab=function(host){ const Va=25.0, Mb=0.100; let Ma, Veq, V0, Vb, st
 (function(){ const A=window.AS, T=A&&A.U7; if(!T||!A.drawMol) return; const Z=A.U9=A.U9||{}; const INK="#1b2328", GRAY="#5f6b72";
 const KF=1.86, KB=0.512; /* water: °C·kg/mol (CRC Handbook) */
 const SOL={sugar:{n:"Sugar (C<sub>12</sub>H<sub>22</sub>O<sub>11</sub>)",i:1,parts:[["sug",1]]},nacl:{n:"Sodium chloride (NaCl)",i:2,parts:[["na",1],["cl",1]]},cacl2:{n:"Calcium chloride (CaCl<sub>2</sub>)",i:3,parts:[["ca",1],["cl",2]]}};
-const PSTY={sug:{r:10,col:"#00B050",lab:""},na:{r:6.5,col:"#A98BDB",lab:"+"},ca:{r:7.5,col:"#9aa3a8",lab:"2+"},cl:{r:9,col:"#F28C28",lab:"−"}};
+const PSTY={sug:{r:10,col:"#00B050",lab:""},na:{r:6.5,col:"#FF7800",lab:"+"},ca:{r:7.5,col:"#CECECE",lab:"2+"},cl:{r:9,col:"#05DB04",lab:"−"}};
 function ionDot(c,k,x,y){ const p=PSTY[k]; if(k==="sug"){ c.beginPath(); for(let j=0;j<6;j++){ const a=j*Math.PI/3; c[j?"lineTo":"moveTo"](x+Math.cos(a)*p.r,y+Math.sin(a)*p.r); } c.closePath(); c.fillStyle=p.col; c.fill(); c.strokeStyle=INK; c.lineWidth=1.3; c.stroke(); return; }
   c.beginPath(); c.arc(x,y,p.r,0,7); c.fillStyle=p.col; c.fill(); c.strokeStyle=INK; c.lineWidth=1.2; c.stroke(); c.font=`800 ${p.r>8?10:9}px Inter,Arial`; c.textAlign="center"; c.lineJoin="round"; c.lineWidth=(p.r>8?10:9)*.2; c.strokeStyle="#1b2328"; c.strokeText(p.lab,x,y+3.5); c.fillStyle="#fff"; c.fillText(p.lab,x,y+3.5); c.textAlign="left"; }
 
@@ -13186,8 +13186,8 @@ Z.Colligative=function(host){ let kind="nacl", m=0, Tenv=2, win="fp", frame=0, r
   build(); thermo(); side(); raf=requestAnimationFrame(loop); host._cg={set(o){ if(o.m!=null) m=o.m; if(o.win){ win=o.win; } if(o.T!=null) Tenv=o.T; if(o.kind){ kind=o.kind; A.$$('[data-r="kind"] button',host).forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.v===kind))); } build(); thermo(); side(); },step}; };
 
 /* ---------- how many ions? ---------- */
-const ION={Na:["Na<sup>+</sup>","#A98BDB"],K:["K<sup>+</sup>","#B7B7B7"],Li:["Li<sup>+</sup>","#c9a7e8"],NH4:["NH<sub>4</sub><sup>+</sup>","#7030A0"],Ca:["Ca<sup>2+</sup>","#9aa3a8"],Mg:["Mg<sup>2+</sup>","#7fbf7f"],Al:["Al<sup>3+</sup>","#b0b8c0"],Fe:["Fe<sup>3+</sup>","#b5651d"],
-  Cl:["Cl<sup>−</sup>","#F28C28"],NO3:["NO<sub>3</sub><sup>−</sup>","#2E75D6"],CO3:["CO<sub>3</sub><sup>2−</sup>","#00B050"],SO4:["SO<sub>4</sub><sup>2−</sup>","#FFD200"],PO4:["PO<sub>4</sub><sup>3−</sup>","#E00000"],C2H3O2:["C<sub>2</sub>H<sub>3</sub>O<sub>2</sub><sup>−</sup>","#5f9ea0"],HCO3:["HCO<sub>3</sub><sup>−</sup>","#3cb371"]};
+const ION={Na:["Na<sup>+</sup>","#FF7800"],K:["K<sup>+</sup>","#0ED6D6"],Li:["Li<sup>+</sup>","#FF007A"],NH4:["NH<sub>4</sub><sup>+</sup>","#7030A0"],Ca:["Ca<sup>2+</sup>","#CECECE"],Mg:["Mg<sup>2+</sup>","#AFB3A4"],Al:["Al<sup>3+</sup>","#64727B"],Fe:["Fe<sup>3+</sup>","#30271F"],
+  Cl:["Cl<sup>−</sup>","#05DB04"],NO3:["NO<sub>3</sub><sup>−</sup>","#2E75D6"],CO3:["CO<sub>3</sub><sup>2−</sup>","#00B050"],SO4:["SO<sub>4</sub><sup>2−</sup>","#FFD200"],PO4:["PO<sub>4</sub><sup>3−</sup>","#E00000"],C2H3O2:["C<sub>2</sub>H<sub>3</sub>O<sub>2</sub><sup>−</sup>","#5f9ea0"],HCO3:["HCO<sub>3</sub><sup>−</sup>","#3cb371"]};
 const FAKEC={Na2:"#A98BDB",Cl2:"#F28C28",N:"#7030A0",O:"#E00000",C:"#00B050",K2:"#B7B7B7"};
 const FAKE={Na2:"Na<sub>2</sub><sup>2+</sup>",Cl2:"Cl<sub>2</sub><sup>2−</sup>",N:"N<sup>3−</sup>",O:"O<sup>2−</sup>",C:"C<sup>4+</sup>",S:"S<sup>2−</sup>",P:"P<sup>3−</sup>",K2:"K<sub>2</sub><sup>2+</sup>",Ca2:"Ca<sub>2</sub><sup>4+</sup>",NO3x:"NO<sub>3</sub><sup>3−</sup>"};
 Z.CMPDS=[["NaCl",{Na:1,Cl:1},["Cl2"]],["KNO<sub>3</sub>",{K:1,NO3:1},["N","O"]],["CaCl<sub>2</sub>",{Ca:1,Cl:2},["Cl2"]],["Na<sub>2</sub>CO<sub>3</sub>",{Na:2,CO3:1},["Na2","C"]],["MgCl<sub>2</sub>",{Mg:1,Cl:2},["Cl2"]],["Ca(NO<sub>3</sub>)<sub>2</sub>",{Ca:1,NO3:2},["NO3x","N"]],
@@ -13239,7 +13239,7 @@ Z.IonsGame=function(host){ const g=A.Game(host,{how:"Step 1: drag the particles 
 /* Nov 14: Unit 14 Organic Molecule Generator: place atoms on a grid, set bond orders, and the generator fills in hydrogen atoms,
    draws the structural formula and gives the molecular formula (and a name for unbranched chains). Challenge mode checks targets. */
 (function(){ const A=window.AS, T=A&&A.U7; if(!T||!A.U14) return; const OR=A.U14, INK="#1b2328", GRAY="#5f6b72";
-const VAL={C:4,N:3,O:2,F:1,Cl:1,Br:1,I:1}, COL={C:"#00B050",H:"#2E75D6",O:"#E00000",N:"#7030A0",F:"#19D3E6",Cl:"#F28C28",Br:"#7B3F00",I:"#6b3fa0"};
+const VAL={C:4,N:3,O:2,F:1,Cl:1,Br:1,I:1}, COL={C:"#00B050",H:"#0070C0",O:"#FF0000",N:"#7030A0",F:"#CCFF00",Cl:"#05DB04",Br:"#7B3F00",I:"#AC00A0"};
 const HAL={F:"fluoro",Cl:"chloro",Br:"bromo",I:"iodo"};
 const sub=s=>s.replace(/(\d+)/g,"<sub>$1</sub>");
 OR.CHAL=[["methane","CH4"],["ethane","C2H6"],["propane","C3H8"],["butane","C4H10"],["ethene","C2H4"],["propene","C3H6"],["1-butene","C4H8"],["2-butene","C4H8"],["ethyne","C2H2"],["2-pentyne","C5H8"],["methanol","CH4O"],["1-propanol","C3H8O"],["2-propanol","C3H8O"],["chloromethane","CH3Cl"],["2-bromobutane","C4H9Br"],["an isomer of butane (C4H10) that is not butane","C4H10",(nm)=>nm!=="butane"],["an isomer of C5H12 with a branch","C5H12",(nm)=>nm!=="pentane"]];
@@ -14034,7 +14034,7 @@ G.KMTSpot=function(host){
   start(); requestAnimationFrame(loop); host._kp={ans:()=>order[i].ans,pick:k=>host.querySelector(`.kp-o[data-k="${k}"]`).click(),next:()=>$("nx").click(),score:()=>score}; };
 
 /* ---------- G.RealGasLab: van der Waals model for one mole of gas ---------- */
-const VDW={He:{a:0.0346,b:0.0238,nm:"Helium (He)",col:"#A98BDB",r:5,note:"small, nonpolar atoms"},N2:{a:1.370,b:0.0387,nm:"Nitrogen (N₂)",col:"#7030A0",r:6.5,note:"small, nonpolar molecules"},CO2:{a:3.640,b:0.04267,nm:"Carbon dioxide (CO₂)",col:"#5f6b72",r:7.5,note:"larger molecules with stronger attractions"}};
+const VDW={He:{a:0.0346,b:0.0238,nm:"Helium (He)",col:"#6BD3FE",r:5,note:"small, nonpolar atoms"},N2:{a:1.370,b:0.0387,nm:"Nitrogen (N₂)",col:"#7030A0",r:6.5,note:"small, nonpolar molecules"},CO2:{a:3.640,b:0.04267,nm:"Carbon dioxide (CO₂)",col:"#5f6b72",r:7.5,note:"larger molecules with stronger attractions"}};
 const Rb=0.08314; /* L·bar/(mol·K) */
 /* molar volume from P (bar) and T (K): the largest root of the van der Waals cubic, found by bisection */
 function molarV(g,P,Tk){ const {a,b}=VDW[g]; const f=V=>(P+a/(V*V))*(V-b)-Rb*Tk; let lo=b*1.0001, hi=Rb*Tk/P*1.5+b+1;
@@ -14118,7 +14118,7 @@ G.RealGasLab=function(host){ let gas="N2", Tk=500, Patm=1, hD=0, attD=0, parts=[
 const atom=(x,y,r,c)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${c}" stroke="${INK}" stroke-width="1.2"/>`;
 const bnd=(x1,y1,x2,y2,n=1)=>{ let s=""; const dx=x2-x1, dy=y2-y1, L=Math.hypot(dx,dy), nx=-dy/L, ny=dx/L; for(let i=0;i<n;i++){ const o=(i-(n-1)/2)*3; s+=`<line x1="${(x1+nx*o).toFixed(1)}" y1="${(y1+ny*o).toFixed(1)}" x2="${(x2+nx*o).toFixed(1)}" y2="${(y2+ny*o).toFixed(1)}" stroke="${INK}" stroke-width="1.4"/>`; } return s; };
 const MOL={
-  He:(x,y)=>atom(x,y,4.5,"#A98BDB"), Ne:(x,y)=>atom(x,y,5,"#c9a227"), Xe:(x,y)=>atom(x,y,9,"#4a7a8c"),
+  He:(x,y)=>atom(x,y,4.5,"#6BD3FE"), Ne:(x,y)=>atom(x,y,5,"#E1043B"), Xe:(x,y)=>atom(x,y,9,"#4a7a8c"),
   H2:(x,y,a)=>{ const c=Math.cos(a)*6, s=Math.sin(a)*6; return bnd(x-c,y-s,x+c,y+s)+atom(x-c,y-s,4,BLUE)+atom(x+c,y+s,4,BLUE); },
   N2:(x,y,a)=>{ const c=Math.cos(a)*8, s=Math.sin(a)*8; return bnd(x-c,y-s,x+c,y+s,3)+atom(x-c,y-s,5.5,PURPLE)+atom(x+c,y+s,5.5,PURPLE); },
   O2:(x,y,a)=>{ const c=Math.cos(a)*8, s=Math.sin(a)*8; return bnd(x-c,y-s,x+c,y+s,2)+atom(x-c,y-s,5.5,RED)+atom(x+c,y+s,5.5,RED); },
@@ -14729,7 +14729,7 @@ T.PDGame=function(host){ let cur=null, idx=-1, done=false;
 /* ===== common54: Unit 9 Solutions figures (Nov 15). Namespace Z = A.U9. ===== */
 (function(){ const A=window.AS, T=A&&A.U7, B=A&&A.U4; if(!T) return; const Z=A.U9=A.U9||{};
 const INK="#1b2328", GRAY="#5f6b72", BLUE="#2E75D6", RED="#E00000", GREEN="#00843c", PURPLE="#7030A0", ORANGE="#E8590C", WATER="#dcecf8", WEDGE="#7aa6c2";
-const NA="#A98BDB", CL="#F28C28";
+const NA="#FF7800", CL="#05DB04";
 const t=(x,y,s,o={})=>T.t(x,y,s,Object.assign({math:false},o));
 const ion=(x,y,lab,col,r)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${col}" stroke="${INK}" stroke-width="1.4"/><text x="${x.toFixed(1)}" y="${(y+r*.36).toFixed(1)}" text-anchor="middle" font-family="Inter,Arial" font-weight="800" font-size="${(r*.9).toFixed(1)}" fill="${INK}">${lab}</text>`;
 const naI=(x,y,r=9)=>ion(x,y,"+",NA,r), clI=(x,y,r=12)=>ion(x,y,"−",CL,r);
@@ -16267,7 +16267,7 @@ E.ShiftLab=function(host,o={}){ const only=o.only||Object.keys(STRESS), W=340,H=
 };
 
 /* ================= E.IonEq: a saturated solution in equilibrium with its solid; the common ion effect ================= */
-const ION={Na:["Na⁺","#8e44ad",8],Cl:["Cl⁻","#F28C28",10],Pb:["Pb²⁺","#59636a",11],I:["I⁻","#6b3fa0",12],Na2:["Na⁺","#c9b3dd",6],NO3:["NO₃⁻","#9cc3e6",6]};
+const ION={Na:["Na⁺","#FF7800",8],Cl:["Cl⁻","#05DB04",10],Pb:["Pb²⁺","#535353",11],I:["I⁻","#AC00A0",12],Na2:["Na⁺","#FF7800",6],NO3:["NO₃⁻","#9cc3e6",6]};
 const IEXP={addPb:["left","up","down"],addI:["left","up","down"],water:["right","down","same"]};
 E.IonEq=function(host,o={}){ const mode=o.mode||"sol", W=360,H=300, rnd=T.rng(21), CM=mode==="sol"; /* sol: NaCl(s) ⇌ Na⁺ + Cl⁻ ; common: PbI₂(s) ⇌ Pb²⁺ + 2I⁻ */
   const Ksp=CM?100:864, kd=CM?2.4:1.6, S0=CM?26:22;
@@ -19205,7 +19205,7 @@ A.figBoxes=()=>{run();addBoxes();}; window.addEventListener("load",()=>{ A.figBo
 const F='font-family="InterSupSub,Inter,Arial,sans-serif"';
 const C={blue:"#2E75D6",red:"#E00000",green:"#00B050",purple:"#7030A0",orange:"#F28C28",teal:"#40BAD2",tealD:"#1f8fa8",yellow:"#FFD200",gray:"#8a949a",ink:"#1b2328",
   metal:"#f6c3cc",non:"#bfe3f5",mtd:"#d9ec9f"};
-const ATC={H:"#2E75D6",O:"#E00000",C:"#00B050",N:"#7030A0",S:"#FFD200",Cl:"#F28C28",F:"#19D3E6",Na:"#A98BDB",K:"#B7B7B7",Pb:"#6d7b85",I:"#4B2A7A",Al:"#c9c9c9",Mg:"#c9c9c9"};
+const ATC={H:"#0070C0",O:"#FF0000",C:"#00B050",N:"#7030A0",S:"#FAEE03",Cl:"#05DB04",F:"#CCFF00",Na:"#FF7800",K:"#0ED6D6",Pb:"#535353",I:"#AC00A0",Al:"#64727B",Mg:"#AFB3A4"};
 const DARK=new Set(["H","O","C","N","I","Pb"]);
 const svg=(W,H,body,alt)=>`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="${alt.replace(/"/g,"&quot;")}" ${F}><rect width="${W}" height="${H}" fill="#fff"/>${body}</svg>`;
 const T=(x,y,s,o={})=>{ const m=window.AS&&AS.U7&&AS.U7.isMath&&AS.U7.isMath(s); return `<text x="${x}" y="${y}" font-size="${(o.s||14)*(m?1.12:1)}" font-weight="${m?400:(o.w||500)}" fill="${o.c||C.ink}" text-anchor="${o.a||"middle"}"${m?' style="font-family:var(--f-math);font-style:italic"':o.it?' font-style="italic"':""}>${s}</text>`; };
@@ -19533,7 +19533,7 @@ add(26,"p-families","Hydrogen: A Family of Its Own",
  add(29,"p-ionic","Atoms and Their Ions",
  "A sodium atom loses its whole outer shell when it becomes Na⁺, so the ion is much smaller. A chlorine atom gains an electron but no protons when it becomes Cl⁻, so the ion is larger. Circles are drawn to scale.",
  "Circles drawn to scale: a sodium atom (186 pm) shrinks to a smaller Na+ ion (102 pm). A chlorine atom (100 pm) grows into a larger Cl− ion (181 pm).",470,200,
- c(60,186,"#A98BDB","Na","186 pm")+arr(116,100,146,100)+c(180,102,"#A98BDB","Na⁺","102 pm")+c(290,100,C.orange,"Cl","100 pm")+arr(326,100,356,100)+c(410,181,C.orange,"Cl⁻","181 pm")
+ c(60,186,"#FF7800","Na","186 pm")+arr(116,100,146,100)+c(180,102,"#FF7800","Na⁺","102 pm")+c(290,100,"#05DB04","Cl","100 pm")+arr(326,100,356,100)+c(410,181,"#05DB04","Cl⁻","181 pm")
  +T(120,30,"metal: ion is smaller",{s:13,w:800,c:C.red})+T(350,30,"nonmetal: ion is larger",{s:13,w:800,c:C.blue})+T(235,192,"",{})); })();
 
 /* 30 Lewis structure, ionic: NaCl */
@@ -20220,14 +20220,14 @@ Object.assign(A.MOLS,{
   HF:{a:[["H",-9,0],["F",8,0]],b:[[0,1,1]]},
   HAc:{a:[["H",-10,0],["C",8,0]],b:[[0,1,1]]}
 });
-A.ACOL.F=A.ACOL.F||"#9ACD32"; A.ACOL.Na=A.ACOL.Na||"#A98BDB";
+A.ACOL.F=A.ACOL.F||"#CCFF00"; A.ACOL.Na=A.ACOL.Na||"#FF7800";
 const mol=(k,x,y,ang=0,s=1)=>A.molSVG(k,x,y,ang,s);
 /* a charge tag beside a particle */
 const chg=(x,y,c)=>`<text x="${x}" y="${y}" font-family="Inter,Arial" font-weight="800" font-size="14" fill="${INK}" text-anchor="middle">${c}</text>`;
 /* a single-atom ion: colored circle with its charge inside */
 const ion=(x,y,col,c,r=11)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${col}" stroke="${INK}" stroke-width="1.4"/><text x="${x}" y="${y+r*.36}" text-anchor="middle" font-family="Inter,Arial" font-weight="800" font-size="${r*.95}" fill="${INK}">${c}</text>`;
 AC.ion=ion; AC.mol=mol; AC.chg=chg;
-const CL="#F28C28", NA="#A98BDB", FCOL="#9EE6E6", HB="#2E75D6";
+const CL="#05DB04", NA="#FF7800", FCOL="#CCFF00", HB="#2E75D6";
 const ARW=(x1,y,x2,lab)=>`<line x1="${x1}" y1="${y}" x2="${x2-8}" y2="${y}" stroke="${INK}" stroke-width="2.4"/><path d="M${x2} ${y}l-11 -6v12z" fill="${INK}"/>`+(lab?t((x1+x2)/2,y-10,lab,{fs:12,c:GRAY,w:600}):"");
 const EQA=(x1,y,x2)=>`<line x1="${x1}" y1="${y-4}" x2="${x2-6}" y2="${y-4}" stroke="${INK}" stroke-width="2"/><path d="M${x2} ${y-4}l-9 -5v5z" fill="${INK}"/><line x1="${x1+6}" y1="${y+4}" x2="${x2}" y2="${y+4}" stroke="${INK}" stroke-width="2"/><path d="M${x1} ${y+4}l9 5v-5z" fill="${INK}"/>`;
 const PLUS=(x,y)=>t(x,y+8,"+",{fs:26,w:800});
@@ -20497,7 +20497,7 @@ AC.StrengthLab=function(host){ let k="HCl", rec={};
   function pic(){ const d=ACIDS[k], rnd=T.rng(k.length*7+3), W=760,H=290; let s=""; const N=10, nI=d.s?N:Math.max(1,Math.round(N*d.pct/100));
     const box={x:40,y:30,w:330,h:220}; s+=`<rect x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" rx="10" fill="#f2f8fc" stroke="${INK}" stroke-width="2"/>`;
     const P=[]; for(let q=0;q<6000&&P.length<N+nI;q++){ const px=box.x+24+rnd()*(box.w-48), py=box.y+24+rnd()*(box.h-48); if(P.every(z=>Math.hypot(z[0]-px,z[1]-py)>34)) P.push([px,py]); }
-    const anion=k==="HCl"?["#F28C28","Cl"]:k==="HF"?["#9ACD32","F"]:k==="HNO3"?["#7030A0","NO3"]:["#00B050","Ac"];
+    const anion=k==="HCl"?["#05DB04","Cl"]:k==="HF"?["#CCFF00","F"]:k==="HNO3"?["#7030A0","NO3"]:["#00B050","Ac"];
     let j=0; for(let q=0;q<N;q++){ const [px,py]=P[j++]; if(q<nI){ s+=AC.mol("H3O",px,py,rnd()*6,1)+AC.chg(px+15,py-12,"+"); const [qx,qy]=P[j++]||[px+30,py]; s+=AC.ion(qx,qy,anion[0],"−",10); }
       else s+= k==="HF"? AC.mol("HF",px,py,rnd()*6,1.05) : `<circle cx="${px-8}" cy="${py}" r="5" fill="#2E75D6" stroke="${INK}"/><line x1="${px-3}" y1="${py}" x2="${px+2}" y2="${py}" stroke="${INK}" stroke-width="1.6"/><circle cx="${px+10}" cy="${py}" r="9" fill="#00B050" stroke="${INK}" stroke-width="1.2"/>`; }
     s+=t(box.x+box.w/2,box.y+box.h+24,d.s?"Every molecule has ionized.":`Only about ${d.pct<2?"1":"8"} in 100 molecules ionize; the model rounds up.`,{fs:12.5,c:GRAY,w:600});
@@ -20945,7 +20945,7 @@ Q2.figStrategy=function(){ const W=780,H=300, box=(x,y,w,h,fill,stroke,lines,fs=
 /* ===== common84 (Dec 9): Unit 13 animations — molecule-level proton transfer and dissociation, strong vs weak games. AC = A.U13 ===== */
 (function(){ const A=window.AS, T=A&&A.U7, Z=A&&A.U9, AC=A&&A.U13, AB=A&&A.U11; if(!T||!Z||!AC) return;
 const INK="#1b2328";
-const EL={O:["#E00000","#fff",19],H:["#2E75D6","#fff",12],Cl:["#F28C28","#fff",22],N:["#7030A0","#fff",18],F:["#9EE6E6",INK,17],Na:["#A98BDB",INK,17],C:["#00B050","#fff",17],B:["#f4b183","#1b2328",16]};
+const EL={O:["#FF0000","#fff",19],H:["#0070C0","#fff",12],Cl:["#05DB04","#fff",22],N:["#7030A0","#fff",18],F:["#9EE6E6",INK,17],Na:["#A98BDB",INK,17],C:["#00B050","#fff",17],B:["#00C78F","#1b2328",16]};
 const ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
 /* reaction script: atoms {id:[el, [[x,y] per stage]]}, bonds per stage ["a-b", ...], lone pairs per stage [[atom, angleDeg]], labels per stage [[text,x,y,color]], text per stage */
 const RX={
@@ -22117,7 +22117,7 @@ const P={
     H.forEach(h=>g+=`<circle cx="${f1(h[0])}" cy="${f1(h[1])}" r="3.2" fill="#2E75D6" stroke="${INK}"/>`);
     return g+`<circle cx="${f1(C1[0])}" cy="${f1(C1[1])}" r="5.6" fill="#00B050" stroke="${INK}"/><circle cx="${f1(C2[0])}" cy="${f1(C2[1])}" r="5.6" fill="#00B050" stroke="${INK}"/><circle cx="${f1(O[0])}" cy="${f1(O[1])}" r="5.4" fill="#E00000" stroke="${INK}"/>`; }
 };
-const NA=(x,y)=>P.ion(x,y,"#A98BDB","+",8), CL=(x,y)=>P.ion(x,y,"#F28C28","−",10.5), K=(x,y)=>P.ion(x,y,"#B7B7B7","+",10);
+const NA=(x,y)=>P.ion(x,y,"#FF7800","+",8), CL=(x,y)=>P.ion(x,y,"#05DB04","−",10.5), K=(x,y)=>P.ion(x,y,"#0ED6D6","+",10);
 
 /* scatter n particles of several kinds inside a circle of radius rr (no overlaps), seeded */
 function scatter(kinds,rr,seed){ const rnd=T.rng(seed), pts=[]; let s="";
@@ -25922,7 +25922,7 @@ EQ.bulb=function(o={}){
 };
 
 /* Electrode bar */
-const bar=(x,y,w,h,metal)=>{ const c={Zn:["#ced4da","#868e96"],Cu:["#f2b366","#c27417"],Ag:["#f1f3f5","#adb5bd"],Pb:["#868e96","#495057"],C:["#868e96","#495057"],Fe:["#adb5bd","#6c757d"],Mg:["#e9ecef","#adb5bd"],Ni:["#dee2e6","#999"]}[metal]||["#ced4da","#868e96"], id=uid("el");
+const bar=(x,y,w,h,metal)=>{ const c={Zn:["#8B7F76","#868e96"],Cu:["#D35828","#c27417"],Ag:["#A4B4BD","#adb5bd"],Pb:["#535353","#495057"],C:["#00B050","#495057"],Fe:["#30271F","#6c757d"],Mg:["#AFB3A4","#adb5bd"],Ni:["#dee2e6","#999"]}[metal]||["#ced4da","#868e96"], id=uid("el");
   return `<defs>${grad(id,c[1],c[0],c[1])}</defs><rect x="${r1(x-w/2)}" y="${r1(y)}" width="${r1(w)}" height="${r1(h)}" rx="2" fill="url(#${id})" ${st(1.8,"")}/>`; };
 EQ.bar=bar;
 
@@ -27349,7 +27349,7 @@ NUC.FFSim=function(host){
   const mk=(svg,inner)=>{ const g=document.createElementNS(SVGNS,"g"); g.innerHTML=inner; svg.appendChild(g); return g; };
   const posi=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#f783ac" stroke="#000" stroke-width="1"/><path d="M${x-r*.5} ${y}h${r}M${x} ${y-r*.5}v${r}" stroke="#fff" stroke-width="${r*.28}"/>`;
   let detail=false, fusRedraw=null;
-  const ECOL={H:"#74c0fc",He:"#ffd43b",Li:"#ff8787",B:"#e599f7",U:"#ffa94d",Pu:"#ff922b"}, HEAVYF=["Ba","Xe","Cs","La","Te","Sn"];
+  const ECOL={H:"#0070C0",He:"#6BD3FE",Li:"#FF007A",B:"#00C78F",U:"#ffa94d",Pu:"#ff922b"}, HEAVYF=["Ba","Xe","Cs","La","Te","Sn"];
   const hl=`<defs><radialGradient id="ffhl" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".5" stop-color="#fff" stop-opacity=".15"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></radialGradient></defs>`;
   /* one nucleus: simple shaded sphere with its name inside, or (detail) every proton and neutron */
   const sphere=(S,Am,Z,r)=>{ if(detail&&Am<=12) return NUC.nucleus(0,0,Z,Am-Z,Math.max(6.6,r/Math.sqrt(Am)/1.02),"ff");
@@ -27692,7 +27692,7 @@ const VAL={C:4,N:3,O:2,H:1,F:1,Cl:1,Br:1,I:1};
 const HALO={F:"fluoro",Cl:"chloro",Br:"bromo",I:"iodo"};
 O.PRE=["","meth","eth","prop","but","pent","hex","hept","oct","non","dec"];
 O.MULT=["","","di","tri","tetra","penta","hexa"];
-O.COL={C:"#00B050",H:"#2E75D6",O:"#E00000",N:"#7030A0",Cl:"#F28C28",F:"#19D3E6",Br:"#7B3F00",I:"#6B3FA0"};
+O.COL={C:"#00B050",H:"#0070C0",O:"#FF0000",N:"#7030A0",Cl:"#05DB04",F:"#CCFF00",Br:"#7B3F00",I:"#AC00A0"};
 
 /* ---------- parse ---------- */
 O.parse=function(smi){ const atoms=[], bonds=[]; let i=0, prev=-1, bo=1; const stack=[], ring={};
@@ -29102,7 +29102,7 @@ O.RxSim=function(host,o){ const RX=O.RX; const sel=o.slots.map(()=>null); let pi
    the other shows the surroundings (the particles of the hand speed up or slow down). The thermometer sits in the surroundings. */
 (function(){ const A=window.AS, T=A&&A.U7, MO=A&&A.MO, TH=A&&A.TH; if(!T||!MO||!TH) return;
 const INK="#1b2328", GRAY="#5f6b72", HOT="#e0502a", COLD="#3b82c4";
-const PK={exo:{name:"Hot pack: CaCl₂ dissolving",salt:"CaCl₂",ions:[["Ca²⁺","#8e44ad",7.5,1,1],["Cl⁻","#F28C28",9.5,2,-1]],target:42},
+const PK={exo:{name:"Hot pack: CaCl₂ dissolving",salt:"CaCl₂",ions:[["Ca²⁺","#CECECE",7.5,1,1],["Cl⁻","#05DB04",9.5,2,-1]],target:42},
           endo:{name:"Cold pack: NH₄NO₃ dissolving",salt:"NH₄NO₃",ions:[["NH₄⁺","#4f8fd6",8.5,1,1],["NO₃⁻","#2e9e5b",9.5,1,-1]],target:6}};
 TH.SysSurr=function(host){ const W=760,H=336, ZX=650, ZY=[104,270], ZRS=[100,62]; let ZR=ZRS[1]; let mode="exo", st="ready", sq=0, hold=false, f=0, Ts=22, t=0;
   host.innerHTML=`<div class="lab-b"><p class="how">The <b>system</b> is the chemicals inside the pack; the <b>surroundings</b> are your hand, the air and everything else. Choose a pack, then <b>squeeze the pack</b> (press and hold on it) to break the inner pouch of water. Watch the particles in both zooms and the thermometer in the surroundings.</p>
@@ -29168,7 +29168,7 @@ TH.SysSurr=function(host){ const W=760,H=336, ZX=650, ZY=[104,270], ZRS=[100,62]
   /* KI-style system zoom (A.SOLV): one ion at a time leaves the crystal with its water shell; a small gold heat arrow
      leaves the spot (hot pack) or comes into it (cold pack). Old ions drift out of view so the picture never crowds. */
   let ksc=null, kgap=0, kmode=null, kspark=[], kid="pz"+Math.random().toString(36).slice(2,7);
-  const KIND={exo:[["ca",{r:12,R:33,lab:"Ca²⁺",fill:"#8e44ad",cat:1}],["cl",null]],endo:[["nh4",{r:12,R:33,lab:"NH₄⁺",fill:"#4f8fd6",cat:1}],["no3",{r:14,R:37,lab:"NO₃⁻",fill:"#2e9e5b",cat:0}]]};
+  const KIND={exo:[["ca",{r:12,R:33,lab:"Ca²⁺",fill:"#CECECE",cat:1}],["cl",null]],endo:[["nh4",{r:12,R:33,lab:"NH₄⁺",fill:"#7030A0",cat:1}],["no3",{r:14,R:37,lab:"NO₃⁻",fill:"#7030A0",cat:0}]]};
   function kbuild(){ const B=A.U4; KIND[mode].forEach(([k,d])=>{ if(d&&!SV.TY[k]) SV.TY[k]={r:d.r,R:d.R,n:4,mode:d.cat?"cat":"an",line:"id",d:(x,y,r)=>B.ion(x,y,!!d.cat,{r,lab:d.lab,fill:d.fill,tc:"#fff"})}; });
     const Z=ZRS[0], K=.62, sp=27*K, pat=mode==="exo"?[["cl","ca","cl","cl","ca"],["ca","cl","cl","ca","cl"]]:[["nh4","no3","nh4","no3","nh4"],["no3","nh4","no3","nh4","no3"]];
     const sites=[]; for(let r=0;r<2;r++) for(let q=0;q<5;q++) sites.push({x:Z-2*sp+q*sp,y:2*Z-26-r*sp,k:pat[r][q]});
@@ -29629,7 +29629,7 @@ S.TY={
   cl:{r:14,R:37,n:4,mode:"an",line:"id",d:(x,y,r)=>B.ion(x,y,false,{r,lab:"Cl⁻"})},
   k:{r:11,R:32,n:4,mode:"cat",line:"id",d:(x,y,r)=>B.kion(x,y,true,r)},
   i:{r:15,R:40,n:4,mode:"an",line:"id",d:(x,y,r)=>B.kion(x,y,false,r)},
-  nac:{r:9,R:29,n:4,mode:"cat",line:"id",d:(x,y,r)=>B.ion(x,y,true,{r,lab:"Na⁺",fill:"#b9a2e6",tc:INK})},
+  nac:{r:9,R:29,n:4,mode:"cat",line:"id",d:(x,y,r)=>B.ion(x,y,true,{r,lab:"Na⁺",fill:"#FF7800",tc:INK})},
   ac:{r:13,R:36,n:4,mode:"an",line:"id",d:(x,y,r)=>B.ion(x,y,false,{r,lab:"Ac⁻",fill:"#F28C28",tc:INK})},
   sug:{r:20,R:0,n:3,mode:"mol",line:"hb",d:(x,y,r,a,k)=>B.atomsDraw(B.molAtoms("sugar",x,y,a,.46*k),{text:false})},
   hex:{r:9,R:0,n:0,mode:"none",d:(x,y,r)=>hexS(x,y,r,"#f3dfa8","#b8962e")},
@@ -29772,7 +29772,7 @@ S.labDur=su=>su==="sugar"?10.5:10;
    PEBuild (drag the products line to build a simplified PE diagram), Wells (bond energy vs potential energy). */
 (function(){ const A=window.AS; if(!A) return;
 const BM=A.BM={}; const INK="#1b2328", GRAY="#5f6b72", B="#005ea3", R="#c40000", TEAL="#1F8FA8";
-const EC={H:"#2E75D6",Cl:"#F28C28",N:"#7030A0",O:"#E00000",C:"#00B050",F:"#19D3E6"};
+const EC={H:"#0070C0",Cl:"#05DB04",N:"#7030A0",O:"#FF0000",C:"#00B050",F:"#CCFF00"};
 const RAD={H:13,C:17,N:17,O:17,F:16,Cl:19};
 const SUB=s=>s.replace(/(\d)/g,d=>"₀₁₂₃₄₅₆₇₈₉"[d]);
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
@@ -30572,8 +30572,8 @@ const plain=h=>String(h).replace(/<sup>(.*?)<\/sup>/g,(m,q)=>[...q].map(c=>SUPS[
 
 /* ---------- the compounds: [cation, number, anion, number] ---------- */
 const ion=(h,ch,c,tc)=>({h,t:plain(h),ch,c,tc:tc||INK});
-const I={Ag:ion("Ag<sup>+</sup>",1,"#D9D9D9"),Pb:ion("Pb<sup>2+</sup>",2,"#59636a","#fff"),Ca:ion("Ca<sup>2+</sup>",2,"#E6E6E6"),Ba:ion("Ba<sup>2+</sup>",2,"#BFD8A8"),Sr:ion("Sr<sup>2+</sup>",2,"#d9c7a3"),Mg:ion("Mg<sup>2+</sup>",2,"#9FA8B0"),Ni:ion("Ni<sup>2+</sup>",2,"#AAB7A0"),Fe:ion("Fe<sup>3+</sup>",3,"#c98a5b"),
- Cl:ion("Cl<sup>−</sup>",-1,"#F28C28"),Br:ion("Br<sup>−</sup>",-1,"#a5482a","#fff"),I:ion("I<sup>−</sup>",-1,"#6a3d9a","#fff"),F:ion("F<sup>−</sup>",-1,"#9EE6E6"),OH:ion("OH<sup>−</sup>",-1,"#f4b6b6"),SO4:ion("SO<sub>4</sub><sup>2−</sup>",-2,"#FFD200"),CO3:ion("CO<sub>3</sub><sup>2−</sup>",-2,"#9fdcb8"),PO4:ion("PO<sub>4</sub><sup>3−</sup>",-3,"#f5a86b"),CrO4:ion("CrO<sub>4</sub><sup>2−</sup>",-2,"#ffe27a")};
+const I={Ag:ion("Ag<sup>+</sup>",1,"#A4B4BD"),Pb:ion("Pb<sup>2+</sup>",2,"#535353","#fff"),Ca:ion("Ca<sup>2+</sup>",2,"#CECECE"),Ba:ion("Ba<sup>2+</sup>",2,"#4D23FE"),Sr:ion("Sr<sup>2+</sup>",2,"#d9c7a3"),Mg:ion("Mg<sup>2+</sup>",2,"#AFB3A4"),Ni:ion("Ni<sup>2+</sup>",2,"#AAB7A0"),Fe:ion("Fe<sup>3+</sup>",3,"#30271F"),
+ Cl:ion("Cl<sup>−</sup>",-1,"#05DB04"),Br:ion("Br<sup>−</sup>",-1,"#7B3F00","#fff"),I:ion("I<sup>−</sup>",-1,"#AC00A0","#fff"),F:ion("F<sup>−</sup>",-1,"#CCFF00"),OH:ion("OH<sup>−</sup>",-1,"#FF0000"),SO4:ion("SO<sub>4</sub><sup>2−</sup>",-2,"#FAEE03"),CO3:ion("CO<sub>3</sub><sup>2−</sup>",-2,"#00B050"),PO4:ion("PO<sub>4</sub><sup>3−</sup>",-3,"#C70C00"),CrO4:ion("CrO<sub>4</sub><sup>2−</sup>",-2,"#ffe27a")};
 X.I=I;
 const C=(f,name,c,nc,a,na,K,M)=>({f,t:plain(f),name,c:I[c],nc,a:I[a],na,K,M,ck:c,ak:a});
 const D=X.D={
@@ -30612,7 +30612,7 @@ const KT='<tspan font-style="italic">K</tspan><tspan font-size="72%" dy="4">sp</
 const pile=(cx,by,n,ks,r=11)=>{ let s=""; const rows=Math.ceil(n/8)||1; let k=0; for(let q=0;q<rows;q++){ const m=Math.min(8-q,n-k); for(let i=0;i<m;i++,k++) s+=ball(cx+(i-(m-1)/2)*r*2,by-r-q*r*1.9,ks[(i+q)%ks.length],r); } return s; };
 X.figSlight=()=>{ const W=720,H=300; let s="";
   [[40,"NaCl",[["Na",12],["Cl",12]],"Sodium chloride: soluble","about 360 g dissolves in 1 L of water"],[400,"AgCl",[["Ag",1],["Cl",1]],"Silver chloride: slightly soluble","about 0.0019 g dissolves in 1 L of water"]].forEach(([x,k,ions,l1,l2],j)=>{ const b=bk(x,30,280,200,.82); s+=b.back;
-    const NA={c:"#A98BDB",t:"Na⁺",tc:INK}, dr=(px,py,kk)=>kk==="Na"?`<circle cx="${f1(px)}" cy="${f1(py)}" r="12" fill="${NA.c}" stroke="${INK}" stroke-width="1.4"/><text x="${f1(px)}" y="${f1(py+4)}" text-anchor="middle" font-size="10" font-weight="800" font-family="Inter,Arial" fill="${INK}">Na⁺</text>`:ball(px,py,kk,12);
+    const NA={c:"#FF7800",t:"Na⁺",tc:INK}, dr=(px,py,kk)=>kk==="Na"?`<circle cx="${f1(px)}" cy="${f1(py)}" r="12" fill="${NA.c}" stroke="${INK}" stroke-width="1.4"/><text x="${f1(px)}" y="${f1(py+4)}" text-anchor="middle" font-size="10" font-weight="800" font-family="Inter,Arial" fill="${INK}">Na⁺</text>`:ball(px,py,kk,12);
     if(!j){ for(let r=0;r<4;r++) for(let c=0;c<6;c++) s+=dr(x+36+c*42+(r%2?6:-4),84+r*38+(c%2?6:0),(r+c)%2?"Na":"Cl"); }
     else { s+=ball(x+80,100,"Ag",12)+ball(x+196,122,"Cl",12)+pile(x+140,227,15,["Ag","Cl"],12); }
     s+=b.front+t(x+140,256,l1,{fs:15,w:800})+t(x+140,278,l2,{fs:13,c:GRAY,math:false}); });
@@ -33142,7 +33142,7 @@ const old=A.U3&&A.U3.addSources; if(old) A.U3.addSources=slug=>{ const L={"k-ana
 "use strict";
 const A=window.AS; if(!A||!A.U7) return;
 const T=A.U7, K=A.SIMK={};
-Object.assign(K,{INK:"#1b2328",GRAY:"#5f6b72",RED:"#E00000",BLUE:"#0070C0",TEAL:"#1f8fa8",EL:{H:"#2E75D6",O:"#E00000",N:"#7030A0",C:"#00B050",Cl:"#F28C28",Ca:"#c2255c"}});
+Object.assign(K,{INK:"#1b2328",GRAY:"#5f6b72",RED:"#E00000",BLUE:"#0070C0",TEAL:"#1f8fa8",EL:{H:"#0070C0",O:"#FF0000",C:"#00B050",N:"#7030A0",S:"#FAEE03",P:"#C70C00",F:"#CCFF00",Cl:"#05DB04",Br:"#7B3F00",I:"#AC00A0",He:"#6BD3FE",Ne:"#E1043B",Ar:"#0477C4",Li:"#FF007A",Na:"#FF7800",K:"#0ED6D6",Mg:"#AFB3A4",Ca:"#CECECE",Ba:"#4D23FE",Al:"#64727B",Si:"#828282",B:"#00C78F",Fe:"#30271F",Cu:"#D35828",Zn:"#8B7F76",Ag:"#A4B4BD",Au:"#DEB13C",Pb:"#535353"}});
 const {INK,EL}=K; const clamp=K.clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), f1=K.f1=v=>(+v).toFixed(1);
 K.n0=v=>String(Math.round(v)).replace(/^-0$/,"0").replace(/^-/,"−");
 K.tx=(x,y,t,o={})=>T.t(x,y,t,Object.assign({fs:14.5,w:700,c:INK},o));
@@ -33350,7 +33350,7 @@ function sceneSVG(){ const cx=(JX0+JX1)/2, st=`stroke="${IN}" stroke-width="2.6"
   <g data-v="flow"></g>`; }
 
 /* ---------------- the particle view (canvas) ---------------- */
-const PW=400, PH=434, SURF=244, OC="#E00000", HC="#2E75D6", NC="#7030A0";
+const PW=400, PH=434, SURF=244, OC=A.SIMK.EL.O, HC=A.SIMK.EL.H, NC=A.SIMK.EL.N;
 function Particles(cv){ const dpr=Math.min(2,window.devicePixelRatio||1); cv.width=PW*dpr; cv.height=PH*dpr; const c=cv.getContext("2d"), rnd=T.rng(29);
   const z={}; let W=[], gas=[], bub=null, hits=[], evT=2, wait=.3, clock=0; const MR=17;
   const GP={}; /* letters as shapes, see K.glyph */
@@ -33586,6 +33586,216 @@ V.questions=[
 ];
 })();
 
+/* c9zx_heat.js (Dec 25): A.FHEAT, "Follow the Heat" (t-curves, before the heating curve).
+   Two 10.0-g samples absorb the same heat. The liquid water gets warmer; the ice melts at 0 °C. KE and PE blocks (AS.EN, energy-kit.js) show where the heat went; heat itself is a gold arrow.
+   Model (A.FHEAT.state, no drawing code): site values T.WATER (c of ice and liquid water, heat of fusion). No heat is lost to the room.
+   Original code and drawings. Beaker, hot plate, thermometer and ice cubes come from the equipment bank (A.LABEQ). Load after energy-kit.js and c9zv_simkit.js. */
+(function(){
+"use strict";
+const A=window.AS; if(!A||!A.SIMK||!A.U7||!A.LABEQ||!A.EN) return;
+const T=A.U7, EN=A.EN, EQ=A.LABEQ, K=A.SIMK, Q=A.SIMQ, W0=T.WATER;
+const {INK,GRAY,RED,clamp,f1,n0,tx}=K, H2O=q=>K.water(q.x,q.y,q.a);
+
+/* ---------------- model ---------------- */
+const F=A.FHEAT={}, M=10, HF=W0.Hf, CS=W0.cs, CL=W0.cl; F.QMAX=4180; const UNIT=209;
+/* q joules absorbed by 10.0 g that starts at T0 as "ice" or "liquid" */
+F.state=function(kind,T0,q){ if(kind==="liquid") return {T:Math.min(100,T0+q/(M*CL)),f:1,k:q,p:0};
+  const warm=-T0*M*CS, melt=M*HF; if(q<=warm) return {T:T0+q/(M*CS),f:0,k:q,p:0}; if(q<=warm+melt) return {T:0,f:(q-warm)/melt,k:warm,p:q-warm};
+  const r=q-warm-melt; return {T:r/(M*CL),f:1,k:warm+r,p:melt}; };
+F.SAMPLES={ice0:["ice",0,"Ice at 0 °C","ice"],liq0:["liquid",0,"Liquid water at 0 °C","liquid water"],ice20:["ice",-20,"Ice at −20 °C","colder ice"]};
+
+/* which sample is warmer: "liquid", "ice" or "same" */
+F.readWhich=function(text){ const raw=String(text||"").trim(), R=K.readParts, ask="Say which sample will have the higher temperature, or say that the temperatures will be the same.", no=m=>({ok:false,pos:null,msg:m});
+  if(!raw) return no("Type a prediction here. "+ask); const t=R.clean(raw);
+  if(/^\W*(i )?(do not know|not know|idk|dk|dunno|no idea|not sure|no clue|nothing|whatever|\?+)\W*$/.test(t)) return no("A prediction can be wrong, so make your best guess. "+ask);
+  if(/\?\s*$/.test(raw)||/^ (will|does|which|what|why|how) /.test(t)) return no("Write your prediction as a statement. "+ask);
+  const [claim,why]=R.split(t); let r=which(claim); if(!r&&why!=null) r=which(t); if(!r) return no(ask);
+  if(why!=null&&!R.REASON.test(why)&&!/\b(melt\w*|ice|solid|frozen)\b/.test(why)) return no("Connect your reason to something in the simulation, such as the heat, the ice or the molecules.");
+  return {ok:true,pos:r,msg:"",note:why!=null||/\bso\b|\bif\b|\bwhen\b/.test(t)?"":"You can also add a reason."}; };
+function which(t){ t=t.replace(/\b(ice|cold|icy) water\b/g,"water").replace(/\bwater (ice|in the ice)\b/g,"ice").replace(/\bmelted ice\b/g,"ice");
+  if(/\b(not|neither)\b[^.,;]{0,18}\b(same|equal)\b|\bdifferent\b/.test(t)&&!/\b(warmer|hotter|higher|colder|cooler|lower)\b/.test(t)) return null;
+  if(/\b(same|equal|identical)\b/.test(t.replace(/\bsame (amount|heat|energy|mass)\b/g," "))||/\bneither\b/.test(t)) return "same";
+  const a=t.search(/\b(ice|solid|frozen|left|first)\b/), b=t.search(/\b(water|liquid|right|second)\b/); if(a<0&&b<0) return null; if(a>=0&&b>=0&&!/\b(than|and|but|while|,)\b|,|\b(not)\b/.test(t)) return null;
+  const s=a<0?"liquid":b<0?"ice":a<b?"ice":"liquid", m=t.match(/\b(warmer|hotter|higher|warmest|hottest|highest|faster|more|greater|warm|hot|increase|rise|up|colder|cooler|lower|lowest|coldest|less|slower|cold|cool)\b/);
+  const down=m&&/^(col|coo|low|les|slo)/.test(m[1]), neg=/\bnot\b/.test(t); return (!!down!==neg)?(s==="ice"?"liquid":"ice"):s; }
+
+/* ---------------- one sample: beaker on a hot plate, and a close-up of 12 molecules ---------------- */
+const CW=480, CH=282, ZX=206, ZY=30, ZW=264, ZH=226, HPW=176, BW=96, BX=52;
+function Card(host,side,toggle){ let key, kind, T0, mol=[], clock=0, name; const rnd=T.rng(side?17:41);
+  host.innerHTML=`<h4 data-c="h"></h4><svg data-c="s" viewBox="0 0 ${CW} ${CH}" role="group"></svg><svg data-c="b" viewBox="0 0 ${CW} 196" role="img" aria-label="Where the heat went, and the temperature of the sample"></svg>`;
+  const $=k=>host.querySelector(`[data-c="${k}"]`), hp0=EQ.hotplate({level:"scene",w:HPW,on:false}), hp1=EQ.hotplate({level:"scene",w:HPW,on:true}), HY=256-hp0.h, bk=EQ.beaker({level:"scene",w:BW,fill:0}), BY=HY+hp0.top-bk.h+7;
+  const x0=BX+10.4, x1=BX+BW-8.4, yb=BY+bk.h-8.4, body=y=>`M${x0} ${y}V${yb-9}Q${x0} ${yb} ${x0+9} ${yb}H${x1-9}Q${x1} ${yb} ${x1} ${yb-9}V${y}Z`;
+  $("s").innerHTML=`<g data-c="hit" class="vac-hit" role="button" tabindex="0" aria-label="Hot plates"><rect x="4" y="${HY}" width="${HPW+14}" height="${CH-HY}" fill="#fff" fill-opacity="0"/><g data-c="off">${EQ.at(hp0,8,HY)}</g><g data-c="on">${EQ.at(hp1,8,HY)}</g><text data-c="ht" x="${8+HPW/2}" y="274" font-family="Inter,Arial" font-size="14" font-weight="700" fill="#0e5f72" text-anchor="middle"></text></g>
+   ${EQ.at(bk,BX,BY)}<g data-c="w"></g><g data-c="th"></g><g data-c="fl"></g>
+   <clipPath id="fhc${side}"><rect x="${ZX}" y="${ZY}" width="${ZW}" height="${ZH}" rx="10"/></clipPath>${tx(ZX+ZW/2,20,"Zoom: 12 of the molecules",{fs:14,c:"#17697d"})}<g clip-path="url(#fhc${side})" data-c="z"></g><rect x="${ZX}" y="${ZY}" width="${ZW}" height="${ZH}" rx="10" fill="none" stroke="#1f8fa8" stroke-width="2.5"/>`;
+  const hit=$("hit"); hit.addEventListener("click",toggle); hit.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); toggle(); } });
+  const LX=i=>ZX+41+(i%4)*58+(Math.floor(i/4)%2?8:0), LY=i=>ZY+48+Math.floor(i/4)*65;
+  /* the molecules melt from the top right corner to the bottom left */
+  const ORDER=[3,2,7,1,6,11,0,5,10,4,9,8];
+  function set(k){ key=k; [kind,T0,name]=F.SAMPLES[k]; $("h").textContent=name; mol=Array.from({length:12},(_,i)=>{ const a=rnd()*6.28; return {x:LX(i),y:LY(i),hx:LX(i),hy:LY(i),a:[.4,-.7][(i+Math.floor(i/4))%2],a0:[.4,-.7][(i+Math.floor(i/4))%2],w:(rnd()<.5?-1:1)*(.5+rnd()*.5),vx:Math.cos(a),vy:Math.sin(a),p:rnd()*6.28,free:kind==="liquid"}; }); if(kind==="liquid") for(let i=0;i<260;i++) step(.03,F.state(kind,T0,0)); draw(F.state(kind,T0,0),0,false,false); }
+  function step(dt,s){ clock+=dt; const n=Math.round(s.f*12), fast=clamp(.75+s.T/55,.3,2.6), v=30*fast; if(kind==="ice") ORDER.forEach((j,o)=>{ mol[j].free=o<n; });
+    mol.forEach(q=>{ if(q.free){ const l=Math.hypot(q.vx,q.vy)||1; q.vx=q.vx/l*v; q.vy=q.vy/l*v; q.x+=q.vx*dt; q.y+=q.vy*dt; q.a+=q.w*fast*dt; if(q.x<ZX+27){ q.x=ZX+27; q.vx=Math.abs(q.vx); } if(q.x>ZX+ZW-27){ q.x=ZX+ZW-27; q.vx=-Math.abs(q.vx); } if(q.y<ZY+27){ q.y=ZY+27; q.vy=Math.abs(q.vy); } if(q.y>ZY+ZH-27){ q.y=ZY+ZH-27; q.vy=-Math.abs(q.vy); } }
+      else { const m=3.4*clamp(1+s.T/40,.4,1); q.x=q.hx+Math.sin(clock*7+q.p)*m; q.y=q.hy+Math.cos(clock*6.1+q.p*2)*m; q.a=q.a0+Math.sin(clock*5+q.p)*.1; } });
+    K.apart(mol,50);
+    mol.forEach(q=>{ if(q.free){ q.x=clamp(q.x,ZX+27,ZX+ZW-27); q.y=clamp(q.y,ZY+27,ZY+ZH-27); } }); }
+  function draw(s,q,on,can){ $("off").setAttribute("visibility",on?"hidden":"visible"); $("on").setAttribute("visibility",on?"visible":"hidden"); hit.setAttribute("aria-pressed",on); hit.classList.toggle("off",!can); const end=q>=F.QMAX-.5; $("ht").textContent=!can?"Predict first":end?"Heating complete":on?"On (click to stop)":"Off (click to start)";
+    /* the sample: ice cubes shrink as they melt, and the liquid rises */
+    const lv=yb-46*s.f; let w=s.f>.02?`<path d="${body(lv)}" fill="#bfe0f5"/><path d="M${x0} ${f1(lv)}H${x1}" stroke="#3f8fd0" stroke-width="2.2"/>`:""; if(kind==="ice"&&s.f<.99){ const z=25*Math.sqrt(1-s.f); [[.27,0],[.72,0],[.28,1],[.73,1]].forEach((p,i)=>{ const c=EQ.iceCube({s:z,rot:[-4,5,6,-5][i]}), px=x0+(x1-x0)*p[0], sink=lv+z*.42, stack=yb-2-z*.62-p[1]*(z+2), py=s.f>.3?Math.min(stack,sink-p[1]*z*.8):stack; w+=EQ.at(c,px-c.w/2,py-c.h/2); }); }
+    $("w").innerHTML=w; const th=EQ.digitalThermometer({w:50,h:150,value:n0(s.T)}); $("th").innerHTML=`<g transform="translate(${BX+BW-46} ${yb-154}) rotate(7 25 150)">${th.g}</g>`;
+    /* one arrow = one block of heat: it rises from the hot plate, and the block appears as it arrives */
+    const u=q/UNIT%1; $("fl").innerHTML=on&&!end?`<g opacity="${f1(Math.min(1,Math.sin(u*3.14)*2.2))}">${EN.heat((x0+x1)/2,yb+24-u*50,0,27)}</g>`:"";
+    let z=`<rect x="${ZX}" y="${ZY}" width="${ZW}" height="${ZH}" fill="${s.f<.5?"#edf7fd":"#def0fb"}"/>`;
+    for(let i=0;i<12;i++) for(let j=i+1;j<12;j++){ const a=mol[i], b=mol[j], d=Math.hypot(a.x-b.x,a.y-b.y), fix=!a.free&&!b.free; if(d<(fix?72:64)) z+=`<line x1="${f1(a.x)}" y1="${f1(a.y)}" x2="${f1(b.x)}" y2="${f1(b.y)}" stroke="${INK}" stroke-width="${fix?2.6:1.6}" stroke-dasharray="${fix?"3 5":"2 6"}" stroke-linecap="round" opacity="${fix?1:f1(clamp((66-d)/12,.2,.75))}"/>`; }
+    $("z").innerHTML=z+mol.map(H2O).join("");
+    /* where the heat went, one block = 209 J */
+    const nK=Math.floor(s.k/UNIT+.02), nP=Math.floor(s.p/UNIT+.02), grid=(k,x,y,n)=>n?EN.row(k,n,x,y,{z:16}):tx(x,y+14,"none gained",{a:"start",w:500,fs:14,c:GRAY}), sub={a:"start",w:500,fs:13.5};
+    let b=tx(12,20,"Kinetic energy (KE)",{a:"start"})+tx(12,38,"gained as the molecules",sub)+tx(12,55,"move faster",sub)+grid("ke",12,64,nK)+tx(204,20,"Potential energy (PE)",{a:"start"})+tx(204,38,"gained as intermolecular",sub)+tx(204,55,"forces are overcome",sub)+grid("pe",204,64,nP);
+    b+=`<rect x="12" y="112" width="370" height="1.5" fill="#d5e0e5"/>`+EN.heat(24,140,0,27)+tx(44,146,`Heat absorbed so far: ${Math.round(Math.min(q,F.QMAX))} J`,{a:"start",w:800,fs:16})+tx(12,178,"Each arrow or block is 209 J.",{a:"start",w:500,fs:14,c:GRAY});
+    const tm=K.therm(419,14,168,15,-20,100,s.T), y0=tm.y(T0), y1=tm.y(s.T); b+=tm.svg+`<path d="M405 ${f1(y0)}H433" stroke="${INK}" stroke-width="2" stroke-dasharray="4 3"/>`+tx(436,y0+(y0-y1>15?4.5:15),"start",{a:"start",fs:13})+(y0-y1>15?`<path d="M405 ${f1(y1)}H433" stroke="${INK}" stroke-width="2"/>`:"")+tx(436,y1+(y0-y1>15?4.5:-3),`${n0(s.T)} °C`,{a:"start",fs:13.5,w:800});
+    $("b").innerHTML=b; }
+  return {set,step,draw,state:q=>F.state(kind,T0,q),get mol(){ return mol; },get name(){ return name; },get short(){ return F.SAMPLES[key][3]; },get T0(){ return T0; }}; }
+
+/* ---------------- the simulation ---------------- */
+F.QX="Both samples absorbed the same amount of heat, but the temperature of the ice did not change while it melted. Explain why, in terms of energy and intermolecular forces.";
+F.Sim=function(host){ let q=0,on=false,slow=true,right="liq0",rows=[],pr=null,open=false,tick=9,log=[]; const STEP=836;
+  host.innerHTML=`<div class="lab-b"><p class="lab-purpose"><b>Purpose:</b> Find out what happens to the heat that a substance absorbs.</p>
+   <p class="how">Each beaker holds a 10.0-g sample of H₂O. The two hot plates give both samples the same amount of heat at the same rate. Click either <b>hot plate</b> in the picture to turn both of them on or off.</p>
+   <div data-r="pr"></div>
+   <div class="controls"><span class="ctl-label">Compare ice at 0 °C with</span><div class="seg" role="group" aria-label="Second sample" data-r="sm"><button type="button" data-s="liq0" aria-pressed="true">Liquid water at 0 °C</button><button type="button" data-s="ice20" aria-pressed="false">Ice at −20 °C</button></div></div>
+   <div class="controls"><span class="ctl-label">Speed</span><div class="seg" role="group" aria-label="Speed" data-r="sp"><button type="button" data-s="1" aria-pressed="true">Slow</button><button type="button" data-s="0" aria-pressed="false">Normal</button></div><button class="btn ghost sm" type="button" data-r="re">Start over</button></div>
+   <div class="vac-two fh-two"><div class="vac-gr fh-card" data-r="a"></div><div class="vac-gr fh-card" data-r="b"></div></div>
+   <div class="vac-key"><span><svg width="46" height="14" aria-hidden="true"><line x1="3" x2="43" y1="7" y2="7" stroke="${INK}" stroke-width="2.6" stroke-dasharray="3 5" stroke-linecap="round"/></svg><b>intermolecular forces</b></span>${["heat","ke","pe"].map(k=>`<span>${EN.key([k])}</span>`).join("")}<em>Particles are not to scale, and the change in their speed is exaggerated. No heat is lost to the room.</em></div>
+   <div class="vac-two vac-low"><div class="vac-gr"><h4>Temperature and heat absorbed</h4><div data-r="g"></div></div><div class="vac-side"><table class="nt vac-tbl"><thead><tr><th>Heat absorbed by each sample (J)</th><th data-r="h1"></th><th>Ice left in the first beaker (g)</th><th data-r="h2"></th></tr></thead><tbody data-r="tb"></tbody></table><div class="t7-card vac-inv" data-r="inv" aria-live="polite"></div></div></div>
+   <div class="vac-why" data-r="why"></div></div>`;
+  const $=k=>host.querySelector(`[data-r="${k}"]`), can=()=>pr.ready&&q<F.QMAX;
+  const toggle=()=>{ if(!pr.ready){ pr.first(); return; } if(q>=F.QMAX) return; on=!on; if(on) pr.lock(); paint(); };
+  const L=Card($("a"),0,toggle), R=Card($("b"),1,toggle); L.set("ice0"); R.set(right);
+  pr=Q.predict($("pr"),{intro:"Predict what will happen when ice at 0 °C and liquid water at 0 °C absorb the same amount of heat.",wait:"Submit a prediction to turn on the hot plates.",go:"Prediction recorded. Click a hot plate in the picture and compare what happens.",start:()=>paint(),
+   items:[{q:"Which sample will have the higher temperature? Explain your thinking.",read:F.readWhich,saw:"The liquid water had the higher temperature."},{q:"What will happen to the temperature of the ice as it absorbs heat? Explain your thinking.",read:t=>K.readPrediction("temp",t,0),saw:"The temperature of the ice stayed at 0 °C while it melted."}],
+   revise:{q:"Revise your prediction. Describe what happened to both samples, and use your data.",sample:"The ice stayed at 0 °C while it melted, but the temperature of the liquid water increased.",key:["The temperature of the ice stayed the same, 0 °C, while it melted.", "The temperature of the liquid water increased."]}});
+  function graph(){ const W=520,H=322,x0=62,y0=268,w=436,h=248,X=v=>x0+v/F.QMAX*w,lo=-20,Y=t=>y0-(t-lo)/(100-lo)*h; let s=`<rect x="${x0}" y="${y0-h}" width="${w}" height="${h}" fill="#fbfdfe"/>`;
+    for(let t=lo;t<=100;t+=20) s+=`<line x1="${x0}" x2="${x0+w}" y1="${Y(t)}" y2="${Y(t)}" stroke="${t===0?"#9fb3bd":"#dfe7eb"}"/>`+tx(x0-9,Y(t)+4.5,n0(t),{a:"end",w:600,fs:13,c:GRAY}); for(let v=0;v<=4000;v+=1000) s+=`<line y1="${y0}" y2="${y0-h}" x1="${X(v)}" x2="${X(v)}" stroke="#eaf0f3"/>`+tx(X(v),y0+18,String(v),{w:600,fs:13,c:GRAY});
+    const line=(C,col)=>{ let d=""; const n=60; for(let i=0;i<=n;i++){ const v=q*i/n; d+=(i?"L":"M")+f1(X(v))+" "+f1(Y(C.state(v).T)); } return `<path d="${d}" fill="none" stroke="${col}" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/>`; };
+    const a=Y(L.state(q).T), b=Y(R.state(q).T), near=Math.abs(a-b)<24, lab=(C,y,col,dy)=>{ const x=X(q), end=x>x0+w-170; return `<circle cx="${f1(x)}" cy="${f1(y)}" r="6.5" fill="${col}" stroke="#fff" stroke-width="1.6"/>`+tx(end?x-11:x+11,y+dy,`${C.state(q).f>=1&&C.short!=="liquid water"?"melted "+C.short:C.short}: ${n0(C.state(q).T)} °C`,{a:end?"end":"start",fs:14,w:800,c:col}); };
+    s+=line(R,"#c05600")+line(L,"#0e5f72")+lab(R,b,"#c05600",b>a+1?(lo<0&&near?18:-10):-10)+lab(L,a,"#0e5f72",b>a+1?-10:near?18:-10);
+    s+=`<path d="M${x0} ${y0-h}V${y0}H${x0+w}" fill="none" stroke="${INK}" stroke-width="2.4"/>`+tx(x0+w/2,y0+42,"Heat absorbed by each sample (J)")+`<g transform="rotate(-90 18 ${y0-h/2})">${tx(18,y0-h/2,"Temperature (°C)")}</g>`;
+    $("g").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Graph of the temperature of each sample against the heat it absorbed">${s}</svg>`; }
+  function table(){ $("h1").textContent="Temperature of the "+(right==="ice20"?"ice that began at 0 °C":"ice sample")+" (°C)"; $("h2").textContent="Temperature of the "+(right==="ice20"?"ice that began at −20 °C":"liquid water")+" (°C)"; $("tb").innerHTML=rows.map(v=>{ const a=L.state(v), b=R.state(v); return `<tr><td>${v}</td><td>${n0(a.T)}</td><td>${f1(M*(1-a.f)).replace("-","")}</td><td>${n0(b.T)}</td></tr>`; }).join(""); }
+  function info(){ const s=L.state(q); let h;
+    if(!open) h=`<b>Investigate</b><span>${q<=0?"Compare the thermometers, the molecules and the blocks of energy as the samples absorb heat.":s.f<.999?"Follow the ice until all of it has melted. Compare the kinetic energy and the potential energy each sample has gained.":"All of the ice has melted. Compare the blocks of kinetic energy and potential energy in the two samples."}</span>`;
+    else h=right==="ice20"?`<b>Investigate</b><span>One sample of ice began below its melting point. Find the point on the graph where its temperature stops increasing.</span>`:`<b>Investigate</b><span>Now compare ice at 0 °C with ice at −20 °C.</span>`; if($("inv").innerHTML!==h) $("inv").innerHTML=h; }
+  function reveal(){ if(open) return; open=true; $("why").innerHTML=`<div data-r="ex"><b>Heat and melting</b><div></div></div>`; Q.explain($("ex").querySelector("div"),{id:"melt",q:F.QX,key:["The heat was used to overcome intermolecular forces.", "The average kinetic energy of the molecules did not change."],sample:"The heat absorbed by the ice was used to overcome the intermolecular forces that hold the water molecules in fixed positions. The potential energy of the molecules increased, but their average kinetic energy did not change. Since temperature is a measure of average kinetic energy, the temperature stayed at 0 °C until all of the ice had melted."}); }
+  function paint(){ if(!pr) return; L.draw(L.state(q),q,on,can()||q>=F.QMAX&&pr.ready); R.draw(R.state(q),q,on,can()||q>=F.QMAX&&pr.ready); }
+  function restart(){ q=0; on=false; rows=[0]; L.set("ice0"); R.set(right); table(); graph(); info(); paint(); }
+  function heat(dt){ if(!on) return; const was=q; q=Math.min(F.QMAX,q+dt*(slow?95:170)); for(let v=STEP;v<=F.QMAX;v+=STEP) if(was<v-1e-6&&q>=v-1e-6){ rows.push(v); table(); } if(right==="liq0"&&was<2090&&q>=2090) pr.evidence(); if(L.state(q).f>=1&&q>=3400&&was<3400) reveal(); if(q>=F.QMAX) on=false; info(); }
+  $("sm").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; right=b.dataset.s; $("sm").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false")); restart(); });
+  $("sp").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; slow=b.dataset.s==="1"; $("sp").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false")); });
+  $("re").addEventListener("click",restart); restart();
+  T.loop($("a").querySelector("svg"),dt=>{ if(!(dt>0)) return; dt=Math.min(dt,.05); heat(dt); const k=slow?.7:1; L.step(dt*k,L.state(q)); R.step(dt*k,R.state(q)); paint(); tick+=dt; if(tick>.08&&on){ tick=0; graph(); } });
+  F._last={L,R,get q(){ return q; },get on(){ return on; },get rows(){ return rows; },advance:s=>{ for(let t=0;t<s;t+=.02){ heat(.02); L.step(.02,L.state(q)); R.step(.02,R.state(q)); } paint(); graph(); }}; };
+
+F.questions=[
+ {type:"mc",stem:"Ice at 0 °C absorbs heat on a hot plate and begins to melt. Which statement describes the water molecules while the ice melts?",choices:["Their average kinetic energy increases, and their potential energy stays the same.","Their average kinetic energy stays the same, and their potential energy increases.","Their average kinetic energy and their potential energy both increase.","Their average kinetic energy and their potential energy both stay the same."],ans:2,explain:"The temperature stays at 0 °C, so the average kinetic energy does not change. The absorbed energy overcomes intermolecular forces, so the potential energy increases."},
+ {type:"mc",stem:"A beaker contains ice and liquid water, both at 0 °C. Which statement compares the molecules in the ice with the molecules in the liquid water?",choices:["The molecules in the ice have no kinetic energy.","The molecules in the ice have a lower average kinetic energy.","The molecules in both have the same average kinetic energy.","The molecules in the ice have a higher average kinetic energy."],ans:3,explain:"Temperature is a measure of average kinetic energy. Both are at 0 °C, so the average kinetic energy is the same. The molecules in ice vibrate in fixed positions."},
+ {type:"mc",stem:"After each sample absorbed 1672 J of heat, the liquid water was at 40 °C, but the ice sample was still at 0 °C. Where did the heat absorbed by the ice sample go?",choices:["It was lost to the air in the room.","It made all of the molecules move faster.","It broke the covalent bonds in half of the water molecules.","It overcame intermolecular forces in the ice that melted."],ans:4,explain:"Both samples absorbed the same heat. In the ice sample, the energy went into freeing molecules from their fixed positions. The covalent bonds inside the molecules did not break."},
+ {type:"mc",stem:"A 10.0-g sample of ice at −20 °C is heated until it starts to melt. Which change occurs first?",choices:["The molecules vibrate faster, and the temperature increases to 0 °C.","The molecules leave their fixed positions while the temperature stays at −20 °C.","The ice melts at −20 °C, and then the liquid water warms to 0 °C.","The potential energy increases while the average kinetic energy stays the same."],ans:1,explain:"The ice has to reach its melting point before it can melt. Until then, the absorbed heat increases the average kinetic energy of the molecules."},
+ {type:"cr",key:["Refute the statement.", "The temperature of the ice stayed at 0 °C while it absorbed heat and melted."],stem:"A student states that a substance always gets warmer when it absorbs heat. Support or refute the student’s statement. Cite evidence from your data table.",parts:["Support or refute","Evidence"],model:["Refute.","The ice sample absorbed 1672 J of heat, but its temperature stayed at 0 °C while the mass of ice decreased from 10.0 g to 5.0 g."]},
+ {type:"cr",key:["One piece of evidence, such as the mass of ice decreasing."],stem:"A second student says that the ice stayed at 0 °C because it did not absorb any heat. Describe one piece of evidence from the simulation that shows the ice absorbed heat.",parts:["Evidence"],model:["The mass of ice decreased as it melted. Melting requires energy, so the ice absorbed heat."]},
+ {type:"cr",key:["The temperature stays the same.", "The heat overcomes intermolecular forces, or melts the ice."],stem:"A cooler holds ice and liquid water, both at 0 °C. The cooler absorbs heat from the air, and some of the ice melts. State what happens to the temperature in the cooler while the ice melts. Then describe what the absorbed heat does.",parts:["Temperature","What the absorbed heat does"],model:["The temperature stays the same, at 0 °C.","The heat overcomes intermolecular forces in the ice, so the ice melts. The potential energy of the molecules increases."]}
+];
+})();
+
+/* c9zx_pull.js (Dec 25): A.PULL, "Pulling Molecules Apart" (b-imfprops, before Boiling Race).
+   Students drag one molecule away from another, count the energy it takes, and compare it with the boiling points.
+   Energy to separate two molecules of each substance (depth of the attraction, kJ/mol):
+     CH4 2.2, NH3 13.3, H2O 21.0: S22 benchmark set, Jurecka et al. 2006 (0.53, 3.17, 5.02 kcal/mol)
+     HCl 8.3: Elrod and Saykally 1995 (692 per cm)
+   Boiling points (CRC Handbook): CH4 -161.5 (shown as -162, as on the rest of the site), HCl -85.1, NH3 -33.3, H2O 100.0 °C.
+   The curve of energy against distance is one simple shape, scaled to each depth. Original code and drawings. Load after c9zv_simkit.js. */
+(function(){
+"use strict";
+const A=window.AS; if(!A||!A.SIMK||!A.U7) return;
+const T=A.U7, K=A.SIMK, Q=A.SIMQ, {INK,GRAY,RED,BLUE,TEAL,clamp,f1,n0,tx}=K, EN=A.EN;
+const P=A.PULL={};
+const ring=(a,r)=>[Math.cos(a)*r,Math.sin(a)*r];
+P.MOL={
+ CH4:{n:"CH₄",name:"methane",D:2.2,bp:-162,polar:false,force:"London dispersion forces",m:{atoms:[["C",0,0,13]].concat([45,135,225,315].map(d=>["H",...ring(d*Math.PI/180,20),8])),bonds:[[0,1,1],[0,2,1],[0,3,1],[0,4,1]]},a:[0,0],face:[20,20]},
+ HCl:{n:"HCl",name:"hydrogen chloride",D:8.3,bp:-85.1,polar:true,force:"dipole–dipole forces",m:{atoms:[["Cl",0,0,16],["H",24,0,8]],bonds:[[0,1,1]]},a:[0,-.35],face:[30,14]},
+ NH3:{n:"NH₃",name:"ammonia",D:13.3,bp:-33.3,polar:true,force:"hydrogen bonds",m:{atoms:[["N",0,0,12.5]].concat([-75,0,75].map(d=>["H",...ring(d*Math.PI/180,20),8])),bonds:[[0,1,1],[0,2,1],[0,3,1]]},a:[-75*Math.PI/180,0],face:[27,12]},
+ H2O:{n:"H₂O",name:"water",D:21,bp:100,polar:true,force:"hydrogen bonds",m:K.MOL.H2O,a:[-(Math.PI/2-.91),-Math.PI/2],face:[25,12]} };
+P.ORDER=["CH4","HCl","NH3","H2O"];
+/* model: y = extra distance / 45 px. Energy used so far and the attraction at that distance */
+const L=45, D0=104, KS=.0013, FREE=.95;
+P.energy=(k,y)=>P.MOL[k].D*(1-(1+y)*Math.exp(-y)); P.pull=(k,y)=>P.MOL[k].D*y*Math.exp(-y)/L;
+
+/* reads which substance a prediction names */
+const NAMES=[["CH4",/\b(ch4|ch₄|methane|c h 4)\b|ch₄/],["HCl",/\b(hcl|hydrogen chloride|chlor\w*)\b/],["NH3",/\b(nh3|ammonia|amonia|ammonium)\b|nh₃/],["H2O",/\b(h2o|water|h20)\b|h₂o/]];
+P.readName=function(text){ const raw=String(text||"").trim(), R=K.readParts, ask="Name one of the four substances.", no=m=>({ok:false,pos:null,msg:m}); if(!raw) return no("Type a prediction here. "+ask); const t=R.clean(raw);
+  if(/^\W*(i )?(do not know|not know|idk|dk|dunno|no idea|not sure|no clue|whatever|\?+)\W*$/.test(t)) return no("A prediction can be wrong, so make your best guess. "+ask); if(/\?\s*$/.test(raw)) return no("Write your prediction as a statement. "+ask);
+  const [claim,why]=R.split(t), find=s=>NAMES.map(([k,re])=>[k,s.search(re)]).filter(q=>q[1]>=0).sort((a,b)=>a[1]-b[1]); let f=find(claim); if(!f.length&&why!=null) f=find(t); if(!f.length) return no(ask);
+  if(f.length>1&&!/\b(than|not|then|over|compared|while)\b/.test(claim)) return no("Choose one substance.");
+  if(why!=null&&!R.REASON.test(why)&&!/\b(polar\w*|nonpolar|charges?|bonds?|bonding|bonded|strong\w*|weak\w*|electroneg\w*|heav\w*|light\w*|mass|small\w*|big\w*|large\w*|size|hydrogens?|carbon|imfs?|dipoles?|dispersion|shape|symmetr\w*|electrons?|hold|stick\w*|pull\w*)\b/.test(why)) return no("Connect your reason to the molecules, such as their polarity, their charges or the forces between them.");
+  return {ok:true,pos:f[0][0],msg:"",note:why!=null||/\bso\b|\bbecuase\b/.test(t)?"":"You can also add a reason."}; };
+
+P.QX="Water boils at 100 °C, but methane boils at −162 °C. Explain this difference in terms of molecular polarity and the strength of the intermolecular forces.";
+P.Sim=function(host){ let key="CH4", d=0, p=0, grab=null, auto=false, done={}, state="together", clock=0, best=0, shown=false, u=0; const W=640, H=286, LX=120, CY=150, SC=1.6;
+  host.innerHTML=`<div class="lab-b"><p class="lab-purpose"><b>Purpose:</b> Find out how molecular polarity affects the energy needed to pull molecules apart, and how that energy is related to boiling point.</p>
+   <p class="how">Two molecules of the same substance attract each other. Drag the <b>molecule on the right</b> away from the other one until it is free. If you let go too soon, the attraction pulls it back.</p><div data-r="pr"></div>
+   <div class="controls"><span class="ctl-label">Substance</span><div class="seg" role="group" aria-label="Substance" data-r="sb">${P.ORDER.map(k=>`<button type="button" data-s="${k}" aria-pressed="${k===key}">${P.MOL[k].n} (${P.MOL[k].name})</button>`).join("")}</div></div>
+   <div class="controls"><button class="btn sm" type="button" data-r="au">Pull slowly for me</button><button class="btn ghost sm" type="button" data-r="re">Put them back together</button></div>
+   <div class="vac-gr pl-st"><svg data-r="sc" viewBox="0 0 ${W} ${H}" role="group" aria-label="Two molecules that attract each other"><g data-r="bg"></g><g data-r="mv" class="pl-mv" role="button" tabindex="0" aria-label="Molecule on the right. Drag it, or press the right arrow key to pull harder."></g></svg></div>
+   <div class="vac-read"><div class="vac-now" aria-live="polite"><b data-r="s1"></b><span data-r="s2"></span></div></div>
+   <div class="vac-two vac-low"><div class="vac-gr"><h4>Potential energy (PE) gained as two molecules separate</h4><svg data-r="en" viewBox="0 0 520 262" role="img" aria-label="Potential energy gained by each pair of molecules, in blocks. One block is 1 kilojoule per mole."></svg></div>
+    <div class="vac-side"><table class="nt vac-tbl"><thead><tr><th>Substance</th><th>Polar or nonpolar</th><th>Energy to separate the molecules (kJ/mol)</th><th>Boiling point (°C)</th></tr></thead><tbody data-r="tb"></tbody></table><div class="t7-card vac-inv" data-r="inv" aria-live="polite"></div></div></div>
+   <div class="vac-key"><span><svg width="46" height="14" aria-hidden="true"><line x1="3" x2="43" y1="7" y2="7" stroke="${INK}" stroke-width="3" stroke-dasharray="3 6" stroke-linecap="round"/></svg><b>intermolecular force</b></span><span><svg width="18" height="18" aria-hidden="true">${EN.pe(1,1,16)}</svg><b>1 kJ/mol of potential energy (PE)</b></span><em>Particles are not to scale. The energies are for one pair of molecules in the gas phase. In a liquid, each molecule is attracted to several neighbors. The size of a molecule also affects its intermolecular forces, and larger nonpolar molecules can have higher boiling points than these.</em></div>
+   <div data-r="gb" hidden class="vac-gr"><h4>Energy to separate the molecules and boiling point</h4><div data-r="g"></div></div><div class="vac-why" data-r="why"></div></div>`;
+  const $=k=>host.querySelector(`[data-r="${k}"]`), all=()=>P.ORDER.every(k=>done[k]), M=()=>P.MOL[key];
+  const pr=Q.predict($("pr"),{intro:"Predict how these four substances will compare: CH₄, HCl, NH₃ and H₂O.",wait:"Submit a prediction, then pull the molecules apart.",go:"Prediction recorded. Pull apart the molecules of all four substances and compare the energy.",start:()=>info(),
+   items:[{q:"Which molecules will take the most energy to pull apart? Explain your thinking.",read:P.readName,saw:"The H₂O molecules took the most energy."},{q:"Which substance will have the lowest boiling point? Explain your thinking.",read:P.readName,saw:"CH₄ has the lowest boiling point."}],
+   revise:{q:"Revise your prediction. Describe how the energy needed to separate the molecules is related to boiling point, and use your data.",sample:"The more energy needed to separate the molecules, the higher the boiling point. Water needed the most energy and has the highest boiling point, 100 °C. Methane needed the least and has the lowest, −162 °C.",key:["More energy to separate the molecules goes with a higher boiling point.", "Data for at least one substance."]}});
+  const X=()=>LX+D0+d, y=()=>d/L;
+  function reset(k){ if(k) key=k; d=p=0; grab=null; auto=false; state="together"; best=0; u=0; info(); paint(); }
+  function step(dt){ clock+=dt; if(state==="free"){ d+=(300-d)*Math.min(1,dt*2); return; } if(auto) p+=dt*34; const F=P.pull(key,y())/KS, held=grab!=null||auto||p>0, v=held?9*(p-d-F):-9*F; d=clamp(d+clamp(v,-420,420)*dt,0,320); u=P.energy(key,y());
+    best=Math.max(best,u/M().D); if(!held&&state==="pull"&&d<4){ state=best>.05?"back":"together"; best=0; info(); } else if(held&&state!=="pull"&&d>3){ state="pull"; info(); }
+    if(u>=FREE*M().D){ state="free"; u=M().D; auto=false; grab=null; p=0; done[key]=true; table(); info(); if(all()&&!shown) reveal(); } }
+  const label=(m,x,yy,a,s)=>!m.polar?"":m.m.atoms.map((q,i)=>{ const c=Math.cos(a), n=Math.sin(a), ax=x+(q[1]*c-q[2]*n)*s, ay=yy+(q[1]*n+q[2]*c)*s; let vx, vy; if(i===0){ let sx=0, sy=0; m.m.atoms.slice(1).forEach(r=>{ sx+=r[1]*c-r[2]*n; sy+=r[1]*n+r[2]*c; }); const l=Math.hypot(sx,sy)||1; vx=-sx/l; vy=-sy/l; if(Math.abs(vy)<.5){ vx=vx<0?-.72:.72; vy=.7; } } else { const l=Math.hypot(ax-x,ay-yy)||1; vx=(ax-x)/l; vy=(ay-yy)/l; if(Math.abs(vy)<.3){ vx*=.35; vy=.95; } } const r=q[3]*s+13; return K.glyph(i===0?"δ−":"δ+",ax+vx*r,ay+vy*r+5,{fs:17,c:i===0?"#c40000":"#1c5fb0"}); }).join("");
+  function paint(){ const m=M(), j=1.2, x1=LX+Math.sin(clock*1.9)*j, y1=CY+Math.cos(clock*1.6)*j, x2=X()+Math.sin(clock*1.8+1)*j, y2=CY+Math.sin(clock*1.5+2)*j, w=1.8+m.D/21*4, op=state==="free"?0:clamp(1.15-y()/5,0,1), a1=x1+m.face[0]*SC+4, a2=x2-m.face[1]*SC-4;
+    let s=`<rect x="0" y="0" width="${W}" height="${H}" fill="#fff"/>`+tx(18,28,`Two molecules of ${m.name}, ${m.n}`,{a:"start",fs:16})+tx(18,48,m.polar?"polar":"nonpolar: the charge is spread evenly",{a:"start",fs:14.5,c:GRAY,w:600});
+    if(a2>a1+4) s+=`<line x1="${f1(a1)}" y1="${f1(y1)}" x2="${f1(a2)}" y2="${f1(y2)}" stroke="${INK}" stroke-width="${f1(w)}" stroke-dasharray="${f1(w*.9)} ${f1(w*1.3+4)}" stroke-linecap="round" opacity="${f1(op)}"/>`;
+    if(state!=="free") s+=tx((x1+x2)/2+4,CY+92,m.force,{fs:14.5,c:"#0e5f72"})+`<path d="M${f1((a1+a2)/2)} ${CY+76}V${CY+12}" stroke="#0e5f72" stroke-width="1.4"/>`; else s+=tx(LX+190,CY+92,"The molecules are separated.",{fs:14.5,c:"#0e5f72"});
+    s+=K.draw(m.m,x1,y1,m.a[0],SC)+label(m,x1,y1,m.a[0],SC); $("bg").innerHTML=s;
+    const hx=LX+D0+Math.max(d,p)+62, sx=x2+(key==="HCl"?50:30), held=state!=="free"&&(grab!=null||auto||p>0), n=9, zz=Array.from({length:n*2+1},(_,i)=>`${f1(sx+(hx-sx)*i/(n*2))} ${f1(y2+(i===0||i===n*2?0:i%2?-7:7))}`).join("L");
+    let g=""; if(state!=="free") g+=`<path d="M${zz}" fill="none" stroke="#868e96" stroke-width="2.6" stroke-linejoin="round"/><circle cx="${f1(hx+12)}" cy="${f1(y2)}" r="13" fill="${held?"#ffe066":"#e7f5f8"}" stroke="${TEAL}" stroke-width="3"/><path d="M${f1(hx+7)} ${f1(y2)}h9m-4 -4l4 4l-4 4" fill="none" stroke="${INK}" stroke-width="2"/>`+(d<2&&!held?tx(hx+34,y2+5,pr.ready?"Drag to pull":"Predict first",{a:"start",fs:14.5,c:"#0e5f72"}):"");
+    g+=K.draw(m.m,x2,y2,m.a[1],SC)+label(m,x2,y2,m.a[1],SC); K.face($("mv"),g,[f1(x2-46),f1(y2-52),f1(Math.max(104,hx-x2+74)),104]); bars(); }
+  function bars(){ let s=""; P.ORDER.forEach((k,i)=>{ const yy=18+i*60, now=k===key&&!done[k]||k===key&&state!=="free"&&(grab!=null||auto), n=k===key&&state!=="free"?(done[k]&&!now?Math.floor(P.MOL[k].D):Math.floor(u+.02)):done[k]?Math.floor(P.MOL[k].D):0; s+=`<rect x="4" y="${yy-14}" width="512" height="54" rx="8" fill="${k===key?"#e7f5f8":"#fff"}"/>`+tx(14,yy+6,`${P.MOL[k].n} (${P.MOL[k].name})`,{a:"start",fs:14})+tx(506,yy+6,done[k]?f1(P.MOL[k].D)+" kJ/mol":"",{a:"end",fs:14})+(n?EN.row("pe",n,14,yy+13,{z:21,per:21}):tx(14,yy+30,done[k]||k===key?"0 blocks":"not tested yet",{a:"start",w:500,fs:14,c:GRAY})); }); $("en").innerHTML=s; }
+  function table(){ $("tb").innerHTML=P.ORDER.map(k=>{ const m=P.MOL[k]; return `<tr><td>${m.n}</td><td>${m.polar?"polar":"nonpolar"}</td><td>${done[k]?f1(m.D):"–"}</td><td>${shown?n0(m.bp):"–"}</td></tr>`; }).join(""); }
+  function info(){ const m=M(), S=state==="free"?["Separated",`This took ${f1(m.D)} kJ/mol. The covalent bonds inside each molecule did not break.`]:state==="back"?["Pulled back together","The attraction between the molecules pulled them back. They need more energy to separate."]:state==="pull"?["Pulling","Energy is being used to overcome the "+m.force+" between the molecules."]:["Together",m.polar?"The positive end of one molecule attracts the negative end of the other.":"These molecules have only weak London dispersion forces between them."];
+    $("s1").textContent=S[0]; $("s2").textContent=S[1]; const n=P.ORDER.filter(k=>done[k]).length; $("inv").innerHTML=n<4?`<b>Investigate</b><span>Separate the molecules of all four substances. So far you have ${n} of 4.</span>`:`<b>Investigate</b><span>Compare the energy with the boiling points in the table and on the graph.</span>`; }
+  function graph(){ const GW=560,GH=320,x0=74,y0=262,w=462,h=240,X=v=>x0+v/24*w,Y=t=>y0-(t+200)/340*h; let s=`<rect x="${x0}" y="${y0-h}" width="${w}" height="${h}" fill="#fbfdfe"/>`; for(let t=-200;t<=100;t+=50) s+=`<line x1="${x0}" x2="${x0+w}" y1="${Y(t)}" y2="${Y(t)}" stroke="#dfe7eb"/>`+tx(x0-9,Y(t)+4.5,n0(t),{a:"end",w:600,fs:13,c:GRAY}); for(let v=0;v<=20;v+=5) s+=`<line y1="${y0}" y2="${y0-h}" x1="${X(v)}" x2="${X(v)}" stroke="#eaf0f3"/>`+tx(X(v),y0+18,String(v),{w:600,fs:13,c:GRAY});
+    P.ORDER.forEach(k=>{ const m=P.MOL[k]; s+=`<circle cx="${f1(X(m.D))}" cy="${f1(Y(m.bp))}" r="7.5" fill="${m.polar?BLUE:"#c05600"}" stroke="#fff" stroke-width="1.6"/>`+tx(X(m.D)+(k==="H2O"?-13:13),Y(m.bp)+5,`${m.n}: ${n0(m.bp)} °C`,{a:k==="H2O"?"end":"start",fs:14}); });
+    s+=`<path d="M${x0} ${y0-h}V${y0}H${x0+w}" fill="none" stroke="${INK}" stroke-width="2.4"/>`+tx(x0+w/2,y0+42,"Energy to separate two molecules (kJ/mol)")+`<g transform="rotate(-90 20 ${y0-h/2})">${tx(20,y0-h/2,"Boiling point (°C)")}</g>`; $("g").innerHTML=`<svg viewBox="0 0 ${GW} ${GH}" role="img" aria-label="Graph of boiling point against the energy needed to separate two molecules">${s}</svg>`; }
+  function reveal(){ shown=true; table(); $("gb").hidden=false; graph(); pr.evidence(); $("why").innerHTML=`<div><b>Polarity, energy and boiling point</b><div data-r="ex"></div></div>`; Q.explain($("ex"),{id:"pull",q:P.QX,key:["Water is polar, and methane is nonpolar.", "The intermolecular forces between water molecules are stronger."],sample:"Water molecules are polar, and methane molecules are nonpolar. The intermolecular forces between water molecules are much stronger than those between methane molecules. The stronger forces take more energy to overcome, so water boils at a much higher temperature."}); info(); }
+  const svg=$("sc"), mv=$("mv"), at=e=>{ const r=svg.getBoundingClientRect(); return (e.clientX-r.left)*W/r.width; }, can=()=>{ if(!pr.ready){ pr.first(); return false; } pr.lock(); return true; };
+  mv.addEventListener("pointerdown",e=>{ if(state==="free"||!can()) return; e.preventDefault(); auto=false; grab=at(e)-p; try{ mv.setPointerCapture(e.pointerId); }catch(_){} });
+  mv.addEventListener("pointermove",e=>{ if(grab!=null) p=clamp(at(e)-grab,0,W-LX-D0-86); });
+  const drop=()=>{ if(grab!=null){ grab=null; p=0; } }; mv.addEventListener("pointerup",drop); mv.addEventListener("pointercancel",drop);
+  mv.addEventListener("keydown",e=>{ if(state==="free") return; if(e.key==="ArrowRight"||e.key==="ArrowLeft"){ e.preventDefault(); if(!can()) return; auto=false; p=clamp(p+(e.key==="ArrowRight"?14:-14),0,400); } });
+  $("au").addEventListener("click",()=>{ if(!can()) return; if(state==="free") reset(); auto=true; }); $("re").addEventListener("click",()=>reset());
+  K.seg($("sb"),k=>reset(k)); table(); info(); reset();
+  T.loop(svg,dt=>{ if(!(dt>0)) return; step(Math.min(dt,.04)); paint(); });
+  P._last={get s(){ return {key,d,u,state,done:Object.keys(done)}; },advance:s=>{ for(let t=0;t<s;t+=.02) step(.02); paint(); },set p(v){ p=v; }}; };
+
+P.questions=[
+ {type:"mc",stem:"Which particle diagram change shows what happens when liquid ammonia, NH<sub>3</sub>, boils?",choices:["The NH<sub>3</sub> molecules move far apart, and each molecule stays whole.","The NH<sub>3</sub> molecules break into nitrogen atoms and hydrogen atoms.","The NH<sub>3</sub> molecules join to form larger molecules.","The NH<sub>3</sub> molecules move into fixed positions."],ans:1,explain:"Boiling overcomes the intermolecular forces between molecules. The covalent bonds inside each molecule do not break."},
+ {type:"mc",stem:"Based on the data from the simulation, which statement describes the relationship between intermolecular forces and boiling point?",choices:["The stronger the intermolecular forces, the lower the boiling point.","The weaker the intermolecular forces, the higher the boiling point.","The stronger the intermolecular forces, the higher the boiling point.","The strength of the intermolecular forces does not affect the boiling point."],ans:3,explain:"Stronger intermolecular forces take more energy to overcome, so the substance boils at a higher temperature."},
+ {type:"mc",stem:"At −100 °C, a sample of CH<sub>4</sub> is a gas and a sample of HCl is a liquid. Which statement explains this difference?",choices:["CH<sub>4</sub> has stronger covalent bonds than HCl.","CH<sub>4</sub> molecules are attracted to each other more strongly than HCl molecules.","HCl molecules have no attraction for each other.","HCl molecules are polar and are attracted to each other more strongly than CH<sub>4</sub> molecules."],ans:4,explain:"The attractions between the polar HCl molecules are strong enough to keep them together as a liquid at −100 °C. The weaker attractions between CH<sub>4</sub> molecules are not."},
+ {type:"mc",stem:"When two water molecules attract each other, which parts of the molecules are closest together?",choices:["the oxygen atom of one molecule and the oxygen atom of the other","a hydrogen atom of one molecule and the oxygen atom of the other","a hydrogen atom of one molecule and a hydrogen atom of the other","the two centers of the molecules, in any direction"],ans:2,explain:"The partial positive charge on hydrogen is attracted to the partial negative charge on oxygen."},
+ {type:"cr",key:["NH<sub>3</sub> has the stronger intermolecular forces.", "Data for both NH<sub>3</sub> and HCl that support the claim."],stem:"Make a claim about which substance, HCl or NH<sub>3</sub>, has the stronger intermolecular forces. Cite evidence from your data table to support your claim.",parts:["Claim","Evidence"],model:["NH<sub>3</sub> has the stronger intermolecular forces.","It took 13.3 kJ/mol to separate two NH<sub>3</sub> molecules but only 8.3 kJ/mol to separate two HCl molecules. NH<sub>3</sub> also has the higher boiling point, −33 °C, compared with −85 °C for HCl."]},
+ {type:"cr",key:["The bonds inside the molecule do not break when CH<sub>4</sub> boils.", "The intermolecular forces between CH<sub>4</sub> molecules are weak."],stem:"A student says that CH<sub>4</sub> boils at a low temperature because the bonds between its carbon and hydrogen atoms are weak. Explain why the student is incorrect.",parts:["Explanation"],model:["The bonds between carbon and hydrogen do not break when CH<sub>4</sub> boils. Its boiling point is low because the intermolecular forces between the nonpolar CH<sub>4</sub> molecules are weak, so little energy is needed to separate the molecules."]},
+ {type:"cr",key:["The intermolecular forces between 2-propanol molecules are stronger than those between propane molecules."],stem:"Propane, C<sub>3</sub>H<sub>8</sub>, is nonpolar and boils at −42 °C. 2-Propanol, C<sub>3</sub>H<sub>8</sub>O, is polar and boils at 82 °C. At room temperature, propane is a gas and 2-propanol is a liquid. Explain this difference in terms of the strength of the intermolecular forces.",parts:["Explanation"],model:["The intermolecular forces between the polar 2-propanol molecules are stronger than the forces between the nonpolar propane molecules."]}
+];
+})();
+
 /* c9zy_boil.js (Dec 25): A.BOILR, "Boiling Race" (b-imfprops). Upgrade of A.U4.BoilRace.
    Tubes stand in one block that is heated from -200 °C. The temperature holds at each boiling point while that liquid boils. A close-up above every tube shows 6 of its molecules as a solid, a liquid and a gas, with the attractions between them.
    Version 2, after Forrest's comments of Dec 25: all of the close-ups show at once, heat arrows go into every tube, the switch is a real button, the second prediction no longer mentions mass, and the labels on the graph have their own places.
@@ -33729,6 +33939,149 @@ F.questions=[
 ];
 })();
 
+/* c9zy_laws.js (Dec 25): A.LAWLAB, a wrapper for four labs made by A.U8.LawSim: law "boyle", "charles", "gay" and "combined". The investigation steps, graph and data table are the originals.
+   Added: a typed prediction first; the conclusion and "Show the law" stay hidden until the student has drawn the best-fit line; fewer, slower particles; a burner and ice in the picture for the temperature labs;
+   a count of collisions with the piston for the volume lab; a written explanation and conclusion questions after the constant is calculated.
+   Dec 25, 6:28 PM comments: burner and ice move under the bath, three states and a guided calculation for the combined law, simpler questions.
+   Fixed: the bath was called a water bath although it runs from 150 K to 600 K. Load after c9zv_simkit.js. Lab(host,{law,questions:host2}) */
+(function(){
+"use strict";
+const A=window.AS; if(!A||!A.SIMK||!A.U7||!A.U8||!A.LABEQ) return;
+const G=A.U8, T=A.U7, EQ=A.LABEQ, K=A.SIMK, Q=A.SIMQ, {tx,clamp}=K, TEAL="#0e5f72";
+const F=A.LAWLAB={};
+/* ---------------- predictions: checked only for being reasonable ---------------- */
+const begin=(text,ask)=>{ const raw=String(text||"").trim(), t=K.readParts.clean(raw), no=m=>({ok:false,pos:null,msg:m}); if(!raw) return no("Type a prediction here. "+ask); if(/^\W*(i )?(do not know|not know|idk|dk|dunno|no idea|not sure|no clue|nothing|whatever|\?+)\W*$/.test(t)) return no("A prediction can be wrong, so make your best guess. "+ask); if(/\?\s*$/.test(raw)||/^ (will|does|do|which|what|why|how) /.test(t)) return no("Write your prediction as a statement. "+ask); return t; };
+const WHY=/\b(more|less|hit\w*|bounc\w*|walls?|space|room|crowded|piston|push\w*|squeez\w*|compress\w*|expand\w*|spread\w*|hot\w*|cold\w*|heat\w*|energy|fast\w*|slow\w*|close\w*|volume|reading|weight|gas|particles?|molecules?|temperature|pins?)\b/;
+F.readDir=what=>text=>{ const ask=`Say whether the ${what} will increase, decrease or stay the same.`, t=begin(text,ask); if(typeof t!=="string") return t;
+  const u=t.replace(what==="pressure"?/\bpressure\b/g:/\bvolume\b/g,"reading").replace(/\b(doubles?|doubled|twice|triples?|expands?|builds?( up)?|stronger|greater|bigger|larger|two times)\b/g,"increase").replace(/\b(halves|halved|half|shrinks?|smaller|contracts?)\b/g,"decrease"), [c,w]=K.readParts.split(u); let r=K.readPrediction("temp",c,1e9); if(!r.ok) r=K.readPrediction("temp",u,1e9);
+  if(!r.ok) return {ok:false,pos:null,msg:/two different/.test(r.msg)?"This says two different things. "+ask:ask}; if(w!=null&&!K.readParts.REASON.test(w)&&!WHY.test(w)) return {ok:false,pos:null,msg:"Connect your reason to something in the lab, such as the gas, the piston or the particles."}; return {ok:true,pos:r.pos,msg:"",note:w!=null||/\b(so|if|when|since|because)\b/.test(t)?"":"You can also add a reason."}; };
+F.readOften=text=>{ const ask="Say whether the particles will hit more often, less often or as often as before.", t=begin(text,ask); if(typeof t!=="string") return t; const one=t=>{ const more=/\b(more|faster|increase\w*|higher|greater|frequent\w*)\b/.test(t)&&!/\bnot (more|faster|increase)\b/.test(t), less=/\b(less|fewer|slower|decrease\w*|lower|rarely)\b/.test(t), same=/\b(same|no change|not change|equal|as often)\b/.test(t); const n=[more,less,same].filter(Boolean).length; return n===0?null:n>1?"mixed":more?"up":less?"down":"same"; }, pos=one(K.readParts.split(t)[0])||one(t); return pos?{ok:true,pos,msg:""}:{ok:false,pos:null,msg:ask}; };
+F.readVol=text=>{ const ask="Give a volume in liters.", t=begin(text,ask); if(typeof t!=="string") return t; const L=String(text).replace(/\b(300|600)(\.\d*)?\s*k?\b/gi," ").match(/\d*\.?\d+/g); if(!L){ if(/\b(doubles?|doubled|twice|two)\b/.test(t)) return {ok:true,pos:"2",msg:""}; if(/\b(same|not change|no change|one)\b/.test(t)) return {ok:true,pos:"1",msg:""}; if(/\b(half|halves)\b/.test(t)) return {ok:true,pos:"0.5",msg:""}; return {ok:false,pos:null,msg:ask}; } const v=parseFloat(L[L.length-1]); if(!(v>0)) return {ok:false,pos:null,msg:"The gas still takes up space, so its volume is greater than zero."}; if(v>50) return {ok:false,pos:null,msg:"The cylinder holds only a few liters. Predict a smaller number."}; return {ok:true,pos:Math.abs(v-2)<.051?"2":String(v),msg:""}; };
+const UP=/\b(increas\w*|higher|more|rises?|rose|went up|goes up|doubl\w*|greater|larger|bigger)\b/, DN=/\b(decreas\w*|lower|less|fell|falls|went down|goes down|half|smaller|halv\w*)\b/;
+F.CFG={
+ boyle:{intro:"Predict what will happen when you push the piston down slowly, so that the temperature stays the same.",
+  items:[{q:"What will happen to the pressure of the gas? Explain your thinking.",read:F.readDir("pressure"),yes:["up"],saw:"The pressure increased as the volume decreased."},{q:"How often will the gas particles hit the piston, compared with before?",read:F.readOften,yes:["up"],saw:"In a smaller volume, the particles hit the piston more often."}],
+  rev:{q:"Revise your prediction. Describe how the pressure and the collisions change with volume, and use your data.",check:x=>{ const a=K.readParts.clean(x); if(!/\bvolume|space|room|piston\b/.test(a)||!/\bpressure|kpa\b/.test(a)) return "Include both the volume and the pressure."; if(!/\b(hit|hits|collision\w*|collide\w*|often)\b/.test(a)) return "Include what happened to the collisions."; if(!UP.test(a)&&!DN.test(a)) return "Say how each one changed."; return null; }},
+  why:"The gas was compressed to a smaller volume at constant temperature. Explain why its pressure increased, in terms of its particles.",sample:"The particles had less space, so they collided with the walls of the container more often. More collisions produced a higher pressure.",
+  qs:[{type:"mc",stem:"The volume of a gas is cut in half at constant temperature. What happens to its pressure?",choices:["It becomes one fourth as large.","It is cut in half.","It doubles.","It becomes four times as large."],ans:3,explain:"Pressure and volume are inversely proportional. Half the volume gives twice the pressure."},
+   {type:"mc",stem:"A gas has a volume of 2.0 L at a pressure of 50. kPa. The pressure increases to 200. kPa at constant temperature. What is its new volume?",choices:["0.50 L","1.0 L","4.0 L","8.0 L"],ans:1,explain:"The pressure is four times as great, so the volume is one fourth as large. (50. kPa)(2.0 L) = (200. kPa)(0.50 L)."},
+   {type:"mc",stem:"A gas is compressed at constant temperature. Which statement describes its particles?",choices:["They move at the same speed and collide with the walls more often.","They move at the same speed and collide with the walls less often.","They move faster and collide with the walls more often.","They become smaller and collide with the walls less often."],ans:1,explain:"The temperature did not change, so the average speed of the particles stayed the same. They have less space, so they collide with the walls more often."},
+   {type:"cr",gid:"boyle_double",stem:"A gas has a pressure of 120. kPa at a volume of 1.0 L. The temperature stays the same. Determine the pressure of the gas at 2.0 L and at 4.0 L. Explain how you know.",parts:["Pressure at 2.0 L","Pressure at 4.0 L","Explanation"],model:["60. kPa","30. kPa","Pressure and volume are inversely proportional. When the volume doubles, the pressure is cut in half. When the volume is four times as large, the pressure is one fourth as great."]},
+   {type:"cr",gid:"boyle_bubble",stem:"A diver breathes out a bubble of air deep under water. The bubble grows as it rises to the surface, where the pressure is lower. Assume that the temperature stays the same. Explain why the bubble grows, in terms of pressure.",parts:["Explanation"],model:["The water pushes on the bubble with less pressure near the surface. The air in the bubble expands until its pressure is as low as the pressure of the water around it."],noCredit:"An answer that says more air enters the bubble."}]},
+ charles:{intro:"Predict what will happen when the gas is heated. The piston is free to move, so the pressure stays the same.",
+  items:[{q:"What will happen to the volume of the gas? Explain your thinking.",read:F.readDir("volume"),yes:["up"],saw:"The volume increased as the temperature increased."},{q:"The gas has a volume of 1.0 L at 300 K. What will its volume be at 600 K?",read:F.readVol,yes:["2"],saw:"At 600 K, the volume is 2.0 L."}],
+  rev:{q:"Revise your prediction. Describe how the volume changes with Kelvin temperature, and use your data.",check:x=>{ const a=K.readParts.clean(x); if(!/\b(volume|liters?|l|space)\b/.test(a)||!/\b(temperature|kelvin|k|hot\w*|heat\w*|warm\w*)\b/.test(a)) return "Include both the volume and the temperature."; if(!UP.test(a)&&!DN.test(a)&&!/proportional/.test(a)) return "Say how the volume changed."; return null; }},
+  steps:[["The gas was heated, so its particles moved",["more slowly","at the same speed","faster"],2,""],["The particles collided with the piston",["more often and with more force","less often and with less force"],0,""],["For a moment, the pressure inside was",["less than","greater than"],1," the pressure outside, so the piston moved up."],["In the larger volume, the particles collided with the piston less often. The piston stopped when the pressure inside was",["less than","equal to","greater than"],1," the pressure outside."]],
+  why:"Now explain it in your own words. Why did the volume increase when the gas was heated, even though the pressure was the same before and after? Include what the particles did.",sample:"The particles moved faster, so they collided with the piston more often and with more force. This pushed the piston up. In the larger volume, the collisions became less frequent, until the pressure inside was equal to the pressure outside again.",
+  qs:[{type:"mc",stem:"The Kelvin temperature of a gas is cut in half at constant pressure. What happens to its volume?",choices:["It becomes one fourth as large.","It is cut in half.","It doubles.","It becomes four times as large."],ans:2,explain:"Volume and Kelvin temperature are directly proportional, so both are cut in half."},
+   {type:"mc",stem:"A gas has a volume of 0.50 L at 150. K. It is heated at constant pressure until its volume is 2.0 L. What is its new temperature?",choices:["37.5 K","300. K","450. K","600. K"],ans:4,explain:"The volume is four times as large, so the Kelvin temperature is four times as high. 0.50 L/150. K = 2.0 L/600. K."},
+   {type:"mc",stem:"A gas is cooled at constant pressure. Which statement describes its particles?",choices:["They move more slowly, and the space between them decreases.","They move more slowly, and each particle becomes smaller.","They move at the same speed, and the space between them decreases.","They move faster, and the space between them decreases."],ans:1,explain:"The average kinetic energy decreases with temperature. The piston moves down, so the particles have less space between them."},
+   {type:"cr",gid:"charles_double",stem:"A gas has a volume of 0.40 L at 150. K. The pressure stays the same. Determine the volume of the gas at 300. K and at 600. K. Explain how you know.",parts:["Volume at 300. K","Volume at 600. K","Explanation"],model:["0.80 L","1.6 L","Volume and Kelvin temperature are directly proportional. When the Kelvin temperature doubles, the volume doubles. When the Kelvin temperature is four times as high, the volume is four times as large."]},
+   {type:"cr",gid:"charles_bottle",stem:"An empty plastic bottle is capped in a warm kitchen and left in a freezer. The sides of the bottle cave in. Explain why, in terms of the air particles in the bottle.",parts:["Explanation"],model:["The air particles in the bottle moved more slowly, so they collided with the sides less often and with less force. The pressure outside was greater than the pressure inside, so the air outside pushed the sides in."],noCredit:"An answer that says the particles shrank or that air escaped."}]},
+ gay:{intro:"Predict what will happen when the gas is heated. Pins hold the piston, so the volume stays the same.",
+  items:[{q:"What will happen to the pressure of the gas? Explain your thinking.",read:F.readDir("pressure"),yes:["up"],saw:"The pressure increased as the temperature increased."},{q:"How often will the gas particles hit the walls, compared with before?",read:F.readOften,yes:["up"],saw:"At a higher temperature, the particles move faster and hit the walls more often."}],
+  rev:{q:"Revise your prediction. Describe how the pressure changes with Kelvin temperature, and use your data.",check:x=>{ const a=K.readParts.clean(x); if(!/\b(pressure|kpa)\b/.test(a)||!/\b(temperature|kelvin|k|hot\w*|heat\w*|warm\w*)\b/.test(a)) return "Include both the pressure and the temperature."; if(!UP.test(a)&&!DN.test(a)&&!/proportional/.test(a)) return "Say how the pressure changed."; return null; }},
+  why:"The gas was heated in a container with a fixed volume. Explain why its pressure increased, in terms of its particles.",sample:"The particles moved faster when the gas was heated. They collided with the walls more often and with more force, so the pressure increased.",
+  qs:[{type:"mc",stem:"A gas is in a rigid container. Its Kelvin temperature doubles. What happens to its pressure?",choices:["It becomes one fourth as large.","It is cut in half.","It doubles.","It becomes four times as large."],ans:3,explain:"Pressure and Kelvin temperature are directly proportional, so both double."},
+   {type:"mc",stem:"A rigid container holds a gas at 200. kPa and 600. K. The gas is cooled to 150. K. What is its new pressure?",choices:["50.0 kPa","100. kPa","400. kPa","800. kPa"],ans:1,explain:"The Kelvin temperature is one fourth as high, so the pressure is one fourth as great. 200. kPa/600. K = 50.0 kPa/150. K."},
+   {type:"mc",stem:"A gas is heated in a rigid container. Which statement describes its particles?",choices:["They move faster and collide with the walls more often and with more force.","They move faster and collide with the walls less often and with less force.","They move at the same speed and collide with the walls more often.","They become larger and collide with the walls more often."],ans:1,explain:"Average kinetic energy increases with temperature. Faster particles collide with the walls more often and with more force."},
+   {type:"cr",gid:"gay_double",stem:"A gas in a rigid container has a pressure of 90.0 kPa at 150. K. Determine the pressure of the gas at 300. K and at 600. K. Explain how you know.",parts:["Pressure at 300. K","Pressure at 600. K","Explanation"],model:["180. kPa","360. kPa","Pressure and Kelvin temperature are directly proportional. When the Kelvin temperature doubles, the pressure doubles. When the Kelvin temperature is four times as high, the pressure is four times as great."]},
+   {type:"cr",gid:"gay_tank",stem:"A sealed steel tank of helium is left in the sun, and the gas gets hotter. The volume of the tank does not change. Explain why the pressure in the tank increases, in terms of the helium particles.",parts:["Explanation"],model:["The helium particles move faster at a higher temperature. They collide with the walls of the tank more often and with more force, so the pressure increases."],noCredit:"An answer that says the particles expand, or that more gas enters the tank."},
+   {type:"cr",gid:"gay_tire",stem:"The air in a car tire has a pressure of 220. kPa at 300. K. Overnight, the temperature of the air decreases to 270. K. The volume of the tire stays the same, and no air leaks out. Show a numerical setup for calculating the new pressure, and calculate it.",parts:["Numerical setup","New pressure"],model:["220. kPa/300. K = P₂/270. K, or P₂ = (220. kPa)(270. K)/300. K","198 kPa"],noCredit:"A setup that gives a higher pressure for a lower temperature."}]},
+ combined:{intro:"Predict what each change will do to the pressure of the gas.",
+  items:[{q:"You decrease the volume and keep the temperature the same. What will happen to the pressure? Explain your thinking.",read:F.readDir("pressure"),yes:["up"],saw:"A smaller volume gives a higher pressure."},{q:"You increase the temperature and keep the volume the same. What will happen to the pressure? Explain your thinking.",read:F.readDir("pressure"),yes:["up"],saw:"A higher temperature gives a higher pressure."}],
+  rev:{q:"Revise your prediction. Describe how the volume and the temperature each affect the pressure.",check:x=>{ const a=K.readParts.clean(x); if(!/\b(pressure|kpa)\b/.test(a)) return "Include the pressure."; if(!/\b(volume|liters?|l|space)\b/.test(a)||!/\b(temperature|kelvin|k|hot\w*|heat\w*)\b/.test(a)) return "Include both the volume and the temperature."; if(!UP.test(a)&&!DN.test(a)&&!/proportional/.test(a)) return "Say how the pressure changed."; return null; }},
+  why:"Compressing a gas and heating a gas both increase its pressure. Explain why each change increases the pressure, in terms of the particles.",sample:"Compressing the gas gives the particles less space, so they collide with the walls more often. Heating the gas makes the particles move faster, so they collide with the walls more often and with more force.",
+  qs:[{type:"mc",stem:"The volume of a gas is cut in half, and its Kelvin temperature doubles. What happens to its pressure?",choices:["It is cut in half.","It stays the same.","It doubles.","It becomes four times as large."],ans:4,explain:"Half the volume doubles the pressure, and twice the Kelvin temperature doubles it again."},
+   {type:"mc",stem:"The volume and the Kelvin temperature of a gas both double. What happens to its pressure?",choices:["It is cut in half.","It stays the same.","It doubles.","It becomes four times as large."],ans:2,explain:"Twice the volume cuts the pressure in half, and twice the Kelvin temperature doubles it. The two changes cancel."},
+   {type:"mc",stem:"A cylinder with a movable piston holds 2.00 L of gas at 100. kPa and 250. K. The gas is compressed to 1.00 L and heated to 300. K. What is its new pressure?",choices:["60.0 kPa","120. kPa","167 kPa","240. kPa"],ans:4,explain:"(100. kPa)(2.00 L)/250. K = P₂(1.00 L)/300. K, so P₂ = 240. kPa."},
+   {type:"mc",stem:"A gas in a cylinder is compressed and heated. Which statement describes its particles?",choices:["They move faster and collide with the walls more often.","They move faster and collide with the walls less often.","They move more slowly and collide with the walls more often.","They become larger and collide with the walls more often."],ans:1,explain:"The higher temperature makes the particles move faster. The smaller volume leaves less space between the walls."},
+   {type:"cr",gid:"comb_balloon",stem:"A weather balloon holds 2.00 L of helium at 100. kPa and 300. K. It rises to a height where the pressure is 50.0 kPa and the temperature is 240. K. Show a numerical setup for calculating the new volume of the helium, and calculate it.",parts:["Numerical setup","New volume"],model:["(100. kPa)(2.00 L)/300. K = (50.0 kPa)(V₂)/240. K","3.20 L"],noCredit:"A setup that leaves out the temperature."}]}
+};
+
+F.Lab=function(host,o={}){ const law=o.law||"boyle", C=F.CFG[law], temp=law!=="boyle", comb=law==="combined"; let pr=null, seen=0, open=false, box=null, eng=null, heat=0, ts=0, count=null, rows=[];
+  host.innerHTML=`<div data-w="lab"></div><div class="lab-b law-more"><div class="vac-why" data-w="why"></div></div>`; const lab=host.querySelector('[data-w="lab"]'), why=host.querySelector('[data-w="why"]');
+  /* the original lab, with fewer particles */
+  const G0=G.Gas; G.Gas=g=>{ eng=G0(Object.assign({},g,{n:12,r:temp?8:6.5,speed:temp?40:58,col:"#7030A0"})); const st=eng.step; eng.step=(dt,b)=>{ const h=st(dt,b); if(count&&dt>0){ count.t+=dt; count.n+=eng.hits.filter(x=>x.y===b.top&&x.t<=dt+1e-9).length; if(count.t>=20) endCount(); else paintCount(); } return h; }; return eng; };
+  let api; try{ api=G.LawSim(lab,{law}); } finally{ G.Gas=G0; }
+  const q=s=>lab.querySelector(s), cv=q(".g8-cv canvas"), ctx=cv.getContext("2d"), how=q(".how"), inv=q('[data-r="inv"]')||q('[data-r="gr"]'), msg=q('[data-r="msg"]'), chk=(q('[data-r="law"]')||document.createElement("i")).closest("label")||{}, ft=ctx.fillText;
+  ctx.fillText=function(t,...a){ return ft.call(this,t==="water bath"?"temperature bath":t,...a); };
+  if(temp) how.innerHTML=how.innerHTML.replace("Change the temperature of the water bath.","Click the <b>burner</b> to heat the bath around the gas, or the <b>ice</b> to cool it. Each one moves under the bath. You can also drag it there. Click again to stop, or use the slider.");
+  if(comb){ q(".lab-purpose").innerHTML="<b>Purpose:</b> Find out how the pressure, volume and temperature of a gas are related when all three change."; how.innerHTML="Drag the <b>piston handle</b> to change the volume. Click the <b>burner</b> to heat the bath around the gas, or the <b>ice</b> to cool it. You can also drag each one under the bath, or use the sliders. Record three states of the gas. Change both the volume and the temperature each time."; lab.classList.add("law-comb"); }
+  const pd=document.createElement("div"); how.after(pd);
+  const gate=()=>{ const on=!!(pr&&pr.ready); lab.classList.toggle("law-wait",!on); lab.querySelectorAll('.g8-ctl input,[data-r="rec"],[data-r="clr"],[data-r="c3"],[data-r="cclr"]').forEach(e=>e.disabled=!on); };
+  pr=Q.predict(pd,{intro:C.intro,wait:"Submit a prediction to begin.",go:comb?"Prediction recorded. Record State 1. Then change the volume and the temperature.":temp?"Prediction recorded. Heat or cool the gas, and record data.":"Prediction recorded. Move the piston, and record data.",start:gate,items:C.items,revise:C.rev});
+  host.addEventListener("click",e=>{ if(!pr.ready&&e.target.closest(".g8-cv,.g8-ctl,.law-heat")) pr.first(); },true);
+  /* heat and cold */
+  if(temp){ const sl=q('[data-k="T"]'), row=document.createElement("div"); row.className="law-heat"; const b1=EQ.burner({level:"scene",h:104,on:true}), b0=EQ.burner({level:"scene",h:104,on:false});
+    const X0=200, HOME={1:58,"-1":352}, b=b1.w*32/80, c=EQ.iceCube({s:66,rot:-6}), EN=A.EN, ar=(d)=>EN&&EN.heat?[-56,56].map(x=>EN.heat(x,30,d,24)).join(""):"", lab2=(k)=>`<text data-i="${k}" x="0" y="126" text-anchor="middle" font-family="Inter,Arial" font-size="14.5" font-weight="700" fill="${TEAL}"></text>`;
+    row.innerHTML=`<svg viewBox="0 0 420 136" role="group" aria-label="Burner and ice"><g data-h="1" class="vac-hit law-mv" role="button" tabindex="0" aria-label="Burner: heat the gas"><rect x="-54" y="0" width="108" height="134" rx="12" fill="#fff" fill-opacity="0"/><g data-i="b0">${EQ.at(b0,-b0.w*.4,4)}</g><g data-i="b1">${EQ.at(b1,-b1.w*.4,4)}</g><g data-i="a1">${ar(0)}</g>${lab2("t1")}</g><g data-h="-1" class="vac-hit law-mv" role="button" tabindex="0" aria-label="Ice: cool the gas"><rect x="-54" y="0" width="108" height="134" rx="12" fill="#fff" fill-opacity="0"/><g data-i="ice">${EQ.at(c,-c.w/2,12)}</g><g data-i="a2">${ar(180)}</g>${lab2("t2")}</g></svg>`;
+    const cvb=q(".g8-cv"), wrap=document.createElement("div"); wrap.className="law-left law-stack"; cvb.before(wrap); wrap.append(cvb,row); const I=k=>row.querySelector(`[data-i="${k}"]`), sv=row.querySelector("svg"), mv={}, vis=(k,on)=>I(k).setAttribute("visibility",on?"visible":"hidden"), pos=(h,x,y=0)=>{ mv[h].style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; };
+    const show=()=>{ vis("b1",heat===1); vis("b0",heat!==1); vis("a1",heat===1); vis("a2",heat===-1); I("t1").textContent=heat===1?"Heating":"Click to heat"; I("t2").textContent=heat===-1?"Cooling":"Click to cool"; [1,-1].forEach(h=>{ mv[h].setAttribute("aria-pressed",heat===h); pos(h,heat===h?X0:HOME[h]); }); };
+    const turn=v=>{ if(!pr.ready){ pr.first(); show(); return; } if(v) pr.lock(); heat=v; ts=+sl.value; show(); };
+    row.querySelectorAll("[data-h]").forEach(g=>{ const v=+g.dataset.h; let d=null, no=false; mv[v]=g; K.tap(g,()=>{ if(no){ no=false; return; } turn(heat===v?0:v); });
+      /* drag it under the bath, or away from it */
+      g.addEventListener("pointerdown",e=>{ no=false; d={x:e.clientX,y:e.clientY,from:heat===v?X0:HOME[v],k:420/sv.getBoundingClientRect().width,on:false}; g.setPointerCapture(e.pointerId); });
+      g.addEventListener("pointermove",e=>{ if(!d||!pr.ready) return; const x=(e.clientX-d.x)*d.k, y=(e.clientY-d.y)*d.k; if(!d.on&&Math.hypot(x,y)<6) return; if(!d.on){ d.on=true; g.classList.add("law-drag"); } d.at=clamp(d.from+x,54,366); pos(v,d.at,clamp(y,-30,20)); });
+      const end=()=>{ if(!d) return; const z=d; d=null; if(!z.on) return; no=true; g.classList.remove("law-drag"); turn(Math.abs(z.at-X0)<75?v:heat===v?0:heat); setTimeout(()=>no=false,60); }; g.addEventListener("pointerup",end); g.addEventListener("pointercancel",end); });
+    const move=dt=>{ if(!heat) return; ts=clamp(ts+heat*32*dt,150,600); const v=Math.round(ts/5)*5; if(v!==+sl.value){ sl.value=v; sl.dispatchEvent(new Event("input",{bubbles:true})); } if(ts<=150||ts>=600){ heat=0; show(); } };
+    sl.addEventListener("pointerdown",()=>{ heat=0; show(); }); T.loop(sv,dt=>{ if(dt>0) move(Math.min(dt,.05)); }); F._move=move; show(); }
+  /* collisions with the piston */
+  let ct=null; const V=()=>+q('[data-k="V"]').value;
+  function paintCount(){ ct.querySelector("i").style.width=(count?count.t/20*100:0)+"%"; ct.querySelector("b").textContent=count?`${count.n} collisions`:""; }
+  function endCount(){ const r={V:count.v,n:count.n}, i=rows.findIndex(x=>x.V===r.V); if(i>=0) rows[i]=r; else rows.push(r); if(rows.length>4) rows.shift(); rows.sort((a,b)=>a.V-b.V); count=null; paintCount(); ct.querySelector("tbody").innerHTML=rows.map(x=>`<tr><td>${x.V.toFixed(2)}</td><td>${x.n}</td></tr>`).join(""); note(); }
+  function note(){ ct.querySelector("p").textContent=count?"Counting. Keep the piston still.":rows.length<2?"Count at a large volume and at a small volume.":"Compare the number of collisions at the two volumes."; }
+  if(!temp){ ct=document.createElement("div"); ct.className="t7-card law-ct"; ct.innerHTML=`<div class="law-row"><button class="btn sm" type="button">Count hits on the piston for 20 s</button><span class="law-bar"><i></i></span><b></b></div><table class="nt"><thead><tr><th>Volume (L)</th><th>Collisions with the piston in 20 s</th></tr></thead><tbody><tr><td colspan="2" class="muted">Each count is recorded here.</td></tr></tbody></table><p class="vac-pm"></p>`;
+    const wrap=document.createElement("div"); wrap.className="law-left"; q(".g8-cv").before(wrap); wrap.append(q(".g8-cv"),ct); ct.querySelector("button").addEventListener("click",()=>{ if(!pr.ready) return pr.first(); pr.lock(); count={t:0,n:0,v:V()}; note(); }); note(); }
+  lab.addEventListener("input",e=>{ if(e.target.dataset.k){ pr.lock(); if(count){ count=null; paintCount(); note(); } } }); cv.addEventListener("pointermove",()=>{ if(count&&V()!==count.v){ count=null; paintCount(); note(); } });
+  if(!comb) q('[data-r="rec"]').addEventListener("click",()=>pr.lock());
+  /* the conclusion: one written explanation, then the questions */
+  const finish=()=>{ if(open) return; open=true; why.innerHTML=`<div><b>What the particles did</b>${C.steps?`<div class="law-steps" data-w="st"><p>Choose the words that complete each step.</p><ol>${C.steps.map(([a,L,k,z],i)=>`<li>${a} <select class="inp" aria-label="Step ${i+1}"><option value="">Choose</option>${L.map((t,j)=>`<option value="${j}">${t}</option>`).join("")}</select>${z}</li>`).join("")}</ol><button class="btn sm" type="button">Check</button><p class="vac-pm" role="status"></p></div>`:""}<div data-w="ex"${C.steps?" hidden":""}></div></div>`;
+    if(C.steps){ const st=why.querySelector('[data-w="st"]'), sl=[...st.querySelectorAll("select")], m=st.querySelector(".vac-pm"); st.querySelector("button").addEventListener("click",e=>{ if(sl.some(x=>!x.value)){ m.className="vac-pm ask"; m.textContent="Complete every step first."; return; } const bad=sl.map((x,i)=>+x.value===C.steps[i][2]?0:i+1).filter(Boolean); if(bad.length){ m.className="vac-pm ask"; m.textContent=`Look again at step${bad.length>1?"s":""} ${bad.join(" and ")}. Watch the particles and the piston while the gas is heated.`; return; } m.className="vac-pm good"; m.textContent="These steps describe what happened."; sl.forEach(x=>x.disabled=true); e.target.style.display="none"; why.querySelector('[data-w="ex"]').hidden=false; }); }
+    Q.explain(why.querySelector('[data-w="ex"]'),{id:"law-"+law,q:C.why,good:"Your explanation describes what the particles did.",sample:C.sample}); if(o.questions){ o.questions.innerHTML=""; Q.qset(o.questions,C.qs,{title:"Check Your Understanding"}); } };
+  /* follow the investigation: the conclusion appears only after the best-fit line is drawn */
+  function stage(){ const m=/step (\d) of 4/.exec(inv.textContent), s=m?+m[1]:5; seen=s===1?0:Math.max(seen,s); const show=s>=3; msg.hidden=!show; chk.hidden=!show; if(s>=3) pr.evidence(); if(s>=4) finish(); }
+  if(o.questions) o.questions.innerHTML=`<p class="muted">The questions open after you calculate the constant for three ${comb?"states of the gas":"rows of your data"}.</p>`;
+  if(comb) F.combined(lab,{api,pr,finish}); else{ new MutationObserver(stage).observe(inv,{childList:true,subtree:true,characterData:true}); stage(); }
+  gate(); F._last={eng,get heat(){ return heat; },get rows(){ return rows; },get count(){ return count; },run:s=>{ const v=temp?0:V(), b={x0:120,x1:280,y1:392,top:392-v*140}; for(let i=0;i<s;i+=.02) eng.step(.02,b); },move:s=>{ for(let i=0;i<s;i+=.02) F._move(.02); }}; };
+
+/* ---------------- combined gas law: three states, PV/T for each one, the relationship, then a prediction that is tested ---------------- */
+F.combined=function(lab,{api,pr,finish}){ const q=s=>lab.querySelector(s), fr=(a,b)=>`<span class="wf"><span>${a}</span><span>${b}</span></span>`, m=t=>`<span class="mth">${t}</span>`, PVT=m(fr("PV","T")), U="kPa · L/K";
+  let S=[], ks=[], step=1, test=null, pred=null, meas=null; const TG=[[.8,400],[2,250],[1.2,500],[.6,200]];
+  q('[data-r="s1"]').closest(".controls").innerHTML=`<button class="btn sm" type="button" data-r="c3"></button><button class="btn ghost sm" type="button" data-r="cclr">Clear</button><span class="vac-pm" data-r="c3m" aria-live="polite"></span>`;
+  q('[data-r="gr"]').remove(); q('[data-r="msg"]').hidden=true; const tb=q('[data-r="tbl"]'), t2=document.createElement("table"), box=document.createElement("div"); t2.className="nt g8-tbl"; t2.dataset.r="tb3"; box.className="g8-inv"; box.dataset.r="inv3"; tb.after(t2,box); tb.remove();
+  const btn=q('[data-r="c3"]'), note=(t,c)=>{ const e=q('[data-r="c3m"]'); e.className="vac-pm"+(c?" "+c:""); e.textContent=t||""; }, head=(n,t)=>`<div class="g8-inv-h"><span class="g8-inv-n">Investigation · step ${n} of 4</span><b>${t}</b></div>`, fb=(t,c)=>{ const e=box.querySelector(".g8-inv-fb"); e.className="g8-inv-fb"+(c?" "+c:""); e.innerHTML=t; };
+  const setup=(a,b,c)=>`<span class="cx-frac"><span>${a}</span><span>${b}</span></span>${c||""}`, inp=(k,l,w=84)=>`<input class="inp" data-v="${k}" inputmode="decimal" style="width:${w}px" aria-label="${l}">`;
+  const kOf=r=>r.P*r.V/r.T, near=(a,b)=>Math.abs(a-b)<=Math.abs(b)*.015+1e-9;
+  function table(){ const row=(n,r,k)=>`<tr${!r?' class="law-next"':""}><td>${n}</td><td>${r?r.P.toFixed(1):""}</td><td>${r?r.V.toFixed(2):""}</td><td>${r?Math.round(r.T):""}</td><td>${k!=null?`<b>${k.toFixed(3)}</b>`:r?"?":""}</td></tr>`;
+    t2.innerHTML=`<tr><th>State</th><th>P (kPa)</th><th>V (L)</th><th>T (K)</th><th>${PVT}</th></tr>`+[0,1,2].map(i=>row("State "+(i+1),S[i],ks[i])).join("")+(step>=4&&test?row("Test",meas,meas?kOf(meas):null):""); }
+  function button(){ btn.textContent=S.length<3?`● Record State ${S.length+1}`:"● Record the test"; btn.style.display=S.length===3&&!(pred!=null&&!meas)?"none":""; }
+  function draw(){ table(); button();
+    if(step===1){ box.innerHTML=head(1,"Collect data: record three states of the gas.")+`<div class="g8-inv-dots">${[0,1,2].map(i=>`<i class="${i<S.length?"on":""}"></i>`).join("")}<small>${S.length} of 3 states</small></div>`; return; }
+    if(step===2){ const i=ks.length; box.innerHTML=head(2,`Calculate ${PVT} for State ${i+1}. Use the values in the data table.`)+`<div class="g8-inv-in">${m(fr("PV","T")+" =")}${setup(`${m("(")}${inp("P","pressure")}${m("kPa)(")}${inp("V","volume",70)}${m("L)")}`,`${inp("T","temperature",70)}${m("K")}`)}</div><div class="g8-inv-in">${m("=")}${inp("k","value of PV over T",96)}${m(U)}<button type="button" class="btn sm">Check</button></div><p class="g8-inv-fb" aria-live="polite"></p>`;
+      const e=k=>box.querySelector(`[data-v="${k}"]`), go=()=>{ const r=S[i]; if(["P","V","T","k"].some(k=>!e(k).value.trim())) return fb("Fill in every box.","warn"); const L=["P","V","T"].map(k=>{ const g=near(parseFloat(e(k).value),+(k==="T"?r.T:r[k])); A.markBox(e(k),g); return g; });
+        if(L.includes(false)) return fb(`✘ Copy the pressure, volume and temperature from the State ${i+1} row.`,"bad"); const z=A.numCheck(e("k").value,kOf(r),{tol:.02,sf:3}); A.markBox(e("k"),z===true); if(z!==true) return fb(typeof z==="string"?z:"✘ Multiply the pressure by the volume. Then divide by the Kelvin temperature.","bad"); ks.push(kOf(r)); if(ks.length===3) step=3; draw(); };
+      box.querySelector("button").addEventListener("click",go); e("k").addEventListener("keydown",v=>{ if(v.key==="Enter") go(); }); return; }
+    if(step===3){ box.innerHTML=head(3,`Look at the three values of ${PVT} in your data table. What do they show?`)+`<div class="g8-inv-ch">${A.shuffle([[`${PVT} is constant.`,1],[`${PVT} increases when the temperature increases.`,0],[`${PVT} increases when the volume decreases.`,0]]).map(([t,k])=>`<button type="button" class="btn ghost" data-ok="${k}">${t}</button>`).join("")}</div><p class="g8-inv-fb" aria-live="polite"></p>`;
+      box.querySelectorAll("[data-ok]").forEach(b=>b.addEventListener("click",()=>{ if(b.dataset.ok==="1"){ step=4; test=TG.find(t=>!S.some(r=>near(r.V,t[0])&&near(r.T,t[1]))); pr.evidence(); finish(); draw(); } else{ b.classList.add("no"); b.disabled=true; fb("✘ Compare the values in the last column of the data table.","bad"); } })); return; }
+    if(pred==null){ const k=ks[0], kS=k.toFixed(3)+" "+U, [V,T1]=test, src=(id,t)=>`<span class="g8-src" data-s="${id}">${t}</span>`, slot=t=>`<span class="g8-slot" data-t="${t}"></span>`;
+      box.innerHTML=`<div class="g8-inv-mean"><b>What the constant means</b><p>${PVT} has the same value in every state of this gas. This can be written as ${m(fr("P<sub>1</sub>V<sub>1</sub>","T<sub>1</sub>")+" = "+fr("P<sub>2</sub>V<sub>2</sub>","T<sub>2</sub>"))}.</p></div>`+head(4,"Predict a new pressure before you measure it.")+`<div class="g8-pq">For this sample of gas, ${PVT} = ${src("k",kS)}. What will the pressure be at ${src("V",V.toFixed(2)+" L")} and ${src("T",T1+" K")}?</div>
+       <p class="g8-inv-sub"><b>a.</b> You need ${m("P")} by itself. What do you do to both sides of <span style="white-space:nowrap">${m(fr("PV","T")+" = constant")}</span>?</p><div class="g8-inv-ch">${A.shuffle([[`multiply by ${m("T")} and divide by ${m("V")}`,1],[`divide by ${m("T")} and multiply by ${m("V")}`,0],[`multiply by ${m("T")} and multiply by ${m("V")}`,0]]).map(([t,ok])=>`<button type="button" class="btn ghost" data-ok="${ok}">${t}</button>`).join("")}</div>
+       <div data-r="sub" hidden><div class="g8-inv-in g8-big">${m(`<b>P = ${fr("(constant)(T)","V")}</b>`)}</div><p class="g8-inv-sub"><b>b.</b> Drag the values from the question into the equation.</p><div class="g8-inv-in g8-big">${m("P =")}${setup(`${m("(")}${slot("k")}${m(")(")}${slot("T")}${m(")")}`,slot("V"))}<button type="button" class="btn sm" data-r="schk">Check setup</button></div></div>
+       <div data-r="calc" hidden><p class="g8-inv-sub"><b>c.</b> Calculate the pressure.</p><div class="g8-inv-in g8-big">${m("P =")}${inp("p","predicted pressure",120)}${m("kPa")}<button type="button" class="btn sm" data-r="cchk">Check answer</button></div></div><p class="g8-inv-fb" aria-live="polite"></p>`;
+      let td=null; const CH=box.querySelectorAll(".g8-inv-ch button"), sub=box.querySelector('[data-r="sub"]'), cal=box.querySelector('[data-r="calc"]'), pi=cal.querySelector("input");
+      CH.forEach(b=>b.addEventListener("click",()=>{ if(b.dataset.ok!=="1"){ b.classList.add("no"); b.disabled=true; return fb(`✘ ${m("P")} is multiplied by ${m("V")} and divided by ${m("T")}. Undo both steps.`,"bad"); } CH.forEach(x=>{ x.disabled=true; if(x!==b) x.style.display="none"; }); b.classList.add("std-ok"); sub.hidden=false; fb("","");
+        td=G.anyOrder(A.TextDrag({root:box,sources:["k","V","T"].map(id=>({id,el:box.querySelector(`[data-s="${id}"]`)})),targets:[...box.querySelectorAll(".g8-slot")].map(el=>({el,id:el.dataset.t})),onChange:()=>{}}),["k","T"]); }));
+      box.querySelector('[data-r="schk"]').addEventListener("click",e=>{ const at={}; Object.entries(td.placement()).forEach(([id,sl])=>{ if(sl) at[sl]=id; }); if(!at.k||!at.T||!at.V) return fb("Drag a value into each box first.","warn"); td.mark((c,sl)=>sl===c.id); if(["k","T","V"].some(i=>at[i]!==i)) return fb("✘ The constant and the temperature are multiplied on top. Divide by the volume.","bad"); fb("✔ The setup is correct. Now calculate.","good"); e.currentTarget.disabled=true; cal.hidden=false; pi.focus({preventScroll:true}); });
+      const go=()=>{ const z=A.numCheck(pi.value,k*T1/V,{tol:.03,sf:3}); A.markBox(pi,z===true); if(z!==true) return fb(typeof z==="string"?z:"✘ Multiply the constant by the temperature. Then divide by the volume.","bad"); pred=parseFloat(pi.value); draw(); }; box.querySelector('[data-r="cchk"]').addEventListener("click",go); pi.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); return; }
+    if(!meas){ box.innerHTML=head(4,`Your prediction: ${pred} kPa. Now test it. Set the volume to ${test[0].toFixed(2)} L and the temperature to ${test[1]} K. Then press Record the test.`); return; }
+    const d=Math.abs(meas.P-pred)/meas.P*100; box.innerHTML=`<div class="g8-inv-h done"><span class="g8-inv-n">Investigation complete</span><b>Predicted ${pred} kPa · measured ${meas.P.toFixed(1)} kPa (${d<.05?"a match":d.toFixed(1)+"% apart"})</b></div><p class="g8-inv-tip">You can use this relationship to calculate one value when you know the others. Press Clear to start again with new states.</p>`; }
+  btn.addEventListener("click",()=>{ if(!pr.ready) return pr.first(); pr.lock(); const {P,V,T}=api.get(), r={P,V,T}; note("");
+    if(S.length===3){ if(Math.abs(V-test[0])>.001||Math.abs(T-test[1])>.5) return note(`Set the volume to ${test[0].toFixed(2)} L and the temperature to ${test[1]} K first.`,"ask"); meas=r; return draw(); }
+    const l=S[S.length-1]; if(l&&(near(l.V,V)||near(l.T,T))) return note(`Change ${near(l.V,V)&&near(l.T,T)?"both the volume and the temperature":near(l.V,V)?"the volume too":"the temperature too"} before you record State ${S.length+1}.`,"ask"); if(S.some(x=>near(x.V,V)&&near(x.T,T))) return note("You already recorded this state. Choose different values.","ask"); S.push(r); if(S.length===3) step=2; draw(); });
+  q('[data-r="cclr"]').addEventListener("click",()=>{ S=[]; ks=[]; step=1; test=pred=meas=null; note(""); draw(); }); draw(); };
+})();
+
 /* c9zy_mass.js (Dec 25): A.MASSLAB, "Mass in Open and Closed Bottles" (r-conservation). Upgrade of A.U5.FlaskLab.
    Baking soda and vinegar react in a rigid bottle on a balance, with the cap off or on. A close-up follows the atoms of one set of reactants.
    Why a rigid bottle: a balloon that fills with gas pushes air aside, so a real balance would read about 1.7 g too low for 2.6 g of CO2.
@@ -33748,7 +34101,7 @@ F.left=(t,cap,tl)=>cap?(tl<0?0:sm(tl/5)):sm((t-T1-2.5)/12);
 F.mass=(t,cap,tl)=>F.M0-F.CO2*F.left(t,cap,tl);
 /* 14 atoms of one set of reactants: HC2H3O2 + NaHCO3 -> NaC2H3O2 + H2O + CO2 */
 F.ATOMS=["C","H","H","H","C","O","O","H","C","O","O","O","H","Na"];
-const COL={C:"#00B050",H:"#2E75D6",O:"#E00000",Na:"#A98BDB"}, RAD={C:16,O:16,H:11.5,Na:19};
+const COL={C:"#00B050",H:"#0070C0",O:"#FF0000",Na:"#FF7800"}, RAD={C:16,O:16,H:11.5,Na:19};
 const P0=[[96,338],[92,305],[64,350],[104,371],[134,326],[142,290],[168,346],[198,339],[296,334],[296,298],[328,355],[262,350],[254,380],[338,394]];
 const P1=P0.map(p=>p.slice()); P1[7]=[232,340];
 const P2=P1.map((p,i)=>i<7?[p[0]-10,p[1]]:p.slice()); P2[8]=[314,292]; P2[9]=[297,262]; P2[10]=[331,322]; P2[11]=[246,360]; P2[7]=[221,342]; P2[12]=[241,391]; P2[13]=[345,380];
@@ -33879,8 +34232,58 @@ F.questions=[
 ];
 })();
 
+/* c9zy_self.js: written answers in the labs. Students write first, then open a sample answer and tick the key points that their own answer has. Nothing is marked right or wrong.
+   Needs A.SIMQ (c9zv_simkit.js). A question without key points below keeps its old behavior. Another file can add its own with Object.assign(AS.KEYPOINTS,{id:[...]}), loaded after this one.
+   id = the id given to A.SIMQ.explain, or the gid of a written question in A.SIMQ.qset.
+   Key points: only what a Regents rating guide would need, 1 to 3 for each question. */
+(function(){
+"use strict";
+const A=window.AS, Q=A&&A.SIMQ; if(!Q) return;
+const K=A.KEYPOINTS={
+ "law-boyle":["The particles collide with the walls of the container more often."],
+ boyle_double:["60. kPa at 2.0 L and 30. kPa at 4.0 L","When the volume doubles, the pressure is cut in half (or P × V stays the same)."],
+ boyle_bubble:["The pressure of the water around the bubble decreases as the bubble rises.","The gas expands because the pressure outside is lower than the pressure inside."],
+ "law-charles":["The particles move faster, or have more kinetic energy.","They collide with the piston more often or with more force, and push it up."],
+ charles_double:["0.80 L at 300. K and 1.6 L at 600. K","When the Kelvin temperature doubles, the volume doubles (or V/T stays the same)."],
+ charles_bottle:["The particles move more slowly, so they collide with the sides less often or with less force.","The pressure outside the bottle is greater than the pressure inside."],
+ "law-gay":["The particles move faster, or have more kinetic energy.","They collide with the walls more often or with more force."],
+ gay_double:["180. kPa at 300. K and 360. kPa at 600. K","When the Kelvin temperature doubles, the pressure doubles (or P/T stays the same)."],
+ gay_tank:["The helium particles move faster, or have more kinetic energy.","They collide with the walls of the tank more often or with more force."],
+ gay_tire:["A setup with 220. kPa, 300. K and 270. K in the correct places","198 kPa"],
+ "law-combined":["Compressing the gas: the particles collide with the walls more often.","Heating the gas: the particles move faster, so they collide with the walls more often or with more force."],
+ comb_balloon:["A setup with both pressures, both Kelvin temperatures and 2.00 L in the correct places","3.20 L"],
+ equil:["The particles in both blocks have the same average kinetic energy.","There is no net transfer of energy between the blocks."],
+ equil_half:["Refute","The final temperature from a trial with two different masses","That temperature is not halfway between the starting temperatures."],
+ equil_cold:["The particles in the hot block have a higher average kinetic energy.","Energy moves from the hot block to the cool block when the particles collide."],
+ equil_pan:["The mass of the water is much greater than the mass of the skillet, or the water has many more particles.","The final temperature is close to the starting temperature of the water."],
+ press:["More gas: more particles collide with the walls, so there are more collisions.","Heating: the particles move faster, so they collide more often or with more force."],
+ press_double:["Support","Two rows at the same temperature, one with twice as many particles as the other","The pressure is also twice as high."],
+ press_size:["The particles stayed the same size.","The particles moved faster, or collided with the walls more often or with more force."],
+ press_bed:["The particles move more slowly, or have less average kinetic energy.","They collide with the inside of the mattress less often or with less force."],
+ steel:["In air, the iron reacted with oxygen, so oxygen atoms were added to the solid.","In argon, no reaction took place, so no atoms were added or removed."],
+ steel_burn:["Refute","The mass of the steel wool before and after it burned in air"],
+ steel_log:["Burning wood forms gases that move into the air.","Burning iron forms a solid that includes the oxygen."],
+ steel_mol:["1.66 g − 1.20 g for the mass of oxygen, with 32.00 g/mol as the molar mass of O<sub>2</sub>","0.014 mol"],
+};
+/* the panel under the student's answer: sample answer, then the key points to tick */
+function panel(el,id,sample){ el.className="self-p"; el.innerHTML=`<b>Sample answer</b>${sample}<fieldset><legend>Check your answer for these key points:</legend>${K[id].map(t=>`<label><input type="checkbox"><span>${t}</span></label>`).join("")}</fieldset><p class="self-m">Your words do not have to match the sample answer. You can change your answer.</p>`; }
+const ex=Q.explain, qs=Q.qset;
+/* calculations look the way they are written by hand: fractions stack in the sample answers and in the box where the student types a setup (the site's formatter, AS.FMT) */
+const CALC=/\d[^=;]*\/\s*\(?\d|\/\d+\.? K/, fx=t=>A.FMT&&CALC.test(t)&&!/</.test(t)?A.FMT.html(t.replace(/( K)\.$/,"$1"),{fractions:true}):t, SETUP=/setup|^mass of gas/i;
+Q.explain=function(host,o){ if(!K[o.id]) return ex(host,o);
+  host.innerHTML=`<label><span>${o.q}</span><textarea rows="4" data-x="t" maxlength="900"></textarea></label><div class="vac-pa"><button class="btn sm" type="button" data-x="go">Show a sample answer</button></div><div class="vac-pm" data-x="m" aria-live="polite"></div><div data-x="s" hidden></div>`;
+  const $=k=>host.querySelector(`[data-x="${k}"]`); panel($("s"),o.id,`<p>${o.sample}</p>`);
+  $("go").addEventListener("click",()=>{ if($("t").value.trim().split(/\s+/).length<4){ $("m").className="vac-pm ask"; $("m").textContent="Write your own answer first."; return; } $("m").textContent=""; $("s").hidden=false; $("go").hidden=true; if(o.done) o.done(); }); };
+Q.qset=function(host,items,opts){ const mine=items.map(it=>it.type==="cr"&&K[it.gid]), api=qs(host,items.map((it,i)=>mine[i]?{...it,gid:null}:it.explain?{...it,explain:fx(it.explain)}:it),opts), q=[...api.box.children].filter(e=>e.classList.contains("q"));
+  items.forEach((it,i)=>{ const model=mine[i]&&q[i].querySelector(".model"); if(!model) return; const old=[...q[i].querySelectorAll("button.btn")].find(b=>/model answer/i.test(b.textContent)), ta=[...q[i].querySelectorAll("textarea")], btn=A.h("button",{class:"btn sm",type:"button",style:"align-self:flex-start"},"Show a sample answer"), msg=A.h("div",{class:"vac-pm ask",role:"status"});
+    const el=A.h("div",{}); el.hidden=true; model.remove(); old.replaceWith(btn); btn.after(msg); msg.after(el); panel(el,it.gid,it.model.length>1?`<ul>${it.model.map(t=>`<li>${fx(t)}</li>`).join("")}</ul>`:`<p>${fx(it.model[0])}</p>`);
+    if(A.FMT) ta.forEach((t,k)=>{ if(SETUP.test(it.parts[k])){ t.dataset.fmtLive="1"; A.FMT.attach(t,{live:true}); } });
+    btn.addEventListener("click",()=>{ if(ta.some(t=>!t.value.trim())){ msg.textContent=ta.length>1?"Fill in every part first.":"Write your own answer first."; return; } msg.textContent=""; el.hidden=false; btn.style.display="none"; }); });
+  return api; };
+})();
+
 /* c9zy_std: one look for gas equipment and for two atom colors.
-   1. Fluorine and bromine get one color each (A.ELCOL), used by every drawing that reads B.ATC.
+   1. Every element gets the color Mr. Lipp picked (Style Guide/element-colors.json), used by every drawing that reads B.ATC.
    2. G.LawSim (all seven gas labs), G.cyl and G.gauge draw the piston, cylinder, gauge and thermometer from the equipment bank (A.LABEQ).
    3. The gas law investigations: students choose the relationship first (PV = constant), then rearrange it.
    Load after site.js. Nothing here changes the physics or the data. A.STD.old holds the earlier functions for before-and-after pages. */
@@ -33891,7 +34294,7 @@ const G=A.U8, T=A.U7, EQ=A.LABEQ, B=A.U4, INK="#1b2328", GRAY="#5f6b72", ORANGE=
 const f1=v=>(+v).toFixed(1), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), D=A.STD={old:{LawSim:G.LawSim,cyl:G.cyl,gauge:G.gauge,lawInv:G.lawInv}};
 
 /* ---- 1. colors ---- */
-D.EL={F:"#19D3E6",Br:"#7B3F00"};
+D.EL={"H":"#0070C0","O":"#FF0000","C":"#00B050","N":"#7030A0","S":"#FAEE03","P":"#C70C00","F":"#CCFF00","Cl":"#05DB04","Br":"#7B3F00","I":"#AC00A0","He":"#6BD3FE","Ne":"#E1043B","Ar":"#0477C4","Li":"#FF007A","Na":"#FF7800","K":"#0ED6D6","Mg":"#AFB3A4","Ca":"#CECECE","Ba":"#4D23FE","Al":"#64727B","Si":"#828282","B":"#00C78F","Fe":"#30271F","Cu":"#D35828","Zn":"#8B7F76","Ag":"#A4B4BD","Au":"#DEB13C","Pb":"#535353"};
 [B&&B.ATC,A.ACOL,A.U1&&A.U1.COL].forEach(o=>{ if(o) Object.assign(o,D.EL); });
 
 /* the symbol inside an atom (Forrest, Dec 25: the same letter color in every atom): white with a thin dark outline.
@@ -33904,7 +34307,58 @@ D.atomC=(x,y,r,sym,o={})=>`<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="
 /* B.atomsDraw with these letters (the site's own B.atomC is left alone until the merge) */
 D.atomsDraw=(atoms,o)=>{ const k=B.atomC; B.atomC=D.atomC; try{ return B.atomsDraw(atoms,o); } finally{ B.atomC=k; } };
 
-/* sections 2 (gas equipment) and 3 (gas law step 4) are left out of the live site until Forrest approves the gas law labs */
+/* ---- 2. equipment ---- */
+const P=(()=>{ const h=100, a=EQ.pistonCylinder({w:120,h,n:-1}); return (a.h-25-h)/2; })();
+/* x = inner left wall, by = inner bottom, w = inner width, gas = height of the gas, tall = height of the walls. top: "handle", "weight", "pins" or none */
+D.cyl=(x,by,w,gas,tall,top)=>{ const W=w+2*(P+9), mass=top==="weight"?2:0, it=EQ.pistonCylinder({w:W,h:tall,n:-1,mass,frac:(gas+16)/(tall-24)}), y0=by-(it.h-P-9), py=by-y0-gas-16; let g=it.g;
+  /* the handle travels with the piston */
+  const rod=/<rect x="([\d.]+)" y="[\d.]+" width="8" height="-?[\d.]+"([^>]*)\/><rect x="([\d.]+)" y="[\d.]+" width="44" height="8"/;
+  if(!mass) g=g.replace(rod,top==="handle"?`<rect x="$1" y="${f1(py-24)}" width="8" height="24"$2/><rect x="$3" y="${f1(py-31)}" width="44" height="8"`:`<rect x="$1" y="0" width="0" height="0"$2/><rect x="$3" y="0" width="0" height="0"`);
+  if(mass) g=g.replace(">2 kg<",">weight<");
+  let s=`<g transform="translate(${f1(x-P-9)} ${f1(y0)})">${g}</g>`;
+  if(top==="pins") [x-14,x+w-3].forEach(X=>s+=`<rect x="${f1(X)}" y="${f1(by-gas-29)}" width="17" height="8" rx="2" fill="${ORANGE}" stroke="#3b332e" stroke-width="1.8"/>`);
+  return s; };
+D.gauge=(cx,cy,r,v,max,unit)=>{ const it=EQ.gauge({r,max:max||300,value:v,unit:unit||"kPa"}), p=(it.w-2*r)/2; return {g:EQ.at(it,cx-p-r,cy-p-r),bottom:cy-p-r+it.h-p}; };
+G.cyl=(x,y0,w,h,o={})=>D.cyl(x,y0,w,h,o.tall||h+60,o.handle?"handle":o.weight?"weight":o.pins?"pins":"");
+G.gauge=(cx,cy,r,v,max=300,lab="kPa")=>D.gauge(cx,cy,r,v,max,lab).g;
+
+/* the gas labs keep their own particles, data and controls. This draws the picture over the old canvas, which still takes the drag */
+G.LawSim=function(host,o={}){ const law=o.law||"boyle", G0=G.Gas, cx=120, cw=160, by=392, pxL=140; let eng=null, top=null; 
+  G.Gas=g=>{ const e=G0(g); if(!eng){ eng=e; const st=e.step; e.step=(dt,b)=>{ top=b.top; return st(dt,b); }; } return e; };
+  let api; try{ api=D.old.LawSim(host,o); } finally{ G.Gas=G0; }
+  const cv=host.querySelector(".g8-cv canvas"); if(!cv||!eng) return api;
+  const box=document.createElement("div"); box.className="std-gas"; box.style.cssText="position:relative;width:100%"; cv.before(box); box.append(cv); cv.style.opacity="0"; cv.style.display="block"; cv.style.width="100%"; cv.style.height="auto";
+  box.insertAdjacentHTML("beforeend",`<svg viewBox="0 0 420 420" role="img" aria-label="A cylinder of gas with a piston, a pressure gauge and a thermometer" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none">${["bath","cyl","gas","front","gauge","th"].map(k=>`<g data-g="${k}"></g>`).join("")}</svg>`);
+  const L=k=>box.querySelector(`[data-g="${k}"]`), last={}, put=(k,key,f)=>{ if(last[k]!==key){ last[k]=key; L(k).innerHTML=f(); } };
+  const bath=!["boyle","pressure","avogadro"].includes(law), kind=["boyle","combined","ideal"].includes(law)?"handle":["charles","avogadro"].includes(law)?"weight":"pins", tx=(x,y,t,q={})=>`<text x="${f1(x)}" y="${f1(y)}" text-anchor="${q.a||"middle"}" font-family="Inter,Arial" font-size="${q.fs||13}" font-weight="${q.w||700}" fill="${q.c||INK}">${t}</text>`;
+  const wall=cx+cw+9, lx=bath?cx+cw+36:wall+12; let sc="";
+  for(let v=0;v<=2.5;v+=.5){ const y=by-v*pxL; sc+=`<path d="M${wall} ${y}h8" stroke="${GRAY}" stroke-width="1.6"/>`+(bath?`<path d="M${wall+10} ${y}H${lx-4}" stroke="${GRAY}" stroke-width="1.4" stroke-dasharray="2 3"/>`:"")+tx(lx,y+4.5,v.toFixed(1)+" L",{a:"start",fs:13,w:600,c:GRAY}); }
+  if(kind==="pins") sc+="";
+  L("front").innerHTML=sc;
+  T.loop(cv,()=>{ const s=api.get(), t=top==null?by-s.V*pxL:top, gas=by-t;
+    if(bath) put("bath",Math.round(s.T),()=>{ const f=clamp((s.T-150)/450,0,1), c=[[207,255],[231,214],[248,184]].map(([a,b])=>Math.round(a+(b-a)*f)); let w=`M${cx-28} ${by-292}`; for(let x=cx-28;x<cx+cw+28;x+=18) w+=`q4.5 -4 9 0t9 0`; return `<path d="${w}V${by+18}H${cx-28}Z" fill="rgb(${c.join(",")})"/><path d="${w}" fill="none" stroke="#5b93b8" stroke-width="2"/><path d="M${cx-29} ${by-304}V${by+12}Q${cx-29} ${by+19} ${cx-22} ${by+19}H${cx+cw+22}Q${cx+cw+29} ${by+19} ${cx+cw+29} ${by+12}V${by-304}" fill="none" stroke="#3b332e" stroke-width="2.4" stroke-linecap="round"/>`; });
+    put("cyl",f1(gas),()=>D.cyl(cx,by,cw,gas,372,kind)+(kind==="handle"?tx(cx+cw/2+28,t-16-21,"drag",{c:TEAL,a:"start"}):kind==="pins"?tx(cx+cw/2,t-28,"piston pinned",{c:GRAY}):""));
+    put("gauge",f1(s.P),()=>{ const g=D.gauge(47,54,40,s.P,300), y=by-26; return EQ.tubing(`M47 ${f1(g.bottom-3)}V${y-12}Q47 ${y} 59 ${y}H${cx-7}`,6)+g.g; });
+    put("th",Math.round(s.T),()=>{ const it=EQ.thermometer({level:"scene",h:270,min:100,max:650,minor:50,major:100,value:s.T}); return EQ.at(it,366,78)+tx(382,66,Math.round(s.T)+" K",{fs:16,w:800,c:"#c92a2a"}); });
+    let h=""; eng.hits.forEach(q=>{ const a=1-q.t/.35; h+=`<circle cx="${f1(q.x)}" cy="${f1(q.y)}" r="${f1(4+8*(1-a))}" fill="#F2B705" opacity="${(.85*a).toFixed(2)}"/>`; });
+    eng.P.forEach(p=>{ const r=p.r||eng.r, v=Math.hypot(p.vx,p.vy), n=Math.min(22,v*.16); if(n>3){ const x=p.vx/v, y=p.vy/v; h+=`<path d="M${f1(p.x-x*(r+2))} ${f1(p.y-y*(r+2))}L${f1(p.x-x*(r+2+n))} ${f1(p.y-y*(r+2+n))}" stroke="${INK}" stroke-width="1.4"/>`; } h+=`<circle cx="${f1(p.x)}" cy="${f1(p.y)}" r="${r}" fill="${p.c}" stroke="${INK}" stroke-width="1.5"/>`; }); L("gas").innerHTML=h; });
+  return api; };
+
+/* ---- 3. step 4 of the investigation: a. the relationship, b. rearrange it, c. substitute, d. calculate ---- */
+const wf=(a,b)=>`<span class="wf"><span>${a}</span><span>${b}</span></span>`, m=t=>`<span class="mth">${t}</span>`, XY={boyle:["V","P"],charles:["T","V"],gay:["T","P"],avogadro:["n","V"]};
+G.lawInv=function(host,law,inv,rec,api){ D.old.lawInv(host,law,inv,rec,api); const bx=host.querySelector('[data-r="inv"]'), XYL=XY[law]; if(bx){ /* the raised dot runs into the L in the math font */ const w=document.createTreeWalker(bx,4); let n; while(n=w.nextNode()) if(n.data.includes("kPa·L")) n.data=n.data.replace("kPa·L","kPa · L"); } if(!bx||host.hasAttribute("data-std-off")||inv.stage!==3||!XYL||bx.querySelector(".std-a")) return;
+  const ch=bx.querySelector(".g8-inv-ch"), subs=[...bx.querySelectorAll(".g8-inv-sub")], fb=bx.querySelector(".g8-inv-fb"); if(!ch||subs.length<3) return; const [x,y]=XYL, inverse=law==="boyle";
+  subs[0].hidden=true; ch.style.display="none"; subs[1].querySelector("b").textContent="c."; subs[2].querySelector("b").textContent="d.";
+  const say=(t,c)=>{ fb.className="g8-inv-fb "+c; fb.innerHTML=t; }, row=L=>`<div class="g8-inv-ch">${A.shuffle(L).map(([t,k])=>`<button type="button" class="btn ghost" data-k="${k}">${/ by /.test(t)?t.replace(/ (\w)$/,(z,v)=>" "+m(v)):m(t)}</button>`).join("")}</div>`;
+  const right=inverse?`${y}${x} = constant`:`${wf(y,x)} = constant`, wrong=inverse?`${wf(y,x)} = constant`:`${y}${x} = constant`, ans=inverse?`${y} = ${wf("constant",x)}`:`${y} = (constant)(${x})`;
+  const d=document.createElement("div"); d.className="std-a"; d.innerHTML=`<p class="g8-inv-sub"><b>a.</b> Which equation do your data support?</p>${row([[right,"ok"],[wrong,"w1"],[`${y} + ${x} = constant`,"w2"]])}<div data-s="b" hidden><p class="g8-inv-sub"><b>b.</b> You need ${m(y)} by itself. What do you do to both sides of <span style="white-space:nowrap">${m(right)}</span>?</p>${row([[`${inverse?"divide":"multiply"} by ${x}`,"ok"],[`${inverse?"multiply":"divide"} by ${x}`,"w1"],[`${inverse?"divide":"multiply"} by ${y}`,"w2"]])}<div data-s="alg" class="g8-inv-in g8-big" hidden></div></div>`; subs[0].before(d);
+  const [ra,rb]=d.querySelectorAll(".g8-inv-ch"), lock=(r,b)=>r.querySelectorAll("button").forEach(q=>{ q.disabled=true; q.classList.toggle("std-ok",q===b); q.hidden=q!==b; if(q!==b) q.style.display="none"; }), no=(b,t)=>{ b.classList.add("no"); b.disabled=true; say("✘ "+t,"bad"); };
+  ra.addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||b.disabled) return; if(b.dataset.k==="ok"){ lock(ra,b); d.querySelector('[data-s="b"]').hidden=false; say("✔ This is the value you calculated for three rows, and it stayed the same.","good"); } else no(b,"Not that one. Look at the last column of your data table. Which calculation gave the same value in every row?"); });
+  rb.addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||b.disabled) return; if(b.dataset.k==="ok"){ lock(rb,b); const al=d.querySelector('[data-s="alg"]'); al.hidden=false; const cx=t=>`<s>${t}</s>`; al.innerHTML=inverse?m(`${wf(y+cx(x),cx(x))} = ${wf("constant",x)}`)+`<span>→</span>`+m(`<b>${ans}</b>`):m(`(${cx(x)})${wf(y,cx(x))} = (constant)(${x})`)+`<span>→</span>`+m(`<b>${ans}</b>`); const TD=A.TextDrag; if(!inverse) A.TextDrag=o=>G.anyOrder(TD(o),["k","x"]); try{ ch.querySelector('[data-ok="1"]').click(); } finally{ A.TextDrag=TD; } }
+    else no(b,`Not that one. ${inverse?`${m(y)} is multiplied by ${m(x)}`:`${m(y)} is divided by ${m(x)}`}. Which operation undoes that?`); }); };
+/* boxes that are multiplied may be filled in any order: (constant)(T) and (T)(constant) are the same. ids = the boxes that can trade places */
+G.anyOrder=(td,ids)=>{ if(!td) return td; const pl=td.placement, mk=td.mark, at=()=>Object.entries(pl()).filter(([,s])=>ids.includes(s)), good=()=>{ const L=at().map(([id])=>td.baseOf(id)); return L.length===ids.length&&ids.every(i=>L.includes(i)); };
+  td.placement=()=>{ const m=pl(); if(good()) at().forEach(([id])=>m[id]=td.baseOf(id)); return m; }; td.mark=fn=>good()?mk((c,sl)=>ids.includes(sl)||fn(c,sl)):mk(fn); return td; };
 /* ---- 4. keep a student's work through a reload of the page ----
    D.keep(id, roots, sim): typing, choices and button presses inside roots are saved in this browser tab (sessionStorage), in order, and repeated after a reload.
    sim: {skip: selector of the simulation's own controls, get(): plain state, set(state)}. sim.mark(name) puts a step of the simulation (such as "Br2 boiled") into the same order;
@@ -33912,11 +34366,11 @@ D.atomsDraw=(atoms,o)=>{ const k=B.atomC; B.atomC=D.atomC; try{ return B.atomsDr
 D.keep=function(id,roots,sim){ const KEY="as-keep-"+id, CT="input,textarea,select,button"; let log=[], busy=false, off=false; const list=r=>[...roots[r].querySelectorAll(CT)].filter(e=>!e.matches("[data-keepoff]")&&!(sim.skip&&e.closest(sim.skip)));
   const save=()=>{ if(off||busy) return; try{ log.length?sessionStorage.setItem(KEY,JSON.stringify({log,sim:sim.get()})):sessionStorage.removeItem(KEY); }catch(e){} };
   const at=e=>{ for(let r=0;r<roots.length;r++) if(roots[r].contains(e)){ const i=list(r).indexOf(e); if(i>=0) return [r,i]; } return null; };
-  const typed=e=>{ if(busy||!e.target.matches("input,textarea,select")) return; const a=at(e.target); if(!a) return; const l=log[log.length-1], v=e.target.value; if(l&&l[0]==="i"&&l[1]===a[0]&&l[2]===a[1]) l[3]=v; else log.push(["i",...a,v]); save(); };
+  const typed=e=>{ if(busy||!e.target.matches("input,textarea,select")) return; const a=at(e.target); if(!a) return; const l=log[log.length-1], v=e.target.type==="checkbox"?(e.target.checked?"1":""):e.target.value; if(e.target.type==="checkbox"&&e.type==="input") return; if(l&&l[0]==="i"&&l[1]===a[0]&&l[2]===a[1]) l[3]=v; else log.push(["i",...a,v]); save(); };
   roots.forEach(r=>{ r.addEventListener("input",typed,true); r.addEventListener("change",typed,true); r.addEventListener("click",e=>{ const b=e.target.closest("button"); if(busy||!b||b.disabled) return; const a=at(b); if(a){ log.push(["c",...a]); setTimeout(save); } },true); });
   addEventListener("pagehide",save); addEventListener("visibilitychange",save);
   let old=null; try{ old=JSON.parse(sessionStorage.getItem(KEY)); }catch(e){}
-  if(old&&old.log&&old.log.length){ busy=true; try{ old.log.forEach(q=>{ if(q[0]==="m") return sim.redo(q[1]); const e=list(q[1])[q[2]]; if(!e) return; if(q[0]==="c") return e.click(); e.value=q[3]; e.dispatchEvent(new Event(e.tagName==="SELECT"?"change":"input",{bubbles:true})); }); sim.set(old.sim); log=old.log; }catch(e){ console.warn("keep",e); }
+  if(old&&old.log&&old.log.length){ busy=true; try{ old.log.forEach(q=>{ if(q[0]==="m") return sim.redo(q[1]); const e=list(q[1])[q[2]]; if(!e) return; if(q[0]==="c") return e.click(); if(e.type==="checkbox") e.checked=q[3]==="1"; else e.value=q[3]; e.dispatchEvent(new Event(e.tagName==="SELECT"||e.type==="checkbox"?"change":"input",{bubbles:true})); }); sim.set(old.sim); log=old.log; }catch(e){ console.warn("keep",e); }
     busy=false; const n=document.createElement("div"); n.className="std-keep"; n.innerHTML=`<span>Your work was put back after the page reloaded.</span><button class="btn ghost sm" type="button" data-keepoff>Clear my work</button>`; roots[0].prepend(n); n.querySelector("button").addEventListener("click",()=>{ off=true; try{ sessionStorage.removeItem(KEY); }catch(e){} location.reload(); }); }
   return { mark(n){ if(!busy){ log.push(["m",n]); save(); } } }; };
 })();
@@ -33943,6 +34397,12 @@ A.ANY={ runs(els){ const out=[], byP=new Map(); els.forEach(e=>{ const p=e.paren
    that is drawn just before it. Atom colors for F and Br are set in the color tables (patch p31_atomcol.py). */
 (function(){
 const A=window.AS; if(!A||A.__atl) return; A.__atl=1;
+/* Dec 26: Forrest's element colors (Style Guide/element-colors.json). An atom circle drawn with an OLD color of the element
+   it is labeled with takes the new color; any other fill (charge shading, gradients, generic A/B particles) is left alone. */
+const ELNEW={"H":"#0070C0","O":"#FF0000","C":"#00B050","N":"#7030A0","S":"#FAEE03","P":"#C70C00","F":"#CCFF00","Cl":"#05DB04","Br":"#7B3F00","I":"#AC00A0","He":"#6BD3FE","Ne":"#E1043B","Ar":"#0477C4","Li":"#FF007A","Na":"#FF7800","K":"#0ED6D6","Mg":"#AFB3A4","Ca":"#CECECE","Ba":"#4D23FE","Al":"#64727B","Si":"#828282","B":"#00C78F","Fe":"#30271F","Cu":"#D35828","Zn":"#8B7F76","Ag":"#A4B4BD","Au":"#DEB13C","Pb":"#535353"}, ELOLD={}; "Ag:D9DDE0;Al:C9C9C9,C9CED2;Au:D4AF37;B:E599F7,F4B183;Ba:BFD8A8;C:222222,333,333333,3A3A3A,444444,555555;Ca:C2255C;Cl:00B050,F28C28;Cu:C87533;F:19D3E6;Fe:6F7A80;H:2E75D6,74C0FC,C9D0D4,EEEEEE,F2F2F2,FFF,FFFFFF;He:FFD43B;I:4B2A7A,5B2A86,6B3FA0;K:B7B7B7;Li:CCCCCC,FF8787;Mg:B9C0C6,C9C9C9;N:2E75D6;Na:A98BDB;O:E00000;P:FF9EC4;Pb:6B7077,6D7B85,6E7A84;S:FFD200;Si:C8A27A;Zn:9FA9B0".split(";").forEach(e=>{ const [k,v]=e.split(":"); ELOLD[k]=v.split(",").map(x=>"#"+x); });
+ "Na:8E44AD,C9B3DD;Ca:9AA3A8,8E44AD,E6E6E6;Pb:59636A;F:9EE6E6,9ACD32;Li:C9A7E8;Fe:B5651D,C98A5B,8A929A;Al:B0B8C0,C9CDD1;Br:A5482A;Ne:FF6F61,C9A227;Ar:A6A6A6,F28C28;Mg:9FA8B0;Cu:D2843B,138D90;Zn:A9B4BE;Ag:D9D9D9,B7BEC3;Au:F2C230;He:A98BDB,FFE0B3;Kr:7A7A7A".split(";").forEach(e=>{ const [k,v]=e.split(":"); ELOLD[k]=(ELOLD[k]||[]).concat(v.split(",").map(x=>"#"+x)); });
+window.AS&&(window.AS.ELCOL=ELNEW);
+function elRecolor(c,s){ const k=(s.match(/^[A-Z][a-z]?/)||[])[0]; if(!k||!ELNEW[k]||!ELOLD[k]) return; const f=(c.getAttribute("fill")||"").trim().toUpperCase(); if(ELOLD[k].indexOf(f)>=0) c.setAttribute("fill",ELNEW[k]); }
 const SYM=/^[A-Z][a-z]?(?:\d*[+\u2212\-]|[\u2070-\u209f\u207a\u207b\u00b9\u00b2\u00b3]*)?$/;
 const num=(e,a)=>{ const v=e.getAttribute(a); return v==null||v===""?0:parseFloat(v); };
 function fix(t){
@@ -33952,7 +34412,7 @@ function fix(t){
   const r=num(c,"r"); if(!(r>3)) return;
   const dx=num(t,"x")-num(c,"cx"), dy=num(t,"y")-num(c,"cy");
   if(Math.abs(dx)>r*.5||dy<-r*.2||dy>r*.8) return;
-  const f=c.getAttribute("fill")||""; if(f==="none"||/^url/.test(f)) return;
+  const f=c.getAttribute("fill")||""; if(f==="none"||/^url/.test(f)) return; elRecolor(c,s);
   const fs=parseFloat(t.getAttribute("font-size"))||parseFloat(getComputedStyle(t).fontSize)||12;
   t.__atl=1; t.setAttribute("fill","#fff"); t.setAttribute("stroke","#1b2328"); t.setAttribute("stroke-width",(fs*.2).toFixed(2));
   t.setAttribute("stroke-linejoin","round"); t.setAttribute("paint-order","stroke");

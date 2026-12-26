@@ -7,7 +7,7 @@
 <title>Gay-Lussac’s Law</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=01608d8753">
+<link rel="stylesheet" href="site.css?v=e4cdff64f4">
 </head>
 <body>
 <main class="wrap">
@@ -47,6 +47,7 @@
   <section class="lab" id="sim">
     <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Gay-Lussac’s Law Lab</h3></div>
     <div id="sim-host"></div>
+    <div class="labq" id="lq-sim"></div>
   </section>
 
   <div class="part" id="p2" data-short="Solving problems"><div class="pn"><small>Part</small><span>2</span></div><h2>Solving Gay-Lussac’s Law Problems</h2></div>
@@ -84,13 +85,13 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=01608d8753"></script>
+<script src="site.js?v=e4cdff64f4"></script>
 <script>(function(){
 
 const A=AS, G=A.U8, T=A.U7, S=A.U6, L=A.U0, P=A.U3, INK="#1b2328";
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${G.figLaw("gay")}</div>`;
 A.$("#law-art").innerHTML=G.figLaw("gay"); A.$("#gr-art").innerHTML=G.figGraph("gay",{W:320,H:250});
-G.LawSim(A.$("#sim-host"),{law:"gay"});
+A.LAWLAB.Lab(A.$("#sim-host"),{law:"gay",questions:A.$("#lq-sim")});
 S.workedTabs(A.$("#ex1"),[{label:"Find P₂ (heating)",...S.wk("Ex: A rigid tank holds gas at 200. kPa and 27 °C. The tank is heated to 127 °C. What is the new pressure?",[["List the variables and the unknown.","P₁ = 200. kPa, T₁ = 27 °C, T₂ = 127 °C, P₂ = ?"],["Convert temperatures to kelvin.","T₁ = 27 + 273 = 300. K, T₂ = 127 + 273 = 400. K"],["Write down Gay-Lussac’s Law.","P₁/T₁ = P₂/T₂"],["Substitute and solve.","(200. kPa)/(300. K) = (P₂)/(400. K) → P₂ = (200. kPa)(400. K)/(300. K) → P₂ = 267 kPa"],["Write the final answer with units.","P₂ = 267 kPa"]])},{label:"Find P₂ (cooling)",...S.wk("Ex: A sample of H₂ gas at 230. kPa and 310. K in a sealed container is cooled to 7 °C. What is its new pressure?",[["List the variables and the unknown.","P₁ = 230. kPa, T₁ = 310. K, T₂ = 7 °C, P₂ = ?"],["Convert temperatures to kelvin.","T₂ = 7 + 273 = 280. K"],["Write down Gay-Lussac’s Law.","P₁/T₁ = P₂/T₂"],["Substitute and solve.","(230. kPa)/(310. K) = (P₂)/(280. K) → P₂ = (230. kPa)(280. K)/(310. K) → P₂ = 208 kPa"],["Write the final answer with units.","P₂ = 208 kPa"]])},{label:"Find T₂",...S.wk("Ex: A sealed steel can holds gas at 150. kPa and 300. K. At what temperature will the pressure of the gas reach 225 kPa?",[["List the variables and the unknown.","P₁ = 150. kPa, T₁ = 300. K, P₂ = 225 kPa, T₂ = ?"],["Convert temperatures to kelvin.","T₁ is already in kelvin."],["Write down Gay-Lussac’s Law.","P₁/T₁ = P₂/T₂"],["Substitute and solve.","(150. kPa)/(300. K) = (225 kPa)/(T₂) → T₂ = (225 kPa)(300. K)/(150. kPa) → T₂ = 450. K"],["Write the final answer with units.","T₂ = 450. K (177 °C)"]])}]);
 G.GasLawGame(A.$("#gl-host"),{only:"gay"});
 A.VocabCheck(A.$("#vc-host"),[{"s": "As the temperature of a gas increases at constant volume, its pressure ___.", "a": "increases"}, {"s": "Pressure and Kelvin temperature are ___ proportional.", "a": "directly"}, {"s": "Gay-Lussac’s law holds the ___ of the gas constant.", "a": "volume"}]);
