@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lewis Dot Diagram Builder</title>
+<meta name="claude:search" content="A chemistry drawing board for Lewis dot diagrams and Lewis structures. Students drag elements together, click dots, and drag bonds, arrows, dotted lines and brackets onto their drawing. Eight practice questions check the chemistry of the drawing, and a free board checks any molecule.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="lewis-builder.css">
+<style>
+:root{color-scheme:light}
+body{margin:0;background:#fff;color:#4a5257;font-family:"Inter",system-ui,Arial,sans-serif}
+header{background:#40BAD2;color:#fff}
+header h1{margin:0 auto;max-width:1180px;padding:14px 20px;font-size:28px;line-height:1.2;font-weight:600}
+main{max-width:1180px;margin:0 auto;padding:16px 20px 32px}
+@media (max-width:820px){header h1{font-size:22px;padding:10px 12px}main{padding:12px 10px 24px}}
+</style>
+</head>
+<body>
+<header><h1>Lewis Dot Diagram Builder</h1></header>
+<main><div id="builder"></div></main>
+<script src="lewis-builder.js"></script>
+<script>
+(function(){
+const D=AS.DOT, bump=(S,f)=>{ f(S); return S; };
+const Q=[
+ {ask:"Draw the Lewis dot diagram of an oxygen atom.",want:["O"]},
+ {ask:"Draw the Lewis structure of water, {H2O}.",want:["H2O"],good:"Correct. Oxygen shares one pair with each hydrogen atom and keeps two lone pairs."},
+ {ask:"Draw the Lewis structure of carbon dioxide, {CO2}.",want:["CO2"],good:"Correct. Carbon shares two pairs with each oxygen atom, so every valence shell is full."},
+ {ask:"Draw the Lewis dot diagram of a sodium atom and of a chlorine atom. Add an arrow to show how an electron moves when they react.",want:["Na","Cl"],arrow:["Na","Cl"],good:"Correct. Sodium loses its valence electron, and chlorine gains it.",
+  model:()=>bump(D.build(["Na","Cl"]),S=>{ S.atoms[0].e={r:1}; S.atoms[1].e={t:2,r:2,b:2,l:1}; S.cons.push({id:99,k:"arrow",p:[{a:S.atoms[0].id,s:"r"},{a:S.atoms[1].id,s:"l"}],c:-34}); })},
+ {ask:"Draw the Lewis dot diagrams of the ions in sodium chloride, {NaCl}.",want:["Na+","Cl-"],good:"Correct. Both ions have full outermost shells, and their charges add up to zero."},
+ {ask:"Draw the Lewis structure of the ammonium ion, {NH4+}.",want:["NH4+"],good:"Correct. The ion has 8 valence electrons, one fewer than the five atoms bring."},
+ {ask:"Draw the Lewis structure of hydrogen chloride, {HCl}. Label the partial charge on each atom.",want:["HCl"],delta:{H:"+",Cl:"-"},good:"Correct. Chlorine pulls the shared electrons closer, so it is partially negative."},
+ {ask:"Draw two water molecules. Use a dotted line to show a hydrogen bond between them.",want:["H2O","H2O"],imf:["O","H"],good:"Correct. A partially positive hydrogen atom is attracted to the oxygen atom of the other molecule.",
+  model:()=>bump(D.build(["H2O","H2O"],[[0,0],[2.5,0]]),S=>{ const O=S.atoms[3]; O.e={l:2,t:2}; S.cons.push({id:99,k:"imf",p:[{a:S.atoms[1].id},{a:O.id}],c:0}); })}
+];
+window.QUIZ=D.quiz(document.getElementById("builder"),Q); window.QS=Q;
+})();
+</script>
+</body>
+</html>
