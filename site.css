@@ -29,6 +29,7 @@ h1,h2,h3,h4{color:var(--ink);text-wrap:balance;line-height:1.2;margin:0}
 p{margin:0}
 a{color:var(--teal-deep)}
 button,input,select{font:inherit}
+code{font-family:inherit}
 :focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 sup,sub{line-height:0}
 
@@ -456,7 +457,7 @@ details.enr-box>summary{color:var(--purple);font-weight:600;cursor:pointer}
 @media (max-width:900px){.lab2{grid-template-columns:minmax(0,1fr)}}
 .lab2 svg.scene{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:10px;touch-action:none;user-select:none;-webkit-user-select:none}
 .nb{background:#fffdf3;border:1px solid #e6d9a8;border-radius:10px;padding:10px 12px 12px;color:var(--ink)}
-.nb h4{margin:0 0 6px;font-family:"Comic Sans MS","Segoe Print",cursive;font-size:18px;color:#7a4d00}
+.nb h4{margin:0 0 6px;font-size:18px;color:#7a4d00}
 .nb table{width:100%;border-collapse:collapse;font-size:15px}
 .nb td{padding:0 4px;height:44px;border-bottom:1.5px solid #c9dcea;vertical-align:middle}
 .nb td:first-child{font-weight:700}
@@ -1078,7 +1079,7 @@ input.locked-next{background:#f1f3f4!important;border-style:dashed!important;opa
 .xc-slot s{position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-size:14px;color:#9aa7ad}
 /* recreated Reference Table cutout */
 .rt-rep{margin:6px auto;display:flex;flex-direction:column;align-items:center}
-.rt-rep table{border-collapse:collapse;font-family:"Times New Roman",Times,serif;font-size:17px;background:#fff;border:2px solid #000}
+.rt-rep table{border-collapse:collapse;font-family:var(--f-body);font-size:17px;background:#fff;border:2px solid #000}
 .rt-rep caption{font-weight:700;font-size:18px;padding:6px 8px;border:2px solid #000;border-bottom:0;background:#fff;line-height:1.25}
 .rt-rep th{border:1px solid #000;padding:4px 14px;font-weight:700;background:#fff}
 .rt-rep td{border:1px solid #000;padding:4px 14px;text-align:center}
@@ -2680,7 +2681,7 @@ table.cmp td:first-child{text-align:left;font-weight:600}
 /* ===== c88 Unit 14 Electrochemistry ===== */
 .ec-tally{margin-top:8px;display:grid;gap:4px;font-size:15px}
 .ec-tally .ec-n{display:inline-block;min-width:1.6em;text-align:center;font-weight:800;background:#fff5d6;border-radius:6px;padding:0 6px}
-.ec-formula{text-align:center;font-size:34px;font-weight:700;margin:6px 0 4px;font-family:"STIX Two Text",serif}
+.ec-formula{text-align:center;font-size:34px;font-weight:700;margin:6px 0 4px;font-family:var(--f-body)}
 .ec-hl{background:#fff2b3;border-radius:6px;padding:0 6px}
 .ec-book{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:8px auto 12px;font-size:18px;background:#f7fafb;border:1px solid #e1e8ec;border-radius:10px;padding:8px 12px;max-width:640px}
 .ec-bk{display:inline-flex;flex-direction:column;align-items:center;padding:2px 8px;border-radius:8px;background:#fff;border:1px solid #dbe3e7}
@@ -2694,7 +2695,7 @@ table.cmp td:first-child{text-align:left;font-weight:600}
 .ec-sp.ox{border-color:#0070C0;background:#eaf3fb}
 .ec-sp.red{border-color:#E00000;background:#fdeaea}
 .ec-ox{display:flex;gap:6px;font-size:13px;font-weight:800;color:#c55a11;min-height:18px}
-.ec-f{font-family:"STIX Two Text",serif}
+.ec-f{font-family:var(--f-body)}
 .ec-arc{position:absolute;left:0;top:0;width:100%;pointer-events:none;overflow:visible}
 .ec-tag{display:inline-block;border-radius:999px;padding:2px 12px;font-weight:700;font-size:14px;margin:2px}
 .ec-tag.ox{background:#eaf3fb;color:#0070C0;border:1.5px solid #0070C0}
@@ -2703,7 +2704,7 @@ table.cmp td:first-child{text-align:left;font-weight:600}
 .ec-half{background:#fff;border:1px solid #e1e8ec;border-radius:12px;padding:10px 12px}
 .ec-half.live{border:2px solid #40BAD2;box-shadow:0 0 0 4px #e3f5f9}
 .ec-half small{display:block;font-weight:700;color:#5f6b72;text-transform:uppercase;letter-spacing:.04em;font-size:12px}
-.ec-hr{font-size:20px;margin:6px 0;text-align:center;font-family:"STIX Two Text",serif}
+.ec-hr{font-size:20px;margin:6px 0;text-align:center;font-family:var(--f-body)}
 .ec-e{background:#fff5d6;border-radius:6px;padding:0 4px;font-weight:700}
 .ec-e.live{outline:2px dashed #e0b000}
 .ec-charge{display:flex;justify-content:space-around;font-size:14px;color:#5f6b72}
@@ -2714,7 +2715,7 @@ table.cmp td:first-child{text-align:left;font-weight:600}
 .ec-mrow>span:first-child{min-width:220px}
 .ec-bar{display:inline-flex;align-items:center;gap:8px;font-weight:700}
 .ec-bar i{display:inline-block;height:14px;border-radius:7px;transition:width .3s}
-.ec-final{text-align:center;font-size:21px;font-weight:600;margin:10px auto;padding:10px 14px;background:#e6f5ea;border:1.5px solid #00843c;border-radius:12px;max-width:720px;font-family:"STIX Two Text",serif}
+.ec-final{text-align:center;font-size:21px;font-weight:600;margin:10px auto;padding:10px 14px;background:#e6f5ea;border:1.5px solid #00843c;border-radius:12px;max-width:720px;font-family:var(--f-body)}
 .ec-act{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:18px;align-items:center;max-width:820px;margin:0 auto}
 @media (max-width:700px){.ec-act{grid-template-columns:minmax(0,1fr)}}
 .ec-act [data-r="pic"] svg{width:100%;max-width:380px;display:block;margin:0 auto}
@@ -2877,13 +2878,13 @@ table.cmp td:first-child{text-align:left;font-weight:600}
 .cr-trials{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:4px 0 12px}
 .cr-tr{border:2px solid var(--line-strong);background:#fff;border-radius:10px;padding:10px 16px;min-width:96px;cursor:pointer;font:inherit}
 .cr-tr small{display:block;color:var(--muted,#5f6b72);font-size:12.5px}
-.cr-tr b{font-size:20px;font-family:"Cambria Math",Cambria,serif;font-style:italic;font-weight:500}
+.cr-tr b{font-size:20px;font-weight:600}
 .cr-tr:hover{border-color:var(--teal)}
 .cr-tr.wrong-o,.cr-tr.wrong-o:focus{border-color:#c55a11!important;background:#fdeee3;outline:none}
 .cr-tr.shake{animation:crshake .35s}
 @keyframes crshake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .cr-in{width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:8px 10px;border:2px solid var(--line-strong);border-radius:8px}
-.cr-num{max-width:200px;font-family:"Cambria Math",Cambria,serif;font-style:italic;font-size:17px}
+.cr-num{max-width:200px;font-size:17px}
 .cr-ck{list-style:none;margin:8px 0 0;padding:0}
 .cr-ck li{margin:3px 0;font-size:14.5px}
 .cr-ck li.ok{color:var(--good)}.cr-ck li.no{color:var(--bad)}
@@ -3404,7 +3405,7 @@ main .lab .cell.sel,main .lab .cell.sel *{color:#1B2328!important}
 .kq-ans.kq-short{width:3em;text-align:center}.kq-ans.bad{background:#ffecec;border-color:#E00000}
 .kq-x10{border:1px solid #c8d3d9;background:#eef2f4;border-radius:7px;font-size:13px;font-weight:700;padding:8px 9px;cursor:pointer;color:#1b2328;white-space:nowrap}
 .kq-pair{display:inline-flex;align-items:center;gap:5px;margin-right:16px}.kq-ls{width:44px}
-.kq-work{font-family:Cambria,Caladea,serif;font-size:17px;color:#33424a;margin-top:3px}
+.kq-work{font-family:var(--f-math);font-size:17px;color:#33424a;margin-top:3px}
 .kq-cards{display:flex;flex-wrap:wrap;gap:12px;margin:4px 0 12px}.kq-card{flex:1 1 240px;border:2px solid #cfdde1;border-radius:14px;background:#fff;padding:12px 16px;text-align:center}
 .kq-card .kq-cf{display:block;font-size:25px}.kq-card span{font-weight:600}.kq-card p{margin:6px 0;font-size:14.5px;color:#4c5a61}.kq-ck{font-size:18px;font-weight:700}
 .kq-bars{max-width:520px;margin:10px auto 0}.kq-bars svg{width:100%;height:auto}
@@ -3711,7 +3712,7 @@ table.nt.vac-tbl{font-size:15px;width:100%;min-width:0}table.nt.vac-tbl th{font-
 /* c9zy_calor.css: Calorimetry Lab. The rest of its look is in c9zy_limit.css */
 .cal-top{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px;margin-top:10px}@media(max-width:820px){.cal-top{grid-template-columns:minmax(0,1fr)}}.lab .cal-top .vac-sc{flex:none;margin:0}
 .cal-tb{margin-top:14px}.lk .cal-tb table.nt.lm-my{width:100%}.lk .cal-tb table.wide th,.lk .cal-tb table.wide td{padding:7px 5px;font-size:15px;line-height:1.25;text-align:center}.lk .cal-tb table.wide td:first-child,.lk .cal-tb table.wide th:first-child{min-width:0;padding-left:8px;text-align:left}.lk .cal-tb table.nt tr td.lm-now{background:var(--row,#e3f4f8)}.lk .cal-tb table.nt tr:nth-child(odd) td.lm-now{background:var(--row2)}.cal-tb table.wide .lm-en{flex-direction:column}.cal-tb table.wide .inp{width:72px}
-.cal-ch>p:first-of-type{margin:6px 0 10px;font-size:16px}.cal-eq{font:700 20px Caladea,Georgia,serif;margin-right:8px}.cal-f{display:inline-block;white-space:nowrap}.cal-p{font-size:24px;font-weight:300}.cal-line{min-height:46px}
+.cal-ch>p:first-of-type{margin:6px 0 10px;font-size:16px}.cal-eq{font:700 20px var(--f-math);margin-right:8px}.cal-f{display:inline-block;white-space:nowrap}.cal-p{font-size:24px;font-weight:300}.cal-line{min-height:46px}
 .cal-card{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:38px;padding:4px 12px;font:700 16px Inter,Arial,sans-serif;color:var(--ink);background:#fff;border:2px solid var(--teal);border-radius:8px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;white-space:nowrap}.cal-card:disabled{color:var(--ink);opacity:1;cursor:default;border-color:transparent;background:none;padding:2px 4px;min-height:30px}.cal-card.sel{outline:3px solid #C05600;outline-offset:1px}.cal-card.away{opacity:.3}.cal-gh{position:fixed;z-index:9999;pointer-events:none;box-shadow:0 6px 16px rgba(0,0,0,.25);cursor:grabbing}
 .cal-z{display:inline-flex;align-items:center;justify-content:center;min-width:86px;min-height:46px;padding:2px;border:2px dashed #7d8a92;border-radius:10px;background:#fff}.cal-z.full{border-style:solid;border-color:#c9d6dc}.cal-z.over{background:#e6f5f9}.cal-z.open{flex-wrap:wrap;gap:6px;justify-content:flex-start;min-width:min(420px,100%);min-height:54px;padding:5px 8px}.cal-ch.ok .cal-z{border-color:transparent;background:none;min-width:0;min-height:0;padding:0}
 .cf .cal-z{margin:3px 0}.cal-fr{display:inline-grid;max-width:100%}.cal-fr .cal-z:first-child{border-radius:10px 10px 0 0;border-bottom:3px solid var(--ink)}.cal-fr .cal-z:last-child{border-radius:0 0 10px 10px;border-top:0}.cal-ch.ok .cal-fr .cal-z{justify-content:center;gap:18px;padding:4px 14px}.cal-ch.ok .cal-fr .cal-z:first-child{border-bottom-color:var(--ink)}

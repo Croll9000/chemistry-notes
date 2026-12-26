@@ -7,7 +7,7 @@
 <title>Density & Identifying Substances</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=484f931ab8">
+<link rel="stylesheet" href="site.css?v=d82c2e1798">
 </head>
 <body>
 <style>
@@ -24,7 +24,7 @@
 @media (max-width:900px){.lab2{grid-template-columns:1fr}}
 .lab2 svg.scene{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:10px;touch-action:none}
 .nb{background:#fffdf3;border:1px solid #e6d9a8;border-radius:10px;padding:10px 12px 12px;color:var(--ink)}
-.nb h4{margin:0 0 6px;font-family:"Comic Sans MS","Segoe Print",cursive;font-size:18px;color:#7a4d00}
+.nb h4{margin:0 0 6px;font-size:18px;color:#7a4d00}
 .nb table{width:100%;border-collapse:collapse;font-size:15px}
 .nb td{padding:0 4px;height:44px;border-bottom:1.5px solid #c9dcea;vertical-align:middle}
 .nb td:first-child{font-weight:700}
@@ -64,7 +64,7 @@
 @media (max-width:900px){.lab2{grid-template-columns:1fr}}
 .lab2 svg.scene{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:10px;touch-action:none}
 .nb{background:#fffdf3;border:1px solid #e6d9a8;border-radius:10px;padding:10px 12px 12px;color:var(--ink)}
-.nb h4{margin:0 0 6px;font-family:"Comic Sans MS","Segoe Print",cursive;font-size:18px;color:#7a4d00}
+.nb h4{margin:0 0 6px;font-size:18px;color:#7a4d00}
 .nb table{width:100%;border-collapse:collapse;font-size:15px}
 .nb td{padding:0 4px;height:44px;border-bottom:1.5px solid #c9dcea;vertical-align:middle}
 .nb td:first-child{font-weight:700}
@@ -306,7 +306,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=484f931ab8"></script>
+<script src="site.js?v=d82c2e1798"></script>
 <script>(function(){
 
 const A=AS, U=A.U1;
@@ -520,7 +520,7 @@ A.$("#be-art").innerHTML=`<div style="display:flex;gap:6px;align-items:flex-end;
     if(phase==="b"||phase==="g"&&heat){ const k=performance.now()/400; for(let i=0;i<6;i++){ const y=tbot-((k*60+i*37)%150), x=tx+14+((i*23)%32); if(phase==="b") s+=`<circle cx="${x}" cy="${y}" r="4" fill="#fff" stroke="#5f6b72"/>`; } for(let i=0;i<4;i++){ const y=ttop-10-((k*30+i*20)%40); s+=`<path d="M${tx+15+i*10} ${y}q-5-6 0-12" stroke="${cur[4]}" stroke-width="3" fill="none" opacity=".7"/>`; } }
     if(heat){ const fl=Math.sin(performance.now()/90)*3; s+=`<path d="M${tx+tw/2-14} 300c2-14 10-20 14-${34+fl} 6 12 14 18 14 ${34+fl}z" fill="#2E75D6" opacity=".85"/><path d="M${tx+tw/2-7} 300c1-8 5-12 7-${18+fl} 3 6 7 10 7 ${18+fl}z" fill="#9fd3f2"/>`; }
     // digital thermometer probe + display
-    s+=`<path d="M${tx+tw/2} ${tbot-10}V40H380V110" fill="none" stroke="#1b2328" stroke-width="3"/><rect x="${tx+tw/2-3}" y="${tbot-30}" width="6" height="22" fill="#9aa7ad"/><rect x="310" y="110" width="200" height="90" rx="10" fill="#e9eef1" stroke="#1b2328" stroke-width="2.5"/><rect x="322" y="122" width="176" height="50" rx="4" fill="#b9e3a4" stroke="#1b2328" stroke-width="1.5"/><text x="490" y="158" text-anchor="end" font-family="'Courier New',monospace" font-size="28" font-weight="700" fill="#1b2328">${fmt(Tk)}</text>${T(410,192,"digital thermometer",{fs:12})}`;
+    s+=`<path d="M${tx+tw/2} ${tbot-10}V40H380V110" fill="none" stroke="#1b2328" stroke-width="3"/><rect x="${tx+tw/2-3}" y="${tbot-30}" width="6" height="22" fill="#9aa7ad"/><rect x="310" y="110" width="200" height="90" rx="10" fill="#e9eef1" stroke="#1b2328" stroke-width="2.5"/><rect x="322" y="122" width="176" height="50" rx="4" fill="#b9e3a4" stroke="#1b2328" stroke-width="1.5"/><text x="490" y="158" text-anchor="end" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="28" font-weight="700" fill="#1b2328">${fmt(Tk)}</text>${T(410,192,"digital thermometer",{fs:12})}`;
     const ph= phase==="s"?"solid": phase==="m"?"melting (solid + liquid)": phase==="l"?"liquid": phase==="b"?"boiling (liquid + gas)":"gas";
     s+=T(410,240,"The sample is now:",{fs:13,c:"#5f6b72"})+T(410,264,ph,{fs:18,c: phase==="m"||phase==="b"?"#c40000":"#1b2328"});
     svg.innerHTML=s; }
