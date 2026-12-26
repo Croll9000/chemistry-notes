@@ -35680,7 +35680,7 @@ F.Beakers=function(host){ let al=0, cu=6, phase="explore", st="load", u=0, rows=
     const [zx,zy]=g.Z, [tx,ty]=g.ZT;
     if(!gone) s+=g===GEO.wide?`<path d="M${zx-52} ${zy-12}h64v-18l42 30l-42 30v-18h-64z" fill="#dbeef4" stroke="#40BAD2" stroke-width="2"/>`:`<path d="M${zx-12} ${zy-50}v58h-18l30 42l30 -42h-18v-58z" fill="#dbeef4" stroke="#40BAD2" stroke-width="2"/>`;
     else { /* one set: 0-.2 the tiles move to the middle, .3-.5 each CuSO4 tile comes apart, .5-.7 Al and SO4 join, .74-.93 the products move out */
-      const go=seg(v,0,.2), br=seg(v,.3,.48), jo=seg(v,.5,.68), out=seg(v,.74,.93), nA=2*sz, nC=3*sz, col=mix("#3f93e6",CU,seg(v,.34,.5));
+      const go=seg(v,0,.2), br=seg(v,.3,.48), jo=seg(v,.5,.68), out=seg(v,.7,.82), out2=seg(v,.82,.93), nA=2*sz, nC=3*sz, col=mix("#3f93e6",CU,seg(v,.34,.5));
       top+=lt("data",tx,ty,v<.3?[sz===1?"2 mol Al react with":"1 mol Al reacts with",(sz===1?"3":"1.5")+" mol "+sv("CuSO4")]:v<.5?["Cu separates","from "+sv("SO4")]:v<.72?["Al joins",sv("SO4")]:[`${n1(3*sz)} mol Cu and`,`${n1(sz)} mol ${sv("Al2(SO4)3")}`],{c:"#A34700"});
       const parts=n=>Array.from({length:Math.ceil(n-1e-9)},(q,i)=>Math.min(1,n-i)), P3=parts(nC), PA=parts(nA);
       if(jo<1) PA.forEach((p,i)=>{ const from=slot("Al",Math.floor(A1+1e-9)+i,g.R), mid=[zx-(PA.length*50-6)/2+i*50,zy-38], end=[zx-47+i*50,zy-4]; const q=lerp(lerp(from,mid,go),end,jo); top+=tile("Al",q[0],q[1],{w:44,part:p,on:1,op:1-seg(v,.62,.68)}); });
@@ -35688,7 +35688,7 @@ F.Beakers=function(host){ let al=0, cu=6, phase="explore", st="load", u=0, rows=
         if(br<=0) top+=tile("CuSO4",q[0],q[1],{w:61,part:p,on:1});
         else { const c0=[mid[0],zy+16], c1=[zx-(P3.length*(wC+5))/2+i*(wC+5),zy+64], pc=lerp(lerp(c0,c1,br),slot("Cu",3*Pn+i,g.P),out), sq=lerp(lerp([mid[0]+30,zy+16],[mid[0]+10,zy+16],br),[zx-20+(i-1)*24,zy+16],jo);
           if(jo<1) top+=bit("SO4",sq[0],sq[1],40,"#fff",INK,p,1-seg(v,.62,.68)); top+=bit("Cu",pc[0],pc[1],wC,col,"#fff",p,1); } });
-      if(jo>.55){ const q=lerp([zx-52*(sz<1?.5:1),zy+6],slot("Al2(SO4)3",Pn,g.P),out); top+=tile("Al2(SO4)3",q[0],q[1],{part:sz,on:out<1,op:seg(v,.6,.68)}); } }
+      if(jo>.55){ const q=lerp([zx-52*(sz<1?.5:1),zy+6],slot("Al2(SO4)3",Pn,g.P),out2); top+=tile("Al2(SO4)3",q[0],q[1],{part:sz,on:out2<1,op:seg(v,.6,.68)}); } }
     tl.innerHTML=s+top; }
   const bit=(k,x,y,w,c,t,p,op)=>op<=0?"":`<g transform="translate(${f1(x)} ${f1(y)})"${op<1?` opacity="${op.toFixed(2)}"`:""}><rect width="${f1(w*p)}" height="36" rx="7" fill="${c}" stroke="${INK}" stroke-width="1.8"/><text x="${f1(w*p/2)}" y="24" text-anchor="middle" font-size="${p<1?13:15}" font-weight="700" fill="${t}" class="lm-tl">${p<1?"½":sv(k)}</text></g>`;
   /* ---- data ---- */
