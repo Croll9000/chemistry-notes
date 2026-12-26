@@ -3564,6 +3564,8 @@ button.task-at,select.task-at,input.task-at{outline:3px solid #F2B705;outline-of
 .task-side>.task-rail{display:block;position:absolute;top:0;bottom:0;right:100%;width:200px;margin-right:14px}
 .task-side>.task-rail>.task-box{flex-direction:column;margin:0}.task-side .task-tag{padding:8px 14px}.task-side .task-box>div{padding:11px 14px 13px}.task-side .task-do{font-size:17px}.task-side .task-look{margin-top:8px;font-size:15.5px}
 @media(max-width:1149px){.task-side>.task-rail{width:172px;margin-right:12px}.task-side .task-do{font-size:16px}.task-side .vac-low>*{flex:1 1 100%}}
+/* the direction bar keeps its height from step to step, so the page does not move (phones, narrow windows) */
+@media(max-width:999px){.task-side>.task-rail>.task-box{min-height:112px}}
 
 /* c9zy_look.css: one look for every simulation, lab and game (Forrest, Dec 25, 2026, 10:46 PM). Works with c9zy_look.js. AS.LOOK.on(host) turns it on for a lab.
    THREE text sizes: 20 = the title and live readings; 16 = everything students read or click; 14 = axis numbers and notes. No other sizes.
@@ -3599,6 +3601,68 @@ button.task-at,select.task-at,input.task-at{outline:3px solid #F2B705;outline-of
 .lk .g8-read small,.lk .g8-read i,.lk .g8-inv-n,.lk .g8-inv-dots small,.lk .g8-inv .g8-inv-tip{font-size:var(--lk-s);color:var(--lk-gray);text-transform:none;letter-spacing:0;font-weight:600}.lk .g8-inv .g8-inv-tip{font-weight:400}.lk .imf-key{color:var(--lk-ink)}.lk .g8-read b{font-size:var(--lk-l);color:var(--lk-ink)}.lk .vac-pred>b,.lk .vac-pred p,.lk .br-sw b,.lk .imf-key,.lk .vac-key span{font-size:var(--lk-m)}
 .lk [data-r="gr"] text{font-size:calc(16px*var(--k,1));fill:var(--lk-ink)}.lk [data-r="gr"] text[font-size="11.5"],.lk [data-r="gr"] text[font-size="12"],.lk [data-r="gr"] text[font-size="12.88"]{font-size:calc(14px*var(--k,1));fill:var(--lk-gray)}
 @media(max-width:560px){.lk .task-look{font-size:var(--lk-s)}.lk table.nt.vac-tbl td{font-size:var(--lk-s)}.lk table.nt.vac-tbl th{font-size:12px}}
+
+/* ===== c9zw (Dec 25): Boiling Water in a Vacuum Chamber (g-vapor) ===== */
+.vac-pred{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;color:var(--ink)}
+.vac-ps{display:flex;flex-wrap:wrap;gap:10px 16px;margin:9px 0 8px}.vac-ps label{flex:1 1 320px;min-width:0}
+.vac-pred label,.vac-why label{display:flex;flex-direction:column;gap:5px;font-size:15px}
+.vac-pred textarea,.vac-why textarea{font:400 16px/1.4 var(--f-body);color:var(--ink);background:#fff;border:1.5px solid var(--teal);border-radius:9px;padding:8px 11px;width:100%;resize:vertical}.vac-pred textarea[readonly]{background:var(--row);border-color:var(--line)}
+.vac-pa{display:flex;flex-wrap:wrap;gap:8px;margin:7px 0 5px}.vac-pa [hidden],.vac-rev[hidden],.vac-sa[hidden]{display:none!important}.vac-rev{border-top:1px solid var(--line);margin-top:8px;padding-top:10px}.vac-sa{background:var(--row);border-radius:9px;padding:9px 13px;margin-top:7px}
+.vac-pm{font-size:14.5px;color:var(--body)}.vac-pm.good{color:var(--good);font-weight:600}.vac-pm.ask{color:var(--warn);font-weight:600}
+.vac-read{display:flex;flex-wrap:wrap;gap:8px}
+.vac-read>div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 12px;display:flex;flex-direction:column;min-width:132px;color:var(--ink)}
+.vac-read>div[hidden],.vac-inv[hidden]{display:none!important}.vac-read small{font-size:13px;font-weight:600;color:#5f6b72}.vac-read>div>b{font-size:19px;font-variant-numeric:tabular-nums}
+.vac-read .vac-now{flex:1 1 270px;background:var(--row)}.vac-read .vac-now b{font-size:16px}.vac-read .vac-now span{font-size:14.5px;line-height:1.35}
+.vac-two{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch}
+.vac-sc,.vac-pv{min-width:0;border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}
+.vac-sc{flex:560 1 330px}.vac-pv{flex:400 1 260px}
+.vac-sc svg,.vac-pv canvas,.vac-gr svg{display:block;width:100%;height:auto}
+.vac-key{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:14px;color:var(--ink)}.vac-key>span{display:inline-flex;align-items:center;gap:6px}.vac-key em{flex:1 1 100%;font-size:13.5px;color:#5f6b72;font-style:normal}
+.vac-low{align-items:flex-start}.vac-gr{flex:1 1 400px;min-width:0;border:1px solid var(--line);border-radius:10px;background:#fff}.vac-gr>div{padding:8px 10px}
+.vac-side{flex:1 1 330px;min-width:0;display:flex;flex-direction:column;gap:12px}.vac-side .vac-inv{max-width:none}.vac-inv .btn{align-self:flex-start;margin-top:4px}
+table.nt.vac-tbl{font-size:15px;width:100%;min-width:0}table.nt.vac-tbl th{font-size:13.5px;line-height:1.3;padding:7px 8px}.vac-tbl small{display:block;font-size:12.5px;color:#5f6b72}
+.vac-key b{font-weight:500}.vac-sc h4,.vac-pv h4,.vac-gr h4{font-size:14.5px;text-align:center;color:var(--teal-ink);padding:8px 10px 6px;border-bottom:1px solid var(--line)}
+.vac-hit{cursor:pointer;outline:none}.vac-hit:hover [data-v="vh"] rect,.vac-hit:hover>rect:nth-of-type(2){filter:brightness(1.12)}.vac-hit:focus-visible>rect:first-child{stroke:#1f8fa8;stroke-width:3}.vac-hit.off{cursor:not-allowed}.vac-hit.off [data-v="lamp"]{opacity:.6}
+.vac-why{display:flex;flex-wrap:wrap;gap:14px}.vac-why:empty{display:none}.vac-why>div{flex:1 1 340px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 16px;color:var(--ink);font-size:15.5px}.vac-why p{margin-top:4px}
+@media(max-width:560px){.vac-read>div{min-width:0;flex:1 1 130px}}
+
+.vac-en{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;color:var(--ink);display:flex;flex-direction:column;gap:10px;font-size:15.5px}.vac-en>h4{font-size:17px;color:var(--teal-ink)}
+.vac-gr.vac-e1,.vac-gr.vac-e2{padding:0;overflow:hidden}.vac-e1{flex:460 1 300px}.vac-e2{flex:330 1 250px}
+.vac-steps{margin:0;padding-left:26px;display:flex;flex-direction:column;gap:5px}.vac-steps li{padding:5px 10px;border-radius:8px}.vac-steps li.on{background:#fff3d6;font-weight:600}
+.vac-cmp{display:flex;flex-direction:column;gap:3px;background:var(--row);border-radius:9px;padding:9px 13px}.vac-cmp[hidden]{display:none!important}
+.vac-en .vac-nt{font-size:13.5px;color:#5f6b72}
+/* ===== c9zx (Dec 25): Follow the Heat ===== */
+.fh-two{align-items:flex-start}.vac-gr.fh-card{flex:1 1 330px}.vac-gr.fh-card>svg{padding:0}.fh-card>svg+svg{border-top:1px solid var(--line)}
+/* ===== c9zx (Dec 25): Pulling Molecules Apart ===== */
+.pl-st>svg{display:block;width:100%;height:auto}.pl-mv{cursor:grab;touch-action:none;outline:none}.pl-mv:active{cursor:grabbing}.pl-mv:focus-visible>g>circle{stroke-width:4.5}.vac-gr.pl-st{padding:0;flex:none;width:100%}.vac-gr>svg{display:block;width:100%;height:auto}
+
+/* ===== c9zx (Dec 25): Carbon Dioxide in Deep Water ===== */
+/* ===== c9zx (Dec 25): Greenhouse Gases and Infrared Radiation ===== */
+.gr-hit{cursor:pointer;outline:none}.gr-dial{cursor:grab;touch-action:none;outline:none}.gr-dial:active{cursor:grabbing}.gr-dial:focus-visible circle{stroke:#0e5f72;stroke-width:5.5}.gr-hit:hover>g>rect{filter:brightness(1.05)}.gr-hit:focus-visible>g>rect{stroke:#0e5f72;stroke-width:4.5}tr.gr-now td:first-child{font-weight:800}
+@media(max-width:560px){table.nt.vac-tbl{font-size:13.5px}table.nt.vac-tbl th{font-size:12px;padding:5px 4px}table.nt.vac-tbl td{padding:6px 4px}}
+.vac-sc.oc-g{flex:420 1 270px}.oc-g>div{padding:8px 6px}
+/* written answers: same block as in c9zy.css */
+.sk-cmp{display:flex;flex-direction:column}.sk-cmp [hidden]{display:none!important}.vac-pm:empty{display:none}
+.self-p{background:var(--row,#e7f6f9);border-radius:9px;padding:11px 14px;margin-top:4px;font-size:15.5px;color:var(--ink)}.self-p[hidden]{display:none!important}.self-p p{margin:3px 0 0}.self-p ul{margin:4px 0 0;padding-left:20px}
+.self-p fieldset{border:0;border-top:1px solid var(--line,#cfdde1);margin:10px 0 0;padding:9px 0 0;min-width:0}.self-p legend{float:left;width:100%;padding:0;margin:0 0 4px;font-weight:700}.self-p fieldset label{clear:both;display:flex!important;flex-direction:row!important;gap:10px;align-items:flex-start;padding:5px 0;font-weight:400;cursor:pointer}.self-p input{flex:none;width:19px;height:19px;margin:2px 0 0;accent-color:#0E5F72}.self-p .self-m{margin-top:4px;color:var(--body);font-size:14.5px}
+.lk-ck{display:grid;gap:7px;margin:8px 0}.lk-ck button{font:inherit;font-size:15px;text-align:left;padding:8px 12px;border:1.5px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);cursor:pointer}.lk-ck button:hover{border-color:#1f8fa8}.lk-ck button[aria-pressed=true]{border-color:#2b8a3e;background:#ebfbee;font-weight:600}.lk-ck button:disabled{cursor:default}.lk-bg{margin:0 0 12px;padding:10px 14px;border-left:4px solid #1f8fa8;background:#f3fafc;border-radius:0 9px 9px 0}
+
+/* waiting line for the end questions; the comparison with a prediction */
+.sk-wait{margin:0;padding:12px 16px;color:#5f6b72;font-size:15px}.sk-you{margin:6px 0 2px;font-size:15px}.vac-pred>.vac-pm{display:block;margin-bottom:6px}
+
+/* ===== the standard look (c9zy_look.css) for parts that only these simulations have: 20, 16 and 14 px, ink and gray ===== */
+.lk .vac-read small{font-size:var(--lk-m);color:var(--lk-ink)}.lk .vac-read>div>b{font-size:var(--lk-l)}.lk .vac-read .vac-now b,.lk .vac-read .vac-now span{font-size:var(--lk-m);color:var(--lk-ink);line-height:1.4}
+.lk .vac-pred,.lk .vac-pred b,.lk .vac-en,.lk .vac-en p,.lk .vac-steps,.lk .vac-cmp,.lk .lk-bg,.lk .lk-ck button,.lk .sk-you,.lk .self-p,.lk .t7-card span,.lk .t7-card b{font-size:var(--lk-m);color:var(--lk-ink);line-height:1.45}
+.lk .vac-en>h4{font-size:var(--lk-l);color:var(--lk-ink)}.lk .vac-en p.vac-nt,.lk .vac-tbl small,.lk .sk-wait,.lk .t7-card .vac-pm{font-size:var(--lk-s);color:var(--lk-gray)}.lk .t7-card .vac-pm.good{color:var(--good)}.lk .t7-card .vac-pm.ask{color:var(--warn)}.lk .vac-steps li.on{background:var(--row)}
+/* pictures and graphs stop growing where their words would pass the standard size */
+.lk .pl-st>svg{max-width:800px;margin:0 auto}.lk .vac-gr>div[data-r]{max-width:530px;margin:0 auto}.lk .vac-low{align-items:flex-start}
+.lk .vac-pv h4,.lk .lk-old>h4{font-size:var(--lk-m);font-weight:700;color:var(--lk-ink)}.lk-old{display:grid;gap:10px}.lk-old[hidden]{display:none}.lk-old .vac-inv{max-width:none}
+.lk .vac-read .vac-now{min-height:84px}.lk .vac-read>div:not(.vac-now)>b{white-space:nowrap}@media(max-width:560px){.lk .vac-read .vac-now{min-height:106px}}
+.lk .vac-read .vac-now.lk-row{flex:1 1 100%;min-height:60px}@media(max-width:560px){.lk .vac-read .vac-now.lk-row{min-height:130px}}
+
+/* deep water: the graph the student plots on */
+.lk-plot.on{cursor:crosshair;touch-action:none}.lk-plot:focus-visible{outline:3px solid #1f8fa8;outline-offset:-3px}.lk-pm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:48px;padding:4px 12px 10px;font-size:16px}
+.lk-pm [hidden]{display:none!important}
 
 /* Dec 25 (Forrest): KE solid red, PE solid blue, heat gold (AS.EN). Particles on a Spring had PE red and KE blue. */
 .t7-meter.two>div:nth-child(2) .t7-bar i{background:#E00000}

@@ -7,7 +7,7 @@
 <title>Light Waves</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=dbb7e90c03">
+<link rel="stylesheet" href="site.css?v=481f1fe35f">
 </head>
 <body>
 <style>
@@ -152,7 +152,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=dbb7e90c03"></script>
+<script src="site.js?v=481f1fe35f"></script>
 <script>(function(){
 
 const A=AS;
@@ -222,7 +222,7 @@ A.EMClickGame(A.$("#emg-host"));
   /* the two sliders are tied together by c = λf: log f = log c − log λ */
   const syncF=()=>{ fr.value=(LC- +r.value).toFixed(2); }, syncL=()=>{ r.value=(LC- +fr.value).toFixed(2); };
   const SUPD="⁰¹²³⁴⁵⁶⁷⁸⁹", sup=n=>String(n).replace("-","⁻").replace(/\d/g,d=>SUPD[d]);
-  const sciTxt=v=>{ const e=Math.floor(Math.log10(v)+1e-9); return (v/Math.pow(10,e)).toFixed(1)+" × 10"+sup(e); };
+  const sciTxt=v=>{ let e=Math.floor(Math.log10(v)+1e-9), m=(v/Math.pow(10,e)).toFixed(1); if(+m>=10){ e++; m="1.0"; } return m+" × 10"+sup(e); };
   const fill=()=>{ lt.value=sciTxt(Math.pow(10,+r.value)); ft.value=sciTxt(3e8/Math.pow(10,+r.value)); };
   A.$$("#wv-jump button").forEach(b=>b.addEventListener("click",()=>{ r.value=b.dataset.v; syncF(); fill(); msg.textContent=""; t=0; }));
   r.addEventListener("input",()=>{ syncF(); fill(); msg.textContent=""; }); fr.addEventListener("input",()=>{ syncL(); fill(); msg.textContent=""; });
