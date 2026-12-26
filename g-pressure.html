@@ -7,7 +7,7 @@
 <title>Gas Pressure</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=26d64003a6">
+<link rel="stylesheet" href="site.css?v=aee21bc1aa">
 </head>
 <body>
 <main class="wrap">
@@ -50,8 +50,9 @@
   </section>
 
   <section class="lab" id="psim">
-    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Collision Counter</h3></div>
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Gas Pressure and Particle Collisions</h3></div>
     <div id="ps-host"></div>
+    <div class="labq" id="lq-ps"></div>
   </section>
 
   <div class="part" id="p2" data-short="Measuring pressure"><div class="pn"><small>Part</small><span>2</span></div><h2>Measuring Pressure</h2></div>
@@ -129,13 +130,13 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=26d64003a6"></script>
+<script src="site.js?v=aee21bc1aa"></script>
 <script>(function(){
 
 const A=AS, G=A.U8, T=A.U7, S=A.U6, L=A.U0, P=A.U3, INK="#1b2328";
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${G.figCollide()}</div>`;
 G.CollideAnim(A.$("#col-art"));
-G.LawSim(A.$("#ps-host"),{law:"pressure"});
+A.GASP.Sim(A.$("#ps-host"),{questions:A.$("#lq-ps")});
 G.Barometer(A.$("#ba-host"));
 S.workedTabs(A.$("#exF"),[{label:"Find P",...S.wk("Ex: A gas pushes on a piston with an area of 0.0050 m<sup>2</sup> with a total force of 500. N. What pressure does the gas exert, in kPa?",[["<b>Step 1:</b> List the given values and the unknown.","F = 500. N, A = 0.0050 m<sup>2</sup>, P = ?"],["<b>Step 2:</b> Write down the formula.","P = F ÷ A"],["<b>Step 3:</b> Substitute and solve.","P = (500. N) ÷ (0.0050 m<sup>2</sup>) = 100,000 Pa"],["<b>Step 4:</b> Write the final answer with units.","P = 100,000 Pa = 100. kPa (1 kPa = 1000 Pa)"]])}]);
 const PCOL={kPa:"#00B050",atm:"#E00000",mmHg:"#2E75D6"}, PU=(u,x)=>`<i class="${x?"xu":""}" style="color:${PCOL[u]}">${u}</i>`, PCF=(tn,tu,bn,bu,xt,xb)=>`<span class="cf"><span class="pr pl">(</span><span class="fr"><span>${tn}&thinsp;${PU(tu,xt)}</span><span>${bn}&thinsp;${PU(bu,xb)}</span></span><span class="pr pR">)</span></span>`;
