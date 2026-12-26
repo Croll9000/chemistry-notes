@@ -7,7 +7,7 @@
 <title>Taking Measurements</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=5ebee147c6">
+<link rel="stylesheet" href="site.css?v=484f931ab8">
 </head>
 <body>
 <style>
@@ -185,7 +185,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=5ebee147c6"></script>
+<script src="site.js?v=484f931ab8"></script>
 <script>(function(){
 
 const A=AS, L=A.U0, T=L.T;
@@ -197,7 +197,7 @@ const lineSvg=A.$("#f-line"); const lid=rulerFig(lineSvg,2.81,{px:120,x0:30,y:16
 L.lens(lineSvg,lid,{r:62,k:3.5,tx:367,ty:162,wx:240,wy:70,label:"zoomed in · drag the red ring"});
 rulerFig(A.$("#f-mm"),2.64,{px:100,x0:40,y:80,cm:3.6});
 rulerFig(A.$("#f-cm"),2.64,{px:100,x0:40,y:80,cm:3.6,mm:false});
-const onSvg=A.$("#f-on"); const oid=rulerFig(onSvg,7.7,{px:100,x0:-420,y:96,cm:8.8}); L.lens(onSvg,oid,{r:56,k:3,tx:350,ty:92,wx:190,wy:62,label:"zoomed in"});
+const onSvg=A.$("#f-on"); const oid=rulerFig(onSvg,7.7,{px:100,x0:-420,y:96,cm:8.8}); L.lens(onSvg,oid,{r:56,k:3,tx:350,ty:92,wx:190,wy:62,side:true,label:"zoomed in"});
 /* graduated cylinder figure with magnifier */
 (function(){ const svg=A.$("#f-cyl"), id="cylg"; const o={top:40,bot:300,max:50,step:1,major:10,cw:54,level:36.7}; svg.innerHTML=`<g id="${id}"><rect width="330" height="330" fill="#fff"/>${L.cyl(60,o)}</g>`; L.lens(svg,id,{r:66,k:3.4,tx:105,ty:L.cylGeom(o).y(36.7),wx:245,wy:120,label:"zoomed in · drag the red ring"}); })();
 /* parallax figure */
