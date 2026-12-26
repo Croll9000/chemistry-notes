@@ -7,7 +7,7 @@
 <title>Percent Composition & Hydrates</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=23e652df3c">
+<link rel="stylesheet" href="site.css?v=25f964c02b">
 </head>
 <body>
 <main class="wrap">
@@ -132,6 +132,7 @@
   <section class="lab" id="hlab">
     <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Heating a Hydrate</h3></div>
     <div id="hl-host"></div>
+    <div class="labq" id="hl-q"></div>
   </section>
 
     <section class="lab" id="vocab">
@@ -145,7 +146,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=23e652df3c"></script>
+<script src="site.js?v=25f964c02b"></script>
 <script>(function(){
 
 const A=AS, S=A.U6;
@@ -178,7 +179,7 @@ A.$("#hb-art").innerHTML=S.hydBar("CuSO4",5);
     ["Find the mass of water lost: mass before heating minus mass after heating.",`4.00 g − 2.56 g = 1.44 g H<sub>2</sub>O`],
     ["Divide the part (water lost) by the whole (hydrate) and multiply by 100.",`(1.44 g ÷ 4.00 g) × 100 = 36.0% water`]]}]); }
 S.HydrateName(A.$("#hn-host"));
-S.HydrateLab(A.$("#hl-host"));
+A.STO.Hydrate(A.$("#hl-host"),{questions:A.$("#hl-q")});
 A.VocabCheck(A.$("#vc-host"),[{"s": "The percent by mass of each element in a compound is its ___.", "a": "percent composition"}, {"s": "A compound that contains water is a ___.", "a": "hydrate"}, {"s": "A compound that does not contain water is ___.", "a": "anhydrous"}]);
 A.QSet(A.$("#qs"),[
  {type:"mc",stem:"Smelling salts contain (NH<sub>4</sub>)<sub>2</sub>CO<sub>3</sub> (molar mass = 96.0 g/mol). What is the percent composition by mass of nitrogen in this compound?",choices:["14.6%","29.2%","58.4%","87.5%"],ans:2,explain:"2 N × 14.01 = 28.02 g; (28.02 ÷ 96.0) × 100 = 29.2%."},
