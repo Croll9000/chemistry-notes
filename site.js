@@ -35955,6 +35955,9 @@ const CW=640, CH=392, YB=CH-24, NB=8, NAMES=["Weigh the solid","Weigh the water"
     for(let i=0;i<S1;i++) h+=bk(sysAt(i)); for(let i=0;i<S2;i++) h+=bk(surAt(i)); if(p>1e-6){ const e=ease(p), A0=out?sysAt(a):surAt(a), B1=out?surAt(b):sysAt(b), side=[374,122], sy=(out?A0:B1)[1], up=(out?B1:A0)[0], way=[[(out?A0:B1)[0],sy],[374,sy],side,[up,122],[up,(out?B1:A0)[1]]]; if(!out) way.reverse(); const len=way.slice(1).map((q,k)=>Math.hypot(q[0]-way[k][0],q[1]-way[k][1])); let go=e*len.reduce((x,y)=>x+y,0), k3=0; while(k3<3&&go>len[k3]) go-=len[k3++]; const w=len[k3]?Math.min(1,go/len[k3]):1, P=way[k3], Q=way[k3+1]; h+=bk([P[0]+(Q[0]-P[0])*w,P[1]+(Q[1]-P[1])*w]); }
     return h+lt("label",220,374,`Total energy: ${2*NB} blocks at all times`); };
 F.calKit={un,cf,par,sub,val,same,cup,h2o,apart,clearH,view,VX,VY,VR,copy,sfOf,energy,SRC};
+/* added to the shared drawing library (approved by Mr. Lipp, Dec 26): the cut-away foam cup, water molecules and ions in the site's element colors */
+EQ.foamCup=(o={})=>{ const w=o.w||250, h=o.h||212; return {g:`<g transform="translate(${w/2} ${h})">${cup(w,h,o.fill||0)}</g>`,w,h}; };
+A.PARTICLE={water:h2o,ion,atom,ions:Object.keys(IONS)};
 F.Calor=function(host){ let T=[], now=0, busy=false, u=0, mode="", mv=null, ended=false, wide=null, grab=null;
   host.innerHTML=`<div class="lab-b"><div data-r="task"></div>
    <p class="lab-purpose"><b>Question:</b> How can the temperature of water show how much heat is released or absorbed when a solid dissolves?<br><b>Vocabulary:</b> system, surroundings, exothermic, endothermic, heat of reaction (ΔH)</p>
