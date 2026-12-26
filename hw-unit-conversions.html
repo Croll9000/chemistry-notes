@@ -92,6 +92,13 @@ table.rt th,table.rt td{border:1.5px solid var(--ink);padding:6px 20px;text-alig
 <main id="main"></main>
 </div>
 <div id="pop" class="pop" hidden></div>
+<script>
+/* keeps progress if the Chromebook is reset; see save-link.js */
+window.SAVE_LINK={key:"hw-unit-conversions-v1",after:"header.top",
+  count:function(s){return [Object.keys(s.q||{}).filter(function(k){return s.q[k].done||s.q[k].d2;}).length,16];},
+  pack:function(s){s.last=0;s.t=0;if(s.stu)s.stu={};return s;}};
+</script>
+<script src="save-link.js"></script>
 <script id="hwdata">
 /* ===== TEACHER SETTINGS ===== */
 var HW_URL = "";                       /* leave empty: no names are asked for and nothing is sent. A gradebook web app URL here turns names and submitting on. */
@@ -308,7 +315,7 @@ function buildCard(q){
   c.append(el("div","stepn","<span>2</span> Calculate the answer. Type the number and choose the unit."));
   var a=el("div","ans"),inp=el("input");inp.value=s.val||"";inp.placeholder="Number";inp.setAttribute("aria-label","Answer");inp.autocomplete="off";inp.disabled=!!s.d2;
   if(s.d2||s.m2==="no")inp.className=s.nOk?"ok":"no";
-  inp.oninput=function(){s.val=inp.value;if(chk)chk.disabled=!(s.val&&s.u);};inp.onchange=save;inp.onkeydown=function(e){if(e.key==="Enter"&&chk&&!chk.disabled)chk.click();};a.append(inp);
+  inp.oninput=function(){s.val=inp.value;save();if(chk)chk.disabled=!(s.val&&s.u);};inp.onchange=save;inp.onkeydown=function(e){if(e.key==="Enter"&&chk&&!chk.disabled)chk.click();};a.append(inp);
   q.units.forEach(function(u){var b=btn("u"+(s.u===u?" sel":"")+(s.u===u&&(s.d2||s.m2==="no")?(s.uOk?" ok":" no"):""),u,function(){s.u=u;if(s.m2==="no")s.m2="edit";save();repaint(q);});b.disabled=!!s.d2;a.append(b);});c.append(a);
   if(s.m2==="bad")c.append(fb(false,"Type only a number, such as 0.25 or 2.5 x 10^3."));
   if(s.m2==="no"||s.m2==="edit"){c.append(fb(false,"<b>Incorrect.</b> "+(!s.nOk&&!s.uOk?"Check both the number and the unit. ":!s.nOk?"The unit is correct. Check the number: multiply by everything on top and divide by everything on the bottom. Put parentheses around powers of 10 in your calculator. ":"The number is correct. Check which unit is left after the others cancel. ")+"You have one more try."));}
