@@ -2248,7 +2248,7 @@ L.lens = function(svg, sceneId, o={}){
     ${D>R+rr+2? tl(1)+tl(-1) : ""}
     <g class="lz-win" style="cursor:grab"><g clip-path="url(#${cid})"><rect x="${wx-R}" y="${wy-R}" width="${2*R}" height="${2*R}" fill="#fff"/><use href="#${sceneId}" transform="translate(${wx} ${wy}) scale(${k}) translate(${-tx} ${-ty})"/></g>
     <circle cx="${wx}" cy="${wy}" r="${R}" fill="none" stroke="#1b2328" stroke-width="3"/>
-    <text x="${wx}" y="${wy+R+14}" text-anchor="middle" font-family="Inter,Arial" font-size="11" font-weight="700" fill="#5f6b72">${o.label||`zoomed in ×${k}`}</text></g>
+    <text x="${o.side?wx-R-8:wx}" y="${o.side?wy-R+16:wy+R+14}" text-anchor="${o.side?"end":"middle"}" font-family="Inter,Arial" font-size="11" font-weight="700" fill="#5f6b72" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">${o.label||`zoomed in ×${k}`}</text></g>
     <g class="lz-ring" style="cursor:move"><circle cx="${tx}" cy="${ty}" r="${rr+6}" fill="transparent"/><circle cx="${tx}" cy="${ty}" r="${rr}" fill="rgba(255,255,255,.05)" stroke="#E00000" stroke-width="2"/></g>`; }
   const toSvg=e=>{ const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); };
   g.addEventListener("pointerdown",e=>{ const ring=e.target.closest(".lz-ring"), win=e.target.closest(".lz-win"); if(!ring&&!win) return; e.preventDefault(); e.stopPropagation(); g.setPointerCapture(e.pointerId);
@@ -2375,7 +2375,7 @@ L.Station = function(host, o={}){
     const p= drag? drag : S.placed? {x:RX,y:RY} : S.pos;
     s+=`<g class="st-obj" style="cursor:grab">${ob.draw(p.x,p.y,lp)}<rect x="${p.x}" y="${p.y-44}" width="${lp}" height="44" fill="transparent"/></g>`;
     if(S.placed) s+=`<line x1="${RX}" y1="${RY-50}" x2="${RX}" y2="${RY}" stroke="#E00000" stroke-width="1" stroke-dasharray="3 3"/>`+T(RX,RY-54,"0",{fs:11,c:"#E00000"});
-    scn.innerHTML=s+(!S.placed&&!drag?T(320,150,`Drag the ${ob.name} onto the ruler`,{fs:15,c:"#5f6b72"}):"");
+    scn.innerHTML=s+(!S.placed&&!drag?T(215,150,`Drag the ${ob.name} onto the ruler`,{fs:15,c:"#5f6b72"}):"");
     task.innerHTML=`Measure the length of the ${ob.name}. ${S.mm?"The ruler is marked in millimeters (0.1 cm).":"This ruler is marked only in centimeters."}`; unitEl.textContent="cm"; }
   /* ---- meter stick ---- */
   const MX=120, MPX=3.4;
@@ -2615,7 +2615,7 @@ L.SigCalc=function(host){
   function next(){ g.fresh(); g.msg(""); P=gen(); A.$("#sg-q").innerHTML=`${P.a} ${P.op} ${P.b}`;
     const what=P.add? "decimal places" : "significant figures";
     A.$("#sg-steps").innerHTML=`
-     <div class="sg-step" data-s="1"><h4><span>1</span>${P.add?"Adding or subtracting: count the <u>decimal places</u> in each measurement.":"Multiplying or dividing: count the <u>significant figures</u> in each measurement."}</h4><div class="sg-row"><label>${P.a}<input class="cx-in" data-k="la" inputmode="numeric"></label><label>${P.b}<input class="cx-in" data-k="lb" inputmode="numeric"></label></div></div>
+     <div class="sg-step" data-s="1"><h4><span>1</span><div>${P.add?"Adding or subtracting: count the <u>decimal places</u> in each measurement.":"Multiplying or dividing: count the <u>significant figures</u> in each measurement."}</div></h4><div class="sg-row"><label>${P.a}<input class="cx-in" data-k="la" inputmode="numeric"></label><label>${P.b}<input class="cx-in" data-k="lb" inputmode="numeric"></label></div></div>
      <div class="sg-step locked" data-s="2"><h4><span>2</span>The answer can have at most this many ${what}:</h4><div class="sg-row"><label>${what}<input class="cx-in" data-k="lim" inputmode="numeric"></label></div></div>
      <div class="sg-step locked" data-s="3"><h4><span>3</span>Do the math with your calculator. Write the calculator’s answer before rounding (6 digits is plenty).</h4><div class="sg-row"><label>calculator’s answer<input class="cx-in" data-k="raw" inputmode="decimal" style="width:180px"></label></div></div>
      <div class="sg-step locked" data-s="4"><h4><span>4</span>Round to get the final answer.</h4><div class="sg-row"><label>final rounded answer<input class="cx-in" data-k="fin" inputmode="decimal" style="width:160px"></label></div></div>
@@ -3093,7 +3093,7 @@ P.TrendGraph=function(host,o={}){
     s+=`<path d="${d}" fill="none" stroke="#2E75D6" stroke-width="2.2"/>`;
     pts.forEach(([z,v])=>{ const e=A.EL[z], hl=e.group===1&&z>1?"#E00000": e.group===18?"#0a7a2f": e.group===17?"#F28C28":null;
       s+=`<circle data-z="${z}" cx="${X(z).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${hl?5.5:3.5}" fill="${hl||"#2E75D6"}" stroke="#1b2328" stroke-width="${hl?1.2:.6}" style="cursor:pointer"/>`;
-      if(hl&&(o.labels!==false)) s+=T(X(z),Y(v)+(prop==="radius"? (e.group===1?-10:16) : (e.group===1?16:-10)),e.sym,{fs:11,c:hl}); });
+      if(hl&&(o.labels!==false)) s+=`<g paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">${prop==="radius"&&e.group===1&&Y(v)-10<y1+8? T(X(z)-13,Y(v)+4,e.sym,{fs:11,c:hl}) : T(X(z),Y(v)+(prop==="radius"? (e.group===1?-10:16) : (e.group===1?16:-10)),e.sym,{fs:11,c:hl})}</g>`; });
     s+=`</svg><div class="tg-key"><span><i style="background:#E00000"></i>Group 1 (alkali metals)</span><span><i style="background:#F28C28"></i>Group 17 (halogens)</span><span><i style="background:#0a7a2f"></i>Group 18 (noble gases)</span></div>`;
     box.innerHTML=s;
     A.$$("circle[data-z]",box).forEach(c=>{ const show=()=>{ const z=+c.dataset.z, e=A.EL[z]; info.className="status"; info.innerHTML=`${e.name} (${e.sym}), atomic number ${z}, group ${e.group??"—"}, period ${e.period}: ${A.PROP[prop].label.toLowerCase()} = ${A.fmtProp(z,prop)}${A.PROP[prop].unit?" "+A.PROP[prop].unit:""}`; A.$$("circle[data-z]",box).forEach(x=>x.setAttribute("stroke-width",x===c?"3":"0.6")); paintLoc(z); };
@@ -5364,7 +5364,7 @@ B.HydrateIon=function(host){
   function draw(res){ const I=IONS[key]; let s=`<rect width="460" height="360" fill="#f4f9fc"/><circle cx="${cx}" cy="${cy}" r="88" fill="none" stroke="#b9cfdb" stroke-width="34" opacity=".35"/><text x="452" y="352" text-anchor="end" font-family="Inter,Arial" font-size="11" fill="#5f6b72">place water molecules on the shaded ring</text>`+B.ion(cx,cy,I[1]>0,{r:I[2]+6,lab:I[0]});
     W.forEach((w,i)=>{ const ok=res?res[i]:null; s+=`<g data-w="${i}" transform="translate(${w.x.toFixed(1)} ${w.y.toFixed(1)})" style="cursor:grab">${ok!==null&&ok!==undefined?`<circle r="34" fill="${ok?"#d8f3df":"#fbd9d9"}"/>`:""}${i===sel?`<circle r="34" fill="none" stroke="#F28C28" stroke-width="2" stroke-dasharray="4 3"/>`:""}${B.waterG(w.ang,{q:showQ})}</g>`;
       if(i===sel){ const a=w.ang*Math.PI/180, hx=w.x+Math.cos(a+Math.PI/2)*40, hy=w.y+Math.sin(a+Math.PI/2)*40; s+=`<line x1="${w.x}" y1="${w.y}" x2="${hx}" y2="${hy}" stroke="#F28C28" stroke-width="2"/><circle data-rot="${i}" cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="9" fill="#F28C28" stroke="#fff" stroke-width="2" style="cursor:alias"/>`; } });
-    s+=`<g data-new="1" style="cursor:grab" transform="translate(58 318)"><rect x="-46" y="-34" width="92" height="66" rx="10" fill="#fff" stroke="#9fc4d6" stroke-dasharray="4 3"/>${B.waterG(0,{sc:1.2})}<text y="28" text-anchor="middle" font-family="Inter,Arial" font-size="10.5" fill="#5f6b72">drag water</text></g>`;
+    s+=`<g data-new="1" style="cursor:grab" transform="translate(58 318)"><rect x="-46" y="-34" width="92" height="66" rx="10" fill="#fff" stroke="#9fc4d6" stroke-dasharray="4 3"/><g transform="translate(0 -9)">${B.waterG(0,{sc:1.05})}</g><text y="28" text-anchor="middle" font-family="Inter,Arial" font-size="10.5" fill="#5f6b72">drag water</text></g>`;
     svg.innerHTML=s; }
   let mode=null, start=null;
   B.svgDrag(svg,"[data-w],[data-rot],[data-new]",{
@@ -7501,7 +7501,7 @@ R.FlowGame=function(host){ let order=[], k=0, cur=null, pick={}, done=0, shown=f
   const mark=()=>{ A.$$(".fw-pen",$("tools")).forEach(b=>b.classList.toggle("sel",b.dataset.p===pen)); A.$$(".fw-no",$("tools")).forEach(b=>b.classList.toggle("sel",pick[b.dataset.n]==="none")); };
   const laneY={e:58,m:136};
   const pic=()=>{ let s=`<svg viewBox="0 0 440 190" width="440" style="max-width:100%;height:auto;touch-action:none;cursor:crosshair" role="img" aria-label="System and surroundings. Draw arrows across the boundary."><rect x="4" y="4" width="432" height="182" rx="14" fill="#eef7fc" stroke="#2E75D6" stroke-dasharray="6 4"/><text x="18" y="24" font-family="Inter,Arial" font-size="11" font-weight="800" fill="#005ea3">SURROUNDINGS</text><ellipse cx="${CX}" cy="${CY}" rx="${RX}" ry="${RY}" fill="#fff4e6" stroke="#E00000" stroke-width="2"/><text x="${CX}" y="${CY+4}" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="800" fill="#c40000" pointer-events="none">SYSTEM</text>`;
-    ["e","m"].forEach(key=>{ const v=pick[key], y=laneY[key]; if(v==="none") s+=`<text x="380" y="${y+5}" text-anchor="middle" font-family="Inter,Arial" font-size="12.5" font-weight="800" fill="${TXC(COL[key])}">✕ no ${NAME[key]} transfer</text>`; else if(v) s+=v==="out"?ARR(298,420,y,COL[key],NAME[key]):ARR(420,300,y,COL[key],NAME[key]); });
+    ["e","m"].forEach(key=>{ const v=pick[key], y=laneY[key]; if(v==="none") s+=`<text x="432" y="${y+5}" text-anchor="end" font-family="Inter,Arial" font-size="12" font-weight="800" fill="${TXC(COL[key])}">✕ no ${NAME[key]} transfer</text>`; else if(v) s+=v==="out"?ARR(298,420,y,COL[key],NAME[key]):ARR(420,300,y,COL[key],NAME[key]); });
     if(shown){ [["e"],["m"]].forEach(([key])=>{ const y=laneY[key], ok=pick[key]===cur[key]; s+=`<text x="428" y="${y-18}" text-anchor="end" font-family="Inter,Arial" font-size="14" font-weight="800" fill="${ok?"#0a7a2f":"#c40000"}">${ok?"✔":"✘"}</text>`; if(!ok){ s+= cur[key]==="none"? `<text x="76" y="${y+5}" text-anchor="middle" font-family="Inter,Arial" font-size="12" font-weight="800" fill="${TXC(COL[key])}">answer: no transfer</text>` : (cur[key]==="out"?ARR(140,20,y,COL[key],"answer",.55):ARR(20,140,y,COL[key],"answer",.55)); } }); }
     s+=`<g class="fw-live"></g>`;
     $("pic").innerHTML=s+`</svg>`; wire(); };
@@ -9847,8 +9847,8 @@ T.TriThermo=function(host){ const W=640,H=470, lo=-290, hi=120, top=80, bot=390,
     sel.forEach((i,k)=>{ const v=val(i), yy=Y(mid(i)), colr=k?"#6a2c9a":"#c40000";
       if(Array.isArray(v)) s+=`<rect x="196" y="${Y(v[1])}" width="408" height="${Math.max(3,Y(v[0])-Y(v[1]))}" fill="${colr}" fill-opacity=".25"/>`;
       s+=`<line x1="12" y1="${yy}" x2="604" y2="${yy}" stroke="${colr}" stroke-width="1.5" stroke-dasharray="5 5" opacity=".45"/>`;
-      const full=T.IMPORTANT[i][0], cut=full.indexOf(" ("), nm=cut>0?full.slice(0,cut):full; s+=T.t(16,yy-8,nm,{a:"start",fs:13,c:colr})+(cut>0?T.t(16,yy+16,full.slice(cut+1),{a:"start",fs:11.5,c:colr,w:600}):"");
-      const near=k&&Math.abs(Y(mid(sel[0]))-yy)<34, dy=near?(yy>Y(mid(sel[0]))?20:-20):0;
+      const full=T.IMPORTANT[i][0], cut=full.indexOf(" ("), nm=cut>0?full.slice(0,cut):full; const oy=sel.length>1?Y(mid(sel[1-k])):NaN, near=Math.abs(oy-yy)<50, up=near&&yy<oy, low=near&&!up, dy=near?(up?-1:1)*Math.max(0,(28-Math.abs(oy-yy))/2):0;
+      s+=T.t(16,up&&cut>0?yy-24:low?yy+16:yy-8,nm,{a:"start",fs:13,c:colr})+(cut>0?T.t(16,up?yy-8:low?yy+32:yy+16,full.slice(cut+1),{a:"start",fs:11.5,c:colr,w:600}):"");
       cols.forEach(([u,sym],ci)=>{ const x=X[ci]; const txt=Array.isArray(v)? (u==='K'?`${Math.round(K(v[0]))}–${Math.round(K(v[1]))}`:`${fmt(v[0],u)}–${fmt(v[1],u)}`) : fmt(v,u); const lab=`${txt} ${sym}`, pw=Math.max(54,lab.length*7.6+14);
         s+=`<line x1="${x-16}" y1="${yy}" x2="${x+16}" y2="${yy}" stroke="${colr}" stroke-width="3"/><rect x="${x+18}" y="${yy-12+dy}" width="${pw}" height="24" rx="12" fill="#fff" stroke="${colr}" stroke-width="2"/>`+T.t(x+18+pw/2,yy+5+dy,lab,{fs:12.5,c:colr}); }); });
     $('[data-r="art"]').innerHTML=T.svg(W,H,s,"Fahrenheit, Celsius and Kelvin thermometers side by side");
@@ -12279,7 +12279,7 @@ AB.PHExplorer=function(host){ let pH=7.0, ind="bromo";
     s+=T.t(X(3.5),58,"← more acidic",{fs:13,c:"#c0392b"})+T.t(X(7),58,"neutral",{fs:13,c:"#2e7d32"})+T.t(X(10.5),58,"more basic →",{fs:13,c:"#3b3bb5"});
     s+=`<path d="M${X(pH)} 66l-8-14h16z" fill="${INK}"/><line x1="${X(pH)}" y1="66" x2="${X(pH)}" y2="108" stroke="${INK}" stroke-width="2.5"/>`;
     /* substances below the scale, staggered so labels never overlap */
-    AB.SUBST.forEach(([n,v],i)=>{ const y=150+(i%3)*30; s+=`<line x1="${X(v)}" y1="110" x2="${X(v)}" y2="${y-10}" stroke="#b9c3c8" stroke-dasharray="2 3"/><circle cx="${X(v)}" cy="${y-6}" r="3" fill="${GRAY}"/>`+T.t(X(v),y+8,n,{fs:11.5,c:GRAY}); });
+    AB.SUBST.forEach(([n,v],i)=>{ const y=150+(i%3)*30; s+=`<line x1="${X(v)}" y1="110" x2="${X(v)}" y2="${y-10}" stroke="#b9c3c8" stroke-dasharray="2 3"/><circle cx="${X(v)}" cy="${y-6}" r="3" fill="${GRAY}"/>`+`<g paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">${T.t(X(v),y+8,n,{fs:11.5,c:GRAY})}</g>`; });
     $("scale").innerHTML=T.svg(W,H,s,`pH scale with the pointer at pH ${fx(pH,1)}`);
     const col=AB.indColor(ind,pH); let t=`<path d="M60 30V160a20 20 0 0 0 40 0V30" fill="#fff" stroke="${INK}" stroke-width="2.5"/><path d="M62 80V160a18 18 0 0 0 36 0V80Z" fill="${col}" ${col==="#ffffff"?'stroke="#e3e8eb"':""}/>`+T.t(80,212,AB.IND[ind].n,{fs:12.5});
     $("tube").innerHTML=T.svg(160,224,t,`Test tube with ${AB.IND[ind].n}`);
@@ -16505,7 +16505,7 @@ E.HaberPlant=function(host){ let Tc=300, P=100, cat=false, rec=false, log=[], go
     if(cat) for(let i=0;i<3;i++) g+=`<rect x="222" y="${100+i*42}" width="76" height="12" fill="#7b858c" stroke="${INK}"/>`;
     g+=T.t(260,250,"reactor",{fs:12.5})+T.t(260,268,`${Tc} °C${cat?" · iron catalyst":""}`,{fs:13,c:hot});
     g+=`<rect x="390" y="120" width="80" height="60" rx="10" fill="#e3f2fb" stroke="${INK}" stroke-width="2"/><path d="M402 140h56M402 160h56" stroke="${COLD}" stroke-width="3"/>`+T.t(430,200,"condenser",{fs:12.5});
-    g+=`<rect x="495" y="200" width="56" height="44" rx="6" fill="#dbe9f7" stroke="${INK}" stroke-width="2"/><rect x="497" y="${244-Math.min(40,log.length?log[log.length-1][4].prod/50:4)}" width="52" height="${Math.min(40,log.length?log[log.length-1][4].prod/50:4)}" fill="#9cc3e6"/>`+T.t(560,226,"liquid NH₃",{fs:12.5,a:"start"});
+    g+=`<rect x="495" y="200" width="56" height="44" rx="6" fill="#dbe9f7" stroke="${INK}" stroke-width="2"/><rect x="497" y="${244-Math.min(40,log.length?log[log.length-1][4].prod/50:4)}" width="52" height="${Math.min(40,log.length?log[log.length-1][4].prod/50:4)}" fill="#9cc3e6"/>`+T.t(523,262,"liquid NH₃",{fs:12.5});
     if(rec) g+=T.t(345,42,"unreacted N₂ + H₂ recycled",{fs:12,c:GREEN});
     $q(host,"fig").innerHTML=T.svg(W,H+12,g,"ammonia plant: compressor, reactor, condenser and recycle loop"); }
   function goalsUI(){ const G=[["Make at least 1000 tonnes of NH₃ per day","criterion"],["Keep the pressure at or below the 300 atm safety rating of the reactor","constraint"],["Make a profit of at least $600 thousand per day","criterion"]];
@@ -17467,7 +17467,7 @@ G.GasCollect=function(host){ let yf=.975+Math.random()*.02, m=.035, Tc=22, Pa=10
     /* thermometer in the tub */
     g+=`<g>${A.U1.thermo(118,Y0-80,200,10,9,(Tc+10)/50)}</g>`+T.t(140,Y0-62,`${Tc} °C`,{fs:14,a:"start",math:false});
     /* balance with the ribbon during set-up */
-    if(stage===0){ g+=`<rect x="18" y="${H-70}" width="104" height="44" rx="6" fill="#e9eef1" stroke="${INK}" stroke-width="1.5"/><rect x="30" y="${H-62}" width="80" height="18" rx="3" fill="#20303a"/>`+T.t(70,H-48,`${m.toFixed(3)} g`,{fs:13.5,c:"#9ef0a8",math:false})+`<rect x="28" y="${H-80}" width="84" height="8" rx="2" fill="#b7bec3" stroke="${INK}"/><path d="M40 ${H-82}q20 -8 40 0t20 0" fill="none" stroke="#8a9096" stroke-width="2.5"/>`+T.t(70,H-90,"Mg ribbon",{fs:12.5,c:GRAY,math:false}); }
+    if(stage===0){ g+=`<rect x="18" y="${H-70}" width="104" height="44" rx="6" fill="#e9eef1" stroke="${INK}" stroke-width="1.5"/><rect x="30" y="${H-62}" width="80" height="18" rx="3" fill="#20303a"/>`+T.t(70,H-48,`${m.toFixed(3)} g`,{fs:13.5,c:"#9ef0a8",math:false})+`<rect x="28" y="${H-80}" width="84" height="8" rx="2" fill="#b7bec3" stroke="${INK}"/><path d="M40 ${H-82}q20 -8 40 0t20 0" fill="none" stroke="#8a9096" stroke-width="2.5"/>`+`<g paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">${T.t(70,H-94,"Mg ribbon",{fs:12.5,c:GRAY,math:false})}</g>`; }
     if(stage===4){ const zr=58, zx=372-58, zy=Y0+96, ccy=zy+zr, sc=26, V=vol(); g+=`<defs><clipPath id="gc3z"><circle cx="${zx+zr}" cy="${ccy}" r="${zr}"/></clipPath></defs><g clip-path="url(#gc3z)"><rect x="${zx}" y="${zy}" width="${2*zr}" height="${2*zr}" fill="#fff"/>`;
       g+=`<path d="M${zx} ${ccy-18}Q${zx+zr} ${ccy+18} ${zx+2*zr} ${ccy-18}V${zy+2*zr}H${zx}Z" fill="${WATER}"/><path d="M${zx} ${ccy-18}Q${zx+zr} ${ccy+18} ${zx+2*zr} ${ccy-18}" fill="none" stroke="#2f7ab0" stroke-width="2.5"/>`;
       let lab=""; const v0=Math.floor(V)-3; for(let q=0;q<=35;q++){ const vv=v0+q*.2, y=ccy+(vv-V)*sc, whole=Math.abs(vv-Math.round(vv))<.01; g+=`<path d="M${zx+2*zr} ${y.toFixed(1)}h${whole?-30:-14}" stroke="${INK}" stroke-width="${whole?1.8:1}"/>`; if(whole&&Math.abs(y-ccy)<zr-8) lab+=T.t(zx+2*zr+8,y+5,String(Math.round(vv)),{fs:14,a:"start",w:700,math:false}); }
@@ -17604,7 +17604,7 @@ K.FoodLab=function(host){ let q="temp", fridgeT=4, clock=0, running=false, raf=0
     g+=T.t(336,166,"Counter 22 °C",{fs:13.5,w:700,math:false});
     /* sunny windowsill */
     g+=`<rect x="470" y="30" width="164" height="118" fill="#bfe3f7" stroke="#8a7b62" stroke-width="5"/><path d="M552 30v118M470 89h164" stroke="#8a7b62" stroke-width="3"/><circle cx="600" cy="58" r="16" fill="#ffd45c"/>`;
-    g+=`<path d="M600 74L560 190M600 74L610 190M600 74L640 186" stroke="#ffd45c" stroke-width="10" opacity=".25"/><rect x="456" y="${H-58}" width="192" height="24" fill="#c9b18c" stroke="#8d7552"/>`+T.t(552,166,"Windowsill 32 °C",{fs:13.5,w:700,math:false});
+    g+=`<path d="M588 74L566 144M600 78L603 144M612 74L634 144" stroke="#ffd45c" stroke-width="10" opacity=".25"/><rect x="456" y="${H-58}" width="192" height="24" fill="#c9b18c" stroke="#8d7552"/>`+T.t(552,166,"Windowsill 32 °C",{fs:13.5,w:700,math:false});
     Object.entries(ZONES).forEach(([z,[x,y,w,h]])=>g+=`<rect class="fl3-zone${sel?" on":""}" data-zone="${z}" x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="transparent"/>`);
     Object.keys(ZONES).forEach(z=>{ const ds=D.filter(d=>d.loc===z), [x,y,w,h]=ZONES[z], n=ds.length; ds.forEach((d,i)=>{ const cx=x+w*(i+1)/(n+1), cy=z==="fz"?y+52:z==="fr"?y+62:y+h-48; g+=dishSVG(d,cx,cy,n>2?22:27); }); });
     g+=`<rect x="${W-130}" y="${H-28}" width="120" height="22" rx="5" fill="#fff" stroke="${INK}"/>`+T.t(W-70,H-12,`Time: ${clock.toFixed(1)} h`,{fs:13,math:false});
@@ -17875,7 +17875,7 @@ R.CombustionTests=function(host){ let k="wax", step=0, hs=0, holding=false, coba
    <div class="ct2-card" data-r="concl"><b>Conclusions</b><p class="ct2-muted">Test at least three fuels, including hydrogen gas, to unlock the conclusion questions.</p></div></div>`;
   const $=q=>host.querySelector(`[data-r="${q}"]`), F=()=>FUELS[k];
   function scene(t){ const f=F(); let s=`<rect width="300" height="330" fill="#fbfdfe"/><rect y="318" width="300" height="12" fill="#d7c4a2"/>`;
-    s+=`<path d="M112 318h56l-6-40h-44z" fill="#e6ecef" stroke="${INK}" stroke-width="2"/><rect x="132" y="250" width="16" height="30" fill="#cfd5da" stroke="${INK}" stroke-width="1.6"/>`+T.t(12,22,"Fuel: "+f.n,{fs:13,a:"start",c:INK,math:false});
+    s+=`<path d="M112 318h56l-6-40h-44z" fill="#e6ecef" stroke="${INK}" stroke-width="2"/><rect x="132" y="250" width="16" height="30" fill="#cfd5da" stroke="${INK}" stroke-width="1.6"/>`+T.t(12,206,"Fuel:",{fs:13,a:"start",c:INK,math:false})+T.t(12,223,f.n,{fs:13,a:"start",c:INK,math:false});
     const fl=Math.sin(t*9)*2+Math.sin(t*13)*1.5, top=198+fl; s+=`<path d="M140 ${top} C128 216 128 236 140 248 C152 236 152 216 140 ${top}Z" fill="${f.flame}" fill-opacity=".85"/><path d="M140 ${top+20} C134 228 134 240 140 247 C146 240 146 228 140 ${top+20}Z" fill="#fff" fill-opacity=".6"/>`;
     if(lime!==null){ const bx=180, by=150; s+=`<path d="M${bx} ${by}V${by+112}q0 8 8 8h84q8 0 8-8V${by}" fill="#f4f9fc" fill-opacity=".6" stroke="${INK}" stroke-width="2.5"/><path d="M${bx+2} ${by+82}h96v30q0 6-6 6h-84q-6 0-6-6z" fill="${lime?"#dfe3e6":"#e8f4ff"}"/>`+(lime?[...Array(44)].map((_,i)=>`<circle cx="${bx+8+(i*13)%86}" cy="${by+88+(i*7)%24}" r="1.7" fill="#b9c0c6"/>`).join(""):"")+T.t(bx+50,by-10,"limewater, swirled",{fs:12,c:GRAY,math:false}); return T.svg(300,330,s,`${f.n}: limewater test`); }
     const by=holding||step>=2?60:16, bx=90; s+=`<path d="M${bx} ${by+120}V${by+8}q0-8 8-8h84q8 0 8 8V${by+120}" fill="#f4f9fc" fill-opacity=".55" stroke="${INK}" stroke-width="2.5"/>`;
@@ -21169,8 +21169,9 @@ AC.PHScale=function(host,o={}){ const pohMode=o.mode==="pOH"; let v=7.0, prev=7.
     const Y0=132; g+=`<rect x="30" y="${Y0}" width="${W-60}" height="26" rx="13" fill="url(#phsg${pohMode?1:0})"/>`;
     for(let i=0;i<=14;i++) g+=`<line x1="${X(i)}" y1="${Y0+26}" x2="${X(i)}" y2="${Y0+34}" stroke="${INK}"/><text x="${X(i)}" y="${Y0+50}" font-size="13" text-anchor="middle" font-weight="700">${i}</text>`;
     g+=`<text x="30" y="${Y0+70}" font-size="12" fill="#5f6b72">${pohMode?"more basic":"more acidic"}</text><text x="${W-30}" y="${Y0+70}" font-size="12" text-anchor="end" fill="#5f6b72">${pohMode?"more acidic":"more basic"}</text><text x="${W/2}" y="${Y0+70}" font-size="12" text-anchor="middle" fill="#5f6b72">${L}</text>`;
-    const ends=[-99,-99,-99,-99,-99]; SUBST.map(([n,p])=>[n,p,pohMode?14-p:p]).sort((a,b)=>a[2]-b[2]).forEach(([n,p,q])=>{ const x=X(q), w=n.length*6.1+8; let r=ends.findIndex(e=>e<x-w/2); if(r<0) r=ends.indexOf(Math.min(...ends)); ends[r]=x+w/2; const y=20+r*22;
-      g+=`<g class="ac-phs-pin" data-p="${q}" role="button" tabindex="0"><rect x="${(x-w/2).toFixed(1)}" y="${y-19}" width="${w.toFixed(1)}" height="27" fill="transparent"/><rect x="${x-6}" y="${y+6}" width="12" height="${Y0-y-6}" fill="transparent"/><line x1="${x}" y1="${y+6}" x2="${x}" y2="${Y0}" stroke="#9aa7ae" stroke-dasharray="2 2"/><circle cx="${x}" cy="${y+1}" r="5" fill="${uni(p)}" stroke="${INK}"/><text x="${x}" y="${y-7}" font-size="11" text-anchor="middle">${n}</text></g>`; });
+    let names=""; const ends=[-99,-99,-99,-99,-99]; SUBST.map(([n,p])=>[n,p,pohMode?14-p:p]).sort((a,b)=>a[2]-b[2]).forEach(([n,p,q])=>{ const x=X(q), w=n.length*6.1+8; let r=ends.findIndex(e=>e<x-w/2); if(r<0) r=ends.indexOf(Math.min(...ends)); ends[r]=x+w/2; const y=20+r*22;
+      g+=`<g class="ac-phs-pin" data-p="${q}" role="button" tabindex="0"><rect x="${(x-w/2).toFixed(1)}" y="${y-19}" width="${w.toFixed(1)}" height="27" fill="transparent"/><rect x="${x-6}" y="${y+6}" width="12" height="${Y0-y-6}" fill="transparent"/><line x1="${x}" y1="${y+6}" x2="${x}" y2="${Y0}" stroke="#9aa7ae" stroke-dasharray="2 2"/><circle cx="${x}" cy="${y+1}" r="5" fill="${uni(p)}" stroke="${INK}"/></g>`; names+=`<text x="${x}" y="${y-7}" font-size="11" text-anchor="middle" pointer-events="none" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">${n}</text>`; });
+    g+=names;
     g+=`<g data-r="knob"><path d="M${X(v)} ${Y0-4} l-8 -10 h16z" fill="${INK}"/><circle cx="${X(v)}" cy="${Y0+13}" r="11" fill="#fff" stroke="${INK}" stroke-width="2.5"/></g>`;
     $("scale").innerHTML=T.svg(W,Y0+76,g,"Scale with everyday substances"); $("scale").querySelectorAll(".ac-phs-pin").forEach(e=>{ const go=()=>set(+e.dataset.p); e.onclick=go; e.onkeydown=ev=>{ if(ev.key==="Enter") go(); }; }); }
   function set(nv){ prev=v; v=Math.round(nv*10)/10; $("sl").value=v; draw(); }
@@ -21625,7 +21626,7 @@ EC.Transfer=function(host,o={}){ const keys=o.keys||["nacl","mgcu","znag"]; let 
     P.forEach((p,pi)=>{ const a=R.atoms[p.i], ve=Math.max(0,a.v-lost[pi]-(cur&&cur[0]===pi?1:0))+gain[pi], q=(a.q||0)+lost[pi]-gain[pi];
       const r=34; g+=`<circle cx="${p.x}" cy="${p.y}" r="${r+18}" fill="none" stroke="#c8d3d9" stroke-dasharray="4 4"/><circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${ECOL(a.s)}" stroke="#000" stroke-width="1.6"/><text x="${p.x}" y="${p.y+6}" font-size="17" text-anchor="middle" font-weight="800" fill="${EINK(a.s)}">${a.s.replace(/[⁺²⁻]+$/,"")}</text>`;
       for(let k=0;k<ve;k++){ const ang=(-90+k*(360/Math.max(ve,8)))*Math.PI/180; g+=`${A.P.electron(p.x+(r+18)*Math.cos(ang),p.y+(r+18)*Math.sin(ang),5.5)}`; }
-      g+=`<text x="${p.x}" y="${p.y-r-28}" font-size="15" text-anchor="middle" font-weight="800" fill="${q>0?BLUE:q<0?RED:"#5f6b72"}">${q===0?"charge 0":"charge "+sgn(q)}</text>`; });
+      g+=`<text x="${p.x}" y="${Math.max(28,p.y-r-28)}" font-size="15" text-anchor="middle" font-weight="800" fill="${q>0?BLUE:q<0?RED:"#5f6b72"}">${q===0?"charge 0":"charge "+sgn(q)}</text>`; });
     if(cur){ const a=P[cur[0]], b=P[cur[1]], e=ease(u), x=a.x+52+(b.x-52-a.x-52)*e, y=a.y+(b.y-a.y)*e-Math.sin(e*Math.PI)*50; g+=`${A.P.electron(x,y,7.5)}`; }
     return `<svg viewBox="40 10 470 220" class="ac-mol" role="img" aria-label="${R.title}">${g}</svg>`; }
   function side(){ const n=R.text.length; $("n").textContent=`Stage ${s+1} of ${n}`; $("txt").innerHTML=R.text[Math.min(s,n-1)];
@@ -26563,7 +26564,7 @@ NUC.DecayAnim=function(host){
     if(p>0){ const d=30+p*150, x=cx+d, y=cy-d*.22;
       if(k==="alpha") s+=NUC.nucleus(x,y,2,2,8,id); else if(k==="beta") s+=A.P.electron(x,y,8); else s+=posi(x,y,8);
       if(p>.15) s+=`<path d="M${cx+rb*Math.sqrt(cur.A)+6} ${cy-6} L${x-14} ${y+2}" stroke="#c9d1d6" stroke-width="1.5" stroke-dasharray="3 4"/>`; }
-    s+=nucS(48,46,cur.A,cur.Z,SYM[cur.Z],{fs:26})+t(26,74,nm(cur),{fs:12.5,a:"start",c:GRAY,w:600});
+    s+=nucS(48,46,cur.A,cur.Z,SYM[cur.Z],{fs:26})+t(14,H-10,nm(cur),{fs:12.5,a:"start",c:GRAY,w:600});
     if(showProduct){ const pr={A:cur.A-P.A,Z:cur.Z-P.Z}; s+=nucS(W-70,H-30,pr.A,pr.Z,SYM[pr.Z],{fs:24,c:GREEN}); }
     g.stage.querySelector('[data-r="fig"]').innerHTML=T.svg(W,H,s,"Animation of a nucleus emitting a particle",{bg:false}); }
   function play(){ cancelAnimationFrame(raf); const t0=performance.now(), D=1500;
@@ -26970,8 +26971,8 @@ NUC.ECAnim=function(host){
     const Z=p<.6?4:3, N=p<.6?3:4; g+=NUC.nucleus(cx,cy,Z,N,9,id);
     g+=A.P.electron(cx+Math.cos(2.4)*100,cy+Math.sin(2.4)*100,8)+A.P.electron(cx+Math.cos(5.5)*100,cy+Math.sin(5.5)*100,8);
     if(p<.6){ const r=60*(1-p/.6), a=-.6+p*3; g+=A.P.electron(cx+Math.cos(a)*r,cy+Math.sin(a)*r,8)+A.P.electron(cx+Math.cos(a+3.14)*60,cy+Math.sin(a+3.14)*60,8); }
-    else { g+=A.P.electron(cx+Math.cos(2.5)*60,cy+Math.sin(2.5)*60,8); const q=(p-.6)/.4; g+=NUC.photon?NUC.photon(cx+66+q*180,cy-6,0,PURPLE):`<path d="M${cx+20+q*180} ${cy-6} q5 -9 10 0 t10 0 t10 0" stroke="${PURPLE}" stroke-width="3" fill="none"/>`; if(q>.3) g+=t(cx+50+q*180,cy-20,"energy (x-ray)",{fs:11,c:PURPLE,w:700}); }
-    const lab=p<.6?[7,4,"Be"]:[7,3,"Li"]; g+=nucS(400,70,lab[0],lab[1],lab[2],{fs:30})+t(380,110,p<.6?"beryllium-7":"lithium-7",{fs:13,c:GRAY,w:600});
+    else { g+=A.P.electron(cx+Math.cos(2.5)*60,cy+Math.sin(2.5)*60,8); const q=(p-.6)/.4; g+=NUC.photon?NUC.photon(cx+66+q*180,cy-6,0,PURPLE):`<path d="M${cx+20+q*180} ${cy-6} q5 -9 10 0 t10 0 t10 0" stroke="${PURPLE}" stroke-width="3" fill="none"/>`; if(q>.3) g+=t(cx+50+q*180,cy+24,"energy (x-ray)",{fs:11,c:PURPLE,w:700}); }
+    const lab=p<.6?[7,4,"Be"]:[7,3,"Li"]; g+=nucS(400,56,lab[0],lab[1],lab[2],{fs:30})+t(390,94,p<.6?"beryllium-7":"lithium-7",{fs:13,c:GRAY,w:600});
     $("fig").innerHTML=T.svg(W,H,g,"Electron capture",{bg:false}); }
   $("go").addEventListener("click",()=>{ cancelAnimationFrame(raf); const t0=performance.now(); const L=ts=>{ const p=Math.min(1,(ts-t0)/2600); draw(p); if(p<1) raf=requestAnimationFrame(L); }; raf=requestAnimationFrame(L); });
   $("ck").addEventListener("click",()=>{ const z=$("z").value, a=$("a").value, m=$("msg");
@@ -28286,7 +28287,7 @@ MO.drag=(chip,target,o={})=>{ chip.setAttribute("role","button"); chip.tabIndex=
 MO.tray=(items,label)=>`<div class="mo-tray">${label?`<span class="mo-tl">${label}</span>`:""}${items.map(t=>`<span class="mo-chip" data-tool="${t.k}" title="${t.title||""}">${t.html}</span>`).join("")}</div>`;
 /* small drawing helpers */
 MO.dot=(c,x,y,r,fill,stroke=INK,lw=1.1)=>{ c.beginPath(); c.arc(x,y,r,0,7); c.fillStyle=fill; c.fill(); if(stroke){ c.strokeStyle=stroke; c.lineWidth=lw; c.stroke(); } };
-MO.txt=(c,x,y,s,o={})=>{ c.font=`${o.w||700} ${o.fs||12}px Inter,Arial`; c.fillStyle=o.c||INK; c.textAlign=o.a||"center"; c.textBaseline="middle"; c.fillText(s,x,y); };
+MO.txt=(c,x,y,s,o={})=>{ c.font=`${o.w||700} ${o.fs||12}px Inter,Arial`; c.fillStyle=o.c||INK; c.textAlign=o.a||"center"; c.textBaseline="middle"; if(o.halo){ c.save(); c.strokeStyle=o.halo; c.lineWidth=5; c.lineJoin="round"; c.strokeText(s,x,y); c.restore(); } c.fillText(s,x,y); };
 MO.electron=(c,x,y,r=5.2)=>{ MO.dot(c,x,y,r+1.8,"rgba(255,255,255,.9)",null); MO.dot(c,x,y,r,"#e23b3b",INK,1); MO.txt(c,x,y+.3,"−",{fs:r*1.8,c:"#fff",w:800}); };
 MO.water=(c,x,y,a,s=.62,al=.55)=>A.drawMol&&A.drawMol(c,"H2O",x,y,a,s,al);
 MO.lerp=(a,b,f)=>a+(b-a)*f; MO.ease=f=>f<0?0:f>1?1:f*f*(3-2*f);
@@ -29153,13 +29154,13 @@ TH.SysSurr=function(host){ const W=760,H=336, ZX=650, ZY=[104,270], ZRS=[100,62]
     c.restore(); MO.txt(c,PX+PW/2,PY-12,`system: ${P.salt} and water inside the pack`,{fs:12}); }
   function thermo(){ const x=322, top=46, bot=196; c.fillStyle="#fff"; c.strokeStyle=INK; c.lineWidth=2; c.beginPath(); c.roundRect(x-7,top,14,bot-top,7); c.fill(); c.stroke(); MO.dot(c,x,bot+6,11,"#e23b3b",INK,2);
     const fr=Math.max(0,Math.min(1,(Ts-0)/50)); c.fillStyle="#e23b3b"; c.fillRect(x-3.5,bot-4-(bot-top-12)*fr,7,(bot-top-12)*fr+6);
-    for(let k=0;k<=5;k++){ const y=bot-4-(bot-top-12)*k/5; c.strokeStyle=GRAY; c.lineWidth=1; c.beginPath(); c.moveTo(x+7,y); c.lineTo(x+13,y); c.stroke(); MO.txt(c,x+16,y,String(k*10),{fs:9.5,w:600,c:GRAY,a:"start"}); }
-    MO.txt(c,x,top-24,`${Ts.toFixed(1)} °C`,{fs:14,c:Ts>22.2?HOT:Ts<21.8?COLD:INK}); MO.txt(c,x,top-10,"thermometer in the surroundings",{fs:10,w:600,c:GRAY}); }
+    for(let k=0;k<=5;k++){ const y=bot-4-(bot-top-12)*k/5; c.strokeStyle=GRAY; c.lineWidth=1; c.beginPath(); c.moveTo(x+7,y); c.lineTo(x+13,y); c.stroke(); MO.txt(c,x+16,y,String(k*10),{fs:9.5,w:600,c:GRAY,a:"start",halo:"#eef6fb"}); }
+    MO.txt(c,x,top-24,`${Ts.toFixed(1)} °C`,{fs:14,c:Ts>22.2?HOT:Ts<21.8?COLD:INK}); MO.txt(c,x,top-10,"thermometer",{fs:10.5,w:600,c:GRAY,halo:"#eef6fb"}); }
   function arrows(){ if(st==="ready") return; const exo=mode==="exo", col=exo?HOT:COLD; const pts=[[PX+PW/2,PY+PH,0,1],[PX+PW,PY+PH/2,1,0],[PX+PW*.25,PY+PH,0,1],[PX+PW*.75,PY+PH,0,1],[PX,PY+PH/2,-1,0]];
     const strength=Math.min(1,(st==="done"?0.35:1)*Math.abs(Ts-22)/6+.25);
     pts.forEach(([x,y,dx,dy],i)=>{ const ph=(t*.8+i*.21)%1, d=exo?ph:1-ph, ax=x+dx*(6+d*26), ay=y+dy*(6+d*26), op=Math.sin(ph*Math.PI)*strength; c.save(); c.globalAlpha=op; c.restore();
       const ux=exo?dx:-dx, uy=exo?dy:-dy; AS.EN.heatC(c,ax,ay,Math.atan2(ux,-uy)*180/Math.PI,24,op); }); }
-  function zoomFrame(i,title,sub){ const cx=ZX, cy=ZY[i]; ZR=ZRS[i]; c.strokeStyle=INK; c.lineWidth=3; c.beginPath(); c.arc(cx,cy,ZR,0,7); c.stroke(); MO.txt(c,cx-ZR-12,cy-10,title,{fs:12.5,a:"end"}); MO.txt(c,cx-ZR-12,cy+8,sub,{fs:10.5,w:600,c:GRAY,a:"end"}); }
+  function zoomFrame(i,title,sub){ const cx=ZX, cy=ZY[i]; ZR=ZRS[i]; c.strokeStyle=INK; c.lineWidth=3; c.beginPath(); c.arc(cx,cy,ZR,0,7); c.stroke(); MO.txt(c,cx-ZR-12,cy-10,title,{fs:12.5,a:"end",halo:"#fff"}); MO.txt(c,cx-ZR-12,cy+8,sub,{fs:10.5,w:600,c:GRAY,a:"end",halo:"#fff"}); }
   function zoomSys(dt){ if(ov) return zoomSysK(dt); ZR=ZRS[0]; const P=PK[mode], cx=ZX, cy=ZY[0]; c.save(); c.beginPath(); c.arc(cx,cy,ZR,0,7); c.clip(); c.fillStyle=st==="ready"?"#fbfcfd":"#e3f0fa"; c.fillRect(cx-ZR,cy-ZR,2*ZR,2*ZR);
     if(st==="ready"){ lat.forEach(L=>{ const io=P.ions[L.i]; MO.dot(c,L.x,L.y,io[2]*.8,io[1],INK,1); }); MO.txt(c,cx,cy-30,"solid salt only: no water reaches it",{fs:10,w:600,c:GRAY}); c.restore(); return; }
     /* water */ wat.forEach(w=>{ if(!w.on){ w.x+=w.vx*dt; w.y+=w.vy*dt; w.a+=w.w*dt; if(w.x<cx-ZR+8||w.x>cx+ZR-8) w.vx*=-1; if(w.y<cy-ZR+8||w.y>cy+26) w.vy*=-1; } });
@@ -29200,7 +29201,7 @@ TH.SysSurr=function(host){ const W=760,H=336, ZX=650, ZY=[104,270], ZRS=[100,62]
     else { f=Math.min(1,f+dt/14); const target=PK[mode].target; Ts+=((22+(target-22)*Math.min(1,f*1.6))-Ts)*Math.min(1,dt*.9); if(f>=1&&st==="go"){ st="done"; } if(Math.floor(t*4)!==Math.floor((t-dt)*4)) msg(); }
     $("pg").style.width=(st==="ready"?sq*100:100)+"%"; $("sq").disabled=st!=="ready";
     c.clearRect(0,0,W,H); c.fillStyle="#fff"; c.fillRect(0,0,W,H); c.fillStyle="#eef6fb"; c.beginPath(); c.roundRect(6,6,356,H-12,14); c.fill(); MO.txt(c,20,22,"surroundings: your hand and the air",{fs:11.5,w:700,c:GRAY,a:"start"});
-    hand2D(); pack(); arrows(); thermo(); links(); zoomFrame(0,"Zoom: the system",st==="ready"?"before squeezing":"ions pulled into the water"); zoomFrame(1,"Zoom: your hand","part of the surroundings");
+    links(); hand2D(); pack(); arrows(); thermo(); zoomFrame(0,"Zoom: the system",st==="ready"?"before squeezing":"ions pulled into the water"); zoomFrame(1,"Zoom: your hand","part of the surroundings");
     zoomSys(dt); zoomSurr(dt); if(st==="ready"&&sq===0) MO.txt(c,PX+PW/2,PY+PH+44,"press and hold on the pack to squeeze it",{fs:11.5,w:700,c:"#E07B00"}); });
   reset(); host._ss={squeeze:()=>{ if(st==="ready"){ sq=1; st="go"; msg(); } },set:m=>{ mode=m; reset(); },get st(){ return {st,f,Ts}; }}; };
 })();
@@ -30954,7 +30955,7 @@ X.picCI=(P,V,step,u)=>{ const d=P.d,W=360,H=344,[fc,sc]=solCol(d), fin=step>=P.s
     const unit=P.nCom>1?[ok,ck,ck]:P.nOth>1?[ck,ok,ok]:[ok,ck], own=[...unit,...unit], gap=134/(own.length-1);
     own.forEach((k,i)=>{ const px=x+17+i*gap, py=60+(i%2)*7, back=lose&&i>=unit.length; if(!back) s+=ball(px,py,k,11); else if(m<1) s+=`<g opacity="${(1-m).toFixed(2)}">${ball(px,py+m*80,k,11)}</g>`; });
     if(salt&&step>=1) [[58,92],[104,94],[146,102],[26,102],[82,120]].slice(0,P.m.n>1?5:4).forEach(([dx,dy])=>s+=ball(x+dx,8+dy,ck,12)); s+=b.front+t(x+84,186,l,{fs:13.5,math:false,w:800}); });
-  if(step>=1) s+=t(270,204,`extra ${P.com.t} from the salt`,{fs:12.5,c:GRAY,math:false}); else s+=t(270,204,"solid added to the salt solution",{fs:12.5,c:GRAY});
+  if(step>=1) s+=t(270,204,`extra ${P.com.t} from the salt`,{fs:12.5,c:GRAY,math:false}); else s+=t(W-4,204,"solid added to the salt solution",{fs:11.5,c:GRAY,a:"end"});
   const L0=Math.log10(P.x0), lo=Math.min(L0,Math.log10(P.x))-1, w=v=>Math.max(6,(Math.log10(v)-lo)/(L0-lo)*190), y0=236; s+=t(6,226,"moles that dissolve per liter",{a:"start",fs:13,w:800});
   s+=t(76,y0+18,"pure water",{a:"end",fs:12.5})+`<rect x="82" y="${y0+4}" width="${f1(w(P.x0))}" height="20" rx="4" fill="#40BAD2" stroke="#1F8FA8"/>`+t(88+w(P.x0),y0+18,sig(P.x0,2),{a:"start",fs:12.5,math:false});
   s+=t(76,y0+52,"with salt",{a:"end",fs:12.5})+(xv?`<rect x="82" y="${y0+38}" width="${f1(w(xv))}" height="20" rx="4" fill="#F28C28" stroke="#a85a10"/>`+t(88+w(xv),y0+52,sig(xv,2),{a:"start",fs:12.5,math:false}):`<rect x="82" y="${y0+38}" width="190" height="20" rx="4" fill="none" stroke="#9aa4ab" stroke-dasharray="5 4"/>`+t(177,y0+53,"?",{fs:14,c:GRAY}));
@@ -35520,7 +35521,7 @@ F.Volumes=function(host,o={}){ const b=[{g:"He",n:1,r:1},{g:"CO2",n:1,r:1}]; let
     const n=w.querySelector("[data-new]"), h=w.querySelector("th"); if(n&&w.scrollWidth>w.clientWidth) w.scrollLeft=n.offsetLeft-h.offsetWidth-8; }
   function graph(){ $("vw").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.s===view)); const R=rows.filter(r=>r.c===cond), V=VM[cond];
     if(view==="mol"){ $("gh").textContent="Volume and moles, every gas"; const top=Math.max(0,...R.map(r=>r.n)); $("gr").innerHTML=LK.graph({aria:"Graph of volume against moles of gas",x:{min:0,max:2.5,step:.5,title:"Moles of gas (mol)",fmt:f1},y:{min:0,max:60,step:10,title:"Volume (L)"},lines:R.length?[{pts:[[0,0],[top,V*top]],label:f1(V*top)+" L",lw:60}]:[],points:R.map(r=>[r.n,V*r.n])}); return; }
-    $("gh").textContent="Volume and mass of 1.0 mol"; const W=410, H=330, C=[LK.C.line1,LK.C.line2], L=R.filter(r=>r.n===1); let s=lt("data",70,28,"Volume (L)",{c:C[0],a:"start"})+lt("data",250,28,"Mass (g)",{c:C[1],a:"start"}); if(!L.length) s+=lt("small",W/2,170,"Collect data for 1.0 mol of a gas to add it here."); L.forEach((r,i)=>{ const y=44+i*47; s+=lt("axis",56,y+22,sv(r.g),{a:"end"})+`<rect x="70" y="${y}" width="${f1(V*2.6)}" height="32" fill="${C[0]}" stroke="${INK}"/>`+lt("data",78+V*2.6,y+22,f1(V),{a:"start",c:C[0]})+`<rect x="250" y="${y}" width="${f1(GA[r.g][1]*2.2)}" height="32" fill="${C[1]}" stroke="${INK}"/>`+lt("data",258+GA[r.g][1]*2.2,y+22,f1(GA[r.g][1]),{a:"start",c:C[1]}); }); $("gr").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bars that compare the volume and mass of one mole of each gas">${s}</svg>`; }
+    $("gh").textContent="Volume and mass of 1.0 mol"; const W=410, H=330, C=[LK.C.line1,LK.C.line2], L=R.filter(r=>r.n===1); let s=lt("data",70,28,"Volume (L)",{c:C[0],a:"start"})+lt("data",250,28,"Mass (g)",{c:C[1],a:"start"}); if(!L.length) s+=lt("small",W/2,160,"Collect data for 1.0 mol of a gas")+lt("small",W/2,184,"to add it here."); L.forEach((r,i)=>{ const y=44+i*47; s+=lt("axis",56,y+22,sv(r.g),{a:"end"})+`<rect x="70" y="${y}" width="${f1(V*2.6)}" height="32" fill="${C[0]}" stroke="${INK}"/>`+lt("data",78+V*2.6,y+22,f1(V),{a:"start",c:C[0]})+`<rect x="250" y="${y}" width="${f1(GA[r.g][1]*2.2)}" height="32" fill="${C[1]}" stroke="${INK}"/>`+lt("data",258+GA[r.g][1]*2.2,y+22,f1(GA[r.g][1]),{a:"start",c:C[1]}); }); $("gr").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bars that compare the volume and mass of one mole of each gas">${s}</svg>`; }
   const warn=h=>{ hold=performance.now()+3200; task.set({tag:"Wait",do:h}); };
   /* the directions suggest a next step. Every control works at any time */
   function msg(){ if(performance.now()<hold) return; const w=x=>task.set(x), rec=(l)=>w({do:"Click <b>Collect data</b> to add both balloons to the data table.",look:l,at:[$("rec")]}), fresh=b.some(q=>!has(q));
@@ -36357,6 +36358,23 @@ let pend=null; const later=n=>{ (pend=pend||[]).push(n); if(pend.length===1) set
 const go=()=>{ scan(document.body); new MutationObserver(ms=>{ for(const m of ms) for(const n of m.addedNodes) if(n.nodeType===1) later(n); }).observe(document.body,{childList:true,subtree:true});
   document.addEventListener("focusin",e=>{ const el=e.target; if(el&&/^(INPUT|TEXTAREA)$/.test(el.tagName)&&!el._cfMath&&ok(el)) try{ A.FMT.mathBox(el); }catch(_){} },true); };
 if(document.readyState!=="loading") setTimeout(go,0); else document.addEventListener("DOMContentLoaded",go);
+})();
+
+/* Wide tables scroll inside their own box on a phone, so no column is cut off. A column squeezed to about a word per line gets a readable width first. */
+(function(){
+const A=window.AS; if(!A||A.fitTables) return;
+const box=t=>{ for(let p=t.parentElement;p&&p!==document.body;p=p.parentElement){ const o=getComputedStyle(p).overflowX; if(o==="auto"||o==="scroll"){ if(p.scrollWidth>p.clientWidth+12&&/^(block|flow-root)$/.test(getComputedStyle(p).display)&&!p.matches(".anat-w,.pt-wrap,.snb-paper")) p.classList.add("tws"); return null; } if(o==="hidden"||o==="clip") return p; } return null; };
+A.fitTables=()=>{ const small=innerWidth<=760; document.querySelectorAll("main table,.note table,.lab table").forEach(t=>{
+  if(!small){ t.classList.remove("tw","tn"); return; }
+  if(t.classList.contains("tw")||!t.offsetParent||t.parentElement.closest("table")) return;
+  if([...t.querySelectorAll("td")].some(c=>c.clientWidth<118&&c.textContent.trim().length>45&&!c.querySelector("svg,input,button"))) t.classList.add("tn");
+  const b=box(t); if(!b) return; const pad=parseFloat(getComputedStyle(t.parentElement).paddingRight)||0;
+  if(t.getBoundingClientRect().right>Math.min(b.getBoundingClientRect().right,t.parentElement.getBoundingClientRect().right-pad)+3) t.classList.add("tw"); }); };
+let q=0; const unhint=()=>document.querySelectorAll(".tws").forEach(e=>e.classList.remove("tws")), later=()=>{ if(!q) q=setTimeout(()=>{ q=0; A.fitTables(); },80); };
+const go=()=>{ later(); let w0=innerWidth; addEventListener("resize",()=>{ if(innerWidth===w0) return; w0=innerWidth; document.querySelectorAll("table.tw").forEach(t=>t.classList.remove("tw","tn")); unhint(); later(); });
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(later);
+  new MutationObserver(later).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","open"]}); };
+if(document.readyState!=="loading") go(); else document.addEventListener("DOMContentLoaded",go);
 })();
 
 /* ==== DEC9 END ==== */

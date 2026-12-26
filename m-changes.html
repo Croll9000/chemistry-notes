@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}.ch-pair{display:inline-flex;gap:8px;align-items:center;max-width:100%}.ch-pair svg{min-width:0;flex:0 1 150px;height:auto}
+</style>
 <title>Physical & Chemical Changes</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=5ebee147c6">
+<link rel="stylesheet" href="site.css?v=484f931ab8">
 </head>
 <body>
 <style>
@@ -162,7 +163,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=5ebee147c6"></script>
+<script src="site.js?v=484f931ab8"></script>
 <script>(function(){
 
 const A=AS, U=A.U1;
@@ -242,7 +243,7 @@ A.$("#rx-art").innerHTML=U.pairFig(`<span style="color:#005ea3">Reactants: hydro
   setup();
 })();
 
-const pair=(b,a,s)=>`<span style="display:inline-flex;gap:8px;align-items:center">${box(b,s,{w:150,h:110,r:8,label:false})}<b style="font-size:22px;color:#0070C0">➜</b>${box(a,s+1,{w:150,h:110,r:8,label:false})}</span>`;
+const pair=(b,a,s)=>`<span class="ch-pair">${box(b,s,{w:150,h:110,r:8,label:false})}<b style="font-size:22px;color:#0070C0">➜</b>${box(a,s+1,{w:150,h:110,r:8,label:false})}</span>`;
 
 /* ---------- Change Station: pick a sample and a tool; watch the change; classify it; zoom in on the particles ---------- */
 (function(){
