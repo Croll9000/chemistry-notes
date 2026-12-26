@@ -152,42 +152,6 @@
     <div id="mx-host"></div>
   </section>
 
-  <div class="part" id="p3" data-short="Dissolving"><div class="pn"><small>Part</small><span>3</span></div><h2>How Substances Dissolve</h2></div>
-
-  <section class="note">
-    <div class="tile"><h2>Dissolving Ionic and Molecular Substances</h2></div>
-    <div class="body">
-      <div class="prose"><p>Mixing any two substances doesn’t necessarily create a solution. In order for a substance to dissolve in a solvent, its particles must separate at the molecule or ion level. If a given substance separates into individual molecules or ions and spreads out evenly in a solvent, we describe it as <span class="def">soluble</span>. If instead its particles do not separate and instead clump together and sink, float or form a layer, we say it is <span class="def">insoluble</span>.</p>
-<p>The difference between a soluble and an insoluble substance can be seen by comparing sand and salt. Sand is a network solid, made of silicon and oxygen atoms held together by covalent bonds in one continuous network. Water cannot break these covalent bonds, so the sand never comes apart into separate particles, and it settles to the bottom of the glass. Salt, on the other hand, breaks up into its component ions, Na<sup>+</sup> and Cl<sup>−</sup>, when it is placed in water, and each ion becomes surrounded by water molecules. Thus, salt is soluble in water and sand is insoluble.</p>
-<div class="pr-slot" data-fig="0"></div><p>When substances dissolve to form solutions, they separate into their smallest constituent particles. For ionic compounds, these are individual ions. Water molecules are polar, with a partially negative oxygen end and partially positive hydrogen ends. They crowd around the ions at the surface of the crystal and pull them away from their neighbors. <span class="kr">The partially negative oxygen ends of water molecules face the positive ions</span>. <span class="kb">The partially positive hydrogen ends face the negative ions</span>. The separation of an ionic compound into its ions as it dissolves is referred to as <span class="def">dissociation</span>, and it is written as an equation:</p>
-<p class="pr-eq">NaCl(s) → Na<sup>+</sup>(aq) + Cl<sup>−</sup>(aq)</p>
-<p>For molecular substances, the smallest particles are individual molecules. Methanol (CH<sub>3</sub>OH) is a covalently bonded molecular substance, and since it is polar, its molecules separate from one another when it is placed in water and become surrounded by water molecules. <span class="kg">The covalent bonds within each methanol molecule stay intact</span>, so no ions form. This difference can be detected with electricity, because an electric current in a solution is carried by moving charged particles. A substance that conducts electricity when it is dissolved in water, because it forms mobile ions, is referred to as an <span class="def">electrolyte</span>. Soluble ionic compounds (salts), acids and bases are electrolytes. Methanol, sugar and other substances that dissolve as whole, neutral molecules are nonelectrolytes.</p></div><!--/prose-->
-<ul>
-        <li>For a substance to dissolve, its particles must separate at the molecule or ion level.
-          <ul><li><span class="def">Soluble</span> – capable of being dissolved in a given solvent.</li>
-          <li><span class="def">Insoluble</span> – incapable of being dissolved in a given solvent.</li></ul></li>
-        <li>Sand is a network solid. Water cannot break the covalent bonds between its atoms, so sand is insoluble in water.</li>
-        <li>When an ionic compound dissolves in water, it separates into its ions, which become surrounded by water molecules.
-          <ul><li><span class="def">Dissociation</span> – the separation of an ionic compound into its ions when it dissolves.</li>
-          <li><span class="kr">The partially negative oxygen ends of water molecules face the positive ions.</span></li>
-          <li><span class="kb">The partially positive hydrogen ends of water molecules face the negative ions.</span></li>
-          <li>For example, NaCl(s) → Na<sup>+</sup>(aq) + Cl<sup>−</sup>(aq)</li></ul></li>
-        <li>When a molecular substance such as methanol (CH<sub>3</sub>OH) dissolves, its molecules separate from one another and become surrounded by water molecules.
-          <ul><li><span class="kg">The covalent bonds within each molecule stay intact. No ions form.</span></li></ul></li>
-        <li><span class="def">Electrolyte</span> – a substance that conducts electricity when it is dissolved in water, because it forms mobile ions.
-          <ul><li>Soluble ionic compounds (salts), acids and bases are electrolytes.</li>
-          <li>Methanol, sugar and other molecular substances that dissolve as whole molecules are nonelectrolytes.</li></ul></li>
-      </ul>
-      <div class="t7-fig" id="hyd-art"></div>
-
-    </div>
-  </section>
-
-  <section class="lab" id="dis">
-    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Dissolving Salt, Sugar and Ink</h3></div>
-    <div id="ds-host"></div>
-  </section>
-
   <section class="lab" id="vocab">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
@@ -205,19 +169,17 @@
 const A=AS, G=A.U8, T=A.U7, S=A.U6, L=A.U0, P=A.U3, INK="#1b2328";
 const Z=A.U9;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${Z.figSolution()}</div>`;
-A.$("#sol-art").innerHTML=Z.figSolution(); A.$("#hyd-art").innerHTML=Z.figHydration(); A.$("#tyn-art").innerHTML=Z.figTyndall(); Z.MixtureLab(A.$("#zm-host"));
+A.$("#sol-art").innerHTML=Z.figSolution(); A.$("#tyn-art").innerHTML=Z.figTyndall(); Z.MixtureLab(A.$("#zm-host"));
 A.U3.TapSort(A.$("#mx-host"),{prompt:"This mixture is a…",how:"Think about the size of the dispersed particles: do they scatter light, settle or get caught by filter paper?",choices:[["sol","Solution"],["col","Colloid"],["sus","Suspension"]],items:[["Vinegar is clear, and a flashlight beam cannot be seen inside it.","sol","Its dissolved particles are too small to scatter light."],["A laser beam shows a glowing path through a glass of skim milk, and nothing settles.","col","The particles scatter light (the Tyndall effect) but never settle."],["Muddy pond water leaves a layer of silt on the bottom of a jar overnight.","sus","Particles larger than 1000 nm settle out."],["Smoke from a campfire shows bright sunbeams, and it does not settle.","col","Smoke is solid particles in a gas that scatter light."],["Brass is a metal in which zinc atoms are spread evenly among copper atoms.","sol","The zinc is separated into individual atoms, so brass is a solid solution."],["Oil and vinegar dressing separates into layers soon after it is shaken.","sus","The droplets are large enough to separate out."],["Whipped cream holds tiny pockets of gas that never rise out of it.","col","Gas dispersed in a liquid, in clumps too small to separate out."],["Dust swirling in the air of an attic eventually lands on the floor.","sus","The dust particles are large enough to settle."],["Humid air holds water vapor spread evenly among the nitrogen and oxygen molecules.","sol","Water is separated into individual molecules among the gas molecules."],["Paint is opaque, and it stays mixed for months without settling.","col","Paint holds solid particles in a liquid that scatter light but stay dispersed."]]});
-Z.SoluteGame(A.$("#ss-host")); Z.DissolveSim(A.$("#ds-host"));
-A.VocabCheck(A.$("#vc-host"),[{"s": "A homogeneous mixture in which dissolved solute particles are spread evenly throughout a solvent is a ___.", "a": "solution"}, {"s": "The substance in a solution that gets dissolved is the ___.", "a": "solute"}, {"s": "The substance in a solution that dissolves the solute is the ___.", "a": "solvent"}, {"s": "A heterogeneous mixture of particles 1 nm to 1000 nm in size that scatter light is a ___.", "a": "colloid"}, {"s": "A heterogeneous mixture of particles larger than 1000 nm that eventually settle is a ___.", "a": "suspension"}, {"s": "A solution in which water is the solvent is an ___ solution.", "a": "aqueous"}, {"s": "A substance that conducts electricity when dissolved in water is an ___.", "a": "electrolyte"}, {"s": "Able to dissolve in a given solvent: ___.", "a": "soluble"}]);
+Z.SoluteGame(A.$("#ss-host"));
+A.VocabCheck(A.$("#vc-host"),[{"s": "A homogeneous mixture in which dissolved solute particles are spread evenly throughout a solvent is a ___.", "a": "solution"}, {"s": "The substance in a solution that gets dissolved is the ___.", "a": "solute"}, {"s": "The substance in a solution that dissolves the solute is the ___.", "a": "solvent"}, {"s": "A heterogeneous mixture of particles 1 nm to 1000 nm in size that scatter light is a ___.", "a": "colloid"}, {"s": "A heterogeneous mixture of particles larger than 1000 nm that eventually settle is a ___.", "a": "suspension"}, {"s": "A solution in which water is the solvent is an ___ solution.", "a": "aqueous"}]);
 A.QSet(A.$("#qs"),[
 {type:"mc",stem:"Which sample of matter is a mixture?",choices:["H<sub>2</sub>O(s)","H<sub>2</sub>O(ℓ)","NaCl(ℓ)","NaCl(aq)"],ans:4,explain:"NaCl(aq) is sodium chloride dissolved in water: a solution, which is a mixture."},
  {type:"mc",stem:"In an aqueous solution of potassium chloride, the solute is",choices:["Cl","K","KCl","H<sub>2</sub>O"],ans:3,explain:"Potassium chloride is the substance being dissolved; water is the solvent."},
  {type:"mc",stem:"A beam of light is passed through four mixtures. In which mixture will the path of the beam be visible?",choices:["salt water","sugar water","milk","vinegar"],ans:3,explain:"Milk is a colloid. Its clumps of fat and protein are 1–1000 nm in size and scatter light (the Tyndall effect)."},
  {type:"mc",stem:"Which property distinguishes a suspension from a colloid?",choices:["Its particles scatter light.","Its particles settle out over time.","It is a heterogeneous mixture.","It contains a liquid medium."],ans:2,explain:"Particles larger than 1000 nm settle and can be filtered. Colloid particles scatter light too, but they never settle."},
  {type:"mc",stem:"Solutions are classified as homogeneous mixtures because the solute particles are",choices:["evenly distributed among the solvent particles","unevenly distributed among the solvent particles","visible to the naked eye","unaffected by changes in temperature"],ans:1,explain:"In a solution, the solute particles are spread evenly, so every part has the same composition."},
- {type:"mc",stem:"When NaCl(s) dissolves in water, the sodium ions are attracted to the water molecule’s",choices:["negative end, which is hydrogen","negative end, which is oxygen","positive end, which is hydrogen","positive end, which is oxygen"],ans:2,explain:"Na⁺ is positive, so it attracts the partially negative oxygen end of each water molecule."},
- {type:"mc",stem:"Which substance is an electrolyte?",choices:["C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>(aq)","KNO<sub>3</sub>(aq)","CH<sub>3</sub>OH(aq)","C<sub>12</sub>H<sub>22</sub>O<sub>11</sub>(aq)"],ans:2,explain:"KNO₃ is a soluble ionic compound: it forms mobile ions that conduct electricity."},
- {type:"cr",stem:"A student shakes powdered chalk into one beaker of water and table salt into a second beaker. After an hour, the chalk has formed a layer on the bottom of the first beaker, while the second beaker is clear with no solid. Using your knowledge of particles, explain why the salt formed a solution but the chalk did not.",parts:["Explanation"],model:["The salt separated into individual ions that spread evenly through the water, so it dissolved. The chalk particles did not separate at the ion level; they stayed as large particles (larger than 1000 nm) that settled out."],noCredit:"“the salt dissolved and the chalk did not” with no reference to particles."}
+ {type:"cr",stem:"A student is given two clear liquids and is told that one is a solution and the other is a colloid. The student shines a narrow beam of light through each liquid. Describe the result that would identify the colloid, and explain why this result happens. Include particle size in your answer.",parts:["Result","Explanation"],model:["The path of the beam can be seen in the colloid but not in the solution.","The particles in a colloid (1 nm to 1000 nm) are large enough to scatter light. The particles in a solution (smaller than 1 nm) are too small to scatter light.", "<b>Also accept:</b> “the beam is visible,” “the light scatters” or “the Tyndall effect is seen” for the result; or “colloid particles are larger, so they reflect light in different directions” for the explanation. Exact sizes are not required."],noCredit:"“the colloid is cloudy” or an answer that does not compare particle sizes."}
 ]);
 
 })();</script>
