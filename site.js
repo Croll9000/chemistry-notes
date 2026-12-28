@@ -19073,11 +19073,6 @@ const ADD=[
 "p": "t-phases",
 "a": "A sealed bottle of water: molecules vaporize",
 "h": "The upward and downward arrows are the same length. Equal rates mean that the amounts of liquid and vapor stay the same."
-},
-{
-"p": "s-limiting",
-"a": "Before: 12 buns and 3 patties",
-"h": "Note that 6 buns and no patties are left over. The patties ran out first, so they set the number of burgers."
 }
 ];
 function addBoxes(){ const slug=(location.pathname.split("/").pop()||"").replace(/\.html$/,"");
