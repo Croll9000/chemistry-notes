@@ -3328,10 +3328,13 @@ P.photon=(x1,y1,x2,y2,o={})=>{ const c=o.c||"#E0A800", L=Math.hypot(x2-x1,y2-y1)
    1st ionization energies: CRC Handbook. 2nd (and Mg 3rd) ionization energies: NIST Atomic Spectra Database, rounded to kJ/mol. */
 const IE_NEXT={3:[7298],11:[4562],19:[3052],37:[2633],4:[1757,14849],12:[1451,7733],6:[2353],8:[3388],9:[3374],10:[3952],17:[2298],18:[2666]};
 P.IonizeGame=function(host){
-  const g=A.Game(host,{how:"Pick an element. Press and hold “Add energy” (or press and hold the red electron). Photons of energy strike the electron; when enough energy has been absorbed, the electron is removed from the atom. The energy it takes is the ionization energy. Then try removing the next electron.",score:false});
+  const g=A.Game(host,{how:"Pick an element. Press and hold “Hold to add energy” (or press and hold the red electron). Photons of energy strike the electron. When enough energy has been absorbed, the electron is removed from the atom. The energy it takes is the ionization energy. Then try removing the next electron.",score:false});
   const LIST=[3,11,19,37,4,12,6,8,9,10,17,18];
   let Z=11, removed=0, E=0, rec=[];
-  g.button("Start over",()=>{ removed=0; E=0; photons=[]; draw(); },"ghost");
+  /* a new atom: an electron that is still leaving the old atom no longer counts */
+  let run=0; const intro=()=>{ const e=A.EL[Z], v=A.valence(Z), n=A.shells(Z).length; g.msg(`${e.name} has ${v} valence electron${v===1?"":"s"} in its ${["1st","2nd","3rd","4th","5th"][n-1]} shell.`); };
+  const reset=()=>{ run++; removed=0; E=0; photons=[]; holding=false; flying=0; draw(); intro(); };
+  g.button("Start over",()=>reset(),"ghost");
   g.stage.innerHTML=`<div class="controls"><span class="ctl-label">Element</span><div class="seg" data-r="seg"></div></div>
     <div class="tsim"><div data-r="pic" style="touch-action:none;user-select:none"></div><div class="tsim-r"><div class="tsim-name" data-r="name"></div>
     <div class="tm"><div class="tm-l">Energy absorbed<span data-r="ev">0 kJ/mol</span></div><div class="tm-b" style="height:22px"><i data-r="eb" style="width:0%;transition:none"></i></div></div>
@@ -3339,7 +3342,7 @@ P.IonizeGame=function(host){
     <div class="status" data-r="msg" style="min-height:4.8em" aria-live="polite"></div>
     <div class="tbl-wrap"><table class="nt" data-r="tbl"></table></div></div></div>`;
   const $=k=>g.stage.querySelector(`[data-r="${k}"]`);
-  LIST.forEach(z=>{ const b=A.h("button",{type:"button","aria-pressed":String(z===Z)},A.EL[z].sym); b.onclick=()=>{ Z=z; removed=0; E=0; A.$$("button",$("seg")).forEach(x=>x.setAttribute("aria-pressed",String(x===b))); draw(); }; $("seg").appendChild(b); });
+  LIST.forEach(z=>{ const b=A.h("button",{type:"button","aria-pressed":String(z===Z)},A.EL[z].sym); b.onclick=()=>{ Z=z; A.$$("button",$("seg")).forEach(x=>x.setAttribute("aria-pressed",String(x===b))); reset(); }; $("seg").appendChild(b); });
   const need=()=> removed===0? A.EL[Z].ie : (IE_NEXT[Z]||[])[removed-1];
   const W=440, cx=140, cy=W/2-30, sc=P.scale(200,115);
   /* photons: each one travels from the right toward the electron; when it arrives, its energy is added */
@@ -3375,15 +3378,15 @@ P.IonizeGame=function(host){
     if(holding||photons.length) raf=requestAnimationFrame(loop); else raf=null; }
   function start(ev){ ev&&ev.preventDefault(); if(holding||!need()||flying) return; holding=true; lastSpawn=0; if(!raf) raf=requestAnimationFrame(loop); }
   function stop(){ if(!holding) return; holding=false; const N=need();
-    setTimeout(()=>{ if(!holding&&!flying&&N&&E<N&&E>0){ E=0; photons=[]; draw(); g.msg("Not enough energy was added: the electron stayed in the atom. Hold until it is removed.","warn"); } },700); }
-  function done(){ holding=false; photons=[]; const e=A.EL[Z], N=need(), k=removed+1; rec.unshift([e.sym,["1st","2nd","3rd"][removed]+" electron",N]); rec=rec.slice(0,8);
-    const t0=performance.now(); const fly=t=>{ flying=Math.min(120,(t-t0)/4); draw(); if(flying<120) requestAnimationFrame(fly); else { flying=0; removed++; E=0; draw(); } }; requestAnimationFrame(fly);
+    const my=run; setTimeout(()=>{ if(my===run&&!holding&&!flying&&N&&E<N&&E>0){ E=0; photons=[]; draw(); g.msg("Not enough energy was added: the electron stayed in the atom. Hold until it is removed.","warn"); } },700); }
+  function done(){ holding=false; photons=[]; const e=A.EL[Z], N=need(), k=removed+1; const row=[e.sym,["1st","2nd","3rd"][removed]+" electron",N]; rec=[row,...rec.filter(r=>r[0]!==row[0]||r[1]!==row[1])]; /* every result stays, once */ const my=run;
+    const t0=performance.now(); const fly=t=>{ if(my!==run) return; flying=Math.min(120,(t-t0)/4); draw(); if(flying<120) requestAnimationFrame(fly); else { flying=0; removed++; E=0; draw(); } }; requestAnimationFrame(fly);
     const nx=(IE_NEXT[Z]||[])[k-1];
-    g.msg(`✔ The ${["1st","2nd","3rd"][k-1]} electron of ${e.name.toLowerCase()} needed ${N} kJ/mol. That is ${e.sym}’s ${["first","second","third"][k-1]} ionization energy.${k>1&&N>3*(k===2?e.ie:IE_NEXT[Z][0])?" This electron came from an inner shell, closer to the nucleus, so it took far more energy.":""}${nx?" Press and hold again to remove the next electron.":""}`,"good"); raf=null; }
+    g.msg(`✔ The ${["1st","2nd","3rd"][k-1]} electron of ${e.name.toLowerCase()} needed ${N} kJ/mol. That is ${e.sym}’s ${["first","second","third"][k-1]} ionization energy.${k>1&&N>3*(k===2?e.ie:IE_NEXT[Z][0])?" This electron came from an inner shell, closer to the nucleus, so it took far more energy.":""}${nx?" Press and hold again to remove the next electron.":" Pick another element to compare."}`,"good"); raf=null; }
   const hb=$("hold"); hb.addEventListener("pointerdown",start); ["pointerup","pointerleave","pointercancel"].forEach(t=>hb.addEventListener(t,stop));
   document.addEventListener("pointerup",()=>{ if(holding) stop(); });
   hb.addEventListener("keydown",ev=>{ if((ev.key===" "||ev.key==="Enter")&&!ev.repeat) start(ev); }); hb.addEventListener("keyup",stop);
-  draw(); g.msg("Sodium has 1 valence electron in its 3rd shell.");
+  draw(); intro();
 };
 
 /* ---------- two atoms sharing a pair of electrons: the pair (and the electron density) shifts toward the more electronegative atom ---------- */
