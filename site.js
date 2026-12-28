@@ -31811,7 +31811,7 @@ S0.avoDef=function(){
         setup:S=>S.Pb.unk==="V2"? "V₂ = V₁n₂ ÷ n₁." : "n₂ = n₁V₂ ÷ V₁."},
       {id:"unit",type:"unit",title:"Write the final answer with units",unkLabel:S=>lab(S.Pb.unk),options:()=>["L","mL","mol","atm","K"],right:S=>S.Pb.ansU,
         bad:S=>S.Pb.unk[0]==="V"?"The new volume has the same unit as the starting volume.":"Amounts of gas are measured in moles.", setup:S=>S.Pb.unk[0]==="V"?"Liters, like V₁.":"Moles, like n₁."}],
-    finish:S=>`✔ ${lab(S.Pb.unk)} = ${(+S.Pb.ans.toPrecision(3))} ${S.Pb.ansU}. ${S.Pb.unk==="V2"?"More gas particles → a larger volume.":"A smaller volume → fewer moles of gas."}` }; };
+    finish:S=>`✔ ${lab(S.Pb.unk)} = ${(+S.Pb.ans.toPrecision(3))} ${S.Pb.ansU}. ${S.Pb.unk==="V2"?(S.Pb.ans>S.Pb.g.V1[0]?"More gas particles → a larger volume.":"Fewer gas particles → a smaller volume."):(S.Pb.ans>S.Pb.g.n1[0]?"A larger volume → more moles of gas.":"A smaller volume → fewer moles of gas.")}` }; };
 G.AvogadroGame=function(host){ return S0.game(host,S0.avoDef()); };
 })();
 
