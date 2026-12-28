@@ -4105,4 +4105,4 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 #ps-host table{display:block!important;overflow-x:auto;table-layout:auto!important}#ps-host table th{min-width:82px!important;font-size:13px!important}.choice .mth{font-size:.94em}}
 
 /* the notebook page is never wider than the phone */
-.snb-host.full>.snb{min-width:0;width:100%}
+.snb-host>.snb{min-width:0;width:100%}
