@@ -29957,8 +29957,8 @@ BM.BreakMake=function(host,o={}){ const keys=o.keys||["water","hcl","no","split"
       if(f.type==="glow") s+=`<circle cx="${f.x}" cy="${f.y}" r="${30}" fill="${f.c}" opacity="${(.35*(1-p)).toFixed(2)}" filter="url(#bmglow)"/>`; });
     bonds.forEach(b=>{ const A1=at[b.a], A2=at[b.b], d=Math.hypot(A2.x-A1.x,A2.y-A1.y), L=BLEN(A1.e,A2.e), str=Math.max(0,Math.min(1,(d-L)/(L*.9)));
       const c=b.kind==="p"?"#000":str>0?`rgb(0,${Math.round(94*str)},${Math.round(163*str)})`:"#000";
-      s+=bondS(A1.x,A1.y,A2.x,A2.y,b.n,c,3-str*1.5); });
-    at.forEach((a,i)=>s+=atomS(a.x,a.y,a.e,{hl:drag&&drag.ids.includes(i)?"#F2B705":null}));
+      s+=`<g class="bm-hit"><line x1="${A1.x}" y1="${A1.y}" x2="${A2.x}" y2="${A2.y}" stroke="#fff" stroke-opacity="0" stroke-width="18"/>${bondS(A1.x,A1.y,A2.x,A2.y,b.n,c,3-str*1.5)}</g>`; });
+    at.forEach((a,i)=>s+=`<g class="bm-hit"><circle cx="${a.x}" cy="${a.y}" r="${a.r+6}" fill="#fff" fill-opacity="0"/>${atomS(a.x,a.y,a.e,{hl:drag&&drag.ids.includes(i)?"#F2B705":null})}</g>`);
     fx.forEach(f=>{ const p=(T-f.t0)/f.dur; if(f.type!=="pill"||p<0||p>1) return; s+=pill(f.x,f.y-p*22,f.txt,f.c,p<.8?1:(1-p)/.2); });
     /* ladder: arrows grow, each labeled with its energy */
     let nb=0, nf=0; segs.forEach(g=>{ const p=Math.min(1,(T-g.t0)/900), e=ease(p), y1=Y(g.e0), y2=y1+(Y(g.e1)-y1)*e, x=g.c===B?x0+40+(nb++)*30:x0+170+(nf++)*30;
