@@ -147,7 +147,7 @@ const CSS=`.gb{--gi:#1b2328;--gl:var(--line,#cfdde1);--gt:var(--teal,#40BAD2);--
 .gb,.gb *{box-sizing:border-box}.gb p{margin:0}.gb [hidden]{display:none!important}.gb button{font:inherit;cursor:pointer}
 /* the look of the Lewis builder, which is the standard for every builder */
 .gb-nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0}.gb-nav button{min-width:38px;height:38px;padding:0 10px;border:1.5px solid var(--gl);border-radius:19px;background:#fff;color:var(--gd);font-weight:600}
-.gb-nav button:hover{border-color:var(--gt)}.gb-nav button.done{background:#e3f6ea;border-color:#00843c;color:#00843c}.gb-nav button[aria-current=true]{background:var(--gt);border-color:var(--gt);color:#fff}
+.gb-nav button:hover{border-color:var(--gt)}.gb-nav button.done{background:#e3f6ea;border-color:#00843c;color:#00843c}.gb-nav button[aria-current=true]{background:var(--gt);border-color:var(--gt);color:#fff}.gb-nav button.done[aria-current=true]{background:#00843c;border-color:#00843c}
 .gb-nav .free{margin-left:auto;padding:0 16px}
 /* the table that students fill in for Free draw */
 .gb-own{max-height:430px;overflow:auto;border:1.5px solid var(--gl);border-radius:10px;background:#fff}.gb-tray .gb-own table{border:0;border-radius:0}.gb-tray .gb-own td,.gb-tray .gb-own th{padding:0}.gb-own thead th{position:sticky;top:0;z-index:1}
@@ -288,7 +288,7 @@ G.build=function(host,q){ if(q.curve) return G.curve(host,q); style(); if(q.free
       if(e.dataset.d){ const v=s.ax[k]; e.classList.toggle("gb-on",!!v); const h=v?`<span>${ttl(q[v])}${ICON.x}</span>`:"Drag a variable here"; if(e._h!==h) e.innerHTML=e._h=h; e.title=v?"Click to take this label off":""; e.setAttribute("aria-label",v?`${ttl(q[v])}, on the ${k}-axis. Click to take it off.`:`Drag a variable here, to the ${k}-axis`); } else if(document.activeElement!==e) e.value=s.lab[k]; });
     $$(".gb-chip").forEach(e=>{ e.classList.toggle("gone",s.ax.x===e.dataset.v||s.ax.y===e.dataset.v); e.setAttribute("aria-pressed",pick===e.dataset.v); });
     $$("[data-t]").forEach(e=>e.setAttribute("aria-pressed",e.dataset.t===tool)); $("undo").disabled=!past.length; $("redo").disabled=!next.length; $("bin").disabled=!(table&&s.pts.length||s.fit||q.free&&(s.tab.length||s.lab.x||s.lab.y)); $("save").disabled=!ready(); if(!still) $("msg").textContent=idle(); tall(); paper.classList.toggle("draw",ready());
-    if(q.onChange&&!hold){ const v=JSON.stringify(value()); if(v!==told){ const go=told!==null; told=v; if(go) q.onChange(JSON.parse(v)); } }
+    if(q.onChange&&!hold){ const w=value(), v=JSON.stringify(Object.assign({},w,{min:0})); if(v!==told){ const go=told!==null; told=v; if(go) q.onChange(w); } }
     if(tk&&!rubber){ const d=step(); tk.set({do:d}); } }
   /* the table of Free draw always has an empty row at the end */
   const rowsOwn=()=>{ if(!q.free) return; const B=$("own"), n=Math.min(40,Math.max(6,s.tab.length+1)); while(B.children.length<n){ const i=B.children.length, tr=document.createElement("tr"); tr.innerHTML=[0,1].map(j=>`<td><input data-v="${i},${j}" class="nofmt" data-nofmt type="text" inputmode="decimal" autocomplete="off" aria-label="Row ${i+1}, ${j?"y":"x"} value"></td>`).join(""); B.append(tr); } while(B.children.length>n) B.lastChild.remove();
@@ -400,34 +400,43 @@ G.build=function(host,q){ if(q.curve) return G.curve(host,q); style(); if(q.free
   host.addEventListener("keydown",e=>{ if(e.key==="Escape"&&(!ring.hidden||rubber)){ shut(); rubber=null; stroke=null; draw(); say(""); paper.focus({preventScroll:true}); } });
 
   /* ---- checking ---- */
-  let seen="";
-  if($("chk")) $("chk").addEventListener("click",()=>{ const r=G.grade(q,s,3.5/g.c), all=r.score===r.of, key=snap(), again=key===seen;
+  let tried=null; const gap=(a,b)=>a.length===b.length&&a.every((p,i)=>hyp(p[0]-b[i][0],p[1]-b[i][1])<.5);
+  if($("chk")) $("chk").addEventListener("click",()=>{ const r=G.grade(q,s,3.5/g.c), all=r.score===r.of;
     if(q.free&&!full()){ say("Not yet. "+step(),"ask"); return draw(); }
     /* parts that are only missing are not mistakes. The same graph checked twice is one try */
     const missing=x=>x.k==="axes"?(type?!s.lab.x.trim()||!s.lab.y.trim():!s.ax.x||!s.ax.y):x.k==="scale"?!X()||!Y():x.k==="points"?s.pts.length<q.data.length&&r.marks.every(m=>m):!s.fit||s.fit.p.length<2;
     if(!all&&r.rows.every(x=>x.ok||missing(x))){ say("Not yet. "+step(),"ask"); return draw(); }
-    R=r; seen=key; if(!all&&!again) tries++; if(first===null) first=r.score; else if(first===-1) first=r.score-1; const cr=`${r.score} of ${r.of} ${r.of===1?"credit":"credits"}.`, no=r.rows.find(x=>!x.ok); say(no?`${cr} ${no.say}`:`${cr} ${table||!has("fit")?"Every part of your graph is correct."+(q.free&&!s.fit?" You can add a line or curve of best fit.":""):""}`,no?"bad":"good"); result(); draw(); if(q.onCheck) q.onCheck({score:r.score,of:r.of,first,rows:r.rows,again}); });
+    /* the same mistake after a tiny move (under half a square) is still the same try */
+    const pxs=l=>X()&&Y()?l.map(p=>{ const z=px(p); return [(z[0]-g.x0)/g.c,(g.y0-z[1])/g.c]; }):[], now={bad:r.rows.filter(x=>!x.ok).map(x=>x.k).join(),set:JSON.stringify([s.tab,s.lab,s.ax,s.sc,s.fit&&s.fit.t]),pts:pxs(s.pts),fit:s.fit?pxs(s.fit.p):[]};
+    const again=!!tried&&!all&&tried.bad===now.bad&&tried.set===now.set&&gap(now.pts,tried.pts)&&gap(now.fit,tried.fit); if(!all&&!again){ tries++; tried=now; }
+    R=r; if(first===null) first=r.score; else if(first===-1) first=r.score-1; const cr=`${r.score} of ${r.of} ${r.of===1?"credit":"credits"}.`, no=r.rows.find(x=>!x.ok); say(no?`${cr} ${no.say}`:`${cr} ${table||!has("fit")?"Every part of your graph is correct."+(q.free&&!s.fit?" You can add a line or curve of best fit.":""):""}`,no?"bad":"good"); result(); draw(); if(q.onCheck) q.onCheck({score:r.score,of:r.of,first,rows:r.rows,again}); });
   function result(){ const r=R, e=$("res"), all=r.score===r.of, fit=r.rows.find(x=>x.k==="fit"), show=fit&&fit.ok&&ready(), straight=(r.fit||q.fit||"line")==="line", w=straight?"line":"curve"; let h="", list=`<div class="gb-score"><b>${r.score} of ${r.of}</b><span role="img" aria-label="${r.score} of ${r.of} credits">${r.rows.map((_,i)=>`<i${i<r.score?' class="on"':""}></i>`).join("")}</span></div>`+r.rows.map(x=>`<div class="gb-row">${x.ok?ICON.yes:ICON.no}<b>${x.name}</b>${!x.ok||/Try to|easier to|even though|Add the unit/.test(x.say)?`<p>${x.say}</p>`:""}</div>`).join("");
     if(show){ h+=`<div class="gb-key">${fit?`<span><i style="color:${MINE}"></i>Your ${s.fit&&s.fit.p.length>1?s.fit.t:"best fit"}</span><span><i style="color:${TRUE}"></i>Regression ${w}</span>`:""}</div>`;
       if(fit&&straight&&s.fit&&s.fit.t==="line"&&s.fit.p.length>1){ const [a,b]=s.fit.p, m=(b[1]-a[1])/(b[0]-a[0]), n=q.per?q.per.n:1, un2=q.per?`${q.y.unit} for every ${q.per.say}`:q.y.unit&&q.x.unit?`${q.y.unit}/${q.x.unit}`:q.x.unit?`per ${q.x.unit}`:q.y.unit; h+=`<table class="gb-cmp"><tr><th></th><th>Slope</th></tr><tr><th>Your line</th><td>${sig(m*n,3)} ${un2}</td></tr><tr><th>Regression line</th><td>${sig(r.best.m*n,3)} ${un2}</td></tr></table>`; }
       }
     if(all&&q.done) h+=`<p class="gb-done">${q.done}</p>`;
-    /* after three tries, the correct graph appears below. The student's own graph stays */
-    if(!all&&!q.free&&tries>=3&&$("model").hidden){ const m=$("model"), F=FITS[q.fit||"line"](q.data).f, v=q.data.map(z=>z[0]), a=Math.min(...v), b=Math.max(...v), d=document.createElement("div"); m.innerHTML="<b>One correct graph</b>"; m.append(d); m.hidden=false; d.inert=true;
-      G.build(d,Object.assign({},q,{model:true,bare:true,story:"",source:"",task:0,labels:"",check:false,onChange:null,given:["axes","scale","points","fit"],scale:q.scale||{x:autoScale(v),y:autoScale(q.data.map(z=>z[1]))}})).set({ax:{x:"x",y:"y"},pts:q.data,sc:q.scale||{x:autoScale(v),y:autoScale(q.data.map(z=>z[1]))},fit:straight?{t:"line",p:[[a,F(a)],[b,F(b)]]}:{t:"curve",p:sample(F,a,b,24)}}); }
+    if(!all) answer();
     e.innerHTML=list; e.hidden=false; e.classList.remove("old"); $("more").innerHTML=h; $("more").hidden=!h; }
-  new ResizeObserver(()=>{ if(!hold&&g&&g.W===paper.clientWidth) return; shut(); draw(); }).observe(paper); fill(); draw();
+  /* after three tries, the correct graph appears below, also after a reload. The student's own graph stays */
+  function answer(){ if(q.model||q.free||tries<3||!$("model").hidden) return; const m=$("model"), F=FITS[q.fit||"line"](q.data).f, v=q.data.map(z=>z[0]), a=Math.min(...v), b=Math.max(...v), d=document.createElement("div"); m.innerHTML="<b>One correct graph</b>"; m.append(d); m.hidden=false; d.inert=true;
+      G.build(d,Object.assign({},q,{model:true,bare:true,story:"",source:"",task:0,labels:"",check:false,tries:0,onChange:null,given:["axes","scale","points","fit"],scale:q.scale||{x:autoScale(v),y:autoScale(q.data.map(z=>z[1]))}})).set({ax:{x:"x",y:"y"},pts:q.data,sc:q.scale||{x:autoScale(v),y:autoScale(q.data.map(z=>z[1]))},fit:(q.fit||"line")==="line"?{t:"line",p:[[a,F(a)],[b,F(b)]]}:{t:"curve",p:sample(F,a,b,24)}}); }
+  new ResizeObserver(()=>{ if(!hold&&g&&g.W===paper.clientWidth) return; shut(); draw(); }).observe(paper); fill(); draw(); answer();
   return { get state(){ return s; }, value, set:v=>{ past=[]; changed(); load(v); }, grade:show=>{ const r=G.grade(q,value()); if(show){ R=r; draw(); } return r; }, at:(x,y)=>{ const r=svg.getBoundingClientRect(), z=px([x,y]); return [r.left+z[0]*r.width/g.W,r.top+z[1]*r.height/g.H]; }, get result(){ return R; } }; };
 
 /* the parts that curve-builder.js shares */
 G.KIT={ICON,style,saver,esc,clamp,hyp,f1,fmt,seg,spline,sample,toPath,INK,MINE,TRUE,ACT,GOOD,BAD};
 
-/* a set of graphs with numbered buttons. Each one keeps its drawing, and the browser remembers them. o.key names the saved copy */
-G.quiz=function(host,Qs,o={}){ const free=o.free?Qs.length:-1, id=i=>i===free?"free":i; if(o.free) Qs=Qs.concat({free:true,story:"Graph your own data."}); const key=o.key||"graph-builder"; let mem={}; try{ mem=JSON.parse(localStorage.getItem(key))||{}; }catch(e){} mem.d=mem.d||{}; mem.ok=mem.ok||{}; mem.t=mem.t||{}; const keep=()=>{ try{ localStorage.setItem(key,JSON.stringify(mem)); }catch(e){} };
+/* a set of graphs with numbered buttons. A number turns green when its graph is right, and stays green. Each one keeps its drawing, and the browser remembers them. o.key names the saved copy */
+G.quiz=function(host,Qs,o={}){ const free=o.free?Qs.length:-1, id=i=>i===free?"free":i; if(o.free) Qs=Qs.concat({free:true,story:"Graph your own data."}); const key=o.key||"graph-builder"; let mem={d:{},ok:{},t:{}}, lost=false, quiet=false;
+  /* the browser's copy is read again before every save, and only one graph changes in it, so two open tabs do not erase each other */
+  const read=()=>{ let m=null; if(!lost) try{ m=JSON.parse(localStorage.getItem(key)); }catch(e){} m=m||mem; ["d","ok","t"].forEach(n=>m[n]=m[n]||{}); return m; }; mem=read();
+  const keep=k=>{ const m=read(), at=mem.at; if(k!==undefined){ if(mem.d[k]) m.d[k]=mem.d[k]; if(mem.ok[k]) m.ok[k]=1; m.t[k]=Math.max(m.t[k]||0,mem.t[k]||0); } m.at=at; mem=m; try{ localStorage.setItem(key,JSON.stringify(mem)); }catch(e){ lost=true; } };
   host.innerHTML=`<div class="lab-b gb"><nav class="gb-nav" aria-label="Graphs">${Qs.map((_,i)=>i===free?`<button type="button" data-tok class="free" data-i="${i}" aria-label="Free draw">Free<span> draw</span></button>`:`<button type="button" data-tok data-i="${i}" aria-label="Graph ${i+1}">${i+1}</button>`).join("")}</nav>${Qs.map(()=>`<div data-pane hidden></div>`).join("")}</div>`;
   const P=[...host.querySelectorAll("[data-pane]")], B=[...host.querySelectorAll(".gb-nav button")], pads=[]; let cur=mem.at==="free"&&o.free?free:Qs[mem.at]?mem.at:0;
-  const nav=()=>B.forEach((b,i)=>{ b.setAttribute("aria-current",String(i===cur)); b.classList.toggle("done",!!mem.ok[i]); });
+  const nav=()=>B.forEach((b,i)=>{ b.setAttribute("aria-current",String(i===cur)); b.classList.toggle("done",!!mem.ok[i]); if(i!==free) b.setAttribute("aria-label",`Graph ${i+1}${mem.ok[i]?", correct":""}`); });
   /* the saved copy keeps Free draw under its own name, so adding a question does not move it */
-  const go=i=>{ const k=id(i); cur=i; mem.at=k; P.forEach((p,n)=>p.hidden=n!==i); nav(); keep(); if(!pads[i]){ const q=Qs[i]; pads[i]=G.build(P[i],Object.assign({},q,{bare:true,tries:mem.t[k]||0,onChange:v=>{ mem.d[k]=v; if(mem.ok[k]){ delete mem.ok[k]; nav(); } keep(); if(q.onChange) q.onChange(v); },onCheck:r=>{ if(i!==free){ if(r.score===r.of) mem.ok[k]=1; else if(!r.again){ delete mem.ok[k]; mem.t[k]=(mem.t[k]||0)+1; } } nav(); keep(); if(q.onCheck) q.onCheck(r); }})); if(mem.d[k]){ const v=mem.d[k], was=mem.ok[k]; pads[i].set(v); if(was){ mem.ok[k]=was; nav(); keep(); } } } };
+  const go=i=>{ const k=id(i); cur=i; mem.at=k; P.forEach((p,n)=>p.hidden=n!==i); nav(); keep(); if(!pads[i]){ const q=Qs[i]; pads[i]=G.build(P[i],Object.assign({},q,{bare:true,tries:mem.t[k]||0,onChange:v=>{ if(quiet) return; mem.d[k]=v; keep(k); if(q.onChange) q.onChange(v); },onCheck:r=>{ if(i!==free){ if(r.score===r.of) mem.ok[k]=1; else if(!r.again) mem.t[k]=(mem.t[k]||0)+1; } keep(k); nav(); if(q.onCheck) q.onCheck(r); }})); if(mem.d[k]) pads[i].set(mem.d[k]); } };
+  /* work done in another tab shows up here too */
+  addEventListener("storage",e=>{ if(e.key!==key||!e.newValue) return; const old=mem, same=(a,b)=>JSON.stringify(Object.assign({},a,{min:0}))===JSON.stringify(Object.assign({},b,{min:0})); mem=read(); mem.at=old.at; nav(); quiet=true; pads.forEach((p,i)=>{ const v=mem.d[id(i)]; if(v&&!same(v,old.d[id(i)])) p.set(v); }); quiet=false; });
   B.forEach((b,i)=>b.addEventListener("click",()=>go(i))); go(cur); return {pads,go}; };
 })();
