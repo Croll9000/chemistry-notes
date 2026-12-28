@@ -404,17 +404,17 @@ A.$("#calc-art").innerHTML=`<div style="display:flex;gap:10px;align-items:flex-e
 /* ---------- density explorer ---------- */
 (function(){
   const m=A.$("#dx-m"), v=A.$("#dx-v");
-  function draw(){ const M=+m.value, V=+v.value, D=M/V; A.$("#dx-ml").textContent=M+" g"; A.$("#dx-vl").textContent=V+" cm³";
+  function draw(){ const M=+m.value, V=+v.value, D=M/V; const Mt=M.toFixed(1), Vt=V.toFixed(1); A.$("#dx-ml").textContent=Mt+" g"; A.$("#dx-vl").textContent=Vt+" cm³";
     const side=60+V/60*130, n=Math.round(M/2.5), rnd=U.rng(3); const W=440,H=280, bx=30, by=H-24-side, dp=side*.22;
     const pts=[]; for(let t=0;pts.length<n&&t<8000;t++){ const x=bx+9+rnd()*(side-18), y=by+9+rnd()*(side-18); if(pts.every(p=>Math.hypot(p[0]-x,p[1]-y)>13)) pts.push([x,y]); }
-    let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px" role="img" aria-label="A block with mass ${M} g and volume ${V} cubic centimeters">`;
+    let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px" role="img" aria-label="A block with mass ${Mt} g and volume ${Vt} cubic centimeters">`;
     s+=`<path d="M${bx} ${by}l${dp} ${-dp}h${side}l${-dp} ${dp}z" fill="#cfe1f3" stroke="#1b2328" stroke-width="2.5" stroke-linejoin="round"/><path d="M${bx+side} ${by}l${dp} ${-dp}v${side}l${-dp} ${dp}z" fill="#a9c8e8" stroke="#1b2328" stroke-width="2.5" stroke-linejoin="round"/><rect x="${bx}" y="${by}" width="${side}" height="${side}" fill="#eef6fd" stroke="#1b2328" stroke-width="2.5" stroke-linejoin="round"/>`; pts.forEach(p=>s+=`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="#2E75D6" stroke="#000" stroke-width="1"/>`);
-    s+=`${T(bx+side/2,H-6,`${M} g in ${V} cm³`,{fs:14})}`;
+    s+=`${T(bx+side/2,H-6,`${Mt} g in ${Vt} cm³`,{fs:14})}`;
     const wx=300, wy=60, ww=120, wh=190, lvl=wy+60, bs=Math.max(26,side*0.3), sink=D>1; const by2= sink? wy+wh-bs-1.5 : (D>0.98? lvl-bs*0.1 : lvl-bs*(1-D));
     /* library beaker. The part of the block that is under the water is drawn behind a light wash of water */
     s+=`${A.OLDK.beaker(wx,wy,ww,wh,{level:(wy+wh-lvl)/wh})}<rect x="${wx+ww/2-bs/2}" y="${by2}" width="${bs}" height="${bs}" rx="2" fill="#2E75D6" stroke="#1b2328" stroke-width="2"/>${by2+bs>lvl?`<rect x="${wx+ww/2-bs/2}" y="${Math.max(lvl,by2)}" width="${bs}" height="${by2+bs-Math.max(lvl,by2)}" fill="#cfe6f5" opacity=".35"/>`:""}${T(wx+ww/2,wy-14,"in water (1.00 g/mL)",{fs:14})}${T(wx+ww/2,wy+wh+20,sink?"sinks":"floats",{fs:16,c:sink?"#c40000":"#005ea3"})}`;
     A.$("#dx-art").innerHTML=s+`</svg>`;
-    A.$("#dx-read").innerHTML=`<div class="dx-row"><span>Mass</span><b>${M} g</b></div><div class="dx-row"><span>Volume</span><b>${V} cm³</b></div><div class="dx-row dx-d"><span>Density</span><b>${M} g ÷ ${V} cm³ = ${D.toFixed(2)} g/cm³</b></div><div class="dx-res ${D<1?"fl":"sk"}">${Math.abs(D-1)<0.03?"About the same density as water (1.00 g/mL): it barely floats.":D<1?"Less dense than water (1.00 g/mL): it <b>floats</b>.":"More dense than water (1.00 g/mL): it <b>sinks</b>."}</div>`; }
+    A.$("#dx-read").innerHTML=`<div class="dx-row"><span>Mass</span><b>${Mt} g</b></div><div class="dx-row"><span>Volume</span><b>${Vt} cm³</b></div><div class="dx-row dx-d"><span>Density</span><b>${Mt} g ÷ ${Vt} cm³ = ${D.toFixed(2)} g/cm³</b></div><div class="dx-res ${D<1?"fl":"sk"}">${Math.abs(D-1)<0.03?"About the same density as water (1.00 g/mL): it barely floats.":D<1?"Less dense than water (1.00 g/mL): it <b>floats</b>.":"More dense than water (1.00 g/mL): it <b>sinks</b>."}</div>`; }
   m.addEventListener("input",draw); v.addEventListener("input",draw); draw();
 })();
 
