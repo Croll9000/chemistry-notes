@@ -35100,7 +35100,7 @@ const A=window.AS; if(!A) return;
 const boxes=[]; let due=false;
 /* only the lab that fills the middle of the screen shows its box */
 const SIDE=1000, need=vw=>vw<1150?184:214; /* width of the side box plus the gap */
-function fit(lab){ const vw=document.documentElement.clientWidth, side=vw>=SIDE, p=lab.parentElement.getBoundingClientRect(), short=side?Math.max(0,need(vw)+10-p.left):0, L=side?Math.round(short)+"px":"", R=side?-Math.round(Math.min(short,Math.max(0,vw-p.right-12)))+"px":""; lab.classList.toggle("task-side",side); if(lab.style.marginLeft!==L) lab.style.marginLeft=L; if(lab.style.marginRight!==R) lab.style.marginRight=R; }
+function fit(lab){ const vw=document.documentElement.clientWidth, side=vw>=SIDE, p=lab.parentElement.getBoundingClientRect(), short=side?Math.max(0,need(vw)+10-p.left):0, L=side?Math.round(short)+"px":"", R=side&&vw<1400?-Math.round(Math.min(short,Math.max(0,vw-p.right-12)))+"px":""; lab.classList.toggle("task-side",side); if(lab.style.marginLeft!==L) lab.style.marginLeft=L; if(lab.style.marginRight!==R) lab.style.marginRight=R; }
 function pick(){ due=false; const on=boxes.filter(b=>b.isConnected&&b.offsetParent), labOf=b=>b.closest(".lab")||b.parentNode; on.forEach(b=>{ const l=b.closest(".lab"); if(l) fit(l); }); const m=innerHeight*.45; let best=null, d=1e9; on.forEach(b=>{ const r=labOf(b).getBoundingClientRect(), x=r.top>m?r.top-m:r.bottom<m?m-r.bottom:0; if(x<d){ d=x; best=b; } }); on.forEach(b=>b.classList.toggle("task-off",b!==best)); }
 const later=()=>{ if(!due){ due=true; requestAnimationFrame(pick); } };
 addEventListener("scroll",later,{passive:true}); addEventListener("resize",later);
@@ -35116,6 +35116,51 @@ A.TASK.review=function(pr,slot,o){ const g=k=>pr.querySelector(`[data-p="${k}"]`
   const again=o&&rv&&!rv.hidden; if(rv) rv.hidden=true; const m=g("m"); if(m) m.textContent="";
   slot.innerHTML=`<div class="te-part"><b>Check your prediction</b>${h}${again?`<label><span>${o.q}</span><textarea rows="3" data-y="t" maxlength="700"></textarea></label><div class="vac-pa"><button class="btn sm" type="button" data-y="go">Check</button></div><div class="vac-pm" data-y="m" aria-live="polite"></div>`:""}</div>`;
   if(again){ const x=k=>slot.querySelector(`[data-y="${k}"]`); x("go").addEventListener("click",()=>{ const v=x("t").value, e=v.trim()?o.check(v):"Type your revised prediction here."; x("m").className="vac-pm "+(e?"ask":"good"); x("m").textContent=e||"Your data support this."; }); } };
+})();
+
+/* AS.WIDE: on a window at least 1400 px wide, pictures in the notes stand at the right, beside the text (styles: "Wide pages" in site.css).
+   A picture moves only when it is narrow enough and there is enough text to stand beside it. It stays next to the paragraph it came after or goes up beside that paragraph.
+   The photo just before a note goes beside the first paragraphs of that note. On a narrower window everything returns to its place.
+   A block with data-wide="no" never moves. AS.WIDE.lay() works out the places again. */
+(function(){
+"use strict";
+const A=window.AS; if(!A) return;
+const MQ=matchMedia("(min-width:1400px)"), GAP=36, moved=[], W=A.WIDE={};
+const TXT=/^(P|UL|OL|H[1-6])$/, isText=e=>TXT.test(e.tagName)&&!e.querySelector("img,svg:not(.ic),table,canvas");
+const high=e=>{ const c=getComputedStyle(e); return e.getBoundingClientRect().height+parseFloat(c.marginBottom||0); };
+/* the width that the pictures in a block take up */
+const span=e=>{ let l=1e9, r=-1e9; e.querySelectorAll("img,svg,canvas,table,button,input,select").forEach(x=>{ if(x.parentNode.closest&&x.parentNode.closest("svg")) return; const b=x.getBoundingClientRect(); if(b.width<2) return; l=Math.min(l,b.left); r=Math.max(r,b.right); }); return r-l; };
+function reset(){ while(moved.length){ const [e,mark]=moved.pop(); mark.replaceWith(e); }
+  document.querySelectorAll(".wide-r,.wide-c").forEach(e=>{ e.classList.remove("wide-r","wide-s","wide-c"); e.style.removeProperty("--wide-w"); }); }
+const move=(e,before)=>{ const m=document.createComment("wide"); e.replaceWith(m); moved.push([e,m]); before.before(e); };
+/* no picture or word sticks out of its block */
+const inside=e=>{ const b=e.getBoundingClientRect(); return [...e.querySelectorAll('*')].every(x=>{ if(x.parentNode.closest('svg')) return true; const q=x.getBoundingClientRect(); return !q.width||q.left>=b.left-2&&q.right<=b.right+2; }); };
+const fits=(e,cap)=>{ if(e.dataset.wide==="no"||e.matches(".callout,.cause,.xbox,.formula,.refs")||e.querySelector("iframe,.xbox")) return null; const box=!!e.querySelector(".callout"), len=e.textContent.trim().length;
+  if(!box&&!e.matches(".two,.qn")){ const w=span(e); return w>=100&&w<=cap&&len<420?{w,h:e.getBoundingClientRect().height}:null; }
+  /* pictures with yellow boxes, and two columns: try them as one column at the right */
+  if(len>620) return null; e.classList.add("wide-r","wide-s"); e.style.setProperty("--wide-w",cap+"px"); let w=span(e), h=0; const ok=w>=100&&w<=cap+1&&inside(e); if(ok){ w=Math.min(cap,Math.max(w,box?340:0)); e.style.setProperty("--wide-w",w+"px"); h=e.getBoundingClientRect().height; } e.classList.remove("wide-r","wide-s"); e.style.removeProperty("--wide-w"); return ok&&h<560?{w,h,s:true}:null; };
+function prose(pr){ const PW=pr.clientWidth; if(PW<1100) return; const cap=Math.min(700,PW*.48), body=pr.parentElement, note=body.closest(".note");
+  const lone=e=>{ const f=e&&e.matches(".rw")&&e.children.length===1&&fits(e,cap); return f?{e,...f,out:true}:null; }, first=lone(note.previousElementSibling), last=lone(pr.nextElementSibling);
+  const kids=[...pr.children], items=[]; if(first) items.push(first); kids.forEach(e=>{ if(isText(e)) items.push({e,t:high(e)}); else { const f=fits(e,cap); items.push(f?{e,...f}:{e,stop:true}); } }); if(last) items.push(last);
+  /* walk down the note. from = the first paragraph that no picture stands beside yet */
+  let from=0;
+  items.forEach((it,i)=>{ if(it.stop){ it.e.classList.add("wide-c"); from=i+1; return; } if(!it.w) return;
+    const wide=Math.round(Math.max(it.w,Math.min(300,cap))), k=Math.max(1,1050/Math.max(1,PW-wide-GAP)), need=it.h*.5; let have=0, to=i;
+    for(let j=i+1;j<items.length&&have<it.h&&!items[j].stop&&!items[j].w;j++){ have+=items[j].t*k; to=j; }
+    let at=i; while(have<need&&at-1>=from&&items[at-1].t!=null){ at--; have+=items[at].t*k; }
+    /* never between a heading and its paragraph */
+    if(at===i&&at>from&&items[at-1].t!=null&&/^H/.test(items[at-1].e.tagName)&&to===i) return;
+    if(have<need){ it.e.classList.add("wide-c"); from=i+1; return; }
+    it.e.classList.add("wide-r"); if(it.s) it.e.classList.add("wide-s"); it.e.style.setProperty("--wide-w",wide+"px");
+    if(at<i) move(it.e,items[at].e); else if(it.out) move(it.e,items[i+1].e);
+    /* measured in place: a picture that hangs far below its text goes up one more paragraph, or back to its own row */
+    const end=items[to===i?i-1:to].e, hang=()=>it.e.getBoundingClientRect().bottom-end.getBoundingClientRect().bottom>Math.max(90,it.h*.4);
+    while(hang()&&at>from&&items[at-1].t!=null){ at--; const m=moved[moved.length-1]; if(m&&m[0]===it.e) items[at].e.before(it.e); else move(it.e,items[at].e); }
+    if(hang()||!inside(it.e)){ const m=moved[moved.length-1]; if(m&&m[0]===it.e){ m[1].replaceWith(it.e); moved.pop(); } it.e.classList.remove("wide-r","wide-s"); it.e.style.removeProperty("--wide-w"); it.e.classList.add("wide-c"); from=i+1; return; }
+    from=to+1; }); }
+W.lay=()=>{ reset(); if(!MQ.matches) return; document.querySelectorAll(".note>.body>.prose").forEach(p=>{ if(p.offsetParent) prose(p); }); };
+MQ.addEventListener("change",W.lay);
+const go=()=>{ setTimeout(W.lay,60); setTimeout(W.lay,1700); }; if(document.readyState==="complete") go(); else addEventListener("load",go);
 })();
 
 /* c9zy_wave.js: AS.WAVE, one way to draw light in every simulation (Dec 26, 2026), slow enough that high-frequency waves are easy to look at.
