@@ -31458,7 +31458,7 @@ S0.game=function(host,def){
     const body=stepEl(id).querySelector(".sv-body"), r=TYPES[s.type].check(s,S,body,level);
     if(r.prompt){ g.msg(r.prompt,"warn"); return; }
     if(!r.ok){ S.miss[id]=(S.miss[id]||0)+1; g.lose(); const n=S.miss[id];
-      let m=r.msg||"Not yet. Check this step again."; const set=s.setup&&s.setup(S); if(n>=2&&set) m+=`<br><span class="sv-setup">${set}</span>`;
+      let m=r.msg||"Not yet. Check this step again."; const set=s.setup&&s.setup(S); if(n>=3&&set) m+=`<br><span class="sv-setup">${set}</span>`;
       g.msg(`Step ${i+1}: ${m}`,"bad"); if(n>=3) offerShow(id); lockAfter(id); return; }
     S.done[id]=true; const nx=STEPS[i+1];
     if(!nx){ S.finished=true; const fin=def.finish? def.finish(S) : "✔ Solved."; if(S.helped){ g.msg(fin+" Try a new problem on your own to count it toward your streak.","good"); } else { g.win(); g.msg(fin,"good"); } return; }
@@ -31483,6 +31483,7 @@ S0.game=function(host,def){
       read(k,S,body){ if(S.level!=="hard"){ const pl=dd.placement(); const id=Object.keys(pl).find(i=>pl[i]===k); return id? (/^unk/.test(id)?"?":id) : null; }
         const n=(body.querySelector(`[data-sv="n-${k}"]`).value||"").trim(), u=(body.querySelector(`[data-sv="u-${k}"]`).value||"").trim(); if(n==="?") return "?"; if(!n) return null; return {v:num(n),u:S0.normU(u)}; },
       check(s,S,body){ const Pb=S.Pb; let bad=null; S.kT={};
+        if(A.$$("[data-s]",body).every(el=>TYPES.givens.read(el.dataset.s,S,body)==null)) return {prompt:S.level==="hard"?"Type the values from the problem into the table first.":"Drag the values from the problem into the table first."};
         A.$$("[data-s]",body).forEach(el=>{ const k=el.dataset.s, r=TYPES.givens.read(k,S,body), want=def.want? def.want(k,S) : Pb.unk===k? "?" : Pb.g[k]||null; let ok;
           if(want==="?") ok=r==="?"; else if(!want) ok=r==null; else if(S.level!=="hard") ok=r===k;
           else { const asK=want[1]==="°C"&&r&&r!=="?"&&r.u==="K"&&[want[0]+273,want[0]+273.15].some(w=>Math.abs(r.v-w)<=.2); if(asK) S.kT[k]=r.v;
@@ -31506,7 +31507,7 @@ S0.game=function(host,def){
       list(s,S){ return (S._cv=S._cv||{})[s.id]||(S._cv[s.id]=s.list(S)); },
       html(s,S){ S._cv&&delete S._cv[s.id]; const L=TYPES.convert.list(s,S); if(!L.length) return `<p class="g8-ok">✔ ${s.none?s.none(S):"No conversions are needed."}</p>`;
         return L.map((c,i)=>`<div class="g8-conv">${c.lab?`<span>${c.lab}:</span> `:""}<span class="mth">${c.eq}</span> <input class="inp" data-sv="cv${i}" inputmode="decimal" style="width:130px" aria-label="converted value"> <b>${c.to}</b></div>`).join(""); },
-      check(s,S,body){ const L=TYPES.convert.list(s,S); let ok=true; L.forEach((c,i)=>{ const inp=body.querySelector(`[data-sv="cv${i}"]`), v=num(inp.value), good=c.ans.some(a=>near(v,a,c.rel??.01,c.abs||0)); A.markBox(inp,good); if(good) S.conv[c.k]=[v,c.to]; else ok=false; });
+      check(s,S,body){ const L=TYPES.convert.list(s,S); let ok=true; if(L.some((c,i)=>!body.querySelector(`[data-sv="cv${i}"]`).value.trim())) return {prompt:L.length>1?"Type a number in every box first.":"Type a number in the box first."}; L.forEach((c,i)=>{ const inp=body.querySelector(`[data-sv="cv${i}"]`), v=num(inp.value), good=c.ans.some(a=>near(v,a,c.rel??.01,c.abs||0)); A.markBox(inp,good); if(good) S.conv[c.k]=[v,c.to]; else ok=false; });
         if(!ok) return {ok:false,msg:s.hint?s.hint(S):"Check the conversion."}; L.length||Object.keys(S.conv).forEach(k=>{}); return {ok:true,msg:s.good?s.good(S):null}; },
       fill(s,S,body){ TYPES.convert.list(s,S).forEach((c,i)=>{ body.querySelector(`[data-sv="cv${i}"]`).value=String(+c.ans[0].toPrecision(4)); }); } },
     solve:{
@@ -31518,7 +31519,7 @@ S0.game=function(host,def){
       wire(s,S,body,ctl){ if(!(S.level==="med"&&s.medDrag)) { S._ds=null; return; } const ks=[...new Set(S._slots)];
         const cards=A.shuffle? A.shuffle(ks.slice()) : ks.slice(); const pool=body.querySelector(".sv-pool"); S._dsOrder=cards;
         S._ds=A.TextDrag({root:g.root,pool,poolLabel:"Values:",targets:A.$$(".g8-ss",body).map(el=>({el,id:el.dataset.t})),extras:cards.map(k=>({id:k,html:s.cardOf?s.cardOf(S,k):S.qTxt(k)})),onChange:()=>{ ctl.reopen(); A.$$(".g8-ss",body).forEach(x=>x.classList.remove("bad","good")); }}); },
-      check(s,S,body,lv){ if(lv==="hard"){ let okS=true; const SB=A.$$("input[data-sv^='sb-']",body);
+      check(s,S,body,lv){ if(lv==="hard"){ let okS=true; const SB=A.$$("input[data-sv^='sb-']",body); if(SB.some(i=>!i.value.trim())) return {prompt:"Type a value in every box in the equation first."};
           if(s.subUnits&&A.ANY){ A.ANY.runs(SB).forEach(run=>{ if(run.length<2) return; const ks=run.map(i=>i.dataset.sv.slice(3)), uOf=i=>{ const u=body.querySelector(`[data-sv="su-${i.dataset.sv.slice(3)}"]`); return u?S0.normU(u.value):""; };
             const fits=(i,k)=>{ const w=S.qOf(k)[0], alt=s.subAlt?s.subAlt(S,k):[]; return [w].concat(alt).some(x=>near(num(i.value),x,.006,k[0]==="T"?.6:0))&&uOf(i)===S0.normU(S.qOf(k)[1]); };
             const used=new Set(), map=new Map(); run.forEach(i=>{ const own=i.dataset.sv.slice(3); const k=fits(i,own)&&!used.has(own)? own : ks.find(k=>!used.has(k)&&fits(i,k)); if(k){ used.add(k); map.set(i,k); } });
