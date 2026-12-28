@@ -265,7 +265,7 @@ const sh=(hex,k)=>{ const n=parseInt(hex.slice(1),16); let r=n>>16,g=n>>8&255,b=
     A.$("#sp-svg").innerHTML=s; }
   function run(tool,btn){ cancelAnimationFrame(raf); const t0=performance.now(); const ok=cur.best.includes(tool);
     const step=now=>{ const t=Math.min(1,(now-t0)/3000); scene(tool,t); if(t<1) raf=requestAnimationFrame(step); }; raf=requestAnimationFrame(step);
-    btn.classList.add(ok?"right":"wrong"); if(ok){ if(!solved){ solved=true; g.win(); } g.msg(`✔ ${TOOLS.find(x=>x[0]===tool)[1]}: ${cur.why[tool]}`,"good"); } else { g.lose(); g.msg(`${TOOLS.find(x=>x[0]===tool)[1]}: ${cur.why[tool]}`,"bad"); } }
+    btn.classList.add(ok?"right":"wrong"); if(ok){ if(!solved){ solved=true; g.win(); } g.msg(`✔ ${TOOLS.find(x=>x[0]===tool)[1]}: ${cur.why[tool]}`,"good"); } else { if(!solved) g.lose(); g.msg(`${TOOLS.find(x=>x[0]===tool)[1]}: ${cur.why[tool]}`,"bad"); } }
   function next(){ let m; do{ m=A.pick(MIX); }while(m===prev); prev=cur=m; solved=false; g.fresh(); g.msg(""); A.$("#sp-n").textContent="Mixture: "+m.n;
     A.$("#sp-t").innerHTML=TOOLS.map(([k,t])=>`<button type="button" data-k="${k}"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">${ICON[k]}</svg>${t}</button>`).join("");
     A.$$("#sp-t button").forEach(b=>b.addEventListener("click",()=>run(b.dataset.k,b)));
