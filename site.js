@@ -3641,7 +3641,7 @@ P.FamilyGame=function(host){
     const O=A.$("#fg-o"); O.innerHTML=""; delete O.dataset.done;
     FAMS.forEach(f=>{ const b=A.h("button",{type:"button"},A.FAMILY[f]); b.addEventListener("click",()=>{ if(O.dataset.done) return; const e=A.EL[Z];
       if(f===e.family){ b.classList.add("right"); O.dataset.done=1; g.win(); g.msg(`✔ ${e.name} (${e.sym}) is in the ${A.FAMILY[f].toLowerCase()}${e.group?`: group ${e.group}`:""}.`,"good"); g.later(next,2200); }
-      else { b.classList.add("wrong"); g.lose(); g.msg(`Look at the column (group) ${e.group?`it is in group ${e.group}`:"it is in the separate rows below the table"}.`,"bad"); } }); O.appendChild(b); }); }
+      else { b.classList.add("wrong"); g.lose(); g.msg(e.family==="lanthanide"||e.family==="actinide"?`Look at the row. ${e.name} belongs to the two separate rows below the table. Its atomic number is ${Z}.`:`Look at the column. ${e.name} is in group ${e.group}.`,"bad"); } }); O.appendChild(b); }); }
   next();
 };
 
