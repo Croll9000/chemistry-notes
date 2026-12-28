@@ -7622,7 +7622,8 @@ S.sup=e=>`10<sup>${e<0?"−"+(-e):e}</sup>`;
 S.sci=(v,sf=3)=>{ if(v===0) return "0"; let e=Math.floor(Math.log10(Math.abs(v))+1e-12); let m=v/Math.pow(10,e); m=+m.toPrecision(sf); if(Math.abs(m)>=10){ m/=10; e++; } return `${m.toFixed(Math.max(0,sf-1))} × ${S.sup(e)}`; };
 S.num=(v,sf=3)=>{ const a=Math.abs(v); if(a!==0&&(a>=1e5||a<1e-3)) return S.sci(v,sf); const r=+v.toPrecision(sf); const s=a>=1? r.toFixed(Math.max(0,sf-1-Math.floor(Math.log10(a)))) : r.toPrecision(sf); return s.replace(/\B(?=(\d{3})+(?!\d))/g,s.includes(".")?"":","); };
 S.plainNum=v=>{ const s=String(v); return s; };
-S.rnd=(lo,hi,sf=3)=>+(lo+Math.random()*(hi-lo)).toPrecision(sf);
+/* a value that would be written as a whole number ending in zero, such as 140, is drawn again: its significant figures are not clear */
+S.rnd=(lo,hi,sf=3)=>{ let v; for(let t=0;t<60;t++){ v=+(lo+Math.random()*(hi-lo)).toPrecision(sf); if(!(Math.abs(v)>=Math.pow(10,sf-1)&&v%10===0)) break; } return v; };
 S.rndLog=(lo,hi,sf=3)=>+(lo*Math.pow(hi/lo,Math.random())).toPrecision(sf);
 /* ---------- units (colored like Unit 0) ---------- */
 S.UCOL={mol:"#E00000",g:"#00B050",kg:"#2E75D6",mg:"#7030A0",L:"#F28C28",mL:"#7030A0",atoms:"#2E75D6",molecules:"#2E75D6","formula units":"#2E75D6",particles:"#2E75D6",foot:"#00B050",inches:"#E00000"};
