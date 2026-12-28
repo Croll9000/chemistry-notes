@@ -4117,7 +4117,7 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 .ptx-side .kv{column-gap:8px;font-size:15px}.ptx-side .spdf{font-size:14px;overflow-wrap:anywhere}.peb-tile{padding-left:1px;padding-right:1px;letter-spacing:-.3px}
 .kq-in{font-size:16px;gap:4px}.kq-box{gap:3px;max-width:100%}.kq-box .inp{min-width:0;flex:1 1 90px}.kq-x10{padding-left:4px;padding-right:4px}
 .ch-pal .ch-how{min-width:0}.ch-drop.ch-end{min-width:140px}.gb-drop{font-size:13px!important}.rr-grid{grid-template-columns:minmax(0,1fr)!important}
-.tapd{font-size:30px;gap:2px;flex-wrap:wrap}.g-msg .cfm{font-size:clamp(13px,calc((100vw - 168px)/var(--n)),1em)}.g-msg .cfm-w{font-size:1em}.xc-out{font-size:26px}.su-ty input{max-width:100%!important;min-width:0;box-sizing:border-box}
+.tapd{font-size:30px;gap:2px;flex-wrap:wrap}.g-msg .cfm{font-size:clamp(13px,calc((100vw - 168px)/var(--n)),1em)}.g-msg .cfm-w{font-size:1em}.g-msg.g-msg:has(.cfm){padding-left:43px;padding-right:2px}.xc-out{font-size:26px}.su-ty input{max-width:100%!important;min-width:0;box-sizing:border-box}
 .xbox.xs{flex-direction:column}.xc-out{font-size:22px}.xc-slot{min-width:28px!important}#ml-host small+b{font-size:15px}
 .sci-in{max-width:100%}.sci-in input.sci-one{min-width:0;max-width:100%;box-sizing:border-box}
 .rx-row>div{min-width:0!important;max-width:100%}.rx-row .btn{max-width:100%;white-space:normal}.rx-eq{font-size:14px!important}
