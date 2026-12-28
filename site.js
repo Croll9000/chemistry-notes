@@ -10453,7 +10453,7 @@ T.figBomb=()=>{ let s=`<defs><linearGradient id="bm-st" x1="0" x2="1"><stop offs
 
 /* the heating curve with color-coded segments (for the notes) */
 /* the sketch of a heating or cooling curve (curve.js) */
-T.figCurve=cool=>A.CURVE.html({cool:!!cool});
+T.figCurve=cool=>A.CURVE.html({cool:!!cool,H:300});
 
 /* where added heat goes: kinetic energy (temperature rises) or potential energy (phase change) */
 T.figKEPE=(cool)=>{ const U=A.U1, L1=cool?15:5, L2=cool?5:15, BW=104, BH=96;
