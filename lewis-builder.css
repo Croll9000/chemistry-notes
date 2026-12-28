@@ -14,6 +14,7 @@
 .ldb-nav button:hover{border-color:var(--teal)}
 .ldb-nav button.done{background:#e3f6ea;border-color:#00843c;color:#00843c}
 .ldb-nav button[aria-current=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.ldb-nav button.done[aria-current=true]{background:#00843c;border-color:#00843c;color:#fff}
 .ldb-nav .free{margin-left:auto;padding:0 16px}
 .ldb-q{display:flex;gap:16px;align-items:center;justify-content:space-between}
 .ldb-q p{margin:0;font-size:20px;line-height:1.35;font-weight:600;color:var(--ink);max-width:44em;text-wrap:pretty}

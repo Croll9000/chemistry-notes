@@ -50,4 +50,6 @@
   .orb-fg{grid-template-columns:repeat(3,minmax(0,1fr))}
   .orb-fg .ldb-tile{font-size:16px;letter-spacing:0;height:38px}
 }
+.orb .ldb-nav .more{padding:0 16px;margin-left:6px}
+@media (max-width:600px){ .orb .ldb-nav{flex-wrap:wrap} .orb .ldb-nav button{flex:0 0 36px} .orb .ldb-nav .free,.orb .ldb-nav .more{flex:0 0 auto;padding:0 14px} .orb .ldb-nav+.ldb-q{flex-wrap:nowrap} }
 .orb .ldb-ring .wd{width:50px;height:34px;border-radius:17px}
