@@ -54,7 +54,7 @@ V.plot=o=>{ const M=model(o), {S,xs,ht}=M, tags=o.tags?[...o.tags]:null, plain=o
     if(a>=end) continue; const e=Math.min(b,end);
     if(!cut){ lines.push({pts:[[a,ht[i]],[e,Y(e)]],c,c2,w,...label}); continue; }
     lines.push({pts:[[a,ht[i]],[e,Y(e)]],c,c2,w,o:.3,...label}); const p=Math.max(a,cut[0]), q=Math.min(e,cut[1]); if(q>p) lines.push({pts:[[p,Y(p)],[q,Y(q)]],c,c2:c2&&q-p>(b-a)*.98?c2:null,w}); }
-  const pts=[]; if(o.at!=null){ const r=yAt(M,o.at); pts.push({pts:[[o.at,r.T]],c:"#FFC400",r:8}); } if(cut&&o.at==null) pts.push({pts:cut.map(x=>[x,yAt(M,x).T]),c:"#FFC400",r:6,names:o.ends||["start","end"]});
+  const pts=[]; if(o.at!=null){ const r=yAt(M,o.at); pts.push({pts:[[o.at,r.T]],c:"#FFC000",r:8}); } if(cut&&o.at==null) pts.push({pts:cut.map(x=>[x,yAt(M,x).T]),c:"#FFC000",r:6,names:o.ends||["start","end"]});
   const T=o.temps||"names", added=o.cool?"Heat removed":"Heat added", yn=T==="none"||S?[]:T==="values"?[[HT[1],o.mp??"0 °C"],[HT[3],o.bp??"100 °C"]]:[[HT[1],o.cool?"Freezing\npoint":"Melting\npoint"],[HT[3],"Boiling\npoint"]];
   const step=S?P.nice(end,6):0;
   return {W,H:o.H||(S?400:notes.length?400:360),aria:o.aria||`${o.cool?"Cooling":"Heating"} curve. The temperature ${o.cool?"falls":"rises"} on three sloped parts and stays the same on two flat parts${tags?`, with parts ${tags.filter(Boolean).join(", ")}`:o.cool?", condensation and then freezing":", melting and then vaporization"}.`,

@@ -6,6 +6,7 @@
 
    Options
      kind      "pH", "pOH", "both" (one scale with pH above it and pOH under it, and link: a pH that is marked on both) or "line" (a number line)
+               "thermo" (thermometers side by side), "phase" (a thermometer beside solid, liquid and gas) or "qk" (Q and K in a valley). See their own lists below
      W         largest width in px (760)          aria   what the picture shows, in a sentence (needed)
      min, max, step, title                        the numbers of a number line. ticks:false = no numbers
      stops     [[value, 0 to 1], ...]             places on a number line that is not to scale
@@ -24,6 +25,13 @@
      drag      {v, step, on:v=>, name, label:v=>} a handle that students move with a finger, a mouse or the arrow keys.
                Two of them in a list mark a range, and the range is shaded
      place     {max, step, on:values=>, c}        students tap the line to add dots (dots:[{v}]) and tap a dot to remove it */
+/* AS.SCALE.mount(element, {kind:"thermo", ...})   temperatures on the thermometer of the asset library (it needs site.js)
+     min, max, step, unit ("°C")      one scale at the left, with a line across all of the thermometers
+     items     [{v, name, note, parts:["Na","Cl"]}]   one thermometer for each. parts = the particles from one formula unit, drawn in element colors ("" = a molecule)
+     from      a value with a dashed line, such as the freezing point of water. Each thermometer gets an arrow from it, with ΔT
+   {kind:"phase", ...}     min, max, step, mp, bp, v, name, drag:{step, on:v=>}   the phases beside one thermometer, to scale, with their particles
+   {kind:"qk", ...}        Q, K, drag:{on:Q=>}, words:["reactants","products"]   the mixture is a ball in a valley, and K is the lowest point. The ball rolls toward K,
+                           to the right when Q < K and to the left when Q > K, the same way as the reaction. set({Q}) moves it */
 (function(){
 "use strict";
 const A=window.AS=window.AS||{}, U=A.PLOT._, {text,wide,tall,f1,clamp,num,range,C}=U;
@@ -50,7 +58,50 @@ function settle(it,W,maxRows,gap=5){ const key=W+"|"+gap+"|"+maxRows+"|"+it.map(
 /* names side by side: pushed apart until they don't touch */
 const spread=(L,W)=>{ const q=[...L].sort((a,b)=>a.x-b.x); q.forEach(k=>k.c=clamp(k.x,k.w/2+2,W-k.w/2-2)); for(let n=0;n<60;n++){ let mv=0; for(let i=1;i<q.length;i++){ const g=(q[i].w+q[i-1].w)/2+10-(q[i].c-q[i-1].c); if(g>.2){ q[i-1].c-=g/2; q[i].c+=g/2; mv=1; } } q.forEach(k=>k.c=clamp(k.c,k.w/2+2,W-k.w/2-2)); if(!mv) break; } return L; };
 
-function draw(o,W){ const kind=o.kind||"line", ph=kind!=="line", lo=ph?0:o.stops?o.stops[0][0]:o.min, hi=ph?14:o.stops?o.stops[o.stops.length-1][0]:o.max, st=ph?1:o.step||1, id="sc"+(++uid), s=[], top=[], defs=[];
+/* ---------- thermometers ---------- */
+const tube=q=>{ const it=A.LABEQ.thermometer({level:"read",compact:true,labelEvery:1e6,...q}); return {...it,g:it.g.replace(/<text[^>]*>[^<]*<\/text>/g,"")}; };
+const down=(x,a,b,c)=>{ const d=b>a?1:-1; return `<path d="M${f1(x)} ${f1(a)}V${f1(b-d*8)}" stroke="${c}" stroke-width="2.5"/><path d="M${f1(x)} ${f1(b)}l-5.5 ${-9*d}h11z" fill="${c}"/>`; };
+const frame=(o,W,H,s,live)=>`<svg viewBox="0 0 ${f1(W)} ${f1(H)}" width="${f1(W)}" height="${f1(H)}" style="display:block;max-width:100%;height:auto;margin:0 auto;background:#fff" role="${live?"group":"img"}" aria-label="${U.attr(o.aria||"Scale")}">${s}</svg>`;
+const mn=v=>String(+(+v).toFixed(2)).replace(/^-/,"−"), deg=(v,u="°C")=>mn(v)+" "+u;
+const EC={Na:"#82C5FF",Cl:"#FF8BBB",Ca:"#00647D",Mg:"#86D9EE",K:"#004D9A"};
+function thermos(o,W){ const I=o.items, u=o.unit||"°C", st=o.step||1, h=o.h||300, axis=Math.max(...range(o.min,o.max,st).map(v=>wide("num",num(v,st))))+14, cw=(W-axis-4)/I.length, T=I.map(q=>tube({min:o.min,max:o.max,major:st,minor:o.minor||st,mid:st,value:q.v,h})), y0=2, Y=T[0].yAt, s=[], top=[], tight=cw<120;
+  range(o.min,o.max,st).forEach(v=>{ s.push(`<path d="M${f1(axis-6)} ${f1(y0+Y(v))}H${f1(W-2)}" stroke="${C.grid}" stroke-width="1.25"/>`); top.push(text("num",axis-10,y0+Y(v),num(v,st),{a:"end",c:C.gray})); });
+  if(o.from!=null) s.push(`<path d="M${f1(axis-6)} ${f1(y0+Y(o.from))}H${f1(W-2)}" stroke="${C.edge}" stroke-width="1.75" stroke-dasharray="6 4"/>`);
+  I.forEach((q,i)=>{ const x=axis+cw*i, cx=x+(tight?17:cw*.27), ly=y0+Y(q.v), moved=o.from!=null&&Math.abs(q.v-o.from)>1e-9; s.push(`<g transform="translate(${f1(cx-T[i].col)} ${y0})">${T[i].g}</g>`);
+    const tx=cx+(tight?11:17), val=deg(q.v,u), lab=`<i>ΔT</i> = ${deg(Math.abs(q.v-o.from),u)}`, put=(y,k,t,c)=>top.push(`<rect x="${f1(tx-1)}" y="${f1(y-10)}" width="${f1(wide(k,t)+4)}" height="20" fill="#fff"/>`+text(k,tx+1,y,t,{a:"start",c}));
+    if(moved){ s.push(down(tx+7,y0+Y(o.from),ly,"#005EA3")); const room=Math.abs(ly-y0-Y(o.from)); if(!tight) top.push(`<rect x="${f1(tx+17)}" y="${f1((ly+y0+Y(o.from))/2-10)}" width="${f1(wide("name",lab)+4)}" height="20" fill="#fff"/>`+text("name",tx+19,(ly+y0+Y(o.from))/2,lab,{a:"start",c:"#005EA3"})); put(ly+13,"name",tight?mn(q.v)+"°":val); } else put(ly-13,"name",tight?mn(q.v)+"°":val);
+    const mx=tight?x+cw/2:cx+34, ny=y0+h+14, nm=U.fold("name",q.name,cw-4); top.push(text("name",mx,ny+tall("name",nm)/2-9,nm)); let yy=ny+tall("name",nm)-2; if(q.parts){ const r=8, n=q.parts.length, g=20; q.parts.forEach((e,j)=>{ const px=mx+(j-(n-1)/2)*g; s.push(`<circle cx="${f1(px)}" cy="${f1(yy+8)}" r="${r}" fill="${EC[e]||"#fff"}" ${EDGE}/>`); }); yy+=24; } if(q.note) top.push(text("note",mx,yy+6,q.note)); });
+  const lines=Math.max(...I.map(q=>tall("name",U.fold("name",q.name,cw-4)))); if(tight) top.push(text("note",W/2,y0+h+14+lines+(I.some(q=>q.parts)?24:0)+(I.some(q=>q.note)?22:8),`Temperatures are in ${u}`)); return {html:frame(o,W,y0+h+14+lines+(I.some(q=>q.parts)?24:0)+(I.some(q=>q.note)?16:4)+(tight?20:0),s.join("")+top.join("")),W,H:0,lo:o.min,hi:o.max}; }
+
+const PHASES=[["solid","#cdeeda"],["liquid","#cfe3f7"],["gas","#fbd3d3"]];
+function phase(o,W){ const st=o.step||20, h=o.h||340, T=tube({min:o.min,max:o.max,major:st,minor:st/2,mid:st,value:o.v,h}), y0=2, Y=v=>y0+T.yAt(v), at=o.v<o.mp?0:o.v<o.bp?1:2, s=[], top=[], small=W<480, bw=Math.min(small?150:230,W-190), tot=small?W:Math.min(W,560), x0=(W-tot)/2, axis=x0+wide("num",num(o.min,1))+12, cx=axis+24, bx=cx+(small?44:58), wB=Math.min(small?W-bx-4:300,W-bx-4), Z=[[o.min,o.mp],[o.mp,o.bp],[o.bp,o.max]];
+  range(Math.ceil(o.min/st)*st,o.max,st).forEach(v=>top.push(text("num",axis-4,Y(v),num(v,st),{a:"end",c:C.gray})));
+  Z.forEach(([a,b],i)=>{ const ya=Y(b), yb=Y(a), on=i===at, H=yb-ya; s.push(`<rect x="${f1(bx)}" y="${f1(ya)}" width="${f1(wB)}" height="${f1(H)}" fill="${on?PHASES[i][1]:"#fff"}" ${EDGE}/>`); if(H<34) return; const px=bx+wB-(small?66:96), pw=small?56:80, ph=Math.min(H-12,small?46:58), py=(ya+yb)/2-ph/2; top.push(text("name",bx+14,(ya+yb)/2,PHASES[i][0],{a:"start",c:on?C.ink:C.gray}));
+    const r=small?4.2:5.5, P=[]; if(i===0) for(let k=0;k<4;k++) for(let j=0;j<2+(ph>40?1:0);j++) P.push([px+pw/2+(k-1.5)*r*2.15,py+ph-r-1-j*r*2.1]); if(i===1) [[-3,0],[-1.8,.35],[-.7,0],[.5,.2],[1.7,0],[2.9,.3],[-2.3,1.1],[-.1,1.1],[1.1,1.15],[2.3,1.2]].forEach(([a,b])=>P.push([px+pw/2+a*r*1.95,py+ph-r-1-b*r*1.8])); if(i===2) [[.12,.2],[.55,.05],[.9,.4],[.35,.62],[.72,.85],[.06,.9]].forEach(([a,b])=>P.push([px+a*pw,py+r+b*(ph-2*r)])); s.push(`<g opacity="${on?1:.35}">${P.map(([a,b])=>`<circle cx="${f1(a)}" cy="${f1(b)}" r="${r}" fill="#2E75D6" stroke="${C.edge}" stroke-width="1.5"/>`).join("")}</g>`); });
+  [["melting point",o.mp],["boiling point",o.bp]].forEach(([n,v])=>{ const t=`${n}: ${deg(v)}`, tw=wide("name",t); s.push(`<path d="M${f1(cx-11)} ${f1(Y(v))}H${f1(bx+wB)}" stroke="${C.edge}" stroke-width="1.75" stroke-dasharray="6 4"/>`); const lx=bx+8; top.push(`<rect x="${f1(lx-4)}" y="${f1(Y(v)-11)}" width="${f1(tw+8)}" height="22" rx="6" fill="#fff" ${EDGE}/>`+text("name",lx,Y(v),t,{a:"start"})); });
+  s.push(`<g transform="translate(${f1(cx-T.col)} ${y0})">${T.g}</g>`); const ly=Y(o.v), hk=o.drag?`<g data-drag="0" role="slider" tabindex="0" aria-label="Temperature" aria-valuemin="${o.min}" aria-valuemax="${o.max}" aria-valuenow="${o.v}" aria-valuetext="${deg(o.v)}, ${PHASES[at][0]}" style="cursor:grab"><circle cx="${f1(cx)}" cy="${f1(ly)}" r="22" fill="transparent"/><circle class="sc-k" cx="${f1(cx)}" cy="${f1(ly)}" r="10" fill="#fff" stroke="${C.edge}" stroke-width="1.5"/><circle cx="${f1(cx)}" cy="${f1(ly)}" r="4" fill="#e03131"/></g>`:"";
+  const cap=`${o.name?o.name+" at ":""}${deg(o.v)}: ${PHASES[at][0]}`; top.push(text("name",x0+tot/2,y0+h+16,cap)); const cat=o.drag?`<rect data-line="1" x="${f1(cx-20)}" y="${f1(Y(o.max)-8)}" width="40" height="${f1(Y(o.min)-Y(o.max)+16)}" fill="transparent" style="cursor:pointer"/>`:"";
+  return {html:frame(o,W,y0+h+30,s.join("")+top.join("")+cat+hk,o.drag),W,lo:o.min,hi:o.max,pick:(x,y)=>o.max-(y-Y(o.max))/(Y(o.min)-Y(o.max))*(o.max-o.min)}; }
+
+/* ---------- Q and K: a ball in a valley ---------- */
+const DEC=2.2;
+function valley(o,W){ const w=Math.min(W,620), x0=(W-w)/2, mid=W/2, half=w/2-26, hv=small=>small?104:120, small=W<480, H=hv(small), y0=64, X=q=>mid+clamp(Math.log10(q/o.K)/DEC,-1,1)*half, F=x=>{ const u=(x-mid)/half; return y0+H*(1-Math.pow(Math.abs(u),1.7)); }, s=[], top=[], qx=X(o.Q), near=Math.abs(Math.log10(o.Q/o.K))<.012, d=near?0:o.Q<o.K?1:-1, R=15, words=o.words||["reactants","products"];
+  const pts=[]; for(let i=0;i<=80;i++){ const x=mid-half-16+(2*half+32)*i/80; pts.push([x,F(clamp(x,mid-half-16,mid+half+16))]); } const line=pts.map(([a,b],i)=>`${i?"L":"M"}${f1(a)} ${f1(b)}`).join(""), yb=y0+H+34, cut=pts.filter(p=>p[0]<=mid), cutR=pts.filter(p=>p[0]>=mid), area=(L,c)=>`<path d="M${f1(L[0][0])} ${f1(yb)}${L.map(p=>`L${f1(p[0])} ${f1(p[1])}`).join("")}L${f1(L[L.length-1][0])} ${f1(yb)}Z" fill="${c}"/>`;
+  s.push(area(cut,"#cfe3f7"),area(cutR,"#fbd3d3"),`<path d="${line}" fill="none" stroke="${C.edge}" stroke-width="2.5" stroke-linejoin="round"/>`);
+  /* the ball rests on the slope */
+  const e=1, sl=(F(qx+e)-F(qx-e))/(2*e), nl=Math.hypot(1,sl), bx=qx+sl/nl*R, by=F(qx)-R/nl-1.2;
+  /* the way it rolls: an arrow along the slope, down to K */
+  if(d){ const a=qx+d*(R+10), b=mid-d*8; if((b-a)*d>26){ const L=[]; for(let i=0;i<=20;i++){ const x=a+(b-a)*i/20; L.push([x,F(x)-13]); } const z=L[20], p=L[18], an=Math.atan2(z[1]-p[1],z[0]-p[0])*180/Math.PI; s.push(`<path d="${L.slice(0,20).map((q,i)=>`${i?"L":"M"}${f1(q[0])} ${f1(q[1])}`).join("")}" fill="none" stroke="#E07B00" stroke-width="4" stroke-linecap="round"/><path d="M0 0l-13 -7.5v15z" transform="translate(${f1(z[0])} ${f1(z[1])}) rotate(${f1(an)})" fill="#E07B00"/>`); } }
+  const kt=`<i>K</i> = ${o.kt||U.sci&&(o.K<.001||o.K>=1e5)&&U.sci(o.K)||num(o.K,Math.pow(10,Math.floor(Math.log10(o.K))-1))}`, qt=`<i>Q</i> = ${o.qt||num(+o.Q.toPrecision(2),Math.pow(10,Math.floor(Math.log10(o.Q))-1))}`;
+  s.push(`<path d="M${f1(mid)} ${f1(y0+H+2)}v9" stroke="${C.edge}" stroke-width="2.5"/>`); top.push(text("name",mid,y0+H+22,kt));
+  const qw=wide("name",qt), lx=clamp(bx,x0+qw/2+4,x0+w-qw/2-4); top.push(text("name",lx,by-R-12,qt)); const ball=`<circle class="sc-k" cx="${f1(bx)}" cy="${f1(by)}" r="${R}" fill="${o.ball||"#7030A0"}" ${EDGE}/><text x="${f1(bx)}" y="${f1(by+5.5)}" text-anchor="middle" font-family="LippOps,Cambria,serif" font-style="italic" font-weight="700" font-size="17" fill="#fff" pointer-events="none">Q</text>`;
+  /* too many of one kind */
+  const n=y0+H+12; if(!small||true){ top.push(text("name",x0+14,n+4,`too many ${small?"\n":""}${words[0]}`,{a:"start"}),text("name",x0+w-14,n+4,`too many ${small?"\n":""}${words[1]}`,{a:"end"})); }
+  const say=d>0?`<i>Q</i> < <i>K</i>: shifts right, toward ${words[1]}`.replace(" < "," &lt; "):d<0?`<i>Q</i> &gt; <i>K</i>: shifts left, toward ${words[0]}`:`<i>Q</i> = <i>K</i>: equilibrium`; const sy=yb+20; top.push(text("name",W/2,sy,say)); const sw=wide("name",say), ax=d>0?W/2+sw/2+12:W/2-sw/2-12; if(d&&sw+90<W) s.push(`<path d="M${f1(ax)} ${f1(sy)}h${d*20}" stroke="#E07B00" stroke-width="4"/><path d="M${f1(ax+d*31)} ${f1(sy)}l${-d*13} -7.5v15z" fill="#E07B00"/>`);
+  const hk=o.drag?`<g data-drag="0" role="slider" tabindex="0" aria-label="Q" aria-valuemin="0" aria-valuemax="1000000" aria-valuenow="${+o.Q.toPrecision(2)}" style="cursor:grab"><circle cx="${f1(bx)}" cy="${f1(by)}" r="24" fill="transparent"/>${ball}</g>`:ball, cat=o.drag?`<rect data-line="1" x="${f1(x0)}" y="${f1(y0-20)}" width="${f1(w)}" height="${f1(H+30)}" fill="transparent" style="cursor:pointer"/>`:"";
+  return {html:frame(o,W,sy+16,s.join("")+top.join("")+cat+hk,o.drag),W,lo:-DEC,hi:DEC,pick:x=>(x-mid)/half*DEC}; }
+
+function draw(o,W){ if(o.kind==="thermo") return thermos(o,W); if(o.kind==="phase") return phase(o,W); if(o.kind==="qk") return valley(o,W); const kind=o.kind||"line", ph=kind!=="line", lo=ph?0:o.stops?o.stops[0][0]:o.min, hi=ph?14:o.stops?o.stops[o.stops.length-1][0]:o.max, st=ph?1:o.step||1, id="sc"+(++uid), s=[], top=[], defs=[];
   const drags=o.drag?[].concat(o.drag):[], live=drags.length||o.place||o.explore||(o.marks||[]).some(m=>m.pick), strips=o.strips||[], side=strips.length&&W>=560, both=kind==="both";
   const L=side?Math.max(...strips.map(k=>wide("name",k.name)))+16:both?wide("name","pOH")+20:18, x0=Math.max(L,ph?(o.conc?20:16):Math.max(18,wide("num",num(lo,st))/2+4)), x1=W-Math.max(16,ph?(o.conc?23:16):wide("num",num(hi,st))/2+4), w=x1-x0;
   const F=o.stops?v=>{ const p=o.stops; let i=0; while(i<p.length-2&&v>p[i+1][0]) i++; return clamp(p[i][1]+(v-p[i][0])/(p[i+1][0]-p[i][0])*(p[i+1][1]-p[i][1]),0,1); }:v=>(v-lo)/(hi-lo), X=v=>x0+F(v)*w;
@@ -103,9 +154,10 @@ S.mount=(el,opt)=>{ const old=seen.get(el); if(old) return old.api.set(opt,true)
   const kept=["drag","dot","mark"];
   function paint(){ m.w=el.clientWidth; const W=Math.min(o.W||760,m.w||760); if(W<140) return; const a=el.contains(document.activeElement)?document.activeElement.dataset:null, k=a&&kept.find(n=>a[n]!=null), id=k&&a[k]; G=draw(o,W); el.innerHTML=G.html; if(k){ const n=el.querySelector(`[data-${k}="${id}"]`); if(n) n.focus({preventScroll:true}); } }
   const api={ get o(){ return o; }, set(ch,all){ o=all?{...ch}:{...o,...ch}; if(held!=null){ if(!q) q=requestAnimationFrame(()=>{ q=0; paint(); }); } else paint(); return api; } }; m.api=api;
-  const D=()=>[].concat(o.drag||[]), snap=(v,st)=>+(Math.round(clamp(v,G.lo,G.hi)/st)*st).toPrecision(10);
-  const move=(i,v)=>{ const L=D(), d=L[i], n0=snap(v,d.step||1), n=L.length===2?(i?Math.max(n0,L[0].v):Math.min(n0,L[1].v)):n0; if(n===d.v) return; d.v=n; d.on&&d.on(n,i); api.set({}); };
-  const at=e=>{ const b=el.querySelector("svg").getBoundingClientRect(); return G.iX((e.clientX-b.left)*G.W/b.width); };
+  /* the thermometer and the valley have one handle, and its value is v or Q */
+  const one=()=>o.kind==="phase"||o.kind==="qk", D=()=>one()?(o.drag?[{v:o.kind==="qk"?Math.log10(o.Q/o.K):o.v,step:o.kind==="qk"?.05:o.drag.step||1}]:[]):[].concat(o.drag||[]), snap=(v,st)=>+(Math.round(clamp(v,G.lo,G.hi)/st)*st).toPrecision(10);
+  const move=(i,v)=>{ const L=D(), d=L[i], n0=snap(v,d.step||1), n=L.length===2?(i?Math.max(n0,L[0].v):Math.min(n0,L[1].v)):n0; if(n===d.v) return; if(one()){ const z=o.kind==="qk"?{Q:Math.abs(n)<.03?o.K:o.K*Math.pow(10,n)}:{v:n}; api.set(z); if(o.drag.on) o.drag.on(z.v!=null?z.v:z.Q); return; } d.v=n; d.on&&d.on(n,i); api.set({}); };
+  const at=e=>{ const b=el.querySelector("svg").getBoundingClientRect(); const k=G.W/b.width; return G.pick?G.pick((e.clientX-b.left)*k,(e.clientY-b.top)*k):G.iX((e.clientX-b.left)*k); };
   el.addEventListener("pointerdown",e=>{ const h=e.target.closest("[data-drag]"), line=e.target.closest("[data-line]"); if(!h&&!(line&&o.drag)) return; const L=D(), v=at(e); let i=h?+h.dataset.drag:0;
     if(L.length===2&&(!h||L[0].v===L[1].v)) i=v>(L[0].v+L[1].v)/2?1:0; held=i; e.preventDefault(); if(!h) move(i,v); let free=L.length===2&&L[0].v===L[1].v; const on=ev=>{ const u=at(ev); if(free&&Math.abs(u-L[0].v)>=(L[0].step||1)/2){ held=i=u>L[0].v?1:0; free=false; } move(i,u); }, off=()=>{ held=null; ["pointermove","pointerup","pointercancel"].forEach((n,j)=>window.removeEventListener(n,j?off:on)); paint(); const n=el.querySelector(`[data-drag="${i}"]`); if(n) n.focus({preventScroll:true}); }; window.addEventListener("pointermove",on); window.addEventListener("pointerup",off); window.addEventListener("pointercancel",off); });
   const drop=i=>{ o.dots=o.dots.filter((_,j)=>j!==i); api.set({}); o.place.on&&o.place.on(o.dots.map(d=>d.v)); }, tap=i=>{ const k=o.marks[i]; if(el.querySelector(".sc-list")) api.set({sel:i}); if(k.pick) k.pick(k); };
@@ -116,5 +168,5 @@ S.mount=(el,opt)=>{ const old=seen.get(el); if(old) return old.api.set(opt,true)
     else if(t&&t.dataset.mark!=null&&go){ e.preventDefault(); tap(+t.dataset.mark); }
     else if(t&&t.dataset.dot!=null&&o.place){ const i=+t.dataset.dot; if(k){ o.dots=o.dots.map((d,j)=>j===i?{...d,v:snap(d.v+k*(o.place.step||1),o.place.step||1)}:d); api.set({}); o.place.on&&o.place.on(o.dots.map(d=>d.v)); } else if(go||e.key==="Delete"||e.key==="Backspace") drop(i); else return; e.preventDefault(); }
     else if(e.target===el&&o.place&&go&&(o.dots||[]).length<o.place.max){ e.preventDefault(); o.dots=[...(o.dots||[]),{v:snap((G.lo+G.hi)/2,o.place.step||1),c:o.place.c}]; api.set({}); o.place.on&&o.place.on(o.dots.map(d=>d.v)); el.querySelector(`[data-dot="${o.dots.length-1}"]`).focus({preventScroll:true}); } });
-  el.dataset.scale="1"; if(o.place){ el.tabIndex=0; el.setAttribute("aria-label","Number line. Press Enter to add a point, then move it with the arrow keys."); el.setAttribute("role","group"); } if(o.drag) el.style.touchAction="pan-y"; seen.set(el,m); if(RO) RO.observe(el); paint(); if(document.fonts&&document.fonts.status!=="loaded") document.fonts.ready.then(()=>{ memo.clear(); paint(); }); return api; };
+  el.dataset.scale="1"; if(o.place){ el.tabIndex=0; el.setAttribute("aria-label","Number line. Press Enter to add a point, then move it with the arrow keys."); el.setAttribute("role","group"); } if(o.drag) el.style.touchAction=o.kind==="phase"?"pan-x":"pan-y"; seen.set(el,m); if(RO) RO.observe(el); paint(); if(document.fonts&&document.fonts.status!=="loaded") document.fonts.ready.then(()=>{ memo.clear(); paint(); }); return api; };
 })();

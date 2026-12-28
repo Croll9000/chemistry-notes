@@ -15,8 +15,8 @@
 (function(){
 "use strict";
 const A=window.AS=window.AS||{}, U=A.PLOT._, {text,wide,tall,f1,C}=U, F=A.FLOW={};
-/* the colors of the site (site.css): a light color for a step, the full color for a final answer, light teal for a question */
-const TINT={blue:["#e6f1f9","#005EA3"],red:["#fde8e8","#C40000"],purple:["#f4edfb","#7030A0"],green:["#e3f6ea","#00843C"],orange:["#fff1d6","#E07B00"],"":["#fff","#0e5f72"]}, ASK="#E7F6F9", LIT="#E07B00", GAP=14, PADX=13, PADY=11;
+/* the colors of the site (site.css): a light color for a step, the full color for a final answer, light teal for a question, and the teal of the table headings for the first box */
+const TINT={blue:["#e6f1f9","#005EA3"],red:["#fde8e8","#C40000"],purple:["#f4edfb","#7030A0"],green:["#e3f6ea","#00843C"],orange:["#fff1d6","#E07B00"],"":["#fff","#40BAD2"]}, ASK="#E7F6F9", LIT="#E07B00", GAP=14, PADX=13, PADY=11;
 let uid=0;
 
 /* words on as few lines as fit, with lines of about the same length */
