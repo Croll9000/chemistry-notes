@@ -3,7 +3,7 @@
 if(!window.AS||!AS.CALCPAD) return;
 const A=(u,t)=>`Source: <a href="${u}" target="_blank" rel="noopener">${t}</a>`, q=(t,u,n,x)=>({t,u,n,...x}), w=(t,u,s,x)=>({t,u,s,...x}), mm=(t,s,or,miss)=>w(t,"g",s,{or,n:`molar mass of ${s.replace(/(\d+)/g,"<sub>$1</sub>")}`,look:true,miss:miss||`Check the molar mass of ${s.replace(/(\d+)/g,"<sub>$1</sub>")}. Add the atomic masses from the periodic table.`});
 const LIFE=A("https://www.nasa.gov/wp-content/uploads/2023/12/ochmo-tb-002-eclss.pdf","NASA, Environmental Control and Life Support System technical brief");
-const O2=mm("32.00","O2",[32],"Check the molar mass of O<sub>2</sub>. One molecule has 2 oxygen atoms."), H2O=mm("18.02","H2O",[18,18.015,18.016]), AN=mm("80.05","NH4NO3",[80,80.04,80.043,80.06]);
+const O2=mm("32.00","O2",[32,31.98,31.998],"Check the molar mass of O<sub>2</sub>. One molecule has 2 oxygen atoms."), H2O=mm("18.02","H2O",[18,18.015,18.016]), AN=mm("80.05","NH4NO3",[80,80.04,80.043,80.06]);
 AS.CALCPAD.Q=[
  {page:"m-density",ask:"The Space Shuttle was covered with very light tiles that protected it from heat. A piece of tile has a mass of 18.0 g and a volume of 125 cm<sup>3</sup>. What is its density?",src:A("https://tpsx.arc.nasa.gov/Material?id=1","NASA Ames Research Center, LI-900 Rigid Tile"),good:"The tile is about 7 times less dense than water.",
   steps:[{formula:"d = m / V",find:"d",vars:{d:{n:"density",u:"g/cm3",type:["D"]},m:q("18.0","g","mass"),V:q("125","cm3","volume")}}]},

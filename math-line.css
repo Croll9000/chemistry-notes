@@ -22,3 +22,6 @@
 .ml-ring button{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;display:flex;align-items:center;justify-content:center;border:2px solid transparent;border-radius:50%;background:none;color:#1b2328;font:italic 20px/1 "LippOps",Cambria,"Caladea",serif;cursor:pointer}.ml-ring button.on{background:#cdeaf3;border-color:#0e5f72}
 .ml-ring sup,.ml-ring sub{font-size:.7em;line-height:0}.ml-ring sup{transform:translateY(-.45em)}.ml-ring sub{transform:translateY(.4em)}.ml-ring .ml-f{margin:0;font-size:14px;line-height:1.05}.ml-ring .ml-f>span{min-width:14px;padding:1px 3px}
 .ml{-webkit-touch-callout:none}
+
+.ml-abs{border-left:1.6px solid currentColor;border-right:1.6px solid currentColor;padding:.1em .18em;margin:0 .12em}.ml-abs>i:empty{display:inline-block;width:1px}
+.ml sup.ml-hi,.ml-view sup.ml-hi{vertical-align:1.9em}
