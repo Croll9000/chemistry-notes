@@ -4005,9 +4005,12 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 :is(#fold-art,#shield-art,#color-art,#hal-art,#swap-art,#li-art,#orb-art){overflow-x:auto;max-width:100%;display:block;text-align:left}
 :is(#fold-art,#shield-art,#color-art,#hal-art,#swap-art,#li-art,#orb-art)::before{content:"Swipe to see the whole picture.";position:sticky;left:0;display:block;width:max-content;font-size:14px;color:var(--muted);padding:2px 4px}
 :is(#fold-art,#shield-art,#color-art,#hal-art,#swap-art,#li-art,#orb-art) svg{width:600px!important;max-width:none!important}
-#fold-art svg{width:760px!important}#swap-art svg{width:480px!important}
+#color-art .col{align-items:flex-start}#fold-art svg{width:760px!important}#swap-art svg{width:480px!important}
 #color-art .muted{display:block;position:sticky;left:0;width:calc(100vw - 80px)}
 /* element cards: a long name stays inside its card */
-.cs-slot .cs-c span:not(.m,.f){display:none}.cs-slot .cs-c .m{font-size:12px}.cs-slot .cs-c .f{font-size:11px;text-align:center}
+.cs-slot .cs-c span:not(.m,.f){display:none!important}.cs-slot .cs-c span{line-height:1.2!important}.cs-slot .cs-c .m{font-size:12px}.cs-slot .cs-c .f{font-size:11px;text-align:center}
 [data-r="pool"]:has(>.en-src){display:grid!important;grid-template-columns:repeat(5,1fr);gap:6px;padding:6px}
-.en-src{min-width:0!important;width:auto!important;padding:2px!important}.en-src .og-card small+b+small{display:none}.en-src .og-card b{font-size:20px}}
+/* Put in Order: the four boxes stay in one row, so the order is clear */
+.og-slots:has(>.og-arrow){display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.og-slots>.og-arrow{display:none}.og-slots:has(>.og-arrow) .og-card>small:last-child{display:none!important}
+.og-slots:has(>.og-arrow)>.og-slot,.og-slots:has(>.og-arrow) .da-slot{min-width:0!important;width:100%!important;box-sizing:border-box}.og-slots:has(>.og-arrow) .dd-card{padding:2px 0!important;min-width:0!important;width:100%}
+.en-src{min-width:0!important;width:auto!important;padding:2px!important}.en-src .og-card small:last-child{display:none!important}.en-src .og-card b{font-size:20px}}
