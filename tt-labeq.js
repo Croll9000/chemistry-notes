@@ -190,7 +190,7 @@ EQ.cylinder=function(o={}){
   const scale=all=>L==="icon"?"":ticks({from:start,to:max,step:L==="read"?minor:major/2,major,mid:L==="read"?mid:0,pos:yAt,lens:T?T.len:[tw*.48,tw*.34,tw*.2],
     draw:(y,len,maj,md)=>T?T.line(y,len,maj,md,ve):L==="scene"?hline(cx-len/2,y,len,maj,md,ve,1,GLINE):hline(x1-1,y,len,maj,md,ve,-1,GLINE),labelEvery:o.labelEvery||major,label:L==="read"?(v,y)=>T?T.num(y,+v.toFixed(3),all&&pale(o.liquid)):num(x1+7,y,+v.toFixed(3)):null});
   if(!o.scaleOnTop) g+=scale(); /* o.scaleOnTop: the caller draws an object first and then adds scale(true) */
-  if(L==="read") g+=tx(x1+9,top+9,"mL",{fs:NFS,a:"start",c:S.ink2});
+  if(L==="read") g+=tx(x1+12,T?top+16:top-2,"mL",{fs:NFS,a:"start",c:S.ink2});
   g+=T?"":glare(`M${x0+tw*.2} ${top+10}V${footTop-6}`,tw>30?4:3,ve,`M${x0+tw*.36} ${top+12}V${top+(footTop-top)*.18}`);
   g+=`<path d="M${x0} ${top}V${footTop}M${x1} ${footTop}V${top}" fill="none" ${st(sw,ve)}/>`;
   /* foot: one connected rounded slab under the tube */
