@@ -1065,7 +1065,9 @@ document.addEventListener("DOMContentLoaded",()=>{ const m=document.querySelecto
     const int=m[2]||"", dec=m[3]||"", e=m[4]?+m[4]:0, digits=(int+dec).replace(/^0+/,""), sf=Math.max(1,digits.length);
     const v=parseFloat((m[1]||"")+(int||"0")+"."+(dec||"0"))*Math.pow(10,e);
     return {v, sf, dp:dec.length-e, unit:Math.pow(10,e-dec.length)}; };
-  A.lenient = (str, exact, o={}) => { const p=A.parseTyped(str); if(!p) return "Type your answer as a number.";
+  /* the message for a box that holds no plain number. "4.00 g" gets its own hint, because the number may be right */
+  A.numMsg=(raw,m="Type your answer as a number.")=>/^\s*[-+−–]?\s*(\d[\d,]*\.?\d*|\.\d+)\s*(?:[x×*]\s*10\^?\s*[-−–]?\d+)?\s*[a-zµμ°%℃].*$/i.test(A.unsup(String(raw)))?"Type only the number, without the unit.":m;
+  A.lenient = (str, exact, o={}) => { const p=A.parseTyped(str); if(!p) return A.numMsg(str);
     const err=Math.abs(p.v-exact), half=p.unit/2*(1+1e-9)+1e-12;
     if(o.sf&&p.sf<o.sf&&err<=p.unit*1.000001) return `Round to ${o.sf} significant figure${o.sf>1?"s":""}: your answer has only ${p.sf}.`;
     if(exact!==0 && err>half && Math.abs(p.v+exact)<=half) return "Check the sign of your answer.";
@@ -2793,13 +2795,20 @@ L.TempGame=function(host){
   let mode="mix"; g.seg("Convert",[["mix","Mixed"],["CK","°C → K"],["KC","K → °C"]],"mix",v=>{ mode=v; next(); });
   g.button("New temperature",()=>next(),"ghost");
   g.stage.innerHTML=`<div class="qp"><small>Convert</small><div class="qp-t num" id="tc-q"></div><div style="font-size:15px;color:#5f6b72;margin-top:4px">K = °C + 273.15</div></div><div id="tc-c"></div>`;
-  function next(){ g.fresh(); g.msg(""); const m= mode==="mix"? A.pick(["CK","KC"]) : mode; const dp=A.pick([0,0,1]);
-    if(m==="CK"){ const c=+(A.rand(-2500,2500)/10).toFixed(dp); const k=c+273.15; A.$("#tc-q").innerHTML=`${A.CTX.temp(c,c.toFixed(dp)+" °C","kelvin")}${c.toFixed(dp)} °C = ? K`;
-      U.Calc(A.$("#tc-c"),{lhs:{sym:"K",name:"temperature",unit:"K"},form:"line",terms:[{sym:"°C",name:"Celsius temperature",unit:"°C",val:c,atol:.001},"+",{sym:"273.15",name:"constant",unit:"",val:273.15,atol:.001}],ans:k,ansText:`${k.toFixed(2)} → ${L.roundDp(k,dp).toFixed(dp)}`,check:v=>chk(v,k,dp),onCorrect:()=>win(`${c.toFixed(dp)} °C + 273.15 = ${k.toFixed(2)} → ${L.roundDp(k,dp).toFixed(dp)} K`),onWrong:()=>g.lose()}); }
-    else { const k=+(A.rand(150,6000)/10).toFixed(dp); const c=k-273.15; A.$("#tc-q").innerHTML=`${A.CTX.temp(c,k.toFixed(dp)+" K","degrees Celsius")}${k.toFixed(dp)} K = ? °C`;
-      U.Calc(A.$("#tc-c"),{lhs:{sym:"K",name:"Kelvin temperature",unit:"K",val:k,atol:.001},form:"line",terms:[{sym:"°C",name:"Celsius temperature",unit:"°C",unk:true},"+",{sym:"273.15",name:"constant",unit:"",val:273.15,atol:.001}],ans:c,ansText:`${c.toFixed(2)} → ${L.roundDp(c,dp).toFixed(dp)}`,check:v=>chk(v,c,dp),onCorrect:()=>win(`${k.toFixed(dp)} K = °C + 273.15, so °C = ${c.toFixed(2)} → ${L.roundDp(c,dp).toFixed(dp)} °C`),onWrong:()=>g.lose()}); } }
-  function chk(v,exact,dp){ const x=L.num(v); if(isNaN(x)) return "Type your answer as a number."; if(Math.abs(x+exact)<0.6&&Math.abs(exact)>1) return "Check the sign. Kelvin is always 273.15 more than Celsius."; return A.lenient(v,exact,{dp,abs:Math.max(.16,1.01*Math.pow(10,-dp))}); }
-  const win=t=>{ g.win(); g.msg("✔ "+t,"good"); g.later(next,2800); };
+  const neg=t=>String(t).replace("-","−");
+  /* after each wrong try: name a mistake in the 273.15 box, and after three tries give the setup and Show me */
+  let calc=null, miss=0; const wrong=(vals,ans,setup)=>{ g.lose(); miss++; const m=calc&&calc.root.querySelector(".cx-msg"), ins=calc?[...calc.root.querySelectorAll(".cx-in")]:[]; if(!m) return;
+    const c=L.num(ins[1].value), first=L.num(ins[0].value); if(c===273) m.innerHTML="Use <b>273.15</b> for the constant, not 273."; else if(c===vals[0]&&first===273.15) m.innerHTML="The two numbers are in each other’s boxes. Read the label under each box."; else if(c<0&&Math.abs(c+273.15)<.01) m.innerHTML="The constant is <b>+273.15</b>. It does not have a negative sign.";
+    if(miss>=3){ m.insertAdjacentHTML("beforeend",` <b>Setup:</b> ${setup} <button type="button" class="btn ghost sm" data-show>Show me</button>`); show=()=>{ helped=true; [...vals,ans].forEach((v,i)=>ins[i].value=String(v)); calc.check(); }; } };
+  let show=null; host.addEventListener("click",e=>{ if(show&&e.target.closest("[data-show]")) show(); }); /* on the host because the message is rewritten after it is shown */
+  let helped=false;
+  function next(){ g.fresh(); g.msg(""); miss=0; helped=false; const m= mode==="mix"? A.pick(["CK","KC"]) : mode; const dp=A.pick([0,0,1]);
+    if(m==="CK"){ let c; do c=+(A.rand(-2500,2500)/10).toFixed(dp); while(!dp&&c%10===0); /* 90 °C would leave the zero unclear */ const k=c+273.15; A.$("#tc-q").innerHTML=`${A.CTX.temp(c,neg(c.toFixed(dp))+" °C","kelvin")}${neg(c.toFixed(dp))} °C = ? K`;
+      calc=U.Calc(A.$("#tc-c"),{lhs:{sym:"K",name:"temperature",unit:"K"},form:"line",terms:[{sym:"°C",name:"Celsius temperature",unit:"°C",val:c,atol:.001},"+",{sym:"273.15",name:"constant",unit:"",val:273.15,atol:.001}],ans:k,ansText:`${k.toFixed(2)} → ${L.roundDp(k,dp).toFixed(dp)}`,check:v=>chk(v,k,dp),onCorrect:()=>win(`${neg(c.toFixed(dp))} °C + 273.15 = ${k.toFixed(2)} → ${L.roundDp(k,dp).toFixed(dp)} K`),onWrong:()=>wrong([c,273.15],L.roundDp(k,dp).toFixed(dp),`K = ${neg(c.toFixed(dp))} + 273.15`)}); }
+    else { let k; do k=+(A.rand(150,6000)/10).toFixed(dp); while(!dp&&k%10===0); const c=k-273.15; A.$("#tc-q").innerHTML=`${A.CTX.temp(c,k.toFixed(dp)+" K","degrees Celsius")}${k.toFixed(dp)} K = ? °C`;
+      calc=U.Calc(A.$("#tc-c"),{lhs:{sym:"K",name:"Kelvin temperature",unit:"K",val:k,atol:.001},form:"line",terms:[{sym:"°C",name:"Celsius temperature",unit:"°C",unk:true},"+",{sym:"273.15",name:"constant",unit:"",val:273.15,atol:.001}],ans:c,ansText:neg(`${c.toFixed(2)} → `)+neg(L.roundDp(c,dp).toFixed(dp)),check:v=>chk(v,c,dp),onCorrect:()=>win(`${k.toFixed(dp)} K = °C + 273.15, so °C = ${neg(c.toFixed(2))} → ${neg(L.roundDp(c,dp).toFixed(dp))} °C`),onWrong:()=>wrong([k,273.15],L.roundDp(c,dp).toFixed(dp),`°C = ${k.toFixed(dp)} − 273.15`)}); } }
+  function chk(v,exact,dp){ const x=L.num(v); if(isNaN(x)) return A.numMsg(v); if(Math.abs(x+exact)<0.6&&Math.abs(exact)>1) return "Check the sign. Kelvin is always 273.15 more than Celsius."; return A.lenient(v,exact,{dp,abs:Math.max(.16,1.01*Math.pow(10,-dp))}); }
+  const win=t=>{ if(!helped) g.win(); g.msg("✔ "+t+(helped?". Try the next one on your own to count it.":""),"good"); g.later(next,2800); };
   next();
 };
 }
@@ -9404,15 +9413,16 @@ T.CAP=[["Water","H₂O",4.18,"#2E75D6"],["Aluminum","Al",0.897,"#B7B7B7"],["Iron
 
 /* ---------- heat equation game: Easy = drag values from the problem, Medium = type values and units, Hard = choose the equation ---------- */
 const R=(a,b,st=1)=>Math.round((a+Math.random()*(b-a))/st)*st, pick=a=>a[Math.floor(Math.random()*a.length)];
+/* 70 g or 20 °C would leave it unclear whether the zero was measured */ const clear=f=>{ let v; do v=f(); while(v%10===0); return v; };
 const METALS=[["aluminum",0.897],["iron",0.449],["copper",0.385]];
 T.heatProblem=(hard)=>{ const kind=pick(hard?["c","c","f","v","fm","vm","cm"]:["c","c","c","f","v"]);
-  if(kind[0]==="c"){ const metal=Math.random()<.3? pick(METALS) : ["water",4.18]; const m=R(metal[0]==="water"?20:10,metal[0]==="water"?250:150,5); let t1=R(10,40), t2=R(45,95); const cool=Math.random()<.4; if(cool) [t1,t2]=[t2,t1];
+  if(kind[0]==="c"){ const metal=Math.random()<.3? pick(METALS) : ["water",4.18]; const m=clear(()=>R(metal[0]==="water"?20:10,metal[0]==="water"?250:150,5)); let t1=clear(()=>R(10,40)), t2=clear(()=>R(45,95)); const cool=Math.random()<.4; if(cool) [t1,t2]=[t2,t1];
     const dT=t2-t1, q=m*metal[1]*dT, unk=kind==="cm"?"m":"q";
     if(unk==="m"){ const qq=+Math.abs(q).toPrecision(3); return {eq:"c",unk:"m",ans:qq/(metal[1]*Math.abs(dT)),sf:3,vals:{q:[qq,"J"],c:[metal[1],"J/g·K"],t1:[t1,"°C"],t2:[t2,"°C"]},
       text:`A sample of ${metal[0]} ${cool?"releases":"absorbs"} <v k="q">${qq.toLocaleString()} J</v> of heat as its temperature changes from <v k="t1">${t1} °C</v> to <v k="t2">${t2} °C</v>. The specific heat capacity of ${metal[0]} is <v k="c">${metal[1]} J/g·K</v>. Calculate the mass of the sample.`,word:"mass"}; }
     return {eq:"c",unk:"q",ans:Math.abs(q),sign:Math.sign(q),sf:3,vals:{m:[m,"g"],c:[metal[1],"J/g·K"],t1:[t1,"°C"],t2:[t2,"°C"]},
       text:`<v k="m">${m} g</v> of ${metal[0]} ${cool?"cools":"is heated"} from <v k="t1">${t1} °C</v> to <v k="t2">${t2} °C</v>. The specific heat capacity of ${metal[0]} is <v k="c">${metal[1]} J/g·K</v>. Calculate the heat ${cool?"released":"absorbed"} by the ${metal[0]}.`,word:cool?"released":"absorbed"}; }
-  const f=kind[0]==="f", H=f?334:2260, Hs=f?"H<sub>f</sub>":"H<sub>v</sub>", m=R(5,80,1)+(Math.random()<.5?.5:0), q=m*H, rev=Math.random()<.4;
+  const f=kind[0]==="f", H=f?334:2260, Hs=f?"H<sub>f</sub>":"H<sub>v</sub>", m=clear(()=>R(5,80,1)+(Math.random()<.5?.5:0)), q=m*H, rev=Math.random()<.4;
   const what=f? (rev?"freezes at 0 °C":"melts at 0 °C") : (rev?"condenses at 100 °C":"vaporizes at 100 °C"), sub=f?(rev?"water":"ice"):(rev?"water vapor":"water");
   if(kind.length>1){ const qq=+q.toPrecision(3); return {eq:f?"f":"v",unk:"m",ans:qq/H,sf:3,vals:{q:[qq,"J"],H:[H,"J/g"]},text:`The heat of ${f?"fusion":"vaporization"} of water is <v k="H">${H} J/g</v>. What mass of ${sub} ${what} when <v k="q">${qq.toLocaleString()} J</v> of heat is ${rev?"released":"absorbed"}?`,word:"mass"}; }
   return {eq:f?"f":"v",unk:"q",ans:q,sign:rev?-1:1,sf:3,vals:{m:[m,"g"],H:[H,"J/g"]},text:`A <v k="m">${m} g</v> sample of ${sub} ${what}. The heat of ${f?"fusion":"vaporization"} of water is <v k="H">${H} J/g</v>. Calculate the heat ${rev?"released":"absorbed"}.`,word:rev?"released":"absorbed"}; };
@@ -9843,12 +9853,12 @@ T.TransferSim=function(host){ const W=660,H=330;
         c.fillStyle="#5f6b72"; c.fillRect(bx+40,by+bh+34,bw-80,10); c.strokeStyle=INK; c.strokeRect(bx+40,by+bh+34,bw-80,10);
         [[-1],[1]].forEach(([s])=>{ const cx=bx+bw/2+s*62; c.strokeStyle="#c40000"; c.lineWidth=3; c.beginPath(); c.moveTo(bx+bw/2,by+bh-30); c.lineTo(bx+bw/2,by+70); c.stroke(); c.beginPath(); c.moveTo(bx+bw/2-9,by+84); c.lineTo(bx+bw/2,by+66); c.lineTo(bx+bw/2+9,by+84); c.stroke();
           c.strokeStyle="#005ea3"; c.beginPath(); c.moveTo(cx+s*52,by+80); c.lineTo(cx+s*52,by+bh-40); c.stroke(); c.beginPath(); c.moveTo(cx+s*52-9,by+bh-56); c.lineTo(cx+s*52,by+bh-38); c.lineTo(cx+s*52+9,by+bh-56); c.stroke(); });
-        label(c,bx+bw/2,by+56,"warm water rises",{fs:13,c:"#c40000",halo:1}); label(c,bx-18,by+140,"cool water",{fs:13,c:"#005ea3",a:"end"}); label(c,bx-18,by+158,"sinks",{fs:13,c:"#005ea3",a:"end"}); label(c,bx+bw+18,by+140,"cool water",{fs:13,c:"#005ea3",a:"start"}); label(c,bx+bw+18,by+158,"sinks",{fs:13,c:"#005ea3",a:"start"}); }); }
+        label(c,bx+bw/2,by+14,"warm water rises",{fs:13,c:"#c40000"}); label(c,bx-18,by+140,"cool water",{fs:13,c:"#005ea3",a:"end"}); label(c,bx-18,by+158,"sinks",{fs:13,c:"#005ea3",a:"end"}); label(c,bx+bw+18,by+140,"cool water",{fs:13,c:"#005ea3",a:"start"}); label(c,bx+bw+18,by+158,"sinks",{fs:13,c:"#005ea3",a:"start"}); }); }
     else { stop=T.loop(cv,dt=>{ t+=dt; c.fillStyle="#fff"; c.fillRect(0,0,W,H);
         /* campfire */ const fx=150, fy=250; c.fillStyle="#7a5a2c"; c.strokeStyle=INK; c.lineWidth=2; [[-1],[1]].forEach(([s])=>{ c.save(); c.translate(fx,fy+8); c.rotate(s*.35); c.fillRect(-60,-8,120,16); c.strokeRect(-60,-8,120,16); c.restore(); });
         for(let k=0;k<3;k++){ const fh=80-k*18+8*Math.sin(t*7+k), fw=40-k*10; c.beginPath(); c.moveTo(fx-fw,fy); c.quadraticCurveTo(fx-fw*1.1,fy-fh*.6,fx,fy-fh); c.quadraticCurveTo(fx+fw*1.1,fy-fh*.6,fx+fw,fy); c.closePath(); c.fillStyle=["#E00000","#F28C28","#F2B705"][k]; c.fill(); c.strokeStyle=INK; c.lineWidth=k?1:2; c.stroke(); }
         /* waves */ for(let k=0;k<3;k++){ const y0=120+k*50; c.strokeStyle="#E84A3A"; c.lineWidth=3.5; c.beginPath(); for(let x=0;x<=240;x+=3){ const y=y0+Math.sin(x/16-t*7)*9; x?c.lineTo(230+x,y):c.moveTo(230,y); } c.stroke(); c.beginPath(); c.moveTo(462,y0-9); c.lineTo(474,y0); c.lineTo(462,y0+9); c.stroke(); }
-        label(c,350,92,"infrared light waves",{fs:14,c:"#c40000"}); label(c,350,300,"No particles needed: radiation can cross empty space",{fs:13,c:"#5f6b72"});
+        label(c,350,92,"infrared light waves",{fs:14,c:"#c40000"}); label(c,330,322,"No particles needed: radiation can cross empty space",{fs:13,c:"#5f6b72"});
         /* person's hands warming */ c.fillStyle="#f1c9a5"; c.strokeStyle=INK; c.lineWidth=2; c.beginPath(); c.ellipse(540,150,26,40,-.2,0,7); c.fill(); c.stroke(); c.beginPath(); c.ellipse(560,215,26,40,.2,0,7); c.fill(); c.stroke(); label(c,560,290,"Your hands warm up",{fs:13}); }); } }
   host.querySelectorAll("[data-m]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.m))); show("cond"); };
 
@@ -9884,11 +9894,12 @@ T.ConductRace=function(host){ const W=680,H=452, mats=T.CONDUCT;
   host.innerHTML=`<div class="lab-b"><p class="how">Five rods stand in a pot of hot water (90 °C). A pat of butter sits on top of each rod. Press <b>Start</b>: which butter melts first?</p><div class="controls"><button class="btn" type="button" data-r="go">Start</button><button class="btn ghost" type="button" data-r="rs">Start over</button><span class="t7-read" data-r="tm"></span></div><div class="t7-cv-wrap"></div><div class="status" aria-live="polite"></div></div>`;
   const cv=T.canvas(W,H,"Rods of five materials standing in hot water with butter on top"), c=cv.getContext("2d"); host.querySelector(".t7-cv-wrap").appendChild(cv);
   const $=s=>host.querySelector(s), msg=$(".status"); let run=false, t=0; const prog=mats.map(()=>0), melted=mats.map(()=>null), drip=mats.map(()=>0);
-  $('[data-r="go"]').addEventListener("click",()=>{ run=true; });
-  $('[data-r="rs"]').addEventListener("click",()=>{ run=false; t=0; prog.fill(0); melted.fill(null); drip.fill(0); msg.innerHTML=""; });
-  const potX=70, potW=540, waterY=300, botY=380, topY=250, rodTop=80;
-  T.loop(cv,dt=>{ if(run){ t+=dt; mats.forEach((m,i)=>{ prog[i]=Math.min(1,prog[i]+dt*.17*Math.sqrt(m[1]/401)); if(prog[i]>=1&&melted[i]==null) melted[i]=t; if(melted[i]!=null) drip[i]=Math.min(1,drip[i]+dt*.6); });
-      if(t>40){ run=false; msg.innerHTML=`The metals melted their butter first: copper (k = 401) fastest, then aluminum (k = 205), then stainless steel (k = 16.2). Glass (k = 1.12) and plastic (k = 0.28) barely warmed up. <b>The higher the thermal conductivity, the faster heat travels through the material.</b>`; } }
+  const go=$('[data-r="go"]'), name=()=>{ const w=run?"Pause":"Start"; if(go.textContent!==w) go.textContent=w; };
+  go.addEventListener("click",()=>{ if(!run&&t>END){ t=0; prog.fill(0); melted.fill(null); drip.fill(0); msg.innerHTML=""; } run=!run; name(); if(run&&!msg.innerHTML) msg.innerHTML="Watch the color move up each rod. Which butter melts first?"; });
+  $('[data-r="rs"]').addEventListener("click",()=>{ run=false; name(); t=0; prog.fill(0); melted.fill(null); drip.fill(0); msg.innerHTML=""; });
+  const END=40, SP=2, /* the clock runs at twice real speed, so the race takes 20 s */ potX=70, potW=540, waterY=300, botY=380, topY=250, rodTop=80;
+  T.loop(cv,dt=>{ if(run){ dt*=SP; t+=dt; mats.forEach((m,i)=>{ prog[i]=Math.min(1,prog[i]+dt*.17*Math.sqrt(m[1]/401)); if(prog[i]>=1&&melted[i]==null) melted[i]=t; if(melted[i]!=null) drip[i]=Math.min(1,drip[i]+dt*.6); });
+      if(t>END){ run=false; name(); msg.innerHTML=`The metals melted their butter first: copper (k = 401) fastest, then aluminum (k = 205), then stainless steel (k = 16.2). Glass (k = 1.12) and plastic (k = 0.28) barely warmed up. <b>The higher the thermal conductivity, the faster heat travels through the material.</b>`; } }
     $('[data-r="tm"]').innerHTML=`Time: <b>${t.toFixed(0)} s</b>`;
     c.fillStyle="#fff"; c.fillRect(0,0,W,H);
     /* steam */ c.strokeStyle="#b9c4c9"; c.lineWidth=3; for(let k=0;k<4;k++){ const x=potX+163+k*96; c.beginPath(); for(let y=0;y<40;y+=2){ const xx=x+Math.sin(y/7+t*3+k)*6; y?c.lineTo(xx,topY-4-y):c.moveTo(xx,topY-4); } c.stroke(); }
@@ -9954,20 +9965,22 @@ T.CoasterGame=function(host){ const W=680,H=360, g=9.8, LEN=60;
     <div class="t7-quiz" data-r="q"></div><div class="status" aria-live="polite"></div></div>`;
   A.frameUp(host,{opts:"label.ctl-label",btns:"[data-r=go],[data-r=rs]",score:()=>`Correct ${Math.min(qi,Q.length)} of ${Q.length}`,msg:".status"});
   const $=s=>host.querySelector(s), cv=T.canvas(W,H,"A cart on a hilly track"), c=cv.getContext("2d"); host.querySelector(".t7-cv-wrap").appendChild(cv); const msg=$(".status"), fr=$('[data-r="fr"]');
-  let x=.02, x0=.02, dir=1, run=false, E=0, heat=0, qi=0, drag=false, ke=0;
+  let x=.02, x0=.02, dir=1, run=false, E=0, heat=0, qi=0, drag=false, ke=0, down=null, wait=false;
   const reset=()=>{ x=x0; dir=1; run=false; heat=0; ke=0; $('[data-r="go"]').textContent="Let go"; };
   $('[data-r="go"]').addEventListener("click",()=>{ x=x0; E=g*hx(x)+g*.05; heat=0; ke=0; dir=hx(Math.min(1,x+1e-3))<hx(x)?1:-1; run=true; $('[data-r="go"]').textContent="Run again"; msg.innerHTML=fr.checked? "Friction is on: some energy is converted into heat as the cart rolls, so it cannot climb as high each time." : "Going down, potential energy is converted into kinetic energy. Going up, kinetic energy is converted back into potential energy. The total stays the same."; });
-  $('[data-r="rs"]').addEventListener("click",reset);
+  $('[data-r="rs"]').addEventListener("click",()=>{ x0=.02; fr.checked=false; msg.innerHTML=""; reset(); if(qi>=Q.length){ qi=0; quiz(); } });
   const toX=ev=>{ const r=cv.getBoundingClientRect(); return Math.max(0,Math.min(1,((ev.clientX-r.left)*W/r.width-X0)/Xw)); };
-  cv.addEventListener("pointerdown",ev=>{ const xx=toX(ev); if(Math.abs(px(xx)-px(x))<40){ run=false; drag=true; heat=0; ke=0; $('[data-r="go"]').textContent="Let go"; try{ cv.setPointerCapture(ev.pointerId); }catch(e){} } else answer(xx); });
-  cv.addEventListener("pointermove",ev=>{ if(drag){ x=Math.max(0,Math.min(1,toX(ev))); x0=x; } });
+  cv.addEventListener("pointerdown",ev=>{ const xx=toX(ev); if(Math.abs(px(xx)-px(x))<40){ run=false; drag=true; down=ev.clientX; heat=0; ke=0; $('[data-r="go"]').textContent="Let go"; try{ cv.setPointerCapture(ev.pointerId); }catch(e){} } else answer(xx); });
+  cv.addEventListener("pointermove",ev=>{ if(drag){ if(down!=null&&Math.abs(ev.clientX-down)<6) return; down=null; x=Math.max(0,Math.min(1,toX(ev))); x0=x; } });
   cv.addEventListener("pointercancel",()=>{ drag=false; }); cv.style.touchAction="none";
-  cv.addEventListener("pointerup",()=>{ drag=false; });
+  /* a tap on the cart, without a drag, answers with the letter that the cart is on */
+  cv.addEventListener("pointerup",ev=>{ if(drag&&down!=null) answer(toX(ev)); drag=false; down=null; });
   function quiz(){ if(qi>=Q.length){ $('[data-r="q"]').innerHTML=`<b>✔ Challenge complete.</b> Particles follow the same rules: pulling particles apart stores potential energy, and the faster particles move, the more kinetic energy they have.`; return; }
     const q=Q[qi]; $('[data-r="q"]').innerHTML=`<b>Challenge ${qi+1} of ${Q.length}:</b> ${q[0]} `+(q[1]==="down"? `<span class="controls" style="display:inline-flex;margin:4px 0 0"><button class="btn ghost sm" type="button" data-a="up">It increases</button><button class="btn ghost sm" type="button" data-a="down">It decreases</button><button class="btn ghost sm" type="button" data-a="same">It stays the same</button></span>`
       : q[1]==="heat"? `<span class="controls" style="display:inline-flex;margin:4px 0 0"><button class="btn ghost sm" type="button" data-a="gone">It is destroyed</button><button class="btn ghost sm" type="button" data-a="heat">It becomes heat</button><button class="btn ghost sm" type="button" data-a="pe">It becomes potential energy</button></span>` : "<i>Tap a lettered point on the track.</i>");
     host.querySelectorAll("[data-a]").forEach(b=>b.addEventListener("click",()=>check(b.dataset.a,b))); }
-  function check(a,el){ const q=Q[qi]; const ok=a===q[1]; if(el) A.markBox(el,ok); msg.innerHTML=(ok?"✔ "+q[2]:"✘ Not quite. Watch the energy bars as the cart moves, then try again."); if(ok){ qi++; setTimeout(quiz,900); } }
+  const NOT=["At that point, the cart is lower than at another letter. Potential energy depends on height.","At that point, the cart is higher than at another letter. The cart is fastest where it has lost the most height.","That is not what the kinetic energy bar shows. The cart gains height from B to C, so it slows down.","Energy is never destroyed, and the cart does not gain height. Turn on <b>friction</b>, let go, and watch the new bar."];
+  function check(a,el){ const q=Q[qi]; if(!q||wait) return; const ok=a===q[1]; if(el) A.markBox(el,ok); msg.innerHTML=(ok?"✔ "+q[2]:"✘ Not quite. "+NOT[qi]); if(ok){ qi++; wait=true; setTimeout(()=>{ wait=false; quiz(); },900); } }
   function answer(xx){ const q=Q[qi]; if(!q||q[1]==="down"||q[1]==="heat") return; const near=PTS.find(([l,p])=>Math.abs(px(p)-px(xx))<40); if(near) check(near[0]); }
   T.loop(cv,dt=>{ if(run){ const n=12, h=Math.min(dt,.04)/n;
       for(let k=0;k<n;k++){ ke=E-heat-g*hx(x); if(ke<=0){ if(hx(x+dir*1e-3)>hx(x)) dir=-dir; ke=1e-4; } const sp=Math.sqrt(2*ke), hp=(hx(x+1e-4)-hx(x-1e-4))/2e-4/LEN;
@@ -10057,10 +10070,11 @@ T.PhaseEquil=function(host){ const W=660,H=390, X0=30,X1=330,Y0=60,Y1=350, r=10,
     c.lineWidth=4; c.strokeStyle=INK; c.beginPath(); c.moveTo(X0,Y0); c.lineTo(X0,Y1); c.lineTo(X1,Y1); c.lineTo(X1,Y0); c.stroke();
     if(mode!=="open"){ c.fillStyle="#9aa7ad"; c.fillRect(X0-12,Y0-14,X1-X0+24,14); c.lineWidth=2; c.strokeRect(X0-12,Y0-14,X1-X0+24,14); T.label(c,(X0+X1)/2,Y0-22,"lid on: closed system",{fs:13,c:"#5f6b72"}); } else T.label(c,(X0+X1)/2,Y0-10,"lid off: gas escapes",{fs:13,c:"#5f6b72"});
     if(mode==="heat"){ c.fillStyle="#e8553a"; c.fillRect(X0+20,Y1+8,X1-X0-40,12); c.lineWidth=2; c.strokeRect(X0+20,Y1+8,X1-X0-40,12); T.label(c,(X0+X1)/2,Y1+36,"heat added",{fs:12,c:R}); }
-    /* rate meters */ const span=Math.min(10,Math.max(1,t-tw)), rv=evs.filter(e=>e[1]==="v").length/span, rc=evs.filter(e=>e[1]==="c").length/span, gx=380;
+    /* rate meters */ const span=Math.min(10,Math.max(1,t-tw)), r0=evs.filter(e=>e[1]==="v").length/span, r1=evs.filter(e=>e[1]==="c").length/span, even=mode==="eq"&&t-tw>4, rv=even?(r0+r1)/2:r0, rc=even?(r0+r1)/2:r1, gx=380; /* at equilibrium the two counts differ only by the molecule or two in flight, so both bars show their average */
     const bar=(y,lab,v,col)=>{ T.label(c,gx,y,lab,{fs:14,c:col,a:"start"}); c.fillStyle="#eef2f4"; c.fillRect(gx,y+6,200,16); c.fillStyle=col; c.fillRect(gx,y+6,Math.min(200,v/3*200),16); c.lineWidth=1.5; c.strokeStyle=INK; c.strokeRect(gx,y+6,200,16); T.label(c,gx+208,y+20,v.toFixed(1)+" /s",{fs:13,a:"start"}); };
     bar(26,"Vaporizing (rate)",rv,R); bar(66,"Condensing (rate)",rc,B);
-    const eq=mode==="eq"; T.label(c,gx+125,112,eq?"Rates equal → no net change":"Rates NOT equal → net change",{fs:14,c:eq?"#00843c":"#c40000"});
+    /* the words follow the bars. In a closed container with no heat, the rates are equal once the counts settle */
+    const calm=mode==="eq"&&t-tw>4, eq=calm; T.label(c,gx+125,112,eq?"Rates equal → no net change":mode==="eq"?"Counting molecules…":"Rates NOT equal → net change",{fs:14,c:eq?"#00843c":mode==="eq"?"#5f6b72":"#c40000"});
     /* graph: fills from the left, then scrolls (last 60 s) */ const gy=350, gh=170, gw=250, YM=50; c.lineWidth=2; c.strokeStyle=INK; c.beginPath(); c.moveTo(gx,gy-gh); c.lineTo(gx,gy); c.lineTo(gx+gw,gy); c.stroke();
     [0,10,20,30,40,50].forEach(v=>{ const yy=gy-v/YM*gh; T.label(c,gx-6,yy+4,String(v),{fs:11,a:"end",w:600}); if(v){ c.strokeStyle="#e6edf0"; c.lineWidth=1; c.beginPath(); c.moveTo(gx+1,yy); c.lineTo(gx+gw,yy); c.stroke(); } });
     T.label(c,gx+gw/2,gy+22,"Time",{fs:13}); T.label(c,gx,gy-gh-28,"Number of molecules",{fs:13,a:"start"});
@@ -10099,13 +10113,13 @@ T.PhaseDiagram=function(host){ const W=600,H=440, x0=70,y0=370,w=500,h=330, CW=3
       ${T.t(X(.12),Y(.62),"Solid",{fs:22,c:"#00843c"})}${T.t(X(.6),Y(.9),"Liquid",{fs:22,c:"#005ea3"})}${T.t(X(.72),Y(.18),"Gas",{fs:22,c:"#c40000"})}${T.t(X(1),y0-h-8,"Supercritical fluid ↓",{fs:15,c:"#7030a0",a:"end"})}
       <line x1="${x0}" y1="${y0}" x2="${x0+w}" y2="${y0}" stroke="${INK}" stroke-width="2.5"/><line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y0-h}" stroke="${INK}" stroke-width="2.5"/>
       ${T.t(x0+w/2,y0+44,"Temperature →",{fs:15})}<text transform="translate(22 ${y0-h/2}) rotate(-90)" text-anchor="middle" font-family="Inter,Arial" font-size="15" font-weight="700">Pressure →</text>
-      <g data-r="pt" style="cursor:grab">${T.ball(X(px),Y(py),11,"#F28C28",{sw:2.5})}<circle cx="${X(px)}" cy="${Y(py)}" r="22" fill="transparent"/></g>`;
+      <g data-r="pt" style="cursor:grab;touch-action:none">${T.ball(X(px),Y(py),11,"#F28C28",{sw:2.5})}<circle cx="${X(px)}" cy="${Y(py)}" r="22" fill="transparent"/></g>`;
     $('[data-r="d"]').innerHTML=T.svg(W,H,s,`${sub==="w"?"Water":"A typical"} phase diagram with the current temperature and pressure marked`);
     ph=phase(px,py); if(["s","l","g","sc"].includes(ph)){ if(ph!==main){ const key=main+ph, CH={sl:["Melting",1],ls:["Freezing",0],lg:["Vaporization",1],gl:["Condensation",0],sg:["Sublimation",1],gs:["Deposition",0]}[key]; cross=CH? `<div class="t7-cross ${CH[1]?"endo":"exo"}">You crossed a line: <b>${CH[0]}</b> (heat ${CH[1]?"absorbed":"released"})</div>`:""; main=ph; } }
     const NM={s:"Solid",l:"Liquid",g:"Gas",sl:"Solid ⇌ liquid",lg:"Liquid ⇌ gas",sg:"Solid ⇌ gas",triple:"Triple point",critical:"Critical point",sc:"Supercritical fluid"};
     $('[data-r="info"]').innerHTML=`${cross}<b style="font-size:19px">${NM[ph]}</b><span>${ph==="s"?"Low temperature and high pressure favor the solid.":ph==="g"?"High temperature and low pressure favor the gas.":ph==="l"?"Between the lines, the substance is a liquid.":ph==="triple"?"All three phases exist at the same time.":ph==="critical"?"Above this temperature and pressure, the liquid and gas phases can no longer be told apart.":ph==="sc"?"Above the critical point, the substance is a supercritical fluid: dense like a liquid, but it fills its container like a gas.":"On a line, two phases exist at the same time: phase equilibrium."}</span>`;
     const g=$('[data-r="pt"]');
-    g.addEventListener("pointerdown",e=>{ e.preventDefault(); const mv=ev=>{ const r=$('[data-r="d"] svg').getBoundingClientRect(), sx=(ev.clientX-r.left)*W/r.width, sy=(ev.clientY-r.top)*H/r.height; px=Math.max(0,Math.min(1,(sx-x0)/w)); py=Math.max(0,Math.min(1,(y0-sy)/h)); $('[data-k="x"]').value=px; $('[data-k="y"]').value=py; draw(); }; const up=()=>{ document.removeEventListener("pointermove",mv); document.removeEventListener("pointerup",up); }; document.addEventListener("pointermove",mv); document.addEventListener("pointerup",up); }); }
+    g.addEventListener("pointerdown",e=>{ e.preventDefault(); /* the drawing is made again on every move, so its frame, which stays, follows the finger */ $('[data-r="d"]').setPointerCapture(e.pointerId); const mv=ev=>{ const r=$('[data-r="d"] svg').getBoundingClientRect(), sx=(ev.clientX-r.left)*W/r.width, sy=(ev.clientY-r.top)*H/r.height; px=Math.max(0,Math.min(1,(sx-x0)/w)); py=Math.max(0,Math.min(1,(y0-sy)/h)); $('[data-k="x"]').value=px; $('[data-k="y"]').value=py; draw(); }; const up=()=>{ document.removeEventListener("pointermove",mv); document.removeEventListener("pointerup",up); document.removeEventListener("pointercancel",up); }; document.addEventListener("pointermove",mv); document.addEventListener("pointerup",up); document.addEventListener("pointercancel",up); }); }
   host.querySelectorAll("input[type=range]").forEach(r=>r.addEventListener("input",()=>{ px=+$('[data-k="x"]').value; py=+$('[data-k="y"]').value; draw(); }));
   host.querySelectorAll("[data-s]").forEach(b=>b.addEventListener("click",()=>{ sub=b.dataset.s; host.querySelectorAll("[data-s]").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); draw(); }));
   /* live particles: the phase sets the arrangement, temperature sets the speed, pressure squeezes the gas */
@@ -10140,7 +10154,7 @@ T.segSVG=(pts,i,w=5)=>{ const cols=SEGCOL[i], d=`M${pts.map(p=>p.join(" ")).join
 /* effective "temperature" for the particle engine: chosen so that particles visibly speed up within each sloped segment */
 const KEFF=t=>t<0? 20+230*(t+40)/40 : t<=100? 250+650*t/100 : 900+400*(t-100)/40;
 
-T.HeatCurve=function(host,o={}){ const M=T.curveModel(), N=30, LW=470,LH=360, GW=900,GH=420, cool=!!o.cool;
+T.HeatCurve=function(host,o={}){ const M=T.curveModel(), N=30, LW=470,LH=360, cool=!!o.cool, slim=host.clientWidth>0&&host.clientWidth<560, /* on a phone the graph is drawn narrower, so that its words are large enough to read */ GW=slim?420:900, GH=slim?350:420, gx0=slim?70:86, gw=slim?330:780, gy0=GH-60, gh=GH-100, neg=t=>String(t).replace("-","−");
   host.innerHTML=`<div class="lab-b"><p class="how">Click the <b>hot plate</b> or choose <b>${cool?"Cool":"Heat"}</b> to ${cool?"remove":"add"} heat at a steady rate. You can also drag the <b>yellow point</b> along the curve. The magnifying glass shows the water particles.</p>
     <div class="controls"><span class="ctl-label">Hot plate</span><div class="seg" role="group" aria-label="Hot plate">${[[-1,"Cool"],[0,"Off"],[1,"Heat"]].map(([d,w])=>`<button type="button" data-d="${d}" aria-pressed="${!d}">${w}</button>`).join("")}</div><span class="ctl-label">Speed</span><div class="seg" role="group" aria-label="Speed"><button type="button" data-v="1" aria-pressed="true">Normal</button><button type="button" data-v="4" aria-pressed="false">Fast</button></div><button class="btn ghost sm" type="button" data-r="rs">Start over</button></div>
     <div class="t7-read" data-r="read"></div>
@@ -10155,7 +10169,7 @@ T.HeatCurve=function(host,o={}){ const M=T.curveModel(), N=30, LW=470,LH=360, GW
   /* the hot plate in the picture turns on and off, and the point on the curve can be dragged */
   const L=$('[data-r="l"]'), hot=document.createElement("button"); L.style.position="relative";
   hot.type="button"; hot.className="hc-hit"; hot.style.cssText="left:18px;top:304px;width:166px;height:38px"; L.append(hot); hot.addEventListener("click",()=>{ const d=cool?-1:1; dir=dir||(d>0?Q>=M.tot:Q<=0)?0:d; });
-  const turn=q=>cool?M.tot-q:q, pt=A.BTN.point(gv,{label:cool?"Heat removed":"Heat added",w:GW,max:()=>M.tot,get:()=>turn(Q),set:v=>{ dir=0; Q=turn(v); },value:x=>(x-86)/780*M.tot,xy:v=>[86+v/M.tot*780,360-(M.at(turn(v)).T-M.S.T0)/(M.S.T1-M.S.T0)*320],text:v=>`${Math.round(v).toLocaleString()} J, ${M.at(turn(v)).T.toFixed(0)} °C`});
+  const turn=q=>cool?M.tot-q:q, pt=A.BTN.point(gv,{label:cool?"Heat removed":"Heat added",w:GW,max:()=>M.tot,get:()=>turn(Q),set:v=>{ dir=0; Q=turn(v); },value:x=>(x-gx0)/gw*M.tot,xy:v=>[gx0+v/M.tot*gw,gy0-(M.at(turn(v)).T-M.S.T0)/(M.S.T1-M.S.T0)*gh],text:v=>`${Math.round(v).toLocaleString()} J, ${neg(M.at(turn(v)).T.toFixed(0))} °C`});
   /* the hot plate sits on a canvas that changes size with the page */
   const place=()=>{ const k=cv.offsetWidth/LW; hot.style.cssText=`left:${cv.offsetLeft+18*k}px;top:${cv.offsetTop+304*k}px;width:${166*k}px;height:${38*k}px`; pt.place();
     hot.setAttribute("aria-label",dir?"Turn the hot plate off":"Turn the hot plate on"); host.querySelectorAll("[data-d]").forEach(b=>{ const w=String(+b.dataset.d===dir); if(b.getAttribute("aria-pressed")!==w) b.setAttribute("aria-pressed",w); }); };
@@ -10165,24 +10179,25 @@ T.HeatCurve=function(host,o={}){ const M=T.curveModel(), N=30, LW=470,LH=360, GW
   const NAMES=["Solid (ice) warms","Melting","Liquid (water) warms","Vaporization (boiling)","Gas (water vapor) warms"], CNAMES=["Solid (ice) cools","Freezing","Liquid (water) cools","Condensation","Gas (water vapor) cools"];
   const ENERGY=(i,d)=>i%2===0? `<span><b style="color:#c40000">Kinetic energy ${d<0?"decreases":"increases"}</b>: the particles ${i===0?"vibrate":"move"} ${d<0?"slower":"faster"} and the temperature ${d<0?"falls":"rises"}.</span><span>Potential energy stays the same.</span>` : `<span><b style="color:#005ea3">Potential energy ${d<0?"decreases":"increases"}</b>: the particles move ${d<0?"closer together":"farther apart"}.</span><span>Kinetic energy stays the same, so the temperature stays at ${i===1?"0":"100"} °C.</span>`;
   const segPts=(i,X,Y)=>{ let a=0; for(let k=0;k<i;k++) a+=M.seg[k]; const pts=[]; for(let j=0;j<=24;j++){ const q=a+M.seg[i]*j/24; pts.push([X(q),Y(M.at(q).T)]); } return pts; };
-  function graph(st){ const x0=86,y0=360,w=780,h=320, X=q=>x0+(cool?(M.tot-q):q)/M.tot*w, Y=t=>y0-(t-M.S.T0)/(M.S.T1-M.S.T0)*h;
+  const SHORT=["Solid","Melting","Liquid","Vaporization","Gas"], CSHORT=["Solid","Freezing","Liquid","Condensation","Gas"];
+  function graph(st){ const x0=gx0,y0=gy0,w=gw,h=gh, big=slim?1.25:1, X=q=>x0+(cool?(M.tot-q):q)/M.tot*w, Y=t=>y0-(t-M.S.T0)/(M.S.T1-M.S.T0)*h;
     gc.fillStyle="#fff"; gc.fillRect(0,0,GW,GH);
     gc.strokeStyle="#e3eaee"; gc.lineWidth=1; for(let t=-40;t<=140;t+=20){ gc.beginPath(); gc.moveTo(x0,Y(t)); gc.lineTo(x0+w,Y(t)); gc.stroke(); }
     gc.strokeStyle="#9aa7ad"; gc.setLineDash([5,5]); [0,100].forEach(t=>{ gc.beginPath(); gc.moveTo(x0,Y(t)); gc.lineTo(x0+w,Y(t)); gc.stroke(); }); gc.setLineDash([]);
     gc.strokeStyle=INK; gc.lineWidth=2.5; gc.beginPath(); gc.moveTo(x0,y0-h); gc.lineTo(x0,y0); gc.lineTo(x0+w,y0); gc.stroke();
-    for(let t=-40;t<=140;t+=20) T.label(gc,x0-8,Y(t)+5,String(t).replace("-","−"),{fs:13,a:"end",w:600});
-    T.label(gc,x0+w/2,y0+40,(cool?"Heat removed":"Heat added")+" (J), at a constant rate →",{fs:15}); gc.save(); gc.translate(26,y0-h/2); gc.rotate(-Math.PI/2); T.label(gc,0,0,"Temperature (°C)",{fs:15}); gc.restore();
-    /* the axis counts up from 0 on the left, for heat removed too */ for(let q=0;q<=30000;q+=5000){ const xx=x0+q/M.tot*w; if(xx>x0+w+1||xx<x0-1) continue; gc.beginPath(); gc.moveTo(xx,y0); gc.lineTo(xx,y0+6); gc.stroke(); T.label(gc,xx,y0+20,q.toLocaleString(),{fs:12,w:600}); }
+    for(let t=-40;t<=140;t+=20) T.label(gc,x0-13,Y(t)+5,neg(t),{fs:13*big,a:"end",w:600});
+    T.label(gc,x0+w/2,y0+44,(cool?"Heat removed":"Heat added")+(slim?" (J) →":" (J), at a constant rate →"),{fs:15*big}); gc.save(); gc.translate(slim?18:26,y0-h/2); gc.rotate(-Math.PI/2); T.label(gc,0,0,"Temperature (°C)",{fs:15*big}); gc.restore();
+    /* the axis counts up from 0 on the left, for heat removed too */ for(let q=0;q<=30000;q+=slim?10000:5000){ const xx=x0+q/M.tot*w; if(xx>x0+w+1||xx<x0-1) continue; gc.beginPath(); gc.moveTo(xx,y0); gc.lineTo(xx,y0+6); gc.stroke(); T.label(gc,xx,y0+21,q.toLocaleString(),{fs:12*big,w:600}); }
     /* whole curve faint, the traced part bold and colored */
     for(let i=0;i<5;i++){ const pts=segPts(i,X,Y); gc.globalAlpha=.18; T.segStroke(gc,pts,i,4); gc.globalAlpha=1; }
     let a=0; for(let i=0;i<5;i++){ const qa=a, qb=a+M.seg[i]; a=qb; const s0=Math.max(qa,lo), s1=Math.min(qb,hi); if(s1>s0){ const pts=[]; for(let j=0;j<=24;j++){ const q=s0+(s1-s0)*j/24; pts.push([X(q),Y(M.at(q).T)]); } T.segStroke(gc,pts,i,6); }
-      if(hi>=qa+M.seg[i]*.15&&lo<=qb-M.seg[i]*.15||(i===0||i===4)&&hi>qa&&lo<qb){ const qm=(qa+qb)/2, sm=M.at(qm), nm=(cool?CNAMES:NAMES)[i];
-        if(i%2) T.label(gc,X(qm),Y(sm.T)-14,nm,{fs:14,c:i===1?"#00843c":"#005ea3",halo:1}); else T.label(gc,X(qm)+(cool?-12:12),Y(sm.T)+(i===4?(cool?22:24):(cool?-10:22)),nm,{fs:13.5,a:(i===4)!==cool?"end":"start",halo:1,c:i===0?"#00843c":i===2?"#005ea3":"#c40000"}); } }
+      if(hi>=qa+M.seg[i]*.15&&lo<=qb-M.seg[i]*.15||(i===0||i===4)&&hi>qa&&lo<qb){ const qm=(qa+qb)/2, sm=M.at(qm), nm=(slim?cool?CSHORT:SHORT:cool?CNAMES:NAMES)[i], end=(i===4)!==cool;
+        if(i%2) T.label(gc,X(qm)+(slim&&i===1?(cool?-14:14):0),Y(sm.T)-14,nm,{fs:14*big,c:i===1?"#00843c":"#005ea3",halo:1}); else T.label(gc,X(qm)+(end?-12:12),Y(sm.T)+22,nm,{fs:13.5*big,a:end?"end":"start",halo:1,c:i===0?"#00843c":i===2?"#005ea3":"#c40000"}); } }
     gc.beginPath(); gc.arc(X(Q),Y(st.T),8,0,7); gc.fillStyle="#F2B705"; gc.fill(); gc.strokeStyle=INK; gc.lineWidth=2; gc.stroke(); }
   function scene(st){ c.fillStyle="#fff"; c.fillRect(0,0,LW,LH);
-    const bx=36,by=150,bw=130,bh=150, lvl=st.vap>=1?0:bh*.55*(1-st.vap*.9);
-    if(lvl>0){ c.fillStyle="#cfe9f7"; c.fillRect(bx+2,by+bh-lvl,bw-4,lvl); }
-    if(st.melt<1){ c.fillStyle="#eef8fc"; c.strokeStyle="#6aa9cf"; c.lineWidth=2; const n=Math.ceil(5*(1-st.melt)); for(let k=0;k<n;k++){ const x=bx+12+(k%3)*36, y=by+bh-36-Math.floor(k/3)*30; c.fillRect(x,y,28,28); c.strokeRect(x,y,28,28); } }
+    const bx=36,by=150,bw=130,bh=150, lvl=st.vap>=1?0:bh*.55*(1-st.vap*.9)*st.melt; /* no liquid until some ice has melted */
+    if(lvl>1){ c.fillStyle="#cfe9f7"; c.fillRect(bx+2,by+bh-lvl,bw-4,lvl); }
+    if(st.melt<1){ c.fillStyle="#eef8fc"; c.strokeStyle="#6aa9cf"; c.lineWidth=2; const n=Math.ceil(5*(1-st.melt)); for(let k=0;k<n;k++){ const x=bx+12+(k%3)*36, y=Math.min(by+bh-31,by+bh-lvl-9)-Math.floor(k/3)*30; c.fillRect(x,y,28,28); c.strokeRect(x,y,28,28); } }
     if(st.i===3&&dir){ for(let k=0;k<6;k++){ const yy=by+bh-((performance.now()/24+k*37)%Math.max(10,lvl)); c.beginPath(); c.arc(bx+20+k*18,yy,4,0,7); c.strokeStyle="#5f6b72"; c.lineWidth=1.5; c.stroke(); } }
     if(st.i>=3){ c.strokeStyle="#b9c4c9"; c.lineWidth=3; for(let k=0;k<3;k++){ const x=bx+30+k*35; c.beginPath(); for(let y=0;y<50;y+=2){ const xx=x+Math.sin(y/7+performance.now()/650+k)*5; y?c.lineTo(xx,by-6-y):c.moveTo(xx,by-6); } c.stroke(); } }
     c.lineWidth=3.5; c.strokeStyle=INK; c.beginPath(); c.moveTo(bx-6,by-4); c.lineTo(bx,by+2); c.lineTo(bx,by+bh); c.lineTo(bx+bw,by+bh); c.lineTo(bx+bw,by+2); c.lineTo(bx+bw+6,by-4); c.stroke();
@@ -10190,7 +10205,7 @@ T.HeatCurve=function(host,o={}){ const M=T.curveModel(), N=30, LW=470,LH=360, GW
     if(dir) for(let k=0;k<3;k++){ const ph=(performance.now()/1400+k/3)%1, inn=dir>0; AS.EN.heatC(c,bx+28+k*37,by+bh-(inn?6+ph*30:36-ph*30),inn?0:180,22,Math.sin(ph*Math.PI)); }
     T.label(c,bx+bw/2,by+bh+34,dir>0?"heating":dir<0?"cooling":"off",{fs:14.5,c:dir>0?"#c40000":dir<0?"#005ea3":"#5f6b72"});
     const tx=bx+bw-24, ttop=by-80, tb=by+bh-20, fr=(st.T-M.S.T0)/(M.S.T1-M.S.T0); c.fillStyle="#f6fbfd"; c.fillRect(tx-6,ttop,12,tb-ttop); c.lineWidth=2; c.strokeRect(tx-6,ttop,12,tb-ttop); c.beginPath(); c.arc(tx,tb+7,10,0,7); c.fillStyle="#e23b3b"; c.fill(); c.stroke(); c.fillStyle="#e23b3b"; c.fillRect(tx-3,tb-(tb-ttop-6)*fr,6,(tb-ttop-6)*fr+2);
-    T.label(c,tx,ttop-8,st.T.toFixed(1)+" °C",{fs:15,c:"#c40000"});
+    T.label(c,tx,ttop-8,neg(st.T.toFixed(1))+" °C",{fs:15,c:"#c40000"});
     const mx=330,my=170,mr=118; c.save(); c.beginPath(); c.arc(mx,my,mr,0,7); c.clip(); c.fillStyle="#f4f9fc"; c.fillRect(mx-mr,my-mr,2*mr,2*mr); E.draw(c,mx-90,my-100,1,null); c.restore();
     c.lineWidth=8; c.strokeStyle=INK; c.beginPath(); c.arc(mx,my,mr,0,7); c.stroke(); c.lineWidth=14; c.beginPath(); c.moveTo(mx-mr*.72,my+mr*.72); c.lineTo(mx-mr*1.02,my+mr*1.02); c.stroke();
     c.lineWidth=1.5; c.setLineDash([4,4]); c.strokeStyle="#5f6b72"; c.beginPath(); c.moveTo(bx+bw/2-20,by+bh-40); c.lineTo(mx-mr*.95,my+mr*.3); c.stroke(); c.setLineDash([]); }
@@ -10198,7 +10213,7 @@ T.HeatCurve=function(host,o={}){ const M=T.curveModel(), N=30, LW=470,LH=360, GW
     const st=M.at(Q); E.set(N*(1-st.melt),N*st.vap,KEFF(st.T)); E.step(dt*.4); scene(st); graph(st); place();
     const d=dir||(cool?-1:1), nm=(d<0?CNAMES:NAMES)[st.i], ke=(st.T+273.15)/(140+273.15), pe=st.i<1?.12:st.i===1?.12+.22*st.melt:st.i===2?.34:st.i===3?.34+.6*st.vap:.94;
     $('[data-r="m"]').innerHTML=[["Kinetic energy",ke,"#E00000"],["Potential energy",pe,"#2E75D6"]].map(([n,v,col])=>`<div><div class="t7-bar"><i style="height:${(v*100).toFixed(1)}%;background:${col}"></i></div><b>${n}</b></div>`).join("");
-    $('[data-r="read"]').innerHTML=`<span>Temperature <b>${st.T.toFixed(1)} °C</b></span><span>Heat ${cool?"removed":"added"} <b>${Math.round(cool?M.tot-Q:Q).toLocaleString()} J</b></span>`;
+    $('[data-r="read"]').innerHTML=`<span>Temperature <b>${neg(st.T.toFixed(1))} °C</b></span><span>Heat ${cool?"removed":"added"} <b>${Math.round(cool?M.tot-Q:Q).toLocaleString()} J</b></span>`;
     if(st.i!==lastI){ lastI=st.i; $('[data-r="info"]').innerHTML=`<b style="font-size:18px;color:${st.i%2?"#1b2328":PH[["s","s","l","g","g"][st.i]]}">${nm}</b>${ENERGY(st.i,d)}${st.i%2?"<span>Flat segment: the longer it is, the more heat the phase change takes.</span>":"<span>Sloped segment.</span>"}`; } });
 };
 
@@ -10246,7 +10261,9 @@ T.CapacityDemo=function(host){ const m=10.0, T0=20.0, P=20; let q=0, auto=false,
     $('[data-r="q"]').innerHTML=`Heat added to each block: <b>${Math.round(q)} J</b>`;
     if(auto){ const GW=300,GH=300,x0=46,y0=250,w=236,h=210, X=s=>x0+Math.min(1,s/60)*w, Y=v=>y0-(v-20)/80*h;
       let g=`<line x1="${x0}" y1="${y0}" x2="${x0+w}" y2="${y0}" stroke="${INK}" stroke-width="2"/><line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y0-h}" stroke="${INK}" stroke-width="2"/>${[20,40,60,80,100].map(v=>`<line x1="${x0}" y1="${Y(v)}" x2="${x0+w}" y2="${Y(v)}" stroke="#e6edf0"/>`+T.t(x0-6,Y(v)+4,v,{a:"end",fs:7.5,w:600})).join("")}${T.t(x0+w/2,y0+32,"Time (s)",{fs:9})}<text transform="translate(14 ${y0-h/2}) rotate(-90)" text-anchor="middle" font-family="Inter,Arial" font-size="9" font-weight="700">Temperature (°C)</text>`;
-      T.CAP.forEach(([n,sym,c,col],i)=>{ g+=`<polyline points="${hist.map(p=>`${X(p[0]).toFixed(1)},${Y(Math.min(100,T0+p[1]/(m*c))).toFixed(1)}`).join(" ")}" fill="none" stroke="${col==="#B7B7B7"?"#8c959a":col}" stroke-width="3"/>`; const last=hist[hist.length-1]; if(last) g+=T.t(X(last[0])+4,Y(Math.min(100,T0+last[1]/(m*c)))+4,sym,{a:"start",fs:9,c:col==="#B7B7B7"?"#5f6b72":col}); });
+      /* the names at the ends of the lines keep 11 units apart, from the bottom up */
+      const last0=hist[hist.length-1], at={}; if(last0){ let low=1e9; T.CAP.map(([n,sym,c])=>[sym,Y(Math.min(100,T0+last0[1]/(m*c)))+4]).sort((p,r)=>r[1]-p[1]).forEach(([s,yy])=>{ low=at[s]=Math.min(yy,low-11); }); const top=Math.min(...Object.values(at)), lift=Math.max(0,y0-h+2-top); if(lift) Object.keys(at).forEach(s=>at[s]=Math.min(y0+2,at[s]+lift)); }
+      T.CAP.forEach(([n,sym,c,col],i)=>{ g+=`<polyline points="${hist.map(p=>`${X(p[0]).toFixed(1)},${Y(Math.min(100,T0+p[1]/(m*c))).toFixed(1)}`).join(" ")}" fill="none" stroke="${col==="#B7B7B7"?"#8c959a":col}" stroke-width="3"/>`; const last=hist[hist.length-1]; if(last) g+=T.t(X(last[0])+4,at[sym],sym,{a:"start",fs:9,c:col==="#B7B7B7"?"#5f6b72":col}); });
       $('[data-r="g"]').innerHTML=T.svg(GW,GH,g,"Temperature of each block versus time",{w:300}); }
     host.querySelector(".status").innerHTML= q? `Same heat, different temperature changes. Copper’s temperature rose the most and water’s the least. The <b>higher</b> the specific heat capacity, the <b>smaller</b> the temperature change for the same amount of heat${auto?", and the less steep its line on the graph":""}.` : "Predict: which block will heat up the most?"; }
   host.querySelectorAll("[data-m]").forEach(b=>b.addEventListener("click",()=>{ auto=b.dataset.m==="auto"; host.querySelectorAll("[data-m]").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); q=0; hist=[[0,0]]; run=false; $('[data-r="add"]').textContent=auto?"Start heating":"Add 100 J"; $('[data-r="g"]').style.display=auto?"":"none"; draw(); }));
@@ -10257,7 +10274,7 @@ T.CapacityDemo=function(host){ const m=10.0, T0=20.0, P=20; let q=0, auto=false,
 
 /* ---------- melting vs. boiling with the same heater: watch how much of each changes phase ---------- */
 T.LatentDemo=function(host){ const P=100, m=50, W=660,H=340;
-  host.innerHTML=`<div class="lab-b"><p class="how">Both hot plates deliver the same heat: 100 J every second. The left beaker holds 50 g of ice at 0 °C; the right beaker holds 50 g of water boiling at 100 °C. Press <b>Start</b>.</p>
+  host.innerHTML=`<div class="lab-b"><p class="how">Both hot plates deliver the same heat: 100 J every second. The left beaker holds 50.0 g of ice at 0 °C; the right beaker holds 50.0 g of water boiling at 100 °C. Press <b>Start</b>.</p>
     <div class="controls"><button class="btn" type="button" data-r="go">Start</button><button class="btn ghost sm" type="button" data-r="rs">Start over</button><span class="t7-read" data-r="t"></span></div><div class="t7-cv-wrap"></div><div class="status" aria-live="polite"></div></div>`;
   const cv=T.canvas(W,H,"Ice melting in one beaker and water boiling in another, heated at the same rate"), c=cv.getContext("2d"); host.querySelector(".t7-cv-wrap").appendChild(cv);
   const $=s=>host.querySelector(s), msg=$(".status"); let q=0, run=false, t=0; const bub=[...Array(14)].map((_,i)=>({x:Math.random(),y:Math.random()}));
@@ -10266,18 +10283,18 @@ T.LatentDemo=function(host){ const P=100, m=50, W=660,H=340;
   const beaker=(x,y,w,h)=>{ c.lineWidth=3.5; c.strokeStyle=INK; c.beginPath(); c.moveTo(x-6,y-4); c.lineTo(x,y+2); c.lineTo(x,y+h); c.lineTo(x+w,y+h); c.lineTo(x+w,y+2); c.lineTo(x+w+6,y-4); c.stroke(); };
   const plate=(x,y,w,on)=>{ c.fillStyle=on?"#e8553a":"#9aa7ad"; c.fillRect(x-10,y+4,w+20,10); c.lineWidth=2; c.strokeStyle=INK; c.strokeRect(x-10,y+4,w+20,10); c.fillStyle="#dfe5e8"; c.fillRect(x-18,y+14,w+36,28); c.strokeRect(x-18,y+14,w+36,28); T.label(c,x+w/2,y+33,"100 J/s",{fs:12}); };
   const therm=(x,y,val)=>{ c.fillStyle="#f6fbfd"; c.fillRect(x-6,y,12,110); c.lineWidth=2; c.strokeStyle=INK; c.strokeRect(x-6,y,12,110); c.beginPath(); c.arc(x,y+118,10,0,7); c.fillStyle="#e23b3b"; c.fill(); c.stroke(); const fr=val/110; c.fillStyle="#e23b3b"; c.fillRect(x-3,y+110-104*fr,6,104*fr+4); T.label(c,x,y-8,val+" °C",{fs:14,c:"#c40000"}); };
-  T.loop(cv,dt=>{ if(run){ t+=dt; q=Math.min(m*334,q+P*dt*8); if(q>=m*334){ run=false; $('[data-r="go"]').textContent="Start"; msg.innerHTML=`In the time it took to melt all 50 g of ice (16,700 J), only <b>${(16700/2260).toFixed(1)} g</b> of water boiled away. Vaporization takes about <b>7 times</b> as much heat per gram as melting (H<sub>v</sub> = 2260 J/g vs. H<sub>f</sub> = 334 J/g): pulling liquid particles completely apart into a gas takes much more energy than loosening a solid into a liquid.`; } }
+  T.loop(cv,dt=>{ if(run){ t+=dt; q=Math.min(m*334,q+P*dt*8); if(q>=m*334){ run=false; $('[data-r="go"]').textContent="Start"; msg.innerHTML=`In the time it took to melt all 50.0 g of ice (16,700 J), only <b>${(16700/2260).toFixed(1)} g</b> of water boiled away. Vaporization takes about <b>7 times</b> as much heat per gram as melting (H<sub>v</sub> = 2260 J/g vs. H<sub>f</sub> = 334 J/g): pulling liquid particles completely apart into a gas takes much more energy than loosening a solid into a liquid.`; } }
     const melted=q/334, boiled=q/2260; $('[data-r="t"]').innerHTML=`Heat added to each: <b>${Math.round(q).toLocaleString()} J</b> (${(q/P).toFixed(0)} s)`;
     c.fillStyle="#fff"; c.fillRect(0,0,W,H);
     /* left: ice melting */ const lx=70, ly=110, bw=170, bh=150; const water=melted/m; c.fillStyle="#cfe9f7"; const wl=12+water*70; c.fillRect(lx+2,ly+bh-wl,bw-4,wl);
     const ice=1-water; if(ice>0.002){ const sz=36*Math.sqrt(ice); c.fillStyle="#f1fafe"; c.strokeStyle="#6aa9cf"; c.lineWidth=2.2; for(let k=0;k<4;k++){ const x=lx+14+k*38+(36-sz)/2, y=Math.min(ly+bh-3-sz,ly+bh-wl-sz*.45); c.fillRect(x,y,sz,sz); c.strokeRect(x,y,sz,sz); } }
     beaker(lx,ly,bw,bh); plate(lx,ly+bh,bw,run); if(run) [.3,.7].forEach((f,k)=>{ const ph=(t*.8+k/2)%1; AS.EN.heatC(c,lx+bw*f,ly+bh-8-ph*24,0,20,Math.sin(ph*Math.PI)); }); therm(lx+bw-20,ly-30,0);
-    T.label(c,lx+bw/2,40,"Ice at 0 °C: melting",{fs:16,c:"#00843c"}); T.label(c,lx+bw/2,ly+bh+66,`Melted: ${melted.toFixed(1)} g of 50 g`,{fs:15});
+    T.label(c,lx+bw/2,40,"Ice at 0 °C: melting",{fs:16,c:"#00843c"}); T.label(c,lx+bw/2,ly+bh+66,`Melted: ${melted.toFixed(1)} g of 50.0 g`,{fs:15});
     /* right: water boiling */ const rx=420; const left=1-boiled/m, wl2=12+left*70; c.fillStyle="#cfe9f7"; c.fillRect(rx+2,ly+bh-wl2,bw-4,wl2);
     bub.forEach((b,i)=>{ if(run){ b.y+=dt*1.4; if(b.y>1){ b.y=0; b.x=Math.random(); } } const x=rx+14+b.x*(bw-28), y=ly+bh-6-b.y*(wl2-10); c.beginPath(); c.arc(x,y,3+b.y*3,0,7); c.lineWidth=1.5; c.strokeStyle="#5f6b72"; c.stroke(); });
-    c.strokeStyle="#b9c4c9"; c.lineWidth=3; for(let k=0;k<3;k++){ const x=rx+40+k*45; c.beginPath(); for(let y=0;y<60;y+=2){ const xx=x+Math.sin(y/8+t*4+k)*6; y?c.lineTo(xx,ly-8-y):c.moveTo(xx,ly-8); } c.stroke(); }
+    c.strokeStyle="#b9c4c9"; c.lineWidth=3; for(let k=0;k<3;k++){ const x=rx+30+k*36; c.beginPath(); for(let y=0;y<44;y+=2){ const xx=x+Math.sin(y/8+t*4+k)*6; y?c.lineTo(xx,ly-8-y):c.moveTo(xx,ly-8); } c.stroke(); }
     beaker(rx,ly,bw,bh); plate(rx,ly+bh,bw,run); if(run) [.3,.7].forEach((f,k)=>{ const ph=(t*.8+k/2)%1; AS.EN.heatC(c,rx+bw*f,ly+bh-8-ph*24,0,20,Math.sin(ph*Math.PI)); }); therm(rx+bw-20,ly-30,100);
-    T.label(c,rx+bw/2,40,"Water at 100 °C: boiling",{fs:16,c:"#c40000"}); T.label(c,rx+bw/2,ly+bh+66,`Boiled away: ${boiled.toFixed(1)} g of 50 g`,{fs:15}); });
+    T.label(c,rx+bw/2,40,"Water at 100 °C: boiling",{fs:16,c:"#c40000"}); T.label(c,rx+bw/2,ly+bh+66,`Boiled away: ${boiled.toFixed(1)} g of 50.0 g`,{fs:15}); });
 };
 })();
 
@@ -10630,9 +10647,9 @@ T.RateSim2=function(host){ const W=760,H=380;
     c.fillStyle="#a9cdf0"; c.fillRect(cx2,cy-120,bw,240); c.strokeRect(cx2,cy-120,bw,240);
     const mk=["#c98a4b","#b9c2c8","#8e979c","#cfe8f2","#9fd3f2","#e8e1c4","#f4f1e8"][v.m]; c.fillStyle=mk; c.fillRect(sx,cy-slabH/2,slabW,slabH); c.strokeRect(sx,cy-slabH/2,slabW,slabH);
     T.label(c,hx+bw/2,cy-130,`Hot block: ${hotT} °C`,{fs:15,c:R}); T.label(c,cx2+bw/2,cy-130,"Cold block: 20 °C",{fs:15,c:B});
-    T.label(c,sx+slabW/2,cy+slabH/2+20,MATS[v.m][0],{fs:13}); T.label(c,sx+slabW/2,cy+slabH/2+36,`k = ${MATS[v.m][1]}`,{fs:13,c:P});
+    { const yk=cy+Math.max(120,slabH/2)+(slabH>240?13:16); T.label(c,sx+slabW/2,yk,`${MATS[v.m][0]}, k = ${MATS[v.m][1]}`,{fs:14,c:P}); }
     /* d and A dimension marks */
-    c.strokeStyle=INK; c.lineWidth=1.5; c.beginPath(); c.moveTo(sx,cy-slabH/2-12); c.lineTo(sx+slabW,cy-slabH/2-12); c.moveTo(sx,cy-slabH/2-17); c.lineTo(sx,cy-slabH/2-7); c.moveTo(sx+slabW,cy-slabH/2-17); c.lineTo(sx+slabW,cy-slabH/2-7); c.stroke(); T.label(c,sx+slabW/2,cy-slabH/2-20,`d = ${v.d} cm`,{fs:13,halo:1});
+    c.strokeStyle=INK; c.lineWidth=1.5; { const yd=cy-Math.max(120,slabH/2)-8; c.beginPath(); c.moveTo(sx,yd); c.lineTo(sx+slabW,yd); c.moveTo(sx,yd-5); c.lineTo(sx,yd+5); c.moveTo(sx+slabW,yd-5); c.lineTo(sx+slabW,yd+5); c.stroke(); T.label(c,sx+slabW/2,yd-9,`d = ${v.d} cm`,{fs:13}); }
     /* heat packets: more and faster when the rate is higher */
     acc+=dt*(1+L*26); while(acc>1){ acc-=1; packets.push({x:sx-6,y:cy+(Math.random()-.5)*(slabH-14),s:30+L*260}); }
     packets.forEach(p=>p.x+=p.s*dt); packets=packets.filter(p=>p.x<cx2+30);
@@ -10669,7 +10686,7 @@ T.PhaseQuiz=function(host){ let cur=null, n=0, right=0;
     [[ym,"Melting point",s[2]],[yb,"Boiling point",s[3]]].forEach(([y,l,val])=>{ v+=`<line x1="${tx+tw/2}" y1="${y}" x2="${tx+tw/2+16}" y2="${y}" stroke="${INK}" stroke-width="2.5"/>`+(reveal?"":TT(tx+tw/2+22,y-4,l,{fs:12,a:"start",c:"#5f6b72",w:700})+TT(tx+tw/2+22,y+12,fmt(val)+" °C",{fs:14,a:"start"})); if(reveal) v+=TT(tx+tw/2+20,y+5,(l[0]==="M"?"mp ":"bp ")+fmt(val)+" °C",{fs:12.5,a:"start",c:INK}); });
     if(reveal) v+=`<line x1="${tx+tw/2}" y1="${yL}" x2="${302}" y2="${yL}" stroke="#b05d00" stroke-width="2.5" stroke-dasharray="6 4"/>`; v+=`<path d="M${tx-tw/2-4} ${yL}l-12-8v16z" fill="#F28C28" stroke="${INK}" stroke-width="1.5"/>`+TT(tx-tw/2-20,yL+5,fmt(te)+" °C",{fs:14,a:"end",c:"#b05d00"});
     $("th").innerHTML=T.svg(W,H,v,`Thermometer: melting point ${s[2]} °C, boiling point ${s[3]} °C, temperature ${te} °C`,{w:W}); }
-  function next(){ g.fresh(); g.msg(""); if(n>=8){ $("o").innerHTML=""; $("after").innerHTML=""; $("th").innerHTML=""; g.msg(`Done: ${right} of 8 correct. Press Next to play again.`,right>=6?"good":""); n=0; right=0; g.paint(); return; }
+  function next(){ g.fresh(); g.msg(""); if(n>=8){ $("o").innerHTML=""; $("after").innerHTML=""; $("th").innerHTML=""; g.msg(`Done: ${right} of 8 correct. Press Next to play again.`,right>=6?"good":""); g.paint(); n=0; right=0; return; }
     let s,p,tries=0; do{ s=A.shuffle(SUBS.slice())[0]; p=A.shuffle(PLACES.slice())[0]; tries++; } while(tries<40 && (Math.abs(p[1]-s[2])<3||Math.abs(p[1]-s[3])<3));
     cur={s,p,ans:phaseOf(s,p[1])}; n++; g.paint();
     $("sub").innerHTML=`<small>Substance</small><b>${s[0]}, ${s[1]}</b><div class="t7-pq-nums"><span>Melting point <b>${fmt(s[2])} °C</b></span><span>Boiling point <b>${fmt(s[3])} °C</b></span></div>`;
@@ -10711,8 +10728,8 @@ T.figKC=()=>{ let s="";
   s+=panel(400,"Specific heat capacity (c)","How MUCH heat changes its temperature?");
   /* same heat added to 100 g of water and 100 g of iron */
   const thermo=(x,fr,read,col)=>A.U1.thermo(x,120,126,14,12,fr)+TT(x,108,read,{fs:15,c:col});
-  s+=`<path d="M425 200h110v80q0 8-8 8h-94q-8 0-8-8z" fill="#9fd3f2" stroke="${INK}" stroke-width="2.5"/>`+TT(480,250,"100 g water",{fs:13});
-  s+=`<rect x="600" y="215" width="100" height="60" rx="5" fill="#8e979c" stroke="${INK}" stroke-width="2.5"/>`+TT(650,250,"100 g iron",{fs:13,c:"#fff"});
+  s+=`<path d="M425 200h110v80q0 8-8 8h-94q-8 0-8-8z" fill="#9fd3f2" stroke="${INK}" stroke-width="2.5"/>`+TT(480,250,"100.0 g water",{fs:13});
+  s+=`<rect x="600" y="215" width="100" height="60" rx="5" fill="#8e979c" stroke="${INK}" stroke-width="2.5"/>`+TT(650,250,"100.0 g iron",{fs:13,c:"#fff"});
   s+=thermo(560,.22,"+4.8 °C",B)+thermo(728,.85,"+44.5 °C",R);
   s+=`<rect x="438" y="292" width="300" height="22" rx="5" fill="#F2B705" stroke="${INK}" stroke-width="1.5"/>`+TT(588,308,"2000 J of heat added to each",{fs:13});
   s+=TT(585,334,"c (water) = 4.18   ·   c (iron) = 0.449 J/g·K",{fs:13.5,c:P});
@@ -10885,8 +10902,8 @@ T.LabelHeat=function(host){ let si=0, dd=null;
 /* ---------- Hot or Cold Dissolving: 10 g of KCl or CaCl2 in 50 mL of water ---------- */
 const SALTS2={KCl:{name:"Potassium chloride, KCl",M:74.55,dH:17.22},CaCl2:{name:"Calcium chloride, CaCl₂",M:110.98,dH:-81.33}};
 T.DissolveLab=function(host){ const W=640,H=300, T0=22.0;
-  host.innerHTML=`<div class="lab-b"><p class="how">Choose a salt and press <b>Add 10 g</b>. The thermometer is read every 2 minutes and the data table fills in. Then decide whether dissolving the salt is endothermic or exothermic.</p>
-    <div class="controls"><div class="seg" data-r="salt"><button type="button" data-v="KCl" aria-pressed="true">KCl</button><button type="button" data-v="CaCl2" aria-pressed="false">CaCl₂</button></div><button class="btn" type="button" data-r="go">Add 10 g</button><button class="btn ghost" type="button" data-r="rs">Start over</button></div>
+  host.innerHTML=`<div class="lab-b"><p class="how">Choose a salt and press <b>Add 10.0 g</b>. The thermometer is read every 2 minutes and the data table fills in. Then decide whether dissolving the salt is endothermic or exothermic.</p>
+    <div class="controls"><div class="seg" data-r="salt"><button type="button" data-v="KCl" aria-pressed="true">KCl</button><button type="button" data-v="CaCl2" aria-pressed="false">CaCl₂</button></div><button class="btn" type="button" data-r="go">Add 10.0 g</button><button class="btn ghost" type="button" data-r="rs">Start over</button></div>
     <div class="t7-row"><div class="t7-cv-wrap" data-r="cv" style="max-width:640px"></div><div class="tbl-wrap" style="flex:0 1 260px"><table class="nt" data-r="tbl"></table></div></div>
     <div class="controls" data-r="ask" hidden><span class="ctl-label">Dissolving this salt is</span><div class="seg"><button type="button" data-v="endo">Endothermic</button><button type="button" data-v="exo">Exothermic</button></div></div>
     <div class="status" data-r="msg" aria-live="polite"></div></div>`;
@@ -10895,7 +10912,7 @@ T.DissolveLab=function(host){ const W=640,H=300, T0=22.0;
   const dT=s=>{ const S=SALTS2[s], q=10/S.M*S.dH*1000; return -q/(60*4.18); };
   const temp=tm=>{ if(tm<0) return T0; const d=dT(salt); return T0+d*(1-Math.exp(-tm/0.9))-(d)*0.03*Math.max(0,tm-2); };
   function table(){ $("tbl").innerHTML=`<tr><th>Time (min)</th><th>Temperature (°C)</th></tr>`+[0,2,4,6,8,10].map(m=>`<tr><td>${m}</td><td>${rows[m]!==undefined?rows[m].toFixed(1):""}</td></tr>`).join(""); }
-  function reset(){ t=-1; rows=[]; grains=[]; table(); $("ask").hidden=true; $("msg").className="status"; $("msg").innerHTML=`${SALTS2[salt].name}: 10 g, added to 50 mL of water at ${T0.toFixed(1)} °C.`; A.$$('[data-r="ask"] button',host).forEach(b=>b.className=""); }
+  function reset(){ t=-1; rows=[]; grains=[]; table(); $("ask").hidden=true; $("msg").className="status"; $("msg").innerHTML=`${SALTS2[salt].name}: 10.0 g, added to 50.0 mL of water at ${T0.toFixed(1)} °C.`; A.$$('[data-r="ask"] button',host).forEach(b=>b.className=""); }
   $("go").addEventListener("click",()=>{ if(t>=0) return; t=0; rows[0]=T0; table(); for(let i=0;i<40;i++) grains.push({x:200+Math.random()*120,y:60+Math.random()*30,v:30+Math.random()*40,r:3+Math.random()*2}); });
   $("rs").addEventListener("click",reset);
   A.$$('[data-r="salt"] button',host).forEach(b=>b.addEventListener("click",()=>{ salt=b.dataset.v; A.$$('[data-r="salt"] button',host).forEach(x=>x.setAttribute("aria-pressed",String(x===b))); reset(); }));
@@ -10916,13 +10933,13 @@ T.DissolveLab=function(host){ const W=640,H=300, T0=22.0;
     c.strokeStyle=INK; c.lineWidth=3; c.lineJoin="round"; c.beginPath(); c.moveTo(bx0-10,btop-6); c.quadraticCurveTo(bx0-2,btop-2,bx0,btop+8); c.lineTo(bx0,bbot-6); c.quadraticCurveTo(bx0,bbot,bx0+6,bbot); c.lineTo(bx1-6,bbot); c.quadraticCurveTo(bx1,bbot,bx1,bbot-6); c.lineTo(bx1,btop); c.lineTo(bx1+5,btop-4); c.stroke();
     T.label(c,bx0+26,btop+18,"mL",{fs:14,c:"#5f6b72"});
     /* the salt: a weighing boat above the beaker until it is added */
-    if(t<0){ c.fillStyle="#fff"; c.strokeStyle=INK; c.lineWidth=2; c.beginPath(); c.moveTo(196,46); c.lineTo(204,30); c.lineTo(276,30); c.lineTo(284,46); c.closePath(); c.fill(); c.stroke(); c.fillStyle="#f2f2f2"; c.beginPath(); c.moveTo(210,32); c.quadraticCurveTo(240,16,270,32); c.fill(); c.stroke(); T.label(c,240,18,`10 g ${salt==="CaCl2"?"CaCl₂":"KCl"}`,{fs:16}); }
+    if(t<0){ c.fillStyle="#fff"; c.strokeStyle=INK; c.lineWidth=2; c.beginPath(); c.moveTo(196,46); c.lineTo(204,30); c.lineTo(276,30); c.lineTo(284,46); c.closePath(); c.fill(); c.stroke(); c.fillStyle="#f2f2f2"; c.beginPath(); c.moveTo(210,32); c.quadraticCurveTo(240,16,270,32); c.fill(); c.stroke(); T.label(c,240,18,`10.0 g ${salt==="CaCl2"?"CaCl₂":"KCl"}`,{fs:16}); }
     grains.forEach(g=>{ if(g.y<262){ g.y+=g.v*dt; } g.r=Math.max(0,g.r-dt*(t>0?1.6:0)); if(g.r>0){ c.beginPath(); c.arc(g.x,g.y,g.r,0,7); c.fillStyle="#fff"; c.fill(); c.lineWidth=1; c.strokeStyle=INK; c.stroke(); } });
     /* thermometer standing in the water (same drawing as the other thermometers) */
     const fr=(cur+10)/60; A.U1.cvThermo(c,300,24,230,14,12,fr,"#e23b3b");
     const lvY=24+230-(230-7)*Math.max(0,Math.min(1,fr)); c.strokeStyle="#5f6b72"; c.lineWidth=1.2; c.setLineDash([3,3]); c.beginPath(); c.moveTo(310,lvY); c.lineTo(392,lvY); c.stroke(); c.setLineDash([]);
     T.label(c,398,lvY+5,`${cur.toFixed(1)} °C`,{fs:16,a:"start",c:cur<T0-0.2?B:cur>T0+0.2?R:INK});
-    T.label(c,260,296,`50 mL water${t>=0?" + 10 g "+(salt==="CaCl2"?"CaCl₂":"KCl"):""}`,{fs:16});
+    T.label(c,260,296,`50.0 mL water${t>=0?" + 10.0 g "+(salt==="CaCl2"?"CaCl₂":"KCl"):""}`,{fs:16});
     /* stopwatch */
     const sx=560,sy=120,sr=40, tm=t<0?0:t; c.fillStyle="#5f6b72"; c.fillRect(sx-7,sy-sr-14,14,10); c.beginPath(); c.arc(sx,sy,sr+5,0,7); c.fillStyle="#2b3a42"; c.fill(); c.beginPath(); c.arc(sx,sy,sr,0,7); c.fillStyle="#fff"; c.fill();
     c.strokeStyle=INK; c.lineWidth=1.5; for(let k=0;k<12;k++){ const a=k/12*Math.PI*2; c.beginPath(); c.moveTo(sx+Math.sin(a)*(sr-3),sy-Math.cos(a)*(sr-3)); c.lineTo(sx+Math.sin(a)*(sr-(k%3?7:11)),sy-Math.cos(a)*(sr-(k%3?7:11))); c.stroke(); }
@@ -10955,7 +10972,7 @@ T.EnergyStations=function(host){ let i=0, phase="predict", t=0, guess=null, done
     const cv=T.canvas(420,220,"A thermometer in the reaction"), c=cv.getContext("2d"); g.stage.querySelector('[data-r="cv"]').appendChild(cv);
     A.$$('[data-r="o"] button',g.stage).forEach(b=>b.addEventListener("click",()=>{ if(phase!=="predict") return; guess=b.dataset.v; b.classList.add("armed"); phase="run"; g.msg("Prediction recorded. Watch the thermometer…"); }));
     T.loop(cv,dt=>{ if(phase==="run"){ t=Math.min(1,t+dt/3); if(t>=1){ phase="done"; const right=(guess==="endo")===st.endo; A.$$('[data-r="o"] button',g.stage).forEach(b=>{ if((b.dataset.v==="endo")===st.endo) b.classList.add("right"); else if(b.dataset.v===guess) b.classList.add("wrong"); });
-          if(right){ g.win(); g.msg("✔ "+st.why,"good"); } else { g.lose(); g.msg("Not this time. "+st.why,"bad"); } } }
+          if(right){ g.win(); g.msg("✔ "+st.why,"good"); } else { g.lose(); g.over&&g.over(); g.msg("Not this time. "+st.why,"bad"); } done.add(i); if(done.size===4){ done.clear(); g.msg((right?"✔ ":"Not this time. ")+st.why+" <b>You have finished all four stations.</b> Press Next to go through them again.",right?"good":"bad"); } } }
       const cur=21+st.dT*(phase==="predict"?0:1-Math.pow(1-t,2));
       c.fillStyle="#fff"; c.fillRect(0,0,420,220); const tx=60, top=26, len=150, fr=(cur-5)/30;
       A.U1.cvThermo(c,tx,top,len,16,15,fr,"#e23b3b");
@@ -11063,7 +11080,7 @@ T.HessGame=function(host){ let mode="easy", cur=null, ops=[], open=-1, summed=fa
     A.$$("[data-op]",g.stage).forEach(b=>b.addEventListener("click",()=>{ const o=ops[open], k=b.dataset.op;
       if(k==="rev") o.rev=!o.rev; else if(k==="x2") o.f*=2; else if(k==="x3") o.f*=3; else if(k==="d2") o.f/=2; else { o.rev=false; o.f=1; }
       if(o.f>8||o.f<.25){ o.f=Math.min(8,Math.max(.25,o.f)); g.msg("That factor is larger (or smaller) than any of these problems need.","warn"); } draw(); }));
-    A.$$("[data-nd]",g.stage).forEach(row=>{ const i=+row.dataset.nd, inp=row.querySelector("input"), go=()=>{ const p=A.parseTyped(inp.value.replace(/−/g,"-")); if(!p){ g.msg("Type a number, with a negative sign if ΔH is negative.","warn"); return; }
+    A.$$("[data-nd]",g.stage).forEach(row=>{ const i=+row.dataset.nd, inp=row.querySelector("input"), go=()=>{ const p=A.parseTyped(inp.value.replace(/−/g,"-")); if(!p){ g.msg(A.numMsg(inp.value,"Type a number, with a negative sign if ΔH is negative."),"warn"); return; }
         const ok=Math.abs(p.v-man[i].dH)<=.15; A.markBox(inp,ok); if(!ok){ g.msg(Math.abs(p.v+man[i].dH)<=.15?"Check the sign: reversing an equation flips the sign of ΔH.":"Start from the original ΔH. Flip its sign if you reversed the equation, and multiply or divide it by the same factor as the equation.","bad"); return; }
         conf[i]=sig(i); g.msg("✔ That is the new ΔH for "+H.opLabel(cur.given[i].L,ops[i])+".","good"); draw(); };
       row.querySelector("button").addEventListener("click",go); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); });
@@ -11075,12 +11092,12 @@ T.HessGame=function(host){ let mode="easy", cur=null, ops=[], open=-1, summed=fa
     H.fit(g.stage);
     if(!ok){ g.lose(); const miss=[]; cur.target.R.concat(cur.target.P).forEach(s=>{ const inR=cur.target.R.includes(s), side=inR?S.nR:S.nP, f=side.find(x=>key(x)===key(s)); if(!f||Math.abs(f[0]-s[0])>1e-9) miss.push(`${fr(s[0])||1} ${T.f(s[1])}(${s[2]}) on the ${inR?"reactant":"product"} side`); });
       HH.miss("sum",`The sum does not match the target equation yet. The target needs ${miss.length?miss.join(", "):"no extra species"}. Change the equations and add again.`,{setup:cur.right? "the target is made from "+cur.right.map((o,k)=>H.opLabel(cur.given[k].L,o)).join(", ") : "",fill:cur.right? ()=>{ ops=cur.right.map(x=>({...x})); draw(); add(); } : null}); return; }
-    summed=true; open=-1; draw(); g.stage.querySelector('[data-r="sum"]').innerHTML=box.innerHTML; if(mode==="hard") newDH(man,S); else step5(man,S); }
+    summed=true; open=-1; draw(); g.msg("✔ The sum matches the target equation. Do the next step, below.","good"); HH.ok("sum"); g.stage.querySelector('[data-r="sum"]').innerHTML=box.innerHTML; if(mode==="hard") newDH(man,S); else step5(man,S); }
   /* Hard: type the new ΔH of each changed equation, checked one at a time, before the final sum */
   function newDH(man,S){ const idxs=cur.given.map((e,i)=>i).filter(i=>ops[i].rev||ops[i].f!==1); if(!idxs.length){ step5(man,S); return; }
     const row=A.h("div",{class:"hs-row hs-ndrow"}); row.innerHTML=`<div class="hs-step"><span><u>Step 5</u>: New ΔH of each changed equation</span></div><div class="hs-mid">${idxs.map(i=>`<div class="hs-newdh" data-nd="${i}"><span><b style="color:${LC[i]}">${H.opLabel(cur.given[i].L,ops[i])}</b> <span class="hs-orig">(original ΔH = ${kJ(cur.given[i].dH)})</span></span><span class="mth">ΔH =</span><input class="inp" style="width:120px" aria-label="new delta H for equation ${cur.given[i].L}"><b>kJ</b><button type="button" class="btn sm">Check</button></div>`).join("")}</div><div class="hs-dh"></div>`;
     g.stage.querySelector('[data-r="sum"]').appendChild(row); H.fit(g.stage); const ok={};
-    A.$$("[data-nd]",row).forEach(r=>{ const i=+r.dataset.nd, inp=r.querySelector("input"), b=r.querySelector("button"), go=()=>{ if(ok[i]) return; const p=A.parseTyped(inp.value.replace(/−/g,"-")); if(!p){ g.msg("Type a number, with a negative sign if ΔH is negative.","warn"); return; }
+    A.$$("[data-nd]",row).forEach(r=>{ const i=+r.dataset.nd, inp=r.querySelector("input"), b=r.querySelector("button"), go=()=>{ if(ok[i]) return; const p=A.parseTyped(inp.value.replace(/−/g,"-")); if(!p){ g.msg(A.numMsg(inp.value,"Type a number, with a negative sign if ΔH is negative."),"warn"); return; }
         const good=((v,w)=>Math.abs(v-w)<=.15||(Math.abs(v-w)<=Math.abs(w)*.005&&Math.sign(v)===Math.sign(w)))(p.v,man[i].dH); A.markBox(inp,good); if(!good){ g.lose(); HH.miss("nd"+i,Math.abs(p.v+man[i].dH)<=.15?"Check the sign: reversing an equation flips the sign of ΔH.":"Start from the original ΔH. Flip its sign if you reversed the equation, and multiply or divide it by the same factor as the equation.",{setup:`new ΔH = ${ops[i].rev?"−":""}(${kJ(cur.given[i].dH)}) × ${ops[i].f}`,fill:()=>{ inp.value=String(+man[i].dH.toFixed(2)); go(); }}); return; }
         ok[i]=1; inp.disabled=true; b.disabled=true; { const c=g.stage.querySelector(`.hs-gq[data-i="${i}"] .hs-gdh`); if(c) c.innerHTML=`<span class="hs-orig">original ΔH = ${kJ(cur.given[i].dH)}</span><span>new ΔH = ${kJ(man[i].dH)} ✔</span>`; } g.msg("✔ That is the new ΔH for "+H.opLabel(cur.given[i].L,ops[i])+".","good"); if(idxs.every(k=>ok[k])) step5(man,S,6); };
       b.addEventListener("click",go); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); }); }
@@ -11098,7 +11115,7 @@ T.HessGame=function(host){ let mode="easy", cur=null, ops=[], open=-1, summed=fa
       inp.innerHTML=`<div class="controls">${A.shuffle(opts.slice(0,4)).map(v=>`<button type="button" class="btn ghost" data-v="${v}">ΔH = ${kJ(v)}</button>`).join("")}</div>`;
       A.$$("button",inp).forEach(b=>b.addEventListener("click",()=>{ const ok=Math.abs(+b.dataset.v-total)<.05; A.markBox(b,ok); if(!ok){ g.lose(); b.disabled=true; HH.miss("tot","Add the ΔH values of the equations as you changed them (Step 3), not the original values.",{setup:SU,fill:()=>{ const rb=A.$$("button",inp).find(x=>Math.abs(+x.dataset.v-total)<.05); rb&&rb.click(); }}); return; } A.$$("button",inp).forEach(x=>x.disabled=true); done(); })); }
     else { inp.innerHTML=`<div class="controls"><span class="mth">ΔH =</span><input class="inp" style="width:130px" aria-label="Delta H of the target equation"><b>kJ</b><button class="btn sm" type="button">Check</button></div>`;
-      const box2=inp.querySelector("input"), go=()=>{ const p=A.parseTyped(box2.value.replace(/−/g,"-")); if(!p){ g.msg("Type a number, with a negative sign if ΔH is negative.","warn"); return; } const ok=((v,w)=>Math.abs(v-w)<=.15||(Math.abs(v-w)<=Math.abs(w)*.005&&Math.sign(v)===Math.sign(w)))(p.v,total); A.markBox(box2,ok);
+      const box2=inp.querySelector("input"), go=()=>{ const p=A.parseTyped(box2.value.replace(/−/g,"-")); if(!p){ g.msg(A.numMsg(box2.value,"Type a number, with a negative sign if ΔH is negative."),"warn"); return; } const ok=((v,w)=>Math.abs(v-w)<=.15||(Math.abs(v-w)<=Math.abs(w)*.005&&Math.sign(v)===Math.sign(w)))(p.v,total); A.markBox(box2,ok);
         if(!ok){ g.lose(); HH.miss("tot",Math.abs(p.v+total)<=.15?"Check the sign.":"Find the new ΔH of each equation you changed: flip the sign if you reversed it, and multiply or divide by the same factor. Then add them.",{setup:SU,fill:()=>{ box2.value=String(+total.toFixed(2)); go(); }}); return; } box2.disabled=true; done(); };
       inp.querySelector("button").addEventListener("click",go); box2.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); } }
   next(); };
@@ -14555,7 +14572,7 @@ T.figBeach=()=>{ const W=680,H=300; let s=`<defs><linearGradient id="bch-sky" x1
 
 /* thermal conductivity vs. specific heat capacity, as two animations side by side */
 T.KCDemo=function(host){ const W=760,H=360; let t=0, run=false;
-  host.innerHTML=`<div class="lab-b"><p class="how">Press <b>Start</b>. On the left, a copper spoon and a plastic spoon stand in the same hot coffee. On the right, 100 g of water and 100 g of iron each receive the same 2000 J of heat.</p>
+  host.innerHTML=`<div class="lab-b"><p class="how">Press <b>Start</b>. On the left, a copper spoon and a plastic spoon stand in the same hot coffee. On the right, 100.0 g of water and 100.0 g of iron each receive the same 2000 J of heat.</p>
     <div class="controls"><button class="btn" type="button" data-r="go">Start</button><button class="btn ghost" type="button" data-r="rs">Start over</button><span class="score-chip" data-r="t"></span></div>
     <div class="t7-cv-wrap" data-r="cv"></div><div class="status" aria-live="polite"></div></div>`;
   const cv=T.canvas(W,H,"Left: heat travels up a copper spoon much faster than up a plastic spoon. Right: the same heat raises the temperature of iron much more than water."), c=cv.getContext("2d"); host.querySelector('[data-r="cv"]').appendChild(cv);
@@ -14581,7 +14598,7 @@ T.KCDemo=function(host){ const W=760,H=360; let t=0, run=false;
     /* water vs iron with thermometers */
     const q=2000*t/tmax, Tw=20+q/(100*4.18), Ti=20+q/(100*.449);
     const blk=(x,lab,fill,Tc)=>{ c.fillStyle=fill; c.fillRect(x-12,250,114,60); c.strokeStyle=INK; c.lineWidth=2.5; c.strokeRect(x-12,250,114,60); T.label(c,x+45,287,lab,{fs:16,c:"#fff"}); A.U1.cvThermo(c,x+45,96,130,14,13,(Tc-10)/60,"#e23b3b",Tc.toFixed(1)+" °C"); };
-    blk(420,"100 g water","#4c9ad6",Tw); blk(600,"100 g iron","#7b878d",Ti); if(run) [492,672].forEach((x,k)=>{ const ph=(performance.now()/1300+k/2)%1; AS.EN.heatC(c,x,226+ph*12,180,22,.35+.65*Math.sin(ph*Math.PI)); });
+    blk(420,"100.0 g water","#4c9ad6",Tw); blk(600,"100.0 g iron","#7b878d",Ti); if(run) [492,672].forEach((x,k)=>{ const ph=(performance.now()/1300+k/2)%1; AS.EN.heatC(c,x,226+ph*12,180,22,.35+.65*Math.sin(ph*Math.PI)); });
     c.fillStyle="#F2B705"; c.fillRect(408,318,294,24); c.strokeStyle=INK; c.lineWidth=1.5; c.strokeRect(408,318,294,24); T.label(c,555,336,`heat added to each: ${Math.round(q)} J`,{fs:16,c:INK});
     host.querySelector('[data-r="t"]').innerHTML=`Time: <b>${(t*10).toFixed(0)} s</b>`; });
 };
@@ -14611,7 +14628,7 @@ T.CurveCalc=function(host){ const m=100.0, ci=2.09, cw=4.18, cs=2.01, Hf=334, Hv
     let acc=0; const pos={}; full.forEach(([k,a,b])=>{ const d=qOf(k); pos[k]=[acc,acc+d,a,b]; acc+=d; });
     const sel=new Set(S.map(x=>x.k)), segXY=(k,a,b)=>{ const [q0,q1,ta,tb]=pos[k]; if(k==="melt"||k==="boil") return [X(q0),Y(ta),X(q1),Y(tb)]; const f=t=>q0+(t-ta)/(tb-ta)*(q1-q0); return [X(f(a)),Y(a),X(f(b)),Y(b)]; };
     full.forEach(([k,a,b])=>{ const [xa,ya,xb,yb]=segXY(k,a,b); s+=`<line x1="${xa}" y1="${ya}" x2="${xb}" y2="${yb}" stroke="#c9d3d8" stroke-width="4"/>`; });
-    S.forEach((sg,i)=>{ const [xa,ya,xb,yb]=segXY(sg.k,sg.x,sg.y); s+=`<line x1="${xa}" y1="${ya}" x2="${xb}" y2="${yb}" stroke="${Q[i].c}" stroke-width="6" stroke-linecap="round"/>`; const mx=(xa+xb)/2, my=(ya+yb)/2; const dx=xb-xa, dy=yb-ya, L=Math.hypot(dx,dy)||1, flat=Math.abs(dy)<1, ox=flat?0:-dy/L*20, oy=flat?-20:dx/L*20; s+=`<circle cx="${mx+ox}" cy="${my+oy}" r="10" fill="#fff" stroke="${Q[i].c}" stroke-width="2"/>`+T.t(mx+ox,my+oy+4,String(i+1),{fs:12.5,c:Q[i].c,math:false}); });
+    S.forEach((sg,i)=>{ const [xa,ya,xb,yb]=segXY(sg.k,sg.x,sg.y); s+=`<line x1="${xa}" y1="${ya}" x2="${xb}" y2="${yb}" stroke="${Q[i].c}" stroke-width="6" stroke-linecap="round"/>`; const mx=(xa+xb)/2, my=(ya+yb)/2; const dx=xb-xa, dy=yb-ya, L=Math.hypot(dx,dy)||1, flat=Math.abs(dy)<1, side=sg.k==="steam"?-1:1, /* the last segment ends at the right edge, so its number goes on the left */ ox=flat?0:-dy/L*20*side, oy=flat?-20:dx/L*20*side-(side<0?3:0); s+=`<circle cx="${mx+ox}" cy="${my+oy}" r="10" fill="#fff" stroke="${Q[i].c}" stroke-width="2"/>`+T.t(mx+ox,my+oy+4,String(i+1),{fs:12.5,c:Q[i].c,math:false}); });
     const hPos=t=>{ const k=t<0?"ice":t<=100?(t===0?"ice":"water"):"steam"; const [q0,q1,ta,tb]=pos[k]; return [X(q0+(t-ta)/(tb-ta)*(q1-q0)),Y(t)]; };
     [["a",t1,"S","#1b2328"],["b",t2,"E","#F28C28"]].forEach(([r,t,l,c])=>{ const [hx,hy]=hPos(t); s+=`<g data-h="${r}" style="cursor:grab;touch-action:none"><circle cx="${hx}" cy="${hy}" r="20" fill="transparent"/><circle cx="${hx}" cy="${hy}" r="11" fill="${c}" stroke="#fff" stroke-width="2.5"/>`+T.t(hx,hy+4.5,l,{fs:12,c:"#fff",math:false})+`</g>`; });
     G0={X,Y,pos,QT,x0,w,W,H};
@@ -14624,8 +14641,8 @@ T.CurveCalc=function(host){ const m=100.0, ci=2.09, cw=4.18, cs=2.01, Hf=334, Hv
   const tAt=sx=>{ const {pos,QT,x0,w}=G0, qv=Math.max(0,Math.min(QT,(sx-x0)/w*QT)); for(const k of ["ice","melt","water","boil","steam"]){ const [q0,q1,ta,tb]=pos[k]; if(qv<=q1){ if(k==="melt") return 0; if(k==="boil") return 100; return Math.round((ta+(qv-q0)/(q1-q0)*(tb-ta))/5)*5; } } return 140; };
   const svgX=ev=>{ const r=$("gr").querySelector("svg").getBoundingClientRect(); return (ev.clientX-r.left)*G0.W/r.width; };
   $("gr").addEventListener("pointerdown",e=>{ const h=e.target.closest("[data-h]"); let role=h?h.dataset.h:null; const t=tAt(svgX(e)); if(!role){ role=Math.abs(t-t1)<=Math.abs(t-t2)?"a":"b"; }
-    e.preventDefault(); const set=ev=>{ const v=tAt(svgX(ev)); if(role==="a") t1=v; else t2=v; draw(); }; set(e);
-    const up=()=>{ document.removeEventListener("pointermove",set); document.removeEventListener("pointerup",up); }; document.addEventListener("pointermove",set); document.addEventListener("pointerup",up); });
+    e.preventDefault(); $("gr").setPointerCapture(e.pointerId); const set=ev=>{ const v=tAt(svgX(ev)); if(role==="a") t1=v; else t2=v; draw(); }; set(e);
+    const up=()=>{ document.removeEventListener("pointermove",set); document.removeEventListener("pointerup",up); document.removeEventListener("pointercancel",up); }; document.addEventListener("pointermove",set); document.addEventListener("pointerup",up); document.addEventListener("pointercancel",up); });
   host.addEventListener("click",e=>{ const p=e.target.closest("[data-p]"), d=e.target.closest("[data-d]"); if(p){ [t1,t2]=p.dataset.p.split(",").map(Number); draw(); } if(d){ const [r,dv]=d.dataset.d.split(","); if(r==="a") t1=Math.max(-40,Math.min(140,t1+ +dv)); else t2=Math.max(-40,Math.min(140,t2+ +dv)); draw(); } });
   draw(); };
 })();
@@ -14710,7 +14727,7 @@ T.PDGame=function(host){ let cur=null, idx=-1, done=false;
   const g=A.Game(host,{how:"Each task uses the phase diagram. Some ask you to click a place on the diagram; others show an arrow and ask which phase change happens."});
   g.button("Next task",()=>next(),"ghost");
   const CLICK=[["Click a point where the substance is a <b>solid</b>.",w=>w==="solid","Solids are at low temperatures and high pressures (top left)."],["Click a point where the substance is a <b>liquid</b>.",w=>w==="liquid","The liquid region is between the solid–liquid line and the liquid–gas curve."],["Click a point where the substance is a <b>gas</b>.",w=>w==="gas","Gases are at high temperatures and low pressures (bottom right)."],["Click the <b>triple point</b>.",w=>w==="triple","The triple point is where all three lines meet."],["Click the <b>critical point</b>.",w=>w==="critical","The critical point is the end of the liquid–gas curve."],["Click a point where <b>liquid and gas</b> are in equilibrium.",w=>w==="lg","Liquid and gas are in equilibrium on the liquid–gas curve."],["Click a point where <b>solid and liquid</b> are in equilibrium.",w=>w==="sl","Solid and liquid are in equilibrium on the solid–liquid line."],["Click a point where the substance would <b>sublime</b> if it were heated.",w=>w==="solid"||w==="sg","Sublimation (solid → gas) happens below the triple-point pressure: start in the solid region below the triple point."]];
-  const ARROWS=[[[110,150],[300,150],"melting","Heating the solid at constant pressure carries it across the solid–liquid line: melting."],[[300,120],[110,120],"freezing","Cooling the liquid at constant pressure carries it across the solid–liquid line: freezing."],[[260,200],[420,200],"vaporization","Heating the liquid at 1 atm crosses the liquid–gas curve: vaporization (boiling)."],[[420,200],[260,200],"condensation","Cooling the gas at 1 atm crosses the liquid–gas curve: condensation."],[[100,290],[250,290],"sublimation","Below the triple-point pressure, heating the solid turns it directly into a gas: sublimation."],[[360,290],[360,110],"condensation","Raising the pressure on the gas at constant temperature pushes it across the liquid–gas curve: condensation."],[[250,290],[95,290],"deposition","Below the triple-point pressure, cooling the gas turns it directly into a solid: deposition."],[[360,110],[360,290],"vaporization","Lowering the pressure on the liquid at constant temperature carries it across the liquid–gas curve: vaporization."]];
+  const ARROWS=[[[110,105],[300,105],"melting","Heating the solid at constant pressure carries it across the solid–liquid line: melting."],[[300,105],[110,105],"freezing","Cooling the liquid at constant pressure carries it across the solid–liquid line: freezing."],[[260,200],[420,200],"vaporization","Heating the liquid at 1 atm crosses the liquid–gas curve: vaporization (boiling)."],[[420,200],[260,200],"condensation","Cooling the gas at 1 atm crosses the liquid–gas curve: condensation."],[[100,290],[250,290],"sublimation","Below the triple-point pressure, heating the solid turns it directly into a gas: sublimation."],[[385,290],[385,115],"condensation","Raising the pressure on the gas at constant temperature pushes it across the liquid–gas curve: condensation."],[[250,290],[95,290],"deposition","Below the triple-point pressure, cooling the gas turns it directly into a solid: deposition."],[[385,115],[385,290],"vaporization","Lowering the pressure on the liquid at constant temperature carries it across the liquid–gas curve: vaporization."]];
   const NAMES=["melting","freezing","vaporization","condensation","sublimation","deposition"];
   function next(){ g.fresh(); g.msg(""); done=false; let i; do{ i=Math.floor(Math.random()*(CLICK.length+ARROWS.length)); }while(i===idx); idx=i;
     cur= i<CLICK.length? {kind:"click",q:CLICK[i]} : {kind:"arrow",a:ARROWS[i-CLICK.length]};
@@ -30262,7 +30279,7 @@ const ECOL=e=>(B&&B.ATC&&B.ATC[e])||(R&&R.col?R.col(e):"#9aa7ad");
   C.lastSlip=()=>slip;
   function check0(raw,want,o){
     const s=clean(raw); if(!s) return false;
-    const p=A.parseTyped(s); if(!p||!isFinite(p.v)) return "Type your answer as a number.";
+    const p=A.parseTyped(s); if(!p||!isFinite(p.v)) return A.numMsg(s);
     const W=(Array.isArray(want)?want:[want]).filter(w=>w!=null&&isFinite(w)); if(!W.length) return false;
     if(o.exact) return W.some(w=>Math.abs(p.v-w)<1e-9)? true : (W.some(w=>Math.abs(p.v+w)<1e-9&&w!==0)?"Check the sign of your answer.":false);
     const minSf=o.minSf??2, tol=o.tol??.02;
@@ -30326,7 +30343,7 @@ const ECOL=e=>(B&&B.ATC&&B.ATC[e])||(R&&R.col?R.col(e):"#9aa7ad");
     const seen=new Set(), go=I=>{ const k=I.map(x=>x[0].toPrecision(9)+x[1]).sort().join(); if(seen.has(k)) return; seen.add(k); if(I.length===1){ if(I[0][1]) add(I[0][0]); return; }
       for(let i=0;i<I.length;i++) for(let j=i+1;j<I.length;j++){ const [x,X]=I[i], [y,Y]=I[j], v=X===Y?x*y:X?x/y:y/x, rest=I.filter((q,n)=>n!==i&&n!==j); L.forEach(n=>go(rest.concat([[rs(v,n),X||Y]]))); } };
     const giv=(i,I,A0)=>{ if(i===A0.length) return go(I); L.forEach(n=>{ const v=rs(A0[i][0],n); if(n&&v===A0[i][0]) return; giv(i+1,I.concat([[v,A0[i][1]]]),A0); }); }; giv(0,[],[...s.t.map(v=>[v,1]),...(s.b||[]).map(v=>[v,0])]); return [...out]; };
-  C.rounded=(raw,spec)=>{ const p=A.parseTyped(clean(raw)); if(!p||!isFinite(p.v)) return "Type your answer as a number."; const S0=[].concat(spec), eq=(v,lo)=>{ if(Math.abs(p.v-v)<=Math.abs(v)*.002) return lo<0||Math.abs(p.v-v)<=Math.abs(v)*1e-6||C.sfOf(p.v)>=lo; for(let n=Math.max(1,lo);n<=7;n++) if(Math.abs(p.v-rs(v,n))<=Math.abs(v)*1e-6) return true; return false; };
+  C.rounded=(raw,spec)=>{ const p=A.parseTyped(clean(raw)); if(!p||!isFinite(p.v)) return A.numMsg(raw); const S0=[].concat(spec), eq=(v,lo)=>{ if(Math.abs(p.v-v)<=Math.abs(v)*.002) return lo<0||Math.abs(p.v-v)<=Math.abs(v)*1e-6||C.sfOf(p.v)>=lo; for(let n=Math.max(1,lo);n<=7;n++) if(Math.abs(p.v-rs(v,n))<=Math.abs(v)*1e-6) return true; return false; };
     for(const s of S0) if(C.reach(s,[null,s.N,s.N+1]).some(v=>eq(v,s.N))) return true;
     for(const s of S0){ const L=[null]; for(let n=1;n<=s.N;n++) L.push(n); if(C.reach(s,L).some(v=>eq(v,-1))) return C.roundTip(s.N); }
     const s=S0[0], w=s.sum?s.sum.reduce((a,x)=>a+x[0]*x[1],0):s.t.reduce((a,x)=>a*x,1)/(s.b||[]).reduce((a,x)=>a*x,1), h=C.check(raw,w,{tol:.002}); return typeof h==="string"&&/sign|power/.test(h)?h:false; };
@@ -31577,7 +31594,7 @@ S0.game=function(host,def){
         if(S._ds){ const pl=S._ds.placement(), at={}; Object.entries(pl).forEach(([id,sl])=>{ if(sl) at[sl]=S._ds.baseOf(id); }); const sl=A.$$(".g8-ss",body);
           if(sl.some(e=>!at[e.dataset.t])) return {prompt:"Drag a value into every box in the equation first."}; let okD=true; const runOf=new Map(); (A.ANY?A.ANY.runs(sl):sl.map(x=>[x])).forEach(r=>r.forEach(x=>runOf.set(x,r))); sl.forEach(e=>{ let gd=at[e.dataset.t]===e.dataset.t; if(!gd){ const mine=runOf.get(e)||[e]; gd=mine.length>1&&mine.map(x=>x.dataset.t).sort().join()===mine.map(x=>at[x.dataset.t]).sort().join(); } e.classList.toggle("good",gd); e.classList.toggle("bad",!gd); if(!gd) okD=false; }); S._ds.markSlots();
           if(!okD) return {ok:false,msg:s.subHint||"Each box gets the value of the variable it replaces."}; }
-        const inp=body.querySelector('[data-sv="ans"]'); if(!A.parseTyped(inp.value)) return {prompt:"Type your answer as a number."};
+        const inp=body.querySelector('[data-sv="ans"]'); if(!A.parseTyped(inp.value)) return {prompt:A.numMsg(inp.value)};
         const wants=s.wants(S).filter(x=>isFinite(x)&&x!==0), cr=A.CALC? A.CALC.check(inp.value,wants,{tol:s.tol||.02,early:s.early?s.early(S):[]}) : wants.some(w=>near(num(inp.value),w,.02));
         if(typeof cr==="string"){ A.markBox(inp,null); return {prompt:cr}; } A.markBox(inp,cr===true); if(cr!==true) return {ok:false,msg:s.hint(S,num(inp.value))};
         S.answer=num(inp.value); return {ok:true,msg:s.good?s.good(S):null}; },
@@ -31727,7 +31744,14 @@ S0.heatDef=function(o={}){ const only=o.only||["c","f","v"];
           if(Pb.eq==="c"){ const dT=v("t2")-v("t1"); if(Pb.unk==="q"){ const mine=v("m")*v("c")*dT; return [Pb.ans,-Pb.ans,mine,-mine]; } const mine=Math.abs(v("q")/(v("c")*dT)); return [Pb.ans,mine]; }
           if(Pb.unk==="q"){ const mine=v("m")*v("H"); return [Pb.ans,-Pb.ans,mine,-mine]; } return [Pb.ans,v("q")/v("H")]; },
         early:S=>A.CALC&&A.CALC.earlyHeat? A.CALC.earlyHeat(S.Pb) : [],
-        hint:S=>S.Pb.unk==="m"? "That value of m does not make both sides equal. Divide the heat by everything multiplied by m." : S.Pb.eq==="c"? "Recheck the multiplication. ΔT = T<sub>f</sub> − T<sub>i</sub>." : "Recheck the multiplication.",
+        hint:(S,v)=>{ const Pb=S.Pb, g=k=>S.subs[k]!=null?S.subs[k]:(S.qOf(k)||[])[0], is=(...w)=>w.some(x=>isFinite(x)&&x!==0&&Math.abs(Math.abs(v)-Math.abs(x))<=Math.abs(x)*.015), TI="T<sub>i</sub>", TF="T<sub>f</sub>", H=Hs(Pb.eq);
+          /* what the number would be if one common mistake had been made, checked against this problem's own values */
+          if(Pb.eq==="c"){ const c=g("c"), a=g("t1"), b=g("t2"), d=b-a;
+            if(Pb.unk==="q"){ const m=g("m"), q=m*c*d; if(is(q/1000)) return "That number is the heat in kilojoules. This question asks for joules."; if(is(m*c*b)) return `That number uses only ${TF}. ΔT is the change in temperature, ${TF} − ${TI}.`; if(is(m*c*a)) return `That number uses only ${TI}. ΔT is the change in temperature, ${TF} − ${TI}.`; if(is(m*c*(a+b))) return `You added the temperatures. Subtract them: ΔT = ${TF} − ${TI}.`;
+              if(is(m*c*(Math.abs(d)+273),m*c*(Math.abs(d)+273.15))) return "Do not add 273 to ΔT. A change of 1 °C is the same size as a change of 1 K."; if(is(m*d)) return "You left out the specific heat capacity, <i>c</i>. Multiply by it too."; if(is(c*d)) return "You left out the mass, <i>m</i>. Multiply by it too."; if(is(m*c)) return "You left out ΔT. Multiply by it too."; if(is(m*d/c)) return "You divided by <i>c</i>. In q = mcΔT, everything is multiplied."; if(is(m*c/d)) return "You divided by ΔT. In q = mcΔT, everything is multiplied."; return `Multiply all three: <i>m</i>, <i>c</i> and ΔT, where ΔT = ${TF} − ${TI}.`; }
+            const q=g("q"); if(is(q*c*d)) return "You multiplied by <i>c</i> and ΔT. To get <i>m</i> by itself, divide q by both of them."; if(is(q/c*d,q/(c/d))) return "You multiplied by ΔT. To get <i>m</i> by itself, divide by it."; if(is(q*c/d)) return "You multiplied by <i>c</i>. To get <i>m</i> by itself, divide by it."; if(is(q/c)) return "You divided by <i>c</i> only. Divide by ΔT too."; if(is(q/d)) return "You divided by ΔT only. Divide by <i>c</i> too."; if(is(q/(c*a),q/(c*b))) return `That number uses only one temperature. ΔT = ${TF} − ${TI}.`; if(is(q/(c*(a+b)))) return `You added the temperatures. Subtract them: ΔT = ${TF} − ${TI}.`; if(is(c*d/q)) return "The division is upside down. Put the heat, q, on the top."; return "That mass does not make both sides equal. Divide the heat by <i>c</i> and by ΔT."; }
+          const h=g("H"); if(Pb.unk==="q"){ const m=g("m"); if(is(m*h/1000)) return "That number is the heat in kilojoules. This question asks for joules."; if(is(m/h,h/m)) return `You divided. In q = m${H}, the mass is multiplied by ${H}.`; if(is(m*4.18)) return `4.18 J/g·K is for a change in temperature. Use ${H}, because the temperature stays the same.`; return `Multiply the mass by ${H}.`; }
+          const q=g("q"); if(is(q*h)) return `You multiplied. To get <i>m</i> by itself, divide the heat by ${H}.`; if(is(h/q)) return "The division is upside down. Put the heat, q, on the top."; return `That mass does not make both sides equal. Divide the heat by ${H}.`; },
         subHint:"Each value (with its unit) goes in place of its variable. In ΔT = T<sub>f</sub> − T<sub>i</sub>, the final temperature comes first.",
         setup:S=>{ const Pb=S.Pb; if(Pb.eq==="c") return Pb.unk==="q"? "q = m × c × (T<sub>f</sub> − T<sub>i</sub>)" : "m = q ÷ (c × ΔT)"; return Pb.unk==="q"? `q = m × ${Hs(Pb.eq)}` : `m = q ÷ ${Hs(Pb.eq)}`; }},
       {id:"unit",type:"unit",title:"Write the final answer with units",unkLabel:S=>S.Pb.unk,
@@ -32229,7 +32253,7 @@ A.DRILL={
       const slip= typeof r==="string"? r : "";
       if(r===true){ A.markBox(inp,true); inp.disabled=true; btn.disabled=true; H.ok(id); d.onRight&&d.onRight(p); return; }
       A.markBox(inp,false); g.lose(); const w=first(want);
-      let m= !p? (d.notNum||"Type a number.") : (!d.judge&&A.CALC.lastSlip&&A.CALC.lastSlip())? A.CALC.lastSlip() : (w&&isFinite(w)&&Math.abs(p.v+w)<=Math.abs(w)*.02&&w!==0)? "Check the sign." : (w&&p.v&&Math.sign(p.v)===Math.sign(w)&&Math.abs(Math.log10(Math.abs(p.v/w)))>0.9&&Math.abs(Math.log10(Math.abs(p.v/w))-Math.round(Math.log10(Math.abs(p.v/w))))<.02)? "That’s off by a power of 10." : "";
+      let m= !p? A.numMsg(raw,d.notNum||"Type a number.") : (!d.judge&&A.CALC.lastSlip&&A.CALC.lastSlip())? A.CALC.lastSlip() : (w&&isFinite(w)&&Math.abs(p.v+w)<=Math.abs(w)*.02&&w!==0)? "Check the sign." : (w&&p.v&&Math.sign(p.v)===Math.sign(w)&&Math.abs(Math.log10(Math.abs(p.v/w)))>0.9&&Math.abs(Math.log10(Math.abs(p.v/w))-Math.round(Math.log10(Math.abs(p.v/w))))<.02)? "That’s off by a power of 10." : "";
       const h=d.hint? d.hint(p,want) : ""; if(slip) m=slip; m= m&&h? `${m} ${h}` : (m||h||"This doesn’t match the problem. Look at this step again.");
       H.miss(id,m,{setup:d.setup,fill:()=>{ inp.value= d.put!=null? (typeof d.put==="function"? d.put() : d.put) : A.HELP.ans(w,(d.o&&d.o.sf)||3); A.markBox(inp,null); check(); }}); }
     btn.addEventListener("click",check); inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); check(); } });
@@ -36029,6 +36053,9 @@ const CW=640, CH=392, YB=CH-24, NB=8, NAMES=["Weigh the solid","Weigh the water"
 F.calKit={un,cf,par,sub,val,same,cup,h2o,apart,clearH,view,VX,VY,VR,copy,sfOf,energy,SRC};
 /* added to the shared drawing library: the cut-away foam cup */
 EQ.foamCup=(o={})=>{ const w=o.w||250, h=o.h||212; return {g:`<g transform="translate(${w/2} ${h})">${cup(w,h,o.fill||0)}</g>`,w,h}; };
+/* a box in the data table after three wrong tries: how to set it up with the student's own numbers, and the number that Show me types */
+F.setup=(k,r)=>({dt:`ΔT = T<sub>f</sub> − T<sub>i</sub> = ${r.tf} − ${r.ti}`,mm:`${r.mi} g − ${r.ml} g`,qs:`the number for the water, ${r.qw}, with the opposite sign`,qi:`the number for the water, ${r.qw}, with the opposite sign`})[k]||"";
+F.fill=(k,W,N)=>{ if(N==null) return W.toFixed(k==="ms"?2:1); const a=+Math.abs(W).toPrecision(N); return (W<0?"-":"")+(Math.abs(W)<1||a<Math.pow(10,N-1)?Math.abs(W).toPrecision(N):String(a)); };
 F.Calor=function(host,opt={}){ let T=[], now=0, busy=false, u=0, mode="", mv=null, ended=false, wide=null, grab=null;
   host.innerHTML=`<div class="lab-b"><div data-r="task"></div>
    <p class="lab-purpose">${opt.purpose||"<b>Question:</b> How can the temperature of water show how much heat is released or absorbed when a solid dissolves?<br><b>Vocabulary:</b> system, surroundings, exothermic, endothermic, heat of reaction (ΔH)"}</p>
@@ -36091,9 +36118,9 @@ F.Calor=function(host,opt={}){ let T=[], now=0, busy=false, u=0, mode="", mv=nul
   function enter(k,o,n,see){ const q=cur(); q.entry={k,o,n}; $("tm").textContent=""; table(); scene(); msg(); if(see) F.show($("tb")); }
   const SG={dt:"The number is right, but check the sign. ΔT is negative when the water gets colder.",qw:"The number is right, but check the sign. Use the sign from your calculation.",qs:"The number is right, but check the sign. One side gains the heat that the other side loses, so the signs are opposite.",H:"The number is right, but check the sign. ΔH has the same sign as q of the solid."};
   function bind(){ const q=cur(), E=q.entry; if(!E) return; const {k,o,n}=E, i=$("tb").querySelector("input"), b=$("tb").querySelector(".lm-en button"), m=$("tm"), no=(t,red)=>{ m.className="vac-pm lm-tm ask"; m.innerHTML=t; i.classList.toggle("no",!!red); };
-    const chk=()=>{ const raw=i.value.trim().replace(/[−–]/g,"-"), p=A.parseTyped(raw), ab=Math.abs; if(!raw) return no("Type the number first."); if(!p||!isFinite(p.v)) return no("Type a number.");
-      const w=o.exact!=null?typeof o.exact==="function"?o.exact():o.exact:null, W=w!=null?w:o.want[0], r=w!=null?ab(ab(p.v)-ab(w))<.0051:A.CALC.rounded(raw.replace(/^[-+]/,""),o.want.map(v=>copy(ab(v),o.N)));
-      if(typeof r==="string") return no(r); if(!r) return no(o.miss,1); if(p.v*W<0) return no(SG[k]||"Check the sign.",1);
+    const chk=()=>{ const raw=i.value.trim().replace(/[−–]/g,"-"), p=A.parseTyped(raw), ab=Math.abs; if(!raw) return no("Type the number first."); if(!p||!isFinite(p.v)) return no(A.numMsg(raw,"Type a number."));
+      const w=o.exact!=null?typeof o.exact==="function"?o.exact():o.exact:null, W=w!=null?w:o.want[0], bad=t=>{ no(t,1); if((E.miss=(E.miss||0)+1)<3) return; const su=F.setup(k,q.raw); if(su) m.insertAdjacentHTML("beforeend",` <b>Setup:</b> ${su}`); const s=document.createElement("button"); s.type="button"; s.className="btn ghost sm"; s.textContent="Show me"; s.addEventListener("click",()=>{ i.value=F.fill(k,W,o.N); chk(); }); m.append(" ",s); }, r=w!=null?ab(ab(p.v)-ab(w))<.0051:A.CALC.rounded(raw.replace(/^[-+]/,""),o.want.map(v=>copy(ab(v),o.N)));
+      if(typeof r==="string") return no(r); if(!r) return bad(o.miss); if(p.v*W<0) return bad(SG[k]||"Check the sign.");
       q[k]=p.v; q.raw[k]=neg(raw.replace(/[^\d.\-]/g,"")); q.entry=null; m.textContent=""; m.className="vac-pm lm-tm"; table(); n(); msg(); };
     b.addEventListener("click",chk); i.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); chk(); } }); }
   const exo=()=>cur().Tf>cur().Ti, nm=()=>f(cur().k), qW=()=>sub("q","water"), qS=()=>`q<sub>${S.f(cur().k)}</sub>`;
@@ -36253,9 +36280,9 @@ F.Ice=function(host){ let T=[], now=0, busy=false, u=0, mode="", mv=null, grab=n
   function enter(k,o,n,see){ cur().entry={k,o,n}; $("tm").textContent=""; table(); scene(); msg(); if(see) F.show($("tb")); }
   const SG={dt:"The number is right, but check the sign. ΔT is negative when the water gets colder.",qw:"The number is right, but check the sign. Use the sign from your calculation.",qi:"The number is right, but check the sign. The ice gained the heat that the water lost, so the signs are opposite."};
   function bind(){ const q=cur(), E=q.entry; if(!E) return; const {k,o,n}=E, i=$("tb").querySelector("input"), b=$("tb").querySelector(".lm-en button"), m=$("tm"), no=(t,red)=>{ m.className="vac-pm lm-tm ask"; m.innerHTML=t; i.classList.toggle("no",!!red); };
-    const chk=()=>{ const raw=i.value.trim().replace(/[−–]/g,"-"), p=A.parseTyped(raw), ab=Math.abs; if(!raw) return no("Type the number first."); if(!p||!isFinite(p.v)) return no("Type a number.");
-      const w=o.exact!=null?typeof o.exact==="function"?o.exact():o.exact:null, W=w!=null?w:o.want[0], r=w!=null?ab(ab(p.v)-ab(w))<.0051:A.CALC.rounded(raw.replace(/^[-+]/,""),o.want.map(v=>copy(ab(v),o.N)));
-      if(typeof r==="string") return no(r); if(!r) return no(o.miss,1); if(p.v*W<0) return no(SG[k]||"Check the sign.",1);
+    const chk=()=>{ const raw=i.value.trim().replace(/[−–]/g,"-"), p=A.parseTyped(raw), ab=Math.abs; if(!raw) return no("Type the number first."); if(!p||!isFinite(p.v)) return no(A.numMsg(raw,"Type a number."));
+      const w=o.exact!=null?typeof o.exact==="function"?o.exact():o.exact:null, W=w!=null?w:o.want[0], bad=t=>{ no(t,1); if((E.miss=(E.miss||0)+1)<3) return; const su=F.setup(k,q.raw); if(su) m.insertAdjacentHTML("beforeend",` <b>Setup:</b> ${su}`); const s=document.createElement("button"); s.type="button"; s.className="btn ghost sm"; s.textContent="Show me"; s.addEventListener("click",()=>{ i.value=F.fill(k,W,o.N); chk(); }); m.append(" ",s); }, r=w!=null?ab(ab(p.v)-ab(w))<.0051:A.CALC.rounded(raw.replace(/^[-+]/,""),o.want.map(v=>copy(ab(v),o.N)));
+      if(typeof r==="string") return no(r); if(!r) return bad(o.miss); if(p.v*W<0) return bad(SG[k]||"Check the sign.");
       q[k]=p.v; q.raw[k]=neg(raw.replace(/[^\d.\-]/g,"")); q.entry=null; m.textContent=""; m.className="vac-pm lm-tm"; table(); n(); msg(); };
     b.addEventListener("click",chk); i.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); chk(); } }); }
   /* after the ice melts: which way heat moved, and what the energy did */
@@ -36429,7 +36456,7 @@ F.Titr=function(host){ let T=[], now=0, busy=false, u=0, mode="", mv=null, grab=
   function enter(k,o,n,see){ cur().entry={k,o,n}; $("tm").textContent=""; table(); scene(); msg(); if(see) F.show($("tb")); }
   /* o.num = a value from a label or a subtraction. o.read = a buret reading, estimated to 0.01 mL. o.want = a calculated value */
   function bind(){ const q=cur(), E=q.entry; if(!E) return; const {k,o,n}=E, i=$("tb").querySelector("input"), b=$("tb").querySelector(".lm-en button"), m=$("tm"), no=(t,red)=>{ m.className="vac-pm lm-tm ask"; m.innerHTML=t; i.classList.toggle("no",!!red); };
-    const chk=()=>{ const raw=i.value.trim(), p=A.parseTyped(raw), W=typeof o.num==="function"?o.num():o.num, dp=(raw.match(/\.(\d+)/)||["",""])[1].length; if(!raw) return no("Type the number first."); if(!p||!isFinite(p.v)) return no("Type a number.");
+    const chk=()=>{ const raw=i.value.trim(), p=A.parseTyped(raw), W=typeof o.num==="function"?o.num():o.num, dp=(raw.match(/\.(\d+)/)||["",""])[1].length; if(!raw) return no("Type the number first."); if(!p||!isFinite(p.v)) return no(A.numMsg(raw,"Type a number."));
       if(o.read!=null){ const V=o.read, d=Math.abs(p.v-V), fl=Math.floor(V), up=fl+1-(V-fl); if(d>.0205) return no(Math.abs(p.v-up)<.06||Math.abs(p.v-up-1)<.06?"The numbers on a buret get larger as you go <b>down</b>. Start at the number above the liquid and count down.":d<=.11?"You are close. Read the bottom of the curve. Each small line is 0.1 mL, so estimate between the lines.":"Read the bottom of the curve in the close-up. Each small line is 0.1 mL.",1); if(dp<2) return no("Estimate one more digit. A buret reading has two decimal places."); }
       else if(o.want){ const r=A.CALC.rounded(raw,o.want.map(v=>copy(v,o.N))); if(typeof r==="string") return no(r); if(!r) return no(o.miss,1); }
       else { if(Math.abs(p.v-W)>.0051*(o.dp===3?.1:1)) return no(o.miss,1); if(o.dp&&dp<o.dp) return no("The number is right, but include every digit. The zeros are significant figures."); }
@@ -41374,7 +41401,7 @@ T.mount=(host,o)=>{ const tb=el("table","tb"+(o.head===false?" tb-plain":"")), c
   host.append(tb); arrange(tb,o); const w=slide(tb); if(o.note) w.append(el("p","tb-note",o.note));
   let msg=null; const say=(k,t)=>{ if(msg){ msg.className="tb-m "+k; msg.innerHTML=t; } };
   const place=b=>{ const h=plain((cols[b.c]&&cols[b.c].t)||""), rn=b.nm.split(", ")[0]; return rn&&h&&rn!==h?`${h}, ${rn}`:h||rn; };
-  const test=b=>{ const raw=b.i.value.trim(), v=b.v; if(typeof v.ans==="function") return v.ans(raw); const p=A.parseTyped?A.parseTyped(raw):{v:parseFloat(raw.replace(/[−–]/g,"-").replace(/,/g,""))}; if(!p||!isFinite(p.v)) return "Type a number."; const L=Array.isArray(v.ans)?v.ans:[v.ans];
+  const test=b=>{ const raw=b.i.value.trim(), v=b.v; if(typeof v.ans==="function") return v.ans(raw); const p=A.parseTyped?A.parseTyped(raw):{v:parseFloat(raw.replace(/[−–]/g,"-").replace(/,/g,""))}; if(!p||!isFinite(p.v)) return A.numMsg(raw,"Type a number."); const L=Array.isArray(v.ans)?v.ans:[v.ans];
     if(v.abs!=null) return L.some(a=>Math.abs(p.v-a)<=v.abs+1e-9); if(v.exact||!A.CALC) return L.some(a=>Math.abs(p.v-a)<1e-9*Math.max(1,Math.abs(a))); return A.CALC.check(raw,L); };
   const api={el:tb,get done(){ return finished; },set(r,c,h){ const td=grid[r][c], i=td.querySelector("input"); if(i) i.value=plain(String(h)); else td.innerHTML=h; return api; },value:(r,c)=>{ const i=grid[r][c].querySelector("input"); return i?i.value.trim():c_text(grid[r][c]); },values:()=>grid.map(R=>R.map(td=>{ const i=td.querySelector("input"); return i?i.value.trim():c_text(td); })),
     check(){ const open=boxes.filter(b=>!b.right), typed=open.filter(b=>b.i.value.trim()); if(!open.length) return true; if(!typed.length){ say("warn","Type your values first."); open[0].i.focus(); return false; }
@@ -50030,6 +50057,7 @@ const G0=A.Game; if(G0){ A.Game=function(host,o){ const st=G0.apply(this,argumen
     const paint=()=>{ if(!nav) return; const w=done||(o&&o.score===false)?"Next":"Skip"; if(nav.textContent!==w) nav.textContent=w; nav.classList.toggle("ghost",!done); };
     st.button=function(label,fn,cls){ const b=button.apply(st,arguments); if(!nav&&NAV.test(label)){ nav=b; b.addEventListener("click",()=>{ done=false; paint(); },true); paint(); } dress(b); return b; };
     st.win=function(){ const r=win.apply(st,arguments); done=true; paint(); return r; };
+    /* a question that a wrong answer also finishes */ st.over=()=>{ done=true; paint(); };
     st.fresh=function(){ done=false; paint(); return fresh.apply(st,arguments); };
     return st; }; Object.assign(A.Game,G0); }
 /* Start over asks first when it would erase measurements. A lab has some when its tables hold more filled cells than when the student first touched it. data-keep marks a Start over that leaves the table alone */
