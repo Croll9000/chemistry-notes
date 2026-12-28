@@ -1,6 +1,6 @@
 /* The checker of the Diagram Labeling Builder, without a page. Run: node label-checks/grade-check.js */
 const fs=require("fs"), path=require("path"), R=path.join(__dirname,"..");
-const L=require(R+"/label-builder.js"); global.AS.LABEQ={}; global.window=globalThis; (0,eval)(fs.readFileSync(R+"/label-questions.js","utf8"));
+const L=require(R+"/label-builder.js"); global.window=globalThis; (0,eval)(fs.readFileSync(R+"/label-questions.js","utf8"));
 let n=0, bad=0; const ok=(c,m)=>{ n++; if(!c){ bad++; console.log("FAILED:",m); } };
 for(const [k,q0] of Object.entries(L.Q)) for(const w of ["cards","type"]){ const q=L.way(q0,w), right=L.answer(q).p, all=Object.keys(L.stock(q)), g=p=>L.grade(q,{p});
   all.forEach(l=>ok(q.type||q.about[l],`${k}: a sentence about ${l}`)); if(!q.type) Object.keys(q.about||{}).forEach(l=>ok(all.includes(l),`${k}: ${l} is not a card`)); ok(g(right).ok,k+": the right labels"); ok(q.id===k,k+": id"); ok(new Set(q.places.map(p=>p.id)).size===q.places.length,k+": box names"); q.places.forEach(p=>ok(p.what&&p.hint,`${k}.${p.id}: what and hint`));
