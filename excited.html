@@ -412,11 +412,11 @@ function wavy(x1,y1,x2,y2,col,amp=6,wl=26){ const dx=x2-x1, dy=y2-y1, L=Math.hyp
     }
     while(s.length>1&&s[s.length-1]===0) s.pop();
     if(s.reduce((a,b)=>a+b,0)!==Z) return make();
-    if(kind==="x" && A.shellStr(s)===A.shellStr(gs)) return make();
+    if(kind==="x" && (A.shellStr(s)===A.shellStr(gs)||s.some((k,i)=>k>[2,8,8,2,2,2][i]))) return make(); /* an excited state never overfills a level */
     return {Z,s,kind,why};
   }
   function next(){ cur=make(); g.fresh(); const e=A.EL[cur.Z]; card.innerHTML=`<div style="text-align:center"><div style="font-size:18px;color:var(--ink)">A neutral atom of <span class="eln">${e.name.toLowerCase()}</span> (${cur.Z} electrons)</div><div style="font-size:44px;font-weight:800;color:var(--ink)">${A.shellStr(cur.s)}</div></div>`; g.msg(""); }
-  function answer(k){ if(k===cur.kind){ g.win(); g.msg("✔ "+cur.why,"good"); setTimeout(next,1900); } else { g.lose(); g.msg("✘ Not quite. Count the total electrons, check each level’s maximum (2, 8, 8 for these elements), then compare with the ground state.","bad"); } }
+  function answer(k){ if(k===cur.kind){ g.win(); g.msg("✔ "+cur.why,"good"); g.later(next,1900); } else { g.lose(); g.msg("✘ Not quite. "+(k==="g"&&cur.kind==="x"?"The lowest levels are not all filled first. Look for a level with an empty space and an electron farther out.":cur.kind==="i"?"Compare each level with its maximum: 2 electrons, then 8, then 8 for these elements.":k==="i"?`No level is over its maximum (2, 8, 8), and the electrons add up to ${cur.Z}. Are they in the lowest levels?`:"Fill the levels yourself, lowest first (2, 8, 8), and compare."),"bad"); } }
   next();
 })();
 
