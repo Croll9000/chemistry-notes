@@ -2713,6 +2713,8 @@ L.RoundGame=function(host){
 }
 { /* accuracy & percent error */
 const U=A.U1;
+/* the ends and the steps of a number line around an accepted value: f = how far it goes on each side, as a part of the value */
+L.accLine=(acc,f)=>{ const st=A.PLOT.nice(acc*f*2,6); return {min:+(Math.floor(acc*(1-f)/st)*st).toPrecision(8),max:+(Math.ceil(acc*(1+f)/st)*st).toPrecision(8),step:st}; };
 L.APGame=function(host){
   const g=A.Game(host,{how:"Precise: the trials are close to each other (the dots are bunched together). Accurate: the trials are close to the accepted value on average (the dots are centered on the green line)."});
   g.button("New data",()=>next(),"ghost");
@@ -2721,14 +2723,7 @@ L.APGame=function(host){
   const CTX=[["density of copper","g/cm³",8.96,2],["boiling point of water at 1 atm","°C",100.0,1],["mass of a 50.00-g standard mass","g",50.00,2],["density of aluminum","g/cm³",2.70,2],["volume delivered by a 25.00-mL pipet","mL",25.00,2],["melting point of ice","K",273.15,2]];
   let ans;
   /* number line: the accepted value in the middle, each trial as a dot */
-  function numLine(t,acc,u,dp){ const W=640,x0=40,x1=600, span=acc*0.45, X=v=>x0+(v-(acc-span))/(2*span)*(x1-x0), y=70;
-    let s=`<svg viewBox="0 0 ${W} 120" width="100%" style="max-width:${W}px;display:block;margin:0 auto" role="img" aria-label="Number line showing the three trials and the accepted value">`;
-    s+=`<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="#1b2328" stroke-width="2"/>`;
-    for(let k=-3;k<=3;k++){ const v=acc+k*span/3, xx=X(v); s+=`<line x1="${xx}" y1="${y-6}" x2="${xx}" y2="${y+6}" stroke="#1b2328" stroke-width="1.5"/>`+T(xx,y+24,v.toFixed(dp),{fs:12,fw:400}); }
-    const xa=X(acc); s+=`<line x1="${xa}" y1="${y-44}" x2="${xa}" y2="${y+8}" stroke="#00843c" stroke-width="3"/>`+T(xa,y-50,`accepted value ${acc.toFixed(dp)} ${u}`,{fs:13,c:"#00843c"});
-    t.forEach((v,i)=>{ const xx=Math.max(x0,Math.min(x1,X(v))); s+=`<circle cx="${xx}" cy="${y-14-i*10}" r="7" fill="#2E75D6" stroke="#1b2328" stroke-width="1.2"/>`; });
-    s+=T(x1,y+44,"● = one trial",{fs:12,fw:400,a:"end",c:"#2E75D6"});
-    return s+`</svg>`; }
+  const numLine=(t,acc,u,dp,nm)=>A.SCALE.html({kind:"line",...L.accLine(acc,.6),title:`${nm[0].toUpperCase()+nm.slice(1)} (${u})`,marks:[{v:acc,name:"accepted value",note:`${acc.toFixed(dp)} ${u}`,c:"#00843C"}],dots:t.map(v=>({v})),aria:`Number line with the accepted value ${acc.toFixed(dp)} ${u} and three trials: ${t.map(v=>v.toFixed(dp)).join(", ")}`});
   function next(){ g.fresh(); g.msg(""); const [nm,u,acc,dp]=A.pick(CTX); ans=A.pick(OPTS)[0];
     /* clear-cut data: precise sets agree within about 1%, imprecise sets are spread 15–30%;
        accurate sets average within 1% of the accepted value, inaccurate sets are off by 15–25% */
@@ -2737,7 +2732,7 @@ L.APGame=function(host){
     let t; do{ const sp= precise? 0.004 : 0.15+Math.random()*0.15; t=[-1,0,1].map(k=>acc*(1+shift+k*sp*(0.6+Math.random()*0.4))); t=A.shuffle(t); }
     while(accurate && Math.abs((t[0]+t[1]+t[2])/3-acc)>acc*0.01);
     const tr=t.map(v=>v.toFixed(dp)), avg=(tr.reduce((a,b)=>a+ +b,0)/3).toFixed(dp);
-    A.$("#cl-line").innerHTML=numLine(t,acc,u,dp);
+    A.$("#cl-line").innerHTML=numLine(t,acc,u,dp,nm);
     A.$("#cl-q").innerHTML=`A student measured the ${nm} three times. Accepted value: ${acc.toFixed(dp)} ${u}<div class="tbl-wrap" style="margin-top:6px"><table class="nt"><tr><th>Trial 1</th><th>Trial 2</th><th>Trial 3</th><th>Average</th></tr><tr>${tr.map(v=>`<td>${v} ${u}</td>`).join("")}<td>${avg} ${u}</td></tr></table></div>`;
     const O=A.$("#cl-o"); O.innerHTML=""; delete O.dataset.done;
     OPTS.forEach(([k,t2])=>{ const b=A.h("button",{type:"button"},t2); b.addEventListener("click",()=>{ if(O.dataset.done) return; if(k===ans){ b.classList.add("right"); O.dataset.done=1; g.win(); g.msg(`✔ ${ans==="ap"?"The trials are close to each other and close to the accepted value.":ans==="p"?"The trials agree with each other, but all are far from the accepted value (a systematic error).":ans==="a"?"The trials are spread out, but their average is close to the accepted value.":"The trials are spread out and their average is far from the accepted value."}`,"good"); g.later(next,2800); } else { b.classList.add("wrong"); g.lose(); g.msg("Ask two questions: Are the trials close to each other? (precision) Is the average close to the accepted value? (accuracy)","bad"); } }); O.appendChild(b); }); }
@@ -2746,22 +2741,16 @@ L.APGame=function(host){
 
 /* Place the Trials: students click a number line to create a data set that fits a description */
 L.PlaceTrials=function(host){
-  const g=A.Game(host,{how:"Click the number line three times to place three trial measurements. Make a data set that fits the goal, then press Check. Click a dot to remove it."});
+  const g=A.Game(host,{how:"Click the number line three times to place three trial measurements. Make a data set that fits the goal, then press Check. Click a dot to remove it. Each dot is one trial."});
   g.button("Check",()=>check()); g.button("Clear",()=>{ pts=[]; draw(); }, "ghost"); g.button("New goal",()=>next(),"ghost");
   g.stage.innerHTML=`<div class="qp"><small>Goal</small><div class="qp-t txt" id="pt-q"></div></div><div id="pt-line" style="margin-top:6px"></div><div id="pt-vals" class="center" style="min-height:34px;font-size:18px;color:var(--ink)"></div>`;
   const CTX=[["density of copper","g/cm³",8.96,2],["boiling point of water at 1 atm","°C",100.0,1],["mass of a 50.00-g standard","g",50.00,2],["density of aluminum","g/cm³",2.70,2],["melting point of ice","K",273.15,2]];
   const GOALS=[["ap","accurate and precise"],["p","precise but not accurate"],["a","accurate but not precise"],["n","neither accurate nor precise"]];
   let ctx, goal, pts=[];
-  const W=640, x0=40, x1=600, y=86;
-  const span=()=>ctx[2]*0.3, X=v=>x0+(v-(ctx[2]-span()))/(2*span())*(x1-x0), V=x=>ctx[2]-span()+(x-x0)/(x1-x0)*2*span();
-  function draw(){ const [nm,u,acc,dp]=ctx; let s=`<svg viewBox="0 0 ${W} 130" width="100%" style="max-width:${W}px;display:block;margin:0 auto;cursor:crosshair;touch-action:none" role="img" aria-label="Number line: click to place trial values">`;
-    s+=`<rect x="0" y="0" width="${W}" height="130" fill="transparent"/><line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="#1b2328" stroke-width="2"/>`;
-    for(let k=-3;k<=3;k++){ const v=acc+k*span()/3, xx=X(v); s+=`<line x1="${xx}" y1="${y-6}" x2="${xx}" y2="${y+6}" stroke="#1b2328" stroke-width="1.5"/>`+T(xx,y+24,v.toFixed(dp),{fs:12,fw:400}); }
-    s+=`<line x1="${X(acc)}" y1="${y-50}" x2="${X(acc)}" y2="${y+8}" stroke="#00843c" stroke-width="3"/>`+T(X(acc),y-56,`accepted value ${acc.toFixed(dp)} ${u}`,{fs:13,c:"#00843c"});
-    pts.forEach((v,i)=>{ s+=`<circle data-i="${i}" cx="${X(v)}" cy="${y-14-i*10}" r="8" fill="#2E75D6" stroke="#1b2328" stroke-width="1.2" style="cursor:pointer"/>`; });
-    A.$("#pt-line").innerHTML=s+`</svg>`;
-    A.$("#pt-vals").innerHTML= pts.length? pts.map((v,i)=>`Trial ${i+1}: ${v.toFixed(dp)} ${u}`).join(" &nbsp;·&nbsp; ") : `<span class="muted">Click the line to place Trial 1.</span>`;
-    const sv=A.$("#pt-line svg"); sv.addEventListener("pointerdown",e=>{ const c=e.target.closest("circle[data-i]"); if(c){ pts.splice(+c.dataset.i,1); draw(); return; } if(pts.length>=3) return; const r=sv.getBoundingClientRect(); const x=(e.clientX-r.left)/r.width*W; if(x<x0||x>x1) return; pts.push(+V(x).toFixed(dp)); draw(); }); }
+  let sc=null;
+  const vals=()=>{ const [,u,,dp]=ctx; A.$("#pt-vals").innerHTML= pts.length? pts.map((v,i)=>`Trial ${i+1}: ${v.toFixed(dp)} ${u}`).join(" &nbsp;·&nbsp; ") : `<span class="muted">Click the line to place Trial 1.</span>`; };
+  function draw(){ const [nm,u,acc,dp]=ctx, o={kind:"line",...L.accLine(acc,.3),title:`${nm[0].toUpperCase()+nm.slice(1)} (${u})`,marks:[{v:acc,name:"accepted value",note:`${acc.toFixed(dp)} ${u}`,c:"#00843C"}],dots:pts.map(v=>({v})),place:{max:3,step:Math.pow(10,-dp),on:V=>{ pts=V; vals(); }},aria:"Number line: click to place trial values"};
+    if(sc) sc.set(o,true); else sc=A.SCALE.mount(A.$("#pt-line"),o); vals(); }
   function check(){ if(pts.length<3){ g.msg("Place all three trials first.","warn"); return; }
     const acc=ctx[2], avg=pts.reduce((a,b)=>a+b,0)/3, range=Math.max(...pts)-Math.min(...pts), rel=range/acc, off=Math.abs(avg-acc)/acc;
     const pre= rel<=0.03? true : rel>=0.08? false : null, accu= off<=0.03? true : off>=0.08? false : null;
@@ -13015,7 +13004,7 @@ Object.assign(AB.IND,{ bcg:{n:"Bromocresol green",lo:3.8,hi:5.4,a:"#e6cf2a",b:"#
 AB.IND.meth.lo=3.1;
 const HC="#2E75D6", OC="#E00000";
 const sciH=e=>`1 × 10<sup>${String(e).replace("-","−")}</sup>`;
-const phCol=p=>{ const a=["#d93a2b","#e8602c","#f08a2a","#f5b32b","#f2d635","#c9e04a","#8fd25a","#5cbf6b","#3fb08f","#3b9bbd","#3d7fd0","#4865c9","#5a4fc0","#5d3fae","#4f2f8f"]; return a[Math.max(0,Math.min(14,Math.round(p)))]; };
+const phCol=p=>{ const a=["#d7191c","#e6332a","#f05a28","#f7941d","#fbb040","#f9d71c","#cfe23c","#4bb648","#1fa36f","#1b8c9e","#1c75bc","#2b4ea2","#4b3a96","#5e2a84","#6a1b76"]; return a[Math.max(0,Math.min(14,Math.round(p)))]; };
 
 /* ---------- 1. pH and particles ---------- */
 AB.PHParticles=function(host){ let pH=7, prev=null;
@@ -13054,38 +13043,27 @@ AB.PHParticles=function(host){ let pH=7, prev=null;
 
 /* ---------- 2. Indicator game: narrow down the pH of an unknown ---------- */
 AB.IndicatorGame=function(host){ const KEYS=["meth","bcg","litmus","bromo","thy","phen"];
-  const g=A.Game(host,{how:"Drag an indicator onto a test tube of the unknown solution (or tap an indicator, then tap a tube). Use the indicator chart to read each color. Then click the pH scale to set the lowest and highest pH the solution could have, and press Check."});
+  const g=A.Game(host,{how:"Drag an indicator onto a test tube of the unknown solution (or tap an indicator, then tap a tube). Use the indicator chart to read each color. Then drag the two handles on the pH scale to the lowest and highest pH the solution could have, and press Check."});
   g.button("Check",()=>check()); g.button("New unknown",()=>next(),"ghost");
-  g.stage.innerHTML=`<div class="ig-wrap"><div><div class="ig-pal" data-r="pal">${KEYS.map(k=>`<button type="button" class="ig-ind" data-k="${k}">${A.U11.IND[k].n}</button>`).join("")}</div>
-     <div class="ig-tubes" data-r="tubes"></div></div><div class="t7-svg" data-r="chart"></div></div>
-   <div class="ig-scale"><div class="ig-sh"><b>Set the range:</b> click the scale to place the <b>lowest</b> possible pH, then the <b>highest</b>. Click again to move the nearer marker.</div><div class="t7-svg" data-r="scale"></div></div>`;
-  const $=k=>g.stage.querySelector(`[data-r="${k}"]`); let U=null, tests=[], lo=null, hi=null, armed=null;
-  /* indicator chart: each indicator's colors across the pH scale */
-  (function chart(){ const W=520, x0=128, w=372, X=p=>x0+p/14*w; let s="";
-    KEYS.forEach((k,i)=>{ const y=10+i*30; s+=T.t(x0-8,y+15,AB.IND[k].n,{fs:12,a:"end"}); for(let p=0;p<13.95;p+=.1) s+=`<rect x="${X(p)}" y="${y}" width="${Math.min(w/140+.6,X(14)-X(p))}" height="20" fill="${AB.indColor(k,p+.05)}"/>`; s+=`<rect x="${x0}" y="${y}" width="${w}" height="20" fill="none" stroke="${INK}" stroke-width="1"/>`; });
-    for(let p=0;p<=14;p+=2) s+=`<path d="M${X(p)} ${10+KEYS.length*30}v5" stroke="${INK}"/>`+T.t(X(p),28+KEYS.length*30,String(p),{fs:11.5});
-    $("chart").innerHTML=`<b style="font-size:14px;color:var(--ink)">Indicator chart</b>`+T.svg(W,40+KEYS.length*30,s,"Colors of six indicators across the pH scale"); })();
+  g.stage.innerHTML=`<div><div><div class="ig-pal" data-r="pal">${KEYS.map(k=>`<button type="button" class="ig-ind" data-k="${k}">${A.U11.IND[k].n}</button>`).join("")}</div>
+     <div class="ig-tubes" data-r="tubes"></div></div></div>
+   <div class="ig-scale"><div class="ig-sh"><b>Set the range:</b> drag one handle to the <b>lowest</b> possible pH and the other to the <b>highest</b>. The black lines show where they cross the indicator chart.</div><div data-r="scale"></div></div>`;
+  const $=k=>g.stage.querySelector(`[data-r="${k}"]`); let U=null, tests=[], lo=0, hi=14, armed=null;
+  /* the scale, with each indicator's colors under it */
+  let sc=null; const LO={v:0,step:.1,name:"lowest pH",label:v=>`lowest: ${v.toFixed(1)}`,on:v=>lo=v}, HI={v:14,step:.1,name:"highest pH",label:v=>`highest: ${v.toFixed(1)}`,on:v=>hi=v};
   function tubes(){ $("tubes").innerHTML=[0,1,2].map(i=>{ const t=tests[i], col=t?AB.indColor(t,U):"#eaf4fb";
       return `<div class="ig-tube" data-i="${i}">${T.svg(70,150,`<path d="M18 10V118a17 17 0 0 0 34 0V10" fill="#fff" stroke="${INK}" stroke-width="2.5"/><path d="M20 50V118a15 15 0 0 0 30 0V50Z" fill="${col}" ${col==="#ffffff"?'stroke="#dfe5e8"':""}/>`,"test tube")}<small>${t?AB.IND[t].n:"unknown + ?"}</small></div>`; }).join("");
     A.$$(".ig-tube",g.stage).forEach(el=>el.addEventListener("click",()=>{ if(armed) use(armed,+el.dataset.i); })); }
   function use(k,i){ if(tests.includes(k)){ g.msg("You already tested with that indicator.","warn"); return; } tests[i]=k; armed=null; A.$$(".ig-ind",g.stage).forEach(b=>b.classList.toggle("armed",false)); A.$$(".ig-ind",g.stage).forEach(b=>b.classList.toggle("used",tests.includes(b.dataset.k))); tubes(); }
-  function scale(){ const W=760, x0=30, w=700, X=p=>x0+p/14*w; let s="";
-    for(let p=0;p<13.95;p+=.1) s+=`<rect x="${X(p)}" y="22" width="${Math.min(w/140+.6,X(14)-X(p))}" height="30" fill="${phCol(p)}" opacity=".55"/>`;
-    s+=`<rect x="${x0}" y="22" width="${w}" height="30" fill="none" stroke="${INK}" stroke-width="2"/>`; for(let p=0;p<=14;p++) s+=`<path d="M${X(p)} 52v6" stroke="${INK}"/>`+T.t(X(p),72,String(p),{fs:12,w:700});
-    if(lo!=null&&hi!=null) s+=`<rect x="${X(lo)}" y="18" width="${X(hi)-X(lo)}" height="38" fill="rgba(27,35,40,.12)" stroke="${INK}" stroke-width="2" stroke-dasharray="5 3"/>`;
-    [[lo,"lowest"],[hi,"highest"]].forEach(([v,l])=>{ if(v==null) return; s+=`<path d="M${X(v)} 14V60" stroke="${INK}" stroke-width="3"/><path d="M${X(v)} 14l-7-10h14z" fill="${INK}"/>`+T.t(Math.max(x0+50,Math.min(x0+w-50,X(v))),94,`${l}: ${v.toFixed(1)}`,{fs:12.5,w:700}); });
-    $("scale").innerHTML=T.svg(W,100,s,"pH scale for setting the possible range");
-    const sv=$("scale").querySelector("svg"); sv.style.cursor="crosshair";
-    sv.addEventListener("click",e=>{ const r=sv.getBoundingClientRect(), p=Math.max(0,Math.min(14,Math.round(((e.clientX-r.left)/r.width*W-x0)/w*14*10)/10));
-      if(lo==null) lo=p; else if(hi==null) hi=p; else if(Math.abs(p-lo)<Math.abs(p-hi)) lo=p; else hi=p; if(lo!=null&&hi!=null&&lo>hi) [lo,hi]=[hi,lo]; scale(); }); }
+  function scale(){ LO.v=lo; HI.v=hi; if(sc) sc.set({}); else sc=A.SCALE.mount($("scale"),{kind:"pH",drag:[LO,HI],strips:KEYS.map(k=>{ const I=AB.IND[k]; return {name:I.n,lo:I.lo,hi:I.hi,a:I.a,b:I.b,mid:I.mid}; }),aria:"pH scale with two handles for the lowest and the highest pH, above the colors of six indicators"}); }
   function bounds(){ let L=0, H=14; tests.forEach(k=>{ if(!k) return; const I=AB.IND[k]; if(U<=I.lo) H=Math.min(H,I.lo); else if(U>=I.hi) L=Math.max(L,I.hi); else { L=Math.max(L,I.lo); H=Math.min(H,I.hi); } }); return [L,H]; }
   function check(){ const n=tests.filter(Boolean).length; if(n<2){ g.msg("Test the unknown with at least two indicators first.","warn"); return; }
-    if(lo==null||hi==null){ g.msg("Click the pH scale twice to set the lowest and highest possible pH.","warn"); return; }
+    if(lo===0&&hi===14){ g.msg("Drag the two handles to the lowest and highest possible pH first.","warn"); return; }
     const [L,H]=bounds();
     if(lo>U+1e-9||hi<U-1e-9){ g.lose(); g.msg("The real pH is outside your range. Look at each tube’s color again: a color at one end of an indicator’s range means the pH is past that end.","bad"); return; }
     if(Math.abs(lo-L)>.15||Math.abs(hi-H)>.15){ g.lose(); g.msg(lo<L-.15||hi>H+.15? "Your range is wider than your results allow. Use each color to cut the range down: which end of each indicator’s range does the solution’s color show?" : "Your range is narrower than your tests can prove. Only use the boundaries where an indicator changes color.","bad"); return; }
     g.win(); g.msg(`✔ The pH must be between ${L.toFixed(1)} and ${H.toFixed(1)}. (The unknown’s pH was ${U.toFixed(1)}.) ${n<3?"A third indicator might narrow it more.":""}`,"good"); }
-  function next(){ g.fresh(); g.msg(""); U=Math.round((1.5+Math.random()*11)*10)/10; tests=[]; lo=hi=null; armed=null; A.$$(".ig-ind",g.stage).forEach(b=>b.classList.remove("used","armed")); tubes(); scale(); }
+  function next(){ g.fresh(); g.msg(""); U=Math.round((1.5+Math.random()*11)*10)/10; tests=[]; lo=0; hi=14; armed=null; A.$$(".ig-ind",g.stage).forEach(b=>b.classList.remove("used","armed")); tubes(); scale(); }
   /* drag (or tap) an indicator onto a tube */
   A.$$(".ig-ind",g.stage).forEach(b=>b.addEventListener("pointerdown",ev=>{ ev.preventDefault(); const sx=ev.clientX, sy=ev.clientY; let gh=null;
     const mv=e=>{ if(!gh&&Math.hypot(e.clientX-sx,e.clientY-sy)>6){ gh=A.h("div",{class:"dd-card dd-ghost"},"💧 "+b.textContent); document.body.appendChild(gh); } if(gh){ gh.style.left=e.clientX+"px"; gh.style.top=e.clientY+"px"; } };
@@ -14877,13 +14855,9 @@ Z.figPercent=()=>{ let s=""; const W=640,H=250;
   return T.svg(W,H,s,"Vinegar is 5 percent acetic acid by mass: 5 grams in every 100 grams of solution. Rubbing alcohol is 70 percent isopropyl alcohol by volume: 70 milliliters in every 100 milliliters of solution"); };
 
 /* 13. colligative: freezing points of 1 m solutions on a thermometer-style number line */
-Z.figFP=()=>{ let s=""; const W=640,H=250; const x0=80, X=v=>x0+(v+6)/6.4*480;
-  s+=`<line x1="${x0}" y1="150" x2="${x0+480}" y2="150" stroke="${INK}" stroke-width="2.4"/>`;
-  [-6,-5,-4,-3,-2,-1,0].forEach(v=>{ s+=`<line x1="${X(v)}" y1="144" x2="${X(v)}" y2="156" stroke="${INK}" stroke-width="1.6"/>`+T.t(X(v),176,String(v).replace("-","−"),{fs:13}); });
-  const pts=[["pure water",0,0],["sugar",-1.86,1],["NaCl",-3.72,2],["CaCl₂",-5.58,3]];
-  pts.forEach(([n,v,i],k)=>{ const y=118-(k%2)*42; s+=`<line x1="${X(v)}" y1="${y+8}" x2="${X(v)}" y2="146" stroke="${GRAY}" stroke-width="1.2" stroke-dasharray="3 3"/><circle cx="${X(v)}" cy="150" r="6" fill="${[BLUE,GREEN,ORANGE,RED][k]}" stroke="${INK}" stroke-width="1.4"/>`+t(X(v),y,n,{fs:15.5,c:INK,w:800})+t(X(v),y-16,k?(i>1?`${i} ions per formula unit`:"1 molecule"):"",{fs:14,c:GRAY}); });
-  s+=t(x0+240,206,"Freezing point (°C) of 1 mol of solute in 1 kg of water",{fs:15.5,c:INK,w:700})+t(x0+240,226,"More dissolved particles → lower freezing point",{fs:14,c:GRAY});
-  return T.svg(W,H,s,"Freezing points: pure water 0 degrees Celsius; 1 mole of sugar per kilogram of water about minus 1.86; sodium chloride about minus 3.72; calcium chloride about minus 5.58"); };
+const FPI=[{v:0,name:"pure water"},{v:-1.86,name:"sugar",parts:[""],note:"1 particle"},{v:-3.72,name:"NaCl",parts:["Na","Cl"],note:"2 particles"},{v:-5.58,name:"CaCl<sub>2</sub>",parts:["Ca","Cl","Cl"],note:"3 particles"}];
+Z.fpScale=(n,say,aria)=>A.SCALE.html({kind:"thermo",min:n===4?-6:-4,max:1,step:1,from:0,fromName:"pure water",items:FPI.slice(0,n),say:(q,d)=>d?say(q.name,Math.abs(d).toFixed(2)):"Pure water freezes at 0\u00a0°C",aria});
+Z.figFP=()=>Z.fpScale(4,(n,d)=>`1 mol of ${n} in 1 kg of water freezes ${d}\u00a0°C lower than pure water`,"Freezing points on a thermometer: pure water 0 degrees Celsius; 1 mole of sugar per kilogram of water about minus 1.86; sodium chloride about minus 3.72; calcium chloride about minus 5.58");
 
 /* 14. molality vs molarity (enrichment) */
 Z.figMolality=()=>{ let s=""; const W=640,H=320;
@@ -20239,28 +20213,10 @@ AC.figConj=(o={})=>{ const sp=o.sp||[["HF","acid"],["H₂O","base"],["F⁻","con
   return T.svg(W,H,s,"Hydrofluoric acid plus water is in equilibrium with fluoride ion plus hydronium ion. HF and F− form one conjugate acid–base pair, and H2O and H3O+ form the other."); };
 
 /* 9. the pH scale with [H+] for every whole number */
-AC.figPH=()=>{ const W=760,H=250, x0=40, w=680, X=p=>x0+p/14*w; let s="";
-  const cols=["#d7191c","#e8452b","#f26b2e","#f58d34","#f9b53c","#f7d84a","#c9e05a","#82c96a","#4bb59a","#3a9fc0","#3b7fd0","#4a62c9","#5a4cbc","#5f3aa8","#552c8f"];
-  for(let p=0;p<14;p++) s+=`<rect x="${X(p)}" y="60" width="${w/14}" height="34" fill="${cols[p]}"/>`;
-  s+=`<rect x="${x0}" y="60" width="${w}" height="34" fill="none" stroke="${INK}" stroke-width="2"/>`;
-  for(let p=0;p<=14;p++){ s+=`<line x1="${X(p)}" y1="94" x2="${X(p)}" y2="102" stroke="${INK}" stroke-width="1.5"/>`+t(X(p),118,String(p),{fs:18,w:700}); s+=t(X(p),146,p?`10⁻${String(p).split("").map(d=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[d]).join("")}`:"10⁰",{fs:16.5,c:GRAY,w:600}); }
-  s+=t(x0-4,146,"",{});
-  s+=t(X(3),46,"← acidic: more H⁺",{fs:20,w:800,c:RED})+t(X(7),46,"neutral",{fs:20,w:800,c:GREEN})+t(X(11),46,"basic: more OH⁻ →",{fs:20,w:800,c:BLUE});
-  s+=t(x0+w/2,170,"[H⁺] in mol/L at each pH",{fs:18,c:GRAY,w:700});
-  /* a 10x jump between neighbours */
-  [[3,4],[4,5]].forEach(([a,b])=>{ const xa=X(a), xb=X(b); s+=`<path d="M${xa} 190 Q ${(xa+xb)/2} 212 ${xb-4} 192" fill="none" stroke="${INK}" stroke-width="1.6"/><path d="M${xb} 190 l-9 -2 l3 9z" fill="${INK}"/>`+t((xa+xb)/2,232,"÷10",{fs:20,w:800}); });
-  s+=t(X(9.6),214,"Each step up the scale divides [H⁺] by 10.",{fs:18,c:INK,w:700});
-  return T.svg(W,H,s,"The pH scale from 0 to 14. pH below 7 is acidic, 7 is neutral and above 7 is basic. Under each whole-number pH is the hydrogen ion concentration, from 10 to the 0 at pH 0 down to 10 to the minus 14 at pH 14. Each step up the scale divides the hydrogen ion concentration by 10."); };
+AC.figPH=()=>A.SCALE.html({kind:"pH",zones:true,conc:"H",hops:{a:3,b:5,name:"÷10",of:"[H<sup>+</sup>]"},aria:"The pH scale from 0 to 14. pH below 7 is acidic, 7 is neutral and above 7 is basic. The concentration of hydrogen ions is under the scale, from 10 to the minus 1 at pH 1 down to 10 to the minus 13 at pH 13. Each step up the scale divides the concentration by 10."});
 
 /* 10. pH and pOH scales side by side */
-AC.figPOH=()=>{ const W=760,H=200, x0=58, w=684, X=p=>x0+p/14*w; let s="";
-  s+=`<defs><linearGradient id="acpg" x1="0" x2="1"><stop offset="0" stop-color="#e8452b"/><stop offset=".5" stop-color="#82c96a"/><stop offset="1" stop-color="#5a4cbc"/></linearGradient></defs>`;
-  s+=`<rect x="${x0}" y="40" width="${w}" height="26" fill="url(#acpg)" stroke="${INK}" stroke-width="1.8"/><rect x="${x0}" y="112" width="${w}" height="26" fill="url(#acpg)" stroke="${INK}" stroke-width="1.8"/>`;
-  for(let p=0;p<=14;p++){ s+=t(X(p),88,String(p),{fs:16.5,w:700})+t(X(p),160,String(14-p),{fs:16.5,w:700}); }
-  s+=t(x0-8,58,"pH",{fs:20,w:800,a:"end"})+t(x0-8,130,"pOH",{fs:20,w:800,a:"end"});
-  s+=t(X(2),30,"acidic",{fs:20,w:800,c:RED})+t(X(7),30,"neutral",{fs:20,w:800,c:GREEN})+t(X(12),30,"basic",{fs:20,w:800,c:BLUE});
-  s+=`<line x1="${X(3)}" y1="40" x2="${X(3)}" y2="74" stroke="${INK}" stroke-width="1.6" stroke-dasharray="4 3"/><line x1="${X(3)}" y1="96" x2="${X(3)}" y2="138" stroke="${INK}" stroke-width="1.6" stroke-dasharray="4 3"/>`+t(X(3)+8,188,"pH 3 + pOH 11 = 14",{fs:20,w:800,a:"start"});
-  return T.svg(W,H,s,"A pH scale above a pOH scale. The scales run in opposite directions, so at every point pH plus pOH equals 14. For example, pH 3 lines up with pOH 11."); };
+AC.figPOH=()=>A.SCALE.html({kind:"both",link:3,zones:true,aria:"A pH scale above a pOH scale. The scales run in opposite directions, so at every point pH plus pOH equals 14. For example, pH 3 lines up with pOH 11."});
 
 /* 11. titration apparatus */
 AC.figTitration=()=>{ const W=760,H=380; let s="";
@@ -20442,22 +20398,20 @@ AC.SaltGame=function(host){ let P=null, done=false;
 AC.FoldGame=function(host){ let P=null, step=0;
   const g=A.Game(host,{how:"Each whole number on the pH scale is a factor of 10 in the concentration of H⁺. Decide whether [H⁺] goes up or down, then by what factor."});
   g.button("New change",()=>next(),"ghost");
-  function bar(a,b){ const W=640,H=110,x0=30,w=580,X=p=>x0+p/14*w; let s=""; for(let p=0;p<14;p++) s+=`<rect x="${X(p)}" y="30" width="${w/14}" height="22" fill="${["#d7191c","#e8452b","#f26b2e","#f58d34","#f9b53c","#f7d84a","#c9e05a","#82c96a","#4bb59a","#3a9fc0","#3b7fd0","#4a62c9","#5a4cbc","#5f3aa8"][p]}"/>`;
-    s+=`<rect x="${x0}" y="30" width="${w}" height="22" fill="none" stroke="${INK}" stroke-width="1.6"/>`; for(let p=0;p<=14;p++) s+=t(X(p),70,String(p),{fs:11.5,w:700});
-    const lo=Math.min(a,b), hi=Math.max(a,b); for(let p=lo;p<hi;p++){ const xa=X(p), xb=X(p+1); s+=`<path d="M${xa} 80 Q ${(xa+xb)/2} 98 ${xb} 80" fill="none" stroke="${INK}" stroke-width="1.4"/>`; }
-    s+=`<path d="M${X(a)} 26 l-6 -10 h12z" fill="${INK}"/>`+t(X(a),12,"start",{fs:11,w:700})+`<path d="M${X(b)} 26 l-6 -10 h12z" fill="${PURPLE}"/>`+t(X(b),12,"end",{fs:11,w:700,c:PURPLE});
-    return T.svg(W,H,s,`pH scale from ${a} to ${b}`); }
+  /* the steps are drawn from the start, and what each one does to [H+] appears with the answer */
+  let sc=null; const bar=()=>{ const {a,b,up}=P; return {kind:"pH",pointers:[{v:a,name:"start"},{v:b,name:"end",c:PURPLE}],hops:{a,b,name:step===2?(up?"×10":"÷10"):"",of:"[H<sup>+</sup>]"},aria:`pH scale from ${a} to ${b}`}; };
   function next(){ g.fresh(); g.msg(""); step=0; let a,b; do{ a=A.rand?A.rand(0,14):Math.floor(Math.random()*15); b=Math.floor(Math.random()*15); } while(a===b||Math.abs(a-b)>6);
     const d=Math.abs(a-b), up=b<a; P={a,b,d,up};
     const opts=A.shuffle([...new Set([Math.pow(10,d),d*10,d,Math.pow(10,d+1),2*d].filter(x=>x>1||x===Math.pow(10,d)))]).slice(0,4); if(!opts.includes(Math.pow(10,d))) opts[0]=Math.pow(10,d);
-    g.stage.innerHTML=`<div class="qp"><small>pH change</small><div class="qp-t">The pH of a solution changes from <b>${a}</b> to <b>${b}</b>.</div></div><div class="t7-svg">${bar(a,b)}</div>
+    g.stage.innerHTML=`<div class="qp"><small>pH change</small><div class="qp-t">The pH of a solution changes from <b>${a}</b> to <b>${b}</b>.</div></div><div data-r="sc"></div>
       <div class="qc"><small>1. The concentration of H⁺…</small><div class="qc-o" data-r="dir"><button type="button" data-v="up">increases</button><button type="button" data-v="down">decreases</button></div></div>
       <div class="qc" data-r="fq" hidden><small>2. …by a factor of</small><div class="qc-o" data-r="fac">${A.shuffle(opts).map(x=>`<button type="button" data-v="${x}">${x.toLocaleString("en-US")}</button>`).join("")}</div></div>`;
+    sc=A.SCALE.mount(g.stage.querySelector('[data-r="sc"]'),bar());
     g.stage.querySelectorAll('[data-r="dir"] button').forEach(bt=>bt.addEventListener("click",()=>{ if(step) return; const ok=(bt.dataset.v==="up")===up;
       if(ok){ bt.classList.add("right"); step=1; g.stage.querySelector('[data-r="fq"]').hidden=false; g.msg(up?"✔ A lower pH means more H⁺.":"✔ A higher pH means less H⁺.","good"); }
       else { bt.classList.add("wrong"); g.lose(); g.msg("Lower pH values are more acidic, with more H⁺.","bad"); } }));
     g.stage.querySelectorAll('[data-r="fac"] button').forEach(bt=>bt.addEventListener("click",()=>{ if(step!==1) return; const ok=+bt.dataset.v===Math.pow(10,d);
-      if(ok){ bt.classList.add("right"); step=2; g.win(); g.msg(`✔ ${d} step${d>1?"s":""} on the scale: 10${sup(d)} = ${Math.pow(10,d).toLocaleString("en-US")}. [H⁺] ${up?"increases":"decreases"} by a factor of ${Math.pow(10,d).toLocaleString("en-US")}.`,"good"); }
+      if(ok){ bt.classList.add("right"); step=2; sc.set(bar()); g.win(); g.msg(`✔ ${d} step${d>1?"s":""} on the scale: 10${sup(d)} = ${Math.pow(10,d).toLocaleString("en-US")}. [H⁺] ${up?"increases":"decreases"} by a factor of ${Math.pow(10,d).toLocaleString("en-US")}.`,"good"); }
       else { bt.classList.add("wrong"); g.lose(); g.msg("Each step is a factor of 10, and the factors multiply: count the steps, then raise 10 to that power.","bad"); } })); }
   host._fg={P:()=>P}; next(); };
 
@@ -20669,12 +20623,8 @@ Q2.QK=function(host){ let lvl="easy", P=null, c=[], slots={}, step=0, Q=0, raf=0
       c[last.i]=+sig(Math.pow(P.K*d/n,1/last.n),3); }
     Q=Qof(r,c); slots={}; step=1; guessDir=null; draw(); }
   const lg=v=>Math.log10(v);
-  function meter(Qv){ const K=P.K, W=520, x=v=>{ const t=(lg(v)-lg(K))/3; return 260+Math.max(-1,Math.min(1,t))*230; };
-    return `<svg viewBox="0 0 ${W} 86" class="eq2-meter" role="img" aria-label="Number line comparing Q to K">
-     <rect x="30" y="38" width="460" height="10" rx="5" fill="#e9eef1"/><rect x="30" y="38" width="230" height="10" rx="5" fill="#dbe9f7"/><rect x="260" y="38" width="230" height="10" rx="5" fill="#f8dede"/>
-     <text x="40" y="74" font-size="15" fill="#3a4a52">Q &lt; K → shifts right</text><text x="480" y="74" font-size="15" text-anchor="end" fill="#3a4a52">Q &gt; K → shifts left</text>
-     <line x1="260" y1="26" x2="260" y2="60" stroke="#1b2328" stroke-width="3"/><text x="260" y="20" font-size="15" text-anchor="middle" font-weight="700">K = ${sig(K,2)}</text>
-     ${Qv!=null?`<g class="eq2-qm" transform="translate(${x(Qv)},0)"><path d="M0 50 l-9 14 h18z" fill="#c55a11"/><text y="82" font-size="12" text-anchor="middle" font-weight="700" fill="#c55a11">Q</text></g>`:""}</svg>`; }
+  /* Q and K: a ball in a valley (scale.js). Q appears after the student has compared the two numbers */
+  let val=null; const meter=Qv=>{ const o={Q:Qv,K:P.K}; if(val) val.set(o); };
   function bars(cc){ const sh=P.r.sp.filter(inK), mx=Math.max(...sh.map(s=>Math.max(cc[s.i],c[s.i]))), st=A.PLOT.nice(mx,4), up=Math.ceil(mx*1.02/st)*st;
     return A.PLOT.html(A.PLOT.bars({W:Math.max(260,90*sh.length+90),H:240,own:1,aria:"Bar graph of concentrations",y:{min:0,max:up,step:st,title:"Concentration (M)"},cats:sh.map(s=>({name:`[${s.f}]`,v:cc[s.i],label:sig(cc[s.i],2),c:s.c}))})); }
   function exprHTML(){ const t=s=>`<span class="eq2-slot ${slots[s.i]!=null?"full":""}" data-slot="${s.i}" tabindex="0" aria-label="box for the concentration of ${s.f.replace(/<[^>]+>/g,"")}">${slots[s.i]!=null?`(${sig(slots[s.i],2)})`:""}</span>${s.n>1?`<sup>${s.n}</sup>`:""}`;
@@ -20684,7 +20634,8 @@ Q2.QK=function(host){ let lvl="easy", P=null, c=[], slots={}, step=0, Q=0, raf=0
   function draw(){ const r=P.r, sh=r.sp.filter(inK);
     g.stage.innerHTML=`${eqHTML(r)}<p class="eq2-kline"><i>K</i> = <b>${sig(P.K,2)}</b> at this temperature.${r.sp.some(s=>!inK(s))?" Solids are left out of Q, just as they are left out of K.":""}</p>
      <div class="eq2-qk"><div><div data-r="bars">${bars(c)}</div><div class="eq2-cards">${sh.map(s=>`<span class="eq2-tile ${slots[s.i]!=null?"placed":""}" role="button" tabindex="0" data-t="${s.i}" style="--c:${s.c}">[${s.f}] = ${sig(c[s.i],2)} M</span>`).join("")}</div></div>
-      <div><div data-r="expr">${exprHTML()}</div><div data-r="work"></div></div></div><div data-r="meter">${step>=4?meter(Q):meter(null)}</div>`;
+      <div><div data-r="expr">${exprHTML()}</div><div data-r="work"></div></div></div><div data-r="meter"></div>`;
+    val=A.SCALE.mount(g.stage.querySelector('[data-r="meter"]'),{kind:"qk",dec:3,K:P.K,Q:step>=4?Q:null,aria:"A valley with K at the lowest point. The ball is Q, and it rolls toward K."});
     g.stage.querySelectorAll(".eq2-tile,.eq2-slot").forEach(t=>{ const i=+(t.dataset.t||t.dataset.slot); t.onmouseenter=()=>hl(g.stage,i); t.onmouseleave=()=>hl(g.stage,i,"hl",false); });
     work(); }
   function work(){ const W=g.stage.querySelector('[data-r="work"]'); const sh=P.r.sp.filter(inK);
@@ -20705,7 +20656,7 @@ Q2.QK=function(host){ let lvl="easy", P=null, c=[], slots={}, step=0, Q=0, raf=0
   }
   function run(){ const end=solveEq(P.r,c,P.K), t0=performance.now(), D=2600; cancelAnimationFrame(raf);
     const frame=now=>{ const u=Math.min(1,(now-t0)/D), e=1-Math.pow(1-u,3); const cc=c.map((v,i)=>v+(end[i]-v)*e);
-      g.stage.querySelector('[data-r="bars"]').innerHTML=bars(cc); g.stage.querySelector('[data-r="meter"]').innerHTML=meter(Qof(P.r,cc));
+      g.stage.querySelector('[data-r="bars"]').innerHTML=bars(cc); meter(u<1?Qof(P.r,cc):P.K);
       if(u<1) raf=requestAnimationFrame(frame); else { const grew=P.r.sp.filter(s=>inK(s)&&end[s.i]>c[s.i]).map(s=>s.f), fell=P.r.sp.filter(s=>inK(s)&&end[s.i]<c[s.i]).map(s=>s.f);
         g.msg(`At equilibrium Q = K. ${grew.join(" and ")} increased while ${fell.join(" and ")} decreased. New concentrations: ${P.r.sp.filter(inK).map(s=>`[${s.f}] = ${sig(end[s.i],2)} M`).join(", ")}.`,"good"); } };
     raf=requestAnimationFrame(frame); }
@@ -21050,30 +21001,20 @@ const INK="#1b2328", pcl=AC.pcl;
 const sup=n=>String(n).replace(/-/g,"⁻").replace(/\d/g,d=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[d]);
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), mix=(a,b,t)=>"#"+hex(a).map((v,i)=>Math.round(v+(hex(b)[i]-v)*Math.max(0,Math.min(1,t))).toString(16).padStart(2,"0")).join("");
 /* universal indicator colors, pH 0..14 */
-const UNI=["#d7191c","#e6332a","#f05a28","#f7941d","#fbb040","#f9d71c","#cfe23c","#7cc242","#2fa84f","#1d9a8a","#1c75bc","#2b4ea2","#4b3a96","#5e2a84","#6a1b76"];
+const UNI=["#d7191c","#e6332a","#f05a28","#f7941d","#fbb040","#f9d71c","#cfe23c","#4bb648","#1fa36f","#1b8c9e","#1c75bc","#2b4ea2","#4b3a96","#5e2a84","#6a1b76"]; /* the same as in scale.js */
 const uni=p=>{ p=Math.max(0,Math.min(14,p)); const i=Math.min(13,Math.floor(p)); return mix(UNI[i],UNI[i+1],p-i); }; AC.uni=uni;
 const SUBST=[["Battery acid",0.8],["Stomach acid",1.5],["Lemon juice",2.3],["Cola",2.5],["Vinegar",2.9],["Orange juice",3.5],["Tomato juice",4.2],["Black coffee",5.0],["Rainwater",5.6],["Milk",6.6],["Pure water",7.0],["Blood",7.4],["Sea water",8.1],["Baking soda",8.4],["Milk of magnesia",10.5],["Household ammonia",11.6],["Bleach",12.5],["Drain cleaner",13.5]];
 AC.SUBST=SUBST;
 const tenPow=(p)=>{ const e=Math.floor(-p+1e-9), m=Math.pow(10,-p-e); return {m,e,html:(Math.abs(m-1)<.005?"1":m.toFixed(1))+" × 10<sup>"+e+"</sup>"}; };
 AC.PHScale=function(host,o={}){ const pohMode=o.mode==="pOH"; let v=7.0, prev=7.0;
   const L=pohMode?"pOH":"pH";
-  host.innerHTML=`<div class="lab-b"><p class="how">${pohMode?"Drag the slider along the <b>pOH</b> scale or click a substance. pOH tracks the hydroxide ion concentration, [OH<sup>−</sup>]. Watch both concentrations and the matching pH.":"Drag the slider or click a substance on the scale. Watch the hydronium ion concentration, [H<sub>3</sub>O<sup>+</sup>], and the hydroxide ion concentration, [OH<sup>−</sup>], change as the pH moves one step at a time."}</p>
-   <div data-r="scale"></div><input type="range" min="0" max="14" step="0.1" value="7" class="ac-phs-range" aria-label="${L}" data-r="sl">
+  host.innerHTML=`<div class="lab-b"><p class="how">${pohMode?"Drag the handle along the <b>pOH</b> scale or choose a substance. pOH tracks the hydroxide ion concentration, [OH<sup>−</sup>]. Watch both concentrations and the matching pH.":"Drag the handle along the scale or choose a substance. Watch the hydronium ion concentration, [H<sub>3</sub>O<sup>+</sup>], and the hydroxide ion concentration, [OH<sup>−</sup>], change as the pH moves one step at a time."}</p>
+   <div data-r="scale"></div>
    <div class="ac-phs-row"><div data-r="beaker"></div><div data-r="bars"></div><div class="ac-phs-read" data-r="read"></div></div></div>`;
   const $=k=>host.querySelector(`[data-r="${k}"]`);
-  const W=760, X=p=>30+p*(W-60)/14;
-  function scale(){ let g=`<defs><linearGradient id="phsg${pohMode?1:0}">${Array.from({length:15},(_,i)=>`<stop offset="${i/14}" stop-color="${uni(pohMode?14-i:i)}"/>`).join("")}</linearGradient></defs>`;
-    const Y0=188; g+=`<rect x="30" y="${Y0}" width="${W-60}" height="26" rx="13" fill="url(#phsg${pohMode?1:0})"/>`;
-    for(let i=0;i<=14;i++) g+=`<line x1="${X(i)}" y1="${Y0+26}" x2="${X(i)}" y2="${Y0+34}" stroke="${INK}"/><text x="${X(i)}" y="${Y0+50}" font-size="14" text-anchor="middle" font-weight="700">${i}</text>`;
-    g+=`<text x="30" y="${Y0+70}" font-size="14" fill="#5f6b72">${pohMode?"more basic":"more acidic"}</text><text x="${W-30}" y="${Y0+70}" font-size="14" text-anchor="end" fill="#5f6b72">${pohMode?"more acidic":"more basic"}</text><text x="${W/2}" y="${Y0+70}" font-size="16" text-anchor="middle" fill="#5f6b72">${L}</text>`;
-    let names=""; const pins=[], ends=[-99,-99,-99,-99,-99,-99]; SUBST.map(([n,p])=>[n,p,pohMode?14-p:p]).sort((a,b)=>a[2]-b[2]).forEach(([n,p,q])=>{ const x=X(q), w=n.length*8.1+10; let r=ends.findIndex(e=>e<x-w/2); if(r<0) r=ends.indexOf(Math.min(...ends)); ends[r]=x+w/2; const y=22+r*28;
-      g+=`<g class="ac-phs-pin" data-p="${q}" role="button" tabindex="0"><rect x="${(x-w/2).toFixed(1)}" y="${y-19}" width="${w.toFixed(1)}" height="27" fill="transparent"/><rect x="${x-6}" y="${y+6}" width="12" height="${Y0-y-6}" fill="transparent"/><circle cx="${x}" cy="${y+1}" r="5" fill="${uni(p)}" stroke="${INK}"/></g>`; names+=`<text x="${x}" y="${y-7}" font-size="16" text-anchor="middle" pointer-events="none">${n}</text>`; pins.push([x,y,w]); });
-    /* each dotted line stops above a name and starts again below it */
-    pins.forEach(([x,y])=>{ let y1=y+6; pins.filter(([a,b,w])=>b>y&&Math.abs(a-x)<w/2+1&&a!==x).sort((a,b)=>a[1]-b[1]).concat([[0,Y0+18,0]]).forEach(([a,b])=>{ const y2=b-18; if(y2>y1) names+=`<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="#9aa7ae" stroke-dasharray="2 2" pointer-events="none"/>`; y1=Math.max(y1,b-4); }); });
-    g+=names;
-    g+=`<g data-r="knob"><path d="M${X(v)} ${Y0-4} l-8 -10 h16z" fill="${INK}"/><circle cx="${X(v)}" cy="${Y0+13}" r="11" fill="#fff" stroke="${INK}" stroke-width="2.5"/></g>`;
-    $("scale").innerHTML=T.svg(W,Y0+76,g,"Scale with everyday substances"); $("scale").querySelectorAll(".ac-phs-pin").forEach(e=>{ const go=()=>set(+e.dataset.p); e.onclick=go; e.onkeydown=ev=>{ if(ev.key==="Enter") go(); }; }); }
-  function set(nv){ prev=v; v=Math.round(nv*10)/10; $("sl").value=v; draw(); }
+  let sc=null; const D={v,step:.1,name:L,label:x=>`${L} ${x.toFixed(1)}`,on:x=>{ if(x!==v) set(x); }};
+  function scale(){ D.v=v; if(sc) sc.set({}); else sc=A.SCALE.mount($("scale"),{kind:L,zones:true,explore:true,drag:D,marks:SUBST.map(([name,p])=>({name,v:+(pohMode?14-p:p).toFixed(1)})),aria:`${L} scale with a handle, and a list of everyday substances`}); }
+  function set(nv){ prev=v; v=Math.round(nv*10)/10; draw(); }
   function draw(){ scale(); const pH=pohMode?14-v:v, pOH=14-pH, H=tenPow(pH), OH=tenPow(pOH);
     const near=SUBST.reduce((a,b)=>Math.abs(b[1]-pH)<Math.abs(a[1]-pH)?b:a);
     /* beaker */
@@ -21084,7 +21025,6 @@ AC.PHScale=function(host,o={}){ const pohMode=o.mode==="pOH"; let v=7.0, prev=7.
     const d=Math.round((v-prev)*10)/10, fold=d!==0&&Math.abs(d)>=1&&Math.abs(d-Math.round(d))<1e-9?`<div class="ac-phs-fold">${L} ${d>0?"rose":"fell"} by ${Math.abs(d)}: [${pohMode?"OH⁻":"H₃O⁺"}] ${d>0?"fell":"rose"} by a factor of ${Math.pow(10,Math.abs(d)).toLocaleString()}</div>`:"";
     $("read").innerHTML=`<div class="ac-phs-big" style="--c:${uni(pH)}">${L} = ${v.toFixed(1)}</div>${pohMode?`<div>pH = 14 − ${v.toFixed(1)} = <b>${pH.toFixed(1)}</b></div>`:`<div>pOH = 14 − ${v.toFixed(1)} = <b>${pOH.toFixed(1)}</b></div>`}
       <div class="ac-phs-c"><span style="color:#2f6db0">[H₃O⁺] = ${H.html} M</span><span style="color:#c40000">[OH⁻] = ${OH.html} M</span></div><div class="muted">${pH<6.95?"Acidic":pH>7.05?"Basic":"Neutral"}: ${vsW}</div>${fold}`; }
-  $("sl").oninput=e=>set(+e.target.value);
   host._t={set};
   draw(); };
 
@@ -21098,25 +21038,18 @@ AC.StripGame=function(host){ let pH=0, used=[], lo=0, hi=14, sel=[0,14], done=fa
   g.button("New solution",()=>next(),"ghost");
   function next(){ g.fresh(); g.msg(""); pH=Math.round((1+Math.random()*12)*10)/10; used=[]; lo=0; hi=14; sel=[0,14]; done=false; draw(); g.paint(); }
   function bounds(){ let L=0,H=14; used.forEach(k=>{ const s=STR.find(x=>x[0]===k); if(pH<=s[2]) H=Math.min(H,s[2]); else if(pH>=s[3]) L=Math.max(L,s[3]); else { L=Math.max(L,s[2]); H=Math.min(H,s[3]); } }); return [L,H]; }
-  function draw(){ const W=760, X=p=>34+p*(W-170)/14; let s="";
+  function draw(){ let s="";
     /* beaker + strips */
-    const b=Z.beaker(20,30,130,150,.7,{col:"#fbfbf7",col2:"#eeeee6"}); s+=b.back+b.front+`<text x="85" y="200" font-size="12" text-anchor="middle" font-weight="700">mystery solution</text>`;
-    used.forEach((k,i)=>{ const st=STR.find(x=>x[0]===k), x=180+i*62; s+=`<rect x="${x}" y="20" width="26" height="150" rx="3" fill="${scol(st,0)===st[4]?mix(st[4],"#ffffff",.55):"#fff"}" stroke="#c8d3d9"/><rect x="${x}" y="100" width="26" height="70" rx="3" fill="${scol(st,pH)}" stroke="${INK}" stroke-width="1.2"/><text x="${x+13}" y="190" font-size="9.5" text-anchor="middle">${st[1].split(" ")[0].slice(0,9)}</text>`; });
-    /* number line with test ranges and the student's range */
-    let L2=`<rect x="30" y="34" width="${W-60}" height="14" rx="7" fill="#eef2f4"/>`;
-    used.forEach((k,i)=>{ const st=STR.find(x=>x[0]===k), y=62+i*18; L2+=`<rect x="${X(0)}" y="${y}" width="${X(st[2])-X(0)}" height="10" fill="${st[4]}" opacity=".85"/><rect x="${X(st[2])}" y="${y}" width="${X(st[3])-X(st[2])}" height="10" fill="url(#sg${k})"/><rect x="${X(st[3])}" y="${y}" width="${X(14)-X(st[3])}" height="10" fill="${st[5]}" opacity=".85"/><defs><linearGradient id="sg${k}"><stop offset="0" stop-color="${st[4]}"/><stop offset="1" stop-color="${st[5]}"/></linearGradient></defs><text x="${X(14)+8}" y="${y+9}" font-size="11" fill="#3a4a52">${st[1]}</text><rect x="${X(0)-22}" y="${y-1}" width="16" height="12" rx="2" fill="${scol(st,pH)}" stroke="${INK}"/>`; });
-    L2+=`<rect x="${X(sel[0])}" y="30" width="${X(sel[1])-X(sel[0])}" height="22" rx="6" fill="#40BAD2" opacity=".35" stroke="#2a8aa0"/>`;
-    for(let i=0;i<=14;i++) L2+=`<text x="${X(i)}" y="26" font-size="11" text-anchor="middle">${i}</text>`;
-    if(done) L2+=`<line x1="${X(pH)}" y1="28" x2="${X(pH)}" y2="56" stroke="#E00000" stroke-width="3"/><text x="${X(pH)}" y="${70+used.length*18}" font-size="12" text-anchor="middle" fill="#E00000" font-weight="700">actual pH ${pH.toFixed(1)}</text>`;
-    const LH=80+used.length*18;
+    const b=Z.beaker(20,30,130,150,.7,{col:"#fbfbf7",col2:"#eeeee6"}); s+=b.back+b.front+`<text x="85" y="200" font-size="13" text-anchor="middle" font-weight="700">mystery solution</text>`;
+    used.forEach((k,i)=>{ const st=STR.find(x=>x[0]===k), x=196+i*74; s+=`<rect x="${x}" y="20" width="26" height="150" rx="3" fill="${scol(st,0)===st[4]?mix(st[4],"#ffffff",.55):"#fff"}" stroke="#c8d3d9"/><rect x="${x}" y="100" width="26" height="70" rx="3" fill="${scol(st,pH)}" stroke="${INK}" stroke-width="1.2"/>${st[1].split(" ").map((n,j)=>`<text x="${x+13}" y="${189+j*14}" font-size="12" text-anchor="middle">${n}</text>`).join("")}`; });
     g.stage.innerHTML=`<div class="ac-strip-rack">${STR.map(st=>`<button type="button" class="ac-strip ${used.includes(st[0])?"used":""}" data-k="${st[0]}" ${used.includes(st[0])||done?"disabled":""}><i style="background:linear-gradient(90deg,${st[4]},${st[5]})"></i>${st[1]}</button>`).join("")}</div>
-     ${T.svg(700,210,s,"Beaker of mystery solution and the dipped indicator strips")}
-     <p class="muted" style="margin:4px 0">Each colored bar shows the strip's color below, inside and above its range. The small square at the left is the color your strip turned.</p>
-     ${T.svg(W,LH,L2,"pH number line with the possible range shaded")}
-     <div class="controls"><label>Lowest pH <input type="range" min="0" max="14" step="0.1" value="${sel[0]}" data-r="lo"></label><b data-r="lov">${sel[0].toFixed(1)}</b><label>Highest pH <input type="range" min="0" max="14" step="0.1" value="${sel[1]}" data-r="hi"></label><b data-r="hiv">${sel[1].toFixed(1)}</b><button type="button" class="btn sm" data-r="chk" ${done?"disabled":""}>Check range</button></div>`;
+     ${T.svg(770,212,s,"Beaker of mystery solution and the dipped indicator strips")}
+     <p class="muted" style="margin:4px 0">Each bar under the scale shows the colors of one strip from pH 0 to 14. The square is the color your strip turned. Find that color on the bar, and drag the handles to the lowest and highest pH that match.</p>
+     <div data-r="line"></div>
+     <div class="controls"><button type="button" class="btn sm" data-r="chk" ${done?"disabled":""}>Check range</button></div>`;
     g.stage.querySelectorAll(".ac-strip").forEach(b=>b.onclick=()=>{ used.push(b.dataset.k); g.msg(`Strip dipped. Read its color, then update your range.`); draw(); g.paint(); });
-    const lo$=g.stage.querySelector('[data-r="lo"]'), hi$=g.stage.querySelector('[data-r="hi"]');
-    lo$.oninput=()=>{ sel[0]=Math.min(+lo$.value,sel[1]); draw(); }; hi$.oninput=()=>{ sel[1]=Math.max(+hi$.value,sel[0]); draw(); };
+    const SP=used.map(k=>{ const q=STR.find(x=>x[0]===k); return {name:q[1],lo:q[2],hi:q[3],a:q[4],b:q[5],mid:mix(q[4],q[5],.5),now:scol(q,pH)}; }), H2=(i,n)=>({v:sel[i],step:.1,name:`${n} pH`,label:v=>`${n}: ${v.toFixed(1)}`,on:v=>sel[i]=v});
+    A.SCALE.mount(g.stage.querySelector('[data-r="line"]'),done?{kind:"pH",strips:SP,pointers:[{v:pH,name:`actual pH ${pH.toFixed(1)}`,c:"#E00000"}],spans:[{a:sel[0],b:sel[1],name:`your range: ${sel[0].toFixed(1)} to ${sel[1].toFixed(1)}`}],aria:`pH scale. Your range is ${sel[0].toFixed(1)} to ${sel[1].toFixed(1)}, and the actual pH is ${pH.toFixed(1)}.`}:{kind:"pH",strips:SP,drag:[H2(0,"lowest"),H2(1,"highest")],aria:"pH scale with two handles for the lowest and the highest pH, above the colors of the strips you used"});
     g.stage.querySelector('[data-r="chk"]').onclick=check; }
   function check(){ if(!used.length){ g.msg("Dip at least one strip first.","bad"); return; } const [L,H]=bounds();
     if(sel[0]>L+.11||sel[1]<H-.11){ g.lose(); g.msg(`✗ Your range leaves out pH values the strips still allow. Look again at each strip: is its color the low-pH color, the high-pH color, or in between?`,"bad"); return; }
@@ -22513,15 +22446,7 @@ Z.figDilution=()=>{ let s=""; const W=660,H=300;
   s+=t(330,286,"(2.0 M)(100. mL) = (0.50 M)(400. mL)  →  M₁V₁ = M₂V₂",{fs:13.5,c:INK,w:700});
   return svg(W,H,s,"Diluting 100 mL of 2.0 M solution to 400 mL: the flask holds the same 12 solute particles spread through four times the volume, so the molarity falls to 0.50 M"); };
 
-Z.figFPline=()=>{ let s=""; const W=660,H=250; const x0=70, x1=600, X=v=>x0+(v+4.5)/5.5*(x1-x0), y=182;
-  s+=`<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="${INK}" stroke-width="2"/>`;
-  for(let v=-4;v<=1;v++){ s+=`<line x1="${X(v)}" y1="${y-6}" x2="${X(v)}" y2="${y+6}" stroke="${INK}" stroke-width="1.5"/>`+t(X(v),y+24,fmt(v),{fs:16,w:600,math:false}); }
-  s+=t((x0+x1)/2,y+52,"Freezing point (°C)",{fs:16});
-  const pt=(v,c,lab,sub)=>`<line x1="${X(v)}" y1="${y-8}" x2="${X(v)}" y2="62" stroke="${c}" stroke-dasharray="3 3"/><circle cx="${X(v)}" cy="${y}" r="7" fill="${c}" stroke="${INK}"/>`+t(X(v),36,lab,{fs:16,c})+t(X(v),52,sub,{fs:14.5,c:GRAY,w:600,math:false});
-  s+=pt(0,BLUE,"pure water","0 °C")+pt(-1.86,GREEN,"1.00 m sugar","i = 1: −1.86 °C")+pt(-3.72,ORANGE,"1.00 m NaCl","i = 2: −3.72 °C");
-  const br=(v,yy,c,lab,lx)=>`<path d="M${X(0)} ${yy-6}V${yy}H${X(v)}V${yy-6}" fill="none" stroke="${c}" stroke-width="2"/>`+t(X(lx),yy+16,lab,{fs:16,c,math:false});
-  s+=br(-1.86,92,GREEN,"ΔT = 1.86 °C",-0.93)+br(-3.72,132,ORANGE,"ΔT = 3.72 °C",-2.85);
-  return svg(W,H,s,"Number line of freezing points: pure water freezes at 0 °C, a 1.00 m sugar solution at −1.86 °C and a 1.00 m sodium chloride solution, with twice as many particles, at −3.72 °C"); };
+Z.figFPline=()=>Z.fpScale(3,(n,d)=>`The 1.00 <i>m</i> ${n} solution freezes ${d}\u00a0°C lower than pure water`,"Freezing points on a thermometer: pure water freezes at 0 °C, a 1.00 m sugar solution at −1.86 °C and a 1.00 m sodium chloride solution, with twice as many particles, at −3.72 °C");
 
 /* ---------------- picture-the-problem panels for Z.ConcSolve ---------------- */
 const lbl=(x,y,v,u,known,o={})=>t(x,y,known? `${v} ${u}`.trim() : "?",Object.assign({fs:13,c:known?INK:RED,w:700,math:false},o));
@@ -30855,15 +30780,14 @@ X.makeMix=(lvl,m,c0,a0,V1,V2)=>{ const d=D[m.k], VT=V1+V2, tc=c0*V1/VT, ta=a0*V2
     q:`${m.s} The technician mixes <b>${ml(V1)}</b> of <b>${M(c0)}</b> ${m.a} with <b>${ml(V2)}</b> of <b>${M(a0)}</b> ${m.b} at 25 °C. ${KS} for ${d.name} is <b>${sig(d.K,2)}</b>. Determine whether solid ${d.name} forms.`.replace("The technician mixes",m.k==="PbI2"?"The teacher mixes":m.k==="BaSO4"?"A technician mixes":m.k==="AgCl"?"The technician mixes":"The engineer mixes"),
     given:[["Solution 1",`${ml(V1)}, ${M(c0)} ${m.a}`],["Solution 2",`${ml(V2)}, ${M(a0)} ${m.b}`],[KS,sig(d.K,2)]],
     win:()=>p?`Q is greater than ${KS}, so a solid forms. Ions leave the solution until Q equals ${KS}. At that point [${d.c.h}] = ${M(e.c)} and [${d.a.h}] = ${M(e.a)}.`:`Q is less than ${KS}, so the solution is unsaturated. All of the ions stay dissolved.`}; };
-X.picMix=(P,V,step,u)=>{ const d=P.d,W=360,H=394,[fc,sc]=solCol(d), fin=step>=P.st.length, cup=(x,k,l1,l2)=>{ const b=bk(x,40,112,72,.72); return t(x+56,-7,l1,{fs:17,math:false,w:800})+t(x+56,13,l2.replace(/ M .*/," M"),{fs:17,math:false,c:GRAY})+t(x+56,33,l2.replace(/^.* M /,""),{fs:17,math:false,c:GRAY})+b.back+ball(x+32,82,k,12)+ball(x+80,86,k,12)+b.front; };
+X.picMix=(P,V,step,u)=>{ const d=P.d,W=360,H=326,[fc,sc]=solCol(d), fin=step>=P.st.length, cup=(x,k,l1,l2)=>{ const b=bk(x,40,112,72,.72); return t(x+56,-7,l1,{fs:17,math:false,w:800})+t(x+56,13,l2.replace(/ M .*/," M"),{fs:17,math:false,c:GRAY})+t(x+56,33,l2.replace(/^.* M /,""),{fs:17,math:false,c:GRAY})+b.back+ball(x+32,82,k,12)+ball(x+80,86,k,12)+b.front; };
   let s=cup(14,d.ck,P.V1.toFixed(1)+" mL",sig(P.c0,2)+" M "+plain(P.m.a))+cup(234,d.ak,P.V2.toFixed(1)+" mL",sig(P.a0,2)+" M "+plain(P.m.b))+T.arrow(104,118,130,140,GRAY,3,10)+T.arrow(256,118,230,140,GRAY,3,10);
   const b=bk(80,142,200,130,.8), m=ease(Math.min(1,u/3)), go=fin&&P.p; s+=b.back; if(go&&u<3) s+=`<rect x="83" y="${f1(b.ly+1)}" width="194" height="${f1(270-b.ly-3)}" rx="6" fill="${fc}" opacity="${(Math.sin(Math.min(1,u/3)*Math.PI)*.55).toFixed(2)}"/>`;
   if(step>0){ const pos=[[112,196,d.ck],[166,190,d.ak],[222,194,d.ck],[246,226,d.ak],[136,230,d.ak],[190,232,d.ck]]; pos.forEach(([x,y,k],i)=>{ if(go&&i>1&&i<6){ if(u<2.4) s+=`<g opacity="${Math.max(0,1-u/2.4).toFixed(2)}">${ball(x,y+u*12,k,12)}</g>`; } else s+=ball(x,y,k,12); }); }
   if(go){ const r=T.rng(5); for(let i=0;i<34;i++){ const fx=96+r()*168, fy=258+r()*9, sy=184+r()*50; s+=`<circle cx="${f1(fx)}" cy="${f1(sy+(fy-sy)*m)}" r="4" fill="${fc}" stroke="${sc}" stroke-width=".9" opacity="${Math.min(1,u*1.5).toFixed(2)}"/>`; } }
   s+=b.front+t(180,290,fin?(P.p?`solid ${d.t} forms`:"no solid forms"):V.v?`${(P.V1+P.V2).toFixed(1)} mL after mixing`:"after mixing",{fs:17,math:false});
-  const xx=v=>180+Math.max(-1,Math.min(1,(Math.log10(v)-Math.log10(d.K))/6))*150, q0=V.Q||0, q=go&&q0?Math.pow(10,Math.log10(q0)+(Math.log10(d.K)-Math.log10(q0))*ease((u-.6)/2.8)):q0;
-  s+=`<rect x="24" y="326" width="156" height="12" rx="6" fill="#dbe9f7"/><rect x="180" y="326" width="156" height="12" rx="6" fill="#f8dede"/><path d="M180 320V344" stroke="${INK}" stroke-width="3"/>`+t(180,314,`Ksp = ${sig(d.K,2)}`,{fs:17,math:false})+t(26,358,"no solid",{a:"start",fs:17,c:BLUE})+t(334,358,"solid forms",{a:"end",fs:17,c:RED}); if(q) s+=`<path d="M${f1(xx(q))} 340l-8 13h16z" fill="${ORG}"/>`+t(xx(q),368,"Q",{fs:13.5,c:ORG,math:false});
-  return T.svg(W,H,`<g transform="translate(0 22)">${kt(s)}</g>`,"Two solutions poured into one beaker, above a number line that compares Q with Ksp."); };
+  const q0=V.Q||null, q=go&&q0?Math.pow(10,Math.log10(q0)+(Math.log10(d.K)-Math.log10(q0))*ease((u-.6)/2.8)):q0;
+  return T.svg(W,H,`<g transform="translate(0 22)">${kt(s)}</g>`,"Two solutions poured into one beaker.")+A.SCALE.svg({kind:"qk",ksp:true,dec:6,K:d.K,Q:q,quiet:!fin,still:!P.p,aria:"Q and Ksp in a valley. Ksp is the lowest point."},360); };
 X.MixPredict=host=>stepGame(host,{levels:[["easy","Easy"],["medium","Medium"],["hard","Hard"]],how:"Two solutions are mixed. Find the ion concentrations after mixing, calculate Q, and compare it with K<sub>sp</sub> to predict whether a solid forms. Type powers of ten in the same box: 3.4e-7 becomes 3.4 × 10⁻⁷.",
   make:(lvl,n,old)=>{ const up=Math.random()<.5, L=MX.filter(m=>lvl==="easy"?D[m.k].na===1:lvl==="medium"?D[m.k].na===2:true); let r,i=0; do{ const m=A.pick(L), [v1,v2]=lvl==="hard"?A.pick([[25,75],[75,25],[20,80],[60,40],[40,60]]):A.pick([[50,50],[25,25],[100,100]]); const c0=A.pick(m.c),a0=A.pick(m.n),d=D[m.k],Q=Math.pow(c0*v1/(v1+v2),d.nc)*Math.pow(a0*v2/(v1+v2),d.na),z=Q/d.K; if((up?z>4&&z<1e6:z<.25&&z>1e-6)&&!(old&&old.m===m&&old.c0===c0&&old.a0===a0)) r=[lvl,m,c0,a0,v1,v2]; }while(!r&&++i<4000); return X.makeMix(...r); }, pic:X.picMix});
 
@@ -34209,7 +34133,7 @@ S.Sim=function(host){ const W=640,H=440, X0=136,X1=450,Y0=84,YW=190,Y1=392; let 
     if(act&&act.s>0){ const [t,c]=[["H₂O and CO₂ meet","#0f7c93"],["H₂O and CO₂ join","#0f7c93"],["Carbonic acid, H₂CO₃","#0f7c93"],["The acid releases H⁺","#b35f00"],["New H⁺ ion","#b35f00"]][act.s-1]; s+=K.plate(W2/2,H2-30,t,kk,{k:"label",stroke:c,sw:2.6}); } $("b2").innerHTML=s;
     const key=wait.join()+(drag?"d":"")+(act?1:0)+kk; const co=$("co"); if(co._k!==key){ co._k=key; co.innerHTML=wait.map(i=>`<g data-c="${i}" class="pl-mv" role="button" tabindex="0" aria-label="Carbon dioxide molecule. Drag it into the seawater, or press Enter." opacity="${act?.45:1}"><rect x="-52" y="-34" width="104" height="76" rx="12" fill="#fff" stroke="${TEAL}" stroke-width="2.6"/>${S.draw("CO2",0,0,1,kk)}</g>`).join(""); } [...co.children].forEach(g=>{ const i=+g.dataset.c, d=drag&&drag.i===i; g.setAttribute("transform",`translate(${f1(d?clamp(drag.x,40,W2-40):homeX(i))} ${f1(d?clamp(drag.y,30,BT-40):50)})`); });
     /* beside it: the hydrogen ions, and the pH they give on a pH scale */
-    const n=cnt.H, X=p=>26+(p-7)/2*292, y=226, pH=PH(n), Hs=(i,on)=>{ const x=32+i*43; return `<circle cx="${x}" cy="66" r="17" fill="${on?i<3?"#ffe3b3":"#ffc46b":"none"}" stroke="#f08c00" stroke-width="2.4"${on?"":' stroke-dasharray="4 4"'}/>`+(on?K.glyph("H⁺",x,72,{fs:17,c:INK}):""); }; let e=`<defs><linearGradient id="oc-p" x1="0" x2="1"><stop offset="0" stop-color="#5cb85c"/><stop offset=".5" stop-color="#2fa4a0"/><stop offset="1" stop-color="#2f6fc0"/></linearGradient></defs><rect width="344" height="352" fill="#fff"/>`+tx(14,28,`Hydrogen ions in the picture: ${n}`,{a:"start"})+[0,1,2,3,4,5,6].map(i=>Hs(i,i<n)).join("")+tx(14,108,n>3?`${n-3} came from the CO₂ you added.`:"Start: 3",{a:"start",k:"small"});
+    const n=cnt.H, X=p=>26+(p-7)/2*292, y=226, pH=PH(n), Hs=(i,on)=>{ const x=32+i*43; return `<circle cx="${x}" cy="66" r="17" fill="${on?i<3?"#ffe3b3":"#ffc46b":"none"}" stroke="#f08c00" stroke-width="2.4"${on?"":' stroke-dasharray="4 4"'}/>`+(on?K.glyph("H⁺",x,72,{fs:17,c:INK}):""); }; let e=`<defs><linearGradient id="oc-p" x1="0" x2="1"><stop offset="0" stop-color="#76c874"/><stop offset=".5" stop-color="#55b992"/><stop offset="1" stop-color="#52a8b5"/></linearGradient></defs><rect width="344" height="352" fill="#fff"/>`+tx(14,28,`Hydrogen ions in the picture: ${n}`,{a:"start"})+[0,1,2,3,4,5,6].map(i=>Hs(i,i<n)).join("")+tx(14,108,n>3?`${n-3} came from the CO₂ you added.`:"Start: 3",{a:"start",k:"small"});
     e+=tx(14,146,"pH of the seawater",{a:"start"})+`<rect x="${X(7)}" y="${y}" width="292" height="22" rx="4" fill="url(#oc-p)" stroke="${INK}" stroke-width="1.8"/>`+[7,7.5,8,8.5,9].map(v=>`<path d="M${X(v)} ${y+22}v7" stroke="${INK}" stroke-width="1.6"/>`+(v%1?"":tx(X(v),y+45,String(v),{k:"num"}))).join("")+tx(X(7)-8,y+66,"neutral",{a:"start",k:"small"})+tx(X(9)+8,y+66,"more basic",{a:"end",k:"small"});
     if(n>3) e+=`<path d="M${f1(X(8.17))} ${y-4}V${y+22}" stroke="#fff" stroke-width="3"/><path d="M${f1(X(8.17))} ${y-4}V${y+22}" stroke="${INK}" stroke-width="2" stroke-dasharray="4 3"/>`+tx(X(8.17),y+86,"start: 8.17",{k:"small"});
     mk+=(pH-mk)*.08; e+=`<path d="M${f1(X(mk))} ${y+2}l-9 -14h18Z" fill="${INK}"/>`+K.plate(X(mk),y-32,`pH ${pH.toFixed(2)}`,K.k($("e2")),{k:"read",stroke:LK.C.line1,sw:2.6})+tx(172,340,n>3?"More H⁺ ions means a lower pH.":"Add CO₂ and watch the pH."); $("e2").innerHTML=e; }
