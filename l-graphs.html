@@ -173,7 +173,7 @@
 
 <script>window.SITE_MODE="gsites";</script>
 <script src="site.js?v=61fcf6cf63"></script>
-<script src="graph-builder.js?v=2f2984aaac"></script>
+<script src="graph-builder.js?v=9e9f8ac928"></script>
 <script src="graph-examples.js?v=1dd720731f"></script>
 <script>(function(){
 
@@ -181,7 +181,7 @@ const A=AS, G=A.U8, T=A.U7, S=A.U6, L=A.U0, P=A.U3, INK="#1b2328";
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${L.figCO2()}</div>`;
 A.$("#co2-parts").innerHTML=L.figCO2({parts:1}); A.$("#co2-read").innerHTML=L.figCO2({read:1});
 A.$("#zn-art").innerHTML=L.figZinc(); A.$$(".rel-slot").forEach(d=>{ d.outerHTML=A.relFig(d.dataset.k); });
-{ const Q=A.GRAPH.EXAMPLES; A.GRAPH.quiz(A.$("#gl-host"),[Q.boil,Q.boyle,Q.vapor],{key:"graph-builder-l-graphs"}); } L.SlopeGame(A.$("#sl-host")); L.RelExplorer(A.$("#re-host")); L.ShapeGame(A.$("#sg-host"));
+{ const Q=A.GRAPH.EXAMPLES; A.GRAPH.quiz(A.$("#gl-host"),[Q.boil,Q.boyle,Q.vapor],{key:"graph-builder-l-graphs",free:true}); } L.SlopeGame(A.$("#sl-host")); L.RelExplorer(A.$("#re-host")); L.ShapeGame(A.$("#sg-host"));
 S.workedTabs(A.$("#ex-sl"),[{label:"Density of zinc",...S.wk("Ex: Use the graph of mass vs. volume for zinc to find the slope of the line. What does the slope represent?",[["<b>Step 1:</b> Choose two points on the line that are far apart.","(1.00 cm³, 7.14 g) and (5.00 cm³, 35.7 g)"],["<b>Step 2:</b> Find the rise (Δy).","Δy = 35.7 g − 7.14 g = 28.6 g"],["<b>Step 3:</b> Find the run (Δx).","Δx = 5.00 cm³ − 1.00 cm³ = 4.00 cm³"],["<b>Step 4:</b> Divide, and include the unit.","slope = 28.6 g ÷ 4.00 cm³ = 7.15 g/cm³ (the density of zinc)"]])},{label:"Negative slope",...S.wk("Ex: A cup of tea cools from 70. °C at 2.0 min to 30. °C at 10.0 min along a straight line. What is the slope?",[["<b>Step 1:</b> Choose two points on the line.","(2.0 min, 70. °C) and (10.0 min, 30. °C)"],["<b>Step 2:</b> Find the rise (Δy).","Δy = 30. °C − 70. °C = −40. °C"],["<b>Step 3:</b> Find the run (Δx).","Δx = 10.0 min − 2.0 min = 8.0 min"],["<b>Step 4:</b> Divide, and include the unit.","slope = −40. °C ÷ 8.0 min = −5.0 °C/min (the tea cools 5.0 °C each minute)"]])}]);
 A.VocabCheck(A.$("#vc-host"),[{"s": "On a graph, the independent variable goes on the ___-axis.", "a": "x"}, {"s": "Reading a value between measured data points is ___.", "a": "interpolation"}, {"s": "The change in y divided by the change in x is the ___.", "a": "slope"}, {"s": "When x × y stays constant, the variables are ___ proportional.", "a": "inversely"}]);
 A.QSet(A.$("#qs"),[
