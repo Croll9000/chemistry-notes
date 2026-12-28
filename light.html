@@ -7,7 +7,7 @@
 <title>Light Waves</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=61fcf6cf63">
+<link rel="stylesheet" href="site.css?v=ca183c2262">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -119,12 +119,13 @@
     <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Wave Explorer</h3></div>
     <div class="lab-b">
       <p class="how">Change the wavelength <b>or</b> the frequency: drag either slider, or type a value and press Enter. Watch the wavelength, frequency and energy change together.</p>
-<div class="wv-grid">      <div class="wv-r"><span class="ctl-label">Wavelength</span><span class="muted">long</span><input type="range" id="wv-r" min="-12" max="1" step="0.02" value="-6.3" style="accent-color:var(--teal);direction:rtl" aria-label="Wavelength (log scale), long wavelengths on the left"><span class="muted">short</span><input class="inp wv-in" id="wv-lt" inputmode="decimal" aria-label="Type a wavelength in meters" placeholder="e.g. 5.0 × 10⁻⁷"><span>m</span></div>
-      <div class="wv-r"><span class="ctl-label">Frequency</span><span class="muted">low</span><input type="range" id="wv-f" min="7.48" max="20.48" step="0.02" value="14.78" style="accent-color:#E8590C" aria-label="Frequency (log scale), low frequencies on the left"><span class="muted">high</span><input class="inp wv-in" id="wv-ft" inputmode="decimal" aria-label="Type a frequency in hertz" placeholder="e.g. 6.0 × 10¹⁴"><span>Hz</span></div>
+<div class="wv-grid">      <div class="wv-r"><span class="ctl-label">Wavelength</span><span class="muted">long</span><input type="range" id="wv-r" min="-12" max="1" step="0.001" value="-6.3" style="accent-color:var(--teal);direction:rtl" aria-label="Wavelength (log scale), long wavelengths on the left"><span class="muted">short</span><input class="inp wv-in" id="wv-lt" inputmode="decimal" aria-label="Type a wavelength in meters" placeholder="e.g. 5.0 × 10⁻⁷"><span>m</span></div>
+      <div class="wv-r"><span class="ctl-label">Frequency</span><span class="muted">low</span><input type="range" id="wv-f" min="7.48" max="20.48" step="0.001" value="14.78" style="accent-color:#E8590C" aria-label="Frequency (log scale), low frequencies on the left"><span class="muted">high</span><input class="inp wv-in" id="wv-ft" inputmode="decimal" aria-label="Type a frequency in hertz" placeholder="e.g. 6.0 × 10¹⁴"><span>Hz</span></div>
 </div>
       <p class="muted wv-msg" id="wv-msg" aria-live="polite"></p>
       <div class="controls"><span class="ctl-label">Jump to</span><div class="seg" id="wv-jump"></div></div>
       <div class="stage"><canvas id="wv-cv" width="960" height="220" aria-label="Wave at the chosen wavelength"></canvas></div>
+      <p class="muted" style="margin:6px 0">Every wave moves at light speed: shorter wavelength → more waves pass each second → higher frequency. (Scale stretched to fit.)</p>
       <div class="readout" id="wv-read"></div>
     </div>
     <div class="labq" id="lq-wave"></div>
@@ -153,7 +154,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=61fcf6cf63"></script>
+<script src="site.js?v=704d7f8594"></script>
 <script>(function(){
 
 const A=AS;
@@ -191,15 +192,15 @@ A.EMClickGame(A.$("#emg-host"));
 
 /* frequency figure: same speed for both waves, a stopwatch shows one (slowed-down) second, and counters show crests passing the marker */
 (function(){ const cv=A.$("#fq-cv"), c=cv.getContext("2d"); const W=cv.width, H=cv.height, XM=330, SEC=4000, V=360; /* V: pixels per "second" for BOTH waves */
-  const waves=[[52,2,"#0070C0"],[150,6,"#e00000"]]; const t0=performance.now();
+  const K=innerWidth<600?1.45:1, F=(n,b)=>`${b?"bold ":""}${Math.round(n*K)}px Inter,Arial`; const waves=[[52,2,"#0070C0"],[150,6,"#e00000"]]; const t0=performance.now();
   function f(now){ const T=((now||t0)-t0)/SEC, tau=T%1, cyc=Math.floor(T);
     c.fillStyle="#fff"; c.fillRect(0,0,W,H);
     c.strokeStyle="#1b2328"; c.lineWidth=1; c.setLineDash([4,4]); c.beginPath(); c.moveTo(XM,4); c.lineTo(XM,H-16); c.stroke(); c.setLineDash([]);
-    c.fillStyle="#1b2328"; c.font="12px Inter,Arial"; c.textAlign="center"; c.fillText("marker",XM,H-3); c.textAlign="left";
+    c.fillStyle="#1b2328"; c.font=F(12); c.textAlign="center"; c.fillText("marker",XM,H-3); c.textAlign="left";
     waves.forEach(([y,n,col])=>{ const lam=V/n, shift=V*T;
       c.strokeStyle=col; c.lineWidth=3; c.beginPath(); for(let x=10;x<=400;x+=2){ const yy=y-26*Math.sin(2*Math.PI*((x-shift)/lam + .25 - XM/lam + .5)); x===10?c.moveTo(x,yy):c.lineTo(x,yy); } c.stroke();
       const passed=Math.min(n,Math.floor(tau*n+0.5));
-      c.fillStyle=col; c.font="bold 13px Inter,Arial"; c.fillText(`${n} cycles per second`,12,y-34);
+      c.fillStyle=col; c.font=F(13,1); c.fillText(`${n} cycles per second`,12,y-(K>1?31:34));
       c.fillStyle="#fff"; c.fillRect(412,y-14,48,28); c.strokeStyle=col; c.lineWidth=2; c.strokeRect(412,y-14,48,28);
       c.fillStyle=col; c.font="bold 16px Inter,Arial"; c.textAlign="center"; c.fillText(String(passed),436,y+6); c.textAlign="left"; });
     // stopwatch
@@ -210,7 +211,7 @@ A.EMClickGame(A.$("#emg-host"));
     c.strokeStyle="#1b2328"; for(let k=0;k<12;k++){ const a=k/12*2*Math.PI; c.lineWidth=k%3?1:2.2; c.beginPath(); c.moveTo(cx+Math.sin(a)*(R-3),cy-Math.cos(a)*(R-3)); c.lineTo(cx+Math.sin(a)*(R-(k%3?8:12)),cy-Math.cos(a)*(R-(k%3?8:12))); c.stroke(); }
     const ha=tau*2*Math.PI; c.strokeStyle="#e00000"; c.lineWidth=3; c.beginPath(); c.moveTo(cx,cy); c.lineTo(cx+Math.sin(ha)*(R-10),cy-Math.cos(ha)*(R-10)); c.stroke();
     c.fillStyle="#1b2328"; c.beginPath(); c.arc(cx,cy,4,0,7); c.fill();
-    c.font="bold 13px Inter,Arial"; c.textAlign="center"; c.fillText(`${tau.toFixed(2)} s`,cx,cy+R+22); c.font="11px Inter,Arial"; c.fillText("(slowed down)",cx,cy+R+36); c.fillText("crests",436,14); c.fillText("passed",436,27); c.textAlign="left";
+    c.font=F(13,1); c.textAlign="center"; c.fillText(`${tau.toFixed(2)} s`,cx,cy+R+(K>1?26:22)); c.font=F(11); c.fillText("(slowed down)",cx,cy+R+(K>1?46:36)); c.fillText("crests",436,K>1?15:14); c.fillText("passed",436,K>1?33:27); c.textAlign="left";
     requestAnimationFrame(f); }
   f(); })();
 
@@ -221,7 +222,7 @@ A.EMClickGame(A.$("#emg-host"));
   A.$("#wv-jump").innerHTML=presets.map(([n,v])=>`<button type="button" data-v="${v}">${n}</button>`).join("");
   const fr=A.$("#wv-f"), lt=A.$("#wv-lt"), ft=A.$("#wv-ft"), msg=A.$("#wv-msg"), LC=Math.log10(3e8);
   /* the two sliders are tied together by c = λf: log f = log c − log λ */
-  const syncF=()=>{ fr.value=(LC- +r.value).toFixed(2); }, syncL=()=>{ r.value=(LC- +fr.value).toFixed(2); };
+  const syncF=()=>{ fr.value=(LC- +r.value).toFixed(3); }, syncL=()=>{ r.value=(LC- +fr.value).toFixed(3); };
   const SUPD="⁰¹²³⁴⁵⁶⁷⁸⁹", sup=n=>String(n).replace("-","⁻").replace(/\d/g,d=>SUPD[d]);
   const sciTxt=v=>{ let e=Math.floor(Math.log10(v)+1e-9), m=(v/Math.pow(10,e)).toFixed(1); if(+m>=10){ e++; m="1.0"; } return m+" × 10"+sup(e); };
   const fill=()=>{ lt.value=sciTxt(Math.pow(10,+r.value)); ft.value=sciTxt(3e8/Math.pow(10,+r.value)); };
@@ -229,21 +230,20 @@ A.EMClickGame(A.$("#emg-host"));
   r.addEventListener("input",()=>{ syncF(); fill(); msg.textContent=""; }); fr.addEventListener("input",()=>{ syncL(); fill(); msg.textContent=""; });
   const typed=(inp,isF)=>{ const p=A.parseTyped(inp.value); if(!p||!(p.v>0)){ msg.innerHTML="Type a number like 5.0 × 10<sup>−7</sup> (you can type it as 5.0e-7)."; return; }
     let lg=isF? LC-Math.log10(p.v) : Math.log10(p.v), clip=false; if(lg< -12){ lg=-12; clip=true; } if(lg>1){ lg=1; clip=true; }
-    r.value=lg.toFixed(2); syncF(); fill(); msg.textContent=clip?"That value is off the end of this slider, so it was set to the nearest end.":""; t=0; };
+    r.value=lg.toFixed(3); syncF(); fill(); msg.textContent=clip?"That value is off the end of this slider, so it was set to the nearest end.":""; t=0; };
   [[lt,false],[ft,true]].forEach(([inp,isF])=>{ inp.addEventListener("keydown",e=>{ if(e.key==="Enter") typed(inp,isF); }); inp.addEventListener("change",()=>typed(inp,isF)); });
   syncF(); fill();
   let t=0; const V=1.6; /* every wave moves at the same speed across the screen (all light travels at c), so shorter waves pass by more often */
   function frame(){
     const lg=+r.value, lam=Math.pow(10,lg), f=3e8/lam, reg=regionOf(lg);
-    const nm=lam*1e9, vis=nm>=380&&nm<=745;
+    const nm=lam*1e9, vis=reg[0]==="Visible";
     // map log wavelength to pixel wavelength (12px .. 900px)
     const px=12+(lg+12)/13*700;
     const col= vis? A.wl2rgb(nm) : reg[0]==="Gamma Rays"||reg[0]==="X-Rays"||reg[0]==="Ultraviolet"? "#7a3fd0":"#c40000";
     c.fillStyle="#fff"; c.fillRect(0,0,960,220);
     c.strokeStyle="#cfdde1"; c.beginPath(); c.moveTo(0,110); c.lineTo(960,110); c.stroke();
     c.strokeStyle=col; c.lineWidth=3; c.beginPath(); for(let x=0;x<=960;x+=1.5){ const y=110-70*Math.sin(((x-V*t)/px)*2*Math.PI); x===0?c.moveTo(x,y):c.lineTo(x,y); } c.stroke();
-    if(px<600){ const x0=(((px*0.25+V*t)%px)+px)%px; let xs=x0; while(xs<60) xs+=px; c.strokeStyle="#0070C0"; c.lineWidth=2; c.beginPath(); c.moveTo(xs,26); c.lineTo(xs+px,26); c.stroke(); c.fillStyle="#0070C0"; c.font="italic 15px Inter,Arial"; c.fillText("one wavelength",xs+Math.min(px/2-50,10),20); }
-    c.fillStyle="#1b2328"; c.font="14px Inter"; c.fillText("Every wave moves at light speed: shorter wavelength → more waves pass each second → higher frequency. (Scale stretched to fit.)",10,210);
+    if(px<600){ const x0=(((px*0.25+V*t)%px)+px)%px; let xs=x0; while(xs<60) xs+=px; c.strokeStyle="#0070C0"; c.lineWidth=2; c.beginPath(); c.moveTo(xs,34); c.lineTo(xs+px,34); c.stroke(); c.fillStyle="#0070C0"; c.font=`italic ${innerWidth<600?34:15}px Inter,Arial`; c.fillText("one wavelength",Math.min(xs+Math.min(px/2-50,10),innerWidth<600?710:850),28); }
     A.$("#wv-read").innerHTML=`<div><b>Region</b><span style="font-size:18px">${reg[0]}${vis?` · ${A.colorName(nm)}`:""}</span></div><div><b>Wavelength</b><span style="font-size:18px">${A.fmtSci(lam)} m${vis?` (${nm.toFixed(0)} nm)`:""}</span></div><div><b>Frequency</b><span style="font-size:18px">${A.fmtSci(f)} Hz</span></div><div><b>Energy</b><span><span style="display:block;height:14px;border-radius:3px;background:#f2b705;border:1px solid #1b2328;width:${Math.max(4,(-(lg)+1)/13*100)}%"></span></span></div>`;
     t++; requestAnimationFrame(frame);
   }

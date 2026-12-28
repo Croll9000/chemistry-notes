@@ -7,7 +7,7 @@
 <title>Isotopes</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=61fcf6cf63">
+<link rel="stylesheet" href="site.css?v=ca183c2262">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -115,7 +115,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=61fcf6cf63"></script>
+<script src="site.js?v=704d7f8594"></script>
 <script>(function(){
 
 const A=AS;
@@ -160,7 +160,7 @@ A.$("#c-fig").innerHTML=atomBox(6,12,250)+atomBox(6,14,250);
     let a={Z,A:A.pick(st)}, b;
     if(kind==="iso"){ let m; do{ m=a.A+A.pick([-2,-1,1,2]); }while(m<=Z); b={Z,A:m}; }
     else if(kind==="same") b={...a};
-    else { const Z2=Z+A.pick([-1,1].filter(d=>Z+d>=1&&Z+d<=20)); b={Z:Z2,A:a.A}; }
+    else { const Z2=Z+A.pick([-1,1].filter(d=>Z+d>=1&&Z+d<=20)); if(Z2>=a.A) return next(); /* no atom has fewer nucleons than protons, and He-2 or Li-3 is not realistic */ b={Z:Z2,A:a.A}; }
     if(Math.random()<.5) [a,b]=[b,a];
     cur={a,b,kind}; g.fresh();
     const show=x=>A.pick(["sym","hy"])==="sym"?A.iso({A:x.A,Z:x.Z,sym:A.EL[x.Z].sym,cls:"big"}):A.hy(A.EL[x.Z].name,x.A,"mid");
@@ -170,8 +170,8 @@ A.$("#c-fig").innerHTML=atomBox(6,12,250)+atomBox(6,14,250);
   function answer(k){
     const {a,b,kind}=cur;
     const why= kind==="iso"?`Both have ${a.Z} protons (${A.EL[a.Z].name.toLowerCase()}) but different mass numbers (${a.A} and ${b.A}), so different numbers of neutrons.`: kind==="same"?`Same protons and same mass number: these are the same isotope.`:`Different numbers of protons (${a.Z} and ${b.Z}) means different elements, even if the mass numbers match.`;
-    if(k===kind){ g.win(); g.msg("✔ "+why,"good"); setTimeout(next,1900); }
-    else { g.lose(); g.msg("✘ Not quite. Compare the number of protons (atomic number) first, then the mass numbers.","bad"); }
+    if(k===kind){ g.win(); g.msg("✔ "+why,"good"); g.later(next,1900); }
+    else { g.lose(); g.msg("✘ Not quite. "+(kind==="diff"?"Look at the protons (atomic number) first. Are they the same in both atoms?":k==="diff"?"Both atoms have the same number of protons, so they are the same element. Now compare the mass numbers.":kind==="same"?"The protons match. Are the mass numbers different?":"The protons match. Now compare the mass numbers."),"bad"); }
   }
   next();
 })();

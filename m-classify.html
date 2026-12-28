@@ -7,7 +7,7 @@
 <title>Classifying Matter & Particle Diagrams</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=61fcf6cf63">
+<link rel="stylesheet" href="site.css?v=ca183c2262">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -346,7 +346,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=61fcf6cf63"></script>
+<script src="site.js?v=704d7f8594"></script>
 <script>(function(){
 
 const A=AS, U=A.U1;
@@ -449,7 +449,7 @@ A.$("#flow-art").innerHTML=flowSVG();
   function tween(ms,step,done){ const t0=performance.now(); cancelAnimationFrame(raf); const f=t=>{ const k=Math.min(1,(t-t0)/ms); step(k); draw(); if(k<1) raf=requestAnimationFrame(f); else done&&done(); }; raf=requestAnimationFrame(f); }
   A.$("#fs-mag").addEventListener("click",()=>{
     if(state==="heating") return;
-    if(state==="separated"){ msg.className="status"; msg.textContent="The iron is already on the magnet. Reset to try again."; return; }
+    if(state==="separated"){ msg.className="status"; msg.textContent="The iron is already on the magnet. Click Start over to try again."; return; }
     mstage="down"; msg.className="status"; msg.textContent="Lowering the magnet…";
     tween(700,k=>{ magnet=k; },()=>{
       if(state==="mix"){ mstage="pull"; msg.textContent="The magnet attracts the iron…"; tween(1100,k=>{ magnet=k; },()=>{ mstage="hold"; state="separated"; draw(); msg.className="status good"; msg.innerHTML="✔ The magnet pulled the iron filings out of the mixture. Iron keeps its magnetic property in a mixture, because the iron and sulfur are only <b>physically combined</b>. A mixture can be separated by physical means."; }); }
@@ -457,7 +457,7 @@ A.$("#flow-art").innerHTML=flowSVG();
     });
   });
   A.$("#fs-heat").addEventListener("click",()=>{
-    if(state==="fes"){ msg.className="status"; msg.textContent="It has already reacted. Reset to start over."; return; }
+    if(state==="fes"){ msg.className="status"; msg.textContent="It has already reacted. Click Start over to try again."; return; }
     if(state==="separated"){ msg.className="status"; msg.textContent="Click Start over first so the iron and sulfur are mixed together again."; return; }
     mstage="up"; state="heating"; msg.className="status warn"; msg.textContent="Adding energy (heat)… the mixture glows as the iron and sulfur react.";
     tween(2200,k=>{ heat=k; },()=>{ state="fes"; draw(); msg.className="status good"; msg.innerHTML="✔ A chemical reaction made a new compound, <b>iron(II) sulfide (FeS)</b>, a dark gray-black solid. Energy had to be added to break bonds and start the reaction. Now try the magnet."; });
@@ -517,7 +517,7 @@ A.$("#flow-art").innerHTML=flowSVG();
     const hx=lx+LR*.72, hy=ly+LR*.72;
     return `<defs><clipPath id="lensclip"><circle cx="${lx}" cy="${ly}" r="${LR}"/></clipPath></defs><line x1="${hx}" y1="${hy}" x2="${hx+52}" y2="${hy+52}" stroke="#5b3a1e" stroke-width="16" stroke-linecap="round"/><line x1="${hx}" y1="${hy}" x2="${hx+52}" y2="${hy+52}" stroke="#8b5a2b" stroke-width="10" stroke-linecap="round"/><g clip-path="url(#lensclip)"><circle cx="${lx}" cy="${ly}" r="${LR}" fill="${bg}"/>${parts}</g><circle cx="${lx}" cy="${ly}" r="${LR}" fill="none" stroke="#3a3f44" stroke-width="9"/><circle cx="${lx}" cy="${ly}" r="${LR+4}" fill="none" stroke="#1b2328" stroke-width="1.5"/><path d="M${lx-LR*.6} ${ly-LR*.35}a${LR*.7} ${LR*.7} 0 0 1 ${LR*.35} -${LR*.3}" stroke="#fff" stroke-width="4" fill="none" opacity=".7"/>`; }
   function draw(){ svg.innerHTML=`<rect width="520" height="380" fill="#fff"/>${vessel()}${lens()}${T(16,30,MIX[cur].name,{fs:15,a:"start"})}${T(470,30,"drag the",{fs:14.5,c:"#5f6b72"})}${T(470,45,"magnifier",{fs:14.5,c:"#5f6b72"})}`; }
-  function setMix(k){ cur=k; lx=BX+BW/2; ly= MIX[k].layout==="clumps"? 290 : 220; A.$$("#mm-pick button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.k===k))); A.$("#mm-desc").innerHTML=`<b>${MIX[k].name}.</b> ${MIX[k].desc}`; A.$("#mm-key").innerHTML="<b>Key:</b> "+KEYS[k].map(t=>{ const [f,l]=KEY[t]; const ic=(P[f]||P[t])(18,18,0.6); return `<span style="display:inline-flex;align-items:center;gap:4px"><svg width="36" height="36" viewBox="0 0 36 36">${ic}</svg>${l}</span>`; }).join(""); A.$("#mm-msg").className="status"; A.$("#mm-msg").textContent=""; draw(); }
+  function setMix(k){ cur=k; lx=BX+BW/2; ly= MIX[k].layout==="clumps"? 290 : 220; A.$$("#mm-pick button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.k===k))); A.$("#mm-desc").innerHTML=`<b>${MIX[k].name}.</b> ${MIX[k].desc}`; A.$("#mm-key").innerHTML="<b>Key:</b> "+KEYS[k].map(t=>{ const [f,l]=KEY[t]; const ic=(P[f]||P[t])(18,18,0.6); return `<span style="display:inline-flex;align-items:center;gap:4px"><svg width="36" height="36" viewBox="0 0 36 36">${ic}</svg><span>${l}</span></span>`; }).join(""); A.$("#mm-msg").className="status"; A.$("#mm-msg").textContent=""; draw(); }
   A.$("#mm-pick").innerHTML=Object.entries(MIX).map(([k,m])=>`<button type="button" data-k="${k}">${m.name}</button>`).join("");
   A.$$("#mm-pick button").forEach(b=>b.addEventListener("click",()=>setMix(b.dataset.k)));
   const toSvg=e=>{ const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); };
@@ -539,14 +539,15 @@ const NAME={el:"Element",cmp:"Compound",homo:"Homogeneous mixture",het:"Heteroge
 /* ---------- flowchart walk (with a live copy of the flowchart) ---------- */
 (function(){
   let cur=null, step=0, nodes=[], edges=[];
-  const g=A.Game(A.$("#fw-host"),{how:"Answer each question about the sample. The flowchart on the right lights up as you go. A wrong answer lets you try again."});
+  const g=A.Game(A.$("#fw-host"),{how:"Answer each question about the sample. The flowchart lights up as you go. A wrong answer lets you try again."});
   g.button("New sample",()=>next(),"ghost");
   g.stage.innerHTML=`<div class="fw-grid"><div class="fw-left"><small class="muted" style="text-transform:uppercase;letter-spacing:.08em;font-weight:800">Sample</small><div class="fs-sample" id="fw-s"></div><div class="fs-q" id="fw-q"></div><div class="qc" style="margin-top:0"><small>Your answer</small><div class="qc-o" id="fw-b"><button type="button" data-a="no">No</button><button type="button" data-a="yes">Yes</button></div></div></div><div class="fw-chart" id="fw-chart"></div></div>`;
   const Q=["Does the sample have a variable composition? (Can its proportions change?)","Can the sample be broken into simpler substances (by a chemical reaction)?","Is the sample uniform (the same) throughout?"];
   const KEYN={el:"el",cmp:"cmp",homo:"homo",het:"het"};
   function next(){ let s; do{ s=A.pick(SAMPLES); }while(cur&&s[0]===cur[0]); cur=s; step=0; nodes=["matter"]; edges=[]; g.fresh(); show(); g.msg(""); }
   function show(){ A.$("#fw-s").textContent=cur[0]; A.$("#fw-q").textContent= step<3? Q[step] : "Done!"; A.$("#fw-b").parentElement.hidden=step>2;
-    A.$("#fw-chart").innerHTML=flowSVG({nodes,edges,q:step<3?"q"+step:null}); }
+    const C=A.$("#fw-chart"); C.innerHTML=flowSVG({nodes,edges,q:step<3?"q"+step:null});
+    /* on a phone the chart is wider than the screen: show the part that is lit */ const m=C.scrollWidth-C.clientWidth; C.scrollLeft=nodes.includes("mix")?m:nodes.includes("pure")?0:m/2; }
   A.$$("#fw-b button").forEach(b=>b.addEventListener("click",()=>{
     const a=b.dataset.a, k=cur[1]; let right;
     if(step===0) right = (k==="homo"||k==="het") ? "yes":"no";
@@ -554,7 +555,7 @@ const NAME={el:"Element",cmp:"Compound",homo:"Homogeneous mixture",het:"Heteroge
     else right = k==="homo"?"yes":"no";
     if(a!==right){ g.lose(); g.msg(step===0? (right==="yes"? "Mixtures can have different proportions of their ingredients. Think again." : "A pure substance always has the same, fixed composition.") : step===1? (right==="yes"? "A compound can be broken down into its elements by a chemical reaction." : "An element is already the simplest kind of substance.") : (right==="yes"? "In a homogeneous mixture every part looks the same, like salt water." : "Can you see different parts? Then it is not uniform."),"bad"); return; }
     if(step===0){ if(a==="no"){ nodes.push("pure"); edges.push("pn"); step=1; } else { nodes.push("mix"); edges.push("pm"); step=2; } show(); g.msg("✔ Correct. Next question.","good"); return; }
-    nodes.push(KEYN[k]); edges.push(step===1? (k==="cmp"?"pc":"pe") : (k==="homo"?"mo":"mh")); step=3; show(); g.win(); g.msg(`✔ ${cur[0]} is ${cur[2]}.`,"good"); setTimeout(next,2600);
+    nodes.push(KEYN[k]); edges.push(step===1? (k==="cmp"?"pc":"pe") : (k==="homo"?"mo":"mh")); step=3; show(); g.win(); g.msg(`✔ ${cur[0]} is ${cur[2]}.`,"good"); g.later(next,2600);
   }));
   next();
 })();
@@ -572,7 +573,7 @@ const NAME={el:"Element",cmp:"Compound",homo:"Homogeneous mixture",het:"Heteroge
     A.DragDrop({root:g.root,pool,mode:"immediate",targets:A.$$(".dd-bin",bins).map(el=>({el,id:el.dataset.k})),
       cards:A.shuffle(SET).map(([t,k,why],i)=>({id:"c"+i,html:t,key:k,why})),
       accept:(c,bin)=> c.key===bin ? true : "wrong",
-      onPlace:(c,bin,ok)=>{ const t=A.h("div",{},c.html).textContent; const w=SET.find(x=>x[0]===t); if(ok){ placed++; g.paint(); g.msg(placed===total?"✔ All sorted!":`✔ ${t} is ${w[2]}.`,"good"); } else g.msg(`Not quite. Use the flowchart: is “${t}” a pure substance or a mixture?`,"bad"); }});
+      onPlace:(c,bin,ok)=>{ const t=A.h("div",{},c.html).textContent; const w=SET.find(x=>x[0]===t); if(ok){ placed++; g.paint(); g.msg(placed===total?"✔ All sorted!":`✔ ${t} is ${w[2]}.`,"good"); } else { const pure=k=>k==="el"||k==="cmp"; g.msg(pure(c.key)!==pure(bin)? `Not quite. Use the flowchart: is “${t}” a pure substance or a mixture?` : pure(bin)? `${t} is a pure substance. Can it be broken down into simpler substances?` : `${t} is a mixture. Is it the same throughout, or can you see different parts?`,"bad"); } }});
     g.msg("");
   }
   setup();
