@@ -10680,7 +10680,7 @@ T.PhaseQuiz=function(host){ let cur=null, n=0, right=0;
     [[ym,"Melting point",s[2]],[yb,"Boiling point",s[3]]].forEach(([y,l,val])=>{ v+=`<line x1="${tx+tw/2}" y1="${y}" x2="${tx+tw/2+16}" y2="${y}" stroke="${INK}" stroke-width="2.5"/>`+(reveal?"":TT(tx+tw/2+22,y-4,l,{fs:12,a:"start",c:"#5f6b72",w:700})+TT(tx+tw/2+22,y+12,fmt(val)+" °C",{fs:14,a:"start"})); if(reveal) v+=TT(tx+tw/2+20,y+5,(l[0]==="M"?"mp ":"bp ")+fmt(val)+" °C",{fs:12.5,a:"start",c:INK}); });
     if(reveal) v+=`<line x1="${tx+tw/2}" y1="${yL}" x2="${302}" y2="${yL}" stroke="#b05d00" stroke-width="2.5" stroke-dasharray="6 4"/>`; v+=`<path d="M${tx-tw/2-4} ${yL}l-12-8v16z" fill="#F28C28" stroke="${INK}" stroke-width="1.5"/>`+TT(tx-tw/2-20,yL+5,fmt(te)+" °C",{fs:14,a:"end",c:"#b05d00"});
     $("th").innerHTML=T.svg(W,H,v,`Thermometer: melting point ${s[2]} °C, boiling point ${s[3]} °C, temperature ${te} °C`,{w:W}); }
-  function next(){ g.fresh(); g.msg(""); if(n>=8){ $("o").innerHTML=""; $("after").innerHTML=""; $("th").innerHTML=""; g.msg(`Done: ${right} of 8 correct. Press Next to play again.`,right>=6?"good":""); n=0; right=0; g.paint(); return; }
+  function next(){ g.fresh(); g.msg(""); if(n>=8){ $("o").innerHTML=""; $("after").innerHTML=""; $("th").innerHTML=""; g.msg(`Done: ${right} of 8 correct. Press Next to play again.`,right>=6?"good":""); g.paint(); n=0; right=0; return; }
     let s,p,tries=0; do{ s=A.shuffle(SUBS.slice())[0]; p=A.shuffle(PLACES.slice())[0]; tries++; } while(tries<40 && (Math.abs(p[1]-s[2])<3||Math.abs(p[1]-s[3])<3));
     cur={s,p,ans:phaseOf(s,p[1])}; n++; g.paint();
     $("sub").innerHTML=`<small>Substance</small><b>${s[0]}, ${s[1]}</b><div class="t7-pq-nums"><span>Melting point <b>${fmt(s[2])} °C</b></span><span>Boiling point <b>${fmt(s[3])} °C</b></span></div>`;
@@ -10966,7 +10966,7 @@ T.EnergyStations=function(host){ let i=0, phase="predict", t=0, guess=null, done
     const cv=T.canvas(420,220,"A thermometer in the reaction"), c=cv.getContext("2d"); g.stage.querySelector('[data-r="cv"]').appendChild(cv);
     A.$$('[data-r="o"] button',g.stage).forEach(b=>b.addEventListener("click",()=>{ if(phase!=="predict") return; guess=b.dataset.v; b.classList.add("armed"); phase="run"; g.msg("Prediction recorded. Watch the thermometer…"); }));
     T.loop(cv,dt=>{ if(phase==="run"){ t=Math.min(1,t+dt/3); if(t>=1){ phase="done"; const right=(guess==="endo")===st.endo; A.$$('[data-r="o"] button',g.stage).forEach(b=>{ if((b.dataset.v==="endo")===st.endo) b.classList.add("right"); else if(b.dataset.v===guess) b.classList.add("wrong"); });
-          if(right){ g.win(); g.msg("✔ "+st.why,"good"); } else { g.lose(); g.msg("Not this time. "+st.why,"bad"); } } }
+          if(right){ g.win(); g.msg("✔ "+st.why,"good"); } else { g.lose(); g.over&&g.over(); g.msg("Not this time. "+st.why,"bad"); } done.add(i); if(done.size===4){ done.clear(); g.msg((right?"✔ ":"Not this time. ")+st.why+" <b>You have finished all four stations.</b> Press Next to go through them again.",right?"good":"bad"); } } }
       const cur=21+st.dT*(phase==="predict"?0:1-Math.pow(1-t,2));
       c.fillStyle="#fff"; c.fillRect(0,0,420,220); const tx=60, top=26, len=150, fr=(cur-5)/30;
       A.U1.cvThermo(c,tx,top,len,16,15,fr,"#e23b3b");
@@ -46054,6 +46054,7 @@ const G0=A.Game; if(G0){ A.Game=function(host,o){ const st=G0.apply(this,argumen
     const paint=()=>{ if(!nav) return; const w=done||(o&&o.score===false)?"Next":"Skip"; if(nav.textContent!==w) nav.textContent=w; nav.classList.toggle("ghost",!done); };
     st.button=function(label,fn,cls){ const b=button.apply(st,arguments); if(!nav&&NAV.test(label)){ nav=b; b.addEventListener("click",()=>{ done=false; paint(); },true); paint(); } dress(b); return b; };
     st.win=function(){ const r=win.apply(st,arguments); done=true; paint(); return r; };
+    /* a question that a wrong answer also finishes */ st.over=()=>{ done=true; paint(); };
     st.fresh=function(){ done=false; paint(); return fresh.apply(st,arguments); };
     return st; }; Object.assign(A.Game,G0); }
 /* Start over asks first when it would erase measurements. A lab has some when its tables hold more filled cells than when the student first touched it. data-keep marks a Start over that leaves the table alone */
