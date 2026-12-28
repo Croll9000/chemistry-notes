@@ -4081,4 +4081,4 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 @media(max-width:560px){.clue-card>.hy.big{font-size:min(40px,7.5vw)}}
 
 /* atom → ion in an answer panel on a phone: both Lewis diagrams get smaller, so the charge stays inside the card */
-@media(max-width:560px){.ts-rv .bf:not(.one){grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);column-gap:6px}.ts-rv .bf .dg svg.lw{max-width:100%;height:auto}}
+@media(max-width:560px){.ts-rv .bf:not(.one){grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);column-gap:6px}.ts-rv .bf .lbl{text-align:center}.ts-rv .bf .dg svg.lw{max-width:100%;height:auto}}
