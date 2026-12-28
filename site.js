@@ -31418,6 +31418,12 @@ S0.q=q=>q? `${(+q[0]).toLocaleString("en-US")} ${q[1]}` : "";
 const num=t=>{ const p=A.parseTyped(String(t==null?"":t)); return p? p.v : NaN; };
 const near=(a,b,rel,abs=0)=>isFinite(a)&&Math.abs(a-b)<=Math.max(abs,Math.abs(b)*rel)+1e-12;
 
+/* S0.slip: name the mistake behind a wrong answer. ans = the right answer, num / den = [value, label] of everything it multiplies / divides by,
+   extra = [[value, message], ...] for mistakes only that problem can have. Returns null when no single mistake fits. */
+S0.slip=function(v,o){ const {ans,u,num=[],den=[],extra=[],fall}=o, L=extra.slice();
+  num.forEach(([x,n])=>L.push([ans/x,`You left out ${n}. Multiply by it too.`],[ans/(x*x),`You divided by ${n}. To get ${u} by itself, multiply by it.`]));
+  den.forEach(([x,n])=>L.push([ans*x,`You left out ${n}. Divide by it too.`],[ans*x*x,`You multiplied by ${n}. To get ${u} by itself, divide by it.`]));
+  const hit=[...new Set(L.filter(([w])=>isFinite(w)&&w!==0&&Math.abs(w/ans-1)>.03&&Math.abs(v-w)<=Math.abs(w)*.012).map(x=>x[1]))]; return hit.length===1? hit[0] : hit.length>1&&extra.some(x=>x[1]===hit[0])? hit[0] : fall||null; };
 S0.game=function(host,def){
   const LV=def.levels||[["easy","Easy"],["med","Medium"],["hard","Hard"]]; let level=def.level||LV[0][0];
   const g=A.Game(host,{how:typeof def.how==="function"?def.how(level):def.how}); const howEl=g.root.querySelector(".how");
@@ -31582,7 +31588,12 @@ S0.GAMES.ideal={ key:"ideal",
       wants:S=>{ const Pb=S.Pb, R=+S.pick.R, q=k=>{ const x=S.subs[k]!=null?S.subs[k]:S.qOf(k)&&S.qOf(k)[0]; return x; }, P=q("P"),V=q("V"),n=q("n"),T=q("T");
         const mine={V:n*R*T/P,P:n*R*T/V,n:P*V/(R*T),T:P*V/(n*R)}[Pb.unk]; return [Pb.ans,mine]; },
       early:S=>A.CALC&&A.CALC.earlyIdeal? A.CALC.earlyIdeal(S.Pb) : [],
-      hint:S=>`Divide both sides by everything multiplied by ${S.Pb.unk}. Check that R matches the pressure unit.`,
+      hint:(S,v)=>{ const Pb=S.Pb, U=Pb.unk, R=+S.pick.R, q=k=>S.subs[k]!=null?S.subs[k]:(S.qOf(k)||[1])[0], i=k=>`<i>${k}</i>`, up=U==="V"||U==="P"?["n","T"]:["P","V"], dn=U==="V"?["P"]:U==="P"?["V"]:U==="n"?["T"]:["n"], top=U==="V"||U==="P";
+        const r=[R,i("R")], num=up.map(k=>[q(k),i(k)]).concat(top?[r]:[]), den=dn.map(k=>[q(k),i(k)]).concat(top?[]:[r]), ans=num.reduce((a,x)=>a*x[0],1)/den.reduce((a,x)=>a*x[0],1), R2=R>1?.08206:8.314, X=[];
+        X.push([top?ans*R2/R:ans*R/R2,`That number uses R = ${R2}. The pressure is in ${Pb.pu}, so use R = ${S.pick.R}.`],[1/ans,"The division is upside down."]);
+        if(U==="T") X.push([ans-273,"That is the temperature in degrees Celsius. This question asks for kelvin."],[ans-273.15,"That is the temperature in degrees Celsius. This question asks for kelvin."]); else X.push([top?ans*(q("T")-273)/q("T"):ans*q("T")/(q("T")-273),"That number uses the Celsius temperature. Use the kelvin temperature."]);
+        if(U!=="n"&&Pb.g.n&&Pb.g.n[1]==="g") X.push([top?ans*Pb.g.n[0]/q("n"):ans*q("n")/Pb.g.n[0],"That number uses the grams of gas. Use the moles you found in Step 3."]);
+        return S0.slip(v,{ans,u:i(U),num,den,extra:X,fall:`That value of ${i(U)} does not make the two sides equal. Divide both sides by everything multiplied by ${i(U)}.`}); },
       subHint:"Each box gets the value of the variable it replaces. Use the converted values from Step 3.",
       setup:S=>({V:"V = nRT ÷ P",P:"P = nRT ÷ V",n:"n = PV ÷ RT",T:"T = PV ÷ nR"})[S.Pb.unk]},
     {id:"unit",type:"unit",title:"Write the final answer with its unit",unkLabel:S=>S.Pb.unk,
@@ -31638,7 +31649,14 @@ S0.gasDef=function(o={}){ const ONLY=o.only||null, VARS=ONLY?LAWV[ONLY]:["P","V"
         wants:S=>{ const Pb=S.Pb, c=Pb.cons, sv=k=>(c&&k[0]===c)||k===Pb.unk?1:qv(S,k), L=sv("P1")*sv("V1")/sv("T1"), u=Pb.unk;
           const mine= u==="T2"? sv("P2")*sv("V2")/L : u==="P2"? L*sv("T2")/sv("V2") : L*sv("T2")/sv("P2"); return [Pb.ans,Pb.ans2,mine]; },
         early:S=>A.CALC&&A.CALC.earlyGas? A.CALC.earlyGas(S.Pb) : [],
-        hint:S=>`That value of ${lab(S.Pb.unk)} does not make the two sides of the equation equal. ${S.Pb.cons==="T"?`Divide both sides by everything multiplied by ${lab(S.Pb.unk)}.`:`Cross multiply, then divide both sides by everything multiplied by ${lab(S.Pb.unk)}.`}`,
+        hint:(S,v)=>{ const Pb=S.Pb, c=Pb.cons, u=Pb.unk, qk=k=>qv(S,k), has=x=>x!==c, num=[], den=[], X=[], add=(l,k)=>l.push([qk(k),lab(k)]), W={P:"pressures",V:"volumes",T:"temperatures"};
+          if(u==="T2"){ if(has("P")){ add(num,"P2"); add(den,"P1"); } if(has("V")){ add(num,"V2"); add(den,"V1"); } add(num,"T1"); }
+          else { const o=u==="V2"?"P":"V"; add(num,u[0]+"1"); if(has(o)){ add(num,o+"1"); add(den,o+"2"); } if(has("T")){ add(num,"T2"); add(den,"T1"); } }
+          const ans=num.reduce((a,x)=>a*x[0],1)/den.reduce((a,x)=>a*x[0],1);
+          ["P","V","T"].forEach(x=>{ if(!has(x)||x===u[0]) return; const r=qk(x+"2")/qk(x+"1"), up=u==="T2"||x==="T"; X.push([up?ans/(r*r):ans*r*r,`The two ${W[x]} are switched. Check which one goes on the top.`]); });
+          if(has("T")&&u!=="T2"){ const a=qk("T1")-273, b=qk("T2")-273; X.push([ans*(b/a)/(qk("T2")/qk("T1")),"That number uses the Celsius temperatures. Use the kelvin temperatures."]); }
+          if(u==="T2") X.push([ans-273,"That is the temperature in degrees Celsius. Gas law temperatures are in kelvin."],[ans-273.15,"That is the temperature in degrees Celsius. Gas law temperatures are in kelvin."]);
+          return S0.slip(v,{ans,u:lab(u),num,den,extra:X})||`That value of ${lab(S.Pb.unk)} does not make the two sides of the equation equal. ${S.Pb.cons==="T"?`Divide both sides by everything multiplied by ${lab(S.Pb.unk)}.`:`Cross multiply, then divide both sides by everything multiplied by ${lab(S.Pb.unk)}.`}`; },
         subHint:"Each box gets the value of the variable it replaces: the initial values on the left side and the final values on the right. Use the kelvin temperatures and matching pressure units from Step 2.",
         setup:S=>{ const u=S.Pb.unk, c=S.Pb.cons; return `Solve for ${lab(u)} first: `+({V2:c==="T"?"V₂ = P₁V₁ ÷ P₂":c==="P"?"V₂ = V₁T₂ ÷ T₁":"V₂ = P₁V₁T₂ ÷ (T₁P₂)",P2:c==="T"?"P₂ = P₁V₁ ÷ V₂":c==="V"?"P₂ = P₁T₂ ÷ T₁":"P₂ = P₁V₁T₂ ÷ (T₁V₂)",T2:c==="P"?"T₂ = V₂T₁ ÷ V₁":c==="V"?"T₂ = P₂T₁ ÷ P₁":"T₂ = P₂V₂T₁ ÷ (P₁V₁)"}[u]||"")+"."; }},
       {id:"unit",type:"unit",title:"Write the final answer with units",unkLabel:S=>lab(S.Pb.unk),options:()=>["kPa","atm","mmHg","L","mL","K","°C"],right:S=>S.Pb.ansU,
@@ -31787,7 +31805,8 @@ S0.avoDef=function(){
         unkLabel:S=>lab(S.Pb.unk),
         wants:S=>{ const Pb=S.Pb, q=k=>S.subs[k]!=null?S.subs[k]:S.qOf(k)[0]; const mine= Pb.unk==="V2"? q("V1")*q("n2")/q("n1") : q("n1")*q("V2")/q("V1"); return [Pb.ans,mine]; },
         early:S=>{ const C=A.CALC, v=S.Pb.vals; if(!C||!C.earlyChain) return []; return S.Pb.unk==="V2"? C.earlyChain(v.V1,[v.n2],[v.n1]).concat(C.earlyChain(v.n2,[v.V1],[v.n1])) : C.earlyChain(v.n1,[v.V2],[v.V1]).concat(C.earlyChain(v.V2,[v.n1],[v.V1])); },
-        hint:S=>`Cross multiply, then divide both sides by the number next to ${lab(S.Pb.unk)}. Check your arithmetic.`,
+        hint:(S,v)=>{ const q=k=>S.subs[k]!=null?S.subs[k]:S.qOf(k)[0], u=S.Pb.unk, o=u==="V2"?"n":"V", w=u[0]+"1", ans=q(w)*q(o+"2")/q(o+"1");
+          return S0.slip(v,{ans,u:lab(u),num:[[q(w),lab(w)],[q(o+"2"),lab(o+"2")]],den:[[q(o+"1"),lab(o+"1")]],extra:[[q(w)*q(o+"1")/q(o+"2"),`The two ${o==="n"?"amounts of gas":"volumes"} are switched. Check which one goes on the top.`]],fall:`That value of ${lab(u)} does not make the two sides equal. Cross multiply, then divide both sides by the number next to ${lab(u)}.`}); },
         subHint:"Each box gets the value and unit of the variable it replaces: the initial values on the left side and the final values on the right.",
         setup:S=>S.Pb.unk==="V2"? "V₂ = V₁n₂ ÷ n₁." : "n₂ = n₁V₂ ÷ V₁."},
       {id:"unit",type:"unit",title:"Write the final answer with units",unkLabel:S=>lab(S.Pb.unk),options:()=>["L","mL","mol","atm","K"],right:S=>S.Pb.ansU,
@@ -31828,7 +31847,8 @@ S0.daltonDef=function(){
         unkLabel:S=>`P<sub>${S.Pb.A_}</sub>`,
         wants:S=>{ const v=k=>S.subs[k]!=null?S.subs[k]:S.qOf(k)[0]; return [S.Pb.ans,v("nA")/v("nT")*v("PT")]; },
         early:S=>A.CALC&&A.CALC.earlyChain? A.CALC.earlyChain(S.Pb.mol[S.Pb.i],[S.Pb.Pt[0]],[S.Pb.tot]).concat(A.CALC.paths([()=>S.Pb.mol[S.Pb.i]/S.Pb.tot,v=>v[0]*S.Pb.Pt[0]])) : [],
-        hint:S=>`Divide ${S.Pb.mol[S.Pb.i]} by ${S.Pb.tot}, then multiply by ${S.Pb.ptS}.`,
+        hint:(S,v)=>{ const P=S.Pb, q=k=>S.subs[k]!=null?S.subs[k]:S.qOf(k)[0], a=q("nA"), t=q("nT"), pt=q("PT"), n=`n<sub>${P.A_}</sub>`, ans=a/t*pt;
+          return S0.slip(v,{ans,u:`P<sub>${P.A_}</sub>`,num:[[a,n],[pt,"P<sub>T</sub>"]],den:[[t,"n<sub>T</sub>"]],extra:[[a/t,"That is the mole fraction. Multiply it by the total pressure."],[a/(t-a)*pt,"You divided by the moles of the other gases. Divide by the total moles of all the gases."],[t/a*pt,`The fraction is upside down. Put ${n} on the top.`],[pt-ans,"That is the pressure of all the other gases together."]],fall:`Find the fraction of the gas that is ${P.A_}, then multiply it by the total pressure.`}); },
         subHint:"The top of the fraction is the moles of this gas, the bottom is the total moles, and you multiply by the total pressure.",
         setup:S=>`P<sub>${S.Pb.A_}</sub> = (${S.Pb.mol[S.Pb.i]} ÷ ${S.Pb.tot}) × ${S.Pb.ptS} ${S.Pb.Pt[1]}`},
       {id:"unit",type:"unit",title:"Write the final answer with units",unkLabel:S=>`P<sub>${S.Pb.A_}</sub>`,options:()=>["kPa","atm","mmHg","mol"],right:S=>S.Pb.Pt[1],
@@ -31859,7 +31879,10 @@ S0.daltonSumDef=function(){
         eq:(S,box)=>{ const P=S.Pb, sym=k=>k==="PT"?"P<sub>T</sub>":`P<sub>${P.pick[+k.slice(1)][0]}</sub>`, b=k=>k===P.unk?`<i>${sym(k)}</i>`:box(k); return `<span>${b("PT")}</span><b class="cx-op">=</b><span>${P.pick.map((x,k)=>b("p"+k)).join(" + ")}</span>`; },
         unkLabel:S=>S.Pb.unk==="PT"?"P<sub>T</sub>":`P<sub>${S.Pb.pick[S.Pb.m][0]}</sub>`,
         wants:S=>[S.Pb.ans], tol:.01,
-        hint:S=>S.Pb.type==="total"?"Add every partial pressure.":"Subtract each known partial pressure from the total pressure.",
+        hint:(S,v)=>{ const P=S.Pb, is=w=>Math.abs(v-w)<=Math.abs(w)*.006, nm=k=>P.pick[k][1], K=P.P.map((p,k)=>k).filter(k=>!(P.type==="part"&&k===P.m)), sum=K.reduce((a,k)=>a+P.P[k],0);
+          if(P.type==="total"){ const m=K.find(k=>is(P.tot-P.P[k])); if(m!=null) return `You left out the ${nm(m)}. Add every partial pressure.`; if(is(P.tot/K.length)) return "That is the average. The total pressure is the sum."; return "Add every partial pressure."; }
+          if(is(P.tot+sum)) return "You added. The total already includes every gas, so subtract the known partial pressures from it."; if(is(sum)&&K.length>1) return "That is the sum of the known partial pressures. Subtract it from the total pressure."; if(is(-P.ans)) return "Subtract the other way around: start with the total pressure."; if(K.length>1){ const m=K.find(k=>is(P.tot-P.P[k])); if(m!=null) return `You subtracted only the ${nm(m)}. Subtract every known partial pressure.`; }
+          return "Subtract each known partial pressure from the total pressure."; },
         subHint:"The total pressure goes on the left side. Each partial pressure goes in the box for its own gas.",
         setup:S=>S.Pb.type==="total"? `P<sub>T</sub> = ${S.Pb.P.map(p=>`${p} ${S.Pb.u}`).join(" + ")}` : `P<sub>${S.Pb.pick[S.Pb.m][0]}</sub> = ${S.Pb.tot} ${S.Pb.u} − ${S.Pb.P.filter((_,k)=>k!==S.Pb.m).map(p=>`${p} ${S.Pb.u}`).join(" − ")}`},
       {id:"unit",type:"unit",title:"Write the final answer with units",unkLabel:S=>S.Pb.unk==="PT"?"P<sub>T</sub>":`P<sub>${S.Pb.pick[S.Pb.m][0]}</sub>`,options:()=>["kPa","atm","mmHg","mol","L"],right:S=>S.Pb.u,
@@ -31912,7 +31935,9 @@ S0.grahamDef=function(){
         wants:S=>{ const v=k=>S.subs[k]!=null?S.subs[k]:S.qOf(k)[0], r=Math.sqrt(v(k2(S))/v(k1(S))); const mine= Pb.type==="ratio"? r : (g1(S)==="a"? v("Ra")/r : v("Ra")*r);
           const truth= Pb.type==="ratio"? Math.sqrt((g1(S)==="a"?gb:ga).M/(g1(S)==="a"?ga:gb).M) : Pb.ans; return [truth,mine]; },
         early:S=>{ const C=A.CALC; if(!C||!C.paths) return []; const M1=(g1(S)==="a"?ga:gb).M, M2=(g1(S)==="a"?gb:ga).M; const st=[()=>M2/M1,v=>Math.sqrt(v[0])]; if(Pb.type==="rate") st.push(v=>g1(S)==="a"? Pb.Ra/v[1] : Pb.Ra*v[1]); return C.paths(st); },
-        hint:S=>Pb.type==="ratio"? `Divide ${m2(G2(S).M)} by ${m2(G1(S).M)}, then take the square root.` : `First take the square root of the molar-mass fraction. Then multiply or divide to get the rate of ${gb.f} by itself.`,
+        hint:(S,v)=>{ const q=k=>S.subs[k]!=null?S.subs[k]:S.qOf(k)[0], x=q(k2(S))/q(k1(S)), r=Math.sqrt(x);
+          if(Pb.type==="ratio") return S0.slip(v,{ans:r,u:"",extra:[[x,"You left out the square root. Take the square root of the fraction."],[1/r,"The fraction is upside down. The molar mass of gas 2 goes on the top."],[1/x,"The fraction is upside down, and the square root is missing."],[x*x,"You squared the fraction. Take its square root."]],fall:"Divide the molar mass of gas 2 by the molar mass of gas 1. Then take the square root."});
+          const a=g1(S)==="a", R=q("Ra"), f=y=>a?R/y:R*y, B=rate(gb.f); return S0.slip(v,{ans:f(r),u:"",extra:[[f(x),"You left out the square root. Take the square root of the molar mass fraction."],[f(1/r),`Check whether to multiply or divide by the square root to get ${B} by itself. ${gb.M<ga.M?`${gb.f} is lighter, so its rate must be larger`:`${gb.f} is heavier, so its rate must be smaller`} than the rate of ${ga.f}.`],[r,"That is only the square root. Use the given rate too."],[1/r,"That is only the square root. Use the given rate too."]],fall:`First take the square root of the molar mass fraction. Then multiply or divide to get the rate of ${gb.f} by itself.`}); },
         subHint:"The top of the square root is the molar mass of gas 2 and the bottom is the molar mass of gas 1. Each rate goes with its own gas.",
         setup:S=>`${FR(rate(G1(S).f),rate(G2(S).f))} = √(${m2(G2(S).M)} ÷ ${m2(G1(S).M)})`});
       if(Pb.type==="ratio") L.push({id:"fin",type:"convert",title:"Write the final answer",
