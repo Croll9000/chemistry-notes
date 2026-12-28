@@ -4067,3 +4067,6 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 
 /* Can You Trust It? on a phone: three facts side by side, with room for the longest one */
 @media(max-width:560px){.sm-ics{gap:6px}.sm-ic{padding:7px 5px}.sm-ic b{font-size:14px;letter-spacing:-.2px}}
+
+/* energy cards on a phone: a long equation side wraps at a plus sign; a formula has no spaces, so it stays in one piece */
+@media(max-width:560px){.eb-l{white-space:normal;text-align:center}.eb-chip{max-width:100%;box-sizing:border-box}.eb-zone{min-width:0}}
