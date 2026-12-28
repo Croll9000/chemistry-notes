@@ -3201,7 +3201,7 @@ P.AtomBuilder=function(host,o={}){
     $("iso").innerHTML=A.iso({A:el.A,Z:p,sym:el.sym,charge:p-e,cls:"mid"});
     $("loc").innerHTML=P.locPT(trail,{cur:p,w:340,click:true,label:`${el.name} highlighted on the periodic table`})+`<div class="muted" style="text-align:center;font-size:13px">Orange box: the atom you built. Yellow boxes: atoms built earlier. Click an element to jump to it.</div>`;
     A.$$("g[data-z]",$("loc")).forEach(gz=>gz.addEventListener("click",()=>jump(+gz.dataset.z)));
-    $("name").innerHTML= neutral? `${el.name} (${el.sym}) · ${p} protons, ${e} electrons · ${A.shellStr(sh)}` : `${p} protons, ${e} electrons: not a neutral atom yet`;
+    $("name").innerHTML= neutral? `${el.name} (${el.sym}) · ${p} proton${p===1?"":"s"}, ${e} electron${e===1?"":"s"} · ${A.shellStr(sh)}` : `${p} proton${p===1?"":"s"}, ${e} electron${e===1?"":"s"}: not a neutral atom yet`;
     const M={charge:()=>meterHTML("Nuclear charge (protons)",p,mode==="period"?20:54,"","+"+p),
       shells:()=>meterHTML("Number of energy levels",sh.length,5,"",String(sh.length)),
       inner:()=>meterHTML("Inner electrons (shielding)",core,mode==="period"?18:46,"",String(core)),
@@ -3220,37 +3220,42 @@ P.AtomBuilder=function(host,o={}){
   const chg=(a,b)=> b.radius<a.radius? `The radius decreases from ${a.radius} pm to ${b.radius} pm.` : b.radius>a.radius? `The radius increases from ${a.radius} pm to ${b.radius} pm.` : `The radius stays at ${a.radius} pm.`;
   /* helium, neon and argon are listed as slightly larger than the element before them */
   const nobleNote=(a,b)=>{ const n=[a,b].find(x=>x.group===18), m=n===a?b:a; return n&&m.group!==18&&m.Z<n.Z&&m.radius<n.radius? ` ${n.name} does not follow the trend here. Noble gases rarely form bonds, so their radii are estimated in a different way.` : ""; };
-  function explain(){ const a=A.EL[last], b=A.EL[p], sa=A.shells(last).length, sb=A.shells(p).length; let t;
+  const lv=n=>`${n} energy level${n===1?"":"s"}`;
+  function explain(){ const a=A.EL[last], b=A.EL[p], sa=A.shells(last).length, sb=A.shells(p).length, n=Math.abs(p-last); let t;
     if(last===p) t="";
-    else if(sb===sa) t=`${a.sym} → ${b.sym}: ${p>last?"one more proton":"one fewer proton"}, same number of energy levels (${sb}). ${b.radius===a.radius?`The ${p>last?"greater":"smaller"} nuclear charge pulls the electrons ${p>last?"more":"less"} strongly, but this change is too small to show here. Both atoms have a measured radius of ${b.radius} pm. Across the whole period, the radius still decreases.`:((p>last)===(b.radius<a.radius)?(p>last?"The greater nuclear charge pulls the electrons closer to the nucleus. ":"The smaller nuclear charge pulls the electrons less strongly. "):"")+chg(a,b)}${nobleNote(a,b)}`;
+    else if(sb===sa) t=`${a.sym} → ${b.sym}: ${n===1?"one":n} ${p>last?"more":"fewer"} proton${n===1?"":"s"}, same number of energy levels (${sb}). ${b.radius===a.radius?`The ${p>last?"greater":"smaller"} nuclear charge pulls the electrons ${p>last?"more":"less"} strongly, but this change is too small to show here. Both atoms have a measured radius of ${b.radius} pm. Across the whole period, the radius still decreases.`:((p>last)===(b.radius<a.radius)?(p>last?"The greater nuclear charge pulls the electrons closer to the nucleus. ":"The smaller nuclear charge pulls the electrons less strongly. "):"")+chg(a,b)}${nobleNote(a,b)}`;
+    /* a jump on the periodic table can change the protons and the energy levels at the same time */
+    else if(n>1) t=`${a.sym} → ${b.sym}: ${b.sym} has ${lv(sb)} and ${a.sym} has ${sa}. ${b.sym} also has ${n} ${p>last?"more":"fewer"} protons. ${sb>sa===b.radius>a.radius?(sb>sa?"The valence electrons are farther from the nucleus. ":"The valence electrons are closer to the nucleus. "):"The change in nuclear charge has the larger effect here. "}${chg(a,b)}`;
     else if(sb>sa) t=`${a.sym} → ${b.sym}: the new electron goes into a new energy level, farther from the nucleus and shielded by ${p-A.shells(p)[sb-1]} inner electrons. ${chg(a,b)}`;
     else t=`${a.sym} → ${b.sym}: the outermost energy level is gone. ${chg(a,b)}`;
     last=p; if(!trail.includes(p)) trail.push(p); return t; }
   function jump(Z){ if(mode==="period"){ if(Z>20){ draw("This lab includes elements 1–20 (hydrogen through calcium).","warn"); return; } p=e=Z; draw(explain(),"good"); return; }
     const g=A.EL[Z].group, L=GROUP_LISTS[g]; if(!L||!L.includes(Z)){ draw("Click a main-group element in periods 1–5.","warn"); return; }
-    const old=p; if(g!==grp){ grp=g; recs.clear(); A.$$("button",$("gseg")).forEach(x=>x.setAttribute("aria-pressed",String(x.textContent===String(g)))); trail=[]; }
+    const old=p; if(g!==grp){ toGroup(g); A.$$("button",$("gseg")).forEach(x=>x.setAttribute("aria-pressed",String(x.textContent===String(g)))); trail=[]; }
     gi=L.indexOf(Z); p=e=Z; draw(g===A.EL[old].group&&old!==Z? groupMsg(old,Z) : (trail.push(Z),last=Z,`Group ${g}: every element has ${A.valence(Z)} valence electron${A.valence(Z)>1?"s":""}.`)); }
   let lastAct="";
   function addP(){ if(p>=20){ draw("This lab stops at calcium (20 protons).","warn"); return; } if(e<p){ draw("Add an electron first to make the atom neutral.","warn"); return; } lastAct="p+"; p++; draw(`The nucleus now has ${p} protons and the atom has ${e} electrons. ${A.EL[p].radius>=A.EL[p-1].radius?"The greater nuclear charge pulls the electrons more strongly.":"The greater nuclear charge pulls the energy levels closer to the nucleus."} Add an electron to make the atom neutral.`); }
   function rmP(){ lastAct=""; if(p<=1) return; if(e>=p){ draw("Remove an electron first. Then remove a proton.","warn"); return; } p--; draw(explain()); }
   function addE(){ lastAct=""; if(e>=p){ draw("The atom is already neutral. Add a proton first.","warn"); return; } e++; draw(explain(),e===p?"good":""); }
-  function rmE(){ lastAct=""; if(e<=0) return; if(e<p){ draw("Remove a proton next to keep the number of protons equal to the number of electrons.","warn"); return; } e--; draw(`The atom has ${p} protons and only ${e} electrons. Remove a proton to make it neutral again.`); }
+  function rmE(){ lastAct=""; if(e<=0) return; if(e<p){ draw("Remove a proton next to keep the number of protons equal to the number of electrons.","warn"); return; } e--; draw(p===1?"Hydrogen has 1 proton and no electrons now. This is the H⁺ ion. Add an electron to make it neutral again.":`The atom has ${p} protons and only ${e} electron${e===1?"":"s"}. Remove a proton to make it neutral again.`); }
   function addS(){ lastAct=""; const L=GROUP_LISTS[grp]; if(gi>=L.length-1) return; gi++; p=e=L[gi]; draw(groupMsg(L[gi-1],p)); }
   function rmS(){ lastAct=""; const L=GROUP_LISTS[grp]; if(gi<=0) return; gi--; p=e=L[gi]; draw(groupMsg(L[gi+1],p)); }
-  function groupMsg(a,b){ const ea=A.EL[a], eb=A.EL[b], down=b>a, sh=A.shells(b), core=b-sh[sh.length-1];
+  function groupMsg(a,b){ const ea=A.EL[a], eb=A.EL[b], down=b>a, n=Math.abs(eb.period-ea.period), num=["","one","two","three","four"][n], pl=n===1?"":"s", sh=A.shells(b), core=b-sh[sh.length-1];
     trail.includes(b)||trail.push(b); last=b;
     /* gallium is no larger than aluminum: the ten transition metals of period 4 come between them */
     if(ea.radius>eb.radius===down) return `${ea.sym} → ${eb.sym}: one ${down?"more":"fewer"} energy level, but the size barely changes. ${chg(ea,eb)} Gallium has 18 more protons than aluminum, including ten from the transition metals of period 4. The electrons added with them shield poorly, so gallium’s nucleus pulls its outer electrons in more tightly than expected.`;
-    return down? `${ea.sym} → ${eb.sym}: one more energy level. (The nucleus also gained ${b-a} protons, and ${b-a} more electrons fill the inner levels.) The valence electrons are farther from the nucleus and shielded by ${core} inner electrons. ${chg(ea,eb)}` : `${ea.sym} → ${eb.sym}: one fewer energy level. The valence electrons are closer to the nucleus. ${chg(ea,eb)}`; }
+    return down? `${ea.sym} → ${eb.sym}: ${num} more energy level${pl}. (The nucleus also gained ${b-a} protons, and ${b-a} more electrons fill the inner levels.) The valence electrons are farther from the nucleus and shielded by ${core} inner electrons. ${chg(ea,eb)}` : `${ea.sym} → ${eb.sym}: ${num} fewer energy level${pl}. The valence electrons are closer to the nucleus. ${chg(ea,eb)}`; }
   if(mode==="period"){ $("p+").onclick=addP; $("p-").onclick=rmP; $("e+").onclick=addE; $("e-").onclick=rmE; }
   else { $("s+").onclick=addS; $("s-").onclick=rmS;
-    [1,2,13,14,15,16,17].forEach(g=>{ const b=A.h("button",{type:"button","aria-pressed":String(g===grp)},String(g)); b.onclick=()=>{ grp=g; gi=Math.min(1,GROUP_LISTS[g].length-1); p=e=GROUP_LISTS[g][gi]; trail=[p]; last=p; rNow=null; recs.clear(); A.$$("button",$("gseg")).forEach(x=>x.setAttribute("aria-pressed",String(x===b))); draw(`Group ${g}: every element has ${A.valence(p)} valence electron${A.valence(p)>1?"s":""}.`); }; $("gseg").appendChild(b); }); }
+    [1,2,13,14,15,16,17].forEach(g=>{ const b=A.h("button",{type:"button","aria-pressed":String(g===grp)},String(g)); b.onclick=()=>{ if(g===grp) return; toGroup(g); gi=Math.min(1,GROUP_LISTS[g].length-1); p=e=GROUP_LISTS[g][gi]; trail=[p]; last=p; rNow=null; A.$$("button",$("gseg")).forEach(x=>x.setAttribute("aria-pressed",String(x===b))); draw(`Group ${g}: every element has ${A.valence(p)} valence electron${A.valence(p)>1?"s":""}.`); }; $("gseg").appendChild(b); }); }
   /* recorded values: plotted against atomic number so the trend appears as the student builds atoms */
-  const recs=new Set();
+  let recs=new Set();
+  /* each group keeps the values recorded for it, so they are still there when a student comes back */
+  const kept={}; function toGroup(g){ kept[grp]=recs; grp=g; recs=kept[g]||new Set(); }
   function graph(){ if(!o.record) return; const prop=o.record, pr=A.PROP[prop], pts=[...recs].sort((a,b)=>a-b).filter(Z=>A.EL[Z][prop]!=null);
     const hi=prop==="radius"?250:prop==="ie"?2500:4, step=prop==="radius"?50:prop==="ie"?500:1, last=mode==="period"?20:GROUP_LISTS[grp][GROUP_LISTS[grp].length-1], C=A.PLOT.C.line, i=pts.indexOf(p);
     $("graph").innerHTML=A.PLOT.html({W:420,H:290,aria:`${pr.label} of the atoms you recorded versus atomic number`,x:{min:0,max:last+1,step:mode==="period"?2:last>40?10:5,title:"Atomic number"},y:{min:0,max:hi,step,title:pr.label.replace("First i","I")+(pr.unit?` (${pr.unit})`:"")},
-      lines:pts.length>1?[{pts:pts.map(Z=>[Z,A.EL[Z][prop]])}]:[],points:[{pts:pts.map(Z=>[Z,A.EL[Z][prop]]),c:(q,j)=>j===i?"#F28C28":C[0],names:pts.map(Z=>A.EL[Z].sym)}]})+(pts.length?"":`<div class="muted" style="font-size:13px;text-align:center">Build an atom, then click Collect data to plot its ${pr.label.toLowerCase()}.</div>`); }
+      lines:pts.length>1?[{pts:pts.map(Z=>[Z,A.EL[Z][prop]])}]:[],points:[{pts:pts.map(Z=>[Z,A.EL[Z][prop]]),c:(q,j)=>j===i?"#F28C28":C[0],names:pts.map(Z=>A.EL[Z].sym)}]})+(pts.length?"":`<div class="muted" style="font-size:13px;text-align:center">Build an atom, then click Record to plot its ${pr.label.toLowerCase()}.</div>`); }
   if(o.record){ $("rec").onclick=()=>{ const prop=o.record; if(e!==p){ draw("Make the atom neutral before recording.","warn"); return; } if(A.EL[p][prop]==null){ draw(`${A.EL[p].name} has no ${A.PROP[prop].label.toLowerCase()} value. Noble gases rarely form bonds.`,"warn"); return; } recs.add(p); graph(); };
     $("clr").onclick=()=>{ recs.clear(); graph(); }; }
   const inAtom=(x,y)=>{ const sv=$("pic").querySelector("svg"); if(!sv) return false; const r=sv.getBoundingClientRect(), k=r.width/W, R=(rNow||targetR())+P.ER+14; return Math.hypot(x-(r.left+cx*k),y-(r.top+cy*k))<=Math.max(R,40)*k; };
