@@ -389,7 +389,7 @@ function bohrSVG(shells, opts) {
   }
   shells.forEach((c, i) => {
     const n = i + 1, r = R0 + i * dR;
-    for (let k = 0; k < c; k++) { const a = (k + 0.5) / c * 2 * Math.PI + Math.PI / 2 + n * 0.3; h += electronSVG(Math.cos(a) * r, Math.sin(a) * r, er, (opts.newShell === n && k === c - 1) ? 'e-new' : ''); }
+    for (let k = 0; k < c; k++) { const a = (k + 0.5) / c * 2 * Math.PI - Math.PI / 2; /* the gap is at the top, where the n label sits */ h += electronSVG(Math.cos(a) * r, Math.sin(a) * r, er, (opts.newShell === n && k === c - 1) ? 'e-new' : ''); }
   });
   const Z = shells.reduce((a, b) => a + b, 0);
   h += nucleusSVG(Math.max(Z, opts.nucleusZ || 0), 6);

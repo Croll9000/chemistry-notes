@@ -7,7 +7,7 @@
 <title>Average Atomic Mass</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=61fcf6cf63">
+<link rel="stylesheet" href="site.css?v=ca183c2262">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -168,7 +168,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=61fcf6cf63"></script>
+<script src="site.js?v=704d7f8594"></script>
 <script>(function(){
 
 const A=AS;
@@ -248,6 +248,7 @@ A.$("#b100").innerHTML=A.shuffle([...Array(100)].map((_,i)=>i<20)).map(b=>`<span
   function checkFill(){
     const r=rows(), n=r.length, dec=meth==="dec", msgs=[]; let allOk=true;
     const get=id=>A.$(`#cl-right [data-b="${id}"]`);
+    const blank=A.$$("#cl-right [data-b]").filter(x=>!x.value.trim()); if(blank.length){ const m=A.$("#fl-msg"); m.className="status warn"; m.textContent=`Fill in every box first (${blank.length} left).`; blank[0].focus(); return; }
     const val=id=>{ const el=get(id); return el?parseFloat(el.value.replace(/,/g,"")):NaN; };
     const mark=(id,ok)=>{ const el=get(id); if(!el) return; el.classList.toggle("ok",ok); el.classList.toggle("no",!ok); if(!ok) allOk=false; };
     /* rounding allowed: masses to about ±0.05 u, abundances to about ±0.06% (±0.0006 as a decimal) */
@@ -289,8 +290,8 @@ A.$("#b100").innerHTML=A.shuffle([...Array(100)].map((_,i)=>i<20)).map(b=>`<span
   g.button("Check",()=>check()); g.button("Show steps",()=>steps(),"ghost"); g.button("New problem",()=>next(),"ghost");
   g.stage.innerHTML=`<div class="tbl-wrap" id="pr-tbl"></div><div class="controls"><label style="display:flex;gap:8px;align-items:center;font-weight:700;color:var(--ink)">Average atomic mass <input class="inp" id="pr-in" style="width:130px;font-size:18px" inputmode="decimal" aria-label="Your answer"> u</label></div>`;
   function next(){ const k=A.pick(Object.keys(DATA)); cur={k,rows:DATA[k]}; g.fresh(); A.$("#pr-tbl").innerHTML=isoTable(k,cur.rows); A.$("#pr-in").value=""; g.msg(""); }
-  function check(){ const v=parseFloat(A.$("#pr-in").value), ans=avg(cur.rows); if(isNaN(v)) return;
-    if(Math.abs(v-ans)<=0.03){ g.win(); g.msg(`✔ ${ans.toFixed(2)} u. The periodic table lists ${A.bySym[cur.k.toLowerCase()].massStr} u.`,"good"); setTimeout(next,2200); }
+  function check(){ const v=parseFloat(A.$("#pr-in").value), ans=avg(cur.rows); if(isNaN(v)){ g.msg("Type the average atomic mass first."); return; }
+    if(Math.abs(v-ans)<=0.03){ g.win(); g.msg(`✔ ${ans.toFixed(2)} u. The periodic table lists ${A.bySym[cur.k.toLowerCase()].massStr} u.`,"good"); g.later(next,2200); }
     else { g.lose(); g.msg(Math.abs(v-ans*100)<2? "Don’t forget to divide by 100 when you use percents." : (v<cur.rows[0][1]||v>cur.rows[cur.rows.length-1][1])? "The average must be between the lightest and heaviest isotope masses." : "Not quite. Multiply each mass by its percent abundance, add the products, and divide by 100.","bad"); } }
   function steps(){ g.lose(); const r=cur.rows, prods=r.map(([,m,p])=>m*p), sum=prods.reduce((a,b)=>a+b,0); g.msg(`<span class="math" style="font-size:17px">Average = ${A.frac(r.map(([,mm,p])=>`(${mm.toFixed(3)})(${p.toFixed(2)})`).join(" + "),"100")} = ${A.frac(prods.map(x=>x.toFixed(2)).join(" + "),"100")} = ${A.frac(sum.toFixed(2),"100")} = <b>${(sum/100).toFixed(2)} u</b></span>`); }
   A.$("#pr-in").addEventListener("keydown",e=>{ if(e.key==="Enter") check(); });

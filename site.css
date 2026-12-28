@@ -537,7 +537,7 @@ details.enr-box>summary{color:var(--purple);font-weight:600;cursor:pointer}
 .da-eqlist span.e{background:#fff;border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:17px}
 .da-step{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;color:var(--ink)}
 .da-step h4{font-size:15px;margin:0 0 6px;display:flex;gap:8px;align-items:center}
-.da-step h4 b{background:var(--teal);color:#fff;border-radius:99px;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+.da-step h4 b{background:var(--teal);color:#fff;border-radius:99px;flex:none;box-sizing:border-box;min-width:24px;padding:0 4px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
 .da-step.locked{opacity:.45;pointer-events:none}
 .xu{position:relative;display:inline-block}
 .xu::after{content:"";position:absolute;left:-3px;right:-3px;top:52%;border-top:2.5px solid #E00000;transform:rotate(-24deg);animation:xin .4s ease-out both}
@@ -591,7 +591,7 @@ details.enr-box>summary{color:var(--purple);font-weight:600;cursor:pointer}
 .tsim-r{display:flex;flex-direction:column;gap:10px}
 .tsim-name{font-size:18px;font-weight:600;color:var(--ink)}
 .tm{display:flex;flex-direction:column;gap:3px}
-.tm-l{display:flex;justify-content:space-between;font-size:14px;color:#5f6b72;font-weight:600}
+.tm-l{display:flex;gap:2px 10px;flex-wrap:wrap;justify-content:space-between;font-size:14px;color:#5f6b72;font-weight:600}
 .tm-l span{color:var(--ink);font-variant-numeric:tabular-nums}
 .tm-b{height:14px;border:1.5px solid #1b2328;border-radius:4px;background:#fff;overflow:hidden}
 .tm-b i{display:block;height:100%;background:linear-gradient(90deg,#f4a261,#b22222);transition:width .35s}
@@ -602,6 +602,7 @@ details.enr-box>summary{color:var(--purple);font-weight:600;cursor:pointer}
 .og-arrow{font-size:22px;color:#5f6b72;padding-bottom:26px}
 .og-card{display:flex;flex-direction:column;align-items:center;line-height:1.1;padding:2px 4px}
 .og-card b{font-size:24px}.og-card small{font-size:11px;color:#5f6b72}
+.og-card.og-card:has(>small){gap:0;border:0;padding:2px 4px;background:none}
 .mg-rows{display:flex;flex-direction:column;gap:8px}
 .mg-row{display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr);gap:12px;align-items:center}
 .mg-row .da-slot{min-height:44px}
@@ -717,7 +718,7 @@ label.chk{display:inline-flex;align-items:center;gap:6px;font-size:14.5px;font-w
 .bb-read{text-align:center;font-size:14px;color:var(--ink)}
 .skf{display:flex;flex-direction:column;gap:10px}
 .skf-s{border:2px solid var(--line);border-radius:12px;background:#fff;padding:10px 14px}.skf-s.on{border-color:var(--teal)}.skf-s.done{border-color:#7cc99a;background:#f5fbf7}
-.skf-h{display:flex;align-items:center;gap:10px;color:var(--ink)}.skf-n{width:28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}.skf-s.done .skf-n{background:#00843c}
+.skf-h{display:flex;align-items:center;gap:10px;color:var(--ink)}.skf-n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}.skf-s.done .skf-n{background:#00843c}
 .skf-b{margin:8px 0}.skf-f{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.skf-b.locked{opacity:.95}
 .lw-row{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;align-items:center}
 .lw-box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:inline-flex;justify-content:center;align-items:center}
@@ -1378,7 +1379,7 @@ body.enr-page{--teal:#8a4fc4;--teal-deep:#7030a0;--teal-ink:#4b1d70;--row:#f4edf
 .calc-t tr.calc-res td{border-top:3px solid #1b2328}
 .calc-t tr.calc-tot td{border-top:3px solid #1b2328}
 .calc-t tr:has(+ tr.calc-tot) td:last-child{position:relative;padding-left:26px}
-.calc-t tr:has(+ tr.calc-tot) td:last-child::before{content:"+";position:absolute;left:6px;top:50%;transform:translateY(-50%);font-size:20px;font-weight:800;color:#1b2328;line-height:1;background:none}
+.calc-t tr:has(td)+tr:has(+ tr.calc-tot) td:last-child::before{content:"+";position:absolute;left:6px;top:50%;transform:translateY(-50%);font-size:20px;font-weight:800;color:#1b2328;line-height:1;background:none}
 .s6-dg{font-weight:700;color:var(--ink)}
 .s6-da{justify-content:flex-start;margin:4px 0}
 .hl-wrap{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:center}
@@ -3939,3 +3940,77 @@ main .lab.lab button.hc-hit:not(.x):not(.y):not(.z){position:absolute;padding:0;
 .ts-card{display:inline-block;max-width:100%;box-sizing:border-box;padding:8px 16px;border:2px solid var(--teal);border-radius:8px;background:#fff;color:var(--ink);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.ts-card:hover{background:var(--ch-hov)}.ts-card.go{position:relative;z-index:9;cursor:grabbing;box-shadow:0 6px 16px rgba(14,95,114,.25)}.lab:has(.qc-o[data-done]) .ts-card{cursor:default;background:#fff}.qc-o button.ts-over{background:var(--ch-hov)!important;border-color:var(--teal-ink)!important}
 main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!important;border-color:var(--good)!important;box-shadow:none!important}main .lab.lab .qc-o button.wrong:not(.x):not(.y){background:var(--bad-bg)!important;border-color:var(--bad)!important;box-shadow:none!important}
 .k60-press{cursor:pointer;border-radius:12px}.k60-press:hover{box-shadow:0 0 0 3px #40BAD2}.k60-press:focus{outline:none}.k60-press:focus-visible{outline:3px solid #1b2328}
+/* A phone ignores touch-action on an SVG group unless the group is a block. It looks the same either way, but without this a drag inside a drawing scrolls the page instead */
+:where(svg g:not([hidden]):not([display])){display:block}
+.ok-grab{touch-action:none}
+#rate-host .t7-sliders b{white-space:nowrap}#rate-host select{max-width:100%;min-width:0;width:100%}
+/* Unit 7 on a phone: wide drawings keep a size that can be read, and swipe sideways */
+@media(max-width:560px){:is(#race-host,#rate-host,#lat-host,#kc-host,#eq-host,#ha-host) .t7-cv-wrap:has(>canvas),:is(#cap-host,#bs-host,#bpe-host,#wl-host,#hc-x,#cc-x,#tri-host) :has(>svg:is([viewBox^="0 0 6"],[viewBox^="0 0 7"],[viewBox^="0 0 9"])){overflow-x:auto;max-width:100%;display:block;text-align:left}
+:is(#race-host,#rate-host,#lat-host,#kc-host,#eq-host,#ha-host) .t7-cv-wrap>canvas{width:480px!important;height:auto!important;max-width:none!important;max-height:none!important}
+:is(#race-host,#rate-host,#lat-host,#kc-host,#eq-host,#ha-host) .t7-cv-wrap:has(>canvas)::before,:is(#cap-host,#bs-host,#bpe-host,#wl-host,#hc-x,#cc-x,#tri-host) :has(>svg:is([viewBox^="0 0 6"],[viewBox^="0 0 7"],[viewBox^="0 0 9"]))::before{content:"Swipe to see the whole picture.";position:sticky;left:0;display:block;width:max-content;font-size:14px;color:var(--muted);padding:2px 4px}
+:is(#cap-host,#bs-host,#bpe-host,#wl-host,#hc-x,#cc-x,#tri-host) svg:is([viewBox^="0 0 6"],[viewBox^="0 0 7"],[viewBox^="0 0 9"]){width:600px!important;max-width:none!important}
+.cy-steps{gap:2px 8px}.cy-st+.cy-st::before{display:none}
+.te-set label:has(input){grid-template-columns:minmax(0,1fr) auto}.te-set label:has(input) input{grid-row:2;grid-column:1/-1}
+.t7-bt th,.t7-bt td{padding:7px 3px!important;font-size:14px}.t7-bt td:last-child{padding-left:20px!important;padding-right:6px!important}}
+.gc3-work{font-size:15px;line-height:1.5;margin-top:6px;overflow-wrap:anywhere}
+/* a finished step in a tracker: the check mark is white on its green circle */
+.lx-track li.done span .ic{color:#fff!important;background-color:#fff}
+/* the drawing takes only the height it needs, so no gap is left under it */
+.g8-cvcol>.g8-wide,.law-left>.g8-cv{flex:none!important}
+.vs-bh svg{flex:none}
+@media(max-width:560px){
+/* given and unknown values: the name goes above its two boxes, so both fit */
+.g8-giv:has(tr>td+td) tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 6px;margin-bottom:8px}.g8-giv:has(tr>td+td) tr>th:first-child:not(:empty){grid-column:1/-1}.g8-giv:has(tr>td+td) tr>th:first-child:empty{display:none}
+.g8-giv:has(tr>td+td){border-spacing:0}.g8-giv:has(tr>td+td) td{padding:2px 0}.g8-giv:has(tr>td+td) .g8-ty input::placeholder{font-size:11px}.g8-giv:has(tr>td+td) .g8-ty{gap:3px}.g8-giv:has(tr>td+td) .g8-ty input.ty-n{width:50px;padding:4px;font-size:14px}.g8-giv:has(tr>td+td) .g8-ty input.ty-u{width:36px;padding:4px;font-size:14px}
+.vs-bh{gap:4px}.vs-bh svg{width:30px;height:auto}.vs-bh b{font-size:14px}
+.g8-conv{flex-wrap:wrap}
+#hm-host .bm-res th,#hm-host .bm-res td{padding:5px 2px!important;font-size:12px}
+/* Unit 8: wide drawings keep a size that can be read, and swipe sideways */
+:is(#law-art,#fig-dal3,#vpeq-art,#vpt-art,#vpimf-art,#vars-art,#stp-art):has(>svg),#fig-dal3 :has(>svg),#gc-host .gc3-fig{overflow-x:auto;max-width:100%;display:block;text-align:left}
+:is(#law-art,#fig-dal3,#vpeq-art,#vpt-art,#vpimf-art,#vars-art,#stp-art):has(>svg)::before,#fig-dal3 :has(>svg)::before,#gc-host .gc3-fig::before{content:"Swipe to see the whole picture.";position:sticky;left:0;display:block;width:max-content;font-size:14px;color:var(--muted);padding:2px 4px}
+:is(#law-art,#fig-dal3,#vpeq-art,#vpt-art,#vpimf-art,#vars-art,#stp-art)>svg,#fig-dal3 svg{width:600px!important;max-width:none!important}
+#gc-host .gc3-fig svg{width:450px!important;max-width:none!important}}
+/* phones: a whole calculation with boxes fits on the screen, so every box can be reached with a drag */
+@media (max-width:560px){
+.cx{padding:12px 8px}
+.cx-row{gap:3px;font-size:16px;flex-wrap:wrap;row-gap:30px}
+.cx-row>i,.cx-frac i{font-size:18px}
+.cx-row.cx-sym{row-gap:2px}
+.cx .cx-in{width:62px;font-size:16px;padding:5px 2px}
+.cx .cx-u{font-size:14px;margin-left:2px}
+.cx .cx-slot small{width:84px;font-size:12px}
+.cx .tx-body{min-width:62px!important;font-size:14px;padding-left:3px;padding-right:3px}
+.cx .cx-drop{min-width:0;width:76px;font-size:12px;line-height:1.15;text-align:center;white-space:normal}}
+/* Unit 1 on phones: words in the drawings are large enough to read; the wide flowchart swipes sideways */
+@media (max-width:560px){
+#zoom .zl>svg>text{font-size:20px}
+#zoom .zl>svg text[y="56"],#zoom .zl>svg text[y="300"]{font-size:22px}
+.cs2-svg>text{font-size:24px}
+#fs-stage svg>text{font-size:17px}
+#mm-svg>text[text-anchor="start"]{font-size:21px}
+#ds-svg>g>text{font-size:22px}
+#ds-pv>text[font-size="14"]{font-size:18px}
+#cg-pv text[font-size="9"]{font-size:12px}
+#cl-svg>text,#cl-svg>g>text,#cl-svg text[font-size="13"][fill="#5f6b72"]{font-size:21px}
+#fw-chart{overflow-x:auto;display:block}
+#fw-chart::before{content:"Swipe to see the whole flowchart.";position:sticky;left:0;display:block;font-size:14px;margin-bottom:6px}
+#fw-chart>svg{width:660px!important;max-width:none!important}}
+/* a sentence with bold words in a periodic table key reads as one sentence */
+.pt-key>span:not(:has(svg,.sw)){display:inline}
+/* a label and its buttons move to a new line together */
+.lab-seg{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+@media(max-width:560px){
+/* Unit 3 on a phone: words in the wide drawings can be read, and swipe sideways */
+:is(#fold-art,#shield-art,#color-art,#hal-art,#swap-art,#li-art,#orb-art){overflow-x:auto;max-width:100%;display:block;text-align:left}
+:is(#fold-art,#shield-art,#color-art,#hal-art,#swap-art,#li-art,#orb-art)::before{content:"Swipe to see the whole picture.";position:sticky;left:0;display:block;width:max-content;font-size:14px;color:var(--muted);padding:2px 4px}
+:is(#fold-art,#shield-art,#color-art,#hal-art,#swap-art,#li-art,#orb-art) svg{width:600px!important;max-width:none!important}
+#color-art .col{align-items:flex-start}#fold-art svg{width:760px!important}#swap-art svg{width:480px!important}
+#color-art .muted{display:block;position:sticky;left:0;width:calc(100vw - 80px)}
+/* element cards: a long name stays inside its card */
+.cs-slot .cs-c span:not(.m,.f){display:none!important}.cs-slot .cs-c span{line-height:1.2!important}.cs-slot .cs-c .m{font-size:12px}.cs-slot .cs-c .f{font-size:11px;text-align:center}
+[data-r="pool"]:has(>.en-src){display:grid!important;grid-template-columns:repeat(5,1fr);gap:6px;padding:6px}
+/* Put in Order: the four boxes stay in one row, so the order is clear */
+.og-slots:has(>.og-arrow){display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.og-slots>.og-arrow{display:none}.og-slots:has(>.og-arrow) .og-card>small:last-child{display:none!important}
+.og-slots:has(>.og-arrow)>.og-slot,.og-slots:has(>.og-arrow) .da-slot{min-width:0!important;width:100%!important;box-sizing:border-box}.og-slots:has(>.og-arrow) .dd-card{padding:2px 0!important;min-width:0!important;width:100%}
+.en-src{min-width:0!important;width:auto!important;padding:2px!important}.en-src .og-card small:last-child{display:none!important}.en-src .og-card b{font-size:20px}}
