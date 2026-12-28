@@ -7608,7 +7608,10 @@ S.parse=f=>{ const out={}; const add=(o,k)=>Object.entries(o).forEach(([e,n])=>o
 S.order=f=>{ const seen=[]; String(f).replace(/[A-Z][a-z]?/g,e=>{ if(!seen.includes(e)) seen.push(e); }); return seen; };
 S.am=sym=>{ const e=A.bySym[sym.toLowerCase()]; return e? +e.mass.toFixed(2) : NaN; };   /* atomic mass from the Reference Table, to 2 decimal places */
 S.mm=f=>{ const p=S.parse(f); return Math.round(Object.entries(p).reduce((t,[e,n])=>t+n*S.am(e),0)*100)/100; };
-S.mmAlt=f=>{ const m=S.mm(f); return [m,Object.entries(S.parse(f)).reduce((t,[e,n])=>t+n*Math.round(S.am(e)),0),Math.round(m)]; };
+/* an atomic mass or a molar mass may be the full value, rounded to tenths, or rounded to a whole number */
+S.tenth=(v,w)=>Math.abs(v*10-Math.round(v*10))<1e-6&&Math.abs(v-w)<=.0501;
+S.amIs=(e,m)=>m!=null&&(Math.abs(m-S.am(e))<=.006||S.tenth(m,S.am(e))||m===Math.round(S.am(e)));
+S.mmAlt=f=>{ const m=S.mm(f), sum=r=>Object.entries(S.parse(f)).reduce((t,[e,n])=>t+n*r(S.am(e)),0); return [m,sum(Math.round),Math.round(m),+sum(x=>Math.round(x*10+1e-9)/10).toFixed(1),+m.toFixed(1)]; };
 S.mmIs=(v,f,tol=.011)=>v!=null&&S.mmAlt(f).some((m,i)=>Math.abs(v-m)<=(i?1e-6:tol));
 S.name=f=>({H2O:"water",CO2:"carbon dioxide",NH3:"ammonia",CH4:"methane",O2:"oxygen",H2:"hydrogen",N2:"nitrogen",Cl2:"chlorine",NaCl:"sodium chloride",HCl:"hydrogen chloride",C:"carbon",Fe:"iron",Al:"aluminum",Cu:"copper",Mg:"magnesium",Ne:"neon",He:"helium",Ar:"argon",Ca:"calcium",Na:"sodium",K:"potassium",S:"sulfur",Zn:"zinc",Ag:"silver",Au:"gold",C6H12O6:"glucose",C12H22O11:"sucrose",NaOH:"sodium hydroxide",CaCO3:"calcium carbonate",KClO3:"potassium chlorate",KCl:"potassium chloride",AlCl3:"aluminum chloride",Fe2O3:"iron(III) oxide",MgO:"magnesium oxide",C3H8:"propane",CaO:"calcium oxide",H2SO4:"sulfuric acid",NaHCO3:"sodium hydrogen carbonate",CaCl2:"calcium chloride",SO2:"sulfur dioxide",CO:"carbon monoxide",NO2:"nitrogen dioxide",C2H6:"ethane",Ca:"calcium",Ca_OH_2:"calcium hydroxide"})[f]||"";
 /* the particle word for a substance: atoms (elements that are not diatomic), molecules, or formula units (ionic) */
@@ -7699,9 +7702,9 @@ S.Converter=function(host,o){ let done=0, mode="drag";
     for(const tr of A.$$("tr[data-e]",c)){ const e=tr.dataset.e, n=A.parseTyped(tr.querySelector('[data-k="n"]').value), m=A.parseTyped(tr.querySelector('[data-k="m"]').value), am=S.am(e);
       const MK=(k,ok)=>A.markBox(tr.querySelector(`[data-k="${k}"]`),ok);
       if(!MK("n",!!n&&n.v===p[e])){ g.lose(); H.miss("mm"+sp,`Count the ${e} atoms in ${S.f(sp)}.${/\(/.test(sp)?" A subscript after parentheses multiplies every atom inside them.":""}`,mmHelp(c)); return; }
-      if(!MK("m",!!m&&(Math.abs(m.v-am)<=.006||m.v===Math.round(am)))){ g.lose(); H.miss("mm"+sp,`Look up ${e} on the periodic table: its atomic mass is ${am.toFixed(2)} (or ${Math.round(am)} rounded to a whole number).`,mmHelp(c)); return; }
+      if(!MK("m",!!m&&S.amIs(e,m.v))){ g.lose(); H.miss("mm"+sp,`Look up ${e} on the periodic table: its atomic mass is ${am.toFixed(2)} (or ${Math.round(am)} rounded to a whole number).`,mmHelp(c)); return; }
       const pi=tr.querySelector('input[data-k="p"]'); if(pi){ const r=S.chk(pi.value,n.v*m.v,{tol:.002,minSf:1}); if(!MK("p",r===true)){ g.lose(); H.miss("mm"+sp,typeof r==="string"?`${e} row: ${r}`:`${e} row: multiply ${n.v} × ${m.v}.`,mmHelp(c)); return; } tot+=A.parseTyped(pi.value).v; } else tot+=n.v*m.v; }
-    A.$$("input",c)[0].dispatchEvent(new Event("input")); const sm=A.parseTyped(c.querySelector('[data-k="sum"]').value); if(!A.markBox(c.querySelector('[data-k="sum"]'),!!sm&&(Math.abs(sm.v-tot)<=.02+tot*1e-4||sm.v===Math.round(tot)))){ g.lose(); H.miss("mm"+sp,"Add up the last column to get the molar mass.",mmHelp(c)); return; }
+    A.$$("input",c)[0].dispatchEvent(new Event("input")); const sm=A.parseTyped(c.querySelector('[data-k="sum"]').value); if(!A.markBox(c.querySelector('[data-k="sum"]'),!!sm&&(Math.abs(sm.v-tot)<=.02+tot*1e-4||S.tenth(sm.v,tot)||sm.v===Math.round(tot)))){ g.lose(); H.miss("mm"+sp,"Add up the last column to get the molar mass.",mmHelp(c)); return; }
     P0.mmv[sp]=+sm.v; H.ok("mm"+sp); c.classList.add("ok"); A.$$("input,button",c).forEach(x=>x.disabled=true); c.querySelector(".s6-mmh").innerHTML=`✔ Molar mass of ${S.f(sp)} = ${S.num(sm.v,sm.v>=100?5:4).replace(/,/g,"")} g/mol`;
     chips(); if(P0.need.every(x=>P0.mmv[x]!=null)){ $("s2").classList.remove("locked"); g.msg("✔ Molar mass done. Now set up the conversion factors (Step 2).","good"); buildSetup(); } else g.msg(`✔ ${S.f(sp)} done. Now the next molar mass.`,"good"); }
   /* step 2: the setup, either drag-and-drop cards or typed boxes */
@@ -31929,11 +31932,11 @@ TB.game=function(host,def){ let P=null, miss={}, helped=false, upd=null, solved=
   TB._last={check,showMe}; next(); return g; };
 
 /* ---------- shared checks ---------- */
-const amOK=(e,m)=>m!=null&&(Math.abs(m-S.am(e))<=.006||m===Math.round(S.am(e)));
+const amOK=S.amIs;
 const chk=(raw,want,o)=>S.chk? S.chk(raw,want,o) : (A.CALC? A.CALC.check(raw,want,o) : false);
 TB.amOK=amOK;
 const nm=e=>{ const x=A.bySym&&A.bySym[e.toLowerCase()]; return x? x.name.toLowerCase() : e; };
-const sumOK=(raw,tot)=>{ const p=A.parseTyped(raw); if(p&&p.v===Math.round(tot)) return true; return chk(raw,tot,{tol:.002,minSf:1}); };
+const sumOK=(raw,tot)=>{ const p=A.parseTyped(raw); if(p&&(p.v===Math.round(tot)||S.tenth(p.v,tot))) return true; return chk(raw,tot,{tol:.002,minSf:1}); };
 const f2=x=>String(+(+x).toFixed(2));
 /* the element rows every table game shares: count × atomic mass = mass. pre = key prefix, f = formula */
 TB.elementRows=(f,{pre="",stepTxt=""}={})=>{ const p=S.parse(f); return S.order(f).flatMap(e=>[
@@ -31951,7 +31954,7 @@ const ECOL=e=>(B&&B.ATC&&B.ATC[e])||(A.U5&&A.U5.col?A.U5.col(e):"#9aa7ad");
 { const U=A.U1, T=S.T;
 TB.molarMassDef=(o={})=>{ let shown=0, raf=0;
   return { hostKey:"_mm", hook:gp=>({f:()=>gp().f}), newLabel:"New compound",
-    how:"Fill in the numbered boxes in order. For each element: count its atoms in the formula, look up its atomic mass on the periodic table (the full value or rounded to a whole number), and multiply. Each correct row drops that element onto the balance. Then add the masses to get the molar mass. Press Enter or Check to check your work.",
+    how:"Fill in the numbered boxes in order. For each element: count its atoms in the formula, look up its atomic mass on the periodic table (the full value, or rounded to tenths or a whole number), and multiply. Each correct row drops that element onto the balance. Then add the masses to get the molar mass. Press Enter or Check to check your work.",
     make:(op,old)=>{ let f; do{ f=pick(o.list||S.MOLMASS); } while(old&&f===old.f); shown=0; return {f}; },
     html:(P,bx)=>`<div class="qp"><small>Find the molar mass of</small><div class="qp-t">${S.f(P.f)}${S.name(P.f)?` <span class="muted" style="font-size:15px">(${S.name(P.f)})</span>`:""}</div></div><div class="s6-mmg"><div data-r="t">${tableHTML(P.f,bx,{totLabel:`<b>Molar mass of ${S.f(P.f)}</b> (add the last column), g/mol`})}</div><div class="s6-mmbal" data-r="bal"></div></div><div data-r="party"></div>`,
     boxes:P=>TB.elementRows(P.f).concat([{k:"sum",ok:(V,raw)=>{ const r=sumOK(raw,TB.rowTotal(P.f,V)); return typeof r==="string"? `Molar mass: ${r}` : r; },bad:()=>"Add up the last column.",setup:V=>`${S.order(P.f).map(e=>V.raw("t"+e)).join(" + ")} = ?`,fill:V=>f2(TB.rowTotal(P.f,V))}]),
@@ -31971,7 +31974,7 @@ S.MolarMassGame=function(host,o={}){ return TB.game(host,TB.molarMassDef(o)); };
 /* ---------- percent composition (replaces S.PercentGame): part ÷ whole × 100, with the live pie ---------- */
 {
 TB.percentDef=(o={})=>({ hostKey:"_pc", hook:gp=>({f:()=>gp().f,e:()=>gp().e}), newLabel:"New compound",
-  how:"Find the percent by mass of one element. Step 1: find the mass of every element in one mole (atoms × atomic mass); the highlighted row is the part. Step 2: add them for the whole (the molar mass). Step 3: divide the part by the whole and multiply by 100. Rounded whole-number atomic masses are accepted too. Press Enter or Check to check your work.",
+  how:"Find the percent by mass of one element. Step 1: find the mass of every element in one mole (atoms × atomic mass); the highlighted row is the part. Step 2: add them for the whole (the molar mass). Step 3: divide the part by the whole and multiply by 100. Atomic masses rounded to tenths or whole numbers are accepted too. Press Enter or Check to check your work.",
   make:(op,old)=>{ let f; do{ f=pick(o.list||S.PCTLIST); } while(old&&f===old.f); return {f,e:pick(S.order(f))}; },
   html:(P,bx)=>`<div class="qp"><small>Percent composition</small><div class="qp-t">${A.CTX&&A.CTX.pct?A.CTX.pct(P.f):""}What is the percent by mass of <b>${P.e}</b> in ${S.f(P.f)}?</div></div><div style="margin-top:10px">${tableHTML(P.f,bx,{massHead:"Mass in 1 mole (g)",amHead:"Atomic mass",part:P.e,totLabel:`<b>Whole:</b> molar mass of ${S.f(P.f)} (add the last column)`})}
     <div class="s6-frac"><span>% ${P.e} =</span><span class="s6-fr"><span>${bx("part",80)} <small>part (${P.e})</small></span><span>${bx("whole2",80)} <small>whole</small></span></span><span>× 100 =</span>${bx("pct",90)}<b>%</b></div></div><div class="center" data-r="bar"></div>`,
