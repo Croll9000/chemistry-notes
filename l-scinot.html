@@ -7,7 +7,7 @@
 <title>Scientific Notation</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=933f1d8f91">
+<link rel="stylesheet" href="site.css?v=105e5d9b8f">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -18,9 +18,9 @@
 .anat .pc sup{font-size:26px}
 .anat .pc span{font-family:Inter,Arial;font-size:13px;font-weight:700;border-top:3px solid;padding-top:3px;white-space:nowrap}
 .hop{width:100%;max-width:560px;height:auto;display:block;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:10px}
-.dh-num{font-size:44px;color:var(--ink);text-align:center;letter-spacing:.02em;min-height:64px}
+.dh-num{white-space:nowrap;min-width:0;font-size:44px;color:var(--ink);text-align:center;letter-spacing:.02em;min-height:64px}
 .dh-num .dpt{color:#E00000;font-weight:800}
-.dh-num sup{font-size:26px}
+.dh-num sup{font-size:.6em}
 .calc-tip{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
 @media (max-width:700px){.calc-tip{grid-template-columns:1fr;justify-items:center}}
 .keys{display:flex;gap:6px;flex-wrap:wrap;font-family:Inter,Arial;font-weight:800}
@@ -157,7 +157,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=a955e45f3c"></script>
+<script src="site.js?v=3253b00229"></script>
 <script>(function(){
 
 const A=AS, L=A.U0, T=L.T;
@@ -188,7 +188,7 @@ A.$("#anat").innerHTML=`<svg width="420" height="130" viewBox="0 0 420 130" role
  ${T(120,70,"6.02",{fs:52,fw:500,c:"#2E75D6"})}${T(206,70,"×",{fs:44,fw:500})}${T(262,70,"10",{fs:52,fw:500,c:"#00B050"})}${T(314,40,"23",{fs:30,fw:500,c:"#E00000",a:"start"})}
  <line x1="64" y1="84" x2="176" y2="84" stroke="#2E75D6" stroke-width="3"/><line x1="232" y1="84" x2="292" y2="84" stroke="#00B050" stroke-width="3"/><line x1="312" y1="48" x2="350" y2="48" stroke="#E00000" stroke-width="3"/><path d="M331 50V100" stroke="#E00000" stroke-width="1.5" stroke-dasharray="3 3"/>
  ${T(120,106,"coefficient (1 to 9.99…)",{fs:13,c:"#2E75D6"})}${T(262,106,"base",{fs:13,c:"#00B050"})}${T(352,118,"exponent",{fs:13,c:"#E00000"})}</svg>`;
-A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;align-items:center;color:#1b2328"><div style="font-size:24px">602,000,000,000,000,000,000,000</div><div style="font-size:30px;color:#2E75D6">= 6.02 × 10<sup style="color:#E00000">23</sup></div><div style="font-size:24px;margin-top:6px">0.0000000001 m</div><div style="font-size:30px;color:#2E75D6">= 1 × 10<sup style="color:#E00000">−10</sup> m</div></div>`;
+A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;align-items:center;color:#1b2328"><div class="sn-big" style="font-size:24px">602,000,000,000,000,000,000,000</div><div style="font-size:30px;color:#2E75D6">= 6.02 × 10<sup style="color:#E00000">23</sup></div><div style="font-size:24px;margin-top:6px">0.0000000001 m</div><div style="font-size:30px;color:#2E75D6">= 1 × 10<sup style="color:#E00000">−10</sup> m</div></div>`;
 
 /* ---------- Decimal Hopper ---------- */
 (function(){
@@ -199,11 +199,15 @@ A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:1
     let left=d.slice(0,pp).replace(/^0+(?=\d)/,""), right=d.slice(pp).replace(/0+$/,"");
     if(left==="") left="0"; return {left,right,val:parseFloat(left+"."+(right||"0"))}; }
   function msg(h,c=""){ const m=A.$("#dh-msg"); m.className="status "+c; m.innerHTML=h; }
-  function draw(){ const v=view(); A.$("#dh-orig").innerHTML=`<span class="muted" style="font-size:16px;font-family:Inter">Starting number:</span> ${withCommas(orig)}`;
+  /* the number stays on one line: it gets smaller until it fits */
+  function fit(){ ["#dh-orig","#dh-num"].forEach(q=>{ const e=A.$(q); e.style.fontSize=e.style.letterSpacing=""; const w=Math.min(e.clientWidth,e.parentElement.clientWidth-32)-8, r=document.createRange(); r.selectNodeContents(e);
+    for(let i=0;i<4;i++){ const t=r.getBoundingClientRect().width; if(!w||t<=w) break; e.style.letterSpacing="0"; const fs=parseFloat(getComputedStyle(e).fontSize); e.style.fontSize=Math.max(13,Math.floor(fs*w/t))+"px"; } }); }
+  window.addEventListener("resize",fit); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fit);
+  function draw(){ const v=view(); A.$("#dh-orig").innerHTML=`<span class="muted" style="font-size:16px;font-family:Inter;display:block">Starting number:</span> ${withCommas(orig)}`;
     A.$("#dh-num").innerHTML=`${withCommas(v.left)}<span class="dpt">.</span>${v.right}${k!==0||true?` × 10<sup style="color:#E00000">${k<0?"−"+(-k):k}</sup>`:""}`;
     const ok=v.val>=1&&v.val<10;
     if(ok) msg(`✔ That’s scientific notation: one nonzero digit in front of the decimal point. ${withCommas(orig)} = ${v.left}${v.right?"."+v.right:""} × 10<sup>${k<0?"−"+(-k):k}</sup>. ${k>0?"The decimal moved left, so the exponent is positive (a large number).":k<0?"The decimal moved right, so the exponent is negative (a small number).":"No hops needed: the exponent is 0."}`,"good");
-    else msg(v.val>=10? "There is more than one digit in front of the decimal point. Hop left." : "The number in front is less than 1. Hop right.",""); }
+    else msg(v.val>=10? "There is more than one digit in front of the decimal point. Hop left." : "The number in front is less than 1. Hop right.",""); fit(); }
   A.$("#dh-l").addEventListener("click",()=>{ p--; k++; draw(); });
   A.$("#dh-r").addEventListener("click",()=>{ p++; k--; draw(); });
   A.$("#dh-new").addEventListener("click",()=>{ const big=Math.random()<.5; const d=String(A.rand(11,999)).replace(/0+$/,""); const e= big? A.rand(3,9) : -A.rand(2,7); setFrom(std(d,e)); });
