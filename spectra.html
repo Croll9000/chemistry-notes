@@ -14,7 +14,7 @@
 <main class="wrap">
   <section class="hero">
     <div class="hero-t"><span class="eyebrow">Atomic Structure · 14</span><h1>Emission Spectra</h1><p>Every element gives off its own set of colors when its electrons fall back to the ground state. Scientists use these “fingerprints” to identify elements, even in stars.</p><div class="pe-chips"><span>HS-PS1-1</span><span>HS-PS4-4</span><span>PS4.B</span></div></div>
-    <div class="hero-art" id="hero" style="flex-direction:column;gap:6px;align-items:stretch"></div>
+    <div class="hero-art" id="hero" style="flex-flow:column nowrap;gap:6px;align-items:stretch"></div>
   </section>
 
   <div class="part" id="p1" data-short="Each element’s light"><div class="pn"><small>Part</small><span>1</span></div><h2>Every Element’s Own Light</h2></div>
@@ -100,8 +100,8 @@
 
 const A=AS;
 const S=A.SPECTRA;
-const row=(label,lines,o={})=>`<div style="display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px;align-items:center"><b style="color:var(--ink);font-size:14px;text-align:right">${label}</b><div>${A.spectrumSVG(lines,Object.assign({h:34,w:innerWidth<600?330:600,fs:innerWidth<600?17:16,step:innerWidth<600?100:50},o))}</div></div>`;
-A.$("#hero").innerHTML=["H","He","Na"].map(k=>row(S[k].name,S[k].lines,{scale:false,h:30})).join("")+row("",[],{h:0});
+const row=(label,lines,o={})=>`<div style="display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px;align-items:center;flex:none"><b style="color:var(--ink);font-size:14px;text-align:right">${label}</b><div>${A.spectrumSVG(lines,Object.assign({h:34,w:innerWidth<600?330:600,fs:innerWidth<600?17:16,step:innerWidth<600?100:50},o))}</div></div>`;
+A.$("#hero").innerHTML=["H","He","Na"].map(k=>row(S[k].name,S[k].lines,{scale:false,h:30})).join("")+row("",[],{h:1});
 A.$("#four").innerHTML=`<div class="muted" style="text-align:center">wavelength →</div>`+["H","He","Ne","Na"].map((k,i,arr)=>row(S[k].name,S[k].lines,{scale:i===arr.length-1})).join("");
 const MA=[[420,1],[505,1],[610,1]], MB=[[455,1],[540,1],[650,1],[690,1]], MC=[[470,1],[575,1],[640,1]];
 A.$("#mix-fig").innerHTML=row("Element A",MA,{scale:false})+row("Element B",MB,{scale:false})+row("Element C",MC,{scale:false})+row("Mixture",[...MA,...MC,[455,1],[540,1]],{scale:true});
