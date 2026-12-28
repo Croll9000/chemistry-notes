@@ -3570,7 +3570,7 @@ P.CardSort=function(host){
 /* ---------- tap-to-sort: show an item, click the category it belongs to ---------- */
 P.TapSort=function(host,o){
   const g=A.Game(host,{how:(o.how?o.how+" ":"")+"Drag the card onto your choice, or click the choice."});
-  const nav=g.button("Skip",()=>next(),"ghost");
+  const nav=g.button("Next card",()=>next(),"ghost");
   let picOn=!!o.picOn;
   if(o.picToggle){ const lab=A.h("label",{class:"chk"}); lab.innerHTML=`<input type="checkbox"${picOn?" checked":""}> ${o.picToggle}`; lab.querySelector("input").addEventListener("change",ev=>{ picOn=ev.target.checked; paintPic(); }); g.opts.appendChild(lab); }
   g.stage.innerHTML=`<div class="qp ts-qp"><div class="ts-t"><small>${(o.prompt||"Which one?").trim()}</small><div class="qp-t" data-r="q"></div></div><div data-r="pic" class="ts-pic"></div></div><div class="qc"><div class="qc-o" data-r="o"></div></div><div class="ts-rv" data-r="rv" hidden></div>`;
@@ -3587,9 +3587,9 @@ P.TapSort=function(host,o){
     const O=$("o"); O.innerHTML=""; delete O.dataset.done;
     o.choices.forEach(([k,lbl])=>{ const b=A.h("button",{type:"button"},lbl); b.addEventListener("click",()=>{ if(O.dataset.done) return;
       if(k===cur[1]){ b.classList.add("right"); O.dataset.done=1; g.win(); g.msg("✔ "+(cur[2]||""),"good");
-        /* optional reveal panel (e.g. before/after diagrams): stays up until the student presses Next */
+        /* the reason stays on the screen until the student presses Next; an optional panel (such as before and after diagrams) has its own Next */
         if(o.reveal){ nav.style.display="none"; const rv=$("rv"); rv.innerHTML=o.reveal(cur); const nb=A.h("button",{class:"btn sm",type:"button"},"Next"); nb.addEventListener("click",next); rv.appendChild(A.h("div",{class:"ts-next"})).appendChild(nb); rv.hidden=false; }
-        else g.later(next,1900); }
+        }
       else { b.classList.add("wrong"); g.lose(); g.msg((cur[3]&&/\s/.test(cur[3])?cur[3]:"")||(o.hint&&typeof o.hint==="object"?o.hint[k]:o.hint)||`“${lbl}” doesn’t fit here. Read the clue again.`,"bad"); } }); O.appendChild(b); }); }
   next();
 };
@@ -3806,7 +3806,7 @@ B.BondMaker=function(host){
 B.BONDS=[{f:"H2",a:1,b:1,n:1,E:436,lab:"H–H"},{f:"Cl2",a:17,b:17,n:1,E:243,lab:"Cl–Cl"},{f:"HCl",a:1,b:17,n:1,E:432,lab:"H–Cl"},{f:"O2",a:8,b:8,n:2,E:498,lab:"O=O"},{f:"N2",a:7,b:7,n:3,E:945,lab:"N≡N"}];
 B.BondBreaker=function(host){
   const g=A.Game(host,{how:"Choose a molecule. Drag the right-hand atom away to break the bond: watch how much energy has to be absorbed. Then let go of it near the other atom and the bond forms again, releasing energy.",score:false});
-  let cur=B.BONDS[0], x=0, broken=false, drag=false, absorbed=0, flash=0;
+  let cur=B.BONDS[0], x=0, broken=false, drag=false, absorbed=0, flash=0, run=0;
   g.seg("Molecule",B.BONDS.map((m,i)=>[i,sub(m.f)]),0,v=>{ cur=B.BONDS[v]; reset(); });
   g.button("Start over",()=>reset(),"ghost");
   g.stage.innerHTML=`<div class="bb-grid"><svg class="sim" viewBox="0 0 560 230" data-r="svg" role="img" aria-label="Two bonded atoms; drag the right atom to pull them apart"></svg><div class="bb-meter"><small>Energy</small><div class="bb-bar"><i data-r="fill"></i><span data-r="lab"></span></div><div class="bb-read" data-r="read"></div></div></div>`;
@@ -3818,7 +3818,7 @@ B.BondBreaker=function(host){
     const pct=Math.min(1,absorbed/cur.E); $("fill").style.height=(pct*100)+"%"; $("fill").style.background= broken?"#c40000":"#F28C28";
     $("lab").textContent=`${Math.round(absorbed)} kJ/mol`;
     $("read").innerHTML= broken? `<b style="color:#c40000">${cur.E} kJ/mol absorbed</b><br>Breaking the ${cur.lab} bond absorbed energy (endothermic).` : absorbed>0? `Energy absorbed so far: <b>${Math.round(absorbed)}</b> of ${cur.E} kJ/mol` : `Bond energy of ${cur.lab}: <b>${cur.E} kJ/mol</b>`; }
-  function reset(){ x=0; broken=false; absorbed=0; flash=0; g.msg(""); draw(); }
+  function reset(){ run++; drag=false; x=0; broken=false; absorbed=0; flash=0; g.msg(""); draw(); }
   const toX=ev=>{ const r=svg.getBoundingClientRect(); return (ev.clientX-r.left)*560/r.width; };
   let startX=0, startOff=0;
   svg.addEventListener("pointerdown",ev=>{ if(!ev.target.closest('[data-drag]')) return; drag=true; startX=toX(ev); startOff=x; svg.setPointerCapture(ev.pointerId); });
@@ -3827,7 +3827,7 @@ B.BondBreaker=function(host){
     draw(); });
   const up=()=>{ if(!drag) return; drag=false;
     if(broken&&x<60){ broken=false; x=0; absorbed=0; flash=1; g.msg(`✔ The atoms bonded again and released ${cur.E} kJ/mol (exothermic): the same amount of energy that was absorbed to break the bond.`,"good");
-      const t0=performance.now(); const anim=()=>{ flash=Math.max(0,1-(performance.now()-t0)/900); draw(); if(flash>0) requestAnimationFrame(anim); }; requestAnimationFrame(anim); }
+      const t0=performance.now(); const me=++run; const anim=()=>{ if(me!==run) return; flash=Math.max(0,1-(performance.now()-t0)/900); draw(); if(flash>0) requestAnimationFrame(anim); }; requestAnimationFrame(anim); }
     else if(!broken){ x=0; absorbed=0; g.msg("Not enough energy was added: the bond pulled the atoms back together. Drag farther to break it.",""); draw(); }
     else { g.msg(`The atoms are separate. Drag the atom back next to the other one to form the bond again.`,""); draw(); } };
   svg.addEventListener("pointerup",up); svg.addEventListener("pointercancel",up);
@@ -3927,10 +3927,10 @@ B.dragTiles=function(root,onDrop){ let armed=null;
   const zoneAt=(x,y)=>{ const el=document.elementFromPoint(x,y); return el&&el.closest("[data-zone]"); };
   A.$$(".u4tile",root).forEach(tl=>{ tl.addEventListener("pointerdown",ev=>{ if(tl.classList.contains("used")) return; ev.preventDefault(); const sx=ev.clientX, sy=ev.clientY; let ghost=null, moved=false;
       const mv=e=>{ if(!moved&&Math.hypot(e.clientX-sx,e.clientY-sy)>6){ moved=true; ghost=tl.cloneNode(true); ghost.classList.add("dd-ghost"); document.body.appendChild(ghost); } if(ghost){ ghost.style.left=e.clientX+"px"; ghost.style.top=e.clientY+"px"; } };
-      const up=e=>{ document.removeEventListener("pointermove",mv); document.removeEventListener("pointerup",up); ghost&&ghost.remove();
+      const up=e=>{ document.removeEventListener("pointermove",mv); document.removeEventListener("pointerup",up); document.removeEventListener("pointercancel",up); ghost&&ghost.remove(); if(e.type==="pointercancel") return;
         if(!moved){ A.$$(".u4tile.armed",root).forEach(x=>x.classList.remove("armed")); armed= armed===tl? null : tl; armed&&tl.classList.add("armed"); return; }
         const z=zoneAt(e.clientX,e.clientY); if(z&&!z.dataset.filled) onDrop(+tl.dataset.z,z,tl); };
-      document.addEventListener("pointermove",mv); document.addEventListener("pointerup",up); }); });
+      document.addEventListener("pointermove",mv); document.addEventListener("pointerup",up); document.addEventListener("pointercancel",up); }); });
   A.$$("[data-zone]",root).forEach(z=>z.addEventListener("click",()=>{ if(armed&&!z.dataset.filled){ const tl=armed; armed=null; tl.classList.remove("armed"); onDrop(+tl.dataset.z,z,tl); } })); };
 
 B.IonicDrawer=function(host,o={}){
@@ -4043,8 +4043,8 @@ B.latticeSVG=(o={})=>{ const n=o.n||3, d=o.d||56, k2=.5, W=(n-1)*d*(1+k2)+60, H=
 B.LatticePush=function(host){
   const g=A.Game(host,{how:"Drag the green arrow (or press Push) to slide the top layers of the crystal to the right. Watch what happens when like-charged ions line up.",score:false});
   let shift=0, broken=false, drag=false, gap=0, anim=null;
-  g.button("Push",()=>{ if(broken) return; const t0=performance.now(); cancelAnimationFrame(anim); const run=()=>{ shift=Math.min(D,(performance.now()-t0)/900*D); draw(); if(shift<D) anim=requestAnimationFrame(run); else crack(); }; anim=requestAnimationFrame(run); });
-  g.button("Start over",()=>{ cancelAnimationFrame(anim); shift=0; broken=false; gap=0; g.msg(""); draw(); },"ghost");
+  g.button("Push",()=>{ if(broken) return; drag=false; const t0=performance.now(); cancelAnimationFrame(anim); const run=()=>{ shift=Math.min(D,(performance.now()-t0)/900*D); draw(); if(shift<D) anim=requestAnimationFrame(run); else crack(); }; anim=requestAnimationFrame(run); });
+  g.button("Start over",()=>{ cancelAnimationFrame(anim); drag=false; shift=0; broken=false; gap=0; g.msg(""); draw(); },"ghost");
   const D=50, cols=7, rows=5, X0=70, Y0=62;
   g.stage.innerHTML=`<div class="mac-grid"><svg class="sim" data-r="mac" viewBox="0 0 240 330" role="img" aria-label="Macroscopic view: a hammer strikes a salt crystal, which cracks apart"></svg><svg class="sim" data-r="mic" viewBox="0 0 560 330" role="img" aria-label="A sodium chloride crystal; the top two layers can be pushed sideways"></svg></div>`;
   const svg=g.stage.querySelector('[data-r="mic"]'), mac=g.stage.querySelector('[data-r="mac"]');
@@ -4059,7 +4059,7 @@ B.LatticePush=function(host){
     svg.innerHTML=s; }
   function crack(){ broken=true; g.msg("✔ When the layers slide one ion over, positive ions sit next to positive ions and negative next to negative. Like charges repel, so the crystal shatters. As a result, ionic compounds are brittle.","good"); const t0=performance.now(); const run=()=>{ gap=Math.min(28,(performance.now()-t0)/600*28); draw(); if(gap<28) anim=requestAnimationFrame(run); }; anim=requestAnimationFrame(run); }
   const toX=ev=>{ const r=svg.getBoundingClientRect(); return (ev.clientX-r.left)*560/r.width; }; let sx=0, s0=0;
-  svg.addEventListener("pointerdown",ev=>{ if(broken) return; drag=true; sx=toX(ev); s0=shift; svg.setPointerCapture(ev.pointerId); });
+  svg.addEventListener("pointerdown",ev=>{ if(broken) return; cancelAnimationFrame(anim); drag=true; sx=toX(ev); s0=shift; svg.setPointerCapture(ev.pointerId); });
   svg.addEventListener("pointermove",ev=>{ if(!drag) return; shift=Math.max(0,Math.min(D,s0+toX(ev)-sx)); draw(); if(shift>=D){ drag=false; crack(); } });
   const up=()=>{ if(!drag) return; drag=false; if(shift<D){ g.msg("The layers spring back: as long as each ion is next to oppositely charged ions, the attractions hold the crystal together. Push farther.",""); const t0=performance.now(), from=shift; const run=()=>{ shift=from*(1-Math.min(1,(performance.now()-t0)/300)); draw(); if(shift>0) anim=requestAnimationFrame(run); }; anim=requestAnimationFrame(run); } };
   svg.addEventListener("pointerup",up); svg.addEventListener("pointercancel",up);
@@ -4088,7 +4088,9 @@ B.multi=Z=>A.commonCharges(Z).filter(c=>c>0).length>1;
 /* metals whose names get a Roman numeral: the ones with more than one common charge, and nickel. Its common ion is Ni²⁺, and textbooks write nickel(II) */
 B.roman=Z=>B.multi(Z)||Z===28;
 B.nameOf=(Zm,qm,Zn)=>`${A.EL[Zm].name.toLowerCase()}${B.roman(Zm)?`(${B.ROMAN[qm]})`:""} ${B.ideName(Zn)}`;
-B.normName=s=>s.toLowerCase().replace(/\s+/g," ").replace(/\s*\(\s*/g,"(").replace(/\s*\)\s*/g,") ").trim();
+/* two ions have a second correct name or formula: bicarbonate, and acetate as C2H3O2 */
+B.sameF=(v,f)=>{ const k=s=>s.replace(/C2H3O2|CH3CO2/g,"CH3COO"); return k(v)===k(f); };
+B.normName=s=>s.toLowerCase().replace(/\bbicarbonate\b/g,"hydrogen carbonate").replace(/\bbisulfate\b/g,"hydrogen sulfate").replace(/\s+/g," ").replace(/\s*\(\s*/g,"(").replace(/\s*\)\s*/g,") ").trim();
 B.normF=s=>s.replace(/\s/g,"").replace(/[₀-₉]/g,c=>"0123456789"["₀₁₂₃₄₅₆₇₈₉".indexOf(c)]);
 /* Type I: metals with one charge; Type II: real compounds of metals with more than one charge (charges from the anion) */
 B.TYPE1=(()=>{ const M=[3,11,19,37,12,20,38,56,13,30,47], N=[9,17,35,53,8,16,7,15], L=[];
@@ -4125,9 +4127,9 @@ B.IonSnap=function(host){
     let nM=1, nN=1;
     const steps=[
      {title:"Write the symbol and charge for each ion",body:(el)=>{ el.innerHTML=`<p class="muted" style="margin:0 0 6px">The positive (metal) ion is written first and the negative (nonmetal) ion second. Use the charges on the periodic table.</p><div class="id-eq">${B.chgCard(em.sym,"m")}<span style="width:24px"></span>${B.chgCard(en.sym,"n")}</div>`; },
-      check:(el)=>{ const m=+el.querySelector('[data-k="m"]').value, n=+el.querySelector('[data-k="n"]').value;
-        if(m!==qm) return `${em.name} is in group ${em.group}. Its ion has a charge of ${B.chg(qm)}${m<0?" (metals lose electrons, so their ions are positive)":""}.`;
-        if(n!==qn) return `${en.name} is in group ${en.group}. It gains ${-qn} electron${qn<-1?"s":""}, so its ion has a charge of ${B.chg(qn)}.`;
+      check:(el,_,t)=>{ const m=+el.querySelector('[data-k="m"]').value, n=+el.querySelector('[data-k="n"]').value;
+        if(m!==qm) return B.chargeHint(Zm,qm,m,t);
+        if(n!==qn) return B.chargeHint(Zn,qn,n,t);
         return true; }, good:`The ions are ${B.ionLab(Zm,qm)} and ${B.ionLab(Zn,qn)}.`},
      {title:"Snap the ion pieces together until the compound is neutral",body:(el)=>{ el._pz=B.PuzzleBoard(el,{lab:B.lab(Zm,qm),q:qm},{lab:B.lab(Zn,qn),q:qn}); },
       check:(el)=>{ [nM,nN]=el._pz.get(); if(!nM||!nN) return "Drag at least one of each ion onto the board."; const t=nM*qm, b=nN*(-qn); if(t!==b) return `Not balanced yet: ${nM} × (${B.chg(qm)}) = ${t}+ on top and ${nN} × (${B.chg(qn)}) = ${b}− on the bottom. ${t<b?"Add another "+em.sym+" piece.":"Add another "+en.sym+" piece."}`;
@@ -4179,17 +4181,17 @@ B.PolySnap=function(host){
      mode==="n2f"?
      {title:"Write the formula",body:(el)=>{ el.innerHTML=`<p class="muted" style="margin:0 0 6px">Positive ion first. If you need more than one of a polyatomic ion, put its formula in parentheses and write the subscript outside.</p><div class="id-eq"><input class="inp id-bx" data-k="f" style="width:150px" autocomplete="off" aria-label="Formula"><span class="id-fp"></span></div>`;
         const f=el.querySelector('[data-k="f"]'), fp=el.querySelector(".id-fp"); f.addEventListener("input",()=>{ fp.innerHTML=f.value?"→ "+sub(B.normF(f.value)):""; }); },
-      check:(el)=>{ const v=B.normF(el.querySelector('[data-k="f"]').value); if(v===C.f) return true;
+      check:(el,_,t)=>{ const v=B.normF(el.querySelector('[data-k="f"]').value); if(B.sameF(v,C.f)) return true;
         const flat=C.f.replace(/[()]/g,""); if(v.replace(/[()]/g,"")===flat||v===flat) return "Use parentheses around a polyatomic ion when there is more than one of it, and write the subscript outside the parentheses.";
         if(/\(/.test(v)&&!/\(/.test(C.f)) return "Parentheses are only needed when there is more than one of a polyatomic ion.";
         if(v.toLowerCase()===C.f.toLowerCase()) return "Check your capital letters.";
-        return `Write ${C.nC} ${c.f} and ${C.nA} ${a.f}, keeping each polyatomic ion’s own subscripts unchanged.`; },
+        return `Write ${C.nC} ${sub(c.f)} and ${C.nA} ${sub(a.f)}, keeping each polyatomic ion’s own subscripts unchanged.`; },
       good:`The formula is ${sub(C.f)}.`}
      :
      {title:"Name the compound",body:(el)=>{ el.innerHTML=`<p class="muted" style="margin:0 0 6px">Name the positive ion, then the negative ion. Polyatomic ions keep their own names (no “-ide” change).</p><div class="id-eq"><input class="inp id-bx" data-k="n" style="width:260px" autocomplete="off" aria-label="Name"></div>`; },
-      check:(el)=>{ const v=B.normName(el.querySelector('[data-k="n"]').value); if(v===B.normName(C.name)) return true;
+      check:(el,_,t)=>{ const v=B.normName(el.querySelector('[data-k="n"]').value); if(v===B.normName(C.name)) return true;
         if(c.Z&&B.multi(c.Z)&&!/\(/.test(v)) return `${A.EL[c.Z].name} has more than one possible charge, so include its charge as a Roman numeral.`;
-        return `Use the names on the ion cards: ${C.name}.`; },
+        return B.hint(t,"Use the names on the ion cards: the positive ion first, then the negative ion. Do not add prefixes or change the ending of a polyatomic ion.",`Use the names on the ion cards: ${C.name}.`); },
       good:`${sub(C.f)} is ${C.name}.`}];
     B.Stepper(holder.querySelector(".id-steps"),steps,{onFinish:()=>{ if(g.win()) done++; g.paint(); g.msg(`✔ ${sub(C.f)}: ${C.name}. Click <b>Next</b> for another one.`,"good"); },onMiss:()=>g.lose()}); }
   next();
@@ -4219,7 +4221,7 @@ B.SpotPoly=function(host){
           if(n===q){ b.classList.add("right"); win(`✔ ${sub(cur[0])} contains the ${n} ion, ${B.polyF(n)}.`); }
           else { b.classList.add("wrong"); miss(B.POLY[n]? `${n[0].toUpperCase()+n.slice(1)} is ${B.polyF(n)}. Compare its formula to the part of ${sub(cur[0])} after the metal.`:`“${n}” is not a polyatomic ion on the list.`); } }); O.appendChild(b); });
       else { T.hidden=false; T.innerHTML=`<div class="id-eq"><input class="inp" data-r="in" style="width:240px" autocomplete="off" placeholder="name of the ion" aria-label="Name of the polyatomic ion"><button class="btn sm" type="button" data-r="go">Check</button></div>`;
-        const go=()=>{ if(O.dataset.done) return; const v=$("in").value.trim().toLowerCase().replace(/\s+ion$/,""); if(v===q) win(`✔ ${sub(cur[0])} contains the ${q} ion, ${B.polyF(q)}.`); else miss(B.POLY[v]?`${v} is ${B.polyF(v)}, which is not the ion in ${sub(cur[0])}.`:`Find the part of ${sub(cur[0])} that is not the metal, then look it up in the list. Check the spelling.`); };
+        const go=()=>{ if(O.dataset.done) return; const v=B.normName($("in").value).replace(/\s+ion$/,""); if(v===q) win(`✔ ${sub(cur[0])} contains the ${q} ion, ${B.polyF(q)}.`); else miss(B.POLY[v]?`${v} is ${B.polyF(v)}, which is not the ion in ${sub(cur[0])}.`:`Find the part of ${sub(cur[0])} that is not the metal, then look it up in the list. Check the spelling.`); };
         $("go").addEventListener("click",go); $("in").addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); } }
     else { $("ask").textContent="Write the formula and charge of this polyatomic ion"; $("q").innerHTML=`<span class="sp-name">${q}</span>`;
       if(!hard) A.shuffle([q,...sibs(q)]).forEach(n=>{ const b=A.h("button",{type:"button",class:"sp-fb"},ionHTML(n)); b.addEventListener("click",()=>{ if(O.dataset.done) return;
@@ -4229,7 +4231,7 @@ B.SpotPoly=function(host){
         T.querySelector(".ic-sym").innerHTML=`<span data-r="pv">?</span><sup class="ic-q">?</sup>`;
         $("in").addEventListener("input",()=>{ B.autoSub&&B.autoSub($("in")); $("pv").innerHTML=$("in").value?sub(B.normF($("in").value)):"?"; });
         const go=()=>{ if(O.dataset.done) return; const f=B.normF($("in").value), c=+T.querySelector('[data-k="pc"]').value, [wf,wq]=B.POLY[q];
-          if(f!==wf) return miss(`Check the formula of ${q} in the list. Capital letters and subscripts matter.`); if(c!==wq) return miss(`Right formula. Now check the charge of ${q}.`); win(`✔ ${q[0].toUpperCase()+q.slice(1)} is ${B.polyF(q)}.`); };
+          if(!B.sameF(f,wf)) return miss(`Check the formula of ${q} in the list. Capital letters and subscripts matter.`); if(c!==wq) return miss(`Right formula. Now check the charge of ${q}.`); win(`✔ ${q[0].toUpperCase()+q.slice(1)} is ${B.polyF(q)}.`); };
         $("go").addEventListener("click",go); } } }
   next();
 };
@@ -4252,10 +4254,10 @@ B.BondLE=function(host){
     let s=`<rect width="560" height="250" fill="#fff"/>`;
     for(let j=0;j<n;j++){ const t=(j-(n-1)/2)*14; s+=`<line x1="${x1+28}" y1="${y+t}" x2="${x2-28}" y2="${y+t}" stroke="#1b2328" stroke-width="5"/>`; }
     [x1,x2].forEach(x=>{ s+=`<circle cx="${x}" cy="${y}" r="26" fill="${A.ELCOL[sy]||"#e9eef1"}" stroke="#1b2328" stroke-width="2.5"/><text x="${x}" y="${y+8}" text-anchor="middle" font-family="Inter,Arial" font-size="22" font-weight="800">${sy}</text>`; });
-    s+=`<path d="M${x1} 160V176M${x2} 160V176M${x1} 168H${x2}" stroke="#2E75D6" stroke-width="2.5"/><text x="${cx}" y="196" text-anchor="middle" font-family="Inter,Arial" font-size="10.6" font-weight="800" fill="#005ea3">bond length: ${L} pm</text>`;
+    s+=`<path d="M${x1} 160V176M${x2} 160V176M${x1} 168H${x2}" stroke="#2E75D6" stroke-width="2.5"/><text x="${cx}" y="196" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="800" fill="#005ea3">bond length: ${L} pm</text>`;
     /* energy meter */
-    const H=170, h=E/950*H; s+=`<rect x="440" y="${40}" width="50" height="${H}" fill="#f2f2f2" stroke="#1b2328" stroke-width="2"/><rect x="440" y="${40+H-h}" width="50" height="${h}" fill="#E00000" opacity=".8"/><text x="465" y="30" text-anchor="middle" font-family="Inter,Arial" font-size="7.5" font-weight="700">energy to break</text><text x="465" y="232" text-anchor="middle" font-family="Inter,Arial" font-size="10.6" font-weight="800" fill="#c40000">${E} kJ/mol</text>`;
-    s+=`<text x="${cx}" y="236" text-anchor="middle" font-family="Inter,Arial" font-size="8.5" fill="#5f6b72">${["","single bond: 1 shared pair","double bond: 2 shared pairs","triple bond: 3 shared pairs"][n]}</text>`;
+    const H=170, h=E/950*H; s+=`<rect x="440" y="${40}" width="50" height="${H}" fill="#f2f2f2" stroke="#1b2328" stroke-width="2"/><rect x="440" y="${40+H-h}" width="50" height="${h}" fill="#E00000" opacity=".8"/><text x="465" y="30" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="700">energy to break</text><text x="465" y="232" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="800" fill="#c40000">${E} kJ/mol</text>`;
+    s+=`<text x="${cx}" y="232" text-anchor="middle" font-family="Inter,Arial" font-size="13" fill="#5f6b72">${["","single bond: 1 shared pair","double bond: 2 shared pairs","triple bond: 3 shared pairs"][n]}</text>`;
     svg.innerHTML=s; g.msg(n===1?"The longest and weakest of the three.":n===2?"Two shared pairs pull the nuclei closer together and take more energy to break.":"The shortest and strongest: three shared pairs hold the atoms tightly together.",""); }
   draw();
 };
@@ -4399,10 +4401,10 @@ B.metIon=(x,y,o={})=>`<g><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${
 /* Push the Metal: same push as the ionic lattice, but the electron sea follows the ions so the metal bends instead of breaking. A battery mode shows electrons drifting (conduction). */
 B.MetalPush=function(host){
   const g=A.Game(host,{how:"Push the top layers of the metal, or connect the battery. Compare with what happened to the ionic crystal.",score:false});
-  let batt=true, shift=0, mode="push", raf=null, t0=performance.now(), drag=false, sx=0, s0=0;
-  g.seg("Test",[["push","Push the layers"],["cond","Connect a battery"]],mode,v=>{ mode=v; shift=0; batt=true; bb.textContent="Turn battery off"; bb.style.display=mode==="cond"?"":"none"; g.msg(""); });
+  let batt=true, shift=0, mode="push", raf=null, t0=performance.now(), drag=false, sx=0, s0=0, push=0;
+  g.seg("Test",[["push","Push the layers"],["cond","Connect a battery"]],mode,v=>{ mode=v; push++; shift=0; batt=true; bb.textContent="Turn battery off"; bb.style.display=mode==="cond"?"":"none"; g.msg(""); });
   const bb=g.button("Turn battery off",()=>{ batt=!batt; bb.textContent=batt?"Turn battery off":"Turn battery on"; g.msg(batt?"✔ Battery on: the mobile electrons drift through the metal from the − terminal toward the + terminal. This flow of charge is an electric current.":"Battery off: the electrons still move freely, but randomly in all directions, so there is no overall flow (no current).",batt?"good":""); }); bb.style.display="none";
-  g.button("Start over",()=>{ shift=0; g.msg(""); },"ghost");
+  g.button("Start over",()=>{ push++; shift=0; g.msg(""); },"ghost");
   const D=50, cols=9, rows=4, X0=70, Y0=60;
   g.stage.innerHTML=`<div class="mac-grid"><svg class="sim" data-r="mac" viewBox="0 0 240 330" role="img" aria-label="Macroscopic view of the metal"></svg><svg class="sim" data-r="mic" viewBox="0 0 560 330" role="img" aria-label="Metal ions in a sea of electrons"></svg></div>`;
   const svg=g.stage.querySelector('[data-r="mic"]'), mac=g.stage.querySelector('[data-r="mac"]'), rnd=A.U1.rng(11), el=[]; for(let i=0;i<46;i++) el.push({x:40+rnd()*480,y:35+rnd()*200,vx:(rnd()-.5)*1.4,vy:(rnd()-.5)*1.4});
@@ -4419,10 +4421,10 @@ B.MetalPush=function(host){
       s+=`<text x="280" y="322" text-anchor="middle" font-family="Inter,Arial" font-size="10.5" font-weight="700">${batt?"electrons enter from the − terminal and flow through the metal →":"battery off: electrons move randomly, no overall flow"}</text>`; }
     svg.innerHTML=s; raf=requestAnimationFrame(draw); }
   const toX=ev=>{ const r=svg.getBoundingClientRect(); return (ev.clientX-r.left)*560/r.width; };
-  svg.addEventListener("pointerdown",ev=>{ if(mode!=="push") return; drag=true; sx=toX(ev); s0=shift; svg.setPointerCapture(ev.pointerId); });
+  svg.addEventListener("pointerdown",ev=>{ if(mode!=="push") return; push++; drag=true; sx=toX(ev); s0=shift; svg.setPointerCapture(ev.pointerId); });
   svg.addEventListener("pointermove",ev=>{ if(!drag) return; shift=Math.max(0,Math.min(D*2,s0+toX(ev)-sx)); if(shift>=D) g.msg("✔ The layers of metal ions slid past each other, but the metal did not break. The mobile electrons move with the ions and keep them “glued” together. Thus, metals are malleable and ductile.","good"); });
   const up=()=>drag=false; svg.addEventListener("pointerup",up); svg.addEventListener("pointercancel",up);
-  g.button("Push",()=>{ if(mode!=="push") return; const st=performance.now(), from=shift; const run=()=>{ shift=Math.min(D*2,from+(performance.now()-st)/900*D); if(shift<from+D&&shift<D*2) requestAnimationFrame(run); else g.msg("✔ The layers of metal ions slid past each other, but the metal did not break. The mobile electrons move with the ions and keep them “glued” together. Thus, metals are malleable and ductile.","good"); }; requestAnimationFrame(run); });
+  g.button("Push",()=>{ if(mode!=="push") return; const st=performance.now(), from=shift, me=++push; const run=()=>{ if(me!==push) return; shift=Math.min(D*2,from+(performance.now()-st)/900*D); if(shift<from+D&&shift<D*2) requestAnimationFrame(run); else g.msg("✔ The layers of metal ions slid past each other, but the metal did not break. The mobile electrons move with the ions and keep them “glued” together. Thus, metals are malleable and ductile.","good"); }; requestAnimationFrame(run); });
   g.stage.addEventListener("click",()=>{}); 
   const obs=()=>{ if(mode==="cond") g.msg("✔ The electrons are not tied to any one atom, so they drift through the metal when a battery is connected. Thus, metals conduct electricity as solids and liquids.","good"); };
   A.$$(".seg button",host).forEach(b=>b.addEventListener("click",()=>setTimeout(obs,20)));
@@ -4431,11 +4433,11 @@ B.MetalPush=function(host){
 
 /* Build an Alloy: add tin (substitutional) or carbon (interstitial) to a metal grid, then test how hard it is */
 B.AlloyBuilder=function(host){
-  let base="Cu", add=null, sites=new Set(), holes=new Set(), tested=false;
+  let base="Cu", add=null, sites=new Set(), holes=new Set(), go=0;
   const g=A.Game(host,{how:"Choose an alloy, then click to add atoms of the second element. Press “Test hardness” to push on the layers.",score:false});
-  g.seg("Alloy",[["Cu","Bronze (Cu + Sn)"],["Fe","Steel (Fe + C)"]],base,v=>{ base=v; sites.clear(); holes.clear(); paint(); g.msg(""); });
+  g.seg("Alloy",[["Cu","Bronze (Cu + Sn)"],["Fe","Steel (Fe + C)"]],base,v=>{ go++; base=v; sites.clear(); holes.clear(); paint(); g.msg(""); });
   g.button("Test hardness",()=>test());
-  g.button("Clear",()=>{ sites.clear(); holes.clear(); paint(); g.msg(""); },"ghost");
+  g.button("Clear",()=>{ go++; sites.clear(); holes.clear(); paint(); g.msg(""); },"ghost");
   const D=46, cols=8, rows=5, X0=60, Y0=40;
   g.stage.innerHTML=`<div class="two" style="align-items:center"><svg class="sim" viewBox="0 0 460 280" role="img" aria-label="Grid of metal atoms; click to add alloy atoms"></svg><div class="al-info"></div></div>`;
   const svg=g.stage.querySelector("svg"), info=g.stage.querySelector(".al-info");
@@ -4451,7 +4453,7 @@ B.AlloyBuilder=function(host){
     const n=base==="Cu"?sites.size:holes.size;
     info.innerHTML=`<b style="font-size:18px">${base==="Cu"?"Bronze: substitutional alloy":"Steel: interstitial alloy"}</b><p style="margin:6px 0">${base==="Cu"?"Tin atoms are similar in size to copper atoms, so they <b>replace</b> copper atoms in the grid. Click copper atoms to swap in tin.":"Carbon atoms are much smaller than iron atoms, so they fit into the <b>holes</b> between iron atoms. Click the dashed holes to add carbon."}</p><p class="muted" style="margin:0">${base==="Cu"?"Tin":"Carbon"} atoms added: <b>${n}</b></p>`; }
   function test(){ const n=base==="Cu"?sites.size:holes.size, total=base==="Cu"?rows*cols:(rows-1)*(cols-1), f=n/total;
-    let off=0; const st=performance.now(), max=f===0?D:Math.max(4,D*(1-f*4)); const run=()=>{ off=Math.min(max,(performance.now()-st)/700*D); paint(off); if(off<max) requestAnimationFrame(run); else { setTimeout(()=>paint(0),900);
+    let off=0; const me=++go, st=performance.now(), max=f===0?D:Math.max(4,D*(1-f*4)); const run=()=>{ if(me!==go) return; off=Math.min(max,(performance.now()-st)/700*D); paint(off); if(off<max) requestAnimationFrame(run); else { setTimeout(()=>{ if(me===go) paint(0); },900);
       g.msg(f===0?"Pure metal: all atoms are the same size, so the layers slid past each other easily. Soft and malleable.":f<.3?"✔ The different-sized atoms got in the way, so the layers could barely slip. The alloy is harder and stronger than the pure metal.":"Too much added! The layers can hardly move at all. The alloy has lost much of its malleability and has become brittle.",f===0?"":f<.3?"good":"bad"); } }; requestAnimationFrame(run); }
   paint();
 };
@@ -4473,7 +4475,7 @@ B.BondClassifier=function(host){
      {title:"Find the difference",body:(el)=>{ el.innerHTML=`<div class="id-eq">${Math.max(e1.en,e2.en).toFixed(2)} − ${Math.min(e1.en,e2.en).toFixed(2)} = ${box("d")}</div><p class="muted" style="margin:6px 0 0;font-size:14px">Subtract the smaller value from the larger value.</p>`; },
       check:(el)=>{ const x=+el.querySelector('[data-k="d"]').value; return Math.abs(x-d)<=.005?true:"Subtract the smaller electronegativity from the larger one."; }, good:`Difference = ${d.toFixed(2)}.`},
      {title:"Click the part of the scale where the difference falls",body:(el)=>{ el.innerHTML=`<div class="center bc-spec"></div><div class="center bc-pic" style="margin-top:6px"></div>`; el._sp=B.ENSpectrum(el.querySelector(".bc-spec")); },
-      check:(el)=>{ const p=el._sp.pick(); if(!p) return "Click a range on the scale."; return p===kind?true:`A difference of ${d.toFixed(2)} falls in the ${kind==="nonpolar"?"0–0.4":kind==="polar"?"0.4–1.7":"above 1.7"} range.`; },
+      check:(el,_,t)=>{ const p=el._sp.pick(); if(!p) return "Click a range on the scale."; return p===kind?true:t<3?`That range does not include ${d.toFixed(2)}. Compare ${d.toFixed(2)} with 0.4 and with 1.7.`:`A difference of ${d.toFixed(2)} falls in the ${kind==="nonpolar"?"0–0.4":kind==="polar"?"0.4–1.7":"above 1.7"} range.`; },
       good:kind==="nonpolar"?"Nonpolar covalent: equal (or nearly equal) sharing of electrons.":kind==="polar"?"Polar covalent: unequal sharing of electrons.":"Ionic: electrons are transferred.",
       after:(el)=>{ el._sp.mark(d); el.querySelector(".bc-pic").innerHTML= kind==="ionic"? B.ionPairSVG(Z1,Z2) : kind==="nonpolar"? B.dipoleSVG(Z1,Z2,{w:300}) : ""; }},
      ...(kind==="polar"?[{title:"Which atom gets the partial negative charge (δ−)?",body:(el)=>{ el.innerHTML=`<div class="qc-o"><button type="button" data-c="${Z1}">${e1.sym}</button><button type="button" data-c="${Z2}">${e2.sym}</button></div><div class="center bp-art" style="margin-top:8px"></div>`; el._p=null;
@@ -4518,7 +4520,7 @@ B.FieldSim=function(host){
   const SH={H2O:{pol:true,draw:"bent",a:"O",b:"H"},NH3:{pol:true,draw:"pyr",a:"N",b:"H"},HCl:{pol:true,draw:"dia",a:"Cl",b:"H"},CO2:{pol:false,draw:"lin",a:"C",b:"O"},CH4:{pol:false,draw:"tet",a:"C",b:"H"},CCl4:{pol:false,draw:"tet",a:"C",b:"Cl"}};
   const g=A.Game(host,{how:"Pick a substance, then turn on the electric field. Watch whether the molecules line up.",score:false});
   g.seg("Molecule",Object.keys(SH).map(k=>[k,k.replace(/\d/g,c=>"₀₁₂₃₄₅₆₇₈₉"[c])]),key,v=>{ key=v; reset(); });
-  const sw=g.button("Turn on the field",()=>{ on=!on; sw.textContent=on?"Turn off the field":"Turn on the field"; g.msg(on?(SH[key].pol?`✔ ${key} is polar. Each molecule turns so its δ− end points toward the positive plate and its δ+ end toward the negative plate.`:`${key} is nonpolar. Its charge distribution is symmetrical (no δ+ end and δ− end), so the molecules do not line up with the field.`):"",on&&SH[key].pol?"good":""); });
+  const sw=g.button("Turn on the field",()=>{ on=!on; sw.textContent=on?"Turn off the field":"Turn on the field"; g.msg(on?(SH[key].pol?`✔ ${sub(key)} is polar. Each molecule turns so its δ− end points toward the positive plate and its δ+ end toward the negative plate.`:`${sub(key)} is nonpolar. Its charge distribution is symmetrical (no δ+ end and δ− end), so the molecules do not line up with the field.`):"",on&&SH[key].pol?"good":""); });
   let showQ=false; { const lab=A.h("label",{class:"chk"}); lab.innerHTML=`<input type="checkbox"> Show partial charges (δ+ and δ−)`; lab.querySelector("input").addEventListener("change",ev=>{ showQ=ev.target.checked; }); g.opts.appendChild(lab); }
   const QPOS={bent:[[25,0,-1],[-34,0,1]],pyr:[[25,0,-1],[-38,0,1]],dia:[[26,0,-1],[-32,0,1]],lin:[[-40,0,-1],[40,0,-1],[0,-20,1]],tetCl:[[0,-40,-1],[0,40,-1],[-40,0,-1],[40,0,-1],[15,-15,1]],tetH:[]};
   g.stage.innerHTML=`<svg class="sim" viewBox="0 0 520 330" role="img" aria-label="Molecules between two charged plates"></svg>`;
@@ -4673,9 +4675,9 @@ B.Sprint=function(host){
     $("hint").innerHTML=cur.poly? `Ions: ${cur.poly.c.html} (${cur.poly.c.name}), ${cur.poly.a.html} (${cur.poly.a.name})` : ""; $("in").focus(); }
   function start(){ score=0; left=60; g.paint(); ["in","go","skip"].forEach(k=>$(k).disabled=false); sb.textContent="Restart"; next(); clearInterval(timer);
     timer=setInterval(()=>{ left--; $("time").textContent=left+" s"; if(left<=0) stop(true); },1000); }
-  function stop(end){ clearInterval(timer); ["in","go","skip"].forEach(k=>$(k).disabled=true); if(end){ best=Math.max(best,score); g.paint(); g.msg(`Time! You got ${score}.`,"good"); $("q").textContent="Press Start over to play again"; } else { $("q").textContent="Press Start"; $("time").textContent="60 s"; } }
-  const check=()=>{ const v=$("in").value; const ok= mode==="f2n"? (B.normName(v)===B.normName(cur.n)||(cur.cov&&B.normName(v)===B.covName(cur.f,true))) : B.normF(v)===cur.f;
-    if(ok){ score++; g.paint(); g.msg(`✔ ${sub(cur.f)}: ${cur.n}`,"good"); next(); } else g.msg(`Not quite. Try again or skip.`,"bad"); };
+  function stop(end){ clearInterval(timer); ["in","go","skip"].forEach(k=>$(k).disabled=true); if(end){ best=Math.max(best,score); g.paint(); g.msg(`Time! You got ${score}.`,"good"); $("q").textContent="Press Restart to play again"; } else { $("q").textContent="Press Start"; $("time").textContent="60 s"; $("in").value=""; $("fp").innerHTML=""; g.msg(""); sb.textContent="Start"; } $("hint").innerHTML=""; }
+  const check=()=>{ const v=$("in").value; const ok= mode==="f2n"? (B.normName(v)===B.normName(cur.n)||(cur.cov&&B.normName(v)===B.covName(cur.f,true))) : B.sameF(B.normF(v),cur.f);
+    if(ok){ score++; g.paint(); g.msg(`✔ ${sub(cur.f)}: ${cur.n}`,"good"); next(); } else if(!v.trim()) g.msg("Type an answer first, or press Skip.",""); else g.msg(`Not quite. Try again or skip.`,"bad"); };
   $("go").addEventListener("click",check); $("in").addEventListener("keydown",e=>{ if(e.key==="Enter") check(); });
   $("in").addEventListener("input",()=>{ if(mode==="n2f") B.autoSub($("in")); if(mode==="n2f") $("fp").innerHTML=$("in").value?"→ "+sub(B.normF($("in").value)):""; });
   $("skip").addEventListener("click",()=>{ g.msg(`${sub(cur.f)} is ${cur.n}.`,""); next(); });
@@ -4684,13 +4686,22 @@ B.Sprint=function(host){
 /* ---------- Stepper: a multi-step activity where each step must be checked before the next opens.
    Completed steps stay on screen (locked) so students can see the work above the next step. ----------
    steps: [{title, body:(el)=>void, check:(el)=>true|string, after?:(el)=>void}] */
+/* a hint names the mistake first. The answer comes with the third wrong try (n) */
+B.hint=(n,hint,answer)=>n>=3?answer:hint;
+/* how to find the charge of an ion */
+B.chargeHint=(Z,q,got,n)=>{ const e=A.EL[Z], N=e.name; if(q>0){ if(got<0) return "Metals lose electrons, so the metal ion is positive."; return B.hint(n,A.valence(Z)===q?`${N} is in group ${e.group}. How many valence electrons does its atom lose?`:`Find the charge of ${N.toLowerCase()} on the periodic table.`,`${N} is in group ${e.group}. Its ion has a charge of ${B.chg(q)}.`); }
+  if(got>0) return "Nonmetals gain electrons, so the nonmetal ion is negative."; return B.hint(n,`${N} is in group ${e.group}, so its atom has ${8+q} valence electrons. How many more does it need to have 8?`,`${N} is in group ${e.group}. It gains ${-q} electron${q<-1?"s":""}, so its ion has a charge of ${B.chg(q)}.`); };
 B.Stepper=function(host,steps,o={}){
   host.innerHTML=""; const box=A.h("div",{class:"skf"}); host.appendChild(box); let i=0;
   const els=steps.map((s,k)=>{ const el=A.h("div",{class:"skf-s"}); el.innerHTML=`<div class="skf-h"><span class="skf-n">${k+1}</span><b>${s.title}</b></div><div class="skf-b"></div><div class="skf-f"><button class="btn sm" type="button">Check step ${k+1}</button><span class="status skf-m" aria-live="polite"></span></div>`; el.hidden=true; box.appendChild(el); return el; });
   function open(k){ const el=els[k]; el.hidden=false; el.classList.add("on"); steps[k].body(el.querySelector(".skf-b"),el);
-    const btn=el.querySelector(".skf-f button"), m=el.querySelector(".skf-m");
+    const btn=el.querySelector(".skf-f button"), m=el.querySelector(".skf-m"); let tries=0, seen=null; /* different answers checked in this step */
     if(steps[k].noCheck){ el.querySelector(".skf-f").hidden=true; }
-    btn.addEventListener("click",()=>{ const r=steps[k].check(el.querySelector(".skf-b"),el); const ins=A.$$("input:not([type=hidden])",el.querySelector(".skf-b")); if(r===true){ ins.forEach(i=>{ i.classList.add("ok"); i.classList.remove("no"); }); m.className="status skf-m good"; m.innerHTML="✔ "+(steps[k].good||"Correct."); btn.disabled=true; el.classList.remove("on"); el.classList.add("done"); A.$$("input,select,button:not(.keep)",el.querySelector(".skf-b")).forEach(x=>x.disabled=true); el.querySelector(".skf-b").classList.add("locked"); steps[k].after&&steps[k].after(el.querySelector(".skf-b"),el); if(k+1<steps.length) open(k+1); else o.onFinish&&o.onFinish(); }
+    btn.addEventListener("click",()=>{ const bd=el.querySelector(".skf-b"), ins=A.$$("input:not([type=hidden])",bd);
+      /* an empty box is not a wrong answer: say what is missing, with no hint and no lost streak */
+      const gap=ins.some(i=>!i.value.trim())?(ins.length>1?"Fill in every box first.":"Fill in the box first."):A.$$("input[type=hidden][data-k]",bd).some(i=>!i.value)?"Choose a charge for each ion first.":"";
+      if(gap){ m.className="status skf-m"; m.innerHTML=gap; const e=ins.find(i=>!i.value.trim()); e&&e.focus(); return; }
+      const now=ins.map(i=>i.value).join("|")+bd.innerHTML.replace(/ ?\b(no|ok)\b/g,""); if(now!==seen){ seen=now; tries++; } const r=steps[k].check(bd,el,tries); if(r===true){ ins.forEach(i=>{ i.classList.add("ok"); i.classList.remove("no"); }); m.className="status skf-m good"; m.innerHTML="✔ "+(steps[k].good||"Correct."); btn.disabled=true; el.classList.remove("on"); el.classList.add("done"); A.$$("input,select,button:not(.keep)",el.querySelector(".skf-b")).forEach(x=>x.disabled=true); el.querySelector(".skf-b").classList.add("locked"); steps[k].after&&steps[k].after(el.querySelector(".skf-b"),el); if(k+1<steps.length) open(k+1); else o.onFinish&&o.onFinish(); }
       else { const bk=(steps[k].bad&&steps[k].bad(el.querySelector(".skf-b")))||null; ins.forEach(i=>{ if(i.value.trim()&&(!bk||bk.includes(i.dataset.k))) i.classList.add("no"); }); m.className="status skf-m bad"; m.innerHTML=r||"This doesn’t match the problem. Look at this step again."; o.onMiss&&o.onMiss(k); } }); }
   open(0);
   return {els};
@@ -4742,7 +4753,7 @@ B.saltMacro=(t,f)=>{ const S=84, x0=70, y0=196-S, dx=S*.42, dy=-S*.3, mid=x0+S/2
     [[-1,-.8,4],[1,-1,3.5],[-.6,-1.4,3],[.8,-.5,2.5],[0,-1.6,3]].forEach(([vx,vy,r],i)=>{ s+=`<rect x="${(mid+vx*f*70-r).toFixed(1)}" y="${(y0+10+vy*f*60+f*f*50).toFixed(1)}" width="${r*2}" height="${r*2}" fill="#eef4f7" stroke="#8fa7b3" transform="rotate(${i*30+f*200} ${(mid+vx*f*70).toFixed(1)} ${(y0+10+vy*f*60+f*f*50).toFixed(1)})"/>`; }); }
   /* hammer: pivots down onto the crystal */
   const ang=38-t*38; s+=`<g transform="rotate(${ang.toFixed(1)} 214 ${y0-14})"><rect x="${mid-6}" y="${y0-18}" width="${214-mid+20}" height="8" rx="3" fill="#a0703c" stroke="#5a3d1e"/><rect x="${mid-22}" y="${y0-40}" width="32" height="40" rx="4" fill="#6b7a82" stroke="#2c3438" stroke-width="1.5"/></g>`;
-  s+=`<circle cx="${mid}" cy="${y0+S*.45}" r="20" fill="none" stroke="#7030A0" stroke-width="2" stroke-dasharray="4 3"/><text x="120" y="250" text-anchor="middle" font-family="Inter,Arial" font-size="10.5" font-weight="700" fill="#4b1d70">The dashed circle is the</text><text x="120" y="266" text-anchor="middle" font-family="Inter,Arial" font-size="10.5" font-weight="700" fill="#4b1d70">region zoomed in on the right →</text>`;
+  s+=`<circle cx="${mid}" cy="${y0+S*.45}" r="20" fill="none" stroke="#7030A0" stroke-width="2" stroke-dasharray="4 3"/><text x="120" y="250" text-anchor="middle" font-family="Inter,Arial" font-size="10.5" font-weight="700" fill="#4b1d70">The dashed circle is the</text><text x="120" y="266" text-anchor="middle" font-family="Inter,Arial" font-size="10.5" font-weight="700" fill="#4b1d70">region shown zoomed in</text>`;
   s+=`<text x="120" y="304" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="800" fill="${f>0?"#c40000":"#1b2328"}">${f>0?"The crystal cracks apart":t>0.05?"The hammer strikes the crystal…":"Salt crystal (NaCl)"}</text>`;
   return s; };
 
@@ -4763,7 +4774,7 @@ B.CTSUB={
  water:{lab:"H₂O",name:"distilled water",type:"molecular",mp:0}};
 B.CTROWS=[["nacl","s"],["nacl","l"],["nacl","aq"],["mgcl2","s"],["mgcl2","aq"],["sugar","s"],["sugar","l"],["sugar","aq"],["water","l"]];
 B.Conductivity=function(host){
-  const g=A.Game(host,{how:"Pick a substance. Drag the beaker of water onto the container to dissolve it, or drag the burner under the container to melt it. Then click the switch (or the button) to close the circuit. Watch the particle view on the right.",score:false});
+  const g=A.Game(host,{how:"Pick a substance. Drag the beaker of water onto the container to dissolve it, or drag the burner under the container to melt it. Then click the switch (or the button) to close the circuit. Watch the particle view.",score:false});
   let key="nacl", phase="s", on=false, busy=false, prog=0, temp=25, act=null, raf=null, parts=[], tested=new Set(), tool={bottle:[368,368],burner:[46,370]}, dragT=null;
   const rnd=A.U1.rng(5), S=()=>B.CTSUB[key], cond=()=>S().type==="ionic"&&phase!=="s";
   const lab=()=>`${S().lab}(${phase})`;
@@ -4881,9 +4892,9 @@ B.PuzzleBoard=function(el,cat,an,o={}){ const U=o.U||56, H=52; let nC=0, nA=0;
   A.$$(".pz-src",el).forEach(src=>{ src.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); add(src.dataset.s); } });
     src.addEventListener("pointerdown",ev=>{ ev.preventDefault(); const sx=ev.clientX, sy=ev.clientY; let ghost=null, moved=false;
       const mv=e=>{ if(!moved&&Math.hypot(e.clientX-sx,e.clientY-sy)>6){ moved=true; ghost=src.cloneNode(true); ghost.classList.add("dd-ghost","pz-ghost"); document.body.appendChild(ghost); } if(ghost){ ghost.style.left=e.clientX+"px"; ghost.style.top=e.clientY+"px"; const over=document.elementFromPoint(e.clientX,e.clientY); board.classList.toggle("hot",!!(over&&over.closest(".pz-board")===board)); } };
-      const up=e=>{ document.removeEventListener("pointermove",mv); document.removeEventListener("pointerup",up); ghost&&ghost.remove(); board.classList.remove("hot");
+      const up=e=>{ document.removeEventListener("pointermove",mv); document.removeEventListener("pointerup",up); document.removeEventListener("pointercancel",up); ghost&&ghost.remove(); board.classList.remove("hot"); if(e.type==="pointercancel") return;
         if(!moved){ add(src.dataset.s); return; } const over=document.elementFromPoint(e.clientX,e.clientY); if(over&&over.closest(".pz-board")===board) add(src.dataset.s); };
-      document.addEventListener("pointermove",mv); document.addEventListener("pointerup",up); }); });
+      document.addEventListener("pointermove",mv); document.addEventListener("pointerup",up); document.addEventListener("pointercancel",up); }); });
   paint(); return {get:()=>[nC,nA]}; };
 
 /* ---------- periodic table of metals with more than one common charge (Type II), with their charges; click for ion names ---------- */
@@ -4992,10 +5003,10 @@ B.SCMOL=[
 B.dragDrop=function(root,srcSel,tgtOf,onDrop){ let armed=null;
   A.$$(srcSel,root).forEach(src=>{ src.addEventListener("pointerdown",ev=>{ if(src.classList.contains("used")) return; ev.preventDefault(); const sx=ev.clientX, sy=ev.clientY; let ghost=null, moved=false, hot=null;
       const mv=e=>{ if(!moved&&Math.hypot(e.clientX-sx,e.clientY-sy)>6){ moved=true; ghost=src.cloneNode(true); ghost.classList.add("pz-ghost"); document.body.appendChild(ghost); } if(ghost){ ghost.style.left=e.clientX+"px"; ghost.style.top=e.clientY+"px"; const t=tgtOf(e.clientX,e.clientY); if(t!==hot){ hot&&hot.classList&&hot.classList.remove("hot"); hot=t; hot&&hot.classList&&hot.classList.add("hot"); } } };
-      const up=e=>{ document.removeEventListener("pointermove",mv); document.removeEventListener("pointerup",up); ghost&&ghost.remove(); hot&&hot.classList&&hot.classList.remove("hot");
+      const up=e=>{ document.removeEventListener("pointermove",mv); document.removeEventListener("pointerup",up); document.removeEventListener("pointercancel",up); ghost&&ghost.remove(); hot&&hot.classList&&hot.classList.remove("hot"); if(e.type==="pointercancel") return;
         if(!moved){ A.$$(srcSel+".armed",root).forEach(x=>x.classList.remove("armed")); armed= armed===src?null:src; armed&&src.classList.add("armed"); return; }
         const t=tgtOf(e.clientX,e.clientY); if(t) onDrop(src,t); };
-      document.addEventListener("pointermove",mv); document.addEventListener("pointerup",up); });
+      document.addEventListener("pointermove",mv); document.addEventListener("pointerup",up); document.addEventListener("pointercancel",up); });
     src.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); A.$$(srcSel+".armed",root).forEach(x=>x.classList.remove("armed")); armed= armed===src?null:src; armed&&src.classList.add("armed"); } }); });
   return {armed:()=>armed, use:(t)=>{ if(armed){ const a=armed; armed=null; a.classList.remove("armed"); onDrop(a,t); return true; } return false; }}; };
 
@@ -5351,29 +5362,29 @@ B.FlowNamer=function(host,o={}){
       steps.push({title:"Is the negative ion polyatomic?",body:el=>{ mark("d3"); yn(el); },check:el=>{ if(!el.dataset.pick) return "Choose yes or no."; const want=c.C.a.poly?"yes":"no"; if(el.dataset.pick!==want) return c.C.a.poly?`${c.C.a.f.replace(/\d/g,d=>"₀₁₂₃₄₅₆₇₈₉"[d])} is a polyatomic ion (${c.C.a.name}).`:`${c.C.a.f} is a single element.`; return true; },good:c.C.a.poly?"Yes: keep the polyatomic ion’s name.":"No: use the “-ide” ending.",after:()=>mark(c.C.a.poly?"i4":"i5")}); }
     if(mode==="name"&&!ion){
       steps.push({title:"Count the atoms of each element",body:el=>{ mark("c1","c2"); el.innerHTML=`<div class="id-eq"><span>${c.p.s1}:</span><input class="inp id-bx" data-k="n1" style="width:54px" inputmode="numeric" aria-label="number of ${c.p.s1}"><span style="width:16px"></span><span>${c.p.s2}:</span><input class="inp id-bx" data-k="n2" style="width:54px" inputmode="numeric" aria-label="number of ${c.p.s2}"></div>`; },
-        check:el=>{ if(+el.querySelector('[data-k="n1"]').value!==c.p.n1) return `The subscript after ${c.p.s1} is ${c.p.n1>1?c.p.n1:"missing, which means 1"}.`; if(+el.querySelector('[data-k="n2"]').value!==c.p.n2) return `Read the subscript after ${c.p.s2}.`; return true; },
+        check:(el,_,t)=>{ if(+el.querySelector('[data-k="n1"]').value!==c.p.n1) return B.hint(t,`Read the subscript after ${c.p.s1}. No subscript means 1.`,`The subscript after ${c.p.s1} is ${c.p.n1>1?c.p.n1:"missing, which means 1"}.`); if(+el.querySelector('[data-k="n2"]').value!==c.p.n2) return B.hint(t,`Read the subscript after ${c.p.s2}. No subscript means 1.`,`The subscript after ${c.p.s2} is ${c.p.n2>1?c.p.n2:"missing, which means 1"}.`); return true; },
         good:`${c.p.n1} ${c.p.s1} → ${c.p.n1===1?"no prefix":B.PREFIX[c.p.n1]+"-"}; ${c.p.n2} ${c.p.s2} → ${B.PREFIX[c.p.n2]}-.`,after:()=>mark("c3")}); }
     if(mode==="name") steps.push({title:"Write the name",body:el=>{ if(!ion) mark("c3","c4"); el.innerHTML=`<div class="id-eq"><input class="inp id-bx" data-k="n" style="width:280px" autocomplete="off" aria-label="name"></div>`; },
-      check:el=>{ const v=B.normName(el.querySelector('[data-k="n"]').value); if(v===B.normName(name)||(!ion&&v===B.covName(f,true))) return true;
+      check:(el,_,t)=>{ const v=B.normName(el.querySelector('[data-k="n"]').value); if(v===B.normName(name)||(!ion&&v===B.covName(f,true))) return true; if(t>=3) return `One correct name is ${name}.`;
         if(ion&&/(^|\s)(mono|di|tri|tetra|penta|hexa)/.test(v)) return "Ionic compounds never use prefixes.";
         if(!ion&&!/(di|tri|tetra|pent|hex|hept|oct|non|dec|mon)/.test(v)) return "Covalent names need prefixes for the number of atoms.";
         if(!ion&&/^mono/.test(v)) return "Leave off “mono-” on the first element.";
         return ion? "Metal (with a Roman numeral if needed), then the negative ion’s name." : "Prefix + first element, then prefix + second element root + “-ide”."; },good:`${sub(f)} is ${name}.`});
     if(mode==="formula"&&ion){
-      steps.push({title:"Write the symbol and charge of each ion",body:el=>{ mark("i1","i2"); const strip=h=>h.replace(/<sup>.*<\/sup>/,""); el.innerHTML=`<p class="muted" style="margin:0 0 6px">Click the charge for each ion. ${B.multi(c.C.c.Z)&&!c.C.c.poly?"The Roman numeral in the name is the metal’s charge.":""}</p><div class="ic-row">${B.chgCard(strip(c.C.c.html),"qc",{list:[1,2,3,4]})}${B.chgCard(strip(c.C.a.html),"qa",{list:[-1,-2,-3]})}</div>`; },
-        check:el=>{ if(+el.querySelector('[data-k="qc"]').value!==c.C.c.q) return c.C.c.poly?"Ammonium is NH₄⁺.":B.multi(c.C.c.Z)?"The Roman numeral in the name is the metal’s charge.":`${A.EL[c.C.c.Z].name} is in group ${A.EL[c.C.c.Z].group}.`; if(+el.querySelector('[data-k="qa"]').value!==c.C.a.q) return c.C.a.poly?`The ${c.C.a.name} ion is ${c.C.a.lab}.`:`${A.EL[c.C.a.Z].name} is in group ${A.EL[c.C.a.Z].group}.`; return true; },
+      steps.push({title:"Write the symbol and charge of each ion",body:el=>{ mark("i1","i2"); const strip=h=>h.replace(/<sup>.*<\/sup>/,""); el.innerHTML=`<p class="muted" style="margin:0 0 6px">Click the charge for each ion. ${!c.C.c.poly&&B.multi(c.C.c.Z)?"The Roman numeral in the name is the metal’s charge.":""}</p><div class="ic-row">${B.chgCard(strip(c.C.c.html),"qc",{list:[1,2,3,4]})}${B.chgCard(strip(c.C.a.html),"qa",{list:[-1,-2,-3]})}</div>`; },
+        check:(el,_,t)=>{ const x=+el.querySelector('[data-k="qc"]').value, y=+el.querySelector('[data-k="qa"]').value; if(x!==c.C.c.q) return c.C.c.poly?B.hint(t,"Look up ammonium in the Polyatomic Ions notes.","Ammonium is NH₄⁺."):B.multi(c.C.c.Z)?"The Roman numeral in the name is the metal’s charge.":B.chargeHint(c.C.c.Z,c.C.c.q,x,t); if(y!==c.C.a.q) return c.C.a.poly?B.hint(t,`Look up ${c.C.a.name} in the Polyatomic Ions notes.`,`The ${c.C.a.name} ion is ${c.C.a.lab}.`):B.chargeHint(c.C.a.Z,c.C.a.q,y,t); return true; },
         good:`${c.C.c.lab} and ${c.C.a.lab}.`,after:()=>mark("i3")});
       const xc=-c.C.a.q, xa=c.C.c.q;
       steps.push({title:"“Criss-cross” the charges, then reduce",body:el=>{ el.innerHTML=""; B.CrissCross(el,{sym:c.C.c.f,q:c.C.c.q},{sym:c.C.a.f,q:c.C.a.q}); },
         check:el=>el.querySelector(".xc")._cx.check(),
         good:`${c.C.nC} ${c.C.c.f} : ${c.C.nA} ${c.C.a.f}. Check: ${c.C.nC}(${B.chg(c.C.c.q)}) + ${c.C.nA}(${B.chg(c.C.a.q)}) = 0.`,after:()=>mark("i6","d3")});
       steps.push({title:"Write the formula",body:el=>{ mark("d3",c.C.a.poly&&c.C.nA>1||c.C.c.poly&&c.C.nC>1?"i4":"i5"); el.innerHTML=`<div class="id-eq"><input class="inp id-bx f-auto" data-k="f" style="width:160px" autocomplete="off" placeholder="ex: Ca(OH)2" aria-label="formula"><span class="id-fp"></span></div><p class="muted" style="margin:4px 0 0;font-size:13px;text-align:center">Numbers typed after a symbol or “)” become subscripts.</p>`; },
-        check:el=>{ const v=B.normF(el.querySelector('[data-k="f"]').value); if(v===f) return true; if(v.replace(/[()]/g,"")===f.replace(/[()]/g,"")) return "Use parentheses around a polyatomic ion when there is more than one of it."; return `Use ${c.C.nC} ${c.C.c.f} and ${c.C.nA} ${c.C.a.f}.`; },good:`The formula is ${sub(f)}.`}); }
+        check:el=>{ const v=B.normF(el.querySelector('[data-k="f"]').value); if(B.sameF(v,f)) return true; if(v.replace(/[()]/g,"")===f.replace(/[()]/g,"")) return "Use parentheses around a polyatomic ion when there is more than one of it."; return `Use ${c.C.nC} ${sub(c.C.c.f)} and ${c.C.nA} ${sub(c.C.a.f)}, the numbers from step 3.`; },good:`The formula is ${sub(f)}.`}); }
     if(mode==="formula"&&!ion){
       steps.push({title:"Turn the prefixes into subscripts",body:el=>{ mark("c1","c2"); el.innerHTML=`<div class="id-eq"><span>${c.p.s1}:</span><input class="inp id-bx" data-k="n1" style="width:54px" inputmode="numeric"><span style="width:16px"></span><span>${c.p.s2}:</span><input class="inp id-bx" data-k="n2" style="width:54px" inputmode="numeric"></div>`; },
-        check:el=>{ if(+el.querySelector('[data-k="n1"]').value!==c.p.n1) return c.p.n1===1?"No prefix on the first element means 1.":`${B.PREFIX[c.p.n1]}- means ${c.p.n1}.`; if(+el.querySelector('[data-k="n2"]').value!==c.p.n2) return `${B.PREFIX[c.p.n2]}- means ${c.p.n2}.`; return true; },good:"Prefixes → subscripts.",after:()=>mark("c3")});
+        check:(el,_,t)=>{ if(+el.querySelector('[data-k="n1"]').value!==c.p.n1) return c.p.n1===1?"No prefix on the first element means 1.":B.hint(t,`Look at the prefix on the first element. What number does “${B.PREFIX[c.p.n1]}-” mean?`,`${B.PREFIX[c.p.n1]}- means ${c.p.n1}.`); if(+el.querySelector('[data-k="n2"]').value!==c.p.n2) return B.hint(t,`Look at the prefix on the second element. What number does “${B.PREFIX[c.p.n2]}-” mean?`,`${B.PREFIX[c.p.n2]}- means ${c.p.n2}.`); return true; },good:"Prefixes → subscripts.",after:()=>mark("c3")});
       steps.push({title:"Write the formula (do not reduce it)",body:el=>{ mark("c3","c4"); el.innerHTML=`<div class="id-eq"><input class="inp id-bx f-auto" data-k="f" style="width:140px" autocomplete="off" placeholder="ex: N2O4" aria-label="formula"><span class="id-fp"></span></div>`; },
-        check:el=>{ const v=B.normF(el.querySelector('[data-k="f"]').value); return v===f?true:"First element symbol and subscript, then the second. Leave off a subscript of 1 and never reduce."; },good:`The formula is ${sub(f)}.`}); }
+        check:(el,_,t)=>{ const v=B.normF(el.querySelector('[data-k="f"]').value); return v===f?true:B.hint(t,"First element symbol and subscript, then the second. Leave off a subscript of 1 and never reduce.",`The formula is ${sub(f)}.`); },good:`The formula is ${sub(f)}.`}); }
     B.Stepper($("steps"),steps,{onFinish:()=>{ if(g.win()) done++; g.paint(); g.msg(`✔ ${sub(f)}: ${name}. Click <b>Next</b> for another one.`,"good"); },onMiss:()=>g.lose()}); }
   next(); };
 
@@ -5388,7 +5399,7 @@ B.metalMacro=(mode,f,tt,batt=true)=>{ let s=`<defs><linearGradient id="cu" x1="0
       const px=222, py=y-70, hx=120, hy=y+sag-19, L=Math.hypot(hx-px,hy-py), ac=Math.atan2(hy-py,hx-px)*180/Math.PI, ph=st.ph, hit=ph<.45? ph/.45 : 1-(ph-.45)/.55, ease=hit*hit*(3-2*hit), ang=ac+(1-ease)*48;
       s+=`<g transform="translate(${px} ${py}) rotate(${ang.toFixed(1)})"><rect x="0" y="-5" width="${(L-14).toFixed(1)}" height="10" rx="4" fill="#a0703c" stroke="#5a3d1e"/><rect x="${(L-17).toFixed(1)}" y="-21" width="34" height="42" rx="5" fill="#6b7a82" stroke="#2c3438" stroke-width="1.5"/><rect x="${(L-13).toFixed(1)}" y="-17" width="6" height="34" rx="2" fill="#8c99a0"/></g><circle cx="${px}" cy="${py}" r="7" fill="#7a5530" stroke="#5a3d1e" stroke-width="1.5"/>`;
       if(active&&hit>.92) s+=[0,1,2,3].map(i=>{ const a=(200+i*45)*Math.PI/180; return `<path d="M${(hx+Math.cos(a)*24).toFixed(1)} ${(hy+14+Math.sin(a)*6).toFixed(1)}l${(Math.cos(a)*8).toFixed(1)} ${(Math.sin(a)*5).toFixed(1)}" stroke="#F28C28" stroke-width="2.4" stroke-linecap="round"/>`; }).join(""); }
-    s+=`<circle cx="70" cy="${(y+7+sag*.75).toFixed(1)}" r="16" fill="none" stroke="#7030A0" stroke-width="2" stroke-dasharray="4 3"/><text x="120" y="290" text-anchor="middle" font-family="Inter,Arial" font-size="10.5" font-weight="700" fill="#4b1d70">dashed circle: the region</text><text x="120" y="305" text-anchor="middle" font-family="Inter,Arial" font-size="10.5" font-weight="700" fill="#4b1d70">zoomed in on the right →</text>`;
+    s+=`<circle cx="70" cy="${(y+7+sag*.75).toFixed(1)}" r="16" fill="none" stroke="#7030A0" stroke-width="2" stroke-dasharray="4 3"/><text x="120" y="290" text-anchor="middle" font-family="Inter,Arial" font-size="10.5" font-weight="700" fill="#4b1d70">dashed circle: the region</text><text x="120" y="305" text-anchor="middle" font-family="Inter,Arial" font-size="10.5" font-weight="700" fill="#4b1d70">shown zoomed in</text>`;
     s+=`<rect x="0" y="0" width="240" height="36" fill="#fbf7f0"/><text x="120" y="24" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="800" fill="${f>.95?"#00843c":"#1b2328"}">${f>.95?"The bar bends but does not break":f>.05?"The hammer pushes the bar…":"Copper bar"}</text>`; }
   else { const y=210;
     s+=`<path d="M40 ${y}V110H92M148 110H200V${y}" fill="none" stroke="#1b2328" stroke-width="3"/>`+B.battery(120,110,{w:58,label:false})+`<text x="120" y="88" text-anchor="middle" font-family="Inter,Arial" font-size="12.5" font-weight="800" fill="${batt?"#00843c":"#c40000"}">battery ${batt?"ON":"OFF"}</text>`;
@@ -5397,7 +5408,7 @@ B.metalMacro=(mode,f,tt,batt=true)=>{ let s=`<defs><linearGradient id="cu" x1="0
     /* electrons drift from the − terminal, through the bar, to the + terminal */
     if(batt) for(let k=0;k<10;k++){ const u=((tt*.18+k/10)%1); let x,yy; const L1=50+30, L2=180, L3=110; const tot=L1+L2+L3, d=u*tot; if(d<L1){ x=92-d*(52/L1); yy= d<52? 110 : 110; if(d>=52){ x=40; yy=110+(d-52)*(y-110)/(L1-52); } } else if(d<L1+L2){ x=40+(d-L1)*(160/L2); yy=y+10; } else { const e=d-L1-L2; x=200; yy=y-e*(y-110)/L3; if(yy<=110){ yy=110; } }
       s+=`<circle cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="3.5" fill="#E00000"/>`; }
-    s+=`<circle cx="120" cy="${y+10}" r="16" fill="none" stroke="#7030A0" stroke-width="2" stroke-dasharray="4 3"/><text x="120" y="270" text-anchor="middle" font-family="Inter,Arial" font-size="10.5" font-weight="700" fill="#4b1d70">dashed circle: the region</text><text x="120" y="285" text-anchor="middle" font-family="Inter,Arial" font-size="10.5" font-weight="700" fill="#4b1d70">zoomed in on the right →</text><text x="120" y="40" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="800" fill="${batt?"#00843c":"#c40000"}">${batt?"The copper bar conducts:":"Battery off: no current,"}</text><text x="120" y="57" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="800" fill="${batt?"#00843c":"#c40000"}">${batt?"the bulb lights":"the bulb is dark"}</text>`; }
+    s+=`<circle cx="120" cy="${y+10}" r="16" fill="none" stroke="#7030A0" stroke-width="2" stroke-dasharray="4 3"/><text x="120" y="270" text-anchor="middle" font-family="Inter,Arial" font-size="10.5" font-weight="700" fill="#4b1d70">dashed circle: the region</text><text x="120" y="285" text-anchor="middle" font-family="Inter,Arial" font-size="10.5" font-weight="700" fill="#4b1d70">shown zoomed in</text><text x="120" y="40" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="800" fill="${batt?"#00843c":"#c40000"}">${batt?"The copper bar conducts:":"Battery off: no current,"}</text><text x="120" y="57" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="800" fill="${batt?"#00843c":"#c40000"}">${batt?"the bulb lights":"the bulb is dark"}</text>`; }
   return s; };
 
 /* ---------- the electronegativity-difference spectrum: click the zone where a difference falls ---------- */
@@ -5479,7 +5490,7 @@ B.PolarityPredictor=function(host){
      {title:"Find the electronegativity difference of the bonds",body:el=>{ mark("s","d1"); el.innerHTML=`${!m.dia&&new Set(m.o).size>1?`<p class="muted" style="margin:0 0 6px">Use the ${bondLab} bond, the one with the larger difference.</p>`:""}<div class="id-eq"><span>${bondLab}:</span> ${hiLo[0].toFixed(2)} − ${hiLo[1].toFixed(2)} = <input class="inp id-bx" data-k="d" style="width:70px" inputmode="decimal" autocomplete="off" aria-label="difference"></div>`; },
       check:el=>{ const x=+el.querySelector('[data-k="d"]').value; return Math.abs(x-d)<=.005?true:"Subtract the smaller electronegativity from the larger one."; },good:`Difference = ${d.toFixed(2)}.`},
      {title:"Click where the difference falls on the scale",body:el=>{ el.innerHTML=`<div class="center pp-spec"></div>`; el._sp=B.ENSpectrum(el.querySelector(".pp-spec")); },
-      check:el=>{ const p=el._sp.pick(); if(!p) return "Click a range on the scale."; if(p==="ionic") return "These atoms are all nonmetals, and the difference is below 1.7: the bonds are covalent."; return p===kind?true:`${d.toFixed(2)} is ${kind==="nonpolar"?"less than 0.4":"between 0.4 and 1.7"}.`; },
+      check:(el,_,t)=>{ const p=el._sp.pick(); if(!p) return "Click a range on the scale."; if(p==="ionic") return "These atoms are all nonmetals, and the difference is below 1.7: the bonds are covalent."; return p===kind?true:t<3?`Compare ${d.toFixed(2)} with 0.4. Which side of 0.4 is it on?`:`${d.toFixed(2)} is ${kind==="nonpolar"?"less than 0.4":"between 0.4 and 1.7"}.`; },
       good:kind==="polar"?"Polar bonds.":"Nonpolar bonds: a molecule with only nonpolar bonds is nonpolar.",after:el=>{ el._sp.mark(d); mark(kind==="polar"?"d2":"n1"); }},
      ...(kind==="polar"?[{title:"Is the molecule symmetrical?",body:el=>{ el.innerHTML=yn("Symmetrical","Asymmetrical")+`<p class="muted" style="margin:6px 0 0;font-size:14px">Compare opposite sides (left vs. right, top vs. bottom). Lone pairs on the central atom count as a “different feature.”</p>`; pick(el); },
       check:el=>el._p===null?"Choose an answer.":el._p===I.sym?true:(I.sym?"The same atoms surround the central atom evenly, with no lone pairs on it, so the pulls cancel.":(m.dia?"The two ends are different atoms.":I.lp?"The lone pairs on the central atom push the bonds to one side.":"The atoms around the central atom are not all the same.")),
@@ -5522,9 +5533,9 @@ B.BondSeries=function(host){
     s+=B.bohrAtomPair(a,b,L,{k,n,la,lb,x0:X1-ra-11,y,er:5,nr:13}).g;
 
     const yl=y+Math.max(ra,rb)+26; s+=`<text x="${X1}" y="${yl}" text-anchor="middle" font-family="Inter,Arial" font-size="18" font-weight="800">${a}</text><text x="${X2}" y="${yl}" text-anchor="middle" font-family="Inter,Arial" font-size="18" font-weight="800">${b}</text>`;
-    const yb=yl+30; s+=`<path d="M${X1} ${yb-8}V${yb+4}M${X2} ${yb-8}V${yb+4}M${X1} ${yb-2}H${X2}" stroke="#2E75D6" stroke-width="2.5"/><text x="${(X1+X2)/2}" y="${yb-8}" text-anchor="middle" font-family="Inter,Arial" font-size="11" font-weight="800" fill="#005ea3">${L} pm</text>`;
-    const H=190, h=E/900*H; s+=`<rect x="470" y="44" width="54" height="${H}" fill="#f2f2f2" stroke="#1b2328" stroke-width="2"/><rect x="470" y="${44+H-h}" width="54" height="${h}" fill="#E00000" opacity=".8"/><text x="497" y="30" text-anchor="middle" font-family="Inter,Arial" font-size="7.5" font-weight="700">energy to break</text><text x="497" y="256" text-anchor="middle" font-family="Inter,Arial" font-size="11" font-weight="800" fill="#c40000">${E} kJ/mol</text>`;
-    if(set==="pol"&&idx===2){ const hv=(436+159)/2/900*H; s+=`<path d="M462 ${44+H-hv}H532" stroke="#7030A0" stroke-width="2.5" stroke-dasharray="5 3"/><text x="458" y="${44+H-hv+4}" text-anchor="end" font-family="Inter,Arial" font-size="6.5" font-weight="700" fill="#7030a0">average of H–H and F–F</text>`; }
+    const yb=yl+30; s+=`<path d="M${X1} ${yb-8}V${yb+4}M${X2} ${yb-8}V${yb+4}M${X1} ${yb-2}H${X2}" stroke="#2E75D6" stroke-width="2.5"/><text x="${(X1+X2)/2}" y="${yb-8}" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="800" fill="#005ea3">${L} pm</text>`;
+    const H=190, h=E/900*H; s+=`<rect x="470" y="44" width="54" height="${H}" fill="#f2f2f2" stroke="#1b2328" stroke-width="2"/><rect x="470" y="${44+H-h}" width="54" height="${h}" fill="#E00000" opacity=".8"/><text x="497" y="30" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="700">energy to break</text><text x="497" y="256" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="800" fill="#c40000">${E} kJ/mol</text>`;
+    if(set==="pol"&&idx===2){ const hv=(436+159)/2/900*H; s+=`<path d="M462 ${44+H-hv}H532" stroke="#7030A0" stroke-width="2.5" stroke-dasharray="5 3"/><text x="458" y="${44+H-hv+4}" text-anchor="end" font-family="Inter,Arial" font-size="13" font-weight="700" fill="#7030a0">average of<tspan x="458" dy="16">H–H and F–F</tspan></text>`; }
     svg.innerHTML=s; g.msg(B.BSMSG[set](idx),""); }
   tabs(); draw(); };
 
@@ -5613,9 +5624,9 @@ B.PennyDrops=function(host){
   const LIQ={water:{lab:"Water",max:38,why:"Water molecules hold onto each other with hydrogen bonds, so the surface can stretch into a tall dome.",col:"#9fd0ef"},alc:{lab:"Rubbing alcohol",max:12,why:"Each alcohol molecule has only one O–H group, so the attractions between molecules are weaker and the dome collapses sooner.",col:"#d9e9f2"},soap:{lab:"Soapy water",max:17,why:"Soap molecules crowd the surface and get between water molecules, weakening the attractions at the surface.",col:"#cfe6d8"}};
   let key="water", n=0, spilled=false, zoom=false, fall=null, spillT=0; const results={};
   const g=A.Game(host,{how:"Choose a liquid and add drops to the penny one at a time. How many fit before it spills? Turn on the magnifier to see the molecules at the surface. (Counts are typical classroom results.)",score:false});
-  g.seg("Liquid",Object.entries(LIQ).map(([k,v])=>[k,v.lab]),key,v=>{ key=v; n=0; spilled=false; g.msg(""); });
+  g.seg("Liquid",Object.entries(LIQ).map(([k,v])=>[k,v.lab]),key,v=>{ key=v; n=0; spilled=false; fall=null; g.msg(""); });
   const add=()=>{ if(spilled||fall) return; fall=performance.now(); };
-  g.button("Add a drop",add); g.button("+5 drops",()=>{ for(let i=0;i<5&&!spilled;i++){ n++; check(); } },"ghost"); g.button("Start over",()=>{ n=0; spilled=false; g.msg(""); },"ghost");
+  g.button("Add a drop",add); g.button("+5 drops",()=>{ for(let i=0;i<5&&!spilled;i++){ n++; check(); } },"ghost"); g.button("Start over",()=>{ n=0; spilled=false; fall=null; g.msg(""); },"ghost");
   { const lab=A.h("label",{class:"chk"}); lab.innerHTML=`<input type="checkbox"> Magnifier`; lab.querySelector("input").addEventListener("change",e=>{ zoom=e.target.checked; }); g.opts.appendChild(lab); }
   g.stage.innerHTML=`<svg class="sim" viewBox="0 0 560 270" role="img" aria-label="A penny with a dome of liquid on it"></svg>${B.imfKey(["hb","ldf"])}<div class="tbl-wrap pd-t"></div>`;
   const svg=g.stage.querySelector("svg");
@@ -5664,7 +5675,7 @@ B.Bench=function(host){
   const g=A.Game(host,{how:"Drag a tool onto the sample: the magnifier to zoom in, the hammer to strike it, the burner to heat it, the beaker to add water and the tester probes to check conductivity. In Mystery mode, identify the hidden solid from your results.",scoreText:()=>mode==="mystery"?`Mysteries solved ${right}`:""});
   g.seg("Mode",[["explore","Explore"],["mystery","Mystery solid"]],mode,v=>{ mode=v; if(v==="mystery") newMystery(); else { hidden=null; fresh(); } g.paint(); });
   g.button("Start over",()=>fresh(),"ghost");
-  g.stage.innerHTML=`<div class="pl-pick qc-o" style="margin-bottom:8px"></div><svg class="sim bench" viewBox="0 0 720 424" style="touch-action:none" role="img" aria-label="Lab bench with a sample and tools: magnifier, hammer, conductivity tester, burner and a beaker of water"></svg><div class="pl-ans" style="margin-top:10px"></div><div class="tbl-wrap bn-tbl"></div>`;
+  g.stage.innerHTML=`<div class="pl-pick qc-o" style="margin-bottom:8px"></div><svg class="sim bench" viewBox="0 0 720 424" style="touch-action:none" role="img" aria-label="Lab bench with a sample and tools: magnifier, hammer, conductivity tester, burner and a beaker of water"></svg><p class="bn-say" aria-live="polite"></p><div class="pl-ans" style="margin-top:10px"></div><div class="tbl-wrap bn-tbl"></div>`;
   const $=c=>g.stage.querySelector(c), svg=$("svg.bench"), SX=360, SY=250;
   const K=()=>mode==="mystery"?hidden:key, S=()=>B.SUBST[K()], F=()=>B.BENCHFACT[K()];
   function fresh(){ gen++; st={}; tools={...HOME}; Object.keys(tools).forEach(t=>tools[t]=HOME[t].slice()); lensOn=false; msgT="Drag a tool onto the sample."; anim=null; g.msg(""); pick(); }
@@ -5678,24 +5689,24 @@ B.Bench=function(host){
       if(b.dataset.a===S().type){ b.classList.add("right"); answered=true; if(g.win()) right++; g.paint(); g.msg(`✔ ${B.TYPENAME[S().type]}: it was ${S().lab}.`,"good"); table(); }
       else { b.classList.add("wrong"); g.lose(); g.msg(S().type==="ionic"?"Look again at conductivity: when does it conduct?":S().type==="metallic"?"Which type conducts as a solid?":S().type==="molecular"?"Look at the melting result and conductivity.":"Look at the hardness and the melting result.","bad"); } }));
     table(); }
-  function table(){ const ks=mode==="explore"?Object.keys(B.SUBST):[hidden]; const cell=(k,f)=>{ const r=rec[k]||{}; return r[f]===undefined?`<td class="bn-q">?</td>`:`<td>${r[f]}</td>`; };
+  function table(){ const ks=mode==="explore"?Object.keys(B.SUBST):[hidden]; const cell=(k,f)=>{ const r=rec[k]||{}; return r[f]===undefined?f==="liq"&&r.heat&&!/^melts/.test(r.heat)?`<td>not melted</td>`:`<td class="bn-q">?</td>`:`<td>${r[f]}</td>`; };
     $(".bn-tbl").innerHTML=`<table class="nt bn-t"><tr><th>Sample</th><th>Particles (zoom)</th><th>When struck</th><th>Burner (~1000 °C)</th><th>Conducts as a solid?</th><th>Conducts when melted?</th><th>In water</th></tr>${ks.map(k=>`<tr${k===K()?' class="sel"':""}><td><b>${mode==="mystery"&&!answered?"Mystery solid":B.SUBST[k].lab}</b></td>${cell(k,"zoom")}${cell(k,"hit")}${cell(k,"heat")}${cell(k,"sol")}${cell(k,"liq")}${cell(k,"aq")}</tr>`).join("")}</table>`; }
   /* actions */
   function act(tool){ const k=K(), T=S().type, f=F();
     if(tool==="lens"){ lensOn=true; msgT=`Zoomed in: ${({ionic:"positive and negative ions in a lattice",metallic:"positive metal ions in a sea of mobile electrons",molecular:"separate molecules with weak attractions between them",network:"atoms all joined by covalent bonds in a network"})[T]}.`; log("zoom",({ionic:"ions in a lattice",metallic:"ions + mobile electrons",molecular:"separate molecules",network:"network of atoms"})[T]); return; }
     if(tool==="hammer"){ if(st.melted||st.aq){ msgT="Click Start over to strike the solid."; return; } anim={t:"hammer",t0:performance.now()}; (G=>setTimeout(()=>{ if(G!==gen) return; st.hit=true; msgT=S().ham; log("hit",({shatter:"shatters (brittle)",flatten:"flattens (malleable)",powder:"crushes (soft)",dent:"dents (soft)",hard:"very hard"})[f.hit]); },420))(gen); return; }
     if(tool==="burner"){ if(st.aq){ msgT="Reset the sample first."; return; } anim={t:"heat",t0:performance.now()}; const mp=parseFloat(String(S().mp).replace(/[^\d.]/g,""))||0;
-      (G=>setTimeout(()=>{ if(G!==gen) return; if(f.melt===true){ st.melted=true; msgT=`It melts: ${S().mp}.`; log("heat",`melts (${S().mp.split(" (")[0]})`); } else if(f.melt==="burn"){ msgT="Magnesium catches fire in a burner flame and burns with a bright white light! (It melts at 650 °C.)"; log("heat","burns (melts at 650 °C)"); } else { msgT=`It does not melt in the burner flame. Melting point: ${S().mp}.`; log("heat","does not melt"); } },1500))(gen); return; }
+      (G=>setTimeout(()=>{ if(G!==gen) return; if(f.melt===true){ st.melted=true; msgT=`It melts: ${S().mp}.`; log("heat",`melts (${S().mp.split(" (")[0]})`); } else if(f.melt==="burn"){ st.burn=true; msgT="Magnesium catches fire in a burner flame and burns with a bright white light! (It melts at 650 °C.)"; log("heat","burns (melts at 650 °C)"); } else { msgT=`It does not melt in the burner flame. Melting point: ${S().mp}.`; log("heat","does not melt"); } },1500))(gen); return; }
     if(tool==="water"){ if(st.melted){ msgT="Reset the sample first."; return; } anim={t:"pour",t0:performance.now()}; msgT="Pouring water on the sample…"; (G=>setTimeout(()=>{ if(G!==gen) return; st.aq=true; st.aqT=performance.now(); st.hit=false; msgT=S().aq; log("aq",f.dis?"dissolves":"does not dissolve"); },900))(gen); return; }
     if(tool==="tester"){ const cond= T==="metallic" || (T==="ionic"&&(st.melted||st.aq)); anim={t:"test",t0:performance.now(),on:cond};
       if(st.aq){ msgT=cond?"The bulb lights: the solution conducts (free ions).":(F().dis?"The bulb stays dark: the dissolved molecules are neutral.":"The bulb stays dark."); log("aq",(F().dis?"dissolves":"does not dissolve")+(cond?"; conducts":"; does not conduct")); }
       else if(st.melted){ msgT=cond?"The bulb lights: the melted ions are free to move.":"The bulb stays dark: no free charged particles."; log("liq",cond?"yes":"no"); }
-      else { msgT=cond?(T==="metallic"?"The bulb lights: mobile electrons carry the current.":""):(T==="ionic"?"The bulb stays dark: the ions are locked in the lattice.":"The bulb stays dark."); log("sol",cond?"yes":"no"); if(T==="metallic") log("liq","yes"); } return; } }
+      else { msgT=cond?(T==="metallic"?"The bulb lights: mobile electrons carry the current.":""):(T==="ionic"?"The bulb stays dark: the ions are locked in the lattice.":"The bulb stays dark."); log("sol",cond?"yes":"no"); } return; } }
   B.svgDrag(svg,"[data-tool]",{onMove:(el,x,y)=>{ const t=el.dataset.tool; tools[t]=[x,y]; if(t==="lens") lensOn=Math.hypot(x-SX,y-(SY-20))<70; },
     onDrop:(el,x,y)=>{ const t=el.dataset.tool; const near=Math.hypot(x-SX,y-(SY-20))<120; if(near){ if(t!=="lens") tools[t]=HOME[t].slice(); act(t); if(t==="lens") tools.lens=[SX,SY-30]; } else { tools[t]=HOME[t].slice(); if(t==="lens") lensOn=false; } },
     onTap:(el)=>{ const t=el.dataset.tool; act(t); if(t==="lens") tools.lens=[SX,SY-30]; } });
   function draw(now){ if(!host.isConnected) return; const k=K(), T=S().type; const DK=A.OLDK; let s=`<rect width="720" height="424" fill="#fbf7f0"/>`+DK.bench(720,424,346)+[[70,259],[650,127],[650,254]].map(([x,y])=>`<rect x="${x-50}" y="${y}" width="100" height="8" rx="3" fill="#d9c9a3" stroke="#b9a67e" stroke-width="1.6"/>`).join("")+DK.standRing(SX-112,SX+92,SY+22,362,SY-40);
-    s+=`<text x="${SX}" y="28" text-anchor="middle" font-family="Inter,Arial" font-size="15" font-weight="800">${mode==="mystery"&&!answered?"Mystery solid":S().lab}</text><text x="${SX}" y="48" text-anchor="middle" font-family="Inter,Arial" font-size="9.5" fill="#5f6b72">${mode==="mystery"&&!answered?"":S().look}</text>`;
+    s+=`<text x="${SX}" y="28" text-anchor="middle" font-family="Inter,Arial" font-size="15" font-weight="800">${mode==="mystery"&&!answered?"Mystery solid":S().lab}</text><text x="${SX}" y="48" text-anchor="middle" font-family="Inter,Arial" font-size="13" fill="#5f6b72">${mode==="mystery"&&!answered?"":S().look}</text>`;
     /* tile + sample (+ burner glow) */
     const heating=anim&&anim.t==="heat"&&now-anim.t0<1500;
     s+=`<rect x="${SX-90}" y="${SY+10}" width="180" height="14" rx="3" fill="${heating?"#ffdcb3":"#fff"}" stroke="#9aa7ad"/>`;
@@ -5707,7 +5718,7 @@ B.Bench=function(host){
     if(heating) for(let w=0;w<3;w++){ const ph=now/220+w*2; s+=`<path d="M${SX-30+w*30} ${SY-40}q6 -10 0 -20t0 -20" fill="none" stroke="#f28c28" stroke-width="1.6" opacity="${(.25+.2*Math.sin(ph)).toFixed(2)}" transform="translate(${(Math.sin(ph)*3).toFixed(1)} ${(-((now/30+w*20)%20)).toFixed(1)})"/>`; }
     /* dissolving: particles spread through the water */
     if(st.aq&&F().dis){ const age=Math.min(1,(now-(st.aqT||0))/1200), IC={nacl:["Na","Cl"],kcl:["K","Cl"]}[k]||["Na","Cl"]; for(let q=0;q<26;q++){ const fr=v=>v-Math.floor(v), r1=fr(Math.sin(q*12.9898+1)*43758.5), r2=fr(Math.sin(q*78.233+3)*24634.6), px=SX-52+104*fr(r1+now/9000*(q%2?1:-1)), py=SY-42+54*fr(r2+Math.sin(now/700+q)*.03); const x=SX+(px-SX)*age, y=SY+4+(py-SY-4)*age; s+=T==="ionic"?`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="${({Na:ELC.Na,K:ELC.K,Cl:ELC.Cl})[IC[q%2?0:1]]||(q%2?"#2E75D6":ELC.O)}" stroke="#000" stroke-width=".6"/>`:`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="#fff" stroke="#7a8fa0" stroke-width=".8"/>`; } }
-    if(F().melt==="burn"&&rec[k]&&rec[k].heat&&rec[k].heat.startsWith("burns")&&!st.aq) s+=`<circle cx="${SX}" cy="${SY-10}" r="${30+Math.sin(now/50)*4}" fill="#fff" opacity=".9"/><circle cx="${SX}" cy="${SY-10}" r="50" fill="#fffbe0" opacity=".5"/>`;
+    if(st.burn&&!st.aq) s+=`<circle cx="${SX}" cy="${SY-10}" r="${30+Math.sin(now/50)*4}" fill="#fff" opacity=".9"/><circle cx="${SX}" cy="${SY-10}" r="50" fill="#fffbe0" opacity=".5"/>`;
     /* hammer swing */
     if(anim&&anim.t==="hammer"&&now-anim.t0<1100){ /* raised overhead (0–250 ms), strikes the top of the sample (250–420 ms), lifts back up (420–1100 ms) */
       const e=now-anim.t0, hit=e<250? 0 : e<420? (e-250)/170 : Math.max(0,1-(e-420)/500), ez=hit*hit*(3-2*hit), raise=e<250? e/250 : 1;
@@ -5730,7 +5741,8 @@ B.Bench=function(host){
     const [lx,ly]=tools.lens; const inner= lensOn? B.substPic(k).replace("<svg ",`<svg x="-62" y="-46" width="124" height="92" `) : "";
     s+=`<g data-tool="lens" tabindex="0" role="button" aria-label="magnifying glass" style="cursor:grab">${B.lensSVG(lx,ly,52,inner,"")}${!lensOn&&Math.hypot(lx-HOME.lens[0],ly-HOME.lens[1])<4?`<text x="${lx}" y="${ly+80}" text-anchor="middle" font-family="Inter,Arial" font-size="12" fill="#5f6b72">magnifier</text>`:""}</g>`;
     { const words=String(msgT).replace(/<[^>]+>/g,"").split(" "), L=[""]; words.forEach(w=>{ if((L[L.length-1]+" "+w).length>78&&L.length<3) L.push(w); else L[L.length-1]+=(L[L.length-1]?" ":"")+w; }); const hh=L.length*16+12;
-      s+=`<rect x="110" y="${416-hh}" width="500" height="${hh}" rx="8" fill="#fff" opacity=".95" stroke="#d9c9ac"/>${L.map((l,i)=>`<text x="${SX}" y="${416-hh+21+i*16}" text-anchor="middle" font-family="Inter,Arial" font-size="12.5" font-weight="700" fill="#1b2328">${l}</text>`).join("")}`; }
+      { const say=$(".bn-say"); if(say.dataset.t!==msgT){ say.dataset.t=msgT; say.innerHTML=msgT; } }
+      s+=`<g class="bn-msg"><rect x="110" y="${416-hh}" width="500" height="${hh}" rx="8" fill="#fff" opacity=".95" stroke="#d9c9ac"/>${L.map((l,i)=>`<text x="${SX}" y="${416-hh+21+i*16}" text-anchor="middle" font-family="Inter,Arial" font-size="12.5" font-weight="700" fill="#1b2328">${l}</text>`).join("")}</g>`; }
     svg.innerHTML=s; requestAnimationFrame(draw); }
   fresh(); requestAnimationFrame(draw); };
 
@@ -5810,7 +5822,7 @@ B.MetalCharge=function(host){
     let eq=null; const tokens=[...Array(F.nM)].map(()=>({sym:em.sym,q:null,pos:true,name:`${em.name} ion, charge unknown`})).concat([...Array(F.nN)].map(()=>({sym:en.sym,q:qn,pos:false,name:`${B.ideName(Zn)} ion, ${B.chg(qn)}`})));
     const steps=[
      {title:"Find the charge of the nonmetal ion",body:el=>{ el.innerHTML=`<p class="muted" style="margin:0 0 6px">${em.name} can have more than one charge, so its charge is not known yet. Nonmetals have only one charge, so start with the ${en.name.toLowerCase()} ion.</p><div class="id-eq">${B.chgCard(en.sym,"n")}</div>`; },
-      check:el=>{ const n=+val(el,"n"); return n===qn?true:`${en.name} is in group ${en.group}: it gains ${-qn} electron${qn<-1?"s":""}, so its charge is ${B.chg(qn)}.`; }, good:`Each ${B.ideName(Zn)} ion is ${B.ionLab(Zn,qn)}.`},
+      check:(el,_,t)=>{ const n=+val(el,"n"); return n===qn?true:B.chargeHint(Zn,qn,n,t); }, good:`Each ${B.ideName(Zn)} ion is ${B.ionLab(Zn,qn)}.`},
      {title:"Count the ions of each kind",body:el=>{ el.innerHTML=`<p class="muted" style="margin:0 0 6px">The subscripts in ${sub(F.f)} tell how many of each ion there are (no subscript means 1).</p><div class="id-eq">${lb("nm",`number of ${em.sym} ions`)}<span style="width:24px"></span>${lb("nn",`number of ${en.sym} ions`)}</div>`; },
       check:el=>{ if(+val(el,"nm")!==F.nM) return `Look at the subscript after ${em.sym}${F.nM===1?": there is none, so there is 1":""}.`; if(+val(el,"nn")!==F.nN) return `Look at the subscript after ${en.sym}${F.nN===1?": there is none, so there is 1":""}.`; return true; },
       good:`${F.nM} ${em.sym} ion${F.nM>1?"s":""} and ${F.nN} ${en.sym} ion${F.nN>1?"s":""}.`},
@@ -5822,14 +5834,14 @@ B.MetalCharge=function(host){
           <tr><td><b style="color:#c40000">${en.sym} ions</b></td><td>${F.nN}</td><td class="op">×</td><td>${B.chg(qn)}</td><td class="op">=</td><td><span class="calc-n">1</span>${bx("neg","−?")}</td></tr>
           <tr><td><b style="color:#005ea3">${em.sym} ions</b></td><td>${F.nM}</td><td class="op">×</td><td><span class="calc-n">3</span>${bx("q","?")}</td><td class="op">=</td><td><span class="calc-n">2</span>${bx("pos","+?")}</td></tr>
           <tr class="calc-tot"><td colspan="5" style="text-align:right"><b>Total charge of the compound</b></td><td><b>0</b></td></tr></table></div>`; B.orderBoxes(el); },
-      check:el=>{ const a=chg(val(el,"neg")), b=chg(val(el,"pos")), q=chg(val(el,"q")); if(a!==neg) return `Add the ${en.sym} charges: ${F.nN} × (${B.chg(qn)}) = ? Include the negative sign.`; if(b!==-neg) return `The positive charges must cancel ${-neg}−, so the ${em.sym} ions together are ${-neg}+.`; if(q!==qm) return `Share ${-neg}+ equally among ${F.nM} ${em.sym} ion${F.nM>1?"s":""}: ${-neg} ÷ ${F.nM} = ?`; return true; },
+      check:(el,_,t)=>{ const a=chg(val(el,"neg")), b=chg(val(el,"pos")), q=chg(val(el,"q")); if(a!==neg) return `Add the ${en.sym} charges: ${F.nN} × (${B.chg(qn)}) = ? Include the negative sign.`; if(b!==-neg) return B.hint(t,`The two totals must add to zero. What total charge do the ${em.sym} ions need to cancel ${-neg}−?`,`The positive charges must cancel ${-neg}−, so the ${em.sym} ions together are ${-neg}+.`); if(q!==qm) return `Share ${-neg}+ equally among ${F.nM} ${em.sym} ion${F.nM>1?"s":""}: ${-neg} ÷ ${F.nM} = ?`; return true; },
       good:`Each ${em.sym} ion is ${B.ionLab(Zm,qm)}: ${F.nM}(${qm}+) + ${F.nN}(${-qn}−) = 0.`},
      {title:"Name the compound",body:el=>{ el.innerHTML=`<p class="muted" style="margin:0 0 6px">Name of the metal, its charge as a Roman numeral in parentheses, then the nonmetal with the ending changed to “-ide”.</p><div class="id-eq"><input class="inp id-bx" data-k="nm" style="width:240px" autocomplete="off" aria-label="Name"></div>`; },
-      check:el=>{ const v=B.normName(el.querySelector('[data-k="nm"]').value), w=B.normName(name); if(v===w) return true;
+      check:(el,_,t)=>{ const v=B.normName(el.querySelector('[data-k="nm"]').value), w=B.normName(name); if(v===w) return true;
         if(!/\(/.test(v)) return `${em.name} can have more than one charge, so the name needs a Roman numeral in parentheses.`;
-        if(!v.includes(`(${B.ROMAN[qm].toLowerCase()})`)) return `The Roman numeral is the charge of each ${em.sym} ion: ${qm} = ${B.ROMAN[qm]}.`;
-        if(!v.endsWith(B.ideName(Zn))) return `Change the ending of ${en.name.toLowerCase()} to “-ide”: ${B.ideName(Zn)}.`;
-        return `Check the spelling: ${em.name.toLowerCase()}(${B.ROMAN[qm]}) ${B.ideName(Zn)}.`; },
+        if(!v.includes(`(${B.ROMAN[qm].toLowerCase()})`)) return B.hint(t,`The Roman numeral is the charge of each ${em.sym} ion, which you found in step 4.`,`The Roman numeral is the charge of each ${em.sym} ion: ${qm} = ${B.ROMAN[qm]}.`);
+        if(!v.endsWith(B.ideName(Zn))) return B.hint(t,`Change the ending of ${en.name.toLowerCase()} to “-ide”.`,`Change the ending of ${en.name.toLowerCase()} to “-ide”: ${B.ideName(Zn)}.`);
+        return B.hint(t,`Check the name and spelling of the metal. ${em.sym} is on the periodic table.`,`Check the spelling: ${em.name.toLowerCase()}(${B.ROMAN[qm]}) ${B.ideName(Zn)}.`); },
       good:`${name[0].toUpperCase()+name.slice(1)}.`}];
     B.Stepper(holder.querySelector(".id-steps"),steps,{onFinish:()=>{ if(g.win()) done++; g.paint(); g.msg(`✔ ${sub(F.f)} is ${name}. Click <b>Next</b> for another one.`,"good"); },onMiss:()=>g.lose()}); }
   next(); };
@@ -5837,7 +5849,7 @@ B.MetalCharge=function(host){
 /* Prefix Practice (round 2): the prefix table sits beside the game and highlights the numbers in use; in Name → Formula, click the prefixes in the name */
 B.CovName=function(host){
   let mode="f2n", done=0, cur=null, order=[], k=0, hl={};
-  const g=A.Game(host,{how:"Use the prefix table beside the game. It highlights the numbers you use. In Name → Formula, click each prefix in the name to find its number.",scoreText:()=>`Completed ${done}`});
+  const g=A.Game(host,{how:"Use the prefix table in the game. It highlights the numbers you use. In Name → Formula, click each prefix in the name to find its number.",scoreText:()=>`Completed ${done}`});
   g.seg("Mode",[["f2n","Formula → Name"],["n2f","Name → Formula"]],mode,v=>{ mode=v; build(); });
   g.button("New compound",()=>next(),"ghost");
   g.stage.innerHTML=`<div class="fl-grid pf-grid"><div data-r="game"></div><div class="fl-chart" data-r="tbl"></div></div>`;
@@ -5853,21 +5865,21 @@ B.CovName=function(host){
     const steps=[
      {title:mode==="f2n"?"Count the atoms of each element":"Turn each prefix into a number",body:el=>{ el.innerHTML=`<div class="id-eq">${num("a",`${e1.sym} atoms`)}<span style="width:22px"></span>${num("b",`${e2.sym} atoms`)}</div>`;
         A.$$("input",el).forEach(i=>i.addEventListener("input",()=>{ const w=i.dataset.k; Object.keys(hl).forEach(n=>{ if(hl[n]===w) delete hl[n]; }); const n=+i.value; if(n>=1&&n<=10) hl[n]=w; table(); })); },
-      check:el=>{ const a=+el.querySelector('[data-k="a"]').value, b=+el.querySelector('[data-k="b"]').value;
-        if(a!==p.n1) return mode==="f2n"?`Look at the subscript after ${e1.sym}${p.n1===1?" (none means 1)":""}.`:(p.n1===1?"There is no prefix on the first element, so there is 1 atom.":`“${B.PREFIX[p.n1]}-” means ${p.n1}.`);
-        if(b!==p.n2) return mode==="f2n"?`Look at the subscript after ${e2.sym}${p.n2===1?" (none means 1)":""}.`:`“${B.PREFIX[p.n2]}-” means ${p.n2}.`; return true; },
+      check:(el,_,t)=>{ const a=+el.querySelector('[data-k="a"]').value, b=+el.querySelector('[data-k="b"]').value;
+        if(a!==p.n1) return mode==="f2n"?`Look at the subscript after ${e1.sym}${p.n1===1?" (none means 1)":""}.`:(p.n1===1?"There is no prefix on the first element, so there is 1 atom.":B.hint(t,`Find “${B.PREFIX[p.n1]}-” in the prefix table.`,`“${B.PREFIX[p.n1]}-” means ${p.n1}.`));
+        if(b!==p.n2) return mode==="f2n"?`Look at the subscript after ${e2.sym}${p.n2===1?" (none means 1)":""}.`:B.hint(t,`Find “${B.PREFIX[p.n2]}-” in the prefix table.`,`“${B.PREFIX[p.n2]}-” means ${p.n2}.`); return true; },
       good:`${p.n1} ${e1.sym} and ${p.n2} ${e2.sym}.`},
      mode==="f2n"?
      {title:"Write the name",body:el=>{ el.innerHTML=`<p class="muted" style="margin:0 0 6px">Prefix + first element (leave off “mono-”), then prefix + second element ending in “-ide”. Drop the a or o of a prefix before “oxide”.</p><div class="id-eq"><input class="inp id-bx" data-k="n" style="width:280px" autocomplete="off" aria-label="Name"></div>`; },
-      check:el=>{ const v=B.normName(el.querySelector('[data-k="n"]').value); if(v===name||v===B.covName(cur,true)) return true;
+      check:(el,_,t)=>{ const v=B.normName(el.querySelector('[data-k="n"]').value); if(v===name||v===B.covName(cur,true)) return true;
         if(/^mono/.test(v)) return "Leave off “mono-” on the first element.";
-        if(!v.endsWith(B.IDE[p.Z2].toLowerCase())) return `The second element ends in “-ide”: ${B.IDE[p.Z2].toLowerCase()}.`;
-        const [v1]=v.split(" "), el1=e1.name.toLowerCase(); if(v1!==name.split(" ")[0]){ if(!v1.endsWith(el1)) return `Check the spelling of the first element: <b>${el1}</b>.`; return p.n1>1?`Check the prefix on ${el1}: ${p.n1} atoms is “${B.PREFIX[p.n1]}-”.`:`There is 1 ${e1.sym} atom, so ${el1} gets no prefix.`; }
-        return `Check the prefix on the second element: ${p.n2} atom${p.n2>1?"s is":" is"} “${B.PREFIX[p.n2]}-”.`; },
+        if(!v.endsWith(B.IDE[p.Z2].toLowerCase())) return B.hint(t,`Change the ending of ${e2.name.toLowerCase()}, the second element, to “-ide”.`,`The second element ends in “-ide”: ${B.IDE[p.Z2].toLowerCase()}.`);
+        const [v1]=v.split(" "), el1=e1.name.toLowerCase(); if(v1!==name.split(" ")[0]){ if(!v1.endsWith(el1)) return B.hint(t,`Check the name and spelling of the first element, ${e1.sym}.`,`Check the spelling of the first element: <b>${el1}</b>.`); return p.n1>1?B.hint(t,`Check the prefix on ${el1}. There are ${p.n1} atoms: find ${p.n1} in the prefix table.`,`Check the prefix on ${el1}: ${p.n1} atoms is “${B.PREFIX[p.n1]}-”.`):`There is 1 ${e1.sym} atom, so ${el1} gets no prefix.`; }
+        return B.hint(t,`Check the prefix on the second element. There ${p.n2>1?`are ${p.n2} atoms`:"is 1 atom"}: find ${p.n2} in the prefix table.`,`Check the prefix on the second element: ${p.n2} atom${p.n2>1?"s is":" is"} “${B.PREFIX[p.n2]}-”.`); },
       good:`${sub(cur)} is ${name}.`}
      :
      {title:"Write the formula",body:el=>{ el.innerHTML=`<div class="id-eq"><input class="inp id-bx f-auto" data-k="f" style="width:140px" autocomplete="off" aria-label="Formula"><span class="id-fp"></span></div>`; },
-      check:el=>{ const v=B.normF(el.querySelector('[data-k="f"]').value); if(v===cur) return true; if(v.toLowerCase()===cur.toLowerCase()) return "Check your capital letters."; return `Write ${e1.sym} with subscript ${p.n1>1?p.n1:"(none)"}, then ${e2.sym} with subscript ${p.n2>1?p.n2:"(none)"}. Do not reduce: the prefixes give the exact numbers.`; },
+      check:(el,_,t)=>{ const v=B.normF(el.querySelector('[data-k="f"]').value); if(v===cur) return true; if(v.toLowerCase()===cur.toLowerCase()) return "Check your capital letters."; return t<3?"Write each symbol with its number from step 1 as the subscript (leave off a subscript of 1). Do not reduce: the prefixes give the exact numbers.":`Write ${e1.sym} with subscript ${p.n1>1?p.n1:"(none)"}, then ${e2.sym} with subscript ${p.n2>1?p.n2:"(none)"}. Do not reduce: the prefixes give the exact numbers.`; },
       good:`${name} is ${sub(cur)}.`}];
     B.Stepper($("game").querySelector(".id-steps"),steps,{onFinish:()=>{ if(g.win()) done++; g.paint(); g.msg(`✔ ${sub(cur)}: ${name}. Click <b>Next</b> for another one.`,"good"); },onMiss:()=>g.lose()}); }
   next(); };
@@ -6089,7 +6101,7 @@ B.ViscRace=function(host){
   function draw(now){ if(!host.isConnected) return; if(on){ t+=(now-last)/1000; last=now; } let s=`<rect width="700" height="330" fill="#fff"/>`;
     LQ.forEach(([k,lb,f,v,c],i)=>{ const x=X(i), depth=Math.min(1,t*.5/Math.sqrt(v));
       s+=`<rect x="${x-36}" y="30" width="72" height="210" fill="${c}" stroke="#1b2328" stroke-width="2.5"/><circle cx="${x}" cy="${44+depth*180}" r="11" fill="#5f6b72" stroke="#000"/><circle cx="${x-3}" cy="${41+depth*180}" r="3" fill="#fff" opacity=".7"/><text x="${x}" y="260" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="800">${lb}</text><text x="${x}" y="276" text-anchor="middle" font-family="Inter,Arial" font-size="11" fill="#5f6b72">${f}</text>`;
-      if(on) s+=`<text x="${x}" y="22" text-anchor="middle" font-family="Inter,Arial" font-size="9" font-weight="700" fill="${depth>=1?"#00843c":"#5f6b72"}">${depth>=1?"reached the bottom":"falling…"}</text>`; });
+      if(on) s+=`<text x="${x}" y="22" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="700" fill="${depth>=1?"#00843c":"#5f6b72"}">${depth>=1?"reached the bottom":"falling…"}</text>`; });
     const over=LQ.findIndex((q,i)=>Math.abs(lens[0]-X(i))<46&&lens[1]<250);
     s+=`<g data-lens="1" style="cursor:grab">${B.lensSVG(lens[0],lens[1],62,over>=0?B.zoomLiquid(LQ[over][0],now/1000):"",over>=0?cap(LQ[over][0]):"",700)}</g>`;
     if(over<0) s+=`<text x="${lens[0]}" y="${lens[1]+4}" text-anchor="middle" font-family="Inter,Arial" font-size="11" font-weight="700" fill="#2c3438">drag me</text>`;
@@ -6271,10 +6283,10 @@ B.DissolveLab=function(host){
   g.seg("Solute",Object.entries(B.SOLUTES).map(([k,v])=>[k,v.lab]),su,v=>{ su=v; reset(); });
   g.seg("Solvent",Object.entries(B.SOLVENTS).map(([k,v])=>[k,v.lab]),sv,v=>{ sv=v; reset(); });
   let showQ=false; { const lab=A.h("label",{class:"chk"}); lab.innerHTML=`<input type="checkbox"> Show partial charges (δ+ and δ−)`; lab.querySelector("input").addEventListener("change",e=>{ showQ=e.target.checked; }); g.opts.appendChild(lab); }
-  g.stage.innerHTML=`<p class="dl-h"><b>1. Look at the particles.</b> Is each substance ionic, polar or nonpolar? Look at its shape and turn on the partial charges.</p><svg class="sim dl-look" viewBox="0 0 640 250" role="img" aria-label="Magnified views of the solute and the solvent before mixing"></svg>${B.imfKey(["hb","ldf"])}
+  g.stage.innerHTML=`<p class="dl-h"><b>1. Look at the particles.</b> Is each substance ionic, polar or nonpolar? Look at its shape and turn on the partial charges.</p><div class="dl-scr"><svg class="sim dl-look" viewBox="0 0 640 250" role="img" aria-label="Magnified views of the solute and the solvent before mixing"></svg></div>${B.imfKey(["hb","ldf"])}
    <p class="dl-h"><b>2. Predict.</b></p><div class="qc-o dl-pred" style="justify-content:center;margin-bottom:8px"><button type="button" data-p="yes">It will dissolve</button><button type="button" data-p="no">It will not dissolve</button></div>
    <p class="dl-h"><b>3. Mix them.</b></p><div class="dl-mixrow"><button type="button" class="btn" data-mix="1">Mix the solute into the solvent</button></div>
-   <div class="dl-res" hidden><svg class="sim dl-mix" viewBox="0 0 640 300" role="img" aria-label="A beaker and a magnified view of the solute and solvent particles after mixing"></svg>${B.imfKey(["id","hb","ldf"])}</div><div class="tbl-wrap dl-t"></div>`;
+   <div class="dl-res" hidden><div class="dl-scr"><svg class="sim dl-mix" viewBox="0 0 640 300" role="img" aria-label="A beaker and a magnified view of the solute and solvent particles after mixing"></svg></div>${B.imfKey(["id","hb","ldf"])}</div><div class="tbl-wrap dl-t"></div>`;
   const svg=g.stage.querySelector("svg.dl-mix"), look=g.stage.querySelector("svg.dl-look");
   A.$$("[data-p]",g.stage).forEach(b=>b.addEventListener("click",()=>{ if(mixed) return; pred=b.dataset.p; A.$$("[data-p]",g.stage).forEach(x=>x.classList.toggle("sel",x===b)); }));
   g.stage.querySelector("[data-mix]").addEventListener("click",()=>{ if(mixed) return; if(!pred){ g.msg("Make a prediction first.","warn"); return; } mixed=performance.now(); g.stage.querySelector(".dl-res").hidden=false; const ok=dis()===(pred==="yes");
@@ -6330,7 +6342,7 @@ B.DissolveLab=function(host){
       sol.forEach(([x,y],i)=>z+=soluteG(su,x,y,i)); }
     if(mixed&&d&&sv==="water"&&A.SOLV&&(su==="nacl"||su==="sugar")) z=A.SOLV.labZoom(su,(now-mixed)/1000);
     s+=`<path d="M220 160L340 150" stroke="#2c3438" stroke-width="1.3" stroke-dasharray="4 3"/>`+B.lensSVG(450,150,104,z,"").replace(/<line[^>]*stroke-width="12"[^>]*\/>|<g class="lh".*?<\/g>/,"");
-    s+=`<text x="450" y="290" text-anchor="middle" font-family="Inter,Arial" font-size="8.5" font-weight="700" fill="#5f6b72">${!mixed?"before mixing":d?(u<1?(su==="nacl"?"dissolving: water molecules pull the ions away from the solid":"dissolving: solute particles move in among the solvent molecules"):(su==="nacl"?"dissolved: each ion is surrounded by water molecules":"dissolved: solute particles spread out among the solvent")):"does not dissolve: the solute stays together"}</text>`;
+    s+=`<text x="450" y="290" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="700" fill="#5f6b72">${!mixed?"before mixing":(d?(u<1?(su==="nacl"?"dissolving: water molecules pull the ions away|from the solid":"dissolving: solute particles move in|among the solvent molecules"):(su==="nacl"?"dissolved: each ion is surrounded|by water molecules":"dissolved: solute particles spread out|among the solvent")):"does not dissolve:|the solute stays together").split("|").map((w,i)=>`<tspan x="450" dy="${i?15:-10}">${w}</tspan>`).join("")}</text>`;
     svg.innerHTML=s; requestAnimationFrame(draw); }
   table(); requestAnimationFrame(draw); };
 })();
@@ -6608,8 +6620,8 @@ R.Predict=function(host,o){ let order=[], k=0, cur=null, done=0;
     holder.innerHTML=`<div class="id-title">Predict the products: <b>${lhs} → ?</b></div>${o.side?`<div class="pr-side">${o.side(it)}</div>`:""}<div class="id-steps"></div>`;
     const steps=[];
     (o.steps||["cat","write","bal"]).forEach(st=>{
-      if(st==="type") steps.push({title:"Synthesis or decomposition?",body:el=>choice(el,[["syn","Synthesis: two or more substances combine"],["dec","Decomposition: one compound breaks apart"]],"How many reactants are there?"),check:el=>!el._v?"Choose one.":el._v===(it.r.length===1?"dec":"syn")?true:(it.r.length===1?"There is only one reactant, and it breaks apart: decomposition.":"Two reactants combine into one product: synthesis."),good:it.r.length===1?"Decomposition: one reactant breaks apart.":"Synthesis: the reactants combine."});
-      if(st==="cat") steps.push({title:o.catTitle||"What kind of reaction is it?",body:el=>choice(el,(o.cats||[]).filter(c=>!c[2]||c[2]===(it.r.length===1?"dec":"syn")),o.catPrompt||"Use the table in the notes."),check:el=>!el._v?"Choose one.":el._v===it.cat?true:(o.catHint?o.catHint(it,el._v):"Look again at the types of reactants."),good:o.catGood?o.catGood(it):"Correct."});
+      if(st==="type") steps.push({title:"Synthesis or decomposition?",body:el=>choice(el,[["syn","Synthesis: two or more substances combine"],["dec","Decomposition: one compound breaks apart"]],"How many reactants are there?"),check:(el,_,t)=>!el._v?"Choose one.":el._v===(it.r.length===1?"dec":"syn")?true:"Count the substances before the arrow. Does this reaction start with one substance or with two?"+(t<3?"":it.r.length===1?" There is one, and it breaks apart: decomposition.":" There are two, and they combine: synthesis."),good:it.r.length===1?"Decomposition: one reactant breaks apart.":"Synthesis: the reactants combine."});
+      if(st==="cat") steps.push({title:o.catTitle||"What kind of reaction is it?",body:el=>choice(el,(o.cats||[]).filter(c=>!c[2]||c[2]===(it.r.length===1?"dec":"syn")),o.catPrompt||"Use the table in the notes."),check:(el,_,t)=>!el._v?"Choose one.":el._v===it.cat?true:t<3?"Look again at the kinds of substances in the reactants.":`${o.catHint?o.catHint(it,el._v)+" ":""}The answer is “${(o.cats.find(c=>c[0]===it.cat)||[,""])[1]}.”`,good:o.catGood?o.catGood(it):"Correct."});
       if(st==="active") steps.push({title:"Compare their activity",body:el=>{ choice(el,it.cmp.map(e=>[e,sub(e)]),`Find ${it.cmp.map(sub).join(" and ")} on the activity series. Which one is more active (higher on the list)?`); el.insertAdjacentHTML("beforeend",R.actTable(it.cmp)); },check:el=>!el._v?"Choose one.":el._v===it.more?true:"Higher on the activity series means more active. Look again.",good:`${sub(it.more)} is more active.`});
       if(st==="react") steps.push({title:"Does a reaction occur?",body:el=>choice(el,[["yes","Yes, a reaction occurs"],["no","No reaction"]],o.reactPrompt||"A reaction occurs only if the lone element is more active than the element it would replace."),check:el=>!el._v?"Choose one.":(el._v==="no")===!!it.none?true:(it.none?o.noHint(it):o.yesHint(it)),good:it.none?"No reaction occurs.":"A reaction occurs."});
       if(st==="ions") steps.push({title:"Find the positive and negative ions",body:el=>{ el.innerHTML=`<p class="muted" style="margin:0 0 6px">Click each ion in the reactants. One click marks it <b style="color:#005ea3">positive (+)</b>, a second click marks it <b style="color:#c40000">negative (−)</b>, a third click clears it.</p><div class="dr-eq">${it.r.map((f,k)=>{ const [a,b]=R.splitIonic(f); return `${k?`<span class="dr-op">+</span>`:""}<span class="dr-cmp"><button type="button" class="dr-part" data-i="${2*k}"><span class="dr-badge"></span>${sub(a)}</button><button type="button" class="dr-part" data-i="${2*k+1}"><span class="dr-badge"></span>${sub(b)}</button></span>`; }).join("")}<span class="dr-op">→</span><span class="dr-op">?</span></div><div class="dr-key"><span class="dr-kp">+ positive ion</span><span class="dr-kn">− negative ion</span></div>`;
@@ -6626,20 +6638,21 @@ R.Predict=function(host,o){ let order=[], k=0, cur=null, done=0;
           A.$$(".dr-pool .dr-ion",el).forEach(chip=>{ const i=+chip.dataset.i;
             chip.addEventListener("pointerdown",ev=>{ ev.preventDefault(); const r=chip.getBoundingClientRect(); const fl=chip.cloneNode(true); fl.classList.add("dr-fly"); fl.classList.remove("used"); fl.style.left=r.left+"px"; fl.style.top=r.top+"px"; document.body.appendChild(fl); const ox=ev.clientX, oy=ev.clientY; let moved=false, raf=0, px=0, py=0;
               const mv=e=>{ px=e.clientX-ox; py=e.clientY-oy; if(Math.hypot(px,py)>4) moved=true; if(!raf) raf=requestAnimationFrame(()=>{ raf=0; fl.style.transform=`translate3d(${px}px,${py}px,0)`; }); const h=hit(e); A.$$(".dr-box",el).forEach(s=>s.classList.toggle("hov",s===h)); };
-              const up=e=>{ window.removeEventListener("pointermove",mv); window.removeEventListener("pointerup",up); fl.remove(); A.$$(".dr-box",el).forEach(s=>s.classList.remove("hov"));
+              const up=e=>{ window.removeEventListener("pointermove",mv); window.removeEventListener("pointerup",up); window.removeEventListener("pointercancel",up); fl.remove(); A.$$(".dr-box",el).forEach(s=>s.classList.remove("hov")); if(e.type==="pointercancel") return;
                 if(!moved){ pick=pick===i?null:i; A.$$(".dr-pool .dr-ion",el).forEach(c=>c.classList.toggle("sel",+c.dataset.i===pick)); return; } const h=hit(e); if(h) place(i,+h.dataset.k); };
-              window.addEventListener("pointermove",mv); window.addEventListener("pointerup",up); }); });
+              window.addEventListener("pointermove",mv); window.addEventListener("pointerup",up); window.addEventListener("pointercancel",up); }); });
           A.$$(".dr-box",el).forEach(bx=>{ const go=()=>{ if(pick===null) return; place(pick,+bx.dataset.k); pick=null; A.$$(".dr-pool .dr-ion",el).forEach(c=>c.classList.remove("sel")); }; bx.addEventListener("click",go); bx.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } }); });
           el._place=place; },
-        check:el=>{ for(const b of el._b){ if(b.p===undefined||b.n===undefined) return "Each new compound needs one positive ion and one negative ion."; }
-          for(const b of el._b){ if(b.n===b.p+1) return `${it.ions[b.p][0]} and ${it.ions[b.n][0]} are already partners in ${sub(it.r[b.p/2])}. Swap: each positive ion takes the negative ion from the other compound.`; } return true; },
+        check:(el,_,t)=>{ for(const b of el._b){ if(b.p===undefined||b.n===undefined) return "Each new compound needs one positive ion and one negative ion."; }
+          for(const b of el._b){ if(b.n===b.p+1) return `${it.ions[b.p][0]} and ${it.ions[b.n][0]} are already partners in ${sub(it.r[b.p/2])}. Swap: each positive ion takes the negative ion from the other compound.${t<3?"":` ${it.ions[0][0]} pairs with ${it.ions[3][0]}, and ${it.ions[2][0]} pairs with ${it.ions[1][0]}.`}`; } return true; },
         good:`${it.ions[0][0]} pairs with ${it.ions[3][0]}, and ${it.ions[2][0]} pairs with ${it.ions[1][0]}.`});
       if(st==="rt") steps.push({title:"Does a solid, water, or a gas form? Use the Reference Table",body:el=>{ const prods=it.p||[];
           el.innerHTML=`<div class="rt-box"><b>Reference Table: Selected Ions Forming Aqueous Solutions</b><span>Group 1 ions (Li<sup>+</sup>, Na<sup>+</sup>, K<sup>+</sup>, …) · ammonium, NH<sub>4</sub><sup>+</sup> · acetate, C<sub>2</sub>H<sub>3</sub>O<sub>2</sub><sup>−</sup> · chlorate, ClO<sub>3</sub><sup>−</sup> · hydrogen carbonate, HCO<sub>3</sub><sup>−</sup> · nitrate, NO<sub>3</sub><sup>−</sup></span></div>${it.given?`<div class="rt-given"><b>Given:</b> ${it.given}</div>`:""}<p class="muted" style="margin:6px 0">A compound that contains an ion on this list stays dissolved (aq). Water is a liquid (l). Choose the phase of each product.</p><div class="tbl-wrap"><table class="nt calc-t" style="max-width:600px"><tr><th>Product</th><th>Phase</th></tr>${prods.map(f=>`<tr><td><b style="font-size:18px">${sub(f)}</b></td><td><div class="qc-o" data-f="${f}"><button type="button" data-v="aq">(aq) dissolved</button><button type="button" data-v="s">(s) solid</button><button type="button" data-v="l">(l) liquid</button><button type="button" data-v="g">(g) gas</button></div></td></tr>`).join("")}</table></div>
             <p class="muted" style="margin:8px 0 6px">A double replacement reaction occurs when a <b>solid (precipitate)</b>, <b>water</b>, or a <b>gas</b> forms. What formed?</p><div class="qc-o" data-f="__why"><button type="button" data-v="s">A solid (precipitate)</button><button type="button" data-v="water">Water</button><button type="button" data-v="gas">A gas</button><button type="button" data-v="none">None of these: no reaction</button></div>`;
           el._p={}; A.$$("[data-f]",el).forEach(g=>A.$$("button",g).forEach(b=>b.addEventListener("click",()=>{ el._p[g.dataset.f]=b.dataset.v; A.$$("button",g).forEach(x=>x.classList.toggle("sel",x===b)); }))); },
-        check:el=>{ for(const f of (it.p||[])){ const want=f===it.ppt?"s":f==="H2O"?"l":f===it.gas?"g":"aq", got=el._p[f]; if(!got) return "Choose a phase for each product."; if(got!==want) return want==="aq"?`${sub(f)} contains an ion from the Reference Table list, so it stays dissolved (aq).`:want==="l"?"Water forms as a liquid (l).":want==="g"?`Read the Given information about ${sub(f)}.`:`${sub(f)} has no ion from the list. Read the Given information: it does not dissolve.`; }
-          const why=it.ppt?"s":it.water?"water":it.gas?"gas":"none"; if(!el._p.__why) return "Choose what formed."; if(el._p.__why!==why) return why==="none"?"Every product stays dissolved (aq): nothing new formed, so no reaction occurs.":"Look at the phases you chose: which product is not (aq)?"; return true; },
+        check:(el,_,t)=>{ for(const f of (it.p||[])){ if(!el._p[f]) return "Choose a phase for each product."; } if(!el._p.__why) return "Choose what formed.";
+          for(const f of (it.p||[])){ const want=f===it.ppt?"s":f==="H2O"?"l":f===it.gas?"g":"aq", got=el._p[f]; if(got!==want) return t<3&&want!=="g"? (want==="l"?"Look again at the phase of water in the directions above.":`Look again at ${sub(f)}. Is one of its ions on the Reference Table list?`) : want==="aq"?`${sub(f)} contains an ion from the Reference Table list, so it stays dissolved (aq).`:want==="l"?"Water forms as a liquid (l).":want==="g"?`Read the Given information about ${sub(f)}.`:`${sub(f)} has no ion from the list. Read the Given information: it does not dissolve.`; }
+          const why=it.ppt?"s":it.water?"water":it.gas?"gas":"none"; if(el._p.__why!==why) return why==="none"&&t>=3?"Every product stays dissolved (aq): nothing new formed, so no reaction occurs.":"Look at the phases you chose: is any product not (aq)?"+(t<3?"":why==="s"?" The solid is the precipitate.":why==="water"?" Water formed.":" A gas formed."); return true; },
         good:it.ppt?`${sub(it.ppt)} is a solid precipitate, so a reaction occurs.`:it.water?"Water forms, so a reaction occurs.":it.gas?`${sub(it.gas)} gas forms, so a reaction occurs.`:"Both products stay dissolved: no precipitate, water, or gas, so no reaction occurs."});
       if(st==="sol") steps.push({title:"Check the solubility table",body:el=>{ const opts=(it.p||[]).filter(f=>f!=="H2O"&&f!==it.gas).map(f=>[f,`${sub(f)} is insoluble (a precipitate forms)`]); if(it.water) opts.push(["water","Water forms"]); if(it.gas) opts.push(["gas",`${sub(it.gas)} gas forms`]); opts.push(["none","Both products are soluble: no reaction"]); choice(el,opts,"Look up each new compound in the solubility table. A reaction occurs if a product is insoluble, or if water or a gas forms."); },check:el=>!el._v?"Choose one.":el._v===(it.ppt||(it.water?"water":it.gas?"gas":"none"))?true:"Look each product up in the solubility table again.",good:it.ppt?`${sub(it.ppt)} is insoluble: it forms a precipitate, so a reaction occurs.`:it.water?"Water forms, so a reaction occurs.":it.gas?`${sub(it.gas)} gas forms, so a reaction occurs.`:"Both are soluble, so no reaction occurs."});
       if(st==="write") steps.push({title:o.writeTitle||"Write the formula of each product",body:el=>{ el.innerHTML=`<p class="muted" style="margin:0 0 6px">${it.hint||o.writeHint||"Use ion charges (criss-cross) for ionic products; remember the diatomic elements."}</p>${it.ions?`<div class="pr-cxs"></div>`:""}<div class="id-eq">${it.p.map((f,i)=>`${i?"<b>+</b>":""}<label class="id-lb"><input class="inp id-bx" data-k="p${i}" style="width:120px" autocomplete="off"><small>product ${i+1}</small></label>`).join("")}</div><div class="id-fp"></div>`;
@@ -6648,7 +6661,10 @@ R.Predict=function(host,o){ let order=[], k=0, cur=null, done=0;
               if(ca.sym==="H"&&an.sym==="OH"){ w.innerHTML=`<p class="cx-how"><b>New compound ${k+1}:</b> H<sup>+</sup> + OH<sup>−</sup> → H<sub>2</sub>O. The H<sup>+</sup> and the OH<sup>−</sup> combine to make water (written H<sub>2</sub>O, not HOH).</p>`; return; }
               B.CrissCross(w,ca,an,{prompt:`<b>${pairs.length>1?`New compound ${k+1}: `:""}${R.sub(ca.sym)}<sup>${ca.q>1?ca.q:""}+</sup> with ${R.sub(an.sym)}<sup>${-an.q>1?-an.q:""}−</sup>.</b> Drag each charge down and across to become the other ion’s subscript, then reduce.`}); }); }
           A.$$("input.id-bx",el).forEach(inp=>inp.addEventListener("input",()=>{ B.autoSub&&B.autoSub(inp); el.querySelector(".id-fp").innerHTML="→ "+A.$$("input.id-bx",el).map(x=>sub(normF(x.value))||"?").join(" + "); })); },
-        check:el=>{ for(const c of A.$$(".xc",el)){ const r=c._cx.check(); if(r!==true) return r; } const got=A.$$("input.id-bx",el).map(x=>normF(x.value)).sort(), want=it.p.map(normF).sort(); if(got.join()===want.join()) return true; const miss=want.filter(w=>!got.includes(w)); return it.writeHint?it.writeHint(miss):`Check ${miss.length>1?"these products":"this product"}: think about ${o.writeMiss||"the charges of the ions and the diatomic elements"}.`; },good:`Products: ${(it.p||[]).map(sub).join(" + ")}.`});
+        check:(el,_,t)=>{ const show=t<3?"":` ${it.p.length>1?"The products are":"The product is"} ${it.p.map(sub).join(" and ")}.`; for(const c of A.$$(".xc",el)){ const r=c._cx.check(); if(r!==true) return r; }
+          const got=A.$$("input.id-bx",el).map(x=>normF(x.value)), left=got.slice(), miss=it.p.map(normF).filter(w=>{ const i=left.findIndex(v=>B.sameF(v,w)); if(i<0) return true; left.splice(i,1); return false; }); if(!miss.length) return true;
+          if(miss.every(w=>got.some(v=>v!==w&&v.toUpperCase()===w.toUpperCase()))) return "Check the capital letters: every element symbol starts with a capital letter."+show;
+          return (it.writeHint?it.writeHint(miss):`${miss.length<it.p.length?`${sub(it.p.find(f=>!miss.includes(normF(f))))} is right. Check the other product`:miss.length>1?"Check these products":"Check this product"}: think about ${o.writeMiss||"the charges of the ions and the diatomic elements"}.`)+show; },good:`Products: ${(it.p||[]).map(sub).join(" + ")}.`});
       if(st==="bal") steps.push({title:"Balance the equation",body:el=>{ el._b=R.miniBal(el,eq); },check:el=>el._b.check(),good:"Balanced."});
     });
     const S=it.none? steps.filter((s,i)=>i<=(o.steps||[]).findIndex(x=>x==="react"||x==="sol"||x==="rt")) : steps;
@@ -6912,28 +6928,28 @@ B.NameIt=function(host,o={}){ const only1=o.types==="1";
         check:el=>{ if(!el.dataset.pick) return "Click Type I or Type II, then press Check."; const want=multi?"2":"1"; if(el.dataset.pick!==want) return multi?`${em.name} can form more than one ion (${A.commonCharges(Zm).filter(q=>q>0).map(q=>B.ionLab(Zm,q)).join(" or ")}): Type II.`:`${em.name} forms only one ion, ${B.ionLab(Zm,qm)}: Type I.`; return true; },
         good:multi?"Type II: the name needs a Roman numeral.":"Type I: no Roman numeral."});
       steps.push({title:"Write the full name of the metal",body:el=>{ el.innerHTML=`<div class="id-eq"><b style="font-size:20px;color:#005ea3">${em.sym}</b><span>→</span>${inp("m",170,"metal name")}</div>`; },
-        check:el=>B.normName(v(el,"m"))===em.name.toLowerCase()?true:`${em.sym} is ${em.name.toLowerCase()}. Check the spelling on the periodic table.`,good:`${em.sym} is ${em.name.toLowerCase()}.`});
+        check:(el,_,t)=>B.normName(v(el,"m"))===em.name.toLowerCase()?true:B.hint(t,`Find ${em.sym} on the periodic table and check the name and its spelling.`,`${em.sym} is ${em.name.toLowerCase()}. Check the spelling.`),good:`${em.sym} is ${em.name.toLowerCase()}.`});
       if(multi){
         steps.push({title:"Determine the charge of the metal ion",body:el=>{ const bx=k=>`<input class="inp id-bx" data-k="${k}" style="width:62px" autocomplete="off" aria-label="${k}">`;
           el.innerHTML=`<p class="muted" style="margin:0 0 6px">Fill in the boxes in order: (1) the charge of one ${en.name.toLowerCase()} ion, (2) the total negative charge, (3) the total positive charge that cancels it, (4) the charge of one ${em.sym} ion.</p><div class="tbl-wrap"><table class="nt calc-t"><tr><th>Ion</th><th>Number of ions</th><th></th><th>Charge of one ion</th><th></th><th>Total charge</th></tr>
             <tr><td><b style="color:#c40000">${en.sym}</b></td><td>${F.nN}</td><td class="op">×</td><td><span class="calc-n">1</span>${bx("qn")}</td><td class="op">=</td><td><span class="calc-n">2</span>${bx("tn")}</td></tr>
             <tr><td><b style="color:#005ea3">${em.sym}</b></td><td>${F.nM}</td><td class="op">×</td><td><span class="calc-n">4</span>${bx("qm")}</td><td class="op">=</td><td><span class="calc-n">3</span>${bx("tp")}</td></tr>
             <tr class="calc-tot"><td colspan="5" style="text-align:right"><b>Total charge of the compound</b></td><td><b>0</b></td></tr></table></div>`; B.orderBoxes(el); },
-          check:el=>{ if(chgN(v(el,"qn"))!==qn) return `${en.name} is in group ${en.group}: its ion is ${B.ionLab(Zn,qn)}. Include the sign.`; if(chgN(v(el,"tn"))!==F.nN*qn) return `${F.nN} × (${B.chg(qn)}) = ?`; if(chgN(v(el,"tp"))!==-F.nN*qn) return `The positive total must cancel ${-F.nN*qn}−.`; if(chgN(v(el,"qm"))!==qm) return `Divide ${-F.nN*qn}+ by ${F.nM} ${em.sym} ion${F.nM>1?"s":""}.`; return true; },
+          check:(el,_,t)=>{ if(chgN(v(el,"qn"))!==qn) return B.hint(t,`${en.name} is in group ${en.group}. How many electrons does it gain? Include the sign.`,`${en.name} is in group ${en.group}: its ion is ${B.ionLab(Zn,qn)}. Include the sign.`); if(chgN(v(el,"tn"))!==F.nN*qn) return `${F.nN} × (${B.chg(qn)}) = ?`; if(chgN(v(el,"tp"))!==-F.nN*qn) return `The positive total must cancel ${-F.nN*qn}−.`; if(chgN(v(el,"qm"))!==qm) return `Divide ${-F.nN*qn}+ by ${F.nM} ${em.sym} ion${F.nM>1?"s":""}.`; return true; },
           good:`Each ${em.sym} ion is ${B.ionLab(Zm,qm)}: Roman numeral (${B.ROMAN[qm]}).`}); }
       steps.push({title:"Write the name of the nonmetal with the “-ide” ending",body:el=>{ el.innerHTML=`<div class="id-eq"><b style="font-size:20px;color:#c40000">${en.sym}</b><span>→</span><span>${en.name.toLowerCase()} →</span>${inp("n",160,"nonmetal -ide name")}</div><p class="muted" style="margin:4px 0 0;font-size:13.5px;text-align:center">Remove the ending of the nonmetal’s name and add “-ide”.</p>`; },
-        check:el=>B.normName(v(el,"n"))===ide?true:`Remove the ending of ${en.name.toLowerCase()} and add “-ide”.`,good:`${en.name} → ${ide}.`});
+        check:(el,_,t)=>B.normName(v(el,"n"))===ide?true:B.hint(t,`Remove the ending of ${en.name.toLowerCase()} and add “-ide”.`,`Remove the ending of ${en.name.toLowerCase()} and add “-ide”: ${ide}.`),good:`${en.name} → ${ide}.`});
       steps.push({title:"Write the full name",body:el=>{ el.innerHTML=`<p class="muted" style="margin:0 0 6px">${multi?"Metal name + charge in Roman numerals in parentheses, then the nonmetal’s “-ide” name.":"Metal name, then the nonmetal’s “-ide” name. No prefixes."}</p><div class="id-eq">${inp("nm",260,"full name")}</div>`; },
-        check:el=>{ const x=B.normName(v(el,"nm")); if(x===B.normName(name)) return true; if(/(^|\s)(mono|di|tri|tetra)/.test(x)) return "Ionic names never use prefixes."; if(multi&&!/\(/.test(x)) return `Add the Roman numeral: ${em.name.toLowerCase()}(${B.ROMAN[qm]}).`; if(!multi&&/\(/.test(x)) return `${em.name} has only one charge: no Roman numeral.`; return `Put the two parts together: ${multi?`${em.name.toLowerCase()}(${B.ROMAN[qm]})`:em.name.toLowerCase()} + ${ide}.`; },
+        check:(el,_,t)=>{ const x=B.normName(v(el,"nm")); if(x===B.normName(name)) return true; if(/(^|\s)(mono|di|tri|tetra)/.test(x)) return "Ionic names never use prefixes."; if(multi&&!/\(/.test(x)) return B.hint(t,"This metal can have more than one charge. Add its charge as a Roman numeral in parentheses, right after the metal’s name.",`Add the Roman numeral: ${em.name.toLowerCase()}(${B.ROMAN[qm]}).`); if(!multi&&/\(/.test(x)) return `${em.name} has only one charge: no Roman numeral.`; if(t<3) return "Put your answers from the earlier steps together: the metal first, then the nonmetal’s “-ide” name. Check the spelling."; return `Put the two parts together: ${multi?`${em.name.toLowerCase()}(${B.ROMAN[qm]})`:em.name.toLowerCase()} + ${ide}.`; },
         good:`${sub(F.f)} is ${name}.`}); }
     else {
       steps.push({title:"Write the symbol and charge of each ion",body:el=>{ el.innerHTML=`<p class="muted" style="margin:0 0 6px">Click the charge of each ion. ${multi?"The Roman numeral in the name is the metal’s charge.":"Use the group of each element."}</p><div class="ic-row">${B.chgCard(em.sym,"qc",{list:[1,2,3,4]})}${B.chgCard(en.sym,"qa",{list:[-1,-2,-3]})}</div>`; },
-        check:el=>{ if(+v(el,"qc")!==qm) return multi?`The Roman numeral (${B.ROMAN[qm]}) means ${qm}+.`:`${em.name} is in group ${em.group}.`; if(+v(el,"qa")!==qn) return `${en.name} is in group ${en.group}.`; return true; },good:`${B.ionLab(Zm,qm)} and ${B.ionLab(Zn,qn)}.`});
+        check:(el,_,t)=>{ const a=+v(el,"qc"), b=+v(el,"qa"); if(a!==qm) return multi?B.hint(t,"The Roman numeral in the name is the charge of the metal ion.",`The Roman numeral (${B.ROMAN[qm]}) means ${qm}+.`):B.chargeHint(Zm,qm,a,t); if(b!==qn) return B.chargeHint(Zn,qn,b,t); return true; },good:`${B.ionLab(Zm,qm)} and ${B.ionLab(Zn,qn)}.`});
       const xc=-qn, xa=qm;
       steps.push({title:"“Criss-cross” the charges, then reduce",body:el=>{ el.innerHTML=""; B.CrissCross(el,{sym:em.sym,q:qm},{sym:en.sym,q:qn}); },
         check:el=>el.querySelector(".xc")._cx.check(),good:`Subscripts ${F.nM} : ${F.nN}.`});
       steps.push({title:"Write the formula",body:el=>{ el.innerHTML=`<div class="id-eq"><input class="inp id-bx f-auto" data-k="f" style="width:150px" autocomplete="off" aria-label="formula"><span class="id-fp"></span></div><p class="muted" style="margin:4px 0 0;font-size:13px;text-align:center">Leave off subscripts of 1. Numbers typed after a symbol become subscripts.</p>`; },
-        check:el=>B.normF(v(el,"f"))===F.f?true:(B.normF(v(el,"f")).toLowerCase()===F.f.toLowerCase()?"Check your capital letters.":`Write ${em.sym} with subscript ${F.nM>1?F.nM:"(none)"}, then ${en.sym} with subscript ${F.nN>1?F.nN:"(none)"}.`),good:`The formula is ${sub(F.f)}.`}); }
+        check:(el,_,t)=>B.normF(v(el,"f"))===F.f?true:(B.normF(v(el,"f")).toLowerCase()===F.f.toLowerCase()?"Check your capital letters.":t<3?"Use the subscripts from step 2: the metal first, then the nonmetal. Leave the charges off, and leave off a subscript of 1.":`Write ${em.sym} with subscript ${F.nM>1?F.nM:"(none)"}, then ${en.sym} with subscript ${F.nN>1?F.nN:"(none)"}.`),good:`The formula is ${sub(F.f)}.`}); }
     B.Stepper(holder.querySelector(".id-steps"),steps,{onFinish:()=>{ if(g.win()) done++; g.paint(); g.msg(`✔ ${sub(F.f)} is ${name}. Click <b>Next</b> for another one.`,"good");
       const art=A.h("div"); art.className="center"; art.style.marginTop="8px"; art.innerHTML=B.rods([{lab:B.lab(Zm,qm),q:qm,n:F.nM}],[{lab:B.lab(Zn,qn),q:qn,n:F.nN}],{U:40})+`<div class="muted" style="font-size:13px;text-align:center">${F.nM}(${B.chg(qm)}) + ${F.nN}(${B.chg(qn)}) = 0</div>`; holder.appendChild(art); },onMiss:()=>g.lose()}); }
   next(); };
@@ -7005,24 +7021,27 @@ R.pname=f=>R.ions(f)?"formula unit":/^[A-Z][a-z]?$/.test(f)&&isMetal(f)?"atom":/
 R.pnames=(f,n)=>{ const p=R.pname(f); return n===1?p:p+"s"; };
 
 /* ---------- Count the Atoms (round 5): students also write the coefficient (the number of molecules or formula units) ---------- */
-R.AtomCounter=function(host){ let cur=null, order=[], k=0, done=0;
+R.AtomCounter=function(host){ let cur=null, order=[], k=0, done=0, miss={};
   const g=A.Game(host,{how:"Fill in the table in order. The coefficient tells how many molecules (or formula units, for ionic compounds) there are; subscripts tell how many atoms are in one of them. Multiply for the total. A subscript after parentheses multiplies everything inside.",scoreText:()=>`Formulas counted ${done}`});
   g.button("Check",()=>check()); g.button("New formula",()=>next(),"ghost");
   g.stage.innerHTML=`<div class="r5-cnt"><div class="r5-big" data-r="f"></div><div class="r5-cpic" data-r="pic"></div></div><div class="tbl-wrap" data-r="t"></div>`;
   const $=x=>g.stage.querySelector(`[data-r="${x}"]`);
-  function next(){ if(k>=order.length){ order=A.shuffle(R.COUNTSET.slice()); k=0; } const raw=order[k++], m=raw.match(/^(\d*)(.*)$/), c=+m[1]||1, f=m[2], p=R.parse(f); cur={c,f,p}; g.fresh(); g.msg("");
+  function next(){ if(k>=order.length){ order=A.shuffle(R.COUNTSET.slice()); k=0; } const raw=order[k++], m=raw.match(/^(\d*)(.*)$/), c=+m[1]||1, f=m[2], p=R.parse(f); cur={c,f,p}; miss={}; g.fresh(); g.msg("");
     const pn=R.pname(f);
     $("f").innerHTML=`<b class="r5-co">${c>1?c:""}</b>${R.sub(f)}<div class="muted" style="font-size:13px;font-weight:600">${R.ions(f)?"ionic compound: count formula units":"count molecules"}</div>`;
     $("pic").innerHTML=R.molBox(f,Math.min(c,6),{w:R.ions(f)?360:300,h:R.ions(f)?180:150});
     $("t").innerHTML=`<p class="muted" style="margin:0 0 6px">Step 1: how many ${pn}s of ${R.sub(f)}? Step 2: atoms of each element in one ${pn}. Step 3: multiply. Step 4: add.</p><table class="nt calc-t"><tr><th>Element</th><th>Number of ${pn}s (coefficient)</th><th>×</th><th>Atoms in one ${pn} (subscripts)</th><th>=</th><th>Total atoms</th></tr>${Object.keys(p).map((e,i)=>`<tr><td><span class="r5-el" style="background:${B.tint(R.col(e),.55)};border-color:${R.col(e)}">${e}</span></td><td>${i===0?`<input class="inp id-bx" data-k="c" style="width:56px" inputmode="numeric" aria-label="number of ${pn}s">`:`<span class="r5-cc">—</span>`}</td><td>×</td><td><input class="inp id-bx" data-a="${e}" style="width:56px" inputmode="numeric" aria-label="atoms of ${e} in one ${pn}"></td><td>=</td><td><input class="inp id-bx" data-t="${e}" style="width:60px" inputmode="numeric" aria-label="total atoms of ${e}"></td></tr>`).join("")}<tr class="calc-tot"><td colspan="5" style="text-align:right"><b>Total atoms of all elements</b></td><td><input class="inp id-bx" data-k="all" style="width:64px" inputmode="numeric" aria-label="total atoms"></td></tr></table>`;
     const ci=$("t").querySelector('[data-k="c"]'); ci.addEventListener("input",()=>A.$$(".r5-cc",$("t")).forEach(x=>x.textContent=ci.value||"—")); }
-  function check(){ const {c,f,p}=cur, pn=R.pname(f), T=$("t");
-    if(+T.querySelector('[data-k="c"]').value!==c){ g.lose(); return g.msg(c===1?`There is no coefficient in front of ${R.sub(f)}, so there is 1 ${pn}.`:`The coefficient (the big number in front) is the number of ${pn}s.`,"bad"); }
-    for(const e of Object.keys(p)){ const a=+T.querySelector(`[data-a="${e}"]`).value, t=+T.querySelector(`[data-t="${e}"]`).value;
-      if(a!==p[e]){ g.lose(); return g.msg(`${e}: count the ${e} atoms in one ${pn} of ${R.sub(f)}.${/\(/.test(f)?" A subscript after parentheses multiplies every atom inside them.":""}`,"bad"); }
-      if(t!==a*c){ g.lose(); return g.msg(`${e}: ${c} × ${a} = ?`,"bad"); } }
-    const tot=Object.values(p).reduce((a,b)=>a+b,0)*c; if(+T.querySelector('[data-k="all"]').value!==tot){ g.lose(); return g.msg("Add up the last column for the total number of atoms.","bad"); }
-    if(g.win()) done++; g.paint(); g.msg(`✔ ${c>1?c:""}${R.sub(f)}: ${c} ${R.pnames(f,c)}, ${tot} atoms in all.`,"good"); g.later(next,2400); }
+  /* one box at a time: an empty box is not a wrong answer, and the setup appears after three tries in the same box */
+  function box(q,want,ask,hint,setup){ const v=$("t").querySelector(q).value.trim(); if(v===""){ g.msg(ask,"warn"); return false; } if(+v===want) return true;
+    g.lose(); miss[q]=(miss[q]||0)+1; g.msg(hint+(miss[q]>=3?" "+setup:""),"bad"); return false; }
+  function check(){ const {c,f,p}=cur, pn=R.pname(f), E=Object.keys(p);
+    if(!box('[data-k="c"]',c,`Type the number of ${pn}s of ${R.sub(f)}.`,c===1?`Look in front of ${R.sub(f)}. What does it mean when no coefficient is written there?`:`The coefficient (the big number in front) is the number of ${pn}s.`,`There ${c===1?"is 1 "+pn:`are ${c} ${pn}s`}.`)) return;
+    for(const e of E){
+      if(!box(`[data-a="${e}"]`,p[e],`Type the number of ${e} atoms in one ${pn}.`,`${e}: count the ${e} atoms in one ${pn} of ${R.sub(f)}.${/\(/.test(f)?" A subscript after parentheses multiplies every atom inside them.":""}`,`One ${pn} has ${p[e]} ${e}.`)) return;
+      if(!box(`[data-t="${e}"]`,p[e]*c,`Type the total number of ${e} atoms.`,`${e}: multiply the number of ${pn}s by the ${e} atoms in one ${pn}.`,`${c} × ${p[e]} = ?`)) return; }
+    const tot=Object.values(p).reduce((a,b)=>a+b,0)*c; if(!box('[data-k="all"]',tot,"Type the total number of atoms of all elements.","Add up the last column for the total number of atoms.",`${E.map(e=>p[e]*c).join(" + ")} = ?`)) return;
+    if(g.win()) done++; g.paint(); g.msg(`✔ ${c>1?c:""}${R.sub(f)}: ${c} ${R.pnames(f,c)}, ${tot} atoms in all.`,"good"); }
   next(); };
 })();
 
@@ -7087,12 +7106,12 @@ R.massExample=(eq,m)=>{ const n=eq.r.length, all=eq.r.concat(eq.p), xi=m.indexOf
   return `<div class="mx"><div class="mx-g">${R.massGrid(eq,m)}</div><ol class="mx-st">${st.map(s=>`<li>${s}</li>`).join("")}</ol></div>`; };
 
 /* Missing Mass (round 5): numbered boxes filled in order; the equation is built in the same shape as the chemical equation */
-R.MissingMass=function(host,SET){ let cur=null, done=0, placed={};
+R.MissingMass=function(host,SET){ let cur=null, done=0, placed={}, tries={}, f2=v=>(+v).toFixed(cur&&cur.d||2);
   const g=A.Game(host,{how:"Read the problem. Drag each mass under the substance it belongs to (and x under the unknown). Then fill in the numbered boxes in order and solve for x.",scoreText:()=>`Solved ${done}`});
   g.button("Check",()=>check()); g.button("New reaction",()=>next(),"ghost");
   g.stage.innerHTML=`<div class="mm-card" data-r="card"></div>`; const $=k=>g.stage.querySelector(`[data-r="${k}"]`);
   let order=[], xi=0;
-  function next(){ let c; do{ c=A.pick(SET); } while(c===cur); cur=c; placed={}; g.fresh(); g.msg(""); const eq=c.eq, m=c.m, n=eq.r.length, all=eq.r.concat(eq.p); xi=m.indexOf(null); const xL=xi<n;
+  function next(){ let c; do{ c=A.pick(SET); } while(c===cur); cur=c; placed={}; tries={}; g.fresh(); g.msg(""); const eq=c.eq, m=c.m, n=eq.r.length, all=eq.r.concat(eq.p); xi=m.indexOf(null); const xL=xi<n;
     let k=0; const box=(key,w=78)=>`<span class="mm-b"><span class="calc-n">${++k}</span><input class="inp id-bx" data-k="${key}" style="width:${w}px" inputmode="decimal" autocomplete="off" aria-label="box ${k}"></span>`;
     const chips=A.shuffle(all.map((_,i)=>i)).map(i=>`<button type="button" class="mm-chip${m[i]===null?" mm-xc":""}" data-i="${i}">${m[i]===null?"x":f2(m[i])+" g"}</button>`).join("");
     const grid=`<table class="mg"><tr>${all.map((f,i)=>`${i===n?`<td class="mg-op">→</td>`:i?`<td class="mg-op">+</td>`:""}<td class="mg-f">${eq.c[i]>1?`<span class="rp-co">${eq.c[i]}</span>`:""}${R.sub(f)}</td>`).join("")}</tr><tr>${all.map((f,i)=>`${i===n?`<td class="mg-op"></td>`:i?`<td class="mg-op"></td>`:""}<td class="mg-m"><span class="mm-slot" data-s="${i}" tabindex="0">drop</span></td>`).join("")}</tr></table>`;
@@ -7115,17 +7134,25 @@ R.MissingMass=function(host,SET){ let cur=null, done=0, placed={};
     const hit=e=>A.$$(".mm-slot",card).find(s=>{ const q=s.getBoundingClientRect(); return e.clientX>q.left-12&&e.clientX<q.right+12&&e.clientY>q.top-12&&e.clientY<q.bottom+12; });
     A.$$(".mm-chip",card).forEach(ch=>ch.addEventListener("pointerdown",ev=>{ ev.preventDefault(); const r=ch.getBoundingClientRect(), fl=ch.cloneNode(true); fl.classList.add("dr-fly"); fl.style.left=r.left+"px"; fl.style.top=r.top+"px"; fl.style.width=r.width+"px"; document.body.appendChild(fl); const ox=ev.clientX, oy=ev.clientY; let moved=false, raf=0, px=0, py=0;
       const mv=e=>{ px=e.clientX-ox; py=e.clientY-oy; if(Math.hypot(px,py)>4) moved=true; if(!raf) raf=requestAnimationFrame(()=>{ raf=0; fl.style.transform=`translate3d(${px}px,${py}px,0)`; }); const h=hit(e); A.$$(".mm-slot",card).forEach(s=>s.classList.toggle("hov",s===h)); };
-      const up=e=>{ window.removeEventListener("pointermove",mv); window.removeEventListener("pointerup",up); fl.remove(); A.$$(".mm-slot",card).forEach(s=>s.classList.remove("hov"));
+      const up=e=>{ window.removeEventListener("pointermove",mv); window.removeEventListener("pointerup",up); window.removeEventListener("pointercancel",up); fl.remove(); A.$$(".mm-slot",card).forEach(s=>s.classList.remove("hov")); if(e.type==="pointercancel") return;
         if(!moved){ pick=pick===+ch.dataset.i?null:+ch.dataset.i; A.$$(".mm-chip",card).forEach(c=>c.classList.toggle("sel",+c.dataset.i===pick)); return; } const h=hit(e); if(h) put(+ch.dataset.i,+h.dataset.s); };
-      window.addEventListener("pointermove",mv); window.addEventListener("pointerup",up); }));
+      window.addEventListener("pointermove",mv); window.addEventListener("pointerup",up); window.addEventListener("pointercancel",up); }));
     A.$$(".mm-slot",card).forEach(s=>{ const go=()=>{ if(pick===null) return; put(pick,+s.dataset.s); pick=null; A.$$(".mm-chip",card).forEach(c=>c.classList.remove("sel")); }; s.addEventListener("click",go); s.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } }); }); }
   function check(){ const c=cur, m=c.m, all=c.eq.r.concat(c.eq.p), v=k=>{ const e=$("card").querySelector(`[data-k="${k}"]`); return e?parseFloat(e.value):NaN; };
-    for(let i=0;i<all.length;i++){ if(placed[i]===undefined){ g.lose(); return g.msg("Drag a mass (or x) under every substance in the equation first.","bad"); } const pm=m[placed[i]]; if(pm!==m[i]){ g.lose(); return g.msg(m[i]===null?`Reread the problem: the mass of ${R.sub(all[i])} is the unknown, x.`:`Reread the problem: which mass belongs to ${R.sub(all[i])}?`,"bad"); } }
-    for(let i=0;i<all.length;i++){ if(m[i]===null) continue; if(Math.abs(v("m"+i)-m[i])>.006){ g.lose(); return g.msg(`Step 1: copy the mass of ${R.sub(all[i])} (${f2(m[i])} g) into its place in the equation.`,"bad"); } }
+    /* an empty box is not a wrong answer; the hint names the mistake, and the setup appears after three tries */
+    const miss=(k,hint,setup)=>{ g.lose(); tries[k]=(tries[k]||0)+1; g.msg(hint+(tries[k]>=3?" "+setup:""),"bad"); }, off=(k,want)=>!(Math.abs(v(k)-want)<=.006), gap=(k,t)=>{ const e=$("card").querySelector(`[data-k="${k}"]`); if(!e||e.value.trim()) return false; g.msg(t,"warn"); return true; };
+    if(all.some((_,i)=>placed[i]===undefined)) return g.msg("Drag a mass (or x) under every substance in the equation first.","warn");
+    for(let i=0;i<all.length;i++){ if(m[placed[i]]!==m[i]) return miss("p"+i,`Reread the problem: ${m[placed[i]]===null?`is the mass of ${R.sub(all[i])} the unknown?`:`does ${f2(m[placed[i]])} g belong to ${R.sub(all[i])}?`}`,m[i]===null?`The mass of ${R.sub(all[i])} is the unknown, x.`:`The mass of ${R.sub(all[i])} is ${f2(m[i])} g.`); }
+    for(let i=0;i<all.length;i++) if(m[i]!==null&&gap("m"+i,"Step 1: fill in every box of the equation.")) return;
+    for(let i=0;i<all.length;i++) if(m[i]!==null&&off("m"+i,m[i])) return miss("m"+i,`Step 1: copy the mass that you placed under ${R.sub(all[i])} into its place in the equation.`,`It is ${f2(m[i])} g.`);
     const ko=order.other.reduce((a,i)=>a+m[i],0), ks=order.same.reduce((a,i)=>a+m[i],0), x=ko-ks;
-    if(Math.abs(v("ko")-ko)>.006){ g.lose(); return g.msg(`Step 2: add the masses on the side without x: ${order.other.map(i=>f2(m[i])+" g").join(" + ")} = ?`,"bad"); }
-    if(order.same.length&&Math.abs(v("ks")-ks)>.006){ g.lose(); return g.msg(`Step 2: the other known mass on the side with x is ${order.same.map(i=>f2(m[i])+" g").join(" + ")}.`,"bad"); }
-    if(Math.abs(v("x")-x)>.006){ g.lose(); return g.msg(`Step 3: ${f2(ko)}${order.same.length?` − ${f2(ks)}`:""} = ?`,"bad"); }
+    const xs=xi<c.eq.r.length?"reactants":"products", os=xs==="reactants"?"products":"reactants", many=I=>I.length>1;
+    if(gap("ko",`Step 2: type the total mass of the ${os}.`)) return;
+    if(off("ko",ko)) return miss("ko",`Step 2: this box is the total mass of the ${os}, the side without x.`,many(order.other)?`${order.other.map(i=>f2(m[i])+" g").join(" + ")} = ?`:`It is ${f2(ko)} g.`);
+    if(gap("ks",`Step 2: type the known mass on the side with x.`)) return;
+    if(order.same.length&&off("ks",ks)) return miss("ks",`Step 2: this box is the known mass of the ${xs}, the side with x.`,many(order.same)?`${order.same.map(i=>f2(m[i])+" g").join(" + ")} = ?`:`It is ${f2(ks)} g.`);
+    if(gap("x","Step 3: type the value of x.")) return;
+    if(off("x",x)) return miss("x",order.same.length?"Step 3: subtract the two numbers in Step 2.":"Step 3: x equals the number in Step 2.",`${f2(ko)}${order.same.length?` − ${f2(ks)}`:""} = ?`);
     if(g.win()) done++; g.paint(); g.msg(`✔ x = ${f2(x)} g of ${R.sub(all[xi])}. Both sides now total ${f2(ko)} g.`,"good"); }
   host._mm={put:(ci,si)=>put(ci,si),cur:()=>cur};
   next(); };
@@ -7142,7 +7169,7 @@ R.energyBars=(o)=>{ const W=o.W||300, H=o.H||250, base=H-40, k=o.k||1.4, bw=92, 
 R.EnergyBalance=function(host){ const RX=[{name:"Burning methane",eq:"CH₄ + 2O₂ → CO₂ + 2H₂O + heat",pr:120,pp:40,heat:"after",txt:"exothermic: heat is released"},{name:"Decomposing calcium carbonate",eq:"CaCO₃ + heat → CaO + CO₂",pr:60,pp:105,heat:"before",txt:"endothermic: heat is absorbed"},{name:"Photosynthesis",eq:"6CO₂ + 6H₂O + light energy → C₆H₁₂O₆ + 6O₂",pr:45,pp:125,heat:"before",txt:"endothermic: light energy is absorbed",hl:"light energy"},{name:"Hydrogen burning",eq:"2H₂ + O₂ → 2H₂O + heat",pr:110,pp:35,heat:"after",txt:"exothermic: heat is released"}];
   let i=0, place={}, done=0;
   const g=A.Game(host,{how:"Drag each piece of the reaction (the reactants, the products and the energy term) into Before or After. Watch the energy bars: when every piece is in the right place, the total energy before equals the total energy after.",scoreText:()=>`Reactions balanced ${done}`});
-  g.seg("Reaction",RX.map((r,k)=>[k,r.name]),0,v=>{ i=+v; place={}; g.fresh(); draw(); });
+  g.seg("Reaction",RX.map((r,k)=>[k,r.name]),0,v=>{ i=+v; place={}; g.fresh(); g.msg(""); draw(); });
   g.stage.innerHTML=`<div class="eb-eq" data-r="eq"></div><div class="eb-tray" data-r="tray"></div><div class="eb-grid"><div class="eb-zone" data-z="before"><b>Before</b><div class="eb-in"></div></div><div class="eb-zone" data-z="after"><b>After</b><div class="eb-in"></div></div><div class="eb-graph" data-r="graph"></div></div>`;
   const $=k=>g.stage.querySelector(`[data-r="${k}"]`);
   const pieces=()=>{ const r=RX[i]; const [lhs,rhs]=r.eq.split(" → "); const strip=x=>x.replace(/ \+ (heat|light energy)/,"").replace(/^(heat|light energy) \+ /,""); return [{id:"r",lab:strip(lhs).replace(/ \+ (heat|light energy)$/,""),kind:"pe",v:r.pr,want:"before",sub:"reactants (chemical potential energy)"},{id:"p",lab:strip(rhs),kind:"pe",v:r.pp,want:"after",sub:"products (chemical potential energy)"},{id:"h",lab:r.hl||"heat",kind:"heat",v:Math.abs(r.pr-r.pp),want:r.heat,sub:r.hl?"absorbed from the sun":"energy term"}]; };
@@ -7238,7 +7265,7 @@ R.SystemSim=function(host){ let lid=false, ins=false;
     if(!ins) for(let i=0;i<6;i++){ const ph=((t*.7+i/6)%1), side=i%2?1:-1, x=B.cx+side*(68+ph*50), y=by+40+(i%3)*28; s+=`<g opacity="${(1-ph).toFixed(2)}">${AS.EN.heat(x,y,side>0?90:270,24)}</g>`; }
     s+=U.thermoAt(470,96,150,(temp-10)/80)+T(490,120,temp.toFixed(1)+" °C",{fs:13,w:800});
     s+=T(18,30,kind==="open"?"Open system":kind==="closed"?"Closed system":"Isolated system",{fs:17,w:800});
-    s+=`<text x="18" y="54" font-family="Inter,Arial" font-size="10" font-weight="600" fill="#5f6b72">Matter (steam) leaves: <tspan font-weight="800" fill="${lid?"#00843c":"#c40000"}">${lid?"no":"yes"}</tspan></text><text x="18" y="74" font-family="Inter,Arial" font-size="10" font-weight="600" fill="#5f6b72">Energy (heat) leaves: <tspan font-weight="800" fill="${ins?"#00843c":"#c40000"}">${ins?"no":"yes"}</tspan></text>`;
+    s+=`<text x="18" y="54" font-family="Inter,Arial" font-size="13" font-weight="600" fill="#5f6b72">Matter (steam) leaves: <tspan font-weight="800" fill="${lid?"#00843c":"#c40000"}">${lid?"no":"yes"}</tspan></text><text x="18" y="74" font-family="Inter,Arial" font-size="13" font-weight="600" fill="#5f6b72">Energy (heat) leaves: <tspan font-weight="800" fill="${ins?"#00843c":"#c40000"}">${ins?"no":"yes"}</tspan></text>`;
     if(!lid&&ins) s+=T(18,94,"Steam still carries energy out the top:",{fs:12,c:"#b45f06"})+T(18,110,"this is still an open system.",{fs:12,c:"#b45f06"});
     svg.innerHTML=s; requestAnimationFrame(draw); }
   requestAnimationFrame(draw); };
@@ -7534,12 +7561,12 @@ R.energyScene=(kind)=>{ const W=300, H=250; let s=`<svg viewBox="0 0 ${W} ${H}" 
     s+=T(cx+20,by-150,"CaCO₃(s)",{fs:11.5,w:700,a:"start"})+T(cx-34,by-146,"system",{fs:11,c:"#5f6b72",a:"end"})+T(cx,20,"Heat is ABSORBED",{fs:13.5,w:800,c:"#005ea3"})+T(cx,36,"by the system from the surroundings",{fs:12,w:600,c:"#5f6b72"}); }
   return s+`</svg>`; };
 /* detailed energy bars: axis, totals, and a bracket for the heat */
-R.energyBars=(o)=>{ const W=o.W||320, H=o.H||270, base=H-46, k=o.k||1.3, bw=84, xs=[W*.36,W*.76], top=30;
+R.energyBars=(o)=>{ const W=o.W||320, H=o.H||270, base=H-46, sum=L=>L.reduce((a,b)=>a+b.v,0), bw=84, xs=[W*.36,W*.76], top=30, k=Math.min(o.k||1.3,(base-top-8)/Math.max(1,sum(o.before),sum(o.after))); /* a tall stack is drawn at a smaller scale so that it fits */
   const col={pe:AS.EN.PE,heat:AS.EN.HEAT}; let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="${o.label||"energy bar graph"}"><rect width="${W}" height="${H}" fill="#fff"/>`;
   s+=`<path d="M42 ${base}V${top}" stroke="#1b2328" stroke-width="2"/><path d="M42 ${top-6}l-5 9h10z" fill="#1b2328"/><path d="M42 ${base}H${W-10}" stroke="#1b2328" stroke-width="2"/>`+T(16,(base+top)/2,"Energy",{fs:12.5,w:800,a:"middle"}).replace("<text ",`<text transform="rotate(-90 16 ${(base+top)/2})" `);
-  const tops=[]; [o.before,o.after].forEach((stack,j)=>{ let y=base; stack.forEach(seg=>{ const h=seg.v*k; y-=h; s+=`<rect x="${xs[j]-bw/2}" y="${y.toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" fill="${col[seg.kind]}" opacity="${seg.kind==="pe"?.85:.9}" stroke="#fff" stroke-width="2"/>`+(h>30?T(xs[j],y+h/2-2,seg.lab,{fs:11,w:800,c:seg.kind==="heat"?"#1b2328":"#fff"})+T(xs[j],y+h/2+12,seg.v+" units",{fs:11,w:700,c:seg.kind==="heat"?"#1b2328":"#fff"}):h>16?T(xs[j],y+h/2+4,seg.lab,{fs:11,w:800,c:seg.kind==="heat"?"#1b2328":"#fff"}):""); }); tops.push(y);
+  const tops=[]; [o.before,o.after].forEach((stack,j)=>{ let y=base; stack.forEach(seg=>{ const h=seg.v*k; y-=h; s+=`<rect x="${xs[j]-bw/2}" y="${y.toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" fill="${col[seg.kind]}" opacity="${seg.kind==="pe"?.85:.9}" stroke="#fff" stroke-width="2"/>`+(h>34?T(xs[j],y+h/2-2,seg.lab,{fs:11,w:800,c:seg.kind==="heat"?"#1b2328":"#fff"})+T(xs[j],y+h/2+12,seg.v+" units",{fs:11,w:700,c:seg.kind==="heat"?"#1b2328":"#fff"}):h>16?T(xs[j],y+h/2+4,seg.lab,{fs:11,w:800,c:seg.kind==="heat"?"#1b2328":"#fff"}):""); }); tops.push(y);
     s+=T(xs[j],base+17,j?"After":"Before",{fs:13,w:800})+T(xs[j],base+32,j?"(products)":"(reactants)",{fs:11.5,w:600,c:"#5f6b72"}); });
-  const tot=o.before.reduce((a,b)=>a+b.v,0); s+=`<path d="M${xs[0]-bw/2-6} ${tops[0]}H${xs[1]+bw/2+6}" stroke="#00843c" stroke-width="2" stroke-dasharray="6 4"/>`+T((xs[0]+xs[1])/2,tops[0]-8,`same total energy: ${tot} units`,{fs:11.5,w:800,c:"#00843c"});
+  const tot=sum(o.before); if(tot&&tot===sum(o.after)) s+=`<path d="M${xs[0]-bw/2-6} ${tops[0]}H${xs[1]+bw/2+6}" stroke="#00843c" stroke-width="2" stroke-dasharray="6 4"/>`+T((xs[0]+xs[1])/2,tops[0]-8,`same total energy: ${tot} units`,{fs:11.5,w:800,c:"#00843c"});
   /* bracket next to the heat segment */
   [o.before,o.after].forEach((stack,j)=>{ let y=base; stack.forEach(seg=>{ const h=seg.v*k; y-=h; if(seg.kind!=="heat") return; const x=j?xs[j]+bw/2+5:xs[j]-bw/2-5, d=j?6:-6; s+=`<path d="M${x} ${y+1}h${d}V${y+h-1}h${-d}" fill="none" stroke="#1b2328" stroke-width="1.8"/>`; }); });
   return s+`</svg>`; };
@@ -7561,7 +7588,7 @@ R.FLOWS=[
 const ARR=(x1,x2,y,c,lab,op=1)=>`<g opacity="${op}">${c==="#FFC000"?`<path d="M${x1} ${y}H${x2+(x2>x1?-12:12)}" stroke="#1b2328" stroke-width="9"/>`:""}<path d="M${x1} ${y}H${x2+(x2>x1?-12:12)}" stroke="${c}" stroke-width="6"/><path d="M${x2} ${y}l${x2>x1?-13:13} -8v16z" fill="${c}" stroke="#1b2328" stroke-width="${c==="#FFC000"?1.5:0}"/><text x="${(x1+x2)/2}" y="${y-10}" text-anchor="middle" font-family="Inter,Arial" font-size="12" font-weight="800" fill="${TXC(c)}">${lab}</text></g>`;
 const COL={e:"#FFC000",m:"#7030A0"}, TXC=c=>c==="#FFC000"?"#1b2328":c, NAME={e:"energy",m:"matter"};
 const chipSVG=(k,v)=>v==="none"?`<span class="fw-x" style="color:${TXC(COL[k])}">✕</span>`:`<svg viewBox="0 0 60 20" width="54" height="18" aria-hidden="true"><path d="M${v==="out"?6:54} 10H${v==="out"?46:14}" stroke="${COL[k]}" stroke-width="4"/><path d="M${v==="out"?54:6} 10l${v==="out"?-11:11} -7v14z" fill="${COL[k]}"/></svg>`;
-R.FlowGame=function(host){ let order=[], k=0, cur=null, pick={}, done=0, shown=false, pen="e", live=null;
+R.FlowGame=function(host){ let order=[], k=0, cur=null, pick={}, done=0, tries=0, shown=false, pen="e", live=null;
   const g=A.Game(host,{how:"Read the situation and its equation. Choose Energy or Matter, then draw an arrow on the picture: press inside the system and drag out, or press in the surroundings and drag into the system. Use the ✕ buttons if nothing crosses. Then press Check.",scoreText:()=>`Correct ${done}`});
   g.button("Check",()=>check()); g.button("Next situation",()=>next(),"ghost");
   g.stage.innerHTML=`<div class="qp"><small>Situation</small><div class="qp-t" data-r="s"></div><div class="fw-eq" data-r="eq"></div><div class="muted" data-r="sys"></div></div><div class="fw-tools" data-r="tools"></div><div class="fw-pic" data-r="pic"></div>`;
@@ -7584,11 +7611,15 @@ R.FlowGame=function(host){ let order=[], k=0, cur=null, pick={}, done=0, shown=f
         const a=inSys(p0), b=inSys(p); if(a===b) return g.msg(a?"That arrow stays inside the system. Drag it out across the boundary.":"That arrow stays in the surroundings. Start outside and drag it into the system (or start inside and drag out).","warn");
         pick[pen]=a?"out":"in"; g.msg(""); pic(); mark(); };
       svg.addEventListener("pointermove",mv); svg.addEventListener("pointerup",up); svg.addEventListener("pointercancel",up); }); }
-  function next(){ if(k>=order.length){ order=A.shuffle(R.FLOWS.slice()); k=0; } cur=order[k++]; pick={}; shown=false; g.fresh(); g.msg("");
+  function next(){ if(k>=order.length){ order=A.shuffle(R.FLOWS.slice()); k=0; } cur=order[k++]; pick={}; tries=0; shown=false; g.fresh(); g.msg("");
     $("s").textContent=cur.s; $("eq").textContent=cur.eq; $("sys").innerHTML=`System: <b>${cur.sys}</b>`; tools(); pic(); }
   function check(){ if(shown) return; if(!pick.e||!pick.m) return g.msg("Show both: draw (or ✕) for energy and for matter.","warn");
-    shown=true; const ok=pick.e===cur.e&&pick.m===cur.m; pic();
-    if(ok){ if(g.win()) done++; g.paint(); g.msg("✔ "+cur.why,"good"); } else { g.lose(); g.msg(cur.why,"bad"); } }
+    const bad=["e","m"].filter(x=>pick[x]!==cur[x]);
+    if(!bad.length){ shown=true; pic(); if(g.win()) done++; g.paint(); g.msg("✔ "+cur.why,"good"); return; }
+    g.lose(); tries++; /* a wrong try gets a hint and can be changed; the third one shows the answer on the picture */
+    if(tries>=3){ shown=true; pic(); g.over&&g.over(); g.msg("The answer is on the picture. "+cur.why,"bad"); } else g.msg(bad.map(hint).join(" "),"bad"); }
+  const hint=x=> x==="e"? (cur.e==="none"? "Energy: read what the container is made of. Can heat pass through it?" : pick.e==="none"? "Energy: heat is written in the equation, so energy does cross the boundary." : "Energy: the arrow points the wrong way. A reactant is taken in and a product is given off. Which one is the heat?")
+    : cur.m==="none"? "Matter: matter can leave only if the container is open and a gas forms. Check both in the problem." : pick.m==="in"? "Matter: nothing from the surroundings enters this system. Could something leave it?" : "Matter: the container is open. Look in the equation for a gas.";
   host._fw={set:(key,v)=>{ pick[key]=v; pic(); },cur:()=>cur};
   next(); };
 })();
@@ -12063,12 +12094,12 @@ const M={cu:["Copper, Cu","metallic","1085 °C","yes","does not dissolve"],nacl:
   sugar:["Sucrose (sugar), C<sub>12</sub>H<sub>22</sub>O<sub>11</sub>","molecular (polar)","186 °C","no","dissolves"],wax:["Paraffin wax","molecular (nonpolar)","about 60 °C","no","does not dissolve"],
   sio2:["Quartz, SiO<sub>2</sub>","network covalent","1713 °C","no","does not dissolve"],al:["Aluminum, Al","metallic","660 °C","yes","does not dissolve"],diamond:["Diamond, C","network covalent","does not melt below 3500 °C","no","does not dissolve"]};
 B.MATERIAL_TASKS=[
- {q:"<b>Design:</b> the wire inside a phone charging cable.<br><b>Criteria:</b> conducts electricity as a solid; bends without breaking.",opts:["cu","nacl","sio2","wax"],ans:"cu",why:"Copper is metallic: its mobile electrons carry a current in the solid, and its layers of ions slide without breaking, so it bends into wire."},
- {q:"<b>Design:</b> the lining of a furnace that runs at 1500 °C.<br><b>Criteria:</b> stays solid at 1500 °C; does not conduct electricity.",opts:["al","sio2","nacl","sugar"],ans:"sio2",why:"Quartz is a network solid: breaking its network of covalent bonds takes so much energy that it melts only at 1713 °C, and it has no mobile charged particles."},
- {q:"<b>Design:</b> a coating that keeps water out of wood.<br><b>Criteria:</b> does not dissolve in water; can be melted and spread on at a low temperature.",opts:["wax","nacl","sugar","cu"],ans:"wax",why:"Paraffin wax is nonpolar and molecular: it does not dissolve in polar water, and its weak intermolecular forces give it a low melting point."},
- {q:"<b>Design:</b> the substance dissolved in water to make a solution that carries an electric current between two metal plates.<br><b>Criteria:</b> dissolves in water; the solution conducts electricity.",opts:["kcl","sugar","wax","sio2"],ans:"kcl",why:"KCl is ionic: it dissolves in water, and its freed ions move through the solution and carry the current. Sugar dissolves but forms no ions."},
- {q:"<b>Design:</b> the tip of a drill bit for cutting stone.<br><b>Criteria:</b> extremely hard; does not soften from the heat of drilling.",opts:["diamond","al","wax","nacl"],ans:"diamond",why:"Diamond is a network solid: every atom is covalently bonded in all directions, which makes it the hardest substance and extremely heat resistant. NaCl is hard but brittle."},
- {q:"<b>Design:</b> a lightweight frame for a bicycle.<br><b>Criteria:</b> strong and does not shatter when struck. <b>Constraint:</b> must melt below 1000 °C so it can be cast into shape.",opts:["al","sio2","nacl","diamond"],ans:"al",why:"Aluminum is metallic, so it is malleable instead of brittle, and it melts at 660 °C, below the 1000 °C constraint. Quartz and diamond do not melt that low; NaCl shatters."}];
+ {q:"<b>Design:</b> the wire inside a phone charging cable.<br><b>Criteria:</b> conducts electricity as a solid; bends without breaking.",opts:["cu","nacl","sio2","wax"],ans:"cu",no:{nacl:"Sodium chloride does not conduct as a solid, and it shatters instead of bending.",sio2:"Quartz does not conduct as a solid.",wax:"Paraffin wax does not conduct as a solid."},why:"Copper is metallic: its mobile electrons carry a current in the solid, and its layers of ions slide without breaking, so it bends into wire."},
+ {q:"<b>Design:</b> the lining of a furnace that runs at 1500 °C.<br><b>Criteria:</b> stays solid at 1500 °C; does not conduct electricity.",opts:["al","sio2","nacl","sugar"],ans:"sio2",no:{al:"Compare the melting point of aluminum with 1500 °C. It also conducts electricity.",nacl:"Compare the melting point of sodium chloride with 1500 °C.",sugar:"Compare the melting point of sucrose with 1500 °C."},why:"Quartz is a network solid: breaking its network of covalent bonds takes so much energy that it melts only at 1713 °C, and it has no mobile charged particles."},
+ {q:"<b>Design:</b> a coating that keeps water out of wood.<br><b>Criteria:</b> does not dissolve in water; can be melted and spread on at a low temperature.",opts:["wax","nacl","sugar","cu"],ans:"wax",no:{nacl:"Sodium chloride dissolves in water.",sugar:"Sucrose dissolves in water.",cu:"Copper does not melt at a low temperature. Look at its melting point."},why:"Paraffin wax is nonpolar and molecular: it does not dissolve in polar water, and its weak intermolecular forces give it a low melting point."},
+ {q:"<b>Design:</b> the substance dissolved in water to make a solution that carries an electric current between two metal plates.<br><b>Criteria:</b> dissolves in water; the solution conducts electricity.",opts:["kcl","sugar","wax","sio2"],ans:"kcl",no:{sugar:"Sucrose dissolves, but the data do not show that it conducts. Does it contain ions?",wax:"Paraffin wax does not dissolve in water.",sio2:"Quartz does not dissolve in water."},why:"KCl is ionic: it dissolves in water, and its freed ions move through the solution and carry the current. Sugar dissolves but forms no ions."},
+ {q:"<b>Design:</b> the tip of a drill bit for cutting stone.<br><b>Criteria:</b> extremely hard; does not soften from the heat of drilling.",opts:["diamond","al","wax","nacl"],ans:"diamond",no:{al:"Aluminum is metallic, so it bends and flattens. Which type of substance is extremely hard?",wax:"Paraffin wax is soft, and it melts at about 60 °C.",nacl:"Sodium chloride is brittle: it shatters when it is struck."},why:"Diamond is a network solid: every atom is covalently bonded in all directions, which makes it the hardest substance and extremely heat resistant. NaCl is hard but brittle."},
+ {q:"<b>Design:</b> a lightweight frame for a bicycle.<br><b>Criteria:</b> strong and does not shatter when struck. <b>Constraint:</b> must melt below 1000 °C so it can be cast into shape.",opts:["al","sio2","nacl","diamond"],ans:"al",no:{sio2:"Compare the melting point of quartz with the constraint of 1000 °C.",nacl:"Sodium chloride melts below 1000 °C, but it shatters when it is struck.",diamond:"Diamond does not melt below 1000 °C."},why:"Aluminum is metallic, so it is malleable instead of brittle, and it melts at 660 °C, below the 1000 °C constraint. Quartz and diamond do not melt that low; NaCl shatters."}];
 B.MaterialGame=function(host){ const g=A.Game(host,{how:"Read the criteria (what the design must do) and any constraint (a limit). Use the property data to choose the material that meets every requirement."});
   g.button("Skip",()=>next(),"ghost");
   g.stage.innerHTML=`<div class="qp"><div class="qp-t mg-q" data-r="q"></div></div><div class="mg-opts" data-r="o"></div>`;
@@ -12076,7 +12107,7 @@ B.MaterialGame=function(host){ const g=A.Game(host,{how:"Read the criteria (what
   function next(){ g.fresh(); g.msg(""); if(!bag.length) bag=A.shuffle(B.MATERIAL_TASKS.slice()); cur=bag.pop(); $("q").innerHTML=cur.q;
     const O=$("o"); O.innerHTML=""; delete O.dataset.done;
     A.shuffle(cur.opts.slice()).forEach(k=>{ const m=M[k]; const b=A.h("button",{type:"button",class:"mg-card"}); b.innerHTML=`<b>${m[0]}</b><span class="mg-type">${m[1]}</span><dl><dt>Melting point</dt><dd>${m[2]}</dd><dt>Conducts as a solid</dt><dd>${m[3]}</dd><dt>In water</dt><dd>${m[4]}</dd></dl>`;
-      b.addEventListener("click",()=>{ if(O.dataset.done) return; if(k===cur.ans){ b.classList.add("right"); O.dataset.done=1; g.win(); g.msg("✔ "+cur.why,"good"); g.later(next,4200); } else { b.classList.add("wrong"); g.lose(); g.msg("That material fails at least one requirement. Check each criterion against its property data.","bad"); } }); O.appendChild(b); }); }
+      b.addEventListener("click",()=>{ if(O.dataset.done) return; if(k===cur.ans){ b.classList.add("right"); O.dataset.done=1; g.win(); g.msg("✔ "+cur.why,"good"); g.later(next,4200); } else { b.classList.add("wrong"); g.lose(); g.msg(`That material does not meet every requirement. ${cur.no[k]}`,"bad"); } }); O.appendChild(b); }); }
   next(); };
 })();
 
@@ -29927,8 +29958,8 @@ BM.BreakMake=function(host,o={}){ const keys=o.keys||["water","hcl","no","split"
       if(f.type==="glow") s+=`<circle cx="${f.x}" cy="${f.y}" r="${30}" fill="${f.c}" opacity="${(.35*(1-p)).toFixed(2)}" filter="url(#bmglow)"/>`; });
     bonds.forEach(b=>{ const A1=at[b.a], A2=at[b.b], d=Math.hypot(A2.x-A1.x,A2.y-A1.y), L=BLEN(A1.e,A2.e), str=Math.max(0,Math.min(1,(d-L)/(L*.9)));
       const c=b.kind==="p"?"#000":str>0?`rgb(0,${Math.round(94*str)},${Math.round(163*str)})`:"#000";
-      s+=bondS(A1.x,A1.y,A2.x,A2.y,b.n,c,3-str*1.5); });
-    at.forEach((a,i)=>s+=atomS(a.x,a.y,a.e,{hl:drag&&drag.ids.includes(i)?"#F2B705":null}));
+      s+=`<g class="bm-hit"><line x1="${A1.x}" y1="${A1.y}" x2="${A2.x}" y2="${A2.y}" stroke="#fff" stroke-opacity="0" stroke-width="18"/>${bondS(A1.x,A1.y,A2.x,A2.y,b.n,c,3-str*1.5)}</g>`; });
+    at.forEach((a,i)=>s+=`<g class="bm-hit"><circle cx="${a.x}" cy="${a.y}" r="${a.r+6}" fill="#fff" fill-opacity="0"/>${atomS(a.x,a.y,a.e,{hl:drag&&drag.ids.includes(i)?"#F2B705":null})}</g>`);
     fx.forEach(f=>{ const p=(T-f.t0)/f.dur; if(f.type!=="pill"||p<0||p>1) return; s+=pill(f.x,f.y-p*22,f.txt,f.c,p<.8?1:(1-p)/.2); });
     /* ladder: arrows grow, each labeled with its energy */
     let nb=0, nf=0; segs.forEach(g=>{ const p=Math.min(1,(T-g.t0)/900), e=ease(p), y1=Y(g.e0), y2=y1+(Y(g.e1)-y1)*e, x=g.c===B?x0+40+(nb++)*30:x0+170+(nf++)*30;
@@ -29939,8 +29970,8 @@ BM.BreakMake=function(host,o={}){ const keys=o.keys||["water","hcl","no","split"
     if(phase!=="done") s+=`<line x1="${x0+10}" y1="${Y(Eshow)}" x2="${x0+274}" y2="${Y(Eshow)}" stroke="#F2B705" stroke-width="2.5" stroke-dasharray="7 5"/><circle cx="${x0+280}" cy="${Y(Eshow)}" r="7" fill="#F2B705" stroke="${INK}"/>`+tx(x0+272,Y(Eshow)-13,"system now",{fs:16});
     if(phase==="done"){ const c=dH<0?R:B; s+=`<line x1="${x0+150}" y1="${Y(dH)}" x2="${x0+300}" y2="${Y(dH)}" stroke="${c}" stroke-width="5"/>`+tx(x0+225,Y(dH)+20,"products",{fs:13,c});
       s+=`<line x1="${x0+110}" y1="${Y(0)}" x2="${x0+316}" y2="${Y(0)}" stroke="${GRAY}" stroke-width="1.5" stroke-dasharray="5 4"/>`+arrow(x0+308,Y(0),x0+308,Y(dH)+(dH<0?-2:2),c,3,10); }
-    s+=tx(x0+50,H-10,`absorbed: ${kj(absN)} kJ`,{fs:16,c:B})+tx(x0+168,H-10,`released: ${kj(relN)} kJ`,{fs:16,c:R});
-    if(phase==="done") s+=tx(x0+278,H-10,`ΔH = ${sgn(dH)} kJ`,{fs:13,c:dH<0?R:B});
+    s+=tx(x0-44,H-10,`absorbed: ${kj(absN)} kJ`,{fs:14,c:B,a:"start"})+tx(x0+94,H-10,`released: ${kj(relN)} kJ`,{fs:14,c:R,a:"start"});
+    if(phase==="done") s+=tx(x0+228,H-10,`ΔH = ${sgn(dH)} kJ`,{fs:14,c:dH<0?R:B,a:"start"});
     gfg.innerHTML=s; }
   function busyFx(){ const T=now(); return fx.some(f=>T-f.t0<f.dur)||segs.some(g=>T-g.t0<900)||(cap&&T-cap.t0<400); }
   function kick(){ if(raf) return; const step=()=>{ fx=fx.filter(f=>now()-f.t0<f.dur); draw(); if(busyFx()||busy) raf=requestAnimationFrame(step); else raf=0; }; raf=requestAnimationFrame(step); }
@@ -34926,7 +34957,7 @@ F.Lab=function(host,o={}){ let cap=false, t=-1, tl=-1, clock=0, drift=0, slow=tr
     $("z").innerHTML=h;
     const c=F.count(s), k=JSON.stringify(c); if($("ct").dataset.k!==k){ $("ct").dataset.k=k; $("ct").innerHTML=["Na","H","C","O"].map(e=>`<tr><td>${e}</td><td>${c[e].all}</td><td>${c[e].inb}</td><td>${c[e].out}</td></tr>`).join(""); } }
   function graph(){ const g=n=>v=>`${n}: ${v.toFixed(2)} g`, ln=(d,c,n,at)=>d&&d.length?[{pts:d,c,label:g(n)(d[d.length-1][1]),at,lw:150}]:[];
-    $("g").innerHTML=LK.graph({W:520,left:88,aria:"Graph of the balance reading against time for each trial",x:{min:0,max:27,step:27,hide:true,title:"Time"},y:{min:65,max:66,step:.2,title:"Balance reading (g)",fmt:v=>v.toFixed(2)},
+    $("g").innerHTML=LK.graph({W:520,left:88,aria:"Graph of the balance reading against time for each trial",x:{min:0,max:36,step:36,hide:true,title:"Time"},y:{min:65,max:66,step:.2,title:"Balance reading (g)",fmt:v=>v.toFixed(2)},
       under:({X,y0,h})=>tr.open||tr.cap?`<rect x="${f1(X(T1))}" y="${y0-h}" width="${f1(X(9.7)-X(T1))}" height="${h}" fill="#fff1d6"/>`+lt("small",(X(T1)+X(9.7))/2,y0-h+18,"reaction"):"",
       lines:[...ln(tr.open,LK.C.line2,"cap off","below"),...ln(tr.cap,LK.C.line1,"cap on"),...ln(tr.loose,LK.C.line1,"loosened")]}); }
   /* the lab notebook: students type the readings */
