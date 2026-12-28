@@ -7,7 +7,7 @@
 <title>Nuclear Equations</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=933f1d8f91">
+<link rel="stylesheet" href="site.css?v=105e5d9b8f">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -50,6 +50,11 @@
     <div id="eq-host"></div>
   </section>
 
+  <section class="lab" id="build-nuclear">
+    <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Write the Nuclear Equation</h3></div>
+    <div class="lab-b"><div id="build-nuclear-host"></div></div>
+  </section>
+
   <section class="lab" id="vocab">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
@@ -61,7 +66,10 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=5ad8185f88"></script>
+<script src="site.js?v=3253b00229"></script>
+<script src="particle-kit.js?v=45593815fb"></script>
+<script src="answer-builders.js?v=a17eaf39e6"></script>
+<script src="answer-questions.js?v=330ef0ef85"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -69,9 +77,12 @@ const N=A.NUC;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:16px 10px;font-size:28px;text-align:center">${N.nucH(238,92,"U")} → ${N.nucH(234,90,"Th")} + ${N.nucH(4,2,"He")}</div>`;
 N.DecaySim(A.$("#ds-host")); N.EqCheck(A.$("#eq-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "In a nuclear equation, the sum of the mass numbers is ___ on both sides.", "a": "the same"}, {"s": "Beta decay ___ the atomic number by one.", "a": "increases"}, {"s": "Alpha decay lowers the mass number by ___.", "a": "4"}, {"s": "Gamma rays change ___ the mass number nor the atomic number.", "a": "neither"}]);
-A.QSet(A.$("#qs"),[{"type": "mc", "stem": "In the reaction <span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">239</span><span class=\"nz-z\">93</span></span><span class=\"nz-s\">Np</span></span> → <span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">239</span><span class=\"nz-z\">94</span></span><span class=\"nz-s\">Pu</span></span> + X, what does X represent?", "choices": ["a neutron", "a proton", "an alpha particle", "a beta particle"], "ans": 4, "explain": "Mass 0, charge −1."}, {"type": "mc", "stem": "Which nuclide is produced when radium-226 emits an alpha particle?", "choices": ["<span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">222</span><span class=\"nz-z\">86</span></span><span class=\"nz-s\">Rn</span></span>", "<span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">226</span><span class=\"nz-z\">87</span></span><span class=\"nz-s\">Fr</span></span>", "<span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">222</span><span class=\"nz-z\">88</span></span><span class=\"nz-s\">Ra</span></span>", "<span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">230</span><span class=\"nz-z\">90</span></span><span class=\"nz-s\">Th</span></span>"], "ans": 1, "explain": "226 − 4 = 222; 88 − 2 = 86, radon."}, {"type": "mc", "stem": "Which particle is emitted when <span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">37</span><span class=\"nz-z\">19</span></span><span class=\"nz-s\">K</span></span> changes into <span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">37</span><span class=\"nz-z\">18</span></span><span class=\"nz-s\">Ar</span></span>?", "choices": ["alpha particle", "beta particle", "neutron", "positron"], "ans": 4, "explain": "The atomic number drops by one with no change in mass number."}, {"type": "mc", "stem": "When thorium-234 emits a beta particle, the mass number", "choices": ["decreases by 4", "decreases by 1", "stays the same", "increases by 1"], "ans": 3, "explain": "A beta particle has a mass number of 0."}, {"type": "cr", "stem": "Write a balanced nuclear equation for the beta decay of strontium-90.", "parts": ["Equation"], "model": ["<span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">90</span><span class=\"nz-z\">38</span></span><span class=\"nz-s\">Sr</span></span> → <span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">90</span><span class=\"nz-z\">39</span></span><span class=\"nz-s\">Y</span></span> + <span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">0</span><span class=\"nz-z\">−1</span></span><span class=\"nz-s\">e</span></span>"], "noCredit": "Product written as Sr, or mass number or atomic number not conserved."}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "In the reaction <span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">239</span><span class=\"nz-z\">93</span></span><span class=\"nz-s\">Np</span></span> → <span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">239</span><span class=\"nz-z\">94</span></span><span class=\"nz-s\">Pu</span></span> + X, what does X represent?", "choices": ["a neutron", "a proton", "an alpha particle", "a beta particle"], "ans": 4, "explain": "Mass 0, charge −1."}, {"type": "mc", "stem": "Which nuclide is produced when radium-226 emits an alpha particle?", "choices": ["<span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">222</span><span class=\"nz-z\">86</span></span><span class=\"nz-s\">Rn</span></span>", "<span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">226</span><span class=\"nz-z\">87</span></span><span class=\"nz-s\">Fr</span></span>", "<span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">222</span><span class=\"nz-z\">88</span></span><span class=\"nz-s\">Ra</span></span>", "<span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">230</span><span class=\"nz-z\">90</span></span><span class=\"nz-s\">Th</span></span>"], "ans": 1, "explain": "226 − 4 = 222; 88 − 2 = 86, radon."}, {"type": "mc", "stem": "Which particle is emitted when <span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">37</span><span class=\"nz-z\">19</span></span><span class=\"nz-s\">K</span></span> changes into <span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">37</span><span class=\"nz-z\">18</span></span><span class=\"nz-s\">Ar</span></span>?", "choices": ["alpha particle", "beta particle", "neutron", "positron"], "ans": 4, "explain": "The atomic number drops by one with no change in mass number."}, {"type": "mc", "stem": "When thorium-234 emits a beta particle, the mass number", "choices": ["decreases by 4", "decreases by 1", "stays the same", "increases by 1"], "ans": 3, "explain": "A beta particle has a mass number of 0."}, {"type": "cr", "stem": "Write a balanced nuclear equation for the beta decay of strontium-90.", "parts": ["Equation"], "model": ["<span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">90</span><span class=\"nz-z\">38</span></span><span class=\"nz-s\">Sr</span></span> → <span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">90</span><span class=\"nz-z\">39</span></span><span class=\"nz-s\">Y</span></span> + <span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">0</span><span class=\"nz-z\">−1</span></span><span class=\"nz-s\">e</span></span>"], "noCredit": "Product written as Sr, or mass number or atomic number not conserved."},
+ {type:"build",stem:"Iodine-131 goes through beta decay. Write the nuclear equation.",build:{type:"nuclear",name:"beta decay",L:["I-131"],open:"R",tray:["nuclide","alpha","beta","positron"],want:{L:{"I-131":1},R:{"Xe-131":1,beta:1}},good:"The atomic number goes up by 1, so the product is xenon-131."}}
+]);
 
 })();</script>
+<script>AS.BUILD.lesson("nuclear",document.getElementById("build-nuclear-host"),"n-equations");</script>
 <script>AS.U3.addSources("n-equations");AS.completion(document.querySelector(".wrap"),"n-equations");AS.chrome("n-equations");</script>
 </body>
 </html>

@@ -1734,6 +1734,7 @@ li > .xbox{margin-top:6px}
 .g8-hbar{height:14px;width:100%}.g8-hbar i{display:block;height:100%;background:#F2B705;border-radius:6px}
 .g8-cmp{display:flex;flex-direction:column;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}.g8-cmp small{display:block;font-weight:700;color:#5f6b72;text-transform:uppercase;font-size:11.5px}.g8-cmp .mth{white-space:nowrap;font-size:17px}
 @media (max-width:640px){.g8-read{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1100px){.g8-side .g8-read[style*="repeat(4"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 .g8-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
 .chip-b{font:inherit;font-size:13.5px;font-weight:700;border:1.5px solid var(--teal);background:#fff;color:var(--teal-ink);border-radius:999px;padding:5px 12px;cursor:pointer}
 .chip-b[aria-pressed="true"]{background:var(--teal);color:#fff}
@@ -2255,7 +2256,7 @@ li>.wf,.xl>.wf,li>span>.wf{margin:0 3px}
 .fp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
 .fp-card{border:1.5px solid #cfdbe3;border-radius:12px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff}
 .fp-bk svg{width:130px!important;height:auto!important;background:transparent!important}.fp-card .k10-key svg{width:18px!important;height:18px!important}.fp-card .k10-key span{display:inline-flex;align-items:center;gap:4px}.fp-card .k10-key b{font-weight:500}.fp-lab{font-weight:600;text-align:center}.fp-lab{min-height:2.6em}.fp-lab small{display:block;color:#607080;font-weight:400}
-.fp-q{font-size:.85rem;color:#506070}.fp-n{display:flex;gap:4px}.fp-n .btn{min-width:34px;padding:4px 8px}
+.fp-q{font-size:.85rem;color:#506070}.fp-n{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}.fp-n .btn{min-width:34px;padding:4px 8px}
 .fp-tot{font-size:.85rem;text-align:center}.fp-card .k10-key{font-size:.8rem;gap:8px}
 .fp-card.pick{cursor:pointer}.fp-card.pick:hover{border-color:#2b8fbf;box-shadow:0 0 0 3px #d6ecf7}
 .fp-card.good{border-color:var(--good);background:var(--good-bg)}.fp-card.bad{border-color:var(--bad);background:var(--bad-bg)}
@@ -2450,7 +2451,7 @@ details.keypts .kp-body{padding:0 14px 8px;border-top:1px solid #dbe9ee}
 /* Nov 26: quantum number figures */
 .qn-fig{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center;margin:10px 0 14px;padding:10px;background:#fff;border:1px solid #e1e7ea;border-radius:10px}
 .qn-fig svg{max-width:100%;height:auto}
-.qn-fbox{background:#f7f3fb;border:1.5px solid #c9b3e0;border-radius:10px;padding:8px 14px;font-size:16px;line-height:1.6;min-width:240px}.qn-fbox>b{display:block;color:#5a2a86;margin-bottom:2px}
+.qn-fbox{background:#f7f3fb;border:1.5px solid #c9b3e0;border-radius:10px;padding:8px 14px;font-size:16px;line-height:1.6;min-width:min(240px,100%);box-sizing:border-box}.qn-fbox>b{display:block;color:#5a2a86;margin-bottom:2px}
 .qe2-row{display:grid;grid-template-columns:230px 1fr;gap:0;align-items:center;margin-top:10px}@media(max-width:700px){.qe2-row{grid-template-columns:minmax(0,1fr)}}
 .qe2-atom svg{width:100%;height:auto}.qe2-zoom{border:2.5px dashed #8A4FC4;border-radius:12px;padding:8px 10px;background:#fbf8fd}.qe2-cap{font-weight:700;color:#5a2a86;margin-bottom:4px}
 .qe2-info{max-width:none;margin-top:10px}
@@ -3246,9 +3247,9 @@ h4.th-e{color:#b00000}h4.th-s{color:#1d5bb0}
 .mo-two>*{flex:1 1 300px;max-width:420px}
 .e61-left.mo-hot canvas{box-shadow:0 0 0 5px #fbd3c3,0 0 18px 6px rgba(224,80,42,.35)}
 .e61-left.mo-cold canvas{box-shadow:0 0 0 5px #d6e9fb,0 0 18px 6px rgba(80,140,220,.35)}
-.mo-piston{position:absolute;width:80px;white-space:nowrap;height:26px;border-radius:13px;background:#1F8FA8;color:#fff;font:700 11px Inter,Arial;display:flex;align-items:center;justify-content:center;cursor:ns-resize;box-shadow:0 2px 6px rgba(0,0,0,.25);touch-action:none;z-index:2;user-select:none}
+.mo-piston{position:absolute;width:104px;white-space:nowrap;height:26px;border-radius:13px;background:#1F8FA8;color:#fff;font:700 11px Inter,Arial;display:flex;align-items:center;justify-content:center;cursor:ns-resize;box-shadow:0 2px 6px rgba(0,0,0,.25);touch-action:none;z-index:2;user-select:none}
 .mo-piston:focus-visible{outline:3px solid #E07B00}
-.mo-piston::after{content:"";position:absolute;left:38px;top:26px;width:4px;height:8px;background:#1F8FA8}
+.mo-piston::after{content:"";position:absolute;left:50px;top:26px;width:4px;height:8px;background:#1F8FA8}
 
 /* Unit 16 Organic (Dec 17): molecule builder, reaction lab, organic games */
 .ob-row{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
@@ -3293,9 +3294,9 @@ h4.th-e{color:#b00000}h4.th-s{color:#1d5bb0}
 .rx-note{font-size:15px;color:#4a5257}
 /* name / formula games */
 .og-pic{display:flex;justify-content:center;padding:6px 0;min-height:120px;align-items:center}
-.og-in{font-size:18px;padding:8px 10px;border:1.5px solid #9fb3bb;border-radius:8px;min-width:260px}
+.og-in{font-size:18px;padding:8px 10px;border:1.5px solid #9fb3bb;border-radius:8px;min-width:min(260px,100%);max-width:100%;box-sizing:border-box}
 .og-in.ok{background:var(--good-bg);border-color:#00843c}.og-in.no{background:var(--bad-bg);border-color:#c40000}
-.og-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+.og-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:100%}.og-row>label{min-width:0;max-width:100%}
 .og-tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:46px;padding:6px;border-radius:10px}
 .og-tile{border:1.5px solid var(--teal);border-radius:8px;background:#fff;padding:6px 10px;font:600 18px Inter,Arial;cursor:grab;touch-action:none;user-select:none}
 .og-slots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:52px;padding:8px;border:2px dashed #9fb3bb;border-radius:10px;background:#fbfdfe}
@@ -3331,7 +3332,7 @@ h4.th-e{color:#b00000}h4.th-s{color:#1d5bb0}
 .og-fig figcaption{font:600 14px Inter,Arial;color:#0E5F72;text-align:center}
 .og-fig .og-cond{font-size:19px}
 .og-col{display:flex;flex-direction:column;align-items:center;width:100%}
-.og-card .og-opts.og-pair{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.og-card .og-opts.og-pair{grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))}
 .og-pair .og-opt b{font-size:18px;color:#0E5F72}
 
 /* Dec 24: focused reaction simulators (O.RxSim) and speed control */
@@ -4068,3 +4069,63 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 .fw-pic svg text[font-size="11"]{font-size:16px}.fw-pic svg text[font-size="12"]{font-size:13px}
 #heat-host .hh-svg text{font-size:18px}
 #pe-host svg[viewBox="0 0 620 420"] text{font-size:17px}}
+
+/* The unit number and the lesson type at the top of a page keep their shape on a phone; the line wraps between them */
+.eyebrow{flex-wrap:wrap;row-gap:6px}.eyebrow :is(.eb-num,.eb-lab){flex:none;white-space:nowrap}
+
+/* A calculation line in a step card on a phone: its words wrap, and a sum wraps at a plus sign. A number stays with its unit */
+@media(max-width:560px){.g8-conv>span:not(.mth),.g8-conv>.mth:has(.cv-sum),.cv-sum{white-space:normal;min-width:0}}
+
+/* A condensed formula stays in one piece and gets smaller on a phone (13 px at the least) to stay inside its card */
+.cfm{white-space:nowrap}
+@media(max-width:560px){.cfm{font-size:clamp(13px,calc((100vw - 132px)/var(--n)),1em)}.cfm-w{white-space:normal;font-size:min(1em,20px);text-wrap:balance}.og-cond{text-align:center}}
+
+/* Can You Trust It? on a phone: the three facts one under another, with room for the longest one */
+@media(max-width:560px){.sm-ics{grid-template-columns:minmax(0,1fr);gap:6px}.sm-ic{flex-direction:row;align-items:baseline;justify-content:space-between;gap:10px}}
+
+/* energy cards on a phone: a long equation side wraps at a plus sign; a formula has no spaces, so it stays in one piece */
+@media(max-width:560px){.eb-l{white-space:normal;text-align:center}.eb-chip{max-width:100%;box-sizing:border-box}.eb-zone{min-width:0}}
+
+/* Element names in a periodic table are never cut off: the longest one (Praseodymium) fits, and on a phone the table swipes sideways */
+.pt .cell .nm{letter-spacing:-.35px;max-width:calc(100% + 4px);margin:0 -2px}.pt:has(.nm){grid-template-columns:repeat(18,minmax(55px,1fr))}
+
+/* the piston handle has its own space under the caption */
+.k60-pan:has(.mo-piston) .k60-cap{margin-bottom:32px}
+
+/* isotope names in the particle counter: the longest one, such as Phosphorus-31, stays inside its card on a phone */
+@media(max-width:560px){.clue-card>.hy.big{font-size:min(40px,7.5vw)}}
+
+/* atom → ion in an answer panel on a phone: both Lewis diagrams get smaller, so the charge stays inside the card */
+@media(max-width:560px){.ts-rv .bf:not(.one){grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);column-gap:6px}.ts-rv .bf .lbl{text-align:center}.ts-rv .bf .dg svg.lw{max-width:100%;height:auto}}
+
+/* ---------- the smallest phones (up to 400 px wide): what was wider than its card wraps or gets a little smaller ---------- */
+.lab-b>.t7-svg,.lab-b>div[style*="max-width"][style*="auto"]{width:100%}
+@media(max-width:400px){
+.bld-cts.bld-cts{grid-template-columns:minmax(0,1fr)}.bld-cts .bld-ct.bld-ct{grid-template-columns:minmax(0,1fr) 38px 42px 38px;gap:4px;font-size:13.5px}.bld-ct.bld-ct>button{width:38px;min-width:0}.bld-ct.bld-ct>input{width:42px;min-width:0;box-sizing:border-box}
+.ldb-q.ldb-q{flex-wrap:wrap!important}.ldb-q.ldb-q>p{flex:1 1 auto;min-width:min-content;max-width:100%}
+:is(#ik-host,#pt-host) .ts-card{font-size:17px;padding:8px 10px}
+.bm-side{min-width:0;flex-basis:100%}.bm-pboxes figure{flex:1 1 0;min-width:0}.bm-pboxes canvas{max-width:100%;height:auto;box-sizing:border-box}
+.ldb-tray .orb-els{grid-template-columns:repeat(auto-fill,minmax(28px,1fr))}.np-card>*{max-width:100%}.np-card .np-t :is(th,td){padding:6px 4px;font-size:13px}.np-card .np-t{width:100%}
+.dlb-modes{flex-wrap:wrap}.score-chip{white-space:normal;max-width:100%}
+/* notes and diagrams */
+.mathbox .ex,.drv .mth{white-space:normal}.anat.hyan{gap:6px 4px}.anat.hyan .hy.big{font-size:18px}.g8-cancel .mth{font-size:18px}
+.t7-grid,.eqfig,.iso-panels,.sm-cards,.rx-mis ol{grid-template-columns:minmax(0,1fr)}.t7-fig>*,.iso-panel,.eqfig>*{min-width:0;max-width:100%}.iso-panel svg{max-width:100%;height:auto}
+.u0f-ph,.u0f-pr{grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);gap:4px;font-size:14px}.u0f-par{min-width:0;max-width:100%}
+.ac-phs-row{grid-template-columns:minmax(0,1fr)}.ac-phs-row>*{justify-self:center;max-width:100%}.ac-phs-row>div:first-child{width:110px}
+:is(#phx-host,#pohs-host,#co2-parts,#f-pr) svg{overflow:visible}:is(#phx-host,#pohs-host,#co2-parts,#f-pr) svg text{font-size:13px!important}
+/* games and labs */
+.ptx-iso,.sm-st,.fl3-thermo,.vs-bh{flex-wrap:wrap}.ptx-iso{gap:4px 14px;max-width:100%}.fl3-thermo{gap:4px 10px}.fl3-thermo input{min-width:120px}
+.ptx-side .kv{column-gap:8px;font-size:15px}.ptx-side .spdf{font-size:14px;overflow-wrap:anywhere}.peb-tile{padding-left:1px;padding-right:1px;letter-spacing:-.3px}
+.kq-in{font-size:16px;gap:4px}.kq-box{gap:3px;max-width:100%}.kq-box .inp{min-width:0;flex:1 1 90px}.kq-x10{padding-left:4px;padding-right:4px}
+.ch-pal .ch-how{min-width:0}.ch-drop.ch-end{min-width:140px}.gb-drop{font-size:13px!important}.rr-grid{grid-template-columns:minmax(0,1fr)!important}
+.tapd{font-size:30px;gap:2px;flex-wrap:wrap}.g-msg .cfm{font-size:clamp(13px,calc((100vw - 168px)/var(--n)),1em)}.g-msg .cfm-w{font-size:1em}.g-msg.g-msg:has(.cfm){padding-left:43px;padding-right:2px}.xc-out{font-size:26px}.su-ty input{max-width:100%!important;min-width:0;box-sizing:border-box}
+.xbox.xs{flex-direction:column}.xc-out{font-size:22px}.xc-slot{min-width:28px!important}#ml-host small+b{font-size:15px}
+.sci-in{max-width:100%}.sci-in input.sci-one{min-width:0;max-width:100%;box-sizing:border-box}
+.rx-row>div{min-width:0!important;max-width:100%}.rx-row .btn{max-width:100%;white-space:normal}.rx-eq{font-size:14px!important}
+.xc-ion{font-size:24px}.xc-ion .xc-chip{min-width:36px!important;padding-left:4px;padding-right:4px}
+#ps-host table{display:block!important;overflow-x:auto;table-layout:auto!important}#ps-host table th{min-width:82px!important;font-size:13px!important}.choice .mth{font-size:.94em}}
+
+/* the notebook page is never wider than the phone */
+.snb-host>.snb{min-width:0;width:100%}
+/* tablets: calculation notes in a half column wrap before the bracketed words, and lab tables go under the graph */
+@media(min-width:701px) and (max-width:1100px){#hero .sn-big{font-size:19px!important}#ba-host .t7-bt :is(th,td){padding-left:4px;padding-right:4px}#ba-host .t7-bt :is(th,td):last-child{padding-left:20px;padding-right:8px}.two:has(#gra-art){grid-template-columns:minmax(0,1fr) 400px;gap:12px}#di-art svg{width:76px;height:auto}#di-art>div{gap:10px 6px!important}.two:not(:has(>.mb-math)) .mathbox.mb-math{max-width:100%}.two:not(:has(>.mb-math)) .mathbox.mb-math>span{white-space:normal}.two .mathbox.mb-math>span .ex{display:inline-block}.vac-low>*{flex:1 1 100%}}

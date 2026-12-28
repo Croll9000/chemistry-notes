@@ -7,8 +7,9 @@
 <title>Half-Reactions</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=933f1d8f91">
+<link rel="stylesheet" href="site.css?v=105e5d9b8f">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
+<link rel="stylesheet" href="work.css?v=64ef01568a">
 </head>
 <body>
 <main class="wrap">
@@ -51,6 +52,11 @@
     <div id="hg-host"></div>
   </section>
 
+  <section class="lab" id="build-half">
+    <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Write the Half-Reaction</h3></div>
+    <div class="lab-b"><div id="build-half-host"></div></div>
+  </section>
+
   <section class="lab" id="vocab">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
@@ -62,7 +68,11 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=5ad8185f88"></script>
+<script src="site.js?v=3253b00229"></script>
+<script src="particle-kit.js?v=45593815fb"></script>
+<script src="answer-builders.js?v=a17eaf39e6"></script>
+<script src="answer-questions.js?v=330ef0ef85"></script>
+<script src="work.js?v=0369c57f3d"></script><script>AS.WORK.use()</script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -77,6 +87,7 @@ A.VocabCheck(A.$("#vc-host"),[{"s": "A reaction that shows only the oxidation or
 A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which half-reaction correctly represents reduction?", "choices": ["S<sup>2−</sup> + 2e<sup>−</sup> → S", "S<sup>2−</sup> → S + 2e<sup>−</sup>", "Mn<sup>7+</sup> + 3e<sup>−</sup> → Mn<sup>4+</sup>", "Mn<sup>7+</sup> → Mn<sup>4+</sup> + 3e<sup>−</sup>"], "ans": 3, "explain": "Mn⁷⁺ gains 3 electrons and the charge balances."}, {"type": "mc", "stem": "Given the balanced ionic equation Zn(s) + Cu<sup>2+</sup>(aq) → Zn<sup>2+</sup>(aq) + Cu(s). Which equation represents the oxidation half-reaction?", "choices": ["Zn(s) + 2e<sup>−</sup> → Zn<sup>2+</sup>(aq)", "Zn(s) → Zn<sup>2+</sup>(aq) + 2e<sup>−</sup>", "Cu<sup>2+</sup>(aq) → Cu(s) + 2e<sup>−</sup>", "Cu<sup>2+</sup>(aq) + 2e<sup>−</sup> → Cu(s)"], "ans": 2, "explain": "Zinc loses two electrons."}, {"type": "mc", "stem": "Which equation represents a reduction half-reaction?", "choices": ["Fe → Fe<sup>3+</sup> + 3e<sup>−</sup>", "Fe + 3e<sup>−</sup> → Fe<sup>3+</sup>", "Fe<sup>3+</sup> → Fe + 3e<sup>−</sup>", "Fe<sup>3+</sup> + 3e<sup>−</sup> → Fe"], "ans": 4, "explain": "Fe³⁺ gains 3 electrons."}, {"type": "mc", "stem": "Which half-reaction correctly represents oxidation?", "choices": ["Sn<sup>2+</sup> + 2e<sup>−</sup> → Sn", "Sn<sup>4+</sup> + 2e<sup>−</sup> → Sn<sup>2+</sup>", "Sn<sup>2+</sup> → Sn + 2e<sup>−</sup>", "Sn<sup>2+</sup> → Sn<sup>4+</sup> + 2e<sup>−</sup>"], "ans": 4, "explain": "Sn²⁺ loses 2 electrons; charge balances."}, {"type": "cr", "stem": "Given the reaction Cd + NiO<sub>2</sub> + 2H<sub>2</sub>O → Cd(OH)<sub>2</sub> + Ni(OH)<sub>2</sub>. Write the half-reaction for the oxidation that occurs.", "parts": ["Oxidation half-reaction"], "model": ["Cd → Cd<sup>2+</sup> + 2e<sup>−</sup>"], "noCredit": "Electrons on the reactant side, or a half-reaction for nickel."}]);
 
 })();</script>
+<script>AS.BUILD.lesson("half",document.getElementById("build-half-host"),"ec-half");</script>
 <script>AS.U3.addSources("ec-half");AS.completion(document.querySelector(".wrap"),"ec-half");AS.chrome("ec-half");</script>
 </body>
 </html>
