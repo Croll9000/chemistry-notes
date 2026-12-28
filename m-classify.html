@@ -449,7 +449,7 @@ A.$("#flow-art").innerHTML=flowSVG();
   function tween(ms,step,done){ const t0=performance.now(); cancelAnimationFrame(raf); const f=t=>{ const k=Math.min(1,(t-t0)/ms); step(k); draw(); if(k<1) raf=requestAnimationFrame(f); else done&&done(); }; raf=requestAnimationFrame(f); }
   A.$("#fs-mag").addEventListener("click",()=>{
     if(state==="heating") return;
-    if(state==="separated"){ msg.className="status"; msg.textContent="The iron is already on the magnet. Reset to try again."; return; }
+    if(state==="separated"){ msg.className="status"; msg.textContent="The iron is already on the magnet. Click Start over to try again."; return; }
     mstage="down"; msg.className="status"; msg.textContent="Lowering the magnet…";
     tween(700,k=>{ magnet=k; },()=>{
       if(state==="mix"){ mstage="pull"; msg.textContent="The magnet attracts the iron…"; tween(1100,k=>{ magnet=k; },()=>{ mstage="hold"; state="separated"; draw(); msg.className="status good"; msg.innerHTML="✔ The magnet pulled the iron filings out of the mixture. Iron keeps its magnetic property in a mixture, because the iron and sulfur are only <b>physically combined</b>. A mixture can be separated by physical means."; }); }
@@ -457,7 +457,7 @@ A.$("#flow-art").innerHTML=flowSVG();
     });
   });
   A.$("#fs-heat").addEventListener("click",()=>{
-    if(state==="fes"){ msg.className="status"; msg.textContent="It has already reacted. Reset to start over."; return; }
+    if(state==="fes"){ msg.className="status"; msg.textContent="It has already reacted. Click Start over to try again."; return; }
     if(state==="separated"){ msg.className="status"; msg.textContent="Click Start over first so the iron and sulfur are mixed together again."; return; }
     mstage="up"; state="heating"; msg.className="status warn"; msg.textContent="Adding energy (heat)… the mixture glows as the iron and sulfur react.";
     tween(2200,k=>{ heat=k; },()=>{ state="fes"; draw(); msg.className="status good"; msg.innerHTML="✔ A chemical reaction made a new compound, <b>iron(II) sulfide (FeS)</b>, a dark gray-black solid. Energy had to be added to break bonds and start the reaction. Now try the magnet."; });
@@ -554,7 +554,7 @@ const NAME={el:"Element",cmp:"Compound",homo:"Homogeneous mixture",het:"Heteroge
     else right = k==="homo"?"yes":"no";
     if(a!==right){ g.lose(); g.msg(step===0? (right==="yes"? "Mixtures can have different proportions of their ingredients. Think again." : "A pure substance always has the same, fixed composition.") : step===1? (right==="yes"? "A compound can be broken down into its elements by a chemical reaction." : "An element is already the simplest kind of substance.") : (right==="yes"? "In a homogeneous mixture every part looks the same, like salt water." : "Can you see different parts? Then it is not uniform."),"bad"); return; }
     if(step===0){ if(a==="no"){ nodes.push("pure"); edges.push("pn"); step=1; } else { nodes.push("mix"); edges.push("pm"); step=2; } show(); g.msg("✔ Correct. Next question.","good"); return; }
-    nodes.push(KEYN[k]); edges.push(step===1? (k==="cmp"?"pc":"pe") : (k==="homo"?"mo":"mh")); step=3; show(); g.win(); g.msg(`✔ ${cur[0]} is ${cur[2]}.`,"good"); setTimeout(next,2600);
+    nodes.push(KEYN[k]); edges.push(step===1? (k==="cmp"?"pc":"pe") : (k==="homo"?"mo":"mh")); step=3; show(); g.win(); g.msg(`✔ ${cur[0]} is ${cur[2]}.`,"good"); g.later(next,2600);
   }));
   next();
 })();
