@@ -112,6 +112,7 @@ table.teal tr:nth-child(even) td{background:#eef8fa}
 .defs .def{flex:1 1 280px;margin:0}
 .defs .def h3{margin:0 0 4px;color:var(--accent)}
 .zoom>svg{width:100%;max-width:820px;display:block;margin:0 auto}
+@media (max-width:640px){.card.zoom{overflow-x:auto}.zoom>svg{width:680px;max-width:none}} /* on a phone the labels stay readable; swipe sideways */
 table.vs{border-collapse:collapse;width:100%;background:#fff;font-size:1.02rem}
 table.vs th,table.vs td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
 table.vs th{background:var(--teal);color:#fff}
@@ -408,7 +409,7 @@ function bohrSVG(shells, opts) {
   }
   shells.forEach((c, i) => {
     const n = i + 1, r = R0 + i * dR;
-    for (let k = 0; k < c; k++) { const a = (k + 0.5) / c * 2 * Math.PI + Math.PI / 2 + n * 0.3; h += electronSVG(Math.cos(a) * r, Math.sin(a) * r, er, (opts.newShell === n && k === c - 1) ? 'e-new' : ''); }
+    for (let k = 0; k < c; k++) { const a = (k + 0.5) / c * 2 * Math.PI - Math.PI / 2; /* the gap is at the top, where the n label sits */ h += electronSVG(Math.cos(a) * r, Math.sin(a) * r, er, (opts.newShell === n && k === c - 1) ? 'e-new' : ''); }
   });
   const Z = shells.reduce((a, b) => a + b, 0);
   h += nucleusSVG(Math.max(Z, opts.nucleusZ || 0), 6);
