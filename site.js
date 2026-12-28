@@ -35966,6 +35966,9 @@ const CW=640, CH=392, YB=CH-24, NB=8, NAMES=["Weigh the solid","Weigh the water"
 F.calKit={un,cf,par,sub,val,same,cup,h2o,apart,clearH,view,VX,VY,VR,copy,sfOf,energy,SRC};
 /* added to the shared drawing library: the cut-away foam cup */
 EQ.foamCup=(o={})=>{ const w=o.w||250, h=o.h||212; return {g:`<g transform="translate(${w/2} ${h})">${cup(w,h,o.fill||0)}</g>`,w,h}; };
+/* a box in the data table after three wrong tries: how to set it up with the student's own numbers, and the number that Show me types */
+F.setup=(k,r)=>({dt:`ΔT = T<sub>f</sub> − T<sub>i</sub> = ${r.tf} − ${r.ti}`,mm:`${r.mi} g − ${r.ml} g`,qs:`the number for the water, ${r.qw}, with the opposite sign`,qi:`the number for the water, ${r.qw}, with the opposite sign`})[k]||"";
+F.fill=(k,W,N)=>{ if(N==null) return W.toFixed(k==="ms"?2:1); const a=+Math.abs(W).toPrecision(N); return (W<0?"-":"")+(Math.abs(W)<1||a<Math.pow(10,N-1)?Math.abs(W).toPrecision(N):String(a)); };
 F.Calor=function(host,opt={}){ let T=[], now=0, busy=false, u=0, mode="", mv=null, ended=false, wide=null, grab=null;
   host.innerHTML=`<div class="lab-b"><div data-r="task"></div>
    <p class="lab-purpose">${opt.purpose||"<b>Question:</b> How can the temperature of water show how much heat is released or absorbed when a solid dissolves?<br><b>Vocabulary:</b> system, surroundings, exothermic, endothermic, heat of reaction (ΔH)"}</p>
@@ -36029,8 +36032,8 @@ F.Calor=function(host,opt={}){ let T=[], now=0, busy=false, u=0, mode="", mv=nul
   const SG={dt:"The number is right, but check the sign. ΔT is negative when the water gets colder.",qw:"The number is right, but check the sign. Use the sign from your calculation.",qs:"The number is right, but check the sign. One side gains the heat that the other side loses, so the signs are opposite.",H:"The number is right, but check the sign. ΔH has the same sign as q of the solid."};
   function bind(){ const q=cur(), E=q.entry; if(!E) return; const {k,o,n}=E, i=$("tb").querySelector("input"), b=$("tb").querySelector(".lm-en button"), m=$("tm"), no=(t,red)=>{ m.className="vac-pm lm-tm ask"; m.innerHTML=t; i.classList.toggle("no",!!red); };
     const chk=()=>{ const raw=i.value.trim().replace(/[−–]/g,"-"), p=A.parseTyped(raw), ab=Math.abs; if(!raw) return no("Type the number first."); if(!p||!isFinite(p.v)) return no("Type a number.");
-      const w=o.exact!=null?typeof o.exact==="function"?o.exact():o.exact:null, W=w!=null?w:o.want[0], r=w!=null?ab(ab(p.v)-ab(w))<.0051:A.CALC.rounded(raw.replace(/^[-+]/,""),o.want.map(v=>copy(ab(v),o.N)));
-      if(typeof r==="string") return no(r); if(!r) return no(o.miss,1); if(p.v*W<0) return no(SG[k]||"Check the sign.",1);
+      const w=o.exact!=null?typeof o.exact==="function"?o.exact():o.exact:null, W=w!=null?w:o.want[0], bad=t=>{ no(t,1); if((E.miss=(E.miss||0)+1)<3) return; const su=F.setup(k,q.raw); if(su) m.insertAdjacentHTML("beforeend",` <b>Setup:</b> ${su}`); const s=document.createElement("button"); s.type="button"; s.className="btn ghost sm"; s.textContent="Show me"; s.addEventListener("click",()=>{ i.value=F.fill(k,W,o.N); chk(); }); m.append(" ",s); }, r=w!=null?ab(ab(p.v)-ab(w))<.0051:A.CALC.rounded(raw.replace(/^[-+]/,""),o.want.map(v=>copy(ab(v),o.N)));
+      if(typeof r==="string") return no(r); if(!r) return bad(o.miss); if(p.v*W<0) return bad(SG[k]||"Check the sign.");
       q[k]=p.v; q.raw[k]=neg(raw.replace(/[^\d.\-]/g,"")); q.entry=null; m.textContent=""; m.className="vac-pm lm-tm"; table(); n(); msg(); };
     b.addEventListener("click",chk); i.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); chk(); } }); }
   const exo=()=>cur().Tf>cur().Ti, nm=()=>f(cur().k), qW=()=>sub("q","water"), qS=()=>`q<sub>${S.f(cur().k)}</sub>`;
@@ -36191,8 +36194,8 @@ F.Ice=function(host){ let T=[], now=0, busy=false, u=0, mode="", mv=null, grab=n
   const SG={dt:"The number is right, but check the sign. ΔT is negative when the water gets colder.",qw:"The number is right, but check the sign. Use the sign from your calculation.",qi:"The number is right, but check the sign. The ice gained the heat that the water lost, so the signs are opposite."};
   function bind(){ const q=cur(), E=q.entry; if(!E) return; const {k,o,n}=E, i=$("tb").querySelector("input"), b=$("tb").querySelector(".lm-en button"), m=$("tm"), no=(t,red)=>{ m.className="vac-pm lm-tm ask"; m.innerHTML=t; i.classList.toggle("no",!!red); };
     const chk=()=>{ const raw=i.value.trim().replace(/[−–]/g,"-"), p=A.parseTyped(raw), ab=Math.abs; if(!raw) return no("Type the number first."); if(!p||!isFinite(p.v)) return no("Type a number.");
-      const w=o.exact!=null?typeof o.exact==="function"?o.exact():o.exact:null, W=w!=null?w:o.want[0], r=w!=null?ab(ab(p.v)-ab(w))<.0051:A.CALC.rounded(raw.replace(/^[-+]/,""),o.want.map(v=>copy(ab(v),o.N)));
-      if(typeof r==="string") return no(r); if(!r) return no(o.miss,1); if(p.v*W<0) return no(SG[k]||"Check the sign.",1);
+      const w=o.exact!=null?typeof o.exact==="function"?o.exact():o.exact:null, W=w!=null?w:o.want[0], bad=t=>{ no(t,1); if((E.miss=(E.miss||0)+1)<3) return; const su=F.setup(k,q.raw); if(su) m.insertAdjacentHTML("beforeend",` <b>Setup:</b> ${su}`); const s=document.createElement("button"); s.type="button"; s.className="btn ghost sm"; s.textContent="Show me"; s.addEventListener("click",()=>{ i.value=F.fill(k,W,o.N); chk(); }); m.append(" ",s); }, r=w!=null?ab(ab(p.v)-ab(w))<.0051:A.CALC.rounded(raw.replace(/^[-+]/,""),o.want.map(v=>copy(ab(v),o.N)));
+      if(typeof r==="string") return no(r); if(!r) return bad(o.miss); if(p.v*W<0) return bad(SG[k]||"Check the sign.");
       q[k]=p.v; q.raw[k]=neg(raw.replace(/[^\d.\-]/g,"")); q.entry=null; m.textContent=""; m.className="vac-pm lm-tm"; table(); n(); msg(); };
     b.addEventListener("click",chk); i.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); chk(); } }); }
   /* after the ice melts: which way heat moved, and what the energy did */
