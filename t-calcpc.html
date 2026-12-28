@@ -7,8 +7,9 @@
 <title>Heat During Phase Changes</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=38c576f071">
+<link rel="stylesheet" href="site.css?v=6079dfdd2b">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
+<link rel="stylesheet" href="work.css?v=22d900ac4e">
 </head>
 <body>
 <main class="wrap">
@@ -137,11 +138,13 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=751edd7227"></script>
+<script src="site.js?v=eeffc61069"></script>
+<script src="work.js?v=0369c57f3d"></script><script>AS.WORK.use()</script>
+<script src="curve.js?v=9e10f301a8"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3;
-A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${T.figHeatMap("ph")}</div>`;
+A.$("#hero").innerHTML=`<div style="width:100%;box-sizing:border-box;background:#fff;border-radius:10px;padding:6px">${T.figHeatMap("ph")}</div>`;
 A.$("#f-art").innerHTML=T.figHeatEq("f"); A.$("#v-art").innerHTML=T.figHeatEq("v");
 A.$("#steam-art").innerHTML=T.figSteam();
 T.LatentDemo(A.$("#lat-host"));

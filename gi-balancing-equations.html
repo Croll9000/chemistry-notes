@@ -10,7 +10,7 @@
 :root{--teal:#40BAD2;--teal-deep:#1f8fa8;--teal-ink:#0e5f72;--row:#E7F6F9;--ink:#1b2328;--body:#4a5257;--line:#cfdde1;--purple:#7030A0;--gold:#f2b705;--good:#00843c;--good-bg:#e3f6ea;--bad:#c40000;--bad-bg:#fde8e8;--ch-bg:#eef6f9;--ch-bd:#9fc4d6;--ch-hov:#e2f1f6;--g-q:19px;--g-p:16.5px}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;background:#fff;color:var(--ink);font-family:Inter,system-ui,"Segoe UI",Roboto,Arial,sans-serif;font-size:17px;line-height:1.55}
-.wrap{max-width:1180px;margin:0 auto;padding:0 16px 40px}
+.wrap{max-width:var(--page,1180px);margin:0 auto;padding:0 16px 40px}
 header.top{background:var(--teal);color:#fff;padding:30px 34px 28px;margin:24px 0 10px}
 header.top .eyebrow{font-size:14px;letter-spacing:.08em;text-transform:uppercase;opacity:.9;margin-bottom:10px}
 header.top h1{margin:0;font-size:46px;font-weight:500;line-height:1.12}
@@ -90,7 +90,7 @@ textarea{width:100%;min-height:76px;padding:8px;border:1.5px solid #9aa8b3;borde
 .navb button{background:var(--teal);color:#fff;border:0;border-radius:8px;padding:9px 18px;font:inherit;font-weight:600;cursor:pointer}
 .navb button.back{background:#8a99a5}
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
-.tools button{background:#fff;border:1.5px solid var(--teal-deep);color:var(--teal-deep);border-radius:8px;padding:6px 12px;font:inherit;font-weight:600;cursor:pointer}
+.tools button{background:#fff;border:2px solid var(--teal-deep);color:var(--teal-deep);border-radius:8px;padding:6px 12px;font:inherit;font-weight:600;cursor:pointer}
 .tools button:hover{background:var(--ch-hov)}
 .tools button.sel{background:var(--teal-deep);color:#fff}
 .status{font-size:15px;color:#5b6b78}
@@ -121,6 +121,7 @@ svg text{font-family:Inter,Arial,sans-serif}
 #printsum{display:none}
 @media (max-width:760px){header.top{padding:20px 20px}header.top h1{font-size:32px}.cards,.cards.c4{grid-template-columns:1fr 1fr}.grid2,.stock{grid-template-columns:1fr!important}.stock .arr{transform:rotate(90deg)}.qb,.fb{margin-left:0}}
 @media print{body{background:#fff}.wrap>*:not(#printsum){display:none!important}#printsum{display:block!important}}
+@media (min-width:1400px){:root{--page:min(1560px,calc(100vw - 60px))}}
 </style>
 </head>
 <body>

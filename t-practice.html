@@ -7,7 +7,7 @@
 <title>Thermochemistry Unit Practice</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=38c576f071">
+<link rel="stylesheet" href="site.css?v=6079dfdd2b">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -35,25 +35,22 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=751edd7227"></script>
-<script src="curve.js?v=e3893aff83"></script>
+<script src="site.js?v=eeffc61069"></script>
+<script src="curve.js?v=9e10f301a8"></script>
 <script src="label-builder.js?v=88e3d627fd"></script>
 <script src="label-drawings.js?v=013e65d392"></script>
 <script src="label-questions.js?v=576cd037ec"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, L=A.U0;
-A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${T.figCurve(false)}</div>`;
+A.$("#hero").innerHTML=`<div style="width:100%;box-sizing:border-box;background:#fff;border-radius:10px;padding:6px">${T.figCurve(false)}</div>`;
 T.HeatSolve(A.$("#h-heat"),{mode:"hard"});
 A.LABEL.quiz(A.$("#h-curve"),[A.LABEL.Q.heating,A.LABEL.Q.heatingEnergy,A.LABEL.Q.coolingPhases,A.LABEL.Q.cooling],{key:"label-builder-t-practice"});
 L.TempGame(A.$("#h-temp"));
 T.DeltaHGame(A.$("#h-dh"));
 A.STO.Calor(A.$("#h-lab"));
 A.STO.Ice(A.$("#h-ice"));
-const curve=()=>{ const xs=[60,100,190,300,560,600], ys=[260,200,200,110,110,40]; let s=`<line x1="50" y1="280" x2="620" y2="280" stroke="#1b2328" stroke-width="2.5"/><line x1="50" y1="280" x2="50" y2="20" stroke="#1b2328" stroke-width="2.5"/><polyline points="${xs.map((x,i)=>x+","+ys[i]).join(" ")}" fill="none" stroke="#E00000" stroke-width="4"/>`;
-  s+=`<line x1="44" y1="200" x2="50" y2="200" stroke="#1b2328" stroke-width="2"/><line x1="44" y1="110" x2="50" y2="110" stroke="#1b2328" stroke-width="2"/>`+T.t(40,204,"0",{fs:12,a:"end",w:400})+T.t(40,114,"100",{fs:12,a:"end",w:400})+T.t(40,264,"−20",{fs:12,a:"end",w:400});
-  "ABCDE".split("").forEach((l,i)=>{ const mx=(xs[i]+xs[i+1])/2, my=(ys[i]+ys[i+1])/2; const dx=xs[i+1]-xs[i], dy=ys[i+1]-ys[i], L=Math.hypot(dx,dy), bx=mx+dy/L*22, by=my-dx/L*22; s+=`<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="12" fill="#fff" stroke="#1b2328" stroke-width="2"/>`+T.t(bx,by+5,l,{fs:13}); });
-  return T.svg(640,330,s+T.t(330,310,"Time (heat added at a constant rate)",{fs:13})+`<text transform="translate(12 150) rotate(-90)" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="700">Temperature (°C)</text>`,"Heating curve of water heated at a constant rate, with segments A to E"); };
+const curve=()=>A.CURVE.html({tags:"ABCDE",temps:"values",x:"time",aria:"Heating curve of water heated at a constant rate, with parts A to E. Part B is at 0 °C and part D is at 100 °C"});
 A.RegentsSet(A.$("#qs"),[
  {title:"Heating a Block of Ice",intro:`<p>A 50.0-gram block of ice at −20 °C is placed in a pot on a stove and heated at a constant rate until it is all water vapor. Figure 1 shows the heating curve. For water, c = 4.18 J/g·K, H<sub>f</sub> = 334 J/g and H<sub>v</sub> = 2260 J/g.</p><p style="text-align:center"><b>Figure 1</b></p>${curve()}`,
   qs:[{type:"mc",stem:"Which segment represents the time when the average kinetic energy of the particles is constant and the ice is melting?",choices:["A","B","C","D"],ans:2,explain:"B is the flat segment at 0 °C."},

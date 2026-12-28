@@ -7,7 +7,7 @@
 <title>Temperature & Phases of Matter</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=38c576f071">
+<link rel="stylesheet" href="site.css?v=6079dfdd2b">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -23,8 +23,7 @@ canvas.sim{width:100%;max-width:520px;height:auto;background:#fff;border:1px sol
 .ph-row{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;align-items:flex-end}
 .ph-row .col b{font-size:18px}
 canvas.sim{width:100%;max-width:520px;height:auto;background:#fff;border:1px solid var(--line);border-radius:10px;display:block;margin:0 auto}
-.hu-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:start}
-@media (max-width:860px){.hu-grid{grid-template-columns:1fr}}
+.hu-grid{max-width:620px;margin:0 auto}
 .hu-read{display:flex;gap:16px;flex-wrap:wrap;align-items:center;color:var(--ink)}
 .hu-read b{font-size:24px}
 .eqbig{font-size:22px;font-weight:700;color:var(--ink);text-align:center;line-height:1.7}
@@ -270,10 +269,10 @@ canvas.sim{width:100%;max-width:520px;height:auto;background:#fff;border:1px sol
   <section class="lab" id="heat">
     <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Heat It Up</h3></div>
     <div class="lab-b">
-      <p class="how">Choose <b>Heat</b> to add energy at a steady rate or <b>Cool</b> to remove it, or drag the <b>yellow point</b> along the curve. Change the pressure to see how the boiling point changes.</p>
+      <p class="how">Choose <b>Heat</b> to add energy at a steady rate or <b>Cool</b> to remove it, or drag the <b>teal handle</b> below the curve. Change the pressure to see how the boiling point changes.</p>
       <div class="controls"><span class="ctl-label">Hot plate</span><div class="seg" id="hu-dir" role="group" aria-label="Hot plate"><button type="button" data-v="-1" aria-pressed="false">Cool</button><button type="button" data-v="0" aria-pressed="true">Off</button><button type="button" data-v="1" aria-pressed="false">Heat</button></div><span class="ctl-label">Speed</span><div class="seg" id="hu-speed"><button type="button" data-v="1" aria-pressed="true">Normal</button><button type="button" data-v="4" aria-pressed="false">Fast</button></div><span class="ctl-label">Pressure</span><div class="seg" data-slide="Pressure" id="hu-p"><button type="button" data-v="0.5">0.5 atm</button><button type="button" data-v="1" aria-pressed="true">1 atm</button><button type="button" data-v="2">2 atm</button></div><button class="btn ghost sm" type="button" id="hu-reset">Start over</button></div>
       <div class="hu-read" id="hu-read"></div>
-      <div class="hu-grid"><canvas class="sim" id="hu-cv" width="520" height="320" aria-label="Water molecules as the sample is heated"></canvas><canvas class="sim" id="hu-g" width="460" height="320" aria-label="Heating curve: temperature versus heat added"></canvas></div>
+      <div class="hu-grid"><canvas class="sim" id="hu-cv" width="520" height="320" aria-label="Water molecules as the sample is heated"></canvas></div><div id="hu-g" style="margin-top:12px"></div>
       <div class="status" id="hu-msg" aria-live="polite"></div>
     </div>
     <div class="labq" id="lq-heat"></div>
@@ -298,7 +297,8 @@ canvas.sim{width:100%;max-width:520px;height:auto;background:#fff;border:1px sol
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=751edd7227"></script><script src="controls.js?v=7378d96302"></script>
+<script src="site.js?v=eeffc61069"></script>
+<script src="curve.js?v=9e10f301a8"></script><script src="controls.js?v=bd3b174f05"></script>
 <script>(function(){
 
 const A=AS, U=A.U1;
@@ -359,7 +359,7 @@ A.$("#endo-pics").innerHTML=(()=>{ const inA=(x,y,a,c)=>{ const dx=Math.cos(a), 
 
 /* ---------- heat it up ---------- */
 (function(){
-  const cv=A.$("#hu-cv"), c=cv.getContext("2d"), gv=A.$("#hu-g"), gc=gv.getContext("2d");
+  const cv=A.$("#hu-cv"), c=cv.getContext("2d");
   const W=520,H=320, N=30, MASS=1; /* 1 g of water */
   const C_ICE=2.09, C_WAT=4.18, C_STM=2.01, HF=334, HV=2260, T0=-40, TMAX=160;
   let P=1, Q=0, dir=0, speed=1, hist=[];
@@ -391,27 +391,19 @@ A.$("#endo-pics").innerHTML=(()=>{ const inA=(x,y,a,c)=>{ const dx=Math.cos(a), 
     part.forEach(p=>{ p.x=Math.max(14,Math.min(W-14,p.x)); p.y=Math.max(14,Math.min(H-14,p.y)); }); }
   function drawParticles(){ c.fillStyle="#fff"; c.fillRect(0,0,W,H); c.strokeStyle="#1b2328"; c.lineWidth=3; c.strokeRect(2,2,W-4,H-4);
     part.forEach(p=>{ c.beginPath(); c.arc(p.x,p.y,11,0,7); c.fillStyle=p.k==="s"?COL.s:p.k==="l"?COL.l:COL.g; c.fill(); c.lineWidth=1.5; c.strokeStyle="#000"; c.stroke(); }); }
-  function drawGraph(st){ const GW=460,GH=320,x0=66,y0=280,w=376,h=250, qm=QMAX(); gc.fillStyle="#fff"; gc.fillRect(0,0,GW,GH);
-    const X=q=>x0+q/qm*w, Y=t=>y0-(t-T0)/(TMAX-T0)*h;
-    gc.strokeStyle="#cfdde1"; gc.lineWidth=1; [0,bp()].forEach(t=>{ gc.beginPath(); gc.moveTo(x0,Y(t)); gc.lineTo(x0+w,Y(t)); gc.stroke(); });
-    gc.strokeStyle="#1b2328"; gc.lineWidth=2.5; gc.beginPath(); gc.moveTo(x0,y0-h); gc.lineTo(x0,y0); gc.lineTo(x0+w,y0); gc.stroke();
-    gc.fillStyle="#1b2328"; gc.font="13px Inter,Arial"; gc.textAlign="right"; [T0,0,50,bp(),TMAX].forEach(t=>gc.fillText((Math.round(t*10)/10)+" °C",x0-6,Y(t)+4));
-    gc.textAlign="center"; gc.font="bold 15px Inter,Arial"; gc.fillText("Heat added →",x0+w/2,y0+30);
-    gc.strokeStyle="#8a979c"; gc.setLineDash([4,4]); gc.lineWidth=1.5; gc.beginPath(); for(let i=0;i<=200;i++){ const q=qm*i/200, s=stateFor(q); i?gc.lineTo(X(q),Y(s.T)):gc.moveTo(X(q),Y(s.T)); } gc.stroke(); gc.setLineDash([]);
-    gc.strokeStyle="#e00000"; gc.lineWidth=3.5; gc.beginPath(); for(let i=0;i<=120;i++){ const q=Q*i/120, s=stateFor(q); i?gc.lineTo(X(q),Y(s.T)):gc.moveTo(X(q),Y(s.T)); } gc.stroke();
-    gc.beginPath(); gc.arc(X(Q),Y(st.T),7,0,7); gc.fillStyle="#f2b705"; gc.fill(); gc.strokeStyle="#000"; gc.lineWidth=1.5; gc.stroke();
-    gc.font="12px Inter,Arial"; gc.fillStyle="#4a5257"; gc.textAlign="left"; const s=segs(); let a=s[0]; gc.fillText("melting",X(a)+4,Y(0)-14); a+=s[1]+s[2]; gc.fillText("boiling",X(a)+(X(a+s[3])-X(a))/2-20,Y(bp())-14); }
+  /* 1 g of water. The boiling point changes with the pressure */
+  const water=()=>({m:MASS,T0,T1:TMAX,mp:0,bp:bp(),cs:C_ICE,cl:C_WAT,cg:C_STM,Hf:HF,Hv:HV}), G=A.CURVE.mount(A.$("#hu-g"),{real:water(),at:0,drag:v=>{ dir=0; Q=v; }}); let shown="0,1";
+  function drawGraph(){ const k=Q+","+P; if(k!==shown){ shown=k; G.set({real:water(),at:Q}); } }
   let lastPh="";
-  function readout(st){ A.$("#hu-read").innerHTML=`<span>Temperature: <b>${st.T.toFixed(1)} °C</b></span><span>Phase: <b style="color:${st.vap>=1?COL.g:st.melt<=0?COL.s:st.vap>0?"#7030a0":st.melt<1?"#0f8f6e":COL.l}">${st.ph}</b></span><span class="muted">Boiling point at ${P} atm: ${bp()} °C</span>`;
+  function readout(st){ A.$("#hu-read").innerHTML=`<span>Temperature: <b>${st.T.toFixed(1).replace("-","−")} °C</b></span><span>Phase: <b style="color:${st.vap>=1?COL.g:st.melt<=0?COL.s:st.vap>0||st.melt<1?"#1b2328":COL.l}">${st.ph}</b></span><span class="muted">Boiling point at ${P} atm: ${bp()} °C</span>`;
     if(st.ph!==lastPh){ lastPh=st.ph; const m=A.$("#hu-msg"); m.className="status";
       m.innerHTML= st.ph.startsWith("Melting")? "<b>Melting:</b> the temperature stays at 0 °C. The added energy is pulling the particles out of their fixed positions (overcoming the attractions), not making them move faster."
        : st.ph.startsWith("Boiling")? `<b>Boiling:</b> the temperature stays at ${bp()} °C until all the liquid is gone. This takes the most energy of all, because the particles are being pulled completely apart.`
        : st.ph.startsWith("Solid")? "Solid: the particles vibrate in fixed positions. Heating makes them vibrate faster."
        : st.ph.startsWith("Liquid")? "Liquid: the particles are close together but slide past each other. Heating makes them move faster (the temperature rises)."
        : "Gas: the particles are far apart and move fast in all directions."; } }
-  const pt=A.BTN.point(A.$("#hu-g"),{label:"Heat added",w:460,max:QMAX,get:()=>Q,set:v=>{ dir=0; Q=v; },value:x=>(x-66)/376*QMAX(),xy:q=>[66+q/QMAX()*376,280-(stateFor(q).T-T0)/(TMAX-T0)*250],text:q=>`${stateFor(q).T.toFixed(0)} °C, ${stateFor(q).ph}`});
   let last=performance.now();
-  function loop(t){ const dt=Math.min(.05,(t-last)/1000); last=t; Q=Math.max(0,Math.min(QMAX(),Q+dir*90*speed*dt)); if((Q<=0&&dir<0)||(Q>=QMAX()&&dir>0)) dir=0; const st=stateFor(Q); step(st); separate(); separate(); drawParticles(); drawGraph(st); readout(st); pt.place(); A.$$("#hu-dir button").forEach(b=>{ const w=String(+b.dataset.v===dir); if(b.getAttribute("aria-pressed")!==w) b.setAttribute("aria-pressed",w); }); requestAnimationFrame(loop); }
+  function loop(t){ const dt=Math.min(.05,(t-last)/1000); last=t; Q=Math.max(0,Math.min(QMAX(),Q+dir*90*speed*dt)); if((Q<=0&&dir<0)||(Q>=QMAX()&&dir>0)) dir=0; const st=stateFor(Q); step(st); separate(); separate(); drawParticles(); drawGraph(); readout(st); A.$$("#hu-dir button").forEach(b=>{ const w=String(+b.dataset.v===dir); if(b.getAttribute("aria-pressed")!==w) b.setAttribute("aria-pressed",w); }); requestAnimationFrame(loop); }
   A.$$("#hu-dir button").forEach(b=>b.addEventListener("click",()=>dir=+b.dataset.v));
   A.$("#hu-reset").addEventListener("click",()=>{ dir=0; Q=0; lastPh=""; part.forEach((p,i)=>{ p.x=sites[i].x; p.y=sites[i].y; p.vx=0; p.vy=0; }); });
   A.$$("#hu-speed button").forEach(b=>b.addEventListener("click",()=>{ speed=+b.dataset.v; A.$$("#hu-speed button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); }));

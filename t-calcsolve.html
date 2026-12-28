@@ -7,8 +7,9 @@
 <title>Solving Heat Problems</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=38c576f071">
+<link rel="stylesheet" href="site.css?v=6079dfdd2b">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
+<link rel="stylesheet" href="work.css?v=22d900ac4e">
 </head>
 <body>
 <main class="wrap">
@@ -98,14 +99,16 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=751edd7227"></script>
+<script src="site.js?v=eeffc61069"></script>
+<script src="work.js?v=0369c57f3d"></script><script>AS.WORK.use()</script>
+<script src="curve.js?v=9e10f301a8"></script>
 <script src="graph-builder.js?v=9e9f8ac928"></script>
 <script src="curve-builder.js?v=d8a9f03db9"></script>
 <script src="curve-questions.js?v=cf27581178"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3;
-A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${T.figHeatMap()}</div>`;
+A.$("#hero").innerHTML=`<div style="width:100%;box-sizing:border-box;background:#fff;border-radius:10px;padding:6px">${T.figHeatMap()}</div>`;
 A.$("#map-art").innerHTML=T.figHeatMap();
 S.workedTabs(A.$("#ex1"),[{label:"q = mcΔT",...S.wk("Ex: 40.0 g of water at 25.0 °C is cooled to 10.0 °C. How much heat is released? (c = 4.18 J/g·K)",[["<b>Step 1:</b> Identify which equation to use.","The temperature changes → q = mcΔT"],["<b>Step 2:</b> List the variables and the unknown.","m = 40.0 g, c = 4.18 J/g·K, T<sub>i</sub> = 25.0 °C, T<sub>f</sub> = 10.0 °C, q = ?"],["<b>Step 3:</b> Substitute the variables and their units into the equation.","q = (40.0 g)(4.18 J/g·K)(10.0 °C − 25.0 °C)"],["<b>Step 4:</b> Solve algebraically.","q = (40.0 g)(4.18 J/g·K)(−15.0 °C) = −2,508 J"],["<b>Step 5:</b> Write the final answer with units.","q = −2,508 J (2,508 J released)"]])},{label:"q = mH<sub>f</sub>",...S.wk("Ex: How much heat is absorbed when 12.0 g of ice melts at 0 °C? (H<sub>f</sub> = 334 J/g)",[["<b>Step 1:</b> Identify which equation to use.","Melting (solid → liquid) → q = mH<sub>f</sub>"],["<b>Step 2:</b> List the variables and the unknown.","m = 12.0 g, H<sub>f</sub> = 334 J/g, q = ?"],["<b>Step 3:</b> Substitute the variables and their units into the equation.","q = (12.0 g)(334 J/g)"],["<b>Step 4:</b> Solve algebraically.","q = 4,008 J"],["<b>Step 5:</b> Write the final answer with units.","q = 4,008 J absorbed"]])}]);
 S.workedTabs(A.$("#ex2"),[{label:"Ice to water",...S.wk("Ex: How much heat is needed to change 50.0 g of ice at −10.0 °C into liquid water at 25.0 °C?",[["Identify the segments of the heating curve.","Warm the ice → melt the ice → warm the water"],["Segment 1: warm the ice from −10.0 °C to 0.0 °C (c<sub>ice</sub> = 2.09 J/g·K).","q<sub>1</sub> = (50.0 g)(2.09 J/g·K)(0.0 °C − (−10.0 °C)) = 1,045 J"],["Segment 2: melt the ice at 0 °C.","q<sub>2</sub> = (50.0 g)(334 J/g) = 16,700 J"],["Segment 3: warm the water from 0.0 °C to 25.0 °C.","q<sub>3</sub> = (50.0 g)(4.18 J/g·K)(25.0 °C − 0.0 °C) = 5,225 J"],["Add the heat for every segment and write the final answer with units.","q<sub>total</sub> = 1,045 J + 16,700 J + 5,225 J = 22,970 J (2.30 × 10<sup>4</sup> J)"]])}]);
