@@ -3943,3 +3943,11 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 :where(svg g:not([hidden]):not([display])){display:block}
 .ok-grab{touch-action:none}
 #rate-host .t7-sliders b{white-space:nowrap}#rate-host select{max-width:100%;min-width:0;width:100%}
+/* Unit 7 on a phone: wide drawings keep a size that can be read, and swipe sideways */
+@media(max-width:560px){:is(#race-host,#rate-host,#lat-host,#kc-host,#eq-host,#ha-host) .t7-cv-wrap:has(>canvas),:is(#cap-host,#bs-host,#bpe-host,#wl-host,#hc-x,#cc-x,#tri-host) :has(>svg:is([viewBox^="0 0 6"],[viewBox^="0 0 7"],[viewBox^="0 0 9"])){overflow-x:auto;max-width:100%;display:block;text-align:left}
+:is(#race-host,#rate-host,#lat-host,#kc-host,#eq-host,#ha-host) .t7-cv-wrap>canvas{width:480px!important;height:auto!important;max-width:none!important;max-height:none!important}
+:is(#race-host,#rate-host,#lat-host,#kc-host,#eq-host,#ha-host) .t7-cv-wrap:has(>canvas)::before,:is(#cap-host,#bs-host,#bpe-host,#wl-host,#hc-x,#cc-x,#tri-host) :has(>svg:is([viewBox^="0 0 6"],[viewBox^="0 0 7"],[viewBox^="0 0 9"]))::before{content:"Swipe to see the whole picture.";position:sticky;left:0;display:block;width:max-content;font-size:14px;color:var(--muted);padding:2px 4px}
+:is(#cap-host,#bs-host,#bpe-host,#wl-host,#hc-x,#cc-x,#tri-host) svg:is([viewBox^="0 0 6"],[viewBox^="0 0 7"],[viewBox^="0 0 9"]){width:600px!important;max-width:none!important}
+.cy-steps{gap:2px 8px}.cy-st+.cy-st::before{display:none}
+.te-set label:has(input){grid-template-columns:minmax(0,1fr) auto}.te-set label:has(input) input{grid-row:2;grid-column:1/-1}
+.t7-bt th,.t7-bt td{padding:7px 3px!important;font-size:14px}.t7-bt td:last-child{padding-left:20px!important;padding-right:6px!important}}
