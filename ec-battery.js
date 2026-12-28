@@ -17,7 +17,7 @@ const along=(P,f)=>{ const L=P.slice(1).map((p,i)=>Math.hypot(p[0]-P[i][0],p[1]-
 B.temp=u=>(22+24*u).toFixed(1);
 B.bench=(o={},lab="")=>{ const u=o.u||0; let s="";
   if(!o.two){ const bx=55, by=92, bk={level:"scene",w:190,h:222,fill:.68,liquid:lerpHex(CL,ZL,u*.75),marks:false}, sx=bx+55, bot=by+214, ly=by+Q.beaker(bk).liquidY; let inn=Q.at(Q.digitalThermometer({level:"scene",value:B.temp(u),h:296}),bx+111,bot-293);
-    if(o.zn){ inn+=Q.electrode(sx,48,22-5*u,bot-48,"Zn"); if(u>0) inn+=Q.crust(sx,22-5*u,ly+4,bot-3,"Cu",u); }
+    if(o.zn){ inn+=Q.electrode(sx,48,22-5*u,bot-54,"Zn"); if(u>0) inn+=Q.crust(sx,22-5*u,ly+4,bot-10,"Cu",u); }
     s+=Q.inside(bk,bx,by,inn)+(o.zn?t(sx-32,68,"Zn",{fs:18,w:800}):"")+t(bx+95,by+244,"Copper(II) nitrate solution",{fs:16,w:700});
     return T.svg(300,344,s,lab||"Lab setup"); }
   const run=!!o.run; s+=Q.cell2({left:o.zn?"Zn":null,right:o.cu?"Cu":null,wl:24-6*u,coatR:u>0?{m:"Cu",u}:null,cL:ZL,cR:lerpHex(CL,"#8ecbfa",u),dev:o.dev||null,on:run,turn:run&&o.dev==="motor"?(o.ms||0)*.35:20,bridge:o.bridge}).g;
