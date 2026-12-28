@@ -35194,7 +35194,7 @@ F.questions=[
 "use strict";
 const A=window.AS; if(!A) return; const S=A.U6, D=A.OLDK={};
 D.pt=(svg,e)=>{ const m=svg.getScreenCTM().inverse(); return [e.clientX*m.a+m.e,e.clientY*m.d+m.f]; };
-D.drag=(svg,el,o)=>{ let s=null, moved=false; el.style.touchAction="none";
+D.drag=(svg,el,o)=>{ let s=null, moved=false; svg.style.touchAction="none"; /* on the svg: browsers ignore it on the parts inside, and the page scrolls instead */
   el.addEventListener("pointerdown",e=>{ if(o.can&&!o.can()) return; e.preventDefault(); s=D.pt(svg,e); s.id=e.pointerId; s.c=[e.clientX,e.clientY]; moved=false; el.setPointerCapture(e.pointerId); if(o.start) o.start(s); });
   el.addEventListener("pointermove",e=>{ if(!s||e.pointerId!==s.id) return; if(!moved&&Math.hypot(e.clientX-s.c[0],e.clientY-s.c[1])<6) return; moved=true; const p=D.pt(svg,e); o.move(p,[p[0]-s[0],p[1]-s[1]]); });
   const up=e=>{ if(!s) return; const p=D.pt(svg,e), was=moved; s=null; moved=false; if(was) o.drop(p); else if(e.type==="pointerup") o.tap(); else o.drop(p); };
@@ -35721,6 +35721,7 @@ F.Copper=function(host){ let s=0, busy=false, ready=true, placed=false, poured=0
   const puddle=o=>o<=0?"":`<ellipse cx="0" cy="1" rx="64" ry="7" fill="#9ed0f5" opacity="${(.85*o).toFixed(2)}"/>`, drops=o=>o<=0?"":Array.from({length:9},(q,i)=>`<path transform="translate(${f1((pt(8,i)-.5)*92)} ${f1(-6-pt(9,i)*22)})" d="M0 -8Q5 0 0 3Q-5 0 0 -8Z" fill="#4aa3e8" stroke="#1d6fae" stroke-width="1" opacity="${o.toFixed(2)}"/>`).join("");
   const can=()=>!busy&&ready&&(s===0&&foilAt==="bench"||s===2&&foilAt==="pan"||s===3&&poured===0||s===5&&!placed);
   /* the pictures are drawn again while something moves, so dragging is handled on the svg itself */
+  svg.style.touchAction="none"; /* a finger moves the object, not the page */
   { let d=null, moved=false; svg.addEventListener("pointerdown",e=>{ if(!e.target.closest('[data-r="gr"]')||!can()) return; e.preventDefault(); d=[e.pointerId,e.clientX,e.clientY]; moved=false; svg.setPointerCapture(e.pointerId); });
     svg.addEventListener("pointermove",e=>{ if(!d||e.pointerId!==d[0]) return; if(!moved&&Math.hypot(e.clientX-d[1],e.clientY-d[2])<6) return; moved=true; const p=O.pt(svg,e); mv=[clamp(p[0],50,CW-50),clamp(p[1],40,CH-30)]; scene(); });
     const up=e=>{ if(!d) return; const p=mv; d=null; mv=null; if(e.type==="pointercancel") return scene(); if(!moved||near(p)) use(); else scene(); }; svg.addEventListener("pointerup",up); svg.addEventListener("pointercancel",up);
