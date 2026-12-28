@@ -1380,6 +1380,8 @@ body.enr-page{--teal:#8a4fc4;--teal-deep:#7030a0;--teal-ink:#4b1d70;--row:#f4edf
 .calc-t tr.calc-tot td{border-top:3px solid #1b2328}
 .calc-t tr:has(+ tr.calc-tot) td:last-child{position:relative;padding-left:26px}
 .calc-t tr:has(td)+tr:has(+ tr.calc-tot) td:last-child::before{content:"+";position:absolute;left:6px;top:50%;transform:translateY(-50%);font-size:20px;font-weight:800;color:#1b2328;line-height:1;background:none}
+/* charges: a plus sign beside the box would read as the sign of the charge */
+:is(#cc-host .calc-t,.ch-t) tr:has(td)+tr:has(+ tr.calc-tot) td:last-child::before{content:none}
 .s6-dg{font-weight:700;color:var(--ink)}
 .s6-da{justify-content:flex-start;margin:4px 0}
 .hl-wrap{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:center}
