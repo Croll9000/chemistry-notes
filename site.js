@@ -7700,6 +7700,7 @@ S.Converter=function(host,o){ let done=0, mode="drag";
     host._conv.auto().forEach(([cid,sl])=>{ kd(g.root.querySelector(`.dd-card[data-cid="${cid}"]`)); kd($("eq").querySelector(`.da-slot[data-s="${sl}"]`)); }); check(); }
   const setupHelp=()=>({setup:setupTxt,fill:fillSetup});
   function checkMM(c){ const sp=c.dataset.sp, p=S.parse(sp); let tot=0;
+    const gap=A.$$("input",c).find(x=>!x.value.trim()); if(gap){ g.msg(`Fill in the ${gap.dataset.k==="sum"?"total":gap.getAttribute("aria-label")||"empty"} box next.`,"warn"); gap.focus(); return; }
     for(const tr of A.$$("tr[data-e]",c)){ const e=tr.dataset.e, n=A.parseTyped(tr.querySelector('[data-k="n"]').value), m=A.parseTyped(tr.querySelector('[data-k="m"]').value), am=S.am(e);
       const MK=(k,ok)=>A.markBox(tr.querySelector(`[data-k="${k}"]`),ok);
       if(!MK("n",!!n&&n.v===p[e])){ g.lose(); H.miss("mm"+sp,`Count the ${e} atoms in ${S.f(sp)}.${/\(/.test(sp)?" A subscript after parentheses multiplies every atom inside them.":""}`,mmHelp(c)); return; }
