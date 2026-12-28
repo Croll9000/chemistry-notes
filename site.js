@@ -21062,7 +21062,7 @@ function beakerSVG(parts,W=300,H=250,cap=""){ const b=Z.beaker(30,20,W-60,H-50,.
   /* Dec 9: particles drawn by structure (pcl) on a jittered grid: the drawing scale shrinks until every particle has its own cell, so none overlap */
   const rnd=T.rng(parts.length*7+parts.map(p=>p[0]).join("").length), X0=40, X1=W-40, Y0=b.ly+6, Y1=20+(H-50)-8, n=parts.length;
   let r=12, R0, cols, rows;
-  for(;r>=7;r-=.5){ R0=Math.max(...parts.map(p=>pRad(p[0],r))); cols=Math.floor((X1-X0)/(2*R0)); rows=Math.floor((Y1-Y0)/(2*R0)); if(cols*rows>=n) break; }
+  for(;r>=4;r-=.5){ R0=Math.max(...parts.map(p=>pRad(p[0],r))); cols=Math.floor((X1-X0)/(2*R0)); rows=Math.floor((Y1-Y0)/(2*R0)); if(cols*rows>=n) break; }
   const cw=(X1-X0)/cols, ch=(Y1-Y0)/rows, cells=A.shuffle([...Array(cols*rows).keys()]).slice(0,n);
   parts.forEach(([l,c],i)=>{ const cell=cells[i], cx=X0+(cell%cols+.5)*cw, cy=Y0+(Math.floor(cell/cols)+.5)*ch, pr=pRad(l,r), jx=Math.max(0,cw/2-pr), jy=Math.max(0,ch/2-pr);
     s+=pcl(cx+(rnd()*2-1)*jx, cy+(rnd()*2-1)*jy, l, c, r); });
