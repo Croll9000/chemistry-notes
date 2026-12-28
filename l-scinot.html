@@ -18,7 +18,7 @@
 .anat .pc sup{font-size:26px}
 .anat .pc span{font-family:Inter,Arial;font-size:13px;font-weight:700;border-top:3px solid;padding-top:3px;white-space:nowrap}
 .hop{width:100%;max-width:560px;height:auto;display:block;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:10px}
-.dh-num{white-space:nowrap;font-size:44px;color:var(--ink);text-align:center;letter-spacing:.02em;min-height:64px}
+.dh-num{white-space:nowrap;min-width:0;font-size:44px;color:var(--ink);text-align:center;letter-spacing:.02em;min-height:64px}
 .dh-num .dpt{color:#E00000;font-weight:800}
 .dh-num sup{font-size:.6em}
 .calc-tip{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
@@ -201,7 +201,7 @@ A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:1
   function msg(h,c=""){ const m=A.$("#dh-msg"); m.className="status "+c; m.innerHTML=h; }
   /* the number stays on one line: it gets smaller until it fits */
   function fit(){ ["#dh-orig","#dh-num"].forEach(q=>{ const e=A.$(q); e.style.fontSize=""; const w=e.clientWidth; if(w&&e.scrollWidth>w+1){ const fs=parseFloat(getComputedStyle(e).fontSize); e.style.fontSize=Math.max(13,Math.floor(fs*w/e.scrollWidth*.96))+"px"; } }); }
-  window.addEventListener("resize",fit);
+  window.addEventListener("resize",fit); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fit);
   function draw(){ const v=view(); A.$("#dh-orig").innerHTML=`<span class="muted" style="font-size:16px;font-family:Inter;display:block">Starting number:</span> ${withCommas(orig)}`;
     A.$("#dh-num").innerHTML=`${withCommas(v.left)}<span class="dpt">.</span>${v.right}${k!==0||true?` × 10<sup style="color:#E00000">${k<0?"−"+(-k):k}</sup>`:""}`;
     const ok=v.val>=1&&v.val<10;
