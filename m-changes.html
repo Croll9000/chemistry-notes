@@ -262,7 +262,7 @@ const pair=(b,a,s)=>`<span class="ch-pair">${box(b,s,{w:150,h:110,r:8,label:fals
   };
   let sample="paper", tool=null, done=new Set(), raf=null;
   const g=A.Game(A.$("#cs2-host"),{how:"Choose a sample, then choose a tool to use on it. After you see what happens, decide whether it was a physical or a chemical change.",scoreText:s=>`Correct ${s.right} · Changes tested ${done.size}`});
-  g.seg("Sample",Object.entries(SAMPLES).map(([k,v])=>[k,v]),"paper",v=>{ sample=v; tool=null; scene(0); out(""); });
+  g.seg("Sample",Object.entries(SAMPLES).map(([k,v])=>[k,v]),"paper",v=>{ cancelAnimationFrame(raf); sample=v; tool=null; scene(0); out(""); });
   const tb=A.h("div",{class:"controls cs2-tools"}); g.stage.appendChild(tb);
   tb.innerHTML=`<span class="ctl-label">Tool</span>`+Object.entries(TOOLS).map(([k,v])=>`<button class="btn ghost sm" type="button" data-t="${k}">${v}</button>`).join("");
   g.stage.insertAdjacentHTML("beforeend",`<svg class="sim cs2-svg" viewBox="0 0 560 240" role="img" aria-label="Lab bench with the sample"></svg><div class="cs2-out"></div>`);
@@ -302,10 +302,10 @@ const pair=(b,a,s)=>`<span class="ch-pair">${box(b,s,{w:150,h:110,r:8,label:fals
    feO2:()=>cap(box([{f:"Fe",n:6},{f:"O2",n:4}],94,{w:220,h:170,r:11}),"Before: iron and oxygen"), fe2o3:()=>cap(box([{f:"Fe2O3",n:3}],95,{w:220,h:170,r:10}),"After: iron(III) oxide (rust)")
   };
   function use(tl){ tool=tl; const r=R[sample+"|"+tl]; cancelAnimationFrame(raf);
-    if(!r){ scene(0); out(`<p class="status">Nothing happens. ${TOOLS[tl].replace(/^\S+\s/,"")} has no effect on the ${SAMPLES[sample].toLowerCase()} in this lab. Try a different tool.</p>`); return; }
+    if(!r){ scene(0); out(`<p class="status">This lab does not show what happens to the ${SAMPLES[sample].toLowerCase()} with this tool. Try a different tool.</p>`); return; }
     const t0=performance.now(), dur=tl==="time"?2600:2000; out(`<p class="status">Watch the sample…</p>`);
     const run=()=>{ const p=Math.min(1,(performance.now()-t0)/dur); scene(p,tl); if(p<1) raf=requestAnimationFrame(run); else ask(r); }; raf=requestAnimationFrame(run); }
-  function ask(r){ g.fresh(); const key=sample+"|"+tool;
+  function ask(r){ g.fresh(); delete outEl.dataset.lock; const key=sample+"|"+tool;
     out(`<p class="status"><b>Observation:</b> ${r[1]}</p><div class="controls" style="justify-content:center"><span class="ctl-label">This is a…</span><button class="btn sm" type="button" data-k="p">Physical change</button><button class="btn sm" type="button" data-k="c">Chemical change</button></div><div class="cs2-res"></div>`);
     A.$$("[data-k]",outEl).forEach(b=>b.addEventListener("click",()=>{ if(outEl.dataset.lock===key) return; const ok=b.dataset.k===r[0]; if(ok){ if(!done.has(key)) g.win(); outEl.dataset.lock=key; done.add(key); g.paint(); } else g.lose();
       A.$(".cs2-res",outEl).innerHTML= ok? `<div class="status good">✔ ${r[0]==="c"?"Chemical change":"Physical change"}. ${r[4]}${r[5].length?`<br><b>Evidence of a chemical change:</b> ${r[5].join("; ")}.`:""}</div><div class="cs2-pv">${PV[r[2]]()}<span class="cs2-arr">→</span>${PV[r[3]]()}</div>` : `<div class="status bad">Not quite. Ask: was a new substance made? ${r[0]==="c"?"Look for evidence such as light, heat, gas, or a color change.":"Is it still the same substance, just in a different form or size?"}</div>`; })); }
