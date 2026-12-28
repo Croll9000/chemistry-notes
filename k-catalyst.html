@@ -70,6 +70,11 @@
     <div id="fc-host"></div>
   </section>
 
+  <section class="lab" id="pd">
+    <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Draw a Two-Step Potential Energy Diagram</h3></div>
+    <div class="lab-b"><div id="pd-host"></div></div>
+  </section>
+
   <div class="part" id="p2" data-short="Metal Catalysts"><div class="pn"><small>Part</small><span>2</span></div><h2>Metal Catalysts</h2></div>
 
   <section class="note">
@@ -205,6 +210,13 @@ A.QSet(A.$("#qs"),[
 ]);
 
 })();</script>
+<script src="pe-builder.js?v=7a62607cfd"></script>
+<script>AS.PE.quiz(document.getElementById("pd-host"),[
+ {two:true,ask:"This curve shows hydrogen peroxide, {H2O2}, breaking down without a catalyst. With iodide ions, {I−}, the reaction takes place in two steps. Add the curve with the catalyst.",start:{main:[200,350,90]},lock:["main"],type:"exo",cat:true,catHills:2,good:"Correct. Each step has its own lower hill, and the reactants and products are still at the same heights."},
+ {two:true,ask:"This diagram shows the same reaction with and without iodide ions. Label the intermediate, {IO−}, and use arrows to show the activation energy without a catalyst and of each step with the catalyst.",start:{main:[180,350,80],cat:[180,280,205,250,80]},lock:["main","cat"],type:"exo",cat:true,catHills:2,names:["I"],arrows:["ea","eac1","eac2"],good:"Correct. Step 1 is measured from the reactants and step 2 is measured from the intermediate. Both are smaller than the activation energy without a catalyst."},
+ {two:true,ask:"A student added a curve for a catalyst that gives this reaction a two-step pathway. Find the two mistakes and fix them.",start:{main:[200,320,110],cat:[200,365,225,280,50]},lock:["main"],type:"exo",cat:true,catHills:2,good:"Correct. A catalyst lowers the activation energy. It does not change the products, so ΔH stays the same."},
+ {two:true,ask:"This curve shows one mole of hydrogen peroxide, {H2O2}, breaking down without a catalyst. With iodide ions, step 1 is the slower step, and its activation energy is 56 kJ. Add the curve with the catalyst, and an arrow for the activation energy of step 1.",src:"Data: Royal Society of Chemistry, Education in Chemistry; Purdue University, Chemical Education Demonstrations.",type:"exo",scale:{max:200,major:50,minor:5},start:{main:[100,175,2]},lock:["main"],v:{R:100,P:175,Pr:2,C:156},cat:true,catHills:2,catSlow:1,arrows:["eac1"],good:"Correct. The first peak is at 100 kJ + 56 kJ = 156 kJ. Step 2 is faster, so its activation energy is smaller."}
+],{key:"pe-builder-k-catalyst"});</script>
 <script>AS.U3.addSources("k-catalyst");AS.completion(document.querySelector(".wrap"),"k-catalyst");AS.chrome("k-catalyst");</script>
 </body>
 </html>

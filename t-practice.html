@@ -20,7 +20,7 @@
   <nav class="controls" aria-label="Jump to a game"><span class="ctl-label">Jump to:</span><a class="btn ghost sm" href="#g-heat">Heat Equations</a><a class="btn ghost sm" href="#g-curve">Label the Curve</a><a class="btn ghost sm" href="#g-temp">Temperature Conversions</a><a class="btn ghost sm" href="#g-dh">Changing ΔH</a><a class="btn ghost sm" href="#g-lab">Calorimetry Lab</a><a class="btn ghost sm" href="#g-ice">Heat of Fusion of Ice</a><a class="btn ghost sm" href="#g-reg">Regents Practice</a></nav>
 
   <section class="lab" id="g-heat"><div class="lab-h"><span class="tag t-game">Game</span><h3>Heat Equation Workout</h3></div><div id="h-heat"></div></section>
-  <section class="lab" id="g-curve"><div class="lab-h"><span class="tag t-game">Game</span><h3>Label the Curve</h3></div><div id="h-curve"></div></section>
+  <section class="lab" id="g-curve"><div class="lab-h"><span class="tag t-prac">Practice</span><h3>Label the Curve</h3></div><div id="h-curve" style="padding:16px 18px"></div></section>
   <section class="lab" id="g-temp"><div class="lab-h"><span class="tag t-game">Game</span><h3>Convert It</h3></div><div id="h-temp"></div></section>
   <section class="lab" id="g-dh"><div class="lab-h"><span class="tag t-game">Game</span><h3>Change the Equation, Change ΔH</h3></div><div id="h-dh"></div></section>
   <section class="lab" id="g-lab"><div class="lab-h"><span class="tag t-lab">Lab</span><h3>Calorimetry Lab</h3></div><div id="h-lab"></div></section>
@@ -36,12 +36,16 @@
 
 <script>window.SITE_MODE="gsites";</script>
 <script src="site.js?v=67d420c235"></script>
+<script src="curve.js?v=e3893aff83"></script>
+<script src="label-builder.js?v=1478ac5973"></script>
+<script src="label-drawings.js?v=4af4a4e17d"></script>
+<script src="label-questions.js?v=c627d96879"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, L=A.U0;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${T.figCurve(false)}</div>`;
 T.HeatSolve(A.$("#h-heat"),{mode:"hard"});
-T.CurveMatch(A.$("#h-curve"));
+A.LABEL.quiz(A.$("#h-curve"),[A.LABEL.Q.heating,A.LABEL.Q.heatingEnergy,A.LABEL.Q.coolingPhases,A.LABEL.Q.cooling],{key:"label-builder-t-practice"});
 L.TempGame(A.$("#h-temp"));
 T.DeltaHGame(A.$("#h-dh"));
 A.STO.Calor(A.$("#h-lab"));
