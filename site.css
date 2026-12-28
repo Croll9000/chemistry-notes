@@ -2437,7 +2437,7 @@ details.keypts .kp-body{padding:0 14px 8px;border-top:1px solid #dbe9ee}
 /* Nov 26: quantum number figures */
 .qn-fig{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center;margin:10px 0 14px;padding:10px;background:#fff;border:1px solid #e1e7ea;border-radius:10px}
 .qn-fig svg{max-width:100%;height:auto}
-.qn-fbox{background:#f7f3fb;border:1.5px solid #c9b3e0;border-radius:10px;padding:8px 14px;font-size:16px;line-height:1.6;min-width:240px}.qn-fbox>b{display:block;color:#5a2a86;margin-bottom:2px}
+.qn-fbox{background:#f7f3fb;border:1.5px solid #c9b3e0;border-radius:10px;padding:8px 14px;font-size:16px;line-height:1.6;min-width:min(240px,100%);box-sizing:border-box}.qn-fbox>b{display:block;color:#5a2a86;margin-bottom:2px}
 .qe2-row{display:grid;grid-template-columns:230px 1fr;gap:0;align-items:center;margin-top:10px}@media(max-width:700px){.qe2-row{grid-template-columns:minmax(0,1fr)}}
 .qe2-atom svg{width:100%;height:auto}.qe2-zoom{border:2.5px dashed #8A4FC4;border-radius:12px;padding:8px 10px;background:#fbf8fd}.qe2-cap{font-weight:700;color:#5a2a86;margin-bottom:4px}
 .qe2-info{max-width:none;margin-top:10px}
@@ -4087,8 +4087,8 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 /* ---------- the smallest phones (up to 400 px wide): what was wider than its card wraps or gets a little smaller ---------- */
 .lab-b>.t7-svg{width:100%}
 @media(max-width:400px){
-#ik-host .ts-card{font-size:17px;padding:8px 10px}
-.bm-pboxes figure{flex:1 1 0;min-width:0}.bm-pboxes canvas{max-width:100%;height:auto;box-sizing:border-box}
+:is(#ik-host,#pt-host) .ts-card{font-size:17px;padding:8px 10px}
+.bm-side{min-width:0;flex-basis:100%}.bm-pboxes figure{flex:1 1 0;min-width:0}.bm-pboxes canvas{max-width:100%;height:auto;box-sizing:border-box}
 .ldb-tray .orb-els{grid-template-columns:repeat(auto-fill,minmax(28px,1fr))}.np-card>*{max-width:100%}.np-card .np-t :is(th,td){padding:6px 4px;font-size:13px}.np-card .np-t{width:100%}
 .dlb-modes{flex-wrap:wrap}.score-chip{white-space:normal;max-width:100%}
 /* notes and diagrams */
