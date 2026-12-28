@@ -3,7 +3,7 @@
    and works out the layout: a table for given values, one line for each piece of work in the middle of the box,
    the formula in the yellow box, words in the text font, the unknown in red, and the final answer marked.
    Reactions that are added stand above a line with a + sign, and what cancels is crossed out (AS.WORK.sum([reactions], sum, {sign}) by hand).
-   Steps that most examples share get short names. words:"full" keeps the whole sentence.
+   Every step keeps its whole sentence. words:"short" gives the steps that most examples share a short name.
 
    AS.WORK.mount(element, {ask:"What is the new volume?", steps:[[words, math], …], one:true, answer:false, enr:true})
      one: show the steps one at a time.  answer:false: don't mark the last line as the answer.
@@ -33,7 +33,7 @@ const at=re=>rest=>{ const m=rest.match(re); return m?m[0].length:0; };
 const sym=/^,\s+(?=(?:<[^>]+>|[^,;=<]){1,40} = )/;
 
 function lines(h){
-  let L=cut(h,(r,b)=>{ let m; if(/:$/.test(b)&&(m=r.match(/^\s+(?=[\s\S]* = )/))&&(words(plain(b)).length>2||/ (has|is|are) /.test(plain(b)))) return m[0].length; if((m=r.match(/^;\s+|^\s+·\s+/))) return m[0].length;
+  let L=cut(h,(r,b)=>{ let m; if(/:$/.test(b)&&(m=r.match(/^\s+(?=[\s\S]* = )/))&&(words(plain(b)).length>2||/ (has|is|are) /.test(plain(b)))) return m[0].length; if((m=r.match(/^;\s+|^\s+·\s+/))&&!/&[lg]t$/.test(b)) return m[0].length;
     if((m=r.match(/^,?\s+so\s+|^,\s+(?=which )/))) return / [=≈<>] |&[lg]t;/.test(plain(b))||/→/.test(b)?{n:m[0].length,mark:DOWN}:0;
     if((m=r.match(sym))) return / = /.test(plain(b)+" ")?m[0].length:0;
     if((m=r.match(/^\.\s+(?=[A-Z])/))) return /[:=]/.test(plain(b))&&!/\d$/.test(plain(b))&&/^\.\s+(?:<[^>]+>|[A-Za-z₀-₉]){1,30}(?::| = )|^\.\s+Na /.test(r)?m[0].length:0;
@@ -65,15 +65,18 @@ function letters(root){ const w=document.createTreeWalker(root,NodeFilter.SHOW_T
 const red=(h,u)=>u&&h.trim()===u?`<span class="wo-u">${h}</span>`:h;
 const inform=(h,u)=>{ if(!u) return h; const k=h.split(/(<[^>]*>)/).join("")&&u.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"), re=new RegExp(`(?<![A-Za-z<\\/&"=])${k}(?![a-z₀-₉]|<sub)`); return h.replace(re,m=>`<span class="wo-u">${m}</span>`); };
 const len=h=>Math.round(wide(h)+(h.match(/wo-cf|class=["']?cf/g)||[]).length*2.5+(h.match(/class=["']?wf/g)||[]).length*1.2);
-function row(h,o){ const down=h[0]===DOWN?'<div class="wo-dn" aria-hidden="true"></div>':""; h=h.replace(DOWN,""); const [body,note]=noteOf(h), nt=note?` <span class="wo-n">(${note})</span>`:"";
-  if(prose(h)) return `<div class="wo-p${o.end?" wo-end":""}">${/^(both|nothing|all |the units|already|no )/i.test(plain(h))&&!o.end?'<span class="wo-ok" aria-hidden="true"></span>':""}${h}</div>`;
+function row(h,o){ const down=h[0]===DOWN?'<div class="wo-dn" aria-hidden="true"></div>':""; h=h.replace(DOWN,""); if(o.end&&down) h=h.replace(/^which simplifies to /,""); const [body,note]=noteOf(h), nt=note?` <span class="wo-n">(${note})</span>`:"";
+  if(prose(h)&&down&&!/^which /.test(h)) h=h.replace(/^[a-z](?=[a-z]* )/,c=>c.toUpperCase());
+  if(prose(h)) return `${down&&o.end?down:""}<div class="wo-p${o.end?" wo-end":""}">${/^(both|nothing|all |the units|already|no )/i.test(plain(h))&&!o.end?'<span class="wo-ok" aria-hidden="true"></span>':""}${h}</div>`;
   const rel=[], s=cut(body,r=>{ const m=r.match(/^\s+([=≈])\s+/); if(m) rel.push(m[1]); return m?m[0].length:0; }), ln=x=>`${down}<div class="wo-ln" style="--n:${len(h)+(o.end?3:0)}">${x}${nt}</div>`;
   if(/^= /.test(plain(body))){ s[0]=s[0].replace(/^\s*=\s*/,""); s.unshift(""); rel.unshift("="); }
   if(s.length<2) return ln(o.end?`<span class="wo-end">${soft(body)}</span>`:`<span class="wo-sg">${soft(body)}</span>`);
   if(o.formula) return `${down}<div class="wo-ln"><span class="wo-f">${s.map((x,i)=>`${i?` ${rel[i-1]} `:""}<span class="wo-1">${inform(x,o.u)}</span>`).join("")}</span>${nt}</div>`;
   const val=x=>x.replace(/^\?$/,QM);
-  if(o.only&&o.end&&s.length===2&&s[0]&&wide(s[0])<20&&!/^[\d(−]| [×÷+−] /.test(plain(s[0]))&&plain(body).length<44) return ln(`<span class="wo-end">${s[0]} ${rel[0]} ${soft(val(s[1]))}</span>`);
-  return ln(s.slice(1).map((x,i,a)=>`<span class="wo-sg">${i?"":`<span class="wo-1">${red(s[0],o.u)}</span>`} <span class="wo-eq">${rel[i]}</span> ${o.end&&i===a.length-1?`<span class="wo-end">${soft(val(x))}</span>`:soft(val(x))}</span>`).join(" ")); }
+  /* x = 2.2 M = [Cl₂]: the value is not the last part, so the whole line is the answer */
+  if(o.end&&s.length>2&&!/\d/.test(plain(s[s.length-1]).replace(/([A-Za-z)\]])\d+/g,"$1"))) return ln(`<span class="wo-end">${s.map((x,i)=>`${i?` ${rel[i-1]} `:""}${soft(val(x))}`).join("")}</span>`);
+  if(o.end&&s.length===2&&s[0]&&wide(s[0])<20&&!/^[\d(−]| [×÷+−] /.test(plain(s[0]))&&plain(body).length<44) return ln(`<span class="wo-end">${s[0]} ${rel[0]} ${soft(val(s[1]))}</span>`);
+  return ln(s.slice(1).map((x,i,a)=>`<span class="wo-sg">${i?"":`<span class="wo-1">${red(s[0],o.u)}</span>`} ${o.end&&i===a.length-1?`<span class="wo-nb"><span class="wo-eq">${rel[i]}</span> <span class="wo-end">${soft(val(x))}</span></span>`:wide(s[0])>6&&/^<span class="wo-1/.test(soft(val(x)))?/* a line breaks in front of an equals sign, not after it */ soft(val(x)).replace(/^<span class="wo-1[^>]*>/,m=>`${m}<span class="wo-eq">${rel[i]}</span> `):`<span class="wo-eq">${rel[i]}</span> ${soft(val(x))}`}</span>`).join(" ")); }
 
 /* ---------- reactions that are added ----------
    Each reaction has its own line, with + in front of the last one, a line under them, and the sum. What is on both sides is crossed out */
@@ -81,12 +84,14 @@ const side=x=>x.split(/\s+\+\s+/).map(p=>p.trim()).filter(Boolean).map(p=>{ cons
 const rx=h=>{ const b=String(h).replace(DOWN,"").replace(/<\/?b>/g,"").replace(/&nbsp;|\u00a0/g," ").trim(), p=b.split(/\s*(→|⇌)\s*/); if(p.length!==3||/[=…:]|\s\(/.test(plain(b))||words(plain(b)).length) return null; return {L:side(p[0]),R:side(p[2]),a:p[1]}; };
 const net=(L,m)=>{ const o={}; L.forEach((r,i)=>{ r.L.forEach(x=>o[x.k]=(o[x.k]||0)-x.n*m[i]); r.R.forEach(x=>o[x.k]=(o[x.k]||0)+x.n*m[i]); }); return o; }, equal=(a,b)=>[...Object.keys(a),...Object.keys(b)].every(k=>(a[k]||0)===(b[k]||0));
 const times=(r,m)=>({a:r.a,L:r.L.map(x=>({...x,n:x.n*m})),R:r.R.map(x=>({...x,n:x.n*m}))});
-W.sum=(list,sum,o={})=>{ const L=list.map(r=>typeof r==="string"?rx(r):r), S=typeof sum==="string"?rx(sum):sum, T=z=>x=>`${x.n>1?x.n:""}${x.s}`, tot={L:{},R:{}}; L.forEach(r=>["L","R"].forEach(q=>r[q].forEach(x=>tot[q][x.k]=(tot[q][x.k]||0)+x.n)));
+W.sum=(list,sum,o={})=>{ const L=list.map(r=>typeof r==="string"?rx(r):r), S=typeof sum==="string"?rx(sum):sum, cf=n=>n===1?"":n===.5?"½":Number.isInteger(n)?n:`${n*2}⁄2`, T=z=>x=>`${cf(x.n)}${x.s}`, tot={L:{},R:{}}; L.forEach(r=>["L","R"].forEach(q=>r[q].forEach(x=>tot[q][x.k]=(tot[q][x.k]||0)+x.n)));
   const out={L:{},R:{}}; ["L","R"].forEach(q=>S[q].forEach(x=>out[q][x.k]=(out[q][x.k]||0)+x.n)); /* crossed out: a substance that isn't on this side of the sum */
-  const put=(r,q)=>r[q].map(x=>!out[q][x.k]&&tot.L[x.k]&&tot.R[x.k]?`<s class="wo-x">${T()(x)}</s>`:/* only some of it cancels: the old number is crossed out, and the new one stands beside it */ out[q][x.k]&&out[q][x.k]<x.n&&tot[q][x.k]===x.n?`<s class="wo-x">${x.n}</s><span class="wo-nw">${out[q][x.k]>1?out[q][x.k]:""}${x.s}</span>`:T()(x)).join(" + ");
+  /* a substance on both sides of the arrow cancels. What is left of it stays in the last reaction that has it, with the new number beside the crossed-out one */
+  const left=new Map(); ["L","R"].forEach(q=>[...L].reverse().forEach(r=>[...r[q]].reverse().forEach(x=>{ const k=tot.L[x.k]&&tot.R[x.k]?Math.min(x.n,out[q][x.k]||0):x.n; if(out[q][x.k]) out[q][x.k]-=k; left.set(x,k); })));
+  const put=(r,q)=>r[q].map(x=>{ const k=left.get(x); return !k?`<s class="wo-x">${T()(x)}</s>`:k<x.n?`<s class="wo-x">${cf(x.n)}</s><span class="wo-nw">${cf(k)}${x.s}</span>`:T()(x); }).join(" + ");
   const line=(r,sg,c)=>`<div class="wo-sn">${sg}</div><div class="wo-sl">${c?S.L.map(T()).join(" + "):put(r,"L")}</div><div class="wo-sa"><span class="wo-ar">${r.a}</span></div><div class="wo-sr">${c?S.R.map(T()).join(" + "):put(r,"R")}</div>`;
   const n=Math.max(...[...L,S].map(r=>plain(r.L.map(T()).join(" + ")).length))+Math.max(...[...L,S].map(r=>plain(r.R.map(T()).join(" + ")).length))+7;
-  return `<div class="wo-sum${o.end?" wo-se":""}" style="--n:${n}">${L.map((r,i)=>line(r,i===L.length-1?(o.sign||"+"):"")).join("")}<div class="wo-sb"></div>${line(S,"",true)}</div>`; };
+  return `<div class="wo-sum${o.end?" wo-se":""}" style="--n:${n+(o.end?3:0)};grid-template-rows:repeat(${L.length+2},auto)">${L.map((r,i)=>line(r,i===L.length-1?(o.sign||"+"):"")).join("")}<div class="wo-sb"></div>${o.end?`<div class="wo-sx" style="grid-area:${L.length+2}/2/${L.length+3}/5"></div>`:""}${line(S,"",true)}</div>`; };
 /* the last two or three reactions above, if they really add up to this one (each may be multiplied first) */
 const adds=(list,h)=>{ const S=rx(h); if(!S) return null; const goal=net([S],[1]); for(const k of [2,3]){ const L=list.slice(-k); if(L.length<k) break; const M=[1,2,3,4,5,6], go=(m)=>m.length===k?(equal(net(L,m),goal)?m:null):M.reduce((r,x)=>r||go([...m,x]),null), m=go([]); if(m&&L.some(r=>r.L.concat(r.R).some(x=>!goal[x.k]))) return {L:L.map((r,i)=>times(r,m[i])),S}; } return null; };
 
@@ -124,7 +129,9 @@ const RAW=/<(svg|table|img|input|button|div)|class=["']?(hs-|da-|be-chip)/;
 /* {unit} cancels */
 W.x=u=>`<s class="wo-x">${u}</s>`;
 W.cf=(t,b)=>`<span class="wo-cf"><i class="l"></i><span class="wf"><span>${t}</span><span>${b}</span></span><i class="r"></i></span>`;
-function math(h,say,ctx){ h=String(h).replace(/&nbsp;/g,"\u00a0").replace(/&thinsp;/g," ").replace(/\{([^{}]+)\}/g,(m,u)=>W.x(u));
+function math(h,say,ctx){ h=String(h)
+  /* a unit and its substance cancel together, with one line through both */
+  .replace(/<i class="xu"[^>]*>([^<]*)<\/i>(?:&nbsp;<span class="s6-sp xu">((?:(?!<\/?span)[\s\S])*)<\/span>)?/g,(m,u,x)=>W.x(x?`${u} ${x}`:u)).replace(/(?:&nbsp;| ){2,}(?=E°)/g,"; ").replace(/&nbsp;/g,"\u00a0").replace(/&thinsp;/g," ").replace(/\{([^{}]+)\}/g,(m,u)=>W.x(u));
   if(RAW.test(h)) return `<div class="wo-raw mth">${h}</div>`;
   h=h.replace(/\u00a0/g," ").replace(/ {2,}/g," ").replace(/÷ \[(\([^\[\]]*\))\]/g,"÷ ($1)").trim();
   h=unwrap(h,/<span class=["']?mth["']?>/); const t=ice(h,ctx.eq)||points(h); if(t) return t;
@@ -132,8 +139,8 @@ function math(h,say,ctx){ h=String(h).replace(/&nbsp;/g,"\u00a0").replace(/&thin
   if(!/[=]/.test(plain(h))&&/[⇌→]/.test(h)&&/[A-Z]/.test(plain(h))) ctx.eq=h;
   h=A.mathFrac&&!/wo-cf|class=["']?(cf|cx-frac)/.test(h)?A.mathFrac(h):h;
   if(/<br/.test(h)) h=h.replace(/\s*<br>\s*/g,"<br>"); const g=givens(h,/^\s*(list|write down the given|identify the (part|two)|assign gas|sort)/i.test(say),ctx); if(g) return g;
-  const L=lines(lean(h)), form=/equation|formula|\blaw\b|expression/i.test(say)&&!/substitut|insert|solve|into|number/i.test(say);
-  return `<div class="wo-m">${L.map((x,i)=>row(x,{u:ctx.u,only:L.length===1,end:ctx.last&&i===L.length-1,formula:form&&/ = /.test(plain(x))&&!/\d\s+(?!×)[A-Za-z°(]/.test(plain(x))&&!prose(x)})).join("")}</div>`; }
+  const L=lines(lean(h)), one=L.map(x=>(plain(x).match(/^([^=≈ ]{1,12}) [=≈] /)||[])[1]), each=L.length>1&&one.every(Boolean)&&new Set(one).size===L.length&&!L.some(x=>x[0]===DOWN), form=/equation|formula|\blaw\b|expression/i.test(say)&&!/substitut|insert|solve|into|number/i.test(say);
+  return `<div class="wo-m">${L.map((x,i)=>row(x,{u:ctx.u,only:L.length===1,end:ctx.last&&(i===L.length-1||each),formula:form&&/ = /.test(plain(x))&&!/\d\s+(?!×)[A-Za-z°(]/.test(plain(x))&&!prose(x)})).join("")}</div>`; }
 
 /* the steps that most examples share have short names */
 const SHORT=[[/^(list the variables and the unknown|write down the given information)$/,"Given and unknown"],[/^(write down the equation|identify which equation to use|choose the correct formulas?)$/,"Equation"],[/^write (?:down )?(boyle’s|charles’s|charles’|gay-lussac’s|avogadro’s|dalton’s|graham’s|the combined gas|the ideal gas|raoult’s|hess’s) law$/,m=>m[1].replace(/^the /,"").replace(/^./,c=>c.toUpperCase()).replace(/-l/,"-L")+" law"],
@@ -148,7 +155,7 @@ const clean=t=>keep(String(t).replace(/^\s*Ex(?:ample)?(?: \(enrichment\))?[:.]\
 const step1=t=>keep(t).replace(/^\s*(<b>)?\s*Steps?\s+\d+(?:[–-]\d+)?\s*:?\s*(<\/b>)?\s*/i,"");
 /* ask: the question. steps: [[words, math], …] */
 W.html=(ask,steps,o={})=>{ const chk=/^(check|compare with)/i.test(plain(step1(steps[steps.length-1][0])))&&steps.length>1, end=o.answer===false?-1:steps.length-(chk?2:1), ctx={rx:[],u:"",eq:(String(ask).match(/for ((?:<[^>]+>|[^.<])+⇌(?:<[^>]+>|[^.,<])+)/)||[])[1]};
-  const box=document.createElement("div"); box.innerHTML=`<div class="wo${o.enr?" wo-enr":""}"><div class="wo-ask"><span class="wo-tag">Example${/^\s*Ex \(enrichment\)/.test(ask)?" (enrichment)":""}</span>${clean(ask)}</div><ol class="wo-s">${steps.map(([t,m],i)=>{ ctx.last=i===end; return `<li><span class="wo-i" aria-hidden="true">${i+1}</span><div class="wo-say">${(o.words==="full"?step1(t):brief(step1(t))).replace(/\b([xy])-axis/g,'<span class="wo-nb">$1-axis</span>')}</div>${m?`<div class="wo-do">${math(m,plain(step1(t)),ctx)}</div>`:""}</li>`; }).join("")}</ol></div>`;
+  const box=document.createElement("div"); box.innerHTML=`<div class="wo${o.enr?" wo-enr":""}"><div class="wo-ask"><span class="wo-tag">Example${/^\s*Ex \(enrichment\)/.test(ask)?" (enrichment)":""}</span>${clean(ask)}</div><ol class="wo-s">${steps.map(([t,m],i)=>{ ctx.last=i===end; return `<li><span class="wo-i" aria-hidden="true">${i+1}</span><div class="wo-say">${(o.words==="short"?brief(step1(t)):step1(t)).replace(/\b([xy])-axis/g,'<span class="wo-nb">$1-axis</span>')}</div>${m?`<div class="wo-do">${math(m,plain(step1(t)),ctx)}</div>`:""}</li>`; }).join("")}</ol></div>`;
   box.querySelectorAll(".wo-m,.wo-g td,.wo-t td,.wo-t thead th,.wo-tr th").forEach(letters); return box.innerHTML; };
 W.mount=(host,o)=>{ host.innerHTML=W.html(o.ask||o.title,o.steps,o); if(o.enr) host.classList.add("enr-scope"); if(!o.one) return;
   const li=[...host.querySelectorAll(".wo-s>li")], f=document.createElement("div"); f.className="wo-next"; f.innerHTML='<button type="button" class="btn">Show the next step</button><button type="button" class="btn ghost">Show all</button>'; host.firstChild.append(f);
