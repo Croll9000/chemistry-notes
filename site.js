@@ -1064,7 +1064,9 @@ document.addEventListener("DOMContentLoaded",()=>{ const m=document.querySelecto
     const int=m[2]||"", dec=m[3]||"", e=m[4]?+m[4]:0, digits=(int+dec).replace(/^0+/,""), sf=Math.max(1,digits.length);
     const v=parseFloat((m[1]||"")+(int||"0")+"."+(dec||"0"))*Math.pow(10,e);
     return {v, sf, dp:dec.length-e, unit:Math.pow(10,e-dec.length)}; };
-  A.lenient = (str, exact, o={}) => { const p=A.parseTyped(str); if(!p) return "Type your answer as a number.";
+  /* the message for a box that holds no plain number. "4.00 g" gets its own hint, because the number may be right */
+  A.numMsg=(raw,m="Type your answer as a number.")=>/^\s*[-+−–]?\s*(\d[\d,]*\.?\d*|\.\d+)\s*(?:[x×*]\s*10\^?\s*[-−–]?\d+)?\s*[a-zµμ°%℃].*$/i.test(A.unsup(String(raw)))?"Type only the number, without the unit.":m;
+  A.lenient = (str, exact, o={}) => { const p=A.parseTyped(str); if(!p) return A.numMsg(str);
     const err=Math.abs(p.v-exact), half=p.unit/2*(1+1e-9)+1e-12;
     if(o.sf&&p.sf<o.sf&&err<=p.unit*1.000001) return `Round to ${o.sf} significant figure${o.sf>1?"s":""}: your answer has only ${p.sf}.`;
     if(exact!==0 && err>half && Math.abs(p.v+exact)<=half) return "Check the sign of your answer.";
@@ -2797,7 +2799,7 @@ L.TempGame=function(host){
       U.Calc(A.$("#tc-c"),{lhs:{sym:"K",name:"temperature",unit:"K"},form:"line",terms:[{sym:"°C",name:"Celsius temperature",unit:"°C",val:c,atol:.001},"+",{sym:"273.15",name:"constant",unit:"",val:273.15,atol:.001}],ans:k,ansText:`${k.toFixed(2)} → ${L.roundDp(k,dp).toFixed(dp)}`,check:v=>chk(v,k,dp),onCorrect:()=>win(`${c.toFixed(dp)} °C + 273.15 = ${k.toFixed(2)} → ${L.roundDp(k,dp).toFixed(dp)} K`),onWrong:()=>g.lose()}); }
     else { const k=+(A.rand(150,6000)/10).toFixed(dp); const c=k-273.15; A.$("#tc-q").innerHTML=`${A.CTX.temp(c,k.toFixed(dp)+" K","degrees Celsius")}${k.toFixed(dp)} K = ? °C`;
       U.Calc(A.$("#tc-c"),{lhs:{sym:"K",name:"Kelvin temperature",unit:"K",val:k,atol:.001},form:"line",terms:[{sym:"°C",name:"Celsius temperature",unit:"°C",unk:true},"+",{sym:"273.15",name:"constant",unit:"",val:273.15,atol:.001}],ans:c,ansText:`${c.toFixed(2)} → ${L.roundDp(c,dp).toFixed(dp)}`,check:v=>chk(v,c,dp),onCorrect:()=>win(`${k.toFixed(dp)} K = °C + 273.15, so °C = ${c.toFixed(2)} → ${L.roundDp(c,dp).toFixed(dp)} °C`),onWrong:()=>g.lose()}); } }
-  function chk(v,exact,dp){ const x=L.num(v); if(isNaN(x)) return "Type your answer as a number."; if(Math.abs(x+exact)<0.6&&Math.abs(exact)>1) return "Check the sign. Kelvin is always 273.15 more than Celsius."; return A.lenient(v,exact,{dp,abs:Math.max(.16,1.01*Math.pow(10,-dp))}); }
+  function chk(v,exact,dp){ const x=L.num(v); if(isNaN(x)) return A.numMsg(v); if(Math.abs(x+exact)<0.6&&Math.abs(exact)>1) return "Check the sign. Kelvin is always 273.15 more than Celsius."; return A.lenient(v,exact,{dp,abs:Math.max(.16,1.01*Math.pow(10,-dp))}); }
   const win=t=>{ g.win(); g.msg("✔ "+t,"good"); g.later(next,2800); };
   next();
 };
@@ -11064,7 +11066,7 @@ T.HessGame=function(host){ let mode="easy", cur=null, ops=[], open=-1, summed=fa
     A.$$("[data-op]",g.stage).forEach(b=>b.addEventListener("click",()=>{ const o=ops[open], k=b.dataset.op;
       if(k==="rev") o.rev=!o.rev; else if(k==="x2") o.f*=2; else if(k==="x3") o.f*=3; else if(k==="d2") o.f/=2; else { o.rev=false; o.f=1; }
       if(o.f>8||o.f<.25){ o.f=Math.min(8,Math.max(.25,o.f)); g.msg("That factor is larger (or smaller) than any of these problems need.","warn"); } draw(); }));
-    A.$$("[data-nd]",g.stage).forEach(row=>{ const i=+row.dataset.nd, inp=row.querySelector("input"), go=()=>{ const p=A.parseTyped(inp.value.replace(/−/g,"-")); if(!p){ g.msg("Type a number, with a negative sign if ΔH is negative.","warn"); return; }
+    A.$$("[data-nd]",g.stage).forEach(row=>{ const i=+row.dataset.nd, inp=row.querySelector("input"), go=()=>{ const p=A.parseTyped(inp.value.replace(/−/g,"-")); if(!p){ g.msg(A.numMsg(inp.value,"Type a number, with a negative sign if ΔH is negative."),"warn"); return; }
         const ok=Math.abs(p.v-man[i].dH)<=.15; A.markBox(inp,ok); if(!ok){ g.msg(Math.abs(p.v+man[i].dH)<=.15?"Check the sign: reversing an equation flips the sign of ΔH.":"Start from the original ΔH. Flip its sign if you reversed the equation, and multiply or divide it by the same factor as the equation.","bad"); return; }
         conf[i]=sig(i); g.msg("✔ That is the new ΔH for "+H.opLabel(cur.given[i].L,ops[i])+".","good"); draw(); };
       row.querySelector("button").addEventListener("click",go); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); });
@@ -11081,7 +11083,7 @@ T.HessGame=function(host){ let mode="easy", cur=null, ops=[], open=-1, summed=fa
   function newDH(man,S){ const idxs=cur.given.map((e,i)=>i).filter(i=>ops[i].rev||ops[i].f!==1); if(!idxs.length){ step5(man,S); return; }
     const row=A.h("div",{class:"hs-row hs-ndrow"}); row.innerHTML=`<div class="hs-step"><span><u>Step 5</u>: New ΔH of each changed equation</span></div><div class="hs-mid">${idxs.map(i=>`<div class="hs-newdh" data-nd="${i}"><span><b style="color:${LC[i]}">${H.opLabel(cur.given[i].L,ops[i])}</b> <span class="hs-orig">(original ΔH = ${kJ(cur.given[i].dH)})</span></span><span class="mth">ΔH =</span><input class="inp" style="width:120px" aria-label="new delta H for equation ${cur.given[i].L}"><b>kJ</b><button type="button" class="btn sm">Check</button></div>`).join("")}</div><div class="hs-dh"></div>`;
     g.stage.querySelector('[data-r="sum"]').appendChild(row); H.fit(g.stage); const ok={};
-    A.$$("[data-nd]",row).forEach(r=>{ const i=+r.dataset.nd, inp=r.querySelector("input"), b=r.querySelector("button"), go=()=>{ if(ok[i]) return; const p=A.parseTyped(inp.value.replace(/−/g,"-")); if(!p){ g.msg("Type a number, with a negative sign if ΔH is negative.","warn"); return; }
+    A.$$("[data-nd]",row).forEach(r=>{ const i=+r.dataset.nd, inp=r.querySelector("input"), b=r.querySelector("button"), go=()=>{ if(ok[i]) return; const p=A.parseTyped(inp.value.replace(/−/g,"-")); if(!p){ g.msg(A.numMsg(inp.value,"Type a number, with a negative sign if ΔH is negative."),"warn"); return; }
         const good=((v,w)=>Math.abs(v-w)<=.15||(Math.abs(v-w)<=Math.abs(w)*.005&&Math.sign(v)===Math.sign(w)))(p.v,man[i].dH); A.markBox(inp,good); if(!good){ g.lose(); HH.miss("nd"+i,Math.abs(p.v+man[i].dH)<=.15?"Check the sign: reversing an equation flips the sign of ΔH.":"Start from the original ΔH. Flip its sign if you reversed the equation, and multiply or divide it by the same factor as the equation.",{setup:`new ΔH = ${ops[i].rev?"−":""}(${kJ(cur.given[i].dH)}) × ${ops[i].f}`,fill:()=>{ inp.value=String(+man[i].dH.toFixed(2)); go(); }}); return; }
         ok[i]=1; inp.disabled=true; b.disabled=true; { const c=g.stage.querySelector(`.hs-gq[data-i="${i}"] .hs-gdh`); if(c) c.innerHTML=`<span class="hs-orig">original ΔH = ${kJ(cur.given[i].dH)}</span><span>new ΔH = ${kJ(man[i].dH)} ✔</span>`; } g.msg("✔ That is the new ΔH for "+H.opLabel(cur.given[i].L,ops[i])+".","good"); if(idxs.every(k=>ok[k])) step5(man,S,6); };
       b.addEventListener("click",go); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); }); }
@@ -11099,7 +11101,7 @@ T.HessGame=function(host){ let mode="easy", cur=null, ops=[], open=-1, summed=fa
       inp.innerHTML=`<div class="controls">${A.shuffle(opts.slice(0,4)).map(v=>`<button type="button" class="btn ghost" data-v="${v}">ΔH = ${kJ(v)}</button>`).join("")}</div>`;
       A.$$("button",inp).forEach(b=>b.addEventListener("click",()=>{ const ok=Math.abs(+b.dataset.v-total)<.05; A.markBox(b,ok); if(!ok){ g.lose(); b.disabled=true; HH.miss("tot","Add the ΔH values of the equations as you changed them (Step 3), not the original values.",{setup:SU,fill:()=>{ const rb=A.$$("button",inp).find(x=>Math.abs(+x.dataset.v-total)<.05); rb&&rb.click(); }}); return; } A.$$("button",inp).forEach(x=>x.disabled=true); done(); })); }
     else { inp.innerHTML=`<div class="controls"><span class="mth">ΔH =</span><input class="inp" style="width:130px" aria-label="Delta H of the target equation"><b>kJ</b><button class="btn sm" type="button">Check</button></div>`;
-      const box2=inp.querySelector("input"), go=()=>{ const p=A.parseTyped(box2.value.replace(/−/g,"-")); if(!p){ g.msg("Type a number, with a negative sign if ΔH is negative.","warn"); return; } const ok=((v,w)=>Math.abs(v-w)<=.15||(Math.abs(v-w)<=Math.abs(w)*.005&&Math.sign(v)===Math.sign(w)))(p.v,total); A.markBox(box2,ok);
+      const box2=inp.querySelector("input"), go=()=>{ const p=A.parseTyped(box2.value.replace(/−/g,"-")); if(!p){ g.msg(A.numMsg(box2.value,"Type a number, with a negative sign if ΔH is negative."),"warn"); return; } const ok=((v,w)=>Math.abs(v-w)<=.15||(Math.abs(v-w)<=Math.abs(w)*.005&&Math.sign(v)===Math.sign(w)))(p.v,total); A.markBox(box2,ok);
         if(!ok){ g.lose(); HH.miss("tot",Math.abs(p.v+total)<=.15?"Check the sign.":"Find the new ΔH of each equation you changed: flip the sign if you reversed it, and multiply or divide by the same factor. Then add them.",{setup:SU,fill:()=>{ box2.value=String(+total.toFixed(2)); go(); }}); return; } box2.disabled=true; done(); };
       inp.querySelector("button").addEventListener("click",go); box2.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); } }
   next(); };
@@ -30199,7 +30201,7 @@ const ECOL=e=>(B&&B.ATC&&B.ATC[e])||(R&&R.col?R.col(e):"#9aa7ad");
   C.lastSlip=()=>slip;
   function check0(raw,want,o){
     const s=clean(raw); if(!s) return false;
-    const p=A.parseTyped(s); if(!p||!isFinite(p.v)) return "Type your answer as a number.";
+    const p=A.parseTyped(s); if(!p||!isFinite(p.v)) return A.numMsg(s);
     const W=(Array.isArray(want)?want:[want]).filter(w=>w!=null&&isFinite(w)); if(!W.length) return false;
     if(o.exact) return W.some(w=>Math.abs(p.v-w)<1e-9)? true : (W.some(w=>Math.abs(p.v+w)<1e-9&&w!==0)?"Check the sign of your answer.":false);
     const minSf=o.minSf??2, tol=o.tol??.02;
@@ -30263,7 +30265,7 @@ const ECOL=e=>(B&&B.ATC&&B.ATC[e])||(R&&R.col?R.col(e):"#9aa7ad");
     const seen=new Set(), go=I=>{ const k=I.map(x=>x[0].toPrecision(9)+x[1]).sort().join(); if(seen.has(k)) return; seen.add(k); if(I.length===1){ if(I[0][1]) add(I[0][0]); return; }
       for(let i=0;i<I.length;i++) for(let j=i+1;j<I.length;j++){ const [x,X]=I[i], [y,Y]=I[j], v=X===Y?x*y:X?x/y:y/x, rest=I.filter((q,n)=>n!==i&&n!==j); L.forEach(n=>go(rest.concat([[rs(v,n),X||Y]]))); } };
     const giv=(i,I,A0)=>{ if(i===A0.length) return go(I); L.forEach(n=>{ const v=rs(A0[i][0],n); if(n&&v===A0[i][0]) return; giv(i+1,I.concat([[v,A0[i][1]]]),A0); }); }; giv(0,[],[...s.t.map(v=>[v,1]),...(s.b||[]).map(v=>[v,0])]); return [...out]; };
-  C.rounded=(raw,spec)=>{ const p=A.parseTyped(clean(raw)); if(!p||!isFinite(p.v)) return "Type your answer as a number."; const S0=[].concat(spec), eq=(v,lo)=>{ if(Math.abs(p.v-v)<=Math.abs(v)*.002) return lo<0||Math.abs(p.v-v)<=Math.abs(v)*1e-6||C.sfOf(p.v)>=lo; for(let n=Math.max(1,lo);n<=7;n++) if(Math.abs(p.v-rs(v,n))<=Math.abs(v)*1e-6) return true; return false; };
+  C.rounded=(raw,spec)=>{ const p=A.parseTyped(clean(raw)); if(!p||!isFinite(p.v)) return A.numMsg(raw); const S0=[].concat(spec), eq=(v,lo)=>{ if(Math.abs(p.v-v)<=Math.abs(v)*.002) return lo<0||Math.abs(p.v-v)<=Math.abs(v)*1e-6||C.sfOf(p.v)>=lo; for(let n=Math.max(1,lo);n<=7;n++) if(Math.abs(p.v-rs(v,n))<=Math.abs(v)*1e-6) return true; return false; };
     for(const s of S0) if(C.reach(s,[null,s.N,s.N+1]).some(v=>eq(v,s.N))) return true;
     for(const s of S0){ const L=[null]; for(let n=1;n<=s.N;n++) L.push(n); if(C.reach(s,L).some(v=>eq(v,-1))) return C.roundTip(s.N); }
     const s=S0[0], w=s.sum?s.sum.reduce((a,x)=>a+x[0]*x[1],0):s.t.reduce((a,x)=>a*x,1)/(s.b||[]).reduce((a,x)=>a*x,1), h=C.check(raw,w,{tol:.002}); return typeof h==="string"&&/sign|power/.test(h)?h:false; };
@@ -31514,7 +31516,7 @@ S0.game=function(host,def){
         if(S._ds){ const pl=S._ds.placement(), at={}; Object.entries(pl).forEach(([id,sl])=>{ if(sl) at[sl]=S._ds.baseOf(id); }); const sl=A.$$(".g8-ss",body);
           if(sl.some(e=>!at[e.dataset.t])) return {prompt:"Drag a value into every box in the equation first."}; let okD=true; const runOf=new Map(); (A.ANY?A.ANY.runs(sl):sl.map(x=>[x])).forEach(r=>r.forEach(x=>runOf.set(x,r))); sl.forEach(e=>{ let gd=at[e.dataset.t]===e.dataset.t; if(!gd){ const mine=runOf.get(e)||[e]; gd=mine.length>1&&mine.map(x=>x.dataset.t).sort().join()===mine.map(x=>at[x.dataset.t]).sort().join(); } e.classList.toggle("good",gd); e.classList.toggle("bad",!gd); if(!gd) okD=false; }); S._ds.markSlots();
           if(!okD) return {ok:false,msg:s.subHint||"Each box gets the value of the variable it replaces."}; }
-        const inp=body.querySelector('[data-sv="ans"]'); if(!A.parseTyped(inp.value)) return {prompt:"Type your answer as a number."};
+        const inp=body.querySelector('[data-sv="ans"]'); if(!A.parseTyped(inp.value)) return {prompt:A.numMsg(inp.value)};
         const wants=s.wants(S).filter(x=>isFinite(x)&&x!==0), cr=A.CALC? A.CALC.check(inp.value,wants,{tol:s.tol||.02,early:s.early?s.early(S):[]}) : wants.some(w=>near(num(inp.value),w,.02));
         if(typeof cr==="string"){ A.markBox(inp,null); return {prompt:cr}; } A.markBox(inp,cr===true); if(cr!==true) return {ok:false,msg:s.hint(S,num(inp.value))};
         S.answer=num(inp.value); return {ok:true,msg:s.good?s.good(S):null}; },
@@ -32166,7 +32168,7 @@ A.DRILL={
       const slip= typeof r==="string"? r : "";
       if(r===true){ A.markBox(inp,true); inp.disabled=true; btn.disabled=true; H.ok(id); d.onRight&&d.onRight(p); return; }
       A.markBox(inp,false); g.lose(); const w=first(want);
-      let m= !p? (d.notNum||"Type a number.") : (!d.judge&&A.CALC.lastSlip&&A.CALC.lastSlip())? A.CALC.lastSlip() : (w&&isFinite(w)&&Math.abs(p.v+w)<=Math.abs(w)*.02&&w!==0)? "Check the sign." : (w&&p.v&&Math.sign(p.v)===Math.sign(w)&&Math.abs(Math.log10(Math.abs(p.v/w)))>0.9&&Math.abs(Math.log10(Math.abs(p.v/w))-Math.round(Math.log10(Math.abs(p.v/w))))<.02)? "That’s off by a power of 10." : "";
+      let m= !p? A.numMsg(raw,d.notNum||"Type a number.") : (!d.judge&&A.CALC.lastSlip&&A.CALC.lastSlip())? A.CALC.lastSlip() : (w&&isFinite(w)&&Math.abs(p.v+w)<=Math.abs(w)*.02&&w!==0)? "Check the sign." : (w&&p.v&&Math.sign(p.v)===Math.sign(w)&&Math.abs(Math.log10(Math.abs(p.v/w)))>0.9&&Math.abs(Math.log10(Math.abs(p.v/w))-Math.round(Math.log10(Math.abs(p.v/w))))<.02)? "That’s off by a power of 10." : "";
       const h=d.hint? d.hint(p,want) : ""; if(slip) m=slip; m= m&&h? `${m} ${h}` : (m||h||"This doesn’t match the problem. Look at this step again.");
       H.miss(id,m,{setup:d.setup,fill:()=>{ inp.value= d.put!=null? (typeof d.put==="function"? d.put() : d.put) : A.HELP.ans(w,(d.o&&d.o.sf)||3); A.markBox(inp,null); check(); }}); }
     btn.addEventListener("click",check); inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); check(); } });
@@ -36031,7 +36033,7 @@ F.Calor=function(host,opt={}){ let T=[], now=0, busy=false, u=0, mode="", mv=nul
   function enter(k,o,n,see){ const q=cur(); q.entry={k,o,n}; $("tm").textContent=""; table(); scene(); msg(); if(see) F.show($("tb")); }
   const SG={dt:"The number is right, but check the sign. ΔT is negative when the water gets colder.",qw:"The number is right, but check the sign. Use the sign from your calculation.",qs:"The number is right, but check the sign. One side gains the heat that the other side loses, so the signs are opposite.",H:"The number is right, but check the sign. ΔH has the same sign as q of the solid."};
   function bind(){ const q=cur(), E=q.entry; if(!E) return; const {k,o,n}=E, i=$("tb").querySelector("input"), b=$("tb").querySelector(".lm-en button"), m=$("tm"), no=(t,red)=>{ m.className="vac-pm lm-tm ask"; m.innerHTML=t; i.classList.toggle("no",!!red); };
-    const chk=()=>{ const raw=i.value.trim().replace(/[−–]/g,"-"), p=A.parseTyped(raw), ab=Math.abs; if(!raw) return no("Type the number first."); if(!p||!isFinite(p.v)) return no("Type a number.");
+    const chk=()=>{ const raw=i.value.trim().replace(/[−–]/g,"-"), p=A.parseTyped(raw), ab=Math.abs; if(!raw) return no("Type the number first."); if(!p||!isFinite(p.v)) return no(A.numMsg(raw,"Type a number."));
       const w=o.exact!=null?typeof o.exact==="function"?o.exact():o.exact:null, W=w!=null?w:o.want[0], bad=t=>{ no(t,1); if((E.miss=(E.miss||0)+1)<3) return; const su=F.setup(k,q.raw); if(su) m.insertAdjacentHTML("beforeend",` <b>Setup:</b> ${su}`); const s=document.createElement("button"); s.type="button"; s.className="btn ghost sm"; s.textContent="Show me"; s.addEventListener("click",()=>{ i.value=F.fill(k,W,o.N); chk(); }); m.append(" ",s); }, r=w!=null?ab(ab(p.v)-ab(w))<.0051:A.CALC.rounded(raw.replace(/^[-+]/,""),o.want.map(v=>copy(ab(v),o.N)));
       if(typeof r==="string") return no(r); if(!r) return bad(o.miss); if(p.v*W<0) return bad(SG[k]||"Check the sign.");
       q[k]=p.v; q.raw[k]=neg(raw.replace(/[^\d.\-]/g,"")); q.entry=null; m.textContent=""; m.className="vac-pm lm-tm"; table(); n(); msg(); };
@@ -36193,7 +36195,7 @@ F.Ice=function(host){ let T=[], now=0, busy=false, u=0, mode="", mv=null, grab=n
   function enter(k,o,n,see){ cur().entry={k,o,n}; $("tm").textContent=""; table(); scene(); msg(); if(see) F.show($("tb")); }
   const SG={dt:"The number is right, but check the sign. ΔT is negative when the water gets colder.",qw:"The number is right, but check the sign. Use the sign from your calculation.",qi:"The number is right, but check the sign. The ice gained the heat that the water lost, so the signs are opposite."};
   function bind(){ const q=cur(), E=q.entry; if(!E) return; const {k,o,n}=E, i=$("tb").querySelector("input"), b=$("tb").querySelector(".lm-en button"), m=$("tm"), no=(t,red)=>{ m.className="vac-pm lm-tm ask"; m.innerHTML=t; i.classList.toggle("no",!!red); };
-    const chk=()=>{ const raw=i.value.trim().replace(/[−–]/g,"-"), p=A.parseTyped(raw), ab=Math.abs; if(!raw) return no("Type the number first."); if(!p||!isFinite(p.v)) return no("Type a number.");
+    const chk=()=>{ const raw=i.value.trim().replace(/[−–]/g,"-"), p=A.parseTyped(raw), ab=Math.abs; if(!raw) return no("Type the number first."); if(!p||!isFinite(p.v)) return no(A.numMsg(raw,"Type a number."));
       const w=o.exact!=null?typeof o.exact==="function"?o.exact():o.exact:null, W=w!=null?w:o.want[0], bad=t=>{ no(t,1); if((E.miss=(E.miss||0)+1)<3) return; const su=F.setup(k,q.raw); if(su) m.insertAdjacentHTML("beforeend",` <b>Setup:</b> ${su}`); const s=document.createElement("button"); s.type="button"; s.className="btn ghost sm"; s.textContent="Show me"; s.addEventListener("click",()=>{ i.value=F.fill(k,W,o.N); chk(); }); m.append(" ",s); }, r=w!=null?ab(ab(p.v)-ab(w))<.0051:A.CALC.rounded(raw.replace(/^[-+]/,""),o.want.map(v=>copy(ab(v),o.N)));
       if(typeof r==="string") return no(r); if(!r) return bad(o.miss); if(p.v*W<0) return bad(SG[k]||"Check the sign.");
       q[k]=p.v; q.raw[k]=neg(raw.replace(/[^\d.\-]/g,"")); q.entry=null; m.textContent=""; m.className="vac-pm lm-tm"; table(); n(); msg(); };
@@ -36369,7 +36371,7 @@ F.Titr=function(host){ let T=[], now=0, busy=false, u=0, mode="", mv=null, grab=
   function enter(k,o,n,see){ cur().entry={k,o,n}; $("tm").textContent=""; table(); scene(); msg(); if(see) F.show($("tb")); }
   /* o.num = a value from a label or a subtraction. o.read = a buret reading, estimated to 0.01 mL. o.want = a calculated value */
   function bind(){ const q=cur(), E=q.entry; if(!E) return; const {k,o,n}=E, i=$("tb").querySelector("input"), b=$("tb").querySelector(".lm-en button"), m=$("tm"), no=(t,red)=>{ m.className="vac-pm lm-tm ask"; m.innerHTML=t; i.classList.toggle("no",!!red); };
-    const chk=()=>{ const raw=i.value.trim(), p=A.parseTyped(raw), W=typeof o.num==="function"?o.num():o.num, dp=(raw.match(/\.(\d+)/)||["",""])[1].length; if(!raw) return no("Type the number first."); if(!p||!isFinite(p.v)) return no("Type a number.");
+    const chk=()=>{ const raw=i.value.trim(), p=A.parseTyped(raw), W=typeof o.num==="function"?o.num():o.num, dp=(raw.match(/\.(\d+)/)||["",""])[1].length; if(!raw) return no("Type the number first."); if(!p||!isFinite(p.v)) return no(A.numMsg(raw,"Type a number."));
       if(o.read!=null){ const V=o.read, d=Math.abs(p.v-V), fl=Math.floor(V), up=fl+1-(V-fl); if(d>.0205) return no(Math.abs(p.v-up)<.06||Math.abs(p.v-up-1)<.06?"The numbers on a buret get larger as you go <b>down</b>. Start at the number above the liquid and count down.":d<=.11?"You are close. Read the bottom of the curve. Each small line is 0.1 mL, so estimate between the lines.":"Read the bottom of the curve in the close-up. Each small line is 0.1 mL.",1); if(dp<2) return no("Estimate one more digit. A buret reading has two decimal places."); }
       else if(o.want){ const r=A.CALC.rounded(raw,o.want.map(v=>copy(v,o.N))); if(typeof r==="string") return no(r); if(!r) return no(o.miss,1); }
       else { if(Math.abs(p.v-W)>.0051*(o.dp===3?.1:1)) return no(o.miss,1); if(o.dp&&dp<o.dp) return no("The number is right, but include every digit. The zeros are significant figures."); }
@@ -37381,7 +37383,7 @@ T.mount=(host,o)=>{ const tb=el("table","tb"+(o.head===false?" tb-plain":"")), c
   host.append(tb); arrange(tb,o); const w=slide(tb); if(o.note) w.append(el("p","tb-note",o.note));
   let msg=null; const say=(k,t)=>{ if(msg){ msg.className="tb-m "+k; msg.innerHTML=t; } };
   const place=b=>{ const h=plain((cols[b.c]&&cols[b.c].t)||""), rn=b.nm.split(", ")[0]; return rn&&h&&rn!==h?`${h}, ${rn}`:h||rn; };
-  const test=b=>{ const raw=b.i.value.trim(), v=b.v; if(typeof v.ans==="function") return v.ans(raw); const p=A.parseTyped?A.parseTyped(raw):{v:parseFloat(raw.replace(/[−–]/g,"-").replace(/,/g,""))}; if(!p||!isFinite(p.v)) return "Type a number."; const L=Array.isArray(v.ans)?v.ans:[v.ans];
+  const test=b=>{ const raw=b.i.value.trim(), v=b.v; if(typeof v.ans==="function") return v.ans(raw); const p=A.parseTyped?A.parseTyped(raw):{v:parseFloat(raw.replace(/[−–]/g,"-").replace(/,/g,""))}; if(!p||!isFinite(p.v)) return A.numMsg(raw,"Type a number."); const L=Array.isArray(v.ans)?v.ans:[v.ans];
     if(v.abs!=null) return L.some(a=>Math.abs(p.v-a)<=v.abs+1e-9); if(v.exact||!A.CALC) return L.some(a=>Math.abs(p.v-a)<1e-9*Math.max(1,Math.abs(a))); return A.CALC.check(raw,L); };
   const api={el:tb,get done(){ return finished; },set(r,c,h){ const td=grid[r][c], i=td.querySelector("input"); if(i) i.value=plain(String(h)); else td.innerHTML=h; return api; },value:(r,c)=>{ const i=grid[r][c].querySelector("input"); return i?i.value.trim():c_text(grid[r][c]); },values:()=>grid.map(R=>R.map(td=>{ const i=td.querySelector("input"); return i?i.value.trim():c_text(td); })),
     check(){ const open=boxes.filter(b=>!b.right), typed=open.filter(b=>b.i.value.trim()); if(!open.length) return true; if(!typed.length){ say("warn","Type your values first."); open[0].i.focus(); return false; }
