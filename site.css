@@ -3974,6 +3974,7 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 .cx{padding:12px 8px}
 .cx-row{gap:3px;font-size:16px;flex-wrap:wrap;row-gap:30px}
 .cx-row>i,.cx-frac i{font-size:18px}
+.cx-row.cx-sym{row-gap:2px}
 .cx .cx-in{width:62px;font-size:16px;padding:5px 2px}
 .cx .cx-u{font-size:14px;margin-left:2px}
 .cx .cx-slot small{width:84px;font-size:12px}
@@ -3983,7 +3984,6 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 @media (max-width:560px){
 #zoom .zl>svg>text{font-size:20px}
 #zoom .zl>svg text[y="56"],#zoom .zl>svg text[y="300"]{font-size:22px}
-#bk-stage>svg{overflow:visible}#bk-stage>svg>text{font-size:20px}
 .cs2-svg>text{font-size:24px}
 #fs-stage svg>text{font-size:17px}
 #mm-svg>text[text-anchor="start"]{font-size:21px}
