@@ -32051,7 +32051,7 @@ TB.pctEmpDef=()=>({ hostKey:"_pe", newLabel:"New compound",
     return {c,E,rat,yn,mult,f:E.map(e=>{ const n=Math.round(rat[e]*mult); return e+(n>1?n:""); }).join("")}; },
   html:(P,bx)=>{ const {c,E}=P, nm=e=>A.bySym[e.toLowerCase()].name.toLowerCase();
     const s1=E.map(e=>`<tr><td><b>${e}</b></td><td>${c.find(x=>x[0]===e)[1].toFixed(1)}%</td><td class="op">of 100 g =</td><td>${bx("g"+e,76)} g</td></tr>`).join("");
-    const s2=E.map(e=>`<div class="mth lr-eq s6-da s6-one"><span class="s6-dg" data-dg="${e}">? g</span>&nbsp;${S.u("g",e)} × ${cfI(`1 ${S.u("mol",e)}`,`${bx("a"+e,76)} ${S.u("g",e)}`)} = ${bx("m"+e,92)} ${S.u("mol",e)}</div>`).join("");
+    const s2=E.map(e=>`<div class="mth lr-eq s6-da s6-one"><span class="s6-dg" data-dg="${e}">?</span>&nbsp;${S.u("g",e)} × ${cfI(`1 ${S.u("mol",e)}`,`${bx("a"+e,76)} ${S.u("g",e)}`)} = ${bx("m"+e,92)} ${S.u("mol",e)}</div>`).join("");
     const s3=`<div class="id-eq"><span>Smallest number of moles:</span>${bx("min",92)}<span>mol</span></div><div class="tbl-wrap"><table class="nt calc-t s6-ops"><tr><th></th>${E.map(e=>`<th>${e}</th>`).join("")}</tr><tr><td>Moles</td>${E.map(e=>`<td data-mv="${e}">?</td>`).join("")}</tr><tr class="calc-op"><td>Divide</td>${E.map(()=>`<td><span class="opsym">÷</span> <b data-op="min">?</b></td>`).join("")}</tr><tr class="calc-res"><td>= Mole ratio</td>${E.map(e=>`<td>${bx("r"+e,70)}</td>`).join("")}</tr></table></div>`;
     return `<div class="qp"><small>Determine the empirical formula</small><div class="qp-t">${(A.CTX&&A.CTX.emp&&A.CTX.emp(c))||"A compound is"} ${c.map(([e,p])=>`${p.toFixed(1)}% ${nm(e)}`).join(" and ").replace(/ and (?=.* and )/,", ")} by mass.</div></div>
       <div class="s6-pic" data-r="bar"></div>
@@ -32085,7 +32085,7 @@ TB.pctEmpDef=()=>({ hostKey:"_pe", newLabel:"New compound",
         return h+`<div class="s6-sh">Step 6: Write the empirical formula.</div><div class="id-eq"><span>Empirical formula:</span>${bx("f",140,{text:1})}</div>`; },P._k); }
     /* the key shows the grams of an element after Step 1 is right for it */
     const got=P.c.map(([e,p])=>V.n("g"+e)===p), gk=got.join(); if(S.pie&&(P._pk!==gk||!q('[data-r="bar"]').firstChild)){ P._pk=gk; q('[data-r="bar"]').innerHTML=S.pie(P.c.map(([e,p],i)=>({name:e,v:p,col:ECOL(e),val:got[i]?`${p.toFixed(1)} g`:""})),{tot:100,title:"Assume a 100 g sample:",aria:"A 100 gram sample split by mass"}); }
-    E.forEach(e=>{ const dg=q(`[data-dg="${e}"]`); if(dg) dg.textContent=V.raw("g"+e)||"? g"; const mv=q(`[data-mv="${e}"]`); if(mv) mv.textContent=V.raw("m"+e)||"?"; A.$$(`[data-rv="${e}"]`,st).forEach(c=>c.textContent=V.raw("r"+e)||"?"); });
+    E.forEach(e=>{ const dg=q(`[data-dg="${e}"]`); if(dg) dg.textContent=V.raw("g"+e)||"?"; const mv=q(`[data-mv="${e}"]`); if(mv) mv.textContent=V.raw("m"+e)||"?"; A.$$(`[data-rv="${e}"]`,st).forEach(c=>c.textContent=V.raw("r"+e)||"?"); });
     A.$$("[data-op]",st).forEach(b=>b.textContent=V.raw(b.dataset.op)||"?");
     const ready=E.every(e=>V.raw("r"+e)!==""); A.$$('[data-choice="yn"]',st).forEach(b=>b.disabled=!ready); },
   finish:P=>`✔ The empirical formula is ${S.f(P.f)}.` });
