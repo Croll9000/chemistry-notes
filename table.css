@@ -1,0 +1,36 @@
+/* table.css: the look of AS.TABLE (table.js). Enrichment pages turn it purple by themselves, because it uses the page's own --teal */
+.tb-x{position:relative}.tb-w{width:fit-content;max-width:100%;margin:12px auto}
+.tb-s{overflow-x:auto;border:1px solid var(--line,#cfdde1);border-radius:10px;background:#fff}
+.tb-s:focus-visible{outline:2px solid #0e5f72;outline-offset:2px}
+.tb-x::after{content:"";position:absolute;top:1px;bottom:1px;right:1px;width:22px;border-radius:0 10px 10px 0;background:linear-gradient(90deg,transparent,rgba(27,35,40,.16));opacity:0;pointer-events:none;transition:opacity .15s;z-index:3}
+.tb-more::after{opacity:1}
+table.tb{display:table!important;overflow:visible!important;border-collapse:separate;border-spacing:0;margin:0;width:auto;min-width:0;max-width:none;background:#fff;color:var(--ink,#1b2328);font:400 16px/1.35 var(--f-body,Inter,Arial,sans-serif);font-variant-numeric:tabular-nums}
+table.tb caption{padding:10px 14px 9px;font-weight:700;font-size:17px;text-align:center;color:#0e5f72;caption-side:top;background:#fff}
+table.tb th,table.tb td{padding:9px 16px;text-align:center;vertical-align:middle;border:0;font-size:16px}
+table.tb thead th{background:var(--teal,#40bad2);color:#fff;font-weight:700;vertical-align:bottom;line-height:1.25}
+table.tb thead tr{background:var(--teal,#40bad2)}table.tb sub,table.tb sup{line-height:0}
+table.tb thead th+th{border-left:1px solid rgba(255,255,255,.6)}
+table.tb .tb-t{display:block}table.tb .tb-u{display:block;font-weight:600;font-size:14px;white-space:nowrap}
+table.tb tbody th,table.tb tbody td{border-top:1px solid #e1eaed}
+table.tb thead+tbody tr:first-child>*{border-top:0}
+table.tb tbody tr:nth-child(even)>*{background:#f1f9fb}table.tb tbody tr:nth-child(odd)>*{background:#fff}
+table.tb tbody th{font-weight:600}table.tb tbody th.tb-long{font-weight:400}
+table.tb .tb-l{text-align:left}table.tb .tb-1{white-space:nowrap}table.tb .tb-1 .mth{min-width:max-content}
+table.tb .tb-op{padding-left:2px;padding-right:2px;font-weight:600}
+table.tb thead .tb-op+th,table.tb thead th.tb-op{border-left:0}
+table.tb tbody tr.tb-tot>*{border-top:2px solid var(--ink,#1b2328);background:#fffbea;font-weight:700}
+.tb-n{display:inline-flex}.tb-n>span:first-child{text-align:right}.tb-n>span:last-child{text-align:left}
+.tb-pic{display:block;width:fit-content;margin:0 auto 6px;padding:4px;border-radius:8px;background:#fff;line-height:0}
+.tb-hid{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+input.tb-i{width:88px;height:38px;margin:-2px 0;padding:0 8px;border:1px solid #8c9aa1;border-radius:8px;background:#fff;color:var(--ink,#1b2328);font:italic 18px/1 var(--f-math,Cambria,serif);text-align:center}
+input.tb-i:focus{outline:0;border-color:#0e5f72;box-shadow:0 0 0 3px rgba(64,186,210,.4)}
+/* a check mark or a cross in the corner, so that color is not the only sign */
+input.tb-i.ok{border-color:#00843c;background:#e3f6ea url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.5l3 3 5-7' fill='none' stroke='%2300843c' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 3px top 3px/10px}
+input.tb-i.no{border-color:#c40000;background:#fdeaea url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 2l8 8M10 2l-8 8' stroke='%23c40000' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 3px top 3px/9px}
+/* the words under a table are as wide as the table */
+.tb-f,.tb-note{width:0;min-width:100%}.tb-f{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:12px 0 0}.tb-f .btn{min-height:38px;font-size:16px;padding:8px 18px}.tb-f .btn[hidden]{display:none}
+.tb-m{flex:1 1 220px;font-size:16px;line-height:1.4;color:var(--ink,#1b2328)}.tb-m.bad,.tb-m.warn{color:#8a4b00}.tb-m.good{color:#00843c;font-weight:600}
+.tb-note{margin:6px 0 0;font-size:14px;color:#5f6b72}
+@media(max-width:600px){table.tb th,table.tb td{padding:8px 5px}:is(.tb-more,.tb-back) table.tb td.tb-2{min-width:120px}:is(.tb-more,.tb-back) table.tb td.tb-l{min-width:170px}table.tb tr>:first-child{padding-left:10px}table.tb .tb-op{padding-left:4px;padding-right:0}
+  /* the names of the rows stay in place while the rest slides */
+  table.tb thead th{font-size:15px}.tb-more table.tb:not(.tb-plain) tr>:first-child,.tb-back table.tb:not(.tb-plain) tr>:first-child{position:sticky;left:0;z-index:2;max-width:46vw}.tb-back table.tb:not(.tb-plain) tr>:first-child{box-shadow:3px 0 6px -2px rgba(27,35,40,.25)}input.tb-i{width:70px;padding:0 4px}}

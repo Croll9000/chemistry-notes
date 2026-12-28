@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Chemical Reactions Unit Practice</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="site.css?v=61fcf6cf63">
+<link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-t"><span class="eyebrow">Chemical Reactions · Practice</span><h1>Unit Practice</h1><p>Games from the whole unit in one place, plus Regents-style questions. These games are for practice and do not give a completion code.</p></div>
+    <div class="hero-art" id="hero"></div>
+  </section>
+
+  <nav class="controls" aria-label="Jump to a game"><span class="ctl-label">Jump to:</span><a class="btn ghost sm" href="#g-bal">Balance It</a><a class="btn ghost sm" href="#g-count">Count the Atoms</a><a class="btn ghost sm" href="#g-reg">Regents Practice</a></nav>
+
+  <section class="lab" id="g-bal"><div class="lab-h"><span class="tag t-game">Game</span><h3>Balance It</h3></div><div id="h-bal"></div></section>
+  <section class="lab" id="g-count"><div class="lab-h"><span class="tag t-game">Game</span><h3>Count the Atoms</h3></div><div id="h-count"></div></section>
+
+  <div class="part lc" id="g-reg" data-short="Regents practice"><div class="pn"><small>Set</small><span>✓</span></div><h2>Regents Practice</h2><p>Questions from the whole unit.</p></div>
+  <section class="note lc"><div class="body" id="qs"></div></section>
+</main>
+
+
+<script>window.SITE_MODE="gsites";</script>
+<script src="site.js?v=61fcf6cf63"></script>
+<script>(function(){
+
+const A=AS, R=A.U5;
+A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px" id="hero-a"></div>`; R.RxnPlayer(A.$("#hero-a"),{r:["Al","O2"],p:["Al2O3"],c:[4,3,2]},{w:320,h:170});
+R.Balance(A.$("#h-bal"),{level:"medium"});
+R.AtomCounter(A.$("#h-count"));
+A.QSet(A.$("#qs"),[
+ {type:"mc",stem:"Given the balanced equation: 2Al + 3CuCl<sub>2</sub> → 2AlCl<sub>3</sub> + 3Cu. This reaction is an example of",choices:["synthesis","decomposition","single replacement","double replacement"],ans:3,explain:"A lone element (Al) replaces copper in a compound."},
+ {type:"mc",stem:"Which equation shows conservation of atoms?",choices:["H<sub>2</sub> + O<sub>2</sub> → H<sub>2</sub>O","2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O","H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O","2H<sub>2</sub> + 2O<sub>2</sub> → 2H<sub>2</sub>O"],ans:2,explain:"4 H and 2 O atoms on each side."},
+ {type:"num",stem:"In the reaction Mg + 2HCl → MgCl<sub>2</sub> + H<sub>2</sub>, 2.43 g of Mg reacts completely with 7.29 g of HCl, producing 9.52 g of MgCl<sub>2</sub>. What is the mass of hydrogen gas produced, in grams?",ans:0.20,tol:0.005,explain:"2.43 g + 7.29 g = 9.52 g + x, so x = 0.20 g."},
+ {type:"mc",stem:"A reaction in a test tube makes the outside of the test tube feel cold. Which statement is correct?",choices:["The reaction is exothermic; heat flows to the surroundings.","The reaction is endothermic; heat flows from the surroundings into the system.","The reaction is exothermic; heat flows into the system.","The reaction is endothermic; heat flows out of the system."],ans:2,explain:"The surroundings (the test tube and your hand) lose heat to the system."},
+ {type:"mc",stem:"Which type of system allows neither matter nor energy to cross its boundary?",choices:["open","closed","isolated","balanced"],ans:3,explain:"An isolated system exchanges neither matter nor energy."},
+ {type:"mc",stem:"What is the total number of atoms represented by the formula 3Ca(OH)<sub>2</sub>?",choices:["5","9","12","15"],ans:4,explain:"One Ca(OH)₂ has 1 + 2 + 2 = 5 atoms; 3 × 5 = 15."},
+ {type:"mc",stem:"Which equation represents a decomposition reaction?",choices:["2Na + Cl<sub>2</sub> → 2NaCl","2H<sub>2</sub>O<sub>2</sub> → 2H<sub>2</sub>O + O<sub>2</sub>","AgNO<sub>3</sub> + KCl → AgCl + KNO<sub>3</sub>","CH<sub>4</sub> + 2O<sub>2</sub> → CO<sub>2</sub> + 2H<sub>2</sub>O"],ans:2,explain:"One reactant breaks down into two products."},
+ {type:"mc",stem:"Given the equation: N<sub>2</sub> + O<sub>2</sub> + 182.6 kJ → 2NO. Which statement describes this reaction?",choices:["It is exothermic and releases 182.6 kJ.","It is endothermic and absorbs 182.6 kJ.","It is exothermic and absorbs 182.6 kJ.","It is endothermic and releases 182.6 kJ."],ans:2,explain:"Energy written on the reactant side is absorbed."},
+ {type:"cr",stem:"Balance the equation __Fe + __O<sub>2</sub> → __Fe<sub>2</sub>O<sub>3</sub> using the smallest whole-number coefficients, and explain why the subscripts cannot be changed instead.",parts:["Balanced equation","Explanation"],model:["4Fe + 3O₂ → 2Fe₂O₃","Changing a subscript would change the formula, making a different substance; only coefficients can change."],noCredit:"A balanced equation with changed subscripts."}
+],{id:"rpra",title:"Regents-Style Practice"});
+
+})();</script>
+<script>AS.U3.addSources("r-practice");AS.completion(document.querySelector(".wrap"),"r-practice");AS.chrome("r-practice");</script>
+</body>
+</html>

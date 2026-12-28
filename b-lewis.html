@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Lewis Structures</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="site.css?v=61fcf6cf63">
+<link rel="stylesheet" href="lewis-builder.css?v=2cfa511d3b">
+<link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-t"><span class="eyebrow">Chemical Bonding · 7</span><h1>Lewis Structures</h1><p>A Lewis structure shows every valence electron in a molecule: shared pairs as lines and lone pairs as dots. Build them by circling shared pairs until every atom has a full valence shell.</p><div class="pe-chips"><span>HS-PS1-1</span><span>HS-PS1-2</span><span>SEP: Developing &amp; Using Models</span><span>CCC: Patterns</span></div></div>
+    <div class="hero-art" id="hero"></div>
+  </section>
+
+  <div class="part" id="p1" data-short="Drawing structures"><div class="pn"><small>Part</small><span>1</span></div><h2>Drawing Lewis Structures</h2></div>
+
+  <section class="note">
+    <div class="tile"><h2>Drawing Lewis Structures (Covalent)</h2></div>
+    <div class="body">
+      <div class="prose"><p>A Lewis structure is the starting point for predicting nearly every property of a covalent molecule. The Lewis structure of water, for example, shows an oxygen atom with two bonds to hydrogen and two lone pairs, and those lone pairs will explain why water molecules are bent, why water is polar and why it forms hydrogen bonds.</p>
+<p>Drawing a Lewis structure is a matter of pairing up electrons until every atom has a full valence shell. The method begins with the Lewis dot diagram of each atom. The atom that can form the most bonds goes in the center, since it needs the most partners. Unpaired electrons on neighboring atoms are then circled together to form bonds, and the electrons around each atom are counted after each bond. Remember that bonded electrons count toward <span class="kr">both</span> atoms in the bond.</p>
+<div class="pr-slot" data-fig="0"></div>
+<p>If an atom still needs electrons after all single bonds are formed, a double or triple bond is formed instead. Any pair of valence electrons that is not shared with another atom is a <span class="def">lone pair</span>. Every atom is finished when it has a full valence shell, which is 8 electrons for most atoms and 2 for hydrogen. To draw a Lewis structure for a covalent compound:</p></div><!--/prose-->
+<p>Steps for drawing Lewis structures for covalent molecules:</p>
+      <ol class="steps">
+        <li>Draw the Lewis dot diagram for each atom in the compound.</li>
+        <li>Determine which atom can form the most bonds and place that in the center of the molecule.</li>
+        <li>Circle pairs of electrons between the central atom and outer atoms to represent covalent bonds.</li>
+        <li>After each bond is formed, stop and count the number of valence electrons around each atom.
+          <ul><li>Remember that bonded (circled) electrons count towards <span class="kr">both</span> atoms in the bond.</li></ul></li>
+        <li>If necessary, form double or triple bonds.</li>
+        <li>Stop when each atom has a full valence shell.
+          <ul><li>Hydrogen is stable with 2 valence electrons.</li></ul></li>
+        <li>Redraw any circled electrons as lines to represent covalent bonds.</li>
+      </ol>
+      <ul>
+        <li class="added"><span class="def">Lone Pair</span> – a pair of valence electrons that is not shared with another atom.</li>
+      </ul>
+      <div class="ex-tabs"><div class="ex-pane" data-label="H<sub>2</sub>O"><div class="ex-grid" id="h2o-art"></div></div><div class="ex-pane" data-label="NH<sub>3</sub>"><div class="ex-grid" id="nh3-art"></div></div><div class="ex-pane" data-label="CO<sub>2</sub>"><div class="ex-grid" id="co2-art"></div></div></div>
+
+    </div>
+  </section>
+
+  <p class="bridge">Draw Lewis structures step by step, the same way as the ionic drawer: draw each atom’s dots, drag the atoms into place, circle shared pairs, then redraw the molecule with lines and lone pairs.</p>
+
+  <section class="lab" id="drawer">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Covalent Lewis Drawer</h3></div>
+    <div id="cd-host"></div>
+  </section>
+
+  <section class="lab" id="builder">
+    <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Lewis Dot Diagram Builder</h3></div>
+    <div id="ldb-host" style="padding:16px 18px"></div>
+  </section>
+
+  <p class="bridge">Enrichment: continue on <a href="b-lewis-adv.html">Advanced Lewis Structures</a>.</p>
+
+  <section class="lab" id="vocab">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
+    <div id="vc-host"></div>
+  </section>
+
+<div class="part lc" id="lc" data-short="Learning Check"><div class="pn"><small>Check</small><span>✓</span></div><h2>Learning Check</h2></div>
+  <section class="note lc"><div class="body" id="qs"></div></section>
+</main>
+
+
+
+<script>window.SITE_MODE="gsites";</script>
+<script src="site.js?v=61fcf6cf63"></script>
+<script>(function(){
+
+const A=AS, B=A.U4, L=B.lewis, sy=Z=>A.EL[Z].sym, v=Z=>A.valence(Z);
+const box=(t,art,note)=>`<div class="ex-box"><p><b>${t}</b></p>${art?`<div class="center">${art}</div>`:""}${note?`<p class="muted" style="font-size:14px">${note}</p>`:""}</div>`;
+const M=f=>B.COVMOL.find(m=>m.f===f);
+const lone=Z=>`<div>${L({atoms:[{s:sy(Z),x:0,y:0,dots:B.atomDots(v(Z))}]},{scale:.85})}</div>`;
+const place=(m)=>L(B.covSpec(m,m.o.map(()=>0)),{scale:.85});
+const circ=(m,ord)=>L(B.covSpec(m,ord,{circles:true}),{style:"dot",scale:.85});
+const lines=(m)=>L(B.covSpec(m,m.b,{lines:true}),{scale:.9});
+const counts=(m,ord)=>{ const c=B.covCount(m,ord); return `<p style="text-align:center;margin:0;font-size:15px">${[m.c,...m.o].map((Z,i)=>`${sy(Z)}: <b>${c[i]}</b>`).filter((x,i,a)=>a.indexOf(x)===i).join(" &nbsp; ")}</p>`; };
+A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:14px 18px;display:flex;gap:18px;align-items:center">${circ(M("H2O"),[1,1])}<span style="font-size:28px;color:#00B050;font-weight:800">→</span>${lines(M("H2O"))}</div>`;
+function example(f,notes){ const m=M(f), els=[...new Set([m.c,...m.o])], one=m.o.map(()=>1);
+  return [box("Step 1: Start by drawing the Lewis dot diagram for each atom.",`<div class="lw-row" style="gap:8px">${els.map(lone).join("")}</div>`),
+   box("Step 2: Place the atom that can form the most bonds in the center.",place(m),notes[0]),
+   box("Step 3: Circle pairs of electrons between the central and outer atoms.",circ(m,one)),
+   box("Step 4: Count the number of valence electrons around each atom.",`<div class="col" style="gap:4px">${circ(m,one)}${counts(m,one)}</div>`,notes[1]),
+   box("Step 5: If necessary, form double/triple bonds.",m.b.some(x=>x>1)?`<div class="col" style="gap:4px">${circ(m,m.b)}${counts(m,m.b)}</div>`:"",notes[2]),
+   box("Step 6: Stop when each atom has a full valence shell.","",notes[3]),
+   box("Step 7: Redraw circled electrons as lines.",lines(m))].join(""); }
+A.$("#h2o-art").innerHTML=example("H2O",["Oxygen is placed in the center because it can form 2 bonds compared to hydrogen’s 1.","Oxygen has 8 and each hydrogen has 2. Remember that bonded electrons count towards both atoms in the bond.","In this case no double/triple bonds are necessary.","Remember that hydrogen is stable with 2 valence electrons."]);
+A.$("#nh3-art").innerHTML=example("NH3",["Nitrogen can form 3 bonds versus hydrogen’s 1.","After forming the single bonds, nitrogen has 8 valence electrons and each hydrogen has 2.","There is no need for double/triple bonds in this molecule.","Hydrogen is stable with 2 valence electrons."]);
+A.$("#co2-art").innerHTML=example("CO2",["Carbon can form 4 bonds and oxygen only 2.","After forming the single bonds, carbon has 6 valence electrons and each oxygen has 7.","Neither carbon nor oxygen has a full octet, so we must form double bonds.","Carbon and both oxygen atoms now have 8 valence electrons."]);
+B.CovDrawer(A.$("#cd-host"));
+const co3=(ord,o={})=>{ const m={c:6,o:[8,8,8],pos:["t","l","r"]}, sp=B.covSpec(m,ord,{lines:true}); if(o.dotsC!==undefined) sp.atoms[0].dots=o.dotsC; sp.atoms.forEach((a,i)=>{ if(i&&o.outer) a.dots=o.outer(i,ord[i-1]); }); if(o.br){ sp.brackets=true; sp.charge=-2; } return L(sp,{scale:.85}); };
+const lp3=(i,n)=>{ const f=B.FACE[["t","l","r"][i-1]]; return ["t","r","b","l"].filter(d=>d!==f).slice(0,n===2?2:3).map(d=>({d,n:2})); };
+const dbl=`<span style="font-size:26px;color:#1b2328;font-weight:800">⟷</span>`;
+const fp=(sk)=>["t","r","b","l"].filter(d=>!sk.includes(d)).map(d=>({d,n:2}));
+const nh3=(o={})=>({s:"N",x:0,y:0,dots:o.lp?[{d:"r",n:2,c:"#E00000"}]:[]});
+const o3=k=>L({atoms:[{s:"O",x:0,y:0,dots:[{d:"t",n:2}]},{s:"O",x:-1.3,y:.8,dots:k?fp(["r"]).slice(0,3):[{d:"l",n:2},{d:"b",n:2}]},{s:"O",x:1.3,y:.8,dots:k?[{d:"r",n:2},{d:"b",n:2}]:fp(["l"]).slice(0,3)}],bonds:[{a:0,b:1,n:k?1:2},{a:0,b:2,n:k?2:1}]},{scale:.85,label:`Ozone resonance structure ${k+1}`});
+const o3h=`<svg viewBox="0 0 220 120" width="200" role="img" aria-label="Ozone resonance hybrid: two equal one-and-a-half bonds"><text x="110" y="42" text-anchor="middle" font-family="Inter,Arial" font-size="28" font-weight="800">O</text><text x="30" y="100" text-anchor="middle" font-family="Inter,Arial" font-size="28" font-weight="800">O</text><text x="190" y="100" text-anchor="middle" font-family="Inter,Arial" font-size="28" font-weight="800">O</text><path d="M92 46L48 76M126 46L170 76" stroke="#1b2328" stroke-width="3"/><path d="M98 54L54 84M120 54L164 84" stroke="#1b2328" stroke-width="3" stroke-dasharray="5 5"/></svg>`;
+const r3=k=>co3([0,1,2].map(i=>i===k?2:1),{outer:(i,n)=>lp3(i,n===2?2:3),br:true});
+A.VocabCheck(A.$("#vc-host"),[{"s": "A pair of valence electrons that is not shared with another atom is a ___.", "a": "lone pair"}, {"s": "A diagram that shows shared pairs of electrons as lines and lone pairs as dots is a ___.", "a": "lewis structure"}]);
+A.QSet(A.$("#qs"),[
+ {type:"mc",stem:"Which Lewis electron-dot diagram represents a molecule of water?",choices:[L(B.covSpec(M("H2O"),[1,1],{lines:true}),{scale:.7}),L({atoms:[{s:"O",x:0,y:0,dots:[{d:"t",n:2},{d:"l",n:2},{d:"b",n:2}]},{s:"H",x:1.3,y:0}],bonds:[{a:0,b:1,n:1}]},{scale:.7}),L({atoms:[{s:"H",x:-1.3,y:0},{s:"O",x:0,y:0},{s:"H",x:1.3,y:0}],bonds:[{a:1,b:0,n:1},{a:1,b:2,n:1}]},{scale:.7}),L({atoms:[{s:"O",x:0,y:0,dots:[{d:"t",n:2},{d:"l",n:2}]},{s:"H",x:1.3,y:0,dots:[{d:"r",n:2}]},{s:"H",x:0,y:1.2}],bonds:[{a:0,b:1,n:1},{a:0,b:2,n:1}]},{scale:.7})],ans:1,explain:"Oxygen in the center with 2 single bonds and 2 lone pairs: 8 electrons on O, 2 on each H."},
+ {type:"num",stem:"How many lone pairs of electrons are on the nitrogen atom in a molecule of ammonia, NH<sub>3</sub>?",ans:1,tol:0,explain:"N has 5 valence electrons. 3 are shared with H atoms, leaving 2 electrons: 1 lone pair."},
+ {type:"mc",stem:"In a molecule of CO<sub>2</sub>, the carbon atom is bonded to each oxygen atom by",choices:["a single bond","a double bond","a triple bond","an ionic bond"],ans:2,explain:"After single bonds, C has 6 and each O has 7. Two double bonds give every atom 8."},
+ {type:"mc",stem:"Which atom is placed in the center of the Lewis structure for PCl<sub>3</sub>?",choices:["P, because it can form the most bonds","Cl, because there are three of them","P, because it is the smallest atom","Cl, because it has the most valence electrons"],ans:1,explain:"P needs 3 electrons (3 bonds); each Cl needs only 1."},
+ {type:"num",stem:"What is the total number of electrons shared in a molecule of HCN (H–C≡N)?",ans:8,tol:0,explain:"One single bond (2 electrons) + one triple bond (6 electrons) = 8 shared electrons."},
+ {type:"cr",stem:"Explain why hydrogen is never the central atom in a Lewis structure.",parts:["Explanation"],model:["Hydrogen has only 1 valence electron and needs only 1 more to fill its valence shell (2 electrons), so it can form only one bond. The central atom must bond to two or more atoms."],noCredit:"“Hydrogen is too small” or “hydrogen is special” with no mention of forming only one bond."}
+],{id:"lwst"});
+
+})();</script>
+<script src="lewis-builder.js?v=2cfa511d3b"></script>
+<script>AS.DOT.quiz(document.getElementById("ldb-host"),[
+ {ask:"Draw the Lewis structure of water, {H2O}.",want:["H2O"],good:"Correct. Oxygen shares one pair with each hydrogen atom and keeps two lone pairs."},
+ {ask:"Draw the Lewis structure of ammonia, {NH3}.",want:["NH3"],good:"Correct. Nitrogen shares one pair with each hydrogen atom and keeps one lone pair."},
+ {ask:"Draw the Lewis structure of methane, {CH4}.",want:["CH4"],good:"Correct. Carbon shares all four of its valence electrons, so it has no lone pairs."},
+ {ask:"Draw the Lewis structure of carbon dioxide, {CO2}.",want:["CO2"],good:"Correct. Carbon shares two pairs with each oxygen atom, so every valence shell is full."},
+ {ask:"Draw the Lewis structure of nitrogen, {N2}.",want:["N2"],good:"Correct. The two nitrogen atoms share three pairs, and each keeps one lone pair."}
+],{key:"lewis-builder-b-lewis"});</script>
+<script>AS.U3.addSources("b-lewis");AS.completion(document.querySelector(".wrap"),"b-lewis");AS.chrome("b-lewis");</script>
+</body>
+</html>

@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Bohr Models</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="site.css?v=61fcf6cf63">
+<link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
+</head>
+<body>
+<style>
+.gp-strip{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px}
+.gp-item{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-width:150px}
+.gp-item b{color:var(--ink)}
+.gp-col{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));overflow:visible;align-items:start}
+.gp-col .gp-item{min-width:0}
+.gp-down{display:grid;grid-template-columns:44px minmax(0,560px);justify-content:center;gap:10px}
+.gp-down .gp-arrow{position:relative;display:flex;justify-content:center}
+.gp-down .gp-arrow::before{content:"";position:absolute;top:6px;bottom:22px;width:6px;background:var(--teal);border-radius:3px}
+.gp-down .gp-arrow::after{content:"";position:absolute;bottom:4px;border:14px solid transparent;border-top:20px solid var(--teal);border-bottom:0}
+.gp-down .gp-arrow span{position:sticky;top:40%;writing-mode:vertical-rl;transform:rotate(180deg);background:var(--panel);color:var(--teal-ink);font-weight:800;padding:8px 2px;z-index:1;margin:20px 0;align-self:center}
+.gp-down .gp-stack{display:flex;flex-direction:column;gap:8px}
+.gp-down .gp-item{flex-direction:row;justify-content:flex-start;gap:18px;padding:6px 14px}
+.gp-down .gp-item .gp-info{align-items:flex-start!important;text-align:left}
+.gp-across{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px}
+.gp-across .gp-item{flex:0 0 auto;min-width:150px}
+</style>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-t"><span class="eyebrow">Atomic Structure · 9</span><h1>Bohr Models</h1><p>Place electrons into energy levels, write electron configurations in shell notation, and build atoms particle by particle.</p><div class="pe-chips"><span>HS-PS1-1</span><span>PS1.A</span></div></div>
+    <div class="hero-art" id="hero"></div>
+  </section>
+
+  <div class="part" id="p1" data-short="Energy levels"><div class="pn"><small>Part</small><span>1</span></div><h2>Filling the Energy Levels</h2></div>
+
+  <section class="note">
+    <div class="tile"><h2>Atomic Structure</h2></div>
+    <div class="body">
+      <div class="prose"><p>The way that an atom behaves depends on how its electrons are arranged. Electrons are far too small and move too quickly to be observed directly, so chemists use models to describe where they are found. The Bohr model places the electrons in numbered energy levels around the nucleus. It is simple enough to draw by hand, yet it still explains a great deal about how atoms behave.</p>
+<div class="pr-slot" data-fig="0"></div>
+<p>For instance, sodium is a soft metal that reacts violently with water, while neon, the element just before it on the periodic table, is a gas that does not react with anything. A sodium atom has only one more proton and one more electron than a neon atom. The Bohr model can explain why that one extra electron makes such an enormous difference.</p></div><!--/prose-->
+<ul>
+        <li>The way an atom behaves depends on how its electrons are arranged.</li>
+        <li>The Bohr model places electrons in numbered energy levels (shells) around the nucleus.
+          <ul><li>Electrons cannot be observed directly, so chemists use models to describe where they are found.</li></ul></li>
+      </ul>
+<p>For our purposes we will be working with the Bohr Model of the Atom. In this model, <span class="fixed" data-orig="(the sentence ended at “In this model,”)" data-why="The slide’s sentence was unfinished.">the protons and neutrons are in the nucleus, and the electrons are found in energy levels (shells) at fixed distances around the nucleus.</span></p>
+    </div>
+  </section>
+
+  <section class="note">
+    <div class="tile"><h2>Electron Configuration</h2></div>
+    <div class="body">
+      <div class="prose"><p>Recall that each energy level can only hold a specific maximum number of electrons, and that energy levels close to the nucleus have less energy than levels farther away. Atoms, like everything else in nature, tend toward the arrangement with the lowest energy. It makes sense, then, that <span class="kr">the lowest energy level is filled first</span> before electrons start filling the next highest level.</p>
+<p>Consider aluminum, with 13 electrons. The first two fill the first energy level. The next eight fill the second. The last three go into the third level, farther from the nucleus than all the others. Those three outer electrons are held the most weakly, and they are the ones aluminum gives up when it forms the Al<sup>3+</sup> ion.</p>
+<div class="pr-slot" data-fig="0"></div>
+<p>This rule works for elements 1–18. However, after argon the pattern shifts. <span class="kb">The 3rd energy level only needs 8 electrons before electrons start filling the 4th energy level.</span> Even though the third level can eventually hold 18 electrons, once it has 8, the next two electrons go into the fourth level. Potassium (19) is therefore 2-8-8-1, and calcium (20) is 2-8-8-2, not 2-8-9 or 2-8-10. The reason has to do with sublevels inside each energy level, which the modern model of the atom explains.</p></div><!--/prose-->
+<p>According to the Bohr Model of the Atom, electrons are found in energy levels surrounding the nucleus.</p>
+      <ul>
+        <li>Each energy level can only hold a <span class="fixed" data-orig="different maximum number" data-why="Clearer wording.">specific maximum number</span> of electrons.</li>
+        <li>Energy levels close to the nucleus have less energy than levels further from the nucleus.</li>
+        <li>Energy levels are filled starting with the lowest energy level before moving to the next highest although there are exceptions to this.
+          <ul><li>Note that this will only work for elements 1-18.</li></ul></li>
+        <li class="added"><b>The 3rd energy level only needs <span class="kr">8 electrons</span> before electrons start filling the <span class="kr">4th energy level</span>.</b> Even though n = 3 can hold up to 18, after it has 8 electrons the next 2 electrons go into the 4th energy level.
+          <ul><li>Thus, potassium (19) is <b>2-8-8-1</b> and calcium (20) is <b>2-8-8-2</b>, not 2-8-9 or 2-8-10.</li></ul></li>
+      </ul>
+      <div class="two"><figure id="ec-art"></figure><div class="tbl-wrap"><table class="nt"><tr><th>Energy Level</th><th>Maximum Number of Electrons</th></tr><tr><td>n = 1</td><td>2</td></tr><tr><td>n = 2</td><td>8</td></tr><tr><td>n = 3</td><td>18</td></tr><tr><td>n = 4</td><td>32</td></tr><tr><td>n = 5</td><td>50</td></tr></table><p class="muted" style="margin-top:8px">Maximum = 2n<sup>2</sup>. For n = 3: 2(3)<sup>2</sup> = 18.</p></div></div>
+    </div>
+  </section>
+
+  <section class="note">
+    <div class="tile"><h2>Placing Electrons</h2></div>
+    <div class="body">
+      <p>When placing electrons into energy levels, we must fill up the lowest energy levels first before moving onto the next. <span class="added">Lower energy levels are closer to the nucleus, where electrons are attracted more strongly (Coulomb’s law: smaller distance, stronger force), so an atom is most stable (lowest in energy) with its electrons as low as possible.</span> Each level keeps getting filled until there are no electrons left to place.</p>
+      <ul><li>There are many exceptions to this basic rule but for now this is the process we will follow.</li></ul>
+      <div class="two"><div class="col" id="f-art"></div><div class="callout" style="align-self:center">Consider an atom of fluorine with 9 electrons. When constructing the atom, begin by placing 2 electrons in the 1<sup>st</sup> energy level, n=1. There are still 7 remaining electrons and they get placed in the 2<sup>nd</sup> energy level, n=2. No electrons need to go in the 3<sup>rd</sup> energy level since the 2<sup>nd</sup> is not completely full.</div></div>
+      <div class="two"><div class="col" id="ar-art"></div><div class="callout" style="align-self:center">An atom of Argon has 18 protons, 18 electrons and 22 neutrons. When placing its electrons into energy levels, the 1<sup>st</sup> energy level is filled with 2 electrons. The 2<sup>nd</sup> energy level is then filled with 8. The 3<sup>rd</sup> energy level is also filled with 8.</div></div>
+    </div>
+  </section>
+
+  <p class="bridge">Add electrons one at a time to see which energy level each one fills.</p>
+
+  <section class="lab" id="fill">
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Fill the Energy Levels</h3></div>
+    <div class="lab-b">
+      <p class="how">Add electrons one at a time and watch where each one goes. The lowest energy level fills first.</p>
+      <div class="controls"><button class="btn ghost" type="button" id="fl-minus">Remove electron</button><button class="btn" type="button" id="fl-plus">Add electron</button><input type="range" min="1" max="20" value="9" id="fl-range" aria-label="Number of electrons" style="flex:1;min-width:160px"></div>
+      <div class="status" id="fl-msg" aria-live="polite"></div>
+      <div class="two"><div class="stage center" id="fl-svg"></div><div style="display:flex;flex-direction:column;gap:10px;align-items:center"><div id="fl-sym"></div><div class="readout" id="fl-read" style="width:100%"></div></div></div>
+      <p class="muted">* For elements 1–20, the 3rd energy level holds 8 electrons before the 4th level starts, even though n=3 can hold up to 18.</p>
+    </div>
+    <div class="labq" id="lq-fill"></div>
+  </section>
+
+  <div class="part" id="p2" data-short="Shell notation"><div class="pn"><small>Part</small><span>2</span></div><h2>Writing Shell Notation</h2></div>
+
+  <section class="note">
+    <div class="tile"><h2>Shell Notation</h2></div>
+    <div class="body">
+      <div class="prose"><p>Drawing a full Bohr model for every atom would take a long time, especially for an atom with dozens of electrons. Instead, chemists use a shorthand called <span class="def">shell notation</span>. The number of electrons in each level is listed, starting with the lowest level, and each number is separated by a hyphen. Chlorine’s 17 electrons are written 2-8-7, meaning 2 electrons in the first level, 8 in the second and 7 in the third.</p>
+<p class="pr-def"><span class="def">Shell Notation</span> – a way of describing how many electrons are found in each energy level.</p>
+<div class="pr-slot" data-fig="0"></div>
+<p>Shell notation holds all of the important information in a Bohr model. The number of numbers tells us how many energy levels the atom has. The last number tells us how many electrons are in the outermost level. The numbers always add up to the total number of electrons, which gives a quick way to check your answer: 2 + 8 + 7 = 17.</p></div><!--/prose-->
+<ul><li><b>Shell Notation</b> – way of describing how many electrons are found in each energy level
+        <ul><li>When writing the electron configuration of an atom, we list how many electrons are found in each energy level.
+          <ul><li>Start with the lowest level: 1 → 2 → 3 →…</li><li>Separate each number with a hyphen.</li></ul></li></ul><div class="xbox"><span class="xtag">Example</span><div class="xbody"><div class="xl">An atom of Magnesium with 12 electrons would have an electron configuration of 2-8-2 when written in shell notation form.</div></div></div></li></ul>
+      <div class="two"><div class="center" id="sn-art"></div><div style="display:flex;flex-direction:column;gap:10px;align-self:center"><div class="callout">We can write Argon’s electron configuration in shell notation form as 2-8-8. It has 2 electrons in the 1<sup>st</sup> shell, 8 in the 2<sup>nd</sup> and 8 in the 3<sup>rd</sup>.</div><div class="mathbox mb-math"><span id="ar-sym2"></span><span>Element = Argon</span><span>Protons = 18</span><span>Electrons = 18</span><span>Neutrons = 22</span><span>Electron Configuration: 2 − 8 − 8</span></div></div></div>
+      <p class="added muted" style="padding:4px 6px">The periodic table does <b>not</b> list electron configurations. Practice working them out for elements 1–20.</p>
+    </div>
+  </section>
+
+  <p class="bridge">Switch to <b>Shell notation</b> to see every element’s configuration in its box, or click an element to see its Bohr model.</p>
+
+  <section class="lab" id="pt">
+    <div class="lab-h"><span class="tag t-ref">Reference</span><h3>Bohr Model Periodic Table</h3></div>
+    <div id="ptx-host"></div>
+  </section>
+
+  <p class="bridge">Write the shell notation for each atom or ion.</p>
+
+  <section class="lab" id="sprint">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Shell Notation Sprint</h3></div>
+    <div id="sprint-host"></div>
+  </section>
+
+  <div class="part" id="p3" data-short="Build atoms"><div class="pn"><small>Part</small><span>3</span></div><h2>Building Atoms</h2></div>
+
+  <p class="bridge">Build an atom, or switch to <b>Symbol challenge</b> to build the Bohr model that matches an isotope or ion symbol.</p>
+
+  <section class="lab" id="builder">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Atom Builder</h3></div>
+    <div class="lab-b">
+      <p class="how" id="ab-how">Drag protons and neutrons into the nucleus and electrons onto an energy level (or tap a particle, then tap the atom). To remove a particle, <b>drag it off the atom</b> (or click it). The element, isotope symbol and shell notation update as you build.</p>
+      <div class="g-top"><div class="g-opts"><span class="ctl-label">Mode</span><div class="seg" id="ab-mode" role="group" aria-label="Builder mode"><button type="button" aria-pressed="true" data-m="free">Free build</button><button type="button" aria-pressed="false" data-m="game">Symbol challenge</button></div>
+        <span class="ctl-label">Electrons</span><div class="seg" id="ab-fill" role="group" aria-label="Electron placement"><button type="button" aria-pressed="true" data-m="free">I choose the level</button><button type="button" aria-pressed="false" data-m="auto">Fill automatically</button></div></div><div class="g-btns"><button class="btn ghost" type="button" id="ab-clear">Clear atom</button></div></div>
+      <div id="ab-game" hidden></div>
+      <div class="status" id="ab-state" aria-live="polite"></div>
+      <div class="ptx" style="display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px">
+        <div class="stage" style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px">
+          <div class="toolbox" id="ab-tools"></div>
+          <div id="ab-svg" style="touch-action:none"></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="col" id="ab-sym" style="min-height:120px;justify-content:center"></div>
+          <div class="readout" id="ab-read"></div>
+          <div class="status" id="ab-iso"></div>
+        </div>
+      </div>
+    </div>
+    <div class="labq" id="lq-builder"></div>
+  </section>
+
+
+  <div class="part" id="patterns" data-short="Patterns"><div class="pn"><small>Part</small><span>4</span></div><h2>Patterns on the Periodic Table</h2></div>
+
+  <section class="note added">
+    <div class="tile"><h2>Patterns on the Periodic Table</h2></div>
+    <div class="body">
+      <div class="prose"><p>Lithium, sodium and potassium look like three very different atoms when their Bohr models are drawn side by side. Lithium has 2 energy levels, sodium has 3 and potassium has 4. Yet all three are soft, shiny metals that react with water, and all three form ions with a charge of 1+. Now look at their shell notations: 2-1, 2-8-1 and 2-8-8-1. Notice how they all end in the same way.</p>
+<div class="pr-slot" data-fig="0"></div>
+<p>The periodic table is organized around these patterns. <span class="kr">As you move down a group</span>, each element has one more energy level than the element above it, but the same number of valence (outermost) electrons. Elements in the same group therefore have similar chemical properties.</p>
+<p><span class="kb">As you move across a period</span>, every element has the same number of energy levels, equal to the period number, and the number of valence electrons increases by 1 from left to right.</p>
+<p>Putting the two patterns together, an element’s position on the table tells us its electron arrangement. Sulfur is in period 3, so it has 3 energy levels. It is in group 16, so it has 6 valence electrons. Its shell notation is 2-8-6.</p></div><!--/prose-->
+<ul>
+        <li><span class="kr">Down a group:</span>
+          <ul><li>Each element has one more energy level (shell) than the element above it.</li><li>Each element has the same number of valence electrons.</li><li>Elements in the same group therefore have similar chemical properties.</li></ul></li>
+        <li><span class="kb">Across a period:</span> every element has the <b>same number of energy levels</b> (equal to the period number), and the number of valence electrons <b>increases by 1</b> from left to right.</li>
+      </ul>
+    </div>
+  </section>
+
+  <p class="bridge">Compare groups and periods side by side, with Bohr models and Lewis dot diagrams.</p>
+
+  <section class="lab" id="gp">
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Group vs. Period Explorer</h3></div>
+    <div class="lab-b">
+      <p class="how">Pick a group to look down a column (groups are the vertical columns of the periodic table), or a period to look across a row. Compare the Bohr models with the Lewis dot diagrams.</p>
+      <div class="controls"><span class="ctl-label">Group</span><div class="seg" id="gp-g" role="group" aria-label="Choose a group"></div></div>
+      <div class="controls"><span class="ctl-label">Period</span><div class="seg" id="gp-p" role="group" aria-label="Choose a period"></div></div>
+      <div class="status" id="gp-msg"></div>
+      <div class="gp-strip" id="gp-strip"></div>
+    </div>
+  </section>
+
+  <section class="lab" id="vocab">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
+    <div id="vc-host"></div>
+  </section>
+
+  <div class="part lc" id="lc" data-short="Learning Check"><div class="pn"><small>Check</small><span>✓</span></div><h2>Learning Check</h2></div>
+  <section class="note lc"><div class="body" id="qs"></div></section>
+</main>
+<style>@media (max-width:900px){#builder .ptx{grid-template-columns:1fr!important}}</style>
+
+
+<script>window.SITE_MODE="gsites";</script>
+<script src="site.js?v=61fcf6cf63"></script>
+<script>(function(){
+
+const A=AS;
+A.$("#hero").innerHTML=A.bohrSVG({p:11,n:12,shells:[2,8,1],size:250})+`<div style="margin-left:10px;display:flex;flex-direction:column;gap:8px;align-items:flex-start">${A.iso({A:23,Z:11,sym:"Na",cls:"big"})}<span style="font-size:30px;font-weight:700;color:var(--ink)">2-8-1</span></div>`;
+A.$("#ec-art").innerHTML=A.bohrSVG({p:0,n:0,shells:[0,0,0],minShells:3,size:280,labels:true,label:"Energy levels n=1 to n=3"}).replace(/<g class="nucleus"[\s\S]*?<\/g><\/svg>/,`<g>${A.P.proton(140,140,13)}</g></svg>`)+`<figcaption>Energy levels are numbered from the nucleus outward: n = 1, 2, 3 …</figcaption>`;
+A.$("#f-art").innerHTML=A.bohrFor(9,{size:250,labels:true})+`<div class="mathbox mb-math">${A.iso({A:19,Z:9,sym:"F"})}<span>Element = Fluorine</span><span>Protons = 9</span><span>Electrons = 9</span><span>Neutrons = 10</span></div>`;
+A.$("#ar-art").innerHTML=A.bohrSVG({p:18,n:22,shells:[2,8,8],size:270,labels:true})+`<div class="mathbox mb-math">${A.iso({A:40,Z:18,sym:"Ar"})}<span>Element = Argon</span><span>Protons = 18</span><span>Electrons = 18</span><span>Neutrons = 22</span></div>`;
+A.$("#sn-art").innerHTML=A.bohrSVG({p:18,n:22,shells:[2,8,8],size:270});
+A.$("#ar-sym2").innerHTML=A.iso({A:40,Z:18,sym:"Ar"});
+
+/* fill the levels */
+let fe=9;
+function fill(){
+  const sh=A.simpleShells(fe), e=A.EL[fe], caps=[2,8,8,2];
+  const last=sh.length-1, full=sh[last]===caps[last];
+  A.$("#fl-svg").innerHTML=A.bohrSVG({p:fe,n:e.A-fe,shells:sh,size:310,labels:true,minShells:Math.min(4,sh.length+(full&&fe<20?1:0))});
+  A.$("#fl-sym").innerHTML=A.isoCard({A:e.A,Z:fe,sym:e.sym});
+  A.$("#fl-read").innerHTML=sh.map((k,i)=>`<div><b>n = ${i+1}</b><span>${k} / ${i===2?"8*":[2,8,18,32][i]}</span></div>`).join("")+`<div><b>Shell notation</b><span>${A.shellStr(sh)}</span></div>`;
+  A.$("#fl-msg").innerHTML= full ? `Energy level n=${last+1} is ${last===2?"holding 8 (its first 8)":"full"}.${fe<20?` The next electron goes into n=${last+2}.`:""}` : `The newest electron went into n=${last+1}, the lowest level that still has room.`;
+  A.$("#fl-range").value=fe; A.$("#fl-minus").disabled=fe<=1; A.$("#fl-plus").disabled=fe>=20;
+}
+A.$("#fl-plus").addEventListener("click",()=>{ if(fe<20){ fe++; fill(); } });
+A.$("#fl-minus").addEventListener("click",()=>{ if(fe>1){ fe--; fill(); } });
+A.$("#fl-range").addEventListener("input",e=>{ fe=+e.target.value; fill(); });
+fill();
+
+/* atom builder (+ symbol challenge) */
+(function(){
+  let p=0,n=0,sh=[0], fillMode="free", mode="free", target=null, g=null, tKind="mix";
+  const CAP=[2,8,18,32], MAXP=20, MAXN=26, SIZE=380;
+  const tools=A.$("#ab-tools");
+  tools.innerHTML=["proton","neutron","electron"].map(t=>`<div class="src" data-t="${t}">${A.particleSVG(t,40)}${t[0].toUpperCase()+t.slice(1)}</div>`).join("");
+  const svgBox=A.$("#ab-svg");
+  const total=()=>sh.reduce((a,b)=>a+b,0);
+  const trim=()=>{ while(sh.length>1&&sh[sh.length-1]===0) sh.pop(); };
+  function draw(msg){
+    trim();
+    const nShow=Math.min(4,Math.max(3,sh.length+1));
+    svgBox.innerHTML=A.bohrSVG({p,n,shells:sh,size:SIZE,minShells:nShow,shellIds:true,nucleusHit:true,labels:true,label:"Atom you are building"});
+    const e=total(), ch=p-e, el=p?A.EL[p]:null;
+    A.$("#ab-sym").innerHTML= el? A.iso({A:p+n,Z:p,sym:el.sym,charge:ch,cls:"big"})+`<span class="hy">${el.name}&#8209;${p+n}${ch?(ch>0?" cation":" anion"):""}</span>` : `<span class="muted">Add a proton to make an element.</span>`;
+    A.$("#ab-read").innerHTML=`<div><b>Protons</b><span>${p}</span></div><div><b>Neutrons</b><span>${n}</span></div><div><b>Electrons</b><span>${e}</span></div><div><b>Mass number</b><span>${p+n}</span></div><div><b>Charge</b><span>${ch===0?"0":(ch>0?"+":"−")+Math.abs(ch)}</span></div><div><b>Shell notation</b><span>${e?A.shellStr(sh):"—"}</span></div>`;
+    const st=A.$("#ab-state"), ground=A.shellStr(A.simpleShells(e));
+    if(msg){ st.className="status warn"; st.innerHTML=msg; }
+    else if(!e){ st.className="status"; st.textContent="No electrons yet."; }
+    else if(A.shellStr(sh)===ground){ st.className="status good"; st.textContent=`Ground state: electrons fill the lowest energy levels first (${ground}).`; }
+    else { st.className="status bad"; st.innerHTML=`Not the ground state. With ${e} electrons the ground state is <b>${ground}</b>. Your atom (${A.shellStr(sh)}) would be in an <b>excited state</b>.`; }
+    const iso=A.$("#ab-iso");
+    if(p && p<=20){ const s=A.isoStatus(p,p+n); iso.className="status "+(s.stable?"good":""); iso.textContent="Nucleus: "+s.text; iso.hidden=false; } else iso.hidden=true;
+    wireParticles();
+  }
+  function add(type, shellIdx){
+    if(type==="proton"){ if(p>=MAXP) return draw("This builder goes up to 20 protons (calcium)."); p++; }
+    else if(type==="neutron"){ if(n>=MAXN) return draw("That’s a lot of neutrons! This builder stops at 26."); n++; }
+    else {
+      if(total()>=24) return draw("That’s as many electrons as this builder holds.");
+      if(fillMode==="auto"||shellIdx===undefined||shellIdx===null){ sh=A.simpleShells(total()+1).concat(); }
+      else { while(sh.length<=shellIdx) sh.push(0); if(sh[shellIdx]>=CAP[shellIdx]) return draw(`Energy level n=${shellIdx+1} can hold only ${CAP[shellIdx]} electrons.`); sh[shellIdx]++; }
+    }
+    draw();
+  }
+  function geom(){ const svg=svgBox.querySelector("svg"); if(!svg) return null; const r=svg.getBoundingClientRect(); return {svg,r,sc:r.width/SIZE}; }
+  function findTarget(x,y){
+    const G=geom(); if(!G) return null; const {svg,r,sc}=G;
+    if(x<r.left||x>r.right||y<r.top||y>r.bottom) return null;
+    const dx=(x-r.left)/sc-SIZE/2, dy=(y-r.top)/sc-SIZE/2, d=Math.hypot(dx,dy);
+    const rings=A.$$(".shell-hit",svg).map(c=>+c.getAttribute("r"));
+    const nuc=svg.querySelector(".nuc-hit"); const nr=nuc?+nuc.getAttribute("r"):30;
+    if(d<=nr) return {kind:"nucleus",hotEl:svg};
+    let best=0,bd=1e9; rings.forEach((rr,i)=>{ const dd=Math.abs(rr-d); if(dd<bd){bd=dd;best=i;} });
+    if(d>rings[rings.length-1]+30) return {kind:"outside",hotEl:null};
+    return {kind:"shell",shell:best,hotEl:svg};
+  }
+  const dnd=A.dnd({sources:A.$$(".src",tools).map(el=>({el,type:el.dataset.t})), ghost:t=>A.particleSVG(t,36), findTarget:(x,y)=>{ const t=findTarget(x,y); return t&&t.kind!=="outside"?t:null; },
+    onDrop:(type,t)=>{ if(type!=="electron"){ add(type); } else add(type, t.kind==="shell"?t.shell:null); }, onArm:()=>{} });
+  svgBox.addEventListener("click",ev=>{ const t=dnd.armed; if(!t) return; if(ev.target.closest("g.e")||ev.target.closest("g.pt")) return; const tg=findTarget(ev.clientX,ev.clientY); if(!tg||tg.kind==="outside") return; if(t!=="electron") add(t); else add(t,tg.kind==="shell"?tg.shell:null); });
+  /* remove by dragging a particle off the atom (or click it); drag an electron to another level to move it */
+  function remove(type, shell){ if(type==="electron"){ if(sh[shell]>0) sh[shell]--; } else if(type==="proton"){ if(p>0) p--; } else if(n>0) n--; }
+  function wireParticles(){
+    const items=A.$$("g.e",svgBox).map(g=>({g,type:"electron",shell:+g.dataset.shell})).concat(A.$$(".nucleus g.pt",svgBox).map(g=>({g,type:g.dataset.type})));
+    items.forEach(({g,type,shell})=>{
+      g.style.cursor="grab"; g.style.touchAction="none";
+      g.addEventListener("pointerdown",ev=>{
+        if(dnd.armed) return; ev.preventDefault(); ev.stopPropagation();
+        const sx=ev.clientX, sy=ev.clientY; let moved=false, gh=null;
+        const mv=m=>{ if(!moved&&Math.hypot(m.clientX-sx,m.clientY-sy)>6){ moved=true; gh=A.h("div",{class:"dragging-ghost"},A.particleSVG(type,32)); document.body.appendChild(gh); g.style.opacity=".25"; } if(gh){ gh.style.left=m.clientX+"px"; gh.style.top=m.clientY+"px"; } };
+        const up=u=>{ document.removeEventListener("pointermove",mv); document.removeEventListener("pointerup",up); gh&&gh.remove(); g.style.opacity="";
+          if(!moved){ remove(type,shell); draw(); return; }
+          const t=findTarget(u.clientX,u.clientY);
+          if(!t||t.kind==="outside"){ remove(type,shell); draw(); return; }
+          if(type==="electron" && t.kind==="shell" && t.shell!==shell){ if(t.shell<CAP.length && (sh[t.shell]||0)>=CAP[t.shell]){ draw(`Energy level n=${t.shell+1} can hold only ${CAP[t.shell]} electrons.`); return; } sh[shell]--; while(sh.length<=t.shell) sh.push(0); sh[t.shell]++; draw(); return; }
+          draw("To remove a particle, drag it all the way off the atom.");
+        };
+        document.addEventListener("pointermove",mv); document.addEventListener("pointerup",up);
+      });
+    });
+  }
+  A.$$("#ab-fill button").forEach(b=>b.addEventListener("click",()=>{ fillMode=b.dataset.m; A.$$("#ab-fill button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); }));
+  A.$("#ab-clear").addEventListener("click",()=>{ p=0;n=0;sh=[0]; draw(); });
+  /* symbol challenge */
+  function setupGame(){
+    const host=A.$("#ab-game"); host.innerHTML="";
+    g=A.Game(host,{how:"Build the atom or ion shown by the symbol: the right number of protons and neutrons in the nucleus, and the right number of electrons in the ground state."});
+    g.root.classList.remove("lab-b"); g.root.style.marginBottom="4px";
+    g.seg("Symbols",[["iso","Isotopes"],["ion","Ions"],["mix","Mixed"]],tKind,v=>{ tKind=v; newTarget(); });
+    g.button("Check my atom",()=>checkGame()); g.button("New symbol",()=>newTarget(),"ghost");
+    const card=A.h("div",{class:"clue-card",id:"ab-target",style:"min-height:100px"}); g.stage.appendChild(card);
+    newTarget();
+  }
+  function newTarget(){
+    const Z=A.rand(1,20), st=Object.keys(A.STABLE[Z]).map(Number);
+    const wantIon= tKind==="ion" || (tKind==="mix" && Math.random()<.45);
+    const c= wantIon && A.ionCharge(Z) && Z!==1 ? A.ionCharge(Z) : 0;
+    if(tKind==="ion" && !c) return newTarget();
+    target={Z,A:A.pick(st),ch:c}; g.fresh();
+    A.$("#ab-target").innerHTML=`<span class="prompt">Build:</span>`+A.isoCard({A:target.A,Z,sym:A.EL[Z].sym,charge:c},false);
+    g.msg("Clear the atom and start building, or change the atom you already have.");
+  }
+  function checkGame(){
+    const e=total(), want=target.Z-target.ch, issues=[];
+    if(p!==target.Z) issues.push(`protons: you have ${p}, the atomic number says ${target.Z}`);
+    if(n!==target.A-target.Z) issues.push(`neutrons: mass number − atomic number = ${target.A} − ${target.Z} = ${target.A-target.Z} (you have ${n})`);
+    if(e!==want) issues.push(`electrons: ${target.ch?`${target.Z} ${target.ch>0?"−":"+"} ${Math.abs(target.ch)} = ${want}`:`a neutral atom has ${want}`} (you have ${e})`);
+    else if(A.shellStr(sh)!==A.shellStr(A.simpleShells(e))) issues.push(`electron arrangement: the ground state is ${A.shellStr(A.simpleShells(e))}`);
+    if(!issues.length){ g.win(); g.msg(`✔ Perfect! That’s ${A.iso({A:target.A,Z:target.Z,sym:A.EL[target.Z].sym,charge:target.ch,cls:"mid"})}: ${target.Z} p, ${target.A-target.Z} n, electrons ${A.shellStr(sh)}.`,"good"); setTimeout(()=>{ p=0;n=0;sh=[0]; draw(); newTarget(); },2600); }
+    else { g.lose(); g.msg("Not yet. Check the "+issues.join("; ")+".","bad"); }
+  }
+  A.$$("#ab-mode button").forEach(b=>b.addEventListener("click",()=>{ mode=b.dataset.m; A.$$("#ab-mode button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); const on=mode==="game"; A.$("#ab-game").hidden=!on; if(on&&!g) setupGame(); }));
+  draw();
+})();
+
+A.PTExplorer(A.$("#ptx-host"),{modes:["bohr","shell"],mode:"bohr",start:15});
+A.ShellSprint(A.$("#sprint-host"));
+
+A.VocabCheck(A.$("#vc-host"),[{"s": "Electrons occupy energy ___ around the nucleus.", "a": "levels"}, {"s": "Writing 2-8-1 for sodium is called ___ notation.", "a": "shell"}, {"s": "The electrons in the outermost energy level are ___ electrons.", "a": "valence"}]);
+A.QSet(A.$("#qs"),[
+ {type:"shell",stem:"Write the shell notation for an atom of aluminum.",ans:"2-8-3",explain:"Aluminum has 13 electrons: 2 in n=1, 8 in n=2, 3 in n=3."},
+ {type:"mc",stem:"What is the maximum number of electrons the second energy level (n = 2) can hold?",choices:["2","8","18","32"],ans:2,explain:"2n² = 2(2)² = 8."},
+ {type:"mc",stem:"Which shell notation represents a neutral atom of sulfur in the ground state?",choices:["2-8-6","2-8-8","2-6-8","2-8-4-2"],ans:1,explain:"Sulfur has 16 electrons: 2-8-6, filling the lowest levels first."},
+ {type:"mc",stem:"The Bohr model below represents a neutral atom of which element?",figure:A.bohrSVG({p:7,n:7,shells:[2,5],size:210,maxDraw:0}),choices:["boron","carbon","nitrogen","oxygen"],ans:3,explain:"2 + 5 = 7 electrons, so a neutral atom has 7 protons: nitrogen."},
+ {type:"shell",stem:"Write the shell notation for potassium (atomic number 19).",ans:"2-8-8-1",explain:"After 8 electrons in n=3, the 19th electron starts the 4th level: 2-8-8-1."},
+ {type:"mc",stem:"Compared to an electron in the first energy level, an electron in the third energy level has",choices:["less energy and is closer to the nucleus","less energy and is farther from the nucleus","more energy and is closer to the nucleus","more energy and is farther from the nucleus"],ans:4,explain:"Energy levels farther from the nucleus have more energy."},
+ {type:"num",stem:"How many electrons are in the outermost energy level of a chlorine atom (2-8-7)?",ans:7,tol:0,explain:"The last number in the shell notation is the outermost (valence) shell: 7."}
+],{id:"bo",title:"Regents-Style Questions"});
+
+/* lab questions: what each lab showed */
+A.QSet(A.$("#lq-fill"),[{"type": "mc", "stem": "In the lab, the first energy level held 2 electrons. Where did the 3rd electron go?", "choices": ["the first energy level", "the second energy level", "the third energy level", "the nucleus"], "ans": 2, "explain": "The first energy level holds a maximum of 2 electrons, so the next electron goes into the second energy level."}, {"type": "num", "stem": "How many electrons did the second energy level hold before electrons were added to the third level?", "ans": 8, "tol": 0, "explain": "The second energy level holds a maximum of 8 electrons."}],{id:"lq-fill",title:"Lab Questions"});
+A.QSet(A.$("#lq-builder"),[{"type": "mc", "stem": "In the Atom Builder, adding one proton to the nucleus changes", "choices": ["only the mass of the atom", "the element the atom is", "the charge of each electron", "nothing about the atom"], "ans": 2, "explain": "The number of protons is the atomic number, so adding a proton makes a different element."}],{id:"lq-builder",title:"Lab Questions"});
+
+/* group vs. period explorer (copy of the Lewis Dot Diagrams page lab) */
+const groups=[1,2,13,14,15,16,17,18];
+const zsOfGroup=g=>{ const out=[]; for(let z=1;z<=56;z++){ const e=A.EL[z]; if(e.group===g) out.push(z); } return out; };
+const zsOfPeriod=p=>{ const out=[]; for(let z=1;z<=56;z++){ const e=A.EL[z]; if(e.period===p&&A.isMain(z)) out.push(z); } return out; };
+function show(kind,val){
+  const zs= kind==="g"? zsOfGroup(val):zsOfPeriod(val);
+  const strip=A.$("#gp-strip");
+  const item=z=>{ const e=A.EL[z], sh=A.shells(z); return `<div class="gp-item">${A.bohrSVG({p:z,n:e.A-z,shells:sh,size:kind==="g"?Math.min(230,104+sh.length*22):170,valence:true,valenceGold:true})}<div class="gp-info" style="display:flex;flex-direction:column;align-items:center;gap:4px"><b>${e.name}</b>${A.lewisSVG(e.sym,A.valence(z),62)}<span class="muted">${A.shellStr(sh)}</span><span class="muted">${sh.length} shell${sh.length>1?"s":""} · ${A.valence(z)} valence</span></div></div>`; };
+  if(kind==="g"){ strip.className="gp-strip gp-down"; strip.innerHTML=`<div class="gp-arrow" aria-hidden="true"><span>Down group ${val}</span></div><div class="gp-stack">${zs.map(item).join("")}</div>`; }
+  else { strip.className="gp-strip gp-across"; strip.innerHTML=zs.map(item).join(""); }
+  const m=A.$("#gp-msg");
+  m.innerHTML = kind==="g" ? `Group ${val}: going down, each element adds <b>one energy level</b>, but every element keeps <b>${A.valence(zs[1]||zs[0])} valence electron${A.valence(zs[1]||zs[0])>1?"s":""}</b> (gold). Same dots → similar chemical properties.` : `Period ${val}: every element has <b>${val} energy level${val>1?"s":""}</b>. The valence electrons increase by one from left to right.`;
+  A.$$("#gp-g button,#gp-p button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.k===kind&&+b.dataset.v===val)));
+}
+A.$("#gp-g").innerHTML=groups.map(g=>`<button type="button" data-k="g" data-v="${g}">${g}</button>`).join("");
+A.$("#gp-p").innerHTML=[1,2,3,4,5].map(p=>`<button type="button" data-k="p" data-v="${p}">${p}</button>`).join("");
+A.$$("#gp-g button,#gp-p button").forEach(b=>b.addEventListener("click",()=>show(b.dataset.k,+b.dataset.v)));
+show("g",1);
+
+})();</script>
+<script>AS.U3.addSources("bohr");AS.completion(document.querySelector(".wrap"),"bohr");AS.chrome("bohr");</script>
+</body>
+</html>

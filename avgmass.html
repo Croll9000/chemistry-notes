@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Average Atomic Mass</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="site.css?v=61fcf6cf63">
+<link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
+</head>
+<body>
+<style>
+.atoms100{display:grid;grid-template-columns:repeat(10,22px);gap:4px}
+.atoms100 span{width:22px;height:22px;border-radius:50%;border:1.5px solid #000}
+.walk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start}
+@media (max-width:860px){.walk{grid-template-columns:1fr}}
+.stepbox{background:#fff;border:2px solid var(--teal);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-height:220px}
+.stepbox .sn{font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--teal-deep)}
+.stepbox .big{font-family:var(--f-math);font-style:italic;font-size:24px;color:var(--ink);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.stepbox .work{border-top:1px dashed var(--line);padding-top:8px;font-family:var(--f-math);font-style:italic;color:var(--body);font-size:16px;display:flex;flex-direction:column;gap:3px}
+.dots{display:flex;gap:6px}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--row2)}
+.dots i.on{background:var(--teal-deep)}
+.fill{font-family:var(--f-math);font-style:italic;font-size:21px;color:var(--ink);display:flex;align-items:center;gap:6px;flex-wrap:wrap;row-gap:12px}
+.fill input{width:92px;font-family:var(--f-body);font-style:normal;font-size:17px;text-align:center;border:2px dashed var(--teal);border-radius:7px;padding:5px 4px;background:#fff;color:var(--ink)}
+.fill input.ok{border:2px solid var(--good);background:var(--good-bg)}
+.fill input.no{border:2px solid var(--bad);background:var(--bad-bg)}
+.fill .lab2{font-family:var(--f-body);font-style:normal;font-size:13px;font-weight:800;color:var(--body);text-transform:uppercase;letter-spacing:.05em;min-width:100%}
+.grade td{font-variant-numeric:tabular-nums}
+</style>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-t"><span class="eyebrow">Atomic Structure · 7</span><h1>Average Atomic Mass</h1><p>Why the masses on the periodic table aren’t whole numbers, how to calculate them from isotope data, and how scientists measure isotopes.</p><div class="pe-chips"><span>HS-PS1-1</span><span>HS-PS1-8</span><span>Math: weighted average</span></div></div>
+    <div class="hero-art" id="hero"></div>
+  </section>
+
+  <div class="part" id="p1" data-short="What it means"><div class="pn"><small>Part</small><span>1</span></div><h2>A Weighted Average</h2></div>
+
+  <section class="note">
+    <div class="tile"><h2>Atomic Mass</h2></div>
+    <div class="body">
+      <div class="prose"><p>The <span class="kr">atomic masses</span> on the periodic table are <span class="kr">weighted averages of the masses of all the naturally occurring isotopes</span> of an element. A weighted average counts each isotope according to how common it is, so the average usually lands closest to the mass of the most common isotope.</p>
+<p>For instance, copper is made up of two isotopes. About 69% of copper atoms are copper-63, and about 31% are copper-65. The periodic table lists a single mass for copper, 63.55 u, which is not the mass of either isotope. Since copper-63 is more than twice as common as copper-65, the average lands much closer to 63 than to 65. In the same way, carbon-12 makes up almost 99% of carbon atoms, so carbon’s average atomic mass, 12.011 u, is very close to 12.</p></div><!--/prose-->
+<ul>
+        <li>The atomic masses on the periodic table are <span class="kr">weighted averages of the masses of all the naturally occurring isotopes</span> of an element.
+          <ul><li>Each isotope counts according to how common it is.</li>
+          <li>The average usually lands closest to the mass of the most common isotope.</li></ul></li>
+        <li>Ex: copper is about 69% copper-63 and 31% copper-65, so its atomic mass (63.55 u) is much closer to 63 than to 65.</li>
+      </ul>
+<p>The <span class="kr">atomic masses</span> written on the periodic table are <span class="kr">weighted averages of the masses of all the naturally occurring isotopes</span> of an element.</p>
+      <div class="three" id="c-iso"></div>
+      <div class="center"><div class="callout">Carbon has 3 main isotopes: <span class="hy">C&#8209;12</span>, <span class="hy">C&#8209;13</span> and <span class="hy">C&#8209;14</span>, which are found in differing amounts on Earth. The weighted average of the masses of these isotopes is 12.011 u.</div></div>
+      <p class="added muted" style="padding:4px 6px">A <b>weighted</b> average counts each isotope according to how common it is. <span class="hy">Carbon&#8209;12</span> makes up almost 99% of carbon atoms, so carbon’s average atomic mass (12.011 u) is very close to 12.</p>
+    </div>
+  </section>
+
+  <section class="note added">
+    <div class="tile"><h2>A Weighted Average You Already Know: Your Grade</h2></div>
+    <div class="body">
+      <div class="prose"><p>You already deal with weighted averages every marking period. Say, for instance, that tests count for 50% of your grade, labs for 30% and homework for 20%. A high homework average does not help your grade nearly as much as a high test average, since homework carries less weight. Each category counts according to its weight, in the same way that each isotope counts according to its percent abundance. We multiply each average by its weight and add the results:</p></div><!--/prose-->
+<ul>
+        <li>In a weighted average, each value counts according to its weight.
+          <ul><li>Grades: each category counts according to its percent of the grade.</li>
+          <li>Atomic mass: each isotope counts according to its percent abundance.</li></ul></li>
+      </ul>
+<p>Your marking period grade is a weighted average. Each category counts for a different percent of the grade, just like each isotope counts according to its percent abundance.</p>
+      <div class="two">
+        <div class="tbl-wrap"><table class="nt grade"><tr><th>Category</th><th>Your average</th><th>Counts for</th><th>Average × weight</th></tr>
+          <tr><td>Tests</td><td>80</td><td>50% (0.50)</td><td>80 × 0.50 = 40</td></tr>
+          <tr><td>Labs</td><td>90</td><td>30% (0.30)</td><td>90 × 0.30 = 27</td></tr>
+          <tr><td>Homework</td><td>100</td><td>20% (0.20)</td><td>100 × 0.20 = 20</td></tr>
+          <tr><td colspan="3" style="text-align:right"><b>Marking period grade</b></td><td><b>40 + 27 + 20 = 87</b></td></tr></table></div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <figure id="grade-fig"></figure>
+          <div class="callout">A plain average of 80, 90 and 100 would be 90. Your real grade is <b>87</b>, closer to your test average, because tests count the most. In the same way, an element’s average atomic mass is usually closest to the mass of its <b>most abundant</b> isotope.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="note added">
+    <div class="tile"><h2>Picture 100 Boron Atoms</h2></div>
+    <div class="body">
+      <div class="two">
+        <div class="col"><div class="atoms100" id="b100" role="img" aria-label="100 boron atoms: 20 are boron-10 and 80 are boron-11"></div><div class="legend" style="margin-top:6px"><span><i style="display:inline-block;width:16px;height:16px;border-radius:50%;background:#f2b705;border:1.5px solid #000"></i> <span class="hy">B&#8209;10</span> (20)</span><span><i style="display:inline-block;width:16px;height:16px;border-radius:50%;background:#0070C0;border:1.5px solid #000"></i> <span class="hy">B&#8209;11</span> (80)</span></div></div>
+        <div style="display:flex;flex-direction:column;gap:10px;align-self:center">
+          <p>Out of every 100 boron atoms, about 20 are <span class="hy">boron&#8209;10</span> and 80 are <span class="hy">boron&#8209;11</span>. The average mass of one atom is:</p>
+          <div class="fbox" style="font-size:20px"><span>average</span><span>=</span><span class="frac"><span>(20 × 10.013) + (80 × 11.009)</span><span>100</span></span><span>≈ 10.81 u</span></div>
+          <p class="muted">This is the percent method used below. (Real abundances: 19.9% and 80.1%, rounded here to 20 and 80.)</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="part" id="p2" data-short="Calculate it"><div class="pn"><small>Part</small><span>2</span></div><h2>Calculating Average Atomic Mass</h2></div>
+
+  <section class="note">
+    <div class="tile"><h2>The Percent Method</h2></div>
+    <div class="body">
+      <div class="prose"><p>To calculate an average atomic mass, we need two numbers for each isotope: its mass and its <span class="def">percentage abundance</span>.</p>
+<p class="pr-def"><span class="def">Percentage Abundance</span> – relative frequency of a specific isotope of a given element.</p>
+<p><span class="kr">Each isotope’s mass is multiplied by its percentage abundance.</span> The products are then added together, and the total is divided by 100.</p>
+<p>For instance, boron has two naturally occurring isotopes. About 20% of boron atoms are boron-10, and about 80% are boron-11. If you picked 100 boron atoms at random, you would expect about 20 of them to have a mass of 10 u and about 80 of them to have a mass of 11 u. Their total mass would be:</p>
+<p class="pr-eq">(20 × 10 u) + (80 × 11 u) = 1080 u</p>
+<p>Dividing by the 100 atoms gives an average of 10.8 u, which is the mass listed on the periodic table. This should make sense, since a percentage tells us how many atoms out of every 100 are of each isotope. For an element with more than two isotopes, we simply add one more product for each isotope.</p>
+<p>A quick check catches most errors. The average must always fall between the masses of the lightest and heaviest isotopes, and it is usually closest to the mass of the most common isotope. Boron’s 10.8 u is between 10 and 11 and much closer to 11.</p></div><!--/prose-->
+<p>The average atomic mass of an element is found by adding the product of the mass of each isotope and its percentage abundance and then dividing the sum by 100.</p>
+      <ul><li><span class="def">Percentage Abundance</span> – relative frequency of a specific isotope of a given element.</li></ul>
+      <div class="center"><div class="fbox"><span>Average Atomic Mass</span><span>=</span><span class="frac"><span>(m<sub>1</sub>)(a<sub>1</sub>) + (m<sub>2</sub>)(a<sub>2</sub>)</span><span>100</span></span></div></div>
+      <ul class="math" style="font-size:15.5px"><li>m<sub>1</sub> − mass of isotope 1 (u) &nbsp;·&nbsp; a<sub>1</sub> − percentage abundance of isotope 1 (%)</li><li>m<sub>2</sub> − mass of isotope 2 (u) &nbsp;·&nbsp; a<sub>2</sub> − percentage abundance of isotope 2 (%)</li></ul>
+      <div class="two"><div class="tbl-wrap"><table class="nt"><tr><th>Isotope</th><th>Mass (u)</th><th>Percent Abundance (%)</th></tr><tr><td><span class="hy">Boron&#8209;10</span></td><td>10.013</td><td>19.9</td></tr><tr><td><span class="hy">Boron&#8209;11</span></td><td>11.009</td><td>80.1</td></tr></table><p class="muted" style="margin-top:4px">Isotope data: NIST, rounded.</p></div>
+      <div class="mathbox mb-math" style="align-self:center"><span class="row">Average Atomic Mass = <span class="frac"><span>(10.013 u)(19.9) + (11.009 u)(80.1)</span><span>100</span></span></span><span class="row">Average Atomic Mass = <span class="frac"><span>199.26 + 881.82</span><span>100</span></span></span><span><b>Average Atomic Mass = 10.81 u</b></span></div></div>
+    </div>
+  </section>
+
+  <section class="note">
+    <div class="tile"><h2>The Decimal Method</h2></div>
+    <div class="body">
+      <div class="prose"><p>The division by 100 in the percent method can be done first instead of last. A percent is a number out of 100, so <span class="kr">to convert from percent abundances to decimals, we divide the percentage by 100</span>. Thus, 80% becomes 0.80 and 20% becomes 0.20.</p>
+<p>Each isotope’s mass is then multiplied by its abundance as a decimal, and the products are added, with no final division needed. For boron:</p>
+<p class="pr-eq">(10 u)(0.20) + (11 u)(0.80) = 10.8 u</p>
+<p>This is the same answer as before. The two methods are mathematically identical, but the decimal method is faster when the abundances are already given as decimals. Note that the decimal abundances of all the isotopes of an element always add up to 1.</p></div><!--/prose-->
+<p>The average atomic mass can also be found by adding the product of the mass of each isotope and its percent abundance expressed in the form of a decimal. If abundances are expressed as decimals there is no need to divide by 100.</p>
+      <ul><li>To convert from <span class="kr">percent abundances to decimals, divide the percentage by 100</span>.</li></ul>
+      <div class="center"><div class="fbox"><span>Average Atomic Mass</span><span>=</span><span>(m<sub>1</sub>)(a<sub>1</sub>) + (m<sub>2</sub>)(a<sub>2</sub>)</span></div></div>
+      <ul class="math" style="font-size:15.5px"><li>a<sub>1</sub>, a<sub>2</sub> − abundance of each isotope as a decimal value</li></ul>
+      <div class="two"><div class="tbl-wrap"><table class="nt"><tr><th>Isotope</th><th>Mass (u)</th><th>Percent Abundance (%)</th><th>Abundance (decimal)</th></tr><tr><td><span class="hy">Potassium&#8209;39</span></td><td>38.964</td><td>93.26</td><td>0.9326</td></tr><tr><td><span class="hy">Potassium&#8209;41</span></td><td>40.962</td><td>6.74</td><td>0.0674</td></tr></table><p class="muted" style="margin-top:4px">Isotope data: NIST, rounded. The trace of <span class="hy">K&#8209;40</span> (0.01%) is counted with <span class="hy">K&#8209;41</span>.</p></div>
+      <div class="mathbox mb-math" style="align-self:center"><span>Average Atomic Mass = (38.964 u)(0.9326) + (40.962 u)(0.0674)</span><span>Average Atomic Mass = 36.338 + 2.761</span><span><b>Average Atomic Mass = 39.10 u</b></span></div></div>
+      <div class="center"><div class="callout">Note that to convert from % to decimal, divide the abundance by 100 or move the decimal point two places left.</div></div>
+    </div>
+  </section>
+
+  <p class="bridge">Work through a calculation one step at a time, or switch to <b>Fill in the formula</b> to complete it with the boxes. The <b>Calculator</b> is in the top bar.</p>
+
+  <section class="lab" id="calc">
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Step-by-Step Calculator</h3></div>
+    <div class="lab-b">
+      <div class="controls"><span class="ctl-label">Mode</span><div class="seg" id="cl-mode" role="group" aria-label="Mode"><button type="button" aria-pressed="true" data-v="show">Show me the steps</button><button type="button" aria-pressed="false" data-v="fill">Fill in the formula</button></div>
+        <span class="ctl-label">Method</span><div class="seg" id="cl-meth" role="group" aria-label="Method"><button type="button" aria-pressed="true" data-v="dec">Decimal</button><button type="button" aria-pressed="false" data-v="pct">Percent</button></div>
+        <span class="ctl-label">Element</span><select class="sel" id="cl-el"></select></div>
+      <div class="walk">
+        <div style="display:flex;flex-direction:column;gap:8px"><div class="tbl-wrap" id="cl-tbl"></div><div class="muted" id="cl-src"></div></div>
+        <div id="cl-right"></div>
+      </div>
+    </div>
+  </section>
+
+  <p class="bridge">Calculate average atomic masses from real isotope data. Round to the hundredths place, then compare the answer with the periodic table.</p>
+
+  <section class="lab" id="practice">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Calculation Practice</h3></div>
+    <div id="pr-host"></div>
+  </section>
+
+  <p class="bridge">Enrichment: continue on <a href="avgmass-ms.html">Mass Spectrometry</a>.</p>
+
+  <section class="lab" id="vocab">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
+    <div id="vc-host"></div>
+  </section>
+
+  <div class="part lc" id="lc" data-short="Learning Check"><div class="pn"><small>Check</small><span>✓</span></div><h2>Learning Check</h2></div>
+  <section class="note lc"><div class="body" id="qs"></div></section>
+</main>
+
+
+
+<script>window.SITE_MODE="gsites";</script>
+<script src="site.js?v=61fcf6cf63"></script>
+<script>(function(){
+
+const A=AS;
+const DATA={
+  B:[[10,10.013,19.9],[11,11.009,80.1]],
+  K:[[39,38.964,93.26],[41,40.962,6.74]],
+  Li:[[6,6.015,7.59],[7,7.016,92.41]],
+  Cl:[[35,34.969,75.76],[37,36.966,24.24]],
+  Cu:[[63,62.930,69.15],[65,64.928,30.85]],
+  Ga:[[69,68.926,60.11],[71,70.925,39.89]],
+  Br:[[79,78.918,50.69],[81,80.916,49.31]],
+  Rb:[[85,84.912,72.17],[87,86.909,27.83]],
+  Ag:[[107,106.905,51.84],[109,108.905,48.16]],
+  Mg:[[24,23.985,78.99],[25,24.986,10.00],[26,25.983,11.01]],
+  Si:[[28,27.977,92.22],[29,28.976,4.69],[30,29.974,3.09]]
+};
+const nameOf=k=>A.bySym[k.toLowerCase()].name;
+const avg=rows=>rows.reduce((a,[,m,p])=>a+m*p,0)/100;
+const isoTable=(k,rows,o={})=>`<table class="nt"><tr><th>Isotope</th><th>Mass (u)</th><th>Percent Abundance (%)</th>${o.dec?"<th>Decimal</th>":""}</tr>${rows.map(([a,m,p],i)=>`<tr><td>${A.hy(nameOf(k),a)}</td><td data-c="m${i}">${m.toFixed(3)}</td><td data-c="p${i}">${p.toFixed(2)}</td>${o.dec?`<td data-c="d${i}">${o.showDec?(p/100).toFixed(4):"?"}</td>`:""}</tr>`).join("")}</table>`;
+A.$("#hero").innerHTML=`<div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:center">${[[12,"12.000","98.9%"],[13,"13.003","1.1%"]].map(([m,ms,ab])=>`<div class="col">${A.iso({A:m,Z:6,sym:"C",cls:"big"})}<div class="math">${ms} u · ${ab}</div></div>`).join("")}<span style="font-size:30px;color:var(--ink)">→</span><div style="border:4px solid var(--ink);padding:4px 16px;text-align:center;line-height:1.05;color:var(--ink);background:#fff"><div style="font-size:22px;font-weight:600">6</div><div style="font-size:54px;font-weight:800">C</div><div style="font-size:22px;font-weight:600">12.01</div></div></div>`;
+A.$("#c-iso").innerHTML=[[12,"12.000","98.9%",false],[13,"13.003","1.1%",false],[14,"14.003","trace",true]].map(([m,ms,ab,fx])=>`<div class="col">${A.bohrSVG({p:6,n:m-6,shells:[2,4],size:150})}${A.iso({A:m,Z:6,sym:"C",cls:"mid"})}<span class="math">mass = ${fx?`<span class="fixed" data-orig="13.003" data-why="Carbon-14’s mass is about 14.003 u; 13.003 u is carbon-13.">${ms}</span>`:ms} u</span><span class="math">abundance = ${ab}</span></div>`).join("");
+A.$("#grade-fig").innerHTML=`<svg width="420" height="150" viewBox="0 0 420 150" role="img" aria-label="Grade categories sized by their weight">
+<rect x="10" y="20" width="200" height="54" fill="#0070C0" stroke="#000"/><rect x="210" y="20" width="120" height="54" fill="#00B050" stroke="#000"/><rect x="330" y="20" width="80" height="54" fill="#f2b705" stroke="#000"/>
+<text x="110" y="45" text-anchor="middle" font-family="Inter,Arial" font-size="15" font-weight="800" fill="#fff">Tests 50%</text><text x="110" y="64" text-anchor="middle" font-family="Inter,Arial" font-size="13" fill="#fff">avg 80</text>
+<text x="270" y="45" text-anchor="middle" font-family="Inter,Arial" font-size="15" font-weight="800" fill="#fff">Labs 30%</text><text x="270" y="64" text-anchor="middle" font-family="Inter,Arial" font-size="13" fill="#fff">avg 90</text>
+<text x="370" y="45" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="800" fill="#1b2328">HW 20%</text><text x="370" y="64" text-anchor="middle" font-family="Inter,Arial" font-size="13" fill="#1b2328">avg 100</text>
+<path d="M10 104H410" stroke="#1b2328" stroke-width="1.5"/>${[80,85,90,95,100].map(v=>`<line x1="${10+(v-80)*20}" y1="100" x2="${10+(v-80)*20}" y2="108" stroke="#1b2328"/><text x="${10+(v-80)*20}" y="124" text-anchor="middle" font-family="Inter,Arial" font-size="12" fill="#1b2328">${v}</text>`).join("")}
+<path d="M150 88v14" stroke="#c40000" stroke-width="3"/><text x="150" y="142" text-anchor="middle" font-family="Inter,Arial" font-size="12.5" font-weight="800" fill="#c40000">weighted 87</text>
+<path d="M210 88v14" stroke="#8a979c" stroke-width="3" stroke-dasharray="3 2"/><text x="230" y="90" font-family="Inter,Arial" font-size="12" fill="#4a5257">plain average 90</text></svg>`;
+A.$("#b100").innerHTML=A.shuffle([...Array(100)].map((_,i)=>i<20)).map(b=>`<span style="background:${b?"#f2b705":"#0070C0"}"></span>`).join("");
+(function(){
+  const sel=A.$("#cl-el"); Object.keys(DATA).forEach(k=>sel.appendChild(A.h("option",{value:k},nameOf(k))));
+  let k="B", mode="show", meth="dec", step=0;
+  const R=A.$("#cl-right");
+  function rows(){ return DATA[k]; }
+  function hl(cells){ A.$$("#cl-tbl td").forEach(td=>td.classList.toggle("hl",cells.includes(td.dataset.c))); }
+  function drawTable(){ A.$("#cl-tbl").innerHTML=isoTable(k,rows(),{dec:meth==="dec",showDec:mode==="show"&&step>=rows().length}); A.$("#cl-src").textContent="Isotope data: NIST, rounded."; }
+  function stepsFor(){
+    const r=rows(), out=[], n=r.length, e=nameOf(k).toLowerCase();
+    if(meth==="dec"){
+      r.forEach(([a,m,p],i)=>out.push({cells:[`p${i}`],t:`Convert the percent abundance of ${A.hy(nameOf(k),a)} to a decimal: divide by 100.`,big:`${p.toFixed(2)} ÷ 100 = <b>${(p/100).toFixed(4)}</b>`}));
+      r.forEach(([a,m,p],i)=>out.push({cells:[`m${i}`,`d${i}`],t:`Multiply the mass of ${A.hy(nameOf(k),a)} by its decimal abundance.`,big:`(${m.toFixed(3)} u)(${(p/100).toFixed(4)}) = <b>${(m*p/100).toFixed(3)} u</b>`}));
+      const prods=r.map(([,m,p])=>m*p/100), sum=prods.reduce((x,y)=>x+y,0);
+      out.push({cells:[],t:`Add the products. That sum is the average atomic mass.`,big:`${prods.map(x=>x.toFixed(3)).join(" + ")} = <b>${sum.toFixed(2)} u</b>`,final:sum});
+    } else {
+      r.forEach(([a,m,p],i)=>out.push({cells:[`m${i}`,`p${i}`],t:`Multiply the mass of ${A.hy(nameOf(k),a)} by its percent abundance.`,big:`(${m.toFixed(3)} u)(${p.toFixed(2)}) = <b>${(m*p).toFixed(2)}</b>`}));
+      const prods=r.map(([,m,p])=>m*p), sum=prods.reduce((x,y)=>x+y,0);
+      out.push({cells:[],t:`Add the products.`,big:`${prods.map(x=>x.toFixed(2)).join(" + ")} = <b>${sum.toFixed(2)}</b>`});
+      out.push({cells:[],t:`Divide the sum by 100 (because the abundances were percents).`,big:`Average = ${A.frac(sum.toFixed(2),"100")} = <b>${(sum/100).toFixed(2)} u</b>`,final:sum/100});
+    }
+    return out;
+  }
+  function show(){
+    const S=stepsFor(); step=Math.max(0,Math.min(step,S.length-1)); const s=S[step];
+    drawTable(); hl(s.cells);
+    const formula= meth==="dec"? `Average = ${rows().map((_,i)=>`(m<sub>${i+1}</sub>)(a<sub>${i+1}</sub>)`).join(" + ")}` : `Average = ${A.frac(rows().map((_,i)=>`(m<sub>${i+1}</sub>)(a<sub>${i+1}</sub>)`).join(" + "),"100")}`;
+    const done=S.slice(0,step).map(x=>`<span>${x.big.replace(/<\/?b>/g,"")}</span>`).join("");
+    const e=A.bySym[k.toLowerCase()];
+    R.innerHTML=`<div class="stepbox"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="sn">Step ${step+1} of ${S.length}</span><span class="dots">${S.map((_,i)=>`<i class="${i<=step?"on":""}"></i>`).join("")}</span></div><div class="math" style="font-size:16px;color:var(--body)">${formula}</div><div style="color:var(--ink)">${s.t}</div><div class="big">${s.big}</div>${s.final!==undefined?`<div class="status good">The periodic table lists ${e.name.toLowerCase()} as <b>${e.massStr} u</b>. The answer is closest to the mass of the most abundant isotope, ${A.hy(e.name.toLowerCase(),rows().slice().sort((a,b)=>b[2]-a[2])[0][0])}.</div>`:""}${done?`<div class="work"><b style="font-style:normal;font-family:var(--f-body);font-size:12px;color:var(--body);text-transform:uppercase;letter-spacing:.06em">Work so far</b>${done}</div>`:""}<div class="controls"><button class="btn ghost" type="button" id="cl-back"${step===0?" disabled":""}>Back</button><button class="btn" type="button" id="cl-next"${step===S.length-1?" disabled":""}>Step</button><button class="btn ghost sm" type="button" id="cl-restart">Start over</button></div></div>`;
+    A.$("#cl-back").onclick=()=>{ step--; show(); }; A.$("#cl-next").onclick=()=>{ step++; show(); }; A.$("#cl-restart").onclick=()=>{ step=0; show(); };
+  }
+  function fill(){
+    drawTable(); hl([]);
+    const r=rows(), n=r.length, dec=meth==="dec";
+    const box=(id,ph="")=>`<input type="text" inputmode="decimal" data-b="${id}" aria-label="${ph}" placeholder="${ph}">`;
+    let sub= dec? r.map((_,i)=>`(${box("m"+i,"mass")})(${box("a"+i,"decimal")})`).join(" + ")
+                : `<span class="frac"><span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding-bottom:6px">${r.map((_,i)=>`(${box("m"+i,"mass")})(${box("a"+i,"percent")})`).join(" + ")}</span><span style="padding-top:6px">${box("den","")}</span></span>`;
+    let prods=r.map((_,i)=>box("p"+i,"product")).join(" + ");
+    R.innerHTML=`<div class="stepbox"><span class="sn">Fill in the formula</span><div class="muted">Take each number from the table${dec?" (change percents to decimals)":""}, in any order. Then fill in the products and the answer. Use the Calculator in the top bar.</div>
+      <div class="fill"><span class="lab2">1. Substitute</span>Average = ${sub}</div>
+      <div class="fill"><span class="lab2">2. Multiply</span>Average = ${dec?prods:A.frac(prods,"100")}</div>
+      <div class="fill"><span class="lab2">3. Answer</span>Average = ${box("ans","answer")} u</div>
+      <div class="controls"><button class="btn" type="button" id="fl-check">Check my work</button><button class="btn ghost" type="button" id="fl-new">New element</button></div><div class="status" id="fl-msg">Fill in every box, then check.</div></div>`;
+    A.$("#fl-check").onclick=checkFill; A.$("#fl-new").onclick=()=>{ const ks=Object.keys(DATA).filter(x=>x!==k); k=A.pick(ks); sel.value=k; render(); };
+  }
+  function perms(a){ if(a.length<=1) return [a]; const out=[]; a.forEach((x,i)=>perms(a.slice(0,i).concat(a.slice(i+1))).forEach(p=>out.push([x,...p]))); return out; }
+  function checkFill(){
+    const r=rows(), n=r.length, dec=meth==="dec", msgs=[]; let allOk=true;
+    const get=id=>A.$(`#cl-right [data-b="${id}"]`);
+    const val=id=>{ const el=get(id); return el?parseFloat(el.value.replace(/,/g,"")):NaN; };
+    const mark=(id,ok)=>{ const el=get(id); if(!el) return; el.classList.toggle("ok",ok); el.classList.toggle("no",!ok); if(!ok) allOk=false; };
+    /* rounding allowed: masses to about ±0.05 u, abundances to about ±0.06% (±0.0006 as a decimal) */
+    const mOk=(v,m)=>Math.abs(v-m)<=0.051, aOk=(v,p)=> dec? Math.abs(v-p/100)<=0.00061 : Math.abs(v-p)<=0.061;
+    const idx=[...Array(n).keys()];
+    /* step 1: students may list the isotopes in any order. Find the order that matches best. */
+    let best=null, bestScore=-1;
+    perms(idx).forEach(pm=>{ let sc=0; pm.forEach((ri,i)=>{ if(mOk(val("m"+i),r[ri][1])) sc++; if(aOk(val("a"+i),r[ri][2])) sc++; }); if(sc>bestScore){ bestScore=sc; best=pm; } });
+    best.forEach((ri,i)=>{ const [a,m,p]=r[ri];
+      const okM=mOk(val("m"+i),m); mark("m"+i,okM); if(!okM) msgs.push(`Use the mass of each isotope from the table, next to its own abundance.`);
+      const okA=aOk(val("a"+i),p); mark("a"+i,okA);
+      if(!okA) msgs.push(dec&&Math.abs(val("a"+i)-p)<0.07?`Change ${p.toFixed(2)}% to a decimal: divide by 100.`:`Check the abundance of ${A.hy(nameOf(k),a)}.`);
+    });
+    /* step 2: each product can be in any order; accept it if it matches a true product or the student's own multiplication (rounding allowed) */
+    const trueP=r.map(([,m,p])=>dec?m*p/100:m*p);
+    const ownP=idx.map(i=>val("m"+i)*val("a"+i));
+    const close=(v,t)=>Math.abs(v-t)<=Math.max(dec?0.006:0.6, Math.abs(t)*0.002);
+    const used=new Set();
+    idx.forEach(i=>{ const v=val("p"+i); let hit=-1;
+      idx.forEach(j=>{ if(hit<0 && !used.has(j) && (close(v,trueP[j])||close(v,ownP[j]))) hit=j; });
+      if(hit>=0) used.add(hit); mark("p"+i,hit>=0); if(hit<0) msgs.push(`Multiply each mass by its ${dec?"decimal ":"percent "}abundance.`); });
+    if(!dec){ const okD=val("den")===100; mark("den",okD); if(!okD) msgs.push("With percents, divide by 100."); }
+    const ans=avg(r), sumOwn=idx.reduce((t,i)=>t+val("p"+i),0)/(dec?1:100);
+    const okAns=Math.abs(val("ans")-ans)<=0.03 || Math.abs(val("ans")-sumOwn)<=0.011;
+    mark("ans",okAns); if(!okAns) msgs.push(dec?"Add the products to get the answer (round to the hundredths).":"Add the products, then divide by 100 (round to the hundredths).");
+    const m=A.$("#fl-msg");
+    if(allOk){ const e=A.bySym[k.toLowerCase()]; m.className="status good"; m.innerHTML=`✔ All correct: ${ans.toFixed(2)} u. The periodic table lists ${e.massStr} u. (You can list the isotopes in any order, and small rounding differences are fine.)`; }
+    else { m.className="status bad"; m.innerHTML=[...new Set(msgs)].slice(0,3).join(" "); }
+  }
+  function render(){ step=0; if(mode==="show") show(); else fill(); }
+  sel.addEventListener("change",()=>{ k=sel.value; render(); });
+  A.$$("#cl-mode button").forEach(b=>b.addEventListener("click",()=>{ mode=b.dataset.v; A.$$("#cl-mode button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); render(); }));
+  A.$$("#cl-meth button").forEach(b=>b.addEventListener("click",()=>{ meth=b.dataset.v; A.$$("#cl-meth button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); render(); }));
+  render();
+})();
+(function(){
+  let cur;
+  const g=A.Game(A.$("#pr-host"),{how:"Calculate the average atomic mass from the isotope data. Round to the hundredths place."});
+  g.button("Check",()=>check()); g.button("Show steps",()=>steps(),"ghost"); g.button("New problem",()=>next(),"ghost");
+  g.stage.innerHTML=`<div class="tbl-wrap" id="pr-tbl"></div><div class="controls"><label style="display:flex;gap:8px;align-items:center;font-weight:700;color:var(--ink)">Average atomic mass <input class="inp" id="pr-in" style="width:130px;font-size:18px" inputmode="decimal" aria-label="Your answer"> u</label></div>`;
+  function next(){ const k=A.pick(Object.keys(DATA)); cur={k,rows:DATA[k]}; g.fresh(); A.$("#pr-tbl").innerHTML=isoTable(k,cur.rows); A.$("#pr-in").value=""; g.msg(""); }
+  function check(){ const v=parseFloat(A.$("#pr-in").value), ans=avg(cur.rows); if(isNaN(v)) return;
+    if(Math.abs(v-ans)<=0.03){ g.win(); g.msg(`✔ ${ans.toFixed(2)} u. The periodic table lists ${A.bySym[cur.k.toLowerCase()].massStr} u.`,"good"); setTimeout(next,2200); }
+    else { g.lose(); g.msg(Math.abs(v-ans*100)<2? "Don’t forget to divide by 100 when you use percents." : (v<cur.rows[0][1]||v>cur.rows[cur.rows.length-1][1])? "The average must be between the lightest and heaviest isotope masses." : "Not quite. Multiply each mass by its percent abundance, add the products, and divide by 100.","bad"); } }
+  function steps(){ g.lose(); const r=cur.rows, prods=r.map(([,m,p])=>m*p), sum=prods.reduce((a,b)=>a+b,0); g.msg(`<span class="math" style="font-size:17px">Average = ${A.frac(r.map(([,mm,p])=>`(${mm.toFixed(3)})(${p.toFixed(2)})`).join(" + "),"100")} = ${A.frac(prods.map(x=>x.toFixed(2)).join(" + "),"100")} = ${A.frac(sum.toFixed(2),"100")} = <b>${(sum/100).toFixed(2)} u</b></span>`); }
+  A.$("#pr-in").addEventListener("keydown",e=>{ if(e.key==="Enter") check(); });
+  next();
+})();
+A.VocabCheck(A.$("#vc-host"),[{"s": "An average that counts common values more heavily is a ___ average.", "a": "weighted"}, {"s": "The percent of an element’s atoms that are a given isotope is its ___.", "a": "abundance"}]);
+A.QSet(A.$("#qs"),[
+ {type:"num",stem:"Chlorine has two naturally occurring isotopes: "+A.hy("Cl",35)+" (34.969 u, 75.76%) and "+A.hy("Cl",37)+" (36.966 u, 24.24%). Calculate the average atomic mass of chlorine. Round to the hundredths place.",ans:35.45,round:{sf:4},unit:"u",explain:"[(34.969)(75.76) + (36.966)(24.24)] / 100 = (2649.25 + 896.06) / 100 = 35.45 u.",msg:x=>Math.abs(x-3545)<5?"Divide by 100.":"Multiply each mass by its percent, add, then divide by 100."},
+ {type:"mc",stem:"The average atomic mass of copper is 63.55 u. Copper has two isotopes, "+A.hy("Cu",63)+" and "+A.hy("Cu",65)+". Which statement is true?",choices:["Cu-65 is more abundant than Cu-63.","Cu-63 is more abundant than Cu-65.","Both isotopes are equally abundant.","Copper atoms each have a mass of 63.55 u."],ans:2,explain:"63.55 is closer to 63 than to 65, so Cu-63 must be more abundant."},
+ {type:"mc",stem:"Why is the average atomic mass of an element a weighted average?",choices:["Each isotope is counted according to how common it is in nature.","Heavier isotopes always count more.","Only stable isotopes are counted.","It includes the mass of the electrons only."],ans:1,explain:"A weighted average multiplies each isotope’s mass by its abundance."},
+ {type:"num",stem:"In nature, 7.59% of lithium atoms are lithium-6. Convert this abundance to a decimal.",ans:0.0759,tol:0.00005,explain:"Divide by 100: 7.59 ÷ 100 = 0.0759."},
+ {type:"num",stem:"A sample of an element is 60.00% X-69 (68.926 u) and 40.00% X-71 (70.925 u). Calculate its average atomic mass to the hundredths place. (Illustrative data, rounded from gallium.)",ans:69.73,round:{sf:4},unit:"u",explain:"(68.926)(0.6000) + (70.925)(0.4000) = 41.356 + 28.370 = 69.73 u."},
+ {type:"cr",stem:"Lithium’s average atomic mass is 6.94 u. Lithium has two isotopes: "+A.hy("Li",6)+" and "+A.hy("Li",7)+". Make a claim about which isotope is more abundant and support it with evidence.",parts:["Claim","Evidence"],model:["Claim: lithium-7 is more abundant.","Evidence: the average atomic mass, 6.94 u, is much closer to 7 than to 6, so most lithium atoms must be Li-7 (92.41%)."],noCredit:"A claim with no comparison of 6.94 to the isotope masses."}
+],{id:"am",title:"Regents-Style Questions"});
+
+})();</script>
+<script>AS.U3.addSources("avgmass");AS.completion(document.querySelector(".wrap"),"avgmass");AS.chrome("avgmass");</script>
+</body>
+</html>

@@ -1,0 +1,870 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shells, Subshells and Orbitals</title>
+<style>
+:root{
+  --ink:#1d2433; --muted:#566074; --line:#d4dbe3; --bg:#ffffff; --panel:#f3f8fa;
+  --teal:#3eb7d1; --accent:#1c88a6; --accent-soft:#e2f4f8;
+  --good:#1d8a4e; --good-soft:#e3f5ea; --bad:#c23a2b; --bad-soft:#fbe7e4; --warn:#a86a00; --warn-soft:#fdf2dc;
+  --L1:#1aa64a; --L2:#7030a0; --L3:#f0b400; --L4:#2e75b6;
+  --L1t:#138a3c; --L2t:#7030a0; --L3t:#a87800; --L4t:#2e75b6;
+  --bs:#f4b8b8; --bp:#b9e3f2; --bd:#cdeab0; --bf:#f8c99a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+.band{background:var(--teal);color:#fff;border-radius:12px;padding:18px 22px;margin-bottom:14px}
+.band h1{margin:0;font-size:1.9rem;line-height:1.2;font-weight:600;color:#fff}
+.band p{margin:.35em 0 0;font-size:1.08rem;opacity:.95}
+h1{font-size:1.7rem;margin:.2em 0 .3em;line-height:1.2}
+h2{font-size:1.4rem;margin:1.5em 0 .45em;padding-bottom:4px;border-bottom:3px solid var(--teal)}
+h3{font-size:1.15rem;margin:1em 0 .35em}
+p{margin:.45em 0 .85em}
+.explain{font-size:1.1rem;line-height:1.6}
+.explain li{margin:.3em 0}
+.def{background:#fff;border:1px solid var(--line);border-left:6px solid var(--teal);border-radius:10px;padding:12px 16px;margin:10px 0;font-size:1.1rem}
+.def b.term{color:var(--accent);text-decoration:underline}
+.lead{color:var(--muted);font-size:1.05rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.note{background:var(--warn-soft);border-radius:10px;padding:10px 14px;margin:10px 0}
+.row{display:flex;gap:16px;flex-wrap:wrap}
+.row>*{flex:1 1 280px;min-width:0}
+button,.btn{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);
+  border-radius:8px;padding:7px 14px;transition:background .15s,border-color .15s}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.primary:hover{filter:brightness(1.08)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8fd3e3;outline-offset:2px}
+input[type=text]{font:inherit;padding:8px 10px;border:1px solid #b9c1cf;border-radius:8px;width:100%;background:#fff;color:var(--ink)}
+select{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid #b9c1cf;background:#fff}
+.hidden{display:none!important}
+.tag{display:inline-block;font-size:.8rem;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
+.orb{font-family:"Cambria Math",Cambria,"Times New Roman",Georgia,serif;font-style:italic}
+.L1{color:var(--L1t)}.L2{color:var(--L2t)}.L3{color:var(--L3t)}.L4{color:var(--L4t)}
+.mono{font-family:inherit}
+.big{font-size:1.35rem}
+.small{font-size:.92rem;color:var(--muted)}
+table.teal{border-collapse:collapse;background:#fff;font-size:1rem}
+table.teal th{background:var(--teal);color:#fff;font-weight:600;padding:7px 12px;text-align:left}
+table.teal td{padding:6px 12px;border-bottom:1px solid #fff}
+table.teal tr:nth-child(odd) td{background:#dcf0f5}
+table.teal tr:nth-child(even) td{background:#eef8fa}
+
+/* orbital-diagram boxes (static, PowerPoint style) */
+.ob{display:inline-flex;flex-direction:column;align-items:center;margin:4px 10px 4px 0;vertical-align:bottom}
+.ob .boxes{display:flex}
+.ob .bx{width:40px;height:46px;border:3px solid var(--c,#111);margin-left:-3px;display:flex;align-items:center;justify-content:center;gap:5px;background:#fff}
+.ob .bx:first-child{margin-left:0}
+.ob .lbl{font-size:1.1rem;margin-top:1px;color:var(--ct,#111)}
+.arw{display:block}
+.arw.u{margin-bottom:5px}.arw.d{margin-top:5px}
+
+/* quiz */
+.q{background:#fff;border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:10px;padding:12px 14px;margin:12px 0;font-size:1.05rem}
+.q.done-good{border-left-color:var(--good)}
+.q.done-shown{border-left-color:var(--warn)}
+.q .num{font-weight:700;color:var(--accent);margin-right:6px}
+.q .choices{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.q .choice{display:flex;gap:8px;align-items:flex-start;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;text-align:left;width:100%}
+.q .choice.sel{border-color:var(--accent);background:var(--accent-soft)}
+.q .choice.right{border-color:var(--good);background:var(--good-soft)}
+.q .choice .cn{font-weight:700;min-width:2em}
+.q .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;align-items:center}
+.fb{margin-top:8px;padding:8px 12px;border-radius:8px;font-size:1rem}
+.fb.good{background:var(--good-soft);color:#11502d}
+.fb.bad{background:var(--bad-soft);color:#7a1f15}
+.fb.info{background:var(--warn-soft);color:#6a4300}
+
+/* completion */
+.complete{border:2px dashed var(--line);border-radius:12px;padding:14px 16px;margin:18px 0;background:#fbfcfe}
+.complete.ready{border-color:var(--good);background:var(--good-soft)}
+.code{font-family:inherit;font-size:1.5rem;font-weight:800;letter-spacing:2px;
+  background:#fff;border:2px solid var(--good);border-radius:10px;padding:6px 14px;display:inline-block;margin:6px 0}
+.shake{animation:shake .35s}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+
+/* drag-and-drop arrow board */
+.ab{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.ab .tray{display:flex;flex-direction:column;gap:8px;align-items:center}
+.ab .tray .tl{font-size:.8rem;color:var(--muted);text-align:center;max-width:72px}
+.token{width:62px;height:62px;border:2px solid var(--ink);border-radius:12px;background:#fff;touch-action:none;user-select:none;-webkit-user-select:none;display:flex;align-items:center;justify-content:center;padding:0}
+.token.sel{background:var(--accent-soft);border-color:var(--accent);box-shadow:0 0 0 3px var(--accent)}
+.ghost{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-50%);filter:drop-shadow(0 0 3px #fff)}
+.ab .board{flex:1 1 400px;display:flex;flex-wrap:wrap;gap:16px 20px;align-items:flex-end;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;min-height:110px}
+.grp{display:flex;flex-direction:column;align-items:center}
+.grp .boxes{display:flex}
+.gbox{width:54px;height:62px;border:3px solid var(--c,#111);margin-left:-3px;background:#fff;display:flex;align-items:center;justify-content:center;gap:6px;padding:0;border-radius:0;cursor:pointer}
+.gbox:first-child{margin-left:0}
+.gbox.hot{background:var(--accent-soft)}
+.gbox .ar{cursor:pointer;display:flex}
+.gbox .ar:hover svg *{fill:var(--bad);stroke:var(--bad)}
+.grp .lbl{font-size:1.2rem;margin-top:2px;color:var(--ct,#111)}
+.lowhigh{display:flex;justify-content:space-between;font-size:.82rem;color:var(--muted);margin-top:4px}
+
+/* Bohr model */
+.bohr .e-new{animation:pop .7s ease-out}
+@keyframes pop{0%{transform:scale(2.2);opacity:.2}100%{transform:scale(1);opacity:1}}
+.bohr .e-new,.bohr circle{transform-box:fill-box;transform-origin:center}
+
+.defs{display:flex;gap:12px;flex-wrap:wrap}
+.defs .def{flex:1 1 280px;margin:0}
+.defs .def h3{margin:0 0 4px;color:var(--accent)}
+.zoom>svg{width:100%;max-width:820px;display:block;margin:0 auto}
+table.vs{border-collapse:collapse;width:100%;background:#fff;font-size:1.02rem}
+table.vs th,table.vs td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+table.vs th{background:var(--teal);color:#fff}
+table.vs td:first-child{font-weight:700;background:var(--panel)}
+.explorer{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.explorer .left{flex:0 1 300px;min-width:240px}
+.explorer .right{flex:1 1 520px;min-width:0}
+#rings{width:100%;display:block;touch-action:manipulation}
+.ring{cursor:pointer}
+.ring .hit{fill:none;stroke:transparent;stroke-width:24}
+.ring .vis{fill:none;stroke-width:2.5;stroke-dasharray:6 5;transition:stroke-width .2s}
+.ring.on .vis{stroke-width:6;stroke-dasharray:none}
+.ring:hover .vis{stroke-width:4}
+.ring:focus{outline:none}.ring:focus-visible .vis{stroke-width:6}
+.lvlbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.lvlbtns button{font-weight:700}
+.lvlbtns button.on{color:#fff}
+.tree{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.tree .lvl{font-size:1.3rem;font-weight:700;text-align:center}
+.tree .down{text-align:center;font-size:1.3rem;line-height:1.1;margin:2px 0}
+.subs{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.subgrp{border:2.5px dashed var(--c);border-radius:14px;padding:6px 8px 8px;text-align:center}
+.subgrp .sh{font-size:1.15rem}
+.subgrp .si{font-size:.85rem;color:var(--muted)}
+.orbs{display:flex;flex-wrap:wrap;justify-content:center;gap:2px}
+.orbfig{width:96px;text-align:center}
+.orbfig svg{width:96px;height:88px;display:block}
+.orbfig .on{font-size:.95rem;line-height:1.1}
+.orbfig .e2{font-size:.82rem;color:var(--ink)}
+.tree .tot{margin-top:8px;text-align:center;font-size:1.05rem}
+#combo>svg{width:100%;display:block;background:#fff;border:1px solid var(--line);border-radius:12px}
+.og *{vector-effect:non-scaling-stroke}
+.og{transition:transform 1.1s cubic-bezier(.5,0,.2,1);transform-origin:0 0}
+.olab{transition:opacity .5s}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:none;border-radius:0;padding:8px 14px;font-weight:600}
+.seg button.on{background:var(--accent);color:#fff}
+</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap"><style>@font-face{font-family:"InterSupSub";font-weight:400;font-style:normal;unicode-range:U+00B2-00B3,U+00B9,U+2070-209F;src:url(data:font/woff;base64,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) format("woff")}@font-face{font-family:"InterSupSub";font-weight:600;font-style:normal;unicode-range:U+00B2-00B3,U+00B9,U+2070-209F;src:url(data:font/woff;base64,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) format("woff")}@font-face{font-family:"InterSupSub";font-weight:700;font-style:normal;unicode-range:U+00B2-00B3,U+00B9,U+2070-209F;src:url(data:font/woff;base64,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) format("woff")}@font-face{font-family:"InterSupSub";font-weight:800;font-style:normal;unicode-range:U+00B2-00B3,U+00B9,U+2070-209F;src:url(data:font/woff;base64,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) format("woff")}/* Restyle the Enrichment: Orbitals pages to match the Atomic Structure notes site */
+:root{--ink:#1b2328;--muted:#4a5257;--line:#cfdde1;--bg:#ffffff;--panel:#f5fafb;--teal:#8a4fc4;--accent:#7030a0;--accent-soft:#f4edfb;color-scheme:light}
+html,body{font-family:"InterSupSub","Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif!important;color:#4a5257;background:#fff}
+.wrap{max-width:1180px!important;padding-block:24px 60px!important;padding-left:max(16px,env(safe-area-inset-left,0px))!important;padding-right:max(16px,env(safe-area-inset-right,0px))!important;display:flex;flex-direction:column;gap:22px}
+.wrap>*{margin-top:0!important;margin-bottom:0!important}
+.band{border-radius:4px!important;padding:34px 34px 30px!important;display:flex;flex-direction:column;gap:8px}
+.band .eyebrow{font-size:14px;letter-spacing:.08em;text-transform:uppercase;opacity:.9}
+.band h1{font-size:clamp(32px,5vw,50px)!important;font-weight:500!important}
+.band p{font-size:17px!important}
+h1,h2,h3,h4{color:#1b2328;text-wrap:balance}
+p.explain,.explain{font-size:17px!important;line-height:1.55}
+/* notes cards built from each h2 section */
+.ocard{display:flex;flex-direction:column;background:#fff;border:1px solid #cfdde1;border-radius:4px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 6px 18px rgba(80,30,110,.08);overflow:hidden;scroll-margin-top:80px}
+.ocard>.otile{background:#8a4fc4;color:#fff;padding:11px 22px;display:flex;align-items:center}
+.ocard>.otile h2{color:#fff!important;font-weight:500!important;font-size:25px!important;line-height:1.15;margin:0!important;padding:0!important;border:0!important}
+.ocard>.obody{padding:20px 18px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.ocard>.obody>*{margin-top:0;margin-bottom:0}
+@media (max-width:760px){.ocard>.otile{padding:10px 16px}.ocard>.otile h2{font-size:22px!important}.ocard>.obody{padding:18px 16px}}
+.def{border:1.5px solid #1b2328!important;border-left:1.5px solid #1b2328!important;border-radius:0!important;background:#fff!important}
+.def b.term{color:#1b2328!important;text-decoration:underline;text-underline-offset:3px}
+.defs .def h3{color:#7030a0!important}
+.card{background:#f5fafb!important;border:2px solid #8a4fc4!important;border-radius:10px!important}
+.note{background:#f4edfb!important;color:#1b2328;border-radius:8px!important}
+table.teal th,table.vs th{background:#8a4fc4!important;color:#fff!important}
+table.teal tr:nth-child(odd) td{background:#e3d4f3!important}
+table.teal tr:nth-child(even) td{background:#f4edfb!important}
+button,.btn{border:1.5px solid #8a4fc4!important;color:#7030a0;font-weight:600;border-radius:8px!important}
+button.primary{background:#8a4fc4!important;border-color:#8a4fc4!important;color:#fff!important}
+.seg{border:1.5px solid #8a4fc4!important;border-radius:8px!important;overflow:hidden}
+.seg button{border:0!important;border-radius:0!important}
+.seg button.on{background:#8a4fc4!important;color:#fff!important}
+.tag{background:#f4edfb!important;color:#7030a0!important;border:1.5px solid #8a4fc4}
+.q{border-left-color:#8a4fc4!important;border-radius:6px!important}
+.q .num{color:#7030a0!important}
+.complete{border-radius:6px!important}
+.fb.good{background:#e3f6ea!important;color:#00843c!important}
+.fb.bad{background:#fde8e8!important;color:#c40000!important}
+.fb.info{background:#f4edfb!important;color:#1b2328!important}
+.enrich-pill{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.5);padding:2px 8px;border-radius:99px;align-self:flex-start}
+/* site chrome (same as the notes pages) */
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:#8a4fc4;color:#fff;padding-block:8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));font-size:14px}
+.topbar-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.crumbs{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.crumbs a{color:#fff;text-decoration:none}.crumbs a:hover{text-decoration:underline}.crumbs .sep{opacity:.6}.crumbs b{color:#fff}
+.topbar .spacer{flex:1}
+.topbar .menu-btn{background:rgba(255,255,255,.18)!important;border:1px solid rgba(255,255,255,.45)!important;color:#fff!important;border-radius:8px;padding:5px 12px;font-size:14px;font-weight:400}
+.sitemenu{max-width:1180px;margin:8px auto 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}
+.sitemenu a{display:block;color:#fff;text-decoration:none;background:rgba(0,0,0,.12);padding:7px 10px;border-radius:7px;font-size:14px}
+.sitemenu a[aria-current="page"]{background:#fff;color:#4b1d70;font-weight:600}
+.sitemenu .mh{grid-column:1/-1;font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;opacity:.85;margin-top:4px}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pager a{display:flex;flex-direction:column;gap:2px;text-decoration:none;border:1.5px solid #8a4fc4;border-radius:8px;padding:10px 14px;color:#1b2328;background:#fff}
+.pager a small{color:#7030a0;font-weight:700;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em}
+.pager a.next{text-align:right}.pager a:hover{background:#f4edfb}
+.foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13.5px;color:#4a5257;border-top:1px solid #cfdde1;padding-top:14px}
+.teacher-key,.foot .switch{display:none!important}
+body.gsites .topbar .crumbs,body.gsites .topbar .menu-btn{display:none}body.gsites .topbar{position:static}
+
+[hidden]{display:none!important}
+.sitemenu[hidden]{display:none!important}
+
+.topbar .tool-btn{background:rgba(255,255,255,.18)!important;border:1px solid rgba(255,255,255,.45)!important;color:#fff!important;border-radius:8px!important;padding:5px 11px;cursor:pointer;font-size:14px;font-weight:400;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.topbar .tool-btn[aria-pressed="true"]{background:#fff!important;color:#4b1d70!important}
+@media (max-width:560px){.tool-btn .tl{display:none}}
+:root{--teal-deep:#7030a0;--teal-ink:#4b1d70;--row:#f4edfb;--row2:#e3d4f3;--bg2:#f5fafb;--body:#4a5257;--line-strong:#1b2328;--orange:#e07b00;--bad:#c40000;--bad-bg:#fde8e8;--f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace}
+.fw button{font:inherit}
+/* ---------- floating windows (periodic table, calculator) ---------- */
+.fw{position:fixed;z-index:60;background:#fff;border:2px solid var(--teal);border-radius:12px;box-shadow:0 18px 40px rgba(80,30,110,.28);display:flex;flex-direction:column;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow:hidden}
+.fw-h{display:flex;align-items:center;gap:8px;background:var(--teal);color:#fff;padding:6px 8px 6px 12px;cursor:move;touch-action:none;user-select:none}
+.fw-h b{font-size:14px;font-weight:600;flex:1}
+.fw-h button{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:6px;padding:1px 8px;cursor:pointer;font-size:14px;line-height:1.4}
+.fw-b{padding:10px;overflow:auto}
+.fw.resizable{resize:both;min-width:300px;min-height:220px}
+.fw.resizable .fw-b{flex:1;min-height:0}
+.fpt-wrap{container-type:inline-size;overflow:hidden}
+.fpt{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:.25cqw;font-variant-numeric:lining-nums tabular-nums}
+.fpt button{border:1px solid var(--line-strong);background:#fff;border-radius:2px;padding:.2cqw 0;cursor:pointer;line-height:1.05;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:1/1.16;min-width:0;overflow:hidden;font:inherit}
+.fpt button:hover{outline:2px solid var(--orange);z-index:2}
+.fpt .fz{font-size:max(6px,1.15cqw);opacity:.8}.fpt .fs{font-size:max(8px,2.25cqw);font-weight:800}.fpt .fm{font-size:max(5px,.95cqw);opacity:.8}
+.fpt .k-mt{background:#cfe1f3}.fpt .k-md{background:#fff1b8}.fpt .k-nm{background:#ffe0cc}
+.fpt{position:relative}.fpt-stair{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:3}.fpt-stair polyline{fill:none;stroke:#000;stroke-linejoin:miter;stroke-linecap:square}
+.fpt button span{display:block;line-height:1.08}
+.fpt-key{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink);margin-bottom:6px;align-items:center}
+.fpt-key span{display:inline-flex;align-items:center;gap:5px}
+.fpt-key i{width:14px;height:14px;border:1px solid var(--line-strong);display:inline-block}
+.fpt-key i.k-mt{background:#cfe1f3}.fpt-key i.k-md{background:#fff1b8}.fpt-key i.k-nm{background:#ffe0cc}
+.fpt-key b.stair{width:18px;height:0;border-top:3px solid #000;display:inline-block}
+.fpt-info{margin-top:8px;min-height:44px;font-size:14px;color:var(--ink);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.calc{display:grid;grid-template-columns:repeat(5,52px);gap:6px}
+.calc .disp{grid-column:1/-1;background:var(--bg2);border:1.5px solid var(--line-strong);border-radius:8px;padding:6px 10px;text-align:right;font-family:var(--f-mono);min-height:62px;display:flex;flex-direction:column;justify-content:center}
+.calc .disp .expr{font-size:13px;color:var(--body);overflow-wrap:anywhere}
+.calc .disp .val{font-size:24px;color:var(--ink);font-weight:700;overflow-wrap:anywhere}
+.calc button{height:42px;border:1.5px solid var(--line);background:#fff;border-radius:8px;font-weight:700;color:var(--ink);cursor:pointer;font-size:15px}
+.calc button:hover{border-color:var(--teal)}
+.calc button.op{background:var(--row);border-color:var(--row2)}
+.calc button.eq{background:var(--teal);color:#fff;border-color:var(--teal)}
+.calc button.clr{background:var(--bad-bg);border-color:#f3b4b4;color:var(--bad)}
+
+.fw.rtwin .fw-b{padding:0;display:flex;flex-direction:column}
+.rt-bar{display:flex;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid var(--line);font-size:13px;color:var(--body);flex-wrap:wrap}
+.rt-bar button{border:1px solid var(--line-strong);background:#fff;border-radius:6px;padding:2px 10px;cursor:pointer;font:inherit;font-weight:700;color:var(--ink)}
+.rt-bar button[aria-pressed="true"]{background:var(--teal);color:#fff;border-color:var(--teal)}
+.rt-scroll{flex:1;min-height:0;overflow:auto;background:#e9eef0;padding:8px}
+.rt-scroll figure{margin:0 auto 10px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.rt-scroll img{display:block;width:100%;max-width:none;height:auto}
+.orb,.pt .bl,.pt .bh,[style*="Cambria"],svg text[font-family*="Cambria"],svg g[font-family*="Cambria"]{font-family:"InterSupSub","Inter",system-ui,sans-serif!important}
+.orb,.pt .bl,.pt .bh,.chips button,.dia .core,.built span,[style*="Cambria"],svg text[font-family*="Cambria"],svg g[font-family*="Cambria"],svg text[font-style="italic"]{font-style:normal!important}
+.chips button,.dia .core{font-family:"InterSupSub","Inter",system-ui,sans-serif!important}
+
+.arw-c{display:inline-block;vertical-align:-.12em;line-height:1}.arw-t{width:.36em;height:1.05em;display:inline-block}
+:root{--teal:#8a4fc4;--teal-deep:#7030a0;--teal-ink:#4b1d70;--row:#f4edfb;--row2:#e3d4f3}.snb-pin{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:8px;border:1.5px solid rgba(255,255,255,.7);background:rgba(255,255,255,.16);color:#fff;cursor:pointer;display:grid;place-items:center}.snb-pin:hover,.snb-pin:focus-visible{background:#fff;color:var(--teal-deep)}.fw.snb-win{border:2px solid #1b1b1b;border-radius:6px 12px 12px 6px;width:min(600px,calc(100vw - 16px));height:min(720px,calc(100vh - 80px));min-height:320px}.fw.snb-win .fw-h{background-color:#1d1d1d;background-image:radial-gradient(circle at 20% 30%,rgba(255,255,255,.55) 0 2px,transparent 3px),radial-gradient(circle at 70% 60%,rgba(255,255,255,.45) 0 1.5px,transparent 2.5px),radial-gradient(circle at 45% 80%,rgba(255,255,255,.35) 0 2.5px,transparent 3.5px),radial-gradient(circle at 85% 20%,rgba(255,255,255,.5) 0 1px,transparent 2px);background-size:23px 17px,31px 23px,41px 29px,13px 19px}.fw.snb-win .fw-h b{flex:0 1 auto;background:#fff;color:#1b2328;padding:2px 12px;border-radius:3px;font-family:var(--f-body);font-weight:700;margin-right:auto}.fw.snb-win .fw-b{padding:0;flex:1;min-height:0;display:flex}.snb-host{flex:1;min-height:0;display:flex;width:100%}.snb{flex:1;display:flex;flex-direction:column;min-height:0;background:#f2efe6}.snb-tabs{display:flex;gap:3px;padding:6px 8px 0 46px;flex-wrap:wrap}.snb-tab{border:1px solid #b9b39f;border-bottom:0;border-radius:8px 8px 0 0;padding:5px 10px;font:600 13px var(--f-body);color:#3b3b3b;cursor:pointer;opacity:.85}.snb-tab.t0{background:#fff3a6}.snb-tab.t1{background:#c9f0cf}.snb-tab.t2{background:#cfe3ff}.snb-tab.t3{background:#ffd6e0}.snb-tab.t4{background:#e6d6ff}.snb-tab[aria-selected="true"]{opacity:1;padding-bottom:8px;margin-bottom:-3px;position:relative;z-index:1;box-shadow:0 -2px 4px rgba(0,0,0,.08)}.snb-paper{position:relative;flex:1;min-height:0;overflow:auto;background-color:#fffef9;background-image:linear-gradient(90deg,transparent 43px,#e98a8a 43px,#e98a8a 45px,transparent 45px),repeating-linear-gradient(#fffef9 0 27px,#a9cbe8 27px 28px);background-attachment:local;padding:10px 14px 18px 56px;font-size:16px;font-feature-settings:"lnum" 1;font-family:var(--f-body);color:#1f2a44;line-height:28px}.snb-holes{position:absolute;left:12px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:space-around;pointer-events:none}.snb-holes i{width:16px;height:16px;border-radius:50%;background:#d9d4c4;box-shadow:inset 1px 2px 3px rgba(0,0,0,.35)}.snb-host.full .snb-holes{position:absolute}.snb-pane{display:flex;flex-direction:column;gap:6px}.snb-pane .btn,.snb-how,.snb-hint,.snb-lbl,.snb-tools,.snb-meta,.snb-calc,.snb-step,.snb-giv th small,.status{font-family:var(--f-body)}.snb-how{margin:0;font-size:14px;line-height:22px;color:#4a5257}.snb-hint{font-size:12.5px;color:#5f6b72;line-height:1.4}.snb-lbl{font-size:13px;font-weight:700;color:#4a5257}.snb-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0}.snb-name{display:flex;gap:8px;align-items:baseline}.snb-name label{font-weight:700}.snb-line{flex:1;border:0;border-bottom:1.5px solid #1f2a44;background:transparent;font:inherit;color:inherit;padding:0 4px;min-width:0}.snb-pg{font-size:18px;margin:10px 0 0;color:#0e5f72;text-decoration:underline;text-decoration-color:#40BAD2;text-underline-offset:4px}.snb-ent{position:relative;padding:2px 0 4px;border-bottom:1px dashed transparent}.snb-ent:hover{background:rgba(64,186,210,.06)}.snb-meta{font-size:11.5px;color:#5f6b72;line-height:18px}.snb-txt{white-space:normal;overflow-wrap:anywhere}.snb-tools{display:flex;gap:4px;justify-content:flex-end;opacity:0;transition:opacity .15s}.snb-ent:hover .snb-tools,.snb-ent:focus-within .snb-tools{opacity:1}.snb-tools button{font:600 12px var(--f-body);border:1px solid #cfdde1;background:#fff;border-radius:6px;padding:1px 8px;cursor:pointer;color:#0e5f72}.snb-tools button.sure{background:#c40000;color:#fff;border-color:#c40000}@media (hover:none){.snb-tools{opacity:1}}.snb-empty{color:#5f6b72;font-size:15px}.snb-new{margin-top:6px}.snb-sec{font-size:13px;font-family:var(--f-body);background:#fff3a6;border-radius:6px;padding:0 8px;align-self:flex-start;line-height:24px}.snb-x{border:0;background:transparent;cursor:pointer;font-size:13px;color:#5f6b72}.snb-ta{width:100%;font:inherit;line-height:28px;border:1.5px dashed #9ab3c5;border-radius:6px;background:rgba(255,255,255,.6);color:inherit;padding:0 8px;resize:vertical;box-sizing:border-box}.snb-prev{min-height:0;color:#0e5f72}.snb-ok{color:#00843c;font-family:var(--f-body);font-size:12.5px;font-weight:700}.snb-eq{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;line-height:1.2;vertical-align:middle}.snb-fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 2px}.snb-fr>.snb-n{border-bottom:1.6px solid currentColor;padding:0 4px 2px;display:inline-flex;gap:4px;align-items:center}.snb-fr>.snb-d{padding:2px 4px 0;display:inline-flex;gap:4px;align-items:center}.snb-var{font-style:italic;font-weight:700}.snb-var.unk{color:#c40000}.snb-op{white-space:nowrap}.snb-val{color:#1f4fa0;font-weight:700}.snb-bank{display:flex;flex-direction:column;gap:6px}.snb-bgt{font:700 12px var(--f-body);text-transform:uppercase;letter-spacing:.06em;color:#5f6b72}.snb-cards{display:flex;flex-wrap:wrap;gap:6px}.snb-card{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:1.5px solid #9ab3c5;border-radius:8px;padding:5px 9px;cursor:grab;font:15px var(--f-body);color:#1b2328;touch-action:none;box-shadow:0 1px 0 #cfdde1}.snb-card small{font-size:11px;color:#5f6b72;font-style:normal}.snb-card:hover,.snb-card:focus-visible{border-color:#1f8fa8;background:#effafc}.snb-card.lift{opacity:.4}.snb-ghost{position:fixed;z-index:999;pointer-events:none;box-shadow:0 8px 20px rgba(0,0,0,.25);transform:rotate(-2deg)}.snb-drop{border:2px dashed #9ab3c5;border-radius:10px;min-height:60px;display:flex;align-items:center;justify-content:center;gap:8px;color:#5f6b72;font-family:var(--f-body);font-size:14px;margin-top:4px;position:relative;background:rgba(255,255,255,.55)}.snb-drop.hot{border-color:#00843c;background:#eaf7ee}.snb-drop.full{border-style:solid;border-color:#1f8fa8;background:#fff}.snb-drop .snb-x{position:absolute;top:2px;right:4px}.snb-big{font-size:22px;color:#1b2328;padding:6px}.snb-step{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:14px}.snb-sn{width:22px;height:22px;border-radius:50%;background:#1f8fa8;color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800}.snb-giv{border-collapse:collapse;font-size:15px}.snb-giv th{text-align:left;padding:2px 10px 2px 0;font-weight:400;white-space:nowrap}.snb-giv th small{display:block;font-size:11px;color:#5f6b72;line-height:1.2}.snb-giv td{padding:2px 6px 2px 0}.snb-giv tr.is-unk th .snb-var{color:#c40000}.snb-unk{font:12.5px var(--f-body);color:#4a5257;white-space:nowrap;display:flex;align-items:center;gap:3px}.snb input.snb-gv,.snb input.snb-sub,.snb input.snb-an,.snb input.snb-au{font:16px var(--f-body);width:130px;max-width:100%;border:2px dashed #7a8a90;border-radius:6px;padding:2px 6px;background:#fff;color:#1b2328}.snb input.snb-sub{width:96px;text-align:center}.snb input.snb-au{width:80px}.snb input.snb-gv:disabled{background:#f6e9e9;border-style:solid;border-color:#e2b4b4}.snb-subline{font-size:19px;padding:4px 0}.snb-ansrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:19px}.snb-msg,.snb-xmsg{line-height:1.45}.snb-work{background:rgba(255,255,255,.65);border:1px solid #cfdde1;border-radius:8px;padding:4px 10px;margin:2px 0}.snb-wl{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.snb-wk{font:700 12.5px var(--f-body);color:#5f6b72;min-width:96px}.snb-ans{font-weight:700;border:1.5px solid #1f2a44;padding:0 6px;border-radius:3px}.snb-syms{display:flex;flex-wrap:wrap;gap:4px}.snb-syms button{min-width:32px;height:30px;border:1px solid #9ab3c5;background:#fff;border-radius:6px;font:600 15px var(--f-body);cursor:pointer}.snb-syms button:hover{background:#effafc}.snb-bline{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:60px;background:#fff;border:1.5px solid #9ab3c5;border-radius:8px;padding:6px}.snb-pc{display:inline-flex;align-items:center;gap:2px;position:relative}.snb-pc input{font:17px var(--f-body);width:5ch;min-width:3ch;border:1.5px dashed #9ab3c5;border-radius:5px;padding:1px 4px;text-align:center}.snb-pc.txt input{width:8ch}.snb-pc.sup input{font-size:13px;transform:translateY(-10px)}.snb-pc.sub input{font-size:13px;transform:translateY(10px)}.snb-pc .snb-fr input:first-child{border-bottom:2px solid #1b2328;border-radius:5px 5px 0 0}.snb-pcx{border:0;background:transparent;color:#9aa7ad;cursor:pointer;font-size:11px;padding:0 2px}.snb-bprev{font-size:20px;min-height:40px;display:flex;align-items:center;flex-wrap:wrap}.snb-free{font-size:18px;display:flex;align-items:center;flex-wrap:wrap;line-height:1.3}.snb-calc{max-width:330px;outline:none}.snb-disp{background:#dfeee0;border:2px solid #3c4449;border-radius:8px;padding:6px 10px;display:flex;flex-direction:column;align-items:flex-end;line-height:1.3;margin-bottom:6px}.snb-ex{font-size:13px;color:#4a5257;min-height:18px;word-break:break-all}.snb-va{font-size:24px;font-weight:700;color:#1b2328}.snb-keys{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.snb-keys button{height:38px;border-radius:7px;border:1px solid #9aa7ad;background:#fff;font:600 15px var(--f-body);cursor:pointer;color:#1b2328}.snb-keys button.op{background:#e7f6f9}.snb-keys button.fn{background:#f1f3f4}.snb-keys button.eq{background:#1f8fa8;color:#fff;border-color:#1f8fa8}.snb-keys button:active{transform:translateY(1px)}.snb-exp{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center}.snb-exp .btn{justify-self:start}.snb-file{cursor:pointer}@media (max-width:520px){.snb-exp{grid-template-columns:1fr}}.snb-danger{margin-top:14px}.snb-danger .btn{color:#c40000;border-color:#e2b4b4}.snb-full{max-width:900px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:10px}.snb-full .snb-cover{background-color:#1d1d1d;background-image:radial-gradient(circle at 20% 30%,rgba(255,255,255,.55) 0 2px,transparent 3px),radial-gradient(circle at 70% 60%,rgba(255,255,255,.45) 0 1.5px,transparent 2.5px),radial-gradient(circle at 45% 80%,rgba(255,255,255,.35) 0 2.5px,transparent 3.5px);background-size:23px 17px,31px 23px,41px 29px;border-radius:6px;padding:14px 18px}.snb-full .snb-cover h1{display:inline-block;background:#fff;padding:4px 16px;border-radius:3px;font-family:var(--f-body);font-size:26px}.snb-host.full{border:2px solid #1b1b1b;border-radius:6px;min-height:70vh;overflow:hidden}.snb-host.full .snb-paper{max-height:none}@media print{body.snb-printing>*:not(#snb-print){display:none!important}body.snb-printing #snb-print{display:block;font-family:var(--f-body);color:#000;font-size:12pt;line-height:1.6}#snb-print .snb-ent{break-inside:avoid;margin:0 0 8pt}#snb-print .snb-meta{font-family:var(--f-body);font-size:9pt;color:#555}#snb-print .snb-work{border:1pt solid #999;background:none}}.gls{position:fixed;top:0;left:0;bottom:0;width:min(440px,100vw);background:#fbfdfe;border-right:3px solid var(--teal);box-shadow:8px 0 26px rgba(0,0,0,.18);z-index:1200;display:flex;flex-direction:column;transform:translateX(-105%);transition:transform .25s ease;visibility:hidden}.gls.on{transform:none;visibility:visible}.gls-h{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--teal);color:#fff}.gls-h b{display:inline-flex;gap:8px;align-items:center;font-size:17px}.gls-x{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:8px;height:34px;padding:0 12px;cursor:pointer;font-size:15px;font-weight:600}.gls-x2{margin:8px 14px 12px;padding:10px;border-radius:10px;border:2px solid var(--teal);background:#fff;color:#0d6b7d;font-weight:700;font-size:15px;cursor:pointer}.gls-x2:hover{background:#e8f7fa}.gls-s{padding:10px 14px 4px}.gls-s input{width:100%;box-sizing:border-box;padding:9px 12px;border:2px solid #cfe3ea;border-radius:9px;font:inherit;background:#fff}.gls-n{margin:4px 14px 6px;color:#5f6b72;font-size:13px}.gls-main{flex:1;display:flex;min-height:0}.gls-list{overflow-y:auto;padding:0 10px 30px 14px;flex:1;position:relative}.gls-az{display:flex;flex-direction:column;justify-content:space-between;padding:6px 4px 10px;border-left:1px solid #e3eef2;background:#fff;overflow-y:auto}.gls-az button{background:none;border:0;padding:1px 6px;font:700 11.5px/1.35 var(--f-body);color:var(--teal-deep);cursor:pointer;border-radius:5px}.gls-az button:hover:not(:disabled){background:#e3f5fa}.gls-az button:disabled{color:#c3cdd1;cursor:default}.gls-l{position:sticky;top:0;background:#fbfdfe;color:var(--teal-ink);font-weight:800;font-size:22px;padding:10px 0 4px;border-bottom:2px solid var(--teal);z-index:1;margin-top:6px}.gls-e{margin:10px 0;padding:10px 12px;background:#fff;border:1px solid #e1ebef;border-radius:10px;scroll-margin-top:52px}.gls-e.enr{border-left:4px solid #8f63c9}.gls-e.gls-hl{background:#fff7d6;transition:background .4s}.gls-t{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:16px;font-weight:800;color:#1b2328}.gls-tag{background:#f4edfb;color:#7030a0;border:1px solid #d6c2ee;border-radius:999px;font-size:11px;font-weight:700;padding:1px 8px}.gls-d{margin:4px 0 6px;line-height:1.45;color:#1b2328;font-size:15px}.gls-w{font-size:13px}.gls-w summary{cursor:pointer;color:#5f6b72;font-weight:600;list-style-position:inside}.gls-w[open] summary{margin-bottom:4px}.gls-a{display:block;font-size:13px;color:var(--teal-deep);text-decoration:none;font-weight:600;padding:2px 0 2px 14px}.gls-a span{color:#5f6b72;font-weight:500}.gls-a em{font-style:normal;background:#e3f5fa;border-radius:6px;padding:0 6px;color:var(--teal-ink);font-size:11.5px;margin-left:4px}.gls-a:hover{text-decoration:underline}.def.gls-link{cursor:pointer}.def.gls-link:hover{color:var(--teal-deep)}.gls-flash{outline:3px solid #F28C28;outline-offset:4px;border-radius:10px;transition:outline-color .6s}.gls-n1{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#e3eef0;color:#1b5f6b;font-size:11px;font-weight:700;margin-right:6px;vertical-align:1px}.gls-d2{border-top:1px dashed #d5dee1;padding-top:5px}.gls-src{color:#6b777d;font-size:13px}.ce-eq,.da-eq,.dr-eq,.eb-eq,.en-eq,.fw-eq,.hs-eq,.hs-geq,.hs-dh,.hs-gdh,.hs-net,.id-eq,.id-eq2,.k10-eq,.lr-eq,.nu-eq,.p5-eq,.p5-eqn,.pe-eq,.r5-eq,.rp-eq,.s6-eq,.s6-calc,.s6-frac,.snb-eq,.t7-eq,.t7-eqline,.cx-sym,.cx-frac,.cx-op,.cx-q,.frac,.t7-calc .mth{font-family:var(--f-math);font-style:italic}.ce-eq,.dr-eq,.eb-eq,.en-eq,.hs-eq,.hs-geq,.hs-net,.id-eq,.id-eq2,.k10-eq,.lr-eq,.nu-eq,.p5-eq,.p5-eqn,.r5-eq,.rp-eq,.s6-eq,.snb-eq,.t7-eq{font-family:Inter,Arial,sans-serif!important;font-style:normal!important}</style>
+</head><body><div class="wrap">
+
+<div class="band"><h1>Shells, Subshells &amp; Orbitals</h1><p>Where exactly are the electrons in an atom?</p></div>
+
+<p class="explain">According to the <b>modern model of the atom</b>, principal energy levels (<b>shells</b>) are subdivided into smaller regions known as <b>subshells</b>. Subshells are further divided into <b>orbitals</b>, each of which can hold a maximum of <b>2 electrons</b>.</p>
+
+<div class="defs">
+  <div class="def"><h3>Electron Shell</h3><b class="term">Electron shell</b> – an electron energy level, numbered <i>n</i> = 1, 2, 3, 4…
+    <ul class="small" style="margin:.4em 0 0;padding-left:1.2em;color:var(--ink)"><li>Shells closer to the nucleus have <b>less</b> energy; shells farther away have <b>more</b>.</li><li>Shell <i>n</i> holds up to 2<i>n</i>² electrons: 2, 8, 18, 32.</li></ul></div>
+  <div class="def"><h3>Electron Subshell</h3><b class="term">Electron subshell</b> – a subdivision of an energy level (shell), grouped by energy and shape.
+    <ul class="small" style="margin:.4em 0 0;padding-left:1.2em;color:var(--ink)"><li>Each type gets a letter: <b>s, p, d, f</b>.</li><li>Shell <i>n</i> has <i>n</i> subshells.<ul><li>"<span class="orb">2p</span>" = the p subshell of shell 2</li></ul></li></ul></div>
+  <div class="def"><h3>Orbital</h3><b class="term">Orbital</b> – a region within a subshell where electrons are found: the most probable location of finding an electron.
+    <ul class="small" style="margin:.4em 0 0;padding-left:1.2em;color:var(--ink)"><li>Each orbital holds a maximum of <b>2 electrons</b>.</li><li>s has 1 orbital, p has 3, d has 5, f has 7.</li></ul></div>
+</div>
+
+<h2>Zooming in: shell → subshell → orbital</h2>
+<div class="card zoom"><svg id="zoom" viewBox="0 0 820 300" role="img" aria-label="A neon atom's second energy level, zoomed in to show the 2p subshell made of three orbitals, then zoomed in again to one 2p x orbital"></svg>
+<p class="small" style="text-align:center;margin-bottom:0">The 2nd energy level of neon contains the 2s and 2p subshells. Zoom in on the 2p subshell and you find three orbitals (2p<sub>x</sub>, 2p<sub>y</sub>, 2p<sub>z</sub>). Zoom in again: one orbital holds up to 2 electrons.</p></div>
+
+<h3>Subshell vs. orbital: what's the difference?</h3>
+<div class="row">
+<div style="flex:1 1 460px"><table class="vs">
+  <tr><th></th><th>Subshell</th><th>Orbital</th></tr>
+  <tr><td>What it is</td><td>A <b>group</b> of orbitals with the same energy and shape</td><td><b>One</b> region where electrons are most likely found</td></tr>
+  <tr><td>Example</td><td><span class="orb">2p</span> subshell</td><td><span class="orb">2p<sub>x</sub></span> orbital</td></tr>
+  <tr><td>How many inside</td><td>1, 3, 5, or 7 orbitals (s, p, d, f)</td><td>—</td></tr>
+  <tr><td>Max electrons</td><td>2, 6, 10, or 14</td><td>Always <b>2</b></td></tr>
+  <tr><td>In an orbital diagram</td><td>A group of boxes that touch</td><td>One box</td></tr>
+</table></div>
+<div class="note explain" style="flex:1 1 260px;margin:0">🏢 <b>Think of an apartment building.</b><br>A <b>shell</b> is a floor. A <b>subshell</b> is one apartment on that floor. An <b>orbital</b> is one bedroom in the apartment, with room for just <b>2</b> people. A p apartment always has 3 bedrooms, so it fits 6 people.</div>
+</div>
+
+<h2>Explore an energy level</h2>
+<p class="explain"><b>Click a shell</b> on the atom (or a button below it). You will see how that energy level breaks into subshells, and each subshell into orbitals.</p>
+<div class="explorer">
+  <div class="left"><svg id="rings" viewBox="-164 -178 328 340" role="group" aria-label="Atom with four energy levels"></svg><div class="lvlbtns" id="lvlbtns"></div></div>
+  <div class="right"><div class="tree" id="tree"></div></div>
+</div>
+
+<h3 id="comboTitle">Put the orbitals together</h3>
+<p class="explain">An energy level is <b>all of its orbitals at once</b>, overlapping around the nucleus. Press <b>Overlap</b> to watch the separate orbitals combine into the whole energy level.</p>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><div class="seg"><button id="bSep" class="on">Separate orbitals</button><button id="bCom">Overlap → whole energy level</button></div><span class="small" id="comboNote"></span></div>
+<div id="combo"></div>
+
+<h2>Orbital breakdown of principal energy levels</h2>
+<div style="overflow-x:auto"><table class="teal">
+  <tr><th>Principal energy level</th><th>Subshell</th><th>Orbitals per subshell</th><th>Electrons per subshell</th><th>Total electrons per level</th></tr>
+  <tr><td>1</td><td>s</td><td>1</td><td>2</td><td>2</td></tr>
+  <tr><td>2</td><td>s, p</td><td>1, 3</td><td>2, 6</td><td>8</td></tr>
+  <tr><td>3</td><td>s, p, d</td><td>1, 3, 5</td><td>2, 6, 10</td><td>18</td></tr>
+  <tr><td>4</td><td>s, p, d, f</td><td>1, 3, 5, 7</td><td>2, 6, 10, 14</td><td>32</td></tr>
+</table></div>
+
+<h2>Check your understanding</h2>
+<p class="small">Your <b>first try</b> on each question is your score. You can keep trying after that.</p>
+<div id="quiz"></div>
+<div id="done"></div>
+</div>
+<script>
+/* ===== Shared data + helpers (inlined into every page) ===== */
+const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+const toSup = n => String(n).split('').map(d => SUP[+d]).join('');
+const fromSup = s => s.split('').map(c => { const i = SUP.indexOf(c); return i >= 0 ? String(i) : c; }).join('');
+const SYM = ['', 'H','He','Li','Be','B','C','N','O','F','Ne','Na','Mg','Al','Si','P','S','Cl','Ar','K','Ca',
+  'Sc','Ti','V','Cr','Mn','Fe','Co','Ni','Cu','Zn','Ga','Ge','As','Se','Br','Kr'];
+const NAME = ['', 'hydrogen','helium','lithium','beryllium','boron','carbon','nitrogen','oxygen','fluorine','neon',
+  'sodium','magnesium','aluminum','silicon','phosphorus','sulfur','chlorine','argon','potassium','calcium',
+  'scandium','titanium','vanadium','chromium','manganese','iron','cobalt','nickel','copper','zinc',
+  'gallium','germanium','arsenic','selenium','bromine','krypton'];
+const NOBLE = { He: 2, Ne: 10, Ar: 18, Kr: 36 };
+const ORDER = ['1s','2s','2p','3s','3p','4s','3d','4p'];
+const CAP = { s: 2, p: 6, d: 10, f: 14 };
+const NORB = { s: 1, p: 3, d: 5, f: 7 };
+const EXCEPTIONS = { 24: [['1s',2],['2s',2],['2p',6],['3s',2],['3p',6],['4s',1],['3d',5]],
+                     29: [['1s',2],['2s',2],['2p',6],['3s',2],['3p',6],['4s',1],['3d',10]] };
+/* Set to false if you want students to list 4s before 3d only (strict filling order). */
+const ACCEPT_N_ORDER = true;
+
+function aufbau(Z) { // Aufbau prediction, no exceptions
+  let left = Z; const out = [];
+  for (const sub of ORDER) { if (left <= 0) break; const c = Math.min(CAP[sub[1]], left); out.push([sub, c]); left -= c; }
+  return out;
+}
+function config(Z) { return EXCEPTIONS[Z] ? EXCEPTIONS[Z].map(x => x.slice()) : aufbau(Z); }
+function coreFor(Z) { let best = null; for (const k in NOBLE) if (NOBLE[k] < Z && (!best || NOBLE[k] > NOBLE[best])) best = k; return best; }
+function fmtConfig(cfg) { return cfg.map(([s, c]) => s + toSup(c)).join(' '); }
+function fullNotation(Z) { return fmtConfig(config(Z)); }
+function abbrNotation(Z) {
+  const core = coreFor(Z); if (!core) return fullNotation(Z);
+  const n = config(NOBLE[core]).length; return '[' + core + '] ' + fmtConfig(config(Z).slice(n));
+}
+/* Hund's-rule box filling for one subshell: returns array of 'u','ud','' */
+function fillBoxes(type, count) {
+  const k = NORB[type]; const b = Array(k).fill('');
+  for (let i = 0; i < Math.min(count, k); i++) b[i] = 'u';
+  for (let i = 0; i < count - k; i++) b[i] = 'ud';
+  return b;
+}
+/* In your notes: "Place 1 electron with a 'spin up' in each orbital of a subshell before pairing them up."
+   true = single electrons must be spin up; false = any matching spin is accepted. */
+const SPIN_UP_FIRST = true;
+const LV = { 1: '#1aa64a', 2: '#7030a0', 3: '#f0b400', 4: '#2e75b6' };
+const LVT = { 1: '#138a3c', 2: '#7030a0', 3: '#a87800', 4: '#2e75b6' };
+const BLOCK = { s: '#f4b8b8', p: '#b9e3f2', d: '#cdeab0', f: '#f8c99a' };
+const ORBNAMES = { s: [''], p: ['x', 'y', 'z'], d: ['xy', 'xz', 'yz', 'x²−y²', 'z²'], f: ['', '', '', '', '', '', ''] };
+function arrow(ch) { return ch === 'u' ? '↑' : ch === 'd' ? '↓' : ''; }
+function arrowSVG(a, h) {
+  h = h || 30; const up = a === 'u', w = 12;
+  return '<svg class="arw ' + a + '" width="' + w + '" height="' + h + '" viewBox="0 0 12 36" aria-hidden="true">' +
+    '<line x1="6" y1="' + (up ? 8 : 1) + '" x2="6" y2="' + (up ? 35 : 28) + '" stroke="#111" stroke-width="2.4"/>' +
+    '<path d="' + (up ? 'M0.5,12 L6,0.5 L11.5,12Z' : 'M0.5,24 L6,35.5 L11.5,24Z') + '" fill="#111" stroke="#111"/></svg>';
+}
+function obHTML(label, boxes, n) {
+  n = n || +label[0] || 1;
+  return '<span class="ob" style="--c:' + LV[n] + ';--ct:' + LVT[n] + '"><span class="boxes">' +
+    boxes.map(b => '<span class="bx" aria-label="' + (b ? b.split('').map(arrow).join('') : 'empty') + '">' + b.split('').map(c => arrowSVG(c)).join('') + '</span>').join('') +
+    '</span>' + (label ? '<span class="lbl orb">' + label + '</span>' : '') + '</span>';
+}
+function diagramHTML(rows) { return '<div>' + rows.map(r => obHTML(r[0], r[1])).join('') + '</div>'; }
+function shellCounts(cfg) { const sh = []; cfg.forEach(([s, c]) => { const n = +s[0]; sh[n - 1] = (sh[n - 1] || 0) + c; }); for (let i = 0; i < sh.length; i++) sh[i] = sh[i] || 0; return sh; }
+
+/* ===== Bohr model in the style of the class notes ===== */
+function nucleusSVG(Z, r) {
+  const np = Math.min(Z, 7), nn = Math.min(Z <= 1 ? 0 : Z, 7), parts = [];
+  for (let i = 0; i < np + nn; i++) parts.push(i % 2 === 0 ? (np > i / 2 ? 'p' : 'n') : (nn > (i - 1) / 2 ? 'n' : 'p'));
+  let h = '', k = 0; const pr = r || 7;
+  parts.forEach((t, i) => {
+    const a = i * 2.4, d = pr * 0.95 * Math.sqrt(i); const x = Math.cos(a) * d, y = Math.sin(a) * d;
+    h += '<g transform="translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ')"><circle r="' + pr + '" fill="' + (t === 'p' ? '#0070C0' : '#00B050') + '" stroke="#111" stroke-width="1.2"/>' +
+      (t === 'p' ? '<path d="M-' + pr * .5 + ',0H' + pr * .5 + 'M0,-' + pr * .5 + 'V' + pr * .5 + '" stroke="#fff" stroke-width="1.8"/>' : '<text y="' + pr * .38 + '" text-anchor="middle" font-size="' + pr * 1.1 + '" font-weight="700" fill="#fff">0</text>') + '</g>';
+  });
+  return h;
+}
+function electronSVG(x, y, r, cls) {
+  return '<g transform="translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ')"><circle class="' + (cls || '') + '" r="' + r + '" fill="#e8100f" stroke="#111" stroke-width="1.3"/>' +
+    '<rect x="' + (-r * .5) + '" y="' + (-r * .13) + '" width="' + r + '" height="' + (r * .26) + '" fill="#fff"/></g>';
+}
+/* shells: electrons per energy level, e.g. [2,8,14,2]. opts: {newShell, size, labels} */
+function bohrSVG(shells, opts) {
+  opts = opts || {}; const nmax = Math.max(shells.length, opts.minShells || 0); const R0 = 34, dR = 30, er = 7.5;
+  const ext = R0 + (Math.max(nmax, 1) - 1) * dR + er + (opts.labels === false ? 4 : 16); let h = "";
+  for (let n = 1; n <= nmax; n++) {
+    const r = R0 + (n - 1) * dR;
+    h += '<circle r="' + r + '" fill="none" stroke="' + LV[n] + '" stroke-width="2" stroke-dasharray="5 4"/>';
+    if (opts.labels !== false) h += '<text x="0" y="' + (-r + 4) + '" dy="-9" text-anchor="middle" font-size="12" font-weight="700" fill="' + LVT[n] + '" style="paint-order:stroke" stroke="#fff" stroke-width="4">n=' + n + '</text>';
+  }
+  shells.forEach((c, i) => {
+    const n = i + 1, r = R0 + i * dR;
+    for (let k = 0; k < c; k++) { const a = (k + 0.5) / c * 2 * Math.PI + Math.PI / 2 + n * 0.3; h += electronSVG(Math.cos(a) * r, Math.sin(a) * r, er, (opts.newShell === n && k === c - 1) ? 'e-new' : ''); }
+  });
+  const Z = shells.reduce((a, b) => a + b, 0);
+  h += nucleusSVG(Math.max(Z, opts.nucleusZ || 0), 6);
+  return '<svg class="bohr" viewBox="' + (-ext) + ' ' + (-ext) + ' ' + 2 * ext + ' ' + 2 * ext + '" role="img" aria-label="Bohr model with ' + shells.join('-') + ' electrons">' + h + '</svg>';
+}
+
+/* ===== Orbital shapes (flat drawings on x/y/z axes, like the class notes) =====
+   Screen directions: x = right (0°), y = up (90°), z = toward lower-left (225°). */
+function lobeSVG(ang, len, w, fill, op) {
+  const rad = ang * Math.PI / 180, cx = Math.cos(rad) * len / 2, cy = -Math.sin(rad) * len / 2;
+  return '<ellipse cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" rx="' + (len / 2).toFixed(1) + '" ry="' + w.toFixed(1) + '" transform="rotate(' + (-ang) + ' ' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ')" fill="' + fill + '" fill-opacity="' + op + '" stroke="#111" stroke-width="1.4"/>';
+}
+function axesSVG(R, labels) {
+  const z = R * 0.72;
+  return '<g stroke="#111" stroke-width="1.3"><line x1="' + (-R) + '" y1="0" x2="' + R + '" y2="0"/><line x1="0" y1="' + R + '" x2="0" y2="' + (-R) + '"/><line x1="' + z + '" y1="' + (-z) + '" x2="' + (-z) + '" y2="' + z + '"/></g>' +
+    (labels === false ? '' : '<g font-family="Cambria Math,Cambria,Times New Roman,serif" font-style="italic" font-size="' + Math.max(14, R * .2).toFixed(0) + '" fill="#111">' +
+      '<text x="' + (R + 3) + '" y="' + (R * .07) + '">x</text><text x="5" y="' + (-R + 9) + '">y</text><text x="' + (-z - R * .16) + '" y="' + (z + R * .12) + '">z</text></g>');
+}
+function orbitalSVG(type, i, R, fill, op) {
+  op = op === undefined ? 0.85 : op; const L = R * 0.92, W = R * 0.3;
+  if (type === 's') return '<circle r="' + (R * .48).toFixed(1) + '" fill="' + fill + '" fill-opacity="' + op + '" stroke="#111" stroke-width="1.4"/>';
+  if (type === 'p') { const A = [[0, 180], [90, 270], [225, 45]][i]; return A.map(a => lobeSVG(a, L * (i === 2 ? .85 : 1), W * 1.05, fill, op)).join(''); }
+  if (type === 'd') {
+    if (i === 4) return lobeSVG(225, L * .85, W * .8, fill, op) + lobeSVG(45, L * .85, W * .8, fill, op) + '<ellipse rx="' + (R * .42).toFixed(1) + '" ry="' + (R * .14).toFixed(1) + '" transform="rotate(-45)" fill="' + fill + '" fill-opacity="' + op + '" stroke="#111" stroke-width="1.4"/>';
+    const A = [[45, 135, 225, 315], [22.5, 112.5, 202.5, 292.5], [67.5, 157.5, 247.5, 337.5], [0, 90, 180, 270]][i];
+    return A.map(a => lobeSVG(a, L * .82, W * .62, fill, op)).join('');
+  }
+  const F = [[0, 60, 120, 180, 240, 300], [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5], [30, 90, 150, 210, 270, 330], [0, 45, 90, 135, 180, 225, 270, 315], [90, 270, 30, 150, 210, 330], [45, 225, 0, 180], [90, 270, 0, 180, 45, 225]][i];
+  return F.map(a => lobeSVG(a, L * .74, W * .42, fill, op)).join('') + (i >= 4 ? '<ellipse rx="' + (R * .36).toFixed(1) + '" ry="' + (R * .1).toFixed(1) + '" fill="' + fill + '" fill-opacity="' + op + '" stroke="#111" stroke-width="1.2"/>' : '');
+}
+function orbitalLabel(n, type, i) { const nm = ORBNAMES[type][i]; return n + type + (nm ? '<sub>' + nm + '</sub>' : (type === 'f' ? ' #' + (i + 1) : '')); }
+
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function pick(arr, n) { return shuffle(arr).slice(0, n); }
+function range(a, b, skip = []) { const r = []; for (let i = a; i <= b; i++) if (!skip.includes(i)) r.push(i); return r; }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+/* ===== Completion codes ===== */
+const SALT = 'cmk-orbitals-2026';
+function normName(n) { return String(n).toLowerCase().replace(/[^a-z]/g, ''); }
+function makeCode(name, section, score) {
+  const s = normName(name) + '|' + section + '|' + score + '|' + SALT;
+  let h = 5381; for (const c of s) h = (((h * 33) >>> 0) ^ c.charCodeAt(0)) >>> 0;
+  const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let o = '';
+  for (let i = 0; i < 5; i++) { o += A[h % 32]; h = Math.floor(h / 32); }
+  return section + '-' + o;
+}
+
+/* ===== Notation: live superscript ===== */
+function supify(str) {
+  let out = '', depth = 0, afterSub = false, subLetter = '', run = '', bracketPos = 0;
+  for (const raw of str) {
+    let ch = raw;
+    if (ch === '^') continue;
+    if (ch === '[') { depth = 1; bracketPos = 0; afterSub = false; run = ''; out += ch; continue; }
+    if (ch === ']') { depth = 0; afterSub = false; run = ''; out += ch; continue; }
+    if (depth) { // noble-gas symbol inside brackets: capitalize correctly
+      if (/[a-z]/i.test(ch)) { ch = bracketPos === 0 ? ch.toUpperCase() : ch.toLowerCase(); bracketPos++; }
+      out += ch; continue;
+    }
+    const supIdx = SUP.indexOf(ch);
+    if (supIdx >= 0) { if (afterSub || run) { run += supIdx; afterSub = false; } out += ch; continue; }
+    if (/[0-9]/.test(ch)) {
+      if (out.endsWith(']')) out += ' ';
+      if (afterSub) { out += SUP[+ch]; run = ch; afterSub = false; continue; }
+      if (run) {
+        const cand = run + ch;
+        if ((subLetter === 'd' || subLetter === 'f') && run === '1' && +cand <= CAP[subLetter]) { out += SUP[+ch]; run = cand; continue; }
+        out += ' ' + ch; run = ''; continue;
+      }
+      out += ch; continue;
+    }
+    if (/[spdf]/i.test(ch) && /[1-7]$/.test(out)) { ch = ch.toLowerCase(); out += ch; afterSub = true; subLetter = ch; run = ''; continue; }
+    afterSub = false; run = '';
+    out += ch;
+  }
+  return out;
+}
+function attachSupInput(input) {
+  input.setAttribute('autocomplete', 'off'); input.setAttribute('spellcheck', 'false');
+  input.addEventListener('input', () => {
+    const pos = input.selectionStart, v = input.value, nv = supify(v);
+    if (nv !== v) { const np = supify(v.slice(0, pos)).length; input.value = nv; input.setSelectionRange(np, np); }
+  });
+}
+function parseNotation(str) {
+  const s = supify(str).trim();
+  if (!s) return { error: 'Type your notation first.' };
+  let rest = s, core = null;
+  const m = /^\[\s*([A-Za-z]{1,2})\s*\]/.exec(rest);
+  if (m) { core = m[1]; rest = rest.slice(m[0].length); }
+  if (rest.includes('[') || rest.includes(']')) return { error: 'A noble gas in brackets can only go at the very start.' };
+  const terms = []; const re = /\s*(\d)([spdf])([⁰¹²³⁴⁵⁶⁷⁸⁹]+)\s*/y; let i = 0;
+  while (i < rest.length) {
+    re.lastIndex = i; const t = re.exec(rest);
+    if (!t) {
+      const bad = rest.slice(i).trim().split(/\s+/)[0];
+      if (/^\d[spdf]$/.test(bad)) return { error: '"' + bad + '" is missing its number of electrons (the superscript).' };
+      return { error: 'I can’t read "' + bad + '". Each part should look like 2p⁶: energy level, subshell, electrons.' };
+    }
+    terms.push({ sub: t[1] + t[2], n: +t[1], type: t[2], c: +fromSup(t[3]) }); i = re.lastIndex;
+  }
+  return { core, terms };
+}
+const SUBS_IN_LEVEL = { 1: 's', 2: 'sp', 3: 'spd', 4: 'spdf', 5: 'spdf', 6: 'spd', 7: 'sp' };
+function checkNotation(str, Z, mode) { // mode: 'full' | 'abbr'
+  const el = NAME[Z], P = parseNotation(str);
+  if (P.error) return { ok: false, msg: P.error };
+  if (Z <= 2 && mode === 'abbr') mode = 'full';
+  if (mode === 'full' && P.core) return { ok: false, msg: 'For this one, write the full notation, starting from 1s, with no noble gas in brackets.' };
+  if (mode === 'abbr' && !P.core) return { ok: false, msg: 'Use noble-gas shorthand: start with the right noble gas in brackets, like [Ne].' };
+  const have = {};
+  if (P.core) {
+    if (['Xe','Rn','Og'].includes(P.core)) return { ok: false, msg: 'The noble gas in brackets must come before ' + el + ' on the periodic table.' };
+    if (!(P.core in NOBLE)) return { ok: false, msg: '[' + esc(P.core) + '] is not a noble gas. Use He, Ne, Ar, or Kr.' };
+    if (NOBLE[P.core] >= Z) return { ok: false, msg: 'The noble gas in brackets must come before ' + el + ' on the periodic table.' };
+    if (P.core !== coreFor(Z)) return { ok: false, msg: 'Use the noble gas at the end of the row (period) just before ' + el + '.' };
+    for (const [s, c] of config(NOBLE[P.core])) have[s] = c;
+  }
+  if (!P.terms.length) return { ok: false, msg: 'After the noble gas, add the subshells for the remaining electrons.' };
+  for (const t of P.terms) {
+    if (!SUBS_IN_LEVEL[t.n] || !SUBS_IN_LEVEL[t.n].includes(t.type))
+      return { ok: false, msg: 'There is no ' + t.sub + ' subshell. Energy level ' + t.n + ' has only ' + (SUBS_IN_LEVEL[t.n] || '').split('').join(', ') + ' subshells.' };
+    if (t.c > CAP[t.type]) return { ok: false, msg: 'A ' + t.type + ' subshell holds at most ' + CAP[t.type] + ' electrons. Check ' + t.sub + '.' };
+    if (t.c === 0) return { ok: false, msg: 'Leave out subshells with no electrons.' };
+    if (have[t.sub] !== undefined) return { ok: false, msg: P.core && config(NOBLE[P.core]).some(x => x[0] === t.sub) ?
+      t.sub + ' is already included inside [' + P.core + ']. Start with the subshell after the noble gas.' : 'You listed ' + t.sub + ' twice.' };
+    have[t.sub] = t.c;
+  }
+  const total = Object.values(have).reduce((a, b) => a + b, 0);
+  if (total !== Z) return { ok: false, msg: 'Your notation shows ' + total + ' electrons. A neutral ' + el + ' atom has ' + Z + ' (its atomic number).' };
+  const want = {}; for (const [s, c] of config(Z)) want[s] = c;
+  for (const s of ORDER) if (have[s] && !want[s])
+    return { ok: false, msg: 'Right number of electrons, but some are in ' + s + ', which should still be empty. Fill lower-energy subshells first.' };
+  for (const s of ORDER) {
+    if ((have[s] || 0) !== (want[s] || 0)) {
+      if (!want[s]) return { ok: false, msg: 'Right number of electrons, but some are in ' + s + ', which should still be empty. Fill lower-energy subshells first.' };
+      if ((have[s] || 0) < want[s] && want[s] === CAP[s[1]]) return { ok: false, msg: 'Fill ' + s + ' completely before moving to higher-energy subshells.' };
+      return { ok: false, msg: 'Check how many electrons go in ' + s + '. Follow the filling order.' };
+    }
+  }
+  const idx = P.terms.map(t => ORDER.indexOf(t.sub));
+  const fillOrder = idx.every((v, k) => k === 0 || v > idx[k - 1]);
+  const nl = P.terms.map(t => t.n * 10 + 'spdf'.indexOf(t.type));
+  const nOrder = nl.every((v, k) => k === 0 || v > nl[k - 1]);
+  if (!fillOrder && !(ACCEPT_N_ORDER && nOrder)) return { ok: false, msg: 'All the electrons are right, but list the subshells in filling order (1s, 2s, 2p, 3s, 3p, 4s, 3d, 4p).' };
+  return { ok: true, msg: '' };
+}
+
+/* ===== Quiz engine ===== */
+function makeQuiz(container, questions, onChange) {
+  const st = questions.map(() => ({ tries: 0, first: null, done: false, shown: false, sel: null }));
+  questions.forEach((q, i) => {
+    const el = document.createElement('div'); el.className = 'q'; container.appendChild(el);
+    const id = 'q' + Math.random().toString(36).slice(2, 8);
+    let body = '<div><span class="num">' + (q.label || ('Q' + (i + 1))) + '</span>' + q.q + '</div>';
+    if (q.type === 'text') body += '<div style="margin-top:8px;max-width:520px"><input type="text" id="' + id + '" placeholder="' + esc(q.placeholder || '') + '" aria-label="Your answer"></div>';
+    else body += '<div class="choices">' + q.choices.map((c, k) => '<button class="choice" data-k="' + (k + 1) + '"><span class="cn">(' + (k + 1) + ')</span><span>' + c + '</span></button>').join('') + '</div>';
+    body += '<div class="actions"><button class="primary chk">Check</button><button class="show hidden">Show answer</button></div><div class="fbx"></div>';
+    el.innerHTML = body;
+    const fbx = el.querySelector('.fbx'), chk = el.querySelector('.chk'), show = el.querySelector('.show');
+    const inp = q.type === 'text' ? el.querySelector('input') : null;
+    if (inp && q.notation) attachSupInput(inp);
+    if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter') chk.click(); });
+    el.querySelectorAll('.choice').forEach(b => b.addEventListener('click', () => {
+      if (st[i].done) return; el.querySelectorAll('.choice').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); st[i].sel = +b.dataset.k;
+    }));
+    const finish = (good) => {
+      st[i].done = true; chk.disabled = true; show.classList.add('hidden');
+      if (inp) inp.disabled = true;
+      el.querySelectorAll('.choice').forEach(x => { x.disabled = true; if (+x.dataset.k === q.answer) x.classList.add('right'); });
+      el.classList.add(good ? 'done-good' : 'done-shown'); onChange && onChange();
+    };
+    chk.addEventListener('click', () => {
+      if (st[i].done) return;
+      let ok, msg;
+      if (inp) { const r = q.check(inp.value); if (r.empty) { fbx.innerHTML = '<div class="fb info">Type an answer first.</div>'; return; } ok = r.ok; msg = r.msg; }
+      else { if (!st[i].sel) { fbx.innerHTML = '<div class="fb info">Pick a choice first.</div>'; return; } ok = st[i].sel === q.answer; msg = q.hints && q.hints[st[i].sel]; }
+      st[i].tries++; if (st[i].first === null) st[i].first = ok;
+      if (ok) { fbx.innerHTML = '<div class="fb good">✅ Correct! ' + (q.why || '') + '</div>'; finish(true); }
+      else {
+        fbx.innerHTML = '<div class="fb bad">❌ Not yet. ' + (msg || q.hint || 'Look back at the model above and try again.') + '</div>';
+        el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+        if (st[i].tries >= 2) show.classList.remove('hidden');
+      }
+    });
+    show.addEventListener('click', () => {
+      st[i].shown = true;
+      fbx.innerHTML = '<div class="fb info">Answer: ' + (q.type === 'text' ? q.answerText : '(' + q.answer + ')') + '. ' + (q.why || '') + '</div>';
+      finish(false);
+    });
+  });
+  return {
+    total: questions.length,
+    score: () => st.filter(s => s.first === true).length,
+    allDone: () => st.every(s => s.done)
+  };
+}
+
+/* ===== Completion panel ===== */
+function makeCompletion(container, section, title, parts) {
+  // parts: () => {ready:boolean, score:number, total:number, remaining:string}
+  container.className = 'complete';
+  container.innerHTML = '<h3 style="margin-top:0">🔑 ' + title + ' completion code</h3><div class="cbody"></div>';
+  const body = container.querySelector('.cbody'); let issued = false;
+  function render() {
+    if (issued) return; const p = parts();
+    if (!p.ready) { container.classList.remove('ready'); body.innerHTML = '<p class="small">' + p.remaining + '</p>'; return; }
+    container.classList.add('ready');
+    body.innerHTML = '<p>Nice work! Type your <b>first name and last initial</b> exactly as you will on the Google Form.</p>' +
+      '<div class="row" style="align-items:center"><input type="text" class="nm" placeholder="e.g., Maria G" style="max-width:260px"><button class="primary go" style="flex:0 0 auto">Get my code</button></div><div class="out"></div>';
+    const nm = body.querySelector('.nm'), go = body.querySelector('.go'), out = body.querySelector('.out');
+    go.addEventListener('click', () => {
+      if (normName(nm.value).length < 2) { out.innerHTML = '<div class="fb info">Type your first name and last initial.</div>'; return; }
+      const q = parts(); issued = true;
+      out.innerHTML = '<p style="margin:10px 0 0">Your code for <b>' + esc(nm.value.trim()) + '</b>:</p><div class="code">' + makeCode(nm.value, section, q.score) + '</div>' +
+        '<p>First-try score: <b>' + q.score + ' / ' + q.total + '</b></p><p class="small">Copy this code and your score into the Google Form. Write them down before you leave this page — the code is not saved.</p>';
+      nm.disabled = true; go.disabled = true;
+    });
+  }
+  render(); return render;
+}
+
+/* ===== Orbital-diagram rule checker ===== */
+function validateBoard(boxes, subs, want, o) {
+  o = o || {}; const cnt = s => boxes[s].reduce((a, b) => a + b.length, 0);
+  const t = subs.reduce((a, s) => a + cnt(s), 0);
+  if (t !== want) return o.countMsg ? o.countMsg(t) : (t < want ? 'You placed ' + t + ' electrons. You need ' + want + '. Add ' + (want - t) + ' more.' : 'You placed ' + t + ' electrons, but you need only ' + want + '. Remove ' + (t - want) + '.');
+  for (const s of subs) for (const arr of boxes[s]) if (arr.length === 2 && arr[0] === arr[1])
+    return '<b>Pauli exclusion principle:</b> two electrons in the same ' + s + ' orbital have the same spin. No two electrons can be exactly identical, so one must be spin up and the other spin down (↑↓).';
+  if (o.aufbau !== false) for (let i = 0; i < subs.length; i++) {
+    const s = subs[i]; if (cnt(s) < CAP[s[1]]) { const later = subs.slice(i + 1).find(x => cnt(x) > 0);
+      if (later) return '<b>Aufbau principle:</b> the ' + s + ' subshell is not full, but you put electrons in ' + later + ', which is higher in energy. Fill the lowest-energy subshells first.'; }
+  }
+  for (const s of subs) {
+    const e = cnt(s), k = NORB[s[1]]; if (!e) continue;
+    const singles = boxes[s].filter(b => b.length === 1), pairs = boxes[s].filter(b => b.length === 2).length;
+    if ((e <= k && pairs > 0) || (e > k && pairs !== e - k)) return "<b>Hund's rule:</b> in the " + s + ' subshell, place one electron into each orbital before pairing them up.';
+    if (SPIN_UP_FIRST && singles.some(b => b[0] !== 'u')) return "<b>Hund's rule:</b> the unpaired electrons in " + s + ' should all be <b>spin up (↑)</b>. Place 1 electron with spin up in each orbital before pairing.';
+    if (singles.length > 1 && singles.some(b => b[0] !== singles[0][0])) return "<b>Hund's rule:</b> the unpaired electrons in " + s + ' must all have the same spin.';
+  }
+  return null;
+}
+
+/* ===== Drag-and-drop arrow board (mouse, touch, tap-tap, keyboard) ===== */
+function makeArrowBoard(root, opts) {
+  opts = opts || {}; let subs = [], boxes = {}, selected = null, locked = false;
+  root.innerHTML = '<div class="ab"><div class="tray"><button class="token" data-a="u" aria-label="Spin-up electron">' + arrowSVG('u', 46) + '</button>' +
+    '<button class="token" data-a="d" aria-label="Spin-down electron">' + arrowSVG('d', 46) + '</button><span class="tl">drag, or tap then tap a box</span></div>' +
+    '<div style="flex:1 1 380px;min-width:0"><div class="board"></div>' + (opts.lowHigh ? '<div class="lowhigh"><span>◀ lower energy</span><span>higher energy ▶</span></div>' : '') + '</div></div>';
+  const board = root.querySelector('.board');
+  const msg = (h) => opts.onMsg && opts.onMsg(h);
+  function total() { return Object.values(boxes).flat().reduce((a, b) => a + b.length, 0); }
+  function render() {
+    board.innerHTML = '';
+    subs.forEach(s => {
+      const n = +s[0], g = document.createElement('div'); g.className = 'grp'; g.style.setProperty('--c', LV[n]); g.style.setProperty('--ct', LVT[n]);
+      const bx = document.createElement('div'); bx.className = 'boxes';
+      boxes[s].forEach((arr, i) => {
+        const b = document.createElement('button'); b.className = 'gbox'; b.dataset.s = s; b.dataset.i = i;
+        b.setAttribute('aria-label', s + ' orbital ' + (i + 1) + ': ' + (arr.length ? arr.map(arrow).join('') : 'empty'));
+        arr.forEach((a, k) => { const sp = document.createElement('span'); sp.className = 'ar'; sp.innerHTML = arrowSVG(a, 40); sp.title = 'Tap to remove';
+          sp.addEventListener('click', e => { e.stopPropagation(); if (locked) return; if (selected) { place(s, i, selected); return; } arr.splice(k, 1); render(); opts.onChange && opts.onChange(); });
+          b.appendChild(sp); });
+        b.addEventListener('click', () => { if (selected) place(s, i, selected); });
+        bx.appendChild(b);
+      });
+      g.appendChild(bx); const l = document.createElement('span'); l.className = 'lbl orb'; l.textContent = s; g.appendChild(l); board.appendChild(g);
+    });
+    opts.onRender && opts.onRender();
+  }
+  function place(s, i, a) {
+    if (locked) return; const arr = boxes[s][i];
+    if (arr.length >= 2) { msg('<div class="fb bad">That orbital already holds 2 electrons. Each orbital can hold a maximum of 2 electrons (Pauli exclusion principle).</div>'); return; }
+    arr.push(a); msg(''); render(); opts.onChange && opts.onChange();
+  }
+  function setSel(a) { selected = a; root.querySelectorAll('.token').forEach(x => x.classList.toggle('sel', x.dataset.a === a)); }
+  root.querySelectorAll('.token').forEach(tok => {
+    let start = null, ghost = null, hot = null;
+    const boxAt = (x, y) => { const el = document.elementFromPoint(x, y); const b = el && el.closest('.gbox'); return b && board.contains(b) ? b : null; };
+    tok.addEventListener('pointerdown', e => { start = { x: e.clientX, y: e.clientY }; try { tok.setPointerCapture(e.pointerId); } catch (_) {} });
+    tok.addEventListener('pointermove', e => {
+      if (!start) return;
+      if (!ghost && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 6) { ghost = document.createElement('div'); ghost.className = 'ghost'; ghost.innerHTML = arrowSVG(tok.dataset.a, 46); document.body.appendChild(ghost); }
+      if (ghost) { ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px'; const b = boxAt(e.clientX, e.clientY);
+        if (hot !== b) { hot && hot.classList.remove('hot'); hot = b; hot && hot.classList.add('hot'); } }
+    });
+    tok.addEventListener('pointerup', () => {
+      if (!start) return;
+      if (ghost) { ghost.remove(); ghost = null; const b = hot; hot && hot.classList.remove('hot'); hot = null; if (b) place(b.dataset.s, +b.dataset.i, tok.dataset.a); }
+      else setSel(selected === tok.dataset.a ? null : tok.dataset.a);
+      start = null;
+    });
+    tok.addEventListener('pointercancel', () => { start = null; if (ghost) { ghost.remove(); ghost = null; } hot && hot.classList.remove('hot'); hot = null; });
+    tok.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSel(selected === tok.dataset.a ? null : tok.dataset.a); } });
+  });
+  return {
+    setSubs(list) { subs = list.slice(); boxes = {}; subs.forEach(s => boxes[s] = Array.from({ length: NORB[s[1]] }, () => [])); locked = false; render(); },
+    total, render, boxes: () => boxes, subs: () => subs,
+    clear() { if (locked) return; subs.forEach(s => boxes[s] = boxes[s].map(() => [])); render(); },
+    fill(map) { subs.forEach(s => { boxes[s] = fillBoxes(s[1], map[s] || 0).map(x => x.split('')); }); render(); },
+    lock(v) { locked = v; },
+    validate(want, o) { return validateBoard(boxes, subs, want, o); },
+    unpaired() { return Object.values(boxes).flat().filter(b => b.length === 1).length; }
+  };
+}
+
+const LEVELS = { 1: 's', 2: 'sp', 3: 'spd', 4: 'spdf' };
+const ORD = ['', '1st', '2nd', '3rd', '4th'];
+/* ---- zoom illustration ---- */
+(function () {
+  const ne = bohrSVG([2, 8]).replace('<svg ', '<svg x="10" y="25" width="250" height="250" ');
+  let h = ne;
+  h += '<text x="20" y="22" font-size="22" font-family="Cambria Math,Cambria,serif" font-style="italic">Ne</text>';
+  /* zoom lines: the two outer tangent lines of each pair of circles, so they touch both bubbles */
+  const tang = (x1, y1, r1, x2, y2, r2) => { const d = Math.hypot(x2 - x1, y2 - y1), f = Math.atan2(y2 - y1, x2 - x1), a = Math.acos((r1 - r2) / d);
+    return [f + a, f - a].map(t => 'M' + (x1 + r1 * Math.cos(t)).toFixed(1) + ',' + (y1 + r1 * Math.sin(t)).toFixed(1) + ' L' + (x2 + r2 * Math.cos(t)).toFixed(1) + ',' + (y2 + r2 * Math.sin(t)).toFixed(1)).join(' '); };
+  h += '<path d="' + tang(241, 150, 38, 470, 150, 118) + '" stroke="#555" stroke-width="1.5"/>';
+  h += '<circle cx="241" cy="150" r="38" fill="none" stroke="#555" stroke-width="2.5"/>';
+  h += '<circle cx="470" cy="150" r="118" fill="#fff" stroke="#111" stroke-width="2.5"/>';
+  h += '<g transform="translate(470,140)">' + axesSVG(80, true) + [0, 1, 2].map(i => orbitalSVG('p', i, 80, LV[2], .55)).join('') + '</g>';
+  h += '<text x="470" y="258" text-anchor="middle" font-size="17" font-family="Cambria Math,Cambria,serif" font-style="italic" fill="' + LVT[2] + '">2p subshell</text>';
+  h += '<circle cx="528" cy="140" r="34" fill="none" stroke="#555" stroke-width="2.5"/>';
+  h += '<path d="' + tang(528, 140, 34, 700, 150, 105) + '" stroke="#555" stroke-width="1.5"/>';
+  h += '<circle cx="700" cy="150" r="105" fill="#fff" stroke="#111" stroke-width="2.5"/>';
+  h += '<g transform="translate(700,140)">' + axesSVG(70, true) + orbitalSVG('p', 0, 70, LV[2], .85) + '</g>';
+  h += '<text x="700" y="235" text-anchor="middle" font-size="17" font-family="Cambria Math,Cambria,serif" font-style="italic" fill="' + LVT[2] + '">2p<tspan baseline-shift="sub" font-size="12">x</tspan> orbital</text>';
+  h += '<text x="135" y="290" text-anchor="middle" font-size="16" font-weight="700">Energy Level (shell)</text><text x="470" y="290" text-anchor="middle" font-size="16" font-weight="700">Subshell</text><text x="700" y="290" text-anchor="middle" font-size="16" font-weight="700">Orbital</text>';
+  document.getElementById('zoom').innerHTML = h;
+})();
+/* ---- clickable shells ---- */
+const svg = document.getElementById('rings'); const NS = 'http://www.w3.org/2000/svg';
+function mk(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); (parent || svg).appendChild(e); return e; }
+const RR = { 1: 48, 2: 82, 3: 116, 4: 150 };
+for (let n = 4; n >= 1; n--) {
+  const g = mk('g', { class: 'ring', tabindex: 0, role: 'button', 'aria-label': 'Energy level ' + n });
+  mk('circle', { r: RR[n], class: 'hit' }, g); mk('circle', { r: RR[n], class: 'vis', stroke: LV[n] }, g);
+  const t = mk('text', { x: 0, y: -RR[n] - 5, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, fill: LVT[n], stroke: '#fff', 'stroke-width': 5, style: 'paint-order:stroke' }, g); t.textContent = 'n=' + n;
+  g.dataset.n = n; g.addEventListener('click', () => openLevel(n));
+  g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLevel(n); } });
+}
+const nuc = mk('g', { 'pointer-events': 'none' }); nuc.innerHTML = nucleusSVG(10, 7);
+const lb = document.getElementById('lvlbtns');
+[1, 2, 3, 4].forEach(n => { const b = document.createElement('button'); b.textContent = 'n = ' + n; b.dataset.n = n; b.style.borderColor = LV[n]; b.style.color = LVT[n]; b.addEventListener('click', () => openLevel(n)); lb.appendChild(b); });
+
+function orbFig(n, t, i) {
+  return '<div class="orbfig"><svg viewBox="-60 -58 120 112" aria-hidden="true">' + axesSVG(46, true) + orbitalSVG(t, i, 46, LV[n], .85) + '</svg>' +
+    '<div class="on orb" style="color:' + LVT[n] + '">' + orbitalLabel(n, t, i) + ' orbital</div><div class="e2">↓<br>2 electrons</div></div>';
+}
+let curN = 2, combined = false;
+function openLevel(n) {
+  curN = n;
+  svg.querySelectorAll('.ring').forEach(g => g.classList.toggle('on', +g.dataset.n === n));
+  lb.querySelectorAll('button').forEach(b => { const on = +b.dataset.n === n; b.classList.toggle('on', on); b.style.background = on ? LV[n] : '#fff'; b.style.color = on ? '#fff' : LVT[+b.dataset.n]; });
+  const subs = LEVELS[n].split(''); const c = LV[n], ct = LVT[n];
+  let h = '<div class="lvl" style="color:' + ct + '">' + ORD[n] + ' Energy Level (shell)</div><div class="down" style="color:' + ct + '">↓</div><div class="subs">';
+  for (const t of subs) {
+    h += '<div class="subgrp" style="--c:' + c + '"><div class="sh orb" style="color:' + ct + '">' + n + t + ' subshell</div><div class="si">' + NORB[t] + ' orbital' + (NORB[t] > 1 ? 's' : '') + ' · up to ' + CAP[t] + ' electrons</div><div class="down" style="color:' + ct + '">↓</div><div class="orbs">';
+    for (let i = 0; i < NORB[t]; i++) h += orbFig(n, t, i);
+    h += '</div></div>';
+  }
+  h += '</div><div class="tot">' + subs.map(t => '<span class="orb" style="color:' + ct + '">' + n + t + '</span> ' + CAP[t]).join(' + ') + ' = <b>' + 2 * n * n + ' electrons</b> in energy level ' + n + ' &nbsp;(' + n * n + ' orbitals × 2)</div>';
+  if (n === 4) h += '<p class="small" style="margin:6px 0 0">The 4f subshell exists, but it does not fill until much later (after 6s). f orbital shapes are complex; you only need to know there are 7 of them.</p>';
+  document.getElementById('tree').innerHTML = h;
+  buildCombo(n);
+}
+/* ---- separate vs. overlapped view ---- */
+function buildCombo(n) {
+  const subs = LEVELS[n].split(''); const W = 860, rowH = 118, H = Math.max(subs.length * rowH + 20, 300), cx = W / 2, cy = H / 2;
+  let items = '', labels = '';
+  subs.forEach((t, r) => {
+    const k = NORB[t], gap = 104, x0 = W / 2 - (k - 1) * gap / 2 + 60, y = 70 + r * rowH;
+    labels += '<text class="olab" x="40" y="' + (y + 6) + '" font-size="17" font-family="Cambria Math,Cambria,serif" font-style="italic" fill="' + LVT[n] + '">' + n + t + ' subshell</text>';
+    for (let i = 0; i < k; i++) {
+      const x = x0 + i * gap;
+      items += '<g class="og" data-sx="' + x + '" data-sy="' + y + '" style="transform:translate(' + x + 'px,' + y + 'px) scale(1)">' + axesSVG(44, false) + orbitalSVG(t, i, 44, LV[n], .5) + '</g>';
+      labels += '<text class="olab" x="' + x + '" y="' + (y + 56) + '" text-anchor="middle" font-size="13" font-family="Cambria Math,Cambria,serif" font-style="italic" fill="' + LVT[n] + '">' + orbitalLabel(n, t, i).replace(/<sub>(.*?)<\/sub>/, '<tspan baseline-shift="sub" font-size="10">$1</tspan>') + '</text>';
+    }
+  });
+  const sc = Math.min(2.6, (H - 40) / 2 / 46);
+  const box = document.getElementById('combo');
+  box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Orbitals of energy level ' + n + ', shown separately or overlapped">' + items + labels +
+    '<text id="wl" x="' + cx + '" y="' + (H - 12) + '" text-anchor="middle" font-size="18" font-weight="700" fill="' + LVT[n] + '" opacity="0" style="transition:opacity .6s">Energy level ' + n + ': all ' + n * n + ' orbital' + (n > 1 ? 's' : '') + ' together</text></svg>';
+  box.dataset.cx = cx; box.dataset.cy = cy; box.dataset.sc = sc;
+  document.getElementById('comboTitle').textContent = 'Put the orbitals of energy level ' + n + ' together';
+  document.getElementById('comboNote').textContent = n === 1 ? 'Level 1 has only one orbital, so it already is the whole energy level. Try level 2 or 3.' : '';
+  setCombined(combined, true);
+}
+function setCombined(on, instant) {
+  combined = on; const box = document.getElementById('combo'), cx = +box.dataset.cx, cy = +box.dataset.cy, sc = +box.dataset.sc;
+  document.getElementById('bSep').classList.toggle('on', !on); document.getElementById('bCom').classList.toggle('on', on);
+  box.querySelectorAll('.og').forEach((g, k) => {
+    if (instant) g.style.transition = 'none';
+    g.style.transform = on ? 'translate(' + cx + 'px,' + (cy - 8) + 'px) scale(' + sc + ')' : 'translate(' + g.dataset.sx + 'px,' + g.dataset.sy + 'px) scale(1)';
+    if (instant) { void g.getBoundingClientRect(); g.style.transition = ''; } else g.style.transitionDelay = (on ? k * 0.08 : 0) + 's';
+  });
+  box.querySelectorAll('.olab').forEach(t => t.style.opacity = on ? 0 : 1);
+  const wl = box.querySelector('#wl'); if (wl) wl.setAttribute('opacity', on ? 1 : 0);
+}
+document.getElementById('bSep').addEventListener('click', () => setCombined(false));
+document.getElementById('bCom').addEventListener('click', () => setCombined(true));
+openLevel(2);
+
+/* ---- questions ---- */
+const quiz = makeQuiz(document.getElementById('quiz'), [
+  { q: 'How many orbitals make up a p subshell?', choices: ['1', '2', '3', '6'], answer: 3,
+    hints: { 4: '6 is how many <i>electrons</i> a p subshell holds. How many orbitals hold them?', 1: 'That is an s subshell. Click a shell that has a p subshell.', 2: 'Count the orbitals inside a p subshell group.' },
+    why: 'A p subshell has 3 orbitals (p<sub>x</sub>, p<sub>y</sub>, p<sub>z</sub>).' },
+  { type: 'text', q: 'What is the maximum number of electrons the third energy level (<i>n</i> = 3) can hold?', placeholder: 'Type a number', answerText: '18',
+    check: v => { const t = v.trim(); if (!t) return { empty: true }; const ok = +t === 18; return { ok, msg: ok ? '' : 'Click n = 3. Count its orbitals, then remember each orbital holds 2 electrons.' }; },
+    why: 'Level 3 has 3s (1 orbital) + 3p (3) + 3d (5) = 9 orbitals; 9 × 2 = 18 electrons.' },
+  { q: 'Which subshell does <b>not</b> exist?', choices: ['2s', '2p', '2d', '3d'], answer: 3,
+    hints: { 1: 'Open level 2. Is 2s there?', 2: 'Open level 2. Is 2p there?', 4: 'Open level 3. Is 3d there?' },
+    why: 'Energy level 2 has only two subshells: 2s and 2p. The first d subshell is 3d.' },
+  { q: 'What is the maximum number of electrons that can occupy a single orbital?', choices: ['1', '2', '6', '8'], answer: 2,
+    hints: { 3: '6 is a whole p subshell (3 orbitals).', 4: '8 is all of energy level 2.' }, why: 'Any orbital, whether s, p, d, or f, holds a maximum of 2 electrons.' },
+  { q: 'Which statement correctly describes subshells and orbitals?', choices: ['A subshell is a group of orbitals with the same energy and shape, and each orbital holds up to 2 electrons.', 'An orbital is a group of subshells, and each subshell holds up to 2 electrons.', 'Every subshell contains exactly 3 orbitals.', 'An energy level is one small part of a subshell.'], answer: 1,
+    hints: { 2: 'Look at the zoom picture: which is inside which?', 3: 'Compare the s, p, and d subshells in the explorer.', 4: 'Energy level → subshell → orbital: which is the biggest?' },
+    why: 'Energy levels contain subshells, subshells contain orbitals, and each orbital holds up to 2 electrons.' },
+  { q: 'Which statement correctly compares the 1s and 2s orbitals?', choices: ['Both are spheres, and the 2s orbital is larger and higher in energy.', 'The 1s orbital is a sphere, and the 2s orbital is a dumbbell.', 'Both are spheres of the same size.', 'The 2s orbital holds more electrons than the 1s orbital.'], answer: 1,
+    hints: { 2: 'Which subshell is dumbbell-shaped: s or p?', 3: 'Shells farther from the nucleus are larger.', 4: 'Every orbital holds a maximum of 2 electrons.' },
+    why: 'All s orbitals are spheres; orbitals in higher energy levels are larger and higher in energy.' },
+  { type: 'text', q: 'How many orbitals in total are in the second energy level (<i>n</i> = 2)?', placeholder: 'Type a number', answerText: '4',
+    check: v => { const t = v.trim(); if (!t) return { empty: true }; const ok = +t === 4; return { ok, msg: ok ? '' : (+t === 8 ? '8 is the number of <i>electrons</i>. Count the orbitals instead.' : (+t === 2 ? '2 is the number of <i>subshells</i>. Count the orbitals inside them.' : 'Click n = 2 and count every orbital in 2s and 2p.')) }; },
+    why: '2s has 1 orbital and 2p has 3, so level 2 has 4 orbitals.' }
+], () => refresh());
+const refresh = makeCompletion(document.getElementById('done'), 'ATOM', 'Shells & Orbitals', () => ({
+  ready: quiz.allDone(), score: quiz.score(), total: quiz.total, remaining: 'Finish all ' + quiz.total + ' questions to unlock your code.' }));
+</script><script>window.SITE_MODE="gsites";</script>
+<script src="site.js?v=61fcf6cf63"></script>
+<script>/* Wrap each h2 section of an orbital page into a notes card (teal tile + body), like the notes pages */
+(function(){
+  var wrap=document.querySelector('.wrap'); if(!wrap) return;
+  var band=wrap.querySelector('.band');
+  if(band && !band.querySelector('.enrich-pill')){ var pill=document.createElement('span'); pill.className='enrich-pill'; pill.textContent='Enrichment: Orbitals'; band.insertBefore(pill, band.firstChild); }
+  var title=band&&band.querySelector('h1')?band.querySelector('h1').textContent:'';
+  var kids=Array.prototype.slice.call(wrap.children);
+  var groups=[], cur=null;
+  kids.forEach(function(el){
+    if(el===band) return;
+    if(el.tagName==='H2'){ cur={title:el.textContent, nodes:[], h:el}; groups.push(cur); return; }
+    if(!cur){ cur={title:title, nodes:[], h:null}; groups.push(cur); }
+    cur.nodes.push(el);
+  });
+  groups.forEach(function(g){
+    if(!g.nodes.length && !g.h) return;
+    var sec=document.createElement('section'); sec.className='ocard';
+    var tile=document.createElement('div'); tile.className='otile';
+    var h=document.createElement('h2'); h.textContent=g.title.replace(/^\d+\s*·\s*/,''); if(g.h&&g.h.id) h.id=g.h.id; tile.appendChild(h);
+    var body=document.createElement('div'); body.className='obody';
+    sec.appendChild(tile); sec.appendChild(body);
+    var anchor=g.h||g.nodes[0]; wrap.insertBefore(sec, anchor);
+    if(g.h) g.h.remove();
+    g.nodes.forEach(function(n){ body.appendChild(n); });
+  });
+})();
+</script>
+<script>AS.chrome("orb-1-shells");</script>
+</body></html>

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Lab Skills Notes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="site.css?v=61fcf6cf63">
+<link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
+</head>
+<body>
+<style>
+.toc{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.tcard{display:grid;grid-template-columns:64px minmax(0,1fr);text-decoration:none;color:var(--body);background:var(--panel);border:1px solid var(--line);border-radius:4px;overflow:hidden;box-shadow:var(--shadow);transition:transform .12s, border-color .12s}
+.tcard:hover{transform:translateY(-2px);border-color:var(--teal)}
+.tcard .num{background:var(--teal);color:#fff;font-size:26px;font-weight:500;display:flex;align-items:flex-start;justify-content:center;padding-top:14px}
+.tcard .tc{padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.tcard h3{font-size:18.5px}
+.tcard p{font-size:14.5px}
+.tcard .tools{display:flex;flex-wrap:wrap;gap:5px}
+.tcard .tools span{font-size:12px;font-weight:600;color:var(--teal-ink);background:var(--row);border:1px solid var(--row2);padding:1px 7px;border-radius:99px}
+.tcard.arcade .num{background:var(--orange)}
+.tcard.enr .num{background:var(--purple)}
+.enrich{border:2px dashed var(--purple);border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;background:var(--panel)}
+.enrich h2{font-size:22px;color:var(--purple)}
+.enrich ol{margin:0;padding-left:22px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 20px;font-size:15px}
+.howto{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.howto div{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:12px 14px;font-size:15px}
+.howto b{display:block;color:var(--ink);margin-bottom:3px}
+</style>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-t">
+      <span class="eyebrow">Regents Chemistry · Unit 0</span>
+      <h1>Lab Skills &amp; Measurement</h1>
+      <p>The tools of the trade: what we measure and in what units, how to read lab instruments, significant figures, accuracy and precision, and converting units with dimensional analysis.</p>
+      <div class="pe-chips"><span>SEP: Planning &amp; Carrying Out Investigations</span><span>SEP: Using Mathematics</span><span>CCC: Scale, Proportion &amp; Quantity</span></div>
+    </div>
+    <div class="hero-art" id="hero-art"></div>
+  </section>
+
+  <section class="howto" aria-label="How to use these pages">
+    <div><b>Read the notes</b>Work through each page from top to bottom. The notes match what we do in class, so use them to review or to catch up on a day you missed.</div>
+    <div><b>Run the labs</b>Bordered “Lab” boxes are simulations. Drag objects onto rulers and balances, pour liquids, and zoom in to read instruments.</div>
+    <div><b>Check yourself</b>Every page ends with a Learning Check of Regents-style questions. Your first answer is the one that counts.</div><div><b>Tools on every page</b>Open a periodic table, the Reference Tables or a calculator from the top bar. Drag them anywhere on the page.</div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:12px">
+    <h2 style="font-size:26px">Subtopics</h2>
+    <div class="toc" id="toc"></div>
+  </section>
+</main>
+
+
+<script>window.SITE_MODE="gsites";</script>
+<script src="site.js?v=61fcf6cf63"></script>
+<script>(function(){
+
+const A=AS, L=A.U0;
+A.$("#hero-art").innerHTML=`<div style="background:#fff;border-radius:10px;padding:10px;display:flex;gap:12px;align-items:flex-end"><svg width="120" height="200" viewBox="0 0 120 200" aria-hidden="true">${L.cyl(30,{top:22,bot:182,max:50,step:1,major:10,cw:40,level:36.7})}</svg><svg width="100" height="200" viewBox="0 0 100 200" aria-hidden="true">${L.thermometer(30,{min:0,max:50,px:2.7,bot:196,val:24.6})}</svg>${A.U1.balance("12.50 g",L.weighables[0].draw(140,100),{w:180,h:129})}</div>`;
+const blurbs={
+ "l-quantities":["Every measurement has a number and a unit. The SI system, and the six quantities we measure in chemistry: length, mass, volume, temperature, energy and moles.",["Units & tools sort","Pick the unit"]],
+ "l-scinot":["Writing very large and very small numbers as a power of 10, and entering them on a calculator.",["Decimal Hopper","Converter","Which is larger?"]],
+ "l-metric":["Base units and the prefixes kilo-, centi-, milli-, micro- and nano-. Converting to and from base units.",["Zoom through the metric system","Prefix match","Metric converter"]],
+ "l-measure":["Reading rulers, meter sticks, graduated cylinders, thermometers and balances: certain digits plus one estimated digit.",["Measurement station","Record it right"]],
+ "l-sigfigs":["Which digits are significant, which zeros count, and the Atlantic-Pacific Rule.",["Sig fig highlighter","Tap the digits","Count the sig figs"]],
+ "l-sigcalc":["Rounding answers when adding, subtracting, multiplying and dividing measurements.",["Sig fig calculator","Round it right"]],
+ "l-accuracy":["Accuracy vs. precision, and calculating percent error.",["Target practice","Calibration check","Percent error practice"]],
+ "l-temp":["The Celsius and Kelvin scales and converting with K = °C + 273.15.",["Celsius–Kelvin thermometer","Convert it!"]],
+ "l-convert":["Equivalences, conversion factors and the step-by-step factor-label method, including metric prefixes and multistep conversions.",["Conversion factor builder","Which conversion factor?"]],
+ "l-method":["How a scientific investigation works, told through the discovery of the ozone hole, with each step drawn as a loop.",["The investigation loop","Predict, then explain"]],
+ "l-observe":["Observations and inferences, qualitative and quantitative observations, and models of things too small to see.",["What do you see?","Which model fits?"]],
+ "l-hypothesis":["Testable hypotheses, predictions and the “because” behind them, and how evidence rules explanations out, told through the Lake Nyos disaster.",["Hypothesis builder","Test the hypotheses","Testable or not?"]],
+ "l-laws":["What a scientific law describes, what a theory explains, and how peer review and replication check a claim before it is trusted.",["What or why?","Law or theory?","A paper's journey","Would you trust it?"]],
+  "l-design":["Independent, dependent and controlled variables, control groups and how to design a controlled experiment.",["Independent, dependent or controlled?","Plan an investigation","Design a controlled experiment","What’s wrong with this experiment?"]],
+ "l-analyze":["Describing patterns and trends, the mean of repeated trials, outliers, and calculations that put results on the same basis.",["Describe the pattern","Spot the outlier"]],
+ "l-graphs":["Making and reading graphs, slope, and direct and inverse relationships.",["Build a graph","Relationship explorer","Which graph?"]],
+ "l-linearize":["Enrichment: turning a curved graph into a straight line to find the relationship and its constant.",["Make it straight"]],
+ "l-cer":["Claims, evidence and reasoning: how to answer a scientific question and how written answers are scored.",["CER builder","Sharpen the evidence","Score it like a rater","CER writer","Design-and-run sandbox"]],
+ "l-practice":["Games from every subtopic in one place.",["Measurement station","Sig figs","Conversions"]]
+};
+A.$("#toc").innerHTML=A.UNIT0.map((p,i)=>{ const b=blurbs[p.slug]; const last=p.slug==="l-practice"; return `<a class="tcard${last?" arcade":""}" href="${p.slug}.html"><span class="num">${last?"★":i+1}</span><span class="tc"><h3>${p.title}</h3><p>${b[0]}</p><span class="tools">${b[1].map(t=>`<span>${t}</span>`).join("")}</span></span></a>`; }).join("");
+
+})();</script>
+<script>AS.U3.addSources("u0home");AS.completion(document.querySelector(".wrap"),"u0home");AS.chrome("u0home");</script>
+</body>
+</html>

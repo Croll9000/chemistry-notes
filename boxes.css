@@ -1,0 +1,141 @@
+/* boxes.css: one look for word banks, cards, the boxes cards go into, boxes to type in, and boxes of text.
+   Load it after site.css. Teal is var(--teal), so enrichment pages turn purple by themselves.
+   The one rule to remember: inside an activity, a dashed line always means "a card goes here". */
+:root{
+ /* text sizes, from the font chart in the style guide. Change a size here and every box follows. Fonts are the site's own: --f-body and --f-math */
+ --bx-word:16px;--bx-second:14px;--bx-minor:12px;--bx-math:20px;--bx-math-phone:18px;--bx-formula:22px;--bx-name:20px;--bx-symbol:24px;
+ --bx-edge:#7d8a92;--bx-line:var(--line,#cfdde1);--bx-dark:var(--teal-deep,#0e5f72);--bx-pick:#cdeaf3;--bx-over:#e6f5f9;
+ --bx-ok:#00843c;--bx-okf:#e3f6ea;--bx-no:#c40000;--bx-nof:#fde8e8;
+ --bx-fix:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Ccircle cx='9' cy='9' r='8' fill='%23fff' stroke='%23b45f06' stroke-width='1.6'/%3E%3Cpath d='M9 4.8v5' stroke='%23b45f06' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle cx='9' cy='12.8' r='1.3' fill='%23b45f06'/%3E%3C/svg%3E");
+ --bx-yes:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Ccircle cx='9' cy='9' r='8' fill='%23fff' stroke='%2300843c' stroke-width='1.6'/%3E%3Cpath d='M5 9.4l2.7 2.7 5.3-5.8' fill='none' stroke='%2300843c' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+ --bx-x:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Ccircle cx='9' cy='9' r='8' fill='%23fff' stroke='%23c40000' stroke-width='1.6'/%3E%3Cpath d='M6 6l6 6M12 6l-6 6' stroke='%23c40000' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E")}
+
+/* 1. Cards */
+:root :is(.dd-card,.tx-src,.eq2-tile,.mo-chip,.rx-card,.ig-ind,.cal-card,.vs-card,.mm-chip,.eb-chip,.zi-chip,.src:not(:has(>.og-card)),.sen-i,.bkb-card,.pz-src,.ch-src:not(.ch-fac),.g8-src,.t7-unk-on,.dr-ion,.xc-chip,.bx-card){position:relative;min-height:40px;padding:4px 12px;border:2px solid var(--teal,#40BAD2);border-radius:8px;background:#fff;color:var(--ink,#1b2328);font-size:var(--bx-word);font-weight:500;line-height:1.3;text-align:center;box-shadow:none;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+:root .eq2-tile{display:inline-block;max-width:100%;padding-top:7px;padding-bottom:7px;box-sizing:border-box;line-height:1.4}
+:root .eq2-step{vertical-align:middle}
+:root :is(.dd-card,.cal-card,.bx-card){display:inline-flex;align-items:center;justify-content:center;gap:0}
+:root :is(.dd-card,.tx-src,.eq2-tile,.mo-chip,.rx-card,.ig-ind,.cal-card,.vs-card,.bx-card):hover{background:#f1f9fb;border-color:var(--teal,#40BAD2);outline:0}
+:root :is(.dd-card,.tx-src,.eq2-tile,.src,.sen-i,.bkb-card,.ch-src,.t7-unk-on,.dr-ion,.xc-chip,.bx-card):is(.armed,.sel),:root :is(.vs-card,.cal-card).sel,:root .rx-card[aria-pressed="true"]{background:var(--bx-pick)!important;border-color:var(--bx-dark)!important;outline:0;box-shadow:0 0 0 1.5px var(--bx-dark)!important}
+:root :is(.dd-card,.eq2-tile,.vs-card,.bx-card):focus-visible{outline:3px solid var(--bx-dark);outline-offset:2px}
+/* the copy that follows the pointer. It has to be fixed, or it lands at the bottom of the page and nothing seems to move */
+body>:is([class*="-ghost"],.dr-fly):not(#z){position:fixed!important;z-index:9999;margin:0!important;pointer-events:none}
+:root :is(.dd-ghost,.eq2-ghost){transform:translate(-50%,-50%)}:root .dd-away{opacity:.3}
+:root :is(.dd-ghost,.dr-fly,.eq2-ghost,.vs-ghost,.ch-ghost,.cx-ghost,.bx-ghost){box-shadow:0 7px 18px rgba(0,0,0,.26)!important;cursor:grabbing}
+:root .dd-card .uses{font-size:var(--bx-minor);background:var(--bx-dark)}
+/* a value in a problem that can be dragged is a small card. After it is used, it stays readable */
+:root :is(.tx-src,.ch-src:not(.ch-fac),.g8-src,.t7-unk-on):not(.x-){display:inline-block;min-height:0;margin:1px 0;padding:1px 8px;font-weight:600;line-height:1.35}
+:root .cx-ghost{border:2px solid var(--teal);border-radius:8px;background:#fff;color:var(--ink)}
+:root .tx-src.used{border-color:var(--bx-line);background:#fff;color:#4a5257}
+:root .bx-away{opacity:.3}
+:root :is(.eq2-tile,.dr-ion,.xc-chip).used,:root .eq2-cards .eq2-tile.placed{opacity:.45}
+
+/* What is inside a card. Everything is centered, except sentences, which start at the left. Sizes are at the top of this file */
+:root .dd-in{min-width:0}
+:root :is(.dd-card,.bx-card).long{justify-content:flex-start;text-align:left}
+:root .dd-card .uses{margin-left:8px;padding:1px 7px;font-weight:700}
+/* a quantity: math font, slanted, with a space before the unit */
+:root :is(.dd-card.qcard,.eq2-tile[data-v],.ac-tg .eq2-tile,.ac-tg-slot.full,.eq2-slot.full,.eq2-cell,.bx-num){align-items:center;font:italic var(--bx-math)/1.25 var(--f-math,"LippOps",Cambria,serif)}
+:root .dd-card.qcard i{margin-left:.25em}:root .dd-card.qcard .s6-sp{margin-left:.25em;font-family:inherit;font-size:1em}
+/* a value that was put into an equation or a table of values */
+:root .tx-chip.tx-chip{font:italic var(--bx-math)/1.25 var(--f-math,"LippOps",Cambria,serif)}
+/* an element: number, symbol, name, then any data. No second frame inside the card */
+:root :is(.dd-card,.src):has(>.og-card),:root .dd-card:has(>.cs-c),:root .u4tile{width:104px;min-height:92px;padding:6px 4px;border:2px solid var(--teal);border-radius:8px;background:#fff;box-sizing:border-box}
+:root .u4tile{background:#fff!important;border-color:var(--teal)!important}
+:root .src:has(>.og-card),:root .u4tile{display:flex;flex-direction:column;align-items:center;justify-content:center}
+:root :is(.dd-card,.src)>.og-card,:root .dd-card>.cs-c,:root .bx-el{display:flex;flex-direction:column;align-items:center;gap:1px;width:100%;padding:0;border:0;background:none;line-height:1.2;text-align:center;color:var(--ink)}
+:root :is(.dd-card,.src)>.og-card :is(small,b),:root .dd-card>.cs-c :is(span,b),:root .u4tile :is(small,span,b),:root .bx-el :is(small,b){display:block;font-size:var(--bx-second);font-weight:400;color:#4a5257}
+:root :is(.dd-card,.src)>.og-card b,:root .dd-card>.cs-c b,:root .u4tile b,:root .bx-el b{font-size:var(--bx-symbol);font-weight:700;line-height:1.15;color:var(--ink)}
+/* a formula with a name, or a picture with a name: one above the other */
+:root :is(.rx-card,.eb-chip,.bx-two){display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.25;text-align:center}
+:root :is(.rx-card,.eb-chip,.bx-two) :is(b,.eb-l){font-size:var(--bx-name);font-weight:600;color:var(--ink)}
+:root :is(.rx-card,.eb-chip,.bx-two) small{font-size:var(--bx-second);font-weight:400;color:#4a5257}
+:root :is(.vs-card,.dd-card:has(>svg)){flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:var(--bx-word);font-weight:500}
+:root .dd-card:has(>svg) b{font-weight:500}:root .mg-c,:root .dd-in,:root .dd-in>span:only-child{font-weight:500!important}
+
+/* 2. Boxes that cards go into. Every box looks the same, right or wrong, until Check */
+:root :is(.da-slot:not(.ty),.t7-vc-b,.eq2-cell,.eq2-zone:not(.eq2-tray),.eq2-slot,.ac-tg-slot:not(.un),.g8-slot,.rk-slot,.vs-bin,.mm-slot,.cal-z,.cx-dd .tx-body,.cx-drop,.t7-lh-slot,.dd-bin,.dd-slot,.cs-slot:not(.fixed,.filled,.found),.xc-slot:not(.on),.eb-zone,.u4zone:not([data-filled]),.rx-flask,.ch-drop:not(.full,.ch-chain),.bm-slot,.en-slot,.ce-slot:not(.full,.on,.filled),.pa-slot:not(.full,.on,.filled),.dr-slot:not(.on),.e61-cell:not(.set),.bx-box){border:2px dashed var(--bx-edge);border-radius:10px;background:#fff}
+:root :is(.da-slot:not(.ty),.eq2-cell,.eq2-slot,.ac-tg-slot:not(.un),.eq2-zone,.cx-dd .tx-body,.cx-drop,.bx-box){min-width:92px;min-height:48px}
+:root :is(.da-slot:not(.ty),.t7-vc-b,.bx-box){padding:2px}
+:root .ac-tg-eq{align-items:flex-end;line-height:48px}:root .bx-lab{line-height:1.25}
+:root :is(.eq2-slot,.ac-tg-slot:not(.un)){display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;color:var(--ink)}
+:root :is(.eq2-slot,.ac-tg-slot,.kq-zone).full{position:relative;border:2px solid var(--teal);border-radius:8px;background:#fff}
+:root .mm-slot:not(.on){color:transparent}
+:root .mm-slot.on{border:2px solid var(--teal);color:var(--ink);font-size:var(--bx-word);font-weight:500}
+:root .xc-chip.xc-chip{min-width:44px;min-height:34px;padding:0 6px;font-size:var(--bx-name);font-weight:700}:root .xc-chip small{font-size:var(--bx-second);color:var(--ink)}
+:root .cx-drop{color:#4a5257;font-size:var(--bx-second);font-weight:500}
+:root .xc-slot:is(.hov,.on){transform:none}
+/* a box with its letter above it */
+.bx-lab{display:inline-flex;flex-direction:column;align-items:center;gap:2px;vertical-align:middle}
+.bx-lab small{font-size:var(--bx-second);font-weight:600;color:var(--ink)}
+:root .ac-tg-slot.un{display:inline-flex;align-items:center;min-width:0;min-height:48px;padding:0 6px;border:0;background:none;color:var(--ink);font-size:var(--bx-math)}
+:root .t7-vc-b{min-width:130px;min-height:46px;margin:4px 10px 4px 4px}
+:root .t7-vc-b .dd-card{padding:4px 12px}
+:root :is(.da-slot:not(.ty),.t7-vc-b,.g8-slot,.bx-box):is(.filled,.full):has(.dd-card,.bx-card,.og-card,input):not(.drop-hot){min-width:0;padding:0;border-color:transparent;background:none}
+:root .t7-vc-b.filled:has(.dd-card):not(.drop-hot){margin:4px 6px 4px 2px}
+/* boxes for picture cards are as tall as the card, so nothing moves when a card goes in */
+:root .og-slots{align-items:flex-end}:root .og-slot .da-slot{min-width:104px;min-height:92px}
+:root .eq2-cell{display:inline-flex;align-items:center;justify-content:center;color:transparent}:root .eq2-cell.full{border-style:solid;border-color:var(--teal);border-radius:8px;color:var(--ink)}
+:root .cx-dd .tx-slot.filled .tx-body:has(.dd-card){border-color:transparent;background:none}
+:root .drop-hot{outline:0!important}
+:root :is(.da-slot,.t7-vc-b,.dd-bin,.rk-slot,.g8-slot,.cx-dd .drop-hot .tx-body,.bx-box):is(.drop-hot,.drop-hot .tx-body),:root :is(.eq2-cell,.eq2-slot,.ac-tg-slot,.eq2-zone,.vs-bin,.cal-z,.rx-flask).over,:root :is(.eb-zone,.ch-drop).hot,:root .xc-slot.hov,:root .cx-hot .cx-drop{border:2px dashed var(--bx-dark);background:var(--bx-over)}
+/* a sorting box has one dashed line, with its title inside at the top */
+:root .dd-bin:not(.t7-vc-b)>.dd-body{border:0;background:none}
+:root .dd-bin:not(.t7-vc-b)>h4{border-bottom:0}
+/* a row of ordered boxes needs no second frame around it */
+:root .og-slots{border:0;background:none}:root .og-slot{border:0;background:none;padding:0 4px}
+
+/* 3. Banks: solid thin line, so it never looks like a place for an answer */
+:root :is(.dd-pool,.rk-pool,.mo-tray,.eq2-tray,.bx-bank){gap:10px;min-height:62px;padding:10px;border:1.5px solid var(--bx-line);border-radius:12px;background:#f5fafb}
+
+/* 4. After Check */
+:root :is(.dd-card.placed,.eq2-tile.good,.eq2-cell.good,.kq-zone.good,.vs-card.good,.bx-card.ok){border-color:var(--bx-ok)!important;background:var(--bx-okf)!important;cursor:default}
+:root :is(.dd-card.wrongp,.eq2-tile.bad,.eq2-cell.bad,.kq-zone.bad,.vs-card.bad,.bx-card.no){border-color:var(--bx-no)!important;background:var(--bx-nof)!important;animation:none}
+:root :is(.eq2-tile,.eq2-cell,.kq-zone,.bx-card).warn{border-color:#b45f06!important;background:#fff4d6!important}
+:root :is(.eq2-cell,.kq-zone){position:relative}:root .kq-zone{min-width:92px;text-align:center}
+:root :is(.eq2-tile,.eq2-cell,.kq-zone).good{cursor:grab}
+/* green and gray here say whether the process is spontaneous, so there is no check mark */
+:root .sp-card.sp-on{border-color:var(--bx-ok);background:var(--bx-okf)}:root .sp-card.sp-off{border-color:var(--bx-line)}
+:root :is(.dd-card.placed,.dd-card.wrongp,.eq2-tile.good,.eq2-tile.bad,.eq2-tile.warn,.eq2-cell.good,.eq2-cell.bad,.kq-zone.good,.kq-zone.bad,.kq-zone.warn,.bx-card.ok,.bx-card.no,.bx-card.warn)::after{content:"";position:absolute;top:-11px;right:-11px;width:20px;height:20px;background:var(--bx-yes) center/100% no-repeat}
+:root :is(.dd-card.wrongp,.eq2-tile.bad,.eq2-cell.bad,.kq-zone.bad,.bx-card.no)::after{background-image:var(--bx-x)}
+:root :is(.eq2-tile,.eq2-cell,.kq-zone,.bx-card).warn::after{background-image:var(--bx-fix)}
+/* the x is a button. It is 20 px wide, and presses count up to 12 px around it */
+:root :is(.dd-card,.eq2-tile,.eq2-cell,.kq-zone):has(.dd-x)::after{content:none}
+/* one mark for each card: the mark on the card, not a second one on its box, and none on a box that is still empty */
+:root .da-slot:not(.ty):is(:has(.placed,.wrongp),:not(.filled,.full,:has(*)))::after{content:none}
+:root .dd-x{position:absolute;top:-11px;right:-11px;width:20px;height:20px;margin:0;padding:0;border:0;border-radius:50%;background:var(--bx-x) center/100% no-repeat;cursor:pointer;touch-action:manipulation}
+:root .dd-x::before{content:"";position:absolute;inset:-12px}
+:root .dd-x:hover{filter:brightness(.92);box-shadow:0 0 0 3px var(--bx-nof)}:root .dd-x:focus-visible{outline:3px solid var(--bx-dark);outline-offset:2px}
+:root :is(.da-slot:not(.ty),.g8-slot,.cx-dd .tx-slot.filled .tx-body):is(.good,.bad,.tx-body):has(.dd-card):not(:has(input)){border-color:transparent!important;background:none!important}
+/* an empty box that needs a card keeps its dashed line after Check */
+:root :is(.da-slot:not(.ty),.g8-slot):is(.good,.bad):not(:has(.dd-card,input,.og-card,img,svg)){border:2px dashed var(--bx-edge)!important;background:#fff!important}
+/* a number and its unit typed side by side: the two boxes are enough, with no frame around them */
+:root .da-slot.ty:not(.good,.bad){border:2px solid transparent;background:none}
+:root .da-slot.ty.bad{border:2px solid var(--bx-no)!important;border-radius:10px}:root .da-slot.ty.good{border:2px solid var(--bx-ok)!important;border-radius:10px}
+
+/* 5. Boxes to type in: a solid gray line */
+:is(.cx-in,.nb input,.sci-in input,.id-bx,.locked-next,.sw-row input,.lr-in,.snb-ta,.snb input,.snb-pc input,.hl-nb input,.mm-m .inp){border-style:solid!important}
+:root .cx-idd .cx-q,:root .cx-unk.cx-idd .cx-in{box-shadow:none}
+:root :is(input.inp,.cx-in,.lr-in,.cf-mb-in,.st-in,.nb input,.eq2-in,.da-slot.ty input,input.sci-one):not(.ok,.no,.good,.bad){border:2px solid var(--bx-edge);border-radius:8px;background-color:#fff}
+
+/* 6. Boxes of text. 8 px corners everywhere */
+/* words: a thin gray edge, and a 5 px line down the left side that curves with the corners. The words start at the left */
+:root :is(.qp,.id-title,.mm-story,.cr-q,.t7-prob,.cc2-q,.bx-q,.q,.s6-fstep,.rcl,.pr-def,.lab-purpose,.callout,.cause,.pic5-tb):not(#z){border:1.5px solid var(--bx-line);border-left:5px solid var(--teal);border-radius:8px;background:#fff;text-align:left}
+:root :is(.qp,.id-title,.mm-story,.cr-q,.t7-prob,.cc2-q,.bx-q){padding:12px 16px;color:var(--ink)}
+:root :is(.pr-def,.lab-purpose,.callout,.cause,.pic5-tb):not(#z){padding:10px 14px;color:var(--ink)}
+:root :is(.pr-def,.lab-purpose):not(#z){background:var(--row,#e7f6f9)}
+:root :is(.callout,.cause,.pic5-tb):not(#z){border-color:#f0dcc3;border-left-color:#F28C28;background:#fff4e6}
+:root .q.ok:not(#z){border-left-color:var(--bx-ok)}:root .q.no:not(#z){border-left-color:var(--bx-no)}
+:root .qp.ts-qp{align-items:flex-start;justify-content:flex-start;justify-items:start}
+/* math and pictures: a thin edge all the way around. A formula is centered in its box. Lines of a calculation start at the left */
+:root .fbox{border:1.5px solid #f2b705;border-radius:8px;background:#fffbea;font-size:var(--bx-formula)}
+:root :is(.mathbox,.ex-box,.bx-calc){border:1.5px solid var(--bx-line);border-radius:8px;background:#fff;color:var(--ink,#1b2328)}
+:root .xbox{border:1.5px solid var(--bx-line);border-radius:8px;background:#fff}
+/* calculation: math font, one line, and the box is as wide as the line. On a phone it may break after an = sign */
+:root .bx-calc{display:block;width:fit-content;max-width:100%;padding:8px 16px;font:italic var(--bx-math)/1.5 var(--f-math,"LippOps",Cambria,serif);white-space:nowrap}
+:root .bx-calc>span{display:inline-block}
+/* other boxes that were dashed but take no cards */
+:root :is(.bridge:not(.x-),.complete,.dl-mixrow,.symimg,.mb-work,.ig-wait,.eo-empty,.built,.s6-rmrow,.pdc-empty,.kq-lock,.sw-lock input,.fb-blank,.g-msg.idle,.q .model,.dr-part,.cr-done,.qe2-zoom,.u4zone:has(.u4pad)){border:1.5px solid var(--bx-line);border-radius:8px}
+:root .complete.ready{border-color:var(--bx-ok)}
+:root .dr-part.dr-part:not(.mp,.mn){border-color:var(--bx-edge)!important}
+@media(max-width:560px){:root .eq2-ice :is(th,td){padding:5px 3px;font-size:var(--bx-second)}:root .eq2-tile{padding-top:9px;padding-bottom:9px}:root .eq2-ice .eq2-cell :is(.dd-x),:root .eq2-ice .eq2-cell::after{top:-9px;right:-3px}:root .eq2-ice .eq2-cell{min-width:58px;padding:2px;font-size:var(--bx-word)}:root .sp-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}:root .sp-box .sp-card{overflow-wrap:break-word;font-size:var(--bx-second)}:root .bx-calc{padding:8px 12px;font-size:var(--bx-math-phone);white-space:normal}:root :is(.dd-card,.eq2-tile,.cal-card,.vs-card,.bx-card){min-height:44px;padding:4px 10px}:root :is(.da-slot,.t7-vc-b,.eq2-cell,.eq2-zone,.bx-box){min-height:50px}}

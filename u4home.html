@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Chemical Bonding Notes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="site.css?v=61fcf6cf63">
+<link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
+</head>
+<body>
+<style>
+.toc{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.tcard{display:grid;grid-template-columns:64px minmax(0,1fr);text-decoration:none;color:var(--body);background:var(--panel);border:1px solid var(--line);border-radius:4px;overflow:hidden;box-shadow:var(--shadow);transition:transform .12s, border-color .12s}
+.tcard:hover{transform:translateY(-2px);border-color:var(--teal)}
+.tcard .num{background:var(--teal);color:#fff;font-size:26px;font-weight:500;display:flex;align-items:flex-start;justify-content:center;padding-top:14px}
+.tcard .tc{padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.tcard h3{font-size:18.5px}
+.tcard p{font-size:14.5px}
+.tcard .tools{display:flex;flex-wrap:wrap;gap:5px}
+.tcard .tools span{font-size:12px;font-weight:600;color:var(--teal-ink);background:var(--row);border:1px solid var(--row2);padding:1px 7px;border-radius:99px}
+.tcard.arcade .num{background:var(--orange)}
+.tcard.enr .num{background:var(--purple)}
+.enrich{border:2px dashed var(--purple);border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;background:var(--panel)}
+.enrich h2{font-size:22px;color:var(--purple)}
+.enrich ol{margin:0;padding-left:22px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 20px;font-size:15px}
+.howto{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.howto div{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:12px 14px;font-size:15px}
+.howto b{display:block;color:var(--ink);margin-bottom:3px}
+</style>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-t">
+      <span class="eyebrow">Regents Chemistry · Unit 4</span>
+      <h1>Chemical Bonding</h1>
+      <p>Why atoms bond, how ionic, covalent and metallic bonds form, how to draw, name and write formulas for compounds, and how the particles and the forces between them explain the properties of every kind of substance.</p>
+      <div class="pe-chips"><span>HS-PS1-1</span><span>HS-PS1-3</span><span>HS-PS1-4</span><span>HS-PS2-6</span><span>SEP: Developing &amp; Using Models</span><span>CCC: Structure &amp; Function</span><span>CCC: Cause &amp; Effect</span></div>
+    </div>
+    <div class="hero-art" id="hero-art"></div>
+  </section>
+
+  <section class="howto" aria-label="How to use these pages">
+    <div><b>Read the notes</b>Work through each page from top to bottom. The pages build on each other: why atoms bond, then ionic, covalent and metallic bonding, then polarity and the forces between particles.</div>
+    <div><b>Run the labs</b>Bordered “Lab” boxes are interactive. Break bonds, push on crystals and metals, test conductivity, and zoom in to the particles to see why substances behave the way they do.</div>
+    <div><b>Check yourself</b>Every page ends with a Learning Check of Regents-style questions. Your first answer is the one that counts.</div><div><b>Enrichment</b>Purple sections and pages are enrichment.</div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:12px">
+    <h2 style="font-size:26px">Subtopics</h2>
+    <div class="toc" id="toc"></div>
+  </section>
+</main>
+
+
+<script>window.SITE_MODE="gsites";</script>
+<script src="site.js?v=61fcf6cf63"></script>
+<script>(function(){
+
+const A=AS, B=A.U4;
+A.$("#hero-art").innerHTML=`<div style="background:#fff;border-radius:10px;padding:10px">${B.seaSVG({w:300,h:150,label:"metal ions in a sea of electrons"})}</div>`;
+const blurbs={
+ "b-bonds":["Chemical bonds, the octet rule, the energy absorbed and released when bonds break and form, and predicting the type of bond.",["Bond breaker","Bond maker"]],
+ "b-ionic":["Electrons are transferred from metals to nonmetals. Drawing ionic Lewis structures with arrows, recruiting atoms, brackets and charges.",["Ionic Lewis drawer"]],
+ "b-ionprops":["Crystal lattices, high melting points, brittleness and electrolytes, explained at the particle level.",["Push the lattice","Conductivity tester","Will it conduct?"]],
+ "b-ionname":["Writing formulas with the criss-cross method and naming Type I and Type II binary ionic compounds.",["Ion puzzle snap","Find the metal’s charge","Name it"]],
+ "b-poly":["Ions made of covalently bonded atoms. Formulas with parentheses and naming compounds that contain polyatomic ions.",["Spot the polyatomic ion","Polyatomic puzzle snap"]],
+ "b-covalent":["Sharing electrons: single, double and triple bonds, the number of bonds each group forms, and bond length and strength.",["Share to complete","Bond length & strength","How many bonds?"]],
+ "b-lewis":["Drawing Lewis structures for molecules by circling pairs of electrons.",["Covalent Lewis drawer"]],
+ "b-lewis-adv":["Enrichment: the electron-counting method, polyatomic ions, coordinate covalent bonds and resonance.",["Electron-counting builder","Resonance builder"]],
+ "b-geometry":["Enrichment: boron’s incomplete octet, expanded octets, VSEPR theory and 3-D molecular shapes.",["VSEPR explorer","Shape finder"]],
+ "b-network":["Molecular substances vs. network solids: why diamond and quartz have such high melting points.",["Heat the solids","Molecule or network?"]],
+ "b-covname":["Naming binary covalent compounds with prefixes and writing their formulas.",["Prefix practice","Which system?"]],
+ "b-naming":["Deciding between ionic and covalent rules, with flowcharts for naming and formula writing.",["Name it with the flowchart","Formula writer"]],
+ "b-metallic":["The sea of mobile electrons, conductivity, malleability, and substitutional and interstitial alloys.",["Push the metal","Build an alloy"]],
+ "b-bondpol":["Electronegativity difference: nonpolar covalent, polar covalent and ionic bonds, and partial charges.",["Electron tug of war","Bond polarity classifier"]],
+ "b-molpol":["Symmetry decides whether a molecule with polar bonds is polar or nonpolar.",["Molecules in an electric field","Hydrate the ion","Polarity predictor"]],
+ "b-strength":["Bond order, atom size, lone pairs and polarity: what makes a bond stronger or weaker.",["Bond strength explorer","Which bond is stronger?"]],
+ "b-imf":["The four types of intermolecular forces (ion–dipole, hydrogen bonding, dipole–dipole and London dispersion) and how to rank their strength.",["Name that force","Rank the forces","Orient the water"]],
+ "b-imfprops":["How intermolecular forces decide melting point, boiling point, vapor pressure, surface tension, viscosity and solubility.",["Boiling race","Drops on a penny","Viscosity race","Like dissolves like"]],
+ "b-compare":["Ionic, molecular, network and metallic substances side by side. Zoom in, hammer, heat and test conductivity.",["Lab bench","Mystery solid"]],
+ "b-practice":["Games from every subtopic plus Regents-style question clusters.",["Name ⇄ formula sprint","Regents practice"]]
+};
+A.$("#toc").innerHTML=A.UNIT4.map((p,i)=>{ const b=blurbs[p.slug]; const last=p.slug==="b-practice"; return `<a class="tcard${last?" arcade":p.enr?" enr":""}" href="${p.slug}.html"><span class="num">${last?"★":i+1}</span><span class="tc"><h3>${p.title}${p.enr?' <span style="color:var(--purple);font-size:13px;font-weight:800">ENRICHMENT</span>':""}</h3><p>${b[0]}</p><span class="tools">${b[1].map(t=>`<span>${t}</span>`).join("")}</span></span></a>`; }).join("");
+
+})();</script>
+<script>AS.U3.addSources("u4home");AS.completion(document.querySelector(".wrap"),"u4home");AS.chrome("u4home");</script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+TT.app({key:"equipment",title:"Lab equipment",intro:"Click a piece of equipment to add it. Drag a yellow dot to change its level.",palette:TT.eq.palette,onUpdate:TT.eq.wires,tips:["Drag the yellow dot on a liquid or a thermometer to set the reading.","The settings on the right change size, liquid color, solids and bubbles."]});

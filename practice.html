@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Atomic Structure Unit Practice</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="site.css?v=61fcf6cf63">
+<link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-t"><span class="eyebrow">Atomic Structure · Practice</span><h1>Unit Practice</h1><p>Every game from the unit in one place. These games are for practice and do not give a completion code.</p></div>
+    <div class="hero-art" id="hero"></div>
+  </section>
+
+  <nav class="controls" aria-label="Jump to a game"><span class="ctl-label">Jump to:</span><a class="btn ghost sm" href="#g-shell">Shell Notation Sprint</a><a class="btn ghost sm" href="#g-iso">Symbol Writer</a><a class="btn ghost sm" href="#g-ion">Ion Symbol Writer</a><a class="btn ghost sm" href="#g-det">Element Detective</a><a class="btn ghost sm" href="#g-free">Free Symbol Typing</a><a class="btn ghost sm" href="#g-reg">Regents Practice</a><a class="btn ghost sm" href="#g-pt">Periodic Table Explorer</a></nav>
+
+  <section class="lab" id="g-shell"><div class="lab-h"><span class="tag t-game">Game</span><h3>Shell Notation Sprint</h3></div><div id="h-shell"></div></section>
+  <section class="lab" id="g-iso"><div class="lab-h"><span class="tag t-game">Game</span><h3>Isotope Symbol Writer</h3></div><div id="h-iso"></div></section>
+  <section class="lab" id="g-ion"><div class="lab-h"><span class="tag t-game">Game</span><h3>Ion Symbol Writer</h3></div><div id="h-ion"></div></section>
+  <section class="lab" id="g-det"><div class="lab-h"><span class="tag t-game">Game</span><h3>Element Detective</h3></div><div id="h-det"></div></section>
+
+  <section class="lab" id="g-free">
+    <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Symbol Writer</h3></div>
+    <div class="lab-b">
+      <p class="how">Type any isotope or ion symbol: numbers <b>before</b> the symbol (mass number, then atomic number) and the charge <b>after</b>. It formats itself and counts the particles. Hyphen notation (like <code>Mg-24</code>) works too.</p>
+      <div id="w-host"></div>
+      <div class="two"><div class="stage center" style="min-height:140px;padding:12px" id="w-out"></div><div class="readout" id="w-read"></div></div>
+      <div class="status" id="w-msg"></div>
+    </div>
+  </section>
+
+  <section class="lab" id="g-pt"><div class="lab-h"><span class="tag t-ref">Reference</span><h3>Periodic Table Explorer</h3></div><div id="h-pt"></div></section>
+
+  <section class="lab" id="g-reg"><div class="lab-h"><span class="tag t-prac">Practice</span><h3>Regents Practice</h3></div><div class="lab-b" id="h-reg"></div></section>
+
+  <section class="note"><div class="tile"><h2>More Games on the Notes Pages</h2></div><div class="body"><ul>
+    <li><a href="overview.html#lab-sort">Particle Sort</a> · <a href="history.html#match-lab">Evidence Match</a> · <a href="counting.html#counter">Particle Counter</a> · <a href="isotopes.html#sorter">Isotopes or Not?</a></li>
+    <li><a href="ions.html#ionlab">Ion Lab</a> · <a href="ions.html#ionpt">Ion Charge Periodic Table</a> · <a href="lewis.html#draw">Draw the Dots</a></li>
+    <li><a href="bohr.html#builder">Atom Builder &amp; symbol challenge</a> · <a href="excited.html#goe">Ground, Excited, or Impossible?</a> · <a href="spectra.html#idgame">Identify the Element</a></li>
+    <li><a href="light.html#rank">Energy Ranking</a> · <a href="avgmass.html#ms">Mass Spectrum Reader</a> · <a href="history.html#crt">Cathode ray</a> &amp; <a href="history.html#foil">gold foil</a> simulations</li>
+  </ul></div></section>
+</main>
+
+
+<script>window.SITE_MODE="gsites";</script>
+<script src="site.js?v=61fcf6cf63"></script>
+<script>(function(){
+
+const A=AS;
+A.$("#hero").innerHTML=[[6,12],[11,23],[17,35]].map(([Z,m])=>`<div class="center" style="flex-direction:column;gap:0">${A.iso({A:m,Z,sym:A.EL[Z].sym,cls:"mid"})}${A.bohrFor(Z,{size:130,labels:false})}<b style="color:var(--ink)">${A.shellStr(A.shells(Z))}</b></div>`).join("");
+A.ShellSprint(A.$("#h-shell"));
+A.SymbolGame(A.$("#h-iso"),{kind:"isotope"});
+A.SymbolGame(A.$("#h-ion"),{kind:"ion"});
+let W=null; W=A.SymInput(A.$("#w-host"),{onChange:()=>{ if(W) write(); },placeholder:"e.g. 27 13 Al 3+"});
+A.ElementDetective(A.$("#h-det"));
+A.PTExplorer(A.$("#h-pt"),{modes:["bohr","shell","valence","lewis","ions"],mode:"bohr",start:8});
+function write(){
+  const r=A.parseNotation(W.input.value), out=A.$("#w-out"), rd=A.$("#w-read"), m=A.$("#w-msg");
+  if(!r){ out.innerHTML='<span class="muted">Start typing…</span>'; rd.innerHTML=""; m.textContent=""; return; }
+  if(r.error){ out.innerHTML="…"; rd.innerHTML=""; m.className="status bad"; m.textContent=r.error; return; }
+  const e=r.el;
+  out.innerHTML=A.isoCard({A:r.A,Z:r.Z,sym:e.sym,charge:r.charge},!!r.A);
+  rd.innerHTML=`<div><b>Element</b><span>${e.name}</span></div><div><b>Protons</b><span>${r.p}</span></div><div><b>Neutrons</b><span>${r.n===null?"need A":r.n}</span></div><div><b>Electrons</b><span>${r.e}</span></div><div><b>Shell notation</b><span>${r.e>=0&&r.e<=20&&e.Z<=20?A.shellStr(A.simpleShells(r.e)):A.shellStr(A.ionShells(e.Z,r.charge))}</span></div>`;
+  const notes=[...r.warnings]; if(r.A===null) notes.push("Add a mass number in front to count neutrons.");
+  if(r.hyphen) notes.push(`Hyphen notation converted; atomic number ${e.Z} comes from the periodic table.`);
+  m.className="status"+(r.warnings.length?" bad":""); m.innerHTML=notes.join(" ")||"Looks good.";
+}
+W.set("27 13 Al 3+");
+
+/* ---------- Regents-style clusters (2026 format) ---------- */
+(function(){
+  const tbl=A.tbl;
+  const spec=(rows)=>{ const W=560,x=nm=>80+(nm-400)/(700-400)*(W-100); let s=`<svg viewBox="0 0 ${W} ${rows.length*58+40}" width="${W}" role="img" aria-label="Bright-line spectra">`;
+    rows.forEach(([lab,lines],i)=>{ const y=10+i*58; s+=`<text x="${x(400)-6}" y="${y+26}" text-anchor="end" font-family="Inter,Arial" font-size="13" font-weight="700" fill="#1b2328">${lab}</text><rect x="${x(400)}" y="${y+8}" width="${x(700)-x(400)}" height="30" fill="#1b2328"/>`+lines.map(n=>`<rect x="${x(n)-1.5}" y="${y+8}" width="3" height="30" fill="#fff"/>`).join(""); });
+    const yb=10+rows.length*58; for(let n=400;n<=700;n+=50) s+=`<line x1="${x(n)}" y1="${yb-12}" x2="${x(n)}" y2="${yb-6}" stroke="#1b2328"/><text x="${x(n)}" y="${yb+8}" text-anchor="middle" font-family="Inter,Arial" font-size="11" fill="#1b2328">${n}</text>`;
+    return s+`<text x="${x(550)}" y="${yb+24}" text-anchor="middle" font-family="Inter,Arial" font-size="12" font-weight="700" fill="#1b2328">Wavelength (nm)</text></svg>`; };
+  const H=[410,434,486,656], Na=[589], Li=[460,610,671], He=[447,471,492,502,588,668];
+  const C=[
+   {title:"The Isotopes of Chlorine",intro:"<p>Chlorine is used to disinfect drinking water in many New York communities. Naturally occurring chlorine is a mixture of two isotopes. Figure 1 lists the atomic mass and natural abundance of each isotope.</p>",
+    fig:tbl("Figure 1: Naturally Occurring Isotopes of Chlorine",["Isotope","Atomic Mass (u)","Natural Abundance (%)"],[["Cl-35","34.969","75.76"],["Cl-37","36.966","24.24"]]),
+    qs:[{type:"num",stem:"How many neutrons are in the nucleus of an atom of Cl-37?",ans:20,tol:0,explain:"Neutrons = mass number − atomic number = 37 − 17 = 20."},
+        {type:"mc",stem:"Which row shows the number of protons and the number of neutrons in an atom of Cl-35?",table:tbl("",["Row","Protons","Neutrons"],[["(1)","17","18"],["(2)","17","35"],["(3)","18","17"],["(4)","35","17"]]),choices:["","","",""],ans:1,explain:"Chlorine’s atomic number is 17, so 17 protons. Neutrons = 35 − 17 = 18."},
+        {type:"mc",stem:"Which numerical setup can be used to calculate the average atomic mass of chlorine?",choices:["(34.969 u)(0.7576) + (36.966 u)(0.2424)","(34.969 u)(0.2424) + (36.966 u)(0.7576)","(34.969 u + 36.966 u) ÷ 2","(34.969 u)(75.76) + (36.966 u)(24.24)"],ans:1,explain:"Multiply each isotope’s mass by its abundance as a decimal, then add: 26.49 u + 8.961 u = 35.45 u."},
+        {type:"cr",stem:"The average atomic mass of chlorine is 35.45 u. Explain why this value is closer to 35 than to 37.",parts:["Explanation"],model:["Cl-35 is much more abundant (75.76%) than Cl-37 (24.24%), so the weighted average is closer to the mass of Cl-35."],noCredit:"“Because 35 is smaller” or an answer that does not mention abundance."}]},
+   {title:"Identifying Gases by Their Spectra",intro:"<p>When a gas is heated or an electric current passes through it, its atoms give off light. Passing the light through a prism produces a bright-line spectrum. Each element has its own pattern of lines. Figure 1 shows the bright-line spectra of four elements and of an unknown mixture of gases.</p>",
+    fig:`<div class="ft">Figure 1: Bright-Line Spectra</div>`+spec([["H",H],["He",He],["Li",Li],["Na",Na],["Mixture",[...H,...Na]]]),
+    qs:[{type:"mc",stem:"Which two elements are in the mixture?",choices:["H and He","H and Na","He and Li","Li and Na"],ans:2,explain:"Every line of hydrogen (410, 434, 486, 656 nm) and the sodium line (589 nm) appear in the mixture, and no other lines do."},
+        {type:"mc",stem:"The bright lines are produced when electrons",choices:["move from lower to higher energy levels and absorb energy","move from lower to higher energy levels and release energy","move from higher to lower energy levels and absorb energy","move from higher to lower energy levels and release energy"],ans:4,explain:"Light is emitted when excited electrons fall back from higher to lower energy levels, releasing energy."},
+        {type:"cr",stem:"Explain why a bright-line spectrum can be used to identify an element.",parts:["Explanation"],model:["Each element has a unique set of electron energy levels, so its atoms emit light only at specific wavelengths, producing a unique pattern of lines."],noCredit:"“Each element has a different color” without mentioning the unique pattern or energy levels."}]},
+   {title:"Rutherford’s Gold Foil Experiment",intro:"<p>In 1911, scientists working with Ernest Rutherford aimed a beam of positively charged alpha particles at a very thin sheet of gold foil. A screen around the foil glowed wherever an alpha particle struck it. Figure 1 summarizes the results.</p>",
+    fig:tbl("Figure 1: Results",["Observation","How Often"],[["Alpha particles passed straight through the foil","nearly all"],["Alpha particles were deflected at small angles","a few"],["Alpha particles bounced almost straight back","very rare"]]),
+    qs:[{type:"mc",stem:"Which conclusion is supported by the observation that nearly all of the alpha particles passed straight through the foil?",choices:["The atom is mostly empty space.","The atom has a positive nucleus.","Electrons are found in specific energy levels.","Atoms of the same element are identical."],ans:1,explain:"If most particles hit nothing, most of the atom must be empty space."},
+        {type:"mc",stem:"Which row describes the nucleus, based on the results?",table:tbl("",["Row","Size of Nucleus","Charge of Nucleus"],[["(1)","small","positive"],["(2)","small","negative"],["(3)","large","positive"],["(4)","large","negative"]]),choices:["","","",""],ans:1,explain:"Only a few particles were deflected (small target), and they were pushed away from a positive alpha particle (like charges repel): small and positive."},
+        {type:"cr",stem:"Using your knowledge of charge, explain why some alpha particles were deflected.",parts:["Explanation"],model:["Alpha particles are positive and the nucleus is positive, so like charges repel and the particle is pushed away when it passes close to the nucleus."],noCredit:"“They hit the electrons” or an answer that does not mention like charges repelling."}]},
+   {title:"Sodium Atoms and Sodium Ions",intro:"<p>Sodium is a soft, very reactive metal. In table salt, sodium is found as positive sodium ions, Na⁺. A sodium ion forms when a sodium atom loses one electron. Figure 1 compares a sodium atom and a sodium ion.</p>",
+    fig:tbl("Figure 1: A Sodium Atom and a Sodium Ion",["Particle","Protons","Electrons","Electron Shell Configuration"],[["Na atom","11","11","2-8-1"],["Na⁺ ion","11","?","?"]]),
+    qs:[{type:"mc",stem:"Which row shows the number of electrons and the electron shell configuration of the Na⁺ ion?",table:tbl("",["Row","Electrons","Configuration"],[["(1)","10","2-8"],["(2)","10","2-8-1"],["(3)","12","2-8-2"],["(4)","11","2-8"]]),choices:["","","",""],ans:1,explain:"Losing 1 electron leaves 10 electrons: 2-8. The outermost electron is the one lost."},
+        {type:"mc",stem:"The Na⁺ ion has the same electron configuration as an atom of",choices:["Mg","Ne","Ar","K"],ans:2,explain:"Neon has 10 electrons: 2-8. The ion now has a stable, full outer shell like a noble gas."},
+        {type:"mc",stem:"How many valence electrons does a neutral sodium atom have?",choices:["1","2","8","11"],ans:1,explain:"2-8-1: one electron in the outermost shell."},
+        {type:"cr",stem:"Explain why the sodium ion has a 1+ charge.",parts:["Explanation"],model:["It has 11 protons (positive) but only 10 electrons (negative), so there is one more positive charge than negative charge."],noCredit:"“It lost an electron” without comparing protons and electrons."}]}
+  ];
+  A.RegentsSet(A.$("#h-reg"),C,{n:2});
+})();
+
+})();</script>
+<script>AS.U3.addSources("practice");AS.completion(document.querySelector(".wrap"),"practice");AS.chrome("practice");</script>
+</body>
+</html>

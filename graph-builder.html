@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Graph Builder</title>
+<meta name="claude:search" content="Interactive graph paper for chemistry class. Students label and scale the axes, plot points by hand, draw a line or curve of best fit, and get rubric feedback that compares the fit with a regression. Three example graphs: boiling point and elevation, Boyle's gas data, and vapor pressure of water.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="site.css?v=61fcf6cf63">
+<link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-t"><span class="eyebrow">Lab Skills</span><h1>Graph Builder</h1><p>Scientists plot their measurements to find a pattern that is hard to see in a table. Here you will make each graph by hand, then compare your line or curve of best fit with a regression of the same data.</p></div>
+  </section>
+
+  <section class="lab" id="build"><div class="lab-h"><span class="tag t-prac">Practice</span><h3>Graph Builder</h3></div><div id="gl-host"></div></section>
+</main>
+<script>window.SITE_MODE="gsites";</script>
+<script src="site.js?v=61fcf6cf63"></script>
+<script src="graph-builder.js?v=2f2984aaac"></script>
+<script src="graph-examples.js?v=1dd720731f"></script>
+<script>{ const Q=AS.GRAPH.EXAMPLES; window._gq=AS.GRAPH.quiz(document.getElementById("gl-host"),[Q.boil,Q.boyle,Q.vapor],{key:"graph-builder-l-graphs"}); }</script>
+</body>
+</html>

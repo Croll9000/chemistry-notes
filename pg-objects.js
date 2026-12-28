@@ -1,0 +1,1 @@
+TT.app({key:"objects",title:"Object library",intro:"Click an object to add it.",palette:TT.eq.objPalette,onUpdate:TT.eq.wires,tips:["Drag the yellow dots to change an angle, a length or a height.","Type F_g in a label to make a subscript."]});

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Matter Notes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="site.css?v=61fcf6cf63">
+<link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
+</head>
+<body>
+<style>
+.toc{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.tcard{display:grid;grid-template-columns:64px minmax(0,1fr);text-decoration:none;color:var(--body);background:var(--panel);border:1px solid var(--line);border-radius:4px;overflow:hidden;box-shadow:var(--shadow);transition:transform .12s, border-color .12s}
+.tcard:hover{transform:translateY(-2px);border-color:var(--teal)}
+.tcard .num{background:var(--teal);color:#fff;font-size:26px;font-weight:500;display:flex;align-items:flex-start;justify-content:center;padding-top:14px}
+.tcard .tc{padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.tcard h3{font-size:18.5px}
+.tcard p{font-size:14.5px}
+.tcard .tools{display:flex;flex-wrap:wrap;gap:5px}
+.tcard .tools span{font-size:12px;font-weight:600;color:var(--teal-ink);background:var(--row);border:1px solid var(--row2);padding:1px 7px;border-radius:99px}
+.tcard.arcade .num{background:var(--orange)}
+.tcard.enr .num{background:var(--purple)}
+.enrich{border:2px dashed var(--purple);border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;background:var(--panel)}
+.enrich h2{font-size:22px;color:var(--purple)}
+.enrich ol{margin:0;padding-left:22px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 20px;font-size:15px}
+.howto{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.howto div{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:12px 14px;font-size:15px}
+.howto b{display:block;color:var(--ink);margin-bottom:3px}
+</style>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-t">
+      <span class="eyebrow">Regents Chemistry · Unit 1</span>
+      <h1>Matter</h1>
+      <p>Notes, simulations and practice on what matter is made of, how we classify and describe it, how it changes, and how we measure it.</p>
+      <div class="pe-chips"><span>HS-PS1-3</span><span>HS-PS1-4</span><span>HS-PS2-6</span><span>HS-PS1-10</span><span>PS2.B</span></div>
+    </div>
+    <div class="hero-art" id="hero-art"></div>
+  </section>
+
+  <section class="howto" aria-label="How to use these pages">
+    <div><b>Read the notes</b>Work through each page from top to bottom. The notes match what we do in class, so use them to review or to catch up on a day you missed.</div>
+    <div><b>Run the labs</b>Bordered “Lab” boxes are simulations and builders. Drag, click, and change settings.</div>
+    <div><b>Check yourself</b>Every page ends with a Learning Check of Regents-style questions. Your first answer is the one that counts.</div><div><b>Tools on every page</b>Open a periodic table, the Reference Tables or a calculator from the top bar. Drag them anywhere on the page.</div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:12px">
+    <h2 style="font-size:26px">Subtopics</h2>
+    <div class="toc" id="toc"></div>
+  </section>
+</main>
+
+
+<script>window.SITE_MODE="gsites";</script>
+<script src="site.js?v=61fcf6cf63"></script>
+<script>(function(){
+
+const A=AS, U=A.U1;
+A.$("#hero-art").innerHTML=`<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center">`+[["H2O","Water"],["CO2","Carbon dioxide"],["O2","Oxygen"]].map(([f,n])=>`<div class="col" style="color:#fff;font-weight:700;gap:4px"><svg viewBox="-60 -50 120 100" width="130" height="108" role="img" aria-label="${n} molecule">${U.particleSVG(0,0,22,f,true)}</svg>${n}</div>`).join("")+`</div>`;
+const blurbs={
+ "m-chemistry":["What chemistry studies, what counts as matter, and how energy is different from matter.",["Matter or not? (drag & drop)","Energy chain"]],
+ "m-atoms":["Atoms are the building blocks of matter. Elements are types of atoms, organized on the periodic table.",["Zoom into matter","Periodic table explorer"]],
+ "m-bonds":["Atoms join with chemical bonds to make molecules and compounds. Structure decides properties.",["Molecule builder","Break a bond","Atom counter"]],
+ "m-classify":["Pure substances and mixtures, reading and drawing particle diagrams, homogeneous and heterogeneous mixtures, solutions.",["Iron + sulfur lab","Particle diagram maker","Mixture magnifier"]],
+ "m-props":["Physical and chemical properties, and intensive vs. extensive properties.",["Physical or chemical? (drag & drop)"]],
+ "m-changes":["Physical changes keep a substance’s identity; chemical changes (reactions) make new substances.",["Reaction lab","Physical or chemical?"]],
+ "m-phases":["Temperature as particle motion, and how attractions and temperature decide the phase. Phase changes and energy.",["Thermometer & particles","Heat it up (phase sim)","Endo/exo sort"]],
+ "m-density":["Mass, volume and density, and using density, melting point and boiling point to identify a substance.",["Density lab","Density Detective","Mystery substance"]],
+ "m-separate":["Separating mixtures by their physical properties: filtration, distillation and chromatography.",["Distillation sim","Chromatography sim","Pick the method"]],
+ "m-practice":["Games from every subtopic in one place.",["Particle diagrams","Classify it","Density ID"]]
+};
+A.$("#toc").innerHTML=A.UNIT1.map((p,i)=>{ const b=blurbs[p.slug]; const last=p.slug==="m-practice"; return `<a class="tcard${last?" arcade":""}" href="${p.slug}.html"><span class="num">${last?"★":i+1}</span><span class="tc"><h3>${p.title}</h3><p>${b[0]}</p><span class="tools">${b[1].map(t=>`<span>${t}</span>`).join("")}</span></span></a>`; }).join("");
+
+})();</script>
+<script>AS.U3.addSources("u1home");AS.completion(document.querySelector(".wrap"),"u1home");AS.chrome("u1home");</script>
+</body>
+</html>

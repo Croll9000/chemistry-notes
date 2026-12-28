@@ -1,0 +1,53 @@
+/* work.css: the look of AS.WORK (work.js). Enrichment pages and examples turn it purple by themselves, because it uses the page's own colors */
+.wo{--wo-d:var(--teal-ink,#0e5f72);--wo-m:var(--f-math,"LippOps",Cambria,"Caladea",serif);container-type:inline-size;margin:0 0 14px;color:var(--ink,#1b2328);font:400 16px/1.45 var(--f-body,Inter,Arial,sans-serif)}
+.wo *,.wo-gv *{box-sizing:border-box}.wo [hidden]{display:none!important}
+.wo-ask{padding:12px 18px 13px;border:1px solid var(--row2,#cfe8ef);border-radius:12px;background:var(--row,#eaf6f9);font-size:18px;font-weight:600;line-height:1.45}
+.wo-tag{display:block;margin-bottom:2px;color:var(--wo-d);font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.wo ol.wo-s{list-style:none;margin:10px 0 0;padding:0 0 0 18px;display:flex;flex-direction:column;gap:8px}
+.wo .wo-s>li{position:relative;display:grid;grid-template-columns:minmax(150px,28%) minmax(0,1fr);gap:4px 18px;align-items:center;margin:0;min-height:58px;padding:10px 12px 10px 30px;border:1px solid var(--line,#cfdde1);border-left:5px solid var(--teal,#40bad2);border-radius:12px;background:#fff;outline:0}
+.wo .wo-s>li::before{content:none}
+.wo-i{position:absolute;left:-20px;top:50%;width:34px;height:34px;transform:translateY(-50%);display:grid;place-items:center;border:3px solid #fff;border-radius:50%;background:var(--teal-deep,#1f8fa8);color:#fff;font-size:16px;font-weight:800;box-shadow:0 0 0 2px var(--teal,#40bad2)}
+.wo-say{font-size:16px;font-weight:600;line-height:1.4}.wo-say b{font-weight:600}.wo-do{min-width:0;font-size:20px;line-height:1.35}
+.wo-do>*{max-width:100%}
+/* lines of work, with the equals signs lined up */
+.wo-m{display:grid;grid-template-columns:max-content max-content minmax(0,1fr);align-items:center;gap:7px 0;font:italic 20px/1.35 var(--wo-m);font-variant-numeric:lining-nums}
+.wo-l{text-align:right;white-space:nowrap}.wo-e{padding:0 8px;text-align:center}.wo-r{min-width:0;text-align:left}/* a very long left side gets a line of its own */
+.wo-l.wo-own{grid-column:1/-1;text-align:left;white-space:normal}.wo-l.wo-own+.wo-e{grid-column:1/3;text-align:right}
+.wo-2{grid-column:2/-1;padding-left:10px}.wo-3{grid-column:1/-1}
+.wo-1{display:inline-block;white-space:nowrap;vertical-align:middle;max-width:100%}.wo-1w{white-space:normal}.wo-nb{white-space:nowrap}.wo-no{visibility:hidden}
+.wo-p{grid-column:1/-1;font:400 17px/1.45 var(--f-body,Inter,Arial,sans-serif)}
+.wo-w{font-family:var(--f-body,Inter,Arial,sans-serif);font-style:normal;font-size:.84em}.wo-o{font-style:normal}.wo-b{padding:0 1.5px}.wo-dot{padding:0 1px}.wo-do .s6-sp{font:inherit}.wo-ar{font-family:var(--f-body,Inter,Arial,sans-serif);font-style:normal;font-weight:600;padding:0 4px}
+.wo-n{display:inline-block;margin-left:8px;color:#5f6b72;font:400 15px/1.35 var(--f-body,Inter,Arial,sans-serif)}.wo-n *{font-style:normal}
+.wo sub,.wo sup,.wo-gv sub{font-size:.68em;line-height:0}
+.wo .wf{display:inline-flex;flex-direction:column;align-items:stretch;vertical-align:middle;margin:0 2px;line-height:1.25;text-align:center}.wo .wf>span{display:block;padding:2px 6px;white-space:nowrap}.wo .wf>span:first-child{border-bottom:1.7px solid currentColor}
+/* the formula, as in the notes, and the final answer */
+.wo-f{display:inline-block;padding:6px 16px;border:2px solid #f2b705;border-radius:8px;background:#fffbea;white-space:nowrap}
+.wo-end{display:inline-block;max-width:100%;vertical-align:middle;padding:5px 14px;border-radius:8px;background:var(--row,#eaf6f9);box-shadow:inset 0 0 0 2px var(--teal-deep,#1f8fa8);font-weight:700}div.wo-end{width:fit-content;font-weight:600}
+/* conversion factors. A unit that cancels has a red line through it */
+.wo-cf,.wo .cf{display:inline-flex;align-items:center;vertical-align:middle;margin:0 2px}.wo-cf>i{align-self:stretch;width:9px;min-height:30px;background:no-repeat center/100% 100%}
+.wo-cf>.l{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 100' preserveAspectRatio='none'%3E%3Cpath d='M8.5 1Q0 50 8.5 99' fill='none' stroke='%231b2328' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")}
+.wo-cf>.r{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 100' preserveAspectRatio='none'%3E%3Cpath d='M1.5 1Q10 50 1.5 99' fill='none' stroke='%231b2328' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")}
+.wo:not(.wo-col) i[style*=color]{color:inherit!important}
+.wo-x,.wo .g8-x{display:inline-block;padding:0 1px 4px;margin-bottom:-4px;color:inherit;opacity:1;text-decoration:none;background:linear-gradient(to bottom right,transparent calc(50% - 1.1px),#c40000 calc(50% - .7px) calc(50% + .7px),transparent calc(50% + 1.1px))}.wo .g8-x::before,.wo .g8-x::after{content:none}
+.wo-do span[style*=font-size]{font-size:inherit!important}
+/* given values */
+.wo table{display:table!important;width:auto;min-width:0;margin:0;border-collapse:collapse;border:0;background:none;box-shadow:none}
+.wo-g td,.wo-g th{padding:4px 0;border:0;background:none;text-align:left;vertical-align:middle;white-space:nowrap;color:inherit}
+.wo-g td{font:italic 20px/1.35 var(--wo-m,var(--f-math,Cambria,serif))}.wo-g th{font:italic 20px/1.35 var(--wo-m,var(--f-math,Cambria,serif));text-align:right}.wo-g td.wo-e{padding:4px 8px}
+.wo-g2 th{font:600 15px/1.3 var(--f-body,Inter,Arial,sans-serif)}.wo-g2 td{padding:5px 22px 5px 0}.wo-g2 tbody th{text-align:left;padding-right:22px;font-weight:400;font-size:16px}.wo-g2 tbody tr>*{border-top:1px solid #e1eaed}.wo-g2 thead th{padding-bottom:3px;text-align:left}.wo-at{font-weight:400}
+.wo-q{color:var(--ink,#1b2328);font:800 1em/1 var(--f-body,Inter,Arial,sans-serif)}.wo-cap{font-weight:600;font-size:15px;margin-bottom:2px}
+.wo-t td,.wo-t th{padding:6px 14px;border:1px solid var(--line,#cfdde1);text-align:center;font:italic 19px/1.3 var(--wo-m);white-space:nowrap;background:#fff}.wo-t thead th{background:var(--teal,#40bad2);color:#fff;font:600 16px/1.3 var(--f-body,Inter,Arial,sans-serif)}.wo-t tbody th{font:600 15px/1.3 var(--f-body,Inter,Arial,sans-serif);text-align:left}.wo-t thead td{border:0;background:none}
+.wo-gv{display:block;width:fit-content;max-width:100%;margin:0 0 14px;padding:10px 18px 12px;border:1px solid var(--line,#cfdde1);border-left:5px solid var(--teal,#40bad2);border-radius:10px;background:#fff;color:var(--ink,#1b2328);font:400 16px/1.4 var(--f-body,Inter,Arial,sans-serif)}.wo-gt{display:block;margin-bottom:2px;color:var(--ink,#1b2328)}
+.wo-gv table{display:table!important;border-collapse:collapse;margin:0;width:auto}.wo-g3 th{font:400 16px/1.35 var(--f-body,Inter,Arial,sans-serif);text-align:left;padding-right:20px;white-space:normal}.wo-g3 td:nth-child(2){text-align:right;padding-right:7px}.wo-g3 tr+tr>*{border-top:1px solid #e1eaed}
+/* choosing an example, and one step at a time */
+.wo-tabs{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 10px}.wo-tl{font:700 15px/1.3 var(--f-body,Inter,Arial,sans-serif);color:var(--teal-ink,#0e5f72)}.wo-tb{display:flex;flex-wrap:wrap;gap:8px}
+.wo-tb button{min-height:38px;padding:6px 14px;border:1.5px solid var(--teal,#40bad2);border-radius:8px;background:#fff;color:var(--teal-ink,#0e5f72);font:600 16px/1.25 var(--f-body,Inter,Arial,sans-serif);cursor:pointer}.wo-tb button:hover{background:var(--row,#eaf6f9)}.wo-tb button[aria-pressed=true]{background:var(--teal-ink,#0e5f72);border-color:var(--teal-ink,#0e5f72);color:#fff}
+.wo-next{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 0 18px}.wo-next .btn{min-height:38px;font-size:16px}
+.wo-in{animation:wo-in .35s ease-out}@keyframes wo-in{from{opacity:0;transform:translateY(8px)}}@media(prefers-reduced-motion:reduce){.wo-in{animation:none}}
+@container (max-width:600px){.wo-ask{padding:10px 14px;font-size:17px}.wo .wo-s>li{grid-template-columns:minmax(0,1fr);gap:8px;padding:10px 12px 12px 26px}.wo-i{top:10px;transform:none}.wo-m,.wo-g td,.wo-g:not(.wo-g2) th{font-size:18px}.wo-e{padding:0 5px}.wo-g2 td{padding-right:9px;font-size:16px}.wo-g2 td:last-child{padding-right:0}.wo-g2 tbody th{padding-right:8px;font-size:14px}.wo-g:not(.wo-g2) td:last-child{white-space:normal}.wo-f{padding:6px 10px;max-width:100%;white-space:normal}
+  /* a long left side gets a line of its own */
+  .wo-l.wo-big{grid-column:1/-1;text-align:left;white-space:normal}.wo-l.wo-big+.wo-e{grid-column:1/3;text-align:right}.wo .wf>span{padding:2px 4px;white-space:normal}.wo-1{white-space:normal}.wo-1w{white-space:normal}.wo-t td,.wo-t th{padding:5px 5px;font-size:16px}.wo-t tbody th,.wo-t thead th{font-size:14px}.wo-end{padding:5px 10px}}
+/* phones */
+@container (max-width:370px){.wo-g2 tbody th{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.wo-g2 thead td{padding:0}.wo-at{display:block;font-size:14px}.wo-g2 td{padding-right:14px}.wo-l.wo-mid{grid-column:1/-1;text-align:left}.wo-l.wo-mid+.wo-e{grid-column:1/3;text-align:right}
+  .wo-t td,.wo-t th{padding:5px 3px;font-size:15px}.wo-t tbody th,.wo-t thead th{font-size:12.5px;padding:5px 3px}}
+@container (max-width:290px){.wo .wo-s>li{padding-right:6px}.wo-t td,.wo-t th,.wo-t tbody th,.wo-t thead th{padding:5px 2px}}
