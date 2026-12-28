@@ -10153,7 +10153,7 @@ T.segSVG=(pts,i,w=5)=>{ const cols=SEGCOL[i], d=`M${pts.map(p=>p.join(" ")).join
 /* effective "temperature" for the particle engine: chosen so that particles visibly speed up within each sloped segment */
 const KEFF=t=>t<0? 20+230*(t+40)/40 : t<=100? 250+650*t/100 : 900+400*(t-100)/40;
 
-T.HeatCurve=function(host,o={}){ const M=T.curveModel(), N=30, LW=470,LH=360, GW=900,GH=420, cool=!!o.cool;
+T.HeatCurve=function(host,o={}){ const M=T.curveModel(), N=30, LW=470,LH=360, cool=!!o.cool, slim=host.clientWidth>0&&host.clientWidth<560, /* on a phone the graph is drawn narrower, so that its words are large enough to read */ GW=slim?420:900, GH=slim?350:420, gx0=slim?70:86, gw=slim?330:780, gy0=GH-60, gh=GH-100, neg=t=>String(t).replace("-","−");
   host.innerHTML=`<div class="lab-b"><p class="how">Click the <b>hot plate</b> or choose <b>${cool?"Cool":"Heat"}</b> to ${cool?"remove":"add"} heat at a steady rate. You can also drag the <b>yellow point</b> along the curve. The magnifying glass shows the water particles.</p>
     <div class="controls"><span class="ctl-label">Hot plate</span><div class="seg" role="group" aria-label="Hot plate">${[[-1,"Cool"],[0,"Off"],[1,"Heat"]].map(([d,w])=>`<button type="button" data-d="${d}" aria-pressed="${!d}">${w}</button>`).join("")}</div><span class="ctl-label">Speed</span><div class="seg" role="group" aria-label="Speed"><button type="button" data-v="1" aria-pressed="true">Normal</button><button type="button" data-v="4" aria-pressed="false">Fast</button></div><button class="btn ghost sm" type="button" data-r="rs">Start over</button></div>
     <div class="t7-read" data-r="read"></div>
@@ -10168,7 +10168,7 @@ T.HeatCurve=function(host,o={}){ const M=T.curveModel(), N=30, LW=470,LH=360, GW
   /* the hot plate in the picture turns on and off, and the point on the curve can be dragged */
   const L=$('[data-r="l"]'), hot=document.createElement("button"); L.style.position="relative";
   hot.type="button"; hot.className="hc-hit"; hot.style.cssText="left:18px;top:304px;width:166px;height:38px"; L.append(hot); hot.addEventListener("click",()=>{ const d=cool?-1:1; dir=dir||(d>0?Q>=M.tot:Q<=0)?0:d; });
-  const turn=q=>cool?M.tot-q:q, pt=A.BTN.point(gv,{label:cool?"Heat removed":"Heat added",w:GW,max:()=>M.tot,get:()=>turn(Q),set:v=>{ dir=0; Q=turn(v); },value:x=>(x-86)/780*M.tot,xy:v=>[86+v/M.tot*780,360-(M.at(turn(v)).T-M.S.T0)/(M.S.T1-M.S.T0)*320],text:v=>`${Math.round(v).toLocaleString()} J, ${M.at(turn(v)).T.toFixed(0)} °C`});
+  const turn=q=>cool?M.tot-q:q, pt=A.BTN.point(gv,{label:cool?"Heat removed":"Heat added",w:GW,max:()=>M.tot,get:()=>turn(Q),set:v=>{ dir=0; Q=turn(v); },value:x=>(x-gx0)/gw*M.tot,xy:v=>[gx0+v/M.tot*gw,gy0-(M.at(turn(v)).T-M.S.T0)/(M.S.T1-M.S.T0)*gh],text:v=>`${Math.round(v).toLocaleString()} J, ${neg(M.at(turn(v)).T.toFixed(0))} °C`});
   /* the hot plate sits on a canvas that changes size with the page */
   const place=()=>{ const k=cv.offsetWidth/LW; hot.style.cssText=`left:${cv.offsetLeft+18*k}px;top:${cv.offsetTop+304*k}px;width:${166*k}px;height:${38*k}px`; pt.place();
     hot.setAttribute("aria-label",dir?"Turn the hot plate off":"Turn the hot plate on"); host.querySelectorAll("[data-d]").forEach(b=>{ const w=String(+b.dataset.d===dir); if(b.getAttribute("aria-pressed")!==w) b.setAttribute("aria-pressed",w); }); };
@@ -10178,24 +10178,25 @@ T.HeatCurve=function(host,o={}){ const M=T.curveModel(), N=30, LW=470,LH=360, GW
   const NAMES=["Solid (ice) warms","Melting","Liquid (water) warms","Vaporization (boiling)","Gas (water vapor) warms"], CNAMES=["Solid (ice) cools","Freezing","Liquid (water) cools","Condensation","Gas (water vapor) cools"];
   const ENERGY=(i,d)=>i%2===0? `<span><b style="color:#c40000">Kinetic energy ${d<0?"decreases":"increases"}</b>: the particles ${i===0?"vibrate":"move"} ${d<0?"slower":"faster"} and the temperature ${d<0?"falls":"rises"}.</span><span>Potential energy stays the same.</span>` : `<span><b style="color:#005ea3">Potential energy ${d<0?"decreases":"increases"}</b>: the particles move ${d<0?"closer together":"farther apart"}.</span><span>Kinetic energy stays the same, so the temperature stays at ${i===1?"0":"100"} °C.</span>`;
   const segPts=(i,X,Y)=>{ let a=0; for(let k=0;k<i;k++) a+=M.seg[k]; const pts=[]; for(let j=0;j<=24;j++){ const q=a+M.seg[i]*j/24; pts.push([X(q),Y(M.at(q).T)]); } return pts; };
-  function graph(st){ const x0=86,y0=360,w=780,h=320, X=q=>x0+(cool?(M.tot-q):q)/M.tot*w, Y=t=>y0-(t-M.S.T0)/(M.S.T1-M.S.T0)*h;
+  const SHORT=["Solid","Melting","Liquid","Vaporization","Gas"], CSHORT=["Solid","Freezing","Liquid","Condensation","Gas"];
+  function graph(st){ const x0=gx0,y0=gy0,w=gw,h=gh, big=slim?1.25:1, X=q=>x0+(cool?(M.tot-q):q)/M.tot*w, Y=t=>y0-(t-M.S.T0)/(M.S.T1-M.S.T0)*h;
     gc.fillStyle="#fff"; gc.fillRect(0,0,GW,GH);
     gc.strokeStyle="#e3eaee"; gc.lineWidth=1; for(let t=-40;t<=140;t+=20){ gc.beginPath(); gc.moveTo(x0,Y(t)); gc.lineTo(x0+w,Y(t)); gc.stroke(); }
     gc.strokeStyle="#9aa7ad"; gc.setLineDash([5,5]); [0,100].forEach(t=>{ gc.beginPath(); gc.moveTo(x0,Y(t)); gc.lineTo(x0+w,Y(t)); gc.stroke(); }); gc.setLineDash([]);
     gc.strokeStyle=INK; gc.lineWidth=2.5; gc.beginPath(); gc.moveTo(x0,y0-h); gc.lineTo(x0,y0); gc.lineTo(x0+w,y0); gc.stroke();
-    for(let t=-40;t<=140;t+=20) T.label(gc,x0-8,Y(t)+5,String(t).replace("-","−"),{fs:13,a:"end",w:600});
-    T.label(gc,x0+w/2,y0+40,(cool?"Heat removed":"Heat added")+" (J), at a constant rate →",{fs:15}); gc.save(); gc.translate(26,y0-h/2); gc.rotate(-Math.PI/2); T.label(gc,0,0,"Temperature (°C)",{fs:15}); gc.restore();
-    /* the axis counts up from 0 on the left, for heat removed too */ for(let q=0;q<=30000;q+=5000){ const xx=x0+q/M.tot*w; if(xx>x0+w+1||xx<x0-1) continue; gc.beginPath(); gc.moveTo(xx,y0); gc.lineTo(xx,y0+6); gc.stroke(); T.label(gc,xx,y0+20,q.toLocaleString(),{fs:12,w:600}); }
+    for(let t=-40;t<=140;t+=20) T.label(gc,x0-13,Y(t)+5,neg(t),{fs:13*big,a:"end",w:600});
+    T.label(gc,x0+w/2,y0+44,(cool?"Heat removed":"Heat added")+(slim?" (J) →":" (J), at a constant rate →"),{fs:15*big}); gc.save(); gc.translate(slim?18:26,y0-h/2); gc.rotate(-Math.PI/2); T.label(gc,0,0,"Temperature (°C)",{fs:15*big}); gc.restore();
+    /* the axis counts up from 0 on the left, for heat removed too */ for(let q=0;q<=30000;q+=slim?10000:5000){ const xx=x0+q/M.tot*w; if(xx>x0+w+1||xx<x0-1) continue; gc.beginPath(); gc.moveTo(xx,y0); gc.lineTo(xx,y0+6); gc.stroke(); T.label(gc,xx,y0+21,q.toLocaleString(),{fs:12*big,w:600}); }
     /* whole curve faint, the traced part bold and colored */
     for(let i=0;i<5;i++){ const pts=segPts(i,X,Y); gc.globalAlpha=.18; T.segStroke(gc,pts,i,4); gc.globalAlpha=1; }
     let a=0; for(let i=0;i<5;i++){ const qa=a, qb=a+M.seg[i]; a=qb; const s0=Math.max(qa,lo), s1=Math.min(qb,hi); if(s1>s0){ const pts=[]; for(let j=0;j<=24;j++){ const q=s0+(s1-s0)*j/24; pts.push([X(q),Y(M.at(q).T)]); } T.segStroke(gc,pts,i,6); }
-      if(hi>=qa+M.seg[i]*.15&&lo<=qb-M.seg[i]*.15||(i===0||i===4)&&hi>qa&&lo<qb){ const qm=(qa+qb)/2, sm=M.at(qm), nm=(cool?CNAMES:NAMES)[i];
-        if(i%2) T.label(gc,X(qm),Y(sm.T)-14,nm,{fs:14,c:i===1?"#00843c":"#005ea3",halo:1}); else T.label(gc,X(qm)+(cool?-12:12),Y(sm.T)+(i===4?(cool?22:24):(cool?-10:22)),nm,{fs:13.5,a:(i===4)!==cool?"end":"start",halo:1,c:i===0?"#00843c":i===2?"#005ea3":"#c40000"}); } }
+      if(hi>=qa+M.seg[i]*.15&&lo<=qb-M.seg[i]*.15||(i===0||i===4)&&hi>qa&&lo<qb){ const qm=(qa+qb)/2, sm=M.at(qm), nm=(slim?cool?CSHORT:SHORT:cool?CNAMES:NAMES)[i], end=(i===4)!==cool;
+        if(i%2) T.label(gc,X(qm)+(slim&&i===1?(cool?-14:14):0),Y(sm.T)-14,nm,{fs:14*big,c:i===1?"#00843c":"#005ea3",halo:1}); else T.label(gc,X(qm)+(end?-12:12),Y(sm.T)+22,nm,{fs:13.5*big,a:end?"end":"start",halo:1,c:i===0?"#00843c":i===2?"#005ea3":"#c40000"}); } }
     gc.beginPath(); gc.arc(X(Q),Y(st.T),8,0,7); gc.fillStyle="#F2B705"; gc.fill(); gc.strokeStyle=INK; gc.lineWidth=2; gc.stroke(); }
   function scene(st){ c.fillStyle="#fff"; c.fillRect(0,0,LW,LH);
-    const bx=36,by=150,bw=130,bh=150, lvl=st.vap>=1?0:bh*.55*(1-st.vap*.9);
-    if(lvl>0){ c.fillStyle="#cfe9f7"; c.fillRect(bx+2,by+bh-lvl,bw-4,lvl); }
-    if(st.melt<1){ c.fillStyle="#eef8fc"; c.strokeStyle="#6aa9cf"; c.lineWidth=2; const n=Math.ceil(5*(1-st.melt)); for(let k=0;k<n;k++){ const x=bx+12+(k%3)*36, y=by+bh-36-Math.floor(k/3)*30; c.fillRect(x,y,28,28); c.strokeRect(x,y,28,28); } }
+    const bx=36,by=150,bw=130,bh=150, lvl=st.vap>=1?0:bh*.55*(1-st.vap*.9)*st.melt; /* no liquid until some ice has melted */
+    if(lvl>1){ c.fillStyle="#cfe9f7"; c.fillRect(bx+2,by+bh-lvl,bw-4,lvl); }
+    if(st.melt<1){ c.fillStyle="#eef8fc"; c.strokeStyle="#6aa9cf"; c.lineWidth=2; const n=Math.ceil(5*(1-st.melt)); for(let k=0;k<n;k++){ const x=bx+12+(k%3)*36, y=Math.min(by+bh-31,by+bh-lvl-9)-Math.floor(k/3)*30; c.fillRect(x,y,28,28); c.strokeRect(x,y,28,28); } }
     if(st.i===3&&dir){ for(let k=0;k<6;k++){ const yy=by+bh-((performance.now()/24+k*37)%Math.max(10,lvl)); c.beginPath(); c.arc(bx+20+k*18,yy,4,0,7); c.strokeStyle="#5f6b72"; c.lineWidth=1.5; c.stroke(); } }
     if(st.i>=3){ c.strokeStyle="#b9c4c9"; c.lineWidth=3; for(let k=0;k<3;k++){ const x=bx+30+k*35; c.beginPath(); for(let y=0;y<50;y+=2){ const xx=x+Math.sin(y/7+performance.now()/650+k)*5; y?c.lineTo(xx,by-6-y):c.moveTo(xx,by-6); } c.stroke(); } }
     c.lineWidth=3.5; c.strokeStyle=INK; c.beginPath(); c.moveTo(bx-6,by-4); c.lineTo(bx,by+2); c.lineTo(bx,by+bh); c.lineTo(bx+bw,by+bh); c.lineTo(bx+bw,by+2); c.lineTo(bx+bw+6,by-4); c.stroke();
@@ -10203,7 +10204,7 @@ T.HeatCurve=function(host,o={}){ const M=T.curveModel(), N=30, LW=470,LH=360, GW
     if(dir) for(let k=0;k<3;k++){ const ph=(performance.now()/1400+k/3)%1, inn=dir>0; AS.EN.heatC(c,bx+28+k*37,by+bh-(inn?6+ph*30:36-ph*30),inn?0:180,22,Math.sin(ph*Math.PI)); }
     T.label(c,bx+bw/2,by+bh+34,dir>0?"heating":dir<0?"cooling":"off",{fs:14.5,c:dir>0?"#c40000":dir<0?"#005ea3":"#5f6b72"});
     const tx=bx+bw-24, ttop=by-80, tb=by+bh-20, fr=(st.T-M.S.T0)/(M.S.T1-M.S.T0); c.fillStyle="#f6fbfd"; c.fillRect(tx-6,ttop,12,tb-ttop); c.lineWidth=2; c.strokeRect(tx-6,ttop,12,tb-ttop); c.beginPath(); c.arc(tx,tb+7,10,0,7); c.fillStyle="#e23b3b"; c.fill(); c.stroke(); c.fillStyle="#e23b3b"; c.fillRect(tx-3,tb-(tb-ttop-6)*fr,6,(tb-ttop-6)*fr+2);
-    T.label(c,tx,ttop-8,st.T.toFixed(1)+" °C",{fs:15,c:"#c40000"});
+    T.label(c,tx,ttop-8,neg(st.T.toFixed(1))+" °C",{fs:15,c:"#c40000"});
     const mx=330,my=170,mr=118; c.save(); c.beginPath(); c.arc(mx,my,mr,0,7); c.clip(); c.fillStyle="#f4f9fc"; c.fillRect(mx-mr,my-mr,2*mr,2*mr); E.draw(c,mx-90,my-100,1,null); c.restore();
     c.lineWidth=8; c.strokeStyle=INK; c.beginPath(); c.arc(mx,my,mr,0,7); c.stroke(); c.lineWidth=14; c.beginPath(); c.moveTo(mx-mr*.72,my+mr*.72); c.lineTo(mx-mr*1.02,my+mr*1.02); c.stroke();
     c.lineWidth=1.5; c.setLineDash([4,4]); c.strokeStyle="#5f6b72"; c.beginPath(); c.moveTo(bx+bw/2-20,by+bh-40); c.lineTo(mx-mr*.95,my+mr*.3); c.stroke(); c.setLineDash([]); }
@@ -10211,7 +10212,7 @@ T.HeatCurve=function(host,o={}){ const M=T.curveModel(), N=30, LW=470,LH=360, GW
     const st=M.at(Q); E.set(N*(1-st.melt),N*st.vap,KEFF(st.T)); E.step(dt*.4); scene(st); graph(st); place();
     const d=dir||(cool?-1:1), nm=(d<0?CNAMES:NAMES)[st.i], ke=(st.T+273.15)/(140+273.15), pe=st.i<1?.12:st.i===1?.12+.22*st.melt:st.i===2?.34:st.i===3?.34+.6*st.vap:.94;
     $('[data-r="m"]').innerHTML=[["Kinetic energy",ke,"#E00000"],["Potential energy",pe,"#2E75D6"]].map(([n,v,col])=>`<div><div class="t7-bar"><i style="height:${(v*100).toFixed(1)}%;background:${col}"></i></div><b>${n}</b></div>`).join("");
-    $('[data-r="read"]').innerHTML=`<span>Temperature <b>${st.T.toFixed(1)} °C</b></span><span>Heat ${cool?"removed":"added"} <b>${Math.round(cool?M.tot-Q:Q).toLocaleString()} J</b></span>`;
+    $('[data-r="read"]').innerHTML=`<span>Temperature <b>${neg(st.T.toFixed(1))} °C</b></span><span>Heat ${cool?"removed":"added"} <b>${Math.round(cool?M.tot-Q:Q).toLocaleString()} J</b></span>`;
     if(st.i!==lastI){ lastI=st.i; $('[data-r="info"]').innerHTML=`<b style="font-size:18px;color:${st.i%2?"#1b2328":PH[["s","s","l","g","g"][st.i]]}">${nm}</b>${ENERGY(st.i,d)}${st.i%2?"<span>Flat segment: the longer it is, the more heat the phase change takes.</span>":"<span>Sloped segment.</span>"}`; } });
 };
 
