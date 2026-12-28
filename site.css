@@ -4070,3 +4070,6 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 
 /* energy cards on a phone: a long equation side wraps at a plus sign; a formula has no spaces, so it stays in one piece */
 @media(max-width:560px){.eb-l{white-space:normal;text-align:center}.eb-chip{max-width:100%;box-sizing:border-box}.eb-zone{min-width:0}}
+
+/* Element names in a periodic table are never cut off: the longest one (Praseodymium) fits, and on a phone the table swipes sideways */
+.pt .cell .nm{letter-spacing:-.35px;max-width:calc(100% + 4px);margin:0 -2px}.pt:has(.nm){grid-template-columns:repeat(18,minmax(55px,1fr))}
