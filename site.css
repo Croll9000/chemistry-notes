@@ -4101,6 +4101,7 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 /* ---------- the smallest phones (up to 400 px wide): what was wider than its card wraps or gets a little smaller ---------- */
 .lab-b>.t7-svg,.lab-b>div[style*="max-width"][style*="auto"]{width:100%}
 @media(max-width:400px){
+:has(>.orb-btns>.ldb-check){flex-wrap:wrap}
 :is(#ik-host,#pt-host) .ts-card{font-size:17px;padding:8px 10px}
 .bm-side{min-width:0;flex-basis:100%}.bm-pboxes figure{flex:1 1 0;min-width:0}.bm-pboxes canvas{max-width:100%;height:auto;box-sizing:border-box}
 .ldb-tray .orb-els{grid-template-columns:repeat(auto-fill,minmax(28px,1fr))}.np-card>*{max-width:100%}.np-card .np-t :is(th,td){padding:6px 4px;font-size:13px}.np-card .np-t{width:100%}
