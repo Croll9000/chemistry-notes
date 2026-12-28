@@ -133,6 +133,11 @@
     <div class="labq" id="lq-excite"></div>
   </section>
 
+  <section class="lab" id="build-bohr">
+    <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Draw the Bohr Model</h3></div>
+    <div class="lab-b"><div id="build-bohr-host"></div></div>
+  </section>
+
   <section class="lab" id="vocab">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
@@ -144,7 +149,10 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=eeffc61069"></script>
+<script src="site.js?v=3253b00229"></script>
+<script src="particle-kit.js?v=45593815fb"></script>
+<script src="answer-builders.js?v=a17eaf39e6"></script>
+<script src="answer-questions.js?v=330ef0ef85"></script>
 <script>(function(){
 
 const A=AS;
@@ -437,6 +445,7 @@ A.QSet(A.$("#qs"),[
 A.QSet(A.$("#lq-excite"),[{"type": "mc", "stem": "In the simulation, an electron jumped to a higher energy level and then fell back down. What did the atom give off as the electron fell?", "choices": ["a proton", "light (a photon)", "a neutron", "an electron"], "ans": 2, "explain": "When an electron falls to a lower energy level, the atom releases the energy difference as light (a photon)."}, {"type": "mc", "stem": "Compared to the atom in the ground state, the atom in the excited state has", "choices": ["less energy", "more energy", "fewer electrons", "more protons"], "ans": 2, "explain": "An excited atom has absorbed energy, so it has more energy than in the ground state."}],{id:"lq-excite",title:"Lab Questions"});
 
 })();</script>
+<script>AS.BUILD.lesson("bohr",document.getElementById("build-bohr-host"),"excited");</script>
 <script>AS.U3.addSources("excited");AS.completion(document.querySelector(".wrap"),"excited");AS.chrome("excited");</script>
 </body>
 </html>

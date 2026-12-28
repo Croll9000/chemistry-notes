@@ -141,6 +141,11 @@
 
   <p class="bridge">Enrichment: continue on <a href="r-soltable.html">Advanced Double Replacement Reactions</a>.</p>
 
+  <section class="lab" id="build-reaction">
+    <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Write the Chemical Equation</h3></div>
+    <div class="lab-b"><div id="build-reaction-host"></div></div>
+  </section>
+
   <section class="lab" id="vocab">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
@@ -153,7 +158,10 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=eeffc61069"></script>
+<script src="site.js?v=3253b00229"></script>
+<script src="particle-kit.js?v=45593815fb"></script>
+<script src="answer-builders.js?v=a17eaf39e6"></script>
+<script src="answer-questions.js?v=330ef0ef85"></script>
 <script>(function(){
 
 const A=AS, R=A.U5, sub=R.sub;
@@ -198,6 +206,7 @@ A.QSet(A.$("#qs"),[
 ],{id:"prrp"});
 
 })();</script>
+<script>AS.BUILD.lesson("reaction",document.getElementById("build-reaction-host"),"r-predict-rep");</script>
 <script>AS.U3.addSources("r-predict-rep");AS.completion(document.querySelector(".wrap"),"r-predict-rep");AS.chrome("r-predict-rep");</script>
 </body>
 </html>

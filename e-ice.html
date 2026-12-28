@@ -68,6 +68,11 @@
     <div id="ice-host"></div>
   </section>
 
+  <section class="lab" id="build-ice">
+    <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Fill in the ICE Table</h3></div>
+    <div class="lab-b"><div id="build-ice-host"></div></div>
+  </section>
+
   <div class="part enr" id="p3" data-short="Rearranging K"><div class="pn"><small>Part</small><span>3</span></div><h2>Solving for One Equilibrium Concentration</h2></div>
 
   <section class="note enr">
@@ -120,7 +125,10 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=eeffc61069"></script>
+<script src="site.js?v=3253b00229"></script>
+<script src="particle-kit.js?v=45593815fb"></script>
+<script src="answer-builders.js?v=a17eaf39e6"></script>
+<script src="answer-questions.js?v=330ef0ef85"></script>
 <script src="work.js?v=0369c57f3d"></script><script>AS.WORK.use()</script>
 <script>(function(){
 
@@ -138,6 +146,7 @@ A.VocabCheck(A.$("#vc-host"),[{"s": "ICE stands for Initial, Change and ___.", "
 A.QSet(A.$("#qs"),[{"type": "mc", "stem": "A fertilizer plant makes ammonia: N<sub>2</sub>(g) + 3H<sub>2</sub>(g) ⇌ 2NH<sub>3</sub>(g). If the change in [N<sub>2</sub>] is −x, what is the change in [H<sub>2</sub>]?", "choices": ["−x", "+3x", "−3x", "+2x"], "ans": 3, "explain": "Three H₂ are used for each N₂."}, {"type": "mc", "stem": "Colorless N<sub>2</sub>O<sub>4</sub> gas changes into brown NO<sub>2</sub> gas: N<sub>2</sub>O<sub>4</sub>(g) ⇌ 2NO<sub>2</sub>(g). A student seals 0.100 M N<sub>2</sub>O<sub>4</sub> in a flask. At equilibrium, [NO<sub>2</sub>] = 0.040 M. What is [N<sub>2</sub>O<sub>4</sub>] at equilibrium?", "choices": ["0.060 M", "0.040 M", "0.020 M", "0.080 M"], "ans": 4, "explain": "2x = 0.040, x = 0.020; 0.100 − 0.020 = 0.080 M."}, {"type": "mc", "stem": "A chemist seals gas A in a flask, and part of it changes into gas B: A(g) ⇌ 2B(g). For this reaction, K = 0.50. At equilibrium, [A] = 0.32 M. What is [B]?", "choices": ["0.16 M", "0.40 M", "0.64 M", "0.080 M"], "ans": 2, "explain": "[B]² = (0.50)(0.32) = 0.16, so [B] = 0.40 M."}, {"type": "mc", "stem": "Which problem needs an ICE table?", "choices": ["K and every equilibrium concentration but one are given.", "Every equilibrium concentration is given.", "The starting concentrations and K are given.", "The problem asks only for the K expression."], "ans": 3, "explain": "Starting amounts mean the changes must be tracked."}, {"type": "cr", "stem": "0.30 M CO and 0.30 M H<sub>2</sub>O react: CO(g) + H<sub>2</sub>O(g) ⇌ CO<sub>2</sub>(g) + H<sub>2</sub>(g), K = 4.0. Find [CO<sub>2</sub>] at equilibrium.", "parts": ["ICE table", "Square root step", "[CO₂]"], "model": ["E row: 0.30 − x, 0.30 − x, x, x", "√4.0 = 2.0 = x/(0.30 − x)", "0.60 − 2x = x, so x = 0.20 M = [CO₂]"], "noCredit": "Taking the square root of only one side, or substituting the Initial row."}]);
 
 })();</script>
+<script>AS.BUILD.lesson("ice",document.getElementById("build-ice-host"),"e-ice");</script>
 <script>AS.U3.addSources("e-ice");AS.completion(document.querySelector(".wrap"),"e-ice");AS.chrome("e-ice");</script>
 </body>
 </html>
