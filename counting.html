@@ -192,7 +192,7 @@ A.$("#examples").innerHTML=[
     const v=k=>A.$("#pc-"+k).value.trim(); if(!v("p")||!v("n")||!v("e")){ g.msg("Fill in all three counts first."); return; }
     const p=+v("p"), n=+v("n"), e=+v("e"), ap=cur.Z, an=cur.A-cur.Z, ae=cur.Z-cur.ch;
     const wrong=[]; if(p!==ap) wrong.push("protons (= atomic number)"); if(n!==an) wrong.push("neutrons (= mass number − atomic number)"); if(e!==ae) wrong.push(cur.ch?"electrons (start with the atomic number, then subtract for + or add for −)":"electrons (= protons in a neutral atom)");
-    if(!wrong.length){ g.win(); g.msg(`✔ ${ap} protons, ${an} neutrons, ${ae} electrons.`,"good"); setTimeout(next,1400); }
+    if(!wrong.length){ g.win(); g.msg(`✔ ${ap} protons, ${an} neutrons, ${ae} electrons.`,"good"); g.later(next,1400); }
     else { g.lose(); g.msg("Check your "+wrong.join("; ")+".","bad"); }
   }
   ["p","n","e"].forEach(k=>A.$("#pc-"+k).addEventListener("keydown",ev=>{ if(ev.key==="Enter") check(); }));

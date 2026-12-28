@@ -1470,7 +1470,7 @@ A.ShellSprint = function(host, o={}){
     inp.value=""; live.textContent=""; g.msg(""); inp.disabled=false; inp.focus({preventScroll:true});
   }
   function check(){
-    const v=A.normShell(inp.value); if(!v) return;
+    const v=A.normShell(inp.value); if(!v){ g.msg("Type the shell notation first, such as 2-8-1."); return; }
     if(v===cur.ans){ g.win(); g.msg(`✔ ${cur.ans}`+(cur.ch?` (${cur.Z-cur.ch} electrons)`:""),"good"); inp.disabled=true; g.later(next,1200); }
     else { g.lose(); const total=v.split("-").reduce((a,b)=>a+ +b,0); const need=cur.Z-cur.ch; g.msg(total!==need?`Your notation has ${total} electrons. ${cur.ch?`This ion has ${need} electrons (${cur.Z} ${cur.ch>0?"−":"+"} ${Math.abs(cur.ch)}).`:`A neutral atom of this element has ${need}.`}`:"Right number of electrons, but fill the lowest energy level first: n=1 holds 2, n=2 holds 8, then 8 in n=3 before n=4.","bad"); }
   }
@@ -1505,7 +1505,7 @@ A.ElementDetective = function(host){
   function next(){ const pool=[...Array(20)].map((_,i)=>i+1).concat([35,36,53,54]); cur=A.pick(pool); clues=cluesFor(cur); shown=1; over=false; g.fresh(); draw(); I.value=""; I.disabled=false; g.msg(level==="normal"?"Normal level: the first clue is enough if you know your periodic table.":"Hard level: the first clues fit more than one element. Use the later clues to narrow it down."); g.paint(); }
   function draw(){ L.innerHTML=clues.slice(0,shown).map(c=>`<li>${c}</li>`).join(""); }
   function guess(){
-    if(over) return; const v=I.value.trim().toLowerCase(); if(!v) return;
+    if(over) return; const v=I.value.trim().toLowerCase(); if(!v){ g.msg("Type an element’s name or symbol first."); return; }
     const el=A.bySym[v]||A.EL.find(e=>e&&e.name.toLowerCase()===v);
     if(!el){ g.msg("That isn’t an element name or symbol.","bad"); return; }
     if(el.Z===cur){ const p=6-shown; pts+=p; g.win(); over=true; g.msg(`✔ It’s <b>${el.name} (${el.sym})</b>! +${p} point${p>1?"s":""}.`,"good"); I.disabled=true; g.later(next,2400); }

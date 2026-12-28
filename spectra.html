@@ -192,7 +192,7 @@ A.$("#mix-fig").innerHTML=row("Element A",MA,{scale:false})+row("Element B",MB,{
   A.$$("#sc-src button").forEach(b=>b.addEventListener("click",()=>{ src=b.dataset.s; A.$$("#sc-src button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); }));
   A.$("#sc-on").addEventListener("click",e=>{ on=!on; e.target.textContent=on?"Turn OFF":"Turn ON"; e.target.classList.toggle("red",on); e.target.setAttribute("aria-pressed",String(on)); if(on) A.$("#sc-msg").textContent="Collecting photons…"; });
   A.$$("#sc-speed button").forEach(b=>b.addEventListener("click",()=>{ sp=+b.dataset.v; A.$$("#sc-speed button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); }));
-  A.$("#sc-clear").addEventListener("click",()=>{ hits={}; count=0; A.$("#sc-count").textContent="0 photons collected"; });
+  A.$("#sc-clear").addEventListener("click",()=>{ hits={}; count=0; A.$("#sc-count").textContent="0 photons collected"; A.$("#sc-msg").textContent=on?"Collecting photons…":"Turn on the energy source."; });
   step();
 })();
 
@@ -219,8 +219,9 @@ A.$("#mix-fig").innerHTML=row("Element A",MA,{scale:false})+row("Element B",MB,{
     g.msg(mode==="mix"?"Tick every element that is present, then press Check. Careful: one element may have only some of its lines in the mixture.":"");
   }
   function judge(sel){
+    if(!sel.length){ g.msg("Tick at least one element first."); return; }
     const ok= sel.length===cur.ans.length && sel.every(k=>cur.ans.includes(k));
-    if(ok){ g.win(); g.msg(`✔ ${cur.ans.map(k=>S[k].name).join(" and ")}: every line matches.`,"good"); setTimeout(next,1900); }
+    if(ok){ g.win(); g.msg(`✔ ${cur.ans.map(k=>S[k].name).join(" and ")}: every line matches.`,"good"); g.later(next,1900); }
     else { g.lose(); g.msg(mode==="one"?"Not that one: some lines don’t line up. Check every line.":"Not quite. An element is present only if ALL of its lines appear in the mixture.","bad"); }
   }
   next();

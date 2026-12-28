@@ -150,9 +150,10 @@ ${[...Array(5)].map((_,r)=>[...Array(6)].map((_,c)=>`<text x="${362+c*36}" y="${
   }
   function check(){
     const v=parseFloat(A.$("#ms-avg").value), s=A.$("#ms-el").value.trim().toLowerCase(), ans=avg(cur.rows), e=A.bySym[cur.k.toLowerCase()];
+    if(isNaN(v)||!s){ g.msg(isNaN(v)?"Type the average atomic mass first.":"Type the element’s name or symbol first."); return; }
     const okA=Math.abs(v-ans)<=0.03, okE=s===e.sym.toLowerCase()||s===e.name.toLowerCase();
-    if(okA&&okE){ g.win(); g.msg(`✔ ${ans.toFixed(2)} u matches <b>${e.name}</b> (${e.massStr} u on the periodic table).`,"good"); setTimeout(next,2400); }
-    else { g.lose(); g.msg(!okA? "Check your calculation: multiply each mass by its percent, add, then divide by 100." : "Your average is right. Find the element whose atomic mass on the periodic table matches it.","bad"); }
+    if(okA&&okE){ g.win(); g.msg(`✔ ${ans.toFixed(2)} u matches <b>${e.name}</b> (${e.massStr} u on the periodic table).`,"good"); g.later(next,2400); }
+    else { g.lose(); g.msg(!okA? (Math.abs(v-ans*100)<3?"Don’t forget to divide by 100 when you use percents.":(v<cur.rows[0][1]||v>cur.rows[cur.rows.length-1][1])?"The average must be between the lightest and heaviest masses in the spectrum.":"Check your calculation: multiply each mass by its percent, add, then divide by 100.") : "Your average is right. Find the element whose atomic mass on the periodic table matches it.","bad"); }
   }
   next();
 })();
