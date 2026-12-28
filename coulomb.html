@@ -7,7 +7,7 @@
 <title>Electric Charge & Coulomb’s Law</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=0f3fce8398">
+<link rel="stylesheet" href="site.css?v=ca183c2262">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -131,7 +131,7 @@
     <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Charges and Distance</h3></div>
     <div class="lab-b">
       <p class="how">Choose the two charges, then slide the distance between them. The arrows show the size and direction of the force on each particle.</p>
-      <div class="controls"><span class="ctl-label">Left</span><div class="seg" id="f-q1"></div><span class="ctl-label">Right</span><div class="seg" id="f-q2"></div></div>
+      <div class="controls"><span class="lab-seg"><span class="ctl-label">Left</span><div class="seg" id="f-q1"></div></span><span class="lab-seg"><span class="ctl-label">Right</span><div class="seg" id="f-q2"></div></span></div>
       <div class="controls"><span class="ctl-label">Distance</span><input type="range" id="f-d" min="1" max="4" step="0.05" value="2" style="flex:1;min-width:200px" aria-label="Distance between the charges"><span class="score-chip" id="f-dl"></span></div>
       <div class="two"><div class="stage" id="f-stage" style="padding:6px"></div><div class="stage center" id="f-graph" style="padding:6px"></div></div>
       <div class="status" id="f-msg" aria-live="polite"></div>
@@ -175,7 +175,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=67d420c235"></script>
+<script src="site.js?v=704d7f8594"></script>
 <script>(function(){
 
 const A=AS, U=A.U1;
@@ -210,8 +210,8 @@ A.$("#atom-art").innerHTML=(()=>{ const cx=250, cy=165; let g=`<svg width="520" 
   g.button("Check",()=>check()); g.button("New object",()=>next(),"ghost");
   g.stage.innerHTML=`<div class="clue-card" style="gap:22px;flex-wrap:wrap"><div id="nc-box"></div><label style="display:flex;flex-direction:column;gap:6px;font-weight:700;color:var(--ink)">Net charge<input class="inp" id="nc-in" style="width:110px;font-size:24px;text-align:center" inputmode="text" autocomplete="off"></label></div>`;
   function next(){ const p=A.rand(0,6), n=A.rand(0,6)||(p?0:2); cur={p,n}; g.fresh(); A.$("#nc-box").innerHTML=chargeBox(p,n,A.rand(1,1e6),240,190); A.$("#nc-in").value=""; g.msg(""); }
-  function check(){ let raw=A.$("#nc-in").value.replace(/[−–]/g,"-").replace(/\s/g,""); if(!raw) return; const tr=raw.match(/^(\d+)([+-])$/); if(tr) raw=(tr[2]==="-"?"-":"")+tr[1]; const v=parseInt(raw,10); const want=cur.p-cur.n;
-    if(v===want){ g.win(); g.msg(`✔ ${cur.p} positive − ${cur.n} negative = ${want>0?"+":""}${want}.${want===0?" Equal numbers: the object is neutral.":""}`,"good"); setTimeout(next,1500); }
+  function check(){ let raw=A.$("#nc-in").value.replace(/[−–]/g,"-").replace(/\s/g,""); if(!raw){ g.msg("Type the net charge first."); return; } const tr=raw.match(/^(\d+)([+-])$/); if(tr) raw=(tr[2]==="-"?"-":"")+tr[1]; const v=parseInt(raw,10); const want=cur.p-cur.n;
+    if(v===want){ g.win(); g.msg(`✔ ${cur.p} positive − ${cur.n} negative = ${want>0?"+":""}${want}.${want===0?" Equal numbers: the object is neutral.":""}`,"good"); g.later(next,1500); }
     else { g.lose(); g.msg(Math.abs(v)===Math.abs(want)&&want!==0? "Check the sign: more negatives than positives gives a negative net charge." : "Count each kind again, then subtract: positive − negative.","bad"); } }
   A.$("#nc-in").addEventListener("keydown",e=>{ if(e.key==="Enter") check(); });
   next();
@@ -229,7 +229,7 @@ A.$("#atom-art").innerHTML=(()=>{ const cx=250, cy=165; let g=`<svg width="520" 
     const a=(x,dir)=>{ const xe=x+dir*len; return `<path d="M${x} ${y}H${xe-dir*12}" stroke="${col}" stroke-width="7"/><path d="M${xe} ${y}l${-dir*16} -11v22z" fill="${col}"/>`; };
     const off=32;
     let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;display:block;margin:0 auto" role="img" aria-label="Two charges and the force between them">`;
-    s+=`<path d="M${x1} ${H-22}H${x2}" stroke="#8a979c" stroke-width="1.5" stroke-dasharray="4 4"/>${T(cx,H-8,"distance d = "+d.toFixed(2),{fs:16.5,fw:500})}`;
+    s+=`<path d="M${x1} ${H-22}H${x2}" stroke="#8a979c" stroke-width="1.5" stroke-dasharray="4 4"/>${T(cx,H-8,"distance d = "+d.toFixed(2),{fs:innerWidth<600?21:16.5,fw:500})}`;
     s+= att? a(x1+off,1)+a(x2-off,-1) : a(x1-off,-1)+a(x2+off,1);
     s+=ball(x1,y,q1)+ball(x2,y,q2)+`</svg>`;
     A.$("#f-stage").innerHTML=s; A.$("#f-dl").textContent=`force ∝ ${F.toFixed(2)}`;

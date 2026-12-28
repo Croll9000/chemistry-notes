@@ -7,7 +7,7 @@
 <title>Lewis Dot Diagrams</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=61fcf6cf63">
+<link rel="stylesheet" href="site.css?v=ca183c2262">
 <link rel="stylesheet" href="lewis-builder.css?v=056bcea6ea">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
@@ -132,7 +132,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=67d420c235"></script>
+<script src="site.js?v=704d7f8594"></script>
 <script src="lewis-builder.js?v=2cfa511d3b"></script>
 <script src="lewis-games.js?v=cb36f235f1"></script>
 <script>(function(){
@@ -154,7 +154,7 @@ function show(kind,val){
   if(kind==="g"){ strip.className="gp-strip gp-down"; strip.innerHTML=`<div class="gp-arrow" aria-hidden="true"><span>Down group ${val}</span></div><div class="gp-stack">${zs.map(item).join("")}</div>`; }
   else { strip.className="gp-strip gp-across"; strip.innerHTML=zs.map(item).join(""); }
   const m=A.$("#gp-msg");
-  m.innerHTML = kind==="g" ? `Group ${val}: going down, each element adds <b>one energy level</b>, but every element keeps <b>${A.valence(zs[1]||zs[0])} valence electron${A.valence(zs[1]||zs[0])>1?"s":""}</b> (gold). Same dots → similar chemical properties.` : `Period ${val}: every element has <b>${val} energy level${val>1?"s":""}</b>. The valence electrons increase by one from left to right.`;
+  m.innerHTML = kind==="g" ? `Group ${val}: going down, each element adds <b>one energy level</b>, but ${val===18?"every element after helium":"every element"} keeps <b>${A.valence(zs[1]||zs[0])} valence electron${A.valence(zs[1]||zs[0])>1?"s":""}</b> (gold).${val===18?" Helium has 2, because its only level is full with 2.":""} Same dots → similar chemical properties.` : `Period ${val}: every element has <b>${val} energy level${val>1?"s":""}</b>. The valence electrons increase by one from left to right.`;
   A.$$("#gp-g button,#gp-p button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.k===kind&&+b.dataset.v===val)));
 }
 A.$("#gp-g").innerHTML=groups.map(g=>`<button type="button" data-k="g" data-v="${g}">${g}</button>`).join("");

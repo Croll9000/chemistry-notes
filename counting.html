@@ -7,7 +7,7 @@
 <title>Subatomic Particles</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=0f3fce8398">
+<link rel="stylesheet" href="site.css?v=ca183c2262">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -151,7 +151,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=67d420c235"></script>
+<script src="site.js?v=704d7f8594"></script>
 <script>(function(){
 
 const A=AS;
@@ -192,7 +192,7 @@ A.$("#examples").innerHTML=[
     const v=k=>A.$("#pc-"+k).value.trim(); if(!v("p")||!v("n")||!v("e")){ g.msg("Fill in all three counts first."); return; }
     const p=+v("p"), n=+v("n"), e=+v("e"), ap=cur.Z, an=cur.A-cur.Z, ae=cur.Z-cur.ch;
     const wrong=[]; if(p!==ap) wrong.push("protons (= atomic number)"); if(n!==an) wrong.push("neutrons (= mass number − atomic number)"); if(e!==ae) wrong.push(cur.ch?"electrons (start with the atomic number, then subtract for + or add for −)":"electrons (= protons in a neutral atom)");
-    if(!wrong.length){ g.win(); g.msg(`✔ ${ap} protons, ${an} neutrons, ${ae} electrons.`,"good"); setTimeout(next,1400); }
+    if(!wrong.length){ g.win(); g.msg(`✔ ${ap} protons, ${an} neutrons, ${ae} electrons.`,"good"); g.later(next,1400); }
     else { g.lose(); g.msg("Check your "+wrong.join("; ")+".","bad"); }
   }
   ["p","n","e"].forEach(k=>A.$("#pc-"+k).addEventListener("keydown",ev=>{ if(ev.key==="Enter") check(); }));

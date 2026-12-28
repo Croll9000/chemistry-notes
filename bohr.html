@@ -7,7 +7,7 @@
 <title>Bohr Models</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=0f3fce8398">
+<link rel="stylesheet" href="site.css?v=ca183c2262">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -197,7 +197,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=67d420c235"></script>
+<script src="site.js?v=704d7f8594"></script>
 <script>(function(){
 
 const A=AS;
@@ -212,7 +212,7 @@ A.$("#ar-sym2").innerHTML=A.iso({A:40,Z:18,sym:"Ar"});
 let fe=9;
 function fill(){
   const sh=A.simpleShells(fe), e=A.EL[fe], caps=[2,8,8,2];
-  const last=sh.length-1, full=sh[last]===caps[last];
+  const last=sh.length-1, full=last<3&&sh[last]===caps[last];
   A.$("#fl-svg").innerHTML=A.bohrSVG({p:fe,n:e.A-fe,shells:sh,size:310,labels:true,minShells:Math.min(4,sh.length+(full&&fe<20?1:0))});
   A.$("#fl-sym").innerHTML=A.isoCard({A:e.A,Z:fe,sym:e.sym});
   A.$("#fl-read").innerHTML=sh.map((k,i)=>`<div><b>n = ${i+1}</b><span>${k} / ${i===2?"8*":[2,8,18,32][i]}</span></div>`).join("")+`<div><b>Shell notation</b><span>${A.shellStr(sh)}</span></div>`;
@@ -273,7 +273,7 @@ fill();
   }
   const dnd=A.dnd({sources:A.$$(".src",tools).map(el=>({el,type:el.dataset.t})), ghost:t=>A.particleSVG(t,36), findTarget:(x,y)=>{ const t=findTarget(x,y); return t&&t.kind!=="outside"?t:null; },
     onDrop:(type,t)=>{ if(type!=="electron"){ add(type); } else add(type, t.kind==="shell"?t.shell:null); }, onArm:()=>{} });
-  svgBox.addEventListener("click",ev=>{ const t=dnd.armed; if(!t) return; if(ev.target.closest("g.e")||ev.target.closest("g.pt")) return; const tg=findTarget(ev.clientX,ev.clientY); if(!tg||tg.kind==="outside") return; if(t!=="electron") add(t); else add(t,tg.kind==="shell"?tg.shell:null); });
+  svgBox.addEventListener("click",ev=>{ const t=dnd.armed; if(!t) return; const tg=findTarget(ev.clientX,ev.clientY); if(!tg||tg.kind==="outside") return; if(t!=="electron") add(t); else add(t,tg.kind==="shell"?tg.shell:null); });
   /* remove by dragging a particle off the atom (or click it); drag an electron to another level to move it */
   function remove(type, shell){ if(type==="electron"){ if(sh[shell]>0) sh[shell]--; } else if(type==="proton"){ if(p>0) p--; } else if(n>0) n--; }
   function wireParticles(){
@@ -322,7 +322,7 @@ fill();
     if(n!==target.A-target.Z) issues.push(`neutrons: mass number − atomic number = ${target.A} − ${target.Z} = ${target.A-target.Z} (you have ${n})`);
     if(e!==want) issues.push(`electrons: ${target.ch?`${target.Z} ${target.ch>0?"−":"+"} ${Math.abs(target.ch)} = ${want}`:`a neutral atom has ${want}`} (you have ${e})`);
     else if(A.shellStr(sh)!==A.shellStr(A.simpleShells(e))) issues.push(`electron arrangement: the ground state is ${A.shellStr(A.simpleShells(e))}`);
-    if(!issues.length){ g.win(); g.msg(`✔ Perfect! That’s ${A.iso({A:target.A,Z:target.Z,sym:A.EL[target.Z].sym,charge:target.ch,cls:"mid"})}: ${target.Z} p, ${target.A-target.Z} n, electrons ${A.shellStr(sh)}.`,"good"); setTimeout(()=>{ p=0;n=0;sh=[0]; draw(); newTarget(); },2600); }
+    if(!issues.length){ g.win(); g.msg(`✔ Perfect! That’s ${A.iso({A:target.A,Z:target.Z,sym:A.EL[target.Z].sym,charge:target.ch,cls:"mid"})}: ${target.Z} p, ${target.A-target.Z} n, electrons ${A.shellStr(sh)}.`,"good"); g.later(()=>{ if(mode!=="game") return newTarget(); p=0;n=0;sh=[0]; draw(); newTarget(); },2600); }
     else { g.lose(); g.msg("Not yet. Check the "+issues.join("; ")+".","bad"); }
   }
   A.$$("#ab-mode button").forEach(b=>b.addEventListener("click",()=>{ mode=b.dataset.m; A.$$("#ab-mode button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); const on=mode==="game"; A.$("#ab-game").hidden=!on; if(on&&!g) setupGame(); }));
@@ -358,7 +358,7 @@ function show(kind,val){
   if(kind==="g"){ strip.className="gp-strip gp-down"; strip.innerHTML=`<div class="gp-arrow" aria-hidden="true"><span>Down group ${val}</span></div><div class="gp-stack">${zs.map(item).join("")}</div>`; }
   else { strip.className="gp-strip gp-across"; strip.innerHTML=zs.map(item).join(""); }
   const m=A.$("#gp-msg");
-  m.innerHTML = kind==="g" ? `Group ${val}: going down, each element adds <b>one energy level</b>, but every element keeps <b>${A.valence(zs[1]||zs[0])} valence electron${A.valence(zs[1]||zs[0])>1?"s":""}</b> (gold). Same dots → similar chemical properties.` : `Period ${val}: every element has <b>${val} energy level${val>1?"s":""}</b>. The valence electrons increase by one from left to right.`;
+  m.innerHTML = kind==="g" ? `Group ${val}: going down, each element adds <b>one energy level</b>, but ${val===18?"every element after helium":"every element"} keeps <b>${A.valence(zs[1]||zs[0])} valence electron${A.valence(zs[1]||zs[0])>1?"s":""}</b> (gold).${val===18?" Helium has 2, because its only level is full with 2.":""} Same dots → similar chemical properties.` : `Period ${val}: every element has <b>${val} energy level${val>1?"s":""}</b>. The valence electrons increase by one from left to right.`;
   A.$$("#gp-g button,#gp-p button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.k===kind&&+b.dataset.v===val)));
 }
 A.$("#gp-g").innerHTML=groups.map(g=>`<button type="button" data-k="g" data-v="${g}">${g}</button>`).join("");

@@ -7,7 +7,7 @@
 <title>Emission Spectra</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=0f3fce8398">
+<link rel="stylesheet" href="site.css?v=ca183c2262">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -50,7 +50,7 @@
       <p class="how">Choose an element and turn on the energy source. Watch electrons jump up and fall back down in the energy level diagram. Each fall sends out one photon, and the spectroscope sorts the photons by wavelength into lines.</p>
       <div class="controls">
         <span class="ctl-label">Element</span><select class="sel" id="sc-el"></select>
-        <span class="ctl-label">Energy</span><div class="seg" id="sc-src" role="group" aria-label="Energy source"><button type="button" aria-pressed="true" data-s="elec">⚡ Electricity (gas tube)</button><button type="button" aria-pressed="false" data-s="heat">🔥 Heat (flame)</button></div>
+        <span class="lab-seg"><span class="ctl-label">Energy</span><div class="seg" id="sc-src" role="group" aria-label="Energy source"><button type="button" aria-pressed="true" data-s="elec">⚡ Electricity (gas tube)</button><button type="button" aria-pressed="false" data-s="heat">🔥 Heat (flame)</button></div></span>
         <button class="btn" type="button" id="sc-on" aria-pressed="false">Turn ON</button>
         <button class="btn ghost" type="button" id="sc-clear">Clear screen</button>
       </div>
@@ -95,12 +95,12 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=67d420c235"></script>
+<script src="site.js?v=704d7f8594"></script>
 <script>(function(){
 
 const A=AS;
 const S=A.SPECTRA;
-const row=(label,lines,o={})=>`<div style="display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px;align-items:center"><b style="color:var(--ink);font-size:14px;text-align:right">${label}</b><div>${A.spectrumSVG(lines,Object.assign({h:34,w:600,fs:16},o))}</div></div>`;
+const row=(label,lines,o={})=>`<div style="display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px;align-items:center"><b style="color:var(--ink);font-size:14px;text-align:right">${label}</b><div>${A.spectrumSVG(lines,Object.assign({h:34,w:innerWidth<600?330:600,fs:innerWidth<600?17:16,step:innerWidth<600?100:50},o))}</div></div>`;
 A.$("#hero").innerHTML=["H","He","Na"].map(k=>row(S[k].name,S[k].lines,{scale:false,h:30})).join("")+row("",[],{h:0});
 A.$("#four").innerHTML=`<div class="muted" style="text-align:center">wavelength →</div>`+["H","He","Ne","Na"].map((k,i,arr)=>row(S[k].name,S[k].lines,{scale:i===arr.length-1})).join("");
 const MA=[[420,1],[505,1],[610,1]], MB=[[455,1],[540,1],[650,1],[690,1]], MC=[[470,1],[575,1],[640,1]];
@@ -111,6 +111,7 @@ A.$("#mix-fig").innerHTML=row("Element A",MA,{scale:false})+row("Element B",MB,{
   const cv=A.$("#sc-cv"), c=cv.getContext("2d");
   const sel=A.$("#sc-el"); Object.entries(S).forEach(([k,v])=>sel.appendChild(A.h("option",{value:k},v.name)));
   let el="H", on=false, src="elec", sp=1, photons=[], hits={}, count=0, anim=null, frame=0;
+  const PH=innerWidth<600, FS=PH?26:16, FL=PH?26:14; if(PH){ cv.width=740; cv.height=910; }
   const LO=380, HI=720, SX=600, SW=360, SY=300, SH=70;
   const xOf=nm=>SX+(nm-LO)/(HI-LO)*SW;
   function levels(){
@@ -141,37 +142,39 @@ A.$("#mix-fig").innerHTML=row("Element A",MA,{scale:false})+row("Element B",MB,{
   }
   function draw(){
     c.fillStyle="#fff"; c.fillRect(0,0,cv.width,cv.height);
-    c.font="13px Inter,Arial"; c.textAlign="left";
+    c.font="13px Inter,Arial"; c.textAlign="left"; c.save(); if(PH) c.translate(60,96);
     // energy level diagram
-    c.fillStyle="#1b2328"; c.font="bold 16px Inter,Arial"; c.fillText("Energy levels of "+S[el].name,20,40);
-    c.font="14px Inter,Arial"; c.fillText(el==="H"?"(Bohr energy levels of hydrogen)":"(simplified: one level for each visible line; in real atoms some",20,58); if(el!=="H") c.fillText("lines come from a drop between two excited levels)",20,74);
-    c.save(); c.translate(14,380); c.rotate(-Math.PI/2); c.font="16px Inter,Arial"; c.fillText("Energy →",0,2); c.restore();
-    let ly=1e9; LV.forEach(l=>{ const y=yOfE(l.E); c.strokeStyle=l.n===1?"#1b2328":"#7a8a90"; c.lineWidth=l.n===1?3:1.5; c.beginPath(); c.moveTo(40,y); c.lineTo(250,y); c.stroke(); if(el==="H"||l.n===1){ c.fillStyle="#7030A0"; c.font="bold 14px Inter"; ly=Math.min(y+4,ly-15); if(l.n===1) c.fillText(el==="H"?"n=1 (ground)":"ground state",40,y+18); else c.fillText("n="+l.n,256,ly); } });
+    c.fillStyle="#1b2328"; c.font=`bold ${FS}px Inter,Arial`; c.fillText("Energy levels of "+S[el].name,20,PH?-62:40);
+    c.font=`${PH?24:14}px Inter,Arial`; const s1=el==="H"?"(Bohr energy levels of hydrogen)":PH?"(simplified: one level for each visible line; some":"(simplified: one level for each visible line; in real atoms some", s2=PH?"real lines are drops between two excited levels)":"lines come from a drop between two excited levels)"; c.fillText(s1,20,PH?-30:58); if(el!=="H") c.fillText(s2,20,PH?-2:74);
+    c.save(); c.translate(14,380); c.rotate(-Math.PI/2); c.font=`${FS}px Inter,Arial`; c.fillText("Energy →",0,PH?8:2); c.restore();
+    let ly=1e9; LV.forEach(l=>{ const y=yOfE(l.E); c.strokeStyle=l.n===1?"#1b2328":"#7a8a90"; c.lineWidth=l.n===1?3:1.5; c.beginPath(); c.moveTo(40,y); c.lineTo(250,y); c.stroke(); if(el==="H"||l.n===1){ c.fillStyle="#7030A0"; c.font=`bold ${FL}px Inter`; ly=Math.min(y+(PH?9:4),ly-(PH?25:15)); if(l.n===1) c.fillText(el==="H"?"n=1 (ground)":"ground state",40,y+(PH?28:18)); else { if(PH){ c.strokeStyle="#9aa6aa"; c.lineWidth=1.5; c.beginPath(); c.moveTo(252,y); c.lineTo(276,ly-9); c.stroke(); } c.fillText("n="+l.n,PH?282:256,ly); } } });
     if(electron){ const t=electron; const lv=LV;
       const yH=yOfE(lv[t.tr.hi-1].E), yL=yOfE(lv[t.tr.lo-1].E), yG=yOfE(lv[0].E);
       let y; if(t.ph<1){ y=yG+(yH-yG)*t.ph; c.strokeStyle="#f2b705"; c.lineWidth=3; c.beginPath(); c.moveTo(120,yG); c.lineTo(120,y); c.stroke(); }
       else { y=yH+(yL-yH)*Math.min(1,t.ph-1); c.strokeStyle=t.tr.nm>=380&&t.tr.nm<=720?A.wl2rgb(t.tr.nm):"#999"; c.lineWidth=3; c.beginPath(); c.moveTo(170,yH); c.lineTo(170,y); c.stroke(); }
       c.beginPath(); c.arc(t.ph<1?120:170,y,7,0,7); c.fillStyle="#FF0000"; c.fill(); c.strokeStyle="#000"; c.lineWidth=1.2; c.stroke(); c.fillStyle="#fff"; c.fillRect((t.ph<1?120:170)-4,y-1.2,8,2.4);
-      c.fillStyle="#1b2328"; c.font="16px Inter"; c.fillText(t.ph<1?"absorbs energy ↑":"falls ↓ emits light",t.ph<1?60:24,(t.ph<1?y-10:y+18));
+      c.fillStyle="#1b2328"; c.font=`${FS}px Inter`; if(PH) c.fillText(t.ph<1?"absorbs energy ↑":"falls ↓ emits light",330,240); else c.fillText(t.ph<1?"absorbs energy ↑":"falls ↓ emits light",t.ph<1?60:24,(t.ph<1?y-10:y+18));
     }
+    c.restore(); c.save(); if(PH) c.translate(-226,430);
     // source
     const glow=on?blend():"#e6e6e6";
-    if(src==="elec"){ c.fillStyle=glow; c.strokeStyle="#1b2328"; c.lineWidth=2; c.beginPath(); c.roundRect(330,170,40,180,18); c.fill(); c.stroke(); c.fillStyle="#8a8f96"; c.fillRect(335,150,30,20); c.fillRect(335,350,30,20); c.fillStyle="#1b2328"; c.font="16px Inter,Arial"; c.textAlign="center"; c.fillText("Gas discharge tube",350,395); c.fillText(on?"high voltage ON":"off",350,414); }
-    else { c.fillStyle="#9aa3a8"; c.fillRect(335,300,30,80); c.fillStyle="#1b2328"; c.font="16px Inter,Arial"; c.textAlign="center"; c.fillText("Flame",350,398); if(on){ c.fillStyle=glow; c.beginPath(); c.moveTo(325,300); c.quadraticCurveTo(350,150+Math.sin(frame/5)*8,375,300); c.fill(); } }
+    if(src==="elec"){ c.fillStyle=glow; c.strokeStyle="#1b2328"; c.lineWidth=2; c.beginPath(); c.roundRect(330,170,40,180,18); c.fill(); c.stroke(); c.fillStyle="#8a8f96"; c.fillRect(335,150,30,20); c.fillRect(335,350,30,20); c.fillStyle="#1b2328"; c.font=`${FS}px Inter,Arial`; c.textAlign="center"; c.fillText("Gas discharge tube",350,PH?400:395); c.fillText(on?"high voltage ON":"off",350,PH?430:414); }
+    else { c.fillStyle="#9aa3a8"; c.fillRect(335,300,30,80); c.fillStyle="#1b2328"; c.font=`${FS}px Inter,Arial`; c.textAlign="center"; c.fillText("Flame",350,PH?406:398); if(on){ c.fillStyle=glow; c.beginPath(); c.moveTo(325,300); c.quadraticCurveTo(350,150+Math.sin(frame/5)*8,375,300); c.fill(); } }
     MINI.forEach((_,i)=>miniAtom(i, electron&&electron.atom===i, electron?electron.ph:0));
-    c.fillStyle="#1b2328"; c.font="16px Inter,Arial"; c.textAlign="center"; c.fillText(S[el].name+" atoms",350,src==="elec"?140:178);
+    c.fillStyle="#1b2328"; c.font=`${FS}px Inter,Arial`; c.textAlign="center"; c.fillText(S[el].name+" atoms",350,src==="elec"?140:178);
     // spectroscope (slit + prism)
     c.fillStyle="#1b2328"; c.fillRect(440,215,6,30); c.fillRect(440,265,6,30);
     c.fillStyle="rgba(150,200,230,.45)"; c.strokeStyle="#1b2328"; c.beginPath(); c.moveTo(500,300); c.lineTo(540,200); c.lineTo(580,300); c.closePath(); c.fill(); c.stroke();
-    c.textAlign="center"; c.fillStyle="#1b2328"; c.fillText("Spectroscope",510,330);
+    c.textAlign="center"; c.fillStyle="#1b2328"; c.fillText("Spectroscope",510,PH?190:330);
     // photons
     photons.forEach(p=>{ const col=p.vis?A.wl2rgb(p.nm):"#9aa3a8"; c.strokeStyle=col; c.lineWidth=2.5; c.beginPath(); for(let k=0;k<6;k++){ const xx=p.x-k*3, yy=p.y+Math.sin((p.x-k*3)/4)*4; k?c.lineTo(xx,yy):c.moveTo(xx,yy); } c.stroke(); });
     // screen
     c.fillStyle="#000"; c.fillRect(SX,SY,SW,SH);
     Object.entries(hits).forEach(([nm,n])=>{ const a=Math.min(1,0.15+n/14); c.globalAlpha=a; c.fillStyle=A.wl2rgb(+nm); c.fillRect(xOf(+nm)-1.6,SY,3.2,SH); c.globalAlpha=1; });
-    c.fillStyle="#1b2328"; c.font="14px Inter"; for(let t=400;t<=700;t+=50){ c.fillRect(xOf(t),SY+SH,1,5); c.fillText(t,xOf(t),SY+SH+19); }
-    c.font="16px Inter"; c.fillText("wavelength (nm)",SX+SW/2,SY+SH+40); c.font="bold 16px Inter"; c.fillText("Emission spectrum (screen)",SX+SW/2,SY-10);
-    if(el==="H"){ c.font="16px Inter"; c.fillStyle="#59656b"; c.textAlign="left"; c.fillText("← ultraviolet",SX,SY-32); c.textAlign="right"; c.fillText("infrared →",SX+SW,SY-32); }
+    c.fillStyle="#1b2328"; c.font=`${FL}px Inter`; for(let t=400;t<=700;t+=50){ c.fillRect(xOf(t),SY+SH,1,5); if(!PH||t%100===0) c.fillText(t,xOf(t),SY+SH+(PH?29:19)); }
+    c.font=`${FS}px Inter`; c.fillText("wavelength (nm)",SX+SW/2,SY+SH+(PH?60:40)); c.font=`bold ${PH?24:16}px Inter`; c.fillText("Emission spectrum (screen)",SX+SW/2,SY-10);
+    if(el==="H"){ c.font=`${FS}px Inter`; c.fillStyle="#59656b"; c.textAlign="left"; c.fillText("← ultraviolet",SX,SY-(PH?44:32)); c.textAlign="right"; c.fillText("infrared →",SX+SW,SY-(PH?44:32)); }
+    c.restore();
   }
   function blend(){ let r=0,g=0,b=0,t=0; S[el].lines.forEach(([nm,w])=>{ const m=A.wl2rgb(nm).match(/\d+/g).map(Number); r+=m[0]*w; g+=m[1]*w; b+=m[2]*w; t+=w; }); const k=1.25; return `rgb(${Math.min(255,r/t*k)|0},${Math.min(255,g/t*k)|0},${Math.min(255,b/t*k)|0})`; }
   function emit(tr,ai=0){ const vis=tr.nm>=LO&&tr.nm<=HI; const tx=vis?xOf(tr.nm):(tr.nm<LO?SX-20:SX+SW+20); const [mx,my]=miniPos(ai); photons.push({x:mx,y:my,nm:tr.nm,vis,tx,ty:vis?SY+SH/2:SY-40,st:0}); }
@@ -192,7 +195,7 @@ A.$("#mix-fig").innerHTML=row("Element A",MA,{scale:false})+row("Element B",MB,{
   A.$$("#sc-src button").forEach(b=>b.addEventListener("click",()=>{ src=b.dataset.s; A.$$("#sc-src button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); }));
   A.$("#sc-on").addEventListener("click",e=>{ on=!on; e.target.textContent=on?"Turn OFF":"Turn ON"; e.target.classList.toggle("red",on); e.target.setAttribute("aria-pressed",String(on)); if(on) A.$("#sc-msg").textContent="Collecting photons…"; });
   A.$$("#sc-speed button").forEach(b=>b.addEventListener("click",()=>{ sp=+b.dataset.v; A.$$("#sc-speed button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); }));
-  A.$("#sc-clear").addEventListener("click",()=>{ hits={}; count=0; A.$("#sc-count").textContent="0 photons collected"; });
+  A.$("#sc-clear").addEventListener("click",()=>{ hits={}; count=0; A.$("#sc-count").textContent="0 photons collected"; A.$("#sc-msg").textContent=on?"Collecting photons…":"Turn on the energy source."; });
   step();
 })();
 
@@ -219,8 +222,9 @@ A.$("#mix-fig").innerHTML=row("Element A",MA,{scale:false})+row("Element B",MB,{
     g.msg(mode==="mix"?"Tick every element that is present, then press Check. Careful: one element may have only some of its lines in the mixture.":"");
   }
   function judge(sel){
+    if(!sel.length){ g.msg("Tick at least one element first."); return; }
     const ok= sel.length===cur.ans.length && sel.every(k=>cur.ans.includes(k));
-    if(ok){ g.win(); g.msg(`✔ ${cur.ans.map(k=>S[k].name).join(" and ")}: every line matches.`,"good"); setTimeout(next,1900); }
+    if(ok){ g.win(); g.msg(`✔ ${cur.ans.map(k=>S[k].name).join(" and ")}: every line matches.`,"good"); g.later(next,1900); }
     else { g.lose(); g.msg(mode==="one"?"Not that one: some lines don’t line up. Check every line.":"Not quite. An element is present only if ALL of its lines appear in the mixture.","bad"); }
   }
   next();

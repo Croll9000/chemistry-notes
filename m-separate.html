@@ -7,7 +7,7 @@
 <title>Separating Mixtures</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=14d0ab9cbc">
+<link rel="stylesheet" href="site.css?v=ca183c2262">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -198,7 +198,7 @@ canvas.sim,svg.sim{width:100%;max-width:560px;height:auto;background:#fff;border
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=4e75510e8c"></script>
+<script src="site.js?v=704d7f8594"></script>
 <script src="curve.js?v=e3893aff83"></script>
 <script src="label-builder.js?v=88e3d627fd"></script>
 <script src="label-drawings.js?v=013e65d392"></script>
@@ -334,7 +334,7 @@ A.$("#chrom-art").innerHTML=`<svg width="360" height="310" viewBox="0 0 360 310"
   let spd=1; A.$$("#ds-speed button").forEach(b=>b.addEventListener("click",()=>{ spd=+b.dataset.v; A.$$("#ds-speed button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); }));
   function loop(now){ const dt=Math.min(.05,(now-last)/1000)*spd; last=now; update(dt); drawApp(); drawGraph(); readout(); requestAnimationFrame(loop); }
   A.$("#ds-heat").addEventListener("click",()=>{ if(done) return; heating=!heating; A.$("#ds-heat").textContent=heating?"Stop heating":"Start heating"; if(heating&&t===0) msg("Heating… watch the thermometer. The temperature will level off while a liquid boils.",""); });
-  A.$("#ds-swap").addEventListener("click",()=>{ if(beaker===2) return; beaker=2; A.$("#ds-swap").disabled=true; msg(meth>0? "You swapped while methanol was still boiling, so some methanol will end up in beaker 2." : "Beaker swapped. Keep heating to collect the water.", meth>0?"warn":""); });
+  A.$("#ds-swap").addEventListener("click",()=>{ if(beaker===2) return; beaker=2; A.$("#ds-swap").disabled=true; msg(meth>=50? "You swapped before any methanol was collected, so all of the methanol will go into beaker 2. Click Start over to collect it in beaker 1." : meth>0? "You swapped while methanol was still boiling, so some methanol will end up in beaker 2." : "Beaker swapped. Keep heating to collect the water.", meth>0?"warn":""); });
   A.$("#ds-reset").addEventListener("click",reset);
   reset(); requestAnimationFrame(loop);
 })();
@@ -388,7 +388,7 @@ A.$("#chrom-art").innerHTML=`<svg width="360" height="310" viewBox="0 0 360 310"
   g.button("Next mixture",()=>next(),"ghost");
   g.stage.innerHTML=`<div class="qp"><small>Mixture</small><div class="qp-t" id="pm-q"></div></div><div class="qc"><small>Choose the best separation method</small><div class="qc-o" id="pm-o"></div></div>`;
   function next(){ let s; do{ s=A.pick(S); }while(s===cur); cur=s; done=false; g.fresh(); A.$("#pm-q").textContent=s[0]; A.$("#pm-o").innerHTML=M.map(m=>`<button type="button" data-m="${m}">${m}</button>`).join(""); A.$$("#pm-o button").forEach(b=>b.addEventListener("click",()=>pick(b))); g.msg(""); }
-  function pick(b){ if(done) return; if(b.dataset.m===cur[1]){ done=true; b.classList.add("right"); g.win(); g.msg(`✔ ${cur[1]}. ${cur[2]}`,"good"); setTimeout(next,2200); } else { b.classList.add("wrong"); g.lose(); g.msg("Not the best choice. Which physical property is different between the parts of this mixture?","bad"); } }
+  function pick(b){ if(done) return; if(b.dataset.m===cur[1]){ done=true; b.classList.add("right"); g.win(); g.msg(`✔ ${cur[1]}. ${cur[2]}`,"good"); g.later(next,2200); } else { b.classList.add("wrong"); g.lose(); g.msg("Not the best choice. Which physical property is different between the parts of this mixture?","bad"); } }
   next();
 })();
 
