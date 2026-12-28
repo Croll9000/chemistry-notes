@@ -1,7 +1,9 @@
 /* work.js: AS.WORK, one look for worked examples and given values.
    It reads the same steps the pages already use: [["Write down Boyle’s law.", "P₁V₁ = P₂V₂"], ["Substitute and solve.", "… → V₂ = 1.60 L"], …]
-   and works out the layout: a table for given values, one line for each piece of work with the equals signs lined up,
-   the formula in the yellow box, words in the text font, and the final answer marked.
+   and works out the layout: a table for given values, one line for each piece of work in the middle of the box,
+   the formula in the yellow box, words in the text font, the unknown in red, and the final answer marked.
+   Reactions that are added stand above a line with a + sign, and what cancels is crossed out (AS.WORK.sum([reactions], sum, {sign}) by hand).
+   Steps that most examples share get short names. words:"full" keeps the whole sentence.
 
    AS.WORK.mount(element, {ask:"What is the new volume?", steps:[[words, math], …], one:true, answer:false, enr:true})
      one: show the steps one at a time.  answer:false: don't mark the last line as the answer.
@@ -19,10 +21,12 @@ const prose=h=>{ const t=plain(h), w=words(t); return !/ [=≈] /.test(t)&&(/ (i
 /* about how many characters wide it is: a fraction is as wide as its longer part */
 const wide=h=>{ let t=h, m; const re=/<span class=["']?(?:wf|cx-frac|fr)["']?><span[^>]*>((?:(?!<\/?span)[\s\S])*)<\/span><span[^>]*>((?:(?!<\/?span)[\s\S])*)<\/span><\/span>/; while((m=t.match(re))) t=t.replace(m[0],()=>plain(m[1]).length>plain(m[2]).length?m[1]:m[2]); return plain(t).length; };
 
+/* this mark at the start of a line means that it follows from the line above */
+const DOWN="\u2193";
 /* cut a line at the places where test(rest, before) returns a length, but never inside a tag or parentheses */
 function cut(h,test){ const out=[]; let d=0, cur="", i=0; while(i<h.length){ const c=h[i];
     if(c==="<"&&/^<\/?[a-z]/i.test(h.slice(i,i+3))){ const j=h.indexOf(">",i), tag=h.slice(i,j+1); if(!/^<br/i.test(tag)) d+=tag[1]==="/"?-1:1; if(/^<br/i.test(tag)&&!d){ out.push(cur); cur=""; } else cur+=tag; i=j+1; continue; }
-    const n=d?0:test(h.slice(i),cur); if(n){ out.push(cur); cur=""; i+=n; continue; }
+    const q=d?0:test(h.slice(i),cur), n=q&&q.n||q; if(n){ out.push(cur); cur=q.mark||""; i+=n; continue; }
     if(c==="("||c==="[") d++; if((c===")"||c==="]")&&d) d--; cur+=c; i++; }
   out.push(cur); return out.map(x=>x.trim()).filter(Boolean); }
 const at=re=>rest=>{ const m=rest.match(re); return m?m[0].length:0; };
@@ -30,12 +34,12 @@ const sym=/^,\s+(?=(?:<[^>]+>|[^,;=<]){1,40} = )/;
 
 function lines(h){
   let L=cut(h,(r,b)=>{ let m; if(/:$/.test(b)&&(m=r.match(/^\s+(?=[\s\S]* = )/))&&(words(plain(b)).length>2||/ (has|is|are) /.test(plain(b)))) return m[0].length; if((m=r.match(/^;\s+|^\s+·\s+/))) return m[0].length;
-    if((m=r.match(/^,?\s+so\s+|^,\s+(?=which )/))) return / [=≈<>] |&[lg]t;/.test(plain(b))||/→/.test(b)?m[0].length:0;
+    if((m=r.match(/^,?\s+so\s+|^,\s+(?=which )/))) return / [=≈<>] |&[lg]t;/.test(plain(b))||/→/.test(b)?{n:m[0].length,mark:DOWN}:0;
     if((m=r.match(sym))) return / = /.test(plain(b)+" ")?m[0].length:0;
     if((m=r.match(/^\.\s+(?=[A-Z])/))) return /[:=]/.test(plain(b))&&!/\d$/.test(plain(b))&&/^\.\s+(?:<[^>]+>|[A-Za-z₀-₉]){1,30}(?::| = )|^\.\s+Na /.test(r)?m[0].length:0;
     return 0; });
   /* "x = … → x = …" is one line of work after another. An arrow in a chemical equation stays */
-  return L.flatMap(x=>{ const s=cut(x,at(/^\s*→\s*/)); return s.length>1&&s.slice(1).every(y=>/ = /.test(plain(y)))&&(/ = /.test(plain(s[0]))||words(plain(s[0])).length>1||/^[A-Z][a-z]{6,}$/.test(plain(s[0]))||/ \(/.test(plain(s[0])))?s:[x]; }).map(x=>x.replace(/\.$/,m=>/\d\.$/.test(plain(x))?m:prose(x)?m:"")); }
+  return L.flatMap(x=>{ const s=cut(x,at(/^\s*→\s*/)); return s.length>1&&s.slice(1).every(y=>/ = /.test(plain(y)))&&(/ = /.test(plain(s[0]))||words(plain(s[0])).length>1||/^[A-Z][a-z]{6,}$/.test(plain(s[0]))||/ \(/.test(plain(s[0])))?s.map((y,i)=>i?DOWN+y:y):[x]; }).map(x=>x.replace(/\.$/,m=>/\d\.$/.test(plain(x))?m:prose(x)?m:"")); }
 
 /* a note at the end: (exothermic) */
 const noteOf=h=>{ const m=h.match(/^([\s\S]+?)\s*\(([^()]*(?:\([^()]*\)[^()]*)*)\)$/); if(!m||/\d\($|[A-Za-z₀-₉]$/.test(m[1])&&!/\s\([^()]*(?:\([^()]*\)[^()]*)*\)$/.test(h)) return [h,""]; const t=plain(m[2]); return words(t).length||/ = /.test(t)?[m[1].trim(),m[2]]:[h,""]; };
@@ -56,32 +60,53 @@ function letters(root){ const w=document.createTreeWalker(root,NodeFilter.SHOW_T
       f.append(s.slice(i,m.index)); const e=document.createElement("span"); e.className=m[1]||m[2]?"wo-w":/[→⇌]/.test(m[3])?"wo-ar":/^[×+−]$/.test(m[3])&&/^ /.test(s.slice(re.lastIndex))?"wo-o wo-b":m[3]==="·"?"wo-o wo-dot":"wo-o"; e.textContent=m[0]; f.append(e); i=m.index+m[0].length; any=true; }
     if(any){ f.append(s.slice(i)); n.replaceWith(f); } }); }
 
-/* one line of math as cells of a grid: left side | = | right side */
-function row(h,o){ const [body,note]=noteOf(h), nt=note?` <span class="wo-n">${note}</span>`:"";
-  if(prose(h)) return `<div class="wo-p${o.end?" wo-end":""}">${h}</div>`;
-  const rel=[], s=cut(body,r=>{ const m=r.match(/^\s+([=≈])\s+/); if(m) rel.push(m[1]); return m?m[0].length:0; });
+/* one line of work, in the middle of the box. It stays on one line: --n is its length, and work.css makes a long line a little smaller.
+   If that is not enough, it breaks in front of an equals sign */
+const red=(h,u)=>u&&h.trim()===u?`<span class="wo-u">${h}</span>`:h;
+const inform=(h,u)=>{ if(!u) return h; const k=h.split(/(<[^>]*>)/).join("")&&u.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"), re=new RegExp(`(?<![A-Za-z<\\/&"=])${k}(?![a-z₀-₉]|<sub)`); return h.replace(re,m=>`<span class="wo-u">${m}</span>`); };
+const len=h=>Math.round(wide(h)+(h.match(/wo-cf|class=["']?cf/g)||[]).length*2.5+(h.match(/class=["']?wf/g)||[]).length*1.2);
+function row(h,o){ const down=h[0]===DOWN?'<div class="wo-dn" aria-hidden="true"></div>':""; h=h.replace(DOWN,""); const [body,note]=noteOf(h), nt=note?` <span class="wo-n">(${note})</span>`:"";
+  if(prose(h)) return `<div class="wo-p${o.end?" wo-end":""}">${/^(both|nothing|all |the units|already|no )/i.test(plain(h))&&!o.end?'<span class="wo-ok" aria-hidden="true"></span>':""}${h}</div>`;
+  const rel=[], s=cut(body,r=>{ const m=r.match(/^\s+([=≈])\s+/); if(m) rel.push(m[1]); return m?m[0].length:0; }), ln=x=>`${down}<div class="wo-ln" style="--n:${len(h)+(o.end?3:0)}">${x}${nt}</div>`;
   if(/^= /.test(plain(body))){ s[0]=s[0].replace(/^\s*=\s*/,""); s.unshift(""); rel.unshift("="); }
-  if(s.length<2){ const c=cut(body,at(/^:\s+/)); if(c.length===2&&!/[=]/.test(plain(body))&&plain(c[0]).length<18) return `<div class="wo-l wo-c">${c[0]}:</div><div class="wo-r wo-2">${o.end?`<span class="wo-end">${soft(c[1])}</span>`:soft(c[1])}${nt}</div>`;
-    return `<div class="wo-r wo-3">${o.end?`<span class="wo-end">${soft(body)}</span>`:soft(body)}${nt}</div>`; }
-  if(o.formula) return `<div class="wo-3"><span class="wo-f">${s.map((x,i)=>`${i?` ${rel[i-1]} `:""}<span class="wo-1">${x}</span>`).join("")}</span>${nt}</div>`;
-  if(o.only&&o.end&&s.length===2&&s[0]&&wide(s[0])<20&&!/^[\d(−]| [×÷+−] /.test(plain(s[0]))&&plain(body).length<44) return `<div class="wo-3"><span class="wo-end">${s[0]} ${rel[0]} ${soft(s[1].replace(/^\?$/,QM))}</span>${nt}</div>`;
-  /* a long chain of equals signs goes down the page, one step on each line */
-  const big=wide(s[0])>13&&wide(body)>30||wide(s[0])>8&&(wide(body)>38||o.big)?wide(s[0])>32||wide(body)>50?" wo-big wo-own":" wo-big":/class=["']?(?:cf|wo-cf)/.test(s[0])?" wo-mid":"", long=s.length>2&&wide(body)>36, R=s.slice(1).map((x,i,a)=>({r:rel[i],h:x==="?"?QM:o.end&&i===a.length-1?`<span class="wo-end">${soft(x)}</span>`:soft(x)}));
-  if(!long) return `<div class="wo-l${big}">${big?soft(s[0]):s[0]}</div><div class="wo-e">${rel[0]}</div><div class="wo-r">${R.map((x,i)=>`${i?` <span class="wo-1">${x.r}</span> `:""}${x.h}`).join("")}${nt}</div>`;
-  return R.map((x,i)=>`<div class="wo-l${i?" wo-no":big}">${i?"":big?soft(s[0]):s[0]}</div><div class="wo-e">${x.r}</div><div class="wo-r">${x.h}${i===R.length-1?nt:""}</div>`).join(""); }
+  if(s.length<2) return ln(o.end?`<span class="wo-end">${soft(body)}</span>`:`<span class="wo-sg">${soft(body)}</span>`);
+  if(o.formula) return `${down}<div class="wo-ln"><span class="wo-f">${s.map((x,i)=>`${i?` ${rel[i-1]} `:""}<span class="wo-1">${inform(x,o.u)}</span>`).join("")}</span>${nt}</div>`;
+  const val=x=>x.replace(/^\?$/,QM);
+  if(o.only&&o.end&&s.length===2&&s[0]&&wide(s[0])<20&&!/^[\d(−]| [×÷+−] /.test(plain(s[0]))&&plain(body).length<44) return ln(`<span class="wo-end">${s[0]} ${rel[0]} ${soft(val(s[1]))}</span>`);
+  return ln(s.slice(1).map((x,i,a)=>`<span class="wo-sg">${i?"":`<span class="wo-1">${red(s[0],o.u)}</span>`} <span class="wo-eq">${rel[i]}</span> ${o.end&&i===a.length-1?`<span class="wo-end">${soft(val(x))}</span>`:soft(val(x))}</span>`).join(" ")); }
+
+/* ---------- reactions that are added ----------
+   Each reaction has its own line, with + in front of the last one, a line under them, and the sum. What is on both sides is crossed out */
+const side=x=>x.split(/\s+\+\s+/).map(p=>p.trim()).filter(Boolean).map(p=>{ const m=p.match(/^(\d+)\s*(?=[A-Za-z(\[])/), n=m?+m[1]:1, s=m?p.slice(m[0].length):p; return {n,s,k:plain(s).replace(/\s/g,"")}; });
+const rx=h=>{ const b=String(h).replace(DOWN,"").replace(/<\/?b>/g,"").replace(/&nbsp;|\u00a0/g," ").trim(), p=b.split(/\s*(→|⇌)\s*/); if(p.length!==3||/[=…:]|\s\(/.test(plain(b))||words(plain(b)).length) return null; return {L:side(p[0]),R:side(p[2]),a:p[1]}; };
+const net=(L,m)=>{ const o={}; L.forEach((r,i)=>{ r.L.forEach(x=>o[x.k]=(o[x.k]||0)-x.n*m[i]); r.R.forEach(x=>o[x.k]=(o[x.k]||0)+x.n*m[i]); }); return o; }, equal=(a,b)=>[...Object.keys(a),...Object.keys(b)].every(k=>(a[k]||0)===(b[k]||0));
+const times=(r,m)=>({a:r.a,L:r.L.map(x=>({...x,n:x.n*m})),R:r.R.map(x=>({...x,n:x.n*m}))});
+W.sum=(list,sum,o={})=>{ const L=list.map(r=>typeof r==="string"?rx(r):r), S=typeof sum==="string"?rx(sum):sum, T=z=>x=>`${x.n>1?x.n:""}${x.s}`, tot={L:{},R:{}}; L.forEach(r=>["L","R"].forEach(q=>r[q].forEach(x=>tot[q][x.k]=(tot[q][x.k]||0)+x.n)));
+  const out={L:{},R:{}}; ["L","R"].forEach(q=>S[q].forEach(x=>out[q][x.k]=(out[q][x.k]||0)+x.n)); /* crossed out: a substance that isn't on this side of the sum */
+  const put=(r,q)=>r[q].map(x=>!out[q][x.k]&&tot.L[x.k]&&tot.R[x.k]?`<s class="wo-x">${T()(x)}</s>`:/* only some of it cancels: the old number is crossed out, and the new one stands beside it */ out[q][x.k]&&out[q][x.k]<x.n&&tot[q][x.k]===x.n?`<s class="wo-x">${x.n}</s><span class="wo-nw">${out[q][x.k]>1?out[q][x.k]:""}${x.s}</span>`:T()(x)).join(" + ");
+  const line=(r,sg,c)=>`<div class="wo-sn">${sg}</div><div class="wo-sl">${c?S.L.map(T()).join(" + "):put(r,"L")}</div><div class="wo-sa"><span class="wo-ar">${r.a}</span></div><div class="wo-sr">${c?S.R.map(T()).join(" + "):put(r,"R")}</div>`;
+  const n=Math.max(...[...L,S].map(r=>plain(r.L.map(T()).join(" + ")).length))+Math.max(...[...L,S].map(r=>plain(r.R.map(T()).join(" + ")).length))+7;
+  return `<div class="wo-sum${o.end?" wo-se":""}" style="--n:${n}">${L.map((r,i)=>line(r,i===L.length-1?(o.sign||"+"):"")).join("")}<div class="wo-sb"></div>${line(S,"",true)}</div>`; };
+/* the last two or three reactions above, if they really add up to this one (each may be multiplied first) */
+const adds=(list,h)=>{ const S=rx(h); if(!S) return null; const goal=net([S],[1]); for(const k of [2,3]){ const L=list.slice(-k); if(L.length<k) break; const M=[1,2,3,4,5,6], go=(m)=>m.length===k?(equal(net(L,m),goal)?m:null):M.reduce((r,x)=>r||go([...m,x]),null), m=go([]); if(m&&L.some(r=>r.L.concat(r.R).some(x=>!goal[x.k]))) return {L:L.map((r,i)=>times(r,m[i])),S}; } return null; };
 
 /* ---------- given values ---------- */
 const NAMES={P:"Pressure",V:"Volume",T:"Temperature",n:"Moles",r:"Rate",m:"Mass"};
-function givens(h,ask){ let cap=""; const mc=h.match(/^([A-Z][A-Za-z ]{2,20}): (?=[A-Z](?:[₁₂]|<sub>[^<]*<\/sub>)? = )/); if(mc){ cap=mc[1]; h=h.slice(mc[0].length); }
+function givens(h,ask,ctx){ let cap=""; const mc=h.match(/^([A-Z][A-Za-z ]{2,20}): (?=[A-Z](?:[₁₂]|<sub>[^<]*<\/sub>)? = )/); if(mc){ cap=mc[1]; h=h.slice(mc[0].length); }
   const ps=cut(h,(r,b)=>{ const m=r.match(/^[,;]\s+/)||(/ = .*[A-Za-z%]$/.test(plain(b))&&r.match(/^\.\s+(?=[A-ZΔ](?:[₀-₉a-z]|<[^>]+>)* = )/)); return m?m[0].length:0; });
   const rows=ps.map(p=>{ const i=cut(p,at(/^\s+=\s+/)); return i.length===2?{s:i[0],v:i[1]}:i.length>2?{s:i[0],v:i.slice(1).join(" = ")}:{s:"",v:i[0]}; });
   if(!rows.some(r=>/^\?/.test(r.v))&&!(ask&&rows.length>1&&rows.every(r=>r.s))) return null;
+  const unk=rows.filter(r=>/^\?/.test(r.v)&&r.s); if(ctx&&unk.length===1) ctx.u=unk[0].s.trim();
   rows.forEach(r=>{ const [v,n]=noteOf(r.v), m=v.match(/^\?\s+(.+)$/); r.n=m?m[1]:n; r.v=/^\?/.test(v)?QM:v; });
   const id=r=>{ const m=r.s.match(/^(?:<i[^>]*>)?([A-Za-z])(?:<\/i>)?(?:<sub>([12ab])<\/sub>|([₁₂]))$/); return m?{k:m[1],i:/[1a₁]/.test(m[2]||m[3])?0:1,ab:/[ab]/.test(m[2]||"")}:null; };
   const I=rows.map(id), top=cap?`<div class="wo-cap">${cap}</div>`:"";
   if(I.every(Boolean)&&new Set(I.map(x=>x.ab)).size===1&&I.some(x=>x.i)&&I.some(x=>!x.i)){ const ks=[...new Set(I.map(x=>x.k))], get=(k,i)=>rows[I.findIndex(x=>x.k===k&&x.i===i)], name=k=>k==="M"?(/mol/.test(plain((get(k,0)||get(k,1)).v))?"Molar mass":"Molarity"):NAMES[k]||k, cell=r=>r?`${r.s} = ${r.v}`:"", ns=rows.filter(r=>r.n).map(r=>`<div class="wo-n">${r.n}</div>`).join("");
-    return `<table class="wo-g wo-g2"><thead><tr><td></td>${(I[0].ab?["Acid","Base"]:[`Initial${cap?` <span class="wo-at">(${cap.replace(/^At /,"at ")})</span>`:""}`,"Final"]).map(x=>`<th scope="col">${x}</th>`).join("")}</tr></thead><tbody>${ks.map(k=>`<tr><th scope="row">${name(k)}</th><td>${cell(get(k,0))}</td><td>${cell(get(k,1))}</td></tr>`).join("")}</tbody></table>${ns}`; }
-  return `${top}<table class="wo-g"><tbody>${rows.map(r=>r.s?`<tr><th scope="row">${r.s}</th><td class="wo-e">=</td><td>${r.v}${r.n?` <span class="wo-n">${r.n}</span>`:""}</td></tr>`:`<tr><th></th><td class="wo-e"></td><td>${r.v}</td></tr>`).join("")}</tbody></table>`; }
+    /* an arrow shows a value that goes up or down */
+    const up=k=>{ const a=get(k,0), b=get(k,1); if(I[0].ab||!a||!b||a.v===QM||b.v===QM) return ""; const x=parseFloat(plain(a.v).replace(/,/g,"")), y=parseFloat(plain(b.v).replace(/,/g,"")); if(isNaN(x)||isNaN(y)||x===y||plain(a.v).replace(/[\d.,\s]/g,"")!==plain(b.v).replace(/[\d.,\s]/g,"")) return ""; return ` <span class="wo-${y>x?"up":"lo"}" role="img" aria-label="${y>x?"goes up":"goes down"}"></span>`; };
+    return `<table class="wo-t wo-g2"><thead><tr><td></td>${(I[0].ab?["Acid","Base"]:[`Initial${cap?` <span class="wo-at">(${cap.replace(/^At /,"at ")})</span>`:""}`,"Final"]).map(x=>`<th scope="col">${x}</th>`).join("")}</tr></thead><tbody>${ks.map(k=>`<tr><th scope="row">${name(k)}</th><td>${cell(get(k,0))}</td><td>${cell(get(k,1))}${up(k)}</td></tr>`).join("")}</tbody></table>${ns}`; }
+  const vals=rows.map(r=>`${r.v}${r.n?`<span class="wo-n wo-nn">${r.n}</span>`:""}`), size=rows.reduce((n,r)=>n+Math.max(plain(r.s).length,plain(r.v).length,r.n?plain(r.n).length*.8:0)+3,0);
+  if(rows.every(r=>r.s)&&rows.length<6&&size<50) return `${top}<table class="wo-t wo-tv" style="--n:${Math.round(size)}"><thead><tr>${rows.map(r=>`<th scope="col">${r.v===QM?`<span>${r.s}</span>`:r.s}</th>`).join("")}</tr></thead><tbody><tr>${vals.map(v=>`<td>${v}</td>`).join("")}</tr></tbody></table>`;
+  return `${top}<table class="wo-t wo-tr"><tbody>${rows.map((r,i)=>r.s?`<tr><th scope="row">${r.s}</th><td>${vals[i]}</td></tr>`:`<tr><td colspan="2">${r.v}</td></tr>`).join("")}</tbody></table>`; }
 
 /* ---------- "Initial: …, … Change: …, … Equilibrium: …, …" is a table ---------- */
 function ice(h,eq){ const m=h.match(/^I(?:nitial)?: ([\s\S]+?)(?:\.| ·)\s+C(?:hange)?: ([\s\S]+?)(?:\.| ·)\s+E(?:quilibrium)?: ([\s\S]+)$/); if(!m) return null;
@@ -90,7 +115,7 @@ function ice(h,eq){ const m=h.match(/^I(?:nitial)?: ([\s\S]+?)(?:\.| ·)\s+C(?:h
   return `<table class="wo-t">${sp?`<thead><tr><td></td>${sp.map(x=>`<th scope="col">${x}</th>`).join("")}</tr></thead>`:""}<tbody>${["Initial","Change","Equilibrium"].map((n,i)=>`<tr><th scope="row">${n}</th>${R[i].map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table>`; }
 
 /* two points for a slope: (x, y) and (x, y) */
-function points(h){ const m=h.match(/^\(([^,()]+),\s*([^()]+)\)\s+and\s+\(([^,()]+),\s*([^()]+)\)$/); return m?`<table class="wo-g wo-g2"><thead><tr><td></td><th scope="col"><i>x</i></th><th scope="col"><i>y</i></th></tr></thead><tbody><tr><th scope="row">Point 1</th><td>${m[1]}</td><td>${m[2]}</td></tr><tr><th scope="row">Point 2</th><td>${m[3]}</td><td>${m[4]}</td></tr></tbody></table>`:null; }
+function points(h){ const m=h.match(/^\(([^,()]+),\s*([^()]+)\)\s+and\s+\(([^,()]+),\s*([^()]+)\)$/); return m?`<table class="wo-t wo-g2"><thead><tr><td></td><th scope="col"><i>x</i></th><th scope="col"><i>y</i></th></tr></thead><tbody><tr><th scope="row">Point 1</th><td>${m[1]}</td><td>${m[2]}</td></tr><tr><th scope="row">Point 2</th><td>${m[3]}</td><td>${m[4]}</td></tr></tbody></table>`:null; }
 /* take away a wrapper span but keep what is inside it */
 const unwrap=(h,re)=>{ for(let k=0,m;k<20&&(m=h.match(re));k++){ let i=m.index+m[0].length, d=1; while(d&&i<h.length){ const t=h.slice(i).match(/<\/?span\b[^>]*>/); if(!t) break; i+=t.index; d+=t[0][1]==="/"?-1:1; if(d) i+=t[0].length; } h=h.slice(0,m.index)+h.slice(m.index+m[0].length,i)+h.slice(i+7); } return h; };
 /* an italic f leans into the space before it */
@@ -103,21 +128,28 @@ function math(h,say,ctx){ h=String(h).replace(/&nbsp;/g,"\u00a0").replace(/&thin
   if(RAW.test(h)) return `<div class="wo-raw mth">${h}</div>`;
   h=h.replace(/\u00a0/g," ").replace(/ {2,}/g," ").replace(/÷ \[(\([^\[\]]*\))\]/g,"÷ ($1)").trim();
   h=unwrap(h,/<span class=["']?mth["']?>/); const t=ice(h,ctx.eq)||points(h); if(t) return t;
+  const seen=lines(h).map(rx).filter(Boolean); if(/\badd\b|\bcombine\b|\bsum\b/i.test(say)&&ctx.rx.length>1&&seen.length===1){ const q=adds(ctx.rx,lines(h)[0]); if(q){ ctx.rx=[]; return `<div class="wo-m">${W.sum(q.L,q.S,{end:ctx.last})}</div>`; } } ctx.rx.push(...seen);
   if(!/[=]/.test(plain(h))&&/[⇌→]/.test(h)&&/[A-Z]/.test(plain(h))) ctx.eq=h;
   h=A.mathFrac&&!/wo-cf|class=["']?(cf|cx-frac)/.test(h)?A.mathFrac(h):h;
-  if(/<br/.test(h)) h=h.replace(/\s*<br>\s*/g,"<br>"); const g=givens(h,/^\s*(list|write down the given|identify the (part|two)|assign gas|sort)/i.test(say)); if(g) return g;
-  const L=lines(lean(h)), big=L.some(x=>{ const s=x.split(" = "); return s.length>1&&wide(s[0])>13&&wide(x)>30; }), form=/equation|formula|\blaw\b|expression/i.test(say)&&!/substitut|insert|solve|into|number/i.test(say);
-  /* a list of several short values stays on lines of its own */
-  return `<div class="wo-m">${L.map((x,i)=>row(x,{big,only:L.length===1,end:ctx.last&&i===L.length-1,formula:form&&/ = /.test(plain(x))&&!/\d\s+(?!×)[A-Za-z°(]/.test(plain(x))&&!prose(x)})).join("")}</div>`; }
+  if(/<br/.test(h)) h=h.replace(/\s*<br>\s*/g,"<br>"); const g=givens(h,/^\s*(list|write down the given|identify the (part|two)|assign gas|sort)/i.test(say),ctx); if(g) return g;
+  const L=lines(lean(h)), form=/equation|formula|\blaw\b|expression/i.test(say)&&!/substitut|insert|solve|into|number/i.test(say);
+  return `<div class="wo-m">${L.map((x,i)=>row(x,{u:ctx.u,only:L.length===1,end:ctx.last&&i===L.length-1,formula:form&&/ = /.test(plain(x))&&!/\d\s+(?!×)[A-Za-z°(]/.test(plain(x))&&!prose(x)})).join("")}</div>`; }
+
+/* the steps that most examples share have short names */
+const SHORT=[[/^(list the variables and the unknown|write down the given information)$/,"Given and unknown"],[/^(write down the equation|identify which equation to use|choose the correct formulas?)$/,"Equation"],[/^write (?:down )?(boyle’s|charles’s|charles’|gay-lussac’s|avogadro’s|dalton’s|graham’s|the combined gas|the ideal gas|raoult’s|hess’s) law$/,m=>m[1].replace(/^the /,"").replace(/^./,c=>c.toUpperCase()).replace(/-l/,"-L")+" law"],
+  [/^substitute the variables and their units into the equation$/,"Substitute"],[/^solve algebraically$/,"Solve"],[/^(write the final answer with units|write the final answer)$/,"Answer"],[/^convert temperatures to kelvin$/,"Convert to kelvin"],[/^(make sure the units are correct|if necessary, convert the units)$/,"Check the units"],[/^cancel the constant variables$/,"Cancel what stays constant"],
+  [/^write down the given quantity and the desired unit$/,"Given and goal"],[/^write down the given quantity you wish to convert$/,"Given quantity"],[/^write down the desired unit$/,"Goal"],[/^identify (?:the )?relevant equivalences?$/,"Equivalences"],[/^set up (?:the )?conversion factors?(?:\(s\))?(?: so that the units cancel|, making sure to place the given unit in the denominator)$/,"Set up and cancel units"],[/^multiply by the numbers? in the numerators?\. divide by the numbers? in the denominators?$/,"Multiply and divide"],[/^multiply and write the answer with units$/,"Multiply"],[/^create an ice table$/,"ICE table"]];
+const brief=h=>{ const m=h.match(/^((?:<[^>]+>|[^.<])+)\.\s+(?=[A-ZΔ<])([\s\S]+)$/); if(m&&!/^multiply by/i.test(plain(h))&&!/[<]b/.test(m[2])) return `${name1(m[1]+".")}<small>${m[2]}</small>`; return name1(h); };
+const name1=h=>{ const t=plain(h).replace(/'/g,"’").replace(/[.:]$/,"").toLowerCase(); for(const [re,x] of SHORT){ const m=t.match(re); if(m) return typeof x==="string"?x:x(m); } return h.replace(/\.\s*$/,m=>/\.\s/.test(h.slice(0,-1))?m:""); };
 
 /* a number and its unit stay together, and so do both sides of a short equation */
 const keep=t=>String(t).replace(/(\d\.?) (?=(?:°C|K|g|kg|mg|mL|L|kPa|atm|mol|moles|mmHg|J|kJ|M|N|s|min|cm|cal)(?![A-Za-z]))/g,"$1\u00a0").replace(/ = (?=[\d−+[?n])/g,"\u00a0=\u00a0");
 const clean=t=>keep(String(t).replace(/^\s*Ex(?:ample)?(?: \(enrichment\))?[:.]\s*/,""));
 const step1=t=>keep(t).replace(/^\s*(<b>)?\s*Steps?\s+\d+(?:[–-]\d+)?\s*:?\s*(<\/b>)?\s*/i,"");
 /* ask: the question. steps: [[words, math], …] */
-W.html=(ask,steps,o={})=>{ const chk=/^(check|compare with)/i.test(plain(step1(steps[steps.length-1][0])))&&steps.length>1, end=o.answer===false?-1:steps.length-(chk?2:1), ctx={eq:(String(ask).match(/for ((?:<[^>]+>|[^.<])+⇌(?:<[^>]+>|[^.,<])+)/)||[])[1]};
-  const box=document.createElement("div"); box.innerHTML=`<div class="wo${o.enr?" wo-enr":""}"><div class="wo-ask"><span class="wo-tag">Example${/^\s*Ex \(enrichment\)/.test(ask)?" (enrichment)":""}</span>${clean(ask)}</div><ol class="wo-s">${steps.map(([t,m],i)=>{ ctx.last=i===end; return `<li><span class="wo-i" aria-hidden="true">${i+1}</span><div class="wo-say">${step1(t).replace(/\b([xy])-axis/g,'<span class="wo-nb">$1-axis</span>')}</div>${m?`<div class="wo-do">${math(m,plain(step1(t)),ctx)}</div>`:""}</li>`; }).join("")}</ol></div>`;
-  box.querySelectorAll(".wo-m,.wo-g td,.wo-g:not(.wo-g2) th,.wo-t td,.wo-t thead th").forEach(letters); return box.innerHTML; };
+W.html=(ask,steps,o={})=>{ const chk=/^(check|compare with)/i.test(plain(step1(steps[steps.length-1][0])))&&steps.length>1, end=o.answer===false?-1:steps.length-(chk?2:1), ctx={rx:[],u:"",eq:(String(ask).match(/for ((?:<[^>]+>|[^.<])+⇌(?:<[^>]+>|[^.,<])+)/)||[])[1]};
+  const box=document.createElement("div"); box.innerHTML=`<div class="wo${o.enr?" wo-enr":""}"><div class="wo-ask"><span class="wo-tag">Example${/^\s*Ex \(enrichment\)/.test(ask)?" (enrichment)":""}</span>${clean(ask)}</div><ol class="wo-s">${steps.map(([t,m],i)=>{ ctx.last=i===end; return `<li><span class="wo-i" aria-hidden="true">${i+1}</span><div class="wo-say">${(o.words==="full"?step1(t):brief(step1(t))).replace(/\b([xy])-axis/g,'<span class="wo-nb">$1-axis</span>')}</div>${m?`<div class="wo-do">${math(m,plain(step1(t)),ctx)}</div>`:""}</li>`; }).join("")}</ol></div>`;
+  box.querySelectorAll(".wo-m,.wo-g td,.wo-t td,.wo-t thead th,.wo-tr th").forEach(letters); return box.innerHTML; };
 W.mount=(host,o)=>{ host.innerHTML=W.html(o.ask||o.title,o.steps,o); if(o.enr) host.classList.add("enr-scope"); if(!o.one) return;
   const li=[...host.querySelectorAll(".wo-s>li")], f=document.createElement("div"); f.className="wo-next"; f.innerHTML='<button type="button" class="btn">Show the next step</button><button type="button" class="btn ghost">Show all</button>'; host.firstChild.append(f);
   let n=0; const go=k=>{ for(;n<k&&n<li.length;n++){ li[n].hidden=false; li[n].classList.add("wo-in"); } if(n>=li.length) f.hidden=true; }; li.forEach(x=>x.hidden=true); li.forEach(x=>x.classList.remove("wo-in")); go(1);
