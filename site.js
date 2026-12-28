@@ -29969,8 +29969,8 @@ BM.BreakMake=function(host,o={}){ const keys=o.keys||["water","hcl","no","split"
     if(phase!=="done") s+=`<line x1="${x0+10}" y1="${Y(Eshow)}" x2="${x0+274}" y2="${Y(Eshow)}" stroke="#F2B705" stroke-width="2.5" stroke-dasharray="7 5"/><circle cx="${x0+280}" cy="${Y(Eshow)}" r="7" fill="#F2B705" stroke="${INK}"/>`+tx(x0+272,Y(Eshow)-13,"system now",{fs:16});
     if(phase==="done"){ const c=dH<0?R:B; s+=`<line x1="${x0+150}" y1="${Y(dH)}" x2="${x0+300}" y2="${Y(dH)}" stroke="${c}" stroke-width="5"/>`+tx(x0+225,Y(dH)+20,"products",{fs:13,c});
       s+=`<line x1="${x0+110}" y1="${Y(0)}" x2="${x0+316}" y2="${Y(0)}" stroke="${GRAY}" stroke-width="1.5" stroke-dasharray="5 4"/>`+arrow(x0+308,Y(0),x0+308,Y(dH)+(dH<0?-2:2),c,3,10); }
-    s+=tx(x0+50,H-10,`absorbed: ${kj(absN)} kJ`,{fs:16,c:B})+tx(x0+168,H-10,`released: ${kj(relN)} kJ`,{fs:16,c:R});
-    if(phase==="done") s+=tx(x0+278,H-10,`ΔH = ${sgn(dH)} kJ`,{fs:13,c:dH<0?R:B});
+    s+=tx(x0-44,H-10,`absorbed: ${kj(absN)} kJ`,{fs:14,c:B,a:"start"})+tx(x0+94,H-10,`released: ${kj(relN)} kJ`,{fs:14,c:R,a:"start"});
+    if(phase==="done") s+=tx(x0+228,H-10,`ΔH = ${sgn(dH)} kJ`,{fs:14,c:dH<0?R:B,a:"start"});
     gfg.innerHTML=s; }
   function busyFx(){ const T=now(); return fx.some(f=>T-f.t0<f.dur)||segs.some(g=>T-g.t0<900)||(cap&&T-cap.t0<400); }
   function kick(){ if(raf) return; const step=()=>{ fx=fx.filter(f=>now()-f.t0<f.dur); draw(); if(busyFx()||busy) raf=requestAnimationFrame(step); else raf=0; }; raf=requestAnimationFrame(step); }
