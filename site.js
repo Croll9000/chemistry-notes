@@ -7573,7 +7573,7 @@ R.FLOWS=[
 const ARR=(x1,x2,y,c,lab,op=1)=>`<g opacity="${op}">${c==="#FFC000"?`<path d="M${x1} ${y}H${x2+(x2>x1?-12:12)}" stroke="#1b2328" stroke-width="9"/>`:""}<path d="M${x1} ${y}H${x2+(x2>x1?-12:12)}" stroke="${c}" stroke-width="6"/><path d="M${x2} ${y}l${x2>x1?-13:13} -8v16z" fill="${c}" stroke="#1b2328" stroke-width="${c==="#FFC000"?1.5:0}"/><text x="${(x1+x2)/2}" y="${y-10}" text-anchor="middle" font-family="Inter,Arial" font-size="12" font-weight="800" fill="${TXC(c)}">${lab}</text></g>`;
 const COL={e:"#FFC000",m:"#7030A0"}, TXC=c=>c==="#FFC000"?"#1b2328":c, NAME={e:"energy",m:"matter"};
 const chipSVG=(k,v)=>v==="none"?`<span class="fw-x" style="color:${TXC(COL[k])}">✕</span>`:`<svg viewBox="0 0 60 20" width="54" height="18" aria-hidden="true"><path d="M${v==="out"?6:54} 10H${v==="out"?46:14}" stroke="${COL[k]}" stroke-width="4"/><path d="M${v==="out"?54:6} 10l${v==="out"?-11:11} -7v14z" fill="${COL[k]}"/></svg>`;
-R.FlowGame=function(host){ let order=[], k=0, cur=null, pick={}, done=0, shown=false, pen="e", live=null;
+R.FlowGame=function(host){ let order=[], k=0, cur=null, pick={}, done=0, tries=0, shown=false, pen="e", live=null;
   const g=A.Game(host,{how:"Read the situation and its equation. Choose Energy or Matter, then draw an arrow on the picture: press inside the system and drag out, or press in the surroundings and drag into the system. Use the ✕ buttons if nothing crosses. Then press Check.",scoreText:()=>`Correct ${done}`});
   g.button("Check",()=>check()); g.button("Next situation",()=>next(),"ghost");
   g.stage.innerHTML=`<div class="qp"><small>Situation</small><div class="qp-t" data-r="s"></div><div class="fw-eq" data-r="eq"></div><div class="muted" data-r="sys"></div></div><div class="fw-tools" data-r="tools"></div><div class="fw-pic" data-r="pic"></div>`;
@@ -7596,11 +7596,15 @@ R.FlowGame=function(host){ let order=[], k=0, cur=null, pick={}, done=0, shown=f
         const a=inSys(p0), b=inSys(p); if(a===b) return g.msg(a?"That arrow stays inside the system. Drag it out across the boundary.":"That arrow stays in the surroundings. Start outside and drag it into the system (or start inside and drag out).","warn");
         pick[pen]=a?"out":"in"; g.msg(""); pic(); mark(); };
       svg.addEventListener("pointermove",mv); svg.addEventListener("pointerup",up); svg.addEventListener("pointercancel",up); }); }
-  function next(){ if(k>=order.length){ order=A.shuffle(R.FLOWS.slice()); k=0; } cur=order[k++]; pick={}; shown=false; g.fresh(); g.msg("");
+  function next(){ if(k>=order.length){ order=A.shuffle(R.FLOWS.slice()); k=0; } cur=order[k++]; pick={}; tries=0; shown=false; g.fresh(); g.msg("");
     $("s").textContent=cur.s; $("eq").textContent=cur.eq; $("sys").innerHTML=`System: <b>${cur.sys}</b>`; tools(); pic(); }
   function check(){ if(shown) return; if(!pick.e||!pick.m) return g.msg("Show both: draw (or ✕) for energy and for matter.","warn");
-    shown=true; const ok=pick.e===cur.e&&pick.m===cur.m; pic();
-    if(ok){ if(g.win()) done++; g.paint(); g.msg("✔ "+cur.why,"good"); } else { g.lose(); g.msg(cur.why,"bad"); } }
+    const bad=["e","m"].filter(x=>pick[x]!==cur[x]);
+    if(!bad.length){ shown=true; pic(); if(g.win()) done++; g.paint(); g.msg("✔ "+cur.why,"good"); return; }
+    g.lose(); tries++; /* a wrong try gets a hint and can be changed; the third one shows the answer on the picture */
+    if(tries>=3){ shown=true; pic(); g.over&&g.over(); g.msg("The answer is on the picture. "+cur.why,"bad"); } else g.msg(bad.map(hint).join(" "),"bad"); }
+  const hint=x=> x==="e"? (cur.e==="none"? "Energy: read what the container is made of. Can heat pass through it?" : pick.e==="none"? "Energy: heat is written in the equation, so energy does cross the boundary." : "Energy: the arrow points the wrong way. A reactant is taken in and a product is given off. Which one is the heat?")
+    : cur.m==="none"? "Matter: matter can leave only if the container is open and a gas forms. Check both in the problem." : pick.m==="in"? "Matter: nothing from the surroundings enters this system. Could something leave it?" : "Matter: the container is open. Look in the equation for a gas.";
   host._fw={set:(key,v)=>{ pick[key]=v; pic(); },cur:()=>cur};
   next(); };
 })();
