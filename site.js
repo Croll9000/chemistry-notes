@@ -823,6 +823,10 @@ A.QSet = function(host, items, opts={}){
       btn.addEventListener("click",()=>{ model.hidden=false; btn.textContent="Model answer shown below — check your own"; });
       q.append(btn, model);
     }
+    if(it.type==="build"&&A.BUILD){ /* an answer builder (answer-builders.js). It has its own message bar. The first checked answer is the score */
+      const b=A.h("div"); q.appendChild(b);
+      A.BUILD.ask(b,it.build,{bare:true,key:it.key||`${location.pathname.split("/").pop()}-${opts.id||qsetId}-${i}`,onCheck:r=>{ if(r.wait) return; if(st.first===null){ st.first=r.ok; upd(); } if(r.ok){ st.done=true; q.classList.add("ok"); if(it.explain){ fb.hidden=false; fb.className="fb info"; fb.innerHTML=it.explain; } } A._notify(); }});
+    }
     if(it.hint){ const hb=A.h("button",{class:"hint-btn",type:"button"},"Show a hint"); const ht=A.h("div",{class:"fb info"},it.hint); ht.hidden=true; hb.addEventListener("click",()=>{ ht.hidden=false; hb.hidden=true; }); q.append(hb,ht); }
     q.appendChild(fb);
     box.appendChild(q);

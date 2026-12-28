@@ -160,6 +160,11 @@
     <div id="ionpt-host"></div>
   </section>
 
+  <section class="lab" id="build-bohr">
+    <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Draw the Bohr Model</h3></div>
+    <div class="lab-b"><div id="build-bohr-host"></div></div>
+  </section>
+
     <section class="lab" id="vocab">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
@@ -171,7 +176,10 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=5ad8185f88"></script>
+<script src="site.js?v=a955e45f3c"></script>
+<script src="particle-kit.js?v=45593815fb"></script>
+<script src="answer-builders.js?v=a17eaf39e6"></script>
+<script src="answer-questions.js?v=330ef0ef85"></script>
 <script>(function(){
 
 const A=AS;
@@ -211,6 +219,7 @@ A.QSet(A.$("#qs"),[
 A.QSet(A.$("#lq-ionlab"),[{"type": "mc", "stem": "In the Ion Lab, removing an electron from a neutral atom produced", "choices": ["a positive ion", "a negative ion", "a neutral atom of a different element", "an isotope"], "ans": 1, "explain": "With one fewer electron than protons, the particle has a net positive charge."}, {"type": "num", "stem": "A neutral atom with 17 protons gains 1 electron. How many electrons does the ion have?", "ans": 18, "tol": 0, "explain": "17 + 1 = 18 electrons. The ion is Cl⁻."}],{id:"lq-ionlab",title:"Lab Questions"});
 
 })();</script>
+<script>AS.BUILD.lesson("bohr",document.getElementById("build-bohr-host"),"ions");</script>
 <script>AS.U3.addSources("ions");AS.completion(document.querySelector(".wrap"),"ions");AS.chrome("ions");</script>
 </body>
 </html>
