@@ -68,3 +68,5 @@
 @container (max-width:340px){.wo .wo-s>li{padding-left:22px;padding-right:6px}.wo-do{--room:calc(100cqw - 62px);padding:10px 4px}
   .wo table.wo-g2{width:100%}.wo-g2 tr{display:grid;grid-template-columns:1fr 1fr}.wo-g2 thead td{display:none}.wo-g2 thead th:nth-child(2){border-left:0}.wo-g2 tbody th{grid-column:1/-1;padding-bottom:0!important}.wo-g2 tbody th+td{border-left:0;border-top:0}.wo-g2 tbody td{border-top:0!important}
   .wo-tv th,.wo-tv th *{white-space:normal;overflow-wrap:normal}.wo-ask .hs-given{font-size:14px}.wo-ask .hs-given td{padding:3px 4px}.wo-sum{--fs:clamp(11px,calc(var(--room)/(var(--n,1)*.52)),16px)}.wo-se>.wo-sx{inset:-6px -5px}.wo-se>.wo-sb{margin-right:-5px}.wo-ar{padding:0 1px}}
+/* smallest phones: an ICE table or a sum of steps stays inside its box */
+@container (max-width:340px){.wo-do:has(>.wo-t){margin-left:-14px;padding-left:2px;padding-right:2px}.wo-t td,.wo-t th{padding:5px 1px;font-size:14px}.wo-t tbody th,.wo-t thead th{font-size:13px;letter-spacing:-.02em}.wo-sn{padding-right:4px}}

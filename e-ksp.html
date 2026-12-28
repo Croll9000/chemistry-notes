@@ -7,9 +7,9 @@
 <title>The Solubility Product Constant (Ksp)</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=933f1d8f91">
+<link rel="stylesheet" href="site.css?v=105e5d9b8f">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
-<link rel="stylesheet" href="work.css?v=22d900ac4e">
+<link rel="stylesheet" href="work.css?v=64ef01568a">
 </head>
 <body>
 <main class="wrap">
@@ -165,6 +165,8 @@
         <li>Use the concentrations after the solutions are mixed.</li>
       </ul>
       <div class="t7-fig" id="q-art"></div>
+      <p class="muted" style="text-align:center;margin:10px 0 4px">Silver chloride at 25 °C. Drag Q to either side of <i>K</i><sub>sp</sub>.</p>
+      <div id="qv-art"></div>
       <div id="ex4"></div>
 
     </div>
@@ -210,7 +212,8 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=a955e45f3c"></script>
+<script src="site.js?v=903eaed8f8"></script>
+<script src="scale.js?v=5b393121f4"></script>
 <script src="work.js?v=0369c57f3d"></script><script>AS.WORK.use()</script>
 <script>(function(){
 
@@ -218,6 +221,7 @@ const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
 const X=A.KSP;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:8px">${X.figKspHero()}</div>`;
 [["mixes-art",X.figMixes],["parts-art",X.figKspParts],["cmp-art",X.figCompare],["ratio-art",X.figRatio],["s-art",X.figS],["terms-art",X.figTerms],["q-art",X.figQ],["com-art",X.figCommon]].forEach(([i,f])=>{ A.$("#"+i).innerHTML=f(); });
+A.SCALE.mount(A.$("#qv-art"),{kind:"qk",ksp:true,Q:8e-9,K:1.8e-10,drag:{},aria:"The solution is a ball in a valley, and Ksp is the lowest point. When Q is greater than Ksp a solid forms until Q equals Ksp. When Q is less than Ksp the solution is unsaturated."});
 X.FindConstant(A.$("#fc-host")); X.EqBuild(A.$("#eb-host"),{ksp:true}); X.KspCalc(A.$("#kc-host")); X.MixPredict(A.$("#mp-host")); X.MoreSoluble(A.$("#cs-host")); X.CommonCalc(A.$("#cc-host"));
 S.workedTabs(A.$("#ex1"),[{label:"BaSO₄",enr:true,...S.wk("Ex: Write the <i>K</i><sub>sp</sub> expression for barium sulfate, BaSO<sub>4</sub>.",[["Write the balanced dissolving equation.", "BaSO<sub>4</sub>(s) ⇌ Ba<sup>2+</sup>(aq) + SO<sub>4</sub><sup>2−</sup>(aq)"], ["Multiply the concentrations of the ions.", "[Ba<sup>2+</sup>][SO<sub>4</sub><sup>2−</sup>]"], ["Raise each one to the power of its coefficient.", "<i>K</i><sub>sp</sub> = [Ba<sup>2+</sup>][SO<sub>4</sub><sup>2−</sup>]"]])},{label:"Ag₂CrO₄",enr:true,...S.wk("Ex: Write the <i>K</i><sub>sp</sub> expression for silver chromate, Ag<sub>2</sub>CrO<sub>4</sub>.",[["Write the balanced dissolving equation.", "Ag<sub>2</sub>CrO<sub>4</sub>(s) ⇌ 2Ag<sup>+</sup>(aq) + CrO<sub>4</sub><sup>2−</sup>(aq)"], ["Multiply the concentrations of the ions.", "[Ag<sup>+</sup>][CrO<sub>4</sub><sup>2−</sup>]"], ["Raise each one to the power of its coefficient.", "<i>K</i><sub>sp</sub> = [Ag<sup>+</sup>]<sup>2</sup>[CrO<sub>4</sub><sup>2−</sup>]"]])}]);
 S.workedTabs(A.$("#ex2"),[{label:"Mol per liter",enr:true,...S.wk("Ex: Celestine is a pale blue mineral made of strontium sulfate, SrSO<sub>4</sub>. A student stirs the powdered mineral into water at 25 °C until the solution is saturated, and finds that its molar solubility is 5.8 × 10<sup>−4</sup> mol/L. Calculate <i>K</i><sub>sp</sub> for strontium sulfate.",[["Write the equation and the expression.", "SrSO<sub>4</sub>(s) ⇌ Sr<sup>2+</sup>(aq) + SO<sub>4</sub><sup>2−</sup>(aq); <i>K</i><sub>sp</sub> = [Sr<sup>2+</sup>][SO<sub>4</sub><sup>2−</sup>]"], ["Find each ion concentration.", "[Sr<sup>2+</sup>] = [SO<sub>4</sub><sup>2−</sup>] = 5.8 × 10<sup>−4</sup> M"], ["Substitute into the expression.", "<i>K</i><sub>sp</sub> = (5.8 × 10<sup>−4</sup>)(5.8 × 10<sup>−4</sup>)"], ["Solve.", "<i>K</i><sub>sp</sub> = 3.4 × 10<sup>−7</sup>"]])},{label:"Grams per liter",enr:true,...S.wk("Ex: Fluorite is a mineral made of calcium fluoride, CaF<sub>2</sub>. At 25 °C, only 0.016 g of it dissolves to form 1.0 L of saturated solution. The molar mass of CaF<sub>2</sub> is 78 g/mol. Calculate <i>K</i><sub>sp</sub> for calcium fluoride.",[["Write the equation and the expression.", "CaF<sub>2</sub>(s) ⇌ Ca<sup>2+</sup>(aq) + 2F<sup>−</sup>(aq); <i>K</i><sub>sp</sub> = [Ca<sup>2+</sup>][F<sup>−</sup>]<sup>2</sup>"], ["Convert to moles per liter.", "<span class='wf'><span>0.016 g</span><span>1.0 L</span></span> × <span class='wf'><span>1 mol</span><span>78 g</span></span> = 2.051 × 10<sup>−4</sup> mol/L"], ["Find each ion concentration.", "[Ca<sup>2+</sup>] = 2.051 × 10<sup>−4</sup> M; [F<sup>−</sup>] = 2(2.051 × 10<sup>−4</sup> M) = 4.102 × 10<sup>−4</sup> M"], ["Substitute into the expression.", "<i>K</i><sub>sp</sub> = (2.051 × 10<sup>−4</sup>)(4.102 × 10<sup>−4</sup>)<sup>2</sup>"], ["Solve.", "<i>K</i><sub>sp</sub> = 3.5 × 10<sup>−11</sup>"]])}]);
