@@ -383,13 +383,14 @@ function wavy(x1,y1,x2,y2,col,amp=6,wl=26){ const dx=x2-x1, dy=y2-y1, L=Math.hyp
     m.className="status good"; m.innerHTML=parts.join(" · ")+(Object.keys(ev.plans).length>1?". The same photon can do different things to different atoms, because each element has its own energy levels.":". Click Replay to watch it again, or set a new photon energy."); }
   function fire(){ if(busy) return;
     if(E===null||E<=0){ A.$("#xs-msg").className="status warn"; A.$("#xs-msg").textContent="Set the photon’s energy first."; return; }
+    A.$("#xs-in").value=E.toFixed(2); /* show the energy that is sent, if a typed value was past the end of the slider */
     const ev={E,plans:{},before:{}}; Object.keys(panels).forEach(s=>{ ev.before[s]=panels[s].snapshot(); ev.plans[s]=panels[s].plan(E); });
     lastEvent=ev; playEvent(ev,false); }
   A.$("#xs-go").addEventListener("click",fire);
   A.$("#xs-replay").addEventListener("click",()=>{ if(lastEvent&&!busy) playEvent(lastEvent,true); else if(!lastEvent){ A.$("#xs-msg").textContent="Send a photon first."; } });
   A.$("#xs-reset").addEventListener("click",()=>{ if(busy) return; Object.values(panels).forEach(p=>p.reset()); lastEvent=null; A.$("#xs-msg").className="status"; A.$("#xs-msg").textContent="Atoms reset to the ground state."; });
-  selA.addEventListener("change",()=>{ if(busy) return; lastEvent=null; build(); });
-  selB.addEventListener("change",()=>{ if(busy) return; lastEvent=null; build(); });
+  selA.addEventListener("change",()=>{ if(busy){ selA.value=panels.a.st.key; A.$("#xs-msg").textContent="Wait until the photon finishes, then change the atom."; return; } lastEvent=null; build(); });
+  selB.addEventListener("change",()=>{ if(busy){ if(panels.b) selB.value=panels.b.st.key; return; } lastEvent=null; build(); });
   A.$("#xs-cmp").addEventListener("change",e=>{ if(busy){ e.target.checked=cmp; return; } cmp=e.target.checked; selB.disabled=!cmp; lastEvent=null; build(); });
   A.$$("#xs-speed button").forEach(b=>b.addEventListener("click",()=>{ speed=+b.dataset.v; A.$$("#xs-speed button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); }));
   build();

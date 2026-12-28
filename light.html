@@ -119,8 +119,8 @@
     <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Wave Explorer</h3></div>
     <div class="lab-b">
       <p class="how">Change the wavelength <b>or</b> the frequency: drag either slider, or type a value and press Enter. Watch the wavelength, frequency and energy change together.</p>
-<div class="wv-grid">      <div class="wv-r"><span class="ctl-label">Wavelength</span><span class="muted">long</span><input type="range" id="wv-r" min="-12" max="1" step="0.02" value="-6.3" style="accent-color:var(--teal);direction:rtl" aria-label="Wavelength (log scale), long wavelengths on the left"><span class="muted">short</span><input class="inp wv-in" id="wv-lt" inputmode="decimal" aria-label="Type a wavelength in meters" placeholder="e.g. 5.0 × 10⁻⁷"><span>m</span></div>
-      <div class="wv-r"><span class="ctl-label">Frequency</span><span class="muted">low</span><input type="range" id="wv-f" min="7.48" max="20.48" step="0.02" value="14.78" style="accent-color:#E8590C" aria-label="Frequency (log scale), low frequencies on the left"><span class="muted">high</span><input class="inp wv-in" id="wv-ft" inputmode="decimal" aria-label="Type a frequency in hertz" placeholder="e.g. 6.0 × 10¹⁴"><span>Hz</span></div>
+<div class="wv-grid">      <div class="wv-r"><span class="ctl-label">Wavelength</span><span class="muted">long</span><input type="range" id="wv-r" min="-12" max="1" step="0.001" value="-6.3" style="accent-color:var(--teal);direction:rtl" aria-label="Wavelength (log scale), long wavelengths on the left"><span class="muted">short</span><input class="inp wv-in" id="wv-lt" inputmode="decimal" aria-label="Type a wavelength in meters" placeholder="e.g. 5.0 × 10⁻⁷"><span>m</span></div>
+      <div class="wv-r"><span class="ctl-label">Frequency</span><span class="muted">low</span><input type="range" id="wv-f" min="7.48" max="20.48" step="0.001" value="14.78" style="accent-color:#E8590C" aria-label="Frequency (log scale), low frequencies on the left"><span class="muted">high</span><input class="inp wv-in" id="wv-ft" inputmode="decimal" aria-label="Type a frequency in hertz" placeholder="e.g. 6.0 × 10¹⁴"><span>Hz</span></div>
 </div>
       <p class="muted wv-msg" id="wv-msg" aria-live="polite"></p>
       <div class="controls"><span class="ctl-label">Jump to</span><div class="seg" id="wv-jump"></div></div>
@@ -222,7 +222,7 @@ A.EMClickGame(A.$("#emg-host"));
   A.$("#wv-jump").innerHTML=presets.map(([n,v])=>`<button type="button" data-v="${v}">${n}</button>`).join("");
   const fr=A.$("#wv-f"), lt=A.$("#wv-lt"), ft=A.$("#wv-ft"), msg=A.$("#wv-msg"), LC=Math.log10(3e8);
   /* the two sliders are tied together by c = λf: log f = log c − log λ */
-  const syncF=()=>{ fr.value=(LC- +r.value).toFixed(2); }, syncL=()=>{ r.value=(LC- +fr.value).toFixed(2); };
+  const syncF=()=>{ fr.value=(LC- +r.value).toFixed(3); }, syncL=()=>{ r.value=(LC- +fr.value).toFixed(3); };
   const SUPD="⁰¹²³⁴⁵⁶⁷⁸⁹", sup=n=>String(n).replace("-","⁻").replace(/\d/g,d=>SUPD[d]);
   const sciTxt=v=>{ let e=Math.floor(Math.log10(v)+1e-9), m=(v/Math.pow(10,e)).toFixed(1); if(+m>=10){ e++; m="1.0"; } return m+" × 10"+sup(e); };
   const fill=()=>{ lt.value=sciTxt(Math.pow(10,+r.value)); ft.value=sciTxt(3e8/Math.pow(10,+r.value)); };
@@ -230,7 +230,7 @@ A.EMClickGame(A.$("#emg-host"));
   r.addEventListener("input",()=>{ syncF(); fill(); msg.textContent=""; }); fr.addEventListener("input",()=>{ syncL(); fill(); msg.textContent=""; });
   const typed=(inp,isF)=>{ const p=A.parseTyped(inp.value); if(!p||!(p.v>0)){ msg.innerHTML="Type a number like 5.0 × 10<sup>−7</sup> (you can type it as 5.0e-7)."; return; }
     let lg=isF? LC-Math.log10(p.v) : Math.log10(p.v), clip=false; if(lg< -12){ lg=-12; clip=true; } if(lg>1){ lg=1; clip=true; }
-    r.value=lg.toFixed(2); syncF(); fill(); msg.textContent=clip?"That value is off the end of this slider, so it was set to the nearest end.":""; t=0; };
+    r.value=lg.toFixed(3); syncF(); fill(); msg.textContent=clip?"That value is off the end of this slider, so it was set to the nearest end.":""; t=0; };
   [[lt,false],[ft,true]].forEach(([inp,isF])=>{ inp.addEventListener("keydown",e=>{ if(e.key==="Enter") typed(inp,isF); }); inp.addEventListener("change",()=>typed(inp,isF)); });
   syncF(); fill();
   let t=0; const V=1.6; /* every wave moves at the same speed across the screen (all light travels at c), so shorter waves pass by more often */
