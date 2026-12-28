@@ -7702,7 +7702,7 @@ S.Converter=function(host,o){ let done=0, mode="drag";
       if(!MK("m",!!m&&(Math.abs(m.v-am)<=.006||m.v===Math.round(am)))){ g.lose(); H.miss("mm"+sp,`Look up ${e} on the periodic table: its atomic mass is ${am.toFixed(2)} (or ${Math.round(am)} rounded to a whole number).`,mmHelp(c)); return; }
       const pi=tr.querySelector('input[data-k="p"]'); if(pi){ const r=S.chk(pi.value,n.v*m.v,{tol:.002,minSf:1}); if(!MK("p",r===true)){ g.lose(); H.miss("mm"+sp,typeof r==="string"?`${e} row: ${r}`:`${e} row: multiply ${n.v} × ${m.v}.`,mmHelp(c)); return; } tot+=A.parseTyped(pi.value).v; } else tot+=n.v*m.v; }
     A.$$("input",c)[0].dispatchEvent(new Event("input")); const sm=A.parseTyped(c.querySelector('[data-k="sum"]').value); if(!A.markBox(c.querySelector('[data-k="sum"]'),!!sm&&(Math.abs(sm.v-tot)<=.02+tot*1e-4||sm.v===Math.round(tot)))){ g.lose(); H.miss("mm"+sp,"Add up the last column to get the molar mass.",mmHelp(c)); return; }
-    P0.mmv[sp]=+sm.v; c.classList.add("ok"); A.$$("input,button",c).forEach(x=>x.disabled=true); c.querySelector(".s6-mmh").innerHTML=`✔ Molar mass of ${S.f(sp)} = ${S.num(sm.v,sm.v>=100?5:4).replace(/,/g,"")} g/mol`;
+    P0.mmv[sp]=+sm.v; H.ok("mm"+sp); c.classList.add("ok"); A.$$("input,button",c).forEach(x=>x.disabled=true); c.querySelector(".s6-mmh").innerHTML=`✔ Molar mass of ${S.f(sp)} = ${S.num(sm.v,sm.v>=100?5:4).replace(/,/g,"")} g/mol`;
     chips(); if(P0.need.every(x=>P0.mmv[x]!=null)){ $("s2").classList.remove("locked"); g.msg("✔ Molar mass done. Now set up the conversion factors (Step 2).","good"); buildSetup(); } else g.msg(`✔ ${S.f(sp)} done. Now the next molar mass.`,"good"); }
   /* step 2: the setup, either drag-and-drop cards or typed boxes */
   let CH=null;
@@ -7740,7 +7740,7 @@ S.Converter=function(host,o){ let done=0, mode="drag";
     for(let i=0;i<P0.k;i++) if(!at["t"+i]||!at["b"+i]) return "Fill every box first: each conversion factor needs a top and a bottom.";
     return at; }
   function check(){ if($("s2").classList.contains("locked")){ g.msg("Finish the molar mass (Step 1b) first.","warn"); return; }
-    if(CH){ const r=CH.check(); if(!r.ok){ if(/^(Drag|Type a)/.test(r.msg)){ g.msg(r.msg,"warn"); return; } g.lose(); CH.mark(false,r.bad||[]); H.miss("setup",r.msg,setupHelp()); return; } CH.mark(true); CH.lock(); $("chk").disabled=true; g.msg("✔ The setup is correct. Watch the units cancel, then calculate (Step 3).","good");
+    if(CH){ const r=CH.check(); if(!r.ok){ if(/^(Drag|Type a)/.test(r.msg)){ g.msg(r.msg,"warn"); return; } g.lose(); CH.mark(false,r.bad||[]); H.miss("setup",r.msg,setupHelp()); return; } CH.mark(true); CH.lock(); H.ok("setup"); $("chk").disabled=true; g.msg("✔ The setup is correct. Watch the units cancel, then calculate (Step 3).","good");
       P0.ans=r.ans; try{ P0.fac=[r.factors.map(f=>f.t.n),r.factors.map(f=>f.b.n)]; }catch(e){ P0.fac=null; } const pw=t=>/×|sup/.test(t)? `(${t})` : t; const tops=r.factors.map(f=>f.t), bots=r.factors.map(f=>f.b);
       $("math").innerHTML=mode==="hard"?"":`${pw(P0.gTxt)} × ${tops.map(c=>pw(c.nh)).join(" × ")} ÷ ${bots.length>1? "("+bots.map(c=>pw(c.nh)).join(" × ")+")" : pw(bots[0].nh)} = ?`;
       $("s3").classList.remove("locked"); return; }
@@ -7761,7 +7761,7 @@ S.Converter=function(host,o){ let done=0, mode="drag";
     if(!bad&&cur!==key(P0.want[0],P0.want[1])){ const [cu,cs]=cur.split("|"); bad=`After canceling, you are left with ${cu}${cs?" of "+cs:""}, but you want ${P0.want[0]}${P0.want[1]?" of "+P0.want[1]:""}.${P0.k>1?" Go through moles: convert to moles first.":""}`; }
     if(bad){ g.lose(); H.miss("setup",bad,setupHelp()); dd&&dd.mark(()=>false); A.$$(".da-slot.ty",$("eq")).forEach(x=>x.classList.add("bad")); return; }
     A.$$(".da-slot.ty",$("eq")).forEach(x=>{ x.classList.remove("bad"); x.classList.add("good"); A.$$("input",x).forEach(i=>i.disabled=true); });
-    dd&&dd.mark(()=>true); $("chk").disabled=true; g.msg("✔ The setup is correct. Watch the units cancel, then calculate (Step 3).","good");
+    dd&&dd.mark(()=>true); H.ok("setup"); $("chk").disabled=true; g.msg("✔ The setup is correct. Watch the units cancel, then calculate (Step 3).","good");
     A.$$("i, .s6-sp",$("given")).forEach(x=>x.classList.add("xu"));
     for(let i=0;i<P0.k;i++){ const bs=A.$$(`.da-slot[data-s="b${i}"] i, .da-slot[data-s="b${i}"] .s6-sp, .da-slot[data-s="b${i}"] .ty-u`,$("eq")); setTimeout(()=>bs.forEach(x=>x.classList.add("xu")),200+i*350); if(i<P0.k-1){ const ts=A.$$(`.da-slot[data-s="t${i}"] i, .da-slot[data-s="t${i}"] .s6-sp, .da-slot[data-s="t${i}"] .ty-u`,$("eq")); setTimeout(()=>ts.forEach(x=>x.classList.add("xu")),380+i*350); }
       const st=g.stage.querySelector(`.s6-st[data-i="${i+1}"]`); st&&setTimeout(()=>st.classList.add("on"),200+i*350); }
