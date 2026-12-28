@@ -19,10 +19,10 @@ G.CURVES={
   path:[[0,-40],[2.8,0],[6.8,0],[10,100],[16.2,100],[19,140]],start:[[0,-40],[2.8,0],[6.8,0],[10,100],[16.2,100],[19,140]],names:["KE increases","PE increases","KE increases","PE increases","KE increases"],
   done:"Kinetic energy depends on temperature, so it increases on the sloped parts. On the flat parts, the added heat pulls the molecules apart, so the potential energy increases.",
   source:"Data: OpenStax, Chemistry 2e."},
- heat:{curve:"heat",only:"lengths",story:"A 10.0 g sample of ice at −50.0 °C is heated until it is liquid water at 100.0 °C. Calculate the heat for each part. Then drag the corners to make each part the right length.",
-  x:{name:"Heat added",unit:"kJ",lo:0,step:2,n:20,every:4},y:{name:"Temperature",unit:"°C",lo:-50,step:50,n:16,every:5},
-  know:[["Mass of ice","10.0 g"],["Specific heat of ice","2.09 J/g·°C"],["Heat of fusion","334 J/g"],["Specific heat of water","4.18 J/g·°C"]],
-  path:[[0,-50],[1.045,0],[4.385,0],[8.565,100]],start:[[0,-50],[3,0],[6,0],[9,100]],
-  done:"The ice takes 1.05 kJ, melting takes 3.34 kJ, and the liquid water takes 4.18 kJ. Melting takes more heat than warming the ice, even though the temperature stays the same.",
-  source:"Data: "+NYS+", Table B, and OpenStax, Chemistry 2e."}};
+ heat:{curve:"heat",only:"lengths",story:"A 10.0 g sample of ice at 0.0 °C melts, and then the water is heated to 100.0 °C. Calculate the heat for each part. Then drag the corners to make each part the right length.",
+  x:{name:"Heat added",unit:"J",lo:0,step:2000,n:20,every:4},y:{name:"Temperature",unit:"°C",lo:-50,step:50,n:16,every:5},
+  know:[["Mass of ice","10.0 g"],["Heat of fusion","334 J/g"],["Specific heat of water","4.18\u00a0J/g·K"]],
+  path:[[0,0],[3340,0],[7520,100]],start:[[0,0],[5000,0],[8000,100]],
+  done:"Melting the ice takes 3,340 J, and heating the water takes 4,180 J. Melting takes almost as much heat as warming the water by 100 °C, even though the temperature stays the same.",
+  source:"Data: "+NYS+", Table B."}};
 })();
