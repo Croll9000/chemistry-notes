@@ -7,7 +7,7 @@
 <title>Ions</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=ca183c2262">
+<link rel="stylesheet" href="site.css?v=933f1d8f91">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -160,6 +160,11 @@
     <div id="ionpt-host"></div>
   </section>
 
+  <section class="lab" id="build-bohr">
+    <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Draw the Bohr Model</h3></div>
+    <div class="lab-b"><div id="build-bohr-host"></div></div>
+  </section>
+
     <section class="lab" id="vocab">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
@@ -171,7 +176,10 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=704d7f8594"></script>
+<script src="site.js?v=a955e45f3c"></script>
+<script src="particle-kit.js?v=45593815fb"></script>
+<script src="answer-builders.js?v=a17eaf39e6"></script>
+<script src="answer-questions.js?v=330ef0ef85"></script>
 <script>(function(){
 
 const A=AS;
@@ -211,6 +219,7 @@ A.QSet(A.$("#qs"),[
 A.QSet(A.$("#lq-ionlab"),[{"type": "mc", "stem": "In the Ion Lab, removing an electron from a neutral atom produced", "choices": ["a positive ion", "a negative ion", "a neutral atom of a different element", "an isotope"], "ans": 1, "explain": "With one fewer electron than protons, the particle has a net positive charge."}, {"type": "num", "stem": "A neutral atom with 17 protons gains 1 electron. How many electrons does the ion have?", "ans": 18, "tol": 0, "explain": "17 + 1 = 18 electrons. The ion is Cl⁻."}],{id:"lq-ionlab",title:"Lab Questions"});
 
 })();</script>
+<script>AS.BUILD.lesson("bohr",document.getElementById("build-bohr-host"),"ions");</script>
 <script>AS.U3.addSources("ions");AS.completion(document.querySelector(".wrap"),"ions");AS.chrome("ions");</script>
 </body>
 </html>

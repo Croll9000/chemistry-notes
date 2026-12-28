@@ -16,7 +16,7 @@
      move     (k, T)=>  students can move the two ends of show (k = 0 the first, 1 the second), in steps of 5 °C. The first may be the warmer one
      max      where the heat axis ends (real curves only), to show the first part larger, such as 10000
      pick     i=>  students can tap a part (0 to 4, from the left)       on = the part that is chosen
-   AS.CURVE.html(options)    the same curve as text, for a question or a figure. It draws itself when it reaches the page
+   AS.CURVE.html(options)    the same curve as text, for a question or a figure. It draws itself when it reaches the page. The box around it needs a width, such as 100%
    AS.CURVE.at(options, x)   {T, i, f, phase, change, ke, pe}   the state at a place on the curve; ke and pe are "increases", "decreases" or "stays the same"
 
    Colors: solid green, liquid blue, gas red, the same as before in Unit 7. During a phase change the line goes from one color to the other. */

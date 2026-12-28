@@ -7,7 +7,7 @@
 <title>Bohr Models</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=ca183c2262">
+<link rel="stylesheet" href="site.css?v=933f1d8f91">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -154,6 +154,11 @@
   </section>
 
 
+  <section class="lab" id="build-bohr">
+    <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Draw the Bohr Model</h3></div>
+    <div class="lab-b"><div id="build-bohr-host"></div></div>
+  </section>
+
   <div class="part" id="patterns" data-short="Patterns"><div class="pn"><small>Part</small><span>4</span></div><h2>Patterns on the Periodic Table</h2></div>
 
   <section class="note added">
@@ -197,7 +202,10 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=704d7f8594"></script>
+<script src="site.js?v=a955e45f3c"></script>
+<script src="particle-kit.js?v=45593815fb"></script>
+<script src="answer-builders.js?v=a17eaf39e6"></script>
+<script src="answer-questions.js?v=330ef0ef85"></script>
 <script>(function(){
 
 const A=AS;
@@ -340,7 +348,8 @@ A.QSet(A.$("#qs"),[
  {type:"mc",stem:"The Bohr model below represents a neutral atom of which element?",figure:A.bohrSVG({p:7,n:7,shells:[2,5],size:210,maxDraw:0}),choices:["boron","carbon","nitrogen","oxygen"],ans:3,explain:"2 + 5 = 7 electrons, so a neutral atom has 7 protons: nitrogen."},
  {type:"shell",stem:"Write the shell notation for potassium (atomic number 19).",ans:"2-8-8-1",explain:"After 8 electrons in n=3, the 19th electron starts the 4th level: 2-8-8-1."},
  {type:"mc",stem:"Compared to an electron in the first energy level, an electron in the third energy level has",choices:["less energy and is closer to the nucleus","less energy and is farther from the nucleus","more energy and is closer to the nucleus","more energy and is farther from the nucleus"],ans:4,explain:"Energy levels farther from the nucleus have more energy."},
- {type:"num",stem:"How many electrons are in the outermost energy level of a chlorine atom (2-8-7)?",ans:7,tol:0,explain:"The last number in the shell notation is the outermost (valence) shell: 7."}
+ {type:"num",stem:"How many electrons are in the outermost energy level of a chlorine atom (2-8-7)?",ans:7,tol:0,explain:"The last number in the shell notation is the outermost (valence) shell: 7."},
+ {type:"build",stem:"Draw a Bohr model of a neutral phosphorus-31 atom in the ground state.",build:{type:"bohr",Z:15,A:31,good:"The electron configuration is 2-8-5."}}
 ],{id:"bo",title:"Regents-Style Questions"});
 
 /* lab questions: what each lab showed */
@@ -367,6 +376,7 @@ A.$$("#gp-g button,#gp-p button").forEach(b=>b.addEventListener("click",()=>show
 show("g",1);
 
 })();</script>
+<script>AS.BUILD.lesson("bohr",document.getElementById("build-bohr-host"),"bohr");</script>
 <script>AS.U3.addSources("bohr");AS.completion(document.querySelector(".wrap"),"bohr");AS.chrome("bohr");</script>
 </body>
 </html>
