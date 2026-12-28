@@ -5837,7 +5837,7 @@ B.MetalCharge=function(host){
 /* Prefix Practice (round 2): the prefix table sits beside the game and highlights the numbers in use; in Name → Formula, click the prefixes in the name */
 B.CovName=function(host){
   let mode="f2n", done=0, cur=null, order=[], k=0, hl={};
-  const g=A.Game(host,{how:"Use the prefix table beside the game. It highlights the numbers you use. In Name → Formula, click each prefix in the name to find its number.",scoreText:()=>`Completed ${done}`});
+  const g=A.Game(host,{how:"Use the prefix table in the game. It highlights the numbers you use. In Name → Formula, click each prefix in the name to find its number.",scoreText:()=>`Completed ${done}`});
   g.seg("Mode",[["f2n","Formula → Name"],["n2f","Name → Formula"]],mode,v=>{ mode=v; build(); });
   g.button("New compound",()=>next(),"ghost");
   g.stage.innerHTML=`<div class="fl-grid pf-grid"><div data-r="game"></div><div class="fl-chart" data-r="tbl"></div></div>`;
