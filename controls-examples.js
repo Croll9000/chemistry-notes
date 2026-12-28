@@ -13,8 +13,8 @@ window.UI_EXAMPLES=[
 {k:"iso",g:"read",n:"Readings for an ion",f:el=>AS.UI.readings(el,[{name:"Protons",v:12},{name:"Neutrons",v:12},{name:"Electrons",v:10},{name:"Charge",v:"2+"}])},
 {k:"waiting",g:"read",n:"Before a value is measured",f:el=>AS.UI.readings(el,[{name:"Initial mass",v:"25.00",unit:"g"},{name:"Final mass"},{name:"Temperature change",v:-3.2,unit:"°C"}])},
 {k:"energy",g:"read",n:"Energy bars",f(el){ const [a,b]=two(el), B=AS.UI.bars(b,{max:100,unit:"J",items:[{id:"p",name:"Potential energy",v:70,c:"#2E75D6"},{id:"k",name:"Kinetic energy",v:30,c:"#E00000"}]}); return AS.UI.slider(a,{name:"Potential energy",min:0,max:100,step:1,value:70,unit:"J",on:v=>B.set({p:v,k:100-v})}); }},
-{k:"imf",g:"key",n:"Forces",f:el=>AS.UI.key(el,[{dash:"#0070C0",w:5,name:"Ion–dipole"},{dash:"#C40000",w:4,name:"Hydrogen bonding"},{dash:"#E07B00",w:3,name:"Dipole–dipole"},{dash:"#5f6b72",w:2,name:"London dispersion"}])},
+{k:"imf",g:"key",n:"Forces",f:el=>AS.UI.key(el,[{dash:"#0070C0",w:5,name:"Ion–dipole"},{dash:"#C40000",w:4,name:"Hydrogen bonding"},{dash:"#D9730D",w:3,name:"Dipole–dipole"},{dash:"#5f6b72",w:2,name:"London dispersion"}])},
 {k:"sub",g:"key",n:"Particles",f:el=>AS.UI.key(el,[{svg:atom("#0070C0","+"),name:"Proton"},{svg:atom("#00B050","0"),name:"Neutron"},{svg:atom("#FF0000","−"),name:"Electron"}])},
 {k:"metals",g:"key",n:"Colors on a periodic table",f:el=>AS.UI.key(el,[{square:"#F8C8D4",name:"Metals"},{square:"#D9E8A0",name:"Metalloids"},{square:"#BFE3F2",name:"Nonmetals"},{line:"#1b2328",name:"Staircase line"}],{note:"Metals are to the left of the staircase line. Hydrogen, a nonmetal, is the exception."})},
-{k:"ramp",g:"key",n:"A range of colors, and arrows",f:el=>AS.UI.key(el,[{ramp:["#0070C0","#C40000"],name:["low kinetic energy","high kinetic energy"]},{arrow:"#C40000",name:"Force of a collision"},{dot:"#FFC000",name:"Collision that reacts"}])}];
+{k:"ramp",g:"key",n:"A range of colors, and arrows",f:el=>AS.UI.key(el,[{ramp:["#0070C0","#C40000"],name:["low kinetic energy","high kinetic energy"]},{arrow:"#C40000",name:"Force of a collision"},{dot:"#FFC400",name:"Collision that reacts"}])}];
 })();
