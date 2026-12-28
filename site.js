@@ -9953,20 +9953,22 @@ T.CoasterGame=function(host){ const W=680,H=360, g=9.8, LEN=60;
     <div class="t7-quiz" data-r="q"></div><div class="status" aria-live="polite"></div></div>`;
   A.frameUp(host,{opts:"label.ctl-label",btns:"[data-r=go],[data-r=rs]",score:()=>`Correct ${Math.min(qi,Q.length)} of ${Q.length}`,msg:".status"});
   const $=s=>host.querySelector(s), cv=T.canvas(W,H,"A cart on a hilly track"), c=cv.getContext("2d"); host.querySelector(".t7-cv-wrap").appendChild(cv); const msg=$(".status"), fr=$('[data-r="fr"]');
-  let x=.02, x0=.02, dir=1, run=false, E=0, heat=0, qi=0, drag=false, ke=0;
+  let x=.02, x0=.02, dir=1, run=false, E=0, heat=0, qi=0, drag=false, ke=0, down=null, wait=false;
   const reset=()=>{ x=x0; dir=1; run=false; heat=0; ke=0; $('[data-r="go"]').textContent="Let go"; };
   $('[data-r="go"]').addEventListener("click",()=>{ x=x0; E=g*hx(x)+g*.05; heat=0; ke=0; dir=hx(Math.min(1,x+1e-3))<hx(x)?1:-1; run=true; $('[data-r="go"]').textContent="Run again"; msg.innerHTML=fr.checked? "Friction is on: some energy is converted into heat as the cart rolls, so it cannot climb as high each time." : "Going down, potential energy is converted into kinetic energy. Going up, kinetic energy is converted back into potential energy. The total stays the same."; });
-  $('[data-r="rs"]').addEventListener("click",reset);
+  $('[data-r="rs"]').addEventListener("click",()=>{ x0=.02; fr.checked=false; msg.innerHTML=""; reset(); if(qi>=Q.length){ qi=0; quiz(); } });
   const toX=ev=>{ const r=cv.getBoundingClientRect(); return Math.max(0,Math.min(1,((ev.clientX-r.left)*W/r.width-X0)/Xw)); };
-  cv.addEventListener("pointerdown",ev=>{ const xx=toX(ev); if(Math.abs(px(xx)-px(x))<40){ run=false; drag=true; heat=0; ke=0; $('[data-r="go"]').textContent="Let go"; try{ cv.setPointerCapture(ev.pointerId); }catch(e){} } else answer(xx); });
-  cv.addEventListener("pointermove",ev=>{ if(drag){ x=Math.max(0,Math.min(1,toX(ev))); x0=x; } });
+  cv.addEventListener("pointerdown",ev=>{ const xx=toX(ev); if(Math.abs(px(xx)-px(x))<40){ run=false; drag=true; down=ev.clientX; heat=0; ke=0; $('[data-r="go"]').textContent="Let go"; try{ cv.setPointerCapture(ev.pointerId); }catch(e){} } else answer(xx); });
+  cv.addEventListener("pointermove",ev=>{ if(drag){ if(down!=null&&Math.abs(ev.clientX-down)<6) return; down=null; x=Math.max(0,Math.min(1,toX(ev))); x0=x; } });
   cv.addEventListener("pointercancel",()=>{ drag=false; }); cv.style.touchAction="none";
-  cv.addEventListener("pointerup",()=>{ drag=false; });
+  /* a tap on the cart, without a drag, answers with the letter that the cart is on */
+  cv.addEventListener("pointerup",ev=>{ if(drag&&down!=null) answer(toX(ev)); drag=false; down=null; });
   function quiz(){ if(qi>=Q.length){ $('[data-r="q"]').innerHTML=`<b>✔ Challenge complete.</b> Particles follow the same rules: pulling particles apart stores potential energy, and the faster particles move, the more kinetic energy they have.`; return; }
     const q=Q[qi]; $('[data-r="q"]').innerHTML=`<b>Challenge ${qi+1} of ${Q.length}:</b> ${q[0]} `+(q[1]==="down"? `<span class="controls" style="display:inline-flex;margin:4px 0 0"><button class="btn ghost sm" type="button" data-a="up">It increases</button><button class="btn ghost sm" type="button" data-a="down">It decreases</button><button class="btn ghost sm" type="button" data-a="same">It stays the same</button></span>`
       : q[1]==="heat"? `<span class="controls" style="display:inline-flex;margin:4px 0 0"><button class="btn ghost sm" type="button" data-a="gone">It is destroyed</button><button class="btn ghost sm" type="button" data-a="heat">It becomes heat</button><button class="btn ghost sm" type="button" data-a="pe">It becomes potential energy</button></span>` : "<i>Tap a lettered point on the track.</i>");
     host.querySelectorAll("[data-a]").forEach(b=>b.addEventListener("click",()=>check(b.dataset.a,b))); }
-  function check(a,el){ const q=Q[qi]; const ok=a===q[1]; if(el) A.markBox(el,ok); msg.innerHTML=(ok?"✔ "+q[2]:"✘ Not quite. Watch the energy bars as the cart moves, then try again."); if(ok){ qi++; setTimeout(quiz,900); } }
+  const NOT=["At that point, the cart is lower than at another letter. Potential energy depends on height.","At that point, the cart is higher than at another letter. The cart is fastest where it has lost the most height.","That is not what the kinetic energy bar shows. The cart gains height from B to C, so it slows down.","Energy is never destroyed, and the cart does not gain height. Turn on <b>friction</b>, let go, and watch the new bar."];
+  function check(a,el){ const q=Q[qi]; if(!q||wait) return; const ok=a===q[1]; if(el) A.markBox(el,ok); msg.innerHTML=(ok?"✔ "+q[2]:"✘ Not quite. "+NOT[qi]); if(ok){ qi++; wait=true; setTimeout(()=>{ wait=false; quiz(); },900); } }
   function answer(xx){ const q=Q[qi]; if(!q||q[1]==="down"||q[1]==="heat") return; const near=PTS.find(([l,p])=>Math.abs(px(p)-px(xx))<40); if(near) check(near[0]); }
   T.loop(cv,dt=>{ if(run){ const n=12, h=Math.min(dt,.04)/n;
       for(let k=0;k<n;k++){ ke=E-heat-g*hx(x); if(ke<=0){ if(hx(x+dir*1e-3)>hx(x)) dir=-dir; ke=1e-4; } const sp=Math.sqrt(2*ke), hp=(hx(x+1e-4)-hx(x-1e-4))/2e-4/LEN;
