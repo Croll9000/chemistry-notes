@@ -532,10 +532,10 @@ A.$("#be-art").innerHTML=`<div style="display:flex;gap:6px;align-items:flex-end;
 /* ---------- Mystery Substance: heat the frozen unknown, watch the digital thermometer ---------- */
 (function(){
   const S=[["Water",273.15,373.15,"#e6f6fd","#9fd3f2"],["Ethanol",159.0,351.4,"#eef6fb","#cfe9f7"],["Oxygen",54.36,90.2,"#dbe9ff","#9fc2f5"],["Nitrogen",63.15,77.36,"#f2f5f7","#dfe8ee"],["Fluorine",53.53,85.03,"#fbf6c8","#f3ea8a"],["Mercury",234.3,629.9,"#c9cdd1","#aab3bb"],["Bromine",265.8,332.0,"#8b2e1a","#a5402a"],["Iodine",386.9,457.4,"#3b2a5a","#6b3fa0"]];
-  const svg=A.$("#ms-svg"); let cur=null, Tk=0, heat=false, t0=0, phase="s", melt=0, boil=0, raf=null, useC=false, solved=0, last=0, opts=[], speed=1;
+  const svg=A.$("#ms-svg"); let cur=null, Tk=0, heat=false, t0=0, phase="s", melt=0, boil=0, raf=null, useC=false, solved=0, last=0, opts=[], speed=1, found=false;
   const fmt=k=> useC? (k-273.15).toFixed(1)+" °C" : k.toFixed(1)+" K";
   function msg(h,c){ const m=A.$("#ms-msg"); m.className="status "+(c||""); m.innerHTML=h; }
-  function next(keep){ if(!keep){ cur=A.pick(S); useC=Math.random()<.35; } Tk=Math.max(10,cur[1]-25); A.$("#ms-conv").innerHTML=""; delete A.$("#ms-conv").dataset.done; heat=false; phase="s"; melt=0; boil=0; log={}; wait=0; showLog(); A.$("#ms-heat").textContent="Turn on the heat"; A.$$(".ms-u").forEach(e=>e.textContent=useC?"°C":"K"); ["ms-mp","ms-bp"].forEach(id=>{ const e=A.$("#"+id); e.value=""; e.classList.remove("ok","no"); }); A.$("#ms-tbl").innerHTML=""; msg(`The unknown is frozen at ${fmt(Tk)}. Turn on the heat. The thermometer reads in ${useC?"°C":"kelvin"}.`,""); draw(); }
+  function next(keep){ found=false; if(!keep){ let c; do{ c=A.pick(S); }while(c===cur); cur=c; useC=Math.random()<.35; } Tk=Math.max(10,cur[1]-25); A.$("#ms-conv").innerHTML=""; delete A.$("#ms-conv").dataset.done; heat=false; phase="s"; melt=0; boil=0; log={}; wait=0; showLog(); A.$("#ms-heat").textContent="Turn on the heat"; A.$$(".ms-u").forEach(e=>e.textContent=useC?"°C":"K"); ["ms-mp","ms-bp"].forEach(id=>{ const e=A.$("#"+id); e.value=""; e.classList.remove("ok","no"); }); A.$("#ms-tbl").innerHTML=""; msg(`The unknown is frozen at ${fmt(Tk).replace("-","−")}. Turn on the heat. The thermometer reads in ${useC?"°C":"kelvin"}.`,""); draw(); }
   /* the thermometer readings stay in the notebook while the sample heats, so students can look back at them */
   const LOG=[["s","Solid"],["m","Solid and liquid"],["l","Liquid"],["b","Liquid and gas"],["g","Gas"]]; let log={}, wait=0;
   const showLog=()=>{ A.$("#ms-log").innerHTML=`<b>Thermometer readings (${useC?"°C":"K"})</b><table style="font-size:16px">${LOG.map(([k,n])=>`<tr><td>${n}</td><td>${(log[k]||[]).map(t=>`<span style="white-space:nowrap">${fmt(t).replace(/ .*/,"").replace("-","−")}</span>`).join(", ")}</td></tr>`).join("")}</table>`; };
@@ -565,18 +565,18 @@ A.$("#be-art").innerHTML=`<div style="display:flex;gap:6px;align-items:flex-end;
   A.$("#ms-new").addEventListener("click",()=>next(false));
   A.$("#ms-restart").addEventListener("click",()=>next(true));
   A.$$("#ms-speed button").forEach(b=>b.addEventListener("click",()=>{ speed=+b.dataset.v; A.$$("#ms-speed button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); }));
-  A.$("#ms-check").addEventListener("click",()=>{ const v=id=>parseFloat(A.$("#"+id).value.replace("−","-")); const want=k=> useC? k-273.15 : k; const a=Math.abs(v("ms-mp")-want(cur[1]))<=1.05, b=Math.abs(v("ms-bp")-want(cur[2]))<=1.05;
+  A.$("#ms-check").addEventListener("click",()=>{ if(found) return; const v=id=>parseFloat(A.$("#"+id).value.replace("−","-")); const want=k=> useC? k-273.15 : k; const a=Math.abs(v("ms-mp")-want(cur[1]))<=1.05, b=Math.abs(v("ms-bp")-want(cur[2]))<=1.05;
     [["ms-mp",a],["ms-bp",b]].forEach(([id,k])=>{ const e=A.$("#"+id); if(e.value){ e.classList.toggle("ok",k); e.classList.toggle("no",!k); } });
     if(!(a&&b)){ msg("Not yet. The melting point is the temperature that stays constant while the solid melts; the boiling point stays constant while the liquid boils. Watch the thermometer during those times.","bad"); return; }
     if(useC&&!A.$("#ms-conv").dataset.done){ const mpC=v("ms-mp"), bpC=v("ms-bp"), box=A.$("#ms-conv"); box.innerHTML=`<p style="margin:8px 0 0"><b>The table is in kelvin.</b> Convert both readings: K = °C + 273.15</p>`; const c1=A.h("div"), c2=A.h("div"); box.append(c1,c2);
-      const mk=(host,name,c,after)=>U.Calc(host,{lhs:{sym:"K",name:name+" (K)",unit:"K"},form:"line",terms:[{sym:"°C",name:name+" (°C)",unit:"°C",val:c,atol:.05},"+",{sym:"273.15",name:"constant",val:273.15,atol:.001}],ans:c+273.15,atol:.11,dp:2,onCorrect:after});
+      const mk=(host,name,c,after)=>U.Calc(host,{lhs:{sym:"K",name:name+" (K)",unit:"K"},form:"line",terms:[{sym:"°C",name:name+" (°C)",unit:"°C",val:c,atol:.05},"+",{sym:"273.15",name:"constant",val:273.15,atol:.16}],ans:c+273.15,strict:true,atol:.51,dp:2,onCorrect:after});
       msg("✔ Readings recorded. Now convert them to kelvin.","good");
       mk(c1,"melting point",mpC,()=>mk(c2,"boiling point",bpC,()=>{ box.dataset.done="1"; A.$("#ms-check").click(); }));
       return; }
     opts=A.shuffle([cur,...A.shuffle(S.filter(x=>x!==cur)).slice(0,3)]);
     A.$("#ms-tbl").innerHTML=`<b>Which substance is it?</b> ${useC?`<span class="muted">(The table is in kelvin: K = °C + 273.15)</span>`:""}<div class="tbl-wrap"><table class="nt dd-table" id="ms-t"><tr><th>Substance</th><th>Melting Point (K)</th><th>Boiling Point (K)</th></tr>${opts.map((o,i)=>`<tr class="pick" data-i="${i}"><td>${o[0]}</td><td>${o[1]}</td><td>${o[2]}</td></tr>`).join("")}</table></div>`;
     msg("✔ Readings recorded. Now pick the substance from the table.","good");
-    A.$$("#ms-t tr.pick").forEach(r=>r.addEventListener("click",()=>{ const o=opts[+r.dataset.i]; A.$$("#ms-t tr").forEach(x=>x.classList.toggle("sel",x===r)); if(o===cur){ solved++; A.$("#ms-score").textContent=`Solved ${solved}`; msg(`✔ It’s <b>${cur[0]}</b>: melting point ${cur[1]} K, boiling point ${cur[2]} K. Both intensive properties match. Press New unknown for another.`,"good"); } else msg(useC? "Convert your readings to kelvin (K = °C + 273.15), then match BOTH values." : "Match both the melting point and the boiling point.","bad"); }));
+    A.$$("#ms-t tr.pick").forEach(r=>r.addEventListener("click",()=>{ if(found) return; const o=opts[+r.dataset.i]; A.$$("#ms-t tr").forEach(x=>x.classList.toggle("sel",x===r)); if(o===cur){ found=true; solved++; A.$("#ms-score").textContent=`Solved ${solved}`; msg(`✔ It’s <b>${cur[0]}</b>: melting point ${cur[1]} K, boiling point ${cur[2]} K. Both intensive properties match. Press New unknown for another.`,"good"); } else msg(useC? "Convert your readings to kelvin (K = °C + 273.15), then match BOTH values." : "Match both the melting point and the boiling point.","bad"); }));
   });
   next(); requestAnimationFrame(loop);
 })();
