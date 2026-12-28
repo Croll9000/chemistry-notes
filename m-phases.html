@@ -269,7 +269,7 @@ canvas.sim{width:100%;max-width:520px;height:auto;background:#fff;border:1px sol
   <section class="lab" id="heat">
     <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Heat It Up</h3></div>
     <div class="lab-b">
-      <p class="how">Choose <b>Heat</b> to add energy at a steady rate or <b>Cool</b> to remove it, or drag the <b>yellow point</b> along the curve. Change the pressure to see how the boiling point changes.</p>
+      <p class="how">Choose <b>Heat</b> to add energy at a steady rate or <b>Cool</b> to remove it, or drag the <b>teal handle</b> below the curve. Change the pressure to see how the boiling point changes.</p>
       <div class="controls"><span class="ctl-label">Hot plate</span><div class="seg" id="hu-dir" role="group" aria-label="Hot plate"><button type="button" data-v="-1" aria-pressed="false">Cool</button><button type="button" data-v="0" aria-pressed="true">Off</button><button type="button" data-v="1" aria-pressed="false">Heat</button></div><span class="ctl-label">Speed</span><div class="seg" id="hu-speed"><button type="button" data-v="1" aria-pressed="true">Normal</button><button type="button" data-v="4" aria-pressed="false">Fast</button></div><span class="ctl-label">Pressure</span><div class="seg" data-slide="Pressure" id="hu-p"><button type="button" data-v="0.5">0.5 atm</button><button type="button" data-v="1" aria-pressed="true">1 atm</button><button type="button" data-v="2">2 atm</button></div><button class="btn ghost sm" type="button" id="hu-reset">Start over</button></div>
       <div class="hu-read" id="hu-read"></div>
       <div class="hu-grid"><canvas class="sim" id="hu-cv" width="520" height="320" aria-label="Water molecules as the sample is heated"></canvas></div><div id="hu-g" style="margin-top:12px"></div>
@@ -297,7 +297,7 @@ canvas.sim{width:100%;max-width:520px;height:auto;background:#fff;border:1px sol
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=a983e5e8b1"></script>
+<script src="site.js?v=7d6f60af29"></script>
 <script src="curve.js?v=e82c5e5361"></script><script src="controls.js?v=7378d96302"></script>
 <script>(function(){
 
