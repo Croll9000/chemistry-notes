@@ -1740,8 +1740,11 @@ A.DragDrop = function(o){
   const cards=new Map(); let armed=null;
   const pool=o.pool;
   const tgtOf=el=>el&&el.closest("[data-dd-t]");
+  /* a new set starts with empty boxes: cards left from the set before would stay in them */
+  o.targets.forEach(t=>{ A.$$(".dd-card",t.el).forEach(x=>x.remove()); t.el.classList.remove("filled","good","bad"); });
   o.targets.forEach(t=>{ t.el.dataset.ddT=t.id; t.el.tabIndex=0; t.el.setAttribute("role","button");
-    t.el.addEventListener("click",ev=>{ if(armed && !ev.target.closest(".dd-card.placed-fixed")) drop(armed,t.el); });
+    /* the tap that picks up a card inside this box is not also a drop into this box */
+    t.el.addEventListener("click",ev=>{ const own=ev.target.closest(".dd-card"); if(armed && !(own&&(own.dataset.cid===armed||own.classList.contains("placed-fixed")))) drop(armed,t.el); });
     t.el.addEventListener("keydown",ev=>{ if((ev.key==="Enter"||ev.key===" ")&&armed){ ev.preventDefault(); drop(armed,t.el); } }); });
   if(pool){ pool.dataset.ddPool="1"; pool.addEventListener("click",ev=>{ if(armed && mode==="later" && !ev.target.closest(".dd-card")) toPool(armed); }); }
   /* words, formulas and quantities go in one span, so the spaces between their parts stay as written. Pictures and element cards are laid out by their own parts */
@@ -1766,7 +1769,7 @@ A.DragDrop = function(o){
         if(h!==hot){ hot&&hot.classList.remove("drop-hot"); hot=h; hot&&hot.classList.add("drop-hot"); } };
       const up=e=>{ document.removeEventListener("pointermove",mv); document.removeEventListener("pointerup",up); document.removeEventListener("pointercancel",up); g&&g.remove(); el.classList.remove("dd-away"); hot&&hot.classList.remove("drop-hot");
         if(e.type==="pointercancel") return;
-        if(!moved){ setArmed(armed===id?null:id); return; }
+        if(!moved){ const box=mode==="later"&&armed&&armed!==id&&tgtOf(el); /* a card is already picked up: this box takes it */ if(box) drop(armed,box); else setArmed(armed===id?null:id); return; }
         const t=document.elementFromPoint(e.clientX,e.clientY); const tg=tgtOf(t);
         if(tg) drop(id,tg); else if(t&&t.closest("[data-dd-pool]")&&mode==="later") toPool(id); };
       document.addEventListener("pointermove",mv); document.addEventListener("pointerup",up); document.addEventListener("pointercancel",up);
