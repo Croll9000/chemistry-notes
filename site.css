@@ -174,7 +174,7 @@ table.nt td.hl{background:#fff3b0!important;box-shadow:inset 0 0 0 2px var(--ora
 .btn{background:var(--teal);color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:15px;line-height:1.2;transition:filter .15s,transform .05s;display:inline-flex;align-items:center;gap:6px;justify-content:center}
 .btn:hover:not(:disabled){filter:brightness(.93)}.btn.ghost:hover:not(:disabled){filter:none;background:var(--ch-hov)}
 .btn:active{transform:translateY(1px)}
-.btn.ghost{background:#fff;color:var(--teal-ink);border:1.5px solid var(--teal)}
+.btn.ghost{background:#fff;color:var(--teal-ink);border:2px solid var(--teal)}
 .btn.ghost[aria-pressed="true"],.btn.ghost.on{background:var(--ch-sel);border:2px solid var(--teal-ink);color:var(--ink)}
 .btn.red{background:var(--red)}
 .btn.go{background:var(--green-t)}
@@ -377,7 +377,7 @@ body.teacher .teacher-key{display:flex}
 
 /* ---------- footer / pager ---------- */
 .pager{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.pager a{display:flex;flex-direction:column;gap:2px;text-decoration:none;border:1.5px solid var(--teal);border-radius:8px;padding:10px 14px;color:var(--ink);background:var(--panel)}
+.pager a{display:flex;flex-direction:column;gap:2px;text-decoration:none;border:2px solid var(--teal);border-radius:8px;padding:10px 14px;color:var(--ink);background:var(--panel)}
 .pager a small{color:var(--teal-deep);font-weight:700;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em}
 .pager a.next{text-align:right}
 .pager a:hover{background:var(--row)}
@@ -873,7 +873,7 @@ button.qc-o:hover{border-color:var(--teal)}button.qc-o.sel{border-color:var(--te
 
 /* round 5: Lewis pad tools */
 .lp-tools{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin:0 0 8px}
-.lp-only{font-size:13.5px;font-weight:600;color:var(--teal-deep);background:#eef7fa;border:1.5px solid var(--teal);border-radius:8px;padding:5px 10px}
+.lp-only{font-size:13.5px;font-weight:600;color:var(--teal-deep);background:#eef7fa;border:2px solid var(--teal);border-radius:8px;padding:5px 10px}
 .lp-modes button{display:inline-flex;align-items:center;gap:6px}
 .lp-lift{animation:lpfloat .9s ease-in-out infinite alternate}@keyframes lpfloat{from{transform:translateY(1px)}to{transform:translateY(-3px)}}
 
@@ -3208,7 +3208,7 @@ h4.th-e{color:#b00000}h4.th-s{color:#1d5bb0}
 .rx-emit[hidden]{display:none!important}
 .rx-emh{font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:800;color:#0E5F72}
 .rx-emb{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-.rx-eb{font:inherit;font-size:15px;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:9px;border:1.5px solid #1f8fa8;background:#fff;color:var(--ink);cursor:pointer}
+.rx-eb{font:inherit;font-size:15px;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:9px;border:2px solid #1f8fa8;background:#fff;color:var(--ink);cursor:pointer}
 .rx-eb:hover{background:#e7f6f9}
 .rx-eb .pl{font-size:14px;font-weight:600}
 
