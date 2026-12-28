@@ -4014,3 +4014,26 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 .og-slots:has(>.og-arrow){display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.og-slots>.og-arrow{display:none}.og-slots:has(>.og-arrow) .og-card>small:last-child{display:none!important}
 .og-slots:has(>.og-arrow)>.og-slot,.og-slots:has(>.og-arrow) .da-slot{min-width:0!important;width:100%!important;box-sizing:border-box}.og-slots:has(>.og-arrow) .dd-card{padding:2px 0!important;min-width:0!important;width:100%}
 .en-src{min-width:0!important;width:auto!important;padding:2px!important}.en-src .og-card small:last-child{display:none!important}.en-src .og-card b{font-size:20px}}
+
+@media(max-width:560px){
+/* Unit 4 on a phone: wide pictures, flowcharts and periodic tables keep a size that can be read, and swipe sideways */
+:is(#len-art,#str-art,#order-art,#bp-art,#st-art,#visc-art,#sol-art,#hero-live,#polstr-art,#spec-art,#solv-art),:is(#ble-host,#bs-host) .g-stage,:is(#tug-host .loc,#bm-host .rg-pt,#h-maker .rg-pt,#nb-pt .mpt),:is(#wf-name,#wf-formula,#fn-host,#ff-host,#pp-host,#h-pol) :is(.wf-chart,.fl-chart),:is(#pl-host,#vr-host) .g-stage{overflow-x:auto;max-width:100%;display:block;text-align:left}
+:is(#len-art,#str-art,#order-art,#bp-art,#st-art,#visc-art,#sol-art,#hero-live,#polstr-art,#spec-art,#solv-art)::before,:is(#ble-host,#bs-host) .g-stage::before,:is(#tug-host .loc,#bm-host .rg-pt,#h-maker .rg-pt,#nb-pt .mpt)::before,:is(#wf-name,#wf-formula,#fn-host,#ff-host,#pp-host,#h-pol) :is(.wf-chart,.fl-chart)::before,.dl-scr::before,:is(#pl-host,#vr-host) .g-stage::before{content:"Swipe to see the whole picture.";position:sticky;left:0;display:block;width:max-content;font-size:14px;color:var(--muted);padding:2px 4px}
+:is(#wf-name,#wf-formula,#fn-host,#ff-host,#pp-host,#h-pol) :is(.wf-chart,.fl-chart)::before{content:"Swipe to see the whole flowchart."}#pl-host .g-stage::before{content:"Swipe the bench to see all of it."}#bs-host .g-stage::before{content:"Swipe the drawing to see all of it."}:is(#tug-host .loc,#bm-host .rg-pt,#h-maker .rg-pt,#nb-pt .mpt)::before{content:"Swipe to see the whole table."}
+:is(#len-art,#str-art,#order-art,#bp-art,#st-art,#visc-art,#sol-art,#hero-live,#polstr-art,#spec-art,#solv-art) svg{width:600px!important;max-width:none!important}#spec-art svg{width:640px!important}#polstr-art svg{width:760px!important}
+:is(#ble-host,#bs-host) .g-stage>svg{width:480px!important;max-width:none!important}
+:is(#tug-host .loc,#bm-host .rg-pt,#h-maker .rg-pt,#nb-pt .mpt) svg{width:720px!important;max-width:none!important}#nb-pt .mpt svg{width:836px!important}
+:is(#wf-name,#wf-formula,#fn-host,#ff-host,#pp-host,#h-pol) :is(.wf-chart,.fl-chart) svg{width:600px!important;max-width:none!important}:is(#pp-host,#h-pol) .fl-chart svg{width:540px!important}
+/* drawings with things to drag: a finger on a tool drags it, and a finger anywhere else swipes or scrolls */
+:is(#pl-host,#vr-host) .g-stage>svg{width:480px!important;max-width:none!important;touch-action:pan-x pan-y!important}:is(#pl-host [data-tool],#vr-host [data-lens]){touch-action:none}
+:is(#pl-host,#ble-host,#bs-host,#vr-host) .g-stage>:not(svg){position:sticky;left:0;max-width:100%}
+#pl-host .bench text{font-size:16px}#pl-host .bench text[font-size="15"]{font-size:20px}
+#vr-host .g-stage>svg text[font-size="14"]{font-size:19px}#vr-host .g-stage>svg text:is([font-size="11"],[font-size="11.5"],[font-size="13"]){font-size:16px}
+#bb-host svg.sim text[font-size="13"]{font-size:22px}#bb-host svg.sim text:is([font-size="15"],[font-size="17"]){font-size:26px}
+:is(#lp-host,#mp-host) [data-r="mic"]>text[font-size="14"]{font-size:21px}#mp-host [data-r="mic"]>text[font-size="10.5"]{font-size:16px}#mp-host [data-r="mic"]>text[font-size="12"]{font-size:18px}
+#pd-host .g-stage>svg>text{font-size:26px}
+#hy-host .hy-svg>text,#hy-host .hy-svg [data-new] text[y="28"]{font-size:15px}
+#ct-host svg>text[font-size="11"],#ct-host svg>text[font-size="12"]{font-size:14px}
+.dl-scr{overflow-x:auto;max-width:100%}.dl-scr svg{width:560px!important;max-width:none!important}
+/* choosing a material: each value stays inside its card */
+.mg-card dl{grid-template-columns:minmax(0,1fr);gap:0}.mg-card dd{margin-bottom:4px;overflow-wrap:anywhere}}
