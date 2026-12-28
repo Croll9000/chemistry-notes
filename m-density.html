@@ -327,7 +327,9 @@ const onPan=(cx,cy,s,col)=>cubeSVG(cx-s*.65,cy-s*.88,s,col);
 const rock=(cx,by,w,col,flip)=>`<g transform="translate(${(+cx).toFixed(1)} ${(+by).toFixed(1)}) scale(${flip?-1:1} 1)">${(r=>`<g transform="translate(${-r.w/2} ${-r.h+2.8})">${r.g}</g>`)(A.LABEQ.rock({s:w,c:col,sw:1.8}))}</g>`;
 /* the bottom of the feet of U.balance, in its own units (0 to 200) */
 const feet=191.7;
-A.DENS={cubeSVG,onPan,rock,feet};
+/* a closer look at the water level, so each 1 mL line can be read: g = the cylinder drawing, (cx, y) = the middle of the level */
+const levelZoom=(g,cx,y)=>{ const X=34,Y=26,W=262,H=176,k=2.7; return `<clipPath id="lvz"><rect x="${X}" y="${Y}" width="${W}" height="${H}"/></clipPath><rect x="${X}" y="${Y}" width="${W}" height="${H}" fill="#fff"/><g clip-path="url(#lvz)" pointer-events="none"><g transform="translate(${(X+W/2-k*(cx+10)).toFixed(1)} ${(Y+H/2-k*y).toFixed(1)}) scale(${k})">${g}</g></g><rect x="${X}" y="${Y}" width="${W}" height="${H}" fill="none" stroke="#1b2328" stroke-width="2"/><text class="lv-t" x="${X+W/2}" y="${Y-7}" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="700" fill="#1b2328">zoomed in on the water level</text>`; };
+A.DENS={cubeSVG,onPan,rock,feet,levelZoom};
 const rockObj=(x0,cw,bot)=>rock(x0+cw/2,bot-1.5,cw*.72,"#8d8f91");
 function cylinder(max,level,o={}){ return U.cylinder(max,level,Object.assign({},o,{obj:o.rock?rockObj:null})); }
 A.$("#hero").innerHTML=`<div style="display:flex;gap:16px;align-items:flex-end;background:#fff;border-radius:10px;padding:8px">${cylinder(15,8,{h:200,w:100})}${cylinder(15,12,{h:200,w:100,rock:true})}</div>`;
@@ -366,7 +368,7 @@ A.$("#calc-art").innerHTML=`<div style="display:flex;gap:10px;align-items:flex-e
     const inCyl=where==="cyl", level=inCyl? S.vf : S.vi, onPan=where==="pan";
     let s=`<rect width="560" height="400" fill="#fff"/><rect x="0" y="${TABLE}" width="560" height="28" fill="#c9a77a"/><line x1="0" y1="${TABLE}" x2="560" y2="${TABLE}" stroke="#8b6b3d" stroke-width="2"/>`;
     s+=`<g transform="translate(${BAL.x},${BAL.y+30}) scale(${BAL.w/280})">${U.balance(onPan? S.mass.toFixed(2)+" g" : "0.00 g","").replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"")}</g>`;
-    s+=`<g transform="translate(${CYL.x0-44},${CYL.top-30})">${U.cylinder(CYL.max,level,{w:150,h:CYL.bot-CYL.top+64,step:1,major:10,half:true,obj: inCyl? (x0,cw,bot)=>rock(x0+cw/2,bot-1.5,ROCK,S.col,S.flip) : null}).replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"")}</g>`;
+    const cyl=`<g transform="translate(${CYL.x0-44},${CYL.top-30})">${U.cylinder(CYL.max,level,{w:150,h:CYL.bot-CYL.top+64,step:1,major:10,half:true,obj: inCyl? (x0,cw,bot)=>rock(x0+cw/2,bot-1.5,ROCK,S.col,S.flip) : null}).replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"")}</g>`; s+=cyl+levelZoom(cyl,CYL.x0+28,cy(level));
     s+=`<text x="${CYL.x0+28}" y="24" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="700" fill="#1b2328">graduated cylinder</text><text x="155" y="${TABLE+20}" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="700" fill="#1b2328">electronic balance</text>`;
     /* the mass and the starting water level stay on the bench after the sample is moved */
     if(S.weighed&&!onPan) s+=`<text x="155" y="${BAL.y+66}" text-anchor="middle" font-family="Inter,Arial" font-size="16" font-weight="700" fill="#1b2328">Mass of sample: ${S.mass.toFixed(2)} g</text>`;
@@ -457,7 +459,7 @@ A.QSet(A.$("#qs"),[
 const A=AS, U=A.U1;
 const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||"middle"}" font-family="Inter,Arial" font-size="${o.fs||14}" font-weight="${o.fw||700}" fill="${o.c||"#1b2328"}">${t}</text>`;
 const balance=(reading,obj,o)=>U.balance(reading,obj||"",o||{w:240,h:171});
-const {cubeSVG,onPan,rock,feet}=A.DENS;
+const {cubeSVG,onPan,rock,feet,levelZoom}=A.DENS;
 /* Be example: balance + cube with proper dimension lines, then the calculation */
 const dimLine=(x1,y1,x2,y2,label,o={})=>{ const dx=x2-x1, dy=y2-y1, L=Math.hypot(dx,dy), ux=dx/L, uy=dy/L, nx=-uy*5, ny=ux*5;
   return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#1b2328" stroke-width="1.6"/><path d="M${x1} ${y1}l${ux*9+nx*.8} ${uy*9+ny*.8}M${x1} ${y1}l${ux*9-nx*.8} ${uy*9-ny*.8}M${x2} ${y2}l${-ux*9+nx*.8} ${-uy*9+ny*.8}M${x2} ${y2}l${-ux*9-nx*.8} ${-uy*9-ny*.8}" stroke="#1b2328" stroke-width="1.6"/><line x1="${x1-nx}" y1="${y1-ny}" x2="${x1+nx}" y2="${y1+ny}" stroke="#1b2328" stroke-width="1.6"/><line x1="${x2-nx}" y1="${y2-ny}" x2="${x2+nx}" y2="${y2+ny}" stroke="#1b2328" stroke-width="1.6"/>${T((x1+x2)/2+(o.tx||0),(y1+y2)/2+(o.ty||0),label,{fs:12.5,a:o.a||"middle"})}`; };
@@ -491,7 +493,7 @@ A.$("#be-art").innerHTML=`<div style="display:flex;gap:6px;align-items:flex-end;
         for(let mm=Math.floor((e-1)*10);mm<=Math.ceil((e+1)*10);mm++){ const x=x0+mm/10*k, big=mm%10===0, half=mm%5===0; s+=`<line x1="${x}" y1="${zy+zh-40}" x2="${x}" y2="${zy+zh-40+(big?20:half?14:9)}" stroke="#1b2328" stroke-width="${big?2:1.2}"/>`; if(big) s+=T(x,zy+zh-6,mm/10,{fs:13}); }
         s+=`</g>${T(zx+zw/2,zy-6,"zoomed in on the edge of the block",{fs:12,c:"#5f6b72"})}`; }
     } else {
-      s+=`<g transform="translate(${CYL.x0-44},${CYL.top-30})">${U.cylinder(CYL.max,where==="cyl"?cur.v1:cur.v0,{w:150,h:CYL.bot-CYL.top+64,step:1,major:5,obj: where==="cyl"? (x0,cw,bot)=>rock(x0+cw/2,bot-1.5,ROCK,col) : null}).replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"")}</g>${T(CYL.x0+28,24,"graduated cylinder",{fs:13})}`;
+      const lv=where==="cyl"?cur.v1:cur.v0, cyl=`<g transform="translate(${CYL.x0-44},${CYL.top-30})">${U.cylinder(CYL.max,lv,{w:150,h:CYL.bot-CYL.top+64,step:1,major:5,obj: where==="cyl"? (x0,cw,bot)=>rock(x0+cw/2,bot-1.5,ROCK,col) : null}).replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"")}</g>`; s+=cyl+levelZoom(cyl,CYL.x0+28,CYL.bot-lv/CYL.max*(CYL.bot-CYL.top))+T(CYL.x0+28,24,"graduated cylinder",{fs:13});
     }
     /* the mass and the starting water level stay on the bench after the sample is moved */
     if(cur.weighed&&where!=="pan") s+=T(BAL.x+BAL.w/2,panY-34,`Mass of sample: ${cur.m.toFixed(2)} g`,{fs:16});
