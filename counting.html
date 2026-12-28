@@ -17,7 +17,7 @@
 .anat{display:grid;grid-template-columns:auto auto;gap:4px 12px;align-items:center}
 .anat .al{font-weight:700;color:var(--ink);font-size:14px;text-align:right}
 .anat .al.r{color:var(--red-t)}.anat .al.b{color:var(--blue-t)}
-.hyan .mn{color:var(--blue-t);font-weight:inherit}
+.hyan .mn{color:var(--red-t);font-weight:inherit}
 .pc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,150px));gap:10px}
 .pc-grid label{display:flex;flex-direction:column;gap:3px;font-weight:700;font-size:13px;color:var(--body);text-transform:uppercase;letter-spacing:.05em}
 .pc-grid input{font-size:22px;text-align:center}
@@ -157,7 +157,7 @@
 const A=AS;
 const tile=(Z)=>{ const e=A.EL[Z]; return `<div class="tile-el"><span class="tz">${Z}</span><span class="ts">${e.sym}</span><span class="tn">${e.name}</span><span class="tm">${e.massStr}</span></div>`; };
 const labeled=(Z)=>`<div class="anat"><span class="al">Atomic Number →</span><span style="grid-row:1/5;grid-column:2">${tile(Z)}</span><span class="al" style="grid-column:1">Element Symbol →</span><span class="al" style="grid-column:1">Element Name →</span><span class="al" style="grid-column:1">Atomic Mass →</span></div>`;
-const symAnat=(o)=>`<div class="anat"><span class="al b">Mass Number →</span><span style="grid-row:1/3;grid-column:2">${A.iso(Object.assign({cls:"huge"},o))}</span><span class="al r" style="grid-column:1">Atomic Number →</span></div>`;
+const symAnat=(o)=>`<div class="anat"><span class="al r">Mass Number →</span><span style="grid-row:1/3;grid-column:2">${A.iso(Object.assign({cls:"huge"},o))}</span><span class="al b" style="grid-column:1">Atomic Number →</span></div>`;
 A.$("#hero").innerHTML=tile(6)+`<div style="margin-left:24px">${A.isoCard({A:12,Z:6,sym:"C"})}</div>`;
 A.$("#carbon").innerHTML=labeled(6)+`<div class="col"><b style="color:var(--ink)">Isotope Symbol</b>${symAnat({A:12,Z:6,sym:"C"})}</div>`;
 A.$("#nitrogen").innerHTML=symAnat({A:14,Z:7,sym:"N"});
