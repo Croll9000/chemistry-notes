@@ -349,17 +349,16 @@ A.valence = Z => { const g=A.EL[Z].group; if(Z===2) return 2; if(g===1||g===2) r
 /* ================= ELEMENT PROPERTY DATA (one source for the whole site) =================
    1st ionization energy (kJ/mol): CRC Handbook of Chemistry and Physics, 91st ed.
      The values match NIST measurements rounded to the nearest kJ/mol.
-   Atomic radius (pm): J. Moore, J. Zhou and E. Garand, Interactive Chemistry, appendix 6.4 (LibreTexts), from A. F. Wells, Structural
-     Inorganic Chemistry, 5th ed., 1984. Metallic radii for metals and covalent radii for nonmetals. Elements 1–57 and 72–86; no value for Fr, Ra or Ac.
-   Electronegativity: Pauling scale, WebElements set (M. Winter, webelements.com; based on Pauling 1960 and Allred 1961),
-     the same values as Mr. Lipp's Unit 3 slides for the main-group elements. No value for He, Ne, Ar or Rn.
+   Atomic radius (pm): covalent radii, elements 1–96. M. Mantina, R. Valero, C. J. Cramer and D. G. Truhlar, "Atomic Radii of the Elements,"
+     CRC Handbook of Chemistry and Physics, 97th ed., 2016, p. 9-57. Neon and argon are slightly larger than fluorine and chlorine in this table.
+   Electronegativity: Pauling scale, CRC Handbook of Chemistry and Physics, 97th ed., 2016, p. 9-103. No value for He, Ne, Ar, Kr or Rn.
    Ionic radius (pm): R. D. Shannon (1976), effective ionic radii, 6-coordinate (N³⁻: 4-coordinate).
    Phase at STP: from melting and boiling points (CRC Handbook).
    Average atomic mass: 2025 NYS Reference Tables for Physical Science: Chemistry (CRC Handbook, 104th ed.). */
 (function(){
-  const TS="1:37:1312;2:31:2372;3:157:520;4:112:900;5:86:801;6:77:1086;7:74:1402;8:74:1314;9:72:1681;10:68:2081;11:191:496;12:160:738;13:143:578;14:117:787;15:110:1012;16:104:1000;17:99:1251;18:91:1521;19:235:419;20:197:590;21:164:633;22:147:659;23:135:651;24:129:653;25:137:717;26:126:762;27:125:760;28:125:737;29:126:745;30:137:906;31:153:579;32:130.5:762;33:121:944;34:117:941;35:114:1140;36:108:1351;37:250:403;38:215:549;39:182:600;40:160:640;41:147:652;42:140:684;43:135:702;44:134:710;45:134:720;46:137:804;47:144:731;48:152:868;49:167:558;50:149:709;51:151:831;52:137:869;53:133:1008;54:126:1170;55:272:376;56:224:503;57:188:538;72:159:659;73:147:728;74:141:759;75:137:756;76:135:814;77:136:865;78:139:864;79:144:890;80:155:1007;81:171:589;82:175:716;83:182:703;84:174:812;85:166:;86:159:1037;87::393;88::509;89::499";
+  const TS="1:32:1312;2:37:2372;3:130:520;4:99:900;5:84:801;6:75:1086;7:71:1402;8:64:1314;9:60:1681;10:62:2081;11:160:496;12:140:738;13:124:578;14:114:787;15:109:1012;16:104:1000;17:100:1251;18:101:1521;19:200:419;20:174:590;21:159:633;22:148:659;23:144:651;24:130:653;25:129:717;26:124:762;27:118:760;28:117:737;29:122:745;30:120:906;31:123:579;32:120:762;33:120:944;34:118:941;35:117:1140;36:116:1351;37:215:403;38:190:549;39:176:600;40:164:640;41:156:652;42:146:684;43:138:702;44:136:710;45:134:720;46:130:804;47:136:731;48:140:868;49:142:558;50:140:709;51:140:831;52:137:869;53:136:1008;54:136:1170;55:238:376;56:206:503;57:194:538;58:184:;59:190:;60:188:;61:186:;62:185:;63:183:;64:182:;65:181:;66:180:;67:179:;68:177:;69:177:;70:178:;71:174:;72:164:659;73:158:728;74:150:759;75:141:756;76:136:814;77:132:865;78:130:864;79:130:890;80:132:1007;81:144:589;82:145:716;83:150:703;84:142:812;85:148:;86:146:1037;87:242:393;88:211:509;89:201:499;90:190:;91:184:;92:183:;93:180:;94:180:;95:173:;96:168:";
   TS.split(";").forEach(t=>{ const [z,r,ie]=t.split(":"); const e=A.EL[+z]; e.radius= r===""? null : +r; e.ie= ie===""? null : +ie; });
-  const EN="1:2.20;3:0.98;4:1.57;5:2.04;6:2.55;7:3.04;8:3.44;9:3.98;11:0.93;12:1.31;13:1.61;14:1.90;15:2.19;16:2.58;17:3.16;19:0.82;20:1.00;21:1.36;22:1.54;23:1.63;24:1.66;25:1.55;26:1.83;27:1.88;28:1.91;29:1.90;30:1.65;31:1.81;32:2.01;33:2.18;34:2.55;35:2.96;36:3.00;37:0.82;38:0.95;39:1.22;40:1.33;41:1.6;42:2.16;43:1.9;44:2.2;45:2.28;46:2.20;47:1.93;48:1.69;49:1.78;50:1.96;51:2.05;52:2.1;53:2.66;54:2.60;55:0.79;56:0.89;57:1.1;58:1.12;59:1.13;60:1.14;62:1.17;64:1.2;65:1.1;66:1.22;67:1.23;68:1.24;69:1.25;71:1.27;72:1.3;73:1.5;74:2.36;75:1.9;76:2.2;77:2.20;78:2.28;79:2.54;80:2.00;81:1.62;82:2.33;83:2.02;84:2.0;85:2.2;87:0.7;88:0.9;89:1.1;90:1.3;91:1.5;92:1.38;93:1.36;94:1.28;95:1.3;96:1.3;97:1.3;98:1.3;99:1.3;100:1.3;101:1.3;102:1.3";
+  const EN="1:2.20;3:0.98;4:1.57;5:2.04;6:2.55;7:3.04;8:3.44;9:3.98;11:0.93;12:1.31;13:1.61;14:1.90;15:2.19;16:2.58;17:3.16;19:0.82;20:1.00;21:1.36;22:1.54;23:1.63;24:1.66;25:1.55;26:1.83;27:1.88;28:1.91;29:1.90;30:1.65;31:1.81;32:2.01;33:2.01;34:2.55;35:2.96;37:0.82;38:0.95;39:1.22;40:1.33;41:1.6;42:2.16;43:2.10;44:2.2;45:2.28;46:2.20;47:1.93;48:1.69;49:1.78;50:1.96;51:2.05;52:2.10;53:2.66;54:2.60;55:0.79;56:0.89;57:1.10;58:1.12;59:1.13;60:1.14;62:1.17;64:1.20;66:1.22;67:1.23;68:1.24;69:1.25;71:1.0;72:1.3;73:1.5;74:1.7;75:1.9;76:2.2;77:2.2;78:2.2;79:2.4;80:1.9;81:1.8;82:1.8;83:1.9;84:2.0;85:2.2;87:0.7;88:0.9;89:1.1;90:1.3;91:1.5;92:1.7;93:1.3;94:1.3";
   EN.split(";").forEach(t=>{ const [z,v]=t.split(":"); A.EL[+z].en=+v; A.EL[+z].enStr=v; });
   const GAS=[1,2,7,8,9,10,17,18,36,54,86], LIQ=[35,80];
   const METALLOID=[5,14,32,33,51,52,84,85], NONMETAL=[1,2,6,7,8,9,10,15,16,17,18,34,35,36,53,54,86];
@@ -1228,7 +1227,7 @@ A.FAM_FG={alkali:"#fff",alkaline:"#1b2328",transition:"#1b2328",halogen:"#fff",n
 A.heat=(v,lo,hi)=>{ const t=Math.max(0,Math.min(1,(v-lo)/(hi-lo))); const c0=[255,247,224], c1=[244,162,97], c2=[178,34,34];
   const mix=(a,b,u)=>a.map((x,i)=>Math.round(x+(b[i]-x)*u)); const c= t<.5? mix(c0,c1,t*2) : mix(c1,c2,(t-.5)*2);
   return {bg:`rgb(${c})`, fg: t>.62?"#fff":"#1b2328"}; };
-A.PROP_RANGE={radius:[30,275],ie:[350,2400],en:[0.7,4.0]};
+A.PROP_RANGE={radius:[30,245],ie:[350,2400],en:[0.7,4.0]};
 function cellBase(Z, extra=""){ const e=A.EL[Z]; return `<span class="z">${Z}</span>${extra}<span class="sy">${e.sym}</span>`; }
 A.PTExplorer = function(host, o={}){
   const modes=o.modes||["bohr","shell","valence","lewis","ions"];
@@ -3129,7 +3128,7 @@ P.TrendGraph=function(host,o={}){
   const G3=[[1,"#C40000","Group 1 (alkali metals)"],[17,"#E8590C","Group 17 (halogens)"],[18,"#00843c","Group 18 (noble gases)"]]; let pic=null, at=null;
   const show=z=>{ at=z; const e=A.EL[z]; info.className="status"; info.innerHTML=`${e.name} (${e.sym}), atomic number ${z}, group ${e.group??"—"}, period ${e.period}: ${A.PROP[prop].label.toLowerCase()} = ${A.fmtProp(z,prop)}${A.PROP[prop].unit?" "+A.PROP[prop].unit:""}`; paintLoc(z); };
   function draw(){ const pr=A.PROP[prop], pts=[]; for(let Z=1;Z<=maxZ;Z++){ const v=A.EL[Z][prop]; if(v!=null) pts.push([Z,v]); }
-    const hi=prop==="radius"?300:prop==="ie"?2500:4, step=prop==="en"?1:prop==="ie"?500:50, runs=[]; let prev=null; pts.forEach(p=>{ if(prev===null||p[0]!==prev+1) runs.push([]); runs[runs.length-1].push(p); prev=p[0]; });
+    const hi=prop==="radius"?250:prop==="ie"?2500:4, step=prop==="en"?1:prop==="ie"?500:50, runs=[]; let prev=null; pts.forEach(p=>{ if(prev===null||p[0]!==prev+1) runs.push([]); runs[runs.length-1].push(p); prev=p[0]; });
     const nar=box.clientWidth<520, grp=Z=>{ const e=A.EL[Z]; return Z>1?G3.findIndex(g=>g[0]===e.group):-1; }, list=[-1,0,1,2].map(g=>pts.filter(p=>grp(p[0])===g)), starts=[1,3,11,19,37,55,87].filter(z=>z<=maxZ);
     const group=(P,g)=>({pts:P,r:g<0?3.5:nar?4.5:5.5,c:g<0?A.PLOT.C.line[0]:G3[g][1],tc:()=>g===1?"#E8590C":G3[g]&&G3[g][1],names:P.map(p=>A.EL[p[0]].sym),show:g>=0&&o.labels!==false&&!nar,on:P.findIndex(p=>p[0]===at),pick:i=>{ show(P[i][0]); draw(); }});
     pic=A.PLOT.mount(box,{W:760,H:400,bandsAbove:1,aria:`${pr.label} versus atomic number`,key:G3.map(g=>({c:g[1],name:g[2],kind:"dot"})),x:{min:0,max:maxZ+1,step:5,nogrid:1,title:"Atomic number"},y:{min:0,max:hi,step,title:pr.label+(pr.unit?` (${pr.unit})`:"")},
@@ -3170,7 +3169,7 @@ P.AtomBuilder=function(host,o={}){
   function picture(r){ const neutral=e===p, sh=A.shells(Math.max(e,0)).filter(x=>x>0), nR=neutral? sh.length : Math.max(sh.length,A.shells(last).length); while(sh.length<nR) sh.push(0);
     let s=`<svg viewBox="0 0 ${W} ${W}" width="${W}" style="max-width:100%;touch-action:none" role="img" aria-label="${A.EL[p].name} atom drawn to scale" data-r="svg">`;
     s+=P.atom({cx,cy,r,shells:sh,p,tint:neutral?P.tintOf(p):"gray",shield:o.shield,ghostR:(!neutral&&rNow)?null:null});
-    if(!neutral&&p>e&&lastAct==="p+") s+=T(cx,W-14,A.EL[p].radius===A.EL[p-1].radius?"extra proton: stronger pull on the electrons":"extra proton: energy levels pulled closer to the nucleus",{fs:14,c:"#b45f06"});
+    if(!neutral&&p>e&&lastAct==="p+") s+=T(cx,W-14,A.EL[p].radius>=A.EL[p-1].radius?"extra proton: stronger pull on the electrons":"extra proton: energy levels pulled closer to the nucleus",{fs:14,c:"#b45f06"});
     if(o.pull&&sh.length&&neutral){ const rr=P.shellRadii(sh.length,r), i=sh.length-1, k=sh[i], a=-Math.PI/2+(.5)*2*Math.PI/k+i*.3, R=rr[i];
       /* fixed-length arrow from the valence electron toward the nucleus; only its thickness shows the strength of the pull */
       const ex=cx+Math.cos(a)*R, ey=cy+Math.sin(a)*R, w=2.5+7*Math.min(1,pullOf(p)/maxPull), len=Math.min(44,R-P.NR-12);
@@ -3205,9 +3204,11 @@ P.AtomBuilder=function(host,o={}){
   /* explain the change from the last neutral atom */
   let last=p;
   const chg=(a,b)=> b.radius<a.radius? `The radius decreases from ${a.radius} pm to ${b.radius} pm.` : b.radius>a.radius? `The radius increases from ${a.radius} pm to ${b.radius} pm.` : `The radius stays at ${a.radius} pm.`;
+  /* helium, neon and argon are listed as slightly larger than the element before them */
+  const nobleNote=(a,b)=>{ const n=[a,b].find(x=>x.group===18), m=n===a?b:a; return n&&m.group!==18&&m.Z<n.Z&&m.radius<n.radius? ` ${n.name} does not follow the trend here. Noble gases rarely form bonds, so their radii are estimated in a different way.` : ""; };
   function explain(){ const a=A.EL[last], b=A.EL[p], sa=A.shells(last).length, sb=A.shells(p).length; let t;
     if(last===p) t="";
-    else if(sb===sa) t=`${a.sym} → ${b.sym}: ${p>last?"one more proton":"one fewer proton"}, same number of energy levels (${sb}). ${b.radius===a.radius?`The ${p>last?"greater":"smaller"} nuclear charge pulls the electrons ${p>last?"more":"less"} strongly, but this change is too small to show here. Both atoms have a measured radius of ${b.radius} pm. Across the whole period, the radius still decreases.`:((p>last)===(b.radius<a.radius)?(p>last?"The greater nuclear charge pulls the electrons closer to the nucleus. ":"The smaller nuclear charge pulls the electrons less strongly. "):"")+chg(a,b)}`;
+    else if(sb===sa) t=`${a.sym} → ${b.sym}: ${p>last?"one more proton":"one fewer proton"}, same number of energy levels (${sb}). ${b.radius===a.radius?`The ${p>last?"greater":"smaller"} nuclear charge pulls the electrons ${p>last?"more":"less"} strongly, but this change is too small to show here. Both atoms have a measured radius of ${b.radius} pm. Across the whole period, the radius still decreases.`:((p>last)===(b.radius<a.radius)?(p>last?"The greater nuclear charge pulls the electrons closer to the nucleus. ":"The smaller nuclear charge pulls the electrons less strongly. "):"")+chg(a,b)}${nobleNote(a,b)}`;
     else if(sb>sa) t=`${a.sym} → ${b.sym}: the new electron goes into a new energy level, farther from the nucleus and shielded by ${p-A.shells(p)[sb-1]} inner electrons. ${chg(a,b)}`;
     else t=`${a.sym} → ${b.sym}: the outermost energy level is gone. ${chg(a,b)}`;
     last=p; if(!trail.includes(p)) trail.push(p); return t; }
@@ -3216,7 +3217,7 @@ P.AtomBuilder=function(host,o={}){
     const old=p; if(g!==grp){ grp=g; recs.clear(); A.$$("button",$("gseg")).forEach(x=>x.setAttribute("aria-pressed",String(x.textContent===String(g)))); trail=[]; }
     gi=L.indexOf(Z); p=e=Z; draw(g===A.EL[old].group&&old!==Z? groupMsg(old,Z) : (trail.push(Z),last=Z,`Group ${g}: every element has ${A.valence(Z)} valence electron${A.valence(Z)>1?"s":""}.`)); }
   let lastAct="";
-  function addP(){ if(p>=20){ draw("This lab stops at calcium (20 protons).","warn"); return; } if(e<p){ draw("Add an electron first to make the atom neutral.","warn"); return; } lastAct="p+"; p++; draw(`The nucleus now has ${p} protons and the atom has ${e} electrons. ${A.EL[p].radius===A.EL[p-1].radius?"The greater nuclear charge pulls the electrons more strongly.":"The greater nuclear charge pulls the energy levels closer to the nucleus."} Add an electron to make the atom neutral.`); }
+  function addP(){ if(p>=20){ draw("This lab stops at calcium (20 protons).","warn"); return; } if(e<p){ draw("Add an electron first to make the atom neutral.","warn"); return; } lastAct="p+"; p++; draw(`The nucleus now has ${p} protons and the atom has ${e} electrons. ${A.EL[p].radius>=A.EL[p-1].radius?"The greater nuclear charge pulls the electrons more strongly.":"The greater nuclear charge pulls the energy levels closer to the nucleus."} Add an electron to make the atom neutral.`); }
   function rmP(){ lastAct=""; if(p<=1) return; if(e>=p){ draw("Remove an electron first. Then remove a proton.","warn"); return; } p--; draw(explain()); }
   function addE(){ lastAct=""; if(e>=p){ draw("The atom is already neutral. Add a proton first.","warn"); return; } e++; draw(explain(),e===p?"good":""); }
   function rmE(){ lastAct=""; if(e<=0) return; if(e<p){ draw("Remove a proton next to keep the number of protons equal to the number of electrons.","warn"); return; } e--; draw(`The atom has ${p} protons and only ${e} electrons. Remove a proton to make it neutral again.`); }
@@ -3224,6 +3225,8 @@ P.AtomBuilder=function(host,o={}){
   function rmS(){ lastAct=""; const L=GROUP_LISTS[grp]; if(gi<=0) return; gi--; p=e=L[gi]; draw(groupMsg(L[gi+1],p)); }
   function groupMsg(a,b){ const ea=A.EL[a], eb=A.EL[b], down=b>a, sh=A.shells(b), core=b-sh[sh.length-1];
     trail.includes(b)||trail.push(b); last=b;
+    /* gallium is no larger than aluminum: the ten transition metals of period 4 come between them */
+    if(ea.radius>eb.radius===down) return `${ea.sym} → ${eb.sym}: one ${down?"more":"fewer"} energy level, but the size barely changes. ${chg(ea,eb)} Gallium has 18 more protons than aluminum, including ten from the transition metals of period 4. The electrons added with them shield poorly, so gallium’s nucleus pulls its outer electrons in more tightly than expected.`;
     return down? `${ea.sym} → ${eb.sym}: one more energy level. (The nucleus also gained ${b-a} protons, and ${b-a} more electrons fill the inner levels.) The valence electrons are farther from the nucleus and shielded by ${core} inner electrons. ${chg(ea,eb)}` : `${ea.sym} → ${eb.sym}: one fewer energy level. The valence electrons are closer to the nucleus. ${chg(ea,eb)}`; }
   if(mode==="period"){ $("p+").onclick=addP; $("p-").onclick=rmP; $("e+").onclick=addE; $("e-").onclick=rmE; }
   else { $("s+").onclick=addS; $("s-").onclick=rmS;
@@ -3231,7 +3234,7 @@ P.AtomBuilder=function(host,o={}){
   /* recorded values: plotted against atomic number so the trend appears as the student builds atoms */
   const recs=new Set();
   function graph(){ if(!o.record) return; const prop=o.record, pr=A.PROP[prop], pts=[...recs].sort((a,b)=>a-b).filter(Z=>A.EL[Z][prop]!=null);
-    const hi=prop==="radius"?300:prop==="ie"?2500:4, step=prop==="radius"?50:prop==="ie"?500:1, last=mode==="period"?20:GROUP_LISTS[grp][GROUP_LISTS[grp].length-1], C=A.PLOT.C.line, i=pts.indexOf(p);
+    const hi=prop==="radius"?250:prop==="ie"?2500:4, step=prop==="radius"?50:prop==="ie"?500:1, last=mode==="period"?20:GROUP_LISTS[grp][GROUP_LISTS[grp].length-1], C=A.PLOT.C.line, i=pts.indexOf(p);
     $("graph").innerHTML=A.PLOT.html({W:420,H:290,aria:`${pr.label} of the atoms you recorded versus atomic number`,x:{min:0,max:last+1,step:mode==="period"?2:last>40?10:5,title:"Atomic number"},y:{min:0,max:hi,step,title:pr.label.replace("First i","I")+(pr.unit?` (${pr.unit})`:"")},
       lines:pts.length>1?[{pts:pts.map(Z=>[Z,A.EL[Z][prop]])}]:[],points:[{pts:pts.map(Z=>[Z,A.EL[Z][prop]]),c:(q,j)=>j===i?"#F28C28":C[0],names:pts.map(Z=>A.EL[Z].sym)}]})+(pts.length?"":`<div class="muted" style="font-size:13px;text-align:center">Build an atom, then click Collect data to plot its ${pr.label.toLowerCase()}.</div>`); }
   if(o.record){ $("rec").onclick=()=>{ const prop=o.record; if(e!==p){ draw("Make the atom neutral before recording.","warn"); return; } if(A.EL[p][prop]==null){ draw(`${A.EL[p].name} has no ${A.PROP[prop].label.toLowerCase()} value. Noble gases rarely form bonds.`,"warn"); return; } recs.add(p); graph(); };
@@ -3623,9 +3626,9 @@ P.FamilyGame=function(host){
 /* ---------- data sources: added at the end of each page's notes (before the Learning Check) ---------- */
 const SRC={
  TS:`<i>CRC Handbook of Chemistry and Physics</i>, 91st ed., W. M. Haynes (ed.), CRC Press, 2010. First ionization energy, density, melting and boiling points.`,
- RAD:`J. Moore, J. Zhou and E. Garand, <i>Interactive Chemistry</i>, <a href="https://chem.libretexts.org/Bookshelves/General_Chemistry/Interactive_Chemistry_(Moore_Zhou_and_Garand)/06%3A_Appendix/6.04%3A_Radius" target="_blank" rel="noopener">appendix 6.4</a>, LibreTexts, from A. F. Wells, <i>Structural Inorganic Chemistry</i>, 5th ed., Oxford University Press, 1984. Atomic radius: metallic radii for metals, covalent radii for nonmetals.`,
+ RAD:`Atomic radius (covalent radii): M. Mantina, R. Valero, C. J. Cramer and D. G. Truhlar, “Atomic Radii of the Elements,” in W. M. Haynes (ed.), <i>CRC Handbook of Chemistry and Physics</i>, 97th ed., CRC Press, 2016, p. 9-57.`,
  RT25:`New York State Education Department. <i>Reference Tables for Physical Science: Chemistry</i>, 2025 Edition (data from the <i>CRC Handbook of Chemistry and Physics</i>, 104th ed., 2023–2024). Average atomic masses.`,
- EN:`Electronegativity (Pauling scale): M. Winter, <i>WebElements</i>, University of Sheffield, <a href="https://www.webelements.com" target="_blank" rel="noopener">webelements.com</a> (based on L. Pauling, 1960, and A. L. Allred, 1961, <i>J. Inorg. Nucl. Chem.</i> 17, 215).`,
+ EN:`Electronegativity (Pauling scale): “Electronegativity,” in W. M. Haynes (ed.), <i>CRC Handbook of Chemistry and Physics</i>, 97th ed., CRC Press, 2016, p. 9-103.`,
  IONR:`Ionic radius: R. D. Shannon (1976). Revised effective ionic radii and systematic studies of interatomic distances in halides and chalcogenides. <i>Acta Crystallographica</i> A32, 751–767. doi:10.1107/S0567739476001551 (6-coordinate; N³⁻ 4-coordinate).`,
  NIST:`2nd, 3rd and 4th ionization energies: A. Kramida, Yu. Ralchenko, J. Reader and NIST ASD Team, <i>NIST Atomic Spectra Database</i>, Ionization Energies, National Institute of Standards and Technology, converted to kJ/mol. <a href="https://physics.nist.gov/PhysRefData/ASD/ionEnergy.html" target="_blank" rel="noopener">physics.nist.gov</a>`,
  MEND:`Mendeleev’s predictions for eka-silicon and eka-aluminum: E. R. Scerri (2007). <i>The Periodic Table: Its Story and Its Significance</i>. Oxford University Press.`,
@@ -17807,10 +17810,10 @@ U.u2=[
  q("cause","In Rutherford’s experiment, most alpha particles passed straight through gold foil, but a few bounced back.","","Which row correctly connects each observation to its cause?",[["the atom is mostly empty space","a small, dense, positive nucleus"],["electrons are spread throughout the atom","electrons repel the alpha particles"],["the nucleus is very large","the atom is mostly empty space"],["the foil was too thin","neutrons block the particles"]],"Most particles met nothing (empty space); the few that bounced back hit the tiny, dense, positive nucleus.",["Most pass straight through","A few bounce back"]),
  q("energy","Ultraviolet light (wavelength 280–400 nm) damages skin cells, while infrared light (wavelength about 10⁻⁵ m) only warms the skin.","","Which row explains the difference?",[["longer","less energy per photon"],["shorter","less energy per photon"],["longer","more energy per photon"],["shorter","the same energy per photon"]],"Infrared has a longer wavelength and lower frequency, so each photon carries less energy than UV.",["Infrared wavelength compared with UV","Infrared photon energy"])];
 U.u3=[
- q("patterns","",tbl(["Element","Atomic radius (pm)","First ionization energy (kJ/mol)","Band gap (eV)"],[["C (diamond)","77","1086","5.47"],["Si","117","787","1.12"],["Ge","131","762","0.66"],["Sn","149","709","0.00"]],"Group 14 elements"),"Which claim is supported by the data?",["As first ionization energy decreases down the group, electrons are freed more easily and the element conducts better.","As atomic radius increases, the band gap increases.","Carbon conducts best because it has the most protons.","Conductivity does not depend on how strongly electrons are held."],"Lower ionization energy and a smaller band gap go together: electrons farther from the nucleus are held less tightly and become mobile more easily."),
+ q("patterns","",tbl(["Element","Atomic radius (pm)","First ionization energy (kJ/mol)","Band gap (eV)"],[["C (diamond)","75","1086","5.47"],["Si","114","787","1.12"],["Ge","120","762","0.66"],["Sn","140","709","0.00"]],"Group 14 elements"),"Which claim is supported by the data?",["As first ionization energy decreases down the group, electrons are freed more easily and the element conducts better.","As atomic radius increases, the band gap increases.","Carbon conducts best because it has the most protons.","Conductivity does not depend on how strongly electrons are held."],"Lower ionization energy and a smaller band gap go together: electrons farther from the nucleus are held less tightly and become mobile more easily."),
  q("structure","Scientists replaced some oxygen atoms in a plastic with sulfur atoms to make the plastic break down faster.","","Which row compares sulfur with oxygen?",[["same","larger","lower"],["different","larger","lower"],["same","smaller","higher"],["different","smaller","higher"]],"Sulfur is below oxygen in Group 16: the same number of outermost electrons, one more shell (larger radius), and electrons farther from the nucleus (lower ionization energy), which leads to weaker bonds.",["Outermost electrons","Atomic radius","Ionization energy"]),
  q("cause","Potassium reacts more violently with water than sodium does.","","Which statement explains this difference?",["Potassium’s outermost electron is farther from the nucleus, so it is lost more easily.","Potassium has more outermost electrons than sodium.","Potassium has a smaller atomic radius than sodium.","Potassium’s nucleus has fewer protons than sodium’s."],"One more shell puts potassium’s valence electron farther out and more shielded, lowering its ionization energy."),
- q("scale","",tbl(["Particle","Radius (pm)"],[["Na atom","191"],["Na⁺ ion","102"],["Cl atom","99"],["Cl⁻ ion","181"]]),"Which statement explains the pattern in the data?",["Na loses its only outer-shell electron, so Na⁺ has one fewer shell; Cl gains an electron, increasing repulsion.","Na⁺ is smaller because it gains protons.","Cl⁻ is larger because it gains a proton.","Ions are always smaller than atoms."],"Losing the third shell shrinks Na⁺; adding an electron to the same shell spreads Cl⁻ out."),
+ q("scale","",tbl(["Particle","Radius (pm)"],[["Na atom","160"],["Na⁺ ion","102"],["Cl atom","100"],["Cl⁻ ion","181"]]),"Which statement explains the pattern in the data?",["Na loses its only outer-shell electron, so Na⁺ has one fewer shell; Cl gains an electron, increasing repulsion.","Na⁺ is smaller because it gains protons.","Cl⁻ is larger because it gains a proton.","Ions are always smaller than atoms."],"Losing the third shell shrinks Na⁺; adding an electron to the same shell spreads Cl⁻ out."),
  q("stability","Neon is used in signs because it does not react with the metal electrodes, even when heated.","","Which statement explains neon’s stability?",["Neon has a full outermost shell of 8 electrons, so it does not gain, lose or share electrons.","Neon has a very low ionization energy.","Neon atoms are too large to react.","Neon has no electrons."],"A full valence shell is a stable arrangement, and neon’s very high ionization energy shows how tightly those electrons are held."),
  q("patterns","Silicon is a semiconductor. Adding a small amount of another element creates extra mobile electrons (n-type) or “holes” with one fewer electron (p-type).","","Which row identifies elements that could produce each type?",[["Sb (5 outermost electrons)","B (3 outermost electrons)"],["B","Al"],["Al","P"],["Sb","P"]],"Silicon has 4 outermost electrons. An atom with 5 adds an extra electron; an atom with 3 leaves a hole.",["n-type","p-type"])];
 U.u4=[
@@ -18644,17 +18647,17 @@ const MAP=[
 {
 "p": "p-radius",
 "k": "Across a period: increasing nuclear charge",
-"h": "The arrow pointing right shows that radius decreases across a period, from lithium (157 pm) to fluorine (72 pm)."
+"h": "The arrow pointing right shows that radius decreases across a period, from lithium (130 pm) to fluorine (60 pm)."
 },
 {
 "p": "p-radius",
 "k": "Down a group: more energy levels, greater distance from the nucleus → radius",
-"h": "The arrow pointing down shows that radius increases down a group, from lithium (157 pm) to cesium (272 pm)."
+"h": "The arrow pointing down shows that radius increases down a group, from lithium (130 pm) to cesium (238 pm)."
 },
 {
 "p": "p-ionic",
 "k": "Sodium, as a metal, loses an electron",
-"h": "Sodium loses its entire outer shell, so the ion has 2 shells instead of 3 (191 pm → 102 pm)."
+"h": "Sodium loses its entire outer shell, so the ion has 2 shells instead of 3 (160 pm → 102 pm)."
 },
 {
 "p": "p-ionic",
@@ -19397,8 +19400,8 @@ add(26,"p-families","Hydrogen: A Family of Its Own",
 (()=>{ const k=.3, c=(x,r,f,l,sub_)=>`<circle cx="${x}" cy="100" r="${r*k}" fill="${f}" stroke="#000" stroke-width="1.3"/>`+T(x,100+5,l,{s:15,w:800})+T(x,170,sub_,{s:12,w:600,c:C.gray});
  add(29,"p-ionic","Atoms and Their Ions",
  "A sodium atom loses its whole outer shell when it becomes Na⁺, so the ion is much smaller. A chlorine atom gains an electron but no protons when it becomes Cl⁻, so the ion is larger. Circles are drawn to scale.",
- "Circles drawn to scale: a sodium atom (191 pm) shrinks to a smaller Na+ ion (102 pm). A chlorine atom (99 pm) grows into a larger Cl− ion (181 pm).",470,200,
- c(60,191,ELC.Na,"Na","191 pm")+arr(116,100,146,100)+c(180,102,ELC.Na,"Na⁺","102 pm")+c(290,99,ELC.Cl,"Cl","99 pm")+arr(326,100,356,100)+c(410,181,ELC.Cl,"Cl⁻","181 pm")
+ "Circles drawn to scale: a sodium atom (160 pm) shrinks to a smaller Na+ ion (102 pm). A chlorine atom (100 pm) grows into a larger Cl− ion (181 pm).",470,200,
+ c(60,160,ELC.Na,"Na","160 pm")+arr(116,100,146,100)+c(180,102,ELC.Na,"Na⁺","102 pm")+c(290,100,ELC.Cl,"Cl","100 pm")+arr(326,100,356,100)+c(410,181,ELC.Cl,"Cl⁻","181 pm")
  +T(120,30,"metal: ion is smaller",{s:13,w:800,c:C.red})+T(350,30,"nonmetal: ion is larger",{s:13,w:800,c:C.blue})+T(235,192,"",{})); })();
 
 /* 30 Lewis structure, ionic: NaCl */
@@ -20685,7 +20688,7 @@ const ICEB={
     return {r:R([[1,A0[0],"aq","r"],[1,"H<sub>2</sub>O","l","r"],[1,"H<sub>3</sub>O<sup>+</sup>","aq","p"],[1,A0[1],"aq","p"]]),I:[C,1,0,0],kind:"findKa",pH,acid:true}; },
   ()=>{ const C=A.pick([.100,.200,.050]), Kb=1.8e-5, x=(-Kb+Math.sqrt(Kb*Kb+4*Kb*C))/2, pOH=-Math.log10(x), pH=+(14-pOH).toFixed(2);
     return {r:R([[1,"NH<sub>3</sub>","aq","r"],[1,"H<sub>2</sub>O","l","r"],[1,"NH<sub>4</sub><sup>+</sup>","aq","p"],[1,"OH<sup>−</sup>","aq","p"]]),I:[C,1,0,0],kind:"findKa",pH,base:true}; }],
- acidHard:[()=>{ const A0=A.pick([["CH<sub>3</sub>COOH","CH<sub>3</sub>COO<sup>−</sup>",1.8e-5],["HCN","CN<sup>−</sup>",6.2e-10],["HClO","ClO<sup>−</sup>",3.0e-8],["H<sub>2</sub>CO<sub>3</sub>","HCO<sub>3</sub><sup>−</sup>",4.5e-7]]), C=A.pick([.100,.200,.050,.500,1.00]);
+ acidHard:[()=>{ const A0=A.pick([["CH<sub>3</sub>COOH","CH<sub>3</sub>COO<sup>−</sup>",1.8e-5],["HCN","CN<sup>−</sup>",6.2e-10],["HClO","ClO<sup>−</sup>",4.0e-8],["H<sub>2</sub>CO<sub>3</sub>","HCO<sub>3</sub><sup>−</sup>",4.5e-7]]), C=A.pick([.100,.200,.050,.500,1.00]);
     return {r:R([[1,A0[0],"aq","r"],[1,"H<sub>2</sub>O","l","r"],[1,"H<sub>3</sub>O<sup>+</sup>","aq","p"],[1,A0[1],"aq","p"]]),I:[C,1,0,0],K:A0[2],kind:"findPH",acid:true}; },
   ()=>{ const C=A.pick([.100,.200,.500]); return {r:R([[1,"NH<sub>3</sub>","aq","r"],[1,"H<sub>2</sub>O","l","r"],[1,"NH<sub>4</sub><sup>+</sup>","aq","p"],[1,"OH<sup>−</sup>","aq","p"]]),I:[C,1,0,0],K:1.8e-5,kind:"findPH",base:true}; }]};
 Q2.ICEB=ICEB;
@@ -21644,7 +21647,7 @@ const sgn=n=>n>0?"+"+n:n<0?"−"+Math.abs(n):"0";
 const f2=v=>(v<0?"−":"")+Math.abs(v).toFixed(2);
 /* metal: [ion html, ion plain, charge, E° (V), metal color, solution color] */
 const M={Mg:["Mg<sup>2+</sup>","Mg²⁺",2,-2.37,"#b9c0c6","#cdeefe"],Al:["Al<sup>3+</sup>","Al³⁺",3,-1.66,"#c9ced2","#cdeefe"],Zn:["Zn<sup>2+</sup>","Zn²⁺",2,-0.76,"#9fa9b0","#cdeefe"],
- Fe:["Fe<sup>2+</sup>","Fe²⁺",2,-0.44,"#6f7a80","#c5f0a4"],Ni:["Ni<sup>2+</sup>","Ni²⁺",2,-0.25,"#a9a28e","#69db7c"],Sn:["Sn<sup>2+</sup>","Sn²⁺",2,-0.14,"#b5b5ad","#cdeefe"],
+ Fe:["Fe<sup>2+</sup>","Fe²⁺",2,-0.44,"#6f7a80","#c5f0a4"],Ni:["Ni<sup>2+</sup>","Ni²⁺",2,-0.26,"#a9a28e","#69db7c"],Sn:["Sn<sup>2+</sup>","Sn²⁺",2,-0.14,"#b5b5ad","#cdeefe"],
  Pb:["Pb<sup>2+</sup>","Pb²⁺",2,-0.13,"#6b7077","#cdeefe"],Cu:["Cu<sup>2+</sup>","Cu²⁺",2,0.34,"#ec7a43","#339af0"],Ag:["Ag<sup>+</sup>","Ag⁺",1,0.80,"#e6eaed","#cdeefe"],Au:["Au<sup>3+</sup>","Au³⁺",3,1.50,"#d4af37","#ffe066"]};
 EC.M=M;
 const gcd=(a,b)=>b?gcd(b,a%b):a;
@@ -21769,7 +21772,7 @@ EC.ElectroLab=function(host){ let mode="plate", coat="Ag", neg=null, st=0, raf=0
   draw(); };
 
 /* ================= Enriched: standard cell potential game ================= */
-const POT=[["Li","Li<sup>+</sup>",1,-3.04],["K","K<sup>+</sup>",1,-2.93],["Ca","Ca<sup>2+</sup>",2,-2.87],["Na","Na<sup>+</sup>",1,-2.71],["Mg","Mg<sup>2+</sup>",2,-2.37],["Al","Al<sup>3+</sup>",3,-1.66],["Zn","Zn<sup>2+</sup>",2,-0.76],["Cr","Cr<sup>3+</sup>",3,-0.74],["Fe","Fe<sup>2+</sup>",2,-0.44],["Ni","Ni<sup>2+</sup>",2,-0.25],["Sn","Sn<sup>2+</sup>",2,-0.14],["Pb","Pb<sup>2+</sup>",2,-0.13],["H<sub>2</sub>","2H<sup>+</sup>",2,0.00],["Cu","Cu<sup>2+</sup>",2,0.34],["Ag","Ag<sup>+</sup>",1,0.80],["Au","Au<sup>3+</sup>",3,1.50]];
+const POT=[["Li","Li<sup>+</sup>",1,-3.04],["K","K<sup>+</sup>",1,-2.93],["Ca","Ca<sup>2+</sup>",2,-2.87],["Na","Na<sup>+</sup>",1,-2.71],["Mg","Mg<sup>2+</sup>",2,-2.37],["Al","Al<sup>3+</sup>",3,-1.66],["Zn","Zn<sup>2+</sup>",2,-0.76],["Cr","Cr<sup>3+</sup>",3,-0.74],["Fe","Fe<sup>2+</sup>",2,-0.44],["Ni","Ni<sup>2+</sup>",2,-0.26],["Sn","Sn<sup>2+</sup>",2,-0.14],["Pb","Pb<sup>2+</sup>",2,-0.13],["H<sub>2</sub>","2H<sup>+</sup>",2,0.00],["Cu","Cu<sup>2+</sup>",2,0.34],["Ag","Ag<sup>+</sup>",1,0.80],["Au","Au<sup>3+</sup>",3,1.50]];
 EC.POT=POT;
 EC.potTable=function(hi=[]){ return `<table class="cmp ec-pot"><tr><th>Half-reaction</th><th>E° (V)</th></tr>${POT.slice().reverse().map(([m,ion,n,E])=>`<tr class="${hi.includes(m)?"hi":""}"><td>${ion} + ${n>1?n:""}e<sup>−</sup> → ${m}</td><td>${f2(E)}</td></tr>`).join("")}</table>`; };
 EC.PotGame=function(host){ let P=null, st=0;
@@ -29696,7 +29699,7 @@ const kj=v=>v.toLocaleString("en-US");
 const sgn=v=>(v>0?"+":v<0?"−":"")+kj(Math.abs(v));
 
 /* ---------- reactions (bond energies from his Lesson 3 models; N≡N 945, N=O 630, C–H 414, C=O 799 standard averages) ---------- */
-BM.BE={"H–H":436,"O=O":498,"O–H":464,"Cl–Cl":243,"H–Cl":432,"N≡N":945,"N=O":630,"C–H":414,"C=O":799,"H–F":565,"F–F":159};
+BM.BE={"H–H":436,"O=O":498,"O–H":464,"Cl–Cl":243,"H–Cl":432,"N≡N":945,"N=O":630,"C–H":414,"C=O":799,"H–F":570,"F–F":159};
 BM.RX={
  water:{name:"2H₂ + O₂ → 2H₂O",react:[["H","H",1],["H","H",1],["O","O",2]],rlab:"2H₂ + O₂",plab:"2H₂O",prod:["H2O","H2O"],
    brk:[["H–H",2],["O=O",1]],frm:[["O–H",4]],cap:{H:1,O:2},need:{"H-O":["O–H",1,4]},
@@ -42941,7 +42944,7 @@ const W=A.CHOICE_HINTS={
 },
 "p-practice": {
 "which statement describes the trend in atomic radius shown in figure 1": [
-"Compare the first radius, 191 pm for Na, with the last one, 99 pm for Cl.",
+"Compare the first radius, 160 pm for Na, with the last one, 100 pm for Cl.",
 "",
 "The radius is different for every element in Figure 1. Compare Na with Cl.",
 "Read the radius values from left to right. Do they ever go up?"
