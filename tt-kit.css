@@ -64,3 +64,4 @@ body{font-family:Inter,system-ui,Arial,sans-serif;color:#1B2328;background:#F3F7
 @media(min-width:901px){.tt-mid:has(.tt-ptab){overflow-y:auto}.tt-mid:has(.tt-ptab) .tt-stage{min-height:250px}.tt-pbar{margin:-27px 0 6px 132px;min-height:27px}.tt-ptab{position:relative}.tt-ptab>summary{width:max-content}.tt-pi{flex-wrap:nowrap;overflow-x:auto;padding:3px 0}.tt-pi>*{flex:none}}
 @media(max-height:760px) and (min-width:901px){.tt-pe.w{padding-left:0}.tt-pi .tt-pe{font-size:12px;padding:4px 5px}.tt-pmsg{font-size:12.5px}}
 .tt-pe i{font-style:normal}.tt-pe.c{border-color:#1B2328}.tt-pe.c :is(i,small){color:#fff;-webkit-text-stroke:3px #1B2328;paint-order:stroke fill}.tt-pe.c small{-webkit-text-stroke-width:2px;font-weight:600}
+@media(max-width:1100px){.tt-pt .tt-pe{font-size:12px;letter-spacing:-.03em}.tt-pt .tt-pe.more{font-size:9.5px}}
