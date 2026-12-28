@@ -2794,13 +2794,20 @@ L.TempGame=function(host){
   let mode="mix"; g.seg("Convert",[["mix","Mixed"],["CK","°C → K"],["KC","K → °C"]],"mix",v=>{ mode=v; next(); });
   g.button("New temperature",()=>next(),"ghost");
   g.stage.innerHTML=`<div class="qp"><small>Convert</small><div class="qp-t num" id="tc-q"></div><div style="font-size:15px;color:#5f6b72;margin-top:4px">K = °C + 273.15</div></div><div id="tc-c"></div>`;
-  function next(){ g.fresh(); g.msg(""); const m= mode==="mix"? A.pick(["CK","KC"]) : mode; const dp=A.pick([0,0,1]);
-    if(m==="CK"){ const c=+(A.rand(-2500,2500)/10).toFixed(dp); const k=c+273.15; A.$("#tc-q").innerHTML=`${A.CTX.temp(c,c.toFixed(dp)+" °C","kelvin")}${c.toFixed(dp)} °C = ? K`;
-      U.Calc(A.$("#tc-c"),{lhs:{sym:"K",name:"temperature",unit:"K"},form:"line",terms:[{sym:"°C",name:"Celsius temperature",unit:"°C",val:c,atol:.001},"+",{sym:"273.15",name:"constant",unit:"",val:273.15,atol:.001}],ans:k,ansText:`${k.toFixed(2)} → ${L.roundDp(k,dp).toFixed(dp)}`,check:v=>chk(v,k,dp),onCorrect:()=>win(`${c.toFixed(dp)} °C + 273.15 = ${k.toFixed(2)} → ${L.roundDp(k,dp).toFixed(dp)} K`),onWrong:()=>g.lose()}); }
-    else { const k=+(A.rand(150,6000)/10).toFixed(dp); const c=k-273.15; A.$("#tc-q").innerHTML=`${A.CTX.temp(c,k.toFixed(dp)+" K","degrees Celsius")}${k.toFixed(dp)} K = ? °C`;
-      U.Calc(A.$("#tc-c"),{lhs:{sym:"K",name:"Kelvin temperature",unit:"K",val:k,atol:.001},form:"line",terms:[{sym:"°C",name:"Celsius temperature",unit:"°C",unk:true},"+",{sym:"273.15",name:"constant",unit:"",val:273.15,atol:.001}],ans:c,ansText:`${c.toFixed(2)} → ${L.roundDp(c,dp).toFixed(dp)}`,check:v=>chk(v,c,dp),onCorrect:()=>win(`${k.toFixed(dp)} K = °C + 273.15, so °C = ${c.toFixed(2)} → ${L.roundDp(c,dp).toFixed(dp)} °C`),onWrong:()=>g.lose()}); } }
+  const neg=t=>String(t).replace("-","−");
+  /* after each wrong try: name a mistake in the 273.15 box, and after three tries give the setup and Show me */
+  let calc=null, miss=0; const wrong=(vals,ans,setup)=>{ g.lose(); miss++; const m=calc&&calc.root.querySelector(".cx-msg"), ins=calc?[...calc.root.querySelectorAll(".cx-in")]:[]; if(!m) return;
+    const c=L.num(ins[1].value), first=L.num(ins[0].value); if(c===273) m.innerHTML="Use <b>273.15</b> for the constant, not 273."; else if(c===vals[0]&&first===273.15) m.innerHTML="The two numbers are in each other’s boxes. Read the label under each box."; else if(c<0&&Math.abs(c+273.15)<.01) m.innerHTML="The constant is <b>+273.15</b>. It does not have a negative sign.";
+    if(miss>=3){ m.insertAdjacentHTML("beforeend",` <b>Setup:</b> ${setup} <button type="button" class="btn ghost sm" data-show>Show me</button>`); show=()=>{ helped=true; [...vals,ans].forEach((v,i)=>ins[i].value=String(v)); calc.check(); }; } };
+  let show=null; host.addEventListener("click",e=>{ if(show&&e.target.closest("[data-show]")) show(); }); /* on the host because the message is rewritten after it is shown */
+  let helped=false;
+  function next(){ g.fresh(); g.msg(""); miss=0; helped=false; const m= mode==="mix"? A.pick(["CK","KC"]) : mode; const dp=A.pick([0,0,1]);
+    if(m==="CK"){ let c; do c=+(A.rand(-2500,2500)/10).toFixed(dp); while(!dp&&c%10===0); /* 90 °C would leave the zero unclear */ const k=c+273.15; A.$("#tc-q").innerHTML=`${A.CTX.temp(c,neg(c.toFixed(dp))+" °C","kelvin")}${neg(c.toFixed(dp))} °C = ? K`;
+      calc=U.Calc(A.$("#tc-c"),{lhs:{sym:"K",name:"temperature",unit:"K"},form:"line",terms:[{sym:"°C",name:"Celsius temperature",unit:"°C",val:c,atol:.001},"+",{sym:"273.15",name:"constant",unit:"",val:273.15,atol:.001}],ans:k,ansText:`${k.toFixed(2)} → ${L.roundDp(k,dp).toFixed(dp)}`,check:v=>chk(v,k,dp),onCorrect:()=>win(`${neg(c.toFixed(dp))} °C + 273.15 = ${k.toFixed(2)} → ${L.roundDp(k,dp).toFixed(dp)} K`),onWrong:()=>wrong([c,273.15],L.roundDp(k,dp).toFixed(dp),`K = ${neg(c.toFixed(dp))} + 273.15`)}); }
+    else { let k; do k=+(A.rand(150,6000)/10).toFixed(dp); while(!dp&&k%10===0); const c=k-273.15; A.$("#tc-q").innerHTML=`${A.CTX.temp(c,k.toFixed(dp)+" K","degrees Celsius")}${k.toFixed(dp)} K = ? °C`;
+      calc=U.Calc(A.$("#tc-c"),{lhs:{sym:"K",name:"Kelvin temperature",unit:"K",val:k,atol:.001},form:"line",terms:[{sym:"°C",name:"Celsius temperature",unit:"°C",unk:true},"+",{sym:"273.15",name:"constant",unit:"",val:273.15,atol:.001}],ans:c,ansText:neg(`${c.toFixed(2)} → `)+neg(L.roundDp(c,dp).toFixed(dp)),check:v=>chk(v,c,dp),onCorrect:()=>win(`${k.toFixed(dp)} K = °C + 273.15, so °C = ${neg(c.toFixed(2))} → ${neg(L.roundDp(c,dp).toFixed(dp))} °C`),onWrong:()=>wrong([k,273.15],L.roundDp(c,dp).toFixed(dp),`°C = ${k.toFixed(dp)} − 273.15`)}); } }
   function chk(v,exact,dp){ const x=L.num(v); if(isNaN(x)) return A.numMsg(v); if(Math.abs(x+exact)<0.6&&Math.abs(exact)>1) return "Check the sign. Kelvin is always 273.15 more than Celsius."; return A.lenient(v,exact,{dp,abs:Math.max(.16,1.01*Math.pow(10,-dp))}); }
-  const win=t=>{ g.win(); g.msg("✔ "+t,"good"); g.later(next,2800); };
+  const win=t=>{ if(!helped) g.win(); g.msg("✔ "+t+(helped?". Try the next one on your own to count it.":""),"good"); g.later(next,2800); };
   next();
 };
 }
