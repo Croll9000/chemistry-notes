@@ -7,7 +7,7 @@
 <title>Titration</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=61fcf6cf63">
+<link rel="stylesheet" href="site.css?v=14d0ab9cbc">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -44,6 +44,11 @@
       <div id="ex1" style="margin-top:12px"></div>
 
     </div>
+  </section>
+
+  <section class="lab" id="lt">
+    <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Label the Titration Setup</h3></div>
+    <div id="lt-host" style="padding:16px 18px"></div>
   </section>
 
   <section class="lab" id="tl">
@@ -96,6 +101,11 @@
     <div id="tc-host"></div>
   </section>
 
+  <section class="lab" id="lt-curve">
+    <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Label the Titration Curve</h3></div>
+    <div id="lt-curve-host" style="padding:16px 18px"></div>
+  </section>
+
   <section class="note enr">
     <div class="tile"><h2>Titrating a Weak Acid</h2></div>
     <div class="body">
@@ -126,7 +136,11 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=61fcf6cf63"></script>
+<script src="site.js?v=8f545d3014"></script>
+<script src="curve.js?v=e3893aff83"></script>
+<script src="label-builder.js?v=eca04df67d"></script>
+<script src="label-drawings.js?v=013e65d392"></script>
+<script src="label-questions.js?v=cb950f5255"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -138,6 +152,8 @@ A.VocabCheck(A.$("#vc-host"),[{"s": "A procedure that finds an unknown concentra
 A.QSet(A.$("#qs"),[{"type": "mc", "stem": "After a lab, a beaker holds 40.0 mL of leftover 0.10 M HCl(aq). What volume of 0.20 M NaOH(aq) is needed to neutralize the acid?", "choices": ["10. mL", "20. mL", "40. mL", "80. mL"], "ans": 2, "explain": "(0.10 M)(40.0 mL) = (0.20 M)V_b, so V_b = 20. mL."}, {"type": "mc", "stem": "A factory uses HNO<sub>3</sub>(aq) to clean metal parts. A 25.0 mL sample of the acid is completely neutralized by 50.0 mL of 0.100 M KOH(aq). What is the molarity of the HNO<sub>3</sub>?", "choices": ["0.0500 M", "0.100 M", "0.200 M", "0.400 M"], "ans": 3, "explain": "M_a(25.0 mL) = (0.100 M)(50.0 mL), so M_a = 0.200 M."}, {"type": "mc", "stem": "In a titration, 0.10 M NaOH was used to neutralize an unknown HCl solution. At the endpoint, the acid buret read 30.0 mL and the base buret read 39.0 mL, both starting at 0.00 mL. What is the molarity of the HCl?", "choices": ["1.2 M", "0.13 M", "0.30 M", "0.090 M"], "ans": 2, "explain": "(M_a)(30.0 mL) = (0.10 M)(39.0 mL), so M_a = 0.13 M."}, {"type": "mc", "stem": "Which statement is true at the endpoint of a titration of HCl with NaOH?", "choices": ["The moles of H<sup>+</sup> equal the moles of OH<sup>−</sup>.", "The volume of acid equals the volume of base.", "The molarity of the acid equals the molarity of the base.", "No salt has formed."], "ans": 1, "explain": "Neutralization: moles H⁺ = moles OH⁻."}, {"type": "mc", "stem": "During the titration of HCl with NaOH, the pH changes most quickly", "choices": ["at the very start of the titration", "half-way to the equivalence point", "near the equivalence point", "long after the equivalence point"], "ans": 3, "explain": "Very little H⁺ is left near the equivalence point, so each drop changes [H₃O⁺] by a large factor."}, {"type": "mc", "stem": "At the equivalence point of a strong acid–strong base titration, the pH is", "choices": ["1", "7", "10", "14"], "ans": 2, "explain": "Moles of H⁺ equal moles of OH⁻, leaving a neutral salt solution."}, {"type": "mc", "stem": "Phenolphthalein is used as the indicator when NaOH(aq) is added to HCl(aq) in a flask. What color change shows the endpoint?", "choices": ["pink to colorless", "colorless to pink", "yellow to blue", "blue to yellow"], "ans": 2, "explain": "Phenolphthalein turns pink once the solution becomes slightly basic."}, {"type": "cr", "stem": "A student titrates 20.0 mL of an unknown HCl solution with 0.150 M NaOH. The endpoint is reached after 24.0 mL of NaOH is added. Calculate the molarity of the HCl. Show your work.", "parts": ["Work and answer"], "model": ["M<sub>a</sub>(20.0 mL) = (0.150 M)(24.0 mL); M<sub>a</sub> = 0.180 M"], "noCredit": "A correct number with no work, or an answer with no unit."}]);
 
 })();</script>
+<script>AS.LABEL.quiz(document.getElementById("lt-host"),[AS.LABEL.Q.titration],{key:"label-builder-titration"});</script>
+<script>AS.LABEL.quiz(document.getElementById("lt-curve-host"),[AS.LABEL.Q.curve],{key:"label-builder-curve"});</script>
 <script>AS.U3.addSources("ab-titration");AS.completion(document.querySelector(".wrap"),"ab-titration");AS.chrome("ab-titration");</script>
 </body>
 </html>
