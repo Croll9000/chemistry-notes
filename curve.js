@@ -61,12 +61,14 @@ V.plot=o=>{ const M=model(o), {S,xs,ht}=M, tags=o.tags?[...o.tags]:null, plain=o
     sketch:!S, place:tags||names.length?names5(o,M,at5):null, x:{min:0,max:S?Math.ceil(end/step*2)/2*step:M.total,step:S?step:null,title:S?`${added} (J)`:o.x==="heat"?added:o.x==="time"?"Time":`${added} or time`}, y:S?{min:S.T0,max:S.T1,step:20,title:"Temperature (°C)"}:{min:0,max:TOP,title:T==="values"?"Temperature (°C)":"Temperature",names:yn.map(([v,n])=>[v,T==="values"?String(n).replace(/ ?°C$/,""):n])},
     lines,points:pts,bands:o.on!=null&&o.on>=0?[{x:[xs[o.on],xs[o.on+1]],c:"#40BAD2",o:.14}]:[],
     guides:o.drag?[{x:o.at,to:yAt(M,o.at).T,drag:o.drag,min:0,max:M.total,step:M.total/200,label:added}]:[], hits:o.pick?[0,1,2,3,4].map(i=>({x:[xs[i],xs[i+1]],label:tags?`Part ${tags[i]}`:names[i]||`Part ${i+1}`,on:o.on===i})):null,onHit:o.pick}; };
-/* On a phone the curve is taller, so the names have room. Names with a second line, long names, names on a curve with real numbers (some parts are
+/* The curve is as wide as the box it is in, up to WIDE px, so it never pushes text beside it. W or H in the options turns this off.
+   On a phone the curve is taller, so the names have room. Names with a second line, long names, names on a curve with real numbers (some parts are
    very short), and names on a very narrow screen don't fit there: numbers stand on the curve, and a list below it has the words */
-V.mount=(el,opt)=>{ let o={...opt}, g=null, size=null; const width=()=>{ const w=el.clientWidth; return w>=480?0:w>=330?1:2; }, G=document.createElement("div"), L=document.createElement("ol"); L.style.cssText="margin:6px auto 10px;padding:0 0 0 34px;width:fit-content;max-width:100%;font:600 16px/1.5 Inter,Arial,sans-serif;color:#1b2328"; el.append(G,L);
-  const plot=()=>{ const q={...o}; if(o.pick) q.pick=i=>{ o.on=i; paint(); opt.pick(i); }; if(o.drag) q.drag=x=>{ o.at=x; opt.drag(x); g.set(plot(),true); };
+const WIDE=900;
+V.mount=(el,opt)=>{ let o={...opt}, g=null, size=null; const width=()=>{ const w=el.clientWidth; return w>=480?0:w>=330?1:2; }, G=document.createElement("div"), L=document.createElement("ol"), full=()=>Math.round(Math.min(WIDE,Math.max(620,el.clientWidth))); let wide=0; L.style.cssText="margin:6px auto 10px;padding:0 0 0 34px;width:fit-content;max-width:100%;font:600 16px/1.5 Inter,Arial,sans-serif;color:#1b2328"; el.append(G,L);
+  const plot=()=>{ const q={...o}; if(!o.W&&!o.H){ q.W=wide; if(wide>620) q.H=Math.round((o.real||o.notes?400:360)+(wide-620)*.15); } if(o.pick) q.pick=i=>{ o.on=i; paint(); opt.pick(i); }; if(o.drag) q.drag=x=>{ o.at=x; opt.drag(x); g.set(plot(),true); };
     L.hidden=true; if(size&&!o.H) q.H=o.real?460:430; if(size&&!o.tags&&o.names!=="none"&&(o.notes||o.real||size===2||o.names&&o.names!=="change")){ const p=V.plot(q).lines.filter(l=>l.name); L.innerHTML=p.map(l=>`<li>${l.name}${l.note?": ":""}<span style="font-weight:400">${(l.note||"").replace(/<i>/g,'<i style="font-family:var(--f-math,Cambria,serif)">')}</span></li>`).join(""); L.hidden=false; Object.assign(q,{tags:"12345",plain:o.plain??false}); } return V.plot(q); };
-  const paint=()=>{ size=width(); if(g) g.set(plot(),true); else g=P.mount(G,plot()); }; paint();
-  if(window.ResizeObserver) new ResizeObserver(()=>{ if(el.clientWidth&&width()!==size) paint(); }).observe(el);
+  const paint=()=>{ size=width(); wide=full(); if(g) g.set(plot(),true); else g=P.mount(G,plot()); }; paint();
+  if(window.ResizeObserver) new ResizeObserver(()=>{ if(el.clientWidth&&(width()!==size||!o.W&&!o.H&&full()!==wide)) paint(); }).observe(el);
   return {set(ch){ o={...o,...ch}; paint(); return this; },at:x=>V.at(o,x??o.at),get total(){ return V.total(o); },get o(){ return o; }}; };
 })();
