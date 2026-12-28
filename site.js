@@ -3444,12 +3444,12 @@ P.ENTug=function(host){
 /* ---------- ordering game: put elements in order of a property ---------- */
 P.OrderGame=function(host,o={}){
   const props=o.props||["radius","ie","en"];
-  const g=A.Game(host,{how:"Drag the elements into order (or tap an element, then tap a box). Use the periodic table and the trends, not memorized numbers. Press Check to see the values."});
+  const g=A.Game(host,{how:"Drag the elements into order (or tap an element, then tap a box). Use the periodic table and the trends, not memorized numbers. The values appear when the order is right."});
   let prop=o.prop||props[0];
   if(props.length>1) g.seg("Property",props.map(k=>[k,A.PROP[k].label]),prop,v=>{ prop=v; next(); });
   g.button("Check",()=>check()); g.button("New set",()=>next(),"ghost");
   g.stage.innerHTML=`<div class="qp"><small>Put in order</small><div class="qp-t txt" id="og-q"></div></div><div class="og-slots" id="og-slots"></div><div class="dd-pool" id="og-pool" style="justify-content:center;margin-top:10px"></div><div id="og-vals" class="center" style="margin-top:8px;min-height:28px;font-size:15px;color:var(--ink)"></div>`;
-  let set=[], inc=true, dd=null, kind="";
+  let set=[], inc=true, dd=null, kind="", miss=0;
   const ok=Z=>{ const e=A.EL[Z]; return e[prop]!=null && MAIN_GROUPS.includes(e.group) && Z!==1 && e.period<=6; };
   /* p44 */ /* the measured values must follow the trend: skips exceptions such as Be/B, N/O and Ga/Al */
   const follows=s=>{ const up=(kind==="period")!==(prop==="radius"), v=[...s].sort((a,b)=>a-b).map(z=>A.EL[z][prop]); return v.every((x,k)=>!k||(up?x>v[k-1]:x<v[k-1])); };
@@ -3457,7 +3457,7 @@ P.OrderGame=function(host,o={}){
       else { kind="group"; const gr=A.pick(prop==="en"?[1,2,13,14,15,16,17]:[1,2,13,14,15,16,17]); const pool=[]; for(let Z=1;Z<=88;Z++){ const e=A.EL[Z]; if(e.group===gr&&ok(Z)) pool.push(Z); } if(pool.length>=4){ const s=A.shuffle(pool).slice(0,4); const vals=s.map(z=>A.EL[z][prop]); if(new Set(vals).size===4&&follows(s)) return s; } } }
     kind="period"; return [11,12,14,17]; }
   const word=()=> prop==="radius"? (inc?"smallest → largest":"largest → smallest") : (inc?"lowest → highest":"highest → lowest");
-  function next(){ g.fresh(); g.msg(""); A.$("#og-vals").innerHTML=""; inc=Math.random()<.5;
+  function next(){ g.fresh(); g.msg(""); miss=0; A.$("#og-vals").innerHTML=""; inc=Math.random()<.5;
     do{ set=pickSet(); } while(new Set(set.map(z=>A.EL[z][prop])).size<4);
     A.$("#og-q").innerHTML=`Arrange these elements in order of ${inc?"increasing":"decreasing"} ${A.PROP[prop].label.toLowerCase()}: ${word()}.`;
     A.$("#og-slots").innerHTML=set.map((_,k)=>`<div class="og-slot"><small>${k===0?word().split(" → ")[0]:k===3?word().split(" → ")[1]:"&nbsp;"}</small><div class="da-slot" data-s="s${k}"></div></div>`).join(`<span class="og-arrow">→</span>`);
@@ -3466,9 +3466,12 @@ P.OrderGame=function(host,o={}){
   function check(){ const pl=dd.placement(), at={}; Object.entries(pl).forEach(([cid,s])=>{ if(s) at[s]=+cid.slice(1); });
     if(Object.keys(at).length<4){ g.msg("Place all four elements first.","warn"); return; }
     const got=[0,1,2,3].map(k=>at["s"+k]), want=[...set].sort((a,b)=>(A.EL[a][prop]-A.EL[b][prop])*(inc?1:-1));
-    A.$("#og-vals").innerHTML=got.map(z=>`${A.EL[z].sym}: ${A.fmtProp(z,prop)}${A.PROP[prop].unit?" "+A.PROP[prop].unit:""}`).join(" &nbsp;·&nbsp; ");
-    if(got.every((z,k)=>z===want[k])){ g.win(); g.msg(`✔ Correct. ${trendWhy()}`,"good"); g.later(next,4200); }
-    else { g.lose(); g.msg(`Not quite. ${trendWhy()}`,"bad"); } }
+    const right=got.every((z,k)=>z===want[k]); if(!right) miss++;
+    /* the values would give the order away, so they wait for the right order or the third try */
+    if(right||miss>2) A.$("#og-vals").innerHTML=got.map(z=>`${A.EL[z].sym}: ${A.fmtProp(z,prop)}${A.PROP[prop].unit?" "+A.PROP[prop].unit:""}`).join(" &nbsp;·&nbsp; ");
+    if(right){ g.win(); g.msg(`✔ Correct. ${trendWhy()}`,"good"); g.later(next,4200); }
+    else { g.lose(); const back=got.every((z,k)=>z===want[3-k]), k=[0,1,2].find(i=>want.indexOf(got[i])>want.indexOf(got[i+1])), nm=z=>A.EL[z].name.toLowerCase();
+      g.msg(`Not quite. ${back?`The order is backward. The ${word().split(" → ")[0]} goes first.`:`Compare ${nm(got[k])} and ${nm(got[k+1])}. They are in the wrong order.`}${miss>1?" "+trendWhy():""}${miss>2?" Use the values above to put them in order.":""}`,"bad"); } }
   function trendWhy(){ const across=kind==="period";
     if(prop==="radius") return across? "Across a period the nuclear charge increases while the number of shells stays the same, so atomic radius decreases from left to right." : "Down a group each element has one more shell, so atomic radius increases from top to bottom.";
     if(prop==="ie") return across? "Across a period the nuclear charge increases, so electrons are held more tightly and ionization energy generally increases from left to right." : "Down a group the outer electrons are farther from the nucleus and more shielded, so ionization energy decreases from top to bottom.";
