@@ -4088,7 +4088,9 @@ B.multi=Z=>A.commonCharges(Z).filter(c=>c>0).length>1;
 /* metals whose names get a Roman numeral: the ones with more than one common charge, and nickel. Its common ion is Ni²⁺, and textbooks write nickel(II) */
 B.roman=Z=>B.multi(Z)||Z===28;
 B.nameOf=(Zm,qm,Zn)=>`${A.EL[Zm].name.toLowerCase()}${B.roman(Zm)?`(${B.ROMAN[qm]})`:""} ${B.ideName(Zn)}`;
-B.normName=s=>s.toLowerCase().replace(/\s+/g," ").replace(/\s*\(\s*/g,"(").replace(/\s*\)\s*/g,") ").trim();
+/* two ions have a second correct name or formula: bicarbonate, and acetate as C2H3O2 */
+B.sameF=(v,f)=>{ const k=s=>s.replace(/C2H3O2|CH3CO2/g,"CH3COO"); return k(v)===k(f); };
+B.normName=s=>s.toLowerCase().replace(/\bbicarbonate\b/g,"hydrogen carbonate").replace(/\bbisulfate\b/g,"hydrogen sulfate").replace(/\s+/g," ").replace(/\s*\(\s*/g,"(").replace(/\s*\)\s*/g,") ").trim();
 B.normF=s=>s.replace(/\s/g,"").replace(/[₀-₉]/g,c=>"0123456789"["₀₁₂₃₄₅₆₇₈₉".indexOf(c)]);
 /* Type I: metals with one charge; Type II: real compounds of metals with more than one charge (charges from the anion) */
 B.TYPE1=(()=>{ const M=[3,11,19,37,12,20,38,56,13,30,47], N=[9,17,35,53,8,16,7,15], L=[];
@@ -4179,7 +4181,7 @@ B.PolySnap=function(host){
      mode==="n2f"?
      {title:"Write the formula",body:(el)=>{ el.innerHTML=`<p class="muted" style="margin:0 0 6px">Positive ion first. If you need more than one of a polyatomic ion, put its formula in parentheses and write the subscript outside.</p><div class="id-eq"><input class="inp id-bx" data-k="f" style="width:150px" autocomplete="off" aria-label="Formula"><span class="id-fp"></span></div>`;
         const f=el.querySelector('[data-k="f"]'), fp=el.querySelector(".id-fp"); f.addEventListener("input",()=>{ fp.innerHTML=f.value?"→ "+sub(B.normF(f.value)):""; }); },
-      check:(el,_,t)=>{ const v=B.normF(el.querySelector('[data-k="f"]').value); if(v===C.f) return true;
+      check:(el,_,t)=>{ const v=B.normF(el.querySelector('[data-k="f"]').value); if(B.sameF(v,C.f)) return true;
         const flat=C.f.replace(/[()]/g,""); if(v.replace(/[()]/g,"")===flat||v===flat) return "Use parentheses around a polyatomic ion when there is more than one of it, and write the subscript outside the parentheses.";
         if(/\(/.test(v)&&!/\(/.test(C.f)) return "Parentheses are only needed when there is more than one of a polyatomic ion.";
         if(v.toLowerCase()===C.f.toLowerCase()) return "Check your capital letters.";
@@ -4219,7 +4221,7 @@ B.SpotPoly=function(host){
           if(n===q){ b.classList.add("right"); win(`✔ ${sub(cur[0])} contains the ${n} ion, ${B.polyF(n)}.`); }
           else { b.classList.add("wrong"); miss(B.POLY[n]? `${n[0].toUpperCase()+n.slice(1)} is ${B.polyF(n)}. Compare its formula to the part of ${sub(cur[0])} after the metal.`:`“${n}” is not a polyatomic ion on the list.`); } }); O.appendChild(b); });
       else { T.hidden=false; T.innerHTML=`<div class="id-eq"><input class="inp" data-r="in" style="width:240px" autocomplete="off" placeholder="name of the ion" aria-label="Name of the polyatomic ion"><button class="btn sm" type="button" data-r="go">Check</button></div>`;
-        const go=()=>{ if(O.dataset.done) return; const v=$("in").value.trim().toLowerCase().replace(/\s+ion$/,""); if(v===q) win(`✔ ${sub(cur[0])} contains the ${q} ion, ${B.polyF(q)}.`); else miss(B.POLY[v]?`${v} is ${B.polyF(v)}, which is not the ion in ${sub(cur[0])}.`:`Find the part of ${sub(cur[0])} that is not the metal, then look it up in the list. Check the spelling.`); };
+        const go=()=>{ if(O.dataset.done) return; const v=B.normName($("in").value).replace(/\s+ion$/,""); if(v===q) win(`✔ ${sub(cur[0])} contains the ${q} ion, ${B.polyF(q)}.`); else miss(B.POLY[v]?`${v} is ${B.polyF(v)}, which is not the ion in ${sub(cur[0])}.`:`Find the part of ${sub(cur[0])} that is not the metal, then look it up in the list. Check the spelling.`); };
         $("go").addEventListener("click",go); $("in").addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); } }
     else { $("ask").textContent="Write the formula and charge of this polyatomic ion"; $("q").innerHTML=`<span class="sp-name">${q}</span>`;
       if(!hard) A.shuffle([q,...sibs(q)]).forEach(n=>{ const b=A.h("button",{type:"button",class:"sp-fb"},ionHTML(n)); b.addEventListener("click",()=>{ if(O.dataset.done) return;
@@ -4229,7 +4231,7 @@ B.SpotPoly=function(host){
         T.querySelector(".ic-sym").innerHTML=`<span data-r="pv">?</span><sup class="ic-q">?</sup>`;
         $("in").addEventListener("input",()=>{ B.autoSub&&B.autoSub($("in")); $("pv").innerHTML=$("in").value?sub(B.normF($("in").value)):"?"; });
         const go=()=>{ if(O.dataset.done) return; const f=B.normF($("in").value), c=+T.querySelector('[data-k="pc"]').value, [wf,wq]=B.POLY[q];
-          if(f!==wf) return miss(`Check the formula of ${q} in the list. Capital letters and subscripts matter.`); if(c!==wq) return miss(`Right formula. Now check the charge of ${q}.`); win(`✔ ${q[0].toUpperCase()+q.slice(1)} is ${B.polyF(q)}.`); };
+          if(!B.sameF(f,wf)) return miss(`Check the formula of ${q} in the list. Capital letters and subscripts matter.`); if(c!==wq) return miss(`Right formula. Now check the charge of ${q}.`); win(`✔ ${q[0].toUpperCase()+q.slice(1)} is ${B.polyF(q)}.`); };
         $("go").addEventListener("click",go); } } }
   next();
 };
@@ -4674,7 +4676,7 @@ B.Sprint=function(host){
   function start(){ score=0; left=60; g.paint(); ["in","go","skip"].forEach(k=>$(k).disabled=false); sb.textContent="Restart"; next(); clearInterval(timer);
     timer=setInterval(()=>{ left--; $("time").textContent=left+" s"; if(left<=0) stop(true); },1000); }
   function stop(end){ clearInterval(timer); ["in","go","skip"].forEach(k=>$(k).disabled=true); if(end){ best=Math.max(best,score); g.paint(); g.msg(`Time! You got ${score}.`,"good"); $("q").textContent="Press Restart to play again"; } else { $("q").textContent="Press Start"; $("time").textContent="60 s"; $("in").value=""; $("fp").innerHTML=""; g.msg(""); sb.textContent="Start"; } $("hint").innerHTML=""; }
-  const check=()=>{ const v=$("in").value; const ok= mode==="f2n"? (B.normName(v)===B.normName(cur.n)||(cur.cov&&B.normName(v)===B.covName(cur.f,true))) : B.normF(v)===cur.f;
+  const check=()=>{ const v=$("in").value; const ok= mode==="f2n"? (B.normName(v)===B.normName(cur.n)||(cur.cov&&B.normName(v)===B.covName(cur.f,true))) : B.sameF(B.normF(v),cur.f);
     if(ok){ score++; g.paint(); g.msg(`✔ ${sub(cur.f)}: ${cur.n}`,"good"); next(); } else if(!v.trim()) g.msg("Type an answer first, or press Skip.",""); else g.msg(`Not quite. Try again or skip.`,"bad"); };
   $("go").addEventListener("click",check); $("in").addEventListener("keydown",e=>{ if(e.key==="Enter") check(); });
   $("in").addEventListener("input",()=>{ if(mode==="n2f") B.autoSub($("in")); if(mode==="n2f") $("fp").innerHTML=$("in").value?"→ "+sub(B.normF($("in").value)):""; });
@@ -5377,7 +5379,7 @@ B.FlowNamer=function(host,o={}){
         check:el=>el.querySelector(".xc")._cx.check(),
         good:`${c.C.nC} ${c.C.c.f} : ${c.C.nA} ${c.C.a.f}. Check: ${c.C.nC}(${B.chg(c.C.c.q)}) + ${c.C.nA}(${B.chg(c.C.a.q)}) = 0.`,after:()=>mark("i6","d3")});
       steps.push({title:"Write the formula",body:el=>{ mark("d3",c.C.a.poly&&c.C.nA>1||c.C.c.poly&&c.C.nC>1?"i4":"i5"); el.innerHTML=`<div class="id-eq"><input class="inp id-bx f-auto" data-k="f" style="width:160px" autocomplete="off" placeholder="ex: Ca(OH)2" aria-label="formula"><span class="id-fp"></span></div><p class="muted" style="margin:4px 0 0;font-size:13px;text-align:center">Numbers typed after a symbol or “)” become subscripts.</p>`; },
-        check:el=>{ const v=B.normF(el.querySelector('[data-k="f"]').value); if(v===f) return true; if(v.replace(/[()]/g,"")===f.replace(/[()]/g,"")) return "Use parentheses around a polyatomic ion when there is more than one of it."; return `Use ${c.C.nC} ${sub(c.C.c.f)} and ${c.C.nA} ${sub(c.C.a.f)}, the numbers from step 3.`; },good:`The formula is ${sub(f)}.`}); }
+        check:el=>{ const v=B.normF(el.querySelector('[data-k="f"]').value); if(B.sameF(v,f)) return true; if(v.replace(/[()]/g,"")===f.replace(/[()]/g,"")) return "Use parentheses around a polyatomic ion when there is more than one of it."; return `Use ${c.C.nC} ${sub(c.C.c.f)} and ${c.C.nA} ${sub(c.C.a.f)}, the numbers from step 3.`; },good:`The formula is ${sub(f)}.`}); }
     if(mode==="formula"&&!ion){
       steps.push({title:"Turn the prefixes into subscripts",body:el=>{ mark("c1","c2"); el.innerHTML=`<div class="id-eq"><span>${c.p.s1}:</span><input class="inp id-bx" data-k="n1" style="width:54px" inputmode="numeric"><span style="width:16px"></span><span>${c.p.s2}:</span><input class="inp id-bx" data-k="n2" style="width:54px" inputmode="numeric"></div>`; },
         check:(el,_,t)=>{ if(+el.querySelector('[data-k="n1"]').value!==c.p.n1) return c.p.n1===1?"No prefix on the first element means 1.":B.hint(t,`Look at the prefix on the first element. What number does “${B.PREFIX[c.p.n1]}-” mean?`,`${B.PREFIX[c.p.n1]}- means ${c.p.n1}.`); if(+el.querySelector('[data-k="n2"]').value!==c.p.n2) return B.hint(t,`Look at the prefix on the second element. What number does “${B.PREFIX[c.p.n2]}-” mean?`,`${B.PREFIX[c.p.n2]}- means ${c.p.n2}.`); return true; },good:"Prefixes → subscripts.",after:()=>mark("c3")});
