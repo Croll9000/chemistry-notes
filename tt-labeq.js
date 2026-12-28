@@ -3026,6 +3026,8 @@ make("doorknob",264,160,({o,p,l,b,e,grd})=>{ let g=`<g transform="translate(24 0
   g+=e(198,63,31,32,"#6f4c0c",0).replace("<ellipse","<ellipse opacity=\".35\"")+e(196,60,30,31,grd("r","#fff0c2","#dfa934","#83590c"),1.05)+l("M177 55Q181 40 193 37","#fff",3.6,.85);
   if(o.spark) g+=["#e8790c","#fff3bf"].map((c,i)=>`<path d="M130 51L139 45L139 54L149 47.500L151 57L163 54" fill="none" stroke="${c}" stroke-width="${i?2.2:5.4}" stroke-linejoin="round" stroke-linecap="round"/>`).join("");
   return g+"</g>"+(o.spark?HAT("pointSide",151,53,.4,0,"index",{flip:1,sleeve:true,sleeveTo:.5}):""); });
+/* the arm reaches in from the left, so the picture with the spark is wider */
+{ const K=EQ.doorknob; EQ.doorknob=Object.assign((o={})=>{ const r=K(o); if(o&&o.spark){ r.g=`<g transform="translate(82 0)">${r.g}</g>`; r.w+=82; Object.values(r.at||{}).forEach(q=>{ if(Array.isArray(q)) q[0]+=82; }); } return r; },K); }
 /* Coulomb's torsion balance. The rod hangs from a thin wire, and the charged ball on it is pushed away from the fixed ball. o.turn = 0 to 1 */
 make("torsionBalance",220,316,({o,p,l,b,e,grd})=>{ const k=o.turn==null?.5:Math.max(0,Math.min(1,o.turn)), a=(26+k*62)*Math.PI/180, R=68, cx=110, cy=232, X=(t,s=1)=>r1(cx+s*R*Math.cos(t)), Y=(t,s=1)=>r1(cy+s*R*.2*Math.sin(t)), GL=()=>grd("h","#c4dbe6","#eef7fb","#dcebf3");
   let g=[24,196].map(x=>b(x-7,296,14,7,2,grd("h","#a87413","#ffe08a","#a87413"),.8)+b(x-10,302,20,6,3,"#343a40",.8)).join("")+p("M8 281V290A102 15 0 0 0 212 290V281Z",grd("h","#8a5a2b","#d9a566","#8a5a2b"),1.100)+e(110,281,102,16,"#d0995f",.95)+p("M17 274V281A93 14 0 0 0 203 281V274Z",grd("h","#a87413","#ffe08a","#d9a441","#94660f"),.9);
