@@ -14,4 +14,8 @@ AS.PBOX.Q=[
 {ask:"Draw solid sodium chloride, {NaCl}, with 4 {Na+} ions and 4 {Cl-} ions.",tray:["Na+","Cl-","Na","Cl"],boxes:[{want:{"Na+":4,"Cl-":4},form:"solid"}],good:"Every ion is next to ions with the opposite charge."},
 {ask:"Calcium chloride, {CaCl2}, is spread on roads to melt ice. Draw 1 unit of {CaCl2} dissolved in water. Put at least 1 water molecule next to each ion, with the correct end facing it.",src:"Source: "+A("https://www.fhwa.dot.gov/publications/research/safety/95202/004.cfm","Federal Highway Administration, FHWA-RD-95-202"),tray:["Ca2+","Cl-","H2O","Ca","Cl","Na+"],boxes:[{want:{"Ca2+":1,"Cl-":2},least:{H2O:3},form:"aq",each:1}],good:"The ions are apart. Oxygen faces the calcium ion, and hydrogen faces the chloride ions.",count:"The formula shows how many of each ion are in 1 unit."},
 {ask:"Draw 2 water molecules next to each ion. Turn each molecule so that the correct end faces the ion.",tray:["H2O","Na+","Cl-"],boxes:[{orient:true,each:2,want:{"Na+":1,"Cl-":1},least:{H2O:4},start:{"Na+":1,"Cl-":1}}],good:"Oxygen faces the positive ion, and hydrogen faces the negative ion."}
-];})();
+];
+/* the questions on each lesson page */
+const [oxygen,copper,neon,,,water,,methane,,calciumChloride,waterEnds]=AS.PBOX.Q;
+AS.PBOX.SETS={"m-phases":[oxygen,copper,neon],"r-conservation":[water,methane],"sol-dissolve":[waterEnds,calciumChloride]};
+})();
