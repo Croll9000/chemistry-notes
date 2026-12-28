@@ -4673,9 +4673,9 @@ B.Sprint=function(host){
     $("hint").innerHTML=cur.poly? `Ions: ${cur.poly.c.html} (${cur.poly.c.name}), ${cur.poly.a.html} (${cur.poly.a.name})` : ""; $("in").focus(); }
   function start(){ score=0; left=60; g.paint(); ["in","go","skip"].forEach(k=>$(k).disabled=false); sb.textContent="Restart"; next(); clearInterval(timer);
     timer=setInterval(()=>{ left--; $("time").textContent=left+" s"; if(left<=0) stop(true); },1000); }
-  function stop(end){ clearInterval(timer); ["in","go","skip"].forEach(k=>$(k).disabled=true); if(end){ best=Math.max(best,score); g.paint(); g.msg(`Time! You got ${score}.`,"good"); $("q").textContent="Press Start over to play again"; } else { $("q").textContent="Press Start"; $("time").textContent="60 s"; } }
+  function stop(end){ clearInterval(timer); ["in","go","skip"].forEach(k=>$(k).disabled=true); if(end){ best=Math.max(best,score); g.paint(); g.msg(`Time! You got ${score}.`,"good"); $("q").textContent="Press Restart to play again"; } else { $("q").textContent="Press Start"; $("time").textContent="60 s"; $("in").value=""; $("fp").innerHTML=""; g.msg(""); sb.textContent="Start"; } $("hint").innerHTML=""; }
   const check=()=>{ const v=$("in").value; const ok= mode==="f2n"? (B.normName(v)===B.normName(cur.n)||(cur.cov&&B.normName(v)===B.covName(cur.f,true))) : B.normF(v)===cur.f;
-    if(ok){ score++; g.paint(); g.msg(`✔ ${sub(cur.f)}: ${cur.n}`,"good"); next(); } else g.msg(`Not quite. Try again or skip.`,"bad"); };
+    if(ok){ score++; g.paint(); g.msg(`✔ ${sub(cur.f)}: ${cur.n}`,"good"); next(); } else if(!v.trim()) g.msg("Type an answer first, or press Skip.",""); else g.msg(`Not quite. Try again or skip.`,"bad"); };
   $("go").addEventListener("click",check); $("in").addEventListener("keydown",e=>{ if(e.key==="Enter") check(); });
   $("in").addEventListener("input",()=>{ if(mode==="n2f") B.autoSub($("in")); if(mode==="n2f") $("fp").innerHTML=$("in").value?"→ "+sub(B.normF($("in").value)):""; });
   $("skip").addEventListener("click",()=>{ g.msg(`${sub(cur.f)} is ${cur.n}.`,""); next(); });
