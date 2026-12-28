@@ -4059,7 +4059,7 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 .eyebrow{flex-wrap:wrap;row-gap:6px}.eyebrow :is(.eb-num,.eb-lab){flex:none;white-space:nowrap}
 
 /* A calculation line in a step card on a phone: its words wrap, and a sum wraps at a plus sign. A number stays with its unit */
-@media(max-width:560px){.g8-conv>span:not(.mth),.cv-sum{white-space:normal;min-width:0}}
+@media(max-width:560px){.g8-conv>span:not(.mth),.g8-conv>.mth:has(.cv-sum),.cv-sum{white-space:normal;min-width:0}}
 
 /* A condensed formula stays in one piece and gets smaller on a phone (13 px at the least) to stay inside its card */
 .cfm{white-space:nowrap}
@@ -4095,7 +4095,8 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 .ptx-iso,.sm-st,.fl3-thermo,.vs-bh{flex-wrap:wrap}.ptx-iso{gap:4px 14px;max-width:100%}.fl3-thermo{gap:4px 10px}.fl3-thermo input{min-width:120px}
 .ptx-side .kv{column-gap:8px;font-size:15px}.ptx-side .spdf{font-size:14px;overflow-wrap:anywhere}.peb-tile{padding-left:1px;padding-right:1px;letter-spacing:-.3px}
 .kq-in{font-size:16px;gap:4px}.kq-box{gap:3px;max-width:100%}.kq-box .inp{min-width:0;flex:1 1 90px}.kq-x10{padding-left:4px;padding-right:4px}
-.ch-pal .ch-how{min-width:0}.ch-drop.ch-end{min-width:140px}.gb-drop{font-size:14px}
+.ch-pal .ch-how{min-width:0}.ch-drop.ch-end{min-width:140px}.gb-drop{font-size:13px!important}.rr-grid{grid-template-columns:minmax(0,1fr)!important}
+.tapd{font-size:30px;gap:2px;flex-wrap:wrap}.g-msg .cfm{font-size:clamp(13px,calc((100vw - 158px)/var(--n)),1em)}.g-msg .cfm-w{font-size:1em}.xc-out{font-size:26px}.su-ty input{max-width:100%;box-sizing:border-box}
 .sci-in{max-width:100%}.sci-in input.sci-one{min-width:0;max-width:100%;box-sizing:border-box}
-.rx-row>div{min-width:0!important;max-width:100%}.rx-row .btn{max-width:100%;white-space:normal}.rx-eq{font-size:14px}
+.rx-row>div{min-width:0!important;max-width:100%}.rx-row .btn{max-width:100%;white-space:normal}.rx-eq{font-size:14px!important}
 #ps-host th{padding-left:2px;padding-right:2px;letter-spacing:-.2px}.choice .mth{font-size:.94em}}
