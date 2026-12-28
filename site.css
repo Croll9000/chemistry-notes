@@ -4086,6 +4086,7 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 
 /* ---------- the smallest phones (up to 400 px wide): what was wider than its card wraps or gets a little smaller ---------- */
 @media(max-width:400px){
+.bm-pboxes figure{flex:1 1 0;min-width:0}.bm-pboxes canvas{max-width:100%;height:auto;box-sizing:border-box}
 .ldb-tray .orb-els{grid-template-columns:repeat(auto-fill,minmax(28px,1fr))}.np-card>*{max-width:100%}.np-card .np-t :is(th,td){padding:6px 4px;font-size:13px}.np-card .np-t{width:100%}
 .dlb-modes{flex-wrap:wrap}.score-chip{white-space:normal;max-width:100%}
 /* notes and diagrams */
