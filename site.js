@@ -2436,7 +2436,7 @@ L.Station = function(host, o={}){
     const ob=L.tall[S.kind], hp=S.len*MPX, p= drag? drag : S.placed? {x:MX+34,y:FLOOR} : S.pos;
     s+=`<g class="st-obj" style="cursor:grab">${ob.draw(p.x,p.y,hp)}<rect x="${p.x}" y="${p.y-hp}" width="76" height="${hp}" fill="transparent"/></g>`;
     if(S.placed) s+=`<line x1="${MX+20}" y1="${(FLOOR-hp).toFixed(2)}" x2="${MX+34+80}" y2="${(FLOOR-hp).toFixed(2)}" stroke="#E00000" stroke-width=".8" stroke-dasharray="4 3"/>`;
-    scn.innerHTML=s+(!S.placed&&!drag?T(420,90,`Drag the ${ob.name} next to the meter stick`,{fs:17,c:"#5f6b72"}):"");
+    scn.innerHTML=s+(!S.placed&&!drag?T(380,24,`Drag the ${ob.name} next to the meter stick`,{fs:17,c:"#5f6b72"}):"");
     task.innerHTML=`Measure the height of the ${ob.name}. The meter stick is marked every 1 cm. The red dashed line shows the top of the object.`; unitEl.textContent="cm"; }
   /* ---- graduated cylinder ---- */
   const CX=380;
