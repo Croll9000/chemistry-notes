@@ -4063,7 +4063,7 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 
 /* A condensed formula stays in one piece and gets smaller on a phone (13 px at the least) to stay inside its card */
 .cfm{white-space:nowrap}
-@media(max-width:560px){.cfm{font-size:clamp(13px,calc((100vw - 132px)/var(--n)),1em)}.cfm-w{white-space:normal}}
+@media(max-width:560px){.cfm{font-size:clamp(13px,calc((100vw - 132px)/var(--n)),1em)}.cfm-w{white-space:normal;font-size:min(1em,20px);text-wrap:balance}.og-cond{text-align:center}}
 
 /* Can You Trust It? on a phone: the three facts one under another, with room for the longest one */
 @media(max-width:560px){.sm-ics{grid-template-columns:minmax(0,1fr);gap:6px}.sm-ic{flex-direction:row;align-items:baseline;justify-content:space-between;gap:10px}}
