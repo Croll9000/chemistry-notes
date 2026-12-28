@@ -4100,3 +4100,6 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 .sci-in{max-width:100%}.sci-in input.sci-one{min-width:0;max-width:100%;box-sizing:border-box}
 .rx-row>div{min-width:0!important;max-width:100%}.rx-row .btn{max-width:100%;white-space:normal}.rx-eq{font-size:14px!important}
 #ps-host th{padding-left:2px;padding-right:2px;letter-spacing:-.2px}.choice .mth{font-size:.94em}}
+
+/* the notebook page is never wider than the phone */
+.snb-host.full>.snb{min-width:0;width:100%}
