@@ -31895,7 +31895,7 @@ S0.daltonDef=function(){
     givBad:(k,want,r,S)=> k==="nA"? `Find the moles of ${S.Pb.pick[S.Pb.i][1]} in the problem.` : k==="PT"? "Find the total pressure in the problem." : "The partial pressure is the unknown. It goes in as ?.",
     givDone:()=>"✔ Your list is right. Now find the total moles (Step 2).",
     steps:[
-      {id:"nT",type:"convert",title:"Find the total moles of gas",list:S=>[{k:"nT",eq:`n<sub>T</sub> = ${S.Pb.mol.map(m=>`${m.toFixed(2)} mol`).join(" + ")} =`,ans:[S.Pb.tot],to:"mol",rel:1e-6,abs:1e-6}],
+      {id:"nT",type:"convert",title:"Find the total moles of gas",list:S=>[{k:"nT",eq:`<span class="cv-sum">n<sub>T</sub> = ${S.Pb.mol.map(m=>`${m.toFixed(2)}&nbsp;mol`).join(" + ")} =</span>`,ans:[S.Pb.tot],to:"mol",rel:1e-6,abs:1e-6}],
         hint:()=>"Add the moles of every gas in the container to find n<sub>T</sub>.", good:()=>"✔ Now write the equation (Step 3).", setup:()=>"n<sub>T</sub> is the sum of the moles of all the gases."},
       {id:"eq",type:"choose",title:"Write down the equation",tip:"Which equation gives the partial pressure of one gas in a mixture?",
         options:S=>{ const a=S.Pb.A_; if(!S.Pb.eqo) S.Pb.eqo=A.shuffle(["ok","inv","mul"]); return S.Pb.eqo.map(v=>({v,html:'<span class="mth">'+{ok:`P<sub>${a}</sub> = ${fr(`n<sub>${a}</sub>`,"n<sub>T</sub>")}(P<sub>T</sub>)`,inv:`P<sub>${a}</sub> = ${fr("n<sub>T</sub>",`n<sub>${a}</sub>`)}(P<sub>T</sub>)`,mul:`P<sub>${a}</sub> = (n<sub>${a}</sub>)(n<sub>T</sub>)(P<sub>T</sub>)`}[v]+'</span>'})); },
