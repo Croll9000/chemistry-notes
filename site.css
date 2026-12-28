@@ -3969,3 +3969,13 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 :is(#law-art,#fig-dal3,#vpeq-art,#vpt-art,#vpimf-art,#vars-art,#stp-art):has(>svg)::before,#fig-dal3 :has(>svg)::before,#gc-host .gc3-fig::before{content:"Swipe to see the whole picture.";position:sticky;left:0;display:block;width:max-content;font-size:14px;color:var(--muted);padding:2px 4px}
 :is(#law-art,#fig-dal3,#vpeq-art,#vpt-art,#vpimf-art,#vars-art,#stp-art)>svg,#fig-dal3 svg{width:600px!important;max-width:none!important}
 #gc-host .gc3-fig svg{width:450px!important;max-width:none!important}}
+/* phones: a whole calculation with boxes fits on the screen, so every box can be reached with a drag */
+@media (max-width:560px){
+.cx{padding:12px 8px}
+.cx-row{gap:3px;font-size:16px;flex-wrap:wrap;row-gap:30px}
+.cx-row>i,.cx-frac i{font-size:18px}
+.cx .cx-in{width:62px;font-size:16px;padding:5px 2px}
+.cx .cx-u{font-size:14px;margin-left:2px}
+.cx .cx-slot small{width:84px;font-size:12px}
+.cx .tx-body{min-width:62px!important;font-size:14px;padding-left:3px;padding-right:3px}
+.cx .cx-drop{min-width:0;width:76px;font-size:12px;line-height:1.15;text-align:center;white-space:normal}}
