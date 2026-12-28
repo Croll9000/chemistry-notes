@@ -3554,12 +3554,14 @@ P.CardSort=function(host){
     box.innerHTML=`<h4 style="margin:4px 0 6px;color:var(--ink)">Predict the missing elements</h4><p class="muted" style="margin:0 0 8px">Use the elements above and below each gap. Its atomic mass should be close to the average of the two, and it should form the same type of compound as its column.</p>`+
       GAPS.map(Z=>{ const q=P2[Z], a=A.EL[q.above], b=A.EL[q.below]; return `<div class="cs-q" data-z="${Z}"><b>Gap between ${a.sym} (${a.massStr}) and ${b.sym} (${b.massStr})</b><div class="controls"><label>Predicted atomic mass <input class="inp" inputmode="decimal" style="width:96px" aria-label="predicted atomic mass"></label><label>Formula <select class="inp" aria-label="predicted formula"><option value="">choose…</option>${opts.map(o=>`<option>${o}</option>`).join("")}</select></label><button class="btn sm" type="button">Check prediction</button></div><div class="status" aria-live="polite"></div></div>`; }).join("");
     box.hidden=false;
-    A.$$(".cs-q",box).forEach(div=>{ const Z=+div.dataset.z, q=P2[Z], e=A.EL[Z], a=A.EL[q.above], b=A.EL[q.below], avg=(a.mass+b.mass)/2, want="X"+FORM[e.group][0]+FORM[e.group][1], out=A.$(".status",div);
+    A.$$(".cs-q",box).forEach(div=>{ const Z=+div.dataset.z, q=P2[Z], e=A.EL[Z], a=A.EL[q.above], b=A.EL[q.below], avg=(a.mass+b.mass)/2, want="X"+FORM[e.group][0]+FORM[e.group][1]; let miss=0; const out=A.$(".status",div);
       A.$("button",div).addEventListener("click",()=>{ const x=parseFloat(A.$("input",div).value), f=A.$("select",div).value;
         if(isNaN(x)||!f){ out.className="status warn"; out.textContent="Enter a predicted mass and choose a formula."; return; }
         const okM=Math.abs(x-e.mass)<=5, okF=f===want;
+        if(!(okM&&okF)&&++miss<3){ out.className="status bad"; /* the hint comes first; the answer appears after three tries */
+          out.innerHTML=[okM?"":`Your mass is too ${x<e.mass?"low":"high"}. It should be about halfway between ${a.sym} (${a.massStr}) and ${b.sym} (${b.massStr}).`,okF?"":`Check the formula. Look at the compounds of ${a.sym} and ${b.sym}, the cards above and below the gap.`].filter(Boolean).join(" "); return; }
         out.className="status "+(okM&&okF?"good":"bad");
-        out.innerHTML=`${okM?"✔ Your mass is close.":`The average of ${a.sym} and ${b.sym} is ${avg.toFixed(2)}.`} ${okF?"✔ Correct formula.":`Its column forms ${want}.`}<br>Mendeleev called this element <b>${q.name}</b> and predicted an atomic mass of about ${q.mm} and a density of about ${q.md} g/cm³. It turned out to be <b>${q.real}</b>: atomic mass ${e.massStr}, density ${q.d} g/cm³, and it forms ${fmla(Z)}.`;
+        out.innerHTML=`${okM?"✔ Your mass is close.":`The average of ${a.sym} and ${b.sym} is (${a.massStr} + ${b.massStr}) ÷ 2 = ${avg.toFixed(2)}.`} ${okF?"✔ Correct formula.":`Its column forms ${want}.`}<br>Mendeleev called this element <b>${q.name}</b> and predicted an atomic mass of about ${q.mm} and a density of about ${q.md} g/cm³. It turned out to be <b>${q.real}</b>: atomic mass ${e.massStr}, density ${q.d} g/cm³, and it forms ${fmla(Z)}.`;
         const slot=A.$(`.cs-slot[data-z="${Z}"]`,g.stage); slot.classList.remove("gap"); slot.classList.add("found"); slot.innerHTML=card(Z); }); }); }
   setup();
 };
