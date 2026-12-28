@@ -116,18 +116,16 @@ const CSS=`/* the message bar stays directly under the graph, even when the list
 .gb-tray .gb-know td{padding:6px 8px;width:auto;line-height:1.3}.gb-tray .gb-know td:first-child{text-align:left}.gb-tray .gb-know td:last-child{font-weight:600}.gb-tray .gb-know tr:first-child td{border-top:0}
 .gb-tag{position:absolute;display:block;height:28px;padding:0 6px!important;border:1.5px solid transparent;border-radius:7px;background:rgba(255,255,255,.93);color:var(--gi);font-weight:600!important;line-height:1!important;white-space:nowrap;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab!important}
 .gb .gb-tag{font-size:16px}.gb-tag:hover,.gb-tag:focus-visible{border-color:var(--gd);background:#eef9fb}.gb-tag.gb-bad{border-color:${BAD};background:#fde8e8;color:${BAD}}.gb.drag .gb-tag{pointer-events:none}.gb-tag.up{opacity:0}
-.gb-paper.move svg.gb-g{cursor:default}.gb-paper.byhand:focus-visible{box-shadow:none}
+.gb-paper.byhand:focus-visible{box-shadow:none}
 @media(max-width:820px){.gb-cards{display:flex;flex-wrap:wrap}.gb-cards .gb-chip{width:auto;padding:4px 12px}.gb-tray .gb-know td{padding:3px 8px}}@media(max-width:370px){.gb-tray .gb-know{font-size:14px}.gb-tray .gb-know td{padding:3px 5px}}@media(max-width:460px){.gb .gb-tag{font-size:14px;height:24px;padding:0 4px!important}}`;
-const MOVE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l12 9-6 1 3.4 6.4-2.8 1.5L9.300 14.500 6 18z"/></svg>', SEGS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20l5-6h6l5-9"/></svg>';
 let uid=0;
 
 /* ---------- the builder ---------- */
 G.curve=function(host,q){ K.style(); if(!document.getElementById("gc-css")){ const st=document.createElement("style"); st.id="gc-css"; st.textContent=CSS; document.head.append(st); }
-  const id="gc"+(++uid), ti=q.curve==="titration", X=axis(q.x), Y=axis(q.y), cards=q.cards||[], ttl=o=>o.name+(o.unit?` (${o.unit})`:""), touchy=!!(globalThis.matchMedia&&matchMedia("(hover:none)").matches), I=Object.assign({},ICON,{draw:ti?ICON.curve:SEGS,move:MOVE});
-  const start=()=>({p:[],lab:[]}); let s=start(), past=[], next=[], tool=q.model?"":"draw", R=null, tries=q.tries||0, first=null, still="", hold=null, over=null, hover=null, cur=null, pick=null, g=null, fly=null, fig=null, told=null, was="", Tags=[];
+  const id="gc"+(++uid), ti=q.curve==="titration", X=axis(q.x), Y=axis(q.y), cards=q.cards||[], ttl=o=>o.name+(o.unit?` (${o.unit})`:""), touchy=!!(globalThis.matchMedia&&matchMedia("(hover:none)").matches), I=ICON;
+  const start=()=>({p:[],lab:[]}); let s=start(), past=[], next=[], R=null, tries=q.tries||0, first=null, still="", hold=null, over=null, hover=null, cur=null, pick=null, g=null, fly=null, fig=null, told=null, was="", Tags=[];
   host.innerHTML=`<div class="${q.bare?"":"lab-b "}gb gb-curve">${q.story||q.check!==false?`<div class="gb-top">${q.story?`<p>${q.story}${q.source?`<small>${q.source}</small>`:""}</p>`:""}${q.check===false?"":`<button type="button" data-tok class="gb-check" data-r="chk">Check</button>`}</div>`:""}
    <div class="gb-main"><div class="gb-tray">${q.know?`<table class="gb-know"><tbody>${q.know.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</tbody></table>`:""}
-     ${ti?"":`<div class="gb-tools" role="group" aria-label="Tools">${[["draw","Draw"],["move","Move"]].map(t=>`<button type="button" data-tok data-t="${t[0]}">${I[t[0]]}<span>${t[1]}</span></button>`).join("")}</div>`}
      ${cards.length?`<div class="gb-cards${ti?" one":""}" role="group" aria-label="Names">${cards.map((c,i)=>`<button type="button" data-tok class="gb-chip" data-c="${i}">${c}</button>`).join("")}</div>`:""}</div>
     <div class="gb-board"><div class="gb-paper" data-r="paper" tabindex="0" role="group" aria-label="Graph paper. Use the arrow keys to move, Enter to place a ${ti?"point of the curve":"corner"}, and Delete to remove one. Shift and F10 opens a quick menu."><svg class="gb-g" data-r="svg"></svg><div data-r="tags"></div><div class="gb-ring" data-r="ring" data-ov="ok" role="menu" aria-label="Quick menu" hidden></div></div>
      <div class="gb-bar" data-r="bar"><p data-r="msg" role="status" aria-live="polite"></p><div class="gb-acts">${[["undo","Undo"],["redo","Redo"],["bin","Clear the graph"],["save","Save picture"]].map(t=>`<button type="button" data-tok class="gb-ib" data-r="${t[0]}" aria-label="${t[1]}" title="${t[1]}">${I[t[0]]}</button>`).join("")}</div></div></div>
@@ -172,9 +170,9 @@ G.curve=function(host,q){ K.style(); if(!document.getElementById("gc-css")){ con
     const hot=hold&&hold.moved&&/corner|part/.test(hold.k)?hold:hover; if(hot&&!(R&&R.ok&&ti)&&hot.i<Q.length){ if(hot.k==="corner"){ const z=px(Q[hot.i]); b+=`<circle cx="${f1(z[0])}" cy="${f1(z[1])}" r="13" fill="#40bad2" fill-opacity=".35"/>`; } else if(Q[hot.i+1]) b=`<path d="${dstr([Q[hot.i],Q[hot.i+1]].map(px))}" fill="none" stroke="#40bad2" stroke-opacity=".4" stroke-width="16" stroke-linecap="round"/>`+b; }
     /* the next part follows the mouse */
     const h0=cur||(over&&!hold&&!pick?over:null), last=Q[Q.length-1]; let top2="";
-    if(tool==="draw"&&h0&&!ti&&last&&!enough()&&h0[0]>last[0]+.3&&nearC(h0,18)<0&&nearS(h0,12)<0) top2+=`<path d="${dstr(parts([last,h0]).map(px))}" fill="none" stroke="${MINE}" stroke-opacity=".45" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 8"/>`;
+    if(h0&&!ti&&last&&!enough()&&h0[0]>last[0]+.3&&nearC(h0,18)<0&&nearS(h0,12)<0) top2+=`<path d="${dstr(parts([last,h0]).map(px))}" fill="none" stroke="${MINE}" stroke-opacity=".45" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 8"/>`;
     if(!q.model&&!(R&&R.ok)) Q.concat(hold&&hold.k==="ink"&&hold.Q&&!ti?hold.Q:[]).forEach(z=>{ const [x,y]=px(z); top2+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="${ti?5:6}" fill="${ti?"#fff":MINE}" stroke="${ti?MINE:INK}" stroke-width="${ti?2:1.5}"/>`; });
-    if(h0&&tool==="draw"&&nearC(h0,13)<0&&!(ti&&Q.length>1&&!cur)){ const [x,y]=px(h0); top2=`<path d="M${f1(x0)} ${f1(y)}H${f1(x)}V${f1(y0)}" fill="none" stroke="${ACT}" stroke-width="1.6" stroke-dasharray="5 4"/>`+top2+(Q.length>1&&ti&&!cur?"":`<circle cx="${f1(x)}" cy="${f1(y)}" r="6" fill="${MINE}" fill-opacity="${cur?0:.35}" stroke="${MINE}" stroke-width="${cur?2.5:1.2}"/>`); }
+    if(h0&&nearC(h0,13)<0&&!(ti&&Q.length>1&&!cur)){ const [x,y]=px(h0); top2=`<path d="M${f1(x0)} ${f1(y)}H${f1(x)}V${f1(y0)}" fill="none" stroke="${ACT}" stroke-width="1.6" stroke-dasharray="5 4"/>`+top2+(Q.length>1&&ti&&!cur?"":`<circle cx="${f1(x)}" cy="${f1(y)}" r="6" fill="${MINE}" fill-opacity="${cur?0:.35}" stroke="${MINE}" stroke-width="${cur?2.5:1.2}"/>`); }
     if(hold&&hold.at){ const [x,y]=px(hold.at); top2=`<path d="M${f1(x0)} ${f1(y)}H${f1(x)}V${f1(y0)}" fill="none" stroke="${ACT}" stroke-width="1.6" stroke-dasharray="5 4"/>`+top2; }
     /* names and marks */
     let lead="", words=""; Tags=place(L);
@@ -185,7 +183,7 @@ G.curve=function(host,q){ K.style(); if(!document.getElementById("gc-css")){ con
     fig=()=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${f1(H)}">${grid}${axes}${under}${lead}${b}${Tags.filter(t=>t.dot).map(t=>`<circle cx="${f1(t.dot[0])}" cy="${f1(t.dot[1])}" r="6" fill="${MINE}" stroke="${INK}" stroke-width="1.5"/>`).join("")}${lab}${words}</svg>`;
     if(!fly){ const E=[...tags.children]; Tags.forEach((t,k)=>{ let e=E[k]; if(!e){ e=document.createElement("button"); e.type="button"; e.dataset.tok=""; e.className="gb-tag"; tags.append(e); } e.dataset.k=t.k; e.textContent=cards[t.c]; e.style.left=f1(t.x)+"px"; e.style.top=f1(t.y)+"px"; e.classList.toggle("gb-bad",!!R&&R.wrong.includes(t.k)); e.setAttribute("aria-label",`${cards[t.c]}. ${ti?"On your curve":"On part "+(t.i+1)}. Press Delete to take it off.`); if(q.model) e.tabIndex=-1; }); E.slice(Tags.length).forEach(e=>e.remove()); }
     $$("[data-c]").forEach(e=>{ const c=+e.dataset.c, gone=!q.many&&s.lab.some(l=>l.c===c); e.classList.toggle("gone",gone); e.disabled=gone; e.setAttribute("aria-pressed",pick===c); });
-    $$("[data-t]").forEach(e=>e.setAttribute("aria-pressed",e.dataset.t===tool)); $("undo").disabled=!past.length; $("redo").disabled=!next.length; $("bin").disabled=!s.p.length; $("save").disabled=s.p.length<2; paper.classList.toggle("draw",tool==="draw"); paper.classList.toggle("move",tool==="move"); if(!still) $("msg").innerHTML=idle(); tall();
+    $("undo").disabled=!past.length; $("redo").disabled=!next.length; $("bin").disabled=!s.p.length; $("save").disabled=s.p.length<2; paper.classList.toggle("draw",!q.model); if(!still) $("msg").innerHTML=idle(); tall();
     if(q.onChange&&!hold){ const v=JSON.stringify(value()); if(v!==told){ const go=told!==null; told=v; if(go) q.onChange(JSON.parse(v)); } } }
   /* which phase each part has, once the curve is right */
   function phases(Q){ const cool=q.curve==="cool", o=[]; let F=cool?"g":"s"; const nx=cool?{g:"l",l:"s"}:{s:"l",l:"g"}, dn=(a,b)=>Math.abs(b[1]-a[1])<=FLAT; for(let i=1;i<Q.length;i++){ const l=o[o.length-1], fl=dn(Q[i-1],Q[i]); if(l&&l[2]===fl){ l[0][1]=Q[i]; continue; } if(l&&l[2]) F=nx[F]; o.push([[Q[i-1],Q[i]],fl?F+nx[F]:F,fl]); } if(cool||o[0][2]===false) return o; return o; }
@@ -198,7 +196,7 @@ G.curve=function(host,q){ K.style(); if(!document.getElementById("gc-css")){ con
     return out; }
 
   /* ---- drawing and moving ---- */
-  const reach=touch=>touch?28:ti?13:18, level=(a,b)=>Math.abs(a[1]-b[1])<.02, adds=()=>tool==="draw"&&!enough();
+  const reach=touch=>touch?28:ti?13:18, level=(a,b)=>Math.abs(a[1]-b[1])<.02;
   /* One corner goes to z. A flat part stays flat: both of its ends change height together, and only after a clear move up or down.
      A corner that reaches the next one pushes it along, so a part can always be made longer */
   const shift=(Q0,i,z)=>{ const Q=Q0.map(c=>c.slice()), n=Q.length, m=.5, L=i>0&&level(Q[i-1],Q[i])&&i<n-1, R=i<n-1&&level(Q[i],Q[i+1])&&i>0; let [x,y]=z;
@@ -209,14 +207,15 @@ G.curve=function(host,q){ K.style(); if(!document.getElementById("gc-css")){ con
   /* the first corner snaps to the axis, and a corner that is almost level with its neighbor snaps level */
   const edge=p=>{ p=lim(p); return [p[0]<.8?0:ti&&p[0]>X.n-.8?X.n:p[0],p[1]]; }, FAR="Each part starts where the last one ended. Click farther to the right.";
   const addC=p=>{ const Q=P(), l=Q[Q.length-1]; p=lim(p); if(!l) return setP([edge(p)]),""; if(ti){ if(Q.some(k=>Math.abs(k[0]-p[0])<.3)) return "Choose a place farther to the left or right."; Q.push(edge(p)); Q.sort((a,b)=>a[0]-b[0]); setP(Q); return ""; } if(p[0]<l[0]+.3) return FAR; if(Q.length>11) return "The curve has too many parts. Clear it and start again."; setP(Q.concat([parts([l,p]).slice(-1)[0]])); return ""; };
-  const inkOf=h=>{ if(ti){ const F=forward(h.L,.12); F[0]=edge(F[0]); let e=.1, Q=thin(F,e); while(Q.length>10&&e<1) Q=thin(F,e*=1.25); Q[Q.length-1]=edge(Q[Q.length-1]); return Q; } const Q=parts(h.from?[h.from].concat(h.L):[edge(h.L[0])].concat(h.L.slice(1))); return Q; };
+  const inkOf=h=>{ if(ti){ const F=forward(h.L,.12); F[0]=edge(F[0]); let e=.1, Q=thin(F,e); while(Q.length>10&&e<1) Q=thin(F,e*=1.25); Q[Q.length-1]=edge(Q[Q.length-1]); return Q; } if(h.from&&s.p.length>1){ const z=h.L[h.L.length-1]; return z[0]<h.from[0]+.3?[h.from]:parts([h.from,z]); }
+    const Q=parts(h.from?[h.from].concat(h.L):[edge(h.L[0])].concat(h.L.slice(1))); return Q; };
   svg.addEventListener("pointerdown",e=>{ if(e.button||hold||!g||q.model) return; const p=at(e), touch=e.pointerType!=="mouse", r=reach(touch); if(!inside(p,r/g.c)) return; e.preventDefault(); paper.classList.add("byhand"); paper.focus({preventScroll:true}); over=null; cur=null; if(pick!==null) return drop(pick,p,null);
-    try{ svg.setPointerCapture(e.pointerId); }catch(_){} hold={touch,was:snap(),p0:p}; const Q=P(), i0=nearC(p,18), i=i0<0&&touch&&!ti&&nearS(p,12)>=0?-1:i0<0||ti?nearC(p,r):i0, n=Q.length, end=!ti&&n>0&&adds()&&i===n-1, k=i<0&&!ti?nearS(p,touch?18:12):-1; hover=null;
+    try{ svg.setPointerCapture(e.pointerId); }catch(_){} hold={touch,was:snap(),p0:p}; const Q=P(), i0=nearC(p,18), i=i0<0&&touch&&!ti&&nearS(p,12)>=0?-1:i0<0||ti?nearC(p,r):i0, n=Q.length, end=!ti&&n===1&&!i, k=i<0&&!ti?nearS(p,touch?18:12):-1; hover=null;
     if(i>=0&&!end) Object.assign(hold,{k:"corner",i,Q,d:[Q[i][0]-p[0],Q[i][1]-p[1]],at:Q[i]});
     else if(k>=0) Object.assign(hold,{k:"part",i:k,Q,at:null});
     else if(ti&&n>1&&toPath(p,line())<(touch?14:9)/g.c&&n<14){ const z=onto(p).z; if(Q.every(m=>Math.abs(m[0]-z[0])>.25)){ Q.push(z); Q.sort((a,b)=>a[0]-b[0]); setP(Q); Object.assign(hold,{k:"corner",i:Q.indexOf(z),d:[z[0]-p[0],z[1]-p[1]],at:z}); } else hold.k="none"; }
-    else if(tool==="move") hold.k="none"; else Object.assign(hold,{k:"ink",from:!ti&&n?Q[n-1]:null,L:[lim(p)],end}); changed(); draw(); });
-  svg.addEventListener("pointermove",e=>{ if(!g) return; const p=at(e); if(!hold){ if(e.pointerType==="mouse"&&ring.hidden&&!q.model){ const o=tool==="draw"&&inside(p,.2)?lim(p):null, i=pick===null&&inside(p,.6)?nearC(p,reach(false)):-1, k=i<0&&!ti&&pick===null&&inside(p,.4)?nearS(p,12):-1, v=i>=0?{k:"corner",i}:k>=0?{k:"part",i:k}:null, was=JSON.stringify(hover); hover=v; svg.style.cursor=!v?"":v.k==="corner"?(adds()&&!ti&&i===s.p.length-1?"crosshair":"grab"):level(P()[k],P()[k+1])?"ns-resize":"ew-resize"; if(o||over||JSON.stringify(v)!==was){ over=v?null:o; draw(); } } return; }
+    else Object.assign(hold,{k:"ink",from:!ti&&n?Q[n-1]:null,L:[lim(p)],end}); changed(); draw(); });
+  svg.addEventListener("pointermove",e=>{ if(!g) return; const p=at(e); if(!hold){ if(e.pointerType==="mouse"&&ring.hidden&&!q.model){ const o=inside(p,.2)?lim(p):null, i=pick===null&&inside(p,.6)?nearC(p,reach(false)):-1, k=i<0&&!ti&&pick===null&&inside(p,.4)?nearS(p,12):-1, v=i>=0?{k:"corner",i}:k>=0?{k:"part",i:k}:null, was=JSON.stringify(hover); hover=v; svg.style.cursor=!v?"":v.k==="corner"?(!ti&&s.p.length===1?"crosshair":"grab"):level(P()[k],P()[k+1])?"ns-resize":"ew-resize"; if(o||over||JSON.stringify(v)!==was){ over=v?null:o; draw(); } } return; }
     const h=hold, Q=P(); if(hyp(p[0]-h.p0[0],p[1]-h.p0[1])*g.c>4) h.moved=1; if(!h.moved) return;
     if(h.k==="corner"){ h.off=!inside(p,(h.touch?40:34)/g.c); const z=lim([p[0]+h.d[0],p[1]+h.d[1]]);
       if(ti){ if(h.i>0) z[0]=Math.max(z[0],Q[h.i-1][0]+.15); if(h.i<Q.length-1) z[0]=Math.min(z[0],Q[h.i+1][0]-.15); if(h.i===0&&z[0]<.8) z[0]=0; s.p[h.i]=un(z); h.at=z; }
@@ -228,7 +227,7 @@ G.curve=function(host,q){ K.style(); if(!document.getElementById("gc-css")){ con
     draw(); });
   svg.addEventListener("pointerleave",()=>{ if(over||hover){ over=hover=null; draw(); } });
   const up=()=>{ if(!hold) return; const h=hold; hold=null; let m="", c=""; if(h.k==="corner"&&h.off) cut(h.i);
-    else if(h.k==="part"){ if(!h.moved&&tool==="draw"){ const o=onto(h.p0), a=h.Q[h.i], b=h.Q[h.i+1]; if(o&&o.z[0]>a[0]+.5&&o.z[0]<b[0]-.5&&s.p.length<13){ s.p.splice(h.i+1,0,un(o.z)); s.lab=s.lab.map(l=>l.i>h.i?{c:l.c,i:l.i+1}:l); m="This part has a new corner. Drag it into place, or use Undo."; } } }
+    else if(h.k==="part"){ if(!h.moved){ const o=onto(h.p0), a=h.Q[h.i], b=h.Q[h.i+1]; if(o&&o.z[0]>a[0]+.5&&o.z[0]<b[0]-.5&&s.p.length<13){ s.p.splice(h.i+1,0,un(o.z)); s.lab=s.lab.map(l=>l.i>h.i?{c:l.c,i:l.i+1}:l); m="This part has a new corner. Drag it into place, or use Undo."; } } }
     else if(h.k==="ink"){ if(!h.moved){ if(!h.end){ m=addC(h.L[0]); c=m?"bad":""; } } else { const Q=inkOf(h), old=P(); if(ti){ if(Q[Q.length-1][0]-Q[0][0]<4){ m="Draw from left to right, across the whole graph."; c="bad"; } else setP(Q); } else if(h.from?h.L[h.L.length-1][0]<h.from[0]+.3||Q.length<2:Q.length<2){ m=h.from?FAR:"Draw from left to right."; c="bad"; } else setP(h.from?old.concat(Q.slice(1)):Q); } }
     if(snap()!==h.was){ stay(); keep(h.was); } say(m,c); draw(); };
   svg.addEventListener("pointerup",up); svg.addEventListener("pointercancel",()=>{ if(hold){ const w=hold.was; hold=null; load(w); } });
@@ -251,16 +250,15 @@ G.curve=function(host,q){ K.style(); if(!document.getElementById("gc-css")){ con
     if(m){ const d=e.shiftKey?1:.25; cur=lim(cur?[cur[0]+m[0]*d,cur[1]+m[1]*d]:[0,Y.n/2]); if(!pick&&pick!==0) say(""); } else if(cur&&pick!==null) return drop(pick,cur,null); else if(cur){ const i=nearC(cur,g.c*.8), w=snap(); if(del){ if(i>=0) cut(i); } else if(i<0){ const m2=addC(cur); if(m2){ say(m2,"bad"); return draw(); } } if(snap()!==w){ stay(); keep(w); changed(); say(""); } } draw(); });
   paper.addEventListener("blur",()=>{ if(cur&&pick===null){ cur=null; draw(); } });
   host.addEventListener("keydown",e=>{ if((e.ctrlKey||e.metaKey)&&/^[zy]$/i.test(e.key)){ e.preventDefault(); $(e.key.toLowerCase()==="y"||e.shiftKey?"redo":"undo").click(); } if(e.key==="Escape"){ if(!ring.hidden) shut(); if(pick!==null){ pick=null; say(""); } draw(); } });
-  $$("[data-t]").forEach(e=>e.addEventListener("click",()=>{ tool=e.dataset.t; cur=null; pick=null; say(tool==="move"?"Drag a corner, a flat part up or down, or a sloped part left or right.":""); draw(); }));
   const back=(a,b)=>{ if(!a.length) return; b.push(snap()); changed(); pick=null; still=""; $("bar").className="gb-bar "; load(a.pop()); say(""); };
   $("undo").addEventListener("click",()=>back(past,next)); $("redo").addEventListener("click",()=>back(next,past));
-  $("bin").addEventListener("click",()=>{ if(!s.p.length) return; save(); changed(); s=start(); pick=null; tool="draw"; draw(); say("The curve is gone. Use Undo to bring it back."); });
+  $("bin").addEventListener("click",()=>{ if(!s.p.length) return; save(); changed(); s=start(); pick=null; draw(); say("The curve is gone. Use Undo to bring it back."); });
 
   /* ---- quick menu ---- */
-  const ring=$("ring"), shut=()=>{ ring.hidden=true; ring.innerHTML=""; }, MENU=(ti?[]:[["draw","Draw"],["move","Move"]]).concat([["redo","Redo"],["undo","Undo"]],q.check===false?[]:[["chk","Check"]]); let spot=null;
+  const ring=$("ring"), shut=()=>{ ring.hidden=true; ring.innerHTML=""; }, MENU=[["redo","Redo"],["undo","Undo"]].concat(q.check===false?[]:[["chk","Check"]]); let spot=null;
   function openRing(p,keys){ over=null; pick=null; const i=nearC(p,14), n=i>=0?`Remove this ${ti?"point":"corner"}`:"Close"; spot=i; ring.innerHTML=MENU.map(([k,t],j)=>{ const a=(-90+360*j/MENU.length)*Math.PI/180; return `<button type="button" data-tok role="menuitem" data-q="${k}" style="left:${f1(Math.cos(a)*70)}px;top:${f1(Math.sin(a)*70)}px"${k==="undo"&&!past.length||k==="redo"&&!next.length?" disabled":""} aria-label="${t}" title="${t}">${I[k]}</button>`; }).join("")+`<button type="button" data-tok role="menuitem" class="mid" data-q="${i>=0?"bin":"x"}" style="left:0;top:0" aria-label="${n}" title="${n}">${I[i>=0?"bin":"x"]}</button>`;
     const z=px(p); ring.hidden=false; ring.style.left=clamp(z[0],Math.min(110,g.W/2),Math.max(g.W/2,g.W-110))+"px"; ring.style.top=clamp(z[1],110,Math.max(110,g.H-110))+"px"; draw(); if(keys) ring.querySelector("button:not(:disabled)").focus(); }
-  ring.addEventListener("click",e=>{ const b=e.target.closest("[data-q]"); if(!b) return; const k=b.dataset.q; shut(); paper.focus({preventScroll:true}); if(k==="bin"){ save(); changed(); cut(spot); say(""); draw(); } else if(k==="x") draw(); else if(k==="draw"||k==="move") host.querySelector(`[data-t="${k}"]`).click(); else $(k).click(); });
+  ring.addEventListener("click",e=>{ const b=e.target.closest("[data-q]"); if(!b) return; const k=b.dataset.q; shut(); paper.focus({preventScroll:true}); if(k==="bin"){ save(); changed(); cut(spot); say(""); draw(); } else if(k==="x") draw(); else $(k).click(); });
   paper.addEventListener("contextmenu",e=>{ if(q.model) return; e.preventDefault(); if(hold||e.pointerType==="touch"||e.pointerType==="pen"||!g||ring.contains(e.target)||e.button!==2&&!ring.hidden) return; openRing(lim(at(e))); });
   document.addEventListener("pointerdown",e=>{ if(!ring.hidden&&!ring.contains(e.target)) shut(); if(pick!==null&&!box.contains(e.target)){ pick=null; say(""); draw(); } },true);
   K.saver($("save"),()=>fig(),say,"curve.png");
