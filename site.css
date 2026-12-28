@@ -1378,7 +1378,7 @@ body.enr-page{--teal:#8a4fc4;--teal-deep:#7030a0;--teal-ink:#4b1d70;--row:#f4edf
 .calc-t tr.calc-res td{border-top:3px solid #1b2328}
 .calc-t tr.calc-tot td{border-top:3px solid #1b2328}
 .calc-t tr:has(+ tr.calc-tot) td:last-child{position:relative;padding-left:26px}
-.calc-t tr:has(+ tr.calc-tot) td:last-child::before{content:"+";position:absolute;left:6px;top:50%;transform:translateY(-50%);font-size:20px;font-weight:800;color:#1b2328;line-height:1;background:none}
+.calc-t tr:has(td)+tr:has(+ tr.calc-tot) td:last-child::before{content:"+";position:absolute;left:6px;top:50%;transform:translateY(-50%);font-size:20px;font-weight:800;color:#1b2328;line-height:1;background:none}
 .s6-dg{font-weight:700;color:var(--ink)}
 .s6-da{justify-content:flex-start;margin:4px 0}
 .hl-wrap{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:center}
@@ -3939,3 +3939,15 @@ main .lab.lab button.hc-hit:not(.x):not(.y):not(.z){position:absolute;padding:0;
 .ts-card{display:inline-block;max-width:100%;box-sizing:border-box;padding:8px 16px;border:2px solid var(--teal);border-radius:8px;background:#fff;color:var(--ink);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.ts-card:hover{background:var(--ch-hov)}.ts-card.go{position:relative;z-index:9;cursor:grabbing;box-shadow:0 6px 16px rgba(14,95,114,.25)}.lab:has(.qc-o[data-done]) .ts-card{cursor:default;background:#fff}.qc-o button.ts-over{background:var(--ch-hov)!important;border-color:var(--teal-ink)!important}
 main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!important;border-color:var(--good)!important;box-shadow:none!important}main .lab.lab .qc-o button.wrong:not(.x):not(.y){background:var(--bad-bg)!important;border-color:var(--bad)!important;box-shadow:none!important}
 .k60-press{cursor:pointer;border-radius:12px}.k60-press:hover{box-shadow:0 0 0 3px #40BAD2}.k60-press:focus{outline:none}.k60-press:focus-visible{outline:3px solid #1b2328}
+/* A phone ignores touch-action on an SVG group unless the group is a block. It looks the same either way, but without this a drag inside a drawing scrolls the page instead */
+:where(svg g:not([hidden]):not([display])){display:block}
+.ok-grab{touch-action:none}
+#rate-host .t7-sliders b{white-space:nowrap}#rate-host select{max-width:100%;min-width:0;width:100%}
+/* Unit 7 on a phone: wide drawings keep a size that can be read, and swipe sideways */
+@media(max-width:560px){:is(#race-host,#rate-host,#lat-host,#kc-host,#eq-host,#ha-host) .t7-cv-wrap:has(>canvas),:is(#cap-host,#bs-host,#bpe-host,#wl-host,#hc-x,#cc-x,#tri-host) :has(>svg:is([viewBox^="0 0 6"],[viewBox^="0 0 7"],[viewBox^="0 0 9"])){overflow-x:auto;max-width:100%;display:block;text-align:left}
+:is(#race-host,#rate-host,#lat-host,#kc-host,#eq-host,#ha-host) .t7-cv-wrap>canvas{width:480px!important;height:auto!important;max-width:none!important;max-height:none!important}
+:is(#race-host,#rate-host,#lat-host,#kc-host,#eq-host,#ha-host) .t7-cv-wrap:has(>canvas)::before,:is(#cap-host,#bs-host,#bpe-host,#wl-host,#hc-x,#cc-x,#tri-host) :has(>svg:is([viewBox^="0 0 6"],[viewBox^="0 0 7"],[viewBox^="0 0 9"]))::before{content:"Swipe to see the whole picture.";position:sticky;left:0;display:block;width:max-content;font-size:14px;color:var(--muted);padding:2px 4px}
+:is(#cap-host,#bs-host,#bpe-host,#wl-host,#hc-x,#cc-x,#tri-host) svg:is([viewBox^="0 0 6"],[viewBox^="0 0 7"],[viewBox^="0 0 9"]){width:600px!important;max-width:none!important}
+.cy-steps{gap:2px 8px}.cy-st+.cy-st::before{display:none}
+.te-set label:has(input){grid-template-columns:minmax(0,1fr) auto}.te-set label:has(input) input{grid-row:2;grid-column:1/-1}
+.t7-bt th,.t7-bt td{padding:7px 3px!important;font-size:14px}.t7-bt td:last-child{padding-left:20px!important;padding-right:6px!important}}
