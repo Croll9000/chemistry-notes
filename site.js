@@ -3927,10 +3927,10 @@ B.dragTiles=function(root,onDrop){ let armed=null;
   const zoneAt=(x,y)=>{ const el=document.elementFromPoint(x,y); return el&&el.closest("[data-zone]"); };
   A.$$(".u4tile",root).forEach(tl=>{ tl.addEventListener("pointerdown",ev=>{ if(tl.classList.contains("used")) return; ev.preventDefault(); const sx=ev.clientX, sy=ev.clientY; let ghost=null, moved=false;
       const mv=e=>{ if(!moved&&Math.hypot(e.clientX-sx,e.clientY-sy)>6){ moved=true; ghost=tl.cloneNode(true); ghost.classList.add("dd-ghost"); document.body.appendChild(ghost); } if(ghost){ ghost.style.left=e.clientX+"px"; ghost.style.top=e.clientY+"px"; } };
-      const up=e=>{ document.removeEventListener("pointermove",mv); document.removeEventListener("pointerup",up); ghost&&ghost.remove();
+      const up=e=>{ document.removeEventListener("pointermove",mv); document.removeEventListener("pointerup",up); document.removeEventListener("pointercancel",up); ghost&&ghost.remove(); if(e.type==="pointercancel") return;
         if(!moved){ A.$$(".u4tile.armed",root).forEach(x=>x.classList.remove("armed")); armed= armed===tl? null : tl; armed&&tl.classList.add("armed"); return; }
         const z=zoneAt(e.clientX,e.clientY); if(z&&!z.dataset.filled) onDrop(+tl.dataset.z,z,tl); };
-      document.addEventListener("pointermove",mv); document.addEventListener("pointerup",up); }); });
+      document.addEventListener("pointermove",mv); document.addEventListener("pointerup",up); document.addEventListener("pointercancel",up); }); });
   A.$$("[data-zone]",root).forEach(z=>z.addEventListener("click",()=>{ if(armed&&!z.dataset.filled){ const tl=armed; armed=null; tl.classList.remove("armed"); onDrop(+tl.dataset.z,z,tl); } })); };
 
 B.IonicDrawer=function(host,o={}){
@@ -4890,9 +4890,9 @@ B.PuzzleBoard=function(el,cat,an,o={}){ const U=o.U||56, H=52; let nC=0, nA=0;
   A.$$(".pz-src",el).forEach(src=>{ src.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); add(src.dataset.s); } });
     src.addEventListener("pointerdown",ev=>{ ev.preventDefault(); const sx=ev.clientX, sy=ev.clientY; let ghost=null, moved=false;
       const mv=e=>{ if(!moved&&Math.hypot(e.clientX-sx,e.clientY-sy)>6){ moved=true; ghost=src.cloneNode(true); ghost.classList.add("dd-ghost","pz-ghost"); document.body.appendChild(ghost); } if(ghost){ ghost.style.left=e.clientX+"px"; ghost.style.top=e.clientY+"px"; const over=document.elementFromPoint(e.clientX,e.clientY); board.classList.toggle("hot",!!(over&&over.closest(".pz-board")===board)); } };
-      const up=e=>{ document.removeEventListener("pointermove",mv); document.removeEventListener("pointerup",up); ghost&&ghost.remove(); board.classList.remove("hot");
+      const up=e=>{ document.removeEventListener("pointermove",mv); document.removeEventListener("pointerup",up); document.removeEventListener("pointercancel",up); ghost&&ghost.remove(); board.classList.remove("hot"); if(e.type==="pointercancel") return;
         if(!moved){ add(src.dataset.s); return; } const over=document.elementFromPoint(e.clientX,e.clientY); if(over&&over.closest(".pz-board")===board) add(src.dataset.s); };
-      document.addEventListener("pointermove",mv); document.addEventListener("pointerup",up); }); });
+      document.addEventListener("pointermove",mv); document.addEventListener("pointerup",up); document.addEventListener("pointercancel",up); }); });
   paint(); return {get:()=>[nC,nA]}; };
 
 /* ---------- periodic table of metals with more than one common charge (Type II), with their charges; click for ion names ---------- */
@@ -5001,10 +5001,10 @@ B.SCMOL=[
 B.dragDrop=function(root,srcSel,tgtOf,onDrop){ let armed=null;
   A.$$(srcSel,root).forEach(src=>{ src.addEventListener("pointerdown",ev=>{ if(src.classList.contains("used")) return; ev.preventDefault(); const sx=ev.clientX, sy=ev.clientY; let ghost=null, moved=false, hot=null;
       const mv=e=>{ if(!moved&&Math.hypot(e.clientX-sx,e.clientY-sy)>6){ moved=true; ghost=src.cloneNode(true); ghost.classList.add("pz-ghost"); document.body.appendChild(ghost); } if(ghost){ ghost.style.left=e.clientX+"px"; ghost.style.top=e.clientY+"px"; const t=tgtOf(e.clientX,e.clientY); if(t!==hot){ hot&&hot.classList&&hot.classList.remove("hot"); hot=t; hot&&hot.classList&&hot.classList.add("hot"); } } };
-      const up=e=>{ document.removeEventListener("pointermove",mv); document.removeEventListener("pointerup",up); ghost&&ghost.remove(); hot&&hot.classList&&hot.classList.remove("hot");
+      const up=e=>{ document.removeEventListener("pointermove",mv); document.removeEventListener("pointerup",up); document.removeEventListener("pointercancel",up); ghost&&ghost.remove(); hot&&hot.classList&&hot.classList.remove("hot"); if(e.type==="pointercancel") return;
         if(!moved){ A.$$(srcSel+".armed",root).forEach(x=>x.classList.remove("armed")); armed= armed===src?null:src; armed&&src.classList.add("armed"); return; }
         const t=tgtOf(e.clientX,e.clientY); if(t) onDrop(src,t); };
-      document.addEventListener("pointermove",mv); document.addEventListener("pointerup",up); });
+      document.addEventListener("pointermove",mv); document.addEventListener("pointerup",up); document.addEventListener("pointercancel",up); });
     src.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); A.$$(srcSel+".armed",root).forEach(x=>x.classList.remove("armed")); armed= armed===src?null:src; armed&&src.classList.add("armed"); } }); });
   return {armed:()=>armed, use:(t)=>{ if(armed){ const a=armed; armed=null; a.classList.remove("armed"); onDrop(a,t); return true; } return false; }}; };
 
