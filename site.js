@@ -4125,9 +4125,9 @@ B.IonSnap=function(host){
     let nM=1, nN=1;
     const steps=[
      {title:"Write the symbol and charge for each ion",body:(el)=>{ el.innerHTML=`<p class="muted" style="margin:0 0 6px">The positive (metal) ion is written first and the negative (nonmetal) ion second. Use the charges on the periodic table.</p><div class="id-eq">${B.chgCard(em.sym,"m")}<span style="width:24px"></span>${B.chgCard(en.sym,"n")}</div>`; },
-      check:(el)=>{ const m=+el.querySelector('[data-k="m"]').value, n=+el.querySelector('[data-k="n"]').value;
-        if(m!==qm) return `${em.name} is in group ${em.group}. Its ion has a charge of ${B.chg(qm)}${m<0?" (metals lose electrons, so their ions are positive)":""}.`;
-        if(n!==qn) return `${en.name} is in group ${en.group}. It gains ${-qn} electron${qn<-1?"s":""}, so its ion has a charge of ${B.chg(qn)}.`;
+      check:(el,_,t)=>{ const m=+el.querySelector('[data-k="m"]').value, n=+el.querySelector('[data-k="n"]').value;
+        if(m!==qm) return B.chargeHint(Zm,qm,m,t);
+        if(n!==qn) return B.chargeHint(Zn,qn,n,t);
         return true; }, good:`The ions are ${B.ionLab(Zm,qm)} and ${B.ionLab(Zn,qn)}.`},
      {title:"Snap the ion pieces together until the compound is neutral",body:(el)=>{ el._pz=B.PuzzleBoard(el,{lab:B.lab(Zm,qm),q:qm},{lab:B.lab(Zn,qn),q:qn}); },
       check:(el)=>{ [nM,nN]=el._pz.get(); if(!nM||!nN) return "Drag at least one of each ion onto the board."; const t=nM*qm, b=nN*(-qn); if(t!==b) return `Not balanced yet: ${nM} × (${B.chg(qm)}) = ${t}+ on top and ${nN} × (${B.chg(qn)}) = ${b}− on the bottom. ${t<b?"Add another "+em.sym+" piece.":"Add another "+en.sym+" piece."}`;
@@ -4179,7 +4179,7 @@ B.PolySnap=function(host){
      mode==="n2f"?
      {title:"Write the formula",body:(el)=>{ el.innerHTML=`<p class="muted" style="margin:0 0 6px">Positive ion first. If you need more than one of a polyatomic ion, put its formula in parentheses and write the subscript outside.</p><div class="id-eq"><input class="inp id-bx" data-k="f" style="width:150px" autocomplete="off" aria-label="Formula"><span class="id-fp"></span></div>`;
         const f=el.querySelector('[data-k="f"]'), fp=el.querySelector(".id-fp"); f.addEventListener("input",()=>{ fp.innerHTML=f.value?"→ "+sub(B.normF(f.value)):""; }); },
-      check:(el)=>{ const v=B.normF(el.querySelector('[data-k="f"]').value); if(v===C.f) return true;
+      check:(el,_,t)=>{ const v=B.normF(el.querySelector('[data-k="f"]').value); if(v===C.f) return true;
         const flat=C.f.replace(/[()]/g,""); if(v.replace(/[()]/g,"")===flat||v===flat) return "Use parentheses around a polyatomic ion when there is more than one of it, and write the subscript outside the parentheses.";
         if(/\(/.test(v)&&!/\(/.test(C.f)) return "Parentheses are only needed when there is more than one of a polyatomic ion.";
         if(v.toLowerCase()===C.f.toLowerCase()) return "Check your capital letters.";
@@ -4187,9 +4187,9 @@ B.PolySnap=function(host){
       good:`The formula is ${sub(C.f)}.`}
      :
      {title:"Name the compound",body:(el)=>{ el.innerHTML=`<p class="muted" style="margin:0 0 6px">Name the positive ion, then the negative ion. Polyatomic ions keep their own names (no “-ide” change).</p><div class="id-eq"><input class="inp id-bx" data-k="n" style="width:260px" autocomplete="off" aria-label="Name"></div>`; },
-      check:(el)=>{ const v=B.normName(el.querySelector('[data-k="n"]').value); if(v===B.normName(C.name)) return true;
+      check:(el,_,t)=>{ const v=B.normName(el.querySelector('[data-k="n"]').value); if(v===B.normName(C.name)) return true;
         if(c.Z&&B.multi(c.Z)&&!/\(/.test(v)) return `${A.EL[c.Z].name} has more than one possible charge, so include its charge as a Roman numeral.`;
-        return `Use the names on the ion cards: ${C.name}.`; },
+        return B.hint(t,"Use the names on the ion cards: the positive ion first, then the negative ion. Do not add prefixes or change the ending of a polyatomic ion.",`Use the names on the ion cards: ${C.name}.`); },
       good:`${sub(C.f)} is ${C.name}.`}];
     B.Stepper(holder.querySelector(".id-steps"),steps,{onFinish:()=>{ if(g.win()) done++; g.paint(); g.msg(`✔ ${sub(C.f)}: ${C.name}. Click <b>Next</b> for another one.`,"good"); },onMiss:()=>g.lose()}); }
   next();
@@ -4473,7 +4473,7 @@ B.BondClassifier=function(host){
      {title:"Find the difference",body:(el)=>{ el.innerHTML=`<div class="id-eq">${Math.max(e1.en,e2.en).toFixed(2)} − ${Math.min(e1.en,e2.en).toFixed(2)} = ${box("d")}</div><p class="muted" style="margin:6px 0 0;font-size:14px">Subtract the smaller value from the larger value.</p>`; },
       check:(el)=>{ const x=+el.querySelector('[data-k="d"]').value; return Math.abs(x-d)<=.005?true:"Subtract the smaller electronegativity from the larger one."; }, good:`Difference = ${d.toFixed(2)}.`},
      {title:"Click the part of the scale where the difference falls",body:(el)=>{ el.innerHTML=`<div class="center bc-spec"></div><div class="center bc-pic" style="margin-top:6px"></div>`; el._sp=B.ENSpectrum(el.querySelector(".bc-spec")); },
-      check:(el)=>{ const p=el._sp.pick(); if(!p) return "Click a range on the scale."; return p===kind?true:`A difference of ${d.toFixed(2)} falls in the ${kind==="nonpolar"?"0–0.4":kind==="polar"?"0.4–1.7":"above 1.7"} range.`; },
+      check:(el,_,t)=>{ const p=el._sp.pick(); if(!p) return "Click a range on the scale."; return p===kind?true:t<3?`That range does not include ${d.toFixed(2)}. Compare ${d.toFixed(2)} with 0.4 and with 1.7.`:`A difference of ${d.toFixed(2)} falls in the ${kind==="nonpolar"?"0–0.4":kind==="polar"?"0.4–1.7":"above 1.7"} range.`; },
       good:kind==="nonpolar"?"Nonpolar covalent: equal (or nearly equal) sharing of electrons.":kind==="polar"?"Polar covalent: unequal sharing of electrons.":"Ionic: electrons are transferred.",
       after:(el)=>{ el._sp.mark(d); el.querySelector(".bc-pic").innerHTML= kind==="ionic"? B.ionPairSVG(Z1,Z2) : kind==="nonpolar"? B.dipoleSVG(Z1,Z2,{w:300}) : ""; }},
      ...(kind==="polar"?[{title:"Which atom gets the partial negative charge (δ−)?",body:(el)=>{ el.innerHTML=`<div class="qc-o"><button type="button" data-c="${Z1}">${e1.sym}</button><button type="button" data-c="${Z2}">${e2.sym}</button></div><div class="center bp-art" style="margin-top:8px"></div>`; el._p=null;
@@ -4684,17 +4684,22 @@ B.Sprint=function(host){
 /* ---------- Stepper: a multi-step activity where each step must be checked before the next opens.
    Completed steps stay on screen (locked) so students can see the work above the next step. ----------
    steps: [{title, body:(el)=>void, check:(el)=>true|string, after?:(el)=>void}] */
+/* a hint names the mistake first. The answer comes with the third wrong try (n) */
+B.hint=(n,hint,answer)=>n>=3?answer:hint;
+/* how to find the charge of an ion */
+B.chargeHint=(Z,q,got,n)=>{ const e=A.EL[Z], N=e.name; if(q>0){ if(got<0) return "Metals lose electrons, so the metal ion is positive."; return B.hint(n,A.valence(Z)===q?`${N} is in group ${e.group}. How many valence electrons does its atom lose?`:`Find the charge of ${N.toLowerCase()} on the periodic table.`,`${N} is in group ${e.group}. Its ion has a charge of ${B.chg(q)}.`); }
+  if(got>0) return "Nonmetals gain electrons, so the nonmetal ion is negative."; return B.hint(n,`${N} is in group ${e.group}, so its atom has ${8+q} valence electrons. How many more does it need to have 8?`,`${N} is in group ${e.group}. It gains ${-q} electron${q<-1?"s":""}, so its ion has a charge of ${B.chg(q)}.`); };
 B.Stepper=function(host,steps,o={}){
   host.innerHTML=""; const box=A.h("div",{class:"skf"}); host.appendChild(box); let i=0;
   const els=steps.map((s,k)=>{ const el=A.h("div",{class:"skf-s"}); el.innerHTML=`<div class="skf-h"><span class="skf-n">${k+1}</span><b>${s.title}</b></div><div class="skf-b"></div><div class="skf-f"><button class="btn sm" type="button">Check step ${k+1}</button><span class="status skf-m" aria-live="polite"></span></div>`; el.hidden=true; box.appendChild(el); return el; });
   function open(k){ const el=els[k]; el.hidden=false; el.classList.add("on"); steps[k].body(el.querySelector(".skf-b"),el);
-    const btn=el.querySelector(".skf-f button"), m=el.querySelector(".skf-m");
+    const btn=el.querySelector(".skf-f button"), m=el.querySelector(".skf-m"); let tries=0, seen=null; /* different answers checked in this step */
     if(steps[k].noCheck){ el.querySelector(".skf-f").hidden=true; }
     btn.addEventListener("click",()=>{ const bd=el.querySelector(".skf-b"), ins=A.$$("input:not([type=hidden])",bd);
       /* an empty box is not a wrong answer: say what is missing, with no hint and no lost streak */
       const gap=ins.some(i=>!i.value.trim())?(ins.length>1?"Fill in every box first.":"Fill in the box first."):A.$$("input[type=hidden][data-k]",bd).some(i=>!i.value)?"Choose a charge for each ion first.":"";
       if(gap){ m.className="status skf-m"; m.innerHTML=gap; const e=ins.find(i=>!i.value.trim()); e&&e.focus(); return; }
-      const r=steps[k].check(bd,el); if(r===true){ ins.forEach(i=>{ i.classList.add("ok"); i.classList.remove("no"); }); m.className="status skf-m good"; m.innerHTML="✔ "+(steps[k].good||"Correct."); btn.disabled=true; el.classList.remove("on"); el.classList.add("done"); A.$$("input,select,button:not(.keep)",el.querySelector(".skf-b")).forEach(x=>x.disabled=true); el.querySelector(".skf-b").classList.add("locked"); steps[k].after&&steps[k].after(el.querySelector(".skf-b"),el); if(k+1<steps.length) open(k+1); else o.onFinish&&o.onFinish(); }
+      const now=ins.map(i=>i.value).join("|")+bd.innerHTML.replace(/ ?\b(no|ok)\b/g,""); if(now!==seen){ seen=now; tries++; } const r=steps[k].check(bd,el,tries); if(r===true){ ins.forEach(i=>{ i.classList.add("ok"); i.classList.remove("no"); }); m.className="status skf-m good"; m.innerHTML="✔ "+(steps[k].good||"Correct."); btn.disabled=true; el.classList.remove("on"); el.classList.add("done"); A.$$("input,select,button:not(.keep)",el.querySelector(".skf-b")).forEach(x=>x.disabled=true); el.querySelector(".skf-b").classList.add("locked"); steps[k].after&&steps[k].after(el.querySelector(".skf-b"),el); if(k+1<steps.length) open(k+1); else o.onFinish&&o.onFinish(); }
       else { const bk=(steps[k].bad&&steps[k].bad(el.querySelector(".skf-b")))||null; ins.forEach(i=>{ if(i.value.trim()&&(!bk||bk.includes(i.dataset.k))) i.classList.add("no"); }); m.className="status skf-m bad"; m.innerHTML=r||"This doesn’t match the problem. Look at this step again."; o.onMiss&&o.onMiss(k); } }); }
   open(0);
   return {els};
@@ -5355,17 +5360,17 @@ B.FlowNamer=function(host,o={}){
       steps.push({title:"Is the negative ion polyatomic?",body:el=>{ mark("d3"); yn(el); },check:el=>{ if(!el.dataset.pick) return "Choose yes or no."; const want=c.C.a.poly?"yes":"no"; if(el.dataset.pick!==want) return c.C.a.poly?`${c.C.a.f.replace(/\d/g,d=>"₀₁₂₃₄₅₆₇₈₉"[d])} is a polyatomic ion (${c.C.a.name}).`:`${c.C.a.f} is a single element.`; return true; },good:c.C.a.poly?"Yes: keep the polyatomic ion’s name.":"No: use the “-ide” ending.",after:()=>mark(c.C.a.poly?"i4":"i5")}); }
     if(mode==="name"&&!ion){
       steps.push({title:"Count the atoms of each element",body:el=>{ mark("c1","c2"); el.innerHTML=`<div class="id-eq"><span>${c.p.s1}:</span><input class="inp id-bx" data-k="n1" style="width:54px" inputmode="numeric" aria-label="number of ${c.p.s1}"><span style="width:16px"></span><span>${c.p.s2}:</span><input class="inp id-bx" data-k="n2" style="width:54px" inputmode="numeric" aria-label="number of ${c.p.s2}"></div>`; },
-        check:el=>{ if(+el.querySelector('[data-k="n1"]').value!==c.p.n1) return `The subscript after ${c.p.s1} is ${c.p.n1>1?c.p.n1:"missing, which means 1"}.`; if(+el.querySelector('[data-k="n2"]').value!==c.p.n2) return `Read the subscript after ${c.p.s2}.`; return true; },
+        check:(el,_,t)=>{ if(+el.querySelector('[data-k="n1"]').value!==c.p.n1) return B.hint(t,`Read the subscript after ${c.p.s1}. No subscript means 1.`,`The subscript after ${c.p.s1} is ${c.p.n1>1?c.p.n1:"missing, which means 1"}.`); if(+el.querySelector('[data-k="n2"]').value!==c.p.n2) return B.hint(t,`Read the subscript after ${c.p.s2}. No subscript means 1.`,`The subscript after ${c.p.s2} is ${c.p.n2>1?c.p.n2:"missing, which means 1"}.`); return true; },
         good:`${c.p.n1} ${c.p.s1} → ${c.p.n1===1?"no prefix":B.PREFIX[c.p.n1]+"-"}; ${c.p.n2} ${c.p.s2} → ${B.PREFIX[c.p.n2]}-.`,after:()=>mark("c3")}); }
     if(mode==="name") steps.push({title:"Write the name",body:el=>{ if(!ion) mark("c3","c4"); el.innerHTML=`<div class="id-eq"><input class="inp id-bx" data-k="n" style="width:280px" autocomplete="off" aria-label="name"></div>`; },
-      check:el=>{ const v=B.normName(el.querySelector('[data-k="n"]').value); if(v===B.normName(name)||(!ion&&v===B.covName(f,true))) return true;
+      check:(el,_,t)=>{ const v=B.normName(el.querySelector('[data-k="n"]').value); if(v===B.normName(name)||(!ion&&v===B.covName(f,true))) return true; if(t>=3) return `One correct name is ${name}.`;
         if(ion&&/(^|\s)(mono|di|tri|tetra|penta|hexa)/.test(v)) return "Ionic compounds never use prefixes.";
         if(!ion&&!/(di|tri|tetra|pent|hex|hept|oct|non|dec|mon)/.test(v)) return "Covalent names need prefixes for the number of atoms.";
         if(!ion&&/^mono/.test(v)) return "Leave off “mono-” on the first element.";
         return ion? "Metal (with a Roman numeral if needed), then the negative ion’s name." : "Prefix + first element, then prefix + second element root + “-ide”."; },good:`${sub(f)} is ${name}.`});
     if(mode==="formula"&&ion){
       steps.push({title:"Write the symbol and charge of each ion",body:el=>{ mark("i1","i2"); const strip=h=>h.replace(/<sup>.*<\/sup>/,""); el.innerHTML=`<p class="muted" style="margin:0 0 6px">Click the charge for each ion. ${B.multi(c.C.c.Z)&&!c.C.c.poly?"The Roman numeral in the name is the metal’s charge.":""}</p><div class="ic-row">${B.chgCard(strip(c.C.c.html),"qc",{list:[1,2,3,4]})}${B.chgCard(strip(c.C.a.html),"qa",{list:[-1,-2,-3]})}</div>`; },
-        check:el=>{ if(+el.querySelector('[data-k="qc"]').value!==c.C.c.q) return c.C.c.poly?"Ammonium is NH₄⁺.":B.multi(c.C.c.Z)?"The Roman numeral in the name is the metal’s charge.":`${A.EL[c.C.c.Z].name} is in group ${A.EL[c.C.c.Z].group}.`; if(+el.querySelector('[data-k="qa"]').value!==c.C.a.q) return c.C.a.poly?`The ${c.C.a.name} ion is ${c.C.a.lab}.`:`${A.EL[c.C.a.Z].name} is in group ${A.EL[c.C.a.Z].group}.`; return true; },
+        check:(el,_,t)=>{ const x=+el.querySelector('[data-k="qc"]').value, y=+el.querySelector('[data-k="qa"]').value; if(x!==c.C.c.q) return c.C.c.poly?B.hint(t,"Look up ammonium in the list of polyatomic ions.","Ammonium is NH₄⁺."):B.multi(c.C.c.Z)?"The Roman numeral in the name is the metal’s charge.":B.chargeHint(c.C.c.Z,c.C.c.q,x,t); if(y!==c.C.a.q) return c.C.a.poly?B.hint(t,`Look up ${c.C.a.name} in the list of polyatomic ions.`,`The ${c.C.a.name} ion is ${c.C.a.lab}.`):B.chargeHint(c.C.a.Z,c.C.a.q,y,t); return true; },
         good:`${c.C.c.lab} and ${c.C.a.lab}.`,after:()=>mark("i3")});
       const xc=-c.C.a.q, xa=c.C.c.q;
       steps.push({title:"“Criss-cross” the charges, then reduce",body:el=>{ el.innerHTML=""; B.CrissCross(el,{sym:c.C.c.f,q:c.C.c.q},{sym:c.C.a.f,q:c.C.a.q}); },
@@ -5375,9 +5380,9 @@ B.FlowNamer=function(host,o={}){
         check:el=>{ const v=B.normF(el.querySelector('[data-k="f"]').value); if(v===f) return true; if(v.replace(/[()]/g,"")===f.replace(/[()]/g,"")) return "Use parentheses around a polyatomic ion when there is more than one of it."; return `Use ${c.C.nC} ${c.C.c.f} and ${c.C.nA} ${c.C.a.f}.`; },good:`The formula is ${sub(f)}.`}); }
     if(mode==="formula"&&!ion){
       steps.push({title:"Turn the prefixes into subscripts",body:el=>{ mark("c1","c2"); el.innerHTML=`<div class="id-eq"><span>${c.p.s1}:</span><input class="inp id-bx" data-k="n1" style="width:54px" inputmode="numeric"><span style="width:16px"></span><span>${c.p.s2}:</span><input class="inp id-bx" data-k="n2" style="width:54px" inputmode="numeric"></div>`; },
-        check:el=>{ if(+el.querySelector('[data-k="n1"]').value!==c.p.n1) return c.p.n1===1?"No prefix on the first element means 1.":`${B.PREFIX[c.p.n1]}- means ${c.p.n1}.`; if(+el.querySelector('[data-k="n2"]').value!==c.p.n2) return `${B.PREFIX[c.p.n2]}- means ${c.p.n2}.`; return true; },good:"Prefixes → subscripts.",after:()=>mark("c3")});
+        check:(el,_,t)=>{ if(+el.querySelector('[data-k="n1"]').value!==c.p.n1) return c.p.n1===1?"No prefix on the first element means 1.":B.hint(t,`Look at the prefix on the first element. What number does “${B.PREFIX[c.p.n1]}-” mean?`,`${B.PREFIX[c.p.n1]}- means ${c.p.n1}.`); if(+el.querySelector('[data-k="n2"]').value!==c.p.n2) return B.hint(t,`Look at the prefix on the second element. What number does “${B.PREFIX[c.p.n2]}-” mean?`,`${B.PREFIX[c.p.n2]}- means ${c.p.n2}.`); return true; },good:"Prefixes → subscripts.",after:()=>mark("c3")});
       steps.push({title:"Write the formula (do not reduce it)",body:el=>{ mark("c3","c4"); el.innerHTML=`<div class="id-eq"><input class="inp id-bx f-auto" data-k="f" style="width:140px" autocomplete="off" placeholder="ex: N2O4" aria-label="formula"><span class="id-fp"></span></div>`; },
-        check:el=>{ const v=B.normF(el.querySelector('[data-k="f"]').value); return v===f?true:"First element symbol and subscript, then the second. Leave off a subscript of 1 and never reduce."; },good:`The formula is ${sub(f)}.`}); }
+        check:(el,_,t)=>{ const v=B.normF(el.querySelector('[data-k="f"]').value); return v===f?true:B.hint(t,"First element symbol and subscript, then the second. Leave off a subscript of 1 and never reduce.",`The formula is ${sub(f)}.`); },good:`The formula is ${sub(f)}.`}); }
     B.Stepper($("steps"),steps,{onFinish:()=>{ if(g.win()) done++; g.paint(); g.msg(`✔ ${sub(f)}: ${name}. Click <b>Next</b> for another one.`,"good"); },onMiss:()=>g.lose()}); }
   next(); };
 
@@ -5483,7 +5488,7 @@ B.PolarityPredictor=function(host){
      {title:"Find the electronegativity difference of the bonds",body:el=>{ mark("s","d1"); el.innerHTML=`${!m.dia&&new Set(m.o).size>1?`<p class="muted" style="margin:0 0 6px">Use the ${bondLab} bond, the one with the larger difference.</p>`:""}<div class="id-eq"><span>${bondLab}:</span> ${hiLo[0].toFixed(2)} − ${hiLo[1].toFixed(2)} = <input class="inp id-bx" data-k="d" style="width:70px" inputmode="decimal" autocomplete="off" aria-label="difference"></div>`; },
       check:el=>{ const x=+el.querySelector('[data-k="d"]').value; return Math.abs(x-d)<=.005?true:"Subtract the smaller electronegativity from the larger one."; },good:`Difference = ${d.toFixed(2)}.`},
      {title:"Click where the difference falls on the scale",body:el=>{ el.innerHTML=`<div class="center pp-spec"></div>`; el._sp=B.ENSpectrum(el.querySelector(".pp-spec")); },
-      check:el=>{ const p=el._sp.pick(); if(!p) return "Click a range on the scale."; if(p==="ionic") return "These atoms are all nonmetals, and the difference is below 1.7: the bonds are covalent."; return p===kind?true:`${d.toFixed(2)} is ${kind==="nonpolar"?"less than 0.4":"between 0.4 and 1.7"}.`; },
+      check:(el,_,t)=>{ const p=el._sp.pick(); if(!p) return "Click a range on the scale."; if(p==="ionic") return "These atoms are all nonmetals, and the difference is below 1.7: the bonds are covalent."; return p===kind?true:t<3?`Compare ${d.toFixed(2)} with 0.4. Which side of 0.4 is it on?`:`${d.toFixed(2)} is ${kind==="nonpolar"?"less than 0.4":"between 0.4 and 1.7"}.`; },
       good:kind==="polar"?"Polar bonds.":"Nonpolar bonds: a molecule with only nonpolar bonds is nonpolar.",after:el=>{ el._sp.mark(d); mark(kind==="polar"?"d2":"n1"); }},
      ...(kind==="polar"?[{title:"Is the molecule symmetrical?",body:el=>{ el.innerHTML=yn("Symmetrical","Asymmetrical")+`<p class="muted" style="margin:6px 0 0;font-size:14px">Compare opposite sides (left vs. right, top vs. bottom). Lone pairs on the central atom count as a “different feature.”</p>`; pick(el); },
       check:el=>el._p===null?"Choose an answer.":el._p===I.sym?true:(I.sym?"The same atoms surround the central atom evenly, with no lone pairs on it, so the pulls cancel.":(m.dia?"The two ends are different atoms.":I.lp?"The lone pairs on the central atom push the bonds to one side.":"The atoms around the central atom are not all the same.")),
@@ -5814,7 +5819,7 @@ B.MetalCharge=function(host){
     let eq=null; const tokens=[...Array(F.nM)].map(()=>({sym:em.sym,q:null,pos:true,name:`${em.name} ion, charge unknown`})).concat([...Array(F.nN)].map(()=>({sym:en.sym,q:qn,pos:false,name:`${B.ideName(Zn)} ion, ${B.chg(qn)}`})));
     const steps=[
      {title:"Find the charge of the nonmetal ion",body:el=>{ el.innerHTML=`<p class="muted" style="margin:0 0 6px">${em.name} can have more than one charge, so its charge is not known yet. Nonmetals have only one charge, so start with the ${en.name.toLowerCase()} ion.</p><div class="id-eq">${B.chgCard(en.sym,"n")}</div>`; },
-      check:el=>{ const n=+val(el,"n"); return n===qn?true:`${en.name} is in group ${en.group}: it gains ${-qn} electron${qn<-1?"s":""}, so its charge is ${B.chg(qn)}.`; }, good:`Each ${B.ideName(Zn)} ion is ${B.ionLab(Zn,qn)}.`},
+      check:(el,_,t)=>{ const n=+val(el,"n"); return n===qn?true:B.chargeHint(Zn,qn,n,t); }, good:`Each ${B.ideName(Zn)} ion is ${B.ionLab(Zn,qn)}.`},
      {title:"Count the ions of each kind",body:el=>{ el.innerHTML=`<p class="muted" style="margin:0 0 6px">The subscripts in ${sub(F.f)} tell how many of each ion there are (no subscript means 1).</p><div class="id-eq">${lb("nm",`number of ${em.sym} ions`)}<span style="width:24px"></span>${lb("nn",`number of ${en.sym} ions`)}</div>`; },
       check:el=>{ if(+val(el,"nm")!==F.nM) return `Look at the subscript after ${em.sym}${F.nM===1?": there is none, so there is 1":""}.`; if(+val(el,"nn")!==F.nN) return `Look at the subscript after ${en.sym}${F.nN===1?": there is none, so there is 1":""}.`; return true; },
       good:`${F.nM} ${em.sym} ion${F.nM>1?"s":""} and ${F.nN} ${en.sym} ion${F.nN>1?"s":""}.`},
@@ -5826,14 +5831,14 @@ B.MetalCharge=function(host){
           <tr><td><b style="color:#c40000">${en.sym} ions</b></td><td>${F.nN}</td><td class="op">×</td><td>${B.chg(qn)}</td><td class="op">=</td><td><span class="calc-n">1</span>${bx("neg","−?")}</td></tr>
           <tr><td><b style="color:#005ea3">${em.sym} ions</b></td><td>${F.nM}</td><td class="op">×</td><td><span class="calc-n">3</span>${bx("q","?")}</td><td class="op">=</td><td><span class="calc-n">2</span>${bx("pos","+?")}</td></tr>
           <tr class="calc-tot"><td colspan="5" style="text-align:right"><b>Total charge of the compound</b></td><td><b>0</b></td></tr></table></div>`; B.orderBoxes(el); },
-      check:el=>{ const a=chg(val(el,"neg")), b=chg(val(el,"pos")), q=chg(val(el,"q")); if(a!==neg) return `Add the ${en.sym} charges: ${F.nN} × (${B.chg(qn)}) = ? Include the negative sign.`; if(b!==-neg) return `The positive charges must cancel ${-neg}−, so the ${em.sym} ions together are ${-neg}+.`; if(q!==qm) return `Share ${-neg}+ equally among ${F.nM} ${em.sym} ion${F.nM>1?"s":""}: ${-neg} ÷ ${F.nM} = ?`; return true; },
+      check:(el,_,t)=>{ const a=chg(val(el,"neg")), b=chg(val(el,"pos")), q=chg(val(el,"q")); if(a!==neg) return `Add the ${en.sym} charges: ${F.nN} × (${B.chg(qn)}) = ? Include the negative sign.`; if(b!==-neg) return B.hint(t,`The two totals must add to zero. What total charge do the ${em.sym} ions need to cancel ${-neg}−?`,`The positive charges must cancel ${-neg}−, so the ${em.sym} ions together are ${-neg}+.`); if(q!==qm) return `Share ${-neg}+ equally among ${F.nM} ${em.sym} ion${F.nM>1?"s":""}: ${-neg} ÷ ${F.nM} = ?`; return true; },
       good:`Each ${em.sym} ion is ${B.ionLab(Zm,qm)}: ${F.nM}(${qm}+) + ${F.nN}(${-qn}−) = 0.`},
      {title:"Name the compound",body:el=>{ el.innerHTML=`<p class="muted" style="margin:0 0 6px">Name of the metal, its charge as a Roman numeral in parentheses, then the nonmetal with the ending changed to “-ide”.</p><div class="id-eq"><input class="inp id-bx" data-k="nm" style="width:240px" autocomplete="off" aria-label="Name"></div>`; },
-      check:el=>{ const v=B.normName(el.querySelector('[data-k="nm"]').value), w=B.normName(name); if(v===w) return true;
+      check:(el,_,t)=>{ const v=B.normName(el.querySelector('[data-k="nm"]').value), w=B.normName(name); if(v===w) return true;
         if(!/\(/.test(v)) return `${em.name} can have more than one charge, so the name needs a Roman numeral in parentheses.`;
-        if(!v.includes(`(${B.ROMAN[qm].toLowerCase()})`)) return `The Roman numeral is the charge of each ${em.sym} ion: ${qm} = ${B.ROMAN[qm]}.`;
-        if(!v.endsWith(B.ideName(Zn))) return `Change the ending of ${en.name.toLowerCase()} to “-ide”: ${B.ideName(Zn)}.`;
-        return `Check the spelling: ${em.name.toLowerCase()}(${B.ROMAN[qm]}) ${B.ideName(Zn)}.`; },
+        if(!v.includes(`(${B.ROMAN[qm].toLowerCase()})`)) return B.hint(t,`The Roman numeral is the charge of each ${em.sym} ion, which you found in step 4.`,`The Roman numeral is the charge of each ${em.sym} ion: ${qm} = ${B.ROMAN[qm]}.`);
+        if(!v.endsWith(B.ideName(Zn))) return B.hint(t,`Change the ending of ${en.name.toLowerCase()} to “-ide”.`,`Change the ending of ${en.name.toLowerCase()} to “-ide”: ${B.ideName(Zn)}.`);
+        return B.hint(t,`Check the name and spelling of the metal. ${em.sym} is on the periodic table.`,`Check the spelling: ${em.name.toLowerCase()}(${B.ROMAN[qm]}) ${B.ideName(Zn)}.`); },
       good:`${name[0].toUpperCase()+name.slice(1)}.`}];
     B.Stepper(holder.querySelector(".id-steps"),steps,{onFinish:()=>{ if(g.win()) done++; g.paint(); g.msg(`✔ ${sub(F.f)} is ${name}. Click <b>Next</b> for another one.`,"good"); },onMiss:()=>g.lose()}); }
   next(); };
@@ -5857,21 +5862,21 @@ B.CovName=function(host){
     const steps=[
      {title:mode==="f2n"?"Count the atoms of each element":"Turn each prefix into a number",body:el=>{ el.innerHTML=`<div class="id-eq">${num("a",`${e1.sym} atoms`)}<span style="width:22px"></span>${num("b",`${e2.sym} atoms`)}</div>`;
         A.$$("input",el).forEach(i=>i.addEventListener("input",()=>{ const w=i.dataset.k; Object.keys(hl).forEach(n=>{ if(hl[n]===w) delete hl[n]; }); const n=+i.value; if(n>=1&&n<=10) hl[n]=w; table(); })); },
-      check:el=>{ const a=+el.querySelector('[data-k="a"]').value, b=+el.querySelector('[data-k="b"]').value;
-        if(a!==p.n1) return mode==="f2n"?`Look at the subscript after ${e1.sym}${p.n1===1?" (none means 1)":""}.`:(p.n1===1?"There is no prefix on the first element, so there is 1 atom.":`“${B.PREFIX[p.n1]}-” means ${p.n1}.`);
-        if(b!==p.n2) return mode==="f2n"?`Look at the subscript after ${e2.sym}${p.n2===1?" (none means 1)":""}.`:`“${B.PREFIX[p.n2]}-” means ${p.n2}.`; return true; },
+      check:(el,_,t)=>{ const a=+el.querySelector('[data-k="a"]').value, b=+el.querySelector('[data-k="b"]').value;
+        if(a!==p.n1) return mode==="f2n"?`Look at the subscript after ${e1.sym}${p.n1===1?" (none means 1)":""}.`:(p.n1===1?"There is no prefix on the first element, so there is 1 atom.":B.hint(t,`Find “${B.PREFIX[p.n1]}-” in the prefix table.`,`“${B.PREFIX[p.n1]}-” means ${p.n1}.`));
+        if(b!==p.n2) return mode==="f2n"?`Look at the subscript after ${e2.sym}${p.n2===1?" (none means 1)":""}.`:B.hint(t,`Find “${B.PREFIX[p.n2]}-” in the prefix table.`,`“${B.PREFIX[p.n2]}-” means ${p.n2}.`); return true; },
       good:`${p.n1} ${e1.sym} and ${p.n2} ${e2.sym}.`},
      mode==="f2n"?
      {title:"Write the name",body:el=>{ el.innerHTML=`<p class="muted" style="margin:0 0 6px">Prefix + first element (leave off “mono-”), then prefix + second element ending in “-ide”. Drop the a or o of a prefix before “oxide”.</p><div class="id-eq"><input class="inp id-bx" data-k="n" style="width:280px" autocomplete="off" aria-label="Name"></div>`; },
-      check:el=>{ const v=B.normName(el.querySelector('[data-k="n"]').value); if(v===name||v===B.covName(cur,true)) return true;
+      check:(el,_,t)=>{ const v=B.normName(el.querySelector('[data-k="n"]').value); if(v===name||v===B.covName(cur,true)) return true;
         if(/^mono/.test(v)) return "Leave off “mono-” on the first element.";
-        if(!v.endsWith(B.IDE[p.Z2].toLowerCase())) return `The second element ends in “-ide”: ${B.IDE[p.Z2].toLowerCase()}.`;
-        const [v1]=v.split(" "), el1=e1.name.toLowerCase(); if(v1!==name.split(" ")[0]){ if(!v1.endsWith(el1)) return `Check the spelling of the first element: <b>${el1}</b>.`; return p.n1>1?`Check the prefix on ${el1}: ${p.n1} atoms is “${B.PREFIX[p.n1]}-”.`:`There is 1 ${e1.sym} atom, so ${el1} gets no prefix.`; }
-        return `Check the prefix on the second element: ${p.n2} atom${p.n2>1?"s is":" is"} “${B.PREFIX[p.n2]}-”.`; },
+        if(!v.endsWith(B.IDE[p.Z2].toLowerCase())) return B.hint(t,`Change the ending of ${e2.name.toLowerCase()}, the second element, to “-ide”.`,`The second element ends in “-ide”: ${B.IDE[p.Z2].toLowerCase()}.`);
+        const [v1]=v.split(" "), el1=e1.name.toLowerCase(); if(v1!==name.split(" ")[0]){ if(!v1.endsWith(el1)) return B.hint(t,`Check the name and spelling of the first element, ${e1.sym}.`,`Check the spelling of the first element: <b>${el1}</b>.`); return p.n1>1?B.hint(t,`Check the prefix on ${el1}. There are ${p.n1} atoms: find ${p.n1} in the prefix table.`,`Check the prefix on ${el1}: ${p.n1} atoms is “${B.PREFIX[p.n1]}-”.`):`There is 1 ${e1.sym} atom, so ${el1} gets no prefix.`; }
+        return B.hint(t,`Check the prefix on the second element. There ${p.n2>1?`are ${p.n2} atoms`:"is 1 atom"}: find ${p.n2} in the prefix table.`,`Check the prefix on the second element: ${p.n2} atom${p.n2>1?"s is":" is"} “${B.PREFIX[p.n2]}-”.`); },
       good:`${sub(cur)} is ${name}.`}
      :
      {title:"Write the formula",body:el=>{ el.innerHTML=`<div class="id-eq"><input class="inp id-bx f-auto" data-k="f" style="width:140px" autocomplete="off" aria-label="Formula"><span class="id-fp"></span></div>`; },
-      check:el=>{ const v=B.normF(el.querySelector('[data-k="f"]').value); if(v===cur) return true; if(v.toLowerCase()===cur.toLowerCase()) return "Check your capital letters."; return `Write ${e1.sym} with subscript ${p.n1>1?p.n1:"(none)"}, then ${e2.sym} with subscript ${p.n2>1?p.n2:"(none)"}. Do not reduce: the prefixes give the exact numbers.`; },
+      check:(el,_,t)=>{ const v=B.normF(el.querySelector('[data-k="f"]').value); if(v===cur) return true; if(v.toLowerCase()===cur.toLowerCase()) return "Check your capital letters."; return t<3?"Write each symbol with its number from step 1 as the subscript (leave off a subscript of 1). Do not reduce: the prefixes give the exact numbers.":`Write ${e1.sym} with subscript ${p.n1>1?p.n1:"(none)"}, then ${e2.sym} with subscript ${p.n2>1?p.n2:"(none)"}. Do not reduce: the prefixes give the exact numbers.`; },
       good:`${name} is ${sub(cur)}.`}];
     B.Stepper($("game").querySelector(".id-steps"),steps,{onFinish:()=>{ if(g.win()) done++; g.paint(); g.msg(`✔ ${sub(cur)}: ${name}. Click <b>Next</b> for another one.`,"good"); },onMiss:()=>g.lose()}); }
   next(); };
@@ -6916,28 +6921,28 @@ B.NameIt=function(host,o={}){ const only1=o.types==="1";
         check:el=>{ if(!el.dataset.pick) return "Click Type I or Type II, then press Check."; const want=multi?"2":"1"; if(el.dataset.pick!==want) return multi?`${em.name} can form more than one ion (${A.commonCharges(Zm).filter(q=>q>0).map(q=>B.ionLab(Zm,q)).join(" or ")}): Type II.`:`${em.name} forms only one ion, ${B.ionLab(Zm,qm)}: Type I.`; return true; },
         good:multi?"Type II: the name needs a Roman numeral.":"Type I: no Roman numeral."});
       steps.push({title:"Write the full name of the metal",body:el=>{ el.innerHTML=`<div class="id-eq"><b style="font-size:20px;color:#005ea3">${em.sym}</b><span>→</span>${inp("m",170,"metal name")}</div>`; },
-        check:el=>B.normName(v(el,"m"))===em.name.toLowerCase()?true:`${em.sym} is ${em.name.toLowerCase()}. Check the spelling on the periodic table.`,good:`${em.sym} is ${em.name.toLowerCase()}.`});
+        check:(el,_,t)=>B.normName(v(el,"m"))===em.name.toLowerCase()?true:B.hint(t,`Find ${em.sym} on the periodic table and check the name and its spelling.`,`${em.sym} is ${em.name.toLowerCase()}. Check the spelling.`),good:`${em.sym} is ${em.name.toLowerCase()}.`});
       if(multi){
         steps.push({title:"Determine the charge of the metal ion",body:el=>{ const bx=k=>`<input class="inp id-bx" data-k="${k}" style="width:62px" autocomplete="off" aria-label="${k}">`;
           el.innerHTML=`<p class="muted" style="margin:0 0 6px">Fill in the boxes in order: (1) the charge of one ${en.name.toLowerCase()} ion, (2) the total negative charge, (3) the total positive charge that cancels it, (4) the charge of one ${em.sym} ion.</p><div class="tbl-wrap"><table class="nt calc-t"><tr><th>Ion</th><th>Number of ions</th><th></th><th>Charge of one ion</th><th></th><th>Total charge</th></tr>
             <tr><td><b style="color:#c40000">${en.sym}</b></td><td>${F.nN}</td><td class="op">×</td><td><span class="calc-n">1</span>${bx("qn")}</td><td class="op">=</td><td><span class="calc-n">2</span>${bx("tn")}</td></tr>
             <tr><td><b style="color:#005ea3">${em.sym}</b></td><td>${F.nM}</td><td class="op">×</td><td><span class="calc-n">4</span>${bx("qm")}</td><td class="op">=</td><td><span class="calc-n">3</span>${bx("tp")}</td></tr>
             <tr class="calc-tot"><td colspan="5" style="text-align:right"><b>Total charge of the compound</b></td><td><b>0</b></td></tr></table></div>`; B.orderBoxes(el); },
-          check:el=>{ if(chgN(v(el,"qn"))!==qn) return `${en.name} is in group ${en.group}: its ion is ${B.ionLab(Zn,qn)}. Include the sign.`; if(chgN(v(el,"tn"))!==F.nN*qn) return `${F.nN} × (${B.chg(qn)}) = ?`; if(chgN(v(el,"tp"))!==-F.nN*qn) return `The positive total must cancel ${-F.nN*qn}−.`; if(chgN(v(el,"qm"))!==qm) return `Divide ${-F.nN*qn}+ by ${F.nM} ${em.sym} ion${F.nM>1?"s":""}.`; return true; },
+          check:(el,_,t)=>{ if(chgN(v(el,"qn"))!==qn) return B.hint(t,`${en.name} is in group ${en.group}. How many electrons does it gain? Include the sign.`,`${en.name} is in group ${en.group}: its ion is ${B.ionLab(Zn,qn)}. Include the sign.`); if(chgN(v(el,"tn"))!==F.nN*qn) return `${F.nN} × (${B.chg(qn)}) = ?`; if(chgN(v(el,"tp"))!==-F.nN*qn) return `The positive total must cancel ${-F.nN*qn}−.`; if(chgN(v(el,"qm"))!==qm) return `Divide ${-F.nN*qn}+ by ${F.nM} ${em.sym} ion${F.nM>1?"s":""}.`; return true; },
           good:`Each ${em.sym} ion is ${B.ionLab(Zm,qm)}: Roman numeral (${B.ROMAN[qm]}).`}); }
       steps.push({title:"Write the name of the nonmetal with the “-ide” ending",body:el=>{ el.innerHTML=`<div class="id-eq"><b style="font-size:20px;color:#c40000">${en.sym}</b><span>→</span><span>${en.name.toLowerCase()} →</span>${inp("n",160,"nonmetal -ide name")}</div><p class="muted" style="margin:4px 0 0;font-size:13.5px;text-align:center">Remove the ending of the nonmetal’s name and add “-ide”.</p>`; },
-        check:el=>B.normName(v(el,"n"))===ide?true:`Remove the ending of ${en.name.toLowerCase()} and add “-ide”.`,good:`${en.name} → ${ide}.`});
+        check:(el,_,t)=>B.normName(v(el,"n"))===ide?true:B.hint(t,`Remove the ending of ${en.name.toLowerCase()} and add “-ide”.`,`Remove the ending of ${en.name.toLowerCase()} and add “-ide”: ${ide}.`),good:`${en.name} → ${ide}.`});
       steps.push({title:"Write the full name",body:el=>{ el.innerHTML=`<p class="muted" style="margin:0 0 6px">${multi?"Metal name + charge in Roman numerals in parentheses, then the nonmetal’s “-ide” name.":"Metal name, then the nonmetal’s “-ide” name. No prefixes."}</p><div class="id-eq">${inp("nm",260,"full name")}</div>`; },
-        check:el=>{ const x=B.normName(v(el,"nm")); if(x===B.normName(name)) return true; if(/(^|\s)(mono|di|tri|tetra)/.test(x)) return "Ionic names never use prefixes."; if(multi&&!/\(/.test(x)) return `Add the Roman numeral: ${em.name.toLowerCase()}(${B.ROMAN[qm]}).`; if(!multi&&/\(/.test(x)) return `${em.name} has only one charge: no Roman numeral.`; return `Put the two parts together: ${multi?`${em.name.toLowerCase()}(${B.ROMAN[qm]})`:em.name.toLowerCase()} + ${ide}.`; },
+        check:(el,_,t)=>{ const x=B.normName(v(el,"nm")); if(x===B.normName(name)) return true; if(/(^|\s)(mono|di|tri|tetra)/.test(x)) return "Ionic names never use prefixes."; if(multi&&!/\(/.test(x)) return B.hint(t,"This metal can have more than one charge. Add its charge as a Roman numeral in parentheses, right after the metal’s name.",`Add the Roman numeral: ${em.name.toLowerCase()}(${B.ROMAN[qm]}).`); if(!multi&&/\(/.test(x)) return `${em.name} has only one charge: no Roman numeral.`; if(t<3) return "Put your answers from the earlier steps together: the metal first, then the nonmetal’s “-ide” name. Check the spelling."; return `Put the two parts together: ${multi?`${em.name.toLowerCase()}(${B.ROMAN[qm]})`:em.name.toLowerCase()} + ${ide}.`; },
         good:`${sub(F.f)} is ${name}.`}); }
     else {
       steps.push({title:"Write the symbol and charge of each ion",body:el=>{ el.innerHTML=`<p class="muted" style="margin:0 0 6px">Click the charge of each ion. ${multi?"The Roman numeral in the name is the metal’s charge.":"Use the group of each element."}</p><div class="ic-row">${B.chgCard(em.sym,"qc",{list:[1,2,3,4]})}${B.chgCard(en.sym,"qa",{list:[-1,-2,-3]})}</div>`; },
-        check:el=>{ if(+v(el,"qc")!==qm) return multi?`The Roman numeral (${B.ROMAN[qm]}) means ${qm}+.`:`${em.name} is in group ${em.group}.`; if(+v(el,"qa")!==qn) return `${en.name} is in group ${en.group}.`; return true; },good:`${B.ionLab(Zm,qm)} and ${B.ionLab(Zn,qn)}.`});
+        check:(el,_,t)=>{ const a=+v(el,"qc"), b=+v(el,"qa"); if(a!==qm) return multi?B.hint(t,"The Roman numeral in the name is the charge of the metal ion.",`The Roman numeral (${B.ROMAN[qm]}) means ${qm}+.`):B.chargeHint(Zm,qm,a,t); if(b!==qn) return B.chargeHint(Zn,qn,b,t); return true; },good:`${B.ionLab(Zm,qm)} and ${B.ionLab(Zn,qn)}.`});
       const xc=-qn, xa=qm;
       steps.push({title:"“Criss-cross” the charges, then reduce",body:el=>{ el.innerHTML=""; B.CrissCross(el,{sym:em.sym,q:qm},{sym:en.sym,q:qn}); },
         check:el=>el.querySelector(".xc")._cx.check(),good:`Subscripts ${F.nM} : ${F.nN}.`});
       steps.push({title:"Write the formula",body:el=>{ el.innerHTML=`<div class="id-eq"><input class="inp id-bx f-auto" data-k="f" style="width:150px" autocomplete="off" aria-label="formula"><span class="id-fp"></span></div><p class="muted" style="margin:4px 0 0;font-size:13px;text-align:center">Leave off subscripts of 1. Numbers typed after a symbol become subscripts.</p>`; },
-        check:el=>B.normF(v(el,"f"))===F.f?true:(B.normF(v(el,"f")).toLowerCase()===F.f.toLowerCase()?"Check your capital letters.":`Write ${em.sym} with subscript ${F.nM>1?F.nM:"(none)"}, then ${en.sym} with subscript ${F.nN>1?F.nN:"(none)"}.`),good:`The formula is ${sub(F.f)}.`}); }
+        check:(el,_,t)=>B.normF(v(el,"f"))===F.f?true:(B.normF(v(el,"f")).toLowerCase()===F.f.toLowerCase()?"Check your capital letters.":t<3?"Use the subscripts from step 2: the metal first, then the nonmetal. Leave the charges off, and leave off a subscript of 1.":`Write ${em.sym} with subscript ${F.nM>1?F.nM:"(none)"}, then ${en.sym} with subscript ${F.nN>1?F.nN:"(none)"}.`),good:`The formula is ${sub(F.f)}.`}); }
     B.Stepper(holder.querySelector(".id-steps"),steps,{onFinish:()=>{ if(g.win()) done++; g.paint(); g.msg(`✔ ${sub(F.f)} is ${name}. Click <b>Next</b> for another one.`,"good");
       const art=A.h("div"); art.className="center"; art.style.marginTop="8px"; art.innerHTML=B.rods([{lab:B.lab(Zm,qm),q:qm,n:F.nM}],[{lab:B.lab(Zn,qn),q:qn,n:F.nN}],{U:40})+`<div class="muted" style="font-size:13px;text-align:center">${F.nM}(${B.chg(qm)}) + ${F.nN}(${B.chg(qn)}) = 0</div>`; holder.appendChild(art); },onMiss:()=>g.lose()}); }
   next(); };
