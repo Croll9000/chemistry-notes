@@ -2854,6 +2854,8 @@ L.DABuilder=function(host,opt={}){
   function pickProb(){ if(opt.probs) return A.pick(opt.probs); const pool=PROBS.filter(p=> !opt.moles && (p[2].includes("mol")||p[0]==="mol"||p[1]==="mol")? false : lvl==="mix"? true : lvl==="one"? p[2].length===1&&p[0]!=="mol"&&p[1]!=="mol" : lvl==="two"? p[2].length===2&&!/mi|h|day|yd/.test(p[0]) : lvl==="life"? /mi|^h$|day|yd/.test(p[0]) : p[2].includes("mol")); return A.pick(pool); }
   function next(){ g.fresh(); g.msg(""); H.reset(); const [from,to,path,dis,[lo,hi]]=pickProb();
     let v= from==="particles"? +(lo*Math.pow(hi/lo,Math.random())).toPrecision(3) : +(lo+Math.random()*(hi-lo)).toPrecision(A.pick([2,3]));
+    /* the last digit is never 0, so the number of sig figs is clear (68 mmHg or 684 mmHg, not 700 mmHg or 0.6 atm) */
+    if(from!=="particles"&&from!=="day") for(let k=0;k<60&&(L.sigCount(String(v))<2||/0$/.test(String(v)));k++) v=+(lo+Math.random()*(hi-lo)).toPrecision(A.pick([2,3]));
     if(from==="day") v=A.rand(2,7); P0={from,to,path,dis,v,k:path.length}; const vTxt= from==="particles"? fmtN(v) : L.commas(String(v));
     const build=mode!=="easy", S0=(h,k,id)=>build&&A.chainSrc?A.chainSrc(h,k,id):h;
     { const s1=S0(`<span class="mth" style="font-size:22px">${from==="day"? vTxt+"&thinsp;"+un("days") : q(vTxt,from)}</span>`,"start","g"), s2=S0(`<span class="mth" style="font-size:22px">${un(to)}</span>`,"end","w"); A.$("#da-q").innerHTML=A.CTX.conv(from,to,v,s1,s2)||`Convert ${s1} to ${s2}.`; }
