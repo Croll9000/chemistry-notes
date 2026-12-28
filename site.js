@@ -4254,10 +4254,10 @@ B.BondLE=function(host){
     let s=`<rect width="560" height="250" fill="#fff"/>`;
     for(let j=0;j<n;j++){ const t=(j-(n-1)/2)*14; s+=`<line x1="${x1+28}" y1="${y+t}" x2="${x2-28}" y2="${y+t}" stroke="#1b2328" stroke-width="5"/>`; }
     [x1,x2].forEach(x=>{ s+=`<circle cx="${x}" cy="${y}" r="26" fill="${A.ELCOL[sy]||"#e9eef1"}" stroke="#1b2328" stroke-width="2.5"/><text x="${x}" y="${y+8}" text-anchor="middle" font-family="Inter,Arial" font-size="22" font-weight="800">${sy}</text>`; });
-    s+=`<path d="M${x1} 160V176M${x2} 160V176M${x1} 168H${x2}" stroke="#2E75D6" stroke-width="2.5"/><text x="${cx}" y="196" text-anchor="middle" font-family="Inter,Arial" font-size="10.6" font-weight="800" fill="#005ea3">bond length: ${L} pm</text>`;
+    s+=`<path d="M${x1} 160V176M${x2} 160V176M${x1} 168H${x2}" stroke="#2E75D6" stroke-width="2.5"/><text x="${cx}" y="196" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="800" fill="#005ea3">bond length: ${L} pm</text>`;
     /* energy meter */
-    const H=170, h=E/950*H; s+=`<rect x="440" y="${40}" width="50" height="${H}" fill="#f2f2f2" stroke="#1b2328" stroke-width="2"/><rect x="440" y="${40+H-h}" width="50" height="${h}" fill="#E00000" opacity=".8"/><text x="465" y="30" text-anchor="middle" font-family="Inter,Arial" font-size="7.5" font-weight="700">energy to break</text><text x="465" y="232" text-anchor="middle" font-family="Inter,Arial" font-size="10.6" font-weight="800" fill="#c40000">${E} kJ/mol</text>`;
-    s+=`<text x="${cx}" y="236" text-anchor="middle" font-family="Inter,Arial" font-size="8.5" fill="#5f6b72">${["","single bond: 1 shared pair","double bond: 2 shared pairs","triple bond: 3 shared pairs"][n]}</text>`;
+    const H=170, h=E/950*H; s+=`<rect x="440" y="${40}" width="50" height="${H}" fill="#f2f2f2" stroke="#1b2328" stroke-width="2"/><rect x="440" y="${40+H-h}" width="50" height="${h}" fill="#E00000" opacity=".8"/><text x="465" y="30" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="700">energy to break</text><text x="465" y="232" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="800" fill="#c40000">${E} kJ/mol</text>`;
+    s+=`<text x="${cx}" y="232" text-anchor="middle" font-family="Inter,Arial" font-size="13" fill="#5f6b72">${["","single bond: 1 shared pair","double bond: 2 shared pairs","triple bond: 3 shared pairs"][n]}</text>`;
     svg.innerHTML=s; g.msg(n===1?"The longest and weakest of the three.":n===2?"Two shared pairs pull the nuclei closer together and take more energy to break.":"The shortest and strongest: three shared pairs hold the atoms tightly together.",""); }
   draw();
 };
@@ -5533,9 +5533,9 @@ B.BondSeries=function(host){
     s+=B.bohrAtomPair(a,b,L,{k,n,la,lb,x0:X1-ra-11,y,er:5,nr:13}).g;
 
     const yl=y+Math.max(ra,rb)+26; s+=`<text x="${X1}" y="${yl}" text-anchor="middle" font-family="Inter,Arial" font-size="18" font-weight="800">${a}</text><text x="${X2}" y="${yl}" text-anchor="middle" font-family="Inter,Arial" font-size="18" font-weight="800">${b}</text>`;
-    const yb=yl+30; s+=`<path d="M${X1} ${yb-8}V${yb+4}M${X2} ${yb-8}V${yb+4}M${X1} ${yb-2}H${X2}" stroke="#2E75D6" stroke-width="2.5"/><text x="${(X1+X2)/2}" y="${yb-8}" text-anchor="middle" font-family="Inter,Arial" font-size="11" font-weight="800" fill="#005ea3">${L} pm</text>`;
-    const H=190, h=E/900*H; s+=`<rect x="470" y="44" width="54" height="${H}" fill="#f2f2f2" stroke="#1b2328" stroke-width="2"/><rect x="470" y="${44+H-h}" width="54" height="${h}" fill="#E00000" opacity=".8"/><text x="497" y="30" text-anchor="middle" font-family="Inter,Arial" font-size="7.5" font-weight="700">energy to break</text><text x="497" y="256" text-anchor="middle" font-family="Inter,Arial" font-size="11" font-weight="800" fill="#c40000">${E} kJ/mol</text>`;
-    if(set==="pol"&&idx===2){ const hv=(436+159)/2/900*H; s+=`<path d="M462 ${44+H-hv}H532" stroke="#7030A0" stroke-width="2.5" stroke-dasharray="5 3"/><text x="458" y="${44+H-hv+4}" text-anchor="end" font-family="Inter,Arial" font-size="6.5" font-weight="700" fill="#7030a0">average of H–H and F–F</text>`; }
+    const yb=yl+30; s+=`<path d="M${X1} ${yb-8}V${yb+4}M${X2} ${yb-8}V${yb+4}M${X1} ${yb-2}H${X2}" stroke="#2E75D6" stroke-width="2.5"/><text x="${(X1+X2)/2}" y="${yb-8}" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="800" fill="#005ea3">${L} pm</text>`;
+    const H=190, h=E/900*H; s+=`<rect x="470" y="44" width="54" height="${H}" fill="#f2f2f2" stroke="#1b2328" stroke-width="2"/><rect x="470" y="${44+H-h}" width="54" height="${h}" fill="#E00000" opacity=".8"/><text x="497" y="30" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="700">energy to break</text><text x="497" y="256" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="800" fill="#c40000">${E} kJ/mol</text>`;
+    if(set==="pol"&&idx===2){ const hv=(436+159)/2/900*H; s+=`<path d="M462 ${44+H-hv}H532" stroke="#7030A0" stroke-width="2.5" stroke-dasharray="5 3"/><text x="458" y="${44+H-hv+4}" text-anchor="end" font-family="Inter,Arial" font-size="13" font-weight="700" fill="#7030a0">average of<tspan x="458" dy="16">H–H and F–F</tspan></text>`; }
     svg.innerHTML=s; g.msg(B.BSMSG[set](idx),""); }
   tabs(); draw(); };
 
@@ -5706,7 +5706,7 @@ B.Bench=function(host){
     onDrop:(el,x,y)=>{ const t=el.dataset.tool; const near=Math.hypot(x-SX,y-(SY-20))<120; if(near){ if(t!=="lens") tools[t]=HOME[t].slice(); act(t); if(t==="lens") tools.lens=[SX,SY-30]; } else { tools[t]=HOME[t].slice(); if(t==="lens") lensOn=false; } },
     onTap:(el)=>{ const t=el.dataset.tool; act(t); if(t==="lens") tools.lens=[SX,SY-30]; } });
   function draw(now){ if(!host.isConnected) return; const k=K(), T=S().type; const DK=A.OLDK; let s=`<rect width="720" height="424" fill="#fbf7f0"/>`+DK.bench(720,424,346)+[[70,259],[650,127],[650,254]].map(([x,y])=>`<rect x="${x-50}" y="${y}" width="100" height="8" rx="3" fill="#d9c9a3" stroke="#b9a67e" stroke-width="1.6"/>`).join("")+DK.standRing(SX-112,SX+92,SY+22,362,SY-40);
-    s+=`<text x="${SX}" y="28" text-anchor="middle" font-family="Inter,Arial" font-size="15" font-weight="800">${mode==="mystery"&&!answered?"Mystery solid":S().lab}</text><text x="${SX}" y="48" text-anchor="middle" font-family="Inter,Arial" font-size="9.5" fill="#5f6b72">${mode==="mystery"&&!answered?"":S().look}</text>`;
+    s+=`<text x="${SX}" y="28" text-anchor="middle" font-family="Inter,Arial" font-size="15" font-weight="800">${mode==="mystery"&&!answered?"Mystery solid":S().lab}</text><text x="${SX}" y="48" text-anchor="middle" font-family="Inter,Arial" font-size="13" fill="#5f6b72">${mode==="mystery"&&!answered?"":S().look}</text>`;
     /* tile + sample (+ burner glow) */
     const heating=anim&&anim.t==="heat"&&now-anim.t0<1500;
     s+=`<rect x="${SX-90}" y="${SY+10}" width="180" height="14" rx="3" fill="${heating?"#ffdcb3":"#fff"}" stroke="#9aa7ad"/>`;
@@ -6100,7 +6100,7 @@ B.ViscRace=function(host){
   function draw(now){ if(!host.isConnected) return; if(on){ t+=(now-last)/1000; last=now; } let s=`<rect width="700" height="330" fill="#fff"/>`;
     LQ.forEach(([k,lb,f,v,c],i)=>{ const x=X(i), depth=Math.min(1,t*.5/Math.sqrt(v));
       s+=`<rect x="${x-36}" y="30" width="72" height="210" fill="${c}" stroke="#1b2328" stroke-width="2.5"/><circle cx="${x}" cy="${44+depth*180}" r="11" fill="#5f6b72" stroke="#000"/><circle cx="${x-3}" cy="${41+depth*180}" r="3" fill="#fff" opacity=".7"/><text x="${x}" y="260" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="800">${lb}</text><text x="${x}" y="276" text-anchor="middle" font-family="Inter,Arial" font-size="11" fill="#5f6b72">${f}</text>`;
-      if(on) s+=`<text x="${x}" y="22" text-anchor="middle" font-family="Inter,Arial" font-size="9" font-weight="700" fill="${depth>=1?"#00843c":"#5f6b72"}">${depth>=1?"reached the bottom":"falling…"}</text>`; });
+      if(on) s+=`<text x="${x}" y="22" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="700" fill="${depth>=1?"#00843c":"#5f6b72"}">${depth>=1?"reached the bottom":"falling…"}</text>`; });
     const over=LQ.findIndex((q,i)=>Math.abs(lens[0]-X(i))<46&&lens[1]<250);
     s+=`<g data-lens="1" style="cursor:grab">${B.lensSVG(lens[0],lens[1],62,over>=0?B.zoomLiquid(LQ[over][0],now/1000):"",over>=0?cap(LQ[over][0]):"",700)}</g>`;
     if(over<0) s+=`<text x="${lens[0]}" y="${lens[1]+4}" text-anchor="middle" font-family="Inter,Arial" font-size="11" font-weight="700" fill="#2c3438">drag me</text>`;
@@ -6341,7 +6341,7 @@ B.DissolveLab=function(host){
       sol.forEach(([x,y],i)=>z+=soluteG(su,x,y,i)); }
     if(mixed&&d&&sv==="water"&&A.SOLV&&(su==="nacl"||su==="sugar")) z=A.SOLV.labZoom(su,(now-mixed)/1000);
     s+=`<path d="M220 160L340 150" stroke="#2c3438" stroke-width="1.3" stroke-dasharray="4 3"/>`+B.lensSVG(450,150,104,z,"").replace(/<line[^>]*stroke-width="12"[^>]*\/>|<g class="lh".*?<\/g>/,"");
-    s+=`<text x="450" y="290" text-anchor="middle" font-family="Inter,Arial" font-size="8.5" font-weight="700" fill="#5f6b72">${!mixed?"before mixing":d?(u<1?(su==="nacl"?"dissolving: water molecules pull the ions away from the solid":"dissolving: solute particles move in among the solvent molecules"):(su==="nacl"?"dissolved: each ion is surrounded by water molecules":"dissolved: solute particles spread out among the solvent")):"does not dissolve: the solute stays together"}</text>`;
+    s+=`<text x="450" y="290" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="700" fill="#5f6b72">${!mixed?"before mixing":(d?(u<1?(su==="nacl"?"dissolving: water molecules pull the ions away|from the solid":"dissolving: solute particles move in|among the solvent molecules"):(su==="nacl"?"dissolved: each ion is surrounded|by water molecules":"dissolved: solute particles spread out|among the solvent")):"does not dissolve:|the solute stays together").split("|").map((w,i)=>`<tspan x="450" dy="${i?15:-10}">${w}</tspan>`).join("")}</text>`;
     svg.innerHTML=s; requestAnimationFrame(draw); }
   table(); requestAnimationFrame(draw); };
 })();
