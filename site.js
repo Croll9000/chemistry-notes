@@ -9892,11 +9892,12 @@ T.ConductRace=function(host){ const W=680,H=452, mats=T.CONDUCT;
   host.innerHTML=`<div class="lab-b"><p class="how">Five rods stand in a pot of hot water (90 °C). A pat of butter sits on top of each rod. Press <b>Start</b>: which butter melts first?</p><div class="controls"><button class="btn" type="button" data-r="go">Start</button><button class="btn ghost" type="button" data-r="rs">Start over</button><span class="t7-read" data-r="tm"></span></div><div class="t7-cv-wrap"></div><div class="status" aria-live="polite"></div></div>`;
   const cv=T.canvas(W,H,"Rods of five materials standing in hot water with butter on top"), c=cv.getContext("2d"); host.querySelector(".t7-cv-wrap").appendChild(cv);
   const $=s=>host.querySelector(s), msg=$(".status"); let run=false, t=0; const prog=mats.map(()=>0), melted=mats.map(()=>null), drip=mats.map(()=>0);
-  $('[data-r="go"]').addEventListener("click",()=>{ run=true; });
-  $('[data-r="rs"]').addEventListener("click",()=>{ run=false; t=0; prog.fill(0); melted.fill(null); drip.fill(0); msg.innerHTML=""; });
-  const potX=70, potW=540, waterY=300, botY=380, topY=250, rodTop=80;
-  T.loop(cv,dt=>{ if(run){ t+=dt; mats.forEach((m,i)=>{ prog[i]=Math.min(1,prog[i]+dt*.17*Math.sqrt(m[1]/401)); if(prog[i]>=1&&melted[i]==null) melted[i]=t; if(melted[i]!=null) drip[i]=Math.min(1,drip[i]+dt*.6); });
-      if(t>40){ run=false; msg.innerHTML=`The metals melted their butter first: copper (k = 401) fastest, then aluminum (k = 205), then stainless steel (k = 16.2). Glass (k = 1.12) and plastic (k = 0.28) barely warmed up. <b>The higher the thermal conductivity, the faster heat travels through the material.</b>`; } }
+  const go=$('[data-r="go"]'), name=()=>{ const w=run?"Pause":"Start"; if(go.textContent!==w) go.textContent=w; };
+  go.addEventListener("click",()=>{ if(!run&&t>END){ t=0; prog.fill(0); melted.fill(null); drip.fill(0); msg.innerHTML=""; } run=!run; name(); if(run&&!msg.innerHTML) msg.innerHTML="Watch the color move up each rod. Which butter melts first?"; });
+  $('[data-r="rs"]').addEventListener("click",()=>{ run=false; name(); t=0; prog.fill(0); melted.fill(null); drip.fill(0); msg.innerHTML=""; });
+  const END=40, SP=2, /* the clock runs at twice real speed, so the race takes 20 s */ potX=70, potW=540, waterY=300, botY=380, topY=250, rodTop=80;
+  T.loop(cv,dt=>{ if(run){ dt*=SP; t+=dt; mats.forEach((m,i)=>{ prog[i]=Math.min(1,prog[i]+dt*.17*Math.sqrt(m[1]/401)); if(prog[i]>=1&&melted[i]==null) melted[i]=t; if(melted[i]!=null) drip[i]=Math.min(1,drip[i]+dt*.6); });
+      if(t>END){ run=false; name(); msg.innerHTML=`The metals melted their butter first: copper (k = 401) fastest, then aluminum (k = 205), then stainless steel (k = 16.2). Glass (k = 1.12) and plastic (k = 0.28) barely warmed up. <b>The higher the thermal conductivity, the faster heat travels through the material.</b>`; } }
     $('[data-r="tm"]').innerHTML=`Time: <b>${t.toFixed(0)} s</b>`;
     c.fillStyle="#fff"; c.fillRect(0,0,W,H);
     /* steam */ c.strokeStyle="#b9c4c9"; c.lineWidth=3; for(let k=0;k<4;k++){ const x=potX+163+k*96; c.beginPath(); for(let y=0;y<40;y+=2){ const xx=x+Math.sin(y/7+t*3+k)*6; y?c.lineTo(xx,topY-4-y):c.moveTo(xx,topY-4); } c.stroke(); }
