@@ -49,7 +49,7 @@
 .wo-q{color:#c40000;font:800 1em/1 var(--f-body,Inter,Arial,sans-serif)}.wo-cap{font-weight:600;font-size:15px;margin-bottom:2px}
 /* one look for every table inside an example. It is quieter than the tables in the notes, so the work and the answer stand out: thin lines, and no color of its own */
 .wo table.wo-t{border-collapse:separate;border-spacing:0}
-.wo-t td,.wo-t th{padding:7px 14px;border:0;text-align:center;font:italic 19px/1.3 var(--wo-m);white-space:nowrap;background:none}.wo-t tbody tr+tr>*{border-top:1px solid #dbe5ea}
+.wo-t td,.wo-t th{padding:7px 14px;border:0;text-align:center;font:italic 19px/1.3 var(--wo-m);white-space:nowrap;background:none}.wo-t tbody tr+tr>*{border-top:1px solid #dbe5ea}.wo-t tr>*+*{border-left:1px solid #cbd8df}
 .wo-t thead>tr>*{color:var(--ink,#1b2328);border-bottom:1.5px solid #b9c8d0;font:600 15px/1.3 var(--f-body,Inter,Arial,sans-serif)}.wo-t tbody th{font:600 15px/1.3 var(--f-body,Inter,Arial,sans-serif)}
 .wo-t thead .wo-w{font-size:1em}.wo-tv thead th{font:italic 400 19px/1.3 var(--wo-m)}.wo-tr tbody th{font:italic 400 19px/1.3 var(--wo-m)}.wo-tv td,.wo-tv th{overflow-wrap:anywhere}.wo-nn{display:block;margin:0;font-size:14px}
 .wo-gv{display:block;width:fit-content;max-width:100%;margin:0 0 14px;padding:10px 18px 12px;border:1px solid var(--line,#cfdde1);border-left:5px solid var(--teal,#40bad2);border-radius:10px;background:#fff;color:var(--ink,#1b2328);font:400 16px/1.4 var(--f-body,Inter,Arial,sans-serif)}.wo-gt{display:block;margin-bottom:2px;color:var(--ink,#1b2328)}
