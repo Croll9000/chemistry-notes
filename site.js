@@ -9412,15 +9412,16 @@ T.CAP=[["Water","H₂O",4.18,"#2E75D6"],["Aluminum","Al",0.897,"#B7B7B7"],["Iron
 
 /* ---------- heat equation game: Easy = drag values from the problem, Medium = type values and units, Hard = choose the equation ---------- */
 const R=(a,b,st=1)=>Math.round((a+Math.random()*(b-a))/st)*st, pick=a=>a[Math.floor(Math.random()*a.length)];
+/* 70 g or 20 °C would leave it unclear whether the zero was measured */ const clear=f=>{ let v; do v=f(); while(v%10===0); return v; };
 const METALS=[["aluminum",0.897],["iron",0.449],["copper",0.385]];
 T.heatProblem=(hard)=>{ const kind=pick(hard?["c","c","f","v","fm","vm","cm"]:["c","c","c","f","v"]);
-  if(kind[0]==="c"){ const metal=Math.random()<.3? pick(METALS) : ["water",4.18]; const m=R(metal[0]==="water"?20:10,metal[0]==="water"?250:150,5); let t1=R(10,40), t2=R(45,95); const cool=Math.random()<.4; if(cool) [t1,t2]=[t2,t1];
+  if(kind[0]==="c"){ const metal=Math.random()<.3? pick(METALS) : ["water",4.18]; const m=clear(()=>R(metal[0]==="water"?20:10,metal[0]==="water"?250:150,5)); let t1=clear(()=>R(10,40)), t2=clear(()=>R(45,95)); const cool=Math.random()<.4; if(cool) [t1,t2]=[t2,t1];
     const dT=t2-t1, q=m*metal[1]*dT, unk=kind==="cm"?"m":"q";
     if(unk==="m"){ const qq=+Math.abs(q).toPrecision(3); return {eq:"c",unk:"m",ans:qq/(metal[1]*Math.abs(dT)),sf:3,vals:{q:[qq,"J"],c:[metal[1],"J/g·K"],t1:[t1,"°C"],t2:[t2,"°C"]},
       text:`A sample of ${metal[0]} ${cool?"releases":"absorbs"} <v k="q">${qq.toLocaleString()} J</v> of heat as its temperature changes from <v k="t1">${t1} °C</v> to <v k="t2">${t2} °C</v>. The specific heat capacity of ${metal[0]} is <v k="c">${metal[1]} J/g·K</v>. Calculate the mass of the sample.`,word:"mass"}; }
     return {eq:"c",unk:"q",ans:Math.abs(q),sign:Math.sign(q),sf:3,vals:{m:[m,"g"],c:[metal[1],"J/g·K"],t1:[t1,"°C"],t2:[t2,"°C"]},
       text:`<v k="m">${m} g</v> of ${metal[0]} ${cool?"cools":"is heated"} from <v k="t1">${t1} °C</v> to <v k="t2">${t2} °C</v>. The specific heat capacity of ${metal[0]} is <v k="c">${metal[1]} J/g·K</v>. Calculate the heat ${cool?"released":"absorbed"} by the ${metal[0]}.`,word:cool?"released":"absorbed"}; }
-  const f=kind[0]==="f", H=f?334:2260, Hs=f?"H<sub>f</sub>":"H<sub>v</sub>", m=R(5,80,1)+(Math.random()<.5?.5:0), q=m*H, rev=Math.random()<.4;
+  const f=kind[0]==="f", H=f?334:2260, Hs=f?"H<sub>f</sub>":"H<sub>v</sub>", m=clear(()=>R(5,80,1)+(Math.random()<.5?.5:0)), q=m*H, rev=Math.random()<.4;
   const what=f? (rev?"freezes at 0 °C":"melts at 0 °C") : (rev?"condenses at 100 °C":"vaporizes at 100 °C"), sub=f?(rev?"water":"ice"):(rev?"water vapor":"water");
   if(kind.length>1){ const qq=+q.toPrecision(3); return {eq:f?"f":"v",unk:"m",ans:qq/H,sf:3,vals:{q:[qq,"J"],H:[H,"J/g"]},text:`The heat of ${f?"fusion":"vaporization"} of water is <v k="H">${H} J/g</v>. What mass of ${sub} ${what} when <v k="q">${qq.toLocaleString()} J</v> of heat is ${rev?"released":"absorbed"}?`,word:"mass"}; }
   return {eq:f?"f":"v",unk:"q",ans:q,sign:rev?-1:1,sf:3,vals:{m:[m,"g"],H:[H,"J/g"]},text:`A <v k="m">${m} g</v> sample of ${sub} ${what}. The heat of ${f?"fusion":"vaporization"} of water is <v k="H">${H} J/g</v>. Calculate the heat ${rev?"released":"absorbed"}.`,word:rev?"released":"absorbed"}; };
@@ -10269,7 +10270,7 @@ T.CapacityDemo=function(host){ const m=10.0, T0=20.0, P=20; let q=0, auto=false,
 
 /* ---------- melting vs. boiling with the same heater: watch how much of each changes phase ---------- */
 T.LatentDemo=function(host){ const P=100, m=50, W=660,H=340;
-  host.innerHTML=`<div class="lab-b"><p class="how">Both hot plates deliver the same heat: 100 J every second. The left beaker holds 50 g of ice at 0 °C; the right beaker holds 50 g of water boiling at 100 °C. Press <b>Start</b>.</p>
+  host.innerHTML=`<div class="lab-b"><p class="how">Both hot plates deliver the same heat: 100 J every second. The left beaker holds 50.0 g of ice at 0 °C; the right beaker holds 50.0 g of water boiling at 100 °C. Press <b>Start</b>.</p>
     <div class="controls"><button class="btn" type="button" data-r="go">Start</button><button class="btn ghost sm" type="button" data-r="rs">Start over</button><span class="t7-read" data-r="t"></span></div><div class="t7-cv-wrap"></div><div class="status" aria-live="polite"></div></div>`;
   const cv=T.canvas(W,H,"Ice melting in one beaker and water boiling in another, heated at the same rate"), c=cv.getContext("2d"); host.querySelector(".t7-cv-wrap").appendChild(cv);
   const $=s=>host.querySelector(s), msg=$(".status"); let q=0, run=false, t=0; const bub=[...Array(14)].map((_,i)=>({x:Math.random(),y:Math.random()}));
@@ -10278,18 +10279,18 @@ T.LatentDemo=function(host){ const P=100, m=50, W=660,H=340;
   const beaker=(x,y,w,h)=>{ c.lineWidth=3.5; c.strokeStyle=INK; c.beginPath(); c.moveTo(x-6,y-4); c.lineTo(x,y+2); c.lineTo(x,y+h); c.lineTo(x+w,y+h); c.lineTo(x+w,y+2); c.lineTo(x+w+6,y-4); c.stroke(); };
   const plate=(x,y,w,on)=>{ c.fillStyle=on?"#e8553a":"#9aa7ad"; c.fillRect(x-10,y+4,w+20,10); c.lineWidth=2; c.strokeStyle=INK; c.strokeRect(x-10,y+4,w+20,10); c.fillStyle="#dfe5e8"; c.fillRect(x-18,y+14,w+36,28); c.strokeRect(x-18,y+14,w+36,28); T.label(c,x+w/2,y+33,"100 J/s",{fs:12}); };
   const therm=(x,y,val)=>{ c.fillStyle="#f6fbfd"; c.fillRect(x-6,y,12,110); c.lineWidth=2; c.strokeStyle=INK; c.strokeRect(x-6,y,12,110); c.beginPath(); c.arc(x,y+118,10,0,7); c.fillStyle="#e23b3b"; c.fill(); c.stroke(); const fr=val/110; c.fillStyle="#e23b3b"; c.fillRect(x-3,y+110-104*fr,6,104*fr+4); T.label(c,x,y-8,val+" °C",{fs:14,c:"#c40000"}); };
-  T.loop(cv,dt=>{ if(run){ t+=dt; q=Math.min(m*334,q+P*dt*8); if(q>=m*334){ run=false; $('[data-r="go"]').textContent="Start"; msg.innerHTML=`In the time it took to melt all 50 g of ice (16,700 J), only <b>${(16700/2260).toFixed(1)} g</b> of water boiled away. Vaporization takes about <b>7 times</b> as much heat per gram as melting (H<sub>v</sub> = 2260 J/g vs. H<sub>f</sub> = 334 J/g): pulling liquid particles completely apart into a gas takes much more energy than loosening a solid into a liquid.`; } }
+  T.loop(cv,dt=>{ if(run){ t+=dt; q=Math.min(m*334,q+P*dt*8); if(q>=m*334){ run=false; $('[data-r="go"]').textContent="Start"; msg.innerHTML=`In the time it took to melt all 50.0 g of ice (16,700 J), only <b>${(16700/2260).toFixed(1)} g</b> of water boiled away. Vaporization takes about <b>7 times</b> as much heat per gram as melting (H<sub>v</sub> = 2260 J/g vs. H<sub>f</sub> = 334 J/g): pulling liquid particles completely apart into a gas takes much more energy than loosening a solid into a liquid.`; } }
     const melted=q/334, boiled=q/2260; $('[data-r="t"]').innerHTML=`Heat added to each: <b>${Math.round(q).toLocaleString()} J</b> (${(q/P).toFixed(0)} s)`;
     c.fillStyle="#fff"; c.fillRect(0,0,W,H);
     /* left: ice melting */ const lx=70, ly=110, bw=170, bh=150; const water=melted/m; c.fillStyle="#cfe9f7"; const wl=12+water*70; c.fillRect(lx+2,ly+bh-wl,bw-4,wl);
     const ice=1-water; if(ice>0.002){ const sz=36*Math.sqrt(ice); c.fillStyle="#f1fafe"; c.strokeStyle="#6aa9cf"; c.lineWidth=2.2; for(let k=0;k<4;k++){ const x=lx+14+k*38+(36-sz)/2, y=Math.min(ly+bh-3-sz,ly+bh-wl-sz*.45); c.fillRect(x,y,sz,sz); c.strokeRect(x,y,sz,sz); } }
     beaker(lx,ly,bw,bh); plate(lx,ly+bh,bw,run); if(run) [.3,.7].forEach((f,k)=>{ const ph=(t*.8+k/2)%1; AS.EN.heatC(c,lx+bw*f,ly+bh-8-ph*24,0,20,Math.sin(ph*Math.PI)); }); therm(lx+bw-20,ly-30,0);
-    T.label(c,lx+bw/2,40,"Ice at 0 °C: melting",{fs:16,c:"#00843c"}); T.label(c,lx+bw/2,ly+bh+66,`Melted: ${melted.toFixed(1)} g of 50 g`,{fs:15});
+    T.label(c,lx+bw/2,40,"Ice at 0 °C: melting",{fs:16,c:"#00843c"}); T.label(c,lx+bw/2,ly+bh+66,`Melted: ${melted.toFixed(1)} g of 50.0 g`,{fs:15});
     /* right: water boiling */ const rx=420; const left=1-boiled/m, wl2=12+left*70; c.fillStyle="#cfe9f7"; c.fillRect(rx+2,ly+bh-wl2,bw-4,wl2);
     bub.forEach((b,i)=>{ if(run){ b.y+=dt*1.4; if(b.y>1){ b.y=0; b.x=Math.random(); } } const x=rx+14+b.x*(bw-28), y=ly+bh-6-b.y*(wl2-10); c.beginPath(); c.arc(x,y,3+b.y*3,0,7); c.lineWidth=1.5; c.strokeStyle="#5f6b72"; c.stroke(); });
     c.strokeStyle="#b9c4c9"; c.lineWidth=3; for(let k=0;k<3;k++){ const x=rx+40+k*45; c.beginPath(); for(let y=0;y<60;y+=2){ const xx=x+Math.sin(y/8+t*4+k)*6; y?c.lineTo(xx,ly-8-y):c.moveTo(xx,ly-8); } c.stroke(); }
     beaker(rx,ly,bw,bh); plate(rx,ly+bh,bw,run); if(run) [.3,.7].forEach((f,k)=>{ const ph=(t*.8+k/2)%1; AS.EN.heatC(c,rx+bw*f,ly+bh-8-ph*24,0,20,Math.sin(ph*Math.PI)); }); therm(rx+bw-20,ly-30,100);
-    T.label(c,rx+bw/2,40,"Water at 100 °C: boiling",{fs:16,c:"#c40000"}); T.label(c,rx+bw/2,ly+bh+66,`Boiled away: ${boiled.toFixed(1)} g of 50 g`,{fs:15}); });
+    T.label(c,rx+bw/2,40,"Water at 100 °C: boiling",{fs:16,c:"#c40000"}); T.label(c,rx+bw/2,ly+bh+66,`Boiled away: ${boiled.toFixed(1)} g of 50.0 g`,{fs:15}); });
 };
 })();
 
@@ -10723,8 +10724,8 @@ T.figKC=()=>{ let s="";
   s+=panel(400,"Specific heat capacity (c)","How MUCH heat changes its temperature?");
   /* same heat added to 100 g of water and 100 g of iron */
   const thermo=(x,fr,read,col)=>A.U1.thermo(x,120,126,14,12,fr)+TT(x,108,read,{fs:15,c:col});
-  s+=`<path d="M425 200h110v80q0 8-8 8h-94q-8 0-8-8z" fill="#9fd3f2" stroke="${INK}" stroke-width="2.5"/>`+TT(480,250,"100 g water",{fs:13});
-  s+=`<rect x="600" y="215" width="100" height="60" rx="5" fill="#8e979c" stroke="${INK}" stroke-width="2.5"/>`+TT(650,250,"100 g iron",{fs:13,c:"#fff"});
+  s+=`<path d="M425 200h110v80q0 8-8 8h-94q-8 0-8-8z" fill="#9fd3f2" stroke="${INK}" stroke-width="2.5"/>`+TT(480,250,"100.0 g water",{fs:13});
+  s+=`<rect x="600" y="215" width="100" height="60" rx="5" fill="#8e979c" stroke="${INK}" stroke-width="2.5"/>`+TT(650,250,"100.0 g iron",{fs:13,c:"#fff"});
   s+=thermo(560,.22,"+4.8 °C",B)+thermo(728,.85,"+44.5 °C",R);
   s+=`<rect x="438" y="292" width="300" height="22" rx="5" fill="#F2B705" stroke="${INK}" stroke-width="1.5"/>`+TT(588,308,"2000 J of heat added to each",{fs:13});
   s+=TT(585,334,"c (water) = 4.18   ·   c (iron) = 0.449 J/g·K",{fs:13.5,c:P});
@@ -10897,8 +10898,8 @@ T.LabelHeat=function(host){ let si=0, dd=null;
 /* ---------- Hot or Cold Dissolving: 10 g of KCl or CaCl2 in 50 mL of water ---------- */
 const SALTS2={KCl:{name:"Potassium chloride, KCl",M:74.55,dH:17.22},CaCl2:{name:"Calcium chloride, CaCl₂",M:110.98,dH:-81.33}};
 T.DissolveLab=function(host){ const W=640,H=300, T0=22.0;
-  host.innerHTML=`<div class="lab-b"><p class="how">Choose a salt and press <b>Add 10 g</b>. The thermometer is read every 2 minutes and the data table fills in. Then decide whether dissolving the salt is endothermic or exothermic.</p>
-    <div class="controls"><div class="seg" data-r="salt"><button type="button" data-v="KCl" aria-pressed="true">KCl</button><button type="button" data-v="CaCl2" aria-pressed="false">CaCl₂</button></div><button class="btn" type="button" data-r="go">Add 10 g</button><button class="btn ghost" type="button" data-r="rs">Start over</button></div>
+  host.innerHTML=`<div class="lab-b"><p class="how">Choose a salt and press <b>Add 10.0 g</b>. The thermometer is read every 2 minutes and the data table fills in. Then decide whether dissolving the salt is endothermic or exothermic.</p>
+    <div class="controls"><div class="seg" data-r="salt"><button type="button" data-v="KCl" aria-pressed="true">KCl</button><button type="button" data-v="CaCl2" aria-pressed="false">CaCl₂</button></div><button class="btn" type="button" data-r="go">Add 10.0 g</button><button class="btn ghost" type="button" data-r="rs">Start over</button></div>
     <div class="t7-row"><div class="t7-cv-wrap" data-r="cv" style="max-width:640px"></div><div class="tbl-wrap" style="flex:0 1 260px"><table class="nt" data-r="tbl"></table></div></div>
     <div class="controls" data-r="ask" hidden><span class="ctl-label">Dissolving this salt is</span><div class="seg"><button type="button" data-v="endo">Endothermic</button><button type="button" data-v="exo">Exothermic</button></div></div>
     <div class="status" data-r="msg" aria-live="polite"></div></div>`;
@@ -10907,7 +10908,7 @@ T.DissolveLab=function(host){ const W=640,H=300, T0=22.0;
   const dT=s=>{ const S=SALTS2[s], q=10/S.M*S.dH*1000; return -q/(60*4.18); };
   const temp=tm=>{ if(tm<0) return T0; const d=dT(salt); return T0+d*(1-Math.exp(-tm/0.9))-(d)*0.03*Math.max(0,tm-2); };
   function table(){ $("tbl").innerHTML=`<tr><th>Time (min)</th><th>Temperature (°C)</th></tr>`+[0,2,4,6,8,10].map(m=>`<tr><td>${m}</td><td>${rows[m]!==undefined?rows[m].toFixed(1):""}</td></tr>`).join(""); }
-  function reset(){ t=-1; rows=[]; grains=[]; table(); $("ask").hidden=true; $("msg").className="status"; $("msg").innerHTML=`${SALTS2[salt].name}: 10 g, added to 50 mL of water at ${T0.toFixed(1)} °C.`; A.$$('[data-r="ask"] button',host).forEach(b=>b.className=""); }
+  function reset(){ t=-1; rows=[]; grains=[]; table(); $("ask").hidden=true; $("msg").className="status"; $("msg").innerHTML=`${SALTS2[salt].name}: 10.0 g, added to 50.0 mL of water at ${T0.toFixed(1)} °C.`; A.$$('[data-r="ask"] button',host).forEach(b=>b.className=""); }
   $("go").addEventListener("click",()=>{ if(t>=0) return; t=0; rows[0]=T0; table(); for(let i=0;i<40;i++) grains.push({x:200+Math.random()*120,y:60+Math.random()*30,v:30+Math.random()*40,r:3+Math.random()*2}); });
   $("rs").addEventListener("click",reset);
   A.$$('[data-r="salt"] button',host).forEach(b=>b.addEventListener("click",()=>{ salt=b.dataset.v; A.$$('[data-r="salt"] button',host).forEach(x=>x.setAttribute("aria-pressed",String(x===b))); reset(); }));
@@ -10928,13 +10929,13 @@ T.DissolveLab=function(host){ const W=640,H=300, T0=22.0;
     c.strokeStyle=INK; c.lineWidth=3; c.lineJoin="round"; c.beginPath(); c.moveTo(bx0-10,btop-6); c.quadraticCurveTo(bx0-2,btop-2,bx0,btop+8); c.lineTo(bx0,bbot-6); c.quadraticCurveTo(bx0,bbot,bx0+6,bbot); c.lineTo(bx1-6,bbot); c.quadraticCurveTo(bx1,bbot,bx1,bbot-6); c.lineTo(bx1,btop); c.lineTo(bx1+5,btop-4); c.stroke();
     T.label(c,bx0+26,btop+18,"mL",{fs:14,c:"#5f6b72"});
     /* the salt: a weighing boat above the beaker until it is added */
-    if(t<0){ c.fillStyle="#fff"; c.strokeStyle=INK; c.lineWidth=2; c.beginPath(); c.moveTo(196,46); c.lineTo(204,30); c.lineTo(276,30); c.lineTo(284,46); c.closePath(); c.fill(); c.stroke(); c.fillStyle="#f2f2f2"; c.beginPath(); c.moveTo(210,32); c.quadraticCurveTo(240,16,270,32); c.fill(); c.stroke(); T.label(c,240,18,`10 g ${salt==="CaCl2"?"CaCl₂":"KCl"}`,{fs:16}); }
+    if(t<0){ c.fillStyle="#fff"; c.strokeStyle=INK; c.lineWidth=2; c.beginPath(); c.moveTo(196,46); c.lineTo(204,30); c.lineTo(276,30); c.lineTo(284,46); c.closePath(); c.fill(); c.stroke(); c.fillStyle="#f2f2f2"; c.beginPath(); c.moveTo(210,32); c.quadraticCurveTo(240,16,270,32); c.fill(); c.stroke(); T.label(c,240,18,`10.0 g ${salt==="CaCl2"?"CaCl₂":"KCl"}`,{fs:16}); }
     grains.forEach(g=>{ if(g.y<262){ g.y+=g.v*dt; } g.r=Math.max(0,g.r-dt*(t>0?1.6:0)); if(g.r>0){ c.beginPath(); c.arc(g.x,g.y,g.r,0,7); c.fillStyle="#fff"; c.fill(); c.lineWidth=1; c.strokeStyle=INK; c.stroke(); } });
     /* thermometer standing in the water (same drawing as the other thermometers) */
     const fr=(cur+10)/60; A.U1.cvThermo(c,300,24,230,14,12,fr,"#e23b3b");
     const lvY=24+230-(230-7)*Math.max(0,Math.min(1,fr)); c.strokeStyle="#5f6b72"; c.lineWidth=1.2; c.setLineDash([3,3]); c.beginPath(); c.moveTo(310,lvY); c.lineTo(392,lvY); c.stroke(); c.setLineDash([]);
     T.label(c,398,lvY+5,`${cur.toFixed(1)} °C`,{fs:16,a:"start",c:cur<T0-0.2?B:cur>T0+0.2?R:INK});
-    T.label(c,260,296,`50 mL water${t>=0?" + 10 g "+(salt==="CaCl2"?"CaCl₂":"KCl"):""}`,{fs:16});
+    T.label(c,260,296,`50.0 mL water${t>=0?" + 10.0 g "+(salt==="CaCl2"?"CaCl₂":"KCl"):""}`,{fs:16});
     /* stopwatch */
     const sx=560,sy=120,sr=40, tm=t<0?0:t; c.fillStyle="#5f6b72"; c.fillRect(sx-7,sy-sr-14,14,10); c.beginPath(); c.arc(sx,sy,sr+5,0,7); c.fillStyle="#2b3a42"; c.fill(); c.beginPath(); c.arc(sx,sy,sr,0,7); c.fillStyle="#fff"; c.fill();
     c.strokeStyle=INK; c.lineWidth=1.5; for(let k=0;k<12;k++){ const a=k/12*Math.PI*2; c.beginPath(); c.moveTo(sx+Math.sin(a)*(sr-3),sy-Math.cos(a)*(sr-3)); c.lineTo(sx+Math.sin(a)*(sr-(k%3?7:11)),sy-Math.cos(a)*(sr-(k%3?7:11))); c.stroke(); }
@@ -14567,7 +14568,7 @@ T.figBeach=()=>{ const W=680,H=300; let s=`<defs><linearGradient id="bch-sky" x1
 
 /* thermal conductivity vs. specific heat capacity, as two animations side by side */
 T.KCDemo=function(host){ const W=760,H=360; let t=0, run=false;
-  host.innerHTML=`<div class="lab-b"><p class="how">Press <b>Start</b>. On the left, a copper spoon and a plastic spoon stand in the same hot coffee. On the right, 100 g of water and 100 g of iron each receive the same 2000 J of heat.</p>
+  host.innerHTML=`<div class="lab-b"><p class="how">Press <b>Start</b>. On the left, a copper spoon and a plastic spoon stand in the same hot coffee. On the right, 100.0 g of water and 100.0 g of iron each receive the same 2000 J of heat.</p>
     <div class="controls"><button class="btn" type="button" data-r="go">Start</button><button class="btn ghost" type="button" data-r="rs">Start over</button><span class="score-chip" data-r="t"></span></div>
     <div class="t7-cv-wrap" data-r="cv"></div><div class="status" aria-live="polite"></div></div>`;
   const cv=T.canvas(W,H,"Left: heat travels up a copper spoon much faster than up a plastic spoon. Right: the same heat raises the temperature of iron much more than water."), c=cv.getContext("2d"); host.querySelector('[data-r="cv"]').appendChild(cv);
@@ -14593,7 +14594,7 @@ T.KCDemo=function(host){ const W=760,H=360; let t=0, run=false;
     /* water vs iron with thermometers */
     const q=2000*t/tmax, Tw=20+q/(100*4.18), Ti=20+q/(100*.449);
     const blk=(x,lab,fill,Tc)=>{ c.fillStyle=fill; c.fillRect(x-12,250,114,60); c.strokeStyle=INK; c.lineWidth=2.5; c.strokeRect(x-12,250,114,60); T.label(c,x+45,287,lab,{fs:16,c:"#fff"}); A.U1.cvThermo(c,x+45,96,130,14,13,(Tc-10)/60,"#e23b3b",Tc.toFixed(1)+" °C"); };
-    blk(420,"100 g water","#4c9ad6",Tw); blk(600,"100 g iron","#7b878d",Ti); if(run) [492,672].forEach((x,k)=>{ const ph=(performance.now()/1300+k/2)%1; AS.EN.heatC(c,x,226+ph*12,180,22,.35+.65*Math.sin(ph*Math.PI)); });
+    blk(420,"100.0 g water","#4c9ad6",Tw); blk(600,"100.0 g iron","#7b878d",Ti); if(run) [492,672].forEach((x,k)=>{ const ph=(performance.now()/1300+k/2)%1; AS.EN.heatC(c,x,226+ph*12,180,22,.35+.65*Math.sin(ph*Math.PI)); });
     c.fillStyle="#F2B705"; c.fillRect(408,318,294,24); c.strokeStyle=INK; c.lineWidth=1.5; c.strokeRect(408,318,294,24); T.label(c,555,336,`heat added to each: ${Math.round(q)} J`,{fs:16,c:INK});
     host.querySelector('[data-r="t"]').innerHTML=`Time: <b>${(t*10).toFixed(0)} s</b>`; });
 };
