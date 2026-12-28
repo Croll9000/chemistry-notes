@@ -30,6 +30,7 @@
      good     what to say when it is right
      pic      () => {w, h, g, aria, at:{id:[x, y]}, box:{id:[x, y]}, crop:[x, y, w, h]}: the drawing (SVG), the point each line ends at, and the middle of each box.
               On a narrow screen, numbers take the place of the boxes. Students tap a number and then its label, and the label goes on an empty part of the picture. crop is the part of the picture to show then, and keep:[[left, top, right, bottom]] are places, such as words, that no label covers.
+              ink (SVG) has shapes over the parts that labels stay off, for a picture with a background of its own, such as a night sky.
               pic gets the size of the picture on the screen (1 = full size), so that words in it can be drawn larger on a phone
      draw     instead of pic: el => {} draws a picture that has its own numbers 1, 2, 3..., such as AS.CURVE with tags. The boxes are in a list, or on the picture on a narrow screen
 
@@ -182,7 +183,7 @@ AS.LABEL.pad=function(host,o={}){ styles(); host.classList.add("dlb"); let q=o.q
   function fits(P,w,bw){ if(!P||w<P.w*.8) return false; const k=w/P.w, R=q.places.map(pl=>{ const [x,y]=spot(P,pl.id,k,bw,w); return {x,y,id:pl.id}; }), bh=52;
     return R.every((a,i)=>R.every((b,j)=>j<=i||Math.abs(a.x-b.x)>=bw+6||Math.abs(a.y-b.y)>=bh))&&R.every(a=>q.places.every(pl=>{ const [x,y]=P.at[pl.id]; return Math.abs(a.x-x*k)>bw/2||Math.abs(a.y-y*k)>bh/2; })); }
   /* small labels around the drawing: tries wider and narrower edges, and keeps the best */
-  function plan(P,avail,z){ if(!z){ z=small(q); z.h=q.places.some(p=>p.cap)?Math.max(46,z.h):z.h; } const key=(q.id||q.ask), [x,y,w,h]=P.crop||[0,0,P.w,P.h], pad=Math.max(w,h)*.5, box=[x-pad,y-pad,w+2*pad,h+2*pad], cover=ink(key,`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="480" height="${Math.round(480*box[3]/box[2])}" viewBox="${box.join(" ")}">${P.g}</svg>`,box,later)||(()=>0);
+  function plan(P,avail,z){ if(!z){ z=small(q); z.h=q.places.some(p=>p.cap)?Math.max(46,z.h):z.h; } const key=(q.id||q.ask), [x,y,w,h]=P.crop||[0,0,P.w,P.h], pad=Math.max(w,h)*.5, box=[x-pad,y-pad,w+2*pad,h+2*pad], cover=ink(key,`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="480" height="${Math.round(480*box[3]/box[2])}" viewBox="${box.join(" ")}">${P.ink||P.g}</svg>`,box,later)||(()=>0);
     const id=[key,Math.round(avail),z.w,inks.get(key)?1:0].join(), old=plans.get(id); if(old!==undefined) return old; let best=null; const W=Math.min(avail,460);
     for(const mx of [4,z.w*.45,z.w*.8]) for(const my of [4,z.h+8,2*z.h+18]) for(const down of [4,z.h+8,2*z.h+18]){ const at1=q.pic((W-2*mx)/w), crop=at1.crop, h=crop?crop[3]:P.h, k=Math.min((W-2*mx)/w,300/h), ox=(W-w*k)/2, H=h*k+my+down; if(k*w<W*.42) continue; const A=q.places.map(p=>[ox+(P.at[p.id][0]-x)*k,my+(P.at[p.id][1]-y)*k]), r=placeAll(A,W,H,z,(a,b,c,d)=>cover(x+(a-ox)/k,y+(b-my)/k,x+(c-ox)/k,y+(d-my)/k),(at1.keep||[]).map(b=>[ox+(b[0]-x)*k,my+(b[1]-y)*k,ox+(b[2]-x)*k,my+(b[3]-y)*k])); if(!r) continue; const c=r.sum+H*.35+Math.max(0,1-k*w/W)*150; if(!best||c<best.c) best={c,W,H,k,V:[x-ox/k,y-my/k,W/k,H/k],at:Object.fromEntries(q.places.map((p,i)=>[p.id,r.P[i]]))}; }
     plans.set(id,best); return best; }
@@ -224,7 +225,7 @@ AS.LABEL.pad=function(host,o={}){ styles(); host.classList.add("dlb"); let q=o.q
   /* every change goes through here. A message about the last Check goes away when the work changes, and so do the marks of the boxes that changed */
   function change(ids){ ids.forEach(id=>delete mark[id]); held=aim=over=typing=null; note=null; log(); tell(); render(); }
   /* undo and redo. last = the work as it was before the change */
-  function log(){ past.push(last); if(past.length>80) past.shift(); next=[]; last=clone(S); }
+  function log(){ if(same2(last,S)) return; /* the same card on the same box */ past.push(last); if(past.length>80) past.shift(); next=[]; last=clone(S); }
   const same2=(a,b)=>q.places.every(p=>(a.p[p.id]||"")===(b.p[p.id]||"")&&a.ok.includes(p.id)===b.ok.includes(p.id));
   function step(from,to){ if(!from.length||drag) return; to.push(clone(S)); S=from.pop(); last=clone(S); mark={}; held=aim=over=typing=null; note=null; tell(); render(); }
   /* a label that was marked right stays right in every earlier step too, so undo never takes it away */
