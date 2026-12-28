@@ -3951,3 +3951,4 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 .cy-steps{gap:2px 8px}.cy-st+.cy-st::before{display:none}
 .te-set label:has(input){grid-template-columns:minmax(0,1fr) auto}.te-set label:has(input) input{grid-row:2;grid-column:1/-1}
 .t7-bt th,.t7-bt td{padding:7px 3px!important;font-size:14px}.t7-bt td:last-child{padding-left:20px!important;padding-right:6px!important}}
+.gc3-work{font-size:15px;line-height:1.5;margin-top:6px;overflow-wrap:anywhere}
