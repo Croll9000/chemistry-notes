@@ -3954,3 +3954,5 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 .gc3-work{font-size:15px;line-height:1.5;margin-top:6px;overflow-wrap:anywhere}
 /* a finished step in a tracker: the check mark is white on its green circle */
 .lx-track li.done span .ic{color:#fff!important;background-color:#fff}
+/* the drawing takes only the height it needs, so no gap is left under it */
+.g8-cvcol>.g8-wide,.law-left>.g8-cv{flex:none!important}
