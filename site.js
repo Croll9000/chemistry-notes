@@ -29623,7 +29623,7 @@ K.FactorSim=function(host,o={}){ FS(host,o); const f=o.f||"conc", fs=host._fs; i
         act(v,f==="surf"&&tl[0]==="grind"); }}); }); }
   if(f==="pres"){ /* a piston handle: drag it down to raise the pressure */ pan.style.position="relative"; const h=document.createElement("div"); h.className="mo-piston"; h.innerHTML=`<span>↕ drag piston</span>`; h.title="Drag the piston handle up or down"; pan.appendChild(h); h.tabIndex=0; h.setAttribute("role","slider"); h.setAttribute("aria-label","pressure on the gases");
     const CH=210, topOf=v=>Math.round(CH-(CH-8)*(1/+v));
-    const place=(v,yPx)=>{ const r=cv.getBoundingClientRect(), pr=pan.getBoundingClientRect(), sc=r.height/CH; const y=yPx!=null?yPx:(r.top-pr.top)+topOf(v)*sc; h.style.top=(y-34)+"px"; h.style.left=((r.left-pr.left)+r.width/2-40)+"px"; };
+    const place=(v,yPx)=>{ const r=cv.getBoundingClientRect(), pr=pan.getBoundingClientRect(), sc=r.height/CH; const y=yPx!=null?yPx:(r.top-pr.top)+topOf(v)*sc; h.style.top=(y-34)+"px"; h.style.left=((r.left-pr.left)+r.width/2-52)+"px"; };
     const gas=()=>{ const b=host.querySelector('[data-r="ph"] button[aria-pressed="true"]'); return !b||b.dataset.v==="g"; };
     const sync=()=>{ h.hidden=!gas(); place(cur()); }; setTimeout(sync,50); window.addEventListener("resize",sync); host.addEventListener("click",()=>setTimeout(sync,30));
     h.addEventListener("pointerdown",e=>{ if(go.disabled) return; e.preventDefault(); h.setPointerCapture(e.pointerId); const r=cv.getBoundingClientRect(), pr=pan.getBoundingClientRect(), sc=r.height/CH; let v=cur();

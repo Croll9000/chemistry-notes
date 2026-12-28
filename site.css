@@ -3232,9 +3232,9 @@ h4.th-e{color:#b00000}h4.th-s{color:#1d5bb0}
 .mo-two>*{flex:1 1 300px;max-width:420px}
 .e61-left.mo-hot canvas{box-shadow:0 0 0 5px #fbd3c3,0 0 18px 6px rgba(224,80,42,.35)}
 .e61-left.mo-cold canvas{box-shadow:0 0 0 5px #d6e9fb,0 0 18px 6px rgba(80,140,220,.35)}
-.mo-piston{position:absolute;width:80px;white-space:nowrap;height:26px;border-radius:13px;background:#1F8FA8;color:#fff;font:700 11px Inter,Arial;display:flex;align-items:center;justify-content:center;cursor:ns-resize;box-shadow:0 2px 6px rgba(0,0,0,.25);touch-action:none;z-index:2;user-select:none}
+.mo-piston{position:absolute;width:104px;white-space:nowrap;height:26px;border-radius:13px;background:#1F8FA8;color:#fff;font:700 11px Inter,Arial;display:flex;align-items:center;justify-content:center;cursor:ns-resize;box-shadow:0 2px 6px rgba(0,0,0,.25);touch-action:none;z-index:2;user-select:none}
 .mo-piston:focus-visible{outline:3px solid #E07B00}
-.mo-piston::after{content:"";position:absolute;left:38px;top:26px;width:4px;height:8px;background:#1F8FA8}
+.mo-piston::after{content:"";position:absolute;left:50px;top:26px;width:4px;height:8px;background:#1F8FA8}
 
 /* Unit 16 Organic (Dec 17): molecule builder, reaction lab, organic games */
 .ob-row{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
