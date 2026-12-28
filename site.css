@@ -3281,7 +3281,7 @@ h4.th-e{color:#b00000}h4.th-s{color:#1d5bb0}
 .og-pic{display:flex;justify-content:center;padding:6px 0;min-height:120px;align-items:center}
 .og-in{font-size:18px;padding:8px 10px;border:1.5px solid #9fb3bb;border-radius:8px;min-width:min(260px,100%);max-width:100%;box-sizing:border-box}
 .og-in.ok{background:var(--good-bg);border-color:#00843c}.og-in.no{background:var(--bad-bg);border-color:#c40000}
-.og-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+.og-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:100%}.og-row>label{min-width:0;max-width:100%}
 .og-tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:46px;padding:6px;border-radius:10px}
 .og-tile{border:1.5px solid var(--teal);border-radius:8px;background:#fff;padding:6px 10px;font:600 18px Inter,Arial;cursor:grab;touch-action:none;user-select:none}
 .og-slots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:52px;padding:8px;border:2px dashed #9fb3bb;border-radius:10px;background:#fbfdfe}
