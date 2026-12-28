@@ -200,8 +200,8 @@ A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:1
     if(left==="") left="0"; return {left,right,val:parseFloat(left+"."+(right||"0"))}; }
   function msg(h,c=""){ const m=A.$("#dh-msg"); m.className="status "+c; m.innerHTML=h; }
   /* the number stays on one line: it gets smaller until it fits */
-  function fit(){ ["#dh-orig","#dh-num"].forEach(q=>{ const e=A.$(q); e.style.fontSize=""; const w=e.parentElement.clientWidth-32, r=document.createRange(); r.selectNodeContents(e);
-    for(let i=0;i<4;i++){ const t=r.getBoundingClientRect().width; if(!w||t<=w) break; const fs=parseFloat(getComputedStyle(e).fontSize); e.style.fontSize=Math.max(13,Math.floor(fs*w/t))+"px"; } }); }
+  function fit(){ ["#dh-orig","#dh-num"].forEach(q=>{ const e=A.$(q); e.style.fontSize=e.style.letterSpacing=""; const w=e.parentElement.clientWidth-32, r=document.createRange(); r.selectNodeContents(e);
+    for(let i=0;i<4;i++){ const t=r.getBoundingClientRect().width; if(!w||t<=w) break; e.style.letterSpacing="0"; const fs=parseFloat(getComputedStyle(e).fontSize); e.style.fontSize=Math.max(13,Math.floor(fs*w/t))+"px"; } }); }
   window.addEventListener("resize",fit); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fit);
   function draw(){ const v=view(); A.$("#dh-orig").innerHTML=`<span class="muted" style="font-size:16px;font-family:Inter;display:block">Starting number:</span> ${withCommas(orig)}`;
     A.$("#dh-num").innerHTML=`${withCommas(v.left)}<span class="dpt">.</span>${v.right}${k!==0||true?` × 10<sup style="color:#E00000">${k<0?"−"+(-k):k}</sup>`:""}`;
