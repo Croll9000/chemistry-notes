@@ -219,7 +219,7 @@ A.$("#rx-art").innerHTML=U.pairFig(`<span style="color:#005ea3">Reactants: hydro
     if(!cur||answered) return; answered=true;
     const ok=b.dataset.k===cur.kind; ok?g.win():g.lose(); A.$$("#rx-btns button").forEach(x=>x.classList.remove("right","wrong")); b.classList.add(ok?"right":"wrong");
     A.$$("#rx-card .after-hide").forEach(x=>x.classList.replace("after-hide","after-show")); A.$("#rx-eq").className="rx-eq rp-eq after-show";
-    g.msg(`${ok?"✔ Correct":"✘ Not quite"}: a <b>${cur.kind==="p"?"physical":"chemical"} change</b>. ${cur.why}`,ok?"good":"bad");
+    g.msg(`${ok?"✔ ":"✘ "}This is a <b>${cur.kind==="p"?"physical":"chemical"} change</b>. ${cur.why}`,ok?"good":"bad");
   }));
   start(EXP[0]);
 })();
