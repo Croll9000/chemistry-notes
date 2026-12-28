@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Diagram Labeling Builder</title>
+<meta name="claude:search" content="Interactive chemistry diagrams for students to label by dragging cards or typing names: voltaic and electrolytic cells, heating and cooling curves, a titration curve, filtration, distillation, a titration setup and a nuclear power plant. It gives hints and checks every label.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&display=swap">
+<link rel="stylesheet" href="site.css"><link rel="stylesheet" href="boxes.css">
+</head>
+<body>
+<main class="wrap">
+  <section class="lab" id="labels"><div class="lab-h"><span class="tag t-prac">Practice</span><h3>Label the Diagram</h3></div><div id="lb-host" style="padding:16px 18px"></div></section>
+</main>
+<script>window.SITE_MODE="gsites";</script>
+<script src="site.js"></script>
+<script src="curve.js"></script>
+<script src="label-builder.js"></script>
+<script src="label-questions.js"></script>
+<script>{ const Q=AS.LABEL.Q; window._lq=AS.LABEL.quiz(document.getElementById("lb-host"),[Q.voltaic,Q.electrolytic,Q.heating,Q.cooling,Q.curve,Q.filtration,Q.distillation,Q.titration,Q.plant],{key:"label-builder"}); }</script>
+</body>
+</html>
