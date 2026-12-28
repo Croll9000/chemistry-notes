@@ -31418,6 +31418,8 @@ const UN={"°C":["°c","c","deg c","degc","degrees c","degrees celsius","celsius
 S0.normU=u=>{ const r0=String(u||"").replace(/[⁰-⁹]/g,"").trim(); if(r0==="M"||r0==="m") return r0;  /* M (molarity) is not m (molality) */
   const s=r0.toLowerCase().replace(/\s+/g," "); if(!s) return ""; for(const [k,a] of Object.entries(UN)) if(k.toLowerCase()===s||a.includes(s)) return k; return s; };
 S0.nice=v=>{ const a=Math.abs(v); return a>=1000? String(+v.toPrecision(4)) : a>=100? String(+v.toFixed(1)) : a>=10? String(+v.toFixed(2)) : String(+v.toPrecision(3)); };
+/* a shown answer keeps its three sig figs: 9.60, not 9.6 */
+S0.sf3=v=>{ const s=(+v).toPrecision(3); return /e/.test(s)?String(+s):s; };
 S0.show=v=>(+S0.nice(v)).toLocaleString("en-US",{maximumSignificantDigits:6});  /* 35,700 with its comma, as in the problem */
 S0.q=q=>q? `${(+q[0]).toLocaleString("en-US")} ${q[1]}` : "";
 const num=t=>{ const p=A.parseTyped(String(t==null?"":t)); return p? p.v : NaN; };
@@ -31546,7 +31548,7 @@ S0.game=function(host,def){
         if(typeof cr==="string"){ A.markBox(inp,null); return {prompt:cr}; } A.markBox(inp,cr===true); if(cr!==true) return {ok:false,msg:s.hint(S,num(inp.value))};
         S.answer=num(inp.value); return {ok:true,msg:s.good?s.good(S):null}; },
       fill(s,S,body,lv){ if(lv==="hard"){ A.$$("input[data-sv^='sb-']",body).forEach(i=>{ i.value=String(S.qOf(i.dataset.sv.slice(3))[0]); }); A.$$("input[data-sv^='su-']",body).forEach(i=>{ i.value=S.qOf(i.dataset.sv.slice(3))[1]; }); }
-        if(S._ds){ const ent=()=>new KeyboardEvent("keydown",{key:"Enter",bubbles:true}), pl=S._ds.placement(); A.$$(".g8-ss",body).forEach(e=>{ const k=e.dataset.t; if(Object.entries(pl).some(([id,w])=>w===k&&S._ds.baseOf(id)===k)) return; const src=body.querySelectorAll(".sv-pool .tx-extra")[S._dsOrder.indexOf(k)]; if(src){ src.dispatchEvent(ent()); e.dispatchEvent(ent()); } }); } body.querySelector('[data-sv="ans"]').value=String(+s.wants(S)[0].toPrecision(3)); } },
+        if(S._ds){ const ent=()=>new KeyboardEvent("keydown",{key:"Enter",bubbles:true}), pl=S._ds.placement(); A.$$(".g8-ss",body).forEach(e=>{ const k=e.dataset.t; if(Object.entries(pl).some(([id,w])=>w===k&&S._ds.baseOf(id)===k)) return; const src=body.querySelectorAll(".sv-pool .tx-extra")[S._dsOrder.indexOf(k)]; if(src){ src.dispatchEvent(ent()); e.dispatchEvent(ent()); } }); } body.querySelector('[data-sv="ans"]').value=S0.sf3(s.wants(S)[0]); } },
     cancel:{
       html(s,S,lv){ S.cancel=S.cancel||{}; return (s.tip?`<p class="muted g8-tip">${s.tip(S,lv)}</p>`:"")+`<div class="g8-cgl"><div class="g8-eq">${s.eq(S,v=>`<button type="button" class="g8-var${S.cancel[v[0]]?" x":""}" data-v="${v[0]}">${v[0]}<sub>${v.slice(1)}</sub></button>`)}</div></div>`; },
       wire(s,S,body,ctl){ A.$$(".g8-var",body).forEach(b=>b.addEventListener("click",()=>{ const v=b.dataset.v; S.cancel[v]=S.cancel[v]?0:1; ctl.reopen(); A.$$(`.g8-var[data-v="${v}"]`,body).forEach(x=>x.classList.toggle("x",!!S.cancel[v])); })); },
@@ -31819,7 +31821,7 @@ S0.avoDef=function(){
         setup:S=>S.Pb.unk==="V2"? "V₂ = V₁n₂ ÷ n₁." : "n₂ = n₁V₂ ÷ V₁."},
       {id:"unit",type:"unit",title:"Write the final answer with units",unkLabel:S=>lab(S.Pb.unk),options:()=>["L","mL","mol","atm","K"],right:S=>S.Pb.ansU,
         bad:S=>S.Pb.unk[0]==="V"?"The new volume has the same unit as the starting volume.":"Amounts of gas are measured in moles.", setup:S=>S.Pb.unk[0]==="V"?"Liters, like V₁.":"Moles, like n₁."}],
-    finish:S=>`✔ ${lab(S.Pb.unk)} = ${(+S.Pb.ans.toPrecision(3))} ${S.Pb.ansU}. ${S.Pb.unk==="V2"?(S.Pb.ans>S.Pb.g.V1[0]?"More gas particles → a larger volume.":"Fewer gas particles → a smaller volume."):(S.Pb.ans>S.Pb.g.n1[0]?"A larger volume → more moles of gas.":"A smaller volume → fewer moles of gas.")}` }; };
+    finish:S=>`✔ ${lab(S.Pb.unk)} = ${S0.sf3(S.Pb.ans)} ${S.Pb.ansU}. ${S.Pb.unk==="V2"?(S.Pb.ans>S.Pb.g.V1[0]?"More gas particles → a larger volume.":"Fewer gas particles → a smaller volume."):(S.Pb.ans>S.Pb.g.n1[0]?"A larger volume → more moles of gas.":"A smaller volume → fewer moles of gas.")}` }; };
 G.AvogadroGame=function(host){ return S0.game(host,S0.avoDef()); };
 })();
 
