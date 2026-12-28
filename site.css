@@ -37,7 +37,7 @@ sup,sub{line-height:0}
 .topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;background:var(--teal);color:#fff;
   padding-block:8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:41;background:var(--teal)}
-.topbar-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.topbar-in{max-width:var(--page,1180px);margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .crumbs{display:flex;gap:6px;align-items:center;font-size:14px;flex-wrap:wrap;min-width:0}
 .crumbs a{color:#fff;text-decoration:none;opacity:.92}
 .crumbs a:hover{text-decoration:underline}
@@ -47,14 +47,14 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .menu-btn,.tool-btn{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:8px;padding:5px 11px;cursor:pointer;font-size:14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .menu-btn:hover,.tool-btn:hover{background:rgba(255,255,255,.3)}
 .tool-btn[aria-pressed="true"]{background:#fff;color:var(--teal-ink)}
-.sitemenu{max-width:1180px;margin:8px auto 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}
+.sitemenu{max-width:var(--page,1180px);margin:8px auto 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}
 .sitemenu a{display:block;color:#fff;text-decoration:none;background:rgba(0,0,0,.12);padding:7px 10px;border-radius:7px;font-size:14px}
 .sitemenu a[aria-current="page"]{background:#fff;color:var(--teal-ink);font-weight:600}
 .sitemenu a:hover{background:rgba(0,0,0,.22)}
 .sitemenu .mh{grid-column:1/-1;font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;opacity:.85;margin-top:4px}
 @media (max-width:560px){.tool-btn .tl{display:none}}
 
-.wrap{max-width:1180px;margin:0 auto;padding-block:24px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:26px}
+.wrap{max-width:var(--page,1180px);margin:0 auto;padding-block:24px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:26px}
 
 /* ---------- page hero: teal title block like a section slide ---------- */
 .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);background:var(--teal);color:#fff;border-radius:4px;overflow:hidden}
@@ -174,7 +174,7 @@ table.nt td.hl{background:#fff3b0!important;box-shadow:inset 0 0 0 2px var(--ora
 .btn{background:var(--teal);color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:15px;line-height:1.2;transition:filter .15s,transform .05s;display:inline-flex;align-items:center;gap:6px;justify-content:center}
 .btn:hover:not(:disabled){filter:brightness(.93)}.btn.ghost:hover:not(:disabled){filter:none;background:var(--ch-hov)}
 .btn:active{transform:translateY(1px)}
-.btn.ghost{background:#fff;color:var(--teal-ink);border:1.5px solid var(--teal)}
+.btn.ghost{background:#fff;color:var(--teal-ink);border:2px solid var(--teal)}
 .btn.ghost[aria-pressed="true"],.btn.ghost.on{background:var(--ch-sel);border:2px solid var(--teal-ink);color:var(--ink)}
 .btn.red{background:var(--red)}
 .btn.go{background:var(--green-t)}
@@ -377,7 +377,7 @@ body.teacher .teacher-key{display:flex}
 
 /* ---------- footer / pager ---------- */
 .pager{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.pager a{display:flex;flex-direction:column;gap:2px;text-decoration:none;border:1.5px solid var(--teal);border-radius:8px;padding:10px 14px;color:var(--ink);background:var(--panel)}
+.pager a{display:flex;flex-direction:column;gap:2px;text-decoration:none;border:2px solid var(--teal);border-radius:8px;padding:10px 14px;color:var(--ink);background:var(--panel)}
 .pager a small{color:var(--teal-deep);font-weight:700;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em}
 .pager a.next{text-align:right}
 .pager a:hover{background:var(--row)}
@@ -800,7 +800,7 @@ body.teacher .draft::before{content:"DRAFT · hidden from students";position:abs
 .ce-tray{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:8px;border:1.5px dashed var(--line);border-radius:10px;min-height:48px;margin-bottom:10px}
 .ce-chip{display:inline-flex;align-items:center;justify-content:center;min-width:46px;height:46px;padding:0 8px;border-radius:23px;font-weight:800;font-size:17px;color:#fff;border:2px solid #000;cursor:grab;touch-action:none;user-select:none}.ce-chip.pos{background:#2E75D6}.ce-chip.neg{background:#E00000}.ce-chip.used{opacity:.25;pointer-events:none}.ce-chip.armed{outline:3px solid #F28C28}
 .ce-eq{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px}.ce-slot{min-width:62px;min-height:70px;border:2px dashed #9fc4d6;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#f7fbfc}.ce-slot.full{border-style:solid;background:#fff}.ce-slot.hot{box-shadow:0 0 0 3px var(--teal)}.ce-slot small{font-weight:800;font-size:13px}.ce-op{font-size:22px}.ce-zero{font-size:22px;font-weight:800}
-.pf-grid{grid-template-columns:minmax(0,1fr) 230px}.pf-t td{text-align:center}.pf-t tr.pf-a td{background:#cfe3f8!important;font-weight:800}.pf-t tr.pf-b td{background:#ffd9a8!important;font-weight:800}.pf-key{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px}.pf-key.pf-a{background:#cfe3f8;border:1px solid #2E75D6}.pf-key.pf-b{background:#ffd9a8;border:1px solid #F28C28}
+.pf-grid{grid-template-columns:minmax(0,1fr) 230px}@media(max-width:700px){.pf-grid{grid-template-columns:minmax(0,1fr)}.pf-grid .fl-chart{position:static}.pf-t td,.pf-t th{padding:5px 8px}}.pf-t td{text-align:center}.pf-t tr.pf-a td{background:#cfe3f8!important;font-weight:800}.pf-t tr.pf-b td{background:#ffd9a8!important;font-weight:800}.pf-key{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px}.pf-key.pf-a{background:#cfe3f8;border:1px solid #2E75D6}.pf-key.pf-b{background:#ffd9a8;border:1px solid #F28C28}
 .pf-name{font-weight:800}.pf-btn{font:inherit;font-weight:800;border:2px dashed #F28C28;background:#fff8e8;border-radius:6px;padding:0 4px;cursor:pointer;color:#b45f06}.pf-btn.on{border-style:solid;background:#ffd9a8}.pf-btn[data-w="a"]{border-color:#2E75D6;color:#005ea3;background:#eef5fd}.pf-btn[data-w="a"].on{background:#cfe3f8}
 .lp-wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start}@media(max-width:700px){.lp-wrap{grid-template-columns:minmax(0,1fr)}}
 .lp-side .ve-t{font-size:13.5px;min-width:200px}.ve-t td,.ve-t th{text-align:center;padding:4px 8px}.ve-t tr.ok td{background:var(--good-bg)!important}.ve-dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid;margin-right:5px;vertical-align:-1px}
@@ -873,7 +873,7 @@ button.qc-o:hover{border-color:var(--teal)}button.qc-o.sel{border-color:var(--te
 
 /* round 5: Lewis pad tools */
 .lp-tools{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin:0 0 8px}
-.lp-only{font-size:13.5px;font-weight:600;color:var(--teal-deep);background:#eef7fa;border:1.5px solid var(--teal);border-radius:8px;padding:5px 10px}
+.lp-only{font-size:13.5px;font-weight:600;color:var(--teal-deep);background:#eef7fa;border:2px solid var(--teal);border-radius:8px;padding:5px 10px}
 .lp-modes button{display:inline-flex;align-items:center;gap:6px}
 .lp-lift{animation:lpfloat .9s ease-in-out infinite alternate}@keyframes lpfloat{from{transform:translateY(1px)}to{transform:translateY(-3px)}}
 
@@ -1380,6 +1380,8 @@ body.enr-page{--teal:#8a4fc4;--teal-deep:#7030a0;--teal-ink:#4b1d70;--row:#f4edf
 .calc-t tr.calc-tot td{border-top:3px solid #1b2328}
 .calc-t tr:has(+ tr.calc-tot) td:last-child{position:relative;padding-left:26px}
 .calc-t tr:has(td)+tr:has(+ tr.calc-tot) td:last-child::before{content:"+";position:absolute;left:6px;top:50%;transform:translateY(-50%);font-size:20px;font-weight:800;color:#1b2328;line-height:1;background:none}
+/* charges: a plus sign beside the box would read as the sign of the charge */
+:is(#cc-host .calc-t,.ch-t) tr:has(td)+tr:has(+ tr.calc-tot) td:last-child::before{content:none}
 .s6-dg{font-weight:700;color:var(--ink)}
 .s6-da{justify-content:flex-start;margin:4px 0}
 .hl-wrap{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:center}
@@ -2343,6 +2345,20 @@ details.keypts .kp-body{padding:0 14px 8px;border-top:1px solid #dbe9ee}
 .prose h4.pr-h{font-size:17px;margin:18px 0 6px;color:#0d6b7d}
 .note .prose .pr-in{margin:12px auto 14px}
 .note .prose .rw.pr-in{margin:10px 0 16px}
+/* Wide pages. On a window at least 1400 px wide, the page grows from 1180 px to at most 1560 px. Lines of text stay about 1050 px long at most,
+   and AS.WIDE (site.js) puts pictures beside the text: .wide-r is a picture at the right, --wide-w its width */
+@media (min-width:1400px){
+:root{--page:min(1560px,calc(100vw - 60px))}
+.note .prose{display:flow-root}
+.note>.body>*,.note .prose>*{max-width:1050px}
+.note>.body>.prose,.note>.body>.wide-all,.note .prose>.wide-all{max-width:none}
+.note .prose>.wide-r{float:right;clear:right;width:var(--wide-w)!important;max-width:none;margin:4px 0 16px 36px!important;box-sizing:border-box}
+.note .prose>.wide-s{display:flex!important;flex-direction:column;align-items:center;gap:12px}
+.note .prose>p.pr-def{display:flow-root}
+.note .prose>.wide-c{clear:both}
+.lab .how,.lab-purpose,.lab .cr-ask,.labq p,.qset p{max-width:1050px}
+.lab svg.sim,.lab canvas.sim{max-width:1180px;margin-inline:auto}
+}
 .note .prose .pr-eq{text-align:center;margin:12px 0;font-size:18px}
 .note .prose hr.pr-sep{border:0;border-top:1px solid #dde6ea;margin:16px 0}
 /* Nov 26: gas collection v3 */
@@ -3206,7 +3222,7 @@ h4.th-e{color:#b00000}h4.th-s{color:#1d5bb0}
 .rx-emit[hidden]{display:none!important}
 .rx-emh{font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:800;color:#0E5F72}
 .rx-emb{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-.rx-eb{font:inherit;font-size:15px;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:9px;border:1.5px solid #1f8fa8;background:#fff;color:var(--ink);cursor:pointer}
+.rx-eb{font:inherit;font-size:15px;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:9px;border:2px solid #1f8fa8;background:#fff;color:var(--ink);cursor:pointer}
 .rx-eb:hover{background:#e7f6f9}
 .rx-eb .pl{font-size:14px;font-weight:600}
 
@@ -4014,3 +4030,41 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 .og-slots:has(>.og-arrow){display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.og-slots>.og-arrow{display:none}.og-slots:has(>.og-arrow) .og-card>small:last-child{display:none!important}
 .og-slots:has(>.og-arrow)>.og-slot,.og-slots:has(>.og-arrow) .da-slot{min-width:0!important;width:100%!important;box-sizing:border-box}.og-slots:has(>.og-arrow) .dd-card{padding:2px 0!important;min-width:0!important;width:100%}
 .en-src{min-width:0!important;width:auto!important;padding:2px!important}.en-src .og-card small:last-child{display:none!important}.en-src .og-card b{font-size:20px}}
+
+.bn-say{display:none}
+@media(max-width:560px){
+/* Unit 4 on a phone: wide pictures, flowcharts and periodic tables keep a size that can be read, and swipe sideways */
+:is(#len-art,#str-art,#order-art,#bp-art,#st-art,#visc-art,#sol-art,#hero-live,#polstr-art,#spec-art,#solv-art),:is(#ble-host,#bs-host) .g-stage,:is(#tug-host .loc,#bm-host .rg-pt,#h-maker .rg-pt,#nb-pt .mpt),:is(#wf-name,#wf-formula,#fn-host,#ff-host,#pp-host,#h-pol) :is(.wf-chart,.fl-chart),:is(#pl-host,#vr-host) .g-stage{overflow-x:auto;max-width:100%;display:block;text-align:left}
+:is(#len-art,#str-art,#order-art,#bp-art,#st-art,#visc-art,#sol-art,#hero-live,#polstr-art,#spec-art,#solv-art)::before,:is(#ble-host,#bs-host) .g-stage::before,:is(#tug-host .loc,#bm-host .rg-pt,#h-maker .rg-pt,#nb-pt .mpt)::before,:is(#wf-name,#wf-formula,#fn-host,#ff-host,#pp-host,#h-pol) :is(.wf-chart,.fl-chart)::before,.dl-scr::before,:is(#pl-host,#vr-host) .g-stage::before{content:"Swipe to see the whole picture.";position:sticky;left:0;display:block;width:max-content;font-size:14px;color:var(--muted);padding:2px 4px}
+:is(#wf-name,#wf-formula,#fn-host,#ff-host,#pp-host,#h-pol) :is(.wf-chart,.fl-chart)::before{content:"Swipe to see the whole flowchart."}#pl-host .g-stage::before{content:"Swipe the bench to see all of it."}#bs-host .g-stage::before{content:"Swipe the drawing to see all of it."}:is(#tug-host .loc,#bm-host .rg-pt,#h-maker .rg-pt,#nb-pt .mpt)::before{content:"Swipe to see the whole table."}
+:is(#len-art,#str-art,#order-art,#bp-art,#st-art,#visc-art,#sol-art,#hero-live,#polstr-art,#spec-art,#solv-art) svg{width:600px!important;max-width:none!important}#spec-art svg{width:640px!important}#polstr-art svg{width:760px!important}
+:is(#ble-host,#bs-host) .g-stage>svg{width:480px!important;max-width:none!important}
+:is(#tug-host .loc,#bm-host .rg-pt,#h-maker .rg-pt,#nb-pt .mpt) svg{width:720px!important;max-width:none!important}#nb-pt .mpt svg{width:836px!important}
+:is(#wf-name,#wf-formula,#fn-host,#ff-host,#pp-host,#h-pol) :is(.wf-chart,.fl-chart) svg{width:600px!important;max-width:none!important}:is(#pp-host,#h-pol) .fl-chart svg{width:540px!important}
+/* drawings with things to drag: a finger on a tool drags it, and a finger anywhere else swipes or scrolls */
+:is(#pl-host,#vr-host) .g-stage>svg{width:480px!important;max-width:none!important;touch-action:pan-x pan-y!important}:is(#pl-host [data-tool],#vr-host [data-lens]){touch-action:none}
+:is(#pl-host,#ble-host,#bs-host,#vr-host) .g-stage>:not(svg){position:sticky;left:0;max-width:100%}
+#pl-host .bench text{font-size:16px}#pl-host .bn-msg{display:none}#pl-host .bn-say{display:block;margin:6px 0;padding:8px 10px;border-radius:8px;background:#fff;border:1px solid #d9c9ac;font-weight:700;font-size:15px;min-height:4.6em}#pl-host .bench text[font-size="15"]{font-size:20px}
+#vr-host .g-stage>svg text[font-size="14"]{font-size:19px}#vr-host .g-stage>svg text:is([font-size="11"],[font-size="11.5"],[font-size="13"]){font-size:16px}
+#bb-host svg.sim text[font-size="13"]{font-size:22px}#bb-host svg.sim text:is([font-size="15"],[font-size="17"]){font-size:26px}
+:is(#lp-host,#mp-host) [data-r="mic"]>text[font-size="14"]{font-size:21px}#mp-host [data-r="mic"]>text[font-size="10.5"]{font-size:16px}#mp-host [data-r="mic"]>text[font-size="12"]{font-size:18px}
+#pd-host .g-stage>svg>text{font-size:26px}
+#hy-host .hy-svg>text,#hy-host .hy-svg [data-new] text[y="28"]{font-size:15px}
+#ct-host svg>text[font-size="11"],#ct-host svg>text[font-size="12"]{font-size:14px}
+.dl-scr{overflow-x:auto;max-width:100%}.dl-scr svg{width:560px!important;max-width:none!important}
+/* choosing a material: each value stays inside its card */
+.mg-card dl{grid-template-columns:minmax(0,1fr);gap:0}.mg-card dd{margin-bottom:4px;overflow-wrap:anywhere}}
+
+/* A wide picture on a phone (class pic-sw): it keeps a size that can be read and swipes sideways. --sw is its width */
+@media(max-width:560px){:is(.pic-sw,:is(#sec-open-vs-closed-systems,#sec-endothermic-and-exothermic-equations,#sec-predicting-double-replacement-reactions) .pic5-art,#mg-host .mg-svg,#bm-host [data-r="cv"]:has(svg[viewBox="0 0 940 480"])){overflow-x:auto;max-width:100%;display:block;text-align:left}
+:is(.pic-sw,:is(#sec-open-vs-closed-systems,#sec-endothermic-and-exothermic-equations,#sec-predicting-double-replacement-reactions) .pic5-art,#mg-host .mg-svg,#bm-host [data-r="cv"]:has(svg[viewBox="0 0 940 480"]))::before{content:"Swipe to see the whole picture.";position:sticky;left:0;display:block;width:max-content;font-size:14px;color:var(--muted);padding:2px 4px}
+.pic-sw svg{width:var(--sw,600px)!important;max-width:none!important}#mg-host .mg-svg>svg{width:500px!important;max-width:none!important}
+:is(#sec-open-vs-closed-systems,#sec-predicting-double-replacement-reactions) .pic5-art svg{width:540px!important;max-width:none!important}#sec-endothermic-and-exothermic-equations .pic5-art svg{width:780px!important;max-width:none!important}
+/* breaking and making bonds: a finger on an atom or a bond drags it, and a finger anywhere else swipes */
+#bm-host [data-r="cv"]:has(svg[viewBox="0 0 940 480"]){touch-action:pan-x pan-y!important}#bm-host svg[viewBox="0 0 940 480"]{width:680px!important;max-width:none!important;touch-action:pan-x pan-y}#bm-host svg[viewBox="0 0 940 480"] .bm-hit{touch-action:none}
+/* animations and drag pictures that must be seen whole: larger words */
+.r5-player .mv-join svg>text[font-size="11"]{font-size:19px}.r5-player .mv-join svg>text[font-size="12.5"]{font-size:21px}
+#oc-host svg.sim>text[font-size="13"]{font-size:19px}#oc-host svg.sim>text[font-size="17"]{font-size:22px}
+.fw-pic svg text[font-size="11"]{font-size:16px}.fw-pic svg text[font-size="12"]{font-size:13px}
+#heat-host .hh-svg text{font-size:18px}
+#pe-host svg[viewBox="0 0 620 420"] text{font-size:17px}}

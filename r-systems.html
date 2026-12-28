@@ -7,7 +7,7 @@
 <title>Systems, Surroundings & Energy</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=61fcf6cf63">
+<link rel="stylesheet" href="site.css?v=933f1d8f91">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -36,7 +36,7 @@
         <li><span class="def">Surroundings</span> – everything that is not part of the system.</li>
         <li class="added"><span class="def">Universe</span> – the system and its surroundings together.</li>
       </ul>
-      <div class="center" id="univ-art"></div>
+      <div class="center pic-sw" style="--sw:520px" id="univ-art"></div>
     </div>
   </section>
 
@@ -144,7 +144,7 @@
         <li><span class="def">Exothermic Reaction</span> – reaction which releases energy to its surroundings.
           <ul><li>The system releases energy to the surroundings and the <span class="kb">temperature of the surroundings increases</span>.</li></ul></li>
       </ul>
-      <div class="center" id="endo-exo"></div>
+      <div class="center pic-sw" id="endo-exo"></div>
     </div>
   </section>
 
@@ -187,7 +187,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=61fcf6cf63"></script>
+<script src="site.js?v=5ad8185f88"></script>
 <script>(function(){
 
 const A=AS, R=A.U5, P=A.U3, sub=R.sub;
@@ -251,10 +251,10 @@ P.TapSort(A.$("#ws-host"),{prompt:"This is…",how:"Decide whether matter, energ
   el.querySelector('[data-a="back"]').addEventListener("click",()=>{ fi=Math.max(0,fi-3*FPS); });
   sl.addEventListener("input",()=>{ setP(true); fi=Math.max(0,Math.min(N-1,Math.round(+sl.value)||0)); });
   const draw=()=>{ if(!(fi>=0&&fi<N)) fi=0; const F=frames[fi], vH=40+F.Th*1.6, vC=40+F.Tc*1.6;
-    let s=`<svg viewBox="0 0 520 250" width="520" style="max-width:100%;height:auto" role="img" aria-label="Fast particles in a hot block collide at the boundary with slow particles in a cold block and transfer kinetic energy"><rect width="520" height="250" fill="#fff"/><rect x="20" y="20" width="240" height="180" fill="#fde6e1" stroke="#c94a4a" stroke-width="2"/><rect x="260" y="20" width="240" height="180" fill="#e3f0fb" stroke="#2E75D6" stroke-width="2"/>`;
+    let s=`<svg viewBox="0 0 520 258" width="520" style="max-width:100%;height:auto" role="img" aria-label="Fast particles in a hot block collide at the boundary with slow particles in a cold block and transfer kinetic energy"><rect width="520" height="250" fill="#fff"/><rect x="20" y="20" width="240" height="180" fill="#fde6e1" stroke="#c94a4a" stroke-width="2"/><rect x="260" y="20" width="240" height="180" fill="#e3f0fb" stroke="#2E75D6" stroke-width="2"/>`;
     F.H.forEach(([x,y,a])=>s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="#E00000" opacity=".85"/><line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x-Math.cos(a)*vH*.12).toFixed(1)}" y2="${(y-Math.sin(a)*vH*.12).toFixed(1)}" stroke="#E00000" stroke-width="2" opacity=".35"/>`);
     F.C.forEach(([x,y,a])=>s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="#2E75D6" opacity=".85"/><line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x-Math.cos(a)*vC*.12).toFixed(1)}" y2="${(y-Math.sin(a)*vC*.12).toFixed(1)}" stroke="#2E75D6" stroke-width="2" opacity=".35"/>`);
-    const eq=F.Th-F.Tc<2; s+=eq?T(260,226,"Same temperature: no more net heat flow",{fs:12.5,c:"#00843c"}):`${AS.EN.heat(262,224,90,30)}${T(260,248,"heat flows from hot to cold",{fs:12,c:"#1b2328"})}`;
+    const eq=F.Th-F.Tc<2; s+=eq?T(260,226,"Same temperature: no more net heat flow",{fs:12.5,c:"#00843c"}):`${AS.EN.heat(262,224,90,30)}${T(260,253,"heat flows from hot to cold",{fs:12,c:"#1b2328"})}`;
     s+=`${T(140,216,`hot: ${F.Th.toFixed(0)} °C`)}${T(380,216,`cold: ${F.Tc.toFixed(0)} °C`)}`;
     box.innerHTML=s+`</svg>`; sl.value=fi; tl.textContent=(fi/FPS).toFixed(1)+" s"; };
   const loop=now=>{ if(!el.isConnected) return; const d=Math.min(.1,(now-last)/1000); last=now; if(!paused){ acc+=d*FPS; const st=Math.floor(acc); acc-=st; fi=Math.min(N-1,fi+st); if(fi>=N-1) setP(true); } draw(); requestAnimationFrame(loop); };

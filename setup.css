@@ -6,7 +6,7 @@
 .su-top{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:10px 0 0}
 .su-f{display:inline-flex;align-items:center;flex-wrap:wrap;gap:2px;padding:8px 18px;border:1.5px solid #f2b705;border-radius:8px;background:#fffbea;font:italic 22px/1.3 var(--su-m);color:var(--su-i)}
 .su-l{display:flex;flex-wrap:wrap;gap:2px 18px;flex:1 1 260px;font-size:15px;line-height:1.35}.su-k{display:inline-flex;align-items:baseline;gap:7px;min-height:26px;padding:0;border:0;background:none;color:var(--su-i);font:400 15px/1.35 var(--su-b);text-align:left}
-.su-k .su-v{font-size:19px;font-weight:400}.su button.su-k{align-items:center;min-height:38px;padding:3px 12px 3px 10px;margin:3px 0;border:1.5px solid var(--su-t);border-radius:8px;background:#fff;cursor:pointer}.su-l:has(button){gap:2px 10px}.su button.su-k:hover{background:#f1f9fb}
+.su-k .su-v{font-size:19px;font-weight:400}
 .su-v{font-family:var(--su-m);font-style:italic}.su-f .su-v+.su-v{margin-left:.06em}
 .su sub,.su sup,.su-c sub,.su-c sup{font-size:.68em;line-height:0;font-style:inherit}.su-up{margin-left:1px}
 /* a line of work */
@@ -39,14 +39,10 @@
 .su-z{display:inline-flex;align-items:center;justify-content:center;min-width:92px;min-height:46px;padding:1px;border:2px dashed var(--su-e);border-radius:10px;background:#fff}.su-z.full{border-color:transparent}.su-z.over{border-color:var(--su-d);background:#e6f5f9}
 .su-fr .su-z{margin:3px 0}.su-pa>.su-z{margin:0 4px}.su-fr:not(:has(.su-pa,.su-g))>span:has(.su-q>.su-i){justify-content:flex-start}.su-yes{font-weight:600;color:#00843c}.su-fr>span:has(.su-z),.su-fr>span:has(.su-i){padding:4px 6px}.su-fr .su-pa{margin:2px 1px}.su-fr .su-i{margin:3px 0}
 .su-tray{display:flex;flex-wrap:wrap;gap:8px;min-height:58px;margin:12px 0 0;padding:9px;border:1.5px solid var(--line,#cfdde1);border-radius:12px;background:#f5fafb}.su-none{align-self:center;padding:0 6px;font-size:15px;color:#4a5257}
-/* writing the equation */
-.su-ty{display:flex;flex-wrap:wrap;gap:8px}.su-ty input{flex:1 1 230px;max-width:420px;height:42px;padding:4px 12px;border:2px solid var(--su-e);border-radius:8px;background:#fff;color:var(--su-i);font:400 18px/1.2 var(--su-b);outline:none}.su-ty input:focus{border-color:var(--su-d);box-shadow:0 0 0 2.5px rgba(64,186,210,.45)}
-.su-ks{display:inline-flex;gap:5px}.su-ks button{min-width:38px;height:42px;padding:0 8px;border:1.5px solid var(--su-t);border-radius:8px;background:#fff;color:var(--su-i);font:500 19px/1 var(--su-b);cursor:pointer}.su-ks button:hover{background:#f1f9fb}
-.su-see{min-height:52px;margin-top:8px;font-size:24px}.su-see:empty::before{content:"Your equation shows here.";font:400 15px var(--su-b);color:#6d7a82}.su-bad{color:#c40000;border-bottom:2px dotted #c40000}
-.su-add{min-height:40px;margin:0 4px 0 8px;padding:4px 14px;border:1.5px solid var(--su-d);border-radius:8px;background:#fff;color:var(--su-d);font:600 16px/1.2 var(--su-b);cursor:pointer}.su-add:hover{background:#f1f9fb}
-.su-fc{position:relative;margin-right:10px}.su-rm{position:absolute;top:-7px;right:-17px;display:grid;place-items:center;width:26px;height:26px;margin:0;padding:0;border:0;border-radius:50%;background:#eef3f5;color:#4a5257;font:600 17px/1 var(--su-b);cursor:pointer}.su-rm:hover{background:#fde8e8;color:#c40000}
+/* one line for the whole setup. The line itself is in math-line.css */
+.su .su-tip{margin:6px 0 0;font-size:14px;color:#4a5257}
 /* check and message */
 .su-b{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:12px}.su .su-b .btn{min-height:38px;padding:6px 18px;font-size:16px;font-weight:600}.su-m{flex:1 1 240px;margin:0;font-size:16px;font-weight:600;color:var(--su-i)}.su-m:empty{display:none}.su-m.ask{color:#8a4b00}.su-m.good{color:#00843c}
-.su-sh{margin-top:10px;padding:8px 14px;border-left:5px solid #C05600;border-radius:0 8px 8px 0;background:#fdf5ef;font-size:16px}
+.su-sh{margin-top:10px;padding:8px 14px;border-left:5px solid #E07B00;border-radius:0 8px 8px 0;background:#fdf5ef;font-size:16px}
 .su.ok{background:#fcfefe}.su.ok .su-b{margin-top:8px}
 @media(max-width:560px){.su{padding:12px 12px 14px}.su-line{font-size:19px;gap:8px 1px}.su-side{gap:8px 1px}.su-i{width:74px}.su-i.wide{width:126px}.su-i.wide input{font-size:17px}.su-c{padding:3px 9px;font-size:18px}.su-z{min-width:76px}.su-f{font-size:20px;padding:7px 14px}.su-o{padding:0 3px}.su-l{flex-basis:100%}.su-ov{font-size:16px}}
