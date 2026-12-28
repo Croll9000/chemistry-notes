@@ -7,7 +7,7 @@
 <title>Chemical Reactions & Equations</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=0f3fce8398">
+<link rel="stylesheet" href="site.css?v=cd3deb3afb">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -162,7 +162,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=67d420c235"></script>
+<script src="site.js?v=8927ae33c7"></script>
 <script>(function(){
 
 const A=AS, R=A.U5, B=A.U4, sub=R.sub;
@@ -173,8 +173,8 @@ R.RxnPlayer(A.$("#h2o-anim"),{r:["H2","O2"],p:["H2O"],c:[2,1,2]},{w:520,h:210});
 A.$("#eq-art").innerHTML=`<div class="rp-eq"><span class="rp-side rp-r"><span class="rp-f">CH<sub>4</sub> + <span class="rp-co">2</span>O<sub>2</sub></span><span class="rp-br"></span><small>Reactants</small></span><span class="rp-ar">→<small>yields</small></span><span class="rp-side rp-p"><span class="rp-f">CO<sub>2</sub> + <span class="rp-co">2</span>H<sub>2</sub>O</span><span class="rp-br"></span><small>Products</small></span></div>`;
 /* N2 + 3H2 → 2NH3 with particles */
 const nh3={r:["N2","H2"],p:["NH3"],c:[1,3,2]};
-A.$("#pkey-art").innerHTML=`<div class="col" style="gap:4px;align-items:center"><b>How the particle pictures on these pages are drawn</b>${R.particleKey()}</div>`;
-A.$("#nh3-art").innerHTML=`<div class="col" style="gap:6px;align-items:center"><div style="font-size:30px;font-weight:800">${R.eqHTML(nh3)}</div><div class="r5-pl">${["N2","H2","NH3"].map((f,i)=>`${i===2?`<span class="r5-ar" style="font-size:22px">→</span>`:i?`<span class="r5-op" style="font-size:22px">+</span>`:""}<div class="r5-pc"><div class="r5-pn">${nh3.c[i]} molecule${nh3.c[i]>1?"s":""} of ${sub(f)}</div>${R.molBox(f,nh3.c[i],{w:130,h:90})}</div>`).join("")}</div>${B.coefSubArt(3,[["H"],["₂","#2E75D6"]],{coefText:"3 molecules of H₂",subText:"2 H atoms in each molecule",label:"In 3H2, the coefficient 3 counts molecules and the subscript 2 counts H atoms in each molecule"})}</div>`;
+A.$("#pkey-art").innerHTML=`<div class="col" style="gap:4px;align-items:center"><b>How the particle pictures on these pages are drawn</b><div class="pic-sw">${R.particleKey()}</div></div>`;
+A.$("#nh3-art").innerHTML=`<div class="col" style="gap:6px;align-items:center"><div style="font-size:30px;font-weight:800">${R.eqHTML(nh3)}</div><div class="r5-pl">${["N2","H2","NH3"].map((f,i)=>`${i===2?`<span class="r5-ar" style="font-size:22px">→</span>`:i?`<span class="r5-op" style="font-size:22px">+</span>`:""}<div class="r5-pc"><div class="r5-pn">${nh3.c[i]} molecule${nh3.c[i]>1?"s":""} of ${sub(f)}</div>${R.molBox(f,nh3.c[i],{w:130,h:90})}</div>`).join("")}</div><div class="pic-sw">${B.coefSubArt(3,[["H"],["₂","#2E75D6"]],{coefText:"3 molecules of H₂",subText:"2 H atoms in each molecule",label:"In 3H2, the coefficient 3 counts molecules and the subscript 2 counts H atoms in each molecule"})}</div></div>`;
 A.$("#sub-art").innerHTML=`<div class="r5-pl"><div class="r5-pc"><div class="r5-pn">2H<sub>2</sub>O: 2 water molecules</div>${R.molBox("H2O",2,{w:150,h:80})}</div><div class="r5-pc"><div class="r5-pn">H<sub>2</sub>O<sub>2</sub>: 1 hydrogen peroxide molecule</div>${R.molBox("H2O2",1,{w:150,h:80})}</div></div>`;
 /* Parts of an equation: click the part that is asked for */
 (function(){ const host=A.$("#pe-host"); const EQS=[{r:["CH4","O2"],p:["CO2","H2O"],c:[1,2,1,2]},{r:["N2","H2"],p:["NH3"],c:[1,3,2]},{r:["Mg","HCl"],p:["MgCl2","H2"],c:[1,2,1,1]},{r:["Al","O2"],p:["Al2O3"],c:[4,3,2]},{r:["CaCO3"],p:["CaO","CO2"],c:[1,1,1]},{r:["Na","Cl2"],p:["NaCl"],c:[2,1,2]}];
@@ -189,7 +189,7 @@ A.$("#sub-art").innerHTML=`<div class="r5-pl"><div class="r5-pc"><div class="r5-
     $("eq").innerHTML=`${side(eq.r,0,"reactant")} <span class="pe-p r5-ar" data-role="arrow">→</span> ${side(eq.p,n,"product")}`; }
   g.stage.addEventListener("click",ev=>{ const el=ev.target.closest(".pe-p"); if(!el) return; ev.stopPropagation(); const role=el.dataset.role; A.$$(".pe-p",g.stage).forEach(x=>x.classList.remove("pe-ok","pe-no"));
     const NM={reactant:"a reactant (a starting substance)",product:"a product (an ending substance)",arrow:"the arrow (yields)",coef:"a coefficient (number of particles)",sub:"a subscript (number of atoms in one particle)"};
-    if(role===ask[0]){ el.classList.add("pe-ok"); if(g.win()) done++; g.paint(); g.msg(`✔ That is ${NM[role]}.`,"good"); g.later(next,1400); }
+    if(role===ask[0]){ el.classList.add("pe-ok"); if(g.win()) done++; g.paint(); g.msg(`✔ That is ${NM[role]}.`,"good"); }
     else { el.classList.add("pe-no"); g.lose(); g.msg(`That is ${NM[role]}. ${ask[1]}`,"bad"); } },true);
   next(); })();
 R.AtomCounter(A.$("#ac-host"));
@@ -201,7 +201,7 @@ R.EqFlip(A.$("#flip-host"));
   g.stage.innerHTML=`<div class="center" data-r="pic"></div><div class="qc"><div class="qc-o" data-r="o"></div></div>`; const $=k=>g.stage.querySelector(`[data-r="${k}"]`);
   function next(){ let c; do{ c=A.pick(SET); } while(cur&&c===cur); cur=c; g.fresh(); g.msg(""); $("pic").innerHTML=`<div class="r5-pc" style="padding:8px">${R.molBox(c[0],c[1],{w:200,h:110})}</div>`; const O=$("o"); O.innerHTML=""; delete O.dataset.done;
     A.shuffle(c[2].slice()).forEach(opt=>{ const b=A.h("button",{type:"button"},opt.replace(/^(\d+)/,'<b class="r5-co">$1</b>').replace(/([A-Za-z\)])(\d+)/g,"$1<sub>$2</sub>")); b.addEventListener("click",()=>{ if(O.dataset.done) return;
-      if(opt===c[2][0]){ b.classList.add("right"); O.dataset.done=1; if(g.win()) done++; g.paint(); g.msg(`✔ ${c[1]===1?"1 separate molecule":c[1]+" separate molecules, each"} made of ${Object.entries(R.parse(c[0])).map(([e,n])=>`${n} ${e}`).join(" and ")}: the coefficient counts the particles and the subscripts count the atoms in each one.`,"good"); g.later(next,2600); }
+      if(opt===c[2][0]){ b.classList.add("right"); O.dataset.done=1; if(g.win()) done++; g.paint(); g.msg(`✔ ${c[1]===1?"1 separate molecule":c[1]+" separate molecules, each"} made of ${Object.entries(R.parse(c[0])).map(([e,n])=>`${n} ${e}`).join(" and ")}: the coefficient counts the particles and the subscripts count the atoms in each one.`,"good"); }
       else { b.classList.add("wrong"); g.lose(); g.msg("Count the separate molecules first (that is the coefficient). Then count the atoms in one molecule (those are the subscripts).","bad"); } }); O.appendChild(b); }); }
   next(); })();
 A.VocabCheck(A.$("#vc-host"),[{"s": "A symbolic representation of a chemical reaction using formulas and numbers is a ___.", "a": "chemical equation"}, {"s": "The starting substances in a reaction are the ___.", "a": "reactants"}, {"s": "The ending substances in a reaction are the ___.", "a": "products"}, {"s": "Large numbers placed in front of a chemical formula are ___.", "a": "coefficients"}, {"s": "Small numbers placed to the bottom right of an element symbol are ___.", "a": "subscripts"}]);
