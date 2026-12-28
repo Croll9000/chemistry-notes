@@ -7017,24 +7017,27 @@ R.pname=f=>R.ions(f)?"formula unit":/^[A-Z][a-z]?$/.test(f)&&isMetal(f)?"atom":/
 R.pnames=(f,n)=>{ const p=R.pname(f); return n===1?p:p+"s"; };
 
 /* ---------- Count the Atoms (round 5): students also write the coefficient (the number of molecules or formula units) ---------- */
-R.AtomCounter=function(host){ let cur=null, order=[], k=0, done=0;
+R.AtomCounter=function(host){ let cur=null, order=[], k=0, done=0, miss={};
   const g=A.Game(host,{how:"Fill in the table in order. The coefficient tells how many molecules (or formula units, for ionic compounds) there are; subscripts tell how many atoms are in one of them. Multiply for the total. A subscript after parentheses multiplies everything inside.",scoreText:()=>`Formulas counted ${done}`});
   g.button("Check",()=>check()); g.button("New formula",()=>next(),"ghost");
   g.stage.innerHTML=`<div class="r5-cnt"><div class="r5-big" data-r="f"></div><div class="r5-cpic" data-r="pic"></div></div><div class="tbl-wrap" data-r="t"></div>`;
   const $=x=>g.stage.querySelector(`[data-r="${x}"]`);
-  function next(){ if(k>=order.length){ order=A.shuffle(R.COUNTSET.slice()); k=0; } const raw=order[k++], m=raw.match(/^(\d*)(.*)$/), c=+m[1]||1, f=m[2], p=R.parse(f); cur={c,f,p}; g.fresh(); g.msg("");
+  function next(){ if(k>=order.length){ order=A.shuffle(R.COUNTSET.slice()); k=0; } const raw=order[k++], m=raw.match(/^(\d*)(.*)$/), c=+m[1]||1, f=m[2], p=R.parse(f); cur={c,f,p}; miss={}; g.fresh(); g.msg("");
     const pn=R.pname(f);
     $("f").innerHTML=`<b class="r5-co">${c>1?c:""}</b>${R.sub(f)}<div class="muted" style="font-size:13px;font-weight:600">${R.ions(f)?"ionic compound: count formula units":"count molecules"}</div>`;
     $("pic").innerHTML=R.molBox(f,Math.min(c,6),{w:R.ions(f)?360:300,h:R.ions(f)?180:150});
     $("t").innerHTML=`<p class="muted" style="margin:0 0 6px">Step 1: how many ${pn}s of ${R.sub(f)}? Step 2: atoms of each element in one ${pn}. Step 3: multiply. Step 4: add.</p><table class="nt calc-t"><tr><th>Element</th><th>Number of ${pn}s (coefficient)</th><th>×</th><th>Atoms in one ${pn} (subscripts)</th><th>=</th><th>Total atoms</th></tr>${Object.keys(p).map((e,i)=>`<tr><td><span class="r5-el" style="background:${B.tint(R.col(e),.55)};border-color:${R.col(e)}">${e}</span></td><td>${i===0?`<input class="inp id-bx" data-k="c" style="width:56px" inputmode="numeric" aria-label="number of ${pn}s">`:`<span class="r5-cc">—</span>`}</td><td>×</td><td><input class="inp id-bx" data-a="${e}" style="width:56px" inputmode="numeric" aria-label="atoms of ${e} in one ${pn}"></td><td>=</td><td><input class="inp id-bx" data-t="${e}" style="width:60px" inputmode="numeric" aria-label="total atoms of ${e}"></td></tr>`).join("")}<tr class="calc-tot"><td colspan="5" style="text-align:right"><b>Total atoms of all elements</b></td><td><input class="inp id-bx" data-k="all" style="width:64px" inputmode="numeric" aria-label="total atoms"></td></tr></table>`;
     const ci=$("t").querySelector('[data-k="c"]'); ci.addEventListener("input",()=>A.$$(".r5-cc",$("t")).forEach(x=>x.textContent=ci.value||"—")); }
-  function check(){ const {c,f,p}=cur, pn=R.pname(f), T=$("t");
-    if(+T.querySelector('[data-k="c"]').value!==c){ g.lose(); return g.msg(c===1?`There is no coefficient in front of ${R.sub(f)}, so there is 1 ${pn}.`:`The coefficient (the big number in front) is the number of ${pn}s.`,"bad"); }
-    for(const e of Object.keys(p)){ const a=+T.querySelector(`[data-a="${e}"]`).value, t=+T.querySelector(`[data-t="${e}"]`).value;
-      if(a!==p[e]){ g.lose(); return g.msg(`${e}: count the ${e} atoms in one ${pn} of ${R.sub(f)}.${/\(/.test(f)?" A subscript after parentheses multiplies every atom inside them.":""}`,"bad"); }
-      if(t!==a*c){ g.lose(); return g.msg(`${e}: ${c} × ${a} = ?`,"bad"); } }
-    const tot=Object.values(p).reduce((a,b)=>a+b,0)*c; if(+T.querySelector('[data-k="all"]').value!==tot){ g.lose(); return g.msg("Add up the last column for the total number of atoms.","bad"); }
-    if(g.win()) done++; g.paint(); g.msg(`✔ ${c>1?c:""}${R.sub(f)}: ${c} ${R.pnames(f,c)}, ${tot} atoms in all.`,"good"); g.later(next,2400); }
+  /* one box at a time: an empty box is not a wrong answer, and the setup appears after three tries in the same box */
+  function box(q,want,ask,hint,setup){ const v=$("t").querySelector(q).value.trim(); if(v===""){ g.msg(ask,"warn"); return false; } if(+v===want) return true;
+    g.lose(); miss[q]=(miss[q]||0)+1; g.msg(hint+(miss[q]>=3?" "+setup:""),"bad"); return false; }
+  function check(){ const {c,f,p}=cur, pn=R.pname(f), E=Object.keys(p);
+    if(!box('[data-k="c"]',c,`Type the number of ${pn}s of ${R.sub(f)}.`,c===1?`Look in front of ${R.sub(f)}. What does it mean when no coefficient is written there?`:`The coefficient (the big number in front) is the number of ${pn}s.`,`There ${c===1?"is 1 "+pn:`are ${c} ${pn}s`}.`)) return;
+    for(const e of E){
+      if(!box(`[data-a="${e}"]`,p[e],`Type the number of ${e} atoms in one ${pn}.`,`${e}: count the ${e} atoms in one ${pn} of ${R.sub(f)}.${/\(/.test(f)?" A subscript after parentheses multiplies every atom inside them.":""}`,`One ${pn} has ${p[e]} ${e}.`)) return;
+      if(!box(`[data-t="${e}"]`,p[e]*c,`Type the total number of ${e} atoms.`,`${e}: multiply the number of ${pn}s by the ${e} atoms in one ${pn}.`,`${c} × ${p[e]} = ?`)) return; }
+    const tot=Object.values(p).reduce((a,b)=>a+b,0)*c; if(!box('[data-k="all"]',tot,"Type the total number of atoms of all elements.","Add up the last column for the total number of atoms.",`${E.map(e=>p[e]*c).join(" + ")} = ?`)) return;
+    if(g.win()) done++; g.paint(); g.msg(`✔ ${c>1?c:""}${R.sub(f)}: ${c} ${R.pnames(f,c)}, ${tot} atoms in all.`,"good"); }
   next(); };
 })();
 
