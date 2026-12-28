@@ -65,7 +65,7 @@ function letters(root){ const w=document.createTreeWalker(root,NodeFilter.SHOW_T
 const red=(h,u)=>u&&h.trim()===u?`<span class="wo-u">${h}</span>`:h;
 const inform=(h,u)=>{ if(!u) return h; const k=h.split(/(<[^>]*>)/).join("")&&u.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"), re=new RegExp(`(?<![A-Za-z<\\/&"=])${k}(?![a-z₀-₉]|<sub)`); return h.replace(re,m=>`<span class="wo-u">${m}</span>`); };
 const len=h=>Math.round(wide(h)+(h.match(/wo-cf|class=["']?cf/g)||[]).length*2.5+(h.match(/class=["']?wf/g)||[]).length*1.2);
-function row(h,o){ const down=h[0]===DOWN?'<div class="wo-dn" aria-hidden="true"></div>':""; h=h.replace(DOWN,""); const [body,note]=noteOf(h), nt=note?` <span class="wo-n">(${note})</span>`:"";
+function row(h,o){ const down=h[0]===DOWN?'<div class="wo-dn" aria-hidden="true"></div>':""; h=h.replace(DOWN,""); if(o.end&&down) h=h.replace(/^which simplifies to /,""); const [body,note]=noteOf(h), nt=note?` <span class="wo-n">(${note})</span>`:"";
   if(prose(h)&&down&&!/^which /.test(h)) h=h.replace(/^[a-z](?=[a-z]* )/,c=>c.toUpperCase());
   if(prose(h)) return `${down&&o.end?down:""}<div class="wo-p${o.end?" wo-end":""}">${/^(both|nothing|all |the units|already|no )/i.test(plain(h))&&!o.end?'<span class="wo-ok" aria-hidden="true"></span>':""}${h}</div>`;
   const rel=[], s=cut(body,r=>{ const m=r.match(/^\s+([=≈])\s+/); if(m) rel.push(m[1]); return m?m[0].length:0; }), ln=x=>`${down}<div class="wo-ln" style="--n:${len(h)+(o.end?3:0)}">${x}${nt}</div>`;
@@ -76,7 +76,7 @@ function row(h,o){ const down=h[0]===DOWN?'<div class="wo-dn" aria-hidden="true"
   /* x = 2.2 M = [Cl₂]: the value is not the last part, so the whole line is the answer */
   if(o.end&&s.length>2&&!/\d/.test(plain(s[s.length-1]).replace(/([A-Za-z)\]])\d+/g,"$1"))) return ln(`<span class="wo-end">${s.map((x,i)=>`${i?` ${rel[i-1]} `:""}${soft(val(x))}`).join("")}</span>`);
   if(o.end&&s.length===2&&s[0]&&wide(s[0])<20&&!/^[\d(−]| [×÷+−] /.test(plain(s[0]))&&plain(body).length<44) return ln(`<span class="wo-end">${s[0]} ${rel[0]} ${soft(val(s[1]))}</span>`);
-  return ln(s.slice(1).map((x,i,a)=>`<span class="wo-sg">${i?"":`<span class="wo-1">${red(s[0],o.u)}</span>`} ${o.end&&i===a.length-1?`<span class="wo-nb"><span class="wo-eq">${rel[i]}</span> <span class="wo-end">${soft(val(x))}</span></span>`:`<span class="wo-eq">${rel[i]}</span> ${soft(val(x))}`}</span>`).join(" ")); }
+  return ln(s.slice(1).map((x,i,a)=>`<span class="wo-sg">${i?"":`<span class="wo-1">${red(s[0],o.u)}</span>`} ${o.end&&i===a.length-1?`<span class="wo-nb"><span class="wo-eq">${rel[i]}</span> <span class="wo-end">${soft(val(x))}</span></span>`:wide(s[0])>6&&/^<span class="wo-1/.test(soft(val(x)))?/* a line breaks in front of an equals sign, not after it */ soft(val(x)).replace(/^<span class="wo-1[^>]*>/,m=>`${m}<span class="wo-eq">${rel[i]}</span> `):`<span class="wo-eq">${rel[i]}</span> ${soft(val(x))}`}</span>`).join(" ")); }
 
 /* ---------- reactions that are added ----------
    Each reaction has its own line, with + in front of the last one, a line under them, and the sum. What is on both sides is crossed out */
@@ -84,9 +84,11 @@ const side=x=>x.split(/\s+\+\s+/).map(p=>p.trim()).filter(Boolean).map(p=>{ cons
 const rx=h=>{ const b=String(h).replace(DOWN,"").replace(/<\/?b>/g,"").replace(/&nbsp;|\u00a0/g," ").trim(), p=b.split(/\s*(→|⇌)\s*/); if(p.length!==3||/[=…:]|\s\(/.test(plain(b))||words(plain(b)).length) return null; return {L:side(p[0]),R:side(p[2]),a:p[1]}; };
 const net=(L,m)=>{ const o={}; L.forEach((r,i)=>{ r.L.forEach(x=>o[x.k]=(o[x.k]||0)-x.n*m[i]); r.R.forEach(x=>o[x.k]=(o[x.k]||0)+x.n*m[i]); }); return o; }, equal=(a,b)=>[...Object.keys(a),...Object.keys(b)].every(k=>(a[k]||0)===(b[k]||0));
 const times=(r,m)=>({a:r.a,L:r.L.map(x=>({...x,n:x.n*m})),R:r.R.map(x=>({...x,n:x.n*m}))});
-W.sum=(list,sum,o={})=>{ const L=list.map(r=>typeof r==="string"?rx(r):r), S=typeof sum==="string"?rx(sum):sum, T=z=>x=>`${x.n>1?x.n:""}${x.s}`, tot={L:{},R:{}}; L.forEach(r=>["L","R"].forEach(q=>r[q].forEach(x=>tot[q][x.k]=(tot[q][x.k]||0)+x.n)));
+W.sum=(list,sum,o={})=>{ const L=list.map(r=>typeof r==="string"?rx(r):r), S=typeof sum==="string"?rx(sum):sum, cf=n=>n===1?"":n===.5?"½":Number.isInteger(n)?n:`${n*2}⁄2`, T=z=>x=>`${cf(x.n)}${x.s}`, tot={L:{},R:{}}; L.forEach(r=>["L","R"].forEach(q=>r[q].forEach(x=>tot[q][x.k]=(tot[q][x.k]||0)+x.n)));
   const out={L:{},R:{}}; ["L","R"].forEach(q=>S[q].forEach(x=>out[q][x.k]=(out[q][x.k]||0)+x.n)); /* crossed out: a substance that isn't on this side of the sum */
-  const put=(r,q)=>r[q].map(x=>!out[q][x.k]&&tot.L[x.k]&&tot.R[x.k]?`<s class="wo-x">${T()(x)}</s>`:/* only some of it cancels: the old number is crossed out, and the new one stands beside it */ out[q][x.k]&&out[q][x.k]<x.n&&tot[q][x.k]===x.n?`<s class="wo-x">${x.n}</s><span class="wo-nw">${out[q][x.k]>1?out[q][x.k]:""}${x.s}</span>`:T()(x)).join(" + ");
+  /* a substance on both sides of the arrow cancels. What is left of it stays in the last reaction that has it, with the new number beside the crossed-out one */
+  const left=new Map(); ["L","R"].forEach(q=>[...L].reverse().forEach(r=>[...r[q]].reverse().forEach(x=>{ const k=tot.L[x.k]&&tot.R[x.k]?Math.min(x.n,out[q][x.k]||0):x.n; if(out[q][x.k]) out[q][x.k]-=k; left.set(x,k); })));
+  const put=(r,q)=>r[q].map(x=>{ const k=left.get(x); return !k?`<s class="wo-x">${T()(x)}</s>`:k<x.n?`<s class="wo-x">${cf(x.n)}</s><span class="wo-nw">${cf(k)}${x.s}</span>`:T()(x); }).join(" + ");
   const line=(r,sg,c)=>`<div class="wo-sn">${sg}</div><div class="wo-sl">${c?S.L.map(T()).join(" + "):put(r,"L")}</div><div class="wo-sa"><span class="wo-ar">${r.a}</span></div><div class="wo-sr">${c?S.R.map(T()).join(" + "):put(r,"R")}</div>`;
   const n=Math.max(...[...L,S].map(r=>plain(r.L.map(T()).join(" + ")).length))+Math.max(...[...L,S].map(r=>plain(r.R.map(T()).join(" + ")).length))+7;
   return `<div class="wo-sum${o.end?" wo-se":""}" style="--n:${n+(o.end?3:0)};grid-template-rows:repeat(${L.length+2},auto)">${L.map((r,i)=>line(r,i===L.length-1?(o.sign||"+"):"")).join("")}<div class="wo-sb"></div>${o.end?`<div class="wo-sx" style="grid-area:${L.length+2}/2/${L.length+3}/5"></div>`:""}${line(S,"",true)}</div>`; };
@@ -127,7 +129,9 @@ const RAW=/<(svg|table|img|input|button|div)|class=["']?(hs-|da-|be-chip)/;
 /* {unit} cancels */
 W.x=u=>`<s class="wo-x">${u}</s>`;
 W.cf=(t,b)=>`<span class="wo-cf"><i class="l"></i><span class="wf"><span>${t}</span><span>${b}</span></span><i class="r"></i></span>`;
-function math(h,say,ctx){ h=String(h).replace(/&nbsp;/g,"\u00a0").replace(/&thinsp;/g," ").replace(/\{([^{}]+)\}/g,(m,u)=>W.x(u));
+function math(h,say,ctx){ h=String(h)
+  /* a unit and its substance cancel together, with one line through both */
+  .replace(/<i class="xu"[^>]*>([^<]*)<\/i>(?:&nbsp;<span class="s6-sp xu">((?:(?!<\/?span)[\s\S])*)<\/span>)?/g,(m,u,x)=>W.x(x?`${u} ${x}`:u)).replace(/(?:&nbsp;| ){2,}(?=E°)/g,"; ").replace(/&nbsp;/g,"\u00a0").replace(/&thinsp;/g," ").replace(/\{([^{}]+)\}/g,(m,u)=>W.x(u));
   if(RAW.test(h)) return `<div class="wo-raw mth">${h}</div>`;
   h=h.replace(/\u00a0/g," ").replace(/ {2,}/g," ").replace(/÷ \[(\([^\[\]]*\))\]/g,"÷ ($1)").trim();
   h=unwrap(h,/<span class=["']?mth["']?>/); const t=ice(h,ctx.eq)||points(h); if(t) return t;
