@@ -33,7 +33,7 @@ const at=re=>rest=>{ const m=rest.match(re); return m?m[0].length:0; };
 const sym=/^,\s+(?=(?:<[^>]+>|[^,;=<]){1,40} = )/;
 
 function lines(h){
-  let L=cut(h,(r,b)=>{ let m; if(/:$/.test(b)&&(m=r.match(/^\s+(?=[\s\S]* = )/))&&(words(plain(b)).length>2||/ (has|is|are) /.test(plain(b)))) return m[0].length; if((m=r.match(/^;\s+|^\s+·\s+/))) return m[0].length;
+  let L=cut(h,(r,b)=>{ let m; if(/:$/.test(b)&&(m=r.match(/^\s+(?=[\s\S]* = )/))&&(words(plain(b)).length>2||/ (has|is|are) /.test(plain(b)))) return m[0].length; if((m=r.match(/^;\s+|^\s+·\s+/))&&!/&[lg]t$/.test(b)) return m[0].length;
     if((m=r.match(/^,?\s+so\s+|^,\s+(?=which )/))) return / [=≈<>] |&[lg]t;/.test(plain(b))||/→/.test(b)?{n:m[0].length,mark:DOWN}:0;
     if((m=r.match(sym))) return / = /.test(plain(b)+" ")?m[0].length:0;
     if((m=r.match(/^\.\s+(?=[A-Z])/))) return /[:=]/.test(plain(b))&&!/\d$/.test(plain(b))&&/^\.\s+(?:<[^>]+>|[A-Za-z₀-₉]){1,30}(?::| = )|^\.\s+Na /.test(r)?m[0].length:0;
@@ -66,14 +66,17 @@ const red=(h,u)=>u&&h.trim()===u?`<span class="wo-u">${h}</span>`:h;
 const inform=(h,u)=>{ if(!u) return h; const k=h.split(/(<[^>]*>)/).join("")&&u.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"), re=new RegExp(`(?<![A-Za-z<\\/&"=])${k}(?![a-z₀-₉]|<sub)`); return h.replace(re,m=>`<span class="wo-u">${m}</span>`); };
 const len=h=>Math.round(wide(h)+(h.match(/wo-cf|class=["']?cf/g)||[]).length*2.5+(h.match(/class=["']?wf/g)||[]).length*1.2);
 function row(h,o){ const down=h[0]===DOWN?'<div class="wo-dn" aria-hidden="true"></div>':""; h=h.replace(DOWN,""); const [body,note]=noteOf(h), nt=note?` <span class="wo-n">(${note})</span>`:"";
-  if(prose(h)) return `<div class="wo-p${o.end?" wo-end":""}">${/^(both|nothing|all |the units|already|no )/i.test(plain(h))&&!o.end?'<span class="wo-ok" aria-hidden="true"></span>':""}${h}</div>`;
+  if(prose(h)&&down&&!/^which /.test(h)) h=h.replace(/^[a-z](?=[a-z]* )/,c=>c.toUpperCase());
+  if(prose(h)) return `${down&&o.end?down:""}<div class="wo-p${o.end?" wo-end":""}">${/^(both|nothing|all |the units|already|no )/i.test(plain(h))&&!o.end?'<span class="wo-ok" aria-hidden="true"></span>':""}${h}</div>`;
   const rel=[], s=cut(body,r=>{ const m=r.match(/^\s+([=≈])\s+/); if(m) rel.push(m[1]); return m?m[0].length:0; }), ln=x=>`${down}<div class="wo-ln" style="--n:${len(h)+(o.end?3:0)}">${x}${nt}</div>`;
   if(/^= /.test(plain(body))){ s[0]=s[0].replace(/^\s*=\s*/,""); s.unshift(""); rel.unshift("="); }
   if(s.length<2) return ln(o.end?`<span class="wo-end">${soft(body)}</span>`:`<span class="wo-sg">${soft(body)}</span>`);
   if(o.formula) return `${down}<div class="wo-ln"><span class="wo-f">${s.map((x,i)=>`${i?` ${rel[i-1]} `:""}<span class="wo-1">${inform(x,o.u)}</span>`).join("")}</span>${nt}</div>`;
   const val=x=>x.replace(/^\?$/,QM);
-  if(o.only&&o.end&&s.length===2&&s[0]&&wide(s[0])<20&&!/^[\d(−]| [×÷+−] /.test(plain(s[0]))&&plain(body).length<44) return ln(`<span class="wo-end">${s[0]} ${rel[0]} ${soft(val(s[1]))}</span>`);
-  return ln(s.slice(1).map((x,i,a)=>`<span class="wo-sg">${i?"":`<span class="wo-1">${red(s[0],o.u)}</span>`} <span class="wo-eq">${rel[i]}</span> ${o.end&&i===a.length-1?`<span class="wo-end">${soft(val(x))}</span>`:soft(val(x))}</span>`).join(" ")); }
+  /* x = 2.2 M = [Cl₂]: the value is not the last part, so the whole line is the answer */
+  if(o.end&&s.length>2&&!/\d/.test(plain(s[s.length-1]).replace(/([A-Za-z)\]])\d+/g,"$1"))) return ln(`<span class="wo-end">${s.map((x,i)=>`${i?` ${rel[i-1]} `:""}${soft(val(x))}`).join("")}</span>`);
+  if(o.end&&s.length===2&&s[0]&&wide(s[0])<20&&!/^[\d(−]| [×÷+−] /.test(plain(s[0]))&&plain(body).length<44) return ln(`<span class="wo-end">${s[0]} ${rel[0]} ${soft(val(s[1]))}</span>`);
+  return ln(s.slice(1).map((x,i,a)=>`<span class="wo-sg">${i?"":`<span class="wo-1">${red(s[0],o.u)}</span>`} ${o.end&&i===a.length-1?`<span class="wo-nb"><span class="wo-eq">${rel[i]}</span> <span class="wo-end">${soft(val(x))}</span></span>`:`<span class="wo-eq">${rel[i]}</span> ${soft(val(x))}`}</span>`).join(" ")); }
 
 /* ---------- reactions that are added ----------
    Each reaction has its own line, with + in front of the last one, a line under them, and the sum. What is on both sides is crossed out */
@@ -86,7 +89,7 @@ W.sum=(list,sum,o={})=>{ const L=list.map(r=>typeof r==="string"?rx(r):r), S=typ
   const put=(r,q)=>r[q].map(x=>!out[q][x.k]&&tot.L[x.k]&&tot.R[x.k]?`<s class="wo-x">${T()(x)}</s>`:/* only some of it cancels: the old number is crossed out, and the new one stands beside it */ out[q][x.k]&&out[q][x.k]<x.n&&tot[q][x.k]===x.n?`<s class="wo-x">${x.n}</s><span class="wo-nw">${out[q][x.k]>1?out[q][x.k]:""}${x.s}</span>`:T()(x)).join(" + ");
   const line=(r,sg,c)=>`<div class="wo-sn">${sg}</div><div class="wo-sl">${c?S.L.map(T()).join(" + "):put(r,"L")}</div><div class="wo-sa"><span class="wo-ar">${r.a}</span></div><div class="wo-sr">${c?S.R.map(T()).join(" + "):put(r,"R")}</div>`;
   const n=Math.max(...[...L,S].map(r=>plain(r.L.map(T()).join(" + ")).length))+Math.max(...[...L,S].map(r=>plain(r.R.map(T()).join(" + ")).length))+7;
-  return `<div class="wo-sum${o.end?" wo-se":""}" style="--n:${n}">${L.map((r,i)=>line(r,i===L.length-1?(o.sign||"+"):"")).join("")}<div class="wo-sb"></div>${line(S,"",true)}</div>`; };
+  return `<div class="wo-sum${o.end?" wo-se":""}" style="--n:${n+(o.end?3:0)};grid-template-rows:repeat(${L.length+2},auto)">${L.map((r,i)=>line(r,i===L.length-1?(o.sign||"+"):"")).join("")}<div class="wo-sb"></div>${o.end?`<div class="wo-sx" style="grid-area:${L.length+2}/2/${L.length+3}/5"></div>`:""}${line(S,"",true)}</div>`; };
 /* the last two or three reactions above, if they really add up to this one (each may be multiplied first) */
 const adds=(list,h)=>{ const S=rx(h); if(!S) return null; const goal=net([S],[1]); for(const k of [2,3]){ const L=list.slice(-k); if(L.length<k) break; const M=[1,2,3,4,5,6], go=(m)=>m.length===k?(equal(net(L,m),goal)?m:null):M.reduce((r,x)=>r||go([...m,x]),null), m=go([]); if(m&&L.some(r=>r.L.concat(r.R).some(x=>!goal[x.k]))) return {L:L.map((r,i)=>times(r,m[i])),S}; } return null; };
 
@@ -132,8 +135,8 @@ function math(h,say,ctx){ h=String(h).replace(/&nbsp;/g,"\u00a0").replace(/&thin
   if(!/[=]/.test(plain(h))&&/[⇌→]/.test(h)&&/[A-Z]/.test(plain(h))) ctx.eq=h;
   h=A.mathFrac&&!/wo-cf|class=["']?(cf|cx-frac)/.test(h)?A.mathFrac(h):h;
   if(/<br/.test(h)) h=h.replace(/\s*<br>\s*/g,"<br>"); const g=givens(h,/^\s*(list|write down the given|identify the (part|two)|assign gas|sort)/i.test(say),ctx); if(g) return g;
-  const L=lines(lean(h)), form=/equation|formula|\blaw\b|expression/i.test(say)&&!/substitut|insert|solve|into|number/i.test(say);
-  return `<div class="wo-m">${L.map((x,i)=>row(x,{u:ctx.u,only:L.length===1,end:ctx.last&&i===L.length-1,formula:form&&/ = /.test(plain(x))&&!/\d\s+(?!×)[A-Za-z°(]/.test(plain(x))&&!prose(x)})).join("")}</div>`; }
+  const L=lines(lean(h)), one=L.map(x=>(plain(x).match(/^([^=≈ ]{1,12}) [=≈] /)||[])[1]), each=L.length>1&&one.every(Boolean)&&new Set(one).size===L.length&&!L.some(x=>x[0]===DOWN), form=/equation|formula|\blaw\b|expression/i.test(say)&&!/substitut|insert|solve|into|number/i.test(say);
+  return `<div class="wo-m">${L.map((x,i)=>row(x,{u:ctx.u,only:L.length===1,end:ctx.last&&(i===L.length-1||each),formula:form&&/ = /.test(plain(x))&&!/\d\s+(?!×)[A-Za-z°(]/.test(plain(x))&&!prose(x)})).join("")}</div>`; }
 
 /* the steps that most examples share have short names */
 const SHORT=[[/^(list the variables and the unknown|write down the given information)$/,"Given and unknown"],[/^(write down the equation|identify which equation to use|choose the correct formulas?)$/,"Equation"],[/^write (?:down )?(boyle’s|charles’s|charles’|gay-lussac’s|avogadro’s|dalton’s|graham’s|the combined gas|the ideal gas|raoult’s|hess’s) law$/,m=>m[1].replace(/^the /,"").replace(/^./,c=>c.toUpperCase()).replace(/-l/,"-L")+" law"],
