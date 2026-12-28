@@ -139,7 +139,8 @@ function grade(q,raws){ const M=model(q), N=M.N, shown=[], names={}, setup=new S
     M.goals.forEach(g=>{ if(!shown.some(r=>r.goal===g)&&rounds(v,g.vec[0],N)) add({vec:g.vec,goal:g,early:g}); }); if(!plainN) add(c); if(near1&&!L.some(y=>y.known&&sameUnit(un,y.known))) x.unitBad=near1; return L.slice(0,9); }
   const key=t=>A.MATHLINE.plain(t).toLowerCase().replace(/:$/,"");
   /* tries what the numbers can be until the test is true */
-  function search(L,test){ let n=0, hit=false; const go=i=>{ if(hit||n>6000) return; if(i===L.length){ n++; if(test()) hit=true; return; } for(const c of L[i].cs){ L[i].c=c; go(i+1); if(hit) return; } }; go(0); return hit; }
+  let spent=0; /* a very long line can't freeze the page */
+  function search(L,test){ let n=0, hit=false; const max=Math.min(6000,Math.max(40,Math.round((90000-spent)/10))), size=L.length; const go=i=>{ if(hit||n>max) return; n+=.1; if(i===L.length){ n+=.9; spent+=size/4; if(test()) hit=true; return; } for(const c of L[i].cs){ L[i].c=c; go(i+1); if(hit) return; } }; go(0); return hit; }
   const vecOf=t=>all4(i=>calc(t,x=>x.c?x.c.vec[i]:NaN)), typed=t=>calc(t,x=>x.k==="q"?num(x.q.t)*(x.c&&x.c.pct?.01:1):x.c?x.c.val??x.c.vec[0]:NaN);
   /* 1000 g/1 kg is worth 1, and 0.500 mol/1 L is 0.500 M, whatever the question calls them */
   const pairUp=t=>{ const go=t=>{ const up=[], dn=[], w=(t,e)=>{ if(t.k==="*"){ w(t.a,e); w(t.b,e); } else if(t.k==="/"){ if(t.b.k!=="q"&&t.b.k!=="*"&&t.b.k!=="/"||t.a.k==="+"||t.a.k==="-") go2(t); w(t.a,e); w(t.b,-e); if(e>0) match(ends(t.a),ends(t.b)); } else if(t.k==="q") (e>0?up:dn).push(t); else go2(t); }; w(t,1); match(up,dn); };
@@ -178,6 +179,7 @@ function grade(q,raws){ const M=model(q), N=M.N, shown=[], names={}, setup=new S
     const T={}, Q={}, V={}; let n=0; const conv=t=>{ if(t.k==="q"||t.k==="v"||t.k==="w"){ const k="a"+n++, x=typed(t); Q[k]={t:t.k==="q"?t.q.t:String(x),v:x,exact:!!(t.c&&(t.c.free&&!t.c.odd||t.c.known&&t.c.known.sf>=9))}; V[k]=x; return {k:"v",v:k}; } return t.a?{...t,a:conv(t.a),b:t.b&&conv(t.b)}:t; };
     const hasFn=(function f(t){ return t.k==="f"||t.k==="^"&&(t.n<0||t.n%1)||(t.a?f(t.a):false)||(t.b?f(t.b):false); })(tr), sf=what===M.final&&M.steps[M.final.step].d.ans&&M.steps[M.final.step].d.ans.sf; let h="";
     if(hasFn){ okNum=near(p,E.val*sc,.01)||Math.abs(p-E.val*sc)<=.0051; if(!okNum) h={t:near(-p,E.val*sc,.01)?"The number is right, but check the sign.":"Calculate this line again."}; }
+    /* a very long line: the check below tries every order of rounding, which would take too long */ else if(leaves(tr).length>6){ if(!near(p,E.val*sc,.006)&&!rounds(p,E.val*sc,Math.max(2,Math.min(3,N)))) h=near(p,E.val*sc,.05)?{t:"Your answer is close, but it was rounded too much.",soft:true}:{t:"Calculate this line again."}; }
     else { const c=conv(tr); h=S.checkAnswer(s.q.t.replace(/^-/,"")&&(t===s?s.q.t:MINUS+s.q.t),{tree:sc===1?c:{k:"*",a:c,b:{k:"n",n:sc,t:String(sc)}},Q,vals:[V],sf,hint:"Calculate this line again."}); }
     if(h&&!h.soft&&!sf&&sfOf(s.q.t)>=Math.max(2,N)&&rounds(p,E.val*sc,Math.max(2,N))||h&&/at least/.test(h.t||"")&&sfOf(s.q.t)>=Math.max(2,N)&&rounds(p,E.val*sc,Math.max(2,N))) h="";
     if(h&&h.mild&&sfOf(s.q.t)>1&&Math.abs(p/(E.val*sc)-1)>.04) h={t:"Calculate this line again."};
