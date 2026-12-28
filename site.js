@@ -4690,7 +4690,11 @@ B.Stepper=function(host,steps,o={}){
   function open(k){ const el=els[k]; el.hidden=false; el.classList.add("on"); steps[k].body(el.querySelector(".skf-b"),el);
     const btn=el.querySelector(".skf-f button"), m=el.querySelector(".skf-m");
     if(steps[k].noCheck){ el.querySelector(".skf-f").hidden=true; }
-    btn.addEventListener("click",()=>{ const r=steps[k].check(el.querySelector(".skf-b"),el); const ins=A.$$("input:not([type=hidden])",el.querySelector(".skf-b")); if(r===true){ ins.forEach(i=>{ i.classList.add("ok"); i.classList.remove("no"); }); m.className="status skf-m good"; m.innerHTML="✔ "+(steps[k].good||"Correct."); btn.disabled=true; el.classList.remove("on"); el.classList.add("done"); A.$$("input,select,button:not(.keep)",el.querySelector(".skf-b")).forEach(x=>x.disabled=true); el.querySelector(".skf-b").classList.add("locked"); steps[k].after&&steps[k].after(el.querySelector(".skf-b"),el); if(k+1<steps.length) open(k+1); else o.onFinish&&o.onFinish(); }
+    btn.addEventListener("click",()=>{ const bd=el.querySelector(".skf-b"), ins=A.$$("input:not([type=hidden])",bd);
+      /* an empty box is not a wrong answer: say what is missing, with no hint and no lost streak */
+      const gap=ins.some(i=>!i.value.trim())?(ins.length>1?"Fill in every box first.":"Fill in the box first."):A.$$("input[type=hidden][data-k]",bd).some(i=>!i.value)?"Choose a charge for each ion first.":"";
+      if(gap){ m.className="status skf-m"; m.innerHTML=gap; const e=ins.find(i=>!i.value.trim()); e&&e.focus(); return; }
+      const r=steps[k].check(bd,el); if(r===true){ ins.forEach(i=>{ i.classList.add("ok"); i.classList.remove("no"); }); m.className="status skf-m good"; m.innerHTML="✔ "+(steps[k].good||"Correct."); btn.disabled=true; el.classList.remove("on"); el.classList.add("done"); A.$$("input,select,button:not(.keep)",el.querySelector(".skf-b")).forEach(x=>x.disabled=true); el.querySelector(".skf-b").classList.add("locked"); steps[k].after&&steps[k].after(el.querySelector(".skf-b"),el); if(k+1<steps.length) open(k+1); else o.onFinish&&o.onFinish(); }
       else { const bk=(steps[k].bad&&steps[k].bad(el.querySelector(".skf-b")))||null; ins.forEach(i=>{ if(i.value.trim()&&(!bk||bk.includes(i.dataset.k))) i.classList.add("no"); }); m.className="status skf-m bad"; m.innerHTML=r||"This doesn’t match the problem. Look at this step again."; o.onMiss&&o.onMiss(k); } }); }
   open(0);
   return {els};
