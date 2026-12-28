@@ -34,6 +34,9 @@ function journey(R,keys,o={}){ const n=R.length, legs=[]; let worst=0; const sti
         still.forEach((h,z)=>P.forEach((p,i)=>{ if(lock[i]) return; const m=near[z][i], dx=p[0]-h.x, dy=p[1]-h.y; if(dx>=m||dx<=-m||dy>=m||dy<=-m) return; const d=Math.sqrt(dx*dx+dy*dy)||.01; if(d<m-.05){ hits++; p[0]+=dx/d*(m-d); p[1]+=dy/d*(m-d); } }));
         P.forEach((p,i)=>{ const b=open[i]; p[1]=clamp(p[1],b[0],b[1]); p[0]=clamp(p[0],b[2],b[3]); }); }
       if(!hits&&q>3) break; if(q<LOOPS-12) for(let i=0;i<n;i++){ if(lock[i]) continue; let a=F[f0][i], g=q<LOOPS*.7?.25:.12; for(let f=f0+1;f<FR;f++){ const b=F[f][i], c=F[f+1][i], now=[b[0],b[1]]; b[0]+=g*(a[0]+c[0]-2*b[0]); b[1]+=g*(a[1]+c[1]-2*b[1]); a=now; } } }
+    /* the pushes are spread over time, so that no particle jerks when it is hit */
+    for(let z=0;z<8;z++){ for(let y=0;y<3;y++) for(let i=0;i<n;i++){ if(lock[i]) continue; let a=F[f0][i].slice(); for(let f=f0+1;f<FR;f++){ const b=F[f][i], c=F[f+1][i], now=[b[0],b[1]]; b[0]=(a[0]+2*b[0]+c[0])/4; b[1]=(a[1]+2*b[1]+c[1])/4; a=now; } }
+      if(z<7) for(let f=f0+1;f<FR;f++){ const P=F[f]; let c=0; for(let i=0;i<n;i++) for(let j=i+1;j<n;j++){ const m=least[c++], dx=P[j][0]-P[i][0], dy=P[j][1]-P[i][1], d=Math.sqrt(dx*dx+dy*dy)||.01; if(d>=m||(lock[i]&&lock[j])) continue; const g=(m-d)/d*(lock[i]||lock[j]?1:.5); if(!lock[i]){ P[i][0]-=dx*g; P[i][1]-=dy*g; } if(!lock[j]){ P[j][0]+=dx*g; P[j][1]+=dy*g; } } } }
     F.forEach(P=>{ let c=0; for(let i=0;i<n;i++) for(let j=i+1;j<n;j++){ const m=least[c++]; if(m) worst=Math.max(worst,Math.min(m,R[i]+R[j])-D(P[i],P[j])); } }); legs.push(F); }
   const L=legs.length, at=u=>{ u=clamp(u,0,L); const k=Math.min(L-1,Math.floor(u)), f=(u-k)*FR, i=Math.min(FR-1,Math.floor(f)), z=f-i, a=legs[k][i], b=legs[k][i+1]; return a.map((p,j)=>[mix(p[0],b[j][0],z),mix(p[1],b[j][1],z)]); }; at.worst=worst; return at; }
 /* tries a few starting arrangements and keeps the one where particles keep the most room */
