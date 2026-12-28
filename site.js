@@ -7264,7 +7264,7 @@ R.SystemSim=function(host){ let lid=false, ins=false;
     if(!ins) for(let i=0;i<6;i++){ const ph=((t*.7+i/6)%1), side=i%2?1:-1, x=B.cx+side*(68+ph*50), y=by+40+(i%3)*28; s+=`<g opacity="${(1-ph).toFixed(2)}">${AS.EN.heat(x,y,side>0?90:270,24)}</g>`; }
     s+=U.thermoAt(470,96,150,(temp-10)/80)+T(490,120,temp.toFixed(1)+" °C",{fs:13,w:800});
     s+=T(18,30,kind==="open"?"Open system":kind==="closed"?"Closed system":"Isolated system",{fs:17,w:800});
-    s+=`<text x="18" y="54" font-family="Inter,Arial" font-size="10" font-weight="600" fill="#5f6b72">Matter (steam) leaves: <tspan font-weight="800" fill="${lid?"#00843c":"#c40000"}">${lid?"no":"yes"}</tspan></text><text x="18" y="74" font-family="Inter,Arial" font-size="10" font-weight="600" fill="#5f6b72">Energy (heat) leaves: <tspan font-weight="800" fill="${ins?"#00843c":"#c40000"}">${ins?"no":"yes"}</tspan></text>`;
+    s+=`<text x="18" y="54" font-family="Inter,Arial" font-size="13" font-weight="600" fill="#5f6b72">Matter (steam) leaves: <tspan font-weight="800" fill="${lid?"#00843c":"#c40000"}">${lid?"no":"yes"}</tspan></text><text x="18" y="74" font-family="Inter,Arial" font-size="13" font-weight="600" fill="#5f6b72">Energy (heat) leaves: <tspan font-weight="800" fill="${ins?"#00843c":"#c40000"}">${ins?"no":"yes"}</tspan></text>`;
     if(!lid&&ins) s+=T(18,94,"Steam still carries energy out the top:",{fs:12,c:"#b45f06"})+T(18,110,"this is still an open system.",{fs:12,c:"#b45f06"});
     svg.innerHTML=s; requestAnimationFrame(draw); }
   requestAnimationFrame(draw); };
