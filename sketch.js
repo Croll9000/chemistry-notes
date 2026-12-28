@@ -16,12 +16,12 @@ const hyp=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]), boxOf=L=>{ let x0=1e9,y0=1e9,x
 function even(s,n){ const L=[0]; for(let i=1;i<s.length;i++) L.push(L[i-1]+hyp(s[i],s[i-1])); const T=L[L.length-1]; if(!T) return Array(n).fill(s[0]); const out=[]; let j=0; for(let i=0;i<n;i++){ const t=T*i/(n-1); while(j<L.length-2&&L[j+1]<t) j++; const d=L[j+1]-L[j]||1, u=Math.min(1,(t-L[j])/d); out.push([s[j][0]+(s[j+1][0]-s[j][0])*u,s[j][1]+(s[j+1][1]-s[j][1])*u]); } return out; }
 
 function shape(s){ const b=boxOf([s]), diag=Math.hypot(b.w,b.h), a=s[0], z=s[s.length-1]; let len=0; for(let i=1;i<s.length;i++) len+=hyp(s[i],s[i-1]); const o={k:"curve",x:b.x,y:b.y,w:b.w,h:b.h,r:(b.w+b.h)/4,len,a,b:z};
-  if(diag<9||len<9) return Object.assign(o,{k:"dot"}); if(hyp(a,z)/len>.92) return Object.assign(o,{k:"line"});
+  if(diag<9||len<9||Math.max(b.w,b.h)<12&&len>diag*2.6||Math.max(b.w,b.h)<17&&len>diag*4.5) /* also a dot that was colored in */ return Object.assign(o,{k:"dot"}); if(hyp(a,z)/len>.92) return Object.assign(o,{k:"line"});
   const P=even(s,48); let turn=0, abs=0, prev=null; for(let i=1;i<48;i++){ const t=Math.atan2(P[i][1]-P[i-1][1],P[i][0]-P[i-1][0]); if(prev!=null){ let d=t-prev; while(d>Math.PI) d-=2*Math.PI; while(d<-Math.PI) d+=2*Math.PI; turn+=d; abs+=Math.abs(d); } prev=t; }
   /* back and forth: how often it turns around along its longer direction */
   const flips=k=>{ let n=0, dir=0, ext=P[0][k]; const m=diag*.2; P.forEach(p=>{ const d=p[k]-ext; if(dir===0){ if(Math.abs(d)>m){ dir=Math.sign(d); ext=p[k]; } } else if(d*dir>0) ext=p[k]; else if(-d*dir>m){ n++; dir=-dir; ext=p[k]; } }); return n; }, f=Math.max(flips(0),flips(1));
   const R=P.map(p=>Math.hypot((p[0]-b.x)/(b.w||1),(p[1]-b.y)/(b.h||1))*2), mean=R.reduce((x,y)=>x+y,0)/48, sd=Math.sqrt(R.reduce((x,y)=>x+(y-mean)**2,0)/48);
-  if(Math.min(b.w,b.h)>diag*.28&&Math.abs(turn)>4.3&&hyp(a,z)<diag*.45&&sd<.2&&mean>.72&&abs<Math.abs(turn)*1.6+1.5) return Object.assign(o,{k:"loop"});
+  if(Math.min(b.w,b.h)>diag*.28&&Math.abs(turn)>4.3&&(hyp(a,z)<diag*.45||Math.abs(turn)>7)&&sd<.2&&mean>.72&&abs<Math.abs(turn)*1.6+1.5) return Object.assign(o,{k:"loop"});
   if(f>=4&&len>diag*3) return Object.assign(o,{k:"scribble"}); return o; }
 
 /* ---------- characters ---------- */
@@ -56,7 +56,7 @@ function layer(box,o){ const NS="http://www.w3.org/2000/svg", svg=document.creat
   function up(e){ if(!now||e.pointerId!==now.id) return; const x=now; now=null; if(e.type==="pointercancel"){ x.el.remove(); later(); return; } L.push(x); if(o.stroke&&o.stroke(x.s)) drop(x); later(); }
   box.addEventListener("pointerdown",down); window.addEventListener("pointermove",move,{passive:false}); window.addEventListener("pointerup",up); window.addEventListener("pointercancel",up);
   const clear=()=>{ clearTimeout(timer); timer=null; if(now){ now.el.remove(); now=null; } L.slice().forEach(drop); };
-  return {clear,drop:A=>{ L.filter(x=>A.includes(x.s)).forEach(drop); },strokes:()=>L.map(x=>x.s),busy:()=>!!now||!!timer,finish(){ clearTimeout(timer); finish(); },stop(){ clear(); svg.remove(); box.removeEventListener("pointerdown",down); window.removeEventListener("pointermove",move); window.removeEventListener("pointerup",up); window.removeEventListener("pointercancel",up); }}; }
+  return {clear,drop:A=>{ L.filter(x=>A.includes(x.s)).forEach(drop); },strokes:()=>L.map(x=>x.s),busy:()=>!!now||!!timer,drawing:()=>!!now,finish(){ clearTimeout(timer); finish(); },stop(){ clear(); svg.remove(); box.removeEventListener("pointerdown",down); window.removeEventListener("pointermove",move); window.removeEventListener("pointerup",up); window.removeEventListener("pointercancel",up); }}; }
 
 AS.SKETCH={shape,glyphs,guess,element,layer,boxOf,picture,scores:run,names:NAMES};
 })();

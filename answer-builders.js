@@ -169,7 +169,7 @@ const NUCLEAR=Object.assign(Object.create(EQ),{ grade(q,S){ const w=q.want, e0=b
 const eqOf=memo(s=>{ const [l,r]=s.split("<=>"), side=(t,v)=>t.split(" + ").map(p=>{ const m=/^(\d*)(.+)$/.exec(p.trim()), k=m[2]; return {n:+m[1]||1,k,v:v*(+m[1]||1),name:k.replace(/\((aq|s|l|g)\)$/,""),out:/\((s|l)\)$/.test(k)}; }); return {l:side(l,-1),r:side(r,1)}; });
 const colsOf=q=>{ const e=eqOf(q.eq); return e.l.concat(e.r).filter(s=>!s.out); };
 /* "0.40 - 2x" -> [0.4, -2]. x/2 and 1/2x are fine too. null when it can't be read */
-function linear(s){ s=String(s||"").replace(/[−–—]/g,"-").replace(/½/g,"0.5").replace(/[\s*·×,]/g,"").replace(/M$/,"").toLowerCase(); if(!s) return null; let a=0,b=0,i=0; const re=/([+-]?)(\d+\.?\d*|\.\d+)?(?:\/(\d+))?(x)?(?:\/(\d+))?/y;
+function linear(s){ s=String(s||"").replace(/[−–—]/g,"-").replace(/½/g,"0.5").replace(/[\s*·×,]/g,"").replace(/M$/,"").toLowerCase().replace(/^\(([^()]*)\)$/,"$1"); if(!s) return null; let a=0,b=0,i=0; const re=/([+-]?)(\d+\.?\d*|\.\d+)?(?:\/(\d+))?(x)?(?:\/(\d+))?/y;
   while(i<s.length){ re.lastIndex=i; const m=re.exec(s); if(!m||!m[0]||(m[2]===undefined&&(!m[4]||m[3]))||i>0&&!m[1]||m[5]&&!m[4]) return null; const v=(m[1]==="-"?-1:1)*(m[2]===undefined?1:+m[2])/(+m[3]||1)/(+m[5]||1); if(!isFinite(v)) return null; if(m[4]) b+=v; else a+=v; i+=m[0].length; } return [a,b]; }
 const pretty=s=>{ s=String(s||"").replace(/[-–—]/g,MINUS).replace(/X/g,"x").replace(/\s+/g,""); return s.replace(/(?!^)([+−])/g," $1 "); };
 const ROWS=[["I","Initial"],["C","Change"],["E","Equilibrium"]];
@@ -241,11 +241,17 @@ const BOHR={
     /* right after a stroke: circles around the nucleus and scribbles. null: wait for more strokes */
     now(q,S,box,s,others){ const K=AS.SKETCH, o=K.shape(s), A=this.at(box), d=A.d(o.x,o.y), r=o.r*A.k;
       if(o.k==="scribble"){ const b=K.boxOf([s]), hit=others.filter(t=>{ const c=K.boxOf([t]); return c.x>b.x0-6&&c.x<b.x1+6&&c.y>b.y0-6&&c.y<b.y1+6; }); if(hit.length) return {f(){},gone:hit}; const E=[]; S.e.forEach((n,i)=>{ for(let j=0;j<n;j++){ const a=AS.eAngle(i,j,n), [x,y]=A.xy(MID+ringR(i)*Math.cos(a),MID+ringR(i)*Math.sin(a)); if(x>b.x0-7&&x<b.x1+7&&y>b.y0-7&&y<b.y1+7) E.push(i); } });
-        if(E.length) return {f:S=>E.forEach(i=>S.e[i]--)}; if(d<R0){ return this.own(q)?{f:S=>{ S.p=S.n=0; }}:{f(){},t:"The nucleus of this model stays."}; } if(q.rings) return {f(){}}; let i=-1; S.e.forEach((_,j)=>{ if(Math.abs(ringR(j)-d)<STEP*.6&&(i<0||Math.abs(ringR(j)-d)<Math.abs(ringR(i)-d))) i=j; }); return i<0?{f(){}}:{f:S=>S.e.splice(i,1)}; }
-      if(o.k!=="loop"||d>r*.6||r<18) return null; const full=S.p+S.n>0; if(r<(full?31:R0+STEP*.3)) return full||!this.own(q)?{f(){}}:others.length?null:{f(){},t:"That is the nucleus. "+this.how(q)};
-      if(q.rings) return {f(){},t:"The energy levels are already drawn. Add the electrons."}; if(S.e.length>=MOST) return {f(){},t:`An atom has at most ${MOST} energy levels.`}; let i=S.e.length; while(i>0&&r<ringR(i-1)-STEP*.4) i--; return {f:S=>S.e.splice(i,0,0)}; },
+        if(E.length) return {f:S=>E.forEach(i=>S.e[i]--)}; if(d<R0){ return this.own(q)?{f:S=>{ S.p=S.n=0; }}:{f(){},t:"The nucleus of this model stays."}; } if(q.rings) return {f(){}}; let i=-1; S.e.forEach((_,j)=>{ if(Math.abs(ringR(j)-d)<STEP*.6&&(i<0||Math.abs(ringR(j)-d)<Math.abs(ringR(i)-d))) i=j; }); return i<0||Math.max(o.w,o.h)<24?{f(){}}:{f:S=>S.e.splice(i,1)}; }
+      if(o.k!=="loop"||d>r*1.1||r<18) return null; const full=S.p+S.n>0; if(r<(full?31:R0+STEP*.3)) return full||!this.own(q)?{f(){}}:others.length?null:{f(){},t:"That is the nucleus. "+this.how(q)};
+      if(q.rings) return {f(){},t:"The energy levels are already drawn. Add the electrons."}; if(S.e.length>=MOST) return {f(){},t:`An atom has at most ${MOST} energy levels.`}; return this.level(S,r); },
+    level(S,r){ if(S.e.some((_,i)=>Math.abs(ringR(i)-r)<5)) return {f(){},t:"That energy level is already there. Draw the next circle farther out."}; let i=S.e.length; while(i>0&&r<ringR(i-1)-STEP*.4) i--; return {f:S=>S.e.splice(i,0,0)}; },
+    /* long strokes: a circle that was drawn in parts, a circle that is not closed, or a stray line */
+    long(q,S,box,L){ const K=AS.SKETCH, A=this.at(box), big=L.filter(s=>{ const o=K.shape(s); return Math.max(o.w,o.h)*A.k>55; }); if(!big.length) return null; const b=K.boxOf(big), seen=new Set(), R=(b.w+b.h)/4; big.forEach(s=>s.forEach(([x,y],i)=>{ const [X,Y]=s[i-1]||[x,y], n=Math.ceil(Math.hypot(x-X,y-Y)/4)||1; for(let j=0;j<=n;j++) seen.add(Math.floor((Math.atan2(Y+(y-Y)*j/n-b.y,X+(x-X)*j/n-b.x)/(2*Math.PI)+.5)*23.99)); }));
+      const round=big.some(s=>K.shape(s).k!=="line")&&Math.min(b.w,b.h)>Math.max(b.w,b.h)*.5&&A.d(b.x,b.y)<R*A.k*1.1; if(q.rings) return {big,f(){},t:"The energy levels are already drawn. Add the electrons."};
+      if(round&&seen.size>=22) return Object.assign(S.e.length>=MOST?{f(){}}:this.level(S,R*A.k),{big}); return {big,f(){},t:round&&seen.size>=12?"Close the circle to make an energy level.":`That could not be read. Draw a circle for an energy level${S.e.length?", or a dot for an electron":""}.`}; },
     /* after a pause */
-    later(q,S,box,L){ const K=AS.SKETCH, A=this.at(box), rows=K.glyphs(L), set={}, add=[], keep=[]; let t="", said=[];
+    later(q,S,box,L){ const more=this.long(q,S,box,L); if(more){ const rest=L.filter(s=>!more.big.includes(s)); if(!rest.length) return Object.assign({keep:[]},more); const r=this.later(q,S,box,rest); return Object.assign(r,{f:(f=>S=>{ f(S); more.f(S); })(r.f),t:more.t||r.t}); }
+      const K=AS.SKETCH, A=this.at(box), rows=K.glyphs(L), set={}, add=[], keep=[]; let t="", said=[];
       const spot=g=>{ const c=g.sh, m=Math.max(g.box.w,g.box.h); return c.some(s=>s.k==="dot")&&c.length===1||m<34&&(c.length===1&&(c[0].k==="loop"||c[0].k==="line")||c.length===2&&(c.every(s=>s.k==="line")||c.some(s=>s.k==="loop")&&c.some(s=>s.k==="line"||s.k==="dot"))); };
       const read=row=>{ let out=""; row.forEach((g,i)=>{ if(g.sh.length===1&&g.sh[0].k==="dot") return; const R=K.guess(g.s,"0123456789PNn+-"), p=R.p, dig=Object.keys(p).filter(c=>/\d/.test(c)).sort((a,b)=>p[b]-p[a])[0], P=p.P||0, N=(p.N||0)+(p.n||0), D=p[dig]||0; if(R.c==="+"||R.c==="-"){ out+=R.c; return; } const last=/[pn]$/.test(out); /* the small 0 of n0 */ if(last&&/n$/.test(out)&&g.sh.length===1&&g.sh[0].k==="loop"&&g.box.h<row[i-1].box.h*.75) return; if(Math.max(P,N,D)<.12){ out+="?"; return; } out+=P>D&&P>=N?"p":N>D?"n":i===row.length-1&&i>0&&/\d$/.test(out)&&Math.max(P,N)>.2?(P>N?"p":"n"):dig; }); return out; };
       rows.forEach(row=>{ const b=K.boxOf(row.flatMap(g=>g.s)), S0=row.flatMap(g=>g.s), mid=A.d(b.x,b.y)<R0+STEP*.45, inside=mid||!S.e.length&&!row.every(spot);
@@ -281,24 +287,26 @@ const real=f=>/^(?:[A-Z][a-z]?\d*|\((?:[A-Z][a-z]?\d*)+\)\d*)+$/.test(f)&&(f.mat
 /* could it be a formula with other capital letters? */
 const anyCase=f=>{ const L=SYM().slice(1).map(s=>s.toLowerCase()), t=f.toLowerCase().replace(/[()\d]/g,""), ok=i=>i===t.length||[1,2].some(n=>i+n<=t.length&&L.includes(t.slice(i,i+n))&&ok(i+n)); return !!t&&/^[a-z]+$/.test(t)&&ok(0); };
 const arrows=(raw,s)=>{ const A=[]; for(const m of s.matchAll(ARROWS)){ let a=m.index, w=m[0]; if(/^--+>$/.test(w)&&/(?:^|[^A-Za-z])(?:e|Cl|Br|I|F|OH|NO3)$/.test(s.slice(0,a))){ a++; w=w.slice(1); } A.push({s:a,e:m.index+m[0].length,two:/^(<|⇌)/.test(w)}); } return A; };
+const ORDER="In a charge, write the number before the sign, such as 2+.", ZERO="There is a zero where a letter should be. Oxygen is the capital letter O.";
 function readChem(raw){ const s=flat(raw), A=arrows(raw,s), G=[], T=[], ops=[]; let err=null; const oops=(m,t)=>{ if(!err) err={m,t}; };
   const part=(a,b,d)=>{ let i=a, need=false; /* need: a substance came last, so a + has to come next */
-    while(i<b){ if(/\s/.test(s[i])){ G.push({s:i,e:i+1,k:""}); i++; continue; }
+    while(i<b){ if(/\s/.test(s[i])||s[i]==="."&&!s.slice(i+1).trim()){ G.push({s:i,e:i+1,k:""}); i++; continue; }
       if(s[i]==="+"&&!need||s[i]==="+"&&need){ G.push({s:i,e:i+1,k:"op"}); ops.push(d); if(!need) oops("There is a + without a substance in front of it."); need=false; i++; continue; }
       const n=T.length, t={d,k:"",c:"",p:"",w:1,s:i}, put=(x,y,k="")=>{ if(y>x) G.push({s:x,e:y,k,t:n}); }; let j=i, m;
       if(m=/^\d+(?:\/\d+|\.\d+)?/.exec(s.slice(j,b))){ t.c=m[0]; put(j,j+=m[0].length); while(j<b&&s[j]===" ") put(j,++j); }
-      const f0=j; while(j<b&&/[A-Za-z0-9()]/.test(s[j])&&!UP.test(raw[j])&&!stateAt(s,j)) j++; let f1=j, q0=-1, q1=-1; const sg=x=>x<b&&(s[x]==="+"||s[x]==="-"), closes=x=>{ const y=x+1; return y>=b||/[\s+)]/.test(s[y])||!!stateAt(s,y); };
-      if(j<b&&(s[j]==="^"||UP.test(raw[j]))){ let x=s[j]==="^"?j+1:j; q0=x; while(x<b&&/\d/.test(s[x])) x++; if(sg(x)) x++; q1=x; j=x; }
+      const f0=j; while(j<b&&/[A-Za-z0-9()]/.test(s[j])&&!UP.test(raw[j])&&!stateAt(s,j)) j++; let f1=j, q0=-1, q1=-1; const sg=x=>x<b&&(s[x]==="+"||s[x]==="-"), closes=x=>{ const y=x+1; return y>=b||/[\s+).]/.test(s[y])||!!stateAt(s,y); };
+      if(j<b&&(s[j]==="^"||UP.test(raw[j]))){ let x=s[j]==="^"?j+1:j; q0=x; while(x<b&&/\d/.test(s[x])) x++; if(sg(x)) x++; if(x===q0+1&&sg(q0)&&/\d/.test(s[x]||"")) oops(ORDER,n); q1=x; j=x; }
       else if(sg(j)&&j>f0&&closes(j)){ const body=s.slice(f0,j), dg=/\d*$/.exec(body)[0].length, one=/^[A-Za-z][a-z]?\d*$/.test(body), next=s.slice(j+1,b);
         /* "H2+ O2": the + joins two substances */
         const joins=s[j]==="+"&&/^\s+\d*\s*\(?[A-Za-z]/.test(next)&&(/^(?:H|N|O|F|Cl|Br|I)2$/.test(body)||!/^\s+\d*\s*(?:e|[A-Z][A-Za-z0-9()]*)\d*[+-](?=\s|$|\+)/.test(next)&&!(one&&dg));
         if(!joins){ f1=j-(dg>1?1:one?dg:0); q0=f1; q1=j+1; j++; } }
       else if(j<b&&/^ +\d[+-](?=\s|$)/.test(s.slice(j,b))&&j>f0){ const g=/^ +/.exec(s.slice(j,b))[0].length; f1=j; q0=j+g; q1=q0+2; j=q1; }
+      else if(j-f0===1&&s[f0]==="e"&&/^ +-(?=\s|$|\+)/.test(s.slice(j,b))){ f1=j; q0=j+/^ +/.exec(s.slice(j,b))[0].length; q1=q0+1; j=q1; }
       for(let x=f0;x<f1;){ let y=x+1; const num=/\d/.test(s[x]); while(y<f1&&/\d/.test(s[y])===num) y++; put(x,y,num?"sub":""); x=y; }
       if(q0>=0){ put(f1,q0,"gap"); put(q0,q1,"sup"); } let sp=j; while(s[sp]===" ") sp++; const st=j>f0?stateAt(s,sp):""; if(st){ put(j,sp); j=sp; t.p=st.slice(1,-1); put(j,j+=st.length); }
-      if(j===i){ put(i,++j); oops(`${esc(raw[i])} can't be read here.`,n); }
+      if(j===i){ put(i,++j); oops(s[i]==="-"?/[A-Za-z0-9)]/.test(s[i-1]||"")&&/^\d+(?=\s|$)/.test(s.slice(j,b))?ORDER:"Use + between substances. A minus sign is only for a charge.":`${esc(raw[i])} can't be read here.`,n); }
       let f=s.slice(f0,f1), ch=q0>=0?s.slice(q0,q1):""; t.e=j; if(need) oops("Put a + between the substances.",n); need=true; T.push(t); i=j;
-      if(EXTRA.test(f)&&!ch) t.x=true; else if(f==="e"){ t.k="e-"; if(ch&&!/^1?-$/.test(ch)||!ch) oops(ch?"Check the charge of the electron.":"Write the charge of the electron, e-.",n); } else if(!f) oops(t.c?"Write a formula after each coefficient.":"Write a formula in front of each charge.",n);
+      if(EXTRA.test(f)&&!ch) t.x=true; else if(f==="e"){ t.k="e-"; if(ch&&!/^1?-$/.test(ch)||!ch) oops(ch?"Check the charge of the electron.":"Write the charge of the electron, e-.",n); } else if(!f&&/^0/.test(t.c)||/[A-Za-z)]0/.test(f)) oops(ZERO,n); else if(!f&&t.c&&s[t.s-1]==="+"&&/[A-Za-z0-9)]/.test(s[t.s-2]||"")) oops(ORDER,n); else if(!f) oops(t.c?"Write a formula after each coefficient.":"Write a formula in front of each charge.",n);
       else if(!real(f)) oops(anyCase(f)?`Check the capital letters in ${esc(f)}.`:`${esc(f)} is not a formula.`,n); else if(ch&&!/[+-]$/.test(ch)) oops(`Add + or ${MINUS} to the charge.`,n); else { ch=ch.replace(/^1(?=[+-])/,""); t.k=f+(ch?"^"+ch:""); } }
     return need; };
   frame(s,A,G,part,oops); return {G,T,A,err,raw}; }
@@ -308,7 +316,7 @@ const GREEK={alpha:"α",beta:"β",gamma:"γ"}, EXTRA=/^(?:energy|heat|light|kJ|J
 /* particles that can be written without their numbers: α, 3n, β+ */
 const ALONE={"γ":[0,0,"γ"],"α":[4,2,"He"],"β":[0,-1,"e"],"β-":[0,-1,"e"],"e-":[0,-1,"e"],"β+":[0,1,"e"],"e+":[0,1,"e"],positron:[0,1,"e"],n:[1,0,"n"],neutron:[1,0,"n"],p:[1,1,"H"],proton:[1,1,"H"]};
 function readNuc(raw){ const s=flat(raw), A=arrows(raw,s), G=[], T=[]; let err=null; const oops=(m,t)=>{ if(!err) err={m,t}; }, how="Type the mass number, the atomic number and the symbol, such as 4 2 He.";
-  const part=(a,b,d)=>{ let i=a, cur=null, need=false; const close=()=>{ if(!cur) return; const c=cur; cur=null; const N=c.N, n=T.length, full=c.sym+(c.q!=null?s[c.q]:""), key=ALONE[full]?full:ALONE[c.sym&&c.sym.toLowerCase()]&&c.sym.length>1?c.sym.toLowerCase():"", bare=N.length<2&&ALONE[key], two=bare&&N.length<2?[]:N.length>2?N.slice(-2):N; let lead=bare&&N.length<2?N:N.length>2?N.slice(0,-2):[];
+  const part=(a,b,d)=>{ let i=a, cur=null, need=false; const close=()=>{ if(!cur) return; const c=cur; cur=null; const N=c.N, n=T.length, full=c.sym+(c.q!=null?s[c.q]:""), low=(c.sym||"").toLowerCase().replace(/^(neutron|proton|positron)s$/,"$1"), key=ALONE[full]?full:ALONE[low]&&c.sym.length>1?low:"", bare=N.length<2&&ALONE[key], two=bare&&N.length<2?[]:N.length>2?N.slice(-2):N; let lead=bare&&N.length<2?N:N.length>2?N.slice(0,-2):[];
       const t={d,k:"nuclide",c:lead.map(x=>s.slice(...x)).join(""),a:two[0]?s.slice(...two[0]):bare?String(bare[0]):"",z:two[1]?s.slice(...two[1]).replace(/^\+/,""):bare?String(bare[1]):"",s:bare?bare[2]:c.sym||"",x:EXTRA.test(c.sym||""),b:c.s,e:c.e,step:N.length};
       lead.forEach(x=>G.push({s:x[0],e:x[1],k:"",t:n})); two.forEach((x,j)=>G.push({s:x[0],e:x[1],k:j?"bot":"top",t:n})); c.gaps.forEach(x=>G.push({s:x,e:x+1,k:"gap",t:n}));
       if(c.y) G.push({s:c.y[0],e:c.y[1],k:"sy",t:n,as:c.sym}); if(c.q!=null) G.push({s:c.q,e:c.q+1,k:"syp",t:n}); if(need) oops("Put a + between the particles.",n); need=true; T.push(t);
@@ -318,7 +326,7 @@ function readNuc(raw){ const s=flat(raw), A=arrows(raw,s), G=[], T=[]; let err=n
         if(m=/^-\d+/.exec(s.slice(i,b))){ cur.bad=`Write the numbers in front of ${esc(cur.sym)}. ${how}`; cur.e=i+m[0].length; G.push({s:i,e:cur.e,k:"",t:T.length}); i=cur.e; continue; } close(); }
       if(/[\s,;^_/{}()·.]/.test(ch)){ if(open){ cur.gaps.push(i); cur.e=i+1; } else G.push({s:i,e:i+1,k:""}); i++; continue; }
       if(ch==="+"&&!open){ G.push({s:i,e:i+1,k:"op"}); if(!need) oops("There is a + without a particle in front of it."); need=false; i++; continue; }
-      if(m=/^[+-]?\d+|^[+-]/.exec(s.slice(i,b))){ if(!cur) cur={s:i,N:[],gaps:[]}; if(m[0].length>1||/\d/.test(m[0])) cur.N.push([i,i+m[0].length]); else { cur.N.push([i,i+1]); } i+=m[0].length; cur.e=i; continue; }
+      if(m=/^[+-]?\d+|^[+-]/.exec(s.slice(i,b))){ if(!cur) cur={s:i,N:[],gaps:[]}; if(m[0].length>1||/\d/.test(m[0])) cur.N.push([i,i+m[0].length]); else { if(cur.N.length&&/\d/.test(s[i-1]||"")) cur.bad="Write the sign in front of the number, such as -1."; cur.N.push([i,i+1]); } i+=m[0].length; cur.e=i; continue; }
       if(m=/^[A-Za-zα-ωΑ-Ω]+/.exec(s.slice(i,b))){ if(!cur) cur={s:i,N:[],gaps:[]}; cur.y=[i,i+m[0].length]; cur.sym=GREEK[m[0].toLowerCase()]||m[0]; i+=m[0].length; cur.e=i; continue; }
       close(); G.push({s:i,e:i+1,k:""}); oops(`${esc(raw[i])} can't be read here.`); i++; }
     close(); return need; };
@@ -426,8 +434,8 @@ function pad(host,o={}){ styles(); host.classList.add("bld");
   const fire=()=>o.onChange&&o.onChange(clone(S)), clear=()=>{ note=null; bad=null; done=false; };
   const U=()=>({uid,open,w,bad,done,sel,hot});
   let pen=!matchMedia("(hover:none)").matches, ink=null; const penOn=()=>pen&&q.type==="bohr"&&!!AS.SKETCH;
-  const buttons=()=>{ const p=$("[data-act=pen]"); p.hidden=q.type!=="bohr"||!AS.SKETCH; p.setAttribute("aria-pressed",String(pen)); board.classList.toggle("drawing",penOn()&&!armed); $("[data-act=undo]").disabled=!past.length&&!(ink&&ink.strokes().length); $("[data-act=redo]").disabled=!next.length; $("[data-act=bin]").disabled=same(S,kind(q).start(q)); };
-  const footer=()=>{ bar.className="bld-bar"+(note?" "+note.c:""); const t=note?note.t:armed?({bohr:armed==="electron"?"Click an energy level.":"Click the board to add it.",ice:"Click a box."}[q.type]||"Click a dashed box to add it."):sel?"Press Delete to remove this electron, or drag it to another energy level.":kind(q).foot(q,S,penOn()); if(foot.innerHTML!==t) foot.innerHTML=t; };
+  const buttons=()=>{ const p=$("[data-act=pen]"); p.hidden=q.type!=="bohr"||!AS.SKETCH; p.setAttribute("aria-pressed",String(pen&&!armed)); board.classList.toggle("drawing",penOn()&&!armed); $("[data-act=undo]").disabled=!past.length&&!(ink&&ink.strokes().length); $("[data-act=redo]").disabled=!next.length; $("[data-act=bin]").disabled=same(S,kind(q).start(q))&&!(ink&&ink.strokes().length); };
+  const footer=()=>{ bar.className="bld-bar"+(note?" "+note.c:""); const t=note?note.t:armed?({bohr:(armed==="electron"?"Click an energy level.":"Click the board to add it.")+(penOn()?" To draw again, press the pencil.":""),ice:"Click a box."}[q.type]||"Click a dashed box to add it."):sel?"Press Delete to remove this electron, or drag it to another energy level.":kind(q).foot(q,S,penOn()); if(foot.innerHTML!==t) foot.innerHTML=t; };
   function render(){ const a=document.activeElement, id=a&&host.contains(a)&&(a.id||a.dataset.add&&`[data-add="${a.dataset.add}"]`), at=a&&a.id&&a.selectionStart, to=a&&a.id&&a.selectionEnd; stage.innerHTML=kind(q).board(q,S,U()); const more=kind(q).extra; $(".bld-more").innerHTML=more?more.call(kind(q),q,S,U()):""; paint(); board.classList.toggle("armed",!!armed); host.querySelectorAll(".bld-tile").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.k===armed))); footer(); buttons();
     if(id&&!document.contains(a)){ const b=id[0]==="["?host.querySelector(id):document.getElementById(id); if(b){ b.focus({preventScroll:true}); if(at!=null&&b.setSelectionRange) b.setSelectionRange(at,to); } } }
   function tray(){ const L=kind(q).tiles(q); $(".bld-main").classList.toggle("solo",!L.length); $(".bld-tray").hidden=!L.length; $(".bld-tiles").innerHTML=L.map(t=>`<button type="button" data-tok class="bld-tile" data-k="${esc(t.k)}" aria-label="${t.name}" aria-pressed="false">${t.icon}${t.label?`<span>${t.label}</span>`:""}</button>`).join(""); fitCards(); }
@@ -493,7 +501,7 @@ function pad(host,o={}){ styles(); host.classList.add("bld");
   const sync=f=>{ if(host.querySelectorAll(".bld-ct [data-f^=e]").length!==S.e.length){ setTimeout(()=>{ if(host.isConnected&&!drag) render(); },0); return; } host.querySelectorAll(".bld-ct").forEach(r=>{ const i=r.querySelector("input"), k=i.dataset.f, v=k==="l"?S.e.length:k[0]==="e"?S.e[+k.slice(1)]:S[k]; if(i!==document.activeElement||k===f) i.value=v; r.querySelector("button").disabled=!v; }); };
   const cut=()=>{ const i=sel&&sel[0]; sel=null; if(i!=null) edit(()=>{ if(S.e[i]) S.e[i]--; }); };
   host.addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||!host.contains(b)) return; const act=b.dataset.act;
-    if(act==="pen"){ pen=!pen; ink.clear(); armed=null; clear(); render(); } else if(act==="undo") back(past,next); else if(act==="redo") back(next,past); else if(act==="bin"){ sel=null; armed=null; edit(()=>{ S=kind(q).start(q); }); }
+    if(act==="pen"){ pen=!!armed||!pen; ink.clear(); armed=null; clear(); render(); } else if(act==="undo") back(past,next); else if(act==="redo") back(next,past); else if(act==="bin"){ if(ink) ink.clear(); sel=null; armed=null; edit(()=>{ S=kind(q).start(q); }); }
     else if(b.dataset.key!=null) insert(b.dataset.key); else if(b.dataset.del) edit(()=>kind(q).move(q,S,+b.dataset.del,null));
     else if(b.dataset.add){ const [f,n]=b.dataset.add.split(":"); sel=null; edit(()=>kind(q).add(q,S,f,+n)); }
     /* a tile that is pressed with the keyboard. With a pointer, the drag code below does this */
@@ -503,17 +511,19 @@ function pad(host,o={}){ styles(); host.classList.add("bld");
 
   /* ---------- drawing by hand ---------- */
   const inked=r=>edit(()=>{ r.f(S); return r.t||(r.ok?{c:"",t:r.ok}:""); }), P=BOHR.pen, toPage=L=>{ const b=board.getBoundingClientRect(); return L.map(s=>s.map(([x,y])=>[x+b.left+board.clientLeft,y+b.top+board.clientTop])); };
+  /* a dot drawn soon after another one can land on an electron that just moved there */
+  let lastInk=0;
   if(AS.SKETCH) ink=AS.SKETCH.layer(board,{wait:L=>L.length===1&&AS.SKETCH.shape(L[0]).k==="dot"?60:850,
-    on:e=>penOn()&&!armed&&!sel&&!drag&&ring.hidden&&stage.contains(e.target)&&!e.target.closest(".e,button,input"),
-    stroke(s){ const all=ink.strokes(), O=all.filter(x=>x!==s), T=toPage(O), r=P.now(q,S,stage,toPage([s])[0],T); if(!r) return false; if(r.gone) ink.drop(O.filter((_,i)=>r.gone.includes(T[i]))); inked(r); return true; },
-    done(L){ const T=toPage(L), r=P.later(q,S,stage,T); inked(r); if(r.keep.length) $("[data-act=undo]").disabled=false; return L.filter((_,i)=>r.keep.includes(T[i])); }});
+    on(e){ const on=penOn()&&!armed&&!drag&&ring.hidden&&stage.contains(e.target)&&!e.target.closest(Date.now()-lastInk<800?"button,input":".e,button,input"); if(on) sel=null; return on; },
+    stroke(s){ const all=ink.strokes(), O=all.filter(x=>x!==s), T=toPage(O), r=P.now(q,S,stage,toPage([s])[0],T); lastInk=Date.now(); if(!r){ $("[data-act=undo]").disabled=$("[data-act=bin]").disabled=false; return false; } if(r.gone) ink.drop(O.filter((_,i)=>r.gone.includes(T[i]))); inked(r); return true; },
+    done(L){ const T=toPage(L), r=P.later(q,S,stage,T); inked(r); lastInk=Date.now(); if(r.keep.length) $("[data-act=undo]").disabled=$("[data-act=bin]").disabled=false; return L.filter((_,i)=>r.keep.includes(T[i])); }});
   const arm=k=>{ armed=armed===k?null:k; sel=null; note=null; render(); };
 
   /* ---------- dragging: tiles, terms and electrons ---------- */
   const under=(x,y)=>{ const el=document.elementFromPoint(x,y); if(!el||!host.contains(el)) return null; const z=el.closest("[data-zone]"); if(q.type==="bohr") return board.contains(el)&&!bar.contains(el)?"atom":null; if(z) return z.dataset.zone; if(q.type!=="ice"&&stage.contains(el)){ /* an equation is one row: a drop above or below it counts for the closest side */ const L=[...stage.querySelectorAll(".bld-side[data-zone]")].map(s=>{ const r=s.getBoundingClientRect(); return [Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom)),s.dataset.zone]; }).sort((a,b)=>a[0]-b[0]); return L[0]&&L[0][1]; } return null; };
   const levelAt=(x,y)=>q.type==="bohr"?BOHR.place(S,stage,x,y):null;
   const light=(z,x,y)=>{ if(q.type==="bohr"){ const k=drag.k||"electron", h=!z||k==="level"?null:k==="electron"?(l=>l>=0?l:null)(levelAt(x,y)):-1; if(h!==hot){ hot=h; const e=stage.firstElementChild; e.innerHTML=BOHR.svg(S,U()); } return; } host.querySelectorAll(".hot").forEach(n=>n.classList.remove("hot")); if(z) (stage.querySelector(q.type==="ice"?`input[data-zone="${z}"]`:`.bld-side[data-zone="${z}"]`)||stage).classList.add("hot"); };
-  host.addEventListener("pointerdown",e=>{ if(e.button||drag) return; const tile=e.target.closest(".bld-tile"), term=!e.target.closest("input,button")&&e.target.closest(".bld-term"), ele=q.type==="bohr"&&!armed&&e.target.closest(".bld-stage .e");
+  host.addEventListener("pointerdown",e=>{ if(e.button||drag) return; const tile=e.target.closest(".bld-tile"), term=!e.target.closest("input,button")&&e.target.closest(".bld-term"), ele=q.type==="bohr"&&!armed&&!(ink&&ink.drawing())&&e.target.closest(".bld-stage .e");
     if(tile||term||ele){ if(term&&armed) return; drag={pid:e.pointerId,x:e.clientX,y:e.clientY,k:tile&&tile.dataset.k,id:term&&+term.dataset.id,e:ele?[+ele.dataset.shell,+ele.dataset.idx]:null,src:tile||term||null}; if(!tile) e.preventDefault(); window.addEventListener("pointermove",mv); window.addEventListener("pointerup",up); window.addEventListener("pointercancel",stop); return; }
     if(!armed){ if(sel&&stage.contains(e.target)){ sel=null; render(); } return; }
     if(e.target.closest(".bld-x")) return; const z=under(e.clientX,e.clientY); if(z&&board.contains(e.target)){ e.preventDefault(); justPlaced=!!e.target.closest(".bld-box"); const l=levelAt(e.clientX,e.clientY); place(armed,z,l); if(justPlaced) setTimeout(()=>justPlaced=false,400); } });
@@ -540,8 +550,9 @@ function quiz(host,Qs,o={}){ styles(); const pick=o.levels!==false&&(Qs.length>1
   const nav=()=>host.querySelectorAll(".bld-nav button").forEach(b=>{ b.setAttribute("aria-current",String(+b.dataset.i===cur)); b.classList.toggle("done",!!mem.ok[at()+"-"+b.dataset.i]); });
   function model(){ const m=$(".bld-model"), q=Q(); m.hidden=(mem.t[id()]||0)<3; m.innerHTML=m.hidden?"":`<b>One correct answer</b>${figure(build(q,at()),q,at())}`; }
   function show(){ const q=Q(); $(".bld-q>div").innerHTML=o.bare?"":`<p>${rich(q.ask)}</p>${q.src?`<small>${q.src}</small>`:""}`; nav(); model(); host.querySelectorAll(".bld-lv button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.l===at()))); }
-  const go=i=>{ if(!full) mem=load(); cur=i; keep(); board.set(mem.d[id()],Q(),at()); show(); };
-  const toLevel=l=>{ if(!full) mem=load(); lv=l; keep(); board.set(mem.d[id()],Q(),at()); show(); };
+  /* board.get() first finishes a drawing that is still waiting */
+  const go=i=>{ board.get(); if(!full) mem=load(); cur=i; keep(); board.set(mem.d[id()],Q(),at()); show(); };
+  const toLevel=l=>{ board.get(); if(!full) mem=load(); lv=l; keep(); board.set(mem.d[id()],Q(),at()); show(); };
   if($(".bld-nav")) $(".bld-nav").addEventListener("click",e=>{ const b=e.target.closest("[data-i]"); if(b) go(+b.dataset.i); });
   if(pick) $(".bld-lv").addEventListener("click",e=>{ const b=e.target.closest("[data-l]"); if(b&&+b.dataset.l!==at()) toLevel(+b.dataset.l); });
   /* the same wrong answer again is not a new try */

@@ -61,7 +61,29 @@ async function run(b, name, w, touch) {
   await start(); await write("+"); await wait(1000); S = await get(); t(S.p === 1, name + ": a + in the nucleus " + JSON.stringify(S) + await foot());
   await start({ level: 2 }); await ring(60); S = await get(); t(S.e.length === 1, name + ": medium circle"); await write("5p"); S = await get(); t(S.p === 11, name + ": given nucleus stays");
   await start({ level: 1 }); await ring(120); S = await get(); t(S.e.length === 3, name + ": easy levels stay"); await spot(0, 2); await wait(200); S = await get(); t(S.e[0] === 1, name + ": easy dot " + JSON.stringify(S));
-  await pen([[g.x - 60, g.y - 60], [g.x - 20, g.y - 80], [g.x + 30, g.y - 50], [g.x + 80, g.y - 90]]); await wait(1000); t(/could not be read|already finished/.test(await foot()), name + ": odd line: " + await foot());
+  await pen([[g.x - 60, g.y - 60], [g.x - 20, g.y - 80], [g.x + 30, g.y - 50], [g.x + 80, g.y - 90]]); await wait(1000); t(/could not be read|already drawn/.test(await foot()), name + ": odd line: " + await foot());
+  /* what careless students did */
+  const blob = (x, y, r) => pen(Array.from({ length: 26 }, (_, i) => [x + r * Math.sin(i * 2.4) * (i % 5 + 1) / 5, y + r * Math.cos(i * 1.9) * (i % 4 + 1) / 4]));
+  const circle = async (r, a, b, dx = 0) => { const g = await geo(); await pen(arc(g.x + dx * g.k, g.y, r * g.k, r * g.k, a, b, 50)); };
+  await start({ level: 2 }); await ring(55); let q = await geo(); await spot(0, 1); await wait(900); await blob(q.x - 52 * q.k, q.y, 6); await wait(1000); S = await get(); t(S.e[0] === 2, name + ": a dot that is colored in " + JSON.stringify(S));
+  await start(); await write("0"); await p.click("#T [data-act=bin]"); t(!(await p.$$("#T .sk-ink path")).length, name + ": Start over clears the ink"); await write("8p"); S = await get(); t(S.p === 8, name + ": 8p after Start over " + JSON.stringify(S));
+  await start({ level: 2 }); await ring(55); await ring(80); q = await geo();
+  for (let i = 0; i < 8; i++) { const u = q.x + 74 * q.k * Math.cos(i * .785 + .1), v = q.y + 74 * q.k * Math.sin(i * .785 + .1); await pen([[u, v], [u + 1, v]]); await wait(140); }
+  await wait(300); S = await get(); t(S.e[1] === 8, name + ": eight quick dots " + JSON.stringify(S));
+  await start({ level: 2 }); await circle(60, 0, 540); S = await get(); t(S.e.length === 1, name + ": one and a half turns " + JSON.stringify(S));
+  await circle(54, 0, 355); S = await get(); t(S.e.length === 1 && /already there/.test(await foot()), name + ": tracing a level " + await foot());
+  await start(); await circle(60, 0, 355, 40); S = await get(); t(S.e.length === 1, name + ": a circle off center " + JSON.stringify(S));
+  await start(); await circle(60, 0, 270); await wait(1000); t(/Close the circle/.test(await foot()), name + ": an open circle: " + await foot());
+  await start(); await circle(60, 0, 182); await circle(60, 180, 361); await wait(1000); S = await get(); t(S.e.length === 1, name + ": two half circles " + JSON.stringify(S) + await foot());
+  await start({ level: 2 }); q = await geo(); await pen(Array.from({ length: 20 }, (_, i) => [q.x + i * 9, q.y + 8 * Math.sin(i / 3)])); await wait(1000); t(/could not be read/.test(await foot()), name + ": a long line: " + await foot());
+  await p.click('#T [data-k="electron"]'); t(/press the pencil/.test(await foot()), name + ": a tile turns the pen off: " + await foot());
+  await p.click("#T [data-act=pen]"); await circle(55, 0, 355); S = await get(); t(S.e.length === 1, name + ": pen again " + JSON.stringify(S));
+  /* a change of level right after writing */
+  await p.click("#bohr [data-l='3']"); await p.evaluate(() => document.querySelector("#bohr .bld-stage").scrollIntoView({ block: "center" })); if (touch) await p.click("#bohr [data-act=pen]");
+  q = await p.evaluate(() => { const r = document.querySelector("#bohr .bld-bohr").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  let x = q.x - 22; for (const ch of "6p") { for (const st of CH[ch]) await pen(st.map(([a, b]) => [x + a * 18, q.y - 13 + b * 18])); x += 24; }
+  await p.evaluate(() => { document.querySelector("#bohr [data-l='2']").click(); document.querySelector("#bohr [data-l='3']").click(); });
+  const v = await p.inputValue("#bohr input[data-f=p]"); t(v === "6", name + ": a level change right after writing " + v);
   await c.close();
 }
 (async () => { const b = await chromium.launch(); await Promise.all([run(b, "computer", 1200, false), run(b, "phone", 390, true)]); console.log(n + " checks, " + bad + " problems"); await b.close(); process.exit(bad ? 1 : 0); })();
