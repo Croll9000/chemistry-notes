@@ -334,7 +334,7 @@ A.$("#chrom-art").innerHTML=`<svg width="360" height="310" viewBox="0 0 360 310"
   let spd=1; A.$$("#ds-speed button").forEach(b=>b.addEventListener("click",()=>{ spd=+b.dataset.v; A.$$("#ds-speed button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); }));
   function loop(now){ const dt=Math.min(.05,(now-last)/1000)*spd; last=now; update(dt); drawApp(); drawGraph(); readout(); requestAnimationFrame(loop); }
   A.$("#ds-heat").addEventListener("click",()=>{ if(done) return; heating=!heating; A.$("#ds-heat").textContent=heating?"Stop heating":"Start heating"; if(heating&&t===0) msg("Heating… watch the thermometer. The temperature will level off while a liquid boils.",""); });
-  A.$("#ds-swap").addEventListener("click",()=>{ if(beaker===2) return; beaker=2; A.$("#ds-swap").disabled=true; msg(meth>0? "You swapped while methanol was still boiling, so some methanol will end up in beaker 2." : "Beaker swapped. Keep heating to collect the water.", meth>0?"warn":""); });
+  A.$("#ds-swap").addEventListener("click",()=>{ if(beaker===2) return; beaker=2; A.$("#ds-swap").disabled=true; msg(meth>=50? "You swapped before any methanol was collected, so all of the methanol will go into beaker 2. Click Start over to collect it in beaker 1." : meth>0? "You swapped while methanol was still boiling, so some methanol will end up in beaker 2." : "Beaker swapped. Keep heating to collect the water.", meth>0?"warn":""); });
   A.$("#ds-reset").addEventListener("click",reset);
   reset(); requestAnimationFrame(loop);
 })();
