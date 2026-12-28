@@ -7609,6 +7609,8 @@ S.order=f=>{ const seen=[]; String(f).replace(/[A-Z][a-z]?/g,e=>{ if(!seen.inclu
 S.am=sym=>{ const e=A.bySym[sym.toLowerCase()]; return e? +e.mass.toFixed(2) : NaN; };   /* atomic mass from the Reference Table, to 2 decimal places */
 S.mm=f=>{ const p=S.parse(f); return Math.round(Object.entries(p).reduce((t,[e,n])=>t+n*S.am(e),0)*100)/100; };
 /* an atomic mass or a molar mass may be the full value, rounded to tenths, or rounded to a whole number */
+/* what went wrong with an atomic mass, without giving the number */
+S.amMiss=(e,m)=>{ const x=A.bySym&&A.bySym[e.toLowerCase()], n=x?x.name.toLowerCase():e; return x&&m!=null&&m===x.Z? `This is the atomic number of ${n}. Use its atomic mass.` : `This is not the atomic mass of ${n}. Find ${e} on the periodic table.`; };
 S.tenth=(v,w)=>Math.abs(v*10-Math.round(v*10))<1e-6&&Math.abs(v-w)<=.0501;
 S.amIs=(e,m)=>m!=null&&(Math.abs(m-S.am(e))<=.006||S.tenth(m,S.am(e))||m===Math.round(S.am(e)));
 S.mmAlt=f=>{ const m=S.mm(f), sum=r=>Object.entries(S.parse(f)).reduce((t,[e,n])=>t+n*r(S.am(e)),0); return [m,sum(Math.round),Math.round(m),+sum(x=>Math.round(x*10+1e-9)/10).toFixed(1),+m.toFixed(1)]; };
@@ -7704,8 +7706,8 @@ S.Converter=function(host,o){ let done=0, mode="drag";
     for(const tr of A.$$("tr[data-e]",c)){ const e=tr.dataset.e, n=A.parseTyped(tr.querySelector('[data-k="n"]').value), m=A.parseTyped(tr.querySelector('[data-k="m"]').value), am=S.am(e);
       const MK=(k,ok)=>A.markBox(tr.querySelector(`[data-k="${k}"]`),ok);
       if(!MK("n",!!n&&n.v===p[e])){ g.lose(); H.miss("mm"+sp,`Count the ${e} atoms in ${S.f(sp)}.${/\(/.test(sp)?" A subscript after parentheses multiplies every atom inside them.":""}`,mmHelp(c)); return; }
-      if(!MK("m",!!m&&S.amIs(e,m.v))){ g.lose(); H.miss("mm"+sp,`Look up ${e} on the periodic table: its atomic mass is ${am.toFixed(2)} (or ${Math.round(am)} rounded to a whole number).`,mmHelp(c)); return; }
-      const pi=tr.querySelector('input[data-k="p"]'); if(pi){ const r=S.chk(pi.value,n.v*m.v,{tol:.002,minSf:1}); if(!MK("p",r===true)){ g.lose(); H.miss("mm"+sp,typeof r==="string"?`${e} row: ${r}`:`${e} row: multiply ${n.v} × ${m.v}.`,mmHelp(c)); return; } tot+=A.parseTyped(pi.value).v; } else tot+=n.v*m.v; }
+      if(!MK("m",!!m&&S.amIs(e,m.v))){ g.lose(); H.miss("mm"+sp,S.amMiss(e,m&&m.v),mmHelp(c)); return; }
+      const pi=tr.querySelector('input[data-k="p"]'); if(pi){ const r=S.chk(pi.value,n.v*m.v,{tol:.002,minSf:1}); if(!MK("p",r===true)){ g.lose(); H.miss("mm"+sp,typeof r==="string"?`${e} row: ${r}`:`${e} row: recheck the multiplication. Multiply the number of atoms by the atomic mass.`,mmHelp(c)); return; } tot+=A.parseTyped(pi.value).v; } else tot+=n.v*m.v; }
     A.$$("input",c)[0].dispatchEvent(new Event("input")); const sm=A.parseTyped(c.querySelector('[data-k="sum"]').value); if(!A.markBox(c.querySelector('[data-k="sum"]'),!!sm&&(Math.abs(sm.v-tot)<=.02+tot*1e-4||S.tenth(sm.v,tot)||sm.v===Math.round(tot)))){ g.lose(); H.miss("mm"+sp,"Add up the last column to get the molar mass.",mmHelp(c)); return; }
     P0.mmv[sp]=+sm.v; H.ok("mm"+sp); c.classList.add("ok"); A.$$("input,button",c).forEach(x=>x.disabled=true); c.querySelector(".s6-mmh").innerHTML=`✔ Molar mass of ${S.f(sp)} = ${S.num(sm.v,sm.v>=100?5:4).replace(/,/g,"")} g/mol`;
     chips(); if(P0.need.every(x=>P0.mmv[x]!=null)){ $("s2").classList.remove("locked"); g.msg("✔ Molar mass done. Now set up the conversion factors (Step 2).","good"); buildSetup(); } else g.msg(`✔ ${S.f(sp)} done. Now the next molar mass.`,"good"); }
@@ -31892,7 +31894,7 @@ G.GrahamGame=function(host){ return S0.game(host,S0.grahamDef()); };
    - Check goes through the boxes in order and stops at the first one that is not right yet; each box is checked against
      the student's own earlier boxes (chained), so rounding early never costs anything and an earlier box can be fixed any time;
    - a right number with too few sig figs gets a yellow prompt (the box stays neutral);
-   - after 2 misses on the same box the message adds the setup for that box; after 3, Show me fills it in
+   - the first hint names the mistake. After 3 misses on the same box the message adds the setup, and Show me fills the box in,
      and the problem no longer counts toward the streak.
    A game is a short description: make(), html(P,bx), boxes(P,V) (in order), live(P,V) for its pictures, finish(P,V).
    Games: molar mass, percent composition, empirical and molecular formula (old versions removed Dec 25). */
@@ -31926,7 +31928,7 @@ TB.game=function(host,def){ let P=null, miss={}, helped=false, upd=null, solved=
       const r=b.ok(V,V.raw(b.k));
       if(typeof r==="string"){ e&&A.markBox(e,null); g.msg(r,"warn"); return; }
       if(r!==true){ miss[b.k]=(miss[b.k]||0)+1; const n=miss[b.k]; e&&A.markBox(e,false); g.lose();
-        let m=(b.bad&&b.bad(V))||"Not yet. Check this box again."; const set=b.setup&&b.setup(V); if(n>=2&&set) m+=`<br><span class="sv-setup">${set}</span>`;
+        let m=(b.bad&&b.bad(V))||"Not yet. Check this box again."; const set=b.setup&&b.setup(V); if(n>=3&&set) m+=`<br><span class="sv-setup">${set}</span>`;
         g.msg(m,"bad"); if(n>=3&&b.fill){ showBtn=A.h("button",{type:"button",class:"btn ghost","data-tb-show":b.k},"Show me"); showBtn.addEventListener("click",()=>showMe(b.k)); g.btns.insertBefore(showBtn,g.btns.firstChild); } return; }
       e&&A.markBox(e,true); if(upTo&&b.k===upTo){ g.msg((b.good&&b.good(V))||"✔ Right. Go on to the next step.","good"); return; } }
     solved=true; const fin=def.finish? def.finish(P,V,g) : "✔ Correct.";
@@ -31947,8 +31949,8 @@ const f2=x=>String(+(+x).toFixed(2));
 /* the element rows every table game shares: count × atomic mass = mass. pre = key prefix, f = formula */
 TB.elementRows=(f,{pre="",stepTxt=""}={})=>{ const p=S.parse(f); return S.order(f).flatMap(e=>[
   {k:pre+"n"+e, ok:V=>V.n(pre+"n"+e)===p[e], bad:()=>`${stepTxt}Count the ${e} atoms in ${S.f(f)}.${/\(/.test(f)?" A subscript after parentheses multiplies every atom inside them.":""}`, setup:()=>/\(/.test(f)? `Count the ${e} atoms inside each set of parentheses, multiply by the subscript after the parentheses, then add any ${e} outside them.` : `The small number after ${e} is its count. No number means 1.`, fill:()=>p[e]},
-  {k:pre+"m"+e, ok:V=>amOK(e,V.n(pre+"m"+e)), bad:()=>`${stepTxt}Look up ${nm(e)} on the periodic table: its atomic mass is ${S.am(e).toFixed(2)} (or ${Math.round(S.am(e))} rounded to a whole number).`, fill:()=>S.am(e).toFixed(2)},
-  {k:pre+"t"+e, ok:(V,raw)=>{ const r=chk(raw,V.n(pre+"n"+e)*V.n(pre+"m"+e),{tol:.002,minSf:1}); return typeof r==="string"? `${e} row: ${r}` : r; }, bad:V=>`${stepTxt}${V.n(pre+"n"+e)} × ${V.raw(pre+"m"+e)} = ?`, setup:V=>`Multiply the number of atoms by the atomic mass: ${V.n(pre+"n"+e)} × ${V.raw(pre+"m"+e)}.`, fill:V=>f2(V.n(pre+"n"+e)*V.n(pre+"m"+e))}]); };
+  {k:pre+"m"+e, ok:V=>amOK(e,V.n(pre+"m"+e)), bad:V=>stepTxt+S.amMiss(e,V.n(pre+"m"+e)), setup:()=>`The atomic mass of ${nm(e)} is ${S.am(e).toFixed(2)}.`, fill:()=>S.am(e).toFixed(2)},
+  {k:pre+"t"+e, ok:(V,raw)=>{ const r=chk(raw,V.n(pre+"n"+e)*V.n(pre+"m"+e),{tol:.002,minSf:1}); return typeof r==="string"? `${e} row: ${r}` : r; }, bad:()=>`${stepTxt}Recheck the ${e} row. Multiply the number of atoms by the atomic mass.`, setup:V=>`Multiply the number of atoms by the atomic mass: ${V.n(pre+"n"+e)} × ${V.raw(pre+"m"+e)}.`, fill:V=>f2(V.n(pre+"n"+e)*V.n(pre+"m"+e))}]); };
 TB.rowTotal=(f,V,pre="")=>S.order(f).reduce((t,e)=>t+(V.n(pre+"t"+e)||0),0);
 TB.rowsOK=(f,V,pre="")=>{ const p=S.parse(f); return S.order(f).filter(e=>{ const n=V.n(pre+"n"+e), m=V.n(pre+"m"+e), t=V.n(pre+"t"+e); return n===p[e]&&amOK(e,m)&&t!=null&&Math.abs(t-n*m)<=Math.max(.011,Math.abs(n*m)*.002); }); };
 const tableHTML=(f,bx,{massHead="Mass (g/mol)",amHead="Atomic mass (g/mol)",part=null,totLabel})=>{ const els=S.order(f);
@@ -31988,7 +31990,7 @@ TB.percentDef=(o={})=>({ hostKey:"_pc", hook:gp=>({f:()=>gp().f,e:()=>gp().e}), 
     {k:"whole",ok:(V,raw)=>{ const r=sumOK(raw,TB.rowTotal(P.f,V)); return typeof r==="string"? `Molar mass: ${r}` : r; },bad:()=>"The whole is the sum of the last column (the molar mass).",setup:V=>`${S.order(P.f).map(x=>V.raw("t"+x)).join(" + ")} = ?`,fill:V=>f2(TB.rowTotal(P.f,V))},
     {k:"part",ok:(V,raw)=>chk(raw,V.n("t"+e),{tol:.003,minSf:1})===true,bad:V=>`The part is the mass of ${e} in one mole: the highlighted row (${V.raw("t"+e)}).`,setup:()=>`Copy the last box of the ${e} row.`,fill:V=>V.raw("t"+e)},
     {k:"whole2",ok:(V,raw)=>chk(raw,V.n("whole"),{tol:.003,minSf:1})===true,bad:()=>"The whole is the molar mass you just added up.",setup:()=>"Copy the molar mass from the bottom of the table.",fill:V=>V.raw("whole")},
-    {k:"pct",ok:(V,raw)=>{ const r=chk(raw,V.n("part")/V.n("whole2")*100,{tol:.02}); return r; },bad:V=>`(${V.raw("part")} ÷ ${V.raw("whole2")}) × 100 = ?`,setup:V=>`Divide the part by the whole, then multiply by 100: ${V.raw("part")} ÷ ${V.raw("whole2")} × 100.`,fill:V=>(V.n("part")/V.n("whole2")*100).toFixed(1)}]); },
+    {k:"pct",ok:(V,raw)=>{ const r=chk(raw,V.n("part")/V.n("whole2")*100,{tol:.02}); return r; },bad:()=>"Recheck the calculation. Divide the part by the whole, then multiply by 100.",setup:V=>`(${V.raw("part")} ÷ ${V.raw("whole2")}) × 100 = ?`,fill:V=>(V.n("part")/V.n("whole2")*100).toFixed(1)}]); },
   live(P,V,g){ const f=P.f, e=P.e, p=S.parse(f), els=S.order(f), ok=TB.rowsOK(f,V), M=els.reduce((s0,x)=>s0+p[x]*S.am(x),0), b=g.stage.querySelector('[data-r="bar"]'); if(!b||!S.pie) return;
     b.innerHTML=S.pie(els.map(x=>({name:x,val:ok.includes(x)?`${V.n("t"+x).toFixed(2)} g`:"",v:p[x]*S.am(x),col:ECOL(x),skip:!ok.includes(x),hi:x===e,cls:"s6-grow"})),{tot:M,noPct:1,title:`One mole of ${S.svgTxt(S.f(f))}: the ${e} part is outlined in orange`,aria:`Mass of each element in one mole of ${f}`}); },
   finish(P,V,g){ const pct=V.n("part")/V.n("whole2")*100, b=g.stage.querySelector('[data-r="bar"]'); if(b&&S.pctBar) b.innerHTML=S.pctBar(P.f);
@@ -32020,14 +32022,14 @@ TB.empiricalDef=(o={})=>({ hostKey:"_em", newLabel:"New formula",
   boxes:P=>{ const {f,E}=P;
     if(P.mode==="emp"){ const p=S.parse(f), els=S.order(f);
       return [{k:"g",ok:V=>V.n("g")===E.g,bad:()=>E.g===1?`The subscripts ${els.map(e=>p[e]).join(", ")} have no common factor except 1: divide by 1.`:`What is the largest number that divides ${els.map(e=>p[e]).join(", ")} evenly?`,setup:()=>`Try ${els.map(e=>p[e]).join(", ")} ÷ 2, ÷ 3, ... and keep the largest number that gives whole numbers for all of them.`,fill:()=>E.g}]
-        .concat(els.map(e=>({k:"s"+e,ok:V=>V.n("s"+e)===p[e]/V.n("g"),bad:V=>`${p[e]} ÷ ${V.raw("g")} = ?`,fill:V=>p[e]/V.n("g")})))
+        .concat(els.map(e=>({k:"s"+e,ok:V=>V.n("s"+e)===p[e]/V.n("g"),bad:()=>`Divide the subscript of ${e} by the number from Step 1.`,setup:V=>`${p[e]} ÷ ${V.raw("g")} = ?`,fill:V=>p[e]/V.n("g")})))
         .concat([{k:"f",ok:V=>normF(V.raw("f"))===E.f,bad:()=>"Write the symbols in the same order, with the new subscripts (leave off subscripts of 1).",setup:()=>`Write ${els.join(", ")} in that order, each followed by its new subscript.`,fill:()=>E.f}]); }
     const pe=S.parse(E.f), ee=S.order(E.f), Mm=S.mm(f), x=Math.round(Mm/S.mm(E.f));
     return TB.elementRows(E.f,{stepTxt:"Step 1: "}).concat([
       {k:"me",ok:(V,raw)=>{ const r=sumOK(raw,TB.rowTotal(E.f,V)); return typeof r==="string"? `Step 1: ${r}` : r; },bad:()=>"Step 1: add up the last column.",fill:V=>f2(TB.rowTotal(E.f,V))},
       {k:"me2",ok:(V,raw)=>chk(raw,V.n("me"),{tol:.003,minSf:1})===true,bad:()=>"Step 2: the bottom is the mass of the empirical formula from Step 1.",fill:V=>V.raw("me")},
-      {k:"x",ok:V=>{ const xv=V.n("x"); if(xv==null) return false; if(!Number.isInteger(xv)&&Math.abs(xv-x)<.3) return `Step 2: round ${V.raw("x")} to the nearest whole number. Molecules have whole numbers of atoms.`; return xv===x; },bad:V=>`Step 2: ${Mm.toFixed(2)} ÷ ${V.raw("me2")} = ? Then round to the nearest whole number.`,fill:()=>x}]
-      .concat(ee.map(e=>({k:"s"+e,ok:V=>V.n("s"+e)===pe[e]*x,bad:()=>`Step 3: ${pe[e]} × ${x} = ?`,fill:()=>pe[e]*x})))
+      {k:"x",ok:V=>{ const xv=V.n("x"); if(xv==null) return false; if(!Number.isInteger(xv)&&Math.abs(xv-x)<.3) return `Step 2: round ${V.raw("x")} to the nearest whole number. Molecules have whole numbers of atoms.`; return xv===x; },bad:()=>"Step 2: divide the mass of the compound by the mass of the empirical formula. Then round to the nearest whole number.",setup:V=>`${Mm.toFixed(2)} ÷ ${V.raw("me2")} = ?`,fill:()=>x}]
+      .concat(ee.map(e=>({k:"s"+e,ok:V=>V.n("s"+e)===pe[e]*x,bad:()=>`Step 3: multiply the subscript of ${e} by the number from Step 2.`,setup:()=>`${pe[e]} × ${x} = ?`,fill:()=>pe[e]*x})))
       .concat([{k:"f",ok:V=>normF(V.raw("f"))===f,bad:()=>`Write each symbol with its new subscript, in the same order as ${S.f(E.f)}.`,fill:()=>f}])); },
   live(P,V,g){ A.$$("[data-op]",g.stage).forEach(b=>{ b.textContent=V.raw(b.dataset.op)||"?"; }); },
   finish(P,V,g){ const {f,E}=P, pc=g.stage.querySelector('[data-r="pic"]');
@@ -32052,7 +32054,7 @@ TB.pctEmpDef=()=>({ hostKey:"_pe", newLabel:"New compound",
     const s2=E.map(e=>`<div class="mth lr-eq s6-da s6-one"><span class="s6-dg" data-dg="${e}">? g</span>&nbsp;${S.u("g",e)} × ${cfI(`1 ${S.u("mol",e)}`,`${bx("a"+e,76)} ${S.u("g",e)}`)} = ${bx("m"+e,92)} ${S.u("mol",e)}</div>`).join("");
     const s3=`<div class="id-eq"><span>Smallest number of moles:</span>${bx("min",92)}<span>mol</span></div><div class="tbl-wrap"><table class="nt calc-t s6-ops"><tr><th></th>${E.map(e=>`<th>${e}</th>`).join("")}</tr><tr><td>Moles</td>${E.map(e=>`<td data-mv="${e}">?</td>`).join("")}</tr><tr class="calc-op"><td>Divide</td>${E.map(()=>`<td><span class="opsym">÷</span> <b data-op="min">?</b></td>`).join("")}</tr><tr class="calc-res"><td>= Mole ratio</td>${E.map(e=>`<td>${bx("r"+e,70)}</td>`).join("")}</tr></table></div>`;
     return `<div class="qp"><small>Determine the empirical formula</small><div class="qp-t">${(A.CTX&&A.CTX.emp&&A.CTX.emp(c))||"A compound is"} ${c.map(([e,p])=>`${p.toFixed(1)}% ${nm(e)}`).join(" and ").replace(/ and (?=.* and )/,", ")} by mass.</div></div>
-      <div class="s6-pic" data-r="bar">${S.pie?S.pie(c.map(([e,p])=>({name:e,v:p,col:ECOL(e),val:`${p} g`})),{tot:100,title:"Assume a 100 g sample:",aria:"A 100 gram sample split by mass"}):""}</div>
+      <div class="s6-pic" data-r="bar"></div>
       <div style="margin-top:10px"><div class="s6-sh">Step 1: Assume 100 g. Each percent becomes grams.</div><div class="tbl-wrap"><table class="nt calc-t"><tr><th>Element</th><th>Percent</th><th></th><th>Mass</th></tr>${s1}</table></div>
       <div class="s6-sh">Step 2: Convert each mass to moles (dimensional analysis).</div>${s2}
       <div class="s6-sh">Step 3: Divide every mole value by the smallest one.</div>${s3}
@@ -32061,19 +32063,19 @@ TB.pctEmpDef=()=>({ hostKey:"_pe", newLabel:"New compound",
       <div data-r="s5"></div></div>`; },
   wire:(P,i)=>{ if(i.dataset.k==="f") i.addEventListener("input",()=>B.autoSub&&B.autoSub(i)); },
   boxes:P=>{ const {c,E}=P; const L=[];
-    c.forEach(([e,p])=>L.push({k:"g"+e,ok:(V,raw)=>chk(raw,p,{tol:.001,minSf:1})===true,bad:()=>`Step 1: assume 100 g, so ${p}% of 100 g = ${p} g of ${e}.`,fill:()=>p}));
-    E.forEach(e=>{ L.push({k:"a"+e,ok:V=>amOK(e,V.n("a"+e)),bad:()=>`Step 2: the bottom of the conversion factor is the atomic mass of ${e}: ${S.am(e).toFixed(2)} g (or ${Math.round(S.am(e))} g rounded).`,fill:()=>S.am(e).toFixed(2)});
-      L.push({k:"m"+e,ok:(V,raw)=>{ const r=chk(raw,V.n("g"+e)/V.n("a"+e),{tol:.03}); return typeof r==="string"? `Step 2, ${e}: ${r}` : r; },bad:V=>`Step 2: ${V.raw("g"+e)} g ÷ ${V.raw("a"+e)} g/mol = ?`,setup:()=>"Grams × (1 mol ÷ grams per mole): divide the mass by the atomic mass.",fill:V=>(V.n("g"+e)/V.n("a"+e)).toPrecision(3)}); });
+    c.forEach(([e,p])=>L.push({k:"g"+e,ok:(V,raw)=>chk(raw,p,{tol:.001,minSf:1})===true,bad:()=>`Step 1: recheck the mass of ${e}. How many grams of ${e} are in 100 g of the compound?`,setup:()=>`${p.toFixed(1)}% of 100 g = ${p.toFixed(1)} g of ${e}`,fill:()=>p}));
+    E.forEach(e=>{ L.push({k:"a"+e,ok:V=>amOK(e,V.n("a"+e)),bad:V=>`Step 2: ${S.amMiss(e,V.n("a"+e))}`,setup:()=>`The mass of 1 mol of ${e} is ${S.am(e).toFixed(2)} g.`,fill:()=>S.am(e).toFixed(2)});
+      L.push({k:"m"+e,ok:(V,raw)=>{ const r=chk(raw,V.n("g"+e)/V.n("a"+e),{tol:.03}); return typeof r==="string"? `Step 2, ${e}: ${r}` : r; },bad:()=>`Step 2: recheck the moles of ${e}. Divide the mass by the atomic mass.`,setup:V=>`${V.raw("g"+e)} × 1 ÷ ${V.raw("a"+e)} = ?`,fill:V=>(V.n("g"+e)/V.n("a"+e)).toPrecision(3)}); });
     const mol=V=>E.map(e=>V.n("m"+e)), mn=V=>Math.min(...mol(V));
     L.push({k:"min",ok:(V,raw)=>chk(raw,mn(V),{tol:.001,minSf:1})===true,bad:()=>"Step 3: the smallest number of moles is the smallest value you found in Step 2.",fill:V=>V.raw("m"+E[mol(V).indexOf(mn(V))])});
-    E.forEach(e=>L.push({k:"r"+e,ok:V=>{ const w=V.n("m"+e)/V.n("min"), x=V.n("r"+e); return x!=null&&Math.abs(x-w)<=Math.max(.06,w*.03); },bad:V=>`Step 3: keep two decimal places and do not round yet. ${V.raw("m"+e)} ÷ ${V.raw("min")} = ?`,fill:V=>(V.n("m"+e)/V.n("min")).toFixed(2)}));
+    E.forEach(e=>L.push({k:"r"+e,ok:V=>{ const w=V.n("m"+e)/V.n("min"), x=V.n("r"+e); return x!=null&&Math.abs(x-w)<=Math.max(.06,w*.03); },bad:()=>`Step 3: divide the moles of ${e} by the smallest number of moles. Keep two decimal places, and do not round to a whole number yet.`,setup:V=>`${V.raw("m"+e)} ÷ ${V.raw("min")} = ?`,fill:V=>(V.n("m"+e)/V.n("min")).toFixed(2)}));
     L.push({k:"yn",choice:true,ok:V=>V.pick("yn")===P.yn,
       bad:V=>{ if(V.pick("yn")==null) return "Step 4: are all the mole ratios close to whole numbers? Choose Yes or No."; const odd=E.find(e=>!near(P.rat[e])); return V.pick("yn")==="y"? `Step 4: look again: ${odd}’s ratio is ${V.raw("r"+odd)}, which is not within 0.1 of a whole number. Rounding it now would change the formula, so multiply first.` : "Step 4: look again: every ratio is within about 0.1 of a whole number, so you can round them."; },
       good:V=>V.pick("yn")==="y"? "✔ Every ratio is close to a whole number, so round them (Step 5)." : "✔ At least one ratio is not close to a whole number, so multiply first (Step 5).",
       setup:()=>"A ratio like 1.5, 1.33 or 1.25 is not close to a whole number. A ratio like 1.98 or 3.04 is.",fill:()=>P.yn});
     if(P.yn==="n"){ L.push({k:"mult",ok:V=>V.n("mult")===P.mult,bad:V=>{ const um=V.n("mult"); return um!=null&&um>P.mult&&E.every(e=>{ const x=V.n("r"+e)*um; return Math.abs(x-Math.round(x))<=.1*um; })? `Step 5: × ${um} works, but a smaller number (× ${P.mult}) also makes every ratio whole. Use the smallest.` : `Step 5: ${V.raw("r"+E.find(e=>!near(P.rat[e])))} is not close to a whole number. Try × 2, × 3 or × 4 until every product is close to a whole number.`; },setup:()=>"About .5 → × 2; about .33 or .67 → × 3; about .25 or .75 → × 4.",fill:()=>P.mult});
-      E.forEach(e=>L.push({k:"p"+e,ok:V=>{ const w=V.n("r"+e)*V.n("mult"), x=V.n("p"+e); return x!=null&&Math.abs(x-w)<=Math.max(.06,w*.03); },bad:V=>`Step 5: ${V.raw("r"+e)} × ${V.raw("mult")} = ?`,fill:V=>(V.n("r"+e)*V.n("mult")).toFixed(2)})); }
-    E.forEach(e=>L.push({k:"s"+e,ok:V=>{ const base=P.yn==="n"?V.n("p"+e):V.n("r"+e); return V.n("s"+e)===Math.round(base); },bad:V=>{ const base=P.yn==="n"?V.n("p"+e):V.n("r"+e); return `Step 5: ${+base.toFixed(2)} rounds to ${Math.round(base)}.`; },fill:V=>Math.round(P.yn==="n"?V.n("p"+e):V.n("r"+e))}));
+      E.forEach(e=>L.push({k:"p"+e,ok:V=>{ const w=V.n("r"+e)*V.n("mult"), x=V.n("p"+e); return x!=null&&Math.abs(x-w)<=Math.max(.06,w*.03); },bad:()=>`Step 5: multiply the mole ratio of ${e} by the number you chose.`,setup:V=>`${V.raw("r"+e)} × ${V.raw("mult")} = ?`,fill:V=>(V.n("r"+e)*V.n("mult")).toFixed(2)})); }
+    E.forEach(e=>L.push({k:"s"+e,ok:V=>{ const base=P.yn==="n"?V.n("p"+e):V.n("r"+e); return V.n("s"+e)===Math.round(base); },bad:V=>{ const base=P.yn==="n"?V.n("p"+e):V.n("r"+e); return `Step 5: round ${+base.toFixed(2)} to the nearest whole number.`; },setup:V=>{ const base=P.yn==="n"?V.n("p"+e):V.n("r"+e); return `${+base.toFixed(2)} is between ${Math.floor(base)} and ${Math.floor(base)+1}. Choose the closer one.`; },fill:V=>Math.round(P.yn==="n"?V.n("p"+e):V.n("r"+e))}));
     L.push({k:"f",ok:V=>normF(V.raw("f"))===P.f,bad:()=>"Step 6: write each symbol with its subscript, in the same order (leave off subscripts of 1).",setup:()=>`Write ${E.join(", ")} in that order, each followed by its subscript (no 1s).`,fill:()=>P.f});
     return L; },
   live(P,V,g,ctx){ const st=g.stage, E=P.E, q=s=>st.querySelector(s);
@@ -32081,6 +32083,8 @@ TB.pctEmpDef=()=>({ hostKey:"_pe", newLabel:"New compound",
       ctx.mount(q('[data-r="s5"]'),bx=>{ let h= want==="y"? `<div class="s6-sh">Step 5: Round each ratio to the nearest whole number. These are the subscripts.</div><div class="tbl-wrap"><table class="nt calc-t s6-ops">${head}<tr class="calc-res"><td>Round → subscript</td>${E.map(e=>`<td>${bx("s"+e,54)}</td>`).join("")}</tr></table></div>`
         : `<div class="s6-sh">Step 5: Multiply every ratio by the same small whole number (about .5 → × 2; about .33 or .67 → × 3; about .25 or .75 → × 4). Then round.</div><div class="id-eq"><span>Multiply every ratio by</span>${bx("mult",54)}</div><div class="tbl-wrap"><table class="nt calc-t s6-ops">${head}<tr class="calc-op"><td>Multiply</td>${E.map(()=>`<td><span class="opsym">×</span> <b data-op="mult">?</b></td>`).join("")}</tr><tr class="calc-res"><td>= Product</td>${E.map(e=>`<td>${bx("p"+e,64)}</td>`).join("")}</tr><tr class="calc-res"><td>Round → subscript</td>${E.map(e=>`<td>${bx("s"+e,54)}</td>`).join("")}</tr></table></div>`;
         return h+`<div class="s6-sh">Step 6: Write the empirical formula.</div><div class="id-eq"><span>Empirical formula:</span>${bx("f",140,{text:1})}</div>`; },P._k); }
+    /* the key shows the grams of an element after Step 1 is right for it */
+    const got=P.c.map(([e,p])=>V.n("g"+e)===p), gk=got.join(); if(S.pie&&(P._pk!==gk||!q('[data-r="bar"]').firstChild)){ P._pk=gk; q('[data-r="bar"]').innerHTML=S.pie(P.c.map(([e,p],i)=>({name:e,v:p,col:ECOL(e),val:got[i]?`${p.toFixed(1)} g`:""})),{tot:100,title:"Assume a 100 g sample:",aria:"A 100 gram sample split by mass"}); }
     E.forEach(e=>{ const dg=q(`[data-dg="${e}"]`); if(dg) dg.textContent=V.raw("g"+e)||"? g"; const mv=q(`[data-mv="${e}"]`); if(mv) mv.textContent=V.raw("m"+e)||"?"; A.$$(`[data-rv="${e}"]`,st).forEach(c=>c.textContent=V.raw("r"+e)||"?"); });
     A.$$("[data-op]",st).forEach(b=>b.textContent=V.raw(b.dataset.op)||"?");
     const ready=E.every(e=>V.raw("r"+e)!==""); A.$$('[data-choice="yn"]',st).forEach(b=>b.disabled=!ready); },
