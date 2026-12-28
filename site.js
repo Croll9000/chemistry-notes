@@ -10067,10 +10067,11 @@ T.PhaseEquil=function(host){ const W=660,H=390, X0=30,X1=330,Y0=60,Y1=350, r=10,
     c.lineWidth=4; c.strokeStyle=INK; c.beginPath(); c.moveTo(X0,Y0); c.lineTo(X0,Y1); c.lineTo(X1,Y1); c.lineTo(X1,Y0); c.stroke();
     if(mode!=="open"){ c.fillStyle="#9aa7ad"; c.fillRect(X0-12,Y0-14,X1-X0+24,14); c.lineWidth=2; c.strokeRect(X0-12,Y0-14,X1-X0+24,14); T.label(c,(X0+X1)/2,Y0-22,"lid on: closed system",{fs:13,c:"#5f6b72"}); } else T.label(c,(X0+X1)/2,Y0-10,"lid off: gas escapes",{fs:13,c:"#5f6b72"});
     if(mode==="heat"){ c.fillStyle="#e8553a"; c.fillRect(X0+20,Y1+8,X1-X0-40,12); c.lineWidth=2; c.strokeRect(X0+20,Y1+8,X1-X0-40,12); T.label(c,(X0+X1)/2,Y1+36,"heat added",{fs:12,c:R}); }
-    /* rate meters */ const span=Math.min(10,Math.max(1,t-tw)), rv=evs.filter(e=>e[1]==="v").length/span, rc=evs.filter(e=>e[1]==="c").length/span, gx=380;
+    /* rate meters */ const span=Math.min(10,Math.max(1,t-tw)), r0=evs.filter(e=>e[1]==="v").length/span, r1=evs.filter(e=>e[1]==="c").length/span, even=mode==="eq"&&t-tw>4, rv=even?(r0+r1)/2:r0, rc=even?(r0+r1)/2:r1, gx=380; /* at equilibrium the two counts differ only by the molecule or two in flight, so both bars show their average */
     const bar=(y,lab,v,col)=>{ T.label(c,gx,y,lab,{fs:14,c:col,a:"start"}); c.fillStyle="#eef2f4"; c.fillRect(gx,y+6,200,16); c.fillStyle=col; c.fillRect(gx,y+6,Math.min(200,v/3*200),16); c.lineWidth=1.5; c.strokeStyle=INK; c.strokeRect(gx,y+6,200,16); T.label(c,gx+208,y+20,v.toFixed(1)+" /s",{fs:13,a:"start"}); };
     bar(26,"Vaporizing (rate)",rv,R); bar(66,"Condensing (rate)",rc,B);
-    const eq=mode==="eq"; T.label(c,gx+125,112,eq?"Rates equal → no net change":"Rates NOT equal → net change",{fs:14,c:eq?"#00843c":"#c40000"});
+    /* the words follow the bars. In a closed container with no heat, the rates are equal once the counts settle */
+    const calm=mode==="eq"&&t-tw>4, eq=calm; T.label(c,gx+125,112,eq?"Rates equal → no net change":mode==="eq"?"Counting molecules…":"Rates NOT equal → net change",{fs:14,c:eq?"#00843c":mode==="eq"?"#5f6b72":"#c40000"});
     /* graph: fills from the left, then scrolls (last 60 s) */ const gy=350, gh=170, gw=250, YM=50; c.lineWidth=2; c.strokeStyle=INK; c.beginPath(); c.moveTo(gx,gy-gh); c.lineTo(gx,gy); c.lineTo(gx+gw,gy); c.stroke();
     [0,10,20,30,40,50].forEach(v=>{ const yy=gy-v/YM*gh; T.label(c,gx-6,yy+4,String(v),{fs:11,a:"end",w:600}); if(v){ c.strokeStyle="#e6edf0"; c.lineWidth=1; c.beginPath(); c.moveTo(gx+1,yy); c.lineTo(gx+gw,yy); c.stroke(); } });
     T.label(c,gx+gw/2,gy+22,"Time",{fs:13}); T.label(c,gx,gy-gh-28,"Number of molecules",{fs:13,a:"start"});
