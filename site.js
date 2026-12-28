@@ -46050,7 +46050,7 @@ const dress=b=>{ const t=b.textContent.trim(), f=!b.querySelector("svg,img,i.ic"
 A.BTN={dress};
 /* the strip under an animation: AS.MOVE.player from motion.js, which is loaded the first time it is needed.
    o = its options, and rest = how long the picture rests at each stage. Play and Step skip the rest that is left. show(t) draws the picture at that second. begin:true = it plays by itself once, when it is first on the screen. ready(player), frame() runs on every frame */
-let mv=null; const motion=()=>mv||(mv=new Promise((ok,no)=>{ if(A.MOVE&&A.MOVE.player) return ok(); const c=document.createElement("script"); c.src="motion.js?v=cd691c9e5a"; c.onload=ok; c.onerror=no; document.head.append(c); }));
+let mv=null; const motion=()=>mv||(mv=new Promise((ok,no)=>{ if(A.MOVE&&A.MOVE.player) return ok(); const c=document.createElement("script"); c.src="motion.js?v=4c810948f9"; c.onload=ok; c.onerror=no; document.head.append(c); }));
 A.BTN.player=(o,ready,frame)=>motion().then(()=>{ if(!o.host.isConnected) return; const p=A.MOVE.player(Object.assign({auto:false},o)), G=o.stages.map(x=>x[0]);
   p.el.addEventListener("click",e=>{ if(p.playing||!e.target.closest(".mv-play,.mv-step")) return; const g=G.filter(x=>x<=p.t+.02).pop(); if(g<o.length-.02&&p.t<g+o.rest-.05) p.seek(g+o.rest-.05); },true);
   let last=performance.now(), at=-1; const loop=now=>{ if(!p.el.isConnected) return; const dt=Math.min(.05,(now-last)/1000); last=now; if(p.playing) p.tick(dt); if(o.show&&p.t!==at) o.show(at=p.t); if(frame) frame(); requestAnimationFrame(loop); }; requestAnimationFrame(loop); if(ready) ready(p);
