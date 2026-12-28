@@ -4082,3 +4082,20 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 
 /* atom → ion in an answer panel on a phone: both Lewis diagrams get smaller, so the charge stays inside the card */
 @media(max-width:560px){.ts-rv .bf:not(.one){grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);column-gap:6px}.ts-rv .bf .lbl{text-align:center}.ts-rv .bf .dg svg.lw{max-width:100%;height:auto}}
+
+/* ---------- the smallest phones (up to 400 px wide): what was wider than its card wraps or gets a little smaller ---------- */
+@media(max-width:400px){
+.dlb-modes{flex-wrap:wrap}.score-chip{white-space:normal;max-width:100%}
+/* notes and diagrams */
+.mathbox .ex,.drv .mth{white-space:normal}.anat.hyan{gap:6px 4px}.anat.hyan .hy.big{font-size:18px}.g8-cancel .mth{font-size:18px}
+.t7-grid,.eqfig,.iso-panels,.sm-cards,.rx-mis ol{grid-template-columns:minmax(0,1fr)}.t7-fig>*,.iso-panel,.eqfig>*{min-width:0;max-width:100%}.iso-panel svg{max-width:100%;height:auto}
+.u0f-ph,.u0f-pr{grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);gap:4px;font-size:14px}.u0f-par{min-width:0;max-width:100%}
+:is(#phx-host,#pohs-host,#co2-parts,#f-pr) svg{overflow:visible}:is(#phx-host,#pohs-host,#co2-parts,#f-pr) svg text{font-size:13px!important}
+/* games and labs */
+.ptx-iso,.sm-st,.fl3-thermo,.vs-bh{flex-wrap:wrap}.ptx-iso{gap:4px 14px;max-width:100%}.fl3-thermo{gap:4px 10px}.fl3-thermo input{min-width:120px}
+.ptx-side .kv{column-gap:8px;font-size:15px}.ptx-side .spdf{font-size:14px;overflow-wrap:anywhere}.peb-tile{padding-left:1px;padding-right:1px;letter-spacing:-.3px}
+.kq-in{font-size:16px;gap:4px}.kq-box{gap:3px;max-width:100%}.kq-box .inp{min-width:0;flex:1 1 90px}.kq-x10{padding-left:4px;padding-right:4px}
+.ch-pal .ch-how{min-width:0}.ch-drop.ch-end{min-width:140px}.gb-drop{font-size:14px}
+.sci-in{max-width:100%}.sci-in input.sci-one{min-width:0;max-width:100%;box-sizing:border-box}
+.rx-row>div{min-width:0!important;max-width:100%}.rx-row .btn{max-width:100%;white-space:normal}.rx-eq{font-size:14px}
+#ps-host th{padding-left:2px;padding-right:2px;letter-spacing:-.2px}.choice .mth{font-size:.94em}}
