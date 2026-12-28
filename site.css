@@ -537,7 +537,7 @@ details.enr-box>summary{color:var(--purple);font-weight:600;cursor:pointer}
 .da-eqlist span.e{background:#fff;border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:17px}
 .da-step{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;color:var(--ink)}
 .da-step h4{font-size:15px;margin:0 0 6px;display:flex;gap:8px;align-items:center}
-.da-step h4 b{background:var(--teal);color:#fff;border-radius:99px;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+.da-step h4 b{background:var(--teal);color:#fff;border-radius:99px;flex:none;box-sizing:border-box;min-width:24px;padding:0 4px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
 .da-step.locked{opacity:.45;pointer-events:none}
 .xu{position:relative;display:inline-block}
 .xu::after{content:"";position:absolute;left:-3px;right:-3px;top:52%;border-top:2.5px solid #E00000;transform:rotate(-24deg);animation:xin .4s ease-out both}
@@ -717,7 +717,7 @@ label.chk{display:inline-flex;align-items:center;gap:6px;font-size:14.5px;font-w
 .bb-read{text-align:center;font-size:14px;color:var(--ink)}
 .skf{display:flex;flex-direction:column;gap:10px}
 .skf-s{border:2px solid var(--line);border-radius:12px;background:#fff;padding:10px 14px}.skf-s.on{border-color:var(--teal)}.skf-s.done{border-color:#7cc99a;background:#f5fbf7}
-.skf-h{display:flex;align-items:center;gap:10px;color:var(--ink)}.skf-n{width:28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}.skf-s.done .skf-n{background:#00843c}
+.skf-h{display:flex;align-items:center;gap:10px;color:var(--ink)}.skf-n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}.skf-s.done .skf-n{background:#00843c}
 .skf-b{margin:8px 0}.skf-f{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.skf-b.locked{opacity:.95}
 .lw-row{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;align-items:center}
 .lw-box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:inline-flex;justify-content:center;align-items:center}
