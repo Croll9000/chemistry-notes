@@ -71,7 +71,7 @@ const LAWS={
   start:"The can has only N<sub>2</sub>. Each molecule in the picture stands for 10.0 kPa, so the pressure is 50.0 kPa.",
   go:k=>k===1?"O<sub>2</sub> is added to the same can.":"He is added to the same can.",
   mid:"O<sub>2</sub> was added. The N<sub>2</sub> molecules hit the walls as often as they did before, so their pressure is still 50.0 kPa. The O<sub>2</sub> molecules add 30.0 kPa.",
-  end:"<b>Dalton’s law:</b> the total pressure is the sum of the partial pressures. 50.0 kPa + 30.0 kPa + 20.0 kPa = 100. kPa.</p><p>The kind of gas doesn’t matter, only the number of particles. Half of the particles are N<sub>2</sub> (a mole fraction of 0.500), so N<sub>2</sub> has half of the total pressure."}
+  end:"He was added last. The He atoms add 20.0 kPa.</p><p><b>Dalton’s law:</b> the total pressure is the sum of the partial pressures. 50.0 kPa + 30.0 kPa + 20.0 kPa = 100. kPa.</p><p>The kind of gas doesn’t matter, only the number of particles. Half of the particles are N<sub>2</sub> (a mole fraction of 0.500), so N<sub>2</sub> has half of the total pressure."}
 };
 M.GASLAWS=Object.keys(LAWS);
 
@@ -120,7 +120,7 @@ M.gas=(kind="syringe",o={})=>{
     else if(kind==="can"||kind==="mix"){ if(kind==="mix"){ const cy=(B.y0+B.y1)/2; t+=`<rect x="1" y="${n2(cy-9)}" width="${n2(B.x0-9)}" height="18" fill="#e6eff4" stroke="${EDGE}" stroke-width="2.2"/><path d="M${n2(B.x0/2-3)} ${n2(cy-20)}h9v13h-9z" fill="#3a4147"/>`; } t+=`<rect x="${B.x0-9}" y="${B.y0-9}" width="${B.x1-B.x0+18}" height="${B.y1-B.y0+18}" rx="8" fill="#c9d1d6" stroke="${EDGE}" stroke-width="2.4"/><rect x="${B.x0}" y="${B.y0}" width="${B.x1-B.x0}" height="${B.y1-B.y0}" fill="#fff" stroke="${EDGE}" stroke-width="1.6"/>`; }
     else { const col=kind==="fill"?"#E8A33D":"#E00000", ny=B.cy+1.08*B.R;
       if(kind==="fill"){ const y=ny+9; t+=`<path d="M${W/2} ${n2(y-6)}V${H-2}" stroke="${EDGE}" stroke-width="13" fill="none"/><path d="M${W/2} ${n2(y-6)}V${H-2}" stroke="#e6eff4" stroke-width="8.6" fill="none"/>`; }
-      t+=A.balloonSVG?A.balloonSVG(B.cx,B.cy,B.R,col,{alpha:.16,string:kind==="fill"?0:Math.max(0,H-ny-34),sheen:false}):`<ellipse cx="${n2(B.ex)}" cy="${n2(B.ey)}" rx="${n2(B.a+4)}" ry="${n2(B.b+4)}" fill="${col}" fill-opacity=".14" stroke="${col}" stroke-width="2.4"/>`; }
+      t+=A.balloonSVG?A.balloonSVG(B.cx,B.cy,B.R,col,{alpha:.16,string:kind==="fill"?0:Math.max(0,H-ny-34),sheen:false}):`<ellipse cx="${n2(B.ex)}" cy="${n2(B.ey)}" rx="${n2(B.a+4)}" ry="${n2(B.b+4)}" fill="${col}" fill-opacity=".14" stroke="${col}" stroke-width="2.4"/>`; if(kind==="fill") t+=`<rect x="${W/2-9}" y="${n2(ny-2)}" width="18" height="12" rx="3" fill="#495057" stroke="${EDGE}" stroke-width="1.8"/>`; /* the clip that holds the balloon on the tube */ }
     t+=P.map(p=>{ const v=Math.hypot(p.vx,p.vy), L=v*.17, c=p.vx/v, d=p.vy/v; let x=p.x-c*(p.r+L), y=p.y-d*(p.r+L); if(round){ const m=Math.hypot((x-B.ex)/B.a,(y-B.ey)/B.b); if(m>1){ x=B.ex+(x-B.ex)/m; y=B.ey+(y-B.ey)/m; } } else { x=clamp(x,B.x0+2,B.x1-2); y=clamp(y,B.y0+2,B.y1-2); } return `<path d="M${n2(p.x)} ${n2(p.y)}L${n2(x)} ${n2(y)}" stroke="#7b8a93" stroke-width="2.4" stroke-linecap="round"/>`; }).join("");
     t+=P.map(p=>p.f==="He"?M.ball("He",p.x,p.y,p.r,{sw:1.5}):M.svg(p.f,p.x,p.y,{s,a:p.a})).join("")+top;
     t+=hits.map(h=>{ const k=h.t/.45; return `<circle cx="${n2(h.x)}" cy="${n2(h.y)}" r="${n2(4+Math.min(11,h.v*.055)*k)}" fill="none" stroke="${HIT}" stroke-width="2.4" stroke-opacity="${n2(1-k)}"/>`; }).join("");
@@ -129,8 +129,8 @@ M.gas=(kind="syringe",o={})=>{
   const svg=(u,t)=>{ if(t==null){ if(last!==u){ if(Math.abs(u-cur)>.001) reset(u); for(let k=0;k<90;k++) step(1/60,u); } last=u; } else { const dt=typeof last==="number"&&last>=1e6?clamp(t+1e6-last,0,.1):0; last=t+1e6; move(dt,u); } return picture(u); };
   /* every value so far stays in the table */
   const table=k=>`<table class="gas-table"><thead><tr>${K.head.map(h=>`<th>${h.replace(/([PVnT]) ([×÷]) ([PVnT])/,"$1&nbsp;$2&nbsp;$3")}</th>`).join("")}</tr></thead><tbody>${Array.from({length:k+1},(_,i)=>`<tr>${K.row(K.at(i)).map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
-  const nb=t=>t.replace(/([PVnT]) ([×÷]) ([PVnT])/g,"$1&nbsp;$2&nbsp;$3"); const say=k=>nb(`<p>${k===0?K.start:k<K.n?K.mid:K.mid+"</p><p>"+K.end}</p><p>${K.same}</p>`)+table(k)+(K.bars?`<div>${K.bars(K.at(k))}</div>`:"");
-  const doing=k=>`<p>${typeof K.go==="function"?K.go(k):K.go}</p><p>${K.same}</p>`+table(k-1)+(K.bars?`<div>${K.bars(K.at(k-1))}</div>`:"");
+  const nb=t=>t.replace(/([PVnT]) ([×÷]) ([PVnT])/g,"$1&nbsp;$2&nbsp;$3"); const say=k=>nb(`<p>${k===0?K.start:k<K.n?K.mid:K.mid+"</p><p>"+K.end}</p><p>${K.same}</p>`)+table(k)+(K.bars?`<div style="max-width:300px">${K.bars(K.at(k))}</div>`:"");
+  const doing=k=>`<p>${typeof K.go==="function"?K.go(k):K.go}</p><p>${K.same}</p>`+table(k-1)+(K.bars?`<div style="max-width:300px">${K.bars(K.at(k-1))}</div>`:"");
   return {w:W,h:H,n:K.n,svg,say,doing,at:K.at,live:true,time:2.4,label:K.label,step,room,parts:P,hits,reset,tally:()=>({count,push}),clear:()=>{ count=push=0; }}; };
 /* ---------- effusion: helium and methane escape through a small hole ----------
    The whole motion is worked out first, with elastic collisions, so every step can go forward and back. The seeds were picked so that the numbers of
