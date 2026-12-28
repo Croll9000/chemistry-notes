@@ -95,7 +95,7 @@ table.teal tr:nth-child(even) td{background:#eef8fa}
 .ab .board{flex:1 1 400px;display:flex;flex-wrap:wrap;gap:16px 20px;align-items:flex-end;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;min-height:110px}
 .grp{display:flex;flex-direction:column;align-items:center}
 .grp .boxes{display:flex}
-.gbox{width:54px;height:62px;border:3px solid var(--c,#111);margin-left:-3px;background:#fff;display:flex;align-items:center;justify-content:center;gap:6px;padding:0;border-radius:0;cursor:pointer}
+.grp{max-width:100%}.grp .boxes{width:100%;justify-content:center}.gbox{flex:0 1 54px;min-width:0;width:54px;height:62px;border:3px solid var(--c,#111);margin-left:-3px;background:#fff;display:flex;align-items:center;justify-content:center;gap:6px;padding:0;border-radius:0;cursor:pointer}
 .gbox:first-child{margin-left:0}
 .gbox.hot{background:var(--accent-soft)}
 .gbox .ar{cursor:pointer;display:flex}
@@ -826,7 +826,7 @@ const refresh = makeCompletion(document.getElementById('done'), 'RULE', 'Pauli &
   ready: quiz.allDone() && pDone && hDone, score: quiz.score() + pres.filter(x => x === true).length + hres.filter(x => x === true).length, total: quiz.total + PROUNDS.length + HROUNDS.length,
   remaining: 'Finish Pauli Patrol, the Hund’s rule game, and all ' + quiz.total + ' questions to unlock your code.' }));
 </script><script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=a955e45f3c"></script>
+<script src="site.js?v=3253b00229"></script>
 <script>/* Wrap each h2 section of an orbital page into a notes card (teal tile + body), like the notes pages */
 (function(){
   var wrap=document.querySelector('.wrap'); if(!wrap) return;
