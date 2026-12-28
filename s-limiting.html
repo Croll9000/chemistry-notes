@@ -97,7 +97,7 @@ S.BurgerLab(A.$("#burger-host"));
 S.LimitSim(A.$("#sim-host"));
 S.LimitingGame(A.$("#lr-host"),{mode:"lim"});
 A.STO.Beakers(A.$("#lb-host"));
-(function(){ const h=A.$("#hero-b"); S.BurgerLab(h); A.$$(".controls",h).forEach(c=>c.remove()); A.$$(".status",h).forEach(c=>c.remove()); A.$$("p",h).forEach(c=>c.remove()); const sv=h.querySelector("svg"); if(sv){ sv.setAttribute("viewBox","0 0 330 200"); sv.setAttribute("width","330"); } })();
+(function(){ const h=A.$("#hero-b"); S.BurgerLab(h); A.$$(".controls",h).forEach(c=>c.remove()); A.$$(".status",h).forEach(c=>c.remove()); A.$$("p",h).forEach(c=>c.remove()); const sv=h.querySelector("svg"); if(sv){ sv.setAttribute("viewBox","0 0 342 186"); sv.setAttribute("width","342"); } })();
 A.VocabCheck(A.$("#vc-host"),[{"s": "The reactant that is completely used up is the ___.", "a": "limiting reagent"}, {"s": "The reactant that is left over is the ___.", "a": "excess reagent"}, {"s": "The limiting reagent determines the maximum amount of ___ that can form.", "a": "product"}]);
 A.QSet(A.$("#qs"),[
  {type:"mc",stem:"Each sandwich needs 2 slices of bread and 1 slice of cheese. With 10 slices of bread and 7 slices of cheese, which is the limiting reagent?",choices:["bread, because 5 sandwiches can be made","cheese, because 7 sandwiches can be made","bread, because there are more slices of it","cheese, because there are fewer slices of it"],ans:1,explain:"10 slices of bread make only 5 sandwiches; 7 slices of cheese could make 7. Bread runs out first."},
