@@ -3939,3 +3939,6 @@ main .lab.lab button.hc-hit:not(.x):not(.y):not(.z){position:absolute;padding:0;
 .ts-card{display:inline-block;max-width:100%;box-sizing:border-box;padding:8px 16px;border:2px solid var(--teal);border-radius:8px;background:#fff;color:var(--ink);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.ts-card:hover{background:var(--ch-hov)}.ts-card.go{position:relative;z-index:9;cursor:grabbing;box-shadow:0 6px 16px rgba(14,95,114,.25)}.lab:has(.qc-o[data-done]) .ts-card{cursor:default;background:#fff}.qc-o button.ts-over{background:var(--ch-hov)!important;border-color:var(--teal-ink)!important}
 main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!important;border-color:var(--good)!important;box-shadow:none!important}main .lab.lab .qc-o button.wrong:not(.x):not(.y){background:var(--bad-bg)!important;border-color:var(--bad)!important;box-shadow:none!important}
 .k60-press{cursor:pointer;border-radius:12px}.k60-press:hover{box-shadow:0 0 0 3px #40BAD2}.k60-press:focus{outline:none}.k60-press:focus-visible{outline:3px solid #1b2328}
+/* A phone ignores touch-action on an SVG group unless the group is a block. It looks the same either way, but without this a drag inside a drawing scrolls the page instead */
+:where(svg g:not([hidden]):not([display])){display:block}
+.ok-grab{touch-action:none}
