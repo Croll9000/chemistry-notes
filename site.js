@@ -3570,7 +3570,7 @@ P.CardSort=function(host){
 /* ---------- tap-to-sort: show an item, click the category it belongs to ---------- */
 P.TapSort=function(host,o){
   const g=A.Game(host,{how:(o.how?o.how+" ":"")+"Drag the card onto your choice, or click the choice."});
-  const nav=g.button("Skip",()=>next(),"ghost");
+  const nav=g.button("Next card",()=>next(),"ghost");
   let picOn=!!o.picOn;
   if(o.picToggle){ const lab=A.h("label",{class:"chk"}); lab.innerHTML=`<input type="checkbox"${picOn?" checked":""}> ${o.picToggle}`; lab.querySelector("input").addEventListener("change",ev=>{ picOn=ev.target.checked; paintPic(); }); g.opts.appendChild(lab); }
   g.stage.innerHTML=`<div class="qp ts-qp"><div class="ts-t"><small>${(o.prompt||"Which one?").trim()}</small><div class="qp-t" data-r="q"></div></div><div data-r="pic" class="ts-pic"></div></div><div class="qc"><div class="qc-o" data-r="o"></div></div><div class="ts-rv" data-r="rv" hidden></div>`;
@@ -3587,9 +3587,9 @@ P.TapSort=function(host,o){
     const O=$("o"); O.innerHTML=""; delete O.dataset.done;
     o.choices.forEach(([k,lbl])=>{ const b=A.h("button",{type:"button"},lbl); b.addEventListener("click",()=>{ if(O.dataset.done) return;
       if(k===cur[1]){ b.classList.add("right"); O.dataset.done=1; g.win(); g.msg("✔ "+(cur[2]||""),"good");
-        /* optional reveal panel (e.g. before/after diagrams): stays up until the student presses Next */
+        /* the reason stays on the screen until the student presses Next; an optional panel (such as before and after diagrams) has its own Next */
         if(o.reveal){ nav.style.display="none"; const rv=$("rv"); rv.innerHTML=o.reveal(cur); const nb=A.h("button",{class:"btn sm",type:"button"},"Next"); nb.addEventListener("click",next); rv.appendChild(A.h("div",{class:"ts-next"})).appendChild(nb); rv.hidden=false; }
-        else g.later(next,1900); }
+        }
       else { b.classList.add("wrong"); g.lose(); g.msg((cur[3]&&/\s/.test(cur[3])?cur[3]:"")||(o.hint&&typeof o.hint==="object"?o.hint[k]:o.hint)||`“${lbl}” doesn’t fit here. Read the clue again.`,"bad"); } }); O.appendChild(b); }); }
   next();
 };
