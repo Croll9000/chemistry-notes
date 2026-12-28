@@ -27912,6 +27912,11 @@ O.backbone=function(m,heavyOnly=true){ /* longest path of heavy atoms, preferrin
   /* read left to right with carbon first when possible */
   if(best&&m.atoms[best[0]].el!=="C"&&m.atoms[best[best.length-1]].el==="C") best.reverse();
   return best; };
+/* a condensed formula inside a sentence or a card. --n = its width in letter heights, so a phone can make it just small enough to fit.
+   When it is too long even at 13 px, a line may break between two carbon groups, never inside one */
+O.cond=function(m){ const c=O.condensed(m); if(!c) return c; const t=c.replace(/<sub>(.*?)<\/sub>/g,(q,d)=>"_".repeat(d.length));
+  const n=[...t].reduce((a,ch)=>a+(ch==="_"?.5:/[A-Z=≡]/.test(ch)?.78:/[()]/.test(ch)?.4:.62),0);
+  return `<span class="cfm${n>16?" cfm-w":""}" style="--n:${n.toFixed(1)}">${n>16?c.replace(/(?!^)(?=C[H(<=]|C$)(?<![(=≡])/g,"<wbr>"):c}</span>`; };
 O.condensed=function(m,html=true){ if(O.rings(m).length) return null; const S=k=>k>1?(html?`<sub>${k}</sub>`:String(k)):"";
   const sp={"OC=O":"HCOOH","C=O":"HCHO"}; const cnt=O.count(m);
   if(cnt.C===1&&!cnt.O&&!cnt.N){ const c=m.atoms.find(a=>a.el==="C"); const hal=Object.keys(cnt).filter(k=>HALO[k]).sort(); return "C"+(c.h?"H"+S(c.h):"")+hal.map(k=>k+S(cnt[k])).join(""); }
@@ -28558,7 +28563,7 @@ O.Builder=function(host,o={}){
     const ok=O.name(m)===target.name&&O.formula(m)===O.formula(target.m);
     if(ok){ atoms.forEach(a=>marks[a.id]="good"); done=true; draw(); msg(`✔ That is ${target.name}${o.explain?". "+o.explain(target):""}.`,"good"); if(o.onWin) o.onWin(); return true; }
     draw(); msg(diagnose(m,target.m).join("<br>"),"bad"); showAnsBtn(true); if(o.onLose) o.onLose(); return false; }
-  let ansBtn=null; function showAnsBtn(on){ if(!ansBtn){ ansBtn=A.h("button",{type:"button",class:"btn ghost sm"},"Show the answer"); ansBtn.addEventListener("click",()=>{ if(!target) return; const keep=JSON.stringify({atoms,bonds,nid}); load(target.m); hist.push(keep); done=true; atoms.forEach(a=>marks[a.id]="good"); draw(); msg(`Here is ${target.name}. ${O.condensed(target.m)?"Condensed formula: "+O.condensed(target.m)+". ":""}Compare it with your drawing (Undo brings yours back).`,"good"); if(o.onReveal) o.onReveal(); }); btns.appendChild(ansBtn); } ansBtn.hidden=!on; }
+  let ansBtn=null; function showAnsBtn(on){ if(!ansBtn){ ansBtn=A.h("button",{type:"button",class:"btn ghost sm"},"Show the answer"); ansBtn.addEventListener("click",()=>{ if(!target) return; const keep=JSON.stringify({atoms,bonds,nid}); load(target.m); hist.push(keep); done=true; atoms.forEach(a=>marks[a.id]="good"); draw(); msg(`Here is ${target.name}. ${O.condensed(target.m)?"Condensed formula: "+O.cond(target.m)+". ":""}Compare it with your drawing (Undo brings yours back).`,"good"); if(o.onReveal) o.onReveal(); }); btns.appendChild(ansBtn); } ansBtn.hidden=!on; }
   function collect(m){ const want=o.collect.formula, nm=O.name(m);
     if(O.formula(m,false)!==want){ msg(`This molecule is ${O.formula(m)}. Every isomer must have the formula ${want.replace(/(\d+)/g,"<sub>$1</sub>")}: same atoms, new arrangement.`,"bad"); return false; }
     if(!nm||!o.collect.smiles[nm]){ msg("That arrangement is not one of the isomers in this set. Keep the atoms in an open chain.","bad"); return false; }
@@ -29390,7 +29395,7 @@ function nameDiag(input,ans,m){ const a=norm(input), b=norm(ans), out=[]; const 
 
 /* ---------- drawing a molecule in one of the formula styles ---------- */
 function pic(m,how,o={}){ if(how==="skel") return O.skelHTML(m,Object.assign({L:40,fs:16},o));
-  if(how==="cond"){ const c=O.condensed(m); if(c) return `<div class="og-cond">${c}</div>`; how="struct"; }
+  if(how==="cond"){ const c=O.cond(m); if(c) return `<div class="og-cond">${c}</div>`; how="struct"; }
   if(how==="mol") return `<div class="og-cond">${O.formula(m)}</div>`;
   return O.structHTML(m,Object.assign({L:46,fs:16},o)); }
 O.pic=pic;
@@ -29408,7 +29413,7 @@ O.NameGame=function(host,o={}){ const pools=o.pools||["alkane"]; let pool=pools[
     const m=O.from(s); cur={s,m,name:O.name(m),mix:rnd(["struct","skel","cond"])};
     box.innerHTML=`<div class="og-pic"></div><div class="og-row"><label>Name: <input class="og-in" type="text" autocomplete="off" spellcheck="false" aria-label="name"></label><button type="button" class="btn">Check</button><button type="button" class="btn ghost sm" data-r="show">Show the answer</button></div>`;
     draw(); const inp=A.$("input",box); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") check(); }); A.$("button.btn:not(.ghost)",box).addEventListener("click",check);
-    A.$('[data-r="show"]',box).addEventListener("click",()=>{ g.lose(); inp.value=cur.name; inp.className="og-in"; g.msg(`The name is <b>${cur.name}</b>.`+(O.condensed(cur.m)?` Condensed formula: ${O.condensed(cur.m)}.`:""),"bad"); }); }
+    A.$('[data-r="show"]',box).addEventListener("click",()=>{ g.lose(); inp.value=cur.name; inp.className="og-in"; g.msg(`The name is <b>${cur.name}</b>.`+(O.condensed(cur.m)?` Condensed formula: ${O.cond(cur.m)}.`:""),"bad"); }); }
   function check(){ const inp=A.$("input",box); if(!inp.value.trim()){ g.msg("Type a name first.","bad"); return; }
     if(nameOK(inp.value,cur.name)){ inp.className="og-in ok"; g.win(); g.msg(ok(`<b>${cur.name}</b>`+(norm(inp.value)!==norm(cur.name)?` (written in the Regents style as ${cur.name})`:"")),"good"); g.later(next,1800); }
     else { inp.className="og-in no"; g.lose(); g.msg(nameDiag(inp.value,cur.name,cur.m).join("<br>"),"bad"); } }
@@ -29436,7 +29441,7 @@ O.FormulaGame=function(host,o={}){ const pools=o.pools||["alkane"]; let pool=poo
       cur.paint=paint; paint();
       A.$('[data-r="undo"]',box).addEventListener("click",()=>{ const b=cur.pick.pop(); if(b) b.disabled=false; paint(); });
       A.$("button.btn:not(.ghost)",box).addEventListener("click",checkCond);
-      A.$('[data-r="show"]',box).addEventListener("click",()=>{ g.lose(); slots.innerHTML=cur.tk.map(t=>`<span class="og-slot right">${sub(t)}</span>`).join(""); g.msg(`The condensed formula is ${O.condensed(cur.m)}.`,"bad"); }); } }
+      A.$('[data-r="show"]',box).addEventListener("click",()=>{ g.lose(); slots.innerHTML=cur.tk.map(t=>`<span class="og-slot right">${sub(t)}</span>`).join(""); g.msg(`The condensed formula is ${O.cond(cur.m)}.`,"bad"); }); } }
   function checkMol(){ const inp=A.$("input",box); if(!inp) return; const v=inp.value.replace(/\s/g,""); if(!v){ g.msg("Type a formula first.","bad"); return; }
     if(v===cur.mol){ inp.className="og-in ok"; g.win(); g.msg(ok(`${O.formula(cur.m)} (${cur.name})`),"good"); g.later(next,1600); return; }
     inp.className="og-in no"; g.lose(); const c=O.count(cur.m), msgs=[]; const got={}; (v.match(/[A-Z][a-z]?\d*/g)||[]).forEach(t=>{ const el=t.match(/[A-Z][a-z]?/)[0]; got[el]=(got[el]||0)+(+(t.match(/\d+/)||[1])[0]); });

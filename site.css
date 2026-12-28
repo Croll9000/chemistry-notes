@@ -4060,3 +4060,7 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 
 /* A calculation line in a step card on a phone: its words wrap, and a sum wraps at a plus sign. A number stays with its unit */
 @media(max-width:560px){.g8-conv>span:not(.mth),.cv-sum{white-space:normal;min-width:0}}
+
+/* A condensed formula stays in one piece and gets smaller on a phone (13 px at the least) to stay inside its card */
+.cfm{white-space:nowrap}
+@media(max-width:560px){.cfm{font-size:clamp(13px,calc((100vw - 132px)/var(--n)),1em)}.cfm-w{white-space:normal}}
