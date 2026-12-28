@@ -47,6 +47,6 @@ M.proton=(kind="HCl",o={})=>{ if(!KIND[kind]) throw new Error("AS.MODELS.proton 
     const E0=a.e||[], E1=b.e||[]; E0.forEach(q=>{ if(X.share&&!E1.length){ /* the pair in the new bond */ const [i,j]=X.share, m=[(P[i][0]+P[j][0])/2,(P[i][1]+P[j][1])/2], c=at(P[i],q[1],d.R[i]+4), k=ease(tm(v,.1,.65)), x=c[0]+(m[0]-c[0])*k, y=c[1]+(m[1]-c[1])*k, op=1-tm(v,.88,1); if(op>.02) z+=[-3,3].map(g=>`<circle class="lp" cx="${n2(x*s)}" cy="${n2((y+g)*s)}" r="${n2(r)}" fill="${INK}" opacity="${n2(op)}"/>`).join(""); return; } const w=E1.find(m=>m[2]===q[2]); w?dots(q[0],q[1]+(w[1]-q[1])*ease(v),1):dots(q[0],q[1],1-tm(v,.3,.7)); }); E1.forEach(q=>{ if(!E0.some(m=>m[2]===q[2])) dots(q[0],q[1],tm(v,.3,.7)); }); return z; };
   X.over=(u,s,t)=>{ let z=pairs(u,s,t); if(X.move!=null){ const p=d.place(u,t)[X.move]; z+=`<circle cx="${n2(p[0]*s)}" cy="${n2(p[1]*s)}" r="${n2((d.R[X.move]+2.6)*s)}" fill="none" stroke="#E8590C" stroke-width="2.2" stroke-dasharray="4 3"/>`; }
     return z+M.stepWords(X,u,s,small); };
-  return d=M.atomSteps(X,{time:kind==="HCl"||kind==="BF3"?2.6:4,...o}); };
+  X.nameAtoms=[0,kind==="HCl"||kind==="BF3"?4:kind==="NH3"?5:4]; X.placeOf=u=>d.place(u); return d=M.atomSteps(X,{time:kind==="HCl"||kind==="BF3"?2.6:4,...o}); };
 M.PROTONS=Object.keys(KIND);
 })();

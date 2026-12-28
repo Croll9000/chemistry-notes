@@ -60,7 +60,18 @@ M.organic.RX=RX; /* particle-organic-more.js adds more reactions here */
 /* a formula with its charge, as SVG text: "NH_4^+" */
 const chem=(x,y,f,fs)=>`<text x="${n2(x)}" y="${n2(y)}" text-anchor="middle" font-family="InterSupSub,Inter,Arial,sans-serif" font-size="${fs}" font-weight="700" fill="${INK}">${f.replace(/_(\d)/g,'<tspan dy=".28em" font-size=".7em">$1</tspan><tspan dy="-.2em">\u200b</tspan>').replace(/\^(\S+)/g,'<tspan dy="-.42em" font-size=".72em">$1</tspan>')}</text>`;
 /* the formula and the role under each particle while a step rests. words = one list for each step, [x, formula, role] */
-M.stepWords=(X,u,s,small)=>{ const k=Math.round(u), op=1-tm(Math.abs(u-k),.02,.1), W=X.words[k]; return W&&op>.02?`<g opacity="${n2(op)}">${W.map(([x,f,role])=>chem(x*s,(X.h-(small?28:23))*s,f,small?15:18)+(role?chem(x*s,(X.h-(small?11:9))*s,role,small?13:15):"")).join("")}</g>`:""; };
+/* the names under the particles. They move with the particles and stay on the screen. A name that changes fades out in the middle of the step, and the new one takes its place */
+M.stepWords=(X,u,s,small)=>{ const k=Math.min(Math.floor(u+1e-6),X.words.length-1), v=clamp(u-k,0,1), W=X.words[k], N=v>1e-6?X.words[k+1]:null, y=q=>(X.h-q)*s; let z="";
+  const put=([,f,role],x,op,part)=>{ if(op<.02) return; z+=`<g${op<.99?` opacity="${n2(op)}"`:""}>${part!==2?chem(x*s,y(small?28:23),f,small?15:18):""}${part!==1&&role?chem(x*s,y(small?11:9),role,small?13:15):""}</g>`; };
+  if(!N){ W.forEach(w=>put(w,w[0],1)); return z; }
+  const out=1-tm(v,.38,.5), into=tm(v,.5,.62), pair=W.length===N.length, e=ease(v);
+  if(!pair){ W.forEach(w=>put(w,w[0],out)); N.forEach(w=>put(w,w[0],into)); return z; }
+  /* X.nameAtoms = the atom that each name stays under */ const at=X.nameAtoms&&X.placeOf, P=at&&X.placeOf(u), P0=at&&X.placeOf(k), P1=at&&X.placeOf(k+1);
+  /* names that would touch while the particles are close move apart a little */
+  const wide=w=>Math.max(w[1].replace(/[_^]/g,"").length*(small?15:18)*.62,(w[2]||"").length*(small?13:15)*.56)/s, apart=(L,V)=>{ const o=[...L]; for(let n=0;n<3;n++) for(let i=1;i<o.length;i++){ const g=(wide(V[i-1])+wide(V[i]))/2+6/s-(o[i]-o[i-1]); if(g>0){ o[i-1]-=g/2; o[i]+=g/2; } } return o; };
+  const xs=W.map((w,i)=>{ const q=N[i], j=at&&X.nameAtoms[i]; return at?P[j][0]+(w[0]-P0[j][0])*(1-e)+(q[0]-P1[j][0])*e:w[0]+(q[0]-w[0])*e; }), xw=apart(xs,W), xn=apart(xs,N);
+  W.forEach((w,i)=>{ const q=N[i], x=xw[i]+(xn[i]-xw[i])*e; [1,2].forEach(part=>{ if(w[part]===q[part]) put(w,x,1,part); else { put(w,xw[i],out,part); put(q,xn[i],into,part); } }); });
+  return z; };
 M.chemText=chem;
 /* the same for any reaction: {el, h, uw, key, steps, say, doing, rows, head, label}, as in RX above. uw = width in units.
    A picture can have q: charges in small circles, [atom, 1 or -1, direction]. cut = the moment (0 to 1) when the old charges go away.
