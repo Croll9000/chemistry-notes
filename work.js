@@ -3,7 +3,7 @@
    and works out the layout: a table for given values, one line for each piece of work in the middle of the box,
    the formula in the yellow box, words in the text font, the unknown in red, and the final answer marked.
    Reactions that are added stand above a line with a + sign, and what cancels is crossed out (AS.WORK.sum([reactions], sum, {sign}) by hand).
-   Steps that most examples share get short names. words:"full" keeps the whole sentence.
+   Every step keeps its whole sentence. words:"short" gives the steps that most examples share a short name.
 
    AS.WORK.mount(element, {ask:"What is the new volume?", steps:[[words, math], …], one:true, answer:false, enr:true})
      one: show the steps one at a time.  answer:false: don't mark the last line as the answer.
@@ -148,7 +148,7 @@ const clean=t=>keep(String(t).replace(/^\s*Ex(?:ample)?(?: \(enrichment\))?[:.]\
 const step1=t=>keep(t).replace(/^\s*(<b>)?\s*Steps?\s+\d+(?:[–-]\d+)?\s*:?\s*(<\/b>)?\s*/i,"");
 /* ask: the question. steps: [[words, math], …] */
 W.html=(ask,steps,o={})=>{ const chk=/^(check|compare with)/i.test(plain(step1(steps[steps.length-1][0])))&&steps.length>1, end=o.answer===false?-1:steps.length-(chk?2:1), ctx={rx:[],u:"",eq:(String(ask).match(/for ((?:<[^>]+>|[^.<])+⇌(?:<[^>]+>|[^.,<])+)/)||[])[1]};
-  const box=document.createElement("div"); box.innerHTML=`<div class="wo${o.enr?" wo-enr":""}"><div class="wo-ask"><span class="wo-tag">Example${/^\s*Ex \(enrichment\)/.test(ask)?" (enrichment)":""}</span>${clean(ask)}</div><ol class="wo-s">${steps.map(([t,m],i)=>{ ctx.last=i===end; return `<li><span class="wo-i" aria-hidden="true">${i+1}</span><div class="wo-say">${(o.words==="full"?step1(t):brief(step1(t))).replace(/\b([xy])-axis/g,'<span class="wo-nb">$1-axis</span>')}</div>${m?`<div class="wo-do">${math(m,plain(step1(t)),ctx)}</div>`:""}</li>`; }).join("")}</ol></div>`;
+  const box=document.createElement("div"); box.innerHTML=`<div class="wo${o.enr?" wo-enr":""}"><div class="wo-ask"><span class="wo-tag">Example${/^\s*Ex \(enrichment\)/.test(ask)?" (enrichment)":""}</span>${clean(ask)}</div><ol class="wo-s">${steps.map(([t,m],i)=>{ ctx.last=i===end; return `<li><span class="wo-i" aria-hidden="true">${i+1}</span><div class="wo-say">${(o.words==="short"?brief(step1(t)):step1(t)).replace(/\b([xy])-axis/g,'<span class="wo-nb">$1-axis</span>')}</div>${m?`<div class="wo-do">${math(m,plain(step1(t)),ctx)}</div>`:""}</li>`; }).join("")}</ol></div>`;
   box.querySelectorAll(".wo-m,.wo-g td,.wo-t td,.wo-t thead th,.wo-tr th").forEach(letters); return box.innerHTML; };
 W.mount=(host,o)=>{ host.innerHTML=W.html(o.ask||o.title,o.steps,o); if(o.enr) host.classList.add("enr-scope"); if(!o.one) return;
   const li=[...host.querySelectorAll(".wo-s>li")], f=document.createElement("div"); f.className="wo-next"; f.innerHTML='<button type="button" class="btn">Show the next step</button><button type="button" class="btn ghost">Show all</button>'; host.firstChild.append(f);
