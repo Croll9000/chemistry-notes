@@ -7996,7 +7996,7 @@ S.hydrateArt=()=>{ const W=560, H=262; let s=`<svg viewBox="0 0 ${W} ${H}" width
   s+=`<path d="M218 120h76" stroke="#9aa7ad" stroke-width="3"/><path d="M294 120l-10 -6v12z" fill="#9aa7ad"/>`+T(256,108,"+ H₂O",{fs:12,c:"#005ea3"});
   return s+`</svg>`; };
 /* one formula unit of the ionic compound and its water molecules */
-S.hydPic=(f,n)=>{ const W=170+Math.min(n,5)*44, H=Math.max(110,Math.ceil(n/5)*44+30); let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="One formula unit of ${f} with ${n} water molecule${n>1?"s":""}"><rect width="${W}" height="${H}" fill="#fff"/>`;
+S.hydPic=(f,n)=>{ const W=170+Math.max(1.4,Math.min(n,5))*44, H=Math.max(110,Math.ceil(n/5)*44+30); let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="One formula unit of ${f} with ${n} water molecule${n>1?"s":""}"><rect width="${W}" height="${H}" fill="#fff"/>`;
   s+=`<g transform="translate(4 ${(H-100)/2})">${R.molBox(f,1,{w:130,h:100,max:1.3}).replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"")}</g>`+T(148,H/2+8,"•",{fs:26,c:"#5f6b72"});
   for(let i=0;i<n;i++){ const c=i%5, r=Math.floor(i/5); s+=R.molSVG("H2O",182+c*44,24+r*44,{k:.9}); }
   s+=T(182+Math.min(n,5)*22-4,H-6,`${n} H₂O`,{fs:12,c:"#005ea3"}); return s+`</svg>`; };
