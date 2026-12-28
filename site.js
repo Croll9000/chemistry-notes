@@ -8414,9 +8414,12 @@ function workHTML(e){
    <div class="snb-wl"><span class="snb-wk">Answer:</span> <span class="snb-ans">${eq.vars.find(x=>x.k===e.unk).html} = ${NB.fmt(e.ans)}</span>${e.ok===true?` <span class="snb-ok">✓ checked</span>`:""}</div></div>`;
 }
 const pieceHTML=p=>p.t==="frac"?`<span class="snb-fr"><span class="snb-n">${NB.fmt(p.n)}</span><span class="snb-d">${NB.fmt(p.d)}</span></span>`:p.t==="sup"?`<sup>${esc(p.v)}</sup>`:p.t==="sub"?`<sub>${esc(p.v)}</sub>`:`<span>${NB.fmt(p.v)}</span>`;
+/* a picture: {t:"pic", src: a data URL, w, h, text: caption, alt} */
+const isPic=e=>/^data:image\/(png|jpeg);base64,[A-Za-z0-9+\/=]+$/.test(e.src||"");
 function entryHTML(e){
   if(e.t==="text") return `<div class="snb-txt">${NB.fmt(e.text)}</div>`;
   if(e.t==="work") return workHTML(e);
+  if(e.t==="pic"&&isPic(e)) return `<figure style="margin:4px 0"><img src="${e.src}" alt="${esc(e.alt||e.text||"Picture")}" style="display:block;max-width:100%;height:auto;border:1px solid #cfdde1;border-radius:6px"><figcaption>${NB.fmt(e.text||"")}</figcaption></figure>`;
   if(e.t==="free"&&e.p) return `<div class="snb-free">${e.p.map(pieceHTML).join("")}</div>`;
   return "";
 }
@@ -8662,6 +8665,7 @@ async function docx(msg){
     if(e.t==="text") kids.push(P(NB.fmt(e.text)));
     else if(e.t==="work"){ const tmp=document.createElement("div"); tmp.innerHTML=workHTML(e); A.$$(".snb-wl, .snb-work>div:first-child",tmp).forEach(l=>kids.push(P(l.innerHTML))); }
     else if(e.t==="free") kids.push(P(e.p.map(pieceHTML).join("")));
+    else if(e.t==="pic"&&isPic(e)){ const k=Math.min(1,600/e.w); kids.push(new X.Paragraph({children:[new X.ImageRun({type:/^data:image\/png/.test(e.src)?"png":"jpg",data:Uint8Array.from(atob(e.src.split(",")[1]),c=>c.charCodeAt(0)),transformation:{width:Math.round(e.w*k),height:Math.round(e.h*k)}})]})); if(e.text) kids.push(P(NB.fmt(e.text))); }
   });
   const doc=new X.Document({styles:{default:{document:{run:{font:"Calibri",size:24}}}},sections:[{properties:{page:{margin:{top:1080,bottom:1080,left:1080,right:1080}}},children:kids}]});
   const blob=await X.Packer.toBlob(doc); dl(blob,fname("docx")); msg("Downloaded. To make a Google Doc, upload it to Google Drive and open it with Google Docs.","good");
