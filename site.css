@@ -3979,3 +3979,18 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 .cx .cx-slot small{width:84px;font-size:12px}
 .cx .tx-body{min-width:62px!important;font-size:14px;padding-left:3px;padding-right:3px}
 .cx .cx-drop{min-width:0;width:76px;font-size:12px;line-height:1.15;text-align:center;white-space:normal}}
+/* Unit 1 on phones: words in the drawings are large enough to read; the wide flowchart swipes sideways */
+@media (max-width:560px){
+#zoom .zl>svg>text{font-size:20px}
+#zoom .zl>svg text[y="56"],#zoom .zl>svg text[y="300"]{font-size:22px}
+#bk-stage>svg{overflow:visible}#bk-stage>svg>text{font-size:20px}
+.cs2-svg>text{font-size:24px}
+#fs-stage svg>text{font-size:17px}
+#mm-svg>text[text-anchor="start"]{font-size:21px}
+#ds-svg>g>text{font-size:22px}
+#ds-pv>text[font-size="14"]{font-size:18px}
+#cg-pv text[font-size="9"]{font-size:12px}
+#cl-svg>text,#cl-svg>g>text,#cl-svg text[font-size="13"][fill="#5f6b72"]{font-size:21px}
+#fw-chart{overflow-x:auto;display:block}
+#fw-chart::before{content:"Swipe to see the whole flowchart.";position:sticky;left:0;display:block;font-size:14px;margin-bottom:6px}
+#fw-chart>svg{width:660px!important;max-width:none!important}}

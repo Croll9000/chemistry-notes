@@ -546,7 +546,8 @@ const NAME={el:"Element",cmp:"Compound",homo:"Homogeneous mixture",het:"Heteroge
   const KEYN={el:"el",cmp:"cmp",homo:"homo",het:"het"};
   function next(){ let s; do{ s=A.pick(SAMPLES); }while(cur&&s[0]===cur[0]); cur=s; step=0; nodes=["matter"]; edges=[]; g.fresh(); show(); g.msg(""); }
   function show(){ A.$("#fw-s").textContent=cur[0]; A.$("#fw-q").textContent= step<3? Q[step] : "Done!"; A.$("#fw-b").parentElement.hidden=step>2;
-    A.$("#fw-chart").innerHTML=flowSVG({nodes,edges,q:step<3?"q"+step:null}); }
+    const C=A.$("#fw-chart"); C.innerHTML=flowSVG({nodes,edges,q:step<3?"q"+step:null});
+    /* on a phone the chart is wider than the screen: show the part that is lit */ const m=C.scrollWidth-C.clientWidth; C.scrollLeft=nodes.includes("mix")?m:nodes.includes("pure")?0:m/2; }
   A.$$("#fw-b button").forEach(b=>b.addEventListener("click",()=>{
     const a=b.dataset.a, k=cur[1]; let right;
     if(step===0) right = (k==="homo"||k==="het") ? "yes":"no";
