@@ -4076,3 +4076,6 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 
 /* the piston handle has its own space under the caption */
 .k60-pan:has(.mo-piston) .k60-cap{margin-bottom:32px}
+
+/* isotope names in the particle counter: the longest one, such as Phosphorus-31, stays inside its card on a phone */
+@media(max-width:560px){.clue-card>.hy.big{font-size:min(40px,7.5vw)}}
