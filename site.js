@@ -9782,14 +9782,6 @@ T.figBond=()=>{ const C=(x,y)=>T.ball(x,y,20,"#00B050")+T.t(x,y+6,"C",{fs:16,c:"
   s+=T.t(440,40,"Forming: 347 kJ released",{fs:14,c:"#E00000"});
   return T.svg(620,280,s,"Breaking a carbon–carbon single bond absorbs 347 kJ per mole, shown as a wavy arrow of energy going into the bond; forming it releases 347 kJ per mole, shown as a wavy arrow of energy leaving"); };
 /* a static heating curve with labels for the notes */
-T.figCurve=(cool)=>{ /* a cooling curve is the mirror image, so condensation is longer than freezing */ const xs=cool?[60,140,320,410,520,600]:[60,140,250,340,520,600], ys=cool?[40,110,110,200,200,260]:[260,200,200,110,110,40]; const P=xs.map((x,i)=>[x,ys[i]]);
-  const segL=cool? ["Gas cools","Condensation","Liquid cools","Freezing","Solid cools"] : ["Solid warms","Melting","Liquid warms","Vaporization","Gas warms"];
-  let s=`<line x1="50" y1="280" x2="630" y2="280" stroke="${INK}" stroke-width="2.5"/><line x1="50" y1="280" x2="50" y2="20" stroke="${INK}" stroke-width="2.5"/><polyline points="${P.map(p=>p.join(",")).join(" ")}" fill="none" stroke="#E00000" stroke-width="4"/>`;
-  P.slice(0,5).forEach((p,i)=>{ const q=P[i+1], mx=(p[0]+q[0])/2, my=(p[1]+q[1])/2, flat=p[1]===q[1]; s+=T.t(flat?mx:mx+12,flat?my-12:my+(cool?-11:16),segL[i],{fs:13,c:flat?"#7030a0":INK,a:flat?"middle":"start",st:true}); });
-  s+=`<line x1="50" y1="200" x2="630" y2="200" stroke="#9aa7ad" stroke-dasharray="4 4"/><line x1="50" y1="110" x2="630" y2="110" stroke="#9aa7ad" stroke-dasharray="4 4"/>`+T.t(626,194,cool?"Freezing point":"Melting point",{fs:12,a:"end",c:"#5f6b72"})+T.t(626,126,cool?"Condensation point":"Boiling point",{fs:12,a:"end",c:"#5f6b72"});
-  s+=T.t(340,304,cool?"Heat removed / time":"Heat added / time",{fs:14})+`<text transform="translate(16 150) rotate(-90)" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="700">Temperature</text>`;
-  return T.svg(660,315,s,cool?"A cooling curve: sloped parts where the temperature drops and flat parts during condensation and freezing":"A heating curve: sloped parts where the temperature rises and flat parts during melting and vaporization",{}); };
-
 /* data sources for Unit 7 pages */
 const SRC=A.SOURCES||{};
 Object.assign(SRC,{
@@ -10204,46 +10196,30 @@ T.segSVG=(pts,i,w=5)=>{ const cols=SEGCOL[i], d=`M${pts.map(p=>p.join(" ")).join
 /* effective "temperature" for the particle engine: chosen so that particles visibly speed up within each sloped segment */
 const KEFF=t=>t<0? 20+230*(t+40)/40 : t<=100? 250+650*t/100 : 900+400*(t-100)/40;
 
-T.HeatCurve=function(host,o={}){ const M=T.curveModel(), N=30, LW=470,LH=360, cool=!!o.cool, slim=host.clientWidth>0&&host.clientWidth<560, /* on a phone the graph is drawn narrower, so that its words are large enough to read */ GW=slim?420:900, GH=slim?350:420, gx0=slim?70:86, gw=slim?330:780, gy0=GH-60, gh=GH-100, neg=t=>String(t).replace("-","−");
-  host.innerHTML=`<div class="lab-b"><p class="how">Click the <b>hot plate</b> or choose <b>${cool?"Cool":"Heat"}</b> to ${cool?"remove":"add"} heat at a steady rate. You can also drag the <b>yellow point</b> along the curve. The magnifying glass shows the water particles.</p>
+T.HeatCurve=function(host,o={}){ const M=T.curveModel(), N=30, LW=470,LH=360, cool=!!o.cool, neg=t=>String(t).replace("-","−");
+  host.innerHTML=`<div class="lab-b"><p class="how">Click the <b>hot plate</b> or choose <b>${cool?"Cool":"Heat"}</b> to ${cool?"remove":"add"} heat at a steady rate. You can also drag the <b>teal handle</b> below the curve. The magnifying glass shows the water particles.</p>
     <div class="controls"><span class="ctl-label">Hot plate</span><div class="seg" role="group" aria-label="Hot plate">${[[-1,"Cool"],[0,"Off"],[1,"Heat"]].map(([d,w])=>`<button type="button" data-d="${d}" aria-pressed="${!d}">${w}</button>`).join("")}</div><span class="ctl-label">Speed</span><div class="seg" role="group" aria-label="Speed"><button type="button" data-v="1" aria-pressed="true">Normal</button><button type="button" data-v="4" aria-pressed="false">Fast</button></div><button class="btn ghost sm" type="button" data-r="rs">Start over</button></div>
     <div class="t7-read" data-r="read"></div>
     <div class="t7-row"><div class="t7-cv-wrap" data-r="l" style="max-width:520px"></div><div class="t7-meter three" data-r="m"></div><div class="t7-card" data-r="info" style="flex:1 1 220px;max-width:320px"></div></div>
-    <div class="t7-cv-wrap" data-r="g" style="margin-top:10px;max-width:none"></div></div>`;
+    <div data-r="g" style="margin-top:10px"></div></div>`;
   const $=s=>host.querySelector(s);
   const cv=T.canvas(LW,LH,"Water on a hot plate, with a magnifying glass on the particles"), c=cv.getContext("2d"); $('[data-r="l"]').appendChild(cv);
-  const gv=T.canvas(GW,GH,(cool?"Cooling":"Heating")+" curve: temperature versus heat"), gc=gv.getContext("2d"); $('[data-r="g"]').appendChild(gv);
   const E=T.Engine({W:180,H:170,n:N,cols:6,r:11});
-  let Q=cool?M.tot:0, dir=0, speed=1, lo=Q, hi=Q, lastI=-1;
+  let Q=cool?M.tot:0, dir=0, speed=1, lastI=-1;
   host.querySelectorAll("[data-d]").forEach(b=>b.addEventListener("click",()=>{ dir=+b.dataset.d; }));
   /* the hot plate in the picture turns on and off, and the point on the curve can be dragged */
   const L=$('[data-r="l"]'), hot=document.createElement("button"); L.style.position="relative";
   hot.type="button"; hot.className="hc-hit"; hot.style.cssText="left:18px;top:304px;width:166px;height:38px"; L.append(hot); hot.addEventListener("click",()=>{ const d=cool?-1:1; dir=dir||(d>0?Q>=M.tot:Q<=0)?0:d; });
-  const turn=q=>cool?M.tot-q:q, pt=A.BTN.point(gv,{label:cool?"Heat removed":"Heat added",w:GW,max:()=>M.tot,get:()=>turn(Q),set:v=>{ dir=0; Q=turn(v); },value:x=>(x-gx0)/gw*M.tot,xy:v=>[gx0+v/M.tot*gw,gy0-(M.at(turn(v)).T-M.S.T0)/(M.S.T1-M.S.T0)*gh],text:v=>`${Math.round(v).toLocaleString()} J, ${neg(M.at(turn(v)).T.toFixed(0))} °C`});
+  const turn=q=>cool?M.tot-q:q, G=A.CURVE.mount($('[data-r="g"]'),{real:M.S,cool,at:0,drag:v=>{ dir=0; Q=turn(v); }}); let shown=0;
+  const graph=()=>{ const v=turn(Q); if(Math.abs(v-shown)>.5||(v!==shown&&!dir)){ shown=v; G.set({at:v}); } };
   /* the hot plate sits on a canvas that changes size with the page */
-  const place=()=>{ const k=cv.offsetWidth/LW; hot.style.cssText=`left:${cv.offsetLeft+18*k}px;top:${cv.offsetTop+304*k}px;width:${166*k}px;height:${38*k}px`; pt.place();
+  const place=()=>{ const k=cv.offsetWidth/LW; hot.style.cssText=`left:${cv.offsetLeft+18*k}px;top:${cv.offsetTop+304*k}px;width:${166*k}px;height:${38*k}px`;
     hot.setAttribute("aria-label",dir?"Turn the hot plate off":"Turn the hot plate on"); host.querySelectorAll("[data-d]").forEach(b=>{ const w=String(+b.dataset.d===dir); if(b.getAttribute("aria-pressed")!==w) b.setAttribute("aria-pressed",w); }); };
   host.querySelectorAll("[data-v]").forEach(b=>b.addEventListener("click",()=>{ speed=+b.dataset.v; host.querySelectorAll("[data-v]").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); }));
-  $('[data-r="rs"]').addEventListener("click",()=>{ dir=0; Q=cool?M.tot:0; lo=hi=Q; lastI=-1; E.reset(); if(cool){ E.set(0,N,KEFF(140)); for(let i=0;i<120;i++) E.step(1/60); } });
+  $('[data-r="rs"]').addEventListener("click",()=>{ dir=0; Q=cool?M.tot:0; lastI=-1; E.reset(); if(cool){ E.set(0,N,KEFF(140)); for(let i=0;i<120;i++) E.step(1/60); } });
   if(cool){ E.set(0,N,KEFF(140)); for(let i=0;i<120;i++) E.step(1/60); }
   const NAMES=["Solid (ice) warms","Melting","Liquid (water) warms","Vaporization (boiling)","Gas (water vapor) warms"], CNAMES=["Solid (ice) cools","Freezing","Liquid (water) cools","Condensation","Gas (water vapor) cools"];
   const ENERGY=(i,d)=>i%2===0? `<span><b style="color:#c40000">Kinetic energy ${d<0?"decreases":"increases"}</b>: the particles ${i===0?"vibrate":"move"} ${d<0?"slower":"faster"} and the temperature ${d<0?"falls":"rises"}.</span><span>Potential energy stays the same.</span>` : `<span><b style="color:#005ea3">Potential energy ${d<0?"decreases":"increases"}</b>: the particles move ${d<0?"closer together":"farther apart"}.</span><span>Kinetic energy stays the same, so the temperature stays at ${i===1?"0":"100"} °C.</span>`;
-  const segPts=(i,X,Y)=>{ let a=0; for(let k=0;k<i;k++) a+=M.seg[k]; const pts=[]; for(let j=0;j<=24;j++){ const q=a+M.seg[i]*j/24; pts.push([X(q),Y(M.at(q).T)]); } return pts; };
-  const SHORT=["Solid","Melting","Liquid","Vaporization","Gas"], CSHORT=["Solid","Freezing","Liquid","Condensation","Gas"];
-  function graph(st){ const x0=gx0,y0=gy0,w=gw,h=gh, big=slim?1.25:1, X=q=>x0+(cool?(M.tot-q):q)/M.tot*w, Y=t=>y0-(t-M.S.T0)/(M.S.T1-M.S.T0)*h;
-    gc.fillStyle="#fff"; gc.fillRect(0,0,GW,GH);
-    gc.strokeStyle="#e3eaee"; gc.lineWidth=1; for(let t=-40;t<=140;t+=20){ gc.beginPath(); gc.moveTo(x0,Y(t)); gc.lineTo(x0+w,Y(t)); gc.stroke(); }
-    gc.strokeStyle="#9aa7ad"; gc.setLineDash([5,5]); [0,100].forEach(t=>{ gc.beginPath(); gc.moveTo(x0,Y(t)); gc.lineTo(x0+w,Y(t)); gc.stroke(); }); gc.setLineDash([]);
-    gc.strokeStyle=INK; gc.lineWidth=2.5; gc.beginPath(); gc.moveTo(x0,y0-h); gc.lineTo(x0,y0); gc.lineTo(x0+w,y0); gc.stroke();
-    for(let t=-40;t<=140;t+=20) T.label(gc,x0-13,Y(t)+5,neg(t),{fs:13*big,a:"end",w:600});
-    T.label(gc,x0+w/2,y0+44,(cool?"Heat removed":"Heat added")+(slim?" (J) →":" (J), at a constant rate →"),{fs:15*big}); gc.save(); gc.translate(slim?18:26,y0-h/2); gc.rotate(-Math.PI/2); T.label(gc,0,0,"Temperature (°C)",{fs:15*big}); gc.restore();
-    /* the axis counts up from 0 on the left, for heat removed too */ for(let q=0;q<=30000;q+=slim?10000:5000){ const xx=x0+q/M.tot*w; if(xx>x0+w+1||xx<x0-1) continue; gc.beginPath(); gc.moveTo(xx,y0); gc.lineTo(xx,y0+6); gc.stroke(); T.label(gc,xx,y0+21,q.toLocaleString(),{fs:12*big,w:600}); }
-    /* whole curve faint, the traced part bold and colored */
-    for(let i=0;i<5;i++){ const pts=segPts(i,X,Y); gc.globalAlpha=.18; T.segStroke(gc,pts,i,4); gc.globalAlpha=1; }
-    let a=0; for(let i=0;i<5;i++){ const qa=a, qb=a+M.seg[i]; a=qb; const s0=Math.max(qa,lo), s1=Math.min(qb,hi); if(s1>s0){ const pts=[]; for(let j=0;j<=24;j++){ const q=s0+(s1-s0)*j/24; pts.push([X(q),Y(M.at(q).T)]); } T.segStroke(gc,pts,i,6); }
-      if(hi>=qa+M.seg[i]*.15&&lo<=qb-M.seg[i]*.15||(i===0||i===4)&&hi>qa&&lo<qb){ const qm=(qa+qb)/2, sm=M.at(qm), nm=(slim?cool?CSHORT:SHORT:cool?CNAMES:NAMES)[i], end=(i===4)!==cool;
-        if(i%2) T.label(gc,X(qm)+(slim&&i===1?(cool?-14:14):0),Y(sm.T)-14,nm,{fs:14*big,c:i===1?"#00843c":"#005ea3",halo:1}); else T.label(gc,X(qm)+(end?-12:12),Y(sm.T)+22,nm,{fs:13.5*big,a:end?"end":"start",halo:1,c:i===0?"#00843c":i===2?"#005ea3":"#c40000"}); } }
-    gc.beginPath(); gc.arc(X(Q),Y(st.T),8,0,7); gc.fillStyle="#F2B705"; gc.fill(); gc.strokeStyle=INK; gc.lineWidth=2; gc.stroke(); }
   function scene(st){ c.fillStyle="#fff"; c.fillRect(0,0,LW,LH);
     const bx=36,by=150,bw=130,bh=150, lvl=st.vap>=1?0:bh*.55*(1-st.vap*.9)*st.melt; /* no liquid until some ice has melted */
     if(lvl>1){ c.fillStyle="#cfe9f7"; c.fillRect(bx+2,by+bh-lvl,bw-4,lvl); }
@@ -10259,8 +10235,8 @@ T.HeatCurve=function(host,o={}){ const M=T.curveModel(), N=30, LW=470,LH=360, co
     const mx=330,my=170,mr=118; c.save(); c.beginPath(); c.arc(mx,my,mr,0,7); c.clip(); c.fillStyle="#f4f9fc"; c.fillRect(mx-mr,my-mr,2*mr,2*mr); E.draw(c,mx-90,my-100,1,null); c.restore();
     c.lineWidth=8; c.strokeStyle=INK; c.beginPath(); c.arc(mx,my,mr,0,7); c.stroke(); c.lineWidth=14; c.beginPath(); c.moveTo(mx-mr*.72,my+mr*.72); c.lineTo(mx-mr*1.02,my+mr*1.02); c.stroke();
     c.lineWidth=1.5; c.setLineDash([4,4]); c.strokeStyle="#5f6b72"; c.beginPath(); c.moveTo(bx+bw/2-20,by+bh-40); c.lineTo(mx-mr*.95,my+mr*.3); c.stroke(); c.setLineDash([]); }
-  /* runs while any part of the lab is on the screen, so it keeps going when a phone shows only the graph */ T.loop(host,dt=>{ Q=Math.max(0,Math.min(M.tot,Q+dir*900*speed*dt)); if((Q<=0&&dir<0)||(Q>=M.tot&&dir>0)) dir=0; lo=Math.min(lo,Q); hi=Math.max(hi,Q);
-    const st=M.at(Q); E.set(N*(1-st.melt),N*st.vap,KEFF(st.T)); E.step(dt*.4); scene(st); graph(st); place();
+  /* runs while any part of the lab is on the screen, so it keeps going when a phone shows only the graph */ T.loop(host,dt=>{ Q=Math.max(0,Math.min(M.tot,Q+dir*900*speed*dt)); if((Q<=0&&dir<0)||(Q>=M.tot&&dir>0)) dir=0;
+    const st=M.at(Q); E.set(N*(1-st.melt),N*st.vap,KEFF(st.T)); E.step(dt*.4); scene(st); graph(); place();
     const d=dir||(cool?-1:1), nm=(d<0?CNAMES:NAMES)[st.i], ke=(st.T+273.15)/(140+273.15), pe=st.i<1?.12:st.i===1?.12+.22*st.melt:st.i===2?.34:st.i===3?.34+.6*st.vap:.94;
     $('[data-r="m"]').innerHTML=[["Kinetic energy",ke,"#E00000"],["Potential energy",pe,"#2E75D6"]].map(([n,v,col])=>`<div><div class="t7-bar"><i style="height:${(v*100).toFixed(1)}%;background:${col}"></i></div><b>${n}</b></div>`).join("");
     $('[data-r="read"]').innerHTML=`<span>Temperature <b>${neg(st.T.toFixed(1))} °C</b></span><span>Heat ${cool?"removed":"added"} <b>${Math.round(cool?M.tot-Q:Q).toLocaleString()} J</b></span>`;
@@ -10477,16 +10453,8 @@ T.figBomb=()=>{ let s=`<defs><linearGradient id="bm-st" x1="0" x2="1"><stop offs
   return T.svg(700,412,s,"A bomb calorimeter: a sealed steel bomb filled with oxygen holds the food sample, which an electric spark ignites. The bomb sits in a bucket of water inside an insulated jacket, with a stirrer and a digital thermometer. Heat from the burning sample flows into the water."); };
 
 /* the heating curve with color-coded segments (for the notes) */
-T.figCurve=(cool)=>{ /* a cooling curve is the mirror image, so condensation is longer than freezing */ const xs=cool?[60,140,320,410,520,600]:[60,140,250,340,520,600], ys=cool?[40,110,110,200,200,260]:[260,200,200,110,110,40]; const P=xs.map((x,i)=>[x,ys[i]]);
-  const segL=cool? ["Gas cools","Condensation","Liquid cools","Freezing","Solid cools"] : ["Solid warms","Melting","Liquid warms","Vaporization","Gas warms"];
-  let s=`<line x1="50" y1="200" x2="630" y2="200" stroke="#9aa7ad" stroke-dasharray="4 4"/><line x1="50" y1="110" x2="630" y2="110" stroke="#9aa7ad" stroke-dasharray="4 4"/>`;
-  for(let i=0;i<5;i++) s+=T.segSVG([P[i],P[i+1]],cool?4-i:i,7);
-  s+=`<line x1="50" y1="280" x2="630" y2="280" stroke="${INK}" stroke-width="2.5"/><line x1="50" y1="280" x2="50" y2="20" stroke="${INK}" stroke-width="2.5"/>`;
-  P.slice(0,5).forEach((p,i)=>{ const q=P[i+1], mx=(p[0]+q[0])/2, my=(p[1]+q[1])/2, flat=p[1]===q[1]; const last=!cool&&i===4; s+=TT(flat?mx:last?mx-14:mx+12,flat?my-14:last?my-8:my+(cool?-11:16),segL[i],{fs:16,c:flat?INK:COL[["s","s","l","g","g"][cool?4-i:i]],a:flat?"middle":last?"end":"start",st:1}); });
-  s+=TT(626,194,cool?"Freezing point":"Melting point",{fs:14.5,a:"end",c:"#5f6b72"})+TT(626,126,cool?"Condensation point":"Boiling point",{fs:14.5,a:"end",c:"#5f6b72"});
-  s+=TT(340,306,cool?"Heat removed / time →":"Heat added / time →",{fs:16})+`<text transform="translate(18 150) rotate(-90)" text-anchor="middle" font-family="Inter,Arial" font-size="16" font-weight="700">Temperature</text>`;
-  s+=`<g transform="translate(70 318)">${[["s","Solid"],["sl","Two phases (phase change)"],["l","Liquid"],["g","Gas"]].map(([k,n],i)=>{ const x=[0,90,330,420][i]; return k==="sl"? `<path d="M${x} 6h14" stroke="${COL.s}" stroke-width="6"/><path d="M${x+14} 6h14" stroke="${COL.l}" stroke-width="6"/>${TT(x+34,11,n,{fs:14.5,a:"start",fw:600})}` : `<path d="M${x} 6h28" stroke="${COL[k]}" stroke-width="6"/>${TT(x+34,11,n,{fs:14.5,a:"start",fw:600})}`; }).join("")}</g>`;
-  return T.svg(660,340,s,cool?"A cooling curve: sloped parts where the temperature drops and flat parts during condensation and freezing":"A heating curve: sloped parts where the temperature rises and flat parts during melting and vaporization"); };
+/* the sketch of a heating or cooling curve (curve.js) */
+T.figCurve=cool=>A.CURVE.html({cool:!!cool});
 
 /* where added heat goes: kinetic energy (temperature rises) or potential energy (phase change) */
 T.figKEPE=(cool)=>{ const U=A.U1, L1=cool?15:5, L2=cool?5:15, BW=104, BH=96;
@@ -10613,27 +10581,14 @@ T.CurveExplorer=function(host,o={}){ let cool=!!o.cool, water=false, sel=-1, f=0
     <div class="controls"><div class="seg" data-r="mode"><button type="button" data-v="heat" aria-pressed="${!cool}">Heating curve</button><button type="button" data-v="cool" aria-pressed="${cool}">Cooling curve</button></div><label class="t7-chk"><input type="checkbox" data-r="water"> Show the values for water</label></div>
     <div class="t7-cx"><div class="t7-cx-g" data-r="g"></div><div class="t7-cx-card" data-r="card"></div></div></div>`;
   const $=s=>host.querySelector(`[data-r="${s}"]`);
-  const W=900,H=470, x0=110, y0=390, xsH=[x0,230,400,520,760,870], ysH=[370,272,272,130,130,36];
-  function graph(){ const L=cool?SEGS.cool:SEGS.heat, ys=cool?ysH.slice().reverse():ysH, xs=cool?xsH.map(x=>x0+870-x).reverse():xsH; let s=""; /* a cooling curve is the mirror image, so condensation is longer than freezing */
-    s+=`<line x1="${x0}" y1="${y0}" x2="${W-14}" y2="${y0}" stroke="${INK}" stroke-width="2.5"/><line x1="${x0}" y1="${y0}" x2="${x0}" y2="22" stroke="${INK}" stroke-width="2.5"/>`;
-    s+=`<path d="M${W-24} ${y0-6}L${W-14} ${y0}L${W-24} ${y0+6}" fill="none" stroke="${INK}" stroke-width="2.5"/><path d="M${x0-6} 32L${x0} 22L${x0+6} 32" fill="none" stroke="${INK}" stroke-width="2.5"/>`;
-    [272,130].forEach((y,i)=>{ s+=`<line x1="${x0}" y1="${y}" x2="${W-20}" y2="${y}" stroke="#9aa7ad" stroke-dasharray="5 5"/>`+TT(x0-10,y+(water?6:-4),water?(i?"100 °C":"0 °C"):(i?"Boiling":"Melting"),{fs:17,a:"end"})+TT(x0-10,y+15,water?"":"Point",{fs:17,a:"end"}); });
-    for(let i=1;i<5;i++) s+=`<line x1="${xs[i]}" y1="${Math.min(ys[i],ys[i])}" x2="${xs[i]}" y2="${y0}" stroke="${INK}" stroke-width="1.5" stroke-dasharray="6 5"/>`;
-    L.forEach((g,i)=>{ const on=sel===i, dim=sel>=0&&!on, X1=xs[i],X2=xs[i+1],Y1=ys[i],Y2=ys[i+1];
-      s+=`<g class="t7-cx-s" data-i="${i}" role="button" tabindex="0" aria-label="${g.name}" style="cursor:pointer"><rect x="${X1}" y="20" width="${X2-X1}" height="${y0-20}" fill="${on?"#fff7d6":"transparent"}"/>`;
-      s+=`<line x1="${X1}" y1="${Y1}" x2="${X2}" y2="${Y2}" stroke="#E00000" stroke-width="${on?9:6}" stroke-linecap="round" opacity="${dim?.35:1}"/>`;
-      const mx=(X1+X2)/2, my=(Y1+Y2)/2, ang=Math.atan2(Y2-Y1,X2-X1)*180/Math.PI;
-      s+= Y1===Y2? TT(mx,my-16,g.lab,{fs:24,c:g.col,st:1}) : `<g transform="translate(${mx} ${my}) rotate(${ang.toFixed(1)})">${TT(0,-24,g.lab,{fs:24,c:g.col,st:1})}</g>`;
-      s+=TT(mx,y0+26,`${i+1}`,{fs:16,c:on?INK:"#5f6b72"})+`</g>`; });
-    s+=TT((x0+W)/2,y0+60,cool?"Heat removed / Time →":"Heat added / Time →",{fs:19})+`<text transform="translate(26 ${(y0+22)/2}) rotate(-90)" text-anchor="middle" font-family="Inter,Arial" font-size="19" font-weight="700">Temperature (°C)</text>`;
-    $("g").innerHTML=T.svg(W,H,s,cool?"Cooling curve with five segments":"Heating curve with five segments");
-    A.$$(".t7-cx-s",$("g")).forEach(el=>{ const go=()=>{ sel=+el.dataset.i; f=0; graph(); card(); }; el.addEventListener("click",go); el.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } }); }); }
+  const curve=()=>({cool,on:sel<0?null:sel,temps:water?"values":"names",mp:"0 °C",bp:"100 °C"});
+  let G=null; const graph=()=>{ if(G) G.set(curve()); else G=A.CURVE.mount($("g"),{...curve(),pick:k=>{ sel=k; f=0; card(); }}); };
   let cv=null, ctx=null;
   const arrow=d=>d==="up"?`<b style="color:${R}">↑ increases</b>`:d==="down"?`<b style="color:${B}">↓ decreases</b>`:`<b style="color:#5f6b72">— stays the same</b>`;
   function card(){ const L=cool?SEGS.cool:SEGS.heat;
     if(sel<0){ $("card").innerHTML=`<div class="t7-cx-empty">Tap a segment of the curve.<br><span class="muted">Each segment shows one thing happening to the particles.</span></div>`; cv=null; return; }
-    const g=L[sel], phase={s:"Solid",l:"Liquid",g:"Gas",sl:"Solid and liquid",lg:"Liquid and gas"}[g.ph];
-    $("card").innerHTML=`<div class="t7-cx-h" style="border-color:${g.col}"><small>Segment ${sel+1}</small><b style="color:${g.col}">${g.kind==="p"?g.name:(cool?g.name+" cools":g.name+" warms")}</b><span>${phase}</span></div>
+    const g=L[sel], col=g.kind==="p"?INK:g.col, phase={s:"Solid",l:"Liquid",g:"Gas",sl:"Solid and liquid",lg:"Liquid and gas"}[g.ph];
+    $("card").innerHTML=`<div class="t7-cx-h" style="border-color:${col}"><small>Segment ${sel+1}</small><b style="color:${col}">${g.kind==="p"?g.name:(cool?g.name+" cools":g.name+" warms")}</b><span>${phase}</span></div>
       <div class="t7-cx-cv"></div><div><p class="t7-cx-say">${g.say}</p>
       <table class="t7-cx-t"><tr><td>Kinetic energy</td><td>${arrow(g.ke)}</td></tr><tr><td>Potential energy</td><td>${arrow(g.pe)}</td></tr><tr><td>Temperature</td><td>${arrow(g.ke)}</td></tr>${water?`<tr><td>Heat equation</td><td><b>${g.eq}</b></td></tr>`:""}</table></div>`;
     cv=T.canvas(300,200,"Particles during "+g.name); ctx=cv.getContext("2d"); host.querySelector(".t7-cx-cv").appendChild(cv); }
@@ -14561,19 +14516,8 @@ const sub=t=>`<tspan dy="5" font-size="13">${t}</tspan><tspan dy="-5">​</tspan
 
 /* the heating curve with the equation for each segment, labels placed off the line with a white halo so nothing overlaps.
    hi: "c" highlights the temperature changes, "ph" the phase changes */
-T.figHeatMap=(hi)=>{ const W=680,H=330, xs=[70,150,260,350,530,620], ys=[280,210,210,110,110,40]; let s="";
-  s+=`<line x1="58" y1="292" x2="${W-20}" y2="292" stroke="${INK}" stroke-width="2.5"/><line x1="58" y1="292" x2="58" y2="20" stroke="${INK}" stroke-width="2.5"/>`;
-  const col=i=>i%2? (i===1?BLUE:GREEN) : RED, dim=i=>hi&&((hi==="c")===(i%2===1));
-  for(let i=0;i<5;i++) s+=`<line x1="${xs[i]}" y1="${ys[i]}" x2="${xs[i+1]}" y2="${ys[i+1]}" stroke="${col(i)}" stroke-width="${dim(i)?3:5}" stroke-linecap="round" opacity="${dim(i)?.3:1}"/>`;
-  [1,2,3,4].forEach(i=>{ s+=`<line x1="${xs[i]}" y1="${ys[i]}" x2="${xs[i]}" y2="292" stroke="#9aa7ad" stroke-dasharray="4 4"/>`; });
-  const lab=[["q = mcΔT",0],["q = mH"+sub("f"),1],["q = mcΔT",2],["q = mH"+sub("v"),3],["q = mcΔT",4]];
-  /* each label sits on the upper-left side of its segment, its baseline 10 px from the line, so it never touches the line or another label */
-  lab.forEach(([t,i])=>{ const x1=xs[i],y1=ys[i],x2=xs[i+1],y2=ys[i+1], dx=x2-x1, dy=y2-y1, L=Math.hypot(dx,dy), nx=dy/L, ny=-dx/L, mx=(x1+x2)/2+nx*10, my=(y1+y2)/2+ny*10, ang=Math.atan2(dy,dx)*180/Math.PI;
-    s+= i%2? MT(mx,my,t,{c:col(i),fs:19}) : MT(mx,my,t,{c:col(i),fs:17,rot:ang.toFixed(1)}); });
-  /* phase names on the lower-right side of each sloped segment */
-  [["Solid",0],["Liquid",2],["Gas",4]].forEach(([t,i])=>{ const x1=xs[i],y1=ys[i],x2=xs[i+1],y2=ys[i+1], dx=x2-x1, dy=y2-y1, L=Math.hypot(dx,dy), nx=-dy/L, ny=dx/L; s+=T.t((x1+x2)/2+(i===2?17:nx*32),(y1+y2)/2+(i===2?44:ny*32+5),t,{fs:16.5,c:GRAY,math:false}); });
-  s+=T.t(W/2,320,"Heat added / time",{fs:16.5,math:false})+`<text transform="translate(26 156) rotate(-90)" text-anchor="middle" font-family="Inter,Arial" font-size="16.5" font-weight="700">Temperature (°C)</text>`;
-  return T.svg(W,H,s,"A heating curve. The sloped segments, where the temperature changes, use q = mcΔT. The flat segment at the melting point uses q = mHf and the flat segment at the boiling point uses q = mHv."); };
+/* the curve with the equation for each part (curve.js). hi: "c" shows only q = mcΔT, and "ph" only the two phase changes */
+T.figHeatMap=hi=>{ const f=["<i>q = mcΔT</i>","<i>q = mH<sub>f</sub></i>","<i>q = mcΔT</i>","<i>q = mH<sub>v</sub></i>","<i>q = mcΔT</i>"]; return A.CURVE.html({notes:hi?f.map((t,i)=>(hi==="c")===(i%2===0)?t:""):"formula"}); };
 
 /* heating a sample: the particles speed up and the thermometer rises as heat is added (an animation, not a still picture) */
 T.HeatAnim=function(host){ const W=640,H=300; let q=0, on=false, Tc=20;
@@ -14655,11 +14599,11 @@ T.KCDemo=function(host){ const W=760,H=360; let t=0, run=false;
 };
 
 /* heating curve calculator: choose a starting and ending temperature for 100.0 g of water; every segment between them is drawn and calculated */
-T.CurveCalc=function(host){ const m=100.0, ci=2.09, cw=4.18, cs=2.01, Hf=334, Hv=2260; let t1=-20, t2=40, G0=null; const ng=v=>String(v).replace(/^-/,"−");
-  host.innerHTML=`<div class="lab-b"><p class="how">Drag the <b>S</b> (start) and <b>E</b> (end) dots along the heating curve of 100.0 g of water, or pick a trip below. The table shows the heat for each segment the sample passes through.</p>
+T.CurveCalc=function(host){ const m=100.0, ci=2.09, cw=4.18, cs=2.01, Hf=334, Hv=2260; let t1=-20, t2=40, G=null; const ng=v=>String(v).replace(/^-/,"−");
+  host.innerHTML=`<div class="lab-b"><p class="how">Drag the two <b>teal handles</b> to choose the start and the end on the heating curve of 100.0 g of water, or pick a trip below. The table shows the heat for each segment the sample passes through.</p>
     <div class="controls cc-ctl"><span class="ctl-label">Trips</span><div class="seg" role="group" aria-label="Trips"><button type="button" class="btn ghost" data-p="-20,40">Ice → liquid water</button><button type="button" class="btn ghost" data-p="20,120">Liquid water → steam</button><button type="button" class="btn ghost" data-p="-20,120">Ice → steam</button><button type="button" class="btn ghost" data-p="120,-20">Steam → ice</button></div></div>
     <div class="controls cc-ctl"><span class="cc-step"><span class="ctl-label">Start</span><button type="button" class="btn ghost" data-d="a,-5" aria-label="Lower the starting temperature">−</button><b data-v="a"></b><button type="button" class="btn ghost" data-d="a,5" aria-label="Raise the starting temperature">+</button></span><span class="cc-step"><span class="ctl-label">End</span><button type="button" class="btn ghost" data-d="b,-5" aria-label="Lower the ending temperature">−</button><b data-v="b"></b><button type="button" class="btn ghost" data-d="b,5" aria-label="Raise the ending temperature">+</button></span></div>
-    <div class="t7-row t7-wr"><div class="t7-svg" data-r="gr" style="flex:1 1 380px"></div><div style="flex:1 1 340px" data-r="tb"></div></div><div class="status" aria-live="polite" data-r="msg"></div></div>`;
+    <div data-r="gr"></div><div data-r="tb" style="max-width:640px;margin:10px auto 0"></div><div class="status" aria-live="polite" data-r="msg"></div></div>`;
   const $=k=>host.querySelector(`[data-r="${k}"]`);
   function segs(a,b){ const up=b>=a, lo=Math.min(a,b), hi=Math.max(a,b), out=[]; let t=lo;
     if(t<0){ const e=Math.min(hi,0); out.push({k:"ice",x:t,y:e}); t=e; }
@@ -14668,32 +14612,16 @@ T.CurveCalc=function(host){ const m=100.0, ci=2.09, cw=4.18, cs=2.01, Hf=334, Hv
     if(t===100&&hi>100) out.push({k:"boil",x:100,y:100});
     if(hi>100){ out.push({k:"steam",x:Math.max(t,100),y:hi}); }
     return up? out : out.reverse(); }
-  function q(s,up){ const sg=up?1:-1; if(s.k==="melt") return {eq:`q = (${m.toFixed(1)} g)(334 J/g)`,v:sg*m*Hf,name:up?"melting":"freezing",c:"#2E75D6"}; if(s.k==="boil") return {eq:`q = (${m.toFixed(1)} g)(2260 J/g)`,v:sg*m*Hv,name:up?"vaporizing":"condensing",c:"#00A04A"};
-    const c=s.k==="ice"?ci:s.k==="water"?cw:cs, a=up?s.x:s.y, b=up?s.y:s.x; return {eq:`q = (${m.toFixed(1)} g)(${c} J/g·K)(${ng(b)} °C − ${a<0?"("+ng(a)+" °C)":a+" °C"})`,v:m*c*(b-a),name:(up?"warming ":"cooling ")+(s.k==="ice"?"ice":s.k==="water"?"liquid water":"steam"),c:"#E00000"}; }
+  function q(s,up){ const sg=up?1:-1; if(s.k==="melt") return {eq:`q = (${m.toFixed(1)} g)(334 J/g)`,v:sg*m*Hf,name:up?"melting":"freezing",c:"#1b2328"}; if(s.k==="boil") return {eq:`q = (${m.toFixed(1)} g)(2260 J/g)`,v:sg*m*Hv,name:up?"vaporizing":"condensing",c:"#1b2328"};
+    const c=s.k==="ice"?ci:s.k==="water"?cw:cs, a=up?s.x:s.y, b=up?s.y:s.x; return {eq:`q = (${m.toFixed(1)} g)(${c} J/g·K)(${ng(b)} °C − ${a<0?"("+ng(a)+" °C)":a+" °C"})`,v:m*c*(b-a),name:(up?"warming ":"cooling ")+(s.k==="ice"?"ice":s.k==="water"?"liquid water":"steam"),c:A.CURVE.COL[s.k==="ice"?"s":s.k==="water"?"l":"g"]}; }
   function draw(){ host.querySelector('[data-v="a"]').textContent=ng(t1)+" °C"; host.querySelector('[data-v="b"]').textContent=ng(t2)+" °C";
-    const up=t2>=t1, S=segs(t1,t2), Q=S.map(s=>q(s,up));
-    /* graph of the full heating curve (heat on x), with the chosen path highlighted */
-    const full=[["ice",-40,0],["melt",0,0],["water",0,100],["boil",100,100],["steam",100,140]], qOf=k=>k==="ice"?m*ci*40:k==="melt"?m*Hf:k==="water"?m*cw*100:k==="boil"?m*Hv:m*cs*40, QT=full.reduce((a,f)=>a+qOf(f[0]),0);
-    const W=420,H=300,x0=54,y0=260,w=W-x0-14,h=230, X=v=>x0+v/QT*w, Y=t=>y0-(t+40)/180*h; let s=`<line x1="${x0}" y1="${y0}" x2="${x0+w}" y2="${y0}" stroke="#1b2328" stroke-width="2"/><line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y0-h}" stroke="#1b2328" stroke-width="2"/>`;
-    [-40,0,50,100,140].forEach(t=>{ s+=`<line x1="${x0-5}" y1="${Y(t)}" x2="${x0}" y2="${Y(t)}" stroke="#1b2328"/>`+T.t(x0-8,Y(t)+4,ng(t),{fs:11,a:"end",math:false}); });
-    let acc=0; const pos={}; full.forEach(([k,a,b])=>{ const d=qOf(k); pos[k]=[acc,acc+d,a,b]; acc+=d; });
-    const sel=new Set(S.map(x=>x.k)), segXY=(k,a,b)=>{ const [q0,q1,ta,tb]=pos[k]; if(k==="melt"||k==="boil") return [X(q0),Y(ta),X(q1),Y(tb)]; const f=t=>q0+(t-ta)/(tb-ta)*(q1-q0); return [X(f(a)),Y(a),X(f(b)),Y(b)]; };
-    full.forEach(([k,a,b])=>{ const [xa,ya,xb,yb]=segXY(k,a,b); s+=`<line x1="${xa}" y1="${ya}" x2="${xb}" y2="${yb}" stroke="#c9d3d8" stroke-width="4"/>`; });
-    S.forEach((sg,i)=>{ const [xa,ya,xb,yb]=segXY(sg.k,sg.x,sg.y); s+=`<line x1="${xa}" y1="${ya}" x2="${xb}" y2="${yb}" stroke="${Q[i].c}" stroke-width="6" stroke-linecap="round"/>`; const mx=(xa+xb)/2, my=(ya+yb)/2; const dx=xb-xa, dy=yb-ya, L=Math.hypot(dx,dy)||1, flat=Math.abs(dy)<1, side=sg.k==="steam"?-1:1, /* the last segment ends at the right edge, so its number goes on the left */ ox=flat?0:-dy/L*20*side, oy=flat?-20:dx/L*20*side-(side<0?3:0); s+=`<circle cx="${mx+ox}" cy="${my+oy}" r="10" fill="#fff" stroke="${Q[i].c}" stroke-width="2"/>`+T.t(mx+ox,my+oy+4,String(i+1),{fs:12.5,c:Q[i].c,math:false}); });
-    const hPos=t=>{ const k=t<0?"ice":t<=100?(t===0?"ice":"water"):"steam"; const [q0,q1,ta,tb]=pos[k]; return [X(q0+(t-ta)/(tb-ta)*(q1-q0)),Y(t)]; };
-    [["a",t1,"S","#1b2328"],["b",t2,"E","#F28C28"]].forEach(([r,t,l,c])=>{ const [hx,hy]=hPos(t); s+=`<g data-h="${r}" style="cursor:grab;touch-action:none"><circle cx="${hx}" cy="${hy}" r="20" fill="transparent"/><circle cx="${hx}" cy="${hy}" r="11" fill="${c}" stroke="#fff" stroke-width="2.5"/>`+T.t(hx,hy+4.5,l,{fs:12,c:"#fff",math:false})+`</g>`; });
-    G0={X,Y,pos,QT,x0,w,W,H};
-    s+=T.t(x0+w/2,y0+30,"Heat added →",{fs:12.5,math:false})+`<text transform="translate(16 ${y0-h/2}) rotate(-90)" text-anchor="middle" font-family="Inter,Arial" font-size="12.5" font-weight="700">Temperature (°C)</text>`;
-    $("gr").innerHTML=T.svg(W,H,s,`Heating curve of water from ${t1} °C to ${t2} °C with ${S.length} segments highlighted`);
+    const up=t2>=t1, S=t1===t2?[]:segs(t1,t2), Q=S.map(s=>q(s,up));
+    /* the whole heating curve, with a number on each part of the trip */
+    const small=host.clientWidth<520, sel=new Set(S.map(x=>x.k)), o={show:[t1,t2],showTo:"start",ends:small?["",""]:["start","end"],max:small&&Math.max(t1,t2)<=100?90000:undefined,tags:["ice","melt","water","boil","steam"].map(k=>{ const n=S.findIndex(x=>x.k===k); return n<0?"":String(n+1); }),aria:`Heating curve of 100.0 g of water. The trip from ${ng(t1)} °C to ${ng(t2)} °C goes through ${S.length} part${S.length===1?"":"s"}.`};
+    if(G) G.set(o); else G=A.CURVE.mount($("gr"),{real:{...T.WATER,m},plain:false,move:(k,t)=>{ if(k?t===t2:t===t1) return; if(k) t2=t; else t1=t; draw(); },...o});
     const tot=Q.reduce((a,x)=>a+x.v,0), f=v=>ng(Math.round(v).toLocaleString("en-US"));
     $("tb").innerHTML=S.length? `<table class="nt t7-cc"><tr><th>#</th><th>Segment</th><th>Heat</th></tr>${Q.map((x,i)=>`<tr><td style="color:${x.c};font-weight:800">${i+1}</td><td>${x.name}<div class="mth" style="font-size:15px">${x.eq}</div></td><td class="mth">${f(x.v)} J</td></tr>`).join("")}<tr><td></td><td><b>Total</b></td><td class="mth"><b>${f(tot)} J</b></td></tr></table>` : `<p class="muted">Choose two different temperatures.</p>`;
-    $("msg").innerHTML= S.length? (up?`Heating 100.0 g of water from ${ng(t1)} °C to ${ng(t2)} °C absorbs ${f(tot)} J.`:`Cooling 100.0 g of water from ${ng(t1)} °C to ${ng(t2)} °C releases ${f(-tot)} J.`)+(sel.has("boil")?" Notice that vaporizing takes far more heat than any other segment.":"") : ""; }
-  /* pointer → temperature along the curve (flat segments snap to 0 °C or 100 °C) */
-  const tAt=sx=>{ const {pos,QT,x0,w}=G0, qv=Math.max(0,Math.min(QT,(sx-x0)/w*QT)); for(const k of ["ice","melt","water","boil","steam"]){ const [q0,q1,ta,tb]=pos[k]; if(qv<=q1){ if(k==="melt") return 0; if(k==="boil") return 100; return Math.round((ta+(qv-q0)/(q1-q0)*(tb-ta))/5)*5; } } return 140; };
-  const svgX=ev=>{ const r=$("gr").querySelector("svg").getBoundingClientRect(); return (ev.clientX-r.left)*G0.W/r.width; };
-  $("gr").addEventListener("pointerdown",e=>{ const h=e.target.closest("[data-h]"); let role=h?h.dataset.h:null; const t=tAt(svgX(e)); if(!role){ role=Math.abs(t-t1)<=Math.abs(t-t2)?"a":"b"; }
-    e.preventDefault(); $("gr").setPointerCapture(e.pointerId); const set=ev=>{ const v=tAt(svgX(ev)); if(role==="a") t1=v; else t2=v; draw(); }; set(e);
-    const up=()=>{ document.removeEventListener("pointermove",set); document.removeEventListener("pointerup",up); document.removeEventListener("pointercancel",up); }; document.addEventListener("pointermove",set); document.addEventListener("pointerup",up); document.addEventListener("pointercancel",up); });
+    $("msg").innerHTML= S.length? (up?`Heating 100.0 g of water from ${ng(t1)} °C to ${ng(t2)} °C absorbs ${f(tot)} J.`:`Cooling 100.0 g of water from ${ng(t1)} °C to ${ng(t2)} °C releases ${f(-tot)} J.`)+(sel.has("boil")?` Notice that ${up?"vaporizing takes":"condensing releases"} far more heat than any other segment.`:"") : ""; }
   host.addEventListener("click",e=>{ const p=e.target.closest("[data-p]"), d=e.target.closest("[data-d]"); if(p){ [t1,t2]=p.dataset.p.split(",").map(Number); draw(); } if(d){ const [r,dv]=d.dataset.d.split(","); if(r==="a") t1=Math.max(-40,Math.min(140,t1+ +dv)); else t2=Math.max(-40,Math.min(140,t2+ +dv)); draw(); } });
   draw(); };
 })();
@@ -50452,9 +50380,9 @@ P.mount=(el,opt)=>{ const old=seen.get(el); if(old) return old.api.set(opt,true)
   el.addEventListener("pointerdown",e=>{ const t=e.target.closest("[data-drag]"); if(!t) return; held=+t.dataset.drag; e.preventDefault(); const g=o.guides[held], on=ev=>{ const b=el.querySelector("svg").getBoundingClientRect(), r=G.W/b.width; move(held,g.x!=null?G.iX((ev.clientX-b.left)*r):G.iY((ev.clientY-b.top)*r)); }, off=()=>{ held=null; window.removeEventListener("pointermove",on); window.removeEventListener("pointerup",off); window.removeEventListener("pointercancel",off); }; window.addEventListener("pointermove",on); window.addEventListener("pointerup",off); window.addEventListener("pointercancel",off); const h=el.querySelector(`g[data-drag="${held}"]`); if(h) h.focus({preventScroll:true}); });
   el.addEventListener("keydown",e=>{ const t=e.target.closest&&e.target.closest("[data-drag]"); if(t){ const i=+t.dataset.drag, g=o.guides[i], k=g.x!=null?"x":"y", d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1,PageUp:10,PageDown:-10}[e.key]; if(d){ e.preventDefault(); move(i,g[k]+d*(g.step||1)); } } else if((e.key==="Enter"||e.key===" ")&&e.target.dataset&&e.target.dataset.pick){ e.preventDefault(); pick(e.target); } });
   const pick=(t,e)=>{ const [g,i]=e&&P.near(el,e)||t.dataset.pick.split(",").map(Number); o.points[g].on=i; o.points[g].pick(i); api.set({}); };
-  const tap=t=>{ const i=+t.dataset.hit; o.onHit&&o.onHit(i); const n=el.querySelector(`[data-hit="${i}"]`); if(n) n.focus({preventScroll:true}); };
+  const tap=(t,key)=>{ const i=+t.dataset.hit; o.onHit&&o.onHit(i); const n=el.querySelector(`[data-hit="${i}"]`); if(n){ /* the ring is only for the keyboard */ if(!key) n.style.outline="none"; n.focus({preventScroll:true}); } };
   el.addEventListener("click",e=>{ const d=e.target.dataset||{}; if(d.pick) pick(e.target,e); else if(d.hit) tap(e.target); });
-  el.addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ")&&e.target.dataset&&e.target.dataset.hit){ e.preventDefault(); tap(e.target); } });
+  el.addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ")&&e.target.dataset&&e.target.dataset.hit){ e.preventDefault(); tap(e.target,true); } });
   el.style.touchAction=(o.guides||[]).some(g=>g.drag)?"pan-y":""; seen.set(el,m); if(RO) RO.observe(el); paint(); if(document.fonts&&document.fonts.status!=="loaded") document.fonts.ready.then(paint); return api; };
 /* graphs in text: <as-plot data-n="7"> mounts itself when it reaches the page */
 const wait=new Map(); let count=0;
