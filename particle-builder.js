@@ -2,7 +2,7 @@
    Load after site.js and particle-kit.js, which has every drawing of an atom, ion and molecule. This file adds its own styles.
    AS.PBOX.pad(host, {q, state, onChange})    a drawing board
    AS.PBOX.quiz(host, questions, {key, free}) a set of drawing questions plus a free-draw board
-   AS.PBOX.grade(question, state)             returns {ok, wait, msg, look, bad:[ids]}. wait: nothing is wrong yet. look: what to look at, for a second try
+   AS.PBOX.grade(question, state)             returns {ok, wait, msg, look, bad:[ids]}. wait: nothing is wrong yet. look: what to look at, for a second try. arr: the mistake is in the arrangement
    AS.PBOX.build(question)                    one correct drawing for a question
    AS.PBOX.figure(state, question, {w})       a finished picture (SVG)
 
@@ -104,9 +104,9 @@ function snap(S,p,D){ if(!single(p)||p.e&&joins(p.e)) return; const s=D.s, r=sha
   else if(!wet) near.forEach((q,i)=>{ const a=R(q), dy=floor-q.y; if(Math.abs(dy)<a){ const dx=Math.sqrt(a*a-dy*dy); C.push([q.x+dx,floor],[q.x-dx,floor]); }
     near.slice(i+1).forEach(t=>{ const b=R(t), d=Math.hypot(t.x-q.x,t.y-q.y); if(d>=a+b||d<1) return; const u=(a*a-b*b+d*d)/2/d, h=Math.sqrt(Math.max(0,a*a-u*u)), ux=(t.x-q.x)/d, uy=(t.y-q.y)/d; C.push([q.x+ux*u-uy*h,q.y+uy*u+ux*h],[q.x+ux*u+uy*h,q.y+uy*u-ux*h]); }); });
   let best=null; C.forEach(([x,y])=>{ const d=Math.hypot(x-p.x,y-p.y); if(d<(p.q?17:9)*s/1.35&&(!best||d<best.d)&&free(S,{...p,x,y},D)) best={d,x,y}; }); if(best){ p.x=best.x; p.y=best.y; } else if(Math.abs(p.y-floor)<8&&free(S,{...p,y:floor},D)) p.y=floor; }
-/* nonmetal atoms that are dropped next to each other join. Two finished molecules never do */
+/* nonmetal atoms that are dropped next to each other join, within 14 px on a small screen. Two finished molecules never do */
 function join(S,p,D){ if(!p.e||!joins(p.e)) return p; const open=q=>q.e.length===1||!KNOWN[keyOf(q.e)]; let best=null;
-  S.P.forEach(q=>{ if(q.id===p.id||q.b!==p.b||!q.e||!joins(q.e)||!(open(p)||open(q))||p.e.length+q.e.length>14) return; const g=space(p,q,D.s), lim=(open(p)&&open(q)?9:2)*D.s; const v=g+(open(p)&&open(q)?0:99); if(g<lim&&(!best||v<best.v)) best={v,q}; });
+  S.P.forEach(q=>{ if(q.id===p.id||q.b!==p.b||!q.e||!joins(q.e)||!(open(p)||open(q))||p.e.length+q.e.length>14) return; const g=space(p,q,D.s), lim=open(p)&&open(q)?Math.max(9*D.s,14/(D.k||1)):2*D.s; const v=g+(open(p)&&open(q)?0:99); if(g<lim&&(!best||v<best.v)) best={v,q}; });
   if(!best) return p; const q=best.q, big=q.e.length>=p.e.length?q:p, a=big.a||0, x=q.x, y=q.y; S.P=S.P.filter(t=>t!==p&&t!==q); const m={id:p.id,b:p.b,x,y,a,e:p.e.concat(q.e).sort()}; S.P.push(m); return m; }
 /* put one particle at a place in a box. Returns it, or null when there is no room */
 function put(S,p,D){ if(!S.P.includes(p)) S.P.push(p); fence(p,D); const m=join(S,p,D); if(m===p) snap(S,p,D); if(settle(S,m,D)) return m; S.P=S.P.filter(q=>q!==m); return null; }
@@ -196,7 +196,7 @@ function grade(q,S){ const B=boxesOf(q), D=dims(q), many=B.length>1, inBox=i=>S.
   for(const i of open){ const b=B[i], c=tally(inBox(i).map(kind)); for(const [k,n] of Object.entries(b.want||{})) if((c[k]||0)!==n*m) return wrong(i,{ok:false,bad:[],msg:c[k]?`${at(i)}there ${c[k]===1?"is":"are"} ${plural(c[k],k)}. Check that number.`:`${at(i)}something is missing.`,look:q.count||(q.conserve?"The atoms are all there. Check how many molecules reacted.":q.times?"Compare the numbers of particles with the coefficients in the equation.":`Compare the number of ${nameOf(k,2)} with the question.`)});
     for(const [k,n] of Object.entries(b.least||{})) if((c[k]||0)<n) return {ok:false,wait:true,box:i,bad:[],msg:`Add at least ${plural(n,k)}. ${c[k]===1?"There is":"There are"} ${c[k]||0} now.`}; }
   /* 4. how they are arranged */
-  for(const i of open){ const b=B[i], L=inBox(i), r=arranged(b,L,D,at(i)); if(r) return wrong(i,r); const f=facing(L,D,at(i),b); if(f) return f.wait?Object.assign(f,{box:i}):wrong(i,f); }
+  for(const i of open){ const b=B[i], L=inBox(i), r=arranged(b,L,D,at(i)); if(r) return wrong(i,Object.assign(r,{arr:true})); const f=facing(L,D,at(i),b); if(f) return f.wait?Object.assign(f,{box:i}):wrong(i,Object.assign(f,{arr:true})); }
   return {ok:true,bad:[],msg:q.good||"Correct."}; }
 /* a free drawing has no right answer, so this says what it shows */
 function read(q,S){ if(!S.P.length) return {ok:false,wait:true,bad:[],msg:"The box is empty. Add some particles first."}; const B=boxesOf(q), out=[]; for(let i=0;i<B.length;i++){ const L=S.P.filter(p=>p.b===i), at=B.length>1?`in the ${B[i].name} box, `:""; if(!L.length){ return {ok:false,wait:true,bad:[],msg:`The ${B[i].name} box is still empty.`}; }
@@ -213,7 +213,7 @@ const CSS=`
 .pmb *{box-sizing:border-box}.pmb button{font:inherit;color:inherit;cursor:pointer}.pmb :focus-visible{outline:3px solid #e07b00;outline-offset:2px}.pmb [hidden]{display:none!important}.pmb sub,.pmb sup{font-size:.72em;line-height:0}
 .pmb-nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .pmb-nav button,.pmb-seg button{min-width:38px;height:38px;padding:0 10px;border:1.5px solid var(--pmb-line);border-radius:19px;background:#fff;color:var(--pmb-deep);font-weight:600}
-.pmb-nav button:hover{border-color:var(--pmb-teal)}.pmb-nav button.done{background:#e3f6ea;border-color:#00843c;color:#00843c}.pmb-nav button[aria-current=true]{background:var(--pmb-teal);border-color:var(--pmb-teal);color:#fff}.pmb-nav .free{margin-left:auto;padding:0 16px}
+.pmb-nav button:hover{border-color:var(--pmb-teal)}.pmb-nav button.done{background:#e3f6ea;border-color:#00843c;color:#00843c}.pmb-nav button[aria-current=true]{background:var(--pmb-teal);border-color:var(--pmb-teal);color:#fff}.pmb-nav button.done[aria-current=true]{background:#00843c;border-color:#00843c}.pmb-nav .free{margin-left:auto;padding:0 16px}
 .pmb-q{display:flex;gap:16px;align-items:center;justify-content:space-between}.pmb-q>div{min-width:0}.pmb-q p{margin:0;font-size:20px;line-height:1.35;font-weight:600;color:var(--pmb-ink);max-width:44em;text-wrap:pretty}.pmb-q small{display:block;margin-top:6px;font-size:14px;font-weight:400;color:#5f6b72}.pmb-q small a{color:#0e5f72}
 .pmb-seg{display:flex;margin-top:8px}.pmb-seg button{white-space:nowrap;border-radius:0;margin-left:-1.5px;padding:0 14px}.pmb-seg button:first-child{border-radius:8px 0 0 8px;margin:0}.pmb-seg button:last-child{border-radius:0 8px 8px 0}.pmb-seg button[aria-pressed=true]{background:#cdeaf3;color:var(--pmb-ink);border-color:var(--pmb-deep);position:relative}
 .pmb-check{flex:none;height:38px;padding:0 20px;border:0;border-radius:8px;background:var(--pmb-teal);color:#fff!important;font-weight:600!important}.pmb-check:hover{filter:brightness(.95)}
@@ -286,7 +286,7 @@ AS.PBOX.pad=function(host,o={}){ styles(); host.classList.add("pmb");
   const side={}; function handle(){ if(armed||drag&&drag.k!=="turn") return null; const id=drag?drag.a:sel.length===1?sel[0]:sel.length?null:hov, p=id!=null&&byId(S,id); if(!p||!p.e||p.e.length<2||locked(p.b)) return null; const cx=G.L[p.b].x+p.x, cy=G.L[p.b].y+p.y, r=reach(p,G.s)+4+6/G.k, pt=u=>({id,cx,cy,x:cx+r*Math.cos(u*RAD),y:cy+r*Math.sin(u*RAD),on:!!drag}); if(drag) return pt(drag.u);
     let best=null; [-90,0,180,90,-45,-135,45,135].forEach((u,i)=>{ const t=pt(u), m=14/G.k; let n=i+(side[id]===u?-3:0); if(t.y<m||t.y>G.VH-m||t.x-m<-G.ox||t.x+m>G.VW+G.ox) n+=500; const l=G.L[p.b]; if(t.x-m<l.x||t.x+m>l.x+G.w||t.y-m<l.y||t.y+m>l.y+G.h) n+=30; S.P.forEach(q=>{ if(q.id!==id){ const d=Math.min(...shape(q).map(a=>Math.hypot(G.L[q.b].x+q.x+a.x*G.s-t.x,G.L[q.b].y+q.y+a.y*G.s-t.y)-a.r*G.s)); if(d<m) n+=60+(m-d); } }); if(!best||n<best.n) best={n,u,t}; }); side[id]=best.u; best.t.u=best.u; return best.t; }
   const onHandle=p=>{ const t=handle(); return t&&Math.hypot(p.x-t.x,p.y-t.y)<(touch?24:15)/G.k?t:null; };
-  function render(){ if(!drag&&trayKey!==trayState()) trayHTML(); const W=svg.getBoundingClientRect().width; if(W){ G=frame(q,W); svg.style.height=F(G.H)+"px"; svg.setAttribute("viewBox",`${F(-G.ox)} 0 ${F(W/G.k)} ${F(G.VH)}`); }
+  function render(){ if(!drag&&trayKey!==trayState()) trayHTML(); const W=svg.getBoundingClientRect().width; if(W){ G=frame(q,W); D.k=G.k; svg.style.height=F(G.H)+"px"; svg.setAttribute("viewBox",`${F(-G.ox)} 0 ${F(W/G.k)} ${F(G.VH)}`); }
     sel=sel.filter(i=>byId(S,i)); if(hov!=null&&!byId(S,hov)) hov=null; svg.innerHTML=draw(S,G,{sel:sel.length===1||drag&&drag.k==="box"?sel:[],bad,badBox,hov:drag?null:hov,ghost:drag?null:ghost,over,turn:handle(),box:drag&&drag.box||(sel.length>1?bounds(sel):null)}); svg.classList.toggle("armed",!!armed);
     tray.querySelectorAll("[data-p]").forEach(b=>{ const on=armed===b.dataset.p; b.classList.toggle("on",on); b.setAttribute("aria-pressed",on); });
     foot.parentNode.className="pmb-bar"+(note?" "+note.c:""); const t=note?note.t:help(); if(foot.innerHTML!==t) foot.innerHTML=t;
@@ -370,17 +370,24 @@ AS.PBOX.pad=function(host,o={}){ styles(); host.classList.add("pmb");
 
 /* ---------- a set of questions, plus a free board ---------- */
 /* data-tok on the buttons: site.js leaves such buttons alone instead of marking the last one clicked as selected */
-AS.PBOX.quiz=function(host,Qs,o={}){ styles(); const key=o.key||"particle-builder-v1"; let mem={}; try{ mem=JSON.parse(localStorage.getItem(key))||{}; }catch(e){} ["d","ok","t","w"].forEach(k=>mem[k]=mem[k]||{}); const keep=()=>{ try{ localStorage.setItem(key,JSON.stringify(mem)); }catch(e){} };
+AS.PBOX.quiz=function(host,Qs,o={}){ styles(); const key=o.key||"particle-builder-v1"; const PARTS=["d","ok","t","w"], load=()=>{ let m={}; try{ m=JSON.parse(localStorage.getItem(key))||{}; }catch(e){} PARTS.forEach(k=>m[k]=m[k]||{}); return m; }; let mem=load(), full=false;
+  /* another tab may have saved other questions since, so only this question is written over what is stored. When storage is full or turned off, everything stays in this tab */
+  const keep=()=>{ if(!full){ const m=load(); PARTS.forEach(k=>{ if(mem[k][cur]!==undefined) m[k][cur]=mem[k][cur]; }); m.at=cur; m.f=mem.f||m.f; mem=m; } try{ localStorage.setItem(key,JSON.stringify(mem)); full=false; }catch(e){ full=true; } };
+  /* the same mistake again is not a new try, also after a small nudge. For a mistake in how the particles are arranged, a particle has to move or turn clearly */
+  const mistake=(S,r)=>({m:r.msg,k:S.P.map(p=>p.b+kind(p)).sort().join(" "),at:r.arr?S.P.filter(p=>p.b===r.box).map(p=>[p.id,Math.round(p.x),Math.round(p.y),Math.round(p.a||0)]):0});
+  const again=(a,b)=>!!a&&a.m===b.m&&a.k===b.k&&(!b.at||!!a.at&&b.at.every(([id,x,y,t])=>{ const q=a.at.find(q=>q[0]===id); return q&&Math.hypot(q[1]-x,q[2]-y)<20&&Math.abs(((t-q[3]+540)%360+360)%360-180)<25; }));
   host.classList.add("pmb"); host.innerHTML=`<nav class="pmb-nav" aria-label="Questions">${Qs.map((q,i)=>`<button type="button" data-tok data-i="${i}" aria-label="Question ${i+1}">${i+1}</button>`).join("")}${o.free===false?"":`<button type="button" data-tok class="free" data-i="free" aria-label="Free draw">Free draw</button>`}</nav><div class="pmb-q"><div></div><button type="button" data-tok class="pmb-check">Check</button></div><div class="pmb-pad"></div><div class="pmb-model" hidden></div>`;
-  const $=s=>host.querySelector(s), isFree=()=>typeof cur==="string", Q=()=>cur==="free"?FREE:cur==="free2"?FREE2:Qs[cur]; let cur=mem.at??0, P0=""; if(isFree()?o.free===false:!Qs[cur]) cur=0;
-  const pad=AS.PBOX.pad($(".pmb-pad"),{q:Q(),state:mem.d[cur],onChange:s=>{ mem.d[cur]=s; if(mem.ok[cur]&&JSON.stringify(s.P)!==P0){ delete mem.ok[cur]; nav(); } P0=JSON.stringify(s.P); keep(); }}); $(".pmb-pad").classList.remove("pmb");
+  const $=s=>host.querySelector(s), isFree=()=>typeof cur==="string", Q=()=>cur==="free"?FREE:cur==="free2"?FREE2:Qs[cur]; let cur=mem.at??0; if(isFree()?o.free===false:!Qs[cur]) cur=0;
+  const pad=AS.PBOX.pad($(".pmb-pad"),{q:Q(),state:mem.d[cur],onChange:s=>{ mem.d[cur]=s; keep(); }}); $(".pmb-pad").classList.remove("pmb");
   const nav=()=>host.querySelectorAll(".pmb-nav button").forEach(b=>{ const i=b.dataset.i; b.setAttribute("aria-current",i===(isFree()?"free":String(cur))); b.classList.toggle("done",!!mem.ok[i]); });
   function model(){ const m=$(".pmb-model"), q=Q(); if(isFree()||(mem.t[cur]||0)<3){ m.hidden=true; return; } m.hidden=false; m.innerHTML=`<b>One correct drawing</b>${figure(build(q),q,{w:clamp(host.clientWidth-36,280,660),label:"A correct drawing"})}`; }
   function show(){ const q=Q(); $(".pmb-q div").innerHTML=`<p>${rich(q.ask)}${q.src?`<small>${q.src}</small>`:""}</p>${isFree()?`<div class="pmb-seg" role="group" aria-label="Number of boxes">${[["free","One box"],["free2","Before and after"]].map(([k,t])=>`<button type="button" data-tok data-f="${k}" aria-pressed="${cur===k}">${t}</button>`).join("")}</div>`:""}`; nav(); model(); }
-  const go=i=>{ cur=i; mem.at=i; if(typeof i==="string") mem.f=i; keep(); pad.set(mem.d[i],Q()); show(); };
+  const go=i=>{ if(!full) mem=load(); cur=i; mem.at=i; if(typeof i==="string") mem.f=i; keep(); pad.set(mem.d[i],Q()); show(); };
   $(".pmb-nav").addEventListener("click",e=>{ const b=e.target.closest("[data-i]"); if(b) go(b.dataset.i==="free"?mem.f||"free":+b.dataset.i); }); $(".pmb-q").addEventListener("click",e=>{ const b=e.target.closest("[data-f]"); if(b) go(b.dataset.f); });
   $(".pmb-check").addEventListener("click",()=>{ const S=pad.get(), q=Q(), r=isFree()?read(q,S):grade(q,S); let t=r.msg;
-    if(!isFree()){ if(r.ok){ mem.ok[cur]=1; P0=JSON.stringify(S.P); } else { delete mem.ok[cur]; if(!r.wait){ const now=JSON.stringify(S.P); if(mem.w[cur]!==now){ mem.w[cur]=now; mem.t[cur]=(mem.t[cur]||0)+1; } if(mem.t[cur]>1&&r.look) t+=" "+r.look; } } } keep();
+    if(!isFree()){ if(r.ok) mem.ok[cur]=1; else if(!r.wait){ const now=mistake(S,r); if(!again(mem.w[cur],now)){ mem.w[cur]=now; mem.t[cur]=(mem.t[cur]||0)+1; } if(mem.t[cur]>1&&r.look) t+=" "+r.look; } } keep();
     const c=r.ok?"good":r.wait?"ask":"bad"; pad.say(c,`<span>${isFree()&&r.ok?"":{good:/^Correct/.test(t)?"":"Correct. ",bad:"Not quite. ",ask:"Not yet. "}[c]}${t}</span>`,r.wait?null:r.bad,r.box); nav(); model(); });
+  /* work done in another tab shows up here, and the drawing on this board only changes when that question was changed there */
+  window.addEventListener("storage",function other(e){ if(!host.isConnected){ window.removeEventListener("storage",other); return; } if(e.key!==key&&e.key!==null) return; const was=JSON.stringify(mem.d[cur]||0), f=mem.f; mem=load(); mem.f=f; if(JSON.stringify(mem.d[cur]||0)!==was) pad.set(mem.d[cur],Q()); show(); });
   show(); return {pad,go,grade:()=>isFree()?null:grade(Q(),pad.get())}; };
 })();
