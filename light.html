@@ -235,7 +235,7 @@ A.EMClickGame(A.$("#emg-host"));
   let t=0; const V=1.6; /* every wave moves at the same speed across the screen (all light travels at c), so shorter waves pass by more often */
   function frame(){
     const lg=+r.value, lam=Math.pow(10,lg), f=3e8/lam, reg=regionOf(lg);
-    const nm=lam*1e9, vis=nm>=380&&nm<=745;
+    const nm=lam*1e9, vis=reg[0]==="Visible";
     // map log wavelength to pixel wavelength (12px .. 900px)
     const px=12+(lg+12)/13*700;
     const col= vis? A.wl2rgb(nm) : reg[0]==="Gamma Rays"||reg[0]==="X-Rays"||reg[0]==="Ultraviolet"? "#7a3fd0":"#c40000";

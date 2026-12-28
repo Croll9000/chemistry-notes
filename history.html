@@ -392,7 +392,7 @@ function drawCut(){
   const frac=Math.max(0.04, Math.log10(len/atomNm)/Math.log10(startNm/atomNm));
   const done=len<=atomNm*1.4;
   A.$("#cut-stage").innerHTML= done? `<div style="text-align:center">${icon("dalton",60).replace('#0070C0','#d4a017')}<div style="font-weight:700;color:var(--ink)">One gold atom: “atomos”</div></div>` : `<div style="width:${Math.round(frac*90)}%;height:${Math.max(8,Math.round(frac*90))}px;background:linear-gradient(135deg,#f6d365,#c99a06);border:1.5px solid #8a6a00;border-radius:3px"></div>`;
-  const cmp= len>1e5?"visible to your eye": len>2e3?"needs a microscope": len>200?"smaller than a bacterium": len>5?"smaller than a virus":"a few atoms across";
+  const cmp= len>1e5?"visible to your eye": len>2e3?"needs a microscope": len>200?"smaller than a bacterium": len>60?"about the size of a virus": len>5?"smaller than a virus":"a few atoms across";
   A.$("#cut-read").innerHTML=`<div><b>Cuts</b><span>${cuts}</span></div><div><b>Size</b><span>${fmtLen(len)}</span></div><div><b>Compare</b><span style="font-size:15px">${cmp}</span></div>`;
   A.$("#cut-msg").innerHTML= done? `After <b>${cuts} cuts</b> you reached a single atom. Cutting a gold atom in half would no longer give you gold. That is Democritus’s idea of an “uncuttable” particle.` : `${cuts} cut${cuts===1?"":"s"} so far.`;
   A.$("#cut").disabled=done;
@@ -517,7 +517,7 @@ drawCut();
     const m=A.$("#foil-msg");
     if(!tot){ m.className="status"; m.textContent="Fire some alpha particles."; return; }
     if(model==="t"){ m.className="status"; m.innerHTML="Plum pudding prediction: the positive charge is spread out thinly, so nothing can push an alpha particle hard. <b>Every</b> alpha particle should pass almost straight through. That is <b>not</b> what Geiger and Marsden saw."; return; }
-    m.className="status"; m.innerHTML= tot<300? "Most alpha particles pass straight through. Keep firing: large deflections are rare." : `Out of ${tot.toLocaleString()} alpha particles, <b>${pc(counts.s)}</b> went almost straight through (mostly empty space), <b>${counts.d.toLocaleString()}</b> were deflected, and <b>${counts.b.toLocaleString()}</b> bounced back. The bounce-backs mean the positive charge and mass are packed into a tiny, dense nucleus.`;
+    m.className="status"; m.innerHTML= tot<300? "Most alpha particles pass straight through. Keep firing: large deflections are rare." : `Out of ${tot.toLocaleString()} alpha particles, <b>${pc(counts.s)}</b> went almost straight through (mostly empty space), <b>${counts.d.toLocaleString()}</b> were deflected, and <b>${counts.b.toLocaleString()}</b> bounced back. ${counts.b?"The bounce-backs mean the positive charge and mass are packed into a tiny, dense nucleus.":"Only about 1 in 8,000 bounces back, so keep firing until you see one."}`;
   }
   A.$("#foil-1").addEventListener("click",fire);
   A.$("#foil-stream").addEventListener("click",e=>{ streaming=!streaming; e.target.setAttribute("aria-pressed",String(streaming)); e.target.textContent=streaming?"⏸ Stop stream":"▶ Stream"; });

@@ -1400,7 +1400,7 @@ A.IonLab = function(host, o={}){
   let Z=o.start||11, e=Z;
   sel.value=Z;
   const svgBox=root.querySelector("#il-svg");
-  function shellsFor(e){ if(e<=20 && Z<=20) return A.simpleShells(e); const base=A.shells(Z).slice(); let d=e-Z; if(d<0){ let k=-d; while(k>0&&base.length){ const i=base.length-1; const t=Math.min(k,base[i]); base[i]-=t; k-=t; if(!base[i]) base.pop(); } } else if(d>0){ base[base.length-1]+=d; } return base; }
+  function shellsFor(e){ if(e<=20 && Z<=20) return A.simpleShells(e); const base=A.shells(Z).slice(); let d=e-Z; if(d<0){ let k=-d; while(k>0&&base.length){ const i=base.length-1; const t=Math.min(k,base[i]); base[i]-=t; k-=t; if(!base[i]) base.pop(); } } else if(d>0){ const room=Math.max(0,8-base[base.length-1]), put=Math.min(room,d); base[base.length-1]+=put; if(d>put) base.push(d-put); } return base; }
   function render(msg){
     const el=A.EL[Z], ch=Z-e, sh=shellsFor(e);
     svgBox.innerHTML=`<div style="border:2px dashed var(--line);border-radius:12px" id="il-atom">${A.bohrSVG({p:Z,n:el.A-Z,shells:sh,size:Math.min(330,240+sh.length*20),minShells:Math.max(sh.length,1)})}</div>`;
