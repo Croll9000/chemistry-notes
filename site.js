@@ -11402,7 +11402,8 @@ G.PLACES=[ {k:"sea",name:"Sea level (Long Island, NY)",h:0},{k:"den",name:"Denve
 (function(){ const A=window.AS; if(!A||!A.U8) return; const G=A.U8, T=A.U7;
 const INK="#1b2328", RED="#E00000", BLUE="#2E75D6", GREEN="#00843c", PURPLE="#7030A0", ORANGE="#E8590C", GRAY="#5f6b72";
 const fx=(v,d=1)=>(+v).toFixed(d).replace("-","−");
-const cvText=(c,x,y,t,o={})=>{ c.font=`${o.w||700} ${o.fs||13}px Inter,Arial`; c.fillStyle=o.c||INK; c.textAlign=o.a||"center"; c.fillText(t,x,y); };
+/* words in a drawing are never smaller than 11 px on the screen (a phone shrinks the whole drawing) */
+const cvText=(c,x,y,t,o={})=>{ const cv=c.canvas, z=cv.clientWidth? cv.clientWidth/(cv.width/(c.getTransform().a||1)) : 1; c.font=`${o.w||700} ${Math.max(o.fs||13,11/z).toFixed(1)}px Inter,Arial`; c.fillStyle=o.c||INK; c.textAlign=o.a||"center"; c.fillText(t,x,y); };
 
 /* ---------- ideal vs. real gases: the same conditions in two boxes ----------
    Z = PV/nRT from the van der Waals equation for nitrogen (a = 1.370 L²·bar/mol², b = 0.0387 L/mol) */
@@ -11481,9 +11482,9 @@ G.VaporFlask=function(host){ let liq="water", Tc=25, open=false; const W=560, H=
     const base=220; c.fillStyle="#aeb5bb"; c.fillRect(ux-4,base+hP/2,8,300-(base+hP/2)); c.fillRect(ux-4,296,68,8); c.fillRect(ux+56,base-hP/2,8,300-(base-hP/2));
     c.strokeStyle=RED; c.setLineDash([4,3]); c.lineWidth=1.5; c.beginPath(); c.moveTo(ux-14,base+hP/2); c.lineTo(ux+80,base+hP/2); c.moveTo(ux+40,base-hP/2); c.lineTo(ux+80,base-hP/2); c.stroke(); c.setLineDash([]);
     if(hP>14){ c.strokeStyle=RED; c.lineWidth=2; c.beginPath(); c.moveTo(ux+90,base-hP/2); c.lineTo(ux+90,base+hP/2); c.stroke(); cvText(c,ux+96,base+4,"difference",{fs:11,c:RED,a:"left"}); cvText(c,ux+96,base+18,"= vapor pressure",{fs:11,c:RED,a:"left"}); }
-    cvText(c,ux+30,330,"manometer (mercury)",{fs:16,c:GRAY}); cvText(c,fx0+fw/2,fy0+fh+24,"sealed flask",{fs:16,c:GRAY});
+    cvText(c,ux+48,344,"manometer (mercury)",{fs:16,c:GRAY}); cvText(c,fx0+fw/2,fy0+fh+24,"sealed flask",{fs:16,c:GRAY});
     cvText(c,fx0+fw/2,lvl-10,"",{});
-    cvText(c,fx0+fw/2,30,`escaping: ${evRate.toFixed(1)} per s   returning: ${cdRate.toFixed(1)} per s`,{fs:16,c:GRAY});
+    cvText(c,16,26,`escaping: ${evRate.toFixed(1)} per s   returning: ${cdRate.toFixed(1)} per s`,{fs:16,c:GRAY,a:"left"});
   });
   info(); };
 
@@ -11557,7 +11558,7 @@ G.GrahamSim=function(host){ let a="He", b="O2"; const W=600,H=300, rnd=T.rng(13)
   host.innerHTML=`<div class="lab-b"><p class="lab-purpose"><b>Purpose:</b> Compare how fast two gases effuse at the same temperature, and test the ratio that Graham’s law predicts.</p><p class="how">Choose two gases at the same temperature. Both start on the left; molecules escape through the pinhole into the empty chamber on the right. Press <b>Start</b> and compare how fast each gas effuses.</p>
     <div class="controls g8-ctl"><label class="g8-sl"><span>Gas 1</span><select data-g="a">${Object.entries(G.GASES).map(([k,g])=>`<option value="${k}"${k===a?" selected":""}>${g.n} (${g.f}, ${g.M.toFixed(2)} g/mol)</option>`).join("")}</select></label><label class="g8-sl"><span>Gas 2</span><select data-g="b">${Object.entries(G.GASES).map(([k,g])=>`<option value="${k}"${k===b?" selected":""}>${g.n} (${g.f}, ${g.M.toFixed(2)} g/mol)</option>`).join("")}</select></label><button class="btn sm" type="button" data-r="go">Start</button></div>
     <div class="g8-row"><div class="g8-cvcol"><div class="g8-key" data-r="key"></div><div class="t7-cv-wrap g8-cvw g8-wide"></div></div><div class="g8-side"><div class="g8-read g8-read3" data-r="read"></div><div class="t7-card" data-r="info"></div></div></div></div>`;
-  const cv=T.canvas(W,H,"Two gases effusing through a pinhole"), c=cv.getContext("2d"); host.querySelector(".g8-cvw").appendChild(cv);
+  const cv=T.canvas(W,H+14,"Two gases effusing through a pinhole"), c=cv.getContext("2d"); host.querySelector(".g8-cvw").appendChild(cv);
   let P=[], run=false, t0=0, esc={a:0,b:0}, time=0;
   const reset=()=>{ P=[]; esc={a:0,b:0}; time=0; ["a","b"].forEach(w=>{ const g=G.GASES[w==="a"?a:b], v=55*Math.sqrt(32/g.M); for(let i=0;i<22;i++){ const an=rnd()*6.283; let x,y,k=0; do{ x=30+rnd()*250; y=30+rnd()*240; k++; } while(k<60&&P.some(q=>Math.hypot(q.x-x,q.y-y)<16)); P.push({w,x,y,vx:Math.cos(an)*v,vy:Math.sin(an)*v,c:g.col,side:0,m:g.M}); } }); };
   function ui(){ const ga=G.GASES[a], gb=G.GASES[b], ratio=Math.sqrt(gb.M/ga.M), F=(x,y)=>`<span class="cx-frac"><span>${x}</span><span>${y}</span></span>`;
@@ -11575,10 +11576,10 @@ G.GrahamSim=function(host){ let a="He", b="O2"; const W=600,H=300, rnd=T.rng(13)
       if(p.side&&p.x>W-27){ p.x=W-27; p.vx=-Math.abs(p.vx); } if(p.side&&p.x<317){ p.x=317; p.vx=Math.abs(p.vx); } });
     /* elastic collisions between particles on the same side (heavier particles are pushed less), so particles never overlap */
     if(run) for(let i=0;i<P.length;i++) for(let j=i+1;j<P.length;j++){ const p=P[i], q=P[j]; if(p.side!==q.side||p.tr||q.tr) continue; const dx=q.x-p.x, dy=q.y-p.y, d=Math.hypot(dx,dy); if(d>0&&d<13){ const nx=dx/d, ny=dy/d, rel=(p.vx-q.vx)*nx+(p.vy-q.vy)*ny; if(rel>0){ const J=2*rel/(p.m+q.m); p.vx-=J*q.m*nx; p.vy-=J*q.m*ny; q.vx+=J*p.m*nx; q.vy+=J*p.m*ny; } const ov=(13-d)/2; p.x-=nx*ov; p.y-=ny*ov; q.x+=nx*ov; q.y+=ny*ov; } }
-    c.fillStyle="#fff"; c.fillRect(0,0,W,H); c.fillStyle="#f3f9fd"; c.fillRect(20,20,W-40,H-40);
+    c.fillStyle="#fff"; c.fillRect(0,0,W,H+14); c.fillStyle="#f3f9fd"; c.fillRect(20,20,W-40,H-40);
     P.forEach(p=>{ c.beginPath(); c.arc(p.x,p.y,6.5,0,7); c.fillStyle=p.c; c.fill(); c.strokeStyle=INK; c.lineWidth=1.3; c.stroke(); });
     c.strokeStyle=INK; c.lineWidth=3; c.strokeRect(20,20,W-40,H-40); c.fillStyle="#9aa7ad"; c.fillRect(290,20,20,H/2-34); c.fillRect(290,H/2+14,20,H/2-34); c.strokeRect(290,20,20,H/2-34); c.strokeRect(290,H/2+14,20,H/2-34);
-    cvText(c,155,H-6,"gas mixture",{fs:15.5,c:GRAY}); cvText(c,445,H-6,"empty chamber",{fs:15.5,c:GRAY}); cvText(c,300,H/2+4,"",{}); });
+    cvText(c,155,H+4,"gas mixture",{fs:15.5,c:GRAY}); cvText(c,445,H+4,"empty chamber",{fs:15.5,c:GRAY}); cvText(c,300,H/2+4,"",{}); });
   reset(); ui(); };
 
 /* ---------- static figures for the notes ---------- */

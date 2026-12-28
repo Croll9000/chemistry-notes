@@ -3956,3 +3956,16 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 .lx-track li.done span .ic{color:#fff!important;background-color:#fff}
 /* the drawing takes only the height it needs, so no gap is left under it */
 .g8-cvcol>.g8-wide,.law-left>.g8-cv{flex:none!important}
+.vs-bh svg{flex:none}
+@media(max-width:560px){
+/* given and unknown values: the name goes above its two boxes, so both fit */
+.g8-giv:has(tr>td+td) tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 6px;margin-bottom:8px}.g8-giv:has(tr>td+td) tr>th:first-child:not(:empty){grid-column:1/-1}.g8-giv:has(tr>td+td) tr>th:first-child:empty{display:none}
+.g8-giv:has(tr>td+td){border-spacing:0}.g8-giv:has(tr>td+td) td{padding:2px 0}.g8-giv:has(tr>td+td) .g8-ty input::placeholder{font-size:11px}.g8-giv:has(tr>td+td) .g8-ty{gap:3px}.g8-giv:has(tr>td+td) .g8-ty input.ty-n{width:50px;padding:4px;font-size:14px}.g8-giv:has(tr>td+td) .g8-ty input.ty-u{width:36px;padding:4px;font-size:14px}
+.vs-bh{gap:4px}.vs-bh svg{width:30px;height:auto}.vs-bh b{font-size:14px}
+.g8-conv{flex-wrap:wrap}
+#hm-host .bm-res th,#hm-host .bm-res td{padding:5px 2px!important;font-size:12px}
+/* Unit 8: wide drawings keep a size that can be read, and swipe sideways */
+:is(#law-art,#fig-dal3,#vpeq-art,#vpt-art,#vpimf-art,#vars-art,#stp-art):has(>svg),#fig-dal3 :has(>svg),#gc-host .gc3-fig{overflow-x:auto;max-width:100%;display:block;text-align:left}
+:is(#law-art,#fig-dal3,#vpeq-art,#vpt-art,#vpimf-art,#vars-art,#stp-art):has(>svg)::before,#fig-dal3 :has(>svg)::before,#gc-host .gc3-fig::before{content:"Swipe to see the whole picture.";position:sticky;left:0;display:block;width:max-content;font-size:14px;color:var(--muted);padding:2px 4px}
+:is(#law-art,#fig-dal3,#vpeq-art,#vpt-art,#vpimf-art,#vars-art,#stp-art)>svg,#fig-dal3 svg{width:600px!important;max-width:none!important}
+#gc-host .gc3-fig svg{width:450px!important;max-width:none!important}}
