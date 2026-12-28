@@ -82,6 +82,11 @@
     <div id="cc-host"></div>
   </section>
 
+  <section class="lab" id="scale">
+    <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Heat for Each Part of the Curve</h3></div>
+    <div id="hp-host"></div>
+  </section>
+
   <section class="lab" id="vocab">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
@@ -93,7 +98,10 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=67d420c235"></script>
+<script src="site.js?v=61fcf6cf63"></script>
+<script src="graph-builder.js?v=9e9f8ac928"></script>
+<script src="curve-builder.js?v=a4c938e14e"></script>
+<script src="curve-questions.js?v=a9fd9d6812"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3;
@@ -106,6 +114,7 @@ P.TapSort(A.$("#which-host"),{prompt:"Which equation would you use?",how:"Temper
  ["Cooling a copper pipe from 90 °C to 30 °C","c","The temperature changes."],["Freezing water at 0 °C","f","Freezing uses the heat of fusion."],["Steam condensing on a cold window","v","Condensing uses the heat of vaporization."],
  ["Warming ice from −20 °C to −5 °C","c","The ice’s temperature changes; no phase change."],["Warming steam from 110 °C to 130 °C","c","The temperature of the gas changes."]]});
 T.CurveCalc(A.$("#cc-host"));
+A.GRAPH.quiz(A.$("#hp-host"),[A.GRAPH.CURVES.heat],{key:"graph-builder-t-calcsolve"});
 T.HeatSolve(A.$("#hg-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s":"A temperature change uses the equation q = m___ΔT.","a":"c"},{"s":"Melting and freezing use the heat of ___.","a":"fusion"},{"s":"Boiling and condensing use the heat of ___.","a":"vaporization"}]);
 A.QSet(A.$("#qs"),[

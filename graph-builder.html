@@ -17,11 +17,15 @@
   </section>
 
   <section class="lab" id="build"><div class="lab-h"><span class="tag t-prac">Practice</span><h3>Graph Builder</h3></div><div id="gl-host"></div></section>
+
+  <section class="lab" id="curves"><div class="lab-h"><span class="tag t-prac">Practice</span><h3>Curve Builder</h3></div><div id="cv-host"></div></section>
 </main>
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=67d420c235"></script>
-<script src="graph-builder.js?v=2f2984aaac"></script>
+<script src="site.js?v=61fcf6cf63"></script>
+<script src="graph-builder.js?v=9e9f8ac928"></script>
 <script src="graph-examples.js?v=1dd720731f"></script>
-<script>{ const Q=AS.GRAPH.EXAMPLES; window._gq=AS.GRAPH.quiz(document.getElementById("gl-host"),[Q.boil,Q.boyle,Q.vapor],{key:"graph-builder-l-graphs"}); }</script>
+<script src="curve-builder.js?v=a4c938e14e"></script>
+<script src="curve-questions.js?v=a9fd9d6812"></script>
+<script>{ const Q=AS.GRAPH.EXAMPLES; window._gq=AS.GRAPH.quiz(document.getElementById("gl-host"),[Q.boil,Q.boyle,Q.vapor],{key:"graph-builder-l-graphs",free:true}); const C=AS.GRAPH.CURVES; window._cq=AS.GRAPH.quiz(document.getElementById("cv-host"),[C.water,C.naphthalene,C.energy,C.heat],{key:"heating-curves"}); }</script>
 </body>
 </html>
