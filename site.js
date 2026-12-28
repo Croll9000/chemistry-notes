@@ -3806,7 +3806,7 @@ B.BondMaker=function(host){
 B.BONDS=[{f:"H2",a:1,b:1,n:1,E:436,lab:"H–H"},{f:"Cl2",a:17,b:17,n:1,E:243,lab:"Cl–Cl"},{f:"HCl",a:1,b:17,n:1,E:432,lab:"H–Cl"},{f:"O2",a:8,b:8,n:2,E:498,lab:"O=O"},{f:"N2",a:7,b:7,n:3,E:945,lab:"N≡N"}];
 B.BondBreaker=function(host){
   const g=A.Game(host,{how:"Choose a molecule. Drag the right-hand atom away to break the bond: watch how much energy has to be absorbed. Then let go of it near the other atom and the bond forms again, releasing energy.",score:false});
-  let cur=B.BONDS[0], x=0, broken=false, drag=false, absorbed=0, flash=0;
+  let cur=B.BONDS[0], x=0, broken=false, drag=false, absorbed=0, flash=0, run=0;
   g.seg("Molecule",B.BONDS.map((m,i)=>[i,sub(m.f)]),0,v=>{ cur=B.BONDS[v]; reset(); });
   g.button("Start over",()=>reset(),"ghost");
   g.stage.innerHTML=`<div class="bb-grid"><svg class="sim" viewBox="0 0 560 230" data-r="svg" role="img" aria-label="Two bonded atoms; drag the right atom to pull them apart"></svg><div class="bb-meter"><small>Energy</small><div class="bb-bar"><i data-r="fill"></i><span data-r="lab"></span></div><div class="bb-read" data-r="read"></div></div></div>`;
@@ -3818,7 +3818,7 @@ B.BondBreaker=function(host){
     const pct=Math.min(1,absorbed/cur.E); $("fill").style.height=(pct*100)+"%"; $("fill").style.background= broken?"#c40000":"#F28C28";
     $("lab").textContent=`${Math.round(absorbed)} kJ/mol`;
     $("read").innerHTML= broken? `<b style="color:#c40000">${cur.E} kJ/mol absorbed</b><br>Breaking the ${cur.lab} bond absorbed energy (endothermic).` : absorbed>0? `Energy absorbed so far: <b>${Math.round(absorbed)}</b> of ${cur.E} kJ/mol` : `Bond energy of ${cur.lab}: <b>${cur.E} kJ/mol</b>`; }
-  function reset(){ x=0; broken=false; absorbed=0; flash=0; g.msg(""); draw(); }
+  function reset(){ run++; drag=false; x=0; broken=false; absorbed=0; flash=0; g.msg(""); draw(); }
   const toX=ev=>{ const r=svg.getBoundingClientRect(); return (ev.clientX-r.left)*560/r.width; };
   let startX=0, startOff=0;
   svg.addEventListener("pointerdown",ev=>{ if(!ev.target.closest('[data-drag]')) return; drag=true; startX=toX(ev); startOff=x; svg.setPointerCapture(ev.pointerId); });
@@ -3827,7 +3827,7 @@ B.BondBreaker=function(host){
     draw(); });
   const up=()=>{ if(!drag) return; drag=false;
     if(broken&&x<60){ broken=false; x=0; absorbed=0; flash=1; g.msg(`✔ The atoms bonded again and released ${cur.E} kJ/mol (exothermic): the same amount of energy that was absorbed to break the bond.`,"good");
-      const t0=performance.now(); const anim=()=>{ flash=Math.max(0,1-(performance.now()-t0)/900); draw(); if(flash>0) requestAnimationFrame(anim); }; requestAnimationFrame(anim); }
+      const t0=performance.now(); const me=++run; const anim=()=>{ if(me!==run) return; flash=Math.max(0,1-(performance.now()-t0)/900); draw(); if(flash>0) requestAnimationFrame(anim); }; requestAnimationFrame(anim); }
     else if(!broken){ x=0; absorbed=0; g.msg("Not enough energy was added: the bond pulled the atoms back together. Drag farther to break it.",""); draw(); }
     else { g.msg(`The atoms are separate. Drag the atom back next to the other one to form the bond again.`,""); draw(); } };
   svg.addEventListener("pointerup",up); svg.addEventListener("pointercancel",up);
@@ -4043,8 +4043,8 @@ B.latticeSVG=(o={})=>{ const n=o.n||3, d=o.d||56, k2=.5, W=(n-1)*d*(1+k2)+60, H=
 B.LatticePush=function(host){
   const g=A.Game(host,{how:"Drag the green arrow (or press Push) to slide the top layers of the crystal to the right. Watch what happens when like-charged ions line up.",score:false});
   let shift=0, broken=false, drag=false, gap=0, anim=null;
-  g.button("Push",()=>{ if(broken) return; const t0=performance.now(); cancelAnimationFrame(anim); const run=()=>{ shift=Math.min(D,(performance.now()-t0)/900*D); draw(); if(shift<D) anim=requestAnimationFrame(run); else crack(); }; anim=requestAnimationFrame(run); });
-  g.button("Start over",()=>{ cancelAnimationFrame(anim); shift=0; broken=false; gap=0; g.msg(""); draw(); },"ghost");
+  g.button("Push",()=>{ if(broken) return; drag=false; const t0=performance.now(); cancelAnimationFrame(anim); const run=()=>{ shift=Math.min(D,(performance.now()-t0)/900*D); draw(); if(shift<D) anim=requestAnimationFrame(run); else crack(); }; anim=requestAnimationFrame(run); });
+  g.button("Start over",()=>{ cancelAnimationFrame(anim); drag=false; shift=0; broken=false; gap=0; g.msg(""); draw(); },"ghost");
   const D=50, cols=7, rows=5, X0=70, Y0=62;
   g.stage.innerHTML=`<div class="mac-grid"><svg class="sim" data-r="mac" viewBox="0 0 240 330" role="img" aria-label="Macroscopic view: a hammer strikes a salt crystal, which cracks apart"></svg><svg class="sim" data-r="mic" viewBox="0 0 560 330" role="img" aria-label="A sodium chloride crystal; the top two layers can be pushed sideways"></svg></div>`;
   const svg=g.stage.querySelector('[data-r="mic"]'), mac=g.stage.querySelector('[data-r="mac"]');
@@ -4059,7 +4059,7 @@ B.LatticePush=function(host){
     svg.innerHTML=s; }
   function crack(){ broken=true; g.msg("✔ When the layers slide one ion over, positive ions sit next to positive ions and negative next to negative. Like charges repel, so the crystal shatters. As a result, ionic compounds are brittle.","good"); const t0=performance.now(); const run=()=>{ gap=Math.min(28,(performance.now()-t0)/600*28); draw(); if(gap<28) anim=requestAnimationFrame(run); }; anim=requestAnimationFrame(run); }
   const toX=ev=>{ const r=svg.getBoundingClientRect(); return (ev.clientX-r.left)*560/r.width; }; let sx=0, s0=0;
-  svg.addEventListener("pointerdown",ev=>{ if(broken) return; drag=true; sx=toX(ev); s0=shift; svg.setPointerCapture(ev.pointerId); });
+  svg.addEventListener("pointerdown",ev=>{ if(broken) return; cancelAnimationFrame(anim); drag=true; sx=toX(ev); s0=shift; svg.setPointerCapture(ev.pointerId); });
   svg.addEventListener("pointermove",ev=>{ if(!drag) return; shift=Math.max(0,Math.min(D,s0+toX(ev)-sx)); draw(); if(shift>=D){ drag=false; crack(); } });
   const up=()=>{ if(!drag) return; drag=false; if(shift<D){ g.msg("The layers spring back: as long as each ion is next to oppositely charged ions, the attractions hold the crystal together. Push farther.",""); const t0=performance.now(), from=shift; const run=()=>{ shift=from*(1-Math.min(1,(performance.now()-t0)/300)); draw(); if(shift>0) anim=requestAnimationFrame(run); }; anim=requestAnimationFrame(run); } };
   svg.addEventListener("pointerup",up); svg.addEventListener("pointercancel",up);
@@ -4399,10 +4399,10 @@ B.metIon=(x,y,o={})=>`<g><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${
 /* Push the Metal: same push as the ionic lattice, but the electron sea follows the ions so the metal bends instead of breaking. A battery mode shows electrons drifting (conduction). */
 B.MetalPush=function(host){
   const g=A.Game(host,{how:"Push the top layers of the metal, or connect the battery. Compare with what happened to the ionic crystal.",score:false});
-  let batt=true, shift=0, mode="push", raf=null, t0=performance.now(), drag=false, sx=0, s0=0;
-  g.seg("Test",[["push","Push the layers"],["cond","Connect a battery"]],mode,v=>{ mode=v; shift=0; batt=true; bb.textContent="Turn battery off"; bb.style.display=mode==="cond"?"":"none"; g.msg(""); });
+  let batt=true, shift=0, mode="push", raf=null, t0=performance.now(), drag=false, sx=0, s0=0, push=0;
+  g.seg("Test",[["push","Push the layers"],["cond","Connect a battery"]],mode,v=>{ mode=v; push++; shift=0; batt=true; bb.textContent="Turn battery off"; bb.style.display=mode==="cond"?"":"none"; g.msg(""); });
   const bb=g.button("Turn battery off",()=>{ batt=!batt; bb.textContent=batt?"Turn battery off":"Turn battery on"; g.msg(batt?"✔ Battery on: the mobile electrons drift through the metal from the − terminal toward the + terminal. This flow of charge is an electric current.":"Battery off: the electrons still move freely, but randomly in all directions, so there is no overall flow (no current).",batt?"good":""); }); bb.style.display="none";
-  g.button("Start over",()=>{ shift=0; g.msg(""); },"ghost");
+  g.button("Start over",()=>{ push++; shift=0; g.msg(""); },"ghost");
   const D=50, cols=9, rows=4, X0=70, Y0=60;
   g.stage.innerHTML=`<div class="mac-grid"><svg class="sim" data-r="mac" viewBox="0 0 240 330" role="img" aria-label="Macroscopic view of the metal"></svg><svg class="sim" data-r="mic" viewBox="0 0 560 330" role="img" aria-label="Metal ions in a sea of electrons"></svg></div>`;
   const svg=g.stage.querySelector('[data-r="mic"]'), mac=g.stage.querySelector('[data-r="mac"]'), rnd=A.U1.rng(11), el=[]; for(let i=0;i<46;i++) el.push({x:40+rnd()*480,y:35+rnd()*200,vx:(rnd()-.5)*1.4,vy:(rnd()-.5)*1.4});
@@ -4419,10 +4419,10 @@ B.MetalPush=function(host){
       s+=`<text x="280" y="322" text-anchor="middle" font-family="Inter,Arial" font-size="10.5" font-weight="700">${batt?"electrons enter from the − terminal and flow through the metal →":"battery off: electrons move randomly, no overall flow"}</text>`; }
     svg.innerHTML=s; raf=requestAnimationFrame(draw); }
   const toX=ev=>{ const r=svg.getBoundingClientRect(); return (ev.clientX-r.left)*560/r.width; };
-  svg.addEventListener("pointerdown",ev=>{ if(mode!=="push") return; drag=true; sx=toX(ev); s0=shift; svg.setPointerCapture(ev.pointerId); });
+  svg.addEventListener("pointerdown",ev=>{ if(mode!=="push") return; push++; drag=true; sx=toX(ev); s0=shift; svg.setPointerCapture(ev.pointerId); });
   svg.addEventListener("pointermove",ev=>{ if(!drag) return; shift=Math.max(0,Math.min(D*2,s0+toX(ev)-sx)); if(shift>=D) g.msg("✔ The layers of metal ions slid past each other, but the metal did not break. The mobile electrons move with the ions and keep them “glued” together. Thus, metals are malleable and ductile.","good"); });
   const up=()=>drag=false; svg.addEventListener("pointerup",up); svg.addEventListener("pointercancel",up);
-  g.button("Push",()=>{ if(mode!=="push") return; const st=performance.now(), from=shift; const run=()=>{ shift=Math.min(D*2,from+(performance.now()-st)/900*D); if(shift<from+D&&shift<D*2) requestAnimationFrame(run); else g.msg("✔ The layers of metal ions slid past each other, but the metal did not break. The mobile electrons move with the ions and keep them “glued” together. Thus, metals are malleable and ductile.","good"); }; requestAnimationFrame(run); });
+  g.button("Push",()=>{ if(mode!=="push") return; const st=performance.now(), from=shift, me=++push; const run=()=>{ if(me!==push) return; shift=Math.min(D*2,from+(performance.now()-st)/900*D); if(shift<from+D&&shift<D*2) requestAnimationFrame(run); else g.msg("✔ The layers of metal ions slid past each other, but the metal did not break. The mobile electrons move with the ions and keep them “glued” together. Thus, metals are malleable and ductile.","good"); }; requestAnimationFrame(run); });
   g.stage.addEventListener("click",()=>{}); 
   const obs=()=>{ if(mode==="cond") g.msg("✔ The electrons are not tied to any one atom, so they drift through the metal when a battery is connected. Thus, metals conduct electricity as solids and liquids.","good"); };
   A.$$(".seg button",host).forEach(b=>b.addEventListener("click",()=>setTimeout(obs,20)));
@@ -4431,11 +4431,11 @@ B.MetalPush=function(host){
 
 /* Build an Alloy: add tin (substitutional) or carbon (interstitial) to a metal grid, then test how hard it is */
 B.AlloyBuilder=function(host){
-  let base="Cu", add=null, sites=new Set(), holes=new Set(), tested=false;
+  let base="Cu", add=null, sites=new Set(), holes=new Set(), go=0;
   const g=A.Game(host,{how:"Choose an alloy, then click to add atoms of the second element. Press “Test hardness” to push on the layers.",score:false});
-  g.seg("Alloy",[["Cu","Bronze (Cu + Sn)"],["Fe","Steel (Fe + C)"]],base,v=>{ base=v; sites.clear(); holes.clear(); paint(); g.msg(""); });
+  g.seg("Alloy",[["Cu","Bronze (Cu + Sn)"],["Fe","Steel (Fe + C)"]],base,v=>{ go++; base=v; sites.clear(); holes.clear(); paint(); g.msg(""); });
   g.button("Test hardness",()=>test());
-  g.button("Clear",()=>{ sites.clear(); holes.clear(); paint(); g.msg(""); },"ghost");
+  g.button("Clear",()=>{ go++; sites.clear(); holes.clear(); paint(); g.msg(""); },"ghost");
   const D=46, cols=8, rows=5, X0=60, Y0=40;
   g.stage.innerHTML=`<div class="two" style="align-items:center"><svg class="sim" viewBox="0 0 460 280" role="img" aria-label="Grid of metal atoms; click to add alloy atoms"></svg><div class="al-info"></div></div>`;
   const svg=g.stage.querySelector("svg"), info=g.stage.querySelector(".al-info");
@@ -4451,7 +4451,7 @@ B.AlloyBuilder=function(host){
     const n=base==="Cu"?sites.size:holes.size;
     info.innerHTML=`<b style="font-size:18px">${base==="Cu"?"Bronze: substitutional alloy":"Steel: interstitial alloy"}</b><p style="margin:6px 0">${base==="Cu"?"Tin atoms are similar in size to copper atoms, so they <b>replace</b> copper atoms in the grid. Click copper atoms to swap in tin.":"Carbon atoms are much smaller than iron atoms, so they fit into the <b>holes</b> between iron atoms. Click the dashed holes to add carbon."}</p><p class="muted" style="margin:0">${base==="Cu"?"Tin":"Carbon"} atoms added: <b>${n}</b></p>`; }
   function test(){ const n=base==="Cu"?sites.size:holes.size, total=base==="Cu"?rows*cols:(rows-1)*(cols-1), f=n/total;
-    let off=0; const st=performance.now(), max=f===0?D:Math.max(4,D*(1-f*4)); const run=()=>{ off=Math.min(max,(performance.now()-st)/700*D); paint(off); if(off<max) requestAnimationFrame(run); else { setTimeout(()=>paint(0),900);
+    let off=0; const me=++go, st=performance.now(), max=f===0?D:Math.max(4,D*(1-f*4)); const run=()=>{ if(me!==go) return; off=Math.min(max,(performance.now()-st)/700*D); paint(off); if(off<max) requestAnimationFrame(run); else { setTimeout(()=>{ if(me===go) paint(0); },900);
       g.msg(f===0?"Pure metal: all atoms are the same size, so the layers slid past each other easily. Soft and malleable.":f<.3?"✔ The different-sized atoms got in the way, so the layers could barely slip. The alloy is harder and stronger than the pure metal.":"Too much added! The layers can hardly move at all. The alloy has lost much of its malleability and has become brittle.",f===0?"":f<.3?"good":"bad"); } }; requestAnimationFrame(run); }
   paint();
 };
@@ -5622,9 +5622,9 @@ B.PennyDrops=function(host){
   const LIQ={water:{lab:"Water",max:38,why:"Water molecules hold onto each other with hydrogen bonds, so the surface can stretch into a tall dome.",col:"#9fd0ef"},alc:{lab:"Rubbing alcohol",max:12,why:"Each alcohol molecule has only one O–H group, so the attractions between molecules are weaker and the dome collapses sooner.",col:"#d9e9f2"},soap:{lab:"Soapy water",max:17,why:"Soap molecules crowd the surface and get between water molecules, weakening the attractions at the surface.",col:"#cfe6d8"}};
   let key="water", n=0, spilled=false, zoom=false, fall=null, spillT=0; const results={};
   const g=A.Game(host,{how:"Choose a liquid and add drops to the penny one at a time. How many fit before it spills? Turn on the magnifier to see the molecules at the surface. (Counts are typical classroom results.)",score:false});
-  g.seg("Liquid",Object.entries(LIQ).map(([k,v])=>[k,v.lab]),key,v=>{ key=v; n=0; spilled=false; g.msg(""); });
+  g.seg("Liquid",Object.entries(LIQ).map(([k,v])=>[k,v.lab]),key,v=>{ key=v; n=0; spilled=false; fall=null; g.msg(""); });
   const add=()=>{ if(spilled||fall) return; fall=performance.now(); };
-  g.button("Add a drop",add); g.button("+5 drops",()=>{ for(let i=0;i<5&&!spilled;i++){ n++; check(); } },"ghost"); g.button("Start over",()=>{ n=0; spilled=false; g.msg(""); },"ghost");
+  g.button("Add a drop",add); g.button("+5 drops",()=>{ for(let i=0;i<5&&!spilled;i++){ n++; check(); } },"ghost"); g.button("Start over",()=>{ n=0; spilled=false; fall=null; g.msg(""); },"ghost");
   { const lab=A.h("label",{class:"chk"}); lab.innerHTML=`<input type="checkbox"> Magnifier`; lab.querySelector("input").addEventListener("change",e=>{ zoom=e.target.checked; }); g.opts.appendChild(lab); }
   g.stage.innerHTML=`<svg class="sim" viewBox="0 0 560 270" role="img" aria-label="A penny with a dome of liquid on it"></svg>${B.imfKey(["hb","ldf"])}<div class="tbl-wrap pd-t"></div>`;
   const svg=g.stage.querySelector("svg");
