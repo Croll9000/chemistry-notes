@@ -4100,7 +4100,8 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 .xbox.xs{flex-direction:column}.xc-out{font-size:22px}.xc-slot{min-width:28px!important}#ml-host small+b{font-size:15px}
 .sci-in{max-width:100%}.sci-in input.sci-one{min-width:0;max-width:100%;box-sizing:border-box}
 .rx-row>div{min-width:0!important;max-width:100%}.rx-row .btn{max-width:100%;white-space:normal}.rx-eq{font-size:14px!important}
-#ps-host table th{min-width:78px!important;font-size:13px!important}.choice .mth{font-size:.94em}}
+.xc-ion{font-size:24px}.xc-ion .xc-chip{min-width:36px!important;padding-left:4px;padding-right:4px}
+#ps-host table{display:block!important;overflow-x:auto;table-layout:auto!important}#ps-host table th{min-width:82px!important;font-size:13px!important}.choice .mth{font-size:.94em}}
 
 /* the notebook page is never wider than the phone */
 .snb-host.full>.snb{min-width:0;width:100%}
