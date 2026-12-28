@@ -5938,14 +5938,16 @@ B.bondTrendArt=function(kind){ const rows=[["Cl","Cl",1,199,243,"Single bond"],[
   /* trend arrow along the left */
   s+=`<defs><linearGradient id="bta${kind}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".25"/><stop offset="1" stop-color="${col}"/></linearGradient></defs><rect x="${ax-9}" y="${top}" width="18" height="${bot-top-14}" fill="url(#bta${kind})" rx="3"/><path d="M${ax-17} ${bot-16}h34l-17 22z" fill="${col}"/>`;
   s+=`<text x="${ax+18}" y="${top+12}" font-family="Inter,Arial" font-size="13" font-weight="800" fill="#1b2328">${len?"Longest":"Weakest"}</text><text x="${ax+18}" y="${bot+4}" font-family="Inter,Arial" font-size="13" font-weight="800" fill="#1b2328">${len?"Shortest":"Strongest"}</text>`;
-  rows.forEach(([a,b,n,pm,kj,lab],i)=>{ const cy=top+rh*i+rh/2-2, d=pm*.62, cx=300, x1=cx-d/2, x2=cx+d/2, r=a==="Cl"?30:24, C=B.ATC[a];
+  /* atoms at the shared sizes, S times as large. Lines grow slowly: 2.4g thick and 5.6g apart, outline 1.5g, g = the square root of S */
+  const S=2.4, g=Math.sqrt(S), RAD={Cl:12,O:10,N:9.8};
+  rows.forEach(([a,b,n,pm,kj,lab],i)=>{ const cy=top+rh*i+rh/2-2, d=pm*.62, cx=300, x1=cx-d/2, x2=cx+d/2, r=RAD[a]*S;
     s+=`<text x="${ax+30}" y="${cy+5}" font-family="Inter,Arial" font-size="14" font-weight="700" fill="#1b2328">${lab}</text>`;
-    s+=`<circle cx="${x1}" cy="${cy}" r="${r}" fill="${C}" fill-opacity=".9" stroke="#000" stroke-width="1.3"/><circle cx="${x2}" cy="${cy}" r="${r}" fill="${C}" fill-opacity=".9" stroke="#000" stroke-width="1.3"/>`;
-    for(let j=0;j<n;j++){ const t=(j-(n-1)/2)*7; s+=`<line x1="${x1}" y1="${cy+t}" x2="${x2}" y2="${cy+t}" stroke="#1b2328" stroke-width="3"/>`; }
-    s+=`<circle cx="${x1}" cy="${cy}" r="11" fill="#fff" stroke="#000"/><circle cx="${x2}" cy="${cy}" r="11" fill="#fff" stroke="#000"/><text x="${x1}" y="${cy+4.5}" text-anchor="middle" font-family="Inter,Arial" font-size="12" font-weight="800">${a}</text><text x="${x2}" y="${cy+4.5}" text-anchor="middle" font-family="Inter,Arial" font-size="12" font-weight="800">${b}</text>`;
+    /* bonds go behind the atoms, so only the part between the two atoms shows */
+    for(let j=0;j<n;j++){ const t=(j-(n-1)/2)*5.6*g; s+=`<line x1="${x1.toFixed(1)}" y1="${(cy+t).toFixed(2)}" x2="${x2.toFixed(1)}" y2="${(cy+t).toFixed(2)}" stroke="#1b2328" stroke-width="${(2.4*g).toFixed(2)}"/>`; }
+    [[x1,a],[x2,b]].forEach(([x,e])=>{ const fs=r*(e.length>1?.92:1.1); s+=`<circle cx="${x.toFixed(1)}" cy="${cy}" r="${r.toFixed(1)}" fill="${B.ATC[e]}" stroke="#1b2328" stroke-width="${(1.5*g).toFixed(2)}"/>`+A.STD.letter(x,cy+fs*.364,fs,e); });
     if(len){ const y=cy-r-8; s+=`<path d="M${x1} ${y-6}v12M${x2} ${y-6}v12M${x1} ${y}H${x2}" stroke="#E00000" stroke-width="2"/><text x="${W-12}" y="${cy+6}" text-anchor="end" font-family="Inter,Arial" font-size="17" font-weight="800" fill="#E00000">${pm} pm</text>`; }
     else { const bw=kj/945*130; s+=`<rect x="${W-142}" y="${cy-9}" width="${bw.toFixed(1)}" height="18" rx="3" fill="#00B050"/><text x="${W-12}" y="${cy+30}" text-anchor="end" font-family="Inter,Arial" font-size="15" font-weight="800" fill="#007a3a">${kj} kJ/mol</text>`; } });
-  return s+`<text x="${W/2+20}" y="${H-4}" text-anchor="middle" font-family="Inter,Arial" font-size="11.5" fill="#5f6b72">${len?"Red bracket: distance between the two nuclei (white circles), drawn to scale.":"Green bar: energy needed to break 1 mole of bonds."}</text></svg>`; };
+  return s+`<text x="${W/2+20}" y="${H-4}" text-anchor="middle" font-family="Inter,Arial" font-size="11.5" fill="#5f6b72">${len?"Red bracket: distance between the two nuclei (the centers of the atoms), drawn to scale.":"Green bar: energy needed to break 1 mole of bonds."}</text></svg>`; };
 
 B.CountMethod=function(host){ return B.countGame(host,{}); };
 
