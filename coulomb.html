@@ -131,7 +131,7 @@
     <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Charges and Distance</h3></div>
     <div class="lab-b">
       <p class="how">Choose the two charges, then slide the distance between them. The arrows show the size and direction of the force on each particle.</p>
-      <div class="controls"><span class="ctl-label">Left</span><div class="seg" id="f-q1"></div><span class="ctl-label">Right</span><div class="seg" id="f-q2"></div></div>
+      <div class="controls"><span class="lab-seg"><span class="ctl-label">Left</span><div class="seg" id="f-q1"></div></span><span class="lab-seg"><span class="ctl-label">Right</span><div class="seg" id="f-q2"></div></span></div>
       <div class="controls"><span class="ctl-label">Distance</span><input type="range" id="f-d" min="1" max="4" step="0.05" value="2" style="flex:1;min-width:200px" aria-label="Distance between the charges"><span class="score-chip" id="f-dl"></span></div>
       <div class="two"><div class="stage" id="f-stage" style="padding:6px"></div><div class="stage center" id="f-graph" style="padding:6px"></div></div>
       <div class="status" id="f-msg" aria-live="polite"></div>
@@ -229,7 +229,7 @@ A.$("#atom-art").innerHTML=(()=>{ const cx=250, cy=165; let g=`<svg width="520" 
     const a=(x,dir)=>{ const xe=x+dir*len; return `<path d="M${x} ${y}H${xe-dir*12}" stroke="${col}" stroke-width="7"/><path d="M${xe} ${y}l${-dir*16} -11v22z" fill="${col}"/>`; };
     const off=32;
     let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;display:block;margin:0 auto" role="img" aria-label="Two charges and the force between them">`;
-    s+=`<path d="M${x1} ${H-22}H${x2}" stroke="#8a979c" stroke-width="1.5" stroke-dasharray="4 4"/>${T(cx,H-8,"distance d = "+d.toFixed(2),{fs:16.5,fw:500})}`;
+    s+=`<path d="M${x1} ${H-22}H${x2}" stroke="#8a979c" stroke-width="1.5" stroke-dasharray="4 4"/>${T(cx,H-8,"distance d = "+d.toFixed(2),{fs:innerWidth<600?21:16.5,fw:500})}`;
     s+= att? a(x1+off,1)+a(x2-off,-1) : a(x1-off,-1)+a(x2+off,1);
     s+=ball(x1,y,q1)+ball(x2,y,q2)+`</svg>`;
     A.$("#f-stage").innerHTML=s; A.$("#f-dl").textContent=`force ∝ ${F.toFixed(2)}`;

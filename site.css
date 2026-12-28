@@ -3994,3 +3994,7 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 #fw-chart{overflow-x:auto;display:block}
 #fw-chart::before{content:"Swipe to see the whole flowchart.";position:sticky;left:0;display:block;font-size:14px;margin-bottom:6px}
 #fw-chart>svg{width:660px!important;max-width:none!important}}
+/* a sentence with bold words in a periodic table key reads as one sentence */
+.pt-key>span:not(:has(svg,.sw)){display:inline}
+/* a label and its buttons move to a new line together */
+.lab-seg{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}

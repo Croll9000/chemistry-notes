@@ -75,9 +75,9 @@ W.set("27 13 Al 3+");
 /* ---------- Regents-style clusters (2026 format) ---------- */
 (function(){
   const tbl=A.tbl;
-  const spec=(rows)=>{ const W=560,x=nm=>80+(nm-400)/(700-400)*(W-100); let s=`<svg viewBox="0 0 ${W} ${rows.length*58+40}" width="${W}" role="img" aria-label="Bright-line spectra">`;
+  const spec=(rows)=>{ const PH=innerWidth<600, W=PH?370:560,x=nm=>80+(nm-400)/(700-400)*(W-100); let s=`<svg viewBox="0 0 ${W} ${rows.length*58+40}" width="${W}" role="img" aria-label="Bright-line spectra">`;
     rows.forEach(([lab,lines],i)=>{ const y=10+i*58; s+=`<text x="${x(400)-6}" y="${y+26}" text-anchor="end" font-family="Inter,Arial" font-size="13" font-weight="700" fill="#1b2328">${lab}</text><rect x="${x(400)}" y="${y+8}" width="${x(700)-x(400)}" height="30" fill="#1b2328"/>`+lines.map(n=>`<rect x="${x(n)-1.5}" y="${y+8}" width="3" height="30" fill="#fff"/>`).join(""); });
-    const yb=10+rows.length*58; for(let n=400;n<=700;n+=50) s+=`<line x1="${x(n)}" y1="${yb-12}" x2="${x(n)}" y2="${yb-6}" stroke="#1b2328"/><text x="${x(n)}" y="${yb+8}" text-anchor="middle" font-family="Inter,Arial" font-size="11" fill="#1b2328">${n}</text>`;
+    const yb=10+rows.length*58; for(let n=400;n<=700;n+=PH?100:50) s+=`<line x1="${x(n)}" y1="${yb-12}" x2="${x(n)}" y2="${yb-6}" stroke="#1b2328"/><text x="${x(n)}" y="${yb+8}" text-anchor="middle" font-family="Inter,Arial" font-size="${PH?13:11}" fill="#1b2328">${n}</text>`;
     return s+`<text x="${x(550)}" y="${yb+24}" text-anchor="middle" font-family="Inter,Arial" font-size="12" font-weight="700" fill="#1b2328">Wavelength (nm)</text></svg>`; };
   const H=[410,434,486,656], Na=[589], Li=[460,610,671], He=[447,471,492,502,588,668];
   const C=[

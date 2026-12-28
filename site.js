@@ -530,7 +530,7 @@ A.bohrSVG = function(o){
     const isVal = o.valence && i===sh.length-1;
     if(o.shellIds) s+=`<circle class="shell-hit" data-shell="${i}" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="transparent" stroke-width="${Math.max(16,g.step*.85)}" style="cursor:copy"/>`;
     s+=`<circle class="ring" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${isVal?"#e0a400":"#1b2328"}" stroke-width="${isVal?2.6:Math.max(1.1,size/220)*(o.solid?1.3:1)}"${o.solid?"":` stroke-dasharray="${isVal?"6 4":"5 4"}"`} pointer-events="none"/>`;
-    if(o.labels===true && size>=150){ const fs=11, kk=(sh[i]||0)+((o.ghost&&o.ghost.shell===i)?1:0); let ad=146; if(kk){ let best=1e9; for(let j=0;j<kk;j++){ const m=o.angle? (o.angle(i,j,kk)*180/Math.PI+180/kk) : (-90+(j+1)*360/kk+i*17); const d=Math.abs((((m-146)%360)+540)%360-180); if(d<best){ best=d; ad=m; } } } const a=ad*Math.PI/180; s+=`<text x="${cx+r*Math.cos(a)}" y="${cy+r*Math.sin(a)+fs*.35}" text-anchor="middle" font-size="${fs}" font-weight="600" fill="#5f6b72" font-family="Inter,Arial" pointer-events="none" stroke="#fff" stroke-width="2.6" paint-order="stroke">n=${i+1}</text>`; }
+    if(o.labels===true && size>=150){ const fs=innerWidth<600&&size>=300?14:11, kk=(sh[i]||0)+((o.ghost&&o.ghost.shell===i)?1:0); let ad=146; if(kk){ let best=1e9; for(let j=0;j<kk;j++){ const m=o.angle? (o.angle(i,j,kk)*180/Math.PI+180/kk) : (-90+(j+1)*360/kk+i*17); const d=Math.abs((((m-146)%360)+540)%360-180); if(d<best){ best=d; ad=m; } } } const a=ad*Math.PI/180; s+=`<text x="${cx+r*Math.cos(a)}" y="${cy+r*Math.sin(a)+fs*.35}" text-anchor="middle" font-size="${fs}" font-weight="600" fill="#5f6b72" font-family="Inter,Arial" pointer-events="none" stroke="#fff" stroke-width="2.6" paint-order="stroke">n=${i+1}</text>`; }
   });
   rings.forEach((r,i)=>{
     const isVal = o.valence && i===sh.length-1, k=sh[i]||0;
@@ -913,7 +913,7 @@ A.spectrumSVG = function(lines, o={}){
   const x=nm=>((nm-lo)/(hi-lo))*w;
   let s=`<svg viewBox="0 0 ${w} ${h+(o.scale!==false?(o.fs||14)+8:0)}" width="100%" style="max-width:${w}px" role="img" aria-label="${o.label||"emission spectrum"}"><rect x="0" y="0" width="${w}" height="${h}" fill="#000"/>`;
   lines.forEach(([nm,int])=>{ s+=`<rect x="${x(nm)-1.4}" y="0" width="2.8" height="${h}" fill="${A.wl2rgb(nm)}" opacity="${0.45+0.55*(int??1)}"/>`; });
-  if(o.scale!==false){ for(let t=400;t<=700;t+=50){ s+=`<line x1="${x(t)}" y1="${h}" x2="${x(t)}" y2="${h+5}" stroke="var(--ink)"/><text x="${x(t)}" y="${h+3+(o.fs||14)}" font-size="${o.fs||14}" text-anchor="middle" fill="var(--ink)" font-family="Inter,Arial">${t}</text>`; } }
+  if(o.scale!==false){ for(let t=400;t<=700;t+=o.step||50){ s+=`<line x1="${x(t)}" y1="${h}" x2="${x(t)}" y2="${h+5}" stroke="var(--ink)"/><text x="${x(t)}" y="${h+3+(o.fs||14)}" font-size="${o.fs||14}" text-anchor="middle" fill="var(--ink)" font-family="Inter,Arial">${t}</text>`; } }
   s+=`</svg>`; return s;
 };
 
@@ -12976,7 +12976,7 @@ A.emSpectrum=function(o={}){ const W=o.W||1000, L=40, R=W-20, hi=4.6, lo=-13.6, 
 A.EMClickGame=function(host){ const g=A.Game(host,{how:"Read the wavelength or frequency, then click that region of the spectrum. For visible light, click the color in the expanded Visible Light strip."});
   let lvl="m"; g.seg("Given",[["m","Wavelength (m)"],["nm","Wavelength (nm)"],["hz","Frequency (Hz)"],["mix","Mixed"]],lvl,v=>{ lvl=v; next(); });
   g.button("New value",()=>next(),"ghost");
-  g.stage.innerHTML=`<div class="qp"><small data-r="ask">Which type of light has a</small><div class="qp-t" data-r="q"></div></div><div class="tbl-wrap em-game" data-r="sp">${A.emSpectrum({game:1,min:720})}</div>`;
+  g.stage.innerHTML=`<div class="qp"><small data-r="ask">Which type of light has a</small><div class="qp-t" data-r="q"></div></div><div class="tbl-wrap em-game" data-r="sp">${A.emSpectrum({game:1,min:innerWidth<600?1000:720})}</div>`;
   const $=k=>g.stage.querySelector(`[data-r="${k}"]`);
   let cur=null, tries=0;
   const sci=(v,dp=1)=>{ let e=Math.floor(Math.log10(v)+1e-9), m=v/Math.pow(10,e); if(+m.toFixed(dp)>=10){ e++; m=1; } return `${m.toFixed(dp)} × 10<sup>${sup(e)}</sup>`; };
