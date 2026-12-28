@@ -7,7 +7,7 @@
 <title>Voltaic Cells</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=61fcf6cf63">
+<link rel="stylesheet" href="site.css?v=08a2109019">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -58,6 +58,11 @@
     </div>
   </section>
 
+  <section class="lab" id="lv">
+    <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Label the Voltaic Cell</h3></div>
+    <div id="lv-host" style="padding:16px 18px"></div>
+  </section>
+
   <section class="lab" id="vq">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Anode or Cathode?</h3></div>
     <div id="ts-host"></div>
@@ -74,7 +79,11 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=61fcf6cf63"></script>
+<script src="site.js?v=ab7c10223f"></script>
+<script src="curve.js?v=e3893aff83"></script>
+<script src="label-builder.js?v=eca04df67d"></script>
+<script src="label-drawings.js?v=013e65d392"></script>
+<script src="label-questions.js?v=cb950f5255"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -87,6 +96,7 @@ A.VocabCheck(A.$("#vc-host"),[{"s": "The electrode where oxidation occurs is the
 A.QSet(A.$("#qs"),[{"type": "mc", "stem": "A voltaic cell converts chemical energy to", "choices": ["electrical energy with an external power source", "nuclear energy with an external power source", "electrical energy without an external power source", "nuclear energy without an external power source"], "ans": 3, "explain": "A voltaic cell runs on a spontaneous reaction."}, {"type": "mc", "stem": "Which half-reaction can occur at the anode in a voltaic cell?", "choices": ["Ni<sup>2+</sup> + 2e<sup>−</sup> → Ni", "Sn + 2e<sup>−</sup> → Sn<sup>2+</sup>", "Zn → Zn<sup>2+</sup> + 2e<sup>−</sup>", "Fe<sup>3+</sup> → Fe<sup>2+</sup> + e<sup>−</sup>"], "ans": 3, "explain": "Oxidation, written correctly, happens at the anode."}, {"type": "mc", "stem": "Given the balanced ionic equation representing the reaction in an operating voltaic cell: Zn(s) + Cu<sup>2+</sup>(aq) → Zn<sup>2+</sup>(aq) + Cu(s). The flow of electrons through the external circuit in this cell is from the", "choices": ["Cu anode to the Zn cathode", "Cu cathode to the Zn anode", "Zn anode to the Cu cathode", "Zn cathode to the Cu anode"], "ans": 3, "explain": "Zinc is oxidized, so it is the anode."}, {"type": "mc", "stem": "An electrochemical setup consists of two half-cells, an anode, a cathode, an external circuit and a salt bridge. When a reaction occurs, ion migration takes place through the", "choices": ["anode", "cathode", "salt bridge", "external circuit"], "ans": 3, "explain": "Ions move through the salt bridge; electrons move through the wire."}, {"type": "cr", "stem": "A voltaic cell is made with a magnesium electrode in Mg(NO<sub>3</sub>)<sub>2</sub>(aq) and a lead electrode in Pb(NO<sub>3</sub>)<sub>2</sub>(aq). Identify the anode and explain your choice using the activity series.", "parts": ["Anode", "Explanation"], "model": ["Mg", "Mg is higher than Pb on the activity series, so Mg is more easily oxidized, and oxidation occurs at the anode."], "noCredit": "“Mg” with no explanation, or an explanation that does not mention oxidation."}]);
 
 })();</script>
+<script>AS.LABEL.quiz(document.getElementById("lv-host"),[AS.LABEL.Q.voltaic],{key:"label-builder-voltaic"});</script>
 <script>AS.U3.addSources("ec-voltaic");AS.completion(document.querySelector(".wrap"),"ec-voltaic");AS.chrome("ec-voltaic");</script>
 </body>
 </html>
