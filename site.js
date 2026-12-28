@@ -34956,7 +34956,7 @@ F.Lab=function(host,o={}){ let cap=false, t=-1, tl=-1, clock=0, drift=0, slow=tr
     $("z").innerHTML=h;
     const c=F.count(s), k=JSON.stringify(c); if($("ct").dataset.k!==k){ $("ct").dataset.k=k; $("ct").innerHTML=["Na","H","C","O"].map(e=>`<tr><td>${e}</td><td>${c[e].all}</td><td>${c[e].inb}</td><td>${c[e].out}</td></tr>`).join(""); } }
   function graph(){ const g=n=>v=>`${n}: ${v.toFixed(2)} g`, ln=(d,c,n,at)=>d&&d.length?[{pts:d,c,label:g(n)(d[d.length-1][1]),at,lw:150}]:[];
-    $("g").innerHTML=LK.graph({W:520,left:88,aria:"Graph of the balance reading against time for each trial",x:{min:0,max:27,step:27,hide:true,title:"Time"},y:{min:65,max:66,step:.2,title:"Balance reading (g)",fmt:v=>v.toFixed(2)},
+    $("g").innerHTML=LK.graph({W:520,left:88,aria:"Graph of the balance reading against time for each trial",x:{min:0,max:36,step:36,hide:true,title:"Time"},y:{min:65,max:66,step:.2,title:"Balance reading (g)",fmt:v=>v.toFixed(2)},
       under:({X,y0,h})=>tr.open||tr.cap?`<rect x="${f1(X(T1))}" y="${y0-h}" width="${f1(X(9.7)-X(T1))}" height="${h}" fill="#fff1d6"/>`+lt("small",(X(T1)+X(9.7))/2,y0-h+18,"reaction"):"",
       lines:[...ln(tr.open,LK.C.line2,"cap off","below"),...ln(tr.cap,LK.C.line1,"cap on"),...ln(tr.loose,LK.C.line1,"loosened")]}); }
   /* the lab notebook: students type the readings */
