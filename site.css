@@ -4073,3 +4073,6 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 
 /* Element names in a periodic table are never cut off: the longest one (Praseodymium) fits, and on a phone the table swipes sideways */
 .pt .cell .nm{letter-spacing:-.35px;max-width:calc(100% + 4px);margin:0 -2px}.pt:has(.nm){grid-template-columns:repeat(18,minmax(55px,1fr))}
+
+/* the piston handle has its own space under the caption */
+.k60-pan:has(.mo-piston) .k60-cap{margin-bottom:32px}
