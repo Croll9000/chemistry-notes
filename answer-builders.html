@@ -9,7 +9,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="boxes.css">
-<style>.try-pad{position:relative;height:260px;border:1.5px solid #cfdde1;border-radius:12px;background:#fff;touch-action:none;cursor:crosshair}.try-pad>svg:first-child{width:100%;height:100%;display:block}.try-pad text{text-anchor:middle;dominant-baseline:central;font-weight:600;font-family:"Inter",Arial,sans-serif;fill:#1b2328;user-select:none}.try-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:38px;margin-top:10px}.try-bar button:hover{background:#2fa6be}.try-bar button{height:38px;padding:0 20px;border:0;border-radius:8px;background:#40BAD2;color:#fff;font:600 16px "Inter",Arial,sans-serif;cursor:pointer}</style>
 </head>
 <body>
 <main class="wrap">
@@ -21,36 +20,16 @@
   <section class="lab" id="nuclear"><div class="lab-h"><span class="tag t-prac">Practice</span><h3>Write the Nuclear Equation</h3></div><div class="lab-b"><div id="nuclear-host"></div></div></section>
   <section class="lab" id="ice"><div class="lab-h"><span class="tag t-prac">Practice</span><h3>Fill in the ICE Table</h3></div><div class="lab-b"><div id="ice-host"></div></div></section>
   <section class="lab" id="bohr"><div class="lab-h"><span class="tag t-prac">Practice</span><h3>Draw the Bohr Model</h3></div><div class="lab-b"><div id="bohr-host"></div></div></section>
-  <section class="lab" id="try"><div class="lab-h"><span class="tag t-prac">Practice</span><h3>Try Drawing Symbols</h3></div><div class="lab-b">
-    <p>Write an element symbol, such as Cl, or draw a dot, a line or a circle. Each one turns into a neat symbol. Scribble over a symbol to erase it.</p>
-    <div class="try-pad" id="try-pad"><svg aria-label="Drawing area" role="img"></svg></div>
-    <div class="try-bar"><span role="status" id="try-say"></span><button type="button" data-tok id="try-clear">Clear</button></div>
-  </div></section>
   <div class="part lc" id="lc" data-short="Learning Check"><div class="pn"><small>Check</small><span>✓</span></div><h2>Learning Check</h2></div>
   <section class="note lc"><div class="body" id="qs"></div></section>
 </main>
 <script>window.SITE_MODE="gsites";</script>
 <script src="site.js"></script>
 <script src="particle-kit.js"></script>
-<script src="sketch.js"></script>
 <script src="answer-builders.js"></script>
 <script src="answer-questions.js"></script>
 <script>
 Object.entries(AS.BUILD.Q).forEach(([k,L])=>AS.BUILD.quiz(document.getElementById(k+"-host"),L,{key:"answer2-"+k}));
-/* what the drawing tool can read, before it is used in more builders */
-(()=>{ const K=AS.SKETCH, box=document.getElementById("try-pad"), svg=box.querySelector("svg"), say=document.getElementById("try-say"), EL=AS.NUC.SYM.slice(1).filter(s=>s.length<3); let N=[];
-  const show=()=>svg.innerHTML=N.map(n=>n.k==="dot"?`<circle cx="${n.x}" cy="${n.y}" r="4.500"/>`:n.k==="line"?`<path d="M${n.a}L${n.b}" stroke="#1b2328" stroke-width="3" stroke-linecap="round"/>`:n.k==="loop"?`<circle cx="${n.x}" cy="${n.y}" r="${n.r}" fill="none" stroke="#1b2328" stroke-width="2.500" stroke-dasharray="7 5"/>`:`<text x="${n.x}" y="${n.y}" font-size="${n.z}">${n.k}</text>`).join("");
-  const ink=K.layer(box,{on:()=>true,wait:900,
-    stroke(s){ const o=K.shape(s); if(o.k!=="scribble") return false; const b=K.boxOf([s]), n=N.length; N=N.filter(m=>!(m.x>b.x0-8&&m.x<b.x1+8&&m.y>b.y0-8&&m.y<b.y1+8)); if(n===N.length) return false; show(); say.textContent="Erased."; return true; },
-    done(L){ const read=[], S=L.map(K.shape), used=new Set(), add=(k,o)=>{ N.push(Object.assign({k},o)); };
-      K.glyphs(L).forEach(row=>{ let i=0; while(i<row.length){ const g=row[i], h=row[i+1], one=g.sh.length===1&&g.sh[0], m=Math.max(g.box.w,g.box.h);
-        if(one&&one.k==="dot"){ add("dot",{x:one.x,y:one.y}); read.push("dot"); i++; continue; }
-        const near=h&&!(h.sh.length===1&&h.sh[0].k==="dot")&&h.box.x0-g.box.x1<Math.max(g.box.h,h.box.h)*.6, two=near?K.element([g,h],EL):{p:0}, sg=K.element([g],EL);
-        if(one&&one.k==="line"&&!(near&&two.p>.5)){ const f=v=>v.map(Math.round).join(" "); let {a,b}=one; if(Math.abs(a[1]-b[1])<one.len*.17) a=[a[0],b[1]=(a[1]+b[1])/2]; else if(Math.abs(a[0]-b[0])<one.len*.17) a=[b[0]=(a[0]+b[0])/2,a[1]]; add("line",{x:one.x,y:one.y,a:f(a),b:f(b)}); read.push("line"); i++; continue; }
-        if(one&&one.k==="loop"&&m>70){ add("loop",{x:one.x,y:one.y,r:one.r}); read.push("circle"); i++; continue; }
-        const e=two.p>.3&&two.p>=sg.p*.6?two:sg; if(e.p>.2){ const G=e===two?[g,h]:[g], b=K.boxOf(G.flatMap(x=>x.s)); add(e.t,{x:b.x,y:b.y,z:Math.max(24,Math.min(72,G[0].box.h*1.35))}); read.push(e.t); i+=G.length; } else { read.push("?"); i++; } } });
-      show(); say.textContent=read.includes("?")?"One part could not be read. Try writing it again, a little larger.":"Read as: "+read.join(", ")+"."; return []; }});
-  document.getElementById("try-clear").addEventListener("click",()=>{ ink.clear(); N=[]; show(); say.textContent=""; }); })();
 AS.QSet(document.getElementById("qs"),[
  {type:"mc",stem:"Which particle has a mass number of 0 and a charge of 1+?",choices:["alpha particle","beta particle","neutron","positron"],ans:4,explain:"A positron has the same mass as an electron and the opposite charge."},
  {type:"build",stem:'Iodine-131 goes through beta decay. Write the nuclear equation.',build:{type:"nuclear",name:"beta decay",L:["I-131"],open:"R",tray:["nuclide","alpha","beta","positron"],want:{L:{"I-131":1},R:{"Xe-131":1,beta:1}},good:"The atomic number goes up by 1, so the product is xenon-131."}},
