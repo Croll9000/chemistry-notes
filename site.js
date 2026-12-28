@@ -7102,12 +7102,12 @@ R.massExample=(eq,m)=>{ const n=eq.r.length, all=eq.r.concat(eq.p), xi=m.indexOf
   return `<div class="mx"><div class="mx-g">${R.massGrid(eq,m)}</div><ol class="mx-st">${st.map(s=>`<li>${s}</li>`).join("")}</ol></div>`; };
 
 /* Missing Mass (round 5): numbered boxes filled in order; the equation is built in the same shape as the chemical equation */
-R.MissingMass=function(host,SET){ let cur=null, done=0, placed={};
+R.MissingMass=function(host,SET){ let cur=null, done=0, placed={}, tries={}, f2=v=>(+v).toFixed(cur&&cur.d||2);
   const g=A.Game(host,{how:"Read the problem. Drag each mass under the substance it belongs to (and x under the unknown). Then fill in the numbered boxes in order and solve for x.",scoreText:()=>`Solved ${done}`});
   g.button("Check",()=>check()); g.button("New reaction",()=>next(),"ghost");
   g.stage.innerHTML=`<div class="mm-card" data-r="card"></div>`; const $=k=>g.stage.querySelector(`[data-r="${k}"]`);
   let order=[], xi=0;
-  function next(){ let c; do{ c=A.pick(SET); } while(c===cur); cur=c; placed={}; g.fresh(); g.msg(""); const eq=c.eq, m=c.m, n=eq.r.length, all=eq.r.concat(eq.p); xi=m.indexOf(null); const xL=xi<n;
+  function next(){ let c; do{ c=A.pick(SET); } while(c===cur); cur=c; placed={}; tries={}; g.fresh(); g.msg(""); const eq=c.eq, m=c.m, n=eq.r.length, all=eq.r.concat(eq.p); xi=m.indexOf(null); const xL=xi<n;
     let k=0; const box=(key,w=78)=>`<span class="mm-b"><span class="calc-n">${++k}</span><input class="inp id-bx" data-k="${key}" style="width:${w}px" inputmode="decimal" autocomplete="off" aria-label="box ${k}"></span>`;
     const chips=A.shuffle(all.map((_,i)=>i)).map(i=>`<button type="button" class="mm-chip${m[i]===null?" mm-xc":""}" data-i="${i}">${m[i]===null?"x":f2(m[i])+" g"}</button>`).join("");
     const grid=`<table class="mg"><tr>${all.map((f,i)=>`${i===n?`<td class="mg-op">→</td>`:i?`<td class="mg-op">+</td>`:""}<td class="mg-f">${eq.c[i]>1?`<span class="rp-co">${eq.c[i]}</span>`:""}${R.sub(f)}</td>`).join("")}</tr><tr>${all.map((f,i)=>`${i===n?`<td class="mg-op"></td>`:i?`<td class="mg-op"></td>`:""}<td class="mg-m"><span class="mm-slot" data-s="${i}" tabindex="0">drop</span></td>`).join("")}</tr></table>`;
@@ -7130,17 +7130,25 @@ R.MissingMass=function(host,SET){ let cur=null, done=0, placed={};
     const hit=e=>A.$$(".mm-slot",card).find(s=>{ const q=s.getBoundingClientRect(); return e.clientX>q.left-12&&e.clientX<q.right+12&&e.clientY>q.top-12&&e.clientY<q.bottom+12; });
     A.$$(".mm-chip",card).forEach(ch=>ch.addEventListener("pointerdown",ev=>{ ev.preventDefault(); const r=ch.getBoundingClientRect(), fl=ch.cloneNode(true); fl.classList.add("dr-fly"); fl.style.left=r.left+"px"; fl.style.top=r.top+"px"; fl.style.width=r.width+"px"; document.body.appendChild(fl); const ox=ev.clientX, oy=ev.clientY; let moved=false, raf=0, px=0, py=0;
       const mv=e=>{ px=e.clientX-ox; py=e.clientY-oy; if(Math.hypot(px,py)>4) moved=true; if(!raf) raf=requestAnimationFrame(()=>{ raf=0; fl.style.transform=`translate3d(${px}px,${py}px,0)`; }); const h=hit(e); A.$$(".mm-slot",card).forEach(s=>s.classList.toggle("hov",s===h)); };
-      const up=e=>{ window.removeEventListener("pointermove",mv); window.removeEventListener("pointerup",up); fl.remove(); A.$$(".mm-slot",card).forEach(s=>s.classList.remove("hov"));
+      const up=e=>{ window.removeEventListener("pointermove",mv); window.removeEventListener("pointerup",up); window.removeEventListener("pointercancel",up); fl.remove(); A.$$(".mm-slot",card).forEach(s=>s.classList.remove("hov")); if(e.type==="pointercancel") return;
         if(!moved){ pick=pick===+ch.dataset.i?null:+ch.dataset.i; A.$$(".mm-chip",card).forEach(c=>c.classList.toggle("sel",+c.dataset.i===pick)); return; } const h=hit(e); if(h) put(+ch.dataset.i,+h.dataset.s); };
-      window.addEventListener("pointermove",mv); window.addEventListener("pointerup",up); }));
+      window.addEventListener("pointermove",mv); window.addEventListener("pointerup",up); window.addEventListener("pointercancel",up); }));
     A.$$(".mm-slot",card).forEach(s=>{ const go=()=>{ if(pick===null) return; put(pick,+s.dataset.s); pick=null; A.$$(".mm-chip",card).forEach(c=>c.classList.remove("sel")); }; s.addEventListener("click",go); s.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } }); }); }
   function check(){ const c=cur, m=c.m, all=c.eq.r.concat(c.eq.p), v=k=>{ const e=$("card").querySelector(`[data-k="${k}"]`); return e?parseFloat(e.value):NaN; };
-    for(let i=0;i<all.length;i++){ if(placed[i]===undefined){ g.lose(); return g.msg("Drag a mass (or x) under every substance in the equation first.","bad"); } const pm=m[placed[i]]; if(pm!==m[i]){ g.lose(); return g.msg(m[i]===null?`Reread the problem: the mass of ${R.sub(all[i])} is the unknown, x.`:`Reread the problem: which mass belongs to ${R.sub(all[i])}?`,"bad"); } }
-    for(let i=0;i<all.length;i++){ if(m[i]===null) continue; if(Math.abs(v("m"+i)-m[i])>.006){ g.lose(); return g.msg(`Step 1: copy the mass of ${R.sub(all[i])} (${f2(m[i])} g) into its place in the equation.`,"bad"); } }
+    /* an empty box is not a wrong answer; the hint names the mistake, and the setup appears after three tries */
+    const miss=(k,hint,setup)=>{ g.lose(); tries[k]=(tries[k]||0)+1; g.msg(hint+(tries[k]>=3?" "+setup:""),"bad"); }, off=(k,want)=>!(Math.abs(v(k)-want)<=.006), gap=(k,t)=>{ const e=$("card").querySelector(`[data-k="${k}"]`); if(!e||e.value.trim()) return false; g.msg(t,"warn"); return true; };
+    if(all.some((_,i)=>placed[i]===undefined)) return g.msg("Drag a mass (or x) under every substance in the equation first.","warn");
+    for(let i=0;i<all.length;i++){ if(m[placed[i]]!==m[i]) return miss("p"+i,`Reread the problem: ${m[placed[i]]===null?`is the mass of ${R.sub(all[i])} the unknown?`:`does ${f2(m[placed[i]])} g belong to ${R.sub(all[i])}?`}`,m[i]===null?`The mass of ${R.sub(all[i])} is the unknown, x.`:`The mass of ${R.sub(all[i])} is ${f2(m[i])} g.`); }
+    for(let i=0;i<all.length;i++) if(m[i]!==null&&gap("m"+i,"Step 1: fill in every box of the equation.")) return;
+    for(let i=0;i<all.length;i++) if(m[i]!==null&&off("m"+i,m[i])) return miss("m"+i,`Step 1: copy the mass that you placed under ${R.sub(all[i])} into its place in the equation.`,`It is ${f2(m[i])} g.`);
     const ko=order.other.reduce((a,i)=>a+m[i],0), ks=order.same.reduce((a,i)=>a+m[i],0), x=ko-ks;
-    if(Math.abs(v("ko")-ko)>.006){ g.lose(); return g.msg(`Step 2: add the masses on the side without x: ${order.other.map(i=>f2(m[i])+" g").join(" + ")} = ?`,"bad"); }
-    if(order.same.length&&Math.abs(v("ks")-ks)>.006){ g.lose(); return g.msg(`Step 2: the other known mass on the side with x is ${order.same.map(i=>f2(m[i])+" g").join(" + ")}.`,"bad"); }
-    if(Math.abs(v("x")-x)>.006){ g.lose(); return g.msg(`Step 3: ${f2(ko)}${order.same.length?` − ${f2(ks)}`:""} = ?`,"bad"); }
+    const xs=xi<c.eq.r.length?"reactants":"products", os=xs==="reactants"?"products":"reactants", many=I=>I.length>1;
+    if(gap("ko",`Step 2: type the total mass of the ${os}.`)) return;
+    if(off("ko",ko)) return miss("ko",`Step 2: this box is the total mass of the ${os}, the side without x.`,many(order.other)?`${order.other.map(i=>f2(m[i])+" g").join(" + ")} = ?`:`It is ${f2(ko)} g.`);
+    if(gap("ks",`Step 2: type the known mass on the side with x.`)) return;
+    if(order.same.length&&off("ks",ks)) return miss("ks",`Step 2: this box is the known mass of the ${xs}, the side with x.`,many(order.same)?`${order.same.map(i=>f2(m[i])+" g").join(" + ")} = ?`:`It is ${f2(ks)} g.`);
+    if(gap("x","Step 3: type the value of x.")) return;
+    if(off("x",x)) return miss("x",order.same.length?"Step 3: subtract the two numbers in Step 2.":"Step 3: x equals the number in Step 2.",`${f2(ko)}${order.same.length?` − ${f2(ks)}`:""} = ?`);
     if(g.win()) done++; g.paint(); g.msg(`✔ x = ${f2(x)} g of ${R.sub(all[xi])}. Both sides now total ${f2(ko)} g.`,"good"); }
   host._mm={put:(ci,si)=>put(ci,si),cur:()=>cur};
   next(); };
