@@ -212,7 +212,7 @@ A.$("#ar-sym2").innerHTML=A.iso({A:40,Z:18,sym:"Ar"});
 let fe=9;
 function fill(){
   const sh=A.simpleShells(fe), e=A.EL[fe], caps=[2,8,8,2];
-  const last=sh.length-1, full=sh[last]===caps[last];
+  const last=sh.length-1, full=last<3&&sh[last]===caps[last];
   A.$("#fl-svg").innerHTML=A.bohrSVG({p:fe,n:e.A-fe,shells:sh,size:310,labels:true,minShells:Math.min(4,sh.length+(full&&fe<20?1:0))});
   A.$("#fl-sym").innerHTML=A.isoCard({A:e.A,Z:fe,sym:e.sym});
   A.$("#fl-read").innerHTML=sh.map((k,i)=>`<div><b>n = ${i+1}</b><span>${k} / ${i===2?"8*":[2,8,18,32][i]}</span></div>`).join("")+`<div><b>Shell notation</b><span>${A.shellStr(sh)}</span></div>`;
@@ -273,7 +273,7 @@ fill();
   }
   const dnd=A.dnd({sources:A.$$(".src",tools).map(el=>({el,type:el.dataset.t})), ghost:t=>A.particleSVG(t,36), findTarget:(x,y)=>{ const t=findTarget(x,y); return t&&t.kind!=="outside"?t:null; },
     onDrop:(type,t)=>{ if(type!=="electron"){ add(type); } else add(type, t.kind==="shell"?t.shell:null); }, onArm:()=>{} });
-  svgBox.addEventListener("click",ev=>{ const t=dnd.armed; if(!t) return; if(ev.target.closest("g.e")||ev.target.closest("g.pt")) return; const tg=findTarget(ev.clientX,ev.clientY); if(!tg||tg.kind==="outside") return; if(t!=="electron") add(t); else add(t,tg.kind==="shell"?tg.shell:null); });
+  svgBox.addEventListener("click",ev=>{ const t=dnd.armed; if(!t) return; const tg=findTarget(ev.clientX,ev.clientY); if(!tg||tg.kind==="outside") return; if(t!=="electron") add(t); else add(t,tg.kind==="shell"?tg.shell:null); });
   /* remove by dragging a particle off the atom (or click it); drag an electron to another level to move it */
   function remove(type, shell){ if(type==="electron"){ if(sh[shell]>0) sh[shell]--; } else if(type==="proton"){ if(p>0) p--; } else if(n>0) n--; }
   function wireParticles(){
@@ -322,7 +322,7 @@ fill();
     if(n!==target.A-target.Z) issues.push(`neutrons: mass number − atomic number = ${target.A} − ${target.Z} = ${target.A-target.Z} (you have ${n})`);
     if(e!==want) issues.push(`electrons: ${target.ch?`${target.Z} ${target.ch>0?"−":"+"} ${Math.abs(target.ch)} = ${want}`:`a neutral atom has ${want}`} (you have ${e})`);
     else if(A.shellStr(sh)!==A.shellStr(A.simpleShells(e))) issues.push(`electron arrangement: the ground state is ${A.shellStr(A.simpleShells(e))}`);
-    if(!issues.length){ g.win(); g.msg(`✔ Perfect! That’s ${A.iso({A:target.A,Z:target.Z,sym:A.EL[target.Z].sym,charge:target.ch,cls:"mid"})}: ${target.Z} p, ${target.A-target.Z} n, electrons ${A.shellStr(sh)}.`,"good"); setTimeout(()=>{ p=0;n=0;sh=[0]; draw(); newTarget(); },2600); }
+    if(!issues.length){ g.win(); g.msg(`✔ Perfect! That’s ${A.iso({A:target.A,Z:target.Z,sym:A.EL[target.Z].sym,charge:target.ch,cls:"mid"})}: ${target.Z} p, ${target.A-target.Z} n, electrons ${A.shellStr(sh)}.`,"good"); g.later(()=>{ if(mode!=="game") return newTarget(); p=0;n=0;sh=[0]; draw(); newTarget(); },2600); }
     else { g.lose(); g.msg("Not yet. Check the "+issues.join("; ")+".","bad"); }
   }
   A.$$("#ab-mode button").forEach(b=>b.addEventListener("click",()=>{ mode=b.dataset.m; A.$$("#ab-mode button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); const on=mode==="game"; A.$("#ab-game").hidden=!on; if(on&&!g) setupGame(); }));
