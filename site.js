@@ -7995,7 +7995,7 @@ S.hydPic=(f,n)=>{ const W=170+Math.min(n,5)*44, H=Math.max(110,Math.ceil(n/5)*44
 
 /* ---------- steel wool + battery: iron combines with oxygen from the air, so the mass goes UP ----------
    Steps unlock in order: record the mass → drag the battery onto the steel wool → record the new mass → oxygen gained → moles of O2 (scaffolded). */
-S.SteelWoolLab=function(host){ let t=-1, last=performance.now(), said=false, M0=0, MA=0, step=0, bat=null, drag=false;
+S.SteelWoolLab=function(host){ let t=-1, last=performance.now(), said=false, M0=0, MA=0, step=0, bat=null, drag=false, grab=null;
   const g=A.Game(host,{how:"Record the mass of the steel wool in the notebook. Then drag the 9-volt battery onto the steel wool: the current heats the thin iron wires and the iron reacts with oxygen from the air. Record the new mass, find the mass of oxygen that combined with the iron, and convert it to moles of O₂.",score:false});
   g.button("Start over",()=>reset(),"ghost");
   g.stage.innerHTML=`<div class="fl-wrap"><svg class="sim" viewBox="0 0 520 330" role="img" aria-label="Steel wool in a dish on a balance and a 9-volt battery. Drag the battery onto the steel wool: the wool glows and turns dark as iron oxide forms, and the mass increases." style="touch-action:none"></svg><div class="nb fl-nb"><h4>Lab notebook</h4><table>
@@ -8007,7 +8007,7 @@ S.SteelWoolLab=function(host){ let t=-1, last=performance.now(), said=false, M0=
       <div class="sw-row mth" data-r="da"></div></div>
     <p class="muted" data-r="tip" style="font-size:13.5px;margin:6px 0 0"></p></div></div>`;
   const svg=g.stage.querySelector("svg"), nb=g.stage.querySelector(".nb"), inp=k=>nb.querySelector(`[data-k="${k}"]`), val=k=>{ const n=A.parseTyped(inp(k).value); return n?n.v:null; };
-  const tips=["Read the balance and type the mass in box 1.","Drag the battery onto the steel wool (or click the battery and press Enter).","Wait for the reaction to stop.","Read the balance again and type the mass in box 2.","Subtract: mass after − mass before.","Find the molar mass of O₂, then fill in the conversion factor.","✔ Done."];
+  const tips=["Read the balance and type the mass in box 1.","Drag the battery onto the steel wool or click the battery.","Wait for the reaction to stop.","Read the balance again and type the mass in box 2.","Subtract: mass after − mass before.","Find the molar mass of O₂, then fill in the conversion factor.","✔ Done."];
   function lock(){ A.$$("[data-s]",nb).forEach(r=>{ const s0=+r.dataset.s; const open= s0===0? true : s0===1? step>=3 : s0===2? step>=4 : step>=5; r.classList.toggle("sw-lock",!open); A.$$("input",r).forEach(i=>i.disabled=!open||i.classList.contains("ok")&&false); });
     nb.querySelector('[data-r="tip"]').textContent=tips[Math.min(step,6)]; }
   function daRow(){ const dm=+(MA-M0).toFixed(2); nb.querySelector('[data-r="da"]').innerHTML=`<span>${S.q(dm.toFixed(2),"g","O2")}</span> × <span class="cf"><span class="pr pl">(</span><span class="fr"><span><input data-k="t1" data-sup="1" inputmode="decimal" style="width:54px" aria-label="top number"> ${S.u("mol","O2")}</span><span><input data-k="b1" data-sup="1" inputmode="decimal" style="width:64px" aria-label="bottom number"> ${S.u("g","O2")}</span></span><span class="pr pR">)</span></span> = <input data-k="n" data-sup="1" inputmode="decimal" style="width:96px" aria-label="moles of oxygen"> ${S.u("mol","O2")}`; }
@@ -8028,9 +8028,9 @@ S.SteelWoolLab=function(host){ let t=-1, last=performance.now(), said=false, M0=
   const mix=(a,b,k)=>{ const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)); const A1=h(a),B1=h(b); return "#"+A1.map((v,i)=>Math.round(v+(B1[i]-v)*k).toString(16).padStart(2,"0")).join(""); };
   let geo={cx:0,by:0};
   const start=()=>{ if(t>=0) return; t=0; bat.on=true; step=2; lock(); g.msg("The current heats the iron wires…",""); };
-  svg.addEventListener("pointerdown",e=>{ const [x,y]=B.svgPt(svg,e); if(Math.abs(x-bat.x)<30&&Math.abs(y-bat.y)<46&&!bat.on){ if(step<1){ g.msg("Record the mass of the steel wool (box 1) before you start the reaction.","warn"); return; } drag=true; svg.setPointerCapture(e.pointerId); e.preventDefault(); } });
-  svg.addEventListener("pointermove",e=>{ if(!drag) return; const [x,y]=B.svgPt(svg,e); bat.x=Math.max(20,Math.min(500,x)); bat.y=Math.max(30,Math.min(290,y)); });
-  svg.addEventListener("pointerup",()=>{ if(!drag) return; drag=false; if(Math.abs(bat.x-geo.cx)<85&&Math.abs(bat.y-(geo.by-60))<70) start(); else g.msg("Drop the battery right on top of the steel wool.","warn"); });
+  svg.addEventListener("pointerdown",e=>{ const [x,y]=B.svgPt(svg,e); if(Math.abs(x-bat.x)<30&&Math.abs(y-bat.y)<46&&!bat.on){ if(step<1){ g.msg("Record the mass of the steel wool (box 1) before you start the reaction.","warn"); return; } drag=true; grab=[e.clientX,e.clientY]; svg.setPointerCapture(e.pointerId); e.preventDefault(); } });
+  svg.addEventListener("pointermove",e=>{ if(!drag||grab&&Math.hypot(e.clientX-grab[0],e.clientY-grab[1])<6) return; grab=null; const [x,y]=B.svgPt(svg,e); bat.x=Math.max(20,Math.min(500,x)); bat.y=Math.max(30,Math.min(290,y)); });
+  svg.addEventListener("pointerup",()=>{ if(!drag) return; drag=false; if(grab||Math.abs(bat.x-geo.cx)<85&&Math.abs(bat.y-(geo.by-60))<70) start(); else g.msg("Drop the battery on top of the steel wool, or click the battery.","warn"); });
   svg.tabIndex=0; svg.addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ")&&!bat.on){ e.preventDefault(); if(step<1) g.msg("Record the mass of the steel wool (box 1) first.","warn"); else start(); } });
   function draw(now){ if(!host.isConnected) return; const dt=Math.min(.05,(now-last)/1000); last=now; if(t>=0&&t<6) t+=dt;
     const u=Math.max(0,Math.min(1,(t-1)/3.4)), mass=M0+(MA-M0)*u;
