@@ -7995,7 +7995,7 @@ S.hydPic=(f,n)=>{ const W=170+Math.min(n,5)*44, H=Math.max(110,Math.ceil(n/5)*44
 
 /* ---------- steel wool + battery: iron combines with oxygen from the air, so the mass goes UP ----------
    Steps unlock in order: record the mass → drag the battery onto the steel wool → record the new mass → oxygen gained → moles of O2 (scaffolded). */
-S.SteelWoolLab=function(host){ let t=-1, last=performance.now(), said=false, M0=0, MA=0, step=0, bat=null, drag=false, grab=null;
+S.SteelWoolLab=function(host){ let t=-1, last=performance.now(), said=false, M0=0, MA=0, step=0, bat=null, drag=false, grab=null, tries={}, hinted=null;
   const g=A.Game(host,{how:"Record the mass of the steel wool in the notebook. Then drag the 9-volt battery onto the steel wool: the current heats the thin iron wires and the iron reacts with oxygen from the air. Record the new mass, find the mass of oxygen that combined with the iron, and convert it to moles of O₂.",score:false});
   g.button("Start over",()=>reset(),"ghost");
   g.stage.innerHTML=`<div class="fl-wrap"><svg class="sim" viewBox="0 0 520 330" role="img" aria-label="Steel wool in a dish on a balance and a 9-volt battery. Drag the battery onto the steel wool: the wool glows and turns dark as iron oxide forms, and the mass increases." style="touch-action:none"></svg><div class="nb fl-nb"><h4>Lab notebook</h4><table>
@@ -8013,19 +8013,39 @@ S.SteelWoolLab=function(host){ let t=-1, last=performance.now(), said=false, M0=
   function daRow(){ const dm=+(MA-M0).toFixed(2); nb.querySelector('[data-r="da"]').innerHTML=`<span>${S.q(dm.toFixed(2),"g","O2")}</span> × <span class="cf"><span class="pr pl">(</span><span class="fr"><span><input data-k="t1" data-sup="1" inputmode="decimal" style="width:54px" aria-label="top number"> ${S.u("mol","O2")}</span><span><input data-k="b1" data-sup="1" inputmode="decimal" style="width:64px" aria-label="bottom number"> ${S.u("g","O2")}</span></span><span class="pr pR">)</span></span> = <input data-k="n" data-sup="1" inputmode="decimal" style="width:96px" aria-label="moles of oxygen"> ${S.u("mol","O2")}`; }
   const mark=(k,ok)=>{ const i=inp(k); if(!i) return ok; i.classList.toggle("ok",ok); i.classList.toggle("no",!ok&&!!i._f&&i.value.trim()!==""); return ok; };
   /* a right number counts as it is typed. A wrong one is marked only after the student leaves the box or presses Enter (k = that box) */
-  function check(k){ const dm=+(MA-M0).toFixed(2);
-    if(step===0){ if(mark("b",val("b")!==null&&Math.abs(val("b")-M0)<.006)){ step=1; g.msg("✔ Mass recorded. Now drag the battery onto the steel wool.","good"); } else if(k==="b"&&val("b")!==null&&Math.abs(val("b")-M0)>=.006) g.msg("Read the number on the balance display.","warn"); }
+  function check(k){ const dm=+(MA-M0).toFixed(2), at=step; let ask=false;
+    if(step===0){ if(mark("b",val("b")!==null&&Math.abs(val("b")-M0)<.006)){ step=1; g.msg("✔ Mass recorded. Now drag the battery onto the steel wool.","good"); } }
     if(step===3){ if(mark("a",val("a")!==null&&Math.abs(val("a")-MA)<.006)){ step=4; g.msg("✔ The mass went up. Where did the extra mass come from?","good"); } }
-    if(step===4){ if(mark("o",val("o")!==null&&Math.abs(val("o")-dm)<.006)){ step=5; daRow(); wire(); g.msg(`✔ ${dm.toFixed(2)} g of oxygen from the air combined with the iron. Now convert grams of O₂ to moles.`,"good"); } else if(k==="o"&&val("o")!==null) g.msg("Subtract the two masses: after − before.","warn"); }
-    if(step===5){ const amOK=val("am")!==null&&(Math.abs(val("am")-16)<.006||val("am")===16); mark("am",amOK); if(!amOK&&k==="am"&&val("am")!==null&&val("am")>20) g.msg("The first box is the atomic mass of ONE oxygen atom (from the Periodic Table). The 2 × takes care of the second atom.","warn"); const mmOK=amOK&&val("mm")!==null&&Math.abs(val("mm")-2*val("am"))<.011; mark("mm",mmOK);
-      const M=mmOK?val("mm"):null, t1=val("t1"), b1=val("b1"), fOK=M!==null&&t1===1&&b1!==null&&Math.abs(b1-M)<.011; mark("t1",M!==null&&t1===1); mark("b1",M!==null&&b1!==null&&Math.abs(b1-M)<.011);
-      if(fOK){ const mol=dm/M, n=val("n"), r=!inp("n")._f?false:S.chk&&inp("n").value.trim()?S.chk(inp("n").value,mol,{tol:.02}):(n!==null&&Math.abs(n-mol)<=Math.abs(mol)*.015), ok=r===true; mark("n",ok); if(typeof r==="string"){ inp("n").classList.remove("no"); if(k==="n") g.msg(r,"warn"); }
+    if(step===4){ if(mark("o",val("o")!==null&&Math.abs(val("o")-dm)<.006)){ step=5; daRow(); wire(); g.msg(`✔ ${dm.toFixed(2)} g of oxygen from the air combined with the iron. Now convert grams of O₂ to moles.`,"good"); } }
+    if(step===5){ const amOK=val("am")!==null&&(Math.abs(val("am")-16)<.006||val("am")===16); mark("am",amOK); const mmOK=amOK&&val("mm")!==null&&Math.abs(val("mm")-2*val("am"))<.011; mark("mm",mmOK);
+      const M=mmOK?val("mm"):null, t1=val("t1"), b1=val("b1"), fOK=M!==null&&t1===1&&b1!==null&&Math.abs(b1-M)<.011; if(M!==null){ mark("t1",t1===1); mark("b1",b1!==null&&Math.abs(b1-M)<.011); }
+      if(fOK){ const mol=dm/M, n=val("n"), r=!inp("n")._f||near(n,dm*M,dm*M*.03)?false:S.chk&&inp("n").value.trim()?S.chk(inp("n").value,mol,{tol:.02}):(n!==null&&Math.abs(n-mol)<=Math.abs(mol)*.015), ok=r===true; mark("n",ok); if(typeof r==="string"){ inp("n").classList.remove("no"); ask=true; if(k==="n") g.msg(r,"warn"); }
         if(ok){ step=6; g.msg(`✔ ${dm.toFixed(2)} g O₂ ÷ ${M} g/mol = ${S.num(mol,2)} mol of O₂, about ${S.sci(mol*S.AV,2)} molecules. The solid gained mass because atoms from the air joined it; mass is still conserved.`,"good"); } } }
+    if(k&&step===at&&!(k==="n"&&ask)) hint(k);
+    if(!k&&hinted&&!inp(hinted).classList.contains("no")){ hinted=null; g.msg(""); } /* the box is being corrected */
+    if(BOX[k]===5&&at===5&&step===5&&inp(k).classList.contains("ok")) g.msg(k==="am"?"✔ That is the atomic mass of oxygen. Now find the molar mass of O₂.":!inp("t1").classList.contains("ok")||!inp("b1").classList.contains("ok")?"✔ Right. Now fill in the conversion factor.":"✔ The setup is correct. Now calculate the moles.","good");
     lock(); }
+  /* a hint that names the mistake. The setup is added on the third wrong try */
+  const near=(a,b,t=.006)=>a!==null&&b!==null&&Math.abs(a-b)<t, BOX={b:0,a:3,o:4,am:5,mm:5,t1:5,b1:5,n:5};
+  function hint(k){ const i=inp(k), v=val(k), dm=+(MA-M0).toFixed(2), G=S.f("O2"), ok=q=>inp(q).classList.contains("ok"); if(BOX[k]!==step||!i.value.trim()||i.classList.contains("ok")) return;
+    if(v===null) return g.msg("Type a number in the box.","warn");
+    if(k==="mm"&&!ok("am")) return g.msg("Fill in the atomic mass of oxygen first.","warn");
+    if((k==="t1"||k==="b1"||k==="n")&&!ok("mm")) return g.msg(`Find the molar mass of ${G} first.`,"warn");
+    if(k==="n"&&!(ok("t1")&&ok("b1"))) return g.msg("Finish the conversion factor first.","warn");
+    const M=val("mm"), [h,su]={
+      b:()=>["This number does not match the balance. Read the display again, and type both decimal places.",`The balance shows ${M0.toFixed(2)} g.`],
+      a:()=>[near(v,M0)?"This is the mass before the reaction. Read the balance again.":"This number does not match the balance. Read the display again, and type both decimal places.",`The balance shows ${MA.toFixed(2)} g.`],
+      o:()=>[near(v,M0+MA)?"You added the two masses. Subtract to find how much mass was gained.":near(v,-dm)?"You subtracted in the wrong order. Start with the mass after the reaction.":near(v,MA)||near(v,M0)?"This is the mass of the solid. Subtract to find the mass of only the oxygen.":"Recheck the subtraction: mass after − mass before.",`${MA.toFixed(2)} g − ${M0.toFixed(2)} g`],
+      am:()=>[near(v,8)?"This is the atomic number of oxygen. Use its atomic mass.":near(v,32,.1)?"This is the mass of two oxygen atoms. Type the atomic mass of one. The 2 × is for the second atom.":"This is not the atomic mass of oxygen. Find O on the Periodic Table.",`The atomic mass of O is ${S.am("O").toFixed(2)}.`],
+      mm:()=>[near(v,val("am"),.011)?`This is the mass for one oxygen atom. ${G} has two.`:"Recheck the multiplication.",`2 × ${val("am")}`],
+      t1:()=>[near(v,M,.011)?`The conversion factor is upside down. Grams of ${G} go on the bottom so that they cancel.`:"The top and bottom must be equal amounts. The molar mass is the mass of how many moles?",`1 mol of ${G} on top, ${M} g of ${G} on the bottom`],
+      b1:()=>[v===1?`The conversion factor is upside down. Grams of ${G} go on the bottom so that they cancel.`:near(v,val("am"),.011)?`This is the mass for one oxygen atom. Use the molar mass of ${G}.`:`The bottom is the mass of 1 mol of ${G}. Use the molar mass you just found.`,`1 mol of ${G} on top, ${M} g of ${G} on the bottom`],
+      n:()=>[Math.abs(v-dm*M)<=dm*M*.03?"You multiplied by the molar mass. Divide by it, so that grams cancel.":Math.abs(v-M/dm)<=M/dm*.03?"You divided in the wrong order. Start with the grams of oxygen.":"Recheck the calculation. Multiply by the number on top and divide by the number on the bottom.",`${dm.toFixed(2)} × 1 ÷ ${M}`]}[k]();
+    const c=tries[k]=(tries[k]||0)+1; hinted=k; g.msg(h+(c>2?` <span class="hp-su"><b>Setup:</b> ${su}</span>`:""),"bad"); }
   function wire(){ A.$$("input",nb).forEach(i=>{ if(!i._w){ i._w=1; const commit=()=>{ i._f=true; i._v=i.value; check(i.dataset.k); };
     i.addEventListener("input",e=>{ if(!e.isTrusted) return commit(); /* filled in by Show me */ i._f=false; i._v=null; check(); });
     i.addEventListener("change",()=>{ if(i._v!==i.value) commit(); }); i.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); commit(); } }); } }); }
-  function reset(){ t=-1; said=false; step=0; bat={x:430,y:160,on:false}; M0=+S.rnd(2.1,3.4,3).toFixed(2); MA=+(M0+S.rnd(.18,.46,2)).toFixed(2); A.$$("input",nb).forEach(i=>{ i.value=""; i._f=false; i._v=null; i.classList.remove("ok","no"); }); nb.querySelector('[data-r="da"]').innerHTML=""; g.msg(""); wire(); lock(); }
+  function reset(){ t=-1; said=false; step=0; tries={}; hinted=null; bat={x:430,y:160,on:false}; M0=+S.rnd(2.1,3.4,3).toFixed(2); MA=+(M0+S.rnd(.18,.46,2)).toFixed(2); A.$$("input",nb).forEach(i=>{ i.value=""; i._f=false; i._v=null; i.classList.remove("ok","no"); }); nb.querySelector('[data-r="da"]').innerHTML=""; g.msg(""); wire(); lock(); }
   const wool=(cx,cy,col,glow)=>{ let d=""; for(let i=0;i<60;i++){ const a=i*2.39, r=6+((i*7)%26); d+=`M${(cx+Math.cos(a)*r*1.6).toFixed(1)} ${(cy+Math.sin(a)*r*.55).toFixed(1)}q${((i*13)%30)-15} ${((i*7)%16)-12} ${((i*17)%40)-20} ${((i*5)%10)-3}`; }
     return (glow?`<ellipse cx="${cx}" cy="${cy}" rx="62" ry="22" fill="#ff8a1e" opacity="${glow}" filter="url(#swg)"/>`:"")+`<path d="${d}" fill="none" stroke="${col}" stroke-width="1.6" stroke-linecap="round"/>`; };
   const mix=(a,b,k)=>{ const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)); const A1=h(a),B1=h(b); return "#"+A1.map((v,i)=>Math.round(v+(B1[i]-v)*k).toString(16).padStart(2,"0")).join(""); };
@@ -32368,10 +32388,11 @@ LH.miss=(inp,want,o)=>{ if(want==null) return; const n=inp._lhN=(inp._lhN||0)+1;
   const b=document.createElement("button"); b.type="button"; b.className="btn ghost sm lh-show"; b.textContent="Show me"; b.style.marginLeft="6px";
   b.addEventListener("click",()=>{ const host=inp.closest("[data-lh]"); inp.value=LH.put(inp._lhW,inp._lhO||{}); inp.classList.remove("no","bad"); inp.dispatchEvent(new Event("input",{bubbles:true}));
     if(host){ host._lhHelped=true; } b.remove(); inp._lhB=null; inp._lhN=0; inp.focus();
-    const tip=document.createElement("span"); tip.className="lh-tip"; tip.style.cssText="margin-left:6px;font-size:.9em;color:#5f6b72"; tip.textContent="Filled in for you. Press Check to go on.";
-    inp.insertAdjacentElement("afterend",tip); setTimeout(()=>tip.remove(),6000); });
+    const tip=document.createElement("span"); tip.className="lh-tip"; tip.style.cssText="margin-left:6px;font-size:.9em;color:#5f6b72"; tip.textContent="Filled in for you. Press Check or Enter to go on.";
+    (inp.closest(".cf-mb")||inp).insertAdjacentElement("afterend",tip); setTimeout(()=>tip.remove(),6000); });
   /* after the box's unit label, if there is one */
-  let at=inp; const nx=inp.nextElementSibling; if(nx&&/^(B|SPAN|SMALL|EM)$/.test(nx.tagName)&&!nx.querySelector("input,button")&&nx.textContent.length<16) at=nx;
+  /* a box in the math style sits inside its own frame, where the box covers the button */
+  let at=inp.closest(".cf-mb")||inp; const nx=at.nextElementSibling; if(nx&&/^(B|SPAN|SMALL|EM)$/.test(nx.tagName)&&!nx.querySelector("input,button")&&nx.textContent.length<16) at=nx;
   at.insertAdjacentElement("afterend",b); inp._lhB=b; };
 /* labs that keep a streak: no credit for a run where Show me was used */
 const G0=A.Game;
