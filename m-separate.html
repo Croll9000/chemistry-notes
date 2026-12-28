@@ -7,7 +7,7 @@
 <title>Separating Mixtures</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=61fcf6cf63">
+<link rel="stylesheet" href="site.css?v=08a2109019">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -76,6 +76,11 @@ canvas.sim,svg.sim{width:100%;max-width:560px;height:auto;background:#fff;border
     </div>
   </section>
 
+  <section class="lab" id="lf">
+    <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Label the Filtration Setup</h3></div>
+    <div id="lf-host" style="padding:16px 18px"></div>
+  </section>
+
   <section class="note">
     <div class="tile"><h2>Filtration and Solubility</h2></div>
     <div class="body">
@@ -119,6 +124,11 @@ canvas.sim,svg.sim{width:100%;max-width:560px;height:auto;background:#fff;border
           <ul><li>When the temperature starts rising, the beaker is swapped for a new one to collect the next component.</li></ul></li>
       </ul>
     </div>
+  </section>
+
+  <section class="lab" id="ld">
+    <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Label the Distillation Setup</h3></div>
+    <div id="ld-host" style="padding:16px 18px"></div>
   </section>
 
   <p class="bridge">Heat the mixture, read the thermometer, and change the beaker at the right moment.</p>
@@ -188,7 +198,11 @@ canvas.sim,svg.sim{width:100%;max-width:560px;height:auto;background:#fff;border
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=61fcf6cf63"></script>
+<script src="site.js?v=ab7c10223f"></script>
+<script src="curve.js?v=e3893aff83"></script>
+<script src="label-builder.js?v=eca04df67d"></script>
+<script src="label-drawings.js?v=013e65d392"></script>
+<script src="label-questions.js?v=cb950f5255"></script>
 <script>(function(){
 
 const A=AS, U=A.U1;
@@ -394,6 +408,8 @@ A.QSet(A.$("#lq-still"),[{"type": "mc", "stem": "Which liquid was collected in t
 A.QSet(A.$("#lq-chrom"),[{"type": "mc", "stem": "In the Chromatography Lab, the pigment that traveled farthest up the paper was", "choices": ["the least soluble in the solvent", "the most soluble in the solvent", "the most attracted to the paper", "the heaviest pigment"], "ans": 2, "explain": "The most soluble pigment travels farthest with the solvent."}],{id:"lq-chrom",title:"Lab Questions"});
 
 })();</script>
+<script>AS.LABEL.quiz(document.getElementById("lf-host"),[AS.LABEL.Q.filtration],{key:"label-builder-filtration"});</script>
+<script>AS.LABEL.quiz(document.getElementById("ld-host"),[AS.LABEL.Q.distillation],{key:"label-builder-distillation"});</script>
 <script>AS.U3.addSources("m-separate");AS.completion(document.querySelector(".wrap"),"m-separate");AS.chrome("m-separate");</script>
 </body>
 </html>
