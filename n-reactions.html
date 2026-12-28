@@ -68,6 +68,11 @@
     <div id="ts-host"></div>
   </section>
 
+  <section class="lab" id="build-nuclear">
+    <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Write the Nuclear Equation</h3></div>
+    <div class="lab-b"><div id="build-nuclear-host"></div></div>
+  </section>
+
   <section class="lab" id="vocab">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
@@ -80,6 +85,9 @@
 
 <script>window.SITE_MODE="gsites";</script>
 <script src="site.js?v=5ad8185f88"></script>
+<script src="particle-kit.js?v=45593815fb"></script>
+<script src="answer-builders.js?v=a17eaf39e6"></script>
+<script src="answer-questions.js?v=330ef0ef85"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -91,6 +99,7 @@ A.VocabCheck(A.$("#vc-host"),[{"s": "The branch of chemistry that studies the nu
 A.QSet(A.$("#qs"),[{"type": "mc", "stem": "In which type of reaction is an atom of one element converted to an atom of a different element?", "choices": ["decomposition", "neutralization", "saponification", "transmutation"], "ans": 4, "explain": "Transmutation changes the nucleus, and so the element."}, {"type": "mc", "stem": "Compared to the energy released in a chemical reaction, the energy released in a nuclear reaction is", "choices": ["much smaller, because no mass is converted", "much smaller, because mass is converted", "much larger, because no mass is converted", "much larger, because mass is converted"], "ans": 4, "explain": "Nuclear reactions convert a small amount of mass into a large amount of energy."}, {"type": "mc", "stem": "Which equation represents artificial transmutation?", "choices": ["<span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">222</span><span class=\"nz-z\">86</span></span><span class=\"nz-s\">Rn</span></span> → <span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">218</span><span class=\"nz-z\">84</span></span><span class=\"nz-s\">Po</span></span> + <span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">4</span><span class=\"nz-z\">2</span></span><span class=\"nz-s\">He</span></span>", "<span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">27</span><span class=\"nz-z\">13</span></span><span class=\"nz-s\">Al</span></span> + <span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">4</span><span class=\"nz-z\">2</span></span><span class=\"nz-s\">He</span></span> → <span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">30</span><span class=\"nz-z\">15</span></span><span class=\"nz-s\">P</span></span> + <span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">1</span><span class=\"nz-z\">0</span></span><span class=\"nz-s\">n</span></span>", "<span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">3</span><span class=\"nz-z\">1</span></span><span class=\"nz-s\">H</span></span> → <span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">3</span><span class=\"nz-z\">2</span></span><span class=\"nz-s\">He</span></span> + <span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">0</span><span class=\"nz-z\">−1</span></span><span class=\"nz-s\">e</span></span>", "<span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">90</span><span class=\"nz-z\">38</span></span><span class=\"nz-s\">Sr</span></span> → <span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">90</span><span class=\"nz-z\">39</span></span><span class=\"nz-s\">Y</span></span> + <span class=\"nz\"><span class=\"nz-n\"><span class=\"nz-a\">0</span><span class=\"nz-z\">−1</span></span><span class=\"nz-s\">e</span></span>"], "ans": 2, "explain": "Only this reaction needs a nucleus to be struck by a particle."}, {"type": "mc", "stem": "A chemical reaction differs from a nuclear reaction because in a chemical reaction", "choices": ["the nuclei of the atoms do not change", "new elements are formed", "mass is converted into energy", "protons are gained or lost"], "ans": 1, "explain": "Chemical reactions only involve electrons."}, {"type": "cr", "stem": "Uranium-238 changes into thorium-234 without being struck by any particle. Identify the type of transmutation, and explain your answer using your knowledge of what makes a transmutation natural or artificial.", "parts": ["Type and explanation"], "model": ["Natural transmutation, because the uranium-238 nucleus decays spontaneously, without being bombarded by another particle."], "noCredit": "“Natural” with no explanation, or “artificial”."}]);
 
 })();</script>
+<script>AS.BUILD.lesson("nuclear",document.getElementById("build-nuclear-host"),"n-reactions");</script>
 <script>AS.U3.addSources("n-reactions");AS.completion(document.querySelector(".wrap"),"n-reactions");AS.chrome("n-reactions");</script>
 </body>
 </html>

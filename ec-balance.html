@@ -48,6 +48,11 @@
     <div id="ts-host"></div>
   </section>
 
+  <section class="lab" id="build-half">
+    <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Write the Overall Equation</h3></div>
+    <div class="lab-b"><div id="build-half-host"></div></div>
+  </section>
+
   <section class="lab" id="vocab">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
@@ -60,6 +65,9 @@
 
 <script>window.SITE_MODE="gsites";</script>
 <script src="site.js?v=5ad8185f88"></script>
+<script src="particle-kit.js?v=45593815fb"></script>
+<script src="answer-builders.js?v=a17eaf39e6"></script>
+<script src="answer-questions.js?v=330ef0ef85"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -74,6 +82,7 @@ A.VocabCheck(A.$("#vc-host"),[{"s": "When balancing a redox reaction, the electr
 A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Given the unbalanced ionic equation 3Mg + ___Fe<sup>3+</sup> → 3Mg<sup>2+</sup> + ___Fe. When this equation is balanced, both Fe<sup>3+</sup> and Fe have a coefficient of", "choices": ["1, because a total of 6 electrons is transferred", "2, because a total of 6 electrons is transferred", "1, because a total of 3 electrons is transferred", "2, because a total of 3 electrons is transferred"], "ans": 2, "explain": "3 Mg lose 6 electrons; each Fe³⁺ gains 3."}, {"type": "mc", "stem": "Which redox equation is correctly balanced?", "choices": ["Cr(s) + 3Fe<sup>2+</sup>(aq) → 2Cr<sup>3+</sup>(aq) + Fe(s)", "Pb(s) + 2H<sup>+</sup>(aq) → Pb<sup>2+</sup>(aq) + H<sub>2</sub>(g)", "Pb(s) + Ag<sup>+</sup>(aq) → Pb<sup>2+</sup>(aq) + Ag(s)", "Zn(s) + Br<sub>2</sub>(aq) → Zn<sup>2+</sup>(aq) + Br<sup>−</sup>(aq)"], "ans": 2, "explain": "Atoms and charge both balance."}, {"type": "mc", "stem": "Given the reaction ___Mg + ___Cr<sup>3+</sup> → ___Mg<sup>2+</sup> + ___Cr. When the equation is correctly balanced using smallest whole numbers, the coefficient of Cr<sup>3+</sup> is", "choices": ["1", "2", "3", "6"], "ans": 2, "explain": "3Mg + 2Cr³⁺ → 3Mg²⁺ + 2Cr: 6 electrons are lost and 6 are gained."}, {"type": "cr", "stem": "Fuel cells react hydrogen with oxygen: H<sub>2</sub>(g) + O<sub>2</sub>(g) → H<sub>2</sub>O(g). State the number of moles of electrons that are gained when 5.0 moles of electrons are lost in this reaction.", "parts": ["Moles of electrons gained"], "model": ["5.0 mol"], "noCredit": "Any value other than 5.0 mol."}, {"type": "cr", "stem": "Balance the equation Al + Ag<sup>+</sup> → Al<sup>3+</sup> + Ag, using the smallest whole-number coefficients.", "parts": ["Balanced equation"], "model": ["Al + 3Ag<sup>+</sup> → Al<sup>3+</sup> + 3Ag"], "noCredit": "Al + Ag⁺ → Al³⁺ + Ag (charge not balanced)."}]);
 
 })();</script>
+<script>AS.BUILD.lesson("half",document.getElementById("build-half-host"),"ec-balance");</script>
 <script>AS.U3.addSources("ec-balance");AS.completion(document.querySelector(".wrap"),"ec-balance");AS.chrome("ec-balance");</script>
 </body>
 </html>
