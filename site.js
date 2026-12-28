@@ -8092,7 +8092,7 @@ S.BurgerLab=function(host){ let buns=12, pat=3;
   paint(); };
 /* particles: H2 + O2 → H2O; choose how many of each and watch which runs out */
 S.LimitSim=function(host){ let nH=6, nO=2, t=-1, t0=0;
-  host.innerHTML=`<div><div class="controls" style="justify-content:center;flex-wrap:wrap"><label>H<sub>2</sub> molecules <input type="range" min="1" max="10" value="6" data-k="h"> <b data-v="h">6</b></label><label>O<sub>2</sub> molecules <input type="range" min="1" max="6" value="2" data-k="o"> <b data-v="o">2</b></label><button class="btn" type="button" data-r="go">React</button></div><p class="center" style="margin:4px 0">${S.eqHTML({r:["H2","O2"],p:["H2O"],c:[2,1,2]})}</p><div class="center" data-r="pic"></div><div class="status" data-r="msg" style="margin-top:6px"></div></div>`;
+  host.innerHTML=`<div><div class="controls" style="justify-content:center;flex-wrap:wrap"><label>H<sub>2</sub> molecules <input type="range" min="2" max="10" step="2" value="6" data-k="h"> <b data-v="h">6</b></label><label>O<sub>2</sub> molecules <input type="range" min="1" max="6" value="2" data-k="o"> <b data-v="o">2</b></label><button class="btn" type="button" data-r="go">React</button></div><p class="center" style="margin:4px 0">${S.eqHTML({r:["H2","O2"],p:["H2O"],c:[2,1,2]})}</p><div class="center" data-r="pic"></div><div class="status" data-r="msg" style="margin-top:6px"></div></div>`;
   const pic=host.querySelector('[data-r="pic"]'), msg=host.querySelector('[data-r="msg"]');
   const pos=(i,n,x0,w,y0)=>[x0+20+(i%4)*(w/4),y0+20+Math.floor(i/4)*36];
   function draw(){ if(!host.isConnected) return; const rx=Math.min(Math.floor(nH/2),nO), u=t<0?0:Math.min(1,(performance.now()-t0)/1600), W=640;
