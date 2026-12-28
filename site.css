@@ -3279,7 +3279,7 @@ h4.th-e{color:#b00000}h4.th-s{color:#1d5bb0}
 .rx-note{font-size:15px;color:#4a5257}
 /* name / formula games */
 .og-pic{display:flex;justify-content:center;padding:6px 0;min-height:120px;align-items:center}
-.og-in{font-size:18px;padding:8px 10px;border:1.5px solid #9fb3bb;border-radius:8px;min-width:260px}
+.og-in{font-size:18px;padding:8px 10px;border:1.5px solid #9fb3bb;border-radius:8px;min-width:min(260px,100%);max-width:100%;box-sizing:border-box}
 .og-in.ok{background:var(--good-bg);border-color:#00843c}.og-in.no{background:var(--bad-bg);border-color:#c40000}
 .og-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
 .og-tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:46px;padding:6px;border-radius:10px}
@@ -3317,7 +3317,7 @@ h4.th-e{color:#b00000}h4.th-s{color:#1d5bb0}
 .og-fig figcaption{font:600 14px Inter,Arial;color:#0E5F72;text-align:center}
 .og-fig .og-cond{font-size:19px}
 .og-col{display:flex;flex-direction:column;align-items:center;width:100%}
-.og-card .og-opts.og-pair{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.og-card .og-opts.og-pair{grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))}
 .og-pair .og-opt b{font-size:18px;color:#0E5F72}
 
 /* Dec 24: focused reaction simulators (O.RxSim) and speed control */
