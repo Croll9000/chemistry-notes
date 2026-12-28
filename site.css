@@ -4015,6 +4015,7 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 .og-slots:has(>.og-arrow)>.og-slot,.og-slots:has(>.og-arrow) .da-slot{min-width:0!important;width:100%!important;box-sizing:border-box}.og-slots:has(>.og-arrow) .dd-card{padding:2px 0!important;min-width:0!important;width:100%}
 .en-src{min-width:0!important;width:auto!important;padding:2px!important}.en-src .og-card small:last-child{display:none!important}.en-src .og-card b{font-size:20px}}
 
+.bn-say{display:none}
 @media(max-width:560px){
 /* Unit 4 on a phone: wide pictures, flowcharts and periodic tables keep a size that can be read, and swipe sideways */
 :is(#len-art,#str-art,#order-art,#bp-art,#st-art,#visc-art,#sol-art,#hero-live,#polstr-art,#spec-art,#solv-art),:is(#ble-host,#bs-host) .g-stage,:is(#tug-host .loc,#bm-host .rg-pt,#h-maker .rg-pt,#nb-pt .mpt),:is(#wf-name,#wf-formula,#fn-host,#ff-host,#pp-host,#h-pol) :is(.wf-chart,.fl-chart),:is(#pl-host,#vr-host) .g-stage{overflow-x:auto;max-width:100%;display:block;text-align:left}
@@ -4027,7 +4028,7 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 /* drawings with things to drag: a finger on a tool drags it, and a finger anywhere else swipes or scrolls */
 :is(#pl-host,#vr-host) .g-stage>svg{width:480px!important;max-width:none!important;touch-action:pan-x pan-y!important}:is(#pl-host [data-tool],#vr-host [data-lens]){touch-action:none}
 :is(#pl-host,#ble-host,#bs-host,#vr-host) .g-stage>:not(svg){position:sticky;left:0;max-width:100%}
-#pl-host .bench text{font-size:16px}#pl-host .bench text[font-size="15"]{font-size:20px}
+#pl-host .bench text{font-size:16px}#pl-host .bn-msg{display:none}#pl-host .bn-say{display:block;margin:6px 0;padding:8px 10px;border-radius:8px;background:#fff;border:1px solid #d9c9ac;font-weight:700;font-size:15px;min-height:4.6em}#pl-host .bench text[font-size="15"]{font-size:20px}
 #vr-host .g-stage>svg text[font-size="14"]{font-size:19px}#vr-host .g-stage>svg text:is([font-size="11"],[font-size="11.5"],[font-size="13"]){font-size:16px}
 #bb-host svg.sim text[font-size="13"]{font-size:22px}#bb-host svg.sim text:is([font-size="15"],[font-size="17"]){font-size:26px}
 :is(#lp-host,#mp-host) [data-r="mic"]>text[font-size="14"]{font-size:21px}#mp-host [data-r="mic"]>text[font-size="10.5"]{font-size:16px}#mp-host [data-r="mic"]>text[font-size="12"]{font-size:18px}

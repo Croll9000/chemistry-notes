@@ -5675,7 +5675,7 @@ B.Bench=function(host){
   const g=A.Game(host,{how:"Drag a tool onto the sample: the magnifier to zoom in, the hammer to strike it, the burner to heat it, the beaker to add water and the tester probes to check conductivity. In Mystery mode, identify the hidden solid from your results.",scoreText:()=>mode==="mystery"?`Mysteries solved ${right}`:""});
   g.seg("Mode",[["explore","Explore"],["mystery","Mystery solid"]],mode,v=>{ mode=v; if(v==="mystery") newMystery(); else { hidden=null; fresh(); } g.paint(); });
   g.button("Start over",()=>fresh(),"ghost");
-  g.stage.innerHTML=`<div class="pl-pick qc-o" style="margin-bottom:8px"></div><svg class="sim bench" viewBox="0 0 720 424" style="touch-action:none" role="img" aria-label="Lab bench with a sample and tools: magnifier, hammer, conductivity tester, burner and a beaker of water"></svg><div class="pl-ans" style="margin-top:10px"></div><div class="tbl-wrap bn-tbl"></div>`;
+  g.stage.innerHTML=`<div class="pl-pick qc-o" style="margin-bottom:8px"></div><svg class="sim bench" viewBox="0 0 720 424" style="touch-action:none" role="img" aria-label="Lab bench with a sample and tools: magnifier, hammer, conductivity tester, burner and a beaker of water"></svg><p class="bn-say" aria-live="polite"></p><div class="pl-ans" style="margin-top:10px"></div><div class="tbl-wrap bn-tbl"></div>`;
   const $=c=>g.stage.querySelector(c), svg=$("svg.bench"), SX=360, SY=250;
   const K=()=>mode==="mystery"?hidden:key, S=()=>B.SUBST[K()], F=()=>B.BENCHFACT[K()];
   function fresh(){ gen++; st={}; tools={...HOME}; Object.keys(tools).forEach(t=>tools[t]=HOME[t].slice()); lensOn=false; msgT="Drag a tool onto the sample."; anim=null; g.msg(""); pick(); }
@@ -5741,7 +5741,8 @@ B.Bench=function(host){
     const [lx,ly]=tools.lens; const inner= lensOn? B.substPic(k).replace("<svg ",`<svg x="-62" y="-46" width="124" height="92" `) : "";
     s+=`<g data-tool="lens" tabindex="0" role="button" aria-label="magnifying glass" style="cursor:grab">${B.lensSVG(lx,ly,52,inner,"")}${!lensOn&&Math.hypot(lx-HOME.lens[0],ly-HOME.lens[1])<4?`<text x="${lx}" y="${ly+80}" text-anchor="middle" font-family="Inter,Arial" font-size="12" fill="#5f6b72">magnifier</text>`:""}</g>`;
     { const words=String(msgT).replace(/<[^>]+>/g,"").split(" "), L=[""]; words.forEach(w=>{ if((L[L.length-1]+" "+w).length>78&&L.length<3) L.push(w); else L[L.length-1]+=(L[L.length-1]?" ":"")+w; }); const hh=L.length*16+12;
-      s+=`<rect x="110" y="${416-hh}" width="500" height="${hh}" rx="8" fill="#fff" opacity=".95" stroke="#d9c9ac"/>${L.map((l,i)=>`<text x="${SX}" y="${416-hh+21+i*16}" text-anchor="middle" font-family="Inter,Arial" font-size="12.5" font-weight="700" fill="#1b2328">${l}</text>`).join("")}`; }
+      { const say=$(".bn-say"); if(say.dataset.t!==msgT){ say.dataset.t=msgT; say.innerHTML=msgT; } }
+      s+=`<g class="bn-msg"><rect x="110" y="${416-hh}" width="500" height="${hh}" rx="8" fill="#fff" opacity=".95" stroke="#d9c9ac"/>${L.map((l,i)=>`<text x="${SX}" y="${416-hh+21+i*16}" text-anchor="middle" font-family="Inter,Arial" font-size="12.5" font-weight="700" fill="#1b2328">${l}</text>`).join("")}</g>`; }
     svg.innerHTML=s; requestAnimationFrame(draw); }
   fresh(); requestAnimationFrame(draw); };
 
