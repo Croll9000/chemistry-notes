@@ -7,7 +7,7 @@
 <title>Conservation Laws</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=61fcf6cf63">
+<link rel="stylesheet" href="site.css?v=cd3deb3afb">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -33,7 +33,7 @@
         <li><span class="def">Law of Conservation of Mass</span> – mass (matter) cannot be created or destroyed.</li>
         <li>In any chemical reaction, the total mass of the reactants must be equal to the total mass of the products.</li>
       </ul>
-      <div class="center" id="scale-art"></div>
+      <div class="center pic-sw" style="--sw:480px" id="scale-art"></div>
       <div class="center"><div class="callout">When combined, the mass of the reactants equals the mass of the products.</div></div>
     </div>
   </section>
@@ -168,7 +168,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=4e75510e8c"></script>
+<script src="site.js?v=8927ae33c7"></script>
 <script>(function(){
 
 const A=AS, R=A.U5, B=A.U4, sub=R.sub;
@@ -187,8 +187,8 @@ A.MASSLAB.Lab(A.$("#fl-host"),{questions:A.$("#lq-fl")});
  {eq:{r:["Mg","O2"],p:["MgO"],c:[2,1,2]},m:[4.86,3.20,null],story:"A 4.86 g strip of magnesium ribbon burns completely in 3.20 g of oxygen gas. What mass of magnesium oxide forms?"},
  {eq:{r:["CaCO3"],p:["CaO","CO2"],c:[1,1,1]},m:[10.00,5.60,null],story:"Heating 10.00 g of calcium carbonate produces 5.60 g of calcium oxide and some carbon dioxide gas. What mass of carbon dioxide forms?"},
  {eq:{r:["H2","O2"],p:["H2O"],c:[2,1,2]},m:[null,16.00,18.02],story:"Hydrogen gas reacts with 16.00 g of oxygen gas to produce 18.02 g of water. What mass of hydrogen gas reacted?"},
- {eq:{r:["Fe","S"],p:["FeS"],c:[1,1,1]},m:[5.58,null,8.79],story:"5.58 g of iron filings are heated with sulfur. 8.79 g of iron(II) sulfide forms, and nothing is left over. What mass of sulfur reacted?"},
- {eq:{r:["CH4","O2"],p:["CO2","H2O"],c:[1,2,1,2]},m:[16.0,64.0,44.0,null],story:"16.0 g of methane burns in 64.0 g of oxygen gas, producing 44.0 g of carbon dioxide and some water. What mass of water forms?"},
+ {eq:{r:["Fe","S"],p:["FeS"],c:[1,1,1]},m:[5.58,null,8.78],story:"5.58 g of iron filings are heated with sulfur. 8.78 g of iron(II) sulfide forms, and nothing is left over. What mass of sulfur reacted?"},
+ {eq:{r:["CH4","O2"],p:["CO2","H2O"],c:[1,2,1,2]},m:[16.0,64.0,44.0,null],d:1,story:"16.0 g of methane burns in 64.0 g of oxygen gas, producing 44.0 g of carbon dioxide and some water. What mass of water forms?"},
  {eq:{r:["Zn","HCl"],p:["ZnCl2","H2"],c:[1,2,1,1]},m:[6.54,7.29,null,0.20],story:"6.54 g of zinc reacts completely with 7.29 g of hydrogen chloride, releasing 0.20 g of hydrogen gas. What mass of zinc chloride forms?"}]; R.MissingMass(A.$("#mm-host"),SET); })();
 R.EnergyBalance(A.$("#eb-host"));
 /* conservation of atoms */
@@ -214,19 +214,24 @@ A.$("#energy-art").innerHTML=`<div class="en-cards"><div class="en-card en-exo">
 (function(){ const host=A.$("#cc-host"); const P=(t,n,q)=>({t,n,q});
   const SET=[{l:[P("Cu",3,1),P("Fe",1,0)],r:[P("Fe",1,3),P("Cu",3,0)]},{l:[P("Zn",1,0),P("Cu",1,2)],r:[P("Zn",1,2),P("Cu",1,0)]},{l:[P("Al",1,0),P("Fe",1,3)],r:[P("Al",1,3),P("Fe",1,0)]},{l:[P("Mg",1,0),P("Ag",1,1)],r:[P("Mg",1,2),P("Ag",1,0)]},
    {l:[P("Cl2",1,0),P("Br",2,-1)],r:[P("Cl",2,-1),P("Br2",1,0)]},{l:[P("Na",1,0),P("H",2,1)],r:[P("Na",1,1),P("H2",1,0)]},{l:[P("Fe",1,0),P("Cu",1,2)],r:[P("Fe",1,3),P("Cu",1,0)]},{l:[P("Mg",1,0),P("Ag",2,1)],r:[P("Mg",1,2),P("Ag",2,0)]},{l:[P("Zn",1,0),P("H",2,1)],r:[P("Zn",1,2),P("H2",1,0)]}];
-  let cur=null, done=0, pick=null; const g=A.Game(host,{how:"For each kind of particle, multiply the number of particles by the charge of one particle. Add each side, then decide whether charge is conserved.",scoreText:()=>`Checked ${done}`});
+  let cur=null, done=0, pick=null, tries={}; const g=A.Game(host,{how:"For each kind of particle, multiply the number of particles by the charge of one particle. Add each side, then decide whether charge is conserved.",scoreText:()=>`Checked ${done}`});
   g.button("Check",()=>check()); g.button("New equation",()=>next(),"ghost");
   g.stage.innerHTML=`<div class="center" data-r="eq" style="font-size:28px;font-weight:800;margin-bottom:8px"></div><div class="tbl-wrap" data-r="t"></div><div class="qc"><div class="qc-o" data-r="o" style="justify-content:center"><button type="button" data-v="yes">Charge is conserved</button><button type="button" data-v="no">Charge is not conserved</button></div></div>`;
-  const $=k=>g.stage.querySelector(`[data-r="${k}"]`); A.$$("[data-v]",g.stage).forEach(b=>b.addEventListener("click",()=>{ pick=b.dataset.v; }));
+  const $=k=>g.stage.querySelector(`[data-r="${k}"]`); A.$$("[data-v]",g.stage).forEach(b=>b.addEventListener("click",()=>{ pick=b.dataset.v; mark(); }));
+  const mark=()=>A.$$("[data-v]",g.stage).forEach(b=>{ b.className=b.dataset.v===pick?"sel":""; b.setAttribute("aria-pressed",String(b.dataset.v===pick)); });
   const sp=p=>`${sub(p.t)}${p.q?`<sup>${Math.abs(p.q)>1?Math.abs(p.q):""}${p.q>0?"+":"−"}</sup>`:""}`, lab=p=>`${p.n>1?p.n:""}${sp(p)}`, q1=q=>q>0?`+${q}`:q<0?`−${-q}`:"0";
-  function next(){ let c; do{ c=A.pick(SET); } while(c===cur); cur=c; pick=null; g.fresh(); g.msg(""); A.$$("[data-v]",g.stage).forEach(b=>b.className="");
+  function next(){ let c; do{ c=A.pick(SET); } while(c===cur); cur=c; pick=null; tries={}; g.fresh(); g.msg(""); mark();
     $("eq").innerHTML=`${c.l.map(lab).join(" + ")} → ${c.r.map(lab).join(" + ")}`;
     const rows=(L,side)=>L.map((p,i)=>`<tr><td>${side}</td><td><b>${sp(p)}</b></td><td>${p.n}</td><td>×</td><td>${q1(p.q)}</td><td>=</td><td><input class="inp id-bx" data-k="${side[0]}${i}" style="width:58px"></td></tr>`).join("");
     $("t").innerHTML=`<table class="nt calc-t" style="max-width:620px"><tr><th>Side</th><th>Atom or ion</th><th>How many<br><small>(coefficient)</small></th><th>×</th><th>Charge on each one</th><th>=</th><th>Total charge</th></tr>${rows(c.l,"Reactants")}<tr class="calc-tot"><td colspan="6" style="text-align:right"><b>Total charge of the reactants</b></td><td><input class="inp id-bx" data-k="TL" style="width:58px"></td></tr>${rows(c.r,"Products")}<tr class="calc-tot"><td colspan="6" style="text-align:right"><b>Total charge of the products</b></td><td><input class="inp id-bx" data-k="TR" style="width:58px"></td></tr></table>`; }
   const num=s=>{ s=String(s).trim().replace(/[−–]/g,"-"); const m=s.match(/^([+-]?)(\d+)([+-]?)$/); if(!m) return NaN; return ((m[1]||m[3])==="-"?-1:1)*+m[2]; };
   function check(){ const c=cur, T=$("t"), v=k=>num(T.querySelector(`[data-k="${k}"]`).value), tot=L=>L.reduce((a,p)=>a+p.q*p.n,0);
-    for(const [L,pf] of [[c.l,"R"],[c.r,"P"]]) for(let i=0;i<L.length;i++){ const p=L[i]; if(v(pf+i)!==p.q*p.n){ g.lose(); return g.msg(`${sp(p)}: ${p.n} × (${q1(p.q)}) = ? A neutral atom or molecule has a charge of 0.`,"bad"); } }
-    if(v("TL")!==tot(c.l)){ g.lose(); return g.msg("Add the reactant totals.","bad"); } if(v("TR")!==tot(c.r)){ g.lose(); return g.msg("Add the product totals.","bad"); }
+    /* one box at a time: an empty box is not a wrong answer, and the setup appears after three tries in the same box */
+    const box=(k,want,ask,hint,setup)=>{ if(!T.querySelector(`[data-k="${k}"]`).value.trim()){ g.msg(ask,"warn"); return false; } if(v(k)===want) return true; g.lose(); tries[k]=(tries[k]||0)+1; g.msg(hint+(tries[k]>=3?" "+setup:""),"bad"); return false; };
+    const sum=(L)=>L.map(p=>`(${q1(p.q*p.n)})`).join(" + ")+" = ?";
+    for(const [L,pf,side] of [[c.l,"R","reactants"],[c.r,"P","products"]]){
+      for(let i=0;i<L.length;i++){ const p=L[i]; if(!box(pf+i,p.q*p.n,`Type the total charge of ${sp(p)} in the ${side}. Include the sign.`,p.q?`${sp(p)}: multiply how many there are by the charge on each one, and include the sign.`:`${sp(p)} has no charge written on it. What is the charge of a neutral particle?`,`${p.n} × (${q1(p.q)}) = ?`)) return; }
+      if(!box("T"+(pf==="R"?"L":"R"),tot(L),`Type the total charge of the ${side}.`,`Add the charges of the ${side}. Watch the signs.`,sum(L))) return; }
     if(!pick) return g.msg("Now choose: is charge conserved?","warn");
     const same=tot(c.l)===tot(c.r); if((pick==="yes")===same){ if(g.win()) done++; g.paint(); g.msg(same?`✔ Both sides total ${q1(tot(c.l))}: charge is conserved.`:`✔ The reactants total ${q1(tot(c.l))} but the products total ${q1(tot(c.r))}. This equation does not conserve charge, so it cannot be correct as written.`,"good"); }
     else { g.lose(); g.msg(`Compare the two totals: ${q1(tot(c.l))} and ${q1(tot(c.r))}.`,"bad"); } }

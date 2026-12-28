@@ -3570,7 +3570,7 @@ P.CardSort=function(host){
 /* ---------- tap-to-sort: show an item, click the category it belongs to ---------- */
 P.TapSort=function(host,o){
   const g=A.Game(host,{how:(o.how?o.how+" ":"")+"Drag the card onto your choice, or click the choice."});
-  const nav=g.button("Skip",()=>next(),"ghost");
+  const nav=g.button("Next card",()=>next(),"ghost");
   let picOn=!!o.picOn;
   if(o.picToggle){ const lab=A.h("label",{class:"chk"}); lab.innerHTML=`<input type="checkbox"${picOn?" checked":""}> ${o.picToggle}`; lab.querySelector("input").addEventListener("change",ev=>{ picOn=ev.target.checked; paintPic(); }); g.opts.appendChild(lab); }
   g.stage.innerHTML=`<div class="qp ts-qp"><div class="ts-t"><small>${(o.prompt||"Which one?").trim()}</small><div class="qp-t" data-r="q"></div></div><div data-r="pic" class="ts-pic"></div></div><div class="qc"><div class="qc-o" data-r="o"></div></div><div class="ts-rv" data-r="rv" hidden></div>`;
@@ -3587,9 +3587,9 @@ P.TapSort=function(host,o){
     const O=$("o"); O.innerHTML=""; delete O.dataset.done;
     o.choices.forEach(([k,lbl])=>{ const b=A.h("button",{type:"button"},lbl); b.addEventListener("click",()=>{ if(O.dataset.done) return;
       if(k===cur[1]){ b.classList.add("right"); O.dataset.done=1; g.win(); g.msg("✔ "+(cur[2]||""),"good");
-        /* optional reveal panel (e.g. before/after diagrams): stays up until the student presses Next */
+        /* the reason stays on the screen until the student presses Next; an optional panel (such as before and after diagrams) has its own Next */
         if(o.reveal){ nav.style.display="none"; const rv=$("rv"); rv.innerHTML=o.reveal(cur); const nb=A.h("button",{class:"btn sm",type:"button"},"Next"); nb.addEventListener("click",next); rv.appendChild(A.h("div",{class:"ts-next"})).appendChild(nb); rv.hidden=false; }
-        else g.later(next,1900); }
+        }
       else { b.classList.add("wrong"); g.lose(); g.msg((cur[3]&&/\s/.test(cur[3])?cur[3]:"")||(o.hint&&typeof o.hint==="object"?o.hint[k]:o.hint)||`“${lbl}” doesn’t fit here. Read the clue again.`,"bad"); } }); O.appendChild(b); }); }
   next();
 };
@@ -6620,8 +6620,8 @@ R.Predict=function(host,o){ let order=[], k=0, cur=null, done=0;
     holder.innerHTML=`<div class="id-title">Predict the products: <b>${lhs} → ?</b></div>${o.side?`<div class="pr-side">${o.side(it)}</div>`:""}<div class="id-steps"></div>`;
     const steps=[];
     (o.steps||["cat","write","bal"]).forEach(st=>{
-      if(st==="type") steps.push({title:"Synthesis or decomposition?",body:el=>choice(el,[["syn","Synthesis: two or more substances combine"],["dec","Decomposition: one compound breaks apart"]],"How many reactants are there?"),check:el=>!el._v?"Choose one.":el._v===(it.r.length===1?"dec":"syn")?true:(it.r.length===1?"There is only one reactant, and it breaks apart: decomposition.":"Two reactants combine into one product: synthesis."),good:it.r.length===1?"Decomposition: one reactant breaks apart.":"Synthesis: the reactants combine."});
-      if(st==="cat") steps.push({title:o.catTitle||"What kind of reaction is it?",body:el=>choice(el,(o.cats||[]).filter(c=>!c[2]||c[2]===(it.r.length===1?"dec":"syn")),o.catPrompt||"Use the table in the notes."),check:el=>!el._v?"Choose one.":el._v===it.cat?true:(o.catHint?o.catHint(it,el._v):"Look again at the types of reactants."),good:o.catGood?o.catGood(it):"Correct."});
+      if(st==="type") steps.push({title:"Synthesis or decomposition?",body:el=>choice(el,[["syn","Synthesis: two or more substances combine"],["dec","Decomposition: one compound breaks apart"]],"How many reactants are there?"),check:(el,_,t)=>!el._v?"Choose one.":el._v===(it.r.length===1?"dec":"syn")?true:"Count the substances before the arrow. Does this reaction start with one substance or with two?"+(t<3?"":it.r.length===1?" There is one, and it breaks apart: decomposition.":" There are two, and they combine: synthesis."),good:it.r.length===1?"Decomposition: one reactant breaks apart.":"Synthesis: the reactants combine."});
+      if(st==="cat") steps.push({title:o.catTitle||"What kind of reaction is it?",body:el=>choice(el,(o.cats||[]).filter(c=>!c[2]||c[2]===(it.r.length===1?"dec":"syn")),o.catPrompt||"Use the table in the notes."),check:(el,_,t)=>!el._v?"Choose one.":el._v===it.cat?true:t<3?"Look again at the kinds of substances in the reactants.":`${o.catHint?o.catHint(it,el._v)+" ":""}The answer is “${(o.cats.find(c=>c[0]===it.cat)||[,""])[1]}.”`,good:o.catGood?o.catGood(it):"Correct."});
       if(st==="active") steps.push({title:"Compare their activity",body:el=>{ choice(el,it.cmp.map(e=>[e,sub(e)]),`Find ${it.cmp.map(sub).join(" and ")} on the activity series. Which one is more active (higher on the list)?`); el.insertAdjacentHTML("beforeend",R.actTable(it.cmp)); },check:el=>!el._v?"Choose one.":el._v===it.more?true:"Higher on the activity series means more active. Look again.",good:`${sub(it.more)} is more active.`});
       if(st==="react") steps.push({title:"Does a reaction occur?",body:el=>choice(el,[["yes","Yes, a reaction occurs"],["no","No reaction"]],o.reactPrompt||"A reaction occurs only if the lone element is more active than the element it would replace."),check:el=>!el._v?"Choose one.":(el._v==="no")===!!it.none?true:(it.none?o.noHint(it):o.yesHint(it)),good:it.none?"No reaction occurs.":"A reaction occurs."});
       if(st==="ions") steps.push({title:"Find the positive and negative ions",body:el=>{ el.innerHTML=`<p class="muted" style="margin:0 0 6px">Click each ion in the reactants. One click marks it <b style="color:#005ea3">positive (+)</b>, a second click marks it <b style="color:#c40000">negative (−)</b>, a third click clears it.</p><div class="dr-eq">${it.r.map((f,k)=>{ const [a,b]=R.splitIonic(f); return `${k?`<span class="dr-op">+</span>`:""}<span class="dr-cmp"><button type="button" class="dr-part" data-i="${2*k}"><span class="dr-badge"></span>${sub(a)}</button><button type="button" class="dr-part" data-i="${2*k+1}"><span class="dr-badge"></span>${sub(b)}</button></span>`; }).join("")}<span class="dr-op">→</span><span class="dr-op">?</span></div><div class="dr-key"><span class="dr-kp">+ positive ion</span><span class="dr-kn">− negative ion</span></div>`;
@@ -6638,20 +6638,21 @@ R.Predict=function(host,o){ let order=[], k=0, cur=null, done=0;
           A.$$(".dr-pool .dr-ion",el).forEach(chip=>{ const i=+chip.dataset.i;
             chip.addEventListener("pointerdown",ev=>{ ev.preventDefault(); const r=chip.getBoundingClientRect(); const fl=chip.cloneNode(true); fl.classList.add("dr-fly"); fl.classList.remove("used"); fl.style.left=r.left+"px"; fl.style.top=r.top+"px"; document.body.appendChild(fl); const ox=ev.clientX, oy=ev.clientY; let moved=false, raf=0, px=0, py=0;
               const mv=e=>{ px=e.clientX-ox; py=e.clientY-oy; if(Math.hypot(px,py)>4) moved=true; if(!raf) raf=requestAnimationFrame(()=>{ raf=0; fl.style.transform=`translate3d(${px}px,${py}px,0)`; }); const h=hit(e); A.$$(".dr-box",el).forEach(s=>s.classList.toggle("hov",s===h)); };
-              const up=e=>{ window.removeEventListener("pointermove",mv); window.removeEventListener("pointerup",up); fl.remove(); A.$$(".dr-box",el).forEach(s=>s.classList.remove("hov"));
+              const up=e=>{ window.removeEventListener("pointermove",mv); window.removeEventListener("pointerup",up); window.removeEventListener("pointercancel",up); fl.remove(); A.$$(".dr-box",el).forEach(s=>s.classList.remove("hov")); if(e.type==="pointercancel") return;
                 if(!moved){ pick=pick===i?null:i; A.$$(".dr-pool .dr-ion",el).forEach(c=>c.classList.toggle("sel",+c.dataset.i===pick)); return; } const h=hit(e); if(h) place(i,+h.dataset.k); };
-              window.addEventListener("pointermove",mv); window.addEventListener("pointerup",up); }); });
+              window.addEventListener("pointermove",mv); window.addEventListener("pointerup",up); window.addEventListener("pointercancel",up); }); });
           A.$$(".dr-box",el).forEach(bx=>{ const go=()=>{ if(pick===null) return; place(pick,+bx.dataset.k); pick=null; A.$$(".dr-pool .dr-ion",el).forEach(c=>c.classList.remove("sel")); }; bx.addEventListener("click",go); bx.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } }); });
           el._place=place; },
-        check:el=>{ for(const b of el._b){ if(b.p===undefined||b.n===undefined) return "Each new compound needs one positive ion and one negative ion."; }
-          for(const b of el._b){ if(b.n===b.p+1) return `${it.ions[b.p][0]} and ${it.ions[b.n][0]} are already partners in ${sub(it.r[b.p/2])}. Swap: each positive ion takes the negative ion from the other compound.`; } return true; },
+        check:(el,_,t)=>{ for(const b of el._b){ if(b.p===undefined||b.n===undefined) return "Each new compound needs one positive ion and one negative ion."; }
+          for(const b of el._b){ if(b.n===b.p+1) return `${it.ions[b.p][0]} and ${it.ions[b.n][0]} are already partners in ${sub(it.r[b.p/2])}. Swap: each positive ion takes the negative ion from the other compound.${t<3?"":` ${it.ions[0][0]} pairs with ${it.ions[3][0]}, and ${it.ions[2][0]} pairs with ${it.ions[1][0]}.`}`; } return true; },
         good:`${it.ions[0][0]} pairs with ${it.ions[3][0]}, and ${it.ions[2][0]} pairs with ${it.ions[1][0]}.`});
       if(st==="rt") steps.push({title:"Does a solid, water, or a gas form? Use the Reference Table",body:el=>{ const prods=it.p||[];
           el.innerHTML=`<div class="rt-box"><b>Reference Table: Selected Ions Forming Aqueous Solutions</b><span>Group 1 ions (Li<sup>+</sup>, Na<sup>+</sup>, K<sup>+</sup>, …) · ammonium, NH<sub>4</sub><sup>+</sup> · acetate, C<sub>2</sub>H<sub>3</sub>O<sub>2</sub><sup>−</sup> · chlorate, ClO<sub>3</sub><sup>−</sup> · hydrogen carbonate, HCO<sub>3</sub><sup>−</sup> · nitrate, NO<sub>3</sub><sup>−</sup></span></div>${it.given?`<div class="rt-given"><b>Given:</b> ${it.given}</div>`:""}<p class="muted" style="margin:6px 0">A compound that contains an ion on this list stays dissolved (aq). Water is a liquid (l). Choose the phase of each product.</p><div class="tbl-wrap"><table class="nt calc-t" style="max-width:600px"><tr><th>Product</th><th>Phase</th></tr>${prods.map(f=>`<tr><td><b style="font-size:18px">${sub(f)}</b></td><td><div class="qc-o" data-f="${f}"><button type="button" data-v="aq">(aq) dissolved</button><button type="button" data-v="s">(s) solid</button><button type="button" data-v="l">(l) liquid</button><button type="button" data-v="g">(g) gas</button></div></td></tr>`).join("")}</table></div>
             <p class="muted" style="margin:8px 0 6px">A double replacement reaction occurs when a <b>solid (precipitate)</b>, <b>water</b>, or a <b>gas</b> forms. What formed?</p><div class="qc-o" data-f="__why"><button type="button" data-v="s">A solid (precipitate)</button><button type="button" data-v="water">Water</button><button type="button" data-v="gas">A gas</button><button type="button" data-v="none">None of these: no reaction</button></div>`;
           el._p={}; A.$$("[data-f]",el).forEach(g=>A.$$("button",g).forEach(b=>b.addEventListener("click",()=>{ el._p[g.dataset.f]=b.dataset.v; A.$$("button",g).forEach(x=>x.classList.toggle("sel",x===b)); }))); },
-        check:el=>{ for(const f of (it.p||[])){ const want=f===it.ppt?"s":f==="H2O"?"l":f===it.gas?"g":"aq", got=el._p[f]; if(!got) return "Choose a phase for each product."; if(got!==want) return want==="aq"?`${sub(f)} contains an ion from the Reference Table list, so it stays dissolved (aq).`:want==="l"?"Water forms as a liquid (l).":want==="g"?`Read the Given information about ${sub(f)}.`:`${sub(f)} has no ion from the list. Read the Given information: it does not dissolve.`; }
-          const why=it.ppt?"s":it.water?"water":it.gas?"gas":"none"; if(!el._p.__why) return "Choose what formed."; if(el._p.__why!==why) return why==="none"?"Every product stays dissolved (aq): nothing new formed, so no reaction occurs.":"Look at the phases you chose: which product is not (aq)?"; return true; },
+        check:(el,_,t)=>{ for(const f of (it.p||[])){ if(!el._p[f]) return "Choose a phase for each product."; } if(!el._p.__why) return "Choose what formed.";
+          for(const f of (it.p||[])){ const want=f===it.ppt?"s":f==="H2O"?"l":f===it.gas?"g":"aq", got=el._p[f]; if(got!==want) return t<3&&want!=="g"? (want==="l"?"Look again at the phase of water in the directions above.":`Look again at ${sub(f)}. Is one of its ions on the Reference Table list?`) : want==="aq"?`${sub(f)} contains an ion from the Reference Table list, so it stays dissolved (aq).`:want==="l"?"Water forms as a liquid (l).":want==="g"?`Read the Given information about ${sub(f)}.`:`${sub(f)} has no ion from the list. Read the Given information: it does not dissolve.`; }
+          const why=it.ppt?"s":it.water?"water":it.gas?"gas":"none"; if(el._p.__why!==why) return why==="none"&&t>=3?"Every product stays dissolved (aq): nothing new formed, so no reaction occurs.":"Look at the phases you chose: is any product not (aq)?"+(t<3?"":why==="s"?" The solid is the precipitate.":why==="water"?" Water formed.":" A gas formed."); return true; },
         good:it.ppt?`${sub(it.ppt)} is a solid precipitate, so a reaction occurs.`:it.water?"Water forms, so a reaction occurs.":it.gas?`${sub(it.gas)} gas forms, so a reaction occurs.`:"Both products stay dissolved: no precipitate, water, or gas, so no reaction occurs."});
       if(st==="sol") steps.push({title:"Check the solubility table",body:el=>{ const opts=(it.p||[]).filter(f=>f!=="H2O"&&f!==it.gas).map(f=>[f,`${sub(f)} is insoluble (a precipitate forms)`]); if(it.water) opts.push(["water","Water forms"]); if(it.gas) opts.push(["gas",`${sub(it.gas)} gas forms`]); opts.push(["none","Both products are soluble: no reaction"]); choice(el,opts,"Look up each new compound in the solubility table. A reaction occurs if a product is insoluble, or if water or a gas forms."); },check:el=>!el._v?"Choose one.":el._v===(it.ppt||(it.water?"water":it.gas?"gas":"none"))?true:"Look each product up in the solubility table again.",good:it.ppt?`${sub(it.ppt)} is insoluble: it forms a precipitate, so a reaction occurs.`:it.water?"Water forms, so a reaction occurs.":it.gas?`${sub(it.gas)} gas forms, so a reaction occurs.`:"Both are soluble, so no reaction occurs."});
       if(st==="write") steps.push({title:o.writeTitle||"Write the formula of each product",body:el=>{ el.innerHTML=`<p class="muted" style="margin:0 0 6px">${it.hint||o.writeHint||"Use ion charges (criss-cross) for ionic products; remember the diatomic elements."}</p>${it.ions?`<div class="pr-cxs"></div>`:""}<div class="id-eq">${it.p.map((f,i)=>`${i?"<b>+</b>":""}<label class="id-lb"><input class="inp id-bx" data-k="p${i}" style="width:120px" autocomplete="off"><small>product ${i+1}</small></label>`).join("")}</div><div class="id-fp"></div>`;
@@ -6660,7 +6661,10 @@ R.Predict=function(host,o){ let order=[], k=0, cur=null, done=0;
               if(ca.sym==="H"&&an.sym==="OH"){ w.innerHTML=`<p class="cx-how"><b>New compound ${k+1}:</b> H<sup>+</sup> + OH<sup>−</sup> → H<sub>2</sub>O. The H<sup>+</sup> and the OH<sup>−</sup> combine to make water (written H<sub>2</sub>O, not HOH).</p>`; return; }
               B.CrissCross(w,ca,an,{prompt:`<b>${pairs.length>1?`New compound ${k+1}: `:""}${R.sub(ca.sym)}<sup>${ca.q>1?ca.q:""}+</sup> with ${R.sub(an.sym)}<sup>${-an.q>1?-an.q:""}−</sup>.</b> Drag each charge down and across to become the other ion’s subscript, then reduce.`}); }); }
           A.$$("input.id-bx",el).forEach(inp=>inp.addEventListener("input",()=>{ B.autoSub&&B.autoSub(inp); el.querySelector(".id-fp").innerHTML="→ "+A.$$("input.id-bx",el).map(x=>sub(normF(x.value))||"?").join(" + "); })); },
-        check:el=>{ for(const c of A.$$(".xc",el)){ const r=c._cx.check(); if(r!==true) return r; } const got=A.$$("input.id-bx",el).map(x=>normF(x.value)).sort(), want=it.p.map(normF).sort(); if(got.join()===want.join()) return true; const miss=want.filter(w=>!got.includes(w)); return it.writeHint?it.writeHint(miss):`Check ${miss.length>1?"these products":"this product"}: think about ${o.writeMiss||"the charges of the ions and the diatomic elements"}.`; },good:`Products: ${(it.p||[]).map(sub).join(" + ")}.`});
+        check:(el,_,t)=>{ const show=t<3?"":` ${it.p.length>1?"The products are":"The product is"} ${it.p.map(sub).join(" and ")}.`; for(const c of A.$$(".xc",el)){ const r=c._cx.check(); if(r!==true) return r; }
+          const got=A.$$("input.id-bx",el).map(x=>normF(x.value)), left=got.slice(), miss=it.p.map(normF).filter(w=>{ const i=left.findIndex(v=>B.sameF(v,w)); if(i<0) return true; left.splice(i,1); return false; }); if(!miss.length) return true;
+          if(miss.every(w=>got.some(v=>v!==w&&v.toUpperCase()===w.toUpperCase()))) return "Check the capital letters: every element symbol starts with a capital letter."+show;
+          return (it.writeHint?it.writeHint(miss):`${miss.length<it.p.length?`${sub(it.p.find(f=>!miss.includes(normF(f))))} is right. Check the other product`:miss.length>1?"Check these products":"Check this product"}: think about ${o.writeMiss||"the charges of the ions and the diatomic elements"}.`)+show; },good:`Products: ${(it.p||[]).map(sub).join(" + ")}.`});
       if(st==="bal") steps.push({title:"Balance the equation",body:el=>{ el._b=R.miniBal(el,eq); },check:el=>el._b.check(),good:"Balanced."});
     });
     const S=it.none? steps.filter((s,i)=>i<=(o.steps||[]).findIndex(x=>x==="react"||x==="sol"||x==="rt")) : steps;
@@ -7017,24 +7021,27 @@ R.pname=f=>R.ions(f)?"formula unit":/^[A-Z][a-z]?$/.test(f)&&isMetal(f)?"atom":/
 R.pnames=(f,n)=>{ const p=R.pname(f); return n===1?p:p+"s"; };
 
 /* ---------- Count the Atoms (round 5): students also write the coefficient (the number of molecules or formula units) ---------- */
-R.AtomCounter=function(host){ let cur=null, order=[], k=0, done=0;
+R.AtomCounter=function(host){ let cur=null, order=[], k=0, done=0, miss={};
   const g=A.Game(host,{how:"Fill in the table in order. The coefficient tells how many molecules (or formula units, for ionic compounds) there are; subscripts tell how many atoms are in one of them. Multiply for the total. A subscript after parentheses multiplies everything inside.",scoreText:()=>`Formulas counted ${done}`});
   g.button("Check",()=>check()); g.button("New formula",()=>next(),"ghost");
   g.stage.innerHTML=`<div class="r5-cnt"><div class="r5-big" data-r="f"></div><div class="r5-cpic" data-r="pic"></div></div><div class="tbl-wrap" data-r="t"></div>`;
   const $=x=>g.stage.querySelector(`[data-r="${x}"]`);
-  function next(){ if(k>=order.length){ order=A.shuffle(R.COUNTSET.slice()); k=0; } const raw=order[k++], m=raw.match(/^(\d*)(.*)$/), c=+m[1]||1, f=m[2], p=R.parse(f); cur={c,f,p}; g.fresh(); g.msg("");
+  function next(){ if(k>=order.length){ order=A.shuffle(R.COUNTSET.slice()); k=0; } const raw=order[k++], m=raw.match(/^(\d*)(.*)$/), c=+m[1]||1, f=m[2], p=R.parse(f); cur={c,f,p}; miss={}; g.fresh(); g.msg("");
     const pn=R.pname(f);
     $("f").innerHTML=`<b class="r5-co">${c>1?c:""}</b>${R.sub(f)}<div class="muted" style="font-size:13px;font-weight:600">${R.ions(f)?"ionic compound: count formula units":"count molecules"}</div>`;
     $("pic").innerHTML=R.molBox(f,Math.min(c,6),{w:R.ions(f)?360:300,h:R.ions(f)?180:150});
     $("t").innerHTML=`<p class="muted" style="margin:0 0 6px">Step 1: how many ${pn}s of ${R.sub(f)}? Step 2: atoms of each element in one ${pn}. Step 3: multiply. Step 4: add.</p><table class="nt calc-t"><tr><th>Element</th><th>Number of ${pn}s (coefficient)</th><th>×</th><th>Atoms in one ${pn} (subscripts)</th><th>=</th><th>Total atoms</th></tr>${Object.keys(p).map((e,i)=>`<tr><td><span class="r5-el" style="background:${B.tint(R.col(e),.55)};border-color:${R.col(e)}">${e}</span></td><td>${i===0?`<input class="inp id-bx" data-k="c" style="width:56px" inputmode="numeric" aria-label="number of ${pn}s">`:`<span class="r5-cc">—</span>`}</td><td>×</td><td><input class="inp id-bx" data-a="${e}" style="width:56px" inputmode="numeric" aria-label="atoms of ${e} in one ${pn}"></td><td>=</td><td><input class="inp id-bx" data-t="${e}" style="width:60px" inputmode="numeric" aria-label="total atoms of ${e}"></td></tr>`).join("")}<tr class="calc-tot"><td colspan="5" style="text-align:right"><b>Total atoms of all elements</b></td><td><input class="inp id-bx" data-k="all" style="width:64px" inputmode="numeric" aria-label="total atoms"></td></tr></table>`;
     const ci=$("t").querySelector('[data-k="c"]'); ci.addEventListener("input",()=>A.$$(".r5-cc",$("t")).forEach(x=>x.textContent=ci.value||"—")); }
-  function check(){ const {c,f,p}=cur, pn=R.pname(f), T=$("t");
-    if(+T.querySelector('[data-k="c"]').value!==c){ g.lose(); return g.msg(c===1?`There is no coefficient in front of ${R.sub(f)}, so there is 1 ${pn}.`:`The coefficient (the big number in front) is the number of ${pn}s.`,"bad"); }
-    for(const e of Object.keys(p)){ const a=+T.querySelector(`[data-a="${e}"]`).value, t=+T.querySelector(`[data-t="${e}"]`).value;
-      if(a!==p[e]){ g.lose(); return g.msg(`${e}: count the ${e} atoms in one ${pn} of ${R.sub(f)}.${/\(/.test(f)?" A subscript after parentheses multiplies every atom inside them.":""}`,"bad"); }
-      if(t!==a*c){ g.lose(); return g.msg(`${e}: ${c} × ${a} = ?`,"bad"); } }
-    const tot=Object.values(p).reduce((a,b)=>a+b,0)*c; if(+T.querySelector('[data-k="all"]').value!==tot){ g.lose(); return g.msg("Add up the last column for the total number of atoms.","bad"); }
-    if(g.win()) done++; g.paint(); g.msg(`✔ ${c>1?c:""}${R.sub(f)}: ${c} ${R.pnames(f,c)}, ${tot} atoms in all.`,"good"); g.later(next,2400); }
+  /* one box at a time: an empty box is not a wrong answer, and the setup appears after three tries in the same box */
+  function box(q,want,ask,hint,setup){ const v=$("t").querySelector(q).value.trim(); if(v===""){ g.msg(ask,"warn"); return false; } if(+v===want) return true;
+    g.lose(); miss[q]=(miss[q]||0)+1; g.msg(hint+(miss[q]>=3?" "+setup:""),"bad"); return false; }
+  function check(){ const {c,f,p}=cur, pn=R.pname(f), E=Object.keys(p);
+    if(!box('[data-k="c"]',c,`Type the number of ${pn}s of ${R.sub(f)}.`,c===1?`Look in front of ${R.sub(f)}. What does it mean when no coefficient is written there?`:`The coefficient (the big number in front) is the number of ${pn}s.`,`There ${c===1?"is 1 "+pn:`are ${c} ${pn}s`}.`)) return;
+    for(const e of E){
+      if(!box(`[data-a="${e}"]`,p[e],`Type the number of ${e} atoms in one ${pn}.`,`${e}: count the ${e} atoms in one ${pn} of ${R.sub(f)}.${/\(/.test(f)?" A subscript after parentheses multiplies every atom inside them.":""}`,`One ${pn} has ${p[e]} ${e}.`)) return;
+      if(!box(`[data-t="${e}"]`,p[e]*c,`Type the total number of ${e} atoms.`,`${e}: multiply the number of ${pn}s by the ${e} atoms in one ${pn}.`,`${c} × ${p[e]} = ?`)) return; }
+    const tot=Object.values(p).reduce((a,b)=>a+b,0)*c; if(!box('[data-k="all"]',tot,"Type the total number of atoms of all elements.","Add up the last column for the total number of atoms.",`${E.map(e=>p[e]*c).join(" + ")} = ?`)) return;
+    if(g.win()) done++; g.paint(); g.msg(`✔ ${c>1?c:""}${R.sub(f)}: ${c} ${R.pnames(f,c)}, ${tot} atoms in all.`,"good"); }
   next(); };
 })();
 
@@ -7099,12 +7106,12 @@ R.massExample=(eq,m)=>{ const n=eq.r.length, all=eq.r.concat(eq.p), xi=m.indexOf
   return `<div class="mx"><div class="mx-g">${R.massGrid(eq,m)}</div><ol class="mx-st">${st.map(s=>`<li>${s}</li>`).join("")}</ol></div>`; };
 
 /* Missing Mass (round 5): numbered boxes filled in order; the equation is built in the same shape as the chemical equation */
-R.MissingMass=function(host,SET){ let cur=null, done=0, placed={};
+R.MissingMass=function(host,SET){ let cur=null, done=0, placed={}, tries={}, f2=v=>(+v).toFixed(cur&&cur.d||2);
   const g=A.Game(host,{how:"Read the problem. Drag each mass under the substance it belongs to (and x under the unknown). Then fill in the numbered boxes in order and solve for x.",scoreText:()=>`Solved ${done}`});
   g.button("Check",()=>check()); g.button("New reaction",()=>next(),"ghost");
   g.stage.innerHTML=`<div class="mm-card" data-r="card"></div>`; const $=k=>g.stage.querySelector(`[data-r="${k}"]`);
   let order=[], xi=0;
-  function next(){ let c; do{ c=A.pick(SET); } while(c===cur); cur=c; placed={}; g.fresh(); g.msg(""); const eq=c.eq, m=c.m, n=eq.r.length, all=eq.r.concat(eq.p); xi=m.indexOf(null); const xL=xi<n;
+  function next(){ let c; do{ c=A.pick(SET); } while(c===cur); cur=c; placed={}; tries={}; g.fresh(); g.msg(""); const eq=c.eq, m=c.m, n=eq.r.length, all=eq.r.concat(eq.p); xi=m.indexOf(null); const xL=xi<n;
     let k=0; const box=(key,w=78)=>`<span class="mm-b"><span class="calc-n">${++k}</span><input class="inp id-bx" data-k="${key}" style="width:${w}px" inputmode="decimal" autocomplete="off" aria-label="box ${k}"></span>`;
     const chips=A.shuffle(all.map((_,i)=>i)).map(i=>`<button type="button" class="mm-chip${m[i]===null?" mm-xc":""}" data-i="${i}">${m[i]===null?"x":f2(m[i])+" g"}</button>`).join("");
     const grid=`<table class="mg"><tr>${all.map((f,i)=>`${i===n?`<td class="mg-op">→</td>`:i?`<td class="mg-op">+</td>`:""}<td class="mg-f">${eq.c[i]>1?`<span class="rp-co">${eq.c[i]}</span>`:""}${R.sub(f)}</td>`).join("")}</tr><tr>${all.map((f,i)=>`${i===n?`<td class="mg-op"></td>`:i?`<td class="mg-op"></td>`:""}<td class="mg-m"><span class="mm-slot" data-s="${i}" tabindex="0">drop</span></td>`).join("")}</tr></table>`;
@@ -7127,17 +7134,25 @@ R.MissingMass=function(host,SET){ let cur=null, done=0, placed={};
     const hit=e=>A.$$(".mm-slot",card).find(s=>{ const q=s.getBoundingClientRect(); return e.clientX>q.left-12&&e.clientX<q.right+12&&e.clientY>q.top-12&&e.clientY<q.bottom+12; });
     A.$$(".mm-chip",card).forEach(ch=>ch.addEventListener("pointerdown",ev=>{ ev.preventDefault(); const r=ch.getBoundingClientRect(), fl=ch.cloneNode(true); fl.classList.add("dr-fly"); fl.style.left=r.left+"px"; fl.style.top=r.top+"px"; fl.style.width=r.width+"px"; document.body.appendChild(fl); const ox=ev.clientX, oy=ev.clientY; let moved=false, raf=0, px=0, py=0;
       const mv=e=>{ px=e.clientX-ox; py=e.clientY-oy; if(Math.hypot(px,py)>4) moved=true; if(!raf) raf=requestAnimationFrame(()=>{ raf=0; fl.style.transform=`translate3d(${px}px,${py}px,0)`; }); const h=hit(e); A.$$(".mm-slot",card).forEach(s=>s.classList.toggle("hov",s===h)); };
-      const up=e=>{ window.removeEventListener("pointermove",mv); window.removeEventListener("pointerup",up); fl.remove(); A.$$(".mm-slot",card).forEach(s=>s.classList.remove("hov"));
+      const up=e=>{ window.removeEventListener("pointermove",mv); window.removeEventListener("pointerup",up); window.removeEventListener("pointercancel",up); fl.remove(); A.$$(".mm-slot",card).forEach(s=>s.classList.remove("hov")); if(e.type==="pointercancel") return;
         if(!moved){ pick=pick===+ch.dataset.i?null:+ch.dataset.i; A.$$(".mm-chip",card).forEach(c=>c.classList.toggle("sel",+c.dataset.i===pick)); return; } const h=hit(e); if(h) put(+ch.dataset.i,+h.dataset.s); };
-      window.addEventListener("pointermove",mv); window.addEventListener("pointerup",up); }));
+      window.addEventListener("pointermove",mv); window.addEventListener("pointerup",up); window.addEventListener("pointercancel",up); }));
     A.$$(".mm-slot",card).forEach(s=>{ const go=()=>{ if(pick===null) return; put(pick,+s.dataset.s); pick=null; A.$$(".mm-chip",card).forEach(c=>c.classList.remove("sel")); }; s.addEventListener("click",go); s.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } }); }); }
   function check(){ const c=cur, m=c.m, all=c.eq.r.concat(c.eq.p), v=k=>{ const e=$("card").querySelector(`[data-k="${k}"]`); return e?parseFloat(e.value):NaN; };
-    for(let i=0;i<all.length;i++){ if(placed[i]===undefined){ g.lose(); return g.msg("Drag a mass (or x) under every substance in the equation first.","bad"); } const pm=m[placed[i]]; if(pm!==m[i]){ g.lose(); return g.msg(m[i]===null?`Reread the problem: the mass of ${R.sub(all[i])} is the unknown, x.`:`Reread the problem: which mass belongs to ${R.sub(all[i])}?`,"bad"); } }
-    for(let i=0;i<all.length;i++){ if(m[i]===null) continue; if(Math.abs(v("m"+i)-m[i])>.006){ g.lose(); return g.msg(`Step 1: copy the mass of ${R.sub(all[i])} (${f2(m[i])} g) into its place in the equation.`,"bad"); } }
+    /* an empty box is not a wrong answer; the hint names the mistake, and the setup appears after three tries */
+    const miss=(k,hint,setup)=>{ g.lose(); tries[k]=(tries[k]||0)+1; g.msg(hint+(tries[k]>=3?" "+setup:""),"bad"); }, off=(k,want)=>!(Math.abs(v(k)-want)<=.006), gap=(k,t)=>{ const e=$("card").querySelector(`[data-k="${k}"]`); if(!e||e.value.trim()) return false; g.msg(t,"warn"); return true; };
+    if(all.some((_,i)=>placed[i]===undefined)) return g.msg("Drag a mass (or x) under every substance in the equation first.","warn");
+    for(let i=0;i<all.length;i++){ if(m[placed[i]]!==m[i]) return miss("p"+i,`Reread the problem: ${m[placed[i]]===null?`is the mass of ${R.sub(all[i])} the unknown?`:`does ${f2(m[placed[i]])} g belong to ${R.sub(all[i])}?`}`,m[i]===null?`The mass of ${R.sub(all[i])} is the unknown, x.`:`The mass of ${R.sub(all[i])} is ${f2(m[i])} g.`); }
+    for(let i=0;i<all.length;i++) if(m[i]!==null&&gap("m"+i,"Step 1: fill in every box of the equation.")) return;
+    for(let i=0;i<all.length;i++) if(m[i]!==null&&off("m"+i,m[i])) return miss("m"+i,`Step 1: copy the mass that you placed under ${R.sub(all[i])} into its place in the equation.`,`It is ${f2(m[i])} g.`);
     const ko=order.other.reduce((a,i)=>a+m[i],0), ks=order.same.reduce((a,i)=>a+m[i],0), x=ko-ks;
-    if(Math.abs(v("ko")-ko)>.006){ g.lose(); return g.msg(`Step 2: add the masses on the side without x: ${order.other.map(i=>f2(m[i])+" g").join(" + ")} = ?`,"bad"); }
-    if(order.same.length&&Math.abs(v("ks")-ks)>.006){ g.lose(); return g.msg(`Step 2: the other known mass on the side with x is ${order.same.map(i=>f2(m[i])+" g").join(" + ")}.`,"bad"); }
-    if(Math.abs(v("x")-x)>.006){ g.lose(); return g.msg(`Step 3: ${f2(ko)}${order.same.length?` − ${f2(ks)}`:""} = ?`,"bad"); }
+    const xs=xi<c.eq.r.length?"reactants":"products", os=xs==="reactants"?"products":"reactants", many=I=>I.length>1;
+    if(gap("ko",`Step 2: type the total mass of the ${os}.`)) return;
+    if(off("ko",ko)) return miss("ko",`Step 2: this box is the total mass of the ${os}, the side without x.`,many(order.other)?`${order.other.map(i=>f2(m[i])+" g").join(" + ")} = ?`:`It is ${f2(ko)} g.`);
+    if(gap("ks",`Step 2: type the known mass on the side with x.`)) return;
+    if(order.same.length&&off("ks",ks)) return miss("ks",`Step 2: this box is the known mass of the ${xs}, the side with x.`,many(order.same)?`${order.same.map(i=>f2(m[i])+" g").join(" + ")} = ?`:`It is ${f2(ks)} g.`);
+    if(gap("x","Step 3: type the value of x.")) return;
+    if(off("x",x)) return miss("x",order.same.length?"Step 3: subtract the two numbers in Step 2.":"Step 3: x equals the number in Step 2.",`${f2(ko)}${order.same.length?` − ${f2(ks)}`:""} = ?`);
     if(g.win()) done++; g.paint(); g.msg(`✔ x = ${f2(x)} g of ${R.sub(all[xi])}. Both sides now total ${f2(ko)} g.`,"good"); }
   host._mm={put:(ci,si)=>put(ci,si),cur:()=>cur};
   next(); };
@@ -7154,7 +7169,7 @@ R.energyBars=(o)=>{ const W=o.W||300, H=o.H||250, base=H-40, k=o.k||1.4, bw=92, 
 R.EnergyBalance=function(host){ const RX=[{name:"Burning methane",eq:"CH₄ + 2O₂ → CO₂ + 2H₂O + heat",pr:120,pp:40,heat:"after",txt:"exothermic: heat is released"},{name:"Decomposing calcium carbonate",eq:"CaCO₃ + heat → CaO + CO₂",pr:60,pp:105,heat:"before",txt:"endothermic: heat is absorbed"},{name:"Photosynthesis",eq:"6CO₂ + 6H₂O + light energy → C₆H₁₂O₆ + 6O₂",pr:45,pp:125,heat:"before",txt:"endothermic: light energy is absorbed",hl:"light energy"},{name:"Hydrogen burning",eq:"2H₂ + O₂ → 2H₂O + heat",pr:110,pp:35,heat:"after",txt:"exothermic: heat is released"}];
   let i=0, place={}, done=0;
   const g=A.Game(host,{how:"Drag each piece of the reaction (the reactants, the products and the energy term) into Before or After. Watch the energy bars: when every piece is in the right place, the total energy before equals the total energy after.",scoreText:()=>`Reactions balanced ${done}`});
-  g.seg("Reaction",RX.map((r,k)=>[k,r.name]),0,v=>{ i=+v; place={}; g.fresh(); draw(); });
+  g.seg("Reaction",RX.map((r,k)=>[k,r.name]),0,v=>{ i=+v; place={}; g.fresh(); g.msg(""); draw(); });
   g.stage.innerHTML=`<div class="eb-eq" data-r="eq"></div><div class="eb-tray" data-r="tray"></div><div class="eb-grid"><div class="eb-zone" data-z="before"><b>Before</b><div class="eb-in"></div></div><div class="eb-zone" data-z="after"><b>After</b><div class="eb-in"></div></div><div class="eb-graph" data-r="graph"></div></div>`;
   const $=k=>g.stage.querySelector(`[data-r="${k}"]`);
   const pieces=()=>{ const r=RX[i]; const [lhs,rhs]=r.eq.split(" → "); const strip=x=>x.replace(/ \+ (heat|light energy)/,"").replace(/^(heat|light energy) \+ /,""); return [{id:"r",lab:strip(lhs).replace(/ \+ (heat|light energy)$/,""),kind:"pe",v:r.pr,want:"before",sub:"reactants (chemical potential energy)"},{id:"p",lab:strip(rhs),kind:"pe",v:r.pp,want:"after",sub:"products (chemical potential energy)"},{id:"h",lab:r.hl||"heat",kind:"heat",v:Math.abs(r.pr-r.pp),want:r.heat,sub:r.hl?"absorbed from the sun":"energy term"}]; };
@@ -7250,7 +7265,7 @@ R.SystemSim=function(host){ let lid=false, ins=false;
     if(!ins) for(let i=0;i<6;i++){ const ph=((t*.7+i/6)%1), side=i%2?1:-1, x=B.cx+side*(68+ph*50), y=by+40+(i%3)*28; s+=`<g opacity="${(1-ph).toFixed(2)}">${AS.EN.heat(x,y,side>0?90:270,24)}</g>`; }
     s+=U.thermoAt(470,96,150,(temp-10)/80)+T(490,120,temp.toFixed(1)+" °C",{fs:13,w:800});
     s+=T(18,30,kind==="open"?"Open system":kind==="closed"?"Closed system":"Isolated system",{fs:17,w:800});
-    s+=`<text x="18" y="54" font-family="Inter,Arial" font-size="10" font-weight="600" fill="#5f6b72">Matter (steam) leaves: <tspan font-weight="800" fill="${lid?"#00843c":"#c40000"}">${lid?"no":"yes"}</tspan></text><text x="18" y="74" font-family="Inter,Arial" font-size="10" font-weight="600" fill="#5f6b72">Energy (heat) leaves: <tspan font-weight="800" fill="${ins?"#00843c":"#c40000"}">${ins?"no":"yes"}</tspan></text>`;
+    s+=`<text x="18" y="54" font-family="Inter,Arial" font-size="13" font-weight="600" fill="#5f6b72">Matter (steam) leaves: <tspan font-weight="800" fill="${lid?"#00843c":"#c40000"}">${lid?"no":"yes"}</tspan></text><text x="18" y="74" font-family="Inter,Arial" font-size="13" font-weight="600" fill="#5f6b72">Energy (heat) leaves: <tspan font-weight="800" fill="${ins?"#00843c":"#c40000"}">${ins?"no":"yes"}</tspan></text>`;
     if(!lid&&ins) s+=T(18,94,"Steam still carries energy out the top:",{fs:12,c:"#b45f06"})+T(18,110,"this is still an open system.",{fs:12,c:"#b45f06"});
     svg.innerHTML=s; requestAnimationFrame(draw); }
   requestAnimationFrame(draw); };
@@ -7546,12 +7561,12 @@ R.energyScene=(kind)=>{ const W=300, H=250; let s=`<svg viewBox="0 0 ${W} ${H}" 
     s+=T(cx+20,by-150,"CaCO₃(s)",{fs:11.5,w:700,a:"start"})+T(cx-34,by-146,"system",{fs:11,c:"#5f6b72",a:"end"})+T(cx,20,"Heat is ABSORBED",{fs:13.5,w:800,c:"#005ea3"})+T(cx,36,"by the system from the surroundings",{fs:12,w:600,c:"#5f6b72"}); }
   return s+`</svg>`; };
 /* detailed energy bars: axis, totals, and a bracket for the heat */
-R.energyBars=(o)=>{ const W=o.W||320, H=o.H||270, base=H-46, k=o.k||1.3, bw=84, xs=[W*.36,W*.76], top=30;
+R.energyBars=(o)=>{ const W=o.W||320, H=o.H||270, base=H-46, sum=L=>L.reduce((a,b)=>a+b.v,0), bw=84, xs=[W*.36,W*.76], top=30, k=Math.min(o.k||1.3,(base-top-8)/Math.max(1,sum(o.before),sum(o.after))); /* a tall stack is drawn at a smaller scale so that it fits */
   const col={pe:AS.EN.PE,heat:AS.EN.HEAT}; let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="${o.label||"energy bar graph"}"><rect width="${W}" height="${H}" fill="#fff"/>`;
   s+=`<path d="M42 ${base}V${top}" stroke="#1b2328" stroke-width="2"/><path d="M42 ${top-6}l-5 9h10z" fill="#1b2328"/><path d="M42 ${base}H${W-10}" stroke="#1b2328" stroke-width="2"/>`+T(16,(base+top)/2,"Energy",{fs:12.5,w:800,a:"middle"}).replace("<text ",`<text transform="rotate(-90 16 ${(base+top)/2})" `);
-  const tops=[]; [o.before,o.after].forEach((stack,j)=>{ let y=base; stack.forEach(seg=>{ const h=seg.v*k; y-=h; s+=`<rect x="${xs[j]-bw/2}" y="${y.toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" fill="${col[seg.kind]}" opacity="${seg.kind==="pe"?.85:.9}" stroke="#fff" stroke-width="2"/>`+(h>30?T(xs[j],y+h/2-2,seg.lab,{fs:11,w:800,c:seg.kind==="heat"?"#1b2328":"#fff"})+T(xs[j],y+h/2+12,seg.v+" units",{fs:11,w:700,c:seg.kind==="heat"?"#1b2328":"#fff"}):h>16?T(xs[j],y+h/2+4,seg.lab,{fs:11,w:800,c:seg.kind==="heat"?"#1b2328":"#fff"}):""); }); tops.push(y);
+  const tops=[]; [o.before,o.after].forEach((stack,j)=>{ let y=base; stack.forEach(seg=>{ const h=seg.v*k; y-=h; s+=`<rect x="${xs[j]-bw/2}" y="${y.toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" fill="${col[seg.kind]}" opacity="${seg.kind==="pe"?.85:.9}" stroke="#fff" stroke-width="2"/>`+(h>34?T(xs[j],y+h/2-2,seg.lab,{fs:11,w:800,c:seg.kind==="heat"?"#1b2328":"#fff"})+T(xs[j],y+h/2+12,seg.v+" units",{fs:11,w:700,c:seg.kind==="heat"?"#1b2328":"#fff"}):h>16?T(xs[j],y+h/2+4,seg.lab,{fs:11,w:800,c:seg.kind==="heat"?"#1b2328":"#fff"}):""); }); tops.push(y);
     s+=T(xs[j],base+17,j?"After":"Before",{fs:13,w:800})+T(xs[j],base+32,j?"(products)":"(reactants)",{fs:11.5,w:600,c:"#5f6b72"}); });
-  const tot=o.before.reduce((a,b)=>a+b.v,0); s+=`<path d="M${xs[0]-bw/2-6} ${tops[0]}H${xs[1]+bw/2+6}" stroke="#00843c" stroke-width="2" stroke-dasharray="6 4"/>`+T((xs[0]+xs[1])/2,tops[0]-8,`same total energy: ${tot} units`,{fs:11.5,w:800,c:"#00843c"});
+  const tot=sum(o.before); if(tot&&tot===sum(o.after)) s+=`<path d="M${xs[0]-bw/2-6} ${tops[0]}H${xs[1]+bw/2+6}" stroke="#00843c" stroke-width="2" stroke-dasharray="6 4"/>`+T((xs[0]+xs[1])/2,tops[0]-8,`same total energy: ${tot} units`,{fs:11.5,w:800,c:"#00843c"});
   /* bracket next to the heat segment */
   [o.before,o.after].forEach((stack,j)=>{ let y=base; stack.forEach(seg=>{ const h=seg.v*k; y-=h; if(seg.kind!=="heat") return; const x=j?xs[j]+bw/2+5:xs[j]-bw/2-5, d=j?6:-6; s+=`<path d="M${x} ${y+1}h${d}V${y+h-1}h${-d}" fill="none" stroke="#1b2328" stroke-width="1.8"/>`; }); });
   return s+`</svg>`; };
@@ -7573,7 +7588,7 @@ R.FLOWS=[
 const ARR=(x1,x2,y,c,lab,op=1)=>`<g opacity="${op}">${c==="#FFC000"?`<path d="M${x1} ${y}H${x2+(x2>x1?-12:12)}" stroke="#1b2328" stroke-width="9"/>`:""}<path d="M${x1} ${y}H${x2+(x2>x1?-12:12)}" stroke="${c}" stroke-width="6"/><path d="M${x2} ${y}l${x2>x1?-13:13} -8v16z" fill="${c}" stroke="#1b2328" stroke-width="${c==="#FFC000"?1.5:0}"/><text x="${(x1+x2)/2}" y="${y-10}" text-anchor="middle" font-family="Inter,Arial" font-size="12" font-weight="800" fill="${TXC(c)}">${lab}</text></g>`;
 const COL={e:"#FFC000",m:"#7030A0"}, TXC=c=>c==="#FFC000"?"#1b2328":c, NAME={e:"energy",m:"matter"};
 const chipSVG=(k,v)=>v==="none"?`<span class="fw-x" style="color:${TXC(COL[k])}">✕</span>`:`<svg viewBox="0 0 60 20" width="54" height="18" aria-hidden="true"><path d="M${v==="out"?6:54} 10H${v==="out"?46:14}" stroke="${COL[k]}" stroke-width="4"/><path d="M${v==="out"?54:6} 10l${v==="out"?-11:11} -7v14z" fill="${COL[k]}"/></svg>`;
-R.FlowGame=function(host){ let order=[], k=0, cur=null, pick={}, done=0, shown=false, pen="e", live=null;
+R.FlowGame=function(host){ let order=[], k=0, cur=null, pick={}, done=0, tries=0, shown=false, pen="e", live=null;
   const g=A.Game(host,{how:"Read the situation and its equation. Choose Energy or Matter, then draw an arrow on the picture: press inside the system and drag out, or press in the surroundings and drag into the system. Use the ✕ buttons if nothing crosses. Then press Check.",scoreText:()=>`Correct ${done}`});
   g.button("Check",()=>check()); g.button("Next situation",()=>next(),"ghost");
   g.stage.innerHTML=`<div class="qp"><small>Situation</small><div class="qp-t" data-r="s"></div><div class="fw-eq" data-r="eq"></div><div class="muted" data-r="sys"></div></div><div class="fw-tools" data-r="tools"></div><div class="fw-pic" data-r="pic"></div>`;
@@ -7596,11 +7611,15 @@ R.FlowGame=function(host){ let order=[], k=0, cur=null, pick={}, done=0, shown=f
         const a=inSys(p0), b=inSys(p); if(a===b) return g.msg(a?"That arrow stays inside the system. Drag it out across the boundary.":"That arrow stays in the surroundings. Start outside and drag it into the system (or start inside and drag out).","warn");
         pick[pen]=a?"out":"in"; g.msg(""); pic(); mark(); };
       svg.addEventListener("pointermove",mv); svg.addEventListener("pointerup",up); svg.addEventListener("pointercancel",up); }); }
-  function next(){ if(k>=order.length){ order=A.shuffle(R.FLOWS.slice()); k=0; } cur=order[k++]; pick={}; shown=false; g.fresh(); g.msg("");
+  function next(){ if(k>=order.length){ order=A.shuffle(R.FLOWS.slice()); k=0; } cur=order[k++]; pick={}; tries=0; shown=false; g.fresh(); g.msg("");
     $("s").textContent=cur.s; $("eq").textContent=cur.eq; $("sys").innerHTML=`System: <b>${cur.sys}</b>`; tools(); pic(); }
   function check(){ if(shown) return; if(!pick.e||!pick.m) return g.msg("Show both: draw (or ✕) for energy and for matter.","warn");
-    shown=true; const ok=pick.e===cur.e&&pick.m===cur.m; pic();
-    if(ok){ if(g.win()) done++; g.paint(); g.msg("✔ "+cur.why,"good"); } else { g.lose(); g.msg(cur.why,"bad"); } }
+    const bad=["e","m"].filter(x=>pick[x]!==cur[x]);
+    if(!bad.length){ shown=true; pic(); if(g.win()) done++; g.paint(); g.msg("✔ "+cur.why,"good"); return; }
+    g.lose(); tries++; /* a wrong try gets a hint and can be changed; the third one shows the answer on the picture */
+    if(tries>=3){ shown=true; pic(); g.over&&g.over(); g.msg("The answer is on the picture. "+cur.why,"bad"); } else g.msg(bad.map(hint).join(" "),"bad"); }
+  const hint=x=> x==="e"? (cur.e==="none"? "Energy: read what the container is made of. Can heat pass through it?" : pick.e==="none"? "Energy: heat is written in the equation, so energy does cross the boundary." : "Energy: the arrow points the wrong way. A reactant is taken in and a product is given off. Which one is the heat?")
+    : cur.m==="none"? "Matter: matter can leave only if the container is open and a gas forms. Check both in the problem." : pick.m==="in"? "Matter: nothing from the surroundings enters this system. Could something leave it?" : "Matter: the container is open. Look in the equation for a gas.";
   host._fw={set:(key,v)=>{ pick[key]=v; pic(); },cur:()=>cur};
   next(); };
 })();
@@ -29939,8 +29958,8 @@ BM.BreakMake=function(host,o={}){ const keys=o.keys||["water","hcl","no","split"
       if(f.type==="glow") s+=`<circle cx="${f.x}" cy="${f.y}" r="${30}" fill="${f.c}" opacity="${(.35*(1-p)).toFixed(2)}" filter="url(#bmglow)"/>`; });
     bonds.forEach(b=>{ const A1=at[b.a], A2=at[b.b], d=Math.hypot(A2.x-A1.x,A2.y-A1.y), L=BLEN(A1.e,A2.e), str=Math.max(0,Math.min(1,(d-L)/(L*.9)));
       const c=b.kind==="p"?"#000":str>0?`rgb(0,${Math.round(94*str)},${Math.round(163*str)})`:"#000";
-      s+=bondS(A1.x,A1.y,A2.x,A2.y,b.n,c,3-str*1.5); });
-    at.forEach((a,i)=>s+=atomS(a.x,a.y,a.e,{hl:drag&&drag.ids.includes(i)?"#F2B705":null}));
+      s+=`<g class="bm-hit"><line x1="${A1.x}" y1="${A1.y}" x2="${A2.x}" y2="${A2.y}" stroke="#fff" stroke-opacity="0" stroke-width="18"/>${bondS(A1.x,A1.y,A2.x,A2.y,b.n,c,3-str*1.5)}</g>`; });
+    at.forEach((a,i)=>s+=`<g class="bm-hit"><circle cx="${a.x}" cy="${a.y}" r="${a.r+6}" fill="#fff" fill-opacity="0"/>${atomS(a.x,a.y,a.e,{hl:drag&&drag.ids.includes(i)?"#F2B705":null})}</g>`);
     fx.forEach(f=>{ const p=(T-f.t0)/f.dur; if(f.type!=="pill"||p<0||p>1) return; s+=pill(f.x,f.y-p*22,f.txt,f.c,p<.8?1:(1-p)/.2); });
     /* ladder: arrows grow, each labeled with its energy */
     let nb=0, nf=0; segs.forEach(g=>{ const p=Math.min(1,(T-g.t0)/900), e=ease(p), y1=Y(g.e0), y2=y1+(Y(g.e1)-y1)*e, x=g.c===B?x0+40+(nb++)*30:x0+170+(nf++)*30;
@@ -29951,8 +29970,8 @@ BM.BreakMake=function(host,o={}){ const keys=o.keys||["water","hcl","no","split"
     if(phase!=="done") s+=`<line x1="${x0+10}" y1="${Y(Eshow)}" x2="${x0+274}" y2="${Y(Eshow)}" stroke="#F2B705" stroke-width="2.5" stroke-dasharray="7 5"/><circle cx="${x0+280}" cy="${Y(Eshow)}" r="7" fill="#F2B705" stroke="${INK}"/>`+tx(x0+272,Y(Eshow)-13,"system now",{fs:16});
     if(phase==="done"){ const c=dH<0?R:B; s+=`<line x1="${x0+150}" y1="${Y(dH)}" x2="${x0+300}" y2="${Y(dH)}" stroke="${c}" stroke-width="5"/>`+tx(x0+225,Y(dH)+20,"products",{fs:13,c});
       s+=`<line x1="${x0+110}" y1="${Y(0)}" x2="${x0+316}" y2="${Y(0)}" stroke="${GRAY}" stroke-width="1.5" stroke-dasharray="5 4"/>`+arrow(x0+308,Y(0),x0+308,Y(dH)+(dH<0?-2:2),c,3,10); }
-    s+=tx(x0+50,H-10,`absorbed: ${kj(absN)} kJ`,{fs:16,c:B})+tx(x0+168,H-10,`released: ${kj(relN)} kJ`,{fs:16,c:R});
-    if(phase==="done") s+=tx(x0+278,H-10,`ΔH = ${sgn(dH)} kJ`,{fs:13,c:dH<0?R:B});
+    s+=tx(x0-44,H-10,`absorbed: ${kj(absN)} kJ`,{fs:14,c:B,a:"start"})+tx(x0+94,H-10,`released: ${kj(relN)} kJ`,{fs:14,c:R,a:"start"});
+    if(phase==="done") s+=tx(x0+228,H-10,`ΔH = ${sgn(dH)} kJ`,{fs:14,c:dH<0?R:B,a:"start"});
     gfg.innerHTML=s; }
   function busyFx(){ const T=now(); return fx.some(f=>T-f.t0<f.dur)||segs.some(g=>T-g.t0<900)||(cap&&T-cap.t0<400); }
   function kick(){ if(raf) return; const step=()=>{ fx=fx.filter(f=>now()-f.t0<f.dur); draw(); if(busyFx()||busy) raf=requestAnimationFrame(step); else raf=0; }; raf=requestAnimationFrame(step); }
@@ -34938,7 +34957,7 @@ F.Lab=function(host,o={}){ let cap=false, t=-1, tl=-1, clock=0, drift=0, slow=tr
     $("z").innerHTML=h;
     const c=F.count(s), k=JSON.stringify(c); if($("ct").dataset.k!==k){ $("ct").dataset.k=k; $("ct").innerHTML=["Na","H","C","O"].map(e=>`<tr><td>${e}</td><td>${c[e].all}</td><td>${c[e].inb}</td><td>${c[e].out}</td></tr>`).join(""); } }
   function graph(){ const g=n=>v=>`${n}: ${v.toFixed(2)} g`, ln=(d,c,n,at)=>d&&d.length?[{pts:d,c,label:g(n)(d[d.length-1][1]),at,lw:150}]:[];
-    $("g").innerHTML=LK.graph({W:520,left:88,aria:"Graph of the balance reading against time for each trial",x:{min:0,max:27,step:27,hide:true,title:"Time"},y:{min:65,max:66,step:.2,title:"Balance reading (g)",fmt:v=>v.toFixed(2)},
+    $("g").innerHTML=LK.graph({W:520,left:88,aria:"Graph of the balance reading against time for each trial",x:{min:0,max:36,step:36,hide:true,title:"Time"},y:{min:65,max:66,step:.2,title:"Balance reading (g)",fmt:v=>v.toFixed(2)},
       under:({X,y0,h})=>tr.open||tr.cap?`<rect x="${f1(X(T1))}" y="${y0-h}" width="${f1(X(9.7)-X(T1))}" height="${h}" fill="#fff1d6"/>`+lt("small",(X(T1)+X(9.7))/2,y0-h+18,"reaction"):"",
       lines:[...ln(tr.open,LK.C.line2,"cap off","below"),...ln(tr.cap,LK.C.line1,"cap on"),...ln(tr.loose,LK.C.line1,"loosened")]}); }
   /* the lab notebook: students type the readings */

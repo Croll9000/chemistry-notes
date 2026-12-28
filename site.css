@@ -1380,6 +1380,8 @@ body.enr-page{--teal:#8a4fc4;--teal-deep:#7030a0;--teal-ink:#4b1d70;--row:#f4edf
 .calc-t tr.calc-tot td{border-top:3px solid #1b2328}
 .calc-t tr:has(+ tr.calc-tot) td:last-child{position:relative;padding-left:26px}
 .calc-t tr:has(td)+tr:has(+ tr.calc-tot) td:last-child::before{content:"+";position:absolute;left:6px;top:50%;transform:translateY(-50%);font-size:20px;font-weight:800;color:#1b2328;line-height:1;background:none}
+/* charges: a plus sign beside the box would read as the sign of the charge */
+:is(#cc-host .calc-t,.ch-t) tr:has(td)+tr:has(+ tr.calc-tot) td:last-child::before{content:none}
 .s6-dg{font-weight:700;color:var(--ink)}
 .s6-da{justify-content:flex-start;margin:4px 0}
 .hl-wrap{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:center}
@@ -4038,3 +4040,17 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 .dl-scr{overflow-x:auto;max-width:100%}.dl-scr svg{width:560px!important;max-width:none!important}
 /* choosing a material: each value stays inside its card */
 .mg-card dl{grid-template-columns:minmax(0,1fr);gap:0}.mg-card dd{margin-bottom:4px;overflow-wrap:anywhere}}
+
+/* A wide picture on a phone (class pic-sw): it keeps a size that can be read and swipes sideways. --sw is its width */
+@media(max-width:560px){:is(.pic-sw,:is(#sec-open-vs-closed-systems,#sec-endothermic-and-exothermic-equations,#sec-predicting-double-replacement-reactions) .pic5-art,#mg-host .mg-svg,#bm-host [data-r="cv"]:has(svg[viewBox="0 0 940 480"])){overflow-x:auto;max-width:100%;display:block;text-align:left}
+:is(.pic-sw,:is(#sec-open-vs-closed-systems,#sec-endothermic-and-exothermic-equations,#sec-predicting-double-replacement-reactions) .pic5-art,#mg-host .mg-svg,#bm-host [data-r="cv"]:has(svg[viewBox="0 0 940 480"]))::before{content:"Swipe to see the whole picture.";position:sticky;left:0;display:block;width:max-content;font-size:14px;color:var(--muted);padding:2px 4px}
+.pic-sw svg{width:var(--sw,600px)!important;max-width:none!important}#mg-host .mg-svg>svg{width:500px!important;max-width:none!important}
+:is(#sec-open-vs-closed-systems,#sec-predicting-double-replacement-reactions) .pic5-art svg{width:540px!important;max-width:none!important}#sec-endothermic-and-exothermic-equations .pic5-art svg{width:780px!important;max-width:none!important}
+/* breaking and making bonds: a finger on an atom or a bond drags it, and a finger anywhere else swipes */
+#bm-host [data-r="cv"]:has(svg[viewBox="0 0 940 480"]){touch-action:pan-x pan-y!important}#bm-host svg[viewBox="0 0 940 480"]{width:680px!important;max-width:none!important;touch-action:pan-x pan-y}#bm-host svg[viewBox="0 0 940 480"] .bm-hit{touch-action:none}
+/* animations and drag pictures that must be seen whole: larger words */
+.r5-player .mv-join svg>text[font-size="11"]{font-size:19px}.r5-player .mv-join svg>text[font-size="12.5"]{font-size:21px}
+#oc-host svg.sim>text[font-size="13"]{font-size:19px}#oc-host svg.sim>text[font-size="17"]{font-size:22px}
+.fw-pic svg text[font-size="11"]{font-size:16px}.fw-pic svg text[font-size="12"]{font-size:13px}
+#heat-host .hh-svg text{font-size:18px}
+#pe-host svg[viewBox="0 0 620 420"] text{font-size:17px}}
