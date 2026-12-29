@@ -193,21 +193,25 @@ A.$("#hb-art").innerHTML=S.hydBar("CuSO4",5);
   S.workedTabs(A.$("#hn-ex"),[
    {label:"Formula → name (MgSO₄•7H₂O)",title:"Name MgSO<sub>4</sub>•7H<sub>2</sub>O.",steps:[
     ["Name the ionic compound.",`MgSO<sub>4</sub> → Mg<sup>2+</sup> + SO<sub>4</sub><sup>2−</sup> → magnesium sulfate`],
-    ["Use a prefix for the number of water molecules per formula unit.",`•7H<sub>2</sub>O → 7 → hepta-`],
+    ["Include a prefix to show the number of water molecules for every formula unit.",`•7H<sub>2</sub>O → 7 → hepta-`],
     ["Attach the ending “-hydrate” after the prefix.",big("magnesium sulfate heptahydrate")]]},
    {label:"Name → formula (copper(II) sulfate pentahydrate)",title:"Write the formula of copper(II) sulfate pentahydrate.",steps:[
     ["Write the formula for the ionic compound.",`Cu<sup>2+</sup> + SO<sub>4</sub><sup>2−</sup> → CuSO<sub>4</sub>`],
-    ["Find the number of water molecules from the prefix.",`penta- → 5 → 5H<sub>2</sub>O`],
-    ["Write the water after a dot.",big("CuSO<sub>4</sub>•5H<sub>2</sub>O")]]}]);
+    ["Identify the number of water molecules per formula unit from the prefix, and write it after a dot.",`penta- → 5 → 5H<sub>2</sub>O<br>${big("CuSO<sub>4</sub>•5H<sub>2</sub>O")}`]]}]);
   const ma=S.mm("CuSO4"), mw=5*S.mm("H2O"), mt=ma+mw;
   S.workedTabs(A.$("#hw-ex"),[
    {label:"From the formula (CuSO₄•5H₂O)",title:"What is the percent of water by mass in CuSO<sub>4</sub>•5H<sub>2</sub>O?",steps:[
-    ["Find the mass of water in one mole of the hydrate.",`5 × 18.02 g = ${mw.toFixed(2)} g H<sub>2</sub>O`],
-    ["Find the molar mass of the hydrate: the ionic compound plus the water.",`${ma.toFixed(2)} g + ${mw.toFixed(2)} g = ${mt.toFixed(2)} g`],
-    ["Divide the part (water) by the whole (hydrate) and multiply by 100.",`(${mw.toFixed(2)} g ÷ ${mt.toFixed(2)} g) × 100 = ${(mw/mt*100).toFixed(1)}% water`]]},
+    ["Identify the part and the whole.","part = 5H<sub>2</sub>O, whole = CuSO<sub>4</sub>•5H<sub>2</sub>O"],
+    ["Calculate the molar mass of the compound: the ionic compound plus the water.",`${ma.toFixed(2)} g/mol + 5(18.02 g/mol) = ${mt.toFixed(2)} g/mol`],
+    ["Calculate the mass of the part.",`5 × 18.02 g = ${mw.toFixed(2)} g`],
+    ["Divide the part by the whole and multiply by 100.",`(${mw.toFixed(2)} g ÷ ${mt.toFixed(2)} g) × 100`],
+    ["Write the final answer with a percent sign.",`% H<sub>2</sub>O = ${(mw/mt*100).toFixed(1)}%`]]},
    {label:"From lab data",title:"A 4.00 g sample of CuSO<sub>4</sub>•5H<sub>2</sub>O is heated until all of the water is driven off. 2.56 g of anhydrous CuSO<sub>4</sub> is left. What is the percent of water by mass?",steps:[
-    ["Find the mass of water lost: mass before heating minus mass after heating.",`4.00 g − 2.56 g = 1.44 g H<sub>2</sub>O`],
-    ["Divide the part (water lost) by the whole (hydrate) and multiply by 100.",`(1.44 g ÷ 4.00 g) × 100 = 36.0% water`]]}]); }
+    ["Identify the part and the whole.","part = water lost, whole = hydrate"],
+    ["Find the mass of the whole. It was measured, so the molar mass is not needed.","4.00 g"],
+    ["Calculate the mass of the part: mass before heating minus mass after heating.","4.00 g − 2.56 g = 1.44 g"],
+    ["Divide the part by the whole and multiply by 100.","(1.44 g ÷ 4.00 g) × 100"],
+    ["Write the final answer with a percent sign.","% H<sub>2</sub>O = 36.0%"]]}]); }
 S.HydrateName(A.$("#hn-host"));
 A.STO.Hydrate(A.$("#hl-host"),{questions:A.$("#hl-q")});
 A.VocabCheck(A.$("#vc-host"),[{"s": "The percent by mass of each element in a compound is its ___.", "a": "percent composition"}, {"s": "A compound that contains water is a ___.", "a": "hydrate"}, {"s": "A compound that does not contain water is ___.", "a": "anhydrous"}]);

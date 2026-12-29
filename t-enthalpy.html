@@ -298,14 +298,20 @@ A.$("#exo-art").innerHTML=T.figEnthalpy(true); A.$("#endo-art").innerHTML=T.figE
 A.$("#nh3-art").innerHTML=T.figNH3();
 T.BondArrows(A.$("#ba-host"));
 const W1=S.wk("Ex: CH<sub>4</sub>(g) + 2O<sub>2</sub>(g) → CO<sub>2</sub>(g) + 2H<sub>2</sub>O(ℓ) &nbsp;ΔH = −890.4 kJ. What is ΔH for 2CH<sub>4</sub>(g) + 4O<sub>2</sub>(g) → 2CO<sub>2</sub>(g) + 4H<sub>2</sub>O(ℓ)?",[
- ["<b>Step 1:</b> Compare the equations. Every coefficient was multiplied by 2, and the direction is the same.","× 2"],
- ["<b>Step 2:</b> Multiply ΔH by the same factor.","ΔH = 2 × (−890.4 kJ) = −1780.8 kJ"]]);
+ ["Compare the new equation with the given equation.","Every coefficient was multiplied by 2. The direction is the same."],
+ ["If the equation was reversed, switch the sign of ΔH.","The equation was not reversed, so the sign stays the same."],
+ ["If the coefficients were multiplied or divided, multiply or divide ΔH by the same number.","ΔH = 2 × (−890.4 kJ)"],
+ ["Write the new ΔH with units.","ΔH = −1780.8 kJ"]]);
 const W2=S.wk("Ex: N<sub>2</sub>(g) + 3H<sub>2</sub>(g) → 2NH<sub>3</sub>(g) &nbsp;ΔH = −91.8 kJ. What is ΔH for 2NH<sub>3</sub>(g) → N<sub>2</sub>(g) + 3H<sub>2</sub>(g)?",[
- ["<b>Step 1:</b> Compare the equations. The reaction is reversed; the coefficients are the same.","reversed"],
- ["<b>Step 2:</b> Switch the sign of ΔH.","ΔH = +91.8 kJ (endothermic)"]]);
+ ["Compare the new equation with the given equation.","The equation was reversed. The coefficients are the same."],
+ ["If the equation was reversed, switch the sign of ΔH.","ΔH = −(−91.8 kJ)"],
+ ["If the coefficients were multiplied or divided, multiply or divide ΔH by the same number.","The coefficients did not change, so the number stays the same."],
+ ["Write the new ΔH with units.","ΔH = +91.8 kJ (endothermic)"]]);
 const W3=S.wk("Ex: 2H<sub>2</sub>(g) + O<sub>2</sub>(g) → 2H<sub>2</sub>O(ℓ) &nbsp;ΔH = −571.6 kJ. What is ΔH for H<sub>2</sub>O(ℓ) → H<sub>2</sub>(g) + ½O<sub>2</sub>(g)?",[
- ["<b>Step 1:</b> Compare. The reaction is reversed, and every coefficient was divided by 2 (multiplied by ½).","reversed, × ½"],
- ["<b>Step 2:</b> Switch the sign, then multiply by ½.","ΔH = −(−571.6 kJ) × ½ = +285.8 kJ"]]);
+ ["Compare the new equation with the given equation.","The equation was reversed, and every coefficient was divided by 2."],
+ ["If the equation was reversed, switch the sign of ΔH.","ΔH = −(−571.6 kJ) = +571.6 kJ"],
+ ["If the coefficients were multiplied or divided, multiply or divide ΔH by the same number.","ΔH = +571.6 kJ ÷ 2"],
+ ["Write the new ΔH with units.","ΔH = +285.8 kJ"]]);
 S.workedTabs(A.$("#ex1"),[{label:"Multiply",...W1},{label:"Reverse",...W2},{label:"Both",...W3}]);
 T.DeltaHGame(A.$("#dh-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "The energy required to break 1 mole of a specific bond is its ___.", "a": "bond energy"}, {"s": "The energy absorbed or released during a reaction is its ___.", "a": "enthalpy of reaction"}, {"s": "A reaction that absorbs energy from its surroundings is ___.", "a": "endothermic"}, {"s": "A reaction that releases energy to its surroundings is ___.", "a": "exothermic"}]);

@@ -201,13 +201,19 @@ A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6
   A.$("#forms-art").innerHTML=T.svg(700,140,items.map(([n,c,g,ex],i)=>`<g transform="translate(${70+i*140} 52)">${g}</g>${T.t(70+i*140,112,n,{fs:15,c})}${T.t(70+i*140,130,ex,{fs:12,w:600,c:"#5f6b72"})}`).join(""),"Forms of energy: light, heat, electrical, chemical and nuclear"); })();
 A.$("#j-art").innerHTML=T.figJoules();
 A.$("#cal-art").innerHTML=T.figCalorie();
-const W1=S.wk("Ex: A granola bar contains 200 Calories. How many kilojoules is this?",[
- ["<b>Step 1:</b> Convert food Calories to calories (1 Calorie = 1000 cal).","200 Calories × 1000 cal/1 Calorie = 200,000 cal"],
- ["<b>Step 2:</b> Convert calories to joules (1 cal = 4.184 J).","200,000 cal × 4.184 J/1 cal = 836,800 J"],
- ["<b>Step 3:</b> Convert joules to kilojoules.","836,800 J × 1 kJ/1000 J = 836.8 kJ (837 kJ)"]]);
+const CF=A.WORK.cf;
+const W1=S.wk("Ex: A granola bar contains 200. Calories. How many kilojoules is this?",[
+ ["Write down the given quantity with its unit.","200. Calories"],
+ ["Write down the desired unit.","200. Calories = ___ kJ"],
+ ["Set up the conversion factors with the given unit on the bottom and the desired unit on top. Here it takes three: Calories to calories, calories to joules, and joules to kilojoules.",`200. Calories${CF("1000 cal","1 Calorie")}${CF("4.184 J","1 cal")}${CF("1 kJ","1000 J")}`],
+ ["Cancel units, then multiply and divide.",`200. {Calories}${CF("1000 {cal}","1 {Calorie}")}${CF("4.184 {J}","1 {cal}")}${CF("1 kJ","1000 {J}")} = 836.8 kJ`],
+ ["Write the final answer with units.","837 kJ"]]);
 const W2=S.wk("Ex: How many calories are equal to 500. J?",[
- ["<b>Step 1:</b> Set up the conversion so joules cancel.","500. J × 1 cal/4.184 J"],
- ["<b>Step 2:</b> Divide.","= 119.5 cal (120. cal)"]]);
+ ["Write down the given quantity with its unit.","500. J"],
+ ["Write down the desired unit.","500. J = ___ cal"],
+ ["Set up the conversion factor with the given unit on the bottom and the desired unit on top.",`500. J${CF("1 cal","4.184 J")}`],
+ ["Cancel units, then multiply and divide.",`500. {J}${CF("1 cal","4.184 {J}")} = 119.5 cal`],
+ ["Write the final answer with units.","120. cal"]]);
 S.workedTabs(A.$("#ex1"),[{label:"Calories → kJ",...W1},{label:"J → cal",...W2}]);
 A.$("#spring-a").innerHTML=T.figSpring(false); A.$("#spring-b").innerHTML=T.figSpring(true);
 T.SpringSim(A.$("#spring-host"));

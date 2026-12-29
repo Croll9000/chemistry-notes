@@ -154,12 +154,14 @@ A.$("#pm-art").innerHTML=S.pairArt("Mass (g)","Moles","÷ molar mass","× molar 
 A.$("#eq-mm").innerHTML=S.eqFig([1,"mol","H2O"],["18.02","g","H2O"]);
 const W1=S.wk("Ex: What is the mass, in grams, of 1.60 moles of H<sub>2</sub>O?",[
  ["<b>Step 1:</b> Write down the given quantity and the desired unit.",`${S.q("1.60","mol","H2O")} = ___ ${S.u("g","H2O")}`],
- ["<b>Step 2:</b> Set up the molar mass as a conversion factor with moles on the bottom.",`${S.q("1.60","mol","H2O",1)}${S.cf("18.02","g","H2O",1,"mol","H2O",0,1)}`],
- ["<b>Step 3:</b> Multiply and write the answer with units.",`1.60 × 18.02 = 28.8 ${S.u("g","H2O")}`]]);
+ ["<b>Step 2:</b> Calculate the molar mass of H<sub>2</sub>O from the periodic table.","2(1.01 g/mol) + 16.00 g/mol = 18.02 g/mol"],
+ ["<b>Step 3:</b> Set up the molar mass as a conversion factor, with moles on the bottom.",`${S.q("1.60","mol","H2O",1)}${S.cf("18.02","g","H2O",1,"mol","H2O",0,1)}`],
+ ["<b>Step 4:</b> Multiply, then write the final answer with units.",`1.60 × 18.02 = 28.8 ${S.u("g","H2O")}`]]);
 const W2=S.wk("Ex: How many moles are in 45.30 g of H<sub>2</sub>O?",[
  ["<b>Step 1:</b> Write down the given quantity and the desired unit.",`${S.q("45.30","g","H2O")} = ___ ${S.u("mol","H2O")}`],
- ["<b>Step 2:</b> Set up the molar mass as a conversion factor with grams on the bottom.",`${S.q("45.30","g","H2O",1)}${S.cf(1,"mol","H2O","18.02","g","H2O",0,1)}`],
- ["<b>Step 3:</b> Divide and write the answer with units.",`45.30 ÷ 18.02 = 2.514 ${S.u("mol","H2O")}`]]);
+ ["<b>Step 2:</b> Calculate the molar mass of H<sub>2</sub>O from the periodic table.","2(1.01 g/mol) + 16.00 g/mol = 18.02 g/mol"],
+ ["<b>Step 3:</b> Set up the molar mass as a conversion factor, with grams on the bottom.",`${S.q("45.30","g","H2O",1)}${S.cf(1,"mol","H2O","18.02","g","H2O",0,1)}`],
+ ["<b>Step 4:</b> Divide, then write the final answer with units.",`45.30 ÷ 18.02 = 2.514 ${S.u("mol","H2O")}`]]);
 S.workedTabs(A.$("#ex1"),[{label:"Moles → grams (H₂O)",...W1},{label:"Grams → moles (H₂O)",...W2}]);
 S.Converter(A.$("#mc-host"),{make:()=>S.mkMass()});
 A.VocabCheck(A.$("#vc-host"),[{"s": "The mass of one mole of a substance is its ___.", "a": "molar mass"}, {"s": "Molar mass is measured in ___.", "a": "g/mol"}, {"s": "To find molar mass, add the ___ masses of all of the atoms in the formula.", "a": "atomic"}]);

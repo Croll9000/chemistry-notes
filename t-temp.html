@@ -206,11 +206,13 @@ P.TapSort(A.$("#hvt-host"),{prompt:"Is this statement about heat or temperature?
 const W1=S.wk("Ex: What temperature in kelvin is equivalent to 25 °C?",[
  ["<b>Step 1:</b> Write the formula.","K = °C + 273.15"],
  ["<b>Step 2:</b> Substitute the Celsius temperature.","K = 25 °C + 273.15"],
- ["<b>Step 3:</b> Add.","K = 298.15 K (298 K)"]]);
+ ["<b>Step 3:</b> Add to solve for the unknown temperature.","K = 298.15 K"],
+ ["<b>Step 4:</b> Write the final answer with units.","298 K"]]);
 const W2=S.wk("Ex: What temperature in Celsius is equivalent to 168 K?",[
  ["<b>Step 1:</b> Write the formula.","K = °C + 273.15"],
  ["<b>Step 2:</b> Substitute the Kelvin temperature.","168 K = °C + 273.15"],
- ["<b>Step 3:</b> Subtract 273.15 from both sides.","°C = 168 − 273.15 = −105.15 °C (−105 °C)"]]);
+ ["<b>Step 3:</b> Subtract 273.15 from both sides to solve for the unknown temperature.","°C = 168 − 273.15 = −105.15 °C"],
+ ["<b>Step 4:</b> Write the final answer with units.","−105 °C"]]);
 S.workedTabs(A.$("#ex1"),[{label:"°C → K",...W1},{label:"K → °C",...W2}]);
 L.TempGame(A.$("#tc-host"));
 T.TriThermo(A.$("#tri-host"));

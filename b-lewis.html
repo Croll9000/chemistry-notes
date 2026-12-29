@@ -85,13 +85,13 @@ const lines=(m)=>L(B.covSpec(m,m.b,{lines:true}),{scale:.9});
 const counts=(m,ord)=>{ const c=B.covCount(m,ord); return `<p style="text-align:center;margin:0;font-size:15px">${[m.c,...m.o].map((Z,i)=>`${sy(Z)}: <b>${c[i]}</b>`).filter((x,i,a)=>a.indexOf(x)===i).join(" &nbsp; ")}</p>`; };
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:14px 18px;display:flex;gap:18px;align-items:center">${circ(M("H2O"),[1,1])}<span style="font-size:28px;color:#00B050;font-weight:800">→</span>${lines(M("H2O"))}</div>`;
 function example(f,notes){ const m=M(f), els=[...new Set([m.c,...m.o])], one=m.o.map(()=>1);
-  return [box("Step 1: Start by drawing the Lewis dot diagram for each atom.",`<div class="lw-row" style="gap:8px">${els.map(lone).join("")}</div>`),
-   box("Step 2: Place the atom that can form the most bonds in the center.",place(m),notes[0]),
-   box("Step 3: Circle pairs of electrons between the central and outer atoms.",circ(m,one)),
+  return [box("Step 1: Draw the Lewis dot diagram for each atom in the compound.",`<div class="lw-row" style="gap:8px">${els.map(lone).join("")}</div>`),
+   box("Step 2: Determine which atom can form the most bonds and place it in the center.",place(m),notes[0]),
+   box("Step 3: Circle pairs of electrons between the central atom and outer atoms.",circ(m,one)),
    box("Step 4: Count the number of valence electrons around each atom.",`<div class="col" style="gap:4px">${circ(m,one)}${counts(m,one)}</div>`,notes[1]),
-   box("Step 5: If necessary, form double/triple bonds.",m.b.some(x=>x>1)?`<div class="col" style="gap:4px">${circ(m,m.b)}${counts(m,m.b)}</div>`:"",notes[2]),
+   box("Step 5: If necessary, form double or triple bonds.",m.b.some(x=>x>1)?`<div class="col" style="gap:4px">${circ(m,m.b)}${counts(m,m.b)}</div>`:"",notes[2]),
    box("Step 6: Stop when each atom has a full valence shell.","",notes[3]),
-   box("Step 7: Redraw circled electrons as lines.",lines(m))].join(""); }
+   box("Step 7: Redraw any circled electrons as lines.",lines(m))].join(""); }
 A.$("#h2o-art").innerHTML=example("H2O",["Oxygen is placed in the center because it can form 2 bonds compared to hydrogen’s 1.","Oxygen has 8 and each hydrogen has 2. Remember that bonded electrons count towards both atoms in the bond.","In this case no double/triple bonds are necessary.","Remember that hydrogen is stable with 2 valence electrons."]);
 A.$("#nh3-art").innerHTML=example("NH3",["Nitrogen can form 3 bonds versus hydrogen’s 1.","After forming the single bonds, nitrogen has 8 valence electrons and each hydrogen has 2.","There is no need for double/triple bonds in this molecule.","Hydrogen is stable with 2 valence electrons."]);
 A.$("#co2-art").innerHTML=example("CO2",["Carbon can form 4 bonds and oxygen only 2.","After forming the single bonds, carbon has 6 valence electrons and each oxygen has 7.","Neither carbon nor oxygen has a full octet, so we must form double bonds.","Carbon and both oxygen atoms now have 8 valence electrons."]);

@@ -149,13 +149,13 @@ A.$("#eqfig").innerHTML=`<div class="lab2t" style="align-self:start;padding-top:
 
 /* worked example: inches in 2 miles, in the step-card layout */
 A.$("#ex-steps").innerHTML=A.U6.worked("Ex: How many inches are in 2 miles?",[
-  [`Write down the given quantity you wish to convert. <div class="s6-fnote">Here we are given 2 miles.</div>`,`${q(2,"miles")}`],
-  [`Write down the desired unit. <div class="s6-fnote">We wish to convert to inches.</div>`,`${q(2,"miles")} &nbsp;&nbsp; = ___ ${un("inches")}`],
+  [`Write down the given number and unit you wish to convert. <div class="s6-fnote">Here we are given 2 miles.</div>`,`${q(2,"miles")}`],
+  [`Identify the desired unit. <div class="s6-fnote">We wish to convert to inches.</div>`,`${q(2,"miles")} &nbsp;&nbsp; = ___ ${un("inches")}`],
   [`Identify relevant equivalences. <div class="s6-fnote">These would have to be known or given in the problem.</div>`,`<span style="display:block;text-align:center;line-height:1.7">1 ${un("mile")} = 5280 ${un("feet")}<br>1 ${un("foot")} = 12 ${un("inches")}</span>`],
-  [`Set up conversion factor(s), making sure to place the given unit in the denominator. <div class="s6-fnote">Miles go in the denominator of the 1<sup>st</sup> conversion factor to cancel it out. Then feet go in the denominator of the 2<sup>nd</sup> to cancel that.</div>`,`${q(2,"miles")}${cf(5280,"feet",1,"mile")}${cf(12,"inches",1,"foot")} = ___ ${un("inches")}`],
-  [`Cancel units.`,`${q(2,"miles",1)}${cf(5280,"feet",1,"mile",1,1)}${cf(12,"inches",1,"foot",0,1)} = ___ ${un("inches")}`],
-  [`Multiply by the numbers in the numerator. Divide by the numbers in the denominator.`,`2 × 5280 × 12 ÷ (1 × 1) = 126,720 ${un("inches")}`],
-  [`Write the final answer with units.`,`126,720 ${un("inches")}`]]);
+  [`Set up the conversion factors. Place the given unit in the denominator and the desired unit in the numerator. <div class="s6-fnote">Miles go in the denominator of the 1<sup>st</sup> conversion factor to cancel it out. Then feet go in the denominator of the 2<sup>nd</sup> to cancel that.</div>`,`${q(2,"miles")}${cf(5280,"feet",1,"mile")}${cf(12,"inches",1,"foot")} = ___ ${un("inches")}`],
+  [`Cancel out units that are in both the numerator and denominator.`,`${q(2,"miles",1)}${cf(5280,"feet",1,"mile",1,1)}${cf(12,"inches",1,"foot",0,1)} = ___ ${un("inches")}`],
+  [`Multiply the given number by all numbers in the numerator, and divide by all numbers in the denominator.`,`2 × 5280 × 12 ÷ (1 × 1) = 126,720 ${un("inches")}`],
+  [`Check to see that the final answer has the appropriate units.`,`The answer is in inches, the desired unit.`]]);
 A.$("#ex-mg").innerHTML=`<span class="mth" style="font-size:24px;margin:8px 0">${q(150,"mg",1)} NaCl ${cf(P(-3),"g",1,"mg",0,1)} = 0.15&thinsp;${un("g")} NaCl</span>`;
 A.$("#ex-kmcm").innerHTML=`<span class="mth" style="font-size:24px;margin:8px 0">${q(0.25,"km",1)}${cf(P(3),"m",1,"km",1,1)}${cf(1,"cm",P(-2),"m",0,1)} = 2.5 × 10<sup>4</sup>&thinsp;${un("cm")} &nbsp;(25,000 cm)</span>`;
 A.$("#ex-umkm").innerHTML=`<span class="mth" style="font-size:24px;margin:8px 0">${q(66,"μm",1)}${cf(P(-6),"m",1,"μm",1,1)}${cf(1,"km",P(3),"m",0,1)} = 6.6 × 10<sup>−8</sup>&thinsp;${un("km")}</span>`;

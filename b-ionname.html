@@ -197,9 +197,10 @@ const cross=(m,qm,n,qn)=>{ const t=(x,y,txt,fs,c,a="start")=>`<text x="${x}" y="
   <path d="M${mx+mw+10} 32L${nx+nw+4} 112" stroke="#00B050" stroke-width="3"/><path d="M${nx+nw+4} 120l-9 -11 10 -4z" fill="#00B050"/><path d="M${nx+nw+10} 32L${mx+mw+8} 112" stroke="#F28C28" stroke-width="3"/><path d="M${mx+mw+8} 120l-1 -14 10 4z" fill="#F28C28"/>
   ${t(mx,140,m,32,"#1b2328")}${t(mx+mw+2,148,qm.replace(/[+−-]/,""),20,"#F28C28")}${t(nx,140,n,32,"#1b2328")}${t(nx+nw+2,148,qn.replace(/[+−-]/,""),20,"#00B050")}</svg>`; };
 A.$("#cao-art").innerHTML=[
- box("Step 1: Write the symbols and charges for each ion.",`<div class="lw-row">${ion("Ca","2+")}${ion("O","2−")}</div>`,"Calcium is in group 2 (2+). Oxygen is in group 16 (2−)."),
- box("Step 2: Criss-cross the charge of each ion to become the subscript of the opposing ion.",cross("Ca","2+","O","2−")),
- box("Step 3: Reduce the ratio into lowest terms.",`<div style="font-size:30px;font-weight:800;color:var(--ink)">CaO</div>`,"2 : 2 reduces to 1 : 1. A subscript of 1 is not written.")].join("");
+ box("Step 1: Write the symbol and charge for each ion in the compound.",`<div class="lw-row">${ion("Ca","2+")}${ion("O","2−")}</div>`,"Calcium is in group 2 (2+). Oxygen is in group 16 (2−)."),
+ box("Step 2: “Criss-cross” the charges.",cross("Ca","2+","O","2−"),"The charge of each ion becomes the subscript of the other ion."),
+ box("Step 3: Reduce to the lowest ratio.",`<div style="font-size:30px;font-weight:800;color:var(--ink)">CaO</div>`,"2 : 2 reduces to 1 : 1. A subscript of 1 is not written."),
+ box("Step 4: If there is more than one of a polyatomic ion, surround the polyatomic formula with parentheses.","","CaO has no polyatomic ions, so it needs no parentheses.")].join("");
 A.$("#al2o3-art").innerHTML=`<div class="col" style="gap:6px">${B.rods([{lab:"Al³⁺",q:3,n:2}],[{lab:"O²⁻",q:-2,n:3}])}<div class="id-eq" style="font-size:20px"><b style="color:#005ea3">2(+3)</b> + <b style="color:#c40000">3(−2)</b> = <b>0</b> <span style="margin-left:14px">→ <b>Al<sub>2</sub>O<sub>3</sub></b></span></div></div>`;
 
 /* naming pictures in the style of the slide: formula split into metal and nonmetal, arrows to the two words */
@@ -216,9 +217,9 @@ const eq=t=>`<p style="text-align:center;font-size:18px;margin:4px 0">${t}</p>`;
 A.$("#fe2o3-art").innerHTML=[
  box("Ex: Name Fe<sub>2</sub>O<sub>3</sub>.",""),
  box("Step 1: Write the charge of the nonmetal ion.",eq(`Oxygen (group 16): <b style="color:#c40000">O<sup>2−</sup></b>`)),
- box("Step 2: Count the ions of each kind.",eq(`<b style="color:#005ea3">2 Fe ions</b> &nbsp; <b style="color:#c40000">3 O ions</b>`)),
+ box("Step 2: Count the number of ions of each kind.",eq(`<b style="color:#005ea3">2 Fe ions</b> &nbsp; <b style="color:#c40000">3 O ions</b>`)),
  box("Step 3: Set the total charges equal to each other.",B.rods([{lab:"2 Fe ions: ? total",q:6,n:1,dash:true}],[{lab:"O²⁻",q:-2,n:3}],{U:30})+eq(`3 × (−2) = <b style="color:#c40000">6−</b><br>so the Fe ions must total <b style="color:#005ea3">6+</b>`)),
- box("Step 4: Find the charge of each metal ion and name the compound.",B.rods([{lab:"Fe³⁺",q:3,n:2}],[{lab:"O²⁻",q:-2,n:3}],{U:30})+eq(`6+ ÷ 2 = <b style="color:#005ea3">3+</b> → <b>iron(III) oxide</b>`))].join("");
+ box("Step 4: Divide the total positive charge by the number of metal ions, then name the compound.",B.rods([{lab:"Fe³⁺",q:3,n:2}],[{lab:"O²⁻",q:-2,n:3}],{U:30})+eq(`6+ ÷ 2 = <b style="color:#005ea3">3+</b> → <b>iron(III) oxide</b>`))].join("");
 
 B.IonSnap(A.$("#sn-host"));
 B.MultiPT(A.$("#multi-pt"));

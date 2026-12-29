@@ -140,11 +140,11 @@ A.$("#cal-art").innerHTML=T.figCalorimeter();
 A.$("#bomb-art").innerHTML=T.figBomb();
 A.$("#melt-cal").innerHTML=T.figChange("s","l",true,"Ice melts","heat lost by the water = heat absorbed by the ice");
 const W1=S.wk("Ex: 2.00 g of NaOH dissolves in 100.0 g of water in a calorimeter. The water’s temperature rises from 21.0 °C to 26.3 °C. Calculate the heat of the reaction. (c = 4.18 J/g·K)",[
- ["<b>Step 1:</b> Identify which equation to use.","Calorimetry → q<sub>reaction</sub> = −q<sub>water</sub> = −m<sub>water</sub>c<sub>water</sub>ΔT<sub>water</sub>"],
- ["<b>Step 2:</b> List the variables and the unknown.","m<sub>water</sub> = 100.0 g, c<sub>water</sub> = 4.18 J/g·K, T<sub>i</sub> = 21.0 °C, T<sub>f</sub> = 26.3 °C, q<sub>reaction</sub> = ?"],
- ["<b>Step 3:</b> Substitute the variables and their units into the equation.","q<sub>reaction</sub> = −(100.0 g)(4.18 J/g·K)(26.3 °C − 21.0 °C)"],
- ["<b>Step 4:</b> Solve algebraically.","q<sub>reaction</sub> = −(100.0 g)(4.18 J/g·K)(5.3 °C) = −2,215 J"],
- ["<b>Step 5:</b> Write the final answer with units. The water warmed up, so the reaction released heat.","q<sub>reaction</sub> = −2,215 J (about −2.2 × 10<sup>3</sup> J), exothermic"]]);
+ ["<b>Step 1:</b> Identify which equation to use: q = mcΔT for the water.","q<sub>water</sub> = m<sub>water</sub>c<sub>water</sub>ΔT<sub>water</sub>"],
+ ["<b>Step 2:</b> List the variables and the unknown.","m<sub>water</sub> = 100.0 g, c<sub>water</sub> = 4.18 J/g·K, T<sub>i</sub> = 21.0 °C, T<sub>f</sub> = 26.3 °C, q<sub>water</sub> = ?"],
+ ["<b>Step 3:</b> Substitute the variables and their units into the equation.","q<sub>water</sub> = (100.0 g)(4.18 J/g·K)(26.3 °C − 21.0 °C)"],
+ ["<b>Step 4:</b> Solve for q<sub>water</sub> algebraically.","q<sub>water</sub> = (100.0 g)(4.18 J/g·K)(5.3 °C) = 2,215 J"],
+ ["<b>Step 5:</b> Write the final answer with units, using q<sub>reaction</sub> = −q<sub>water</sub>. The water warmed up, so the reaction released heat.","q<sub>reaction</sub> = −2,215 J (about −2.2 × 10<sup>3</sup> J), exothermic"]]);
 const W2=S.wk("Ex (enrichment): Convert the result above to kJ per mole of NaOH (molar mass 40.00 g/mol).",[
  ["<b>Step 1:</b> Moles of NaOH.","2.00 g ÷ 40.00 g/mol = 0.0500 mol"],
  ["<b>Step 2:</b> Divide the heat by the moles and convert J to kJ.","ΔH = −2,215 J ÷ 0.0500 mol = −44,300 J/mol = −44.3 kJ/mol"],
@@ -154,7 +154,7 @@ const W3=S.wk("Ex: Ice is added to 120.0 g of water at 32.0 °C. When the water 
  ["<b>Step 1:</b> Identify which equation to use.","Ice melting in a calorimeter → m<sub>ice</sub>H<sub>f</sub> = −m<sub>water</sub>c<sub>water</sub>ΔT<sub>water</sub>"],
  ["<b>Step 2:</b> List the variables and the unknown. The mass of ice that melted is the increase in the mass of the water.","m<sub>water</sub> = 120.0 g, c<sub>water</sub> = 4.18 J/g·K, T<sub>i</sub> = 32.0 °C, T<sub>f</sub> = 0.0 °C, m<sub>ice</sub> = 168.1 g − 120.0 g = 48.1 g, H<sub>f</sub> = ?"],
  ["<b>Step 3:</b> Substitute the variables and their units into the equation.","(48.1 g)H<sub>f</sub> = −(120.0 g)(4.18 J/g·K)(0.0 °C − 32.0 °C)"],
- ["<b>Step 4:</b> Solve algebraically.","(48.1 g)H<sub>f</sub> = 16,051 J → H<sub>f</sub> = 16,051 J ÷ 48.1 g = 334 J/g"],
+ ["<b>Step 4:</b> Solve for H<sub>f</sub> algebraically.","(48.1 g)H<sub>f</sub> = 16,051 J → H<sub>f</sub> = 16,051 J ÷ 48.1 g = 334 J/g"],
  ["<b>Step 5:</b> Write the final answer with units.","H<sub>f</sub> = 334 J/g"]]);
 S.workedTabs(A.$("#ex2"),[{label:"Heat of fusion of ice",...W3}]);
 A.STO.Calor(A.$("#lab-host"));

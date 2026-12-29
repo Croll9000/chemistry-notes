@@ -123,14 +123,14 @@ A.$("#mgo-art").innerHTML=[
  box("Step 2: Draw arrows to show the transfer of electrons.",B.IX.example(12,8,1,1),"Magnesium is the metal, so it will donate electrons to oxygen, the nonmetal."),
  box("Step 3: If necessary, recruit additional atoms.","","When magnesium donates both of its electrons, both oxygen and magnesium have complete octets. It is not necessary to recruit additional atoms."),
  box("Step 4: Stop when each atom has a complete valence shell.",""),
- box("Step 5: Redraw the ions with brackets and charges.",`<div class="lw-row" style="gap:12px">${ion("Mg",0,2)}${ion("O",8,-2)}</div>`)].join("");
+ box("Step 5: Redraw the ions with brackets around them and charges in the top right-hand corner.",`<div class="lw-row" style="gap:12px">${ion("Mg",0,2)}${ion("O",8,-2)}</div>`)].join("");
 const na=(x,d)=>({s:"Na",x,y:0,dots:d}), su={s:"S",x:1.7,y:0,dots:[{d:"t",n:2},{d:"b",n:2},{d:"l",n:1},{d:"r",n:1}]};
 A.$("#na2s-art").innerHTML=[
  box("Step 1: Draw the Lewis dot diagram for each atom in the compound.",B.IX.example(11,16,1,1,{limit:0})),
  box("Step 2: Draw arrows to show the transfer of electrons.",B.IX.example(11,16,1,1),"Sodium is the metal, so it will donate an electron to sulfur, the nonmetal."),
  box("Step 3: If necessary, recruit additional atoms.",B.IX.example(11,16,2,1),"A single sodium donating an electron to sulfur is not enough to complete sulfur’s octet. We must recruit another sodium atom."),
  box("Step 4: Stop when each atom has a complete valence shell.",""),
- box("Step 5: Redraw the ions with brackets and charges.",`<div class="lw-row" style="gap:6px;flex-wrap:nowrap">${ionS("Na",0,1)}${ionS("S",8,-2)}${ionS("Na",0,1)}</div>`)].join("");
+ box("Step 5: Redraw the ions with brackets around them and charges in the top right-hand corner.",`<div class="lw-row" style="gap:6px;flex-wrap:nowrap">${ionS("Na",0,1)}${ionS("S",8,-2)}${ionS("Na",0,1)}</div>`)].join("");
 /* K3P: three K+ and one P3− with the charges summed */
 A.$("#k3p-art").innerHTML=`<div class="col" style="gap:8px"><div class="lw-row" style="gap:10px">${ion("K",0,1)}${ion("K",0,1)}${ion("K",0,1)}<span style="font-size:26px;font-weight:800;color:#00843c">+</span>${ion("P",8,-3)}</div><div class="id-eq" style="font-size:22px"><b style="color:#005ea3">3(+1)</b> + <b style="color:#c40000">(−3)</b> = <b>0</b></div></div>`;
 B.IonicDrawer(A.$("#id-host"));

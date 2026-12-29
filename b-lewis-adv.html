@@ -154,24 +154,24 @@ const lines=(m)=>L(B.covSpec(m,m.b,{lines:true}),{scale:.9});
 const counts=(m,ord)=>{ const c=B.covCount(m,ord); return `<p style="text-align:center;margin:0;font-size:15px">${[m.c,...m.o].map((Z,i)=>`${sy(Z)}: <b>${c[i]}</b>`).filter((x,i,a)=>a.indexOf(x)===i).join(" &nbsp; ")}</p>`; };
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:14px 18px;display:flex;gap:18px;align-items:center">${circ(M("H2O"),[1,1])}<span style="font-size:28px;color:#00B050;font-weight:800">→</span>${lines(M("H2O"))}</div>`;
 function example(f,notes){ const m=M(f), els=[...new Set([m.c,...m.o])], one=m.o.map(()=>1);
-  return [box("Step 1: Start by drawing the Lewis dot diagram for each atom.",`<div class="lw-row" style="gap:8px">${els.map(lone).join("")}</div>`),
-   box("Step 2: Place the atom that can form the most bonds in the center.",place(m),notes[0]),
-   box("Step 3: Circle pairs of electrons between the central and outer atoms.",circ(m,one)),
+  return [box("Step 1: Draw the Lewis dot diagram for each atom in the compound.",`<div class="lw-row" style="gap:8px">${els.map(lone).join("")}</div>`),
+   box("Step 2: Determine which atom can form the most bonds and place it in the center.",place(m),notes[0]),
+   box("Step 3: Circle pairs of electrons between the central atom and outer atoms.",circ(m,one)),
    box("Step 4: Count the number of valence electrons around each atom.",`<div class="col" style="gap:4px">${circ(m,one)}${counts(m,one)}</div>`,notes[1]),
-   box("Step 5: If necessary, form double/triple bonds.",m.b.some(x=>x>1)?`<div class="col" style="gap:4px">${circ(m,m.b)}${counts(m,m.b)}</div>`:"",notes[2]),
+   box("Step 5: If necessary, form double or triple bonds.",m.b.some(x=>x>1)?`<div class="col" style="gap:4px">${circ(m,m.b)}${counts(m,m.b)}</div>`:"",notes[2]),
    box("Step 6: Stop when each atom has a full valence shell.","",notes[3]),
-   box("Step 7: Redraw circled electrons as lines.",lines(m))].join(""); }
+   box("Step 7: Redraw any circled electrons as lines.",lines(m))].join(""); }
 B.CountMethod(A.$("#cm-host"));
 B.ResonanceBuilder(A.$("#rb-host"));
 const co3=(ord,o={})=>{ const m={c:6,o:[8,8,8],pos:["t","l","r"]}, sp=B.covSpec(m,ord,{lines:true}); if(o.dotsC!==undefined) sp.atoms[0].dots=o.dotsC; sp.atoms.forEach((a,i)=>{ if(i&&o.outer) a.dots=o.outer(i,ord[i-1]); }); if(o.br){ sp.brackets=true; sp.charge=-2; } return L(sp,{scale:.85}); };
 const lp3=(i,n)=>{ const f=B.FACE[["t","l","r"][i-1]]; return ["t","r","b","l"].filter(d=>d!==f).slice(0,n===2?2:3).map(d=>({d,n:2})); };
 A.$("#co3-art").innerHTML=[
  box("Step 1: Count up the total number of valence electrons.",`<p style="text-align:center;margin:0;font-size:16px;line-height:1.7">C = 4 valence electrons<br>O = (6 valence electrons) × 3 = 18<br>2− charge = +2 extra electrons<br><b>Total = 24 electrons</b></p>`),
- box("Step 2: Place the atom that can form the greatest number of bonds in the center.",co3([0,0,0],{outer:()=>[]}),"Carbon can form 4 bonds and oxygen can form 2, so carbon goes in the center."),
- box("Step 3: Draw a single bond to every other atom.",co3([1,1,1],{outer:()=>[],dotsC:[]}),"Total = 24 − 6 = 18 electrons"),
- box("Step 4: Place remaining electrons around outer atoms.",co3([1,1,1],{outer:(i)=>lp3(i,3),dotsC:[]}),"Total = 18 − 18 = 0 electrons"),
- box("Step 5: Add remaining electrons to the central atom.","","No electrons remain at this point."),
- box("Step 6: Double/triple bond if necessary.",co3([2,1,1],{outer:(i,n)=>lp3(i,n===2?2:3),br:true}),"Carbon only has 6 electrons, so a lone pair from oxygen must become a second pair of shared electrons.")].join("");
+ box("Step 2: Determine the atom that can form the greatest number of bonds and place it in the center.",co3([0,0,0],{outer:()=>[]}),"Carbon can form 4 bonds and oxygen can form 2, so carbon goes in the center."),
+ box("Step 3: Draw a single bond to every other atom in the molecule.",co3([1,1,1],{outer:()=>[],dotsC:[]}),"Total = 24 − 6 = 18 electrons"),
+ box("Step 4: Place any remaining electrons as lone pairs around the outer atoms.",co3([1,1,1],{outer:(i)=>lp3(i,3),dotsC:[]}),"Total = 18 − 18 = 0 electrons"),
+ box("Step 5: If any electrons remain, add them as lone pairs to the central atom.","","No electrons remain at this point."),
+ box("Step 6: If necessary, form double or triple bonds.",co3([2,1,1],{outer:(i,n)=>lp3(i,n===2?2:3),br:true}),"Carbon only has 6 electrons, so a lone pair from oxygen must become a second pair of shared electrons.")].join("");
 const dbl=`<span style="font-size:26px;color:#1b2328;font-weight:800">⟷</span>`;
 const fp=(sk)=>["t","r","b","l"].filter(d=>!sk.includes(d)).map(d=>({d,n:2}));
 const nh3=(o={})=>({s:"N",x:0,y:0,dots:o.lp?[{d:"r",n:2,c:"#E00000"}]:[]});

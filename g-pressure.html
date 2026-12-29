@@ -160,15 +160,14 @@ A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6
 G.CollideAnim(A.$("#col-art"));
 A.GASP.Sim(A.$("#ps-host"),{questions:A.$("#lq-ps")});
 G.Barometer(A.$("#ba-host"));
-S.workedTabs(A.$("#exF"),[{label:"Find P",...S.wk("Ex: A gas pushes on a piston with an area of 0.0050 m<sup>2</sup> with a total force of 500. N. What pressure does the gas exert, in kPa?",[["<b>Step 1:</b> List the given values and the unknown.","F = 500. N, A = 0.0050 m<sup>2</sup>, P = ?"],["<b>Step 2:</b> Write down the formula.","P = F ÷ A"],["<b>Step 3:</b> Substitute and solve.","P = (500. N) ÷ (0.0050 m<sup>2</sup>) = 100,000 Pa"],["<b>Step 4:</b> Write the final answer with units.","P = 100,000 Pa = 100. kPa (1 kPa = 1000 Pa)"]])}]);
+S.workedTabs(A.$("#exF"),[{label:"Find P",...S.wk("Ex: A gas pushes on a piston with an area of 0.0050 m<sup>2</sup> with a total force of 500. N. What pressure does the gas exert, in kPa?",[["<b>Step 1:</b> List the variables and the unknown.","F = 500. N, A = 0.0050 m<sup>2</sup>, P = ?"],["<b>Step 2:</b> Write down the formula.","P = F ÷ A"],["<b>Step 3:</b> Substitute and solve.","P = (500. N) ÷ (0.0050 m<sup>2</sup>) = 100,000 Pa"],["<b>Step 4:</b> Write the final answer with units.","P = 100,000 Pa = 100. kPa (1 kPa = 1000 Pa)"]])}]);
 const PCOL={kPa:"#00B050",atm:"#E00000",mmHg:"#2E75D6"}, PU=(u,x)=>`<i class="${x?"xu":""}" style="color:${PCOL[u]}">${u}</i>`, PCF=(tn,tu,bn,bu,xt,xb)=>`<span class="cf"><span class="pr pl">(</span><span class="fr"><span>${tn}&thinsp;${PU(tu,xt)}</span><span>${bn}&thinsp;${PU(bu,xb)}</span></span><span class="pr pR">)</span></span>`;
 const W1=(given,gu,to,f,ans,eqTxt)=>S.wk(`Ex: Convert ${given} ${gu} to ${({kPa:"kilopascals",atm:"atmospheres",mmHg:"millimeters of mercury"})[to]}.`,[
   ["Write down the given quantity you wish to convert.",`${given}&thinsp;${PU(gu)}`],
   ["Write down the desired unit.",`${given}&thinsp;${PU(gu)} &nbsp;= ___ ${PU(to)}`],
   ["Identify the relevant equivalence.",`<span style="display:block;text-align:center">${eqTxt}</span>`],
-  ["Set up the conversion factor, making sure to place the given unit in the denominator.",`${given}&thinsp;${PU(gu)}${PCF(f[0],f[1],f[2],f[3])} = ___ ${PU(to)}`],
-  ["Cancel units.",`${given}&thinsp;${PU(gu,1)}${PCF(f[0],f[1],f[2],f[3],0,1)} = ___ ${PU(to)}`],
-  ["Multiply by the number in the numerator. Divide by the number in the denominator.",`${given} × ${f[0]} ÷ ${f[2]} = ${ans} ${PU(to)}`],
+  ["Set up the conversion factor, with the given unit on the bottom so that it cancels.",`${given}&thinsp;${PU(gu)}${PCF(f[0],f[1],f[2],f[3])} = ___ ${PU(to)}`],
+  ["Cancel units, then multiply and divide.",`${given}&thinsp;${PU(gu,1)}${PCF(f[0],f[1],f[2],f[3],0,1)} = ${ans} ${PU(to)}`],
   ["Write the final answer with units.",`${ans} ${PU(to)}`]]);
 const EA=`1 ${PU("atm")} = 101.3 ${PU("kPa")}`, EM=`1 ${PU("atm")} = 760 ${PU("mmHg")}`, EK=`760 ${PU("mmHg")} = 101.3 ${PU("kPa")}`;
 S.workedTabs(A.$("#ex1"),[

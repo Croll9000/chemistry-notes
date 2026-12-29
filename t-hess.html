@@ -92,6 +92,8 @@ A.$("#hess-art").innerHTML=T.figHessPath();
 const H=T.Hess, hs=T.hessSteps, sp=([n,f,p])=>({n,s:`${T.f(f)}(${p})`,k:f+p}), rx=(R,P)=>({L:R.map(sp),R:P.map(sp),a:"→"}), kJ=v=>`${v>0?"+":"−"}${Math.abs(v).toFixed(1)} kJ`;
 T.hessSteps=ex=>{ const x=hs(ex), m=ex.ops.map((o,i)=>H.apply(ex.given[i],o)), n=H.sumFor(m,ex.target);
   x.steps[3][1]=`<div class="wo-m">${A.WORK.sum(m.map(r=>rx(r.R,r.P)),rx(n.nR,n.nP))}</div>`; x.steps[4][1]=`ΔH = ${m.map((r,i)=>i?`(${kJ(r.dH)})`:kJ(r.dH)).join(" + ")} = ${kJ(n.dH)}`; return x; };
+/* the last two steps use the same words as the procedure */
+const hessStepsBase=T.hessSteps; T.hessSteps=x=>{ const r=hessStepsBase(x); r.steps[3][0]="Sum the equations together and cancel out species present on both sides of the reaction."; r.steps[4][0]="Sum the enthalpies together."; return r; };
 T.hessExamples(A.$("#ex-hess"),T.HESS_EX); A.$("#ex-hess").addEventListener("click",e=>{ if(e.target.closest(".wo-tb")) H.fit(A.$("#ex-hess")); });
 T.DeltaHGame(A.$("#dh-host"));
 T.HessGame(A.$("#hb-host"));
