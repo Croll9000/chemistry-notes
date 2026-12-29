@@ -81,7 +81,7 @@ const both=(Q,o,what)=>{ const p=Q.path, q=p.slice().reverse(), val=z=>what==="m
 
 /* the steps of one worked example: [[words, picture and result], ...] */
 N.steps=o=>{ const Q=N.look(o.smi), m=Q.m, B={across:o.across,skel:o.skel}, S=[], add=(w,h)=>S.push([w,h]), n=Q.path&&Q.path.length, fin=t(`<span class="wo-end">${N.colors(Q)}</span>`), G=by(Q.subs||[]), green=(Q.subs||[]).map(s=>s.at);
-  if(Q.ring){ add("Name the ring.",N.pic(m,{...B,chain:Q.ring})+t(Q.arom?`Six carbons with alternating double bonds → ${C("c","benzene")}`:`${n} carbons, single bonds → ${C("c","cyclo"+O.PRE[n]+"ane")}`));
+  if(Q.ring){ add("Name the ring.",N.pic(m,{...B,chain:Q.ring})+t(Q.arom?`Six carbons, drawn with alternating double bonds → ${C("c","benzene")}`:`${n} carbons, single bonds → ${C("c","cyclo"+O.PRE[n]+"ane")}`));
     add("Name each group on the ring.",N.pic(m,{...B,chain:Q.ring,green})+t(G.map(g=>C("b",O.MULT[g.L.length]+g.name)).join(" and ")));
     add("If the ring has two or more groups, number it.",Q.subs.length>1?N.pic(m,{...B,chain:Q.ring,green,nums:Q.path,ringC:true})+t(`Start at one group and go around the shorter way to the other: <b>${list(Q.subs.map(s=>s.n).sort((a,b)=>a-b))}</b>`):t("There is one group, so no number is needed. Every position on the ring is the same."));
     add("Write the groups in front of the name of the ring.",fin); return S; }
