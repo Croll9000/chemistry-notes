@@ -124,12 +124,6 @@ D.figNucleus=()=>{ const W=SMALL?440:640,H=SMALL?372:270, cx=W/2, cy=SMALL?186:1
 D.figDose=el=>A.PLOT.mount(el,A.PLOT.pie({W:600,H:300,title:"Average radiation dose in the United States",aria:"Pie graph of the average radiation dose in the United States: medical procedures 48%, radon and other gases breathed in 37%, space 5%, food and water 5%, rocks, soil and other sources 5%",digits:0,
   parts:[["medical procedures",48],["gases breathed in, mostly radon",37],["space",5],["food and water",5],["rocks, soil and other",5]].map(([name,v])=>({name,v}))}));
 
-/* title picture for Radiation Exposure and Risks: radiation reaching a person from four places */
-D.figAround=()=>{ const W=640,H=300,p=EQ.person({h:230}),R=(x1,y1,x2,y2)=>T.arrow(x1,y1,x2,y2,HIGH,3.4,13);
-  const g=EQ.at(p,320-p.w/2,46)+R(214,66,272,92)+R(214,216,272,190)+R(426,66,368,92)+R(426,216,368,190)
-    +t(204,64,"space",{a:"end",fs:19,w:700})+t(204,224,"rocks and soil",{a:"end",fs:19,w:700})+t(436,64,"radon in the air",{a:"start",fs:19,w:700})+t(436,224,"medical X-rays",{a:"start",fs:19,w:700});
-  return T.svg(W,H,g,"Radiation reaches a person from space, rocks and soil, radon in the air and medical X-rays",{w:W}); };
-
 /* exposed: radiation passes through. Contaminated: radioactive material is on or in the body */
 D.figTouch=()=>{ const W=640,H=322+(SMALL?6:0), p=EQ.person({h:214}), p2=EQ.person({h:214}); let g=`<line x1="320" y1="14" x2="320" y2="300" stroke="${LINE}" stroke-width="1.5"/>`;
   g+=t(160,28,"Exposed",{fs:18,w:700})+t(480,28,"Contaminated",{fs:18,w:700});
