@@ -1,9 +1,10 @@
-/* n-decay.js: the pictures and activities of "Radiation and Radioactive Decay" (n-decay.html). Load after site.js.
+/* n-decay.js: the pictures and activities of "Radiation and Radioactive Decay" (n-decay.html). Also used by n-halflife.html and n-uses.html. Load after site.js.
    AS.DECAY.figHero(), figKinds(), Play(el), figNucleus(), figDose(el), figTouch()   pictures in the notes
-   AS.DECAY.Rays(host)      light of any wavelength, or fast electrons from a nucleus, sent at a hydrogen atom or past a magnet
-   AS.DECAY.Plates(host)    Becquerel's wrapped photographic plates: put crystals and a copper cross on a plate, predict, develop
+   AS.DECAY.Plates(host)    Becquerel's photographic plates: wrap a plate, add crystals or a copper cross, leave it in sunlight or a drawer, develop it
+   AS.DECAY.Curie(host)     Marie Curie's readings of 1898: put samples between two metal plates, predict a mineral, explain the difference
+   AS.DECAY.Rays(host)      light of any wavelength, or fast electrons from a nucleus, reaches hydrogen atoms; a magnet can be put in the path
    AS.DECAY.Stop(host)      a Geiger counter beside a tube of cesium chloride: cool, melt, dissolve, react, double or remove the sample
-   AS.DECAY.Curie(host)     Marie Curie's readings of 1898: find the pattern, predict a mineral, explain the difference
+   AS.DECAY.grab(svg,W,H,o) things in a drawing that are dragged by hand, clicked or moved with the Enter key
    Equipment is from AS.LABEQ, particles from AS.P, graphs from AS.PLOT, directions from AS.TASK. */
 (function(){
 "use strict";
@@ -49,6 +50,7 @@ const css=document.createElement("style"); css.textContent=`
 @keyframes nd-dev{from{opacity:0}}.nd-card.new svg .dk{animation:nd-dev 1.8s ease-out}@media(prefers-reduced-motion:reduce){.nd-card.new svg .dk{animation:none}}
 .nd-sl{display:flex;flex-direction:column;gap:6px;margin:8px 0}.nd-sl input[type=range]{width:100%;height:30px;margin:0;accent-color:#0E5F72;cursor:pointer}.nd-sl .ends{display:flex;justify-content:space-between;font-size:14px;color:#5f6b72}
 .nd-read{display:flex;flex-wrap:wrap;gap:6px 28px;font-size:16px;justify-content:center;margin:8px 0}
+.nd-full{width:100%;max-width:900px;margin:10px auto}.nd-full svg{display:block;width:100%;height:auto;touch-action:pan-y;border-radius:8px}.nd-sld{cursor:ew-resize;touch-action:none}.nd-sld:focus-visible{outline:3px solid #1b2328}[data-h]{touch-action:none}
 .nd-play{text-align:center}.nd-play .btn{margin:4px 0 8px}
 .nd-tb td,.nd-tb th{white-space:normal}.nd-wrap{overflow-x:auto;margin-top:12px}
 @media(max-width:560px){.nd-opts{grid-template-columns:repeat(2,minmax(0,1fr))}.nd-card{width:calc(50% - 6px);box-sizing:border-box}.nd-tests button,.nd-ch button{min-height:44px}.nd-pics button{width:calc(33.3% - 6px);touch-action:manipulation}.nd-tb th,.nd-tb td{padding:7px 5px!important}.lab table.nt.nd-tb th,.lab table.nt.nd-tb td{font-size:14px}}`;
@@ -81,8 +83,8 @@ const decayPic=u=>{ const W=640,H=286+(SMALL?14:0), ky=SMALL?284:270, done=u==nu
   g+=lines(118,222,["beryllium-10","4 protons, 6 neutrons"],{fs:14})+lines(398,222,done?["boron-10","5 protons, 5 neutrons"]:["beryllium-10","4 protons, 6 neutrons"],{fs:14});
   g+=A.P.proton(SMALL?218:232,ky,8)+t(SMALL?232:246,ky+5,"proton",{fs:14,a:"start"})+A.P.neutron(338,ky,8)+t(352,ky+5,"neutron",{fs:14,a:"start"});
   return T.svg(W,H,g,"An unstable beryllium-10 nucleus decays. One neutron becomes a proton, a boron-10 nucleus is left, and an electron leaves as radiation",{w:W}); };
-D.Play=el=>{ el.innerHTML=`<div class="nd-play"><div data-r="p">${decayPic()}</div><button type="button" class="btn sm">Watch the nucleus decay</button></div>`; const p=q$(el,"p"), b=el.querySelector("button"); let on=false;
-  b.addEventListener("click",()=>{ if(on) return; on=true; b.disabled=true; const t0=performance.now(); (function f(){ const u=(performance.now()-t0)/3200; if(!el.isConnected) return; if(u>=1){ on=false; b.disabled=false; b.textContent="Watch again"; p.innerHTML=decayPic(); return; } p.innerHTML=decayPic(Math.max(0,u)); requestAnimationFrame(f); })(); }); };
+D.Play=el=>{ el.innerHTML=`<div class="nd-play"><div data-r="p">${decayPic()}</div><div class="nd-sl"><input type="range" min="0" max="100" step="0.5" value="0" aria-label="Time, from before the decay to after the decay"><div class="ends"><span>before the decay</span><span>after the decay</span></div></div><p class="nd-note" style="margin:2px auto 0;text-align:center">Drag the slider to make the nucleus decay.</p></div>`; const p=q$(el,"p"), i=el.querySelector("input");
+  i.addEventListener("input",()=>{ const u=i.value/100; p.innerHTML=decayPic(u>=1?null:u); i.setAttribute("aria-valuetext",u<.42?"beryllium-10":"boron-10 and an electron"); }); };
 
 /* a nucleus that gives off both kinds of radiation */
 D.figHero=()=>{ const W=640,H=300,V=A.WAVE; let g=N.nucleus(150,150,9,12,17,"nd1");
@@ -129,135 +131,228 @@ D.figTouch=()=>{ const W=640,H=322+(SMALL?6:0), p=EQ.person({h:214}), p2=EQ.pers
   g+=lines(160,286,["Radiation reaches the body.","No radioactive atoms stay behind."],{fs:14})+lines(480,286,["Radioactive atoms are on or in","the body and keep decaying."],{fs:14});
   return T.svg(W,H,g,"A person who is exposed has radiation passing through. A person who is contaminated has radioactive material on the body",{w:W}); };
 
-/* ===================== light and particles, sent at an atom or past a magnet ===================== */
+/* ===================== moving things by hand ===================== */
+/* things in a drawing that students drag. Each one is a <g data-d="name">. at(k) = where it is now, move(k,x,y) redraws it, drop(k,x,y) lets it go, tap(k) = a click or the Enter key */
+D.grab=(svg,W,H,o)=>{ let hold=null; const pt=e=>{ const r=svg.getBoundingClientRect(); return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]; }, lim=(v,m)=>Math.max(24,Math.min(m-24,v));
+  svg.addEventListener("pointerdown",e=>{ const p=e.target.closest("[data-d]"); if(!p||e.button||hold) return; const k=p.dataset.d; e.preventDefault(); if(o.busy&&o.busy()) return; const [x,y]=pt(e), h=o.at(k); hold={k,id:e.pointerId,dx:h[0]-x,dy:h[1]-y,x0:e.clientX,y0:e.clientY,on:false}; try{ svg.setPointerCapture(e.pointerId); }catch(_){} });
+  svg.addEventListener("pointermove",e=>{ if(!hold||e.pointerId!==hold.id) return; if(Math.hypot(e.clientX-hold.x0,e.clientY-hold.y0)>5) hold.on=true; if(hold.on){ const [x,y]=pt(e); o.move(hold.k,lim(x+hold.dx,W),lim(y+hold.dy,H)); } });
+  svg.addEventListener("pointerup",e=>{ if(!hold||e.pointerId!==hold.id) return; const h=hold; hold=null; if(!h.on) return o.tap(h.k); const [x,y]=pt(e); o.drop(h.k,lim(x+h.dx,W),lim(y+h.dy,H)); });
+  svg.addEventListener("pointercancel",()=>{ if(!hold) return; hold=null; o.cancel(); });
+  svg.addEventListener("keydown",e=>{ const p=e.target.closest("[data-d]"); if(!p||(e.key!=="Enter"&&e.key!==" ")||(o.busy&&o.busy())) return; e.preventDefault(); const k=p.dataset.d; o.tap(k); const n=svg.querySelector(`[data-d="${k}"]`); if(n) n.focus(); }); };
+const near=(x,y,c,r)=>Math.hypot(x-c[0],y-c[1])<r;
+/* words that are the same size on a phone, where the drawing has its own layout */
+const z=(x,y,s,o={})=>T.t(x,y,s,Object.assign({math:false,w:600,fs:SMALL?17:14},o));
+const zz=(x,y,a,o={})=>a.map((s,i)=>z(x,y+i*((o.fs||(SMALL?17:14))+3),s,o)).join("");
+const anim=(host,ms,step,end)=>{ const t0=performance.now(); (function f(){ if(!host.isConnected) return; const u=(performance.now()-t0)/ms; if(u>=1) return end(); step(Math.max(0,u)); requestAnimationFrame(f); })(); };
+
+/* ===================== light and particles ===================== */
 /* wavelength limits of each kind of light in log10(m), the same as AS.EMREG. Energy of a photon = hc/wavelength. A hydrogen atom needs 13.598 eV = 2.18 x 10^-18 J (CRC Handbook) */
 const LIM=[[3,-1],[-1,-2.95],[-2.95,-6.155],[-6.155,-6.398],[-6.398,-8],[-8,-11],[-11,-13]], NEED_J=2.1787e-18, HC=1.98645e-25;
-const LNAME=["Radio waves","Microwaves","Infrared","Visible light","Ultraviolet","X-rays","Gamma rays"];
+const LNAME=["Radio waves","Microwaves","Infrared","Visible light","Ultraviolet","X-rays","Gamma rays"], LSHORT=[["radio","waves"],["micro-","waves"],["infra-","red"],["visible","light"],["ultra-","violet"],["X-rays"],["gamma","rays"]];
 const sci=v=>{ let e=Math.floor(Math.log10(v)), m=(v/Math.pow(10,e)).toFixed(1); if(m==="10.0"){ m="1.0"; e++; } return `${m} × 10<sup>${String(e).replace("-","−")}</sup>`; };
-D.Rays=host=>{ let part=false, pos=350, many=false, mag=false, busy=false, asked=0; const L=[...LNAME.map(()=>({a:null,m:null})),{a:null,m:null}];
+D.Rays=host=>{ let part=false, pos=350, mag=false, held=null, asked=0, start=0, base=0, seen=false; const R=LNAME.map(()=>new Set()), F={la:null,lm:null,ea:null,em:null};
+  const W=SMALL?440:760, H=SMALL?440:400, FL=SMALL?286:270, CY=132, SX=SMALL?56:92, MX=SMALL?172:300, end=W+40, AT=SMALL?[[318,70],[374,134],[318,206]]:[[500,58],[610,132],[500,206]], AR=SMALL?31:36;
+  const HOME=SMALL?{src:[84,358],mag:[312,358]}:{src:[230,334],mag:[520,334]}, HOLD=[SX,CY], SLOT=[MX,CY], SW=W, SH=SMALL?190:168;
   host.innerHTML=`<div class="lab-b"><p class="lab-purpose"><b>Purpose:</b> Find out which radiation can remove an electron from an atom, and how particles are different from light.</p><div data-r="task"></div>
-   <div class="controls"><span class="ctl-label">Radiation</span><div class="seg" role="group" aria-label="Radiation"><button type="button" data-k="0">Light</button><button type="button" data-k="1">Fast electrons from beryllium-10</button></div></div>
-   <div data-r="li"><div class="nd-tests" role="group" aria-label="Type of light">${LNAME.map((n,i)=>`<button type="button" data-l="${i}">${n}</button>`).join("")}</div>
-    <div class="nd-sl"><input type="range" min="0" max="700" step="1" aria-label="Wavelength of the light"><div class="ends"><span>longer wavelength</span><span>shorter wavelength</span></div></div></div>
-   <div class="controls"><span class="ctl-label">Send it</span><div class="seg" role="group" aria-label="Target"><button type="button" data-g="0">At a hydrogen atom</button><button type="button" data-g="1">Past a magnet</button></div><span class="ctl-label">Number</span><div class="seg" role="group" aria-label="Number"><button type="button" data-n="0">1</button><button type="button" data-n="1">6</button></div><button type="button" class="btn" data-r="go">Send</button></div>
-   <div class="nd-read" data-r="e" aria-live="polite"></div>
-   <div class="nd-pic" style="flex:none;width:100%;max-width:760px;margin:0 auto"><svg data-r="s" role="img" aria-label="Radiation is sent from the left"></svg></div>
-   <div class="nd-m tip" data-r="m" aria-live="polite" style="margin-top:10px"></div>
-   <div class="nd-wrap"><table class="nt nd-tb" style="margin:0 auto"><thead><tr><th>Radiation</th><th>Hydrogen atom</th><th>Magnet</th></tr></thead><tbody data-r="b"></tbody></table></div><div data-r="q"></div>
-   <p class="nd-note">Wavelengths on the screen are not to scale, and the electron is not really on a path around the nucleus. Real beams of light and electrons usually miss an atom. Here every one reaches it. A gamma ray that removes an electron usually keeps some of its energy and continues in a new direction, which is not shown.</p></div>`;
-  const $=k=>q$(host,k), svg=$("s"), say=bar($("m")), task=A.TASK($("task")), sl=host.querySelector("input"), W=SMALL?440:760, H=250, CX=SMALL?300:480, CY=125, SX=SMALL?46:80; svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+   <div class="nd-full"><svg data-r="s" viewBox="0 0 ${W} ${H}" role="group" aria-label="A source sends radiation at three hydrogen atoms. The source and a magnet can be moved"></svg></div>
+   <div class="nd-full"><svg data-r="e" viewBox="0 0 ${SW} ${SH}" role="group" aria-label="The electromagnetic spectrum"></svg></div>
+   <div class="nd-read" data-r="n"></div><div class="nd-m tip" data-r="m" aria-live="polite"></div>
+   <div class="nd-wrap"><table class="nt nd-tb" style="margin:0 auto"><thead><tr><th>Radiation</th><th>Hydrogen atoms</th><th>Magnet</th></tr></thead><tbody data-r="b"></tbody></table></div><div data-r="q"></div>
+   <p class="nd-note">Wavelengths on the screen are not to scale, and the electron is not really on a path around the nucleus. Real beams usually miss an atom. Here every photon and electron reaches one unless a magnet bends its path, and each ion is soon replaced by a new atom. A gamma ray that removes an electron usually keeps some of its energy and continues in a new direction, which is not shown.</p></div>`;
+  const $=k=>q$(host,k), svg=$("s"), strip=$("e"), say=bar($("m")), task=A.TASK($("task"));
   const reg=()=>Math.min(6,Math.floor(pos/100)), lam=()=>{ const i=reg(), u=(pos-i*100)/100; return Math.pow(10,LIM[i][0]+(LIM[i][1]-LIM[i][0])*u); }, E=()=>HC/lam(), works=()=>part||E()>=NEED_J;
   const col=()=>{ const i=reg(); return i<2?"#adb5bd":i===2?A.WAVE.IR:i===3?A.WAVE.color(lam()*1e9):A.WAVE.HIGH; }, wv=()=>A.WAVE.px(1-pos/700)*.62+4;
-  /* u: null at rest, 0 to 1 while the radiation moves. out = the electron has been removed */
-  function draw(u,out){ const n=many?6:1, ys=many?[-46,-24,0,20,38,56]:[0], end=W+90; let g=`<rect width="${W}" height="${H}" fill="#fbfcfd"/>`, el="";
-    if(part) g+=ten(SX,CY,0,12)+t(SMALL?6:SX,CY+76,"beryllium-10",{fs:14,a:SMALL?"start":"middle"}); else g+=`<rect x="${SX-44}" y="${CY-64}" width="62" height="128" rx="8" fill="#495057" stroke="${DARK}" stroke-width="2"/><rect x="${SX+18}" y="${CY-58}" width="9" height="116" fill="${col()}" stroke="${DARK}" stroke-width="1.6"/>`+t(SMALL?4:SX-10,CY+88,"light source",{fs:14,a:SMALL?"start":"middle"});
-    if(mag) g+=`<circle cx="${CX}" cy="${CY}" r="74" fill="#c92a2a" stroke="${DARK}" stroke-width="2"/><circle cx="${CX}" cy="${CY}" r="62" fill="#e8a0a0" opacity=".55"/>`+T.t(CX,CY+62,"N",{math:false,fs:18,w:700,c:"#fff"})+T.t(CX,CY+94,SMALL?"north pole of a magnet":"north pole of a magnet, behind the path",{math:false,fs:SMALL?16:14,w:600});
-    /* the electron waits where the first photon or electron arrives. The proton and the electron are drawn in front of the light that passes */
-    const X0=SX+34, hx=CX-62, J=many?2:0, hit=((hx-X0)/(end-X0)+J*(many?.05:0))/1.25;
-    if(!mag){ const gone=out&&(u==null||u>hit), v=u==null?1:Math.max(0,(u-hit)/(1-hit)); g+=`<circle cx="${CX}" cy="${CY}" r="62" fill="none" stroke="${LINE}" stroke-width="1.8" stroke-dasharray="5 5"/>`;
-      el=A.P.proton(CX,CY,14)+(gone?A.P.electron(hx+v*118,CY-v*(CY-22),10):A.P.electron(hx,CY,10));
-      g+=T.t(CX,CY+94,gone?(SMALL?"hydrogen ion":"hydrogen ion: the electron is removed"):"hydrogen atom",{math:false,fs:SMALL?16:14,w:600}); }
-    if(u!=null) ys.forEach((dy,j)=>{ const w=u*1.25-j*(many?.05:0); if(w<=0||w>=1) return; const x=X0+w*(end-X0); let y=CY+dy*(mag?.8:1);
-      if(part){ if(mag){ const k=x-(CX-74); if(k>0){ const R=170, m=Math.min(k,148), q=Math.asin(m/R); y-=R*(1-Math.cos(q))+(k>148?(k-148)*Math.tan(q):0); } } else if(x>hx) y+=(x-hx)*(dy<=0&&j<J?-.3:.5); if(y>8&&y<H-8) g+=A.P.electron(x,y,8); }
-      else if(!(out&&j===J&&x>=hx)) g+=A.WAVE.photon(x,y,0,{c:col(),w:wv(),sc:.9}); });
-    svg.innerHTML=g+el; }
-  const put=(r,key,v)=>{ r[key]=r[key]&&r[key]!==v?"both, depending on the wavelength":v; };
-  function paint(){ host.querySelectorAll("[data-k]").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.k==="1")===part))); host.querySelectorAll("[data-g]").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.g==="1")===mag))); host.querySelectorAll("[data-n]").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.n==="1")===many))); host.querySelectorAll("[data-l]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.l===reg())));
-    host.querySelectorAll("[data-k],[data-g],[data-n],[data-l],input").forEach(b=>{ b.disabled=busy; }); $("go").disabled=busy; $("li").hidden=part; sl.value=pos;
-    $("e").innerHTML=part?`<span><b>Energy of each electron:</b> up to 8.9 × 10<sup>−14</sup> J</span><span><b>Needed to remove the electron:</b> 2.2 × 10<sup>−18</sup> J</span>`:`<span><b>Wavelength:</b> ${sci(lam())} m</span><span><b>Energy of each photon:</b> ${sci(E())} J</span><span><b>Needed to remove the electron:</b> 2.2 × 10<sup>−18</sup> J</span>`;
-    $("b").innerHTML=L.map((r,i)=>`<tr><td class="l"><b>${i<7?LNAME[i]:"Fast electrons"}</b></td><td>${r.a||"–"}</td><td>${r.m||"–"}</td></tr>`).join(""); guide(); }
-  const REM="electron removed", STAY="electron stays";
-  const lo=()=>L.slice(0,7).some(r=>r.a&&r.a!==REM), hi=()=>L.slice(0,7).some(r=>r.a&&r.a!==STAY), ml=()=>L.slice(0,7).some(r=>r.m);
-  function guide(){ if(busy) return task.set({tag:"Watch",do:"Watch what happens to the "+(mag?"path of the radiation.":"electron in the atom.")});
-    if(asked===3) return task.set({tag:"Last step",do:"Read on. You can still test other wavelengths."}); if(asked) return task.set({do:"Answer the question below the table."});
-    const go=[$("go")];
-    if(!lo()&&!hi()) return task.set(mag||part?{do:"Start with <b>light</b> sent at a <b>hydrogen atom</b>."}:{do:"Press <b>Send</b> to send visible light at the atom.".replace("visible light",LNAME[reg()].toLowerCase().replace("x-","X-")),look:"The electron may stay or be removed.",at:go});
-    if(!hi()) return task.set({do:part||mag?"Go back to <b>light</b> and a <b>hydrogen atom</b>.":"Find light that <b>removes the electron</b>.",look:"Compare the energy of each photon with the energy needed."});
-    if(!lo()) return task.set({do:part||mag?"Go back to <b>light</b> and a <b>hydrogen atom</b>.":"Find light that <b>does not</b> remove the electron."});
-    if(!L[7].a) return task.set(part&&!mag?{do:"Press <b>Send</b>.",at:go}:{do:"Now send <b>fast electrons</b> at the hydrogen atom."});
-    if(!L[7].m) return task.set(part&&mag?{do:"Press <b>Send</b>.",look:"Watch the path of the electron.",at:go}:{do:"Send the fast electrons <b>past a magnet</b>."});
-    if(!ml()) return task.set(!part&&mag?{do:"Press <b>Send</b>.",at:go}:{do:"Send any kind of <b>light</b> past the magnet."}); }
-  const re=f=>()=>{ if(busy) return; f(); say("tip","Press Send."); draw(null,false); paint(); };
-  host.querySelectorAll("[data-k]").forEach(b=>b.addEventListener("click",re(()=>{ part=b.dataset.k==="1"; }))); host.querySelectorAll("[data-g]").forEach(b=>b.addEventListener("click",re(()=>{ mag=b.dataset.g==="1"; }))); host.querySelectorAll("[data-n]").forEach(b=>b.addEventListener("click",re(()=>{ many=b.dataset.n==="1"; }))); host.querySelectorAll("[data-l]").forEach(b=>b.addEventListener("click",re(()=>{ pos=+b.dataset.l*100+50; })));
-  sl.addEventListener("input",re(()=>{ pos=+sl.value; }));
-  $("go").addEventListener("click",()=>{ if(busy) return; busy=true; const ok=!mag&&works(), t0=performance.now(); say("tip","Watch the radiation move from left to right."); paint();
-    (function f(){ if(!host.isConnected) return; const u=Math.max(0,(performance.now()-t0)/2200); if(u<1){ draw(u,ok); return requestAnimationFrame(f); }
-      busy=false; draw(null,ok); const r=L[part?7:reg()], who=part?(many?"The electrons":"The fast electron"):(many?"The photons":"The photon");
-      if(mag){ put(r,"m",part?"path bends":"path stays straight"); say("tip",part?`${who} followed a curved path. A magnet pushes on moving particles that have a charge.`:`${who} went straight past the magnet. Light has no charge.`); }
-      else { put(r,"a",ok?REM:STAY); say("tip",part?`${who} knocked the electron off the atom. A hydrogen ion is left.`:ok?`One photon had enough energy to remove the electron. A hydrogen ion is left.`:many?"The electron stays. Six photons were sent, but no single photon had enough energy.":"The electron stays. The photon did not have enough energy to remove it."); }
-      paint(); if(!asked&&lo()&&hi()&&L[7].a&&L[7].m&&ml()) ask(); })(); });
-  function ask(){ asked=1; guide(); D.choose($("q"),{q:"What decides whether light can remove the electron?",ch:[["how many photons are sent",false,"Send 6 photons of visible light at the atom. Is the electron removed?"],["how much energy each photon has",true,"One photon must have enough energy by itself. Sending more photons with too little energy does not help."],["how fast the photons move",false,"All light travels at the same speed in a vacuum. What is different about an X-ray photon?"]],done(){ asked=2; guide();
-      D.choose($("q"),{q:"What is evidence that the fast electrons are not a type of light?",ch:[["They removed an electron from the atom.",false,"Some types of light did this too. Which result was different for every type of light?"],["They came from a nucleus.",false,"Gamma rays can come from a nucleus as well, and they are light. Look at the magnet column."],["Their path was bent by the magnet.",true,"The magnet bends the path of the electrons because they have a charge. Light has no charge, so it goes straight."]],done(){ asked=3; guide(); }}); }}); }
-  say("tip","Choose the radiation, then press Send."); draw(null,false); paint(); };
+  const lamp=(x,y,c)=>`<g transform="translate(${x} ${y})"><rect x="-44" y="-50" width="66" height="100" rx="8" fill="#495057" stroke="${DARK}" stroke-width="2"/><path d="M-32 -34H8M-32 -22H8M-32 -10H8" stroke="#868e96" stroke-width="2.4" stroke-linecap="round"/><rect x="22" y="-44" width="11" height="88" rx="2" fill="${c}" stroke="${DARK}" stroke-width="1.8"/></g>`;
+  const magnet=(x,y)=>`<circle cx="${x}" cy="${y}" r="46" fill="#c92a2a" stroke="${DARK}" stroke-width="2.2"/><circle cx="${x}" cy="${y}" r="37" fill="#e03131"/><path d="M${x-26} ${y-18}A32 32 0 0 1 ${x-4} ${y-31}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".5"/>`+T.t(x,y+9,"N",{math:false,fs:26,w:700,c:"#fff"});
+  const PERIOD=2700, X0=SX+(SMALL?30:42);
+  function scene(now){ const clear=mag&&part; let g=`<rect width="${W}" height="${FL}" fill="#fbfcfd"/><rect y="${FL}" width="${W}" height="${H-FL}" fill="#e7d3b1"/><path d="M0 ${FL}H${W}" stroke="${DARK}" stroke-width="1.8"/>`, front="", rays="";
+    const src=held&&held.k==="src"?[held.x,held.y]:null, mg=held&&held.k==="mag"?[held.x,held.y]:mag?SLOT:HOME.mag;
+    g+=`<path d="M${SX-46} ${CY+(part?46:52)}H${SX+38}L${SX+30} ${FL}H${SX-38}Z" fill="#d2a56d" stroke="${DARK}" stroke-width="2"/>`;
+    if(held&&held.k==="mag") g+=`<circle cx="${MX}" cy="${CY}" r="46" fill="none" stroke="${LINE}" stroke-width="2" stroke-dasharray="7 6"/>`;
+    const on=!held||held.k!=="src";
+    if(mag&&!(held&&held.k==="mag")) g+=`<g class="nd-drag" data-d="mag" tabindex="0" role="button" aria-label="Magnet, in the path. Take it away">${magnet(...SLOT)}</g>`;
+    AT.forEach(([ax,ay],i)=>{ const u=((now-start)/PERIOD-i*.3), cyc=Math.floor(u), f=u-cyc, sx=X0, sy=part?CY:ay, ex=ax-AR, dist=ex-sx, spd=(end-sx)/.78, hit=dist/spd; let out=false, v=0;
+      const live=on&&u>=0; let x=sx+f*spd, y=sy;
+      if(live&&!clear&&works()&&f>hit){ out=true; v=(f-hit)/(1-hit); }
+      if(live&&f<.8){ let k=(x-sx)/dist; if(part){ y=sy+(ay-sy)*Math.min(1,k); if(mag){ const c=x-(MX-46); if(c>0){ const r=106, m=Math.min(c,92), q=Math.asin(m/r); y-=r*(1-Math.cos(q))+(c>92?(c-92)*Math.tan(q):0); } } else if(k>1) y+=(x-ex)*[-.42,.42,.42][i]; if(y>10&&y<FL-10&&x<W+10) rays+=A.P.electron(x,y,9); }
+        else if(!out&&x<W+30){ const s0=CY+(ay-CY)*.42, m=(ay-s0)/dist; rays+=A.WAVE.photon(x,s0+(x-sx)*m,Math.atan(m)*180/Math.PI,{c:col(),w:wv(),sc:SMALL?.8:.95}); } }
+      const fade=live&&works()&&!clear&&cyc>0?Math.min(1,f/.12):1;
+      front+=`<circle cx="${ax}" cy="${ay}" r="${AR}" fill="none" stroke="${LINE}" stroke-width="1.8" stroke-dasharray="5 5"/>`+A.P.proton(ax,ay,12);
+      if(!out) front+=`<g opacity="${fade.toFixed(2)}">${A.P.electron(ex,ay,9)}</g>`; else { const X=ex+v*[70,40,80][i], Y=ay+v*[-90,-150,96][i]; if(Y>10&&Y<FL-10&&X<W-10) front+=A.P.electron(X,Y,9); }
+      if(live&&f>=hit&&base) note(clear); });
+    g+=rays+(on?(part?ten(SX,CY,0,12):lamp(SX,CY,col())):"")+front;
+    if(on) g+=z(SMALL?6:SX,part?CY-60:CY-62,part?"beryllium-10":"light source",{a:SMALL?"start":"middle"});
+    g+=z(SMALL?W-8:(AT[0][0]+AT[1][0])/2,FL-12,"hydrogen atoms",{a:SMALL?"end":"middle"});
+    if(!mag&&!(held&&held.k==="mag")) g+=`<g class="nd-drag" data-d="mag" tabindex="0" role="button" aria-label="Magnet. Put it in the path"><rect x="${HOME.mag[0]-50}" y="${HOME.mag[1]-50}" width="100" height="100" fill="transparent"/>${magnet(...HOME.mag)}</g>`+z(HOME.mag[0]+(SMALL?0:62),HOME.mag[1]+(SMALL?68:5),"magnet",{a:SMALL?"middle":"start"});
+    /* the source that is not in use waits on the table */
+    if(!src) g+=`<g class="nd-drag" data-d="src" tabindex="0" role="button" aria-label="${part?"Light source":"Beryllium-10 nucleus"}. Put it on the stand"><rect x="${HOME.src[0]-54}" y="${HOME.src[1]-52}" width="108" height="104" fill="transparent"/>${part?lamp(HOME.src[0]+6,HOME.src[1],"#ffffff"):ten(...HOME.src,0,13)}</g>`+z(HOME.src[0]+(SMALL?0:62),HOME.src[1]+(SMALL?68:5),part?"light source":"beryllium-10",{a:SMALL?"middle":"start"});
+    else g+=`<rect x="${SX-56}" y="${CY-58}" width="112" height="112" rx="8" fill="none" stroke="#0E5F72" stroke-width="2.4" stroke-dasharray="7 6"/>`+(part?lamp(src[0],src[1],"#ffffff"):ten(src[0],src[1],0,13));
+    if(held&&held.k==="mag") g+=magnet(...mg);
+    svg.innerHTML=g; }
+  /* a result is written down when the radiation has reached the atoms or passed the magnet */
+  function note(){ const key=(part?"e":"l")+(mag?"m":"a"), ok=works(); let ch=false; base=0;
+    if(!mag&&!part){ const v=ok?"yes":"no"; if(!R[reg()].has(v)){ R[reg()].add(v); ch=true; } }
+    const val=mag?(part?"path bends":"path stays straight"):part?"electrons removed":null; if(val&&F[key]!==val){ F[key]=val; ch=true; }
+    say("tip",mag?(part?"The fast electrons follow a curved path and miss the atoms. A magnet pushes on moving particles that have a charge.":"The light goes straight past the magnet. Light has no charge."):part?"The fast electrons knock electrons off the atoms and leave hydrogen ions behind.":ok?`One photon of ${low()} has enough energy to remove an electron. A hydrogen ion is left behind.`:`The electrons stay. One photon of ${low()} does not have enough energy to remove an electron.`);
+    if(ch||true) paint(); }
+  const low=()=>LNAME[reg()].toLowerCase().replace("x-","X-").replace("infrared","infrared light").replace("ultraviolet","ultraviolet light").replace(/s$/,"").replace("radio wave","radio waves").replace("microwave","microwaves").replace("X-ray","X-rays").replace("gamma ray","gamma rays");
+  const PX=SMALL?6:16, CW=(SW-2*PX)/7;
+  function spectrum(){ const y0=SMALL?54:46, h=44, x=PX+pos/700*7*CW, dim=part; let g=`<defs><linearGradient id="ndvis">${[700,620,580,530,480,420].map((n,i)=>`<stop offset="${i/5}" stop-color="${A.WAVE.color(n)}"/>`).join("")}</linearGradient></defs>`;
+    g+=z(PX,SMALL?20:18,"longer wavelength",{a:"start",c:GRAY,fs:SMALL?16:14})+z(SW-PX,SMALL?20:18,"shorter wavelength",{a:"end",c:GRAY,fs:SMALL?16:14});
+    g+=`<g opacity="${dim?.35:1}">`; LNAME.forEach((n,i)=>{ const X=PX+i*CW; g+=`<rect x="${X}" y="${y0}" width="${CW}" height="${h}" fill="${i===3?"url(#ndvis)":["#eef1f3","#e3e8eb","#fde3d3","","#e9e2fb","#d9cdf8","#c7b5f5"][i]}" stroke="${DARK}" stroke-width="1.4"/>`; });
+    /* the wave gets shorter from left to right */
+    let d="", ph=0; for(let X=PX+4;X<SW-PX-4;X+=1.2){ const u=(X-PX)/(7*CW), w=70*Math.pow(.11,u)*(SMALL?.75:1); ph+=1.2/w*2*Math.PI; d+=(d?"L":"M")+X.toFixed(1)+" "+(y0+h/2+Math.sin(ph)*13).toFixed(1); } g+=`<path d="${d}" fill="none" stroke="${INK}" stroke-width="1.7" stroke-linejoin="round"/>`;
+    LNAME.forEach((n,i)=>{ const X=PX+(i+.5)*CW, r=R[i], s=!r.size?"":r.size>1?"some":r.has("yes")?"yes":"no"; g+=SMALL?zz(X,y0+h+20,LSHORT[i],{fs:15}):z(X,y0+h+20,LNAME[i].toLowerCase().replace("x-","X-"),{fs:14}); const Y=y0+h+(SMALL?62:46); if(s) g+=z(X,Y,s,{fs:SMALL?17:16,w:700,c:s==="no"?"#C40000":"#00843C"}); });
+    g+=`</g>`+z(SW/2,SH-6,dim?"Fast electrons are not on this spectrum.":"Does it remove the electron?",{fs:SMALL?17:15});
+    if(!dim) g+=`<g class="nd-sld" data-h="1" tabindex="0" role="slider" aria-label="Wavelength of the light" aria-valuemin="0" aria-valuemax="700" aria-valuenow="${Math.round(pos)}" aria-valuetext="${LNAME[reg()]}"><path d="M${x} ${y0-5}V${y0+h+5}" stroke="${INK}" stroke-width="7"/><path d="M${x} ${y0-5}V${y0+h+5}" stroke="#fff" stroke-width="3"/><path d="M${x-13} ${y0-20}H${x+13}V${y0-9}L${x} ${y0+3}L${x-13} ${y0-9}Z" fill="#0E5F72" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/></g>`;
+    const f=strip.contains(document.activeElement); strip.innerHTML=g; if(f){ const n=strip.querySelector("[data-h]"); if(n) n.focus({preventScroll:true}); } }
+  function paint(){ spectrum(); $("n").innerHTML=part?`<span><b>Energy of each electron:</b> up to 8.9 × 10<sup>−14</sup> J</span><span><b>Needed to remove an electron:</b> 2.2 × 10<sup>−18</sup> J</span>`:`<span><b>Wavelength:</b> ${sci(lam())} m</span><span><b>Energy of each photon:</b> ${sci(E())} J</span><span><b>Needed to remove an electron:</b> 2.2 × 10<sup>−18</sup> J</span>`;
+    const y=lo()&&hi()?"electrons removed only at short wavelengths":hi()?"electrons removed":lo()?"electrons stay":"–"; $("b").innerHTML=`<tr><td class="l"><b>Light</b></td><td>${y}</td><td>${F.lm||"–"}</td></tr><tr><td class="l"><b>Fast electrons</b></td><td>${F.ea||"–"}</td><td>${F.em||"–"}</td></tr>`;
+    if(!asked&&lo()&&hi()&&F.lm&&F.ea&&F.em) ask(); guide(); }
+  const lo=()=>R.some(r=>r.has("no")), hi=()=>R.some(r=>r.has("yes"));
+  function guide(){ if(asked===3) return task.set({tag:"Last step",do:"Read on. You can keep testing other wavelengths."}); if(asked) return task.set({do:"Answer the question below the table."});
+    if(!lo()||!hi()) return task.set(part?{do:"Drag the <b>light source</b> back to the stand."}:mag?{do:"Drag the <b>magnet</b> out of the path first."}:!lo()?{do:pos<470?"Watch the light reach the atoms.":"Drag the <b>marker</b> on the spectrum to a <b>longer</b> wavelength.",look:"Does the light remove an electron?"}:{do:"Drag the <b>marker</b> along the spectrum until the light removes electrons.",look:"Watch the hydrogen atoms."});
+    if(!F.ea) return task.set(!part?{do:"Drag the <b>beryllium-10</b> to the stand.",look:"This nucleus gives off fast electrons."}:mag?{do:"Drag the <b>magnet</b> out of the path."}:{do:"Watch the fast electrons reach the atoms."});
+    if(!F.em) return task.set(!part?{do:"Drag the <b>beryllium-10</b> to the stand."}:!mag?{do:"Drag the <b>magnet</b> into the path of the electrons.",look:"Watch the path."}:{do:"Watch the path of the electrons."});
+    task.set(!mag?{do:"Drag the <b>magnet</b> into the path."}:part?{do:"Leave the magnet there, and drag the <b>light source</b> back to the stand.",look:"Does the magnet bend light?"}:{do:"Watch the path of the light."}); }
+  const fresh=()=>{ start=performance.now(); base=1; say("tip","Watch what happens."); paint(); scene(start); }, still=()=>{ base=1; paint(); };
+  const swap=()=>{ part=!part; fresh(); }, setMag=v=>{ if(mag!==v){ mag=v; fresh(); } else scene(performance.now()); };
+  D.grab(svg,W,H,{at:k=>k==="mag"?(mag?SLOT:HOME.mag):HOME.src,move(k,x,y){ held={k,x,y}; scene(performance.now()); },drop(k,x,y){ held=null; if(k==="src"){ if(near(x,y,HOLD,96)) swap(); else fresh(); } else setMag(y<FL-6&&near(x,y,SLOT,110)); },tap(k){ k==="src"?swap():setMag(!mag); },cancel(){ held=null; fresh(); }});
+  const to=e=>{ const r=strip.getBoundingClientRect(); pos=Math.max(1,Math.min(699,((e.clientX-r.left)*SW/r.width-PX)/CW*100)); still(); }; let dn=false;
+  strip.addEventListener("pointerdown",e=>{ if(part||e.button) return; const r=strip.getBoundingClientRect(), y=(e.clientY-r.top)*SH/r.height; if(y>150) return; e.preventDefault(); dn=true; try{ strip.setPointerCapture(e.pointerId); }catch(_){} to(e); });
+  strip.addEventListener("pointermove",e=>{ if(dn) to(e); }); ["pointerup","pointercancel"].forEach(n=>strip.addEventListener(n,()=>{ if(dn){ dn=false; start=performance.now(); still(); } }));
+  strip.addEventListener("keydown",e=>{ const s={ArrowLeft:-10,ArrowDown:-10,ArrowRight:10,ArrowUp:10,PageUp:100,PageDown:-100}[e.key]; if(!s||part) return; e.preventDefault(); pos=Math.max(1,Math.min(699,pos+s)); still(); });
+  function ask(){ asked=1; D.choose($("q"),{q:"What decides whether light can remove an electron?",ch:[["how long the light shines",false,"Leave visible light on the atoms as long as you like. Is an electron ever removed?"],["how much energy each photon has",true,"One photon must have enough energy by itself. More photons with too little energy do not help."],["how fast the photons move",false,"All light travels at the same speed in a vacuum. What is different about an X-ray photon?"]],done(){ asked=2; guide();
+      D.choose($("q"),{q:"What is evidence that the fast electrons are not a type of light?",ch:[["They removed electrons from the atoms.",false,"Some types of light did this too. Which result was different for every type of light?"],["They came from a nucleus.",false,"Gamma rays can come from a nucleus as well, and they are light. Look at the magnet column."],["Their path was bent by the magnet.",true,"The magnet bends the path of the electrons because they have a charge. Light has no charge, so it goes straight."]],done(){ asked=3; guide(); }}); }}); }
+  say("tip","Watch what happens."); start=performance.now(); base=1; paint(); scene(start);
+  /* the picture moves only while it is on the screen */
+  let on=false, off=0; new IntersectionObserver(v=>{ const w=v[v.length-1].isIntersecting; if(w&&!on){ on=true; if(off) start+=performance.now()-off; else start=performance.now(); (function f(){ if(!on||!host.isConnected) return; scene(performance.now()); requestAnimationFrame(f); })(); } else if(!w&&on){ on=false; off=performance.now(); } }).observe(svg); };
 
-/* ===================== 1. Becquerel's plates ===================== */
+/* ===================== Becquerel's plates ===================== */
 let uid=0;
-/* a developed plate, 100 x 100. kind: none, patch, cross, all */
+/* a developed plate, 100 x 100. kind: none, patch, cross, all, allcross */
 const plate=(kind,id)=>{ const b=`<rect x="2" y="2" width="96" height="96" rx="3" fill="#dcdad5" stroke="${DARK}" stroke-width="2"/>`+(/^all/.test(kind)?`<g class="dk"><rect x="3" y="3" width="94" height="94" rx="2" fill="#565656"/>${kind==="allcross"?`<path d="M44 30H56V44H70V56H56V70H44V56H30V44H44Z" fill="#c4c2bd"/>`:""}</g>`:"");
   if(kind==="none"||/^all/.test(kind)) return b;
-  const f=`<filter id="${id}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter>`;
-  return `<defs>${f}</defs>`+b+`<g class="dk" filter="url(#${id})"><path d="M24 34Q30 22 50 23Q72 22 77 36Q83 54 74 70Q62 80 46 77Q26 77 23 62Q18 48 24 34Z" fill="#4d4d4d"/>${kind==="cross"?`<path d="M44 30H56V44H70V56H56V70H44V56H30V44H44Z" fill="#c4c2bd"/>`:""}</g>`; };
+  return `<defs><filter id="${id}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter></defs>`+b+`<g class="dk" filter="url(#${id})"><path d="M24 34Q30 22 50 23Q72 22 77 36Q83 54 74 70Q62 80 46 77Q26 77 23 62Q18 48 24 34Z" fill="#4d4d4d"/>${kind==="cross"?`<path d="M44 30H56V44H70V56H56V70H44V56H30V44H44Z" fill="#c4c2bd"/>`:""}</g>`; };
 const plateSVG=kind=>`<svg viewBox="0 0 100 100" aria-hidden="true">${plate(kind,"ndp"+(++uid))}</svg>`;
 const KIND={none:"no image",patch:"dark patch",cross:"dark patch with a pale cross",all:"dark all over",allcross:"dark all over except a cross"};
+const CRYSTALS=[[-46,-22,30],[-14,-34,34],[24,-26,32],[48,2,26],[-50,14,28],[-18,8,36],[18,18,34],[-30,38,28],[6,42,30],[40,34,24]].map(([x,y,s],i)=>`<path d="M${x-s*.5} ${y+s*.16}L${x-s*.2} ${y-s*.42}L${x+s*.32} ${y-s*.36}L${x+s*.52} ${y+s*.1}L${x+s*.14} ${y+s*.44}L${x-s*.32} ${y+s*.4}Z" fill="${["#dbe65a","#cfdc49","#e6ee7d"][i%3]}" stroke="${DARK}" stroke-width="2.2" stroke-linejoin="round"/><path d="M${x-s*.2} ${y-s*.42}L${x} ${y}L${x+s*.52} ${y+s*.1}M${x} ${y}L${x-s*.32} ${y+s*.4}" fill="none" stroke="#fff" stroke-width="1.6" opacity=".75"/>`).join("");
+const CROSS="M-12 -40H12V-12H40V12H12V40H-12V12H-40V-12H-12Z";
 
-D.Plates=host=>{ let salt=false, cross=false, sun=true, wrap=true, pred=null, busy=false; const seen=[];
-  host.innerHTML=`<div class="lab-b"><p class="lab-purpose"><b>Purpose:</b> Find out what darkened Becquerel’s photographic plates.</p>
-   <div data-r="task"></div>
-   <div class="controls"><span class="ctl-label">Place</span><div class="seg" role="group" aria-label="Place"><button type="button" data-p="1">In the sunlight</button><button type="button" data-p="0">In a dark drawer</button></div><span class="ctl-label">Black paper</span><div class="seg" role="group" aria-label="Black paper"><button type="button" data-w="1">On</button><button type="button" data-w="0">Off</button></div></div>
-   <div class="nd-row"><div class="nd-pic"><svg data-r="s" viewBox="0 0 560 330" role="group" aria-label="A photographic plate, seen from above, with uranium salt crystals and a copper cross to put on it"></svg></div>
-   <div class="nd-side"><h4>What will the plate look like?</h4><div class="nd-opts" data-r="o"></div><div><button type="button" class="btn" data-r="go">Develop the plate</button></div><div class="nd-m tip" data-r="m" aria-live="polite"></div></div></div>
-   <div class="nd-done" data-r="d"></div><div data-r="q"></div>
-   <p class="nd-note">Simulated from Becquerel’s reports of February 24 and March 2, 1896. The plates without crystals or without paper are added here for comparison.</p></div>`;
-  const $=k=>q$(host,k), svg=$("s"), say=bar($("m")), task=A.TASK($("task")); let asked=false, solved=false;
-  const kind=()=>!wrap&&sun?(cross?"allcross":"all"):salt?(cross?"cross":"patch"):"none", had=f=>seen.some(f);
-  $("o").innerHTML=["none","patch","cross","all","allcross"].map(k=>`<button type="button" data-k="${k}" aria-pressed="false">${plateSVG(k)}<span>${KIND[k]}</span></button>`).join("");
-  const HOME={salt:[490,82],cross:[490,232]}, ON=[232,163];
-  const crystals=`<g>${[[-46,-22,30],[-14,-34,34],[24,-26,32],[48,2,26],[-50,14,28],[-18,8,36],[18,18,34],[-30,38,28],[6,42,30],[40,34,24]].map(([x,y,s],i)=>`<path d="M${x-s*.5} ${y+s*.16}L${x-s*.2} ${y-s*.42}L${x+s*.32} ${y-s*.36}L${x+s*.52} ${y+s*.1}L${x+s*.14} ${y+s*.44}L${x-s*.32} ${y+s*.4}Z" fill="${["#dbe65a","#cfdc49","#e6ee7d"][i%3]}" stroke="${DARK}" stroke-width="1.6" stroke-linejoin="round"/><path d="M${x-s*.2} ${y-s*.42}L${x} ${y}L${x+s*.52} ${y+s*.1}M${x} ${y}L${x-s*.32} ${y+s*.4}" fill="none" stroke="#fff" stroke-width="1.3" opacity=".75"/>`).join("")}</g>`;
-  const crossG=`<path d="M-12 -40H12V-12H40V12H12V40H-12V12H-40V-12H-12Z" fill="#c9764a" stroke="${DARK}" stroke-width="2" stroke-linejoin="round"/><path d="M-7 -34V-8H-34" fill="none" stroke="#fff" stroke-width="2" opacity=".55"/>`;
-  function draw(at){ const pos=k=>at&&at.k===k?[at.x,at.y]:(k==="salt"?salt:cross)?ON:HOME[k];
-    let g=sun?`<rect width="560" height="330" fill="#e9c896"/><path d="M0 0H250L390 330H60Z" fill="#fff3bf" opacity=".75"/>`:`<rect width="560" height="330" fill="#b98a55"/><rect x="46" y="28" width="372" height="272" rx="6" fill="#4a3626" stroke="${DARK}" stroke-width="2.4"/><rect x="60" y="42" width="344" height="244" rx="3" fill="#30241b"/>`;
-    g+=t(20,26,sun?"sunlight":"",{fs:16,a:"start"});
-    g+=`<g><rect x="132" y="66" width="200" height="200" rx="3" fill="${wrap?"#26262a":"#e9e5da"}" stroke="${sun?DARK:"#8a7a6a"}" stroke-width="2.2"/><path d="M132 98L156 66M332 98L308 66M132 234L156 266M332 234L308 266" stroke="${wrap?"#55555c":"none"}" stroke-width="1.8"/></g>`;
-    g+=t(232,318,wrap?"plate wrapped in black paper":"plate without the paper",{fs:14,c:sun?INK:"#1b2328"});
-    if(!salt||at) g+=(at&&at.k==="salt")||!salt?lines(490,SMALL?162:164,["uranium salt","crystals"],{fs:14,gap:17}):"";
-    if(!cross) g+=t(490,294,"copper cross",{fs:14});
-    const P=(k,inner,n)=>{ const [x,y]=pos(k); return `<g class="nd-drag" data-d="${k}" tabindex="0" role="button" aria-pressed="${k==="salt"?salt:cross}" aria-label="${n}, ${(k==="salt"?salt:cross)?"on the plate":"beside the plate"}" transform="translate(${x} ${y})"><circle r="60" fill="transparent"/>${inner}</g>`; };
-    /* the cross goes under the crystals, as in 1896; its shape shows through where it is covered */
-    g+=P("cross",crossG,"Copper cross")+P("salt",crystals,"Uranium salt crystals");
-    if(salt&&cross&&!at) g+=`<path transform="translate(${ON[0]} ${ON[1]})" d="M-12 -40H12V-12H40V12H12V40H-12V12H-40V-12H-12Z" fill="none" stroke="#a4481f" stroke-width="2.4" stroke-dasharray="6 4" pointer-events="none"/>`;
+D.Plates=host=>{ const S={salt:false,cross:false,paper:false}, seen=[]; let loc="desk", light=null, busy=false, held=null, fx=null, asked=false, solved=false;
+  const W=SMALL?440:760, H=SMALL?650:466, C=SMALL?{sun:[116,124],drawer:[116,356],desk:[324,124],tray:[324,356]}:{sun:[128,122],drawer:[128,336],desk:[380,122],tray:[632,122]}, HOME=SMALL?{salt:[78,556],cross:[218,556],paper:[356,556]}:{salt:[330,336],cross:[478,336],paper:[630,336]}, PL=SMALL?132:140;
+  host.innerHTML=`<div class="lab-b"><p class="lab-purpose"><b>Purpose:</b> Find out what darkened Becquerel’s photographic plates.</p><div data-r="task"></div>
+   <div class="nd-full"><svg data-r="s" viewBox="0 0 ${W} ${H}" role="group" aria-label="Becquerel’s table, seen from above, with a photographic plate, black paper, a copper cross and uranium salt crystals"></svg></div>
+   <div class="nd-m tip" data-r="m" aria-live="polite"></div><div class="nd-done" data-r="d"></div><div data-r="q"></div>
+   <p class="nd-note">Simulated from Becquerel’s reports of February 24 and March 2, 1896. The plates without crystals or without paper are added here for comparison. Real plates were handled in a darkroom, so the light in the room is left out.</p></div>`;
+  const $=k=>q$(host,k), svg=$("s"), say=bar($("m")), task=A.TASK($("task"));
+  const kind=()=>!S.paper&&light==="sun"?(S.cross?"allcross":"all"):S.salt?(S.cross?"cross":"patch"):"none", had=f=>seen.some(f);
+  const at=k=>k==="plate"?C[loc]:S[k]?C[loc]:HOME[k];
+  /* one thing on the table. on = it is on the plate */
+  const art={salt:on=>`<g transform="scale(${on?.66:.8})"><circle r="70" fill="transparent"/>${CRYSTALS}</g>`,cross:on=>`<g transform="scale(${on?.7:.95})"><path d="${CROSS}" fill="#c9764a" stroke="${DARK}" stroke-width="2.4" stroke-linejoin="round"/><path d="M-7 -34V-8H-34" fill="none" stroke="#fff" stroke-width="2.4" opacity=".55"/></g>`,
+    paper:on=>{ const a=on?PL/2:50; return `<rect x="${-a}" y="${-a}" width="${2*a}" height="${2*a}" rx="3" fill="#26262a" stroke="${loc==="drawer"&&on?"#8a7a6a":DARK}" stroke-width="2.2"/><path d="M${-a} ${-a+26}L${-a+26} ${-a}M${a} ${-a+26}L${a-26} ${-a}M${-a} ${a-26}L${-a+26} ${a}M${a} ${a-26}L${a-26} ${a}" stroke="#66666e" stroke-width="1.8"/>`; }};
+  const LAB={salt:"Uranium salt crystals",cross:"Copper cross",paper:"Black paper"};
+  function draw(){ const wood=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`; let g=wood(0,0,W,H,"#d9b27c"); for(let y=34;y<H;y+=62) g+=`<path d="M0 ${y}H${W}" stroke="#b98a55" stroke-width="1.4" opacity=".55"/>`;
+    /* sunlight through a window: two bright panes with the shadow of the frame between them */
+    const [sx,sy]=C.sun, sh=fx&&fx.t==="sun"?(fx.u-.5)*34:0, a=light==="sun"&&loc==="sun"&&!fx?.35:1; g+=`<g opacity="${a}" transform="translate(${sh} 0)"><path d="M${sx-86} ${sy-96}H${sx+66}L${sx+96} ${sy+96}H${sx-56}Z" fill="#fff6c9"/><path d="M${sx-10} ${sy-96}L${sx+20} ${sy+96}M${sx-71} ${sy}H${sx+81}" stroke="#d9b27c" stroke-width="7"/></g>`;
+    const [dx,dy]=C.drawer; g+=`<rect x="${dx-100}" y="${dy-92}" width="200" height="184" rx="6" fill="#6b4a2f" stroke="${DARK}" stroke-width="2.4"/><rect x="${dx-86}" y="${dy-80}" width="172" height="160" rx="3" fill="#2c2119"/>`;
+    const [tx,ty]=C.tray; g+=`<rect x="${tx-98}" y="${ty-94}" width="196" height="188" rx="14" fill="#f1f3f5" stroke="${DARK}" stroke-width="2.4"/><rect x="${tx-84}" y="${ty-80}" width="168" height="160" rx="9" fill="#bfe3ee" stroke="#7fa9b6" stroke-width="1.8"/><path d="M${tx-70} ${ty-64}q14 -8 28 0t28 0" fill="none" stroke="#fff" stroke-width="2.6" opacity=".8"/>`;
+    const [bx,by]=C.desk; if(loc!=="desk"||(held&&held.k==="plate")) g+=`<rect x="${bx-PL/2}" y="${by-PL/2}" width="${PL}" height="${PL}" rx="3" fill="none" stroke="#8a6236" stroke-width="2" stroke-dasharray="7 6"/>`;
+    const cap=(c,s,o)=>z(c[0],c[1]+(SMALL?114:112),s,o); g+=cap(C.sun,"sunlight")+cap(C.drawer,SMALL?"dark drawer":"dark drawer",{})+cap(C.desk,"photographic plate")+cap(C.tray,"developer");
+    ["salt","cross","paper"].forEach(k=>{ if(!S[k]&&!(held&&held.k===k)) g+=`<g class="nd-drag" data-d="${k}" tabindex="0" role="button" aria-label="${LAB[k]}. Put on the plate" transform="translate(${HOME[k]})"><rect x="-56" y="-50" width="112" height="100" fill="transparent"/>${art[k](false)}</g>`; });
+    const nm=(k,q)=>`<g opacity="${S[k]?.45:1}">${q}</g>`; g+=nm("salt",zz(HOME.salt[0],HOME.salt[1]+(SMALL?66:70),["uranium salt","crystals"]))+nm("cross",z(HOME.cross[0],HOME.cross[1]+(SMALL?66:70),"copper cross"))+nm("paper",z(HOME.paper[0],HOME.paper[1]+(SMALL?72:70),"black paper"));
+    /* the plate with everything that is on it */
+    const [px,py]=held&&held.k==="plate"?[held.x,held.y]:C[loc], half=PL/2, off=held&&held.k!=="plate"?held.k:null; let p=`<rect x="${-half}" y="${-half}" width="${PL}" height="${PL}" rx="3" fill="#efece2" stroke="${loc==="drawer"?"#8a7a6a":DARK}" stroke-width="2.2"/><path d="M${-half+12} ${-half+34}L${-half+34} ${-half+12}M${-half+12} ${-half+50}L${-half+50} ${-half+12}" stroke="#fff" stroke-width="3" opacity=".8"/>`;
+    g+=`<g class="nd-drag" data-d="plate" tabindex="0" role="button" aria-label="Photographic plate, ${{desk:"on the table",sun:"in the sunlight",drawer:"in the drawer",tray:"in the developer"}[loc]}. Move it to the next place" transform="translate(${px} ${py})">`;
+    if(fx&&fx.t==="dev") g+=`<g transform="translate(${-half} ${-half}) scale(${PL/100})">${plate("none")}<g opacity="${Math.min(1,fx.u*1.25).toFixed(2)}">${plate(fx.k,"nddv")}</g></g>`; else g+=p; g+="</g>";
+    if(!(fx&&fx.t==="dev")) ["paper","cross","salt"].forEach(k=>{ if(S[k]&&off!==k) g+=k==="paper"?`<g class="nd-drag" data-d="plate" transform="translate(${px} ${py})">${art.paper(true)}</g>`:`<g class="nd-drag" data-d="${k}" tabindex="0" role="button" aria-label="${LAB[k]}, on the plate. Take it off" transform="translate(${px} ${py})">${art[k](true)}</g>`; });
+    if(S.salt&&S.cross&&!off&&!(fx&&fx.t==="dev")) g+=`<path transform="translate(${px} ${py}) scale(.7)" d="${CROSS}" fill="none" stroke="#a4481f" stroke-width="3" stroke-dasharray="7 5" pointer-events="none"/>`;
+    /* a corner of the paper to pull it off by */
+    if(S.paper&&off!=="paper"&&!(fx&&fx.t==="dev")&&loc==="desk"&&!(held&&held.k==="plate")) g+=`<g class="nd-drag" data-d="paper" tabindex="0" role="button" aria-label="Black paper, on the plate. Take it off" transform="translate(${px} ${py})"><rect x="${half-44}" y="${-half-6}" width="52" height="50" fill="transparent"/><path d="M${half-30} ${-half-2}L${half+2} ${-half+30}L${half-28} ${-half+28}Z" fill="#77777f" stroke="${DARK}" stroke-width="2" stroke-linejoin="round"/></g>`;
+    if(fx&&fx.t==="drawer"){ const c=Math.min(1,Math.min(fx.u,1-fx.u)*5); g+=`<rect x="${dx-100}" y="${dy-92}" width="200" height="${184*c}" rx="6" fill="#c0925a" stroke="${DARK}" stroke-width="2.4"/>`+(c>.9?`<rect x="${dx-30}" y="${dy+52}" width="60" height="14" rx="7" fill="#f0c36d" stroke="${DARK}" stroke-width="2"/>`+z(dx,dy+4,"several days",{fs:18,w:700}):""); }
+    if(fx&&fx.t==="sun") g+=`<rect x="${sx-74}" y="${sy-92}" width="148" height="30" rx="8" fill="#fff" stroke="${DARK}" stroke-width="1.8"/>`+z(sx,sy-71,"several hours",{fs:18,w:700});
+    if(held&&held.k!=="plate") g+=`<g transform="translate(${held.x} ${held.y})">${art[held.k](false)}</g>`;
     svg.innerHTML=g; }
-  function paint(){ host.querySelectorAll("[data-p]").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.p==="1")===sun))); host.querySelectorAll("[data-w]").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.w==="1")===wrap))); $("o").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.k===pred))); draw(); guide(); }
-  /* crystals in the sun, crystals in the dark, no crystals, and a plate with no paper */
-  const NEED=[r=>r.salt&&r.sun&&r.wrap,r=>r.salt&&!r.sun,r=>!r.salt&&r.wrap&&r.sun,r=>!r.wrap&&r.sun];
-  function guide(){ const [s,d,n,u]=NEED.map(had);
+  const NEED=[r=>r.salt&&r.sun&&r.paper,r=>r.salt&&!r.sun,r=>!r.salt&&r.paper&&r.sun,r=>!r.paper&&r.sun];
+  function guide(){ if(busy) return task.set({tag:"Watch",do:fx&&fx.t==="dev"?"The image appears in the developer.":"The plate is left alone."}); const [s,d,n,u]=NEED.map(had), on=S.salt, w=S.paper;
+    if(light) return task.set({do:"Drag the plate into the <b>developer</b>.",look:"What do you expect to see?"});
     if(solved) return task.set({tag:"Last step",do:"Read on to see what Becquerel concluded. You can also test the <b>copper cross</b>."});
     if(asked) return task.set({do:"Answer the question below the plates."});
-    if(!pred) { if(!seen.length) return task.set({do:salt?"Choose what the plate will look like.":"Drag the <b>crystals</b> onto the wrapped plate, then choose what the plate will look like.",look:"The plate can be in sunlight or in a dark drawer."});
-      return task.set({do:!s?"Test the <b>crystals</b> on a wrapped plate in the <b>sunlight</b>.":!d?"Test the crystals in the <b>dark drawer</b>.":!n?"Test a wrapped plate in the sunlight <b>without the crystals</b>.":"Take the <b>black paper</b> off and test the plate in the sunlight.",look:"Compare the plates you have developed."}); }
-    task.set({do:"Press <b>Develop the plate</b>.",at:[$("go")]}); }
-  const changed=()=>{ pred=null; say("tip","Choose a picture, then develop the plate."); paint(); };
-  const put=(k,v)=>{ if(k==="salt"){ if(salt===v) return draw(); salt=v; } else { if(cross===v) return draw(); cross=v; } changed(); };
-  host.querySelectorAll("[data-p]").forEach(b=>b.addEventListener("click",()=>{ const v=b.dataset.p==="1"; if(v===sun) return; sun=v; changed(); }));
-  host.querySelectorAll("[data-w]").forEach(b=>b.addEventListener("click",()=>{ const v=b.dataset.w==="1"; if(v===wrap) return; wrap=v; changed(); }));
-  $("o").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{ pred=b.dataset.k; say("tip",`Your prediction: <b>${KIND[pred]}</b>. Develop the plate to check it.`); paint(); }));
-  const pt=e=>{ const r=svg.getBoundingClientRect(); return [(e.clientX-r.left)*560/r.width,(e.clientY-r.top)*330/r.height]; };
-  let hold=null;
-  svg.addEventListener("pointerdown",e=>{ const p=e.target.closest("[data-d]"); if(!p||e.button) return; e.preventDefault(); const k=p.dataset.d, on=k==="salt"?salt:cross, [x,y]=pt(e), h=on?ON:HOME[k]; hold={k,dx:h[0]-x,dy:h[1]-y,x0:e.clientX,y0:e.clientY,moved:false}; try{ svg.setPointerCapture(e.pointerId); }catch(_){} });
-  svg.addEventListener("pointermove",e=>{ if(!hold) return; if(Math.hypot(e.clientX-hold.x0,e.clientY-hold.y0)>6) hold.moved=true; if(hold.moved){ const [x,y]=pt(e); draw({k:hold.k,x:Math.max(40,Math.min(520,x+hold.dx)),y:Math.max(40,Math.min(290,y+hold.dy))}); } });
-  svg.addEventListener("pointerup",e=>{ if(!hold) return; const h=hold; hold=null; const [x,y]=pt(e), on=h.k==="salt"?salt:cross; if(!h.moved) return put(h.k,!on); const X=x+h.dx, Y=y+h.dy; put(h.k,X>112&&X<352&&Y>46&&Y<286); });
-  svg.addEventListener("pointercancel",()=>{ hold=null; draw(); });
-  svg.addEventListener("keydown",e=>{ const p=e.target.closest("[data-d]"); if(!p||(e.key!=="Enter"&&e.key!==" ")) return; e.preventDefault(); const k=p.dataset.d; put(k,!(k==="salt"?salt:cross)); const n=svg.querySelector(`[data-d="${k}"]`); if(n) n.focus(); });
-  $("go").addEventListener("click",()=>{ if(!pred) return say("yet","<b>Not yet.</b> Choose what you think the plate will look like first.");
-    const k=kind(), i=seen.findIndex(r=>r.salt===salt&&r.cross===cross&&r.sun===sun&&r.wrap===wrap), row={salt,cross,sun,wrap,k}; if(i<0) seen.push(row);
-    say(pred===k?"good":"tip",(pred===k?"<b>Your prediction matches.</b> ":`You predicted: ${KIND[pred]}. `)+`The plate ${/^all/.test(k)?"is":"shows"} <b>${k==="none"?"no image":/^all/.test(k)?KIND[k]:"a "+KIND[k]}</b>.`);
-    $("d").innerHTML=seen.map((r,j)=>`<div class="nd-card${i<0&&j===seen.length-1?" new":""}">${plateSVG(r.k)}<b>Plate ${j+1}: ${KIND[r.k]}</b>${r.salt?"crystals":"no crystals"}${r.cross?", copper cross":""}<br>${r.sun?"sunlight":"dark drawer"}, ${r.wrap?"black paper":"no paper"}</div>`).join("");
-    pred=null; $("o").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed","false"));
-    if(!asked&&NEED.every(had)){ asked=true;
-      D.choose($("q"),{q:"What darkened the wrapped plates under the crystals?",ch:[["sunlight that passed through the black paper",false,"Sunlight darkens a plate with no paper. What happened to the wrapped plate in sunlight without crystals?"],["the crystals, but only while sunlight shines on them",false,"Look at the plate with crystals from the drawer. Was there any sunlight there?"],["something given off by the crystals, even in the dark",true,"The crystals made an image in sunlight and in the dark. The wrapped plate without crystals had none, so the paper does keep sunlight out."],["the black paper",false,"Every plate was wrapped in black paper. Did every plate have an image?"]],done(){ solved=true; guide(); }}); }
-    guide(); });
-  say("tip","Set up the plate, choose a picture, then develop the plate."); paint(); };
+    if(!s) return task.set(!w?{do:"Drag the <b>black paper</b> onto the plate to wrap it."}:!on?{do:"Drag the <b>crystals</b> onto the wrapped plate."}:{do:"Drag the plate into the <b>sunlight</b>."});
+    if(!d) return task.set(!on?{do:"Drag the <b>crystals</b> onto the plate."}:{do:"Now drag the plate with crystals into the <b>dark drawer</b>.",look:"There is no sunlight in the drawer."});
+    if(!n) return task.set(!w?{do:"Drag the <b>black paper</b> onto the plate."}:on?{do:"Take the <b>crystals</b> off the plate.",look:"Next, test a wrapped plate without crystals."}:{do:"Drag the wrapped plate into the <b>sunlight</b>."});
+    task.set(w?{do:"Pull the <b>black paper</b> off by its corner."}:{do:"Drag the plate without paper into the <b>sunlight</b>."}); }
+  const rest=()=>{ held=null; draw(); guide(); };
+  function put(k,v){ held=null; if(S[k]!==v){ if(light||loc!=="desk"){ say("yet","<b>Not yet.</b> This plate has been used. Drag it into the developer first."); return rest(); } S[k]=v; say("tip",v?`The ${LAB[k].toLowerCase()} ${k==="salt"?"are":"is"} on the plate.`:`The ${LAB[k].toLowerCase()} ${k==="salt"?"are":"is"} off the plate.`); } rest(); }
+  function go(to){ held=null; if(to===loc||to==="desk") return rest(); if(to!=="tray"&&light){ say("yet","<b>Not yet.</b> Drag this plate into the developer before you test another."); return rest(); }
+    if(to==="tray"){ if(!light){ say("yet","<b>Not yet.</b> Leave the plate in the sunlight or in the dark drawer first."); return rest(); } const k=kind(), row={salt:S.salt,cross:S.cross,paper:S.paper,sun:light==="sun",k}; loc="tray"; busy=true; fx={t:"dev",k,u:0}; say("tip","The plate is in the developer."); guide();
+      return anim(host,2600,u=>{ fx.u=u; draw(); },()=>{ busy=false; fx=null; loc="desk"; light=null; let i=seen.findIndex(r=>r.salt===row.salt&&r.cross===row.cross&&r.sun===row.sun&&r.paper===row.paper); const nw=i<0; if(nw){ seen.push(row); i=seen.length-1; }
+        say("good",`<b>Plate ${i+1}</b> ${/^all/.test(k)?"is":"shows"} ${k==="none"||/^all/.test(k)?KIND[k]:"a "+KIND[k]}.${nw?"":" You got the same result as before."} A new plate is on the table.`);
+        $("d").innerHTML=seen.map((r,j)=>`<div class="nd-card">${plateSVG(r.k)}<b>Plate ${j+1}: ${KIND[r.k]}</b>${r.salt?"crystals":"no crystals"}${r.cross?", copper cross":""}<br>${r.sun?"sunlight":"dark drawer"}, ${r.paper?"black paper":"no paper"}</div>`).join(""); draw();
+        if(!asked&&NEED.every(had)){ asked=true; D.choose($("q"),{q:"What darkened the wrapped plates under the crystals?",ch:[["sunlight that passed through the black paper",false,"Sunlight darkens a plate with no paper. What happened to the wrapped plate in sunlight without crystals?"],["the crystals, but only while sunlight shines on them",false,"Look at the plate with crystals from the drawer. Was there any sunlight there?"],["something given off by the crystals, even in the dark",true,"The crystals made an image in sunlight and in the dark. The wrapped plate without crystals had none, so the paper does keep sunlight out."],["the black paper",false,"The wrapped plate without crystals had black paper too. Did it have an image?"]],done(){ solved=true; guide(); }}); }
+        guide(); }); }
+    loc=to; busy=true; fx={t:to==="sun"?"sun":"drawer",u:0}; say("tip",to==="sun"?"The plate is left in the sunlight.":"The drawer is closed."); guide(); anim(host,2300,u=>{ fx.u=u; draw(); },()=>{ busy=false; fx=null; light=to==="sun"?"sun":"dark"; say("tip","The plate still looks the same. Its image appears only in the developer."); rest(); }); }
+  D.grab(svg,W,H,{busy:()=>busy,at,move(k,x,y){ held={k,x,y}; draw(); },
+    drop(k,x,y){ const to=["sun","drawer","tray","desk"].find(n=>Math.abs(x-C[n][0])<100&&Math.abs(y-C[n][1])<104); if(k==="plate"||(S[k]&&to&&to!==loc&&to!=="desk")) return to?go(to):rest(); /* what is on the plate brings the plate along */ put(k,near(x,y,C[loc],88)); },
+    tap(k){ if(k!=="plate") return put(k,!S[k]); if(light) return go("tray"); const [s,d]=NEED.map(had); go(s&&!d&&S.salt?"drawer":"sun"); },cancel:rest});
+  say("tip","Drag things onto the plate, or click them."); rest(); };
 
-/* ===================== 2. Can you stop radioactive decay? ===================== */
+/* ===================== Marie Curie's readings ===================== */
+/* percent of uranium by mass, worked out from the formulas U2O5 (black oxide), U3O8 (green oxide), Na2UO4 and Cu(UO2)2(PO4)2·8H2O; readings in 10^-12 A from Curie, April 1898 */
+const SUB=[["uranium metal",100,24,"#9aa3ab"],["black uranium oxide",85.6,27,"#2f3337"],["green uranium oxide",84.8,18,"#56703a"],["sodium uranate",68.4,12,"#f2b233"],["lab-made chalcolite",50.8,9,"#4fae6a"],["natural chalcolite",50.8,52,"#2b8a4b"],["pitchblende",null,83,"#3d3a3a"]];
+D.Curie=host=>{ const W=SMALL?440:760, H=SMALL?640:400, PX=SMALL?130:200, PY=SMALL?112:120, MX=SMALL?340:560, MY=SMALL?128:128, n=SUB.length, O="#E8590C", HOME=SUB.map((_,i)=>SMALL?[i<4?60+i*107:114+(i-4)*107,i<4?356:512]:[58+i*107,318]);
+  let on=null, held=null, val=0, u=0, guess=null, step=0, raf=0; const got=new Set(), s=A.h("div",{class:"lab-b"}); host.appendChild(s);
+  s.innerHTML=`<p class="lab-purpose"><b>Purpose:</b> Use Marie Curie’s measurements from 1898 to find out where the radiation from uranium minerals comes from.</p><div data-r="task"></div>
+   <p class="how">The rays from uranium knock electrons off the particles in air, so the air between two metal plates can carry a small electric current. A larger reading means more rays.</p>
+   <div class="nd-full"><svg data-r="s" viewBox="0 0 ${W} ${H}" role="group" aria-label="Two metal plates connected to a meter, and samples to put between the plates"></svg></div><div class="nd-m tip" data-r="m" aria-live="polite"></div>
+   <div class="nd-row"><div data-r="g" style="flex:1 1 440px;max-width:640px;min-width:0"></div><div class="nd-side"><div class="nd-wrap" style="margin-top:0"><table class="nt nd-tb"><thead><tr><th>Substance</th><th>Uranium by mass (%)</th><th>Reading (10<sup>−12</sup> A)</th></tr></thead><tbody data-r="b"></tbody></table></div><p class="nd-note">These are seven of the substances that Curie tested.</p></div></div><div data-r="q"></div>`;
+  const $=k=>q$(s,k), svg=$("s"), say=bar($("m")), task=A.TASK($("task")), Q=$("q"), open=i=>i<5||(i===5&&step>=2)||(i===6&&step>=3);
+  const sample=(i,k=1)=>{ if(i<5){ const p=EQ.pile({w:66*k,h:26*k,c:SUB[i][3]}); return p.at(0,14); } return `<g transform="scale(${k})"><path d="M-34 14L-28 -10L-10 -22L14 -19L32 -4L36 14Z" fill="${SUB[i][3]}" stroke="${DARK}" stroke-width="2.2" stroke-linejoin="round"/><path d="M-28 -10L-6 -4L14 -19M-6 -4L-10 14M-6 -4L32 -4" fill="none" stroke="#fff" stroke-width="1.8" opacity=".4"/></g>`; };
+  function draw(){ let g=`<rect width="${W}" height="${H}" fill="#fbfcfd"/><rect y="${SMALL?276:252}" width="${W}" height="${H}" fill="#e7d3b1"/><path d="M0 ${SMALL?276:252}H${W}" stroke="${DARK}" stroke-width="1.8"/>`; const pw=SMALL?100:140, top=PY-62, bot=PY+48, floor=SMALL?276:252;
+    /* the two plates, their stands and the wires to the meter */
+    g+=EQ.wire(`M${PX+pw} ${top}H${MX}V${MY-60}`,"#c92a2a",3)+EQ.wire(`M${PX+pw} ${bot+4}H${MX}V${MY+58}`,"#343a40",3);
+    g+=`<rect x="${PX-6}" y="${bot+6}" width="12" height="${floor-bot-6}" fill="#adb5bd" stroke="${DARK}" stroke-width="1.8"/><rect x="${PX-40}" y="${floor-9}" width="80" height="9" rx="2" fill="#868e96" stroke="${DARK}" stroke-width="1.8"/>`;
+    [top,bot].forEach(y=>{ g+=`<rect x="${PX-pw}" y="${y-5}" width="${2*pw}" height="11" rx="3" fill="#ced4da" stroke="${DARK}" stroke-width="2"/>`; });
+    if(on!=null) g+=`<g class="nd-drag" data-d="${on}" tabindex="0" role="button" aria-label="${SUB[on][0]}, between the plates. Take it off">${held&&held.k===on?"":`<g transform="translate(${PX} ${bot-20})">${sample(on,1.1)}</g>`}</g>`; else g+=`<rect x="${PX-46}" y="${bot-42}" width="92" height="34" rx="6" fill="none" stroke="${GRAY}" stroke-width="2" stroke-dasharray="6 5"/>`;
+    /* ions made in the air: more rays, more ions. Positive ions drift to one plate and electrons to the other */
+    if(on!=null){ const N=Math.round(val/83*(SMALL?22:30)); for(let i=0;i<N;i++){ const f=(u*(.5+(i%4)*.09)+i*.381)%1, side=i%2?1:-1, x=PX+side*(52+((i*.618+.13*(i%3))%1)*(pw-64)), pos=(i>>1)%2, y0=PY-6, y=pos?y0+f*36:y0-f*42; g+=pos?`<circle cx="${x}" cy="${y}" r="7" fill="#a5d8ff" stroke="${INK}" stroke-width="1.4"/><path d="M${x-3.4} ${y}h6.8M${x} ${y-3.4}v6.8" stroke="${INK}" stroke-width="1.7"/>`:A.P.electron(x,y,5); } }
+    /* the meter */
+    const R=62, ang=v=>Math.PI*(1-Math.min(90,v)/90), a=ang(val); g+=`<rect x="${MX-84}" y="${MY-78}" width="168" height="148" rx="10" fill="#7a5230" stroke="${DARK}" stroke-width="2.4"/><rect x="${MX-74}" y="${MY-68}" width="148" height="92" rx="6" fill="#fffdf5" stroke="${DARK}" stroke-width="1.8"/>`;
+    const by=MY+16; for(let v=0;v<=90;v+=10){ const q=ang(v), c=Math.cos(q), d=Math.sin(q), L=v%30?6:11; g+=`<path d="M${MX+c*R} ${by-d*R}L${MX+c*(R-L)} ${by-d*(R-L)}" stroke="${INK}" stroke-width="${v%30?1.5:2.2}"/>`; }
+    [0,30,60,90].forEach(v=>{ const q=ang(v); g+=T.t(MX+Math.cos(q)*40,by-Math.sin(q)*40+(v%90?6:-1),String(v),{math:false,fs:12,w:600}); });
+    g+=`<path d="M${MX} ${by}L${MX+Math.cos(a)*(R-6)} ${by-Math.sin(a)*(R-6)}" stroke="#c92a2a" stroke-width="3" stroke-linecap="round"/><circle cx="${MX}" cy="${by}" r="6" fill="${INK}"/>`;
+    g+=T.t(MX,MY+54,on==null?"0":String(Math.round(val)),{math:false,fs:24,w:700,c:"#fff"});
+    g+=z(MX,MY+(SMALL?92:90),"current (10⁻¹² A)")+(SMALL?z(PX,28,"metal plates"):z(PX,34,"metal plates"));
+    SUB.forEach((r,i)=>{ const [x,y]=HOME[i], w=r[0].split(" "), two=w.length>2?(SMALL?w:[w.slice(0,2).join(" "),w[2]]):w.length>1?w:[r[0]], lock=!open(i); if(on!==i&&!(held&&held.k===i)) g+=`<g ${lock?'opacity=".35"':`class="nd-drag" data-d="${i}" tabindex="0" role="button" aria-label="${r[0]}. Put between the plates"`} transform="translate(${x} ${y})"><rect x="-50" y="-30" width="100" height="56" fill="transparent"/>${sample(i)}</g>`; else g+=`<ellipse cx="${x}" cy="${y+14}" rx="32" ry="6" fill="none" stroke="#8a6236" stroke-width="1.8" stroke-dasharray="5 4"/>`; g+=`<g${lock?' opacity=".6"':""}>${zz(x,y+(SMALL?46:42),two,{fs:SMALL?16:14})}</g>`; });
+    if(held) g+=`<g transform="translate(${held.x} ${held.y})">${sample(held.k,1.1)}</g>`;
+    const f=svg.contains(document.activeElement)?document.activeElement.getAttribute("data-d"):null; svg.innerHTML=g; if(f!=null){ const e=svg.querySelector(`[data-d="${f}"]`); if(e) e.focus({preventScroll:true}); } }
+  function loop(){ cancelAnimationFrame(raf); let p=performance.now(), t0=p; (function f(){ if(!s.isConnected||on==null) return; const q=performance.now(), goal=SUB[on][2]; u+=(q-p)/1000; p=q; val+=(goal-val)*.09; if(q-t0>1300) val=goal; if(!held) draw(); if(val===goal&&!got.has(on)){ got.add(on); read(on); } const r=svg.getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight||matchMedia("(prefers-reduced-motion:reduce)").matches&&val===goal) return void(raf=setTimeout(()=>{ if(on!=null) loop(); },400)); raf=requestAnimationFrame(f); })(); }
+  function read(i){ const r=SUB[i]; say("tip",`The reading for ${r[0]} is <b>${r[2]} × 10<sup>−12</sup> A</b>.${i===5?` You predicted ${guess}. This is more than twice the reading of pure uranium metal.`:i===6?" Pitchblende is a mineral that is mostly uranium oxide.":""}`); table();
+    if(step===0&&[0,1,2,3,4].every(k=>got.has(k))){ step=1; pattern(); } if(i===5&&step===2) step=3; if(i===6&&step===3){ step=4; explain(); } guide(); }
+  function table(){ $("b").innerHTML=SUB.map((r,i)=>`<tr><td class="l"><b>${r[0]}</b></td><td>${r[1]==null?"varies":r[1].toFixed(r[1]===100?0:1)}</td><td>${got.has(i)?r[2]:i===5&&guess!=null?`? <small>(I predict ${guess})</small>`:"–"}</td></tr>`).join("");
+    const L=SUB.slice(0,5).filter((_,i)=>got.has(i)), pts=[{pts:L.map(r=>[r[1],r[2]]),c:"#2E75D6",r:6}]; if(step>=2||moving) pts.unshift({pts:[[50.8,guess==null?45:guess]],c:"#0E5F72",r:11,hollow:true,names:(guess==null?45:guess)>82?[]:["my prediction"]}); if(got.has(5)) pts.push({pts:[[50.8,52]],c:O,r:7,names:["natural chalcolite"]});
+    A.PLOT.mount($("g"),{W:560,H:370,aria:"Graph of the reading against the percent of uranium by mass. "+L.map(r=>`${r[0]}: ${r[1]}%, ${r[2]}`).join("; "),x:{min:40,max:100,step:10,title:"Uranium by mass (%)",break:true},y:{min:0,max:90,step:10,title:"Reading (10⁻¹² A)"},points:pts,guides:got.has(6)?[{y:83,name:"pitchblende: 83",c:O}]:[]}); }
+  let moving=false;
+  function guide(){ const left=[0,1,2,3,4].filter(i=>!got.has(i)).length;
+    if(step===0) return task.set(on!=null&&!got.has(on)?{do:"Watch the meter."}:{do:`Drag ${left===5?"a <b>sample</b>":"another <b>sample</b>"} between the metal plates.`,look:left<5?`${left} of the first 5 samples ${left===1?"is":"are"} left.`:"Each reading is added to the graph."});
+    if(step===1) return task.set(moving?{do:"Drag the <b>open circle</b> on the graph to your prediction."}:{do:"Use the graph to answer the question below it."});
+    if(step===2) return task.set({do:"Test your prediction. Drag the <b>natural chalcolite</b> between the plates."}); if(step===3) return task.set({do:"Now test the <b>pitchblende</b>."}); if(step===4) return task.set({do:"Explain the difference below the graph."});
+    task.set({tag:"Last step",do:"Compare your answer with the sample answer, then read on."}); }
+  function set(i){ held=null; if(i===on) return draw(); on=i; if(i==null){ val=0; cancelAnimationFrame(raf); clearTimeout(raf); draw(); return guide(); } loop(); guide(); }
+  D.grab(svg,W,H,{at:k=>+k===on?[PX,PY+28]:HOME[+k],move(k,x,y){ held={k:+k,x,y}; draw(); },drop(k,x,y){ k=+k; const hit=Math.abs(x-PX)<(SMALL?120:160)&&y>PY-90&&y<PY+90; if(hit) set(k); else if(k===on) set(null); else { held=null; draw(); } },tap(k){ k=+k; set(k===on?null:k); },cancel(){ held=null; draw(); }});
+  function pattern(){ D.choose(Q,{q:"In general, how does the reading change as the percent of uranium increases?",ch:[["It increases.",true,"In general, the more uranium a substance contains, the more rays it gives off. The black oxide does not fit exactly, since its reading was slightly higher than that of the metal."],["It decreases.",false,"Compare uranium metal, 100%, with lab-made chalcolite, 50.8%. Which reading is larger?"],["It remains constant.",false,"Read the points from left to right. Are they at the same height?"]],done:predict}); }
+  function predict(){ moving=true; table(); const b=A.h("div",{class:"nd-q"}); b.innerHTML=`<p>Curie made chalcolite in the lab from pure substances. Natural chalcolite, a mineral from the ground, has the same formula. What reading do you predict for it?</p><p class="nd-n">Drag the open circle on the graph up or down.</p><div class="nd-in"><span>My prediction: <b data-r="pv">not chosen</b></span><button type="button" class="btn" disabled>Use this prediction</button></div>`; Q.appendChild(b); const G=$("g"), go=b.querySelector("button"); G.tabIndex=0; G.setAttribute("role","slider"); G.setAttribute("aria-label","Predicted reading for natural chalcolite"); G.setAttribute("aria-valuemin","0"); G.setAttribute("aria-valuemax","90"); G.setAttribute("aria-valuenow","45"); G.style.touchAction="pan-x"; G.style.cursor="ns-resize"; let dn=false;
+    const v=x=>{ guess=Math.max(0,Math.min(90,Math.round(x))); b.querySelector("[data-r=pv]").innerHTML=`${guess} × 10<sup>−12</sup> A`; G.setAttribute("aria-valuenow",guess); go.disabled=false; table(); }, mv=e=>{ if(!moving) return; const q=A.PLOT.at(G,e,60); if(q) v(q[1]); };
+    G.addEventListener("pointerdown",e=>{ if(!moving||e.button) return; e.preventDefault(); dn=true; mv(e); }); addEventListener("pointermove",e=>{ if(dn) mv(e); }); ["pointerup","pointercancel"].forEach(n=>addEventListener(n,()=>{ dn=false; }));
+    G.addEventListener("keydown",e=>{ const d={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1,PageUp:10,PageDown:-10}[e.key]; if(!d||!moving) return; e.preventDefault(); v((guess==null?45:guess)+d); });
+    go.addEventListener("click",()=>{ moving=false; step=2; go.disabled=true; G.removeAttribute("role"); G.removeAttribute("tabindex"); G.style.cursor=""; G.style.touchAction=""; say("tip",`You predicted ${guess} × 10<sup>−12</sup> A. Now test the mineral.`); table(); draw(); guide(); svg.scrollIntoView({block:"center",behavior:"smooth"}); }); guide(); }
+  function explain(){ D.write(Q,{q:"Natural chalcolite and lab-made chalcolite contain the same percent of uranium. What could explain their different readings?",ask:"Use Curie’s readings as evidence.",
+      model:()=>"Lab-made chalcolite had a reading of 9 × 10<sup>−12</sup> A, and natural chalcolite had a reading of 52 × 10<sup>−12</sup> A. Since both contain 50.8% uranium, the extra rays can’t come from the uranium. The mineral must also contain a small amount of another element that gives off much more radiation than uranium.",
+      has:["the readings 9 and 52, or two other readings that show the difference","the amount of uranium is the same, so uranium can’t explain the difference","another radioactive element or substance is in the mineral"],
+      done(){ if(step===5) return; step=5; const b=A.h("div",{class:"nd-q"}); b.innerHTML=`<p class="nd-n">Curie reached the same conclusion. She and Pierre Curie separated pitchblende into its parts and followed the rays. In 1898, they announced two new elements, polonium and radium.</p>`; Q.appendChild(b); guide(); }}); }
+  say("tip","Drag a sample between the plates, or click it."); table(); draw(); guide(); };
+
+/* ===================== the rate of radioactive decay (used on n-halflife.html) ===================== */
 const TESTS=[["asis","Leave it alone"],["ice","Cool it in ice"],["heat","Heat it until it melts"],["dis","Dissolve it in water"],["rx","React it with silver nitrate"],["dbl","Use twice as much"],["none","Take the sample away"]];
 const NAME=Object.fromEntries(TESTS), MEAN={asis:144,ice:144,heat:144,dis:144,rx:144,dbl:264,none:24};
 const PRE=[["up","Higher"],["same","About the same"],["down","Lower"]];
@@ -299,78 +394,46 @@ D.bench=(k,cpm,flash,u)=>{ let g=`<rect width="640" height="380" fill="#fbfcfd"/
   g+=t(98,370,"Geiger counter",{fs:14})+t(260,370,"probe",{fs:14});
   return g; };
 
-D.Stop=(host,o={})=>{ const rnd=o.rnd||Math.random; let k="asis", busy=false, asked=0; const R={}, first=trio(MEAN.asis,rnd); TESTS.forEach(([x])=>R[x]={pre:null,n:[]});
+D.Stop=(host,o={})=>{ const rnd=o.rnd||Math.random; let k="asis", busy=false, asked=0; const R={}, first=trio(MEAN.asis,rnd); TESTS.forEach(([x])=>R[x]=[]);
   host.innerHTML=`<div class="lab-b"><p class="lab-purpose"><b>Purpose:</b> Find out what changes how often the nuclei in a sample decay. The cesium chloride contains a trace of cesium-137, which is radioactive. Each count is radiation from one decay.</p>
    <div data-r="task"></div>
    <div class="nd-tests nd-pics" data-r="t" role="group" aria-label="Sample">${TESTS.map(([x,n])=>`<button type="button" data-t="${x}">${PIC[x]()}<span>${n}</span></button>`).join("")}</div>
-   <div class="nd-row"><div class="nd-pic" style="flex-basis:440px"><svg data-r="s" viewBox="0 0 640 380" role="img" aria-label="A Geiger counter beside a test tube of cesium chloride"></svg></div>
-   <div class="nd-side"><div data-r="pw"><h4>Compared with the untouched sample, the count will be</h4><div class="seg" role="group" aria-label="Prediction" style="margin-top:8px">${PRE.map(([x,n])=>`<button type="button" data-pre="${x}">${n}</button>`).join("")}</div></div><div><button type="button" class="btn" data-r="go">Count for 1 minute</button></div><div class="nd-m tip" data-r="m" aria-live="polite"></div></div></div>
-   <div class="nd-wrap"><table class="nt nd-tb"><thead><tr><th rowspan="2">Sample</th><th rowspan="2">My prediction</th><th colspan="3">Counts in 1 minute</th></tr><tr><th>1</th><th>2</th><th>3</th></tr></thead><tbody data-r="b"></tbody></table></div>
+   <div class="nd-row"><div class="nd-pic" style="flex-basis:430px"><svg data-r="s" viewBox="0 0 640 380" role="img" aria-label="A Geiger counter beside a test tube of cesium chloride"></svg></div>
+   <div class="nd-pic" style="flex-basis:430px"><svg data-r="p" role="img"></svg></div></div><div class="nd-m tip" data-r="m" aria-live="polite"></div>
+   <div class="nd-wrap"><table class="nt nd-tb" style="margin:0 auto"><thead><tr><th rowspan="2">Sample</th><th colspan="3">Counts in 1 minute</th><th rowspan="2">Average</th></tr><tr><th>1</th><th>2</th><th>3</th></tr></thead><tbody data-r="b"></tbody></table></div>
    <div data-r="q"></div>
-   <p class="nd-note">The counts are simulated, and each minute is shortened to 2 seconds. The counter is set to count gamma rays, a type of radiation. Only some of the rays are drawn. Glass, ice and water stop only a few of them, and that small effect is left out. Cesium-137 is dangerous, so this experiment is not done in a classroom.</p></div>`;
-  const $=x=>q$(host,x), say=bar($("m")), task=A.TASK($("task")), base=()=>R.asis.n, full=()=>base().length===3, did=x=>x==="asis"?full():R[x].n.length>0, left=()=>TESTS.filter(([x])=>!did(x));
-  const range=()=>`${Math.min(...base())} to ${Math.max(...base())}`;
+   <p class="nd-note">The counts are simulated, and each minute is shortened to about 1 second. The counter is set to count gamma rays, a type of radiation. Only some of the rays are drawn. Glass, ice and water stop only a few of them, and that small effect is left out. Cesium-137 is dangerous, so this experiment is not done in a classroom.</p></div>`;
+  const $=x=>q$(host,x), say=bar($("m")), task=A.TASK($("task")), avg=x=>R[x].length===3?Math.round(R[x].reduce((a,b)=>a+b,0)/3):null, left=()=>TESTS.filter(([x])=>avg(x)==null);
+  /* every count is a dot and every average is a bar on one scale that starts at zero */
+  function plot(){ const W=SMALL?440:560, L=SMALL?150:188, X=v=>L+v*(W-L-54)/320, y0=SMALL?66:58, dy=SMALL?46:40, H=y0+dy*7+(SMALL?50:44), a=avg("asis"), f=SMALL?17:14; let g=`<rect width="${W}" height="${H}" fill="#fff"/>`+z((L+W-54)/2,24,"Average counts in 1 minute",{fs:SMALL?18:16,w:700});
+    for(let v=0;v<=300;v+=100) g+=`<path d="M${X(v)} ${y0-16}V${y0+dy*7-14}" stroke="${LINE}" stroke-width="1.4"/>`+z(X(v),y0+dy*7+6,String(v),{c:GRAY,fs:f});
+    if(a!=null) g+=`<path d="M${X(a)} ${y0-16}V${y0+dy*7-14}" stroke="#0E5F72" stroke-width="2.2" stroke-dasharray="7 5"/>`;
+    TESTS.forEach(([x,n],i)=>{ const y=y0+i*dy+4, m=avg(x), s={asis:"untouched",ice:"cooled in ice",heat:"melted",dis:"dissolved",rx:"reacted",dbl:"twice as much",none:"no sample"}[x]; g+=z(L-10,y+5,s,{a:"end",fs:f,w:x===k?700:600}); if(m!=null) g+=`<rect x="${X(0)}" y="${y-11}" width="${X(m)-X(0)}" height="22" fill="${x==="asis"?"#7cc6d8":"#a5c8f0"}" stroke="${DARK}" stroke-width="1.5"/>`+z(X(Math.max(m,...R[x]))+12,y+6,String(m),{a:"start",fs:f+2,w:700}); R[x].forEach(v=>{ g+=`<circle cx="${X(v)}" cy="${y}" r="4.6" fill="#2E75D6" stroke="${INK}" stroke-width="1.2"/>`; }); });
+    g+=z((L+W-54)/2,H-10,"Each dot is one count.",{c:GRAY,fs:f}); const s=$("p"); s.setAttribute("viewBox",`0 0 ${W} ${H}`); s.setAttribute("aria-label","Bar graph of the average counts in 1 minute. "+TESTS.filter(([x])=>avg(x)!=null).map(([x,n])=>`${n}: ${avg(x)}`).join("; ")); s.innerHTML=g; }
   const show=(c,f,u)=>{ $("s").innerHTML=D.bench(k,c==null?"0":c,f,u); };
-  function paint(){ const row=R[k]; host.querySelectorAll("[data-t]").forEach(b=>{ b.setAttribute("aria-pressed",String(b.dataset.t===k)); b.classList.toggle("did",did(b.dataset.t)); b.disabled=busy; });
-    $("pw").hidden=k==="asis"; host.querySelectorAll("[data-pre]").forEach(b=>{ b.setAttribute("aria-pressed",String(b.dataset.pre===row.pre)); b.disabled=busy||row.n.length>0; });
-    $("go").disabled=busy||row.n.length>=3;
-    $("b").innerHTML=TESTS.map(([x,n])=>`<tr><td class="l"><b>${n}</b></td><td>${x==="asis"?"(compare with this)":R[x].pre?PRE.find(p=>p[0]===R[x].pre)[1]:"–"}</td>${[0,1,2].map(i=>`<td>${R[x].n[i]==null?"–":R[x].n[i]}</td>`).join("")}</tr>`).join(""); guide(); }
-  function guide(){ if(busy) return task.set({tag:"Watch",do:"The Geiger counter is counting."});
-    if(asked===3) return task.set({tag:"Last step",do:"You have finished this lab. Your counts stay in the table."});
-    if(asked) return task.set({do:asked===1?"Choose the samples that answer the question below the table.":"Write your explanation below the table."});
-    if(!full()) return task.set(k!=="asis"?{do:"Go back to <b>Leave it alone</b> and count it three times."}:{do:`Press <b>Count for 1 minute</b>. This is count ${base().length+1} of 3.`,look:"Compare the counts when nothing is changed.",at:[$("go")]});
-    if(did(k)) return task.set({do:"Drag another <b>card</b> onto the bench, or click it."});
-    task.set(R[k].pre?{do:"Press <b>Count for 1 minute</b>.",at:[$("go")]}:{do:"Predict how the count will compare."}); }
-  function tell(){ const n=R[k].n; if(k==="asis") return say("tip",n.length<3?"Count the untouched sample three times first.":`The untouched sample gave ${range()} counts. Compare the other samples with this range.`);
-    if(!full()) return say("yet","<b>Not yet.</b> Count the untouched sample three times first, so that you have something to compare with.");
-    say("tip",n.length?`This sample gave ${n.join(", ")}. The untouched sample gave ${range()}.${n.length<3?" You can count again.":""}`:"Choose a prediction, then count."); }
-  host.querySelectorAll("[data-t]").forEach(b=>b.addEventListener("click",()=>{ if(busy) return; k=b.dataset.t; const n=R[k].n; show(n[n.length-1]); tell(); paint(); }));
-  host.querySelectorAll("[data-pre]").forEach(b=>b.addEventListener("click",()=>{ if(busy||R[k].n.length) return; R[k].pre=b.dataset.pre; if(full()) say("tip","Now count for 1 minute."); else tell(); paint(); }));
-  /* a card can also be dragged onto the bench */
-  host.querySelectorAll("[data-t]").forEach(b=>b.addEventListener("pointerdown",e=>{ if(busy||b.disabled||e.button) return; const x0=e.clientX, y0=e.clientY, S=$("s"); let gh=null;
-    const over=v=>{ const q=S.getBoundingClientRect(); return v.clientX>q.left&&v.clientX<q.right&&v.clientY>q.top&&v.clientY<q.bottom; };
-    const mv=v=>{ if(!gh&&Math.hypot(v.clientX-x0,v.clientY-y0)>7){ gh=A.h("div",{class:"nd-ghost"}); gh.innerHTML=PIC[b.dataset.t](); document.body.appendChild(gh); } if(gh){ gh.style.left=v.clientX-34+"px"; gh.style.top=v.clientY-34+"px"; S.classList.toggle("nd-over",over(v)); } };
-    const end=v=>{ removeEventListener("pointermove",mv); removeEventListener("pointerup",end); removeEventListener("pointercancel",end); S.classList.remove("nd-over"); if(gh){ gh.remove(); if(v.type==="pointerup"&&over(v)) b.click(); } };
-    addEventListener("pointermove",mv); addEventListener("pointerup",end); addEventListener("pointercancel",end); }));
-  $("go").addEventListener("click",()=>{ if(busy) return; if(k!=="asis"&&!full()) return tell(); if(k!=="asis"&&!R[k].pre) return say("yet","<b>Not yet.</b> Choose a prediction first."); if(R[k].n.length>=3) return;
-    const end=k==="asis"?first[R[k].n.length]:count(MEAN[k],rnd), t0=performance.now(), L=o.ms||2000; busy=true; say("tip","Counting…"); paint(); let last=-1;
-    const id=setInterval(()=>{ const u=Math.min(1,(performance.now()-t0)/L), c=Math.round(end*u); if(u<1){ show(c,c>last&&Math.floor(u*12)%2===0,u); last=c; return; }
-      clearInterval(id); busy=false; R[k].n.push(end); show(end); tell(); paint(); if(!asked&&!left().length) ask(); },60); });
-  function ask(){ asked=1; const b=A.h("div",{class:"nd-q"}), right=["dbl","none"]; let tries=0, was=""; b.innerHTML=`<p>For which samples was the count far outside the range of the untouched sample?</p><p class="nd-n">Choose all that fit.</p><div class="nd-ch">${TESTS.slice(1).map(([x,n])=>`<button type="button" data-c="${x}" aria-pressed="false">${n}</button>`).join("")}</div><div><button type="button" class="btn">Check</button></div><div class="nd-m tip" aria-live="polite">The untouched sample gave ${range()} counts.</div>`;
+  function paint(){ host.querySelectorAll("[data-t]").forEach(b=>{ b.setAttribute("aria-pressed",String(b.dataset.t===k)); b.classList.toggle("did",avg(b.dataset.t)!=null); b.disabled=busy; }); plot();
+    $("b").innerHTML=TESTS.map(([x,n])=>`<tr><td class="l"><b>${n}</b></td>${[0,1,2].map(i=>`<td>${R[x][i]==null?"–":R[x][i]}</td>`).join("")}<td><b>${avg(x)==null?"–":avg(x)}</b></td></tr>`).join(""); guide(); }
+  function guide(){ if(busy) return task.set({tag:"Watch",do:`Count ${R[k].length+1} of 3.`,look:"Each dot on the graph is one count."});
+    if(asked===3) return task.set({tag:"Last step",do:"You have finished this lab. Your counts stay in the table."}); if(asked) return task.set({do:asked===1?"Answer the question below the table.":"Write your explanation below the table."});
+    if(avg("asis")==null) return task.set({do:"Drag <b>Leave it alone</b> onto the bench, or click it.",look:"You will compare the other samples with this one."});
+    task.set({do:"Drag another <b>card</b> onto the bench.",look:"Is its bar about as long as the bar for the untouched sample?"}); }
+  function run(x){ if(busy) return; k=x; if(R[x].length===3){ show(R[x][2]); say("tip",`${NAME[x]}: the average is <b>${avg(x)}</b> counts in 1 minute.`); return paint(); }
+    busy=true; say("tip","Counting…"); (function one(){ const end=x==="asis"?first[R[x].length]:count(MEAN[x],rnd); let last=-1; paint(); anim(host,o.ms||1100,u=>{ const c=Math.round(end*u); show(c,c>last&&Math.floor(u*8)%2===0,u); last=c; },()=>{ R[x].push(end); show(end); if(R[x].length<3) return one(); busy=false;
+      const a=avg("asis"), m=avg(x); say("tip",x==="asis"?`The counts were ${R.asis.join(", ")}, and the average is <b>${m}</b>. Counts vary by this much even when nothing changes, because decay is random.`:`${NAME[x]}: the average is <b>${m}</b>.${a!=null?` The untouched sample averaged ${a}.`:""}`); paint(); if(!asked&&!left().length) ask(); }); })(); }
+  host.querySelectorAll("[data-t]").forEach(b=>{ b.addEventListener("click",()=>run(b.dataset.t));
+    b.addEventListener("pointerdown",e=>{ if(busy||b.disabled||e.button) return; const x0=e.clientX, y0=e.clientY, S=$("s"); let gh=null; const over=v=>{ const q=S.getBoundingClientRect(); return v.clientX>q.left&&v.clientX<q.right&&v.clientY>q.top&&v.clientY<q.bottom; };
+      const mv=v=>{ if(!gh&&Math.hypot(v.clientX-x0,v.clientY-y0)>7){ gh=A.h("div",{class:"nd-ghost"}); gh.innerHTML=PIC[b.dataset.t](); document.body.appendChild(gh); } if(gh){ gh.style.left=v.clientX-34+"px"; gh.style.top=v.clientY-34+"px"; S.classList.toggle("nd-over",over(v)); } };
+      const end=v=>{ removeEventListener("pointermove",mv); removeEventListener("pointerup",end); removeEventListener("pointercancel",end); S.classList.remove("nd-over"); if(gh){ gh.remove(); if(v.type==="pointerup"&&over(v)) run(b.dataset.t); } };
+      addEventListener("pointermove",mv); addEventListener("pointerup",end); addEventListener("pointercancel",end); }); });
+  function ask(){ asked=1; const b=A.h("div",{class:"nd-q"}), right=["dbl","none"]; let tries=0, was=""; b.innerHTML=`<p>Which changes gave an average that is very different from the untouched sample?</p><p class="nd-n">Choose all that fit.</p><div class="nd-ch">${TESTS.slice(1).map(([x,n])=>`<button type="button" data-c="${x}" aria-pressed="false">${n}</button>`).join("")}</div><div><button type="button" class="btn">Check</button></div><div class="nd-m tip" aria-live="polite">Use the bars on the graph.</div>`;
     $("q").appendChild(b); const say2=bar(b.querySelector(".nd-m")), C=[...b.querySelectorAll("[data-c]")]; C.forEach(x=>x.addEventListener("click",()=>{ x.classList.remove("no","ok"); x.setAttribute("aria-pressed",String(x.getAttribute("aria-pressed")!=="true")); }));
     const chk=b.querySelector(".btn"); chk.addEventListener("click",()=>{ const on=C.filter(x=>x.getAttribute("aria-pressed")==="true").map(x=>x.dataset.c); if(!on.length) return say2("yet","<b>Not yet.</b> Choose at least one sample.");
-      const extra=on.filter(x=>!right.includes(x)), miss=right.filter(x=>!on.includes(x)); if(!extra.length&&!miss.length){ C.forEach(x=>{ x.disabled=true; x.classList.remove("no"); if(right.includes(x.dataset.c)) x.classList.add("ok"); }); chk.disabled=true; say2("good","<b>Correct.</b> Only changing the amount of the radioactive sample changed the count. The other counts vary by about as much as the untouched sample does."); asked=2; why(); return paint(); }
+      const extra=on.filter(x=>!right.includes(x)), miss=right.filter(x=>!on.includes(x)); if(!extra.length&&!miss.length){ C.forEach(x=>{ x.disabled=true; x.classList.remove("no"); if(right.includes(x.dataset.c)) x.classList.add("ok"); }); chk.disabled=true; say2("good","<b>Correct.</b> Only changing the amount of the radioactive sample changed the average. The other averages differ a little because decay is random."); asked=2; why(); return paint(); }
       if(on.join()!==was) tries++; was=on.join(); C.forEach(x=>x.classList.toggle("no",extra.includes(x.dataset.c)));
-      say2("bad","<b>Not quite.</b> "+(tries>=3?`Compare each count with ${range()}. Twice as much gave ${R.dbl.n[0]}, and no sample gave ${R.none.n[0]}. The others are close to the range.`:extra.length?`“${NAME[extra[0]]}” gave ${R[extra[0]].n[0]}. Counts vary a little even when nothing changes. Is that far from ${range()}?`:"Another count is far outside the range. Look at every row of the table.")); });
+      say2("bad","<b>Not quite.</b> "+(tries>=3?`The untouched sample averaged ${avg("asis")}. Twice as much averaged ${avg("dbl")}, and no sample averaged ${avg("none")}. The others are close to ${avg("asis")}.`:extra.length?`“${NAME[extra[0]]}” averaged ${avg(extra[0])}, and the untouched sample averaged ${avg("asis")}. Single counts of the untouched sample went from ${Math.min(...R.asis)} to ${Math.max(...R.asis)}. Is this a big difference?`:"Another bar is much longer or shorter than the bar for the untouched sample.")); });
     paint(); }
-  function why(){ D.write($("q"),{q:"Heating makes most chemical reactions faster. Why did melting the cesium chloride not make its nuclei decay faster?",ask:"Use counts from your table as evidence. Include which part of the atom changes.",
-     model:()=>`The untouched sample gave ${range()} counts per minute, and the melted sample gave ${R.heat.n[0]}. This is about the same, so heating did not change how often the nuclei decay. Heating makes particles move faster and collide harder. This can change how electrons are transferred or shared, but it does not change the nucleus. Radioactive decay happens inside the nucleus.`,
-     has:["counts from both the untouched sample and the melted sample","chemical reactions involve the electrons, or collisions between particles","radioactive decay happens in the nucleus, and heating does not change the nucleus"],done(){ if(asked!==3){ asked=3; guide(); } }}); }
-  show(); tell(); paint(); };
-
-/* ===================== 3. Marie Curie's readings ===================== */
-/* percent of uranium by mass, worked out from the formulas U2O5 (black oxide), U3O8 (green oxide), Na2UO4 and Cu(UO2)2(PO4)2·8H2O; readings in 10^-12 A from Curie, April 1898 */
-const KNOWN=[["uranium metal",100,24],["black uranium oxide",85.6,27],["green uranium oxide",84.8,18],["sodium uranate",68.4,12],["lab-made chalcolite",50.8,9]];
-D.Curie=host=>{ let guess=null, step=0; const s=A.h("div",{class:"lab-b"}); host.appendChild(s);
-  s.innerHTML=`<p class="lab-purpose"><b>Purpose:</b> Use Marie Curie’s measurements from 1898 to find out where the radiation from uranium minerals comes from.</p><div data-r="task"></div>
-   <p class="how">Radiation knocks electrons off the particles in air, so the air can carry a small electric current. Curie measured this current. A larger reading means more radiation.</p>
-   <div class="nd-row"><div data-r="g" style="flex:1 1 440px;max-width:640px;min-width:0"></div>
-   <div class="nd-side"><div class="nd-wrap" style="margin-top:0"><table class="nt nd-tb"><thead><tr><th>Substance</th><th>Uranium by mass (%)</th><th>Reading (10<sup>−12</sup> A)</th></tr></thead><tbody data-r="b"></tbody></table></div><p class="nd-note">Curie also tested other uranium compounds. Five of her uranium substances are shown at first.</p></div></div><div data-r="q"></div>`;
-  const $=k=>q$(s,k), task=A.TASK($("task")), Q=$("q"), O="#E8590C";
-  function paint(){ const row=(a,b,c)=>`<tr><td class="l"><b>${a}</b></td><td>${b}</td><td>${c}</td></tr>`;
-    $("b").innerHTML=KNOWN.map(r=>row(r[0],r[1].toFixed(r[1]===100?0:1),r[2])).join("")+(step>=1?row("natural chalcolite",50.8,step>=2?52:guess==null?"?":`? <small>(I predict ${guess})</small>`):"")+(step>=2?row("pitchblende (a mineral)","varies",83):"");
-    const pts=[{pts:KNOWN.map(r=>[r[1],r[2]]),c:"#2E75D6",r:6}]; if(guess!=null) pts.unshift({pts:[[50.8,guess]],c:"#2E75D6",r:10,hollow:true,names:guess>85?[]:["my prediction"]}); if(step>=2) pts.push({pts:[[50.8,52]],c:O,r:7,names:["natural chalcolite"]});
-    $("g").innerHTML=""; A.PLOT.mount($("g"),{W:560,H:380,aria:"Graph of Curie’s reading against the percent of uranium by mass for "+KNOWN.map(r=>`${r[0]} (${r[1]}%, ${r[2]})`).join(", ")+(step>=2?", natural chalcolite (50.8%, 52) and pitchblende (83)":""),x:{min:40,max:100,step:10,title:"Uranium by mass (%)",break:true},y:{min:0,max:90,step:10,title:"Reading (10⁻¹² A)"},points:pts,guides:step>=2?[{y:83,name:"pitchblende: 83",c:O}]:[]}); }
-  D.choose(Q,{q:"In general, how does the reading change as the percent of uranium increases?",ch:[["It increases.",true,"In general, the more uranium a substance contains, the more radiation it gives off. The black oxide does not fit exactly, since its reading was slightly higher than that of the metal."],["It decreases.",false,"Compare uranium metal, 100%, with lab-made chalcolite, 50.8%. Which reading is larger?"],["It remains constant.",false,"Read the points from left to right. Are they at the same height?"]],done:predict});
-  function predict(){ step=1; paint(); const b=A.h("div",{class:"nd-q"}); b.innerHTML=`<p>Curie made chalcolite in the lab from pure substances. Natural chalcolite, a mineral from the ground, has the same formula. Predict its reading.</p><div class="nd-in"><label for="nd-g">Predicted reading</label><input id="nd-g" type="text" inputmode="decimal" autocomplete="off"><span>× 10<sup>−12</sup> A</span><button type="button" class="btn">Show Curie’s reading</button></div><div class="nd-m tip" aria-live="polite">Use the pattern on the graph.</div>`; Q.appendChild(b);
-    const say=bar(b.querySelector(".nd-m")), i=b.querySelector("input"), go=b.querySelector("button"), run=()=>{ if(i.readOnly) return; const v=parseFloat(i.value.replace(",",".")); if(!/\d/.test(i.value)||!isFinite(v)||v<0) return say("yet","<b>Not yet.</b> Type a number, such as the height of a point on the graph.");
-      guess=v; i.readOnly=true; go.disabled=true; step=2; paint(); say("tip",`You predicted ${v}. Curie measured <b>52</b>, more than twice the reading of pure uranium metal. She also measured pitchblende, a mineral that is mostly uranium oxide, and read <b>83</b>.`); explain(); };
-    go.addEventListener("click",run); i.addEventListener("keydown",e=>{ if(e.key==="Enter") run(); });
-    task.set({do:"Predict the reading for <b>natural chalcolite</b>, then show Curie’s reading."}); }
-  function explain(){ task.set({do:"Explain the difference below the prediction."});
-    D.write(Q,{q:"Natural chalcolite and lab-made chalcolite contain the same percent of uranium. What could explain their different readings?",ask:"Use Curie’s readings as evidence.",
-      model:()=>"Lab-made chalcolite had a reading of 9 × 10<sup>−12</sup> A, and natural chalcolite had a reading of 52 × 10<sup>−12</sup> A. Since both contain 50.8% uranium, the extra radiation can’t come from the uranium. The mineral must also contain a small amount of another element that gives off much more radiation than uranium.",
-      has:["the readings 9 and 52, or two other readings that show the difference","the amount of uranium is the same, so uranium can’t explain the difference","another radioactive element or substance is in the mineral"],
-      done(){ if(step===3) return; step=3; const b=A.h("div",{class:"nd-q"}); b.innerHTML=`<p class="nd-n">Curie reached the same conclusion. She and Pierre Curie separated pitchblende into its parts and followed the radiation. In 1898, they announced two new elements, polonium and radium.</p>`; Q.appendChild(b); task.set({tag:"Last step",do:"Compare your answer with the sample answer, then read on."}); }}); }
-  paint(); task.set({do:"Use the graph to answer the question below it.",look:"Each point is one substance from the table."}); };
+  function why(){ D.write($("q"),{q:"Heating makes most chemical reactions faster. Why did melting the cesium chloride not make its nuclei decay faster?",ask:"Use averages from your table as evidence. Include which part of the atom changes.",
+     model:()=>`The untouched sample averaged ${avg("asis")} counts per minute, and the melted sample averaged ${avg("heat")}. These are about the same, so heating did not change how often the nuclei decay. Heating makes particles move faster and collide harder. This can change how electrons are transferred or shared, but it does not change the nucleus. Radioactive decay happens inside the nucleus.`,
+     has:["values for both the untouched sample and the melted sample","chemical reactions involve the electrons, or collisions between particles","radioactive decay happens in the nucleus, and heating does not change the nucleus"],done(){ if(asked!==3){ asked=3; guide(); } }}); }
+  show(); say("tip","Each card counts for 1 minute, three times."); paint(); };
 })();

@@ -40043,23 +40043,23 @@ const W=A.CHOICE_HINTS={
 "Electrons moving between levels gives off light. Which part of the atom is unstable here?",
 "Bonds change in chemical reactions. Which part of the atom is unstable here?"
 ],
-"a sample of radioactive cobalt 60 is heated from 25 c to 500 c what happens to the rate at which its nuclei decay": [
-"Faster collisions speed up chemical reactions. Do collisions between atoms reach the nucleus?",
-"Decay happens in the nucleus. Do the electrons take part in it?",
-"In the lab, did the melted sample give fewer counts?",
-""
-],
 "which observation is evidence that sunlight did not cause the images on becquerel s wrapped photographic plates": [
 "The paper blocked sunlight, but the first plates were still left in the sun. Which test had no sunlight at all?",
 "",
 "This made Becquerel think that sunlight did matter. Which test had no sunlight?",
 "The cross blocked some of the rays. Which plates were never in sunlight?"
 ],
-"sample a contains 2 0 g of pure uranium 238 sample b contains 6 0 g of pure uranium 238 compared to sample a the number of nuclei that decay each minute in sample b is": [
-"The rate depends on how many unstable nuclei there are. Do the samples have the same number?",
-"Divide 6.0 g by 2.0 g. How many times as many nuclei are in sample B?",
+"which type of radiation has enough energy to remove an electron from an atom": [
+"Radio waves have the longest wavelength of any light. Do long wavelengths have more or less energy per photon?",
+"Microwaves have a longer wavelength than visible light. Which choice has the shortest wavelength?",
+"In the simulation, did infrared light remove an electron?",
+""
+],
+"a nucleus of beryllium 10 contains 4 protons and 6 neutrons when it decays one neutron changes into a proton and an electron is given off which nucleus remains": [
+"A neutron is lost, but it becomes something else. What does it change into?",
 "",
-"This compares A to B. Which sample has more unstable nuclei?"
+"A proton is gained. Where did it come from?",
+"This is a proton changing into a neutron. Which one changes here?"
 ]
 },
 "n-equations": {
@@ -40137,6 +40137,18 @@ const W=A.CHOICE_HINTS={
 ]
 },
 "n-halflife": {
+"a sample of radioactive cobalt 60 is heated from 25 c to 500 c what happens to the rate at which its nuclei decay": [
+"Faster collisions speed up chemical reactions. Do collisions between atoms reach the nucleus?",
+"Decay happens in the nucleus. Do the electrons take part in it?",
+"In the lab, did the melted sample give fewer counts?",
+""
+],
+"sample a contains 2 0 g of pure uranium 238 sample b contains 6 0 g of pure uranium 238 compared to sample a the number of nuclei that decay each minute in sample b is": [
+"The rate depends on how many unstable nuclei there are. Do the samples have the same number?",
+"Divide 6.0 g by 2.0 g. How many times as many nuclei are in sample B?",
+"",
+"This compares A to B. Which sample has more unstable nuclei?"
+],
 "what fraction of a radioactive sample remains unchanged after three half lives": [
 "This is after one half-life. Cut it in half two more times.",
 "Each half-life cuts the amount in half, not in thirds.",
