@@ -27577,9 +27577,11 @@ O.layoutSkel=function(m){ const rs=O.rings(m), pos={};
   return {pos};
   function grow(v,from,x,y,a,depth){ pos[v]=[x,y]; let turn=(depth%2?1:-1)*Math.PI/3; m.adj[v].filter(e=>e.n!==from&&!pos[e.n]).forEach((e,j)=>{ const na=a+(j?-turn:turn); grow(e.n,v,x+Math.cos(na),y+Math.sin(na),na,depth+1); }); } };
 O.skelSVG=function(m,o={}){ const L=o.L||46, lay=O.layoutSkel(m), P=lay.pos, fs=o.fs||17; const xy=u=>[P[u][0]*L,P[u][1]*L];
-  const pts=m.atoms.map(a=>xy(a.i)); const minx=Math.min(...pts.map(p=>p[0]))-24, maxx=Math.max(...pts.map(p=>p[0]))+30, miny=Math.min(...pts.map(p=>p[1]))-20, maxy=Math.max(...pts.map(p=>p[1]))+20;
+  const pts=m.atoms.map(a=>xy(a.i)); const minx=Math.min(...pts.map(p=>p[0]))-30, maxx=Math.max(...pts.map(p=>p[0]))+30, miny=Math.min(...pts.map(p=>p[1]))-20, maxy=Math.max(...pts.map(p=>p[1]))+20;
   const X=x=>x-minx, Y=y=>y-miny; let s=""; const ring=lay.ring?new Set(lay.ring):null;
   let cx=0, cy=0; if(ring){ lay.ring.forEach(u=>{ cx+=xy(u)[0]; cy+=xy(u)[1]; }); cx/=lay.ring.length; cy/=lay.ring.length; }
+  /* a group whose bonds all come in from the right is written HO or H2N, so that the bond reaches the O or the N */
+  const flip=a=>a.el!=="C"&&a.h>0&&m.adj[a.i].length>0&&m.adj[a.i].every(e=>P[e.n][0]>P[a.i][0]+.2);
   const lbl=a=>a.el==="C"?null:(a.el+(a.h?"H"+(a.h>1?"<tspan dy='4' font-size='12'>"+a.h+"</tspan>":""):""));
   m.bonds.forEach(b=>{ const [x1,y1]=xy(b.a),[x2,y2]=xy(b.b); const g1=m.atoms[b.a].el==="C"?0:12, g2=m.atoms[b.b].el==="C"?0:12;
     if(b.o===1) s+=bondLines(X(x1),Y(y1),X(x2),Y(y2),1,g1,g2,INK,2.2);
@@ -27587,7 +27589,7 @@ O.skelSVG=function(m,o={}){ const L=o.L||46, lay=O.layoutSkel(m), P=lay.pos, fs=
     else { const inRing=ring&&ring.has(b.a)&&ring.has(b.b); if(inRing){ s+=bondLines(X(x1),Y(y1),X(x2),Y(y2),1,0,0,INK,2.2); const k=0.2, ax=x1+(cx-x1)*k, ay=y1+(cy-y1)*k, bx=x2+(cx-x2)*k, by=y2+(cy-y2)*k; s+=bondLines(X(ax),Y(ay),X(bx),Y(by),1,6,6,INK,2.2); }
       else s+=bondLines(X(x1),Y(y1),X(x2),Y(y2),2,g1,g2,INK,2.2,3.4); } });
   m.atoms.forEach(a=>{ const t=lbl(a); if(!t) return; const [x,y]=xy(a.i); s+=`<rect x="${(X(x)-11).toFixed(1)}" y="${(Y(y)-11).toFixed(1)}" width="22" height="22" fill="#fff"/>`; });
-  m.atoms.forEach(a=>{ const t=lbl(a); if(!t) return; const [x,y]=xy(a.i); s+=T.t(X(x).toFixed(1),(Y(y)+fs*0.36).toFixed(1),t,{fs,c:o.colorEl?ELTX(a.el):INK,w:600,math:false,a:a.h?"start":"middle"}).replace('text-anchor="start"',`text-anchor="start" dx="-6"`); });
+  m.atoms.forEach(a=>{ const t=lbl(a); if(!t) return; const [x,y]=xy(a.i); if(flip(a)){ s+=T.t((X(x)+6).toFixed(1),(Y(y)+fs*0.36).toFixed(1),"H"+(a.h>1?`<tspan dy="4" font-size="12">${a.h}</tspan><tspan dy="-4">${a.el}</tspan>`:a.el),{fs,c:o.colorEl?ELTX(a.el):INK,w:600,math:false,a:"end"}); return; } s+=T.t(X(x).toFixed(1),(Y(y)+fs*0.36).toFixed(1),t,{fs,c:o.colorEl?ELTX(a.el):INK,w:600,math:false,a:a.h?"start":"middle"}).replace('text-anchor="start"',`text-anchor="start" dx="-6"`); });
   return {svg:s,W:maxx-minx,H:maxy-miny}; };
 O.skelHTML=function(m,o={}){ const r=O.skelSVG(m,o); return T.svg(Math.ceil(r.W),Math.ceil(r.H),r.svg,o.aria||("Skeletal formula of "+(O.name(m)||"a molecule")),{w:o.w||Math.ceil(r.W)}); };
 O.fmt=s=>s; /* hook */
@@ -28947,7 +28949,10 @@ const STEM="meth|eth|prop|but|pent|hex|hept|oct|non|dec";
 O.altName=function(n){ return n.replace(new RegExp(`(^|-)([\\d,]+)-(${STEM})(en|yn)e$`),"$3-$2-$4e").replace(new RegExp(`(^|-)([\\d,]+)-(${STEM})an(ol|one|amine)$`),"$3an-$2-$4").replace(new RegExp(`(^|-)([\\d,]+)-(${STEM})ane(di|tri)(ol|one)$`),"$3ane-$2-$4$5"); };
 function nameOK(input,ans){ const a=norm(input), b=norm(ans); if(!a) return false; if(a===b||a===norm(O.altName(ans))) return true;
   /* locant 1 or 2 left off where the Regents name also leaves it off is fine; "2-propanone" and "1-propene" are accepted too */
-  if(a.replace(/\b[12]-/,"")===b) return true; return false; }
+  if(a.replace(/\b[12]-/,"")===b) return true;
+  /* the two chains of an ether may be named in either order */
+  return etherSwap(a,b); }
+const etherSwap=(a,b)=>/ ether$/.test(a)&&/ ether$/.test(b)&&a!==b&&a.split(" ").sort().join(" ")===b.split(" ").sort().join(" ");
 function nameDiag(input,ans,m){ const a=norm(input), b=norm(ans), out=[]; const cls=O.classify(m);
   const ends={alkane:"ane",alkene:"ene",alkyne:"yne",alcohol:"ol",ald:"al",ketone:"one",acid:"oic acid",ester:"oate",amine:"amine",amide:"amide",ether:"ether",cycloalkane:"ane",cycloalkene:"ene"};
   const e=ends[cls]; if(e&&!a.endsWith(e)) out.push(`This molecule is ${an(O.CLASSNAME[cls]||cls)} ${O.CLASSNAME[cls]||cls}, so its name ends in <b>-${e}</b>.`);
@@ -28983,7 +28988,7 @@ O.NameGame=function(host,o={}){ const pools=o.pools||["alkane"]; let pool=pools[
     draw(); const inp=A.$("input",box); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") check(); }); A.$("button.btn:not(.ghost)",box).addEventListener("click",check);
     A.$('[data-r="show"]',box).addEventListener("click",()=>{ g.lose(); inp.value=cur.name; inp.className="og-in"; g.msg(`The name is <b>${cur.name}</b>.`+(O.condensed(cur.m)?` Condensed formula: ${O.cond(cur.m)}.`:""),"bad"); }); }
   function check(){ const inp=A.$("input",box); if(!inp.value.trim()){ g.msg("Type a name first.","bad"); return; }
-    if(nameOK(inp.value,cur.name)){ inp.className="og-in ok"; g.win(); g.msg(ok(`<b>${cur.name}</b>`+(norm(inp.value)!==norm(cur.name)?` (written in the Regents style as ${cur.name})`:"")),"good"); g.later(next,1800); }
+    if(nameOK(inp.value,cur.name)){ inp.className="og-in ok"; g.win(); g.msg(ok(`<b>${cur.name}</b>`+(etherSwap(norm(inp.value),norm(cur.name))?". The two chains can be named in either order.":norm(inp.value)!==norm(cur.name)?` (written in the Regents style as ${cur.name})`:"")),"good"); g.later(next,1800); }
     else { inp.className="og-in no"; g.lose(); g.msg(nameDiag(inp.value,cur.name,cur.m).join("<br>"),"bad"); } }
   next(); return {next}; };
 
