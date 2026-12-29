@@ -10,6 +10,8 @@
 <link rel="stylesheet" href="site.css?v=8bd6e8653c">
 <link rel="stylesheet" href="lewis-builder.css?v=056bcea6ea">
 <link rel="stylesheet" href="organic-builder.css?v=89b639e624">
+<link rel="stylesheet" href="work.css?v=7abc4132be">
+<link rel="stylesheet" href="naming.css?v=8486987e09">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
@@ -18,11 +20,16 @@
     <div class="hero-t"><span class="eyebrow">Organic Chemistry · Practice</span><h1>Unit Practice</h1><p>Games from the whole unit in one place, plus Regents-style questions.</p></div>
     <div class="hero-art" id="hero"></div>
   </section>
-  <nav class="jump" aria-label="Jump to"><b>Jump to:</b> <a href="#a0">Reaction Lab</a> <a href="#a1">Name It</a> <a href="#a2">Build It</a> <a href="#a3">Formula Writer</a> <a href="#a4">Find the Functional Group</a> <a href="#a5">Isomer Hunt</a> <a href="#a6">Predict the Product</a> <a href="#a7">Sort the Reaction</a> <a href="#a8">Which Boils Higher?</a> <a href="#lc">Regents Practice</a></nav>
+  <nav class="jump" aria-label="Jump to"><b>Jump to:</b> <a href="#a0">Reaction Lab</a> <a href="#a9">Name It Step by Step</a> <a href="#a1">Name It</a> <a href="#a2">Build It</a> <a href="#a3">Formula Writer</a> <a href="#a4">Find the Functional Group</a> <a href="#a5">Isomer Hunt</a> <a href="#a6">Predict the Product</a> <a href="#a7">Sort the Reaction</a> <a href="#a8">Which Boils Higher?</a> <a href="#lc">Regents Practice</a></nav>
 
   <section class="lab" id="a0">
     <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Reaction Lab</h3></div>
     <div id="rl-host"></div>
+  </section>
+
+  <section class="lab" id="a9">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Name It Step by Step</h3></div>
+    <div id="sg-host"></div>
   </section>
 
   <section class="lab" id="a1">
@@ -71,9 +78,10 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=9b6c5c08e2"></script>
+<script src="site.js?v=f274108174"></script>
 <script src="lewis-builder.js?v=36513c91e9"></script>
 <script src="organic-builder.js?v=0c5786e33a"></script>
+<script src="naming.js?v=48a4af4deb"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -88,6 +96,8 @@ O.IsomerHunt(A.$("#ih-host"),{sets:["C5H12","C6H14","C4H8","C5H10","C2H6O","C3H8
 O.ProductGame(A.$("#pp-host"),{"items": [{"a": "C=CC", "R": ["Br2"]}, {"a": "CC", "R": ["Cl2", "UV"]}, {"a": "CC(=O)O", "b": "CCO", "R": ["H2SO4", "heat"]}, {"a": "CCO", "b": "CCO", "R": ["H2SO4", "heat"]}, {"a": "C=C", "R": ["H2", "Pt"]}, {"a": "C=CC", "R": ["H2O", "H2SO4"]}, {"a": "CC(=O)O", "b": "CCN", "R": ["heat"]}, {"a": "C#C", "R": ["H2", "Pt"]}]});
 P.TapSort(A.$("#rs-host"),{prompt:"This reaction belongs to the family…",how:"Ask what happens to the molecule.",hint:{"b": "Burning needs oxygen and makes CO<sub>2</sub> and H<sub>2</sub>O.", "s": "In a swap, one atom replaces a hydrogen and there are two products.", "a": "Adding needs a double or triple bond and makes one product.", "r": "Breaking or removing makes smaller molecules from one reactant.", "j": "Joining with a loss of water makes one larger molecule and H<sub>2</sub>O.", "p": "Splitting uses water or a base to break an ester or a fat.", "o": "A biological reaction uses living things, such as yeast."},choices:[["b", "burning"], ["s", "swapping an atom"], ["a", "adding across a multiple bond"], ["r", "breaking or removing"], ["j", "joining, losing water"], ["p", "splitting"], ["o", "biological"]],items:[["CH<sub>4</sub> + 2 O<sub>2</sub> → CO<sub>2</sub> + 2 H<sub>2</sub>O", "b", "Burning."], ["C<sub>3</sub>H<sub>8</sub> + Cl<sub>2</sub> → C<sub>3</sub>H<sub>7</sub>Cl + HCl", "s", "Cl swaps in for H."], ["C<sub>3</sub>H<sub>6</sub> + H<sub>2</sub> → C<sub>3</sub>H<sub>8</sub>", "a", "H<sub>2</sub> adds across C=C."], ["CH<sub>3</sub>COOH + C<sub>2</sub>H<sub>5</sub>OH → CH<sub>3</sub>COOC<sub>2</sub>H<sub>5</sub> + H<sub>2</sub>O", "j", "Acid + alcohol, losing water."], ["fat + 3 NaOH → glycerol + 3 soap", "p", "Saponification splits the fat."], ["C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> → 2 C<sub>2</sub>H<sub>5</sub>OH + 2 CO<sub>2</sub>", "o", "Fermentation."], ["<i>n</i> C<sub>2</sub>H<sub>4</sub> → –(C<sub>2</sub>H<sub>4</sub>)–<sub><i>n</i></sub>", "a", "Addition polymerization."], ["C<sub>10</sub>H<sub>22</sub> → C<sub>8</sub>H<sub>18</sub> + C<sub>2</sub>H<sub>4</sub>", "r", "Cracking breaks a large molecule."]]});
 O.WhichHigher(A.$("#wh-host"),{pairs:[[["CCCCC", 36], ["CCCCCCC", 98], "Heptane is larger."], [["CCCO", 97], ["CCOC", 7], "1-Propanol hydrogen bonds; ethyl methyl ether cannot."], [["CC(C)CC", 28], ["CCCCC", 36], "The straight chain has more surface contact."], [["CCCC", -1], ["CCO", 78], "Ethanol hydrogen bonds."]]});
+const N=A.NAMING, E=id=>A.$("#"+id);
+N.Game(E("sg-host"),{classes:["halide","alcohol","ether","ald","ketone","acid","ester","amine","amide"],list:["CC(Cl)C(C)C","CCC(Br)C","CC(Br)CCl","CC(C)CCO","CCCC(O)C","CC(O)CO","CCCOC","CCOCC","CC(C)CC=O","CCCC=O","CCCC(C)=O","CC(C)CC(C)=O","CCCC(=O)O","CC(C)C(=O)O","CCC(=O)OC","CCOC(=O)C","CCC(N)C","CC(C)CCN","CCCC(N)=O","CC(C)CC(N)=O"]});
 A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which formula represents an unsaturated hydrocarbon?", "choices": ["C<sub>2</sub>H<sub>6</sub>", "C<sub>3</sub>H<sub>8</sub>", "C<sub>4</sub>H<sub>8</sub>", "C<sub>5</sub>H<sub>12</sub>"], "ans": 3, "explain": "C<sub>n</sub>H<sub>2n</sub> has a double bond."}, {"type": "mc", "stem": "Which compound is an isomer of butane?", "choices": ["methylpropane", "propane", "butene", "pentane"], "ans": 1, "explain": "Both are C<sub>4</sub>H<sub>10</sub>."}, {"type": "mc", "stem": "What is the IUPAC name of CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>CHO?", "choices": ["butanal", "butanol", "butanone", "butanoic acid"], "ans": 1, "explain": "C=O at the end of a 4-carbon chain."}, {"type": "mc", "stem": "Which class of compounds contains the functional group –COO– between two carbon chains?", "choices": ["aldehydes", "esters", "ethers", "ketones"], "ans": 2, "explain": "The ester group."}, {"type": "mc", "stem": "Given the reaction: C<sub>2</sub>H<sub>4</sub> + Br<sub>2</sub> → C<sub>2</sub>H<sub>4</sub>Br<sub>2</sub>. Which type of reaction is represented?", "choices": ["addition", "combustion", "fermentation", "substitution"], "ans": 1, "explain": "One product; Br<sub>2</sub> adds across the double bond."}, {"type": "mc", "stem": "Which compound has the highest boiling point?", "choices": ["CH<sub>4</sub>", "C<sub>2</sub>H<sub>6</sub>", "C<sub>3</sub>H<sub>8</sub>", "C<sub>4</sub>H<sub>10</sub>"], "ans": 4, "explain": "The largest alkane."}, {"type": "mc", "stem": "Which compound is an alcohol?", "choices": ["CH<sub>3</sub>OCH<sub>3</sub>", "CH<sub>3</sub>CH<sub>2</sub>OH", "CH<sub>3</sub>COOH", "CH<sub>3</sub>CHO"], "ans": 2, "explain": "–OH on a carbon with no C=O."}, {"type": "mc", "stem": "Which reaction produces soap?", "choices": ["esterification", "fermentation", "polymerization", "saponification"], "ans": 4, "explain": "Fat + base → soap + glycerol."}, {"type": "mc", "stem": "What is the name of the ester formed from ethanoic acid and propanol?", "choices": ["ethyl propanoate", "propyl ethanoate", "ethyl ethanoate", "propyl propanoate"], "ans": 2, "explain": "Alcohol → propyl; acid → ethanoate."}, {"type": "mc", "stem": "Which molecular formula represents a member of the alkyne series?", "choices": ["C<sub>3</sub>H<sub>4</sub>", "C<sub>3</sub>H<sub>6</sub>", "C<sub>3</sub>H<sub>8</sub>", "C<sub>4</sub>H<sub>10</sub>"], "ans": 1, "explain": "C<sub>n</sub>H<sub>2n−2</sub>."}, {"type": "cr", "stem": "A student is given an unknown liquid hydrocarbon and bromine water. Describe how the student could use the bromine water to decide whether the hydrocarbon is saturated or unsaturated, and explain the result.", "parts": ["Test and explanation"], "model": ["Shake the hydrocarbon with orange bromine water. If the color disappears, the hydrocarbon is unsaturated: Br<sub>2</sub> adds across its double (or triple) bond. If the color stays, it is saturated (no multiple bond for addition)."], "noCredit": "Saying the color change shows a substitution reaction."}]);
 
 })();</script>
