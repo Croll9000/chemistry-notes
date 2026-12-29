@@ -13,7 +13,7 @@
 <body>
 <main class="wrap">
   <section class="hero">
-    <div class="hero-t"><span class="eyebrow">Nuclear Chemistry · 5</span><h1>Properties of Radiation</h1><p>The radiation that comes from unstable nuclei is not all the same. Its mass and charge determine how far it travels through matter and how much it changes the atoms along the way.</p>
+    <div class="hero-t"><span class="eyebrow">Nuclear Chemistry · 5</span><h1>Properties of Radiation</h1><p>The radiation that comes from unstable nuclei is not all the same. Its mass, charge and energy affect how far it travels through matter and how much it changes the atoms along the way.</p>
     <div class="pe-chips"></div></div>
     <div class="hero-art" id="hero"></div>
   </section>
@@ -127,15 +127,15 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=9284f61505"></script>
+<script src="site.js?v=735e42c4f7"></script>
 <script src="n-decay.js?v=2271fdbcf4"></script>
-<script src="n-types.js?v=dd96f1ab1c"></script>
+<script src="n-types.js?v=d1f8a7ae25"></script>
 <script>(function(){
 const A=AS, D=A.DECAY, R=A.RAD, P=A.U3, N=A.NUC, f=k=>A.$("#"+k), hero=s=>{ f("hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px;width:100%;text-align:center">${s}</div>`; };
 hero(N.figField()); f("pen-fig").innerHTML=N.figPenetrate(); R.Field(f("fd-host")); R.Bench(f("bn-host")); R.Cloud(f("cl-host"));
 A.VocabCheck(f("vc-host"),[{"s":"The ability of radiation to pass through matter is its ___ power.","a":"penetrating"},{"s":"The ability of radiation to knock electrons off atoms is its ___ power.","a":"ionizing"},{"s":"An atom that loses an electron becomes a positive ___.","a":"ion"},{"s":"Radiation that has no mass and no charge is ___ radiation.","a":"gamma"}]);
 A.QSet(f("qs"),[{"type": "mc", "stem": "Which list of nuclear emissions is arranged in order from the least penetrating power to the greatest penetrating power?", "choices": ["alpha particle, beta particle, gamma ray", "alpha particle, gamma ray, beta particle", "gamma ray, beta particle, alpha particle", "beta particle, alpha particle, gamma ray"], "ans": 1, "explain": "Alpha is stopped by paper, beta by aluminum, gamma only reduced by lead."},
-{"type": "mc", "stem": "Which type of radiation has the greatest ionizing power?", "choices": ["alpha", "beta", "gamma", "positron"], "ans": 1, "explain": "Its large mass and charge make it collide often."},
+{"type": "mc", "stem": "Which type of radiation has the greatest ionizing power?", "choices": ["alpha", "beta", "gamma", "positron"], "ans": 1, "explain": "Its +2 charge and low speed let it pull electrons off many atoms."},
 {type:"mc",stem:"Radiation from an unknown source passes between two charged plates and bends toward the negative plate. Which type of radiation could it be?",choices:["gamma","beta","alpha","X-rays"],ans:3,explain:"Only positive radiation bends toward the negative plate, and alpha particles have a charge of +2."},
 {type:"mc",stem:"A Geiger counter next to a source reads 250 counts per minute. A sheet of paper is placed between them, and the reading is still about 250 counts per minute. With 5 mm of aluminum instead, the reading drops to almost 0. Which type of radiation does the source give off?",choices:["alpha only","beta only","gamma only","alpha and gamma"],ans:2,explain:"Paper does not stop beta particles, but a few millimeters of aluminum do."},
 {"type": "cr", "stem": "A beam containing alpha particles and beta particles passes between two charged plates. Using your knowledge of the mass and charge of each particle, explain why the beta particles bend more than the alpha particles.", "parts": ["Explanation"], "model": ["Beta particles have much less mass than alpha particles, so the electric force changes their path more, even though their charge (−1) is smaller than the alpha particle’s (+2)."], "noCredit": "“They have a negative charge” with no reference to mass."},

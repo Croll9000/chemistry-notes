@@ -40343,9 +40343,9 @@ const W=A.CHOICE_HINTS={
 ],
 "which type of radiation has the greatest ionizing power": [
 "",
-"Beta has a charge of 1−. Which type has a larger charge and mass?",
+"Beta has a charge of 1−. Which type has a larger charge?",
 "Gamma has no mass and no charge, so it is the weakest at this.",
-"A positron has a charge of 1+. Which type has a larger charge and mass?"
+"A positron has a charge of 1+. Which type has a larger charge?"
 ],
 "radiation from an unknown source passes between two charged plates and bends toward the negative plate which type of radiation could it be": [
 "Gamma radiation has no charge. Would a plate attract it?",

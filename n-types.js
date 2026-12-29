@@ -108,7 +108,7 @@ R.Bench=(host,o={})=>{ const U=!!o.unknown, IDS=U?["1","2","3"]:KS, MIX=U?{1:{be
     IDS.forEach((id,i)=>{ const d="s"+i, h=HOME[d], l=U?id:GRK[id]; if(cur===id&&hk!==d) g+=`<circle cx="${h[0]}" cy="${h[1]-(SMALL?8:8)}" r="28" fill="none" stroke="#8a6236" stroke-width="2" stroke-dasharray="6 5"/>`; if(hk!==d){ const c=cur===id?HOLD:[h[0],h[1]-8]; g+=`<g class="nd-drag" data-d="${d}" tabindex="0" role="button" aria-label="${nm(id)}. ${cur===id?"Take it off the stand":"Put it on the stand"}">${disk(c[0],c[1],l)}</g>`; } g+=`<g opacity="${cur===id?.45:1}">${z(h[0],h[1]+(SMALL?46:58-10),SMALL&&!U?id:nm(id))}</g>`; });
     if(!cur&&!hk) g+=`<circle cx="${SX}" cy="${CY}" r="28" fill="none" stroke="${GRAY}" stroke-width="2" stroke-dasharray="6 5"/>`;
     if(hk) g+=/^s\d/.test(hk)?`<circle cx="${SX}" cy="${CY}" r="30" fill="none" stroke="#0E5F72" stroke-width="2.4" stroke-dasharray="7 6"/>`+disk(held.x,held.y,U?IDS[+hk[1]]:GRK[IDS[+hk[1]]]):sheet(hk,held.x,held.y);
-    if(busy){ const u=Math.min(1,(now-t0)/1900), cx=SMALL?410:SL, w=SMALL?0:0; g+=z(SMALL?330:SL,SMALL?43:46,"counting…",{fs:SMALL?17:16,w:700}); }
+    if(busy){ const u=Math.min(1,(now-t0)/1900), cx=SMALL?410:SL, w=SMALL?0:0; g+=z(SMALL?330:SL+34,SMALL?43:46,"counting…",{fs:SMALL?17:16,w:700}); }
     paint(svg,[...L0,g]); }
   /* a count takes a moment. Every change starts it again */
   function count(){ const me=++run; if(!cur){ busy=0; shown=null; guide(); return; } busy=1; t0=performance.now(); const id=cur, s=sh, v=val(id,s), first=rd[id][s]==null, end=first?v:rd[id][s]; say("tip",`Counting ${nm(id)} with ${s==="none"?"nothing in the path":SH.find(q=>q[0]===s)[1]+" in the path"}.`); guide();
@@ -143,7 +143,7 @@ R.Cloud=host=>{ const W=SMALL?440:760, H=SMALL?500:410, X0=SMALL?16:40, X1=W-X0,
     tr=tr.filter(q=>now-q.t<4200); tr.forEach(q=>{ const age=now-q.t, m=Math.ceil(q.P.length*Math.min(1,age/(q.k==="alpha"?350:500))), op=age<2600?1:1-(age-2600)/1600; g+=`<g fill="#f1f3f5" opacity="${(op*(q.k==="gamma"?.62:.95)).toFixed(2)}">${q.P.slice(0,m).map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${p[2].toFixed(1)}"/>`).join("")}</g>`; });
     L0.push(g); g="";
     /* a ruler in the chamber */
-    const ry=FL-24; g+=`<path d="M${OX} ${ry}H${OX+10*CM}${Array.from({length:11},(_,i)=>`M${OX+i*CM} ${ry}v${i%5?-5:-9}`).join("")}" stroke="#ced4da" stroke-width="1.6" fill="none"/>`+[0,5,10].map(i=>T.t(OX+i*CM+(i?0:0),ry-13,i+(i?" cm":""),{math:false,fs:SMALL?15:13,w:600,c:"#ced4da"})).join("");
+    const ry=FL-24; g+=`<path d="M${OX+26} ${ry}H${OX+26+10*CM}${Array.from({length:11},(_,i)=>`M${OX+26+i*CM} ${ry}v${i%5?-5:-9}`).join("")}" stroke="#ced4da" stroke-width="1.6" fill="none"/>`+[0,5,10].map(i=>T.t(OX+26+i*CM,ry-13,i+(i?" cm":""),{math:false,fs:SMALL?15:13,w:600,c:"#ced4da"})).join("");
     if(!cur||hk===cur) g+=`<circle cx="${OX}" cy="${OY}" r="25" fill="none" stroke="#ced4da" stroke-width="2" stroke-dasharray="6 5"/>`;
     KS.forEach(k=>{ const h=HOME(k); if(hk!==k) g+=`<g class="nd-drag" data-d="${k}" tabindex="0" role="button" aria-label="${src(k)}. ${cur===k?"Take it out of the chamber":"Put it in the chamber"}">${cur===k?disk(OX,OY,GRK[k],{r:24}):disk(h[0],h[1],GRK[k])}</g>`; g+=`<g opacity="${cur===k?.45:1}">${z(h[0],h[1]+(SMALL?52:48),SMALL?k:src(k))}</g>`; if(cur===k) g+=`<circle cx="${h[0]}" cy="${h[1]}" r="28" fill="none" stroke="#8a6236" stroke-width="2" stroke-dasharray="6 5"/>`; });
     if(hk) g+=disk(held.x,held.y,GRK[hk]); paint(svg,[...L0,g]);
