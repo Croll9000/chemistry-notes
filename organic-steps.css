@@ -23,6 +23,9 @@
 .os-ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;margin:4px 0}.os-ways figure{margin:0;padding:10px;border:1.5px solid #cfdde1;border-radius:10px;background:#fff;display:flex;flex-direction:column;justify-content:space-between}.os-ways figcaption{font-size:14px;line-height:1.4;text-align:center;margin-top:6px}
 @media(max-width:560px){.os-step{padding:10px 8px}.os-in{width:128px}.os-eq{font-size:18px}.os-eq.big{font-size:19px}}
 .os-eqn{font-size:18px;line-height:1.6;text-align:center}
-ol.os-ol{margin:4px 0 12px;padding:0;list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:8px}ol.os-ol>li{color:#1b2328!important;font-size:17px;line-height:1.5;counter-increment:s;position:relative;padding:4px 0 4px 42px;margin:0}ol.os-ol>li:before{content:counter(s);position:absolute;left:0;top:2px;width:28px;height:28px;border-radius:50%;background:var(--teal-deep,#1f8fa8);color:#fff;font:700 15px/28px Inter,Arial;text-align:center}.enr ol.os-ol>li:before{background:#7030a0}
-.os-fig{margin:10px 0;text-align:center}.os-fig figcaption{font-size:14px;line-height:1.45;margin-top:4px}.os-figs{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:center;align-items:flex-end}.os-figs>figure{margin:0;flex:0 1 auto;max-width:100%}
+.os-fig{margin:10px 0;text-align:center}.os-fig figcaption{font-size:14px;line-height:1.45;margin-top:4px}.os-figs{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:center;align-items:stretch}.os-figs>figure{margin:0;flex:0 1 auto;max-width:100%;display:flex;flex-direction:column}.os-figs>figure>svg{margin:auto!important}
 .wo .wo-raw .os-eqn,.wo .wo-raw .os-eqn *{font-family:Inter,Arial,sans-serif!important;font-style:normal!important}.wo .wo-raw .os-eqn{font-size:18px!important;font-weight:400}.wo .wo-raw .os-eqn.end{display:table;margin:0 auto;padding:6px 14px;border:2px solid var(--teal-deep,#1f8fa8);border-radius:8px;background:#fff;font-weight:600}.enr .wo .wo-raw .os-eqn.end,.enr-scope .wo .wo-raw .os-eqn.end{border-color:#7030a0}
+/* a picture and its equations go under each other, each one centered */
+.t7-fig:has(>.rx-eq){flex-direction:column;align-items:center;gap:10px}
+/* a picture narrower than its panel sits in the middle */
+.rx-stage>svg{display:block;margin-left:auto;margin-right:auto}

@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="lewis-builder.css?v=056bcea6ea">
 <link rel="stylesheet" href="organic-builder.css?v=89b639e624">
 <link rel="stylesheet" href="work.css?v=7abc4132be">
-<link rel="stylesheet" href="organic-steps.css?v=685031755c">
+<link rel="stylesheet" href="organic-steps.css?v=ca088b0b54">
 <link rel="stylesheet" href="boxes.css?v=8c05a11ebb">
 </head>
 <body>
@@ -54,11 +54,12 @@
   <div class="part" id="p2" data-short="Predicting Products"><div class="pn"><small>Part</small><span>2</span></div><h2>Predicting the Products</h2></div>
 
   <section class="note">
-    <div class="tile"><h2>Predicting the Ester</h2></div>
+    <div class="tile"><h2>Predicting the Products of Esterification</h2></div>
     <div class="body">
       <div class="prose"><p>To predict an ester, keep track of which piece comes from which reactant. The acid keeps its C=O and loses its –OH. The alcohol keeps its oxygen and loses only an H. <span class="kb">The –O– in the ester comes from the alcohol.</span></p>
-<p>Condensed formulas can be written from either end, so write the acid piece first. An acid that ends in –COOH becomes –COO–, and the carbon chain of the alcohol goes after it.</p></div><!--/prose-->
-<ol class="os-ol"><li><b>Identify the acid (–COOH) and the alcohol (–OH).</b></li><li><b>Break the C–OH bond of the acid and the O–H bond of the alcohol.</b></li><li><b>Make water</b> from the –OH and the H.</li><li><b>Join the acid’s C=O carbon to the alcohol’s oxygen.</b></li><li><b>Name the ester.</b> The alcohol comes first with the ending -yl, and the acid comes second with the ending -oate.</li></ol>
+<p>Condensed formulas can be written from either end, so write the acid piece first. An acid that ends in –COOH becomes –COO–, and the carbon chain of the alcohol goes after it.</p>
+<p>To predict the products of an esterification:</p>
+<ol class="pr-steps"><li><b>Identify the acid (–COOH) and the alcohol (–OH).</b></li><li><b>Break the C–OH bond of the acid and the O–H bond of the alcohol.</b></li><li><b>Make water</b> from the –OH and the H.</li><li><b>Join the acid’s C=O carbon to the alcohol’s oxygen.</b></li><li><b>Name the ester.</b> The alcohol comes first with the ending -yl, and the acid comes second with the ending -oate.</li></ol></div><!--/prose-->
 <ul>
         <li>Acid –COOH + HO– alcohol → –COO– + H<sub>2</sub>O.</li>
       </ul>
@@ -67,7 +68,7 @@
   </section>
 
   <section class="lab" id="tk">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Take Apart and Rebuild</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Break and Form Bonds</h3></div>
     <div id="tk-host"></div>
   </section>
 
@@ -77,7 +78,7 @@
   </section>
 
   <section class="note">
-    <div class="tile"><h2>Splitting an Ester</h2></div>
+    <div class="tile"><h2>Hydrolysis of Esters</h2></div>
     <div class="body">
       <div class="prose"><p>Esterification can also run in reverse. Water splits an ester back into the acid and the alcohol that made it, which is called <span class="def">hydrolysis</span>. To predict the products, break the single bond between the C=O carbon and the oxygen. Then add –OH from the water to the C=O carbon, and add the H to the oxygen.</p>
 <p>You may have smelled this reaction. Aspirin contains an ester made from ethanoic acid. In a warm, humid bathroom, moisture in the air slowly splits the ester, and one of the products is ethanoic acid, the acid in vinegar. <span class="kg">An old bottle of aspirin that smells like vinegar has started to break down.</span></p></div><!--/prose-->
@@ -104,13 +105,13 @@
 <script src="lewis-builder.js?v=36513c91e9"></script>
 <script src="organic-builder.js?v=0c5786e33a"></script>
 <script src="work.js?v=10999041af"></script><script>AS.WORK.use()</script>
-<script src="organic-steps.js?v=fae05fd98c"></script>
+<script src="organic-steps.js?v=84e1fddb93"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
 const O=A.ORG; const F=(id,h)=>{ const e=A.$("#"+id); if(e) e.innerHTML=h; };
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:10px">${O.structHTML(O.from("CC(=O)OCCC"),{L:54,fs:19})}</div>`;
-F("f-est",O.rxFig(["CC(=O)O", "+", "CO", ">H<sub>2</sub>SO<sub>4</sub>", ["CC(=O)OC", {"box": [1, 2, 3]}], "+", "=H<sub>2</sub>O"],{"note": "The new ester link is boxed."})+`<div class="rx-eq" style="font-size:19px">CH<sub>3</sub>COOH + CH<sub>3</sub>OH <span style="font-size:14px">(H<sub>2</sub>SO<sub>4</sub>)</span> → CH<sub>3</sub>COOCH<sub>3</sub> + H<sub>2</sub>O</div>`+O.figRow([["CC(=O)O","ethanoic acid","struct",{boxes:[{atoms:[3]}]}],["CO","methanol","struct",{boxes:[{atoms:[1]}]}],["CC(=O)OC","methyl ethanoate"]],{L:36}));
+F("f-est",O.rxFig(["CC(=O)O", "+", "CO", ">H<sub>2</sub>SO<sub>4</sub>", ["CC(=O)OC", {"box": [1, 2, 3]}], "+", "=H<sub>2</sub>O"],{"note": "The new ester link is boxed."})+`<div class="rx-eq" style="font-size:19px">CH<sub>3</sub>COOH + CH<sub>3</sub>OH <span style="font-size:14px">(H<sub>2</sub>SO<sub>4</sub>)</span> → CH<sub>3</sub>COOCH<sub>3</sub> + H<sub>2</sub>O</div>`);
 O.MechDemo(A.$("#mc-host"),{arrows:false,how:"Press Play to watch the atoms rearrange, or step through one stage at a time.",list:[{"label": "Ethanoic acid + methanol", "a": "CC(=O)O", "b": "CO", "R": ["H2SO4", "heat"]}, {"label": "Propanoic acid + ethanol", "a": "CCC(=O)O", "b": "CCO", "R": ["H2SO4", "heat"]}]});
 O.RxSim(A.$("#sim-host"),{"name": "esterification", "match": "Esterification", "pattern": "organic acid + alcohol <small>(H<sub>2</sub>SO<sub>4</sub>, heat)</small> → ester + water", "slots": [{"label": "Choose the organic acid", "short": "acid", "need": "Esterification needs an organic acid (–COOH) and an alcohol (–OH).", "palette": ["C", "O"], "opts": [["OC=O", "methanoic acid"], ["CC(=O)O", "ethanoic acid"], ["CCC(=O)O", "propanoic acid"], ["CCCC(=O)O", "butanoic acid"]]}, {"label": "Choose the alcohol", "short": "alcohol", "need": "", "palette": ["C", "O"], "opts": [["CO", "methanol"], ["CCO", "ethanol"], ["CCCO", "1-propanol"], ["CCCCCO", "1-pentanol"]]}], "partner": {"label": "Choose the conditions", "opts": [{"R": ["H2SO4", "heat"], "label": "H<sub>2</sub>SO<sub>4</sub> + heat", "sub": "acid catalyst", "cond": true}, {"R": [], "label": "No catalyst", "sub": "just mix them", "cond": true}]}, "what": "<p>The –OH from the acid and the H from the alcohol's –OH left together as <b>water</b>. The alcohol's oxygen then bonded to the acid's carbon, joining the two pieces into an <b>ester</b>. The ester is named for the alcohol first (as an \"-yl\" group), then the acid (as \"-oate\").</p>", "how": "Choose the starting molecule (or build your own), choose what to add, then press <b>React</b>. The animation plays slowly; use the Speed buttons under it to change that, or step through it one stage at a time."});
 O.ProductGame(A.$("#pp-host"),{"items": [{"a": "CC(=O)O", "b": "CO", "R": ["H2SO4", "heat"]}, {"a": "CCC(=O)O", "b": "CCO", "R": ["H2SO4", "heat"]}, {"a": "OC=O", "b": "CCO", "R": ["H2SO4", "heat"]}, {"a": "CCCC(=O)O", "b": "CO", "R": ["H2SO4", "heat"]}, {"a": "CC(=O)O", "b": "CCCO", "R": ["H2SO4", "heat"]}]});
