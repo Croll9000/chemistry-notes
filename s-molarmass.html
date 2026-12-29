@@ -8,7 +8,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=6dedf4ae17">
-<link rel="stylesheet" href="boxes.css?v=8c05a11ebb">
+<link rel="stylesheet" href="boxes.css?v=ea099599a5">
 <link rel="stylesheet" href="setup.css?v=b36d55cbda">
 <link rel="stylesheet" href="math-line.css?v=927ce490e0">
 <link rel="stylesheet" href="work.css?v=7abc4132be">
@@ -82,10 +82,17 @@
     <div class="body">
       <div class="prose"><p>A chemist planning a reaction thinks in moles, since the balanced equation is written in moles. The balance in the lab reads in grams. Converting between the two is therefore the most common calculation in any chemistry lab.</p>
 <p>The molar mass of a substance is an equivalence between moles and grams, such as 1 mol H<sub>2</sub>O = 18.02 g H<sub>2</sub>O, so it can be used as a conversion factor. <span class="kr">To convert from moles to mass, we multiply by the molar mass.</span> <span class="kb">To convert from mass to moles, we divide by the molar mass.</span></p>
-<p>A teaspoon of table sugar, about 4 g, contains roughly 0.012 mole of sucrose. Since one mole of most substances has a mass of tens or hundreds of grams, the number of moles is usually smaller than the number of grams, which gives a quick way to check an answer. To convert between grams and moles:</p>
+<p>A teaspoon of table sugar, about 4 g, contains roughly 0.012 mole of sucrose. Since one mole of most substances has a mass of tens or hundreds of grams, the number of moles is usually smaller than the number of grams, which gives a quick way to check an answer.</p>
 <div class="pr-slot" data-fig="0"></div>
 <div class="pr-slot" data-fig="1"></div>
-<ol class="pr-steps"><li><b>Write down the given quantity</b> and the desired unit.</li><li><b>Calculate the molar mass</b> of the substance from the periodic table.</li><li><b>Set up the molar mass as a conversion factor,</b> with the given unit on the bottom.</li><li><b>Multiply or divide,</b> then write the final answer with units.</li></ol></div><!--/prose-->
+<div class="proc">
+<p class="proc-lead">To convert between grams and moles:</p>
+<ol>
+<li><b>Write down the given quantity</b> and the desired unit.</li>
+<li><b>Calculate the molar mass</b> of the substance from the periodic table.</li>
+<li><b>Set up the molar mass as a conversion factor,</b> with the given unit on the bottom.</li>
+<li><b>Multiply or divide,</b> then write the final answer with units.</li>
+</ol></div></div><!--/prose-->
 <ul>
         <li>It is often necessary to convert from moles to mass or from mass to moles. To do so we use the molar mass of the substance.
           <ul><li>To convert from number of moles to mass, multiply by the molar mass of the substance.</li>
@@ -147,12 +154,14 @@ A.$("#pm-art").innerHTML=S.pairArt("Mass (g)","Moles","÷ molar mass","× molar 
 A.$("#eq-mm").innerHTML=S.eqFig([1,"mol","H2O"],["18.02","g","H2O"]);
 const W1=S.wk("Ex: What is the mass, in grams, of 1.60 moles of H<sub>2</sub>O?",[
  ["<b>Step 1:</b> Write down the given quantity and the desired unit.",`${S.q("1.60","mol","H2O")} = ___ ${S.u("g","H2O")}`],
- ["<b>Step 2:</b> Set up the molar mass as a conversion factor with moles on the bottom.",`${S.q("1.60","mol","H2O",1)}${S.cf("18.02","g","H2O",1,"mol","H2O",0,1)}`],
- ["<b>Step 3:</b> Multiply and write the answer with units.",`1.60 × 18.02 = 28.8 ${S.u("g","H2O")}`]]);
+ ["<b>Step 2:</b> Calculate the molar mass of H<sub>2</sub>O from the periodic table.","2(1.01 g/mol) + 16.00 g/mol = 18.02 g/mol"],
+ ["<b>Step 3:</b> Set up the molar mass as a conversion factor, with moles on the bottom.",`${S.q("1.60","mol","H2O",1)}${S.cf("18.02","g","H2O",1,"mol","H2O",0,1)}`],
+ ["<b>Step 4:</b> Multiply, then write the final answer with units.",`1.60 × 18.02 = 28.8 ${S.u("g","H2O")}`]]);
 const W2=S.wk("Ex: How many moles are in 45.30 g of H<sub>2</sub>O?",[
  ["<b>Step 1:</b> Write down the given quantity and the desired unit.",`${S.q("45.30","g","H2O")} = ___ ${S.u("mol","H2O")}`],
- ["<b>Step 2:</b> Set up the molar mass as a conversion factor with grams on the bottom.",`${S.q("45.30","g","H2O",1)}${S.cf(1,"mol","H2O","18.02","g","H2O",0,1)}`],
- ["<b>Step 3:</b> Divide and write the answer with units.",`45.30 ÷ 18.02 = 2.514 ${S.u("mol","H2O")}`]]);
+ ["<b>Step 2:</b> Calculate the molar mass of H<sub>2</sub>O from the periodic table.","2(1.01 g/mol) + 16.00 g/mol = 18.02 g/mol"],
+ ["<b>Step 3:</b> Set up the molar mass as a conversion factor, with grams on the bottom.",`${S.q("45.30","g","H2O",1)}${S.cf(1,"mol","H2O","18.02","g","H2O",0,1)}`],
+ ["<b>Step 4:</b> Divide, then write the final answer with units.",`45.30 ÷ 18.02 = 2.514 ${S.u("mol","H2O")}`]]);
 S.workedTabs(A.$("#ex1"),[{label:"Moles → grams (H₂O)",...W1},{label:"Grams → moles (H₂O)",...W2}]);
 S.Converter(A.$("#mc-host"),{make:()=>S.mkMass()});
 A.VocabCheck(A.$("#vc-host"),[{"s": "The mass of one mole of a substance is its ___.", "a": "molar mass"}, {"s": "Molar mass is measured in ___.", "a": "g/mol"}, {"s": "To find molar mass, add the ___ masses of all of the atoms in the formula.", "a": "atomic"}]);

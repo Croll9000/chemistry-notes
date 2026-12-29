@@ -8,7 +8,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=6dedf4ae17">
-<link rel="stylesheet" href="boxes.css?v=8c05a11ebb">
+<link rel="stylesheet" href="boxes.css?v=ea099599a5">
 <link rel="stylesheet" href="setup.css?v=b36d55cbda">
 <link rel="stylesheet" href="math-line.css?v=927ce490e0">
 <link rel="stylesheet" href="work.css?v=7abc4132be">
@@ -49,8 +49,18 @@
       <div class="prose"><p>The conversions in stoichiometry are carried out with <span class="def">dimensional analysis</span>. We first used this method with metric prefixes, as a <a class="xref" href="l-convert.html">review of unit conversions</a> shows, and it works exactly the same way with moles, grams and liters.</p>
 <p class="pr-def"><span class="def">Dimensional Analysis (also called the factor-label method)</span> – method of unit conversion which involves multiplying by fractions known as conversion factors.</p>
 <p>The strength of dimensional analysis is that the units do the thinking. Each conversion factor is set up so that the unit we want to get rid of is on the bottom, where it cancels with the same unit on top of the quantity before it, just as <span class="mth"><span class="wf"><span>3</span><span>3</span></span></span> cancels to 1. If the units cancel and leave only the desired unit, the setup is correct. If the final unit comes out as something strange, such as g<sup>2</sup>/mol, a conversion factor was flipped, and we can catch the mistake before any numbers are entered into a calculator.</p>
-<p>One more habit saves many errors. When numbers in scientific notation are entered into a calculator, surround each one with parentheses so the calculator treats it as a single number. To use dimensional analysis:</p>
-<ol class="pr-steps"><li><b>Write down the given number</b> and the unit you wish to convert.</li><li><b>Identify the desired unit.</b></li><li><b>Identify relevant equivalences.</b></li><li><b>Set up the conversion factor,</b> with the given unit in the denominator and the desired unit in the numerator.</li><li><b>Cancel out units</b> that are in both the numerator and the denominator.</li><li><b>Multiply</b> the given quantity by all numbers in the numerator, and divide by all numbers in the denominator.</li><li><b>Check</b> that the final answer has appropriate units.</li></ol></div><!--/prose-->
+<p>One more habit saves many errors. When numbers in scientific notation are entered into a calculator, surround each one with parentheses so the calculator treats it as a single number.</p>
+<div class="proc">
+<p class="proc-lead">To use dimensional analysis:</p>
+<ol>
+<li><b>Write down the given number</b> and the unit you wish to convert.</li>
+<li><b>Identify the desired unit.</b></li>
+<li><b>Identify relevant equivalences.</b></li>
+<li><b>Set up the conversion factor,</b> with the given unit in the denominator and the desired unit in the numerator.</li>
+<li><b>Cancel out units</b> that are in both the numerator and the denominator.</li>
+<li><b>Multiply</b> the given quantity by all numbers in the numerator, and divide by all numbers in the denominator.</li>
+<li><b>Check</b> that the final answer has appropriate units.</li>
+</ol></div></div><!--/prose-->
 <ul>
         <li><span class="def">Dimensional Analysis</span> (also called the <i>factor-label method</i>) – method of unit conversion which involves multiplying by fractions known as conversion factors.</li>
         <li>Steps to Dimensional Analysis:
@@ -175,21 +185,33 @@ const A=AS, S=A.U6, L=A.U0;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:8px">${S.dozenArt()}</div>`;
 A.$("#eq-ft").innerHTML=S.eqFig([1,"foot"],[12,"inches"]);
 A.$("#da-ex").innerHTML=S.worked("Ex: How many inches are in 3.5 feet?",[
- ["<b>Steps 1–2:</b> Write the given quantity and the desired unit.",`${S.q("3.5","foot")} = ___ ${S.u("inches")}`],
- ["<b>Steps 3–5:</b> Use 1 foot = 12 inches, with feet on the bottom so they cancel.",`${S.q("3.5","foot","",1)}${S.cf(12,"inches","",1,"foot","",0,1)}`],
- ["<b>Steps 6–7:</b> Multiply and check the unit.",`3.5 × 12 = 42 ${S.u("inches")}`]]);
+ ["Write down the given number and the unit you wish to convert.",`${S.q("3.5","foot")}`],
+ ["Identify the desired unit.",`${S.q("3.5","foot")} = ___ ${S.u("inches")}`],
+ ["Identify relevant equivalences.",`${S.q(1,"foot")} = ${S.q(12,"inches")}`],
+ ["Set up the conversion factor, with feet in the denominator and inches in the numerator.",`${S.q("3.5","foot")}${S.cf(12,"inches","",1,"foot","")}`],
+ ["Cancel out units that are in both the numerator and the denominator.",`${S.q("3.5","foot","",1)}${S.cf(12,"inches","",1,"foot","",0,1)}`],
+ ["Multiply the given quantity by the number in the numerator.",`3.5 × 12 = 42 ${S.u("inches")}`],
+ ["Check that the final answer has appropriate units.","The answer is in inches, the desired unit."]]);
 A.$("#dozen-art").innerHTML=S.dozenArt();
 A.STO.Mole(A.$("#ml-host"),{questions:A.$("#ml-q")});
 A.$("#eq-mol").innerHTML=S.eqFig([1,"mol"],[S.AVH,"particles"],"The particles can be atoms, molecules or formula units, depending on the substance.");
 A.$("#pm-art").innerHTML=S.pairArt("Particles","Moles",`÷ 6.02 × 10²³`,`× 6.02 × 10²³`);
 const W1=S.wk("Ex: How many molecules are in 1.75 moles of HCl?",[
- ["<b>Step 1:</b> Write down the given quantity and the desired unit.",`${S.q("1.75","mol","HCl")} = ___ ${S.u("molecules","HCl")}`],
- ["<b>Step 2:</b> Set up the conversion factor with moles on the bottom.",`${S.q("1.75","mol","HCl",1)}${S.cf(S.AVH,"molecules","HCl",1,"mol","HCl",0,1)}`],
- ["<b>Step 3:</b> Multiply and write the answer with units.",`1.75 × (6.02 × 10<sup>23</sup>) = 1.05 × 10<sup>24</sup> ${S.u("molecules","HCl")}`]]);
+ ["Write down the given number and the unit you wish to convert.",`${S.q("1.75","mol","HCl")}`],
+ ["Identify the desired unit.",`${S.q("1.75","mol","HCl")} = ___ ${S.u("molecules","HCl")}`],
+ ["Identify relevant equivalences.",`${S.q(1,"mol","HCl")} = ${S.q(S.AVH,"molecules","HCl")}`],
+ ["Set up the conversion factor, with moles in the denominator and molecules in the numerator.",`${S.q("1.75","mol","HCl")}${S.cf(S.AVH,"molecules","HCl",1,"mol","HCl")}`],
+ ["Cancel out units that are in both the numerator and the denominator.",`${S.q("1.75","mol","HCl",1)}${S.cf(S.AVH,"molecules","HCl",1,"mol","HCl",0,1)}`],
+ ["Multiply the given quantity by the number in the numerator.",`1.75 × (6.02 × 10<sup>23</sup>) = 1.05 × 10<sup>24</sup> ${S.u("molecules","HCl")}`],
+ ["Check that the final answer has appropriate units.","The answer is in molecules, the desired unit."]]);
 const W2=S.wk("Ex: How many moles are in 1.95 × 10<sup>25</sup> atoms of carbon?",[
- ["<b>Step 1:</b> Write down the given quantity and the desired unit.",`${S.q(S.sci(1.95e25),"atoms","C")} = ___ ${S.u("mol","C")}`],
- ["<b>Step 2:</b> Set up the conversion factor with atoms on the bottom.",`${S.q(S.sci(1.95e25),"atoms","C",1)}${S.cf(1,"mol","C",S.AVH,"atoms","C",0,1)}`],
- ["<b>Step 3:</b> Divide and write the answer with units.",`(1.95 × 10<sup>25</sup>) ÷ (6.02 × 10<sup>23</sup>) = 32.4 ${S.u("mol","C")}`]]);
+ ["Write down the given number and the unit you wish to convert.",`${S.q(S.sci(1.95e25),"atoms","C")}`],
+ ["Identify the desired unit.",`${S.q(S.sci(1.95e25),"atoms","C")} = ___ ${S.u("mol","C")}`],
+ ["Identify relevant equivalences.",`${S.q(1,"mol","C")} = ${S.q(S.AVH,"atoms","C")}`],
+ ["Set up the conversion factor, with atoms in the denominator and moles in the numerator.",`${S.q(S.sci(1.95e25),"atoms","C")}${S.cf(1,"mol","C",S.AVH,"atoms","C")}`],
+ ["Cancel out units that are in both the numerator and the denominator.",`${S.q(S.sci(1.95e25),"atoms","C",1)}${S.cf(1,"mol","C",S.AVH,"atoms","C",0,1)}`],
+ ["Divide the given quantity by the number in the denominator.",`(1.95 × 10<sup>25</sup>) ÷ (6.02 × 10<sup>23</sup>) = 32.4 ${S.u("mol","C")}`],
+ ["Check that the final answer has appropriate units.","The answer is in moles, the desired unit."]]);
 S.workedTabs(A.$("#ex1"),[{label:"Moles → molecules (HCl)",...W1},{label:"Atoms → moles (carbon)",...W2}]);
 L.DABuilder(A.$("#da-host"));
 S.Converter(A.$("#pc-host"),{make:()=>S.mkParticles(),how:"Read the problem. Set up the conversion factor so that the unit you start with cancels. Then calculate the answer."});

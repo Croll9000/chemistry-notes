@@ -139,3 +139,14 @@ body>:is([class*="-ghost"],.dr-fly):not(#z){position:fixed!important;z-index:999
 :root .complete.ready{border-color:var(--bx-ok)}
 :root .dr-part.dr-part:not(.mp,.mn){border-color:var(--bx-edge)!important}
 @media(max-width:560px){:root .eq2-ice :is(th,td){padding:5px 3px;font-size:var(--bx-second)}:root .eq2-tile{padding-top:9px;padding-bottom:9px}:root .eq2-ice .eq2-cell :is(.dd-x),:root .eq2-ice .eq2-cell::after{top:-9px;right:-3px}:root .eq2-ice .eq2-cell{min-width:58px;padding:2px;font-size:var(--bx-word)}:root .sp-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}:root .sp-box .sp-card{overflow-wrap:break-word;font-size:var(--bx-second)}:root .bx-calc{padding:8px 12px;font-size:var(--bx-math-phone);white-space:normal}:root :is(.dd-card,.eq2-tile,.cal-card,.vs-card,.bx-card){min-height:44px;padding:4px 10px}:root :is(.da-slot,.t7-vc-b,.eq2-cell,.eq2-zone,.bx-box){min-height:50px}}
+/* Step-by-step procedures. Load after site.css and boxes.css.
+   var(--teal) and var(--teal-ink) turn purple by themselves on enrichment pages. */
+:root .proc{border:solid var(--teal);border-width:2px 0;padding:10px 0 6px;margin:18px 0;font-size:17px;line-height:1.55;color:var(--ink)}
+:root .proc .proc-lead{font-weight:700;color:var(--ink);text-indent:0;margin:0 0 6px}
+:root .proc ol{margin:0;padding-left:28px;list-style:decimal}
+:root .proc ol>li{font-size:17px;margin:0 0 7px;padding-left:3px;color:var(--ink);text-indent:0}
+:root .proc ol>li::marker{color:var(--teal-ink);font-weight:700}
+:root .proc ul{margin:3px 0 0;padding-left:22px;list-style:disc}
+:root .proc ul>li{margin:2px 0;color:var(--ink)}
+:root .proc ul>li::marker{color:var(--teal-ink)}
+:root .proc .proc-eq{display:block;text-align:center;margin:4px 0}

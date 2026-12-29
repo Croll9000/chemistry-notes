@@ -8,7 +8,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=6dedf4ae17">
-<link rel="stylesheet" href="boxes.css?v=8c05a11ebb">
+<link rel="stylesheet" href="boxes.css?v=ea099599a5">
 </head>
 <body>
 <style>
@@ -55,14 +55,14 @@
     <div class="body">
       <div class="prose"><p>To round a number, we keep the digits we need and look at the next digit to the right. If that digit is 5 or more, the last digit kept rounds up. If it is 4 or less, the last digit kept stays the same. For instance, to round 49.69 to three significant figures, we keep three digits and decide what to do with the rest. The last digit kept is the 6, and the next digit to its right, 9, is 5 or more, so the 6 rounds up to 7, giving 49.7. If the next digit had been 4 or less, the 6 would have stayed the same. The digits after the last one kept are then dropped.</p>
 <div class="pr-slot" data-fig="0"></div>
-<p>When the dropped digits are to the left of the decimal point, they are replaced with zeros so the number stays the same size: 1,496 rounded to three significant figures is 1,500, not 150. If the zeros make the number of sig figs unclear, since 1,500 might seem to have only two, we use scientific notation instead: 1.50 × 10<sup>3</sup>. Note that in a problem with several steps, all of the digits are kept in the calculator and only the final answer is rounded, since rounding at every step allows small errors to pile up.</p></div><!--/prose-->
+<p>When the dropped digits are to the left of the decimal point, they are replaced with zeros so the number stays the same size: 1,496 rounded to three significant figures is 1,500, not 150. If the zeros make the number of sig figs unclear, since 1,500 might seem to have only two, we use scientific notation instead: 1.50 × 10<sup>3</sup>. Note that in a problem with several steps, all of the digits are kept in the calculator and only the final answer is rounded, since rounding at every step allows small errors to pile up.</p>
+<div class="proc">
+<p class="proc-lead">To round a number:</p>
 <ol>
-        <li>Find the last digit you are keeping.</li>
-        <li>Look at the next digit to its right.
-          <ul><li>If it is <span class="kr">5 or more, round up</span>.</li><li>If it is <span class="kb">4 or less, keep</span> the digit the same.</li></ul></li>
-        <li>Drop the rest of the digits.
-          <ul><li>If the dropped digits are to the left of the decimal point, replace them with zeros so the number stays the same size.</li></ul></li>
-      </ol>
+<li><b>Find the last digit you are keeping.</b></li>
+<li><b>Look at the next digit to its right.</b><ul><li>If it is <span class="kr">5 or more, round up</span>.</li><li>If it is <span class="kb">4 or less, keep</span> the digit the same.</li></ul></li>
+<li><b>Drop the rest of the digits.</b><ul><li>If the dropped digits are to the left of the decimal point, replace them with zeros so the number stays the same size.</li></ul></li>
+</ol></div></div><!--/prose-->
       <div class="center" id="rr-art" style="flex-direction:column;gap:8px"></div>
       <ul>
         <li>If the zeros make the number of sig figs unclear, use scientific notation.
