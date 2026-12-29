@@ -17,7 +17,7 @@
 .anat{display:grid;grid-template-columns:auto auto;gap:4px 12px;align-items:center}
 .anat .al{font-weight:700;color:var(--ink);font-size:14px;text-align:right}
 .anat .al.r{color:var(--red-t)}.anat .al.b{color:var(--blue-t)}
-.hyan .mn{color:var(--blue-t);font-weight:inherit}
+.hyan .mn{color:var(--red-t);font-weight:inherit}
 .pc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,150px));gap:10px}
 .pc-grid label{display:flex;flex-direction:column;gap:3px;font-weight:700;font-size:13px;color:var(--body);text-transform:uppercase;letter-spacing:.05em}
 .pc-grid input{font-size:22px;text-align:center}
@@ -112,7 +112,7 @@
     <div class="tile"><h2>Hyphen Notation</h2></div>
     <div class="body">
       <p>Sometimes, an atom can be described using its element’s name or symbol followed by a hyphen and its mass number.</p>
-      <div class="center" style="gap:40px"><div class="anat hyan"><span class="al">Element Name →</span><span class="hy big">Magnesium&#8209;<b class="mn">24</b></span><span class="al" style="align-self:start;margin-top:14px">Element Symbol →</span><span style="display:inline-block;justify-self:start;padding-bottom:46px"><span class="hy big">Mg&#8209;<b class="mn" style="position:relative;display:inline-block">24<span class="al b" style="position:absolute;top:100%;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;line-height:1.2;white-space:nowrap;margin-top:2px"><span style="font-size:20px">↑</span>Mass Number</span></b></span></span></div><div class="mathbox mb-math"><span>Protons = 12 <span class="ex">(atomic number)</span></span><span>Electrons = 12 <span class="ex">(atomic number)</span></span><span>Neutrons = 24 − 12 = 12 <span class="ex">(mass number − atomic number)</span></span></div></div>
+      <div class="center" style="gap:40px"><div class="anat hyan"><span class="al">Element Name →</span><span class="hy big">Magnesium&#8209;<b class="mn">24</b></span><span class="al" style="align-self:start;margin-top:14px">Element Symbol →</span><span style="display:inline-block;justify-self:start;padding-bottom:46px"><span class="hy big">Mg&#8209;<b class="mn" style="position:relative;display:inline-block">24<span class="al r" style="position:absolute;top:100%;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;line-height:1.2;white-space:nowrap;margin-top:2px"><span style="font-size:20px">↑</span>Mass Number</span></b></span></span></div><div class="mathbox mb-math"><span>Protons = 12 <span class="ex">(atomic number)</span></span><span>Electrons = 12 <span class="ex">(atomic number)</span></span><span>Neutrons = 24 − 12 = 12 <span class="ex">(mass number − atomic number)</span></span></div></div>
       <div class="center"><div class="callout">When using hyphen notation, the number provided represents the mass number. The atomic number is determined using the periodic table and name of the element. In this case, Magnesium (Mg) is atomic number 12. Therefore it has 12 protons and 12 electrons. The number of neutrons is 12 as well since the mass number − atomic number = 24 − 12 = 12.</div></div>
     </div>
   </section>
@@ -157,7 +157,7 @@
 const A=AS;
 const tile=(Z)=>{ const e=A.EL[Z]; return `<div class="tile-el"><span class="tz">${Z}</span><span class="ts">${e.sym}</span><span class="tn">${e.name}</span><span class="tm">${e.massStr}</span></div>`; };
 const labeled=(Z)=>`<div class="anat"><span class="al">Atomic Number →</span><span style="grid-row:1/5;grid-column:2">${tile(Z)}</span><span class="al" style="grid-column:1">Element Symbol →</span><span class="al" style="grid-column:1">Element Name →</span><span class="al" style="grid-column:1">Atomic Mass →</span></div>`;
-const symAnat=(o)=>`<div class="anat"><span class="al b">Mass Number →</span><span style="grid-row:1/3;grid-column:2">${A.iso(Object.assign({cls:"huge"},o))}</span><span class="al r" style="grid-column:1">Atomic Number →</span></div>`;
+const symAnat=(o)=>`<div class="anat"><span class="al r">Mass Number →</span><span style="grid-row:1/3;grid-column:2">${A.iso(Object.assign({cls:"huge"},o))}</span><span class="al b" style="grid-column:1">Atomic Number →</span></div>`;
 A.$("#hero").innerHTML=tile(6)+`<div style="margin-left:24px">${A.isoCard({A:12,Z:6,sym:"C"})}</div>`;
 A.$("#carbon").innerHTML=labeled(6)+`<div class="col"><b style="color:var(--ink)">Isotope Symbol</b>${symAnat({A:12,Z:6,sym:"C"})}</div>`;
 A.$("#nitrogen").innerHTML=symAnat({A:14,Z:7,sym:"N"});
