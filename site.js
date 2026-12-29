@@ -3780,7 +3780,7 @@ IX.svg=(atoms,o={})=>{ const W=o.w||600, H=o.h||250, k=o.k||1, G=IX.geom(k), L=I
     s+=`<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${(ex-hx*ah*.55).toFixed(1)} ${(ey-hy*ah*.55).toFixed(1)}" fill="none" stroke="#E00000" stroke-width="${2.4*k}"/><path d="M${ex.toFixed(1)} ${ey.toFixed(1)}l${(-hx*ah-hy*ah*.55).toFixed(1)} ${(-hy*ah+hx*ah*.55).toFixed(1)}l${(hy*ah*1.1).toFixed(1)} ${(-hx*ah*1.1).toFixed(1)}z" fill="#E00000"/><circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="${G.dr}" fill="#000"/>`; }));
   L.forEach(a=>{ const ai=atoms.indexOf(a); s+=`<g data-atom="${ai}">${o.hits?`<rect x="${a.x-56}" y="${a.y-56}" width="112" height="112" fill="transparent"/>`:""}<text x="${a.x}" y="${(a.y+G.ch).toFixed(1)}" text-anchor="middle" font-size="${G.fs.toFixed(1)}" font-weight="800" fill="#1b2328" font-family="Inter,Arial">${A.EL[a.Z].sym}</text>`;
     if(a.m) a.e.forEach(sd=>{ const [x,y]=IX.pos(G,a,sd,0,1); s+=`<circle class="id-e${o.armed&&o.armed.a===ai&&o.armed.side===sd?" armed":""}" cx="${x}" cy="${y}" r="${G.dr+(o.hits?1.5:0)}" fill="#000"/>${o.hits?`<circle class="id-hit" data-a="${ai}" data-s="${sd}" cx="${x}" cy="${y}" r="11" fill="transparent"/>`:""}`; });
-    else { const ar=AR.get(a); ["t","r","b","l"].forEach(sd=>{ for(let j=0;j<ar.cap[sd];j++){ const [x,y]=IX.pos(G,a,sd,j,ar.cap[sd]); s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${G.dr}" fill="#000"/>`; } }); }
+    else { const ar=AR.get(a); ["t","r","b","l"].forEach(sd=>{ for(let j=0;j<ar.cap[sd];j++){ const [x,y]=IX.pos(G,a,sd,j,ar.cap[sd]), open=o.open&&ar.inc.some(q=>q.side===sd&&q.j===j); /* open: the electron is still on the metal, so its new place is an open circle */ s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${open?(G.dr-.6*k).toFixed(1):G.dr}" fill="${open?"#fff":"#000"}"${open?` stroke="#E00000" stroke-width="${1.6*k}"`:""}/>`; } }); }
     if(o.counts){ const c=IX.count(a), full=a.m? c===0 : c===8, below=a.i===-1&&a.y>(o.y||H/2-12); s+=`<text x="${a.x+(below?62:0)}" y="${below?a.y+5:a.y+70}" text-anchor="${below?"start":"middle"}" font-size="13" font-weight="700" fill="${full?"#00843c":"#5f6b72"}" font-family="Inter,Arial">${a.m? (c===0?"gave all ✔":`${c} to give`) : `${c} / 8${full?" ✔":""}`}</text>`; }
     s+=`</g>`; });
   return s; };
@@ -3790,7 +3790,7 @@ IX.example=(Zm,Zn,nM,nN,o={})=>{ const atoms=[]; for(let i=0;i<nM;i++) atoms.pus
   let L=IX.layout(atoms,o.w||600,110,o.gap||118); let moves=0; const lim=o.limit??99;
   L.filter(a=>a.m).forEach(m=>{ const nbs=m.nb.filter(x=>!x.m).sort((p,q)=>p.x-q.x||p.y-q.y); nbs.forEach(n=>{ while(m.e.length&&IX.count(n)<8&&moves<lim){ if(IX.give(atoms,m,n)!==true) break; moves++; } }); });
   const rowN=L.filter(a=>a.i>=0).length, gap=o.gap||118, W=o.w||rowN*gap+70, H=o.h||(IX.height(atoms)===220?150:250);
-  return `<svg viewBox="0 0 ${W} ${H}" width="${W*(o.scale||1)}" style="max-width:100%;height:auto" role="img" aria-label="${o.label||"Electron transfer from metal to nonmetal"}">${IX.svg(atoms,{w:W,h:H,gap:gap,lift:o.lift||40,bg:false,y:o.y||(H===150?80:95)})}</svg>`; };
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W*(o.scale||1)}" style="max-width:100%;height:auto" role="img" aria-label="${o.label||"Electron transfer from metal to nonmetal"}">${IX.svg(atoms,{w:W,h:H,gap:gap,lift:o.lift||40,bg:false,open:true,y:o.y||(H===150?80:95)})}</svg>`; };
 
 /* ---------- Dot pad (same look and rules as the Unit 2 Lewis dot game): dashed circles around a symbol; click to fill ---------- */
 B.DotPad=function(el,Z,o={}){ const e=A.EL[Z], W=220, H=196, cx=W/2, cy=H/2, off=64, sp=12;
@@ -7662,7 +7662,7 @@ S.mkStoich=(kind)=>{ const e=pick(S.RXN.filter(x=>kind!=="vol"||x.r.concat(x.p).
   const A1=all[i], B1=all[j], uA= kind==="mass"? "g" : pick(["g","g",S.GAS.includes(A1)?"L":"g",S.pword(A1)]), uB= kind==="mass"? "g" : pick(["g",S.GAS.includes(B1)?"L":"g",S.pword(B1)]);
   const v= uA==="g"? S.rnd(3.5,95) : uA==="L"? S.rnd(2.5,60) : S.rndLog(2e22,6e24);
   const say=(u)=>u==="g"?"grams":u==="L"?"liters (at STP)":u;
-  const text=`Given the balanced equation<div class="s6-eq">${S.eqHTML(e)}</div>How many ${W(`${say(uB)} of ${S.f(B1)}`)} ${j<e.r.length?"are needed to react with":"are produced from"} ${G(`${uA==="g"?S.num(v)+" g":uA==="L"?S.num(v)+" L":S.sci(v)+" "+uA} of ${S.f(A1)}`)}${uA==="L"?" at STP":""}?`;
+  const text=`Given the balanced equation<div class="s6-eq">${S.eqHTML(e)}</div>How many ${W(`${say(uB)} of ${S.f(B1)}`)} ${i<e.r.length?(j<e.r.length?"are needed to react with":"are produced from"):(j<e.r.length?"are needed to produce":"are produced along with")} ${G(`${uA==="g"?S.num(v)+" g":uA==="L"?S.num(v)+" L":S.sci(v)+" "+uA} of ${S.f(A1)}`)}${uA==="L"?" at STP":""}?`;
   const path=[S.toMol(uA,A1),EQ.ratio(e.c[i],A1,e.c[j],B1),S.toMol(uB,B1)];
   return {text,rxn:Object.fromEntries(all.map((f,k)=>[f,e.c[k]])),given:[v,uA,A1],want:[uB,B1],path,extra:[EQ.ratio(e.c[i],A1,e.c[(i+1)%all.length===j?(i+2)%all.length:(i+1)%all.length],all[(i+1)%all.length===j?(i+2)%all.length:(i+1)%all.length]),EQ.mm(B1===A1?"H2O":A1==="H2O"?"CO2":"H2O")],gTxt:uA==="g"||uA==="L"?undefined:S.sci(v),map:[`${uA} of ${S.f(A1)}`,`mol of ${S.f(A1)}`,`mol of ${S.f(B1)}`,`${uB} of ${S.f(B1)}`]}; };
 })();
@@ -10863,10 +10863,10 @@ T.figNH3=()=>{ const N=(x,y)=>T.ball(x,y,13,"#7030A0")+T.t(x,y+5,"N",{fs:12,c:"#
   /* the reaction moves left to right along gray arrows; energy goes INTO the bond-breaking step from below and comes OUT of the bond-forming step */
   const step=(x1,x2,l1)=>T.arrow(x1+10,120,x2-10,120,"#5f6b72",7,16)+T.t((x1+x2)/2,100,l1,{fs:17.5,c:"#3d4a52"});
   s+=step(170,285,"Break bonds")+step(435,550,"Form bonds");
-  s+=AS.EN.heatLine(227.5,236,227.5,132,11,22)+T.t(227.5,256,"Energy absorbed",{fs:17.5,c:"#1b2328"})+T.t(227.5,274,"2237 kJ",{fs:17.5,c:"#1b2328"});
+  s+=AS.EN.heatLine(227.5,236,227.5,132,11,22)+T.t(227.5,256,"Energy absorbed",{fs:17.5,c:"#1b2328"})+T.t(227.5,274,"2253 kJ",{fs:17.5,c:"#1b2328"});
   s+=AS.EN.heatLine(492.5,132,492.5,236,11,22)+T.t(492.5,256,"Energy released",{fs:17.5,c:"#1b2328"})+T.t(492.5,274,"2346 kJ",{fs:17.5,c:"#1b2328"});
-  s+=`<rect x="30" y="288" width="660" height="52" rx="8" fill="#f6fafb" stroke="#dbe5ea"/>`+T.t(360,308,"More energy is released than absorbed, so the reaction is exothermic.",{fs:17.5})+`<text x="360" y="331" text-anchor="middle" font-size="17.5" fill="#c40000" style="font-family:var(--f-math);font-style:italic">ΔH ≈ 2237 kJ − 2346 kJ = −109 kJ</text>`;
-  return T.svg(720,344,s,"Nitrogen and hydrogen: breaking the N≡N bond and three H–H bonds absorbs 2237 kJ, giving separate atoms. Forming six N–H bonds in two ammonia molecules releases 2346 kJ. More energy is released than absorbed, so the reaction is exothermic."); };
+  s+=`<rect x="30" y="288" width="660" height="52" rx="8" fill="#f6fafb" stroke="#dbe5ea"/>`+T.t(360,308,"More energy is released than absorbed, so the reaction is exothermic.",{fs:17.5})+`<text x="360" y="331" text-anchor="middle" font-size="17.5" fill="#c40000" style="font-family:var(--f-math);font-style:italic">ΔH ≈ 2253 kJ − 2346 kJ = −93 kJ</text>`;
+  return T.svg(720,344,s,"Nitrogen and hydrogen: breaking the N≡N bond and three H–H bonds absorbs 2253 kJ, giving separate atoms. Forming six N–H bonds in two ammonia molecules releases 2346 kJ. More energy is released than absorbed, so the reaction is exothermic."); };
 
 /* bond-energy worked examples: his five steps */
 const chip=(n,b)=>`<span class="be-chip"><b>${n}</b> ${b}</span>`;
@@ -14689,12 +14689,12 @@ const SOLUTES=[["NaCl","sodium chloride",58.44],["KCl","potassium chloride",74.5
    spec: {text, rows:[[symbol, label, value|null(unknown), unit]], conv:[[label, html, answer, unit]], eqs:[html...], eq:index, sub:[html with {} boxes], subAns:[...], ans, unit, units:[...], why} */
 Z.GEN={
  M:()=>{ const [f,n,mm]=A.pick(SOLUTES), kind=A.pick(["gV","nV","MV"]);
-   if(kind==="gV"){ const g=R(5,60,1), mL=A.pick([250,500,750,1000,200]), mol=g/mm, L=mL/1000, M=mol/L;
+   if(kind==="gV"){ const g=R(5,50,1), mL=A.pick([250,500,750,1000,200]), mol=g/mm, L=mL/1000, M=mol/L;
      return {text:`What is the molarity of a solution that contains <v>${g.toFixed(1)} g</v> of ${n} (${f}, <v>${mm.toFixed(2)} g/mol</v>) in <v>${mL} mL</v> of solution?`,rows:[["n","moles of solute",null,"mol"],["V","volume of solution",mL,"mL"],["M","molarity",null,"M"]],
        conv:[["Convert grams to moles",`n = ${fr(g+" g",mm.toFixed(2)+" g/mol")}`,mol,"mol"],["Convert milliliters to liters",`V = ${fr(mL+" mL","1000 mL/L")}`,L,"L"]],eqs:["n = MV","M = mV","q = mcΔT"],eq:0,sub:[`${sf(mol)} mol = M ({} L)`],subAns:[L],ans:M,unit:"M",units:["M","mol","g/L"],why:`n = MV, so ${sf(mol)} mol = M(${sf(L)} L) and M = ${fr(sf(mol)+" mol",sf(L)+" L")} = ${sf(M)} M.`,find:"M"}; }
-   if(kind==="nV"){ const mol=R(.10,2.5,2), L=R(.25,2,2), M=mol/L;
+   if(kind==="nV"){ const mol=R(.10,2.5,2), L=R(Math.max(.25,mol/2),2,2), M=mol/L; /* 2 M at most, so every solute really dissolves */
      return {text:`<v>${mol.toFixed(2)} mol</v> of ${n} (${f}) is dissolved in enough water to make <v>${L.toFixed(2)} L</v> of solution. What is the molarity?`,rows:[["n","moles of solute",mol,"mol"],["V","volume of solution",L,"L"],["M","molarity",null,"M"]],conv:[],eqs:["n = MV","M = mV","ppm = (mass of solute ÷ mass of solution) × 1,000,000"],eq:0,sub:[`{} mol = M ({} L)`],subAns:[mol,L],ans:M,unit:"M",units:["M","mol","L"],why:`M = ${fr(mol+" mol",L+" L")} = ${sf(M)} M.`,find:"M"}; }
-   const M=R(.10,3,2), L=R(.20,2,2), mol=M*L;
+   const M=R(.10,2.5,2), L=R(.20,2,2), mol=M*L;
    return {text:`How many moles of ${n} (${f}) are in <v>${L.toFixed(2)} L</v> of a <v>${M.toFixed(2)} M</v> solution?`,rows:[["M","molarity",M,"M"],["V","volume of solution",L,"L"],["n","moles of solute",null,"mol"]],conv:[],eqs:["n = MV","M = mV","PV = nRT"],eq:0,sub:[`n = ({} M)({} L)`],subAns:[M,L],ans:mol,unit:"mol",units:["mol","M","L"],why:`n = (${M} M)(${L} L) = ${sf(mol)} mol.`,find:"n"}; },
  ppm:()=>{ const kind=A.pick(["ss","sol"]); const sub=A.pick([["lead","Pb"],["fluoride ions","F<sup>−</sup>"],["dissolved oxygen","O<sub>2</sub>"],["nitrate ions","NO<sub>3</sub><sup>−</sup>"],["copper(II) ions","Cu<sup>2+</sup>"]]);
    if(kind==="ss"){ const g=R(.0010,.0500,4), w=A.pick([500,1000,2000,250]), tot=g+w, p=g/tot*1e6;
@@ -14702,7 +14702,7 @@ Z.GEN={
        conv:[["Find the mass of the solution",`<span class="cv-sum">mass of solution = ${g}&nbsp;g + ${w}&nbsp;g</span>`,tot,"g"]],eqs:["ppm = (mass of solute ÷ mass of solution) × 1,000,000","n = MV","% by mass = (mass of solute ÷ mass of solution) × 100"],eq:0,sub:[`ppm = ${fr("{} g","{} g")} × 1,000,000`],subAns:[g,tot],ans:p,unit:"ppm",units:["ppm","g","%"],why:`ppm = ${fr(g+" g",sf(tot,6)+" g")} × 1,000,000 = ${sf(p)} ppm.`,find:"ppm"}; }
    const P=R(2,40,1), tot=A.pick([1000,5000,2500,10000]), g=P*tot/1e6;
    return {text:`A ${tot.toLocaleString("en-US")} g sample of water has a ${sub[0]} concentration of <v>${P.toFixed(1)} ppm</v>. What mass of ${sub[0]} is dissolved in the sample? (mass of solution = <v>${tot} g</v>)`,rows:[["ppm","concentration",P,"ppm"],["mass of solution","mass of solution",tot,"g"],["mass of solute","mass of solute",null,"g"]],conv:[],eqs:["ppm = (mass of solute ÷ mass of solution) × 1,000,000","M = n ÷ V","q = mH<sub>f</sub>"],eq:0,sub:[`{} ppm = ${fr("mass of solute","{} g")} × 1,000,000`],subAns:[P,tot],ans:g,unit:"g",units:["g","ppm","mol"],why:`${P} ppm = ${fr("mass of solute",tot+" g")} × 1,000,000, so mass of solute = ${fr(P+" × "+tot+" g","1,000,000")} = ${sf(g)} g.`,find:"mass of solute"}; },
- pm:()=>{ const [f,n]=A.pick(SOLUTES), g=R(2,40,1), w=R(50,250,1), tot=g+w, p=g/tot*100;
+ pm:()=>{ const [f,n]=A.pick(SOLUTES), g=R(2,40,1), w=R(Math.max(50,g*4),250,1), tot=g+w, p=g/tot*100;
    return {text:`<v>${g.toFixed(1)} g</v> of ${n} (${f}) is dissolved in <v>${w.toFixed(1)} g</v> of water. What is the percent by mass of ${n} in the solution?`,rows:[["mass of solute","mass of solute",g,"g"],["mass of solvent","mass of water",w,"g"],["% by mass","percent by mass",null,"%"]],
      conv:[["Find the mass of the solution",`<span class="cv-sum">mass of solution = ${g}&nbsp;g + ${w}&nbsp;g</span>`,tot,"g"]],eqs:["% by mass = (mass of solute ÷ mass of solution) × 100","% by volume = (volume of solute ÷ volume of solution) × 100","ppm = (mass of solute ÷ mass of solution) × 1,000,000"],eq:0,sub:[`% by mass = ${fr("{} g","{} g")} × 100`],subAns:[g,tot],ans:p,unit:"%",units:["%","g","ppm"],why:`% by mass = ${fr(g+" g",sf(tot,4)+" g")} × 100 = ${sf(p)}%.`,find:"% by mass"}; },
  pv:()=>{ const s=A.pick(["ethanol","ethylene glycol","isopropyl alcohol","acetic acid"]), v=R(5,70,1), tot=A.pick([100,250,500,200]), p=v/tot*100;
@@ -16309,7 +16309,7 @@ TH.Gibbs=function(host,o={}){ let dH=-50, dS=-100, Tk=298, task=0, done=[false,f
 };
 
 /* ================= TH.SpontGame: will it happen? ================= */
-const SPG=[["Ice melts at 25 °C.","+","+",298,"yes"],["Ice melts at −10 °C.","+","+",263,"no"],["Water freezes at −10 °C.","−","−",263,"yes"],["Iron rusts in moist air at 25 °C.","−","−",298,"yes"],["Water decomposes into hydrogen and oxygen at 25 °C.","+","−",298,"no"],["Diamond changes into graphite at 25 °C.","−","+",298,"yes"],["Steam condenses at 120 °C and 1 atm.","−","−",393,"no"],["A sugar cube dissolves in hot tea.","+","+",350,"yes"],["Wood burns in air.","−","+",298,"yes"],["Table salt separates out of sea water at 25 °C, with no evaporation.","+","−",298,"no"]];
+const SPG=[["Ice melts at 25 °C.","+","+",298,"yes"],["Ice melts at −10 °C.","+","+",263,"no"],["Water freezes at −10 °C.","−","−",263,"yes"],["Iron rusts in moist air at 25 °C.","−","−",298,"yes"],["Water decomposes into hydrogen and oxygen at 25 °C.","+","−",298,"no"],["Diamond changes into graphite at 25 °C.","−","+",298,"yes"],["Steam condenses at 120 °C and 1 atm.","−","−",393,"no"],["A sugar cube dissolves in hot tea.","+","+",350,"yes"],["Wood burns in air.","−","+",298,"yes"],["Table salt separates out of sea water at 25 °C, with no evaporation.","−","−",298,"no"]];
 TH.SpontGame=function(host){ const g=A.Game(host,{how:"For each process, choose the sign of ΔH and of ΔS for the system, then decide whether it is spontaneous at the stated temperature. Press <b>Check</b>."}); let C, pk={};
   function make(){ g.fresh(); g.msg(""); pk={}; C=SPG[Math.floor(Math.random()*SPG.length)];
     g.stage.innerHTML=`<p class="k60-q" style="text-align:center;font-size:20px"><b>${C[0]}</b></p><div class="e61-pr"><span>ΔH is</span>${seg("h",[["−","negative (exothermic)"],["+","positive (endothermic)"]],null)}</div><div class="e61-pr"><span>ΔS is</span>${seg("s",[["+","positive (more disorder)"],["−","negative (less disorder)"]],null)}</div><div class="e61-pr"><span>Spontaneous?</span>${seg("y",[["yes","yes"],["no","no"]],null)}</div><button type="button" class="btn">Check</button>`;
@@ -20140,7 +20140,7 @@ AC.PHCalc=function(host,o={}){ const kinds=o.kinds||["pH"]; let P=null, step=0, 
   const r2=v=>Math.round(v*100)/100;
   const GEN={
     pH:()=>{ const m=+(1+Math.random()*8.9).toFixed(1), e=-(2+Math.floor(Math.random()*10)), H=m*Math.pow(10,e), pH=-Math.log10(H);
-      return {q:A.CTX.say("ph",{k:"pH",pH,x:sci(H)})||`What is the pH of a solution in which [H⁺] = ${sci(H)} M?`,giv:`[H⁺] = ${sci(H)} M`,f:[0],steps:[["pH","pH = −log(${sci(H)})",r2(pH),"",.02]]}; },
+      return {q:A.CTX.say("ph",{k:"pH",pH,x:sci(H)})||`What is the pH of a solution in which [H⁺] = ${sci(H)} M?`,giv:`[H⁺] = ${sci(H)} M`,f:[0],steps:[["pH",`pH = −log(${sci(H)})`,r2(pH),"",.02]]}; },
     mol:()=>{ const n=+(0.0010+Math.random()*0.02).toFixed(4), V=A.pick([0.250,0.500,1.00,2.00]), M=n/V, pH=-Math.log10(M);
       return {q:A.CTX.say("ph",{k:"mol",pH,x:n,V:V.toFixed(V<1?3:2)})||`What is the pH of a solution containing ${n} mol of H⁺ dissolved in ${V.toFixed(V<1?3:2)} L of solution?`,giv:`n = ${n} mol H⁺, V = ${V.toFixed(V<1?3:2)} L`,f:[4,0],steps:[["[H⁺] (M)",`M = ${n} mol ÷ ${V} L`,M,"M",.02,"rel"],["pH",`pH = −log[H⁺]`,r2(pH),"",.02]]}; },
     H:()=>{ const pH=+(1+Math.random()*12).toFixed(1), H=Math.pow(10,-pH);
@@ -20192,7 +20192,8 @@ const sf=(v,n=3)=>{ const s=(+v).toPrecision(n); return s.includes("e")? String(
 const fr=(a,b)=>`<span class="cx-frac"><span>${a}</span><span>${b}</span></span>`;
 Z.GEN.titr=()=>{ const ac=A.pick([["HCl","hydrochloric acid"],["HNO<sub>3</sub>","nitric acid"],["HBr","hydrobromic acid"]]), ba=A.pick([["NaOH","sodium hydroxide"],["KOH","potassium hydroxide"],["LiOH","lithium hydroxide"]]);
   const kind=A.pick(["Mb","Ma","Vb","Va"]);
-  const Ma=A.pick([0.100,0.200,0.150,0.250,1.00,2.00,3.00]), Va=A.pick([10.0,20.0,25.0,40.0,50.0]), Mb=A.pick([0.100,0.125,0.200,0.500,1.50]);
+  /* a 50 mL buret has to be able to deliver the base */
+  let Ma,Va,Mb; do{ Ma=A.pick([0.100,0.200,0.150,0.250,1.00,2.00,3.00]); Va=A.pick([10.0,20.0,25.0,40.0,50.0]); Mb=A.pick([0.100,0.125,0.200,0.500,1.50]); }while(Ma*Va/Mb<5||Ma*Va/Mb>50);
   const Vb=+(Ma*Va/Mb).toFixed(1); const ms=v=>v>=1?v.toFixed(2):v.toFixed(3); const vs=v=>(+v).toFixed(1);
   const rows=[["M<sub>a</sub>","molarity of the acid",Ma,"M"],["V<sub>a</sub>","volume of the acid",Va,"mL"],["M<sub>b</sub>","molarity of the base",Mb,"M"],["V<sub>b</sub>","volume of the base",Vb,"mL"]];
   const eqs=["M<sub>a</sub>V<sub>a</sub> = M<sub>b</sub>V<sub>b</sub>","n = MV","q = mcΔT"]; const units=["M","mL","mol"];
@@ -21253,9 +21254,9 @@ const HB=[
  {lvl:"easy",o:["Zn","Zn<sup>2+</sup>",2,0,2],r:["Cu<sup>2+</sup>","Cu",2,2,0]},{lvl:"easy",o:["Mg","Mg<sup>2+</sup>",2,0,2],r:["Cu<sup>2+</sup>","Cu",2,2,0]},
  {lvl:"easy",o:["Zn","Zn<sup>2+</sup>",2,0,2],r:["Ag<sup>+</sup>","Ag",1,1,0]},{lvl:"easy",o:["Ni","Ni<sup>2+</sup>",2,0,2],r:["Ag<sup>+</sup>","Ag",1,1,0]},
  {lvl:"easy",o:["Al","Al<sup>3+</sup>",3,0,3],r:["Cu<sup>2+</sup>","Cu",2,2,0]},{lvl:"easy",o:["Mg","Mg<sup>2+</sup>",2,0,2],r:["Fe<sup>3+</sup>","Fe",3,3,0]},
- {lvl:"hard",o:["Fe","Fe<sup>3+</sup>",3,0,3],r:["Cu<sup>2+</sup>","Cu",2,2,0]},{lvl:"hard",o:["Cr","Cr<sup>3+</sup>",3,0,3],r:["Sn<sup>2+</sup>","Sn",2,2,0]},
+ {lvl:"hard",o:["Cr","Cr<sup>3+</sup>",3,0,3],r:["Cu<sup>2+</sup>","Cu",2,2,0]},{lvl:"hard",o:["Cr","Cr<sup>3+</sup>",3,0,3],r:["Sn<sup>2+</sup>","Sn",2,2,0]},
  {lvl:"hard",o:["Mg","Mg<sup>2+</sup>",2,0,2],r:["Cr<sup>3+</sup>","Cr",3,3,0]},{lvl:"hard",o:["Sn<sup>2+</sup>","Sn<sup>4+</sup>",2,2,4],r:["Fe<sup>3+</sup>","Fe<sup>2+</sup>",1,3,2]},
- {lvl:"hard",o:["Al","Al<sup>3+</sup>",3,0,3],r:["Ag<sup>+</sup>","Ag",1,1,0]},{lvl:"hard",o:["Pb<sup>2+</sup>","Pb<sup>4+</sup>",2,2,4],r:["Au<sup>3+</sup>","Au",3,3,0]}];
+ {lvl:"hard",o:["Al","Al<sup>3+</sup>",3,0,3],r:["Ag<sup>+</sup>","Ag",1,1,0]},{lvl:"hard",o:["Sn<sup>2+</sup>","Sn<sup>4+</sup>",2,2,4],r:["Au<sup>3+</sup>","Au",3,3,0]}];
 EC.HB=HB;
 const gcd=(a,b)=>b?gcd(b,a%b):a;
 EC.HalfGame=function(host){ let lvl="easy", P=null, st=0, eo=1, es="R", er=1, ers="L", mo=1, mr=1, raf=0;
@@ -28777,7 +28778,7 @@ TH.SysSurr=function(host){ const W=760,H=336, ZX=650, ZY=[104,270], ZRS=[100,62]
   let ksc=null, kgap=0, kmode=null, kspark=[], kid="pz"+Math.random().toString(36).slice(2,7);
   const KIND={exo:[["ca",{r:12,R:33,lab:"Ca²⁺",fill:ELC.Ca,cat:1}],["cl",null]],endo:[["nh4",{r:27,R:47,ion:"NH4",cat:1}],["no3",{r:28,R:50,ion:"NO3",cat:0}]]};
   function kbuild(){ const B=A.U4; KIND[mode].forEach(([k,d])=>{ if(d&&!SV.TY[k]) SV.TY[k]={r:d.r,R:d.R,n:4,mode:d.cat?"cat":"an",line:"id",d:(x,y,r)=>d.ion?A.SIMK.ion(d.ion,x,y,r/A.SIMK.IONS[d.ion].r):B.ion(x,y,!!d.cat,{r,lab:d.lab,fill:d.fill,tc:"#fff"})}; });
-    const Z=ZRS[0], K=.62, sp=mode==="exo"?27*K:35, pat=mode==="exo"?[["cl","ca","cl","cl","ca"],["ca","cl","cl","ca","cl"]]:[["nh4","no3","nh4","no3"],["no3","nh4","no3","nh4"]];   /* NH4+ and NO3- would be the same yellow ball, so both are drawn with their atoms inside a dashed circle */
+    const Z=ZRS[0], K=.62, sp=mode==="exo"?27*K:35, pat=mode==="exo"?[["cl","ca","cl","cl","ca","cl"],["ca","cl","cl","ca","cl","cl"]]:[["nh4","no3","nh4","no3"],["no3","nh4","no3","nh4"]];   /* NH4+ and NO3- would be the same yellow ball, so both are drawn with their atoms inside a dashed circle */
     const sites=[]; const nq=pat[0].length; for(let r=0;r<2;r++) for(let q=0;q<nq;q++) sites.push({x:Z-(nq-1)/2*sp+q*sp,y:2*Z-(mode==="exo"?26:40)-r*sp,k:pat[r][q]});
     ksc=SV.Scene({sites,slots:mode==="exo"?[[50,86],[150,86],[100,46]]:[[54,60],[146,60]],k:K,ws:mode==="exo"?.68:.6,late:mode!=="exo",near:mode!=="exo",dur:2.4,gap:sp,maxGo:1,cc:[Z,2*Z]}); kmode=mode; kgap=.3; kspark=[]; }
   function zoomSysK(dt){ const Z=ZRS[0], exo=mode==="exo"; if(!ksc||kmode!==mode) kbuild();
