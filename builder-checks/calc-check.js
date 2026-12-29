@@ -40,4 +40,7 @@ require("fs").readFileSync(__dirname+"/calc-cases.txt","utf8").split("\n").filte
   /* questions from other units: more-questions.js, and work for them in more-cases.json */
   await p.addScriptTag({path:__dirname+"/more-questions.js"}); const N1=JSON.parse(require("fs").readFileSync(__dirname+"/more-cases.json","utf8")), O=await p.evaluate(C=>C.map(([q,,L])=>{ const r=AS.CALCPAD.grade(QS[q],L); return [r.ok?"ok":r.wait?"wait":"wrong",r.msg||""]; }),N1);
   N1.forEach(([q,want,L],i)=>{ if(want==="wrong"?O[i][0]!=="ok":O[i][0]===want) return; bad++; console.log(`X more ${q}  ${L.join(" ¶ ")}\n      ${O[i].join(": ")}   (expected ${want})`); }); R.out.push(...N1);
+  /* one mistake at a time, and what the hint has to name. "more 3" is a question of more-questions.js */
+  const HN=JSON.parse(require("fs").readFileSync(__dirname+"/hint-cases.json","utf8")), HO=await p.evaluate(C=>C.map(([q,L])=>{ const r=AS.CALCPAD.grade(typeof q==="string"?QS[+q.slice(5)]:AS.CALCPAD.Q[q],L); return [!!r.ok,String(r.msg||"").replace(/<[^>]*>/g,"")]; }),HN);
+  HN.forEach(([q,L,has],i)=>{ if(!HO[i][0]&&new RegExp(has,"i").test(HO[i][1])) return; bad++; console.log(`X hint ${q}  ${L.join(" ¶ ")}\n      ${HO[i][1]}   (expected: ${has})`); }); R.out.push(...HN);
   console.log(`${R.out.length} cases, ${bad} to look at. The slowest took ${Math.round(slow)} ms.`); await b.close(); process.exit(bad?1:0); })();
