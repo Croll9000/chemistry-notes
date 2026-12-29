@@ -8291,7 +8291,7 @@ S.workedTabs=(host,list)=>{ host.innerHTML=`<div class="controls s6-wtabs" style
 /* a worked example in numbered step boxes (same layout as Unit 0) */
 S.worked=(title,steps)=>`<div class="s6-flow"><div class="s6-ftitle"><span class="s6-fq">Example</span>${String(title).replace(/^\s*Ex[:.]\s*/,"")}</div><ol class="s6-fsteps">${steps.map(([t,m],i)=>`<li class="s6-fstep"><span class="s6-fnum">${i+1}</span><div class="s6-ftext">${String(t).replace(/^\s*(<b>)?\s*Step\s+\d+\s*:?\s*(<\/b>)?\s*/i,"")}</div><div class="s6-fmath"><span class="mth">${m}</span></div></li>`).join("")}</ol></div>`;
 /* an equivalence and the two conversion factors made from it */
-S.eqFig=(a,b,note)=>`<div class="s6-eqfig"><div><b>Equivalence</b><div class="mth" style="font-size:22px;justify-content:center">${S.q(a[0],a[1],a[2])} = ${S.q(b[0],b[1],b[2])}</div></div><div><b>Conversion factors</b><div class="mth" style="font-size:22px;gap:28px;display:flex;flex-wrap:wrap;justify-content:center">${S.cf(b[0],b[1],b[2],a[0],a[1],a[2])}${S.cf(a[0],a[1],a[2],b[0],b[1],b[2])}</div></div>${note?`<p class="muted" style="margin:4px 0 0;font-size:14px">${note}</p>`:""}</div>`;
+S.eqFig=(a,b,note)=>`<div class="s6-eqfig"><div><b>Equivalence</b><div class="mth" style="font-size:20px;justify-content:center">${S.q(a[0],a[1],a[2])} = ${S.q(b[0],b[1],b[2])}</div></div><div><b>Conversion factors</b><div class="mth" style="font-size:20px;gap:28px;display:flex;flex-wrap:wrap;justify-content:center">${S.cf(b[0],b[1],b[2],a[0],a[1],a[2])}${S.cf(a[0],a[1],a[2],b[0],b[1],b[2])}</div></div>${note?`<p class="muted" style="margin:4px 0 0;font-size:14px">${note}</p>`:""}</div>`;
 })();
 
 /* ================= STUDENT NOTEBOOK =================
