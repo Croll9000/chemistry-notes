@@ -360,7 +360,9 @@ const PRE=[["up","Higher"],["same","About the same"],["down","Lower"]];
 const count=(m,r)=>{ let z=9; for(let j=0;j<40&&Math.abs(z)>1.4;j++){ z=-6; for(let i=0;i<12;i++) z+=r(); } z=Math.max(-1.4,Math.min(1.4,z)); return Math.max(0,Math.round(m+z*Math.sqrt(m))); };
 D.count=count;
 /* three counts of the untouched sample that show the usual spread, so that students can see how much counts differ when nothing changes */
-const trio=(m,r)=>{ let a; for(let i=0;i<300;i++){ a=[0,1,2].map(()=>count(m,r)); const d=Math.max(...a)-Math.min(...a); if(d>=18&&Math.min(...a)<m-5&&Math.max(...a)>m+5) break; } return a; };
+const trio=(m,r)=>{ let a; for(let i=0;i<300;i++){ a=[0,1,2].map(()=>count(m,r)); const d=Math.max(...a)-Math.min(...a); if(d>=18&&Math.min(...a)<m-5&&Math.max(...a)>m+5&&Math.abs(a[0]+a[1]+a[2]-3*m)<=9) break; } return a; };
+/* three counts of any other sample. Three real counts can average well above or below the expected value, so sets like that are drawn again */
+const three=(m,r)=>{ let a; for(let i=0;i<300;i++){ a=[0,1,2].map(()=>count(m,r)); if(Math.abs(a[0]+a[1]+a[2]-3*m)<=12) break; } return a; };
 /* the picture on each card */
 const pic=(it,g)=>`<svg viewBox="0 0 ${it.w} ${it.h}" aria-hidden="true">${g||it.g}</svg>`, SALT="#ffffff";
 const PIC={asis:()=>pic(EQ.testTube({h:110,tw:34,fill:0,ppt:SALT,pptH:2})),ice:()=>{ const o={w:84,h:84,fill:.74,marks:false}, b=EQ.beaker(o); return pic(b,EQ.inside(o,0,0,[[14,30],[42,26],[28,50]].map(([x,y],i)=>EQ.at(EQ.iceCube({s:20,rot:[-10,12,4][i]}),x,y)).join(""))); },heat:()=>pic(EQ.burner({h:100})),dis:()=>pic(EQ.beaker({w:84,h:84,fill:.6,marks:false})),rx:()=>pic(EQ.dropperBottle({w:54})),
@@ -394,7 +396,7 @@ D.bench=(k,cpm,flash,u)=>{ let g=`<rect width="640" height="380" fill="#fbfcfd"/
   g+=t(98,370,"Geiger counter",{fs:14})+t(260,370,"probe",{fs:14});
   return g; };
 
-D.Stop=(host,o={})=>{ const rnd=o.rnd||Math.random; let k="asis", busy=false, asked=0; const R={}, first=trio(MEAN.asis,rnd); TESTS.forEach(([x])=>R[x]=[]);
+D.Stop=(host,o={})=>{ const rnd=o.rnd||Math.random; let k="asis", busy=false, asked=0; const R={}, DRAW={}; TESTS.forEach(([x])=>{ R[x]=[]; DRAW[x]=(x==="asis"?trio:three)(MEAN[x],rnd); });
   host.innerHTML=`<div class="lab-b"><p class="lab-purpose"><b>Purpose:</b> Find out what changes how often the nuclei in a sample decay. The cesium chloride contains a trace of cesium-137, which is radioactive. Each count is radiation from one decay.</p>
    <div data-r="task"></div>
    <div class="nd-tests nd-pics" data-r="t" role="group" aria-label="Sample">${TESTS.map(([x,n])=>`<button type="button" data-t="${x}">${PIC[x]()}<span>${n}</span></button>`).join("")}</div>
@@ -402,7 +404,7 @@ D.Stop=(host,o={})=>{ const rnd=o.rnd||Math.random; let k="asis", busy=false, as
    <div class="nd-pic" style="flex-basis:430px"><svg data-r="p" role="img"></svg></div></div><div class="nd-m tip" data-r="m" aria-live="polite"></div>
    <div class="nd-wrap"><table class="nt nd-tb" style="margin:0 auto"><thead><tr><th rowspan="2">Sample</th><th colspan="3">Counts in 1 minute</th><th rowspan="2">Average</th></tr><tr><th>1</th><th>2</th><th>3</th></tr></thead><tbody data-r="b"></tbody></table></div>
    <div data-r="q"></div>
-   <p class="nd-note">The counts are simulated, and each minute is shortened to about 1 second. The counter is set to count gamma rays, a type of radiation. Only some of the rays are drawn. Glass, ice and water stop only a few of them, and that small effect is left out. Cesium-137 is dangerous, so this experiment is not done in a classroom.</p></div>`;
+   <p class="nd-note">The counts are simulated, with averages kept close to the expected value. Each minute is shortened to about 1 second. The counter is set to count gamma rays, a type of radiation. Only some of the rays are drawn. Glass, ice and water stop only a few of them, and that small effect is left out. Cesium-137 is dangerous, so this experiment is not done in a classroom.</p></div>`;
   const $=x=>q$(host,x), say=bar($("m")), task=A.TASK($("task")), avg=x=>R[x].length===3?Math.round(R[x].reduce((a,b)=>a+b,0)/3):null, left=()=>TESTS.filter(([x])=>avg(x)==null);
   /* every count is a dot and every average is a bar on one scale that starts at zero */
   function plot(){ const W=SMALL?440:560, L=SMALL?150:188, X=v=>L+v*(W-L-54)/320, y0=SMALL?66:58, dy=SMALL?46:40, H=y0+dy*7+(SMALL?50:44), a=avg("asis"), f=SMALL?17:14; let g=`<rect width="${W}" height="${H}" fill="#fff"/>`+z((L+W-54)/2,24,"Average counts in 1 minute",{fs:SMALL?18:16,w:700});
@@ -418,7 +420,7 @@ D.Stop=(host,o={})=>{ const rnd=o.rnd||Math.random; let k="asis", busy=false, as
     if(avg("asis")==null) return task.set({do:"Drag <b>Leave it alone</b> onto the bench, or click it.",look:"You will compare the other samples with this one."});
     task.set({do:"Drag another <b>card</b> onto the bench.",look:"Is its bar about as long as the bar for the untouched sample?"}); }
   function run(x){ if(busy) return; k=x; if(R[x].length===3){ show(R[x][2]); say("tip",`${NAME[x]}: the average is <b>${avg(x)}</b> counts in 1 minute.`); return paint(); }
-    busy=true; say("tip","Counting…"); (function one(){ const end=x==="asis"?first[R[x].length]:count(MEAN[x],rnd); let last=-1; paint(); anim(host,o.ms||1100,u=>{ const c=Math.round(end*u); show(c,c>last&&Math.floor(u*8)%2===0,u); last=c; },()=>{ R[x].push(end); show(end); if(R[x].length<3) return one(); busy=false;
+    busy=true; say("tip","Counting…"); (function one(){ const end=DRAW[x][R[x].length]; let last=-1; paint(); anim(host,o.ms||1100,u=>{ const c=Math.round(end*u); show(c,c>last&&Math.floor(u*8)%2===0,u); last=c; },()=>{ R[x].push(end); show(end); if(R[x].length<3) return one(); busy=false;
       const a=avg("asis"), m=avg(x); say("tip",x==="asis"?`The counts were ${R.asis.join(", ")}, and the average is <b>${m}</b>. Counts vary by this much even when nothing changes, because decay is random.`:`${NAME[x]}: the average is <b>${m}</b>.${a!=null?` The untouched sample averaged ${a}.`:""}`); paint(); if(!asked&&!left().length) ask(); }); })(); }
   host.querySelectorAll("[data-t]").forEach(b=>{ b.addEventListener("click",()=>run(b.dataset.t));
     b.addEventListener("pointerdown",e=>{ if(busy||b.disabled||e.button) return; const x0=e.clientX, y0=e.clientY, S=$("s"); let gh=null; const over=v=>{ const q=S.getBoundingClientRect(); return v.clientX>q.left&&v.clientX<q.right&&v.clientY>q.top&&v.clientY<q.bottom; };
