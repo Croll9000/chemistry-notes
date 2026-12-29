@@ -10,6 +10,7 @@
                 {id, ask:"question", to:[["Yes",[steps]], ["No",[steps]]]}   a question and its branches. Branches that don't end come together again.
                                                               Without words on a branch ("") its first box is the choice
      path     [id, ...]     lights a path, for a worked example
+     now      id            the step of the path that a student is on, filled with light orange
      walk     {check:(id, i, words)=>true or false, on:(id, i, words, finished)=>}   students choose the branches. check stops a wrong choice
      W        largest width in px (760)       aria   what the chart shows, in a sentence (needed) */
 (function(){
@@ -51,7 +52,7 @@ const level=(steps,W)=>{ const go=L=>L.forEach(s=>{ if(!s.ask) return; const K=s
 
 function draw(o,W){ level(o._s,W-6); const steps=o._s, now=o.walk?follow(steps,o.picks||[]):{path:o.path||[]}, P=now.path, lit=new Set(P), pairs=new Set(P.slice(1).map((b,i)=>P[i]+">"+b)), some=P.length>0, b=bodyPart(steps,W-6,false,o), lines=[], hot=[], boxes=[], top=[], ask=now.ask;
   const g={
-    box(s,x,y,w,h,t,k){ const on=!some||lit.has(s.id), cur=ask&&ask.id===s.id, [soft,full]=TINT[s.c||""], solid=(s.end||s.first)&&on, fill=!on?"#fff":solid?full:s.ask?ASK:soft, ink=on?C.ink:C.gray, pk=pick(s); boxes.push(`<g${pk!=null?` data-pick="${pk}" role="button" tabindex="0" aria-label="${U.attr(said(s))}" style="cursor:pointer"`:""}><rect x="${f1(x-w/2)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" rx="${s.ask?18:7}" fill="${pk!=null?"#fff":fill}" stroke="${cur||some&&on?LIT:on?C.edge:pk!=null?"#40BAD2":"#9aa7ad"}" stroke-width="${cur?4:some&&on?3:pk!=null?2.5:1.5}"/>${text(k,x,y+h/2,t,{c:pk!=null?"#0e5f72":ink})}</g>`); },
+    box(s,x,y,w,h,t,k){ const on=!some||lit.has(s.id), cur=ask&&ask.id===s.id, [soft,full]=TINT[s.c||""], solid=(s.end||s.first)&&on, fill=!on?"#fff":s.id===o.now?"#fff1d6":solid?full:s.ask?ASK:soft, ink=on?C.ink:C.gray, pk=pick(s); boxes.push(`<g${pk!=null?` data-pick="${pk}" role="button" tabindex="0" aria-label="${U.attr(said(s))}" style="cursor:pointer"`:""}><rect x="${f1(x-w/2)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" rx="${s.ask?18:7}" fill="${pk!=null?"#fff":fill}" stroke="${cur||some&&on?LIT:on?C.edge:pk!=null?"#40BAD2":"#9aa7ad"}" stroke-width="${cur||s.id===o.now?4:some&&on?3:pk!=null?2.5:1.5}"/>${text(k,x,y+h/2,t,{c:pk!=null?"#0e5f72":ink})}</g>`); },
     line(a,c,d,x,y,side){ const on=pairs.has(a+">"+c), col=on?LIT:some?"#9aa7ad":C.edge; (on?hot:lines).push(`<path d="${d}" fill="none" stroke="${col}" stroke-width="${on?3.5:1.75}" stroke-linejoin="round"/><path d="${side?`M${f1(x)} ${f1(y)}l-9 -5.5v11z`:`M${f1(x)} ${f1(y)}l-5.5 -9h11z`}" fill="${col}"/>`); },
     word(s,i,x,y,a){ const t=s.to[i][0]; if(!t) return; const on=pairs.has(s.id+">"+s.to[i][1][0].id), w=wide("name",t), live=ask&&ask.id===s.id; if(live){ const bw=Math.max(56,w+24), cx=a==="start"?x+bw/2:x; top.push(`<g data-pick="${i}" role="button" tabindex="0" aria-label="${U.attr(t)}" style="cursor:pointer"><rect x="${f1(cx-bw/2-4)}" y="${f1(y-21)}" width="${f1(bw+8)}" height="42" fill="transparent"/><rect class="fl-b" x="${f1(cx-bw/2)}" y="${f1(y-16)}" width="${f1(bw)}" height="32" rx="8" fill="#fff" stroke="#40BAD2" stroke-width="2.5"/>${text("name",cx,y,t,{c:"#0e5f72"})}</g>`); return; }
       const cx=a==="start"?x+w/2:x; top.push(`<rect x="${f1(cx-w/2-4)}" y="${f1(y-10)}" width="${f1(w+8)}" height="20" fill="#fff"/>`+text("name",cx,y,t,{c:some&&!on?C.gray:C.ink})); }};
@@ -62,11 +63,11 @@ function draw(o,W){ level(o._s,W-6); const steps=o._s, now=o.walk?follow(steps,o
 F.svg=(o,W)=>draw({...o,_s:tidy(o.steps,"n",true)},W||o.W||760);
 
 /* ---------- on a page ---------- */
-const CSS=`[data-flow] [data-pick]:focus{outline:none}[data-flow] [data-pick]:hover rect:last-of-type,[data-flow] [data-pick]:focus-visible rect:last-of-type{stroke:#E07B00;stroke-width:4}`;
+const CSS=`[data-flow] [data-pick]:focus{outline:none}[data-flow] [data-pick]:hover rect:last-of-type,[data-flow] [data-pick]:focus-visible rect:last-of-type{stroke:#E07B00;stroke-width:4}.fl-side{position:sticky;top:70px;background:#fff;border:1px solid var(--line,#cfdde1);border-radius:12px;padding:12px;min-width:0}@media(max-width:860px){.fl-side{position:static}}`;
 const seen=new Map(), RO=window.ResizeObserver?new ResizeObserver(es=>es.forEach(e=>{ const m=seen.get(e.target); if(m&&Math.abs(e.contentRect.width-m.w)>1) m.paint(); })):null;
 F.mount=(el,opt)=>{ if(!document.getElementById("fl-css")){ const t=document.createElement("style"); t.id="fl-css"; t.textContent=CSS; document.head.append(t); }
-  const old=seen.get(el); if(old) return old.api.set({picks:[],path:undefined,walk:undefined,...opt});
-  let o={picks:[],...opt}; o._s=tidy(o.steps,"n",true); const m={w:0,paint(){ m.w=el.clientWidth; const W=Math.min(o.W||760,m.w||760); if(W<160) return; const f=el.contains(document.activeElement); el.innerHTML=draw(o,W); if(f){ const n=el.querySelector("[data-pick]"); if(n) n.focus({preventScroll:true}); else { el.tabIndex=-1; el.focus({preventScroll:true}); } } }};
+  const old=seen.get(el); if(old) return old.api.set({picks:[],path:undefined,now:undefined,walk:undefined,...opt});
+  let o={picks:[],...opt}; o._s=tidy(o.steps,"n",true); const m={w:0,paint(){ const cs=getComputedStyle(el); m.w=el.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0); const W=Math.min(o.W||760,m.w||760); if(W<160) return; const f=el.contains(document.activeElement); el.innerHTML=draw(o,W); if(f){ const n=el.querySelector("[data-pick]"); if(n) n.focus({preventScroll:true}); else { el.tabIndex=-1; el.focus({preventScroll:true}); } } }};
   const api=m.api={ get now(){ const f=follow(o._s,o.picks); return {ask:f.ask&&f.ask.id,path:f.path,done:!!f.done}; },
     pick(i){ const f=follow(o._s,o.picks); if(!f.ask||!f.ask.to[i]) return false; const a=f.ask, t=a.to[i][0]||said(a.to[i][1][0]); if(o.walk&&o.walk.check&&o.walk.check(a.id,i,t)!==true) return false; o.picks=[...o.picks,i]; m.paint(); const d=!!follow(o._s,o.picks).done; if(o.walk&&o.walk.on) o.walk.on(a.id,i,t,d); return true; },
     undo(){ o.picks=o.picks.slice(0,-1); m.paint(); return api; }, reset(){ o.picks=[]; m.paint(); return api; },
