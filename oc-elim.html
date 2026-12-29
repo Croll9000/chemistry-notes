@@ -10,6 +10,8 @@
 <link rel="stylesheet" href="site.css?v=dd45dcc214">
 <link rel="stylesheet" href="lewis-builder.css?v=056bcea6ea">
 <link rel="stylesheet" href="organic-builder.css?v=89b639e624">
+<link rel="stylesheet" href="work.css?v=7abc4132be">
+<link rel="stylesheet" href="organic-steps.css?v=685031755c">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -90,6 +92,29 @@
     <div id="ma-host"></div>
   </section>
 
+  <div class="part enr" id="p5" data-short="Predicting Products"><div class="pn"><small>Part</small><span>5</span></div><h2>Predicting the Products</h2></div>
+
+  <section class="note enr">
+    <div class="tile"><h2>Predicting the Alkene</h2></div>
+    <div class="body">
+      <div class="prose"><p>Predicting an elimination takes two decisions. The first is easy, because the –OH or the halogen is the group that leaves. The second is which neighboring carbon loses an H. Zaitsev’s rule answers that question.</p>
+<p>Sometimes there is no choice to make. If the group is on the end of the chain, or if both neighbors are the same, only one alkene can form. In 2-propanol, both neighbors are CH<sub>3</sub> groups, so the product is propene either way.</p>
+<p>Dehydration turns a plant product into plastic. A company in Brazil ferments sugarcane into ethanol, removes water from the ethanol to make ethene, and links the ethene into polyethylene. The plastic is the same as polyethylene made from oil.</p></div><!--/prose-->
+<ol class="os-ol"><li><b>Find the leaving group,</b> and mark the carbon that holds it.</li><li><b>Look at each neighboring carbon,</b> and count its H atoms. A carbon with no H can’t be used.</li><li><b>Remove the H from the neighbor with fewer H atoms.</b></li><li><b>Draw a C=C between those two carbons.</b></li><li><b>Write the small molecule.</b> An alcohol gives H<sub>2</sub>O. A halide gives HBr or HCl, which reacts with the base to form water and a salt.</li><li><b>Name the alkene,</b> starting the numbers from the end closer to the double bond.</li></ol>
+      <div id="wx-pr"></div>
+    </div>
+  </section>
+
+  <section class="lab" id="tk">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Take Apart and Rebuild</h3></div>
+    <div id="tk-host"></div>
+  </section>
+
+  <section class="lab" id="ag">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Draw the Arrows</h3></div>
+    <div id="ag-host"></div>
+  </section>
+
   <section class="lab" id="pp">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Predict the Alkene</h3></div>
     <div id="pp-host"></div>
@@ -109,6 +134,8 @@
 <script src="site.js?v=76722b4b08"></script>
 <script src="lewis-builder.js?v=36513c91e9"></script>
 <script src="organic-builder.js?v=0c5786e33a"></script>
+<script src="work.js?v=10999041af"></script><script>AS.WORK.use()</script>
+<script src="organic-steps.js?v=fae05fd98c"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -120,8 +147,12 @@ F("f-e2",`<div class="rx-eq" style="font-size:19px">CH<sub>3</sub>CHBrCH<sub>2</
 F("f-z",O.figRow([["CC(O)CC", "2-butanol"], ["CC=CC", "2-butene (major)", "skel"], ["C=CCC", "1-butene (minor)", "skel"]],{L:38}));
 O.MechDemo(A.$("#ma-host"),{arrows:true,how:"Press Play, or step through the mechanism one stage at a time. Each curved arrow shows where a pair of electrons moves.",list:[{"label": "E1: 2-butanol + H₂SO₄", "a": "CC(O)CC", "R": ["H2SO4", "heat2"]}, {"label": "E2: 2-bromobutane + KOH", "a": "CC(Br)CC", "R": ["KOH"]}]});
 O.ProductGame(A.$("#pp-host"),{"items": [{"a": "CCO", "R": ["H2SO4", "heat2"]}, {"a": "CC(O)CC", "R": ["H2SO4", "heat2"]}, {"a": "CC(C)(C)O", "R": ["H2SO4", "heat2"]}, {"a": "CC(Br)CC", "R": ["KOH"]}, {"a": "CCCBr", "R": ["KOH"]}, {"a": "CC(O)CCC", "R": ["H2SO4", "heat2"]}], "how": "Build the main alkene product. Use Zaitsev's rule when more than one alkene could form."});
+O.workRx(A.$("#wx-pr"),[{"label": "3-pentanol", "ask": "Predict the products when 3-pentanol is heated to 180 °C with sulfuric acid.", "rx": {"k": "elim", "r": ["CCC(O)CC"]}, "steps": [["The –OH leaves. Both neighbors have 2 H atoms, so either one can lose an H.", "START"], ["The two carbons that lost atoms make a double bond. The –OH and H make water.", "END"], ["Write the equation.", "=C5H11OH → C5H10 + H2O"], ["Name the alkene. The C=C starts at carbon 2.", "2-pentene"]]}, {"label": "2-methyl-2-butanol", "ask": "Predict the main product when 2-methyl-2-butanol loses water.", "rx": {"k": "elim", "r": ["CC(C)(O)CC"]}, "steps": [["The –OH carbon has three neighbors. Two are CH<sub>3</sub>, and one is CH<sub>2</sub>. The CH<sub>2</sub> has fewer H atoms.", "START"], ["The double bond forms between the –OH carbon and that CH<sub>2</sub> carbon.", "END"], ["Name the main product.", "2-methyl-2-butene"]]}],{enr:true});
+O.takeApart(A.$("#tk-host"),{"items": [{"k": "elim", "r": ["CCO"], "cond": "H₂SO₄, 180 °C", "why": "Ethene can go on to make polyethylene."}, {"k": "elim", "r": ["CC(O)C"], "cond": "H₂SO₄, 180 °C", "why": "Both neighbors are the same, so only one alkene can form."}, {"k": "elim", "r": ["CC(O)CC"], "cond": "H₂SO₄, 180 °C", "why": "The H came from the neighbor with fewer H atoms."}, {"k": "elim", "r": ["CC(Br)CC"], "cond": "KOH in hot ethanol", "why": "The HBr reacts with the base, so the final products are the alkene, KBr and water."}]});
+O.arrowGame(A.$("#ag-host"),{"items": [{"label": "2-butanol, hot H<sub>2</sub>SO<sub>4</sub> (E1)", "a": "CC(O)CC", "R": ["H2SO4", "heat2"], "why": "The H⁺ catalyst is returned at the end."}, {"label": "2-bromobutane + OH<sup>−</sup> in hot ethanol (E2)", "a": "CC(Br)CC", "R": ["KOH"], "why": "All of the arrows are in one step."}]});
+O.cite(["Polyethylene made from sugarcane ethanol: <a href=\"https://en.wikipedia.org/wiki/Renewable_polyethylene\" target=\"_blank\" rel=\"noopener\">Renewable polyethylene</a>, Wikipedia."]);
 A.VocabCheck(A.$("#vc-host"),[{"s": "A reaction that removes an H and a group to form a double bond is ___.", "a": "elimination"}, {"s": "Elimination through a carbocation is ___.", "a": "E1"}, {"s": "One-step elimination by a base is ___.", "a": "E2"}, {"s": "The rule that the more substituted alkene forms is ___'s rule.", "a": "Zaitsev"}]);
-A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which product forms when ethanol is heated to 180 °C with concentrated H<sub>2</sub>SO<sub>4</sub>?", "choices": ["ethene", "ethane", "diethyl ether", "ethanoic acid"], "ans": 1, "explain": "Dehydration (elimination)."}, {"type": "mc", "stem": "Elimination reactions are the reverse of", "choices": ["addition reactions", "combustion reactions", "esterification reactions", "fermentation reactions"], "ans": 1, "explain": "Addition opens a double bond; elimination forms one."}, {"type": "mc", "stem": "What is the major product when 2-butanol undergoes dehydration?", "choices": ["1-butene", "2-butene", "butane", "butanone"], "ans": 2, "explain": "Zaitsev's rule."}, {"type": "mc", "stem": "Which conditions favor elimination over substitution for a haloalkane?", "choices": ["aqueous NaOH, gentle warming", "KOH in hot ethanol", "cold water", "UV light"], "ans": 2, "explain": "Hot ethanolic base removes H<sup>+</sup>."}, {"type": "cr", "stem": "2-Bromobutane reacts with KOH in hot ethanol. Two alkenes can form. Name both, identify the major product, and explain your choice.", "parts": ["Products and explanation"], "model": ["1-Butene and 2-butene. 2-Butene is the major product (Zaitsev's rule): it is the more substituted alkene, formed by removing H from the neighboring carbon with fewer hydrogens."], "noCredit": "Naming only one alkene, or choosing 1-butene."}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which product forms when ethanol is heated to 180 °C with concentrated H<sub>2</sub>SO<sub>4</sub>?", "choices": ["ethene", "ethane", "diethyl ether", "ethanoic acid"], "ans": 1, "explain": "Dehydration (elimination)."}, {"type": "mc", "stem": "Elimination reactions are the reverse of", "choices": ["addition reactions", "combustion reactions", "esterification reactions", "fermentation reactions"], "ans": 1, "explain": "Addition opens a double bond; elimination forms one."}, {"type": "mc", "stem": "What is the major product when 2-butanol undergoes dehydration?", "choices": ["1-butene", "2-butene", "butane", "butanone"], "ans": 2, "explain": "Zaitsev's rule."}, {"type": "mc", "stem": "Which conditions favor elimination over substitution for a haloalkane?", "choices": ["aqueous NaOH, gentle warming", "KOH in hot ethanol", "cold water", "UV light"], "ans": 2, "explain": "Hot ethanolic base removes H<sup>+</sup>."}, {"type": "mc", "stem": "How many different alkenes can form when water is removed from 3-pentanol, ignoring cis and trans isomers?", "choices": ["1", "2", "3", "0"], "ans": 1, "why": ["", "Compare the two neighboring carbons. Are they different?", "Only the two neighboring carbons can lose an H.", "Each neighbor has H atoms that can leave."], "explain": "Both neighbors are the same, so removing an H from either one gives 2-pentene."}, {"type": "cr", "stem": "2-Bromobutane reacts with KOH in hot ethanol. Two alkenes can form. Name both, identify the major product, and explain your choice.", "parts": ["Products and explanation"], "model": ["1-Butene and 2-butene. 2-Butene is the major product (Zaitsev's rule): it is the more substituted alkene, formed by removing H from the neighboring carbon with fewer hydrogens."], "noCredit": "Naming only one alkene, or choosing 1-butene."}, {"type": "cr", "stem": "2-Methyl-2-propanol is heated with concentrated sulfuric acid. Write the name of the alkene that forms and the formula of the other product, and explain why only one alkene is possible.", "parts": ["Products", "Explanation"], "model": ["2-Methylpropene; H<sub>2</sub>O", "All three neighboring carbons are the same (CH<sub>3</sub> groups), so removing an H from any of them gives the same alkene."], "noCredit": "Naming 2-methyl-1-propanol, or giving H<sub>2</sub> as the other product."}]);
 
 })();</script>
 <script>AS.U3.addSources("oc-elim");AS.completion(document.querySelector(".wrap"),"oc-elim");AS.chrome("oc-elim");</script>

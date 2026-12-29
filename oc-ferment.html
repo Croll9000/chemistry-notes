@@ -10,6 +10,8 @@
 <link rel="stylesheet" href="site.css?v=dd45dcc214">
 <link rel="stylesheet" href="lewis-builder.css?v=056bcea6ea">
 <link rel="stylesheet" href="organic-builder.css?v=89b639e624">
+<link rel="stylesheet" href="work.css?v=7abc4132be">
+<link rel="stylesheet" href="organic-steps.css?v=685031755c">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -38,6 +40,19 @@
     </div>
   </section>
 
+  <section class="note">
+    <div class="tile"><h2>Fermentation as a Fuel Source</h2></div>
+    <div class="body">
+      <div class="prose"><p>Yeast can’t digest the starch in corn directly, so fuel makers first break the starch into glucose. Then yeast ferments the glucose. The mixture is distilled to separate the ethanol from the water, because ethanol has a lower boiling point.</p>
+<p>Corn is the main source of the ethanol made in the United States. Almost all of the gasoline sold in the country contains some of it, about 10% by volume.</p>
+<p>Yeast makes ethanol only when there is no oxygen. With plenty of oxygen, yeast cells break glucose down all the way to CO<sub>2</sub> and H<sub>2</sub>O instead, so <span class="kb">fermentation tanks are sealed to keep air out</span>.</p></div><!--/prose-->
+<ul>
+        <li>No oxygen: ethanol and CO<sub>2</sub>. With oxygen: CO<sub>2</sub> and H<sub>2</sub>O.</li>
+      </ul>
+<table class="cmp"><caption style="caption-side:top;font-weight:700;padding-bottom:6px">What happens to one glucose molecule</caption><tr><th></th><th>Without oxygen</th><th>With oxygen</th></tr><tr><td>Reaction</td><td>fermentation</td><td>cellular respiration</td></tr><tr><td>Products</td><td>2 C<sub>2</sub>H<sub>5</sub>OH + 2 CO<sub>2</sub></td><td>6 CO<sub>2</sub> + 6 H<sub>2</sub>O</td></tr></table>
+    </div>
+  </section>
+
   <section class="lab" id="mf">
     <div class="lab-h"><span class="tag t-anim">Animation</span><h3>Watch Fermentation</h3></div>
     <div id="mf-host"></div>
@@ -46,6 +61,26 @@
   <section class="lab" id="sim">
     <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Fermentation Simulator</h3></div>
     <div id="sim-host"></div>
+  </section>
+
+  <div class="part" id="p2" data-short="Predicting Products"><div class="pn"><small>Part</small><span>2</span></div><h2>Predicting the Products</h2></div>
+
+  <section class="note">
+    <div class="tile"><h2>Predicting the Products of Fermentation</h2></div>
+    <div class="body">
+      <div class="prose"><p>Fermentation always gives the same two products, so the prediction is about how much of each one forms. Glucose has 6 carbon atoms. Each ethanol molecule takes 2 of them, and each CO<sub>2</sub> takes 1.</p>
+<p>Some sugars are made of two rings joined together, such as sucrose, C<sub>12</sub>H<sub>22</sub>O<sub>11</sub>. Water splits sucrose into two 6-carbon sugars first, and then both of them ferment.</p></div><!--/prose-->
+<ol class="os-ol"><li><b>Recognize the reaction.</b> Look for a sugar as the reactant and yeast (or enzymes) as the catalyst.</li><li><b>Write the two products:</b> C<sub>2</sub>H<sub>5</sub>OH and CO<sub>2</sub>.</li><li><b>Balance the equation.</b> One C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> makes 2 C<sub>2</sub>H<sub>5</sub>OH and 2 CO<sub>2</sub>.</li><li><b>Use the coefficients</b> to scale up. Ten glucose molecules make 20 ethanol molecules and 20 CO<sub>2</sub> molecules.</li></ol>
+<ul>
+        <li><span class="kg">1 glucose makes 2 ethanol and 2 CO<sub>2</sub>.</span></li>
+      </ul>
+      <div id="wx-pr"></div>
+    </div>
+  </section>
+
+  <section class="lab" id="fe">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Complete the Fermentation Equation</h3></div>
+    <div id="fe-host"></div>
   </section>
 
   <section class="lab" id="sf">
@@ -67,6 +102,8 @@
 <script src="site.js?v=76722b4b08"></script>
 <script src="lewis-builder.js?v=36513c91e9"></script>
 <script src="organic-builder.js?v=0c5786e33a"></script>
+<script src="work.js?v=10999041af"></script><script>AS.WORK.use()</script>
+<script src="organic-steps.js?v=fae05fd98c"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -76,8 +113,11 @@ F("f-ferm",O.rxFig([["OCC(O)C(O)C(O)C(O)C=O", {"how": "skel", "cap": "glucose"}]
 O.MechDemo(A.$("#mf-host"),{arrows:false,how:"Press Play to watch the atoms rearrange, or step through one stage at a time.",list:[{"label": "Glucose + yeast", "a": "OCC(O)C(O)C(O)C(O)C=O", "R": ["yeast"]}]});
 O.RxSim(A.$("#sim-host"),{"name": "fermentation", "match": "Fermentation", "pattern": "glucose <small>(yeast)</small> → ethanol + carbon dioxide", "slots": [{"label": "The sugar", "short": "glucose", "build": false, "opts": [["OCC(O)C(O)C(O)C(O)C=O", "glucose (open chain)", "skel"]]}], "partner": {"label": "Choose the conditions", "opts": [{"R": ["yeast"], "label": "Yeast", "sub": "no oxygen, warm", "cond": true}, {"R": [], "label": "No yeast", "sub": "just sugar water", "cond": true}]}, "what": "<p>Enzymes in the yeast broke each glucose molecule into two ethanol molecules and two carbon dioxide molecules: C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> → 2C<sub>2</sub>H<sub>5</sub>OH + 2CO<sub>2</sub>.</p>", "how": "Choose the starting molecule (or build your own), choose what to add, then press <b>React</b>. The animation plays slowly; use the Speed buttons under it to change that, or step through it one stage at a time."});
 P.TapSort(A.$("#sf-host"),{prompt:"This reaction is…",how:"Fat + base → saponification. Sugar → ethanol + CO<sub>2</sub> → fermentation. Acid + alcohol → esterification.",hint:{"s": "Saponification starts with a fat and a strong base. Check the reactants.", "f": "Fermentation starts with a sugar. Check the reactants.", "e": "Esterification starts with an organic acid and an alcohol. Check the reactants."},choices:[["s", "saponification"], ["f", "fermentation"], ["e", "esterification"]],items:[["fat + 3 NaOH → glycerol + 3 soap", "s", "A fat and a base make soap."], ["C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> → 2 C<sub>2</sub>H<sub>5</sub>OH + 2 CO<sub>2</sub>", "f", "Sugar → ethanol + CO<sub>2</sub>."], ["CH<sub>3</sub>COOH + C<sub>2</sub>H<sub>5</sub>OH → CH<sub>3</sub>COOC<sub>2</sub>H<sub>5</sub> + H<sub>2</sub>O", "e", "Acid + alcohol → ester + water."], ["yeast turns grape sugar into ethanol", "f", "Yeast enzymes ferment the sugar."], ["an oil is boiled with lye (NaOH)", "s", "A fat and a strong base."], ["methanol and butanoic acid make an apple-scented compound", "e", "An acid and an alcohol form an ester."]]});
+O.workRx(A.$("#wx-pr"),[{"label": "check the atoms", "ask": "Show that C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> → 2 C<sub>2</sub>H<sub>5</sub>OH + 2 CO<sub>2</sub> is balanced.", "steps": [["Count carbon in the products. Each ethanol has 2, and each CO<sub>2</sub> has 1.", "2(2) + 2(1) = 6 C"], ["Count hydrogen. Each ethanol has 6.", "2(6) = 12 H"], ["Count oxygen. Each ethanol has 1, and each CO<sub>2</sub> has 2.", "2(1) + 2(2) = 6 O"], ["The totals match one glucose molecule.", "=C6H12O6 → 2 C2H5OH + 2 CO2"]]}, {"label": "using moles", "ask": "How many moles of ethanol form when 3.0 moles of glucose ferment completely?", "steps": [["Write the balanced equation.", "=C6H12O6 → 2 C2H5OH + 2 CO2"], ["Read the coefficients.", "1 mol glucose makes 2 mol ethanol"], ["Multiply by the mole ratio.", "3.0 mol glucose × <span class=\"frac\"><span>2 mol ethanol</span><span>1 mol glucose</span></span>"], ["Give the answer with units.", "6.0 mol ethanol"]]}]);
+O.fillEq(A.$("#fe-host"),{"how": "Type the missing coefficients and formulas. The table counts the atoms on each side as you type.", "items": [{"q": "Balance the fermentation of glucose.", "eq": ["C6H12O6 → ", {"n": 2}, " C2H5OH + ", {"n": 2}, " CO2"], "tally": true, "hint": ["Compare the C atoms on each side in the table.", "Hydrogen is only in ethanol. How many ethanol molecules hold 12 H?", "Two ethanol molecules hold 12 H and 4 C. The other 2 C go into CO<sub>2</sub>."], "why": "There are 6 C, 12 H and 6 O on each side."}, {"q": "Write the formula of the gas that forms.", "eq": ["C6H12O6 → 2 C2H5OH + 2 ", {"f": "CO2"}], "tally": true, "hint": ["Subtract the atoms in 2 ethanol molecules from the glucose.", "After subtracting, 2 C and 4 O are left for two gas molecules.", "Each gas molecule has 1 C and 2 O."], "why": "This gas makes bread rise."}, {"q": "Five glucose molecules ferment.", "eq": ["5 C6H12O6 → ", {"n": 10}, " C2H5OH + ", {"n": 10}, " CO2"], "tally": true, "hint": ["Each glucose makes 2 ethanol. How many do 5 make?", "Multiply every coefficient in the equation for one glucose by 5.", "5 × 2 gives both coefficients."], "why": "Every coefficient was multiplied by 5."}, {"q": "Water splits sucrose, and then both sugars ferment.", "eq": ["C12H22O11 + H2O → ", {"n": 4}, " C2H5OH + ", {"n": 4}, " CO2"], "tally": true, "hint": ["Sucrose makes two 6-carbon sugars. How much does each one make?", "Each 6-carbon sugar makes 2 ethanol and 2 CO<sub>2</sub>.", "There are 12 C on the left. Each pair of one ethanol and one CO<sub>2</sub> uses 3 C."], "why": "Two 6-carbon sugars each make 2 ethanol and 2 CO<sub>2</sub>."}]});
+O.cite(["Corn, yeast and ethanol in U.S. gasoline: U.S. Energy Information Administration, <a href=\"https://www.eia.gov/energyexplained/biofuels/ethanol.php\" target=\"_blank\" rel=\"noopener\">Biofuels Explained: Ethanol</a>."]);
 A.VocabCheck(A.$("#vc-host"),[{"s": "A sugar broken down into ethanol and carbon dioxide is ___.", "a": "fermentation"}, {"s": "The catalysts in fermentation are ___ made by yeast.", "a": "enzymes"}, {"s": "The gas that inflates a balloon over fermenting sugar is carbon ___.", "a": "dioxide"}]);
-A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which products are formed by the fermentation of glucose?", "choices": ["ethanol and carbon dioxide", "ethanol and water", "methanol and carbon dioxide", "glycerol and soap"], "ans": 1, "explain": "C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> → 2 C<sub>2</sub>H<sub>5</sub>OH + 2 CO<sub>2</sub>."}, {"type": "mc", "stem": "In fermentation, the yeast enzymes act as", "choices": ["reactants", "products", "catalysts", "solvents"], "ans": 3, "explain": "Enzymes are biological catalysts."}, {"type": "mc", "stem": "Given the reaction: C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> → 2 C<sub>2</sub>H<sub>5</sub>OH + 2 CO<sub>2</sub>. Which type of reaction is represented?", "choices": ["esterification", "fermentation", "polymerization", "saponification"], "ans": 2, "explain": "Sugar → ethanol + carbon dioxide."}, {"type": "mc", "stem": "How many molecules of ethanol form from one molecule of glucose in fermentation?", "choices": ["1", "2", "3", "6"], "ans": 2, "explain": "The coefficient of C<sub>2</sub>H<sub>5</sub>OH is 2."}, {"type": "cr", "stem": "Yeast, sugar and warm water are placed in a bottle with a balloon stretched over its mouth. Over an hour the balloon inflates. Identify the gas that fills the balloon, and name the reaction that produces it.", "parts": ["Gas and reaction"], "model": ["Carbon dioxide; fermentation (the yeast breaks down the sugar into ethanol and CO<sub>2</sub>)."], "noCredit": "Oxygen, or calling the reaction combustion."}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which products are formed by the fermentation of glucose?", "choices": ["ethanol and carbon dioxide", "ethanol and water", "methanol and carbon dioxide", "glycerol and soap"], "ans": 1, "explain": "C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> → 2 C<sub>2</sub>H<sub>5</sub>OH + 2 CO<sub>2</sub>."}, {"type": "mc", "stem": "In fermentation, the yeast enzymes act as", "choices": ["reactants", "products", "catalysts", "solvents"], "ans": 3, "explain": "Enzymes are biological catalysts."}, {"type": "mc", "stem": "Given the reaction: C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> → 2 C<sub>2</sub>H<sub>5</sub>OH + 2 CO<sub>2</sub>. Which type of reaction is represented?", "choices": ["esterification", "fermentation", "polymerization", "saponification"], "ans": 2, "explain": "Sugar → ethanol + carbon dioxide."}, {"type": "mc", "stem": "How many molecules of ethanol form from one molecule of glucose in fermentation?", "choices": ["1", "2", "3", "6"], "ans": 2, "explain": "The coefficient of C<sub>2</sub>H<sub>5</sub>OH is 2."}, {"type": "mc", "stem": "How many moles of carbon dioxide form when 4.0 moles of glucose ferment completely?", "choices": ["2.0 mol", "4.0 mol", "8.0 mol", "24 mol"], "ans": 3, "why": ["Look at the coefficients. Does more CO<sub>2</sub> form, or less?", "The mole ratio of glucose to CO<sub>2</sub> is not 1 to 1.", "", "Not all 6 carbon atoms become CO<sub>2</sub>. Where do the others go?"], "explain": "1 mol of glucose makes 2 mol of CO<sub>2</sub>, so 4.0 mol makes 8.0 mol."}, {"type": "cr", "stem": "Yeast, sugar and warm water are placed in a bottle with a balloon stretched over its mouth. Over an hour the balloon inflates. Identify the gas that fills the balloon, and name the reaction that produces it.", "parts": ["Gas and reaction"], "model": ["Carbon dioxide; fermentation (the yeast breaks down the sugar into ethanol and CO<sub>2</sub>)."], "noCredit": "Oxygen, or calling the reaction combustion."}, {"type": "cr", "stem": "A fermentation tank contains glucose, water and yeast. Write the balanced equation for the reaction, and explain why the tank is sealed to keep air out.", "parts": ["Balanced equation", "Explanation"], "model": ["C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> → 2 C<sub>2</sub>H<sub>5</sub>OH + 2 CO<sub>2</sub>", "Yeast makes ethanol only when there is no oxygen (or: with oxygen, the yeast would make CO<sub>2</sub> and H<sub>2</sub>O instead of ethanol)."], "noCredit": "Including O<sub>2</sub> or yeast as a reactant."}]);
 
 })();</script>
 <script>AS.U3.addSources("oc-ferment");AS.completion(document.querySelector(".wrap"),"oc-ferment");AS.chrome("oc-ferment");</script>

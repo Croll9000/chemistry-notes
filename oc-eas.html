@@ -10,6 +10,8 @@
 <link rel="stylesheet" href="site.css?v=dd45dcc214">
 <link rel="stylesheet" href="lewis-builder.css?v=056bcea6ea">
 <link rel="stylesheet" href="organic-builder.css?v=89b639e624">
+<link rel="stylesheet" href="work.css?v=7abc4132be">
+<link rel="stylesheet" href="organic-steps.css?v=685031755c">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -42,6 +44,31 @@
     <div id="mb-host"></div>
   </section>
 
+  <div class="part enr" id="p2" data-short="Predicting Products"><div class="pn"><small>Part</small><span>2</span></div><h2>Predicting the Products</h2></div>
+
+  <section class="note enr">
+    <div class="tile"><h2>Predicting the Product on a Benzene Ring</h2></div>
+    <div class="body">
+      <div class="prose"><p>To predict the product, find the electrophile that the catalyst makes, and put it in place of one H on the ring. The ring keeps its six carbons and its shared electrons. <span class="kb">Benzene, C<sub>6</sub>H<sub>6</sub>, becomes C<sub>6</sub>H<sub>5</sub>–E, where E is the electrophile.</span></p>
+<p>Other electrophiles work the same way. When benzene is mixed with nitric acid and sulfuric acid, the electrophile is NO<sub>2</sub><sup>+</sup>. It replaces an H, and the products are nitrobenzene, C<sub>6</sub>H<sub>5</sub>NO<sub>2</sub>, and water. Most nitrobenzene is turned into aniline, which is used to make dyes, medicines and plastics.</p></div><!--/prose-->
+<ol class="os-ol"><li><b>Find the ring.</b> The pattern C<sub>6</sub>H<sub>6</sub>, or a ring with a circle or three double bonds, tells you to expect substitution.</li><li><b>Find the electrophile.</b> Br<sub>2</sub> with FeBr<sub>3</sub> acts as Br<sup>+</sup>. Cl<sub>2</sub> with FeCl<sub>3</sub> acts as Cl<sup>+</sup>. HNO<sub>3</sub> with H<sub>2</sub>SO<sub>4</sub> makes NO<sub>2</sub><sup>+</sup>.</li><li><b>Replace one H on the ring with the electrophile.</b> All six carbons of benzene are the same, so any H can be replaced.</li><li><b>Write the second product.</b> The H leaves as HBr, HCl or H<sub>2</sub>O.</li></ol>
+      <div id="wx-pr"></div>
+    </div>
+  </section>
+
+  <section class="lab" id="tk">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Take Apart and Rebuild</h3></div>
+    <div id="tk-host"></div>
+  </section>
+
+  <section class="note enr">
+    <div class="tile"><h2>Alkene or Benzene?</h2></div>
+    <div class="body">
+      <div class="prose"><p>A structure of benzene is often drawn with three double bonds, so it is easy to mistake it for an alkene. Check for a six-carbon ring with alternating double and single bonds. If you see one, atoms are swapped on the ring, and nothing is added across it.</p></div><!--/prose-->
+<table class="cmp"><caption style="caption-side:top;font-weight:700;padding-bottom:6px">The same halogen, two different reactions</caption><tr><th></th><th>Cyclohexene, C<sub>6</sub>H<sub>10</sub></th><th>Benzene, C<sub>6</sub>H<sub>6</sub></th></tr><tr><td>With Br<sub>2</sub></td><td>addition</td><td>substitution</td></tr><tr><td>Catalyst</td><td>none needed</td><td>FeBr<sub>3</sub></td></tr><tr><td>Organic product</td><td>C<sub>6</sub>H<sub>10</sub>Br<sub>2</sub></td><td>C<sub>6</sub>H<sub>5</sub>Br</td></tr><tr><td>Other product</td><td>none</td><td>HBr</td></tr></table>
+    </div>
+  </section>
+
   <section class="lab" id="pp">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Predict the Product</h3></div>
     <div id="pp-host"></div>
@@ -61,6 +88,8 @@
 <script src="site.js?v=76722b4b08"></script>
 <script src="lewis-builder.js?v=36513c91e9"></script>
 <script src="organic-builder.js?v=0c5786e33a"></script>
+<script src="work.js?v=10999041af"></script><script>AS.WORK.use()</script>
+<script src="organic-steps.js?v=fae05fd98c"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -69,8 +98,11 @@ A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:1
 F("f-eas",`<div class="rx-eq" style="font-size:19px">C<sub>6</sub>H<sub>6</sub> + Br<sub>2</sub> <span style="font-size:14px">(FeBr<sub>3</sub>)</span> → C<sub>6</sub>H<sub>5</sub>Br + HBr</div>`);
 O.MechDemo(A.$("#mb-host"),{arrows:true,how:"Press Play, or step through the mechanism one stage at a time. Each curved arrow shows where a pair of electrons moves.",list:[{"label": "Benzene + Br₂", "a": "C1=CC=CC=C1", "R": ["Br2", "FeX"]}, {"label": "Benzene + Cl₂", "a": "C1=CC=CC=C1", "R": ["Cl2", "FeX"]}]});
 O.ProductGame(A.$("#pp-host"),{"items": [{"a": "C1=CC=CC=C1", "R": ["Br2", "FeX"]}, {"a": "C1=CC=CC=C1", "R": ["Cl2", "FeX"]}, {"a": "C=CC", "R": ["Br2"]}]});
+O.workRx(A.$("#wx-pr"),[{"label": "benzene + Cl<sub>2</sub>", "ask": "Predict the products when benzene reacts with chlorine and an FeCl<sub>3</sub> catalyst.", "rx": {"k": "sub", "r": ["C1=CC=CC=C1", "ClCl"]}, "steps": [["One C–H bond on the ring and the Cl–Cl bond break. The double bonds stay.", "START"], ["One Cl takes the place of the H. The H leaves with the other Cl.", "END"], ["Write the equation.", "=C6H6 + Cl2 → C6H5Cl + HCl"], ["Name the organic product.", "chlorobenzene"]]}],{enr:true});
+O.takeApart(A.$("#tk-host"),{"items": [{"k": "sub", "r": ["C1=CC=CC=C1", "BrBr"], "lab": "C6H6 + Br2", "cond": "FeBr₃", "why": "The ring still has its shared electrons."}, {"k": "sub", "r": ["C1=CC=CC=C1", "ClCl"], "lab": "C6H6 + Cl2", "cond": "FeCl₃", "why": "Two products formed, as in every substitution."}]});
+O.cite(["Nitrobenzene made from benzene and nitric acid, and its use to make aniline: Agency for Toxic Substances and Disease Registry, <a href=\"https://www.atsdr.cdc.gov/toxprofiles/tp140-c5.pdf\" target=\"_blank\" rel=\"noopener\">Toxicological Profile for Nitrobenzene, Chapter 5</a>."]);
 A.VocabCheck(A.$("#vc-host"),[{"s": "Benzene reacts with Br<sub>2</sub> by electrophilic aromatic ___.", "a": "substitution"}, {"s": "The catalyst for brominating benzene is iron(III) ___.", "a": "bromide"}, {"s": "Besides bromobenzene, the bromination of benzene produces ___.", "a": "HBr"}]);
-A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Why does benzene undergo substitution instead of addition with Br<sub>2</sub>?", "choices": ["Benzene has no double bonds.", "Addition would destroy the stable ring of shared electrons.", "Bromine cannot react with carbon.", "Benzene is saturated."], "ans": 2, "explain": "Substitution keeps the aromatic ring."}, {"type": "mc", "stem": "Which products form when benzene reacts with Br<sub>2</sub> and an FeBr<sub>3</sub> catalyst?", "choices": ["C<sub>6</sub>H<sub>5</sub>Br and HBr", "C<sub>6</sub>H<sub>6</sub>Br<sub>2</sub> only", "C<sub>6</sub>H<sub>12</sub> and Br<sub>2</sub>", "C<sub>6</sub>H<sub>5</sub>Br and H<sub>2</sub>"], "ans": 1, "explain": "One H is replaced; HBr forms."}, {"type": "mc", "stem": "What is the role of FeBr<sub>3</sub> in this reaction?", "choices": ["It is the nucleophile.", "It is a catalyst that makes one Br strongly positive.", "It is the product.", "It adds across the ring."], "ans": 2, "explain": "It pulls on Br<sub>2</sub> to make an electrophile."}, {"type": "mc", "stem": "In electrophilic aromatic substitution, the electrophile replaces", "choices": ["a carbon atom", "a hydrogen atom", "a double bond", "the whole ring"], "ans": 2, "explain": "One H on the ring is swapped out."}, {"type": "cr", "stem": "Propene and benzene each react with Br<sub>2</sub>. Describe how the products differ, and explain why benzene reacts differently.", "parts": ["Comparison and explanation"], "model": ["Propene adds Br<sub>2</sub> across its double bond to give one product, 1,2-dibromopropane. Benzene substitutes one H for Br, giving bromobenzene and HBr, because addition would destroy its stable ring of shared electrons."], "noCredit": "Saying both reactions are addition."}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Why does benzene undergo substitution instead of addition with Br<sub>2</sub>?", "choices": ["Benzene has no double bonds.", "Addition would destroy the stable ring of shared electrons.", "Bromine cannot react with carbon.", "Benzene is saturated."], "ans": 2, "explain": "Substitution keeps the aromatic ring."}, {"type": "mc", "stem": "Which products form when benzene reacts with Br<sub>2</sub> and an FeBr<sub>3</sub> catalyst?", "choices": ["C<sub>6</sub>H<sub>5</sub>Br and HBr", "C<sub>6</sub>H<sub>6</sub>Br<sub>2</sub> only", "C<sub>6</sub>H<sub>12</sub> and Br<sub>2</sub>", "C<sub>6</sub>H<sub>5</sub>Br and H<sub>2</sub>"], "ans": 1, "explain": "One H is replaced; HBr forms."}, {"type": "mc", "stem": "What is the role of FeBr<sub>3</sub> in this reaction?", "choices": ["It is the nucleophile.", "It is a catalyst that makes one Br strongly positive.", "It is the product.", "It adds across the ring."], "ans": 2, "explain": "It pulls on Br<sub>2</sub> to make an electrophile."}, {"type": "mc", "stem": "In electrophilic aromatic substitution, the electrophile replaces", "choices": ["a carbon atom", "a hydrogen atom", "a double bond", "the whole ring"], "ans": 2, "explain": "One H on the ring is swapped out."}, {"type": "mc", "stem": "Benzene reacts with nitric acid, HNO<sub>3</sub>, and a sulfuric acid catalyst. Which formula represents the organic product?", "choices": ["C<sub>6</sub>H<sub>6</sub>NO<sub>2</sub>", "C<sub>6</sub>H<sub>5</sub>NO<sub>2</sub>", "C<sub>6</sub>H<sub>12</sub>", "C<sub>6</sub>H<sub>5</sub>OH"], "ans": 2, "why": ["One group replaces one H. How many H atoms are left on the ring?", "", "That would need hydrogen to add to the ring. Which ion is the electrophile here?", "The electrophile is NO<sub>2</sub><sup>+</sup>, not OH<sup>+</sup>."], "explain": "NO<sub>2</sub> replaces one H of C<sub>6</sub>H<sub>6</sub>."}, {"type": "cr", "stem": "Propene and benzene each react with Br<sub>2</sub>. Describe how the products differ, and explain why benzene reacts differently.", "parts": ["Comparison and explanation"], "model": ["Propene adds Br<sub>2</sub> across its double bond to give one product, 1,2-dibromopropane. Benzene substitutes one H for Br, giving bromobenzene and HBr, because addition would destroy its stable ring of shared electrons."], "noCredit": "Saying both reactions are addition."}, {"type": "cr", "stem": "Cyclohexene and benzene are each mixed with Br<sub>2</sub>, and the benzene mixture also contains FeBr<sub>3</sub>. Write the formula of the organic product of each reaction, and identify the reaction that produces HBr.", "parts": ["Organic products", "Reaction that produces HBr"], "model": ["Cyclohexene: C<sub>6</sub>H<sub>10</sub>Br<sub>2</sub>. Benzene: C<sub>6</sub>H<sub>5</sub>Br.", "The reaction of benzene (substitution)."], "noCredit": "Adding Br<sub>2</sub> across the benzene ring to give C<sub>6</sub>H<sub>6</sub>Br<sub>2</sub>."}]);
 
 })();</script>
 <script>AS.U3.addSources("oc-eas");AS.completion(document.querySelector(".wrap"),"oc-eas");AS.chrome("oc-eas");</script>

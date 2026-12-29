@@ -10,6 +10,8 @@
 <link rel="stylesheet" href="site.css?v=dd45dcc214">
 <link rel="stylesheet" href="lewis-builder.css?v=056bcea6ea">
 <link rel="stylesheet" href="organic-builder.css?v=89b639e624">
+<link rel="stylesheet" href="work.css?v=7abc4132be">
+<link rel="stylesheet" href="organic-steps.css?v=685031755c">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -38,6 +40,20 @@
     </div>
   </section>
 
+  <section class="note">
+    <div class="tile"><h2>Recognizing a Substitution</h2></div>
+    <div class="body">
+      <div class="prose"><p>Before predicting products, decide whether a substitution can happen at all. Look at the organic reactant first. If every carbon has four single bonds, the molecule is saturated, and its formula fits C<sub>n</sub>H<sub>2n+2</sub>. Then look at the second reactant. It has to be a halogen, such as F<sub>2</sub>, Cl<sub>2</sub> or Br<sub>2</sub>. The third clue is light. Ultraviolet light has enough energy to break the bond between two halogen atoms, and that starts the reaction.</p>
+<p>Methane and chlorine react this way to make chloromethane, CH<sub>3</sub>Cl. The chemical industry uses most of its chloromethane to make silicones, the flexible, waterproof materials in baking molds and bathroom sealants.</p>
+<p>The reaction does not always stop after one swap. Chloromethane still has three H atoms, so another Cl<sub>2</sub> molecule can replace a second H, then a third, and then the last one. <span class="kb">Each swap uses one more Cl<sub>2</sub> and makes one more HCl.</span> With plenty of methane and only a little chlorine, most of the product is CH<sub>3</sub>Cl.</p></div><!--/prose-->
+<ul>
+        <li><span class="kg">Alkane + halogen + UV light: substitution.</span></li>
+        <li>Each X<sub>2</sub> molecule replaces one H.</li>
+      </ul>
+<table class="cmp"><caption style="caption-side:top;font-weight:700;padding-bottom:6px">Replacing the H atoms of methane</caption><tr><th>H atoms replaced</th><th>Reaction</th><th>Organic product</th></tr><tr><td>1</td><td>CH<sub>4</sub> + Cl<sub>2</sub> → CH<sub>3</sub>Cl + HCl</td><td>chloromethane</td></tr><tr><td>2</td><td>CH<sub>3</sub>Cl + Cl<sub>2</sub> → CH<sub>2</sub>Cl<sub>2</sub> + HCl</td><td>dichloromethane</td></tr><tr><td>3</td><td>CH<sub>2</sub>Cl<sub>2</sub> + Cl<sub>2</sub> → CHCl<sub>3</sub> + HCl</td><td>trichloromethane</td></tr><tr><td>4</td><td>CHCl<sub>3</sub> + Cl<sub>2</sub> → CCl<sub>4</sub> + HCl</td><td>tetrachloromethane</td></tr></table>
+    </div>
+  </section>
+
   <section class="lab" id="ms">
     <div class="lab-h"><span class="tag t-anim">Animation</span><h3>Watch a Substitution</h3></div>
     <div id="ms-host"></div>
@@ -46,6 +62,22 @@
   <section class="lab" id="sim">
     <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Substitution Simulator</h3></div>
     <div id="sim-host"></div>
+  </section>
+
+  <div class="part" id="p2" data-short="Predicting Products"><div class="pn"><small>Part</small><span>2</span></div><h2>Predicting the Products</h2></div>
+
+  <section class="note">
+    <div class="tile"><h2>Predicting the Products of a Substitution</h2></div>
+    <div class="body">
+      <div class="prose"><p>A substitution is a trade. One H leaves the carbon chain, and one halogen atom takes its place. The H can’t stay by itself, so it bonds to the other halogen atom. The carbon chain keeps the same length and the same shape.</p></div><!--/prose-->
+<ol class="os-ol"><li><b>Check that the hydrocarbon is saturated.</b> Look for only single bonds between carbons.</li><li><b>Break two bonds:</b> one C–H bond and the bond between the two halogen atoms.</li><li><b>Join the pieces.</b> One halogen atom bonds to the open carbon. The H bonds to the other halogen atom.</li><li><b>Write both products.</b> The organic product has <span class="kp">one less H and one more halogen</span>. The other product is HF, HCl or HBr.</li><li><b>Name the organic product.</b> Use fluoro-, chloro- or bromo-, and number the chain so that the halogen has the lowest number.</li></ol>
+      <div id="wx-pr"></div>
+    </div>
+  </section>
+
+  <section class="lab" id="tk">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Take Apart and Rebuild</h3></div>
+    <div id="tk-host"></div>
   </section>
 
   <section class="lab" id="pp">
@@ -67,6 +99,8 @@
 <script src="site.js?v=76722b4b08"></script>
 <script src="lewis-builder.js?v=36513c91e9"></script>
 <script src="organic-builder.js?v=0c5786e33a"></script>
+<script src="work.js?v=10999041af"></script><script>AS.WORK.use()</script>
+<script src="organic-steps.js?v=fae05fd98c"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -76,8 +110,11 @@ F("f-sub",O.rxFig(["CC", "+", "=Cl<sub>2</sub>", ">UV light", ["CCCl", {"box": [
 O.MechDemo(A.$("#ms-host"),{arrows:false,how:"Press Play to watch the atoms rearrange, or step through one stage at a time.",list:[{"label": "Ethane + Cl₂", "a": "CC", "R": ["Cl2", "UV"]}, {"label": "Propane + Br₂", "a": "CCC", "R": ["Br2", "UV"]}, {"label": "Benzene + Br₂", "a": "C1=CC=CC=C1", "R": ["Br2", "FeX"]}]});
 O.RxSim(A.$("#sim-host"),{"name": "substitution", "match": "^Substitution", "pattern": "alkane + halogen <small>(UV light)</small> → halide + hydrogen halide", "slots": [{"label": "Choose the alkane", "short": "alkane", "need": "Substitution needs a saturated hydrocarbon (an alkane), with only single bonds between carbons.", "palette": ["C"], "opts": [["C", "methane"], ["CC", "ethane"], ["CCC", "propane"], ["CCCC", "butane"]]}], "partner": {"label": "Choose the halogen and the conditions", "opts": [{"R": ["Cl2", "UV"], "label": "Cl<sub>2</sub>", "sub": "chlorine, UV light"}, {"R": ["Br2", "UV"], "label": "Br<sub>2</sub>", "sub": "bromine, UV light"}, {"R": ["Cl2"], "label": "Cl<sub>2</sub>", "sub": "chlorine, in the dark"}]}, "what": "<p>One halogen atom took the place of one hydrogen atom. That hydrogen left with the other halogen atom, so the reaction makes <b>two products</b>.</p>", "how": "Choose the starting molecule (or build your own), choose what to add, then press <b>React</b>. The animation plays slowly; use the Speed buttons under it to change that, or step through it one stage at a time."});
 O.ProductGame(A.$("#pp-host"),{"items": [{"a": "CC", "R": ["Br2", "UV"]}, {"a": "C", "R": ["Cl2", "UV"]}, {"a": "CC", "R": ["Cl2", "UV"]}, {"a": "C", "R": ["Br2", "UV"]}, {"a": "C1=CC=CC=C1", "R": ["Br2", "FeX"]}]});
+O.workRx(A.$("#wx-pr"),[{"label": "C<sub>2</sub>H<sub>6</sub> + F<sub>2</sub>", "ask": "Predict the products when ethane reacts with fluorine.", "rx": {"k": "sub", "r": ["CC", "FF"]}, "steps": [["Ethane has only single bonds, so this is a substitution. Mark the bonds that break: one C–H and the F–F.", "START"], ["One F takes the place of the H. The H bonds to the other F.", "END"], ["Write the equation. There are 2 C, 6 H and 2 F on each side.", "=C2H6 + F2 → C2H5F + HF"], ["Name the organic product.", "fluoroethane"]]}, {"label": "C<sub>4</sub>H<sub>10</sub> + Br<sub>2</sub>", "ask": "Predict the products when butane reacts with bromine in ultraviolet light.", "rx": {"k": "sub", "r": ["CCCC", "BrBr"]}, "steps": [["Butane is saturated. Break one C–H bond and the Br–Br bond.", "START"], ["One Br joins the chain, and the other Br joins the H.", "END"], ["Write the equation. The formula of butane loses 1 H and gains 1 Br.", "=C4H10 + Br2 → C4H9Br + HBr"], ["The Br is on carbon 1 in this picture. If the Br replaced an H on carbon 2, the product would be 2-bromobutane, an isomer.", "1-bromobutane"]]}]);
+O.takeApart(A.$("#tk-host"),{"items": [{"k": "sub", "r": ["C", "ClCl"], "cond": "UV light", "why": "Most chloromethane is used to make silicones."}, {"k": "sub", "r": ["CCC", "FF"], "why": "A different C–H bond would have given an isomer."}, {"k": "sub", "r": ["CC", "BrBr"], "cond": "UV light", "why": "Two products formed, as in every substitution."}, {"k": "sub", "r": ["CCl", "ClCl"], "cond": "UV light", "why": "This is the second swap on methane."}]});
+O.cite(["Uses of chloromethane, including silicones: Agency for Toxic Substances and Disease Registry, <a href=\"https://www.atsdr.cdc.gov/toxprofiles/tp106-c5.pdf\" target=\"_blank\" rel=\"noopener\">Toxicological Profile for Chloromethane, Chapter 5</a>."]);
 A.VocabCheck(A.$("#vc-host"),[{"s": "One atom replacing a hydrogen on a saturated hydrocarbon is ___.", "a": "substitution"}, {"s": "Substitution of an alkane with a halogen needs ___ light.", "a": "ultraviolet"}, {"s": "Besides the organic product, substitution with Cl<sub>2</sub> makes ___.", "a": "HCl"}]);
-A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Given the reaction: C<sub>2</sub>H<sub>6</sub> + Cl<sub>2</sub> → C<sub>2</sub>H<sub>5</sub>Cl + HCl. What type of reaction is represented?", "choices": ["addition", "esterification", "polymerization", "substitution"], "ans": 4, "explain": "Cl replaces an H on a saturated hydrocarbon."}, {"type": "mc", "stem": "Which products form when methane reacts with chlorine in ultraviolet light?", "choices": ["CH<sub>3</sub>Cl and HCl", "CH<sub>2</sub>Cl<sub>2</sub> and H<sub>2</sub>", "CH<sub>4</sub>Cl<sub>2</sub> only", "C and HCl"], "ans": 1, "explain": "One Cl swaps in for one H; the H leaves as HCl."}, {"type": "mc", "stem": "Which hydrocarbon reacts with Br<sub>2</sub> by substitution?", "choices": ["ethene", "propene", "ethane", "ethyne"], "ans": 3, "explain": "Ethane is saturated."}, {"type": "mc", "stem": "Why can an alkane not undergo an addition reaction?", "choices": ["It has no double or triple bond to open.", "It has no hydrogen atoms.", "It is ionic.", "It contains oxygen."], "ans": 1, "explain": "Alkanes are saturated."}, {"type": "cr", "stem": "Ethane reacts with bromine, Br<sub>2</sub>, in ultraviolet light. Write the formulas of both products.", "parts": ["Products"], "model": ["C<sub>2</sub>H<sub>5</sub>Br (bromoethane) and HBr."], "noCredit": "Giving only one product, or C<sub>2</sub>H<sub>6</sub>Br<sub>2</sub>."}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Given the reaction: C<sub>2</sub>H<sub>6</sub> + Cl<sub>2</sub> → C<sub>2</sub>H<sub>5</sub>Cl + HCl. What type of reaction is represented?", "choices": ["addition", "esterification", "polymerization", "substitution"], "ans": 4, "explain": "Cl replaces an H on a saturated hydrocarbon."}, {"type": "mc", "stem": "Which products form when methane reacts with chlorine in ultraviolet light?", "choices": ["CH<sub>3</sub>Cl and HCl", "CH<sub>2</sub>Cl<sub>2</sub> and H<sub>2</sub>", "CH<sub>4</sub>Cl<sub>2</sub> only", "C and HCl"], "ans": 1, "explain": "One Cl swaps in for one H; the H leaves as HCl."}, {"type": "mc", "stem": "Which hydrocarbon reacts with Br<sub>2</sub> by substitution?", "choices": ["ethene", "propene", "ethane", "ethyne"], "ans": 3, "explain": "Ethane is saturated."}, {"type": "mc", "stem": "Why can an alkane not undergo an addition reaction?", "choices": ["It has no double or triple bond to open.", "It has no hydrogen atoms.", "It is ionic.", "It contains oxygen."], "ans": 1, "explain": "Alkanes are saturated."}, {"type": "mc", "stem": "Propane, C<sub>3</sub>H<sub>8</sub>, reacts with chlorine, Cl<sub>2</sub>, in ultraviolet light. Which pair of formulas represents the products?", "choices": ["C<sub>3</sub>H<sub>8</sub>Cl<sub>2</sub> only", "C<sub>3</sub>H<sub>7</sub>Cl and HCl", "C<sub>3</sub>H<sub>6</sub>Cl<sub>2</sub> and H<sub>2</sub>", "C<sub>3</sub>H<sub>7</sub>Cl and H<sub>2</sub>"], "ans": 2, "why": ["One product means that atoms were added. Does propane have a double bond to open?", "", "Two H atoms can’t leave as H<sub>2</sub>. What does the H bond to?", "The organic product is right. What happens to the second Cl atom?"], "explain": "One H is replaced, and it leaves with the other Cl atom."}, {"type": "mc", "stem": "Given the incomplete equation: C<sub>2</sub>H<sub>6</sub> + Br<sub>2</sub> → X + HBr. Which formula represents X?", "choices": ["C<sub>2</sub>H<sub>6</sub>Br<sub>2</sub>", "C<sub>2</sub>H<sub>4</sub>Br<sub>2</sub>", "C<sub>2</sub>H<sub>5</sub>Br", "C<sub>2</sub>H<sub>4</sub>"], "ans": 3, "why": ["Count the Br atoms. One of them is already in HBr.", "Count the H and Br atoms on both sides.", "", "X has to hold the second Br atom."], "explain": "2 C, 6 − 1 = 5 H, and 2 − 1 = 1 Br are left for X."}, {"type": "cr", "stem": "Ethane reacts with bromine, Br<sub>2</sub>, in ultraviolet light. Write the formulas of both products.", "parts": ["Products"], "model": ["C<sub>2</sub>H<sub>5</sub>Br (bromoethane) and HBr."], "noCredit": "Giving only one product, or C<sub>2</sub>H<sub>6</sub>Br<sub>2</sub>."}, {"type": "cr", "stem": "Methane reacts with excess chlorine in ultraviolet light, and one of the products is CH<sub>2</sub>Cl<sub>2</sub>. State how many hydrogen atoms were replaced in each methane molecule, and write the formula of the other product.", "parts": ["Number of H atoms and other product"], "model": ["Two H atoms were replaced, and the other product is HCl."], "noCredit": "Writing H<sub>2</sub> as the other product."}]);
 
 })();</script>
 <script>AS.U3.addSources("oc-substitution");AS.completion(document.querySelector(".wrap"),"oc-substitution");AS.chrome("oc-substitution");</script>

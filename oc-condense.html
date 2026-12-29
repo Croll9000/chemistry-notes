@@ -10,6 +10,8 @@
 <link rel="stylesheet" href="site.css?v=dd45dcc214">
 <link rel="stylesheet" href="lewis-builder.css?v=056bcea6ea">
 <link rel="stylesheet" href="organic-builder.css?v=89b639e624">
+<link rel="stylesheet" href="work.css?v=7abc4132be">
+<link rel="stylesheet" href="organic-steps.css?v=685031755c">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -62,6 +64,26 @@
     <div id="sim-host"></div>
   </section>
 
+  <div class="part" id="p3" data-short="Predicting Products"><div class="pn"><small>Part</small><span>3</span></div><h2>Predicting the Products</h2></div>
+
+  <section class="note">
+    <div class="tile"><h2>Predicting the Products of a Condensation</h2></div>
+    <div class="body">
+      <div class="prose"><p>Every condensation in this unit follows the same steps, so learning one teaches you the others. First decide which molecule gives up its –OH. In an acid and an amine, it is the acid. The amine gives up only one H from its nitrogen.</p>
+<p>The carbon and nitrogen that lost atoms each have one open bond, so they bond to each other. The C=O stays in place during the whole reaction.</p></div><!--/prose-->
+<ol class="os-ol"><li><b>Find the reactive groups.</b> Circle the –COOH of the acid and the N–H of the amine.</li><li><b>Break the C–OH bond of the acid and one N–H bond of the amine.</b></li><li><b>Make water</b> from the –OH and the H.</li><li><b>Join the two larger pieces.</b> <span class="kb">The carbon of the C=O bonds to the nitrogen.</span></li><li><b>Check the atoms.</b> The formula of the larger product is both reactants added together, minus H<sub>2</sub>O.</li></ol>
+<ul>
+        <li>Subtract one H<sub>2</sub>O for each link that forms.</li>
+      </ul>
+      <div id="wx-pr"></div>
+    </div>
+  </section>
+
+  <section class="lab" id="tk">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Take Apart and Rebuild</h3></div>
+    <div id="tk-host"></div>
+  </section>
+
   <section class="lab" id="pp">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Predict the Product</h3></div>
     <div id="pp-host"></div>
@@ -81,6 +103,8 @@
 <script src="site.js?v=76722b4b08"></script>
 <script src="lewis-builder.js?v=36513c91e9"></script>
 <script src="organic-builder.js?v=0c5786e33a"></script>
+<script src="work.js?v=10999041af"></script><script>AS.WORK.use()</script>
+<script src="organic-steps.js?v=fae05fd98c"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -90,8 +114,10 @@ F("f-amd",O.rxFig(["CC(=O)O", "+", "CCN", ">heat", ["CC(=O)NCC", {"box": [1, 2, 
 O.MechDemo(A.$("#mc-host"),{arrows:false,how:"Press Play to watch the atoms rearrange, or step through one stage at a time.",list:[{"label": "Ethanoic acid + ethanamine", "a": "CC(=O)O", "b": "CCN", "R": ["heat"]}, {"label": "Ethanoic acid + methanamine", "a": "CC(=O)O", "b": "CN", "R": ["heat"]}]});
 O.RxSim(A.$("#sim-host"),{"name": "amide formation", "match": "Amide", "pattern": "organic acid + amine <small>(heat)</small> → amide + water", "slots": [{"label": "Choose the organic acid", "short": "acid", "need": "The first molecule must be an organic acid (–COOH).", "palette": ["C", "O"], "opts": [["OC=O", "methanoic acid"], ["CC(=O)O", "ethanoic acid"], ["CCC(=O)O", "propanoic acid"]]}, {"label": "Choose the amine", "short": "amine", "need": "The second molecule must be an amine (–NH<sub>2</sub>).", "palette": ["C", "N"], "opts": [["CN", "methanamine"], ["CCN", "ethanamine"], ["CCCN", "1-propanamine"]]}], "partner": {"label": "Conditions", "opts": [{"R": ["heat"], "label": "Heat", "sub": "", "cond": true}]}, "what": "<p>The –OH from the acid and one H from the amine's nitrogen left together as <b>water</b>. The carbon of the C=O then bonded to the nitrogen, joining the two molecules with an <b>amide</b> link.</p>", "how": "Choose the starting molecule (or build your own), choose what to add, then press <b>React</b>. The animation plays slowly; use the Speed buttons under it to change that, or step through it one stage at a time."});
 O.ProductGame(A.$("#pp-host"),{"items": [{"a": "CC(=O)O", "b": "CN", "R": ["heat"]}, {"a": "CC(=O)O", "b": "CCN", "R": ["heat"]}, {"a": "CCC(=O)O", "b": "CN", "R": ["heat"]}]});
+O.workRx(A.$("#wx-pr"),[{"label": "acid + amine", "ask": "Predict the products when methanoic acid, HCOOH, reacts with methanamine, CH<sub>3</sub>NH<sub>2</sub>.", "rx": {"k": "join", "r": ["C(=O)O", "CN"]}, "steps": [["Mark the bonds that break: the C–OH of the acid and one N–H of the amine.", "START"], ["The –OH and H make water. The carbon bonds to the nitrogen.", "END"], ["Write the equation.", "=HCOOH + CH3NH2 → HCONHCH3 + H2O"], ["Check. The reactants have 2 C, 7 H, 1 N and 2 O. So do the products.", "amide: C<sub>2</sub>H<sub>5</sub>NO<br>other product: H<sub>2</sub>O"]]}, {"label": "two amino acids", "ask": "Two molecules of glycine, NH<sub>2</sub>CH<sub>2</sub>COOH, react. Predict the products.", "rx": {"k": "join", "r": ["C(N)C(=O)O", "C(C(=O)O)N"]}, "steps": [["The first glycine loses the –OH of its acid group. The second loses an H from its amine group.", "START"], ["The new C–N bond is a peptide bond. The larger product still has an amine at one end and an acid at the other, so more amino acids can join.", "END"], ["Check by adding and subtracting. Each glycine is C<sub>2</sub>H<sub>5</sub>NO<sub>2</sub>.", "C<sub>4</sub>H<sub>10</sub>N<sub>2</sub>O<sub>4</sub> − H<sub>2</sub>O = C<sub>4</sub>H<sub>8</sub>N<sub>2</sub>O<sub>3</sub>"]]}]);
+O.takeApart(A.$("#tk-host"),{"items": [{"k": "join", "r": ["CC(=O)O", "CN"], "why": "This molecule has an amide bond, C–N, next to the C=O."}, {"k": "join", "r": ["CCC(=O)O", "CN"], "why": "The carbon with the C=O is counted in the acid’s chain."}, {"k": "join", "r": ["CC(=O)O", "CCO"], "why": "An alcohol gives up its H the same way, and the product is an ester."}]});
 A.VocabCheck(A.$("#vc-host"),[{"s": "A reaction that joins two molecules and releases water is a ___ reaction.", "a": "condensation"}, {"s": "An organic acid and an amine combine to form an ___.", "a": "amide"}, {"s": "In proteins, amide bonds are called ___ bonds.", "a": "peptide"}]);
-A.QSet(A.$("#qs"),[{"type": "mc", "stem": "In every condensation reaction in this unit, one product is", "choices": ["carbon dioxide", "hydrogen gas", "oxygen gas", "water"], "ans": 4, "explain": "The –OH and H leave as water."}, {"type": "mc", "stem": "Which pair of compounds reacts to form an amide and water?", "choices": ["an alcohol and an alcohol", "an organic acid and an amine", "an alkene and hydrogen", "a fat and a base"], "ans": 2, "explain": "Acid + amine → amide + water."}, {"type": "mc", "stem": "Which type of reaction joins amino acids into a protein?", "choices": ["addition", "combustion", "condensation", "substitution"], "ans": 3, "explain": "Each link releases a water molecule."}, {"type": "mc", "stem": "Which reaction is a condensation reaction?", "choices": ["C<sub>2</sub>H<sub>4</sub> + H<sub>2</sub> → C<sub>2</sub>H<sub>6</sub>", "CH<sub>3</sub>COOH + CH<sub>3</sub>NH<sub>2</sub> → CH<sub>3</sub>CONHCH<sub>3</sub> + H<sub>2</sub>O", "CH<sub>4</sub> + 2 O<sub>2</sub> → CO<sub>2</sub> + 2 H<sub>2</sub>O", "C<sub>2</sub>H<sub>6</sub> + Cl<sub>2</sub> → C<sub>2</sub>H<sub>5</sub>Cl + HCl"], "ans": 2, "explain": "Two molecules join and water forms."}, {"type": "cr", "stem": "Ethanoic acid reacts with ethanamine to form N-ethylethanamide. Identify the other product, and explain why this is classified as a condensation reaction.", "parts": ["Product and explanation"], "model": ["Water. Two molecules join into one larger molecule, and an –OH from the acid and an H from the amine leave together as a small molecule (water)."], "noCredit": "Calling it addition, or naming a product other than water."}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "In every condensation reaction in this unit, one product is", "choices": ["carbon dioxide", "hydrogen gas", "oxygen gas", "water"], "ans": 4, "explain": "The –OH and H leave as water."}, {"type": "mc", "stem": "Which pair of compounds reacts to form an amide and water?", "choices": ["an alcohol and an alcohol", "an organic acid and an amine", "an alkene and hydrogen", "a fat and a base"], "ans": 2, "explain": "Acid + amine → amide + water."}, {"type": "mc", "stem": "Which type of reaction joins amino acids into a protein?", "choices": ["addition", "combustion", "condensation", "substitution"], "ans": 3, "explain": "Each link releases a water molecule."}, {"type": "mc", "stem": "Which reaction is a condensation reaction?", "choices": ["C<sub>2</sub>H<sub>4</sub> + H<sub>2</sub> → C<sub>2</sub>H<sub>6</sub>", "CH<sub>3</sub>COOH + CH<sub>3</sub>NH<sub>2</sub> → CH<sub>3</sub>CONHCH<sub>3</sub> + H<sub>2</sub>O", "CH<sub>4</sub> + 2 O<sub>2</sub> → CO<sub>2</sub> + 2 H<sub>2</sub>O", "C<sub>2</sub>H<sub>6</sub> + Cl<sub>2</sub> → C<sub>2</sub>H<sub>5</sub>Cl + HCl"], "ans": 2, "explain": "Two molecules join and water forms."}, {"type": "mc", "stem": "When an organic acid reacts with an amine, which atoms leave to form water?", "choices": ["an H from the acid and an –OH from the amine", "an –OH from the acid and an H from the amine", "the O of the C=O and two H atoms from the amine", "two H atoms from the acid and an O from the amine"], "ans": 2, "why": ["Does the amine have an oxygen atom?", "", "The C=O stays. Which other oxygen does the acid have?", "Look at the formula of an amine, such as CH<sub>3</sub>NH<sub>2</sub>. Does it contain oxygen?"], "explain": "The acid loses –OH, and the nitrogen loses an H."}, {"type": "mc", "stem": "An acid with the formula C<sub>3</sub>H<sub>6</sub>O<sub>2</sub> reacts with an amine with the formula C<sub>2</sub>H<sub>7</sub>N. One product is water. Which formula represents the other product?", "choices": ["C<sub>5</sub>H<sub>13</sub>NO<sub>2</sub>", "C<sub>5</sub>H<sub>11</sub>NO", "C<sub>5</sub>H<sub>11</sub>NO<sub>2</sub>", "C<sub>5</sub>H<sub>9</sub>N"], "ans": 2, "why": ["That is the sum of both reactants. What leaves?", "", "Water takes away two H atoms and what else?", "Only one O atom leaves in the water."], "explain": "C<sub>5</sub>H<sub>13</sub>NO<sub>2</sub> − H<sub>2</sub>O = C<sub>5</sub>H<sub>11</sub>NO."}, {"type": "cr", "stem": "Ethanoic acid reacts with ethanamine to form N-ethylethanamide. Identify the other product, and explain why this is classified as a condensation reaction.", "parts": ["Product and explanation"], "model": ["Water. Two molecules join into one larger molecule, and an –OH from the acid and an H from the amine leave together as a small molecule (water)."], "noCredit": "Calling it addition, or naming a product other than water."}]);
 
 })();</script>
 <script>AS.U3.addSources("oc-condense");AS.completion(document.querySelector(".wrap"),"oc-condense");AS.chrome("oc-condense");</script>

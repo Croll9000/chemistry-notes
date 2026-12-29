@@ -10,6 +10,8 @@
 <link rel="stylesheet" href="site.css?v=dd45dcc214">
 <link rel="stylesheet" href="lewis-builder.css?v=056bcea6ea">
 <link rel="stylesheet" href="organic-builder.css?v=89b639e624">
+<link rel="stylesheet" href="work.css?v=7abc4132be">
+<link rel="stylesheet" href="organic-steps.css?v=685031755c">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -56,6 +58,31 @@
     <div id="ma-host"></div>
   </section>
 
+  <div class="part enr" id="p3" data-short="Predicting Products"><div class="pn"><small>Part</small><span>3</span></div><h2>Predicting the Products</h2></div>
+
+  <section class="note enr">
+    <div class="tile"><h2>Predicting the Major Product</h2></div>
+    <div class="body">
+      <div class="prose"><p>Predicting an electrophilic addition means choosing where the H goes. The other piece always goes to the other carbon of the double bond. The carbocation explains the choice. The path through the more stable carbocation is faster, so it makes most of the product.</p>
+<p>Rubbing alcohol is a product of this rule. It is made by adding water to propene with sulfuric acid. The H goes to the end carbon and the –OH goes to the middle one, so the product is 2-propanol, also called isopropyl alcohol. Very little 1-propanol forms.</p></div><!--/prose-->
+<ol class="os-ol"><li><b>Find the C=C,</b> and count the H atoms on each of its two carbons.</li><li><b>Add the H to the carbon with more H atoms.</b></li><li><b>Put the positive charge on the other carbon,</b> and check that it is the more stable carbocation (3° > 2° > 1°).</li><li><b>Bond the nucleophile to the positive carbon.</b> It is Cl<sup>−</sup>, Br<sup>−</sup> or H<sub>2</sub>O.</li><li><b>If water added, remove one H<sup>+</sup></b> to leave an –OH group.</li><li><b>Name the major product.</b></li></ol>
+<ul>
+        <li><span class="kg">If both carbons have the same number of H atoms, the rule doesn’t choose between them.</span></li>
+      </ul>
+      <div id="wx-pr"></div>
+    </div>
+  </section>
+
+  <section class="lab" id="tk">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Take Apart and Rebuild</h3></div>
+    <div id="tk-host"></div>
+  </section>
+
+  <section class="lab" id="ag">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Draw the Arrows</h3></div>
+    <div id="ag-host"></div>
+  </section>
+
   <section class="lab" id="pp">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Predict the Product (Markovnikov)</h3></div>
     <div id="pp-host"></div>
@@ -75,6 +102,8 @@
 <script src="site.js?v=76722b4b08"></script>
 <script src="lewis-builder.js?v=36513c91e9"></script>
 <script src="organic-builder.js?v=0c5786e33a"></script>
+<script src="work.js?v=10999041af"></script><script>AS.WORK.use()</script>
+<script src="organic-steps.js?v=fae05fd98c"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -84,8 +113,12 @@ F("f-ea",`<div class="rx-eq" style="font-size:19px">CH<sub>2</sub>=CHCH<sub>3</s
 F("f-mk",O.figRow([["C=CC", "propene"], ["CC(Br)C", "2-bromopropane (major)"], ["BrCCC", "1-bromopropane (minor)"]],{L:36}));
 O.MechDemo(A.$("#ma-host"),{arrows:true,how:"Press Play, or step through the mechanism one stage at a time. Each curved arrow shows where a pair of electrons moves.",list:[{"label": "Propene + HBr", "a": "C=CC", "R": ["HBr"]}, {"label": "Propene + H₂O (acid)", "a": "C=CC", "R": ["H2O", "H2SO4"]}, {"label": "2-Methylpropene + HCl", "a": "C=C(C)C", "R": ["HCl"]}]});
 O.ProductGame(A.$("#pp-host"),{"items": [{"a": "C=CC", "R": ["HBr"]}, {"a": "C=CCC", "R": ["HCl"]}, {"a": "C=C(C)C", "R": ["HBr"]}, {"a": "C=CC", "R": ["H2O", "H2SO4"]}, {"a": "C=CCC", "R": ["H2O", "H2SO4"]}], "how": "Build the major product. Use Markovnikov's rule: the H goes to the double-bond carbon that already has more H."});
+O.workRx(A.$("#wx-pr"),[{"label": "1-butene + HCl", "ask": "Predict the major product when HCl adds to 1-butene.", "rx": {"k": "add", "r": ["CCC=C", "Cl"]}, "steps": [["Carbon 1 has 2 H atoms, and carbon 2 has 1. Break one bond of the C=C and the H–Cl bond.", "START"], ["The H goes to carbon 1. The positive charge forms on carbon 2.", "secondary carbocation"], ["Cl<sup>−</sup> bonds to carbon 2.", "END"], ["Name the major product.", "2-chlorobutane"]]}, {"label": "2-methylpropene + H<sub>2</sub>O", "ask": "Predict the major product when water adds to 2-methylpropene with an acid catalyst.", "rx": {"k": "add", "r": ["CC(C)=C", "O"]}, "steps": [["The end carbon has 2 H atoms. The center carbon has none.", "START"], ["The H goes to the end carbon. The positive charge forms on the center carbon.", "tertiary carbocation"], ["Water bonds to the center carbon and then loses an H<sup>+</sup>.", "END"], ["Name the major product.", "2-methyl-2-propanol"]]}],{enr:true});
+O.takeApart(A.$("#tk-host"),{"items": [{"k": "add", "r": ["CC=C", "Br"], "why": "The carbocation was on the middle carbon."}, {"k": "add", "r": ["CC=C", "O"], "cond": "acid catalyst", "why": "This is rubbing alcohol."}, {"k": "add", "r": ["CC(C)=C", "Cl"], "lab": "(CH3)2C=CH2 + HCl", "why": "The tertiary carbocation is the more stable one."}, {"k": "add", "r": ["CCC=C", "O"], "cond": "acid catalyst", "why": "The –OH is on carbon 2."}]});
+O.arrowGame(A.$("#ag-host"),{"items": [{"label": "propene + HBr", "a": "C=CC", "R": ["HBr"], "why": "The major product is 2-bromopropane."}, {"label": "2-methylpropene + HCl", "a": "C=C(C)C", "R": ["HCl"], "why": "The major product is 2-chloro-2-methylpropane."}, {"label": "propene + H<sub>2</sub>O, acid catalyst", "a": "C=CC", "R": ["H2O", "H2SO4"], "why": "The major product is 2-propanol, and H⁺ is returned."}]});
+O.cite(["Isopropyl alcohol made from propylene and water with sulfuric acid: National Research Council, <a href=\"https://www.ncbi.nlm.nih.gov/books/NBK208299/\" target=\"_blank\" rel=\"noopener\">Emergency and Continuous Exposure Limits for Selected Airborne Contaminants, Isopropyl Alcohol</a>, 1984."]);
 A.VocabCheck(A.$("#vc-host"),[{"s": "An electrophile attacking a double bond leads to electrophilic ___.", "a": "addition"}, {"s": "The rule that H adds to the carbon with more H is ___'s rule.", "a": "Markovnikov"}, {"s": "The positively charged carbon formed in the first step is a ___.", "a": "carbocation"}]);
-A.QSet(A.$("#qs"),[{"type": "mc", "stem": "What is the major product when HBr adds to propene?", "choices": ["1-bromopropane", "2-bromopropane", "1,2-dibromopropane", "bromopropene"], "ans": 2, "explain": "Markovnikov: H to the end carbon, Br to the middle."}, {"type": "mc", "stem": "In electrophilic addition, the double bond acts as", "choices": ["an electrophile", "a nucleophile", "a leaving group", "a catalyst"], "ans": 2, "explain": "Its electrons attack the electrophile."}, {"type": "mc", "stem": "Which intermediate forms in the reaction of an alkene with HBr?", "choices": ["a carbocation", "a carbanion", "a free bromine atom", "an ester"], "ans": 1, "explain": "A positive carbon forms after H<sup>+</sup> adds."}, {"type": "mc", "stem": "What is the major product when water adds to propene with an acid catalyst?", "choices": ["1-propanol", "2-propanol", "propanal", "propane"], "ans": 2, "explain": "H to the end carbon, –OH to the middle carbon."}, {"type": "cr", "stem": "Water adds to 1-butene in the presence of an acid catalyst. Using Markovnikov's rule, name the major product and explain your answer.", "parts": ["Product and explanation"], "model": ["2-Butanol. H adds to carbon 1, which already has more H, so the positive charge (and then the –OH) goes to carbon 2, the more stable secondary carbocation."], "noCredit": "1-Butanol."}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "What is the major product when HBr adds to propene?", "choices": ["1-bromopropane", "2-bromopropane", "1,2-dibromopropane", "bromopropene"], "ans": 2, "explain": "Markovnikov: H to the end carbon, Br to the middle."}, {"type": "mc", "stem": "In electrophilic addition, the double bond acts as", "choices": ["an electrophile", "a nucleophile", "a leaving group", "a catalyst"], "ans": 2, "explain": "Its electrons attack the electrophile."}, {"type": "mc", "stem": "Which intermediate forms in the reaction of an alkene with HBr?", "choices": ["a carbocation", "a carbanion", "a free bromine atom", "an ester"], "ans": 1, "explain": "A positive carbon forms after H<sup>+</sup> adds."}, {"type": "mc", "stem": "What is the major product when water adds to propene with an acid catalyst?", "choices": ["1-propanol", "2-propanol", "propanal", "propane"], "ans": 2, "explain": "H to the end carbon, –OH to the middle carbon."}, {"type": "mc", "stem": "What is the major product when HCl adds to 2-methylpropene?", "choices": ["1-chloro-2-methylpropane", "2-chloro-2-methylpropane", "1,2-dichloro-2-methylpropane", "2-chlorobutane"], "ans": 2, "why": ["The Cl goes to the carbon with fewer H atoms. Which one is that?", "", "HCl brings only one Cl atom.", "The carbon chain keeps its branch."], "explain": "The H goes to the end carbon, and Cl goes to the tertiary carbon."}, {"type": "cr", "stem": "Water adds to 1-butene in the presence of an acid catalyst. Using Markovnikov's rule, name the major product and explain your answer.", "parts": ["Product and explanation"], "model": ["2-Butanol. H adds to carbon 1, which already has more H, so the positive charge (and then the –OH) goes to carbon 2, the more stable secondary carbocation."], "noCredit": "1-Butanol."}, {"type": "cr", "stem": "HBr adds to 1-pentene. Name the major product, and explain your choice using the stability of the carbocation.", "parts": ["Major product", "Explanation"], "model": ["2-Bromopentane", "Adding the H to carbon 1 puts the positive charge on carbon 2. That secondary carbocation is more stable than the primary carbocation that would form on carbon 1, so it forms faster."], "noCredit": "Stating only that the H goes to the carbon with more H atoms, without mentioning a carbocation."}]);
 
 })();</script>
 <script>AS.U3.addSources("oc-eadd");AS.completion(document.querySelector(".wrap"),"oc-eadd");AS.chrome("oc-eadd");</script>

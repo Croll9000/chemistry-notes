@@ -10,6 +10,8 @@
 <link rel="stylesheet" href="site.css?v=dd45dcc214">
 <link rel="stylesheet" href="lewis-builder.css?v=056bcea6ea">
 <link rel="stylesheet" href="organic-builder.css?v=89b639e624">
+<link rel="stylesheet" href="work.css?v=7abc4132be">
+<link rel="stylesheet" href="organic-steps.css?v=685031755c">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -72,6 +74,36 @@
     </div>
   </section>
 
+  <div class="part" id="p4" data-short="Predicting Products"><div class="pn"><small>Part</small><span>4</span></div><h2>Predicting the Products</h2></div>
+
+  <section class="note">
+    <div class="tile"><h2>Predicting the Polymer</h2></div>
+    <div class="body">
+      <div class="prose"><p>To predict an addition polymer, look only at the two carbons of the C=C. Everything else on the monomer is carried along as a side group. When the double bond opens, each of those two carbons reaches out to a neighbor, and the chain grows in both directions.</p>
+<p>The repeating unit is the smallest piece that makes the whole chain when it is copied over and over. <span class="kb">For an addition polymer, the repeating unit has the same atoms as the monomer, and the C=C is now a single bond.</span></p></div><!--/prose-->
+<ol class="os-ol"><li><b>Draw the monomer with the C=C in the middle.</b> Any other groups go above or below those two carbons.</li><li><b>Change the double bond to a single bond.</b></li><li><b>Add an open bond to each side,</b> pointing left and right.</li><li><b>Put brackets around the unit</b> and write a subscript <i>n</i> outside.</li><li><b>Name the polymer.</b> Put poly- in front of the name of the monomer.</li></ol>
+      <div id="wx-pr"></div>
+    </div>
+  </section>
+
+  <section class="lab" id="tk">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Take Apart and Rebuild</h3></div>
+    <div id="tk-host"></div>
+  </section>
+
+  <section class="note">
+    <div class="tile"><h2>Predicting a Condensation Polymer</h2></div>
+    <div class="body">
+      <div class="prose"><p>A condensation polymer needs monomers with two reactive groups, one on each end. The plastic in water bottles is PET, made from a diacid called terephthalic acid and a diol called ethylene glycol. Each acid end meets an alcohol end, water leaves, and an ester bond forms.</p>
+<p>To predict the polymer, treat each link as one esterification or one amide formation. After the first link, the larger molecule still has a reactive group on each end, so it can keep adding monomers. <span class="kg">Each new link releases one H<sub>2</sub>O molecule.</span> Joining 4 monomers makes 3 links, so 3 water molecules form.</p></div><!--/prose-->
+<ol class="os-ol"><li><b>Find the two reactive groups on each monomer.</b> Look for –OH, –COOH or –NH<sub>2</sub>.</li><li><b>Remove –OH from an acid group and H from the other group</b> to make water.</li><li><b>Join the two monomers</b> at the open bonds.</li><li><b>Repeat at each end.</b> The number of water molecules equals the number of links.</li></ol>
+<ul>
+        <li>Two reactive groups on each monomer: condensation polymer + water.</li>
+      </ul>
+<table class="cmp"><caption style="caption-side:top;font-weight:700;padding-bottom:6px">Predicting the kind of polymer</caption><tr><th>Look at the monomer</th><th>Kind of polymerization</th><th>Other product</th></tr><tr><td>has a C=C</td><td>addition</td><td>none</td></tr><tr><td>–COOH on both ends, and –OH on both ends of its partner</td><td>condensation (polyester)</td><td>H<sub>2</sub>O</td></tr><tr><td>–COOH on both ends, and –NH<sub>2</sub> on both ends of its partner</td><td>condensation (nylon)</td><td>H<sub>2</sub>O</td></tr></table>
+    </div>
+  </section>
+
   <section class="lab" id="mp">
     <div class="lab-h"><span class="tag t-anim">Animation</span><h3>Watch Polymerization</h3></div>
     <div id="mp-host"></div>
@@ -101,6 +133,8 @@
 <script src="site.js?v=76722b4b08"></script>
 <script src="lewis-builder.js?v=36513c91e9"></script>
 <script src="organic-builder.js?v=0c5786e33a"></script>
+<script src="work.js?v=10999041af"></script><script>AS.WORK.use()</script>
+<script src="organic-steps.js?v=fae05fd98c"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -111,8 +145,11 @@ F("f-condp",`<div class="rx-eq" style="font-size:18px">HOOC–R–COOH + HO–R�
 O.MechDemo(A.$("#mp-host"),{arrows:false,how:"Press Play to watch the atoms rearrange, or step through one stage at a time.",list:[{"label": "Polyethylene", "a": "C=C", "R": ["poly"]}, {"label": "Polypropylene", "a": "C=CC", "R": ["poly"]}, {"label": "Polyester link", "a": "OC(=O)CCC(=O)O", "b": "OCCO", "R": ["H2SO4", "heat"]}]});
 O.RxSim(A.$("#sim-host"),{"name": "addition polymerization", "match": "polymerization", "pattern": "many monomers <small>(initiator, high pressure)</small> → one long polymer", "slots": [{"label": "Choose the monomer", "short": "monomer", "need": "Addition polymerization needs a monomer with a C=C double bond.", "palette": ["C"], "build": false, "opts": [["C=C", "ethene"], ["C=CC", "propene"]]}], "partner": {"label": "Conditions", "opts": [{"R": ["poly"], "label": "Initiator", "sub": "+ high pressure", "cond": true}]}, "what": "<p>Each monomer opened its double bond and bonded to the next monomer, so the chain grows with no atoms lost. The animation shows only a few links; a real polymer chain has thousands.</p>", "how": "Choose the starting molecule (or build your own), choose what to add, then press <b>React</b>. The animation plays slowly; use the Speed buttons under it to change that, or step through it one stage at a time."});
 P.TapSort(A.$("#pt-host"),{prompt:"This polymer is made by…",how:"Does the monomer have a C=C (addition), or does each link release water (condensation)?",hint:{"a": "Addition polymerization needs a C=C and makes no other product. Check the monomer.", "c": "Condensation polymerization releases a small molecule, such as water. Is one released here?"},choices:[["a", "addition polymerization"], ["c", "condensation polymerization"]],items:[["polyethylene from ethene, CH<sub>2</sub>=CH<sub>2</sub>", "a", "The monomer has a C=C and nothing else forms."], ["polyester from a diacid and a diol, releasing water", "c", "Water forms with each link."], ["nylon from monomers with acid and amine groups", "c", "Amide links release water."], ["polypropylene from propene, CH<sub>2</sub>=CHCH<sub>3</sub>", "a", "The double bonds open; no other product."], ["PVC from chloroethene, CH<sub>2</sub>=CHCl", "a", "The monomer has a C=C."], ["a protein from amino acids", "c", "Peptide (amide) bonds release water."], ["starch from glucose units, releasing water", "c", "Water forms with each link."]]});
+O.workRx(A.$("#wx-pr"),[{"label": "chloroethene", "ask": "Predict the polymer that forms from chloroethene, CH<sub>2</sub>=CHCl.", "rx": {"k": "poly", "r": ["C=CCl", "C=CCl", "C=CCl"]}, "steps": [["Draw three monomers. One bond of each C=C opens.", "START"], ["Join each monomer to the next. The dots show that the chain keeps going.", "END"], ["Find the piece that repeats, and put it in brackets.", "=–(CH2–CHCl)–<sub><i>n</i></sub>"], ["Name the polymer.", "polychloroethene (PVC)"]]}, {"label": "from polymer to monomer", "ask": "A polymer has the repeating unit –(CH<sub>2</sub>–CH(CH<sub>3</sub>))–<sub><i>n</i></sub>. Identify the monomer.", "rx": {"k": "poly", "r": ["CC=C", "CC=C", "CC=C"]}, "steps": [["The chain is made of CH<sub>2</sub> and CH groups, with a CH<sub>3</sub> on every second carbon.", "END"], ["Take one repeating unit. Remove the open bonds on its ends, and make the C–C a C=C.", "=CH2=CHCH3"], ["Name the monomer.", "propene"]]}]);
+O.takeApart(A.$("#tk-host"),{"items": [{"k": "poly", "r": ["C=C", "C=C", "C=C"], "mono": "ethene", "name": ["polyethene", "polyethylene"], "why": "It is also called polyethylene."}, {"k": "poly", "r": ["C=CCl", "C=CCl", "C=CCl"], "mono": "chloroethene", "name": ["polychloroethene", "polyvinylchloride", "poly(chloroethene)"], "why": "It is also called polyvinyl chloride, or PVC."}, {"k": "poly", "r": ["CC=C", "CC=C", "CC=C"], "mono": "propene", "name": ["polypropene", "polypropylene"], "why": "The CH₃ groups hang off the chain."}]});
+O.cite(["PET made from terephthalic acid and ethylene glycol: <a href=\"https://en.wikipedia.org/wiki/Polyethylene_terephthalate\" target=\"_blank\" rel=\"noopener\">Polyethylene terephthalate</a>, Wikipedia."]);
 A.VocabCheck(A.$("#vc-host"),[{"s": "A long chain of repeating subunits is a ___.", "a": "polymer"}, {"s": "A single repeating subunit of a polymer is a ___.", "a": "monomer"}, {"s": "Polyethylene forms from ethene by ___ polymerization.", "a": "addition"}, {"s": "Nylon forms by ___ polymerization.", "a": "condensation"}]);
-A.QSet(A.$("#qs"),[{"type": "mc", "stem": "The reaction <i>n</i> C<sub>2</sub>H<sub>4</sub> → –(C<sub>2</sub>H<sub>4</sub>)–<sub><i>n</i></sub> is an example of", "choices": ["addition polymerization", "condensation polymerization", "esterification", "fermentation"], "ans": 1, "explain": "The double bonds open; nothing else forms."}, {"type": "mc", "stem": "Which compound could serve as a monomer for addition polymerization?", "choices": ["C<sub>2</sub>H<sub>6</sub>", "C<sub>3</sub>H<sub>6</sub>", "C<sub>3</sub>H<sub>8</sub>", "C<sub>4</sub>H<sub>10</sub>"], "ans": 2, "explain": "Propene has a C=C."}, {"type": "mc", "stem": "Which type of reaction forms a polymer and water?", "choices": ["addition polymerization", "condensation polymerization", "combustion", "substitution"], "ans": 2, "explain": "Each link releases water."}, {"type": "mc", "stem": "Starch is a polymer. Its monomer is", "choices": ["ethene", "glucose", "an amino acid", "glycerol"], "ans": 2, "explain": "Starch is a chain of glucose units."}, {"type": "cr", "stem": "Explain why ethene can be used as a monomer for addition polymerization but ethane cannot.", "parts": ["Explanation"], "model": ["Ethene has a C=C double bond that can open so each carbon bonds to the next monomer; ethane is saturated (only single bonds), so it has no bond to open."], "noCredit": "Saying ethane has too few carbons."}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "The reaction <i>n</i> C<sub>2</sub>H<sub>4</sub> → –(C<sub>2</sub>H<sub>4</sub>)–<sub><i>n</i></sub> is an example of", "choices": ["addition polymerization", "condensation polymerization", "esterification", "fermentation"], "ans": 1, "explain": "The double bonds open; nothing else forms."}, {"type": "mc", "stem": "Which compound could serve as a monomer for addition polymerization?", "choices": ["C<sub>2</sub>H<sub>6</sub>", "C<sub>3</sub>H<sub>6</sub>", "C<sub>3</sub>H<sub>8</sub>", "C<sub>4</sub>H<sub>10</sub>"], "ans": 2, "explain": "Propene has a C=C."}, {"type": "mc", "stem": "Which type of reaction forms a polymer and water?", "choices": ["addition polymerization", "condensation polymerization", "combustion", "substitution"], "ans": 2, "explain": "Each link releases water."}, {"type": "mc", "stem": "Starch is a polymer. Its monomer is", "choices": ["ethene", "glucose", "an amino acid", "glycerol"], "ans": 2, "explain": "Starch is a chain of glucose units."}, {"type": "mc", "stem": "Which repeating unit forms when tetrafluoroethene, CF<sub>2</sub>=CF<sub>2</sub>, undergoes addition polymerization?", "choices": ["–(CF=CF)–<sub><i>n</i></sub>", "–(CF<sub>2</sub>–CF<sub>2</sub>)–<sub><i>n</i></sub>", "–(CF<sub>3</sub>–CF<sub>3</sub>)–<sub><i>n</i></sub>", "–(CH<sub>2</sub>–CF<sub>2</sub>)–<sub><i>n</i></sub>"], "ans": 2, "why": ["The double bond opens. Do any F atoms leave?", "", "No F atoms are added. Count the F atoms on each carbon.", "The monomer has no H atoms."], "explain": "The C=C becomes a single bond, and every atom stays."}, {"type": "mc", "stem": "Six monomers join in a single chain by condensation polymerization. How many water molecules form?", "choices": ["3", "5", "6", "12"], "ans": 2, "why": ["Draw six dots in a row and count the links between them.", "", "That is the number of monomers. How many links join them?", "Each link releases one water molecule."], "explain": "Six monomers in a row have five links."}, {"type": "cr", "stem": "Explain why ethene can be used as a monomer for addition polymerization but ethane cannot.", "parts": ["Explanation"], "model": ["Ethene has a C=C double bond that can open so each carbon bonds to the next monomer; ethane is saturated (only single bonds), so it has no bond to open."], "noCredit": "Saying ethane has too few carbons."}, {"type": "cr", "stem": "A student says that polyethylene must have double bonds because it is made from ethene. Explain why the student is incorrect.", "parts": ["Explanation"], "model": ["One bond of each C=C opens so that the carbon atoms can bond to the next monomer, so the carbons in the chain are joined by single bonds."], "noCredit": "Stating only that polyethylene is a polymer."}]);
 
 })();</script>
 <script>AS.U3.addSources("oc-polymer");AS.completion(document.querySelector(".wrap"),"oc-polymer");AS.chrome("oc-polymer");</script>
