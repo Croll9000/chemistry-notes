@@ -4,6 +4,7 @@
 .ml>input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;font-size:16px;cursor:text}
 .ml-view{flex:1 1 auto;width:100%;text-align:left;min-width:0;min-height:1.5em;font:italic 21px/2 var(--ml-m);white-space:pre-wrap;overflow-wrap:break-word}
 .ml-view i{font-style:inherit}.ml-view .sel{background:#b9e2ed}.ml-view .no{border-bottom:2px solid #c40000;background:#fde8e8}
+.ml-view .cut{text-decoration:line-through #c40000 2px}.ml-view :is(sub,sup) .cut{position:relative;text-decoration:none}.ml-view :is(sub,sup) .cut::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px solid #c40000}.ml-view sub .cut::after{top:.02em}.ml-w{font-style:normal;padding:0 .1em}
 .ml-view sub,.ml-view sup{font-size:.68em;line-height:0}.ml-view sup sup,.ml-view sub sup{font-size:.85em}
 .ml-q,.ml-v{white-space:nowrap}.ml-o{font-style:normal;padding:0 .14em}
 .ml-f{display:inline-flex;flex-direction:column;vertical-align:middle;margin:2px 3px;line-height:1.35;text-align:center}.ml-f>span{display:block;min-width:26px;padding:3px 7px;white-space:nowrap}.ml-f>span:first-child{border-bottom:1.8px solid currentColor}
@@ -15,3 +16,12 @@
 .ml-cur{display:inline-block;width:2px;height:1.15em;margin:0 -1px;vertical-align:-.22em;background:var(--bx-dark,#0e5f72);animation:ml-blink 1.1s steps(1) infinite}@keyframes ml-blink{55%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.ml-cur{animation:none}}
 @media(max-width:560px){.ml{padding:8px 10px}.ml-view{font-size:18px}.ml-f>span{padding:3px 4px}}
+.ml-view.tight *{white-space:normal;overflow-wrap:anywhere}.ml-view.tight :is(.ml-g,.ml-f,.ml-in){max-width:100%;min-width:0;flex-shrink:1}.ml-view.tight .ml-f>span{max-width:100%}
+.ml-view .gh{color:#8a979e}.ml-g>i.gh{opacity:.45}
+.ml-ring{position:fixed;z-index:9999;width:0;height:0;touch-action:none}.ml-ring::before{content:"";position:absolute;left:-94px;top:-94px;width:188px;height:188px;border-radius:50%;background:radial-gradient(circle,#cfdde1 5px,#fff 6px);box-shadow:0 4px 18px rgba(14,95,114,.28),0 0 0 2px #cfdde1}
+.ml-ring button{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;display:flex;align-items:center;justify-content:center;border:2px solid transparent;border-radius:50%;background:none;color:#1b2328;font:italic 20px/1 "LippOps",Cambria,"Caladea",serif;cursor:pointer}.ml-ring button.on{background:#cdeaf3;border-color:#0e5f72}
+.ml-ring sup,.ml-ring sub{font-size:.7em;line-height:0}.ml-ring sup{transform:translateY(-.45em)}.ml-ring sub{transform:translateY(.4em)}.ml-ring .ml-f{margin:0;font-size:14px;line-height:1.05}.ml-ring .ml-f>span{min-width:14px;padding:1px 3px}
+.ml{-webkit-touch-callout:none}
+
+.ml-abs{border-left:1.6px solid currentColor;border-right:1.6px solid currentColor;padding:.1em .18em;margin:0 .12em}.ml-abs>i:empty{display:inline-block;width:1px}
+.ml sup.ml-hi,.ml-view sup.ml-hi{vertical-align:1.9em}
