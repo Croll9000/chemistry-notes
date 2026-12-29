@@ -55,7 +55,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=9b4e798f63"></script>
+<script src="site.js?v=0adf78ff63"></script>
 <script>(function(){
 
 const A=AS, K=A.U10, TH=A.TH;
@@ -70,7 +70,7 @@ const blurbs={
  "sol-lattice":["Enrichment: the energy needed to pull the ions of a solid apart, and how charge and size change it.",["Pull the ions apart","Rank the lattice energies"]],
  "sol-hydration":["Enrichment: the energy released when water surrounds ions, and how charge and size change it.",["Heat the blue crystals","Surround the ions"]],
  "sol-enthalpy":["Enrichment: using lattice energy and hydration energy to explain why some solids warm water and others cool it.",["Predict the energy change","Enthalpy of solution lab"]],
- "th-soln":["Enrichment: how entropy lets a solid dissolve even though it absorbs energy.",["Take a side","Calculate ΔG of dissolving","Heat and cool the mixtures"]],
+ "th-soln":["Enrichment: why some solids dissolve well and others barely dissolve, using ΔG = ΔH − TΔS.",["Take a side","Calculate ΔG of dissolving","Heat and cool the mixtures"]],
  "th-practice":["Games from every subtopic plus Regents-style questions.",["Entropy challenge","Regents practice"]]};
 const groups={"sol-lattice":"Thermodynamics of Solutions","th-practice":"Practice"};
 A.$("#toc").innerHTML=A.UNIT12.map((p,i)=>{ const b=blurbs[p.slug]||["",[]]; const last=p.slug==="th-practice"; const gh=groups[p.slug]?`<h3 style="grid-column:1/-1;margin:14px 0 0;font-size:20px;color:var(--ink,#1B2328)">${groups[p.slug]}</h3>`:""; return gh+`<a class="tcard${last?" arcade":p.enr?" enr":""}" href="${p.slug}.html"><span class="num">${last?"★":i+1}</span><span class="tc"><h3>${p.title}${p.enr?' <span style="color:var(--purple);font-size:12px;font-weight:800;letter-spacing:.05em">ENRICHMENT</span>':""}</h3><p>${b[0]}</p><span class="tools">${b[1].map(t=>`<span>${t}</span>`).join("")}</span></span></a>`; }).join("");
