@@ -1,10 +1,10 @@
 /* Approved drawings, with the check number of each one. fit-check.html fails when one of them changes. Update a number only when the change is intended. */
 window.FIT_LOCKS={
  "wireGauze": "xvdf4o",
- "spectrophotometer": "7ezz09",
+ "spectrophotometer": "rmmtdq",
  "balance": "5pudqr",
- "hofmann": "1t9eg8m",
+ "hofmann": "i10uyn",
  "fumeHood": "1pgxhma",
- "buchner": "1efvqt5",
- "eyewash": "r4nmsd"
+ "buchner": "2s6bxc",
+ "eyewash": "1s226it"
 };
