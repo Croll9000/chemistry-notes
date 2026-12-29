@@ -31099,7 +31099,8 @@ S0.game=function(host,def){
       g.msg(`Step ${i+1}: ${m}`,"bad"); if(n>=3) offerShow(id); lockAfter(id); return; }
     S.done[id]=true; const nx=STEPS[i+1];
     if(!nx){ S.finished=true; const fin=def.finish? def.finish(S) : "✔ Solved."; if(S.helped){ g.msg(fin+" Try a new problem on your own to count it toward your streak.","good"); } else { g.win(); g.msg(fin,"good"); } return; }
-    g.msg((r.msg||`✔ Now Step ${i+2}.`).replace(/Step \d(?=\)?\.$)/,`Step ${i+2}`),"good"); render(nx.id); }
+    const own=!(i===0&&s.auto&&s.auto(S,level)); /* a first step that was done for the student is not praised */
+    g.msg((r.msg||`✔ Now Step ${i+2}.`).replace(/Step \d(?=\)?\.$)/,`Step ${i+2}`).replace(own?/$^/:/^✔ /,""),own?"good":""); render(nx.id); }
   function offerShow(id){ const el=stepEl(id); if(el.querySelector("[data-sv-show]")) return; const c=el.querySelector(".sv-ctl")||el.querySelector(".sv-body");
     const b=A.h("button",{type:"button",class:"btn sm ghost","data-sv-show":id},"Show me"); b.addEventListener("click",()=>showMe(id)); c.insertBefore(b,c.firstChild); }
   function showMe(id){ const s=STEPS[idx(id)], body=stepEl(id).querySelector(".sv-body"); S.helped=true; g.lose(); TYPES[s.type].fill(s,S,body,level); check(id); }
@@ -35047,7 +35048,7 @@ F.Hydrate=function(host,o={}){ let c=HY[0], where="bench", t=0, lit=false, seg=0
   let W=[]; const MX=VX+VW/2, MY=VY+VH/2;
   function crystals(){ const n=c[1]; W=places(n,MX,MY).map(([x,y],i)=>({x,y,a:0,out:0,at:(i+.5)/n})); }
   const left=()=>W.filter(q=>q.out<.5).length;
-  function reset(){ const Mh=S.mm(S.hydF(c[0],c[1])), n=+(S.rnd(4,9,3)/Mh).toPrecision(3); M0=+(n*Mh).toFixed(2); MA=+(n*S.mm(c[0])).toFixed(2); where="bench"; t=0; lit=false; seg=0; rows=[]; pos=null; ph1=false; $("calc").querySelectorAll(".su:not(.ok)").forEach(e=>e.remove()); crystals(); $("zt").innerHTML=lt("label",VX+VW/2,30,"One formula unit of "+sv(S.hydF(c[0],c[1]))); $("ki").innerHTML=`<svg width="34" height="24" aria-hidden="true"><rect x="1" y="1" width="32" height="22" rx="6" fill="#eef3f7" stroke="#7f97a6" stroke-width="1.6"/></svg><b>${c[2]}<sup>2+</sup> and ${c[3]==="SO4"?"SO<sub>4</sub><sup>2−</sup>":"Cl<sup>−</sup>"} ions: the anhydrous ${S.f(c[0])}</b>`; table(); graph(); ready(); msg(); paint(); }
+  function reset(){ const Mh=S.mm(S.hydF(c[0],c[1])), n=+(S.rnd(4,9,3)/Mh).toPrecision(3); M0=+(n*Mh).toFixed(2); MA=+(n*S.mm(c[0])).toFixed(2); where="bench"; t=0; lit=false; seg=0; rows=[]; pos=null; ph1=false; $("calc").querySelectorAll(".su:not(.ok):not(.su-show)").forEach(e=>e.remove()); crystals(); $("zt").innerHTML=lt("label",VX+VW/2,30,"One formula unit of "+sv(S.hydF(c[0],c[1]))); $("ki").innerHTML=`<svg width="34" height="24" aria-hidden="true"><rect x="1" y="1" width="32" height="22" rx="6" fill="#eef3f7" stroke="#7f97a6" stroke-width="1.6"/></svg><b>${c[2]}<sup>2+</sup> and ${c[3]==="SO4"?"SO<sub>4</sub><sup>2−</sup>":"Cl<sup>−</sup>"} ions: the anhydrous ${S.f(c[0])}</b>`; table(); graph(); ready(); msg(); paint(); }
   const mass=()=>+(M0-(M0-MA)*F.lost(t)).toFixed(2), full=()=>rows.length>2&&t>=8&&rows.at(-1).m===rows.at(-2).m;
   const go=w=>{ if(w!=="burner"&&lit) lit=false; where=w; pos=null; msg(); paint(); };
   function paint(){ const u=F.lost(t), [cx,cy]=pos||SPOT[where]; $("cr").setAttribute("transform",`translate(${f1(cx)} ${f1(cy)})`);
@@ -35580,7 +35581,7 @@ F.setups=k=>o=>{ const d=k.holder(); if(k.ready) k.ready(); A.SETUP.mount(d,{hel
 /* a number that the student carries from an earlier step. N = its significant figures. The same number, rounded a little more, is also right */
 F.own=(v,N,x)=>({t:String(v).replace("-","−"),sf:N,or:[0,1,2].map(n=>+(+String(v).replace("−","-")).toPrecision(N+n)),...x});
 /* the direction for a calculation that is not finished */
-F.setupDir=(l,look)=>{ const b=[...l.querySelectorAll(".su:not(.ok)")].at(-1); if(!b) return null; const line=b.querySelector(".ml:not(.su-qb)");
+F.setupDir=(l,look)=>{ const b=[...l.querySelectorAll(".su:not(.ok):not(.su-show)")].at(-1); if(!b) return null; const line=b.querySelector(".ml:not(.su-qb)");
   return b.querySelector(".su-tray")?{do:"Drag the <b>cards</b> to build the newest calculation. Then click <b>Check</b>.",look:"To take a card out, drag it back. You can also click a card and then click a box.",at:[b.querySelector(".su-tray")]}
     :line?{do:"Type the <b>setup</b> for the newest calculation. Then click <b>Check</b>.",look,at:[line]}:b.classList.contains("set")?{do:"Calculate the <b>answer</b> and type it in the box. Then click <b>Check</b>.",look:"Use the setup above the box.",at:[b.querySelector(".su-an")]}
     :{do:"Fill in the <b>empty boxes</b> in the newest calculation. Then click <b>Check</b>.",look:"Your measurements are in the data table."}; };

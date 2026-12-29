@@ -325,7 +325,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=7b3bb2c9d9"></script>
+<script src="site.js?v=2a0056a1b5"></script>
 <script src="math-line.js?v=0de38dbe3b"></script>
 <script src="setup.js?v=d06b56227c"></script>
 <script>(function(){
@@ -584,7 +584,7 @@ A.$("#be-art").innerHTML=`<div style="display:flex;gap:6px;align-items:flex-end;
     [["ms-mp",a],["ms-bp",b]].forEach(([id,k])=>{ const e=A.$("#"+id); if(e.value){ e.classList.toggle("ok",k); e.classList.toggle("no",!k); } });
     if(!(a&&b)){ msg("Not yet. The melting point is the temperature that stays constant while the solid melts; the boiling point stays constant while the liquid boils. Watch the thermometer during those times.","bad"); return; }
     if(useC&&!A.$("#ms-conv").dataset.done){ const mpC=v("ms-mp"), bpC=v("ms-bp"), box=A.$("#ms-conv"); box.innerHTML=`<p style="margin:8px 0 0"><b>The table is in kelvin.</b> Convert both readings: K = °C + 273.15</p>`; const c1=A.h("div"), c2=A.h("div"); box.append(c1,c2);
-      const mk=(host,name,c,after)=>U.Calc(host,{lhs:{sym:"K",name:name+" (K)",unit:"K"},form:"line",terms:[{sym:"°C",name:name+" (°C)",unit:"°C",val:c},"+",{sym:"273.15"}],onCorrect:()=>after()});
+      const mk=(host,name,c,after)=>U.Calc(host,{lhs:{sym:"K",name,unit:"K"},form:"line",terms:[{sym:"°C",name,unit:"°C",val:c},"+",{sym:"273.15"}],onCorrect:()=>after()});
       msg("✔ Readings recorded. Now convert them to kelvin.","good");
       mk(c1,"melting point",mpC,()=>mk(c2,"boiling point",bpC,()=>{ box.dataset.done="1"; A.$("#ms-check").click(); }));
       return; }
