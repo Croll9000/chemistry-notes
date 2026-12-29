@@ -8,7 +8,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=6dedf4ae17">
-<link rel="stylesheet" href="boxes.css?v=8c05a11ebb">
+<link rel="stylesheet" href="boxes.css?v=ea099599a5">
 <link rel="stylesheet" href="setup.css?v=b36d55cbda">
 <link rel="stylesheet" href="math-line.css?v=927ce490e0">
 <link rel="stylesheet" href="work.css?v=7abc4132be">
@@ -30,8 +30,16 @@
 <ul class="pr-list"><li><span class="kr">A starting and an ending temperature</span> mean the temperature is changing, so the heat goes into kinetic energy and q = mcΔT applies.</li><li>Words such as <span class="kb">melts, freezes or fusion</span>, at the melting point, mean a solid ↔ liquid change, so q = mH<sub>f</sub> applies.</li><li>Words such as <span class="kg">boils, vaporizes, evaporates or condenses</span>, at the boiling point, mean a liquid ↔ gas change, so q = mH<sub>v</sub> applies.</li></ul>
 <p>If you are unsure, sketch the heating curve and decide whether the problem describes a sloped segment or a flat one.</p>
 <div class="pr-slot" data-fig="0"></div>
-<p>Once the equation is chosen, the same steps work for all three. The steps to solving heat problems are:</p>
-<ol class="pr-steps"><li><b>Identify which equation to use.</b> If the temperature changes, use q = mcΔT. If there is a solid ↔ liquid change, use q = mH<sub>f</sub>. If there is a liquid ↔ gas change, use q = mH<sub>v</sub>.</li><li><b>List the variables and the unknown,</b> each with its unit.</li><li><b>Substitute the variables and their units</b> into the equation.</li><li><b>Solve for the unknown algebraically.</b></li><li><b>Write the final answer with units.</b></li></ol></div><!--/prose-->
+<p>Once the equation is chosen, the same steps work for all three.</p>
+<div class="proc">
+<p class="proc-lead">To solve a heat problem:</p>
+<ol>
+<li><b>Identify which equation to use.</b><ul><li>If the temperature changes, use q = mcΔT.</li><li>If there is a solid ↔ liquid change, use q = mH<sub>f</sub>.</li><li>If there is a liquid ↔ gas change, use q = mH<sub>v</sub>.</li></ul></li>
+<li><b>List the variables and the unknown,</b> each with its unit.</li>
+<li><b>Substitute the variables and their units</b> into the equation.</li>
+<li><b>Solve for the unknown algebraically.</b></li>
+<li><b>Write the final answer with units.</b></li>
+</ol></div></div><!--/prose-->
 <ul>
         <li>Steps to solving heat problems:
           <ol style="margin:4px 0;padding-left:22px">
@@ -114,7 +122,7 @@
 const A=AS, T=A.U7, S=A.U6, P=A.U3;
 A.$("#hero").innerHTML=`<div style="width:100%;box-sizing:border-box;background:#fff;border-radius:10px;padding:6px">${T.figHeatMap()}</div>`;
 A.$("#map-art").innerHTML=T.figHeatMap();
-S.workedTabs(A.$("#ex1"),[{label:"q = mcΔT",...S.wk("Ex: 40.0 g of water at 25.0 °C is cooled to 10.0 °C. How much heat is released? (c = 4.18 J/g·K)",[["<b>Step 1:</b> Identify which equation to use.","The temperature changes → q = mcΔT"],["<b>Step 2:</b> List the variables and the unknown.","m = 40.0 g, c = 4.18 J/g·K, T<sub>i</sub> = 25.0 °C, T<sub>f</sub> = 10.0 °C, q = ?"],["<b>Step 3:</b> Substitute the variables and their units into the equation.","q = (40.0 g)(4.18 J/g·K)(10.0 °C − 25.0 °C)"],["<b>Step 4:</b> Solve algebraically.","q = (40.0 g)(4.18 J/g·K)(−15.0 °C) = −2,508 J"],["<b>Step 5:</b> Write the final answer with units.","q = −2,508 J (2,508 J released)"]])},{label:"q = mH<sub>f</sub>",...S.wk("Ex: How much heat is absorbed when 12.0 g of ice melts at 0 °C? (H<sub>f</sub> = 334 J/g)",[["<b>Step 1:</b> Identify which equation to use.","Melting (solid → liquid) → q = mH<sub>f</sub>"],["<b>Step 2:</b> List the variables and the unknown.","m = 12.0 g, H<sub>f</sub> = 334 J/g, q = ?"],["<b>Step 3:</b> Substitute the variables and their units into the equation.","q = (12.0 g)(334 J/g)"],["<b>Step 4:</b> Solve algebraically.","q = 4,008 J"],["<b>Step 5:</b> Write the final answer with units.","q = 4,008 J absorbed"]])}]);
+S.workedTabs(A.$("#ex1"),[{label:"q = mcΔT",...S.wk("Ex: 40.0 g of water at 25.0 °C is cooled to 10.0 °C. How much heat is released? (c = 4.18 J/g·K)",[["<b>Step 1:</b> Identify which equation to use.","The temperature changes → q = mcΔT"],["<b>Step 2:</b> List the variables and the unknown.","m = 40.0 g, c = 4.18 J/g·K, T<sub>i</sub> = 25.0 °C, T<sub>f</sub> = 10.0 °C, q = ?"],["<b>Step 3:</b> Substitute the variables and their units into the equation.","q = (40.0 g)(4.18 J/g·K)(10.0 °C − 25.0 °C)"],["<b>Step 4:</b> Solve for the unknown algebraically.","q = (40.0 g)(4.18 J/g·K)(−15.0 °C) = −2,508 J"],["<b>Step 5:</b> Write the final answer with units.","q = −2,508 J (2,508 J released)"]])},{label:"q = mH<sub>f</sub>",...S.wk("Ex: How much heat is absorbed when 12.0 g of ice melts at 0 °C? (H<sub>f</sub> = 334 J/g)",[["<b>Step 1:</b> Identify which equation to use.","Melting (solid → liquid) → q = mH<sub>f</sub>"],["<b>Step 2:</b> List the variables and the unknown.","m = 12.0 g, H<sub>f</sub> = 334 J/g, q = ?"],["<b>Step 3:</b> Substitute the variables and their units into the equation.","q = (12.0 g)(334 J/g)"],["<b>Step 4:</b> Solve for the unknown algebraically.","q = 4,008 J"],["<b>Step 5:</b> Write the final answer with units.","q = 4,008 J absorbed"]])}]);
 S.workedTabs(A.$("#ex2"),[{label:"Ice to water",...S.wk("Ex: How much heat is needed to change 50.0 g of ice at −10.0 °C into liquid water at 25.0 °C?",[["Identify the segments of the heating curve.","Warm the ice → melt the ice → warm the water"],["Segment 1: warm the ice from −10.0 °C to 0.0 °C (c<sub>ice</sub> = 2.09 J/g·K).","q<sub>1</sub> = (50.0 g)(2.09 J/g·K)(0.0 °C − (−10.0 °C)) = 1,045 J"],["Segment 2: melt the ice at 0 °C.","q<sub>2</sub> = (50.0 g)(334 J/g) = 16,700 J"],["Segment 3: warm the water from 0.0 °C to 25.0 °C.","q<sub>3</sub> = (50.0 g)(4.18 J/g·K)(25.0 °C − 0.0 °C) = 5,225 J"],["Add the heat for every segment and write the final answer with units.","q<sub>total</sub> = 1,045 J + 16,700 J + 5,225 J = 22,970 J (2.30 × 10<sup>4</sup> J)"]])}]);
 P.TapSort(A.$("#which-host"),{prompt:"Which equation would you use?",how:"Temperature changes use q = mcΔT. Melting and freezing use q = mH<sub>f</sub>. Vaporizing and condensing use q = mH<sub>v</sub>.",hint:{"c": "q = mcΔT is only for a change in temperature. Does the temperature change here?", "f": "H<sub>f</sub> is only for melting and freezing. Is the substance changing between solid and liquid?", "v": "H<sub>v</sub> is only for vaporizing and condensing. Is the substance changing between liquid and gas?"},choices:[["c","q = mcΔT"],["f","q = mH<sub>f</sub>"],["v","q = mH<sub>v</sub>"]],items:[
  ["Heating water from 25 °C to 60 °C","c","The temperature changes."],["Melting an ice cube at 0 °C","f","Melting at the melting point."],["Boiling water at 100 °C","v","Vaporizing at the boiling point."],
