@@ -7,7 +7,7 @@
 <title>What Affects Bond Strength</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=10e7af020b">
+<link rel="stylesheet" href="site.css?v=dd45dcc214">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -121,7 +121,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=dddf22fc4b"></script>
+<script src="site.js?v=76722b4b08"></script>
 <script>(function(){
 
 AS.$("#order-art").innerHTML=AS.U4.bondTrendArt("str");
@@ -131,7 +131,7 @@ const fp=sk=>["t","r","b","l"].filter(d=>!sk.includes(d)).map(d=>({d,n:2}));
 const x2=(s,sc)=>L({atoms:[{s,x:0,y:0,dots:fp(["r"])},{s,x:1.35,y:0,dots:fp(["l"])}],bonds:[{a:0,b:1,n:1}]},{scale:sc});
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:12px 16px;display:flex;flex-direction:column;gap:8px;align-items:center">${x2("Cl",.8)}<b style="color:#c40000">243 kJ/mol</b>${x2("I",.8)}<b style="color:#c40000">151 kJ/mol</b></div>`;
 /* I2, Br2, Cl2 drawn to scale (slide) */
-A.$("#size-art").innerHTML=`<div class="col" style="gap:10px">${[["I",267,151],["Br",228,193],["Cl",199,243]].map(([e,L,E])=>{ const m=B.bohrAtomPair(e,e,L,{k:.56,la:3,lb:3,er:5,nr:13,vpair:true}); return `<div class="lw-row" style="gap:18px;align-items:center;flex-wrap:nowrap"><svg viewBox="0 0 ${m.W.toFixed(0)} ${(m.H+18).toFixed(0)}" width="${m.W.toFixed(0)}" style="max-width:68%;height:auto" role="img" aria-label="${e}2 drawn to scale with ${A.shells(A.bySym[e.toLowerCase()].Z).length} energy levels per atom">${m.g}<text x="${m.x1}" y="${(m.H+14).toFixed(0)}" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="800">${e}</text><text x="${m.x2}" y="${(m.H+14).toFixed(0)}" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="800">${e}</text></svg><div style="min-width:160px"><b>${e}–${e}: ${L} pm</b><br><b style="color:#c40000">${E} kJ/mol to break</b><br><span class="muted" style="font-size:13px">${A.shells(A.bySym[e.toLowerCase()].Z).length} energy levels</span></div></div>`; }).join("")}<p class="muted" style="font-size:13px;margin:0;text-align:center">Drawn to scale. Only the valence electrons are drawn: the shared pair between the nuclei and 3 lone pairs on each atom.</p></div>`;
+A.$("#size-art").innerHTML=`<div class="col" style="gap:10px">${[["I",267,151],["Br",228,193],["Cl",199,243]].map(([e,L,E])=>{ const m=B.bohrAtomPair(e,e,L,{k:.56,la:3,lb:3,er:5,nr:13,vpair:true}); return `<div class="lw-row" style="gap:18px;align-items:center;flex-wrap:nowrap"><svg viewBox="0 0 ${m.W.toFixed(0)} ${(m.H+18).toFixed(0)}" width="${m.W.toFixed(0)}" style="max-width:68%;height:auto" role="img" aria-label="${e}2 drawn to scale with ${A.shells(A.bySym[e.toLowerCase()].Z).length} energy levels per atom">${m.g}<text x="${m.x1}" y="${(m.H+14).toFixed(0)}" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="800">${e}</text><text x="${m.x2}" y="${(m.H+14).toFixed(0)}" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="800">${e}</text></svg><div style="min-width:160px"><b>${e}–${e}: ${L} pm</b><br><b style="color:#c40000">${E} kJ/mol to break</b><br><span class="muted" style="font-size:14px">${A.shells(A.bySym[e.toLowerCase()].Z).length} energy levels</span></div></div>`; }).join("")}<p class="muted" style="font-size:14px;margin:0;text-align:center">Drawn to scale. Only the valence electrons are drawn: the shared pair between the nuclei and 3 lone pairs on each atom.</p></div>`;
 B.BondSeries(A.$("#bs-host"));
 A.QSet(A.$("#lq-bs"),[
  {type:"mc",stem:"In the Bond Strength Explorer, as the halogen in H–X changed from F to I, the bond",choices:["got shorter and stronger","got longer and weaker","got longer and stronger","did not change"],ans:2,explain:"Larger atoms hold the shared pair farther from the nucleus: longer and weaker (570 → 299 kJ/mol)."}

@@ -7,7 +7,7 @@
 <title>Density & Identifying Substances</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=10e7af020b">
+<link rel="stylesheet" href="site.css?v=dd45dcc214">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -59,7 +59,7 @@
 .cu-cmp{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
 @media (max-width:760px){.cu-cmp{grid-template-columns:1fr;justify-items:center}}
 .cu-tbl td{text-align:center}.cu-tbl td:first-child{text-align:left;font-weight:700}
-.chip{display:inline-block;border-radius:99px;padding:1px 10px;font-size:12.5px;font-weight:800;color:#fff}
+.chip{display:inline-block;border-radius:99px;padding:1px 10px;font-size:14px;font-weight:800;color:#fff}
 .chip.i{background:#2E75D6}.chip.e{background:#c40000}
 .lab2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,1fr);gap:14px;align-items:start}
 @media (max-width:900px){.lab2{grid-template-columns:minmax(0,1fr)}}
@@ -319,7 +319,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=dddf22fc4b"></script>
+<script src="site.js?v=76722b4b08"></script>
 <script>(function(){
 
 const A=AS, U=A.U1;
@@ -470,7 +470,7 @@ const {cubeSVG,onPan,rock,feet,levelZoom}=A.DENS;
 const dimLine=(x1,y1,x2,y2,label,o={})=>{ const dx=x2-x1, dy=y2-y1, L=Math.hypot(dx,dy), ux=dx/L, uy=dy/L, nx=-uy*5, ny=ux*5;
   return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#1b2328" stroke-width="1.6"/><path d="M${x1} ${y1}l${ux*9+nx*.8} ${uy*9+ny*.8}M${x1} ${y1}l${ux*9-nx*.8} ${uy*9-ny*.8}M${x2} ${y2}l${-ux*9+nx*.8} ${-uy*9+ny*.8}M${x2} ${y2}l${-ux*9-nx*.8} ${-uy*9-ny*.8}" stroke="#1b2328" stroke-width="1.6"/><line x1="${x1-nx}" y1="${y1-ny}" x2="${x1+nx}" y2="${y1+ny}" stroke="#1b2328" stroke-width="1.6"/><line x1="${x2-nx}" y1="${y2-ny}" x2="${x2+nx}" y2="${y2+ny}" stroke="#1b2328" stroke-width="1.6"/>${T((x1+x2)/2+(o.tx||0),(y1+y2)/2+(o.ty||0),label,{fs:12.5,a:o.a||"middle"})}`; };
 const cubeDims=(x,y,s,col,lab)=>`${cubeSVG(x,y,s,col)}${dimLine(x,y+s+14,x+s,y+s+14,lab,{ty:16})}${dimLine(x+s+s*.3+12,y-s*.3,x+s+s*.3+12,y+s-s*.3,lab,{tx:8,ty:4,a:"start"})}${dimLine(x+s+10,y+s+8,x+s+s*.3+10,y+s-s*.3+8,lab,{tx:22,ty:14,a:"start"})}`;
-A.$("#be-art").innerHTML=`<div style="display:flex;gap:6px;align-items:flex-end;flex-wrap:wrap;justify-content:center">${balance("4.44 g",onPan(140,101,34,"#9fa8b0"),{w:220,h:157})}<svg width="230" height="170" viewBox="0 0 230 170" role="img" aria-label="Cube 1.34 cm on each side">${cubeDims(30,52,80,"#9fa8b0","1.34 cm")}</svg></div><div class="fbox" style="font-size:17px"><span>V = 1.34 cm × 1.34 cm × 1.34 cm = <b>2.40 cm³</b></span></div>`;
+A.$("#be-art").innerHTML=`<div style="display:flex;gap:6px;align-items:flex-end;flex-wrap:wrap;justify-content:center">${balance("4.44 g",onPan(140,101,34,"#9fa8b0"),{w:220,h:157})}<svg width="230" height="170" viewBox="0 0 230 170" role="img" aria-label="Cube 1.34 cm on each side">${cubeDims(30,52,80,"#9fa8b0","1.34 cm")}</svg></div><div class="fbox" style="font-size:20px"><span style="white-space:normal">V = 1.34 cm × 1.34 cm × 1.34 cm = <b>2.40 cm³</b></span></div>`;
 /* ---------- Density Detective (drag to balance, ruler or cylinder; scaffolded math) ---------- */
 (function(){
   const LIST=U.DENSITY, svg=A.$("#dd-svg"), TABLE=372, BAL={x:-34,y:TABLE-30-feet*300/280,w:300}, PXCM=25, RUL={x:370,y:TABLE-1,len:6}, CYL={x0:430,cw:56,top:71,bot:361,max:30}, ROCK=29;

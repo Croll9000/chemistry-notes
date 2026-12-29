@@ -7,7 +7,7 @@
 <title>Molecular Polarity</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=10e7af020b">
+<link rel="stylesheet" href="site.css?v=dd45dcc214">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -120,7 +120,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=dddf22fc4b"></script><script src="flow.js?v=89779df733"></script><script src="flow-examples.js?v=a0948ec18b"></script>
+<script src="site.js?v=76722b4b08"></script><script src="flow.js?v=d27e179d54"></script><script src="flow-examples.js?v=6c01377e21"></script>
 <script>(function(){
 
 const A=AS, B=A.U4, L=B.lewis;
@@ -129,7 +129,7 @@ const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="middle" font-family=
 /* bent water with partial charges and the overall dipole arrow */
 const water=(o={})=>`<svg viewBox="0 0 260 210" width="${o.w||260}" role="img" aria-label="Water molecule: bent, oxygen partially negative, hydrogens partially positive"><circle cx="108" cy="80" r="3.6"/><circle cx="115" cy="72" r="3.6"/><circle cx="145" cy="72" r="3.6"/><circle cx="152" cy="80" r="3.6"/>${T(130,112,"O")}<path d="M116 120L76 156M144 120L184 156" stroke="#1b2328" stroke-width="3"/>${T(66,178,"H")}${T(194,178,"H")}${T(130,50,"δ−",{fs:18,c:"#c40000"})}${T(40,170,"δ+",{fs:18,c:"#005ea3"})}${T(222,170,"δ+",{fs:18,c:"#005ea3"})}${o.arrow!==false?`<path d="M130 200V150" stroke="#7030A0" stroke-width="3"/><path d="M130 142l-7 12h14z" fill="#7030A0"/><path d="M123 190h14" stroke="#7030A0" stroke-width="3"/>`:""}</svg>`;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${water({w:230})}</div>`;
-A.$("#h2o-art").innerHTML=`<div class="col" style="gap:4px">${water()}<span class="muted" style="font-size:13px">Purple arrow: the overall pull points toward the negative (oxygen) side.</span></div>`;
+A.$("#h2o-art").innerHTML=`<div class="col" style="gap:4px">${water()}<span class="muted" style="font-size:14px">Purple arrow: the overall pull points toward the negative (oxygen) side.</span></div>`;
 A.$("#nh3-art").innerHTML=`<svg viewBox="0 0 360 200" width="340" style="max-width:100%;height:auto" role="img" aria-label="Ammonia: the lone pair is above the dotted line and the three hydrogens are below it"><path d="M20 98H250" stroke="#7030A0" stroke-width="2" stroke-dasharray="7 5"/><ellipse cx="130" cy="56" rx="12" ry="22" fill="#d8c3ec" opacity=".8"/><circle cx="124" cy="50" r="3.6"/><circle cx="136" cy="50" r="3.6"/>${T(130,96,"N")}<path d="M116 104L70 146M130 106V160M144 104L190 146" stroke="#1b2328" stroke-width="3"/>${T(60,170,"H")}${T(130,186,"H")}${T(200,170,"H")}<text x="256" y="90" font-family="Inter,Arial" font-size="12.5" font-weight="700" fill="#7030A0">lone pair above</text><text x="256" y="116" font-family="Inter,Arial" font-size="12.5" font-weight="700" fill="#7030A0">3 H atoms below</text></svg>`;
 const symBox=(t,art,txt)=>`<div class="ex-box"><p><b>${t}</b></p><div class="center">${art}</div><p class="muted" style="font-size:14px">${txt}</p></div>`;
 const ch4=L(B.covSpec(M("CH4"),[1,1,1,1],{lines:true}),{scale:.85}), co2=L(B.covSpec(M("CO2"),[2,2],{lines:true}),{scale:.85});
