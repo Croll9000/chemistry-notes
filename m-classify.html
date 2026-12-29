@@ -7,7 +7,7 @@
 <title>Classifying Matter & Particle Diagrams</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=105e5d9b8f">
+<link rel="stylesheet" href="site.css?v=10e7af020b">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -30,8 +30,6 @@
 .fw-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:14px;align-items:start}
 @media (max-width:900px){.fw-grid{grid-template-columns:1fr}}
 .fw-left{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px}
-.fw-chart{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px}
-.fw-chart svg{width:100%;height:auto;display:block}
 .mm-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start}
 @media (max-width:860px){.mm-grid{grid-template-columns:1fr}}
 .mm-svg{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:10px;touch-action:none;cursor:grab}
@@ -316,7 +314,7 @@
   <section class="note">
     <div class="tile"><h2>Classifying Matter: Flowchart</h2></div>
     <div class="body">
-      <div class="center" id="flow-art"></div>
+      <div id="flow-art"></div>
     </div>
   </section>
 
@@ -346,7 +344,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=14a639dbfc"></script>
+<script src="site.js?v=dddf22fc4b"></script><script src="flow.js?v=89779df733"></script><script src="flow-examples.js?v=a0948ec18b"></script>
 <script>(function(){
 
 const A=AS, U=A.U1;
@@ -396,20 +394,8 @@ A.$("#sol-art").innerHTML=(()=>{ const BW=110, BH=130;
  ${T(532,140,"➜",{fs:30,c:"#0070C0"})}${beaker(565,"","#a9d8f3")}${T(620,204,"NaCl(aq)")}${T(620,222,"solute particles are",{fs:12,fw:500})}${T(620,236,"too small to see",{fs:12,fw:500})}
  <path d="M20 250H700" stroke="#cfdde1"/>${T(360,272,"solute + solvent → solution",{fs:12.5,c:"#5f6b72"})}</svg>`; })();
 
-/* flowchart like the notes (bigger), with optional highlighting for the Flowchart Walk */
-function flowSVG(hi={}){ const on=k=>hi.nodes&&hi.nodes.includes(k), qon=k=>hi.q===k;
- const bx=(k,x,y,w,t)=>`<rect x="${x-w/2}" y="${y-21}" width="${w}" height="42" rx="4" fill="${on(k)?"#e07b00":"#0070C0"}" stroke="${on(k)?"#8a4b00":"#002b55"}" stroke-width="${on(k)?3.5:2}"/>${T(x,y+6,t,{c:"#fff",fs:18})}`;
- const q=(k,x,y,t,t2,w)=>`${qon(k)?`<rect x="${x-w/2}" y="${y-18}" width="${w}" height="${t2?44:26}" rx="6" fill="#fff1a6" stroke="#d9b600" stroke-width="2"/>`:""}${T(x,y,t,{fs:16,fw:600})}${t2?T(x,y+20,t2,{fs:16,fw:600}):""}`;
- const ln=(p,k)=>`<path d="${p}" fill="none" stroke="${hi.edges&&hi.edges.includes(k)?"#e07b00":"#1b2328"}" stroke-width="${hi.edges&&hi.edges.includes(k)?4:2.5}"/>`;
- return `<svg viewBox="0 0 800 400" width="100%" style="max-width:800px" role="img" aria-label="Classification flowchart">
- ${bx("matter",400,34,140,"Matter")}${q("q0",400,82,"Does the sample have a variable composition?","",470)}
- ${ln("M400 92V114M200 114H400","pn")}${ln("M400 114H600","pm")}${ln("M200 114V148","pn")}${ln("M600 114V148","pm")}${T(186,134,"No",{fs:15})}${T(616,134,"Yes",{fs:15})}
- ${bx("pure",200,170,170,"Pure Substance")}${bx("mix",600,170,130,"Mixture")}
- ${q("q1",200,220,"Can the sample be broken","into simpler substances?",270)}${q("q2",600,220,"Is the sample uniform","throughout?",230)}
- ${ln("M200 250V270M105 270H200M105 270V306","pe")}${ln("M200 270H295M295 270V306","pc")}${ln("M600 250V270M505 270H600M505 270V306","mh")}${ln("M600 270H695M695 270V306","mo")}
- ${T(92,292,"No",{fs:15})}${T(310,292,"Yes",{fs:15})}${T(490,292,"No",{fs:15})}${T(712,292,"Yes",{fs:15})}
- ${bx("el",105,328,130,"Element")}${bx("cmp",295,328,140,"Compound")}${bx("het",505,328,170,"Heterogeneous")}${bx("homo",695,328,170,"Homogeneous")}</svg>`; }
-A.$("#flow-art").innerHTML=flowSVG();
+/* the flowchart is in flow-examples.js */
+const CHART=FLOW_EXAMPLES.find(e=>e.k==="matter").o; A.FLOW.mount(A.$("#flow-art"),CHART);
 
 /* ---------- Iron + sulfur lab ---------- */
 (function(){
@@ -538,25 +524,24 @@ const NAME={el:"Element",cmp:"Compound",homo:"Homogeneous mixture",het:"Heteroge
 
 /* ---------- flowchart walk (with a live copy of the flowchart) ---------- */
 (function(){
-  let cur=null, step=0, nodes=[], edges=[];
-  const g=A.Game(A.$("#fw-host"),{how:"Answer each question about the sample. The flowchart lights up as you go. A wrong answer lets you try again."});
+  let cur=null, step=0, chart=null;
+  const g=A.Game(A.$("#fw-host"),{how:"Answer each question about the sample with the buttons or in the flowchart. A wrong answer lets you try again."});
   g.button("New sample",()=>next(),"ghost");
-  g.stage.innerHTML=`<div class="fw-grid"><div class="fw-left"><small class="muted" style="text-transform:uppercase;letter-spacing:.08em;font-weight:800">Sample</small><div class="fs-sample" id="fw-s"></div><div class="fs-q" id="fw-q"></div><div class="qc" style="margin-top:0"><small>Your answer</small><div class="qc-o" id="fw-b"><button type="button" data-a="no">No</button><button type="button" data-a="yes">Yes</button></div></div></div><div class="fw-chart" id="fw-chart"></div></div>`;
+  g.stage.innerHTML=`<div class="fw-grid"><div class="fw-left"><small class="muted" style="text-transform:uppercase;letter-spacing:.08em;font-weight:800">Sample</small><div class="fs-sample" id="fw-s"></div><div class="fs-q" id="fw-q"></div><div class="qc" style="margin-top:0"><small>Your answer</small><div class="qc-o" id="fw-b"><button type="button" data-a="no">No</button><button type="button" data-a="yes">Yes</button></div></div></div><div class="fl-side" id="fw-flow"></div></div>`;
   const Q=["Does the sample have a variable composition? (Can its proportions change?)","Can the sample be broken into simpler substances (by a chemical reaction)?","Is the sample uniform (the same) throughout?"];
-  const KEYN={el:"el",cmp:"cmp",homo:"homo",het:"het"};
-  function next(){ let s; do{ s=A.pick(SAMPLES); }while(cur&&s[0]===cur[0]); cur=s; step=0; nodes=["matter"]; edges=[]; g.fresh(); show(); g.msg(""); }
-  function show(){ A.$("#fw-s").textContent=cur[0]; A.$("#fw-q").textContent= step<3? Q[step] : "Done!"; A.$("#fw-b").parentElement.hidden=step>2;
-    const C=A.$("#fw-chart"); C.innerHTML=flowSVG({nodes,edges,q:step<3?"q"+step:null});
-    /* on a phone the chart is wider than the screen: show the part that is lit */ const m=C.scrollWidth-C.clientWidth; C.scrollLeft=nodes.includes("mix")?m:nodes.includes("pure")?0:m/2; }
-  A.$$("#fw-b button").forEach(b=>b.addEventListener("click",()=>{
-    const a=b.dataset.a, k=cur[1]; let right;
+  function next(){ let s; do{ s=A.pick(SAMPLES); }while(cur&&s[0]===cur[0]); cur=s; step=0; g.fresh(); chart.reset(); show(); g.msg(""); }
+  function show(){ A.$("#fw-s").textContent=cur[0]; A.$("#fw-q").textContent= step<3? Q[step] : "Done!"; A.$("#fw-b").parentElement.hidden=step>2; }
+  /* the buttons and the chart give the same answers. true = right, and the chart goes on */
+  function check(a){ if(step>2) return false; const k=cur[1]; let right;
     if(step===0) right = (k==="homo"||k==="het") ? "yes":"no";
     else if(step===1) right = k==="cmp"?"yes":"no";
     else right = k==="homo"?"yes":"no";
-    if(a!==right){ g.lose(); g.msg(step===0? (right==="yes"? "Mixtures can have different proportions of their ingredients. Think again." : "A pure substance always has the same, fixed composition.") : step===1? (right==="yes"? "A compound can be broken down into its elements by a chemical reaction." : "An element is already the simplest kind of substance.") : (right==="yes"? "In a homogeneous mixture every part looks the same, like salt water." : "Can you see different parts? Then it is not uniform."),"bad"); return; }
-    if(step===0){ if(a==="no"){ nodes.push("pure"); edges.push("pn"); step=1; } else { nodes.push("mix"); edges.push("pm"); step=2; } show(); g.msg("✔ Correct. Next question.","good"); return; }
-    nodes.push(KEYN[k]); edges.push(step===1? (k==="cmp"?"pc":"pe") : (k==="homo"?"mo":"mh")); step=3; show(); g.win(); g.msg(`✔ ${cur[0]} is ${cur[2]}.`,"good"); g.later(next,2600);
-  }));
+    if(a!==right){ g.lose(); g.msg(step===0? (right==="yes"? "Mixtures can have different proportions of their ingredients. Think again." : "A pure substance always has the same, fixed composition.") : step===1? (right==="yes"? "A compound can be broken down into its elements by a chemical reaction." : "An element is already the simplest kind of substance.") : (right==="yes"? "In a homogeneous mixture every part looks the same, like salt water." : "Can you see different parts? Then it is not uniform."),"bad"); return false; }
+    return true; }
+  function went(a){ if(step===0){ step=a==="no"?1:2; show(); g.msg("✔ Correct. Next question.","good"); return; }
+    step=3; show(); g.win(); g.msg(`✔ ${cur[0]} is ${cur[2]}.`,"good"); g.later(next,2600); }
+  chart=A.FLOW.mount(A.$("#fw-flow"),{...CHART,walk:{check:(id,i)=>check(i?"yes":"no"),on:(id,i)=>went(i?"yes":"no")}});
+  A.$$("#fw-b button").forEach(b=>b.addEventListener("click",()=>chart.pick(b.dataset.a==="yes"?1:0)));
   next();
 })();
 
@@ -593,10 +578,10 @@ A._clsQ1=([
 const A=AS, U=A.U1;
 const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||"middle"}" font-family="Inter,Arial" font-size="${o.fs||14}" font-weight="${o.fw||700}" fill="${o.c||"#1b2328"}">${t}</text>`;
 const icon=(f,r=10)=>{ const R=U.particleRadius(f)*r; return `<svg width="${2*R+4}" height="${2*R+4}" viewBox="${-R-2} ${-R-2} ${2*R+4} ${2*R+4}" aria-hidden="true">${U.particleSVG(0,0,r,f,false)}</svg>`; };
-const keyHTML=()=>[["A","Atom of Element A"],["B","Atom of Element B"],["C","Atom of Element C"]].map(([f,t])=>`<span>${icon(f)}${t}</span>`).join("");
+const keyHTML=()=>[["A","Atom of Element A"],["B","Atom of Element B"],["C","Atom of Element C"]].map(([f,t])=>`<span>${icon(f)}<em style="font-style:normal">${t}</em></span>`).join("");
 const D=(items,o={})=>U.diagram(Object.assign({items,w:220,h:170,r:11},o));
 
-A.$("#key-big").innerHTML=keyHTML()+[["A2","Diatomic molecule of Element A"],["AB","Compound with formula AB"],["BC2","Compound with formula BC₂"]].map(([f,t])=>`<span>${icon(f)}${t}</span>`).join("");
+A.$("#key-big").innerHTML=keyHTML()+[["A2","Diatomic molecule of Element A"],["AB","Compound with formula AB"],["BC2","Compound with formula BC₂"]].map(([f,t])=>`<span>${icon(f)}<em style="font-style:normal">${t}</em></span>`).join("");
 A.$("#key-mix").innerHTML=`${D([{f:"A",n:4},{f:"BC2",n:3}],{seed:52,w:300,h:220,r:10})}<b style="color:var(--ink)">Mixture of Element A and Compound BC₂</b><span class="muted" style="text-align:center;font-size:14px">The A atoms and the BC₂ particles share the box but don’t touch each other.</span>`;
 A.$("#key-small").innerHTML=`<b style="color:var(--ink)">Key:</b>`+keyHTML();
 const EX=[
