@@ -1,8 +1,9 @@
 /* n-decay.js: the pictures and activities of "Radiation and Radioactive Decay" (n-decay.html). Also used by n-halflife.html and n-uses.html. Load after site.js.
    AS.DECAY.figHero(), figKinds(), Play(el), figNucleus(), figDose(el), figTouch()   pictures in the notes
    AS.DECAY.Plates(host)    Becquerel's photographic plates: wrap a plate, add crystals or a copper cross, leave it in sunlight or a drawer, develop it
+   AS.DECAY.Magnet(host)    radium, a magnet and a photographic plate: part of the radiation bends and part goes straight
    AS.DECAY.Curie(host)     Marie Curie's readings of 1898: put samples between two metal plates, predict a mineral, explain the difference
-   AS.DECAY.Rays(host)      light of any wavelength, or fast electrons from a nucleus, reaches hydrogen atoms; a magnet can be put in the path
+   AS.DECAY.Rays(host)      (used on n-uses.html) light of any wavelength, or fast electrons from a nucleus, reaches hydrogen atoms; a magnet can be put in the path
    AS.DECAY.Stop(host)      a Geiger counter beside a tube of cesium chloride: cool, melt, dissolve, react, double or remove the sample
    AS.DECAY.grab(svg,W,H,o) things in a drawing that are dragged by hand, clicked or moved with the Enter key
    Equipment is from AS.LABEQ, particles from AS.P, graphs from AS.PLOT, directions from AS.TASK. */
@@ -278,15 +279,17 @@ D.Plates=host=>{ const S={salt:false,cross:false,paper:false}, seen=[]; let loc=
     if(fx&&fx.t==="sun") g+=`<rect x="${sx-74}" y="${sy-92}" width="148" height="30" rx="8" fill="#fff" stroke="${DARK}" stroke-width="1.8"/>`+z(sx,sy-71,"several hours",{fs:18,w:700});
     if(held&&held.k!=="plate") g+=`<g transform="translate(${held.x} ${held.y})">${art[held.k](false)}</g>`;
     svg.innerHTML=g; }
-  const NEED=[r=>r.salt&&r.sun&&r.paper,r=>r.salt&&!r.sun,r=>!r.salt&&r.paper&&r.sun,r=>!r.paper&&r.sun];
+  /* the order of the tests: a bare plate, a wrapped plate, crystals on a wrapped plate, crystals in the dark */
+  const NEED=[r=>!r.paper&&r.sun,r=>!r.salt&&r.paper&&r.sun,r=>r.salt&&r.sun&&r.paper,r=>r.salt&&!r.sun];
   function guide(){ if(busy) return task.set({tag:"Watch",do:fx&&fx.t==="dev"?"The image appears in the developer.":"The plate is left alone."}); const [s,d,n,u]=NEED.map(had), on=S.salt, w=S.paper;
     if(light) return task.set({do:"Drag the plate into the <b>developer</b>.",look:"What do you expect to see?"});
     if(solved) return task.set({tag:"Last step",do:"Read on to see what Becquerel concluded. You can also test the <b>copper cross</b>."});
     if(asked) return task.set({do:"Answer the question below the plates."});
-    if(!s) return task.set(!w?{do:"Drag the <b>black paper</b> onto the plate to wrap it."}:!on?{do:"Drag the <b>crystals</b> onto the wrapped plate."}:{do:"Drag the plate into the <b>sunlight</b>."});
-    if(!d) return task.set(!on?{do:"Drag the <b>crystals</b> onto the plate."}:{do:"Now drag the plate with crystals into the <b>dark drawer</b>.",look:"There is no sunlight in the drawer."});
-    if(!n) return task.set(!w?{do:"Drag the <b>black paper</b> onto the plate."}:on?{do:"Take the <b>crystals</b> off the plate.",look:"Next, test a wrapped plate without crystals."}:{do:"Drag the wrapped plate into the <b>sunlight</b>."});
-    task.set(w?{do:"Pull the <b>black paper</b> off by its corner."}:{do:"Drag the plate without paper into the <b>sunlight</b>."}); }
+    const SUN={do:"Drag the plate into the <b>sunlight</b>."};
+    if(!s) return task.set(w?{do:"Pull the <b>black paper</b> off by its corner."}:{do:"Drag the <b>photographic plate</b> into the <b>sunlight</b>.",look:"What does sunlight do to a plate?"});
+    if(!d) return task.set(on?{do:"Take the <b>crystals</b> off the plate."}:!w?{do:"Drag the <b>black paper</b> onto the new plate to wrap it.",look:"Can the paper keep sunlight out?"}:SUN);
+    if(!n) return task.set(!w?{do:"Drag the <b>black paper</b> onto the plate."}:!on?{do:"Drag the <b>crystals</b> onto the wrapped plate."}:SUN);
+    task.set(!on?{do:"Drag the <b>crystals</b> onto the plate."}:{do:"Drag the plate with crystals into the <b>dark drawer</b>.",look:"There is no sunlight in the drawer."}); }
   const rest=()=>{ held=null; draw(); guide(); };
   function put(k,v){ held=null; if(S[k]!==v){ if(light||loc!=="desk"){ say("yet","<b>Not yet.</b> This plate has been used. Drag it into the developer first."); return rest(); } S[k]=v; say("tip",v?`The ${LAB[k].toLowerCase()} ${k==="salt"?"are":"is"} on the plate.`:`The ${LAB[k].toLowerCase()} ${k==="salt"?"are":"is"} off the plate.`); } rest(); }
   function go(to){ held=null; if(to===loc||to==="desk") return rest(); if(to!=="tray"&&light){ say("yet","<b>Not yet.</b> Drag this plate into the developer before you test another."); return rest(); }
@@ -299,8 +302,63 @@ D.Plates=host=>{ const S={salt:false,cross:false,paper:false}, seen=[]; let loc=
     loc=to; busy=true; fx={t:to==="sun"?"sun":"drawer",u:0}; say("tip",to==="sun"?"The plate is left in the sunlight.":"The drawer is closed."); guide(); anim(host,2300,u=>{ fx.u=u; draw(); },()=>{ busy=false; fx=null; light=to==="sun"?"sun":"dark"; say("tip","The plate still looks the same. Its image appears only in the developer."); rest(); }); }
   D.grab(svg,W,H,{busy:()=>busy,at,move(k,x,y){ held={k,x,y}; draw(); },
     drop(k,x,y){ const to=["sun","drawer","tray","desk"].find(n=>Math.abs(x-C[n][0])<100&&Math.abs(y-C[n][1])<104); if(k==="plate"||(S[k]&&to&&to!==loc&&to!=="desk")) return to?go(to):rest(); /* what is on the plate brings the plate along */ put(k,near(x,y,C[loc],88)); },
-    tap(k){ if(k!=="plate") return put(k,!S[k]); if(light) return go("tray"); const [s,d]=NEED.map(had); go(s&&!d&&S.salt?"drawer":"sun"); },cancel:rest});
+    tap(k){ if(k!=="plate") return put(k,!S[k]); if(light) return go("tray"); go(S.salt&&had(NEED[2])?"drawer":"sun"); },cancel:rest});
   say("tip","Drag things onto the plate, or click them."); rest(); };
+
+/* ===================== radium, a magnet and a photographic plate ===================== */
+/* Paul Villard's experiment of 1900: radium in a lead box with a small opening, a thin sheet of lead that stops the alpha particles, and a wrapped plate.
+   With a magnet, the beta particles bend and make a second mark. The gamma rays go straight. The rays are drawn only after students have explained the marks */
+D.Magnet=host=>{ const W=SMALL?440:760, H=SMALL?580:410, CY=SMALL?124:138, BX=SMALL?60:92, MS=[SMALL?186:290,CY], PS=[SMALL?344:486,CY], TR=SMALL?[326,392]:[654,CY], MH=SMALL?[110,392]:[250,330], PH=SMALL?[200,392]:[486,332], FL=SMALL?288:266;
+  let mag=false, loc="home", used=false, busy=false, held=null, fx=null, asked=0; const seen=[];
+  host.innerHTML=`<div class="lab-b"><p class="lab-purpose"><b>Purpose:</b> Find out whether all of the radiation from radium is the same.</p><div data-r="task"></div>
+   <div class="nd-full"><svg data-r="s" viewBox="0 0 ${W} ${H}" role="group" aria-label="Radium in a lead box with a small opening, a place for a photographic plate, a magnet and a tray of developer"></svg></div>
+   <div class="nd-m tip" data-r="m" aria-live="polite"></div><div class="nd-done" data-r="d"></div><div data-r="q"></div>
+   <p class="nd-note">Based on an experiment by Paul Villard in 1900. The plate is wrapped in black paper. A thin sheet of lead over the opening stops a third kind of radiation, which is on the next page.</p></div>`;
+  const $=k=>q$(host,k), svg=$("s"), say=bar($("m")), task=A.TASK($("task")), had=m=>seen.includes(m);
+  const magnet=(x,y)=>`<circle cx="${x}" cy="${y}" r="46" fill="#c92a2a" stroke="${DARK}" stroke-width="2.2"/><circle cx="${x}" cy="${y}" r="37" fill="#e03131"/><path d="M${x-26} ${y-18}A32 32 0 0 1 ${x-4} ${y-31}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".5"/>`+T.t(x,y+(SMALL?30:31),"N",{math:false,fs:22,w:700,c:"#fff"});
+  const edge=(x,y)=>`<rect x="${x-24}" y="${y-86}" width="48" height="172" fill="transparent"/><rect x="${x-9}" y="${y-84}" width="18" height="168" rx="3" fill="#26262a" stroke="${DARK}" stroke-width="2.2"/><path d="M${x-4} ${y-74}V${y+74}" stroke="#66666e" stroke-width="2"/>`;
+  const face=(m,op,id)=>`<rect x="-46" y="-66" width="92" height="132" rx="3" fill="#dcdad5" stroke="${DARK}" stroke-width="2"/><defs><filter id="${id}" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.4"/></filter></defs><g class="dk" opacity="${op}" filter="url(#${id})"><circle r="11" cy="20" fill="#3f3f3f"/>${m?`<ellipse cy="-34" rx="11" ry="20" fill="#5a5a5a"/>`:""}</g>`;
+  /* the bent path: straight to the magnet, a curve over it, then straight to the plate */
+  const X0=BX+(SMALL?44:52), bend=(x,R)=>{ const k=x-(MS[0]-46); if(k<=0) return CY; const m=Math.min(k,92), q=Math.asin(m/R); return CY-R*(1-Math.cos(q))-(k>92?(k-92)*Math.tan(q):0); };
+  function draw(now){ let g=`<rect width="${W}" height="${FL}" fill="#fbfcfd"/><rect y="${FL}" width="${W}" height="${H-FL}" fill="#e7d3b1"/><path d="M0 ${FL}H${W}" stroke="${DARK}" stroke-width="1.8"/>`;
+    const hk=held&&held.k, inTray=loc==="tray";
+    g+=`<path d="M${BX-40} ${CY+48}H${BX+40}L${BX+32} ${FL}H${BX-32}Z" fill="#d2a56d" stroke="${DARK}" stroke-width="2"/><rect x="${PS[0]-26}" y="${CY+84}" width="52" height="${FL-CY-84}" fill="#d2a56d" stroke="${DARK}" stroke-width="2"/>`;
+    g+=`<rect x="${TR[0]-(SMALL?78:84)}" y="${TR[1]-90}" width="${SMALL?156:168}" height="180" rx="14" fill="#f1f3f5" stroke="${DARK}" stroke-width="2.4"/><rect x="${TR[0]-(SMALL?65:71)}" y="${TR[1]-77}" width="${SMALL?130:142}" height="154" rx="9" fill="#bfe3ee" stroke="#7fa9b6" stroke-width="1.8"/>`+z(TR[0],TR[1]+(SMALL?114:112),"developer");
+    if(!mag&&hk==="mag") g+=`<circle cx="${MS[0]}" cy="${MS[1]}" r="46" fill="none" stroke="${GRAY}" stroke-width="2" stroke-dasharray="7 6"/>`;
+    if(loc!=="stand"||hk==="plate") g+=`<rect x="${PS[0]-9}" y="${CY-84}" width="18" height="168" rx="3" fill="none" stroke="${GRAY}" stroke-width="2" stroke-dasharray="6 5"/>`;
+    if(mag&&hk!=="mag") g+=`<g class="nd-drag" data-d="mag" tabindex="0" role="button" aria-label="Magnet, beside the opening. Take it away">${magnet(...MS)}</g>`;
+    /* after the question, the radiation can be seen */
+    if(asked===2&&!hk){ const end=PS[0]-12, T0=(now||0)/2100; for(let j=0;j<4;j++){ const u=(T0+j/4)%1, x=X0+u*(end-X0); if(j%2) g+=A.WAVE.photon(Math.max(x,X0+46),CY,0,{c:HIGH,w:14,sc:.62}); else g+=A.P.electron(x,mag?bend(x,j?250:190):CY,8); } }
+    /* the lead box, cut open */
+    g+=`<path d="M${BX-44} ${CY-46}H${BX+44}V${CY-9}H${BX+16}V${CY-20}H${BX-22}V${CY+20}H${BX+16}V${CY+9}H${BX+44}V${CY+46}H${BX-44}Z" fill="#868e96" stroke="${DARK}" stroke-width="2.2" stroke-linejoin="round"/><g transform="translate(${BX-4} ${CY+6})">${EQ.pile({w:30,h:13,c:"#e9ecef"}).at(0,13)}</g><rect x="${BX+44}" y="${CY-16}" width="5" height="32" fill="#495057" stroke="${DARK}" stroke-width="1.2"/>`;
+    g+=z(SMALL?6:BX,CY-58,"radium in lead",{a:SMALL?"start":"middle"})+z(PS[0],CY-98,SMALL?"plate":"photographic plate");
+    if(!mag&&hk!=="mag") g+=`<g class="nd-drag" data-d="mag" tabindex="0" role="button" aria-label="Magnet. Put it beside the opening">${magnet(...MH)}</g>`;
+    if(!mag&&hk!=="mag") g+=z(MH[0]+(SMALL?0:62),MH[1]+(SMALL?70:5),"magnet",{a:SMALL?"middle":"start"});
+    const P=hk==="plate"?[held.x,held.y]:loc==="stand"?PS:loc==="tray"?null:PH;
+    if(P){ const flat=loc==="home"&&hk!=="plate"&&!SMALL; g+=`<g class="nd-drag" data-d="plate" tabindex="0" role="button" aria-label="Photographic plate, ${loc==="stand"?"on the stand. Move it to the developer":"not used yet. Put it on the stand"}">${flat?`<g transform="translate(${P[0]} ${P[1]}) rotate(90)">${edge(0,0)}</g>`:edge(...P)}</g>`; if(loc==="home"&&hk!=="plate") g+=z(P[0],P[1]+(SMALL?106:32),"new plate"); }
+    if(inTray&&fx) g+=`<g transform="translate(${TR[0]} ${TR[1]})">${face(fx.m,Math.min(1,fx.u*1.25).toFixed(2),"ndmg")}</g>`;
+    if(fx&&fx.t==="wait") g+=`<rect x="${(MS[0]+PS[0])/2-62}" y="${CY+62}" width="124" height="28" rx="8" fill="#fff" stroke="${DARK}" stroke-width="1.8"/>`+z((MS[0]+PS[0])/2,CY+82,"several hours",{fs:16,w:700});
+    if(hk==="mag") g+=magnet(held.x,held.y);
+    svg.innerHTML=g; }
+  function guide(){ if(busy) return task.set({tag:"Watch",do:fx&&fx.t==="dev"?"The marks appear in the developer.":"The plate is left on the stand."});
+    if(used) return task.set({do:"Drag the plate into the <b>developer</b>.",look:mag?"Will the mark be in the same place?":"What do you expect to see?"});
+    if(asked===2) return task.set({tag:"Last step",do:"Watch the two kinds of radiation, then read on."}); if(asked) return task.set({do:"Answer the question below the plates."});
+    if(!had(false)) return task.set(mag?{do:"Take the <b>magnet</b> away for the first plate."}:{do:"Drag the <b>new plate</b> onto the stand.",look:"The radiation leaves through the small opening in the lead."});
+    task.set(!mag?{do:"Drag the <b>magnet</b> into the path of the radiation."}:{do:"Drag a <b>new plate</b> onto the stand."}); }
+  const rest=()=>{ held=null; draw(performance.now()); guide(); };
+  function setMag(v){ held=null; if(v!==mag){ if(used){ say("yet","<b>Not yet.</b> Drag this plate into the developer first."); return rest(); } mag=v; say("tip",v?"The magnet is in the path of the radiation.":"The magnet is away from the path."); } rest(); }
+  function go(to){ held=null; if(to==="stand"){ if(loc==="stand") return rest(); loc="stand"; busy=true; fx={t:"wait",u:0}; say("tip","The radiation can’t be seen, but it reaches the plate."); guide(); return anim(host,2000,()=>draw(performance.now()),()=>{ busy=false; fx=null; used=true; rest(); }); }
+    if(!used){ say("yet","<b>Not yet.</b> Put the plate on the stand first, so that the radiation reaches it."); return rest(); }
+    loc="tray"; busy=true; fx={t:"dev",m:mag,u:0}; say("tip","The plate is in the developer."); guide(); anim(host,2500,u=>{ fx.u=u; draw(performance.now()); },()=>{ busy=false; fx=null; used=false; loc="home"; const nw=!had(mag); if(nw) seen.push(mag);
+      say("good",`${mag?"With the magnet, the plate has <b>two marks</b>.":"Without the magnet, the plate has <b>one mark</b>."}${nw?"":" You got the same result as before."}`);
+      $("d").innerHTML=seen.map((m,i)=>`<div class="nd-card"><svg viewBox="-50 -70 100 140" aria-hidden="true">${face(m,1,"ndmc"+(++uid))}</svg><b>Plate ${i+1}: ${m?"two marks":"one mark"}</b>${m?"with the magnet":"no magnet"}</div>`).join("");
+      if(!asked&&had(true)&&had(false)){ asked=1; D.choose($("q"),{q:"What do the two marks show about the radiation from radium?",ch:[["The magnet gives off radiation of its own.",false,"A magnet alone does not darken a plate. What could the magnet do to the radiation from the radium?"],["Some of the radiation is bent by the magnet, and some is not.",true,"The part that goes straight is light. The part that bends is made of fast-moving particles with a charge. Watch the picture above."],["All of the radiation is bent by the magnet.",false,"Compare the two plates. Is there still a mark in the same place as before?"]],done(){ asked=2; guide(); }}); }
+      rest(); }); }
+  D.grab(svg,W,H,{busy:()=>busy,at:k=>k==="mag"?(mag?MS:MH):loc==="stand"?PS:PH,move(k,x,y){ held={k,x,y}; draw(performance.now()); },
+    drop(k,x,y){ if(k==="mag") return setMag(y<FL-10&&Math.abs(x-MS[0])<110); if(Math.abs(x-TR[0])<(loc==="stand"?100:60)&&Math.abs(y-TR[1])<110) return go("tray"); if(Math.abs(x-PS[0])<130&&y<FL) return go("stand"); rest(); },
+    tap(k){ k==="mag"?setMag(!mag):go(used?"tray":"stand"); },cancel:rest});
+  say("tip","Drag a plate onto the stand, or click it."); rest();
+  let on=false; new IntersectionObserver(v=>{ const w=v[v.length-1].isIntersecting; if(w&&!on){ on=true; (function f(){ if(!on||!host.isConnected) return; if(asked===2&&!busy&&!held) draw(performance.now()); requestAnimationFrame(f); })(); } else if(!w) on=false; }).observe(svg); };
 
 /* ===================== Marie Curie's readings ===================== */
 /* percent of uranium by mass, worked out from the formulas U2O5 (black oxide), U3O8 (green oxide), Na2UO4 and Cu(UO2)2(PO4)2·8H2O; readings in 10^-12 A from Curie, April 1898 */
