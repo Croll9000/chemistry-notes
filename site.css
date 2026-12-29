@@ -4209,3 +4209,26 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 .note .prose p.pr-eq:not(.eq-main),.note .prose .eq-show:not(.eq-main),.note .prose p.center:has(>b:only-child):not(.eq-main){font-size:20px}
 .note .fbox:not([style*=font-size]){font-size:27px;padding:12px 22px}
 @media(max-width:700px){.eq-main .eq-p{margin-left:0;white-space:normal}.eq-main .wf span{white-space:normal!important}.eq-main .eq-t:has(.wf){white-space:normal}.eq-main.eq-f{font-size:22px!important}.eq-main{font-size:20px;padding:12px 12px}.eq-main small{font-size:16px}.note .fbox:not([style*=font-size]){font-size:22px;padding:10px 12px}.note .prose p.pr-eq:not(.eq-main),.note .prose .eq-show:not(.eq-main){font-size:18px}}
+
+/* ---------- important words in labs, games and simulations: larger than the directions, no added color ----------
+   24 px: the reaction or equation the activity is about. 22 px: a key formula or key result. 20 px: worked calculations, values to use, questions. 16 px: their labels. */
+.lab :is(.rx-eq,.rxs-pat,.fw-eq,.ml-eq,.lab-eq):not(#z){font:600 24px/1.5 var(--f-body)!important;color:#1b2328;text-wrap:balance}
+.lab .rx-eq:not(#z){padding:10px 8px}.lab .rxs-pat:not(#z) small{font-size:16px;font-weight:400}
+.lab .k60-q .lab-eq{display:block;margin-top:4px}.lab .fw-eq:not(#z){margin:6px 0}
+.lab .rxs-sum:not(#z),.lab .rxs-sum:not(#z) span{font-size:20px;font-weight:600}
+.lab .mm-t:not(#z){font-size:16px}
+.lab .kog-c .mth:not(#z){font-size:22px!important;margin:2px 0 4px}
+.lab .bb-read:not(#z){font-size:16px}.lab .bb-read .nw{white-space:nowrap}.lab .bb-read:not(#z) b{display:block;font-size:22px;white-space:nowrap}
+.lab :is(.t7-card .mth,.ec-big,.ec-cellv,.z9-dl-eq,.t7-cc .mth,.g8-cmp .mth,.ac-phs-read>div:not(.ac-phs-c):not(.ac-phs-big):not(.muted),.walk .math,.dual-read .math,.t-read .math,.id-eq,.ac-st>.muted,.eq2-kline,.hs-dh,.hs-gdh,.dx-d>b,.lab-val):not(#z){font-size:20px!important;line-height:1.5}
+.lab .dx-d:not(#z){flex-wrap:wrap}.lab .dx-d>b:not(#z){white-space:nowrap;margin-left:auto}
+.lab .g8-side>.t7-card{max-width:440px}.lab .t7-card .mth:not(#z) .wrt>span,.lab .t7-card .mth:not(#z) .wrt>span *{font-size:20px}
+.lab .g8-cmp .mth:not(#z){display:inline-block;vertical-align:middle}.lab .g8-cmp input{margin-left:6px}.lab .g8-cmp small .cx-frac{vertical-align:middle}.lab .g8-cmp small:not(#z){font-size:16px;text-transform:none;letter-spacing:0;color:#1b2328}
+.lab .rxs-sum:not(#z) small{font-size:16px}.lab .t7-dh small:not(#z){font-size:16px}
+.lab .t7-card .lab-val:not(#z),.lab .t7-card .lab-val:not(#z) b{font-size:20px}
+.lab .t7-card .mth:not(#z) :is(i,.cx-frac,.cx-frac>span){font:inherit}
+.lab .ac-st>.muted:not(#z){color:#1b2328}
+.lab .tm-l:not(#z){font-size:16px;color:#4a5257;align-items:baseline}.lab .tm-l:not(#z) span{font-size:20px;line-height:1.25}
+.lab .fp-tot:not(#z){font-size:18px;font-weight:600}.lab .fp-q:not(#z){font-size:16px}
+.lab .t7-dh .t7-eqline:not(#z){font-size:22px}
+.lab .labq .stem:not(#z),.lab .labq .qn:not(#z){font-size:20px;font-weight:600;line-height:1.4}
+@media(max-width:700px){.lab :is(.rx-eq,.rxs-pat,.fw-eq,.ml-eq,.lab-eq):not(#z){font-size:18px!important}.lab .t7-dh .t7-eqline:not(#z){font-size:18px}.lab :is(.t7-card .mth,.ec-big,.ec-cellv,.z9-dl-eq,.t7-cc .mth,.g8-cmp .mth,.id-eq,.hs-dh):not(#z){font-size:18px!important}.lab .labq .stem:not(#z),.lab .labq .qn:not(#z){font-size:18px}}

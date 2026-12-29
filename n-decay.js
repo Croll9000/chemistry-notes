@@ -50,11 +50,12 @@ const css=document.createElement("style"); css.textContent=`
 .nd-ghost{position:fixed;z-index:60;pointer-events:none;opacity:.92;background:#fff;border:2px solid #0E5F72;border-radius:8px;padding:6px}.nd-ghost svg{height:60px;width:auto;display:block}.nd-over{outline:3px dashed #0E5F72;outline-offset:3px;border-radius:4px}
 @keyframes nd-dev{from{opacity:0}}.nd-card.new svg .dk{animation:nd-dev 1.8s ease-out}@media(prefers-reduced-motion:reduce){.nd-card.new svg .dk{animation:none}}
 .nd-sl{display:flex;flex-direction:column;gap:6px;margin:8px 0}.nd-sl input[type=range]{width:100%;height:30px;margin:0;accent-color:#0E5F72;cursor:pointer}.nd-sl .ends{display:flex;justify-content:space-between;font-size:14px;color:#5f6b72}
-.nd-read{display:flex;flex-wrap:wrap;gap:6px 28px;font-size:16px;justify-content:center;margin:8px 0}
+.nd-read b{font-size:16px}
+.nd-read{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 20px;font-size:20px;justify-content:center;margin:8px 0}
 .nd-full{width:100%;max-width:900px;margin:10px auto}.nd-full svg{display:block;width:100%;height:auto;touch-action:pan-y;border-radius:8px}.nd-sld{cursor:ew-resize;touch-action:none}.nd-sld:focus-visible{outline:3px solid #1b2328}[data-h]{touch-action:none}
 .nd-play{text-align:center}.nd-play .btn{margin:4px 0 8px}
 .nd-tb td,.nd-tb th{white-space:normal}.nd-wrap{overflow-x:auto;margin-top:12px}
-@media(max-width:560px){.nd-opts{grid-template-columns:repeat(2,minmax(0,1fr))}.nd-card{width:calc(50% - 6px);box-sizing:border-box}.nd-tests button,.nd-ch button{min-height:44px}.nd-pics button{width:calc(33.3% - 6px);touch-action:manipulation}.nd-tb th,.nd-tb td{padding:7px 5px!important}.lab table.nt.nd-tb th,.lab table.nt.nd-tb td{font-size:14px}}`;
+@media(max-width:560px){.nd-q>p{font-size:18px}.nd-read{justify-content:center;text-align:center}.nd-read>span{white-space:nowrap}.nd-read b{display:block}.nd-opts{grid-template-columns:repeat(2,minmax(0,1fr))}.nd-card{width:calc(50% - 6px);box-sizing:border-box}.nd-tests button,.nd-ch button{min-height:44px}.nd-pics button{width:calc(33.3% - 6px);touch-action:manipulation}.nd-tb th,.nd-tb td{padding:7px 5px!important}.lab table.nt.nd-tb th,.lab table.nt.nd-tb td{font-size:14px}}`;
 document.head.appendChild(css);
 
 /* one message bar: say(kind, html) with kind tip, good, bad or yet */
