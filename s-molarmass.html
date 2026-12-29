@@ -9,6 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=dd45dcc214">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
+<link rel="stylesheet" href="setup.css?v=9850aa5c1f">
+<link rel="stylesheet" href="math-line.css?v=c3c2145db8">
 <link rel="stylesheet" href="work.css?v=7abc4132be">
 </head>
 <body>
@@ -112,7 +114,12 @@
     <div id="sw-host"></div>
   </section>
 
-    <section class="lab" id="vocab">
+    <section class="lab" id="calcpad">
+    <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Show Your Calculation</h3></div>
+    <div class="lab-b"><div id="calcpad-host"></div></div>
+  </section>
+
+  <section class="lab" id="vocab">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
   </section>
@@ -155,6 +162,11 @@ A.QSet(A.$("#qs"),[
  {type:"cr",stem:"One mole of carbon has a mass of 12.01 g and one mole of magnesium has a mass of 24.31 g. Explain how both samples can contain the same number of atoms.",parts:["Explanation"],model:["Both samples contain one mole, 6.02 × 10²³ atoms. Each magnesium atom has about twice the mass of a carbon atom, so the same number of magnesium atoms has about twice the mass."],noCredit:"An answer that says the samples contain different numbers of atoms."}]);
 
 })();</script>
+<script src="math-line.js?v=bb5dccd09f"></script>
+<script src="setup.js?v=9457817ca9"></script>
+<script src="calc-builder.js?v=1da0eb5fa0"></script>
+<script src="calc-questions.js?v=7943d9d37b"></script>
+<script>AS.CALCPAD.lesson(document.getElementById("calcpad-host"),"s-molarmass");</script>
 <script>AS.U3.addSources("s-molarmass");AS.completion(document.querySelector(".wrap"),"s-molarmass");AS.chrome("s-molarmass");</script>
 </body>
 </html>
