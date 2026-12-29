@@ -3,7 +3,7 @@
 
    A reaction is {k, r:[SMILES or "H2", "OH-", "[O]"], cond, n}. k is what happens to the atoms:
      sub (one H is replaced)   add (atoms add across a C=C or C≡C)   join (an –OH and an H leave as water; the first molecule loses the –OH)
-     elim (an H and –OH or –X leave neighboring carbons)   swap (OH− replaces a halogen)   water (H2O replaces a halogen on a tertiary carbon)   base (OH− splits an ester)   oxid ([O] takes 2 H)
+     elim (an H and –OH or –X leave neighboring carbons)   swap (OH− replaces a halogen)   water (H2O replaces a halogen on a tertiary carbon)   hx (Br of HBr replaces the –OH of an alcohol, and water leaves)   base (OH− splits an ester)   oxid ([O] takes 2 H)
      crack (a chain breaks into an alkane and an alkene)   poly (three monomers link)
    O.takeApart(host, {items:[reaction], how, enr})   students click the bonds that break, join the pieces, then write the formulas
    O.workRx(host, [{label, ask, rx, steps:[[words, "START" or "END" or "=equation" or math], …]}], {enr})   worked examples with pictures drawn from the reaction
@@ -26,6 +26,8 @@ function species(s,g){ const x=RX.X();
   if(s==="OH-"){ const o=RX.add(x,"O",{g,ch:-1}), h=RX.add(x,"H",{g}); RX.bond(x,o,h); return x; }
   /* a carbocation: "CC(C)C +1" is a carbocation at atom 1 of the chain, which has lost one H */
   if((m=s.match(/^(\S+) \+(\d+)$/))){ const y=RX.smi(m[1],g), id=y.map[+m[2]], h=RX.Hs(y,id)[0]; y.atoms=y.atoms.filter(a=>a.id!==h); RX.unbond(y,id,h); RX.at(y,id).ch=1; return y; }
+  /* an alcohol that took an H+ from an acid: "CO +H" */
+  if((m=s.match(/^(\S+) \+H$/))){ const y=RX.smi(m[1],g), o=y.atoms.find(a=>a.el==="O").id, h=RX.add(y,"H",{g}); RX.bond(y,o,h); RX.at(y,o).ch=1; return y; }
   return RX.smi(s,g); }
 const cat=(g,t)=>O.groups(g).find(x=>x.t===t), nbC=(g,i)=>RX.nb(g,i).filter(v=>RX.el(g,v)==="C"), H1=(g,i)=>RX.Hs(g,i)[0];
 /* builds the starting graph G, the bonds that break, the bonds that form, and the graph of the products P */
@@ -38,6 +40,7 @@ function build(q){ const xs=q.r.map((s,i)=>species(s,i+1)), G=RX.merge(...xs), m
   if(q.k==="elim"){ const g=xs[0], z=cat(m[0],"alcohol")||cat(m[0],"halide"), c=id(0,z.c), x=id(0,z.atoms[1]), be=nbC(g,c).filter(v=>H1(g,v)).sort((a,b)=>RX.Hs(g,a).length-RX.Hs(g,b).length)[0], h=H1(g,be); brk.push([c,x],[be,h]); frm.push([c,be],[x,h]); }
   if(q.k==="swap"){ const z=cat(m[0],"halide"), c=id(0,z.c), x=id(0,z.atoms[1]), o=xs[1].atoms.find(a=>a.el==="O").id; brk.push([c,x]); frm.push([c,o]); ch[o]=0; ch[x]=-1; }
   if(q.k==="water"){ const z=cat(m[0],"halide"), c=id(0,z.c), x=id(0,z.atoms[1]), o=xs[1].map[0], h=H1(xs[1],o); brk.push([c,x],[o,h]); frm.push([c,o],[x,h]); }
+  if(q.k==="hx"){ const z=cat(m[0],"alcohol"), c=id(0,z.c), o=id(0,z.atoms[1]), [h,x]=ends(xs[1]); brk.push([c,o],[h,x]); frm.push([c,x],[o,h]); }
   if(q.k==="base"){ const z=cat(m[0],"ester"), c=id(0,z.c), o=id(0,z.o), u=xs[1].atoms.find(a=>a.el==="O").id, h=H1(xs[1],u); brk.push([c,o],[u,h]); frm.push([c,u],[o,h]); }
   if(q.k==="oxid"){ const g=xs[0], z=cat(m[0],"alcohol"), c=id(0,z.c), o=id(0,z.atoms[1]), w=xs[1].atoms[0].id, h1=H1(g,c), h2=H1(g,o); brk.push([c,h1],[o,h2]); frm.push([c,o],[w,h1],[w,h2]); }
   if(q.k==="crack"){ const g=xs[0], b=g.bonds.filter(b=>RX.el(g,b.a)==="C"&&RX.el(g,b.b)==="C")[q.at||1], c=b.b, d=nbC(g,c).find(v=>v!==b.a), h=H1(g,d); brk.push([b.a,c],[d,h]); frm.push([b.a,h],[c,d]); }
@@ -61,9 +64,18 @@ const react0=RX.react; RX.react=function(inp){ const m=inp.m1, R=inp.R; if(m&&!i
       if(nbC(g,C).length===3&&RX.el(g,X)!=="F"){ if(R.has("NaOH")) return {none:"The three carbon groups keep the hydroxide ion from reaching this carbon. A strong base like NaOH takes an H from a neighboring carbon instead, so the main reaction is elimination.",hint:"Use KOH to see the elimination, or use H<sub>2</sub>O to see the substitution (SN1)."};
         if(R.has("H2O")&&!R.has("KOH")) return sn1(m,g,C,X); } }
     if(R.has("Br2")&&R.has("UV")&&!(inp.pick&&inp.pick.c!=null)&&O.saturated(m)&&!hal.length){ const g=RX.fromMol(m,1), L=m.atoms.map((a,i)=>i).filter(i=>g.map[i]!=null&&RX.el(g,g.map[i])==="C"&&H1(g,g.map[i])).sort((a,b)=>RX.Hs(g,g.map[a]).length-RX.Hs(g,g.map[b]).length); if(L.length) return react0({...inp,pick:{c:L[0]}}); } }
+  /* HBr turns the –OH of an alcohol into water, which leaves */
+  if(m&&!inp.m2&&R.has("HBr")&&!R.has("Cr")&&!R.has("H2SO4")&&O.saturated(m)){ const al=O.groups(m).filter(x=>x.t==="alcohol"); if(al.length===1&&O.groups(m).length===1){ const g=RX.fromMol(m,1); return hx(m,g,g.map[al[0].c],g.map[al[0].atoms[1]]); } }
   /* a secondary or tertiary alcohol loses water below 180 °C, so it makes the alkene at 140 °C too */
   if(m&&!inp.m2&&R.has("H2SO4")&&R.has("heat")&&!R.has("Cr")){ const al=O.groups(m).filter(x=>x.t==="alcohol"); if(al.length===1&&O.groups(m).length===1){ const g=RX.fromMol(m,1); if(nbC(g,g.map[al[0].c]).length>1){ const Q=new Set(R); Q.delete("heat"); Q.add("heat2"); return react0({...inp,R:Q}); } } }
   return react0(inp); };
+function hx(m,g,C,o){ const w=RX.smi("O",2), u=w.map[0], h=RX.add(w,"H",{g:2}), Y=RX.X(), x=RX.add(Y,"Br",{g:3,ch:-1}), one=nbC(g,C).length<2, st=(g,text,arrows)=>({g,text,arrows}); RX.bond(w,u,h); RX.at(w,u).ch=1; const G=RX.merge(g,w,Y);
+  const a=RX.clone(G); RX.unbond(a,u,h); RX.at(a,u).ch=0; RX.bond(a,o,h); RX.at(a,o).ch=1; RX.at(a,h).g=1; const b=RX.clone(a); RX.unbond(b,C,o); RX.at(b,o).ch=0; b.atoms.forEach(z=>{ if(z.id===o||RX.nb(b,o).includes(z.id)) z.g=1.5; });
+  const p=RX.clone(b); RX.bond(p,C,x); RX.at(p,C).ch=0; RX.at(p,x).ch=0; RX.at(p,x).g=1; if(!one) RX.at(b,C).ch=1; const prod=RX.sub(p,RX.frags(p).find(ids=>ids.includes(C)));
+  const S=[st(G,"",[{from:{atom:o},to:{atom:h}},{from:{bond:[u,h]},to:{atom:u}}])], add={from:{atom:x},to:{atom:C}}, off={from:{bond:[C,o]},to:{atom:o}};
+  if(one) S.push(st(a,"Step 1: the oxygen of the alcohol takes an H<sup>+</sup> from the acid. The –OH becomes –OH<sub>2</sub><sup>+</sup>.",[add,off]),st(p,"Step 2: Br<sup>−</sup> bonds to the carbon, and a water molecule leaves.",[]));
+  else S.push(st(a,"Step 1: the oxygen of the alcohol takes an H<sup>+</sup> from the acid. The –OH becomes –OH<sub>2</sub><sup>+</sup>.",[off]),st(b,"Step 2 (slow): a water molecule leaves, and a carbocation is left.",[add]),st(p,"Step 3 (fast): Br<sup>−</sup> bonds to the positive carbon.",[]));
+  return {type:`Substitution (${one?"SN2":"SN1"})`,family:"swap",mech:true,main:O.name(RX.toMol(prod)),eq:`${O.condensed(m)} + HBr → ${RX.label(prod)} + H<sub>2</sub>O`,note:"OH<sup>−</sup> is a poor leaving group, so Br<sup>−</sup> can’t replace it directly. The acid turns the –OH into –OH<sub>2</sub><sup>+</sup>, and then water, a good leaving group, leaves.",states:S}; }
 function sn1(m,g,C,X){ const w=RX.smi("O",2), v=RX.smi("O",3), o=w.map[0], u=v.map[0], h=H1(w,o), G=RX.merge(w,g,v), x=RX.el(g,X), st=(g,text,arrows,more)=>Object.assign({g,text,arrows},more||{});
   const a=RX.clone(G); RX.unbond(a,C,X); RX.at(a,C).ch=1; RX.at(a,X).ch=-1; RX.at(a,X).g=2.5; const b=RX.clone(a); RX.bond(b,C,o); RX.at(b,C).ch=0; RX.at(b,o).ch=1; b.atoms.forEach(z=>{ if(z.g===2) z.g=1; });
   const p=RX.clone(b); RX.unbond(p,o,h); RX.bond(p,u,h); RX.at(p,u).ch=1; RX.at(p,o).ch=0; RX.at(p,h).g=3; const prod=RX.sub(p,RX.frags(p).find(ids=>ids.includes(C)));
@@ -146,6 +158,7 @@ const TIP={
  elim:["The C–OH (or C–halogen) bond breaks, and a C–H bond on a neighboring carbon breaks.","The two carbons that each lost something bond to each other a second time. The two small pieces join."],
  swap:["Only the bond between carbon and the halogen breaks. The O–H bond of hydroxide stays.","The oxygen of the hydroxide bonds to the carbon that lost the halogen."],
  water:["The bond between carbon and the halogen breaks, and one O–H bond of water breaks.","The oxygen of the water bonds to the carbon that lost the halogen. The H goes to the halogen."],
+ hx:["The bond between carbon and the –OH breaks, and the H–Br bond breaks. The O–H bond of the alcohol stays.","The Br bonds to the carbon that held the –OH. The H of HBr bonds to the –OH and makes water."],
  base:["The single bond between the C=O carbon and the other oxygen breaks. The O–H bond of the hydroxide breaks too.","The oxygen that came with the hydroxide bonds to the C=O carbon. Its H goes to the oxygen of the alcohol piece."],
  oxid:["Two H atoms leave: the H of the –OH, and one H on the same carbon.","The carbon and its oxygen bond a second time. The two H atoms join the [O] to make water."],
  crack:["One C–C bond breaks. Then one C–H bond breaks on the carbon next to a cut end.","One cut end takes the H and becomes an alkane. The other piece makes a C=C between the two carbons with open bonds."],
