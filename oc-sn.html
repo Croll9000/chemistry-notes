@@ -154,12 +154,12 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=2a0056a1b5"></script>
+<script src="site.js?v=2670ba6e17"></script>
 <script src="lewis-builder.js?v=36513c91e9"></script>
 <script src="organic-builder.js?v=0c5786e33a"></script>
 <script src="work.js?v=10999041af"></script><script>AS.WORK.use()</script>
 <script src="organic-steps.js?v=0bfa95f5d9"></script>
-<script src="reaction-motion.js?v=2b07a20975"></script>
+<script src="reaction-motion.js?v=1dc63d6ed3"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -167,7 +167,7 @@ const O=A.ORG; const F=(id,h)=>{ const e=A.$("#"+id); if(e) e.innerHTML=h; };
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:10px">${O.structHTML(O.from("CC(C)(C)Br"),{L:54,fs:19})}</div>`;
 F("f-sn2",`<div class="rx-eq"> <span class="rx-nb">CH<sub>3</sub>CH<sub>2</sub>Br</span> + <span class="rx-nb">OH<sup>−</sup></span> <span class="rx-arr"><i></i></span> <span class="rx-nb">CH<sub>3</sub>CH<sub>2</sub>OH</span> + <span class="rx-nb">Br<sup>−</sup></span> </div>`);
 F("f-sn1",`<div class="rx-eq"> <span class="rx-nb">Step 1: (CH<sub>3</sub>)<sub>3</sub>C–Br</span> <span class="rx-arr"><i></i></span> <span class="rx-nb">(CH<sub>3</sub>)<sub>3</sub>C<sup>+</sup></span> + <span class="rx-nb">Br<sup>−</sup> &nbsp;(slow)</span> </div><div class="rx-eq"> <span class="rx-nb">Step 2: (CH<sub>3</sub>)<sub>3</sub>C<sup>+</sup></span> + <span class="rx-nb">H<sub>2</sub>O</span> <span class="rx-arr"><i></i></span> <span class="rx-nb">(CH<sub>3</sub>)<sub>3</sub>C–OH</span> + <span class="rx-nb">H<sup>+</sup> &nbsp;(fast)</span> </div>`);
-O.blocks(A.$("#bm-host"),{"how": "Press Play to watch the nucleophile take the place of the leaving group.", "pieces": {"n": {"t": "OH", "c": "red"}, "r": {"t": "carbon chain", "c": "teal"}, "x": {"t": "Br", "c": "violet"}}, "states": [{"m": [{"p": ["n"], "cap": "nucleophile (OH⁻)"}, {"p": ["r", "-", "x"], "cap": "haloalkane"}]}, {"m": [{"p": ["n", "-", "r"], "cap": "alcohol"}, {"p": ["x"], "cap": "leaving group (Br⁻)"}], "text": "The nucleophile bonds to the carbon chain, and the Br leaves with a negative charge."}]});
+O.blocks(A.$("#bm-host"),{"how": "Press Play to watch the nucleophile take the place of the leaving group.", "pieces": {"n": {"t": "OH", "c": "red"}, "r": {"t": "carbon chain", "c": "teal"}, "x": {"t": "Br", "c": "violet"}}, "states": [{"m": [{"p": ["n"], "cap": "nucleophile (OH⁻)"}, {"p": ["r", "-", "x"], "cap": "haloalkane"}], "ch": {"n": "-"}}, {"m": [{"p": ["n", "-", "r"], "cap": "alcohol"}, {"p": ["x"], "cap": "leaving group (Br⁻)"}], "text": "The nucleophile bonds to the carbon chain, and the Br leaves with a negative charge.", "ch": {"x": "-"}}]});
 O.MechDemo(A.$("#ma-host"),{arrows:true,how:"Press Play, or step through the mechanism one stage at a time. Each curved arrow shows where a pair of electrons moves.",list:[{"label": "SN2: bromoethane", "a": "CCBr", "R": ["NaOH"]}, {"label": "SN2: 1-chloropropane", "a": "CCCCl", "R": ["NaOH"]}, {"label": "SN1: 2-bromo-2-methylpropane", "a": "CC(C)(C)Br", "R": ["H2O"]}]});
 P.TapSort(A.$("#sw-host"),{prompt:"This substitution most likely goes by…",how:"Primary carbons react by SN2 (one step). Tertiary carbons react by SN1 (carbocation first).",hint:"Count the carbons bonded to the carbon that holds the halogen. Crowded carbons react by a different path.",choices:[["1", "SN1"], ["2", "SN2"]],items:[["CH<sub>3</sub>CH<sub>2</sub>Br + OH<sup>−</sup>", "2", "Primary carbon: SN2."], ["(CH<sub>3</sub>)<sub>3</sub>CBr + H<sub>2</sub>O", "1", "Tertiary carbon: SN1."], ["CH<sub>3</sub>Cl + OH<sup>−</sup>", "2", "Methyl carbon, no crowding: SN2."], ["(CH<sub>3</sub>)<sub>3</sub>CCl + H<sub>2</sub>O", "1", "Tertiary: carbocation forms first."], ["CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>Br + OH<sup>−</sup>", "2", "Primary: SN2."], ["a mechanism that forms a carbocation", "1", "SN1 has a carbocation step."], ["a mechanism with one step and back-side attack", "2", "That is SN2."]]});
 O.ReactionLab(A.$("#rl-host"),{"start": "CCBr", "reagents": ["NaOH", "KOH", "H2O"], "cats": ["heat"], "presets": false, "arrows": true, "arrowsToggle": true});
