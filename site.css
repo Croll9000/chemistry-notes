@@ -2036,7 +2036,7 @@ canvas.z9-cv{width:100%;max-width:520px;height:auto;background:#fff;border:1px s
 .drv-t{font-weight:800;font-size:15px;color:#10263a;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid #dfe8ee;text-align:center}
 .drv-r{display:flex;flex-direction:column;align-items:center;padding:6px 0;text-align:center}
 .drv-r+.drv-r{border-top:1px dashed #dfe8ee}
-.drv-r .mth{font-family:var(--f-math);font-size:18px;white-space:nowrap;display:inline-block;line-height:1.5}
+.drv-r .mth{font-family:var(--f-math);font-size:20px;white-space:nowrap;display:inline-block;line-height:1.5}
 .drv-r .wrt{vertical-align:middle}
 .drv sub+sup,.drv .wf sub+sup{margin-left:-.55em}
 .drv-main .mth{white-space:nowrap}
@@ -4150,3 +4150,9 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 :is(.g8-read>div>small,.g8-read>div>span:has(+b),.readout>div>b):not(.fp-card *,#_){font-size:14px;line-height:1.3;font-weight:600;color:var(--body);text-transform:none;letter-spacing:0}
 :is(.g8-read>div>b,.readout>div>span):not(.fp-card *,#_){font-size:20px;line-height:1.3;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:break-word}
 .g8-read:not(.fp-card *,#_)>div>i{font-size:14px;color:var(--body)}
+/* calculation sizes: 20 px on a line of its own, 18.5 px in a list, a table or beside words; 18 px in a box or table on a phone */
+.note .xl .mth,.note .xl .math,.note .calc-line .mth,.note i.math,.note .s6-fmath .mth{font-size:20px}
+.note td .mth,.note th .mth,.note .mathbox:not(.mb-math) .mv{font-size:18.5px}
+.note .hs-qt td:nth-child(2),.note .hs-qt td:nth-child(3){font-size:18.5px}
+.note .hs-wk{font-size:20px}
+@media(max-width:700px){.note .xl .mth,.note .xl .math,.note i.math,.note .hs-wk{font-size:18px}.note td .mth,.note th .mth{font-size:17px}.note .hs-qt td:nth-child(2),.note .hs-qt td:nth-child(3){font-size:16px}}
