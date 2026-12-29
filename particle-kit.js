@@ -21,8 +21,10 @@ const INK="#1b2328", RAD=Math.PI/180, M=A.MODELS={}, n2=v=>(+v).toFixed(2), clam
 
 /* ---------- atoms ---------- */
 /* radius of each atom in a molecule, at standard size */
-const R={H:5.8,Be:10,B:9.6,C:9.6,N:9.8,O:10,F:9.6,Si:12,P:12,S:12,Cl:12,As:12.4,Se:12.6,Br:13.2,I:14.6,Xe:13.6,Cr:13,Mn:13,Hg:14};
+const R={H:5.8,Be:10,B:9.6,C:9.6,N:9.8,O:10,F:9.6,Si:12,P:12,S:12,Cl:12,As:12.4,Se:12.6,Br:13.2,I:14.6,Xe:13.6,Cr:13,Mn:13,Hg:14,U:14};
 M.R=R;
+/* "~" stands for the next part of a long chain. Only its bond is drawn, as a gray line */
+const radOf=el=>el==="~"?0:R[el]||12;
 /* the letters on atoms, in the site's style. Iodine's I has bars at the top and bottom, because a plain I with an outline looks like an empty box */
 const LET=(x,y,fs,el)=>el!=="I"?A.STD.letter(x,y,fs,el):`<g transform="translate(${(+x).toFixed(2)} ${(+y).toFixed(2)}) scale(${(fs/100).toFixed(4)})" fill="#fff" stroke="#1b2328" stroke-width="20" stroke-linejoin="round" paint-order="stroke"><path d="M-23 0H23V-14H9V-59H23V-73H-23V-59H-9V-14H-23Z"/></g>`;
 const gap=(p,q)=>{ const a=R[p]||12, b=R[q]||12, big=Math.max(a,b); return p==="H"&&q==="H"?6:p==="H"||q==="H"?Math.max(3.8,big/3+.4):Math.max(7.9,big/3+3); };
@@ -79,25 +81,34 @@ const S={
 
 /* ---------- polyatomic ions: [charge, radius of the dashed circle at standard size, atoms, options] ---------- */
 const X4=["O","O","O","O"].map((e,i)=>[e,0,-135+90*i]), TRI=(e,o)=>[[e],["O",0,-90,o||1],["O",0,30],["O",0,150]];
+const Y4=e=>X4.map(q=>[e,q[1],q[2]]);
+const HEXA=(()=>{ const L=[["Co",0,0,0]], b=[], at=[[0,-37,3,-90],[0,37,-3,90],[37,-20,-16,-32],[-37,20,16,148],[-37,-20,-16,212],[37,20,16,32]]; at.forEach(([x,y,z],i)=>{ L.push(["O",x,y,z]); b.push([0,i+1]); }); at.forEach(([x,y,z,a],i)=>[-52,52].forEach(d=>{ L.push(["H",x+Math.cos((a+d)*RAD)*19.8,y+Math.sin((a+d)*RAD)*19.8,z+(z>0?1:-1)]); b.push([i+1,L.length-1]); })); return {xyz:L,b,r0:13}; })();
 const ION={
  NH4:[1,[["N"],...[-135,-45,45,135].map(a=>["H",0,a])]], H3O:[1,[["O"],["H",0,150],["H",0,90],["H",0,30]]], Hg2:[2,[["Hg"],["Hg",0,0]]],
  OH:[-1,[["O"],["H",0,0]]], NO3:[-1,TRI("N",2)], NO2:[-1,[["N"],["O",0,147.5,2],["O",0,32.5]]], ClO4:[-1,[["Cl"],...X4]], ClO3:[-1,TRI("Cl")], ClO2:[-1,[["Cl"],["O",0,145],["O",0,35]]], ClO:[-1,[["Cl"],["O",0,0]]],
  MnO4:[-1,[["Mn"],...X4]], HSO4:[-1,[["S"],...X4,["H",3,-20]]], H2PO4:[-1,[["P"],...X4,["H",3,-20],["H",4,200]]], BrO3:[-1,TRI("Br")], IO3:[-1,TRI("I")], HCO3:[-1,[...TRI("C",2),["H",2,-40]]],
  CN:[-1,[["C"],["N",0,0,3]]], OCN:[-1,[["C"],["O",0,180],["N",0,0,3]]], SCN:[-1,[["C"],["S",0,180,2],["N",0,0,2]]], CH3COO:[-1,[["C"],["C",0,0],["O",1,-60,2],["O",1,60],["H",0,-90],["H",0,90],["H",0,180]]],
  SO3:[-2,TRI("S")], CO3:[-2,TRI("C",2)], SO4:[-2,[["S"],...X4]], CrO4:[-2,[["Cr"],...X4]], S2O3:[-2,[["S"],["S",0,-135],...X4.slice(1)]], HPO4:[-2,[["P"],...X4,["H",3,-20]]], O2:[-2,[["O"],["O",0,0]]], C2O4:[-2,[["C"],["C",0,0],["O",0,-120,2],["O",0,120],["O",1,-60,2],["O",1,60]]],
- Cr2O7:[-2,[["O"],["Cr",0,155],["Cr",0,25],["O",1,-90],["O",1,155],["O",1,90],["O",2,-90],["O",2,25],["O",2,90]]], PO3:[-3,TRI("P")], PO4:[-3,[["P"],...X4]]
+ Cr2O7:[-2,[["O"],["Cr",0,155],["Cr",0,25],["O",1,-90],["O",1,155],["O",1,90],["O",2,-90],["O",2,25],["O",2,90]]], PO3:[-3,TRI("P")], PO4:[-3,[["P"],...X4]],
+ HS:[-1,[["S"],["H",0,0]]], NH2:[-1,[["N"],["H",0,142],["H",0,38]]], HSO3:[-1,[...TRI("S"),["H",2,-40]]], CH3NH3:[1,[["C"],["N",0,0],["H",0,180],["H",0,-100],["H",0,100],["H",1,0],["H",1,-80],["H",1,80]]], AlO2:[-1,[["Al",12.4],["O",0,180,2],["O",0,0,2]]], BF4:[-1,[["B"],...Y4("F")]], AlCl4:[-1,[["Al",12.4],...Y4("Cl")]],
+ BrO:[-1,[["Br"],["O",0,0]]], BrO2:[-1,[["Br"],["O",0,145],["O",0,35]]], BrO4:[-1,[["Br"],...X4]], IO:[-1,[["I"],["O",0,0]]], IO2:[-1,[["I"],["O",0,145],["O",0,35]]], IO4:[-1,[["I"],...X4]],
+ /* a metal ion with molecules or ions bonded to it. Six water molecules make an octahedron, so that one is drawn in three dimensions */
+ FeSCN:[2,[["Fe",13],["N",0,0],["C",1,0,2],["S",2,0,2]]], CoCl4:[-2,[["Co",13],...Y4("Cl")]], "Cu(NH3)4":[2,[["Cu",13],...[-90,0,90,180].map(a=>["N",0,a,1,32]),...[-90,0,90,180].flatMap((a,i)=>[-68,0,68].map(d=>["H",i+1,a+d]))]], "Co(H2O)6":[2,HEXA],
+ "(CH3)3C":[1,[["C"],...[-90,30,150].map(a=>["C",0,a]),...[-90,30,150].flatMap((a,i)=>[-66,0,66].map(d=>["H",i+1,a+d]))]],
+ /* soap: the charge sits beside its O atoms. A dashed circle around such a long ion would be mostly empty, so it has none */
+ C17H35COO:[-1,chain(18).filter((q,i)=>i<18||q[1]!==17).concat([["O",17,-90,2],["O",17,30]]),{long:true}]
 };
 ION.C2H3O2=ION.CH3COO;
 /* ions of one element: [charge, radius in a formula unit]. The sizes follow the ionic radii */
-const MONO={H:[1,6.5],Li:[1,10.5],Na:[1,12.5],K:[1,15],Rb:[1,16],Cs:[1,17],Ag:[1,13.5],Mg:[2,10.5],Ca:[2,12.5],Sr:[2,13.5],Ba:[2,15],Zn:[2,10.5],Fe:[2,10.8],Cu:[2,10.5],Ni:[2,10.5],Co:[2,10.5],Mn:[2,10.8],Sn:[2,13.5],Pb:[2,13.5],Hg:[2,12.5],Cr:[3,10],Al:[3,9.5],F:[-1,14.5],Cl:[-1,16],Br:[-1,17],I:[-1,18.5],O:[-2,15],S:[-2,16.5],N:[-3,15.5],P:[-3,18]};
+const MONO={H:[1,6.5],Li:[1,10.5],Na:[1,12.5],K:[1,15],Rb:[1,16],Cs:[1,17],Ag:[1,13.5],Mg:[2,10.5],Ca:[2,12.5],Sr:[2,13.5],Ba:[2,15],Zn:[2,10.5],Cd:[2,12],Au:[3,11.2],Ti:[4,10],V:[5,9.6],Fe:[2,10.8],Cu:[2,10.5],Ni:[2,10.5],Co:[2,10.5],Mn:[2,10.8],Sn:[2,13.5],Pb:[2,13.5],Hg:[2,12.5],Cr:[3,10],Al:[3,9.5],F:[-1,14.5],Cl:[-1,16],Br:[-1,17],I:[-1,18.5],O:[-2,15],S:[-2,16.5],Se:[-2,17.2],N:[-3,15.5],P:[-3,18]}, HYDRIDE=14; /* H is H+ in the list. As an anion, in NaH, it is about as large as F- */
 M.MONO=MONO; M.POLY=ION;
 
 /* ---------- places of the atoms ---------- */
 function place(spec){ let P, b;
-  if(spec.xyz){ P=spec.xyz.map(([el,x,y,z])=>({el,x,y,z,r:R[el]||12})); b=spec.b.map(q=>[q[0],q[1],q[2]||1]); }
+  if(spec.xyz){ P=spec.xyz.map(([el,x,y,z])=>({el,x,y,z,r:radOf(el)})); if(spec.r0) P[0].r=spec.r0; b=spec.b.map(q=>[q[0],q[1],q[2]||1]); }
   else if(spec.ring){ const n=spec.ring.length, r=spec.L/2/Math.sin(Math.PI/n); P=spec.ring.map((el,i)=>{ const a=(-90+(spec.turn||0)+360*i/n)*RAD; return {el,x:Math.cos(a)*r,y:Math.sin(a)*r,z:0,r:R[el]}; }); b=spec.ring.map((_,i)=>[i,(i+1)%n,spec.b[i]]);
     (spec.out||[]).forEach(([el],i)=>{ const q=P[i], l=q.r+R[el]+gap(q.el,el), d=Math.hypot(q.x,q.y); P.push({el,x:q.x*(1+l/d),y:q.y*(1+l/d),z:0,r:R[el]}); b.push([i,P.length-1,1]); }); }
-  else { P=[]; b=[]; spec.forEach(([el,par,a,o,len],i)=>{ if(!i){ P.push({el,x:0,y:0,z:0,r:par||R[el]||12}); return; } const q=P[par], r=R[el]||12, l=len||q.r+r+gap(q.el,el); P.push({el,x:q.x+Math.cos(a*RAD)*l,y:q.y+Math.sin(a*RAD)*l,z:0,r}); b.push([par,i,o||1]); }); }
+  else { P=[]; b=[]; spec.forEach(([el,par,a,o,len],i)=>{ if(!i){ P.push({el,x:0,y:0,z:0,r:par||radOf(el)}); return; } const q=P[par], r=radOf(el), l=len||q.r+r+gap(q.el,el); P.push({el,x:q.x+Math.cos(a*RAD)*l,y:q.y+Math.sin(a*RAD)*l,z:0,r}); b.push([par,i,o||1]); }); }
   return {P,b}; }
 const box=C=>{ let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9; C.forEach(q=>{ x0=Math.min(x0,q.x-q.r); x1=Math.max(x1,q.x+q.r); y0=Math.min(y0,q.y-q.r); y1=Math.max(y1,q.y+q.r); }); return {x0,x1,y0,y1}; };
 const shift=(L,x,y)=>L.forEach(q=>{ q.x-=x; q.y-=y; });
@@ -105,33 +116,36 @@ const shift=(L,x,y)=>L.forEach(q=>{ q.x-=x; q.y-=y; });
 const ringOf=P=>{ let x=0,y=0,r=0; for(let k=1;k<400;k++){ let f=P[0], d=-1; P.forEach(q=>{ const e=Math.hypot(q.x-x,q.y-y)+q.r; if(e>d){ d=e; f=q; } }); r=d; x+=(f.x-x)/(k+1); y+=(f.y-y)/(k+1); } r=Math.max(...P.map(q=>Math.hypot(q.x-x,q.y-y)+q.r)); return {x,y,r}; };
 
 /* ---------- a formula, read as a molecule, an ion or a formula unit ---------- */
-const ALIAS={HC2H3O2:"CH3COOH",C2H4O2:"CH3COOH",CH3CH2OH:"C2H5OH",C2H6O:"C2H5OH",HCHO:"CH2O",C3H6O:"CH3COCH3",NCl3:"NCl3"}, METAL=/^(Li|Na|K|Rb|Cs|Ag|Mg|Ca|Sr|Ba|Zn|Fe|Cu|Ni|Co|Mn|Sn|Pb|Hg|Cr|Al)(\d*)/;
-function ions(f){ let m, cat, n, rest; if((m=f.match(/^\(NH4\)(\d+)(.+)$/))){ cat="NH4"; n=+m[1]; rest=m[2]; } else if((m=f.match(/^NH4(.+)$/))){ cat="NH4"; n=1; rest=m[1]; } else if((m=f.match(METAL))){ cat=m[1]; n=+(m[2]||1); rest=f.slice(m[0].length); } else return null;
+const ALIAS={HC2H3O2:"CH3COOH",C2H4O2:"CH3COOH",CH3CH2OH:"C2H5OH",C2H6O:"C2H5OH",HCHO:"CH2O",C3H6O:"CH3COCH3",NCl3:"NCl3"}, METAL=/^(Li|Na|K|Rb|Cs|Ag|Mg|Ca|Sr|Ba|Zn|Fe|Cu|Ni|Co|Mn|Sn|Pb|Hg|Cr|Al|Cd|Au|Ti|V)(\d*)/;
+function ions(f){ if(f==="Fe3O4") return [{e:"Fe",q:3,n:2},{e:"O",q:-2,n:4},{e:"Fe",q:2,n:1}]; /* two kinds of iron ion */ let m, cat, n, rest; if((m=f.match(/^\(NH4\)(\d+)(.+)$/))){ cat="NH4"; n=+m[1]; rest=m[2]; } else if((m=f.match(/^NH4(.+)$/))){ cat="NH4"; n=1; rest=m[1]; } else if((m=f.match(METAL))){ cat=m[1]; n=+(m[2]||1); rest=f.slice(m[0].length); } else return null;
   let an, k=1; if((m=rest.match(/^\((\w+)\)(\d+)$/))){ an=m[1]; k=+m[2]; } else if(ION[rest]&&rest!=="O2") an=rest; else if((m=rest.match(/^([A-Z][a-z]?)(\d*)$/))){ an=m[1]; k=+(m[2]||1); } else return null;
   if(rest==="O2"&&/^(Na|K|H)$/.test(cat)&&n===2) an="O2", k=1;
-  const q=ION[an]?ION[an][0]:MONO[an]&&MONO[an][0]; if(!(q<0)) return null; const c=-q*k/n; if(!Number.isInteger(c)) return null; return [{e:cat,q:c,n},{e:an,q,n:k}]; }
+  const q=ION[an]?ION[an][0]:an==="H"?-1:MONO[an]&&MONO[an][0]; if(!(q<0)) return null; const c=-q*k/n; if(!Number.isInteger(c)) return null; return [{e:cat,q:c,n},{e:an,q,n:k}]; }
 
 const POLY_S=.9; /* atoms of a polyatomic ion, next to the atoms of a molecule */
 /* one ion at the origin: {r, q, P, b, poly} */
-const oneIon=(e,q)=>{ if(!ION[e]) return {r:MONO[e][1],q,P:[{el:e,x:0,y:0,z:0,r:MONO[e][1]}],b:[],poly:false}; const {P,b}=place(ION[e][1]); P.forEach(p=>{ p.x*=POLY_S; p.y*=POLY_S; p.r*=POLY_S; }); const c=ringOf(P); shift(P,c.x,c.y); return {r:c.r+3.5,q,P,b,poly:true}; };
+const oneIon=(e,q)=>{ if(!ION[e]){ const r=e==="H"&&q<0?HYDRIDE:MONO[e][1]; return {r,q,P:[{el:e,x:0,y:0,z:0,r}],b:[],poly:false}; } const {P,b}=place(ION[e][1]); P.forEach(p=>{ p.x*=POLY_S; p.y*=POLY_S; p.z*=POLY_S; p.r*=POLY_S; }); const c=ringOf(P); shift(P,c.x,c.y); return {r:c.r+3.5,q,P,b,poly:true}; };
 const TAG=q=>Math.abs(q)>1?7.4:6;
 /* the bubble goes on the edge of its ion, where it covers no other atom, ion or bubble */
-const bubbles=L=>{ const done=[]; L.forEach(io=>{ const t=TAG(io.q), far=io.r+(!io.poly&&io.r<14?t*.45:0); let best=null; /* on a small ion the bubble sits farther out, so it does not cover the symbol */ for(const a of [-45,-60,-30,-90,-120,-135,-150,45,60,90,120,135,-75,-105,-15,15,0,180]){ const x=io.x+Math.cos(a*RAD)*far, y=io.y+Math.sin(a*RAD)*far; let bad=0;
+const bubbles=L=>{ const done=[]; L.forEach(io=>{ const t=TAG(io.q), far=io.r+(!io.poly&&io.r<14?t*(io.r<8?.85:.45):0); let best=null; /* on a small ion the bubble sits farther out, so it does not cover the symbol */ for(const a of [-45,-60,-30,-90,-120,-135,-150,45,60,90,120,135,-75,-105,-15,15,0,180]){ const x=io.x+Math.cos(a*RAD)*far, y=io.y+Math.sin(a*RAD)*far; let bad=0;
       L.forEach(o=>{ if(o!==io) bad+=Math.max(0,o.r+t+1-Math.hypot(o.x-x,o.y-y)); }); if(io.poly) io.P.forEach(p=>{ bad+=Math.max(0,p.r+t+.5-Math.hypot(io.x+p.x-x,io.y+p.y-y)); }); done.forEach(d=>{ bad+=3*Math.max(0,d.r+t+1.5-Math.hypot(d.x-x,d.y-y)); });
       if(!best||bad<best.bad-.01) best={x,y,r:t,bad}; if(best.bad===0) break; } io.tag=best; done.push(best); }); };
-function unit(f){ const I=ions(f); if(!I) return null; const [c,a]=I, L=[], mk=i=>oneIon(i.e,i.q), put=(i,x,y)=>{ const o=mk(i); o.x=x; o.y=y; o.e=i.e; L.push(o); return o; }, next=(i,from,deg)=>{ const o=mk(i), d=from.r+o.r; return put(i,from.x+Math.cos(deg*RAD)*d,from.y+Math.sin(deg*RAD)*d); };
-  if(c.n===1&&a.n===1){ next(a,put(c,0,0),0); }
+function unit(f){ const I=ions(f); if(!I) return null; const [c,a,c2]=I, L=[], mk=i=>oneIon(i.e,i.q), put=(i,x,y)=>{ const o=mk(i); o.x=x; o.y=y; o.e=i.e; L.push(o); return o; }, next=(i,from,deg)=>{ const o=mk(i), d=from.r+o.r; return put(i,from.x+Math.cos(deg*RAD)*d,from.y+Math.sin(deg*RAD)*d); };
+  if(c2){ let p=put(a,0,0); [c,a,c2,a,c,a].forEach((i,k)=>{ p=next(i,p,k%2?33:-33); }); }
+  else if(c.n===1&&a.n===1){ next(a,put(c,0,0),0); }
   else if(c.n===1||a.n===1){ const [one,many]=c.n===1?[c,a]:[a,c], m=put(one,0,0), big=mk(many).r; let D={2:[180,0],3:[180,90,0],4:[-135,-45,45,135]}[many.n]||Array.from({length:many.n},(_,i)=>360*i/many.n);
     /* ions around a small one move out until they do not overlap */
     const need=many.n>2?(big+.5)/Math.sin(Math.PI/4):0; D.forEach(d=>{ const l=Math.max(m.r+big,need); put(many,Math.cos(d*RAD)*l,Math.sin(d*RAD)*l); }); }
+  else if(Math.abs(c.n-a.n)>1){ const [big,small]=c.n>=a.n?[c,a]:[a,c]; let p=put(big,0,0); for(let i=1;i<2*small.n+1;i++){ p=next(i%2?small:big,p,i%2?33:-33); if(i%2&&i/2<big.n-small.n-1) next(big,p,90); } } /* V2O5: a chain, and the ions that are left sit below the small ones */
   else { const [big,small]=c.n>=a.n?[c,a]:[a,c]; let p=put(big,0,0); const R1=mk(big).r, R2=mk(small).r, tilt=Math.min(38,Math.acos((R1+.6)/(R1+R2))/RAD); for(let i=1;i<c.n+a.n;i++) p=next(i%2?small:big,p,i%2?tilt:-tilt); }
   bubbles(L); const B=box([...L,...L.map(o=>o.tag)]), mx=(B.x0+B.x1)/2, my=(B.y0+B.y1)/2; L.forEach(o=>{ o.x-=mx; o.y-=my; o.tag.x-=mx; o.tag.y-=my; });
   return {kind:"unit",f,ions:L,w:B.x1-B.x0+12,h:B.y1-B.y0+12}; }
 
 const memo={};
 /* "NaCl" = a formula unit, "H2O" = a molecule, "ion:NO3" or "NO3-" = an ion */
-function get(f){ if(memo[f]) return memo[f]; let g=null; const key=ALIAS[f]||f, im=/^ion:(\w+)$/.exec(f)||/^([A-Z][A-Za-z0-9]*)\^?\d?[+\-−]$/.exec(f);
-  if(im){ let e=im[1]; const qs=f.match(/(\d?)([+\-−])$/); if(!ION[e]&&!MONO[e]) e=e.replace(/\d$/,""); if(ION[e]||MONO[e]){ const q=ION[e]?ION[e][0]:qs?(+(qs[1]||1))*(qs[2]==="+"?1:-1):MONO[e][0], o=oneIon(e,q); o.x=0; o.y=0; o.e=e; bubbles([o]); g={kind:"ion",f,ions:[o],q}; const B=box([o,o.tag]); g.w=B.x1-B.x0; g.h=B.y1-B.y0; } }
+function get(f){ if(memo[f]) return memo[f]; let g=null; const key=ALIAS[f]||f, im=/^ion:([\w()]+)$/.exec(f)||/^([A-Z(][A-Za-z0-9()]*)\^?\d?[+\-−]$/.exec(f);
+  if(im){ let e=im[1]; const qs=f.match(/(\d?)([+\-−])$/); if(!ION[e]&&!MONO[e]) e=e.replace(/\d$/,""); if(ION[e]&&ION[e][2]){ const {P,b}=place(ION[e][1]), q=ION[e][0], end=P.length-1, tag={x:P[end].x+15,y:P[end].y-15,r:TAG(q),q}, B=box([...P,tag]), mx=(B.x0+B.x1)/2, my=(B.y0+B.y1)/2; shift(P,mx,my); shift([tag],mx,my); g={kind:"ion",f,P,b,q,tag,w:B.x1-B.x0,h:B.y1-B.y0}; }
+    else if(ION[e]||MONO[e]){ const q=ION[e]?ION[e][0]:qs?(+(qs[1]||1))*(qs[2]==="+"?1:-1):MONO[e][0], o=oneIon(e,q); o.x=0; o.y=0; o.e=e; bubbles([o]); g={kind:"ion",f,ions:[o],q,deep:!!(ION[e]&&ION[e][1].xyz)}; const B=box([o,o.tag]); g.w=B.x1-B.x0; g.h=B.y1-B.y0; } }
   else if(S[key]){ const {P,b}=place(S[key]), B=box(P); shift(P,(B.x0+B.x1)/2,(B.y0+B.y1)/2); g={kind:"molecule",f,P,b,w:B.x1-B.x0,h:B.y1-B.y0,deep:!!S[key].xyz&&!S[key].flat}; }
   else if((g=unit(f))) ;
   else if(/^[A-Z][a-z]?$/.test(f)&&window.ELC[f]) g={kind:"atom",f,P:[{el:f,x:0,y:0,z:0,r:R[f]||12}],b:[],w:2*(R[f]||12),h:2*(R[f]||12)};
@@ -141,6 +155,7 @@ M.get=get;
 /* more molecules from another file: {key: {name, a:[[element, x, y, z]], b:[[i, j, shared pairs]], alias:[other ways to write it], deep}}. A key that is already in the kit keeps its drawing */
 M.addMolecules=J=>Object.entries(J).forEach(([k,e])=>{ if(!S[k]){ S[k]=e.spec||{xyz:e.a.map(q=>[q[0],q[1],q[2],q[3]||0]),b:e.b,flat:!e.deep}; NAMES[k]=e.name[0].toUpperCase()+e.name.slice(1); delete memo[k]; } (e.alias||[]).forEach(a=>{ if(a!==k&&!S[a]&&!ALIAS[a]&&!M.has(a)) ALIAS[a]=k; }); });
 
+const NEXT="#8a979d"; /* the bond to the next part of a chain */
 /* ---------- turning and scaling ---------- */
 const turned=(L,a,s,x,y)=>{ const c=Math.cos(a*RAD), n=Math.sin(a*RAD); return L.map(q=>({...q,x:x+(q.x*c-q.y*n)*s,y:y+(q.x*n+q.y*c)*s,r:q.r*s})); };
 /* one rule for lines at every zoom. s = 1 means a carbon atom with a radius of 9.6.
@@ -152,15 +167,15 @@ M.lineSizes=lineSizes;
 /* every shape of the drawing in order, for SVG and canvas alike */
 function shapes(f,x,y,o={}){ const g=get(f), s=o.s||1, a=o.a||0, W=lineSizes(s,o.lines), let_=o.letters===undefined?s>=.6:o.letters, out=[];
   /* the lines of one bond. In a 3D molecule they stop at the edge of both circles */
-  const lines=(P,[i,j,n],k,cut)=>{ const p=P[i], q=P[j], d=Math.hypot(q.x-p.x,q.y-p.y)||1, ux=(q.x-p.x)/d, uy=(q.y-p.y)/d, sp=W.gap*k, L=[]; for(let m=0;m<n;m++){ const w=(m-(n-1)/2)*sp, e=cut?Math.sqrt(Math.max(0,p.r*p.r-w*w)):0, f=cut?Math.sqrt(Math.max(0,q.r*q.r-w*w)):0; if(e+f<d) L.push({t:"line",x1:p.x-uy*w+ux*e,y1:p.y+ux*w+uy*e,x2:q.x-uy*w-ux*f,y2:q.y+ux*w-uy*f,w:W.bond}); } return L; };
-  const cluster=(P,b,k=1)=>{ const atom=p=>out.push({t:"atom",...p,w:W.out,letter:let_});
+  const lines=(P,[i,j,n],k,cut)=>{ const p=P[i], q=P[j], d=Math.hypot(q.x-p.x,q.y-p.y)||1, ux=(q.x-p.x)/d, uy=(q.y-p.y)/d, sp=W.gap*k, L=[]; for(let m=0;m<n;m++){ const w=(m-(n-1)/2)*sp, e=cut?Math.sqrt(Math.max(0,p.r*p.r-w*w)):0, f=cut?Math.sqrt(Math.max(0,q.r*q.r-w*w)):0; if(e+f<d) L.push({t:"line",c:p.el==="~"||q.el==="~"?NEXT:null,x1:p.x-uy*w+ux*e,y1:p.y+ux*w+uy*e,x2:q.x-uy*w-ux*f,y2:q.y+ux*w-uy*f,w:W.bond}); } return L; };
+  const cluster=(P,b,k=1)=>{ const atom=p=>p.el!=="~"&&out.push({t:"atom",...p,w:W.out,letter:let_});
     if(g.deep){ const at=(l,u)=>l.z1+(l.z2-l.z1)*u, B=b.map(q=>({z:(P[q[0]].z+P[q[1]].z)/2,L:lines(P,q,k,true).map(l=>({...l,z1:P[q[0]].z,z2:P[q[1]].z,gaps:[]}))}));
       /* where two bonds cross, the one behind has a gap */
       B.forEach((u,i)=>B.slice(i+1).forEach(v=>u.L.forEach(l=>v.L.forEach(m=>{ const ax=l.x2-l.x1, ay=l.y2-l.y1, bx=m.x2-m.x1, by=m.y2-m.y1, D=ax*by-ay*bx; if(Math.abs(D)<1e-6) return; const f=((m.x1-l.x1)*by-(m.y1-l.y1)*bx)/D, h=((m.x1-l.x1)*ay-(m.y1-l.y1)*ax)/D; if(f<=0||f>=1||h<=0||h>=1) return; at(l,f)<at(m,h)?l.gaps.push(f):m.gaps.push(h); }))));
       B.forEach(u=>{ u.L=u.L.flatMap(l=>{ const len=Math.hypot(l.x2-l.x1,l.y2-l.y1), h=3.4*s/len, R=[]; let from=0; [...l.gaps].sort((c,d)=>c-d).forEach(c=>{ if(c-h>from) R.push([from,c-h]); from=c+h; }); if(from<1) R.push([from,1]); return R.map(([c,d])=>({t:"line",w:l.w,x1:l.x1+(l.x2-l.x1)*c,y1:l.y1+(l.y2-l.y1)*c,x2:l.x1+(l.x2-l.x1)*d,y2:l.y1+(l.y2-l.y1)*d})); }); });
       [...B,...P.map(p=>({z:p.z,p}))].sort((u,v)=>u.z-v.z).forEach(i=>i.L?out.push(...i.L):atom(i.p)); }
     else { b.forEach(q=>out.push(...lines(P,q,k))); [...P].sort((u,v)=>u.r-v.r).forEach(atom); } };
-  if(g.P) cluster(turned(g.P,a,s,x,y),g.b);
+  if(g.P){ cluster(turned(g.P,a,s,x,y),g.b); if(g.tag&&o.charges!==false) out.push({t:"tag",...turned([g.tag],a,s,x,y)[0],q:g.q,w:W.out*.85}); }
   else { if(g.kind==="unit"&&o.box!==false) out.push({t:"box",x,y,w:g.w*s,h:g.h*s,a,rx:9*s,sw:W.out*.9});
     const C=turned(g.ions,a,s,x,y); C.forEach((c,i)=>{ const io=g.ions[i]; if(io.poly) out.push({t:"ring",x:c.x,y:c.y,r:c.r,w:W.out*.85,s}); cluster(turned(io.P,a,s,c.x,c.y),io.b,POLY_S); }); if(o.charges!==false) g.ions.forEach((io,i)=>{ const T=turned([io.tag],a,s,x,y)[0]; out.push({t:"tag",...T,q:io.q,w:W.out*.85}); }); }
   return out; }
@@ -170,7 +185,7 @@ const P2={}, path=d=>P2[d]||(P2[d]=new Path2D(d));
 const signOf=q=>Math.abs(q)>1?Math.abs(q)+(q>0?"+":"−"):"";
 
 M.svg=(f,x=0,y=0,o={})=>shapes(f,x,y,o).map(q=>{
-  if(q.t==="line") return `<line x1="${n2(q.x1)}" y1="${n2(q.y1)}" x2="${n2(q.x2)}" y2="${n2(q.y2)}" stroke="${INK}" stroke-width="${n2(q.w)}"/>`;
+  if(q.t==="line") return `<line x1="${n2(q.x1)}" y1="${n2(q.y1)}" x2="${n2(q.x2)}" y2="${n2(q.y2)}" stroke="${q.c||INK}" stroke-width="${n2(q.w)}"/>`;
   if(q.t==="atom"){ const fs=fsOf(q); return `<g data-el="${q.el}"><circle cx="${n2(q.x)}" cy="${n2(q.y)}" r="${n2(q.r)}" fill="${col(q.el)}" stroke="${INK}" stroke-width="${n2(q.w)}"/>${q.letter?LET(q.x,q.y+fs*.364,fs,q.el):""}</g>`; }
   if(q.t==="ring") return `<circle cx="${n2(q.x)}" cy="${n2(q.y)}" r="${n2(q.r)}" fill="#fff" stroke="${INK}" stroke-width="${n2(q.w)}" stroke-dasharray="${n2(clamp(4.5*q.s,2,5))} ${n2(clamp(3.6*q.s,1.6,4))}"/>`;
   if(q.t==="box") return `<rect x="${n2(q.x-q.w/2)}" y="${n2(q.y-q.h/2)}" width="${n2(q.w)}" height="${n2(q.h)}" rx="${n2(q.rx)}" fill="#e9f3f6" stroke="#7f98a3" stroke-width="${n2(q.sw)}"${q.a?` transform="rotate(${n2(q.a)} ${n2(q.x)} ${n2(q.y)})"`:""}/>`;
@@ -179,7 +194,7 @@ M.svg=(f,x=0,y=0,o={})=>shapes(f,x,y,o).map(q=>{
 
 M.canvas=(c,f,x,y,o={})=>{ c.save(); if(o.alpha!=null) c.globalAlpha*=o.alpha; const disc=(q,fill)=>{ c.beginPath(); c.arc(q.x,q.y,q.r,0,7); c.fillStyle=fill; c.fill(); c.strokeStyle=INK; c.lineWidth=q.w; c.stroke(); };
   shapes(f,x,y,o).forEach(q=>{
-    if(q.t==="line"){ c.beginPath(); c.moveTo(q.x1,q.y1); c.lineTo(q.x2,q.y2); c.strokeStyle=INK; c.lineWidth=q.w; c.stroke(); }
+    if(q.t==="line"){ c.beginPath(); c.moveTo(q.x1,q.y1); c.lineTo(q.x2,q.y2); c.strokeStyle=q.c||INK; c.lineWidth=q.w; c.stroke(); }
     else if(q.t==="atom"){ disc(q,col(q.el)); if(q.letter){ const fs=fsOf(q); c.save(); c.translate(q.x,q.y+fs*.364); c.scale(fs/100,fs/100); c.lineJoin="round"; c.lineWidth=20; c.strokeStyle=INK; c.fillStyle="#fff"; TXT(q.el).forEach(([dx,d])=>{ c.save(); c.translate(dx,0); c.stroke(path(d)); c.fill(path(d)); c.restore(); }); c.restore(); } }
     else if(q.t==="ring"){ c.setLineDash([clamp(4.5*q.s,2,5),clamp(3.6*q.s,1.6,4)]); disc(q,"#fff"); c.setLineDash([]); }
     else if(q.t==="box"){ c.save(); c.translate(q.x,q.y); c.rotate(q.a*RAD); c.beginPath(); c.roundRect(-q.w/2,-q.h/2,q.w,q.h,q.rx); c.fillStyle="#e9f3f6"; c.fill(); c.strokeStyle="#7f98a3"; c.lineWidth=q.sw; c.stroke(); c.restore(); }
@@ -189,24 +204,24 @@ M.canvas=(c,f,x,y,o={})=>{ c.save(); if(o.alpha!=null) c.globalAlpha*=o.alpha; c
 const flat=(f,x,y,o)=>{ const g=get(f), s=o.s||1, a=o.a||0; return g.P?turned(g.P,a,s,x,y):turned(g.ions,a,s,x,y).flatMap((c,i)=>turned(g.ions[i].P,a,s,c.x,c.y)); };
 M.atoms=(f,x=0,y=0,o={})=>flat(f,x,y,o).map(({el,x,y,r,z})=>({el,x,y,r,z}));
 M.size=(f,o={})=>{ const g=get(f), s=o.s||1, a=(o.a||0)*RAD; if(g.kind==="unit"){ const c=Math.abs(Math.cos(a)), n=Math.abs(Math.sin(a)); return {w:(g.w*c+g.h*n)*s,h:(g.w*n+g.h*c)*s,r:Math.hypot(g.w,g.h)/2*s}; }
-  const L=g.P?turned(g.P,o.a||0,s,0,0):turned([g.ions[0],g.ions[0].tag],o.a||0,s,0,0), B=box(L); return {w:2*Math.max(B.x1,-B.x0),h:2*Math.max(B.y1,-B.y0),r:Math.max(...L.map(q=>Math.hypot(q.x,q.y)+q.r))}; };
+  const L=g.P?turned(g.tag?[...g.P,g.tag]:g.P,o.a||0,s,0,0):turned([g.ions[0],g.ions[0].tag],o.a||0,s,0,0), B=box(L); return {w:2*Math.max(B.x1,-B.x0),h:2*Math.max(B.y1,-B.y0),r:Math.max(...L.map(q=>Math.hypot(q.x,q.y)+q.r))}; };
 M.figure=(f,o={})=>{ const z=M.size(f,o), p=o.pad==null?4:o.pad, w=z.w+2*p, h=z.h+2*p; return `<svg viewBox="${n2(-w/2)} ${n2(-h/2)} ${n2(w)} ${n2(h)}" width="${n2(w)}" height="${n2(h)}" role="img" aria-label="${o.label||M.info(f).name}">${M.svg(f,0,0,o)}</svg>`; };
 
 /* ---------- names and groups ---------- */
 const NAMES={C2H6O2:"Ethylene glycol",H2:"Hydrogen",N2:"Nitrogen",O2:"Oxygen",F2:"Fluorine",Cl2:"Chlorine",Br2:"Bromine",I2:"Iodine",O3:"Ozone",P4:"Phosphorus",S8:"Sulfur",HF:"Hydrogen fluoride",HCl:"Hydrogen chloride",HBr:"Hydrogen bromide",HI:"Hydrogen iodide",H2O:"Water",H2O2:"Hydrogen peroxide",H2S:"Hydrogen sulfide",NH3:"Ammonia",PH3:"Phosphine",N2H4:"Hydrazine",CO:"Carbon monoxide",CO2:"Carbon dioxide",CS2:"Carbon disulfide",NO:"Nitrogen monoxide",NO2:"Nitrogen dioxide",N2O:"Dinitrogen monoxide",N2O4:"Dinitrogen tetroxide",SO2:"Sulfur dioxide",SO3:"Sulfur trioxide",BF3:"Boron trifluoride",PCl3:"Phosphorus trichloride",NCl3:"Nitrogen trichloride",PCl5:"Phosphorus pentachloride",SF6:"Sulfur hexafluoride",P4O10:"Tetraphosphorus decoxide",CH4:"Methane",SiH4:"Silane",CCl4:"Carbon tetrachloride",SiCl4:"Silicon tetrachloride",CF4:"Carbon tetrafluoride",CH3Cl:"Chloromethane",CHCl3:"Chloroform",CH2O:"Methanal",HCN:"Hydrogen cyanide",C2H6:"Ethane",C3H8:"Propane",C4H10:"Butane",C5H12:"Pentane",C8H18:"Octane",C2H4:"Ethene",C2H2:"Ethyne",C3H6:"Propene",C6H6:"Benzene",CH3OH:"Methanol",C2H5OH:"Ethanol",CH3COOH:"Ethanoic acid (acetic acid)",CH3COCH3:"Propanone (acetone)",HNO3:"Nitric acid",H2SO4:"Sulfuric acid",H3PO4:"Phosphoric acid",H2CO3:"Carbonic acid",C6H12O6:"Glucose",
- NaCl:"Sodium chloride",KCl:"Potassium chloride",LiBr:"Lithium bromide",KBr:"Potassium bromide",KI:"Potassium iodide",NaF:"Sodium fluoride",MgO:"Magnesium oxide",CaO:"Calcium oxide",ZnS:"Zinc sulfide",AgCl:"Silver chloride",FeS:"Iron(II) sulfide",MgCl2:"Magnesium chloride",CaCl2:"Calcium chloride",ZnCl2:"Zinc chloride",CuCl2:"Copper(II) chloride",PbI2:"Lead(II) iodide",Na2O:"Sodium oxide",Na2S:"Sodium sulfide",AlCl3:"Aluminum chloride",FeCl3:"Iron(III) chloride",Al2O3:"Aluminum oxide",Fe2O3:"Iron(III) oxide",Mg3N2:"Magnesium nitride",
+ NaCl:"Sodium chloride",KCl:"Potassium chloride",LiBr:"Lithium bromide",KBr:"Potassium bromide",KI:"Potassium iodide",NaF:"Sodium fluoride",MgO:"Magnesium oxide",CaO:"Calcium oxide",ZnS:"Zinc sulfide",AgCl:"Silver chloride",FeS:"Iron(II) sulfide",MgCl2:"Magnesium chloride",CaCl2:"Calcium chloride",ZnCl2:"Zinc chloride",CuCl2:"Copper(II) chloride",PbI2:"Lead(II) iodide",Na2O:"Sodium oxide",Na2S:"Sodium sulfide",AlCl3:"Aluminum chloride",FeCl3:"Iron(III) chloride",Al2O3:"Aluminum oxide",Fe3O4:"Iron(II,III) oxide (magnetite)",TiO2:"Titanium(IV) oxide",V2O5:"Vanadium(V) oxide",NaH:"Sodium hydride",CaH2:"Calcium hydride","Cd(OH)2":"Cadmium hydroxide",KHSO3:"Potassium hydrogen sulfite",Fe2O3:"Iron(III) oxide",Mg3N2:"Magnesium nitride",
  NaOH:"Sodium hydroxide",KOH:"Potassium hydroxide",AgNO3:"Silver nitrate",NaNO3:"Sodium nitrate",KNO3:"Potassium nitrate",CaCO3:"Calcium carbonate",CuSO4:"Copper(II) sulfate",ZnSO4:"Zinc sulfate",BaSO4:"Barium sulfate",NaHCO3:"Sodium hydrogen carbonate",KClO3:"Potassium chlorate",NH4Cl:"Ammonium chloride",NH4NO3:"Ammonium nitrate",NaC2H3O2:"Sodium acetate","Ca(OH)2":"Calcium hydroxide","Mg(OH)2":"Magnesium hydroxide","Cu(NO3)2":"Copper(II) nitrate","Pb(NO3)2":"Lead(II) nitrate","Ba(NO3)2":"Barium nitrate",Na2CO3:"Sodium carbonate",Na2SO4:"Sodium sulfate","(NH4)2SO4":"Ammonium sulfate","Fe(OH)3":"Iron(III) hydroxide",Na3PO4:"Sodium phosphate","Ca3(PO4)2":"Calcium phosphate","Al2(SO4)3":"Aluminum sulfate"};
-M.info=f=>{ const g=get(f), k=ALIAS[f]||f; const n={}; if(g.kind==="molecule") g.P.forEach(p=>n[p.el]=(n[p.el]||0)+1);
+M.info=f=>{ const g=get(f), k=ALIAS[f]||f; const n={}; if(g.kind==="molecule") g.P.forEach(p=>p.el!=="~"&&(n[p.el]=(n[p.el]||0)+1));
   /* mol = the molecular formula of an organic molecule, with C and H first */
-  return {f,name:NAMES[k]||f,kind:g.kind,q:g.q||0,mol:n.C&&n.H?["C","H",...Object.keys(n).filter(e=>e!=="C"&&e!=="H").sort()].map(e=>e+(n[e]>1?n[e]:"")).join(""):null}; };
+  return {f,name:NAMES[k]||f,kind:g.kind,q:g.q||0,mol:n.C&&(n.H||!/^[A-Z(]/.test(k))?["C",...(n.H?["H"]:[]),...Object.keys(n).filter(e=>e!=="C"&&e!=="H").sort()].map(e=>e+(n[e]>1?n[e]:"")).join(""):null}; };
 M.GROUPS=[
  {id:"elements",name:"Elements that are molecules",f:["H2","N2","O2","F2","Cl2","Br2","I2","O3","P4","S8"]},
  {id:"small",name:"Small molecules",f:["H2O","CO2","NH3","CH4","HCl","CO","NO","NO2","N2O","N2O4","SO2","SO3","H2O2","H2S","HF","HBr","HI","CS2","HCN","N2H4","PH3"]},
  {id:"others",name:"Other molecules",f:["CCl4","CHCl3","CH3Cl","CF4","SiCl4","SiH4","PCl3","PCl5","NCl3","BF3","SF6","P4O10"]},
  {id:"acids",name:"Acids",f:["HNO3","H2SO4","H3PO4","H2CO3","CH3COOH"]},
  {id:"carbon",name:"Fuels and other carbon compounds",f:["C2H6","C3H8","C4H10","C5H12","C8H18","C2H4","C3H6","C2H2","C6H6","CH3OH","C2H5OH","C2H6O2","CH2O","CH3COCH3","C6H12O6"]},
- {id:"units",name:"Formula units",f:["NaCl","KCl","LiBr","KBr","KI","NaF","AgCl","MgO","CaO","ZnS","FeS","MgCl2","CaCl2","ZnCl2","CuCl2","PbI2","Na2O","Na2S","AlCl3","FeCl3","Al2O3","Fe2O3","Mg3N2"]},
- {id:"polyunits",name:"Formula units with polyatomic ions",f:["NaOH","KOH","AgNO3","NaNO3","KNO3","NaHCO3","KClO3","NaC2H3O2","CaCO3","CuSO4","ZnSO4","BaSO4","NH4Cl","NH4NO3","Ca(OH)2","Mg(OH)2","Cu(NO3)2","Pb(NO3)2","Ba(NO3)2","Na2CO3","Na2SO4","(NH4)2SO4","Fe(OH)3","Na3PO4","Ca3(PO4)2","Al2(SO4)3"]}];
+ {id:"units",name:"Formula units",f:["NaCl","KCl","LiBr","KBr","KI","NaF","AgCl","MgO","CaO","ZnS","FeS","MgCl2","CaCl2","ZnCl2","CuCl2","PbI2","Na2O","Na2S","AlCl3","FeCl3","Al2O3","Fe2O3","Mg3N2","Fe3O4","TiO2","V2O5","NaH","CaH2"]},
+ {id:"polyunits",name:"Formula units with polyatomic ions",f:["NaOH","KOH","AgNO3","NaNO3","KNO3","NaHCO3","KHSO3","KClO3","NaC2H3O2","CaCO3","CuSO4","ZnSO4","BaSO4","NH4Cl","NH4NO3","Ca(OH)2","Mg(OH)2","Cd(OH)2","Cu(NO3)2","Pb(NO3)2","Ba(NO3)2","Na2CO3","Na2SO4","(NH4)2SO4","Fe(OH)3","Na3PO4","Ca3(PO4)2","Al2(SO4)3"]}];
 
 /* ---------- whole atoms: one rule from hydrogen to the heaviest elements (proposed December 27, 2026) ----------
    Nucleus: every proton and neutron is drawn up to M.LIMIT particles in all. Above that, one proton and one neutron with their counts.
