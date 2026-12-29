@@ -7,7 +7,7 @@
 <title>Metals, Nonmetals & Metalloids</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=10e7af020b">
+<link rel="stylesheet" href="site.css?v=20e7167987">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -227,7 +227,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=dddf22fc4b"></script>
+<script src="site.js?v=50d62b1258"></script>
 <script>(function(){
 
 const A=AS, P=A.U3, T=P.T;
@@ -278,7 +278,7 @@ A.$("#mc-art").innerHTML=P.miniPT({w:820,fill:Z=>{ const e=A.EL[Z]; if(!e.cat) r
 P.TapSort(A.$("#mn-host"),{prompt:"This element is a…",how:"Use the element’s location: metals are left of the staircase, nonmetals are right of it, and metalloids touch it (except aluminum, which is a metal).",items:[1,3,5,6,11,13,14,15,16,17,19,20,26,29,32,33,34,35,50,51,52,53,79,80,82,83,84,85,54,2].map(Z=>{ const e=A.EL[Z]; return [`${e.name} (${e.sym})`, e.cat, `${e.name} is a ${e.cat}.${Z===1?" Hydrogen is a nonmetal even though it is on the left side.":Z===13?" Aluminum touches the staircase, but it is a metal.":""}`, e.cat==="metalloid"? "It touches the staircase." : `Find it on the table: is it left or right of the staircase?`]; }),
   choices:[["metal","Metal"],["metalloid","Metalloid"],["nonmetal","Nonmetal"]],
   pic:it=>{ const Z=A.EL.findIndex((x,k)=>k>0&&x&&`${x.name} (${x.sym})`===it[0]); return `<div class="col" style="gap:2px">${P.miniPT({w:360,label:"location of the element",fill:z=>z===Z?"#F28C28":null,text:z=>z===Z?"#fff":null,hl:{[Z]:"#b45f06"}})}<span class="muted" style="font-size:12px">Its location on the table (staircase line shown)</span></div>`; },picOn:true,
-  reveal:c=>{ const Z=A.EL.findIndex((x,k)=>k>0&&x&&`${x.name} (${x.sym})`===c[0]); return `<div class="rv2"><div class="col" style="gap:4px">${P.miniPT({w:380,label:"the region the element belongs to",fill:z=>z===Z?"#F28C28":A.EL[z].cat===c[1]?A.CAT_BG[c[1]]:null,text:z=>z===Z?"#fff":null,hl:{[Z]:"#b45f06"}})}<span class="muted" style="font-size:13px">All the ${c[1]}s are shaded.</span></div>${photoFig(Z)}</div>`; }});
+  reveal:c=>{ const Z=A.EL.findIndex((x,k)=>k>0&&x&&`${x.name} (${x.sym})`===c[0]); return `<div class="rv2"><div class="col" style="gap:4px">${P.miniPT({w:380,label:"the region the element belongs to",fill:z=>z===Z?"#F28C28":A.EL[z].cat===c[1]?A.CAT_BG[c[1]]:null,text:z=>z===Z?"#fff":null,hl:{[Z]:"#b45f06"}})}<span class="muted" style="font-size:14px">All the ${c[1]}s are shaded.</span></div>${photoFig(Z)}</div>`; }});
 
 A.VocabCheck(A.$("#vc-host"),[{"s": "A shiny element is described as ___.", "a": "lustrous"}, {"s": "A metal that can be hammered into different shapes is ___.", "a": "malleable"}, {"s": "A metal that can be drawn into wires is ___.", "a": "ductile"}, {"s": "Solid nonmetals that shatter or crumble when hit are ___.", "a": "brittle"}, {"s": "Elements that touch the staircase (except aluminum) are ___.", "a": "metalloids"}]);
 A.QSet(A.$("#qs"),[

@@ -7,7 +7,7 @@
 <title>What Is Chemistry?</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=10e7af020b">
+<link rel="stylesheet" href="site.css?v=20e7167987">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -211,7 +211,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=dddf22fc4b"></script>
+<script src="site.js?v=50d62b1258"></script>
 <script>(function(){
 
 const A=AS;
@@ -248,7 +248,7 @@ A.$("#energy-art").innerHTML=`<div style="display:flex;gap:40px;align-items:flex
   g.button("Start over",()=>setup(),"ghost");
   const pool=A.h("div",{class:"dd-pool"}), bins=A.h("div",{class:"dd-bins"});
   g.stage.append(pool,bins);
-  bins.innerHTML=BINS.map(([k,t,s])=>`<div class="dd-bin" data-k="${k}"><h4>${t}<span class="muted" style="font-weight:600;font-size:13px">(${s})</span></h4><div class="dd-body" style="display:flex;flex-wrap:wrap;gap:5px"></div></div>`).join("");
+  bins.innerHTML=BINS.map(([k,t,s])=>`<div class="dd-bin" data-k="${k}"><h4>${t}<span class="muted" style="font-weight:600;font-size:14px">(${s})</span></h4><div class="dd-body" style="display:flex;flex-wrap:wrap;gap:5px"></div></div>`).join("");
   const why={ "Air":"Air is a mixture of gases. It has mass and fills space, even though you can’t see it.","Steam (water vapor)":"Steam is water in the gas phase: still matter.","Smoke":"Smoke is tiny particles of solid and liquid in the air: matter.","Helium in a balloon":"Helium is a gas. It has a (small) mass and takes up the space inside the balloon.","Light from a bulb":"Light is energy. It has no mass and takes up no space.","Heat from a stove":"Heat is energy flowing from a hotter object to a colder one.","Electricity in a wire":"Electricity is energy carried by moving charges. The wire is matter; the electricity is not.","Sunlight":"Sunlight is light energy.","Radio waves":"Radio waves are a form of light (electromagnetic radiation): energy, not matter." };
   function setup(){
     placed=0; A.$$(".dd-body",bins).forEach(b=>b.innerHTML=""); g.paint();
