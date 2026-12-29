@@ -32,6 +32,11 @@
 .su-ov{position:absolute;inset:2px;display:none;align-items:center;justify-content:center;overflow:hidden;border-radius:6px;font-size:18px;pointer-events:none}.su-i.nice .su-ov{display:flex}.su-i.nice input{color:transparent}
 .su-lone{font-family:var(--su-m)}.su-an{display:inline-flex;align-items:center;white-space:nowrap}.su-an .su-i+.su-u{margin-left:6px}
 .su-r{display:inline-flex;align-items:baseline;gap:5px;padding:3px 10px;border-radius:7px;background:#e3f6ea;font-weight:700}
+/* a box for a number with its unit: a small typed line that grows with its text */
+.su-qh{display:inline-flex;max-width:100%;vertical-align:middle}.su .su-qb{display:inline-flex;min-width:112px;max-width:min(300px,100%);min-height:44px;padding:1px 9px;border-color:var(--su-e)}.su .su-qb.on{border-color:var(--su-d)}.su-qb .ml-view{align-self:center;flex:0 1 auto;margin:auto;height:auto;min-height:0;font-size:20px;line-height:1.2;text-align:center;white-space:pre}.su-qb.has .su-ph{display:none}
+.su .su-qb.no{border-color:#c40000;background:#fde8e8}.su .su-qb.ok{border-color:#00843c;background:#e3f6ea}
+.su-qb:is(.no,.ok)::after{content:"";position:absolute;top:-9px;right:-9px;width:20px;height:20px;background:var(--bx-yes) center/contain no-repeat;pointer-events:none}.su-qb.no::after{background-image:var(--bx-x)}
+.su-fr .su-qh{margin:3px 0;justify-content:center}.su-fr>span:has(.su-qh){padding:4px 6px}
 /* cards */
 .su-c{display:inline-flex;align-items:center;justify-content:center;min-height:40px;margin:0;padding:3px 12px;border:2px solid var(--su-t);border-radius:8px;background:#fff;color:var(--su-i);font:italic 20px/1.2 var(--su-m);white-space:nowrap;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .su-c:hover{background:#f1f9fb}.su-c.sel{background:var(--bx-pick,#cdeaf3);border-color:var(--su-d);box-shadow:0 0 0 1.5px var(--su-d)}.su-c.away{opacity:.25}.su button:focus-visible,.su-z:focus-visible{outline:3px solid var(--su-d);outline-offset:2px}
@@ -45,4 +50,16 @@
 .su-b{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:12px}.su .su-b .btn{min-height:38px;padding:6px 18px;font-size:16px;font-weight:600}.su-m{flex:1 1 240px;margin:0;font-size:16px;font-weight:600;color:var(--su-i)}.su-m:empty{display:none}.su-m.ask{color:#8a4b00}.su-m.good{color:#00843c}
 .su-sh{margin-top:10px;padding:8px 14px;border-left:5px solid #E07B00;border-radius:0 8px 8px 0;background:#fdf5ef;font-size:16px}
 .su.ok{background:#fcfefe}.su.ok .su-b{margin-top:8px}
-@media(max-width:560px){.su{padding:12px 12px 14px}.su-line{font-size:19px;gap:8px 1px}.su-side{gap:8px 1px}.su-i{width:74px}.su-i.wide{width:126px}.su-i.wide input{font-size:17px}.su-c{padding:3px 9px;font-size:18px}.su-c .su-s{font-size:.89em}.su-z{min-width:76px}.su-f{font-size:20px;padding:7px 14px}.su-o{padding:0 3px}.su-l{flex-basis:100%}.su-ov{font-size:16px}}
+@media(max-width:560px){.su .su-qb{min-width:92px;padding:1px 6px}.su-qb .ml-view{font-size:18px}.su{padding:12px 12px 14px}.su-line{font-size:19px;gap:8px 1px}.su-side{gap:8px 1px}.su-i{width:74px}.su-i.wide{width:126px}.su-i.wide input{font-size:17px}.su-c{padding:3px 9px;font-size:18px}.su-c .su-s{font-size:.89em}.su-z{min-width:76px}.su-f{font-size:20px;padding:7px 14px}.su-o{padding:0 3px}.su-l{flex-basis:100%}.su-ov{font-size:16px}}
+/* in a lab, the log has its own gaps. A line that is only shown has no frame. A sum of atomic masses, such as a molar mass, gets the same frame and numbers */
+.lm-in>.su{margin:0}.su.su-show{margin:4px 0 0;padding:0;border:0;background:none}
+.lab .lm-in>.ok-calc{gap:0;padding:14px 18px 16px;border:1px solid var(--line,#cfdde1);background:#fff;font-size:16px}.lm-in>.ok-calc>b{font-size:17px}.lm-in>.ok-calc .ok-step{margin-top:4px;padding-top:0;border:0}.lm-in>.ok-calc .cal-at{font:italic 20px/1.25 var(--f-math)}.lm-in>.ok-calc .cal-at b{font-weight:600}
+.lm-in>.ok-calc .inp{height:40px;border:2px solid var(--bx-edge,#7d8a92);border-radius:8px;font:italic 20px/1.2 var(--f-math);text-align:center}
+@media(max-width:560px){.lab .lm-in>.ok-calc{padding:12px 12px 14px}}
+/* in a numbered step of a game, the step is the frame */
+:is(.da-step,.lr-row,.hs-mid) .su{margin:2px 0 0;padding:0;border:0;background:none;box-shadow:none}
+@media(max-width:560px){.su-c{font-size:17.5px;padding:3px 8px}}
+/* a square root */
+.su-rt{display:inline-flex;align-items:stretch;vertical-align:middle;margin:0 3px}
+.su-rt>i{flex:none;width:15px;margin-right:-1px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 100' preserveAspectRatio='none'%3E%3Cpath d='M.5 62L4 57L8.500 97L15.500 1' fill='none' stroke='%231b2328' stroke-width='1.6' vector-effect='non-scaling-stroke' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center/100% 100%}
+.su-rt>span{border-top:1.6px solid var(--su-i);padding:4px 4px 1px;display:inline-flex;align-items:center}

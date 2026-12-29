@@ -6245,6 +6245,51 @@ toon("fuelCell",300,250,(o,q)=>{ const {p,l,b,e,grd}=q;  const on=o.on!==false; 
   g+=l("M117 78V48Q117 40 125 40H130M173 78V48Q173 40 165 40H160",INK,6.400)+l("M117 78V48Q117 40 125 40H130M173 78V48Q173 40 165 40H160","#e03131",3.400)+[117,173].map(x=>b(x-5.5,74,11,12,3,grd("h","#868e96","#f1f3f5","#868e96"),.95)).join("")+[127,157].map(x=>b(x,35.500,6,9,1.500,grd("v","#f2dc9b","#b9963f"),.9)).join("");
   if(on){ g+=[[80,122],[92,146],[80,170],[92,196]].map(([x,y])=>l(`M${x-7} ${y}H${x+7}`,INK,2.400)+e(x-7,y,4.300,4.300,"#ffffff",.75)+e(x+7,y,4.300,4.300,"#ffffff",.75)).join("")+[[204,120],[204,146],[204,174]].map(([x,y])=>l(`M${x-7} ${y-2}H${x+7}M${x-7} ${y+2}H${x+7}`,INK,1.700)+e(x-8.500,y,5.400,5.400,"#e03131",.75)+e(x+8.500,y,5.400,5.400,"#e03131",.75)).join("")+p("M185 200Q196 196 205 200T223 199V217H185Z","#74c0fc",0)+l("M185 200Q196 196 205 200T223 199","#2f86c4",1.700)+[[140,126],[141,158],[140,190]].map(([x,y])=>l(`M${x-4} ${y}H${x+11}M${x+7} ${y-4}L${x+11} ${y}L${x+7} ${y+4}`,"#a87a00",2)).join(""); }
   return g+(o.labels===false?"":TXT(30,98,"H₂",17,INK,800)+TXT(270,98,"O₂",17,INK,800)+TXT(272,232,"H₂O",17,INK,800));  });
+/* ---- exact drawings: every corner is worked out from the 3D model, so straight edges are exactly straight and circles are exact ellipses ---- */
+const V3=(yaw,e,s,ox,oy)=>{ const c=Math.cos(yaw*Math.PI/180), n=Math.sin(yaw*Math.PI/180), C=Math.sqrt(1-e*e), f=v=>+v.toFixed(2);
+  const pr=([x,y,z])=>[ox+s*(c*x+n*z), oy-s*(C*y-e*(-n*x+c*z))], near=([x,y,z])=>C*(-n*x+c*z)+e*y, P=v=>pr(v).map(f).join(" "), dir=v=>{ const a=pr(v), b=pr([0,0,0]); return [a[0]-b[0],a[1]-b[1]]; };
+  const path=(L,close=1)=>"M"+L.map(P).join("L")+(close?"Z":"");
+  /* the circle o + r(u cos t + v sin t) as an ellipse: its half axes and its angle */
+  const ell=(u,v,r)=>{ const [a,b]=dir(u.map(k=>k*r)), [c2,d]=dir(v.map(k=>k*r)), A=a*a+c2*c2, B=a*b+c2*d, D2=b*b+d*d, m=(A+D2)/2, q=Math.hypot((A-D2)/2,B); return {rx:Math.sqrt(m+q),ry:Math.sqrt(Math.max(0,m-q)),t:Math.atan2(2*B,A-D2)*90/Math.PI,w:a*d-b*c2>0?1:0}; };
+  const on=(o,u,v,r,t)=>o.map((k,i)=>k+r*(u[i]*Math.cos(t)+v[i]*Math.sin(t))), arc=(E,big,sw,p)=>`A${f(E.rx)} ${f(E.ry)} ${f(E.t)} ${big} ${sw} ${P(p)}`;
+  const disk=(o,u,v,r)=>{ const E=ell(u,v,r); return `M${P(on(o,u,v,r,0))}${arc(E,1,E.w,on(o,u,v,r,Math.PI))}${arc(E,1,E.w,on(o,u,v,r,0))}Z`; };
+  /* a cylinder from p to q: its outline, and the end that faces us */
+  const cyl=(p,q,r)=>{ const w=q.map((k,i)=>k-p[i]), L=Math.hypot(...w), a=w.map(k=>k/L), h=Math.abs(a[1])<.9?[0,1,0]:[1,0,0], X=(m,k)=>[m[1]*k[2]-m[2]*k[1],m[2]*k[0]-m[0]*k[2],m[0]*k[1]-m[1]*k[0]], u0=X(h,a), l=Math.hypot(...u0), u=u0.map(k=>k/l), v=X(a,u), E=ell(u,v,r), U=dir(u), V=dir(v), d=dir(a), cr=(m,k)=>m[0]*k[1]-m[1]*k[0], t=Math.atan2(cr(V,d),cr(U,d)), T=t+Math.PI, mid=on([0,0,0],u,v,r,t+Math.PI/2), s1=(dir(mid)[0]*d[0]+dir(mid)[1]*d[1])>0?1:-1;
+    /* the half of the end at q that points away from p */
+    const swQ=s1>0?E.w:1-E.w; return {body:`M${P(on(p,u,v,r,t))}L${P(on(q,u,v,r,t))}${arc(E,0,swQ,on(q,u,v,r,T))}L${P(on(p,u,v,r,T))}${arc(E,0,swQ,on(p,u,v,r,t))}Z`,cap:disk(near(a)>0?q:p,u,v,r)}; };
+  /* part of a ring around the z axis at depth z */
+  const ring=(x,y,z,r,a0,a1)=>{ const u=[1,0,0], v=[0,1,0], E=ell(u,v,r), o=[x,y,z], R=Math.PI/180; return {from:P(on(o,u,v,r,a0*R)),to:arc(E,Math.abs(a1-a0)>180?1:0,a1>a0?E.w:1-E.w,on(o,u,v,r,a1*R))}; };
+  return {P,pr,near,path,disk,cyl,ring}; };
+/* the Webb telescope: five separate sheets, and a mirror of 18 pieces that share their edges */
+toon("webbTelescope",290,262,(o,q)=>{ const {p,l,e,grd}=q, v=V3(-20,.27,10.3,146,178), U=[1,0,0], Y=[0,1,0], rod=(a,b,w,c="#ced4da")=>l(v.path([a,b],0),INK,w+3.8)+l(v.path([a,b],0),c,w); let g="";
+  /* the box under the sheets */
+  const B=(x,y,z)=>[2.5*x,y,2.2*z]; g+=p(v.path([B(-1,-3.6,1),B(1,-3.6,1),B(1,-7.4,1),B(-1,-7.4,1)]),grd("v","#ffd77a","#c98a14"))+p(v.path([B(1,-3.6,1),B(1,-3.6,-1),B(1,-7.4,-1),B(1,-7.4,1)]),"#a86c0a");
+  for(let i=4;i>=0;i--){ const k=.95+i*.0125, y=-i*.98; g+=p(v.path([[-13.6,0],[-6.4,6.4],[6.4,6.4],[13.6,0],[6.4,-6.4],[-6.4,-6.4]].map(([x,z])=>[x*k,y,z*k])),i?grd("h","#a78bc9","#e6d9f5","#b08fd2"):grd("h","#dfe3e8","#ffffff","#dccdee")); }
+  const cy=9.5, z=-.6, R=1.74, dx=R*1.5, dy=R*Math.sqrt(3), H=(a,b,r,zz)=>[0,1,2,3,4,5].map(i=>[a*dx+r*Math.cos(i*Math.PI/3),cy+b*dy+r*Math.sin(i*Math.PI/3),zz]);
+  for(const [a,b] of [[[0,0,-3],[0,cy-4.4,z-.8]],[[-3,0,1],[-1.7,cy-5.4,z-.6]],[[3,0,1],[1.7,cy-5.4,z-.6]]]) g+=rod(a,b,3.6)+p(v.disk(a,U,[0,0,1],.55),"#495057",.8);
+  const L=[[0,-2],[0,-1],[0,1],[0,2],[1,-1.5],[1,-.5],[1,.5],[1,1.5],[-1,-1.5],[-1,-.5],[-1,.5],[-1,1.5],[2,-1],[2,0],[2,1],[-2,-1],[-2,0],[-2,1]];
+  /* the dark back of the mirror shows along the edges */
+  g+=L.map(([a,b])=>{ const F0=H(a,b,R,z), K=H(a,b,R,z-1); return F0.map((c,i)=>{ const j=(i+1)%6; return p(v.path([c,F0[j],K[j],K[i]]),"#8a6a14",1); }).join(""); }).join("");
+  g+=p(v.path(H(0,0,R,z)),"#3d2f08",.9)+p(v.path(H(0,0,R*.72,z+.2)),"#212529",.8)+L.map(([a,b])=>p(v.path(H(a,b,R,z)),grd("v","#ffe98a","#f0b400","#c98a00"),.95)+l(v.path([[a*dx-R*.5,cy+b*dy-R*.1,z],[a*dx+R*.08,cy+b*dy+R*.58,z]],0),"#fff",2,.8)).join("");
+  const t=[0,cy,z+6]; g+=[90,212,328].map(a=>{ const r=a===90?7.3:6.4, c=Math.cos(a*Math.PI/180)*r, s=Math.sin(a*Math.PI/180)*r; return rod([c,cy+s,z+.1],t,2.2); }).join(""); const c=v.cyl([0,cy,z+5.8],[0,cy,z+6.4],.95);
+  return g+p(c.body,"#a86c0a",.95)+p(c.cap,grd("r","#fff0b8","#ffd43b","#c98a00"),.95); });
+/* electric scooter */
+toon("eScooter",240,264,(o,q)=>{ const {p,l,grd}=q, v=V3(-32,.2,11,8,221), U=[1,0,0], Y=[0,1,0], M=1.12, DK=()=>grd("v","#4a5259","#1f2327"), TOP="#59626a", ST=()=>grd("h","#ced4da","#ffffff","#a3acb5"), BL=()=>grd("v","#437ade","#1f4fae"), BD="#2351ab", r=2.4, cy=(a,b,w,f,m=1,cap)=>{ const c=v.cyl(a,b,w); return p(c.body,f,m*M)+(cap===0?"":p(c.cap,cap||f,m*M*.9)); };
+  /* an outline in the side view, pushed through from z = -w to w */
+  const ext=(L,w,f,top,m=1)=>{ let s=""; L.forEach((a,i)=>{ const b=L[(i+1)%L.length], n=[b[1]-a[1],a[0]-b[0],0]; if(v.near(n)>.001) s+=p(v.path([[...a,w],[...b,w],[...b,-w],[...a,-w]]),top,m*M); }); return s+p(v.path(L.map(a=>[...a,w])),f,m*M); };
+  const wheel=x=>cy([x,r,-.75],[x,r,.75],r,grd("v","#343a40","#1b1f23"),1.1,"#2b3035")+p(v.disk([x,r,.75],U,Y,r*.58),grd("v","#ffffff","#adb5bd"),1)+p(v.disk([x,r,.75],U,Y,r*.24),"#343a40",.8);
+  const fender=(x,a,b)=>{ const R=r+.95, i=r+.4, F1=v.ring(x,r,1.1,R,a,b), B2=v.ring(x,r,-1.1,R,b,a), I=v.ring(x,r,1.1,i,b,a); return [p(`M${F1.from}${F1.to}L${B2.from}${B2.to}Z`,TOP,M),p(`M${F1.from}${F1.to}L${I.from}${I.to}Z`,DK(),M)]; };
+  const x0=4.6, x1=20.6, h0=[x1,r], h1=[17.9,20.2], T=(t,z=0,k=0)=>[h0[0]+(h1[0]-h0[0])*t+k,h0[1]+(h1[1]-h0[1])*t,z];
+  let g=p(v.path([[2.2,0,-1.6],[23,0,-1.6],[23,0,2.6],[2.2,0,2.6]]),"rgba(27,35,40,.17)",0), f=fender(x0,38,165);
+  g+=f[0]+wheel(x0)+f[1]+cy([x0,r,1.1],[7.4,2.8,1.1],.5,BD,1,0)+p(v.disk([x0,r,1.2],U,Y,.58),"#343a40",.9);
+  /* the flat board holds the battery */
+  g+=ext([[15,2.3],[17.4,3.2],[20.1,6],[19.8,8],[15.6,4]],.95,BD,BD)+ext([[6.7,1.9],[15.8,1.9],[17.1,3.95],[6.7,3.95],[6.2,3.4],[6.2,2.4]],1.85,BL(),BD,1.05)+ext([[7,3.95],[15.9,3.95],[15.9,4.4],[7,4.4]],1.6,"#2b3035",TOP);
+  const W=[8.7,2.45,14.1,3.2], c=.3, z=1.85; g+=p(`M${v.P([W[0]+c,W[1],z])}L${v.P([W[2]-c,W[1],z])}Q${v.P([W[2],W[1],z])} ${v.P([W[2],W[1]+c,z])}L${v.P([W[2],W[3]-c,z])}Q${v.P([W[2],W[3],z])} ${v.P([W[2]-c,W[3],z])}L${v.P([W[0]+c,W[3],z])}Q${v.P([W[0],W[3],z])} ${v.P([W[0],W[3]-c,z])}L${v.P([W[0],W[1]+c,z])}Q${v.P([W[0],W[1],z])} ${v.P([W[0]+c,W[1],z])}Z`,"#fff8e1",.8)+l(v.path([[7.2,3.58,z],[14.9,3.58,z]],0),"#fff",2.6,.8);
+  f=fender(x1,20,150); g+=f[0]+cy([x1,r,-1.1],T(.2,-1.1),.48,ST(),1,0)+wheel(x1)+f[1];
+  g+=cy(T(.16),T(1),.72,ST(),1.05,0)+cy(T(.15),T(.34),1,BL(),1.05,"#437ade")+l(v.path([T(.18,1,-.35),T(.31,1,-.35)],0),"#fff",2,.6)+cy([x1,r,1.1],T(.2,1.1),.5,ST(),1,0)+p(v.disk([x1,r,1.2],U,Y,.58),"#343a40",.9)+l(v.path([T(.38,0,-.25),T(.93,0,-.25)],0),"#fff",2.8,.95);
+  /* lamp, handlebar and its screen */
+  g+=cy(T(.86,0,.4),T(.86,0,1.7),.84,"#fff0b8",1,"#fff6d1")+cy(T(1,-5.2),T(1,-2.2),.72,DK(),1,0)+cy(T(1,-2.4),T(1,2.4),.48,"#e9ecef",1,0)+cy(T(1,2.2),T(1,5.2),.72,DK(),1,"#343a40");
+  return g+ext([[16.9,20.5],[18.6,20.5],[18.0,21.6],[17.2,21.6]],1.3,"#2b3035",TOP); });
 /* ---- end of the cartoon drawings ---- */
 EQ.SOLID=Object.keys(D);
 })();
