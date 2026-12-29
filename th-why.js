@@ -1,6 +1,6 @@
 /* th-why.js: Unit 12 opening page "Why Reactions Occur" (th-why). Namespace AS.WHY. Load after site.js and sol-dissolve.js.
    Drawings: AS.LABEQ (equipment), AS.EN (energy block, heat arrow). Questions: AS.DSV.ask. Cards: AS.DragDrop and AS.U3.TapSort. Directions: AS.TASK.
-   Figures: hero, figSpread, figTug. Activities: Direction (put two pictures in order), Mix (barium hydroxide and ammonium chloride), Count (every arrangement of 3 particles), Forces (sort by driving force).
+   Figures: hero, figSpread, figTug. Activities: Direction (put two pictures in order), Random (random motion away from a group), Mix (barium hydroxide and ammonium chloride), Count (every arrangement of 3 particles), Forces (sort by driving force).
    The start and end temperatures of Mix come from the Royal Society of Chemistry. The temperatures in between are simulated. */
 (function(){ "use strict";
 const A=window.AS, T=A.U7, D=A.DSV, EQ=A.LABEQ, N=A.EN, t=T.t, Y=A.WHY={}, INK="#1b2328", GRAY="#5f6b72", RED="#C40000", BLUE="#005EA3", BALL="#0070C0";
@@ -20,7 +20,7 @@ Y.hero=()=>{ const w=440, h=226; let g="";
 
 Y.figSpread=()=>{ const w=210, h=226, B=[[],[],[]]; for(let r=0;r<3;r++) for(let c=0;c<4;c++) B[0].push([65+c*26.6,95+r*26.6]);
   B[1]=[...[0,1,2,3,4,5,6].map(i=>[26.5+i*26.2,148]),[40,125],[66,124],[92.5,125],[119,124],[170.5,125]]; B[2]=[[34,38],[82,30],[126,46],[176,36],[56,76],[102,92],[150,84],[182,112],[32,116],[70,142],[118,132],[160,146]];
-  return `<div class="why-three">`+[["Solid","Held in place","Fewest arrangements"],["Liquid","Slide past one another","More arrangements"],["Gas","Move freely","Most arrangements"]].map(([a,b,c],k)=>T.svg(w,h,`<rect x="10" y="12" width="190" height="150" rx="10" fill="#f5fafb" stroke="${INK}" stroke-width="2"/>`+B[k].map(p=>ball(p[0],p[1],12)).join("")+t(105,184,a,{fs:16})+t(105,203,b,{fs:14,w:600})+t(105,221,c,{fs:14,c:BLUE}),`Twelve particles as a ${a.toLowerCase()}. ${b}. ${c}.`)).join("")+`</div>`; };
+  return `<div class="why-three">`+[["Solid","Vibrate in place","Fewest arrangements"],["Liquid","Slide past one another","More arrangements"],["Gas","Move freely","Most arrangements"]].map(([a,b,c],k)=>T.svg(w,h,`<rect x="10" y="12" width="190" height="150" rx="10" fill="#f5fafb" stroke="${INK}" stroke-width="2"/>`+B[k].map(p=>ball(p[0],p[1],12)).join("")+t(105,184,a,{fs:16})+t(105,203,b,{fs:14,w:600})+t(105,221,c,{fs:14,c:BLUE}),`Twelve particles as a ${a.toLowerCase()}. ${b}. ${c}.`)).join("")+`</div>`; };
 
 /* a beaker of water, or of ice */
 const beaker=(ice,w=104)=>{ const o={level:"scene",w,marks:false,fill:.5,...(ice?{liquid:"#e6f5ff"}:{})}, b=EQ.beaker({...o,part:"back"}), h=b.h, y0=b.liquidY, y1=h-9;
@@ -76,65 +76,105 @@ if(!EQ.onWetGlass) EQ.onWetGlass=({cx,tableY,bw=150,bh=176,gw=236,ice=0,beaker={
   return {shadow,under,over,beaker:[f(bx),f(by)],floor:[f(cx),f(by+I.bottom-3)],inner:{x0:f(bx+I.x0),x1:f(bx+I.x1),top:f(by+I.top),bottom:f(by+I.bottom)},glass:[f(cx-gw/2),f(wy),gw]}; };
 
 /* ---------- Barium Hydroxide and Ammonium Chloride ---------- */
-Y.Mix=host=>{ const W=620, H=402, BY=362, CX=270, HX=450, L=host.clientWidth<480?20:16, BW=150, BH=176, GW=236, T0=22, T1=-20, WHITE="#f1f3f5";
+Y.Mix=host=>{ const W=760, H=402, BY=362, CX=392, SX=112, HX=595, L0=host.clientWidth<480?23:16, BW=150, BH=176, GW=236, T0=22, T1=-20, WHITE="#f1f3f5";
   host.innerHTML=`<div class="lab-b"><div data-r="task"></div><div data-r="pre"></div><div class="why-st" data-r="st"></div><p class="vac-pm" data-r="m" aria-live="polite"></p><table class="cmp why-tb"><thead><tr><th>Measurement</th><th>Result</th></tr></thead><tbody><tr><td>Temperature before mixing</td><td data-r="t0"></td></tr><tr><td>Lowest temperature</td><td data-r="t1"></td></tr><tr><td>Water under the beaker</td><td data-r="w"></td></tr></tbody></table><div data-r="q"></div></div>`;
-  const $=k=>host.querySelector(`[data-r="${k}"]`), task=A.TASK($("task")), S={step:0,pour:0,stir:0,px:0,lift:0,dish:[0,0],arm:false}; let drag=null, say0="";
+  const $=k=>host.querySelector(`[data-r="${k}"]`), task=A.TASK($("task")), S={step:0,pour:0,stir:0,px:0,lift:0,dish:[0,0],from:[0,0],bk:[0,0],arm:""}; let drag=null, say0="";
   const say=(m,c="")=>{ if(m===say0) return; say0=m; $("m").className="vac-pm "+c; $("m").innerHTML=m; };
   const temp=()=>Math.round(mix(T0,T1,1-(1-cl(S.stir))**2));
-  const draw=()=>{ const s=cl(S.stir), Tn=temp(), ice=cl((s-.55)/.3), up=-S.lift, J=EQ.onWetGlass({cx:CX,tableY:BY+7,bw:BW,bh:BH,gw:GW,ice}), [bx,by]=J.beaker, fy=J.floor[1], n=J.inner; let g=`<rect x="2" y="2" width="${W-4}" height="${H-4}" rx="14" fill="#fff" stroke="#cfdde1" stroke-width="1.5"/><rect x="3" y="${BY}" width="${W-6}" height="35" fill="#e9dcc6"/><path d="M3 ${BY}H${W-3}" stroke="#8a6f4d" stroke-width="2"/>`;
+  const draw=()=>{ const s=cl(S.stir), Tn=temp(), ice=cl((s-.55)/.3), up=-S.lift, J=EQ.onWetGlass({cx:CX,tableY:BY+7,bw:BW,bh:BH,gw:GW,ice}), [bx,by]=J.beaker, fy=J.floor[1], n=J.inner, placed=S.step>1, off=[SX-CX+S.bk[0],BY+12-BH-by+S.bk[1]], pick=k=>S.arm===k; let g=`<rect x="2" y="2" width="${W-4}" height="${H-4}" rx="14" fill="#fff" stroke="#cfdde1" stroke-width="1.5"/><rect x="3" y="${BY}" width="${W-6}" height="35" fill="#e9dcc6"/><path d="M3 ${BY}H${W-3}" stroke="#8a6f4d" stroke-width="2"/>`;
     /* the watch glass, the beaker and what is in it, from back to front. They lift together once the water is frozen */
     const o={level:"scene",w:BW,h:BH,marks:false,fill:0}, liq=.24*s, ph=mix(26,38,S.pour)*(1-.45*s), pw=mix(92,108,S.pour), pr=EQ.digitalThermometer({level:"scene",value:String(Tn).replace("-","−"),h:254}), px=CX+S.px;
     const x0=n.x0, x1=n.x1, ly=n.bottom-liq*(n.bottom-n.top), slush=`<path d="M${f1(x0)} ${f1(ly)}H${f1(x1)}V${f1(n.bottom-12)}q0 12 -12 12H${f1(x0+12)}q-12 0 -12 -12Z" fill="#dbe7ef" fill-opacity=".75"/><path d="M${f1(x0)} ${f1(ly)}H${f1(x1)}" stroke="#9db4c1" stroke-width="2"/>`;
-    const k=J.under+at(EQ.beaker({...o,part:"back"}),bx,by)+`<g data-g="probe" tabindex="${S.step===2?0:-1}" role="button" aria-label="Thermometer, ${Tn} °C. Drag it from side to side to stir, or press the arrow keys.">${at(pr,px-pr.w/2,fy+4-pr.h)}</g>`+`<g pointer-events="none">${EQ.pile({w:pw,h:ph,c:WHITE,flat:true}).at(CX,fy)}${liq>.02?slush:""}</g>`+at(EQ.beaker({...o,part:"front"}),bx,by)+J.over;
-    g+=J.shadow+`<g data-g="beaker" ${S.step===3?`tabindex="0" role="button" aria-label="Beaker. Drag it up, or press the up arrow key."`:""} transform="translate(0 ${f1(up)})">${k}</g>`;
+    const inside=at(EQ.beaker({...o,part:"back"}),bx,by)+`<g data-g="probe" tabindex="${S.step===3?0:-1}" role="button" aria-label="Thermometer, ${Tn} °C. Drag it from side to side to stir, or press the arrow keys.">${at(pr,px-pr.w/2,fy+4-pr.h)}</g>`+`<g pointer-events="none">${EQ.pile({w:pw,h:ph,c:WHITE,flat:true}).at(CX,fy)}${liq>.02?slush:""}</g>`+at(EQ.beaker({...o,part:"front"}),bx,by);
+    if(placed) g+=J.shadow+`<g data-g="beaker" ${S.step===4?`tabindex="0" role="button" aria-label="Beaker. Drag it up, or press the up arrow key."`:""} transform="translate(0 ${f1(up)})">${J.under+inside+J.over}</g>`;
+    else g+=J.shadow+`<g data-g="glass">${J.under+J.over}</g>`+(S.bk[1]>-2?`<ellipse cx="${f1(SX+S.bk[0])}" cy="${BY+7}" rx="62" ry="4" fill="${INK}" opacity=".2"/>`:"");
+    const mine=placed?"":`<g data-g="beaker" ${S.step===1?`tabindex="0" role="button" aria-label="Beaker of barium hydroxide octahydrate. Drag it onto the wet watch glass, or press Enter."`:""} transform="translate(${f1(off[0])} ${f1(off[1])})">${pick("beaker")?`<rect x="${bx-6}" y="${by-6}" width="${BW+12}" height="${BH+8}" rx="10" fill="#CDEAF3" stroke="#0E5F72" stroke-width="2"/>`:""}${inside}</g>`;
     /* labels */
-    if(!S.lift) g+=t(CX-138,BY-44,ice>.5?"Ice":"Water",{fs:L,a:"end"})+`<path d="M${CX-133} ${BY-46}L${CX-82} ${BY-19}" stroke="${INK}" stroke-width="1.5"/>`+["Barium hydroxide","octahydrate",...(S.pour>=1?["and ammonium","chloride"]:[])].map((s,i)=>t(bx-14,by+30+i*(L+5),s,{fs:L,a:"end"})).join("");
+    const rest=!S.bk[0]&&!S.bk[1], names=(L,x,y,an)=>L.map((s,i)=>t(x,y+i*(L0+5),s,{fs:L0,...(an?{a:an}:{})})).join("");
+    if(!placed) g+=t(CX,BY-46,"Wet watch glass",{fs:L0})+(rest?names(["Barium hydroxide","octahydrate"],SX,BY-316):"");
+    else if(!S.lift) g+=t(CX-138,BY-44,ice>.5?"Ice":"Water",{fs:L0,a:"end"})+`<path d="M${CX-133} ${BY-46}L${CX-82} ${BY-19}" stroke="${INK}" stroke-width="1.5"/>`+names(["Barium hydroxide","octahydrate",...(S.pour>=1?["and ammonium","chloride"]:[])],bx-14,by+30,"end");
     /* the dish of ammonium chloride */
-    if(S.pour<1||S.step>1){ const full=S.pour<=.01, d=EQ.evapDish({w:130,...(full?{solid:WHITE}:{})}), hx=HX, hy=BY+9-d.h; let x=hx+S.dish[0], y=hy+S.dish[1], a=0; if(S.pour>0&&S.pour<1){ const p=S.pour, z=p<.25?ease(p/.25):p>.8?ease((1-p)/.2):1; x=mix(hx,CX+16,z); y=mix(hy,by-96,z); a=-62*(p<.25?0:p>.8?0:Math.min(1,(p-.25)*8,(.8-p)*8)); if(p>.32&&p<.76) for(let i=0;i<16;i++){ const v=(i/16+p*7)%1; g+=`<circle cx="${f1(CX+45+Math.sin(i*5)*6)}" cy="${f1(mix(by-14,fy-34,v*v))}" r="2.6" fill="${WHITE}" stroke="${GRAY}" stroke-width=".9"/>`; } }
-      g+=`<g data-g="dish" ${S.step===1&&!S.pour?`tabindex="0" role="button" aria-label="Dish of ammonium chloride. Drag it over the beaker, or press Enter."`:""} transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(a)} ${f1(d.w/2)} ${f1(d.h/2)})">${S.arm?`<rect x="-6" y="-6" width="${d.w+12}" height="${d.h+12}" rx="10" fill="#CDEAF3" stroke="#0E5F72" stroke-width="2"/>`:""}<rect width="${d.w}" height="${d.h}" fill="transparent"/>${d.g}</g>`; if(!S.pour&&!S.dish[0]&&!S.dish[1]||S.pour>=1) g+=t(hx+65,BY+24-88,full?"Ammonium chloride":"Empty dish",{fs:L}); }
+    /* the solid stays in the dish until the dish tips, and gets smaller as it falls */
+    { const p=S.pour, left=1-cl((p-.32)/.44), d=EQ.evapDish({w:130}), d1=EQ.evapDish({w:130,solid:WHITE}), hx=HX, hy=BY+9-d.h, sx=hx+S.from[0], sy=hy+S.from[1]; let x=hx+S.dish[0], y=hy+S.dish[1], a=0;
+      if(p>0&&p<1){ const go=ease(cl(p/.25)), back=ease(cl((p-.8)/.2)); x=p<.8?mix(sx,CX+16,go):mix(CX+16,hx,back); y=p<.8?mix(sy,by-96,go):mix(by-96,hy,back); a=-62*Math.max(0,Math.min(1,(p-.25)*8,(.8-p)*8));
+        if(p>.32&&p<.8) for(let i=0;i<16;i++){ const q=p*7-i/16, v=q-Math.floor(q), born=(p*7-v)/7; if(born>.32&&born<.74) g+=`<circle cx="${f1(CX+45+Math.sin(i*5)*6)}" cy="${f1(mix(by-14,fy-34,v*v))}" r="2.6" fill="${WHITE}" stroke="${GRAY}" stroke-width=".9"/>`; } }
+      g+=`<g data-g="dish" ${S.step===2&&!p?`tabindex="0" role="button" aria-label="Dish of ammonium chloride. Drag it over the beaker, or press Enter."`:""} transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(a)} ${f1(d.w/2)} ${f1(d.h/2)})">${pick("dish")?`<rect x="-6" y="-6" width="${d.w+12}" height="${d.h+12}" rx="10" fill="#CDEAF3" stroke="#0E5F72" stroke-width="2"/>`:""}<rect width="${d.w}" height="${d.h}" fill="transparent"/>${left>=1?d1.g:d.g+(left>0?`<g opacity="${f1(left*10)/10}">${d1.g}</g>`:"")}</g>`;
+      if(!p&&!S.dish[0]&&!S.dish[1]||p>=1) g+=p>=1?t(hx+65,BY-64,"Empty dish",{fs:L0}):L0>16?names(["Ammonium","chloride"],hx+65,BY-84):t(hx+65,BY-64,"Ammonium chloride",{fs:L0}); }
+    g+=mine;
     const foc=document.activeElement&&$("st").contains(document.activeElement)?document.activeElement.dataset.g:null;
     $("st").innerHTML=T.svg(W,H,g,`A beaker on a wet watch glass. The thermometer reads ${Tn} degrees Celsius.`); $("st").dataset.step=S.step; if(foc){ const e=$("st").querySelector(`[data-g="${foc}"][tabindex="0"]`); if(e) e.focus({preventScroll:true}); } };
-  const go=n=>{ S.step=n; draw(); const st=$("st");
-    if(n===1){ $("t0").textContent=T0+" °C"; $("w").textContent="Liquid"; task.set({tag:"Step 1 of 3",do:"Pour the <b>ammonium chloride</b> into the beaker.",look:"Drag the dish over the beaker and let go.",at:[st]}); say("Both solids are at 22 °C."); }
-    if(n===2){ task.set({tag:"Step 2 of 3",do:"<b>Stir</b> the two solids with the thermometer.",look:"Drag the thermometer from side to side and watch its reading.",at:[st]}); say("Drag the thermometer from side to side."); }
-    if(n===3){ $("t1").textContent="−20 °C"; $("w").textContent="Frozen"; task.set({tag:"Step 3 of 3",do:"<b>Lift the beaker</b> to test the water under it.",look:"Drag the beaker up.",at:[st]}); say("The mixture is now a cold, wet slush at −20 °C. Lift the beaker."); }
-    if(n===4){ say("The watch glass comes up with the beaker because the water between them froze.","good"); task.set({tag:"Last step",do:"Use your table to answer the <b>questions</b>.",at:[$("q")]});
+  const go=n=>{ S.step=n; S.arm=""; draw(); const st=$("st");
+    if(n===1){ $("t0").textContent=T0+" °C"; task.set({tag:"Step 1 of 4",do:"Place the <b>beaker</b> on the wet watch glass.",look:"Drag the beaker onto the watch glass and let go.",at:[st]}); say("The beaker and the watch glass are separate. Drag the beaker onto the watch glass."); }
+    if(n===2){ $("w").textContent="Liquid"; task.set({tag:"Step 2 of 4",do:"Pour the <b>ammonium chloride</b> into the beaker.",look:"Drag the dish over the beaker and let go.",at:[st]}); say("The beaker rests on the water, and nothing holds it to the watch glass. Both solids are at 22 °C."); }
+    if(n===3){ task.set({tag:"Step 3 of 4",do:"<b>Stir</b> the two solids with the thermometer.",look:"Drag the thermometer from side to side and watch its reading.",at:[st]}); say("Drag the thermometer from side to side."); }
+    if(n===4){ $("t1").textContent="−20 °C"; $("w").textContent="Frozen"; task.set({tag:"Step 4 of 4",do:"<b>Lift the beaker</b> to test the water under it.",look:"Drag the beaker up.",at:[st]}); say("The mixture is now a cold, wet slush at −20 °C. Lift the beaker."); }
+    if(n===5){ say("The watch glass comes up with the beaker because the water between them froze.","good"); task.set({tag:"Last step",do:"Use your table to answer the <b>questions</b>.",at:[$("q")]});
       const P={warm:"warmer",cold:"colder",same:"the same temperature"}[S.pred], hit=S.pred==="cold"; $("q").innerHTML=`<p class="why-eq"><span>Ba(OH)<sub>2</sub>·8H<sub>2</sub>O(s) + 2NH<sub>4</sub>Cl(s)</span> <span>→ BaCl<sub>2</sub>·2H<sub>2</sub>O(s) + 2NH<sub>3</sub>(g) + 8H<sub>2</sub>O(l)</span></p><p>You predicted that the mixture would become ${S.pred==="same"?"neither warmer nor colder":P}. Your measurements ${hit?"support":"do not support"} this prediction.</p>`; D.ask($("q"),[
         {q:"What do your two temperatures show about the reaction?",c:["It released energy, because the temperature fell from 22 °C to −20 °C.","It absorbed energy, because the temperature fell from 22 °C to −20 °C.","It did not absorb or release energy, because nobody heated the beaker."],a:1,y:"The reaction is endothermic. It absorbed energy from the solids, the beaker and the water under the beaker.",h:["The water lost energy when it froze. Where did that energy go?","","Look at how much the temperature changed. What happened to the energy of the water under the beaker?"]},
         {q:"Did anyone have to supply energy to keep the reaction going?",c:["Yes, the beaker was heated.","Yes, an electric current was used.","No, it continued on its own after the solids were mixed."],a:2,y:"Mixing only brings the particles together. The reaction then happens on its own.",h:["Look back at the steps. Was there a burner or a hot plate?","Look back at the steps. Was anything connected to a battery?",""]},
         {q:"Berthelot claimed that changes happen in the direction that releases the most heat. Does this reaction support his claim?",c:["Yes, because the reaction happened on its own.","No, because it happened on its own and absorbed energy.","No, because the reaction did not happen."],a:1,y:"One reaction that breaks the rule is enough to show that releasing energy cannot be the only driving force.",h:["It did happen on its own. Did it release or absorb energy?","","Look at your table. What evidence shows that a reaction took place?"]}],()=>task.set({tag:"Done",do:"Go on to the notes below."})); } };
   /* predict first */
   $("pre").innerHTML=`<p class="g-ask">Barium hydroxide octahydrate and ammonium chloride are both white solids. They react when they are mixed. What do you predict will happen to the temperature?</p><div class="kcat-ch">${[["warm","It will go up."],["cold","It will go down."],["same","It will stay the same."]].map(([k,s])=>`<button type="button" data-p="${k}" aria-pressed="false">${s}</button>`).join("")}</div>`;
-  $("pre").querySelectorAll("button").forEach(b=>b.onclick=()=>{ if(S.step>3) return; S.pred=b.dataset.p; $("pre").querySelectorAll("button").forEach(x=>{ x.setAttribute("aria-pressed",String(x===b)); x.classList.toggle("why-pick",x===b); }); if(S.step===0) go(1); });
+  $("pre").querySelectorAll("button").forEach(b=>b.onclick=()=>{ if(S.step>4) return; S.pred=b.dataset.p; $("pre").querySelectorAll("button").forEach(x=>{ x.setAttribute("aria-pressed",String(x===b)); x.classList.toggle("why-pick",x===b); }); if(S.step===0) go(1); });
   task.set({tag:"First",do:"Make a <b>prediction</b>.",look:"It does not need to be right.",at:[$("pre")]}); say("Choose a prediction to start.");
   /* moving things */
   const pos=e=>{ const r=$("st").querySelector("svg").getBoundingClientRect(), k=W/r.width; return [(e.clientX-r.left)*k,(e.clientY-r.top)*k]; };
-  const pour=()=>{ S.arm=false; S.dish=[0,0]; S.pour=.001; say("The solids mix in the beaker."); };
-  const stir=d=>{ if(S.step!==2) return; S.stir=cl(S.stir+d); if(S.stir>=1){ drag=null; S.px=0; go(3); } else say(S.stir<.35?"The temperature is falling. Keep stirring.":S.stir<.7?"The solids are turning into a wet slush. Keep stirring.":"The water under the beaker is freezing. Keep stirring."); };
-  const st=$("st"), early={0:"Make a prediction first.",1:"Add the ammonium chloride first.",2:"Stir until the temperature stops falling."};
-  const overBeaker=([x,y])=>Math.abs(x-CX)<130&&y<BY-20;
+  const pour=()=>{ S.arm=""; S.from=S.dish; S.dish=[0,0]; S.pour=.001; say("The ammonium chloride falls into the beaker."); }, place=()=>{ S.bk=[0,0]; go(2); };
+  const stir=d=>{ if(S.step!==3) return; S.stir=cl(S.stir+d); if(S.stir>=1){ drag=null; S.px=0; go(4); } else say(S.stir<.35?"The temperature is falling. Keep stirring.":S.stir<.7?"The solids are turning into a wet slush. Keep stirring.":"The water under the beaker is freezing. Keep stirring."); };
+  const st=$("st"), need={1:"beaker",2:"dish",3:"probe",4:"beaker"}, early={0:"Make a prediction first.",1:"Place the beaker on the watch glass first.",2:"Add the ammonium chloride first.",3:"Stir until the temperature stops falling."};
+  const over=([x,y])=>Math.abs(x-CX)<130&&y<BY+20;
   st.addEventListener("pointerdown",e=>{ if(e.button) return; const z=e.target.closest("[data-g]"), p=pos(e), k=z&&z.dataset.g;
     if(S.step===0) return z?say(early[0],"ask"):0;
-    if(S.step===1&&S.arm&&overBeaker(p)){ e.preventDefault(); return pour(); }
-    if(!z||S.pour>0&&S.pour<1) return;
-    const good={1:"dish",2:"probe",3:"beaker"}[S.step], use=S.step===3&&k==="probe"?"beaker":k;
-    if(use!==good){ if(S.step<3&&k!=="dish"||S.step===1) say(early[S.step],"ask"); return; }
+    if(S.arm&&over(p)){ e.preventDefault(); S.step===1?place():pour(); return draw(); }
+    if(!z||S.step>4||S.pour>0&&S.pour<1) return;
+    const use=k==="probe"&&S.step!==3?"beaker":k;
+    if(use!==need[S.step]){ if(!(k==="dish"&&S.step>2)) say(early[S.step],"ask"); return; }
     e.preventDefault(); drag={k:use,p,l:p,far:0,id:e.pointerId}; try{ st.setPointerCapture(e.pointerId); }catch(_){}; st.classList.add("on"); });
   st.addEventListener("pointermove",e=>{ if(!drag||e.pointerId!==drag.id) return; const p=pos(e), dx=p[0]-drag.p[0], dy=p[1]-drag.p[1]; drag.far=Math.max(drag.far,Math.hypot(dx,dy));
-    if(drag.k==="dish"){ if(drag.far>5) S.dish=[Math.max(-430,Math.min(20,dx)),Math.max(-280,Math.min(0,dy))]; drag.l=p; }
+    if(drag.k==="dish"){ if(drag.far>5) S.dish=[Math.max(-560,Math.min(25,dx)),Math.max(-280,Math.min(0,dy))]; }
     else if(drag.k==="probe"){ const x=Math.max(-36,Math.min(36,S.px+p[0]-drag.l[0])), d=Math.abs(x-S.px); drag.l=p; S.px=x; stir(d/620); if(!drag) return; }
+    else if(S.step===1){ if(drag.far>5) S.bk=[Math.max(-20,Math.min(540,dx)),Math.max(-80,Math.min(0,dy))]; }
     else S.lift=Math.max(0,Math.min(70,-dy));
     draw(); });
   const up=e=>{ if(!drag||e.pointerId!==drag.id) return; const d=drag; drag=null; st.classList.remove("on");
-    if(d.k==="dish"){ const c=[HX+65+S.dish[0],BY-20+S.dish[1]]; if(d.far<=5){ S.arm=!S.arm; S.dish=[0,0]; say(S.arm?"Now click the beaker.":"Drag the dish over the beaker."); } else if(Math.abs(c[0]-CX)<130) pour(); else { S.dish=[0,0]; say("Let go of the dish when it is over the beaker.","ask"); } draw(); }
-    if(d.k==="probe"&&d.far<=5){ S.px=S.px>0?-24:24; stir(.13); draw(); }
-    if(d.k==="beaker"){ if(S.lift>=40||d.far<=5) go(4); else { S.lift=0; say("Lift the beaker a little higher.","ask"); } draw(); } };
+    if(d.k==="dish"){ if(d.far<=5){ S.arm=S.arm?"":"dish"; S.dish=[0,0]; say(S.arm?"Now click the beaker.":"Drag the dish over the beaker."); } else if(Math.abs(HX+65+S.dish[0]-CX)<130) pour(); else { S.dish=[0,0]; say("Let go of the dish when it is over the beaker.","ask"); } }
+    else if(d.k==="probe"){ if(d.far<=5){ S.px=S.px>0?-24:24; stir(.13); } }
+    else if(S.step===1){ if(d.far<=5){ S.arm=S.arm?"":"beaker"; S.bk=[0,0]; say(S.arm?"Now click the watch glass.":"Drag the beaker onto the watch glass."); } else if(Math.abs(SX+S.bk[0]-CX)<150) place(); else { S.bk=[0,0]; say("Let go of the beaker when it is over the watch glass.","ask"); } }
+    else if(S.lift>=40||d.far<=5) go(5); else { S.lift=0; say("Lift the beaker a little higher.","ask"); }
+    draw(); };
   st.addEventListener("pointerup",up); st.addEventListener("pointercancel",up);
-  st.addEventListener("keydown",e=>{ const k=e.target.dataset&&e.target.dataset.g; if(!k) return; if(k==="dish"&&S.step===1&&!S.pour&&(e.key==="Enter"||e.key===" ")){ e.preventDefault(); pour(); }
-    if(k==="probe"&&S.step===2&&/^Arrow(Left|Right)$/.test(e.key)){ e.preventDefault(); S.px=e.key==="ArrowLeft"?-24:24; stir(.08); draw(); }
-    if(k==="beaker"&&S.step===3&&(e.key==="ArrowUp"||e.key==="Enter")){ e.preventDefault(); go(4); draw(); } });
-  T.loop(host,dt=>{ if(S.pour>0&&S.pour<1){ S.pour=Math.min(1,S.pour+dt/2.6); if(S.pour>=1) go(2); else draw(); } else if(S.step===4){ const to=S.lift<1?S.up?0:60:S.lift; if(!S.up){ S.lift=Math.min(60,Math.max(S.lift,0)+dt*90); if(S.lift>=60) S.up=1; draw(); } } });
+  st.addEventListener("keydown",e=>{ const k=e.target.dataset&&e.target.dataset.g, hit=e.key==="Enter"||e.key===" "; if(!k||k!==need[S.step]||S.pour>0&&S.pour<1) return;
+    if(S.step===1&&hit){ e.preventDefault(); place(); draw(); } else if(S.step===2&&hit){ e.preventDefault(); pour(); }
+    else if(S.step===3&&/^Arrow(Left|Right)$/.test(e.key)){ e.preventDefault(); S.px=e.key==="ArrowLeft"?-24:24; stir(.08); draw(); }
+    else if(S.step===4&&(e.key==="ArrowUp"||hit)){ e.preventDefault(); go(5); draw(); } });
+  T.loop(host,dt=>{ if(S.pour>0&&S.pour<1){ S.pour=Math.min(1,S.pour+dt/3); if(S.pour>=1) go(3); else draw(); } else if(S.step===5&&S.lift<60){ S.lift=Math.min(60,S.lift+dt*90); draw(); } });
   draw(); };
+
+/* ---------- Random Motion of Particles ---------- */
+/* Part 1: which of 12 directions take a particle farther from its group. Part 2: 19 particles that start together, each moving in a random direction */
+Y.Random=host=>{ const W=600, H=320, C=[230,160], R0=120, SP=85, P=[C[0]+R0,C[1]], N1=12, dirs=[...Array(N1)].map((_,i)=>(15+30*i)*Math.PI/180), end=a=>[P[0]+SP*Math.cos(a),P[1]+SP*Math.sin(a)], away=a=>{ const e=end(a); return Math.hypot(e[0]-C[0],e[1]-C[1])>R0; }, want=dirs.filter(away).length, F=host.clientWidth<480?24:16, got=new Set();
+  host.innerHTML=`<div class="lab-b"><p class="how">A particle moves in a random direction, so each arrow is equally likely. Click every arrow that takes the particle <b>farther</b> from the group. These arrows end outside the dashed circle.</p><div class="why-st" data-r="a"></div><p class="vac-pm" data-r="m" aria-live="polite"></p><div data-r="two"></div></div>`;
+  const $=k=>host.querySelector(`[data-r="${k}"]`), say=(m,c="")=>{ $("m").className="vac-pm "+c; $("m").innerHTML=m; };
+  const drawA=bad=>{ let g=`<circle cx="${C[0]}" cy="${C[1]}" r="${R0}" fill="none" stroke="${GRAY}" stroke-width="1.5" stroke-dasharray="6 6"/>`+[[-14,-9],[14,-9],[0,15]].map(p=>ball(C[0]+p[0],C[1]+p[1],13)).join("")+t(C[0],C[1]+58,"Group",{fs:F})+ball(P[0],P[1],13,"#F28C28");
+    dirs.forEach((a,i)=>{ const e=end(a), s=[P[0]+20*Math.cos(a),P[1]+20*Math.sin(a)], on=got.has(i), c=on?"#00843C":i===bad?"#C40000":INK; g+=`<g data-i="${i}" tabindex="0" role="button" aria-pressed="${on}" aria-label="Direction ${i+1} of 12"><path d="M${f1(s[0])} ${f1(s[1])}L${f1(e[0])} ${f1(e[1])}" stroke="transparent" stroke-width="26" stroke-linecap="round"/>${T.arrow(+f1(s[0]),+f1(s[1]),+f1(e[0]),+f1(e[1]),c,on?4:2.5,12)}</g>`; });
+    const f=document.activeElement, k=f&&$("a").contains(f)?f.dataset.i:null; $("a").innerHTML=T.svg(W,H,g,"A particle at the edge of a group, with 12 arrows for the directions in which it can move"); if(k!=null) $("a").querySelector(`[data-i="${k}"]`).focus({preventScroll:true}); };
+  const tap=i=>{ if(got.has(i)||got.size===want) return; if(!away(dirs[i])){ drawA(i); return say("This arrow ends inside the dashed circle, so it takes the particle closer to the group.","ask"); }
+    got.add(i); drawA(); if(got.size<want) return say(`${got.size} found. Keep looking.`); say(`${want} of the 12 directions take the particle farther from the group, and only ${N1-want} take it closer. The particle is more likely to move away.`,"good"); two(); };
+  $("a").addEventListener("click",e=>{ const z=e.target.closest("[data-i]"); if(z) tap(+z.dataset.i); });
+  $("a").addEventListener("keydown",e=>{ const z=e.target.closest("[data-i]"); if(z&&(e.key==="Enter"||e.key===" ")){ e.preventDefault(); tap(+z.dataset.i); } });
+  /* part 2 */
+  const two=()=>{ const w=600, h=320, r=10, st=24, M=[w/2,h/2], Q=[[0,0]]; for(let i=0;i<6;i++) Q.push([22*Math.cos(i*Math.PI/3),22*Math.sin(i*Math.PI/3)]); for(let i=0;i<12;i++){ const k=i%2?38.1:44; Q.push([k*Math.cos(i*Math.PI/6),k*Math.sin(i*Math.PI/6)]); }
+    const p=Q.map(([x,y])=>({x:M[0]+x,y:M[1]+y,a:M[0]+x,b:M[1]+y})); let n=0, left=0, u=1, asked=false; const mean=()=>p.reduce((s,q)=>s+Math.hypot(q.x-M[0],q.y-M[1]),0)/p.length/(2*r), first=mean();
+    $("two").innerHTML=`<p class="g-ask why-q" style="margin-top:18px">These 19 particles start close together. In each move, every particle goes in a random direction.</p><div class="why-bt"><button class="btn" type="button" data-n="1">Move once</button><button class="btn" type="button" data-n="20">Move 20 times</button></div><div class="why-st" data-r="b"></div><table class="cmp why-tb"><thead><tr><th>Moves</th><th>Average distance from the center (particle widths)</th></tr></thead><tbody><tr><td>0</td><td>${f1(first)}</td></tr><tr><td data-r="n">–</td><td data-r="d">–</td></tr></tbody></table><div data-r="q"></div>`;
+    const drawB=()=>{ const e=ease(u); $("b").innerHTML=T.svg(w,h,`<rect x="3" y="3" width="${w-6}" height="${h-6}" rx="10" fill="#f5fafb" stroke="${INK}" stroke-width="2.5"/><path d="M${M[0]-6} ${M[1]}h12M${M[0]} ${M[1]-6}v12" stroke="${GRAY}" stroke-width="1.5"/>`+p.map(q=>ball(mix(q.a,q.x,e),mix(q.b,q.y,e),r)).join(""),"19 particles in a box"); };
+    /* a particle that would land on another one or outside the box is turned to a new random direction */
+    const step=()=>{ p.forEach(q=>{ q.a=q.x; q.b=q.y; }); A.shuffle(p.slice()).forEach(q=>{ for(let k=0;k<20;k++){ const a=Math.random()*2*Math.PI, x=q.x+st*Math.cos(a), y=q.y+st*Math.sin(a); if(x<r+6||x>w-r-6||y<r+6||y>h-r-6||p.some(o=>o!==q&&Math.hypot(o.x-x,o.y-y)<2*r+1)) continue; q.x=x; q.y=y; break; } }); n++; left--; u=0; $("n").textContent=n; $("d").textContent=f1(mean()); };
+    $("two").querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{ left=Math.min(40,left+ +b.dataset.n); });
+    T.loop($("b"),dt=>{ if(u<1){ u=Math.min(1,u+dt*7); drawB(); } else if(left>0) step(); else if(n>=20&&!asked){ asked=true; D.ask($("q"),[
+      {q:"Why did the particles spread out?",c:["The particles repelled one another.","Each particle moved randomly, and most directions led away from the group.","The particles were attracted to the empty space."],a:1,y:"No force pushed the particles apart. When particles start close together, random motion is more likely to move them apart.",h:["Each particle went in a random direction. Was anything pushing it?","","Each particle went in a random direction. Was anything pulling it?"]},
+      {q:"What would have to happen for all 19 particles to return to the center?",c:["Every particle would have to move toward the center at about the same time.","The particles would have to stop moving.","The particles would have to move faster."],a:0,y:"This is possible, but it is extremely unlikely because each particle moves randomly.",h:["","A particle that stops stays where it is. How would it reach the center?","A faster particle still moves in a random direction. Which direction would it need?"]}]); } });
+    drawB(); };
+  drawA(); say("Click an arrow to start."); };
 
 /* ---------- Arrangements of Three Particles ---------- */
 Y.Count=host=>{ const C=[["A","#2E75D6"],["B","#C40000"],["C","#00843C"]], SP=[[92,72],[196,122],[88,184]], W=580, H=260, F=host.clientWidth<480?24:16, found=[], pos=[0,0,0], shown=[0,0,0]; let open=true;
@@ -163,9 +203,9 @@ Y.Count=host=>{ const C=[["A","#2E75D6"],["B","#C40000"],["C","#00843C"]], SP=[[
 const eq=(s,h,x)=>`<b>${s}</b><br><span class="why-f">${h}</span><br>${x}`;
 Y.Forces=host=>A.U3.TapSort(host,{how:"Each change happens on its own. Decide which driving force favors it.",prompt:"What favors this change?",choices:[["E","Lower energy only"],["S","Spreading out only"],["B","Both"]],items:[
   [eq("Hydrogen peroxide breaks down","2H<sub>2</sub>O<sub>2</sub>(l) → 2H<sub>2</sub>O(l) + O<sub>2</sub>(g)","Energy is released."),"B","Energy is released, and a liquid produces a gas.","Check both parts. Is energy released? Is a gas produced?"],
-  [eq("Magnesium reacts with an acid","Mg(s) + 2HCl(aq) → MgCl<sub>2</sub>(aq) + H<sub>2</sub>(g)","Energy is released."),"B","Energy is released, and hydrogen gas is produced.","Check both parts. Is energy released? Is a gas produced?"],
+  [eq("Hot potassium chlorate breaks down","2KClO<sub>3</sub>(s) → 2KCl(s) + 3O<sub>2</sub>(g)","Energy is released."),"B","Energy is released, and a solid produces a gas.","Check both parts. Is energy released? Is a gas produced?"],
   [eq("Water vapor forms drops on a cold glass","H<sub>2</sub>O(g) → H<sub>2</sub>O(l)","Energy is released."),"E","Energy is released, but the particles are less spread out in a liquid than in a gas.","Compare the states. Are the particles more or less spread out in a liquid than in a gas?"],
   [eq("Two gases form a white solid","NH<sub>3</sub>(g) + HCl(g) → NH<sub>4</sub>Cl(s)","Energy is released."),"E","Energy is released, but two gases become a solid, so the particles are less spread out.","Compare the states. Are the particles more or less spread out in a solid than in a gas?"],
   [eq("Rubbing alcohol evaporates from your skin","C<sub>3</sub>H<sub>7</sub>OH(l) → C<sub>3</sub>H<sub>7</sub>OH(g)","Energy is absorbed."),"S","The particles spread out as a gas. Energy is absorbed, so energy works against this change.","Energy is absorbed here. Does that move the alcohol toward lower or higher energy?"],
-  [eq("Oxygen and nitrogen mix","O<sub>2</sub>(g) and N<sub>2</sub>(g) → a mixture of both","Almost no energy is absorbed or released."),"S","The energy hardly changes. The gases mix because there are more mixed arrangements.","The energy hardly changes. What happens to the particles of each gas?"]]});
+  [eq("Oxygen and nitrogen mix","O<sub>2</sub>(g) and N<sub>2</sub>(g) → a mixture of both","Almost no energy is absorbed or released."),"S","The energy hardly changes. The particles move randomly, so they are very unlikely to stay separated.","The energy hardly changes. What happens to the particles of each gas?"]]});
 })();

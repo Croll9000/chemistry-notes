@@ -19,17 +19,20 @@
 .why-c{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:16px;font-weight:600;text-align:center}.why-c svg{max-width:100%;height:auto;pointer-events:none}
 .why-st{max-width:720px;margin:0 auto}.why-st svg{width:100%!important;max-width:none!important;height:auto!important;display:block;user-select:none}
 .why-st [data-g],.why-st [data-i]{outline:none}.why-st [data-i]{cursor:pointer;touch-action:manipulation}.why-st [data-i]:focus-visible circle{stroke:#F28C28;stroke-width:4}
-.why-st[data-step="1"] [data-g="dish"],.why-st[data-step="2"] [data-g="probe"],.why-st[data-step="3"] [data-g="beaker"]{cursor:grab;touch-action:none}.why-st.on,.why-st.on *{cursor:grabbing!important}
+.why-st[data-step="1"] [data-g="beaker"],.why-st[data-step="2"] [data-g="dish"],.why-st[data-step="3"] [data-g="probe"],.why-st[data-step="4"] [data-g="beaker"]{cursor:grab;touch-action:none}.why-st.on,.why-st.on *{cursor:grabbing!important}
 .why-st [data-g]:focus-visible{outline:3px solid #F28C28;outline-offset:3px}
 table.cmp.why-tb{min-width:min(420px,100%)}
 .why-eq{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 8px;font-size:18px;font-weight:600;text-align:center;margin:14px 0}
 .kcat-ch button.why-pick{border-color:#0E5F72;background:#CDEAF3}
 .why-g{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}.why-g>div{border:1.5px solid #9fb2bb;border-radius:10px;padding:8px 6px;background:#fff;text-align:center;font-size:15px;min-height:236px}
 .why-ar{display:flex;flex-direction:column;align-items:center;gap:6px;margin:8px 0}.why-ar svg{max-width:100%;height:auto}
+.why-bt{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:8px 0 12px}
+/* answer choices one above another, like the Learning Check */
+.kcat-ch{flex-direction:column;align-items:stretch}#mix-host [data-r="pre"] .kcat-ch,#frc-host .qc-o{display:flex;flex-direction:column;align-items:stretch;width:min(320px,100%);margin-left:auto;margin-right:auto}#frc-host .qc-o button{margin:0;width:100%}
 .why-f{white-space:normal}
-#mix-host>.lab-b>[data-r="pre"],#mix-host .vac-pm,#cnt-host .vac-pm{text-align:center}#mix-host [data-r="pre"] .kcat-ch{justify-content:center}
+#mix-host>.lab-b>[data-r="pre"],#mix-host .vac-pm,#cnt-host .vac-pm,#rnd-host .vac-pm{text-align:center}#mix-host [data-r="pre"] .kcat-ch{justify-content:center}
 #frc-host .ts-pic:empty{display:none}#frc-host .ts-qp,#frc-host .ts-t{justify-content:center}#frc-host .ts-t{flex:1;width:100%;align-items:center;text-align:center}#frc-host .ts-t>small{display:block;text-align:center}#frc-host .qp-t{display:flex;justify-content:center}#frc-host .ts-card{text-align:center}
-#dir-host .how,#mix-host .how,#cnt-host .how,#frc-host .how,#mix-host [data-r="q"]>p{text-align:center}
+#dir-host .how,#mix-host .how,#cnt-host .how,#rnd-host .how,#frc-host .how,#mix-host [data-r="q"]>p{text-align:center}
 #vocab-host .t7-vc-pool{margin-left:auto;margin-right:auto;justify-content:center}
 .why-three{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
 @media(max-width:560px){.dd-bin.why-bin{min-height:170px}.why-pool .dd-card{max-width:calc(50% - 4px)}.dd-pool.why-pool{flex-wrap:nowrap}.why-c{font-size:14px}.why-ord{gap:6px}.why-ord>svg{width:30px}.why-g{grid-template-columns:1fr 1fr}.why-g>div{min-height:0}}
@@ -93,16 +96,16 @@ table.cmp.why-tb{min-width:min(420px,100%)}
     <div class="body">
       <div class="prose"><p>The reaction between barium hydroxide octahydrate and ammonium chloride absorbs enough energy to freeze the water under the beaker. Nobody has to heat the beaker to keep the reaction going. The products have more potential energy than the reactants, and the reaction still occurs on its own.</p>
 <p>Physical changes can do this as well. Water in a puddle evaporates on a cool day, and an ice cube melts on a kitchen counter. Both changes absorb energy from their surroundings. The table below lists the energy change, ΔH, for five changes that can occur at 25 °C. Remember that a negative ΔH means that energy is released, and a positive ΔH means that energy is absorbed.</p>
-<p>Three of the five changes absorb energy. Therefore, <span class="kr">a decrease in energy favors a change, but endothermic changes can also occur on their own.</span> There must be a second factor that favors them.</p></div><!--/prose-->
+<p>Three of the five changes absorb energy. <span class="kr">A decrease in energy favors a change, but endothermic changes can also occur on their own.</span> There must be a second factor that favors them.</p></div><!--/prose-->
 <ul>
         <li>A decrease in energy favors a change.</li>
         <li><span class="kr">Some endothermic changes also occur on their own.</span> A second factor must favor them.</li>
       </ul>
       <table class="cmp"><caption style="caption-side:top;font-weight:700;padding-bottom:6px">Changes That Occur on Their Own at 25 °C</caption>
         <tr><th>Change</th><th>ΔH (kJ)</th><th>Energy</th></tr>
-        <tr><td>CH<sub>4</sub>(g) + 2O<sub>2</sub>(g) → CO<sub>2</sub>(g) + 2H<sub>2</sub>O(l), once it is lit</td><td>−890.5</td><td>Released</td></tr>
+        <tr><td>CH<sub>4</sub>(g) + 2O<sub>2</sub>(g) → CO<sub>2</sub>(g) + 2H<sub>2</sub>O(l), once it is lit</td><td>−890.4</td><td>Released</td></tr>
         <tr><td>NH<sub>3</sub>(g) + HCl(g) → NH<sub>4</sub>Cl(s)</td><td>−176.2</td><td>Released</td></tr>
-        <tr><td>H<sub>2</sub>O(s) → H<sub>2</sub>O(l)</td><td>+6.01</td><td>Absorbed</td></tr>
+        <tr><td>H<sub>2</sub>O(s) → H<sub>2</sub>O(l) (value at 0 °C)</td><td>+6.01</td><td>Absorbed</td></tr>
         <tr><td>H<sub>2</sub>O(l) → H<sub>2</sub>O(g), into dry air</td><td>+44.0</td><td>Absorbed</td></tr>
         <tr><td>Ba(OH)<sub>2</sub>·8H<sub>2</sub>O(s) + 2NH<sub>4</sub>Cl(s) → BaCl<sub>2</sub>·2H<sub>2</sub>O(s) + 2NH<sub>3</sub>(g) + 8H<sub>2</sub>O(l)</td><td>+135</td><td>Absorbed</td></tr>
       </table>
@@ -110,6 +113,11 @@ table.cmp.why-tb{min-width:min(420px,100%)}
   </section>
 
   <div class="part" id="p3" data-short="Particles"><div class="pn"><small>Part</small><span>3</span></div><h2>Arrangement of Particles</h2></div>
+
+  <section class="lab" id="rnd">
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Random Motion of Particles</h3></div>
+    <div id="rnd-host"></div>
+  </section>
 
   <section class="lab" id="cnt">
     <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Arrangements of Three Particles</h3></div>
@@ -119,11 +127,13 @@ table.cmp.why-tb{min-width:min(420px,100%)}
   <section class="note">
     <div class="tile"><h2>How Particles Spread Out</h2></div>
     <div class="body">
-      <div class="prose"><p>The particles of a gas move randomly, so each of the 8 arrangements is equally likely. All three particles are on the left in only 1 of the 8 arrangements. The other arrangements have at least one particle on the right, so the particles are usually found on both sides.</p>
-<p>The more particles there are, the less likely it is that all of them will be on one side. With 10 particles there are 1,024 arrangements, and only 1 of them has every particle on the left. With 100 particles, the chance is about 1 in 10<sup>30</sup>. A party balloon contains more than 10<sup>22</sup> particles of gas. This means that <span class="kb">particles spread out because there are many more ways to arrange them when they are spread out.</span></p>
-<p>The phase of a substance matters as well. The particles of a solid are held in place, the particles of a liquid can slide past one another, and the particles of a gas move freely throughout the container. As a result, a gas has the most possible arrangements and a solid has the fewest. In the lab, 3 moles of solid reactants formed 8 moles of liquid water, 2 moles of ammonia gas and 1 mole of a new solid. The particles became more spread out, and this favored the reaction even though it absorbed energy.</p></div><!--/prose-->
+      <div class="prose"><p>The particles of a gas are constantly moving. Each particle travels in a straight line until it collides with another particle or with the wall of its container, and every collision changes its direction. After many collisions, the direction of each particle is random. A particle is not pulled toward empty space, and it is not pushed away from the other particles. Consider a particle at the edge of a group. Only a few directions lead back toward the group, and most directions lead away from it. Thus, <span class="kb">when particles start close together, random motion is more likely to move them apart than to bring them closer together.</span></p>
+<p>Once the particles are spread out evenly, they continue to move randomly. For every particle that moves to the left, another is likely to move to the right, so the particles stay spread out. For all of the particles to gather in one place again, every one of them would have to move toward that place at the same time. With 3 particles, the chance that all of them are on the left at a given moment is 1 in 8. With 10 particles, the chance is 1 in 1,024. A party balloon contains more than 10<sup>22</sup> particles of gas, so the chance is so small that we never see it happen.</p>
+<p>The phase of a substance matters as well. The particles of a solid vibrate in place, the particles of a liquid can slide past one another, and the particles of a gas move freely throughout the container. As a result, a gas has the most possible arrangements and a solid has the fewest. In the lab, 3 moles of solid reactants formed 8 moles of liquid water, 2 moles of ammonia gas and 1 mole of a new solid. The particles became more spread out, and this favored the reaction even though it absorbed energy.</p></div><!--/prose-->
 <ul>
-        <li><span class="kb">There are many more ways to arrange particles when they are spread out.</span></li>
+        <li>Collisions make the particles of a gas move in random directions.</li>
+        <li><span class="kb">When particles start close together, random motion is more likely to move them apart than to bring them closer together.</span></li>
+        <li>The more particles there are, the less likely it is that all of them will gather in one place.</li>
         <li>A gas has the most possible arrangements, then a liquid, then a solid.</li>
         <li>Forming a liquid or a gas from a solid favors a reaction.</li>
       </ul>
@@ -144,7 +154,7 @@ table.cmp.why-tb{min-width:min(420px,100%)}
   <section class="note">
     <div class="tile"><h2>Energy and the Arrangement of Particles</h2></div>
     <div class="body">
-      <div class="prose"><p>We have seen two factors that favor a change. Chemists refer to each one as a <span class="def">driving force</span>. The first is <span class="kr">a decrease in energy</span>. The second is <span class="kb">an increase in how spread out the particles are</span>, which chemists measure with a quantity called entropy.</p>
+      <div class="prose"><p>We have seen two factors that favor a change. Chemists refer to each one as a <span class="def">driving force</span>. The first is <span class="kr">a decrease in energy</span>. The second is <span class="kb">an increase in how spread out the particles are</span>, which is related to a quantity called entropy. Entropy depends on how spread out the particles and their energy are.</p>
 <p>In some reactions, both driving forces favor the products. When hydrogen peroxide (H<sub>2</sub>O<sub>2</sub>) breaks down, it releases energy and forms oxygen gas. The energy decreases and the particles become more spread out, so the reaction occurs on its own. If neither driving force favors a change, it does not occur on its own.</p>
 <p>In other changes, the two driving forces oppose each other. Consider ice and liquid water. Ice has less potential energy than liquid water, so a decrease in energy favors freezing. The particles in liquid water are more spread out, so the second driving force favors melting. At −10 °C, the decrease in energy has a greater effect and the water freezes. At 25 °C, the spreading out of the particles has a greater effect and the ice melts.</p>
 <p>To predict whether a reaction will occur, we need to be able to measure both driving forces and compare them at a given temperature. The laws of thermodynamics give us a way to do this.</p></div><!--/prose-->
@@ -175,20 +185,20 @@ table.cmp.why-tb{min-width:min(420px,100%)}
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=8addf7955d"></script>
+<script src="site.js?v=d448d55dbe"></script>
 <script src="sol-dissolve.js?v=ebb8fd5b3a"></script>
-<script src="th-why.js?v=061b931211"></script>
+<script src="th-why.js?v=dccc666d06"></script>
 <script>(function(){
 
 const A=AS, W=A.WHY;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${W.hero()}</div>`;
 A.$("#spread").innerHTML=W.figSpread(); A.$("#tug").innerHTML=W.figTug();
-W.Direction(A.$("#dir-host")); W.Mix(A.$("#mix-host")); W.Count(A.$("#cnt-host")); W.Forces(A.$("#frc-host"));
+W.Direction(A.$("#dir-host")); W.Mix(A.$("#mix-host")); W.Random(A.$("#rnd-host")); W.Count(A.$("#cnt-host")); W.Forces(A.$("#frc-host"));
 A.VocabCheck(A.$("#vocab-host"),[{"s": "A reaction that releases energy is ___.", "a": "exothermic"}, {"s": "A reaction that absorbs energy is ___.", "a": "endothermic"}, {"s": "Something that favors a change, such as a decrease in energy, is a ___.", "a": "driving force"}, {"s": "A mixture that is not at equilibrium moves toward ___.", "a": "equilibrium"}]);
 A.QSet(A.$("#qs"),[
 {"type": "mc", "stem": "Which change happens on its own at 25 °C?", "choices": ["Liquid water freezes.", "A mixture of nitrogen gas and oxygen gas separates into two layers.", "Ice melts.", "Rust changes back into iron and oxygen."], "ans": 3, "explain": "25 °C is above the melting point of ice, so ice melts. The other three are the reverse of changes that happen on their own."},
 {"type": "mc", "stem": "Two solids at 22 °C are mixed in a beaker. They react on their own, and the temperature falls to −20 °C. What does this show about the reaction?", "choices": ["It is exothermic, because the beaker lost heat.", "It is endothermic, because it absorbed energy from its surroundings.", "It is exothermic, because it happened on its own.", "It did not involve energy, because nobody heated the beaker."], "ans": 2, "explain": "The temperature of the surroundings fell because the reaction absorbed energy from them."},
-{"type": "mc", "stem": "A gas is let into one side of an empty box and spreads through the whole box. Which statement explains why?", "choices": ["The particles repel one another.", "The particles move toward the empty side to balance the box.", "There are many more arrangements with particles on both sides than with all of them on one side.", "The particles lose energy as they spread out."], "ans": 3, "explain": "The particles move at random, and almost all of the possible arrangements have particles on both sides."},
+{"type": "mc", "stem": "A gas is let into one side of an empty box and spreads through the whole box. Which statement explains why?", "choices": ["The particles repel one another.", "The particles move toward the empty side to balance the box.", "The particles move randomly, so it is very unlikely that all of them will stay on one side.", "The particles lose energy as they spread out."], "ans": 3, "explain": "Each particle moves in a random direction. No force pulls the particles toward the empty side."},
 {"type": "mc", "stem": "2H<sub>2</sub>O<sub>2</sub>(l) → 2H<sub>2</sub>O(l) + O<sub>2</sub>(g) + 196 kJ <br>Which driving forces favor this reaction?", "choices": ["A decrease in energy only", "An increase in how spread out the particles are only", "Both a decrease in energy and an increase in how spread out the particles are", "Neither one"], "ans": 3, "explain": "Energy is a product, so the reaction is exothermic. A gas is produced from a liquid, so the particles become more spread out."},
 {"type": "cr", "stem": "A student claims, “Only reactions that release energy can happen on their own.” Use the temperatures from the lab in Part 2 to evaluate this claim.", "parts": ["Claim", "Evidence and reasoning"], "model": ["The claim is incorrect.", "The temperature fell from 22 °C to −20 °C, so the reaction absorbed energy. It still happened on its own after the solids were mixed.", "<b>Also accept:</b> “the reaction was endothermic,” “it took in heat” or “the products are higher in energy,” or a temperature change of 42 °C with a statement that the temperature decreased."], "noCredit": "“It got cold” with no temperatures, or an answer that says the reaction released energy."},
 {"type": "cr", "stem": "H<sub>2</sub>O(l) → H<sub>2</sub>O(g)   ΔH = +44.0 kJ/mol<br>A puddle evaporates on its own on a 25 °C day. State whether each driving force favors evaporation. Support your answer with evidence.", "parts": ["Energy", "Spreading out"], "model": ["Energy does not favor evaporation, because ΔH is +44.0 kJ/mol and energy is absorbed.", "Spreading out favors evaporation, because the particles in a gas are more spread out than the particles in a liquid.", "<b>Also accept:</b> “the water vapor is higher in energy by 44.0 kJ/mol,” “entropy increases,” “the particles are more disordered” or “a gas has more possible arrangements than a liquid.”"], "noCredit": "“It is endothermic” with no value from the equation, or “the sun dries it” with no driving force."}

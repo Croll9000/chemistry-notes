@@ -21600,13 +21600,15 @@ const S={
  WHY2:`The claims of Thomsen and Berthelot: W. Nernst, “Thermodynamic Calculation of Chemical Affinities,” <i>Berichte der deutschen chemischen Gesellschaft</i> 47, 608 (1914). ${a("https://web.lemoyne.edu/GIUNTA/Nernst1914.pdf","web.lemoyne.edu")}`,
  WHY3:`Barium hydroxide and ammonium chloride (temperatures, frozen water and ΔH): Royal Society of Chemistry, “Endothermic solid–solid reactions.” ${a("https://edu.rsc.org/experiments/endothermic-solid-solid-reactions/739.article","edu.rsc.org")}. The temperatures between the first and last readings are simulated.`,
  WHY4:`Arrangements of particles in two boxes: OpenStax, <i>Chemistry 2e</i>, 16.2 Entropy. ${a("https://openstax.org/books/chemistry-2e/pages/16-2-entropy","openstax.org")}`,
- WHY5:`Values of ΔH for burning methane, forming ammonium chloride, melting ice and evaporating water: <i>CRC Handbook of Chemistry and Physics</i>.`
+ WHY5:`ΔH for burning methane: New York State Education Department, <i>Reference Tables for Physical Setting/Chemistry</i>, Table I. Values of ΔH for forming ammonium chloride, melting ice and evaporating water: <i>CRC Handbook of Chemistry and Physics</i>. The value for melting ice is at 0 °C, and the others are at 25 °C.`,
+ WHY6:`Random motion of particles and diffusion: H. M. Falconer, G. Battaglia and A. Carpi, “Diffusion I,” <i>Visionlearning</i> (2015). ${a("https://www.visionlearning.com/en/library/Chemistry/1/Diffusion-I/216/","visionlearning.com")}. The motion in the simulation is simplified.`,
+ WHY7:`A particle has no tendency to move toward empty space: B. Geller and E. Redish, “Diffusion and random walks,” <i>NEXUS/Physics</i>. ${a("https://www.compadre.org/nexusph/course/view.cfm?ID=395","compadre.org")}`
 };
 const PAGES={
  "ab-ph":["ADK1","ADK2","ADK3"], "ab-titration":["VIN","KA"], "ab-kakb":["KA"], "ab-strength":["KA"], "ab-buffers":["KA","BLOOD"],
  "ab-props":["STOM"], "ab-neutral":["STOM"], "ab-practice":["KA"],
  "ec-redox":["LIB1","LIB2"], "ec-potentials":["EPOT"], "ec-voltaic":["EPOT"], "ec-nernst":["EPOT"], "ec-practice":["EPOT"],
- "th-why":["WHY1","WHY2","WHY3","WHY4","WHY5"], "th-spont":["THERMO"], "th-gibbs":["THERMO"],
+ "th-why":["WHY1","WHY2","WHY3","WHY6","WHY7","WHY4","WHY5"], "th-spont":["THERMO"], "th-gibbs":["THERMO"],
  "l-method":["OZ1","OZ2","OZ3"], "l-observe":["LEADW","GEYS"], "l-hypothesis":["NYOS1","NYOS2"], "l-laws":["CUOX","ACID","COLDF"], "l-analyze":["PTFE1","PTFE2"], "l-cer":["INS"],
  "m-classify":["TIN","PHOTO0"]
 };
@@ -39167,10 +39169,10 @@ const W=A.CHOICE_HINTS={
 "The temperature changed. What does that tell you about energy?"
 ],
 "a gas is let into one side of an empty box and spreads through the whole box which statement explains why": [
-"Gas particles hardly affect one another. Think about the number of possible arrangements.",
+"Gas particles hardly affect one another. Think about the directions in which each particle can move.",
 "Particles do not aim for a side. They move at random.",
 "",
-"The particles keep moving at the same average speed. Think about the number of possible arrangements."
+"The particles keep moving at the same average speed. Think about the directions in which each particle can move."
 ],
 "2h2o2 l 2h2o l o2 g 196 kj which driving forces favor this reaction": [
 "Energy is released. Now compare the states of the reactant and the products.",
