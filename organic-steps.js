@@ -61,6 +61,8 @@ const react0=RX.react; RX.react=function(inp){ const m=inp.m1, R=inp.R; if(m&&!i
       if(nbC(g,C).length===3&&RX.el(g,X)!=="F"){ if(R.has("NaOH")) return {none:"The three carbon groups keep the hydroxide ion from reaching this carbon. A strong base like NaOH takes an H from a neighboring carbon instead, so the main reaction is elimination.",hint:"Use KOH to see the elimination, or use H<sub>2</sub>O to see the substitution (SN1)."};
         if(R.has("H2O")&&!R.has("KOH")) return sn1(m,g,C,X); } }
     if(R.has("Br2")&&R.has("UV")&&!(inp.pick&&inp.pick.c!=null)&&O.saturated(m)&&!hal.length){ const g=RX.fromMol(m,1), L=m.atoms.map((a,i)=>i).filter(i=>g.map[i]!=null&&RX.el(g,g.map[i])==="C"&&H1(g,g.map[i])).sort((a,b)=>RX.Hs(g,g.map[a]).length-RX.Hs(g,g.map[b]).length); if(L.length) return react0({...inp,pick:{c:L[0]}}); } }
+  /* a secondary or tertiary alcohol loses water below 180 °C, so it makes the alkene at 140 °C too */
+  if(m&&!inp.m2&&R.has("H2SO4")&&R.has("heat")&&!R.has("Cr")){ const al=O.groups(m).filter(x=>x.t==="alcohol"); if(al.length===1&&O.groups(m).length===1){ const g=RX.fromMol(m,1); if(nbC(g,g.map[al[0].c]).length>1){ const Q=new Set(R); Q.delete("heat"); Q.add("heat2"); return react0({...inp,R:Q}); } } }
   return react0(inp); };
 function sn1(m,g,C,X){ const w=RX.smi("O",2), v=RX.smi("O",3), o=w.map[0], u=v.map[0], h=H1(w,o), G=RX.merge(w,g,v), x=RX.el(g,X), st=(g,text,arrows,more)=>Object.assign({g,text,arrows},more||{});
   const a=RX.clone(G); RX.unbond(a,C,X); RX.at(a,C).ch=1; RX.at(a,X).ch=-1; RX.at(a,X).g=2.5; const b=RX.clone(a); RX.bond(b,C,o); RX.at(b,C).ch=0; RX.at(b,o).ch=1; b.atoms.forEach(z=>{ if(z.g===2) z.g=1; });
