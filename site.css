@@ -4197,3 +4197,13 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 .srch-m{display:block;margin:4px 16px 14px}
 @media (max-width:960px){.srch{flex:1 0 100%;max-width:none;order:-1}.srch-pop{width:100%}}
 @media print{.srch{display:none}}
+
+/* ---------- main equations: the largest words in a note ---------- */
+.eq-main{box-sizing:border-box;word-spacing:.12em;width:fit-content;max-width:100%;margin:14px auto!important;padding:14px 26px;border:2px solid var(--teal,#40bad2);border-radius:12px;background:#eef8fb;color:#1b2328;font:600 27px/1.5 var(--f-body);text-align:center;text-indent:0!important}
+.enr .eq-main,.enr-scope .eq-main{border-color:#7030a0;background:#f7f1fc}
+.eq-main .eq-t{white-space:nowrap}.eq-main .nz{font-size:1.06em}
+.eq-main small{word-spacing:0;display:block;margin-top:2px;font:400 16px/1.4 var(--f-body)}
+.eq-main.eq-wrap{line-height:1.7}
+.note .prose p.pr-eq:not(.eq-main),.note .prose .eq-show:not(.eq-main),.note .prose p.center:has(>b:only-child):not(.eq-main){font-size:20px}
+.note .fbox:not([style*=font-size]){font-size:27px;padding:12px 22px}
+@media(max-width:700px){.eq-main{font-size:20px;padding:12px 12px}.eq-main small{font-size:16px}.note .fbox:not([style*=font-size]){font-size:22px;padding:10px 12px}.note .prose p.pr-eq:not(.eq-main),.note .prose .eq-show:not(.eq-main){font-size:18px}}

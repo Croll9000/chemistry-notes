@@ -46115,3 +46115,25 @@ const oldChrome=A.chrome;
 A.chrome=function(slug){ const r=oldChrome.apply(this,arguments); here=slug; try{ ids(); const bar=A.$(".topbar-in"); if(bar&&!A.$(".srch")) make(bar); arrive(slug); }catch(e){} return r; };
 })();
 /* ===== end of search ===== */
+
+/* ===== main equations: .eq-main keeps one line, gets a little smaller if it must (27 to 22 px, 20 to 18 on a phone), then breaks only before an arrow or a plus sign ===== */
+(function(){
+"use strict";
+const A=window.AS; if(!A) return;
+const OP=/^\s*(→|⇌|\+|=)\s*/;
+function terms(el){ if(el.dataset.eq) return; el.dataset.eq="1"; let cur=null; const out=[], open=()=>{ cur=document.createElement("span"); cur.className="eq-t"; out.push(cur); };
+  [...el.childNodes].forEach(n=>{ if(n.nodeType===1&&/^(SMALL|BR)$/.test(n.tagName)){ out.push(n); cur=null; return; }
+    if(n.nodeType===3){ n.textContent.split(/(?=\s(?:→|⇌|\+)\s)/).forEach(t=>{ if(!t) return; if(OP.test(t)&&/^\s/.test(t)){ out.push(document.createTextNode(" ")); open(); t=t.replace(/^\s+/,""); } if(!cur) open(); cur.append(t.replace(/^(→|⇌|\+)\s+/,"$1\u00a0")); }); return; }
+    if(!cur) open(); cur.append(n); });
+  el.replaceChildren(...out); }
+function fit(el){ terms(el); el.classList.remove("eq-wrap"); el.style.fontSize=""; const T=[...el.querySelectorAll(".eq-t")]; if(T.length<2||!el.clientWidth) return;
+  const groups=[]; let g=[]; [...el.childNodes].forEach(n=>{ if(n.nodeType===1&&!n.matches(".eq-t")){ if(g.length) groups.push(g); g=[]; } else if(n.nodeType===1) g.push(n); }); if(g.length) groups.push(g);
+  const lines=()=>groups.some(g=>Math.max(...g.map(t=>t.getBoundingClientRect().bottom))-Math.min(...g.map(t=>t.getBoundingClientRect().bottom))>12);
+  const top=parseFloat(getComputedStyle(el).fontSize), low=top>21?22:18; let z=top; while(lines()&&z>low){ z-=1; el.style.fontSize=z+"px"; }
+  if(lines()){ el.style.fontSize=""; el.classList.add("eq-wrap"); } }
+A.eqMain=()=>document.querySelectorAll(".eq-main").forEach(fit);
+const width=new WeakMap(), RO=window.ResizeObserver&&new ResizeObserver(L=>L.forEach(x=>{ const v=Math.round(x.contentRect.width); if(width.get(x.target)===v) return; width.set(x.target,v); x.target.querySelectorAll(".eq-main").forEach(fit); }));
+const go=()=>{ A.eqMain(); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(A.eqMain); if(RO) document.querySelectorAll(".eq-main").forEach(e=>RO.observe(e.parentElement)); };
+if(document.readyState!=="loading") go(); else document.addEventListener("DOMContentLoaded",go);
+})();
+/* ===== end of main equations ===== */
