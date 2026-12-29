@@ -2,7 +2,7 @@
    AS.DECAY.figDecay(), figIon(), figNucleus(), figDose(el), figTouch()   pictures in the notes
    AS.DECAY.Plates(host)    Becquerel's wrapped photographic plates: put crystals and a copper cross on a plate, predict, develop
    AS.DECAY.Stop(host)      a Geiger counter beside a tube of cesium chloride: cool, melt, dissolve, react, double or remove the sample
-   AS.DECAY.Curie(host)     Marie Curie's readings of 1898: find the pattern, predict a mineral, explain the surprise
+   AS.DECAY.Curie(host)     Marie Curie's readings of 1898: find the pattern, predict a mineral, explain the difference
    Equipment is from AS.LABEQ, particles from AS.P, graphs from AS.PLOT, directions from AS.TASK. */
 (function(){
 "use strict";
@@ -25,8 +25,8 @@ const css=document.createElement("style"); css.textContent=`
 .nd-opts button{background:#fff;border:2px solid var(--teal);border-radius:8px;padding:6px 6px 8px;font:600 14px/1.25 var(--f-body);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;gap:6px;align-items:center}
 .nd-opts button:hover:not(:disabled){background:#E7F6F9}.nd-opts button[aria-pressed=true]{background:#CDEAF3;border-color:#0E5F72;box-shadow:0 0 0 1.5px #0E5F72}
 .nd-opts button:disabled{cursor:default}.nd-opts svg{width:100%;max-width:92px;height:auto}
-.nd-done{display:flex;flex-wrap:wrap;gap:12px;margin:6px 0 0}.nd-done:empty{display:none}
-.nd-card{border:1.5px solid var(--line);border-radius:8px;background:#fff;padding:10px;width:176px;font-size:14px;line-height:1.35;color:var(--ink)}
+.nd-done{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:6px 0 0}.nd-done:empty{display:none}
+.nd-card{border:1.5px solid var(--line);border-radius:8px;background:#fff;padding:10px;width:176px;font-size:14px;line-height:1.35;text-align:center;color:var(--ink)}
 .nd-card svg{display:block;width:104px;height:auto;margin:0 auto 8px}.nd-card b{display:block}
 .nd-q{border:1.5px solid var(--line);border-left:5px solid var(--teal);border-radius:8px;background:#fff;padding:14px 16px;margin:16px 0 0;display:flex;flex-direction:column;gap:12px;color:var(--ink)}
 .nd-q>p{margin:0;font-size:20px;line-height:1.35;font-weight:600;max-width:1050px}.nd-q>.nd-n{font-size:16px;font-weight:400}
@@ -69,7 +69,7 @@ D.figDecay=()=>{ const W=640,H=286+(SMALL?14:0), ky=SMALL?284:270; let g=N.nucle
   g+=T.arrow(505,82,600,46,BETA,3,12)+A.P.electron(492,88,10);
   g+=t(118,30,"unstable nucleus",{fs:16,w:700})+t(398,30,"new nucleus",{fs:16,w:700})+t(562,96,"radiation",{fs:16,w:700});
   g+=lines(118,222,["beryllium-10","4 protons, 6 neutrons"],{fs:14})+lines(398,222,["boron-10","5 protons, 5 neutrons"],{fs:14})+t(562,SMALL?122:116,"(an electron)",{fs:14});
-  g+=A.P.proton(218,ky,8)+t(232,ky+5,"proton",{fs:14,a:"start"})+A.P.neutron(338,ky,8)+t(352,ky+5,"neutron",{fs:14,a:"start"});
+  g+=A.P.proton(SMALL?218:232,ky,8)+t(SMALL?232:246,ky+5,"proton",{fs:14,a:"start"})+A.P.neutron(338,ky,8)+t(352,ky+5,"neutron",{fs:14,a:"start"});
   return T.svg(W,H,g,"An unstable beryllium-10 nucleus decays. A boron-10 nucleus is left, and an electron leaves as radiation",{w:W}); };
 
 /* what does and does not have enough energy to remove electrons */
@@ -102,8 +102,8 @@ D.figDose=el=>A.PLOT.mount(el,A.PLOT.pie({W:600,H:300,title:"Average radiation d
 /* exposed: radiation passes through. Contaminated: radioactive material is on or in the body */
 D.figTouch=()=>{ const W=640,H=322+(SMALL?6:0), p=EQ.person({h:214}), p2=EQ.person({h:214}); let g=`<line x1="320" y1="14" x2="320" y2="300" stroke="${LINE}" stroke-width="1.5"/>`;
   g+=t(160,28,"Exposed",{fs:18,w:700})+t(480,28,"Contaminated",{fs:18,w:700});
-  const px=170-p.w/2, py=48; [108,146,184].forEach(y=>{ g+=A.WAVE.beam(14,300,y,{w:22,c:HIGH,amp:7}); }); g+=EQ.at(p,px,py)+[108,146,184].map(y=>T.arrow(286,y,306,y,HIGH,3,12)).join("");
-  g+=EQ.at(p2,480-p2.w/2,py); const cx=480, dots=[[-22,86],[-10,102],[14,92],[24,112],[-26,124],[6,120],[-14,150],[15,158],[-17,184],[13,200],[-31,106],[31,140]];
+  const px=160-p.w/2, py=48; [108,146,184].forEach(y=>{ g+=A.WAVE.beam(14,300,y,{w:22,c:HIGH,amp:7}); }); g+=EQ.at(p,px,py)+[108,146,184].map(y=>T.arrow(286,y,306,y,HIGH,3,12)).join("");
+  g+=EQ.at(p2,480-p2.w/2,py); const cx=480, dots=[[-20,70],[-8,90],[12,76],[-28,112],[28,100],[4,108],[-11,140],[13,150],[-12,178],[13,186],[-14,58],[16,58]];
   g+=dots.map(([x,y])=>`<circle cx="${cx+x}" cy="${py+y*.97}" r="4.2" fill="#ffd43b" stroke="${INK}" stroke-width="1.3"/>`).join("");
   g+=lines(160,286,["Radiation reaches the body.","No radioactive atoms stay behind."],{fs:14})+lines(480,286,["Radioactive atoms are on or in","the body and keep decaying."],{fs:14});
   return T.svg(W,H,g,"A person who is exposed has radiation passing through. A person who is contaminated has radioactive material on the body",{w:W}); };
@@ -129,16 +129,16 @@ D.Plates=host=>{ let salt=false, cross=false, sun=true, pred=null, busy=false; c
   const $=k=>q$(host,k), svg=$("s"), say=bar($("m")), task=A.TASK($("task")); let asked=false, solved=false;
   const kind=()=>salt?(cross?"cross":"patch"):"none", had=f=>seen.some(f);
   $("o").innerHTML=["none","patch","cross","all"].map(k=>`<button type="button" data-k="${k}" aria-pressed="false">${plateSVG(k)}<span>${KIND[k]}</span></button>`).join("");
-  const HOME={salt:[470,92],cross:[470,232]}, ON=[232,166];
+  const HOME={salt:[490,82],cross:[490,232]}, ON=[232,163];
   const crystals=`<g>${[[-46,-22,30],[-14,-34,34],[24,-26,32],[48,2,26],[-50,14,28],[-18,8,36],[18,18,34],[-30,38,28],[6,42,30],[40,34,24]].map(([x,y,s],i)=>`<path d="M${x-s*.5} ${y+s*.16}L${x-s*.2} ${y-s*.42}L${x+s*.32} ${y-s*.36}L${x+s*.52} ${y+s*.1}L${x+s*.14} ${y+s*.44}L${x-s*.32} ${y+s*.4}Z" fill="${["#dbe65a","#cfdc49","#e6ee7d"][i%3]}" stroke="${DARK}" stroke-width="1.6" stroke-linejoin="round"/><path d="M${x-s*.2} ${y-s*.42}L${x} ${y}L${x+s*.52} ${y+s*.1}M${x} ${y}L${x-s*.32} ${y+s*.4}" fill="none" stroke="#fff" stroke-width="1.3" opacity=".75"/>`).join("")}</g>`;
   const crossG=`<path d="M-12 -40H12V-12H40V12H12V40H-12V12H-40V-12H-12Z" fill="#c9764a" stroke="${DARK}" stroke-width="2" stroke-linejoin="round"/><path d="M-7 -34V-8H-34" fill="none" stroke="#fff" stroke-width="2" opacity=".55"/>`;
   function draw(at){ const pos=k=>at&&at.k===k?[at.x,at.y]:(k==="salt"?salt:cross)?ON:HOME[k];
-    let g=sun?`<rect width="560" height="330" fill="#e9c896"/><path d="M0 0H250L390 330H60Z" fill="#fff3bf" opacity=".75"/>`:`<rect width="560" height="330" fill="#b98a55"/><rect x="40" y="18" width="372" height="282" rx="6" fill="#4a3626" stroke="${DARK}" stroke-width="2.4"/><rect x="54" y="32" width="344" height="254" rx="3" fill="#30241b"/>`;
+    let g=sun?`<rect width="560" height="330" fill="#e9c896"/><path d="M0 0H250L390 330H60Z" fill="#fff3bf" opacity=".75"/>`:`<rect width="560" height="330" fill="#b98a55"/><rect x="46" y="28" width="372" height="272" rx="6" fill="#4a3626" stroke="${DARK}" stroke-width="2.4"/><rect x="60" y="42" width="344" height="244" rx="3" fill="#30241b"/>`;
     g+=t(20,26,sun?"sunlight":"",{fs:16,a:"start"});
     g+=`<g><rect x="132" y="66" width="200" height="200" rx="3" fill="#26262a" stroke="${sun?DARK:"#8a7a6a"}" stroke-width="2.2"/><path d="M132 98L156 66M332 98L308 66M132 234L156 266M332 234L308 266" stroke="#55555c" stroke-width="1.8"/></g>`;
     g+=t(232,318,"plate wrapped in black paper",{fs:14,c:sun?INK:"#1b2328"});
-    if(!salt||at) g+=(at&&at.k==="salt")||!salt?lines(470,SMALL?162:164,["uranium salt","crystals"],{fs:14,gap:17}):"";
-    if(!cross) g+=t(470,294,"copper cross",{fs:14});
+    if(!salt||at) g+=(at&&at.k==="salt")||!salt?lines(490,SMALL?162:164,["uranium salt","crystals"],{fs:14,gap:17}):"";
+    if(!cross) g+=t(490,294,"copper cross",{fs:14});
     const P=(k,inner,n)=>{ const [x,y]=pos(k); return `<g class="nd-drag" data-d="${k}" tabindex="0" role="button" aria-pressed="${k==="salt"?salt:cross}" aria-label="${n}, ${(k==="salt"?salt:cross)?"on the plate":"beside the plate"}" transform="translate(${x} ${y})"><circle r="60" fill="transparent"/>${inner}</g>`; };
     /* the cross goes under the crystals, as in 1896; its shape shows through where it is covered */
     g+=P("cross",crossG,"Copper cross")+P("salt",crystals,"Uranium salt crystals");
@@ -184,20 +184,22 @@ const trio=(m,r)=>{ let a; for(let i=0;i<300;i++){ a=[0,1,2].map(()=>count(m,r))
 /* the bench. st: test, cpm = what the counter shows, on = counting, tick */
 const BENCH=330;
 D.bench=(k,cpm,flash)=>{ let g=`<rect width="640" height="380" fill="#fbfcfd"/><rect x="0" y="${BENCH}" width="640" height="50" fill="#e7d3b1"/><line x1="0" y1="${BENCH}" x2="640" y2="${BENCH}" stroke="${DARK}" stroke-width="1.8"/>`;
-  const G=EQ.geiger({w:300,cpm,labels:false}), s=300/250, probeY=188, sw=2, P=sw+3, gy=probeY-(P+18*s+84*s+20*s), gx=22;
+  const G=EQ.geiger({w:300,cpm,labels:false}), s=300/250, probeY=176, sw=2, P=sw+3, gy=probeY-(P+18*s+84*s+20*s), gx=22;
   /* two wooden blocks hold the meter and the probe at the height of the sample */
   const block=(x,y,w)=>`<rect x="${x}" y="${y}" width="${w}" height="${BENCH-y+10}" rx="3" fill="#d2a56d" stroke="${DARK}" stroke-width="2"/><path d="M${x+10} ${y+16}H${x+w-14}M${x+10} ${y+38}H${x+w-26}M${x+18} ${y+62}H${x+w-12}" stroke="#a87b46" stroke-width="1.6" opacity=".7" fill="none"/>`;
   g+=block(gx-2,gy+P+102*s-1,152)+block(gx+186,probeY+14*s,108)+EQ.at(G,gx,gy);
-  const TX=432, tube=k==="none"?null:EQ.testTube({h:178,tw:42,fill:k==="dis"||k==="rx"?.5:k==="heat"?.2:0,liquid:k==="heat"?"#eef1f3":undefined,ppt:k==="asis"||k==="ice"||k==="dbl"||k==="rx"?"#ffffff":undefined,pptH:k==="dbl"?20:k==="rx"?3:2});
-  const ty=46, stand=EQ.ringStand({h:300,clampY:.16}), sx=TX+20+stand.clamp.x;
+  const TX=432, tube=k==="none"?null:EQ.testTube({h:150,tw:42,fill:k==="dis"||k==="rx"?.5:k==="heat"?.2:0,liquid:k==="heat"?"#eef1f3":undefined,ppt:k==="asis"||k==="ice"||k==="dbl"||k==="rx"?"#ffffff":undefined,pptH:k==="dbl"?20:k==="rx"?3:2});
+  const ty=46, stand=EQ.ringStand({h:300,w:222,clampY:.16}), sx=TX+20+stand.clamp.x;
   /* the stand is behind the tube, turned so that its arm reaches in from the right */
   g+=`<g transform="translate(${sx} ${BENCH+8-stand.h}) scale(-1 1)">${stand.g}</g>`;
+  /* a burner or a block of wood stands on the base of the stand, under the tube */
+  const grip=BENCH+8-stand.h+stand.clamp.y, floor=BENCH+8-stand.h+stand.base-4;
   const at=tube?EQ.at(tube,TX-tube.cx,ty):"";
-  if(k==="ice"){ const o={w:128,h:122,fill:.74,marks:false}, bx=TX-64, by=122; g+=`<rect x="${TX-60}" y="${by+118}" width="120" height="${BENCH-by-108}" rx="3" fill="#d2a56d" stroke="${DARK}" stroke-width="2"/>`;
+  if(k==="ice"){ const o={w:128,h:122,fill:.74,marks:false}, bx=TX-64, by=94; g+=`<rect x="${TX-58}" y="${by+118}" width="116" height="${floor-by-118}" rx="3" fill="#d2a56d" stroke="${DARK}" stroke-width="2"/>`;
     g+=EQ.inside(o,bx,by,[[10,40],[12,74],[88,42],[86,76],[36,86],[62,88]].map(([x,y],i)=>EQ.at(EQ.iceCube({s:22,rot:[-12,8,14,-6,4,-14][i]}),bx+x-3,by+y-8)).join("")+at); }
   else g+=at;
-  if(k==="heat"){ const b=EQ.burner({h:112}); g+=EQ.at(b,TX-(5+32*112/150),BENCH+6-112); }
-  if(tube) g+=`<path d="M${TX-24} 72h46" stroke="${DARK}" stroke-width="9" stroke-linecap="round"/><path d="M${TX-24} 72h46" stroke="#868e96" stroke-width="5.4" stroke-linecap="round"/>`;
+  if(k==="heat"){ const b=EQ.burner({h:100}); g+=EQ.at(b,TX-(5+32*100/150),floor+4-100); }
+  if(tube) g+=`<path d="M${TX-24} ${grip}h46" stroke="${DARK}" stroke-width="9" stroke-linecap="round"/><path d="M${TX-24} ${grip}h46" stroke="#868e96" stroke-width="5.4" stroke-linecap="round"/>`;
   const lab={asis:["1.0 g of cesium","chloride (solid)"],ice:["1.0 g of cesium","chloride (0 °C)"],heat:["1.0 g of cesium","chloride (melted)"],dis:["1.0 g of cesium","chloride in water"],rx:["1.0 g of cesium chloride","+ silver nitrate"],dbl:["2.0 g of cesium","chloride (solid)"],none:["no sample"]}[k];
   g+=lines(SMALL?412:TX-4,20,lab.length>1?[lab.join(" ")]:lab,{fs:16,w:700});
   if(flash) g+=`<circle cx="${gx+300-4}" cy="${probeY}" r="9" fill="#ffd43b" stroke="${INK}" stroke-width="1.4"/>`;
@@ -266,7 +268,7 @@ D.Curie=host=>{ let guess=null, step=0; const s=A.h("div",{class:"lab-b"}); host
       guess=v; i.readOnly=true; go.disabled=true; step=2; paint(); say("tip",`You predicted ${v}. Curie measured <b>52</b>, more than twice the reading of pure uranium metal. She also measured pitchblende, a mineral that is mostly uranium oxide, and read <b>83</b>.`); explain(); };
     go.addEventListener("click",run); i.addEventListener("keydown",e=>{ if(e.key==="Enter") run(); });
     task.set({do:"Predict the reading for <b>natural chalcolite</b>, then show Curie’s reading."}); }
-  function explain(){ task.set({do:"Explain the surprise below the prediction."});
+  function explain(){ task.set({do:"Explain the difference below the prediction."});
     D.write(Q,{q:"Natural chalcolite and lab-made chalcolite contain the same percent of uranium. What could explain their different readings?",ask:"Use Curie’s readings as evidence.",
       model:()=>"Lab-made chalcolite had a reading of 9 × 10<sup>−12</sup> A, and natural chalcolite had a reading of 52 × 10<sup>−12</sup> A. Since both contain 50.8% uranium, the extra radiation can’t come from the uranium. The mineral must also contain a small amount of another element that gives off much more radiation than uranium.",
       has:["the readings 9 and 52, or two other readings that show the difference","the amount of uranium is the same, so uranium can’t explain the difference","another radioactive element or substance is in the mineral"],

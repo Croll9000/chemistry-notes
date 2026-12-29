@@ -13,14 +13,14 @@
 <body>
 <main class="wrap">
   <section class="hero">
-    <div class="hero-t"><span class="eyebrow">Nuclear Chemistry · 4</span><h1>Radiation and Radioactive Decay</h1><p>Rocks, food, the air and even our own bodies contain atoms with unstable nuclei. When one of these nuclei changes, it gives off radiation that passes unseen into its surroundings.</p>
+    <div class="hero-t"><span class="eyebrow">Nuclear Chemistry · 4</span><h1>Radiation and Radioactive Decay</h1><p>Radioactive decay is a change in an unstable nucleus. The nucleus gives off radiation, which can be waves or fast-moving particles.</p>
     <div class="pe-chips"></div></div>
     <div class="hero-art" id="hero"></div>
   </section>
 
-  <div class="part" id="p1" data-short="Radiation"><div class="pn"><small>Part</small><span>1</span></div><h2>What Is Radiation?</h2></div>
+  <div class="part" id="p1" data-short="Radiation"><div class="pn"><small>Part</small><span>1</span></div><h2>Radiation</h2></div>
   <section class="note">
-    <div class="tile"><h2>An Image Made in the Dark</h2></div>
+    <div class="tile"><h2>Becquerel’s Discovery</h2></div>
     <div class="body">
       <div class="prose"><p>In 1896, the French physicist Henri Becquerel was studying crystals of a uranium salt that glow after they have been in sunlight. X-rays had been discovered only a few months earlier, and he wondered whether glowing crystals gave off X-rays too. To find out, he wrapped a photographic plate in thick black paper so that no sunlight could reach it. He then placed the crystals on top and left everything in the sun for several hours.</p>
 <p>When he developed the plate, he saw the dark outline of the crystals. Something had passed through the paper. Becquerel’s first explanation was that sunlight made the crystals give off these rays. He prepared more plates at the end of February, some with a thin copper cross under the crystals. The sun hardly appeared that week, so he put the plates away in a dark drawer. On March 1 he developed them anyway, expecting to find only very weak images.</p></div><!--/prose-->
@@ -33,7 +33,7 @@
     </div>
   </section>
   <section class="lab" id="bq">
-    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Becquerel’s Plates</h3></div>
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Becquerel’s Photographic Plates</h3></div>
     <div id="bq-host"></div>
   </section>
   <section class="note">
@@ -56,7 +56,7 @@
 
     </div>
   </section>
-  <div class="part" id="p2" data-short="Decay"><div class="pn"><small>Part</small><span>2</span></div><h2>What Is Radioactive Decay?</h2></div>
+  <div class="part" id="p2" data-short="Decay"><div class="pn"><small>Part</small><span>2</span></div><h2>Radioactive Decay</h2></div>
   <section class="note">
     <div class="tile"><h2>Radioactive Decay</h2></div>
     <div class="body">
@@ -76,11 +76,11 @@
     </div>
   </section>
   <section class="lab" id="st">
-    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Can You Stop Radioactive Decay?</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Testing the Rate of Radioactive Decay</h3></div>
     <div id="st-host"></div>
   </section>
   <section class="note">
-    <div class="tile"><h2>Decay Depends Only on the Nucleus</h2></div>
+    <div class="tile"><h2>Rate of Radioactive Decay</h2></div>
     <div class="body">
       <div class="prose"><p>We can speed up most chemical reactions by heating them, since the particles collide more often and with more energy. We can also stop a compound from reacting by changing it into a different compound. Neither of these has an effect on radioactive decay. Chemical reactions involve the electrons on the outside of the atom. The nucleus sits deep inside, more than ten thousand times smaller than the atom, and the collisions between atoms do not reach it.</p>
 <div class="pr-slot" data-fig="0"></div>
@@ -97,10 +97,10 @@
     </div>
   </section>
   <section class="lab" id="mc">
-    <div class="lab-h"><span class="tag t-prac">Data</span><h3>Marie Curie’s Surprise</h3></div>
+    <div class="lab-h"><span class="tag t-prac">Data</span><h3>Marie Curie’s Uranium Data</h3></div>
     <div id="mc-host"></div>
   </section>
-  <div class="part" id="p3" data-short="Around Us"><div class="pn"><small>Part</small><span>3</span></div><h2>Radiation Around Us</h2></div>
+  <div class="part" id="p3" data-short="Background"><div class="pn"><small>Part</small><span>3</span></div><h2>Background Radiation and Exposure</h2></div>
   <section class="note">
     <div class="tile"><h2>Background Radiation</h2></div>
     <div class="body">
@@ -160,7 +160,7 @@
 
 <script>window.SITE_MODE="gsites";</script>
 <script src="site.js?v=16806c921f"></script>
-<script src="n-decay.js?v=131917e174"></script>
+<script src="n-decay.js?v=21a4cd1eea"></script>
 <script>(function(){
 const A=AS, D=A.DECAY, P=A.U3;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px;width:100%;text-align:center">${D.figDecay()}</div>`;
