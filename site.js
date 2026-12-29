@@ -39030,13 +39030,13 @@ make("diverBubbles",300,350,({o,p,l,b,e,grd})=>{ const lab=o.labels!==false, Y=d
   g+=FN(66,322,-8)+LIMB(p,[[146,307],[108,316],[66,321]],[21,16,10],"#343b41");
   g+=FN(60,303,4)+LIMB(p,[[232,296],[219,300],[206,302],[182,301],[146,304],[106,302],[60,303]],[30,17,25,31,25,18,11],"#4a5259")+l("M150 293Q122 293 90 296","#868e96",2,.7);
   /* the tank lies on the back and is held by two straps */
-  g+=l("M160 290V316M184 288V317",INK,5)+l("M160 291V315M184 289V316","#adb5bd",2.600)+b(142,274,60,17,8.500,grd("v","#ffe066","#fab005","#c98a00"),1.050)+l("M150 279H184","#fff",2.200,.9)+l("M160 274V291M184 274V291",INK,1.600)+b(201,278,9,9,2,"#adb5bd",.9);
+  g+=l("M160 290V316M184 288V314.500",INK,5)+l("M160 291V315M184 289V314","#adb5bd",2.600)+b(142,274,60,17,8.500,grd("v","#ffe066","#fab005","#c98a00"),1.050)+l("M150 279H184","#fff",2.200,.9)+l("M160 274V291M184 274V291",INK,1.600)+b(201,278,9,9,2,"#adb5bd",.9);
   /* the air hose runs from the tank valve along the shoulder and under the jaw to the mouthpiece */
   { const HS="M209 284Q218 288 219 299Q221 314 237 307"; g+=l(HS,INK,5.600)+l(HS,"#25292d",3)+l(HS,"#868e96",1.100,.9); }
   /* the face, the mask with its strap, and the mouthpiece */
   g+=p("M231 288Q238 287 243 291L244 302Q242 310 235 310Q229 309 229 300Z","#e8b48c",.9)+l("M231 292Q224 293.500 216.500 290.500",INK,2.800)+p("M230 287Q230 285 233 285H243Q247 285 247 289V297Q247 300 243 300H233Q230 300 230 297Z",grd("v","#a5d8ff","#e3f3fc"),1)+l("M234 295L238 289","#fff",2)+`<g data-part="mouthpiece">`+b(235,302.500,11,8.500,3,"#25292d",.9)+"</g>";
-  /* the near arm rests along the body, the way divers swim, and the glove lies by the hip */
-  g+=LIMB(p,[[203,304],[181,315],[158,318]],[17,13.500,10],"#5c656d")+`<g transform="translate(4 -3) rotate(-4 156 322)">`+p("M156 316.500Q146 315 139 317Q133 319 134 322.500Q135 326.500 142 327L156 327.500Z","#25292d",.95)+l("M156 316V328",INK,1.800)+p("M151 325Q146 331 141 331.500Q138 330.500 140 328L145 324.500Z","#25292d",.9)+l("M136 321.500H146","#868e96",1,.8)+"</g>";
+  /* the near arm rests along the body. The elbow points toward the back and the forearm comes forward, so the glove lies in front of the hip */
+  g+=LIMB(p,[[204,304],[181,303.500],[161,314]],[17,13.500,10],"#5c656d")+`<g transform="translate(6 -7) rotate(-25 156 322)">`+p("M156 316.500Q146 315 139 317Q133 319 134 322.500Q135 326.500 142 327L156 327.500Z","#25292d",.95)+l("M156 316V328",INK,1.800)+p("M151 325Q146 331 141 331.500Q138 330.500 140 328L145 324.500Z","#25292d",.9)+l("M136 321.500H146","#868e96",1,.8)+"</g>";
   return g; });
 /* a dented table tennis ball in a bowl of hot water. o.time = 0 (dented) to 1 (round again) */
 make("dentedBall",240,190,({o,p,l,b,e,grd})=>{ const k=CLAMP(o.time==null?0:o.time); let g=SHD(120,175,64,6)+e(120,84,96,20,"#e6f1f6",1.050)+e(120,96,88,16,"#ffd8a8",.7);
