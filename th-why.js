@@ -29,7 +29,7 @@ Y.figTug=()=>`<div class="why-three">`+[["−10 °C","The water freezes.",1],["
     g+=`<rect x="${x+8}" y="8" width="314" height="314" rx="12" fill="#fff" stroke="#cfdde1" stroke-width="1.5"/>`+t(m,38,T0,{fs:20,math:false})+at(beaker(1),x+28,58,.9)+at(beaker(0),x+208,58,.9)+t(x+75,182,"Ice",{fs:16})+t(x+255,182,"Liquid water",{fs:16});
     g+=cold?T.arrow(m+28,112,m-28,112,INK,2,13):T.arrow(m-28,112,m+28,112,INK,2,13);
     g+=`<path d="M${m} 200V262" stroke="${GRAY}" stroke-width="1.5"/>`+T.arrow(m-3,214,m-3-e,214,RED,5,15)+T.arrow(m+3,248,m+3+s,248,BLUE,5,15);
-    g+=t(m+10,219,"Lower energy",{fs:14,a:"start",c:RED})+t(m-10,253,"More spread out",{fs:14,a:"end",c:BLUE})+t(m,302,say,{fs:16}); return T.svg(330,330,g,cold?"At −10 °C, lower energy has the larger effect and water freezes.":"At 25 °C, spreading out has the larger effect and ice melts."); }).join("")+`</div>`;
+    g+=t(m+10,219,"Lower energy",{fs:14,a:"start",c:RED})+t(m-10,253,"More arrangements",{fs:14,a:"end",c:BLUE})+t(m,302,say,{fs:16}); return T.svg(330,330,g,cold?"At −10 °C, lower energy has the larger effect and water freezes.":"At 25 °C, the increase in arrangements has the larger effect and ice melts."); }).join("")+`</div>`;
 
 /* ---------- Put the Changes in Order ---------- */
 const cube=(a,b)=>()=>{ const bk={level:"scene",w:122,marks:false}, c=EQ.cube({s:34}); return T.svg(132,146,at(EQ.beaker({...bk,fill:.62,part:"back"}),5,0)+at(c,66-c.w/2,136.5-c.h+2)+at(EQ.beaker({...bk,fill:.62,part:"front"}),5,0),`An iron block at ${a} in water at ${b}`); };
