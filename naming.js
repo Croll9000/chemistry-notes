@@ -139,7 +139,7 @@ const GRP=/(\d+(?:,\d+)*)?-?(di|tri|tetra)?(methyl|ethyl|propyl|butyl|fluoro|chl
 const groups=s=>{ const L=[]; let bad=""; const rest=tidy(s).replace(GRP,(q,n,k,g)=>{ const num=n?n.split(","):[], c=k?O.MULT.indexOf(k):1; if(num.length&&num.length!==c) bad=bad||(num.length>c?`<b>${n}</b> gives ${WORD[num.length]||num.length} places, so the name needs <b>${O.MULT[num.length]}-</b>.`:`<b>${k}</b>- means ${WORD[c]} groups, and each one needs its own number.`); for(let i=0;i<Math.max(c,num.length);i++) L.push((num[i]||"")+" "+g); return ""; }).replace(/[\s,;-]|and/g,""); return {L:L.sort(),bad,rest}; };
 const FREE=["2-methylpropane","2-methylbutane","2,2-dimethylpropane","2-methylpropene","2-methylpropanoic acid","2-methylpropanal"];
 N.same=(v,name,cls)=>{ const a=tidy(v), b=tidy(name); if(a===b||a===tidy(O.altName(name))||a.replace(/\b[12]-/,"")===b) return true; if(FREE.includes(b)&&a===b.replace(/^[\d,]+-/,"")) return true;
-  if(cls==="ether"){ const f=z=>z.split(" ").sort().join(" "); return f(a)===f(b); } return false; };
+  if(cls==="ether"){ const f=z=>z.split(" ").sort().join(" "); return / ether$/.test(a)&&f(a)===f(b); } return false; };
 
 N.Game=(host,o)=>{ if(!host) return; const g=A.Game(host,{how:o.how||"Name the molecule one step at a time. Do each step on the drawing or type in the box, then press Check."});
   let how="struct", cur=null, last=-1; g.seg("Show as",[["struct","Structural"],["skel","Skeletal"]],how,v=>{ how=v; if(cur) paint(); }); g.button("Check",()=>check()); g.button("Next molecule",()=>next(),"ghost");

@@ -29186,7 +29186,10 @@ const STEM="meth|eth|prop|but|pent|hex|hept|oct|non|dec";
 O.altName=function(n){ return n.replace(new RegExp(`(^|-)([\\d,]+)-(${STEM})(en|yn)e$`),"$3-$2-$4e").replace(new RegExp(`(^|-)([\\d,]+)-(${STEM})an(ol|one|amine)$`),"$3an-$2-$4").replace(new RegExp(`(^|-)([\\d,]+)-(${STEM})ane(di|tri)(ol|one)$`),"$3ane-$2-$4$5"); };
 function nameOK(input,ans){ const a=norm(input), b=norm(ans); if(!a) return false; if(a===b||a===norm(O.altName(ans))) return true;
   /* locant 1 or 2 left off where the Regents name also leaves it off is fine; "2-propanone" and "1-propene" are accepted too */
-  if(a.replace(/\b[12]-/,"")===b) return true; return false; }
+  if(a.replace(/\b[12]-/,"")===b) return true;
+  /* the two chains of an ether may be named in either order */
+  return etherSwap(a,b); }
+const etherSwap=(a,b)=>/ ether$/.test(a)&&/ ether$/.test(b)&&a!==b&&a.split(" ").sort().join(" ")===b.split(" ").sort().join(" ");
 function nameDiag(input,ans,m){ const a=norm(input), b=norm(ans), out=[]; const cls=O.classify(m);
   const ends={alkane:"ane",alkene:"ene",alkyne:"yne",alcohol:"ol",ald:"al",ketone:"one",acid:"oic acid",ester:"oate",amine:"amine",amide:"amide",ether:"ether",cycloalkane:"ane",cycloalkene:"ene"};
   const e=ends[cls]; if(e&&!a.endsWith(e)) out.push(`This molecule is ${an(O.CLASSNAME[cls]||cls)} ${O.CLASSNAME[cls]||cls}, so its name ends in <b>-${e}</b>.`);
@@ -29222,7 +29225,7 @@ O.NameGame=function(host,o={}){ const pools=o.pools||["alkane"]; let pool=pools[
     draw(); const inp=A.$("input",box); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") check(); }); A.$("button.btn:not(.ghost)",box).addEventListener("click",check);
     A.$('[data-r="show"]',box).addEventListener("click",()=>{ g.lose(); inp.value=cur.name; inp.className="og-in"; g.msg(`The name is <b>${cur.name}</b>.`+(O.condensed(cur.m)?` Condensed formula: ${O.cond(cur.m)}.`:""),"bad"); }); }
   function check(){ const inp=A.$("input",box); if(!inp.value.trim()){ g.msg("Type a name first.","bad"); return; }
-    if(nameOK(inp.value,cur.name)){ inp.className="og-in ok"; g.win(); g.msg(ok(`<b>${cur.name}</b>`+(norm(inp.value)!==norm(cur.name)?` (written in the Regents style as ${cur.name})`:"")),"good"); g.later(next,1800); }
+    if(nameOK(inp.value,cur.name)){ inp.className="og-in ok"; g.win(); g.msg(ok(`<b>${cur.name}</b>`+(etherSwap(norm(inp.value),norm(cur.name))?". The two chains can be named in either order.":norm(inp.value)!==norm(cur.name)?` (written in the Regents style as ${cur.name})`:"")),"good"); g.later(next,1800); }
     else { inp.className="og-in no"; g.lose(); g.msg(nameDiag(inp.value,cur.name,cur.m).join("<br>"),"bad"); } }
   next(); return {next}; };
 
