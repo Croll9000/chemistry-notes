@@ -40,14 +40,15 @@
 .rx-arr i::before{content:"";position:absolute;left:0;right:6px;top:5px;border-top:2.5px solid #1b2328}
 .rx-arr i::after{content:"";position:absolute;right:0;top:0;border-left:11px solid #1b2328;border-top:6px solid transparent;border-bottom:6px solid transparent}
 .rx-arr:has(small){transform:translateY(-10px)}
-.lab .rx-eq{font-size:22px!important;font-weight:600;padding:10px}
+
 .note .rxf{box-sizing:border-box;width:100%;padding:16px 12px}
 .t7-fig.rx-list{flex-direction:column;gap:10px}.t7-fig.rx-list>.rxf-wrap{flex:0 0 auto}
 @media(min-width:900px){.note .rxf-wrap:has(+.rx-eq) .rxf{zoom:1.2}}
 .note .rxf-arrow small{font-size:14px;color:#1b2328}
 .rx-cap{font-size:15px;line-height:1.4;text-align:center;color:#1b2328;margin:0 0 10px;text-indent:0}
 .rm-note{font-size:14px;color:#5f6b72;text-align:center;margin:6px 0 0}
-@media(max-width:560px){.note .rx-eq{font-size:20px!important;padding:12px 8px}.lab .rx-eq{font-size:19px!important}.rx-arr{min-width:44px}.rx-arr small{font-size:14px}}
+@media(max-width:560px){.note .rx-eq{font-size:20px!important;padding:12px 8px}.rx-arr{min-width:44px}.rx-arr small{font-size:14px}}
 
 /* arrow label room when an equation wraps on a phone */
 @media(max-width:560px){.note .rx-eq:has(.rx-arr small),.lab .rx-eq:has(.rx-arr small){line-height:2}}
+@media(max-width:560px){.lab .rx-eq:not(#z){padding:10px 2px}}
