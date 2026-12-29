@@ -11,7 +11,7 @@ const A=window.AS, M=A.MODELS, INK="#1b2328", NR=26, STEP=22, ER=6.5, ring=i=>NR
 const el=x=>typeof x==="number"?A.EL[x]:A.bySym[String(x).toLowerCase()], ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t), mix=(a,b,t)=>a+(b-a)*t, turn=(a,b,t)=>{ let d=(b-a)%TAU; if(d>Math.PI) d-=TAU; if(d<-Math.PI) d+=TAU; return a+d*t; };
 const text=(x,y,t,o={})=>`<text x="${n1(x)}" y="${n1(y)}" text-anchor="${o.a||"middle"}" font-family="Inter,Arial,sans-serif" font-size="${o.fs||16}" font-weight="${o.w||700}" fill="${o.c||INK}">${t}</text>`;
 const sup=c=>c?`<tspan dy="-.42em" font-size=".68em">${A.fmtCharge(c)}</tspan>`:"";
-const nucleus=(x,y,e)=>`<g class="nucleus">${e.A===1?A.P.proton(x,y,9):A.nucleusSVG(x,y,e.Z,e.A-e.Z,{maxDraw:M.LIMIT,pr:9,maxR:NR})}</g>`;
+const nucleus=(x,y,e)=>`<g class="nucleus">${M.nucleusAt(x,y,e.Z,e.A-e.Z,{maxR:NR})}</g>`;
 const rings=(x,y,L)=>L.map((op,i)=>op<=0?"":`<circle class="ring" cx="${n1(x)}" cy="${n1(y)}" r="${ring(i)}" fill="none" stroke="${INK}" stroke-width="1.8" stroke-dasharray="5 4"${op<1?` opacity="${op.toFixed(2)}"`:""}/>`).join("");
 const electron=(x,y)=>`<g class="e">${A.P.electron(x,y,ER)}</g>`;
 /* where every electron is for one arrangement: [level, x, y] */

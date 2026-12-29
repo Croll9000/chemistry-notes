@@ -8,7 +8,7 @@
 (function(){
 "use strict";
 const A=window.AS, M=A&&A.MODELS; if(!M||!M.nuclides||M.halfLife) return;
-const {word,electron}=M.paths, {nucleon,spots,kinds,lump,wide,isoS,isoH,balance}=M.nuclides, INK="#1b2328", BLUE="#005ea3", RED="#c40000", n2=v=>(+v).toFixed(2), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), ease=t=>{ t=clamp(t,0,1); return t*t*(3-2*t); }, mix=(a,b,t)=>a+(b-a)*t, tm=(t,p,q)=>clamp((t-p)/(q-p),0,1);
+const {word,electron}=M.paths, {nucleon,spots,kinds,lump,pickOne,wide,isoS,isoH,balance}=M.nuclides, INK="#1b2328", BLUE="#005ea3", RED="#c40000", n2=v=>(+v).toFixed(2), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), ease=t=>{ t=clamp(t,0,1); return t*t*(3-2*t); }, mix=(a,b,t)=>a+(b-a)*t, tm=(t,p,q)=>clamp((t-p)/(q-p),0,1);
 const table=(head,rows,small)=>`<table class="gas-table"${small?' style="font-size:13px"':""}><thead><tr>${head.map(h=>`<th${small?' style="padding:6px 4px"':""}>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td${small?' style="padding:6px 4px"':""}>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 const paper=(w,h)=>`<rect x="1" y="1" width="${w-2}" height="${h-2}" fill="#fff"/>`, frame=(w,h)=>`<rect x="1" y="1" width="${w-2}" height="${h-2}" fill="none" stroke="${INK}" stroke-width="2"/>`, fade=(s,op)=>op<=.01?"":op>=1?s:`<g opacity="${n2(op)}">${s}</g>`;
 
@@ -30,15 +30,15 @@ M.halfLife=(o={})=>{ const W=o.w||460, small=W<430, H=o.h||(small?452:286), D=sm
   return {w:W,h:H,n:3,svg,say,doing:k=>`<p>8.021 days pass. Watch which nuclei decay.</p>${tell(k-1)}`,left,time:4,label:"Half-life of iodine-131"}; };
 
 /* ---------- electron capture ---------- */
-M.capture=(o={})=>{ const W=o.w||460, small=W<430, H=o.h||(small?300:330), cx=W*(small?.37:.36), cy=small?128:140, pr=small?10.5:13, R1=small?58:74, R2=small?98:122, er=small?7:8, fs=small?19:23, K=kinds(4,3), L=spots(7,pr).map(p=>[p[0]*1.14,p[1]*1.14]), RAD=Math.PI/180, at=(a,R)=>[cx+Math.cos(a*RAD)*R,cy+Math.sin(a*RAD)*R];
-  const ch=K.map((k,i)=>i).filter(i=>K[i]===1).sort((i,j)=>L[j][0]-Math.abs(L[j][1])*.7-L[i][0]+Math.abs(L[i][1])*.7)[0], spot=[cx+L[ch][0],cy+L[ch][1]], A1=[0,180], A2=[90,270], edge=spot[0]+pr+er+5;
+M.capture=(o={})=>{ const W=o.w||460, small=W<430, H=o.h||(small?300:330), cx=W*(small?.37:.36), cy=small?128:140, pr=small?10.5:13, R1=small?58:74, R2=small?98:122, er=small?7:8, fs=small?19:23, K=kinds(4,3), L=spots(7,pr), RAD=Math.PI/180, at=(a,R)=>[cx+Math.cos(a*RAD)*R,cy+Math.sin(a*RAD)*R];
+  const ch=pickOne(K,L,1,pr,1), spot=[cx+L[ch][0],cy+L[ch][1]], A1=[0,180], A2=[90,270], edge=spot[0]+pr+er+5;
   const svg=(u,t)=>{ const s1=clamp(u,0,1), s2=clamp(u-1,0,1), s3=clamp(u-2,0,1), turned=s2>.5, hot=u<=0?0:Math.min(tm(s1,.3,.5),1-tm(s3,0,.25)); let z=paper(W,H);
     z+=[R1,R2].map(R=>`<circle cx="${n2(cx)}" cy="${cy}" r="${R}" fill="none" stroke="#5f6b72" stroke-width="1.8" stroke-dasharray="6 5"/>`).join("");
     const go=ease(tm(s1,.35,.98)), inn=ease(tm(s2,.05,.5)), e1=[mix(at(0,R1)[0],edge,go),mix(at(0,R1)[1],spot[1],go)], fall=ease(tm(s3,.05,.55)), P=[at(180,R1),at(90,R2),null];
     /* the outer electron that moves down: from the top of the second level to the open place on the right of the first */
     P[2]=at(mix(270,360,fall),mix(R2,R1,fall)); z+=P.map(p=>electron(p[0],p[1],er)).join("");
     const eop=1-tm(s2,.38,.5);
-    z+=lump(K.map((k,i)=>i===ch?null:[k,cx+L[i][0],cy+L[i][1],L[i][0],L[i][1]]).filter(Boolean),pr); const kr=pr; z+=nucleon(turned?0:1,spot[0],spot[1],kr)+(hot>.02?`<circle cx="${n2(spot[0])}" cy="${n2(spot[1])}" r="${n2(kr+3)}" fill="none" stroke="${RED}" stroke-width="2.6" opacity="${n2(hot)}"/>`:"");
+    z+=lump(K.map((k,i)=>i===ch?(hot<=.02?[turned?0:1,...spot,L[i][2]]:null):[k,cx+L[i][0],cy+L[i][1],L[i][2]]).filter(Boolean),pr); const kr=pr; z+=hot<=.02?"":nucleon(turned?0:1,spot[0],spot[1],kr)+(hot>.02?`<circle cx="${n2(spot[0])}" cy="${n2(spot[1])}" r="${n2(kr+3)}" fill="none" stroke="${RED}" stroke-width="2.6" opacity="${n2(hot)}"/>`:"");
     if(eop>0&&inn>0) z+=fade(electron(mix(e1[0],spot[0],inn),mix(e1[1],spot[1],inn),er),eop);
     if(eop>0) z+=fade(electron(mix(e1[0],spot[0],inn),mix(e1[1],spot[1],inn),er),eop); /* on top, so that it can always be seen */
     if(s3>.5){ const g=ease(tm(s3,.52,.98)), len=small?50:70, x0=cx+R1+er+len/2+4, x1=W-len/2-8; z+=fade(A.WAVE.photon(mix(x0,x1,g),cy,0,{c:A.WAVE.HIGH,w:small?15:18,L:len-10,sc:1}),tm(s3,.52,.62))+fade(word(x1,cy+30,"X-ray",{fs:small?14:16}),tm(s3,.85,1)); }
