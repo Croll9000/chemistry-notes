@@ -1,0 +1,54 @@
+/* organic-steps.css: the look of organic-steps.js */
+.os-nav{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 12px}
+.os-nav button{width:38px;height:38px;border-radius:50%;border:2px solid var(--teal,#40bad2);background:#fff;color:var(--teal-ink,#0e5f72);font:600 16px Inter,Arial;cursor:pointer}
+.os-nav button:hover{background:#e7f6f9}.os-nav button.done{background:#e3f6ea;border-color:#00843c;color:#00843c}.os-nav button.on{background:var(--teal,#40bad2);border-color:var(--teal,#40bad2);color:#fff}
+.os-nav button:focus-visible{outline:3px solid #1b2328;outline-offset:2px}
+.os-q,.os-qs{font-size:20px;line-height:1.5;font-weight:400;margin:0 0 10px;text-align:center}.os-qs{text-align:left;font-weight:600}.os-q small{font-size:16px;color:#1b2328}.os-q b{font-weight:600}
+.os-step{border:1.5px solid #cfdde1;border-radius:12px;background:#fff;margin:0 0 12px;padding:12px 14px}.os-step.done{border-color:#a9d9bb}
+.os-step h4{display:flex;align-items:center;gap:10px;margin:0 0 8px;font:600 18px/1.35 Inter,Arial;color:#1b2328}
+.os-step h4 i{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--teal-deep,#1f8fa8);color:#fff;font:700 15px Inter,Arial}.os-step.done h4 i{background:#00843c}
+.os-pic{user-select:none;-webkit-user-select:none;padding:2px 0}
+.os-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:8px}
+.os-pic .hit{stroke:transparent;stroke-width:24;stroke-linecap:round}
+.os-bond{cursor:pointer;outline:none}.os-bond.lock{cursor:default}.os-bond:not(.lock):hover .hit,.os-new:hover .hit{stroke:#e7f6f9}.os-bond:focus-visible .hit{stroke:#cdeaf3}.os-new{cursor:pointer}
+.os-atom{cursor:pointer;outline:none;touch-action:none}.os-atom:hover{fill:rgba(64,186,210,.18)}.os-atom:focus-visible{stroke:#1b2328;stroke-width:2.5}
+.os-eq{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;justify-content:center;font-size:20px;line-height:1.5}.os-eq.big{margin:12px 0;font-size:22px}.os-nb{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.os-in{box-sizing:border-box;width:150px;height:44px;padding:4px 8px;border:2px solid #7d8a92;border-radius:8px;background:#fff;color:#1b2328;font:400 20px Inter,Arial;text-align:center}.os-in.num{width:58px}.os-in.wide{width:220px}
+.os-in:focus{outline:3px solid #1b2328;outline-offset:1px}.os-in.good{border-color:#00843c;background:#e3f6ea}.os-in.bad{border-color:#c40000;background:#fde8e8}
+.os-note{margin:8px 0 0;font-size:16px;line-height:1.45;text-align:center;color:#1b2328}
+.os-help{margin-top:12px;padding:12px 14px;border:1.5px solid #cfdde1;border-left:5px solid var(--teal,#40bad2);border-radius:8px;background:#fff;font-size:16px}.os-help>b{display:block;margin-bottom:6px}.os-ans{margin:0;text-align:center;font-size:20px;line-height:1.6}
+.os-tally{display:flex;justify-content:center;margin:6px 0 2px}.os-tt td{min-width:52px;text-align:center}
+.os-legend{display:flex;gap:18px;justify-content:center;font-size:16px;margin-top:4px}.os-legend span{display:inline-flex;align-items:center;gap:7px}.os-legend i{width:18px;height:18px;border-radius:50%;border:1px solid #cfdde1}.os-legend .off{visibility:hidden}
+.os-key{display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:center;margin:4px 0 14px;font-size:14px;color:#1b2328}.os-key span{display:inline-flex;align-items:center;gap:7px}.os-key i{width:28px;height:0;border-top:3px solid #00843c}.os-key .r{border-top:3px dashed #c40000}
+.os-ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;margin:4px 0}.os-ways figure{margin:0;padding:10px;border:1.5px solid #cfdde1;border-radius:10px;background:#fff;display:flex;flex-direction:column;justify-content:space-between}.os-ways figcaption{font-size:14px;line-height:1.4;text-align:center;margin-top:6px}
+@media(max-width:560px){.os-step{padding:10px 8px}.os-in{width:128px}.os-eq{font-size:18px}.os-eq.big{font-size:19px}}
+.os-eqn{font-size:18px;line-height:1.6;text-align:center}
+.os-fig{margin:10px 0;text-align:center}.os-fig figcaption{font-size:14px;line-height:1.45;margin-top:4px}.os-figs{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:center;align-items:stretch}.os-figs>figure{margin:0;flex:0 1 auto;max-width:100%;display:flex;flex-direction:column}.os-figs>figure>svg{margin:auto!important}
+.wo .wo-raw .os-eqn,.wo .wo-raw .os-eqn *{font-family:Inter,Arial,sans-serif!important;font-style:normal!important}.wo .wo-raw .os-eqn{font-size:18px!important;font-weight:400}.wo .wo-raw .os-eqn.end{display:table;margin:0 auto;padding:6px 14px;border:2px solid var(--teal-deep,#1f8fa8);border-radius:8px;background:#fff;font-weight:600}.enr .wo .wo-raw .os-eqn.end,.enr-scope .wo .wo-raw .os-eqn.end{border-color:#7030a0}
+/* a picture and its equations go under each other, each one centered */
+.t7-fig:has(>.rx-eq){flex-direction:column;align-items:center;gap:10px}
+/* a picture narrower than its panel sits in the middle */
+.rx-stage>svg{display:block;margin-left:auto;margin-right:auto}
+/* the main reaction of a note is the largest thing in it */
+.note .rx-eq{box-sizing:border-box;width:100%;max-width:820px;margin:6px auto;padding:14px 14px;font-size:27px!important;line-height:1.5;font-weight:600;color:#1b2328;background:#f1f9fc;border:1.5px solid #a9dce8;border-radius:12px}
+.note.enr .rx-eq{background:#f9f5fd;border-color:#cdb6e3}
+.rx-eq .rx-nb{white-space:nowrap}
+/* a long arrow, with the conditions over it */
+.rx-arr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;min-width:58px;margin:0 6px;line-height:1.2}
+.rx-arr small{font-size:15px;font-weight:600;padding:0 8px 2px}
+.rx-arr i{position:relative;display:block;width:100%;height:12px}
+.rx-arr i::before{content:"";position:absolute;left:0;right:6px;top:5px;border-top:2.5px solid #1b2328}
+.rx-arr i::after{content:"";position:absolute;right:0;top:0;border-left:11px solid #1b2328;border-top:6px solid transparent;border-bottom:6px solid transparent}
+.rx-arr:has(small){transform:translateY(-10px)}
+
+.note .rxf{box-sizing:border-box;width:100%;padding:16px 12px}
+.t7-fig.rx-list{flex-direction:column;gap:10px}.t7-fig.rx-list>.rxf-wrap{flex:0 0 auto}
+@media(min-width:900px){.note .rxf-wrap:has(+.rx-eq) .rxf{zoom:1.2}}
+.note .rxf-arrow small{font-size:14px;color:#1b2328}
+.rx-cap{font-size:15px;line-height:1.4;text-align:center;color:#1b2328;margin:0 0 10px;text-indent:0}
+.rm-note{font-size:14px;color:#5f6b72;text-align:center;margin:6px 0 0}
+@media(max-width:560px){.note .rx-eq{font-size:20px!important;padding:12px 8px}.rx-arr{min-width:44px}.rx-arr small{font-size:14px}}
+
+/* arrow label room when an equation wraps on a phone */
+@media(max-width:560px){.note .rx-eq:has(.rx-arr small),.lab .rx-eq:has(.rx-arr small){line-height:2}}
+@media(max-width:560px){.lab .rx-eq:not(#z){padding:10px 2px}}
