@@ -26,13 +26,13 @@ table.cmp.why-tb{min-width:min(420px,100%)}
 .kcat-ch button.why-pick{border-color:#0E5F72;background:#CDEAF3}
 .why-g{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}.why-g>div{border:1.5px solid #9fb2bb;border-radius:10px;padding:8px 6px;background:#fff;text-align:center;font-size:15px;min-height:236px}
 .why-ar{display:flex;flex-direction:column;align-items:center;gap:6px;margin:8px 0}.why-ar svg{max-width:100%;height:auto}
-.why-bt{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:8px 0 12px}
+.why-dt{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px}.why-bt{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:8px 0 12px}
 /* answer choices one above another, like the Learning Check */
 .kcat-ch{flex-direction:column;align-items:stretch}#mix-host [data-r="pre"] .kcat-ch,#frc-host .qc-o{display:flex;flex-direction:column;align-items:stretch;width:min(320px,100%);margin-left:auto;margin-right:auto}#frc-host .qc-o button{margin:0;width:100%}
 .why-f{white-space:normal}
-#mix-host>.lab-b>[data-r="pre"],#mix-host .vac-pm,#cnt-host .vac-pm,#rnd-host .vac-pm{text-align:center}#mix-host [data-r="pre"] .kcat-ch{justify-content:center}
+#mix-host>.lab-b>[data-r="pre"],#mix-host .vac-pm,#rnd-host .vac-pm{text-align:center}#mix-host [data-r="pre"] .kcat-ch{justify-content:center}
 #frc-host .ts-pic:empty{display:none}#frc-host .ts-qp,#frc-host .ts-t{justify-content:center}#frc-host .ts-t{flex:1;width:100%;align-items:center;text-align:center}#frc-host .ts-t>small{display:block;text-align:center}#frc-host .qp-t{display:flex;justify-content:center}#frc-host .ts-card{text-align:center}
-#dir-host .how,#mix-host .how,#cnt-host .how,#rnd-host .how,#frc-host .how,#mix-host [data-r="q"]>p{text-align:center}
+#dir-host .how,#mix-host .how,#rnd-host .how,#frc-host .how,#mix-host [data-r="q"]>p{text-align:center}
 #vocab-host .t7-vc-pool{margin-left:auto;margin-right:auto;justify-content:center}
 .why-three{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
 @media(max-width:560px){.dd-bin.why-bin{min-height:170px}.why-pool .dd-card{max-width:calc(50% - 4px)}.dd-pool.why-pool{flex-wrap:nowrap}.why-c{font-size:14px}.why-ord{gap:6px}.why-ord>svg{width:30px}.why-g{grid-template-columns:1fr 1fr}.why-g>div{min-height:0}}
@@ -119,17 +119,12 @@ table.cmp.why-tb{min-width:min(420px,100%)}
     <div id="rnd-host"></div>
   </section>
 
-  <section class="lab" id="cnt">
-    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Arrangements of Three Particles</h3></div>
-    <div id="cnt-host"></div>
-  </section>
-
   <section class="note">
     <div class="tile"><h2>How Particles Spread Out</h2></div>
     <div class="body">
-      <div class="prose"><p>The particles of a gas are constantly moving. Each particle travels in a straight line until it collides with another particle or with the wall of its container, and every collision changes its direction. After many collisions, the direction of each particle is random. A particle is not pulled toward empty space, and it is not pushed away from the other particles. Consider a particle at the edge of a group. Only a few directions lead back toward the group, and most directions lead away from it. Thus, <span class="kb">when particles start close together, random motion is more likely to move them apart than to bring them closer together.</span></p>
-<p>Once the particles are spread out evenly, they continue to move randomly. For every particle that moves to the left, another is likely to move to the right, so the particles stay spread out. For all of the particles to gather in one place again, every one of them would have to move toward that place at the same time. With 3 particles, the chance that all of them are on the left at a given moment is 1 in 8. With 10 particles, the chance is 1 in 1,024. A party balloon contains more than 10<sup>22</sup> particles of gas, so the chance is so small that we never see it happen.</p>
-<p>The phase of a substance matters as well. The particles of a solid vibrate in place, the particles of a liquid can slide past one another, and the particles of a gas move freely throughout the container. As a result, a gas has the most possible arrangements and a solid has the fewest. In the lab, 3 moles of solid reactants formed 8 moles of liquid water, 2 moles of ammonia gas and 1 mole of a new solid. The particles became more spread out, and this favored the reaction even though it absorbed energy.</p></div><!--/prose-->
+      <div class="prose"><p>The particles of a gas are constantly moving. Each particle travels in a straight line until it collides with another particle or with the wall of its container, and every collision changes its direction. After many collisions, the direction of each particle is random. A particle is not pulled toward empty space, and it is not pushed away from the other particles. Consider the orange particle in the simulation, which started near a group. Every direction was equally likely, but more of the directions led away from the group than toward it. Thus, <span class="kb">when particles start close together, random motion is more likely to move them apart than to bring them closer together.</span></p>
+<p>Once the particles are spread out evenly, they continue to move randomly. For every particle that moves to the left, another is likely to move to the right, so the particles stay spread out. For all of the particles to gather in one place again, every one of them would have to move toward that place at the same time. Consider a box with a left side and a right side. Each particle is equally likely to be on either side, so the chance that 3 particles are all on the left at a given moment is ½ × ½ × ½, or 1 in 8. With 10 particles, the chance is 1 in 1,024. A party balloon contains more than 10<sup>22</sup> particles of gas, so the chance is so small that we never see it happen.</p>
+<p>The phase of a substance matters as well. The particles of a solid vibrate in place, the particles of a liquid can slide past one another, and the particles of a gas move freely throughout the container. Thus, there are more ways to arrange the particles of a gas than the particles of a liquid, and a solid has the fewest possible arrangements. In the lab, 3 moles of solid reactants formed 8 moles of liquid water, 2 moles of ammonia gas and 1 mole of a new solid. The particles became more spread out, and this favored the reaction even though it absorbed energy.</p></div><!--/prose-->
 <ul>
         <li>Collisions make the particles of a gas move in random directions.</li>
         <li><span class="kb">When particles start close together, random motion is more likely to move them apart than to bring them closer together.</span></li>
@@ -138,11 +133,11 @@ table.cmp.why-tb{min-width:min(420px,100%)}
         <li>Forming a liquid or a gas from a solid favors a reaction.</li>
       </ul>
       <table class="cmp"><caption style="caption-side:top;font-weight:700;padding-bottom:6px">Chance That Every Particle Is on the Left</caption>
-        <tr><th>Particles</th><th>Arrangements</th><th>Chance</th></tr>
-        <tr><td>3</td><td>8</td><td>1 in 8</td></tr>
-        <tr><td>10</td><td>1,024</td><td>1 in 1,024</td></tr>
-        <tr><td>20</td><td>1,048,576</td><td>1 in 1,048,576</td></tr>
-        <tr><td>100</td><td>1.3 × 10<sup>30</sup></td><td>1 in 1.3 × 10<sup>30</sup></td></tr>
+        <tr><th>Particles</th><th>Chance</th></tr>
+        <tr><td>3</td><td>1 in 8</td></tr>
+        <tr><td>10</td><td>1 in 1,024</td></tr>
+        <tr><td>20</td><td>1 in 1,048,576</td></tr>
+        <tr><td>100</td><td>1 in 1.3 × 10<sup>30</sup></td></tr>
       </table>
       <div class="t7-fig" id="spread"></div>
     </div>
@@ -185,15 +180,15 @@ table.cmp.why-tb{min-width:min(420px,100%)}
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=71047ff319"></script>
+<script src="site.js?v=4055550f9e"></script>
 <script src="sol-dissolve.js?v=ebb8fd5b3a"></script>
-<script src="th-why.js?v=cb86f4e00d"></script>
+<script src="th-why.js?v=e1cde7b872"></script>
 <script>(function(){
 
 const A=AS, W=A.WHY;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${W.hero()}</div>`;
 A.$("#spread").innerHTML=W.figSpread(); A.$("#tug").innerHTML=W.figTug();
-W.Direction(A.$("#dir-host")); W.Mix(A.$("#mix-host")); W.Random(A.$("#rnd-host")); W.Count(A.$("#cnt-host")); W.Forces(A.$("#frc-host"));
+W.Direction(A.$("#dir-host")); W.Mix(A.$("#mix-host")); W.Random(A.$("#rnd-host")); W.Forces(A.$("#frc-host"));
 A.VocabCheck(A.$("#vocab-host"),[{"s": "A reaction that releases energy is ___.", "a": "exothermic"}, {"s": "A reaction that absorbs energy is ___.", "a": "endothermic"}, {"s": "Something that favors a change, such as a decrease in energy, is a ___.", "a": "driving force"}, {"s": "A mixture that is not at equilibrium moves toward ___.", "a": "equilibrium"}]);
 A.QSet(A.$("#qs"),[
 {"type": "mc", "stem": "Which change happens on its own at 25 °C?", "choices": ["Liquid water freezes.", "A mixture of nitrogen gas and oxygen gas separates into two layers.", "Ice melts.", "Rust changes back into iron and oxygen."], "ans": 3, "explain": "25 °C is above the melting point of ice, so ice melts. The other three are the reverse of changes that happen on their own."},
