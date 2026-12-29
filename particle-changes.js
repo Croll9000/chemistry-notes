@@ -2,7 +2,7 @@
 
    AS.MODELS.limiting("2H2 + O2 -> 2H2O", {H2:6,O2:2})   molecules react until one reactant is used up. The rest are left over
    AS.MODELS.collision()          CO + NO2: a hit from the wrong side, a hit that is too slow, and a hit that reacts
-   AS.MODELS.surface()            2CO + O2 -> 2CO2 on platinum, the catalyst in a car's catalytic converter
+   AS.MODELS.catalyst()           2CO + O2 -> 2CO2 on platinum, the catalyst in a car's catalytic converter
    AS.MODELS.acid("HCl")          a strong acid in water, also "HNO3". A weak acid: "CH3COOH" or "HF"
    AS.MODELS.equilibrium()        2NO2 <-> N2O4: both reactions keep going. Then it is heated and cooled
    All give a plan {w, h, n, svg(u, t), say(step), label} for AS.MODELS.bohrView or a lab. {w:300} for phones.
@@ -69,7 +69,7 @@ M.collision=(o={})=>{ const W=o.w||460, small=W<430, LH=o.lane||(small?122:128),
   return {w:W,h:H,n:3,svg,say,doing:k=>`<p>${["The O atom of CO hits first.","A slow hit, with the C atom in front.","A fast hit, with the C atom in front."][k-1]}</p>${tell(k-1)}`,scene,live:true,time:k=>k===3?4.4:k===2?4:3,label:"Three collisions between CO and NO2. Only the last one reacts"}; };
 
 /* ---------- a catalyst surface ---------- */
-M.surface=(o={})=>{ const W=o.w||460, small=W<430, C=small?6:8, H=o.h||(small?350:360), p=W/C, rp=p/2-1, s=small?1.05:1.25, base=H-rp-6-(small?24:28), site=i=>p*(i+.5), topY=base-rp, SO=small?[2,3]:[2,5], SC=small?[1,4]:[1,6];
+M.catalyst=(o={})=>{ const W=o.w||460, small=W<430, C=small?6:8, H=o.h||(small?350:360), p=W/C, rp=p/2-1, s=small?1.05:1.25, base=H-rp-6-(small?24:28), site=i=>p*(i+.5), topY=base-rp, SO=small?[2,3]:[2,5], SC=small?[1,4]:[1,6];
   const at=(f,x,y,a=0)=>M.atoms(f,x,y,{s,a}), o2=at("O2",0,0), rO=o2[0].r, co=at("CO",0,0), rC=co[0].r, dco=Math.hypot(co[0].x-co[1].x,co[0].y-co[1].y), c2=at("CO2",0,0), d2=Math.abs(c2[1].x-c2[0].x), yO=topY-rO-1, yC=topY-rC-1, up=small?62:66, midY=(up+topY)/2-14;
   /* atoms: O a, O b (from O2), then C and O of each CO */
   const P0=[[W/2-(o2[1].x-o2[0].x)/2,midY+18],[W/2+(o2[1].x-o2[0].x)/2,midY+18],[site(SC[0])-4,up+dco/2],[site(SC[0])-4,up-dco/2],[site(SC[1])+4,up+dco/2],[site(SC[1])+4,up-dco/2]], R=[rO,rO,rC,rO,rC,rO], EL=["O","O","C","O","C","O"], cp=q=>q.map(z=>z.slice());

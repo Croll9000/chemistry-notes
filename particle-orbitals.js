@@ -22,8 +22,10 @@ M.orbitalShape=(k,cx,cy,r,color)=>{ const col=color||COL[k[0]]; if(!COL[k[0]]||k
   /* a p orbital is drawn at full length in all three directions, because the three are the same size. In a d orbital, the lobes that point toward the back or the front look shorter */
   const s=L.sort((a,b)=>b.back-a.back).map(q=>lobe(cx,cy,k[0]==="p"?r:Math.max(.55,q.l)*r,q.a,col,(k[0]==="p"?.42:k==="dz2"?.34:.33)*r)).join("");
   if(k!=="dz2") return s;
-  /* the ring of the dz2 orbital, seen from a little above: its back half is behind the lobes */
-  const R=r*.52, w=r*.15, half=q=>`<path d="M${f1(cx-R)} ${f1(cy)}A${f1(R)} ${f1(R*.36)} 0 0 ${q} ${f1(cx+R)} ${f1(cy)}`, ring=q=>`${half(q)}" fill="none" stroke="${col}" stroke-width="${f1(w+3.2)}"/>${half(q)}" fill="none" stroke="#fff" stroke-width="${f1(w)}"/>${half(q)}" fill="none" stroke="${col}" stroke-opacity=".55" stroke-width="${f1(w)}"/>`;
+  /* the ring of the dz2 orbital, seen from a little above. Its back half is behind the lobes and its front half is in front of them. A ring that is seen at an angle looks thinner at the front and back than at the sides */
+  const R=r*.6, r2=r*.34, T=.34, ry=R*T, ry2=r2*T*.62, half=q=>`M${f1(cx-R)} ${f1(cy)}A${f1(R)} ${f1(ry)} 0 0 ${q} ${f1(cx+R)} ${f1(cy)}L${f1(cx+r2)} ${f1(cy)}A${f1(r2)} ${f1(ry2)} 0 0 ${1-q} ${f1(cx-r2)} ${f1(cy)}Z`,
+    line=q=>`<path d="M${f1(cx-R)} ${f1(cy)}A${f1(R)} ${f1(ry)} 0 0 ${q} ${f1(cx+R)} ${f1(cy)}M${f1(cx-r2)} ${f1(cy)}A${f1(r2)} ${f1(ry2)} 0 0 ${q} ${f1(cx+r2)} ${f1(cy)}" fill="none" stroke="${col}" stroke-width="1.6"/>`,
+    ring=q=>`<path d="${half(q)}" fill="#fff"/><path d="${half(q)}" fill="${col}" fill-opacity=".55"/>${line(q)}`;
   return ring(1)+s+ring(0); };
 M.orbitalAxes=(cx,cy,r)=>`<path d="M${cx-r} ${cy}H${cx+r}M${cx} ${cy-r}V${cy+r}M${f1(cx-r*Y)} ${f1(cy+r*Y)}L${f1(cx+r*Y)} ${f1(cy-r*Y)}" stroke="${AXIS}" stroke-width="1.2" stroke-dasharray="3 3"/>`;
 M.orbitalName=k=>k==="s"?"s":`${k[0]}<sub>${k.slice(1).replace(/2/g,"²").replace("-","−")}</sub>`;
