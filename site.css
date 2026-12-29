@@ -4150,3 +4150,42 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 :is(.g8-read>div>small,.g8-read>div>span:has(+b),.readout>div>b):not(.fp-card *,#_){font-size:14px;line-height:1.3;font-weight:600;color:var(--body);text-transform:none;letter-spacing:0}
 :is(.g8-read>div>b,.readout>div>span):not(.fp-card *,#_){font-size:20px;line-height:1.3;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:break-word}
 .g8-read:not(.fp-card *,#_)>div>i{font-size:14px;color:var(--body)}
+
+/* ================= search box in the top bar ================= */
+.srch{position:relative;flex:1 1 220px;max-width:440px;min-width:0}
+.srch-b{display:flex;align-items:center;gap:8px;height:38px;box-sizing:border-box;padding:0 10px;background:#fff;border:2px solid #7D8A92;border-radius:8px;color:#5f6b72;cursor:text}
+.srch-b:focus-within{border-color:#0e5f72;box-shadow:0 0 0 3px rgba(255,255,255,.55)}
+.srch-b svg{flex:0 0 18px}
+.srch-b input{flex:1;min-width:0;width:100%;height:100%;border:0;outline:0;padding:0;background:none;color:#1b2328;font:400 16px/1.2 var(--f-body,Inter,Arial,sans-serif)}
+.srch-b input::placeholder{color:#5f6b72;opacity:1}
+.srch-pop{position:absolute;top:calc(100% + 6px);left:0;width:min(600px,calc(100vw - 32px));z-index:1100;background:#fff;color:#1b2328;border:1.5px solid #cfdde1;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.24);overflow:hidden}
+.srch-l{max-height:min(560px,max(260px,calc(100vh - 90px)));overflow-y:auto;overscroll-behavior:contain}
+.srch-l ul{list-style:none;margin:0;padding:0}
+.srch-l li{margin:0;padding:0}
+.srch-n{margin:0;padding:12px 16px;font-size:16px;line-height:1.45;color:#1b2328}
+.srch-n+ul,.srch-n+.srch-d,.srch-d+ul,.srch-tools+ul{border-top:1px solid #e1eaed}
+.srch-r+.srch-r{border-top:1px solid #e1eaed}
+.srch-r{padding:4px 0 10px!important}
+.srch-p{display:flex;flex-direction:column;gap:2px;padding:8px 16px 6px;text-decoration:none;color:#1b2328}
+.srch-u{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:14px;color:#5f6b72}
+.srch-u i{font-style:normal;font-size:12px;font-weight:600;line-height:1.5;border-radius:99px;padding:0 8px;background:#f4edfb;color:#7030a0}
+.srch-u i.now{background:#e3f5fa;color:#0e5f72}
+.srch-p b{font-size:17px;font-weight:600;line-height:1.3;color:#0e5f72}
+.srch-r.enr .srch-p b{color:#7030a0}
+.srch-x{font-size:14px;line-height:1.45;color:#1b2328}
+.srch-l mark{background:#fff0b3;color:inherit;border-radius:3px;box-shadow:0 0 0 1px #fff0b3}
+.srch-s{display:flex;flex-direction:column;margin:0 16px 0 20px;border-left:2px solid #cfdde1}
+.srch-s a{display:flex;gap:8px;align-items:baseline;padding:5px 8px 5px 12px;font-size:15px;line-height:1.35;color:#1b2328;text-decoration:none}
+.srch-s small{flex:0 0 74px;font-size:13px;color:#5f6b72}
+.srch-p:hover,.srch-s a:hover,.srch-d:hover,.srch-p:focus-visible,.srch-s a:focus-visible,.srch-d:focus-visible{background:#e6f5f9;outline:0}
+.srch-r.enr .srch-p:hover,.srch-r.enr .srch-s a:hover,.srch-r.enr .srch-p:focus-visible,.srch-r.enr .srch-s a:focus-visible{background:#f4edfb}
+.srch-p:focus-visible,.srch-s a:focus-visible,.srch-d:focus-visible,.srch-m:focus-visible,.srch-tools button:focus-visible{box-shadow:inset 0 0 0 2px #0e5f72}
+.srch-d{display:flex;flex-direction:column;gap:2px;width:100%;padding:10px 16px 12px;border:0;background:#f5fafb;text-align:left;font:400 16px/1.45 var(--f-body,Inter,Arial,sans-serif);color:#1b2328;cursor:pointer}
+.srch-d small{font-size:14px;color:#5f6b72}
+.srch-d b{font-weight:700;text-decoration:underline}
+.srch-tools{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px}
+.srch-tools button,.srch-m{height:38px;padding:0 14px;border:2px solid var(--teal,#40bad2);border-radius:8px;background:#fff;color:#0e5f72;font:600 16px/1 var(--f-body,Inter,Arial,sans-serif);cursor:pointer}
+.srch-tools button:hover,.srch-m:hover{background:#e6f5f9}
+.srch-m{display:block;margin:4px 16px 14px}
+@media (max-width:960px){.srch{flex:1 0 100%;max-width:none;order:-1}.srch-pop{width:100%}}
+@media print{.srch{display:none}}
