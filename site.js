@@ -1632,7 +1632,7 @@ function calcEval(src){
 A.calcEval = calcEval;
 A.fmtNum = function(v){
   if(!isFinite(v)) return "Error";
-  if(v!==0 && (Math.abs(v)>=1e10||Math.abs(v)<1e-5)){ const e=Math.floor(Math.log10(Math.abs(v))); const m=v/Math.pow(10,e); return `${+m.toPrecision(6)} × 10<sup>${e}</sup>`; }
+  if(v!==0 && (Math.abs(v)>=1e10||Math.abs(v)<1e-5)){ const e=Math.floor(Math.log10(Math.abs(v))); const m=v/Math.pow(10,e); return `${+m.toPrecision(6)} × 10<sup>${String(e).replace("-","−")}</sup>`; }
   return String(+v.toPrecision(10));
 };
 let fcalc=null;
@@ -12252,7 +12252,7 @@ AB.SUBST=[["Gastric juice",1.5],["Lime juice",2.0],["Wine",3.5],["Coffee",5.0],[
 AB.IND={bromo:{n:"Bromothymol blue",lo:6.0,hi:7.6,a:"#e8c51e",b:"#2f5fd0",mid:"#4fa05a"},phen:{n:"Phenolphthalein",lo:8.2,hi:10.0,a:"#ffffff",b:"#e0218a"},litmus:{n:"Litmus",lo:4.5,hi:8.3,a:"#d1343a",b:"#3b5bc4",mid:"#7b4a8e"},meth:{n:"Methyl orange",lo:3.2,hi:4.4,a:"#d6402b",b:"#f2c230",mid:"#ee8a2c"}};
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), mix=(a,b,t)=>"#"+hex(a).map((v,i)=>Math.round(v+(hex(b)[i]-v)*Math.max(0,Math.min(1,t))).toString(16).padStart(2,"0")).join("");
 AB.indColor=(k,pH)=>{ const I=AB.IND[k]; if(pH<=I.lo) return I.a; if(pH>=I.hi) return I.b; const t=(pH-I.lo)/(I.hi-I.lo); return I.mid? (t<.5?mix(I.a,I.mid,t*2):mix(I.mid,I.b,(t-.5)*2)) : mix(I.a,I.b,t); };
-const sci=v=>{ const e=Math.floor(Math.log10(v)+1e-9), m=v/10**e; return `${fx(m,1)} × 10<sup>${e}</sup>`; };
+const sci=v=>{ const e=Math.floor(Math.log10(v)+1e-9), m=v/10**e; return `${fx(m,1)} × 10<sup>${String(e).replace("-","−")}</sup>`; };
 
 /* ---------- pH scale explorer ---------- */
 AB.PHExplorer=function(host){ let pH=7.0, ind="bromo";
@@ -13405,7 +13405,7 @@ G.MBSim=function(host){ const kB=1.381e-23, W=420, H=300, N=60, rnd=T.rng(13); l
   const cv=host.querySelector("canvas"), c=cv.getContext("2d"), $=k=>host.querySelector(`[data-r="${k}"]`);
   const P=[]; for(let i=0;i<N;i++){ const a=rnd()*6.283; P.push({x:12+rnd()*(W-24),y:12+rnd()*(H-24),a,E:sampleE(Tk)}); }
   const spd=E=>Math.sqrt(E/(kB*300))*26; /* px/s: slow enough to follow */
-  const col=E=>{ const f=Math.max(0,Math.min(1,E/(kB*Tk)/4)); const r=Math.round(46+f*(224-46)), gg=Math.round(117+f*(0-117)*.6), b=Math.round(214+f*(0-214)); return `rgb(${r},${gg},${b})`; };
+  const col=E=>{ const f=Math.max(0,Math.min(1,E/(kB*Tk)/4)); const r=Math.round(46+f*(224-46)), gg=Math.round(117+f*(0-117)*.6), b=Math.round(214+f*(0-214)), l=v=>Math.round(v+(255-v)*.3); /* a little lighter, as in the key */ return `rgb(${l(r)},${l(gg)},${l(b)})`; };
   function retemp(old){ /* scale every particle's energy with the temperature, keeping the shape of the distribution */ P.forEach(p=>p.E*=Tk/old); }
   function graph(){ const ref=cmp&&Tk!==refT, C=A.PLOT.C, u=1e-21, f=t=>E=>E<=0?0:fE(E*u,t)*u, avg=t=>1.5*kB*t/u, at=t=>kB*t/u*1.5;
     /* fixed axes: the energy axis covers the 900 K curve and the height fits the tallest (150 K) peak, so the scale never changes with the slider */
@@ -15942,7 +15942,7 @@ K.RateLawLab=function(host){ const rnd=Math.random; let M=null, cA=.10, cB=.10, 
   const pick={m:null,n:null};
   function mystery(){ const opts=[[1,1],[1,2],[2,1],[0,1],[1,0],[2,0],[0,2],[2,2]], o=opts[Math.floor(rnd()*opts.length)]; const ks=[.5,1.5,2.0,4.0,12,25]; M={m:o[0],n:o[1],k:ks[Math.floor(rnd()*ks.length)]}; trials=[]; table(); pick.m=pick.n=null; host.querySelectorAll('[data-r="m"] button,[data-r="n"] button').forEach(b=>b.setAttribute("aria-pressed","false")); $q(host,"k").value=""; unit(); $q(host,"fb").className="status g-msg idle"; $q(host,"fb").textContent=""; fill(); }
   const rate=(a,b)=>M.k*Math.pow(a,M.m)*Math.pow(b,M.n);
-  const sci=v=>{ const e=Math.floor(Math.log10(v)), m=v/Math.pow(10,e); return `${m.toFixed(2)} × 10<sup>${e}</sup>`; };
+  const sci=v=>{ const e=Math.floor(Math.log10(v)), m=v/Math.pow(10,e); return `${m.toFixed(2)} × 10<sup>${String(e).replace("-","−")}</sup>`; };
   function table(){ $q(host,"tb").innerHTML=trials.length?trials.map((r,i)=>`<tr><td>${i+1}</td><td>${r[0].toFixed(2)}</td><td>${r[1].toFixed(2)}</td><td>${sci(r[2])}</td></tr>`).join(""):`<tr><td colspan="4" class="muted">No experiments yet.</td></tr>`; }
   function fill(){ parts=[]; made=0; const nA=Math.round(cA*70), nB=Math.round(cB*70); const mk=k=>({k,x:15+rnd()*(W-30),y:30+rnd()*(H-45),vx:(rnd()-.5)*90,vy:(rnd()-.5)*90}); for(let i=0;i<nA;i++) parts.push(mk("A")); for(let i=0;i<nB;i++) parts.push(mk("B")); draw(); }
   function draw(){ c.setTransform(2,0,0,2,0,0); c.clearRect(0,0,W,H); c.fillStyle="#fff"; c.fillRect(0,0,W,H); c.fillStyle="#e3f2fb"; c.fillRect(0,24,W,H-24);
@@ -20952,7 +20952,7 @@ const UNI=["#d7191c","#e6332a","#f05a28","#f7941d","#fbb040","#f9d71c","#cfe23c"
 const uni=p=>{ p=Math.max(0,Math.min(14,p)); const i=Math.min(13,Math.floor(p)); return mix(UNI[i],UNI[i+1],p-i); }; AC.uni=uni;
 const SUBST=[["Battery acid",0.8],["Stomach acid",1.5],["Lemon juice",2.3],["Cola",2.5],["Vinegar",2.9],["Orange juice",3.5],["Tomato juice",4.2],["Black coffee",5.0],["Rainwater",5.6],["Milk",6.6],["Pure water",7.0],["Blood",7.4],["Sea water",8.1],["Baking soda",8.4],["Milk of magnesia",10.5],["Household ammonia",11.6],["Bleach",12.5],["Drain cleaner",13.5]];
 AC.SUBST=SUBST;
-const tenPow=(p)=>{ const e=Math.floor(-p+1e-9), m=Math.pow(10,-p-e); return {m,e,html:(Math.abs(m-1)<.005?"1":m.toFixed(1))+" × 10<sup>"+e+"</sup>"}; };
+const tenPow=(p)=>{ const e=Math.floor(-p+1e-9), m=Math.pow(10,-p-e); return {m,e,html:(Math.abs(m-1)<.005?"1":m.toFixed(1))+" × 10<sup>"+String(e).replace("-","−")+"</sup>"}; };
 AC.PHScale=function(host,o={}){ const pohMode=o.mode==="pOH"; let v=7.0, prev=7.0;
   const L=pohMode?"pOH":"pH";
   host.innerHTML=`<div class="lab-b"><p class="how">${pohMode?"Drag the handle along the <b>pOH</b> scale or choose a substance. pOH tracks the hydroxide ion concentration, [OH<sup>−</sup>]. Watch both concentrations and the matching pH.":"Drag the handle along the scale or choose a substance. Watch the hydronium ion concentration, [H<sub>3</sub>O<sup>+</sup>], and the hydroxide ion concentration, [OH<sup>−</sup>], change as the pH moves one step at a time."}</p>
@@ -26472,7 +26472,7 @@ function num(s){ if(s==null) return NaN; s=String(s).trim().replace(/,/g,"").rep
   let m=s.match(/^([-+]?\d*\.?\d+)\s*(?:[x×*]\s*10\s*\^?\s*([-+]?\d+))?\s*[a-zA-Z/ ]*$/); if(m) return parseFloat(m[1])*(m[2]!=null?Math.pow(10,+m[2]):1);
   m=s.match(/^([-+]?\d*\.?\d+e[-+]?\d+)/i); return m?parseFloat(m[1]):NaN; }
 NUC.num=num;
-const sci=(v,d=3)=>{ if(v===0) return "0"; const e=Math.floor(Math.log10(Math.abs(v))), m=v/Math.pow(10,e); return e>=-2&&e<=4?(+v.toPrecision(d)).toLocaleString("en-US"):`${m.toFixed(d-1)} × 10<sup>${e}</sup>`; };
+const sci=(v,d=3)=>{ if(v===0) return "0"; const e=Math.floor(Math.log10(Math.abs(v))), m=v/Math.pow(10,e); return e>=-2&&e<=4?(+v.toPrecision(d)).toLocaleString("en-US"):`${m.toFixed(d-1)} × 10<sup>${String(e).replace("-","−")}</sup>`; };
 NUC.sci=sci;
 
 /* ---------- radioisotope data (classic NYS table values) ---------- */
@@ -32247,7 +32247,7 @@ if(NUC){
 }
 
 /* ---------- 2. Mystery Rate Law Lab: solve for k one step at a time ---------- */
-const sci=v=>{ if(!isFinite(v)||v<=0) return String(v); const e=Math.floor(Math.log10(v)), m=v/Math.pow(10,e); return e>=-2&&e<=2?(+v.toPrecision(3)).toString():`${m.toFixed(2)} × 10<sup>${e}</sup>`; };
+const sci=v=>{ if(!isFinite(v)||v<=0) return String(v); const e=Math.floor(Math.log10(v)), m=v/Math.pow(10,e); return e>=-2&&e<=2?(+v.toPrecision(3)).toString():`${m.toFixed(2)} × 10<sup>${String(e).replace("-","−")}</sup>`; };
 const num=s=>{ s=String(s||"").replace(/\s+/g,"").replace(/×|x|\*/g,"x").replace(/[−–]/g,"-"); let m=s.match(/^([-+]?[0-9.]+)x10\^?([-+]?\d+)$/i); if(m) return +m[1]*Math.pow(10,+m[2]); m=s.match(/^([-+]?[0-9.]+(?:e[-+]?\d+)?)/i); return m?+m[1]:NaN; };
 const near=(raw,want,tol)=>{ if(A.CALC&&A.CALC.check){ const r=A.CALC.check(raw,want,{tol}); return r===true; } const v=num(raw); return isFinite(v)&&Math.abs(v-want)<=Math.abs(want)*tol; };
 if(K&&K.RateLawLab&&!K.RateLawLab._kstep){ const old=K.RateLawLab;
@@ -46023,9 +46023,9 @@ const slide=seg=>{ if(seg._sl||!A.UI||!seg.isConnected) return; const B=[...seg.
 const VP=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value");
 const range=i=>{ if(i._rg||i.closest(".ui")) return; i._rg=true; const paint=()=>{ const lo=+(i.min||0), hi=+(i.max||100); i.style.setProperty("--p",hi>lo?(VP.get.call(i)-lo)/(hi-lo):0); };
   Object.defineProperty(i,"value",{configurable:true,get(){ return VP.get.call(this); },set(v){ VP.set.call(this,v); paint(); }}); i.addEventListener("input",paint); new MutationObserver(paint).observe(i,{attributes:true,attributeFilter:["min","max","value"]}); paint(); };
-const more=r=>{ r.querySelectorAll(".seg[data-slide]").forEach(slide); r.querySelectorAll(".lab input[type=range]").forEach(range); };
+const more=r=>{ r.querySelectorAll(".seg[data-slide]").forEach(slide); r.querySelectorAll("input[type=range]").forEach(range); };
 const start=()=>{ document.querySelectorAll(".btn").forEach(dress); more(document);
-  new MutationObserver(l=>{ const S=new Set(); for(const m of l){ const e=m.target.nodeType===1?m.target:m.target.parentElement, x=e&&e.closest(".btn"); if(x) S.add(x); for(const n of m.addedNodes) if(n.nodeType===1){ if(n.matches(".btn")) S.add(n); n.querySelectorAll(".btn").forEach(y=>S.add(y)); if(n.matches(".seg[data-slide]")) slide(n); if(n.matches(".lab input[type=range]")) range(n); more(n); } } S.forEach(dress); }).observe(document.body,{subtree:true,childList:true,characterData:true}); };
+  new MutationObserver(l=>{ const S=new Set(); for(const m of l){ const e=m.target.nodeType===1?m.target:m.target.parentElement, x=e&&e.closest(".btn"); if(x) S.add(x); for(const n of m.addedNodes) if(n.nodeType===1){ if(n.matches(".btn")) S.add(n); n.querySelectorAll(".btn").forEach(y=>S.add(y)); if(n.matches(".seg[data-slide]")) slide(n); if(n.matches("input[type=range]")) range(n); more(n); } } S.forEach(dress); }).observe(document.body,{subtree:true,childList:true,characterData:true}); };
 if(document.body) start(); else document.addEventListener("DOMContentLoaded",start);
 })();
 
