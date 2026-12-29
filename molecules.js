@@ -8,7 +8,7 @@
 (function(){ "use strict"; const A=window.AS, O=A&&A.ORG; if(!O) return; const M=A.MEET={};
 const fact=(name,page)=>`${name}, <i>${page}</i>.`, tox=n=>fact("Agency for Toxic Substances and Disease Registry",`ToxFAQs: ${n}`), cameo=n=>fact("NOAA",`CAMEO Chemicals: ${n}`);
 const SRC={
-  wlm:fact("Wood Library-Museum of Anesthesiology","Cyclopropane"), fridge:"S. Verma and H. Singh, “Why and Which Insulation Materials for Refrigerators!” International Congress of Refrigeration, 2019.",
+  cyc:fact("National Institute of Standards and Technology","NIST Chemistry WebBook: Cyclopropane")+" Boiling point.", wlm:fact("Wood Library-Museum of Anesthesiology","Cyclopropane"), fridge:"S. Verma and H. Singh, “Why and Which Insulation Materials for Refrigerators!” International Congress of Refrigeration, 2019.",
   chx:cameo("Cyclohexane"), chxe:cameo("Cyclohexene"), benz:tox("Benzene"), tol:tox("Toluene"), sty:tox("Styrene"),
   dcm:tox("Methylene Chloride"), chf:tox("Chloroform"), etcl:tox("Chloroethane"), vc:tox("Vinyl Chloride"), ref:fact("U.S. Environmental Protection Agency","Transition to New Refrigerants"), tef:fact("Science History Institute","Roy J. Plunkett"),
   meoh:fact("National Institute for Occupational Safety and Health","Emergency Response Card: Methanol"), cdc:fact("Centers for Disease Control and Prevention","Chemical Disinfectants"), eg:tox("Ethylene Glycol"), pg:fact("Agency for Toxic Substances and Disease Registry","Public Health Statement: Propylene Glycol"), gly:"L. C. Becker et al., “Safety Assessment of Glycerin as Used in Cosmetics,” <i>International Journal of Toxicology</i> 38 (2019), 6S–22S.",
@@ -20,7 +20,7 @@ const SRC={
 const CRC="Boiling points, melting points and solubility: W. M. Haynes (ed.), <i>CRC Handbook of Chemistry and Physics</i>, 97th ed., CRC Press, 2016. Solubility was measured between 19 °C and 30 °C, and for gases, with the gas at a pressure of 1 atm.";
 const SETS=M.SETS={
  rings:[
-  {s:"C1CC1",n:"cyclopropane",m:-128,b:-31,w:.05,like:"A colorless gas that catches fire and explodes easily.",use:"It was a common anesthetic for surgery from the 1930s to the 1950s. Newer anesthetics that don’t explode replaced it.",src:["wlm"]},
+  {s:"C1CC1",n:"cyclopropane",m:-128,b:-33,w:.05,like:"A colorless gas that catches fire and explodes easily.",use:"It was a common anesthetic for surgery from the 1930s to the 1950s. Newer anesthetics that don’t explode replaced it.",src:["wlm","cyc"]},
   {s:"C1CCCC1",n:"cyclopentane",m:-93,b:49,w:.016,like:"A liquid that evaporates quickly, because its boiling point is only a little above room temperature.",use:"It makes the bubbles in the plastic foam that insulates refrigerators.",src:["fridge"]},
   {s:"C1CCCCC1",n:"cyclohexane",m:7,b:81,w:.006,like:"A colorless liquid that smells like gasoline. It freezes at 7 °C, warmer than ice.",use:"It is used to make nylon, and to dissolve other substances.",src:["chx"]},
   {s:"C1=CCCCC1",n:"cyclohexene",m:-104,b:83,w:.016,like:"A colorless liquid. Its double bond can add other atoms, like the double bond of any alkene.",use:"It is used to make other chemicals.",src:["chxe"]},
