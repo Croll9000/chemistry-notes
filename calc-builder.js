@@ -8,7 +8,7 @@
 
    Three levels
      1 Easy    students drag cards into the equation (AS.SETUP, help "cards")
-     2 Medium  an outline is given, and students type into its blanks (AS.SETUP)
+     2 Medium  an outline is given, and students type every number with its unit into it (AS.SETUP, help "blanks")
      3 Hard    an empty sheet. Students write as many or as few lines as they like, in any order that works
 
    A question
@@ -430,10 +430,10 @@ function sheet(host,o){ const M=model(o.q); let rows=[]; host.innerHTML=`<div cl
     const b=bar.getBoundingClientRect(); if(b.top<0||b.bottom>innerHeight) bar.scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}); }}; }
 
 /* ================= Easy and Medium: the setups, one step below the other ================= */
-function guided(host,o){ const q=o.q, D=stepsOf(q), help=o.level===1?"cards":"numbers", got=(o.state||[]).slice(); host.innerHTML='<div class="cb-steps"></div>'; const box=host.firstChild; let gone=false;
+function guided(host,o){ const q=o.q, D=stepsOf(q), help=o.level===1?"cards":"blanks", got=(o.state||[]).slice(); host.innerHTML='<div class="cb-steps"></div>'; const box=host.firstChild; let gone=false;
   const text=r=>{ const v=got[r.from], x=num(v)*(r.k||1); return r.k===-1?(/^[−-]/.test(v)?v.replace(/^[−-]/,""):MINUS+v):r.k&&r.k!==1?show(x,Math.max(3,sfOf(v))):v; };
   const end=()=>{ const e=document.createElement("div"); e.className="cb-end"; e.setAttribute("role","status"); e.innerHTML=(D.length>1?"Every step is right. ":"")+(q.good||(D.length>1?"":"Correct.")); if(e.innerHTML) box.append(e); };
-  function step(i,first){ if(gone||i>=D.length){ end(); return; } const d=fill(D[i],text), m=S.mount(box,{...d,state:o.part&&o.part.i===i?o.part.s:null,onChange:s=>{ if(!gone&&o.onPart) o.onPart({i,s}); },title:D.length>1?`Step ${i+1}. ${d.title||""}`:"",say:d.say&&D.length>1?d.say:"",good:i===D.length-1?"Correct.":d.good||"Correct.",help,done:(v,x)=>{ if(gone) return; got[i]=x.text; o.onChange&&o.onChange(got); if(i===D.length-1) o.onDone&&o.onDone(); step(i+1); }}); if(first&&m.done&&m.value){ got[i]=m.value.text; o.onChange&&o.onChange(got); if(i===D.length-1) o.onDone&&o.onDone(); step(i+1); return; } if(!first&&i&&m.el.scrollIntoView) m.el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"nearest"}); }
+  function step(i,first){ if(gone||i>=D.length){ end(); return; } const d=fill(D[i],text), m=S.mount(box,{...d,state:o.part&&o.part.i===i?o.part.s:null,onChange:s=>{ if(!gone&&o.onPart) o.onPart({i,s}); },title:D.length>1?`Step ${i+1}. ${d.title||""}`:"",say:d.say&&D.length>1?d.say:"",good:i===D.length-1?"Correct.":d.good||"Correct.",help,done:(v,x)=>{ if(gone) return; got[i]=x.text; o.onChange&&o.onChange(got); if(i===D.length-1) o.onDone&&o.onDone(); step(i+1); }}); if(first&&m.done){ got[i]=(model(q).read(String(m.state.ans||m.value)).tokens.find(t=>t.k==="q")||{t:String(m.value)}).t; o.onChange&&o.onChange(got); if(i===D.length-1) o.onDone&&o.onDone(); step(i+1); return; } if(!first&&i&&m.el.scrollIntoView) m.el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"nearest"}); }
   /* steps that were finished on an earlier visit */
   const old=got.slice(0,D.length); got.length=0; let n=0; old.forEach((t,i)=>{ const L=build(q,i,true), d=D[i], M=model(q), w=M.steps[i].goal; got[i]=t; n++; const e=document.createElement("div"); e.className="su ok"; e.innerHTML=`${D.length>1?`<h4 class="su-t">Step ${i+1}. ${d.title||""}</h4>`:""}<div class="ml-view">${M.read(L[L.length-1]).html()}</div><div class="su-line"><b class="su-r">${S.numH(t)} ${uw(w)}</b></div>`; box.append(e); });
   step(n,true); return {end(){ gone=true; }}; }
