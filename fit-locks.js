@@ -3,8 +3,8 @@ window.FIT_LOCKS={
  "wireGauze": "xvdf4o",
  "spectrophotometer": "7ezz09",
  "balance": "5pudqr",
- "hofmann": "b38781",
+ "hofmann": "1t9eg8m",
  "fumeHood": "1pgxhma",
- "buchner": "p52wjv",
+ "buchner": "1efvqt5",
  "eyewash": "r4nmsd"
 };
