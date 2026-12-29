@@ -56,3 +56,6 @@
 .lab .lm-in>.ok-calc{gap:0;padding:14px 18px 16px;border:1px solid var(--line,#cfdde1);background:#fff;font-size:16px}.lm-in>.ok-calc>b{font-size:17px}.lm-in>.ok-calc .ok-step{margin-top:4px;padding-top:0;border:0}.lm-in>.ok-calc .cal-at{font:italic 20px/1.25 var(--f-math)}.lm-in>.ok-calc .cal-at b{font-weight:600}
 .lm-in>.ok-calc .inp{height:40px;border:2px solid var(--bx-edge,#7d8a92);border-radius:8px;font:italic 20px/1.2 var(--f-math);text-align:center}
 @media(max-width:560px){.lab .lm-in>.ok-calc{padding:12px 12px 14px}}
+/* in a numbered step of a game, the step is the frame */
+.da-step .su{margin:2px 0 0;padding:0;border:0;background:none;box-shadow:none}
+@media(max-width:560px){.su-c{font-size:17.5px;padding:3px 8px}}

@@ -7,9 +7,9 @@
 <title>Density & Identifying Substances</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=957e3c941f">
+<link rel="stylesheet" href="site.css?v=7645b6c31b">
 <link rel="stylesheet" href="boxes.css?v=8c05a11ebb">
-<link rel="stylesheet" href="setup.css?v=c283a3806d">
+<link rel="stylesheet" href="setup.css?v=48be358124">
 <link rel="stylesheet" href="math-line.css?v=927ce490e0">
 </head>
 <body>
@@ -81,7 +81,6 @@
 #dl-svg{display:block;width:100%;max-width:none;height:392px;box-sizing:border-box;background:linear-gradient(#fff 0 92.7%,#8b6b3d 92.7% 93.3%,#c9a77a 93.3%);border:1px solid var(--line);border-radius:10px;touch-action:none}
 .dl-data{margin-top:12px;padding:10px 12px 12px;background:#fff;border:1px solid var(--line);border-radius:10px}.dl-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}.dl-head h4,.dl-calc h4{margin:0;font-size:20px;color:var(--ink)}.dl-data .tbl-wrap,.dl-data table{width:100%;max-width:none;margin:0}.dl-data td,.dl-data th{text-align:center}.dl-data tbody td{height:46px}
 .dl-data input{width:92px;height:34px;box-sizing:border-box;font:16px Inter,Arial,sans-serif;text-align:center;border:1.6px solid #7d8a92;border-radius:7px;background:#fff;color:var(--ink)}.dl-data input.ok{border-color:var(--good);background:var(--good-bg)}.dl-data input.no{border-color:var(--bad);background:var(--bad-bg)}
-.nb .cx-row{flex-wrap:wrap;row-gap:30px}.nb .cx-in{width:74px}
 @media (max-width:700px){
 #dl-svg{height:auto;aspect-ratio:560/400;background:#fff}
 #dl-svg>text{font-size:20px}#ms-svg>text[font-size="14"]{font-size:17px}#dd-svg>text{font-size:16px}
@@ -326,7 +325,9 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=ec00c576a2"></script>
+<script src="site.js?v=e93a984c01"></script>
+<script src="math-line.js?v=0de38dbe3b"></script>
+<script src="setup.js?v=cb6db9a647"></script>
 <script>(function(){
 
 const A=AS, U=A.U1;
@@ -405,9 +406,9 @@ A.$("#calc-art").innerHTML=`<div style="display:flex;gap:10px;align-items:flex-e
     if(!(okm&&oki&&okf)){ msg(!A.$("#nb-m").value? "Drag the sample onto the balance and type its mass first." : !okm? "Check the mass: copy all the digits on the balance display." : !A.$("#nb-vf").value||where!=="cyl"? "Now drag the sample into the cylinder and record the final volume." : "Check your cylinder readings. Each small line is 1 mL; read the bottom of the curved surface.","bad"); stage= okm? 1:0; steps(); return; }
     stage=2; steps(); msg("✔ All three readings are correct. Now calculate the volume of the sample, then its density.","good");
     const box=A.h("div"); A.$("#nb-calc").innerHTML=""; A.$("#nb-calc").appendChild(box);
-    U.Calc(box,{lhs:{sym:"V",name:"volume of sample",unit:"mL"},form:"line",terms:[{sym:"V<sub>f</sub>",name:"final volume",unit:"mL",val:S.vf,atol:.26},"−",{sym:"V<sub>i</sub>",name:"initial volume",unit:"mL",val:S.vi,atol:.26}],ans:S.V,atol:.3,dp:1,check:(str,v)=>isNaN(v)?"Subtract the initial volume from the final volume and type the answer.":Math.abs(v-S.V)<=.3,onCorrect:()=>{
+    U.Calc(box,{lhs:{sym:"V",name:"volume of sample",unit:"mL"},form:"line",terms:[{sym:"V<sub>f</sub>",name:"final volume",unit:"mL",val:S.vf,t:S.vf.toFixed(1)},"−",{sym:"V<sub>i</sub>",name:"initial volume",unit:"mL",val:S.vi,t:S.vi.toFixed(1)}],onCorrect:()=>{
       vol=S.V; $("dl-v").textContent=S.V.toFixed(1); msg(`✔ The volume of the sample is ${S.V.toFixed(1)} mL. Now calculate its density.`,"good"); guide(); const b2=A.h("div"); A.$("#nb-calc").appendChild(b2); const D=S.mass/S.V;
-      U.Calc(b2,{lhs:{sym:"D",name:"density",unit:"g/mL"},form:"frac",num:{sym:"m",name:"mass",unit:"g",val:S.mass},den:{sym:"V",name:"volume",unit:"mL",val:S.V,atol:.3},ans:D,atol:Math.max(.02,D*.006),dp:2,check:(str,v)=>isNaN(v)?"Divide the mass by the volume and type the answer.":Math.abs(v-D)<=Math.max(.02,D*.012),onCorrect:()=>{ stage=3; $("dl-d").textContent=D.toFixed(2); steps(); msg(`✔ D = ${S.mass.toFixed(2)} g ÷ ${S.V.toFixed(1)} mL = ${D.toFixed(2)} g/mL. That matches <b>${S.metal[0].toLowerCase()}</b> (${S.metal[2].toPrecision(3)} g/cm³). Click <b>Next</b> to test another sample.`,"good"); }});
+      U.Calc(b2,{lhs:{sym:"D",name:"density",unit:"g/mL"},form:"frac",num:{sym:"m",name:"mass",unit:"g",val:S.mass,t:S.mass.toFixed(2)},den:{sym:"V",name:"volume",unit:"mL",val:S.V,t:S.V.toFixed(1)},onCorrect:()=>{ stage=3; $("dl-d").textContent=D.toFixed(2); steps(); msg(`✔ D = ${S.mass.toFixed(2)} g ÷ ${S.V.toFixed(1)} mL = ${D.toFixed(2)} g/mL. That matches <b>${S.metal[0].toLowerCase()}</b> (${S.metal[2].toPrecision(3)} g/cm³). Click <b>Next</b> to test another sample.`,"good"); }});
     }});
   });
   /* a finished sample stays in the table and in the calculations */
@@ -435,25 +436,24 @@ A.$("#calc-art").innerHTML=`<div style="display:flex;gap:10px;align-items:flex-e
 
 /* ---------- density practice (scaffolded; solve for D, m or V) ---------- */
 (function(){
-  const g=A.Game(A.$("#dc-host"),{how:"Easy: drag the unknown into its box, then drag each given value from the problem into its box. Hard: type each value. Then do the math with the calculator (top bar). Round to 3 significant figures."});
-  let lvl="easy"; g.seg("Level",[["easy","Easy"],["hard","Hard"]],lvl,x=>{ lvl=x; next(); });
+  const g=A.Game(A.$("#dc-host"),{how:"Put the given values into the equation. Then calculate the unknown, with the calculator in the top bar."});
+  let lvl="easy"; g.seg("Mode",A.HELP.modes,lvl,x=>{ lvl=x; next(); });
   g.button("New problem",()=>next(),"ghost");
-  /* Easy: values are highlighted in the problem and dragged into the formula */
-  const hv=(v,t)=>lvl==="easy"?`<span class="t7-val" data-v="${v}">${t}</span>`:t, hu=t=>lvl==="easy"?`<span class="t7-unk">${t}</span>`:t, DG=(v,t)=>lvl==="easy"?{src:A.$("#dc-q"),extras:v!=null?[{v,html:t}]:null,label:"From Step 1:"}:null;
+  const hv=(v,t)=>`<b>${t}</b>`, hu=t=>t;
   g.stage.innerHTML=`<div class="qp"><small>Problem</small><div class="qp-t" id="dc-q"></div></div><div id="dc-c1"></div><div id="dc-c2"></div>`;
-  const win=t=>{ g.win(); g.msg("✔ "+t,"good"); g.later(next,2600); }, s3=v=>v>=99.95?v.toFixed(0):v.toPrecision(3), t1=v=>v.toFixed(1);
+  const win=t=>{ g.win(); g.msg("✔ "+t+" Click <b>Next</b> for another problem.","good"); }, s3=v=>v>=99.95?v.toFixed(0):v.toPrecision(3), t1=v=>v.toFixed(1);
   function next(){ g.fresh(); g.msg(""); A.$("#dc-c1").innerHTML=""; A.$("#dc-c2").innerHTML="";
     const kind=A.pick(["D","D","m","V","disp"]); const mat=A.pick([[0.65,"wood"],[2.70,"aluminum"],[7.87,"iron"],[1.74,"magnesium"],[8.96,"copper"],[11.3,"lead"]]);
     if(kind==="D"){ const m=+(A.rand(10,200)+Math.random()).toFixed(1), V=+(A.rand(10,80)+Math.random()).toFixed(1), D=m/V; A.$("#dc-q").innerHTML=`A student is trying to identify an unknown solid. The solid has a mass of ${hv(m,t1(m)+" g")} and a volume of ${hv(V,t1(V)+" cm³")}. What is its ${hu("density")}?`;
-      U.Calc(A.$("#dc-c1"),{drag:DG(),lhs:{sym:"D",name:"density",unit:"g/cm³"},form:"frac",num:{sym:"m",name:"mass",unit:"g",val:m},den:{sym:"V",name:"volume",unit:"cm³",val:V},ans:D,ansText:s3(D),atol:Math.max(.011,D*.005),onCorrect:()=>win(`D = ${t1(m)} g ÷ ${t1(V)} cm³ = ${s3(D)} g/cm³`),onWrong:()=>g.lose()}); }
+      U.Calc(A.$("#dc-c1"),{help:A.HELP.level[lvl],lhs:{sym:"D",name:"density",unit:"g/cm³"},form:"frac",num:{sym:"m",name:"mass",unit:"g",val:m,t:t1(m)},den:{sym:"V",name:"volume",unit:"cm³",val:V,t:t1(V)},onCorrect:()=>win(`D = ${t1(m)} g ÷ ${t1(V)} cm³ = ${s3(D)} g/cm³.`),onWrong:()=>g.lose()}); }
     else if(kind==="m"){ const D=mat[0], V=+(A.rand(10,40)+A.pick([0,.5])).toFixed(1), m=D*V; A.$("#dc-q").innerHTML=`A ${mat[1]==="wood"?"carpenter":"machine shop"} cuts a piece of ${mat[1]} (density ${hv(D,D.toPrecision(3)+" g/cm³")}) with a volume of ${hv(V,t1(V)+" cm³")}. What is its ${hu("mass")}?`;
-      U.Calc(A.$("#dc-c1"),{drag:DG(),lhs:{sym:"D",name:"density",unit:"g/cm³",val:D},form:"frac",num:{sym:"m",name:"mass",unit:"g",unk:true},den:{sym:"V",name:"volume",unit:"cm³",val:V},ans:m,ansText:s3(m),atol:Math.max(.011,m*.003),onCorrect:()=>win(`${D.toPrecision(3)} g/cm³ = m ÷ ${t1(V)} cm³, so m = ${s3(m)} g`),onWrong:()=>g.lose()}); }
+      U.Calc(A.$("#dc-c1"),{help:A.HELP.level[lvl],lhs:{sym:"D",name:"density",unit:"g/cm³",val:D,t:D.toPrecision(3)},form:"frac",num:{sym:"m",name:"mass",unit:"g",unk:true},den:{sym:"V",name:"volume",unit:"cm³",val:V,t:t1(V)},onCorrect:()=>win(`${D.toPrecision(3)} g/cm³ = m ÷ ${t1(V)} cm³, so m = ${s3(m)} g.`),onWrong:()=>g.lose()}); }
     else if(kind==="V"){ const D=mat[0], m=+(A.rand(10,250)+Math.random()).toFixed(1), V=m/D; A.$("#dc-q").innerHTML=`A ${mat[1]==="wood"?"carpenter":"scrap yard"} weighs a piece of ${mat[1]} (density ${hv(D,D.toPrecision(3)+" g/cm³")}) and finds that its mass is ${hv(m,t1(m)+" g")}. What is its ${hu("volume")}?`;
-      U.Calc(A.$("#dc-c1"),{drag:DG(),lhs:{sym:"D",name:"density",unit:"g/cm³",val:D},form:"frac",num:{sym:"m",name:"mass",unit:"g",val:m},den:{sym:"V",name:"volume",unit:"cm³",unk:true},ans:V,ansText:s3(V),atol:Math.max(.011,V*.004),onCorrect:()=>win(`${D.toPrecision(3)} g/cm³ = ${t1(m)} g ÷ V, so V = ${s3(V)} cm³`),onWrong:()=>g.lose()}); }
+      U.Calc(A.$("#dc-c1"),{help:A.HELP.level[lvl],lhs:{sym:"D",name:"density",unit:"g/cm³",val:D,t:D.toPrecision(3)},form:"frac",num:{sym:"m",name:"mass",unit:"g",val:m,t:t1(m)},den:{sym:"V",name:"volume",unit:"cm³",unk:true},onCorrect:()=>win(`${D.toPrecision(3)} g/cm³ = ${t1(m)} g ÷ V, so V = ${s3(V)} cm³.`),onWrong:()=>g.lose()}); }
     else if(kind==="cube"){ const sd=A.pick([1.5,2.0,2.5,3.0]), V=sd*sd*sd, m=+(V*mat[0]).toFixed(1), D=m/V; A.$("#dc-q").innerHTML=`A cube is ${hv(sd,sd.toFixed(1)+" cm")} on each side and has a mass of ${hv(m,m+" g")}. What is its density? <span class="muted">(First find the volume.)</span>`;
-      U.Calc(A.$("#dc-c1"),{drag:DG(),lhs:{sym:"V",name:"volume",unit:"cm³"},form:"line",terms:[{sym:"l",name:"length",unit:"cm",val:sd},"×",{sym:"w",name:"width",unit:"cm",val:sd},"×",{sym:"h",name:"height",unit:"cm",val:sd}],ans:V,atol:.02,dp:3,onWrong:()=>g.lose(),onCorrect:()=>U.Calc(A.$("#dc-c2"),{drag:DG(+V.toFixed(3),`${V.toFixed(3)} cm³`),lhs:{sym:"D",name:"density",unit:"g/cm³"},form:"frac",num:{sym:"m",name:"mass",unit:"g",val:m},den:{sym:"V",name:"volume",unit:"cm³",val:V,atol:.02},ans:D,ansText:s3(D),atol:Math.max(.011,D*.005),onCorrect:()=>win(`V = ${V.toFixed(3)} cm³, so D = ${m} ÷ ${V.toFixed(3)} = ${D.toFixed(2)} g/cm³`),onWrong:()=>g.lose()})}); }
+      U.Calc(A.$("#dc-c1"),{help:A.HELP.level[lvl],lhs:{sym:"V",name:"volume",unit:"cm³"},form:"line",terms:[{sym:"l",name:"length",unit:"cm",val:sd,t:sd.toFixed(1)},"×",{sym:"w",name:"width",unit:"cm",val:sd,t:sd.toFixed(1)},"×",{sym:"h",name:"height",unit:"cm",val:sd,t:sd.toFixed(1)}],onWrong:()=>g.lose(),onCorrect:()=>U.Calc(A.$("#dc-c2"),{help:A.HELP.level[lvl],lhs:{sym:"D",name:"density",unit:"g/cm³"},form:"frac",num:{sym:"m",name:"mass",unit:"g",val:m,t:t1(m)},den:{sym:"V",name:"volume",unit:"cm³",val:V,t:V.toFixed(3),sf:2},onCorrect:()=>win(`V = ${V.toFixed(3)} cm³, so D = ${m} ÷ ${V.toFixed(3)} = ${D.toFixed(2)} g/cm³.`),onWrong:()=>g.lose()})}); }
     else { const vi=A.rand(10,30), o=A.rand(10,20), m=+(o*A.pick([2.70,7.13,8.96,11.3])).toFixed(1), D=m/o; A.$("#dc-q").innerHTML=`A rock with a mass of ${hv(m,t1(m)+" g")} raises the water in a graduated cylinder from ${hv(vi,vi+".0 mL")} to ${hv(vi+o,(vi+o)+".0 mL")}. What is its density? <span class="muted">(First find the volume.)</span>`;
-      U.Calc(A.$("#dc-c1"),{drag:DG(),lhs:{sym:"V",name:"volume of rock",unit:"mL"},form:"line",terms:[{sym:"V<sub>f</sub>",name:"final volume",unit:"mL",val:vi+o},"−",{sym:"V<sub>i</sub>",name:"initial volume",unit:"mL",val:vi}],ans:o,strict:true,atol:.02,dp:1,onWrong:()=>g.lose(),onCorrect:()=>U.Calc(A.$("#dc-c2"),{drag:DG(o,`${o}.0 mL`),lhs:{sym:"D",name:"density",unit:"g/mL"},form:"frac",num:{sym:"m",name:"mass",unit:"g",val:m},den:{sym:"V",name:"volume",unit:"mL",val:o},ans:D,ansText:s3(D),atol:Math.max(.011,D*.005),onCorrect:()=>win(`V = ${o}.0 mL, so D = ${t1(m)} g ÷ ${o}.0 mL = ${s3(D)} g/mL`),onWrong:()=>g.lose()})}); }
+      U.Calc(A.$("#dc-c1"),{help:A.HELP.level[lvl],lhs:{sym:"V",name:"volume of rock",unit:"mL"},form:"line",terms:[{sym:"V<sub>f</sub>",name:"final volume",unit:"mL",val:vi+o,t:(vi+o)+".0"},"−",{sym:"V<sub>i</sub>",name:"initial volume",unit:"mL",val:vi,t:vi+".0"}],onWrong:()=>g.lose(),onCorrect:()=>U.Calc(A.$("#dc-c2"),{help:A.HELP.level[lvl],lhs:{sym:"D",name:"density",unit:"g/mL"},form:"frac",num:{sym:"m",name:"mass",unit:"g",val:m,t:t1(m)},den:{sym:"V",name:"volume",unit:"mL",val:o,t:o+".0"},onCorrect:()=>win(`V = ${o}.0 mL, so D = ${t1(m)} g ÷ ${o}.0 mL = ${s3(D)} g/mL.`),onWrong:()=>g.lose()})}); }
   }
   next();
 })();
@@ -534,9 +534,9 @@ A.$("#be-art").innerHTML=`<div style="display:flex;gap:6px;align-items:flex-end;
     stage=2; steps(); A.$("#dd-check").hidden=true; msg("✔ Measurements recorded. Now calculate the volume, then the density.","good");
     const c1=A.h("div"), c2=A.h("div"); A.$("#dd-calc").append(c1,c2); const D=cur.m/cur.V, Vt=cur.shape==="cube"?cur.V.toPrecision(3):cur.V.toFixed(1);
     /* the volume was rounded in the step before, so the rounded value and a density worked out from it are both right */
-    const dens=()=>U.Calc(c2,{lhs:{sym:"D",name:"density",unit:"g/cm³"},form:"frac",num:{sym:"m",name:"mass",unit:"g",val:cur.m},den:{sym:"V",name:"volume",unit:cur.shape==="cube"?"cm³":"mL",val:cur.V,atol:.0501},ans:D,dp:2,check:(str,v)=>isNaN(v)?"Divide the mass by the volume and type the answer.":Math.abs(v-D)<=Math.max(.02,D*.012),onCorrect:()=>{ stage=3; steps(); msg(`✔ D = ${cur.m.toFixed(2)} g ÷ ${Vt} ${cur.shape==="cube"?"cm³":"mL"} = ${D.toFixed(2)} g/cm³. Now click the matching metal in the table.`,"good"); table(); }});
-    if(cur.shape==="cube") U.Calc(c1,{lhs:{sym:"V",name:"volume",unit:"cm³"},form:"line",terms:[{sym:"l",name:"length",unit:"cm",val:cur.side},"×",{sym:"w",name:"width",unit:"cm",val:cur.side},"×",{sym:"h",name:"height",unit:"cm",val:cur.side}],ans:cur.V,ansText:Vt,onCorrect:dens});
-    else U.Calc(c1,{lhs:{sym:"V",name:"volume of sample",unit:"mL"},form:"line",terms:[{sym:"V<sub>f</sub>",name:"final volume",unit:"mL",val:cur.v1,atol:.26},"−",{sym:"V<sub>i</sub>",name:"initial volume",unit:"mL",val:cur.v0,atol:.26}],ans:cur.V,strict:true,atol:.3,dp:1,onCorrect:dens});
+    const dens=v0=>U.Calc(c2,{lhs:{sym:"D",name:"density",unit:"g/cm³"},form:"frac",num:{sym:"m",name:"mass",unit:"g",val:cur.m,t:cur.m.toFixed(2)},den:{sym:"V",name:"volume",unit:cur.shape==="cube"?"cm³":"mL",val:cur.V,t:Vt,or:[cur.V,+cur.V.toPrecision(3),+cur.V.toPrecision(2),...(v0!=null?[v0]:[])]},onCorrect:()=>{ stage=3; steps(); msg(`✔ D = ${cur.m.toFixed(2)} g ÷ ${Vt} ${cur.shape==="cube"?"cm³":"mL"} = ${D.toFixed(2)} g/cm³. Now click the matching metal in the table.`,"good"); table(); }});
+    if(cur.shape==="cube") U.Calc(c1,{lhs:{sym:"V",name:"volume",unit:"cm³"},form:"line",terms:[{sym:"l",name:"length",unit:"cm",val:cur.side,t:cur.side.toFixed(2)},"×",{sym:"w",name:"width",unit:"cm",val:cur.side,t:cur.side.toFixed(2)},"×",{sym:"h",name:"height",unit:"cm",val:cur.side,t:cur.side.toFixed(2)}],onCorrect:dens});
+    else U.Calc(c1,{lhs:{sym:"V",name:"volume of sample",unit:"mL"},form:"line",terms:[{sym:"V<sub>f</sub>",name:"final volume",unit:"mL",val:cur.v1,t:cur.v1.toFixed(1)},"−",{sym:"V<sub>i</sub>",name:"initial volume",unit:"mL",val:cur.v0,t:cur.v0.toFixed(1)}],onCorrect:dens});
   });
   function table(){ A.$("#dd-tblwrap").innerHTML=`<div class="tbl-wrap" style="margin-top:8px"><table class="nt dd-table" id="dd-tbl"><tr><th>Metal</th><th>Density (g/cm³)</th></tr>${LIST.map(([n,sy,d],i)=>`<tr class="pick" data-i="${i}"><td>${n} (${sy})</td><td>${d.toPrecision(3)}</td></tr>`).join("")}</table></div>`;
     A.$$("#dd-tbl tr.pick").forEach(r=>r.addEventListener("click",()=>{ if(stage!==3) return; A.$$("#dd-tbl tr").forEach(x=>x.classList.toggle("sel",x===r)); const n=LIST[+r.dataset.i][0]; if(n===cur.name){ stage=4; steps(); solved++; A.$("#dd-score").textContent=`Solved ${solved}`; msg(`✔ Case closed: it’s <b>${cur.name}</b> (${cur.D.toPrecision(3)} g/cm³). Density is intensive, so it identifies the metal no matter how big the sample is. Press New mystery sample for another case.`,"good"); } else msg("Look for the density closest to the one you calculated.","bad"); })); }
@@ -584,7 +584,7 @@ A.$("#be-art").innerHTML=`<div style="display:flex;gap:6px;align-items:flex-end;
     [["ms-mp",a],["ms-bp",b]].forEach(([id,k])=>{ const e=A.$("#"+id); if(e.value){ e.classList.toggle("ok",k); e.classList.toggle("no",!k); } });
     if(!(a&&b)){ msg("Not yet. The melting point is the temperature that stays constant while the solid melts; the boiling point stays constant while the liquid boils. Watch the thermometer during those times.","bad"); return; }
     if(useC&&!A.$("#ms-conv").dataset.done){ const mpC=v("ms-mp"), bpC=v("ms-bp"), box=A.$("#ms-conv"); box.innerHTML=`<p style="margin:8px 0 0"><b>The table is in kelvin.</b> Convert both readings: K = °C + 273.15</p>`; const c1=A.h("div"), c2=A.h("div"); box.append(c1,c2);
-      const mk=(host,name,c,after)=>U.Calc(host,{lhs:{sym:"K",name:name+" (K)",unit:"K"},form:"line",terms:[{sym:"°C",name:name+" (°C)",unit:"°C",val:c,atol:.05},"+",{sym:"273.15",name:"constant",val:273.15,atol:.16}],ans:c+273.15,strict:true,atol:.51,dp:2,onCorrect:after});
+      const mk=(host,name,c,after)=>U.Calc(host,{lhs:{sym:"K",name:name+" (K)",unit:"K"},form:"line",terms:[{sym:"°C",name:name+" (°C)",unit:"°C",val:c},"+",{sym:"273.15"}],onCorrect:()=>after()});
       msg("✔ Readings recorded. Now convert them to kelvin.","good");
       mk(c1,"melting point",mpC,()=>mk(c2,"boiling point",bpC,()=>{ box.dataset.done="1"; A.$("#ms-check").click(); }));
       return; }
@@ -608,8 +608,6 @@ A.QSet(A.$("#lq-explore"),[{"type": "mc", "stem": "In the Density Explorer, two 
 A.QSet(A.$("#lq-dlab"),[{"type": "num", "stem": "A student wants to identify a piece of scrap metal with a mass of 27.0 g. When the metal is placed in a graduated cylinder, the water level rises from 20.0 mL to 30.0 mL. What is its density?", "ans": 2.7, "tol": 0.01, "explain": "V = 30.0 − 20.0 = 10.0 mL. D = 27.0 g ÷ 10.0 mL = 2.70 g/mL.", "unit": "g/mL"}],{id:"lq-dlab",title:"Lab Questions"});
 
 })();</script>
-<script src="math-line.js?v=0de38dbe3b"></script>
-<script src="setup.js?v=2b32948985"></script>
 <script src="calc-builder.js?v=decb5e8f76"></script>
 <script src="calc-questions.js?v=22062ca23c"></script>
 <script>AS.CALCPAD.lesson(document.getElementById("calcpad-host"),"m-density");</script>

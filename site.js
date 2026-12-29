@@ -1704,7 +1704,7 @@ A.Game = function(host, o={}){
   /* one place for Check in every game: a single Check button drawn inside the puzzle moves up to the top-right buttons */
   let adopted=null, home=null;
   const adopt=()=>{ const own=[...btns.querySelectorAll("button")].some(b=>b!==adopted&&/^check$/i.test(b.textContent.trim())); if(own) return;
-    const cands=[...Element.prototype.querySelectorAll.call(st.stage,"button")].filter(b=>/^check$/i.test(b.textContent.trim())&&!b.closest(".skf,.xc,.snb"));
+    const cands=[...Element.prototype.querySelectorAll.call(st.stage,"button")].filter(b=>/^check$/i.test(b.textContent.trim())&&!b.closest(".skf,.xc,.snb,.su"));
     if(cands.length===1){ const b=cands[0];
       if(adopted&&adopted!==b&&adopted.isConnected&&!(b._clk||b.onclick)&&(adopted._clk||0)>(adopted._clkA||0)){ home=b.parentNode; b.remove(); adopted._clkA=adopted._clk; adopted.hidden=!home.isConnected||!!home.closest("[hidden]"); return; }
       if(adopted&&adopted!==b) adopted.remove(); b._clkA=b._clk||0; home=b.parentNode; b.classList.remove("sm"); b.style.marginTop=""; btns.insertBefore(b,btns.firstChild); adopted=b; }
@@ -2135,74 +2135,14 @@ U.cylinder=(max,level,o={})=>{ const W=o.w||140, H=o.h||300, x0=W/2-26, cw=52, t
 /* densities: CRC Handbook, 91st ed. (g/cm³, room temperature) */
 U.DENSITY = [["Aluminum","Al",2.70],["Iron","Fe",7.87],["Copper","Cu",8.96],["Zinc","Zn",7.13],["Tin","Sn",7.29],["Titanium","Ti",4.51],["Magnesium","Mg",1.74],["Silver","Ag",10.5],["Nickel","Ni",8.90],["Lead","Pb",11.3],["Gold","Au",19.3],["Chromium","Cr",7.15]];
 
-/* ---------------- scaffolded calculation: the formula, then dotted boxes to plug numbers into ----------------
-   spec: {lhs:{sym:"D",name:"density",unit:"g/cm³"}, form:"frac"|"line",
-          num:{sym,name,unit,val}, den:{...}            (frac)
-          terms:[{sym,name,unit,val},"×",{...}]           (line; ops are strings)
-          ans: value, tol: relative tolerance (default .02), dp: decimals shown in feedback, onCorrect(fn) } */
-U.Calc = (host, spec)=>{
-  /* Nov 26: every box shows its unit right beside it, in the same font as the rest of the calculator (his standard for all calculation games) */
-  const uu=t=>t.unit?`<span class="cx-u">${t.unit}</span>`:"";
-  const box=(t,i)=>`<span class="cx-slot"><span class="cx-bu"><input class="cx-in" data-i="${i}"${t.factor?' data-sup="factor"':""} inputmode="text" autocomplete="off" aria-label="${t.name} (${t.unit})">${uu(t)}</span><small>${t.name}</small></span>`;
-  const symb=(t)=> /^[\d°]/.test(t.sym)? `<b class="cx-op">${t.sym}</b>` : `<i>${t.sym}</i>`;
-  /* solving for a quantity that is not on the left: the equation stays as written, the unknown shows "?" and the student does the algebra */
-  const all= spec.form==="frac"? [spec.num,spec.den] : spec.terms.filter(t=>typeof t!=="string"), unkT=all.find(t=>t.unk), solving=!!unkT;
-  const terms=(solving?[spec.lhs]:[]).concat(all.filter(t=>!t.unk));
-  const qbox=t=>`<span class="cx-slot cx-unk"><span class="cx-bu"><span class="cx-q">?</span>${uu(t)}</span><small>${t.name}</small></span>`;
-  let fsym, fbox, k=solving?1:0; const bx=t=>t.unk? qbox(t) : box(t,k++);
-  if(spec.form==="frac"){ fsym=`<span class="cx-frac"><span>${symb(spec.num)}</span><span>${symb(spec.den)}</span></span>`; fbox=`<span class="cx-frac"><span>${bx(spec.num)}</span><span>${bx(spec.den)}</span></span>`; }
-  else { fsym=spec.terms.map(t=>typeof t==="string"?`<b class="cx-op">${t}</b>`:symb(t)).join(""); fbox=spec.terms.map(t=>typeof t==="string"?`<b class="cx-op">${t}</b>`:bx(t)).join(""); }
-  const ansT=solving?unkT:spec.lhs;
-  if(spec.tail){ fsym+=`<b class="cx-op">${spec.tail}</b>`; fbox+=`<b class="cx-op">${spec.tail}</b>`; }
-  const root=A.h("div",{class:"cx"});
-  root.innerHTML=`<div class="cx-row cx-sym">${symb(spec.lhs)}<b class="cx-op">=</b>${fsym}</div>
-   ${solving? `<div class="cx-row">${box(spec.lhs,0)}<b class="cx-op">=</b>${fbox}</div><div class="cx-row cx-solve">${symb(unkT)}<b class="cx-op">=</b><span class="cx-slot"><span class="cx-bu"><input class="cx-in cx-ans" inputmode="text" autocomplete="off" aria-label="${unkT.name}">${uu(unkT)}</span><small>${unkT.name}</small></span></div>`
-     : `<div class="cx-row">${symb(spec.lhs)}<b class="cx-op">=</b>${fbox}<b class="cx-op">=</b><span class="cx-slot cx-unk"><span class="cx-bu"><input class="cx-in cx-ans" inputmode="text" autocomplete="off" aria-label="${spec.lhs.name}">${uu(spec.lhs)}</span><small>${spec.lhs.name}</small></span></div>`}
-   <div class="cx-btns"><button type="button" class="btn sm">Check</button></div><div class="status cx-msg" aria-live="polite"></div>`;
-  host.innerHTML=""; host.appendChild(root);
-  const ins=[...root.querySelectorAll(".cx-in:not(.cx-ans)")].sort((a,b)=>a.dataset.i-b.dataset.i), ans=root.querySelector(".cx-ans"), msg=root.querySelector(".cx-msg");
-  const num=v=>{ const s=A.unsup(String(v)).trim().replace(/[−–]/g,"-").replace(/,/g,"").replace(/\s+/g,""); const m=s.match(/^(-?[\d.]*)[x×*]?10\^\(?(-?\d+)\)?$/); if(m&&s.includes("^")){ const c=m[1]===""||m[1]==="-"? (m[1]==="-"?-1:1) : parseFloat(m[1]); return c*Math.pow(10,+m[2]); } return /^-?(\d+\.?\d*|\.\d+)(e-?\d+)?$/i.test(s)? parseFloat(s) : NaN; };
-  /* Nov 14: spec.drag={src:problem element whose .t7-val spans carry data-v, extras:[{v,html}]} → drag the values out of the problem instead of typing them */
-  let dd=null;
-  if(spec.drag&&A.TextDrag){ root.classList.add("cx-dd"); const tag="cx"+(++U._cxN||(U._cxN=1)), vals={};
-    ins.forEach(el=>{ el.readOnly=true; el.tabIndex=-1; el.insertAdjacentHTML("beforebegin",`<span class="tx-body"></span>`); });
-    const sources=A.$$(".t7-val",spec.drag.src).map((el,i)=>{ const id=tag+"v"+i; vals[id]=+el.dataset.v; return {id,el,html:el.innerHTML}; });
-    const extras=(spec.drag.extras||[]).map((x,i)=>{ const id=tag+"x"+i; vals[id]=x.v; return {id,html:x.html}; });
-    const pool=A.h("div",{class:"tx-pool"}), tip=A.h("div",{class:"tx-tip"},spec.drag.tip||"Drag each value from the problem into its box. Drag a value out of a box to remove it.");
-    root.insertBefore(tip,root.querySelector(".cx-btns")); root.insertBefore(pool,tip);
-    dd=A.TextDrag({root:document,reuse:true,sources,extras,pool,poolLabel:spec.drag.label,targets:ins.map((el,i)=>({el:el.closest(".cx-slot"),id:tag+"s"+i})),
-      onChange:()=>{ ins.forEach(el=>{ el.value=""; el.classList.remove("ok","no"); }); Object.entries(dd.placement()).forEach(([cid,sl])=>{ if(sl) ins[+sl.slice(tag.length+1)].value=String(vals[dd.baseOf(cid)]); }); }}); }
-  /* Nov 26: in drag mode, the student also drags the unknown (a .t7-unk word in the problem) onto the box it belongs in before solving */
-  let unkOK=true; const unkSrc=spec.drag&&spec.drag.src&&spec.drag.src.querySelector(".t7-unk"), unkTgt=root.querySelector(".cx-unk");
-  if(unkSrc&&unkTgt){ unkOK=false; unkTgt.classList.add("cx-wait"); unkTgt.querySelector(".cx-bu").insertAdjacentHTML("afterbegin",`<span class="cx-drop">drag the unknown here</span>`); if(ans) ans.disabled=true;
-    unkSrc.classList.add("t7-unk-on"); unkSrc.setAttribute("tabindex","0"); unkSrc.title="Drag the unknown into its box";
-    const place=()=>{ unkOK=true; unkTgt.classList.remove("cx-wait"); unkTgt.classList.add("cx-idd"); const d=unkTgt.querySelector(".cx-drop"); d&&d.remove(); unkSrc.classList.remove("t7-unk-on"); unkSrc.classList.add("t7-unk-done"); if(ans){ ans.disabled=false; } msg.className="status cx-msg"; msg.innerHTML=`The unknown is the <b>${ansT.name}</b>. Now drag the given values into their boxes.`; };
-    const over=(x,y)=>{ const r=unkTgt.getBoundingClientRect(); return x>=r.left-10&&x<=r.right+10&&y>=r.top-10&&y<=r.bottom+10; };
-    unkSrc.addEventListener("pointerdown",e=>{ if(unkOK) return; e.preventDefault(); const sx=e.clientX, sy=e.clientY; let gh=null;
-      const mv=ev=>{ if(!gh&&Math.hypot(ev.clientX-sx,ev.clientY-sy)>5){ gh=A.h("div",{class:"cx-ghost"},unkSrc.innerHTML); document.body.appendChild(gh); unkTgt.classList.add("cx-hot"); } if(gh){ gh.style.left=ev.clientX+8+"px"; gh.style.top=ev.clientY-14+"px"; } };
-      const up=ev=>{ window.removeEventListener("pointermove",mv); window.removeEventListener("pointerup",up); unkTgt.classList.remove("cx-hot"); if(gh){ gh.remove(); if(over(ev.clientX,ev.clientY)) place(); } else { unkSrc.classList.toggle("armed"); } };
-      window.addEventListener("pointermove",mv); window.addEventListener("pointerup",up); });
-    unkTgt.addEventListener("click",()=>{ if(!unkOK&&unkSrc.classList.contains("armed")) place(); });
-    unkSrc.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); place(); } });
-    msg.className="status cx-msg"; msg.innerHTML=`First find the <b>unknown</b> in the problem and drag it into the box marked “drag the unknown here.”`; }
-  const near=(a,b,tol)=>Math.abs(a-b)<=Math.max(Math.abs(b)*tol, Math.abs(b)<0.05? 1e-15 : 1e-9+(tol<0.01?0.005:0.011));
-  let done=false;
-  function check(){
-    if(done) return; let bad=[];
-    if(!unkOK){ msg.className="status cx-msg bad"; msg.innerHTML="First drag the <b>unknown</b> from the problem into its box."; return; }
-    if(dd){ const left=ins.filter(el=>!el.value.trim()).length; if(left){ msg.className="status cx-msg warn"; msg.innerHTML=left===1?"One box is still empty. Drag a value from the problem into it.":`${left} boxes are still empty. Drag a value from the problem into each one.`; return; } }
-    ins.forEach((el,i)=>{ const ok= terms[i].atol!=null? Math.abs(num(el.value)-terms[i].val)<=terms[i].atol : near(num(el.value),terms[i].val,.005); el.classList.toggle("ok",ok); el.classList.toggle("no",!ok); if(!ok) bad.push(terms[i].name); }); dd&&dd.mark((c,sl)=>ins[+sl.split("s").pop()].classList.contains("ok"));
-    if(bad.length){ ans.classList.remove("ok","no"); msg.className="status cx-msg bad"; msg.innerHTML=`Check the box${bad.length>1?"es":""} for <b>${bad.join("</b> and <b>")}</b>. Plug in the measured values first.`; spec.onWrong&&spec.onWrong(); return; }
-    const a=num(ans.value), ck=spec.check? spec.check(ans.value,a) : spec.strict? null : A.lenient(ans.value,spec.ans,spec.round||{sf:spec.sf||3}), ok= ck!=null? ck===true : spec.atol!=null? Math.abs(a-spec.ans)<=spec.atol : near(a,spec.ans,spec.tol??.02);
-    if(typeof ck==="string"){ ans.classList.remove("no","ok"); msg.className="status cx-msg warn"; msg.innerHTML=ck; spec.onWrong&&spec.onWrong(); return; }
-    ans.classList.toggle("ok",ok); ans.classList.toggle("no",!ok);
-    if(ok){ done=true; dd&&dd.lock(); msg.className="status cx-msg good"; msg.innerHTML=`✔ ${ansT.sym} = ${spec.ansText??spec.ans.toFixed(spec.dp??2)} ${ansT.unit||""}`; spec.onCorrect&&spec.onCorrect(); }
-    else { msg.className="status cx-msg bad"; msg.innerHTML= isNaN(a)? "Now do the math and type the answer in the last box." : solving? `Your numbers are in the right place, but the value of ${ansT.sym} isn’t right. Rearrange the equation to get ${ansT.sym} by itself, then calculate (use the calculator in the top bar).` : `Your numbers are in the right place, but the answer isn’t right. Redo the ${spec.form==="frac"?"division":"math"} (use the calculator in the top bar).`; spec.onWrong&&spec.onWrong(); }
-  }
-  root.querySelector("button").addEventListener("click",check);
-  root.addEventListener("keydown",e=>{ if(e.key==="Enter") check(); });
-  return {root, check, reset(){ done=false; [...ins,ans].forEach(e=>{e.value="";e.classList.remove("ok","no");}); msg.className="status cx-msg"; msg.innerHTML=""; }};
-};
+/* ---------------- a calculation with one formula, made with AS.SETUP (setup.js) ----------------
+   spec: {lhs:{sym:"D",name:"density",unit:"g/cm³"}, form:"frac"|"line", num, den (frac), terms:[{sym,name,unit,val,t},"×",{...}] (line; ops are strings), tail:"× 100",
+          help:"cards"|"blanks"|"write" (without it students type the numbers), onCorrect(answer), onWrong}
+   t = the number as it is written, such as "25.0". or = other accepted values. unk:true marks the unknown when it is not on the left; then lhs has a val.
+   A symbol that is a number, such as 273.15, stands in the formula as it is */
+U.Calc=(host,spec)=>{ const key=t=>t.sym.replace(/<[^>]*>|\s/g,""), part=t=>typeof t==="string"?` ${t.replace("−","-")} `:/^[\d.]+$/.test(t.sym)?t.sym:key(t), all=[spec.lhs,...(spec.form==="frac"?[spec.num,spec.den]:spec.terms.filter(t=>typeof t!=="string"))], unk=all.find(t=>t.unk)||spec.lhs, vars={};
+  all.filter(t=>!/^[\d.]+$/.test(t.sym)).forEach(t=>{ vars[key(t)]={h:t.sym,n:t.name,u:t.unit||undefined,...(t.type?{type:t.type}:{}),...(t===unk?{}:{t:String(t.t??t.val).replace("-","−"),...(t.or?{or:t.or}:{}),...(t.sf?{sf:t.sf}:{}),...(t.exact?{exact:true}:{})})}; });
+  host.innerHTML=""; return A.SETUP.mount(host,{help:spec.help||"numbers",formula:`${key(spec.lhs)} = ${spec.form==="frac"?`${key(spec.num)} / ${key(spec.den)}`:spec.terms.map(part).join("")}${spec.tail?" "+spec.tail:""}`,find:key(unk),vars,...(spec.sf?{ans:{sf:spec.sf}}:{}),onMiss:()=>spec.onWrong&&spec.onWrong(),done:(v,x)=>spec.onCorrect&&spec.onCorrect(v,x)}); };
 
 /* ---------- Atom Counter (bonds page and Unit Practice) ---------- */
 U.AtomCounter=function(host){
@@ -2579,7 +2519,7 @@ L.MetricGame=function(host){
   const PFX=[["k",3,"kilo"],["c",-2,"centi"],["m",-3,"milli"],["μ",-6,"micro"],["n",-9,"nano"]];
   const BASE={m:["m","meters"],g:["g","grams"],L:["L","liters"],J:["J","joules"],s:["s","seconds"]};
   const OK={m:["k","c","m","μ","n"],g:["k","m","μ"],L:["m","μ"],J:["k"],s:["m","μ","n"]};
-  const g=A.Game(host,{how:"Decide which unit is larger, plug the numbers into the dotted boxes, then calculate. You can type the factor as 1000, or as 10, a space, then the exponent (10 3 becomes 10³)."});
+  const g=A.Game(host,{how:"Decide which unit is larger, put the numbers into the equation, and then calculate. You can type the factor as 1000 or as 10^3."});
   g.button("New problem",()=>next(),"ghost");
   g.stage.innerHTML=`<div class="qp"><small>Convert</small><div class="qp-t num" id="mc-q"></div></div><h4 class="stp"><b>1</b>Multiply or divide?</h4><div class="qc"><div class="qc-o col" id="mc-o"></div></div><h4 class="stp locked" id="mc-h2"><b>2</b>Plug in the numbers and calculate</h4><div id="mc-c"></div>`;
   const nice=v=>{ const a=Math.abs(v); if(a!==0&&(a>=1e7||a<1e-4)) return L.sci(v,Math.min(6,String(+v.toPrecision(6)).replace(/[^\d]/g,"").replace(/^0+/,"").length||1)).html; return L.commas(String(+v.toPrecision(8))); };
@@ -2592,11 +2532,11 @@ L.MetricGame=function(host){
     const F=Math.pow(10,Math.abs(p[1])), FT=P10(Math.abs(p[1])); const toSmaller= toBase? p[1]>0 : p[1]<0;
     [["mul",`Larger unit → smaller unit: multiply by ${FT}`],["div",`Smaller unit → larger unit: divide by ${FT}`]].forEach(([k,t])=>{ const bt=A.h("button",{type:"button"},t); bt.addEventListener("click",()=>{ if(O.dataset.done) return; const right= (k==="mul")===toSmaller;
       if(!right){ bt.classList.add("wrong"); g.lose(); g.msg(`Which unit is larger, ${from} or ${to}? ${toSmaller? `A ${from} is larger than a ${to}, so you need more of them: multiply.` : `A ${from} is smaller than a ${to}, so you need fewer of them: divide.`}`,"bad"); return; }
-      bt.classList.add("right"); O.dataset.done=1; A.$("#mc-h2").classList.remove("locked"); g.msg("✔ Now fill in the dotted boxes.","good");
-      const term1={sym:"given",name:"given",unit:from,val:v}, term2={sym:"factor",name:"factor",unit:"",val:F,factor:true}, rnd={sf:Math.max(2,L.sigCount(String(v))||3)};
-      U1C(A.$("#mc-c"), toSmaller? {lhs:{sym:"answer",name:"answer",unit:to},form:"line",terms:[term1,"×",term2],ans,round:rnd,ansText:nice(ans),onCorrect:()=>win(),onWrong:()=>g.lose()}
-                              : {lhs:{sym:"answer",name:"answer",unit:to},form:"line",terms:[term1,"÷",term2],ans,round:rnd,ansText:nice(ans),onCorrect:()=>win(),onWrong:()=>g.lose()});
-      const win=()=>{ g.win(); g.msg(`✔ ${v} ${from} = ${nice(ans)} ${to}. ${toSmaller?`A ${to} is smaller than a ${from}, so there are more of them.`:`A ${to} is larger than a ${from}, so there are fewer of them.`}`,"good"); g.later(next,3200); };
+      bt.classList.add("right"); O.dataset.done=1; A.$("#mc-h2").classList.remove("locked"); g.msg("✔ Now fill in the boxes.","good");
+      const term1={sym:"given",name:"given value",unit:from,val:v}, term2={sym:"factor",name:"factor",unit:"",val:F,exact:true}, W=()=>win();
+      U1C(A.$("#mc-c"), toSmaller? {lhs:{sym:"answer",name:"answer",unit:to},form:"line",terms:[term1,"×",term2],onCorrect:W,onWrong:()=>g.lose()}
+                              : {lhs:{sym:"answer",name:"answer",unit:to},form:"line",terms:[term1,"÷",term2],onCorrect:W,onWrong:()=>g.lose()});
+      const win=()=>{ g.win(); g.msg(`✔ ${v} ${from} = ${nice(ans)} ${to}. ${toSmaller?`A ${to} is smaller than a ${from}, so there are more of them.`:`A ${to} is larger than a ${from}, so there are fewer of them.`} Click <b>Next</b> for another one.`,"good"); };
     }); O.appendChild(bt); }); }
   const U1C=(h,s)=>A.U1.Calc(h,s);
   next();
@@ -2764,47 +2704,39 @@ L.PlaceTrials=function(host){
     A.$("#pt-q").innerHTML=`Make three measurements of the ${ctx[0]} that are ${goal[1]}.`; draw(); }
   next();
 };
-L.peCalc=function(host,meas,acc,u,dp,onDone,onWrong,drag){
+L.peCalc=function(host,meas,acc,u,dp,onDone,onWrong,help){
   const h1=A.h("h4",{class:"stp"},"<b>1</b>Find the difference: measured − accepted"), c1=A.h("div"), h2=A.h("h4",{class:"stp locked"},"<b>2</b>Divide by the accepted value and multiply by 100"), c2=A.h("div"); host.innerHTML=""; host.append(h1,c1,h2,c2);
   const diff=meas-acc, pe=diff/acc*100;
-  U.Calc(c1,{drag:drag||null,lhs:{sym:"difference",name:"difference",unit:u},form:"line",terms:[{sym:"measured",name:"measured value",unit:u,val:meas,atol:Math.pow(10,-dp)/2},"−",{sym:"accepted",name:"accepted value",unit:u,val:acc,atol:Math.pow(10,-dp)/2}],ans:diff,round:{dp},ansText:diff.toFixed(dp),onWrong,onCorrect:()=>{ h2.classList.remove("locked");
-    U.Calc(c2,{drag:drag?{src:A.h("div"),extras:A.shuffle([{v:+diff.toFixed(dp),html:`${diff.toFixed(dp).replace("-","−")} ${u} <small>(difference, Step 1)</small>`},{v:acc,html:`${acc.toFixed(dp)} ${u} <small>(accepted)</small>`},{v:meas,html:`${meas.toFixed(dp)} ${u} <small>(measured)</small>`}]),label:"Values to use:",tip:"Drag each value from the list below into its box. Drag a value out of a box to remove it."}:null,lhs:{sym:"% error",name:"percent error",unit:"%"},form:"frac",num:{sym:"difference",name:"difference",unit:u,val:diff,atol:Math.pow(10,-dp)*0.6},den:{sym:"accepted",name:"accepted value",unit:u,val:acc,atol:Math.pow(10,-dp)/2},tail:"× 100",ans:pe,round:{sf:Math.max(1,Math.min(L.sigCount(Math.abs(diff).toFixed(dp))||1,L.sigCount(acc.toFixed(dp))||3))},ansText:L.fmtSigAny?String(+pe.toPrecision(3)):pe.toFixed(2),onWrong,onCorrect:()=>onDone(pe)});
-  }});
+  const A0={sym:"accepted",name:"accepted value",unit:u,val:acc,t:acc.toFixed(dp)};
+  U.Calc(c1,{help,lhs:{sym:"difference",name:"difference",unit:u},form:"line",terms:[{sym:"measured",name:"measured value",unit:u,val:meas,t:meas.toFixed(dp)},"−",A0],onWrong,onCorrect:v=>{ h2.classList.remove("locked");
+    U.Calc(c2,{help,lhs:{sym:"% error",name:"percent error",unit:"%",type:["percent error","error"]},form:"frac",num:{sym:"difference",name:"difference",unit:u,val:diff,t:diff.toFixed(dp)},den:A0,tail:"× 100",onWrong,onCorrect:()=>onDone(pe)}); }});
 };
 L.PEGame=function(host){
-  const g=A.Game(host,{how:"Work through the two steps. Easy: drag each value from the problem into its box. Hard: type each value. Use the calculator in the top bar."});
-  let lvl="easy"; g.seg("Level",[["easy","Easy"],["hard","Hard"]],lvl,x=>{ lvl=x; next(); });
+  const g=A.Game(host,{how:"Work through the two steps. Use the calculator in the top bar."});
+  let lvl="easy"; g.seg("Mode",A.HELP.modes,lvl,x=>{ lvl=x; next(); });
   g.button("New problem",()=>next(),"ghost");
   g.stage.innerHTML=`<div class="qp"><small>Problem</small><div class="qp-t txt" id="pe-q"></div></div><div id="pe-c"></div>`;
-  const hv=(v,t)=>lvl==="easy"?`<span class="t7-val" data-v="${v}">${t}</span>`:t;
   const CTX=[["the density of copper","g/cm³",8.96,2],["the boiling point of ethanol","°C",78.4,1],["the density of aluminum","g/cm³",2.70,2],["the mass of a 25.00-g standard","g",25.00,2],["the melting point of a sample of tin","°C",231.9,1],["the percent by mass of water in a hydrate","%",36.0,1],["the density of water at 20 °C","g/mL",0.998,3]];
   function next(){ g.fresh(); g.msg(""); const [nm,u,acc,dp]=A.pick(CTX); let meas; do{ meas=+(acc*(1+(Math.random()*2-1)*0.12)).toFixed(dp); }while(meas===acc);
-    A.$("#pe-q").innerHTML=`A student measured ${nm} to be ${hv(meas,meas.toFixed(dp)+" "+u)}. The accepted value is ${hv(acc,acc.toFixed(dp)+" "+u)}. What is the percent error?`;
-    L.peCalc(A.$("#pe-c"),meas,acc,u,dp,pe=>{ g.win(); g.msg(`✔ Percent error = ${+pe.toPrecision(3)}%`,"good"); g.later(next,3000); },()=>g.lose(),lvl==="easy"?{src:A.$("#pe-q")}:null); }
+    A.$("#pe-q").innerHTML=`A student measured ${nm} to be <b>${meas.toFixed(dp)} ${u}</b>. The accepted value is <b>${acc.toFixed(dp)} ${u}</b>. What is the percent error?`;
+    L.peCalc(A.$("#pe-c"),meas,acc,u,dp,pe=>{ g.win(); g.msg(`✔ ${pe>0?"The measured value is too high, so the percent error is positive.":"The measured value is too low, so the percent error is negative."} Click <b>Next</b> for another problem.`,"good"); },()=>g.lose(),A.HELP.level[lvl]); }
   next();
 };
 }
 { /* temperature conversions */
 const U=A.U1;
 L.TempGame=function(host){
-  const g=A.Game(host,{how:"Plug the given temperature and 273.15 into the dotted boxes, then calculate."});
+  const g=A.Game(host,{how:"Type the temperature that you know into the equation. Then calculate the other one."});
   let mode="mix"; g.seg("Convert",[["mix","Mixed"],["CK","°C → K"],["KC","K → °C"]],"mix",v=>{ mode=v; next(); });
   g.button("New temperature",()=>next(),"ghost");
   g.stage.innerHTML=`<div class="qp"><small>Convert</small><div class="qp-t num" id="tc-q"></div><div style="font-size:15px;color:#5f6b72;margin-top:4px">K = °C + 273.15</div></div><div id="tc-c"></div>`;
   const neg=t=>String(t).replace("-","−");
-  /* after each wrong try: name a mistake in the 273.15 box, and after three tries give the setup and Show me */
-  let calc=null, miss=0; const wrong=(vals,ans,setup)=>{ g.lose(); miss++; const m=calc&&calc.root.querySelector(".cx-msg"), ins=calc?[...calc.root.querySelectorAll(".cx-in")]:[]; if(!m) return;
-    const c=L.num(ins[1].value), first=L.num(ins[0].value); if(c===273) m.innerHTML="Use <b>273.15</b> for the constant, not 273."; else if(c===vals[0]&&first===273.15) m.innerHTML="The two numbers are in each other’s boxes. Read the label under each box."; else if(c<0&&Math.abs(c+273.15)<.01) m.innerHTML="The constant is <b>+273.15</b>. It does not have a negative sign.";
-    if(miss>=3){ m.insertAdjacentHTML("beforeend",` <b>Setup:</b> ${setup} <button type="button" class="btn ghost sm" data-show>Show me</button>`); show=()=>{ helped=true; [...vals,ans].forEach((v,i)=>ins[i].value=String(v)); calc.check(); }; } };
-  let show=null; host.addEventListener("click",e=>{ if(show&&e.target.closest("[data-show]")) show(); }); /* on the host because the message is rewritten after it is shown */
-  let helped=false;
-  function next(){ g.fresh(); g.msg(""); miss=0; helped=false; const m= mode==="mix"? A.pick(["CK","KC"]) : mode; const dp=A.pick([0,0,1]);
+  function next(){ g.fresh(); g.msg(""); const m= mode==="mix"? A.pick(["CK","KC"]) : mode; const dp=A.pick([0,0,1]);
     if(m==="CK"){ let c; do c=+(A.rand(-2500,2500)/10).toFixed(dp); while(!dp&&c%10===0); /* 90 °C would leave the zero unclear */ const k=c+273.15; A.$("#tc-q").innerHTML=`${A.CTX.temp(c,neg(c.toFixed(dp))+" °C","kelvin")}${neg(c.toFixed(dp))} °C = ? K`;
-      calc=U.Calc(A.$("#tc-c"),{lhs:{sym:"K",name:"temperature",unit:"K"},form:"line",terms:[{sym:"°C",name:"Celsius temperature",unit:"°C",val:c,atol:.001},"+",{sym:"273.15",name:"constant",unit:"",val:273.15,atol:.001}],ans:k,ansText:`${k.toFixed(2)} → ${L.roundDp(k,dp).toFixed(dp)}`,check:v=>chk(v,k,dp),onCorrect:()=>win(`${neg(c.toFixed(dp))} °C + 273.15 = ${k.toFixed(2)} → ${L.roundDp(k,dp).toFixed(dp)} K`),onWrong:()=>wrong([c,273.15],L.roundDp(k,dp).toFixed(dp),`K = ${neg(c.toFixed(dp))} + 273.15`)}); }
+      U.Calc(A.$("#tc-c"),{lhs:{sym:"K",name:"Kelvin temperature",unit:"K"},form:"line",terms:[{sym:"°C",name:"Celsius temperature",unit:"°C",val:c,t:c.toFixed(dp)},"+",{sym:"273.15"}],onCorrect:win,onWrong:()=>g.lose()}); }
     else { let k; do k=+(A.rand(150,6000)/10).toFixed(dp); while(!dp&&k%10===0); const c=k-273.15; A.$("#tc-q").innerHTML=`${A.CTX.temp(c,k.toFixed(dp)+" K","degrees Celsius")}${k.toFixed(dp)} K = ? °C`;
-      calc=U.Calc(A.$("#tc-c"),{lhs:{sym:"K",name:"Kelvin temperature",unit:"K",val:k,atol:.001},form:"line",terms:[{sym:"°C",name:"Celsius temperature",unit:"°C",unk:true},"+",{sym:"273.15",name:"constant",unit:"",val:273.15,atol:.001}],ans:c,ansText:neg(`${c.toFixed(2)} → `)+neg(L.roundDp(c,dp).toFixed(dp)),check:v=>chk(v,c,dp),onCorrect:()=>win(`${k.toFixed(dp)} K = °C + 273.15, so °C = ${neg(c.toFixed(2))} → ${neg(L.roundDp(c,dp).toFixed(dp))} °C`),onWrong:()=>wrong([k,273.15],L.roundDp(c,dp).toFixed(dp),`°C = ${k.toFixed(dp)} − 273.15`)}); } }
-  function chk(v,exact,dp){ const x=L.num(v); if(isNaN(x)) return A.numMsg(v); if(Math.abs(x+exact)<0.6&&Math.abs(exact)>1) return "Check the sign. Kelvin is always 273.15 more than Celsius."; return A.lenient(v,exact,{dp,abs:Math.max(.16,1.01*Math.pow(10,-dp))}); }
-  const win=t=>{ if(!helped) g.win(); g.msg("✔ "+t+(helped?". Try the next one on your own to count it.":""),"good"); g.later(next,2800); };
+      U.Calc(A.$("#tc-c"),{lhs:{sym:"K",name:"Kelvin temperature",unit:"K",val:k,t:k.toFixed(dp)},form:"line",terms:[{sym:"°C",name:"Celsius temperature",unit:"°C",unk:true},"+",{sym:"273.15"}],onCorrect:win,onWrong:()=>g.lose()}); } }
+  const win=()=>{ g.win(); g.msg("✔ The Kelvin number is always 273.15 more than the Celsius number. Click <b>Next</b> for another one.","good"); };
   next();
 };
 }
@@ -2831,74 +2763,31 @@ const fmtN=n=>{ if(n===1) return "1"; const a=Math.abs(n); { const e0=Math.round
 const nice=v=>{ const a=Math.abs(v); if(a>=1e5||a<1e-3){ const e=Math.floor(Math.log10(a)); return `${+(v/Math.pow(10,e)).toPrecision(4)} × ${P(e)}`; } return L.commas(String(+v.toPrecision(5))); };
 
 L.DABuilder=function(host,opt={}){
-  const g=A.Game(host,{how:"Drag a quantity card into each box (or tap a card, then tap a box). Each conversion factor uses the two sides of one equivalence: put the unit you want to cancel on the bottom."});
+  const g=A.Game(host,{how:"Set up the conversion factors so that every unit cancels except the one you want. Then calculate the answer."});
   if(opt.eq) Object.assign(EQ,opt.eq);
   let lvl="mix"; /* opt.moles: true turns on mole/particle problems (Stoichiometry unit); opt.probs replaces the problem list (gas pressure units) */ if(!opt.probs) g.seg("Problems",[["mix","Mixed"],["one","Metric: 1 step"],["two","Metric: 2 steps"],["life","Everyday units"]].concat(opt.moles?[["mol","Moles"]]:[]),"mix",v=>{ lvl=v; next(); });
-  let mode="easy"; g.seg("Mode",[["easy","Easy"],["med","Medium"],["hard","Hard"]],mode,v=>{ mode=v; next(); });
+  let mode="easy"; g.seg("Mode",A.HELP.modes,mode,v=>{ mode=v; mount(); });
   g.button("New problem",()=>next(),"ghost");
   g.stage.innerHTML=`<div class="dab"><div class="qp"><small>Problem</small><div class="qp-t txt" id="da-q"></div></div>
    <div class="da-step"><h4><b>1</b>Relevant equivalences (not all of them are needed):</h4><div class="da-eqlist" id="da-eqs"></div></div>
-   <div class="da-step"><h4><b>2</b>Set up the conversion factor(s): given unit on the bottom, desired unit on top.</h4><div id="da-ch"></div><div class="da-eq" id="da-eq"></div><div class="dd-pool" id="da-pool" style="margin-top:8px;justify-content:center"></div><div class="center" style="margin-top:8px"><button class="btn" type="button" id="da-chk">Check setup</button></div></div>
-   <div class="da-step locked" id="da-s6"><h4><b>3</b>Multiply by the numbers on top, divide by the numbers on the bottom.</h4><div class="mth" id="da-math" style="font-size:19px"></div><div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><span class="cx-slot"><input class="cx-in" id="da-ans" style="width:200px" inputmode="decimal" autocomplete="off" aria-label="answer"><small id="da-ansu">answer</small></span><button class="btn sm" type="button" id="da-go" style="margin-left:6px">Check</button></div><p class="muted" style="margin:18px 0 0;font-size:14px">For scientific notation, type x10, a space, then the exponent: 2.5 x10 4 becomes 2.5 × 10⁴.</p></div></div>`;
-  let P0=null, dd=null, cards=[], CH=null; const H=A.HELP(g); /*p22*/
-  const fmtN0=n=>A.HELP.num(+n,6);
-  const plan=()=>{ let cur=P0.from==="day"?"day":P0.from; return P0.path.map(k=>{ const [x,y]=EQ[k]; const bot=x[1]===cur?x:y, top=bot===x?y:x; cur=top[1]; return {k,top,bot,side:bot===x?0:1}; }); };
-  const setupTxt=()=>plan().map((f,i)=>`factor ${i+1} has ${f.bot[1]} on the bottom and ${f.top[1]} on top`).join("; ")+".";
-  function fillSetup(){ if(CH){ CH.fill("g",plan().map(f=>[fmtN0(f.top[0]),f.top[1],fmtN0(f.bot[0]),f.bot[1]]),"w"); check(); return; }
-    const kd=el=>el&&el.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}));
-    plan().forEach((f,i)=>{ [[f.k+"_"+(1-f.side),"t"+i],[f.k+"_"+f.side,"b"+i]].forEach(([cid,sl])=>{ kd(g.root.querySelector(`.dd-card[data-cid="${cid}"]`)); kd(A.$(`#da-eq .da-slot[data-s="${sl}"]`)); }); }); check(); }
-  const setupHelp=()=>({setup:setupTxt,fill:fillSetup});
+   <div class="da-step"><h4><b>2</b>Set up the conversion, and then calculate.</h4><div id="da-su"></div></div></div>`;
+  let P0=null, eqs=[];
+  /* the conversion factors in order: [top, bottom] */
+  const qn=([n,u])=>({t:A.HELP.t(n),u,exact:n!==6.02e23}), plan=()=>{ let cur=P0.from; return P0.path.map(k=>{ const [x,y]=EQ[k], f=x[1]===cur?[y,x]:[x,y]; cur=f[0][1]; return f.map(qn); }); };
   function pickProb(){ if(opt.probs) return A.pick(opt.probs); const pool=PROBS.filter(p=> !opt.moles && (p[2].includes("mol")||p[0]==="mol"||p[1]==="mol")? false : lvl==="mix"? true : lvl==="one"? p[2].length===1&&p[0]!=="mol"&&p[1]!=="mol" : lvl==="two"? p[2].length===2&&!/mi|h|day|yd/.test(p[0]) : lvl==="life"? /mi|^h$|day|yd/.test(p[0]) : p[2].includes("mol")); return A.pick(pool); }
-  function next(){ g.fresh(); g.msg(""); H.reset(); const [from,to,path,dis,[lo,hi]]=pickProb();
+  function next(){ const [from,to,path,dis,[lo,hi]]=pickProb();
     let v= from==="particles"? +(lo*Math.pow(hi/lo,Math.random())).toPrecision(3) : +(lo+Math.random()*(hi-lo)).toPrecision(A.pick([2,3]));
     /* the last digit is never 0, so the number of sig figs is clear (68 mmHg or 684 mmHg, not 700 mmHg or 0.6 atm) */
     if(from!=="particles"&&from!=="day") for(let k=0;k<60&&(L.sigCount(String(v))<2||/0$/.test(String(v)));k++) v=+(lo+Math.random()*(hi-lo)).toPrecision(A.pick([2,3]));
     if(from==="day") v=A.rand(2,7); P0={from,to,path,dis,v,k:path.length}; const vTxt= from==="particles"? fmtN(v) : L.commas(String(v));
-    const build=mode!=="easy", S0=(h,k,id)=>build&&A.chainSrc?A.chainSrc(h,k,id):h;
-    { const s1=S0(`<span class="mth" style="font-size:22px">${from==="day"? vTxt+"&thinsp;"+un("days") : q(vTxt,from)}</span>`,"start","g"), s2=S0(`<span class="mth" style="font-size:22px">${un(to)}</span>`,"end","w"); A.$("#da-q").innerHTML=A.CTX.conv(from,to,v,s1,s2)||`Convert ${s1} to ${s2}.`; }
-    A.$("#da-eqs").closest(".da-step").hidden=mode==="hard"; A.$("#da-eq").hidden=build; A.$("#da-pool").hidden=build; A.$("#da-ch").innerHTML=""; CH=null; g.root.classList.toggle("ch-on",build);
-    A.$("#da-eq").closest(".da-step").querySelector("h4").innerHTML=build? "<b>2</b>Build the setup: drag in the starting quantity, empty conversion factors and the unit you want. Type the number and unit on the top and bottom of each factor." : "<b>2</b>Set up the conversion factor(s): given unit on the bottom, desired unit on top.";
-    if(build){ const fu=from==="day"?"day":from; CH=A.Chain(A.$("#da-ch"),{root:g.root,starts:{g:{n:v,u:fu,txt:vTxt}},ends:{w:{u:to}},label:x=>x.u==="day"?`${x.txt}&thinsp;${un("days")}`:q(x.txt,x.u),wantLabel:w=>un(w.u),parse:(n,u)=>L.readQ(n,u),valid:(t,b)=>L.validQ(t,b),key:x=>x.u,keyW:w=>w.u,keyText:k=>k,say:(m,c)=>g.msg(m,c),more:"Go through the base unit (m, g, L or s), or add another factor.",
-      help:"Drag the <b>starting quantity</b> and the <b>unit you want</b> from the problem into the setup. Then drag empty conversion factors in and type a number and a unit on the top and bottom of each. For powers of ten, type 1e-3 or 10^-3."}); }
-    const eqs=A.shuffle([...path,...dis]);
+    { const s1=`<span class="mth" style="font-size:22px">${from==="day"? vTxt+"&thinsp;"+un("days") : q(vTxt,from)}</span>`, s2=`<span class="mth" style="font-size:22px">${un(to)}</span>`; A.$("#da-q").innerHTML=A.CTX.conv(from,to,v,s1,s2)||`Convert ${s1} to ${s2}.`; }
+    eqs=A.shuffle([...path,...dis]);
     A.$("#da-eqs").innerHTML=eqs.map(k=>{ const [[a,au],[b,bu]]=EQ[k]; return `<span class="e">${fmtN(a)} ${un(au)} = ${fmtN(b)} ${un(bu)}</span>`; }).join("");
-    let fr=""; for(let i=0;i<P0.k;i++) fr+=`<span class="da-fr"><span class="pr pl">(</span><span class="st"><span class="da-slot top" data-s="t${i}"></span><span class="da-bar"></span><span class="da-slot bot" data-s="b${i}"></span></span><span class="pr pR">)</span></span>`;
-    A.$("#da-eq").innerHTML=`<span class="da-given" id="da-given">${from==="day"? vTxt+"&thinsp;"+un("days") : q(vTxt,from)}</span>${fr}<span class="da-want">= <span class="blank">?</span> ${un(to)}</span>`;
-    cards=[]; eqs.forEach(k=>{ EQ[k].forEach(([n,u],side)=>cards.push({id:k+"_"+side,eq:k,n,u,html:`${fmtN(n)}<i style="color:${uc(u)}">${u}</i>`})); });
-    const pool=A.$("#da-pool"); dd=A.DragDrop({root:g.root,pool,mode:"later",targets:A.$$("#da-eq .da-slot").map(el=>({el,id:el.dataset.s})),cards:A.shuffle(cards).map(c=>({id:c.id,html:c.html,label:`${c.n} ${c.u}`})),onChange:()=>{}});
-    A.$$("#da-pool .dd-card").forEach(c=>c.classList.add("qcard"));
-    A.$("#da-s6").classList.add("locked"); A.$("#da-math").innerHTML=""; A.$("#da-ans").value=""; A.$("#da-ans").classList.remove("ok","no"); A.$("#da-ansu").textContent=`answer (${A.subUnit?A.subUnit(to):to})`; A.$("#da-chk").disabled=false; }
-  function check(){ if(CH){ const r=CH.check(); if(!r.ok){ if(/^(Drag|Type a)/.test(r.msg)){ g.msg(r.msg,"warn"); return; } g.lose(); CH.mark(false,r.bad||[]); H.miss("setup",r.msg,setupHelp()); return; } CH.mark(true); CH.lock(); A.$("#da-chk").disabled=true; g.msg("✔ The setup is correct. Watch the units cancel, then calculate (Step 3).","good");
-      P0.ans=r.ans; try{ P0.fac=[r.factors.map(f=>f.t.n),r.factors.map(f=>f.b.n)]; }catch(e){ P0.fac=null; } const pw=t=>/×|<sup>|e/.test(t)? `(${t})` : t; const gT=P0.from==="particles"?fmtN(P0.v):L.commas(String(P0.v)); const tops=r.factors.map(f=>fmtN(f.t.n)), bots=r.factors.map(f=>fmtN(f.b.n));
-      A.$("#da-math").innerHTML=`${pw(gT)} × ${tops.map(n=>`(${n})`).join(" × ")} ÷ ${bots.length>1? "("+bots.map(n=>pw(n)).join(" × ")+")" : pw(bots[0])} = ?`; A.$("#da-s6").classList.remove("locked"); return; }
-    const pl=dd.placement(), at={}; Object.entries(pl).forEach(([cid,s])=>{ if(s) at[s]=cards.find(c=>c.id===cid); });
-    for(let i=0;i<P0.k;i++) if(!at["t"+i]||!at["b"+i]){ g.msg("Fill every box first: each conversion factor needs a top and a bottom.","warn"); return; }
-    let cur=P0.from, bad=null;
-    /* two cards make a valid factor when they are the two sides of ANY listed equivalence (cards with the same value and unit are interchangeable) */
-    const same=(t,b)=>Object.values(EQ).some(([[x,xu],[y,yu]])=>(+x===+t.n&&xu===t.u&&+y===+b.n&&yu===b.u)||(+x===+b.n&&xu===b.u&&+y===+t.n&&yu===t.u));
-    /* any order of the factors is fine when every unit cancels and only the wanted unit is left */
-    const anyOK=(()=>{ const cnt={}, ad=(k,d)=>{ cnt[k]=(cnt[k]||0)+d; }; ad(cur,1); for(let i=0;i<P0.k;i++){ const t=at["t"+i], b=at["b"+i]; if(!same(t,b)) return false; ad(t.u,1); ad(b.u,-1); } const left=Object.entries(cnt).filter(([,n])=>n!==0); return left.length===1&&left[0][0]===P0.to&&left[0][1]===1; })();
-    if(anyOK) cur=P0.to; else
-    for(let i=0;i<P0.k;i++){ const t=at["t"+i], b=at["b"+i];
-      if(!same(t,b)){ bad=`In conversion factor ${i+1}, the top and bottom must be the two sides of the same equivalence (equal amounts), like ${fmtN(EQ[b.eq][0][0])} ${EQ[b.eq][0][1]} and ${fmtN(EQ[b.eq][1][0])} ${EQ[b.eq][1][1]}.`; break; }
-      if(b.u!==cur){ bad= t.u===cur? `Conversion factor ${i+1} is upside down. The unit you are canceling (${cur}) must be on the bottom.` : `The bottom of conversion factor ${i+1} must have the unit you need to cancel: ${cur}.`; break; }
-      cur=t.u; }
-    if(!bad&&cur!==P0.to) bad=`After canceling, you are left with ${cur}, but you want ${P0.to}. ${P0.k>1?"Go through the base unit: the first factor converts to the base unit, the second converts to the desired unit.":""}`;
-    if(bad){ g.lose(); H.miss("setup",bad,setupHelp()); dd.mark(()=>false); return; }
-    dd.mark(()=>true); A.$("#da-chk").disabled=true; g.msg("✔ The setup is correct. Watch the units cancel, then calculate (Step 3).","good");
-    /* step 5: strike the canceled units */
-    const gi=A.$("#da-given i"); gi&&gi.classList.add("xu");
-    for(let i=0;i<P0.k;i++){ const bi=A.$(`#da-eq .da-slot[data-s="b${i}"] i`); bi&&setTimeout(()=>bi.classList.add("xu"),200+i*350); if(i<P0.k-1){ const ti=A.$(`#da-eq .da-slot[data-s="t${i}"] i`); ti&&setTimeout(()=>ti.classList.add("xu"),380+i*350); } }
-    const tops=[...Array(P0.k).keys()].map(i=>at["t"+i].n), bots=[...Array(P0.k).keys()].map(i=>at["b"+i].n);
-    P0.ans=P0.v*tops.reduce((a,b)=>a*b,1)/bots.reduce((a,b)=>a*b,1); P0.fac=[tops,bots];
-    const pw=t=>t.includes("×")||t.includes("<sup>")? `(${t})` : t; const gT=P0.from==="particles"?fmtN(P0.v):L.commas(String(P0.v)); A.$("#da-math").innerHTML=`${pw(gT)} × ${tops.map(n=>`(${fmtN(n)})`).join(" × ")} ÷ ${bots.length>1? "("+bots.map(n=>pw(fmtN(n))).join(" × ")+")" : pw(fmtN(bots[0]))} = ?`;
-    A.$("#da-s6").classList.remove("locked"); }
-  function go(){ if(P0.ans==null||A.$("#da-s6").classList.contains("locked")){ g.msg("Check your setup first. Then calculate the answer.","warn"); return; } const v=L.num(A.$("#da-ans").value); const r=isNaN(v)? false : A.lenient(A.$("#da-ans").value,P0.ans,{sf:P0.from==="day"?3:Math.max(2,L.sigCount(String(P0.v))||3),early:(A.CALC&&A.CALC.earlyChain&&P0.fac)?A.CALC.earlyChain(P0.v,P0.fac[0],P0.fac[1]):undefined}); if(typeof r==="string"){ g.lose(); g.msg(r,"warn"); return; } const ok=r===true; const i=A.$("#da-ans"); i.classList.toggle("ok",ok); i.classList.toggle("no",!ok);
-    if(ok){ H.win(); /* the answer is shown with the same number of sig figs as the given value */ const shown=nice(+P0.ans.toPrecision(P0.from==="day"?3:Math.max(2,L.sigCount(String(P0.v))||3))); A.$$("#da-eq .blank, #da-ch .blank").forEach(b=>b.innerHTML=shown); g.msg(`✔ ${P0.from==="particles"?fmtN(P0.v):L.commas(String(P0.v))} ${P0.from} = ${shown} ${P0.to}. Check: the answer has the desired unit.`,"good"); H.done(); if(!H.helped) g.later(next,4200); }
-    else { if(isNaN(v)){ i.classList.remove("no"); g.msg("Type your answer in the box first.","warn"); return; } g.lose(); H.miss("ans",Math.abs(v*P0.ans)>0&&Math.abs(Math.log10(Math.abs(v/P0.ans)))>1.5? "That’s off by a power of 10. Use parentheses around numbers in scientific notation, and divide by everything on the bottom." : "Recheck the multiplication and division.",{setup:()=>P0.fac?`${fmtN0(P0.v)} × ${P0.fac[0].map(fmtN0).join(" × ")} ÷ ${P0.fac[1].length>1?"("+P0.fac[1].map(fmtN0).join(" × ")+")":fmtN0(P0.fac[1][0])}`:"",fill:()=>{ A.$("#da-ans").value=A.HELP.ans(P0.ans,P0.from==="day"?3:Math.max(2,L.sigCount(String(P0.v))||3)); go(); }}); } }
-  A.$("#da-chk").addEventListener("click",check); A.$("#da-go").addEventListener("click",go);
-  A.HELP.enter(g.stage,"#da-ch .ty-n, #da-ch .ty-u",()=>{ if(!A.$("#da-chk").disabled) check(); }); A.HELP.clearRed(g.stage);
-  host._dab={P:()=>P0,help:()=>H,plan:()=>plan(),fillSetup:()=>fillSetup()}; A.$("#da-ans").addEventListener("keydown",e=>{ if(e.key==="Enter") go(); });
+    mount(); }
+  /* the same problem again when the student picks another mode */
+  function mount(){ g.fresh(); g.msg(""); const {from,to,v,path}=P0, day=from==="day"; A.$("#da-eqs").closest(".da-step").hidden=mode==="hard"; A.$("#da-su").closest(".da-step").querySelector("h4 b").textContent=mode==="hard"?"1":"2";
+    A.HELP.mount(g,A.$("#da-su"),mode,{start:{t:from==="particles"?A.HELP.num(v):String(v),u:from,exact:day},factors:plan(),want:{u:to},facts:eqs.map(k=>EQ[k].map(qn)),extra:eqs.filter(k=>!path.includes(k)).flatMap(k=>EQ[k].map(qn)),
+      ans:day?{}:{sf:L.sigCount(from==="particles"?v.toExponential().split("e")[0]:String(v))||3},done:()=>{ g.win(); g.msg(`✔ The answer has the unit you want, ${to}. Click <b>Next</b> for another problem.`,"good"); }}); }
   next();
 };
 L.WhichFactor=function(host,opt={}){
@@ -7666,21 +7555,19 @@ S.qIcon=(u,sz=34)=>{ const k=ucl(u), v=`<svg viewBox="0 0 40 40" width="${sz}" h
   if(k==="particles") return v+[[10,12],[22,9],[31,16],[14,24],[26,24],[9,33],[20,33],[32,31]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="#2E75D6" stroke="#174f99"/>`).join("")+`</svg>`;
   if(k==="mol") return v+`<rect x="5" y="9" width="30" height="24" rx="3" fill="#fde7e7" stroke="#c40000" stroke-width="1.6"/><text x="20" y="25" text-anchor="middle" font-family="Inter,Arial" font-size="11" font-weight="800" fill="#c40000">mol</text></svg>`;
   return v+`</svg>`; };
-S.Converter=function(host,o){ let done=0, mode="drag";
-  const g=A.Game(host,{how:o.how||"Read the problem. Drag a card into each box (or tap a card, then tap a box). Each conversion factor uses the two sides of one equivalence: put the unit you want to cancel on the bottom.",scoreText:()=>`Solved ${done}`});
-  let P0=null, dd=null, cards=[], eqs=[], lvl=o.levels?o.levels[0][0]:null; const H=A.HELP(g); /*p22*/
+S.Converter=function(host,o){ let done=0, mode="easy";
+  const g=A.Game(host,{how:o.how||"Read the problem. Set up the conversion factors so that every unit cancels except the one you want. Then calculate the answer.",scoreText:()=>`Solved ${done}`});
+  let P0=null, eqs=[], lvl=o.levels?o.levels[0][0]:null; const H=A.HELP(g); /*p22*/
   if(o.levels) g.seg(o.levelLabel||"Problems",o.levels,lvl,v=>{ lvl=v; next(); });
-  if(o.typed!==false) g.seg("Mode",[["drag","Easy"],["med","Medium"],["hard","Hard"]],mode,v=>{ mode=v; next(); });
+  if(o.typed!==false) g.seg("Mode",A.HELP.modes,mode,v=>{ mode=v; next(); });
   g.button("New problem",()=>next(),"ghost");
   g.stage.innerHTML=`<div class="dab"><div class="qp"><small>Problem</small><div class="qp-t txt" data-r="q"></div></div>
    <div class="s6-map" data-r="map"></div>
    <div class="da-step"><h4><b>1</b>Equivalences you can use (not all of them are needed):</h4><div class="da-eqlist" data-r="eqs"></div></div>
    <div class="da-step" data-r="smm" hidden><h4><b>1b</b>Calculate the molar mass you need (use the periodic table).</h4><div data-r="mm" class="s6-mmwrap"></div></div>
-   <div class="da-step" data-r="s2"><h4><b>2</b><span data-r="s2h">Set up the conversion factor(s): the unit you want to cancel on the bottom, the unit you want on top.</span></h4><div data-r="chain"></div><div class="da-eq" data-r="eq"></div><div class="dd-pool" data-r="pool" style="margin-top:8px;justify-content:center"></div><p class="muted center" data-r="tyhelp" style="font-size:13.5px;margin:6px 0 0" hidden>Type a number and a unit in each box, for example <b>1</b> and <b>mol H<sub>2</sub>O</b>, or <b>6.02 × 10<sup>23</sup></b> and <b>molecules H<sub>2</sub>O</b>. Numbers typed after a symbol become subscripts automatically, and 6.02e23 becomes 6.02 × 10<sup>23</sup>.</p><div class="center" style="margin-top:8px"><button class="btn" type="button" data-r="chk">Check setup</button></div></div>
-   <div class="da-step locked" data-r="s3"><h4><b>3</b>Multiply by the numbers on top, divide by the numbers on the bottom.</h4><div class="mth" data-r="math" style="font-size:19px"></div><div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><span class="cx-slot"><input class="cx-in" data-r="ans" style="width:220px" inputmode="decimal" autocomplete="off" aria-label="answer"><small data-r="ansu">answer</small></span><button class="btn sm" type="button" data-r="go" style="margin-left:6px">Check</button></div><p class="muted" style="margin:18px 0 0;font-size:14px">For scientific notation, type 1.05e24; it is shown as 1.05 × 10<sup>24</sup>.</p><div data-r="flair"></div></div></div>`;
+   <div class="da-step" data-r="s2"><h4><b>2</b><span data-r="s2h">Set up the conversion, and then calculate.</span></h4><div data-r="su"></div></div><div data-r="flair"></div></div>`;
   const $=r=>g.stage.querySelector(`[data-r="${r}"]`);
   const key=(u,sp)=>ucl(u)+"|"+(sp||"");
-  const subs=()=>[...new Set(eqs.flatMap(e=>[e.a[3],e.b[3]]).concat([P0.given[2],P0.want[1]]).filter(Boolean))];
   const roadmap=()=>{ if(!o.map||!P0.map) { $("map").innerHTML=""; return; } const us=[P0.given[1]].concat(P0.map.length===4?["mol","mol"]:P0.map.length===3?["mol"]:[]).concat([P0.want[0]]);
     $("map").innerHTML=`<div class="s6-road">${P0.map.map((t,i)=>`${i?`<span class="s6-ar">→</span>`:""}<span class="s6-st" data-i="${i}">${S.qIcon(us[i]||"mol",24)}<span>${t}</span></span>`).join("")}</div>`; };
   const needMM=()=>o.mmStep===false? [] : [...new Set(P0.path.filter(e=>e.id.startsWith("mm-")).map(e=>e.a[3]))];
@@ -7692,10 +7579,9 @@ S.Converter=function(host,o){ let done=0, mode="drag";
     eqs=A.shuffle([...P0.path,...(P0.extra||[])]).filter((e,i,a)=>a.findIndex(x=>x.id===e.id)===i);
     chips(); mmStep();
     const [gv,gu,gs]=P0.given; P0.gTxt=P0.gTxt||S.num(gv,P0.sf||3);
-    $("s3").classList.add("locked"); $("math").innerHTML=""; $("ans").value=""; $("ans").classList.remove("ok","no"); $("ansu").textContent=`answer (${P0.want[0]}${P0.want[1]?" "+A.subUnit(P0.want[1]):""})`;
     buildSetup(); }
   /* step 1b: molar mass scaffold — count × atomic mass for each element, then add (rounded whole-number masses are accepted too) */
-  function mmStep(){ const box=$("smm"); if(!P0.need.length){ box.hidden=true; $("s2").classList.remove("locked"); return; } box.hidden=false; $("s2").classList.add("locked");
+  function mmStep(){ const box=$("smm"); if(!P0.need.length){ box.hidden=true; return; } box.hidden=false;
     $("mm").innerHTML=P0.need.map(sp=>{ const els=S.order(sp); return `<div class="s6-mmcalc" data-sp="${sp}"><div class="s6-mmh">Molar mass of ${S.f(sp)}</div><table class="nt calc-t"><tr><th>Element</th><th>Atoms</th><th></th><th>Atomic mass</th><th></th><th>Mass (g)</th></tr>${els.map(e=>`<tr data-e="${e}"><td><b>${e}</b></td><td><input class="inp id-bx" data-k="n" style="width:52px" inputmode="numeric" aria-label="number of ${e} atoms"></td><td class="op">×</td><td><input class="inp id-bx" data-k="m" style="width:76px" inputmode="decimal" aria-label="atomic mass of ${e}"></td><td class="op">=</td>${mode==="hard"?`<td><input class="inp id-bx" data-k="p" style="width:80px" inputmode="decimal" aria-label="mass of ${e}"></td>`:`<td class="s6-prod" data-k="p">—</td>`}</tr>`).join("")}<tr class="calc-tot"><td colspan="5" style="text-align:right"><b>Total</b> (add the last column), g/mol</td><td><input class="inp id-bx" data-k="sum" style="width:86px" inputmode="decimal" aria-label="molar mass of ${sp}"></td></tr></table><div class="center"><button class="btn sm" type="button" data-r="mmgo">Check molar mass</button></div></div>`; }).join("");
     A.$$(".s6-mmcalc",$("mm")).forEach(c=>{ const upd=()=>A.$$("tr[data-e]",c).forEach(tr=>{ const n=A.parseTyped(tr.querySelector('[data-k="n"]').value), m=A.parseTyped(tr.querySelector('[data-k="m"]').value); const pc=tr.querySelector('[data-k="p"]'); if(pc.tagName!=="INPUT") pc.textContent= n&&m? (+(n.v*m.v).toFixed(2)).toString() : "—"; });
       A.$$("input",c).forEach(i=>i.addEventListener("input",upd)); c.querySelector('[data-r="mmgo"]').addEventListener("click",()=>checkMM(c)); }); }
@@ -7703,11 +7589,6 @@ S.Converter=function(host,o){ let done=0, mode="drag";
   const fillMM1=c=>{ const p=S.parse(c.dataset.sp); let tot=0; A.$$("tr[data-e]",c).forEach(tr=>{ const e=tr.dataset.e, m=S.am(e); tr.querySelector('[data-k="n"]').value=p[e]; tr.querySelector('[data-k="m"]').value=m; const pi=tr.querySelector('input[data-k="p"]'); if(pi) pi.value=+(p[e]*m).toFixed(2); tot+=p[e]*m; }); c.querySelector('[data-k="sum"]').value=+tot.toFixed(2); checkMM(c); };
   /* the setup in order: each factor's [top, bottom] equivalence side */
   const plan=()=>{ const out=[]; let cur=key(P0.given[1],P0.given[2]); const ce=curEqs().map(e=>e.hide? Object.assign({},e,{b:[S.mm(e.b[3]),"","g",e.b[3]]}) : e); P0.path.forEach(e0=>{ const e=ce.find(x=>x.id===e0.id); const side=key(e.a[2],e.a[3])===cur?0:1; const top=side?e.a:e.b, bot=side?e.b:e.a; out.push([top,bot]); cur=key(top[2],top[3]); }); return out; };
-  const setupTxt=()=>plan().map(([tp,bt],i)=>`factor ${i+1} has ${S.u(bt[2],bt[3])} on the bottom and ${S.u(tp[2],tp[3])} on top`).join("; ")+".";
-  function fillSetup(){ if(CH){ CH.fill("g",plan().map(([tp,bt])=>[A.HELP.num(tp[0],6),tp[2]+" "+tp[3],A.HELP.num(bt[0],6),bt[2]+" "+bt[3]]),"w"); check(); return; }
-    const kd=el=>el&&el.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}));
-    host._conv.auto().forEach(([cid,sl])=>{ kd(g.root.querySelector(`.dd-card[data-cid="${cid}"]`)); kd($("eq").querySelector(`.da-slot[data-s="${sl}"]`)); }); check(); }
-  const setupHelp=()=>({setup:setupTxt,fill:fillSetup});
   function checkMM(c){ const sp=c.dataset.sp, p=S.parse(sp); let tot=0;
     const gap=A.$$("input",c).find(x=>!x.value.trim()); if(gap){ g.msg(`Fill in the ${gap.dataset.k==="sum"?"total":gap.getAttribute("aria-label")||"empty"} box next.`,"warn"); gap.focus(); return; }
     for(const tr of A.$$("tr[data-e]",c)){ const e=tr.dataset.e, n=A.parseTyped(tr.querySelector('[data-k="n"]').value), m=A.parseTyped(tr.querySelector('[data-k="m"]').value), am=S.am(e);
@@ -7717,74 +7598,18 @@ S.Converter=function(host,o){ let done=0, mode="drag";
       const pi=tr.querySelector('input[data-k="p"]'); if(pi){ const r=S.chk(pi.value,n.v*m.v,{tol:.002,minSf:1}); if(!MK("p",r===true)){ g.lose(); H.miss("mm"+sp,typeof r==="string"?`${e} row: ${r}`:`${e} row: recheck the multiplication. Multiply the number of atoms by the atomic mass.`,mmHelp(c)); return; } tot+=A.parseTyped(pi.value).v; } else tot+=n.v*m.v; }
     A.$$("input",c)[0].dispatchEvent(new Event("input")); const sm=A.parseTyped(c.querySelector('[data-k="sum"]').value); if(!A.markBox(c.querySelector('[data-k="sum"]'),!!sm&&(Math.abs(sm.v-tot)<=.02+tot*1e-4||S.tenth(sm.v,tot)||sm.v===Math.round(tot)))){ g.lose(); H.miss("mm"+sp,"Add up the last column to get the molar mass.",mmHelp(c)); return; }
     P0.mmv[sp]=+sm.v; H.ok("mm"+sp); c.classList.add("ok"); A.$$("input,button",c).forEach(x=>x.disabled=true); c.querySelector(".s6-mmh").innerHTML=`✔ Molar mass of ${S.f(sp)} = ${S.num(sm.v,sm.v>=100?5:4).replace(/,/g,"")} g/mol`;
-    chips(); if(P0.need.every(x=>P0.mmv[x]!=null)){ $("s2").classList.remove("locked"); g.msg("✔ Molar mass done. Now set up the conversion factors (Step 2).","good"); buildSetup(); } else g.msg(`✔ ${S.f(sp)} done. Now the next molar mass.`,"good"); }
-  /* step 2: the setup, either drag-and-drop cards or typed boxes */
-  let CH=null;
-  function buildSetup(){ if(!P0) return; $("chk").disabled=false; $("s3").classList.add("locked"); $("math").innerHTML="";
-    const build=mode==="med"||mode==="hard"; g.root.classList.toggle("ch-on",build); $("eqs").closest(".da-step").hidden=mode==="hard"; $("eq").hidden=build; $("chain").innerHTML=""; CH=null;
-    $("s2h").innerHTML=build? "Build the setup: drag in the starting quantity, empty conversion factors and what you want. Type the number and unit on the top and bottom of each factor." : "Set up the conversion factor(s): the unit you want to cancel on the bottom, the unit you want on top.";
-    if(build){ $("pool").hidden=true; $("tyhelp").hidden=true; dd=null;
-      CH=A.Chain($("chain"),S.chainOpts(P0,{root:g.root,starts:{g:{n:P0.given[0],u:P0.given[1],sp:P0.given[2],txt:P0.gTxt}},ends:{w:{u:P0.want[0],sp:P0.want[1]}},subs:subs(),rxn:P0.rxn,say:(m,c)=>g.msg(m,c),
-        help:"Drag the <b>starting quantity</b> and <b>what you want</b> from the problem into the setup. Then drag empty conversion factors in and type a number and a unit on the top and bottom of each. Example unit: <b>mol H2O</b>."}));
-      return; }
-    let fr=""; for(let i=0;i<P0.k;i++) fr+=`<span class="da-fr"><span class="pr pl">(</span><span class="st"><span class="da-slot top${mode==="type"?" ty":""}" data-s="t${i}"></span><span class="da-bar"></span><span class="da-slot bot${mode==="type"?" ty":""}" data-s="b${i}"></span></span><span class="pr pR">)</span></span>`;
-    $("eq").innerHTML=`<span class="da-given" data-r="given">${S.q(P0.gTxt,P0.given[1],P0.given[2])}</span>${fr}<span class="da-want">= <span class="blank">?</span> ${S.u(P0.want[0],P0.want[1])}</span>`;
-    $("pool").innerHTML=""; $("tyhelp").hidden=mode!=="type"; $("pool").hidden=mode==="type";
-    if(mode==="type"){ dd=null; A.$$(".da-slot",$("eq")).forEach((sl,k)=>{ sl.innerHTML=`<input class="ty-n" data-sup="1" inputmode="text" autocomplete="off" placeholder="number" aria-label="number"><input class="ty-u" autocomplete="off" placeholder="unit" aria-label="unit and substance">`; }); return; }
-    /* one card per distinct quantity (more copies only when the setup really needs the same card twice) */
-    const need={}; P0.path.forEach(e=>[e.a,e.b].forEach(sd=>{ const k=sd[0]+"|"+sd[2]+"|"+sd[3]; need[k]=(need[k]||0)+1; }));
-    const ce=curEqs().filter(e=>!e.hide), seen={}; cards=[];
-    ce.forEach(e=>[e.a,e.b].forEach(sd=>{ const k=(e.id.startsWith("mm-")&&sd[2]==="g"? S.mm(sd[3]) : sd[0])+"|"+sd[2]+"|"+sd[3], kk=sd[0]+"|"+sd[2]+"|"+sd[3]; const max=Math.max(1,need[k]||need[kk]||0); seen[kk]=(seen[kk]||0); if(seen[kk]>=max) return; seen[kk]++;
-      cards.push({id:kk.replace(/[^A-Za-z0-9]/g,"_")+"_"+seen[kk],k:kk,n:sd[0],nh:sd[1],u:sd[2],sp:sd[3],html:`${sd[1]}<i style="color:${S.UCOL[sd[2]]||"#2E75D6"}">${sd[2]}</i>${sd[3]?`<span class="s6-sp">${S.f(sd[3])}</span>`:""}`}); }));
-    dd=A.DragDrop({root:g.root,pool:$("pool"),mode:"later",targets:A.$$(".da-slot",$("eq")).map(el=>({el,id:el.dataset.s})),cards:A.shuffle(cards).map(c=>({id:c.id,html:c.html,label:`${c.n} ${c.u} ${c.sp||""}`})),onChange:()=>{}});
-    A.$$(".dd-card",$("pool")).forEach(c=>c.classList.add("qcard")); }
-  const UNORM={mol:"mol",mole:"mol",moles:"mol",mols:"mol",g:"g",gram:"g",grams:"g",l:"L",liter:"L",liters:"L",litre:"L",litres:"L",atom:"atoms",atoms:"atoms",molecule:"molecules",molecules:"molecules","formula unit":"formula units","formula units":"formula units",fu:"formula units",particle:"particles",particles:"particles",kg:"kg",ml:"mL"};
-  function readTyped(sl,label){ const nv=A.parseTyped(sl.querySelector(".ty-n").value); if(!nv) return `Type a number in the ${label} box.`;
-    let t=sl.querySelector(".ty-u").value.replace(/[₀-₉]/g,c=>"₀₁₂₃₄₅₆₇₈₉".indexOf(c)).trim(); if(!t) return `Type a unit in the ${label} box.`;
-    let sp=""; const S2=subs().sort((a,b)=>b.length-a.length);
-    for(const f of S2){ const re=new RegExp("\\s*(of\\s+)?"+f.replace(/[()]/g,"\\$&")+"$"); if(re.test(t)){ sp=f; t=t.replace(re,""); break; } }
-    if(!sp){ for(const f of S2){ const nm=S.name(f); if(nm&&t.toLowerCase().endsWith(nm)){ sp=f; t=t.slice(0,-nm.length).replace(/\s*of\s*$/i,""); break; } } }
-    if(!sp&&S2.length===1) sp=S2[0];
-    const u=UNORM[t.trim().toLowerCase().replace(/\s+/g," ")]; if(!u) return `I don’t recognize the unit in the ${label} box. Use mol, g, L, atoms, molecules or formula units, then the formula (for example: mol ${S2[0]||"H2O"}).`;
-    if(!sp) return `Add the formula after the unit in the ${label} box (for example: ${u} ${S2[0]}).`;
-    const n=nv.v, nh= (Math.abs(n)>=1e5||Math.abs(n)<1e-3&&n!==0)? S.sci(n,3) : String(+n.toPrecision(6)); return {n,nh,u,sp}; }
-  function placed(){ const at={};
-    if(mode==="type"){ for(const sl of A.$$(".da-slot",$("eq"))){ const i=+sl.dataset.s.slice(1)+1, r=readTyped(sl,`${sl.dataset.s[0]==="t"?"top":"bottom"} of factor ${i}`); if(typeof r==="string") return r; at[sl.dataset.s]=r; } return at; }
-    const pl=dd.placement(); Object.entries(pl).forEach(([cid,s])=>{ if(s) at[s]=cards.find(c=>c.id===cid); });
-    for(let i=0;i<P0.k;i++) if(!at["t"+i]||!at["b"+i]) return "Fill every box first: each conversion factor needs a top and a bottom.";
-    return at; }
-  function check(){ if($("s2").classList.contains("locked")){ g.msg("Finish the molar mass (Step 1b) first.","warn"); return; }
-    if(CH){ const r=CH.check(); if(!r.ok){ if(/^(Drag|Type a)/.test(r.msg)){ g.msg(r.msg,"warn"); return; } g.lose(); CH.mark(false,r.bad||[]); H.miss("setup",r.msg,setupHelp()); return; } CH.mark(true); CH.lock(); H.ok("setup"); $("chk").disabled=true; g.msg("✔ The setup is correct. Watch the units cancel, then calculate (Step 3).","good");
-      P0.ans=r.ans; try{ P0.fac=[r.factors.map(f=>f.t.n),r.factors.map(f=>f.b.n)]; }catch(e){ P0.fac=null; } const pw=t=>/×|sup/.test(t)? `(${t})` : t; const tops=r.factors.map(f=>f.t), bots=r.factors.map(f=>f.b);
-      $("math").innerHTML=mode==="hard"?"":`${pw(P0.gTxt)} × ${tops.map(c=>pw(c.nh)).join(" × ")} ÷ ${bots.length>1? "("+bots.map(c=>pw(c.nh)).join(" × ")+")" : pw(bots[0].nh)} = ?`;
-      $("s3").classList.remove("locked"); return; }
-    const at=placed(); if(typeof at==="string"){ g.msg(at,"warn"); return; }
-    let cur=key(P0.given[1],P0.given[2]), bad=null; const all=curEqs().map(e=>e.hide? Object.assign({},e,{b:[S.mm(e.b[3]),"","g",e.b[3]]}) : e);
-    const numOK=(c,sd)=>{ if(Math.abs(c.n-sd[0])<=Math.abs(sd[0])*1e-6) return true; if(sd[2]==="g"&&mode==="type"){ return S.mmIs(c.n,sd[3])||Math.abs(c.n-sd[0])<=.011; } return false; };
-    const same=(c,sd)=>ucl(c.u)===ucl(sd[2])&&(c.sp||"")===(sd[3]||"")&&numOK(c,sd);
-    /* any order of the factors is fine when every unit cancels and only the wanted unit is left */
-    const anyOK=(()=>{ const cnt={}, ad=(k,d)=>{ cnt[k]=(cnt[k]||0)+d; }; ad(cur,1); for(let i=0;i<P0.k;i++){ const t=at["t"+i], b=at["b"+i]; if(!all.some(e=>(same(t,e.a)&&same(b,e.b))||(same(t,e.b)&&same(b,e.a)))) return false; ad(key(t.u,t.sp),1); ad(key(b.u,b.sp),-1); }
-      const left=Object.entries(cnt).filter(([,n])=>n!==0); return left.length===1&&left[0][0]===key(P0.want[0],P0.want[1])&&left[0][1]===1; })();
-    if(anyOK) cur=key(P0.want[0],P0.want[1]); else
-    for(let i=0;i<P0.k;i++){ const t=at["t"+i], b=at["b"+i];
-      const pairOK=all.some(e=>(same(t,e.a)&&same(b,e.b))||(same(t,e.b)&&same(b,e.a)));
-      if(!pairOK){ bad=`In conversion factor ${i+1}, the top and bottom must be the two sides of the same equivalence (equal amounts).`; break; }
-      if(key(b.u,b.sp)!==cur){ const [cu,cs]=cur.split("|"); bad= key(t.u,t.sp)===cur? `Conversion factor ${i+1} is upside down. The unit you are canceling (${cu}${cs?" of "+cs:""}) must be on the bottom.` : `The bottom of conversion factor ${i+1} must have the unit you need to cancel: ${cu}${cs?" of "+cs:""}.`; break; }
-      if(o.order&&o.order(i,t,b,P0)){ bad=o.order(i,t,b,P0); break; }
-      cur=key(t.u,t.sp); }
-    if(!bad&&cur!==key(P0.want[0],P0.want[1])){ const [cu,cs]=cur.split("|"); bad=`After canceling, you are left with ${cu}${cs?" of "+cs:""}, but you want ${P0.want[0]}${P0.want[1]?" of "+P0.want[1]:""}.${P0.k>1?" Go through moles: convert to moles first.":""}`; }
-    if(bad){ g.lose(); H.miss("setup",bad,setupHelp()); dd&&dd.mark(()=>false); A.$$(".da-slot.ty",$("eq")).forEach(x=>x.classList.add("bad")); return; }
-    A.$$(".da-slot.ty",$("eq")).forEach(x=>{ x.classList.remove("bad"); x.classList.add("good"); A.$$("input",x).forEach(i=>i.disabled=true); });
-    dd&&dd.mark(()=>true); H.ok("setup"); $("chk").disabled=true; g.msg("✔ The setup is correct. Watch the units cancel, then calculate (Step 3).","good");
-    A.$$("i, .s6-sp",$("given")).forEach(x=>x.classList.add("xu"));
-    for(let i=0;i<P0.k;i++){ const bs=A.$$(`.da-slot[data-s="b${i}"] i, .da-slot[data-s="b${i}"] .s6-sp, .da-slot[data-s="b${i}"] .ty-u`,$("eq")); setTimeout(()=>bs.forEach(x=>x.classList.add("xu")),200+i*350); if(i<P0.k-1){ const ts=A.$$(`.da-slot[data-s="t${i}"] i, .da-slot[data-s="t${i}"] .s6-sp, .da-slot[data-s="t${i}"] .ty-u`,$("eq")); setTimeout(()=>ts.forEach(x=>x.classList.add("xu")),380+i*350); }
-      const st=g.stage.querySelector(`.s6-st[data-i="${i+1}"]`); st&&setTimeout(()=>st.classList.add("on"),200+i*350); }
-    const st0=g.stage.querySelector('.s6-st[data-i="0"]'); st0&&st0.classList.add("on");
-    const tops=[...Array(P0.k).keys()].map(i=>at["t"+i]), bots=[...Array(P0.k).keys()].map(i=>at["b"+i]);
-    P0.ans=P0.given[0]*tops.reduce((a,c)=>a*c.n,1)/bots.reduce((a,c)=>a*c.n,1); P0.fac=[tops.map(c=>c.n),bots.map(c=>c.n)];
-    const pw=t=>/×|sup/.test(t)? `(${t})` : t;
-    $("math").innerHTML=mode==="hard"?"":`${pw(P0.gTxt)} × ${tops.map(c=>pw(c.nh)).join(" × ")} ÷ ${bots.length>1? "("+bots.map(c=>pw(c.nh)).join(" × ")+")" : pw(bots[0].nh)} = ?`;
-    $("s3").classList.remove("locked"); }
+    chips(); if(P0.need.every(x=>P0.mmv[x]!=null)){ g.msg("✔ Molar mass done. Now set up the conversion.","good"); buildSetup(); } else g.msg(`✔ ${S.f(sp)} done. Now the next molar mass.`,"good"); }
+  /* step 2: the setup and the answer. A molar mass can be the student's own value or the one from the table, also rounded */
+  const qn=sd=>{ const [n,,u,sp]=sd, q={t:A.HELP.t(n),u,s:sp||undefined}; if(u==="g"&&sp&&n!==1000){ const m=S.mm(sp); q.t=S.num(n,n>=100?5:4).replace(/,/g,""); q.or=[...S.mmAlt(sp),m-.01,m+.01].map(x=>+x.toFixed(2)); } return q; };
+  function buildSetup(){ if(!P0) return; const wait=P0.need.some(sp=>P0.mmv[sp]==null); $("eqs").closest(".da-step").hidden=mode==="hard"; { const N=[...(mode==="hard"?[]:["eqs"]),...(P0.need.length?["smm"]:[]),"s2"]; N.forEach((k,i)=>{ $(k).closest(".da-step").querySelector("h4 b").textContent=i+1; }); } $("su").innerHTML=wait?`<p class="muted" style="margin:0">Find the molar mass first.</p>`:""; if(wait) return;
+    const pl=plan(), [gv,gu,gs]=P0.given, ce=curEqs().filter(e=>!e.hide), sf=P0.sf||3, gt=S.num(gv,sf).replace(/,/g,"");
+    /* the mole ratios of the whole reaction are true too */
+    const R=Object.entries(P0.rxn||{}), rx=R.flatMap(([a,x],i)=>R.slice(i+1).map(([b,y])=>[{t:String(x),u:"mol",s:a},{t:String(y),u:"mol",s:b}]));
+    P0.ans=gv*pl.reduce((t,[a,b])=>t*a[0]/b[0],1);
+    A.HELP.mount(g,$("su"),mode,{start:{t:/×/.test(gt)?gv.toExponential(sf-1).replace("+",""):gt,u:gu,s:gs||undefined,sf},factors:pl.map(f=>f.map(qn)),want:{u:P0.want[0],s:P0.want[1]||undefined},
+      facts:[...ce.map(e=>[qn(e.a),qn(e.b)]),...rx],extra:ce.filter(e=>!P0.path.some(x=>x.id===e.id)).flatMap(e=>[qn(e.a),qn(e.b)]),ans:{sf},
+      onSet:()=>A.$$(".s6-st",g.stage).forEach((x,i)=>setTimeout(()=>x.classList.add("on"),i*350)),
+      done:()=>{ if(H.win()) done++; g.paint(); g.msg(`✔ ${P0.after||"The answer has the unit you want."} Click <b>Next</b> for another problem.`,"good"); flair(); const rl=realLife(); if(rl) $("flair").insertAdjacentHTML("beforeend",`<div class="s6-real"><b>In real life:</b> ${rl}</div>`); H.done(); }}); }
   /* the answer strip: the given quantity turns into moles, then into the wanted quantity */
   function flair(){ const st=[[P0.given[1],P0.given[2],S.q(P0.gTxt,P0.given[1],P0.given[2])]], hasR=P0.path.some(e=>e.id.startsWith("r-"));
     if(ucl(P0.given[1])!=="mol") st.push(["mol",P0.given[2],S.u("mol",P0.given[2])]);
@@ -7795,25 +7620,12 @@ S.Converter=function(host,o){ let done=0, mode="drag";
   /* what the answer means in everyday terms */
   function realLife(){ const v=P0.ans, u=ucl(P0.want[0]), sp=P0.want[1]; const fmt=x=>S.num(x,2);
     if(u==="g"){ const L=[[1,"paper clip"],[5,"nickel"],[23,"AA battery"],[150,"apple"],[370,"can of soda"],[1000,"textbook (about 1 kg)"]]; let best=L[0]; L.forEach(x=>{ if(v>=x[0]*0.8) best=x; }); const n=v/best[0];
-      return `${S.num(v,3)} g is about the mass of ${n<1.3?`a ${best[1]}`:`${fmt(n)} ${best[1]}${/\)$/.test(best[1])?"":"s"}`}.`; }
+      return `${S.num(v,3)} g is about the mass of ${n<1.3?`${/^A/i.test(best[1])?"an":"a"} ${best[1]}`:`${fmt(n)} ${/^can of/.test(best[1])?"cans of soda":/\)$/.test(best[1])?"textbooks (about 1 kg each)":best[1].replace(/y$/,"ie")+"s"}`}.`; }
     if(u==="L"){ return v<1? `${S.num(v,3)} L is about ${fmt(v*4.2)} cups.` : v<12? `${S.num(v,3)} L would fill about ${fmt(v/2)} two-liter soda bottles.` : `${S.num(v,3)} L would fill about ${fmt(v/7.1)} basketballs (7.1 L each).`; }
     if(u==="particles"){ const yrs=v/3.156e7; return `Counting one ${P0.want[0].replace(/s$/,"")} per second, it would take about ${S.sci(yrs,2)} years to count them all. The universe is about 1.4 × 10<sup>10</sup> years old.`; }
     if(u==="mol"&&sp&&S.mm(sp)){ const g=v*S.mm(sp); return `${S.num(v,3)} mol of ${S.f(sp)} has a mass of about ${S.num(g,3)} g and contains ${S.sci(v*S.AV,3)} ${S.pword(sp)}.`; }
     return ""; }
-  function go(){ if(P0.ans==null||$("s3").classList.contains("locked")){ g.msg("Check your setup first. Then calculate the answer.","warn"); return; } const raw=$("ans").value; let r=A.lenient(raw,P0.ans,{sf:P0.sf||3,early:(A.CALC&&A.CALC.earlyChain&&P0.fac)?A.CALC.earlyChain(P0.given[0],P0.fac[0],P0.fac[1]):undefined}); const C=A.CALC;
-    /* near misses: right if a step was rounded to enough significant figures, a prompt if it was rounded too much. The limit comes from this question's own numbers */
-    const q=A.parseTyped(raw), off=q?Math.abs(q.v/P0.ans-1):0; let tip=false;
-    if(C&&C.rounded&&P0.fac&&off>.002&&off<.1){ const not1=a=>a.filter(n=>n!==1), c=C.rounded(raw,{t:[P0.given[0],...not1(P0.fac[0])],b:not1(P0.fac[1]),N:P0.sf||3}); tip=typeof c==="string"; if(tip||c===false||r===false) r=c; }
-    if(typeof r==="string"){ if(!tip) g.lose(); g.msg(r,"warn"); return; }
-    const ok=r===true, i=$("ans"); i.classList.toggle("ok",ok); i.classList.toggle("no",!ok);
-    if(ok){ if(H.win()) done++; g.paint(); A.$$(".da-want .blank",g.stage).forEach(b=>b.innerHTML=S.num(P0.ans,P0.sf||3)); g.msg(`✔ ${S.q(P0.gTxt,P0.given[1],P0.given[2])} = ${S.q(S.num(P0.ans,P0.sf||3),P0.want[0],P0.want[1])}. ${P0.after||"The answer has the desired unit."}`,"good"); flair(); const rl=realLife(); if(rl) $("flair").insertAdjacentHTML("beforeend",`<div class="s6-real"><b>In real life:</b> ${rl}</div>`); H.done(); }
-    else { const v=A.parseTyped(raw); if(!v){ i.classList.remove("no"); g.msg("Type your answer in the box first.","warn"); return; } g.lose(); H.miss("ans",Math.abs(Math.log10(Math.abs(v.v/P0.ans)))>1.5? "That’s off by a power of 10. Put parentheses around numbers in scientific notation, and divide by everything on the bottom." : "Recheck the multiplication and division.",{setup:()=>P0.fac?`${A.HELP.num(P0.given[0])} × ${P0.fac[0].map(n=>A.HELP.num(n)).join(" × ")} ÷ ${P0.fac[1].length>1?"("+P0.fac[1].map(n=>A.HELP.num(n)).join(" × ")+")":A.HELP.num(P0.fac[1][0])}`:"",fill:()=>{ $("ans").value=A.HELP.ans(P0.ans,P0.sf||3); go(); }}); } }
-  $("chk").addEventListener("click",check); $("go").addEventListener("click",go); $("ans").addEventListener("keydown",e=>{ if(e.key==="Enter") go(); });
-  A.HELP.enter($("s2"),".ty-n,.ty-u",()=>{ if(!$("chk").disabled) check(); }); A.HELP.enter($("mm"),"input",el=>{ const c=el.closest(".s6-mmcalc"); c&&!c.classList.contains("ok")&&checkMM(c); }); A.HELP.clearRed(g.stage);
-  host._conv={P:()=>P0,help:()=>H,plan:()=>plan(),fillSetup:()=>fillSetup(),mode:m=>{ mode=m; buildSetup(); },
-    fillMM:(rounded)=>{ A.$$(".s6-mmcalc",$("mm")).forEach(c=>{ const p=S.parse(c.dataset.sp); let t=0; A.$$("tr[data-e]",c).forEach(tr=>{ const e=tr.dataset.e, m=rounded?Math.round(S.am(e)):S.am(e); tr.querySelector('[data-k="n"]').value=p[e]; tr.querySelector('[data-k="m"]').value=m; const pi=tr.querySelector('input[data-k="p"]'); if(pi) pi.value=+(p[e]*m).toFixed(2); t+=p[e]*m; }); c.querySelector('[data-k="sum"]').value=+t.toFixed(2); checkMM(c); }); },
-    auto:()=>{ /* test hook: the right card for each slot */ const ids=[], used={}; let cur=key(P0.given[1],P0.given[2]); const ce=curEqs(); P0.path.forEach((e0,i)=>{ const e=ce.find(x=>x.id===e0.id); const side=key(e.a[2],e.a[3])===cur?0:1; const top=side?e.a:e.b, bot=side?e.b:e.a; [[top,"t"+i],[bot,"b"+i]].forEach(([sd,sl])=>{ const kk=sd[0]+"|"+sd[2]+"|"+sd[3]; used[kk]=(used[kk]||0)+1; const c=cards.filter(c=>c.k===kk)[used[kk]-1]||cards.find(c=>c.k===kk); ids.push([c.id,sl]); }); cur=key(top[2],top[3]); }); return ids; },
-    typed:()=>{ /* test hook: the right typed values for each slot */ const out=[]; let cur=key(P0.given[1],P0.given[2]); const ce=curEqs(); P0.path.forEach((e0,i)=>{ const e=ce.find(x=>x.id===e0.id); const side=key(e.a[2],e.a[3])===cur?0:1; const top=side?e.a:e.b, bot=side?e.b:e.a; out.push(["t"+i,top[0],top[2]+" "+top[3]],["b"+i,bot[0],bot[2]+" "+bot[3]]); cur=key(top[2],top[3]); }); return out; }};
+  A.HELP.enter($("mm"),"input",el=>{ const c=el.closest(".s6-mmcalc"); c&&!c.classList.contains("ok")&&checkMM(c); }); A.HELP.clearRed(g.stage);
   next(); };
 
 /* ---------- problem makers ---------- */
@@ -7822,7 +7634,7 @@ S.PART=["HCl","H2O","CO2","C","Fe","NaCl","NH3","Cu","CH4","Al","O2","C6H12O6"];
 S.MASS=["H2O","CO2","NaCl","NH3","C6H12O6","CaCO3","Fe","Al","O2","NaOH","H2SO4","Mg","MgO","CH4","KCl"];
 S.GAS=["Ne","H2","O2","N2","CO2","CH4","He","Cl2","NH3","Ar"];
 const nm=f=>S.name(f)?`${S.name(f)} (${S.f(f)})`:S.f(f);
-const G=h=>A.chainSrc?A.chainSrc(h,"start","g"):h, W=h=>A.chainSrc?A.chainSrc(h,"end","w"):h;
+const G=h=>h, W=h=>h;
 S.mkParticles=()=>{ const sp=pick(S.PART), w=S.pword(sp), toPart=Math.random()<.5; const eq=EQ.av(sp);
   if(toPart){ const v=S.rnd(0.15,4.9); return {text:`How many ${W(w)} are in ${G(`${S.num(v)} moles`)} of ${nm(sp)}?`,given:[v,"mol",sp],want:[w,sp],path:[eq],extra:[EQ.mm(sp)].concat(S.GAS.includes(sp)?[EQ.mv(sp)]:[])}; }
   const v=S.rndLog(1.2e22,9.5e24); return {text:`How many ${W("moles")} are in ${G(`${S.sci(v)} ${w}`)} of ${nm(sp)}?`,given:[v,w,sp],want:["mol",sp],path:[eq],extra:[EQ.mm(sp)].concat(S.GAS.includes(sp)?[EQ.mv(sp)]:[]),gTxt:S.sci(v)}; };
@@ -32063,6 +31875,15 @@ A.HELP=function(g){ let miss={}, helped=false, btns={};
 A.HELP.enter=(root,sel,fn)=>root.addEventListener("keydown",e=>{ const t=e.target; if(e.key==="Enter"&&t&&t.matches&&t.matches(sel)){ e.preventDefault(); fn(t); } });
 /* a red box clears the moment the student types in it */
 A.HELP.clearRed=root=>root.addEventListener("input",e=>{ const t=e.target; if(!t||!t.classList) return; t.classList.remove("no","bad"); const s=t.closest&&t.closest(".da-slot.bad"); s&&s.classList.remove("bad"); });
+/* a calculation of a practice game, made with AS.SETUP (setup.js). mode: easy = cards, med = an outline with empty boxes, hard = students type all of it.
+   Every wrong try goes to the game. o.onSet runs once, when the setup is right. Cards that are not needed are left out when they look like a needed one */
+A.HELP.modes=[["easy","Easy"],["med","Medium"],["hard","Hard"]];
+A.HELP.level={easy:"cards",med:"blanks",hard:"write"};
+A.HELP.mount=(g,host,mode,o)=>{ host.innerHTML=""; let set=false; const k=q=>`${q.t}|${q.u||""}|${q.s||""}`, seen=o.factors?new Set([...[].concat(o.start),...o.factors.flat()].map(k)):null;
+  if(seen) o={...o,extra:(o.extra||[]).filter(q=>!seen.has(k(q))&&seen.add(k(q)))};
+  return A.SETUP.mount(host,{help:A.HELP.level[mode]||mode,...o,onMiss:()=>g.lose(),onChange:s=>{ if(s.set&&!set){ set=true; o.onSet&&o.onSet(); } }}); };
+/* a number as the text of a quantity: 1000 is 10^3 (1e3), 6.02e23 stays */
+A.HELP.t=n=>{ const a=Math.abs(n), e=Math.round(Math.log10(a)); return a!==1&&Math.abs(e)>=2&&Math.abs(a/Math.pow(10,e)-1)<1e-9?`1e${e}`:a>=1e5||a<1e-3?A.HELP.num(n):String(n); };
 /* a number for a box: plain text the number reader takes (1.05e24 for big or small numbers) */
 A.HELP.num=(x,sf=4)=>{ if(x==null||!isFinite(x)) return ""; const a=Math.abs(x); if(a!==0&&(a>=1e5||a<1e-3)){ const [m,e]=x.toExponential(sf-1).split("e"); return `${+m}e${+e}`; } return String(+x.toPrecision(sf)); };
 /* an answer to sf sig figs, trailing zeros kept (2.50, 1.20e3) so the sig-fig prompt is satisfied */

@@ -1137,6 +1137,7 @@ p.center{display:block;text-align:center}
 .s6-mmwrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 .s6-mmcalc{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;max-width:100%;overflow-x:auto}
 .s6-mmcalc.ok{border-color:#00843c;background:var(--good-bg)}
+@media (max-width:560px){.s6-mmcalc{padding:8px 4px}.s6-mmcalc table.nt th,.s6-mmcalc table.nt td{padding:6px 3px;font-size:13px}.s6-mmcalc table.nt td .inp{max-width:62px;min-width:0;padding-left:4px;padding-right:4px}}
 .s6-mmh{font-weight:800;text-align:center;font-size:16px}
 .s6-prod{font-weight:700;min-width:60px}
 .s6-qm{color:#c40000;font-size:1.1em}

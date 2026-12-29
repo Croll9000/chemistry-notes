@@ -7,8 +7,10 @@
 <title>The Mole</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=957e3c941f">
+<link rel="stylesheet" href="site.css?v=7645b6c31b">
 <link rel="stylesheet" href="boxes.css?v=8c05a11ebb">
+<link rel="stylesheet" href="setup.css?v=48be358124">
+<link rel="stylesheet" href="math-line.css?v=927ce490e0">
 <link rel="stylesheet" href="work.css?v=7abc4132be">
 </head>
 <body>
@@ -163,7 +165,9 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=ec00c576a2"></script>
+<script src="site.js?v=e93a984c01"></script>
+<script src="math-line.js?v=0de38dbe3b"></script>
+<script src="setup.js?v=cb6db9a647"></script>
 <script src="work.js?v=10999041af"></script><script>AS.WORK.use()</script>
 <script>(function(){
 
@@ -188,7 +192,7 @@ const W2=S.wk("Ex: How many moles are in 1.95 × 10<sup>25</sup> atoms of carbon
  ["<b>Step 3:</b> Divide and write the answer with units.",`(1.95 × 10<sup>25</sup>) ÷ (6.02 × 10<sup>23</sup>) = 32.4 ${S.u("mol","C")}`]]);
 S.workedTabs(A.$("#ex1"),[{label:"Moles → molecules (HCl)",...W1},{label:"Atoms → moles (carbon)",...W2}]);
 L.DABuilder(A.$("#da-host"));
-S.Converter(A.$("#pc-host"),{make:()=>S.mkParticles(),how:"Read the problem. Drag the two sides of the equivalence into the conversion factor: the unit you want to cancel goes on the bottom. Then calculate."});
+S.Converter(A.$("#pc-host"),{make:()=>S.mkParticles(),how:"Read the problem. Set up the conversion factor so that the unit you start with cancels. Then calculate the answer."});
 A.$("#lv-art").innerHTML=S.levelsArt();
 A.VocabCheck(A.$("#vc-host"),[{"s": "Two equal quantities with different units form an ___.", "a": "equivalence"}, {"s": "A fraction of two equal quantities with different units is a ___.", "a": "conversion factor"}, {"s": "A method of unit conversion that multiplies by conversion factors is ___.", "a": "dimensional analysis"}, {"s": "The number of particles in one mole, 6.02 × 10²³, is ___.", "a": "avogadro’s number"}]);
 A.QSet(A.$("#qs"),[
