@@ -7,8 +7,8 @@
 <title>Molarity</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=20648d54fd">
-<link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
+<link rel="stylesheet" href="site.css?v=8c72686fb1">
+<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 <link rel="stylesheet" href="setup.css?v=5537514131">
 <link rel="stylesheet" href="math-line.css?v=c3c2145db8">
 <link rel="stylesheet" href="work.css?v=7abc4132be">
@@ -31,8 +31,16 @@
 <p>For this reason, chemists describe the concentration of most laboratory solutions as <span class="def">molarity (M)</span>: the number of moles of solute per liter of solution. Its equation is</p>
 <p class="pr-eq">M = <span class="mth"><span class="wf"><span>moles of solute</span><span>liters of solution</span></span></span></p>
 <p>The unit of molarity is mol/L, written M and read “molar,” so a 2.0 M solution contains 2.0 moles of solute in every liter. IV saline contains 9.0 g of NaCl, or 9.0 g × <span class="mth"><span class="wf"><span>1 mol</span><span>58.5 g</span></span></span> = 0.15 mol, in each liter, so it is a 0.15 M solution. Since molarity counts the solute in moles, <span class="kr">solutions with the same molarity contain the same number of solute particles in the same volume</span>, no matter which solute they contain. Rearranging the equation gives n = MV, which finds the moles of solute in any volume of a solution.</p>
-<div class="pr-slot" data-fig="0"></div><div class="pr-slot" data-fig="1"></div><p><span class="kb">The volume in the equation is the volume of the whole solution, not of the water alone.</span> Dissolving a solid changes the volume slightly, so dissolving 58.5 g of NaCl in exactly 1.00 L of water gives a little more than 1.00 L of solution, and a molarity a little lower than 1.00 M. To make a solution with an exact molarity, the solute is dissolved in a small amount of water first, and water is then added up to the mark on a volumetric flask. To solve a molarity problem:</p>
-<ol class="pr-steps"><li><b>List the variables and the unknown,</b> each with its unit.</li><li><b>Convert units if needed:</b> grams to moles with the molar mass, milliliters to liters.</li><li><b>Write down the equation.</b></li><li><b>Substitute and solve.</b> Substitute the values and their units, then solve for the unknown algebraically.</li><li><b>Write the final answer with units.</b></li></ol></div><!--/prose-->
+<div class="pr-slot" data-fig="0"></div><div class="pr-slot" data-fig="1"></div><p><span class="kb">The volume in the equation is the volume of the whole solution, not of the water alone.</span> Dissolving a solid changes the volume slightly, so dissolving 58.5 g of NaCl in exactly 1.00 L of water gives a little more than 1.00 L of solution, and a molarity a little lower than 1.00 M. To make a solution with an exact molarity, the solute is dissolved in a small amount of water first, and water is then added up to the mark on a volumetric flask.</p>
+<div class="proc">
+<p class="proc-lead">To solve a molarity problem:</p>
+<ol>
+<li><b>List the variables and the unknown,</b> each with its unit.</li>
+<li><b>If necessary, convert the units:</b> grams to moles with the molar mass, milliliters to liters.</li>
+<li><b>Write down the equation.</b></li>
+<li><b>Substitute and solve.</b> Substitute the values and their units, then solve for the unknown algebraically.</li>
+<li><b>Write the final answer with units.</b></li>
+</ol></div></div><!--/prose-->
 <ul>
         <li><span class="def">Molarity (M)</span> – the number of moles of solute per liter of solution.</li>
         <li>The unit of molarity is mol/L, written M and read “molar.” A 2.0 M solution contains 2.0 moles of solute in every liter of solution.</li>
@@ -88,7 +96,7 @@ const A=AS, G=A.U8, T=A.U7, S=A.U6, L=A.U0, P=A.U3, INK="#1b2328";
 const Z=A.U9;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${Z.figMolarity()}</div>`;
 A.$("#mol-art").innerHTML=Z.figMolarity();
-S.workedTabs(A.$("#ex1"),[{label:"Find M",...S.wk("Ex: What is the molarity of 500. mL of solution that contains 25.0 g of NaCl?",[["List the variables and the unknown.","mass = 25.0 g NaCl, V = 500. mL, M = ?"],["Convert units.","n = <span class='wf'><span>25.0 g</span><span>58.44 g/mol</span></span> = 0.428 mol; V = <span class='wf'><span>500. mL</span><span>1000 mL/L</span></span> = 0.500 L"],["Write down the equation.","n = MV"],["Substitute and solve.","0.428 mol = M(0.500 L), so M = <span class='wf'><span>0.428 mol</span><span>0.500 L</span></span>"],["Write the final answer with units.","M = 0.856 M"]])},{label:"Find n",...S.wk("Ex: How many moles of NaOH are in 2.00 L of a 0.500 M solution?",[["List the variables and the unknown.","M = 0.500 M, V = 2.00 L, n = ?"],["Write down the equation.","n = MV"],["Substitute and solve.","n = (0.500 M)(2.00 L)"],["Write the final answer with units.","n = 1.00 mol"]])},{label:"Find grams",...S.wk("Ex: What mass of KCl is needed to make 250. mL of a 0.200 M solution?",[["List the variables and the unknown.","M = 0.200 M, V = 250. mL, n = ?"],["Convert units.","V = <span class='wf'><span>250. mL</span><span>1000 mL/L</span></span> = 0.250 L"],["Write down the equation.","n = MV"],["Substitute and solve.","n = (0.200 M)(0.250 L) = 0.0500 mol; mass = (0.0500 mol)(74.55 g/mol)"],["Write the final answer with units.","mass = 3.73 g KCl"]])}]);
+S.workedTabs(A.$("#ex1"),[{label:"Find M",...S.wk("Ex: What is the molarity of 500. mL of solution that contains 25.0 g of NaCl?",[["List the variables and the unknown.","mass = 25.0 g NaCl, V = 500. mL, M = ?"],["If necessary, convert the units.","n = <span class='wf'><span>25.0 g</span><span>58.44 g/mol</span></span> = 0.428 mol; V = <span class='wf'><span>500. mL</span><span>1000 mL/L</span></span> = 0.500 L"],["Write down the equation.","n = MV"],["Substitute and solve.","0.428 mol = M(0.500 L), so M = <span class='wf'><span>0.428 mol</span><span>0.500 L</span></span>"],["Write the final answer with units.","M = 0.856 M"]])},{label:"Find n",...S.wk("Ex: How many moles of NaOH are in 2.00 L of a 0.500 M solution?",[["List the variables and the unknown.","M = 0.500 M, V = 2.00 L, n = ?"],["If necessary, convert the units.","The volume is already in liters, so no conversion is needed."],["Write down the equation.","n = MV"],["Substitute and solve.","n = (0.500 M)(2.00 L)"],["Write the final answer with units.","n = 1.00 mol"]])},{label:"Find grams",...S.wk("Ex: What mass of KCl is needed to make 250. mL of a 0.200 M solution?",[["List the variables and the unknown.","M = 0.200 M, V = 250. mL, n = ?"],["If necessary, convert the units.","V = <span class='wf'><span>250. mL</span><span>1000 mL/L</span></span> = 0.250 L"],["Write down the equation.","n = MV"],["Substitute and solve.","n = (0.200 M)(0.250 L) = 0.0500 mol; mass = (0.0500 mol)(74.55 g/mol)"],["Write the final answer with units.","mass = 3.73 g KCl"]])}]);
 Z.MolarityLab(A.$("#ml-host"));
 Z.ConcSolve(A.$("#mg-host"),{types:["M"]});
 A.VocabCheck(A.$("#vc-host"),[{"s": "The number of moles of solute per liter of solution is ___.", "a": "molarity"}, {"s": "The unit of molarity is mol/L, written ___.", "a": "M"}, {"s": "In molarity, the volume is the volume of the ___.", "a": "solution"}]);

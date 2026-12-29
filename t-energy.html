@@ -7,8 +7,8 @@
 <title>Energy: Kinetic & Potential</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=20648d54fd">
-<link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
+<link rel="stylesheet" href="site.css?v=8c72686fb1">
+<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 <link rel="stylesheet" href="work.css?v=7abc4132be">
 </head>
 <body>
@@ -57,8 +57,16 @@
 <p class="pr-def"><span class="def">Calorie (cal)</span> – the amount of energy needed to raise the temperature of 1 g of water by 1 °C.</p>
 <p>Be careful with the Calorie printed on a food label. It is spelled with a capital C, and it is actually a kilocalorie:</p>
 <p class="pr-eq">1 Calorie = 1 kcal = 1000 cal = 4184 J</p>
-<p>A 200-Calorie granola bar therefore provides 200,000 calories, or about 837 kJ, of chemical energy. Say, for instance, that a teenager eats 2,400 Calories in a day. That is about 10,000 kJ, roughly the energy needed to bring 30 liters of room-temperature water to a boil. Converting between these units is a dimensional analysis problem. The steps for converting energy units are:</p>
-<ol class="pr-steps"><li><b>Write down the given quantity</b> with its unit.</li><li><b>Write down the desired unit.</b></li><li><b>Set up the conversion factor</b> with the given unit on the bottom and the desired unit on top.</li><li><b>Cancel units,</b> then multiply and divide.</li><li><b>Write the final answer with units.</b></li></ol></div><!--/prose-->
+<p>A 200-Calorie granola bar therefore provides 200,000 calories, or about 837 kJ, of chemical energy. Say, for instance, that a teenager eats 2,400 Calories in a day. That is about 10,000 kJ, roughly the energy needed to bring 30 liters of room-temperature water to a boil. Converting between these units is a dimensional analysis problem.</p>
+<div class="proc">
+<p class="proc-lead">To convert energy units:</p>
+<ol>
+<li><b>Write down the given quantity</b> with its unit.</li>
+<li><b>Write down the desired unit.</b></li>
+<li><b>Set up the conversion factor</b> with the given unit on the bottom and the desired unit on top.</li>
+<li><b>Cancel units,</b> then multiply and divide.</li>
+<li><b>Write the final answer with units.</b></li>
+</ol></div></div><!--/prose-->
 <ul>
         <li><span class="def">Joule (J)</span> – the SI unit of energy.
           <ul><li><span class="kr">The joule is the unit of energy used in chemistry</span>, and in every calculation in this unit.</li>
@@ -193,13 +201,19 @@ A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6
   A.$("#forms-art").innerHTML=T.svg(700,140,items.map(([n,c,g,ex],i)=>`<g transform="translate(${70+i*140} 52)">${g}</g>${T.t(70+i*140,112,n,{fs:15,c})}${T.t(70+i*140,130,ex,{fs:12,w:600,c:"#5f6b72"})}`).join(""),"Forms of energy: light, heat, electrical, chemical and nuclear"); })();
 A.$("#j-art").innerHTML=T.figJoules();
 A.$("#cal-art").innerHTML=T.figCalorie();
-const W1=S.wk("Ex: A granola bar contains 200 Calories. How many kilojoules is this?",[
- ["<b>Step 1:</b> Convert food Calories to calories (1 Calorie = 1000 cal).","200 Calories × 1000 cal/1 Calorie = 200,000 cal"],
- ["<b>Step 2:</b> Convert calories to joules (1 cal = 4.184 J).","200,000 cal × 4.184 J/1 cal = 836,800 J"],
- ["<b>Step 3:</b> Convert joules to kilojoules.","836,800 J × 1 kJ/1000 J = 836.8 kJ (837 kJ)"]]);
+const CF=A.WORK.cf;
+const W1=S.wk("Ex: A granola bar contains 200. Calories. How many kilojoules is this?",[
+ ["Write down the given quantity with its unit.","200. Calories"],
+ ["Write down the desired unit.","200. Calories = ___ kJ"],
+ ["Set up the conversion factors with the given unit on the bottom and the desired unit on top. Here it takes three: Calories to calories, calories to joules, and joules to kilojoules.",`200. Calories${CF("1000 cal","1 Calorie")}${CF("4.184 J","1 cal")}${CF("1 kJ","1000 J")}`],
+ ["Cancel units, then multiply and divide.",`200. {Calories}${CF("1000 {cal}","1 {Calorie}")}${CF("4.184 {J}","1 {cal}")}${CF("1 kJ","1000 {J}")} = 836.8 kJ`],
+ ["Write the final answer with units.","837 kJ"]]);
 const W2=S.wk("Ex: How many calories are equal to 500. J?",[
- ["<b>Step 1:</b> Set up the conversion so joules cancel.","500. J × 1 cal/4.184 J"],
- ["<b>Step 2:</b> Divide.","= 119.5 cal (120. cal)"]]);
+ ["Write down the given quantity with its unit.","500. J"],
+ ["Write down the desired unit.","500. J = ___ cal"],
+ ["Set up the conversion factor with the given unit on the bottom and the desired unit on top.",`500. J${CF("1 cal","4.184 J")}`],
+ ["Cancel units, then multiply and divide.",`500. {J}${CF("1 cal","4.184 {J}")} = 119.5 cal`],
+ ["Write the final answer with units.","120. cal"]]);
 S.workedTabs(A.$("#ex1"),[{label:"Calories → kJ",...W1},{label:"J → cal",...W2}]);
 A.$("#spring-a").innerHTML=T.figSpring(false); A.$("#spring-b").innerHTML=T.figSpring(true);
 T.SpringSim(A.$("#spring-host"));

@@ -7,8 +7,8 @@
 <title>Mole Ratios</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=20648d54fd">
-<link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
+<link rel="stylesheet" href="site.css?v=8c72686fb1">
+<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 <link rel="stylesheet" href="setup.css?v=5537514131">
 <link rel="stylesheet" href="math-line.css?v=c3c2145db8">
 <link rel="stylesheet" href="work.css?v=7abc4132be">
@@ -28,7 +28,7 @@
     <div class="tile"><h2>Mole Ratios</h2></div>
     <div class="body">
       <div class="prose"><p>Astronauts on the International Space Station breathe oxygen made from water. A machine on board passes electricity through water and splits it apart:</p>
-<p class="pr-eq">2H<sub>2</sub>O → 2H<sub>2</sub> + O<sub>2</sub></p>
+<p class="eq-main">2H<sub>2</sub>O → 2H<sub>2</sub> + O<sub>2</sub></p>
 <p>Recall that the coefficients in a balanced equation represent moles. This equation therefore says that every 2 moles of water produce 2 moles of hydrogen and 1 mole of oxygen. Engineers use exactly this information to decide how much water must be sent up on supply rockets to keep the crew breathing.</p>
 <p>A comparison like this is called a <span class="def">mole ratio</span>. A mole ratio can be written between any two substances in the equation, reactants or products, and <span class="kr">a mole ratio holds for any amount of the reactants</span>. If 2 moles of water make 1 mole of oxygen, then 10 moles of water make 5 moles of oxygen, and 0.5 mole makes 0.25 mole.</p>
 <p class="pr-def"><span class="def">Mole Ratio</span> – ratio between the moles of any two substances in a balanced chemical equation.</p>
@@ -58,9 +58,15 @@
 <p>The setup follows the same logic as every other conversion factor. <span class="kr">The substance you are given goes on the bottom of the mole ratio, and the substance you want goes on top</span>, so the given substance cancels.</p>
 <p>Consider the ammonia reaction, N<sub>2</sub> + 3H<sub>2</sub> → 2NH<sub>3</sub>. A plant that needs to produce 1,000 moles of ammonia can calculate how much hydrogen it must supply before the reaction ever starts:</p>
 <p class="pr-eq">1,000 mol NH<sub>3</sub> × <span class="mth"><span class="wf"><span>3 mol H<sub>2</sub></span><span>2 mol NH<sub>3</sub></span></span></span> = 1,500 mol H<sub>2</sub></p>
-<p>Note that the labels in the conversion factor include the formula of each substance, not just “mol.” A mole of ammonia and a mole of hydrogen are not interchangeable. To use a mole ratio:</p>
+<p>Note that the labels in the conversion factor include the formula of each substance, not just “mol.” A mole of ammonia and a mole of hydrogen are not interchangeable.</p>
 <div class="pr-slot" data-fig="0"></div>
-<ol class="pr-steps"><li><b>Write down the given quantity</b> and the desired unit.</li><li><b>Set up the mole ratio</b> from the coefficients of the balanced equation, with the given substance on the bottom and the desired substance on top.</li><li><b>Multiply and divide,</b> then write the final answer with units.</li></ol></div><!--/prose-->
+<div class="proc">
+<p class="proc-lead">To use a mole ratio:</p>
+<ol>
+<li><b>Write down the given quantity</b> and the desired unit.</li>
+<li><b>Set up the mole ratio</b> from the coefficients of the balanced equation, with the given substance on the bottom and the desired substance on top.</li>
+<li><b>Multiply and divide,</b> then write the final answer with units.</li>
+</ol></div></div><!--/prose-->
 <ul>
         <li>The mole ratio between any 2 substances in a reaction can be treated as a conversion factor. This conversion factor can then be used to predict the amount of a substance consumed or produced in the reaction.</li>
         <li>Place the substance you are given on the bottom of the mole ratio and the substance you want on top.</li>
@@ -103,12 +109,12 @@ S.RatioPick(A.$("#rp-host"));
 A.$("#eq-r").innerHTML=`<div class="s6-eqfig"><div><b>Equation</b><div class="s6-eq">N<sub>2</sub> + <b class="s6-co">3</b>H<sub>2</sub> → <b class="s6-co">2</b>NH<sub>3</sub></div></div><div><b>Mole ratio of N<sub>2</sub> to NH<sub>3</sub></b><div class="mth" style="font-size:22px;gap:18px;display:flex;justify-content:center">${S.cf(2,"mol","NH3",1,"mol","N2")}${S.cf(1,"mol","N2",2,"mol","NH3")}</div></div></div>`;
 const W1=S.wk("Ex: Given N<sub>2</sub> + 3H<sub>2</sub> → 2NH<sub>3</sub>, how many moles of NH<sub>3</sub> are produced when 1.5 moles of N<sub>2</sub> are consumed?",[
  ["<b>Step 1:</b> Write down the given quantity and the desired unit.",`${S.q("1.5","mol","N2")} = ___ ${S.u("mol","NH3")}`],
- ["<b>Step 2:</b> Set up the mole ratio with the given substance (N<sub>2</sub>) on the bottom.",`${S.q("1.5","mol","N2",1)}${S.cf(2,"mol","NH3",1,"mol","N2",0,1)}`],
- ["<b>Step 3:</b> Multiply and divide.",`1.5 × 2 ÷ 1 = 3.0 ${S.u("mol","NH3")}`]]);
-const W2=S.wk("Ex: Given N<sub>2</sub> + 3H<sub>2</sub> → 2NH<sub>3</sub>, how many moles of N<sub>2</sub> must be consumed to produce 0.5 moles of NH<sub>3</sub>?",[
- ["<b>Step 1:</b> Write down the given quantity and the desired unit.",`${S.q("0.5","mol","NH3")} = ___ ${S.u("mol","N2")}`],
- ["<b>Step 2:</b> Set up the mole ratio with the given substance (NH<sub>3</sub>) on the bottom.",`${S.q("0.5","mol","NH3",1)}${S.cf(1,"mol","N2",2,"mol","NH3",0,1)}`],
- ["<b>Step 3:</b> Multiply and divide.",`0.5 × 1 ÷ 2 = 0.25 ${S.u("mol","N2")}`]]);
+ ["<b>Step 2:</b> Set up the mole ratio from the coefficients, with the given substance (N<sub>2</sub>) on the bottom.",`${S.q("1.5","mol","N2",1)}${S.cf(2,"mol","NH3",1,"mol","N2",0,1)}`],
+ ["<b>Step 3:</b> Multiply and divide, then write the final answer with units.",`1.5 × 2 ÷ 1 = 3.0 ${S.u("mol","NH3")}`]]);
+const W2=S.wk("Ex: Given N<sub>2</sub> + 3H<sub>2</sub> → 2NH<sub>3</sub>, how many moles of N<sub>2</sub> must be consumed to produce 0.50 moles of NH<sub>3</sub>?",[
+ ["<b>Step 1:</b> Write down the given quantity and the desired unit.",`${S.q("0.50","mol","NH3")} = ___ ${S.u("mol","N2")}`],
+ ["<b>Step 2:</b> Set up the mole ratio from the coefficients, with the given substance (NH<sub>3</sub>) on the bottom.",`${S.q("0.50","mol","NH3",1)}${S.cf(1,"mol","N2",2,"mol","NH3",0,1)}`],
+ ["<b>Step 3:</b> Multiply and divide, then write the final answer with units.",`0.50 × 1 ÷ 2 = 0.25 ${S.u("mol","N2")}`]]);
 S.workedTabs(A.$("#ex1"),[{label:"Moles of N₂ → moles of NH₃",...W1},{label:"Moles of NH₃ → moles of N₂",...W2}]);
 S.Converter(A.$("#mr-host"),{make:()=>S.mkRatio()});
 A.VocabCheck(A.$("#vc-host"),[{"s": "The ratio between the moles of any two substances in a balanced equation is a ___.", "a": "mole ratio"}, {"s": "Mole ratios come from the ___ of a balanced equation.", "a": "coefficients"}]);
