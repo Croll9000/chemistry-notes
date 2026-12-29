@@ -7,7 +7,7 @@
 <title>Temperature & Phases of Matter</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=105e5d9b8f">
+<link rel="stylesheet" href="site.css?v=10e7af020b">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -297,8 +297,9 @@ canvas.sim{width:100%;max-width:520px;height:auto;background:#fff;border:1px sol
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=3253b00229"></script>
-<script src="curve.js?v=9e10f301a8"></script><script src="controls.js?v=bd3b174f05"></script>
+<script src="site.js?v=dddf22fc4b"></script>
+<script src="scale.js?v=5b393121f4"></script>
+<script src="curve.js?v=9e10f301a8"></script><script src="controls.js?v=6bc8d25b11"></script>
 <script>(function(){
 
 const A=AS, U=A.U1;
@@ -451,26 +452,13 @@ A.$("#endo-pics").innerHTML=(()=>{ const inA=(x,y,a,c)=>{ const dx=Math.cos(a), 
     : `<rect x="54" y="20" width="32" height="28" fill="#f6fbfd" stroke="#1b2328" stroke-width="2"/><path d="M50 22l20-14 20 14" fill="none" stroke="#1b2328" stroke-width="2"/>`;
   const placeCard=()=>{ const frac=(P[1]+70)/(480); return `<small>Outside temperature</small><b class="pf-n">${P[0]}</b><div class="pf-row"><svg viewBox="0 0 110 120" width="96" aria-hidden="true">${icon(P[2])}</svg><svg viewBox="0 0 40 120" width="34" aria-hidden="true">${U.thermo(20,6,96,12,11,Math.min(1,Math.max(.06,frac*1.6)),"#e23b3b",2)}</svg><span class="pf-t">${F(P[1])} °C</span></div>`; };
   const subCard=()=>`<small>Substance</small><b class="pf-n">${S[0]}, ${S[1]}</b><table class="nt pf-tbl"><tr><th>Melting point</th><td>${F(S[2])} °C</td></tr><tr><th>Boiling point</th><td>${F(S[3])} °C</td></tr></table>`;
-  /* number line: solid | liquid | gas with the melting and boiling points marked */
   const F=v=>String(v).replace("-","−");
-  function line(T){ /* three equal zones (not to scale) so close melting and boiling points stay readable */
-    const W=560,H=150, y=70, x0=30, zw=(W-60)/3, lo=Math.min(S[2]-100,T-30), hi=Math.max(S[3]+100,T+30);
-    const X=v=> v<S[2]? x0+(v-lo)/(S[2]-lo)*zw : v<S[3]? x0+zw+(v-S[2])/(S[3]-S[2])*zw : x0+2*zw+(v-S[3])/(hi-S[3])*zw;
-    const xm=x0+zw, xb=x0+2*zw, xt=X(T), lab=(x,t)=>`<text x="${x}" y="${y+5}" text-anchor="middle" font-family="Inter,Arial" font-weight="800" font-size="14" fill="#fff">${t}</text>`;
-    return `<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="Temperature line: solid below ${F(S[2])} °C, liquid from ${F(S[2])} to ${F(S[3])} °C, gas above ${F(S[3])} °C. The temperature is ${F(T)} °C.">
-      <rect x="${x0}" y="${y-14}" width="${zw}" height="28" fill="${COL.s}" opacity=".85"/><rect x="${xm}" y="${y-14}" width="${zw}" height="28" fill="${COL.l}" opacity=".85"/><rect x="${xb}" y="${y-14}" width="${zw}" height="28" fill="${COL.g}" opacity=".85"/>
-      <rect x="${x0}" y="${y-14}" width="${W-60}" height="28" fill="none" stroke="#1b2328" stroke-width="2"/>${lab(x0+zw/2,"solid")}${lab(xm+zw/2,"liquid")}${lab(xb+zw/2,"gas")}
-      <path d="M${xm} ${y-14}v36M${xb} ${y-14}v36" stroke="#1b2328" stroke-width="2.5"/>
-      <text x="${xm}" y="${y+38}" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="700" fill="#1b2328">melting point ${F(S[2])} °C</text><text x="${xb}" y="${y+38}" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="700" fill="#1b2328">boiling point ${F(S[3])} °C</text>
-      <text x="${W/2}" y="${H-8}" text-anchor="middle" font-family="Inter,Arial" font-size="11" fill="#5f6b72">(not to scale)</text>
-      <path d="M${xt} ${y-18}l-9 -16h18z" fill="#F28C28" stroke="#1b2328" stroke-width="1.5"/><text x="${xt}" y="${y-40}" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="800" fill="#b45f06">${F(T)} °C</text></svg>`; }
-  function explore(){ const rv=$("rv"), ph=phaseAt(S,Tx);
-    rv.querySelector('[data-r="ln"]').innerHTML=line(Tx);
-    rv.querySelector('[data-r="pb"]').innerHTML=`<div class="col" style="gap:4px">${phaseBox(ph,170,140,11)}<b style="color:${COL[ph]}">${NAME[ph]} at ${F(Tx)} °C</b></div>`; }
-  function reveal(){ const rv=$("rv"), lo=Math.min(S[2]-100,P[1]-30), hi=Math.max(S[3]+100,P[1]+30); Tx=P[1];
-    rv.innerHTML=`<div class="rv2"><div data-r="ln" style="flex:1 1 420px;display:flex;justify-content:center"></div><div data-r="pb"></div></div><div class="controls" style="justify-content:center;margin-top:6px"><span class="ctl-label">Explore: change the temperature</span><input type="range" min="${Math.round(lo)}" max="${Math.round(hi)}" step="1" value="${Tx}" aria-label="temperature in degrees Celsius" style="width:min(360px,70vw)"></div><div class="ts-next"><button class="btn sm" type="button">Next</button></div>`;
-    rv.querySelector('input').addEventListener("input",ev=>{ Tx=+ev.target.value; explore(); });
-    rv.querySelector('.ts-next button').addEventListener("click",next); rv.hidden=false; explore(); }
+  /* the phases beside a thermometer, to scale. Students drag the temperature */
+  function range(){ const lo=Math.min(S[2],P[1]), hi=Math.max(S[3],P[1]), st=A.PLOT.nice((hi-lo)*1.3,7), pad=(hi-lo)*.12; return {step:st,min:Math.max(-273,Math.floor((lo-pad)/st)*st),max:Math.ceil((hi+pad)/st)*st}; }
+  function reveal(){ const rv=$("rv"); Tx=P[1];
+    rv.innerHTML=`<div class="rv2"><div data-r="ln" style="flex:1 1 420px;min-width:0"></div></div><p class="muted" style="text-align:center;margin:6px 0">Drag the handle on the thermometer to change the temperature.</p><div class="ts-next"><button class="btn sm" type="button">Next</button></div>`;
+    rv.querySelector('.ts-next button').addEventListener("click",next); rv.hidden=false;
+    A.SCALE.mount(rv.querySelector('[data-r="ln"]'),{kind:"phase",...range(),mp:S[2],bp:S[3],v:Tx,name:S[0],drag:{step:1},aria:`A thermometer beside the phases of ${S[0]}: solid below ${F(S[2])} °C, liquid from ${F(S[2])} to ${F(S[3])} °C, gas above ${F(S[3])} °C`}); }
   function next(){ g.fresh(); g.msg(""); $("rv").hidden=true;
     let tries=0; do{ S=A.pick(SUBS); P=A.pick(PLACES); tries++; }while((Math.abs(P[1]-S[2])<4||Math.abs(P[1]-S[3])<4||phaseAt(S,P[1])===last)&&tries<60);
     last=phaseAt(S,P[1]);

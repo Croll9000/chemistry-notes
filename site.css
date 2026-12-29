@@ -120,11 +120,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .mathbox .row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .formula{font-family:var(--f-math);font-style:normal;color:var(--red-t);font-size:18px}
 .fbox{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;border:2px solid var(--red);border-radius:6px;padding:10px 18px;font-family:var(--f-math);font-style:normal;color:var(--ink);font-size:22px;background:#fff}
-.figcap{font-size:13.5px;color:var(--body);text-align:center}
+.figcap{font-size:14px;color:var(--body);text-align:center}
 .muted{color:var(--body);font-size:14px}
 figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px}
 figure svg{max-width:100%;height:auto}
-figcaption{font-size:13.5px;color:var(--body);text-align:center;max-width:520px}
+figcaption{font-size:14px;color:var(--body);text-align:center;max-width:520px}
 
 /* fractions: numerator over denominator */
 .frac{display:inline-flex;flex-direction:column;align-items:stretch;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .15em}
@@ -669,7 +669,7 @@ label.chk{display:inline-flex;align-items:center;gap:6px;font-size:14.5px;font-w
 .ab-wrap{position:relative;width:100%;max-width:440px}
 .ab-iso{position:absolute;top:8px;right:12px;background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:2px 10px}
 .ig-arrow{width:120px}
-.pcred{display:block;font-size:10.5px;color:#7a868c;margin-top:2px}
+.pcred{display:block;font-size:11px;color:#5f6b72;margin-top:2px}
 .media{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center}
 @media (max-width:820px){.media{grid-template-columns:minmax(0,1fr)}}
 .props{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
@@ -792,7 +792,7 @@ body.teacher .draft::before{content:"DRAFT · hidden from students";position:abs
 .bn-t td.bn-q{color:#9aa7ad}.bn-t tr.sel td{background:#fff7d6}
 .ft-after{margin-top:8px;padding:8px 12px;border-left:4px solid #F28C28;background:#fff8e8;border-radius:6px;font-size:15px}
 .id-tbl{max-width:640px;margin:0 auto}.id-tbl td{text-align:center;vertical-align:middle}.id-tbl td.op{font-weight:800;font-size:18px;width:20px}.id-tbl tr.id-sum td{border-top:3px solid var(--ink)}
-.card-ph{margin-top:8px;align-items:center}.card-ph img{width:100%;max-height:170px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}.card-ph figcaption{font-size:13px;text-align:center;display:flex;flex-direction:column}
+.card-ph{margin-top:8px;align-items:center}.card-ph img{width:100%;max-height:170px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}.card-ph figcaption{font-size:14px;text-align:center;display:flex;flex-direction:column}
 .qc-o button.right{border-color:var(--good)!important;background:var(--good-bg)!important;box-shadow:0 0 0 2px var(--good) inset}.qc-o button.wrong{border-color:var(--bad)!important;background:var(--bad-bg)!important}
 .qc-o button:disabled{cursor:default;opacity:.75}.qc-o button.right:disabled,.qc-o button.sel:disabled{opacity:1}
 .skf-b.locked .qc-o button.sel{border-color:var(--good);background:var(--good-bg)}
@@ -1094,7 +1094,7 @@ input.locked-next{background:#f1f3f4!important;border-style:dashed!important;opa
 .rt-rep th{border:1px solid #000;padding:4px 14px;font-weight:700;background:#fff}
 .rt-rep td{border:1px solid #000;padding:4px 14px;text-align:center}
 .rt-rep tr.hl td{background:#fff1b8}
-.rt-rep figcaption{font-size:12.5px;color:#5f6b72;margin-top:4px;text-align:center}
+.rt-rep figcaption{font-size:14px;color:#5f6b72;margin-top:4px;text-align:center}
 .fw-tools{margin:8px 0 4px}
 .fw-pen,.fw-no{font:700 14px Inter,Arial,sans-serif;padding:7px 12px;border-radius:10px;border:2px solid var(--c);background:#fff;color:var(--c);cursor:pointer}
 .fw-pen.sel{background:var(--c);color:#fff}
@@ -1619,7 +1619,7 @@ li > .xbox{margin-top:6px}
 .rw{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:10px auto 4px}
 .rw figure{margin:0;width:min(340px,100%);background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px}
 .rw img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;background:#eef3f5}
-.rw figcaption{font-size:14.5px;line-height:1.4;color:var(--ink)}
+.rw figcaption{font-size:14px;line-height:1.4;color:var(--ink)}
 .rw figcaption b{display:block}
 /* label the heat transfer */
 .t7-lh{display:flex;flex-direction:column;gap:8px;align-items:center}
@@ -1635,7 +1635,7 @@ li > .xbox{margin-top:6px}
 .t7-st{display:flex;flex-direction:column;gap:8px}.t7-st-h{display:flex;gap:12px;align-items:center}.t7-st-h small{display:block;font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#5f6b72}.t7-st-h b{font-size:18px}
 
 .t7-pq-wrap{display:flex;gap:14px;align-items:flex-start}.t7-pq-th{flex:0 0 310px;display:flex;justify-content:center}.t7-pq-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}@media (max-width:700px){.t7-pq-wrap{flex-direction:column;align-items:center}.t7-pq-th{flex:none}}
-.t7-pq-fig{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px}.t7-pq-fig figcaption{font-size:14.5px;text-align:center}
+.t7-pq-fig{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px}.t7-pq-fig figcaption{font-size:14px;text-align:center}
 /* Hess's law worked examples and game: Step label | equations | ΔH, as in the Unit 7 slides */
 .hs-ex{border:2px solid #cfe3ea;border-radius:12px;background:#fff;overflow:hidden}
 .hs-q{background:#eef8fb;padding:12px 16px;font-size:16.5px;border-bottom:2px solid #cfe3ea}
@@ -1924,7 +1924,7 @@ canvas.z9-cv{width:100%;max-width:520px;height:auto;background:#fff;border:1px s
 .or-chal{background:#fff8e6;border:1px solid #f0d58c;border-radius:10px;padding:8px 12px;color:var(--ink);margin:6px 0}
 .or-chal.ok{background:var(--good-bg);border-color:var(--good)}
 .g8-cmpt{min-width:0!important;max-width:680px;margin:10px auto}.g8-cmpt th,.g8-cmpt td{padding:7px 12px;text-align:center}.g8-cmpt tr:not(:first-child) th:first-child{background:#fff}.g8-cmpt tr:nth-child(odd):not(:first-child) th:first-child{background:#f1f9fb}
-.mb-key{display:flex;align-items:center;gap:8px;justify-content:center;font-size:13px;color:var(--ink);margin-top:6px}.mb-key i{width:140px;height:12px;border-radius:6px;background:linear-gradient(90deg,rgb(46,117,214),rgb(135,82,107),rgb(224,47,0));border:1px solid #1b2328}
+.mb-key{display:flex;align-items:center;gap:8px;justify-content:center;font-size:13px;color:var(--ink);margin-top:6px}.mb-key i{width:140px;height:12px;border-radius:6px;background:linear-gradient(90deg,rgb(109,158,226),rgb(171,134,151),rgb(233,109,77));border:1px solid #1b2328}
 .g8-cmpt tr th:first-child{color:var(--ink)!important;font-weight:700}
 .g8-lawch{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:6px 0}
 .g8-lawb{padding:4px 14px;min-height:0}.g8-lawb .g8-eq{font-size:20px;padding:2px 0}
@@ -2291,7 +2291,7 @@ li>.wf,.xl>.wf,li>span>.wf{margin:0 3px}
 .xbox.xs .xtag{display:flex;background:var(--teal)}
 .xbox.xnote{border-color:#d99a00;background:#fffaf0}.xbox.xnote .xtag{background:#d99a00}
 /* prose notes */
-.note .prose{font-size:17px;line-height:1.7;color:var(--ink)}
+.note .prose{font-size:17px;line-height:1.55;color:var(--ink)}
 .note .prose p{margin:0 0 12px}
 .note .prose .pr-steps{margin:4px 0 14px;padding-left:26px}.note .prose .pr-steps li{margin:3px 0}
 details.keypts{margin:4px 0 14px;border:1.5px solid #cfe3ea;border-radius:10px;background:#f7fbfc}
@@ -2361,6 +2361,11 @@ details.keypts .kp-body{padding:0 14px 8px;border-top:1px solid #dbe9ee}
 .lab svg.sim,.lab canvas.sim{max-width:1180px;margin-inline:auto}
 }
 .note .prose .pr-eq{text-align:center;margin:12px 0;font-size:18px}
+/* math in the notes: 18.5 px inside a sentence, 20 px on a line of its own. .vr is a variable such as K or n */
+.vr{font-family:var(--f-math);font-style:italic;font-size:1.09em}.mth .vr{font-size:1em}
+.note .prose p .mth,.note .prose li .mth{font-size:18.5px;color:inherit}
+.note .prose p.pr-eq .mth{font-size:20px}
+.note .prose p .wf,.note .prose p .mth,.note .prose p .cx-frac{text-indent:0}
 .note .prose hr.pr-sep{border:0;border-top:1px solid #dde6ea;margin:16px 0}
 /* Nov 26: gas collection v3 */
 .gc3{font-size:16px}.gc3 .gc3-intro p{margin:.4em 0;line-height:1.55}
@@ -3367,7 +3372,7 @@ h4.th-e{color:#b00000}h4.th-s{color:#1d5bb0}
 /* Dec 25: structural reaction equations (O.rxFig) */
 .rxf{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;margin:8px 0;background:#fff;border:1px solid #CFDDE1;border-radius:12px;padding:10px}
 .rxf-m{margin:0;display:flex;flex-direction:column;align-items:center;gap:2px}
-.rxf-m figcaption{font-size:13.5px;font-weight:600;color:#0e5f72;text-align:center;max-width:220px}
+.rxf-m figcaption{font-size:14px;font-weight:600;color:#0e5f72;text-align:center;max-width:220px}
 .rxf-op{font-size:24px;font-weight:700;color:#5f6b72}
 .rxf-t{font-size:20px}
 .rxf-arrow{display:inline-flex;flex-direction:column;align-items:center;font-size:13px;color:#5f6b72;line-height:1.1}
@@ -3573,7 +3578,7 @@ table.nt.vac-tbl{font-size:15px;width:100%;min-width:0}table.nt.vac-tbl th{font-
 .law-steps select:disabled{opacity:1;color:#0b6b36;-webkit-text-fill-color:#0b6b36;background:#e9f7ee;border-color:#00A04A;font-weight:600}
 /* values to drag stay on one line; slider rows fit a phone */
 .g8-pq .g8-src{display:inline-block;white-space:nowrap}
-@media(max-width:480px){.g8-sl{flex-wrap:wrap;min-width:0;max-width:100%}.g8-sl input[type=range]{min-width:80px}.g8-sl>:last-child{min-width:0}}
+@media(max-width:480px){.g8-sl{flex-wrap:wrap;min-width:0;max-width:100%}.g8-sl input[type=range]{min-width:min(150px,100%)}.g8-sl:has(input[type=range])>span:first-child{flex:1 1 100%}.g8-sl input[type=range]{flex:1 1 150px}.g8-sl>:last-child{min-width:0}}
 /* gas pressure: one large picture with the steps, the count and the graph beside it */
 .gp-top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start}.gp-side{display:flex;flex-direction:column;gap:12px;min-width:0}.gp-side .vac-inv{max-width:none;min-height:96px}.gp-side .vac-gr{flex:none}.gp-ct{display:block;max-width:none}.gp-ct .law-row{margin:0}.gp-ct .law-row+.law-row{margin-top:6px}table.gp-tbl{width:100%}@media(max-width:820px){.gp-top{grid-template-columns:minmax(0,1fr)}}
 .te-blk{touch-action:none;cursor:grab}.te-blk.te-drag{cursor:grabbing}
@@ -3940,12 +3945,13 @@ table:is(.nt,.cmp,.k10-tab,.bm-res,.eq2-ice,.cc2-tb,.data):not(.tb){width:auto!i
 .cy-st.done::after{content:"";order:-1;width:15px;height:15px;background:currentColor;-webkit-mask:var(--ck) center/contain no-repeat;mask:var(--ck) center/contain no-repeat;--ck:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 8.6L6.2 12.3 13.5 4'/%3E%3C/svg%3E")}
 /* sliders: a black outline on the bar and the handle, as in controls.js */
 .seg-sl{flex:1 1 300px;min-width:260px;max-width:460px;margin-right:8px;align-self:flex-start}.seg-sl .ui-sl{max-width:none}.controls:has(>.seg-sl){align-items:flex-start}.controls:has(>.seg-sl)>.ctl-label{line-height:38px}
-.lab input[type=range]:not(.ui *){-webkit-appearance:none;appearance:none;height:30px;background:none;cursor:pointer;--b:calc(11px + (100% - 22px)*var(--p,0));--w:linear-gradient(90deg,var(--teal) var(--b),#d5e0e4 var(--b))}
-.lab input[type=range]:not(.ui *)::-webkit-slider-runnable-track{height:11px;border-radius:6px;background:var(--w);box-shadow:inset 0 0 0 2px #1b2328}
-.lab input[type=range]:not(.ui *)::-moz-range-track{height:11px;border-radius:6px;background:var(--w);box-shadow:inset 0 0 0 2px #1b2328}
-.lab input[type=range]:not(.ui *)::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-5.5px;border-radius:50%;background:var(--teal);border:2px solid #1b2328}
-.lab input[type=range]:not(.ui *)::-moz-range-thumb{box-sizing:border-box;width:22px;height:22px;border-radius:50%;background:var(--teal);border:2px solid #1b2328}
-.lab input[type=range]:not(.ui *):disabled{filter:grayscale(1);opacity:.55;cursor:default}
+input[type=range]:not(.ui *){-webkit-appearance:none;appearance:none;height:32px;background:none;cursor:pointer;--b:calc(12px + (100% - 24px)*var(--p,0));--w:linear-gradient(90deg,var(--teal) var(--b),#d5e0e4 var(--b))}
+input[type=range]:not(.ui *)::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:var(--w);box-shadow:inset 0 0 0 2px #1b2328}
+input[type=range]:not(.ui *)::-moz-range-track{height:12px;border-radius:6px;background:var(--w);box-shadow:inset 0 0 0 2px #1b2328}
+input[type=range]:not(.ui *)::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-6px;border-radius:50%;background:var(--teal);border:2px solid #1b2328}
+input[type=range]:not(.ui *)::-moz-range-thumb{box-sizing:border-box;width:24px;height:24px;border-radius:50%;background:var(--teal);border:2px solid #1b2328}
+input[type=range]:is([style*="direction:rtl"],[style*="direction: rtl"]):not(.ui *){--w:linear-gradient(270deg,var(--teal) var(--b),#d5e0e4 var(--b))}
+input[type=range]:not(.ui *):disabled{filter:grayscale(1);opacity:.55;cursor:default}
 /* an animation and its strip of controls are one box */
 .lab .mv-bar{--c:var(--teal)}.lab .mv-bar button:not(.mv-main,:disabled){color:var(--teal-ink)}.lab .mv-bar .mv-seg button{color:var(--ink)}.lab .mv-bar .mv-seg button[aria-pressed=true]{background:var(--ch-sel);border-color:var(--teal-ink)}.mv-join{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}.mv-join .mv-top{padding:12px}.mv-join .mv-bar{border-width:1px 0 0;border-radius:0}.ac-ma-row{margin-top:0}
 .rx-stage:has(+[data-r="bar"]){border-width:1px;border-radius:12px 12px 0 0}
@@ -4129,3 +4135,18 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 .snb-host>.snb{min-width:0;width:100%}
 /* tablets: calculation notes in a half column wrap before the bracketed words, and lab tables go under the graph */
 @media(min-width:701px) and (max-width:1100px){#hero .sn-big{font-size:19px!important}#ba-host .t7-bt :is(th,td){padding-left:4px;padding-right:4px}#ba-host .t7-bt :is(th,td):last-child{padding-left:20px;padding-right:8px}.two:has(#gra-art){grid-template-columns:minmax(0,1fr) 400px;gap:12px}#di-art svg{width:76px;height:auto}#di-art>div{gap:10px 6px!important}.two:not(:has(>.mb-math)) .mathbox.mb-math{max-width:100%}.two:not(:has(>.mb-math)) .mathbox.mb-math>span{white-space:normal}.two .mathbox.mb-math>span .ex{display:inline-block}.vac-low>*{flex:1 1 100%}}
+/* the look of every key and every row of readings, as in controls.js. The small pictures on cards (.fp-card) keep their own size */
+:is(.k10-key,.nb-leg,.legend,.imf-key,.g8-key,.da-key,.ac-key2,.p5-key,.fpt-key,.mb-key,.fl3-key,.rx-key,.sc-leg,.en-key,.dr-key,.ss2-key,.pd-key,.pt-key:has(.sw)):not(.fp-card *,#_){gap:6px 20px;font-size:15px;line-height:1.3;font-weight:400;color:var(--ink)}
+:is(.k10-key,.nb-leg,.imf-key,.g8-key,.da-key,.ac-key2,.p5-key:not(.vert),.fpt-key,.mb-key,.fl3-key,.rx-key,.sc-leg,.en-key,.dr-key,.ss2-key,.pt-key:has(.sw)):not(.fp-card *,#_){justify-content:center;align-items:center}
+:is(.k10-key,.nb-leg,.legend,.imf-key,.g8-key,.da-key,.ac-key2,.p5-key,.fpt-key,.fl3-key,.rx-key,.sc-leg,.en-key,.ss2-key,.pd-key,.pt-key:has(.sw)):not(.fp-card *,#_)>span{display:inline-flex;align-items:center;gap:7px;font-size:inherit;font-weight:400;color:inherit}
+:is(.k10-key,.legend,.ac-key2):not(.fp-card *,#_)>span b,.ac-key2:not(#_) b{font-weight:400}
+.g8-key:not(.fp-card *,#_){border:0;background:none;padding:6px 0}.da-key:not(#_)>b{text-align:center;font-size:15px}
+:is(.sc-leg,.en-key,.fl3-key,.p5-key,.fpt-key,.g8-key):not(.fp-card *,#_) i{box-sizing:border-box;flex:none;width:15px;height:15px;margin:0;border:1.5px solid #1b2328}
+:is(.sc-leg,.en-key,.p5-key,.fpt-key):not(.fp-card *,#_) i{border-radius:3px}
+.pt-key:not(#_) .sw{box-sizing:border-box;flex:none;width:15px;height:15px;margin:0;border:1.5px solid #1b2328}
+@media(max-width:560px){#solv-art .imf-key svg{width:40px!important}}
+.mb-key:not(#_) i{box-sizing:border-box;border-width:1.5px}
+:is(.g8-read,.readout):not(.fp-card *,#_)>div{align-items:stretch;justify-content:flex-start;gap:2px;padding:8px 8px 9px;border:1.5px solid var(--line);border-radius:10px;text-align:center;min-width:0}
+:is(.g8-read>div>small,.g8-read>div>span:has(+b),.readout>div>b):not(.fp-card *,#_){font-size:14px;line-height:1.3;font-weight:600;color:var(--body);text-transform:none;letter-spacing:0}
+:is(.g8-read>div>b,.readout>div>span):not(.fp-card *,#_){font-size:20px;line-height:1.3;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:break-word}
+.g8-read:not(.fp-card *,#_)>div>i{font-size:14px;color:var(--body)}
