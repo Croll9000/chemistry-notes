@@ -158,20 +158,25 @@ D.Rays=host=>{ let part=false, pos=350, mag=false, held=null, asked=0, start=0, 
    <div class="nd-full"><svg data-r="e" viewBox="0 0 ${SW} ${SH}" role="group" aria-label="The electromagnetic spectrum"></svg></div>
    <div class="nd-read" data-r="n"></div><div class="nd-m tip" data-r="m" aria-live="polite"></div>
    <div class="nd-wrap"><table class="nt nd-tb" style="margin:0 auto"><thead><tr><th>Radiation</th><th>Hydrogen atoms</th><th>Magnet</th></tr></thead><tbody data-r="b"></tbody></table></div><div data-r="q"></div>
-   <p class="nd-note">Wavelengths on the screen are not to scale, and the electron is not really on a path around the nucleus. Real beams usually miss an atom. Here every photon and electron reaches one unless a magnet bends its path, and each ion is soon replaced by a new atom. A gamma ray that removes an electron usually keeps some of its energy and continues in a new direction, which is not shown.</p></div>`;
+   <p class="nd-note">Wavelengths on the screen are not to scale, and the electron is not really on a path around the nucleus. Real beams usually miss an atom. Here every photon and electron reaches one unless a magnet bends its path, and each ion is soon replaced by a new atom. Seven of the many atoms in the beryllium-10 sample are drawn. Each nucleus gives off one electron when it decays. The atom is then boron-10, and a new beryllium-10 atom later takes its place. A gamma ray that removes an electron usually keeps some of its energy and continues in a new direction, which is not shown.</p></div>`;
   const $=k=>q$(host,k), svg=$("s"), strip=$("e"), say=bar($("m")), task=A.TASK($("task"));
   const reg=()=>Math.min(6,Math.floor(pos/100)), lam=()=>{ const i=reg(), u=(pos-i*100)/100; return Math.pow(10,LIM[i][0]+(LIM[i][1]-LIM[i][0])*u); }, E=()=>HC/lam(), works=()=>part||E()>=NEED_J;
   const col=()=>{ const i=reg(); return i<2?"#adb5bd":i===2?A.WAVE.IR:i===3?A.WAVE.color(lam()*1e9):A.WAVE.HIGH; }, wv=()=>A.WAVE.px(1-pos/700)*.62+4;
   const lamp=(x,y,c)=>`<g transform="translate(${x} ${y})"><rect x="-44" y="-50" width="66" height="100" rx="8" fill="#495057" stroke="${DARK}" stroke-width="2"/><path d="M-32 -34H8M-32 -22H8M-32 -10H8" stroke="#868e96" stroke-width="2.4" stroke-linecap="round"/><rect x="22" y="-44" width="11" height="88" rx="2" fill="${c}" stroke="${DARK}" stroke-width="1.8"/></g>`;
   const magnet=(x,y)=>`<circle cx="${x}" cy="${y}" r="46" fill="#c92a2a" stroke="${DARK}" stroke-width="2.2"/><circle cx="${x}" cy="${y}" r="37" fill="#e03131"/><path d="M${x-26} ${y-18}A32 32 0 0 1 ${x-4} ${y-31}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".5"/>`+T.t(x,y+9,"N",{math:false,fs:26,w:700,c:"#fff"});
+  /* a dish with seven of the atoms in the sample. Each nucleus gives off one electron when it decays, and the atom stays boron for a while, then a new beryllium atom takes its place.
+     m = how many decays there have been, e = the number of a decay, NEXT = which atom decays */
+  const NUC=[[0,0],[30,0],[15,26],[-15,26],[-30,0],[-15,-26],[15,-26]], NEXT=[2,6,0,3,1,5,4], spot=e=>NUC[NEXT[e%7]];
+  const sample=(x,y,m=0,f=1)=>`<circle cx="${x}" cy="${y}" r="52" fill="#eef4f7" stroke="${DARK}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="47" fill="none" stroke="#b9c9d1" stroke-width="1.6"/>`+NEXT.map((j,q)=>{ const last=m-1-((m-1-q)%7+7)%7, age=last>=0?m-1-last:99, [a,b]=NUC[j]; return (age===0?`<circle cx="${x+a}" cy="${y+b}" r="20" fill="#ffd43b" opacity="${Math.max(0,.9-f*2).toFixed(2)}"/>`:"")+A.STD.atomC(x+a,y+b,14,age<5?"B":"Be"); }).join("");
   const PERIOD=2700, X0=SX+(SMALL?30:42);
   function scene(now){ const clear=mag&&part; let g=`<rect width="${W}" height="${FL}" fill="#fbfcfd"/><rect y="${FL}" width="${W}" height="${H-FL}" fill="#e7d3b1"/><path d="M0 ${FL}H${W}" stroke="${DARK}" stroke-width="1.8"/>`, front="", rays="";
     const src=held&&held.k==="src"?[held.x,held.y]:null, mg=held&&held.k==="mag"?[held.x,held.y]:mag?SLOT:HOME.mag;
-    g+=`<path d="M${SX-46} ${CY+(part?46:52)}H${SX+38}L${SX+30} ${FL}H${SX-38}Z" fill="#d2a56d" stroke="${DARK}" stroke-width="2"/>`;
+    g+=`<path d="M${SX-46} ${CY+52}H${SX+38}L${SX+30} ${FL}H${SX-38}Z" fill="#d2a56d" stroke="${DARK}" stroke-width="2"/>`;
     if(held&&held.k==="mag") g+=`<circle cx="${MX}" cy="${CY}" r="46" fill="none" stroke="${LINE}" stroke-width="2" stroke-dasharray="7 6"/>`;
     const on=!held||held.k!=="src";
     if(mag&&!(held&&held.k==="mag")) g+=`<g class="nd-drag" data-d="mag" tabindex="0" role="button" aria-label="Magnet, in the path. Take it away">${magnet(...SLOT)}</g>`;
-    AT.forEach(([ax,ay],i)=>{ const u=((now-start)/PERIOD-i*.3), cyc=Math.floor(u), f=u-cyc, sx=X0, sy=part?CY:ay, ex=ax-AR, dist=ex-sx, spd=(end-sx)/.78, hit=dist/spd; let out=false, v=0;
+    const T0=(now-start)/PERIOD; let made=0, since=1; AT.forEach((_,i)=>{ const u=T0-i*.3; if(u>=0){ const e=Math.floor(u)*3+i+1; if(e>made){ made=e; since=u-Math.floor(u); } } });
+    AT.forEach(([ax,ay],i)=>{ const u=T0-i*.3, cyc=Math.floor(u), f=u-cyc, at=part&&u>=0?spot(cyc*3+i):[0,0], sx=part?SX+at[0]:X0, sy=part?CY+at[1]:ay, ex=ax-AR, dist=ex-sx, spd=(end-sx)/.78, hit=dist/spd; let out=false, v=0;
       const live=on&&u>=0; let x=sx+f*spd, y=sy;
       if(live&&!clear&&works()&&f>hit){ out=true; v=(f-hit)/(1-hit); }
       if(live&&f<.8){ let k=(x-sx)/dist; if(part){ y=sy+(ay-sy)*Math.min(1,k); if(mag){ const c=x-(MX-46); if(c>0){ const r=106, m=Math.min(c,92), q=Math.asin(m/r); y-=r*(1-Math.cos(q))+(c>92?(c-92)*Math.tan(q):0); } } else if(k>1) y+=(x-ex)*[-.42,.42,.42][i]; if(y>10&&y<FL-10&&x<W+10) rays+=A.P.electron(x,y,9); }
@@ -180,13 +185,13 @@ D.Rays=host=>{ let part=false, pos=350, mag=false, held=null, asked=0, start=0, 
       front+=`<circle cx="${ax}" cy="${ay}" r="${AR}" fill="none" stroke="${LINE}" stroke-width="1.8" stroke-dasharray="5 5"/>`+A.P.proton(ax,ay,12);
       if(!out) front+=`<g opacity="${fade.toFixed(2)}">${A.P.electron(ex,ay,9)}</g>`; else { const X=ex+v*[70,40,80][i], Y=ay+v*[-90,-150,96][i]; if(Y>10&&Y<FL-10&&X<W-10) front+=A.P.electron(X,Y,9); }
       if(live&&f>=hit&&base) note(clear); });
-    g+=rays+(on?(part?ten(SX,CY,0,12):lamp(SX,CY,col())):"")+front;
-    if(on) g+=z(SMALL?6:SX,part?CY-60:CY-62,part?"beryllium-10":"light source",{a:SMALL?"start":"middle"});
+    g+=rays+(on?(part?sample(SX,CY,made,since):lamp(SX,CY,col())):"")+front;
+    if(on) g+=z(SMALL?6:SX,CY-62,part?"beryllium-10":"light source",{a:SMALL?"start":"middle"});
     g+=z(SMALL?W-8:(AT[0][0]+AT[1][0])/2,FL-12,"hydrogen atoms",{a:SMALL?"end":"middle"});
     if(!mag&&!(held&&held.k==="mag")) g+=`<g class="nd-drag" data-d="mag" tabindex="0" role="button" aria-label="Magnet. Put it in the path"><rect x="${HOME.mag[0]-50}" y="${HOME.mag[1]-50}" width="100" height="100" fill="transparent"/>${magnet(...HOME.mag)}</g>`+z(HOME.mag[0]+(SMALL?0:62),HOME.mag[1]+(SMALL?68:5),"magnet",{a:SMALL?"middle":"start"});
     /* the source that is not in use waits on the table */
-    if(!src) g+=`<g class="nd-drag" data-d="src" tabindex="0" role="button" aria-label="${part?"Light source":"Beryllium-10 nucleus"}. Put it on the stand"><rect x="${HOME.src[0]-54}" y="${HOME.src[1]-52}" width="108" height="104" fill="transparent"/>${part?lamp(HOME.src[0]+6,HOME.src[1],"#ffffff"):ten(...HOME.src,0,13)}</g>`+z(HOME.src[0]+(SMALL?0:62),HOME.src[1]+(SMALL?68:5),part?"light source":"beryllium-10",{a:SMALL?"middle":"start"});
-    else g+=`<rect x="${SX-56}" y="${CY-58}" width="112" height="112" rx="8" fill="none" stroke="#0E5F72" stroke-width="2.4" stroke-dasharray="7 6"/>`+(part?lamp(src[0],src[1],"#ffffff"):ten(src[0],src[1],0,13));
+    if(!src) g+=`<g class="nd-drag" data-d="src" tabindex="0" role="button" aria-label="${part?"Light source":"Beryllium-10 sample"}. Put it on the stand"><rect x="${HOME.src[0]-54}" y="${HOME.src[1]-52}" width="108" height="104" fill="transparent"/>${part?lamp(HOME.src[0]+6,HOME.src[1],"#ffffff"):sample(...HOME.src)}</g>`+z(HOME.src[0]+(SMALL?0:62),HOME.src[1]+(SMALL?68:5),part?"light source":"beryllium-10",{a:SMALL?"middle":"start"});
+    else g+=`<rect x="${SX-56}" y="${CY-58}" width="112" height="112" rx="8" fill="none" stroke="#0E5F72" stroke-width="2.4" stroke-dasharray="7 6"/>`+(part?lamp(src[0],src[1],"#ffffff"):sample(src[0],src[1]));
     if(held&&held.k==="mag") g+=magnet(...mg);
     svg.innerHTML=g; }
   /* a result is written down when the radiation has reached the atoms or passed the magnet */
@@ -212,7 +217,7 @@ D.Rays=host=>{ let part=false, pos=350, mag=false, held=null, asked=0, start=0, 
   const lo=()=>R.some(r=>r.has("no")), hi=()=>R.some(r=>r.has("yes"));
   function guide(){ if(asked===3) return task.set({tag:"Last step",do:"Read on. You can keep testing other wavelengths."}); if(asked) return task.set({do:"Answer the question below the table."});
     if(!lo()||!hi()) return task.set(part?{do:"Drag the <b>light source</b> back to the stand."}:mag?{do:"Drag the <b>magnet</b> out of the path first."}:!lo()?{do:pos<470?"Watch the light reach the atoms.":"Drag the <b>marker</b> on the spectrum to a <b>longer</b> wavelength.",look:"Does the light remove an electron?"}:{do:"Drag the <b>marker</b> along the spectrum until the light removes electrons.",look:"Watch the hydrogen atoms."});
-    if(!F.ea) return task.set(!part?{do:"Drag the <b>beryllium-10</b> to the stand.",look:"This nucleus gives off fast electrons."}:mag?{do:"Drag the <b>magnet</b> out of the path."}:{do:"Watch the fast electrons reach the atoms."});
+    if(!F.ea) return task.set(!part?{do:"Drag the <b>beryllium-10</b> to the stand.",look:"Each nucleus gives off one fast electron when it decays."}:mag?{do:"Drag the <b>magnet</b> out of the path."}:{do:"Watch the fast electrons reach the atoms."});
     if(!F.em) return task.set(!part?{do:"Drag the <b>beryllium-10</b> to the stand."}:!mag?{do:"Drag the <b>magnet</b> into the path of the electrons.",look:"Watch the path."}:{do:"Watch the path of the electrons."});
     task.set(!mag?{do:"Drag the <b>magnet</b> into the path."}:part?{do:"Leave the magnet there, and drag the <b>light source</b> back to the stand.",look:"Does the magnet bend light?"}:{do:"Watch the path of the light."}); }
   const fresh=()=>{ start=performance.now(); base=1; say("tip","Watch what happens."); paint(); scene(start); }, still=()=>{ base=1; paint(); };
@@ -305,7 +310,7 @@ D.Curie=host=>{ const W=SMALL?440:760, H=SMALL?640:400, PX=SMALL?130:200, PY=SMA
   s.innerHTML=`<p class="lab-purpose"><b>Purpose:</b> Use Marie Curie’s measurements from 1898 to find out where the radiation from uranium minerals comes from.</p><div data-r="task"></div>
    <p class="how">The rays from uranium knock electrons off the particles in air, so the air between two metal plates can carry a small electric current. A larger reading means more rays.</p>
    <div class="nd-full"><svg data-r="s" viewBox="0 0 ${W} ${H}" role="group" aria-label="Two metal plates connected to a meter, and samples to put between the plates"></svg></div><div class="nd-m tip" data-r="m" aria-live="polite"></div>
-   <div class="nd-row"><div data-r="g" style="flex:1 1 440px;max-width:640px;min-width:0"></div><div class="nd-side"><div class="nd-wrap" style="margin-top:0"><table class="nt nd-tb"><thead><tr><th>Substance</th><th>Uranium by mass (%)</th><th>Reading (10<sup>−12</sup> A)</th></tr></thead><tbody data-r="b"></tbody></table></div><p class="nd-note">These are seven of the substances that Curie tested.</p></div></div><div data-r="q"></div>`;
+   <div class="nd-row"><div data-r="g" style="flex:1 1 440px;max-width:640px;min-width:0"></div><div class="nd-side"><div class="nd-wrap" style="margin-top:0"><table class="nt nd-tb"><thead><tr><th>Substance</th><th>Uranium by mass (%)</th><th>Reading (10<sup>−12</sup> A)</th></tr></thead><tbody data-r="b"></tbody></table></div><p class="nd-note">These are seven of the substances that Curie tested. A modern meter is drawn here. She measured the current by balancing it with a quartz crystal.</p></div></div><div data-r="q"></div>`;
   const $=k=>q$(s,k), svg=$("s"), say=bar($("m")), task=A.TASK($("task")), Q=$("q"), open=i=>i<5||(i===5&&step>=2)||(i===6&&step>=3);
   const sample=(i,k=1)=>{ if(i<5){ const p=EQ.pile({w:66*k,h:26*k,c:SUB[i][3]}); return p.at(0,14); } return `<g transform="scale(${k})"><path d="M-34 14L-28 -10L-10 -22L14 -19L32 -4L36 14Z" fill="${SUB[i][3]}" stroke="${DARK}" stroke-width="2.2" stroke-linejoin="round"/><path d="M-28 -10L-6 -4L14 -19M-6 -4L-10 14M-6 -4L32 -4" fill="none" stroke="#fff" stroke-width="1.8" opacity=".4"/></g>`; };
   function draw(){ let g=`<rect width="${W}" height="${H}" fill="#fbfcfd"/><rect y="${SMALL?276:252}" width="${W}" height="${H}" fill="#e7d3b1"/><path d="M0 ${SMALL?276:252}H${W}" stroke="${DARK}" stroke-width="1.8"/>`; const pw=SMALL?100:140, top=PY-62, bot=PY+48, floor=SMALL?276:252;
