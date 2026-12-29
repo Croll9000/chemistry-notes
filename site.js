@@ -9181,7 +9181,7 @@ function build(){ if(G) return G; let raw=A.GLOSSARY_RAW; if(typeof raw==="strin
       const words=d=>new Set(d.toLowerCase().replace(/\(see [^)]*\)/g,"").replace(/<[^>]+>/g,"").match(/[a-z0-9]+/g)||[]);
       const sim=(a,b)=>{ let n=0; a.forEach(w=>{ if(b.has(w)) n++; }); return n/(a.size+b.size-n||1); };
       const defs=[]; v.forEach(x=>{ if(!x.d) return; const w=words(x.d); if(defs.some(y=>sim(w,y.w)>=.6)) return; defs.push({d:x.d,w,slug:x.slug,page:info[x.slug]}); });
-      return {k,t:first.t.replace(/^(.)/,c=>c.toUpperCase()),d:first.d,more:defs.slice(1),enr:v.every(x=>x.enr||(info[x.slug]&&info[x.slug].enr)),where}; })
+      return {k,t:first.t.replace(/^(?!pO?H\b)(.)/,c=>c.toUpperCase()),d:first.d,more:defs.slice(1),enr:v.every(x=>x.enr||(info[x.slug]&&info[x.slug].enr)),where}; })
     .filter(Boolean).sort((a,b)=>skey(a.t).localeCompare(skey(b.t),undefined,{sensitivity:"base"}));
   return G; }
 A.glossary=()=>build();
@@ -46324,3 +46324,138 @@ P.at=(el,e,room=6)=>{ const a=P.of(el), v=el.querySelector("svg"); if(!a||!a.G||
 })();
 
 /* ===== end of plot.js ===== */
+
+/* ================= Search: the box at the left of the top bar on every notes page =================
+   Looks through page titles, units, note headings, the notes, definitions, the names of labs, simulations and games, and the
+   top-bar tools. Titles and units come from the unit lists above and definitions from the glossary, so they are always current.
+   The headings and the notes come from search-index.json, which "node search/build-index.js" makes from the pages.
+   Other names for a topic (ALSO) and misspelled words are matched too. "node search/check.js" tests it. */
+(function(){ const A=window.AS; if(!A) return;
+const KEYS=[["UNIT0",0],["UNIT1",1],["SITE",2],["ENRICH",2],["UNIT3",3],["UNIT4",4],["UNIT5",5],["UNIT6",6],["UNIT7",7],["UNIT8",8],["UNIT9",9],["UNIT10",10],["UNIT11",11],["UNIT12",12],["UNIT13",13],["UNIT14",14],["UNIT15",15],["UNIT16",16]];
+/* every page in course order; the build script reads this list */
+A.searchPages=()=>{ const out=[], had=new Set(); KEYS.forEach(([k,u])=>{ const U=A.UNITS[u];
+    if(U&&!had.has(U.home)){ had.add(U.home); out.push({slug:U.home,title:U.name,unit:u,home:true}); }
+    (A[k]||[]).forEach(p=>{ if(had.has(p.slug)) return; had.add(p.slug); const pr=/practice$/.test(p.slug); out.push({slug:p.slug,title:pr?`${U.short} Practice`:p.title,alt:pr?"":p.short,unit:u,enr:!!p.enr||k==="ENRICH",practice:pr}); }); });
+  out.push({slug:"homework",title:"Homework",unit:null}); return out; };
+const TOOLS=[["tb-pt","Periodic Table","periodic table of elements"],["tb-rt","Reference Tables","reference table nysed"],["tb-calc","Calculator","calculator"],["tb-nb","Notebook","notebook my notes"],["tb-gl","Glossary","glossary vocabulary definitions"]];
+/* what students may type -> the words the notes use */
+const ALSO=[["sig figs?|sigfigs?","significant figures"],["factor label( method)?|unit conversions?|converting units","dimensional analysis"],["moles? to grams?|grams? to moles?","mole mass conversions"],["moles? to (?:atoms|particles|molecules)|(?:atoms|particles|molecules) to moles?","mole"],["(?:liters?|l) to moles?|moles? to (?:liters?|l)","molar volume"],["gram formula mass|gfm|molecular mass|formula mass|molecular weight","molar mass"],["avogadros number|6 02( x 10 23)?","mole"],["pv ?nrt","ideal gas law"],["p1v1( p2v2)?","boyles law"],["m1v1( m2v2)?","dilutions"],["q ?mc(deltat| delta t|at|t)","heat during temperature changes"],["stp","molar volume"],["imfs?","intermolecular forces"],["van der waals( forces)?","london dispersion forces"],["h bonds?|h bonding","hydrogen bonds"],["electron dot( diagrams?| structures?)?|dot structures?|dot diagrams?","lewis"],["vsepr|molecular shapes?|shapes? of molecules","molecular geometry"],["oil rig|leo( says)? ger|redox","oxidation reduction"],["galvanic cells?|battery|batteries","voltaic cell"],["electrolysis","electrolytic cell"],["delta (h|g|s|t)","delta$1"],["heat of reaction","enthalpy"],["pe diagrams?|energy diagrams?|reaction coordinate( diagrams?)?","potential energy diagram"],["free energy","gibbs free energy"],["keq|equilibrium constants?|ice (tables?|charts?|box(es)?)","equilibrium problems"],["halflife|half lives","half life"],["alpha decay|beta decay|gamma decay","radiation"],["e config(uration)?s?|electronic configurations?|spdf","electron configurations"],["amu","atomic mass"],["double displacement","double replacement"],["single displacement","single replacement"],["iupac|nomenclature","naming"],["limiting reactants?|excess reactants?","limiting reagents"],["temp","temperature"],["conc","concentration"],["bpt?","boiling point"],["mp","melting point"],["gold foil|rutherford","gold foil experiment"],["cathode ray( tube)?|thomson","cathode ray"],["plum pudding","thomson"],["hydrochloric acid","hcl"],["soluble|insoluble|table f","solubility"]].map(([r,t])=>[new RegExp("(^| )(?:"+r+")(?= |$)"),t]);
+const STOP=new Set("a an and are as at be by can do does for from how i if in is it its me my of on or so that the their there these this to was we what when where which who why will with you your vs versus about between explain define definition mean means".split(" "));
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const CH={"ø":"o","æ":"ae","α":"alpha","β":"beta","γ":"gamma","δ":"delta","λ":"lambda","ℓ":"l","⁺":"+","⁻":" ","’":"","'":"","‘":"","ʹ":""};
+"₀₁₂₃₄₅₆₇₈₉".split("").forEach((c,i)=>CH[c]=String(i)); "⁰¹²³⁴⁵⁶⁷⁸⁹".split("").forEach((c,i)=>CH[c]=String(i));
+const ch1=c=>{ c=c.toLowerCase(); if(c in CH) c=CH[c]; else if(c>"\x7f") c=c.normalize("NFD").replace(/[\u0300-\u036f]/g,""); return c.replace(/[^a-z0-9]/g," "); };
+const norm=s=>String(s).replace(/<\/?[a-z][^>]*>/gi,"").replace(/&amp;/g,"&").toLowerCase().replace(/[^\x00-\x7f]|'/g,ch1).replace(/[^a-z0-9]+/g," ").trim();
+const pad=s=>" "+norm(s)+" ";
+/* word endings: "reactions" also finds "reaction", and "balancing" also finds "balance" */
+const stem=w=>/^\d|\d$/.test(w)?w:w.length>6&&/ing$/.test(w)?w.slice(0,-3):w.length>5&&/ies$/.test(w)?w.slice(0,-3):w.length>3&&/[^s]s$/.test(w)?w.slice(0,-1):w;
+const has=(p,w)=>w.length<2||/^\d+$/.test(w)?p.includes(" "+w+" "):p.includes(" "+w);
+const words=q=>{ const w=norm(q).split(" ").filter(Boolean), k=w.filter(x=>!STOP.has(x)); return k.length?k:w; };
+
+let D=null, IDX=null, loading=null, VOC=null;
+function data(){ if(D) return D; const X=IDX||{};
+  D=A.searchPages().map(p=>{ const x=X[p.slug]||{i:"",s:[]}, U=p.unit==null?null:A.UNITS[p.unit];
+    return Object.assign({},p,{intro:x.i,T:pad(p.title),B:[p.title,p.alt||p.title].map(t=>words(t).join(" ")),T2:pad(p.alt||p.title),U:U?pad(U.name):" ",I:pad(x.i),uname:U?U.name:"",
+      spots:(x.s||[]).map(([id,h,t,k])=>({id,h,t:t||"",kind:k||"",H:pad(h),X:t?pad(t):" "}))}); });
+  D.forEach(p=>{ p.all=p.T+p.T2+p.U+p.I+p.spots.map(s=>s.H+s.X).join(""); });
+  D.terms=(A.glossary?A.glossary():[]).map(g=>({g,T:pad(g.t),D:pad(g.d)})); VOC=null; return D; }
+function load(){ if(!loading) loading=fetch("search-index.json",{cache:"no-cache"}).then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(j=>{ IDX=j; D=null; }).catch(()=>{ loading=null; }); return loading; }
+
+/* ---------- misspelled words ---------- */
+function dist(a,b,max){ if(Math.abs(a.length-b.length)>max) return 99; let p2=null, p=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){ const c=[i]; let lo=i; for(let j=1;j<=b.length;j++){ let v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); if(p2&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1]) v=Math.min(v,p2[j-2]+1); c[j]=v; if(v<lo) lo=v; } if(lo>max) return 99; p2=p; p=c; } return p[b.length]; }
+function vocab(){ if(VOC) return VOC; VOC=new Map(); const add=(s,n)=>s.split(" ").forEach(w=>{ if(w.length>3&&!/\d/.test(w)) VOC.set(w,(VOC.get(w)||0)+n); });
+  data().forEach(p=>{ add(p.T,40); add(p.U,10); add(p.I,1); p.spots.forEach(s=>{ add(s.H,15); add(s.X,1); }); }); D.terms.forEach(t=>add(t.T,25)); return VOC; }
+function fix(w){ if(w.length<4||/\d/.test(w)) return w; const st=stem(w), d=data(); if(d.some(p=>has(p.all,st))||d.terms.some(t=>has(t.T,st))) return w;
+  const max=w.length>6?2:1; let best=null, bs=1e9; vocab().forEach((n,v)=>{ let e=dist(w,v,max); if(v.length>w.length) e=Math.min(e,dist(w,v.slice(0,w.length),max)+.4); if(e>max+.4) return;
+    const s=e*10-Math.min(8,Math.log2(n+1))-(v[0]===w[0]?3:0); if(s<bs){ bs=s; best=v; } }); return best||w; }
+
+/* ---------- finding and ranking ---------- */
+function rank(q,any){ const w=words(q), st=w.map(stem), ph=w.join(" "), full=norm(q); if(!w.length) return [];
+  const every=p=>st.every(x=>has(p,x)), some=p=>st.filter(x=>has(p,x)).length, out=[];
+  data().forEach((p,i)=>{ const n=some(p.all); if(any?!n:n<st.length) return; let s=any?n/st.length*4:0;
+    const t=Math.max(...[p.T,p.T2].map(T=>{ const b=T.trim(); return b===full||b===ph||p.B.includes(ph)?110:T.startsWith(" "+ph+" ")?65:T.includes(" "+ph+" ")?55:every(T)?48:some(T)/st.length*18; })); s+=t;
+    const sp=p.spots.map((x,j)=>{ const b=x.H.trim(); let v=b===full||b===ph?46:x.H.includes(" "+ph)?34:every(x.H)?30:0; const head=v>0;
+        if(every(x.X)){ let c=0, k=-1; while(c<8&&(k=x.X.indexOf(" "+st[0],k+1))>=0) c++; v+=8+(x.X.includes(" "+ph)?6:0)+c*.7; } else if(!v&&every(x.H+x.X)) v=9; else if(!v&&any) v=some(x.H+x.X)/st.length*5; return {x,v,j,head}; }).filter(o=>o.v>0).sort((a,b)=>b.v-a.v||a.j-b.j);
+    if(sp.length) s+=sp[0].v+Math.min(6,sp.length-1);
+    if(!sp.length&&t<48&&!every(p.U)&&!every(p.I)&&!any) s-=6;
+    if(D.terms.some(e=>(e.T.trim()===ph||e.T.trim()===st.join(" "))&&e.g.where[0].slug===p.slug)) s+=16;
+    if(w.length>1&&every(p.U)&&full.startsWith("unit")) s+=30; if(p.enr) s-=3; if(p.practice) s-=t>=48?0:8;
+    out.push({p,s,spots:sp,w:st,i}); });
+  return out.sort((a,b)=>b.s-a.s||a.i-b.i); }
+function find(raw){ const q0=norm(String(raw).replace(/</g," ")); if(!q0) return null; let q=q0, fixed="";
+  const list=words(q0); const fx=list.map(fix); if(fx.some((x,i)=>x!==list[i])){ let k=-1; q=q0.split(" ").map(x=>list.includes(x)?fx[++k]:x).join(" "); fixed=q; }
+  const lists=[rank(q)]; ALSO.forEach(([r,t])=>{ if(r.test(q)) lists.push(rank(q.replace(r,(m,a,...g)=>" "+t.replace("$1",typeof g[0]==="string"?g[0]:"")))); });
+  const by=new Map(); lists.forEach((l,k)=>l.forEach(o=>{ const s=o.s+(k?4:0), e=by.get(o.p.slug); if(!e||s>e.s) by.set(o.p.slug,Object.assign({},o,{s})); }));
+  let res=[...by.values()].sort((a,b)=>b.s-a.s||a.i-b.i), part=false; if(res.some(o=>o.s>0)) res=res.filter(o=>o.s>0);
+  if(!res.length){ res=rank(q,true).filter(o=>o.s>3).slice(0,12); part=res.length>0; }
+  /* a definition, when what was typed is a term or the start of one */
+  const wq=words(q), ph=wq.join(" "), sp=wq.map(stem).join(" "), T=D.terms.map(t=>({t,b:t.T.trim()}));
+  let term=(T.find(x=>x.b===norm(q)||x.b===ph)||T.find(x=>x.b===sp)||{}).t;
+  if(!term&&ph.length>3){ const l=T.filter(x=>x.b.startsWith(ph+" ")).sort((a,b)=>a.b.length-b.b.length), m=T.filter(x=>x.b.startsWith(ph)).sort((a,b)=>a.b.length-b.b.length); if(l.length&&wq.length>1) term=l[0].t; else if(!l.length&&m.length) term=m[0].t; }
+  term=term?term.g:null;
+  const tools=TOOLS.filter(t=>q.length>2&&words(q).map(stem).every(x=>has(" "+t[2]+" ",x))&&A.$("#"+t[0]));
+  return {res,part,fixed,term,tools}; }
+A.searchFind=find;
+
+/* ---------- showing what matched ---------- */
+/* writing with <sub> and <sup> kept, the matching words marked, and (when len is given) only the part around them */
+function mark(s,st,len){ const P=String(s).match(/<\/?su[bp]>|[^<]|</g)||[]; let N=" ", M=[-1]; P.forEach((c,i)=>{ if(c.length>1&&c[0]==="<") return; const n=ch1(c); for(const x of n){ if(x===" "&&N.endsWith(" ")) continue; N+=x; M.push(i); } });
+  N+=" "; M.push(P.length); const on=new Set(), at=[]; st.forEach((w,wi)=>{ let k=-1; while((k=N.indexOf(" "+w,k+1))>=0){ const e=N.indexOf(" ",k+1); if(/^\d+$/.test(w)&&e-k-1!==w.length) continue; for(let j=k+1;j<e;j++) on.add(M[j]); at.push([M[k+1],wi]); } });
+  let a=0, b=P.length; if(len&&P.length>len){ at.sort((x,y)=>x[0]-y[0]); let best=0, bn=-1; at.forEach(([x])=>{ const n=new Set(at.filter(y=>y[0]>=x&&y[0]<x+len*.7).map(y=>y[1])).size; if(n>bn){ bn=n; best=x; } });
+    a=best; const back=Math.max(0,best-90); for(let i=best;i>=back;i--){ if(i===0||(/[.?!]/.test(P[i-2]||"")&&P[i-1]===" ")){ a=i; break; } if(i===back){ a=Math.max(0,best-40); while(a>0&&P[a-1]!==" ") a--; } }
+    b=Math.min(P.length,a+len); while(b<P.length&&P[b]!==" ") b++; }
+  let o="", m=false, open=""; for(let i=a;i<b;i++){ const c=P[i], tag=c.length>1&&c[0]==="<"; const want=!tag&&on.has(i); if(m&&!want){ o+="</mark>"; m=false; } if(tag){ if(c[1]==="/"){ if(open){ o+=c; open=""; } } else { o+=c; open=c; } } else { if(want&&!m){ o+="<mark>"; m=true; } o+=esc(c); } } if(m) o+="</mark>"; if(open) o+=open.replace("<","</");
+  const cut=a>0&&!/[.?!]/.test(P[a-2]||""); return (cut?"… ":"")+o.trim()+(b<P.length?" …":""); }
+
+const GLASS=`<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="7.5" cy="7.5" r="5.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11.5 11.5L16 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+const FEW=8;
+let here="", box=null, inp=null, pop=null, all=false, seq=0;
+const link=(slug,id)=>`href="${slug}.html${id?"#"+esc(id):""}" data-slug="${slug}" data-id="${esc(id||"")}"`;
+function card(o){ const p=o.p, w=o.w; const best=o.spots.find(s=>s.x.t&&s.v>=5), sub=o.spots.filter(s=>s.head).slice(0,3);
+  const text=best&&w.some(x=>has(best.x.X,x))?mark(best.x.t,w,150):p.intro?mark(p.intro,w,150):"";
+  if(best&&!sub.includes(best)&&norm(best.x.h)!==p.T.trim()) sub.splice(2,1,best);
+  const where=p.unit==null?"":p.home?"Unit home page":esc(p.uname);
+  return `<li class="srch-r${p.enr?" enr":""}"><a class="srch-p" ${link(p.slug)}><span class="srch-u">${where}${p.enr?`<i>Enrichment</i>`:""}${p.slug===here?`<i class="now">This page</i>`:""}</span><b>${mark(p.title,w)}</b>${text?`<span class="srch-x">${text}</span>`:""}</a>${sub.length?`<div class="srch-s">${sub.map(s=>`<a ${link(p.slug,s.x.id)}><small>${esc(s.x.kind||"Notes")}</small><span>${mark(s.x.h,w)}</span></a>`).join("")}</div>`:""}</li>`; }
+function show(){ const q=inp.value; if(!q.trim()){ hide(); return; } const f=find(q); if(!f){ hide(); return; }
+  let h=""; if(f.fixed&&(f.res.length||f.term)) h+=`<p class="srch-n">Showing results for <b>${esc(f.fixed)}</b></p>`;
+  if(f.part) h+=`<p class="srch-n">No page has all of those words. These pages have some of them.</p>`;
+  if(f.tools.length) h+=`<div class="srch-tools">${f.tools.map(t=>`<button type="button" data-tb="${t[0]}">Open the ${t[1]}</button>`).join("")}</div>`;
+  if(f.term) h+=`<button type="button" class="srch-d" data-k="${esc(f.term.k)}"><small>Definition</small><span><b>${f.term.t}</b> – ${f.term.d}</span></button>`;
+  const L=all?f.res:f.res.slice(0,FEW); if(L.length) h+=`<ul>${L.map(card).join("")}</ul>`;
+  if(f.res.length>L.length) h+=`<button type="button" class="srch-m">Show all ${f.res.length} pages</button>`;
+  if(!f.res.length&&!f.term&&!f.tools.length) h+=`<p class="srch-n">${IDX||!loading?`Nothing matches “${esc(q.trim())}”. Check the spelling, or try one or two words, such as <b>molar mass</b>.`:"Searching…"}</p>`;
+  const list=pop.querySelector(".srch-l"); list.innerHTML=h; if(!all) list.scrollTop=0; pop.hidden=false; inp.setAttribute("aria-expanded","true");
+  pop.querySelector(".sr").textContent=f.res.length?`${f.res.length} page${f.res.length===1?"":"s"} found`:"No pages found";
+  if(window.SITE_MODE==="gsites") A.fixSitesLinks(list); }
+function hide(){ if(pop){ pop.hidden=true; inp.setAttribute("aria-expanded","false"); } }
+/* go to a section, and stay on it while the pictures above it are still loading */
+function land(id){ const el=document.getElementById(id); if(!el) return false; const t=el.classList.contains("gls-anchor")?el.parentNode:el; t.scrollIntoView({block:"start"}); return t; }
+function flash(t){ t.classList.add("gls-flash"); setTimeout(()=>t.classList.remove("gls-flash"),1800); }
+function arrive(slug){ let f=null; try{ f=JSON.parse(sessionStorage.getItem("as:find")||"null"); sessionStorage.removeItem("as:find"); }catch(e){} if(!f||f.slug!==slug||Date.now()-f.t>30000) return;
+  let stop=false; const s=()=>{ stop=true; }; ["wheel","touchstart","keydown","pointerdown"].forEach(e=>addEventListener(e,s,{once:true,passive:true}));
+  [350,900,1700].forEach((ms,i)=>setTimeout(()=>{ if(stop) return; const t=land(f.id); if(t&&i===1) flash(t); },ms)); }
+function pick(a,e){ const slug=a.dataset.slug, id=a.dataset.id; if(slug===here&&!(e&&(e.ctrlKey||e.metaKey||e.shiftKey))){ e.preventDefault(); e.stopPropagation(); hide(); inp.blur(); if(id){ const t=land(id); if(t) flash(t); } else A.$(".wrap").scrollIntoView({block:"start"}); return; }
+  if(id) try{ sessionStorage.setItem("as:find",JSON.stringify({slug,id,t:Date.now()})); }catch(err){} }
+function make(bar){ box=A.h("div",{class:"srch",role:"search"},`<label class="srch-b">${GLASS}<input type="search" placeholder="Search the notes" aria-label="Search the notes" aria-expanded="false" aria-controls="srch-pop" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="80"></label><div class="srch-pop" id="srch-pop" hidden><p class="sr" aria-live="polite"></p><div class="srch-l"></div></div>`);
+  bar.prepend(box); inp=box.querySelector("input"); pop=box.querySelector(".srch-pop"); let tm=0;
+  const now=()=>{ clearTimeout(tm); const n=++seq, l=load(); show(); if(!IDX&&l) l.then(()=>{ if(n===seq&&inp.value.trim()&&document.activeElement===inp) show(); }); };
+  inp.addEventListener("focus",()=>{ load(); if(inp.value.trim()) now(); });
+  inp.addEventListener("input",()=>{ all=false; clearTimeout(tm); if(!inp.value.trim()){ seq++; hide(); return; } tm=setTimeout(now,110); });
+  const stops=()=>A.$$(".srch-l a,.srch-l button",pop);
+  box.addEventListener("keydown",e=>{ if(e.key==="Escape"){ if(!pop.hidden){ e.preventDefault(); e.stopPropagation(); inp.focus(); hide(); } return; }
+    if(e.key==="Enter"&&e.target===inp){ e.preventDefault(); if(!inp.value.trim()) return; const n=++seq; clearTimeout(tm); Promise.resolve(IDX?0:load()).then(()=>{ if(n!==seq) return; show(); const a=pop.querySelector(".srch-tools button,.srch-p"); if(a) a.click(); }); return; }
+    if(e.key!=="ArrowDown"&&e.key!=="ArrowUp") return; if(pop.hidden){ if(e.target===inp) now(); return; } const S=stops(), i=S.indexOf(document.activeElement), j=i+(e.key==="ArrowDown"?1:-1); e.preventDefault(); if(j<0) inp.focus(); else if(S[j]) S[j].focus(); });
+  pop.addEventListener("click",e=>{ const a=e.target.closest("a[data-slug]"); if(a) return pick(a,e); const b=e.target.closest("button"); if(!b) return;
+    if(b.dataset.tb){ hide(); const t=A.$("#"+b.dataset.tb); if(t&&t.getAttribute("aria-pressed")!=="true") t.click(); }
+    else if(b.dataset.k){ hide(); A.Glossary.open(b.dataset.k); }
+    else if(b.classList.contains("srch-m")){ all=true; const k=stops().length-1; show(); const S=stops(); if(S[k]) S[k].focus({preventScroll:true}); } });
+  document.addEventListener("pointerdown",e=>{ if(!box.contains(e.target)) hide(); });
+  box.addEventListener("focusout",e=>{ if(e.relatedTarget&&!box.contains(e.relatedTarget)) hide(); });
+  addEventListener("blur",()=>setTimeout(()=>{ if(document.activeElement===document.body) hide(); },0)); }
+/* a name for every activity and orbital-page heading that has none, so a result can go straight to it */
+function ids(){ if(A.$(".toc,#home-map")) return; A.$$("section.lab:not([id]) .lab-h h3, .wrap h2").forEach(h=>{ const e=h.closest("section.lab")||h; if(e===h&&h.closest(".note,.part,.lab,.hero")) return; const id="go-"+norm(h.textContent).replace(/ /g,"-"); if(!e.id&&!document.getElementById(id)) e.id=id; }); }
+const oldChrome=A.chrome;
+A.chrome=function(slug){ const r=oldChrome.apply(this,arguments); here=slug; try{ ids(); const bar=A.$(".topbar-in"); if(bar&&!A.$(".srch")) make(bar); arrive(slug); }catch(e){} return r; };
+})();
+/* ===== end of search ===== */
