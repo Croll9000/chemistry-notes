@@ -2,6 +2,7 @@
    Load after site.js, math-line.js and setup.js, with math-line.css, setup.css and boxes.css. This file adds its own styles.
 
    AS.CALCPAD.quiz(host, questions, {key})             a numbered set of questions with Easy, Medium and Hard
+   AS.CALCPAD.lesson(host, page)                       the questions of one lesson page, starting at Easy
    AS.CALCPAD.ask(host, question, {key, level, onCheck}) one question, for a lab or a Learning Check
    AS.CALCPAD.grade(question, lines)                   {ok, wait, msg, line, at, step}. wait: nothing is wrong yet, so it is not a try
    AS.CALCPAD.build(question)                          one correct answer, as lines of text
@@ -454,7 +455,9 @@ function quiz(host,Qs,o={}){ styles(); const pick=o.levels!==false, key=o.key||"
   /* the same wrong answer again is not a new try */
   function check(){ if(!pad) return; const L=pad.get(), r=grade(Q(),L), k=id(); if(r.ok) mem.ok[k]=1; else if(!r.wait){ const now=JSON.stringify(L.map(t=>t.replace(/\s+/g,"")).filter(Boolean)); if(mem.w[k]!==now){ mem.w[k]=now; mem.t[k]=(mem.t[k]||0)+1; const T=mem.s[k]=mem.s[k]||{}; T.at=r.step||0; T[T.at]=(T[T.at]||0)+1; } } keep(); pad.say(r.ok?"good":r.wait?r.right?"good":"ask":"bad",(r.ok?"Correct. ":"")+r.msg,r); nav(); modelBox(r.step); if(o.onCheck) o.onCheck(r,mem.t[k]||0); return r; }
   $(".cb-check").addEventListener("click",check); show1(); return {go,level:toLevel,check,get pad(){ return pad; }}; }
-const rich=t=>String(t).replace(/(\d\.?) (?=(?:[a-zA-Zμ°]{1,3}|kPa|J\/g·K|g\/cm|days)(?![a-zA-Z]))/g,"$1\u00a0").replace(/\{([^}]+)\}/g,(_,f)=>`<span style="white-space:nowrap">${S.chem(f)}</span>`).replace(/->/g,"→");
+const rich=t=>String(t).replace(/ × 10(?=<sup>)/g,"\u00a0×\u00a010").replace(/(\d\.?) (?=(?:[a-zA-Zμ°]{1,3}|kPa|J\/g·K|g\/cm|days)(?![a-zA-Z]))/g,"$1\u00a0").replace(/\{([^}]+)\}/g,(_,f)=>`<span style="white-space:nowrap">${S.chem(f)}</span>`).replace(/->/g,"→");
 const ask=(host,q,o={})=>quiz(host,[q],{levels:false,level:q.level||3,...o});
-A.CALCPAD={quiz,ask,grade,build,model,rich};
+/* the questions that belong to one lesson page. They start at Easy */
+const lesson=(host,page)=>{ const Q=(A.CALCPAD.Q||[]).filter(q=>q.page===page); return Q.length?quiz(host,Q,{key:"calc-"+page,level:1}):null; };
+A.CALCPAD={quiz,ask,lesson,grade,build,model,rich};
 })();

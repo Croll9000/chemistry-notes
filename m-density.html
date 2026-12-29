@@ -9,6 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=dd45dcc214">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
+<link rel="stylesheet" href="setup.css?v=9850aa5c1f">
+<link rel="stylesheet" href="math-line.css?v=c3c2145db8">
 </head>
 <body>
 <style>
@@ -241,6 +243,11 @@
   <section class="lab" id="calc">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Density Calculator Practice</h3></div>
     <div id="dc-host"></div>
+  </section>
+
+  <section class="lab" id="calcpad">
+    <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Show Your Calculation</h3></div>
+    <div class="lab-b"><div id="calcpad-host"></div></div>
   </section>
 
   <div class="part" id="p3" data-short="Identifying substances"><div class="pn"><small>Part</small><span>3</span></div><h2>Identifying Substances</h2></div>
@@ -601,6 +608,11 @@ A.QSet(A.$("#lq-explore"),[{"type": "mc", "stem": "In the Density Explorer, two 
 A.QSet(A.$("#lq-dlab"),[{"type": "num", "stem": "A student wants to identify a piece of scrap metal with a mass of 27.0 g. When the metal is placed in a graduated cylinder, the water level rises from 20.0 mL to 30.0 mL. What is its density?", "ans": 2.7, "tol": 0.01, "explain": "V = 30.0 − 20.0 = 10.0 mL. D = 27.0 g ÷ 10.0 mL = 2.70 g/mL.", "unit": "g/mL"}],{id:"lq-dlab",title:"Lab Questions"});
 
 })();</script>
+<script src="math-line.js?v=bb5dccd09f"></script>
+<script src="setup.js?v=9457817ca9"></script>
+<script src="calc-builder.js?v=1da0eb5fa0"></script>
+<script src="calc-questions.js?v=7943d9d37b"></script>
+<script>AS.CALCPAD.lesson(document.getElementById("calcpad-host"),"m-density");</script>
 <script>AS.U3.addSources("m-density");AS.completion(document.querySelector(".wrap"),"m-density");AS.chrome("m-density");</script>
 </body>
 </html>

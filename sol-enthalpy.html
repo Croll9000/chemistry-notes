@@ -10,6 +10,8 @@
 <link rel="stylesheet" href="site.css?v=dd45dcc214">
 <link rel="stylesheet" href="sol-energy.css?v=3b7a589368">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
+<link rel="stylesheet" href="setup.css?v=9850aa5c1f">
+<link rel="stylesheet" href="math-line.css?v=c3c2145db8">
 </head>
 <body>
 <main class="wrap">
@@ -115,6 +117,11 @@
     </div>
   </section>
 
+  <section class="lab" id="calcpad">
+    <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Show Your Calculation</h3></div>
+    <div class="lab-b"><div id="calcpad-host"></div></div>
+  </section>
+
   <section class="lab" id="vocab">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
     <div id="vocab-host"></div>
@@ -145,6 +152,11 @@ A.QSet(A.$("#qs"),[
 ]);
 
 })();</script>
+<script src="math-line.js?v=bb5dccd09f"></script>
+<script src="setup.js?v=9457817ca9"></script>
+<script src="calc-builder.js?v=1da0eb5fa0"></script>
+<script src="calc-questions.js?v=7943d9d37b"></script>
+<script>AS.CALCPAD.lesson(document.getElementById("calcpad-host"),"sol-enthalpy");</script>
 <script>AS.U3.addSources("sol-enthalpy");AS.completion(document.querySelector(".wrap"),"sol-enthalpy");AS.chrome("sol-enthalpy");</script>
 </body>
 </html>
