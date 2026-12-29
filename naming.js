@@ -1,7 +1,6 @@
 /* naming.js: AS.NAMING, step-by-step naming of organic molecules. Load after site.js, with work.css and naming.css.
    Blue = parent chain, red = ending (functional group or multiple bond), green = branches, in every picture and every name.
 
-   AS.NAMING.rules(element, [[step, how], ...])           numbered steps with how to do each one
    AS.NAMING.anatomy(element, [[part, meaning, "b"|"c"|"e"], ...])   a name cut into its parts
    AS.NAMING.tabs(element, [{smi, ask, across, note}, ...])   worked examples, from a drawing to a name. The steps, pictures and numbers come from the molecule.
         across: atoms (numbers in the SMILES) drawn from left to right, to show a parent chain that turns a corner.  note: {step number: extra words}

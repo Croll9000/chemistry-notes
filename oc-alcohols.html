@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="organic-builder.css?v=89b639e624">
 <link rel="stylesheet" href="work.css?v=7abc4132be">
 <link rel="stylesheet" href="naming.css?v=8486987e09">
+<link rel="stylesheet" href="molecules.css?v=bba6e45e2d">
 <link rel="stylesheet" href="boxes.css?v=8c05a11ebb">
 </head>
 <body>
@@ -146,6 +147,11 @@
     </div>
   </section>
 
+  <section class="lab" id="meet">
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Meet the Alcohols</h3></div>
+    <div id="meet-host"></div>
+  </section>
+
   <section class="lab" id="vocab">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
@@ -157,10 +163,11 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=2a0056a1b5"></script>
+<script src="site.js?v=2670ba6e17"></script>
 <script src="lewis-builder.js?v=36513c91e9"></script>
 <script src="organic-builder.js?v=0c5786e33a"></script>
-<script src="naming.js?v=c8ca7105b5"></script>
+<script src="naming.js?v=4600f9761b"></script>
+<script src="molecules.js?v=21f7008799"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -179,7 +186,8 @@ O.DrawGame(A.$("#dk-host"),{pools:["alcohol"],n:8,style:"skel"});
 const N=A.NAMING, E=id=>A.$("#"+id);
 N.tabs(E("wt-fn"),[{"smi": "CC(O)CCC"}, {"smi": "CC(C)CCO"}, {"smi": "CCC(CC)CO", "note": {"2": "There is a chain of 5 carbons in this molecule, but it leaves out the carbon with the –OH."}}, {"smi": "OCCO"}]);
 N.Game(E("sg-host"),{"list": ["CO", "CCO", "CCCO", "CC(O)C", "CCCCO", "CCC(O)C", "CCCC(O)C", "CCC(O)CC", "OCCO", "CC(O)CO", "CC(C)CCO", "CC(C)CO", "CC(C)C(O)C", "CC(C)(O)C", "CC(C)CC(O)C", "CCC(CC)CO"]});
-N.sources(["Rules for naming: P. Flowers, K. Theopold, R. Langley and W. R. Robinson, <i>Chemistry 2e</i>, OpenStax, Section 20.2."]);
+A.MEET.mount(E("meet-host"),"alcohols");
+N.sources(["Rules for naming: P. Flowers, K. Theopold, R. Langley and W. R. Robinson, <i>Chemistry 2e</i>, OpenStax, Section 20.2.", ...A.MEET.sources("alcohols")]);
 A.VocabCheck(A.$("#vc-host"),[{"s": "The name of an alcohol ends in ___.", "a": "-ol"}, {"s": "The –OH group in an alcohol is called a ___ group.", "a": "hydroxyl"}, {"s": "An alcohol with two –OH groups ends in ___.", "a": "-diol"}]);
 A.QSet(A.$("#qs"),[{"type": "mc", "stem": "A compound with the formula CH<sub>3</sub>CH<sub>2</sub>OH is classified as an", "choices": ["alkane", "alkene", "alcohol", "acid"], "ans": 3, "explain": "It has an –OH group."}, {"type": "mc", "stem": "What is the name of CH<sub>3</sub>CH(OH)CH<sub>2</sub>CH<sub>3</sub>?", "choices": ["1-butanol", "2-butanol", "2-butanone", "butanal"], "ans": 2, "explain": "–OH on carbon 2 of a 4-carbon chain."}, {"type": "mc", "stem": "What is the molecular formula of 1-propanol?", "choices": ["C<sub>3</sub>H<sub>7</sub>O", "C<sub>3</sub>H<sub>8</sub>O", "C<sub>3</sub>H<sub>8</sub>O<sub>2</sub>", "C<sub>3</sub>H<sub>6</sub>O"], "ans": 2, "explain": "CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>OH: 3 C, 8 H, 1 O."}, {"type": "mc", "stem": "1-Propanol boils at 97 °C, but propane boils at −42 °C. This difference is mainly due to", "choices": ["hydrogen bonding between 1-propanol molecules", "ionic bonding in 1-propanol", "the larger number of carbon atoms in 1-propanol", "metallic bonding in propane"], "ans": 1, "explain": "The –OH lets alcohol molecules hydrogen bond."}, {"type": "mc", "stem": "Which alcohol is the least soluble in water?", "choices": ["methanol", "ethanol", "1-propanol", "1-pentanol"], "ans": 4, "explain": "The longest nonpolar chain."}, {"type": "mc", "stem": "What is the name of CH<sub>3</sub>CH(CH<sub>3</sub>)CH<sub>2</sub>CH<sub>2</sub>OH?", "choices": ["2-methyl-4-butanol", "3-methyl-1-butanol", "1-pentanol", "3-methylbutanal"], "ans": 2, "explain": "The –OH gets the lowest number, 1. The methyl group is then on carbon 3.", "why": ["This numbers the chain from the end closer to the branch. Which matters more, the branch or the –OH?", "", "Pentanol has all 5 carbons in one chain.", "The ending -al is for an aldehyde. This molecule has no C=O."]}, {"type": "cr", "stem": "A student says that methanol, CH<sub>3</sub>OH, is a base because it contains OH. Explain why the student is incorrect.", "parts": ["Explanation"], "model": ["The –OH in methanol is covalently bonded to carbon (a hydroxyl group); it does not form hydroxide ions (OH<sup>−</sup>) in water, so methanol is not a base."], "noCredit": "Only saying methanol is an alcohol."}]);
 

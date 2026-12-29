@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="organic-builder.css?v=89b639e624">
 <link rel="stylesheet" href="work.css?v=7abc4132be">
 <link rel="stylesheet" href="naming.css?v=8486987e09">
+<link rel="stylesheet" href="molecules.css?v=bba6e45e2d">
 <link rel="stylesheet" href="boxes.css?v=8c05a11ebb">
 </head>
 <body>
@@ -128,8 +129,8 @@
   <section class="note">
     <div class="tile"><h2>Properties of Ethers</h2></div>
     <div class="body">
-      <div class="prose"><p>An ether has no H on its oxygen, so ether molecules cannot hydrogen bond with each other. Ethers boil far lower than alcohols with the same formula: ethanol boils at 78 °C, but its isomer dimethyl ether boils at −24 °C. The C–O bonds are slightly polar, and water molecules can hydrogen bond to the ether oxygen, so small ethers dissolve a little in water. About 7 g of diethyl ether dissolves in 100 g of water.</p>
-<p>Ethers are good solvents for nonpolar substances such as oils and fats. Diethyl ether boils at only 35 °C, so it evaporates quickly, and its vapor catches fire very easily.</p>
+      <div class="prose"><p>An ether has no H on its oxygen, so ether molecules cannot hydrogen bond with each other. Ethers boil far lower than alcohols with the same formula: ethanol boils at 78 °C, but its isomer dimethyl ether boils at −25 °C. The C–O bonds are slightly polar, and water molecules can hydrogen bond to the ether oxygen, so small ethers dissolve a little in water. About 6 g of diethyl ether dissolves in 100 g of water.</p>
+<p>Ethers are good solvents for nonpolar substances such as oils and fats. Diethyl ether boils at only 34 °C, so it evaporates quickly, and its vapor catches fire very easily.</p>
 <div class="pr-slot" data-fig="0"></div></div><!--/prose-->
 <ul>
         <li><span class="kg">Ethers cannot hydrogen bond with each other, so they boil much lower than alcohols with the same formula.</span></li>
@@ -138,6 +139,11 @@
       <div class="t7-fig" id="f-pr"></div>
 
     </div>
+  </section>
+
+  <section class="lab" id="meet">
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Meet the Ethers</h3></div>
+    <div id="meet-host"></div>
   </section>
 
   <section class="lab" id="vocab">
@@ -151,10 +157,11 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=97d9a28030"></script>
+<script src="site.js?v=2670ba6e17"></script>
 <script src="lewis-builder.js?v=36513c91e9"></script>
 <script src="organic-builder.js?v=0c5786e33a"></script>
-<script src="naming.js?v=c8ca7105b5"></script>
+<script src="naming.js?v=4600f9761b"></script>
+<script src="molecules.js?v=21f7008799"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -164,7 +171,7 @@ F("f-eth",O.figRow([["COCC", "ethyl methyl ether"], ["CCOCC", "diethyl ether"], 
 F("f-ed",O.figRow([["CCOCCC", "ethyl propyl ether (structural)"], ["CCOCCC", "ethyl propyl ether (skeletal)", "skel"]],{L:34}));
 F("f-nm",O.fgRow(["CCCOCC", "COC"]));
 F("f-fm",O.fgRow(["COCC", "CCOCC"],{mode:"formula"}));
-F("f-pr",O.barChart([["dimethyl ether", -24, "#2E75D6"], ["ethanol", 78, "#E00000"], ["diethyl ether", 35, "#2E75D6"], ["1-butanol", 118, "#E00000"]],{title:"Ethers and their alcohol isomers",axis:"boiling point (°C)",unit:" °C",step:50,src:"Boiling points at 1 atm, from the CRC Handbook of Chemistry and Physics."}));
+F("f-pr",O.barChart([["dimethyl ether", -25, "#2E75D6"], ["ethanol", 78, "#E00000"], ["diethyl ether", 34, "#2E75D6"], ["1-butanol", 118, "#E00000"]],{title:"Ethers and their alcohol isomers",axis:"boiling point (°C)",unit:" °C",step:50,src:"Boiling points at 1 atm, from the CRC Handbook of Chemistry and Physics."}));
 O.GroupGame(A.$("#gf-host"),{"pool": "fg1", "choices": ["halide", "alcohol", "ether"]});
 O.NameGame(A.$("#ng-host"),{pools:["ether"]});
 O.FormulaGame(A.$("#fw-host"),{pools:["ether"]});
@@ -173,9 +180,10 @@ O.DrawGame(A.$("#dk-host"),{pools:["ether"],n:8,style:"skel"});
 const N=A.NAMING, E=id=>A.$("#"+id);
 N.tabs(E("wt-fn"),[{"smi": "CCCOCC"}, {"smi": "CCOCC"}, {"smi": "COCCC"}]);
 N.Game(E("sg-host"),{"list": ["COC", "CCOC", "CCOCC", "CCCOC", "COCCC", "CCCOCC", "CCOCCC", "CCCOCCC", "CCCCOC", "CCCCOCC"]});
-N.sources(["Rules for naming: P. Flowers, K. Theopold, R. Langley and W. R. Robinson, <i>Chemistry 2e</i>, OpenStax, Section 20.2."]);
+A.MEET.mount(E("meet-host"),"ethers");
+N.sources(["Rules for naming: P. Flowers, K. Theopold, R. Langley and W. R. Robinson, <i>Chemistry 2e</i>, OpenStax, Section 20.2.", ...A.MEET.sources("ethers")]);
 A.VocabCheck(A.$("#vc-host"),[{"s": "An oxygen between two carbon chains is found in an ___.", "a": "ether"}, {"s": "In an ether name, the two chains are listed in ___ order.", "a": "alphabetical"}, {"s": "Two identical chains on an ether use the prefix ___.", "a": "di-"}]);
-A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which compound is an ether?", "choices": ["CH<sub>3</sub>OH", "CH<sub>3</sub>COOH", "CH<sub>3</sub>OCH<sub>3</sub>", "CH<sub>3</sub>COOCH<sub>3</sub>"], "ans": 3, "explain": "An O between two carbons, no C=O."}, {"type": "mc", "stem": "What is the name of CH<sub>3</sub>OCH<sub>2</sub>CH<sub>3</sub>?", "choices": ["diethyl ether", "dimethyl ether", "ethyl methyl ether", "methyl propyl ether"], "ans": 3, "explain": "One methyl and one ethyl, in alphabetical order."}, {"type": "mc", "stem": "Which formula represents diethyl ether?", "choices": ["CH<sub>3</sub>OCH<sub>3</sub>", "CH<sub>3</sub>CH<sub>2</sub>OCH<sub>2</sub>CH<sub>3</sub>", "CH<sub>3</sub>CH<sub>2</sub>OH", "CH<sub>3</sub>COOCH<sub>2</sub>CH<sub>3</sub>"], "ans": 2, "explain": "Two ethyl groups on an O."}, {"type": "mc", "stem": "Dimethyl ether boils at −24 °C, but ethanol boils at 78 °C. Which statement explains this difference?", "choices": ["Ethanol molecules hydrogen bond to each other; dimethyl ether molecules cannot.", "Dimethyl ether has more carbon atoms.", "Ethanol is ionic.", "Dimethyl ether has a larger molar mass."], "ans": 1, "explain": "The ether O has no H on it."}, {"type": "mc", "stem": "In an ether, the oxygen atom is bonded to", "choices": ["one carbon and one hydrogen", "two carbon atoms", "a carbon by a double bond", "a nitrogen atom"], "ans": 2, "explain": "R–O–R′."}, {"type": "mc", "stem": "What is the name of CH<sub>3</sub>CH<sub>2</sub>OCH<sub>2</sub>CH<sub>2</sub>CH<sub>3</sub>?", "choices": ["diethyl ether", "ethyl propyl ether", "methyl propyl ether", "ethyl propanoate"], "ans": 2, "explain": "There are 2 carbons on one side of the O (ethyl) and 3 on the other (propyl).", "why": ["Count the carbons on the right side of the O.", "", "Count the carbons on the left side of the O.", "The ending -oate is for an ester, which has a C=O."]}, {"type": "cr", "stem": "Write the name of CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>OCH<sub>3</sub>, and explain how you decided the order of the two chain names.", "parts": ["Name and explanation"], "model": ["Methyl propyl ether. The chains are a 1-carbon methyl and a 3-carbon propyl; they are listed in alphabetical order, and m comes before p."], "noCredit": "Propyl methyl ether, or naming it as a butanol."}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which compound is an ether?", "choices": ["CH<sub>3</sub>OH", "CH<sub>3</sub>COOH", "CH<sub>3</sub>OCH<sub>3</sub>", "CH<sub>3</sub>COOCH<sub>3</sub>"], "ans": 3, "explain": "An O between two carbons, no C=O."}, {"type": "mc", "stem": "What is the name of CH<sub>3</sub>OCH<sub>2</sub>CH<sub>3</sub>?", "choices": ["diethyl ether", "dimethyl ether", "ethyl methyl ether", "methyl propyl ether"], "ans": 3, "explain": "One methyl and one ethyl, in alphabetical order."}, {"type": "mc", "stem": "Which formula represents diethyl ether?", "choices": ["CH<sub>3</sub>OCH<sub>3</sub>", "CH<sub>3</sub>CH<sub>2</sub>OCH<sub>2</sub>CH<sub>3</sub>", "CH<sub>3</sub>CH<sub>2</sub>OH", "CH<sub>3</sub>COOCH<sub>2</sub>CH<sub>3</sub>"], "ans": 2, "explain": "Two ethyl groups on an O."}, {"type": "mc", "stem": "Dimethyl ether boils at −25 °C, but ethanol boils at 78 °C. Which statement explains this difference?", "choices": ["Ethanol molecules hydrogen bond to each other; dimethyl ether molecules cannot.", "Dimethyl ether has more carbon atoms.", "Ethanol is ionic.", "Dimethyl ether has a larger molar mass."], "ans": 1, "explain": "The ether O has no H on it."}, {"type": "mc", "stem": "In an ether, the oxygen atom is bonded to", "choices": ["one carbon and one hydrogen", "two carbon atoms", "a carbon by a double bond", "a nitrogen atom"], "ans": 2, "explain": "R–O–R′."}, {"type": "mc", "stem": "What is the name of CH<sub>3</sub>CH<sub>2</sub>OCH<sub>2</sub>CH<sub>2</sub>CH<sub>3</sub>?", "choices": ["diethyl ether", "ethyl propyl ether", "methyl propyl ether", "ethyl propanoate"], "ans": 2, "explain": "There are 2 carbons on one side of the O (ethyl) and 3 on the other (propyl).", "why": ["Count the carbons on the right side of the O.", "", "Count the carbons on the left side of the O.", "The ending -oate is for an ester, which has a C=O."]}, {"type": "cr", "stem": "Write the name of CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>OCH<sub>3</sub>, and explain how you decided the order of the two chain names.", "parts": ["Name and explanation"], "model": ["Methyl propyl ether. The chains are a 1-carbon methyl and a 3-carbon propyl; they are listed in alphabetical order, and m comes before p."], "noCredit": "Propyl methyl ether, or naming it as a butanol."}]);
 
 })();</script>
 <script>AS.U3.addSources("oc-ethers");AS.completion(document.querySelector(".wrap"),"oc-ethers");AS.chrome("oc-ethers");</script>

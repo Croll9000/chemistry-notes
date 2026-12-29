@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="organic-builder.css?v=89b639e624">
 <link rel="stylesheet" href="work.css?v=7abc4132be">
 <link rel="stylesheet" href="naming.css?v=8486987e09">
+<link rel="stylesheet" href="molecules.css?v=bba6e45e2d">
 <link rel="stylesheet" href="boxes.css?v=8c05a11ebb">
 </head>
 <body>
@@ -141,6 +142,11 @@
     </div>
   </section>
 
+  <section class="lab" id="meet">
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Meet the Organic Acids</h3></div>
+    <div id="meet-host"></div>
+  </section>
+
   <section class="lab" id="vocab">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
@@ -152,10 +158,11 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=2a0056a1b5"></script>
+<script src="site.js?v=2670ba6e17"></script>
 <script src="lewis-builder.js?v=36513c91e9"></script>
 <script src="organic-builder.js?v=0c5786e33a"></script>
-<script src="naming.js?v=c8ca7105b5"></script>
+<script src="naming.js?v=4600f9761b"></script>
+<script src="molecules.js?v=21f7008799"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -174,7 +181,8 @@ O.DrawGame(A.$("#dk-host"),{pools:["acid"],n:8,style:"skel"});
 const N=A.NAMING, E=id=>A.$("#"+id);
 N.tabs(E("wt-fn"),[{"smi": "CCCCC(=O)O"}, {"smi": "CC(C)CC(=O)O", "ask": "Name this molecule, which gives sweaty feet their smell:"}, {"smi": "CC(C)C(=O)O"}]);
 N.Game(E("sg-host"),{"list": ["OC=O", "CC(=O)O", "CCC(=O)O", "CCCC(=O)O", "CCCCC(=O)O", "CCCCCC(=O)O", "CC(C)C(=O)O", "CC(C)CC(=O)O", "CCC(C)C(=O)O", "CC(C)(C)C(=O)O", "CC(C)CCC(=O)O"]});
-N.sources(["Rules for naming: P. Flowers, K. Theopold, R. Langley and W. R. Robinson, <i>Chemistry 2e</i>, OpenStax, Section 20.3.", "3-Methylbutanoic acid (isovaleric acid) and foot odor: “Foot odor due to microbial metabolism and its control,” <i>Canadian Journal of Microbiology</i> 52 (2006), 357–364."]);
+A.MEET.mount(E("meet-host"),"acids");
+N.sources(["Rules for naming: P. Flowers, K. Theopold, R. Langley and W. R. Robinson, <i>Chemistry 2e</i>, OpenStax, Section 20.3.", "3-Methylbutanoic acid (isovaleric acid) and foot odor: “Foot odor due to microbial metabolism and its control,” <i>Canadian Journal of Microbiology</i> 52 (2006), 357–364.", ...A.MEET.sources("acids")]);
 A.VocabCheck(A.$("#vc-host"),[{"s": "An organic acid contains the ___ group.", "a": "–COOH"}, {"s": "The name of an organic acid ends in ___.", "a": "-oic acid"}, {"s": "Organic acids release ___ ions in water.", "a": "H<sup>+</sup>"}]);
 A.QSet(A.$("#qs"),[{"type": "mc", "stem": "A compound with the functional group –COOH is classified as", "choices": ["an acid", "an aldehyde", "an ester", "a ketone"], "ans": 1, "explain": "–COOH is the organic acid group."}, {"type": "mc", "stem": "What is the IUPAC name of CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>COOH?", "choices": ["propanoic acid", "butanoic acid", "butanal", "butanol"], "ans": 2, "explain": "Four carbons, counting the –COOH carbon."}, {"type": "mc", "stem": "Which compound releases H<sup>+</sup> ions in water?", "choices": ["CH<sub>3</sub>OH", "CH<sub>3</sub>COOH", "CH<sub>3</sub>OCH<sub>3</sub>", "CH<sub>3</sub>CHO"], "ans": 2, "explain": "The H of –COOH is released."}, {"type": "mc", "stem": "What is the molecular formula of ethanoic acid?", "choices": ["C<sub>2</sub>H<sub>4</sub>O", "C<sub>2</sub>H<sub>4</sub>O<sub>2</sub>", "C<sub>2</sub>H<sub>6</sub>O", "C<sub>2</sub>H<sub>3</sub>O<sub>2</sub>"], "ans": 2, "explain": "CH<sub>3</sub>COOH: 2 C, 4 H, 2 O."}, {"type": "mc", "stem": "An aqueous solution of propanoic acid will", "choices": ["turn blue litmus red", "turn red litmus blue", "not conduct electricity at all", "contain OH<sup>−</sup> ions from the acid"], "ans": 1, "explain": "It releases H<sup>+</sup> ions."}, {"type": "mc", "stem": "What is the name of CH<sub>3</sub>CH<sub>2</sub>CH(CH<sub>3</sub>)COOH?", "choices": ["3-methylbutanoic acid", "2-methylbutanoic acid", "2-methylpropanoic acid", "pentanoic acid"], "ans": 2, "explain": "The –COOH carbon is carbon 1, and the methyl group is on the next carbon, 2.", "why": ["Start numbering at the carbon of the –COOH.", "", "Count the –COOH carbon as part of the chain.", "Pentanoic acid has 5 carbons in one chain. Look for a branch."]}, {"type": "cr", "stem": "Both ethanol, CH<sub>3</sub>CH<sub>2</sub>OH, and ethanoic acid, CH<sub>3</sub>COOH, contain an –OH. Explain why ethanoic acid is an acid but ethanol is not.", "parts": ["Explanation"], "model": ["In ethanoic acid the –OH is on the same carbon as a C=O (the –COOH group), so its H can be released as H<sup>+</sup> in water. The –OH of ethanol is on an ordinary carbon and does not release H<sup>+</sup>."], "noCredit": "Saying ethanoic acid has more oxygen atoms without linking it to H<sup>+</sup>."}]);
 

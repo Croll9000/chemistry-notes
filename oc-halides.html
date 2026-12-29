@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="organic-builder.css?v=89b639e624">
 <link rel="stylesheet" href="work.css?v=7abc4132be">
 <link rel="stylesheet" href="naming.css?v=8486987e09">
+<link rel="stylesheet" href="molecules.css?v=bba6e45e2d">
 <link rel="stylesheet" href="boxes.css?v=8c05a11ebb">
 </head>
 <body>
@@ -137,6 +138,11 @@
     </div>
   </section>
 
+  <section class="lab" id="meet">
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Meet the Halides</h3></div>
+    <div id="meet-host"></div>
+  </section>
+
   <section class="lab" id="vocab">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
@@ -148,10 +154,11 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=2a0056a1b5"></script>
+<script src="site.js?v=2670ba6e17"></script>
 <script src="lewis-builder.js?v=36513c91e9"></script>
 <script src="organic-builder.js?v=0c5786e33a"></script>
-<script src="naming.js?v=c8ca7105b5"></script>
+<script src="naming.js?v=4600f9761b"></script>
+<script src="molecules.js?v=21f7008799"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -169,7 +176,8 @@ O.DrawGame(A.$("#dk-host"),{pools:["halide"],n:8,style:"skel"});
 const N=A.NAMING, E=id=>A.$("#"+id);
 N.tabs(E("wt-fn"),[{"smi": "CC(Br)CC"}, {"smi": "CC(Cl)C(C)C"}, {"smi": "FC(F)(F)CF", "ask": "This halide is the refrigerant in many car air conditioners. Name it:"}]);
 N.Game(E("sg-host"),{"list": ["CCCCl", "CC(Cl)C", "CCC(Br)C", "CCCCBr", "BrCCBr", "CC(Cl)Cl", "CCCC(I)C", "CC(Cl)C(C)C", "CCC(C)CBr", "CC(Br)CCl", "CC(C)CCCl", "CC(F)CC", "CC(Cl)C(Cl)C", "CCI"]});
-N.sources(["Rules for naming: P. Flowers, K. Theopold, R. Langley and W. R. Robinson, <i>Chemistry 2e</i>, OpenStax, Section 20.1."]);
+A.MEET.mount(E("meet-host"),"halides");
+N.sources(["Rules for naming: P. Flowers, K. Theopold, R. Langley and W. R. Robinson, <i>Chemistry 2e</i>, OpenStax, Section 20.1.", ...A.MEET.sources("halides")]);
 A.VocabCheck(A.$("#vc-host"),[{"s": "A halogen bonded to a hydrocarbon is a ___.", "a": "halide"}, {"s": "The prefix for a chlorine atom in a name is ___.", "a": "chloro-"}, {"s": "Two of the same halogen use the prefix ___.", "a": "di-"}]);
 A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which compound is a halide?", "choices": ["CH<sub>3</sub>OH", "CH<sub>3</sub>Cl", "CH<sub>3</sub>CHO", "CH<sub>3</sub>NH<sub>2</sub>"], "ans": 2, "explain": "Cl is a halogen."}, {"type": "mc", "stem": "What is the IUPAC name of CH<sub>2</sub>BrCH<sub>2</sub>Br?", "choices": ["dibromoethyne", "dibromoethane", "1,2-dibromoethyne", "1,2-dibromoethane"], "ans": 4, "explain": "One Br on each carbon of ethane."}, {"type": "mc", "stem": "What is the IUPAC name of CH<sub>3</sub>CHClCH<sub>3</sub>?", "choices": ["1-chloropropane", "2-chloropropane", "1-chloropropene", "2-chloropropene"], "ans": 2, "explain": "Cl on carbon 2 of a 3-carbon alkane."}, {"type": "mc", "stem": "What is the molecular formula of 1-bromopropane?", "choices": ["C<sub>3</sub>H<sub>8</sub>Br", "C<sub>3</sub>H<sub>7</sub>Br", "C<sub>3</sub>H<sub>6</sub>Br", "C<sub>3</sub>H<sub>7</sub>Br<sub>2</sub>"], "ans": 2, "explain": "The Br replaces one H of C<sub>3</sub>H<sub>8</sub>."}, {"type": "mc", "stem": "Which compound has the highest boiling point?", "choices": ["CH<sub>4</sub>", "CH<sub>3</sub>Cl", "CH<sub>3</sub>Br", "CH<sub>3</sub>I"], "ans": 4, "explain": "The largest halogen gives the strongest attractions."}, {"type": "mc", "stem": "What is the name of CH<sub>3</sub>CHBrCHClCH<sub>3</sub>?", "choices": ["2-chloro-3-bromobutane", "2-bromo-3-chlorobutane", "2,3-bromochlorobutane", "3-bromo-2-chlorobutane"], "ans": 2, "explain": "Bromo comes before chloro, so it is written first and gets the lower number.", "why": ["Which halogen comes first in the alphabet?", "", "Each halogen needs its own number right in front of it.", "Both ends give 2 and 3. Which halogen should get the lower number?"]}, {"type": "cr", "stem": "Explain why a chlorine atom in an organic molecule can never be bonded between two carbon atoms.", "parts": ["Explanation"], "model": ["Chlorine has 7 valence electrons and needs only one more, so it forms only one covalent bond. It can bond to only one carbon, so it is always at the end of a branch."], "noCredit": "Saying chlorine is too large or too reactive."}]);
 

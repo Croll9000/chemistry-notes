@@ -27577,9 +27577,11 @@ O.layoutSkel=function(m){ const rs=O.rings(m), pos={};
   return {pos};
   function grow(v,from,x,y,a,depth){ pos[v]=[x,y]; let turn=(depth%2?1:-1)*Math.PI/3; m.adj[v].filter(e=>e.n!==from&&!pos[e.n]).forEach((e,j)=>{ const na=a+(j?-turn:turn); grow(e.n,v,x+Math.cos(na),y+Math.sin(na),na,depth+1); }); } };
 O.skelSVG=function(m,o={}){ const L=o.L||46, lay=O.layoutSkel(m), P=lay.pos, fs=o.fs||17; const xy=u=>[P[u][0]*L,P[u][1]*L];
-  const pts=m.atoms.map(a=>xy(a.i)); const minx=Math.min(...pts.map(p=>p[0]))-24, maxx=Math.max(...pts.map(p=>p[0]))+30, miny=Math.min(...pts.map(p=>p[1]))-20, maxy=Math.max(...pts.map(p=>p[1]))+20;
+  const pts=m.atoms.map(a=>xy(a.i)); const minx=Math.min(...pts.map(p=>p[0]))-30, maxx=Math.max(...pts.map(p=>p[0]))+30, miny=Math.min(...pts.map(p=>p[1]))-20, maxy=Math.max(...pts.map(p=>p[1]))+20;
   const X=x=>x-minx, Y=y=>y-miny; let s=""; const ring=lay.ring?new Set(lay.ring):null;
   let cx=0, cy=0; if(ring){ lay.ring.forEach(u=>{ cx+=xy(u)[0]; cy+=xy(u)[1]; }); cx/=lay.ring.length; cy/=lay.ring.length; }
+  /* a group whose bonds all come in from the right is written HO or H2N, so that the bond reaches the O or the N */
+  const flip=a=>a.el!=="C"&&a.h>0&&m.adj[a.i].length>0&&m.adj[a.i].every(e=>P[e.n][0]>P[a.i][0]+.2);
   const lbl=a=>a.el==="C"?null:(a.el+(a.h?"H"+(a.h>1?"<tspan dy='4' font-size='12'>"+a.h+"</tspan>":""):""));
   m.bonds.forEach(b=>{ const [x1,y1]=xy(b.a),[x2,y2]=xy(b.b); const g1=m.atoms[b.a].el==="C"?0:12, g2=m.atoms[b.b].el==="C"?0:12;
     if(b.o===1) s+=bondLines(X(x1),Y(y1),X(x2),Y(y2),1,g1,g2,INK,2.2);
@@ -27587,7 +27589,7 @@ O.skelSVG=function(m,o={}){ const L=o.L||46, lay=O.layoutSkel(m), P=lay.pos, fs=
     else { const inRing=ring&&ring.has(b.a)&&ring.has(b.b); if(inRing){ s+=bondLines(X(x1),Y(y1),X(x2),Y(y2),1,0,0,INK,2.2); const k=0.2, ax=x1+(cx-x1)*k, ay=y1+(cy-y1)*k, bx=x2+(cx-x2)*k, by=y2+(cy-y2)*k; s+=bondLines(X(ax),Y(ay),X(bx),Y(by),1,6,6,INK,2.2); }
       else s+=bondLines(X(x1),Y(y1),X(x2),Y(y2),2,g1,g2,INK,2.2,3.4); } });
   m.atoms.forEach(a=>{ const t=lbl(a); if(!t) return; const [x,y]=xy(a.i); s+=`<rect x="${(X(x)-11).toFixed(1)}" y="${(Y(y)-11).toFixed(1)}" width="22" height="22" fill="#fff"/>`; });
-  m.atoms.forEach(a=>{ const t=lbl(a); if(!t) return; const [x,y]=xy(a.i); s+=T.t(X(x).toFixed(1),(Y(y)+fs*0.36).toFixed(1),t,{fs,c:o.colorEl?ELTX(a.el):INK,w:600,math:false,a:a.h?"start":"middle"}).replace('text-anchor="start"',`text-anchor="start" dx="-6"`); });
+  m.atoms.forEach(a=>{ const t=lbl(a); if(!t) return; const [x,y]=xy(a.i); if(flip(a)){ s+=T.t((X(x)+6).toFixed(1),(Y(y)+fs*0.36).toFixed(1),"H"+(a.h>1?`<tspan dy="4" font-size="12">${a.h}</tspan><tspan dy="-4">${a.el}</tspan>`:a.el),{fs,c:o.colorEl?ELTX(a.el):INK,w:600,math:false,a:"end"}); return; } s+=T.t(X(x).toFixed(1),(Y(y)+fs*0.36).toFixed(1),t,{fs,c:o.colorEl?ELTX(a.el):INK,w:600,math:false,a:a.h?"start":"middle"}).replace('text-anchor="start"',`text-anchor="start" dx="-6"`); });
   return {svg:s,W:maxx-minx,H:maxy-miny}; };
 O.skelHTML=function(m,o={}){ const r=O.skelSVG(m,o); return T.svg(Math.ceil(r.W),Math.ceil(r.H),r.svg,o.aria||("Skeletal formula of "+(O.name(m)||"a molecule")),{w:o.w||Math.ceil(r.W)}); };
 O.fmt=s=>s; /* hook */

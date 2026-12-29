@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="organic-builder.css?v=89b639e624">
 <link rel="stylesheet" href="work.css?v=7abc4132be">
 <link rel="stylesheet" href="naming.css?v=8486987e09">
+<link rel="stylesheet" href="molecules.css?v=bba6e45e2d">
 <link rel="stylesheet" href="boxes.css?v=8c05a11ebb">
 </head>
 <body>
@@ -157,6 +158,11 @@
     </div>
   </section>
 
+  <section class="lab" id="meet">
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Meet the Aldehydes and Ketones</h3></div>
+    <div id="meet-host"></div>
+  </section>
+
   <section class="lab" id="vocab">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
@@ -168,10 +174,11 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=2a0056a1b5"></script>
+<script src="site.js?v=2670ba6e17"></script>
 <script src="lewis-builder.js?v=36513c91e9"></script>
 <script src="organic-builder.js?v=0c5786e33a"></script>
-<script src="naming.js?v=c8ca7105b5"></script>
+<script src="naming.js?v=4600f9761b"></script>
+<script src="molecules.js?v=21f7008799"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -191,7 +198,8 @@ O.DrawGame(A.$("#dk-host"),{pools:["ald", "ketone"],n:8,style:"skel"});
 const N=A.NAMING, E=id=>A.$("#"+id);
 N.tabs(E("wt-fn"),[{"smi": "CCC(=O)CC"}, {"smi": "CCCC=O"}, {"smi": "CC(C)CC=O", "ask": "Name this molecule, which is part of the smell of cocoa powder:"}, {"smi": "CCCCCC(C)=O", "ask": "Honeybees release this molecule when they bite, and it paralyzes small invaders of the hive. Name it:"}]);
 N.Game(E("sg-host"),{"list": ["CC=O", "CCC=O", "CCCC=O", "CCCCC=O", "CC(C)=O", "CCC(C)=O", "CCCC(C)=O", "CCC(=O)CC", "CCCCC(C)=O", "CCCC(=O)CC", "CC(C)CC=O", "CC(C)C=O", "CC(C)C(C)=O", "CC(C)CC(C)=O"], "classes": ["ald", "ketone"]});
-N.sources(["Rules for naming: P. Flowers, K. Theopold, R. Langley and W. R. Robinson, <i>Chemistry 2e</i>, OpenStax, Section 20.3.", "3-Methylbutanal in cocoa powder: “Identification of the key aroma compounds in cocoa powder based on molecular sensory correlations,” <i>Journal of Agricultural and Food Chemistry</i> 54 (2006), 5521–5529.", "2-Heptanone in honeybee bites: A. Papachristoforou et al., “The Bite of the Honeybee,” <i>PLoS ONE</i> 7 (2012), e47432."]);
+A.MEET.mount(E("meet-host"),"aldket");
+N.sources(["Rules for naming: P. Flowers, K. Theopold, R. Langley and W. R. Robinson, <i>Chemistry 2e</i>, OpenStax, Section 20.3.", "3-Methylbutanal in cocoa powder: “Identification of the key aroma compounds in cocoa powder based on molecular sensory correlations,” <i>Journal of Agricultural and Food Chemistry</i> 54 (2006), 5521–5529.", "2-Heptanone in honeybee bites: A. Papachristoforou et al., “The Bite of the Honeybee,” <i>PLoS ONE</i> 7 (2012), e47432.", ...A.MEET.sources("aldket")]);
 A.VocabCheck(A.$("#vc-host"),[{"s": "The name of an aldehyde ends in ___.", "a": "-al"}, {"s": "The name of a ketone ends in ___.", "a": "-one"}, {"s": "In an aldehyde, the C=O is at the ___ of the chain.", "a": "end"}]);
 A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which is the structural feature of an aldehyde?", "choices": ["a C=O at the end of the chain", "a C=O between two carbons", "an –OH on a carbon", "an –O– between two carbons"], "ans": 1, "explain": "Aldehydes end in –CHO."}, {"type": "mc", "stem": "What is the IUPAC name of CH<sub>3</sub>COCH<sub>2</sub>CH<sub>3</sub>?", "choices": ["propanone", "propanal", "butanone", "butanal"], "ans": 3, "explain": "4 carbons, C=O in the middle."}, {"type": "mc", "stem": "Which compound is a ketone?", "choices": ["CH<sub>3</sub>CHO", "CH<sub>3</sub>COCH<sub>3</sub>", "CH<sub>3</sub>COOH", "CH<sub>3</sub>OCH<sub>3</sub>"], "ans": 2, "explain": "C=O between two carbons."}, {"type": "mc", "stem": "What is the formula of propanal?", "choices": ["CH<sub>3</sub>CH<sub>2</sub>CHO", "CH<sub>3</sub>COCH<sub>3</sub>", "CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>OH", "CH<sub>3</sub>CH<sub>2</sub>COOH"], "ans": 1, "explain": "Three carbons, –CHO at the end."}, {"type": "mc", "stem": "Propanone boils at 56 °C, while 1-propanol boils at 97 °C. Which statement explains why propanone boils lower?", "choices": ["Propanone molecules cannot hydrogen bond to each other.", "Propanone has fewer carbon atoms.", "Propanone is nonpolar.", "Propanone is ionic."], "ans": 1, "explain": "Its O has no H attached."}, {"type": "mc", "stem": "What is the name of CH<sub>3</sub>CH(CH<sub>3</sub>)COCH<sub>3</sub>?", "choices": ["2-methyl-3-butanone", "3-methylbutanone", "3-methylbutanal", "2-pentanone"], "ans": 2, "explain": "The chain has 4 carbons, with the C=O on carbon 2 and the methyl group on carbon 3.", "why": ["Number the chain from the end closer to the C=O.", "", "The ending -al is for a C=O at the end of the chain.", "Pentanone has 5 carbons in one chain. Look for a branch."]}, {"type": "cr", "stem": "Propanal and propanone both have three carbon atoms and a C=O group. Describe the structural difference between them, and explain why the name propanone needs no number.", "parts": ["Difference and explanation"], "model": ["In propanal the C=O is at the end of the chain (an aldehyde); in propanone it is on the middle carbon (a ketone). In a 3-carbon chain a ketone C=O can only be on carbon 2, so no number is needed."], "noCredit": "Saying they have different molecular formulas."}]);
 
