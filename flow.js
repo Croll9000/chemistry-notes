@@ -6,7 +6,7 @@
    Options
      steps    [step, ...]   from top to bottom. A step is
                 "words"                                       a box
-                {id, t:"words", c, end:true}                  a box. c = blue, red, purple, green or orange. end = a final answer (a solid color). note:"Part 1" goes under it
+                {id, t:"words", c, end:true}                  a box. c = blue, red, purple, green or orange. end = a final answer (a deeper shade). note:"Part 1" goes under it
                 {id, ask:"question", to:[["Yes",[steps]], ["No",[steps]]]}   a question and its branches. Branches that don't end come together again.
                                                               Without words on a branch ("") its first box is the choice
      path     [id, ...]     lights a path, for a worked example
@@ -15,8 +15,8 @@
 (function(){
 "use strict";
 const A=window.AS=window.AS||{}, U=A.PLOT._, {text,wide,tall,f1,C}=U, F=A.FLOW={};
-/* the colors of the site (site.css): a light color for a step, the full color for a final answer, light teal for a question, and the teal of the table headings for the first box */
-const TINT={blue:["#e6f1f9","#005EA3"],red:["#fde8e8","#C40000"],purple:["#f4edfb","#7030A0"],green:["#e3f6ea","#00843C"],orange:["#fff1d6","#E07B00"],"":["#fff","#40BAD2"]}, ASK="#E7F6F9", LIT="#E07B00", GAP=14, PADX=13, PADY=11;
+/* the colors of the site (site.css): a light color for a step, a deeper shade of the same color for a final answer, light teal for a question, and a deeper light teal for the first box. All the words are dark */
+const TINT={blue:["#e6f1f9","#BFDDF1"],red:["#fde8e8","#F8CACA"],purple:["#f4edfb","#DDCBEE"],green:["#e3f6ea","#BDE6CC"],orange:["#fff1d6","#FFDDA3"],"":["#fff","#BBE6EF"]}, ASK="#E7F6F9", LIT="#E07B00", GAP=14, PADX=13, PADY=11;
 let uid=0;
 
 /* words on as few lines as fit, with lines of about the same length */
@@ -51,7 +51,7 @@ const level=(steps,W)=>{ const go=L=>L.forEach(s=>{ if(!s.ask) return; const K=s
 
 function draw(o,W){ level(o._s,W-6); const steps=o._s, now=o.walk?follow(steps,o.picks||[]):{path:o.path||[]}, P=now.path, lit=new Set(P), pairs=new Set(P.slice(1).map((b,i)=>P[i]+">"+b)), some=P.length>0, b=bodyPart(steps,W-6,false,o), lines=[], hot=[], boxes=[], top=[], ask=now.ask;
   const g={
-    box(s,x,y,w,h,t,k){ const on=!some||lit.has(s.id), cur=ask&&ask.id===s.id, [soft,full]=TINT[s.c||""], solid=(s.end||s.first)&&on, fill=!on?"#fff":solid?full:s.ask?ASK:soft, ink=!on?C.gray:solid?(s.end&&s.c==="orange"?C.ink:"#fff"):C.ink, pk=pick(s); boxes.push(`<g${pk!=null?` data-pick="${pk}" role="button" tabindex="0" aria-label="${U.attr(said(s))}" style="cursor:pointer"`:""}><rect x="${f1(x-w/2)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" rx="${s.ask?18:7}" fill="${pk!=null?"#fff":fill}" stroke="${cur||some&&on?LIT:on?C.edge:pk!=null?"#40BAD2":"#9aa7ad"}" stroke-width="${cur?4:some&&on?3:pk!=null?2.5:1.5}"/>${text(k,x,y+h/2,t,{c:pk!=null?"#0e5f72":ink})}</g>`); },
+    box(s,x,y,w,h,t,k){ const on=!some||lit.has(s.id), cur=ask&&ask.id===s.id, [soft,full]=TINT[s.c||""], solid=(s.end||s.first)&&on, fill=!on?"#fff":solid?full:s.ask?ASK:soft, ink=on?C.ink:C.gray, pk=pick(s); boxes.push(`<g${pk!=null?` data-pick="${pk}" role="button" tabindex="0" aria-label="${U.attr(said(s))}" style="cursor:pointer"`:""}><rect x="${f1(x-w/2)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" rx="${s.ask?18:7}" fill="${pk!=null?"#fff":fill}" stroke="${cur||some&&on?LIT:on?C.edge:pk!=null?"#40BAD2":"#9aa7ad"}" stroke-width="${cur?4:some&&on?3:pk!=null?2.5:1.5}"/>${text(k,x,y+h/2,t,{c:pk!=null?"#0e5f72":ink})}</g>`); },
     line(a,c,d,x,y,side){ const on=pairs.has(a+">"+c), col=on?LIT:some?"#9aa7ad":C.edge; (on?hot:lines).push(`<path d="${d}" fill="none" stroke="${col}" stroke-width="${on?3.5:1.75}" stroke-linejoin="round"/><path d="${side?`M${f1(x)} ${f1(y)}l-9 -5.5v11z`:`M${f1(x)} ${f1(y)}l-5.5 -9h11z`}" fill="${col}"/>`); },
     word(s,i,x,y,a){ const t=s.to[i][0]; if(!t) return; const on=pairs.has(s.id+">"+s.to[i][1][0].id), w=wide("name",t), live=ask&&ask.id===s.id; if(live){ const bw=Math.max(56,w+24), cx=a==="start"?x+bw/2:x; top.push(`<g data-pick="${i}" role="button" tabindex="0" aria-label="${U.attr(t)}" style="cursor:pointer"><rect x="${f1(cx-bw/2-4)}" y="${f1(y-21)}" width="${f1(bw+8)}" height="42" fill="transparent"/><rect class="fl-b" x="${f1(cx-bw/2)}" y="${f1(y-16)}" width="${f1(bw)}" height="32" rx="8" fill="#fff" stroke="#40BAD2" stroke-width="2.5"/>${text("name",cx,y,t,{c:"#0e5f72"})}</g>`); return; }
       const cx=a==="start"?x+w/2:x; top.push(`<rect x="${f1(cx-w/2-4)}" y="${f1(y-10)}" width="${f1(w+8)}" height="20" fill="#fff"/>`+text("name",cx,y,t,{c:some&&!on?C.gray:C.ink})); }};
