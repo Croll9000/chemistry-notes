@@ -140,16 +140,22 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=f938822ef4"></script>
+<script src="site.js?v=2d5f2829b8"></script>
 <script>(function(){
 
 const A=AS, B=A.U4, P=A.U3;
 const C=(x,y,o={})=>`<circle cx="${x}" cy="${y}" r="${o.r||11}" fill="${o.f||B.ATC.C}" stroke="#000" stroke-width="1.2"/>`;
-/* diamond: 2-D projection of a tetrahedral network; graphite: stacked hexagon sheets */
-const diamond=()=>{ let s=`<svg viewBox="0 0 220 190" width="210" role="img" aria-label="Diamond: each carbon atom covalently bonded to four others in a 3-D network">`, pts=[];
-  for(let i=0;i<4;i++) for(let j=0;j<5;j++){ const x=25+j*42+(i%2)*21, y=28+i*44; pts.push([x,y]); }
-  pts.forEach(([x,y],k)=>pts.forEach(([x2,y2],m)=>{ if(m>k&&Math.hypot(x2-x,y2-y)<50) s+=`<line x1="${x}" y1="${y}" x2="${x2}" y2="${y2}" stroke="#1b2328" stroke-width="2.5"/>`; }));
-  pts.forEach(([x,y])=>s+=C(x,y)); return s+`</svg>`; };
+/* diamond: a cage of ten carbon atoms cut from the crystal, drawn from the real positions; dashed bonds continue to atoms that are not drawn. graphite: stacked hexagon sheets */
+const diamond=()=>{ const N=[[0,0,1],[.943,0,-.333],[-.471,.816,-.333],[-.471,-.816,-.333]], P=[], add=(p,up)=>{ const q=P.find(a=>Math.hypot(a.p[0]-p[0],a.p[1]-p[1],a.p[2]-p[2])<.05); if(!q) P.push({p,up}); };
+  /* three ring layers: 3 atoms, 6 atoms and the cap */
+  const at=(p,k,sg)=>N[k].map((v,i)=>p[i]+sg*v), top=[0,0,0]; add(top,false); [1,2,3].forEach(k=>{ const a=at(top,k,1); add(a,true); add(at(a,0,-1),false); });
+  [[1,2],[1,3],[2,3]].forEach(([a,b])=>{ const c=at(at(top,a,1),0,-1), d=at(c,b,1); add(d,true); });
+  /* turned 75° and tipped 21°, the view in which no atom covers another */
+  const ca=Math.cos(1.309), sa=Math.sin(1.309), pr=p=>{ const x=p[0]*ca-p[1]*sa, y=p[0]*sa+p[1]*ca; return [110+x*66, 36+66*(y*.358-p[2]*.934)]; };
+  let lines="", stubs=""; P.forEach((a,i)=>{ const A2=pr(a.p); N.forEach((v,k)=>{ const q=at(a.p,k,a.up?-1:1), B2=pr(q), m=P.findIndex(b=>Math.hypot(b.p[0]-q[0],b.p[1]-q[1],b.p[2]-q[2])<.05);
+    if(m>i) lines+=`<line x1="${A2[0].toFixed(1)}" y1="${A2[1].toFixed(1)}" x2="${B2[0].toFixed(1)}" y2="${B2[1].toFixed(1)}" stroke="#1b2328" stroke-width="2.5"/>`;
+    if(m<0) stubs+=`<line x1="${A2[0].toFixed(1)}" y1="${A2[1].toFixed(1)}" x2="${(A2[0]+(B2[0]-A2[0])*.5).toFixed(1)}" y2="${(A2[1]+(B2[1]-A2[1])*.5).toFixed(1)}" stroke="#7a868c" stroke-width="2" stroke-dasharray="4 3"/>`; }); });
+  return `<svg viewBox="0 0 220 190" width="210" role="img" aria-label="Diamond: each carbon atom is covalently bonded to four others in a 3-D network. Dashed lines are bonds to atoms that are not drawn.">${stubs}${lines}${P.map(a=>C(...pr(a.p),{r:8})).join("")}</svg>`; };
 const graphite=()=>{ let s=`<svg viewBox="0 0 220 190" width="210" role="img" aria-label="Graphite: flat sheets of hexagonal rings stacked in layers">`;
   [36,96,156].forEach((y0,l)=>{ const pts=[]; for(let j=0;j<7;j++) pts.push([18+j*30+(l%2)*14, y0+(j%2?-9:9)]);
     for(let j=0;j<6;j++) s+=`<line x1="${pts[j][0]}" y1="${pts[j][1]}" x2="${pts[j+1][0]}" y2="${pts[j+1][1]}" stroke="#1b2328" stroke-width="2.5"/>`;

@@ -149,7 +149,7 @@
           <li>In any chemical reaction, the total <span class="kr">charge of the reactants</span> must <span class="kr">equal</span> the total <span class="kr">charge of the products</span>.</li></ul></li>
       </ul>
       <div class="center" id="charge-art"></div>
-      <div class="center"><div class="callout">Note how the total charge is the same for both the products and the reactants. However, electrons were transferred from iron to copper.</div></div>
+      <div class="center"><div class="callout">Note how the total charge is the same for both the products and the reactants. However, electrons were transferred from aluminum to silver.</div></div>
     </div>
   </section>
 
@@ -171,7 +171,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=f938822ef4"></script>
+<script src="site.js?v=2d5f2829b8"></script>
 <script>(function(){
 
 const A=AS, R=A.U5, B=A.U4, sub=R.sub;
@@ -200,22 +200,22 @@ A.$("#atoms-art").innerHTML=`<div class="col" style="gap:8px;align-items:center"
 /* conservation of energy: potential energy of the chemicals becomes heat and light */
 A.$("#energy-art").innerHTML=`<div class="en-cards"><div class="en-card en-exo"><div class="en-h">EXOTHERMIC: heat is released</div><div class="en-eq">CH<sub>4</sub> + 2O<sub>2</sub> → CO<sub>2</sub> + 2H<sub>2</sub>O + <b class="en-heat">heat</b></div><div class="en-row">${R.energyScene("exo")}${R.energyBars({before:[{kind:"pe",v:120,lab:"chemical PE"}],after:[{kind:"pe",v:40,lab:"chemical PE"},{kind:"heat",v:80,lab:"heat + light"}],label:"Exothermic: the reactants' 120 units of potential energy equal the products' 40 units of potential energy plus 80 units of heat and light released"})}</div><p class="en-cap">Heat is written on the <b>products</b> side. The chemical potential energy lost by the chemicals (120 → 40) leaves as heat and light (80). Total before = total after.</p></div>
 <div class="en-card en-endo"><div class="en-h">ENDOTHERMIC: heat is absorbed</div><div class="en-eq">CaCO<sub>3</sub> + <b class="en-heat">heat</b> → CaO + CO<sub>2</sub></div><div class="en-row">${R.energyScene("endo")}${R.energyBars({before:[{kind:"pe",v:60,lab:"chemical PE"},{kind:"heat",v:45,lab:"heat"}],after:[{kind:"pe",v:105,lab:"chemical PE"}],label:"Endothermic: the reactants' 60 units of potential energy plus 45 units of heat absorbed equal the products' 105 units of potential energy"})}</div><p class="en-cap">Heat is written on the <b>reactants</b> side. The heat absorbed (45) is stored as extra chemical potential energy in the products (60 → 105). Total before = total after.</p></div>${R.energyKey()}</div>`;
-/* conservation of charge: 3Cu+ + Fe → Fe3+ + 3Cu, with an electron-transfer animation */
+/* conservation of charge: 3Ag+ + Al → Al3+ + 3Ag, with an electron-transfer animation */
 (function(){ const el=A.$("#charge-art"); const t0=performance.now(); const P=(t,n,q)=>({t,n,q});
-  el.innerHTML=`<div class="ch-wrap"><div class="ch-anim"></div><div class="ch-side"><div class="rp-eq" style="font-size:22px"><span class="rp-side rp-r"><span class="rp-f"><span class="rp-co">3</span>Cu<sup>+</sup> + Fe</span><span class="rp-br"></span><small>Reactants</small></span><span class="rp-ar">→</span><span class="rp-side rp-p"><span class="rp-f">Fe<sup>3+</sup> + <span class="rp-co">3</span>Cu</span><span class="rp-br"></span><small>Products</small></span></div><div class="tbl-wrap">${R.chargeTable([P("Cu",3,1),P("Fe",1,0)],[P("Fe",1,3),P("Cu",3,0)])}</div></div></div>`;
+  el.innerHTML=`<div class="ch-wrap"><div class="ch-anim"></div><div class="ch-side"><div class="rp-eq" style="font-size:22px"><span class="rp-side rp-r"><span class="rp-f"><span class="rp-co">3</span>Ag<sup>+</sup> + Al</span><span class="rp-br"></span><small>Reactants</small></span><span class="rp-ar">→</span><span class="rp-side rp-p"><span class="rp-f">Al<sup>3+</sup> + <span class="rp-co">3</span>Ag</span><span class="rp-br"></span><small>Products</small></span></div><div class="tbl-wrap">${R.chargeTable([P("Ag",3,1),P("Al",1,0)],[P("Al",1,3),P("Ag",3,0)])}</div></div></div>`;
   const svgBox=el.querySelector(".ch-anim");
   const ion=(x,y,s,q)=>`${R.atom(x,y,s,{r:17})}${q?`<text x="${x+16}" y="${y-12}" font-family="Inter,Arial" font-size="13" font-weight="800" fill="#c40000">${q}</text>`:""}`;
   function draw(){ if(!el.isConnected) return; const u=((performance.now()-t0)/1000%6)/6, mv=Math.max(0,Math.min(1,(u-.25)/.45));
-    let s=`<svg viewBox="0 0 310 230" width="310" style="max-width:100%;height:auto" role="img" aria-label="Three electrons move from an iron atom to three copper ions"><rect width="310" height="230" fill="#fff"/>`;
+    let s=`<svg viewBox="0 0 310 230" width="310" style="max-width:100%;height:auto" role="img" aria-label="Three electrons move from an aluminum atom to three silver ions"><rect width="310" height="230" fill="#fff"/>`;
     const cu=[[80,60],[80,120],[80,180]], fe=[230,120];
-    cu.forEach(([x,y])=>s+=ion(x,y,"Cu",mv<1?"+":"")); s+=ion(fe[0],fe[1],"Fe",mv>=1?"3+":"");
-    cu.forEach(([x,y],i)=>{ const sx=fe[0]+20, sy=fe[1]+(i-1)*14, ex=x+22, ey=y; if(mv>0&&mv<1){ const px=sx+(ex-sx)*mv, py=sy+(ey-sy)*mv-Math.sin(mv*Math.PI)*30; s+=A.P.electron(px,py,6); } else if(mv===0) s+=A.P.electron(sx,sy,6); });
-    s+=`<text x="155" y="24" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="800">${mv<=0?"Before: 3Cu⁺ + Fe":mv<1?"3 electrons move from Fe to the Cu⁺ ions":"After: Fe³⁺ + 3Cu"}</text>`;
+    cu.forEach(([x,y])=>s+=ion(x,y,"Ag",mv<1?"+":"")); s+=ion(fe[0],fe[1],"Al",mv>=1?"3+":"");
+    cu.forEach(([x,y],i)=>{ const sx=fe[0]+26, sy=fe[1]+(i-1)*14, ex=x+22, ey=y; if(mv>0&&mv<1){ const px=sx+(ex-sx)*mv, py=sy+(ey-sy)*mv-Math.sin(mv*Math.PI)*30; s+=A.P.electron(px,py,6); } else if(mv===0) s+=A.P.electron(sx,sy,6); });
+    s+=`<text x="155" y="24" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="800">${mv<=0?"Before: 3Ag⁺ + Al":mv<1?"3 electrons move from Al to the Ag⁺ ions":"After: Al³⁺ + 3Ag"}</text>`;
     svgBox.innerHTML=s+`</svg>`; setTimeout(()=>requestAnimationFrame(draw),40); }
   draw(); })();
 /* Is charge conserved? fill a charge table for each side */
 (function(){ const host=A.$("#cc-host"); const P=(t,n,q)=>({t,n,q});
-  const SET=[{l:[P("Cu",3,1),P("Fe",1,0)],r:[P("Fe",1,3),P("Cu",3,0)]},{l:[P("Zn",1,0),P("Cu",1,2)],r:[P("Zn",1,2),P("Cu",1,0)]},{l:[P("Al",1,0),P("Fe",1,3)],r:[P("Al",1,3),P("Fe",1,0)]},{l:[P("Mg",1,0),P("Ag",1,1)],r:[P("Mg",1,2),P("Ag",1,0)]},
+  const SET=[{l:[P("Ag",3,1),P("Al",1,0)],r:[P("Al",1,3),P("Ag",3,0)]},{l:[P("Zn",1,0),P("Cu",1,2)],r:[P("Zn",1,2),P("Cu",1,0)]},{l:[P("Al",1,0),P("Fe",1,3)],r:[P("Al",1,3),P("Fe",1,0)]},{l:[P("Mg",1,0),P("Ag",1,1)],r:[P("Mg",1,2),P("Ag",1,0)]},
    {l:[P("Cl2",1,0),P("Br",2,-1)],r:[P("Cl",2,-1),P("Br2",1,0)]},{l:[P("Na",1,0),P("H",2,1)],r:[P("Na",1,1),P("H2",1,0)]},{l:[P("Fe",1,0),P("Cu",1,2)],r:[P("Fe",1,3),P("Cu",1,0)]},{l:[P("Mg",1,0),P("Ag",2,1)],r:[P("Mg",1,2),P("Ag",2,0)]},{l:[P("Zn",1,0),P("H",2,1)],r:[P("Zn",1,2),P("H2",1,0)]}];
   let cur=null, done=0, pick=null, tries={}; const g=A.Game(host,{how:"For each kind of particle, multiply the number of particles by the charge of one particle. Add each side, then decide whether charge is conserved.",scoreText:()=>`Checked ${done}`});
   g.button("Check",()=>check()); g.button("New equation",()=>next(),"ghost");
