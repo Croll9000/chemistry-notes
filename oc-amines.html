@@ -10,6 +10,8 @@
 <link rel="stylesheet" href="site.css?v=dd45dcc214">
 <link rel="stylesheet" href="lewis-builder.css?v=056bcea6ea">
 <link rel="stylesheet" href="organic-builder.css?v=89b639e624">
+<link rel="stylesheet" href="work.css?v=9014780269">
+<link rel="stylesheet" href="naming.css?v=298931b861">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -69,10 +71,16 @@
         <li><span class="kb">Amide: parent chain + -amide, counting the C=O carbon (propanamide).</span></li>
       </ul>
       <div class="t7-fig" id="f-nm"></div>
+      <div id="st-fn"></div>
 
     </div>
   </section>
-  <section class="note"><div class="body"><div class="xbox"><span class="xtag">Example</span><div class="xbody"><div class="xl">Name CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>NH<sub>2</sub> and CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>CONH<sub>2</sub>.</div><div class="xl">First: N on an ordinary end carbon, 3 carbons → <b>1-propanamine</b></div><div class="xl">Second: N on the C=O carbon, 4 carbons counting the C=O carbon → <b>butanamide</b></div></div></div></div></section>
+  <section class="note"><div class="body"><div id="wt-fn"></div></div></section>
+
+  <section class="lab" id="sg">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Name It Step by Step</h3></div>
+    <div id="sg-host"></div>
+  </section>
 
   <section class="lab" id="ng">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Name It</h3></div>
@@ -158,6 +166,7 @@
 <script src="site.js?v=76722b4b08"></script>
 <script src="lewis-builder.js?v=36513c91e9"></script>
 <script src="organic-builder.js?v=0c5786e33a"></script>
+<script src="naming.js?v=70d462970d"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -174,8 +183,13 @@ O.NameGame(A.$("#ng-host"),{pools:["amine", "amide"]});
 O.FormulaGame(A.$("#fw-host"),{pools:["amine", "amide"]});
 O.DrawGame(A.$("#ds-host"),{pools:["amine", "amide"],n:8});
 O.DrawGame(A.$("#dk-host"),{pools:["amine", "amide"],n:8,style:"skel"});
+const N=A.NAMING, E=id=>A.$("#"+id);
+N.rules(E("st-fn"),[["Find the N, and decide if it is an amine or an amide.", ["N on a carbon with no C=O: amine, <b>-amine</b>. N on a C=O carbon: amide, <b>-amide</b>."]], ["Find the longest chain that includes the carbon with the N.", ["In an amide this is the C=O carbon, and it counts. Drop the final -e of the alkane and add the ending: propan<s>e</s> → propanamine or propanamide."]], ["Number the chain from the end closer to the N.", ["Amine: write the number for chains of 3 or more carbons, as in 1-propanamine.", "Amide: the C=O carbon is always carbon 1, and the number is left out."]], ["Name each branch and give its number.", ["Use the numbers from step 3."]], ["Put the parts together.", ["Check the ending once more, because -amine and -amide differ by one letter."]]]);
+N.tabs(E("wt-fn"),[{"smi": "CCCN"}, {"smi": "CCCC(N)=O"}, {"smi": "CCC(N)C"}, {"smi": "CC(C)CC(N)=O"}]);
+N.Game(E("sg-host"),{"list": ["CN", "CCN", "CCCN", "CC(N)C", "CCCCN", "CCC(N)C", "CC(C)CCN", "CC(C)CN", "CC(N)=O", "CCC(N)=O", "CCCC(N)=O", "CCCCC(N)=O", "CC(C)C(N)=O", "CC(C)CC(N)=O"], "classes": ["amine", "amide"]});
+N.sources(["Rules for naming: P. Flowers, K. Theopold, R. Langley and W. R. Robinson, <i>Chemistry 2e</i>, OpenStax, Section 20.4."]);
 A.VocabCheck(A.$("#vc-host"),[{"s": "A nitrogen bonded to a hydrocarbon is found in an ___.", "a": "amine"}, {"s": "A nitrogen bonded to a carbonyl carbon is found in an ___.", "a": "amide"}, {"s": "Like ammonia, amines are weak ___.", "a": "bases"}]);
-A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which element is found in every amine?", "choices": ["chlorine", "nitrogen", "oxygen", "sulfur"], "ans": 2, "explain": "Amines have N bonded to carbon."}, {"type": "mc", "stem": "Which compound contains nitrogen bonded to a carbonyl carbon?", "choices": ["an amine", "an amide", "an ester", "an ether"], "ans": 2, "explain": "Amides have N on the C=O carbon."}, {"type": "mc", "stem": "What is the name of CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>NH<sub>2</sub>?", "choices": ["1-propanamine", "propanamide", "1-propanol", "propanal"], "ans": 1, "explain": "N on carbon 1, no C=O."}, {"type": "mc", "stem": "What is the name of CH<sub>3</sub>CH<sub>2</sub>CONH<sub>2</sub>?", "choices": ["1-propanamine", "propanamide", "propanoic acid", "propanone"], "ans": 2, "explain": "N bonded to the C=O carbon."}, {"type": "mc", "stem": "An aqueous solution of 1-propanamine will", "choices": ["turn red litmus blue", "turn blue litmus red", "react as a strong acid", "contain no ions at all"], "ans": 1, "explain": "Amines are weak bases."}, {"type": "cr", "stem": "1-Propanamine, CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>NH<sub>2</sub>, and propanamide, CH<sub>3</sub>CH<sub>2</sub>CONH<sub>2</sub>, both contain nitrogen. Identify the class of each compound and describe the structural difference between them.", "parts": ["Classes and difference"], "model": ["1-Propanamine is an amine; propanamide is an amide. In the amide the N is bonded to a carbonyl (C=O) carbon; in the amine the N is bonded to a carbon with no C=O."], "noCredit": "Naming both as amines, or saying they differ only in number of carbons."}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which element is found in every amine?", "choices": ["chlorine", "nitrogen", "oxygen", "sulfur"], "ans": 2, "explain": "Amines have N bonded to carbon."}, {"type": "mc", "stem": "Which compound contains nitrogen bonded to a carbonyl carbon?", "choices": ["an amine", "an amide", "an ester", "an ether"], "ans": 2, "explain": "Amides have N on the C=O carbon."}, {"type": "mc", "stem": "What is the name of CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>NH<sub>2</sub>?", "choices": ["1-propanamine", "propanamide", "1-propanol", "propanal"], "ans": 1, "explain": "N on carbon 1, no C=O."}, {"type": "mc", "stem": "What is the name of CH<sub>3</sub>CH<sub>2</sub>CONH<sub>2</sub>?", "choices": ["1-propanamine", "propanamide", "propanoic acid", "propanone"], "ans": 2, "explain": "N bonded to the C=O carbon."}, {"type": "mc", "stem": "An aqueous solution of 1-propanamine will", "choices": ["turn red litmus blue", "turn blue litmus red", "react as a strong acid", "contain no ions at all"], "ans": 1, "explain": "Amines are weak bases."}, {"type": "mc", "stem": "What is the name of CH<sub>3</sub>CH<sub>2</sub>CH(NH<sub>2</sub>)CH<sub>2</sub>CH<sub>3</sub>?", "choices": ["2-pentanamine", "3-pentanamide", "3-pentanamine", "propanamine"], "ans": 3, "explain": "The N is on carbon 3 of a 5-carbon chain, and there is no C=O.", "why": ["Count again from either end to the carbon with the N.", "An amide has the N on a C=O carbon.", "", "Count every carbon in the longest chain."]}, {"type": "cr", "stem": "1-Propanamine, CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>NH<sub>2</sub>, and propanamide, CH<sub>3</sub>CH<sub>2</sub>CONH<sub>2</sub>, both contain nitrogen. Identify the class of each compound and describe the structural difference between them.", "parts": ["Classes and difference"], "model": ["1-Propanamine is an amine; propanamide is an amide. In the amide the N is bonded to a carbonyl (C=O) carbon; in the amine the N is bonded to a carbon with no C=O."], "noCredit": "Naming both as amines, or saying they differ only in number of carbons."}]);
 
 })();</script>
 <script>AS.U3.addSources("oc-amines");AS.completion(document.querySelector(".wrap"),"oc-amines");AS.chrome("oc-amines");</script>

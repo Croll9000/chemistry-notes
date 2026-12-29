@@ -10,6 +10,8 @@
 <link rel="stylesheet" href="site.css?v=dd45dcc214">
 <link rel="stylesheet" href="lewis-builder.css?v=056bcea6ea">
 <link rel="stylesheet" href="organic-builder.css?v=89b639e624">
+<link rel="stylesheet" href="work.css?v=9014780269">
+<link rel="stylesheet" href="naming.css?v=298931b861">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -48,15 +50,22 @@
     <div class="tile"><h2>Naming Organic Acids</h2></div>
     <div class="body">
       <div class="prose"><p>Name an organic acid with the parent chain and the ending -oic acid: CH<sub>3</sub>CH<sub>2</sub>COOH is propanoic acid. The carbon of the –COOH is counted in the chain and is always carbon 1, so no number is needed for the acid group.</p>
+<p>Since the numbering always starts at the –COOH, there is only one way to number an organic acid, even when a branch is closer to the other end. Bacteria on the skin turn part of sweat into 3-methylbutanoic acid, the main cause of foot odor.</p>
 <div class="pr-slot" data-fig="0"></div></div><!--/prose-->
 <ul>
         <li><span class="kr">Name: parent chain + -oic acid (ethanoic acid). Count the –COOH carbon.</span></li>
       </ul>
       <div class="t7-fig" id="f-nm"></div>
+      <div id="st-fn"></div>
 
     </div>
   </section>
-  <section class="note"><div class="body"><div class="xbox"><span class="xtag">Example</span><div class="xbody"><div class="xl">Name CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>CH<sub>2</sub>COOH.</div><div class="xl">Count every carbon, including the one in –COOH: <b>5</b> → pent-</div><div class="xl">Name: <b>pentanoic acid</b></div></div></div></div></section>
+  <section class="note"><div class="body"><div id="wt-fn"></div></div></section>
+
+  <section class="lab" id="sg">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Name It Step by Step</h3></div>
+    <div id="sg-host"></div>
+  </section>
 
   <section class="lab" id="ng">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Name It</h3></div>
@@ -141,6 +150,7 @@
 <script src="site.js?v=76722b4b08"></script>
 <script src="lewis-builder.js?v=36513c91e9"></script>
 <script src="organic-builder.js?v=0c5786e33a"></script>
+<script src="naming.js?v=70d462970d"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -156,8 +166,13 @@ O.NameGame(A.$("#ng-host"),{pools:["acid"]});
 O.FormulaGame(A.$("#fw-host"),{pools:["acid"]});
 O.DrawGame(A.$("#ds-host"),{pools:["acid"],n:8});
 O.DrawGame(A.$("#dk-host"),{pools:["acid"],n:8,style:"skel"});
+const N=A.NAMING, E=id=>A.$("#"+id);
+N.rules(E("st-fn"),[["Find the –COOH. The name will end in -oic acid.", ["Look for COOH at the end of a condensed formula."]], ["Find the longest chain that includes the –COOH carbon.", ["Count the –COOH carbon too. Drop the final -e of the alkane and add -oic acid: propan<s>e</s> → propanoic acid."]], ["Number the chain. The –COOH carbon is always carbon 1.", ["This number is left out of the name, but you need the other numbers for branches."]], ["Name each branch and give its number.", ["The carbon next to the –COOH is carbon 2, so the lowest number that a branch can have is 2."]], ["Put the parts together.", ["The word acid stands by itself at the end: 2-methylpropanoic acid."]]]);
+N.tabs(E("wt-fn"),[{"smi": "CCCCC(=O)O"}, {"smi": "CC(C)CC(=O)O", "ask": "Name this molecule, which gives sweaty feet their smell:"}, {"smi": "CC(C)C(=O)O"}]);
+N.Game(E("sg-host"),{"list": ["OC=O", "CC(=O)O", "CCC(=O)O", "CCCC(=O)O", "CCCCC(=O)O", "CCCCCC(=O)O", "CC(C)C(=O)O", "CC(C)CC(=O)O", "CCC(C)C(=O)O", "CC(C)(C)C(=O)O", "CC(C)CCC(=O)O"]});
+N.sources(["Rules for naming: P. Flowers, K. Theopold, R. Langley and W. R. Robinson, <i>Chemistry 2e</i>, OpenStax, Section 20.3.", "3-Methylbutanoic acid (isovaleric acid) and foot odor: “Foot odor due to microbial metabolism and its control,” <i>Canadian Journal of Microbiology</i> 52 (2006), 357–364."]);
 A.VocabCheck(A.$("#vc-host"),[{"s": "An organic acid contains the ___ group.", "a": "–COOH"}, {"s": "The name of an organic acid ends in ___.", "a": "-oic acid"}, {"s": "Organic acids release ___ ions in water.", "a": "H<sup>+</sup>"}]);
-A.QSet(A.$("#qs"),[{"type": "mc", "stem": "A compound with the functional group –COOH is classified as", "choices": ["an acid", "an aldehyde", "an ester", "a ketone"], "ans": 1, "explain": "–COOH is the organic acid group."}, {"type": "mc", "stem": "What is the IUPAC name of CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>COOH?", "choices": ["propanoic acid", "butanoic acid", "butanal", "butanol"], "ans": 2, "explain": "Four carbons, counting the –COOH carbon."}, {"type": "mc", "stem": "Which compound releases H<sup>+</sup> ions in water?", "choices": ["CH<sub>3</sub>OH", "CH<sub>3</sub>COOH", "CH<sub>3</sub>OCH<sub>3</sub>", "CH<sub>3</sub>CHO"], "ans": 2, "explain": "The H of –COOH is released."}, {"type": "mc", "stem": "What is the molecular formula of ethanoic acid?", "choices": ["C<sub>2</sub>H<sub>4</sub>O", "C<sub>2</sub>H<sub>4</sub>O<sub>2</sub>", "C<sub>2</sub>H<sub>6</sub>O", "C<sub>2</sub>H<sub>3</sub>O<sub>2</sub>"], "ans": 2, "explain": "CH<sub>3</sub>COOH: 2 C, 4 H, 2 O."}, {"type": "mc", "stem": "An aqueous solution of propanoic acid will", "choices": ["turn blue litmus red", "turn red litmus blue", "not conduct electricity at all", "contain OH<sup>−</sup> ions from the acid"], "ans": 1, "explain": "It releases H<sup>+</sup> ions."}, {"type": "cr", "stem": "Both ethanol, CH<sub>3</sub>CH<sub>2</sub>OH, and ethanoic acid, CH<sub>3</sub>COOH, contain an –OH. Explain why ethanoic acid is an acid but ethanol is not.", "parts": ["Explanation"], "model": ["In ethanoic acid the –OH is on the same carbon as a C=O (the –COOH group), so its H can be released as H<sup>+</sup> in water. The –OH of ethanol is on an ordinary carbon and does not release H<sup>+</sup>."], "noCredit": "Saying ethanoic acid has more oxygen atoms without linking it to H<sup>+</sup>."}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "A compound with the functional group –COOH is classified as", "choices": ["an acid", "an aldehyde", "an ester", "a ketone"], "ans": 1, "explain": "–COOH is the organic acid group."}, {"type": "mc", "stem": "What is the IUPAC name of CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>COOH?", "choices": ["propanoic acid", "butanoic acid", "butanal", "butanol"], "ans": 2, "explain": "Four carbons, counting the –COOH carbon."}, {"type": "mc", "stem": "Which compound releases H<sup>+</sup> ions in water?", "choices": ["CH<sub>3</sub>OH", "CH<sub>3</sub>COOH", "CH<sub>3</sub>OCH<sub>3</sub>", "CH<sub>3</sub>CHO"], "ans": 2, "explain": "The H of –COOH is released."}, {"type": "mc", "stem": "What is the molecular formula of ethanoic acid?", "choices": ["C<sub>2</sub>H<sub>4</sub>O", "C<sub>2</sub>H<sub>4</sub>O<sub>2</sub>", "C<sub>2</sub>H<sub>6</sub>O", "C<sub>2</sub>H<sub>3</sub>O<sub>2</sub>"], "ans": 2, "explain": "CH<sub>3</sub>COOH: 2 C, 4 H, 2 O."}, {"type": "mc", "stem": "An aqueous solution of propanoic acid will", "choices": ["turn blue litmus red", "turn red litmus blue", "not conduct electricity at all", "contain OH<sup>−</sup> ions from the acid"], "ans": 1, "explain": "It releases H<sup>+</sup> ions."}, {"type": "mc", "stem": "What is the name of CH<sub>3</sub>CH<sub>2</sub>CH(CH<sub>3</sub>)COOH?", "choices": ["3-methylbutanoic acid", "2-methylbutanoic acid", "2-methylpropanoic acid", "pentanoic acid"], "ans": 2, "explain": "The –COOH carbon is carbon 1, and the methyl group is on the next carbon, 2.", "why": ["Start numbering at the carbon of the –COOH.", "", "Count the –COOH carbon as part of the chain.", "Pentanoic acid has 5 carbons in one chain. Look for a branch."]}, {"type": "cr", "stem": "Both ethanol, CH<sub>3</sub>CH<sub>2</sub>OH, and ethanoic acid, CH<sub>3</sub>COOH, contain an –OH. Explain why ethanoic acid is an acid but ethanol is not.", "parts": ["Explanation"], "model": ["In ethanoic acid the –OH is on the same carbon as a C=O (the –COOH group), so its H can be released as H<sup>+</sup> in water. The –OH of ethanol is on an ordinary carbon and does not release H<sup>+</sup>."], "noCredit": "Saying ethanoic acid has more oxygen atoms without linking it to H<sup>+</sup>."}]);
 
 })();</script>
 <script>AS.U3.addSources("oc-acids");AS.completion(document.querySelector(".wrap"),"oc-acids");AS.chrome("oc-acids");</script>

@@ -10,6 +10,8 @@
 <link rel="stylesheet" href="site.css?v=dd45dcc214">
 <link rel="stylesheet" href="lewis-builder.css?v=056bcea6ea">
 <link rel="stylesheet" href="organic-builder.css?v=89b639e624">
+<link rel="stylesheet" href="work.css?v=9014780269">
+<link rel="stylesheet" href="naming.css?v=298931b861">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -49,16 +51,23 @@
     <div class="tile"><h2>Naming Alcohols</h2></div>
     <div class="body">
       <div class="prose"><p>An alcohol's name uses the ending -ol in place of the final -e of the parent name, with a number to show which carbon holds the –OH. Number the chain from the end closer to the –OH: CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>CH<sub>2</sub>OH is 1-butanol. Methanol and ethanol need no number. An alcohol with two –OH groups ends in -diol, as in 1,2-ethanediol, and one with three ends in -triol, as in 1,2,3-propanetriol (glycerol).</p>
+<p>The –OH matters more than the branches. The parent chain has to include the carbon that holds the –OH, and the numbering starts from the end closer to it. As a result, 3-methyl-1-butanol is never called 2-methyl-4-butanol.</p>
 <div class="pr-slot" data-fig="0"></div></div><!--/prose-->
 <ul>
         <li><span class="kr">Name: number + parent chain + -ol (1-propanol, 2-butanol).</span></li>
         <li>Two –OH groups: -diol. Three: -triol.</li>
       </ul>
       <div class="t7-fig" id="f-nm"></div>
+      <div id="st-fn"></div>
 
     </div>
   </section>
-  <section class="note"><div class="body"><div class="xbox"><span class="xtag">Example</span><div class="xbody"><div class="xl">Name CH<sub>3</sub>CH(OH)CH<sub>2</sub>CH<sub>2</sub>CH<sub>3</sub>.</div><div class="xl">Parent chain: 5 carbons → <b>pentane</b>, so the ending is <b>pentanol</b></div><div class="xl">Number from the end closer to the –OH: it is on carbon <b>2</b></div><div class="xl">Name: <b>2-pentanol</b></div></div></div></div></section>
+  <section class="note"><div class="body"><div id="wt-fn"></div></div></section>
+
+  <section class="lab" id="sg">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Name It Step by Step</h3></div>
+    <div id="sg-host"></div>
+  </section>
 
   <section class="lab" id="ng">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Name It</h3></div>
@@ -146,6 +155,7 @@
 <script src="site.js?v=76722b4b08"></script>
 <script src="lewis-builder.js?v=36513c91e9"></script>
 <script src="organic-builder.js?v=0c5786e33a"></script>
+<script src="naming.js?v=70d462970d"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -161,8 +171,13 @@ O.NameGame(A.$("#ng-host"),{pools:["alcohol"]});
 O.FormulaGame(A.$("#fw-host"),{pools:["alcohol"]});
 O.DrawGame(A.$("#ds-host"),{pools:["alcohol"],n:8});
 O.DrawGame(A.$("#dk-host"),{pools:["alcohol"],n:8,style:"skel"});
+const N=A.NAMING, E=id=>A.$("#"+id);
+N.rules(E("st-fn"),[["Find the –OH. The name will end in -ol.", ["Make sure that there is no C=O on the same carbon. That would be an organic acid."]], ["Find the longest chain that includes the carbon with the –OH.", ["Drop the final -e of the alkane and add -ol: propan<s>e</s> → propanol.", "A longer chain that leaves out this carbon doesn’t count."]], ["Number the chain from the end closer to the –OH.", ["The –OH comes before any branch. Methanol and ethanol need no number."]], ["Name each branch and give its number.", ["Use the numbers from step 3, even if the branches get higher numbers."]], ["Put the parts together.", ["For two or three –OH groups, keep the -e and use -diol or -triol, with a number for each: 1,2-ethanediol."]]]);
+N.tabs(E("wt-fn"),[{"smi": "CC(O)CCC"}, {"smi": "CC(C)CCO"}, {"smi": "CCC(CC)CO", "note": {"2": "There is a chain of 5 carbons in this molecule, but it leaves out the carbon with the –OH."}}, {"smi": "OCCO"}]);
+N.Game(E("sg-host"),{"list": ["CO", "CCO", "CCCO", "CC(O)C", "CCCCO", "CCC(O)C", "CCCC(O)C", "CCC(O)CC", "OCCO", "CC(O)CO", "CC(C)CCO", "CC(C)CO", "CC(C)C(O)C", "CC(C)(O)C", "CC(C)CC(O)C", "CCC(CC)CO"]});
+N.sources(["Rules for naming: P. Flowers, K. Theopold, R. Langley and W. R. Robinson, <i>Chemistry 2e</i>, OpenStax, Section 20.2."]);
 A.VocabCheck(A.$("#vc-host"),[{"s": "The name of an alcohol ends in ___.", "a": "-ol"}, {"s": "The –OH group in an alcohol is called a ___ group.", "a": "hydroxyl"}, {"s": "An alcohol with two –OH groups ends in ___.", "a": "-diol"}]);
-A.QSet(A.$("#qs"),[{"type": "mc", "stem": "A compound with the formula CH<sub>3</sub>CH<sub>2</sub>OH is classified as an", "choices": ["alkane", "alkene", "alcohol", "acid"], "ans": 3, "explain": "It has an –OH group."}, {"type": "mc", "stem": "What is the name of CH<sub>3</sub>CH(OH)CH<sub>2</sub>CH<sub>3</sub>?", "choices": ["1-butanol", "2-butanol", "2-butanone", "butanal"], "ans": 2, "explain": "–OH on carbon 2 of a 4-carbon chain."}, {"type": "mc", "stem": "What is the molecular formula of 1-propanol?", "choices": ["C<sub>3</sub>H<sub>7</sub>O", "C<sub>3</sub>H<sub>8</sub>O", "C<sub>3</sub>H<sub>8</sub>O<sub>2</sub>", "C<sub>3</sub>H<sub>6</sub>O"], "ans": 2, "explain": "CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>OH: 3 C, 8 H, 1 O."}, {"type": "mc", "stem": "1-Propanol boils at 97 °C, but propane boils at −42 °C. This difference is mainly due to", "choices": ["hydrogen bonding between 1-propanol molecules", "ionic bonding in 1-propanol", "the larger number of carbon atoms in 1-propanol", "metallic bonding in propane"], "ans": 1, "explain": "The –OH lets alcohol molecules hydrogen bond."}, {"type": "mc", "stem": "Which alcohol is the least soluble in water?", "choices": ["methanol", "ethanol", "1-propanol", "1-pentanol"], "ans": 4, "explain": "The longest nonpolar chain."}, {"type": "cr", "stem": "A student says that methanol, CH<sub>3</sub>OH, is a base because it contains OH. Explain why the student is incorrect.", "parts": ["Explanation"], "model": ["The –OH in methanol is covalently bonded to carbon (a hydroxyl group); it does not form hydroxide ions (OH<sup>−</sup>) in water, so methanol is not a base."], "noCredit": "Only saying methanol is an alcohol."}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "A compound with the formula CH<sub>3</sub>CH<sub>2</sub>OH is classified as an", "choices": ["alkane", "alkene", "alcohol", "acid"], "ans": 3, "explain": "It has an –OH group."}, {"type": "mc", "stem": "What is the name of CH<sub>3</sub>CH(OH)CH<sub>2</sub>CH<sub>3</sub>?", "choices": ["1-butanol", "2-butanol", "2-butanone", "butanal"], "ans": 2, "explain": "–OH on carbon 2 of a 4-carbon chain."}, {"type": "mc", "stem": "What is the molecular formula of 1-propanol?", "choices": ["C<sub>3</sub>H<sub>7</sub>O", "C<sub>3</sub>H<sub>8</sub>O", "C<sub>3</sub>H<sub>8</sub>O<sub>2</sub>", "C<sub>3</sub>H<sub>6</sub>O"], "ans": 2, "explain": "CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>OH: 3 C, 8 H, 1 O."}, {"type": "mc", "stem": "1-Propanol boils at 97 °C, but propane boils at −42 °C. This difference is mainly due to", "choices": ["hydrogen bonding between 1-propanol molecules", "ionic bonding in 1-propanol", "the larger number of carbon atoms in 1-propanol", "metallic bonding in propane"], "ans": 1, "explain": "The –OH lets alcohol molecules hydrogen bond."}, {"type": "mc", "stem": "Which alcohol is the least soluble in water?", "choices": ["methanol", "ethanol", "1-propanol", "1-pentanol"], "ans": 4, "explain": "The longest nonpolar chain."}, {"type": "mc", "stem": "What is the name of CH<sub>3</sub>CH(CH<sub>3</sub>)CH<sub>2</sub>CH<sub>2</sub>OH?", "choices": ["2-methyl-4-butanol", "3-methyl-1-butanol", "1-pentanol", "3-methylbutanal"], "ans": 2, "explain": "The –OH gets the lowest number, 1. The methyl group is then on carbon 3.", "why": ["This numbers the chain from the end closer to the branch. Which matters more, the branch or the –OH?", "", "Pentanol has all 5 carbons in one chain.", "The ending -al is for an aldehyde. This molecule has no C=O."]}, {"type": "cr", "stem": "A student says that methanol, CH<sub>3</sub>OH, is a base because it contains OH. Explain why the student is incorrect.", "parts": ["Explanation"], "model": ["The –OH in methanol is covalently bonded to carbon (a hydroxyl group); it does not form hydroxide ions (OH<sup>−</sup>) in water, so methanol is not a base."], "noCredit": "Only saying methanol is an alcohol."}]);
 
 })();</script>
 <script>AS.U3.addSources("oc-alcohols");AS.completion(document.querySelector(".wrap"),"oc-alcohols");AS.chrome("oc-alcohols");</script>

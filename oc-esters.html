@@ -10,6 +10,8 @@
 <link rel="stylesheet" href="site.css?v=dd45dcc214">
 <link rel="stylesheet" href="lewis-builder.css?v=056bcea6ea">
 <link rel="stylesheet" href="organic-builder.css?v=89b639e624">
+<link rel="stylesheet" href="work.css?v=9014780269">
+<link rel="stylesheet" href="naming.css?v=298931b861">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -47,16 +49,23 @@
     <div class="tile"><h2>Naming Esters</h2></div>
     <div class="body">
       <div class="prose"><p>An ester's name has two words. The chain on the single-bonded oxygen came from the alcohol and is named first, with -yl. The chain that includes the C=O came from the acid and is named second, with the ending -oate.</p>
+<p>The two chains are easy to mix up. Look for the C=O instead of reading from left to right, because an ester can be drawn or written in either direction. CH<sub>3</sub>COOCH<sub>2</sub>CH<sub>3</sub> and CH<sub>3</sub>CH<sub>2</sub>OOCCH<sub>3</sub> are both ethyl ethanoate.</p>
 <div class="pr-slot" data-fig="0"></div></div><!--/prose-->
 <ul>
         <li><span class="kr">Name: alcohol chain (-yl) + acid chain (-oate): methyl ethanoate.</span></li>
         <li>The chain with the C=O gets the -oate ending.</li>
       </ul>
       <div class="t7-fig" id="f-nm"></div>
+      <div id="st-fn"></div>
 
     </div>
   </section>
-  <section class="note"><div class="body"><div class="xbox"><span class="xtag">Example</span><div class="xbody"><div class="xl">Name CH<sub>3</sub>COOCH<sub>3</sub>.</div><div class="xl">Chain with the C=O: 2 carbons → <b>ethanoate</b></div><div class="xl">Chain on the other O: 1 carbon → <b>methyl</b></div><div class="xl">Name: <b>methyl ethanoate</b></div></div></div></div></section>
+  <section class="note"><div class="body"><div id="wt-fn"></div></div></section>
+
+  <section class="lab" id="sg">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Name It Step by Step</h3></div>
+    <div id="sg-host"></div>
+  </section>
 
   <section class="lab" id="ng">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Name It</h3></div>
@@ -141,6 +150,7 @@
 <script src="site.js?v=76722b4b08"></script>
 <script src="lewis-builder.js?v=36513c91e9"></script>
 <script src="organic-builder.js?v=0c5786e33a"></script>
+<script src="naming.js?v=70d462970d"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -156,8 +166,13 @@ O.NameGame(A.$("#ng-host"),{pools:["ester"]});
 O.FormulaGame(A.$("#fw-host"),{pools:["ester"]});
 O.DrawGame(A.$("#ds-host"),{pools:["ester"],n:8});
 O.DrawGame(A.$("#dk-host"),{pools:["ester"],n:8,style:"skel"});
+const N=A.NAMING, E=id=>A.$("#"+id);
+N.rules(E("st-fn"),[["Find the –COO– group.", ["It has a C=O next to an –O– that leads to another carbon. The –O– splits the molecule into two chains."]], ["Name the chain that has the C=O, with -oate.", ["Count the C=O carbon. This chain came from the acid: ethanoic acid → ethanoate."]], ["Name the chain on the other side of the –O–, with -yl.", ["This chain came from the alcohol: methanol → methyl."]], ["Write the -yl name first, then the -oate name.", ["Leave a space between the two words, with no hyphen: methyl ethanoate."]]]);
+N.tabs(E("wt-fn"),[{"smi": "CC(=O)OC"}, {"smi": "CCCC(=O)OCC", "ask": "Name this molecule, which is part of the smell of pineapple:"}, {"smi": "CCOC(=O)C", "across": [0, 1, 2, 3, 5], "plain": true, "ask": "Name the molecule in the drawing."}]);
+N.Game(E("sg-host"),{"list": ["CC(=O)OC", "CC(=O)OCC", "CCC(=O)OC", "CCC(=O)OCC", "CCCC(=O)OC", "CCCC(=O)OCC", "CC(=O)OCCC", "CCOC(=O)C", "COC(=O)CC", "CCCOC(=O)CC", "COC=O", "CCOC=O"]});
+N.sources(["Rules for naming: P. Flowers, K. Theopold, R. Langley and W. R. Robinson, <i>Chemistry 2e</i>, OpenStax, Section 20.3."]);
 A.VocabCheck(A.$("#vc-host"),[{"s": "Esters are named with the ending ___.", "a": "-oate"}, {"s": "An ester contains the group ___.", "a": "–COO–"}, {"s": "The -yl part of an ester name comes from the ___.", "a": "alcohol"}]);
-A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which compound is an ester?", "choices": ["CH<sub>3</sub>OH", "CH<sub>3</sub>COOH", "CH<sub>3</sub>OCH<sub>3</sub>", "CH<sub>3</sub>COOCH<sub>3</sub>"], "ans": 4, "explain": "–COO– between two carbons."}, {"type": "mc", "stem": "What is the name of CH<sub>3</sub>COOCH<sub>2</sub>CH<sub>3</sub>?", "choices": ["ethyl ethanoate", "methyl propanoate", "propyl methanoate", "ethyl methanoate"], "ans": 1, "explain": "2-carbon acid chain (ethanoate), 2-carbon chain on the O (ethyl)."}, {"type": "mc", "stem": "Which formula represents methyl propanoate?", "choices": ["CH<sub>3</sub>CH<sub>2</sub>COOCH<sub>3</sub>", "CH<sub>3</sub>COOCH<sub>2</sub>CH<sub>3</sub>", "CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>COOH", "HCOOCH<sub>2</sub>CH<sub>2</sub>CH<sub>3</sub>"], "ans": 1, "explain": "3-carbon acid side, methyl on the O."}, {"type": "mc", "stem": "Methyl ethanoate boils at 57 °C, but propanoic acid boils at 141 °C. Which statement explains this difference?", "choices": ["Propanoic acid molecules hydrogen bond to each other; methyl ethanoate molecules cannot.", "Methyl ethanoate has more carbon atoms.", "Propanoic acid is ionic.", "Methyl ethanoate is nonpolar."], "ans": 1, "explain": "The ester has no H on an O."}, {"type": "mc", "stem": "Esters are commonly used in", "choices": ["fuels", "flavorings and perfumes", "soaps", "fertilizers"], "ans": 2, "explain": "Esters have fruity smells."}, {"type": "cr", "stem": "Write the name of the ester CH<sub>3</sub>CH<sub>2</sub>COOCH<sub>2</sub>CH<sub>3</sub>, and explain how you decided which part of the name ends in -oate.", "parts": ["Name and explanation"], "model": ["Ethyl propanoate. The chain that contains the C=O (3 carbons including the carbonyl carbon) came from the acid and gets -oate; the 2-carbon chain on the single-bonded O is ethyl."], "noCredit": "Propyl ethanoate (the two parts reversed)."}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which compound is an ester?", "choices": ["CH<sub>3</sub>OH", "CH<sub>3</sub>COOH", "CH<sub>3</sub>OCH<sub>3</sub>", "CH<sub>3</sub>COOCH<sub>3</sub>"], "ans": 4, "explain": "–COO– between two carbons."}, {"type": "mc", "stem": "What is the name of CH<sub>3</sub>COOCH<sub>2</sub>CH<sub>3</sub>?", "choices": ["ethyl ethanoate", "methyl propanoate", "propyl methanoate", "ethyl methanoate"], "ans": 1, "explain": "2-carbon acid chain (ethanoate), 2-carbon chain on the O (ethyl)."}, {"type": "mc", "stem": "Which formula represents methyl propanoate?", "choices": ["CH<sub>3</sub>CH<sub>2</sub>COOCH<sub>3</sub>", "CH<sub>3</sub>COOCH<sub>2</sub>CH<sub>3</sub>", "CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>COOH", "HCOOCH<sub>2</sub>CH<sub>2</sub>CH<sub>3</sub>"], "ans": 1, "explain": "3-carbon acid side, methyl on the O."}, {"type": "mc", "stem": "Methyl ethanoate boils at 57 °C, but propanoic acid boils at 141 °C. Which statement explains this difference?", "choices": ["Propanoic acid molecules hydrogen bond to each other; methyl ethanoate molecules cannot.", "Methyl ethanoate has more carbon atoms.", "Propanoic acid is ionic.", "Methyl ethanoate is nonpolar."], "ans": 1, "explain": "The ester has no H on an O."}, {"type": "mc", "stem": "Esters are commonly used in", "choices": ["fuels", "flavorings and perfumes", "soaps", "fertilizers"], "ans": 2, "explain": "Esters have fruity smells."}, {"type": "mc", "stem": "Which name fits CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>COOCH<sub>3</sub>?", "choices": ["butyl methanoate", "methyl propanoate", "methyl butanoate", "propyl ethanoate"], "ans": 3, "explain": "The chain with the C=O has 4 carbons (butanoate). The other chain has 1 (methyl).", "why": ["These are switched. Which chain has the C=O?", "Count the C=O carbon as part of its chain.", "", "Which side of the –O– has the C=O? Count the carbons on each side."]}, {"type": "cr", "stem": "Write the name of the ester CH<sub>3</sub>CH<sub>2</sub>COOCH<sub>2</sub>CH<sub>3</sub>, and explain how you decided which part of the name ends in -oate.", "parts": ["Name and explanation"], "model": ["Ethyl propanoate. The chain that contains the C=O (3 carbons including the carbonyl carbon) came from the acid and gets -oate; the 2-carbon chain on the single-bonded O is ethyl."], "noCredit": "Propyl ethanoate (the two parts reversed)."}]);
 
 })();</script>
 <script>AS.U3.addSources("oc-esters");AS.completion(document.querySelector(".wrap"),"oc-esters");AS.chrome("oc-esters");</script>

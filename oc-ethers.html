@@ -10,6 +10,8 @@
 <link rel="stylesheet" href="site.css?v=dd45dcc214">
 <link rel="stylesheet" href="lewis-builder.css?v=056bcea6ea">
 <link rel="stylesheet" href="organic-builder.css?v=89b639e624">
+<link rel="stylesheet" href="work.css?v=9014780269">
+<link rel="stylesheet" href="naming.css?v=298931b861">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -47,16 +49,23 @@
     <div class="tile"><h2>Naming Ethers</h2></div>
     <div class="body">
       <div class="prose"><p>Ethers are named by naming the two chains on either side of the oxygen as branches (-yl), in alphabetical order, followed by the word "ether." CH<sub>3</sub>OCH<sub>2</sub>CH<sub>3</sub> has a methyl group and an ethyl group, so it is ethyl methyl ether. If both chains are the same, use di-: CH<sub>3</sub>CH<sub>2</sub>OCH<sub>2</sub>CH<sub>3</sub> is diethyl ether. A newer naming style names the shorter chain plus -oxy- in front of the longer chain, so ethyl methyl ether is also called methoxyethane.</p>
+<p>Ethers have no parent chain and no numbers in this style of naming. The O splits the molecule into two chains, and each chain gets a name. You may also see the smaller chain written first, as in methyl ethyl ether, which is the same molecule.</p>
 <div class="pr-slot" data-fig="0"></div></div><!--/prose-->
 <ul>
         <li><span class="kr">Name: chain 1 (-yl) + chain 2 (-yl), in alphabetical order, + ether.</span></li>
         <li>Same two chains: di- (dimethyl ether, diethyl ether).</li>
       </ul>
       <div class="t7-fig" id="f-nm"></div>
+      <div id="st-fn"></div>
 
     </div>
   </section>
-  <section class="note"><div class="body"><div class="xbox"><span class="xtag">Example</span><div class="xbody"><div class="xl">Name CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>OCH<sub>2</sub>CH<sub>3</sub>.</div><div class="xl">Chains on the oxygen: 3 carbons (<b>propyl</b>) and 2 carbons (<b>ethyl</b>)</div><div class="xl">Alphabetical order: e before p</div><div class="xl">Name: <b>ethyl propyl ether</b></div></div></div></div></section>
+  <section class="note"><div class="body"><div id="wt-fn"></div></div></section>
+
+  <section class="lab" id="sg">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Name It Step by Step</h3></div>
+    <div id="sg-host"></div>
+  </section>
 
   <section class="lab" id="ng">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Name It</h3></div>
@@ -141,6 +150,7 @@
 <script src="site.js?v=76722b4b08"></script>
 <script src="lewis-builder.js?v=36513c91e9"></script>
 <script src="organic-builder.js?v=0c5786e33a"></script>
+<script src="naming.js?v=70d462970d"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -156,8 +166,13 @@ O.NameGame(A.$("#ng-host"),{pools:["ether"]});
 O.FormulaGame(A.$("#fw-host"),{pools:["ether"]});
 O.DrawGame(A.$("#ds-host"),{pools:["ether"],n:8});
 O.DrawGame(A.$("#dk-host"),{pools:["ether"],n:8,style:"skel"});
+const N=A.NAMING, E=id=>A.$("#"+id);
+N.rules(E("st-fn"),[["Find the O between two carbons.", ["Check that neither carbon next to the O has a C=O. That would be an ester."]], ["Name the chain on each side of the O.", ["Count the carbons from the O to the end of the chain, and use -yl: 1 is methyl, 2 is ethyl, 3 is propyl."]], ["Put the two names in alphabetical order.", ["If the two chains are the same, write the name once with di-."]], ["End with the word ether.", ["Each part is a separate word: ethyl methyl ether."]]]);
+N.tabs(E("wt-fn"),[{"smi": "CCCOCC"}, {"smi": "CCOCC"}, {"smi": "COCCC"}]);
+N.Game(E("sg-host"),{"list": ["COC", "CCOC", "CCOCC", "CCCOC", "COCCC", "CCCOCC", "CCOCCC", "CCCOCCC", "CCCCOC", "CCCCOCC"]});
+N.sources(["Rules for naming: P. Flowers, K. Theopold, R. Langley and W. R. Robinson, <i>Chemistry 2e</i>, OpenStax, Section 20.2."]);
 A.VocabCheck(A.$("#vc-host"),[{"s": "An oxygen between two carbon chains is found in an ___.", "a": "ether"}, {"s": "In an ether name, the two chains are listed in ___ order.", "a": "alphabetical"}, {"s": "Two identical chains on an ether use the prefix ___.", "a": "di-"}]);
-A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which compound is an ether?", "choices": ["CH<sub>3</sub>OH", "CH<sub>3</sub>COOH", "CH<sub>3</sub>OCH<sub>3</sub>", "CH<sub>3</sub>COOCH<sub>3</sub>"], "ans": 3, "explain": "An O between two carbons, no C=O."}, {"type": "mc", "stem": "What is the name of CH<sub>3</sub>OCH<sub>2</sub>CH<sub>3</sub>?", "choices": ["diethyl ether", "dimethyl ether", "ethyl methyl ether", "methyl propyl ether"], "ans": 3, "explain": "One methyl and one ethyl, in alphabetical order."}, {"type": "mc", "stem": "Which formula represents diethyl ether?", "choices": ["CH<sub>3</sub>OCH<sub>3</sub>", "CH<sub>3</sub>CH<sub>2</sub>OCH<sub>2</sub>CH<sub>3</sub>", "CH<sub>3</sub>CH<sub>2</sub>OH", "CH<sub>3</sub>COOCH<sub>2</sub>CH<sub>3</sub>"], "ans": 2, "explain": "Two ethyl groups on an O."}, {"type": "mc", "stem": "Dimethyl ether boils at −24 °C, but ethanol boils at 78 °C. Which statement explains this difference?", "choices": ["Ethanol molecules hydrogen bond to each other; dimethyl ether molecules cannot.", "Dimethyl ether has more carbon atoms.", "Ethanol is ionic.", "Dimethyl ether has a larger molar mass."], "ans": 1, "explain": "The ether O has no H on it."}, {"type": "mc", "stem": "In an ether, the oxygen atom is bonded to", "choices": ["one carbon and one hydrogen", "two carbon atoms", "a carbon by a double bond", "a nitrogen atom"], "ans": 2, "explain": "R–O–R′."}, {"type": "cr", "stem": "Write the name of CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>OCH<sub>3</sub>, and explain how you decided the order of the two chain names.", "parts": ["Name and explanation"], "model": ["Methyl propyl ether. The chains are a 1-carbon methyl and a 3-carbon propyl; they are listed in alphabetical order, and m comes before p."], "noCredit": "Propyl methyl ether, or naming it as a butanol."}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which compound is an ether?", "choices": ["CH<sub>3</sub>OH", "CH<sub>3</sub>COOH", "CH<sub>3</sub>OCH<sub>3</sub>", "CH<sub>3</sub>COOCH<sub>3</sub>"], "ans": 3, "explain": "An O between two carbons, no C=O."}, {"type": "mc", "stem": "What is the name of CH<sub>3</sub>OCH<sub>2</sub>CH<sub>3</sub>?", "choices": ["diethyl ether", "dimethyl ether", "ethyl methyl ether", "methyl propyl ether"], "ans": 3, "explain": "One methyl and one ethyl, in alphabetical order."}, {"type": "mc", "stem": "Which formula represents diethyl ether?", "choices": ["CH<sub>3</sub>OCH<sub>3</sub>", "CH<sub>3</sub>CH<sub>2</sub>OCH<sub>2</sub>CH<sub>3</sub>", "CH<sub>3</sub>CH<sub>2</sub>OH", "CH<sub>3</sub>COOCH<sub>2</sub>CH<sub>3</sub>"], "ans": 2, "explain": "Two ethyl groups on an O."}, {"type": "mc", "stem": "Dimethyl ether boils at −24 °C, but ethanol boils at 78 °C. Which statement explains this difference?", "choices": ["Ethanol molecules hydrogen bond to each other; dimethyl ether molecules cannot.", "Dimethyl ether has more carbon atoms.", "Ethanol is ionic.", "Dimethyl ether has a larger molar mass."], "ans": 1, "explain": "The ether O has no H on it."}, {"type": "mc", "stem": "In an ether, the oxygen atom is bonded to", "choices": ["one carbon and one hydrogen", "two carbon atoms", "a carbon by a double bond", "a nitrogen atom"], "ans": 2, "explain": "R–O–R′."}, {"type": "mc", "stem": "What is the name of CH<sub>3</sub>CH<sub>2</sub>OCH<sub>2</sub>CH<sub>2</sub>CH<sub>3</sub>?", "choices": ["diethyl ether", "ethyl propyl ether", "methyl propyl ether", "ethyl propanoate"], "ans": 2, "explain": "There are 2 carbons on one side of the O (ethyl) and 3 on the other (propyl).", "why": ["Count the carbons on the right side of the O.", "", "Count the carbons on the left side of the O.", "The ending -oate is for an ester, which has a C=O."]}, {"type": "cr", "stem": "Write the name of CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>OCH<sub>3</sub>, and explain how you decided the order of the two chain names.", "parts": ["Name and explanation"], "model": ["Methyl propyl ether. The chains are a 1-carbon methyl and a 3-carbon propyl; they are listed in alphabetical order, and m comes before p."], "noCredit": "Propyl methyl ether, or naming it as a butanol."}]);
 
 })();</script>
 <script>AS.U3.addSources("oc-ethers");AS.completion(document.querySelector(".wrap"),"oc-ethers");AS.chrome("oc-ethers");</script>

@@ -10,6 +10,8 @@
 <link rel="stylesheet" href="site.css?v=dd45dcc214">
 <link rel="stylesheet" href="lewis-builder.css?v=056bcea6ea">
 <link rel="stylesheet" href="organic-builder.css?v=89b639e624">
+<link rel="stylesheet" href="work.css?v=9014780269">
+<link rel="stylesheet" href="naming.css?v=298931b861">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -55,6 +57,18 @@
     </div>
   </section>
 
+  <div class="part" id="p3" data-short="Naming Rings"><div class="pn"><small>Part</small><span>3</span></div><h2>Naming Rings</h2></div>
+
+  <section class="note">
+    <div class="tile"><h2>Naming Molecules with a Ring</h2></div>
+    <div class="body">
+      <div class="prose"><p>The steps for a ring are close to the steps for a chain, with one difference: a ring has no ends. Numbering can start at any carbon and go in either direction, so you choose the start that gives the groups the lowest numbers. A ring with a single group needs no number at all, because all of its carbons were in the same position before the group was added.</p></div><!--/prose-->
+      <div id="st-rg"></div>
+
+    </div>
+  </section>
+  <section class="note"><div class="body"><div id="wt-rg"></div></div></section>
+
   <section class="lab" id="dr">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Draw Ring Molecules</h3></div>
     <div id="dr-host"></div>
@@ -79,6 +93,7 @@
 <script src="site.js?v=76722b4b08"></script>
 <script src="lewis-builder.js?v=36513c91e9"></script>
 <script src="organic-builder.js?v=0c5786e33a"></script>
+<script src="naming.js?v=70d462970d"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -89,8 +104,16 @@ F("f-benz",O.figRow([["C1=CC=CC=C1","benzene, C<sub>6</sub>H<sub>6</sub>"],["C1=
 O.NameGame(A.$("#nr-host"),{pools:["ring"],modes:[["skel","Skeletal"],["struct","Structural"]],show:"skel"});
 O.POOLS.ringdraw=["C1CC1","C1CCC1","C1CCCC1","C1CCCCC1","CC1CCCCC1","CC1CCCC1","C1=CCCCC1","OC1CCCCC1","C1=CC=CC=C1","CC1=CC=CC=C1","CCC1=CC=CC=C1","ClC1=CC=CC=C1","OC1=CC=CC=C1"];
 O.DrawGame(A.$("#dr-host"),{pools:["ringdraw"],n:13,style:"skel",how:"Draw the named ring molecule. Drag a ring onto the board, or draw one yourself by dragging from atom to atom. Press Check when you are done."});
+const N=A.NAMING, E=id=>A.$("#"+id);
+N.rules(E("st-rg"),[
+ ["Name the ring.",["Only single bonds: <b>cyclo-</b> and the name of the chain with the same number of carbons, such as cyclopentane.","Six carbons with alternating double bonds: <b>benzene</b>."]],
+ ["Name each group on the ring.",["Carbon branches end in -yl. Halogens are fluoro-, chloro-, bromo- and iodo-."]],
+ ["Number the ring only if it has two or more groups.",["Give carbon 1 to one of the groups, then go around the ring in the direction that reaches the next group sooner."]],
+ ["Write the groups in front of the name of the ring.",["Use di- and tri- for repeated groups, and alphabetical order for different ones."]]]);
+N.tabs(E("wt-rg"),[{smi:"CC1CCCC1",skel:true,ask:"Name the molecule in the drawing."},{smi:"CC1CCCC(C)C1",skel:true,ask:"Name the molecule in the drawing."},{smi:"ClC1=CC=CC=C1",skel:true,ask:"Name the molecule in the drawing."}]);
+N.sources(["Rules for naming: P. Flowers, K. Theopold, R. Langley and W. R. Robinson, <i>Chemistry 2e</i>, OpenStax, Section 20.1."]);
 A.VocabCheck(A.$("#vc-host"),[{"s": "A ring of carbons is named with the prefix ___-.", "a": "cyclo"}, {"s": "Benzene has the molecular formula ___.", "a": "C<sub>6</sub>H<sub>6</sub>"}, {"s": "Compounds containing a benzene ring are called ___.", "a": "aromatic"}, {"s": "Cycloalkanes have the general formula ___.", "a": "C<sub>n</sub>H<sub>2n</sub>"}]);
-A.QSet(A.$("#qs"),[{"type": "mc", "stem": "What is the molecular formula of cyclopentane?", "choices": ["C<sub>5</sub>H<sub>8</sub>", "C<sub>5</sub>H<sub>10</sub>", "C<sub>5</sub>H<sub>12</sub>", "C<sub>6</sub>H<sub>6</sub>"], "ans": 2, "explain": "C<sub>n</sub>H<sub>2n</sub> with n = 5."}, {"type": "mc", "stem": "Which compound is an isomer of cyclohexane?", "choices": ["hexane", "1-hexene", "benzene", "cyclopentane"], "ans": 2, "explain": "Both are C<sub>6</sub>H<sub>12</sub>."}, {"type": "mc", "stem": "Benzene is classified as", "choices": ["an alkane", "an aromatic hydrocarbon", "an alcohol", "a saturated hydrocarbon"], "ans": 2, "explain": "It is the parent aromatic ring."}, {"type": "mc", "stem": "Why is benzene more stable than a typical alkene?", "choices": ["It has only single bonds.", "Its electrons are shared evenly around the ring.", "It has more hydrogen atoms.", "It contains oxygen."], "ans": 2, "explain": "The shared ring of electrons is very stable."}, {"type": "cr", "stem": "Explain why cyclohexane (C<sub>6</sub>H<sub>12</sub>) has two fewer hydrogen atoms than hexane (C<sub>6</sub>H<sub>14</sub>), even though both contain only single bonds.", "parts": ["Explanation"], "model": ["Closing the ring forms one more C–C bond; the two end carbons each use one bonding spot for the ring, so each holds one fewer H (2 fewer in total)."], "noCredit": "Saying cyclohexane has a double bond."}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "What is the molecular formula of cyclopentane?", "choices": ["C<sub>5</sub>H<sub>8</sub>", "C<sub>5</sub>H<sub>10</sub>", "C<sub>5</sub>H<sub>12</sub>", "C<sub>6</sub>H<sub>6</sub>"], "ans": 2, "explain": "C<sub>n</sub>H<sub>2n</sub> with n = 5."}, {"type": "mc", "stem": "Which compound is an isomer of cyclohexane?", "choices": ["hexane", "1-hexene", "benzene", "cyclopentane"], "ans": 2, "explain": "Both are C<sub>6</sub>H<sub>12</sub>."}, {"type": "mc", "stem": "Benzene is classified as", "choices": ["an alkane", "an aromatic hydrocarbon", "an alcohol", "a saturated hydrocarbon"], "ans": 2, "explain": "It is the parent aromatic ring."}, {"type": "mc", "stem": "Why is benzene more stable than a typical alkene?", "choices": ["It has only single bonds.", "Its electrons are shared evenly around the ring.", "It has more hydrogen atoms.", "It contains oxygen."], "ans": 2, "explain": "The shared ring of electrons is very stable."}, {"type": "mc", "stem": "A ring of five carbons with single bonds has one ethyl group. What is the name of the molecule?", "choices": ["1-pentylethane", "ethylbenzene", "ethylcyclopentane", "ethylpentane"], "ans": 3, "explain": "Five carbons in a ring with single bonds are cyclopentane. One group needs no number.", "why": ["The ring gives the last part of the name.", "Benzene has six carbons and alternating double bonds.", "", "Pentane is a chain. How does the name show a ring?"]}, {"type": "cr", "stem": "Explain why cyclohexane (C<sub>6</sub>H<sub>12</sub>) has two fewer hydrogen atoms than hexane (C<sub>6</sub>H<sub>14</sub>), even though both contain only single bonds.", "parts": ["Explanation"], "model": ["Closing the ring forms one more C–C bond; the two end carbons each use one bonding spot for the ring, so each holds one fewer H (2 fewer in total)."], "noCredit": "Saying cyclohexane has a double bond."}]);
 
 })();</script>
 <script>AS.U3.addSources("oc-rings");AS.completion(document.querySelector(".wrap"),"oc-rings");AS.chrome("oc-rings");</script>
