@@ -7,7 +7,7 @@
 <title>Ionic or Covalent? Naming & Formulas</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=6e008c4c1b">
+<link rel="stylesheet" href="site.css?v=10e7af020b">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -98,12 +98,11 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=14a639dbfc"></script>
+<script src="site.js?v=dddf22fc4b"></script><script src="flow.js?v=89779df733"></script><script src="flow-examples.js?v=a0948ec18b"></script>
 <script>(function(){
 
 const A=AS, B=A.U4;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:14px 18px;font-size:20px;line-height:1.9;color:var(--ink)"><div><b>MgCl<sub>2</sub></b> · <span style="color:#c2577b">magnesium chloride</span></div><div><b>SCl<sub>2</sub></b> · <span style="color:#005ea3">sulfur dichloride</span></div><div><b>Fe<sub>2</sub>O<sub>3</sub></b> · <span style="color:#c2577b">iron(III) oxide</span></div><div><b>N<sub>2</sub>O<sub>4</sub></b> · <span style="color:#005ea3">dinitrogen tetroxide</span></div></div>`;
-const all=k=>{ const o={}; Object.keys(B.FLOW[k].nodes).forEach(n=>o[n]="on"); return o; };
 B.WorkedFlow(A.$("#wf-name"),"name",[
  {lab:"CaBr<sub>2</sub>",path:["s","d1","i1","d2","i3","d3","i5"],steps:["Ca is a metal, so CaBr<sub>2</sub> is <b>ionic</b>: no prefixes.","Calcium (group 2) has only one charge, Ca<sup>2+</sup>: no Roman numeral.","Write the full name of the metal: <b>calcium</b>.","Br is a single element, not a polyatomic ion.","Remove the nonmetal’s ending and add “-ide”: bromine → <b>bromide</b>."],ans:"calcium bromide"},
  {lab:"CuO",path:["s","d1","i1","d2","i2","d3","i5"],steps:["Cu is a metal, so CuO is <b>ionic</b>.","Copper can be Cu<sup>+</sup> or Cu<sup>2+</sup>, so the name needs a Roman numeral.","Find the metal’s charge: O is O<sup>2−</sup>. One Cu must cancel 2−, so it is Cu<sup>2+</sup>.","Write the metal’s name + charge in Roman numerals: <b>copper(II)</b>.","O is not polyatomic: oxygen → <b>oxide</b>."],ans:"copper(II) oxide"},

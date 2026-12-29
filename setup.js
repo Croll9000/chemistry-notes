@@ -23,6 +23,11 @@
    ans:{sf:3}  asks for significant figures      hint  replaces the general hint for the answer      good  the last message
    colors:true  colors the units of dimensional analysis            done(v,{text,setup})  v = the student's answer
 
+   Work that isn't finished can be kept. mount and run-items take
+     onChange(state)  called after every change. state is plain data (JSON.stringify it), and it holds what the student typed or placed, not the question
+     state            the last state of the same calculation and the same help. The work comes back as it was, also a finished calculation. done isn't called again
+   mount returns {el, done, value, state}: value = the answer when it is right, state = the state now
+
    What it takes care of: any equivalent setup is right, a hint names the mistake, the setup is shown after three tries (the answer after five), units that cancel are
    crossed out, the rounding limits come from the numbers in the question, and the finished work stays in the student's own numbers. */
 (function(){
@@ -103,6 +108,7 @@ S.checkAnswer=(raw,c)=>{ const p=read(raw); if(p==null) return {t:/^\s*[-−+]?[
   const lev=(from,to)=>{ const L=[null]; for(let n=from;n<=to;n++) L.push(n); return L; };
   if(!c.vals.some(V=>reach(c.tree,V,[null,N,N+1],c.Q).some(v=>eq(v,N)))){
     if(p*w<0&&(near(-p,w,.01))) return {t:"The number is right, but check the sign."};
+    /* a number copied from the question is not a rounding error, even when it is close to the answer */ const copy=prod&&Math.abs(p/w-1)>.02&&Object.keys(c.Q).find(k=>c.Q[k].t!=null&&c.Q[k].v!==1&&near(p,c.Q[k].v)); if(copy!=null&&copy!==false) return {t:`${numH(c.Q[copy].t)} is a number from the question, not the answer. Use the whole setup.`};
     if(Math.abs(p/w-1)<.12&&c.vals.some(V=>reach(c.tree,V,lev(1,N),c.Q).some(v=>eq(v,-1)))) return {t:A.CALC.roundTip(N),mild:true}; /* a prompt, and the box doesn’t turn red */
     const nm=x=>x.k==="v"?numH(c.Q[x.v].t):numH(x.t??x.n), all=[...T.t.map(x=>[x,1]),...T.b.map(x=>[x,-1])].filter(([x])=>/^[vn]$/.test(x.k)&&val(x,c.vals[0])!==1);
     if(all.length>1){ for(const [x,u] of all){ const v=val(x,c.vals[0]); if(near(p,u>0?w/v/v:w*v*v,.004)) return {t:`It looks like you ${u>0?"divided":"multiplied"} by ${nm(x)}. ${c.chain?`Look at where ${nm(x)} is in the setup.`:"Check that step of your work."}`}; } for(const [x,u] of all){ const v=val(x,c.vals[0]); if(near(p,u>0?w/v:w*v,.004)) return {t:`It looks like you left out ${nm(x)}.`}; } }
@@ -126,7 +132,8 @@ const plain=h=>{ const d=el("",h); return d.textContent.replace(/\s+/g," ").trim
 
 /* ================= one calculation ================= */
 let serial=0;
-S.mount=(host,o)=>{ const help=o.help||"numbers", chain=!o.formula, box=el("su"+(o.colors?" col":"")), ID="su"+(++serial); let miss=0, finished=false; box.dataset.nofmt=""; host.append(box); /* data-nofmt: the site’s own math boxes stay out, because this tool writes its numbers itself */
+const own2=(x,k)=>Object.prototype.hasOwnProperty.call(x,k), copyOf=x=>JSON.parse(JSON.stringify(x));
+S.mount=(host,o)=>{ const help=o.help||"numbers", chain=!o.formula, box=el("su"+(o.colors?" col":"")), ID="su"+(++serial); let miss=0, finished=false, value=null, busy=false, shower=null, phase={}; const st={v:1,help,miss:0}, tell=()=>{ if(!busy&&o.onChange) o.onChange(copyOf(st)); }; box.dataset.nofmt=""; host.append(box); /* data-nofmt: the site’s own math boxes stay out, because this tool writes its numbers itself */
   const F=chain?chainOf(o):formulaOf(o), $=k=>box.querySelector(`[data-u="${k}"]`), C={col:!!o.colors};
   box.innerHTML=`${o.title?`<h4 class="su-t">${o.title}</h4>`:""}${o.say?`<p class="su-p">${keep(o.say)}</p>`:""}${chain?"":legend()}<p class="su-do" data-u="do"></p><div class="su-w" data-u="w"></div><div data-u="tray"></div><div class="su-b"><button type="button" class="btn sm" data-u="go">Check</button><p class="su-m" data-u="m" aria-live="polite"></p></div><div data-u="show"></div>`;
   const say=(c,t)=>{ const m=$("m"); m.className="su-m "+c; m.innerHTML=t; }, dir=t=>{ $("do").innerHTML=t; };
@@ -136,23 +143,24 @@ S.mount=(host,o)=>{ const help=o.help||"numbers", chain=!o.formula, box=el("su"+
   /* a box to type in. key = its symbol, shown inside until something is typed */
   const inp=(k,o2={})=>`<span class="su-i${o2.wide?" wide":/^[a-z ]{9,}$/i.test(o2.ph||"")?" word":""}"><input data-b="${k}" type="text" ${o2.wide?'inputmode="text"':'inputmode="decimal"'} autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-nofmt data-nomath aria-label="${esc(o2.a||"Answer")}">${o2.ph?`<span class="su-ph${/^[a-z ]{7,}$/i.test(o2.ph)?" sm":""}" aria-hidden="true">${o2.ph}</span>`:""}</span>`;
   const I=k=>box.querySelector(`input[data-b="${k}"]`), inputs=()=>[...box.querySelectorAll("input[data-b]")], mark=(e,ok)=>{ e.parentNode.classList.toggle("no",ok===false); e.parentNode.classList.toggle("ok",ok===true); };
-  box.addEventListener("input",e=>{ if(!e.target.matches("input")) return; e.target.parentNode.classList.toggle("has",!!e.target.value); fit(e.target); mark(e.target,null); if($("m").className!=="su-m") say("",""); });
+  box.addEventListener("input",e=>{ if(!e.target.matches("input")) return; e.target.parentNode.classList.toggle("has",!!e.target.value); fit(e.target); mark(e.target,null); if($("m").className!=="su-m") say("",""); const k=e.target.dataset.b; if(k==="z") st.ans=e.target.value; else if(k){ (st.boxes=st.boxes||{})[k]=e.target.value; } if(k) tell(); });
   /* a power of ten is shown as one when the student leaves the box */
   const over=(e,h)=>{ const w=e.parentNode; let v=w.querySelector(".su-ov"); if(!v){ v=el("su-ov","","span"); v.setAttribute("aria-hidden","true"); w.append(v); } v.innerHTML=h||""; w.classList.toggle("nice",!!h&&document.activeElement!==e); };
+  const pretty=t=>over(t,/\d\s*[eE×x*^]/.test(t.value)&&read(t.value)!=null?`<span class="su-n">${numH(t.value)}</span>`:"");
   box.addEventListener("focusin",e=>{ if(e.target.matches(".su-i input")) e.target.parentNode.classList.remove("nice"); });
-  box.addEventListener("focusout",e=>{ const t=e.target; if(t.matches(".su-i:not(.wide) input")) setTimeout(()=>over(t,/\d\s*[eE×x*^]/.test(t.value)&&read(t.value)!=null?`<span class="su-n">${numH(t.value)}</span>`:""),0); });
+  box.addEventListener("focusout",e=>{ const t=e.target; if(t.matches(".su-i:not(.wide) input")) setTimeout(()=>pretty(t),0); });
   /* a box for a number with its unit grows with what is typed */
   const fit=e=>{ if(e.parentNode.classList.contains("wide")) e.parentNode.style.width=e.value.length>13?Math.min(230,142+(e.value.length-13)*9)+"px":""; };
-  const fail=(t,show,soft)=>{ if(!soft) miss++; say("ask",t); if(miss>=TRIES&&show&&!soft){ const d=$("show"); d.className="su-sh"; d.innerHTML=show(miss); } };
-  const clear=()=>{ miss=0; const d=$("show"); d.className=""; d.innerHTML=""; };
+  const fail=(t,show,soft)=>{ if(!soft) st.miss=++miss; say("ask",t); if(show) shower=show; if(!soft){ help3(); tell(); } }, help3=()=>{ if(miss>=TRIES&&shower){ const d=$("show"); d.className="su-sh"; d.innerHTML=shower(miss); } };
+  const clear=()=>{ st.miss=miss=0; shower=null; const d=$("show"); d.className=""; d.innerHTML=""; };
   let act=null; $("go").addEventListener("click",()=>act&&act()); box.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.matches("input")){ e.preventDefault(); act&&act(); } });
   const focus=e=>{ if(e&&box.contains(document.activeElement)&&window.matchMedia("(pointer:fine)").matches) e.focus({preventScroll:true}); };
 
   /* ---- the answer opens when the setup is right, and the setup stays ---- */
-  function answer(line,vals,txt,typedAns){ clear(); $("tray").innerHTML=""; $("tray").className=""; const W=$("w"), alone=chain||F.leftAlone, q=chain?F.want:F.vars[F.find]; W.innerHTML=`<div class="su-line">${line}${alone?"":`</div><div class="su-line"><span class="su-lone">${q.h}</span>`}<span class="su-an">${op("=")}${inp("z",{a:"Answer"+(q.n?", "+plain(q.n):"")})}${unitOf()}</span></div>`; box.classList.add("set");
+  function answer(line,vals,txt,typedAns){ const typing=box.contains(document.activeElement)&&document.activeElement.matches("input"); /* the box that had the cursor goes away now, so the cursor moves to the answer */ clear(); st.set=true; $("tray").innerHTML=""; $("tray").className=""; const W=$("w"), alone=chain||F.leftAlone, q=chain?F.want:F.vars[F.find]; W.innerHTML=`<div class="su-line">${line}${alone?"":`</div><div class="su-line"><span class="su-lone">${q.h}</span>`}<span class="su-an">${op("=")}${inp("z",{a:"Answer"+(q.n?", "+plain(q.n):"")})}${unitOf()}</span></div>`; box.classList.add("set");
     const sf=o.ans&&o.ans.sf; const okT=o.ok||(chain?"The setup is right. The units that cancel are crossed out.":"The setup is right."); say("",""); dir(`<b class="su-yes">${okT}</b> `+((o.ans&&o.ans.say)||(alone?"Now calculate the answer.":`Now solve for ${q.h}.`))+(sf?` Round to <b>${sf} significant figure${sf>1?"s":""}</b>.`:""));
-    const c={tree:F.sol,Q:F.vars,vals:[...(vals?[vals]:[]),F.val],chain,sf,hint:(o.ans&&o.ans.hint)||F.hint}; act=()=>{ const e=I("z"), raw=e.value.trim(); if(!raw) return say("ask","Type your answer first."); const h=S.checkAnswer(raw,c); mark(e,h?(h.soft||h.mild?null:false):true); if(h) return fail(h.t,n=>`<span>On a calculator:</span> <span class="su-line sm">${keys(F.sol,txt||F.vars)}${n>=TRIES+2?` = ${numH(shortest(val(F.sol,vals||F.val)))}`:""}</span>`,h.soft);
-      const a=W.querySelector(".su-an"); a.innerHTML=op("=")+`<b class="su-r">${numH(raw)}${unitOf()}</b>`; clear(); finished=true; act=null; box.classList.add("ok"); $("go").remove(); $("do").remove(); if(o.good) say("good",o.good); else say("good","Correct."); W.setAttribute("role","group"); o.done&&o.done(read(raw),{text:raw,setup:W.innerHTML}); }; focus(I("z")); if(typedAns){ const e=I("z"); e.value=typedAns.t; e.dispatchEvent(new Event("input",{bubbles:true})); if(typedAns.wrong) return say("ask",typedAns.wrong); act(); if(!finished) over(e,/[eE×x*^]/.test(e.value)&&read(e.value)!=null?`<span class="su-n">${numH(e.value)}</span>`:""); } }
+    const c={tree:F.sol,Q:F.vars,vals:[...(vals?[vals]:[]),F.val],chain,sf,hint:(o.ans&&o.ans.hint)||F.hint}; const calc=n=>`<span>On a calculator:</span> <span class="su-line sm">${keys(F.sol,txt||F.vars)}${n>=TRIES+2?` = ${numH(shortest(val(F.sol,vals||F.val)))}`:""}</span>`; act=()=>{ const e=I("z"), raw=e.value.trim(); if(!raw) return say("ask","Type your answer first."); const h=S.checkAnswer(raw,c); mark(e,h?(h.soft||h.mild?null:false):true); if(h) return fail(h.t,calc,h.soft);
+      const a=W.querySelector(".su-an"); a.innerHTML=op("=")+`<b class="su-r">${numH(raw)}${unitOf()}</b>`; clear(); finished=true; value=read(raw); st.ans=raw; st.done=true; act=null; box.classList.add("ok"); $("go").remove(); $("do").remove(); if(o.good) say("good",o.good); else say("good","Correct."); W.setAttribute("role","group"); tell(); if(!busy&&o.done) o.done(value,{text:raw,setup:W.innerHTML}); }; if(!busy&&(typing||window.matchMedia("(pointer:fine)").matches)) I("z").focus({preventScroll:true}); shower=calc; tell(); if(typedAns){ const e=I("z"); e.value=typedAns.t; e.dispatchEvent(new Event("input",{bubbles:true})); if(typedAns.wrong) return say("ask",typedAns.wrong); act(); if(!finished) over(e,/[eE×x*^]/.test(e.value)&&read(e.value)!=null?`<span class="su-n">${numH(e.value)}</span>`:""); } }
   const shortest=v=>{ const n=Math.min(6,Math.max(sig(F.sol,F.vars).sf+(o.ans&&o.ans.sf?0:0),1)); const x=+v.toPrecision(n); return Math.abs(x)>=1e6||Math.abs(x)<1e-4&&x?x.toExponential(Math.max(0,n-1)).replace("+",""):n>12?String(+v.toPrecision(8)):String(Math.abs(x)>=Math.pow(10,n-1)?x:v.toPrecision(n)); };
   const unitOf=()=>{ const w=chain?F.want:F.vars[F.find]; return w.per?`<span class="su-u">${unitH(w.u)}${w.s?`<span class="su-s">${chem(w.s)}</span>`:""}/${unitH(w.per.u)}${w.per.s?`<span class="su-s">${chem(w.per.s)}</span>`:""}</span>`:un(w,C); };
 
@@ -174,7 +182,7 @@ S.mount=(host,o)=>{ const help=o.help||"numbers", chain=!o.formula, box=el("su"+
   /* ---- one empty line for the whole setup ----
      Students type the equation with symbols, with numbers, or both with equal signs between them. The answer can be on the same line */
   const tip=(...a)=>`<p class="su-tip">${a.filter(Boolean).join(" ")}</p>`;
-  function typeLine(label,reader,tips){ const w=$("w"); w.innerHTML='<div data-u="ty"></div>'+tip(...tips); return A.MATHLINE.line($("ty"),{label,read:reader,onInput:()=>{ if($("m").className!=="su-m") say("",""); },onEnter:()=>act&&act()}); }
+  function typeLine(label,reader,tips){ const w=$("w"); w.innerHTML='<div data-u="ty"></div>'+tip(...tips); return phase.line=A.MATHLINE.line($("ty"),{label,read:reader,onInput:()=>{ if($("m").className!=="su-m") say("",""); st.line=phase.line.value; tell(); },onEnter:()=>act&&act()}); }
   const nu=u=>String(u||"").toLowerCase().replace(/[\s·•⋅*()^]/g,"").replace(/⁻/g,"-").replace(/[²³]/g,c=>SUP[c]).replace(/\/(.*)$/,(m,x)=>"/"+x.replace(/\//g,""));
   /* is this unit right for this quantity? A change in temperature is the same number in K and °C */
   const unitOk=(q,r,k)=>{ if(!r) return true; const a=nu(q.u), b=nu(NAME[r]||NAME[r.toLowerCase()]||r); return a===b||(/^Δ/.test(k)||/\/.*k$/.test(a))&&a.replace(/k$/,"")===b.replace(/(°c|°|c)$/,""); };
@@ -185,7 +193,9 @@ S.mount=(host,o)=>{ const help=o.help||"numbers", chain=!o.formula, box=el("su"+
     const start=()=>{ line=typeLine("Your equation",rd,[big&&`Type <b>delta ${plain(big)[1]}</b> for Δ${plain(big)[1]}.`,/[*/]/.test(kinds)&&"Type <b>/</b> to make a fraction."]); dir(wrote?'<b class="su-yes">Your equation is right.</b> Now type it with the numbers and units.':"Type the equation that uses all of these symbols."); line.focus(); };
     const shown=()=>wrote?`<span>The setup is:</span> <span class="su-line sm">${own(F.l,F.r)}</span>`:`<span>The equation can be:</span> <span class="su-line sm">${F.html()}</span>`;
     act=()=>{ const raw=line.value, R=rd(raw), no=(t,at,soft)=>{ line.wrong(at||null); fail(t,shown,soft); }; if(!raw.trim()) return say("ask",wrote?"Type the setup with the numbers first.":"Type your equation first.");
-      const T=R.trees(), e=T.find(t=>t.err); if(e){ const w=raw.slice(e.s,e.e).trim(), x=e.err==="word"&&(o.wrong||[]).find(x=>x[0].test(w)); if(x) return no(x[1],[e.s,e.e]); if(e.err==="word") return no(`“${esc(w)}” is not one of the symbols in the list.`,[e.s,e.e]); return no(e.err==="bracket"?"Check your parentheses.":"Something is missing. Check your signs, fractions and parentheses.",[e.s,e.e],1); }
+      /* |a − b| is a − b or b − a, whichever is positive with the numbers of this problem */
+      const num1=t=>t.k==="q"?read(t.q.t):t.k==="v"?(F.vars[t.v]||{}).v:t.k==="n"?t.n:t.k==="f"?NaN:val({...t,a:{k:"n",n:num1(t.a)},b:t.b&&{k:"n",n:num1(t.b)}},{}), noAbs=t=>{ if(!t||t.err||/^[qvnw]$/.test(t.k)) return t; if(t.k!=="f"||t.f!=="abs") return t.b?{...t,a:noAbs(t.a),b:noAbs(t.b)}:{...t,a:noAbs(t.a)}; const u=noAbs(t.a); return num1(u)<0?(u.k==="-"?{...u,a:u.b,b:u.a}:{k:"-",a:{k:"n",n:0,t:""},b:u}):u; }, func=t=>t&&(t.k==="f"||t.a&&func(t.a)||t.b&&func(t.b));
+      const T=R.trees().map(noAbs), e=T.find(t=>t.err); if(!e&&T.some(func)) return no("This problem does not need a log or a square root.",null,1); if(e){ const w=raw.slice(e.s,e.e).trim(), x=e.err==="word"&&(o.wrong||[]).find(x=>x[0].test(w)); if(x) return no(x[1],[e.s,e.e]); if(e.err==="word") return no(`“${esc(w)}” is not one of the symbols in the list.`,[e.s,e.e]); return no(e.err==="bracket"?"Check your parentheses.":"Something is missing. Check your signs, fractions and parentheses.",[e.s,e.e],1); }
       const isQ=t=>t.k==="q", lone=t=>t.k==="v"&&t.v===F.find, end=T[T.length-1], left=T.slice(0,-1), hasFind=t=>leavesQ(t).some(x=>x.k==="v"&&x.v===F.find), nums=t=>leavesQ(t).some(isQ)&&!(t.k==="q");
       /* "= −2470 J" at the end is the answer */ const isAns=isQ(end)&&left.length>0&&(left.length>1?left.some(lone)||!left.some(hasFind):!hasFind(left[0]));
       const body=isAns?left:T; if(isQ(end)&&T.length===2&&lone(T[0])) return no("Type the setup too, not only the answer.",null,1);
@@ -202,7 +212,7 @@ S.mount=(host,o)=>{ const help=o.help||"numbers", chain=!o.formula, box=el("su"+
         if(!hit){ const flip=qs.find(x=>{ const p=read(x.q.t); return !F.keys.some(k=>fits(F.vars[k],p))&&F.keys.some(k=>fits(F.vars[k],-p)); }); return no(flip?`Check the sign of the ${F.vars[F.keys.find(k=>fits(F.vars[k],-read(flip.q.t)))].n}.`:o.pair||"All of the numbers are there, but the setup is not right. Check what you multiply and what you divide.",flip&&[flip.q.s,flip.q.e]); }
         got={l,r,hit}; }
       if(!got&&isAns) return no("Type the setup with the numbers too, not only the answer.",null,1);
-      if(eq&&!got||eq&&!wrote){ if(!wrote){ wrote=true; const leaf=x=>`<span class="su-v">${F.vars[x.v].h}</span>`; box.querySelector(".su-top").insertAdjacentHTML("afterbegin",`<div class="su-f">${eqH(draw(eq[0],leaf),draw(eq[1],leaf),brief(eq[0]))}</div>`); } if(!got){ clear(); say("",""); start(); return; } }
+      if(eq&&!got||eq&&!wrote){ if(!wrote){ wrote=true; st.eq=raw; st.line=""; const leaf=x=>`<span class="su-v">${F.vars[x.v].h}</span>`; box.querySelector(".su-top").insertAdjacentHTML("afterbegin",`<div class="su-f">${eqH(draw(eq[0],leaf),draw(eq[1],leaf),brief(eq[0]))}</div>`); } if(!got){ clear(); say("",""); start(); tell(); return; } st.line=raw; }
       /* the setup in the student’s own numbers and order */
       const V={...F.val}, Tx=Object.fromEntries(F.keys.map(k=>[k,F.vars[k]])), W=new Map(); got.hit.forEach((x,q)=>{ if(x.k==="n") return W.set(q,x); const neg=x.k==="-", k=neg?x.b.v:x.v; V[k]=read(q.t)*(neg?-1:1); Tx[k]={...F.vars[k],t:neg?String(-read(q.t)):q.t}; W.set(q,{k:"v",v:k,t:q.t}); });
       const l=swapQ(got.l,W), r=swapQ(got.r,W); F.leftAlone=l.k==="v"&&bare(l); const q=isAns?end.q:null, wu=q&&q.r&&!unitOk(F.vars[F.find],q.r,F.find);
@@ -262,8 +272,9 @@ S.mount=(host,o)=>{ const help=o.help||"numbers", chain=!o.formula, box=el("su"+
   function cards(line,K,check,show,done){ const Z={}; let pick=null, g=null; const W=$("w"), tray=$("tray"), order=mix(Object.keys(K),o.title||F.seed); tray.className="su-tray"; tray.dataset.z="_"; tray.setAttribute("aria-label","Cards"); W.innerHTML=`<div class="su-line">${line}</div>`; W.querySelectorAll("[data-z]").forEach(z=>{ Z[z.dataset.z]=null; z.tabIndex=0; z.setAttribute("role","button"); });
     const card=k=>`<button type="button" class="su-c${pick===k?" sel":""}" data-cd="${k}" aria-pressed="${pick===k}">${qty(K[k].q,C)}</button>`;
     const paint=f=>{ W.querySelectorAll("[data-z]").forEach((z,i)=>{ const k=Z[z.dataset.z]; z.innerHTML=k?card(k):""; z.classList.toggle("full",!!k); z.setAttribute("aria-label",`Box ${i+1}${k?": "+plain(qty(K[k].q)):", empty"}`); }); const used=Object.values(Z); tray.innerHTML=order.filter(k=>!used.includes(k)).map(card).join("")||'<span class="su-none">All of the cards are in the setup.</span>'; if(f){ const e=box.querySelector(f); e&&e.focus({preventScroll:true}); } };
+    const keep=()=>{ st.cards=Object.fromEntries(Object.entries(Z).filter(([,k])=>k)); tell(); }; phase.cards=m=>{ Object.entries(m).forEach(([z,k])=>{ if(own2(Z,z)&&own2(K,k)&&!Object.values(Z).includes(k)) Z[z]=k; }); paint(); keep(); };
     /* a card that lands on a full box trades places with the card there */
-    const put=(k,z,f)=>{ const from=Object.keys(Z).find(n=>Z[n]===k); if(from) Z[from]=null; if(z!=="_"){ if(Z[z]&&from&&from!==z) Z[from]=Z[z]; Z[z]=k; } pick=null; say("",""); paint(f); };
+    const put=(k,z,f)=>{ const from=Object.keys(Z).find(n=>Z[n]===k); if(from) Z[from]=null; if(z!=="_"){ if(Z[z]&&from&&from!==z) Z[from]=Z[z]; Z[z]=k; } pick=null; say("",""); paint(f); keep(); };
     const at=(x,y)=>{ const e=document.elementFromPoint(x,y), z=e&&e.closest("[data-z]"); if(z&&box.contains(z)&&z.dataset.z!=="_") return z; let best=null, d0=24; W.querySelectorAll("[data-z]").forEach(q=>{ const r=q.getBoundingClientRect(), d=Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom)); if(d<d0){ d0=d; best=q; } }); return best||(z&&box.contains(z)?z:null); };
     const hot=z=>W.querySelectorAll(".su-z").forEach(e=>e.classList.toggle("over",e===z)), stop=()=>{ removeEventListener("pointermove",move); removeEventListener("pointerup",up); removeEventListener("pointercancel",up); };
     const move=e=>{ if(!g||e.pointerId!==g.id) return; if(!g.gh){ if(Math.hypot(e.clientX-g.x,e.clientY-g.y)<6) return; g.gh=g.c.cloneNode(true); g.gh.className="su-c su-gh"; g.gh.removeAttribute("data-cd"); g.gh.style.width=g.w+"px"; const hold=el("su su-hold"); hold.append(g.gh); if(o.colors) hold.classList.add("col"); (box.closest("dialog,.lab-b")||document.body).append(hold); g.hold=hold; g.c.classList.add("away"); } g.gh.style.left=e.clientX-g.dx+"px"; g.gh.style.top=e.clientY-g.dy+"px"; const z=at(e.clientX,e.clientY); hot(z); };
@@ -275,7 +286,13 @@ S.mount=(host,o)=>{ const help=o.help||"numbers", chain=!o.formula, box=el("su"+
     act=()=>{ const n=Object.values(Z).filter(Boolean).length; if(!n) return say("ask","Drag the cards into the boxes first."); if(n<Object.keys(Z).length) return say("ask","Put a card in every box."); const h=check(Z); if(h) return fail(h,()=>`<span>The setup can be:</span> <span class="su-line sm">${show()}</span>`); H.forEach(([t,f])=>box.removeEventListener(t,f)); stop(); done(Z); }; }
 
   if(chain) ({numbers:cNumbers,cards:cCards,write:cWrite})[help](); else if(help==="numbers") numbers(F.l,F.r); else if(help==="cards") fCards(); else write();
-  return {el:box,get done(){ return finished; }}; };
+  /* work from before: the same steps are taken again, without calling done or onChange. Anything that doesn't fit this calculation is left out */
+  const back=q=>{ const str=x=>typeof x==="string"?x:"", put=(k,t)=>{ const e=/^\w+$/.test(k)&&I(k); if(e&&str(t)){ e.value=t; e.dispatchEvent(new Event("input",{bubbles:true})); pretty(e); } }, go=()=>act&&act(), type=t=>{ phase.line.set(t); st.line=t; };
+    if(help==="write"){ if(str(q.eq)){ type(q.eq); go(); } if(!box.classList.contains("set")) type(st.eq||!q.eq?str(q.line):q.eq); } else if(help==="cards") phase.cards(q.cards||{}); else Object.entries(q.boxes||{}).forEach(([k,t])=>k!=="z"&&put(k,t));
+    if(q.set&&!box.classList.contains("set")) go(); const open=box.classList.contains("set"); if(open&&!finished){ I("z").value=""; put("z",q.ans); if(q.done) go(); }
+    if(!finished){ say("",""); $("show").className=""; $("show").innerHTML=""; inputs().forEach(e=>mark(e,null)); st.miss=miss=!!q.set===open&&q.miss>0?Math.min(99,Math.floor(q.miss)):0; help3(); } };
+  if(o.state&&typeof o.state==="object"&&o.state.help===help){ busy=true; try{ back(copyOf(o.state)); } finally{ busy=false; } }
+  return {el:box,get done(){ return finished; },get value(){ return value; },get state(){ return copyOf(st); }}; };
 /* the cards are in the same mixed order every time */
 const mix=(a,seed)=>{ let h=7; for(const c of String(seed)) h=(h*31+c.charCodeAt(0))>>>0; return a.map(k=>{ h=(h*1103515245+12345)>>>0; return [h>>>8,k]; }).sort((x,y)=>x[0]-y[0]).map(x=>x[1]); };
 
@@ -287,6 +304,6 @@ function chainOf(o){ const start=[].concat(o.start).map((q,i)=>norm(q,i===1)), f
   F.sol=F.build([start[0],...factors.map(f=>f[0])],[...(start[1]?[start[1]]:[]),...factors.map(f=>f[1])],F.vars,F.val); const ones=[...(start[1]?[start[1]]:[]),...factors.map(f=>f[1])].every(q=>q.v===1); F.hint=ones?"Multiply the numbers on the top.":"Multiply by the numbers on the top. Then divide by the numbers on the bottom."; return F; }
 
 /* several calculations, one below the other. An item can be a function of the answers so far: {id:answer} */
-S.run=(host,list,done)=>{ const v={}; let i=-1; const next=()=>{ if(++i>=list.length) return done&&done(v); const s=typeof list[i]==="function"?list[i](v):list[i], f=s.done, id0=s.id??i, n=i; const m=S.mount(host,{...s,done:(x,d)=>{ v[id0]=x; f&&f(x,d); next(); }}); if(n&&m.el.scrollIntoView) m.el.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"nearest"}); }; next(); return v; };
+S.run=(host,list,done)=>{ const v={}; let i=-1; const next=()=>{ if(++i>=list.length) return done&&done(v); const s=typeof list[i]==="function"?list[i](v):list[i], f=s.done, id0=s.id??i, n=i; const m=S.mount(host,{...s,done:(x,d)=>{ v[id0]=x; f&&f(x,d); next(); }}); if(n&&m.el.scrollIntoView) m.el.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"nearest"}); /* finished before */ if(m.done&&!(id0 in v)){ v[id0]=m.value; next(); } }; next(); return v; };
 S._={val,solve,parts,reach,typed,same,sig,formulaOf,chainOf,keys};
 })();
