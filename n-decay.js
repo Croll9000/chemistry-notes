@@ -123,6 +123,12 @@ D.figNucleus=()=>{ const W=SMALL?440:640,H=SMALL?372:270, cx=W/2, cy=SMALL?186:1
 D.figDose=el=>A.PLOT.mount(el,A.PLOT.pie({W:600,H:300,title:"Average radiation dose in the United States",aria:"Pie graph of the average radiation dose in the United States: medical procedures 48%, radon and other gases breathed in 37%, space 5%, food and water 5%, rocks, soil and other sources 5%",digits:0,
   parts:[["medical procedures",48],["gases breathed in, mostly radon",37],["space",5],["food and water",5],["rocks, soil and other",5]].map(([name,v])=>({name,v}))}));
 
+/* title picture for Radiation Exposure and Risks: radiation reaching a person from four places */
+D.figAround=()=>{ const W=640,H=300,p=EQ.person({h:230}),R=(x1,y1,x2,y2)=>T.arrow(x1,y1,x2,y2,HIGH,3.4,13);
+  const g=EQ.at(p,320-p.w/2,46)+R(214,66,272,92)+R(214,216,272,190)+R(426,66,368,92)+R(426,216,368,190)
+    +t(204,64,"space",{a:"end",fs:19,w:700})+t(204,224,"rocks and soil",{a:"end",fs:19,w:700})+t(436,64,"radon in the air",{a:"start",fs:19,w:700})+t(436,224,"medical X-rays",{a:"start",fs:19,w:700});
+  return T.svg(W,H,g,"Radiation reaches a person from space, rocks and soil, radon in the air and medical X-rays",{w:W}); };
+
 /* exposed: radiation passes through. Contaminated: radioactive material is on or in the body */
 D.figTouch=()=>{ const W=640,H=322+(SMALL?6:0), p=EQ.person({h:214}), p2=EQ.person({h:214}); let g=`<line x1="320" y1="14" x2="320" y2="300" stroke="${LINE}" stroke-width="1.5"/>`;
   g+=t(160,28,"Exposed",{fs:18,w:700})+t(480,28,"Contaminated",{fs:18,w:700});
@@ -313,11 +319,11 @@ D.Magnet=host=>{ const W=SMALL?440:760, H=SMALL?580:410, CY=SMALL?124:138, BX=SM
   host.innerHTML=`<div class="lab-b"><p class="lab-purpose"><b>Purpose:</b> Find out whether all of the radiation from radium is the same.</p><div data-r="task"></div>
    <div class="nd-full"><svg data-r="s" viewBox="0 0 ${W} ${H}" role="group" aria-label="Radium in a lead box with a small opening, a place for a photographic plate, a magnet and a tray of developer"></svg></div>
    <div class="nd-m tip" data-r="m" aria-live="polite"></div><div class="nd-done" data-r="d"></div><div data-r="q"></div>
-   <p class="nd-note">Based on an experiment by Paul Villard in 1900. The plate is wrapped in black paper. A thin sheet of lead over the opening stops a third kind of radiation, which is on the next page.</p></div>`;
+   <p class="nd-note">Based on an experiment by Paul Villard in 1900, with simplified steps. The plate is wrapped in black paper. A radium sample also holds the radioactive elements that radium decays into, and most of the radiation seen here comes from them. A thin sheet of lead over the opening stops a third kind of radiation, which is on the next page.</p></div>`;
   const $=k=>q$(host,k), svg=$("s"), say=bar($("m")), task=A.TASK($("task")), had=m=>seen.includes(m);
   const magnet=(x,y)=>`<circle cx="${x}" cy="${y}" r="46" fill="#c92a2a" stroke="${DARK}" stroke-width="2.2"/><circle cx="${x}" cy="${y}" r="37" fill="#e03131"/><path d="M${x-26} ${y-18}A32 32 0 0 1 ${x-4} ${y-31}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".5"/>`+T.t(x,y+(SMALL?30:31),"N",{math:false,fs:22,w:700,c:"#fff"});
   const edge=(x,y)=>`<rect x="${x-24}" y="${y-86}" width="48" height="172" fill="transparent"/><rect x="${x-9}" y="${y-84}" width="18" height="168" rx="3" fill="#26262a" stroke="${DARK}" stroke-width="2.2"/><path d="M${x-4} ${y-74}V${y+74}" stroke="#66666e" stroke-width="2"/>`;
-  const face=(m,op,id)=>`<rect x="-46" y="-66" width="92" height="132" rx="3" fill="#dcdad5" stroke="${DARK}" stroke-width="2"/><defs><filter id="${id}" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.4"/></filter></defs><g class="dk" opacity="${op}" filter="url(#${id})"><circle r="11" cy="20" fill="#3f3f3f"/>${m?`<ellipse cy="-34" rx="11" ry="20" fill="#5a5a5a"/>`:""}</g>`;
+  const face=(m,op,id)=>`<rect x="-46" y="-66" width="92" height="132" rx="3" fill="#dcdad5" stroke="${DARK}" stroke-width="2"/><defs><filter id="${id}" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.4"/></filter></defs><g class="dk" opacity="${op}" filter="url(#${id})"><circle r="11" cy="20" fill="${m?"#858585":"#3f3f3f"}"/>${m?`<ellipse cy="-34" rx="11" ry="20" fill="#6b6b6b"/>`:""}</g>`;
   /* the bent path: straight to the magnet, a curve over it, then straight to the plate */
   const X0=BX+(SMALL?44:52), bend=(x,R)=>{ const k=x-(MS[0]-46); if(k<=0) return CY; const m=Math.min(k,92), q=Math.asin(m/R); return CY-R*(1-Math.cos(q))-(k>92?(k-92)*Math.tan(q):0); };
   function draw(now){ let g=`<rect width="${W}" height="${FL}" fill="#fbfcfd"/><rect y="${FL}" width="${W}" height="${H-FL}" fill="#e7d3b1"/><path d="M0 ${FL}H${W}" stroke="${DARK}" stroke-width="1.8"/>`;
