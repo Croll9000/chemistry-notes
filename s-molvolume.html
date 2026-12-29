@@ -8,7 +8,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=6dedf4ae17">
-<link rel="stylesheet" href="boxes.css?v=8c05a11ebb">
+<link rel="stylesheet" href="boxes.css?v=ea099599a5">
 <link rel="stylesheet" href="setup.css?v=b36d55cbda">
 <link rel="stylesheet" href="math-line.css?v=927ce490e0">
 <link rel="stylesheet" href="work.css?v=7abc4132be">
@@ -75,10 +75,16 @@
     <div class="body">
       <div class="prose"><p>Gases are hard to weigh. The mass of a balloon full of helium barely registers on a scale. Their volume, however, is easy to measure, and converting between volume and moles lets chemists count the particles of a gas without weighing it.</p>
 <p>The equivalence 1 mol = 22.4 L gives two conversion factors. <span class="kr">To convert from moles to volume at STP, we multiply by 22.4 L.</span> <span class="kb">To convert from volume at STP to moles, we divide by 22.4 L.</span></p>
-<p>A round party balloon about 30 cm across holds roughly 14 L of helium. At STP, that is 14 ÷ 22.4 = 0.63 mole of helium atoms, or about 3.8 × 10<sup>23</sup> atoms, all from a single measurement of the balloon’s size. To convert between liters and moles at STP:</p>
+<p>A round party balloon about 30 cm across holds roughly 14 L of helium. At STP, that is 14 ÷ 22.4 = 0.63 mole of helium atoms, or about 3.8 × 10<sup>23</sup> atoms, all from a single measurement of the balloon’s size.</p>
 <div class="pr-slot" data-fig="0"></div>
 <div class="pr-slot" data-fig="1"></div>
-<ol class="pr-steps"><li><b>Write down the given quantity</b> and the desired unit.</li><li><b>Set up the molar volume (22.4 L = 1 mol) as a conversion factor,</b> with the given unit on the bottom.</li><li><b>Multiply or divide,</b> then write the final answer with units.</li></ol></div><!--/prose-->
+<div class="proc">
+<p class="proc-lead">To convert between liters and moles at STP:</p>
+<ol>
+<li><b>Write down the given quantity</b> and the desired unit.</li>
+<li><b>Set up the molar volume (22.4 L = 1 mol) as a conversion factor,</b> with the given unit on the bottom.</li>
+<li><b>Multiply or divide,</b> then write the final answer with units.</li>
+</ol></div></div><!--/prose-->
 <ul>
         <li>To convert from moles to volume (at STP), multiply by 22.4 L.</li>
         <li>To convert from volume (at STP) to moles, divide by 22.4 L.</li>
@@ -123,12 +129,12 @@ A.$("#pm-art").innerHTML=S.pairArt("Volume (L)","Moles","÷ 22.4 L","× 22.4 L",
 A.$("#eq-mv").innerHTML=S.eqFig([1,"mol"],["22.4","L"],"For a gas at STP.");
 const W1=S.wk("Ex: How much volume, in liters, will 0.75 moles of neon gas occupy at STP?",[
  ["<b>Step 1:</b> Write down the given quantity and the desired unit.",`${S.q("0.75","mol","Ne")} = ___ ${S.u("L","Ne")}`],
- ["<b>Step 2:</b> Set up the molar volume as a conversion factor with moles on the bottom.",`${S.q("0.75","mol","Ne",1)}${S.cf("22.4","L","Ne",1,"mol","Ne",0,1)}`],
- ["<b>Step 3:</b> Multiply and write the answer with units.",`0.75 × 22.4 = 17 ${S.u("L","Ne")}`]]);
+ ["<b>Step 2:</b> Set up the molar volume (22.4 L = 1 mol) as a conversion factor, with moles on the bottom.",`${S.q("0.75","mol","Ne",1)}${S.cf("22.4","L","Ne",1,"mol","Ne",0,1)}`],
+ ["<b>Step 3:</b> Multiply, then write the final answer with units.",`0.75 × 22.4 = 17 ${S.u("L","Ne")}`]]);
 const W2=S.wk("Ex: How many moles of hydrogen gas are in a 12.2-liter container at STP?",[
  ["<b>Step 1:</b> Write down the given quantity and the desired unit.",`${S.q("12.2","L","H2")} = ___ ${S.u("mol","H2")}`],
- ["<b>Step 2:</b> Set up the molar volume as a conversion factor with liters on the bottom.",`${S.q("12.2","L","H2",1)}${S.cf(1,"mol","H2","22.4","L","H2",0,1)}`],
- ["<b>Step 3:</b> Divide and write the answer with units.",`12.2 ÷ 22.4 = 0.545 ${S.u("mol","H2")}`]]);
+ ["<b>Step 2:</b> Set up the molar volume (22.4 L = 1 mol) as a conversion factor, with liters on the bottom.",`${S.q("12.2","L","H2",1)}${S.cf(1,"mol","H2","22.4","L","H2",0,1)}`],
+ ["<b>Step 3:</b> Divide, then write the final answer with units.",`12.2 ÷ 22.4 = 0.545 ${S.u("mol","H2")}`]]);
 S.workedTabs(A.$("#ex1"),[{label:"Moles → liters (neon)",...W1},{label:"Liters → moles (hydrogen)",...W2}]);
 S.Converter(A.$("#mv-host"),{make:()=>S.mkVolume()});
 A.STO.Volumes(A.$("#av-host"),{questions:A.$("#av-q")});
