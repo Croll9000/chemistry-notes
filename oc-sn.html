@@ -10,7 +10,9 @@
 <link rel="stylesheet" href="site.css?v=7f9c2dd086">
 <link rel="stylesheet" href="lewis-builder.css?v=056bcea6ea">
 <link rel="stylesheet" href="organic-builder.css?v=89b639e624">
-<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
+<link rel="stylesheet" href="work.css?v=7abc4132be">
+<link rel="stylesheet" href="organic-steps.css?v=fe77a1df1b">
+<link rel="stylesheet" href="boxes.css?v=ea099599a5">
 </head>
 <body>
 <main class="wrap">
@@ -20,7 +22,12 @@
     <div class="hero-art" id="hero"></div>
   </section>
 
-  <div class="part enr" id="p1" data-short="SN2"><div class="pn"><small>Part</small><span>1</span></div><h2>SN2: One Step</h2></div>
+  <div class="part enr" id="p1" data-short="SN2"><div class="pn"><small>Part</small><span>1</span></div><h2>SN2 Reactions</h2></div>
+
+  <section class="lab" id="bm">
+    <div class="lab-h"><span class="tag t-anim">Animation</span><h3>A Simple Model of Nucleophilic Substitution</h3></div>
+    <div id="bm-host"></div>
+  </section>
 
   <section class="note enr">
     <div class="tile"><h2>SN2</h2></div>
@@ -37,14 +44,15 @@
     </div>
   </section>
 
-  <div class="part enr" id="p2" data-short="SN1"><div class="pn"><small>Part</small><span>2</span></div><h2>SN1: Two Steps</h2></div>
+  <div class="part enr" id="p2" data-short="SN1"><div class="pn"><small>Part</small><span>2</span></div><h2>SN1 Reactions</h2></div>
 
   <section class="note enr">
     <div class="tile"><h2>SN1</h2></div>
     <div class="body">
-      <div class="prose"><p>2-Bromo-2-methylpropane has its Br on a tertiary (3°) carbon, bonded to three other carbons. Those three CH<sub>3</sub> groups block the back of the carbon, so OH<sup>−</sup> cannot reach it. Instead, the reaction happens in two steps. First, the C–Br bond breaks on its own, and Br<sup>−</sup> leaves with both electrons, leaving a carbocation. Second, the nucleophile bonds to the flat, positive carbocation.</p>
+      <div class="prose"><p>2-Bromo-2-methylpropane has its Br on a tertiary (3°) carbon, bonded to three other carbons. Those three CH<sub>3</sub> groups block the back of the carbon, so a nucleophile cannot reach it. When this compound is mixed with water, the reaction happens in two main steps. First, the C–Br bond breaks on its own, and Br<sup>−</sup> leaves with both electrons, leaving a carbocation. Second, the oxygen of a water molecule bonds to the flat, positive carbocation. The oxygen then loses its extra H<sup>+</sup> to another water molecule, and an alcohol is left.</p>
 <div class="pr-slot" data-fig="0"></div>
-<p>The slow first step involves only one particle, the haloalkane, so this mechanism is <span class="def">SN1</span>. SN1 works for tertiary carbons because the three carbon groups around the positive carbon push electron density toward it and stabilize the carbocation. <span class="kb">Carbocation stability: tertiary (3°) > secondary (2°) > primary (1°).</span></p></div><!--/prose-->
+<p>The slow first step involves only one particle, the haloalkane, so this mechanism is <span class="def">SN1</span>. SN1 works for tertiary carbons because the three carbon groups around the positive carbon push electron density toward it and stabilize the carbocation. <span class="kb">Carbocation stability: tertiary (3°) > secondary (2°) > primary (1°).</span></p>
+<p>Water works well here because it is a weak base. A strong base such as OH<sup>−</sup> would pull an H<sup>+</sup> off one of the CH<sub>3</sub> groups instead, and the main product would be an alkene. That reaction is an elimination, which has its own page.</p></div><!--/prose-->
 <ul>
         <li><span class="def">SN1</span> – two-step nucleophilic substitution; the leaving group leaves first to form a carbocation, then the nucleophile bonds.</li>
         <li><span class="kb">SN1 is fastest for tertiary (3°) haloalkanes, which form stable carbocations.</span></li>
@@ -61,7 +69,7 @@
 <ul>
         <li>Primary → SN2; tertiary → SN1; secondary → either.</li>
       </ul>
-<table class="cmp"><caption style="caption-side:top;font-weight:700;padding-bottom:6px">SN1 vs. SN2</caption><tr><th></th><th>SN2</th><th>SN1</th></tr><tr><td>Steps</td><td>one</td><td>two</td></tr><tr><td>Carbocation formed?</td><td>no</td><td>yes</td></tr><tr><td>Particles in the slow step</td><td>2</td><td>1</td></tr><tr><td>Best substrate</td><td>primary (1°)</td><td>tertiary (3°)</td></tr><tr><td>Example</td><td>CH<sub>3</sub>CH<sub>2</sub>Br + OH<sup>−</sup></td><td>(CH<sub>3</sub>)<sub>3</sub>CBr + OH<sup>−</sup></td></tr></table>
+<table class="cmp"><caption style="caption-side:top;font-weight:700;padding-bottom:6px">SN1 vs. SN2</caption><tr><th></th><th>SN2</th><th>SN1</th></tr><tr><td>Steps</td><td>one</td><td>two</td></tr><tr><td>Carbocation formed?</td><td>no</td><td>yes</td></tr><tr><td>Particles in the slow step</td><td>2</td><td>1</td></tr><tr><td>Usual nucleophile</td><td>strong, such as OH<sup>−</sup></td><td>weak, such as H<sub>2</sub>O</td></tr><tr><td>Best haloalkane</td><td>primary (1°)</td><td>tertiary (3°)</td></tr><tr><td>Example</td><td>CH<sub>3</sub>CH<sub>2</sub>Br + OH<sup>−</sup></td><td>(CH<sub>3</sub>)<sub>3</sub>CBr + H<sub>2</sub>O</td></tr></table>
     </div>
   </section>
 
@@ -75,9 +83,64 @@
     <div id="sw-host"></div>
   </section>
 
+  <div class="part enr" id="p3" data-short="Predicting Products"><div class="pn"><small>Part</small><span>3</span></div><h2>Predicting the Products</h2></div>
+
+  <section class="note enr">
+    <div class="tile"><h2>Predicting the Product of a Nucleophilic Substitution</h2></div>
+    <div class="body">
+      <div class="prose"><p>SN1 and SN2 take different paths, but the product follows the same rule. <span class="kg">The nucleophile bonds to the carbon that held the leaving group.</span> The nucleophile does not have to be OH<sup>−</sup>. Any particle with a pair of electrons to give can take the place of the leaving group, so changing the nucleophile changes the product.</p>
+<p>Alcohols can react this way too. Most of the chloromethane made by industry comes from methanol and HCl. The acid turns –OH into –OH<sub>2</sub><sup>+</sup>, which leaves as a water molecule, and Cl<sup>−</sup> takes its place.</p>
+</div><!--/prose-->
+<div class="proc">
+  <p class="proc-lead">To predict the product of a nucleophilic substitution:</p>
+  <ol>
+    <li><b>Find the leaving group.</b> It is usually Cl, Br or I, and the carbon that holds it is δ+.</li>
+    <li><b>Find the nucleophile.</b> Look for a negative ion or a lone pair. Ions such as Na<sup>+</sup> and K<sup>+</sup> only balance the charge.</li>
+    <li><b>Choose the mechanism.</b> Count the carbons bonded to the δ+ carbon.
+      <ul><li>If there is one, the mechanism is SN2.</li><li>If there are three and the nucleophile is a weak base such as H<sub>2</sub>O, the mechanism is SN1.</li><li>If there are three and the reactant is a strong base such as OH<sup>−</sup>, expect an elimination instead.</li></ul></li>
+    <li><b>Trade places.</b> Take the leaving group off, and bond the nucleophile to the same carbon.
+      <ul><li>If the nucleophile is H<sub>2</sub>O, it also loses an H<sup>+</sup>.</li></ul></li>
+    <li><b>Check the charges.</b> The total charge is the same on both sides.</li>
+  </ol>
+</div>
+      <div id="wx-pr"></div>
+    </div>
+  </section>
+
+  <section class="lab" id="tk">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Break and Form Bonds</h3></div>
+    <div id="tk-host"></div>
+  </section>
+
+  <section class="note enr">
+    <div class="tile"><h2>Substitution with Other Nucleophiles</h2></div>
+    <div class="body">
+      <div class="prose"><p>Once you know where the nucleophile attaches, you can predict the product for nucleophiles you have not seen before. Take bromoethane as the starting molecule and change only the nucleophile. The ethyl group stays the same in every product.</p></div><!--/prose-->
+<table class="cmp"><caption style="caption-side:top;font-weight:700;padding-bottom:6px">Bromoethane with different nucleophiles</caption><tr><th>Nucleophile</th><th>Atom that bonds to carbon</th><th>Organic product</th><th>Kind of compound</th></tr><tr><td>OH<sup>−</sup></td><td>O</td><td>CH<sub>3</sub>CH<sub>2</sub>OH</td><td>alcohol</td></tr><tr><td>CH<sub>3</sub>O<sup>−</sup></td><td>O</td><td>CH<sub>3</sub>CH<sub>2</sub>OCH<sub>3</sub></td><td>ether</td></tr><tr><td>I<sup>−</sup></td><td>I</td><td>CH<sub>3</sub>CH<sub>2</sub>I</td><td>halide</td></tr><tr><td>NH<sub>3</sub> (excess)</td><td>N</td><td>CH<sub>3</sub>CH<sub>2</sub>NH<sub>2</sub></td><td>amine</td></tr></table>
+    </div>
+  </section>
+
+  <section class="lab" id="ag">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Draw the Curved Arrows</h3></div>
+    <div id="ag-host"></div>
+  </section>
+
   <section class="lab" id="rl">
     <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Reaction Lab (mechanisms on)</h3></div>
     <div id="rl-host"></div>
+  </section>
+
+  <div class="part enr" id="p4" data-short="Uses"><div class="pn"><small>Part</small><span>4</span></div><h2>Uses of Nucleophilic Substitution</h2></div>
+
+  <section class="note enr">
+    <div class="tile"><h2>Disinfectants and DNA</h2></div>
+    <div class="body">
+<div class="prose"><p>This reaction builds larger molecules, because the nucleophile and the carbon chain end up joined. The disinfectants called benzalkonium salts are made this way. The nitrogen of an amine is the nucleophile, a bromoalkane is the electrophile, and Br<sup>−</sup> is the leaving group.</p>
+<p>Your cells use SN2 reactions to mark DNA. A molecule called SAM carries a CH<sub>3</sub> group on a positive sulfur atom. An enzyme holds SAM next to the DNA, a nucleophile in the DNA attacks the CH<sub>3</sub> carbon, and the rest of SAM leaves. <span class="kb">The added CH<sub>3</sub> groups help control which genes a cell uses.</span></p>
+</div><!--/prose-->
+<ul><li>SN2 reactions make disinfectants and add CH<sub>3</sub> groups to DNA.</li></ul>
+<div class="t7-fig" id="f-use"></div>
+    </div>
   </section>
 
   <section class="lab" id="vocab">
@@ -91,21 +154,30 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=f0cc368f59"></script>
+<script src="site.js?v=aaf894e0ed"></script>
 <script src="lewis-builder.js?v=36513c91e9"></script>
 <script src="organic-builder.js?v=0c5786e33a"></script>
+<script src="work.js?v=10999041af"></script><script>AS.WORK.use()</script>
+<script src="organic-steps.js?v=ebf254004f"></script>
+<script src="reaction-motion.js?v=50c95f6ee2"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
 const O=A.ORG; const F=(id,h)=>{ const e=A.$("#"+id); if(e) e.innerHTML=h; };
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:10px">${O.structHTML(O.from("CC(C)(C)Br"),{L:54,fs:19})}</div>`;
-F("f-sn2",`<div class="rx-eq" style="font-size:19px">CH<sub>3</sub>CH<sub>2</sub>Br + OH<sup>−</sup> → CH<sub>3</sub>CH<sub>2</sub>OH + Br<sup>−</sup></div>`);
-F("f-sn1",`<div class="rx-eq" style="font-size:18px">Step 1: (CH<sub>3</sub>)<sub>3</sub>C–Br → (CH<sub>3</sub>)<sub>3</sub>C<sup>+</sup> + Br<sup>−</sup> &nbsp;(slow)</div><div class="rx-eq" style="font-size:18px">Step 2: (CH<sub>3</sub>)<sub>3</sub>C<sup>+</sup> + OH<sup>−</sup> → (CH<sub>3</sub>)<sub>3</sub>C–OH &nbsp;(fast)</div>`);
-O.MechDemo(A.$("#ma-host"),{arrows:true,how:"Press Play, or step through the mechanism one stage at a time. Each curved arrow shows where a pair of electrons moves.",list:[{"label": "SN2: bromoethane", "a": "CCBr", "R": ["NaOH"]}, {"label": "SN2: 1-chloropropane", "a": "CCCCl", "R": ["NaOH"]}, {"label": "SN1: 2-bromo-2-methylpropane", "a": "CC(C)(C)Br", "R": ["NaOH"]}]});
-P.TapSort(A.$("#sw-host"),{prompt:"This substitution most likely goes by…",how:"Primary carbons react by SN2 (one step). Tertiary carbons react by SN1 (carbocation first).",hint:"Count the carbons bonded to the carbon that holds the halogen. Crowded carbons react by a different path.",choices:[["1", "SN1"], ["2", "SN2"]],items:[["CH<sub>3</sub>CH<sub>2</sub>Br + OH<sup>−</sup>", "2", "Primary carbon: SN2."], ["(CH<sub>3</sub>)<sub>3</sub>CBr + OH<sup>−</sup>", "1", "Tertiary carbon: SN1."], ["CH<sub>3</sub>Cl + OH<sup>−</sup>", "2", "Methyl carbon, no crowding: SN2."], ["(CH<sub>3</sub>)<sub>3</sub>CCl + H<sub>2</sub>O", "1", "Tertiary: carbocation forms first."], ["CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>Br + OH<sup>−</sup>", "2", "Primary: SN2."], ["a mechanism that forms a carbocation", "1", "SN1 has a carbocation step."], ["a mechanism with one step and back-side attack", "2", "That is SN2."]]});
-O.ReactionLab(A.$("#rl-host"),{"start": "CC(C)(C)Br", "reagents": ["NaOH", "KOH", "H2O"], "cats": ["heat"], "presets": false, "arrows": true, "arrowsToggle": true});
+F("f-sn2",`<div class="rx-eq"> <span class="rx-nb">CH<sub>3</sub>CH<sub>2</sub>Br</span> + <span class="rx-nb">OH<sup>−</sup></span> <span class="rx-arr"><i></i></span> <span class="rx-nb">CH<sub>3</sub>CH<sub>2</sub>OH</span> + <span class="rx-nb">Br<sup>−</sup></span> </div>`);
+F("f-sn1",`<div class="rx-eq"> <span class="rx-nb">Step 1: (CH<sub>3</sub>)<sub>3</sub>C–Br</span> <span class="rx-arr"><i></i></span> <span class="rx-nb">(CH<sub>3</sub>)<sub>3</sub>C<sup>+</sup></span> + <span class="rx-nb">Br<sup>−</sup> &nbsp;(slow)</span> </div><div class="rx-eq"> <span class="rx-nb">Step 2: (CH<sub>3</sub>)<sub>3</sub>C<sup>+</sup></span> + <span class="rx-nb">H<sub>2</sub>O</span> <span class="rx-arr"><i></i></span> <span class="rx-nb">(CH<sub>3</sub>)<sub>3</sub>C–OH</span> + <span class="rx-nb">H<sup>+</sup> &nbsp;(fast)</span> </div>`);
+O.blocks(A.$("#bm-host"),{"how": "Press Play to watch the nucleophile take the place of the leaving group.", "pieces": {"O1": {"at": "O"}, "H1": {"at": "H"}, "C1": {"at": "C"}, "H2": {"at": "H"}, "H3": {"at": "H"}, "H4": {"at": "H"}, "Br1": {"at": "Br"}}, "states": [{"m": [{"xy": {"O1": [0, 0], "H1": [-49.0, 0.0]}, "ln": [["O1", "H1", 1]], "cap": "nucleophile (OH⁻)"}, {"xy": {"C1": [0, 0], "H2": [-30.9, -36.8], "H3": [4.2, -47.8], "H4": [-16.4, 45.1], "Br1": [64.0, 0.0]}, "ln": [["C1", "H2", 1], ["C1", "H3", 1], ["C1", "H4", 1], ["C1", "Br1", 1]], "cap": "bromomethane"}], "ion": [{"p": ["O1", "H1"], "c": "-"}]}, {"m": [{"xy": {"C1": [0, 0], "O1": [-57.0, 0.0], "H1": [-68.9, -47.5], "H2": [-4.2, -47.8], "H3": [30.9, -36.8], "H4": [16.4, 45.1]}, "ln": [["C1", "O1", 1], ["O1", "H1", 1], ["C1", "H2", 1], ["C1", "H3", 1], ["C1", "H4", 1]], "cap": "methanol"}, {"xy": {"Br1": [0, 0]}, "ln": [], "cap": "leaving group (Br⁻)"}], "text": "The nucleophile bonds to the carbon on the side opposite the Br. The Br leaves with a negative charge.", "ch": {"Br1": "-"}}]});
+O.MechDemo(A.$("#ma-host"),{arrows:true,how:"Press Play, or step through the mechanism one stage at a time. Each curved arrow shows where a pair of electrons moves.",list:[{"label": "SN2: bromoethane", "a": "CCBr", "R": ["NaOH"]}, {"label": "SN2: 1-chloropropane", "a": "CCCCl", "R": ["NaOH"]}, {"label": "SN1: 2-bromo-2-methylpropane", "a": "CC(C)(C)Br", "R": ["H2O"]}]});
+P.TapSort(A.$("#sw-host"),{prompt:"This substitution most likely goes by…",how:"Primary carbons react by SN2 (one step). Tertiary carbons react by SN1 (carbocation first).",hint:"Count the carbons bonded to the carbon that holds the halogen. Crowded carbons react by a different path.",choices:[["1", "SN1"], ["2", "SN2"]],items:[["CH<sub>3</sub>CH<sub>2</sub>Br + OH<sup>−</sup>", "2", "Primary carbon: SN2."], ["(CH<sub>3</sub>)<sub>3</sub>CBr + H<sub>2</sub>O", "1", "Tertiary carbon: SN1."], ["CH<sub>3</sub>Cl + OH<sup>−</sup>", "2", "Methyl carbon, no crowding: SN2."], ["(CH<sub>3</sub>)<sub>3</sub>CCl + H<sub>2</sub>O", "1", "Tertiary: carbocation forms first."], ["CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>Br + OH<sup>−</sup>", "2", "Primary: SN2."], ["a mechanism that forms a carbocation", "1", "SN1 has a carbocation step."], ["a mechanism with one step and back-side attack", "2", "That is SN2."]]});
+O.ReactionLab(A.$("#rl-host"),{"start": "CCBr", "reagents": ["NaOH", "KOH", "H2O"], "cats": ["heat"], "presets": false, "arrows": true, "arrowsToggle": true});
+F("f-use",O.rxFig(["=amine","+",["CCCCCCCCBr",{how:"skel",cap:"a bromoalkane"}],">SN2","=disinfectant","+","=Br<sup>−</sup>"],{L:34}));
+O.workRx(A.$("#wx-pr"),[{"label": "1-chloropropane + OH<sup>−</sup>", "ask": "Predict the products and the mechanism when 1-chloropropane reacts with aqueous NaOH.", "rx": {"k": "swap", "r": ["CCCCl", "OH-"]}, "steps": [["<b>Find the leaving group.</b> It is Cl, so the C–Cl bond breaks.", "START"], ["<b>Find the nucleophile.</b> Na<sup>+</sup> only balances the charge.", "=OH^−"], ["<b>Choose the mechanism.</b> The δ+ carbon is bonded to one other carbon, so it is primary.", "SN2, one step"], ["<b>Trade places.</b> The oxygen bonds to the carbon that held Cl.", "END"], ["<b>Check the charges.</b> The total charge is 1− on both sides.", "=CH3CH2CH2Cl + OH^- → CH3CH2CH2OH + Cl^-"]]}, {"label": "2-chloro-2-methylpropane + H<sub>2</sub>O", "ask": "Predict the products and the mechanism when 2-chloro-2-methylpropane reacts with water.", "rx": {"k": "water", "r": ["CC(C)(C)Cl", "O"]}, "steps": [["<b>Find the leaving group.</b> It is Cl, so the C–Cl bond breaks. An O–H bond of water breaks later.", "START"], ["<b>Find the nucleophile.</b> The oxygen of water has lone pairs.", "=H2O"], ["<b>Choose the mechanism.</b> The δ+ carbon is bonded to three other carbons, and water is a weak base.", "SN1, two main steps"], ["<b>Trade places.</b> Water bonds to the carbocation and then loses an H<sup>+</sup>.", "END"], ["<b>Check the charges.</b> Both sides are neutral. The alcohol is 2-methyl-2-propanol.", "=(CH3)3CCl + H2O → (CH3)3COH + HCl"]]}],{enr:true});
+O.takeApart(A.$("#tk-host"),{"items": [{"k": "swap", "r": ["CCI", "OH-"], "why": "The carbon is primary, so this is SN2."}, {"k": "swap", "r": ["CC(Cl)C", "OH-"], "why": "The carbon is secondary, so it can react either way."}, {"k": "water", "r": ["CC(C)(C)Br", "O"], "lab": "(CH3)3CBr + H2O", "why": "The carbon is tertiary, so this is SN1."}]});
+O.arrowGame(A.$("#ag-host"),{"items": [{"label": "1-chloropropane + OH<sup>−</sup> (SN2)", "a": "CCCCl", "R": ["NaOH"], "why": "Both arrows are in the same step, so there is no carbocation."}, {"label": "2-bromo-2-methylpropane + H<sub>2</sub>O (SN1)", "a": "CC(C)(C)Br", "R": ["H2O"], "why": "The leaving group left first, and then the nucleophile bonded to the carbocation."}]});
+O.cite(["Chloromethane made from methanol and hydrogen chloride: Agency for Toxic Substances and Disease Registry, <a href=\"https://www.atsdr.cdc.gov/toxprofiles/tp106-c5.pdf\" target=\"_blank\" rel=\"noopener\">Toxicological Profile for Chloromethane, Chapter 5</a>.", "Disinfectants made from an amine and a bromoalkane: Kuča, K. et al., <a href=\"https://doi.org/10.3390/12102341\" target=\"_blank\" rel=\"noopener\">Molecules 12, 2341–2347</a> (2007).", "SAM and the methylation of DNA: Lin, H., <a href=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC3188380/\" target=\"_blank\" rel=\"noopener\">S-Adenosylmethionine-dependent alkylation reactions</a>, Bioorganic Chemistry 39, 161–170 (2011)."]);
 A.VocabCheck(A.$("#vc-host"),[{"s": "A one-step substitution with back-side attack is ___.", "a": "SN2"}, {"s": "A substitution that forms a carbocation first is ___.", "a": "SN1"}, {"s": "SN1 is fastest for ___ haloalkanes.", "a": "tertiary"}, {"s": "The atom that leaves with the bonding electrons is the leaving ___.", "a": "group"}]);
-A.QSet(A.$("#qs"),[{"type": "mc", "stem": "In an SN2 reaction, how many steps are there?", "choices": ["one", "two", "three", "four"], "ans": 1, "explain": "Bond forming and bond breaking happen together."}, {"type": "mc", "stem": "Which haloalkane reacts most readily by SN1?", "choices": ["CH<sub>3</sub>Br", "CH<sub>3</sub>CH<sub>2</sub>Br", "CH<sub>3</sub>CHBrCH<sub>3</sub>", "(CH<sub>3</sub>)<sub>3</sub>CBr"], "ans": 4, "explain": "Tertiary carbocations are most stable."}, {"type": "mc", "stem": "Which particle forms during an SN1 reaction but not during an SN2 reaction?", "choices": ["a carbocation", "a hydroxide ion", "a bromide ion", "an alcohol"], "ans": 1, "explain": "SN1 has a carbocation intermediate."}, {"type": "mc", "stem": "Why is SN2 slow for tertiary haloalkanes?", "choices": ["The C–Br bond is too strong.", "Carbon groups block the nucleophile from reaching the carbon.", "Tertiary carbocations are unstable.", "Tertiary haloalkanes have no δ+ carbon."], "ans": 2, "explain": "Crowding blocks back-side attack."}, {"type": "cr", "stem": "Bromoethane reacts with OH<sup>−</sup> by SN2, while 2-bromo-2-methylpropane reacts by SN1. Explain this difference in terms of the structure of each molecule.", "parts": ["Explanation"], "model": ["Bromoethane has Br on a primary carbon with little crowding, so OH<sup>−</sup> can attack from the back in one step. In 2-bromo-2-methylpropane the carbon is tertiary: three CH<sub>3</sub> groups block back-side attack but stabilize the carbocation, so Br<sup>−</sup> leaves first (SN1)."], "noCredit": "Only stating primary/tertiary without connecting to crowding or carbocation stability."}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "In an SN2 reaction, how many steps are there?", "choices": ["one", "two", "three", "four"], "ans": 1, "explain": "Bond forming and bond breaking happen together."}, {"type": "mc", "stem": "Which haloalkane reacts most readily by SN1?", "choices": ["CH<sub>3</sub>Br", "CH<sub>3</sub>CH<sub>2</sub>Br", "CH<sub>3</sub>CHBrCH<sub>3</sub>", "(CH<sub>3</sub>)<sub>3</sub>CBr"], "ans": 4, "explain": "Tertiary carbocations are most stable."}, {"type": "mc", "stem": "Which particle forms during an SN1 reaction but not during an SN2 reaction?", "choices": ["a carbocation", "a hydroxide ion", "a bromide ion", "an alcohol"], "ans": 1, "explain": "SN1 has a carbocation intermediate."}, {"type": "mc", "stem": "Why is SN2 slow for tertiary haloalkanes?", "choices": ["The C–Br bond is too strong.", "Carbon groups block the nucleophile from reaching the carbon.", "Tertiary carbocations are unstable.", "Tertiary haloalkanes have no δ+ carbon."], "ans": 2, "explain": "Crowding blocks back-side attack."}, {"type": "mc", "stem": "What is the organic product when 1-bromobutane reacts with CH<sub>3</sub>O<sup>−</sup>?", "choices": ["CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>CH<sub>2</sub>OH", "CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>CH<sub>2</sub>OCH<sub>3</sub>", "CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>CH<sub>2</sub>CH<sub>3</sub>", "CH<sub>3</sub>OCH<sub>3</sub>"], "ans": 2, "why": ["The nucleophile brings its CH<sub>3</sub> group with it.", "", "The O of the nucleophile bonds to the carbon. Is it still in this product?", "The four-carbon chain has to be in the product."], "explain": "The O of CH<sub>3</sub>O<sup>−</sup> bonds to the carbon that held Br, forming an ether."}, {"type": "cr", "stem": "Bromoethane reacts with OH<sup>−</sup> by SN2, while 2-bromo-2-methylpropane reacts with H<sub>2</sub>O by SN1. Explain this difference in terms of the structure of each molecule.", "parts": ["Explanation"], "model": ["Bromoethane has Br on a primary carbon with little crowding, so OH<sup>−</sup> can attack from the back in one step. In 2-bromo-2-methylpropane the carbon is tertiary: three CH<sub>3</sub> groups block back-side attack but stabilize the carbocation, so Br<sup>−</sup> leaves first (SN1)."], "noCredit": "Only stating primary/tertiary without connecting to crowding or carbocation stability."}, {"type": "cr", "stem": "1-Bromopropane reacts with OH<sup>−</sup>, and 2-bromo-2-methylpropane reacts with H<sub>2</sub>O. For each one, name the organic product and identify the mechanism as SN1 or SN2.", "parts": ["1-Bromopropane", "2-Bromo-2-methylpropane"], "model": ["1-Propanol; SN2", "2-Methyl-2-propanol; SN1"], "noCredit": "Switching the mechanisms, or moving the –OH to a different carbon."}]);
 
 })();</script>
 <script>AS.U3.addSources("oc-sn");AS.completion(document.querySelector(".wrap"),"oc-sn");AS.chrome("oc-sn");</script>
