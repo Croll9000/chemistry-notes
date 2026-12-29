@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="organic-builder.css?v=89b639e624">
 <link rel="stylesheet" href="work.css?v=7abc4132be">
 <link rel="stylesheet" href="naming.css?v=8486987e09">
-<link rel="stylesheet" href="boxes.css?v=8c05a11ebb">
+<link rel="stylesheet" href="boxes.css?v=4c0a3ef15b">
 </head>
 <body>
 <main class="wrap">
@@ -65,12 +65,14 @@
     <div class="body">
       <div class="prose"><p>There are millions of organic compounds, so nobody could memorize a separate name for each one. Chemists agreed on a set of rules instead. Two chemists who follow the same steps for the same molecule always end up with the same name.</p>
 
-<p>To name a hydrocarbon:</p>
-<ol class="pr-steps"><li><b>Identify the longest carbon chain.</b> Put your finger on a carbon at one end and follow the bonds to the other end, counting each carbon once.</li>
+<div class="proc">
+<p class="proc-lead">To name a hydrocarbon:</p>
+<ol><li><b>Identify the longest carbon chain.</b> Put your finger on a carbon at one end and follow the bonds to the other end, counting each carbon once.</li>
 <li><b>Use a prefix to show the number of carbons in the chain.</b> 1 to 4 carbons: meth-, eth-, prop-, but-. From 5 on, most prefixes match shapes you know, such as pent- (pentagon), hex- (hexagon) and oct- (octagon).</li>
-<li><b>Use the ending that fits the bonds.</b> Only single bonds: <b><span class="nm-nb">-ane</span></b>. One double bond: <b><span class="nm-nb">-ene</span></b>. One triple bond: <b><span class="nm-nb">-yne</span></b>.</li>
-<li><b>If needed, use a number to show which carbon the double or triple bond starts on.</b> Count from both ends. Keep the count that gives the multiple bond the lower number, and write only the first of its two carbons.<ul><li>Leave the number out when there is only one possible place, as in ethene and propene, and when all the bonds are single.</li></ul></li>
-<li><b>Put the parts together.</b> The number comes first, then a hyphen, then the rest of the name: 2-pentene.</li></ol></div><!--/prose-->
+<li><b>Use the ending that fits the bonds.</b><ul><li>If there are only single bonds, use <span class="nm-nb">-ane</span>.</li><li>If there is a double bond, use <span class="nm-nb">-ene</span>.</li><li>If there is a triple bond, use <span class="nm-nb">-yne</span>.</li></ul></li>
+<li><b>If needed, use a number to show which carbon the double or triple bond starts on.</b> Count from both ends. Keep the count that gives the multiple bond the lower number, and write only the first of its two carbons.<ul><li>If there is only one possible place, as in ethene and propene, leave the number out.</li></ul></li>
+<li><b>Put the parts together.</b> The number comes first, then a hyphen, then the rest of the name: 2-pentene.</li></ol>
+</div></div><!--/prose-->
 
     </div>
   </section>
@@ -85,7 +87,14 @@
     <div class="tile"><h2>From a Name to a Drawing</h2></div>
     <div class="body">
       <div class="prose"><p>A name holds everything you need to draw the molecule. Read the prefix first, since it tells you how many carbons to draw. Then use the ending and its number to place the double or triple bond. Hydrogens come last, because you can’t tell how many a carbon needs until all of its other bonds are drawn.</p>
-<p><b>Be careful with the number.</b> In <span class="nm-nb">2-hexene</span>, the 2 is not the number of double bonds. It means that the double bond joins carbons 2 and 3.</p></div><!--/prose-->
+<p><b>Be careful with the number.</b> In <span class="nm-nb">2-hexene</span>, the 2 is not the number of double bonds. It means that the double bond joins carbons 2 and 3.</p>
+<div class="proc">
+<p class="proc-lead">To draw a hydrocarbon from its name:</p>
+<ol><li><b>Split the name into its parts.</b> The end of the name gives the parent chain and its bonds. The numbers show where things go.</li>
+<li><b>Draw the carbons of the parent chain and number them.</b> Leave the hydrogens out for now.</li>
+<li><b>If the name ends in <span class="nm-nb">-ene</span> or <span class="nm-nb">-yne</span>, draw the double or triple bond.</b> Its number tells you which carbon it starts on.</li>
+<li><b>Add hydrogens until every carbon has 4 bonds.</b> Count each line of a double or triple bond as one bond.</li></ol>
+</div></div><!--/prose-->
       <div id="dr-name"></div>
 
     </div>
@@ -115,7 +124,7 @@
 <script src="site.js?v=2670ba6e17"></script>
 <script src="lewis-builder.js?v=36513c91e9"></script>
 <script src="organic-builder.js?v=0c5786e33a"></script>
-<script src="naming.js?v=4600f9761b"></script>
+<script src="naming.js?v=832e7ff44d"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";

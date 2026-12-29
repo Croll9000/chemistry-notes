@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="organic-builder.css?v=89b639e624">
 <link rel="stylesheet" href="work.css?v=7abc4132be">
 <link rel="stylesheet" href="naming.css?v=8486987e09">
-<link rel="stylesheet" href="boxes.css?v=8c05a11ebb">
+<link rel="stylesheet" href="boxes.css?v=4c0a3ef15b">
 </head>
 <body>
 <main class="wrap">
@@ -50,12 +50,15 @@
       <div class="prose"><p>Branched names are put together in a set order: branch location number + branch name + parent chain name. For the molecule below, the parent chain has 6 carbons with single bonds, so it is hexane. A methyl group sits on carbon 2 when the chain is numbered from the end closest to the branch. The name is 2-methylhexane.</p>
 <div class="pr-slot" data-fig="0"></div>
 <p>If the same branch appears more than once, use di- (2), tri- (3) or tetra- (4) and give every location: 2,3-dimethylbutane. Numbers are separated by commas, and numbers are joined to words by hyphens. Different branches are listed in alphabetical order (ethyl before methyl), and the prefixes di- and tri- are ignored when alphabetizing.</p>
-<p>To name a branched hydrocarbon:</p>
-<ol class="pr-steps"><li><b>Find the parent chain and name it (<span class="nm-nb">-ane</span>, <span class="nm-nb">-ene</span> or <span class="nm-nb">-yne</span>).</b> Try every path from one end carbon to another, and keep the longest. The longest path can turn a corner.<ul><li>When there is a double or triple bond, the parent chain has to include it.</li></ul></li>
-<li><b>Number the parent chain from the end closest to the first branch.</b> Count from both ends and compare. The first branch should get the lower number.<ul><li>A double or triple bond comes before any branch: number from the end closer to it.</li></ul></li>
+<div class="proc">
+<p class="proc-lead">To name a branched hydrocarbon:</p>
+<ol><li><b>Find the parent chain and name it.</b> Try every path from one end carbon to another, and keep the longest. The longest path can turn a corner.<ul><li>If there is a double or triple bond, the parent chain has to include it.</li></ul></li>
+<li><b>Number the parent chain.</b> Count from both ends, and keep the count that gives the first branch the lower number.<ul><li>If there is a double or triple bond, number from the end closer to it instead.</li></ul></li>
 <li><b>Name each branch with <span class="nm-nb">-yl</span> and give its carbon number.</b> 1 carbon: methyl. 2 carbons: ethyl. 3 carbons: propyl.</li>
-<li><b>Use di-, tri- or tetra- for repeated branches.</b> Every branch still needs its own number. Two methyl groups on the same carbon use that number twice, as in 2,2-dimethyl.</li>
-<li><b>List different branches in alphabetical order in front of the parent name.</b> Ignore di-, tri- and tetra- here: ethyl comes before dimethyl, because e comes before m.<ul><li>Use commas between numbers, and hyphens between a number and a word. The last branch and the parent chain are one word: 2-methylhexane.</li></ul></li></ol></div><!--/prose-->
+<li><b>If a branch repeats, use di-, tri- or tetra-.</b> Every branch still needs its own number. Two methyl groups on the same carbon use that number twice, as in 2,2-dimethyl.</li>
+<li><b>Put different branches in alphabetical order.</b> Ignore di-, tri- and tetra- here: ethyl comes before dimethyl, because e comes before m.</li>
+<li><b>Write the branches in front of the parent name.</b> Use commas between numbers, and hyphens between a number and a word. The last branch and the parent chain are one word: 2-methylhexane.</li></ol>
+</div></div><!--/prose-->
 <ul>
         <li>Rules for naming branched hydrocarbons:</li>
         <li>1) Find the parent chain and name it (-ane, -ene or -yne).</li>
@@ -84,7 +87,15 @@
     <div class="tile"><h2>Drawing a Branched Hydrocarbon from Its Name</h2></div>
     <div class="body">
       <div class="prose"><p>Read the name from right to left. The end of the name is the parent chain, so it comes first in the drawing. Each number in front then tells you which carbon holds a branch. For 3-ethyl-2-methylhexane, draw hexane, then add an ethyl group to carbon 3 and a methyl group to carbon 2.</p>
-<p>2-Methylpropane, also called isobutane, is the refrigerant in many household refrigerators. Its name describes a chain of 3 carbons with a –CH<sub>3</sub> on the middle one, for 4 carbons in all.</p></div><!--/prose-->
+<p>2-Methylpropane, also called isobutane, is the refrigerant in many household refrigerators. Its name describes a chain of 3 carbons with a –CH<sub>3</sub> on the middle one, for 4 carbons in all.</p>
+<div class="proc">
+<p class="proc-lead">To draw a branched hydrocarbon from its name:</p>
+<ol><li><b>Split the name into its parts.</b> The end of the name gives the parent chain and its bonds. The numbers show where things go.</li>
+<li><b>Draw the carbons of the parent chain and number them.</b> Leave the hydrogens out for now.</li>
+<li><b>If the name ends in <span class="nm-nb">-ene</span> or <span class="nm-nb">-yne</span>, draw the double or triple bond.</b> Its number tells you which carbon it starts on.</li>
+<li><b>Add each branch to its numbered carbon.</b> The prefix di- means two of the same branch, and tri- means three.</li>
+<li><b>Add hydrogens until every carbon has 4 bonds.</b> Count each line of a double or triple bond as one bond.</li></ol>
+</div></div><!--/prose-->
       <div id="dr-br"></div>
 
     </div>
@@ -109,7 +120,7 @@
 <script src="site.js?v=2670ba6e17"></script>
 <script src="lewis-builder.js?v=36513c91e9"></script>
 <script src="organic-builder.js?v=0c5786e33a"></script>
-<script src="naming.js?v=4600f9761b"></script>
+<script src="naming.js?v=832e7ff44d"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
