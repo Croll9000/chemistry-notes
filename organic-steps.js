@@ -3,7 +3,7 @@
 
    A reaction is {k, r:[SMILES or "H2", "OH-", "[O]"], cond, n}. k is what happens to the atoms:
      sub (one H is replaced)   add (atoms add across a C=C or C≡C)   join (an –OH and an H leave as water; the first molecule loses the –OH)
-     elim (an H and –OH or –X leave neighboring carbons)   swap (OH− replaces a halogen)   base (OH− splits an ester)   oxid ([O] takes 2 H)
+     elim (an H and –OH or –X leave neighboring carbons)   swap (OH− replaces a halogen)   water (H2O replaces a halogen on a tertiary carbon)   base (OH− splits an ester)   oxid ([O] takes 2 H)
      crack (a chain breaks into an alkane and an alkene)   poly (three monomers link)
    O.takeApart(host, {items:[reaction], how, enr})   students click the bonds that break, join the pieces, then write the formulas
    O.workRx(host, [{label, ask, rx, steps:[[words, "START" or "END" or "=equation" or math], …]}], {enr})   worked examples with pictures drawn from the reaction
@@ -32,11 +32,12 @@ const cat=(g,t)=>O.groups(g).find(x=>x.t===t), nbC=(g,i)=>RX.nb(g,i).filter(v=>R
 function build(q){ const xs=q.r.map((s,i)=>species(s,i+1)), G=RX.merge(...xs), m=q.r.map(s=>{ try{ return /^(H2|OH-|\[O\])$/.test(s)?null:O.parse(s); }catch(e){ return null; } }), brk=[], frm=[], ch={}; const id=(i,a)=>xs[i].map[a];
   const CC=x=>x.bonds.find(b=>b.o>1&&RX.el(x,b.a)==="C"&&RX.el(x,b.b)==="C");
   const ends=x=>{ const b=x.bonds[0]; return RX.el(x,b.a)==="H"?[b.a,b.b]:RX.el(x,b.b)==="H"?[b.b,b.a]:[b.a,b.b]; };
-  if(q.k==="sub"){ const g=xs[0], c=g.atoms.find(a=>a.el==="C"&&H1(g,a.id)).id, [x,y]=ends(xs[1]), h=H1(g,c); brk.push([c,h],[x,y]); frm.push([c,x],[h,y]); }
+  if(q.k==="sub"){ const g=xs[0], c=q.on!=null?g.map[q.on]:g.atoms.find(a=>a.el==="C"&&H1(g,a.id)).id, [x,y]=ends(xs[1]), h=H1(g,c); brk.push([c,h],[x,y]); frm.push([c,x],[h,y]); }
   if(q.k==="add"){ const g=xs[0], b=CC(g); let x, y; if(q.r[1]==="O"){ y=xs[1].map[0]; x=H1(xs[1],y); } else [x,y]=ends(xs[1]); const more=RX.Hs(g,b.a).length>=RX.Hs(g,b.b).length; const [cH,cX]=more?[b.a,b.b]:[b.b,b.a]; brk.push([b.a,b.b],[x,y]); frm.push([cH,x],[cX,y]); }
   if(q.k==="join"){ const ga=cat(m[0],"acid")||cat(m[0],"alcohol"), acid=ga.t==="acid", c=id(0,ga.c), o=id(0,ga.atoms[acid?2:1]), gb=cat(m[1],"alcohol")||cat(m[1],"amine"), n=id(1,gb.atoms[1]), h=H1(xs[1],n); brk.push([c,o],[n,h]); frm.push([c,n],[o,h]); }
   if(q.k==="elim"){ const g=xs[0], z=cat(m[0],"alcohol")||cat(m[0],"halide"), c=id(0,z.c), x=id(0,z.atoms[1]), be=nbC(g,c).filter(v=>H1(g,v)).sort((a,b)=>RX.Hs(g,a).length-RX.Hs(g,b).length)[0], h=H1(g,be); brk.push([c,x],[be,h]); frm.push([c,be],[x,h]); }
   if(q.k==="swap"){ const z=cat(m[0],"halide"), c=id(0,z.c), x=id(0,z.atoms[1]), o=xs[1].atoms.find(a=>a.el==="O").id; brk.push([c,x]); frm.push([c,o]); ch[o]=0; ch[x]=-1; }
+  if(q.k==="water"){ const z=cat(m[0],"halide"), c=id(0,z.c), x=id(0,z.atoms[1]), o=xs[1].map[0], h=H1(xs[1],o); brk.push([c,x],[o,h]); frm.push([c,o],[x,h]); }
   if(q.k==="base"){ const z=cat(m[0],"ester"), c=id(0,z.c), o=id(0,z.o), u=xs[1].atoms.find(a=>a.el==="O").id, h=H1(xs[1],u); brk.push([c,o],[u,h]); frm.push([c,u],[o,h]); }
   if(q.k==="oxid"){ const g=xs[0], z=cat(m[0],"alcohol"), c=id(0,z.c), o=id(0,z.atoms[1]), w=xs[1].atoms[0].id, h1=H1(g,c), h2=H1(g,o); brk.push([c,h1],[o,h2]); frm.push([c,o],[w,h1],[w,h2]); }
   if(q.k==="crack"){ const g=xs[0], b=g.bonds.filter(b=>RX.el(g,b.a)==="C"&&RX.el(g,b.b)==="C")[q.at||1], c=b.b, d=nbC(g,c).find(v=>v!==b.a), h=H1(g,d); brk.push([b.a,c],[d,h]); frm.push([b.a,h],[c,d]); }
@@ -52,6 +53,23 @@ const bkey=(c,p)=>[c.get(p[0]),c.get(p[1])].sort().join("~");
 const free=(g,i)=>{ const a=RX.at(g,i); if(!VAL[a.el]) return 0; const used=g.bonds.filter(b=>b.a===i||b.b===i).reduce((s,b)=>s+b.o,0); return Math.max(0,VAL[a.el]+(a.el==="C"||a.el==="H"?-Math.abs(a.ch):a.ch)-used); };
 const counts=f=>{ const c={}; f.atoms.forEach(a=>c[a.el]=(c[a.el]||0)+1); return c; }, sameC=(a,b)=>Object.keys({...a,...b}).every(k=>(a[k]||0)===(b[k]||0));
 
+/* ---------- which reaction happens ----------
+   A tertiary haloalkane reacts with water by SN1. A strong base takes an H from it instead (elimination), because the base can't reach the crowded carbon.
+   Bromine replaces an H on the carbon that has the fewest H atoms. */
+const react0=RX.react; RX.react=function(inp){ const m=inp.m1, R=inp.R; if(m&&!inp.m2){ const hal=O.groups(m).filter(x=>x.t==="halide");
+    if(hal.length===1&&!O.rings(m).length){ const g=RX.fromMol(m,1), C=g.map[hal[0].c], X=g.map[hal[0].atoms[1]];
+      if(nbC(g,C).length===3&&RX.el(g,X)!=="F"){ if(R.has("NaOH")) return {none:"The three carbon groups keep the hydroxide ion from reaching this carbon. A strong base like NaOH takes an H from a neighboring carbon instead, so the main reaction is elimination.",hint:"Use KOH to see the elimination, or use H<sub>2</sub>O to see the substitution (SN1)."};
+        if(R.has("H2O")&&!R.has("KOH")) return sn1(m,g,C,X); } }
+    if(R.has("Br2")&&R.has("UV")&&!(inp.pick&&inp.pick.c!=null)&&O.saturated(m)&&!hal.length){ const g=RX.fromMol(m,1), L=m.atoms.map((a,i)=>i).filter(i=>g.map[i]!=null&&RX.el(g,g.map[i])==="C"&&H1(g,g.map[i])).sort((a,b)=>RX.Hs(g,g.map[a]).length-RX.Hs(g,g.map[b]).length); if(L.length) return react0({...inp,pick:{c:L[0]}}); } }
+  return react0(inp); };
+function sn1(m,g,C,X){ const w=RX.smi("O",2), v=RX.smi("O",3), o=w.map[0], u=v.map[0], h=H1(w,o), G=RX.merge(w,g,v), x=RX.el(g,X), st=(g,text,arrows,more)=>Object.assign({g,text,arrows},more||{});
+  const a=RX.clone(G); RX.unbond(a,C,X); RX.at(a,C).ch=1; RX.at(a,X).ch=-1; RX.at(a,X).g=2.5; const b=RX.clone(a); RX.bond(b,C,o); RX.at(b,C).ch=0; RX.at(b,o).ch=1; b.atoms.forEach(z=>{ if(z.g===2) z.g=1; });
+  const p=RX.clone(b); RX.unbond(p,o,h); RX.bond(p,u,h); RX.at(p,u).ch=1; RX.at(p,o).ch=0; RX.at(p,h).g=3; const prod=RX.sub(p,RX.frags(p).find(ids=>ids.includes(C)));
+  return {type:"Substitution (SN1)",family:"swap",mech:true,main:O.name(RX.toMol(prod)),eq:`${O.condensed(m)} + H<sub>2</sub>O → ${RX.label(prod)} + H${x}`,
+    note:`Three carbon groups crowd this carbon, so nothing can reach it from behind. The ${x} leaves first and makes a carbocation, which the three carbon groups stabilize. Then water bonds to it. The slow first step has only one particle in it, the haloalkane, so this is SN1. The H<sup>+</sup> and ${x}<sup>−</sup> stay in the water as H${x}(aq).`,
+    states:[st(G,"",[{from:{bond:[C,X]},to:{atom:X,dy:14},bend:-1}]),st(a,`Step 1 (slow): the C–${x} bond breaks. ${x} leaves with both electrons as ${x}<sup>−</sup>, and a carbocation is left.`,[{from:{atom:o,dy:-14},to:{atom:C,dy:-12}}],{lp:[o]}),
+      st(b,"Step 2 (fast): a lone pair on the oxygen of water bonds to the positive carbon.",[{from:{atom:u,dy:-14},to:{atom:h,dy:-10}},{from:{bond:[o,h]},to:{atom:o,dy:12},bend:-1}],{lp:[u]}),st(p,"Step 3 (fast): another water molecule takes the extra H<sup>+</sup>, and the alcohol is left.",[])]}; }
+
 /* ---------- pictures ---------- */
 /* the molecules in rows that fit the width W. extra: atoms that come first in reading order keep their place */
 function flow(g,W,o={}){ const pos={}, plus=[], fr=RX.frags(g).map(ids=>{ const f=RX.sub(g,ids), l=RX.layout(f), ys=ids.map(i=>l.pos[i][1]), xs=ids.map(i=>l.pos[i][0]), y0=Math.min(...ys), x0=Math.min(...xs); return {ids,p:l.pos,x0,y0,w:Math.max(...xs)-x0,h:Math.max(...ys)-y0}; });
@@ -64,7 +82,7 @@ const svg=(L,s,o={})=>`<svg viewBox="0 0 ${F(L.W)} ${F(L.H)}" width="${F(L.W*(o.
 function drawRX(g,P,o={}){ const far=g.atoms.filter(a=>a.ch&&a.el.length>1&&P[a.id]); if(!far.length) return RX.render(g,P,o); const h={atoms:g.atoms.map(a=>far.includes(a)?{...a,ch:0}:a),bonds:g.bonds};
   return RX.render(h,P,{...o,lpG:g})+far.map(a=>{ const [x,y]=P[a.id], cx=F(x+20), cy=F(y-14), c=a.ch>0?"#005EA3":RED; return `<circle cx="${cx}" cy="${cy}" r="7" fill="#fff" stroke="${c}" stroke-width="1.5"/><text x="${cx}" y="${F(y-9.5)}" text-anchor="middle" font-family="Inter,Arial" font-weight="800" font-size="13" fill="${c}">${a.ch>0?"+":"−"}</text>`; }).join(""); }
 /* where the letters stop */
-const gapA=a=>a.el==="H"?9:a.el.length>1?14:11;
+const gapA=a=>a.lab?Math.max(14,a.lab.replace(/<[^>]+>/g,"").length*5.2):a.el==="H"?9:a.el.length>1?14:11;
 /* lines of one bond, the k-th of them red and dashed (it breaks) or green (it is new) */
 function bondSVG(P,g,b,o={}){ const p=P[b.a], q=P[b.b], dx=q[0]-p[0], dy=q[1]-p[1], d=Math.hypot(dx,dy)||1, ux=dx/d, uy=dy/d, ga=gapA(RX.at(g,b.a)), gb=gapA(RX.at(g,b.b)), off=b.o===1?[0]:b.o===2?[-3.8,3.8]:[-6,0,6];
   return off.map((k,i)=>{ const sp=i<(o.n||0), c=sp?o.c:INK; return `<line x1="${F(p[0]+ux*ga-uy*k)}" y1="${F(p[1]+uy*ga+ux*k)}" x2="${F(q[0]-ux*gb-uy*k)}" y2="${F(q[1]-uy*gb+ux*k)}" stroke="${c}" stroke-width="${sp?3.2:2.4}" stroke-linecap="round"${sp&&o.dash?' stroke-dasharray="5 5"':""}/>`; }).join(""); }
@@ -98,6 +116,7 @@ const TIP={
  join:["The first molecule loses its whole –OH, so its C–OH bond breaks. The second molecule loses only an H from its O or N.","The –OH and the H make water. The two larger pieces join where those atoms were."],
  elim:["The C–OH (or C–halogen) bond breaks, and a C–H bond on a neighboring carbon breaks.","The two carbons that each lost something bond to each other a second time. The two small pieces join."],
  swap:["Only the bond between carbon and the halogen breaks. The O–H bond of hydroxide stays.","The oxygen of the hydroxide bonds to the carbon that lost the halogen."],
+ water:["The bond between carbon and the halogen breaks, and one O–H bond of water breaks.","The oxygen of the water bonds to the carbon that lost the halogen. The H goes to the halogen."],
  base:["The single bond between the C=O carbon and the other oxygen breaks. The O–H bond of the hydroxide breaks too.","The oxygen that came with the hydroxide bonds to the C=O carbon. Its H goes to the oxygen of the alcohol piece."],
  oxid:["Two H atoms leave: the H of the –OH, and one H on the same carbon.","The carbon and its oxygen bond a second time. The two H atoms join the [O] to make water."],
  crack:["One C–C bond breaks. Then one C–H bond breaks on the carbon next to a cut end.","One cut end takes the H and becomes an alkane. The other piece makes a C=C between the two carbons with open bonds."],
@@ -282,4 +301,36 @@ O.siteGame=function(host,o){ const g=A.Game(host,{how:o.how||"First click the at
 /* ---------- sources: added after the ones that the page already has ---------- */
 O.cite=list=>document.addEventListener("DOMContentLoaded",()=>{ const w=document.querySelector(".wrap"); if(!w) return; let b=w.querySelector(".sources"); if(!b){ b=A.h("section",{class:"sources"}); b.innerHTML="<h3>Data Sources</h3><ol></ol>"; const lc=w.querySelector(".part.lc"); lc?w.insertBefore(b,lc):w.append(b); } list.forEach(x=>b.querySelector("ol").append(el("li","",x))); });
 O.STEPS={build,flow,print,colors,parse};
+O.draw={flow,drawRX,plusSVG,gapA};
+})();
+
+/* On a wide screen, shrink a reaction picture or equation just enough to keep it on one row. */
+(function(){
+  function rows(el){
+    var mids=[].map.call(el.children,function(c){var r=c.getBoundingClientRect();return r.height?[r.top,r.bottom]:null;}).filter(Boolean);
+    var top=Math.max.apply(null,mids.map(function(m){return m[0];})),bot=Math.min.apply(null,mids.map(function(m){return m[1];}));
+    return mids.length>1&&top>=bot?2:1;
+  }
+  function fitRows(){
+    var wide=window.innerWidth>=900;
+    document.querySelectorAll('.note .rxf').forEach(function(f){
+      f.style.zoom='';
+      if(!wide||!f.offsetWidth) return;
+      var z=parseFloat(getComputedStyle(f).zoom)||1;
+      while(rows(f)>1&&z>.86){z-=.05;f.style.zoom=z;}
+      if(rows(f)>1) f.style.zoom='';
+    });
+    document.querySelectorAll('.note .rx-eq').forEach(function(e){
+      e.style.removeProperty('font-size');
+      if(!wide||!e.offsetWidth) return;
+      var s=27;
+      while(rows(e)>1&&s>21){s-=1;e.style.setProperty('font-size',s+'px','important');}
+      if(rows(e)>1) e.style.removeProperty('font-size');
+    });
+  }
+  var t;
+  function later(){clearTimeout(t);t=setTimeout(fitRows,120);}
+  window.addEventListener('load',later);
+  window.addEventListener('resize',later);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(later);
 })();
