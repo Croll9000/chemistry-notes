@@ -7,7 +7,7 @@
 <title>Systems, Surroundings & Energy</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=e93885a80e">
+<link rel="stylesheet" href="site.css?v=dd45dcc214">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -187,7 +187,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=dddf22fc4b"></script>
+<script src="site.js?v=76722b4b08"></script>
 <script>(function(){
 
 const A=AS, R=A.U5, P=A.U3, sub=R.sub;
@@ -242,7 +242,7 @@ P.TapSort(A.$("#ws-host"),{prompt:"This is…",how:"Decide whether matter, energ
   const FPS=30, DUR=24, N=FPS*DUR, frames=[]; let Th=80, Tc=20; const dt=1/FPS;
   const move=(L,v,x0,x1)=>L.forEach(p=>{ p.x+=Math.cos(p.a)*v*dt; p.y+=Math.sin(p.a)*v*dt; if(p.x<x0+8||p.x>x1-8){ p.a=Math.PI-p.a; p.x=Math.max(x0+8,Math.min(x1-8,p.x)); } if(p.y<28||p.y>192){ p.a=-p.a; p.y=Math.max(28,Math.min(192,p.y)); } });
   for(let f=0;f<N;f++){ frames.push({Th,Tc,H:H.map(p=>[p.x,p.y,p.a]),C:C.map(p=>[p.x,p.y,p.a])}); const flow=(Th-Tc)*.1*dt; Th-=flow; Tc+=flow; move(H,40+Th*1.6,20,260); move(C,40+Tc*1.6,260,500); }
-  el.innerHTML=`<div class="r5-player"><div class="hh-svg"></div><div class="controls" style="justify-content:center;flex-wrap:wrap"><button class="btn sm ghost keep" type="button" data-a="back">Back 3 s</button><button class="btn sm keep" type="button" data-a="p">Pause</button><button class="btn sm ghost keep" type="button" data-a="r">Start over</button><input type="range" min="0" max="${N-1}" value="0" aria-label="Time in the animation" style="width:min(260px,60vw)"><span class="muted hh-t" style="font-size:13px;min-width:48px"></span></div></div>`;
+  el.innerHTML=`<div class="r5-player"><div class="hh-svg"></div><div class="controls" style="justify-content:center;flex-wrap:wrap"><button class="btn sm ghost keep" type="button" data-a="back">Back 3 s</button><button class="btn sm keep" type="button" data-a="p">Pause</button><button class="btn sm ghost keep" type="button" data-a="r">Start over</button><input type="range" min="0" max="${N-1}" value="0" aria-label="Time in the animation" style="width:min(260px,60vw)"><span class="muted hh-t" style="font-size:14px;min-width:48px"></span></div></div>`;
   const box=el.querySelector(".hh-svg"), sl=el.querySelector("input"), pb=el.querySelector('[data-a="p"]'), tl=el.querySelector(".hh-t");
   let fi=0, paused=false, last=performance.now(), acc=0;
   const setP=v=>{ paused=v; pb.textContent=paused?"Play":"Pause"; };

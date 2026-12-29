@@ -8,7 +8,7 @@
 <title>Physical & Chemical Changes</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=e93885a80e">
+<link rel="stylesheet" href="site.css?v=dd45dcc214">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -164,7 +164,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=dddf22fc4b"></script>
+<script src="site.js?v=76722b4b08"></script>
 <script>(function(){
 
 const A=AS, U=A.U1;
@@ -214,7 +214,7 @@ A.$("#rx-art").innerHTML=U.pairFig(`<span style="color:#005ea3">Reactants: hydro
   g.stage.innerHTML=`<div class="rx-shelf" id="rx-shelf"></div><div class="qp"><small>Experiment</small><div class="qp-t" id="rx-name"></div></div><div class="qc"><small>Your prediction</small><div class="qc-o" id="rx-btns"><button type="button" data-k="p">Physical change</button><button type="button" data-k="c">Chemical change</button></div></div><div class="clue-card" style="flex-direction:column;gap:12px;margin-top:12px"><div id="rx-card"></div><div class="rx-eq rp-eq after-hide" id="rx-eq" style="font-size:22px"></div></div>`;
   A.$("#rx-shelf").innerHTML=EXP.map((e,i)=>`<button class="btn ghost sm" type="button" data-i="${i}">${e.name}</button>`).join("");
   A.$$("#rx-shelf button").forEach(b=>b.addEventListener("click",()=>start(EXP[+b.dataset.i])));
-  function start(e){ cur=e; answered=false; g.fresh(); A.$("#rx-name").textContent=e.name; A.$("#rx-card").innerHTML=U.pairFig("Before",e.before(),"After",e.after()+(e.note?`<div class="muted" style="font-weight:500;text-align:center;font-size:13px">${e.note}</div>`:""),{hideR:"after-hide"})+(e.kind==="p"&&/H2O|ice|water/i.test(e.name)&&!e.note?`<p class="muted" style="text-align:center;font-size:13px;margin:4px 0 0">Each bent shape is one H₂O molecule.</p>`:""); A.$("#rx-eq").className="rx-eq rp-eq after-hide"; A.$("#rx-eq").innerHTML=e.eq; A.$$("#rx-shelf button").forEach(b=>b.setAttribute("aria-pressed",String(EXP[+b.dataset.i]===e))); A.$$("#rx-btns button").forEach(x=>x.classList.remove("right","wrong")); g.msg("Make your prediction."); }
+  function start(e){ cur=e; answered=false; g.fresh(); A.$("#rx-name").textContent=e.name; A.$("#rx-card").innerHTML=U.pairFig("Before",e.before(),"After",e.after()+(e.note?`<div class="muted" style="font-weight:500;text-align:center;font-size:14px">${e.note}</div>`:""),{hideR:"after-hide"})+(e.kind==="p"&&/H2O|ice|water/i.test(e.name)&&!e.note?`<p class="muted" style="text-align:center;font-size:14px;margin:4px 0 0">Each bent shape is one H₂O molecule.</p>`:""); A.$("#rx-eq").className="rx-eq rp-eq after-hide"; A.$("#rx-eq").innerHTML=e.eq; A.$$("#rx-shelf button").forEach(b=>b.setAttribute("aria-pressed",String(EXP[+b.dataset.i]===e))); A.$$("#rx-btns button").forEach(x=>x.classList.remove("right","wrong")); g.msg("Make your prediction."); }
   A.$$("#rx-btns button").forEach(b=>b.addEventListener("click",()=>{
     if(!cur||answered) return; answered=true;
     const ok=b.dataset.k===cur.kind; ok?g.win():g.lose(); A.$$("#rx-btns button").forEach(x=>x.classList.remove("right","wrong")); b.classList.add(ok?"right":"wrong");
@@ -232,7 +232,7 @@ A.$("#rx-art").innerHTML=U.pairFig(`<span style="color:#005ea3">Reactants: hydro
   g.button("Start over",()=>setup(),"ghost");
   const pool=A.h("div",{class:"dd-pool"}), bins=A.h("div",{class:"dd-bins"});
   g.stage.append(pool,bins);
-  bins.innerHTML=[["p","Physical change","same substance"],["c","Chemical change","new substance"]].map(([k,t,s])=>`<div class="dd-bin" data-k="${k}"><h4>${t}<span class="muted" style="font-weight:600;font-size:13px">(${s})</span></h4><div class="dd-body" style="display:flex;flex-wrap:wrap;gap:5px"></div></div>`).join("");
+  bins.innerHTML=[["p","Physical change","same substance"],["c","Chemical change","new substance"]].map(([k,t,s])=>`<div class="dd-bin" data-k="${k}"><h4>${t}<span class="muted" style="font-weight:600;font-size:14px">(${s})</span></h4><div class="dd-body" style="display:flex;flex-wrap:wrap;gap:5px"></div></div>`).join("");
   function setup(){
     placed=0; A.$$(".dd-body",bins).forEach(b=>b.innerHTML=""); g.paint();
     A.DragDrop({root:g.root,pool,mode:"immediate",targets:A.$$(".dd-bin",bins).map(el=>({el,id:el.dataset.k})),

@@ -7,7 +7,7 @@
 <title>Covalent Bonding</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=e93885a80e">
+<link rel="stylesheet" href="site.css?v=dd45dcc214">
 <link rel="stylesheet" href="lewis-builder.css?v=056bcea6ea">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
@@ -227,8 +227,8 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=dddf22fc4b"></script>
-<script src="lewis-builder.js?v=2cfa511d3b"></script>
+<script src="site.js?v=76722b4b08"></script>
+<script src="lewis-builder.js?v=36513c91e9"></script>
 <script src="lewis-games.js?v=cb36f235f1"></script>
 <script>(function(){
 
@@ -263,7 +263,7 @@ const hh=(n,dot)=>L({atoms:[{s:"C",x:0,y:0},{s:"C",x:dot?1.15:1.4,y:0}],bonds:[{
 A.$("#ld-art").innerHTML=`<table class="nt" style="max-width:620px;margin:0 auto"><tr><th>Bond</th><th>Electrons shared</th><th>Dot notation</th><th>Line notation</th></tr>${[1,2,3].map(n=>`<tr><td>${["","Single","Double","Triple"][n]}</td><td>${2*n}</td><td>${hh(n,true)}</td><td>${hh(n,false)}</td></tr>`).join("")}</table><p class="muted" style="text-align:center;font-size:14px">One line represents a single bond (2 electrons), two lines a double bond (4 electrons) and three lines a triple bond (6 electrons).</p>`;
 
 /* number of bonds by group */
-A.$("#nb-art").innerHTML=(()=>{ const cols=[[1,"H",1],[14,"C",4],[15,"N",3],[16,"O",2],[17,"F",1]]; return `<div class="lw-row" style="gap:12px;align-items:stretch">${cols.map(([g,sy,n])=>`<div class="col" style="gap:6px;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;background:#fff;min-width:96px"><span class="muted" style="font-size:13px">${g===1?"Hydrogen":"Group "+g}</span>${A.lewisSVG(sy,A.valence(A.bySym[sy.toLowerCase()].Z),0,{scale:1})}<b style="font-size:22px;color:#c40000">${n}</b><span style="font-size:13px">bond${n>1?"s":""}</span></div>`).join("")}</div>`; })();
+A.$("#nb-art").innerHTML=(()=>{ const cols=[[1,"H",1],[14,"C",4],[15,"N",3],[16,"O",2],[17,"F",1]]; return `<div class="lw-row" style="gap:12px;align-items:stretch">${cols.map(([g,sy,n])=>`<div class="col" style="gap:6px;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;background:#fff;min-width:96px"><span class="muted" style="font-size:14px">${g===1?"Hydrogen":"Group "+g}</span>${A.lewisSVG(sy,A.valence(A.bySym[sy.toLowerCase()].Z),0,{scale:1})}<b style="font-size:22px;color:#c40000">${n}</b><span style="font-size:13px">bond${n>1?"s":""}</span></div>`).join("")}</div>`; })();
 
 B.ShareBuilder(A.$("#sh-host"));
 B.BondLE(A.$("#ble-host"));

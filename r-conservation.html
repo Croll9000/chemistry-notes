@@ -7,7 +7,7 @@
 <title>Conservation Laws</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=e93885a80e">
+<link rel="stylesheet" href="site.css?v=dd45dcc214">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -168,7 +168,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=dddf22fc4b"></script>
+<script src="site.js?v=76722b4b08"></script>
 <script>(function(){
 
 const A=AS, R=A.U5, B=A.U4, sub=R.sub;
@@ -193,7 +193,7 @@ A.MASSLAB.Lab(A.$("#fl-host"),{questions:A.$("#lq-fl")});
 R.EnergyBalance(A.$("#eb-host"));
 /* conservation of atoms */
 const ex={r:["Al2O3","NaOH"],p:["NaAlO2","H2O"],c:[1,2,2,1]};
-A.$("#atoms-art").innerHTML=`<div class="col" style="gap:8px;align-items:center"><div style="font-size:28px">${R.eqHTML(ex)}</div><div class="two" style="align-items:start;gap:18px"><div class="tbl-wrap">${R.countTable(ex,ex.c)}</div><div class="r5-pl">${ex.r.concat(ex.p).map((f,i)=>`${i===2?`<span class="r5-ar">→</span>`:""}<div class="r5-pc"><div class="r5-pn">${ex.c[i]} × ${sub(f)}</div>${R.molBox(f,ex.c[i],{w:120,h:80,cols:2})}</div>`).join("")}</div></div><p class="muted" style="margin:0;font-size:13.5px">3 formula units and molecules on the left and 3 on the right here, but that is a coincidence: in 2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O, 3 molecules become 2. Atoms are conserved; molecules are not.</p></div>`;
+A.$("#atoms-art").innerHTML=`<div class="col" style="gap:8px;align-items:center"><div style="font-size:28px">${R.eqHTML(ex)}</div><div class="two" style="align-items:start;gap:18px"><div class="tbl-wrap">${R.countTable(ex,ex.c)}</div><div class="r5-pl">${ex.r.concat(ex.p).map((f,i)=>`${i===2?`<span class="r5-ar">→</span>`:""}<div class="r5-pc"><div class="r5-pn">${ex.c[i]} × ${sub(f)}</div>${R.molBox(f,ex.c[i],{w:120,h:80,cols:2})}</div>`).join("")}</div></div><p class="muted" style="margin:0;font-size:14px">3 formula units and molecules on the left and 3 on the right here, but that is a coincidence: in 2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O, 3 molecules become 2. Atoms are conserved; molecules are not.</p></div>`;
 /* conservation of energy: potential energy of the chemicals becomes heat and light */
 A.$("#energy-art").innerHTML=`<div class="en-cards"><div class="en-card en-exo"><div class="en-h">EXOTHERMIC: heat is released</div><div class="en-eq">CH<sub>4</sub> + 2O<sub>2</sub> → CO<sub>2</sub> + 2H<sub>2</sub>O + <b class="en-heat">heat</b></div><div class="en-row">${R.energyScene("exo")}${R.energyBars({before:[{kind:"pe",v:120,lab:"chemical PE"}],after:[{kind:"pe",v:40,lab:"chemical PE"},{kind:"heat",v:80,lab:"heat + light"}],label:"Exothermic: the reactants' 120 units of potential energy equal the products' 40 units of potential energy plus 80 units of heat and light released"})}</div><p class="en-cap">Heat is written on the <b>products</b> side. The chemical potential energy lost by the chemicals (120 → 40) leaves as heat and light (80). Total before = total after.</p></div>
 <div class="en-card en-endo"><div class="en-h">ENDOTHERMIC: heat is absorbed</div><div class="en-eq">CaCO<sub>3</sub> + <b class="en-heat">heat</b> → CaO + CO<sub>2</sub></div><div class="en-row">${R.energyScene("endo")}${R.energyBars({before:[{kind:"pe",v:60,lab:"chemical PE"},{kind:"heat",v:45,lab:"heat"}],after:[{kind:"pe",v:105,lab:"chemical PE"}],label:"Endothermic: the reactants' 60 units of potential energy plus 45 units of heat absorbed equal the products' 105 units of potential energy"})}</div><p class="en-cap">Heat is written on the <b>reactants</b> side. The heat absorbed (45) is stored as extra chemical potential energy in the products (60 → 105). Total before = total after.</p></div>${R.energyKey()}</div>`;
