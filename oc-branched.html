@@ -10,7 +10,9 @@
 <link rel="stylesheet" href="site.css?v=6dedf4ae17">
 <link rel="stylesheet" href="lewis-builder.css?v=056bcea6ea">
 <link rel="stylesheet" href="organic-builder.css?v=89b639e624">
-<link rel="stylesheet" href="boxes.css?v=8c05a11ebb">
+<link rel="stylesheet" href="work.css?v=7abc4132be">
+<link rel="stylesheet" href="naming.css?v=8486987e09">
+<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
 <main class="wrap">
@@ -47,7 +49,16 @@
     <div class="body">
       <div class="prose"><p>Branched names are put together in a set order: branch location number + branch name + parent chain name. For the molecule below, the parent chain has 6 carbons with single bonds, so it is hexane. A methyl group sits on carbon 2 when the chain is numbered from the end closest to the branch. The name is 2-methylhexane.</p>
 <div class="pr-slot" data-fig="0"></div>
-<p>If the same branch appears more than once, use di- (2), tri- (3) or tetra- (4) and give every location: 2,3-dimethylbutane. Numbers are separated by commas, and numbers are joined to words by hyphens. Different branches are listed in alphabetical order (ethyl before methyl), and the prefixes di- and tri- are ignored when alphabetizing.</p></div><!--/prose-->
+<p>If the same branch appears more than once, use di- (2), tri- (3) or tetra- (4) and give every location: 2,3-dimethylbutane. Numbers are separated by commas, and numbers are joined to words by hyphens. Different branches are listed in alphabetical order (ethyl before methyl), and the prefixes di- and tri- are ignored when alphabetizing.</p>
+<div class="proc">
+<p class="proc-lead">To name a branched hydrocarbon:</p>
+<ol><li><b>Find the parent chain and name it.</b> Try every path from one end carbon to another, and keep the longest. The longest path can turn a corner.<ul><li>If there is a double or triple bond, the parent chain has to include it.</li></ul></li>
+<li><b>Number the parent chain.</b> Count from both ends, and keep the count that gives the first branch the lower number.<ul><li>If there is a double or triple bond, number from the end closer to it instead.</li></ul></li>
+<li><b>Name each branch with <span class="nm-nb">-yl</span> and give its carbon number.</b> 1 carbon: methyl. 2 carbons: ethyl. 3 carbons: propyl.</li>
+<li><b>If a branch repeats, use di-, tri- or tetra-.</b> Every branch still needs its own number. Two methyl groups on the same carbon use that number twice, as in 2,2-dimethyl.</li>
+<li><b>Put different branches in alphabetical order.</b> Ignore di-, tri- and tetra- here: ethyl comes before dimethyl, because e comes before m.</li>
+<li><b>Write the branches in front of the parent name.</b> Use commas between numbers, and hyphens between a number and a word. The last branch and the parent chain are one word: 2-methylhexane.</li></ol>
+</div></div><!--/prose-->
 <ul>
         <li>Rules for naming branched hydrocarbons:</li>
         <li>1) Find the parent chain and name it (-ane, -ene or -yne).</li>
@@ -60,11 +71,34 @@
 
     </div>
   </section>
-  <section class="note"><div class="body"><div class="xbox"><span class="xtag">Example</span><div class="xbody"><div class="xl">Name CH<sub>3</sub>CH(CH<sub>3</sub>)CH(CH<sub>3</sub>)CH<sub>2</sub>CH<sub>3</sub>.</div><div class="xl">Parent chain: 5 carbons, single bonds → <b>pentane</b></div><div class="xl">Two methyl branches → <b>dimethyl</b></div><div class="xl">From the left they are on carbons 2 and 3; from the right, 3 and 4. Use the lower numbers → <b>2,3</b></div><div class="xl">Name: <b>2,3-dimethylpentane</b></div></div></div><div class="xbox"><span class="xtag">Example</span><div class="xbody"><div class="xl">Draw 3-ethyl-2-methylhexane.</div><div class="xl">Draw a 6-carbon chain and number it 1–6.</div><div class="xl">Put an ethyl group (–CH<sub>2</sub>CH<sub>3</sub>) on carbon 3 and a methyl group (–CH<sub>3</sub>) on carbon 2.</div><div class="xl">Add hydrogens so every carbon has 4 bonds.</div></div></div></div></section>
+  <section class="note"><div class="body"><div id="wt-br"></div></div></section>
+
+  <section class="lab" id="sg">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Name It Step by Step</h3></div>
+    <div id="sg-host"></div>
+  </section>
 
   <section class="lab" id="nb">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Name the Branched Hydrocarbon</h3></div>
     <div id="nb-host"></div>
+  </section>
+
+  <section class="note">
+    <div class="tile"><h2>Drawing a Branched Hydrocarbon from Its Name</h2></div>
+    <div class="body">
+      <div class="prose"><p>Read the name from right to left. The end of the name is the parent chain, so it comes first in the drawing. Each number in front then tells you which carbon holds a branch. For 3-ethyl-2-methylhexane, draw hexane, then add an ethyl group to carbon 3 and a methyl group to carbon 2.</p>
+<p>2-Methylpropane, also called isobutane, is the refrigerant in many household refrigerators. Its name describes a chain of 3 carbons with a –CH<sub>3</sub> on the middle one, for 4 carbons in all.</p>
+<div class="proc">
+<p class="proc-lead">To draw a branched hydrocarbon from its name:</p>
+<ol><li><b>Split the name into its parts.</b> The end of the name gives the parent chain and its bonds. The numbers show where things go.</li>
+<li><b>Draw the carbons of the parent chain and number them.</b> Leave the hydrogens out for now.</li>
+<li><b>If the name ends in <span class="nm-nb">-ene</span> or <span class="nm-nb">-yne</span>, draw the double or triple bond.</b> Its number tells you which carbon it starts on.</li>
+<li><b>Add each branch to its numbered carbon.</b> The prefix di- means two of the same branch, and tri- means three.</li>
+<li><b>Add hydrogens until every carbon has 4 bonds.</b> Count each line of a double or triple bond as one bond.</li></ol>
+</div></div><!--/prose-->
+      <div id="dr-br"></div>
+
+    </div>
   </section>
 
   <section class="lab" id="db">
@@ -83,9 +117,10 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=35c171305f"></script>
+<script src="site.js?v=28fa81d648"></script>
 <script src="lewis-builder.js?v=36513c91e9"></script>
 <script src="organic-builder.js?v=0c5786e33a"></script>
+<script src="naming.js?v=48a4af4deb"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -95,8 +130,14 @@ F("f-br",O.figRow([["CCC(C)CC", "methyl branch on a 5-carbon chain"], ["CCC(CC)C
 F("f-2mh",`<div class="og-col">`+O.structHTML(O.from("CC(C)CCCC"),{L:44,fs:15,boxes:[{atoms:[2]}]})+`<p style="text-align:center;font-weight:700;color:#0E5F72">2 + methyl + hex + ane → 2-methylhexane</p></div>`);
 O.NameGame(A.$("#nb-host"),{pools:["branched","alkene"]});
 O.DrawGame(A.$("#db-host"),{pools:["branched"],n:12});
+const N=A.NAMING, E=id=>A.$("#"+id);
+N.tabs(E("wt-br"),[{smi:"CCC(C)CCC",across:[3,2,4,5,6],plain:true,ask:"Name the molecule in the drawing.",note:{1:"The straight row across has only 5 carbons. The longest chain turns the corner."}},{smi:"CC(C)C(C)CC"},
+ {smi:"CC(C)CC(C)(C)C",ask:"Gasoline is rated by comparing it with this molecule, which is given an octane number of 100. Name it:"},{smi:"CC(C)C(CC)CCC"},{smi:"C=CCC(C)C"}]);
+N.Game(E("sg-host"),{list:["CC(C)C","CC(C)CC",["CCC(C)CC",[3,2,4,5]],"CC(C)CCC",["CCC(C)CCC",[3,2,4,5,6]],"CC(C)(C)CC","CC(C)C(C)C",["CC(C)C(C)CC",[0,1,3,4]],"CC(C)CC(C)C","CCC(CC)CCC",["CCCC(C)CCC",[4,3,5,6,7]],"CC(C)C(CC)CC","CCC(C)C(CC)CC","CC(C)(C)CCC","C=CC(C)C","C=CCC(C)C","CC=CC(C)C","C#CC(C)C","C#CCC(C)C"]});
+N.draw(E("dr-br"),[{smi:"CC(C)C"},{smi:"CC(C)C(CC)CCC"},{smi:"C=CC(C)CC"}]);
+N.sources(["Rules for naming: P. Flowers, K. Theopold, R. Langley and W. R. Robinson, <i>Chemistry 2e</i>, OpenStax, Section 20.1.", "Isobutane as a refrigerant in household refrigerators and freezers: U.S. Environmental Protection Agency, <i>Federal Register</i>, vol. 76, no. 244, 78832 (December 20, 2011).", "2,2,4-Trimethylpentane and octane numbers: U.S. Energy Information Administration, “Gasoline explained: Octane in depth.”"]);
 A.VocabCheck(A.$("#vc-host"),[{"s": "The longest continuous chain of carbons is the ___ chain.", "a": "parent"}, {"s": "A one-carbon branch is a ___ group.", "a": "methyl"}, {"s": "Branch names end in ___.", "a": "-yl"}, {"s": "Two identical branches are shown with the prefix ___-.", "a": "di"}]);
-A.QSet(A.$("#qs"),[{"type": "mc", "stem": "What is the name of a –CH<sub>2</sub>CH<sub>3</sub> group attached to a parent chain?", "choices": ["methyl", "ethyl", "propyl", "butyl"], "ans": 2, "explain": "Two carbons, -yl ending."}, {"type": "mc", "stem": "What is the name of CH<sub>3</sub>CH(CH<sub>3</sub>)CH<sub>3</sub>?", "choices": ["butane", "methylpropane", "2-methylbutane", "propane"], "ans": 2, "explain": "Parent chain of 3 carbons with a methyl on carbon 2 (also written 2-methylpropane)."}, {"type": "mc", "stem": "What is the molecular formula of 2,2-dimethylbutane?", "choices": ["C<sub>4</sub>H<sub>10</sub>", "C<sub>6</sub>H<sub>12</sub>", "C<sub>6</sub>H<sub>14</sub>", "C<sub>8</sub>H<sub>18</sub>"], "ans": 3, "explain": "4 + 2 = 6 carbons, alkane."}, {"type": "mc", "stem": "Which name is correct?", "choices": ["1-methylbutane", "3-methylbutane", "2-ethylpropane", "3-methylpentane"], "ans": 4, "explain": "The others either number from the wrong end or miss the longest chain."}, {"type": "cr", "stem": "A student named a compound 4-methylpentane. Explain what is wrong with this name, and write the correct name.", "parts": ["Error and correct name"], "model": ["The chain was numbered from the wrong end; numbering from the end closest to the branch puts the methyl on carbon 2: 2-methylpentane."], "noCredit": "Only writing the correct name without explaining the numbering."}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "What is the name of a –CH<sub>2</sub>CH<sub>3</sub> group attached to a parent chain?", "choices": ["methyl", "ethyl", "propyl", "butyl"], "ans": 2, "explain": "Two carbons, -yl ending."}, {"type": "mc", "stem": "What is the name of CH<sub>3</sub>CH(CH<sub>3</sub>)CH<sub>3</sub>?", "choices": ["butane", "methylpropane", "2-methylbutane", "propane"], "ans": 2, "explain": "Parent chain of 3 carbons with a methyl on carbon 2 (also written 2-methylpropane)."}, {"type": "mc", "stem": "What is the molecular formula of 2,2-dimethylbutane?", "choices": ["C<sub>4</sub>H<sub>10</sub>", "C<sub>6</sub>H<sub>12</sub>", "C<sub>6</sub>H<sub>14</sub>", "C<sub>8</sub>H<sub>18</sub>"], "ans": 3, "explain": "4 + 2 = 6 carbons, alkane."}, {"type": "mc", "stem": "Which name is correct?", "choices": ["1-methylbutane", "3-methylbutane", "2-ethylpropane", "3-methylpentane"], "ans": 4, "explain": "The others either number from the wrong end or miss the longest chain."}, {"type": "mc", "stem": "What is the name of CH<sub>3</sub>CH(CH<sub>3</sub>)CH<sub>2</sub>CH=CH<sub>2</sub>?", "choices": ["2-methyl-4-pentene", "4-methyl-1-pentene", "4-methylpentane", "2-methyl-1-pentene"], "ans": 2, "explain": "The double bond gets the lowest number, 1. The methyl group is then on carbon 4.", "why": ["This numbers the chain from the end closer to the branch. Which comes first, a branch or a double bond?", "", "The ending -ane means there are only single bonds.", "The chain is numbered from the double bond, so count again to the carbon that holds the methyl group."]}, {"type": "mc", "stem": "Which name is written correctly?", "choices": ["3-methyl-3-ethylhexane", "2-dimethylbutane", "2,2-dimethylbutane", "2,3-methylbutane"], "ans": 3, "explain": "Each of the two methyl groups has a number, and di- shows that there are two.", "why": ["Which of these two branches comes first in the alphabet?", "Two methyl groups need two numbers.", "", "There are two numbers, so the name has to show that there are two methyl groups."]}, {"type": "cr", "stem": "A student named a compound 4-methylpentane. Explain what is wrong with this name, and write the correct name.", "parts": ["Error and correct name"], "model": ["The chain was numbered from the wrong end; numbering from the end closest to the branch puts the methyl on carbon 2: 2-methylpentane."], "noCredit": "Only writing the correct name without explaining the numbering."}]);
 
 })();</script>
 <script>AS.U3.addSources("oc-branched");AS.completion(document.querySelector(".wrap"),"oc-branched");AS.chrome("oc-branched");</script>

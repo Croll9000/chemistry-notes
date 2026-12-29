@@ -10,7 +10,9 @@
 <link rel="stylesheet" href="site.css?v=6dedf4ae17">
 <link rel="stylesheet" href="lewis-builder.css?v=056bcea6ea">
 <link rel="stylesheet" href="organic-builder.css?v=89b639e624">
-<link rel="stylesheet" href="boxes.css?v=8c05a11ebb">
+<link rel="stylesheet" href="work.css?v=7abc4132be">
+<link rel="stylesheet" href="naming.css?v=8486987e09">
+<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
 <main class="wrap">
@@ -73,6 +75,46 @@
     </div>
   </section>
 
+  <section class="note">
+    <div class="tile"><h2>Finding the Class of a Molecule</h2></div>
+    <div class="body">
+      <div class="prose"><p>The class of a molecule decides the ending of its name, so it is the first thing to find. Start by looking for a C=O. If there is one, look at the other atoms bonded to that same carbon. If there is no C=O, look for an O, an N or a halogen.</p></div><!--/prose-->
+      <div class="t7-fig" id="f-flow" data-wide="no"></div>
+
+    </div>
+  </section>
+
+  <!--uses-->
+  <section class="note">
+    <div class="tile"><h2>What Each Class Is Used For</h2></div>
+    <div class="body">
+      <div class="prose"><p>Molecules with the same functional group often have similar properties, so they often have similar uses. Alcohols mix with water, for example, and small esters have fruity smells. Each class has its own page with the reasons and more examples.</p></div><!--/prose-->
+<table class="cmp"><caption style="caption-side:top;font-weight:700;padding-bottom:6px">Important uses of each class</caption><tr><th>Class</th><th>Used for</th></tr><tr><td>Halide</td><td class="l">refrigerants, solvents, plastics such as PVC</td></tr><tr><td>Alcohol</td><td class="l">killing germs, fuels, solvents, antifreeze</td></tr><tr><td>Ether</td><td class="l">solvents, anesthetics</td></tr><tr><td>Aldehyde</td><td class="l">flavors, perfumes, making plastics and resins</td></tr><tr><td>Ketone</td><td class="l">solvents, such as nail polish remover</td></tr><tr><td>Organic acid</td><td class="l">flavoring and preserving food, pain relievers</td></tr><tr><td>Ester</td><td class="l">fruit flavors, perfumes, solvents, polyester</td></tr><tr><td>Amine</td><td class="l">medicines, dyes</td></tr><tr><td>Amide</td><td class="l">nylon, Kevlar, medicines, fertilizer</td></tr></table>
+    </div>
+  </section>
+  <!--/uses-->
+
+  <div class="part" id="p4" data-short="Naming"><div class="pn"><small>Part</small><span>4</span></div><h2>Naming Molecules with Functional Groups</h2></div>
+
+  <section class="note">
+    <div class="tile"><h2>The Steps for Naming</h2></div>
+    <div class="body">
+      <div class="prose"><p>Molecules with functional groups are named much like branched hydrocarbons. The main change is what comes first. In a hydrocarbon, the longest chain and the branches decide the numbers. Here, the functional group does: the parent chain has to include its carbon, and the numbering starts from the end closer to it.</p>
+<p>Most groups change the ending of the name. Halogens are the exception, because they are named in front of the chain, like branches. Ethers and esters have a chain on each side of an O, so both chains get a name.</p>
+<p>Some books put the number right before the ending, as in butan-2-ol. This is the same molecule as 2-butanol.</p>
+<div class="proc">
+<p class="proc-lead">To name a molecule with a functional group:</p>
+<ol><li><b>Find the functional group.</b> It tells you the ending. <span class="nm-nb">–OH</span>: <span class="nm-nb">-ol</span>. C=O at the end: <span class="nm-nb">-al</span>. C=O in the middle: <span class="nm-nb">-one</span>. <span class="nm-nb">–COOH</span>: <span class="nm-nb">-oic</span> acid. N: <span class="nm-nb">-amine</span> or <span class="nm-nb">-amide</span>.</li>
+<li><b>Find the longest chain that includes the carbon with the group.</b> Start with the name of the alkane that has this many carbons. Drop the final -e and add the ending: butan<s>e</s> + <span class="nm-nb">-ol</span> → butanol.</li>
+<li><b>Number the chain from the end closer to the group.</b> Write the number in front of the parent name, as in 2-butanol.<ul><li>If there is a C=O at the end of the chain (aldehyde, organic acid or amide), it is always carbon 1, so leave its number out.</li></ul></li>
+<li><b>Name each branch with <span class="nm-nb">-yl</span> and give its carbon number.</b> Use di-, tri- and alphabetical order, as for hydrocarbons.</li>
+<li><b>Put the parts together.</b> Branches come first, then the number of the group, then the parent chain with its ending.</li></ol>
+</div></div><!--/prose-->
+
+    </div>
+  </section>
+  <section class="note"><div class="body"><div id="wt-fg"></div></div></section>
+
   <section class="lab" id="bg">
     <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Build With Functional Groups</h3></div>
     <div id="bg-host"></div>
@@ -89,9 +131,11 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=35c171305f"></script>
+<script src="site.js?v=28fa81d648"></script>
 <script src="lewis-builder.js?v=36513c91e9"></script>
 <script src="organic-builder.js?v=0c5786e33a"></script>
+<script src="flow.js?v=d27e179d54"></script>
+<script src="naming.js?v=48a4af4deb"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -101,8 +145,14 @@ F("f-fgintro",`<div class="rxf-wrap">`+O.figRow([["CC","ethane (hydrocarbon)"],[
 F("f-car",O.figRow([["CCC=O", "aldehyde"], ["CC(C)=O", "ketone"], ["CC(=O)O", "organic acid"], ["CC(=O)OC", "ester"], ["CC(N)=O", "amide"]],{L:32}));
 P.TapSort(A.$("#cy-host"),{prompt:"This compound…",how:"Look for a C=O. In condensed formulas, CHO, CO, COOH, COO and CONH all contain one.",hint:{"y": "A carbonyl is a C=O. Check whether the oxygen has only single bonds.", "n": "Look for CHO, CO, COOH, COO or CONH in the formula. Each one contains a C=O."},choices:[["y", "has a carbonyl"], ["n", "has no carbonyl"]],items:[["CH<sub>3</sub>CH<sub>2</sub>OH", "n", "–OH on an ordinary carbon; no C=O."], ["CH<sub>3</sub>CHO", "y", "–CHO has a C=O at the end."], ["CH<sub>3</sub>COCH<sub>3</sub>", "y", "–CO– is a C=O in the middle."], ["CH<sub>3</sub>OCH<sub>3</sub>", "n", "Only single bonds to the O."], ["CH<sub>3</sub>COOH", "y", "–COOH contains a C=O."], ["CH<sub>3</sub>CH<sub>2</sub>NH<sub>2</sub>", "n", "N on an ordinary carbon."], ["CH<sub>3</sub>CONH<sub>2</sub>", "y", "–CONH<sub>2</sub> contains a C=O."], ["CH<sub>3</sub>CH<sub>2</sub>Cl", "n", "A halogen, no oxygen at all."], ["HCOOCH<sub>3</sub>", "y", "–COO– contains a C=O."]]});
 O.Builder(A.$("#bg-host"),{mode:"free",style:"struct",start:"CCC",how:"Drag a functional group onto a carbon atom and watch the name change. Click a group under the drawing to find it in the molecule.",examples:[["Vanillin","COC1=C(C=CC(=C1)C=O)O"],["Aspirin","CC(=O)OC1=CC=CC=C1C(=O)O"],["Ibuprofen","CC(C)CC1=CC=C(C=C1)C(C)C(=O)O"],["Menthol","CC1CCC(C(C1)O)C(C)C"],["Cinnamaldehyde","O=CC=CC1=CC=CC=C1"]]});
+const N=A.NAMING, E=id=>A.$("#"+id);
+A.FLOW.mount(E("f-flow"),{W:900,aria:"If a molecule has a C=O, the other atoms on that carbon decide the class: organic acid with –OH, ester with –O–C, amide with N, aldehyde with H, ketone with two carbons. Without a C=O, –OH is an alcohol, –O– between carbons is an ether, N is an amine and a halogen is a halide.",steps:[{id:"q",ask:"Is there a C=O?",to:[
+ ["Yes",[{id:"c",ask:"What else is on the C=O carbon?",to:[["–OH",[{id:"c1",t:"Organic acid",c:"red",end:true}]],["–O–C",[{id:"c2",t:"Ester",c:"red",end:true}]],["N",[{id:"c3",t:"Amide",c:"red",end:true}]],["H",[{id:"c4",t:"Aldehyde",c:"red",end:true}]],["Two carbons",[{id:"c5",t:"Ketone",c:"red",end:true}]]]}]],
+ ["No",[{id:"n",ask:"Which atoms are there besides C and H?",to:[["–OH",[{id:"n1",t:"Alcohol",c:"blue",end:true}]],["–O–",[{id:"n2",t:"Ether",c:"blue",end:true}]],["N",[{id:"n3",t:"Amine",c:"blue",end:true}]],["F, Cl, Br, I",[{id:"n4",t:"Halide",c:"blue",end:true}]]]}]]]}]});
+N.tabs(E("wt-fg"),[{smi:"CC(O)CC"},{smi:"CC(C)CC(C)=O"},{smi:"CC(C)C(=O)O"}]);
+N.sources(["Rules for naming: P. Flowers, K. Theopold, R. Langley and W. R. Robinson, <i>Chemistry 2e</i>, OpenStax, Section 20.2, 20.3 and 20.4."]);
 A.VocabCheck(A.$("#vc-host"),[{"s": "An atom or group of atoms added to a hydrocarbon chain is a ___ group.", "a": "functional"}, {"s": "In a general formula, the letter ___ stands for the hydrocarbon chain.", "a": "R"}, {"s": "A carbon double bonded to an oxygen is a ___.", "a": "carbonyl"}]);
-A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which compound contains a functional group?", "choices": ["C<sub>2</sub>H<sub>6</sub>", "C<sub>3</sub>H<sub>8</sub>", "CH<sub>3</sub>Cl", "C<sub>4</sub>H<sub>10</sub>"], "ans": 3, "explain": "The others are alkanes, made only of C and H."}, {"type": "mc", "stem": "In the general formula R–OH, the R represents", "choices": ["a hydrogen atom", "a hydrocarbon chain", "a metal ion", "an oxygen atom"], "ans": 2, "explain": "R is the rest of the chain."}, {"type": "mc", "stem": "Which bond is found in a carbonyl group?", "choices": ["C–O single bond", "C=O double bond", "O–H single bond", "C≡C triple bond"], "ans": 2, "explain": "A carbonyl is C=O."}, {"type": "mc", "stem": "Which two classes of compounds both contain a carbonyl group?", "choices": ["alcohols and ethers", "aldehydes and ketones", "amines and halides", "alkanes and alkenes"], "ans": 2, "explain": "Aldehydes and ketones both have C=O."}, {"type": "cr", "stem": "Ethane, CH<sub>3</sub>CH<sub>3</sub>, is a gas that does not dissolve in water. Ethanol, CH<sub>3</sub>CH<sub>2</sub>OH, is a liquid that dissolves in water. Explain this difference in terms of functional groups.", "parts": ["Explanation"], "model": ["Ethanol has an –OH (hydroxyl) functional group, which makes it polar and able to hydrogen bond with water and with other ethanol molecules. Ethane is a nonpolar hydrocarbon with no functional group."], "noCredit": "Saying ethanol is larger or has more carbon atoms."}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which compound contains a functional group?", "choices": ["C<sub>2</sub>H<sub>6</sub>", "C<sub>3</sub>H<sub>8</sub>", "CH<sub>3</sub>Cl", "C<sub>4</sub>H<sub>10</sub>"], "ans": 3, "explain": "The others are alkanes, made only of C and H."}, {"type": "mc", "stem": "In the general formula R–OH, the R represents", "choices": ["a hydrogen atom", "a hydrocarbon chain", "a metal ion", "an oxygen atom"], "ans": 2, "explain": "R is the rest of the chain."}, {"type": "mc", "stem": "Which bond is found in a carbonyl group?", "choices": ["C–O single bond", "C=O double bond", "O–H single bond", "C≡C triple bond"], "ans": 2, "explain": "A carbonyl is C=O."}, {"type": "mc", "stem": "Which two classes of compounds both contain a carbonyl group?", "choices": ["alcohols and ethers", "aldehydes and ketones", "amines and halides", "alkanes and alkenes"], "ans": 2, "explain": "Aldehydes and ketones both have C=O."}, {"type": "mc", "stem": "A 4-carbon chain has an –OH on carbon 2 and only single bonds between its carbons. What is its name?", "choices": ["2-butanal", "2-butanol", "2-butanone", "2-methylbutane"], "ans": 2, "explain": "An –OH with no C=O gives the ending -ol, and the 2 shows its carbon.", "why": ["The ending -al is for a C=O at the end of the chain.", "", "The ending -one is for a C=O in the middle of the chain.", "Methyl is a –CH<sub>3</sub> branch. This molecule has an –OH."]}, {"type": "cr", "stem": "Ethane, CH<sub>3</sub>CH<sub>3</sub>, is a gas that does not dissolve in water. Ethanol, CH<sub>3</sub>CH<sub>2</sub>OH, is a liquid that dissolves in water. Explain this difference in terms of functional groups.", "parts": ["Explanation"], "model": ["Ethanol has an –OH (hydroxyl) functional group, which makes it polar and able to hydrogen bond with water and with other ethanol molecules. Ethane is a nonpolar hydrocarbon with no functional group."], "noCredit": "Saying ethanol is larger or has more carbon atoms."}]);
 
 })();</script>
 <script>AS.U3.addSources("oc-fg");AS.completion(document.querySelector(".wrap"),"oc-fg");AS.chrome("oc-fg");</script>
