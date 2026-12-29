@@ -1672,6 +1672,7 @@ li > .xbox{margin-top:6px}
 .s6-ftext .hs-note{display:block;color:#e00000;margin-top:4px}
 /* equations and calculations stay on one line */
 .hs-we,.hs-geq,.hs-mid .hs-eq{flex-wrap:nowrap!important;white-space:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+@media(max-width:760px){.hs-game [data-r="sum"] .hs-eq{flex-wrap:wrap!important;white-space:normal;overflow:visible}}
 .hs-wd,.hs-gdh,.hs-dh .hs-eq{white-space:nowrap}
 .s6-fmath .mth:has(> .hs-wk){min-width:0;width:100%}
 .hs-wk{grid-template-columns:auto minmax(0,1fr) auto}

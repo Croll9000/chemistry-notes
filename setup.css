@@ -57,5 +57,9 @@
 .lm-in>.ok-calc .inp{height:40px;border:2px solid var(--bx-edge,#7d8a92);border-radius:8px;font:italic 20px/1.2 var(--f-math);text-align:center}
 @media(max-width:560px){.lab .lm-in>.ok-calc{padding:12px 12px 14px}}
 /* in a numbered step of a game, the step is the frame */
-.da-step .su{margin:2px 0 0;padding:0;border:0;background:none;box-shadow:none}
+:is(.da-step,.lr-row,.hs-mid) .su{margin:2px 0 0;padding:0;border:0;background:none;box-shadow:none}
 @media(max-width:560px){.su-c{font-size:17.5px;padding:3px 8px}}
+/* a square root */
+.su-rt{display:inline-flex;align-items:stretch;vertical-align:middle;margin:0 3px}
+.su-rt>i{flex:none;width:15px;margin-right:-1px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 100' preserveAspectRatio='none'%3E%3Cpath d='M.5 62L4 57L8.500 97L15.500 1' fill='none' stroke='%231b2328' stroke-width='1.6' vector-effect='non-scaling-stroke' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center/100% 100%}
+.su-rt>span{border-top:1.6px solid var(--su-i);padding:4px 4px 1px;display:inline-flex;align-items:center}
