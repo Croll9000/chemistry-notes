@@ -17881,7 +17881,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
     {type:"mc",stem:"Which bond is the most polar?",choices:["C–H","N–H","O–H","H–H"],ans:3,explain:"O–H has the largest electronegativity difference (3.44 − 2.20 = 1.24), so it is the most polar."}
   ];
   X["b-molpol"]=[
-    /*p46*/{type:"mc",stem:"Cooking oil and water are shaken together in a jar. A few minutes later, the oil is in a layer on top of the water. Which statement explains why they do not mix?",choices:["Water molecules are polar, and oil molecules are nonpolar.", "Water molecules are nonpolar, and oil molecules are polar.", "Water molecules have more mass than oil molecules.", "Water contains ionic bonds, and oil contains covalent bonds."],ans:1,explain:"Water molecules have partially positive and partially negative ends, so they attract one another strongly. Oil molecules have no charged ends, so water molecules attract them only weakly."},
+    /*p46*/{type:"mc",stem:"A negatively charged comb is held near a thin stream of water. The water molecules near the comb tend to turn so that their hydrogen ends face the comb. Hexane molecules do not line up this way. Which statement explains this difference?",choices:["Water molecules are polar, and hexane molecules are nonpolar.", "Water molecules are nonpolar, and hexane molecules are polar.", "Water molecules have more mass than hexane molecules.", "Water contains ionic bonds, and hexane contains covalent bonds."],ans:1,explain:"A water molecule has a partially positive end and a partially negative end, and the negative comb attracts the positive end. A hexane molecule has no charged ends to turn toward the comb."},
     {type:"cr",stem:"Both CO<sub>2</sub> and H<sub>2</sub>O contain polar bonds, but only water is a polar molecule. Explain why.",parts:["Explanation"],model:["CO₂ is linear and symmetrical, so the pulls of its two C=O bonds point in opposite directions and cancel. H₂O is bent, so the pulls of its O–H bonds do not cancel, and the molecule has a partially negative end and a partially positive end."],noCredit:"An answer that does not refer to the shape or symmetry of the molecules."}
   ];
   X["b-strength"]=[
@@ -43430,11 +43430,11 @@ const W=A.CHOICE_HINTS={
 "N and H have different electronegativities, so the bonds are polar.",
 "H and O have different electronegativities, so the bonds are polar."
 ],
-"cooking oil and water are shaken together in a jar a few minutes later the oil is in a layer on top of the water which statement explains why they do not mix": [
+"a negatively charged comb is held near a thin stream of water the water molecules near the comb tend to turn so that their hydrogen ends face the comb hexane molecules do not line up this way which statement explains this difference": [
 "",
-"These are switched. Which molecule has δ+ and δ− ends?",
-"Oil molecules have more mass than water molecules. Which molecule has δ+ and δ− ends?",
-"H and O are both nonmetals, so water has covalent bonds. Which molecule has δ+ and δ− ends?"
+"These are switched. Which kind of molecule has δ+ and δ− ends?",
+"Hexane molecules have more mass than water molecules. What does a charged comb attract?",
+"H and O are both nonmetals, so water has covalent bonds. What does a charged comb attract?"
 ]
 },
 "b-naming": {
