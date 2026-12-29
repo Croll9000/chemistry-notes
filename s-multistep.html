@@ -7,10 +7,10 @@
 <title>Multistep Conversions</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=dd45dcc214">
-<link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
-<link rel="stylesheet" href="setup.css?v=9850aa5c1f">
-<link rel="stylesheet" href="math-line.css?v=c3c2145db8">
+<link rel="stylesheet" href="site.css?v=6dedf4ae17">
+<link rel="stylesheet" href="boxes.css?v=8c05a11ebb">
+<link rel="stylesheet" href="setup.css?v=b36d55cbda">
+<link rel="stylesheet" href="math-line.css?v=927ce490e0">
 <link rel="stylesheet" href="work.css?v=7abc4132be">
 </head>
 <body>
@@ -118,7 +118,9 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=54381e09cb"></script>
+<script src="site.js?v=5512bafe24"></script>
+<script src="math-line.js?v=0de38dbe3b"></script>
+<script src="setup.js?v=d06b56227c"></script>
 <script src="work.js?v=10999041af"></script><script>AS.WORK.use()</script>
 <script>(function(){
 
@@ -132,7 +134,7 @@ A.$("#ex1").innerHTML=S.worked("Ex: Given 2H<sub>2</sub> + O<sub>2</sub> → 2H<
  ["<b>Step 3:</b> Convert moles of H<sub>2</sub>O into mass using its molar mass.",`${S.q("3.96","mol","H2O",1)}${S.cf("18.02","g","H2O",1,"mol","H2O",0,1)} = 71.4 ${S.u("g","H2O")}`],
  ["<b>All three steps in one line:</b>",`${S.q("8.00","g","H2",1)}${S.cf(1,"mol","H2","2.02","g","H2",1,1)}${S.cf(2,"mol","H2O",2,"mol","H2",1,1)}${S.cf("18.02","g","H2O",1,"mol","H2O",0,1)} = 71.4 ${S.u("g","H2O")}`]]);
 S.MoleMap(A.$("#map2"),{two:true});
-S.Converter(A.$("#st-host"),{make:l=>S.mkStoich(l),levels:[["mass","Mass to mass"],["mixed","Mixed units"]],map:true,how:"Read the problem. Fill each conversion factor in order: into moles of the given substance, the mole ratio, then out of moles of the target substance. Put the unit you want to cancel on the bottom."});
+S.Converter(A.$("#st-host"),{make:l=>S.mkStoich(l),levels:[["mass","Mass to mass"],["mixed","Mixed units"]],map:true,how:"Read the problem. Go from the given substance to its moles, use the mole ratio, and then go from moles to the unit you want. Every other unit cancels."});
 A.VocabCheck(A.$("#vc-host"),[{"s": "Converting grams of one substance to grams of another uses the ___ ratio from the balanced equation.", "a": "mole"}, {"s": "Grams are converted to moles by dividing by the ___.", "a": "molar mass"}]);
 A.QSet(A.$("#qs"),[
  {type:"mc",stem:"Which sequence of steps converts the mass of one substance into the mass of another substance in a reaction?",choices:["mass → mass","mass → moles → mass","mass → moles → moles → mass","mass → volume → mass"],ans:3,explain:"Mass of given → moles of given (molar mass) → moles of target (mole ratio) → mass of target (molar mass)."},
@@ -142,10 +144,8 @@ A.QSet(A.$("#qs"),[
  {type:"cr",stem:"Explain why 2.0 g of H<sub>2</sub> does not produce 2.0 g of H<sub>2</sub>O, even though the mole ratio of H<sub>2</sub> to H<sub>2</sub>O is 1 : 1.",parts:["Explanation"],model:["The mole ratio compares moles, not grams. One mole of H₂O (18.02 g) has a much greater mass than one mole of H₂ (2.02 g), so the same number of moles of water has a greater mass."],noCredit:"An answer that treats the mole ratio as a mass ratio."}]);
 
 })();</script>
-<script src="math-line.js?v=bb5dccd09f"></script>
-<script src="setup.js?v=9457817ca9"></script>
-<script src="calc-builder.js?v=1da0eb5fa0"></script>
-<script src="calc-questions.js?v=7943d9d37b"></script>
+<script src="calc-builder.js?v=decb5e8f76"></script>
+<script src="calc-questions.js?v=22062ca23c"></script>
 <script>AS.CALCPAD.lesson(document.getElementById("calcpad-host"),"s-multistep");</script>
 <script>AS.U3.addSources("s-multistep");AS.completion(document.querySelector(".wrap"),"s-multistep");AS.chrome("s-multistep");</script>
 </body>
