@@ -4,7 +4,7 @@ window.FIT_LOCKS={
  "spectrophotometer": "rmmtdq",
  "balance": "5pudqr",
  "hofmann": "i10uyn",
- "fumeHood": "izypwc",
+ "fumeHood": "1i7knfp",
  "buchner": "2s6bxc",
  "eyewash": "1s226it"
 };
