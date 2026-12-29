@@ -7,7 +7,7 @@
 <title>Ionization Energy</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=10e7af020b">
+<link rel="stylesheet" href="site.css?v=20e7167987">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -179,7 +179,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=dddf22fc4b"></script>
+<script src="site.js?v=50d62b1258"></script>
 <script>(function(){
 
 const A=AS, P=A.U3, T=P.T;
@@ -203,10 +203,10 @@ A.$("#li-art").innerHTML=(()=>{ const cx=150, cy=130, r1=44, r2=96; let s=`<svg 
   s+=T(cx,cy+r2+30,"lithium: 2-1",{fs:14})+T(560,118,"thicker wave = more energy",{fs:12,c:"#5f6b72",fw:500});
   return s+`</svg>`; })();
 A.$("#succ-art").innerHTML=(()=>{ const C=A.PLOT.C.line, pic=A.PLOT.html(A.PLOT.bars({W:520,H:330,aria:"Successive ionization energies of magnesium: 738, 1451, 7733 and 10,543 kilojoules per mole",key:[{c:C[0],name:"valence electrons (shell 3)",kind:"area"},{c:C[1],name:"inner electrons (shell 2)",kind:"area"}],y:{max:12000,step:2000,title:"Ionization energy (kJ/mol)"},x:{title:"Electron removed"},cats:[["1st",738],["2nd",1451],["3rd",7733],["4th",10543]].map(([n,v],i)=>({name:n,v,c:C[i<2?0:1]}))}));
-  return `<div class="fig-pair"><div class="col">${pic}<span class="muted" style="font-size:13px">Successive ionization energies of magnesium (NIST data).</span></div><div class="loc">${P.locPT([],{cur:12,w:300,label:"magnesium highlighted"})}</div></div>`; })();
+  return `<div class="fig-pair"><div class="col">${pic}<span class="muted" style="font-size:14px">Successive ionization energies of magnesium (NIST data).</span></div><div class="loc">${P.locPT([],{cur:12,w:300,label:"magnesium highlighted"})}</div></div>`; })();
 A.$("#per-art").innerHTML=P.barFig([11,12,13,14,15,16,17,18],"ie",{title:"Period 3 first ionization energies: generally increase",tcol:"#005ea3",hi:1600});
 A.$("#grp-art").innerHTML=P.barFig([3,11,19,37,55],"ie",{title:"Group 1 first ionization energies: decrease",tcol:"#c40000",color:"#E00000",hi:600});
-A.$("#trend-art").innerHTML=`<div class="col">`+P.miniPT({fill:Z=>{ const e=A.EL[Z]; return e.ie? A.heat(e.ie,350,2400).bg : null; },text:Z=>{ const e=A.EL[Z]; return e.ie? A.heat(e.ie,350,2400).fg : null; },stair:false,arrows:{h:"Ionization energy increases",v:"Ionization energy decreases"},label:"ionization energy trends"})+`<div class="muted" style="text-align:center;font-size:13px">Shading from measured first ionization energies: darker = higher first ionization energy.</div></div>`;
+A.$("#trend-art").innerHTML=`<div class="col">`+P.miniPT({fill:Z=>{ const e=A.EL[Z]; return e.ie? A.heat(e.ie,350,2400).bg : null; },text:Z=>{ const e=A.EL[Z]; return e.ie? A.heat(e.ie,350,2400).fg : null; },stair:false,arrows:{h:"Ionization energy increases",v:"Ionization energy decreases"},label:"ionization energy trends"})+`<div class="muted" style="text-align:center;font-size:14px">Shading from measured first ionization energies: darker = higher first ionization energy.</div></div>`;
 P.IonizeGame(A.$("#iz"));
 P.TrendSim(A.$("#sim1"),{record:"ie",mode:"period",meters:["charge","shells","inner","net","radius","ie"]});
 P.TrendSim(A.$("#sim2"),{record:"ie",mode:"group",meters:["charge","shells","inner","net","radius","ie"]});

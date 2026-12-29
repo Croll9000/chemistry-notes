@@ -7,7 +7,7 @@
 <title>Families of the Periodic Table</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=10e7af020b">
+<link rel="stylesheet" href="site.css?v=20e7167987">
 <link rel="stylesheet" href="boxes.css?v=ba0b0d69e1">
 </head>
 <body>
@@ -226,7 +226,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=dddf22fc4b"></script>
+<script src="site.js?v=50d62b1258"></script>
 <script>(function(){
 
 const A=AS, P=A.U3, T=P.T;
@@ -248,7 +248,7 @@ A.$("#hal-art").innerHTML=(()=>{ let s=`<svg viewBox="0 0 640 170" width="640" s
 A.$("#color-art").innerHTML=(()=>{ const L=[["Cu²⁺","#2f7fd6","blue"],["Ni²⁺","#3fa34d","green"],["Co²⁺","#e07aa0","pink"],["Fe³⁺","#d99a2b","yellow-orange"],["Zn²⁺","#f6fbfd","colorless"]];
   let s=`<svg viewBox="0 0 600 170" width="600" style="max-width:100%" role="img" aria-label="Solutions of transition metal ions in water">`;
   L.forEach(([ion,c,n],i)=>{ const x=30+i*114; s+=`<path d="M${x} 30v100q0 10 10 10h60q10 0 10-10V30" fill="#fff" stroke="#1b2328" stroke-width="2.5"/><path d="M${x+3} 60H${x+77}V128q0 9-9 9H${x+12}q-9 0-9-9z" fill="${c}" opacity=".85"/>`+T(x+40,155,ion,{fs:14})+T(x+40,22,n,{fs:12,c:"#5f6b72",fw:500}); });
-  return `<div class="col">`+s+`</svg><span class="muted" style="font-size:13px">Typical colors of some transition metal ions dissolved in water. Zinc ions are a common exception: colorless.</span></div>`; })();
+  return `<div class="col">`+s+`</svg><span class="muted" style="font-size:14px">Typical colors of some transition metal ions dissolved in water. Zinc ions are a common exception: colorless.</span></div>`; })();
 P.FamilyGame(A.$("#fg-host"));
 P.MatchGame(A.$("#fm-host"),{id:"fm",pairs:[["Alkali metals","Group 1. Most reactive metals; form 1+ ions."],["Alkaline earth metals","Group 2. Very reactive; form 2+ ions."],["Transition metals","Groups 3–12. Colored solutions and multiple oxidation states."],["Halogens","Group 17. Diatomic; contain all three phases at room temperature."],["Noble gases","Group 18. Unreactive and monatomic."],["Lanthanides","Atomic numbers 57–71. Metallic and reactive."],["Actinides","Atomic numbers 89–103. Radioactive metals."]],n:5});
 A.PTExplorer(A.$("#pt-host"),{modes:["family","valence","lewis"],mode:"family",start:17});
