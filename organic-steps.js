@@ -74,21 +74,48 @@ function sn1(m,g,C,X){ const w=RX.smi("O",2), v=RX.smi("O",3), o=w.map[0], u=v.m
 
 /* ---------- pictures ---------- */
 /* the molecules in rows that fit the width W. extra: atoms that come first in reading order keep their place */
-function flow(g,W,o={}){ const pos={}, plus=[], fr=RX.frags(g).map(ids=>{ const f=RX.sub(g,ids), l=RX.layout(f), ys=ids.map(i=>l.pos[i][1]), xs=ids.map(i=>l.pos[i][0]), y0=Math.min(...ys), x0=Math.min(...xs); return {ids,p:l.pos,x0,y0,w:Math.max(...xs)-x0,h:Math.max(...ys)-y0}; });
+function flow(g,W,o={}){ const pos={}, plus=[], fr=RX.frags(g).map(ids=>{ const f=RX.sub(g,ids), l=RX.layout(f), ys=ids.map(i=>l.pos[i][1]), wide=i=>{ const a=RX.at(g,i); return a.lab?Math.max(0,a.lab.replace(/<[^>]+>/g,"").length*4.8-12):0; }, y0=Math.min(...ys), x0=Math.min(...ids.map(i=>l.pos[i][0]-wide(i))); return {ids,p:l.pos,x0,y0,w:Math.max(...ids.map(i=>l.pos[i][0]+wide(i)))-x0,h:Math.max(...ys)-y0}; });
   /* far: more room between particles, so an arrow that starts at a lone pair doesn't cross the plus sign */ const gap=o.plus===false?44:o.far?86:62, pad=o.pad||30, rows=[]; let row=null; fr.forEach(f=>{ if(!row||row.w+gap+f.w>W-2*pad){ row={w:f.w,h:f.h,L:[f]}; rows.push(row); } else { row.w+=gap+f.w; row.h=Math.max(row.h,f.h); row.L.push(f); } });
-  const w=Math.max(o.min||0,...rows.map((r,i)=>r.w+(o.plus!==false&&i<rows.length-1?46:0)))+2*pad; let y=pad+(o.top||0); rows.forEach((r,ri)=>{ let x=(w-r.w)/2; r.L.forEach((f,i)=>{ if(i&&o.plus!==false) plus.push([x-(o.far?28:gap/2),y+r.h/2]); f.ids.forEach(id=>{ pos[id]=[f.p[id][0]-f.x0+x,f.p[id][1]-f.y0+y+(r.h-f.h)/2]; }); x+=f.w+gap; }); if(ri<rows.length-1&&o.plus!==false) plus.push([Math.min(w-14,x-gap/2),y+r.h/2]); y+=r.h+52; });
+  const w=Math.max(o.min||0,...rows.map((r,i)=>r.w+(o.plus!==false&&i<rows.length-1?46:0)))+2*pad; let y=pad+(o.top||0); rows.forEach((r,ri)=>{ let x=(w-r.w)/2; r.L.forEach((f,i)=>{ if(i&&o.plus!==false) plus.push([x-(o.far?33:gap/2),y+r.h/2]); f.ids.forEach(id=>{ pos[id]=[f.p[id][0]-f.x0+x,f.p[id][1]-f.y0+y+(r.h-f.h)/2]; }); x+=f.w+gap; }); if(ri<rows.length-1&&o.plus!==false) plus.push([Math.min(w-14,x-gap/2),y+r.h/2]); y+=r.h+52; });
   return {pos,plus,W:w,H:y-52+pad+(o.bot||0)}; }
 const plusSVG=L=>L.plus.map(([x,y])=>`<text x="${F(x)}" y="${F(y+7)}" text-anchor="middle" font-family="Inter,Arial" font-weight="700" font-size="22" fill="${GRAY}">+</text>`).join("");
 const svg=(L,s,o={})=>`<svg viewBox="0 0 ${F(L.W)} ${F(L.H)}" width="${F(L.W*(o.k||1.2))}" style="max-width:100%;height:auto;overflow:visible;display:block;margin:0 auto;touch-action:${o.touch||"auto"}" role="img" aria-label="${o.aria||"Structural formulas"}">${s}</svg>`;
-/* the charge of a two-letter symbol sits a little farther out, so it doesn't cover the second letter */
-function drawRX(g,P,o={}){ const far=g.atoms.filter(a=>a.ch&&a.el.length>1&&P[a.id]); if(!far.length) return RX.render(g,P,o); const h={atoms:g.atoms.map(a=>far.includes(a)?{...a,ch:0}:a),bonds:g.bonds};
-  return RX.render(h,P,{...o,lpG:g})+far.map(a=>{ const [x,y]=P[a.id], cx=F(x+20), cy=F(y-14), c=a.ch>0?"#005EA3":RED; return `<circle cx="${cx}" cy="${cy}" r="7" fill="#fff" stroke="${c}" stroke-width="1.5"/><text x="${cx}" y="${F(y-9.5)}" text-anchor="middle" font-family="Inter,Arial" font-weight="800" font-size="13" fill="${c}">${a.ch>0?"+":"−"}</text>`; }).join(""); }
+/* ---------- lone pairs, charges and curved arrows ----------
+   The lone pairs of an atom share the open space around it evenly, so they are never bunched on one side. The charge goes in a gap between them. */
+const TAU=2*Math.PI, wrap=a=>{ a=(a%TAU+TAU)%TAU; return a>Math.PI?a-TAU:a; }, sep=(a,b)=>Math.abs(wrap(a-b));
+const nbAng=(P,g,id)=>[...new Set(g.bonds.filter(b=>b.a===id||b.b===id).map(b=>b.a===id?b.b:b.a))].filter(v=>P[v]).map(v=>Math.atan2(P[v][1]-P[id][1],P[v][0]-P[id][0]));
+function lpAngles(P,g,id){ const n=RX.lpCount(g,id); if(!n) return []; const B=nbAng(P,g,id).sort((a,b)=>a-b); if(!B.length) return [...Array(n)].map((_,k)=>-Math.PI/2+k*TAU/Math.max(4,n));
+  const G=B.map((a,k)=>({a,w:k+1<B.length?B[k+1]-a:B[0]+TAU-a,n:0})); for(let k=0;k<n;k++){ let b=G[0]; G.forEach(x=>{ if(x.w/(x.n+1)>b.w/(b.n+1)+1e-6) b=x; }); b.n++; }
+  /* the second-best split when two atoms leave two equal gaps */ return G.flatMap(x=>[...Array(x.n)].map((_,k)=>wrap(x.a+x.w*(k+1)/(x.n+1)))); }
+const LPR=15, chR=a=>a.lab?26:22;
+function chAngle(P,g,id,L){ const D=nbAng(P,g,id).concat(L||lpAngles(P,g,id)); let best=-Math.PI/4, bs=1e9; for(let k=0;k<24;k++){ const a=-Math.PI/4+k*Math.PI/12, near=D.length?Math.min(...D.map(d=>sep(a,d))):9, c=Math.max(0,.72-near)*20+sep(a,-Math.PI/4); if(c<bs-1e-6){ bs=c; best=a; } } return wrap(best); }
+const dotPair=(A1,B1,r=2.3,op=1,c=INK)=>[A1,B1].map(q=>`<circle cx="${(+q[0]).toFixed(2)}" cy="${(+q[1]).toFixed(2)}" r="${(+r).toFixed(2)}" fill="${c}" opacity="${(+op).toFixed(2)}"/>`).join("");
+const pairAt=([x,y],a)=>{ const u=x+Math.cos(a)*LPR, v=y+Math.sin(a)*LPR, k=[-Math.sin(a)*3.5,Math.cos(a)*3.5]; return [[u+k[0],v+k[1]],[u-k[0],v-k[1]]]; };
+const bubble=(a,[x,y],ang,op=1)=>{ const c=a.ch>0?"#005EA3":RED, u=x+Math.cos(ang)*chR(a), v=y+Math.sin(ang)*chR(a); return `<g opacity="${(+op).toFixed(2)}"><circle cx="${u.toFixed(2)}" cy="${v.toFixed(2)}" r="7" fill="#fff" stroke="${c}" stroke-width="1.5"/><path d="M${(u-3.6).toFixed(2)} ${v.toFixed(2)}h7.2${a.ch>0?`M${u.toFixed(2)} ${(v-3.6).toFixed(2)}v7.2`:""}" stroke="${c}" stroke-width="1.8" fill="none"/></g>`; };
+const ARROW="#c2255c", q2=(s,c,e,t)=>{ const u=1-t; return [u*u*s[0]+2*u*t*c[0]+t*t*e[0],u*u*s[1]+2*u*t*c[1]+t*t*e[1]]; };
+const near5=(P,b)=>[(P[b[0]][0]+P[b[1]][0])/2,(P[b[0]][1]+P[b[1]][1])/2];
+/* the shape of an arrow: it stays clear of the other atoms, lone pairs and charges. {s,c,e} are the ends and the middle of the curve */
+function arrowShape(P,g,r,L,CH,more=[]){ const at=r.to.atom!=null, to=at?P[r.to.atom]:near5(P,r.to.bond), short=!!(r.from.bond&&at&&r.from.bond.includes(r.to.atom)); let list; let pick=-1;
+  if(r.from.atom!=null){ const o=P[r.from.atom], dir=Math.atan2(to[1]-o[1],to[0]-o[0]), A1=L[r.from.atom]||[]; list=A1.map((a,k)=>({p:[o[0]+Math.cos(a)*(LPR+6),o[1]+Math.sin(a)*(LPR+6)],k,f:sep(a,dir)*9})); if(!list.length) list=[{p:o,k:-1,f:0}]; } else list=[{p:near5(P,r.from.bond),k:-1,f:0}];
+  const ends=new Set([r.from.atom,r.to.atom,...(r.from.bond||[]),...(r.to.bond||[])].filter(v=>v!=null)), ob=more.slice(); g.atoms.forEach(a=>{ const q=P[a.id]; if(!q) return; if(!ends.has(a.id)) ob.push([q,13]); (L[a.id]||[]).forEach((z,k)=>{ if(!(a.id===r.from.atom)) ob.push([[q[0]+Math.cos(z)*LPR,q[1]+Math.sin(z)*LPR],8]); }); if(a.ch) ob.push([[q[0]+Math.cos(CH[a.id])*chR(a),q[1]+Math.sin(CH[a.id])*chR(a)],11]); });
+  g.bonds.forEach(b=>{ const p=P[b.a], q=P[b.b]; if(!p||!q||r.from.bond&&r.from.bond.includes(b.a)&&r.from.bond.includes(b.b)) return; for(let k=.2;k<.85;k+=.15) ob.push([[p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k],5]); });
+  let best=null; list.forEach(z=>{ const dx=to[0]-z.p[0], dy=to[1]-z.p[1], d=Math.hypot(dx,dy)||1, n=[-dy/d,dx/d], m=[(z.p[0]+to[0])/2,(z.p[1]+to[1])/2], base=Math.max(20,Math.min(60,d*.42)), sh=short||d<34;
+    [1,-1].forEach(sg=>(sh?[1]:[.7,1,1.5,2.1,2.8]).forEach(f=>{ let q; if(sh) q={s:[z.p[0]+n[0]*sg*7,z.p[1]+n[1]*sg*7],c:[m[0]+n[0]*sg*26,m[1]+n[1]*sg*26],e:[to[0]+n[0]*sg*13-dx/d*3,to[1]+n[1]*sg*13-dy/d*3]}; else { const c=[m[0]+n[0]*base*f*sg,m[1]+n[1]*base*f*sg], v=Math.hypot(c[0]-to[0],c[1]-to[1])||1; q={s:z.p,c,e:at?[to[0]+(c[0]-to[0])/v*14,to[1]+(c[1]-to[1])/v*14]:to}; }
+      let hit=0; for(let t=.08;t<=1;t+=.04){ const u=q2(q.s,q.c,q.e,t); ob.forEach(([w,R])=>{ const dd=Math.hypot(u[0]-w[0],u[1]-w[1]); if(dd<R) hit+=(R-dd)*(R<6?.6:1); }); } q.score=hit*3+f*4+z.f+(q.c[1]>Math.min(q.s[1],q.e[1])+2?2:0); q.k=z.k; q.sh=sh; if(!best||q.score<best.score) best=q; })); });
+  return best; }
+/* all the arrows of one picture. The long ones choose first, and the short ones stay clear of them. plus = where the plus signs are */
+function arrowShapes(P,g,A1,L,CH,plus=[]){ const more=plus.map(z=>[z,11]), S=A1.map(r=>({r,own:!!(r.from.bond&&r.to.atom!=null&&r.from.bond.includes(r.to.atom))})); S.slice().sort((a,b)=>a.own-b.own).forEach(z=>{ z.q=arrowShape(P,g,z.r,L,CH,more); for(let t=0;t<=1;t+=.08) more.push([q2(z.q.s,z.q.c,z.q.e,t),9]); }); return S.map(z=>z.q); }
+function arrowDraw(q,op=1,head=1,c=ARROW,w=2.4){ const tx=q.e[0]-q.c[0], ty=q.e[1]-q.c[1], l=Math.hypot(tx,ty)||1, u=[tx/l,ty/l], HL=(q.sh?9:11)*head, HW=(q.sh?4:4.6)*head, b=[q.e[0]-u[0]*HL*.8,q.e[1]-u[1]*HL*.8], f=v=>v.toFixed(2), d=`M${f(q.s[0])} ${f(q.s[1])}Q${f(q.c[0]+(b[0]-q.e[0])*.5)} ${f(q.c[1]+(b[1]-q.e[1])*.5)} ${f(b[0])} ${f(b[1])}`;
+  return `<g opacity="${(+op).toFixed(2)}"><path d="${d}" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".85"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>${head>.02?`<path d="M${f(q.e[0])} ${f(q.e[1])}L${f(q.e[0]-u[0]*HL-u[1]*HW)} ${f(q.e[1]-u[1]*HL+u[0]*HW)}L${f(q.e[0]-u[0]*HL+u[1]*HW)} ${f(q.e[1]-u[1]*HL-u[0]*HW)}Z" fill="${c}"/>`:""}</g>`; }
+function drawRX(g,P,o={}){ const full=o.full||g, L={}, CH={}, bare={atoms:g.atoms.map(a=>a.ch?{...a,ch:0}:a),bonds:g.bonds}; g.atoms.forEach(a=>{ if(!P[a.id]) return; L[a.id]=o.allLP?lpAngles(P,full,a.id):[]; if(a.ch) CH[a.id]=chAngle(P,full,a.id,L[a.id]); });
+  let s=RX.render(bare,P,{op:o.op,hl:o.hl,bcol:o.bcol}); g.atoms.forEach(a=>{ if(!P[a.id]) return; L[a.id].forEach(z=>{ s+=dotPair(...pairAt(P[a.id],z)); }); if(a.ch) s+=bubble(a,P[a.id],CH[a.id]); });
+  arrowShapes(P,g,o.arrows||[],L,CH,o.plus).forEach(q=>{ s+=arrowDraw(q); }); return s; }
 /* where the letters stop */
 const gapA=a=>a.lab?Math.max(14,a.lab.replace(/<[^>]+>/g,"").length*5.2):a.el==="H"?9:a.el.length>1?14:11;
 /* lines of one bond, the k-th of them red and dashed (it breaks) or green (it is new) */
 function bondSVG(P,g,b,o={}){ const p=P[b.a], q=P[b.b], dx=q[0]-p[0], dy=q[1]-p[1], d=Math.hypot(dx,dy)||1, ux=dx/d, uy=dy/d, ga=gapA(RX.at(g,b.a)), gb=gapA(RX.at(g,b.b)), off=b.o===1?[0]:b.o===2?[-3.8,3.8]:[-6,0,6];
   return off.map((k,i)=>{ const sp=i<(o.n||0), c=sp?o.c:INK; return `<line x1="${F(p[0]+ux*ga-uy*k)}" y1="${F(p[1]+uy*ga+ux*k)}" x2="${F(q[0]-ux*gb-uy*k)}" y2="${F(q[1]-uy*gb+ux*k)}" stroke="${c}" stroke-width="${sp?3.2:2.4}" stroke-linecap="round"${sp&&o.dash?' stroke-dasharray="5 5"':""}/>`; }).join(""); }
-function atoms(g,P,o={}){ return drawRX({atoms:g.atoms,bonds:[]},P,{hl:o.hl}); }
+function atoms(g,P,o={}){ return drawRX({atoms:g.atoms,bonds:[]},P,{hl:o.hl,full:g}); }
 function picture(g,W,mark={},o={}){ const L=flow(g,W,o); return svg(L,plusSVG(L)+g.bonds.map(b=>bondSVG(L.pos,g,b,mark[key(b.a,b.b)]||{})).join("")+atoms(g,L.pos,o),o); }
 const markOf=(list,c,dash)=>{ const m={}; list.forEach(([a,b])=>{ const k=key(a,b); m[k]=m[k]||{n:0,c,dash}; m[k].n++; }); return m; };
 /* the ends of a polymer chain keep going: three dots on each open bond */
@@ -246,14 +273,14 @@ function charges(g,P,tags){ return (tags||[]).map(t=>{ const [x,y]=P[t[0]], dx=t
 const spot=(xs,w)=>{ const x=xs[w[0]], id=v=>typeof v==="string"?x.atoms.find(a=>a.el===v).id:(x.map?x.map[v]:x.atoms[v].id); return w.length>2?{bond:[id(w[1]),id(w[2])]}:{atom:id(w[1])}; };
 O.mechFig=function(list,arrows,o={}){ const xs=list.map((s,i)=>species(s,i+1)), G=RX.merge(...xs), L=flow(G,o.W||560,{top:14,bot:8,plus:o.plus,far:(arrows||[]).length>0}), ar=(arrows||[]).map(a=>({from:spot(xs,a.from),to:spot(xs,a.to),bend:a.bend})); ar.forEach(a=>{ if(a.from.bond) a.from.dy=a.dy; });
   const tg=(o.tags||[]).map(t=>[spot(xs,t[0]).atom,t[1],t[2],t[3]]), hl={}; (o.hl||[]).forEach(([w,c])=>{ const s=spot(xs,w); (s.bond||[s.atom]).forEach(i=>hl[i]=c); });
-  return svg(L,plusSVG(L)+drawRX(G,L.pos,{arrows:ar,allLP:true,hl})+charges(G,L.pos,tg),{aria:o.aria,k:o.k}); };
+  return svg(L,plusSVG(L)+drawRX(G,L.pos,{arrows:ar,allLP:true,hl,plus:L.plus})+charges(G,L.pos,tg),{aria:o.aria,k:o.k}); };
 
 /* ---------- 3. Draw the curved arrows ---------- */
 const lonePair=(g,i)=>RX.lpCount(g,i)>0;
 function arrowBoard(pic,G,o){ /* o: arrows (the answers), W, done(), msg, tags */ const L=flow(G,o.W,{top:26,bot:16,far:true}), P=L.pos, C=colors(G), got=[], left=o.arrows.slice(); let lock=false, dr=null, pick=null;
   const kf=e=>e.atom!=null?"a"+C.get(e.atom):"b"+bkey(C,e.bond), mid=e=>e.atom!=null?P[e.atom]:near4(P,...e.bond), srcs=G.atoms.filter(a=>lonePair(G,a.id)).map(a=>({atom:a.id})).concat(G.bonds.map(b=>({bond:[b.a,b.b]}))), ends=G.atoms.map(a=>({atom:a.id})).concat(G.bonds.map(b=>({bond:[b.a,b.b]})));
   const same=(e,f)=>e&&f&&(e.atom!=null?e.atom===f.atom:f.bond&&key(...e.bond)===key(...f.bond));
-  function draw(d){ const p=dr?dr.s:pick, m=p&&mid(p); pic.innerHTML=svg(L,(p?p.atom!=null?`<circle cx="${F(m[0])}" cy="${F(m[1])}" r="20" fill="#CDEAF3" stroke="${TEAL}" stroke-width="2"/>`:`<line x1="${F(P[p.bond[0]][0])}" y1="${F(P[p.bond[0]][1])}" x2="${F(P[p.bond[1]][0])}" y2="${F(P[p.bond[1]][1])}" stroke="#CDEAF3" stroke-width="22" stroke-linecap="round"/>`:"")+plusSVG(L)+drawRX(G,P,{arrows:got,allLP:true})+charges(G,P,o.tags)+(lock?"":ends.map((e,i)=>{ const q=mid(e); return e.atom!=null?`<circle cx="${F(q[0])}" cy="${F(q[1])}" r="${RX.el(G,e.atom)==="H"?14:20}" fill="transparent" class="os-atom" tabindex="0" role="button" data-i="${i}" aria-label="${RX.el(G,e.atom)}${lonePair(G,e.atom)?" with a lone pair":""}"/>`:`<circle cx="${F(q[0])}" cy="${F(q[1])}" r="10" fill="transparent" class="os-atom" tabindex="0" role="button" data-i="${i}" aria-label="${RX.el(G,e.bond[0])} to ${RX.el(G,e.bond[1])} bond"/>`; }).join(""))+
+  function draw(d){ const p=dr?dr.s:pick, m=p&&mid(p); pic.innerHTML=svg(L,(p?p.atom!=null?`<circle cx="${F(m[0])}" cy="${F(m[1])}" r="20" fill="#CDEAF3" stroke="${TEAL}" stroke-width="2"/>`:`<line x1="${F(P[p.bond[0]][0])}" y1="${F(P[p.bond[0]][1])}" x2="${F(P[p.bond[1]][0])}" y2="${F(P[p.bond[1]][1])}" stroke="#CDEAF3" stroke-width="22" stroke-linecap="round"/>`:"")+plusSVG(L)+drawRX(G,P,{arrows:got,allLP:true,plus:L.plus})+charges(G,P,o.tags)+(lock?"":ends.map((e,i)=>{ const q=mid(e); return e.atom!=null?`<circle cx="${F(q[0])}" cy="${F(q[1])}" r="${RX.el(G,e.atom)==="H"?14:20}" fill="transparent" class="os-atom" tabindex="0" role="button" data-i="${i}" aria-label="${RX.el(G,e.atom)}${lonePair(G,e.atom)?" with a lone pair":""}"/>`:`<circle cx="${F(q[0])}" cy="${F(q[1])}" r="10" fill="transparent" class="os-atom" tabindex="0" role="button" data-i="${i}" aria-label="${RX.el(G,e.bond[0])} to ${RX.el(G,e.bond[1])} bond"/>`; }).join(""))+
       (d?`<path d="M${F(m[0])} ${F(m[1])}Q${F((m[0]+d[0])/2)} ${F((m[1]+d[1])/2-34)} ${F(d[0])} ${F(d[1])}" fill="none" stroke="#c2255c" stroke-width="2.6" stroke-dasharray="6 5" pointer-events="none"/>`:""),{aria:"Drag from a pair of electrons to where it goes"}); }
   function put(s,t){ pick=null; const isSrc=s.bond||lonePair(G,s.atom); const j=left.findIndex(a=>kf(a.from)===kf(s)&&kf(a.to)===kf(t)&&(a.from.bond&&a.to.atom!=null&&a.from.bond.includes(a.to.atom)?s.bond.includes(t.atom):true));
     if(j>=0){ const a=left.splice(j,1)[0]; got.push({...a,from:{...a.from,...s},to:{...a.to,...t}}); if(!left.length) lock=true; draw(); o.hit(left.length); if(lock) o.done(); return; }
@@ -271,7 +298,7 @@ function arrowBoard(pic,G,o){ /* o: arrows (the answers), W, done(), msg, tags *
   pic.addEventListener("pointermove",e=>{ if(!dr) return; if(Math.hypot(e.clientX-dr.x0,e.clientY-dr.y0)>6) dr.far=1; if(dr.far) draw(xy(e)); });
   pic.addEventListener("pointerup",e=>{ if(!dr) return; const d=dr; dr=null; if(!d.far) return tap(d.s); const [x,y]=xy(e), t=hit(x,y,d.s); if(t) put(d.s,t); else draw(); }); pic.addEventListener("pointercancel",()=>{ dr=null; draw(); });
   pic.addEventListener("keydown",e=>{ const t=e.target.closest(".os-atom"); if(t&&!lock&&(e.key==="Enter"||e.key===" ")){ e.preventDefault(); const i=t.dataset.i; tap(ends[+i]); const n=pic.querySelector(`[data-i="${i}"]`); if(n) n.focus(); } });
-  draw(); return {show(){ return svg(L,plusSVG(L)+drawRX(G,P,{arrows:o.arrows,allLP:true}),{}); }}; }
+  draw(); return {show(){ return svg(L,plusSVG(L)+drawRX(G,P,{arrows:o.arrows,allLP:true,plus:L.plus}),{}); }}; }
 
 O.arrowGame=function(host,o){ const g=A.Game(host,{how:o.how||"Drag from a pair of electrons to the place where it goes. An arrow starts at a lone pair or at the middle of a bond. You can also click the electrons and then click where they go."}); g.root.classList.add("os-game");
   const items=o.items.map(x=>({x,res:RX.react({m1:O.parse(x.a),m2:x.b?O.parse(x.b):null,R:new Set(x.R)})})); const nav=(g.root._os=items,rounds(g.stage,items.length,i=>{ if(i!==at) load(i); })), q=el("div","os-q"), work=el("div","os-work"); g.stage.append(q,work); let at=-1; g.button("Next question",()=>load((at+1)%items.length),"ghost");
@@ -303,7 +330,7 @@ O.siteGame=function(host,o){ const g=A.Game(host,{how:o.how||"First click the at
 /* ---------- sources: added after the ones that the page already has ---------- */
 O.cite=list=>document.addEventListener("DOMContentLoaded",()=>{ const w=document.querySelector(".wrap"); if(!w) return; let b=w.querySelector(".sources"); if(!b){ b=A.h("section",{class:"sources"}); b.innerHTML="<h3>Data Sources</h3><ol></ol>"; const lc=w.querySelector(".part.lc"); lc?w.insertBefore(b,lc):w.append(b); } list.forEach(x=>b.querySelector("ol").append(el("li","",x))); });
 O.STEPS={build,flow,print,colors,parse};
-O.draw={flow,drawRX,plusSVG,gapA};
+O.draw={flow,drawRX,plusSVG,gapA,lpAngles,chAngle,dotPair,pairAt,bubble,arrowShapes,arrowDraw,wrap};
 })();
 
 /* On a wide screen, shrink a reaction picture or equation just enough to keep it on one row. */
