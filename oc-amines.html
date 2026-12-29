@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="lewis-builder.css?v=056bcea6ea">
 <link rel="stylesheet" href="organic-builder.css?v=89b639e624">
 <link rel="stylesheet" href="work.css?v=7abc4132be">
-<link rel="stylesheet" href="naming.css?v=c602c4a07b">
+<link rel="stylesheet" href="naming.css?v=8486987e09">
 <link rel="stylesheet" href="boxes.css?v=8c05a11ebb">
 </head>
 <body>
@@ -65,13 +65,18 @@
     <div class="body">
       <div class="prose"><p>Name an amine with a number, the parent chain and the ending -amine: CH<sub>3</sub>CH(NH<sub>2</sub>)CH<sub>2</sub>CH<sub>3</sub> is 2-butanamine. Number from the end closer to the N.</p>
 <p>Name an amide with the parent chain and the ending -amide: CH<sub>3</sub>CH<sub>2</sub>CONH<sub>2</sub> is propanamide. Like an acid, the C=O carbon is carbon 1 and is counted in the chain, so no number is needed.</p>
-<div class="pr-slot" data-fig="0"></div></div><!--/prose-->
+<div class="pr-slot" data-fig="0"></div>
+<p>To name an amine or an amide:</p>
+<ol class="pr-steps"><li><b>Find the N, and decide if it is an amine or an amide.</b> N on a carbon with no C=O: amine, <b><span class="nm-nb">-amine</span></b>. N on a C=O carbon: amide, <b><span class="nm-nb">-amide</span></b>.</li>
+<li><b>Find the longest chain that includes the carbon with the N.</b> In an amide this is the C=O carbon, and it counts. Drop the final -e of the alkane and add the ending: propan<s>e</s> → propanamine or propanamide.</li>
+<li><b>Number the chain from the end closer to the N.</b><ul><li>Amine: write the number for chains of 3 or more carbons, as in 1-propanamine.</li><li>Amide: the C=O carbon is always carbon 1, and the number is left out.</li></ul></li>
+<li><b>Name each branch and give its number.</b> Use the numbers from step 3.</li>
+<li><b>Put the parts together.</b> Check the ending once more, because <span class="nm-nb">-amine</span> and <span class="nm-nb">-amide</span> differ by one letter.</li></ol></div><!--/prose-->
 <ul>
         <li><span class="kr">Amine: number + parent chain + -amine (1-propanamine).</span></li>
         <li><span class="kb">Amide: parent chain + -amide, counting the C=O carbon (propanamide).</span></li>
       </ul>
       <div class="t7-fig" id="f-nm"></div>
-      <div id="st-fn"></div>
 
     </div>
   </section>
@@ -166,7 +171,7 @@
 <script src="site.js?v=2a0056a1b5"></script>
 <script src="lewis-builder.js?v=36513c91e9"></script>
 <script src="organic-builder.js?v=0c5786e33a"></script>
-<script src="naming.js?v=b531df158f"></script>
+<script src="naming.js?v=c8ca7105b5"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -184,7 +189,6 @@ O.FormulaGame(A.$("#fw-host"),{pools:["amine", "amide"]});
 O.DrawGame(A.$("#ds-host"),{pools:["amine", "amide"],n:8});
 O.DrawGame(A.$("#dk-host"),{pools:["amine", "amide"],n:8,style:"skel"});
 const N=A.NAMING, E=id=>A.$("#"+id);
-N.rules(E("st-fn"),[["Find the N, and decide if it is an amine or an amide.", ["N on a carbon with no C=O: amine, <b>-amine</b>. N on a C=O carbon: amide, <b>-amide</b>."]], ["Find the longest chain that includes the carbon with the N.", ["In an amide this is the C=O carbon, and it counts. Drop the final -e of the alkane and add the ending: propan<s>e</s> → propanamine or propanamide."]], ["Number the chain from the end closer to the N.", ["Amine: write the number for chains of 3 or more carbons, as in 1-propanamine.", "Amide: the C=O carbon is always carbon 1, and the number is left out."]], ["Name each branch and give its number.", ["Use the numbers from step 3."]], ["Put the parts together.", ["Check the ending once more, because -amine and -amide differ by one letter."]]]);
 N.tabs(E("wt-fn"),[{"smi": "CCCN"}, {"smi": "CCCC(N)=O"}, {"smi": "CCC(N)C"}, {"smi": "CC(C)CC(N)=O"}]);
 N.Game(E("sg-host"),{"list": ["CN", "CCN", "CCCN", "CC(N)C", "CCCCN", "CCC(N)C", "CC(C)CCN", "CC(C)CN", "CC(N)=O", "CCC(N)=O", "CCCC(N)=O", "CCCCC(N)=O", "CC(C)C(N)=O", "CC(C)CC(N)=O"], "classes": ["amine", "amide"]});
 N.sources(["Rules for naming: P. Flowers, K. Theopold, R. Langley and W. R. Robinson, <i>Chemistry 2e</i>, OpenStax, Section 20.4."]);

@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="lewis-builder.css?v=056bcea6ea">
 <link rel="stylesheet" href="organic-builder.css?v=89b639e624">
 <link rel="stylesheet" href="work.css?v=7abc4132be">
-<link rel="stylesheet" href="naming.css?v=c602c4a07b">
+<link rel="stylesheet" href="naming.css?v=8486987e09">
 <link rel="stylesheet" href="boxes.css?v=8c05a11ebb">
 </head>
 <body>
@@ -91,8 +91,13 @@
     <div class="body">
       <div class="prose"><p>Molecules with functional groups are named much like branched hydrocarbons. The main change is what comes first. In a hydrocarbon, the longest chain and the branches decide the numbers. Here, the functional group does: the parent chain has to include its carbon, and the numbering starts from the end closer to it.</p>
 <p>Most groups change the ending of the name. Halogens are the exception, because they are named in front of the chain, like branches. Ethers and esters have a chain on each side of an O, so both chains get a name.</p>
-<p>Some books put the number right before the ending, as in butan-2-ol. This is the same molecule as 2-butanol.</p></div><!--/prose-->
-      <div id="st-fg"></div>
+<p>Some books put the number right before the ending, as in butan-2-ol. This is the same molecule as 2-butanol.</p>
+<p>To name a molecule with a functional group:</p>
+<ol class="pr-steps"><li><b>Find the functional group. It tells you the ending.</b> <span class="nm-nb">–OH</span>: <span class="nm-nb">-ol</span>. C=O at the end: <span class="nm-nb">-al</span>. C=O in the middle: <span class="nm-nb">-one</span>. <span class="nm-nb">–COOH</span>: <span class="nm-nb">-oic</span> acid. N: <span class="nm-nb">-amine</span> or <span class="nm-nb">-amide</span>.</li>
+<li><b>Find the longest chain that includes the carbon with the group.</b> Start with the name of the alkane that has this many carbons. Drop the final -e and add the ending: butan<s>e</s> + <span class="nm-nb">-ol</span> → butanol.</li>
+<li><b>Number the chain from the end closer to the group.</b> Write the number in front of the parent name, as in 2-butanol.<ul><li>A C=O at the end of the chain (aldehyde, organic acid or amide) is always carbon 1, so its number is left out.</li></ul></li>
+<li><b>Name each branch and give its number.</b> Use <span class="nm-nb">-yl</span>, di-, tri- and alphabetical order, as for hydrocarbons.</li>
+<li><b>Put the parts together.</b> Branches come first, then the number of the group, then the parent chain with its ending.</li></ol></div><!--/prose-->
 
     </div>
   </section>
@@ -118,7 +123,7 @@
 <script src="lewis-builder.js?v=36513c91e9"></script>
 <script src="organic-builder.js?v=0c5786e33a"></script>
 <script src="flow.js?v=d27e179d54"></script>
-<script src="naming.js?v=b531df158f"></script>
+<script src="naming.js?v=c8ca7105b5"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -132,12 +137,6 @@ const N=A.NAMING, E=id=>A.$("#"+id);
 A.FLOW.mount(E("f-flow"),{W:900,aria:"If a molecule has a C=O, the other atoms on that carbon decide the class: organic acid with –OH, ester with –O–C, amide with N, aldehyde with H, ketone with two carbons. Without a C=O, –OH is an alcohol, –O– between carbons is an ether, N is an amine and a halogen is a halide.",steps:[{id:"q",ask:"Is there a C=O?",to:[
  ["Yes",[{id:"c",ask:"What else is on the C=O carbon?",to:[["–OH",[{id:"c1",t:"Organic acid",c:"red",end:true}]],["–O–C",[{id:"c2",t:"Ester",c:"red",end:true}]],["N",[{id:"c3",t:"Amide",c:"red",end:true}]],["H",[{id:"c4",t:"Aldehyde",c:"red",end:true}]],["Two carbons",[{id:"c5",t:"Ketone",c:"red",end:true}]]]}]],
  ["No",[{id:"n",ask:"Which atoms are there besides C and H?",to:[["–OH",[{id:"n1",t:"Alcohol",c:"blue",end:true}]],["–O–",[{id:"n2",t:"Ether",c:"blue",end:true}]],["N",[{id:"n3",t:"Amine",c:"blue",end:true}]],["F, Cl, Br, I",[{id:"n4",t:"Halide",c:"blue",end:true}]]]}]]]}]});
-N.rules(E("st-fg"),[
- ["Find the functional group. It tells you the ending.",["–OH: -ol. C=O at the end: -al. C=O in the middle: -one. –COOH: -oic acid. N: -amine or -amide."]],
- ["Find the longest chain that includes the carbon with the group.",["Start with the name of the alkane that has this many carbons. Drop the final -e and add the ending: butan<s>e</s> + -ol → butanol."]],
- ["Number the chain from the end closer to the group.",["Write the number in front of the parent name, as in 2-butanol.","A C=O at the end of the chain (aldehyde, organic acid or amide) is always carbon 1, so its number is left out."]],
- ["Name each branch and give its number.",["Use -yl, di-, tri- and alphabetical order, as for hydrocarbons."]],
- ["Put the parts together.",["Branches come first, then the number of the group, then the parent chain with its ending."]]]);
 N.tabs(E("wt-fg"),[{smi:"CC(O)CC"},{smi:"CC(C)CC(C)=O"},{smi:"CC(C)C(=O)O"}]);
 N.sources(["Rules for naming: P. Flowers, K. Theopold, R. Langley and W. R. Robinson, <i>Chemistry 2e</i>, OpenStax, Section 20.2, 20.3 and 20.4."]);
 A.VocabCheck(A.$("#vc-host"),[{"s": "An atom or group of atoms added to a hydrocarbon chain is a ___ group.", "a": "functional"}, {"s": "In a general formula, the letter ___ stands for the hydrocarbon chain.", "a": "R"}, {"s": "A carbon double bonded to an oxygen is a ___.", "a": "carbonyl"}]);

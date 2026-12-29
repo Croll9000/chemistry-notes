@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="lewis-builder.css?v=056bcea6ea">
 <link rel="stylesheet" href="organic-builder.css?v=89b639e624">
 <link rel="stylesheet" href="work.css?v=7abc4132be">
-<link rel="stylesheet" href="naming.css?v=c602c4a07b">
+<link rel="stylesheet" href="naming.css?v=8486987e09">
 <link rel="stylesheet" href="boxes.css?v=8c05a11ebb">
 </head>
 <body>
@@ -50,13 +50,17 @@
     <div class="body">
       <div class="prose"><p>Ethers are named by naming the two chains on either side of the oxygen as branches (-yl), in alphabetical order, followed by the word "ether." CH<sub>3</sub>OCH<sub>2</sub>CH<sub>3</sub> has a methyl group and an ethyl group, so it is ethyl methyl ether. If both chains are the same, use di-: CH<sub>3</sub>CH<sub>2</sub>OCH<sub>2</sub>CH<sub>3</sub> is diethyl ether. A newer naming style names the shorter chain plus -oxy- in front of the longer chain, so ethyl methyl ether is also called methoxyethane.</p>
 <p>Ethers have no parent chain and no numbers in this style of naming. The O splits the molecule into two chains, and each chain gets a name. You may also see the smaller chain written first, as in methyl ethyl ether, which is the same molecule.</p>
-<div class="pr-slot" data-fig="0"></div></div><!--/prose-->
+<div class="pr-slot" data-fig="0"></div>
+<p>To name an ether:</p>
+<ol class="pr-steps"><li><b>Find the O between two carbons.</b> Check that neither carbon next to the O has a C=O. That would be an ester.</li>
+<li><b>Name the chain on each side of the O.</b> Count the carbons from the O to the end of the chain, and use <span class="nm-nb">-yl</span>: 1 is methyl, 2 is ethyl, 3 is propyl.</li>
+<li><b>Put the two names in alphabetical order.</b> If the two chains are the same, write the name once with di-.</li>
+<li><b>End with the word ether.</b> Each part is a separate word: ethyl methyl ether.</li></ol></div><!--/prose-->
 <ul>
         <li><span class="kr">Name: chain 1 (-yl) + chain 2 (-yl), in alphabetical order, + ether.</span></li>
         <li>Same two chains: di- (dimethyl ether, diethyl ether).</li>
       </ul>
       <div class="t7-fig" id="f-nm"></div>
-      <div id="st-fn"></div>
 
     </div>
   </section>
@@ -150,7 +154,7 @@
 <script src="site.js?v=97d9a28030"></script>
 <script src="lewis-builder.js?v=36513c91e9"></script>
 <script src="organic-builder.js?v=0c5786e33a"></script>
-<script src="naming.js?v=b531df158f"></script>
+<script src="naming.js?v=c8ca7105b5"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -167,7 +171,6 @@ O.FormulaGame(A.$("#fw-host"),{pools:["ether"]});
 O.DrawGame(A.$("#ds-host"),{pools:["ether"],n:8});
 O.DrawGame(A.$("#dk-host"),{pools:["ether"],n:8,style:"skel"});
 const N=A.NAMING, E=id=>A.$("#"+id);
-N.rules(E("st-fn"),[["Find the O between two carbons.", ["Check that neither carbon next to the O has a C=O. That would be an ester."]], ["Name the chain on each side of the O.", ["Count the carbons from the O to the end of the chain, and use -yl: 1 is methyl, 2 is ethyl, 3 is propyl."]], ["Put the two names in alphabetical order.", ["If the two chains are the same, write the name once with di-."]], ["End with the word ether.", ["Each part is a separate word: ethyl methyl ether."]]]);
 N.tabs(E("wt-fn"),[{"smi": "CCCOCC"}, {"smi": "CCOCC"}, {"smi": "COCCC"}]);
 N.Game(E("sg-host"),{"list": ["COC", "CCOC", "CCOCC", "CCCOC", "COCCC", "CCCOCC", "CCOCCC", "CCCOCCC", "CCCCOC", "CCCCOCC"]});
 N.sources(["Rules for naming: P. Flowers, K. Theopold, R. Langley and W. R. Robinson, <i>Chemistry 2e</i>, OpenStax, Section 20.2."]);

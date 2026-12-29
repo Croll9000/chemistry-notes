@@ -8,8 +8,6 @@
 .nm-two figcaption{color:#1b2328;font:400 16px/1.4 var(--f-body,Inter,Arial,sans-serif)}
 .nm-do .nm-mk{display:inline-block;width:18px;height:18px;margin-right:6px;vertical-align:-3px}
 /* rules: the step at the left and how to do it at the right */
-.nm-rules{margin:12px 0 6px}.nm-rules .wo-do{align-items:flex-start;text-align:left}
-.nm-rules .wo-do>p{margin:0;font:400 17px/1.5 var(--f-body,Inter,Arial,sans-serif);text-indent:0}.nm-rules .wo-do>p+p{margin-top:6px}
 .nm-key{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin:10px 0 0;font:400 14px/1.4 var(--f-body,Inter,Arial,sans-serif)}
 .nm-key span::before{content:"";display:inline-block;width:18px;height:12px;margin-right:6px;border-radius:6px;vertical-align:-1px;background:var(--k)}
 /* the parts of a name, with what each one means under it */

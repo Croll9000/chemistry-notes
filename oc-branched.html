@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="lewis-builder.css?v=056bcea6ea">
 <link rel="stylesheet" href="organic-builder.css?v=89b639e624">
 <link rel="stylesheet" href="work.css?v=7abc4132be">
-<link rel="stylesheet" href="naming.css?v=c602c4a07b">
+<link rel="stylesheet" href="naming.css?v=8486987e09">
 <link rel="stylesheet" href="boxes.css?v=8c05a11ebb">
 </head>
 <body>
@@ -49,7 +49,13 @@
     <div class="body">
       <div class="prose"><p>Branched names are put together in a set order: branch location number + branch name + parent chain name. For the molecule below, the parent chain has 6 carbons with single bonds, so it is hexane. A methyl group sits on carbon 2 when the chain is numbered from the end closest to the branch. The name is 2-methylhexane.</p>
 <div class="pr-slot" data-fig="0"></div>
-<p>If the same branch appears more than once, use di- (2), tri- (3) or tetra- (4) and give every location: 2,3-dimethylbutane. Numbers are separated by commas, and numbers are joined to words by hyphens. Different branches are listed in alphabetical order (ethyl before methyl), and the prefixes di- and tri- are ignored when alphabetizing.</p></div><!--/prose-->
+<p>If the same branch appears more than once, use di- (2), tri- (3) or tetra- (4) and give every location: 2,3-dimethylbutane. Numbers are separated by commas, and numbers are joined to words by hyphens. Different branches are listed in alphabetical order (ethyl before methyl), and the prefixes di- and tri- are ignored when alphabetizing.</p>
+<p>To name a branched hydrocarbon:</p>
+<ol class="pr-steps"><li><b>Find the parent chain and name it (<span class="nm-nb">-ane</span>, <span class="nm-nb">-ene</span> or <span class="nm-nb">-yne</span>).</b> Try every path from one end carbon to another, and keep the longest. The longest path can turn a corner.<ul><li>When there is a double or triple bond, the parent chain has to include it.</li></ul></li>
+<li><b>Number the parent chain from the end closest to the first branch.</b> Count from both ends and compare. The first branch should get the lower number.<ul><li>A double or triple bond comes before any branch: number from the end closer to it.</li></ul></li>
+<li><b>Name each branch with <span class="nm-nb">-yl</span> and give its carbon number.</b> 1 carbon: methyl. 2 carbons: ethyl. 3 carbons: propyl.</li>
+<li><b>Use di-, tri- or tetra- for repeated branches.</b> Every branch still needs its own number. Two methyl groups on the same carbon use that number twice, as in 2,2-dimethyl.</li>
+<li><b>List different branches in alphabetical order in front of the parent name.</b> Ignore di-, tri- and tetra- here: ethyl comes before dimethyl, because e comes before m.<ul><li>Use commas between numbers, and hyphens between a number and a word. The last branch and the parent chain are one word: 2-methylhexane.</li></ul></li></ol></div><!--/prose-->
 <ul>
         <li>Rules for naming branched hydrocarbons:</li>
         <li>1) Find the parent chain and name it (-ane, -ene or -yne).</li>
@@ -59,7 +65,6 @@
         <li>5) List different branches in alphabetical order in front of the parent name.</li>
       </ul>
       <div class="t7-fig" id="f-2mh"></div>
-      <div id="st-br"></div>
 
     </div>
   </section>
@@ -104,7 +109,7 @@
 <script src="site.js?v=2a0056a1b5"></script>
 <script src="lewis-builder.js?v=36513c91e9"></script>
 <script src="organic-builder.js?v=0c5786e33a"></script>
-<script src="naming.js?v=b531df158f"></script>
+<script src="naming.js?v=c8ca7105b5"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -115,12 +120,6 @@ F("f-2mh",`<div class="og-col">`+O.structHTML(O.from("CC(C)CCCC"),{L:44,fs:15,bo
 O.NameGame(A.$("#nb-host"),{pools:["branched","alkene"]});
 O.DrawGame(A.$("#db-host"),{pools:["branched"],n:12});
 const N=A.NAMING, E=id=>A.$("#"+id);
-N.rules(E("st-br"),[
- ["Find the parent chain and name it (-ane, -ene or -yne).",["Try every path from one end carbon to another, and keep the longest. The longest path can turn a corner.","When there is a double or triple bond, the parent chain has to include it."]],
- ["Number the parent chain from the end closest to the first branch.",["Count from both ends and compare. The first branch should get the lower number.","A double or triple bond comes before any branch: number from the end closer to it."]],
- ["Name each branch with -yl and give its carbon number.",["1 carbon: methyl. 2 carbons: ethyl. 3 carbons: propyl."]],
- ["Use di-, tri- or tetra- for repeated branches.",["Every branch still needs its own number. Two methyl groups on the same carbon use that number twice, as in 2,2-dimethyl."]],
- ["List different branches in alphabetical order in front of the parent name.",["Ignore di-, tri- and tetra- here: ethyl comes before dimethyl, because e comes before m.","Use commas between numbers, and hyphens between a number and a word. The last branch and the parent chain are one word: 2-methylhexane."]]]);
 N.tabs(E("wt-br"),[{smi:"CCC(C)CCC",across:[3,2,4,5,6],plain:true,ask:"Name the molecule in the drawing.",note:{1:"The straight row across has only 5 carbons. The longest chain turns the corner."}},{smi:"CC(C)C(C)CC"},
  {smi:"CC(C)CC(C)(C)C",ask:"Gasoline is rated by comparing it with this molecule, which is given an octane number of 100. Name it:"},{smi:"CC(C)C(CC)CCC"},{smi:"C=CCC(C)C"}]);
 N.Game(E("sg-host"),{list:["CC(C)C","CC(C)CC",["CCC(C)CC",[3,2,4,5]],"CC(C)CCC",["CCC(C)CCC",[3,2,4,5,6]],"CC(C)(C)CC","CC(C)C(C)C",["CC(C)C(C)CC",[0,1,3,4]],"CC(C)CC(C)C","CCC(CC)CCC",["CCCC(C)CCC",[4,3,5,6,7]],"CC(C)C(CC)CC","CCC(C)C(CC)CC","CC(C)(C)CCC","C=CC(C)C","C=CCC(C)C","CC=CC(C)C","C#CC(C)C","C#CCC(C)C"]});

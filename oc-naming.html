@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="lewis-builder.css?v=056bcea6ea">
 <link rel="stylesheet" href="organic-builder.css?v=89b639e624">
 <link rel="stylesheet" href="work.css?v=7abc4132be">
-<link rel="stylesheet" href="naming.css?v=c602c4a07b">
+<link rel="stylesheet" href="naming.css?v=8486987e09">
 <link rel="stylesheet" href="boxes.css?v=8c05a11ebb">
 </head>
 <body>
@@ -64,8 +64,13 @@
     <div class="tile"><h2>From a Drawing to a Name</h2></div>
     <div class="body">
       <div class="prose"><p>There are millions of organic compounds, so nobody could memorize a separate name for each one. Chemists agreed on a set of rules instead. Two chemists who follow the same steps for the same molecule always end up with the same name.</p>
-<p>Work through the four rules in order, and put the parts together at the end.</p></div><!--/prose-->
-      <div id="st-name"></div>
+
+<p>To name a hydrocarbon:</p>
+<ol class="pr-steps"><li><b>Identify the longest carbon chain.</b> Put your finger on a carbon at one end and follow the bonds to the other end, counting each carbon once.</li>
+<li><b>Use a prefix to show the number of carbons in the chain.</b> 1 to 4 carbons: meth-, eth-, prop-, but-. From 5 on, most prefixes match shapes you know, such as pent- (pentagon), hex- (hexagon) and oct- (octagon).</li>
+<li><b>Use the ending that fits the bonds.</b> Only single bonds: <b><span class="nm-nb">-ane</span></b>. One double bond: <b><span class="nm-nb">-ene</span></b>. One triple bond: <b><span class="nm-nb">-yne</span></b>.</li>
+<li><b>If needed, use a number to show which carbon the double or triple bond starts on.</b> Count from both ends. Keep the count that gives the multiple bond the lower number, and write only the first of its two carbons.<ul><li>Leave the number out when there is only one possible place, as in ethene and propene, and when all the bonds are single.</li></ul></li>
+<li><b>Put the parts together.</b> The number comes first, then a hyphen, then the rest of the name: 2-pentene.</li></ol></div><!--/prose-->
 
     </div>
   </section>
@@ -110,7 +115,7 @@
 <script src="site.js?v=2a0056a1b5"></script>
 <script src="lewis-builder.js?v=36513c91e9"></script>
 <script src="organic-builder.js?v=0c5786e33a"></script>
-<script src="naming.js?v=b531df158f"></script>
+<script src="naming.js?v=c8ca7105b5"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -122,11 +127,6 @@ A.$("#dw-host").innerHTML=`<div class="seg" role="group" aria-label="drawing sty
 const dw=s=>{ A.$("#dw-in").innerHTML=""; O.DrawGame(A.$("#dw-in"),{pools:["alkane","alkene","alkyne"],style:s,n:12}); }; dw("struct"); A.$$("#dw-host [data-s]").forEach(b=>b.addEventListener("click",()=>{ A.$$("#dw-host [data-s]").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); dw(b.dataset.s); }));
 const N=A.NAMING, E=id=>A.$("#"+id);
 N.anatomy(E("f-ana"),[["2-","the double bond starts on carbon 2","e"],["pent","5 carbons in the longest chain","c"],["-ene","there is a double bond","e"]]);
-N.rules(E("st-name"),[
- ["Identify the longest carbon chain.",["Put your finger on a carbon at one end and follow the bonds to the other end, counting each carbon once."]],
- ["Use a prefix to show the number of carbons in the chain.",["1 to 4 carbons: meth-, eth-, prop-, but-. From 5 on, most prefixes match shapes you know, such as pent- (pentagon), hex- (hexagon) and oct- (octagon)."]],
- ["Use the ending that fits the bonds.",["Only single bonds: <b>-ane</b>. One double bond: <b>-ene</b>. One triple bond: <b>-yne</b>."]],
- ["If needed, use a number to show which carbon the double or triple bond starts on.",["Count from both ends. Keep the count that gives the multiple bond the lower number, and write only the first of its two carbons.","Leave the number out when there is only one possible place, as in ethene and propene, and when all the bonds are single."]]]);
 N.tabs(E("wt-name"),[{smi:"CC=CCC"},{smi:"C#CCC"},{smi:"CCCCCC"},{smi:"C=CC"}]);
 N.Game(E("sg-host"),{list:["CCC","CCCC","CCCCC","CCCCCC","CCCCCCC","CCCCCCCC","C=CC","C=CCC","CC=CC","CCC=C","CCC=CC","CC=CCC","CCCC=C","CC=CCCC","CCC=CCC","C#CC","CCC#C","CC#CC","CC#CCC","CCC#CC","CCCC#C","CCC#CCC","CCCCC=CC"]});
 N.draw(E("dr-name"),[{smi:"C#CCC"},{smi:"CC=CCCC"}]);

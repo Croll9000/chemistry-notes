@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="lewis-builder.css?v=056bcea6ea">
 <link rel="stylesheet" href="organic-builder.css?v=89b639e624">
 <link rel="stylesheet" href="work.css?v=7abc4132be">
-<link rel="stylesheet" href="naming.css?v=c602c4a07b">
+<link rel="stylesheet" href="naming.css?v=8486987e09">
 <link rel="stylesheet" href="boxes.css?v=8c05a11ebb">
 </head>
 <body>
@@ -50,13 +50,17 @@
     <div class="body">
       <div class="prose"><p>An ester's name has two words. The chain on the single-bonded oxygen came from the alcohol and is named first, with -yl. The chain that includes the C=O came from the acid and is named second, with the ending -oate.</p>
 <p>The two chains are easy to mix up. Look for the C=O instead of reading from left to right, because an ester can be drawn or written in either direction. CH<sub>3</sub>COOCH<sub>2</sub>CH<sub>3</sub> and CH<sub>3</sub>CH<sub>2</sub>OOCCH<sub>3</sub> are both ethyl ethanoate.</p>
-<div class="pr-slot" data-fig="0"></div></div><!--/prose-->
+<div class="pr-slot" data-fig="0"></div>
+<p>To name an ester:</p>
+<ol class="pr-steps"><li><b>Find the <span class="nm-nb">–COO</span>– group.</b> It has a C=O next to an –O– that leads to another carbon. The –O– splits the molecule into two chains.</li>
+<li><b>Name the chain that has the C=O, with <span class="nm-nb">-oate</span>.</b> Count the C=O carbon. This chain came from the acid: ethanoic acid → ethanoate.</li>
+<li><b>Name the chain on the other side of the –O–, with <span class="nm-nb">-yl</span>.</b> This chain came from the alcohol: methanol → methyl.</li>
+<li><b>Write the <span class="nm-nb">-yl</span> name first, then the <span class="nm-nb">-oate</span> name.</b> Leave a space between the two words, with no hyphen: methyl ethanoate.</li></ol></div><!--/prose-->
 <ul>
         <li><span class="kr">Name: alcohol chain (-yl) + acid chain (-oate): methyl ethanoate.</span></li>
         <li>The chain with the C=O gets the -oate ending.</li>
       </ul>
       <div class="t7-fig" id="f-nm"></div>
-      <div id="st-fn"></div>
 
     </div>
   </section>
@@ -150,7 +154,7 @@
 <script src="site.js?v=2a0056a1b5"></script>
 <script src="lewis-builder.js?v=36513c91e9"></script>
 <script src="organic-builder.js?v=0c5786e33a"></script>
-<script src="naming.js?v=b531df158f"></script>
+<script src="naming.js?v=c8ca7105b5"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -167,7 +171,6 @@ O.FormulaGame(A.$("#fw-host"),{pools:["ester"]});
 O.DrawGame(A.$("#ds-host"),{pools:["ester"],n:8});
 O.DrawGame(A.$("#dk-host"),{pools:["ester"],n:8,style:"skel"});
 const N=A.NAMING, E=id=>A.$("#"+id);
-N.rules(E("st-fn"),[["Find the –COO– group.", ["It has a C=O next to an –O– that leads to another carbon. The –O– splits the molecule into two chains."]], ["Name the chain that has the C=O, with -oate.", ["Count the C=O carbon. This chain came from the acid: ethanoic acid → ethanoate."]], ["Name the chain on the other side of the –O–, with -yl.", ["This chain came from the alcohol: methanol → methyl."]], ["Write the -yl name first, then the -oate name.", ["Leave a space between the two words, with no hyphen: methyl ethanoate."]]]);
 N.tabs(E("wt-fn"),[{"smi": "CC(=O)OC"}, {"smi": "CCCC(=O)OCC", "ask": "Name this molecule, which is part of the smell of pineapple:"}, {"smi": "CCOC(=O)C", "across": [0, 1, 2, 3, 5], "plain": true, "ask": "Name the molecule in the drawing."}]);
 N.Game(E("sg-host"),{"list": ["CC(=O)OC", "CC(=O)OCC", "CCC(=O)OC", "CCC(=O)OCC", "CCCC(=O)OC", "CCCC(=O)OCC", "CC(=O)OCCC", "CCOC(=O)C", "COC(=O)CC", "CCCOC(=O)CC", "COC=O", "CCOC=O"]});
 N.sources(["Rules for naming: P. Flowers, K. Theopold, R. Langley and W. R. Robinson, <i>Chemistry 2e</i>, OpenStax, Section 20.3."]);

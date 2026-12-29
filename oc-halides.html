@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="lewis-builder.css?v=056bcea6ea">
 <link rel="stylesheet" href="organic-builder.css?v=89b639e624">
 <link rel="stylesheet" href="work.css?v=7abc4132be">
-<link rel="stylesheet" href="naming.css?v=c602c4a07b">
+<link rel="stylesheet" href="naming.css?v=8486987e09">
 <link rel="stylesheet" href="boxes.css?v=8c05a11ebb">
 </head>
 <body>
@@ -45,13 +45,18 @@
     <div class="body">
       <div class="prose"><p>To name a halide, use the halogen as a prefix: fluoro-, chloro-, bromo- or iodo-. Number the chain so the halogen gets the lowest number. Give the carbon number, then the halogen prefix, then the parent chain name: 2-chloropropane has a Cl on carbon 2 of propane. Two of the same halogen use di-, and three use tri-, as in 1,2-dibromoethane. Dichloromethane, CH<sub>2</sub>Cl<sub>2</sub>, is a solvent used to remove caffeine from coffee beans.</p>
 <p>When a chain has both a halogen and a carbon branch, both are written in front of the parent chain in alphabetical order. Chloro- comes before methyl-, as in 2-chloro-3-methylbutane.</p>
-<div class="pr-slot" data-fig="0"></div></div><!--/prose-->
+<div class="pr-slot" data-fig="0"></div>
+<p>To name a halide:</p>
+<ol class="pr-steps"><li><b>Find the longest chain and name it.</b> Name it as if the halogen were not there. 3 carbons with single bonds are propane.</li>
+<li><b>Number the chain from the end closer to the first halogen or branch.</b> Halogens and carbon branches count the same here. Count from both ends and keep the lower numbers.</li>
+<li><b>Name each halogen with a prefix.</b> The <span class="nm-nb">-ine</span> ending of the element becomes -o: chlorine → chloro-, bromine → bromo-.</li>
+<li><b>Use di-, tri- or tetra- when the same group repeats.</b> Two Cl atoms on carbon 1 are 1,1-dichloro. Each atom needs a number.</li>
+<li><b>Put different groups in alphabetical order in front of the parent name.</b> bromo-, chloro-, ethyl-, fluoro-, iodo-, methyl-. Ignore di- and tri-.</li></ol></div><!--/prose-->
 <ul>
         <li><span class="kr">Name: number + halogen prefix (fluoro-, chloro-, bromo-, iodo-) + parent chain.</span></li>
         <li>Number from the end closer to the halogen.</li>
       </ul>
       <div class="t7-fig" id="f-nm"></div>
-      <div id="st-fn"></div>
 
     </div>
   </section>
@@ -146,7 +151,7 @@
 <script src="site.js?v=2a0056a1b5"></script>
 <script src="lewis-builder.js?v=36513c91e9"></script>
 <script src="organic-builder.js?v=0c5786e33a"></script>
-<script src="naming.js?v=b531df158f"></script>
+<script src="naming.js?v=c8ca7105b5"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -162,7 +167,6 @@ O.FormulaGame(A.$("#fw-host"),{pools:["halide"]});
 O.DrawGame(A.$("#ds-host"),{pools:["halide"],n:8});
 O.DrawGame(A.$("#dk-host"),{pools:["halide"],n:8,style:"skel"});
 const N=A.NAMING, E=id=>A.$("#"+id);
-N.rules(E("st-fn"),[["Find the longest chain and name it.", ["Name it as if the halogen were not there. 3 carbons with single bonds are propane."]], ["Number the chain from the end closer to the first halogen or branch.", ["Halogens and carbon branches count the same here. Count from both ends and keep the lower numbers."]], ["Name each halogen with a prefix.", ["The -ine ending of the element becomes -o: chlorine → chloro-, bromine → bromo-."]], ["Use di-, tri- or tetra- when the same group repeats.", ["Two Cl atoms on carbon 1 are 1,1-dichloro. Each atom needs a number."]], ["Put different groups in alphabetical order in front of the parent name.", ["bromo-, chloro-, ethyl-, fluoro-, iodo-, methyl-. Ignore di- and tri-."]]]);
 N.tabs(E("wt-fn"),[{"smi": "CC(Br)CC"}, {"smi": "CC(Cl)C(C)C"}, {"smi": "FC(F)(F)CF", "ask": "This halide is the refrigerant in many car air conditioners. Name it:"}]);
 N.Game(E("sg-host"),{"list": ["CCCCl", "CC(Cl)C", "CCC(Br)C", "CCCCBr", "BrCCBr", "CC(Cl)Cl", "CCCC(I)C", "CC(Cl)C(C)C", "CCC(C)CBr", "CC(Br)CCl", "CC(C)CCCl", "CC(F)CC", "CC(Cl)C(Cl)C", "CCI"]});
 N.sources(["Rules for naming: P. Flowers, K. Theopold, R. Langley and W. R. Robinson, <i>Chemistry 2e</i>, OpenStax, Section 20.1."]);
