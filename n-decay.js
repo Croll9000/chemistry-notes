@@ -144,7 +144,7 @@ D.Rays=host=>{ let part=false, pos=350, many=false, mag=false, busy=false, asked
    <div class="nd-pic" style="flex:none;width:100%;max-width:760px;margin:0 auto"><svg data-r="s" role="img" aria-label="Radiation is sent from the left"></svg></div>
    <div class="nd-m tip" data-r="m" aria-live="polite" style="margin-top:10px"></div>
    <div class="nd-wrap"><table class="nt nd-tb" style="margin:0 auto"><thead><tr><th>Radiation</th><th>Hydrogen atom</th><th>Magnet</th></tr></thead><tbody data-r="b"></tbody></table></div><div data-r="q"></div>
-   <p class="nd-note">Wavelengths on the screen are not to scale, and the electron is not really on a path around the nucleus. Real beams of light and electrons usually miss an atom. Here every one reaches it.</p></div>`;
+   <p class="nd-note">Wavelengths on the screen are not to scale, and the electron is not really on a path around the nucleus. Real beams of light and electrons usually miss an atom. Here every one reaches it. A gamma ray that removes an electron usually keeps some of its energy and continues in a new direction, which is not shown.</p></div>`;
   const $=k=>q$(host,k), svg=$("s"), say=bar($("m")), task=A.TASK($("task")), sl=host.querySelector("input"), W=SMALL?440:760, H=250, CX=SMALL?300:480, CY=125, SX=SMALL?46:80; svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
   const reg=()=>Math.min(6,Math.floor(pos/100)), lam=()=>{ const i=reg(), u=(pos-i*100)/100; return Math.pow(10,LIM[i][0]+(LIM[i][1]-LIM[i][0])*u); }, E=()=>HC/lam(), works=()=>part||E()>=NEED_J;
   const col=()=>{ const i=reg(); return i<2?"#adb5bd":i===2?A.WAVE.IR:i===3?A.WAVE.color(lam()*1e9):A.WAVE.HIGH; }, wv=()=>A.WAVE.px(1-pos/700)*.62+4;
