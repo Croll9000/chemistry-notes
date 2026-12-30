@@ -6,6 +6,7 @@
      elim (an H and –OH or –X leave neighboring carbons)   swap (OH− replaces a halogen)   water (H2O replaces a halogen on a tertiary carbon)   hx (Br of HBr replaces the –OH of an alcohol, and water leaves)   base (OH− splits an ester)   oxid ([O] takes 2 H)
      crack (a chain breaks into an alkane and an alkene)   poly (three monomers link)
    O.takeApart(host, {items:[reaction], how, enr})   students click the bonds that break, join the pieces, then write the formulas
+                                                     drag:true = whole pieces follow the pointer, and join when they are close        formulas:false = leaves out the last step
    O.workRx(host, [{label, ask, rx, steps:[[words, "START" or "END" or "=equation" or math], …]}], {enr})   worked examples with pictures drawn from the reaction
    O.fillEq(host, {items:[{q, eq:["C3H8 + ", {n:5}, " O2 → ", {f:"CO2"}], tally:true, hint, why}]})   students type coefficients and formulas into an equation
    O.arrowGame(host, {items:[{label, a, b, R}]})   students drag each curved arrow of a mechanism
@@ -13,7 +14,7 @@
    O.mechFig(species, arrows, {tags})   a still picture of a step, with lone pairs and arrows
    O.cite([html, …])   the Data Sources box above the Learning Check */
 (function(){ const A=window.AS, O=A&&A.ORG, RX=O&&O.RX; if(!RX) return;
-const INK="#1b2328", RED="#C40000", GREEN="#00843C", GRAY="#5f6b72", TEAL="#0e5f72", ORG="#b26a00", VAL={C:4,N:3,O:2,H:1,F:1,Cl:1,Br:1,I:1};
+const INK="#1b2328", RED="#C40000", BRK="#0070C0", FRM="#E00000", GRAY="#5f6b72", TEAL="#0e5f72", ORG="#b26a00", VAL={C:4,N:3,O:2,H:1,F:1,Cl:1,Br:1,I:1};
 const F=n=>(+n).toFixed(1), key=(a,b)=>a<b?a+"_"+b:b+"_"+a, subs=s=>String(s).replace(/([A-Za-z)\]])(\d+)/g,"$1<sub>$2</sub>");
 const el=(t,c,h)=>{ const e=document.createElement(t); if(c) e.className=c; if(h!=null) e.innerHTML=h; return e; };
 
@@ -127,7 +128,7 @@ function drawRX(g,P,o={}){ const full=o.full||g, L={}, CH={}, bare={atoms:g.atom
   arrowShapes(P,g,o.arrows||[],L,CH,o.plus).forEach(q=>{ s+=arrowDraw(q); }); return s; }
 /* where the letters stop */
 const gapA=a=>a.lab?Math.max(14,a.lab.replace(/<[^>]+>/g,"").length*5.2):a.el==="H"?9:a.el.length>1?14:11;
-/* lines of one bond, the k-th of them red and dashed (it breaks) or green (it is new) */
+/* lines of one bond, the k-th of them blue and dashed (it breaks) or red (it is new) */
 function bondSVG(P,g,b,o={}){ const p=P[b.a], q=P[b.b], dx=q[0]-p[0], dy=q[1]-p[1], d=Math.hypot(dx,dy)||1, ux=dx/d, uy=dy/d, ga=gapA(RX.at(g,b.a)), gb=gapA(RX.at(g,b.b)), off=b.o===1?[0]:b.o===2?[-3.8,3.8]:[-6,0,6];
   return off.map((k,i)=>{ const sp=i<(o.n||0), c=sp?o.c:INK; return `<line x1="${F(p[0]+ux*ga-uy*k)}" y1="${F(p[1]+uy*ga+ux*k)}" x2="${F(q[0]-ux*gb-uy*k)}" y2="${F(q[1]-uy*gb+ux*k)}" stroke="${c}" stroke-width="${sp?3.2:2.4}" stroke-linecap="round"${sp&&o.dash?' stroke-dasharray="5 5"':""}/>`; }).join(""); }
 function atoms(g,P,o={}){ return drawRX({atoms:g.atoms,bonds:[]},P,{hl:o.hl,full:g}); }
@@ -135,8 +136,8 @@ function picture(g,W,mark={},o={}){ const L=flow(g,W,o); return svg(L,plusSVG(L)
 const markOf=(list,c,dash)=>{ const m={}; list.forEach(([a,b])=>{ const k=key(a,b); m[k]=m[k]||{n:0,c,dash}; m[k].n++; }); return m; };
 /* the ends of a polymer chain keep going: three dots on each open bond */
 function openEnds(g){ const x=RX.clone(g); g.atoms.forEach(a=>{ if(a.el==="C"&&free(g,a.id)===1){ const i=RX.add(x,"···",{g:0}); RX.bond(x,a.id,i); } }); return x; }
-O.rxStart=(q,W=560)=>{ const B=build(q); return picture(B.G,W,markOf(B.brk,RED,1),{aria:"The reactants. The bonds that break are red and dashed"}); };
-O.rxEnd=(q,W=560)=>{ const B=build(q); return picture(q.k==="poly"?openEnds(B.P):B.P,W,markOf(B.frm,GREEN),{aria:"The products. The new bonds are green"}); };
+O.rxStart=(q,W=560)=>{ const B=build(q); return picture(B.G,W,markOf(B.brk,BRK,1),{aria:"The reactants. The bonds that break are blue and dashed"}); };
+O.rxEnd=(q,W=560,c=FRM)=>{ const B=build(q); return picture(q.k==="poly"?openEnds(B.P):B.P,W,markOf(B.frm,c),{aria:c===FRM?"The products. The new bonds are red":"The products. The bonds that break in the reverse reaction are blue"}); };
 
 /* ---------- worked examples ---------- */
 /* a typed equation: "C2H4 + Br2 → C2H4Br2", ^- for a charge */
@@ -151,6 +152,8 @@ function rounds(host,n,go){ const nav=el("div","os-nav"); nav.setAttribute("role
   return {on(i){ [...nav.children].forEach((b,j)=>{ b.classList.toggle("on",j===i); b.setAttribute("aria-current",j===i?"true":"false"); }); },done(i){ nav.children[i].classList.add("done"); nav.children[i].setAttribute("aria-label",`Question ${i+1}, done`); }}; }
 const stepBox=(n,t)=>{ const d=el("section","os-step",`<h4><i>${n}</i><span>${t}</span></h4><div class="os-b"></div>`); d.body=d.querySelector(".os-b"); return d; };
 const lineOf=B=>B.q.lab?O.fx(B.q.lab):B.q.r.map((s,i)=>s==="[O]"?"[O]":RX.label(RX.sub(B.G,B.G.atoms.filter(a=>a.g===i+1).map(a=>a.id)))).reduce((L,x)=>{ const l=L[L.length-1]; if(l&&l[0]===x) l[1]++; else L.push([x,1]); return L; },[]).map(([x,n])=>(n>1?n+" ":"")+x).join(" + ");
+/* the equation of a question: the conditions are over the arrow */
+const ASK=(eq,cond)=>`<span class="os-ask"><span>${eq}</span> <span class="os-arw"><small>${cond||""}</small><svg width="78" height="14" viewBox="0 0 78 14" aria-label="yields"><path d="M1 7H70" stroke="#1b2328" stroke-width="2.4"/><path d="M66 1.5 76 7 66 12.5Z" fill="#1b2328"/></svg></span> ?</span>`;
 const COND=q=>q.cond?` <small>(${q.cond})</small>`:"";
 
 /* hints for each kind of reaction: [bonds, joining] */
@@ -171,7 +174,7 @@ const TIP={
 O.takeApart=function(host,o){ const items=o.items.map(build), g=A.Game(host,{how:o.how||"Take the reactants apart and rebuild them as the products. Click bonds to break them. Drag from one atom to another to join them, or click one atom and then the other."}); g.root.classList.add("os-game");
   const nav=(g.root._os=items,rounds(g.stage,items.length,i=>{ if(i!==at) load(i); })), q=el("div","os-q"), work=el("div","os-work"); g.stage.append(q,work); let at=-1; const done=new Set();
   g.button("Next question",()=>load((at+1)%items.length),"ghost");
-  function load(i){ at=i; g.fresh(); g.msg("Start with step 1."); nav.on(i); const B=items[i]; work.innerHTML=""; q.innerHTML=`<b>${lineOf(B)}</b>${COND(B.q)} <b>→ ?</b>`; one(B,i); }
+  function load(i){ at=i; g.fresh(); g.msg("Start with step 1."); nav.on(i); const B=items[i]; work.innerHTML=""; q.innerHTML=o.drag?ASK(lineOf(B),B.q.cond):`<b>${lineOf(B)}</b>${COND(B.q)} <b>→ ?</b>`; one(B,i); }
   const tries=()=>{ let n=0; const seen=new Set(); return s=>{ if(!seen.has(s)){ seen.add(s); n++; } return n; }; };
   const help=(box,title,html)=>{ if(box.querySelector(".os-help")) return; box.append(el("div","os-help",`<b>${title}</b>${html}`)); };
   const W=()=>Math.max(300,Math.min(720,work.clientWidth-30));
@@ -182,14 +185,14 @@ O.takeApart=function(host,o){ const items=o.items.map(build), g=A.Game(host,{how
     /* cracking: any C–C bond, and then a C–H bond on the carbon next to either cut end */
     const crackOK=ps=>{ if(ps.length!==2) return false; const cc=ps.find(p=>p.every(i=>RX.el(B.G,i)==="C")), chb=ps.find(p=>p.some(i=>RX.el(B.G,i)==="H")); if(!cc||!chb) return false; const c=chb.find(i=>RX.el(B.G,i)==="C"); return cc.some(e=>{ const other=cc.find(x=>x!==e); return c!==other&&c!==e&&nbC(B.G,e).includes(c); }); };
     const subOK=ps=>{ const e=ps.map(p=>p.map(i=>RX.el(B.G,i)).sort().join()); return ps.length===2&&e.includes("C,H")&&e.some(x=>!/C,|H/.test(x)||/^(Cl,Cl)$/.test(x)); };
-    function draw(){ const f=document.activeElement&&pic.contains(document.activeElement)?document.activeElement.dataset.k:null; pic.innerHTML=svg(L,plusSVG(L)+B.G.bonds.map(b=>{ const k=key(b.a,b.b), on=sel.has(k), p=L.pos[b.a], t=L.pos[b.b], nm=`${RX.el(B.G,b.a)} to ${RX.el(B.G,b.b)} bond`; return `<g class="os-bond${ok?" lock":""}" data-k="${k}" ${ok?"":`tabindex="0" role="button" aria-pressed="${on}"`} aria-label="${nm}"><line x1="${F(p[0])}" y1="${F(p[1])}" x2="${F(t[0])}" y2="${F(t[1])}" class="hit"/>${bondSVG(L.pos,B.G,b,on?{n:1,c:RED,dash:1}:{})}</g>`; }).join("")+`<g pointer-events="none">${atoms(B.G,L.pos)}</g>`,{aria:"Reactants. Click a bond to break it"}); if(f){ const e=pic.querySelector(`[data-k="${f}"]`); if(e) e.focus(); } }
+    function draw(){ const f=document.activeElement&&pic.contains(document.activeElement)?document.activeElement.dataset.k:null; pic.innerHTML=svg(L,plusSVG(L)+B.G.bonds.map(b=>{ const k=key(b.a,b.b), on=sel.has(k), p=L.pos[b.a], t=L.pos[b.b], nm=`${RX.el(B.G,b.a)} to ${RX.el(B.G,b.b)} bond`; return `<g class="os-bond${ok?" lock":""}" data-k="${k}" ${ok?"":`tabindex="0" role="button" aria-pressed="${on}"`} aria-label="${nm}"><line x1="${F(p[0])}" y1="${F(p[1])}" x2="${F(t[0])}" y2="${F(t[1])}" class="hit"/>${bondSVG(L.pos,B.G,b,on?{n:1,c:BRK,dash:1}:{})}</g>`; }).join("")+`<g pointer-events="none">${atoms(B.G,L.pos)}</g>`,{aria:"Reactants. Click a bond to break it"}); if(f){ const e=pic.querySelector(`[data-k="${f}"]`); if(e) e.focus(); } }
     const flip=e=>{ const b=e.target.closest(".os-bond"); if(!b||ok) return; const k=b.dataset.k; sel.has(k)?sel.delete(k):sel.add(k); g.msg("Click each bond that breaks. Click it again to undo it. Then press Check bonds."); draw(); };
     pic.addEventListener("click",flip); pic.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); flip(e); } }); draw();
     ck.onclick=()=>{ if(ok) return; const ps=[...sel].map(k=>k.split("_").map(Number)); if(!ps.length) return g.msg("Not yet. Click a bond in the picture first.","warn");
       const have=ps.map(p=>bkey(C,p)).sort(); let right=B.q.k==="crack"?crackOK(ps):B.q.k==="sub"?subOK(ps):have.join()===need.join(); const rest=need.slice(); let extra=0; have.forEach(h=>{ const j=rest.indexOf(h); j<0?extra++:rest.splice(j,1); });
       if(right){ /* the student's own choice of equal atoms is used from here on */ ok=true; draw(); ck.remove(); s.classList.add("done"); g.msg("Correct. Those bonds break. Now join the pieces.","good"); two(B,ps,round); return; }
       if(!extra&&!["crack"].includes(B.q.k)&&ps.length<B.brk.length||B.q.k==="sub"&&ps.length===1&&!/^C,C$/.test(ps[0].map(i=>RX.el(B.G,i)).sort().join())) return g.msg(`Not yet. ${ps.length===1?"That bond breaks":"Those bonds break"}, but ${B.brk.length-ps.length===1?"one more bond breaks":"more bonds break"} too.`,"warn");
-      g.lose(); const n=miss(have.join()); g.msg(n<2?wrongBond(B,ps,C,need):TIP[B.q.k][0],"bad"); if(n>=3) help(s.body,"The bonds that break are red.",O.rxStart(B.q,W()-30)); }; }
+      g.lose(); const n=miss(have.join()); g.msg(n<2?wrongBond(B,ps,C,need):TIP[B.q.k][0],"bad"); if(n>=3) help(s.body,"The bonds that break are blue.",O.rxStart(B.q,W()-30)); }; }
   function wrongBond(B,ps,C,need){ const bad=ps.find(p=>!need.includes(bkey(C,p)))||ps[0], e=bad.map(i=>RX.el(B.G,i)).sort().join("–"), dbl=RX.bo(B.G,...bad)>1, k=B.q.k;
     if(ps.length>B.brk.length&&ps.every(p=>need.includes(bkey(C,p)))) return "Too many bonds are broken. How many of each kind does one molecule need to break?";
     if(k==="join"&&(e==="C–O"||e==="H–O")) return e==="H–O"?"Look at which molecule keeps its oxygen. The first molecule loses its whole –OH, not only the H.":"Look at which molecule keeps its oxygen. The second molecule keeps its O (or N) and loses only an H.";
@@ -201,37 +204,40 @@ O.takeApart=function(host,o){ const items=o.items.map(build), g=A.Game(host,{how
     return `That ${e} bond stays. Ask which atoms have to leave to make room for new bonds.`; }
 
   /* step 2: join the pieces */
-  function two(B,ps,round){ const s=stepBox(2,"Join the pieces. A dashed circle marks an atom that needs a bond."); work.append(s); const pic=el("div","os-pic"), row=el("div","os-row"), ck=el("button","btn","Check products"), cl=el("button","btn ghost","Clear"); ck.type=cl.type="button"; row.append(ck,cl); s.body.append(pic,row);
+  function two(B,ps,round){ const s=stepBox(2,o.drag?"Drag the pieces together to make the products. A dashed circle marks an atom that needs a bond.":"Join the pieces. A dashed circle marks an atom that needs a bond."); work.append(s); const pic=el("div","os-pic"), row=el("div","os-row"), ck=el("button","btn","Check products"), cl=el("button","btn ghost","Clear"); ck.type=cl.type="button"; row.append(ck,cl); s.body.append(pic,row);
     const cut=RX.clone(B.G); ps.forEach(([a,b])=>{ const n=RX.bo(cut,a,b); n>1?RX.bond(cut,a,b,n-1):RX.unbond(cut,a,b); }); const ch0=B.cut.atoms.map(a=>a.ch).join()!==B.G.atoms.map(a=>a.ch).join(); if(ch0) B.cut.atoms.forEach(a=>{ RX.at(cut,a.id).ch=a.ch; });
     let G=RX.clone(cut), made=[], pick=null, ok=false, L=null, pos=null, raf=0, open=B.q.k==="poly"?2:0; const goal=print(strip(B.P)), start=print(strip(B.G)), miss=tries(); pic.style.touchAction="pan-y";
-    const lay=()=>{ L=flow(G,W(),{plus:false,min:Math.min(W(),300)}); };
-    function draw(drag){ const m=markOf(made,GREEN), P=pos; const fr=G.atoms.map(a=>[a,free(G,a.id)]);
+    const lay=()=>{ L=flow(G,W(),o.drag?{plus:false,min:Math.min(W(),420),top:62,bot:62}:{plus:false,min:Math.min(W(),300)}); };
+    function draw(drag){ const m=markOf(made,FRM), P=pos; const fr=G.atoms.map(a=>[a,free(G,a.id)]);
       pic.innerHTML=svg(L,G.bonds.map(b=>{ const k=key(b.a,b.b), mk=m[k]; return `<g ${mk&&!ok?`class="os-new" data-k="${k}"`:""}>${mk&&!ok?`<line x1="${F(P[b.a][0])}" y1="${F(P[b.a][1])}" x2="${F(P[b.b][0])}" y2="${F(P[b.b][1])}" class="hit"/>`:""}${bondSVG(P,G,b,mk||{})}</g>`; }).join("")+
         fr.map(([a,n])=>n&&!ok?`<circle cx="${F(P[a.id][0])}" cy="${F(P[a.id][1])}" r="15" fill="${pick===a.id?"#CDEAF3":"#fff"}" stroke="${pick===a.id?TEAL:"#7D8A92"}" stroke-width="2"${pick===a.id?"":' stroke-dasharray="4 3"'}/>`:"").join("")+
-        `<g pointer-events="none">${atoms(G,P)}</g>`+(ok?"":fr.filter(x=>x[1]).map(([a])=>`<circle cx="${F(P[a.id][0])}" cy="${F(P[a.id][1])}" r="20" fill="transparent" class="os-atom" data-a="${a.id}" tabindex="0" role="button" aria-label="${a.el}, needs a bond"/>`).join(""))+
-        (drag?`<line x1="${F(P[drag.a][0])}" y1="${F(P[drag.a][1])}" x2="${F(drag.x)}" y2="${F(drag.y)}" stroke="${GREEN}" stroke-width="3" stroke-dasharray="6 5" pointer-events="none"/>`:""),{aria:"Pieces. Join atoms that need a bond"}); }
+        `<g pointer-events="none">${atoms(G,P)}</g>`+(ok||!o.drag?"":fr.filter(x=>!x[1]).map(([a])=>`<circle cx="${F(P[a.id][0])}" cy="${F(P[a.id][1])}" r="18" fill="transparent" class="os-grab" data-a="${a.id}"/>`).join(""))+(ok?"":fr.filter(x=>x[1]).map(([a])=>`<circle cx="${F(P[a.id][0])}" cy="${F(P[a.id][1])}" r="20" fill="transparent" class="os-atom" data-a="${a.id}" tabindex="0" role="button" aria-label="${a.el}, needs a bond"/>`).join(""))+
+        (drag&&drag.b!=null?`<line x1="${F(P[drag.a][0])}" y1="${F(P[drag.a][1])}" x2="${F(P[drag.b][0])}" y2="${F(P[drag.b][1])}" stroke="${FRM}" stroke-width="4" stroke-dasharray="6 5" pointer-events="none"/>`:drag?`<line x1="${F(P[drag.a][0])}" y1="${F(P[drag.a][1])}" x2="${F(drag.x)}" y2="${F(drag.y)}" stroke="${FRM}" stroke-width="3" stroke-dasharray="6 5" pointer-events="none"/>`:""),{aria:"Pieces. Join atoms that need a bond"}); }
     /* the pieces slide to their new places */
     function move(){ const from=pos; lay(); const to=L.pos; if(!from||matchMedia("(prefers-reduced-motion:reduce)").matches){ pos=to; draw(); return; } cancelAnimationFrame(raf); const t0=performance.now(); const tick=t=>{ const u=Math.min(1,(t-t0)/450), e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2; pos={}; Object.keys(to).forEach(i=>{ pos[i]=[from[i][0]+(to[i][0]-from[i][0])*e,from[i][1]+(to[i][1]-from[i][1])*e]; }); draw(); if(u<1&&pic.isConnected) raf=requestAnimationFrame(tick); else { pos=to; draw(); } }; raf=requestAnimationFrame(tick); }
     const redo=()=>{ G=RX.clone(cut); made.forEach(([a,b])=>RX.bond(G,a,b,RX.bo(G,a,b)+1)); G.atoms.forEach(a=>{ a.g=0; }); };
-    function join(a,b){ if(a===b||ok) return; if(!free(G,a)||!free(G,b)) return g.msg("Not yet. That atom already has all of its bonds. Click a green bond to take it off.","warn"); if(RX.bo(G,a,b)>=3) return; made.push([a,b]); pick=null; redo(); move(); const left=G.atoms.reduce((n,x)=>n+free(G,x.id),0); g.msg(left>open?"Join the other pieces. Click a green bond to undo it.":"Every piece has a place. Press Check products."); }
+    function join(a,b){ if(a===b||ok) return; if(!free(G,a)||!free(G,b)) return g.msg("Not yet. That atom already has all of its bonds. Click a red bond to take it off.","warn"); if(RX.bo(G,a,b)>=3) return; made.push([a,b]); pick=null; redo(); move(); const left=G.atoms.reduce((n,x)=>n+free(G,x.id),0); g.msg(left>open?"Join the other pieces. Click a red bond to undo it.":"Every piece has a place. Press Check products."); }
     const xy=e=>{ const v=pic.querySelector("svg"), r=v.getBoundingClientRect(); return [(e.clientX-r.left)/r.width*L.W,(e.clientY-r.top)/r.height*L.H]; };
     const near=(x,y,not)=>{ let bi=null, bd=27; G.atoms.forEach(a=>{ if(a.id===not) return; const d=Math.hypot(pos[a.id][0]-x,pos[a.id][1]-y); if(d<bd){ bd=d; bi=a.id; } }); return bi; };
     let dr=null;
-    pic.addEventListener("pointerdown",e=>{ if(ok) return; const t=e.target.closest(".os-atom"); if(!t) return; e.preventDefault(); const a=+t.dataset.a; dr={a,x0:e.clientX,y0:e.clientY,far:false,id:e.pointerId}; try{ pic.setPointerCapture(e.pointerId); }catch(x){} });
-    pic.addEventListener("touchstart",e=>{ if(e.target.closest(".os-atom")) e.preventDefault(); },{passive:false});
-    pic.addEventListener("pointermove",e=>{ if(!dr) return; if(Math.hypot(e.clientX-dr.x0,e.clientY-dr.y0)>6) dr.far=true; if(dr.far){ const [x,y]=xy(e); draw({a:dr.a,x,y}); } });
-    const tap=a=>{ if(pick==null||pick===a){ pick=pick===a?null:a; draw(); g.msg(pick==null?"Drag from one atom to another to join them.":"Now click the atom that it joins."); } else join(pick,a); };
-    pic.addEventListener("pointerup",e=>{ if(!dr) return; const d=dr; dr=null; if(d.far){ const [x,y]=xy(e), b=near(x,y,d.a); draw(); if(b!=null) join(d.a,b); } else tap(d.a); }); pic.addEventListener("pointercancel",()=>{ dr=null; draw(); });
+    pic.addEventListener("pointerdown",e=>{ if(ok) return; const t=e.target.closest(".os-atom,.os-grab"); if(!t) return; e.preventDefault(); const a=+t.dataset.a; cancelAnimationFrame(raf); dr={p0:pos,own:o.drag?RX.frags(G).find(f=>f.includes(a)):null,s0:xy(e),a,x0:e.clientX,y0:e.clientY,far:false,id:e.pointerId}; try{ pic.setPointerCapture(e.pointerId); }catch(x){} });
+    pic.addEventListener("touchstart",e=>{ if(e.target.closest(".os-atom,.os-grab")) e.preventDefault(); },{passive:false});
+    /* a whole piece follows the pointer. When an open atom of it is close to an open atom of another piece, they are ready to join */
+    const pull=e=>{ const [x,y]=xy(e); let dx=x-dr.s0[0], dy=y-dr.s0[1]; const X=dr.own.map(i=>dr.p0[i][0]), Y=dr.own.map(i=>dr.p0[i][1]), cl=(v,a,b)=>Math.max(Math.min(a,b),Math.min(Math.max(a,b),v)); dx=cl(dx,16-Math.min(...X),L.W-16-Math.max(...X)); dy=cl(dy,16-Math.min(...Y),L.H-16-Math.max(...Y)); pos={...dr.p0}; dr.own.forEach(i=>{ pos[i]=[dr.p0[i][0]+dx,dr.p0[i][1]+dy]; });
+      let best=null; dr.own.filter(i=>free(G,i)).forEach(i=>G.atoms.forEach(a=>{ if(dr.own.includes(a.id)||!free(G,a.id)) return; const d=Math.hypot(pos[i][0]-pos[a.id][0],pos[i][1]-pos[a.id][1]); if(d<58&&(!best||d<best.d)) best={a:i,b:a.id,d}; })); dr.hit=best; draw(best); };
+    pic.addEventListener("pointermove",e=>{ if(!dr) return; if(dr.own){ if(Math.hypot(e.clientX-dr.x0,e.clientY-dr.y0)>5) dr.far=true; if(dr.far) pull(e); return; } if(Math.hypot(e.clientX-dr.x0,e.clientY-dr.y0)>6) dr.far=true; if(dr.far){ const [x,y]=xy(e); draw({a:dr.a,x,y}); } });
+    const START=o.drag?"Drag one piece to another to join them.":"Drag from one atom to another to join them.", tap=a=>{ if(pick==null||pick===a){ pick=pick===a?null:a; draw(); g.msg(pick==null?START:"Now click the atom that it joins."); } else join(pick,a); };
+    pic.addEventListener("pointerup",e=>{ if(!dr) return; const d=dr; if(d.own){ if(d.far){ pull(e); dr=null; if(d.hit) join(d.hit.a,d.hit.b); else { draw(); g.msg("Move the piece closer to an atom with a dashed circle.","warn"); } } else { dr=null; free(G,d.a)?tap(d.a):g.msg("Drag this piece to an atom with a dashed circle."); } return; } dr=null; if(d.far){ const [x,y]=xy(e), b=near(x,y,d.a); draw(); if(b!=null) join(d.a,b); } else tap(d.a); }); pic.addEventListener("pointercancel",()=>{ if(dr&&dr.own) pos=dr.p0; dr=null; draw(); });
     pic.addEventListener("keydown",e=>{ const t=e.target.closest(".os-atom"); if(t&&(e.key==="Enter"||e.key===" ")){ e.preventDefault(); const a=+t.dataset.a; tap(a); const n=pic.querySelector(`[data-a="${a}"]`)||pic.querySelector(".os-atom"); if(n) n.focus(); } });
     pic.addEventListener("click",e=>{ const n=e.target.closest(".os-new"); if(!n||ok) return; const j=made.map(p=>key(...p)).lastIndexOf(n.dataset.k); if(j>=0){ made.splice(j,1); pick=null; redo(); move(); g.msg("That bond is off again. Join the pieces a different way."); } });
-    cl.onclick=()=>{ if(ok) return; made=[]; pick=null; redo(); move(); g.msg("Drag from one atom to another to join them."); };
+    cl.onclick=()=>{ if(ok) return; made=[]; pick=null; redo(); move(); g.msg(START); };
     redo(); lay(); pos=L.pos; draw(); s.scrollIntoView({behavior:"smooth",block:"nearest"});
     ck.onclick=()=>{ if(ok) return; const left=G.atoms.reduce((n,x)=>n+free(G,x.id),0), now=print(strip(G)); let right=now===goal, P=B.P;
       if(B.q.k==="crack"&&!left) right=crackDone(G); if(B.q.k==="sub"&&!left) right=subDone(G,B); if(B.q.any&&!left) right=RX.frags(G).length===1&&print(strip(G))!==start; if(B.q.k==="poly") right=polyDone(G,B);
       if(!right&&left>open) return g.msg(`Not yet. ${left-open===1?"One atom still needs":"Some atoms still need"} a bond.`,"warn");
-      if(right){ ok=true; if(B.q.k==="poly"){ const G0=G; G=openEnds(G); lay(); pos=L.pos; draw(); G=G0; } else draw(); row.remove(); s.classList.add("done"); g.msg("Correct. "+(B.q.k==="poly"?"The two ends keep adding monomers. Now name the polymer.":"Every atom has all of its bonds. Now write the formulas."),"good"); three(B,G,round); return; }
+      if(right){ ok=true; if(B.q.k==="poly"){ const G0=G; G=openEnds(G); lay(); pos=L.pos; draw(); G=G0; } else draw(); row.remove(); s.classList.add("done"); if(o.formulas===false){ done.add(round); nav.done(round); g.win(); g.msg(`Correct. The products are ${RX.frags(G).map(i=>RX.label(RX.sub(G,i))).join(" and ")}. ${B.q.why||""}`,"good"); return; } g.msg("Correct. "+(B.q.k==="poly"?"The two ends keep adding monomers. Now name the polymer.":"Every atom has all of its bonds. Now write the formulas."),"good"); three(B,G,round); return; }
       g.lose(); const n=miss(now), k=B.q.k; let t=TIP[k][1]; if(now===start) t="These are the reactants again. Join the pieces to different partners."; else if(k==="add"&&n<2&&RX.frags(G).length===1) t="Both pieces are on the right two carbons, but look at which carbon gets the H. It goes to the carbon that already has more H atoms."; else if(k==="sub"&&n<2&&RX.frags(G).some(f=>f.length===2&&f.every(i=>RX.el(G,i)==="H"))) t="Two H atoms joined, but only one H left the chain.";
-      g.msg(t,"bad"); if(n>=3) help(s.body,"The new bonds are green.",O.rxEnd(B.q,W()-30)); }; }
+      g.msg(t,"bad"); if(n>=3) help(s.body,"The new bonds are red.",O.rxEnd(B.q,W()-30)); }; }
   const strip=g=>({atoms:g.atoms.map(a=>({...a,lab:0})),bonds:g.bonds});
   const crackDone=G=>{ const f=RX.frags(G); if(f.length!==2) return false; const c=f.map(i=>counts(RX.sub(G,i))); return c.every(x=>x.C)&&c.some(x=>x.H===2*x.C+2)&&c.some(x=>x.H===2*x.C&&x.C>1); };
   /* a halogen can take the place of any H on the chain */
@@ -342,6 +348,22 @@ O.siteGame=function(host,o){ const g=A.Game(host,{how:o.how||"First click the at
     if(k(s)===k(S.el)){ S.ge=s; S.step=2; draw(); nav.done(at); g.win(); g.msg(`Correct. ${x.elWhy} ${x.why||""}`,"good"); return; }
     if(k(s)===k(S.nu)) return lose("That one gives the pair. Which atom takes it?"); lose(s.bond?"Click the atom that accepts the pair, not a bond.":x.elHint||"That atom is not short of electrons. Look for a positive charge or a δ+ atom."); };
   pic.addEventListener("click",act); pic.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); act(e); } }); load(0); };
+
+/* ---------- one reaction in three levels: see examples, break and form bonds, predict the products ---------- */
+/* O.RxLevels(host,{see, join, make})   Students can change levels at any time, and their work in each level stays.
+   see:  {how, list:[{a, b, R}], point}   an animation of each example, and the main point under it. There is nothing to answer
+   join: the options of O.takeApart        make: {key, items:[{eq, cond, all:[[SMILES, name], ...]}], explain, hint, missing}, drawn on the molecule builder */
+O.RxLevels=function(host,o){ const NM=["See Examples","Break and Form Bonds","Predict the Products"], root=el("div","os-lv"), bar=el("div","os-lvbar"), panes=NM.map(()=>el("div","os-lvp")), made=[]; let at=-1;
+  bar.setAttribute("role","group"); bar.setAttribute("aria-label","Level"); const btns=NM.map((n,i)=>{ const b=el("button","",`<small>Level ${i+1}</small>${n}`); b.type="button"; b.onclick=()=>go(i); bar.append(b); return b; });
+  root.append(bar,...panes); host.innerHTML=""; host.append(root);
+  function go(i,look){ if(i===at) return; at=i; btns.forEach((b,k)=>b.setAttribute("aria-pressed",String(k===i))); panes.forEach((p,k)=>{ p.hidden=k!==i; }); if(!made[i]){ made[i]=1; [see,p=>O.takeApart(p,o.join),make][i](panes[i]); } if(look) root.scrollIntoView({behavior:"smooth",block:"start"}); }
+  function make(p){ const M=o.make; O.Builder(p,{mode:"target",quiz:M.key,showName:false,how:M.how,hint:M.hint,missing:M.missing,explain:M.explain,targets:M.items.map(x=>({smi:x.all[0][0],name:x.all[0][1],all:x.all,prompt:`Draw every product of this reaction.${ASK(x.eq,x.cond)}`}))}); }
+  function see(pane){ const S=o.see, b=el("div","lab-b"), nav=el("div"), eq=el("div","rx-eq"), pic=el("div"), next=el("button","btn"), row=el("div","os-row"); let player=null, i=0; next.type="button"; row.append(next); b.append(el("p","how",S.how),nav,eq,pic,el("p","os-main",S.point),row); pane.append(b); const N=rounds(nav,S.list.length,show);
+    pic.addEventListener("click",e=>{ if(e.target.closest("button")) N.done(i); });
+    next.onclick=()=>{ if(i===S.list.length-1) go(1,true); else { show(i+1); nav.scrollIntoView({behavior:"smooth",block:"nearest"}); } };
+    function show(k){ i=k; const x=S.list[i], r=RX.react({m1:O.parse(x.a),m2:x.b?O.parse(x.b):null,R:new Set(x.R)}); if(player){ try{ player.stop(); }catch(e){} } N.on(i); eq.innerHTML=r.eq; pic.innerHTML=""; player=RX.Player(pic,r,{noArrows:true}); next.textContent=i===S.list.length-1?"Go to Level 2":"Next example"; }
+    show(0); }
+  go(0); };
 
 /* ---------- sources: added after the ones that the page already has ---------- */
 O.cite=list=>document.addEventListener("DOMContentLoaded",()=>{ const w=document.querySelector(".wrap"); if(!w) return; let b=w.querySelector(".sources"); if(!b){ b=A.h("section",{class:"sources"}); b.innerHTML="<h3>Data Sources</h3><ol></ol>"; const lc=w.querySelector(".part.lc"); lc?w.insertBefore(b,lc):w.append(b); } list.forEach(x=>b.querySelector("ol").append(el("li","",x))); });

@@ -7,7 +7,8 @@
 <title>Lewis Dot Diagrams</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=bb757f736d">
+<link rel="stylesheet" href="site.css?v=451a9e8f64">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
 <link rel="stylesheet" href="lewis-builder.css?v=056bcea6ea">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
@@ -93,7 +94,7 @@
   <p class="bridge">Drag each element onto the board and place its dots. Turn on ions to draw ion diagrams.</p>
 
   <section class="lab" id="draw">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Draw the Dots</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Drawing Lewis Dot Diagrams</h3></div>
     <div id="dd-host"></div>
   </section>
 
@@ -107,10 +108,9 @@
 
 
 
-<p class="bridge">Compare groups and periods side by side, with Bohr models and Lewis dot diagrams.</p>
 
   <section class="lab" id="gp">
-    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Group vs. Period Explorer</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Comparing Groups and Periods</h3></div>
     <div class="lab-b">
       <p class="how">Pick a group to look down a column (groups are the vertical columns of the periodic table), or a period to look across a row. Compare the Bohr models with the Lewis dot diagrams.</p>
       <div class="controls"><span class="ctl-label">Group</span><div class="seg" id="gp-g" role="group" aria-label="Choose a group"></div></div>
@@ -132,7 +132,9 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=3867da6fdd"></script>
+<script src="site.js?v=63b5517e78"></script>
+<script src="title-cards.js?v=2d9ba13f6c"></script>
+<script src="folds.js?v=5eb27fa9bc"></script>
 <script src="lewis-builder.js?v=36513c91e9"></script>
 <script src="lewis-games.js?v=cb36f235f1"></script>
 <script>(function(){
@@ -150,11 +152,11 @@ const zsOfPeriod=p=>{ const out=[]; for(let z=1;z<=56;z++){ const e=A.EL[z]; if(
 function show(kind,val){
   const zs= kind==="g"? zsOfGroup(val):zsOfPeriod(val);
   const strip=A.$("#gp-strip");
-  const item=z=>{ const e=A.EL[z], sh=A.shells(z); return `<div class="gp-item">${A.bohrSVG({p:z,n:e.A-z,shells:sh,size:kind==="g"?Math.min(230,104+sh.length*22):170,valence:true,valenceGold:true})}<div class="gp-info" style="display:flex;flex-direction:column;align-items:center;gap:4px"><b>${e.name}</b>${A.lewisSVG(e.sym,A.valence(z),62)}<span class="muted">${A.shellStr(sh)}</span><span class="muted">${sh.length} shell${sh.length>1?"s":""} · ${A.valence(z)} valence</span></div></div>`; };
+  const item=z=>{ const e=A.EL[z], sh=A.shells(z); return `<div class="gp-item">${A.bohrSVG({p:z,n:e.A-z,shells:sh,size:kind==="g"?Math.min(230,104+sh.length*22):170,valence:true})}<div class="gp-info" style="display:flex;flex-direction:column;align-items:center;gap:4px"><b>${e.name}</b>${A.lewisSVG(e.sym,A.valence(z),62)}<span class="muted">${A.shellStr(sh)}</span><span class="muted">${sh.length} shell${sh.length>1?"s":""} · ${A.valence(z)} valence</span></div></div>`; };
   if(kind==="g"){ strip.className="gp-strip gp-down"; strip.innerHTML=`<div class="gp-arrow" aria-hidden="true"><span>Down group ${val}</span></div><div class="gp-stack">${zs.map(item).join("")}</div>`; }
   else { strip.className="gp-strip gp-across"; strip.innerHTML=zs.map(item).join(""); }
   const m=A.$("#gp-msg");
-  m.innerHTML = kind==="g" ? `Group ${val}: going down, each element adds <b>one energy level</b>, but ${val===18?"every element after helium":"every element"} keeps <b>${A.valence(zs[1]||zs[0])} valence electron${A.valence(zs[1]||zs[0])>1?"s":""}</b> (gold).${val===18?" Helium has 2, because its only level is full with 2.":""} Same dots → similar chemical properties.` : `Period ${val}: every element has <b>${val} energy level${val>1?"s":""}</b>. The valence electrons increase by one from left to right.`;
+  m.innerHTML = kind==="g" ? `Group ${val}: going down, each element adds <b>one energy level</b>, but ${val===18?"every element after helium":"every element"} keeps <b>${A.valence(zs[1]||zs[0])} valence electron${A.valence(zs[1]||zs[0])>1?"s":""}</b> (on the light teal level).${val===18?" Helium has 2, because its only level is full with 2.":""} Same dots → similar chemical properties.` : `Period ${val}: every element has <b>${val} energy level${val>1?"s":""}</b>. The valence electrons increase by one from left to right.`;
   A.$$("#gp-g button,#gp-p button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.k===kind&&+b.dataset.v===val)));
 }
 A.$("#gp-g").innerHTML=groups.map(g=>`<button type="button" data-k="g" data-v="${g}">${g}</button>`).join("");

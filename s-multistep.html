@@ -7,7 +7,7 @@
 <title>Multistep Conversions</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=bb757f736d">
+<link rel="stylesheet" href="site.css?v=451a9e8f64">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 <link rel="stylesheet" href="setup.css?v=5537514131">
 <link rel="stylesheet" href="math-line.css?v=c3c2145db8">
@@ -141,11 +141,11 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=5384ce4928"></script>
-<script src="title-cards.js?v=c472413ba3"></script><script src="folds.js?v=5eb27fa9bc"></script>
+<script src="site.js?v=6d7bc808f0"></script>
+<script src="title-cards.js?v=ec9b389d7e"></script><script src="folds.js?v=5eb27fa9bc"></script>
 <script src="math-line.js?v=bb5dccd09f"></script>
 <script src="setup.js?v=edab9a3b5d"></script>
-<script src="stoich-lab.js?v=8627474ab5"></script>
+<script src="stoich-lab.js?v=8c16747606"></script>
 <script src="work.js?v=10999041af"></script><script>AS.WORK.use()</script>
 <script>(function(){
 
@@ -173,15 +173,15 @@ A.STO.BakingSoda(A.$("#soda-host"),{questions:A.$("#soda-q")});
 A.VocabCheck(A.$("#vc-host"),[{"s": "Converting grams of one substance to grams of another uses the ___ ratio from the balanced equation.", "a": "mole"}, {"s": "Grams are converted to moles by dividing by the ___.", "a": "molar mass"}]);
 A.QSet(A.$("#qs"),[
  {type:"mc",stem:"Which sequence of steps converts the mass of one substance into the mass of another substance in a reaction?",choices:["mass → mass","mass → moles → mass","mass → moles → moles → mass","mass → volume → mass"],ans:3,explain:"Mass of given → moles of given (molar mass) → moles of target (mole ratio) → mass of target (molar mass)."},
- {type:"text",stem:"A small tank at a hospital holds 64.0 g of O<sub>2</sub> (molar mass 32.00 g/mol). How many liters of O<sub>2</sub>(g) is this at STP?",unit:"L",width:110,check:v=>A.lenient(v,44.8,{sf:3}),explain:"64.0 g ÷ 32.00 g/mol = 2.00 mol; 2.00 mol × 22.4 L/mol = 44.8 L."},
+ {type:"text",stem:"A small tank at a hospital holds 64.0 g of O<sub>2</sub> (molar mass 32.00 g/mol). How many liters of O<sub>2</sub>(g) is this at STP?",unit:"L",width:110,check:v=>A.lenient(v,44.8,{sf:3,calc:{t:[64,22.4],b:[32],N:3,sf:3}}),explain:"64.0 g ÷ 32.00 g/mol = 2.00 mol; 2.00 mol × 22.4 L/mol = 44.8 L."},
  {type:"mc",stem:"A chip factory uses 11.2 L of N<sub>2</sub>(g) at STP to fill bags of chips. How many molecules of N<sub>2</sub> is this?",choices:["3.01 × 10<sup>23</sup>","6.02 × 10<sup>23</sup>","1.20 × 10<sup>24</sup>","6.74 × 10<sup>24</sup>"],ans:1,explain:"11.2 L ÷ 22.4 L/mol = 0.500 mol; 0.500 mol × 6.02 × 10²³ = 3.01 × 10²³ molecules."},
- {type:"text",stem:"A self-inflating balloon contains 1.439 g of NaHCO<sub>3</sub> (molar mass 84.01 g/mol). Given C<sub>6</sub>H<sub>8</sub>O<sub>7</sub> + 3NaHCO<sub>3</sub> → 3CO<sub>2</sub> + 3H<sub>2</sub>O + Na<sub>3</sub>C<sub>6</sub>H<sub>5</sub>O<sub>7</sub>, calculate the mass of CO<sub>2</sub> (molar mass 44.01 g/mol) produced.",unit:"g CO₂",width:110,check:v=>A.lenAny(v,[0.7538,1.439/84*44],{sf:3}),explain:"1.439 g ÷ 84.01 g/mol = 0.01713 mol NaHCO₃ → × (3 mol CO₂ / 3 mol NaHCO₃) = 0.01713 mol CO₂ → × 44.01 g/mol = 0.754 g CO₂."},
+ {type:"text",stem:"A self-inflating balloon contains 1.439 g of NaHCO<sub>3</sub> (molar mass 84.01 g/mol). Given C<sub>6</sub>H<sub>8</sub>O<sub>7</sub> + 3NaHCO<sub>3</sub> → 3CO<sub>2</sub> + 3H<sub>2</sub>O + Na<sub>3</sub>C<sub>6</sub>H<sub>5</sub>O<sub>7</sub>, calculate the mass of CO<sub>2</sub> (molar mass 44.01 g/mol) produced.",unit:"g CO₂",width:110,check:v=>A.lenAny(v,[0.7538,1.439/84*44],{sf:3,calc:[{t:[1.439,44.01],b:[84.01],N:3,sf:3},{t:[1.439,44],b:[84],N:3,sf:3}]}),explain:"1.439 g ÷ 84.01 g/mol = 0.01713 mol NaHCO₃ → × (3 mol CO₂ / 3 mol NaHCO₃) = 0.01713 mol CO₂ → × 44.01 g/mol = 0.754 g CO₂."},
  {type:"cr",stem:"Explain why 2.0 g of H<sub>2</sub> does not produce 2.0 g of H<sub>2</sub>O, even though the mole ratio of H<sub>2</sub> to H<sub>2</sub>O is 1 : 1.",parts:["Explanation"],model:["The mole ratio compares moles, not grams. One mole of H₂O (18.02 g) has a much greater mass than one mole of H₂ (2.02 g), so the same number of moles of water has a greater mass."],noCredit:"An answer that treats the mole ratio as a mass ratio."}]);
 /* a typed number: x with rounding room, then the common mistakes, then a general hint */
-const H=(v,x,sf,hint,wrong)=>{ const r=A.lenient(v,x,{sf}); if(r!==false) return r; const n=A.parseTyped(String(v)), w=n&&wrong.find(k=>Math.abs(n.v/k[0]-1)<.012); return w?w[1]:hint; };
+const H=(v,x,sf,hint,wrong,calc)=>{ const r=A.lenient(v,x,{sf,calc}); if(r!==false) return r; const n=A.parseTyped(String(v)), w=n&&wrong.find(k=>Math.abs(n.v/k[0]-1)<.012); return w?w[1]:hint; };
 A.RegentsSet(A.$("#qs"),[{title:"Carbon Dioxide from a Car",intro:"<p>A gallon of gasoline has a mass of about 2.8 kg, but burning it releases about 8.9 kg of carbon dioxide. Gasoline is a mixture. One of the compounds in it is octane, C<sub>8</sub>H<sub>18</sub>, which has a molar mass of 114.26 g/mol:</p><p class=\"eq-main\">2C<sub>8</sub>H<sub>18</sub> + 25O<sub>2</sub> → 16CO<sub>2</sub> + 18H<sub>2</sub>O</p><p class=\"muted\" style=\"font-size:14px;text-align:center;text-indent:0\">Source: <a href=\"https://www.epa.gov/greenvehicles/greenhouse-gas-emissions-typical-passenger-vehicle\" target=\"_blank\" rel=\"noopener\">U.S. EPA, Greenhouse Gas Emissions from a Typical Passenger Vehicle</a></p>",qs:[
  {type:"mc",stem:"What is the mole ratio of C<sub>8</sub>H<sub>18</sub> to CO<sub>2</sub>?",choices:["1 to 1","1 to 8","8 to 1","8 to 18"],ans:2,why:["Use the coefficients in front of each formula.","","The order matters. C₈H₁₈ is named first.","These are subscripts. Use the coefficients."],explain:"2 to 16 simplifies to 1 to 8."},
- {type:"text",stem:"The molar mass of CO<sub>2</sub> is 44.01 g/mol. How many grams of CO<sub>2</sub> are produced when 100. g of C<sub>8</sub>H<sub>18</sub> burns completely?",unit:"g",width:120,check:v=>H(v,308,3,"Go from grams to moles of C₈H₁₈, use the mole ratio, and then go to grams of CO₂.",[[38.5,"You left out the mole ratio. Each mole of C₈H₁₈ makes 8 moles of CO₂."],[4.81,"Your mole ratio is upside down. Put C₈H₁₈ on the bottom."],[7.00,"This is the number of moles of CO₂. Convert it to grams."]]),explain:"100. g ÷ 114.26 g/mol = 0.875 mol C₈H₁₈; 0.875 mol × (16/2) = 7.00 mol CO₂; 7.00 mol × 44.01 g/mol = 308 g."},
+ {type:"text",stem:"The molar mass of CO<sub>2</sub> is 44.01 g/mol. How many grams of CO<sub>2</sub> are produced when 100. g of C<sub>8</sub>H<sub>18</sub> burns completely?",unit:"g",width:120,check:v=>H(v,308,3,"Go from grams to moles of C₈H₁₈, use the mole ratio, and then go to grams of CO₂.",[[38.5,"You left out the mole ratio. Each mole of C₈H₁₈ makes 8 moles of CO₂."],[4.81,"Your mole ratio is upside down. Put C₈H₁₈ on the bottom."],[7.00,"This is the number of moles of CO₂. Convert it to grams."]],[{t:[100,8,44.01],b:[114.26],N:3,sf:3},{t:[100,8,44],b:[114],N:3,sf:3}]),explain:"100. g ÷ 114.26 g/mol = 0.875 mol C₈H₁₈; 0.875 mol × (16/2) = 7.00 mol CO₂; 7.00 mol × 44.01 g/mol = 308 g."},
  {type:"cr",stem:"Explain how the mass of the carbon dioxide can be greater than the mass of the gasoline that burned.",parts:["Explanation"],model:["The gasoline reacts with oxygen from the air. The oxygen atoms become part of the CO₂, so their mass is added."],noCredit:"An answer that says mass was created."}]}],{fixed:true,start:A.$$("#qs .q").length+1});
 
 })();</script>

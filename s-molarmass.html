@@ -7,7 +7,7 @@
 <title>Molar Mass</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=bb757f736d">
+<link rel="stylesheet" href="site.css?v=451a9e8f64">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 <link rel="stylesheet" href="setup.css?v=5537514131">
 <link rel="stylesheet" href="math-line.css?v=c3c2145db8">
@@ -136,8 +136,8 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=5384ce4928"></script>
-<script src="title-cards.js?v=c472413ba3"></script><script src="folds.js?v=5eb27fa9bc"></script>
+<script src="site.js?v=6d7bc808f0"></script>
+<script src="title-cards.js?v=ec9b389d7e"></script><script src="folds.js?v=5eb27fa9bc"></script>
 <script src="math-line.js?v=bb5dccd09f"></script>
 <script src="setup.js?v=edab9a3b5d"></script>
 <script src="work.js?v=10999041af"></script><script>AS.WORK.use()</script>
@@ -168,14 +168,14 @@ A.VocabCheck(A.$("#vc-host"),[{"s": "The mass of one mole of a substance is its 
 A.QSet(A.$("#qs"),[
  {type:"mc",stem:"Dry ice is solid CO<sub>2</sub>. What is the molar mass of CO<sub>2</sub>?",choices:["28.01 g/mol","32.00 g/mol","44.01 g/mol","56.02 g/mol"],ans:3,explain:"12.01 + 2(16.00) = 44.01 g/mol."},
  {type:"mc",stem:"Farmers add Ca(OH)<sub>2</sub> to soil that is too acidic. What is the molar mass of Ca(OH)<sub>2</sub>?",choices:["57.09 g/mol","74.10 g/mol","58.09 g/mol","114.18 g/mol"],ans:2,explain:"40.08 + 2(16.00) + 2(1.01) = 74.10 g/mol. The subscript 2 multiplies both O and H."},
- {type:"text",stem:"A container of table salt holds 2.50 moles of NaCl (molar mass 58.44 g/mol). What is the mass of the salt?",unit:"g",width:120,check:v=>A.lenAny(v,[146.1,145],{sf:3}),explain:"2.50 mol × 58.44 g/mol = 146 g."},
+ {type:"text",stem:"A container of table salt holds 2.50 moles of NaCl (molar mass 58.44 g/mol). What is the mass of the salt?",unit:"g",width:120,check:v=>A.lenAny(v,[146.1,145],{sf:3,calc:[{t:[2.5,58.44],N:3,sf:3},{t:[2.5,58],N:3,sf:3}]}),explain:"2.50 mol × 58.44 g/mol = 146 g."},
  {type:"mc",stem:"A spoon holds 9.01 g of H<sub>2</sub>O. How many moles of H<sub>2</sub>O are in the spoon?",choices:["0.500 mol","2.00 mol","9.01 mol","162 mol"],ans:1,explain:"9.01 g ÷ 18.02 g/mol = 0.500 mol."},
  {type:"cr",stem:"One mole of carbon has a mass of 12.01 g and one mole of magnesium has a mass of 24.31 g. Explain how both samples can contain the same number of atoms.",parts:["Explanation"],model:["Both samples contain one mole, 6.02 × 10²³ atoms. Each magnesium atom has about twice the mass of a carbon atom, so the same number of magnesium atoms has about twice the mass."],noCredit:"An answer that says the samples contain different numbers of atoms."}]);
 /* a typed number: x with rounding room, then the common mistakes, then a general hint */
-const H=(v,x,sf,hint,wrong)=>{ const r=A.lenient(v,x,{sf}); if(r!==false) return r; const n=A.parseTyped(String(v)), w=n&&wrong.find(k=>Math.abs(n.v/k[0]-1)<.012); return w?w[1]:hint; };
+const H=(v,x,sf,hint,wrong,calc)=>{ const r=A.lenient(v,x,{sf,calc}); if(r!==false) return r; const n=A.parseTyped(String(v)), w=n&&wrong.find(k=>Math.abs(n.v/k[0]-1)<.012); return w?w[1]:hint; };
 A.RegentsSet(A.$("#qs"),[{title:"A Drink for Dehydration",intro:"<p>Oral rehydration salts are mixed with clean water to treat people who have lost too much fluid. One packet makes 1 liter of the drink.</p><div class=\"tbl-wrap\"><table class=\"nt\" style=\"margin:6px auto\"><tr><th>Substance in one packet</th><th>Formula</th><th>Mass (g)</th></tr><tr><td>glucose</td><td>C<sub>6</sub>H<sub>12</sub>O<sub>6</sub></td><td>13.5</td></tr><tr><td>sodium chloride</td><td>NaCl</td><td>2.6</td></tr><tr><td>potassium chloride</td><td>KCl</td><td>1.5</td></tr></table></div><p class=\"muted\" style=\"font-size:14px;text-align:center;text-indent:0\">Source: <a href=\"https://supply.unicef.org/s1561120.html\" target=\"_blank\" rel=\"noopener\">UNICEF Supply Division, Oral Rehydration Salts</a></p>",qs:[
- {type:"text",stem:"What is the molar mass of potassium chloride, KCl?",unit:"g/mol",width:120,check:v=>H(v,74.55,4,"Add the atomic mass of K and the atomic mass of Cl.",[[54.45,"You used the atomic number of K. Use its atomic mass."],[36,"You added atomic numbers. Use atomic masses."]]),explain:"39.10 + 35.45 = 74.55 g/mol."},
- {type:"text",stem:"The molar mass of glucose is 180.18 g/mol. How many moles of glucose are in one packet?",unit:"mol",width:120,check:v=>H(v,0.0749,3,"Divide the mass of glucose by its molar mass.",[[13.35,"Your fraction is upside down. Grams must cancel."],[2432.4,"You multiplied. Put 180.18 g on the bottom so that grams cancel."]]),explain:"13.5 g ÷ 180.18 g/mol = 0.0749 mol."},
+ {type:"text",stem:"What is the molar mass of potassium chloride, KCl?",unit:"g/mol",width:120,check:v=>H(v,74.55,4,"Add the atomic mass of K and the atomic mass of Cl.",[[54.45,"You used the atomic number of K. Use its atomic mass."],[36,"You added atomic numbers. Use atomic masses."]],{v:[74.55],N:4,sf:4}),explain:"39.10 + 35.45 = 74.55 g/mol."},
+ {type:"text",stem:"The molar mass of glucose is 180.18 g/mol. How many moles of glucose are in one packet?",unit:"mol",width:120,check:v=>H(v,0.0749,3,"Divide the mass of glucose by its molar mass.",[[13.35,"Your fraction is upside down. Grams must cancel."],[2432.4,"You multiplied. Put 180.18 g on the bottom so that grams cancel."]],[{t:[13.5],b:[180.18],N:3,sf:3},{t:[13.5],b:[180],N:3,sf:3}]),explain:"13.5 g ÷ 180.18 g/mol = 0.0749 mol."},
  {type:"cr",stem:"The molar mass of NaCl is 58.44 g/mol. Determine whether one packet has more moles of NaCl or more moles of KCl. Support your answer with calculated values.",parts:["Answer","Calculations"],model:["The packet has more moles of NaCl.","2.6 g ÷ 58.44 g/mol = 0.044 mol NaCl, and 1.5 g ÷ 74.55 g/mol = 0.020 mol KCl."],noCredit:"An answer that compares only the masses."}]}],{fixed:true,start:A.$$("#qs .q").length+1});
 
 })();</script>

@@ -7,7 +7,7 @@
 <title>Converting Percent Composition to Empirical Formulas</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=bb757f736d">
+<link rel="stylesheet" href="site.css?v=451a9e8f64">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 <link rel="stylesheet" href="folds.css?v=2d6c02312e">
 </head>
@@ -68,8 +68,8 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=5384ce4928"></script>
-<script src="title-cards.js?v=c472413ba3"></script><script src="folds.js?v=5eb27fa9bc"></script>
+<script src="site.js?v=6d7bc808f0"></script>
+<script src="title-cards.js?v=ec9b389d7e"></script><script src="folds.js?v=5eb27fa9bc"></script>
 <script>(function(){
 
 const A=AS, S=A.U6, R=A.U5;
@@ -80,9 +80,9 @@ S.PctEmpGame(A.$("#pe-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "Divide every mole value by the ___ number of moles.", "a": "smallest"}, {"s": "The simplest whole-number ratio of atoms in a compound is its ___ formula.", "a": "empirical"}]);
 A.QSet(A.$("#qs"),[{"type": "mc", "stem": "A lab tests a gas that bubbles up from a swamp. The gas is 75% carbon and 25% hydrogen by mass. What is its empirical formula?", "choices": ["CH<sub>4</sub>", "CH<sub>3</sub>", "C<sub>3</sub>H", "CH<sub>2</sub>"], "ans": 1, "explain": "75 g ÷ 12.01 = 6.2 mol C; 25 g ÷ 1.01 = 24.8 mol H. Dividing by 6.2 gives a 1 : 4 ratio, CH₄."}, {"type": "mc", "stem": "Why is a 100-g sample assumed when converting percent composition to an empirical formula?", "choices": ["Each percent becomes a mass in grams.", "Every compound has a mass of 100 g.", "It makes the molar mass equal to 100 g/mol.", "It makes every element equal to 1 mole."], "ans": 1, "explain": "In a 100-g sample, 40.9% carbon is simply 40.9 g of carbon."}, {"type": "mc", "stem": "After dividing by the smallest number of moles, the values are 1 and 1.5. What should be done next?", "choices": ["Multiply both values by 2.", "Round 1.5 up to 2.", "Round 1.5 down to 1.", "Divide both values by 1.5."], "ans": 1, "explain": "A value ending in .5 means every value should be multiplied by 2, giving 2 and 3."}, {"type": "mc", "stem": "A lab tests a white solid found in fruit juice. The solid is 40.0% carbon, 6.7% hydrogen and 53.3% oxygen by mass. What is its empirical formula?", "choices": ["CH<sub>2</sub>O", "CHO", "C<sub>2</sub>H<sub>4</sub>O", "CH<sub>3</sub>O"], "ans": 1, "explain": "3.33 mol C : 6.65 mol H : 3.33 mol O = 1 : 2 : 1, so the empirical formula is CH₂O."}]);
 /* a typed number: x with rounding room, then the common mistakes, then a general hint */
-const H=(v,x,sf,hint,wrong)=>{ const r=A.lenient(v,x,{sf}); if(r!==false) return r; const n=A.parseTyped(String(v)), w=n&&wrong.find(k=>Math.abs(n.v/k[0]-1)<.012); return w?w[1]:hint; };
+const H=(v,x,sf,hint,wrong,calc)=>{ const r=A.lenient(v,x,{sf,calc}); if(r!==false) return r; const n=A.parseTyped(String(v)), w=n&&wrong.find(k=>Math.abs(n.v/k[0]-1)<.012); return w?w[1]:hint; };
 A.RegentsSet(A.$("#qs"),[{title:"The Formula of Caffeine",intro:"<p>Caffeine is found in coffee, tea and cocoa. A lab measures the percent by mass of each element in a pure sample of caffeine. The molar mass of caffeine is 194.2 g/mol.</p><div class=\"tbl-wrap\"><table class=\"nt\" style=\"margin:6px auto\"><tr><th>Element</th><th>Percent by mass</th></tr><tr><td>carbon</td><td>49.5%</td></tr><tr><td>hydrogen</td><td>5.2%</td></tr><tr><td>nitrogen</td><td>28.9%</td></tr><tr><td>oxygen</td><td>16.5%</td></tr></table></div><p class=\"muted\" style=\"font-size:14px;text-align:center;text-indent:0\">Source: <a href=\"https://webbook.nist.gov/cgi/cbook.cgi?ID=C58082\" target=\"_blank\" rel=\"noopener\">NIST Chemistry WebBook, Caffeine</a></p>",qs:[
- {type:"text",stem:"How many moles of nitrogen atoms are in a 100. g sample of caffeine?",unit:"mol",width:120,check:v=>H(v,2.06,3,"Find the mass of nitrogen in 100. g, then divide it by the molar mass of N.",[[28.9,"This is the mass of nitrogen in grams. Convert it to moles."],[1.03,"Divide by 14.01 g/mol, the molar mass of N, not N₂."],[405,"You multiplied. Divide the mass by the molar mass."]]),explain:"28.9% of 100. g is 28.9 g; 28.9 g ÷ 14.01 g/mol = 2.06 mol."},
+ {type:"text",stem:"How many moles of nitrogen atoms are in a 100. g sample of caffeine?",unit:"mol",width:120,check:v=>H(v,2.06,3,"Find the mass of nitrogen in 100. g, then divide it by the molar mass of N.",[[28.9,"This is the mass of nitrogen in grams. Convert it to moles."],[1.03,"Divide by 14.01 g/mol, the molar mass of N, not N₂."],[405,"You multiplied. Divide the mass by the molar mass."]],[{t:[28.9],b:[14.01],N:3,sf:3},{t:[28.9],b:[14],N:3,sf:3}]),explain:"28.9% of 100. g is 28.9 g; 28.9 g ÷ 14.01 g/mol = 2.06 mol."},
  {type:"text",stem:"Determine the empirical formula of caffeine. Write the elements in the order C, H, N, O.",width:140,check:v=>A.U4.normF(v)==="C4H5N2O"||(A.U4.normF(v)==="C8H10N4O2"?"This is the molecular formula. Simplify the subscripts.":"Find the moles of each element in 100. g, then divide each one by the smallest."),explain:"C 4.12, H 5.1, N 2.06, O 1.03 mol; dividing by 1.03 gives 4 : 5 : 2 : 1."},
  {type:"text",stem:"What is the molecular formula of caffeine?",width:140,check:v=>A.U4.normF(v)==="C8H10N4O2"||(A.U4.normF(v)==="C4H5N2O"?"This is the empirical formula. Compare its molar mass with 194.2 g/mol.":"Divide 194.2 by the molar mass of the empirical formula, then multiply every subscript by the answer."),explain:"The molar mass of C₄H₅N₂O is 97.11 g/mol; 194.2 ÷ 97.11 = 2, so the molecular formula is C₈H₁₀N₄O₂."}]}],{fixed:true,start:A.$$("#qs .q").length+1});
 

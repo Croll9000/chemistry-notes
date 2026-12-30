@@ -7,7 +7,7 @@
 <title>Temperature Conversions</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=bb757f736d">
+<link rel="stylesheet" href="site.css?v=451a9e8f64">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 <link rel="stylesheet" href="setup.css?v=5537514131">
 <link rel="stylesheet" href="math-line.css?v=c3c2145db8">
@@ -163,7 +163,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=3867da6fdd"></script>
+<script src="site.js?v=63b5517e78"></script>
 <script src="math-line.js?v=bb5dccd09f"></script>
 <script src="setup.js?v=edab9a3b5d"></script>
 <script>(function(){
@@ -193,9 +193,9 @@ function oneSVG(kind){ const W=300, H=400, top=34, bot=H-36, min=-280, max=130, 
 A.$("#th-c").innerHTML=oneSVG("C"); A.$("#th-k").innerHTML=oneSVG("K");
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${dualSVG(37,{h:300,ww:300})}</div>`;
 /* kinetic energy pictures */
-function gasBox(n,seed,hot){ const r=U.rng(seed); const col=hot?"#E00000":"#2E75D6"; let s=`<svg width="220" height="160" viewBox="0 0 220 160" aria-hidden="true"><rect x="2" y="2" width="216" height="156" fill="#fff" stroke="#1b2328" stroke-width="3"/>`;
+function gasBox(n,seed,hot){ const r=U.rng(seed); const col="#2E75D6"; let s=`<svg width="220" height="160" viewBox="0 0 220 160" aria-hidden="true"><rect x="2" y="2" width="216" height="156" fill="#fff" stroke="#1b2328" stroke-width="3"/>`;
   for(let i=0;i<n;i++){ const x=40+(i%3)*70+(r()-.5)*16, y=32+Math.floor(i/3)*48+(r()-.5)*10, Ln=hot?26:8; let a=r()*6.28; const tx0=x-Math.cos(a)*(12+Ln), ty0=y-Math.sin(a)*(12+Ln); if(tx0<8||tx0>212||ty0<8||ty0>152) a+=Math.PI; const c=Math.cos(a), sn=Math.sin(a), px=-sn, py=c;
-    [-4,0,4].forEach(o=>{ const l=o?Ln*0.7:Ln; s+=`<line x1="${(x-c*10+px*o).toFixed(1)}" y1="${(y-sn*10+py*o).toFixed(1)}" x2="${(x-c*(10+l)+px*o).toFixed(1)}" y2="${(y-sn*(10+l)+py*o).toFixed(1)}" stroke="${col}" stroke-width="1.8" stroke-linecap="round" opacity=".55"/>`; });
+    [-4,0,4].forEach(o=>{ const l=o?Ln*0.7:Ln; s+=`<line x1="${(x-c*10+px*o).toFixed(1)}" y1="${(y-sn*10+py*o).toFixed(1)}" x2="${(x-c*(10+l)+px*o).toFixed(1)}" y2="${(y-sn*(10+l)+py*o).toFixed(1)}" stroke="#5f6b72" stroke-width="1.8" stroke-linecap="round"/>`; });
     s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="${col}" stroke="#1b2328" stroke-width="1.2"/>`; }
   return s+`</svg>`; }
 A.$("#ke-lo").innerHTML=`<b style="color:#005ea3">Low temperature</b>${gasBox(9,3,false)}<span class="muted">Slow particles: low average kinetic energy</span>`;

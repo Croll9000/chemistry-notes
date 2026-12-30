@@ -7,7 +7,7 @@
 <title>Empirical & Molecular Formulas</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=bb757f736d">
+<link rel="stylesheet" href="site.css?v=451a9e8f64">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 <link rel="stylesheet" href="work.css?v=7abc4132be">
 <link rel="stylesheet" href="folds.css?v=2d6c02312e">
@@ -110,8 +110,8 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=5384ce4928"></script>
-<script src="title-cards.js?v=c472413ba3"></script><script src="folds.js?v=5eb27fa9bc"></script>
+<script src="site.js?v=6d7bc808f0"></script>
+<script src="title-cards.js?v=ec9b389d7e"></script><script src="folds.js?v=5eb27fa9bc"></script>
 <script src="work.js?v=10999041af"></script><script>AS.WORK.use()</script>
 <script>(function(){
 
@@ -147,7 +147,7 @@ A.QSet(A.$("#qs"),[
  {type:"mc",stem:"A compound used to make rubber tires has a molar mass of 54 g/mol and the empirical formula C<sub>2</sub>H<sub>3</sub>. What is the molecular formula of the compound?",choices:["C<sub>2</sub>H<sub>3</sub>","C<sub>4</sub>H<sub>6</sub>","C<sub>6</sub>H<sub>9</sub>","C<sub>8</sub>H<sub>12</sub>"],ans:2,explain:"C₂H₃ = 27 g/mol; 54 ÷ 27 = 2; C₄H₆."},
  {type:"text",stem:"Write the empirical formula of C<sub>8</sub>H<sub>18</sub>.",width:120,check:v=>A.U4.normF(v)==="C4H9"||"Divide both subscripts by 2.",explain:"8 and 18 are both divisible by 2: C₄H₉."}]);
 /* a typed number: x with rounding room, then the common mistakes, then a general hint */
-const H=(v,x,sf,hint,wrong)=>{ const r=A.lenient(v,x,{sf}); if(r!==false) return r; const n=A.parseTyped(String(v)), w=n&&wrong.find(k=>Math.abs(n.v/k[0]-1)<.012); return w?w[1]:hint; };
+const H=(v,x,sf,hint,wrong,calc)=>{ const r=A.lenient(v,x,{sf,calc}); if(r!==false) return r; const n=A.parseTyped(String(v)), w=n&&wrong.find(k=>Math.abs(n.v/k[0]-1)<.012); return w?w[1]:hint; };
 A.RegentsSet(A.$("#qs"),[{title:"Four Compounds with One Ratio",intro:"<p>The compounds in the table are very different. Formaldehyde is a poisonous gas, acetic acid gives vinegar its sour taste, lactic acid is found in sour milk, and glucose is a sugar.</p><div class=\"tbl-wrap\"><table class=\"nt\" style=\"margin:6px auto\"><tr><th>Compound</th><th>Molecular formula</th><th>Molar mass (g/mol)</th></tr><tr><td>formaldehyde</td><td>CH<sub>2</sub>O</td><td>30.03</td></tr><tr><td>acetic acid</td><td>C<sub>2</sub>H<sub>4</sub>O<sub>2</sub></td><td>60.06</td></tr><tr><td>lactic acid</td><td>C<sub>3</sub>H<sub>6</sub>O<sub>3</sub></td><td>90.09</td></tr><tr><td>glucose</td><td>C<sub>6</sub>H<sub>12</sub>O<sub>6</sub></td><td>180.18</td></tr></table></div><p class=\"muted\" style=\"font-size:14px;text-align:center;text-indent:0\">Source: <a href=\"https://webbook.nist.gov/chemistry/\" target=\"_blank\" rel=\"noopener\">NIST Chemistry WebBook</a></p>",qs:[
  {type:"text",stem:"Write the empirical formula that all four compounds share.",width:120,check:v=>A.U4.normF(v)==="CH2O"||"Divide the subscripts in each formula by their greatest common factor.",explain:"Every formula simplifies to CH₂O."},
  {type:"text",stem:"Ribose, a sugar in RNA, has the same empirical formula and a molar mass of 150.15 g/mol. Write its molecular formula.",width:140,check:v=>A.U4.normF(v)==="C5H10O5"||(A.U4.normF(v)==="CH2O"?"This is the empirical formula. Divide 150.15 by the molar mass of CH₂O.":"Divide 150.15 by 30.03, then multiply every subscript by the answer."),explain:"150.15 ÷ 30.03 = 5, and CH₂O × 5 = C₅H₁₀O₅."},
