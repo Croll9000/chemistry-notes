@@ -11,3 +11,4 @@
 @media(max-width:700px){.dsv-en{flex-direction:column}.dsv-en>div:last-child{max-width:300px;width:100%;margin:0 auto}.sen-i{width:64px;height:64px}}
 @media(max-width:480px){.dsv-bar{flex-wrap:wrap}.dsv-rg{flex:1 1 100%}.sen-tr>div{padding:8px 6px;gap:6px}}
 @media(max-width:700px){.dsv-mk span:not(.s):not(.e){white-space:normal;width:64px}#an-cyc .dsv-one{overflow-x:auto}#an-cyc .dsv-one svg{min-width:500px}}
+@media(max-width:560px){.sen-t table.cmp{width:100%;table-layout:fixed;font-size:13.5px}.sen-t table.cmp th,.sen-t table.cmp td{padding:6px 3px;overflow-wrap:break-word}}
