@@ -7,7 +7,7 @@
 <title>Thermodynamics Notes</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=39fc22d9a0">
+<link rel="stylesheet" href="site.css?v=e22bb05260">
 <link rel="stylesheet" href="boxes.css?v=ea099599a5">
 </head>
 <body>
@@ -55,24 +55,24 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=1520524351"></script>
+<script src="site.js?v=3ab0878d33"></script>
 <script>(function(){
 
 const A=AS, K=A.U10, TH=A.TH;
 A.$("#hero-art").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px;max-width:440px">${TH.figLaws()}</div>`;
 const blurbs={
- "th-why":["Why some reactions occur on their own, and the two driving forces that favor them.",["Put the changes in order","Ball in a valley","Barium hydroxide and ammonium chloride","Random motion of particles","Identify the driving force"]],
- "th-laws":["The zeroth, first, second and third laws of thermodynamics.",["Thermal equilibrium","Energy accounting","Open the valve","Cool to 0 K"]],
- "th-enthalpy":["System and surroundings, and enthalpy changes in exothermic and endothermic processes.",["Hot pack or cold pack?","Exothermic or endothermic?"]],
- "th-entropy":["Entropy, the factors that change it, and the system versus the surroundings.",["Entropy explorer","Entropy challenge"]],
- "th-spont":["What makes a change happen on its own, and why spontaneous does not mean fast.",["Will it happen?"]],
- "th-gibbs":["ΔG = ΔH − TΔS and the four combinations of ΔH and ΔS.",["Free energy lab"]],
- "th-geq":["Enrichment: free energy, equilibrium and ΔG° = −RT ln K.",["Roll to equilibrium"]],
- "sol-lattice":["Enrichment: the energy needed to pull the ions of a solid apart, and how charge and size change it.",["Pull the ions apart","Rank the lattice energies"]],
- "sol-hydration":["Enrichment: the energy released when water surrounds ions, and how charge and size change it.",["Heat the blue crystals","Surround the ions"]],
- "sol-enthalpy":["Enrichment: using lattice energy and hydration energy to explain why some solids warm water and others cool it.",["Predict the energy change","Enthalpy of solution lab"]],
- "th-soln":["Enrichment: why some solids dissolve well and others barely dissolve, using ΔG = ΔH − TΔS.",["Take a side","Calculate ΔG of dissolving","Heat and cool the mixtures"]],
- "th-practice":["Games from every subtopic plus Regents-style questions.",["Entropy challenge","Regents practice"]]};
+ "th-why":["Why some reactions occur on their own, and the two driving forces that favor them.",["Changes that happen on their own","Energy of a ball in a valley","Mixing barium hydroxide and ammonium chloride","Random motion of particles","Identifying the driving force"]],
+ "th-laws":["The zeroth, first, second and third laws of thermodynamics.",["Thermal equilibrium","Heat, work and energy","Particles spreading out"]],
+ "th-enthalpy":["System and surroundings, and enthalpy changes in exothermic and endothermic processes.",["Hot pack or cold pack?","Direction of heat flow"]],
+ "th-entropy":["Entropy, the factors that change it, and the system versus the surroundings.",["Comparing entropy"]],
+ "th-spont":["What makes a change happen on its own, and why spontaneous does not mean fast.",["Is it spontaneous?"]],
+ "th-gibbs":["ΔG = ΔH − TΔS and the four combinations of ΔH and ΔS.",["Changing ΔH, ΔS and temperature"]],
+ "th-geq":["Enrichment: free energy, equilibrium and ΔG° = −RT ln K.",["Free energy and equilibrium"]],
+ "sol-lattice":["Enrichment: the energy needed to pull the ions of a solid apart, and how charge and size change it.",["Pulling ions apart","Ranking lattice energies"]],
+ "sol-hydration":["Enrichment: the energy released when water surrounds ions, and how charge and size change it.",["Removing water from a hydrate","Surrounding ions with water"]],
+ "sol-enthalpy":["Enrichment: using lattice energy and hydration energy to explain why some solids warm water and others cool it.",["Predicting enthalpy of solution","Measuring enthalpy of solution"]],
+ "th-soln":["Enrichment: why some solids dissolve well and others barely dissolve, using ΔG = ΔH − TΔS.",["First prediction","Calculating ΔG of dissolving","Temperature and ΔG of dissolving"]],
+ "th-practice":["Games from every subtopic plus Regents-style questions.",["Comparing entropy","Regents practice"]]};
 const groups={"sol-lattice":"Thermodynamics of Solutions","th-practice":"Practice"};
 A.$("#toc").innerHTML=A.UNIT12.map((p,i)=>{ const b=blurbs[p.slug]||["",[]]; const last=p.slug==="th-practice"; const gh=groups[p.slug]?`<h3 style="grid-column:1/-1;margin:14px 0 0;font-size:20px;color:var(--ink,#1B2328)">${groups[p.slug]}</h3>`:""; return gh+`<a class="tcard${last?" arcade":p.enr?" enr":""}" href="${p.slug}.html"><span class="num">${last?"★":i+1}</span><span class="tc"><h3>${p.title}${p.enr?' <span style="color:var(--purple);font-size:12px;font-weight:800;letter-spacing:.05em">ENRICHMENT</span>':""}</h3><p>${b[0]}</p><span class="tools">${b[1].map(t=>`<span>${t}</span>`).join("")}</span></span></a>`; }).join("");
 
