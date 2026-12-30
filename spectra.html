@@ -7,7 +7,7 @@
 <title>Emission Spectra</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=bb757f736d">
+<link rel="stylesheet" href="site.css?v=e11aa80b18">
 <link rel="stylesheet" href="folds.css?v=2d6c02312e">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
@@ -96,7 +96,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=32c892a37d"></script>
+<script src="site.js?v=cd776d01e6"></script>
 <script src="title-cards.js?v=442cb11403"></script>
 <script src="folds.js?v=5eb27fa9bc"></script>
 <script>(function(){
@@ -140,7 +140,7 @@ A.$("#mix-fig").innerHTML=row("Element A",MA,{scale:false})+row("Element B",MB,{
     c.setLineDash([2,2]); c.strokeStyle="#1b2328"; c.lineWidth=1; c.beginPath(); c.arc(x,y,r,0,7); c.stroke(); c.setLineDash([]);
     c.fillStyle="#0070C0"; c.beginPath(); c.arc(x,y,3.2,0,7); c.fill();
     let er=r, col="#FF0000";
-    if(active){ er = ph<1? r+ (ph)*7 : r+7-Math.min(1,(ph-1)/1.4)*7; col="#f2b705"; c.strokeStyle="rgba(224,164,0,.7)"; c.lineWidth=2; c.beginPath(); c.arc(x,y,r+9,0,7); c.stroke(); }
+    if(active){ er = ph<1? r+ (ph)*7 : r+7-Math.min(1,(ph-1)/1.4)*7; c.strokeStyle="rgba(64,186,210,.9)"; c.lineWidth=2; c.beginPath(); c.arc(x,y,r+9,0,7); c.stroke(); }
     const a=-0.8+frame*0.02*(i+1); c.fillStyle=col; c.strokeStyle="#000"; c.lineWidth=.8; c.beginPath(); c.arc(x+er*Math.cos(a),y+er*Math.sin(a),3.2,0,7); c.fill(); c.stroke();
   }
   function draw(){
