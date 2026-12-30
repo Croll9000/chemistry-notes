@@ -145,11 +145,6 @@
     </div>
   </section>
 
-  <section class="lab" id="dis">
-    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Dissolving Salt, Sugar and Ink</h3></div>
-    <div id="ds-host"></div>
-  </section>
-
   <section class="lab" id="bk">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Particles in a Solution</h3></div>
     <div id="bk-host"></div>
@@ -208,7 +203,7 @@
 const A=AS, X=A.DSV;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${X.figHero()}</div>`;
 X.animSteps(A.$("#st-art")); X.animSoluble(A.$("#sv-art")); X.animShell(A.$("#sh-art")); X.animEnergy(A.$("#en-endo"),"NH4NO3"); X.animEnergy(A.$("#en-exo"),"NaOH"); X.animEq(A.$("#eq-nacl"),"NaCl"); X.animEq(A.$("#eq-kno3"),"KNO3"); X.animEq(A.$("#eq-meoh"),"CH3OH");
-X.Twin(A.$("#tw-host")); A.U9.DissolveSim(A.$("#ds-host")); X.Beaker(A.$("#bk-host"));
+X.Twin(A.$("#tw-host")); X.Beaker(A.$("#bk-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "When its particles separate from one another and spread out evenly in a solvent, a substance ___.", "a": "dissolves"}, {"s": "Able to dissolve in a given solvent: ___.", "a": "soluble"}, {"s": "Not able to dissolve in a given solvent: ___.", "a": "insoluble"}, {"s": "The separation of an ionic compound into its ions when it dissolves is ___.", "a": "dissociation"}, {"s": "A substance that conducts electricity when dissolved in water is an ___.", "a": "electrolyte"}, {"s": "The net energy absorbed or released when 1 mole of a solute dissolves is the ___.", "a": "heat of solution"}]);
 A.QSet(A.$("#qs"),[
 {"type": "mc", "stem": "Which change takes place as solid potassium bromide, KBr, dissolves in water?", "choices": ["K<sup>+</sup> and Br<sup>−</sup> ions separate and are surrounded by water molecules.", "KBr molecules separate and are surrounded by water molecules.", "K<sup>+</sup> and Br<sup>−</sup> ions change into neutral atoms.", "KBr reacts with water to form new covalent bonds."], "ans": 1, "explain": "KBr is ionic. It has no molecules, and it separates into the ions that were already in the solid."},
