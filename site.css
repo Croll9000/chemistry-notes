@@ -380,6 +380,7 @@ body.teacher .teacher-key{display:flex}
 .pager a{display:flex;flex-direction:column;gap:2px;text-decoration:none;border:2px solid var(--teal);border-radius:8px;padding:10px 14px;color:var(--ink);background:var(--panel)}
 .pager a small{color:var(--teal-deep);font-weight:700;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em}
 .pager a.next{text-align:right}
+.pager a{min-width:0;overflow-wrap:anywhere}
 .pager a:hover{background:var(--row)}
 .foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13.5px;color:var(--body);border-top:1px solid var(--line);padding-top:14px}
 .switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
