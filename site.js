@@ -16440,7 +16440,7 @@ TH.SpontGame=function(host){ const g=A.Game(host,{how:"For each process, choose 
 TH.GCurve=function(host){ let dG0=-3, x=.1; const R=.008314, Tk=298;
   host.innerHTML=`<div class="lab-b"><p class="how">The curve shows the free energy of a reaction mixture from pure reactants (left) to pure products (right). Set ΔG° for the reaction, then drag the mixture along the curve. The mixture always runs downhill toward the lowest point, which is equilibrium.</p>
    <div class="controls g8-ctl"><label class="g8-sl"><span>ΔG°</span><input type="range" min="-6" max="6" step="1" value="-3" data-r="g"><b data-r="gv"></b></label><label class="g8-sl"><span>Mixture</span><input type="range" min="0.02" max="0.98" step="0.02" value="0.1" data-r="x"><b data-r="xv"></b></label></div>
-   <div class="g8-row"><div class="th-fig" data-r="fig"></div><div class="g8-side"><div class="t7-card" data-r="calc"></div></div></div></div>`;
+   <div class="g8-row"><div class="th-fig sw-pic" data-r="fig"></div><div class="g8-side"><div class="t7-card" data-r="calc"></div></div></div></div>`;
   const K=()=>Math.exp(-dG0/(R*Tk)), xe=()=>K()/(1+K()), Gx=v=>v*dG0+R*Tk*(v*Math.log(v)+(1-v)*Math.log(1-v));
   function draw(){ const W=560,H=280,x0=50,y0=40,w=470,h=200, xs=[]; for(let i=1;i<200;i++) xs.push(i/200); const gs=xs.map(Gx), gmin=Math.min(...gs), gmax=Math.max(...gs,0,dG0), Y=v=>y0+(gmax-v)/(gmax-gmin+1e-9)*h, X=v=>x0+v*w;
     let g=`<path d="M${x0} ${y0}V${y0+h+10}H${x0+w}" fill="none" stroke="${INK}" stroke-width="2"/><path d="${xs.map((v,i)=>(i?"L":"M")+X(v).toFixed(1)+" "+Y(gs[i]).toFixed(1)).join("")}" fill="none" stroke="${INK}" stroke-width="3"/>`;
@@ -17300,12 +17300,12 @@ K.FoodLab=function(host){ let q="temp", fridgeT=4, clock=0, running=false, raf=0
    <p>You have four dishes of cut apple (A, B, C and D) and a kitchen with four places to store them. Choose a question, set up a <b>control</b> dish and <b>test</b> dishes, run the clock for 8 hours and score how brown each dish turns.</p></div>
    <div data-r="track"></div>
    <div class="fl3-card" data-r="qbox"><b class="fl3-t">1. Choose your question</b>${seg("q",Object.entries(QS).map(([a,o])=>[a,o.t]),q)}<p class="fl3-small" data-r="qv"></p></div>
-   <div class="fl3-main"><div class="fl3-scene"><div data-r="scene"></div>
+   <div class="fl3-main"><div class="fl3-scene"><div class="sw-pic" data-r="scene"></div>
        <div class="fl3-thermo"><span class="ctl-label">Refrigerator thermostat</span><input type="range" min="1" max="10" step="1" value="${fridgeT}" data-r="ft" aria-label="refrigerator thermostat"><b data-r="ftv">${fridgeT} °C</b></div></div>
      <div class="fl3-side"><div class="fl3-card" data-r="step"></div></div></div>
    <div class="fl3-card"><b class="fl3-t">Your dishes</b><p class="fl3-small">Set up each dish, then <b>drag</b> it into the kitchen (or click a dish, then click a place). Mark one dish as the <b>control</b>. A dish left on the tray is not part of the experiment.</p><div class="fl3-tray" data-r="tray"></div></div>
    <div class="fl3-main"><div class="fl3-card fl3-data"><b class="fl3-t">Data table: browning score</b><div data-r="tbl"></div><div data-r="graph"></div></div>
-     <div class="fl3-card fl3-zoom"><b class="fl3-t">Zoom in on the surface of a dish</b><p class="fl3-small" data-r="zh">Click a dish in the kitchen to zoom in on its surface.</p><canvas width="320" height="200" data-r="zc"></canvas><div class="fl3-key"><span><i style="background:${OXY}"></i>oxygen molecule</span><span><i style="background:#ecd9a4;border-radius:2px"></i>apple surface</span><span><i style="background:#ffd23f"></i>collision that reacts</span></div><p class="fl3-cnt" data-r="cnt"></p></div></div>
+     <div class="fl3-card fl3-zoom"><b class="fl3-t">Zoom in on the surface of a dish</b><p class="fl3-small" data-r="zh">Click a dish in the kitchen to zoom in on its surface.</p><canvas width="320" height="200" data-r="zc"></canvas><div class="fl3-key"><span><i style="background:${OXY}"></i><i style="background:${OXY};margin-left:-7px"></i>oxygen molecule</span><span><i style="background:#ecd9a4;border-radius:2px"></i>apple surface</span><span><i style="background:#ffd23f"></i>collision that reacts</span></div><p class="fl3-cnt" data-r="cnt"></p></div></div>
    <div class="fl3-card" data-r="concl"><b class="fl3-t">Conclusions</b><p class="fl3-small">Finish the 8-hour run to unlock the conclusion questions.</p></div>
    <div class="fl3-card" data-r="hist" hidden></div></div>`;
   /* ---------- the kitchen ---------- */
@@ -20097,7 +20097,7 @@ const HOUSE={acid:[["vinegar",2.9,"weak"],["lemon juice",2.3,"weak"],["cola",2.5
   neu:[["salt water",7.0,"salt"],["sugar water",7.0,"none"]]};
 const LB="#4f7fd6", LR="#e0575f";
 AC.HouseLab=function(host){ let S=[], sel=0, done={}, sorted={}, revealed=false;
-  host.innerHTML=`<div class="lab-b"><p class="how"><b>Investigate:</b> Four mystery solutions from around the house look like clear liquids. Choose a solution, then run each test on it. Every result goes into your lab notebook. When all the tests are done, sort the solutions into groups that behave alike.</p>
+  host.innerHTML=`<div class="lab-b"><p class="how"><b>Investigate:</b> Four mystery solutions come from around the house. Choose a solution, then run each test on it. Every result goes into your lab notebook. When all the tests are done, sort the solutions into groups that behave alike.</p>
    <div class="controls"><span class="ctl-label">Solution</span><div class="seg" data-r="pick" role="group" aria-label="Solution"></div></div>
    <div class="controls"><button type="button" class="btn sm" data-r="blue">Dip blue litmus</button><button type="button" class="btn sm" data-r="red">Dip red litmus</button><button type="button" class="btn sm" data-r="mg">Add magnesium ribbon</button><button type="button" class="btn sm" data-r="cond">Test conductivity</button><button type="button" class="btn ghost sm" data-r="new">New solutions</button></div>
    <div class="t7-svg zm-row sw-pic" data-r="pic"></div><div class="tbl-wrap" data-r="tbl"></div><div data-r="sort"></div><p class="muted" data-r="msg" aria-live="polite" style="min-height:1.3em"></p></div>`;
@@ -20259,8 +20259,8 @@ AC.PHCalc=function(host,o={}){ const kinds=o.kinds||["pH"]; let P=null, step=0, 
       return {q:A.CTX.say("ph",{k:"pH",pH,x:sci(H)})||`What is the pH of a solution in which [H⁺] = ${sci(H)} M?`,giv:`[H⁺] = ${sci(H)} M`,f:[0],steps:[["pH",`pH = −log(${sci(H)})`,r2(pH),"",.02]]}; },
     mol:()=>{ const n=+(0.0010+Math.random()*0.02).toFixed(4), V=A.pick([0.250,0.500,1.00,2.00]), M=n/V, pH=-Math.log10(M);
       return {q:A.CTX.say("ph",{k:"mol",pH,x:n,V:V.toFixed(V<1?3:2)})||`What is the pH of a solution containing ${n} mol of H⁺ dissolved in ${V.toFixed(V<1?3:2)} L of solution?`,giv:`n = ${n} mol H⁺, V = ${V.toFixed(V<1?3:2)} L`,f:[4,0],steps:[["[H⁺] (M)",`M = ${n} mol ÷ ${V} L`,M,"M",.02,"rel"],["pH",`pH = −log[H⁺]`,r2(pH),"",.02]]}; },
-    H:()=>{ const pH=+(1+Math.random()*12).toFixed(1), H=Math.pow(10,-pH);
-      return {q:A.CTX.say("ph",{k:"H",pH,x:pH.toFixed(1)})||`A solution has a pH of ${pH.toFixed(1)}. What is its concentration of H⁺?`,giv:`pH = ${pH.toFixed(1)}`,f:[0],steps:[["[H⁺] (M)",`[H⁺] = 10<sup>−pH</sup> = 10<sup>−${pH.toFixed(1)}</sup>`,H,"M",.03,"rel"]]}; },
+    H:()=>{ const pH=+(1+Math.random()*12).toFixed(2), H=Math.pow(10,-pH);
+      return {q:A.CTX.say("ph",{k:"H",pH,x:pH.toFixed(2)})||`A solution has a pH of ${pH.toFixed(2)}. What is its concentration of H⁺?`,giv:`pH = ${pH.toFixed(2)}`,f:[0],steps:[["[H⁺] (M)",`[H⁺] = 10<sup>−pH</sup> = 10<sup>−${pH.toFixed(2)}</sup>`,H,"M",.03,"rel"]]}; },
     pOH:()=>{ const m=+(1+Math.random()*8.9).toFixed(1), e=-(2+Math.floor(Math.random()*9)), OH=m*Math.pow(10,e), pOH=-Math.log10(OH);
       return {q:A.CTX.say("ph",{k:"pOH",pH:14-pOH,x:sci(OH)})||`If the concentration of OH⁻ in a solution is ${sci(OH)} M, what is the pH of the solution?`,giv:`[OH⁻] = ${sci(OH)} M`,f:[1,2],steps:[["pOH",`pOH = −log(${sci(OH)})`,r2(pOH),"",.02],["pH",`pH = 14 − pOH`,r2(14-r2(pOH)),"",.02]]}; },
     Kw:()=>{ const m=+(1+Math.random()*8.9).toFixed(1), e=-(3+Math.floor(Math.random()*9)), H=m*Math.pow(10,e), OH=1e-14/H;
@@ -27945,8 +27945,9 @@ NUC.RxBuilder=function(host){
     const R0=Rof(st.A), sp=90+f*450; const L=Math.hypot(vx,vy)||1, ux=vx/L, uy=vy/L;
     const b=Math.abs((cx-LX)*uy-(cy-LY)*ux), along=(cx-LX)*ux+(cy-LY)*uy, aimed=along>0&&b<Math.max(R0*.9,16), charged=PT[pin].Z>0, tooSlow=charged&&f<.55;
     ph_="fly"; shot={x:LX,y:LY}; prompt(); msg(""); let t0=performance.now(), back=false, vxs=ux, vys=uy;
-    const loop=ts=>{ const dt=Math.min(.05,(ts-t0)/1000); t0=ts; shot.x+=vxs*sp*dt; shot.y+=vys*sp*dt;
-      const d=Math.hypot(shot.x-cx,shot.y-cy);
+    const loop=ts=>{ const dt=Math.min(.05,(ts-t0)/1000); t0=ts; const x0=shot.x, y0=shot.y; shot.x+=vxs*sp*dt; shot.y+=vys*sp*dt;
+      /* the closest point to the nucleus in this frame, so that an aimed particle cannot jump over a small nucleus when frames are slow */
+      const q=Math.max(0,Math.min(1,((cx-x0)*(shot.x-x0)+(cy-y0)*(shot.y-y0))/((shot.x-x0)**2+(shot.y-y0)**2||1))), d=Math.hypot(x0+q*(shot.x-x0)-cx,y0+q*(shot.y-y0)-cy);
       if(aimed&&!tooSlow&&d<R0*.6){ hit(); return; }
       if(aimed&&tooSlow&&!back&&d<R0+42){ back=true; vxs=-ux*.8; vys=-uy*.8-.25; }
       if(shot.x<-30||shot.x>W+30||shot.y<-30||shot.y>H+30){ ph_="loaded"; shot=null; prompt(); paint(0);
@@ -29108,12 +29109,18 @@ const norm=s=>String(s).toLowerCase().replace(/[‐-–—−]/g,"-").replace(/\
 const STEM="meth|eth|prop|but|pent|hex|hept|oct|non|dec";
 O.altName=function(n){ return n.replace(new RegExp(`(^|-)([\\d,]+)-(${STEM})(en|yn)e$`),"$3-$2-$4e").replace(new RegExp(`(^|-)([\\d,]+)-(${STEM})an(ol|one|amine)$`),"$3an-$2-$4").replace(new RegExp(`(^|-)([\\d,]+)-(${STEM})ane(di|tri)(ol|one)$`),"$3ane-$2-$4$5"); };
 function nameOK(input,ans){ const a=norm(input), b=norm(ans); if(!a) return false; if(a===b||a===norm(O.altName(ans))) return true;
-  /* locant 1 or 2 left off where the Regents name also leaves it off is fine; "2-propanone" and "1-propene" are accepted too */
-  if(a.replace(/\b[12]-/,"")===b) return true;
+  /* a number that is correct but not needed, such as 2-propanone, 1-propene and 2-methyl-1-propene; or one that can be left off, as in methylpropane */
+  const num=/^(propanone|butanone)$/.test(b)?"2":"1";
+  if(!/\d/.test(b)){ const w=num+"-"+b; if(a===w||a===norm(O.altName(w))) return true; }
+  if(b==="2-methylpropene"&&/^(2-)?methyl(propene|-1-propene|prop-1-ene)$/.test(a)) return true;
+  if(/^(2-methyl(propane|butane)|2,2-dimethylpropane)$/.test(b)&&a===b.replace(/^[\d,]+-/,"")) return true;
   /* the two chains of an ether may be named in either order */
   return etherSwap(a,b); }
 const etherSwap=(a,b)=>/ ether$/.test(a)&&/ ether$/.test(b)&&a!==b&&a.split(" ").sort().join(" ")===b.split(" ").sort().join(" ");
+/* common names that students may know from the lab or the store */
+const COMMON={acetone:"propanone","acetic acid":"ethanoic acid","formic acid":"methanoic acid",formaldehyde:"methanal",acetaldehyde:"ethanal",toluene:"methylbenzene","isopropyl alcohol":"2-propanol",isopropanol:"2-propanol","ethylene glycol":"1,2-ethanediol",ethylene:"ethene",propylene:"propene",isobutylene:"2-methylpropene",acetylene:"ethyne",isobutane:"2-methylpropane",isopentane:"2-methylbutane",neopentane:"2,2-dimethylpropane",chloroform:"trichloromethane","methyl ethyl ketone":"butanone","ethyl methyl ketone":"butanone","methyl alcohol":"methanol","ethyl alcohol":"ethanol","ethyl acetate":"ethyl ethanoate","methyl acetate":"methyl ethanoate","tert-butyl alcohol":"2-methyl-2-propanol","tert-butanol":"2-methyl-2-propanol",acetamide:"ethanamide",methylamine:"methanamine",ethylamine:"ethanamine",propylamine:"1-propanamine",isopropylamine:"2-propanamine"};
 function nameDiag(input,ans,m){ const a=norm(input), b=norm(ans), out=[]; const cls=O.classify(m);
+  if(COMMON[a]===b) return [`The common name of this molecule is <b>${a}</b>. Type its IUPAC name.`];
   const ends={alkane:"ane",alkene:"ene",alkyne:"yne",alcohol:"ol",ald:"al",ketone:"one",acid:"oic acid",ester:"oate",amine:"amine",amide:"amide",ether:"ether",cycloalkane:"ane",cycloalkene:"ene"};
   const e=ends[cls]; if(e&&!a.endsWith(e)) out.push(`This molecule is ${an(O.CLASSNAME[cls]||cls)} ${O.CLASSNAME[cls]||cls}, so its name ends in <b>-${e}</b>.`);
   const stems=s=>(s.match(/meth|eth|prop|but|pent|hex|hept|oct|non|dec/g)||[]);
@@ -29153,7 +29160,7 @@ O.NameGame=function(host,o={}){ const pools=o.pools||["alkane"]; let pool=pools[
   next(); return {next}; };
 
 /* ---------- 2. Formula Writer: molecular formula typed, condensed formula from tiles ---------- */
-const TOK=/\([^()]*\)\d*|COOH|CHO|CH3|CH2|CH|NH2|NH|OH|Cl\d*|Br\d*|I\d*|F\d*|C\d*|O|N|=|≡/g;
+const TOK=/^HO|^H|\([^()]*\)\d*|COOH|CHO|CH3|CH2|CH|NH2|NH|OH|Cl\d*|Br\d*|I\d*|F\d*|C\d*|O|N|=|≡/g;
 const tokens=s=>strip(s).match(TOK)||[];
 const sub=t=>t.replace(/(\d+)/g,"<sub>$1</sub>");
 O.FormulaGame=function(host,o={}){ const pools=o.pools||["alkane"]; let pool=pools[0], kind=o.kind||"mol", cur=null, last=null;

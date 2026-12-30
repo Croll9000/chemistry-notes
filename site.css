@@ -4261,6 +4261,8 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 /* a reaction figure that is the only one in its note */
 @media(min-width:900px){.rxf-wrap.big .rxf-t{font-size:22px;color:#1b2328}.rxf-wrap.big :is(.rxf-arrow small,figcaption){font-size:16px}}
 
+/* the hint above the launcher keeps room for two lines, so the picture does not move under the finger while a student aims */
+@media (max-width:700px){.lab .rx-step,.rx-step{min-height:3.5em}}
 /* a wide picture on a phone keeps its words large enough to read and swipes sideways */
 @media (max-width:560px){
 .sw-pic{overflow-x:auto!important;max-width:100%}
