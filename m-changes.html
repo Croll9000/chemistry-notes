@@ -9,6 +9,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=451a9e8f64">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
@@ -131,22 +132,19 @@
     </div>
   </section>
 
-  <p class="bridge">Run the Reaction Lab. Predict whether each change is physical or chemical, then look at the particles to check.</p>
 
   <section class="lab" id="rxlab">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Reaction Lab</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Before and After a Change</h3></div>
     <div id="rx-host"></div>
   </section>
 
-  <p class="bridge">Use the tools on the lab bench: cut, burn, heat, stir, run electricity through a sample, or leave it out for a few weeks. Decide whether each change is physical or chemical, then zoom in on the particles.</p>
 
   <section class="lab" id="station">
-    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Change Station</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Testing Physical and Chemical Changes</h3></div>
     <div id="cs2-host"></div>
     <div class="labq" id="lq-station"></div>
   </section>
 
-  <p class="bridge">Classify each everyday change as physical or chemical.</p>
 
   <section class="lab" id="sort">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Physical or Chemical?</h3></div>
@@ -164,7 +162,9 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=42a0950008"></script>
+<script src="site.js?v=606f88b7f0"></script>
+<script src="title-cards.js?v=5b903c70e9"></script>
+<script src="folds.js?v=5eb27fa9bc"></script>
 <script>(function(){
 
 const A=AS, U=A.U1;
@@ -323,7 +323,7 @@ A.QSet(A.$("#qs"),[
  {type:"cr",stem:"A student says that melting an ice cube is a chemical change because the ice looks completely different afterward. Explain why the student is incorrect.",parts:["Explanation"],model:["Melting is a physical change. The ice and the liquid water are both made of H₂O molecules, so the chemical identity did not change; only the arrangement of the molecules changed."],noCredit:"“It is physical” with no reason, or reasons based only on how it looks."}
 ],{id:"chg",title:"Regents-Style Questions"});
 A.QSet(A.$("#lq-station"),[
- {type:"mc",stem:"In the Change Station, which change produced a new substance?",choices:["cutting the paper","melting the ice","running electricity through water","stirring sugar into water"],ans:3,explain:"Electrolysis broke water molecules apart into hydrogen and oxygen gases: new substances, so it is a chemical change."},
+ {type:"mc",stem:"In the Testing Physical and Chemical Changes lab, which change produced a new substance?",choices:["cutting the paper","melting the ice","running electricity through water","stirring sugar into water"],ans:3,explain:"Electrolysis broke water molecules apart into hydrogen and oxygen gases: new substances, so it is a chemical change."},
  {type:"mc",stem:"When the ice melted, the particles in the zoomed-in view were",choices:["H₂O molecules both before and after","H₂ and O₂ molecules after melting","broken into separate atoms","changed into a new compound"],ans:1,explain:"Melting is a phase change. The particles are H₂O molecules before and after; only their arrangement changes."}
 ],{id:"lq-station",title:"Lab Questions"});
 

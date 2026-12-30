@@ -8,6 +8,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=451a9e8f64">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
@@ -45,10 +46,9 @@
     </div>
   </section>
 
-  <p class="bridge">Place two elements next to each other. The atom with the higher electronegativity pulls the shared pair of electrons toward itself.</p>
 
   <section class="lab" id="tug">
-    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Electron Tug of War</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Sharing Electrons in a Bond</h3></div>
     <div id="tug-host"></div>
     <div class="labq" id="lq-tug"></div>
   </section>
@@ -111,15 +111,14 @@
     </div>
   </section>
 
-  <p class="bridge">Build atoms across a period by adding protons and electrons, or down a group by adding energy levels. Compare the electronegativity of each atom.</p>
 
   <section class="lab" id="sim">
-    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Trend Lab: Across a Period</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Electronegativity Across a Period</h3></div>
     <div id="sim1"></div>
   </section>
 
   <section class="lab" id="sim-g">
-    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Trend Lab: Down a Group</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Electronegativity Down a Group</h3></div>
     <div id="sim2"></div>
     <div class="labq" id="lq-sim-g"></div>
   </section>
@@ -127,17 +126,17 @@
   <div class="part" id="p3" data-short="The data"><div class="pn"><small>Part</small><span>3</span></div><h2>Looking at the Data</h2></div>
 
   <section class="lab" id="graph">
-    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Trend Graph</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Graph of Electronegativity</h3></div>
     <div id="tg"></div>
   </section>
 
   <section class="lab" id="explore">
-    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Periodic Table Explorer: Electronegativity</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Electronegativity on the Periodic Table</h3></div>
     <div id="pt-host"></div>
   </section>
 
   <section class="lab" id="order">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Weakest to Strongest Pull</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Ordering by Electronegativity</h3></div>
     <div id="og"></div>
   </section>
 
@@ -165,7 +164,9 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=42a0950008"></script>
+<script src="site.js?v=606f88b7f0"></script>
+<script src="title-cards.js?v=5b903c70e9"></script>
+<script src="folds.js?v=5eb27fa9bc"></script>
 <script>(function(){
 
 const A=AS, P=A.U3, T=P.T;
@@ -198,7 +199,7 @@ A.QSet(A.$("#qs"),[
 ],{id:"elec",title:"Regents-Style Questions"});
 
 /* lab questions: what each lab showed */
-A.QSet(A.$("#lq-tug"),[{"type": "mc", "stem": "In the Electron Tug of War, the electron density shifted toward", "choices": ["the atom with the lower electronegativity", "the atom with the higher electronegativity", "the larger atom every time", "neither atom"], "ans": 2, "explain": "The more electronegative atom attracts the shared electrons more strongly."}],{id:"lq-tug",title:"Lab Questions"});
+A.QSet(A.$("#lq-tug"),[{"type": "mc", "stem": "In the Sharing Electrons in a Bond lab, the electron density shifted toward", "choices": ["the atom with the lower electronegativity", "the atom with the higher electronegativity", "the larger atom every time", "neither atom"], "ans": 2, "explain": "The more electronegative atom attracts the shared electrons more strongly."}],{id:"lq-tug",title:"Lab Questions"});
 A.QSet(A.$("#lq-sim-g"),[{"type": "mc", "stem": "Across a period, electronegativity increased because", "choices": ["the nuclear charge increased while the number of shells stayed the same", "the number of shells increased", "the atoms got larger", "the number of neutrons decreased"], "ans": 1, "explain": "More protons with the same number of shells pull electrons in a bond more strongly."}, {"type": "mc", "stem": "Down a group, electronegativity decreased because", "choices": ["the nuclear charge decreased", "more shells put the valence shell farther from the nucleus", "the atoms lost protons", "the number of valence electrons increased"], "ans": 2, "explain": "More energy levels mean bonding electrons are farther from the nucleus and more shielded, so they are attracted less strongly."}],{id:"lq-sim-g",title:"Lab Questions"});
 
 })();</script>

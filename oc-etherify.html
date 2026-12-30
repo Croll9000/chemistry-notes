@@ -9,9 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=451a9e8f64">
 <link rel="stylesheet" href="lewis-builder.css?v=056bcea6ea">
-<link rel="stylesheet" href="organic-builder.css?v=3a71c237e9">
+<link rel="stylesheet" href="organic-builder.css?v=b56de31283">
 <link rel="stylesheet" href="work.css?v=7abc4132be">
-<link rel="stylesheet" href="organic-steps.css?v=d3c5feacfc">
+<link rel="stylesheet" href="organic-steps.css?v=af1c2930ee">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
@@ -44,16 +44,6 @@
     </div>
   </section>
 
-  <section class="lab" id="mc">
-    <div class="lab-h"><span class="tag t-anim">Animation</span><h3>Watch Etherification</h3></div>
-    <div id="mc-host"></div>
-  </section>
-
-  <section class="lab" id="sim">
-    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Etherification Simulator</h3></div>
-    <div id="sim-host"></div>
-  </section>
-
   <div class="part" id="p2" data-short="Predicting Products"><div class="pn"><small>Part</small><span>2</span></div><h2>Predicting the Products</h2></div>
 
   <section class="note">
@@ -80,14 +70,9 @@
     </div>
   </section>
 
-  <section class="lab" id="tk">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Break and Form Bonds</h3></div>
-    <div id="tk-host"></div>
-  </section>
-
-  <section class="lab" id="pp">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Predict the Product</h3></div>
-    <div id="pp-host"></div>
+  <section class="lab" id="lv">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Practice Etherification</h3></div>
+    <div id="lv-host"></div>
   </section>
 
   <div class="part" id="p3" data-short="Uses"><div class="pn"><small>Part</small><span>3</span></div><h2>Uses of Etherification</h2></div>
@@ -115,12 +100,12 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=42a0950008"></script>
+<script src="site.js?v=606f88b7f0"></script>
 <script src="lewis-builder.js?v=36513c91e9"></script>
-<script src="organic-builder.js?v=8bb1dc2cfb"></script>
+<script src="organic-builder.js?v=cfec92ba70"></script>
 <script src="work.js?v=10999041af"></script><script>AS.WORK.use()</script>
-<script src="organic-steps.js?v=d85fbc89cf"></script>
-<script src="reaction-motion.js?v=384ca74bbf"></script>
+<script src="organic-steps.js?v=6a6d558654"></script>
+<script src="reaction-motion.js?v=495f629d0b"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -128,12 +113,14 @@ const O=A.ORG; const F=(id,h)=>{ const e=A.$("#"+id); if(e) e.innerHTML=h; };
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:10px">${O.structHTML(O.from("CCOCC"),{L:54,fs:19})}</div>`;
 F("f-eth",O.rxFig(["CCO", "+", "OCC", ">H<sub>2</sub>SO<sub>4</sub>, 140 °C", ["CCOCC", {"box": [2]}], "+", "=H<sub>2</sub>O"],{"note": "The oxygen that links the two chains (boxed) makes the molecule an ether."})+`<div class="rx-eq"> <span class="rx-nb">CH<sub>3</sub>CH<sub>2</sub>OH</span> + <span class="rx-nb">HOCH<sub>2</sub>CH<sub>3</sub></span> <span class="rx-arr"><small>H<sub>2</sub>SO<sub>4</sub>, 140 °C</small><i></i></span> <span class="rx-nb">CH<sub>3</sub>CH<sub>2</sub>OCH<sub>2</sub>CH<sub>3</sub></span> + <span class="rx-nb">H<sub>2</sub>O</span> </div>`);
 O.blocks(A.$("#bm-host"),{"how": "Press Play to watch which bonds break and which ones form. The new bonds are red.", "pieces": {"C1": {"at": "C"}, "H1": {"at": "H"}, "H7": {"at": "H"}, "H8": {"at": "H"}, "O2": {"at": "O"}, "H2": {"at": "H"}, "O3": {"at": "O"}, "H3": {"at": "H"}, "C2": {"at": "C"}, "H4": {"at": "H"}, "H5": {"at": "H"}, "H6": {"at": "H"}}, "states": [{"m": [{"xy": {"C1": [0, 0], "H1": [-48.0, 0.0], "H7": [-0.0, -48.0], "H8": [0.0, 48.0], "O2": [57.0, 0.0], "H2": [68.9, -47.5]}, "ln": [["C1", "H1", 1], ["C1", "H7", 1], ["C1", "H8", 1], ["C1", "O2", 1], ["O2", "H2", 1]], "cap": "methanol"}, {"xy": {"O3": [0, 0], "H3": [-11.9, -47.5], "C2": [57.0, 0.0], "H4": [57.0, -48.0], "H5": [105.0, 0.0], "H6": [57.0, 48.0]}, "ln": [["O3", "H3", 1], ["O3", "C2", 1], ["C2", "H4", 1], ["C2", "H5", 1], ["C2", "H6", 1]], "cap": "methanol"}]}, {"m": [{"xy": {"C1": [0, 0], "H1": [-41.6, 24.0], "H7": [-24.0, -41.6], "H8": [24.0, 41.6], "O3": [49.4, -28.5], "C2": [98.8, -0.0], "H4": [122.8, -41.6], "H5": [140.4, 24.0], "H6": [74.8, 41.6]}, "ln": [["C1", "H1", 1], ["C1", "H7", 1], ["C1", "H8", 1], ["C1", "O3", 1], ["O3", "C2", 1], ["C2", "H4", 1], ["C2", "H5", 1], ["C2", "H6", 1]], "cap": "dimethyl ether"}, {"xy": {"O2": [0, 0], "H2": [-38.6, 30.2], "H3": [38.6, 30.2]}, "ln": [["O2", "H2", 1], ["O2", "H3", 1]], "cap": "water"}], "text": "The OH of one alcohol and the H of the other make water. The oxygen that is left joins the two carbons."}]});
-O.MechDemo(A.$("#mc-host"),{arrows:false,how:"Press Play to watch the atoms rearrange, or step through one stage at a time.",list:[{"label": "Ethanol + ethanol", "a": "CCO", "b": "CCO", "R": ["H2SO4", "heat"]}, {"label": "Methanol + methanol", "a": "CO", "b": "CO", "R": ["H2SO4", "heat"]}]});
-O.RxSim(A.$("#sim-host"),{"name": "etherification", "match": "Etherification", "pattern": "alcohol + alcohol <small>(H<sub>2</sub>SO<sub>4</sub>, 140 °C)</small> → ether + water", "slots": [{"label": "Choose the first alcohol", "short": "alcohol", "need": "Etherification needs two alcohols.", "palette": ["C", "O"], "opts": [["CO", "methanol"], ["CCO", "ethanol"], ["CCCO", "1-propanol"]]}, {"label": "Choose the second alcohol", "short": "alcohol", "need": "", "palette": ["C", "O"], "opts": [["CO", "methanol"], ["CCO", "ethanol"], ["CCCO", "1-propanol"]]}], "partner": {"label": "Choose the conditions", "opts": [{"R": ["H2SO4", "heat"], "label": "H<sub>2</sub>SO<sub>4</sub> + heat", "sub": "140 °C", "cond": true}, {"R": ["H2SO4", "heat2"], "label": "H<sub>2</sub>SO<sub>4</sub> + more heat", "sub": "180 °C", "cond": true}]}, "what": "<p>One alcohol lost its whole –OH group, and the other lost only the H from its –OH. Those pieces left together as <b>water</b>. The oxygen that stayed now sits between the two carbon chains: an <b>ether</b>.</p>", "how": "Choose the starting molecule (or build your own), choose what to add, then press <b>React</b>. The animation plays slowly; use the Speed buttons under it to change that, or step through it one stage at a time."});
-O.ProductGame(A.$("#pp-host"),{"items": [{"a": "CCO", "b": "CCO", "R": ["H2SO4", "heat"]}, {"a": "CO", "b": "CO", "R": ["H2SO4", "heat"]}, {"a": "CO", "b": "CCO", "R": ["H2SO4", "heat"]}, {"a": "CCCO", "b": "CCCO", "R": ["H2SO4", "heat"]}]});
 F("f-use",O.rxFig([["CO",{cap:"methanol"}],"+",["OC",{cap:"methanol"}],">acid catalyst",["COC",{cap:"dimethyl ether"}],"+","=H<sub>2</sub>O"]));
 O.workRx(A.$("#wx-pr"),[{"label": "two ethanols", "ask": "Predict the products when ethanol is heated to 140 °C with sulfuric acid.", "rx": {"k": "join", "r": ["CCO", "CCO"]}, "steps": [["<b>Find the –OH group on each alcohol.</b> Both molecules are ethanol.", "=CH3CH2–OH"], ["<b>Break two bonds:</b> the C–OH of one ethanol and the O–H of the other.", "START"], ["<b>Make water</b> from the –OH and the H.", "=H2O"], ["<b>Join the two chains with the oxygen that is left:</b> chain–O–chain.", "END"], ["<b>Name the ether.</b> Both chains are ethyl.", "diethyl ether"], ["<b>Write the equation.</b>", "=2 C2H5OH → C2H5OC2H5 + H2O"]]}, {"label": "missing alcohol", "ask": "Methanol and a second alcohol react to form CH<sub>3</sub>OCH<sub>2</sub>CH<sub>2</sub>CH<sub>3</sub>. Identify the second alcohol by working backward.", "rx": {"k": "join", "r": ["CO", "CCCO"]}, "steps": [["<b>Find the oxygen in the ether.</b> The chains on each side came from the two alcohols.", "END"], ["<b>Split the ether.</b> One chain has 1 carbon, which came from methanol. The other has 3 carbons. Put the –OH back on it.", "START"], ["<b>Name the second alcohol.</b>", "1-propanol, CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>OH"]]}]);
-O.takeApart(A.$("#tk-host"),{"items": [{"k": "join", "r": ["CO", "CO"], "cond": "H₂SO₄, 140 °C", "why": "Both chains are the same, so the name starts with di-."}, {"k": "join", "r": ["CO", "CCO"], "cond": "H₂SO₄, 140 °C", "why": "The chains are named in alphabetical order."}, {"k": "join", "r": ["CCCO", "CO"], "cond": "H₂SO₄, 140 °C", "why": "The oxygen connects a 3-carbon chain and a 1-carbon chain."}]});
+O.RxLevels(A.$("#lv-host"),{
+ see:{how:"Play each example. Watch which atoms leave as water and what joins the two chains.",list:[{"a": "CCO", "b": "CCO", "R": ["H2SO4", "heat"]}, {"a": "CO", "b": "CO", "R": ["H2SO4", "heat"]}],
+  point:"In both examples, <b>an OH from one alcohol and an H from the other leave as water</b>. The O that is left joins the two chains."},
+ join:{"items": [{"k": "join", "r": ["CO", "CO"], "cond": "H₂SO₄, 140 °C", "why": "Both chains are the same, so the name starts with di-."}, {"k": "join", "r": ["CO", "CCO"], "cond": "H₂SO₄, 140 °C", "why": "The chains are named in alphabetical order."}, {"k": "join", "r": ["CCCO", "CO"], "cond": "H₂SO₄, 140 °C", "why": "The oxygen connects a 3-carbon chain and a 1-carbon chain."}],drag:true,formulas:false,how:"Click each bond that breaks. Then drag the pieces together to make the products."},
+ make:Object.assign({key:"oc-etherify-products-1",how:"The steps for predicting products are above this card. If you get stuck, go back to Level 1 or Level 2.",
+  items:[{"eq": "CH<sub>3</sub>CH<sub>2</sub>OH + CH<sub>3</sub>CH<sub>2</sub>OH", "cond": "H<sub>2</sub>SO<sub>4</sub>, 140 °C", "from": ["CCO"], "all": [["CCOCC", "diethyl ether"], ["O", "water"]]}, {"eq": "CH<sub>3</sub>OH + CH<sub>3</sub>OH", "cond": "H<sub>2</sub>SO<sub>4</sub>, 140 °C", "from": ["CO"], "all": [["COC", "dimethyl ether"], ["O", "water"]]}, {"eq": "CH<sub>3</sub>OH + CH<sub>3</sub>CH<sub>2</sub>OH", "cond": "H<sub>2</sub>SO<sub>4</sub>, 140 °C", "from": ["CO", "CCO"], "all": [["COCC", "ethyl methyl ether"], ["O", "water"]]}, {"eq": "CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>OH + CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>OH", "cond": "H<sub>2</sub>SO<sub>4</sub>, 140 °C", "from": ["CCCO"], "all": [["CCCOCCC", "dipropyl ether"], ["O", "water"]]}]},O.rxHints.join("The O sits between the two carbon chains."))});
 O.cite(["Dimethyl ether from methanol, and its uses: U.S. Department of Energy, Alternative Fuels Data Center, <a href=\"https://afdc.energy.gov/fuels/emerging-dme\" target=\"_blank\" rel=\"noopener\">Dimethyl Ether</a>.", "The 1846 demonstration of ether: Makris, E. et al., <a href=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC10431324\" target=\"_blank\" rel=\"noopener\">Henry Jacob Bigelow (1818–1890)</a>, Annals of Surgery Open 3, e118 (2022)."]);
 A.VocabCheck(A.$("#vc-host"),[{"s": "Two alcohols combine to form an ___ and water.", "a": "ether"}, {"s": "Etherification is a ___ reaction.", "a": "condensation"}, {"s": "Heating ethanol with sulfuric acid at 180 °C forms ___ instead of an ether.", "a": "ethene"}]);
 A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Given the incomplete equation: CH<sub>3</sub>OH + CH<sub>3</sub>OH → X + H<sub>2</sub>O. Which compound is X?", "choices": ["CH<sub>3</sub>COOH", "CH<sub>3</sub>OCH<sub>3</sub>", "CH<sub>3</sub>CH<sub>2</sub>OH", "HCOOCH<sub>3</sub>"], "ans": 2, "explain": "Two alcohols form an ether."}, {"type": "mc", "stem": "Which compound forms when two ethanol molecules undergo etherification?", "choices": ["diethyl ether", "ethyl ethanoate", "ethene", "butanol"], "ans": 1, "explain": "Two ethyl chains joined by O."}, {"type": "mc", "stem": "Which reactants can form ethyl methyl ether?", "choices": ["methanol and ethanol", "methanol and ethanoic acid", "ethanol and methanoic acid", "methane and ethanol"], "ans": 1, "explain": "One methyl chain and one ethyl chain from two alcohols."}, {"type": "mc", "stem": "What is the other product of every etherification?", "choices": ["carbon dioxide", "hydrogen", "oxygen", "water"], "ans": 4, "explain": "An –OH and an H leave as water."}, {"type": "mc", "stem": "An ether has the formula CH<sub>3</sub>CH<sub>2</sub>OCH<sub>2</sub>CH<sub>2</sub>CH<sub>3</sub>. Which two alcohols could react to form it?", "choices": ["methanol and 1-butanol", "ethanol and 1-propanol", "two molecules of ethanol", "two molecules of 1-propanol"], "ans": 2, "why": ["Count the carbons on each side of the O.", "", "Both sides of the O would have 2 carbons.", "Both sides of the O would have 3 carbons."], "explain": "There are 2 carbons on one side of the O and 3 on the other."}, {"type": "mc", "stem": "How many different ethers can form when a mixture of methanol and 1-propanol is heated to 140 °C with sulfuric acid?", "choices": ["1", "2", "3", "4"], "ans": 3, "why": ["Can two molecules of the same alcohol react with each other?", "Don’t forget the ether made from one molecule of each alcohol.", "", "List the pairs: two methanols, two propanols, and one of each."], "explain": "Dimethyl ether, dipropyl ether and methyl propyl ether can form."}, {"type": "cr", "stem": "Write a balanced equation, using condensed formulas, for the etherification of two molecules of methanol, and name the organic product.", "parts": ["Equation and name"], "model": ["CH<sub>3</sub>OH + CH<sub>3</sub>OH → CH<sub>3</sub>OCH<sub>3</sub> + H<sub>2</sub>O; dimethyl ether."], "noCredit": "Leaving out water, or naming the product methyl methanoate."}, {"type": "cr", "stem": "Two molecules of 1-propanol, C<sub>3</sub>H<sub>7</sub>OH, react to form an ether. Determine the molecular formula of the ether by subtracting, and show your work.", "parts": ["Formula with work"], "model": ["2 × C<sub>3</sub>H<sub>8</sub>O = C<sub>6</sub>H<sub>16</sub>O<sub>2</sub>, and C<sub>6</sub>H<sub>16</sub>O<sub>2</sub> − H<sub>2</sub>O = C<sub>6</sub>H<sub>14</sub>O"], "noCredit": "Subtracting only an O or only the –OH."}]);
