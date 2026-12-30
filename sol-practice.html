@@ -7,7 +7,8 @@
 <title>Unit Practice</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=e11aa80b18">
+<link rel="stylesheet" href="site.css?v=451a9e8f64">
+<link rel="stylesheet" href="data-questions.css?v=afa522a2c1">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 <link rel="stylesheet" href="setup.css?v=5537514131">
 <link rel="stylesheet" href="math-line.css?v=c3c2145db8">
@@ -18,7 +19,12 @@
     <div class="hero-t"><span class="eyebrow">Solutions · Practice</span><h1>Unit Practice</h1><p>Games from the whole unit in one place, plus Regents-style questions. These games are for practice and do not give a completion code.</p></div>
     <div class="hero-art" id="hero"></div>
   </section>
-  <nav class="jump" aria-label="Jump to"><b>Jump to:</b> <a href="#a1">Solubility Curves</a> <a href="#a2">Saturation</a> <a href="#a3">Soluble or Not?</a> <a href="#a4">Concentration Problems</a> <a href="#a5">Freezing Points</a> <a href="#lc">Regents Practice</a></nav>
+  <nav class="jump" aria-label="Jump to"><b>Jump to:</b> <a href="#a-ccc">Data Questions</a> <a href="#a1">Solubility Curves</a> <a href="#a2">Saturation</a> <a href="#a3">Soluble or Not?</a> <a href="#a4">Concentration Problems</a> <a href="#a5">Freezing Points</a> <a href="#lc">Regents Practice</a></nav>
+
+  <section class="lab" id="a-ccc">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Data Questions</h3></div>
+    <div id="ccc-host"></div>
+  </section>
 
   <section class="lab" id="a1">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Read the Solubility Curves</h3></div>
@@ -51,14 +57,15 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=f47ea58488"></script>
+<script src="site.js?v=39c457fe1e"></script>
 <script src="math-line.js?v=bb5dccd09f"></script>
+<script src="data-questions.js?v=fdf6d87f39"></script>
 <script src="setup.js?v=edab9a3b5d"></script>
 <script>(function(){
 
 const A=AS, Z=A.U9;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${Z.figSat()}</div>`;
-Z.CurveGame(A.$("#cg-host")); Z.SatGame(A.$("#sat-host")); Z.SolGame(A.$("#sg-host")); Z.ConcSolve(A.$("#cs-host"),{types:["M","ppm","pm","pv"]}); Z.FPCompare(A.$("#fc-host"));
+A.DATAQ.mount(A.$("#ccc-host"),A.DATAQ.U9); Z.CurveGame(A.$("#cg-host")); Z.SatGame(A.$("#sat-host")); Z.SolGame(A.$("#sg-host")); Z.ConcSolve(A.$("#cs-host"),{types:["M","ppm","pm","pv"]}); Z.FPCompare(A.$("#fc-host"));
 A.QSet(A.$("#qs"),[
  {type:"mc",stem:"Which phrase describes a solution?",choices:["a homogeneous mixture","a heterogeneous mixture","a compound","an element"],ans:1,explain:"A solution is a homogeneous mixture."},
  {type:"mc",stem:"Which substance is most soluble in a nonpolar solvent such as hexane?",choices:["CH<sub>3</sub>OH","NaOH","CaCl<sub>2</sub>","I<sub>2</sub>"],ans:4,explain:"I₂ is nonpolar: like dissolves like."},

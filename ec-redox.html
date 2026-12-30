@@ -7,7 +7,8 @@
 <title>Oxidation and Reduction</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=e11aa80b18">
+<link rel="stylesheet" href="site.css?v=451a9e8f64">
+<link rel="stylesheet" href="sort-modes.css?v=ea079c91af">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
@@ -79,16 +80,20 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=f47ea58488"></script>
+<script src="site.js?v=39c457fe1e"></script>
+<script src="sort-modes.js?v=5573a06b77"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
 const EC=A.U14;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${EC.figOilRig()}</div>`;
 A.$("#oilrig").innerHTML=EC.figOilRig(); EC.Transfer(A.$("#tr-host"));
-P.TapSort(A.$("#ts-host"),{prompt:"This change is…",how:"Oxidation is loss of electrons (the charge goes up). Reduction is gain of electrons (the charge goes down).",hint:{"o": "In oxidation, electrons are lost and the charge goes up. Check which way the charge changes.", "r": "In reduction, electrons are gained and the charge goes down. Check which way the charge changes."},choices:[["o","oxidation"],["r","reduction"]],items:[
+P.SortModes(A.$("#ts-host"),{easy:{prompt:"This change is…",how:"Oxidation is loss of electrons (the charge goes up). Reduction is gain of electrons (the charge goes down).",hint:{"o": "In oxidation, electrons are lost and the charge goes up. Check which way the charge changes.", "r": "In reduction, electrons are gained and the charge goes down. Check which way the charge changes."},choices:[["o","oxidation"],["r","reduction"]],items:[
 ["Ca → Ca<sup>2+</sup> + 2e<sup>−</sup>","o","Calcium loses two electrons."],["Br<sub>2</sub> + 2e<sup>−</sup> → 2Br<sup>−</sup>","r","Bromine gains electrons."],["Fe<sup>2+</sup> → Fe<sup>3+</sup> + e<sup>−</sup>","o","The charge rises from +2 to +3: an electron was lost."],["Cu<sup>2+</sup> + 2e<sup>−</sup> → Cu","r","Copper(II) ions gain two electrons."],
-["Al → Al<sup>3+</sup> + 3e<sup>−</sup>","o","Aluminum loses three electrons."],["O<sub>2</sub> + 4e<sup>−</sup> → 2O<sup>2−</sup>","r","Oxygen gains electrons."],["Sn<sup>4+</sup> + 2e<sup>−</sup> → Sn<sup>2+</sup>","r","The charge drops from +4 to +2."],["2Cl<sup>−</sup> → Cl<sub>2</sub> + 2e<sup>−</sup>","o","Chloride ions lose electrons."]]});
+["Al → Al<sup>3+</sup> + 3e<sup>−</sup>","o","Aluminum loses three electrons."],["O<sub>2</sub> + 4e<sup>−</sup> → 2O<sup>2−</sup>","r","Oxygen gains electrons."],["Sn<sup>4+</sup> + 2e<sup>−</sup> → Sn<sup>2+</sup>","r","The charge drops from +4 to +2."],["2Cl<sup>−</sup> → Cl<sub>2</sub> + 2e<sup>−</sup>","o","Chloride ions lose electrons."]]},
+hard:{how:"The electrons are not written. Decide what happened, and then give the evidence.",prompt:"This change is…",choices:[["o","oxidation"],["r","reduction"]],
+ rule:"Oxidation is the loss of electrons, so the charge goes up. Reduction is the gain of electrons, so the charge goes down.",hint:{o:"Not yet. In oxidation, the charge goes up. Which way does it change here?",r:"Not yet. In reduction, the charge goes down. Which way does it change here?"},miss:"Compare the charge before and after the change.",
+ items:P.redoxCards([["Fe<sup>2+</sup> → Fe<sup>3+</sup>","iron(II) ion",2,3],["Ag<sup>+</sup> → Ag","silver ion",1,0],["Al → Al<sup>3+</sup>","aluminum atom",0,3],["Sn<sup>4+</sup> → Sn<sup>2+</sup>","tin(IV) ion",4,2],["S → S<sup>2−</sup>","sulfur atom",0,-2],["2I<sup>−</sup> → I<sub>2</sub>","iodide ion",-1,0],["Cl<sub>2</sub> → 2Cl<sup>−</sup>","chlorine atom",0,-1],["Pb<sup>2+</sup> → Pb<sup>4+</sup>","lead(II) ion",2,4],["Cr<sup>3+</sup> → Cr<sup>2+</sup>","chromium(III) ion",3,2],["2O<sup>2−</sup> → O<sub>2</sub>","oxide ion",-2,0]])}});
 A.VocabCheck(A.$("#vc-host"),[{"s": "The process of losing electrons is ___.", "a": "oxidation"}, {"s": "The process of gaining electrons is ___.", "a": "reduction"}, {"s": "A reaction that transfers electrons from one species to another is a ___ reaction.", "a": "redox"}, {"s": "In a redox reaction, electrons lost = electrons ___.", "a": "gained"}]);
 A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which process involves the transfer of electrons?", "choices": ["double replacement", "neutralization", "oxidation-reduction", "sublimation"], "ans": 3, "explain": "Redox reactions transfer electrons."}, {"type": "mc", "stem": "During an oxidation-reduction reaction, the number of electrons gained is", "choices": ["equal to the number of electrons lost", "equal to the number of protons gained", "less than the number of electrons lost", "less than the number of protons gained"], "ans": 1, "explain": "Charge is conserved."}, {"type": "mc", "stem": "In an oxidation-reduction reaction, reduction is defined as the", "choices": ["loss of protons", "gain of protons", "loss of electrons", "gain of electrons"], "ans": 4, "explain": "Reduction is gain of electrons."}, {"type": "mc", "stem": "Which half-reaction represents oxidation?", "choices": ["Ca → Ca<sup>2+</sup> + 2e<sup>−</sup>", "Ca<sup>2+</sup> + 2e<sup>−</sup> → Ca", "Br<sub>2</sub> + 2e<sup>−</sup> → 2Br<sup>−</sup>", "2Br<sup>−</sup> + 2e<sup>−</sup> → Br<sub>2</sub>"], "ans": 1, "explain": "Calcium loses electrons."}, {"type": "cr", "stem": "Given the equation Zn(s) + 2Ag<sup>+</sup>(aq) → Zn<sup>2+</sup>(aq) + 2Ag(s). Using your knowledge of electrons, explain why two silver ions are needed for each zinc atom.", "parts": ["Explanation"], "model": ["Each Zn atom loses 2 electrons, but each Ag<sup>+</sup> ion gains only 1 electron, so two Ag<sup>+</sup> ions are needed to gain the 2 electrons lost (electrons lost = electrons gained)."], "noCredit": "“To balance the equation” with no mention of electrons."}]);
 
