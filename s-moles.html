@@ -169,10 +169,6 @@
   </section>
 
 
-  <section class="lab" id="calcpad">
-    <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Show Your Calculation</h3></div>
-    <div class="lab-b"><div id="calcpad-host"></div></div>
-  </section>
 
     <section class="lab" id="vocab">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
@@ -185,8 +181,8 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=d242a3b934"></script>
-<script src="title-cards.js?v=38f941c3dc"></script><script src="folds.js?v=5eb27fa9bc"></script>
+<script src="site.js?v=023e1e6ed5"></script>
+<script src="title-cards.js?v=c472413ba3"></script><script src="folds.js?v=5eb27fa9bc"></script>
 <script src="math-line.js?v=bb5dccd09f"></script>
 <script src="setup.js?v=edab9a3b5d"></script>
 <script src="work.js?v=10999041af"></script><script>AS.WORK.use()</script>
@@ -243,8 +239,9 @@ A.RegentsSet(A.$("#qs"),[{title:"Atoms in a Silicon Ball",intro:"<p>Scientists m
 
 })();</script>
 <script src="calc-builder.js?v=5e295ad350"></script>
-<script src="calc-questions.js?v=9c45c06cf6"></script>
-<script>AS.CALCPAD.lesson(document.getElementById("calcpad-host"),"s-moles");</script>
+<script src="calc-questions.js?v=8a94db3d52"></script>
+<script src="levels.js?v=96b0eb7f6e"></script>
+<script>AS.LEVELS(document.getElementById("conv"),AS.CALCPAD.Q.filter(q=>q.page==="s-moles"),"calc-s-moles");</script>
 <script>AS.U3.addSources("s-moles");AS.completion(document.querySelector(".wrap"),"s-moles");AS.chrome("s-moles");</script>
 </body>
 </html>

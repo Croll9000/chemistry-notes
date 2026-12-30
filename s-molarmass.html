@@ -124,10 +124,6 @@
     <div id="sw-host"></div>
   </section>
 
-    <section class="lab" id="calcpad">
-    <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Show Your Calculation</h3></div>
-    <div class="lab-b"><div id="calcpad-host"></div></div>
-  </section>
 
   <section class="lab" id="vocab">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
@@ -140,8 +136,8 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=d242a3b934"></script>
-<script src="title-cards.js?v=38f941c3dc"></script><script src="folds.js?v=5eb27fa9bc"></script>
+<script src="site.js?v=023e1e6ed5"></script>
+<script src="title-cards.js?v=c472413ba3"></script><script src="folds.js?v=5eb27fa9bc"></script>
 <script src="math-line.js?v=bb5dccd09f"></script>
 <script src="setup.js?v=edab9a3b5d"></script>
 <script src="work.js?v=10999041af"></script><script>AS.WORK.use()</script>
@@ -167,7 +163,7 @@ const W2=S.wk("Ex: How many moles are in 45.30 g of H<sub>2</sub>O?",[
  ["<b>Step 3:</b> Set up the molar mass as a conversion factor, with grams on the bottom.",`${S.q("45.30","g","H2O",1)}${S.cf(1,"mol","H2O","18.02","g","H2O",0,1)}`],
  ["<b>Step 4:</b> Divide, then write the final answer with units.",`45.30 ÷ 18.02 = 2.514 ${S.u("mol","H2O")}`]]);
 S.workedTabs(A.$("#ex1"),[{label:"Moles → grams (H₂O)",...W1},{label:"Grams → moles (H₂O)",...W2}]);
-S.Converter(A.$("#mc-host"),{make:()=>S.mkMass()});
+S.Converter(A.$("#mc-host"),{make:()=>S.mkMass(),mmFrom2:true});
 A.VocabCheck(A.$("#vc-host"),[{"s": "The mass of one mole of a substance is its ___.", "a": "molar mass"}, {"s": "Molar mass is measured in ___.", "a": "g/mol"}, {"s": "To find molar mass, add the ___ masses of all of the atoms in the formula.", "a": "atomic"}]);
 A.QSet(A.$("#qs"),[
  {type:"mc",stem:"Dry ice is solid CO<sub>2</sub>. What is the molar mass of CO<sub>2</sub>?",choices:["28.01 g/mol","32.00 g/mol","44.01 g/mol","56.02 g/mol"],ans:3,explain:"12.01 + 2(16.00) = 44.01 g/mol."},
@@ -184,8 +180,9 @@ A.RegentsSet(A.$("#qs"),[{title:"A Drink for Dehydration",intro:"<p>Oral rehydra
 
 })();</script>
 <script src="calc-builder.js?v=5e295ad350"></script>
-<script src="calc-questions.js?v=9c45c06cf6"></script>
-<script>AS.CALCPAD.lesson(document.getElementById("calcpad-host"),"s-molarmass");</script>
+<script src="calc-questions.js?v=8a94db3d52"></script>
+<script src="levels.js?v=96b0eb7f6e"></script>
+<script>AS.LEVELS(document.getElementById("conv"),AS.CALCPAD.Q.filter(q=>q.page==="s-molarmass"),"calc-s-molarmass");</script>
 <script>AS.U3.addSources("s-molarmass");AS.completion(document.querySelector(".wrap"),"s-molarmass");AS.chrome("s-molarmass");</script>
 </body>
 </html>

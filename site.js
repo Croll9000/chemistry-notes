@@ -7631,7 +7631,7 @@ S.AV=6.02e23; S.AVH=`6.02 × ${S.sup(23)}`;
 (function(){ const A=window.AS, S=A&&A.U6; if(!S) return; const L=A.U0;
 const EQ={
   av:(sp)=>({id:"av-"+sp,a:[1,"1","mol",sp],b:[S.AV,S.AVH,S.pword(sp),sp]}),
-  mm:(sp)=>{ const m=S.mm(sp); return {id:"mm-"+sp,a:[1,"1","mol",sp],b:[m,S.num(m,4),"g",sp]}; },
+  mm:(sp)=>{ const m=S.mm(sp); return {id:"mm-"+sp,a:[1,"1","mol",sp],b:[m,S.num(m,m>=100?5:4).replace(/,/g,""),"g",sp]}; },
   mv:(sp)=>({id:"mv-"+sp,a:[1,"1","mol",sp],b:[22.4,"22.4","L",sp]}),
   ratio:(ca,A1,cb,B1)=>({id:"r-"+A1+"-"+B1,a:[ca,String(ca),"mol",A1],b:[cb,String(cb),"mol",B1]}),
   kg:(sp)=>({id:"kg-"+sp,a:[1,"1","kg",sp],b:[1000,S.sup(3),"g",sp]}),
@@ -7664,7 +7664,7 @@ S.Converter=function(host,o){ let done=0, mode="easy";
   const key=(u,sp)=>ucl(u)+"|"+(sp||"");
   const roadmap=()=>{ if(!o.map||!P0.map) { $("map").innerHTML=""; return; } const us=[P0.given[1]].concat(P0.map.length===4?["mol","mol"]:P0.map.length===3?["mol"]:[]).concat([P0.want[0]]);
     $("map").innerHTML=`<div class="s6-road">${P0.map.map((t,i)=>`${i?`<span class="s6-ar">→</span>`:""}<span class="s6-st" data-i="${i}">${S.qIcon(us[i]||"mol",24)}<span>${t}</span></span>`).join("")}</div>`; };
-  const needMM=()=>o.mmStep===false? [] : [...new Set(P0.path.filter(e=>e.id.startsWith("mm-")).map(e=>e.a[3]))];
+  const needMM=()=>o.mmStep===false||(o.mmFrom2&&mode==="easy")? [] : [...new Set(P0.path.filter(e=>e.id.startsWith("mm-")).map(e=>e.a[3]))];
   /* the equivalences, with any molar mass the student calculated in place of the table value */
   const curEqs=()=>eqs.map(e=>{ if(!e.id.startsWith("mm-")||!P0.need.includes(e.a[3])) return e; const v=P0.mmv[e.a[3]]; return v==null? Object.assign({},e,{hide:true}) : Object.assign({},e,{b:[v,S.num(v,v>=100?5:4).replace(/,/g,""),"g",e.b[3]]}); });
   function chips(){ $("eqs").innerHTML=curEqs().map(e=>`<span class="e">${S.q(e.a[1],e.a[2],e.a[3])} = ${e.hide?`<b class="s6-qm">?</b>&thinsp;${S.u("g",e.b[3])}`:S.q(e.b[1],e.b[2],e.b[3])}</span>`).join(""); }
