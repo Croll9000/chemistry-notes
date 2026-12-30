@@ -9,9 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=542e61fdf0">
 <link rel="stylesheet" href="folds.css?v=2d6c02312e">
-<link rel="stylesheet" href="boxes.css?v=ea099599a5">
-<link rel="stylesheet" href="setup.css?v=b36d55cbda">
-<link rel="stylesheet" href="math-line.css?v=927ce490e0">
+<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
+<link rel="stylesheet" href="setup.css?v=5537514131">
+<link rel="stylesheet" href="math-line.css?v=c3c2145db8">
 </head>
 <body>
 <style>
@@ -322,11 +322,11 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=37b194a1ca"></script>
+<script src="site.js?v=77afd6dcaf"></script>
 <script src="title-cards.js?v=f30cc0face"></script>
 <script src="folds.js?v=36cdcf5d12"></script>
 <script src="math-line.js?v=bb5dccd09f"></script>
-<script src="setup.js?v=a7e36b3c21"></script>
+<script src="setup.js?v=36a0cb603d"></script>
 <script>(function(){
 
 const A=AS, U=A.U1;
@@ -460,8 +460,8 @@ A.$("#calc-art").innerHTML=`<div style="display:flex;gap:10px;align-items:flex-e
 A.VocabCheck(A.$("#vc-host"),[{"s": "The amount of space an object occupies is its ___.", "a": "volume"}, {"s": "Mass divided by volume is ___.", "a": "density"}, {"s": "Density does not change with sample size, so it is an ___ property.", "a": "intensive"}]);
 A.QSet(A.$("#qs"),[
  {type:"mc",stem:"Mass is a measure of",choices:["the amount of matter in an object","the space an object takes up","how tightly packed an object is","the temperature of an object"],ans:1,explain:"Mass is the amount of matter (“stuff”) in an object. Volume is the space it takes up; density is how tightly packed it is."},
- {type:"num",stem:"A graduated cylinder contains 20.0 mL of water. When a stone is added, the water level rises to 26.5 mL. What is the volume of the stone, in mL?",ans:6.5,round:{sf:2},explain:"26.5 mL − 20.0 mL = 6.5 mL."},
- {type:"num",stem:"A metal part falls off a bicycle. The part has a mass of 54.0 g and a volume of 20.0 cm³. What is its density, in g/cm³?",ans:2.7,round:{sf:2},explain:"D = m/V = 54.0 g ÷ 20.0 cm³ = 2.70 g/cm³."},
+ {type:"num",stem:"A graduated cylinder contains 20.0 mL of water. When a stone is added, the water level rises to 26.5 mL. What is the volume of the stone, in mL?",ans:6.5,calc:{v:[6.5],N:2,sf:2},explain:"26.5 mL − 20.0 mL = 6.5 mL."},
+ {type:"num",stem:"A metal part falls off a bicycle. The part has a mass of 54.0 g and a volume of 20.0 cm³. What is its density, in g/cm³?",ans:2.7,calc:{t:[54],b:[20],N:3,sf:3},explain:"D = m/V = 54.0 g ÷ 20.0 cm³ = 2.70 g/cm³."},
  {type:"mc",stem:"Block A and block B have the same volume, but block A has more mass. Compared to block B, block A has",choices:["a lower density","a higher density","the same density","a smaller volume"],ans:2,explain:"More mass in the same volume means the matter is more tightly packed: higher density."},
  {type:"cr",stem:"A block of wood floats in water, but a steel bolt sinks. Using your knowledge of density, explain this observation.",parts:["Explanation"],model:["The wood is less dense than water (less than about 1.00 g/mL), so it floats. The steel bolt is more dense than water, so it sinks."],noCredit:"Explanations based only on weight or size (“the bolt is heavier”)."}
 ],{id:"den",title:"Regents-Style Questions"});
@@ -607,8 +607,8 @@ A.QSet(A.$("#lq-explore"),[{"type": "mc", "stem": "In the Mass, Volume and Densi
 A.QSet(A.$("#lq-dlab"),[{"type": "num", "stem": "A student wants to identify a piece of scrap metal with a mass of 27.0 g. When the metal is placed in a graduated cylinder, the water level rises from 20.0 mL to 30.0 mL. What is its density?", "ans": 2.7, "tol": 0.01, "explain": "V = 30.0 − 20.0 = 10.0 mL. D = 27.0 g ÷ 10.0 mL = 2.70 g/mL.", "unit": "g/mL"}],{id:"lq-dlab",title:"Lab Questions"});
 
 })();</script>
-<script src="calc-builder.js?v=a72fba5863"></script>
-<script src="calc-questions.js?v=6b5a5ab44e"></script>
+<script src="calc-builder.js?v=389c0f52f0"></script>
+<script src="calc-questions.js?v=3472153167"></script>
 <script>AS.CALCPAD.lesson(document.getElementById("calcpad-host"),"m-density");</script>
 <script>AS.U3.addSources("m-density");AS.completion(document.querySelector(".wrap"),"m-density");AS.chrome("m-density");</script>
 </body>
