@@ -168,11 +168,12 @@ G.curve=function(host,q){ K.style(); if(!document.getElementById("gc-css")){ con
   /* ---- drawing ---- */
   const cv=document.createElement("canvas").getContext("2d");
   const T=(x,y,t,o={})=>`<text x="${f1(x)}" y="${f1(y)}" text-anchor="${o.a||"middle"}" font-size="${o.fs||14}" font-weight="${o.w||600}" fill="${o.c||"#5f6b72"}"${o.r?` transform="rotate(-90 ${f1(x)} ${f1(y)})"`:""}>${t}</text>`, dstr=L=>L.map((p,i)=>(i?"L":"M")+f1(p[0])+" "+f1(p[1])).join("");
-  function draw(){ const W=paper.clientWidth; if(!W) return; const sm=W<460, top=sm?44:20, yw=Y.num?(sm?44:88):(sm?16:52), foot=X.num?64:50, c0=clamp((innerHeight-250-top-foot)/Y.n,sm?1:18,28), c=Math.min(c0,(W-yw-(sm?14:30))/X.n), x0=yw+Math.max(0,(W-yw-(sm?14:30)-X.n*c)/2), y0=top+Y.n*c, H=y0+foot, w=X.n*c, h=Y.n*c; g={W,H,x0,y0,c,sm}; stay();
+  function draw(){ const W=paper.clientWidth; if(!W) return; const sm=W<460, top=sm?44:20, yw=Y.num?(sm?44:88):(sm?16:52), foot=X.num?64:50, lw=X.num?(cv.font="600 14px Inter,Arial,sans-serif",cv.measureText(fmt(X.lo+Math.floor(X.n/X.ev)*X.ev*X.sq)).width):0, rm=sm?Math.max(14,lw/2+3):30, c0=clamp((innerHeight-250-top-foot)/Y.n,sm?1:18,28), c=Math.min(c0,(W-yw-rm)/X.n), x0=yw+Math.max(0,(W-yw-rm-X.n*c)/2), y0=top+Y.n*c, H=y0+foot, w=X.n*c, h=Y.n*c; g={W,H,x0,y0,c,sm}; stay();
     svg.setAttribute("viewBox",`0 0 ${W} ${f1(H)}`); svg.style.height=f1(H)+"px";
     let grid=`<rect x="${f1(x0)}" y="${top}" width="${f1(w)}" height="${f1(h)}" fill="#fff"/>`, lab="", b="", under="";
     const ln=(d,m)=>`<path d="${d}" stroke="${m?"#a9bac1":"#dfe7eb"}" stroke-width="${m?1.4:1}"/>`;
-    for(let i=0;i<=X.n;i++){ const m=X.num&&i%X.ev===0; grid+=ln(`M${f1(x0+i*c)} ${f1(y0)}v${f1(-h)}`,m); if(m) lab+=`<path d="M${f1(x0+i*c)} ${f1(y0)}v7" stroke="${INK}" stroke-width="1.6"/>`+T(x0+i*c,y0+24,fmt(X.lo+i*X.sq)); }
+    /* long numbers on a small screen: label every second line */ const ev2=lw&&X.ev*c<lw+6?X.ev*2:X.ev;
+    for(let i=0;i<=X.n;i++){ const m=X.num&&i%X.ev===0; grid+=ln(`M${f1(x0+i*c)} ${f1(y0)}v${f1(-h)}`,m); if(m) lab+=`<path d="M${f1(x0+i*c)} ${f1(y0)}v7" stroke="${INK}" stroke-width="1.6"/>`+(i%ev2===0?T(x0+i*c,y0+24,fmt(X.lo+i*X.sq)):""); }
     for(let i=0;i<=Y.n;i++){ const m=Y.num&&i%Y.ev===0; grid+=ln(`M${f1(x0)} ${f1(y0-i*c)}h${f1(w)}`,m); if(m) lab+=T(x0-10,y0-i*c+5,fmt(Y.lo+i*Y.sq),{a:"end"}); }
     cv.font="700 16px Inter,Arial,sans-serif"; const tw=cv.measureText(ttl(q.x)).width/2+5; lab+=T(clamp(x0+w/2,Math.min(tw,W/2),Math.max(W/2,W-tw)),H-14,ttl(q.x),{fs:16,w:700,c:INK})+(sm?T(8,24,ttl(q.y),{fs:16,w:700,c:INK,a:"start"}):T(x0-(Y.num?62:20),y0-h/2,ttl(q.y),{fs:16,w:700,c:INK,r:1}));
     const Q=P(), good=R&&R.ok||q.model, L=line(Q).map(px), row=k=>R&&R.rows.find(r=>r.k===k);

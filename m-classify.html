@@ -439,7 +439,7 @@ const CHART=FLOW_EXAMPLES.find(e=>e.k==="matter").o; A.FLOW.mount(A.$("#flow-art
     mstage="down"; msg.className="status"; msg.textContent="Lowering the magnet…";
     tween(700,k=>{ magnet=k; },()=>{
       if(state==="mix"){ mstage="pull"; msg.textContent="The magnet attracts the iron…"; tween(1100,k=>{ magnet=k; },()=>{ mstage="hold"; state="separated"; draw(); msg.className="status good"; msg.innerHTML="✔ The magnet pulled the iron filings out of the mixture. Iron keeps its magnetic property in a mixture, because the iron and sulfur are only <b>physically combined</b>. A mixture can be separated by physical means."; }); }
-      else { msg.className="status bad"; msg.innerHTML="Nothing moves. In iron(II) sulfide the iron atoms are <b>chemically bonded</b> to sulfur atoms. FeS is a new compound with its own properties, so a magnet can’t pull the iron out. Separating them would take another chemical reaction."; }
+      else { msg.className="status good"; msg.innerHTML="Nothing moves. In iron(II) sulfide the iron atoms are <b>chemically bonded</b> to sulfur atoms. FeS is a new compound with its own properties, so a magnet can’t pull the iron out. Separating them would take another chemical reaction."; }
     });
   });
   A.$("#fs-heat").addEventListener("click",()=>{

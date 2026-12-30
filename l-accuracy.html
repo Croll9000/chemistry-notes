@@ -236,7 +236,7 @@ L.PlaceTrials(A.$("#pt-host"));
     i.classList.toggle("ok",ok); i.classList.toggle("no",!ok);
     if(!ok){ msg("Copy every digit the balance shows.","bad"); return; }
     const meas=L.num(v); msg("✔ Reading recorded. Now calculate the percent error.","good");
-    L.peCalc(A.$("#cb-calc"),meas,S.acc,S.u,S.dp,pe=>msg(`✔ Percent error = ${pe.toFixed(2)}%. ${pe>0?"The instrument reads high.":"The instrument reads low (negative percent error)."} ${Math.abs(pe)<1?"Less than 1% error: pretty accurate.":"That’s a noticeable error. A systematic error like this affects every measurement made with this instrument."} Press New instrument to test another.`,"good"));
+    L.peCalc(A.$("#cb-calc"),meas,S.acc,S.u,S.dp,pe=>msg(`✔ Percent error = ${pe.toFixed(2)}%. ${Math.abs(pe)<.005?"The reading matches the accepted value.":pe>0?"The instrument reads high.":"The instrument reads low (negative percent error)."} ${Math.abs(pe)<1?"Less than 1% error: pretty accurate.":"That’s a noticeable error. A systematic error like this affects every measurement made with this instrument."} Press New instrument to test another.`,"good"));
   });
   A.$$("#cb-seg button").forEach(b=>b.addEventListener("click",()=>{ mode=b.dataset.k; A.$$("#cb-seg button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); fresh(); }));
   A.$("#cb-new").addEventListener("click",fresh);

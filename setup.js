@@ -103,10 +103,12 @@ const parts=(t,up=true,o={t:[],b:[]})=>{ if(t.k==="*"){ parts(t.a,up,o); parts(t
 /* how many digits the numbers of the question allow */
 const sig=(t,Q)=>{ if(t.k==="v"){ const q=Q[t.v], d=digits(q.t); return q.exact?{sf:99,dp:99,v:q.v}:{sf:q.sf||d.sf,dp:d.dp,v:q.v}; } if(t.k==="n") return {sf:99,dp:99,v:t.n}; const a=sig(t.a,Q); if(t.k==="^"||t.k==="root") return {...a,v:Math.pow(a.v,t.k==="^"?t.n:1/t.n),dp:99}; const b=sig(t.b,Q), v=t.k==="*"?a.v*b.v:t.k==="/"?a.v/b.v:t.k==="+"?a.v+b.v:a.v-b.v, m=v?Math.floor(Math.log10(Math.abs(v))+1e-9)+1:1;
   if(t.k==="+"||t.k==="-"){ const dp=Math.min(a.dp,b.dp); return {v,dp,sf:dp>90?99:Math.max(1,m+dp)}; } const sf=Math.min(a.sf,b.sf); return {v,sf,dp:sf>90?99:sf-m}; };
+/* 78 + 273.15 is stored as a little less than 351.15, so toFixed gives 351.1. half gives 351.2, as on paper. Both are right */
+const half=(v,d)=>Math.sign(v)*Math.floor(Math.abs(v)*10**d+.5+1e-6)/10**d;
 const cut=(x,n)=>n?+x.toPrecision(n):x, uniq=a=>[...new Map(a.filter(isFinite).map(v=>[v.toPrecision(10),v])).values()];
 /* every value that a student can reach by rounding at the levels in L (AS.CALC.reach does the products) */
 const reach=(t,V,L,Q)=>{ if(t.k==="v") return [V[t.v]]; if(t.k==="n") return [t.n]; if(t.k==="^"||t.k==="root") return uniq(reach(t.a,V,L,Q).flatMap(v=>L.map(n=>cut(Math.pow(v,t.k==="^"?t.n:1/t.n),n))));
-  if(t.k==="+"||t.k==="-"){ const dp=Math.min(9,sig(t,Q).dp), lo=L.includes(1)?1:0, out=[]; reach(t.a,V,L,Q).slice(0,40).forEach(a=>reach(t.b,V,L,Q).slice(0,40).forEach(b=>{ const v=t.k==="+"?a+b:a-b; out.push(v); for(let d=Math.max(0,dp-lo);d<=dp+1;d++) out.push(+v.toFixed(d)); })); return uniq(out); }
+  if(t.k==="+"||t.k==="-"){ const dp=Math.min(9,sig(t,Q).dp), lo=L.includes(1)?1:0, out=[]; reach(t.a,V,L,Q).slice(0,40).forEach(a=>reach(t.b,V,L,Q).slice(0,40).forEach(b=>{ const v=t.k==="+"?a+b:a-b; out.push(v); for(let d=Math.max(0,dp-lo);d<=dp+1;d++) out.push(+v.toFixed(d),half(v,d)); })); return uniq(out); }
   const p=parts(t), sets=[...p.t.map(x=>[1,x]),...p.b.map(x=>[0,x])].map(([u,x])=>[u,reach(x,V,L,Q).slice(0,8)]); let rows=[{t:[],b:[]}]; sets.forEach(([u,vs])=>{ rows=rows.flatMap(r=>vs.map(v=>u?{t:[...r.t,v],b:r.b}:{t:r.t,b:[...r.b,v]})).slice(0,64); });
   return uniq(rows.flatMap(r=>{ const one=x=>x.filter(v=>v!==1); const s={t:one(r.t),b:one(r.b)}; if(!s.t.length) s.t=[1]; return A.CALC.reach(s,L); })); };
 /* "" = right, or {t:hint, soft:true} for a prompt that is not a mistake */

@@ -184,7 +184,7 @@ A.$("#bub-art").innerHTML=(()=>{ const bub=(x,t1,t2)=>`<circle cx="${x}" cy="90"
   seg.innerHTML=LV.map((l,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===cur}">${l.u}</button>`).join("");
   A.$("#zm-pl").innerHTML=LV.map((l,i)=>`<span data-i="${i}">${l.e===0?"1 m = base unit":`1 ${l.u} = ${P10(l.e)} m`}</span>`).join("");
   function show(i){ cur=i; const l=LV[i]; A.$("#zm-svg").innerHTML=l.d(); A.$$("button",seg).forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.i===i))); A.$$("#zm-pl span").forEach(s=>s.classList.toggle("on",+s.dataset.i===i));
-    A.$("#zm-read").innerHTML=`<span class="big">${l.e===0?`<span style="color:#E00000">1 m</span> (base unit)`:`<span style="color:#E00000">1 ${l.u}</span> = ${P10(l.e)} m`}</span><span>1 ${l.n}${l.e===0?" is the base unit of length.":` = ${l.e>0?"1000":["","","1/100","1/1000","","","1/1,000,000","","","1/1,000,000,000"][-l.e]} of a meter.`}</span><span>${l.ex}</span>${i>0?`<span class="muted">Each step down this list is a smaller unit, so you need more of them to make one meter.</span>`:""}`; }
+    A.$("#zm-read").innerHTML=`<span class="big">${l.e===0?`<span style="color:#E00000">1 m</span> (base unit)`:`<span style="color:#E00000">1 ${l.u}</span> = ${P10(l.e)} m`}</span><span>1 ${l.n}${l.e===0?" is the base unit of length.":` = ${l.e>0?"1000":["","","1/100","1/1000","","","1/1,000,000","","","1/1,000,000,000"][-l.e]}${l.e>0?" meters.":" of a meter."}`}</span><span>${l.ex}</span>${i>0?`<span class="muted">Each step down this list is a smaller unit, so you need more of them to make one meter.</span>`:""}`; }
   A.$$("button",seg).forEach(b=>b.addEventListener("click",()=>show(+b.dataset.i)));
   show(1);
 })();

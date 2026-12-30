@@ -11,6 +11,7 @@
 const A=window.AS, B=A&&A.U4, D=A&&A.DOT; if(!B||!D) return;
 const sub=s=>String(s).replace(/(\d+)/g,"<sub>$1</sub>"), clone=o=>JSON.parse(JSON.stringify(o));
 const symb=Z=>A.EL[Z].sym, nm=Z=>A.EL[Z].name.toLowerCase(), val=Z=>A.valence(Z), Zof=s=>A.bySym[s.toLowerCase()].Z;
+const IDE={7:"nitride",8:"oxide",9:"fluoride",15:"phosphide",16:"sulfide",17:"chloride",35:"bromide",53:"iodide",34:"selenide"};
 const plural=(n,s)=>`${n} ${s}${n===1?"":"s"}`, an=s=>/^[aeiou]/i.test(s)?"An":"A";
 const drawable=s=>{ try{ D.build([s]); return true; }catch(e){ return false; } };
 const ne=a=>Object.values(a.e).reduce((x,y)=>x+y,0), cnt=(S,s)=>S.atoms.filter(a=>a.s===s).length;
@@ -39,7 +40,7 @@ B.IonicDrawer=function(host){ let level="one", cur=null, done=0;
   const g=A.Game(host,{how:"Build the Lewis structure of an ionic compound one step at a time. Each step is checked before the next one opens.",scoreText:()=>`Compounds completed ${done}`});
   g.seg("Level",[["one","1 : 1"],["recruit","Recruit atoms"],["hard","Challenge"]],"one",v=>{ level=v; next(); }); g.button("New compound",()=>next(),"ghost"); const holder=A.h("div"); g.stage.appendChild(holder);
   function next(){ cur=A.pick(B.IONIC_SETS[level].filter(x=>x!==cur&&x.every(Z=>drawable(symb(Z))))); build(); }
-  function build(){ g.fresh(); g.msg(""); const [Zm,Zn]=cur, m=symb(Zm), n=symb(Zn), M=nm(Zm), N=nm(Zn), qm=val(Zm), qn=val(Zn)-8, gc=B.gcd(qm,-qn), nM=-qn/gc, nN=qm/gc, f=`${m}${nM>1?nM:""}${n}${nN>1?nN:""}`, ide={7:"nitride",8:"oxide",9:"fluoride",15:"phosphide",16:"sulfide",17:"chloride",35:"bromide",53:"iodide",34:"selenide"}[Zn], box={S:null}, ions=[...Array(nM).fill(`${m}${qm>1?qm:""}+`),...Array(nN).fill(`${n}${qn<-1?-qn:""}-`)];
+  function build(){ g.fresh(); g.msg(""); const [Zm,Zn]=cur, m=symb(Zm), n=symb(Zn), M=nm(Zm), N=nm(Zn), qm=val(Zm), qn=val(Zn)-8, gc=B.gcd(qm,-qn), nM=-qn/gc, nN=qm/gc, f=`${m}${nM>1?nM:""}${n}${nN>1?nN:""}`, ide=IDE[Zn], box={S:null}, ions=[...Array(nM).fill(`${m}${qm>1?qm:""}+`),...Array(nN).fill(`${n}${qn<-1?-qn:""}-`)];
     holder.innerHTML=`<div class="id-title">Draw the Lewis structure of <b>${M} ${ide}</b>.</div><div class="id-steps"></div>`;
     const steps=[
      boardStep(box,{title:"Draw the Lewis dot diagram of each atom",how:"Drag each element onto the board. Then click beside each symbol to place its valence electrons.",good:`${A.EL[Zm].name} has ${plural(qm,"valence electron")} and ${N} has ${val(Zn)}.`,model:()=>apartAtoms([m,n]),
@@ -52,13 +53,13 @@ B.IonicDrawer=function(host){ let level="one", cur=null, done=0;
     B.Stepper(holder.querySelector(".id-steps"),steps,{onFinish:()=>{ if(g.win()) done++; g.paint(); g.msg(`✔ Complete: ${M} ${ide}, ${sub(f)}. Click <b>Next</b> for another one.`,"good"); },onMiss:()=>g.lose()}); }
   next(); };
 /* the last step of an ionic compound: the charges add to zero, and the formula follows from the count of ions */
-function chargeStep({Zm,Zn,qm,qn,nM,nN,f}){ const M=nm(Zm), N=nm(Zn), bx=(k,ph,w=58)=>`<input class="inp id-bx" data-k="${k}" style="width:${w}px" placeholder="${ph}" autocomplete="off" aria-label="${{nm:`number of ${M} ions`,nn:`number of ${N} ions`,cm:`charge of one ${M} ion`,cn:`charge of one ${N} ion`,tm:`total charge of the ${M} ions`,tn:`total charge of the ${N} ions`,tot:"charge of the compound"}[k]}">`;
+function chargeStep({Zm,Zn,qm,qn,nM,nN,f}){ const M=nm(Zm), N=nm(Zn), bx=(k,ph,w=58)=>`<input class="inp id-bx" data-k="${k}" style="width:${w}px" placeholder="${ph}" autocomplete="off" aria-label="${{nm:`number of ${M} ions`,nn:`number of ${IDE[Zn]||N} ions`,cm:`charge of one ${M} ion`,cn:`charge of one ${IDE[Zn]||N} ion`,tm:`total charge of the ${M} ions`,tn:`total charge of the ${IDE[Zn]||N} ions`,tot:"charge of the compound"}[k]}">`;
   const row=(Z,p)=>`<tr><td><b style="color:${p==="m"?"#005ea3":"#c40000"}">${symb(Z)} ions</b></td><td>${bx("n"+p,"#")}</td><td class="op">×</td><td>${bx("c"+p,"+ / −")}</td><td class="op">=</td><td>${bx("t"+p,"total")}</td></tr>`;
   return {title:"Check that the total charge is zero and write the formula",
    body:el=>{ el.innerHTML=how("Count each kind of ion in your drawing above. Multiply the number of ions by the charge of one ion, then add the two totals.")+`<div class="tbl-wrap"><table class="nt id-tbl"><tr><th>Ion</th><th>Number of ions</th><th></th><th>Charge of one ion</th><th></th><th>Total charge</th></tr>${row(Zm,"m")}${row(Zn,"n")}<tr class="id-sum"><td colspan="5" style="text-align:right"><b>Add the totals: charge of the compound</b></td><td>${bx("tot","sum")}</td></tr></table></div><div class="id-eq" style="margin-top:10px"><label class="id-lb"><input class="inp id-bx" data-k="f" style="width:130px" placeholder="ex: Na2O" autocomplete="off"><small>formula (numbers become subscripts as you type)</small></label></div>`; },
    check:el=>{ const v=k=>el.querySelector(`[data-k="${k}"]`).value.trim().replace(/[−–⁻]/g,"-").replace("⁺","+"), ch=s=>{ const m=s.match(/^([+-]?)(\d*)([+-]?)$/); if(!m||!s) return NaN; return ((m[1]||m[3]||"+")==="-"?-1:1)*(m[2]===""?1:+m[2]); };
-     if(v("nm")===""||+v("nm")!==nM) return `Count the ${M} ions in your drawing.`; if(ch(v("cm"))!==qm) return `Look at the charge on one ${M} ion in your drawing.`; if(+v("nn")!==nN) return `Count the ${N} ions in your drawing.`; if(ch(v("cn"))!==qn) return `Look at the charge on one ${N} ion in your drawing, and include its sign.`;
-     if(ch(v("tm"))!==nM*qm) return `Multiply the number of ${M} ions by the charge of one ${M} ion.`; if(ch(v("tn"))!==nN*qn) return `Multiply the number of ${N} ions by the charge of one ${N} ion, and include the sign.`; if(v("tot")===""||+v("tot")!==0) return "Add the two totals. The positive and negative charges cancel.";
+     if(v("nm")===""||+v("nm")!==nM) return `Count the ${M} ions in your drawing.`; if(ch(v("cm"))!==qm) return `Look at the charge on one ${M} ion in your drawing.`; if(+v("nn")!==nN) return `Count the ${IDE[Zn]||N} ions in your drawing.`; if(ch(v("cn"))!==qn) return `Look at the charge on one ${IDE[Zn]||N} ion in your drawing, and include its sign.`;
+     if(ch(v("tm"))!==nM*qm) return `Multiply the number of ${M} ions by the charge of one ${M} ion.`; if(ch(v("tn"))!==nN*qn) return `Multiply the number of ${IDE[Zn]||N} ions by the charge of one ${IDE[Zn]||N} ion, and include the sign.`; if(v("tot")===""||+v("tot")!==0) return "Add the two totals. The positive and negative charges cancel.";
      return B.normF(v("f"))===f?true:"Write the metal first, then the nonmetal, with a subscript for the number of each ion (no subscript for 1). Capital letters matter."; },
    good:`The charges add to zero. The formula is ${sub(f)}.`}; }
 

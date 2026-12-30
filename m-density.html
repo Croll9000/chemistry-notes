@@ -403,7 +403,7 @@ A.$("#calc-art").innerHTML=`<div style="display:flex;gap:10px;align-items:flex-e
   $("nb-check").addEventListener("click",()=>{
     const v=id=>parseFloat(A.$("#"+id).value); const okm=Math.abs(v("nb-m")-S.mass)<.006, oki=Math.abs(v("nb-vi")-S.vi)<.26, okf=Math.abs(v("nb-vf")-S.vf)<.26;
     [["nb-m",okm],["nb-vi",oki],["nb-vf",okf]].forEach(([id,k])=>{ const e=A.$("#"+id); if(e.value){ e.classList.toggle("ok",k); e.classList.toggle("no",!k); } });
-    if(!(okm&&oki&&okf)){ msg(!A.$("#nb-m").value? "Drag the sample onto the balance and type its mass first." : !okm? "Check the mass: copy all the digits on the balance display." : !A.$("#nb-vf").value||where!=="cyl"? "Now drag the sample into the cylinder and record the final volume." : "Check your cylinder readings. Each small line is 1 mL; read the bottom of the curved surface.","bad"); stage= okm? 1:0; steps(); return; }
+    if(!(okm&&oki&&okf)){ msg(!S.weighed? "Weigh the sample first. Drag it onto the <b>balance</b>." : !A.$("#nb-m").value? "Type the mass of the sample first." : !okm? "Check the mass: copy all the digits on the balance display." : !A.$("#nb-vf").value||where!=="cyl"? "Now drag the sample into the cylinder and record the final volume." : "Check your cylinder readings. Each small line is 1 mL; read the bottom of the curved surface.","bad"); stage= okm? 1:0; steps(); return; }
     stage=2; steps(); msg("✔ All three readings are correct. Now calculate the volume of the sample, then its density.","good");
     const box=A.h("div"); A.$("#nb-calc").innerHTML=""; A.$("#nb-calc").appendChild(box);
     U.Calc(box,{lhs:{sym:"V",name:"volume of sample",unit:"mL"},form:"line",terms:[{sym:"V<sub>f</sub>",name:"final volume",unit:"mL",val:S.vf,t:S.vf.toFixed(1)},"−",{sym:"V<sub>i</sub>",name:"initial volume",unit:"mL",val:S.vi,t:S.vi.toFixed(1)}],onCorrect:()=>{
@@ -430,7 +430,7 @@ A.$("#calc-art").innerHTML=`<div style="display:flex;gap:10px;align-items:flex-e
     /* library beaker. The part of the block that is under the water is drawn behind a light wash of water */
     s+=`${A.OLDK.beaker(wx,wy,ww,wh,{level:(wy+wh-lvl)/wh})}<rect x="${wx+ww/2-bs/2}" y="${by2}" width="${bs}" height="${bs}" rx="2" fill="#2E75D6" stroke="#1b2328" stroke-width="2"/>${by2+bs>lvl?`<rect x="${wx+ww/2-bs/2}" y="${Math.max(lvl,by2)}" width="${bs}" height="${by2+bs-Math.max(lvl,by2)}" fill="#cfe6f5" opacity=".35"/>`:""}${T(wx+ww/2,wy-14,"in water (1.00 g/mL)",{fs:14})}${T(wx+ww/2,wy+wh+20,sink?"sinks":"floats",{fs:16,c:sink?"#c40000":"#005ea3"})}`;
     A.$("#dx-art").innerHTML=s+`</svg>`;
-    A.$("#dx-read").innerHTML=`<div class="dx-row"><span>Mass</span><b>${Mt} g</b></div><div class="dx-row"><span>Volume</span><b>${Vt} cm³</b></div><div class="dx-row dx-d"><span>Density</span><b>${Mt} g ÷ ${Vt} cm³ = ${D.toFixed(2)} g/cm³</b></div><div class="dx-res ${D<1?"fl":"sk"}">${Math.abs(D-1)<0.03?"About the same density as water (1.00 g/mL): it barely floats.":D<1?"Less dense than water (1.00 g/mL): it <b>floats</b>.":"More dense than water (1.00 g/mL): it <b>sinks</b>."}</div>`; }
+    A.$("#dx-read").innerHTML=`<div class="dx-row"><span>Mass</span><b>${Mt} g</b></div><div class="dx-row"><span>Volume</span><b>${Vt} cm³</b></div><div class="dx-row dx-d"><span>Density</span><b>${Mt} g ÷ ${Vt} cm³ = ${D.toPrecision(3)} g/cm³</b></div><div class="dx-res ${D<1?"fl":"sk"}">${D<1&&D>.97?"Slightly less dense than water (1.00 g/mL): it barely <b>floats</b>.":D>=1&&D<1.03?(D===1?"The same density as water (1.00 g/mL): it stays just below the surface.":"Slightly more dense than water (1.00 g/mL): it <b>sinks</b> slowly."):D<1?"Less dense than water (1.00 g/mL): it <b>floats</b>.":"More dense than water (1.00 g/mL): it <b>sinks</b>."}</div>`; }
   m.addEventListener("input",draw); v.addEventListener("input",draw); draw();
 })();
 
@@ -480,7 +480,8 @@ const cubeDims=(x,y,s,col,lab)=>`${cubeSVG(x,y,s,col)}${dimLine(x,y+s+14,x+s,y+s
 A.$("#be-art").innerHTML=`<div style="display:flex;gap:6px;align-items:flex-end;flex-wrap:wrap;justify-content:center">${balance("4.44 g",onPan(140,101,34,"#9fa8b0"),{w:220,h:157})}<svg width="230" height="170" viewBox="0 0 230 170" role="img" aria-label="Cube 1.34 cm on each side">${cubeDims(30,52,80,"#9fa8b0","1.34 cm")}</svg></div><div class="fbox" style="font-size:20px"><span style="white-space:normal">V = 1.34 cm × 1.34 cm × 1.34 cm = <b>2.40 cm³</b></span></div>`;
 /* ---------- Density Detective (drag to balance, ruler or cylinder; scaffolded math) ---------- */
 (function(){
-  const LIST=U.DENSITY, svg=A.$("#dd-svg"), TABLE=372, BAL={x:-34,y:TABLE-30-feet*300/280,w:300}, PXCM=25, RUL={x:370,y:TABLE-1,len:6}, CYL={x0:430,cw:56,top:71,bot:361,max:30}, ROCK=29;
+  /* chromium (7.15) is left out: with 2 significant figures it can’t be told apart from zinc (7.13) */
+  const LIST=U.DENSITY.filter(x=>x[1]!=="Cr"), svg=A.$("#dd-svg"), TABLE=372, BAL={x:-34,y:TABLE-30-feet*300/280,w:300}, PXCM=25, RUL={x:370,y:TABLE-1,len:6}, CYL={x0:430,cw:56,top:71,bot:361,max:30}, ROCK=29;
   let cur=null, where="table", pos=null, drag=null, stage=0, solved=0;
   const COLS={Gold:"#f2c230",Copper:"#c87533",Silver:"#d9d9d9",Lead:"#7d8590",Zinc:"#a9b4be",Aluminum:"#c9cdd1",Iron:"#8a929a",Tin:"#bfc5ca",Titanium:"#9aa4ad",Magnesium:"#c0c6cc",Nickel:"#b8b8a8",Chromium:"#c7ccd1"};
   const col="#9aa7ad"; /* every mystery sample looks the same gray, so color can't give it away */
@@ -528,9 +529,12 @@ A.$("#be-art").innerHTML=`<div style="display:flex;gap:6px;align-items:flex-end;
     const val=id=>parseFloat(A.$("#"+id).value), mark=(id,ok)=>{ const e=A.$("#"+id); if(e.value){ e.classList.toggle("ok",ok); e.classList.toggle("no",!ok); } };
     const okm=Math.abs(val("dd-m")-cur.m)<.006; mark("dd-m",okm);
     let okv; if(cur.shape==="cube"){ okv=Math.abs(val("dd-s")-cur.side)<=.021; mark("dd-s",okv); } else { const a=Math.abs(val("dd-vi")-cur.v0)<.26, b=Math.abs(val("dd-vf")-cur.v1)<.26; mark("dd-vi",a); mark("dd-vf",b); okv=a&&b; }
+    if(!cur.weighed){ A.$("#dd-m").classList.remove("ok","no"); msg("Weigh the sample first. Drag it onto the <b>balance</b>.","warn"); return; }
     if(!okm){ msg(A.$("#dd-m").value? "Check the mass: copy every digit on the balance." : "Put the sample on the balance and record its mass.","bad"); return; }
     stage=1; steps();
-    if(!okv){ msg(cur.shape==="cube"? "Now measure the side length: drag the block onto the ruler. Each small line is 1 mm = 0.1 cm." : "Now record the initial volume, drop the rock in, and record the final volume. Each small line is 1 mL.","bad"); return; }
+    if(!okv){ const has=k=>A.$("#"+k)&&A.$("#"+k).value.trim(), no=k=>A.$("#"+k).classList.contains("no"), cube=cur.shape==="cube";
+      const wrong=cube?has("dd-s"):has("dd-vi")&&no("dd-vi")||has("dd-vf")&&no("dd-vf");
+      msg(!wrong? "✔ The mass is right. "+(cube?"Now drag the block onto the ruler and type the side length.":!has("dd-vi")?"Now type the <b>initial volume</b> of the water.":"Now drop the rock in the water and type the <b>final volume</b>.") : "The mass is right. "+(cube?(where==="ruler"?"Check the side length. Each small line is 0.1 cm.":"Drag the block onto the ruler, and then read the side length."):no("dd-vi")&&has("dd-vi")?"Check the initial volume. Read the bottom of the meniscus. Each small line is 1 mL.":where!=="cyl"?"Drop the rock in the water before you read the final volume.":"Check the final volume. Read the bottom of the meniscus. Each small line is 1 mL."),wrong?"bad":"good"); return; }
     stage=2; steps(); A.$("#dd-check").hidden=true; msg("✔ Measurements recorded. Now calculate the volume, then the density.","good");
     const c1=A.h("div"), c2=A.h("div"); A.$("#dd-calc").append(c1,c2); const D=cur.m/cur.V, Vt=cur.shape==="cube"?cur.V.toPrecision(3):cur.V.toFixed(1);
     /* the volume was rounded in the step before, so the rounded value and a density worked out from it are both right */

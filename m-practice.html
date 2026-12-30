@@ -177,7 +177,7 @@ const sh=(hex,k)=>{ const n=parseInt(hex.slice(1),16); let r=n>>16,g=n>>8&255,b=
     if(s.fes) macro+=Array.from({length:70},(_,i)=>{ const r=U.rng(i+40), x=100+r()*170, y=185+r()*95; return i%2? `<circle cx="${x}" cy="${y}" r="3" fill="#ffd200" stroke="#b8a000" stroke-width=".8"/>` : `<rect x="${x}" y="${y}" width="7" height="2.5" fill="#4b5157" transform="rotate(${r()*180} ${x} ${y})"/>`; }).join("");
     macro+=T(180,330,s.n,{fs:14});
     A.$("#cl-macro").innerHTML=macro; A.$("#cl-defs").innerHTML=`<g id="cl-part"><rect width="640" height="340" fill="#fdfefe"/>${s.layer(box.reg)}</g>`;
-    if(!lens) lens=L.lens(svg,"cl-part",{r:110,k:2.4,tx:180,ty:(box.reg[1]+box.reg[3])/2,wx:500,wy:170,label:"particles (zoomed in)"}); else { lens.move(180,(box.reg[1]+box.reg[3])/2,500,170); lens.raise(); }
+    if(!lens) lens=L.lens(svg,"cl-part",{r:110,k:2.4,tx:180,ty:(box.reg[1]+box.reg[3])/2,wx:500,wy:140,low:26,label:"particles (zoomed in)"}); else { lens.move(180,(box.reg[1]+box.reg[3])/2,500,140); lens.raise(); }
     A.$("#cl-name").textContent=s.n;
     const O=A.$("#cl-o"); O.innerHTML=Object.entries(NAME).map(([k,t])=>`<button type="button" data-k="${k}">${t}</button>`).join("");
     A.$$("button",O).forEach(b=>b.addEventListener("click",()=>{ if(done) return; if(b.dataset.k===cur.k){ done=true; b.classList.add("right"); g.win(); g.msg(`✔ ${NAME[cur.k]}. ${cur.why}`,"good"); } else { b.classList.add("wrong"); g.lose(); g.msg("Look at the zoom window. Are all the particles the same? If yes, it’s a pure substance (element or compound). If not, it’s a mixture: are the different particles spread evenly?","bad"); } })); }

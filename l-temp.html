@@ -211,7 +211,7 @@ A.$("#ke-hi").innerHTML=`<b style="color:#c40000">High temperature</b>${gasBox(9
   const P=[...Array(N)].map((_,i)=>({x:30+(i%6)*70+rnd()*10, y:30+Math.floor(i/6)*65+rnd()*10, a:rnd()*6.283, f:.6+rnd()*.8}));
   let last=performance.now(), vis=true;
   new IntersectionObserver(e=>{ vis=e[0].isIntersecting; }).observe(cv);
-  function info(){ const K=+r.value, C=K-273.15; A.$("#pm-v").textContent=`${K} K = ${C.toFixed(0)} °C`;
+  function info(){ const K=+r.value, C=K-273.15; A.$("#pm-v").textContent=`${K} K = ${C.toFixed(0).replace("-","−")} °C`;
     const f=Math.sqrt(K/600); A.$("#pm-bar").innerHTML=`<div style="font-size:14px;color:#5f6b72">Average kinetic energy</div><div style="height:22px;border:2px solid #1b2328;border-radius:4px;background:#fff"><div style="height:100%;width:${(K/600*100).toFixed(1)}%;background:linear-gradient(90deg,#2E75D6,#E00000)"></div></div>`;
     const m=A.$("#pm-msg"); m.className="status"; m.innerHTML= K===0? "At absolute zero (0 K) the particles have the least possible kinetic energy. Nothing can be colder." : K<120? "Very cold: the particles barely move." : K<350? "Around room temperature: the particles move at a moderate speed." : "Hot: the particles move fast. Higher temperature means higher average kinetic energy."; }
   function frame(now){ const dt=Math.min(.05,(now-last)/1000); last=now; if(vis){ const K=+r.value, sp=Math.sqrt(K)*9;

@@ -1696,6 +1696,9 @@ A.toggleCalc = function(){
    Every game: options + buttons in one bar at the top, feedback right below it, then the puzzle. */
 /* p23: count click listeners on buttons (the game frame uses it to keep the Check button that a game actually wired) */
 if(!EventTarget.prototype.addEventListener._clk){ const AEL=EventTarget.prototype.addEventListener; const W=function(t,f,o){ if(t==="click"&&this&&this.tagName==="BUTTON") this._clk=(this._clk||0)+1; return AEL.call(this,t,f,o); }; W._clk=1; EventTarget.prototype.addEventListener=W; }
+/* games with a set number of questions stop at the last one and say how it went. Pressing the button again starts over. True = stay on this question */
+A.lastRound=(g,i,n)=>{ if(i<n-1) return false; if(g._last){ g._last=false; g.right=g.streak=0; g.paint(); return false; }
+  const c=g.root.querySelector(".score-chip"), s=c&&/Correct (\d+)/.exec(c.textContent); g._last=true; g.msg(`This is the last of the ${n} questions.${s?` Correct on the first try: <b>${s[1]} of ${n}</b>.`:""} Press the same button again to start over from the first one.`); return true; };
 A.Game = function(host, o={}){
   const root=A.h("div",{class:"lab-b game"});
   root.innerHTML=`${o.how?`<p class="how">${o.how}</p>`:""}<div class="g-top"><div class="g-opts"></div><div class="g-btns"></div>${o.score!==false?`<span class="score-chip" aria-live="polite"></span>`:""}</div><div class="status g-msg idle" aria-live="polite">${o.idle||""}</div><div class="g-stage"></div>`;
@@ -2261,6 +2264,7 @@ L.lens = function(svg, sceneId, o={}){
     /* the label sits on the side of the window that the dashed lines do not cross */
     const lb=o.side? [wx-R-8,wy-R+16,"end"] : D<=R+rr+2||uy>-.25? [wx,wy+R+14,"middle"] : wy-R>18? [wx,wy-R-7,"middle"] : ux>0? [wx+R+8,wy-R+16,"start"] : [wx-R-8,wy-R+16,"end"];
     if(lb[2]==="middle"){ const hw=(o.label||`zoomed in ×${k}`).length*4.6; lb[0]=Math.max(hw+4,Math.min(vb().width-hw-4,lb[0])); }
+    if(o.low&&lb[1]===wy+R+14) lb[1]=wy+R+o.low;
     g.innerHTML=`<defs><clipPath id="${cid}" clipPathUnits="userSpaceOnUse"><circle cx="${wx}" cy="${wy}" r="${R}"/></clipPath></defs>
     ${D>R+rr+2? tl(1)+tl(-1) : ""}
     <g class="lz-win" style="cursor:grab"><g clip-path="url(#${cid})"><rect x="${wx-R}" y="${wy-R}" width="${2*R}" height="${2*R}" fill="#fff"/><use href="#${sceneId}" transform="translate(${wx} ${wy}) scale(${k}) translate(${-tx} ${-ty})"/></g>
@@ -4565,6 +4569,8 @@ B.molG=(k)=>{ switch(k){
   case "F2": return {g:bdG(-12,0,12,0)+atomG(-12,0,10,"F")+atomG(12,0,10,"F"),pos:[-22,0],neg:[22,0]}; } };
 B.IMFTYPE={H2O:"hb",NH3:"hb",HF:"hb",HCl:"dd",CH3F:"dd",CH4:"ldf",O2:"ldf",Cl2:"ldf",Br2:"ldf",F2:"ldf",NaCl:"id"};
 B.IMFNAME={id:"Ion–dipole",hb:"Hydrogen bonding",dd:"Dipole–dipole",ldf:"London dispersion"};
+/* where the δ+ and δ− labels sit: centered above the atom that has the charge [x, top of the atom] */
+B.IMFLAB={H2O:[[-18,-21],[2,-12]],NH3:[[-19,-24],[3,-12]],HF:[[-18,-7],[4,-11]],HCl:[[-20,-7],[4,-13]],CH3F:[[-19,-21],[20,-10]],CH4:[[-21,-6],[21,-6]],O2:[[-13,-11],[13,-11]],Cl2:[[-15,-13],[15,-13]],Br2:[[-17,-15],[17,-15]],F2:[[-12,-10],[12,-10]]};
 /* zoomed-in view of a liquid: molecules in two rows, dashed attractions between neighbors */
 B.imfScene=(k,o={})=>{ const W=o.w||420, H=o.h||260, t=o.t||0; let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="Zoomed-in view of ${k}: ${B.IMFNAME[B.IMFTYPE[k]]} forces between particles"><rect width="${W}" height="${H}" fill="#f4f9fc" stroke="#1b2328"/>`;
   if(k==="NaCl"){ /* Na+ and Cl- each surrounded by water, oriented correctly */
@@ -4580,7 +4586,7 @@ B.imfScene=(k,o={})=>{ const W=o.w||420, H=o.h||260, t=o.t||0; let s=`<svg viewB
   const link=(a,b,strong)=>{ const A1=[a.x+m.neg[0],a.y+m.neg[1]], B1=[b.x+m.pos[0],b.y+m.pos[1]]; return B.imfLine(A1[0],A1[1],B1[0],B1[1],T,{op:T==="ldf"?(.35+.5*Math.abs(Math.sin(t*4))).toFixed(2):1}); };
   s+=link(pts[0],pts[1])+link(pts[1],pts[2])+link(pts[3],pts[4])+link(pts[4],pts[5]);
   pts.forEach((p,i)=>{ s+=`<g transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})">${m.g}</g>`;
-    if(T!=="ldf"||Math.sin(t*4+i*1.7)>.2) s+=`<text x="${(p.x+m.neg[0]-2).toFixed(1)}" y="${(p.y-22).toFixed(1)}" font-family="Inter,Arial" font-size="12" font-weight="800" fill="#c40000">δ−</text><text x="${(p.x+m.pos[0]-8).toFixed(1)}" y="${(p.y-24).toFixed(1)}" font-family="Inter,Arial" font-size="12" font-weight="800" fill="#005ea3">δ+</text>`; });
+    if(T!=="ldf"||Math.sin(t*4+i*1.7)>.2) s+=[["δ+","#005ea3"],["δ−","#c40000"]].map(([l,c],n)=>{ const [lx,ly]=B.IMFLAB[k][n]; return `<text x="${(p.x+lx*sc).toFixed(1)}" y="${(p.y+ly*sc-5).toFixed(1)}" text-anchor="middle" font-family="Inter,Arial" font-size="12" font-weight="800" fill="${c}">${l}</text>`; }).join(""); });
   if(T==="ldf") s+=`<text x="${W/2}" y="${H-10}" text-anchor="middle" font-family="Inter,Arial" font-size="12" fill="#5f6b72">temporary δ+ and δ− flicker as electrons shift</text>`;
   return s+`</svg>`; };
 /* Name That Force: animated zoom, choose the IMF */
@@ -10868,7 +10874,7 @@ T.HESS_GAME=[
   {lv:1,given:[E([[1,"N2","g"],[1,"O2","g"]],[[2,"NO","g"]],182.6),E([[2,"NO2","g"]],[[2,"NO","g"],[1,"O2","g"]],116.2)],target:E([[1,"N2","g"],[2,"O2","g"]],[[2,"NO2","g"]]),ans:66.4},
   {lv:1,given:[E([[1,"H2","g"],[1,"O2","g"]],[[1,"H2O2","l"]],-187.8),E([[1,"H2","g"],[.5,"O2","g"]],[[1,"H2O","l"]],-285.8)],target:E([[2,"H2O2","l"]],[[2,"H2O","l"],[1,"O2","g"]]),ans:-196.0},
   {lv:1,given:[E([[1,"Sn","s"],[1,"Cl2","g"]],[[1,"SnCl2","s"]],-325.1),E([[1,"SnCl2","s"],[1,"Cl2","g"]],[[1,"SnCl4","l"]],-186.2)],target:E([[1,"Sn","s"],[2,"Cl2","g"]],[[1,"SnCl4","l"]]),ans:-511.3},
-  {lv:2,given:[E([[1,"C","s"],[1,"O2","g"]],[[1,"CO2","g"]],-393.5),E([[1,"H2","g"],[.5,"O2","g"]],[[1,"H2O","l"]],-285.8),E([[1,"CH4","g"],[2,"O2","g"]],[[1,"CO2","g"],[2,"H2O","l"]],-890.3)],target:E([[1,"C","s"],[2,"H2","g"]],[[1,"CH4","g"]]),ans:-74.8},
+  {lv:2,given:[E([[1,"C","s"],[1,"O2","g"]],[[1,"CO2","g"]],-393.5),E([[1,"H2","g"],[.5,"O2","g"]],[[1,"H2O","l"]],-285.8),E([[1,"CH4","g"],[2,"O2","g"]],[[1,"CO2","g"],[2,"H2O","l"]],-890.4)],target:E([[1,"C","s"],[2,"H2","g"]],[[1,"CH4","g"]]),ans:-74.8},
   {lv:2,given:[E([[1,"C2H4","g"],[3,"O2","g"]],[[2,"CO2","g"],[2,"H2O","l"]],-1411.0),E([[1,"H2","g"],[.5,"O2","g"]],[[1,"H2O","l"]],-285.8),E([[2,"C2H6","g"],[7,"O2","g"]],[[4,"CO2","g"],[6,"H2O","l"]],-3120.0)],target:E([[1,"C2H4","g"],[1,"H2","g"]],[[1,"C2H6","g"]]),ans:-136.8},
   {lv:2,given:[E([[1,"C","s"],[1,"O2","g"]],[[1,"CO2","g"]],-393.5),E([[1,"H2","g"],[.5,"O2","g"]],[[1,"H2O","l"]],-285.8),E([[2,"C2H2","g"],[5,"O2","g"]],[[4,"CO2","g"],[2,"H2O","l"]],-2598.8)],target:E([[2,"C","s"],[1,"H2","g"]],[[1,"C2H2","g"]]),ans:226.6}];
 
@@ -10929,8 +10935,8 @@ T.HessGame=function(host){ let mode="easy", cur=null, ops=[], open=-1, summed=fa
     box.innerHTML=`<div class="hs-step"><span><u>Step ${num}</u>: Add the enthalpies</span></div><div class="hs-mid" data-r="in"></div><div class="hs-dh"></div>`; g.stage.querySelector('[data-r="sum"]').appendChild(box);
     const done=()=>{ HH.win(); g.msg(`✔ ΔH = ${man.map((m,i)=>i?`(${kJ(m.dH)})`:kJ(m.dH)).join(" + ")} = <b>${kJ(total)}</b>. ${total<0?"Negative ΔH: the target reaction is exothermic.":"Positive ΔH: the target reaction is endothermic."}`,"good"); HH.done(); };
     const inp=box.querySelector('[data-r="in"]'), n2=v=>kJ(v).replace(/ ?kJ|^\+/g,"").trim(), vars={"ΔH":{h:"ΔH",type:["dH"],n:"enthalpy change of the target reaction",u:"kJ"}}, extra=[]; H.fit(g.stage);
-    man.forEach((m,i)=>{ const L=cur.given[i].L, d0=cur.given[i].dH; vars["d"+L]={h:`ΔH<sub>${L}</sub>`,type:["dH"+L,"ΔH"+L],n:`new ΔH of equation ${L}`,t:n2(m.dH),u:"kJ"}; if(Math.abs(d0-m.dH)>1e-9) extra.push({t:n2(d0),u:"kJ",n:`original ΔH of equation ${L}`,miss:`Use the new ΔH of equation ${L}, because you changed that equation.`}); });
-    let shown=false; A.SETUP.mount(inp,{help:A.HELP.level[mode],formula:"ΔH = "+cur.given.map(e=>"d"+e.L).join(" + "),find:"ΔH",vars,extra,ans:{unit:true},onMiss:n=>{ g.lose(); g.msg(""); if(n>=3) shown=true; },done:()=>done0(shown)});
+    man.forEach((m,i)=>{ const L=cur.given[i].L, d0=cur.given[i].dH; vars["d"+L]={h:`ΔH<sub>${L}</sub>`,type:["dH"+L,"ΔH"+L],n:`new ΔH of equation ${L}`,t:n2(m.dH),u:"kJ",miss:(p=>p.length?`This is not the new ΔH of equation ${L}. You ${p.map(x=>x[0]).join(" and ")} equation ${L}, so ${p.map(x=>x[1]).join(" and ")}.`:`You did not change equation ${L}. Use its original ΔH.`)([...(ops[i].rev?[["reversed","change the sign of its original ΔH"]]:[]),...(ops[i].f!==1?[[`multiplied`,`multiply ${ops[i].rev?"it":"its original ΔH"} by ${ops[i].f}`]]:[])])}; if(Math.abs(d0-m.dH)>1e-9) extra.push({t:n2(d0),u:"kJ",n:`original ΔH of equation ${L}`,miss:`Use the new ΔH of equation ${L}, because you changed that equation.`}); });
+    let shown=false; A.SETUP.mount(inp,{help:A.HELP.level[mode],formula:"ΔH = "+cur.given.map(e=>"d"+e.L).join(" + "),find:"ΔH",vars,extra,ans:{unit:true},good:"This is the enthalpy change of the target reaction.",onMiss:n=>{ g.lose(); g.msg(""); if(n>=3) shown=true; },done:()=>done0(shown)});
     function done0(help){ if(!help) return done(); g.msg(`✔ ΔH = <b>${kJ(total)}</b>. ${total<0?"Negative ΔH: the target reaction is exothermic.":"Positive ΔH: the target reaction is endothermic."} Try a new problem on your own to count it toward your streak.`,"good"); } }
   next(); };
 })();
@@ -12756,7 +12762,7 @@ A.emSpectrum=function(o={}){ const W=o.W||1000, L=40, R=W-20, hi=4.6, lo=-13.6, 
   const T2=(x,y,t,fs=13,w=400,anc="middle",col=INK)=>`<text x="${x}" y="${y}" text-anchor="${anc}" ${FT} font-size="${fs}" font-weight="${w}" fill="${col}">${t}</text>`;
   /* visible light expansion: Blue/Violet is drawn twice as wide, as on the Reference Table */
   const ex0=W/2-215, ex1=W/2+345, u=(ex1-ex0)/6, bx=i=>ex0+u*i, bw=i=>i===4?2*u:u;
-  const visStrip=(y,top)=>{ let t=""; A.EMVIS.forEach(([n,la,lb,fa,fb,col],i)=>{ t+=`<rect ${o.game?`class="em-hit" data-reg="vis-${i}"`:""} x="${bx(i)}" y="${y}" width="${bw(i)}" height="${hVb}" fill="${col}" stroke="#fff" stroke-width="2"/>`+T2(bx(i)+bw(i)/2,y+hVb/2+5,n,13,800,"middle",i===2?INK:"#fff"); });
+  const visStrip=(y,top)=>{ let t=""; A.EMVIS.forEach(([n,la,lb,fa,fb,col],i)=>{ t+=`<rect ${o.game?`class="em-hit" data-reg="vis-${i}"`:""} x="${bx(i)}" y="${y}" width="${bw(i)}" height="${hVb}" fill="${col}" stroke="#fff" stroke-width="2"/>`+`<g pointer-events="none">${T2(bx(i)+bw(i)/2,y+hVb/2+5,n,13,800,"middle",i===2?INK:"#fff")}</g>`; });
     t+=`<rect x="${ex0}" y="${y}" width="${ex1-ex0}" height="${hVb}" fill="none" stroke="${INK}" stroke-width="1.6" rx="2" pointer-events="none"/>`;
     const labs= top? [...A.EMVIS.map(v=>v[1]),4.00e-7].map(v=>`${(v/1e-7).toFixed(2)} × ${P10(-7,11.5)}`) : [...A.EMVIS.map(v=>v[3]),7.50e14].map(v=>`${(v/1e14).toFixed(2)} × ${P10(14,11.5)}`);
     labs.forEach((l,i)=>{ const x=i<5?bx(i):ex1; t+=`<path d="M${x} ${top?y-6:y+hVb}v6" stroke="${INK}"/>`+T2(x,top?y-10:y+hVb+18,l,11.5); }); return t; };
@@ -12808,6 +12814,9 @@ A.EMClickGame=function(host){ const g=A.Game(host,{how:"Read the wavelength or f
     if(r===want){ h.classList.add("good"); cur.done=true; const nm=A.EMREG.find(x=>x[1]===cur.reg)[0];
       if(tries===0) g.win(); g.msg(`✔ ${cur.reg==="vis"?A.EMVIS[cur.visI][0]+" (visible light)":nm}. ${cur.kind==="hz"?`On the electromagnetic spectrum chart, find ${sci(cur.f)} Hz on the frequency scale and look straight up.`:`Find the power of ten on the wavelength scale and look straight down.`}`,"good"); g.later(next,2600); return; }
     tries++; g.lose(); h.classList.add("bad"); setTimeout(()=>h.classList.remove("bad"),700);
+    const V=cur.reg==="vis"?A.EMVIS[cur.visI]:null, rgn=A.EMREG.find(x=>x[1]===cur.reg)[0], tn=v=>sci(v,2);
+    if(tries>=3){ A.$$(".em-hit",g.stage).filter(x=>x.dataset.reg===want).forEach(x=>x.classList.add("good")); cur.done=true; g.msg(`The answer is <b>${V?V[0]+" (visible light)":rgn}</b>, now outlined. ${V?(cur.kind==="hz"?`Its frequencies are from ${tn(V[3])} Hz to ${tn(V[4])} Hz.`:`Its wavelengths are from ${tn(V[2])} m to ${tn(V[1])} m.`):cur.kind==="hz"?`Find ${sci(cur.f)} Hz on the frequency scale and look straight up.`:`Find ${sci(cur.lam)} m on the wavelength scale and look straight down.`} Click <b>New value</b> to try another one.`,"warn"); return; }
+    if(V&&r.startsWith("vis-")){ const c=A.EMVIS[+r.slice(4)]; g.msg(`It is visible light, but it is not ${c[0].toLowerCase()}. ${cur.kind==="hz"?`${c[0]} has frequencies from ${tn(c[3])} Hz to ${tn(c[4])} Hz. Compare them with ${sci(cur.f,2)} Hz.`:`${c[0]} has wavelengths from ${tn(c[2])} m to ${tn(c[1])} m. Compare them with ${sci(cur.lam,2)} m.`}`,"bad"); return; }
     const hint= cur.kind==="hz"? "Use the frequency scale under the strip. Look at the power of ten." : cur.kind==="nm"? "Convert to meters first: multiply the nanometers by 1 × 10⁻⁹. Then use the wavelength scale above the strip." : (r.startsWith("vis-")? "Visible light is only from 4.00 × 10⁻⁷ m to 7.00 × 10⁻⁷ m. Check the power of ten." : "Find that power of ten on the wavelength scale above the strip.");
     g.msg(`Not that region. ${hint}`,"bad"); });
   next(); host._em={get cur(){return cur;}}; };
@@ -14411,7 +14420,7 @@ T.CurveCalc=function(host){ const m=100.0, ci=2.09, cw=4.18, cs=2.01, Hf=334, Hv
     if(t===100&&hi>100) out.push({k:"boil",x:100,y:100});
     if(hi>100){ out.push({k:"steam",x:Math.max(t,100),y:hi}); }
     return up? out : out.reverse(); }
-  function q(s,up){ const sg=up?1:-1; if(s.k==="melt") return {eq:`q = (${m.toFixed(1)} g)(334 J/g)`,v:sg*m*Hf,name:up?"melting":"freezing",c:"#1b2328"}; if(s.k==="boil") return {eq:`q = (${m.toFixed(1)} g)(2260 J/g)`,v:sg*m*Hv,name:up?"vaporizing":"condensing",c:"#1b2328"};
+  function q(s,up){ const sg=up?1:-1; if(s.k==="melt") return {eq:`q = ${up?"":"−"}(${m.toFixed(1)} g)(334 J/g)`,v:sg*m*Hf,name:up?"melting":"freezing",c:"#1b2328"}; if(s.k==="boil") return {eq:`q = ${up?"":"−"}(${m.toFixed(1)} g)(2260 J/g)`,v:sg*m*Hv,name:up?"vaporizing":"condensing",c:"#1b2328"};
     const c=s.k==="ice"?ci:s.k==="water"?cw:cs, a=up?s.x:s.y, b=up?s.y:s.x; return {eq:`q = (${m.toFixed(1)} g)(${c} J/g·K)(${ng(b)} °C − ${a<0?"("+ng(a)+" °C)":a+" °C"})`,v:m*c*(b-a),name:(up?"warming ":"cooling ")+(s.k==="ice"?"ice":s.k==="water"?"liquid water":"steam"),c:A.CURVE.COL[s.k==="ice"?"s":s.k==="water"?"l":"g"]}; }
   function draw(){ host.querySelector('[data-v="a"]').textContent=ng(t1)+" °C"; host.querySelector('[data-v="b"]').textContent=ng(t2)+" °C";
     const up=t2>=t1, S=t1===t2?[]:segs(t1,t2), Q=S.map(s=>q(s,up));
@@ -15463,7 +15472,7 @@ L.FairTest=function(host){ let rows=[{temp:20,mass:2,vol:100,stir:"no"},{temp:40
     if(!changing.includes("temp")||temps<3){ $("msg").className="status bad"; $("msg").innerHTML="The question asks about water temperature, so the water temperature must be different in the trials. Use at least three different temperatures."; return; }
     const extra=changing.filter(k=>k!=="temp");
     if(extra.length){ extra.forEach(k=>A.$$(`.ft-s[data-k="${k}"]`,host).forEach(x=>x.classList.add("bad")));
-      $("msg").className="status bad"; $("msg").innerHTML=`Not a controlled experiment yet: ${extra.map(k=>LAB[k].replace(/ \(.*\)/,"").toLowerCase()).join(" and ")} ${extra.length>1?"also change":"also changes"} from trial to trial. If a trial dissolves faster, you could not tell whether the temperature or the ${extra.map(k=>LAB[k].replace(/ \(.*\)|\?/g,"").toLowerCase()).join(" or the ")} caused it.`; return; }
+      $("msg").className="status bad"; $("msg").innerHTML=`Not a controlled experiment yet: ${extra.map(k=>LAB[k].replace(/ \(.*\)/,"").toLowerCase()).join(" and ")} ${extra.length>1?"also change":"also changes"} from trial to trial. If a trial dissolves faster, you could not tell whether the temperature or ${extra.map(k=>k==="stir"?"stirring":"the "+LAB[k].replace(/ \(.*\)|\?/g,"").toLowerCase()).join(" or ")} caused it.`; return; }
     ran=true; rows.forEach((r,i)=>{ host.querySelector(`[data-t="${i}"]`).textContent=timeFor(r); });
     $("msg").className="status good"; $("msg").innerHTML="✔ A controlled experiment: only the water temperature changes. The mass of sugar, the volume of water and the stirring are controlled variables.";
     const P=rows.map(r=>[r.temp,timeFor(r)]).sort((a,b)=>a[0]-b[0]), Wd=420,Hd=250,x0=58,y0=Hd-44,w=Wd-x0-20,h=y0-20, X=v=>x0+v/90*w, mx=Math.max(...P.map(p=>p[1]))*1.15, Y=v=>y0-v/mx*h;
@@ -15489,7 +15498,7 @@ L.FairTest=function(host){ let rows=[{temp:20,mass:2,vol:100,stir:"no"},{temp:40
 L.FLAWS=[
  ["To test whether fertilizer helps plants grow, a student gives Plant A fertilizer and puts it in a sunny window, and gives Plant B no fertilizer and puts it in a dark closet.","two","Both the fertilizer and the amount of light change, so the student cannot tell which one caused any difference in growth."],
  ["A student wants to know if a new plant food works. She gives plant food to five bean plants and measures how tall they grow. She does not grow any plants without the plant food.","ctrl","Without a control group (plants with no plant food), there is nothing to compare the results to."],
- ["To find out whether salt changes the boiling point of water, a student boils one beaker of salt water once and records 101.2 °C.","trials","One trial of one sample is not enough: a single measurement could be off. The student needs repeated trials, and a beaker of pure water to compare with."],
+ ["To find out whether salt changes the boiling point of water, a student boils one beaker of pure water once and one beaker of salt water once. The temperatures are 100.0 °C and 101.2 °C.","trials","One trial of each sample is not enough: a single measurement could be off. The student needs to repeat both measurements. The pure water is the control group."],
  ["A student tests whether the temperature of water changes how fast a tablet dissolves. He uses 10 °C, 30 °C and 50 °C water, the same volume of water, the same kind of tablet, and no stirring. He runs three trials at each temperature and a trial at room temperature for comparison.","none","Only the temperature changes, the other variables are controlled, there are repeated trials and a comparison: this is a controlled experiment."],
  ["To see if the size of a marble chip affects how fast it reacts with acid, a student puts a large chip into 50 mL of acid and a crushed chip into 100 mL of a stronger acid.","two","The size of the chip, the volume of acid and the strength of the acid all change at once."],
  ["To test whether music helps students remember words, a teacher plays music for one class while they study 20 words. The class takes a quiz, and the teacher records the scores. No class studies without music.","ctrl","There is no control group that studies without music, so the teacher cannot tell whether the music made any difference."],
@@ -16886,7 +16895,7 @@ L.LinLab=function(host){ let si=0, tr="x", done=false;
     if(!ok){ fb.className="g8-inv-fb bad"; fb.innerHTML="Still curved. Try another choice."; $("k").innerHTML=""; return; }
     fb.className="g8-inv-fb good"; fb.innerHTML=`✔ A straight line with a positive slope that passes through the origin: ${S.y} is directly proportional to ${T[tr].lab(S.x)}, so ${S.law}.`;
     const p=S.xs[2], q=yv(p); $("k").innerHTML=`<p style="margin:6px 0">The slope of this line is the constant, k. Use the point (${+T[tr].f(p).toPrecision(3)}, ${+q.toPrecision(3)}): slope = <span class="mth"><span class="wf"><span>rise</span><span>run</span></span></span>, measured from the origin.</p><span class="gc-row">k = <input class="inp" data-r="kin" inputmode="decimal" style="width:90px" aria-label="slope"> <button class="btn sm" type="button" data-r="kc">Check</button></span><p class="g8-inv-fb" data-r="kfb"></p>`;
-    const kc=()=>{ const r=A.numCheck($("kin").value,S.k,{tol:.02,sf:2}); A.markBox($("kin"),r===true); $("kfb").className="g8-inv-fb "+(r===true?"good":"bad"); $("kfb").innerHTML= r===true? `✔ k = ${S.k}. This is the constant ${S.kname}: it has the same value for every data point.` : typeof r==="string"? r : `Divide the y-value of the point by its x-value.`; };
+    const kc=()=>{ const r=A.numCheck($("kin").value,S.k,{tol:.02,sf:2}); A.markBox($("kin"),r===true); $("kfb").className="g8-inv-fb "+(r===true?"good":"bad"); $("kfb").innerHTML= r===true? `✔ k = ${+(+S.k).toPrecision(3)}. This is the constant ${S.kname}: it has the same value for every data point.` : typeof r==="string"? r : `Divide the y-value of the point by its x-value.`; };
     $("kc").addEventListener("click",kc); $("kin").addEventListener("keydown",e=>{ if(e.key==="Enter") kc(); }); }
   $("set").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; si=+b.dataset.i; tr="x"; A.$$('[data-r="set"] button',host).forEach(x=>x.setAttribute("aria-pressed",String(x===b))); draw(); });
   $("tr").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; tr=b.dataset.t; draw(); });
@@ -22614,7 +22623,7 @@ CR.ROUNDS=[
 CR.Builder=function(host,rounds){ rounds=rounds||CR.ROUNDS; let i=0,st;
   const g=A.Game(host,{how:"Build a complete answer. Choose the claim, click the data cells you will use as evidence, and choose the reasoning. Then press Check.",scoreText:()=>`Question ${i+1} of ${rounds.length}`});
   g.button("Check",()=>check());
-  g.button("Next question",()=>{ i=(i+1)%rounds.length; load(); },"ghost");
+  g.button("Next question",()=>{ if(A.lastRound(g,i,rounds.length)) return; i=(i+1)%rounds.length; load(); },"ghost");
   function load(){ const r=rounds[i]; st={claim:null,reason:null,cells:[]}; g.fresh(); g.msg(""); g.paint();
     const evCol=r.evCol||1;
     g.stage.innerHTML=`<div class="cr-q"><small>${r.kind}</small><b>${r.title}</b><p>${r.intro}</p></div>
@@ -22681,7 +22690,7 @@ CR.SHARP=[
 ];
 CR.Sharpen=function(host,rounds){ rounds=rounds||CR.SHARP; let i=0,done=false,order=[];
   const g=A.Game(host,{how:"A student wrote vague evidence. Choose the rewrite that would earn credit.",scoreText:s=>`Round ${i+1} of ${rounds.length} · Correct ${s.right}`});
-  g.button("Next round",()=>{ i=(i+1)%rounds.length; load(); },"ghost");
+  g.button("Next round",()=>{ if(A.lastRound(g,i,rounds.length)) return; i=(i+1)%rounds.length; load(); },"ghost");
   function load(){ const r=rounds[i]; done=false; g.fresh(); g.msg(""); g.paint(); order=A.shuffle(r.opts.map((_,k)=>k));
     g.stage.innerHTML=`<div class="cr-q"><b>${r.title}</b><p>${r.q}</p></div><div class="cr-tw">${tableHTML(r.table)}</div>
      <div class="cr-vague"><small>The student’s evidence</small><p>“${r.vague}”</p></div><p class="cr-ask">Which rewrite would earn credit?</p>
@@ -22699,26 +22708,28 @@ CR.RATER={title:"Flashlight batteries",
   q:"Make a claim about which brand of battery lasts the longest. Support your claim with evidence from the data table.",
   reasons:["Credit: a claim with evidence that compares data","No credit: a claim with no evidence","No credit: only one value, so nothing is compared","No credit: the evidence is not from the data","No credit: the evidence just restates the claim"],
   answers:[["Brand X lasts the longest.",0,1],["Brand X lasts the longest, because it stayed lit for 9.5 hours.",0,2],["Brand X. It lasted 9.5 hours, compared with only 6.0 hours for Brand Y.",1,0],["Brand X lasts longest because it is the most expensive brand.",0,3],["Brand X lasts the longest, since it is the best battery.",0,4],["The flashlight with Brand X stayed on for 9.5 h, which is longer than Brand Z (7.2 h) and Brand Y (6.0 h), so Brand X lasts the longest.",1,0]]};
-CR.Rater=function(host,item){ item=item||CR.RATER; let i=0,score=null,reason=null,checked=false,right=0,seen=0;
+CR.Rater=function(host,item){ item=item||CR.RATER; let i=0,score=null,reason=null,checked=false,right=0,seen=0,tries=0;
   const N=item.answers.length;
   const g=A.Game(host,{how:"Score each student answer the way a rater would: award 1 or 0 credit, then choose the reason. Then press Check.",scoreText:()=>`Answer ${i+1} of ${N} · Scored correctly ${right} of ${seen}`});
   g.button("Check",()=>check());
-  g.button("Next answer",()=>{ if(i<N-1){ i++; load(); } else { i=0; right=0; seen=0; load(); } },"ghost");
-  function load(){ score=null; reason=null; checked=false; g.fresh(); g.msg(""); g.paint(); const a=item.answers[i];
+  g.button("Next answer",()=>{ if(A.lastRound(g,i,N)) return; if(i<N-1){ i++; load(); } else { i=0; right=0; seen=0; load(); } },"ghost");
+  function load(){ score=null; reason=null; checked=false; tries=0; g.fresh(); g.msg(""); g.paint(); const a=item.answers[i];
     g.stage.innerHTML=`<div class="cr-q"><b>${item.title}</b><p>${item.intro}</p></div><div class="cr-tw">${tableHTML(item.table)}</div><p class="cr-ask">${item.q}</p>
      <div class="cr-ans"><small>Student answer ${i+1}</small><p>“${a[0]}”</p></div>
      <div class="cr-box" data-b="score"><h4>Credit</h4><div class="cr-opts">${[["1 credit",1],["0 credit",0]].map(([t,v])=>`<button type="button" class="cr-o" data-v="${v}">${t}</button>`).join("")}</div></div>
      <div class="cr-box" data-b="why"><h4>Reason</h4><div class="cr-opts cr-col">${item.reasons.map((t,k)=>`<button type="button" class="cr-o" data-k="${k}">${t}</button>`).join("")}</div></div>
      `;
     const S=g.stage;
-    S.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{ if(checked) return; score=+b.dataset.v; S.querySelectorAll("[data-v]").forEach(x=>x.classList.toggle("on",x===b)); });
-    S.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{ if(checked) return; reason=+b.dataset.k; S.querySelectorAll("[data-k]").forEach(x=>x.classList.toggle("on",x===b)); });
+    S.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{ if(checked) return; score=+b.dataset.v; S.querySelector('[data-b="score"]').classList.remove("right","wrong"); S.querySelectorAll("[data-v]").forEach(x=>x.classList.toggle("on",x===b)); });
+    S.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{ if(checked) return; reason=+b.dataset.k; S.querySelector('[data-b="why"]').classList.remove("right","wrong"); S.querySelectorAll("[data-k]").forEach(x=>x.classList.toggle("on",x===b)); });
   }
   function check(){ if(checked) return; const a=item.answers[i],S=g.stage; if(score==null||reason==null){ g.msg("Choose the credit and a reason first.","bad"); return; }
-    checked=true; seen++; const okS=score===a[1], okR=reason===a[2];
+    const okS=score===a[1], okR=reason===a[2]; if(!tries++) seen++; checked=okS&&okR||tries>=3;
+    ["score","why"].forEach(k=>S.querySelector(`[data-b="${k}"]`).classList.remove("right","wrong"));
     S.querySelector('[data-b="score"]').classList.add(okS?"right":"wrong"); S.querySelector('[data-b="why"]').classList.add(okR?"right":"wrong");
-    if(okS&&okR){ if(g.win()) right++; g.msg(`✔ ${a[1]?"1 credit.":"0 credit."} ${item.reasons[a[2]]}.`,"good"); }
-    else { g.lose(); g.msg(`✘ A rater would give ${a[1]} credit. ${item.reasons[a[2]]}.`,"bad"); }
+    if(okS&&okR){ if(g.win()&&tries===1) right++; g.msg(`✔ ${a[1]?"1 credit.":"0 credit."} ${item.reasons[a[2]]}.`,"good"); }
+    else if(!checked){ g.lose(); g.msg(okS?`✘ The credit is right, but the reason is not. Read the answer again and ${a[1]?"look at what its evidence does":"find what its evidence is missing"}.`:"✘ Check the credit. An answer earns credit only when its evidence compares values from the data table.","bad"); }
+    else { g.lose(); g.over&&g.over(); g.msg(`✘ A rater would give ${a[1]} credit. ${item.reasons[a[2]]}.`,"bad"); }
     g.paint(); }
   host._t={go:j=>{ i=j; load(); },score:v=>g.stage.querySelector(`[data-v="${v}"]`).click(),why:k=>g.stage.querySelector(`[data-k="${k}"]`).click(),check:()=>check()};
   load(); };
@@ -22756,7 +22767,7 @@ CR.HYP=[
 CR.Hyp=function(host,rounds){ rounds=rounds||CR.HYP; let i=0,pick={},order={};
   const g=A.Game(host,{how:"Build a hypothesis that answers the question. Choose one piece for each part, then press Check. In the last rounds, write the “because” part yourself.",scoreText:s=>`Question ${i+1} of ${rounds.length} · Correct ${s.right}`});
   g.button("Check",()=>check());
-  g.button("Next question",()=>{ i=(i+1)%rounds.length; load(); },"ghost");
+  g.button("Next question",()=>{ if(A.lastRound(g,i,rounds.length)) return; i=(i+1)%rounds.length; load(); },"ghost");
   const P=[["if","If…","the change you will make"],["then","then…","the result you predict"],["because","because…","the reason"]];
   function load(){ const r=rounds[i]; pick={}; g.fresh(); g.msg(""); g.paint();
     P.forEach(([k])=>{ if(r.slots[k]) order[k]=A.shuffle(r.slots[k].map((_,j)=>j)); });
@@ -22769,7 +22780,7 @@ CR.Hyp=function(host,rounds){ rounds=rounds||CR.HYP; let i=0,pick={},order={};
   }
   function check(){ const r=rounds[i],S=g.stage,msgs=[]; let ok=true;
     ["if","then"].concat(r.typed?[]:["because"]).forEach(k=>{ const j=pick[k],box=S.querySelector(`[data-b="${k}"]`);
-      if(j==null){ ok=false; box.classList.add("wrong"); msgs.push(`Choose a “${k}” part.`); return; }
+      if(j==null){ ok=false; box.classList.add("wrong"); msgs.push(`Choose ${/^[aeiou]/i.test(k)?"an":"a"} “${k}” part.`); return; }
       const o=r.slots[k][j]; box.classList.add(o[1]?"right":"wrong"); if(!o[1]){ ok=false; msgs.push(o[2]); } });
     let because=r.typed?"":r.slots.because[pick.because]?.[0]||"";
     if(r.typed){ const ta=S.querySelector(".cr-ta"),t=ta.value.trim(),box=S.querySelector('[data-b="because"]'); const w=t.split(/\s+/).filter(Boolean).length;
@@ -22797,7 +22808,7 @@ CR.OUT=[
 ];
 CR.Outlier=function(host,rounds){ rounds=rounds||CR.OUT; let i=0,step=0;
   const g=A.Game(host,{how:"Find the trial that doesn’t fit, read the lab notebook, and decide what to do with it.",scoreText:s=>`Round ${i+1} of ${rounds.length} · Correct ${s.right}`});
-  g.button("Next round",()=>{ i=(i+1)%rounds.length; load(); },"ghost");
+  g.button("Next round",()=>{ if(A.lastRound(g,i,rounds.length)) return; i=(i+1)%rounds.length; load(); },"ghost");
   const ACT=[["Leave it out, note the reason and repeat the trial",0],["Keep it in the data and repeat the test to see if it happens again",1],["Cross it out and don’t mention it",2]];
   function load(){ const r=rounds[i]; step=0; g.fresh(); g.msg("Click the trial that doesn’t fit the others."); g.paint();
     g.stage.innerHTML=`<div class="cr-q"><b>${r.title}</b><p>${r.q}</p></div>
@@ -23316,7 +23327,7 @@ var PATTERNS=[
   pts:[[20,60],[30,32],[40,17],[50,10],[60,6]],line:'curve',
   q1:'Describe the relationship between the temperature of the mixture and the time for the X to disappear.',
   kind:'opp',speed:true,xName:'temperature',yName:'time',x_:['temperature','temp','warm','hot','heat','=°c','degrees'],y_:['time','seconds','=sec','=secs','takes','long','quick','quickly','fast','faster','slower'],
-  q2:{text:'Based on the graph, predict the time, in seconds, for the X to disappear at 35°C.',lo:18,hi:31,miss:'Find 35°C on the x-axis, go up to the curve, then across to the time.'},
+  q2:{text:'Based on the graph, predict the time, in seconds, for the X to disappear at 35 °C.',lo:18,hi:31,miss:'Find 35°C on the x-axis, go up to the curve, then across to the time.'},
   sample:'As the temperature increases, the time for the X to disappear decreases.',
   nocredit:[['The time changes with temperature.','no direction for each variable'],['As the temperature increases, the time increases.','the direction of time is wrong']]},
  {id:'zinc',title:'Zinc samples',
@@ -23750,7 +23761,7 @@ const li=([c,m])=>`<li class="${c}">${c==="ok"?"✔":"✘"} ${esc(m)}</li>`;
 CR.Plan=function(host){ dict(); const T=window.PLANS; let i=0,tries=0;
   const F=[["iv","Independent variable","What will you change on purpose?",0],["dv","Dependent variable","What will you measure?",0],["cv","Two controlled variables","What will you keep the same?",0],["hyp","Hypothesis","Write a testable prediction.",1],["proc","Procedure","Number your steps.",1]];
   const g=A.Game(host,{how:"Plan an experiment that answers the question. Fill in every part, then press Check to see which parts are complete.",scoreText:()=>`Investigation ${i+1} of ${T.length}`});
-  g.button("Check",()=>check()); g.button("Next investigation",()=>{ i=(i+1)%T.length; load(); },"ghost");
+  g.button("Check",()=>check()); g.button("Next investigation",()=>{ if(A.lastRound(g,i,T.length)) return; i=(i+1)%T.length; load(); },"ghost");
   function load(){ const t=T[i]; tries=0; g.fresh(); g.msg(""); g.paint();
     g.stage.innerHTML=`<div class="cr-q"><small>Investigation</small><b>${t.title}</b><p>${t.intro}</p></div><p class="cr-ask">Question: ${t.question}</p>
      ${F.map(([k,l,h,big])=>`<div class="cr-box cr-pl" data-b="${k}"><h4>${l}</h4>${big?`<textarea class="cr-ta" rows="${k==="proc"?5:2}" placeholder="${h}" aria-label="${l}"></textarea>`:`<input class="cr-in" placeholder="${h}" aria-label="${l}">`}</div>`).join("")}
@@ -23783,7 +23794,7 @@ function graph(t){ const W=560,H=380,L=70,R=20,Tp=20,B=60,pw=W-L-R,ph=H-Tp-B, IN
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:560px;height:auto;display:block;margin:0 auto" role="img" aria-label="${esc(t.y.label+" versus "+t.x.label+": "+P.map(p=>`(${p[0]}, ${p[1]})`).join(", "))}">${s}</svg>`; }
 CR.Pattern=function(host,list){ dict(); const T=list||window.PATTERNS; let i=0,tries=0;
   const g=A.Game(host,{how:"Study the graph and describe the pattern in the data. Then use the graph to answer the second question. Press Check for each answer.",scoreText:()=>`Graph ${i+1} of ${T.length}`});
-  g.button("Next graph",()=>{ i=(i+1)%T.length; load(); },"ghost");
+  g.button("Next graph",()=>{ if(A.lastRound(g,i,T.length)) return; i=(i+1)%T.length; load(); },"ghost");
   function load(){ const t=T[i]; tries=0; g.fresh(); g.msg(""); g.paint();
     g.stage.innerHTML=`<div class="cr-q"><b>${t.title}</b><p>${t.intro}</p></div><div class="cr-gr">${graph(t)}</div>
      <div class="cr-box cr-e" data-b="d"><h4>${t.q1}</h4><textarea class="cr-ta" rows="2" aria-label="Your description"></textarea><div class="cr-row"><button type="button" class="btn sm" data-c="1">Check description</button></div><ul class="cr-ck" data-r="o1" aria-live="polite"></ul></div>
@@ -23906,7 +23917,7 @@ CR.Writer=function(host,list){ const K=window.CERKit; if(!K) return; if(window.C
   const T=list||window.CERU0; let i=0,last=null;
   const g=A.Game(host,{how:"Read the investigation, then write a claim, evidence and reasoning. The checklists update as you type. Press Check when all three parts are written.",scoreText:()=>`Investigation ${i+1} of ${T.length}`});
   g.button("Check",()=>check());
-  g.button("Next investigation",()=>{ i=(i+1)%T.length; load(); },"ghost");
+  g.button("Next investigation",()=>{ if(A.lastRound(g,i,T.length)) return; i=(i+1)%T.length; load(); },"ghost");
   const box=(k,cls,h,ph)=>`<div class="cr-box ${cls}" data-b="${k}"><h4>${h}</h4><textarea class="cr-ta" rows="${k==="r"?4:2}" placeholder="${ph}" aria-label="${h}"></textarea><ul class="cr-ck" data-r="${k}" aria-live="polite"></ul></div>`;
   function load(){ const t=T[i]; g.fresh(); g.msg(""); g.paint();
     g.stage.innerHTML=`<div class="cr-q"><b>${esc(t.title)}</b><p>${esc(t.intro)}</p></div>
@@ -24145,7 +24156,7 @@ const TESTS=[
   key:{erupt:"burn",stored:"none"},
   why:{erupt:"A hot volcanic blast would scorch plants and damage buildings.",stored:"Cold gas rising out of the water would not burn anything."},
   result:"The plants around the lake were not burned, and the buildings were barely damaged.",resKey:"none",
-  verdict:"rules out the eruption",vk:"erupt-out"},
+  verdict:"rules out the eruption",vk:"erupt-out",also:["stored-sup"]},
  {id:"death",name:"Find out what gas the victims breathed",
   pr:{erupt:[["co2","Carbon dioxide (with other volcanic gases)"],["none","No gas at all"]],stored:[["co2","Carbon dioxide"],["none","No gas at all"]]},
   key:{erupt:"co2",stored:"co2"},
@@ -24157,7 +24168,7 @@ const TESTS=[
   key:{erupt:"no",stored:"up"},
   why:{erupt:"A one-time blast leaves nothing to refill the bottom water.",stored:"Carbon dioxide from deep underground keeps seeping into the bottom water."},
   result:"In the years that followed, carbon dioxide built up again in the lake’s bottom water.",resKey:"up",
-  verdict:"supports the stored gas",vk:"stored-sup"},
+  verdict:"supports the stored gas",vk:"stored-sup",also:["erupt-out"]},
  {id:"flow",name:"Trace where the gas cloud went",
   pr:{erupt:[["down","The cloud flows downhill into the valleys"],["up","The cloud rises straight up and spreads out"]],stored:[["down","The cloud flows downhill into the valleys"],["up","The cloud rises straight up and spreads out"]]},
   key:{erupt:"down",stored:"down"},
@@ -24187,10 +24198,10 @@ CR.TestHyp=function(host){ let i=0,stage=0,pred={},done=new Set(),score=0;
       g.msg(ok?(same?"Both predictions are right. Notice that the two hypotheses predict the same thing here.":"Both predictions are right. The two hypotheses predict different results, so this test can tell them apart."):"Read why each hypothesis predicts what it does, then look at the result.",ok?"ok":"bad");
       const r=S.querySelector('[data-r="res"]'); r.hidden=false; r.innerHTML=`<b>Result:</b> ${T0.result}`; S.querySelector('[data-r="v"]').hidden=false; stage=1; return; }
     if(stage===1){ if(!pred.v){ g.msg("Choose what the result shows."); return; }
-      const ok=pred.v===T0.vk; mark(S.querySelector('[data-h="v"]'),T0.vk);
+      /* a result that matches only one hypothesis supports it and rules out the other, so both choices are right */ const two=(T0.also||[]).includes(pred.v), ok=two||pred.v===T0.vk; mark(S.querySelector('[data-h="v"]'),two?pred.v:T0.vk);
       if(ok){ if(g.win()) score++; } else g.lose();
       const msg=T0.vk==="neither"?"Both hypotheses predicted this result, so it cannot decide between them, even though it is true.":T0.vk==="erupt-out"?"The eruption hypothesis predicted burned plants and damaged buildings. The result did not match, so that hypothesis is ruled out.":"Only the stored-gas hypothesis predicted the build-up, and the measurements matched it. The hypothesis is supported, not proven.";
-      g.msg((ok?"Right. ":"Not quite. ")+msg,ok?"ok":"bad"); done.add(i); stage=2;
+      g.msg((ok?"Right. ":"Not quite. ")+msg+(T0.vk==="neither"?"":T0.vk==="erupt-out"?" It also supports the stored-gas hypothesis, which predicted unharmed plants and buildings.":" It also rules out a single eruption, which predicted no build-up."),ok?"ok":"bad"); done.add(i); stage=2;
       const d=S.querySelector('[data-r="done"]'); d.hidden=false;
       if(i<TESTS.length-1) d.innerHTML=`<button type="button" class="btn" data-nx>Next test</button>`;
       else d.innerHTML=`<p><b>All four tests done (${score} of 4 decided correctly).</b> One result ruled out the eruption, and one matched a prediction that only the stored-gas hypothesis made. Two results were true but could not tell the hypotheses apart, since both hypotheses predicted them.</p><button type="button" class="btn ghost" data-again>Start over</button>`;
@@ -24231,7 +24242,7 @@ const ROUNDS=[
   key:"motion",why:"The same particles stay inside, so the mass does not change. Slower particles push less on the rubber, so the balloon shrinks, and faster particles push it back out when it warms."}];
 CR.ModelFit=function(host,list){ const R=list||ROUNDS; let i=0,pick=null,tries=0,score=0;
   const g=A.Game(host,{how:"Scientists cannot see inside an atom, a sealed tube or a balloon. Read the observations, then choose the model that explains all of them.",scoreText:()=>`Puzzle ${i+1} of ${R.length} · Correct ${score}`});
-  g.button("Check",()=>check()); g.button("Next puzzle",()=>{ i=(i+1)%R.length; load(); },"ghost");
+  g.button("Check",()=>check()); g.button("Next puzzle",()=>{ if(A.lastRound(g,i,R.length)) return; if(i===R.length-1) score=0; i=(i+1)%R.length; load(); },"ghost");
   function load(){ const r=R[i]; pick=null; tries=0; g.fresh(); g.msg(""); g.paint();
     g.stage.innerHTML=`<div class="cr-q"><b>${r.title}</b><p>${r.intro}</p></div><h4 class="mf-h">Observations</h4><ol class="mf-obs">${r.obs.map(o=>`<li>${o}</li>`).join("")}</ol>
      <h4 class="mf-h">Which model explains every observation?</h4><div class="mf-models">${r.models.map(m=>`<button type="button" class="mf-m" data-k="${m.k}">${m.pic}<span>${m.lab}</span><em class="mf-f" hidden></em></button>`).join("")}</div>`;
@@ -24281,7 +24292,7 @@ const li=([c,m])=>`<li class="${c}">${c==="ok"?"✔":c==="mid"?"•":"✘"} ${es
 CR.PTE=function(host,list){ const K=window.CERKit; if(!K||!window.PTEKit) return; if(window.CERKIT_DICT&&!CR._dict){ K.setDict(window.CERKIT_DICT); CR._dict=1; }
   const T=list||window.PTES; let i=0,step=0,pred=null,tries=0;
   const g=A.Game(host,{how:"Predict what will happen, then see the real result and explain it. A wrong prediction is fine: the explanation is what counts.",scoreText:()=>`Demo ${i+1} of ${T.length}`});
-  g.button("Check",()=>check()); g.button("Next demo",()=>{ i=(i+1)%T.length; load(); },"ghost");
+  g.button("Check",()=>check()); g.button("Next demo",()=>{ if(A.lastRound(g,i,T.length)) return; i=(i+1)%T.length; load(); },"ghost");
   function load(){ const t=T[i]; step=0; pred=null; tries=0; g.fresh(); g.msg(""); g.paint();
     g.stage.innerHTML=`<div class="cr-q"><b>${esc(t.title)}</b><p>${esc(t.setup)}</p></div>
      <div class="cr-box cr-c" data-b="p"><h4>1. Predict: ${esc(t.predict.q)}</h4><div class="th-opts">${t.predict.options.map(([k,h])=>`<button type="button" class="th-o" data-k="${k}">${esc(h)}</button>`).join("")}</div>
@@ -34339,6 +34350,16 @@ F.past=box=>{ const el=document.createElement("div"); el.className="g8-past"; bo
     [n,...n.querySelectorAll("*")].forEach(x=>[...x.attributes].forEach(a=>{ if(/^data-/.test(a.name)||a.name==="id"||a.name==="tabindex") x.removeAttribute(a.name); })); const t=n.querySelector(".g8-inv-h>b"); if(t) t.innerHTML=t.innerHTML.replace(/for <b>three different rows<\/b> of your data table \(\d of 3 done\)/,"for one row of your data table"); shot={id:id(),n}; };
   ["click","keydown"].forEach(k=>box.addEventListener(k,e=>{ if(k==="click"||e.key==="Enter") snap(e); },true));
   new MutationObserver(flush).observe(box,{childList:true,subtree:true}); };
+/* Avogadro's law: the same next-step guide, and finished steps stay on the page */
+F.Avogadro=function(host){ host.innerHTML=`<div data-w="task"></div><div data-w="lab"></div>`; const lab=host.querySelector('[data-w="lab"]'), task=A.TASK(host.querySelector('[data-w="task"]')); G.LawSim(lab,{law:"avogadro"});
+  const q=s=>lab.querySelector(s), inv=q('[data-r="inv"]'), msg=q('[data-r="msg"]'), chk=(q('[data-r="law"]')||document.createElement("i")).closest("label")||{}, sl=q('[data-k="M"]'), rec=q('[data-r="rec"]'), w=o=>task.set(o);
+  const guide=()=>{ const t=inv.textContent, s=+(/step (\d) of 4/.exec(t)||[0,5])[1], n=+(/(\d) of 5/.exec(t)||[0,0])[1], k=+(/(\d) of 3 done/.exec(t)||[0,0])[1]; if(msg) msg.hidden=s<3; chk.hidden=s<3;
+    if(s===1) return w(n>=5?{do:"Record more points near the <b>smallest</b> and <b>largest</b> amounts of gas.",at:[sl,rec]}:{do:"Drag the <b>slider</b> to change the amount of gas. Then click <b>Collect data</b>.",look:`Record 5 points, from a small amount to a large amount. You have ${n}.`,at:[sl,rec]});
+    if(s===2) return w({do:"Drag across the graph to draw the <b>line of best fit</b>. Then click <b>Check my drawing</b>.",at:[inv.querySelector('[data-r="dchk"]')]});
+    if(s===3) return w({do:`Calculate the constant for <b>${["one row","a second row","a third row"][k]}</b> of your data table.`,look:"Copy both values from the same row."});
+    if(s===4){ const m=/Your prediction: (.+?)\. Now test it: set the (.+?) to (.+?) and press/.exec(t); return w(m?{do:`Set the <b>${m[2]}</b> to ${m[3]}. Then click <b>Collect data</b>.`,look:`This tests your prediction of ${m[1]}.`,at:[sl,rec]}:{do:"Predict the <b>volume</b> for a new amount of gas. Answer each part in order."}); }
+    w({tag:"Done",do:"You finished the investigation. Compare your prediction with the measured volume.",look:"Click <b>Clear</b> to start a new investigation."}); };
+  F.past(inv); new MutationObserver(guide).observe(inv,{childList:true,subtree:true,characterData:true}); guide(); };
 F.Lab=function(host,o={}){ const law=o.law||"boyle", C=F.CFG[law], temp=law!=="boyle", comb=law==="combined"; let seen=0, open=false, box=null, eng=null, heat=0, ts=0, count=null, rows=[];
   host.innerHTML=`<div data-w="task"></div><div data-w="lab"></div><div class="lab-b law-more"><div class="vac-why" data-w="why"></div></div>`; const lab=host.querySelector('[data-w="lab"]'), why=host.querySelector('[data-w="why"]'), task=A.TASK(host.querySelector('[data-w="task"]')); let guide=()=>{};
   /* the original lab, with fewer particles */
@@ -34413,7 +34434,7 @@ F.combined=function(lab,{api,finish,task,LAST}){ const q=s=>lab.querySelector(s)
     if(step===1){ box.innerHTML=head(1,"Collect data: record three states of the gas.")+`<div class="g8-inv-dots">${[0,1,2].map(i=>`<i class="${i<S.length?"on":""}"></i>`).join("")}<small>${S.length} of 3 states</small></div>`; return; }
     if(step===2){ const i=ks.length; box.innerHTML=head(2,`Calculate ${PVT} for State ${i+1}. Use the values in the data table.`)+`<div class="g8-inv-in">${m(fr("PV","T")+" =")}${setup(`${m("(")}${inp("P","pressure")}${m("kPa)(")}${inp("V","volume",70)}${m("L)")}`,`${inp("T","temperature",70)}${m("K")}`)}</div><div class="g8-inv-in">${m("=")}${inp("k","value of PV over T",96)}${m(U)}<button type="button" class="btn sm">Check</button></div><p class="g8-inv-fb" aria-live="polite"></p>`;
       const e=k=>box.querySelector(`[data-v="${k}"]`), go=()=>{ const r=S[i]; if(["P","V","T","k"].some(k=>!e(k).value.trim())) return fb("Fill in every box.","warn"); const L=["P","V","T"].map(k=>{ const g=near(parseFloat(e(k).value),+(k==="T"?r.T:r[k])); A.markBox(e(k),g); return g; });
-        if(L.includes(false)) return fb(`✘ Copy the pressure, volume and temperature from the State ${i+1} row.`,"bad"); const z=A.numCheck(e("k").value,kOf(r),{tol:.02,sf:3}); A.markBox(e("k"),z===true); if(z!==true) return fb(typeof z==="string"?z:"✘ Multiply the pressure by the volume. Then divide by the Kelvin temperature.","bad"); ks.push(kOf(r)); if(ks.length===3) step=3; draw(); };
+        if(L.includes(false)) return fb(`✘ Copy the pressure, volume and temperature from the State ${i+1} row.`,"bad"); const z=A.numCheck(e("k").value,kOf(r),{tol:.02,sf:3}); A.markBox(e("k"),z===true); if(z!==true) return fb(typeof z==="string"?z:"✘ Multiply the pressure by the volume. Then divide by the Kelvin temperature.","bad"); /* the table keeps the value that the student calculated */ ks.push((A.parseTyped(e("k").value)||{v:kOf(r)}).v); if(ks.length===3) step=3; draw(); };
       box.querySelector("button").addEventListener("click",go); e("k").addEventListener("keydown",v=>{ if(v.key==="Enter") go(); }); return; }
     if(step===3){ box.innerHTML=head(3,`Look at the three values of ${PVT} in your data table. What do they show?`)+`<div class="g8-inv-ch">${A.shuffle([[`${PVT} is constant.`,1],[`${PVT} increases when the temperature increases.`,0],[`${PVT} increases when the volume decreases.`,0]]).map(([t,k])=>`<button type="button" class="btn ghost" data-ok="${k}">${t}</button>`).join("")}</div><p class="g8-inv-fb" aria-live="polite"></p>`;
       box.querySelectorAll("[data-ok]").forEach(b=>b.addEventListener("click",()=>{ if(b.dataset.ok==="1"){ step=4; test=TG.find(t=>!S.some(r=>near(r.V,t[0])&&near(r.T,t[1]))); draw(); } else{ b.classList.add("no"); b.disabled=true; fb("✘ Compare the values in the last column of the data table.","bad"); } })); return; }
@@ -35750,7 +35771,7 @@ F.calKit={un,cf,par,sub,val,same,cup,h2o,apart,clearH,view,VX,VY,VR,copy,sfOf,en
 /* added to the shared drawing library: the cut-away foam cup */
 EQ.foamCup=(o={})=>{ const w=o.w||250, h=o.h||212; return {g:`<g transform="translate(${w/2} ${h})">${cup(w,h,o.fill||0)}</g>`,w,h}; };
 /* a box in the data table after three wrong tries: how to set it up with the student's own numbers, and the number that Show me types */
-F.setup=(k,r)=>({dt:`ΔT = T<sub>f</sub> − T<sub>i</sub> = ${r.tf} − ${r.ti}`,mm:`${r.mi} g − ${r.ml} g`,qs:`the number for the water, ${r.qw}, with the opposite sign`,qi:`the number for the water, ${r.qw}, with the opposite sign`})[k]||"";
+F.setup=(k,r)=>({dt:`ΔT = T<sub>f</sub> − T<sub>i</sub> = ${r.tf} − ${r.ti}`,mm:`${r.mi} g − ${r.ml} g`,qs:`the number for the water, ${r.qw}, with the opposite sign`,qi:`the number for the water, ${r.qw}, with the opposite sign`,qw:"copy the answer from your calculation above, with its sign",H:"copy the answer from your calculation above, with its sign",ms:"read the number on the balance after the solid is placed on it",mw:"read the number on the balance after the water is poured",mi:"read the number on the balance after the ice is placed on it",ml:"read the number on the balance with the leftover ice on it",tf:"read the number at the top of the red line in the thermometer",ti:"read the number at the top of the red line in the thermometer"})[k]||"";
 F.fill=(k,W,N)=>{ if(N==null) return W.toFixed(k==="ms"?2:1); const a=+Math.abs(W).toPrecision(N); return (W<0?"-":"")+(Math.abs(W)<1||a<Math.pow(10,N-1)?Math.abs(W).toPrecision(N):String(a)); };
 F.Calor=function(host,opt={}){ let T=[], now=0, busy=false, u=0, mode="", mv=null, ended=false, wide=null, grab=null;
   host.innerHTML=`<div class="lab-b"><div data-r="task"></div>
@@ -35815,7 +35836,7 @@ F.Calor=function(host,opt={}){ let T=[], now=0, busy=false, u=0, mode="", mv=nul
   const SG={dt:"The number is right, but check the sign. ΔT is negative when the water gets colder.",qw:"The number is right, but check the sign. Use the sign from your calculation.",qs:"The number is right, but check the sign. One side gains the heat that the other side loses, so the signs are opposite.",H:"The number is right, but check the sign. ΔH has the same sign as q of the solid."};
   function bind(){ const q=cur(), E=q.entry; if(!E) return; const {k,o,n}=E, i=$("tb").querySelector("input"), b=$("tb").querySelector(".lm-en button"), m=$("tm"), no=(t,red)=>{ m.className="vac-pm lm-tm ask"; m.innerHTML=t; i.classList.toggle("no",!!red); };
     const chk=()=>{ const raw=i.value.trim().replace(/[−–]/g,"-"), p=A.parseTyped(raw), ab=Math.abs; if(!raw) return no("Type the number first."); if(!p||!isFinite(p.v)) return no(A.numMsg(raw,"Type a number."));
-      const w=o.exact!=null?typeof o.exact==="function"?o.exact():o.exact:null, W=w!=null?w:o.want[0], bad=t=>{ no(t,1); if((E.miss=(E.miss||0)+1)<3) return; const su=F.setup(k,q.raw); if(su) m.insertAdjacentHTML("beforeend",` <b>Setup:</b> ${su}`); const s=document.createElement("button"); s.type="button"; s.className="btn ghost sm"; s.textContent="Show me"; s.addEventListener("click",()=>{ i.value=F.fill(k,W,o.N); chk(); }); m.append(" ",s); }, r=w!=null?ab(ab(p.v)-ab(w))<.0051:A.CALC.rounded(raw.replace(/^[-+]/,""),o.want.map(v=>copy(ab(v),o.N)));
+      const w=o.exact!=null?typeof o.exact==="function"?o.exact():o.exact:null, W=w!=null?w:o.want[0], bad=t=>{ no(t,1); if((E.miss=(E.miss||0)+1)<3) return; const su=F.setup(k,q.raw); if(su) m.insertAdjacentHTML("beforeend",` <b>${/^(read|copy)/.test(su)?"Where to look":"Setup"}:</b> ${su}.`); const s=document.createElement("button"); s.type="button"; s.className="btn ghost sm"; s.textContent="Show me"; s.addEventListener("click",()=>{ i.value=F.fill(k,W,o.N); chk(); }); m.append(" ",s); }, r=w!=null?ab(ab(p.v)-ab(w))<.0051:A.CALC.rounded(raw.replace(/^[-+]/,""),o.want.map(v=>copy(ab(v),o.N)));
       if(typeof r==="string") return no(r); if(!r) return bad(o.miss); if(p.v*W<0) return bad(SG[k]||"Check the sign.");
       q[k]=p.v; q.raw[k]=neg(raw.replace(/[^\d.\-]/g,"")); q.entry=null; m.textContent=""; m.className="vac-pm lm-tm"; table(); n(); msg(); };
     b.addEventListener("click",chk); i.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); chk(); } }); }
@@ -35963,7 +35984,7 @@ F.Ice=function(host){ let T=[], now=0, busy=false, u=0, mode="", mv=null, grab=n
   const SG={dt:"The number is right, but check the sign. ΔT is negative when the water gets colder.",qw:"The number is right, but check the sign. Use the sign from your calculation.",qi:"The number is right, but check the sign. The ice gained the heat that the water lost, so the signs are opposite."};
   function bind(){ const q=cur(), E=q.entry; if(!E) return; const {k,o,n}=E, i=$("tb").querySelector("input"), b=$("tb").querySelector(".lm-en button"), m=$("tm"), no=(t,red)=>{ m.className="vac-pm lm-tm ask"; m.innerHTML=t; i.classList.toggle("no",!!red); };
     const chk=()=>{ const raw=i.value.trim().replace(/[−–]/g,"-"), p=A.parseTyped(raw), ab=Math.abs; if(!raw) return no("Type the number first."); if(!p||!isFinite(p.v)) return no(A.numMsg(raw,"Type a number."));
-      const w=o.exact!=null?typeof o.exact==="function"?o.exact():o.exact:null, W=w!=null?w:o.want[0], bad=t=>{ no(t,1); if((E.miss=(E.miss||0)+1)<3) return; const su=F.setup(k,q.raw); if(su) m.insertAdjacentHTML("beforeend",` <b>Setup:</b> ${su}`); const s=document.createElement("button"); s.type="button"; s.className="btn ghost sm"; s.textContent="Show me"; s.addEventListener("click",()=>{ i.value=F.fill(k,W,o.N); chk(); }); m.append(" ",s); }, r=w!=null?ab(ab(p.v)-ab(w))<.0051:A.CALC.rounded(raw.replace(/^[-+]/,""),o.want.map(v=>copy(ab(v),o.N)));
+      const w=o.exact!=null?typeof o.exact==="function"?o.exact():o.exact:null, W=w!=null?w:o.want[0], bad=t=>{ no(t,1); if((E.miss=(E.miss||0)+1)<3) return; const su=F.setup(k,q.raw); if(su) m.insertAdjacentHTML("beforeend",` <b>${/^(read|copy)/.test(su)?"Where to look":"Setup"}:</b> ${su}.`); const s=document.createElement("button"); s.type="button"; s.className="btn ghost sm"; s.textContent="Show me"; s.addEventListener("click",()=>{ i.value=F.fill(k,W,o.N); chk(); }); m.append(" ",s); }, r=w!=null?ab(ab(p.v)-ab(w))<.0051:A.CALC.rounded(raw.replace(/^[-+]/,""),o.want.map(v=>copy(ab(v),o.N)));
       if(typeof r==="string") return no(r); if(!r) return bad(o.miss); if(p.v*W<0) return bad(SG[k]||"Check the sign.");
       q[k]=p.v; q.raw[k]=neg(raw.replace(/[^\d.\-]/g,"")); q.entry=null; m.textContent=""; m.className="vac-pm lm-tm"; table(); n(); msg(); };
     b.addEventListener("click",chk); i.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); chk(); } }); }
