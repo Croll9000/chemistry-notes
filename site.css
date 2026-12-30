@@ -3943,7 +3943,7 @@ table:is(.nt,.cmp,.k10-tab,.bm-res,.eq2-ice,.cc2-tb,.data):not(.tb){width:auto!i
 .g-opt{display:inline-flex;align-items:center;gap:8px;max-width:100%}.g-opt:has(.seg[hidden]){display:none}
 /* the steps of a lab are not buttons: words joined by a line, a pale pill for this step and a green check for a finished one */
 /* a formula in a button is one piece of text, with no gaps around its subscripts */
-.lab .lm-ch .btn{display:inline-block;line-height:1.4;text-align:center}.ctl-pair{display:inline-flex;flex-wrap:wrap;gap:6px 12px;align-items:center;max-width:100%}
+.lab .lm-ch .btn{display:inline-block;line-height:1.4;text-align:center}.ctl-pair{display:inline-flex;flex-wrap:wrap;gap:6px 12px;align-items:center;max-width:100%}.ctl-pair:has(>input[type=range]){flex-wrap:nowrap}.ctl-pair>input[type=range]{min-width:60px;flex:0 1 130px}.ctl-pair>b{white-space:nowrap}
 .cy-steps{gap:6px 26px;overflow:hidden}.cy-st{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:32px;border-color:transparent;background:none;font-size:16px;font-weight:600}
 .cy-st+.cy-st::before{content:"";position:absolute;left:-24px;width:20px;border-top:2px solid var(--line)}
 .cy-st.on{border-color:var(--teal-ink);background:var(--ch-sel)}.cy-st.done{border-color:transparent;background:none}
