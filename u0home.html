@@ -55,31 +55,31 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=63b5517e78"></script>
+<script src="site.js?v=a50cbf0bf2"></script>
 <script>(function(){
 
 const A=AS, L=A.U0;
 A.$("#hero-art").innerHTML=`<div style="background:#fff;border-radius:10px;padding:10px;display:flex;gap:12px;align-items:flex-end"><svg width="120" height="200" viewBox="0 0 120 200" aria-hidden="true">${L.cyl(30,{top:22,bot:182,max:50,step:1,major:10,cw:40,level:36.7})}</svg><svg width="100" height="200" viewBox="0 0 100 200" aria-hidden="true">${L.thermometer(30,{min:0,max:50,px:2.7,bot:196,val:24.6})}</svg>${A.U1.balance("12.50 g",L.weighables[0].draw(140,100),{w:180,h:129})}</div>`;
 const blurbs={
- "l-quantities":["Every measurement has a number and a unit. The SI system, and the six quantities we measure in chemistry: length, mass, volume, temperature, energy and moles.",["Units & tools sort","Pick the unit"]],
- "l-scinot":["Writing very large and very small numbers as a power of 10, and entering them on a calculator.",["Decimal Hopper","Converter","Which is larger?"]],
- "l-metric":["Base units and the prefixes kilo-, centi-, milli-, micro- and nano-. Converting to and from base units.",["Zoom through the metric system","Prefix match","Metric converter"]],
- "l-measure":["Reading rulers, meter sticks, graduated cylinders, thermometers and balances: certain digits plus one estimated digit.",["Measurement station","Record it right"]],
- "l-sigfigs":["Which digits are significant, which zeros count, and the Atlantic-Pacific Rule.",["Sig fig highlighter","Tap the digits","Count the sig figs"]],
- "l-sigcalc":["Rounding answers when adding, subtracting, multiplying and dividing measurements.",["Sig fig calculator","Round it right"]],
- "l-accuracy":["Accuracy vs. precision, and calculating percent error.",["Target practice","Calibration check","Percent error practice"]],
- "l-temp":["The Celsius and Kelvin scales and converting with K = °C + 273.15.",["Celsius–Kelvin thermometer","Convert it!"]],
- "l-convert":["Equivalences, conversion factors and the step-by-step factor-label method, including metric prefixes and multistep conversions.",["Conversion factor builder","Which conversion factor?"]],
- "l-method":["How a scientific investigation works, told through the discovery of the ozone hole, with each step drawn as a loop.",["The investigation loop","Predict, then explain"]],
- "l-observe":["Observations and inferences, qualitative and quantitative observations, and models of things too small to see.",["What do you see?","Which model fits?"]],
- "l-hypothesis":["Testable hypotheses, predictions and the “because” behind them, and how evidence rules explanations out, told through the Lake Nyos disaster.",["Hypothesis builder","Test the hypotheses","Testable or not?"]],
- "l-laws":["What a scientific law describes, what a theory explains, and how peer review and replication check a claim before it is trusted.",["What or why?","Law or theory?","A paper's journey","Would you trust it?"]],
+ "l-quantities":["Every measurement has a number and a unit. The SI system, and the six quantities we measure in chemistry: length, mass, volume, temperature, energy and moles.",["Units and tools","Choosing a unit"]],
+ "l-scinot":["Writing very large and very small numbers as a power of 10, and entering them on a calculator.",["Moving the decimal point","Converting","Comparing numbers"]],
+ "l-metric":["Base units and the prefixes kilo-, centi-, milli-, micro- and nano-. Converting to and from base units.",["Sizes in the metric system","Matching prefixes","Converting metric units"]],
+ "l-measure":["Reading rulers, meter sticks, graduated cylinders, thermometers and balances: certain digits plus one estimated digit.",["Reading measuring instruments","Recording measurements"]],
+ "l-sigfigs":["Which digits are significant, which zeros count, and the Atlantic-Pacific Rule.",["Highlighting sig figs","Identifying significant digits","Counting sig figs"]],
+ "l-sigcalc":["Rounding answers when adding, subtracting, multiplying and dividing measurements.",["Calculating with sig figs","Rounding answers"]],
+ "l-accuracy":["Accuracy vs. precision, and calculating percent error.",["Accuracy and precision with darts","Checking an instrument","Calculating percent error"]],
+ "l-temp":["The Celsius and Kelvin scales and converting with K = °C + 273.15.",["Comparing Celsius and Kelvin","Converting temperatures"]],
+ "l-convert":["Equivalences, conversion factors and the step-by-step factor-label method, including metric prefixes and multistep conversions.",["Setting up conversion factors","Choosing a conversion factor"]],
+ "l-method":["How a scientific investigation works, told through the discovery of the ozone hole, with each step drawn as a loop.",["Steps of an investigation","Predicting and explaining"]],
+ "l-observe":["Observations and inferences, qualitative and quantitative observations, and models of things too small to see.",["Observation or inference?","Choosing a model"]],
+ "l-hypothesis":["Testable hypotheses, predictions and the “because” behind them, and how evidence rules explanations out, told through the Lake Nyos disaster.",["Writing a hypothesis","Testing two hypotheses","Testable or not?"]],
+ "l-laws":["What a scientific law describes, what a theory explains, and how peer review and replication check a claim before it is trusted.",["What or why?","Law or theory?","How research is published","Deciding whether to trust a claim"]],
   "l-design":["Independent, dependent and controlled variables, control groups and how to design a controlled experiment.",["Independent, dependent or controlled?","Plan an investigation","Design a controlled experiment","What’s wrong with this experiment?"]],
- "l-analyze":["Describing patterns and trends, the mean of repeated trials, outliers, and calculations that put results on the same basis.",["Describe the pattern","Spot the outlier"]],
- "l-graphs":["Making and reading graphs, slope, and direct and inverse relationships.",["Build a graph","Relationship explorer","Which graph?"]],
- "l-linearize":["Enrichment: turning a curved graph into a straight line to find the relationship and its constant.",["Make it straight"]],
- "l-cer":["Claims, evidence and reasoning: how to answer a scientific question and how written answers are scored.",["CER builder","Sharpen the evidence","Score it like a rater","CER writer","Design-and-run sandbox"]],
- "l-practice":["Games from every subtopic in one place.",["Measurement station","Sig figs","Conversions"]]
+ "l-analyze":["Describing patterns and trends, the mean of repeated trials, outliers, and calculations that put results on the same basis.",["Describing patterns in data","Finding outliers"]],
+ "l-graphs":["Making and reading graphs, slope, and direct and inverse relationships.",["Graphing data","Direct and inverse relationships","Matching data to graphs"]],
+ "l-linearize":["Enrichment: turning a curved graph into a straight line to find the relationship and its constant.",["Straightening a curved graph"]],
+ "l-cer":["Claims, evidence and reasoning: how to answer a scientific question and how written answers are scored.",["Improving evidence","Building a CER","Scoring student answers","Writing a CER","Running your own experiment"]],
+ "l-practice":["Games from every subtopic in one place.",["Measuring instruments","Sig figs","Conversions"]]
 };
 A.$("#toc").innerHTML=A.UNIT0.map((p,i)=>{ const b=blurbs[p.slug]; const last=p.slug==="l-practice"; return `<a class="tcard${last?" arcade":""}" href="${p.slug}.html"><span class="num">${last?"★":i+1}</span><span class="tc"><h3>${p.title}</h3><p>${b[0]}</p><span class="tools">${b[1].map(t=>`<span>${t}</span>`).join("")}</span></span></a>`; }).join("");
 

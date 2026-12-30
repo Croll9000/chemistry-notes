@@ -37,7 +37,7 @@ let bad=0, good=0; const ok=(c,t)=>{ if(c) good++; else { bad++; console.log("FA
     await p.context().close(); })(),
   (async()=>{ /* mouse: a spot on the same page, then a spot on another page */
     const p=await open(base+"r-bonds.html"); await loaded(p);
-    await type(p,p,"build the pe diagram"); await p.click('.srch-s a[data-slug="r-bonds"][data-id="pebuild"]'); await p.waitForTimeout(300);
+    await type(p,p,"drawing a potential energy diagram"); await p.click('.srch-s a[data-slug="r-bonds"][data-id="pebuild"]'); await p.waitForTimeout(300);
     ok(Math.abs(await near(p,"pebuild"))<80,"same page: goes to the game"); ok(await p.isHidden(".srch-pop"),"same page: the list closes"); ok(/r-bonds/.test(p.url()),"same page: stays on the page");
     await type(p,p,"calculator"); await p.click(".srch-tools button"); await p.waitForTimeout(300); ok(await p.getAttribute("#tb-calc","aria-pressed")==="true","Open the Calculator opens it");
     await type(p,p,"half life"); await p.click(".srch-d"); await p.waitForTimeout(500); ok(await p.locator(".gls.on").count()===1,"the definition opens the glossary");
