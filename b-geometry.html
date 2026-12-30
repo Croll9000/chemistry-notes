@@ -7,9 +7,9 @@
 <title>Octet Exceptions & Molecular Geometry</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=9cad3a5ef4">
+<link rel="stylesheet" href="site.css?v=5bf6f1c4fb">
 <link rel="stylesheet" href="folds.css?v=c8eb89716c">
-<link rel="stylesheet" href="lewis-builder.css?v=d5b9f1084a">
+<link rel="stylesheet" href="lewis-builder.css?v=3be0b650fc">
 <link rel="stylesheet" href="boxes.css?v=ea099599a5">
 </head>
 <body>
@@ -157,20 +157,20 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=ce3cec3110"></script>
-<script src="title-cards.js?v=81836cdd5a"></script>
+<script src="site.js?v=a2f4e61836"></script>
+<script src="title-cards.js?v=73cbe3caab"></script>
 <script src="folds.js?v=65d15634ae"></script>
-<script src="lewis-builder.js?v=06be1182f8"></script>
+<script src="lewis-builder.js?v=902d95d245"></script>
 <script src="lewis-games.js?v=291d11417e"></script>
 <script>(function(){
 
 const A=AS, B=A.U4, L=B.lewis;
 const fp=(sk)=>["t","r","b","l"].filter(d=>!sk.includes(d)).map(d=>({d,n:2}));
 const bf3=(o={})=>L({atoms:[{s:"B",x:0,y:0},{s:"F",x:0,y:-1.25,dots:fp(["b"])},{s:"F",x:-1.08,y:.625,dots:fp(["r"])},{s:"F",x:1.08,y:.625,dots:fp(["l"])}],bonds:[{a:0,b:1,n:1},{a:0,b:2,n:1},{a:0,b:3,n:1}]},Object.assign({label:"Lewis structure of BF3"},o));
-const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="Inter,Arial" font-size="${o.fs||24}" font-weight="800" fill="${o.c||"#1b2328"}">${t}</text>`;
+const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="${o.fs||24}" font-weight="800" fill="${o.c||"#1b2328"}">${t}</text>`;
 const wedge=(x1,y1,x2,y2)=>{ const dx=x2-x1, dy=y2-y1, L2=Math.hypot(dx,dy), px=-dy/L2*7, py=dx/L2*7; return `<path d="M${x1} ${y1}L${x2+px} ${y2+py}L${x2-px} ${y2-py}Z" fill="#1b2328"/>`; };
 const dash=(x1,y1,x2,y2)=>{ let s=""; for(let i=1;i<=7;i++){ const t=i/8, x=x1+(x2-x1)*t, y=y1+(y2-y1)*t, dx=x2-x1, dy=y2-y1, L2=Math.hypot(dx,dy), w=1.5+6*t, px=-dy/L2*w, py=dx/L2*w; s+=`<line x1="${x+px}" y1="${y+py}" x2="${x-px}" y2="${y-py}" stroke="#1b2328" stroke-width="2.5"/>`; } return s; };
-const ch4w=(lab)=>`<svg viewBox="0 0 ${lab?400:220} 200" width="${lab?400:220}" style="max-width:100%;height:auto" role="img" aria-label="Methane drawn with wedge and dash bonds"><line x1="110" y1="88" x2="110" y2="30" stroke="#1b2328" stroke-width="3"/><line x1="98" y1="104" x2="44" y2="140" stroke="#1b2328" stroke-width="3"/>${wedge(116,106,150,156)}${dash(124,100,184,128)}${T(110,26,"H")}${T(110,108,"C")}${T(36,158,"H")}${T(156,180,"H")}${T(196,142,"H")}${lab?`<g font-family="Inter,Arial" font-size="12.5" font-weight="700" fill="#5f6b72" stroke-width="1.2"><path d="M114 58H232" stroke="#9aa7ad"/><text x="236" y="62">in the plane (line)</text><path d="M152 106L232 92" stroke="#9aa7ad"/><text x="236" y="96">away from you (dashes)</text><path d="M140 136L232 176" stroke="#9aa7ad"/><text x="236" y="180">toward you (wedge)</text></g>`:""}</svg>`;
+const ch4w=(lab)=>`<svg viewBox="0 0 ${lab?400:220} 200" width="${lab?400:220}" style="max-width:100%;height:auto" role="img" aria-label="Methane drawn with wedge and dash bonds"><line x1="110" y1="88" x2="110" y2="30" stroke="#1b2328" stroke-width="3"/><line x1="98" y1="104" x2="44" y2="140" stroke="#1b2328" stroke-width="3"/>${wedge(116,106,150,156)}${dash(124,100,184,128)}${T(110,26,"H")}${T(110,108,"C")}${T(36,158,"H")}${T(156,180,"H")}${T(196,142,"H")}${lab?`<g font-family="InterSupSub,Inter,Arial" font-size="12.5" font-weight="700" fill="#5f6b72" stroke-width="1.2"><path d="M114 58H232" stroke="#9aa7ad"/><text x="236" y="62">in the plane (line)</text><path d="M152 106L232 92" stroke="#9aa7ad"/><text x="236" y="96">away from you (dashes)</text><path d="M140 136L232 176" stroke="#9aa7ad"/><text x="236" y="180">toward you (wedge)</text></g>`:""}</svg>`;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:10px">${ch4w(false)}</div>`;
 A.$("#bf3-art").innerHTML=`<div class="col" style="gap:4px"><div class="lw-box">${bf3()}</div><span class="muted">B: 6 valence electrons (3 bonds × 2)</span></div>`;
 /* expanded octets: SF6 and PCl5 shown with lines; lone pairs on the outer atoms are left off to keep the drawing readable */
@@ -185,7 +185,7 @@ const tri=(lp)=>{ let s=`<svg viewBox="0 0 220 ${lp?226:200}" width="210" role="
   const cx=110, cy=lp?110:100, ang=lp?[-36.5,-143.5,90]:[-30,-150,90];
   if(lp) s+=`<ellipse cx="${cx}" cy="${cy-48}" rx="18" ry="34" fill="#d8c3ec" stroke="#7030A0" stroke-width="1.5"/><circle cx="${cx-6}" cy="${cy-60}" r="3.5"/><circle cx="${cx+6}" cy="${cy-60}" r="3.5"/>`;
   const R=lp?70:76; (lp?[[-60,48],[60,48],[0,70]]:[[-66,-38],[66,-38],[0,76]]).forEach(([x,y])=>{ s+=`<line x1="${cx+x*.25}" y1="${cy+y*.25}" x2="${cx+x*.78}" y2="${cy+y*.78}" stroke="#1b2328" stroke-width="3"/>${T(cx+x,cy+y+8,lp?"H":"F",{fs:20})}`; });
-  s+=T(cx,cy+9,lp?"N":"B")+`<text x="${cx}" y="${lp?220:24}" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="700" fill="#c40000">${lp?"about 107°":"120°"}</text>`; return s+`</svg>`; };
+  s+=T(cx,cy+9,lp?"N":"B")+`<text x="${cx}" y="${lp?220:24}" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="14" font-weight="700" fill="#c40000">${lp?"about 107°":"120°"}</text>`; return s+`</svg>`; };
 A.$("#lp-art").innerHTML=`<div class="col" style="gap:4px"><div class="lw-box">${tri(false)}</div><b>BF<sub>3</sub></b><span class="muted" style="font-size:14px">3 bonds, 0 lone pairs</span></div><div class="col" style="gap:4px"><div class="lw-box">${tri(true)}</div><b>NH<sub>3</sub></b><span class="muted" style="font-size:14px">3 bonds, 1 lone pair</span></div>`;
 /* geometry table: Lewis structure + a small 3-D model (drag to turn) for each shape */
 (()=>{ const OPP={t:"b",b:"t",l:"r",r:"l",tl:"br",br:"tl",tr:"bl",bl:"tr"}, POS={t:[0,-1.35],b:[0,1.35],l:[-1.35,0],r:[1.35,0],tl:[-1.5,-1.5],tr:[1.5,-1.5],bl:[-1.5,1.5],br:[1.5,1.5]};

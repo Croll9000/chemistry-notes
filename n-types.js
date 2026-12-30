@@ -27,7 +27,7 @@ document.head.appendChild(css);
 const HE=[[-1,-1,1],[1,-1,0],[-1,1,0],[1,1,1]];
 const part=(k,x,y,deg=0,s=1)=>k==="alpha"?HE.map(([a,b,p])=>(p?A.P.proton:A.P.neutron)(x+a*5*s,y+b*5*s,6*s)).join(""):k==="beta"?A.P.electron(x,y,7*s):A.WAVE.photon(x,y,deg,{c:COL.gamma,w:14,sc:.6*s});
 /* a sealed source: a metal disk with its letter */
-const disk=(x,y,s,o={})=>`<circle cx="${x}" cy="${y}" r="${o.r||28}" fill="#dee2e6" stroke="${DARK}" stroke-width="2.2"/><circle cx="${x}" cy="${y}" r="${(o.r||28)-7}" fill="#ffd43b" stroke="${DARK}" stroke-width="1.6"/>`+`<text x="${x}" y="${y+9}" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="25" font-weight="700" fill="${INK}">${s}</text>`;
+const disk=(x,y,s,o={})=>`<circle cx="${x}" cy="${y}" r="${o.r||28}" fill="#dee2e6" stroke="${DARK}" stroke-width="2.2"/><circle cx="${x}" cy="${y}" r="${(o.r||28)-7}" fill="#ffd43b" stroke="${DARK}" stroke-width="1.6"/>`+`<text x="${x}" y="${y+9}" text-anchor="middle" font-family="InterSupSub,Inter,Arial,sans-serif" font-size="25" font-weight="700" fill="${INK}">${s}</text>`;
 const bench=(W,H,FL)=>`<rect width="${W}" height="${FL}" fill="#fbfcfd"/><rect y="${FL}" width="${W}" height="${H-FL}" fill="${TABLE}"/><path d="M0 ${FL}H${W}" stroke="${DARK}" stroke-width="1.8"/>`;
 const shell=(host,W,H,purpose,aria,note)=>{ host.innerHTML=`<div class="lab-b"><p class="lab-purpose"><b>Purpose:</b> ${purpose}</p><div data-r="task"></div>
    <div class="nd-full"><svg data-r="s" viewBox="0 0 ${W} ${H}" role="group" aria-label="${aria}"></svg></div><div class="nd-m tip" data-r="m" aria-live="polite"></div>
@@ -195,7 +195,7 @@ R.Year=host=>{ const W=SMALL?440:760, H=SMALL?620:450, MAX=20, BX=SMALL?150:440,
   const card=(e,x,y)=>`<rect x="${x-CW/2}" y="${y-CH/2}" width="${CW}" height="${CH}" rx="8" fill="#fff" stroke="#0E8CA3" stroke-width="2"/><rect x="${x-CW/2+10}" y="${y-CH/2+12}" width="12" height="${CH-24}" rx="3" fill="${e[3]}"/>`+z(x+10,y-6,e[1],{fs:SMALL?16:15})+z(x+10,y+(SMALL?20:18),`${fx(e[2])} mSv`,{fs:SMALL?18:17,w:700});
   function draw(){ const hk=held&&held.k; let g=`<rect width="${W}" height="${H}" fill="#fbfcfd"/>`;
     for(let v=0;v<=MAX;v+=5) g+=`<path d="M${BX-8} ${PY(v)}H${BX+BW}" stroke="${LINE}" stroke-width="1.4"/>`+z(BX-14,PY(v)+5,String(v),{a:"end",fs:SMALL?17:15});
-    g+=`<text transform="translate(${BX-(SMALL?58:56)} ${(Y0+Y1)/2}) rotate(-90)" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="${SMALL?17:15}" font-weight="600" fill="${INK}">Dose in one year (mSv)</text>`;
+    g+=`<text transform="translate(${BX-(SMALL?58:56)} ${(Y0+Y1)/2}) rotate(-90)" text-anchor="middle" font-family="InterSupSub,Inter,Arial,sans-serif" font-size="${SMALL?17:15}" font-weight="600" fill="${INK}">Dose in one year (mSv)</text>`;
     if(hk) g+=`<rect x="${BX-4}" y="${Y0-6}" width="${BW+8}" height="${Y1-Y0+8}" rx="6" fill="#E6F5F9" stroke="#0E5F72" stroke-width="2.4" stroke-dasharray="7 6"/>`;
     g+=`<rect x="${BX}" y="${PY(3.1)}" width="${BW}" height="${Y1-PY(3.1)}" fill="#69b34c" stroke="${DARK}" stroke-width="1.6"/>`; let v=3.1, ly=1e9; const lab=(y,s,w)=>{ y=Math.min(y,ly-(SMALL?20:19)); ly=y; g+=z(BX+BW+12,y,s,{a:"start",w:w||600,fs:SMALL?15:15}); };
     lab((PY(3.1)+Y1)/2+(SMALL?14:5),SMALL?"background":"natural background"); 

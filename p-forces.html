@@ -7,7 +7,7 @@
 <title>What Causes the Trends?</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=9cad3a5ef4">
+<link rel="stylesheet" href="site.css?v=5bf6f1c4fb">
 <link rel="stylesheet" href="folds.css?v=c8eb89716c">
 <link rel="stylesheet" href="boxes.css?v=ea099599a5">
 </head>
@@ -147,8 +147,8 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=ce3cec3110"></script>
-<script src="title-cards.js?v=81836cdd5a"></script>
+<script src="site.js?v=a2f4e61836"></script>
+<script src="title-cards.js?v=73cbe3caab"></script>
 <script src="folds.js?v=65d15634ae"></script>
 <script>(function(){
 
@@ -172,11 +172,11 @@ A.$("#shield-art").innerHTML=(()=>{ const cx=170, cy=135, r1=46, r2=112; let s=`
   s+=E(vx,vy,11);
   s+=A.blockArrow(vx-15,vy,cx+28,cy,A.VIS.ATTRACT,9);
   s+=A.blockArrow(vx+15,vy,vx+46,vy,A.VIS.REPEL,5.5);
-  s+=`<g font-family="Inter,Arial" font-size="14" font-weight="700">`;
+  s+=`<g font-family="InterSupSub,Inter,Arial" font-size="14" font-weight="700">`;
   s+=`${A.blockArrow(356,54,384,54,A.VIS.ATTRACT,5)}${T(392,59,"attraction to the nucleus",{fs:14,a:"start"})}`;
   s+=`${A.blockArrow(356,84,384,84,A.VIS.REPEL,4)}${T(392,89,"repulsion from inner electrons",{fs:14,a:"start"})}`;
   s+=`<rect x="360" y="104" width="22" height="14" fill="#2E75D6" opacity=".2"/>${T(392,116,"inner (shielding) electrons",{fs:14,c:"#005ea3",a:"start"})}`;
-  s+=`</g><foreignObject x="356" y="138" width="280" height="120"><div xmlns="http://www.w3.org/1999/xhtml" style="font:14px Inter,Arial;color:#1b2328;line-height:1.4">The nucleus attracts the valence electron, but the inner electrons repel it. The valence electron is shielded from the full pull of the nucleus.</div></foreignObject>`;
+  s+=`</g><foreignObject x="356" y="138" width="280" height="120"><div xmlns="http://www.w3.org/1999/xhtml" style="font:14px InterSupSub,Inter,Arial;color:#1b2328;line-height:1.4">The nucleus attracts the valence electron, but the inner electrons repel it. The valence electron is shielded from the full pull of the nucleus.</div></foreignObject>`;
   return s+`</svg>`; })();
 P.PullSim(A.$("#pull-host"));
 P.AtomBuilder(A.$("#pull-host2"),{mode:"group",pull:true,shield:true,meters:["charge","shells","inner","net","radius"]});

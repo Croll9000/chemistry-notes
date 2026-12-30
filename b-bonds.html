@@ -7,7 +7,7 @@
 <title>Chemical Bonds & the Octet Rule</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=9cad3a5ef4">
+<link rel="stylesheet" href="site.css?v=5bf6f1c4fb">
 <link rel="stylesheet" href="folds.css?v=c8eb89716c">
 <link rel="stylesheet" href="boxes.css?v=ea099599a5">
 </head>
@@ -173,8 +173,8 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=ce3cec3110"></script>
-<script src="title-cards.js?v=81836cdd5a"></script>
+<script src="site.js?v=a2f4e61836"></script>
+<script src="title-cards.js?v=73cbe3caab"></script>
 <script src="folds.js?v=65d15634ae"></script>
 <script>(function(){
 
@@ -195,7 +195,7 @@ A.$("#cov-art").innerHTML=`<div class="lw-box">${L({atoms:[{s:"F",x:0,y:0,dots:[
 A.$("#ch4-art").innerHTML=`<div class="lw-box">${L({atoms:[{s:"C",x:0,y:0},{s:"H",x:-1,y:0},{s:"H",x:1,y:0},{s:"H",x:0,y:-1},{s:"H",x:0,y:1}],bonds:[0,1,2,3].map(i=>({a:0,b:i+1,n:1}))},{style:"dot",scale:1.25,label:"CH4 drawn with dots: 8 electrons around carbon, 2 around each hydrogen"})}</div>`;
 /* energy released / absorbed */
 /* energy arrow: the standard wavy photon. "in" sits left of the molecule and points at the bond (energy absorbed); "out" starts at the bond and points away (energy released) */
-const bolt=(dir)=>`<svg viewBox="0 0 96 46" width="86" role="img" aria-label="${dir==="in"?"Energy (wavy arrow) moving into the bond":"Energy (wavy arrow) leaving the bond"}">${P.photon(4,24,92,24,{amp:7,w:3.2})}<text x="46" y="10" text-anchor="middle" font-family="Inter,Arial" font-size="12.5" font-weight="800" fill="#1b2328">energy</text></svg>`;
+const bolt=(dir)=>`<svg viewBox="0 0 96 46" width="86" role="img" aria-label="${dir==="in"?"Energy (wavy arrow) moving into the bond":"Energy (wavy arrow) leaving the bond"}">${P.photon(4,24,92,24,{amp:7,w:3.2})}<text x="46" y="10" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="12.5" font-weight="800" fill="#1b2328">energy</text></svg>`;
 const en=(svg,txt,c,lab,flip)=>`<div class="col" style="gap:6px"><b style="color:${c}">${lab}</b><div style="position:relative">${svg}</div>${txt}</div>`;
 A.$("#form-art").innerHTML=`<b style="color:#005ea3">Energy released</b><div class="lw-box">${L({atoms:[{s:"H",x:0,y:0,dots:[{d:"r",n:1}]},{s:"Cl",x:1.5,y:0,dots:[{d:"t",n:2},{d:"r",n:2},{d:"b",n:2},{d:"l",n:1}]}],circles:[{a:0,b:1}]})}</div>${down}<div class="lw-row" style="gap:6px"><div class="lw-box">${L({atoms:[{s:"H",x:0,y:0},{s:"Cl",x:1.25,y:0,dots:lp3("l")}],bonds:[{a:0,b:1,n:1}]})}</div>${bolt("out")}</div><div class="callout" style="max-width:260px">When a bond is formed, energy is released.</div>`;
 A.$("#break-art").innerHTML=`<b style="color:#c40000">Energy absorbed</b><div class="lw-row" style="gap:6px">${bolt("in")}<div class="lw-box">${L({atoms:[{s:"O",x:0,y:0,dots:[{d:"t",n:2},{d:"l",n:2}]},{s:"O",x:1.25,y:0,dots:[{d:"t",n:2},{d:"r",n:2}]}],bonds:[{a:0,b:1,n:2}]})}</div></div>${down}<div class="lw-row" style="gap:26px">${L({atoms:[{s:"O",x:0,y:0,dots:B.atomDots(6)}]})}${L({atoms:[{s:"O",x:0,y:0,dots:B.atomDots(6)}]})}</div><div class="callout" style="max-width:260px">To break a bond, energy must be added (absorbed).</div>`;

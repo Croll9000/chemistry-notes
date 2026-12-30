@@ -7,7 +7,7 @@
 <title>Emission Spectra</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=9cad3a5ef4">
+<link rel="stylesheet" href="site.css?v=5bf6f1c4fb">
 <link rel="stylesheet" href="folds.css?v=c8eb89716c">
 <link rel="stylesheet" href="boxes.css?v=ea099599a5">
 </head>
@@ -96,8 +96,8 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=ce3cec3110"></script>
-<script src="title-cards.js?v=81836cdd5a"></script>
+<script src="site.js?v=a2f4e61836"></script>
+<script src="title-cards.js?v=73cbe3caab"></script>
 <script src="folds.js?v=65d15634ae"></script>
 <script>(function(){
 
@@ -145,26 +145,26 @@ A.$("#mix-fig").innerHTML=row("Element A",MA,{scale:false})+row("Element B",MB,{
   }
   function draw(){
     c.fillStyle="#fff"; c.fillRect(0,0,cv.width,cv.height);
-    c.font="13px Inter,Arial"; c.textAlign="left"; c.save(); if(PH) c.translate(60,96);
+    c.font="13px InterSupSub,Inter,Arial"; c.textAlign="left"; c.save(); if(PH) c.translate(60,96);
     // energy level diagram
-    c.fillStyle="#1b2328"; c.font=`bold ${FS}px Inter,Arial`; c.fillText("Energy levels of "+S[el].name,20,PH?-62:40);
-    c.font=`${PH?24:14}px Inter,Arial`; const s1=el==="H"?"(Bohr energy levels of hydrogen)":PH?"(simplified: one level for each visible line; some":"(simplified: one level for each visible line; in real atoms some", s2=PH?"real lines are drops between two excited levels)":"lines come from a drop between two excited levels)"; c.fillText(s1,20,PH?-30:58); if(el!=="H") c.fillText(s2,20,PH?-2:74);
-    c.save(); c.translate(14,380); c.rotate(-Math.PI/2); c.font=`${FS}px Inter,Arial`; c.fillText("Energy →",0,PH?8:2); c.restore();
-    let ly=1e9; LV.forEach(l=>{ const y=yOfE(l.E); c.strokeStyle=l.n===1?"#1b2328":"#7a8a90"; c.lineWidth=l.n===1?3:1.5; c.beginPath(); c.moveTo(40,y); c.lineTo(250,y); c.stroke(); if(el==="H"||l.n===1){ c.fillStyle="#7030A0"; c.font=`bold ${FL}px Inter`; ly=Math.min(y+(PH?9:4),ly-(PH?25:15)); if(l.n===1) c.fillText(el==="H"?"n=1 (ground)":"ground state",40,y+(PH?28:18)); else { if(PH){ c.strokeStyle="#9aa6aa"; c.lineWidth=1.5; c.beginPath(); c.moveTo(252,y); c.lineTo(276,ly-9); c.stroke(); } c.fillText("n="+l.n,PH?282:256,ly); } } });
+    c.fillStyle="#1b2328"; c.font=`bold ${FS}px InterSupSub,Inter,Arial`; c.fillText("Energy levels of "+S[el].name,20,PH?-62:40);
+    c.font=`${PH?24:14}px InterSupSub,Inter,Arial`; const s1=el==="H"?"(Bohr energy levels of hydrogen)":PH?"(simplified: one level for each visible line; some":"(simplified: one level for each visible line; in real atoms some", s2=PH?"real lines are drops between two excited levels)":"lines come from a drop between two excited levels)"; c.fillText(s1,20,PH?-30:58); if(el!=="H") c.fillText(s2,20,PH?-2:74);
+    c.save(); c.translate(14,380); c.rotate(-Math.PI/2); c.font=`${FS}px InterSupSub,Inter,Arial`; c.fillText("Energy →",0,PH?8:2); c.restore();
+    let ly=1e9; LV.forEach(l=>{ const y=yOfE(l.E); c.strokeStyle=l.n===1?"#1b2328":"#7a8a90"; c.lineWidth=l.n===1?3:1.5; c.beginPath(); c.moveTo(40,y); c.lineTo(250,y); c.stroke(); if(el==="H"||l.n===1){ c.fillStyle="#7030A0"; c.font=`bold ${FL}px InterSupSub,Inter`; ly=Math.min(y+(PH?9:4),ly-(PH?25:15)); if(l.n===1) c.fillText(el==="H"?"n=1 (ground)":"ground state",40,y+(PH?28:18)); else { if(PH){ c.strokeStyle="#9aa6aa"; c.lineWidth=1.5; c.beginPath(); c.moveTo(252,y); c.lineTo(276,ly-9); c.stroke(); } c.fillText("n="+l.n,PH?282:256,ly); } } });
     if(electron){ const t=electron; const lv=LV;
       const yH=yOfE(lv[t.tr.hi-1].E), yL=yOfE(lv[t.tr.lo-1].E), yG=yOfE(lv[0].E);
       let y; if(t.ph<1){ y=yG+(yH-yG)*t.ph; c.strokeStyle="#f2b705"; c.lineWidth=3; c.beginPath(); c.moveTo(120,yG); c.lineTo(120,y); c.stroke(); }
       else { y=yH+(yL-yH)*Math.min(1,t.ph-1); c.strokeStyle=t.tr.nm>=380&&t.tr.nm<=720?A.wl2rgb(t.tr.nm):"#999"; c.lineWidth=3; c.beginPath(); c.moveTo(170,yH); c.lineTo(170,y); c.stroke(); }
       c.beginPath(); c.arc(t.ph<1?120:170,y,7,0,7); c.fillStyle="#FF0000"; c.fill(); c.strokeStyle="#000"; c.lineWidth=1.2; c.stroke(); c.fillStyle="#fff"; c.fillRect((t.ph<1?120:170)-4,y-1.2,8,2.4);
-      c.fillStyle="#1b2328"; c.font=`${FS}px Inter`; if(PH) c.fillText(t.ph<1?"absorbs energy ↑":"falls ↓ emits light",330,240); else c.fillText(t.ph<1?"absorbs energy ↑":"falls ↓ emits light",t.ph<1?60:24,(t.ph<1?y-10:y+18));
+      c.fillStyle="#1b2328"; c.font=`${FS}px InterSupSub,Inter`; if(PH) c.fillText(t.ph<1?"absorbs energy ↑":"falls ↓ emits light",330,240); else c.fillText(t.ph<1?"absorbs energy ↑":"falls ↓ emits light",t.ph<1?60:24,(t.ph<1?y-10:y+18));
     }
     c.restore(); c.save(); if(PH) c.translate(-226,430);
     // source
     const glow=on?blend():"#e6e6e6";
-    if(src==="elec"){ c.fillStyle=glow; c.strokeStyle="#1b2328"; c.lineWidth=2; c.beginPath(); c.roundRect(330,170,40,180,18); c.fill(); c.stroke(); c.fillStyle="#8a8f96"; c.fillRect(335,150,30,20); c.fillRect(335,350,30,20); c.fillStyle="#1b2328"; c.font=`${FS}px Inter,Arial`; c.textAlign="center"; c.fillText("Gas discharge tube",350,PH?400:395); c.fillText(on?"high voltage ON":"off",350,PH?430:414); }
-    else { c.fillStyle="#9aa3a8"; c.fillRect(335,300,30,80); c.fillStyle="#1b2328"; c.font=`${FS}px Inter,Arial`; c.textAlign="center"; c.fillText("Flame",350,PH?406:398); if(on){ c.fillStyle=glow; c.beginPath(); c.moveTo(325,300); c.quadraticCurveTo(350,150+Math.sin(frame/5)*8,375,300); c.fill(); } }
+    if(src==="elec"){ c.fillStyle=glow; c.strokeStyle="#1b2328"; c.lineWidth=2; c.beginPath(); c.roundRect(330,170,40,180,18); c.fill(); c.stroke(); c.fillStyle="#8a8f96"; c.fillRect(335,150,30,20); c.fillRect(335,350,30,20); c.fillStyle="#1b2328"; c.font=`${FS}px InterSupSub,Inter,Arial`; c.textAlign="center"; c.fillText("Gas discharge tube",350,PH?400:395); c.fillText(on?"high voltage ON":"off",350,PH?430:414); }
+    else { c.fillStyle="#9aa3a8"; c.fillRect(335,300,30,80); c.fillStyle="#1b2328"; c.font=`${FS}px InterSupSub,Inter,Arial`; c.textAlign="center"; c.fillText("Flame",350,PH?406:398); if(on){ c.fillStyle=glow; c.beginPath(); c.moveTo(325,300); c.quadraticCurveTo(350,150+Math.sin(frame/5)*8,375,300); c.fill(); } }
     MINI.forEach((_,i)=>miniAtom(i, electron&&electron.atom===i, electron?electron.ph:0));
-    c.fillStyle="#1b2328"; c.font=`${FS}px Inter,Arial`; c.textAlign="center"; c.fillText(S[el].name+" atoms",350,src==="elec"?140:178);
+    c.fillStyle="#1b2328"; c.font=`${FS}px InterSupSub,Inter,Arial`; c.textAlign="center"; c.fillText(S[el].name+" atoms",350,src==="elec"?140:178);
     // spectroscope (slit + prism)
     c.fillStyle="#1b2328"; c.fillRect(440,215,6,30); c.fillRect(440,265,6,30);
     c.fillStyle="rgba(150,200,230,.45)"; c.strokeStyle="#1b2328"; c.beginPath(); c.moveTo(500,300); c.lineTo(540,200); c.lineTo(580,300); c.closePath(); c.fill(); c.stroke();
@@ -174,9 +174,9 @@ A.$("#mix-fig").innerHTML=row("Element A",MA,{scale:false})+row("Element B",MB,{
     // screen
     c.fillStyle="#000"; c.fillRect(SX,SY,SW,SH);
     Object.entries(hits).forEach(([nm,n])=>{ const a=Math.min(1,0.15+n/14); c.globalAlpha=a; c.fillStyle=A.wl2rgb(+nm); c.fillRect(xOf(+nm)-1.6,SY,3.2,SH); c.globalAlpha=1; });
-    c.fillStyle="#1b2328"; c.font=`${FL}px Inter`; for(let t=400;t<=700;t+=50){ c.fillRect(xOf(t),SY+SH,1,5); if(!PH||t%100===0) c.fillText(t,xOf(t),SY+SH+(PH?29:19)); }
-    c.font=`${FS}px Inter`; c.fillText("wavelength (nm)",SX+SW/2,SY+SH+(PH?60:40)); c.font=`bold ${PH?24:16}px Inter`; c.fillText("Emission spectrum (screen)",SX+SW/2,SY-10);
-    if(el==="H"){ c.font=`${FS}px Inter`; c.fillStyle="#59656b"; c.textAlign="left"; c.fillText("← ultraviolet",SX,SY-(PH?44:32)); c.textAlign="right"; c.fillText("infrared →",SX+SW,SY-(PH?44:32)); }
+    c.fillStyle="#1b2328"; c.font=`${FL}px InterSupSub,Inter`; for(let t=400;t<=700;t+=50){ c.fillRect(xOf(t),SY+SH,1,5); if(!PH||t%100===0) c.fillText(t,xOf(t),SY+SH+(PH?29:19)); }
+    c.font=`${FS}px InterSupSub,Inter`; c.fillText("wavelength (nm)",SX+SW/2,SY+SH+(PH?60:40)); c.font=`bold ${PH?24:16}px InterSupSub,Inter`; c.fillText("Emission spectrum (screen)",SX+SW/2,SY-10);
+    if(el==="H"){ c.font=`${FS}px InterSupSub,Inter`; c.fillStyle="#59656b"; c.textAlign="left"; c.fillText("← ultraviolet",SX,SY-(PH?44:32)); c.textAlign="right"; c.fillText("infrared →",SX+SW,SY-(PH?44:32)); }
     c.restore();
   }
   function blend(){ let r=0,g=0,b=0,t=0; S[el].lines.forEach(([nm,w])=>{ const m=A.wl2rgb(nm).match(/\d+/g).map(Number); r+=m[0]*w; g+=m[1]*w; b+=m[2]*w; t+=w; }); const k=1.25; return `rgb(${Math.min(255,r/t*k)|0},${Math.min(255,g/t*k)|0},${Math.min(255,b/t*k)|0})`; }

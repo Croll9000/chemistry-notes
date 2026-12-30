@@ -50,7 +50,7 @@
 "use strict";
 const A=window.AS=window.AS||{};
 const C={ink:"#1b2328",gray:"#5f6b72",axis:"#1b2328",grid:"#dfe7eb",minor:"#e6edf0",major:"#c9d6dc",act:"#0e5f72",edge:"#1b2328",mark:"#E8590C",line:["#2E75D6","#C40000","#00843C","#7030A0","#E8590C"],soft:"#9aa7ad"};
-const FONT='Inter,Arial,sans-serif', MATH='var(--f-math,"Cambria Math",Cambria,serif)';
+const FONT='InterSupSub,Inter,Arial,sans-serif', MATH='var(--f-math,"Cambria Math",Cambria,serif)';
 const KIND={axis:[16,700,C.ink],num:[14,600,C.gray],name:[16,700,C.ink],note:[14,600,C.gray],title:[18,700,C.ink],value:[16,700,C.ink],tag:[16,700,C.ink],step:[15,600,C.ink]};
 const f1=v=>(Math.round(v*10)/10).toString(), clamp=(v,a,b)=>Math.min(b,Math.max(a,v)), esc=s=>String(s).replace(/&(?!#?\w+;)/g,"&amp;").replace(/</g,"&lt;"), attr=s=>String(s||"").replace(/<[^>]+>/g,"").replace(/"/g,"&quot;");
 

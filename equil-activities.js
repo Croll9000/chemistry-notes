@@ -4,7 +4,7 @@
    AS.EQUIL.phase(host)    phase equilibrium, with predictions before the explanation
    AS.EQUIL.saturate(host) a saturated solution, with predictions before the explanation */
 (function(){ "use strict"; const A=window.AS, V=A&&A.LV, E=A&&A.EQ, Q=A&&A.LABEQ; if(!V||!E||!Q||A.EQUIL) return;
-const {el}=V, INK="#1b2328", NO2="NO<sub>2</sub>", N2O4="N<sub>2</sub>O<sub>4</sub>", TX=(x,y,t,s=17,o="")=>`<text x="${x}" y="${y}" font-family="Inter,Arial" font-size="${s}" font-weight="600" fill="${INK}" text-anchor="middle" ${o}>${t}</text>`;
+const {el}=V, INK="#1b2328", NO2="NO<sub>2</sub>", N2O4="N<sub>2</sub>O<sub>4</sub>", TX=(x,y,t,s=17,o="")=>`<text x="${x}" y="${y}" font-family="InterSupSub,Inter,Arial" font-size="${s}" font-weight="600" fill="${INK}" text-anchor="middle" ${o}>${t}</text>`;
 
 /* ================= the sealed tube ================= */
 /* 20 nitrogen atoms in every state. a = molecules of NO2 at equilibrium */
