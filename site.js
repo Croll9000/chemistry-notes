@@ -499,9 +499,12 @@ function nucleusDraw(cx,cy,p,n,plan){
     return s;
   }
   /* one proton and one neutron, each with its count */
-  const R=plan.r, ir=R*.255, wide=Math.max(String(p).length,String(n).length), fs=R*(wide>2?.5:.68), dy=R*.385, px=R*(wide>2?.52:.48), tx=R*(wide>2?.21:.15), f=v=>v.toFixed(1);
-  const num=(y,v)=>`<text x="${f(cx-tx)}" y="${f(y+fs*.36)}" font-size="${f(fs)}" font-weight="800" fill="#1b2328" font-family="Inter,Arial">${v}</text>`;
-  return `<circle cx="${cx}" cy="${cy}" r="${R}" fill="#eef6fb" stroke="#000" stroke-width="${Math.max(1.2,R*.06)}"/>`+P.proton(cx-px,cy-dy,ir)+num(cy-dy,p)+P.neutron(cx-px,cy+dy,ir)+num(cy+dy,n);
+  /* The symbols and counts are centered left to right as one block, however wide the longer count is. */
+  const R=plan.r, ir=R*.255, dy=R*.385, gap=R*.09, f=v=>v.toFixed(2);
+  const DW=[.692,.441,.638,.657,.688,.634,.662,.588,.664,.662], wOf=v=>[...String(v)].reduce((a,d)=>a+DW[+d],0)-.07;  /* width of the bold digits, in font sizes */
+  const long=Math.max(String(p).length,String(n).length)>2, fs=R*(long?.46:.62), W=2*ir+gap+Math.max(wOf(p),wOf(n))*fs, x0=cx-W/2;
+  const num=(y,v)=>`<text x="${f(x0+2*ir+gap-.035*fs)}" y="${f(y+fs*.36)}" font-size="${f(fs)}" font-weight="800" fill="#1b2328" font-family="Inter,Arial">${v}</text>`;
+  return `<circle cx="${cx}" cy="${cy}" r="${R}" fill="#eef6fb" stroke="#000" stroke-width="${Math.max(1.2,R*.06)}"/>`+P.proton(x0+ir,cy-dy,ir)+num(cy-dy,p)+P.neutron(x0+ir,cy+dy,ir)+num(cy+dy,n);
 }
 A.nucleusSVG = (cx,cy,p,n,opt={}) => nucleusDraw(cx,cy,p,n,nucleusPlan(p,n,opt,opt.maxR??40));
 /* Geometry shared by the drawings and the simulations. The nucleus shows its counts. Pages about the particles themselves pass maxDraw to draw each one. */
