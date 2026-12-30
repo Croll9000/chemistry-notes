@@ -15666,7 +15666,7 @@ const ROUNDS=[
   {f:"pres",q:"Solid B sits in a solution of A. The pressure on the right container is tripled. Which makes the product faster?",a:{surf:"pieces",n:14,goal:8},b:{surf:"pieces",n:14,goal:8},ca:"1 atm",cb:"3 atm",win:"tie",why:"none"},
   {f:"cat",q:"Which container makes the product faster?",a:{cat:true},b:{},ca:"catalyst added",cb:"no catalyst",win:"a",why:"ea"},
   {f:"nat",q:"Which container makes the product faster?",a:{},b:{nat:"ionic"},ca:"A and B are molecules (covalent)",cb:"A and B are ions in solution",win:"b",why:"ions"},
-  {f:"temp",q:"Both containers are at 25 °C. The right container holds twice as much solution, at the same concentration. Which makes the product faster?",a:{},b:{},ca:"100 mL of solution",cb:"200 mL of solution",win:"tie",why:"none"}];
+  {f:"temp",q:"Both containers are at 25 °C. The right container holds twice as much solution, at the same concentration. Which makes the product faster?",a:{},b:{},ca:"100. mL of solution",cb:"200. mL of solution",win:"tie",why:"none"}];
 K.FactorRace=function(host){ let ri=0, pts=0; const g=A.Game(host,{how:"Each round sets up two containers that differ in one way. <b>Predict</b> which container makes the product first, <b>choose the reason</b>, then press <b>Start the race</b> and watch the stopwatches. You score a point for each correct prediction and each correct reason.",scoreText:s=>`Round ${Math.min(ri+1,ROUNDS.length)} of ${ROUNDS.length} · Points ${pts} of ${ROUNDS.length*2}`});
   let pred=null, why=null, raced=false, run=null, P1, P2;
   g.stage.innerHTML=`<p class="k60-q" data-r="q"></p><div class="k60-two"><div data-r="pa"></div><div data-r="pb"></div></div>${keyRx(true)}
@@ -22417,9 +22417,9 @@ Z.GEN.dil=Object.assign(()=>{ const [f,n,mx]=A.pick(STOCK), top=mx[0], kind=A.pi
   const rows=(M1,V1,M2,V2)=>[["M1","starting molarity",M1,"M"],["V1","starting volume",V1,"mL"],["M2","final molarity",M2,"M"],["V2","final volume",V2,"mL"]];
   let P;
   if(kind==="V1"){ const M1=A.pick(mx), V2=A.pick([250,500,100,200]), M2=+(M1*A.pick([.1,.2,.25,.4,.5])).toPrecision(3), V1=M2*V2/M1;
-    P={text:`What volume of a <v>${M1.toPrecision(3)} M</v> ${n} (${f}) stock solution is needed to make <v>${V2} mL</v> of a <v>${M2.toPrecision(3)} M</v> solution?`,rows:rows(M1,null,M2,V2),sub:[`({} M)V<sub>1</sub> = ({} M)({} mL)`],subAns:[M1,M2,V2],ans:V1,unit:"mL",find:"V₁",why:`(${M1.toPrecision(3)} M)V<sub>1</sub> = (${M2.toPrecision(3)} M)(${V2} mL), so V<sub>1</sub> = ${sf(V1)} mL.`}; }
+    P={text:`What volume of a <v>${M1.toPrecision(3)} M</v> ${n} (${f}) stock solution is needed to make <v>${V2.toFixed(1)} mL</v> of a <v>${M2.toPrecision(3)} M</v> solution?`,rows:rows(M1,null,M2,V2),sub:[`({} M)V<sub>1</sub> = ({} M)({} mL)`],subAns:[M1,M2,V2],ans:V1,unit:"mL",find:"V₁",why:`(${M1.toPrecision(3)} M)V<sub>1</sub> = (${M2.toPrecision(3)} M)(${V2.toFixed(1)} mL), so V<sub>1</sub> = ${sf(V1)} mL.`}; }
   else if(kind==="M2"){ const M1=+pickR(top*.3,top,3).toPrecision(3), V1=A.pick([10.0,20.0,25.0,40.0,50.0]), V2=A.pick([100,150,200,250,500]), M2=M1*V1/V2;
-    P={text:`<v>${V1.toFixed(1)} mL</v> of a <v>${M1.toPrecision(3)} M</v> ${n} (${f}) solution is diluted with water to a final volume of <v>${V2} mL</v>. What is the molarity of the diluted solution?`,rows:rows(M1,V1,null,V2),sub:[`({} M)({} mL) = M<sub>2</sub>({} mL)`],subAns:[M1,V1,V2],ans:M2,unit:"M",find:"M₂",why:`(${M1.toPrecision(3)} M)(${V1.toFixed(1)} mL) = M<sub>2</sub>(${V2} mL), so M<sub>2</sub> = ${sf(M2)} M.`}; }
+    P={text:`<v>${V1.toFixed(1)} mL</v> of a <v>${M1.toPrecision(3)} M</v> ${n} (${f}) solution is diluted with water to a final volume of <v>${V2.toFixed(1)} mL</v>. What is the molarity of the diluted solution?`,rows:rows(M1,V1,null,V2),sub:[`({} M)({} mL) = M<sub>2</sub>({} mL)`],subAns:[M1,V1,V2],ans:M2,unit:"M",find:"M₂",why:`(${M1.toPrecision(3)} M)(${V1.toFixed(1)} mL) = M<sub>2</sub>(${V2.toFixed(1)} mL), so M<sub>2</sub> = ${sf(M2)} M.`}; }
   else { const M1=+pickR(top*.3,top,3).toPrecision(3), V1=A.pick([20.0,25.0,40.0,50.0]), M2=+(M1*A.pick([.1,.2,.25,.5])).toPrecision(3), V2=M1*V1/M2;
     P={text:`To what final volume must <v>${V1.toFixed(1)} mL</v> of a <v>${M1.toPrecision(3)} M</v> ${n} (${f}) solution be diluted to make a <v>${M2.toPrecision(3)} M</v> solution?`,rows:rows(M1,V1,M2,null),sub:[`({} M)({} mL) = ({} M)V<sub>2</sub>`],subAns:[M1,V1,M2],ans:V2,unit:"mL",find:"V₂",why:`(${M1.toPrecision(3)} M)(${V1.toFixed(1)} mL) = (${M2.toPrecision(3)} M)V<sub>2</sub>, so V<sub>2</sub> = ${sf(V2)} mL.`}; }
   return Object.assign(P,{conv:[],eqs,eq:0,units:A.shuffle([P.unit==="mL"?"mL":"M",P.unit==="mL"?"M":"mL","mol"]),ty:"dil"}); },{_ty:"dil"});
@@ -22438,8 +22438,8 @@ Z.DilutionLab=function(host){
   const seg=(lab,opts,cur,fn)=>{ const d=document.createElement("div"); d.className="seg-wrap"; d.innerHTML=`<span class="muted" style="font-size:12px;font-weight:700;text-transform:uppercase;margin-right:6px">${lab}</span><span class="seg">${opts.map(([v,l])=>`<button type="button" data-v="${v}" class="${v==cur?"on":""}" aria-pressed="${v==cur}">${l}</button>`).join("")}</span>`; d.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{ d.querySelectorAll("button").forEach(x=>{ x.classList.toggle("on",x===b); x.setAttribute("aria-pressed",String(x===b)); }); fn(b.dataset.v); })); ctl.appendChild(d); return d; };
   seg("Mode",[["explore","Explore"],["challenge","Challenge"]],mode,v=>{ mode=v; newGoal(); reset(); });
   seg("Stock",[["cu","1.00 M CuSO₄"],["co","0.500 M CoCl₂"]],st,v=>{ st=v; if(mode==="challenge") newGoal(); reset(); });
-  const sV1=seg("Pipette",[[5,"5 mL"],[10,"10 mL"],[25,"25 mL"],[50,"50 mL"]],V1,v=>{ V1=+v; reset(); });
-  const sV2=seg("Flask",[[100,"100 mL"],[250,"250 mL"],[500,"500 mL"]],V2,v=>{ V2=+v; reset(); });
+  const sV1=seg("Pipette",[[5,"5.00 mL"],[10,"10.00 mL"],[25,"25.00 mL"],[50,"50.00 mL"]],V1,v=>{ V1=+v; reset(); });
+  const sV2=seg("Flask",[[100,"100.0 mL"],[250,"250.0 mL"],[500,"500.0 mL"]],V2,v=>{ V2=+v; reset(); });
   const bt=document.createElement("div"); bt.className="controls"; bt.innerHTML=`<button type="button" class="btn" data-r="b1">1. Pipette into the flask</button><label class="z9-dl-pred">Predict M₂: <input class="inp" data-r="pred" inputmode="decimal" style="width:84px" placeholder="M" disabled></label><button type="button" class="btn" data-r="b2" disabled>2. Fill to the line</button><button data-keep type="button" class="btn ghost" data-r="b3">Start over</button>`; ctl.after(bt);
   const b1=bt.querySelector('[data-r="b1"]'), b2=bt.querySelector('[data-r="b2"]'), pin=bt.querySelector('[data-r="pred"]');
   b1.addEventListener("click",()=>{ if(phase) return; phase=1; b1.disabled=true; b2.disabled=false; pin.disabled=false; pin.focus(); anim(0,1,600); });
@@ -22449,9 +22449,9 @@ Z.DilutionLab=function(host){
   function newGoal(){ if(mode!=="challenge"){ goal=null; return; } const S=STK[st]; const opts=[]; [5,10,25,50].forEach(a=>[100,250,500].forEach(b=>opts.push([a,b,S.M*a/b]))); const o=A.pick(opts.filter(x=>x[2]>=.009)); goal={M:o[2],V:o[1]}; }
   function reset(){ cancelAnimationFrame(raf); phase=0; fillT=1; pred=null; b1.disabled=false; b2.disabled=true; pin.disabled=true; pin.value=""; draw(); }
   function done(){ if(phase===2){ const S=STK[st], M2=S.M*V1/V2, n=S.M*V1/1000; rows.push([S.f,V1,V2,n,M2,pred]); table(); /* every trial stays in the table */
-      let msg=`You spread ${sf(n*1000)} mmol of ${S.f} through ${V2} mL. M₂ = ${sf(M2)} M.`; let cls="";
+      let msg=`You spread ${sf(n*1000)} mmol of ${S.f} through ${V2.toFixed(1)} mL. M₂ = ${sf(M2)} M.`; let cls="";
       if(pred!=null){ const ok=Math.abs(pred-M2)<=Math.max(M2*.03,.0005); msg+= ok? " ✔ Your prediction was right." : ` Your prediction was ${sf(pred)} M.`; cls=ok?"good":"bad"; }
-      if(goal){ const ok=Math.abs(M2-goal.M)<1e-9&&V2===goal.V; msg+= ok? " ✔ Challenge met!" : ` The goal was ${goal.V} mL of ${sf(goal.M)} M.`; cls=ok?"good":"bad"; if(ok) msg+=` <button type="button" class="btn sm" data-r="ng">Next challenge</button>`; }
+      if(goal){ const ok=Math.abs(M2-goal.M)<1e-9&&V2===goal.V; msg+= ok? " ✔ Challenge met!" : ` The goal was ${goal.V.toFixed(1)} mL of ${sf(goal.M)} M.`; cls=ok?"good":"bad"; if(ok) msg+=` <button type="button" class="btn sm" data-r="ng">Next challenge</button>`; }
       info(msg,cls); const ng=$("ng"); if(ng) ng.onclick=()=>{ newGoal(); reset(); }; } draw(); }
   const conc=()=>{ const S=STK[st]; if(phase===0) return 0; if(phase===1) return S.M; /* only stock sits in the bottom of the flask */ return S.M*V1/(V1+(V2-V1)*fillT); };
   function info(m,cls){ const el=$("info"); el.innerHTML=`<p style="margin:0">${m}</p>`; el.className="t7-card"+(cls?" "+cls:""); }
@@ -22463,7 +22463,7 @@ Z.DilutionLab=function(host){
     { const it=A.LABEQ.beaker({level:"scene",w:76,h:92,fill:.75,liquid:A.OLDK.hex(rgba(S.M))}); s+=A.LABEQ.at(it,12,232-84.8); } s+=t(50,250,`stock ${sf(S.M)} M`,{fs:14,math:false});
     if(phase===1&&fillT<1) s+=`<path d="M150 40V${f.ny+30}" stroke="${rgba(S.M)}" stroke-width="5"/>`;
     if(phase===2&&fillT<1) s+=`<path d="M150 30V${f.ny+30}" stroke="#9cc4ea" stroke-width="5"/>`;
-    s+=t(150,250,`${V2} mL flask`,{fs:14,math:false})+t(150,22,phase===0?"empty flask":phase===1?`${V1} mL of stock`:fillT<1?"adding water…":`${V2} mL of solution`,{fs:14,c:INK});
+    s+=t(150,250,`${V2.toFixed(1)} mL flask`,{fs:14,math:false})+t(150,22,phase===0?"empty flask":phase===1?`${V1.toFixed(2)} mL of stock`:fillT<1?"adding water…":`${V2.toFixed(1)} mL of solution`,{fs:14,c:INK});
     if(phase){ const ly=Math.min(224,(f.liqTop+226)/2); s+=`<circle cx="160" cy="${ly}" r="9" fill="none" stroke="${INK}" stroke-width="1.5"/><path d="M168 ${ly-4} L290 70 M168 ${ly+4} L290 230" stroke="#b5bec3"/>`; }
     $("bench").innerHTML=svg(290,262,s,"Lab bench: stock bottle and volumetric flask");
     /* drop: 1 mL, each dot = 0.05 mmol */ let d=""; const cx=130, cy=128, R=96; d+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="#f6f9fb" stroke="${INK}" stroke-width="2"/>`+(phase?`<circle cx="${cx}" cy="${cy}" r="${R-1}" fill="${rgba(C*.45)}"/>`:"");
@@ -22484,13 +22484,13 @@ Z.DilutionLab=function(host){
     $("part").innerHTML=svg(250,262,p,"Particle view: solute ions spread among water molecules");
     /* the calculation, with bars for moles and volume */ const nM=n*1000; let c="";
     const known=phase>=1, fin=phase===2&&fillT>=1;
-    c+=`<div class="z9-dl-bars"><div><span>moles of solute</span><i style="width:${Math.min(100,nM/50*100)}%;background:#7030A0"></i><b>${known? sf(nM)+" mmol":"—"}</b></div><div><span>volume</span><i style="width:${Math.min(100,Vnow/500*100)}%;background:#2E75D6"></i><b>${phase? sf(Vnow,3)+" mL":"—"}</b></div><div><span>molarity</span><i style="width:${Math.min(100,C/1*100)}%;background:${ORANGE}"></i><b>${phase? sf(C)+" M":"—"}</b></div></div>`;
-    c+=`<div class="mth z9-dl-eq">M₁V₁ = M₂V₂<br>(${sf(S.M)} M)(${V1} mL) = M₂(${V2} mL)<br>M₂ = ${fin? `<b>${sf(S.M*V1/V2)} M</b>` : "?"}</div>`;
+    c+=`<div class="z9-dl-bars"><div><span>moles of solute</span><i style="width:${Math.min(100,nM/50*100)}%;background:#7030A0"></i><b>${known? sf(nM)+" mmol":"—"}</b></div><div><span>volume</span><i style="width:${Math.min(100,Vnow/500*100)}%;background:#2E75D6"></i><b>${phase? (phase===2&&fin?V2.toFixed(1):sf(Vnow,3))+" mL":"—"}</b></div><div><span>molarity</span><i style="width:${Math.min(100,C/1*100)}%;background:${ORANGE}"></i><b>${phase? sf(C)+" M":"—"}</b></div></div>`;
+    c+=`<div class="mth z9-dl-eq">M₁V₁ = M₂V₂<br>(${sf(S.M)} M)(${V1.toFixed(2)} mL) = M₂(${V2.toFixed(1)} mL)<br>M₂ = ${fin? `<b>${sf(S.M*V1/V2)} M</b>` : "?"}</div>`;
     $("calc").innerHTML=c;
-    if(phase===0) info(goal? `<b>Challenge:</b> make <b>${goal.V} mL</b> of <b>${sf(goal.M)} M</b> ${S.f} from the ${sf(S.M)} M stock. Choose the pipette and the flask, then pipette and fill.` : "Choose a pipette volume and a flask, then press <b>Pipette into the flask</b>.","");
-    else if(phase===1&&fillT>=1) info(`The flask holds ${V1} mL of stock, which is ${sf(nM)} mmol of ${S.f}. Adding water will not change that number. Type your prediction for the molarity after filling to ${V2} mL, then fill.`,"");
+    if(phase===0) info(goal? `<b>Challenge:</b> make <b>${goal.V.toFixed(1)} mL</b> of <b>${sf(goal.M)} M</b> ${S.f} from the ${sf(S.M)} M stock. Choose the pipette and the flask, then pipette and fill.` : "Choose a pipette volume and a flask, then press <b>Pipette into the flask</b>.","");
+    else if(phase===1&&fillT>=1) info(`The flask holds ${V1.toFixed(2)} mL of stock, which is ${sf(nM)} mmol of ${S.f}. Adding water will not change that number. Type your prediction for the molarity after filling to ${V2.toFixed(1)} mL, then fill.`,"");
   }
-  function table(){ $("tbl").innerHTML=`<tr><th>Stock</th><th>V₁ (mL)</th><th>V₂ (mL)</th><th>moles (mmol)</th><th>M₂ (M)</th><th>Your prediction</th></tr>`+rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${sf(r[3]*1000)}</td><td>${sf(r[4])}</td><td>${r[5]==null?"—":sf(r[5])}</td></tr>`).join(""); }
+  function table(){ $("tbl").innerHTML=`<tr><th>Stock</th><th>V₁ (mL)</th><th>V₂ (mL)</th><th>moles (mmol)</th><th>M₂ (M)</th><th>Your prediction</th></tr>`+rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1].toFixed(2)}</td><td>${r[2].toFixed(1)}</td><td>${sf(r[3]*1000)}</td><td>${sf(r[4])}</td><td>${r[5]==null?"—":sf(r[5])}</td></tr>`).join(""); }
   host._dl={set:(o)=>{ if(o.st) st=o.st; if(o.V1) V1=o.V1; if(o.V2) V2=o.V2; reset(); }, pip:()=>b1.click(), fill:(pv)=>{ pin.value=pv==null?"":pv; b2.click(); }, state:()=>({phase,C:conc(),rows:rows.slice()}), mode:(m)=>{ mode=m; newGoal(); reset(); }, goal:()=>goal};
   table(); reset(); };
 
@@ -27867,7 +27867,7 @@ NUC.RxBuilder=function(host){
   </div>`;
   const $=r=>host.querySelector(`[data-r="${r}"]`);
   const msg=(h,c="")=>{ const m=$("msg"); m.className="status "+c; m.innerHTML=h; };
-  const W=640,H=300,cx=380,cy=132, LX=112, LY=132;
+  const W=640,H=300,cx=380,cy=132, LX=112, LY=132, big=()=>innerWidth<=560; /* on a phone the picture shrinks, so its words are drawn larger */
   const defs=`<defs><radialGradient id="${id}b" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset=".5" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></radialGradient>${NUC.defs(id).replace(/^<defs>|<\/defs>$/g,"")}</defs>`;
   const indiv=Am=>detail||Am<=40;
   const rbOf=Am=>Math.max(3.6,Math.min(15,74/Math.sqrt(Math.max(Am,1))));
@@ -27877,7 +27877,7 @@ NUC.RxBuilder=function(host){
     if(k==="neutron") return A.P.neutron(x,y,r); if(k==="proton") return A.P.proton(x,y,r);
     if(k==="alpha") return nucleus(x,y,2,2,Math.max(8,Math.min(11,s||10)),id,{});
     if(k==="beta") return A.P.electron(x,y,7.5); if(k==="positron") return posi(x,y,7.5); return NUC.photon(x,y,deg||0,GAM); }
-  const capt=(x,y,s,c=INK)=>t(x,y,s,{fs:15.5,w:700,c});
+  const capt=(x,y,s,c=INK)=>t(x,y+(big()?5:0),s,{fs:big()?22:15.5,w:700,c});
   const ncap=(x,y,Am,s)=>indiv(Am)?capt(x,y,s):"";
   const cOff=k=>k==="alpha"?46:k==="gamma"?26:32;
   function inset(k,q){ const a=k==="beta", x=W-276, y=12, w=262, h=42, o=Math.min(1,q*3);
@@ -27886,13 +27886,13 @@ NUC.RxBuilder=function(host){
       +t(x+10,y+17,"Inside the",{fs:13.5,w:700,c:GRAY,a:"start"})+t(x+10,y+32,"nucleus:",{fs:13.5,w:700,c:GRAY,a:"start"})+p1
       +T.arrow(x+132,y+21,x+157,y+21,INK,2,7)+p2+t(x+192,y+26,"+",{fs:16,w:800})+(a?A.P.electron(x+214,y+21,7.5):posi(x+214,y+21,7.5))+`</g>`; }
   function launcher(){ return `<rect x="14" y="${LY-34}" width="58" height="68" rx="6" fill="#495057" stroke="${INK}" stroke-width="1.5"/><rect x="70" y="${LY-11}" width="22" height="22" rx="3" fill="#343a40" stroke="${INK}" stroke-width="1.5"/>`
-      +`<circle cx="${LX}" cy="${LY}" r="20" fill="none" stroke="#adb5bd" stroke-width="1.5" stroke-dasharray="4 4"/>`+(ph_==="loaded"||ph_==="aim"?"":t(48,LY+52,"launcher",{fs:13.5,c:GRAY,w:600})); /* the particle is named here instead */ }
-  function meter(f){ const x=20,y=24,w=120; return `<rect x="${x}" y="${y}" width="${w}" height="10" rx="5" fill="#e9ecef" stroke="#adb5bd"/><rect x="${x}" y="${y}" width="${w*f}" height="10" rx="5" fill="${f<.55?"#f59f00":"#00843c"}"/>`+t(x,y-6,"speed",{fs:11.5,w:700,c:GRAY,a:"start"}); }
+      +`<circle cx="${LX}" cy="${LY}" r="20" fill="none" stroke="#adb5bd" stroke-width="1.5" stroke-dasharray="4 4"/>`+(ph_==="loaded"||ph_==="aim"?"":t(big()?58:48,LY+(big()?58:52),"launcher",{fs:big()?22:13.5,c:GRAY,w:600})); /* the particle is named here instead */ }
+  function meter(f){ const x=20,y=24,w=120; return `<rect x="${x}" y="${y}" width="${w}" height="10" rx="5" fill="#e9ecef" stroke="#adb5bd"/><rect x="${x}" y="${y}" width="${w*f}" height="10" rx="5" fill="${f<.55?"#f59f00":"#00843c"}"/>`+t(x,y-6,"speed",{fs:big()?20:11.5,w:700,c:GRAY,a:"start"}); }
 
   /* ---------- the scene ---------- */
   function scene(q){ let g=defs+`<rect width="${W}" height="${H}" fill="#fbfcfd"/>`;
     if(mode==="art") g+=launcher();
-    if(!st){ g+=`<rect x="${cx-90}" y="${cy-70}" width="180" height="140" rx="16" fill="none" stroke="#9aa7ad" stroke-width="2" stroke-dasharray="7 6"/>`+t(cx,cy-4,"Drag a nucleus",{fs:15,w:700,c:GRAY})+t(cx,cy+16,"into the lab",{fs:15,w:700,c:GRAY}); return g; }
+    if(!st){ g+=`<rect x="${cx-90}" y="${cy-70}" width="180" height="140" rx="16" fill="none" stroke="#9aa7ad" stroke-width="2" stroke-dasharray="7 6"/>`+t(cx,cy-4,"Drag a nucleus",{fs:big()?22:15,w:700,c:GRAY})+t(cx,cy+(big()?24:16),"into the lab",{fs:big()?22:15,w:700,c:GRAY}); return g; }
     const sc=comp?Math.max(st.A,comp.p?comp.p.A:comp.c.A):st.A;
     if(ph_==="emit"||ph_==="done"){ const r=last, u=ph_==="done"?1:q, uu=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2, R1=Rof(r.p.A), ang=-.5, d0=R1+22, d=d0+(250-d0)*uu, ex=cx+Math.cos(ang)*d, ey=cy+Math.sin(ang)*d;
       g+=nuc(cx,cy,r.p.A,r.p.Z,sc)+ncap(cx,cy+R1+20,r.p.A,cap(iname(r.p.A,r.p.Z)))+part(r.o,ex,ey,rbOf(sc),ang*180/Math.PI);
@@ -35847,12 +35847,12 @@ F.Calor=function(host,opt={}){ let T=[], now=0, busy=false, u=0, mode="", mv=nul
   function scene(){ const q=cur(), s=Math.min(q.s,2), z=SALT[q.k]; let h=bench(CW,CH,YB-6), t="", hits=[];
     if(s===0){ h+=EQ.at(bal(q.placed?z.m.toFixed(2):"0.00"),26,YB-B0.h);
       if(q.k) hits=[[mv||(q.placed?[PX,PY-9]:[470,YB-18]),dish(),q.k,1]]; else hits=q.list.map((k,i)=>[mv&&grab===k?mv:[336+i*118,YB-14],dish(),k,.72]);
-      if(!mv) t+=q.placed?lt("label",PX,PY-74,sv(q.k)):lt("act",470,YB-128,q.k?["Drag the solid","to the balance"]:["Drag one solid","to the balance"])+(q.k?lt("label",470,YB-72,sv(q.k)):q.list.map((k,i)=>lt("label",336+i*118,YB-58,sv(k))).join("")); }
+      if(!mv) t+=q.placed?lt("label",PX,PY-(innerWidth<=560?98:74),innerWidth<=560?[sv(q.k),z.m.toFixed(2)+" g"]:sv(q.k)):lt("act",470,YB-128,q.k?["Drag the solid","to the balance"]:["Drag one solid","to the balance"])+(q.k?lt("label",470,YB-72,sv(q.k)):q.list.map((k,i)=>lt("label",336+i*118,YB-58,sv(k))).join("")); }
     else if(s===1){ const p=mode==="pour"?u:q.poured?1:0, g=clamp((p-.25)/.5,0,1), k=mode==="pour"?ease(clamp(Math.min(u,1-u)*5,0,1)):0, bw=126, it=EQ.beaker({level:"scene",w:bw,h:140,fill:0}), home=[480,YB-70], tg=[PX+100,PY-168], c=mv||[home[0]+(tg[0]-home[0])*k,home[1]+(tg[1]-home[1])*k], a=-k*66;
       h+=EQ.at(bal((100*g).toFixed(1)),26,YB-B0.h)+at(PX,PY-3,cup(124,116,.62*g)); const R=a*Math.PI/180, L=[c[0]+(-53)*Math.cos(R)+58*Math.sin(R),c[1]+(-53)*Math.sin(R)-58*Math.cos(R)], sf=k>0?Math.max(L[1],c[1]+(-6)*(1-k)):c[1]-6, low=c[1]+66, lev=q.poured&&!mode?low:sf+(low+4-sf)*g;
       if(k>.95&&g>0&&g<1) h+=`<path d="M${f1(L[0])} ${f1(L[1]+4)}Q${f1(L[0]-12)} ${f1(L[1]+20)} ${f1(L[0]-14)} ${f1(PY-60)}" fill="none" stroke="#a9d4ef" stroke-width="8" stroke-linecap="round"/>`;
       hits=[[c,`<g transform="rotate(${f1(a)}) translate(${-bw/2} -70)">${it.g}</g>`+(g<1?`<defs><clipPath id="cal-b"><rect x="-54" y="-58" width="108" height="121" rx="7" transform="rotate(${f1(a)})"/></clipPath></defs><g clip-path="url(#cal-b)"><rect x="-130" y="${f1(lev-c[1])}" width="260" height="200" fill="#a9d4ef" opacity=".75"/></g>`:""),"water",1]];
-      if(!q.poured&&!busy&&!mv) t+=lt("act",480,YB-208,["Drag the water","to the cup"])+lt("label",480,YB-152,"Water"); if(!busy&&!mv) t+=lt("label",PX,PY-134,"Foam cup"); }
+      if(!q.poured&&!busy&&!mv) t+=lt("act",480,YB-208,["Drag the water","to the cup"])+lt("label",480,YB-152,"Water"); if(!busy&&!mv) t+=lt("label",PX,PY-(q.poured&&innerWidth<=560?158:134),q.poured&&innerWidth<=560?["Foam cup","100.0 g"]:"Foam cup"); }
     else { const cx=205, v=mode==="mix"?u:q.added?1:0, lid=ease(clamp((v-.1)/.1,0,1)), fall=ease(clamp(v/.1,0,1)), dis=clamp((v-.24)/.62,0,1), cy=YB-10, top=cy-212, bob=v>.22&&v<.92?Math.sin(v*70)*9:0;
       h+=at(cx,cy,cup(250,212,.7)); if(q.added) h+=grains(cx,cy-20-(1-fall)*190,Math.round(44*(1-dis)));
       if(q.added&&lid>0){ const ly=top-6-(1-lid)*60; h+=`<path data-ob="stirring rod" d="M${cx-52} ${f1(ly-34+bob)}m-10 0h20m-10 0V${f1(cy-54+bob-(1-lid)*60)}m-12 0h24" stroke="#7d878f" stroke-width="5" stroke-linecap="round" fill="none"/><rect x="${cx-134}" y="${f1(ly)}" width="268" height="13" rx="6" fill="#e6dfd3" stroke="${INK}" stroke-width="2.2"/><rect x="${cx-58}" y="${f1(ly-3)}" width="12" height="6" rx="2.5" fill="#5c524b" stroke="${INK}" stroke-width="1.4"/>`; } h+=`<g data-ob="thermometer">${EQ.at(EQ.digitalThermometer({w:78,h:292,value:temp().toFixed(1)}),cx+18,top-112)}</g>`;
@@ -36004,7 +36004,7 @@ F.Ice=function(host){ let T=[], now=0, busy=false, u=0, mode="", mv=null, grab=n
       h+=EQ.at(bal((100*g).toFixed(1)),26,YB-B0.h)+at(PX,PY-3,cup(124,116,.62*g));
       q.list.forEach((d,i)=>{ const me=q.d===d, X0=q.list.length>1?390+i*160:480, home=[X0,YB-70], tg=[PX+100,PY-168], kk=me?k:0, c=mv&&grab===String(d)?mv:[home[0]+(tg[0]-home[0])*kk,home[1]+(tg[1]-home[1])*kk], P=pourer(me?g:0,kk,c,"#a9d4ef",!(me&&q.poured&&!mode)); if(kk>.95&&g>0&&g<1) h+=`<path d="M${f1(P.L[0])} ${f1(P.L[1]+4)}Q${f1(P.L[0]-12)} ${f1(P.L[1]+20)} ${f1(P.L[0]-14)} ${f1(PY-60)}" fill="none" stroke="#a9d4ef" stroke-width="8" stroke-linecap="round"/>`; hits.push([c,P.g,d,1,146]);
         if(!busy&&!mv&&!q.poured) t+=lt("label",X0,YB-154,`About ${d} °C`); });
-      if(!q.poured&&!busy&&!mv) t+=lt("act",q.list.length>1?470:480,YB-207,q.list.length>1?["Drag one beaker of","warm water to the cup"]:["Drag the warm water","to the cup"]); if(!busy&&!mv) t+=lt("label",PX,PY-134,"Foam cup"); }
+      if(!q.poured&&!busy&&!mv) t+=lt("act",q.list.length>1?470:480,YB-207,q.list.length>1?["Drag one beaker of","warm water to the cup"]:["Drag the warm water","to the cup"]); if(!busy&&!mv) t+=lt("label",PX,PY-(q.poured&&innerWidth<=560?158:134),q.poured&&innerWidth<=560?["Foam cup","100.0 g"]:"Foam cup"); }
     else if(s===1){ h+=EQ.at(bal(q.iced?MI.toFixed(1):"0.0"),26,YB-B0.h); hits=[[mv||(q.iced?[PX,PY-9]:[480,YB-18]),dish(8),"ice",1,100]]; if(!mv) t+=q.iced?lt("label",PX,PY-88,"Ice"):lt("act",480,YB-152,["Drag the ice","to the balance"])+lt("label",480,YB-92,"Ice at 0 °C"); }
     else if(s===2){ const cx=205, v=mode==="mix"?u:q.added?1:0, lid=ease(clamp((v-.08)/.08,0,1)), fall=ease(clamp(v/.08,0,1)), cy=YB-10, top=cy-212, bob=v>.18&&v<.94?Math.sin(v*70)*8:0, sz=27*Math.cbrt(left());
       h+=at(cx,cy,cup(250,212,.7+(q.added?.06*prog():0)))+(q.added?`<g data-ob="ice" transform="translate(${cx-12} ${f1(cy-212*(.7+.06*prog())+12-(1-fall)*110)})">${cubes(8,sz,i=>[-30+(i%3)*29,8+Math.floor(i/3)*27+(i%2)*3])}</g>`:"");
