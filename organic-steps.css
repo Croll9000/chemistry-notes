@@ -58,5 +58,9 @@
 .os-lvbar button small{display:block;font:600 14px/1.3 Inter,Arial;color:var(--teal-ink,#0e5f72)}
 .os-lvbar button:hover{background:#e7f6f9}.os-lvbar button[aria-pressed="true"]{background:#cdeaf3;border-color:var(--teal-ink,#0e5f72)}
 .os-lvbar button:focus-visible{outline:3px solid #1b2328;outline-offset:2px}
-.os-lvq{font-size:18px;font-weight:600;margin:18px 0 8px}
 @media(max-width:560px){.os-lvbar{gap:6px;padding:12px 10px 4px}.os-lvbar button{padding:8px 5px;font-size:15px}}
+.os-lvm{font-size:16px;line-height:1.5}.os-lvm:not(:empty){margin-top:8px;padding:8px 12px;border-radius:8px}.os-lvm.good{background:#e3f6ea;color:#00692f}.os-lvm.bad{background:#fde8e8;color:#a30000}
+.os-lvch{display:flex;flex-direction:column;gap:8px;align-items:flex-start}.os-lvch .btn{white-space:normal;text-align:left;justify-content:flex-start;font-size:17px}.os-lvch .btn.good{background:#e3f6ea;border-color:#00843c;color:#1b2328;opacity:1}
+.os-grab{cursor:grab;touch-action:none}.os-lvp .os-atom.no{fill:rgba(196,0,0,.16);stroke:#c40000;stroke-width:2}
+.os-ask{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:10px;font-size:26px;line-height:1.3}.os-arw{display:inline-flex;flex-direction:column;align-items:center;line-height:1.1}.os-arw small{font-size:16px;font-weight:600;color:#1b2328}
+.os-q .os-ask{justify-content:center;margin:0;font-weight:600}
