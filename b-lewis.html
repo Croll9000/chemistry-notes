@@ -7,7 +7,7 @@
 <title>Lewis Structures</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=46e0966487">
+<link rel="stylesheet" href="site.css?v=015904bbd8">
 <link rel="stylesheet" href="folds.css?v=2d6c02312e">
 <link rel="stylesheet" href="lewis-builder.css?v=45c4422d07">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
@@ -72,7 +72,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=81a67f9d25"></script>
+<script src="site.js?v=ffb82a2d3d"></script>
 <script src="title-cards.js?v=de509d7948"></script>
 <script src="folds.js?v=168e55ef28"></script>
 <script>(function(){
@@ -85,7 +85,7 @@ const place=(m)=>L(B.covSpec(m,m.o.map(()=>0)),{scale:.85});
 const circ=(m,ord)=>L(B.covSpec(m,ord,{circles:true}),{style:"dot",scale:.85});
 const lines=(m)=>L(B.covSpec(m,m.b,{lines:true}),{scale:.9});
 const counts=(m,ord)=>{ const c=B.covCount(m,ord); return `<p style="text-align:center;margin:0;font-size:15px">${[m.c,...m.o].map((Z,i)=>`${sy(Z)}: <b>${c[i]}</b>`).filter((x,i,a)=>a.indexOf(x)===i).join(" &nbsp; ")}</p>`; };
-A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:14px 18px;display:flex;gap:18px;align-items:center">${circ(M("H2O"),[1,1])}<span style="font-size:28px;color:#00B050;font-weight:800">→</span>${lines(M("H2O"))}</div>`;
+A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:14px 18px;display:flex;gap:18px;align-items:center">${circ(M("H2O"),[1,1])}<span style="font-size:28px;color:var(--ink);font-weight:800">→</span>${lines(M("H2O"))}</div>`;
 function example(f,notes){ const m=M(f), els=[...new Set([m.c,...m.o])], one=m.o.map(()=>1);
   return [box("Step 1: Draw the Lewis dot diagram for each atom in the compound.",`<div class="lw-row" style="gap:8px">${els.map(lone).join("")}</div>`),
    box("Step 2: Determine which atom can form the most bonds and place it in the center.",place(m),notes[0]),

@@ -568,11 +568,12 @@ A.bohrSVG = function(o){
       s+=`<circle cx="${gx}" cy="${gy}" r="${er}" fill="#fff" stroke="#1b2328" stroke-width="1.4" stroke-dasharray="2.5 2"/>`;
     }
   });
-  if(o.ghost && o.jumpTo){ /* solid arrow from the old (dotted) spot to where the electron went */
+  if(o.ghost && o.jumpTo){ /* thin red curved arrow from the old (dotted) spot to where the electron went */
     const [gx,gy]=ghostXY(); let tx,ty;
     if(o.jumpTo.xy){ [tx,ty]=o.jumpTo.xy; } else { const ti=o.jumpTo.shell, a=slotOf(ti,o.jumpTo.idx??0), rr=rings[ti]; tx=cx+rr*Math.cos(a); ty=cy+rr*Math.sin(a); }
-    const L=Math.hypot(tx-gx,ty-gy), ux=(tx-gx)/L, uy=(ty-gy)/L, pad=er+3, hl=Math.max(9,er*1.1), x1=gx+ux*pad, y1=gy+uy*pad, x2=tx-ux*pad, y2=ty-uy*pad, bx=x2-ux*hl, by=y2-uy*hl, col=o.jumpColor||"#1b2328";
-    s+=`<path d="M${x1} ${y1}L${bx} ${by}" stroke="${col}" stroke-width="${Math.max(2.2,er*.3)}" stroke-linecap="round"/><path d="M${x2} ${y2}L${bx-uy*hl*.6} ${by+ux*hl*.6}L${bx+uy*hl*.6} ${by-ux*hl*.6}z" fill="${col}"/>`;
+    const L=Math.hypot(tx-gx,ty-gy), nx=(ty-gy)/L, ny=-(tx-gx)/L, bow=L*.22, qx=(gx+tx)/2+nx*bow, qy=(gy+ty)/2+ny*bow, col=o.jumpColor||"#c40000", pad=er+3, hl=Math.max(9,er*1.1);
+    const u0=Math.hypot(qx-gx,qy-gy), u1=Math.hypot(tx-qx,ty-qy), vx=(tx-qx)/u1, vy=(ty-qy)/u1, x1=gx+(qx-gx)/u0*pad, y1=gy+(qy-gy)/u0*pad, x2=tx-vx*pad, y2=ty-vy*pad, bx=x2-vx*hl, by=y2-vy*hl;
+    s+=`<path d="M${x1} ${y1}Q${qx} ${qy} ${bx} ${by}" fill="none" stroke="${col}" stroke-width="${Math.max(2.2,er*.3)}" stroke-linecap="round"/><path d="M${x2} ${y2}L${bx-vy*hl*.6} ${by+vx*hl*.6}L${bx+vy*hl*.6} ${by-vx*hl*.6}z" fill="${col}"/>`;
   }
   if(o.nucleusHit) s+=`<circle class="nuc-hit" data-nucleus="1" cx="${cx}" cy="${cy}" r="${Math.max(g.nr+6,26)}" fill="transparent" style="cursor:copy"/>`;
   s+=`<g class="nucleus" data-nucleus="1">`+nucleusDraw(cx,cy,o.p||0,o.n||0,g.plan)+`</g>`;
@@ -6213,7 +6214,7 @@ B.ionDipoleArt=(t,o={})=>{ const W=o.w||460, H=o.h||250; let s=`<svg viewBox="0 
       const near= ion>0? at[0] : at[1];
       const ir=ion>0?15:20, d=Math.hypot(near.x-cx,near.y-cy), ux=(near.x-cx)/d, uy=(near.y-cy)/d;
       q+=B.imfLine(cx+ux*(ir+1),cy+uy*(ir+1),near.x-ux*(near.r+1),near.y-uy*(near.r+1),"id",{k:.75});
-      q+=B.atomsDraw(at); const lx=x+Math.cos(a)*(ion>0?24:22), ly=y+Math.sin(a)*(ion>0?24:22);
+      q+=B.atomsDraw(at); /* the δ+ sits beside the hydrogen that faces the ion, on the side away from the other hydrogen */ const e=a+(Math.sin(Math.atan2(at[2].y-cy,at[2].x-cx)-Math.atan2(near.y-cy,near.x-cx))>0?-1:1)*Math.PI/2, lx=near.x+Math.cos(e)*17, ly=near.y+Math.sin(e)*17;
       lab+= ion>0? qlab(at[0].x+Math.cos(a+Math.PI/2)*21,at[0].y+Math.sin(a+Math.PI/2)*21+4,"δ−",10.5) : qlab(lx,ly+4,"δ+",10.5); }
     return q+lab+B.ion(cx,cy,ion>0,{r:ion>0?15:20}); };
   s+=ring(W*.28,H/2,1,t*.25)+ring(W*.72,H/2,-1,-t*.2);
@@ -7886,7 +7887,7 @@ S.moleScaleArt=(items)=>{ items=items||[["C","12.01 g","#3b4148","#111","carbon"
 S.dozenArt=()=>{ const ph=phone(), W=ph?260:560, H=ph?340:170; let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="1 dozen eggs is 12 eggs; 1 mole of carbon atoms is 6.02 times 10 to the 23 atoms"><rect width="${W}" height="${H}" fill="#fff"/>`;
   s+=`<rect x="20" y="40" width="210" height="78" rx="10" fill="#f3e3c5" stroke="#b9925a" stroke-width="2"/>`; for(let r=0;r<2;r++) for(let c=0;c<6;c++) s+=`<ellipse cx="${42+c*33}" cy="${62+r*34}" rx="13" ry="16" fill="#fffaf0" stroke="#c9b48a"/>`;
   s+=T(125,30,"1 dozen eggs",{fs:15,w:800})+T(125,140,"= 12 eggs",{fs:14,c:"#c40000"});
-  s+=ph?`<path d="M125 150v24" stroke="#9aa7ad" stroke-width="3"/><path d="M125 180l-6 -10h12z" fill="#9aa7ad"/><g transform="translate(-303 176)">`:`<path d="M250 80h50" stroke="#9aa7ad" stroke-width="3"/><path d="M300 80l-10 -6v12z" fill="#9aa7ad"/><g>`;
+  s+=ph?`<path d="M125 150v24" stroke="#1b2328" stroke-width="3"/><path d="M125 180l-6 -10h12z" fill="#1b2328"/><g transform="translate(-303 176)">`:`<path d="M250 80h50" stroke="#1b2328" stroke-width="3"/><path d="M300 80l-10 -6v12z" fill="#1b2328"/><g>`;
   for(let i=0;i<34;i++){ const x=340+((i*37)%190), y=48+((i*53)%74); s+=`<circle cx="${x}" cy="${y}" r="7" fill="#3b4148" stroke="#111"/>`; }
   s+=`<rect x="326" y="36" width="214" height="98" rx="10" fill="none" stroke="#5f6b72" stroke-dasharray="6 4"/>`+T(433,30,"1 mole of carbon atoms",{fs:15,w:800})+T(433,154,"= 6.02 × 10²³ atoms",{fs:14,c:"#c40000"})+"</g>";
   return s+`</svg>`; };
@@ -7899,7 +7900,7 @@ S.levelsArt=(e)=>{ e=e||{r:["H2","O2"],p:["H2O"],c:[2,1,2]}; const all=e.r.conca
     s+=T(cx,168,`${e.c[i]} ${R.pnames?R.pnames(f,e.c[i]):"molecules"}`,{fs:16,w:700});
     for(let k=0;k<e.c[i];k++){ const bx=cx-(e.c[i]-1)*gp+k*gp*2; s+=`<rect x="${bx-hw}" y="238" width="${hw*2}" height="76" rx="10" fill="#fff" stroke="#c40000" stroke-width="2"/>`+T(bx,268,"1 mol",{fs:15,w:800,c:"#c40000"})+T(bx,294,S.f(f),{fs:16}); }
     s+=T(cx,350,`${e.c[i]} mole${e.c[i]>1?"s":""} of ${S.f(f)}`,{fs:ph?15:16,w:700});
-    if(i) s+=T(cw*i,100,i===n?"→":"+",{fs:ph?22:32,c:"#5f6b72"})+T(cw*i,286,i===n?"→":"+",{fs:ph?18:32,c:"#5f6b72"}); });
+    if(i) s+=T(cw*i,100,i===n?"→":"+",{fs:ph?22:32,c:"#1b2328"})+T(cw*i,286,i===n?"→":"+",{fs:ph?18:32,c:"#1b2328"}); });
   return s+`</svg>`; };
 /* equal volumes of gases at the same temperature and pressure hold the same number of particles */
 S.avogadroArt=(t,gases)=>{ gases=gases||["H2","O2","Ne"]; const ph=phone(), W=ph?400:630, H=ph?510:270, bw=170, bh=170; let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="Three identical containers at the same temperature and pressure, holding hydrogen, oxygen and neon. Each holds the same number of particles."><rect width="${W}" height="${H}" fill="#fff"/>`;
@@ -8141,7 +8142,7 @@ S.BurgerLab=function(host,o={}){ let buns=12, pat=3, thin=null;
     const h1=slim?hBefore+4:Math.max(hBefore,hAfter,150), h2=slim?hAfter+6:h1, H=slim?h1+30+h2:h1;
     let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="Before: ${buns} buns and ${pat} patties. After: ${n} burgers made, ${lb} buns and ${lp} patties left over"><rect width="${W}" height="${H}" fill="#fff"/>`;
     s+=`<rect x="6" y="6" width="330" height="${h1-12}" rx="10" fill="#fbfcfd" stroke="#d5e3ea"/>`+S.T(171,28,"Before (reactants)",{fs:14,w:800});
-    s+=slim?`<path d="M171 ${h1}v18" stroke="#5f6b72" stroke-width="3"/><path d="M171 ${h1+26}l-7 -10h14z" fill="#5f6b72"/>`:`<path d="M344 ${H/2}h28" stroke="#5f6b72" stroke-width="3"/><path d="M378 ${H/2}l-10 -7v14z" fill="#5f6b72"/>`;
+    s+=slim?`<path d="M171 ${h1}v18" stroke="#1b2328" stroke-width="3"/><path d="M171 ${h1+26}l-7 -10h14z" fill="#1b2328"/>`:`<path d="M344 ${H/2}h28" stroke="#1b2328" stroke-width="3"/><path d="M378 ${H/2}l-10 -7v14z" fill="#1b2328"/>`;
     s+=S.T(24,50,`${buns} buns`,{a:"start",fs:12.5,w:700,c:"#5f6b72"});
     for(let i=0;i<buns;i++){ const x=48+(i%6)*50, y=70+Math.floor(i/6)*30; s+=bun(x,y,i%2===0); }
     s+=S.T(24,yP-8,`${pat} patt${pat===1?"y":"ies"}`,{a:"start",fs:12.5,w:700,c:"#5f6b72"});
@@ -8166,7 +8167,7 @@ S.LimitSim=function(host){ let nH=6, nO=2, t=-1, t0=0;
   const pos=(i,n,x0,w,y0)=>[x0+20+(i%4)*(w/4),y0+20+Math.floor(i/4)*36];
   function draw(){ if(!host.isConnected) return; const rx=Math.min(Math.floor(nH/2),nO), u=t<0?0:Math.min(1,(performance.now()-t0)/1600), ph=window.matchMedia("(max-width:600px)").matches, W=ph?280:640, H=ph?430:200;
     let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="${nH} hydrogen molecules and ${nO} oxygen molecules react to form ${2*rx} water molecules"><rect width="${W}" height="${H}" fill="#fbfcfd" stroke="#d5e3ea"/>`;
-    const aft=ph?`<g transform="translate(-345 230)">`:"<g>"; s+=S.T(110,18,"Before",{fs:14,w:800,c:"#5f6b72"})+aft+S.T(470,18,"After",{fs:14,w:800,c:"#5f6b72"})+"</g>"+(ph?`<path d="M125 200v20" stroke="#9aa7ad" stroke-width="3"/><path d="M125 226l-6 -10h12z" fill="#9aa7ad"/>`:`<path d="M285 100h60" stroke="#9aa7ad" stroke-width="3"/><path d="M345 100l-10 -6v12z" fill="#9aa7ad"/>`);
+    const aft=ph?`<g transform="translate(-345 230)">`:"<g>"; s+=S.T(110,18,"Before",{fs:14,w:800,c:"#5f6b72"})+aft+S.T(470,18,"After",{fs:14,w:800,c:"#5f6b72"})+"</g>"+(ph?`<path d="M125 200v20" stroke="#1b2328" stroke-width="3"/><path d="M125 226l-6 -10h12z" fill="#1b2328"/>`:`<path d="M285 100h60" stroke="#1b2328" stroke-width="3"/><path d="M345 100l-10 -6v12z" fill="#1b2328"/>`);
     for(let i=0;i<nH;i++){ const [x,y]=pos(i,nH,10,250,22); s+=R.molSVG("H2",x,y,{k:1}); } for(let i=0;i<nO;i++){ const [x,y]=pos(i,nO,10,250,130); s+=R.molSVG("O2",x,y,{k:1}); }
     if(u>0){ s+=aft+`<g opacity="${u.toFixed(2)}">`; for(let i=0;i<2*rx;i++){ const x=382+(i%5)*54, y=50+Math.floor(i/5)*56; s+=R.molSVG("H2O",x,y,{k:1}); }
       const lh=nH-2*rx, lo=nO-rx; for(let i=0;i<lh;i++){ const [x,y]=pos(i,lh,360,260,130); s+=`<circle cx="${x}" cy="${y}" r="18" fill="none" stroke="#F28C28" stroke-width="2" stroke-dasharray="4 3"/>`+R.molSVG("H2",x,y,{k:1}); } for(let i=0;i<lo;i++){ const [x,y]=pos(i,lo,360,260,130); s+=`<circle cx="${x}" cy="${y}" r="20" fill="none" stroke="#F28C28" stroke-width="2" stroke-dasharray="4 3"/>`+R.molSVG("O2",x,y,{k:1}); } s+=`</g></g>`; }
@@ -30086,7 +30087,7 @@ const ECOL=e=>(B&&B.ATC&&B.ATC[e])||(R&&R.col?R.col(e):"#9aa7ad");
     let html=null;
     /* ab-calcph used the same pH-scale picture as ab-ph: show the calculation itself */
     if(/^\s*Calculating pH\s*$/.test(title)){
-      const row=(a,b)=>`<div style="display:flex;align-items:center;gap:10px;justify-content:center;margin:6px 0"><span class="mth" style="font-size:18px">${a}</span><span style="font-size:22px;color:#00B050;font-weight:800">→</span><span class="mth" style="font-size:18px">${b}</span></div>`;
+      const row=(a,b)=>`<div style="display:flex;align-items:center;gap:10px;justify-content:center;margin:6px 0"><span class="mth" style="font-size:18px">${a}</span><span style="font-size:22px;color:var(--ink);font-weight:800">→</span><span class="mth" style="font-size:18px">${b}</span></div>`;
       html=card(`<div style="text-align:center;font-weight:800;font-size:22px;color:#1F8FA8;margin-bottom:6px" class="mth">pH = −log[H<sup>+</sup>]</div>`
         +row("[H<sup>+</sup>] = 3.2 × 10<sup>−4</sup> M","pH = −log(3.2 × 10<sup>−4</sup>) = <b>3.49</b>")
         +row("pH = 9.00","[H<sup>+</sup>] = 10<sup>−9.00</sup> = <b>1.0 × 10<sup>−9</sup> M</b>"),"14px 18px");
@@ -30104,7 +30105,7 @@ const ECOL=e=>(B&&B.ATC&&B.ATC[e])||(R&&R.col?R.col(e):"#9aa7ad");
     const rx=(eq,o)=>{ html=card(`<div data-c9t-rx></div>`,"6px"); after=()=>{ const el=h.querySelector("[data-c9t-rx]"); if(el&&A.U5&&A.U5.RxnPlayer) A.U5.RxnPlayer(el,eq,o||{w:320,h:170}); }; };
     /* s-pct-empirical repeated s-empirical's ethane picture: show percent → moles → ratio → formula (iron oxide) */
     if(!html&&/Converting Percent Composition/.test(title)){
-      const st=(t,b)=>`<div style="text-align:center"><div style="font-weight:800;font-size:12px;color:#0E5F72;text-transform:uppercase;letter-spacing:.04em">${t}</div><div class="mth" style="font-size:16px;line-height:1.5">${b}</div></div>`, ar=`<span style="font-size:20px;color:#00B050;font-weight:800">→</span>`;
+      const st=(t,b)=>`<div style="text-align:center"><div style="font-weight:800;font-size:12px;color:#0E5F72;text-transform:uppercase;letter-spacing:.04em">${t}</div><div class="mth" style="font-size:16px;line-height:1.5">${b}</div></div>`, ar=`<span style="font-size:20px;color:var(--ink);font-weight:800">→</span>`;
       html=card(`<div style="display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap">${st("Percent","69.9% Fe<br>30.1% O")}${ar}${st("Moles","1.25 mol Fe<br>1.88 mol O")}${ar}${st("Ratio","1 : 1.50<br>× 2 = 2 : 3")}${ar}${st("Formula",`<b style="font-size:22px">Fe<sub>2</sub>O<sub>3</sub></b>`)}</div>`,"14px 12px");
     }
     /* r-soltable (double replacement) showed a single-replacement reaction copied from r-predict-rep */
@@ -36599,7 +36600,7 @@ if(document.readyState!=="loading") go(); else document.addEventListener("DOMCon
   /* bonds in polyatomic ions: atoms are as large as they can be while at least one third of the larger atom's radius of every bond is visible */
   const clearBonds=(a,b)=>{ const f=Math.min(1,...b.map(([i,j])=>{ const p=a[i], q=a[j]; return Math.hypot(p[1]-q[1],p[2]-q[2])/(p[3]+q[3]+Math.max(p[3],q[3])/3+1.6); })); return a.map(p=>[p[0],p[1],p[2],+(p[3]*f).toFixed(2)]); };
   for(const k in IONS){ const q=IONS[k]; if(q.a) q.a=clearBonds(q.a,q.b||q.a.slice(1).map((p,i)=>[0,i+1])); }
-  const ion=(e,x,y)=>{ const q=IONS[e]; if(!q.a) return atom(x,y,q.r,"").replace("#999",colOf(q.e||e))+A.STD.letter(x,y+q.r*.3,q.r*((q.e||e).length>1&&q.r<25?.76:.84),q.e||e)+(Math.abs(q.c||1)>1&&q.r<27?charge(x+q.r*1.02,y-q.r*.86,q.c):charge(x+q.r*.74,y-q.r*.72,q.c)) /* the wide charge of a small ion sits farther out, so it does not cover the symbol */; const [c,...o]=q.a;
+  const ion=(e,x,y)=>{ const q=IONS[e]; if(!q.a) return atom(x,y,q.r,"").replace("#999",colOf(q.e||e))+A.STD.letter(x,y+q.r*.3,q.r*((q.e||e).length>1&&q.r<25?.76:.84),q.e||e)+(Math.abs(q.c||1)>1&&q.r<27?charge(x+q.r*1.02,y-q.r*.86,q.c):q.r<18?charge(x+q.r*.95,y-q.r*.93,q.c):charge(x+q.r*.74,y-q.r*.72,q.c)) /* the charge of a small ion sits farther out, so it does not cover the symbol */; const [c,...o]=q.a;
     return `<circle cx="${f1(x)}" cy="${f1(y)}" r="${q.r}" fill="#fff" stroke="${INK}" stroke-width="1.6" stroke-dasharray="5 4"/>`+(q.b||o.map((p,i)=>[0,i+1])).map(([i,j])=>bond(x+q.a[i][1],y+q.a[i][2],x+q.a[j][1],y+q.a[j][2])).join("")+o.map(p=>atomM(x+p[1],y+p[2],p[3],p[0])).join("")+atomM(x+c[1],y+c[2],c[3],c[0])+charge(x+q.r*.74,y-q.r*.72,q.c); };
 A.PARTICLE={clearBonds,water:h2o,ion,atom,ions:Object.keys(IONS),ionR:e=>IONS[e].r,ionQ:e=>IONS[e].c||-1,poly:e=>!!IONS[e].a};
 })();
