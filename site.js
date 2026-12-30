@@ -339,6 +339,8 @@ function pos(z){
   if(z<=103) return [10,z-86]; return [7,z-100];
 }
 A.EL = [null];
+/* A = mass number of the most common isotope, or of the longest-lived one when none is stable. It is not the average mass rounded: bromine is 79, not 80. */
+const MASSNO=[0,1,4,7,9,11,12,14,16,19,20,23,24,27,28,31,32,35,40,39,40,45,48,51,52,55,56,59,58,63,64,69,74,75,80,79,84,85,88,89,90,93,98,97,102,103,106,107,114,115,120,121,130,127,132,133,138,139,140,141,142,145,152,153,158,159,164,165,166,169,174,175,180,181,184,187,192,193,195,197,202,205,208,209,209,210,222,223,226,227,232,231,238];
 RAW.split(";").forEach(s=>{
   const [z,sym,name,m]=s.split(",");
   const Z=+z, [row,col]=pos(Z);
@@ -346,7 +348,7 @@ RAW.split(";").forEach(s=>{
   const mass = parseFloat(m.replace(/[()]/g,""));
   const fblock = row>=9;
   const period = fblock ? (row===9?6:7) : row;
-  A.EL.push({Z, sym, name, massStr:m.replace(/[()]/g,""), mass, est, row, col, group: fblock?null:col, period, A: Math.round(mass)});
+  A.EL.push({Z, sym, name, massStr:m.replace(/[()]/g,""), mass, est, row, col, group: fblock?null:col, period, A: MASSNO[Z]||Math.round(mass)});
 });
 A.bySym = {}; A.EL.forEach(e=>{ if(e) A.bySym[e.sym.toLowerCase()] = e; });
 A.isMain = Z => { const g=A.EL[Z].group; return g===1||g===2||(g>=13&&g<=18); };
@@ -1311,7 +1313,7 @@ A.PTExplorer = function(host, o={}){
     else if(mode==="ions"){ h+=A.ionCard(Z); }
     else if(PROPM.includes(mode)||mode==="metal"||mode==="phase"||mode==="family"){ h+=A.propCard(Z,mode); }
     else {
-      h+=grid(A.tableBohr(Z,{opts:{valence:mode==="valence",valenceGold:mode==="valence"}}), `<div class="ptx-iso">${A.iso({A:e.A,Z,sym:e.sym,cls:"big"})}${A.hy(e.name,e.A)}</div><div class="kv">${kvMain}</div><div class="muted" style="font-size:14px">Mass number ${e.A} = average atomic mass ${e.massStr} rounded${e.est?" (for this element the periodic table lists the mass number of its longest-lived isotope)":""}. ${Z>20&&!main?"Transition elements don’t follow the simple 2-8-8 filling pattern from the notes.":""}</div>${o.spdf!==false?`<details class="enr-box"><summary>Electron configuration (orbitals)</summary><div class="spdf">${A.spdf(Z)}</div><div class="spdf muted">${A.spdf(Z,true)}</div></details>`:""}`);
+      h+=grid(A.tableBohr(Z,{opts:{valence:mode==="valence",valenceGold:mode==="valence"}}), `<div class="ptx-iso">${A.iso({A:e.A,Z,sym:e.sym,cls:"big"})}${A.hy(e.name,e.A)}</div><div class="kv">${kvMain}</div><div class="muted" style="font-size:14px">${e.est?`Mass number ${e.A} is the longest-lived isotope.`:`${A.hy(e.name,e.A)} is the most common isotope. The average atomic mass of all the isotopes is ${e.massStr} u.`} ${Z>20&&!main?"Transition elements don’t follow the simple 2-8-8 filling pattern from the notes.":""}</div>${o.spdf!==false?`<details class="enr-box"><summary>Electron configuration (orbitals)</summary><div class="spdf">${A.spdf(Z)}</div><div class="spdf muted">${A.spdf(Z,true)}</div></details>`:""}`);
     }
     card.innerHTML=h;
     o.onPick&&o.onPick(Z);
@@ -2912,6 +2914,10 @@ const P = A.U3 = {};
 const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||"middle"}" font-family="Inter,Arial" font-size="${o.fs||14}" font-weight="${o.fw||700}" fill="${o.c||"#1b2328"}">${t}</text>`;
 P.T=T;
 /* curly brace along the segment (x1,y1)→(x2,y2), bulging to the left of the direction of travel by d px */
+/* a distance, such as the atomic radius, a bond length or a wavelength: a red curly bracket with its label at the point, never a line with arrowheads.
+   The bracket sits above what it measures, or under it with o.below. o.from=[y at x1, y at x2] adds thin dashed guides. */
+P.measure=(x1,x2,y,label,o={})=>{ const c="#c40000", b=o.below, d=o.d||18, fs=o.fs||16, k=b?-6:6;
+  return `<g class="measure">${o.from?`<path d="M${x1} ${o.from[0]}V${y+k}M${x2} ${o.from[1]}V${y+k}" stroke="${c}" stroke-width="1.3" stroke-dasharray="3 3"/>`:""}${b?P.brace(x2,y,x1,y,{d,w:o.w||3}):P.brace(x1,y,x2,y,{d,w:o.w||3})}${T((x1+x2)/2,b?y+d+fs*.95+3:y-d-6,label,{fs,c})}</g>`; };
 P.brace=(x1,y1,x2,y2,o={})=>{ const L=Math.hypot(x2-x1,y2-y1), a=Math.atan2(y2-y1,x2-x1)*180/Math.PI, h=(o.d||14)/2, c=o.c||"#c40000", w=o.w||2.5;
   return `<path transform="translate(${x1.toFixed(1)} ${y1.toFixed(1)}) rotate(${a.toFixed(2)})" d="M0 0Q0 ${-h} ${h} ${-h}L${L/2-h} ${-h}Q${L/2} ${-h} ${L/2} ${-2*h}Q${L/2} ${-h} ${L/2+h} ${-h}L${L-h} ${-h}Q${L} ${-h} ${L} 0" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`; };
 /* straight arrow with a proper head: from (x1,y1) to the tip (x2,y2) */
@@ -2928,14 +2934,13 @@ P.ionTsp=(sym,c)=> c===0? sym : `${sym}<tspan baseline-shift="super" font-size="
    The nucleus never changes size. Only the shells move in or out. */
 const TINT={red:"#fde8e8",green:"#e5f6ea",purple:"#f1e8f8",gray:"#f2f4f5",blue:"#e6f0fb"};
 P.NR=22; P.ER=6;
-/* mass number of the most abundant isotope (or the best-known one when none is stable) */
-const MASS=[0,1,4,7,9,11,12,14,16,19,20,23,24,27,28,31,32,35,40,39,40,45,48,51,52,55,56,59,58,63,64,69,74,75,80,79,84,85,88,89,90,93,98,98,102,103,106,107,114,115,120,121,130,127,132,133,138,139,140,141,142,145,152,153,158,159,164,165,166,169,174,175,180,181,184,187,192,193,195,197,202,205,208,209,209,210,222,223,226,227,232,231,238];
-P.massNo=Z=>MASS[Z]||A.EL[Z].A;
+P.massNo=Z=>A.EL[Z].A;
 /* the nucleus: one proton and one neutron, each with its count */
 P.nucleus=(cx,cy,p,nr=P.NR)=>`<g class="nuc">${A.nucleusSVG(cx,cy,p,P.massNo(p)-p,{maxDraw:0,R:nr})}</g>`;
 /* isotope symbol in a drawing. The whole symbol, with any words after it, is centered on x (or starts at x with a:"start"). o: {q: charge, fs, after: words, afs: size of the words, c: color of the words} */
 P.isoT=(x,y,Z,o={})=>{ const fs=o.fs||22, ns=fs*.58, m=String(P.massNo(Z)), sym=A.EL[Z].sym, q=o.q||0, ch=q?(Math.abs(q)>1?Math.abs(q):"")+(q>0?"+":"−"):"", afs=o.afs||fs*.72;
-  const cw=(t,f)=>[...t].reduce((a,k)=>a+(/[MWm]/.test(k)?.9:/[A-Z]/.test(k)?.72:/[li.,: 1]/.test(k)?.36:.6),0)*f, nw=Math.max(m.length,String(Z).length)*ns*.64, sw=cw(sym,fs), qw=ch?ch.length*ns*.64+1:0, aw=o.after?cw(o.after,afs)+fs*.35:0;
+  const LW={I:.28,i:.27,l:.27," ":.24,".":.33,":":.33,r:.41,f:.4,t:.37,1:.43,J:.58,L:.57,F:.59,E:.61,M:.93,W:1.04,m:.91,B:.66,P:.65,R:.66,S:.65,Z:.66,T:.67,A:.75,G:.75,H:.75,N:.76,O:.77,V:.75,"→":1,"⁺":.43,"⁻":.43};  /* widths of the bold letters, in font sizes */
+  const cw=(t,f)=>[...t].reduce((a,k)=>a+(LW[k]||(/[A-Z]/.test(k)?.73:.62)),0)*f, nw=Math.max(m.length,String(Z).length)*ns*.64, sw=cw(sym,fs), qw=ch?ch.length*ns*.64+1:0, aw=o.after?cw(o.after,afs)+fs*.35:0;
   const x0=(o.a==="start"?x:x-(nw+2+sw+qw+aw)/2)+nw, F=v=>v.toFixed(1), t=(X,Y,s,f,a,c)=>`<text x="${F(X)}" y="${F(Y)}" text-anchor="${a}" font-size="${F(f)}"${c?` fill="${c}"`:""}>${s}</text>`;
   return `<g class="iso-t" font-family="Inter,Arial" font-weight="700" fill="#1b2328">${t(x0,y-fs*.42,m,ns,"end")}${t(x0,y+fs*.13,Z,ns,"end")}${t(x0+2,y,sym,fs,"start")}${ch?t(x0+3+sw,y-fs*.42,ch,ns,"start"):""}${o.after?t(x0+2+sw+qw+fs*.35,y,o.after,afs,"start",o.c):""}</g>`; };
 P.shellRadii=(n,r,nr=P.NR)=>{ const out=[]; for(let i=0;i<n;i++) out.push(nr+(r-nr)*(i+1)/n); return out; };  /* energy levels equally spaced from the nucleus to the outermost level */
@@ -2950,7 +2955,7 @@ P.atom=(o)=>{ const {cx,cy}=o, r=Math.max(o.r,(o.nr||P.NR)+10), nr=o.nr||P.NR, e
   rr.forEach((R,i)=>{ const k=sh[i], val=i===sh.length-1; if(!mode||(mode==="valence"&&!val)) return;
     const fits=2*Math.PI*R/k>=er*2.3;
     if(!fits){ s+=T(cx+R*Math.cos(-2.3),cy+R*Math.sin(-2.3)+4,k+" e⁻",{fs:11,c:"#c40000"}); return; }
-    for(let j=0;j<k;j++){ if(o.skip&&val&&j===0) continue; const a=-Math.PI/2+(j+.5)*2*Math.PI/k+i*.3+(val&&o.rot0!=null&&o.rot0!==false?(o.rot0===true?0:o.rot0)-(-Math.PI/2+.5*2*Math.PI/k+i*.3):0); const x=cx+R*Math.cos(a), y=cy+R*Math.sin(a); s+=`<g class="e" data-shell="${i}" data-idx="${j}">${A.P.electron(x,y,er,val&&o.valenceGold?"#f2b705":"#FF0000")}</g>`; } });
+    for(let j=0;j<k;j++){ if(o.skip&&val&&j===0) continue; const a=-Math.PI/2+(j+.5)*2*Math.PI/k+i*.3+(o.turn||0)+(val&&o.rot0!=null&&o.rot0!==false?(o.rot0===true?0:o.rot0)-(-Math.PI/2+.5*2*Math.PI/k+i*.3):0); const x=cx+R*Math.cos(a), y=cy+R*Math.sin(a); s+=`<g class="e" data-shell="${i}" data-idx="${j}">${A.P.electron(x,y,er,val&&o.valenceGold?"#f2b705":"#FF0000")}</g>`; } });
   s+=P.nucleus(cx,cy,o.p,nr);
   if(o.label) s+=T(cx,cy+r+er+20,o.label,{fs:14});
   return s; };
@@ -4224,7 +4229,7 @@ B.BondLE=function(host){
     let s=`<rect width="560" height="250" fill="#fff"/>`;
     for(let j=0;j<n;j++){ const t=(j-(n-1)/2)*14; s+=`<line x1="${x1+28}" y1="${y+t}" x2="${x2-28}" y2="${y+t}" stroke="#1b2328" stroke-width="5"/>`; }
     [x1,x2].forEach(x=>{ s+=`<circle cx="${x}" cy="${y}" r="26" fill="${A.ELCOL[sy]||"#e9eef1"}" stroke="#1b2328" stroke-width="2.5"/><text x="${x}" y="${y+8}" text-anchor="middle" font-family="Inter,Arial" font-size="22" font-weight="800">${sy}</text>`; });
-    s+=`<path d="M${x1} 160V176M${x2} 160V176M${x1} 168H${x2}" stroke="#2E75D6" stroke-width="2.5"/><text x="${cx}" y="196" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="800" fill="#005ea3">bond length: ${L} pm</text>`;
+    s+=`${A.U3.measure(x1,x2,164,`bond length: ${L} pm`,{below:true,d:14,w:2.5,fs:15})}`;
     /* energy meter */
     const H=170, h=E/950*H; s+=`<rect x="440" y="${40}" width="50" height="${H}" fill="#f2f2f2" stroke="#1b2328" stroke-width="2"/><rect x="440" y="${40+H-h}" width="50" height="${h}" fill="#E00000" opacity=".8"/><text x="465" y="30" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="700">energy to break</text><text x="465" y="232" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="800" fill="#c40000">${E} kJ/mol</text>`;
     s+=`<text x="${cx}" y="232" text-anchor="middle" font-family="Inter,Arial" font-size="13" fill="#5f6b72">${["","single bond: 1 shared pair","double bond: 2 shared pairs","triple bond: 3 shared pairs"][n]}</text>`;
@@ -5455,7 +5460,7 @@ B.BondSeries=function(host){
     s+=B.bohrAtomPair(a,b,L,{k,n,la,lb,x0:X1-ra-11,y,er:5,vpair:n===1}).g;
 
     const yl=y+Math.max(ra,rb)+33; s+=A.U3.isoT(X1,yl,A.bySym[a.toLowerCase()].Z)+A.U3.isoT(X2,yl,A.bySym[b.toLowerCase()].Z);
-    const yb=yl+30; s+=`<path d="M${X1} ${yb-8}V${yb+4}M${X2} ${yb-8}V${yb+4}M${X1} ${yb-2}H${X2}" stroke="#2E75D6" stroke-width="2.5"/><text x="${(X1+X2)/2}" y="${yb-8}" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="800" fill="#005ea3">${L} pm</text>`;
+    s+=A.U3.measure(X1,X2,yl+10,`${L} pm`,{below:true,d:14,w:2.5});
     const H=190, h=E/900*H; s+=`<rect x="470" y="44" width="54" height="${H}" fill="#f2f2f2" stroke="#1b2328" stroke-width="2"/><rect x="470" y="${44+H-h}" width="54" height="${h}" fill="#E00000" opacity=".8"/><text x="497" y="30" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="700">energy to break</text><text x="497" y="256" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="800" fill="#c40000">${E} kJ/mol</text>`;
     if(set==="pol"&&idx===2){ const hv=(436+159)/2/900*H; s+=`<path d="M462 ${44+H-hv}H532" stroke="#7030A0" stroke-width="2.5" stroke-dasharray="5 3"/><text x="458" y="${44+H-hv+4}" text-anchor="end" font-family="Inter,Arial" font-size="13" font-weight="700" fill="#7030a0">average of<tspan x="458" dy="16">H–H and F–F</tspan></text>`; }
     svg.innerHTML=s; g.msg(B.BSMSG[set](idx),""); }
@@ -5907,7 +5912,7 @@ B.bondTrendArt=function(kind){ const rows=[["Cl","Cl",1,199,243,"Single bond"],[
     /* bonds go behind the atoms, so only the part between the two atoms shows */
     for(let j=0;j<n;j++){ const t=(j-(n-1)/2)*5.6*g; s+=`<line x1="${x1.toFixed(1)}" y1="${(cy+t).toFixed(2)}" x2="${x2.toFixed(1)}" y2="${(cy+t).toFixed(2)}" stroke="#1b2328" stroke-width="${(2.4*g).toFixed(2)}"/>`; }
     [[x1,a],[x2,b]].forEach(([x,e])=>{ const fs=r*(e.length>1?.92:1.1); s+=`<circle cx="${x.toFixed(1)}" cy="${cy}" r="${r.toFixed(1)}" fill="${B.ATC[e]}" stroke="#1b2328" stroke-width="${(1.5*g).toFixed(2)}"/>`+A.STD.letter(x,cy+fs*.364,fs,e); });
-    if(len){ const y=cy-r-8; s+=`<path d="M${x1} ${y-6}v12M${x2} ${y-6}v12M${x1} ${y}H${x2}" stroke="#E00000" stroke-width="2"/><text x="${W-12}" y="${cy+6}" text-anchor="end" font-family="Inter,Arial" font-size="17" font-weight="800" fill="#E00000">${pm} pm</text>`; }
+    if(len){ const y=cy-r-8; s+=`${A.U3.brace(x1,y+4,x2,y+4,{d:14,w:2.5})}<text x="${W-12}" y="${cy+6}" text-anchor="end" font-family="Inter,Arial" font-size="17" font-weight="800" fill="#E00000">${pm} pm</text>`; }
     else { const bw=kj/945*130; s+=`<rect x="${W-142}" y="${cy-9}" width="${bw.toFixed(1)}" height="18" rx="3" fill="#00B050"/><text x="${W-12}" y="${cy+30}" text-anchor="end" font-family="Inter,Arial" font-size="15" font-weight="800" fill="#007a3a">${kj} kJ/mol</text>`; } });
   return s+`<text x="${W/2+20}" y="${H-4}" text-anchor="middle" font-family="Inter,Arial" font-size="11.5" fill="#5f6b72">${len?"Red bracket: distance between the two nuclei (the centers of the atoms), drawn to scale.":"Green bar: energy needed to break 1 mole of bonds."}</text></svg>`; };
 

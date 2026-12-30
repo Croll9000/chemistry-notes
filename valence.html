@@ -125,11 +125,11 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=3277db52c9"></script>
+<script src="site.js?v=dea2367ad1"></script>
 <script>(function(){
 
 const A=AS;
-A.$("#vp-fig").innerHTML=`<b style="font-size:17px;color:var(--ink)">Group 1</b>`+[3,11].map(z=>{ const e=A.EL[z], sh=A.shells(z); return `<div style="display:flex;align-items:center;gap:10px">${A.bohrSVG({p:z,n:Math.round(e.mass)-z,shells:sh,size:z===3?150:190,valence:true,valenceGold:true,label:`Bohr model of ${e.name} with its valence electron highlighted`})}<div style="display:flex;flex-direction:column;gap:2px;min-width:92px"><b style="color:var(--ink);font-size:16px">${e.name}</b><span class="muted">${A.shellStr(sh)}</span><span class="muted">1 valence e⁻</span></div></div>`; }).join(`<span style="font-size:22px;color:var(--teal);line-height:1">↓</span>`);
+A.$("#vp-fig").innerHTML=`<b style="font-size:17px;color:var(--ink)">Group 1</b>`+[3,11].map(z=>{ const e=A.EL[z], sh=A.shells(z); return `<div style="display:flex;align-items:center;gap:10px">${A.bohrSVG({p:z,n:e.A-z,shells:sh,size:z===3?150:190,valence:true,valenceGold:true,label:`Bohr model of ${e.name} with its valence electron highlighted`})}<div style="display:flex;flex-direction:column;gap:2px;min-width:92px"><b style="color:var(--ink);font-size:16px">${e.name}</b><span class="muted">${A.shellStr(sh)}</span><span class="muted">1 valence e⁻</span></div></div>`; }).join(`<span style="font-size:22px;color:var(--teal);line-height:1">↓</span>`);
 A.$("#hero").innerHTML=A.bohrSVG({p:15,n:16,shells:[2,8,5],size:250,valence:true,valenceGold:true})+`<div style="margin-left:12px">${A.lewisSVG("P",5,110)}</div>`;
 A.$("#p-art").innerHTML=A.bohrSVG({p:15,n:16,shells:[2,8,5],size:300,valence:true,valenceGold:true});
 A.$("#p-sym").innerHTML=A.iso({A:31,Z:15,sym:"P"});
