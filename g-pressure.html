@@ -149,7 +149,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=cd776d01e6"></script>
+<script src="site.js?v=f47ea58488"></script>
 <script src="math-line.js?v=bb5dccd09f"></script>
 <script src="setup.js?v=edab9a3b5d"></script>
 <script src="work.js?v=10999041af"></script><script>AS.WORK.use()</script>
@@ -180,7 +180,7 @@ S.workedTabs(A.$("#ex1"),[
 L.DABuilder(A.$("#pc-host"),{eq:{atmkPa:[[1,"atm"],[101.3,"kPa"]],atmmm:[[1,"atm"],[760,"mmHg"]],mmkPa:[[760,"mmHg"],[101.3,"kPa"]]},probs:[["atm","kPa",["atmkPa"],["atmmm"],[0.25,3.5]],["kPa","atm",["atmkPa"],["atmmm"],[25,350]],["mmHg","atm",["atmmm"],["mmkPa"],[200,1500]],["atm","mmHg",["atmmm"],["atmkPa"],[0.2,2.5]],["kPa","mmHg",["mmkPa"],["atmkPa"],[40,250]],["mmHg","kPa",["mmkPa"],["atmmm"],[300,900]]]});
 A.VocabCheck(A.$("#vc-host"),[{"s": "Force applied over an area is ___.", "a": "pressure"}, {"s": "An instrument used to measure air pressure is a ___.", "a": "barometer"}, {"s": "An instrument used to measure the pressure of a gas in a container is a ___.", "a": "pressure gauge"}, {"s": "The average pressure of the air at sea level is one ___.", "a": "atmosphere"}, {"s": "Gas pressure is caused by particles colliding with the ___ of their container.", "a": "walls"}]);
 A.QSet(A.$("#qs"),[
-{type:"mc",stem:"Why does a gas exert pressure on the walls of its container?",choices:["Its particles are attracted to the walls.","Its particles collide with the walls.","Its particles are larger than the walls’ particles.","Its particles stop moving at the walls."],ans:2,explain:"Each collision pushes on the wall; together the collisions produce the pressure."},
+{type:"mc",stem:"Why does a gas exert pressure on the walls of its container?",choices:["Its particles are attracted to the walls.","Its particles stop moving at the walls.","Its particles are larger than the walls’ particles.","Its particles collide with the walls."],ans:4,explain:"Each collision pushes on the wall; together the collisions produce the pressure."},
  {type:"text",stem:"The air inside a car tire has a pressure of 2.50 atm. Convert this pressure to kilopascals.",unit:"kPa",width:110,check:v=>A.lenient(v,253.25,{sf:3}),explain:"2.50 atm × 101.3 kPa/atm = 253 kPa."},
  {type:"text",stem:"The air pressure near the top of a tall mountain is 380 mmHg. Convert this pressure to atmospheres.",unit:"atm",width:110,check:v=>A.lenient(v,0.5,{dp:2}),explain:"380 mmHg × (1 atm ÷ 760 mmHg) = 0.500 atm."},
  {type:"mc",stem:"The number of gas particles in a rigid container is doubled at constant temperature. The pressure",choices:["decreases","stays the same","increases","becomes zero"],ans:3,explain:"Twice as many particles hit the walls each second, so the pressure increases."},
