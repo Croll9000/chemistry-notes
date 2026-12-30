@@ -524,4 +524,631 @@ C["s-practice#g-mm"]={p:"Calculate the molar mass of a compound from its formula
 C["s-practice#g-pct"]={p:"Calculate the percent by mass of an element in a compound.",say:"Percent composition compares one part with the whole. Find the mass of the element, then divide by the molar mass."};
 C["s-practice#g-emp"]={p:"Convert between molecular formulas and empirical formulas.",say:"Some different compounds have the same empirical formula. Simplify the subscripts, or use the molar mass to find the molecular formula."};
 C["s-practice#calcpad"]={p:"Write out calculations from the whole unit.",say:"These questions come from every page of the unit. Decide which quantity you are given and which one you need before you start writing."};
+/* ---- Units 0 and 1 ---- */
+/* labeled boxes, with a blank card that moves over them */
+const bins=(L,o={})=>t=>{ const n=L.length, w=(336-(n-1)*12)/n, x=i=>12+i*(w+12), u=(1-Math.cos(t*1.1))/2*(n-1); return L.map((l,i)=>show(go(t,.2+i*.3,.6+i*.3),box(x(i),104,w,92,"#e2f4f8")+String(l).split("|").map((q,k,a)=>words(x(i)+w/2,155+(k-(a.length-1)/2)*20,q,{fs:o.fs||17,math:false})).join(""))).join("")+show(go(t,.6,1),`<rect x="${f(x(u)+w/2-46)}" y="34" width="92" height="46" rx="4" fill="#fff" stroke="${INK}" stroke-width="2.5"/><path d="M${f(x(u)+w/2-32)} 51H${f(x(u)+w/2+32)}M${f(x(u)+w/2-32)} 63H${f(x(u)+w/2+14)}" stroke="#7a868d" stroke-width="3.5"/>`); };
+/* one line that is shown, then another */
+const lines=L=>t=>L.map((l,i)=>show(go(t,.3+i*.7,.8+i*.7),words(180,(l[2]||(220/(L.length+1))*(i+1))+8,l[0],{fs:l[1]||28,math:false,c:l[3]}))).join("");
+const big=(x,y,s,fs=40,o={})=>words(x,y,s,Object.assign({fs,math:false},o));
+const target=(x,y,r,P)=>[[1,"#e2f4f8"],[.68,"#fff"],[.36,"#f7b9b4"]].map(q=>`<circle cx="${x}" cy="${y}" r="${f(r*q[0])}" fill="${q[1]}" stroke="${INK}" stroke-width="2"/>`).join("")+P.map(q=>`<circle cx="${f(x+q[0])}" cy="${f(y+q[1])}" r="5.5" fill="${INK}"/>`).join("");
+const XY=(a,b)=>`<path d="M56 24V172H330" fill="none" stroke="${INK}" stroke-width="2.5"/>`+words(193,199,a,{fs:16,math:false})+`<g transform="translate(40 98) rotate(-90)">${words(0,0,b,{fs:16,math:false})}</g>`;
+const dots=(P,t,d=.35)=>P.map((q,i)=>show(go(t,.4+i*d,.7+i*d),`<circle cx="${q[0]}" cy="${q[1]}" r="7" fill="#2E75D6" stroke="${INK}" stroke-width="2"/>`)).join("");
+const ruler=(x,y,w,n,m)=>{ let s=`<rect x="${x}" y="${y}" width="${w}" height="46" fill="#ffe9a8" stroke="${INK}" stroke-width="2.5"/>`; for(let i=0;i<=n*m;i++){ const X=x+12+i*(w-24)/(n*m); s+=`<path d="M${f(X)} ${y}v${i%m?9:17}" stroke="${INK}" stroke-width="2"/>`+(i%m?"":words(f(X),y+36,i/m,{fs:15,math:false})); } return s; };
+const mol=(x,y,L)=>L.map(q=>q[3]?`<path d="M${x+q[0]} ${y+q[1]}L${x+q[3][0]} ${y+q[3][1]}" stroke="${INK}" stroke-width="5"/>`:"").join("")+L.map(q=>atom(x+q[0],y+q[1],q[4]||18,q[2])).join("");
+const cylinder=(x,y,w,h,v,inside="")=>`<rect x="${x}" y="${y+h*(1-v)}" width="${w}" height="${h*v}" fill="#cbe6f8"/>${inside}<path d="M${x} ${y}V${y+h}H${x+w}V${y}" fill="none" stroke="${INK}" stroke-width="3"/>`+[1,2,3,4,5,6,7].map(i=>`<path d="M${x} ${f(y+h*i/8)}h${i%2?8:14}" stroke="${INK}" stroke-width="2"/>`).join("");
+const balance=(x,y,v)=>`<path d="M${x} ${y}H${x+130}V${y+42}H${x}Z" fill="#dfe5e9" stroke="${INK}" stroke-width="2.5"/><rect x="${x+28}" y="${y+9}" width="74" height="24" fill="#16323a"/><text x="${x+65}" y="${y+27}" text-anchor="middle" font-family="Inter,Arial" font-weight="700" font-size="16" fill="#9df0c2">${v}</text><rect x="${x+14}" y="${y-9}" width="102" height="9" fill="#aeb8bf" stroke="${INK}" stroke-width="2"/>`;
+/* a formula with its numbers below the line */
+const fm=s=>String(s).replace(/([A-Za-z)])(\d+)/g,(m,a,b)=>a+[...b].map(d=>"₀₁₂₃₄₅₆₇₈₉"[d]).join(""));
+
+C["l-accuracy#darts"]={p:"Tell accuracy and precision apart from sets of measurements.",
+  say:"A balance that always reads 2 g too high gives you the same wrong answer every time. Throw darts with wind and with shaky hands, and see how each problem changes where the darts land.",
+  art:t=>{ const A1=[[-6,4],[7,-3],[2,9]], B1=[[26,-24],[34,-18],[27,-12]], n=i=>Math.max(0,Math.min(3,Math.floor((t-.5-i*1.8)/.5)+1)); return target(94,104,70,A1.slice(0,n(0)))+target(266,104,70,B1.slice(0,n(1))); }};
+C["l-accuracy#classify"]={p:"Decide whether a set of measurements is accurate, precise, both or neither.",
+  say:"You will see three trials from a student and the accepted value. Check how close the trials are to each other, and then check how close they are to the accepted value.",
+  art:t=>`<path d="M30 110H330" stroke="${INK}" stroke-width="3"/><path d="M180 66V154" stroke="#00853b" stroke-width="4"/>`+words(180,186,"Accepted value",{fs:17})+[236,254,268].map((x,i)=>show(go(t,.6+i*.5,.9+i*.5),`<circle cx="${x}" cy="110" r="9" fill="#2E75D6" stroke="${INK}" stroke-width="2"/>`)).join("")};
+C["l-accuracy#place"]={p:"Make a data set that is accurate, precise, both or neither.",
+  say:"This time you will make the data. Place three trials on the number line so that they fit the description, such as precise but not accurate.",
+  art:t=>`<path d="M30 124H330" stroke="${INK}" stroke-width="3"/><path d="M180 84V164" stroke="#00853b" stroke-width="4"/>`+[90,150,300].map((x,i)=>{ const u=go(t,.4+i*.8,1.1+i*.8); return show(u*3,`<circle cx="${x}" cy="${f(40+u*84)}" r="9" fill="#2E75D6" stroke="${INK}" stroke-width="2"/>`); }).join("")};
+C["l-accuracy#calib"]={p:"Check whether an instrument is accurate by comparing its readings with a known value.",
+  say:"A 50.00 g standard should read 50.00 g on a balance. If it doesn’t, every mass you measure on that balance will be off. Test the equipment and calculate its percent error.",
+  art:t=>{ const u=go(t,.4,1.3), y=20+u*62; return balance(115,138,u<1?"0.00":"50.62")+`<path d="M158 ${f(y+46)}V${f(y+12)}Q158 ${f(y+8)} 166 ${f(y+8)}V${f(y)}H194V${f(y+8)}Q202 ${f(y+8)} 202 ${f(y+12)}V${f(y+46)}Z" fill="#c9ced6" stroke="${INK}" stroke-width="2.5"/>`+words(180,f(y+34),"50 g",{fs:15,math:false}); }};
+C["l-accuracy#pepr"]={p:"Calculate the percent error of a measurement.",
+  say:"Being off by 1 g is a big mistake for a paper clip and a tiny one for a car. Percent error compares the size of the mistake with the accepted value. Find the difference first, and then divide.",
+  art:t=>show(go(t,.2,.7),big(180,58,"measured − accepted",22)+`<path d="M58 74H282" stroke="${INK}" stroke-width="3"/>`+big(170,104,"accepted",22)+big(320,82,"× 100",22))+show(go(t,1.4,1.9),big(180,170,"= ? %",32))};
+
+C["l-analyze#dp"]={p:"Describe the pattern that a graph shows, and use it to answer a question.",
+  say:"A graph is useful when you can put its pattern into words. Look at what happens to the y-values as the x-values increase, describe it, and then use the graph to answer the next question.",
+  art:t=>XY("x","y")+dots([[84,56],[124,92],[164,116],[204,132],[244,143],[284,150]],t)+show(go(t,2.7,3.2),big(270,80,"Pattern?",22))};
+C["l-analyze#so"]={p:"Find the trial that does not fit, and decide what to do with it.",
+  say:"One of the trials is very different from the rest. Before you throw it out, read the lab notebook to see if there is a reason, because an unusual result is not always a mistake.",
+  art:t=>[["Trial 1","4.1 min"],["Trial 2","4.2 min"],["Trial 3","7.8 min"],["Trial 4","4.0 min"]].map((r,i)=>show(go(t,.3+i*.4,.7+i*.4),box(70,20+i*44,110,44,"#e2f4f8")+box(180,20+i*44,110,44,"#fff")+big(125,48+i*44,r[0],18)+big(235,48+i*44,r[1],18))).join("")};
+
+C["l-cer#sh"]={p:"Choose evidence that includes actual data from the table.",
+  say:"“The blue mug was better” would not earn credit on the Regents, because it doesn’t have any data. Read the vague evidence and choose the sentence that uses the numbers from the table.",
+  art:t=>cards(t,[[30,34,300,52,"“It stayed a lot hotter.”","#fff",19],[30,124,300,52,"“It cooled by only 6 °C.”","#fff",19]],{gap:1})};
+const CER=(t,g=.6)=>cards(t,[[60,20,240,48,"Claim","#e2f4f8",20],[60,84,240,48,"Evidence","#fff3df",20],[60,148,240,48,"Reasoning","#efe8f8",20]],{gap:g});
+C["l-cer#cb"]={p:"Build a complete answer from a claim, evidence and reasoning.",
+  say:"The claim answers the question, the evidence comes from the data, and the reasoning explains why the evidence supports the claim. Put together an answer that has all three parts.",
+  art:t=>CER(t)};
+C["l-cer#ra"]={p:"Score student answers the way a Regents rater would.",
+  say:"Raters use a guide to decide whether an answer earns credit. Read each student’s answer, give it 1 point or 0, and choose the reason. Then look for the same mistakes in your own writing.",
+  art:t=>box(40,26,170,150,"#fff")+[52,74,96,118,140].map((y,i)=>show(go(t,.2+i*.2,.4+i*.2),`<path d="M58 ${y}H${i===4?130:192}" stroke="#7a868d" stroke-width="4"/>`)).join("")+show(go(t,1.5,2),big(276,94,"1 or 0?",26))};
+C["l-cer#cw"]={p:"Write your own claim, evidence and reasoning for an investigation.",
+  say:"You will write all three parts yourself this time. Read the investigation and its data, start with a claim that answers the question, and use the checklists to see what is still missing.",
+  art:t=>CER(t,1)};
+C["l-cer#sb"]={p:"Plan an experiment, run it, and write a conclusion from your own data.",
+  say:"Choose a question about melting ice and change only one variable. Run three trials for each condition, and use the results to write a claim, evidence and reasoning.",
+  art:t=>["#c8753d","#c9ced6","#f3dc9a"].map((c,i)=>{ const u=clamp(t*[.22,.16,.05][i]), s=44*(1-.6*u); return box(28+i*108,132,88,40,c)+`<rect x="${f(72+i*108-s/2)}" y="${f(131-s)}" width="${f(s)}" height="${f(s)}" fill="#eef8ff" stroke="${INK}" stroke-width="2.5"/>`; }).join("")};
+
+C["l-convert#builder"]={p:"Convert a measurement by setting up conversion factors so that the units cancel.",
+  say:"A conversion factor has the same amount on the top and the bottom, just in different units. Drag the cards so that the unit you don’t want is on the top once and on the bottom once.",
+  art:t=>show(go(t,.2,.7),big(72,112,"5.0 km",26)+big(134,112,"×",26))+show(go(t,1,1.5),big(222,88,"1000 m",26)+`<path d="M168 102H276" stroke="${INK}" stroke-width="3"/>`+big(222,134,"1 km",26))+show(go(t,2,2.4),`<path d="M78 118L112 88M212 140L250 110" stroke="#c40000" stroke-width="4"/>`)+show(go(t,2.6,3),big(318,112,"= ?",26))};
+C["l-convert#which"]={p:"Choose the conversion factor that cancels the given unit.",
+  say:"The same two numbers can be written with either one on top, but only one way cancels the unit you start with. Look at the units before you look at the numbers.",
+  art:t=>[["60 min","1 h"],["1 h","60 min"]].map((q,i)=>show(go(t,.4+i*.7,.9+i*.7),box(36+i*156,42,132,104,"#e2f4f8")+big(102+i*156,82,q[0],23)+`<path d="M${54+i*156} 95H${150+i*156}" stroke="${INK}" stroke-width="3"/>`+big(102+i*156,126,q[1],23))).join("")+show(go(t,1.9,2.4),big(180,190,"Which one?",22))};
+
+C["l-design#vars"]={p:"Decide whether each variable is independent, dependent or controlled.",
+  say:"Suppose you test whether more sunlight makes a plant grow taller. You change the sunlight, measure the height, and keep the water the same. Identify the job of each variable in the experiments.",
+  art:bins(["Independent","Dependent","Controlled"],{fs:16})};
+C["l-design#fair"]={p:"Design an experiment that changes only one variable at a time.",
+  say:"If you change two things at once, you can’t tell which one caused the result. Fix this plan so that only the temperature of the water is different from one trial to the next.",
+  art:t=>[0,1,2,3].map(i=>show(go(t,.2+i*.35,.6+i*.35),`<rect x="${26+i*82}" y="${f(152-[40,62,40,70][i])}" width="58" height="${[40,62,40,70][i]}" fill="#cbe6f8"/><path d="M${26+i*82} 56V152H${84+i*82}V56" fill="none" stroke="${INK}" stroke-width="3"/>`+big(55+i*82,182,["20 °C","40 °C","60 °C","80 °C"][i],17))).join("")};
+C["l-design#flaws"]={p:"Find the problem in the design of each experiment.",
+  say:"An ad might say that a face cream worked for one person. That is a result with one trial and no control group. Read each experiment and decide what is wrong with it, or whether it is a good design.",
+  art:t=>box(110,18,140,176,"#fff")+[48,82,116,150].map((y,i)=>show(go(t,.3+i*.5,.6+i*.5),`<rect x="126" y="${y-9}" width="18" height="18" fill="#fff" stroke="${INK}" stroke-width="2.5"/><path d="M156 ${y}H234" stroke="#7a868d" stroke-width="4"/>`+(i===2?"":`<path d="M130 ${y}L134 ${y+5}L142 ${y-7}" fill="none" stroke="#00853b" stroke-width="3.5"/>`))).join("")+show(go(t,2.3,2.7),big(135,123,"?",18,{c:"#c40000"}))};
+C["l-design#plan"]={p:"Plan an experiment that answers a question.",
+  say:"You will be given a question, and the rest is up to you. Decide what you will change, what you will measure, what you will keep the same, and how many trials you need.",
+  art:t=>cards(t,[[24,28,150,70,"Change","#e2f4f8",19],[186,28,150,70,"Measure","#fff3df",19],[24,112,150,70,"Keep the same","#efe8f8",19],[186,112,150,70,"Trials","#fff",19]],{gap:.5})};
+
+C["l-graphs#build"]={p:"Make a complete graph from a table of data.",
+  say:"A graph needs the right variable on each axis, an even scale, labels with units, and carefully placed points. Build a graph from the table one part at a time.",
+  art:t=>show(go(t,.2,.6),XY("Independent variable","Dependent variable"))+dots([[90,146],[140,124],[190,98],[240,76],[290,50]],t-.5)};
+C["l-graphs#slope"]={p:"Calculate the slope of a line, including its unit.",
+  say:"The slope tells you how much y changes for each step in x. On a graph of distance and time, that is the speed. Choose two points that are far apart, and divide the change in y by the change in x.",
+  art:t=>XY("x","y")+`<path d="M70 160L310 40" stroke="#c40000" stroke-width="4"/>`+show(go(t,.8,1.3),`<path d="M110 140H270" stroke="${INK}" stroke-width="2.5" stroke-dasharray="6 5"/>`+big(190,160,"Δx",19))+show(go(t,1.6,2.1),`<path d="M270 140V60" stroke="${INK}" stroke-width="2.5" stroke-dasharray="6 5"/>`+big(292,106,"Δy",19))};
+C["l-graphs#rel"]={p:"Compare direct and inverse relationships in a table and on a graph.",
+  say:"If you drive faster, you go farther in an hour, but a trip takes less time. The first is a direct relationship and the second is inverse. Compare the numbers and graphs for both kinds.",
+  art:t=>[0,1].map(i=>{ const x=26+i*170, u=go(t,.4+i*1.2,1.5+i*1.2); let d=""; for(let k=0;k<=30*u;k++){ const X=8+k*4; d+=(k?"L":"M")+f(x+X)+" "+f(i?166-1040/(X+2):164-X*.95); } return `<path d="M${x} 32V166H${x+142}" fill="none" stroke="${INK}" stroke-width="2.5"/>`+(u>.03?`<path d="${d}" fill="none" stroke="#c40000" stroke-width="4"/>`:"")+big(x+70,196,["Direct","Inverse"][i],18); }).join("")};
+C["l-graphs#shape"]={p:"Match a data table or description to the correct graph.",
+  say:"You can tell what a graph will look like before you draw it. Check whether y divided by x stays the same, or whether x times y stays the same, and choose the graph.",
+  art:t=>[0,1,2].map(i=>show(go(t,.3+i*.5,.8+i*.5),`<path d="M${20+i*114} 50V150H${114+i*114}" fill="none" stroke="${INK}" stroke-width="2.5"/><path d="${["M20 150L104 62","M142 58Q148 136 222 140","M248 100H336"][i]}" fill="none" stroke="#c40000" stroke-width="4"/>`)).join("")+show(go(t,1.9,2.4),big(180,192,"Which graph?",21))};
+
+C["l-hypothesis#hb"]={p:"Write a hypothesis that answers a question and can be tested.",
+  say:"A hypothesis is more than a guess, because it includes a reason. Put together what you would change, what you expect to happen, and why you expect it.",
+  art:lines([["If …",30],["then …",30],["because …",30]])};
+C["l-hypothesis#ro"]={p:"Use test results to decide between two hypotheses about the Lake Nyos disaster.",
+  say:"In 1986, a cloud of gas from Lake Nyos in Cameroon killed about 1,700 people in one night. Two hypotheses could explain it. Predict what each one says you would find, and then see what scientists found.",
+  art:t=>`<path d="M0 126Q60 60 110 124H250Q300 54 360 122V220H0Z" fill="#9dbb7c"/><path d="M96 126H262Q236 186 180 190Q122 186 96 126Z" fill="#4f93c9" stroke="${INK}" stroke-width="2.5"/>`+[0,1,2,3,4,5].map(i=>{ const q=((t*.3+i/6)%1); return `<circle cx="${f(180+(i%3-1)*26+Math.sin(q*5+i)*8)}" cy="${f(176-q*130)}" r="${f(4+q*7)}" fill="#fff" stroke="${INK}" stroke-width="1.5" opacity="${f(Math.min(1,(1-q)*3))}"/>`; }).join("")};
+C["l-hypothesis#tn"]={p:"Decide whether a statement can be tested.",
+  say:"“Blue is the best color” can’t be tested, but “more people choose blue than red” can. Read each statement and decide whether a measurement or observation could show that it is wrong.",
+  art:bins(["Testable","Not testable"],{fs:20})};
+
+C["l-laws#ww"]={p:"Decide whether a statement tells what happens or why it happens.",
+  say:"“Objects fall when you drop them” tells you what happens. It doesn’t tell you why. Sort each statement by which of these questions it answers.",
+  art:bins(["What happens?","Why does it|happen?"],{fs:19})};
+C["l-laws#lt"]={p:"Decide whether each example is a scientific law or a theory.",
+  say:"A theory doesn’t turn into a law when it gets enough evidence, because they do two different jobs. Decide whether each example describes a pattern or explains it.",
+  art:bins(["Law","Theory"],{fs:24})};
+C["l-laws#pj"]={p:"Follow a scientific paper from the lab to publication.",
+  say:"Before a study is published, other scientists read it and look for mistakes. Follow one paper through each step, and see what happens after it is published too.",
+  art:t=>{ const u=Math.min(3,t*.8), X=60+u*80; return `<path d="M60 142H300" stroke="${INK}" stroke-width="4"/>`+["Lab","Review","Journal","Repeat"].map((w,i)=>`<circle cx="${60+i*80}" cy="142" r="9" fill="${u>=i?"#1f8aa0":"#fff"}" stroke="${INK}" stroke-width="2.5"/>`+big(60+i*80,176,w,16)).join("")+`<rect x="${f(X-19)}" y="70" width="38" height="50" fill="#fff" stroke="${INK}" stroke-width="2.5"/><path d="M${f(X-11)} 84H${f(X+11)}M${f(X-11)} 95H${f(X+11)}M${f(X-11)} 106H${f(X+3)}" stroke="#7a868d" stroke-width="3"/>`; }};
+C["l-laws#tr"]={p:"Decide how much to trust a scientific claim.",
+  say:"You see scientific claims in ads and on social media every day. For each one, check how many samples were tested, whether other scientists reviewed it, and whether anyone repeated it.",
+  art:t=>cards(t,[[60,24,240,46,"How many samples?","#e2f4f8",18],[60,84,240,46,"Peer reviewed?","#e2f4f8",18],[60,144,240,46,"Repeated by others?","#e2f4f8",18]],{gap:.6})};
+C["l-linearize#lin"]={p:"Turn a curved graph into a straight line, and use the slope to find the constant in the relationship.",
+  say:"It is hard to tell one curve from another by looking, but anyone can recognize a straight line. Change what is plotted on the x-axis until the points line up, and then find the slope.",
+  art:t=>{ const u=go(t,1.2,3.2); return XY("?","y")+[0,1,2,3,4,5].map(i=>{ const v=1+i*.75, Y=170-132/v, x0=80+i*42, x1=74+224*(1/v); return `<circle cx="${f(x0+(x1-x0)*u)}" cy="${f(Y)}" r="7" fill="#2E75D6" stroke="${INK}" stroke-width="2"/>`; }).join(""); }};
+
+C["l-measure#station"]={p:"Read measuring instruments to the correct number of decimal places.",
+  say:"When a measurement falls between two marks, you estimate one more digit. Measure objects with different tools, zoom in on the scale, and record every digit that you can read.",
+  art:t=>{ const u=go(t,.4,1.4); return ruler(24,110,312,4,5)+`<rect x="36" y="${f(20+u*62)}" width="169" height="28" fill="#2E75D6" stroke="${INK}" stroke-width="2.5"/>`+show(go(t,1.7,2.2),`<path d="M205 78V126" stroke="#c40000" stroke-width="3"/>`+big(250,70,"2.3_ cm",22)); }};
+C["l-measure#record"]={p:"Choose the reading that is written to the correct decimal place.",
+  say:"The marks on an instrument decide how many digits you can record. Find the value of the smallest mark, go one decimal place past it, and choose the reading that matches.",
+  art:t=>cylinder(60,22,66,164,.56)+cards(t,[[190,30,130,44,"28 mL","#fff",19],[190,88,130,44,"28.0 mL","#fff",19],[190,146,130,44,"28.00 mL","#fff",19]],{gap:.5})};
+
+C["l-method#lp"]={p:"Match events from the discovery of the ozone hole to the steps of an investigation.",
+  say:"Real investigations don’t go straight from step 1 to step 6. Scientists studying the ozone layer went back and tested new ideas more than once. Match each event to the step it shows.",
+  art:t=>{ const P=[[180,40,"Question"],[288,92,"Test"],[246,178,"Data"],[114,178,"Conclusion"],[72,92,"New idea"]], k=Math.floor(t*1.1)%5; return `<ellipse cx="180" cy="112" rx="104" ry="72" fill="none" stroke="#7a868d" stroke-width="3"/>`+P.map((q,i)=>`<rect x="${q[0]-55}" y="${q[1]-19}" width="110" height="38" rx="4" fill="${i===k?"#ffe28a":"#fff"}" stroke="${INK}" stroke-width="2.5"/>`+big(q[0],q[1]+6,q[2],16)).join(""); }};
+C["l-method#pte"]={p:"Predict the result of an experiment, and then explain what happened.",
+  say:"Pepper floats on water until you touch it with a drop of dish soap. Predict what will happen in each experiment before you see it. It is fine to be wrong, as long as you can explain the result.",
+  art:t=>`<ellipse cx="180" cy="116" rx="136" ry="66" fill="#fff" stroke="${INK}" stroke-width="3"/><ellipse cx="180" cy="116" rx="122" ry="55" fill="#cbe6f8"/>`+Array.from({length:34},(_,i)=>{ const a=i*2.4, r=Math.sqrt((i+.5)/34); return `<circle cx="${f(180+Math.cos(a)*r*104)}" cy="${f(116+Math.sin(a)*r*44)}" r="2.6" fill="${INK}"/>`; }).join("")+show(go(t,1.2,1.7),big(180,36,"What happens next?",20))};
+
+C["l-metric#zoom"]={p:"Compare the sizes represented by metric prefixes.",
+  say:"A kilometer is about a 10-minute walk, and a few nanometers is the width of a strand of DNA. Zoom from one to the other, and see how many times smaller each step is.",
+  art:t=>{ const L=["1 km","1 m","1 mm","1 µm","1 nm"], k=Math.min(4,Math.floor(t/.9)), u=(t/.9)%1; return big(180,60,L[k],36)+[0,1,2,3].map(i=>{ const s=(i+(k<4?u:0))/4; return `<rect x="${f(180-100*s)}" y="${f(140-55*s)}" width="${f(200*s)}" height="${f(110*s)}" fill="none" stroke="#1f8aa0" stroke-width="3"/>`; }).join(""); }};
+C["l-metric#match"]={p:"Match each metric unit to the same amount of the base unit.",
+  say:"The prefix tells you the size of the unit. Kilo- means 1000, so 1 kilogram is 1000 grams. Match each unit to its amount in meters, grams or liters.",
+  art:t=>cards(t,[[24,30,140,44,"1 kg","#e2f4f8",20],[24,88,140,44,"1 mL","#e2f4f8",20],[24,146,140,44,"1 cm","#e2f4f8",20],[196,30,140,44,"0.01 m","#fff",20],[196,88,140,44,"1000 g","#fff",20],[196,146,140,44,"0.001 L","#fff",20]],{gap:.3})};
+C["l-metric#mconv"]={p:"Convert between metric units.",
+  say:"A 2 L bottle holds 2000 mL, because it takes more of the smaller unit to make the same amount. Decide which unit is larger, and then decide whether to multiply or divide.",
+  art:lines([["2.5 kg = ? g",36],["× 1000 or ÷ 1000?",24]])};
+
+C["l-observe#see"]={p:"Tell the difference between an observation and an inference.",
+  say:"“The street is wet” is an observation, and “it rained last night” is an inference. Look at each photo and decide whether the statement is something you can see or something you figured out.",
+  art:bins(["Observation","Inference"],{fs:20})};
+C["l-observe#box"]={p:"Choose the model that explains all of the observations.",
+  say:"You can shake a wrapped present and get a good idea of what is inside. Scientists do this with things they can’t see, like atoms. Read the observations and choose the model that fits every one.",
+  art:t=>{ const a=Math.sin(t*9)*(t%2<1?5:0); return `<g transform="rotate(${f(a)} 180 116)"><rect x="110" y="62" width="140" height="112" fill="#7048e8" stroke="${INK}" stroke-width="3"/><path d="M180 62V174M110 104H250" stroke="#ffd200" stroke-width="12"/><path d="M180 62Q140 18 150 44T180 62Q220 18 210 44T180 62" fill="#ffd200" stroke="${INK}" stroke-width="2"/></g>`+big(296,120,"?",50); }};
+
+C["l-quantities#sort"]={p:"Match units and tools to the quantity they measure.",
+  say:"A graduated cylinder and a milliliter go together, because they both have to do with volume. Sort each unit and each tool by the quantity it measures.",
+  art:t=>balance(20,120,"g")+cylinder(182,46,38,116,.5)+thermo(292,34,104,.5)+show(go(t,1,1.5),big(85,188,"?",26)+big(201,192,"?",26)+big(292,194,"?",26))};
+C["l-quantities#pick"]={p:"Choose the unit that makes sense for a measurement.",
+  say:"You wouldn’t measure the distance to school in centimeters. Look at each picture and choose the unit that gives a number that is easy to use.",
+  art:t=>`<path d="M40 74H300L336 88L300 102H40Z" fill="#ffd200" stroke="${INK}" stroke-width="2.5"/><path d="M300 74L336 88L300 102Z" fill="#f3dcb8" stroke="${INK}" stroke-width="2.5"/><rect x="24" y="74" width="24" height="28" fill="#ff8fa3" stroke="${INK}" stroke-width="2.5"/>`+["19 mm?","19 cm?","19 km?"].map((w,i)=>show(go(t,.6+i*.5,1+i*.5),big(66+i*114,162,w,22))).join("")};
+
+C["l-scinot#hopper"]={p:"See how moving the decimal point changes the exponent.",
+  say:"The Sun is about 150,000,000 km away, which is a lot of zeros to write. Move the decimal point one place at a time, and watch how the exponent changes to keep the value the same.",
+  art:t=>{ const n=Math.min(4,Math.floor(t/.8)), D="4500".split(""); let s=D.map((d,i)=>big(112+i*46,116,d,50)).join(""); const X=112+(4-Math.min(n,3))*46-23, P=Math.min(n,3); for(let i=0;i<P;i++){ const x=112+(4-i)*46-23; s+=`<path d="M${x} 130Q${x-23} 158 ${x-46} 130" fill="none" stroke="#c40000" stroke-width="3"/>`; } return s+`<circle cx="${X}" cy="117" r="5.5" fill="#c40000"/>`+big(180,196,P?"exponent: "+P:"",22); }};
+C["l-scinot#conv"]={p:"Convert numbers to and from scientific notation.",
+  say:"Your calculator might show 0.00032 as 3.2E−4. Practice changing numbers into scientific notation and back, and check the sign of the exponent each time.",
+  art:lines([["0.00032",40],["3.2 × 10⁻⁴",40]])};
+C["l-scinot#cmp"]={p:"Compare the sizes of numbers in scientific notation.",
+  say:"With numbers in scientific notation, look at the exponents first. A larger exponent means a larger number, and the coefficient only matters when the exponents are the same.",
+  art:t=>cards(t,[[20,66,150,72,"9 × 10³","#e2f4f8",28],[190,66,150,72,"2 × 10⁵","#e2f4f8",28]],{gap:.8})};
+
+C["l-sigcalc#round"]={p:"Round a calculator’s answer to the correct place.",
+  say:"A calculator will give you 10 digits even if your measurements only had 3. Round each answer the way you are asked to, and be careful with zeros at the end.",
+  art:lines([["12.345678",40],["12.3",40]])};
+C["l-sigcalc#sgcalc"]={p:"Calculate an answer and round it to the correct number of significant figures.",
+  say:"An answer can’t be more precise than the measurements it came from. Work through one calculation at a time: check each measurement, find the limit, calculate, and then round.",
+  art:t=>show(go(t,.3,.8),big(180,70,"4.52 × 2.1",34))+show(go(t,1.2,1.7),big(180,122,"= 9.492",32,{c:"#7a868d"}))+show(go(t,2.2,2.7),big(180,178,"= ?",34))};
+C["l-sigfigs#hl"]={p:"See how the Atlantic-Pacific Rule counts the significant figures in a measurement.",
+  say:"Type in any measurement and look at which digits are highlighted. Try numbers with and without a decimal point, and with zeros in different places.",
+  art:t=>"0.00450".split("").map((d,i)=>{ const X=[66,96,126,167,208,249,290][i], h=i>=4&&t>1+(i-4)*.6; return (h?`<rect x="${X-19}" y="66" width="38" height="72" rx="4" fill="#ffe28a"/>`:"")+big(X,122,d,56); }).join("")};
+C["l-sigfigs#tap"]={p:"Find the significant digits in a measurement.",
+  say:"Every digit from 1 to 9 is significant, but zeros depend on where they are. Click the significant digits in each measurement, and then check your work.",
+  art:t=>"30.20".split("").map((d,i)=>{ const h=t>.8+i*.5&&i!==2; return `<rect x="${64+i*47}" y="60" width="42" height="78" rx="4" fill="${h?"#bfe8cc":"#fff"}" stroke="${i===2?"none":INK}" stroke-width="2.5"/>`+big(85+i*47,118,d,48); }).join("")};
+C["l-sigfigs#count"]={p:"Count the significant figures in a measurement.",
+  say:"A volume of 25 mL and a volume of 25.0 mL don’t mean the same thing, because the zero shows a more careful measurement. Count the significant figures in each one.",
+  art:lines([["25 mL",38],["25.0 mL",38],["How many?",24]])};
+
+C["l-temp#motion"]={p:"Compare the motion of particles at different temperatures.",
+  say:"Food coloring spreads faster in hot water than in cold water, even if you don’t stir. Change the temperature and watch the particles to see why.",
+  art:t=>box(24,36,142,130,"#e3effb")+gas(25,37,140,128,7,t,{v:.25,r:9})+box(194,36,142,130,"#fbe3df")+gas(195,37,140,128,7,t,{v:1,r:9,c:["#E00000"]})+big(95,196,"Cold",19)+big(265,196,"Hot",19)};
+C["l-temp#dual"]={p:"Compare the Celsius and Kelvin temperature scales.",
+  say:"These two thermometers are in the same place, but they show different numbers. Change the temperature and look for the relationship between the two readings.",
+  art:t=>{ const u=.45+.28*Math.sin(t*1.2); return thermo(120,26,116,u)+thermo(240,26,116,u)+big(120,200,"°C",22)+big(240,200,"K",22); }};
+C["l-temp#tconv"]=C["t-temp#conv"];
+
+[["g-st","l-measure#station"],["g-sn","l-scinot#conv"],["g-mc","l-metric#mconv"],["g-cnt","l-sigfigs#count"],["g-rd","l-sigcalc#round"],["g-sg","l-sigcalc#sgcalc"],["g-ap","l-accuracy#classify"],["g-pt","l-accuracy#place"],["g-pe","l-accuracy#pepr"],["g-k","l-temp#tconv"],["g-da","l-convert#builder"]].forEach(q=>same("l-practice#"+q[0],q[1]));
+C["l-practice#g-reg"]=Object.assign({},C["practice#g-reg"],{p:"Answer Regents questions about measurement and lab skills."});
+C["l-practice#a-ccc"]=Object.assign({},C["practice#a-ccc"],{p:"Use data to answer questions about real experiments.",say:"Each question describes a real situation and gives you data about it. Look for problems in the experiments, patterns in the data, and what the results can and can’t tell you."});
+
+C["m-atoms#zoom"]={p:"Zoom from an everyday object down to its atoms.",
+  say:"If you could keep zooming in on a penny, you would eventually see rows of atoms. Choose an object, zoom in one step at a time, and see how small atoms are.",
+  art:t=>{ const u=go(t,.6,2.4); return `<circle cx="112" cy="110" r="76" fill="#c8753d" stroke="${INK}" stroke-width="3"/><circle cx="112" cy="110" r="62" fill="none" stroke="#8c4d22" stroke-width="2"/>`+show(u,`<path d="M124 100L212 44M124 120L212 176" stroke="${INK}" stroke-width="2"/><circle cx="262" cy="110" r="72" fill="#fff" stroke="${INK}" stroke-width="3"/>`+[[-36,-22],[0,-22],[36,-22],[-18,10],[18,10],[-36,42],[0,42],[36,42]].map(q=>atom(262+q[0],100+q[1],17,"Cu")).join("")); }};
+C["m-atoms#ptlab"]={p:"Look up the protons, phase and type of any element.",
+  say:"Gold, oxygen and neon are all elements, but they have very different properties. Click on elements around the periodic table and compare their protons, phases and uses.",
+  art:t=>{ const k=Math.floor(t*2)%21; let s=""; for(let r=0;r<3;r++) for(let c=0;c<7;c++){ const i=r*7+c; s+=`<rect x="${26+c*44}" y="${40+r*44}" width="44" height="44" fill="${i===k*5%21?"#ffe28a":"#e2f4f8"}" stroke="${INK}" stroke-width="2"/>`; } return s+["Na","Mg","Al","Si","P","S","Cl"].map((e,c)=>big(48+c*44,113,e,18)).join("")+["Li","Be","B","C","N","O","F"].map((e,c)=>big(48+c*44,69,e,18)).join("")+["K","Ca","Ga","Ge","As","Se","Br"].map((e,c)=>big(48+c*44,157,e,18)).join(""); }};
+C["m-atoms#symgame"]={p:"Write the symbols of the elements.",
+  say:"Co is cobalt, but CO is carbon monoxide, so capital letters matter. Write the symbol for each element with the first letter capitalized and the second letter lowercase.",
+  art:t=>show(go(t,.3,.8),big(180,78,"Magnesium",34))+show(go(t,1.3,1.8),box(130,108,100,66,"#fff")+big(180,154,"?",38))};
+
+C["m-bonds#break"]={p:"Find out whether breaking a bond absorbs or releases energy.",
+  say:"Two magnets that are stuck together won’t come apart by themselves. Add energy to a hydrogen molecule until its bond breaks, and then let the atoms bond again. Keep track of the energy each time.",
+  art:C["b-bonds#breaker"].art};
+C["m-bonds#builder"]={p:"Bond atoms together, and decide whether you made a molecule, a compound or both.",
+  say:"Hydrogen and oxygen can make water, and with one more oxygen atom they make hydrogen peroxide. Combine different atoms, and decide what kind of particle you made.",
+  art:t=>{ const u=go(t,.6,2); return atom(180,112,34,"O")+atom(180-46-90*(1-u),112+32+20*(1-u),23,"H")+atom(180+46+90*(1-u),112+32+20*(1-u),23,"H"); }};
+C["m-bonds#mcsort"]={p:"Decide whether each particle is a molecule of an element, a compound or a single atom.",
+  say:"Oxygen gas is a molecule, but it isn’t a compound, because both of its atoms are oxygen. Look at the atoms in each particle before you sort it.",
+  art:t=>show(go(t,.3,.7),atom(70,96,28,"O")+atom(112,96,28,"O"))+show(go(t,1,1.4),mol(206,86,[[0,0,"O",0,26],[-30,26,"H",[0,0],17],[30,26,"H",[0,0],17]]))+show(go(t,1.7,2.1),atom(308,96,28,"He"))+show(go(t,2.4,2.8),big(180,186,"Which one is a compound?",20))};
+C["m-bonds#counter"]={p:"Count the atoms of each element in a formula.",
+  say:"In Ca(OH)₂, the small 2 applies to everything inside the parentheses. Read each formula carefully, and count the atoms of every element in it.",
+  art:t=>show(go(t,.3,.8),big(180,92,"C₆H₁₂O₆",52))+["C: ?","H: ?","O: ?"].map((w,i)=>show(go(t,1.2+i*.4,1.6+i*.4),big(90+i*90,162,w,26))).join("")};
+
+C["m-changes#rxlab"]={p:"Predict whether a change is physical or chemical, and check it at the particle level.",
+  say:"When water boils, the bubbles are still water. In other changes, the atoms rearrange and make something new. Make a prediction, and then compare the particles before and after.",
+  art:t=>box(20,46,138,112,"#fff")+box(202,46,138,112,"#fff")+[[52,78],[112,96],[72,130]].map(q=>mol(q[0],q[1],[[0,0,"O",0,12],[-13,10,"H",[0,0],8],[13,10,"H",[0,0],8]])).join("")+`<path d="M164 102H194M186 94L196 102L186 110" fill="none" stroke="${INK}" stroke-width="3"/>`+show(go(t,1,1.5),big(271,122,"?",56))+big(89,188,"Before",19)+big(271,188,"After",19)};
+C["m-changes#station"]={p:"Decide whether each change is a physical change or a chemical change from the evidence.",
+  say:"You have samples and a set of tools, and you can cut, heat, burn or stir. After each one, look for evidence of a new substance, such as a gas, a new color or a change in temperature.",
+  art:t=>{ const u=go(t,.8,2); return `<rect x="${f(82-u*14)}" y="56" width="66" height="96" fill="#fff" stroke="${INK}" stroke-width="2.5"/><rect x="${f(148+u*14)}" y="56" width="66" height="96" fill="#fff" stroke="${INK}" stroke-width="2.5"/><path d="M262 154Q240 122 262 96Q264 112 276 116Q282 92 270 70Q304 92 300 128Q300 146 288 154Z" fill="${HEAT}" stroke="${INK}" stroke-width="2.5"/>`+big(148,190,"Cut",19)+big(276,190,"Burn",19); }};
+C["m-changes#sort"]={p:"Classify everyday changes as physical or chemical.",
+  say:"Melting butter and burning toast both happen in the kitchen, but only one of them makes a new substance. Sort each change by whether something new is formed.",
+  art:bins(["Physical","Chemical"],{fs:22})};
+C["m-chemistry#sort"]={p:"Decide whether something is matter.",
+  say:"Air is matter even though you can’t see it, because it has mass and takes up space. Use those two questions to sort each card.",
+  art:bins(["Matter","Not matter"],{fs:22})};
+C["m-chemistry#chain-lab"]={p:"Follow how energy changes form in a series of everyday events.",
+  say:"The energy in your phone’s battery might have started as sunlight or natural gas. Choose something that uses energy, and follow the energy back and forth between its forms.",
+  art:t=>["Chemical","Electrical","Light"].map((w,i)=>show(go(t,.3+i*.8,.8+i*.8),box(14+i*118,76,96,56,["#ffe9a8","#e2f4f8","#fff3df"][i])+big(62+i*118,110,w,17)+(i?arrow(12+i*118,104,0,20,20):""))).join("")};
+
+C["m-classify#fes"]={p:"Compare a mixture of iron and sulfur with the compound iron sulfide.",
+  say:"A magnet can pull iron out of a mixture of iron and sulfur. Test the mixture with the magnet, heat it, and then try the magnet again on the compound that forms.",
+  art:t=>{ const u=go(t,.8,2.4), P=[[-52,8],[-30,16],[-8,6],[14,14],[36,8],[54,16],[-40,24],[2,24],[42,26]]; return `<path d="M96 176H264L250 194H110Z" fill="#fff" stroke="${INK}" stroke-width="2.5"/>`+P.map((q,i)=>i%2?`<circle cx="${180+q[0]}" cy="${150+q[1]}" r="8" fill="#ffd200" stroke="${INK}" stroke-width="1.5"/>`:`<circle cx="${f(180+q[0]*(1-u*.35))}" cy="${f(150+q[1]-u*(78+q[1]*.6))}" r="8" fill="#8a929a" stroke="${INK}" stroke-width="1.5"/>`).join("")+`<path d="M134 22H226V62H198V44H162V62H134Z" fill="#c40000" stroke="${INK}" stroke-width="2.5"/><path d="M134 50H162V62H134ZM198 50H226V62H198Z" fill="#dfe5e9" stroke="${INK}" stroke-width="2.5"/>`; }};
+C["m-classify#quiz"]={p:"Classify the matter shown in a particle diagram.",
+  say:"In a particle diagram, look at what is touching and what is different. Use the key to decide whether each box shows an element, a compound or a mixture.",
+  art:t=>box(24,34,146,134,"#fff")+[[62,66],[122,78],[76,128],[132,138]].map((q,i)=>i%2?atom(q[0],q[1],15,"O"):mol(q[0],q[1],[[-11,0,"H",0,12],[11,0,"H",0,12]])).join("")+show(go(t,.9,1.4),["Element?","Compound?","Mixture?"].map((w,i)=>big(266,70+i*42,w,21)).join(""))};
+C["m-classify#maker"]={p:"Draw particle diagrams of elements, compounds and mixtures.",
+  say:"Regents questions often ask you to draw particles in a box. Place atoms anywhere you like, and put two of them next to each other when you want them to bond.",
+  art:t=>box(100,24,160,160,"#fff")+[[140,64,"O"],[166,64,"H"],[214,100,"O"],[240,100,"H"],[144,146,"O"],[170,146,"H"]].map((q,i)=>show(go(t,.3+i*.45,.6+i*.45),atom(q[0],q[1],14,q[2]))).join("")};
+C["m-classify#mixer"]={p:"Build mixtures and look at them at the particle level.",
+  say:"Salt water looks the same in every spoonful, but trail mix does not. Mix two ingredients, move the magnifying glass around, and check whether the particles are spread out evenly.",
+  art:t=>{ const x=180+62*Math.sin(t*1.1); return `<path d="M84 74H276V184H84Z" fill="#cbe6f8"/><path d="M82 34V186H278V34" fill="none" stroke="${INK}" stroke-width="3"/>`+Array.from({length:16},(_,i)=>`<circle cx="${100+(i*53)%164}" cy="${92+(i*37)%82}" r="5" fill="${i%3?"#2E75D6":"#ffd200"}" stroke="${INK}" stroke-width="1.2"/>`).join("")+`<circle cx="${f(x)}" cy="118" r="34" fill="rgba(255,255,255,.35)" stroke="${INK}" stroke-width="5"/><path d="M${f(x+25)} 143L${f(x+52)} 172" stroke="${INK}" stroke-width="10" stroke-linecap="round"/>`; }};
+C["m-classify#walker"]={p:"Use a flowchart to classify a sample of matter.",
+  say:"A flowchart breaks a hard question into a few easy ones. Start at the top with your sample, answer each question, and follow the arrows until you find out what it is.",
+  art:t=>show(go(t,.2,.6),box(110,16,140,40,"#ffe9a8")+big(180,42,"Matter",19))+show(go(t,.9,1.3),`<path d="M150 56L94 88M210 56L266 88" stroke="${INK}" stroke-width="3"/>`+box(24,88,140,40,"#e2f4f8")+big(94,114,"Pure substance",16)+box(196,88,140,40,"#e2f4f8")+big(266,114,"Mixture",18))+show(go(t,1.8,2.2),[54,134,226,306].map((x,i)=>`<path d="M${i<2?94:266} 128L${x} 158" stroke="${INK}" stroke-width="3"/>`+box(x-32,158,64,40,"#fff")+big(x,186,"?",22)).join(""))};
+C["m-classify#sorter"]={p:"Classify samples as elements, compounds or mixtures.",
+  say:"Aluminum foil, table salt and soda each belong in a different box. Think about what is in each sample and whether its parts are bonded together.",
+  art:bins(["Element","Compound","Mixture"],{fs:18})};
+["m-practice#g-cls"].forEach(k=>{ C[k]=Object.assign({},C["m-classify#sorter"],{say:"Drag the red ring over each sample to see its particles. Look at whether they are all the same and whether the atoms are bonded, and then classify the sample."}); });
+
+C["m-density#explore"]={p:"Find out how the mass and volume of a sample are related to its density.",
+  say:"A bowling ball and a beach ball can be about the same size, but only one of them floats. Change the mass and the volume of a sample, and see when it sinks and when it floats.",
+  art:t=>[[8,"Low"],[24,"High"]].map((q,i)=>show(go(t,.3+i*.6,.8+i*.6),box(36+i*164,38,124,124,"#fff")+Array.from({length:q[0]},(_,k)=>{ const c=i?6:4, r=i?4:2; return `<circle cx="${f(36+i*164+124/c*(k%c+.5))}" cy="${f(38+124/r*(Math.floor(k/c)+.5))}" r="8" fill="#2E75D6" stroke="${INK}" stroke-width="1.5"/>`; }).join("")+big(98+i*164,192,q[1]+" density",18))).join("")};
+C["m-density#dlab"]={p:"Measure the mass and volume of samples and calculate their densities.",
+  say:"You can’t measure a rock’s volume with a ruler, but you can see how much water it pushes up. Find the mass of each sample on the balance and its volume in water, and then calculate the density.",
+  art:t=>{ const u=go(t,.8,2.2), y=30+u*106, k=clamp((y-92)/40); return balance(20,140,"24.0 g")+cylinder(226,40,72,150,.5+.12*k,`<path d="M240 ${f(y+30)}L246 ${f(y+6)}L262 ${f(y)}L280 ${f(y+8)}L284 ${f(y+30)}Z" fill="#8a929a" stroke="${INK}" stroke-width="2.5"/>`); }};
+C["m-density#calc"]={p:"Use the density equation to find density, mass or volume.",
+  say:"One equation lets you find all three. Put the values you are given into D = m/V, and then solve for the one that is missing.",
+  art:t=>show(go(t,.2,.7),math(142,86,"D =",44)+frac(222,72,"m","V"))+["27.0 g","10.0 cm³","? g/cm³"].map((g,i)=>show(go(t,1.1+i*.45,1.5+i*.45),box(18+i*112,144,100,42,"#e2f4f8")+big(68+i*112,171,g,17))).join("")};
+C["m-density#calcpad"]={p:"Set up a density calculation and show your work.",
+  say:"The Space Shuttle was covered with tiles so light that a large one weighed very little. Use the mass and volume of a piece of tile to find its density.",
+  art:t=>{ let s=""; for(let r=0;r<3;r++) for(let c=0;c<5;c++) s+=show(go(t,.2+(r+c)*.2,.5+(r+c)*.2),`<rect x="${70+c*44}" y="${40+r*44}" width="42" height="42" fill="${INK}" stroke="#aeb8bf" stroke-width="2"/>`); return s; }};
+C["m-density#detective"]={p:"Measure the density of an unknown metal, and use it to identify the metal.",
+  say:"Aluminum and silver look a lot alike, but silver is almost four times as dense. Measure the mass and volume of the sample, calculate its density, and compare it with the densities of known metals.",
+  art:t=>`<path d="M40 130L78 106H168L130 130ZM130 130L168 106V150L130 176ZM40 130H130V176H40Z" fill="#c9ced6" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`+big(100,80,"?",44)+cards(t,[[206,26,134,40,"Al  2.70 g/cm³","#fff",15],[206,74,134,40,"Fe  7.87 g/cm³","#fff",15],[206,122,134,40,"Ag  10.5 g/cm³","#fff",15]],{gap:.5})};
+C["m-density#mystery"]={p:"Use melting and boiling points to identify an unknown substance.",
+  say:"Many liquids are clear and look like water, but each one melts and boils at its own temperatures. Heat the unknown, record when its temperature stops changing, and compare those values with the table.",
+  art:t=>axes("Time","Temperature")+curve(clamp((t-.3)/3.2))+show(go(t,3.2,3.6),big(114,132,"?",24)+big(240,78,"?",24))};
+C["m-phases#particles"]={p:"Draw the particles of a solid, a liquid and a gas.",
+  say:"Molecules stay the same size when a substance melts or boils. What changes is how close together they are. Place the particles in each box to show the phase.",
+  art:t=>["Solid","Liquid","Gas"].map((w,i)=>show(go(t,.3+i*.6,.8+i*.6),box(18+i*116,46,92,92,"#fff")+big(64+i*116,170,w,18)+(i?"":solid(33,77,4,3,20.6,9.5,"#2E75D6",t,.4))+(i?big(64+i*116,104,"?",36):""))).join("")};
+C["m-phases#thermo"]={p:"Connect the temperature of a gas to the motion of its particles.",
+  say:"A thermometer measures how fast particles are moving on average. Change the temperature and compare what the thermometer shows with what the particles are doing.",
+  art:t=>box(40,34,170,140,"#f3f9fd")+gas(41,35,168,138,8,t,{v:.7,r:9})+thermo(284,34,110,.5+.2*Math.sin(t))};
+C["m-phases#forecast"]=C["t-phases#pquiz"];
+C["m-phases#heat"]={p:"Watch the particles of a substance as it is heated through its phase changes.",
+  say:"If you heat ice at a steady rate, its temperature does not go up at a steady rate. Watch the particles, the phase and the temperature together, and find where the temperature stops rising.",
+  art:C["t-curves#hc"].art};
+C["m-phases#sort"]=C["t-phases#sort"];
+C["m-props#propsort"]={p:"Decide whether each property is physical or chemical.",
+  say:"You can see that iron is gray without changing it, but you can only find out that it rusts by letting it rust. Sort each property by whether you need to make a new substance to observe it.",
+  art:bins(["Physical","Chemical"],{fs:22})};
+C["m-props#slicer"]={p:"Find out which properties change when the size of the sample changes.",
+  say:"If you cut a gold bar in half, is each half still worth the same per gram? Record the properties of large and small samples of one substance, and see which ones stay the same.",
+  art:t=>{ const u=go(t,.9,2)*22; return `<rect x="${f(70-u)}" y="70" width="110" height="70" fill="#f2c230" stroke="${INK}" stroke-width="3"/><rect x="${f(180+u)}" y="70" width="110" height="70" fill="#f2c230" stroke="${INK}" stroke-width="3"/><path d="M180 44V166" stroke="#c40000" stroke-width="3" stroke-dasharray="7 5"/>`+show(go(t,2.2,2.6),big(180,196,"What changed?",20)); }};
+
+C["m-separate#lf"]={p:"Label the parts of a filtration setup.",
+  say:"A coffee filter holds back the grounds and lets the coffee through. Filtration in the lab works the same way. Label each part of the setup, including where the sand and water end up.",
+  art:t=>`<path d="M110 36H250L190 112V150H170V112Z" fill="#fff" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M132 64H228L188 112H172Z" fill="#e8c98a"/><path d="M120 150V198H240V150" fill="none" stroke="${INK}" stroke-width="3"/><rect x="121.5" y="176" width="117" height="20.5" fill="#cbe6f8"/>`+[0,1].map(i=>{ const q=(t*.8+i*.5)%1; return `<ellipse cx="180" cy="${f(152+q*22)}" rx="4" ry="6" fill="#4f93c9"/>`; }).join("")+show(go(t,1,1.5),`<path d="M232 84H286M240 186H286" stroke="${INK}" stroke-width="2.5"/>`+big(302,92,"?",24)+big(302,194,"?",24))};
+C["m-separate#ld"]={p:"Label the parts of a distillation setup.",
+  say:"Distillation uses heat to turn one liquid into a gas and cold water to turn it back into a liquid. Label each part, and decide where the cooling water should go in and out.",
+  art:t=>`<circle cx="92" cy="136" r="40" fill="#fff" stroke="${INK}" stroke-width="3"/><path d="M54 144A40 40 0 0 0 130 144Z" fill="#cbe6f8"/><path d="M82 98V52H102V98" fill="#fff" stroke="${INK}" stroke-width="3"/><path d="M102 60L262 124" stroke="${INK}" stroke-width="16"/><path d="M102 60L262 124" stroke="#fff" stroke-width="10"/><path d="M140 62L236 100L226 124L130 86Z" fill="#cbe6f8" stroke="${INK}" stroke-width="2.5"/><path d="M240 140V196H300V140" fill="none" stroke="${INK}" stroke-width="3"/><rect x="241.5" y="${f(194-8-go(t,.5,4)*20)}" width="57" height="${f(8+go(t,.5,4)*20)}" fill="#cbe6f8"/>`+(()=>{ const q=(t*.9)%1; return `<ellipse cx="264" cy="${f(132+q*36)}" rx="4" ry="6" fill="#4f93c9"/>`; })()+show(go(t,1,1.5),big(200,52,"?",26)+big(200,152,"?",26))};
+C["m-separate#still"]={p:"Separate a mixture of liquids by distillation, using their different boiling points.",
+  say:"Methanol boils at 65 °C and water boils at 100 °C. Heat a mixture of the two, watch the thermometer, and change the beaker at the right time to collect them separately.",
+  art:C["m-separate#ld"].art};
+C["m-separate#chrom"]={p:"Separate the colors in an ink mixture by chromatography.",
+  say:"Black ink is often a mixture of several colors. Let a solvent climb up the paper and carry the ink with it, and find out which inks are mixtures and what is in them.",
+  art:t=>{ const u=go(t,.5,4); return box(120,16,120,150,"#fff")+`<path d="M121.5 ${f(152-u*118)}H238.5V165H121.5Z" fill="#e3effb"/><path d="M122 144H238" stroke="#7a868d" stroke-width="2"/>`+[["#2E75D6",100],["#E00000",66],["#ffd200",34]].map(q=>`<ellipse cx="180" cy="${f(144-u*q[1])}" rx="12" ry="8" fill="${u<.08?INK:q[0]}"/>`).join("")+`<path d="M96 146V198H264V146" fill="none" stroke="${INK}" stroke-width="3"/><rect x="97.5" y="156" width="165" height="40.5" fill="#cbe6f8" opacity=".7"/>`; }};
+C["m-separate#pick"]={p:"Choose the best way to separate each mixture.",
+  say:"You would not use a magnet to get salt out of seawater. Think about how the parts of each mixture are different, such as their size or boiling point, and choose a method that uses that difference.",
+  art:t=>cards(t,[[24,34,150,60,"Filtration","#e2f4f8",18],[186,34,150,60,"Distillation","#e2f4f8",18],[24,114,150,60,"Magnet","#e2f4f8",18],[186,114,150,60,"Chromatography","#e2f4f8",16]],{gap:.4})};
+[["g-pd","m-classify#quiz"],["g-ac","m-bonds#counter"],["g-sep","m-separate#pick"]].forEach(q=>same("m-practice#"+q[0],q[1]));
+C["m-practice#g-sep"]=Object.assign({},C["m-separate#pick"],{say:"Try different tools on each mixture and watch what happens. Think about how the parts are different, such as their size or boiling point, and find the method that works best."});
+C["m-practice#g-pc"]={p:"Watch a change and decide whether it is physical or chemical.",say:"Watch each change closely, and play it again if you need to. Then decide whether a new substance was formed.",art:C["m-changes#sort"].art};
+C["m-practice#g-ph"]={p:"Name each phase change, and decide whether it absorbs or releases energy.",say:"Dry ice turns straight into a gas without melting first, and that change has its own name. Name the phase change you see, and then decide which way the energy is going.",art:C["t-phases#explore"].art};
+C["m-practice#g-d"]={p:"Calculate the density of a sample, and use it to identify the metal.",say:"You are given the mass and volume of each sample. Calculate its density, and then find the metal that has the same density.",art:C["m-density#detective"].art};
+C["m-practice#a-ccc"]=Object.assign({},C["practice#a-ccc"],{say:"Each question describes a real situation and gives you data about it. Use the data and what you know about matter to explain what is happening."});
+/* ---- Units 3 to 5 ---- */
+const ptab=(x,y,s,col)=>{ let o=""; for(let r=1;r<8;r++) for(let c=1;c<19;c++){ if(r===1?(c>1&&c<18):r<4?(c>2&&c<13):false) continue; o+=`<rect x="${f(x+(c-1)*s)}" y="${f(y+(r-1)*s)}" width="${s}" height="${s}" fill="${col(r,c)||"#fff"}" stroke="${INK}" stroke-width="1.2"/>`; } return o; };
+/* three element tiles with an empty box or a sign between them */
+const tiles=(L,q)=>t=>L.map((s,i)=>show(go(t,.3+i*.5,.8+i*.5),box(38+i*102,54,80,80,"#e2f4f8")+big(78+i*102,107,s,34))).join("")+show(go(t,1.9,2.4),big(180,182,q,22));
+const el=(x,y)=>`<circle cx="${f(x)}" cy="${f(y)}" r="5" fill="#ffd200" stroke="${INK}" stroke-width="1.5"/>`;
+/* a symbol with dots: sides 0 top, 1 right, 2 bottom, 3 left */
+const lew=(x,y,s,d,fs=44)=>big(x,y+fs*.36,s,fs)+d.map((n,i)=>{ const w=fs*.42+s.length*fs*.18, v=i%2?w:fs*.62, X=[0,1,0,-1][i]*v, Y=[-1,0,1,0][i]*v, a=i%2?0:7, b=i%2?7:0; return n===0?"":n===1?`<circle cx="${f(x+X)}" cy="${f(y+Y)}" r="4" fill="${INK}"/>`:`<circle cx="${f(x+X-a)}" cy="${f(y+Y-b)}" r="4" fill="${INK}"/><circle cx="${f(x+X+a)}" cy="${f(y+Y+b)}" r="4" fill="${INK}"/>`; }).join("");
+const ball2=(x,y,r,c,s,fs)=>`<circle cx="${f(x)}" cy="${f(y)}" r="${r}" fill="${c}" stroke="${INK}" stroke-width="2"/>`+(s?words(x,y+(fs||r)*.36,s,{fs:fs||r,math:false}):"");
+const layers=(t,far,ion)=>{ const u=go(t,.8,2.4)*far; let s=""; for(let r=0;r<4;r++) for(let c=0;c<6;c++){ const e=(r+c)%2, x=88+c*34+(r<2?u:0), y=50+r*34; s+=ion?ball2(x,y,16,e?"#bfe3f5":"#f6c3cc",e?"−":"+",20):ball2(x,y,16,"#c9ced6","+",18); } return s+`<path d="M22 67H58M48 57L60 67L48 77" fill="none" stroke="#00853b" stroke-width="5"/>`; };
+const eq=(s,fs=26,y=70)=>big(180,y,s,fs);
+const water=(x,y,k=1)=>mol(x,y,[[0,0,"O",0,20*k],[-22*k,17*k,"H",[0,0],13*k],[22*k,17*k,"H",[0,0],13*k]]);
+const fire=(x,y,k=1)=>`<path transform="translate(${x} ${y}) scale(${k})" d="M0 0Q-22 -32 0 -58Q2 -42 14 -38Q20 -62 8 -84Q42 -62 38 -26Q38 -8 26 0Z" fill="${HEAT}" stroke="${INK}" stroke-width="2.5"/>`;
+
+C["p-building#predict"]={p:"Arrange the elements the way Mendeleev did, and predict the missing ones.",
+  say:"In 1869, Mendeleev left empty spaces in his table for elements that nobody had discovered yet. Put the cards in order of atomic mass, keep similar elements in the same column, and predict what belongs in the gaps.",
+  art:t=>[["Al","27"],["Si","28"],["P","31"],["?","?"],["?","?"],["As","75"]].map((e,i)=>show(go(t,.3+i*.35,.7+i*.35),box(54+(i%3)*88,24+(i>2?88:0),80,80,e[0]==="?"?"#ffe28a":"#fff")+big(94+(i%3)*88,68+(i>2?88:0),e[0],30)+(e[0]==="?"?"":big(94+(i%3)*88,94+(i>2?88:0),e[1],16)))).join("")};
+const PTL=(p,say,hl)=>({p,say,art:t=>{ const k=Math.floor(t*1.4); return ptab(18,46,18,(r,c)=>hl(r,c,k)); }});
+C["p-building#explore"]=PTL("Look up the Bohr model and the particles of any element.","Every element on the table has one more proton than the element before it. Click through a few elements in order, and compare their Bohr models and their numbers of particles.",(r,c,k)=>{ const n=k%8; return r===3&&c===(n<2?n+1:n+11)?"#ffe28a":"#e2f4f8"; });
+C["p-organize#explore"]=PTL("Compare the electron arrangements of elements in the same group and in the same period.","Lithium, sodium and potassium all react with water, and they are all in the same column. Click elements in one column and then in one row, and look for what their electron arrangements have in common.",(r,c,k)=>k%6<3?(c===1&&r>1?"#ffe28a":"#e2f4f8"):(r===3?"#ffe28a":"#e2f4f8"));
+C["p-metals#explore"]=PTL("Find the type, phase and family of any element.","Most of the elements are metals, but almost all of your body is made of nonmetals. Click elements on both sides of the staircase line, and see how their types change.",(r,c,k)=>["#e2f4f8","#ffe28a"][(r*5+c*3+k*7)%23===0?1:0]);
+C["p-families#explore"]=PTL("Look up the family of any element.","A family is a group of elements with similar properties, such as the noble gases. Click elements around the table and see which family each one belongs to.",(r,c,k)=>({1:r>1&&"#f6c3cc",2:"#ffe0b0",17:"#cfe9b8",18:"#d9ccf3"})[c]||((c>2&&c<13)?"#dfe5e9":"#fff"));
+const SHADE=(r,c,up)=>`hsl(190 60% ${f(94-up*46)}%)`;
+C["p-radius#explore"]=PTL("Look up the atomic radius of any element.","You don’t have to guess how large an atom is, because its radius has been measured. Click different elements and compare their atomic radii.",(r,c)=>SHADE(r,c,((r-1)/6+(18-c)/17)/2));
+C["p-ionization#explore"]=PTL("Look up the first ionization energy of any element.","Table S in your Reference Tables lists the first ionization energy of most elements. Click elements on the table and compare their values.",(r,c)=>SHADE(r,c,((7-r)/6+(c-1)/17)/2));
+C["p-electroneg#explore"]=PTL("Look up the electronegativity of any element.","Fluorine has an electronegativity of 4.0, the highest of any element. Click other elements, and see how their values change as you move away from fluorine.",(r,c)=>c===18?"#fff":SHADE(r,c,((7-r)/6+(c-1)/16)/2));
+C["p-organize#octet"]={p:"Decide how many electrons an atom loses or gains to have a full outer shell.",
+  say:"Sodium has 1 valence electron, so losing 1 is much easier than gaining 7. Use the group number to find the valence electrons of each atom, and decide what it will do.",
+  art:t=>show(go(t,.2,.7),lew(110,96,"Na",[0,1,0,0]))+show(go(t,.8,1.3),lew(250,96,"Cl",[2,2,2,1]))+show(go(t,1.8,2.3),big(110,178,"Lose or gain?",19)+big(250,178,"Lose or gain?",19))};
+C["p-metals#propsort"]={p:"Connect each property to the region of the periodic table that it describes.",
+  say:"Copper bends and carries electricity, and sulfur breaks and doesn’t. Read each property, and click an element in the part of the table that has it.",
+  art:t=>["Shiny?","Brittle?","Malleable?"].map((w,i)=>show(go(t,.3+i*.5,.8+i*.5),big(68+i*112,30,w,19))).join("")+ptab(27,50,17,(r,c)=>"#e2f4f8")};
+C["p-metals#classify"]={p:"Classify elements as metals, nonmetals or metalloids from their locations.",
+  say:"You can tell whether an element is a metal without memorizing it. Find the element on the table, and check which side of the staircase line it is on.",
+  art:t=>ptab(18,34,18,()=>"#fff")+show(go(t,.5,1.4),`<path d="M234 52V70H252V88H270V106H288V124H306V142" fill="none" stroke="#c40000" stroke-width="5"/>`)+show(go(t,1.5,2),big(100,196,"Metal?",19)+big(270,196,"Nonmetal?",19))};
+C["p-metals#phase"]={p:"Classify elements as solids, liquids or gases at STP.",
+  say:"Most elements are solids at STP. Only two of them are liquids, and one of those was used in old thermometers. Decide the phase of each element.",
+  art:t=>phase("s",18,54,t)+phase("l",134,54,t)+phase("g",250,54,t)+["Solid","Liquid","Gas"].map((w,i)=>big(64+i*116,178,w,18)).join("")};
+C["p-families#famgame"]={p:"Name the family of an element from its position on the periodic table.",
+  say:"The halogens are always in Group 17, no matter which row you look at. Find the highlighted element, and use its column to name its family.",
+  art:t=>{ const F=[[3,1],[4,2],[4,7],[4,17],[3,18]], q=F[Math.floor(t)%5]; return ptab(18,40,18,(r,c)=>r===q[0]&&c===q[1]?"#ffe28a":"#fff")+big(180,196,"Which family?",20); }};
+C["p-families#match"]={p:"Match each family to a description of it.",
+  say:"Neon is used in signs because it does not react easily, and that is true for its whole family. Match each family with the description that fits it.",
+  art:t=>cards(t,[[20,26,150,42,"Alkali metals","#e2f4f8",18],[20,86,150,42,"Halogens","#e2f4f8",18],[20,146,150,42,"Noble gases","#e2f4f8",18],[196,26,144,42,"Unreactive","#fff",18],[196,86,144,42,"1 valence e⁻","#fff",18],[196,146,144,42,"7 valence e⁻","#fff",18]],{gap:.3})};
+const PER=(a,b)=>t=>{ const k=Math.floor(t/1.3)%2; return bohr(10,26,160,{p:a[0],n:a[0]+1,shells:a[1]})+arrow(200,106,0,30,24)+show(go(t,.9,1.5),bohr(200,26,160,{p:b[0],n:b[0]+1,shells:b[1]})); };
+const ACR=PER([3,[2,1]],[7,[2,5]]), DWN=PER([3,[2,1]],[11,[2,8,1]]);
+const PULLA="Lithium and nitrogen have the same number of energy levels, but nitrogen has four more protons.", PULLD="Lithium and sodium both have 1 valence electron, but sodium’s is in the third energy level instead of the second.";
+C["p-forces#pull"]={p:"Compare the pull of the nucleus on the valence electrons across a period.",say:PULLA+" Add protons and electrons to move across the period, and watch what happens to the pull on the valence electrons.",art:ACR};
+C["p-forces#pull2"]={p:"Compare the pull of the nucleus on the valence electrons down a group.",say:PULLD+" Add energy levels to move down the group, and compare how far away the valence electrons are.",art:DWN};
+C["p-radius#across"]={p:"Find out how adding protons across a period changes the size of an atom.",say:"You might expect an atom to get larger when you add more protons, neutrons and electrons to it. Move across a period one element at a time, and check whether that is true.",art:ACR};
+C["p-radius#down"]={p:"Find out how adding energy levels down a group changes the size of an atom.",say:PULLD+" Move down the group one element at a time, and measure how the size of the atom changes.",art:DWN};
+C["p-ionization#sim"]={p:"Find out how ionization energy changes across a period.",say:PULLA+" Move across the period, and see how that changes the energy needed to remove an electron.",art:ACR};
+C["p-ionization#sim-g"]={p:"Find out how ionization energy changes down a group.",say:PULLD+" Move down the group, and see how that changes the energy needed to remove the electron.",art:DWN};
+C["p-electroneg#sim"]={p:"Find out how electronegativity changes across a period.",say:PULLA+" Move across the period, and see how that changes the atom’s attraction for the electrons in a bond.",art:ACR};
+C["p-electroneg#sim-g"]={p:"Find out how electronegativity changes down a group.",say:"In a larger atom, the electrons in a bond are farther from the nucleus. Move down a group, and see how that changes the atom’s attraction for those electrons.",art:DWN};
+const GR=(lab,V)=>t=>{ const n=Math.min(V.length,1+Math.floor(t*4)), X=i=>70+i*14.5, Y=v=>168-v*1.3; return XY("Atomic number",lab)+`<path d="${V.slice(0,n).map((v,i)=>(i?"L":"M")+f(X(i))+" "+f(Y(v))).join("")}" fill="none" stroke="#2E75D6" stroke-width="2.5"/>`+V.slice(0,n).map((v,i)=>`<circle cx="${f(X(i))}" cy="${f(Y(v))}" r="4.5" fill="#2E75D6" stroke="${INK}" stroke-width="1.5"/>`).join(""); };
+C["p-radius#graph"]={p:"Find the pattern in a graph of atomic radius and atomic number.",say:"“Periodic” means that something repeats. Look at how the atomic radius changes from one element to the next, and find the point where the pattern starts over.",art:GR("Atomic radius",[62,43,37,33,31,29,27,28,75,66,60,55,52,50,48,49,94])};
+C["p-ionization#graph"]={p:"Find the pattern in a graph of ionization energy and atomic number.",say:"“Periodic” means that something repeats. Look at how the first ionization energy changes from one element to the next, and find where the high points and low points are.",art:GR("Ionization energy",[22,38,34,46,60,56,72,90,21,32,25,34,44,43,54,66,18])};
+C["p-electroneg#graph"]={p:"Find the pattern in a graph of electronegativity and atomic number.",say:"“Periodic” means that something repeats. Look at how the electronegativity changes across each period, and compare the same groups in different periods.",art:t=>{ const V=[25,39,50,64,76,85,100,23,33,40,48,55,65,79], n=Math.min(14,1+Math.floor(t*4)); return XY("Atomic number","Electronegativity")+V.slice(0,n).map((v,i)=>`<circle cx="${f(74+i*17+(i>6?12:0))}" cy="${f(168-v*1.3)}" r="5" fill="#2E75D6" stroke="${INK}" stroke-width="1.5"/>`).join(""); }};
+C["p-radius#order"]={p:"Put elements in order of atomic radius.",say:"You can put atoms in order of size without looking up a single number. Find the elements on the periodic table, and use the trends across a period and down a group.",art:tiles(["K","Na","Li"],"Smallest to largest?")};
+C["p-ionization#order"]={p:"Put elements in order of ionization energy.",say:"Francium and fluorine are at opposite corners of the table, and their ionization energies are very different. Use the trends to put each set of elements in order from lowest to highest.",art:tiles(["F","O","N"],"Lowest to highest?")};
+C["p-electroneg#order"]={p:"Put elements in order of electronegativity.",say:"Elements that are closer to fluorine usually have a stronger attraction for electrons in a bond. Use the trends to put each set of elements in order from weakest to strongest.",art:tiles(["F","Br","Cl"],"Weakest to strongest?")};
+C["p-practice#g-order"]={p:"Put elements in order using the trends on the periodic table.",say:"Check which property you are being asked about first, because some trends go in opposite directions. Then find the elements on the table and put them in order.",art:tiles(["K","Ca","Br"],"What order?")};
+C["p-ionization#ionize"]={p:"Remove electrons from atoms and compare the energy needed.",
+  say:"The nucleus attracts its electrons, so it takes energy to pull one away. Remove electrons from an atom one at a time, and compare the energy needed for each one.",
+  art:t=>{ const u=go(t,1.4,3); return bohr(16,10,196,{p:11,n:12,shells:t>1.4?[2,8]:[2,8,1]})+(t>1.4?el(212+u*90,108-u*30):"")+show(go(t,.5,1),arrow(228,158,215,44,24)+big(300,206,"Energy",18)); }};
+C["p-ionic#iongame"]={p:"Add or remove electrons to form ions, and compare the size of each ion with its atom.",
+  say:"An atom and its ion have the same nucleus, but they can be very different in size. Remove electrons from the metals, add electrons to the nonmetals, and compare each ion with the atom it came from.",
+  art:t=>bohr(12,22,164,{p:11,n:12,shells:[2,8,1]})+arrow(204,104,0,28,22)+show(go(t,1,1.5),`<circle cx="276" cy="104" r="60" fill="#fff" stroke="${INK}" stroke-width="2.5" stroke-dasharray="8 6"/>`+big(276,116,"Na⁺ ?",30))};
+C["p-electroneg#tug"]=C["b-bondpol#tug"]={p:"Compare the electronegativities of two bonded atoms, and decide where the shared electrons spend more time.",
+  say:"In a tug of war, the rope moves toward the stronger side. Two bonded atoms can also attract the same electrons by different amounts. Choose two elements, and see where the shared electrons spend most of their time.",
+  art:t=>{ const u=.5+.42*Math.sin(t*1.3); return `<ellipse cx="180" cy="104" rx="128" ry="62" fill="#d8ecfb" stroke="#4f93c9" stroke-width="2"/>`+atom(106,104,34,"H")+atom(254,104,34,"F")+el(162+u*36,97)+el(162+u*36,111)+big(180,200,"Where are the electrons?",19); }};
+[["g-fam","p-families#famgame"],["g-mn","p-metals#classify"],["g-ph","p-metals#phase"],["g-ion","p-ionic#iongame"]].forEach(q=>same("p-practice#"+q[0],q[1]));
+const VOC=(U,L)=>({p:`Match the vocabulary words from ${U} to their definitions.`,say:"Some of these words sound alike but mean very different things. Read each definition, and match it with the correct word.",art:t=>cards(t,L.flatMap((w,i)=>[[20,26+i*60,150,42,w,"#e2f4f8",17],[190,26+i*60,150,42,"","#fff",17]]),{gap:.3})+L.map((w,i)=>show(go(t,.6+i*.6,1+i*.6),`<path d="M204 ${41+i*60}H326M204 ${53+i*60}H290" stroke="#7a868d" stroke-width="3.5"/>`)).join("")});
+C["p-practice#g-vocab"]=VOC("this unit",["Period","Group","Valence electron"]);
+C["b-practice#g-vocab"]=VOC("this unit",["Polar","Dipole","Lattice"]);
+["p","b","r"].forEach((k,i)=>{ C[k+"-practice#a-ccc"]=Object.assign({},C["practice#a-ccc"],{say:"Each question describes a real situation and gives you data about it. Use the data and what you know about "+["the periodic table","bonding","chemical reactions"][i]+" to explain what is happening."}); C[k+"-practice#g-reg"]=Object.assign({},C["practice#g-reg"],{p:"Answer Regents questions about "+["the periodic table","bonding","chemical reactions"][i]+"."}); });
+
+C["b-bondpol#classify"]={p:"Use electronegativity to classify a bond as nonpolar covalent, polar covalent or ionic.",
+  say:"The difference between two electronegativities tells you how unevenly the electrons are shared. Subtract the values for each pair of atoms, and find the answer on the scale.",
+  art:t=>show(go(t,.2,.7),big(180,60,"3.2 − 2.2 = ?",32))+show(go(t,1.2,1.7),["#e2f4f8","#fff3df","#f6c3cc"].map((c,i)=>box(24+[0,60,190][i],96,[60,130,122][i],34,c)).join("")+big(54,156,"Nonpolar",15)+big(149,156,"Polar",15)+big(275,156,"Ionic",15))};
+C["b-bondpol#draw-delta"]={p:"Draw a molecule and label the partial charge on each atom.",
+  say:"In HCl, one end of the molecule is slightly negative and the other end is slightly positive. Compare the electronegativities, and label each atom with δ+ or δ−.",
+  art:t=>`<path d="M130 116H230" stroke="${INK}" stroke-width="6"/>`+atom(118,116,30,"H")+atom(242,116,42,"Cl")+show(go(t,.9,1.4),big(118,60,"δ ?",30)+big(242,54,"δ ?",30))};
+C["b-compare#plab"]={p:"Use lab tests to identify the type of a solid.",
+  say:"Salt, quartz and wax are all solids, but they don’t act the same way when you hit them or heat them. Test each sample, compare the results, and then use the same tests to identify a mystery solid.",
+  art:t=>{ const a=-34*Math.abs(Math.sin(t*2)); return `<path d="M54 156L70 118H130L146 156Z" fill="#eef3f6" stroke="${INK}" stroke-width="2.5"/>`+`<g transform="rotate(${f(a)} 190 96)"><rect x="110" y="88" width="90" height="12" fill="#b9854f" stroke="${INK}" stroke-width="2"/><rect x="86" y="72" width="30" height="44" fill="#7a868d" stroke="${INK}" stroke-width="2.5"/></g>`+fire(268,158,.9)+big(100,190,"Brittle?",19)+big(282,190,"Melts easily?",19); }};
+C["b-compare#materials"]={p:"Use property data to choose the best material for a design.",
+  say:"Pots are made of metal, but their handles usually aren’t. Read what each design needs, and choose the material with properties that meet every requirement.",
+  art:t=>`<path d="M60 82H210V132Q210 156 186 156H84Q60 156 60 132Z" fill="#c9ced6" stroke="${INK}" stroke-width="3"/><rect x="210" y="90" width="112" height="18" rx="6" fill="${INK}"/>`+show(go(t,.6,1.1),big(135,126,"Metal",20))+show(go(t,1.4,1.9),big(268,144,"Metal?",20))};
+C["b-covalent#share"]={p:"Draw covalent bonds by sharing electrons until each atom has a full outer shell.",
+  say:"Two chlorine atoms each have 7 valence electrons, and each one needs 1 more. Move the atoms together so that they share electrons, and then redraw each shared pair as a line.",
+  art:t=>{ const g=70-go(t,.7,2)*36; return lew(180-g,104,"Cl",[2,1,2,2],50)+lew(180+g,104,"Cl",[2,2,2,1],50); }};
+C["b-covalent#nbonds"]={p:"Predict how many covalent bonds a nonmetal atom forms.",
+  say:"Oxygen needs 2 more electrons to fill its outer shell, and it usually forms 2 bonds. Draw the dot diagram for each nonmetal, and use it to predict the number of bonds.",
+  art:t=>show(go(t,.2,.7),lew(112,104,"N",[2,1,1,1],64))+show(go(t,1.1,1.6),big(262,112,"? bonds",30))};
+const bondsN=(x,y,n,g)=>Array.from({length:n},(_,i)=>`<path d="M${x-g} ${y+(i-(n-1)/2)*10}H${x+g}" stroke="${INK}" stroke-width="4"/>`).join("")+atom(x-g,y,20,"C")+atom(x+g,y,20,"C");
+C["b-covalent#ble"]={p:"Find out how the length of a covalent bond is related to its strength.",
+  say:"Two carbon atoms can share 2, 4 or 6 electrons. Compare a single, double and triple bond, and record how long each one is and how much energy it takes to break.",
+  art:t=>[1,2,3].map((n,i)=>show(go(t,.3+i*.6,.8+i*.6),bondsN(116,46+i*58,n,46)+big(264,53+i*58,["Single","Double","Triple"][i],20))).join("")};
+C["b-covname#cname"]={p:"Use prefixes to name covalent compounds and write their formulas.",
+  say:"Carbon monoxide has one oxygen atom, and carbon dioxide has two. The prefix tells you how many atoms there are. Use the prefix table to change formulas into names and names into formulas.",
+  art:t=>cards(t,[[44,34,120,60,"CO","#e2f4f8",28],[196,34,120,60,"CO₂","#e2f4f8",28]],{gap:.5})+show(go(t,1.6,2.1),big(104,146,"__oxide",24)+big(256,146,"__oxide",24))};
+C["b-covname#which"]={p:"Decide which naming rules a compound follows.",
+  say:"N₂O₄ needs prefixes in its name, but Na₂O doesn’t. Look for a metal in each formula, and choose the ionic rules or the covalent rules.",
+  art:bins(["Ionic rules","Covalent rules"],{fs:19})};
+C["b-geometry#octets"]={p:"Draw molecules that don’t follow the octet rule.",
+  say:"Boron is often stable with only 6 electrons around it, and sulfur can have 12. Count the valence electrons, place them, and check how many the central atom has.",
+  art:t=>{ const F6=[[0,-1],[.87,-.5],[.87,.5],[0,1],[-.87,.5],[-.87,-.5]]; return F6.map((q,i)=>show(go(t,.3+i*.3,.6+i*.3),`<path d="M${f(180+q[0]*24)} ${f(108+q[1]*24)}L${f(180+q[0]*56)} ${f(108+q[1]*56)}" stroke="${INK}" stroke-width="4"/>`+big(180+q[0]*76,117+q[1]*76,"F",28))).join("")+big(180,120,"S",34); }};
+C["b-geometry#repel"]={p:"Find out why electron pairs spread out around an atom.",
+  say:"If you tie several balloons together, they push each other into a shape. Electron pairs also push each other apart. Try to hold them close together, and see where they end up.",
+  art:t=>{ const u=go(t,.8,2.4); return [-90,-90+40+u*80,-90-40-u*80].map(a=>{ const r=a*Math.PI/180, x=180+Math.cos(r)*68, y=118+Math.sin(r)*68; return `<path d="M180 118L${f(x)} ${f(y)}" stroke="#7a868d" stroke-width="9"/>`+atom(x,y,20,"F"); }).join("")+atom(180,118,25,"B"); }};
+C["b-geometry#vsepr"]={p:"Predict the shape of a molecule from the bonds and lone pairs around its central atom.",
+  say:"Carbon dioxide and water both have three atoms, but one molecule is straight and the other is bent. Change the number of atoms and lone pairs, and turn the model to see its shape from every side.",
+  art:t=>show(go(t,.3,.8),mol(96,98,[[0,0,"C",0,24],[-50,0,"O",[0,0],20],[50,0,"O",[0,0],20]])+big(96,170,"Straight",19))+show(go(t,1.1,1.6),water(268,88,1.25)+big(268,170,"Bent",19))};
+C["b-geometry#shape"]={p:"Name the shape of a molecule from its Lewis structure.",
+  say:"A Lewis structure is flat on the page, but the molecule usually isn’t flat. Count the atoms and the lone pairs around the central atom, and use both numbers to name the shape.",
+  art:t=>big(180,112,"N",42)+`<path d="M150 98H112M210 98H248M180 122V152" stroke="${INK}" stroke-width="4"/><circle cx="173" cy="62" r="4.5" fill="${INK}"/><circle cx="187" cy="62" r="4.5" fill="${INK}"/>`+big(94,111,"H",36)+big(266,111,"H",36)+big(180,186,"H",36)+show(go(t,1,1.5),big(306,186,"Shape?",22))};
+C["b-imf#name"]={p:"Identify the strongest attraction between the particles of a substance.",
+  say:"Water, table salt and gasoline are held together in different ways. Zoom in on each substance, look at its particles, and name the strongest attraction between them.",
+  art:t=>water(100,82,1.2)+water(246,122,1.2)+show(go(t,.8,1.3),`<path d="M131 103L219 120" stroke="#c40000" stroke-width="4" stroke-dasharray="3 8" stroke-linecap="round"/>`+big(178,186,"Which attraction?",21))};
+C["b-imf#rank"]={p:"Put the intermolecular forces in order of strength.",
+  say:"All four of these forces can hold particles next to each other, but some are much stronger than others. Put them in order, with the strongest one first.",
+  art:t=>cards(t,[[20,40,154,48,"Dipole–dipole","#e2f4f8",17],[186,40,154,48,"Hydrogen bonding","#e2f4f8",15.5],[20,108,154,48,"London dispersion","#e2f4f8",15.5],[186,108,154,48,"Ion–dipole","#e2f4f8",17]],{gap:.4})};
+C["b-imf#orient"]={p:"Turn water molecules so that the correct end faces an ion.",
+  say:"When salt dissolves, water molecules surround each ion. Look at the charge on the ion and the partial charges in water, and turn each molecule so that opposite charges face each other.",
+  art:t=>{ const a=t*70; return `<g>${atom(180,108,28,"Na")}<circle cx="203" cy="85" r="11" fill="#fff" stroke="${INK}" stroke-width="1.6"/>${big(203,90,"+",15)}</g>`+[[74,108],[286,108]].map((q,i)=>`<g transform="rotate(${f(i?-a:a)} ${q[0]} ${q[1]})">${water(q[0],q[1]-6,1)}</g>`).join(""); }};
+C["b-imf#draw-imf"]={p:"Draw two molecules and show the attraction between them.",
+  say:"The slightly positive end of one HCl molecule is attracted to the slightly negative end of another. Draw two molecules, label the partial charges, and use a dotted line for the attraction.",
+  art:t=>[[64,1],[250,1]].map((q,i)=>show(go(t,.3+i*.6,.8+i*.6),mol(q[0]-8,104,[[0,0,"H",0,18],[52,0,"Cl",[0,0],27]]))).join("")+show(go(t,1.6,2.1),`<path d="M142 104H218" stroke="#c40000" stroke-width="4" stroke-dasharray="3 9" stroke-linecap="round"/>`)};
+C["b-imfprops#pl"]={p:"See how the potential energy changes when molecules are pulled apart.",
+  say:"It takes energy to separate two objects that attract each other, such as two magnets. Pull one molecule away from the other, and watch the blocks of potential energy as the distance changes.",
+  art:t=>{ const g=go(t,.8,3)*96; return water(82,104,1.15)+water(158+g,104,1.15)+`<path d="M${f(138+g)} 172H${f(178+g)}M${f(168+g)} 162L${f(180+g)} 172L${f(168+g)} 182" fill="none" stroke="#00853b" stroke-width="5"/>`; }};
+C["b-imfprops#boil"]={p:"Find out how intermolecular forces affect boiling point.",
+  say:"Butane boils below room temperature, but water has to be heated to 100 °C. Compare the molecules first and predict which liquid will boil first, and then heat them to check.",
+  art:t=>[60,180,300].map((x,i)=>cup3(x,100,[.7,.4,.12][i],t)+fire(x-10,190,.32)).join("")};
+const cup3=(x,y,b,t)=>`<rect x="${x-36}" y="${y-28}" width="72" height="70" fill="#cbe6f8"/>`+[0,1,2,3,4,5].map(i=>{ const q=(t*.6+i/6)%1; return i/6<b+.05?`<circle cx="${f(x-24+(i*37)%50)}" cy="${f(y+36-q*58)}" r="4.5" fill="#fff" stroke="${INK}" stroke-width="1.2"/>`:""; }).join("")+`<path d="M${x-36} ${y-58}V${y+42}H${x+36}V${y-58}" fill="none" stroke="${INK}" stroke-width="3"/>`;
+C["b-imfprops#penny"]={p:"Find out how intermolecular forces affect the number of drops that fit on a penny.",
+  say:"A penny can hold a surprising number of water drops before any of it spills. Make a prediction, add drops of each liquid, and compare how well their molecules hold on to each other.",
+  art:t=>{ const u=Math.min(1,t/3.5), h=8+u*28, q=(t*1.2)%1; return `<path d="M94 144A86 ${f(h)} 0 0 1 266 144Z" fill="#9fd0f2" stroke="#4f93c9" stroke-width="2.5"/><path d="M84 144H276V158H84Z" fill="#c8753d" stroke="${INK}" stroke-width="2.5"/><ellipse cx="180" cy="${f(26+q*(110-h))}" rx="7" ry="10" fill="#4f93c9"/>`; }};
+C["b-imfprops#visc"]={p:"Compare how quickly liquids with different intermolecular forces flow.",
+  say:"Water pours quickly and honey pours slowly. Drop a marble into three liquids at the same time, see which one slows it down the most, and look at the molecules to find out why.",
+  art:t=>[1.5,.7,.25].map((v,i)=>{ const x=66+i*114; return `<rect x="${x-26}" y="48" width="52" height="126" fill="${["#e3f2fb","#cbe6f8","#ffe28a"][i]}"/><path d="M${x-26} 30V174H${x+26}V30" fill="none" stroke="${INK}" stroke-width="3"/><circle cx="${x}" cy="${f(Math.min(161,56+Math.max(0,t-.5)*v*60))}" r="11" fill="#7048e8" stroke="${INK}" stroke-width="2"/>`; }).join("")};
+C["b-imfprops#dissolve"]={p:"Predict whether one substance will dissolve in another.",
+  say:"Water won’t wash grease off your hands very well without soap. Look at the particles of each pair, decide whether they are polar or nonpolar, and predict whether they will mix.",
+  art:t=>`<rect x="91.5" y="96" width="177" height="86.5" fill="#9fd0f2"/><rect x="91.5" y="60" width="177" height="36" fill="#ffe28a"/><path d="M90 30V184H270V30" fill="none" stroke="${INK}" stroke-width="3"/>`+big(180,86,"Oil",20)+big(180,146,"Water",20)+show(go(t,.9,1.4),big(312,108,"Mix?",22))};
+C["b-ionic#drawer"]={p:"Draw the Lewis structure of an ionic compound.",
+  say:"In table salt, each sodium atom gives an electron to a chlorine atom. Place the valence electrons, use arrows to transfer them, and redraw the ions with brackets and charges.",
+  art:t=>{ const u=go(t,.9,2.2); return lew(104,112,"Na",[0,0,0,0],50)+lew(250,112,"Cl",[2,2,2,0],50)+`<circle cx="${f(145+u*60)}" cy="${f(112-Math.sin(u*Math.PI)*46)}" r="4.5" fill="#c40000"/><circle cx="207" cy="${f(112-0)}" r="4" fill="${INK}" opacity="0"/>`+`<path d="M146 98Q174 48 202 98" fill="none" stroke="#c40000" stroke-width="2.5" stroke-dasharray="5 5"/>`; }};
+const piece=(x,y,s,n,c,plus)=>`<rect x="${x}" y="${y}" width="${n*52}" height="54" rx="3" fill="${c}" stroke="${INK}" stroke-width="2.5"/>`+big(x+n*26,y+36,s,24);
+C["b-ionname#snap"]={p:"Use the charges of ions to write the formula of an ionic compound.",
+  say:"A magnesium ion has a charge of 2+, and a chloride ion has a charge of 1−, so they can’t combine one to one. Fit the ion pieces together until the charges cancel, and write the formula.",
+  art:t=>{ const a=go(t,.5,1.2), b=go(t,1.4,2.1); return piece(128,46,"Mg²⁺",2,"#f6c3cc")+`<g transform="translate(${f(-90*(1-a))} ${f(40*(1-a))})">${piece(128,102,"Cl⁻",1,"#bfe3f5")}</g><g transform="translate(${f(90*(1-b))} ${f(40*(1-b))})">${piece(180,102,"Cl⁻",1,"#bfe3f5")}</g>`; }};
+C["b-ionname#nameit1"]={p:"Name Type I ionic compounds and write their formulas.",
+  say:"In NaCl, the metal keeps its name and the nonmetal’s name ends in -ide, so it is sodium chloride. Use the same rules to name each compound or to write its formula.",
+  art:t=>show(go(t,.2,.7),big(180,84,"MgBr₂",50))+show(go(t,1.2,1.7),big(180,156,"magnesium ______ide",25))};
+C["b-ionname#charge"]={p:"Find the charge of a metal that can form more than one ion.",
+  say:"Rust contains iron(III), but iron can also be iron(II). The nonmetal’s charge tells you which one you have. Use the total negative charge to work out the charge of each metal ion.",
+  art:t=>show(go(t,.2,.7),big(180,84,"Fe₂O₃",54))+show(go(t,1.1,1.6),big(118,160,"Fe: ?+",26))+show(go(t,1.7,2.2),big(242,160,"O: 2−",26))};
+C["b-ionname#nameit"]={p:"Name Type I and Type II ionic compounds, and write their formulas.",
+  say:"Zinc chloride doesn’t need a Roman numeral, but copper(II) chloride does. Check whether the metal has more than one possible charge before you write the name.",
+  art:t=>cards(t,[[34,40,136,60,"ZnCl₂","#e2f4f8",27],[190,40,136,60,"CuCl₂","#e2f4f8",27]],{gap:.5})+show(go(t,1.6,2.1),big(180,158,"Roman numeral?",24))};
+C["b-ionprops#push"]={p:"Find out why ionic crystals are brittle.",
+  say:"A grain of salt shatters if you hit it with a hammer. Push the top layers of the crystal sideways, and look at which charges end up next to each other.",
+  art:t=>layers(t,17,1)};
+C["b-ionprops#tester"]={p:"Find out which substances conduct electricity as solids, as liquids and when dissolved.",
+  say:"Salt is made of charged particles, but a dry pile of it won’t light a bulb. Dissolve or melt each sample, close the circuit, and look at what the particles are free to do.",
+  art:t=>`<path d="M90 108V186H270V108" fill="none" stroke="${INK}" stroke-width="3"/><rect x="91.5" y="130" width="177" height="54.5" fill="#cbe6f8"/><path d="M130 164V58H162M230 164V58H198" fill="none" stroke="${INK}" stroke-width="4"/><circle cx="180" cy="50" r="22" fill="${t>1.4?"#ffe28a":"#fff"}" stroke="${INK}" stroke-width="2.5"/><path d="M170 60L175 46L180 56L185 46L190 60" fill="none" stroke="${INK}" stroke-width="2"/>`+[[152,150,"+"],[180,166,"−"],[206,148,"+"],[110,160,"−"],[250,164,"+"]].map((q,i)=>ball2(q[0]+Math.sin(t*2+i)*4,q[1],9,q[2]==="+"?"#f6c3cc":"#bfe3f5",q[2],13)).join("")};
+C["b-ionprops#conduct"]={p:"Decide whether each sample will conduct electricity.",
+  say:"A sample conducts only when charged particles can move through it. Look at the phase of each sample, and decide whether its ions are free to move.",
+  art:bins(["Conducts","Does not|conduct"],{fs:20})};
+C["b-lewis-adv#counting"]={p:"Draw Lewis structures by counting valence electrons.",
+  say:"For large molecules, it is easier to count all of the valence electrons before you draw anything. Find the total, connect the atoms, and place the electrons that are left.",
+  art:t=>show(go(t,.2,.7),big(180,72,"NH₄⁺",48))+show(go(t,1.1,1.6),big(180,140,"5 + 4(1) − 1 = ? e⁻",27))};
+const no3=(d,x=180,y=108)=>[[0,-1],[-.87,.5],[.87,.5]].map((q,i)=>{ const a=[x+q[0]*22,y+q[1]*22], b=[x+q[0]*52,y+q[1]*52], n=[-q[1]*5,q[0]*5]; return (i===d?[1,-1]:[0]).map(k=>`<path d="M${f(a[0]+n[0]*k)} ${f(a[1]+n[1]*k)}L${f(b[0]+n[0]*k)} ${f(b[1]+n[1]*k)}" stroke="${INK}" stroke-width="4"/>`).join("")+big(x+q[0]*70,y+q[1]*70+11,"O",32); }).join("")+big(x,y+12,"N",34);
+C["b-lewis-adv#resonance"]={p:"Compare the resonance structures of an ion with the real ion.",
+  say:"You can draw the double bond in nitrate in three different places, but the real ion never switches between them. Compare the three drawings, and then look at the real ion.",
+  art:t=>no3(Math.floor(t/1.1)%3)};
+C["b-lewis-adv#resdraw"]={p:"Draw every resonance structure of a molecule or ion.",
+  say:"If a double bond could go in more than one place, draw each possibility. Move the double bond, check that every atom has 8 electrons, and save each structure that you find.",
+  art:t=>no3(-1,104)+show(go(t,.9,1.4),big(270,118,"How many?",25))};
+C["b-lewis#drawer"]={p:"Draw the Lewis structure of a molecule one step at a time.",
+  say:"The dots around each atom show the electrons it can share. Place the atoms, circle the pairs that they share, and then redraw the molecule with lines for the bonds.",
+  art:t=>{ const g=go(t,.6,1.6); return lew(180,100,"O",[2,1,2,1],54)+lew(80+g*42,100,"H",[0,g>.9?1:1,0,0],46)+lew(280-g*42,100,"H",[0,0,0,1],46)+show(go(t,1.9,2.4),`<ellipse cx="146" cy="100" rx="13" ry="20" fill="none" stroke="#c40000" stroke-width="3"/><ellipse cx="214" cy="100" rx="13" ry="20" fill="none" stroke="#c40000" stroke-width="3"/>`); }};
+C["b-lewis#builder"]={p:"Draw a complete Lewis structure on your own.",
+  say:"Now you will draw the whole structure without steps. Place the atoms, bonds and lone pairs, and check that every atom has a full outer shell before you submit it.",
+  art:t=>box(70,26,220,150,"#fff")+show(go(t,.4,.9),big(180,118,"H₂O = ?",36))};
+C["b-metallic#push"]={p:"Find out why metals bend instead of shattering.",
+  say:"You can hammer copper into a thin sheet, but salt breaks into pieces. Push the layers of a metal, and watch what the mobile electrons do as the atoms move.",
+  art:t=>{ let s=layers(t,34,0); return s+Array.from({length:11},(_,i)=>{ const x=105+(i*71)%170, y=67+(i%3)*34; return `<circle cx="${f(x+Math.sin(t*2+i*2)*8)}" cy="${f(y+Math.cos(t*2.3+i)*2)}" r="4" fill="#ffd200" stroke="${INK}" stroke-width="1"/>`; }).join(""); }};
+C["b-metallic#alloy"]={p:"Find out why mixing in atoms of a different size makes a metal harder.",
+  say:"Pure iron is softer than steel, which is iron with a small amount of carbon. Add atoms of a second element to a metal, and test how easily its layers slide.",
+  art:t=>{ let s=""; for(let r=0;r<4;r++) for(let c=0;c<6;c++) s+=ball2(82+c*39,48+r*39,19,"#c9ced6",""); return s+[[1,0],[3,1],[4,2],[0,2],[2,1]].map((q,i)=>show(go(t,.5+i*.4,.8+i*.4),ball2(101.5+q[0]*39,67.5+q[1]*39,7.5,"#3a3f44",""))).join(""); }};
+C["b-molpol#field"]={p:"Find out which molecules line up in an electric field.",
+  say:"A thin stream of water bends toward a charged balloon, because its molecules are polar. Turn on the electric field, and see which molecules line up and which ones don’t.",
+  art:t=>{ const u=go(t,1,2.2); return `<rect x="28" y="26" width="16" height="158" fill="#f6c3cc" stroke="${INK}" stroke-width="2.5"/><rect x="316" y="26" width="16" height="158" fill="#bfe3f5" stroke="${INK}" stroke-width="2.5"/>`+show(u,[50,105,160].map(y=>big(36,y+6,"+",17)+big(324,y+6,"−",17)).join(""))+[[112,66,200],[232,62,60],[108,146,300],[236,146,130]].map(q=>`<g transform="rotate(${f(-90+(1-u)*q[2])} ${q[0]} ${q[1]})">${water(q[0],q[1]-6,.85)}</g>`).join(""); }};
+C["b-molpol#hydrate"]=Object.assign({},C["b-imf#orient"],{p:"Arrange water molecules around an ion.",say:"Salt disappears into water because the water molecules pull its ions apart and surround them. Place the molecules around the ion, and turn each one so that the correct end faces it."});
+C["b-molpol#predict"]={p:"Decide whether a molecule is polar or nonpolar.",
+  say:"Carbon dioxide has polar bonds, but the whole molecule is nonpolar. Check the bonds first, and then check whether the molecule is symmetrical.",
+  art:t=>show(go(t,.3,.8),mol(96,92,[[0,0,"C",0,24],[-50,0,"O",[0,0],20],[50,0,"O",[0,0],20]]))+show(go(t,1,1.5),water(268,82,1.25))+show(go(t,1.8,2.3),big(180,180,"Is it symmetrical?",22))};
+C["b-naming#namer"]={p:"Use a flowchart to name ionic and covalent compounds.",
+  say:"CaCl₂ is calcium chloride, but SCl₂ is sulfur dichloride. The rules depend on the type of compound. Start at the top of the flowchart, and follow it to the name.",
+  art:t=>show(go(t,.2,.6),box(110,20,140,46,"#ffe9a8")+big(180,49,"CaCl₂",22))+show(go(t,1,1.4),`<path d="M150 66L98 104M210 66L262 104" stroke="${INK}" stroke-width="3"/>`+box(36,104,124,46,"#e2f4f8")+big(98,133,"Ionic?",20)+box(200,104,124,46,"#e2f4f8")+big(262,133,"Covalent?",20))+show(go(t,1.9,2.3),big(180,192,"Name: ?",22))};
+C["b-naming#formulas"]={p:"Use a flowchart to write the formulas of compounds.",
+  say:"You need charges to write the formula of aluminum oxide, but the formula of carbon dioxide is already in its name. Decide which kind of compound it is, and follow the flowchart.",
+  art:t=>show(go(t,.2,.6),box(80,20,200,46,"#ffe9a8")+big(180,49,"aluminum oxide",20))+show(go(t,1,1.4),`<path d="M150 66L98 104M210 66L262 104" stroke="${INK}" stroke-width="3"/>`+box(36,104,124,46,"#e2f4f8")+big(98,133,"Ionic?",20)+box(200,104,124,46,"#e2f4f8")+big(262,133,"Covalent?",20))+show(go(t,1.9,2.3),big(180,192,"Formula: ?",22))};
+C["b-network#heat"]={p:"Compare how a molecular solid and a network solid melt.",
+  say:"Iodine turns to a gas with a little heat, but quartz has to be heated to about 1700 °C before it melts. Raise the temperature, and see what has to come apart in each solid.",
+  art:t=>{ const j=Math.min(5,t*1.4); return [0,1,2,3,4,5].map(i=>{ const x=42+(i%2)*62, y=48+Math.floor(i/2)*40, w=Math.sin(t*9+i)*j; return mol(f(x+w)*1,y,[[0,0,"I",0,13],[24,0,"I",[0,0],13]]); }).join("")+(()=>{ let s=""; for(let r=0;r<3;r++) for(let c=0;c<4;c++){ const x=222+c*34,y=48+r*40; s+=(c<3?`<path d="M${x} ${y}h34" stroke="${INK}" stroke-width="4"/>`:"")+(r<2?`<path d="M${x} ${y}v40" stroke="${INK}" stroke-width="4"/>`:""); } for(let r=0;r<3;r++) for(let c=0;c<4;c++) s+=atom(222+c*34,48+r*40,12,(r+c)%2?"O":"Si"); return s; })()+big(86,186,"Molecular",18)+big(273,186,"Network",18); }};
+C["b-network#sortnet"]={p:"Decide whether a covalent substance is made of molecules or a network.",
+  say:"Sugar and diamond are both held together by covalent bonds, but you can melt sugar on a stove. Use the picture and the properties to sort each substance.",
+  art:bins(["Molecules","Network"],{fs:21})};
+C["b-poly#spot"]={p:"Find and name the polyatomic ion in a compound.",
+  say:"Baking soda is NaHCO₃, and everything after the Na is one ion. Look for a polyatomic ion from the list in each formula, and name it.",
+  art:t=>show(go(t,.2,.7),big(180,116,"NaHCO₃",56))+show(go(t,1.4,1.9),`<rect x="146" y="60" width="164" height="86" rx="6" fill="none" stroke="#c40000" stroke-width="4"/>`+big(228,180,"Name?",22))};
+C["b-poly#draw-ion"]={p:"Draw the Lewis structure of a polyatomic ion.",
+  say:"The hydroxide ion has one more electron than its atoms bring with them, and that is where its negative charge comes from. Draw the ion, and put brackets and the charge around it.",
+  art:t=>`<path d="M118 46H102V160H118M242 46H258V160H242" fill="none" stroke="${INK}" stroke-width="4"/>`+lew(152,103,"O",[2,0,2,2],46)+`<path d="M174 103H200" stroke="${INK}" stroke-width="4"/>`+big(220,119,"H",44)+show(go(t,.9,1.4),big(278,62,"?",30))};
+C["b-poly#psnap"]={p:"Combine polyatomic ions to write formulas and names.",
+  say:"A calcium ion needs two hydroxide ions, so the formula is Ca(OH)₂. Fit the ion pieces together, and keep each polyatomic ion as one piece.",
+  art:t=>{ const a=go(t,.5,1.2), b=go(t,1.4,2.1); return piece(128,46,"Ca²⁺",2,"#f6c3cc")+`<g transform="translate(${f(-90*(1-a))} ${f(40*(1-a))})">${piece(128,102,"",1,"#bfe3f5")+big(154,136,"OH⁻",20)}</g><g transform="translate(${f(90*(1-b))} ${f(40*(1-b))})">${piece(180,102,"",1,"#bfe3f5")+big(206,136,"OH⁻",20)}</g>`; }};
+C["b-strength#series"]={p:"Compare the length and strength of different bonds.",
+  say:"The two atoms in an H–F bond are close together, and the atoms in an H–I bond are farther apart. Measure how much energy it takes to break each bond, and look for a pattern.",
+  art:t=>["F","Cl","Br","I"].map((s,i)=>show(go(t,.3+i*.45,.7+i*.45),mol(70+(i%2)*160,64+(i>1?88:0),[[0,0,"H",0,17],[42+i*6,0,s,[0,0],20+i*4]]))).join("")};
+C["b-strength#stronger"]={p:"Decide which of two bonds is stronger, and explain why.",
+  say:"You can compare two bonds without looking up their energies. Look at the number of shared pairs and the sizes of the atoms, choose the stronger bond, and choose the reason.",
+  art:t=>show(go(t,.3,.8),bondsN(96,96,1,42))+show(go(t,1,1.5),bondsN(264,96,3,34))+show(go(t,1.8,2.3),big(180,178,"Which is stronger?",22))};
+[["g-maker","b-bonds#maker"],["g-pol","b-molpol#predict"],["g-cond","b-ionprops#conduct"],["g-imf","b-imf#name"]].forEach(q=>same("b-practice#"+q[0],q[1]));
+C["b-practice#g-mys"]=Object.assign({},C["b-compare#plab"],{say:"Test a solid and use the results to decide what type of substance it is. Choose Mystery mode when you are ready, and identify a sample without seeing its name."});
+C["b-practice#g-sprint"]={p:"Name compounds and write formulas for 60 seconds.",
+  say:"You have 60 seconds to name as many compounds and write as many formulas as you can. Look for a metal first, so that you know which rules to use.",
+  art:t=>`<circle cx="100" cy="108" r="58" fill="#fff" stroke="${INK}" stroke-width="4"/><path d="M100 108L${f(100+Math.sin(t*1.2)*44)} ${f(108-Math.cos(t*1.2)*44)}" stroke="#c40000" stroke-width="5" stroke-linecap="round"/><circle cx="100" cy="108" r="6" fill="${INK}"/>`+cards(t,[[196,44,130,46,"K₂S","#e2f4f8",24],[196,118,130,46,"N₂O₅","#e2f4f8",24]])};
+
+C["r-balancing#balance"]={p:"Balance a chemical equation by changing its coefficients.",
+  say:"Atoms can’t appear or disappear in a reaction, so both sides need the same number of each one. Change the coefficients, and use the table to check each element.",
+  art:t=>show(go(t,.2,.7),big(180,86,"_ H₂ + _ O₂ → _ H₂O",28))+show(go(t,1.1,1.6),big(180,156,"H: 2 = 2     O: 2 ≠ 1",23))};
+C["r-balancing#build-reaction"]={p:"Write a balanced equation from a description of a reaction.",
+  say:"Magnesium burns with a white light so bright that it was once used for camera flashes. Read the description, write the formulas of the reactants and products, and balance the equation.",
+  art:t=>show(go(t,.3,.9),`<path d="M180 20L194 70L244 44L212 90L268 104L212 118L244 164L194 138L180 188L166 138L116 164L148 118L92 104L148 90L116 44L166 70Z" fill="#fff6c9" stroke="#e0b400" stroke-width="3" stroke-linejoin="round"/>`)+big(180,113,"Mg",28)};
+C["r-bonds#breakmake"]={p:"Follow the energy of a reaction as bonds break and new bonds form.",
+  say:"Before two molecules can become something new, their old bonds have to break. Pull the atoms apart, put them together as the products, and compare the energy of each step.",
+  art:t=>{ const u=go(t,.8,2.4)*18; return atom(82-u,72,22,"H")+atom(118+u,72,22,"H")+atom(82-u,142,28,"Cl")+atom(126+u,142,28,"Cl")+(u<4?`<path d="M100 72H100" stroke="${INK}"/>`:"")+arrow(218,108,0,30,24)+show(go(t,2.6,3),big(284,120,"?",52)); }};
+const PE=(d,q)=>t=>{ const u=go(t,.8,2); return `<path d="M52 24V188H336" fill="none" stroke="${INK}" stroke-width="2.5"/><g transform="translate(34 106) rotate(-90)">${big(0,0,"Potential energy",16)}</g><path d="M74 100H164" stroke="${INK}" stroke-width="5"/>`+big(119,90,"Reactants",16)+`<path d="M222 ${f(100+d*u)}H318" stroke="#c40000" stroke-width="5"/>`+big(270,90+d*u,"Products",16)+show(go(t,2.1,2.6),big(193,Math.abs(d)>1?100+d/2+34*Math.sign(-d)*0+6:100,q,20)); };
+C["r-bonds#pebuild"]={p:"Draw a potential energy diagram from an equation and its ΔH.",
+  say:"If a reaction releases heat, the products end up with less potential energy than the reactants had. Read the equation, and place the products line where it belongs.",
+  art:t=>`<path d="M52 24V188H336" fill="none" stroke="${INK}" stroke-width="2.5"/><g transform="translate(34 106) rotate(-90)">${big(0,0,"Potential energy",16)}</g><path d="M74 108H164" stroke="${INK}" stroke-width="5"/>`+big(119,98,"Reactants",16)+(()=>{ const y=108+Math.sin(t*1.2)*52; return `<path d="M222 ${f(y)}H318" stroke="#c40000" stroke-width="5"/>`+big(270,y-10,"Products?",16); })()};
+C["r-bonds#dh"]={p:"Find the new ΔH when a chemical equation is changed.",
+  say:"Burning two candles releases twice as much heat as burning one. If you double or reverse an equation, its ΔH changes too. Find out what was done to the equation, and work out the new ΔH.",
+  art:t=>show(go(t,.2,.7),big(180,62,"A + B → C",26)+big(180,96,"ΔH = −50 kJ",21))+show(go(t,1.4,1.9),big(180,152,"2A + 2B → 2C",26)+big(180,186,"ΔH = ?",21))};
+C["r-bonds#wells"]={p:"Compare how far the potential energy falls when different molecules form.",
+  say:"It takes more energy to climb out of a deep hole than a shallow one. Form the bonds in two molecules, and compare how far their potential energy falls.",
+  art:t=>{ const u=go(t,.6,2.2); return `<path d="M24 50H336" stroke="#7a868d" stroke-width="2.5" stroke-dasharray="8 6"/><path d="M30 50H66Q88 50 92 90Q96 116 104 116Q112 116 116 90Q120 50 142 50H176M184 50H220Q242 50 246 110Q250 176 258 176Q266 176 270 110Q274 50 296 50H330" fill="none" stroke="${INK}" stroke-width="3.5"/>`+ball2(104,38+u*65,11,"#2E75D6","")+ball2(258,38+u*125,11,"#E00000",""); }};
+C["r-bonds#tf"]={p:"Decide whether statements about bond energy and potential energy are true or false.",
+  say:"Many people think that breaking a bond releases energy. Read each statement carefully, and compare it with what you saw when bonds broke and formed.",
+  art:bins(["True","False"],{fs:24})};
+const bott=(x,cap)=>`<path d="M${x-14} 46V68L${x-34} 90V152H${x+34}V90L${x+14} 68V46" fill="#fff" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M${x-32.5} 118H${x+32.5}V150.5H${x-32.5}Z" fill="#cbe6f8"/>`+(cap?`<rect x="${x-18}" y="32" width="36" height="15" fill="#c40000" stroke="${INK}" stroke-width="2.5"/>`:"");
+C["r-conservation#flask"]={p:"Compare the mass of a reaction in an open bottle and in a closed bottle.",
+  say:"When you drop a tablet in water, it fizzes and seems to disappear. Predict what the balance will read, and then run the reaction in an open bottle and in a closed one.",
+  art:t=>bott(100,0)+bott(260,1)+[0,1,2,3].map(i=>{ const q=(t*.5+i/4)%1; return `<circle cx="${f(100+Math.sin(i*9+q*4)*8)}" cy="${f(140-q*120)}" r="5" fill="#fff" stroke="${INK}" stroke-width="1.5"/><circle cx="${f(260+Math.sin(i*9+q*4)*8)}" cy="${f(140-q*82)}" r="5" fill="#fff" stroke="${INK}" stroke-width="1.5"/>`; }).join("")+box(52,152,96,14,"#aeb8bf")+box(212,152,96,14,"#aeb8bf")+big(100,194,"Open",19)+big(260,194,"Closed",19)};
+C["r-conservation#missing"]={p:"Find the mass of one substance in a reaction from the masses of the others.",
+  say:"If you know the total mass of the reactants, you also know the total mass of the products. Put each mass where it belongs, and solve for the one that is missing.",
+  art:t=>cards(t,[[16,70,86,60,"4.0 g","#e2f4f8",22],[136,70,86,60,"32.0 g","#e2f4f8",22],[258,70,86,60,"? g","#ffe28a",22]],{gap:.5})+big(119,109,"+",26)+big(240,109,"→",26)};
+C["r-conservation#particles"]={p:"Draw the particles before and after a reaction.",
+  say:"Some rocket engines burn hydrogen with oxygen, and what comes out is water. Draw the molecules after the reaction, and make sure that every atom from before is still there.",
+  art:t=>box(20,36,140,128,"#fff")+box(200,36,140,128,"#fff")+[[48,66],[48,132]].map(q=>mol(q[0],q[1],[[0,0,"H",0,12],[21,0,"H",[0,0],12]])).join("")+mol(108,98,[[0,0,"O",0,15],[27,0,"O",[0,0],15]])+`<path d="M166 100H194M186 92L196 100L186 108" fill="none" stroke="${INK}" stroke-width="3"/>`+show(go(t,.9,1.4),big(270,120,"?",54))+big(90,192,"Before",18)+big(270,192,"After",18)};
+C["r-conservation#ebal"]={p:"Show where the energy is before and after a reaction.",
+  say:"A burning candle gives off energy, but that energy was already stored before you lit it. Place each part of the reaction in a bar, and check that the total energy stays the same.",
+  art:t=>{ const u=go(t,.6,2); return `<path d="M46 180H314" stroke="${INK}" stroke-width="3"/>`+`<rect x="80" y="${f(180-130)}" width="72" height="130" fill="#2E75D6" stroke="${INK}" stroke-width="2.5"/><rect x="208" y="${f(180-76)}" width="72" height="76" fill="#2E75D6" stroke="${INK}" stroke-width="2.5"/><rect x="208" y="${f(104-54*u)}" width="72" height="${f(54*u)}" fill="${HEAT}" stroke="${INK}" stroke-width="2.5"/>`+big(116,202,"Before",17)+big(244,202,"After",17); }};
+C["r-conservation#chg"]={p:"Decide whether an equation conserves charge.",
+  say:"The atoms in an equation can match even when the charges don’t. Add up the charge on each side, and decide whether the two totals are equal.",
+  art:t=>show(go(t,.2,.7),big(180,86,"Zn + Cu²⁺ → Zn²⁺ + Cu",26))+show(go(t,1.2,1.7),big(100,154,"Total: ?",23)+big(260,154,"Total: ?",23))};
+C["r-reactions#count"]=C["r-practice#g-count"]={p:"Count the atoms of each element in a chemical equation.",
+  say:"3H₂O means three water molecules, so there are six hydrogen atoms. Work out the atoms in one molecule first, and then multiply by the coefficient.",
+  art:t=>show(go(t,.2,.7),big(180,58,"3H₂O",40))+[0,1,2].map(i=>show(go(t,.9+i*.4,1.3+i*.4),water(72+i*108,112,1))).join("")+show(go(t,2.2,2.7),big(180,186,"H: ?     O: ?",24))};
+C["r-reactions#parts"]={p:"Identify the parts of a chemical equation.",
+  say:"An equation is a short way to write what happens in a reaction. Find the reactants, the products, the coefficients and the subscripts, and learn what each one tells you.",
+  art:t=>show(go(t,.2,.7),big(180,100,"2H₂ + O₂ → 2H₂O",36))+show(go(t,1.1,1.6),`<path d="M36 118V132H190V118" fill="none" stroke="#c40000" stroke-width="3"/>`+big(113,164,"?",28))+show(go(t,1.8,2.3),`<path d="M236 118V132H326V118" fill="none" stroke="#c40000" stroke-width="3"/>`+big(281,164,"?",28))};
+C["r-reactions#match"]={p:"Tell the difference between a coefficient and a subscript.",
+  say:"2O and O₂ both have two oxygen atoms, but they don’t mean the same thing. Look at which atoms are bonded in each picture, and choose the formula that matches.",
+  art:t=>box(24,40,140,100,"#fff")+box(196,40,140,100,"#fff")+atom(62,72,17,"O")+atom(124,108,17,"O")+mol(250,90,[[0,0,"O",0,17],[31,0,"O",[0,0],17]])+show(go(t,1,1.5),big(94,178,"2O or O₂?",21)+big(266,178,"2O or O₂?",21))};
+C["r-predict-comb#tests"]={p:"Use the products of combustion to find out which elements are in a fuel.",
+  say:"If you hold a cold glass over a candle flame, it fogs up. The products of burning are gases that you can’t see, so collect them, test them, and work out what was in the fuel.",
+  art:t=>`<path d="M130 24V104M230 24V104M130 24H230" stroke="${INK}" stroke-width="3" fill="none"/>`+fire(174,152,.42)+`<rect x="160" y="152" width="40" height="46" fill="#fff3df" stroke="${INK}" stroke-width="2.5"/>`+[[142,50],[158,38],[204,40],[218,58],[144,78],[217,84],[182,36]].map((q,i)=>show(go(t,.6+i*.35,1+i*.35),`<circle cx="${q[0]}" cy="${q[1]}" r="5" fill="#4f93c9"/>`)).join("")+show(go(t,2,2.5),big(292,72,"?",44))};
+C["r-predict-comb#burn"]={p:"Write and balance equations for combustion reactions.",
+  say:"A gas stove burns methane, CH₄, and a car burns gasoline. Complete combustion of either one makes the same two products. Write them, and then balance the equation.",
+  art:t=>show(go(t,.2,.7),big(180,72,"CH₄ + O₂ → ? + ?",32))+fire(170,192,1)};
+C["r-predict-rep#srgame"]={p:"Predict whether a single replacement reaction happens.",
+  say:"Zinc can replace copper in a solution, but copper can’t replace zinc. Find both elements on the activity series, decide whether a reaction happens, and write the products.",
+  art:t=>cards(t,[[36,20,96,38,"Mg","#fff",20],[36,60,96,38,"Zn","#ffe28a",20],[36,100,96,38,"Pb","#fff",20],[36,140,96,38,"Cu","#ffe28a",20]],{gap:.3})+show(go(t,1.6,2.1),big(244,92,"Zn + CuSO₄",25)+big(244,132,"→ ?",27))};
+const ionb=(x,y,r,s,q)=>atom(x,y,r,s)+`<circle cx="${f(x+r*.82)}" cy="${f(y-r*.82)}" r="11" fill="#fff" stroke="${INK}" stroke-width="1.6"/>`+big(x+r*.82,y-r*.82+5,q,15);
+C["r-predict-rep#drgame"]={p:"Predict the products of a double replacement reaction.",
+  say:"When two solutions mix, their ions can trade partners. Label the charges, combine the ions into new compounds, and use Table F to find out whether one of them is a solid.",
+  art:t=>{ const u=go(t,.9,2.2); return ionb(82,66,28,"Ag","+")+ionb(278,66,28,"Na","+")+ionb(82+u*196,150,28,"Br","−")+ionb(278-u*196,150,28,"Cl","−"); }};
+C["r-predict-rep#build-reaction"]={p:"Write a balanced equation for a double replacement reaction.",
+  say:"Two clear solutions can form a white solid as soon as you mix them. Read what happens, write the formulas with their states of matter, and balance the equation.",
+  art:t=>`<path d="M100 40V184H260V40" fill="none" stroke="${INK}" stroke-width="3"/><rect x="101.5" y="78" width="157" height="104.5" fill="#e3f2fb"/>`+Array.from({length:22},(_,i)=>{ const q=Math.min(1,Math.max(0,(t-.5-i*.1)*.5)); return t>.5+i*.1?`<circle cx="${112+(i*41)%138}" cy="${f(92+q*(82-(i%3)*7))}" r="5.5" fill="#fff" stroke="${INK}" stroke-width="1.5"/>`:""; }).join("")};
+C["r-predict-sd#predict"]={p:"Predict the products of synthesis and decomposition reactions.",
+  say:"In a synthesis reaction, two or more substances combine into one. In a decomposition reaction, one breaks down into more than one. Count the reactants first, and then predict the products.",
+  art:t=>show(go(t,.3,.8),big(180,82,"Na + Cl₂ → ?",34))+show(go(t,1.3,1.8),big(180,152,"H₂O → ? + ?",34))};
+C["r-predict-sd2#predict2"]={p:"Predict the products when oxides, chlorates and carbonates form or break down.",
+  say:"Limestone is heated to make lime for cement, and carbon dioxide escapes as a gas. Find the row of the table that fits each reaction, and use it to predict the products.",
+  art:t=>show(go(t,.3,.8),big(180,92,"CaCO₃ → ? + ?",34))+[-60,0,60].map((x,i)=>fire(172+x,186,.55)).join("")};
+C["r-soltable#drgame2"]={p:"Use a solubility table to predict whether a solid forms.",
+  say:"Milk of magnesia is cloudy because magnesium hydroxide doesn’t dissolve in water. Swap the ions to write the possible products, and check each one on the solubility table.",
+  art:t=>bins(["Dissolves","Forms a solid"],{fs:19})(t)};
+C["r-systems#boundary"]={p:"Find out what can enter or leave open, closed and isolated systems.",
+  say:"Hot coffee cools faster in an open mug than in a covered travel mug. Add a lid and insulation to the container, and watch what happens to its mass and its temperature.",
+  art:t=>`<path d="M112 66L122 184H222L232 66Z" fill="#fff" stroke="${INK}" stroke-width="3"/><path d="M115.5 90L122.5 182.5H221.5L228.5 90Z" fill="#b98552"/><path d="M230 90Q270 92 262 124Q256 146 226 148" fill="none" stroke="${INK}" stroke-width="7"/>`+[140,172,204].map((x,i)=>{ const q=(t*.5+i*.3)%1; return `<path d="M${x} ${f(60-q*24)}q8 -8 0 -16q-8 -8 0 -16" fill="none" stroke="#7a868d" stroke-width="3" opacity="${f(1-q)}"/>`; }).join("")};
+C["r-systems#classify"]={p:"Classify systems as open, closed or isolated.",
+  say:"A sealed water bottle keeps the water in, but it can still warm up in the sun. For each system, decide whether matter can get out and whether energy can get out.",
+  art:bins(["Open","Closed","Isolated"],{fs:20})};
+C["r-systems#flow"]={p:"Decide which way energy or matter moves between a system and its surroundings.",
+  say:"An instant cold pack feels cold because of the direction that heat is moving. Read each situation, and draw an arrow into the system or out of it.",
+  art:t=>`<rect x="110" y="52" width="140" height="104" fill="#fdecea" stroke="${INK}" stroke-width="2.5" stroke-dasharray="8 6"/>`+big(180,110,"System",22)+show(go(t,.7,1.2),arrow(106,104,0,56,26)+big(52,84,"In?",19))+show(go(t,1.4,1.9),arrow(316,104,0,56,26)+big(290,84,"Out?",19))+big(180,190,"Surroundings",18)};
+C["r-systems#sort"]=C["r-systems#sort"]={p:"Decide whether a reaction is endothermic or exothermic.",
+  say:"A hand warmer gets hot, and a cold pack gets cold. Read each reaction or description, and decide whether the system is absorbing heat or releasing it.",
+  art:bins(["Endothermic","Exothermic"],{fs:20})};
+C["r-types#classify"]={p:"Identify the type of reaction from its equation.",
+  say:"You can recognize most reactions by their patterns, such as two reactants becoming one product. Look at how many substances are on each side, and choose the type of reaction.",
+  art:t=>show(go(t,.3,.8),big(180,70,"A + B → AB",28))+show(go(t,1,1.5),big(180,118,"AB → A + B",28))+show(go(t,1.7,2.2),big(180,166,"A + BC → AC + B",28))};
+C["r-practice#g-bal"]=C["r-balancing#balance"];
 })();
