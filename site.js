@@ -29125,11 +29125,30 @@ const norm=s=>String(s).toLowerCase().replace(/[‐-–—−]/g,"-").replace(/\
 /* the newer IUPAC form: 2-pentene -> pent-2-ene, 2-propanol -> propan-2-ol, 2-pentanone -> pentan-2-one */
 const STEM="meth|eth|prop|but|pent|hex|hept|oct|non|dec";
 O.altName=function(n){ return n.replace(new RegExp(`(^|-)([\\d,]+)-(${STEM})(en|yn)e$`),"$3-$2-$4e").replace(new RegExp(`(^|-)([\\d,]+)-(${STEM})an(ol|one|amine)$`),"$3an-$2-$4").replace(new RegExp(`(^|-)([\\d,]+)-(${STEM})ane(di|tri)(ol|one)$`),"$3ane-$2-$4$5"); };
-function nameOK(input,ans){ const a=norm(input), b=norm(ans); if(!a) return false; if(a===b||a===norm(O.altName(ans))) return true;
-  /* locant 1 or 2 left off where the Regents name also leaves it off is fine; "2-propanone" and "1-propene" are accepted too */
-  if(a.replace(/\b[12]-/,"")===b) return true;
-  /* the two chains of an ether may be named in either order */
-  return etherSwap(a,b); }
+/* Checks a typed name. Returns {ok:true}, {ok:false} or {ask: a message}, when the molecule is right and only the form of the name is not (no try is used).
+   Right: the Regents name, the newer IUPAC form (propan-2-one), a number that is correct but not needed (1-propene, 2-propanone),
+   and a name without a number when it can mean only one molecule (methylpropane). */
+const COMMON={"isobutane":"2-methylpropane","neopentane":"2,2-dimethylpropane","isopentane":"2-methylbutane","ethylene":"ethene","propylene":"propene","isobutylene":"2-methylpropene","isobutene":"2-methylpropene","acetylene":"ethyne","chloroform":"trichloromethane","methyl alcohol":"methanol","wood alcohol":"methanol","ethyl alcohol":"ethanol","grain alcohol":"ethanol","propyl alcohol":"1-propanol","isopropyl alcohol":"2-propanol","rubbing alcohol":"2-propanol","isopropanol":"2-propanol","ethylene glycol":"1,2-ethanediol","tert-butyl alcohol":"2-methyl-2-propanol","tert-butanol":"2-methyl-2-propanol","t-butanol":"2-methyl-2-propanol","glycerol":"1,2,3-propanetriol","glycerin":"1,2,3-propanetriol",
+  "methylamine":"methanamine","aminomethane":"methanamine","ethylamine":"ethanamine","aminoethane":"ethanamine","propylamine":"1-propanamine","isopropylamine":"2-propanamine","formaldehyde":"methanal","acetaldehyde":"ethanal","propionaldehyde":"propanal","butyraldehyde":"butanal","acetone":"propanone","dimethyl ketone":"propanone","ethyl methyl ketone":"butanone","methyl ethyl ketone":"butanone","diethyl ketone":"3-pentanone","formic acid":"methanoic acid","acetic acid":"ethanoic acid","vinegar":"ethanoic acid","propionic acid":"propanoic acid","butyric acid":"butanoic acid","methyl formate":"methyl methanoate","ethyl formate":"ethyl methanoate","methyl acetate":"methyl ethanoate","ethyl acetate":"ethyl ethanoate","propyl acetate":"propyl ethanoate","formamide":"methanamide","acetamide":"ethanamide","propionamide":"propanamide","toluene":"methylbenzene","hydroxybenzene":"phenol",
+  "methyl chloride":"chloromethane","ethyl chloride":"chloroethane","propyl chloride":"1-chloropropane","isopropyl chloride":"2-chloropropane","methyl bromide":"bromomethane","ethyl bromide":"bromoethane","propyl bromide":"1-bromopropane","isopropyl bromide":"2-bromopropane","methyl iodide":"iodomethane"};
+const ONLYONE={"2-methylpropane":1,"2-methylbutane":1,"2,2-dimethylpropane":1,"2-methylpropene":1,"2-methyl-1-propene":1,"2-butanone":1,"2-propanone":1};
+/* the newer IUPAC form, turned back into the Regents form */
+const regents=n=>n.replace(/\.+$/,"").replace(/^n-/,"").replace(new RegExp(`(^|-|yl|o)(${STEM})-([\\d,]+)-(ene|yne)$`),(m,p,st,l,e)=>`${p}${p&&p!=="-"?"-":""}${l}-${st}${e}`)
+  .replace(new RegExp(`(^|-|yl|o)(${STEM})an-([\\d,]+)-(ol|one|amine)$`),(m,p,st,l,e)=>`${p}${p&&p!=="-"?"-":""}${l}-${st}an${e}`)
+  .replace(new RegExp(`(^|-|yl|o)(${STEM})ane-([\\d,]+)-(di|tri)(ol|one)$`),(m,p,st,l,d,e)=>`${p}${p&&p!=="-"?"-":""}${l}-${st}ane${d}${e}`);
+const alkoxy=n=>{ const m=/^(\w+)yl (?:(\w+)yl )?ether$/.exec(n)||/^(di)(\w+)yl ether$/.exec(n); if(!m) return ""; const L=/^di/.test(m[1])?[m[1].slice(2)||m[2],m[1].slice(2)||m[2]]:[m[1],m[2]||m[1]]; if(L.some(x=>PRE.indexOf(x)<1)) return ""; L.sort((x,y)=>PRE.indexOf(x)-PRE.indexOf(y)); return `${PRE.indexOf(L[1])>2?"1-":""}${L[0]}oxy${L[1]}ane`; };
+O.checkName=function(input,ans){ const b=norm(ans), t=norm(input).replace(/\.+$/,""); if(!t) return {ok:false}; const a=regents(t);
+  /* a number the Regents name leaves out: it has to be the correct one */
+  const loc=/anone$/.test(b)?"2":"1", ONE=/^(?:tri|di|tetra)?(?:chloro|bromo|fluoro|iodo)*meth(?:ane|anol)$/;
+  const bare=n=>{ let r=n; if(!/\d/.test(b)||/^\d[\d,]*-(methyl|ethyl)[a-z]+$/.test(b)) r=r.replace(new RegExp(`(^|-)${loc}-(?=(?:cyclo)?(?:${STEM}|chloro|bromo|fluoro|iodo))`),(m,p)=>""); return r.replace(/^1(,1)+-/,(m)=>ONE.test(b)?"":m); };
+  const forms=[b]; if(ONLYONE[b]) forms.push(b.replace(/^[\d,]+-/,"")); const ox=alkoxy(b); if(ox) forms.push(ox);
+  const hit=n=>forms.includes(n)||forms.includes(bare(n))||etherSwap(n,b);
+  if(hit(a)) return {ok:true};
+  const st=a.replace(/^\(?(cis|trans|e|z)\)?-/,""); if(st!==a&&hit(st)) return {ask:"Leave out cis or trans. This question asks only for the name of the chain and its numbers."};
+  if(COMMON[t]&&norm(COMMON[t])===b||COMMON[t]&&forms.includes(bare(norm(COMMON[t])))) return {ask:"That is a common name for this molecule. Type its IUPAC name."};
+  const sq=n=>n.replace(/[\s,-]/g,""); if([...forms,norm(O.altName(ans))].some(f=>sq(f)===sq(t)||sq(f)===sq(bare(a)))) return {ask:"The parts of the name are right. Check the spaces, hyphens and commas. Numbers are joined to words with hyphens and separated by commas, as in 2,3-dimethylpentane."};
+  return {ok:false}; };
+function nameOK(input,ans){ return O.checkName(input,ans).ok===true; }
 const etherSwap=(a,b)=>/ ether$/.test(a)&&/ ether$/.test(b)&&a!==b&&a.split(" ").sort().join(" ")===b.split(" ").sort().join(" ");
 function nameDiag(input,ans,m){ const a=norm(input), b=norm(ans), out=[]; const cls=O.classify(m);
   const ends={alkane:"ane",alkene:"ene",alkyne:"yne",alcohol:"ol",ald:"al",ketone:"one",acid:"oic acid",ester:"oate",amine:"amine",amide:"amide",ether:"ether",cycloalkane:"ane",cycloalkene:"ene"};
@@ -29166,7 +29185,8 @@ O.NameGame=function(host,o={}){ const pools=o.pools||["alkane"]; let pool=pools[
     draw(); const inp=A.$("input",box); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") check(); }); A.$("button.btn:not(.ghost)",box).addEventListener("click",check);
     A.$('[data-r="show"]',box).addEventListener("click",()=>{ g.lose(); inp.value=cur.name; inp.className="og-in"; g.msg(`The name is <b>${cur.name}</b>.`+(O.condensed(cur.m)?` Condensed formula: ${O.cond(cur.m)}.`:""),"bad"); }); }
   function check(){ const inp=A.$("input",box); if(!inp.value.trim()){ g.msg("Type a name first.","bad"); return; }
-    if(nameOK(inp.value,cur.name)){ inp.className="og-in ok"; g.win(); g.msg(ok(`<b>${cur.name}</b>`+(etherSwap(norm(inp.value),norm(cur.name))?". The two chains can be named in either order.":norm(inp.value)!==norm(cur.name)?` (written in the Regents style as ${cur.name})`:"")),"good"); g.later(next,1800); }
+    const ck=O.checkName(inp.value,cur.name); if(ck.ask){ inp.className="og-in"; g.msg(ck.ask,"warn"); return; }
+    if(ck.ok){ inp.className="og-in ok"; g.win(); g.msg(ok(`<b>${cur.name}</b>`+(etherSwap(norm(inp.value),norm(cur.name))?". The two chains can be named in either order.":norm(inp.value)!==norm(cur.name)?` (written in the Regents style as ${cur.name})`:"")),"good"); g.later(next,1800); }
     else { inp.className="og-in no"; g.lose(); g.msg(nameDiag(inp.value,cur.name,cur.m).join("<br>"),"bad"); } }
   next(); return {next}; };
 
