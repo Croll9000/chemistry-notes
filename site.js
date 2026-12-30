@@ -5557,32 +5557,36 @@ B.lensSVG=(x,y,r,inner,cap)=>`<defs><clipPath id="lensclip"><circle cx="${x}" cy
 /* Viscosity race (round 2): drag the magnifier onto a cylinder to see its molecules */
 /* B.ViscRace: old version removed (p25) */
 
-/* Drops on a Penny (round 2): a drop falls each time, the dome grows to the rim, then the dome breaks and spills; zoom in on the surface */
+/* Drops on a Penny (round 3, class data): a drop falls each time, the dome grows to the rim, then the dome breaks and spills; zoom in on the surface */
 B.PennyDrops=function(host){
-  const LIQ={water:{lab:"Water",max:38,why:"Water molecules hold onto each other with hydrogen bonds, so the surface can stretch into a tall dome.",col:"#9fd0ef"},alc:{lab:"Rubbing alcohol",max:12,why:"Each alcohol molecule has only one O–H group, so the attractions between molecules are weaker and the dome collapses sooner.",col:"#d9e9f2"},soap:{lab:"Soapy water",max:17,why:"Soap molecules crowd the surface and get between water molecules, weakening the attractions at the surface.",col:"#cfe6d8"}};
-  let key="water", n=0, spilled=false, zoom=false, fall=null, spillT=0; const results={};
-  const g=A.Game(host,{how:"Choose a liquid and add drops to the penny one at a time. How many fit before it spills? Turn on the magnifier to see the molecules at the surface. (Counts are typical classroom results.)",score:false});
-  g.seg("Liquid",Object.entries(LIQ).map(([k,v])=>[k,v.lab]),key,v=>{ key=v; n=0; spilled=false; fall=null; g.msg(""); });
-  const add=()=>{ if(spilled||fall) return; fall=performance.now(); };
-  g.button("Add a drop",add); g.button("+5 drops",()=>{ for(let i=0;i<5&&!spilled;i++){ n++; check(); } },"ghost"); g.button("Start over",()=>{ n=0; spilled=false; fall=null; g.msg(""); },"ghost");
+  /* five trials for each liquid, copied from a completed class lab sheet hosted by the University of Maryland (source on the page) */
+  const LIQ={water:{lab:"Water",d:[37,38,28,35,34],why:"Water molecules hold onto each other with hydrogen bonds, so the surface can stretch into a tall dome.",col:"#9fd0ef"},alc:{lab:"Rubbing alcohol (70%)",d:[18,25,21,25,26],why:"Each alcohol molecule has only one O–H group, so the attractions between molecules are weaker and the dome collapses sooner.",col:"#d9e9f2"},soap:{lab:"Soapy water",d:[15,12,15,20,9],why:"Soap molecules crowd the surface and get between water molecules, weakening the attractions at the surface.",col:"#cfe6d8"}};
+  const NT=5, TOP=38; let key="water", n=0, spilled=false, zoom=false, fall=null, spillT=0; const done={water:0,alc:0,soap:0};
+  const g=A.Game(host,{how:"Choose a liquid and add drops to the penny one at a time. How many fit before it spills? Run five trials of each liquid. Turn on the magnifier to see the molecules at the surface.<br><b>About the numbers:</b> the counts come from a completed class lab sheet for this experiment with real pennies. The counts for one liquid vary from trial to trial, so an average is used to compare the liquids.",score:false});
+  const full=()=>done[key]>=NT&&!spilled, max=()=>LIQ[key].d[Math.min(NT-1,spilled?done[key]-1:done[key])];
+  const clear=()=>{ n=0; spilled=false; fall=null; g.msg(full()?`You have all five trials for ${LIQ[key].lab.toLowerCase()}. Choose another liquid.`:""); };
+  g.seg("Liquid",Object.entries(LIQ).map(([k,v])=>[k,v.lab]),key,v=>{ key=v; clear(); });
+  const ready=()=>{ if(spilled) g.msg("The penny is wet. Press <b>Dry the penny</b> to start the next trial."); else if(full()) clear(); return !spilled&&!full(); };
+  g.button("Add a drop",()=>{ if(fall||!ready()) return; fall=performance.now(); }); g.button("+5 drops",()=>{ if(!ready()) return; for(let i=0;i<5&&!spilled;i++){ n++; check(); } },"ghost"); g.button("Dry the penny",clear,"ghost");
   { const lab=A.h("label",{class:"chk"}); lab.innerHTML=`<input type="checkbox"> Magnifier`; lab.querySelector("input").addEventListener("change",e=>{ zoom=e.target.checked; }); g.opts.appendChild(lab); }
   g.stage.innerHTML=`<svg class="sim" viewBox="0 0 560 270" role="img" aria-label="A penny with a dome of liquid on it"></svg>${B.imfKey(["hb","ldf"])}<div class="tbl-wrap pd-t"></div>`;
-  const svg=g.stage.querySelector("svg");
-  function check(){ if(n>LIQ[key].max){ n=LIQ[key].max+1; spilled=true; spillT=performance.now(); results[key]=LIQ[key].max; g.msg(`Spilled on drop ${LIQ[key].max+1}: the penny held ${LIQ[key].max} drops. ${LIQ[key].why}`,key==="water"?"good":""); table(); } }
-  function table(){ g.stage.querySelector(".pd-t").innerHTML=Object.keys(results).length?`<table class="nt" style="max-width:420px;margin:6px auto 0"><tr><th>Liquid</th><th>Drops held before spilling</th></tr>${Object.entries(results).map(([k,v])=>`<tr><td>${LIQ[k].lab}</td><td>${v}</td></tr>`).join("")}</table>`:""; }
+  const svg=g.stage.querySelector("svg"), mean=k=>(LIQ[k].d.reduce((a,b)=>a+b,0)/NT).toFixed(1);
+  function check(){ const m=max(); if(n>m){ n=m; fall=null; spilled=true; spillT=performance.now(); done[key]++; const left=NT-done[key], all=Object.values(done).every(v=>v>=NT);
+    g.msg(`Trial ${done[key]}: the penny held ${m} drops, and drop ${m+1} spilled it. ${LIQ[key].why}${all?" <b>On average, water held the most drops, since its molecules attract each other most strongly.</b>":left?` ${left} more trial${left>1?"s":""} for this liquid.`:" Now choose another liquid."}`); table(); } }
+  function table(){ g.stage.querySelector(".pd-t").innerHTML=`<table class="nt" style="max-width:620px;margin:6px auto 0"><tr><th>Drops held</th>${[1,2,3,4,5].map(i=>`<th>Trial ${i}</th>`).join("")}<th>Average</th></tr>${Object.entries(LIQ).map(([k,v])=>`<tr><td>${v.lab}</td>${v.d.map((x,i)=>`<td>${i<done[k]?x:""}</td>`).join("")}<td><b>${done[k]>=NT?mean(k):""}</b></td></tr>`).join("")}</table>`; }
   function draw(now){ if(!host.isConnected) return; const L=LIQ[key], cx=230, py=200, rx=130;
     if(fall&&now-fall>420){ fall=null; n++; check(); }
-    const f=Math.min(1,Math.min(n,L.max)/L.max), sp=spilled?Math.min(1,(now-spillT)/900):0;
+    const f=n/TOP, sp=spilled?Math.min(1,(now-spillT)/900):0;
     let s=`<rect width="560" height="270" fill="#fff"/><ellipse cx="${cx}" cy="${py+14}" rx="${rx+70}" ry="30" fill="#efe7da"/>`;
     if(spilled) s+=`<ellipse cx="${cx}" cy="${py+14}" rx="${rx+20+sp*55}" ry="${22+sp*10}" fill="${L.col}" opacity=".85" stroke="#5aa5d6" stroke-width="1.2"/>`;
     s+=`<ellipse cx="${cx}" cy="${py+6}" rx="${rx}" ry="22" fill="#b5651d" stroke="#7a3e10" stroke-width="2"/><ellipse cx="${cx}" cy="${py}" rx="${rx}" ry="22" fill="#d4874a" stroke="#7a3e10" stroke-width="2"/><ellipse cx="${cx}" cy="${py}" rx="${rx-14}" ry="16" fill="none" stroke="#b86b34" stroke-width="1.5"/>`;
-    if(n){ /* the dome: its footprint spreads to the rim first, then it gets taller */ const foot=spilled? rx : Math.min(rx, 40+f*3*rx), h=spilled? 6*(1-sp)+4 : 6+f*86;
+    if(n){ /* the dome: its footprint spreads to the rim first, then it gets taller. Its height depends only on the number of drops. */ const foot=spilled? rx : Math.min(rx, 40+f*5*rx), h=spilled? 6*(1-sp)+4 : 6+f*86;
       s+=`<path d="M${cx-foot} ${py}C${cx-foot} ${py-h*1.35} ${cx+foot} ${py-h*1.35} ${cx+foot} ${py}A${foot} ${foot*22/rx} 0 0 1 ${cx-foot} ${py}Z" fill="${L.col}" opacity=".9" stroke="#5aa5d6" stroke-width="1.5"/><path d="M${cx-foot*.5} ${py-h*.75}q${foot*.25} ${-h*.25} ${foot*.5} ${-h*.12}" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>`;
       if(spilled) s+=`<path d="M${cx-rx} ${py}q-14 ${10+sp*6} -26 ${16+sp*4}M${cx+rx} ${py}q14 ${10+sp*6} 26 ${16+sp*4}" stroke="#5aa5d6" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>`; }
     /* dropper and a falling drop */
     s+=`<path d="M${cx-8} 10h16v26l-8 10l-8 -10z" fill="#e9eef1" stroke="#5f6b72" stroke-width="2"/><rect x="${cx-10}" y="2" width="20" height="10" rx="3" fill="#5f6b72"/>`;
     if(fall){ const u=(now-fall)/420, y=50+u*u*(py-80-50); s+=`<path d="M${cx} ${y-8}q7 10 0 14q-7 -4 0 -14z" fill="${L.col}" stroke="#5aa5d6"/>`; }
-    s+=`<text x="16" y="34" font-family="Inter,Arial" font-size="15" font-weight="800">drops: ${Math.min(n,L.max)}${spilled?" (the next drop spilled it)":""}</text>`;
+    s+=`<text x="16" y="34" font-family="Inter,Arial" font-size="15" font-weight="800">drops: ${n}</text>`;
     if(zoom){ const c=B.ZOOMCAP[key]; s+=`<path d="M${cx+50} ${py-30}L412 120" stroke="#2c3438" stroke-width="1.5" stroke-dasharray="4 3"/><g>${B.lensSVG(470,78,60,B.zoomLiquid(key,now/1000),typeof c==="function"?c():c,560)}</g>`; }
     svg.innerHTML=s; requestAnimationFrame(draw); }
   table(); requestAnimationFrame(draw); };
@@ -6028,24 +6032,29 @@ B.ZOOMCAP={water:()=>{ const c=zcount("water"); return `Water, H₂O · ${c.coun
 const cap=k=>typeof B.ZOOMCAP[k]==="function"?B.ZOOMCAP[k]():B.ZOOMCAP[k];
 
 /* ---------- Viscosity race: hexane, water, glycerol (fastest to slowest) ---------- */
+/* fall times are calculated, not measured: a glass bead (1.0 mm wide, 2.5 g/cm³) falling 25 cm from rest, with Schiller–Naumann drag and the added mass of the
+   liquid. Viscosities at 25 °C from the CRC Handbook: hexane 0.300, water 0.890, glycerol 934 mPa·s. The clock runs at half speed for the first 2 s, then fast. */
 B.ViscRace=function(host){
-  const LQ=[["hex","Hexane","C₆H₁₄",.35,"#fbf6e2"],["water","Water","H₂O",1,"#cfe9f8"],["glyc","Glycerol","C₃H₈O₃",900,"#eef3f6"]];
-  let t=0, on=false, last=0, lens=[600,96];
-  const g=A.Game(host,{how:"Drop a marble into each liquid at the same time. Drag the magnifying glass onto a cylinder to zoom in on its molecules and count the attractions between them.",score:false});
-  g.button("Drop the marbles",()=>{ t=0; on=true; last=performance.now(); });
-  g.stage.innerHTML=`<svg class="sim" viewBox="0 0 700 330" style="touch-action:none" role="img" aria-label="Three tall cylinders of liquid with a marble sinking in each, and a magnifying glass"></svg>${B.imfKey(["hb","ldf"])}`;
+  const LQ=[["hex","Hexane","C₆H₁₄",.98,"#fbf6e2","0.98 s"],["water","Water","H₂O",1.7,"#cfe9f8","1.7 s"],["glyc","Glycerol","C₃H₈O₃",346,"#eef3f6","346 s"]], END=346;
+  let t=0, on=false, last=0, lens=[600,96], said=0;
+  const g=A.Game(host,{how:"Drop a small glass bead into each liquid at the same time. Drag the magnifying glass onto a cylinder to zoom in on its molecules and count the attractions between them.<br><b>About the numbers:</b> the times are calculated from the measured viscosity and density of each liquid at 25 °C, for a bead 1.0 mm wide falling 25 cm. The beads are drawn larger than they are.",score:false});
+  g.button("Drop the beads",()=>{ t=0; said=0; on=true; last=performance.now(); g.msg("The clock runs at half speed, since the first two beads fall quickly."); });
+  g.stage.innerHTML=`<svg class="sim" viewBox="0 0 700 330" style="touch-action:none" role="img" aria-label="Three tall cylinders of liquid with a glass bead sinking in each, and a magnifying glass"></svg>${B.imfKey(["hb","ldf"])}`;
   const svg=g.stage.querySelector("svg"), X=i=>90+i*150;
   B.svgDrag(svg,"[data-lens]",{onMove:(el,x,y)=>{ lens=[Math.max(70,Math.min(630,x)),Math.max(70,Math.min(200,y))]; },onDrop:()=>{},onTap:()=>{ const i=LQ.findIndex((q,k)=>Math.abs(lens[0]-X(k))<50); lens=[X((i+1)%3),110]; }});
-  function draw(now){ if(!host.isConnected) return; if(on){ t+=(now-last)/1000; last=now; } let s=`<rect width="700" height="330" fill="#fff"/>`;
-    LQ.forEach(([k,lb,f,v,c],i)=>{ const x=X(i), depth=Math.min(1,t*.5/Math.sqrt(v));
-      s+=`<rect x="${x-36}" y="30" width="72" height="210" fill="${c}" stroke="#1b2328" stroke-width="2.5"/><circle cx="${x}" cy="${44+depth*180}" r="11" fill="#5f6b72" stroke="#000"/><circle cx="${x-3}" cy="${41+depth*180}" r="3" fill="#fff" opacity=".7"/><text x="${x}" y="260" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="800">${lb}</text><text x="${x}" y="276" text-anchor="middle" font-family="Inter,Arial" font-size="11" fill="#5f6b72">${f}</text>`;
-      if(on) s+=`<text x="${x}" y="22" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="700" fill="${depth>=1?"#00843c":"#5f6b72"}">${depth>=1?"reached the bottom":"falling…"}</text>`; });
+  function draw(now){ if(!host.isConnected) return; if(on){ const dt=Math.min(.1,(now-last)/1000); last=now; t=Math.min(END,t+dt*(t<2?.5:Math.min(35,1+(t-2)*2))); }
+    if(on&&t>1.7&&said<1){ said=1; g.msg("Hexane is fastest: its nonpolar molecules attract each other only with weak London forces. Water is next: its molecules form hydrogen bonds. The bead in glycerol has barely moved, so the clock now runs up to 35 times faster than real time."); }
+    if(on&&t>=END&&said<2){ said=2; g.msg("Glycerol is slowest. Its bead took 346 s, almost 6 minutes. Three O–H groups per molecule make many hydrogen bonds, so the molecules hold on to each other and resist flowing."); }
+    let s=`<rect width="700" height="330" fill="#fff"/>`; const started=on||t>0;
+    LQ.forEach(([k,lb,f,T,c,tt],i)=>{ const x=X(i), depth=Math.min(1,t/T);
+      s+=`<rect x="${x-36}" y="30" width="72" height="210" fill="${c}" stroke="#1b2328" stroke-width="2.5"/><circle cx="${x}" cy="${44+depth*180}" r="11" fill="#5f6b72" stroke="#000"/><circle cx="${x-3}" cy="${41+depth*180}" r="3" fill="#fff" opacity=".7"/><text x="${x}" y="260" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="800">${lb}</text><text x="${x}" y="276" text-anchor="middle" font-family="Inter,Arial" font-size="12" fill="#5f6b72">${f}</text>`;
+      if(started) s+=`<text x="${x}" y="20" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="800" fill="${depth>=1?"#00843c":"#5f6b72"}">${depth>=1?"bottom: "+tt:"falling…"}</text>`; });
+    if(started) s+=`<text x="240" y="312" text-anchor="middle" font-family="Inter,Arial" font-size="17" font-weight="800" fill="#1b2328">Time: ${t<10?t.toFixed(1):Math.floor(t)} s</text>`;
     const over=LQ.findIndex((q,i)=>Math.abs(lens[0]-X(i))<46&&lens[1]<250);
     s+=`<g data-lens="1" style="cursor:grab">${B.lensSVG(lens[0],lens[1],62,over>=0?B.zoomLiquid(LQ[over][0],now/1000):"",over>=0?cap(LQ[over][0]):"",700)}</g>`;
     if(over<0) s+=`<text x="${lens[0]}" y="${lens[1]+4}" text-anchor="middle" font-family="Inter,Arial" font-size="11" font-weight="700" fill="#2c3438">drag me</text>`;
-    svg.innerHTML=s; if(on&&t>1) g.msg("Hexane is fastest: its nonpolar molecules attract each other only with weak London forces. Water is next: hydrogen bonds. Glycerol is slowest: three O–H groups per molecule make many hydrogen bonds, so the molecules hold on to each other and resist flowing.","");
-    requestAnimationFrame(draw); }
-  requestAnimationFrame(draw); };
+    svg.innerHTML=s; requestAnimationFrame(draw); }
+  requestAnimationFrame(draw); host._vr={skip:v=>{ t=v; }}; };
 
 /* ---------- Boiling race: halogens and other molecules in separate runs; every flask has a magnified particle view ---------- */
 B.BOILGROUPS={hal:{lab:"Halogens",items:[["F2","F₂",-188],["Cl2","Cl₂",-34],["Br2","Br₂",59]]},oth:{lab:"Other molecules",items:[["CH4","CH₄",-162],["HCl","HCl",-85],["NH3","NH₃",-33],["H2O","H₂O",100]]}};
@@ -7188,14 +7197,18 @@ R.FlaskLab=function(host){ let mode="open", t=-1; const M0=155.00, CO2=2.62;
 
 /* ---------- Open, Closed or Isolated? (round 5 drawing) ---------- */
 R.SystemSim=function(host){ let lid=false, ins=false;
-  const g=A.Game(host,{how:"Hot water in a beaker is the system. Put the lid on to stop matter from leaving. Add an insulated jacket to stop energy from leaving. The thermometer and the balance show what crosses the boundary.",score:false});
+  const g=A.Game(host,{how:"Hot water in a beaker is the system. Put the lid on to stop matter from leaving. Add an insulated jacket to stop energy from leaving. The thermometer and the balance show what crosses the boundary.<br><b>About the numbers:</b> the temperatures and masses are calculated for 250 g of water at 80 °C left in a 20 °C room for 30 minutes. The jacket is a perfect insulator here, which no real jacket is.",score:false});
   const lb=A.h("label",{class:"chk"}); lb.innerHTML=`<input type="checkbox"> Lid on`; lb.querySelector("input").addEventListener("change",e=>{ lid=e.target.checked; ts=performance.now(); }); g.opts.appendChild(lb);
   const ib=A.h("label",{class:"chk"}); ib.innerHTML=`<input type="checkbox"> Insulated jacket`; ib.querySelector("input").addEventListener("change",e=>{ ins=e.target.checked; ts=performance.now(); }); g.opts.appendChild(ib);
   g.button("Start over",()=>{ ts=performance.now(); },"ghost");
   g.stage.innerHTML=`<svg class="sim" viewBox="0 0 600 330" role="img" aria-label="A beaker of hot water on a balance; steam and heat may leave depending on the lid and insulation"></svg>`;
   const svg=g.stage.querySelector("svg"); let ts=performance.now();
+  /* temperature (°C) and mass (g) every 10 s for 30 min: evaporation (mass transfer coefficient 5 mm/s, air at 50% relative humidity, vapor pressure from the
+     Magnus equation, 2.33 kJ/g) and energy lost through the surface, the lid and the walls (8 to 10 W/m²·K) for a beaker 7 cm wide */
+  const run=[[0,0],[1,0],[0,1],[1,1]].map(([L,J])=>{ let q=80, m=250; const o=[[q,m]], TOP=3.85e-3, SIDE=.0143, rho=c=>611.2*Math.exp(17.62*c/(243.12+c))/(461.5*(c+273.15));
+    for(let i=0;i<180;i++){ let w=0, e=0; if(!L){ e=.005*TOP*(rho(q)-.5*rho(20)); w+=e*2.33e6+10*TOP*(q-20); } else if(!J) w+=8*TOP*(q-20); if(!J) w+=10*(SIDE+TOP)*(q-20); q-=w*10/(m*4.18); m-=e*1e4; o.push([q,m]); } return o; });
   const T=(x,y,s,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||"start"}" font-family="Inter,Arial" font-size="${o.fs||13}" font-weight="${o.w||700}" fill="${o.c||"#1b2328"}">${s}</text>`;
-  function draw(now){ if(!host.isConnected) return; const t=(now-ts)/1000, k=Math.min(1,t/20), temp=80-(ins?0:45*k), mass=250-(lid?0:12*k), kind=lid&&ins?"isolated":lid?"closed":"open";
+  function draw(now){ if(!host.isConnected) return; const t=(now-ts)/1000, k=Math.min(1,t/20), [temp,mass]=run[(lid?1:0)+(ins?2:0)][Math.round(k*180)], kind=lid&&ins?"isolated":lid?"closed":"open";
     let s=`<rect width="600" height="330" fill="#fbf7f0"/><rect x="0" y="300" width="600" height="30" fill="#d9c9ac"/>`;
     const B=U.balanceAt(148,62,mass.toFixed(1)+" g",1.25); s+=B.svg; const bw=86, bx=B.cx-bw/2, bh=120, by=B.panY-bh-(ins?18:1); /* the jacket reaches 18 below the beaker */
     s+=U.beakerSVG(bx,by,bw,bh,{level:.62,jacket:ins,lid});
@@ -7203,8 +7216,9 @@ R.SystemSim=function(host){ let lid=false, ins=false;
     if(!ins) for(let i=0;i<6;i++){ const ph=((t*.7+i/6)%1), side=i%2?1:-1, x=B.cx+side*(68+ph*50), y=by+40+(i%3)*28; s+=`<g opacity="${(1-ph).toFixed(2)}">${AS.EN.heat(x,y,side>0?90:270,24)}</g>`; }
     s+=U.thermoAt(470,96,150,(temp-10)/80)+T(490,120,temp.toFixed(1)+" °C",{fs:13,w:800});
     s+=T(18,30,kind==="open"?"Open system":kind==="closed"?"Closed system":"Isolated system",{fs:17,w:800});
-    s+=`<text x="18" y="54" font-family="Inter,Arial" font-size="13" font-weight="600" fill="#5f6b72">Matter (steam) leaves: <tspan font-weight="800" fill="${lid?"#00843c":"#c40000"}">${lid?"no":"yes"}</tspan></text><text x="18" y="74" font-family="Inter,Arial" font-size="13" font-weight="600" fill="#5f6b72">Energy (heat) leaves: <tspan font-weight="800" fill="${ins?"#00843c":"#c40000"}">${ins?"no":"yes"}</tspan></text>`;
-    if(!lid&&ins) s+=T(18,94,"Steam still carries energy out the top:",{fs:12,c:"#b45f06"})+T(18,110,"this is still an open system.",{fs:12,c:"#b45f06"});
+    s+=`<text x="18" y="54" font-family="Inter,Arial" font-size="13" font-weight="600" fill="#5f6b72">Matter (steam) leaves: <tspan font-weight="800" fill="${lid?"#00843c":"#c40000"}">${lid?"no":"yes"}</tspan></text><text x="18" y="74" font-family="Inter,Arial" font-size="13" font-weight="600" fill="#5f6b72">Energy (heat) leaves: <tspan font-weight="800" fill="${lid&&ins?"#00843c":"#c40000"}">${lid&&ins?"no":"yes"}</tspan></text>`;
+    if(!lid&&ins) s+=T(18,96,"The steam carries",{fs:13,c:"#b45f06"})+T(18,116,"energy out.",{fs:13,c:"#b45f06"});
+    s+=T(490,150,`Time: ${Math.round(k*30)} min`,{fs:14,w:800});
     svg.innerHTML=s; requestAnimationFrame(draw); }
   requestAnimationFrame(draw); };
 
@@ -9746,27 +9760,35 @@ T.figConduct=()=>{ let s=`<defs><linearGradient id="t7g-m" x1="0" x2="1"><stop o
   return T.svg(660,400,s,"A copper bar and a plastic bar heated at one end for the same time. Mobile electrons carry heat quickly through the copper, so its far end is hot; the far end of the plastic bar is still near room temperature."); };
 
 /* ---------- thermal conductivity race: rods standing in hot water, a pat of butter on top of each ----------
-   k in W/(m·K): copper (CRC Handbook); aluminum, stainless steel, glass, polypropylene (August 2026 Regents, Figure 2). Melting times are illustrative. */
+   k in W/(m·K): copper (CRC Handbook); aluminum, stainless steel, glass, polypropylene (August 2026 Regents, Figure 2). The temperatures along each rod are calculated from k, density and specific heat for one-dimensional conduction,
+   with loss of energy to the air (10 W/m²·K). Rods 1.0 cm wide standing 10 cm out of the water; the butter melts at about 35 °C. */
 T.ConductRace=function(host){ const W=680,H=452, mats=T.CONDUCT;
-  host.innerHTML=`<div class="lab-b"><p class="how">Five rods stand in a pot of hot water (90 °C). A pat of butter sits on top of each rod. Press <b>Start</b>: which butter melts first?</p><div class="controls"><button class="btn" type="button" data-r="go">Start</button><button class="btn ghost" type="button" data-r="rs">Start over</button><span class="t7-read" data-r="tm"></span></div><div class="t7-cv-wrap"></div><div class="status" aria-live="polite"></div></div>`;
+  host.innerHTML=`<div class="lab-b"><p class="how">Five rods stand in a pot of hot water (90 °C). A pat of butter sits on top of each rod. Press <b>Start</b>: which butter melts first?</p><p class="how"><b>About the numbers:</b> the times are calculated for rods 1.0 cm wide that stand 10 cm above the water in a 20 °C room. The butter melts at about 35 °C. The clock runs faster than real time.</p><div class="controls"><button class="btn" type="button" data-r="go">Start</button><button class="btn ghost" type="button" data-r="rs">Start over</button><span class="t7-read" data-r="tm"></span></div><div class="t7-cv-wrap"></div><div class="status" aria-live="polite"></div></div>`;
   const cv=T.canvas(W,H,"Rods of five materials standing in hot water with butter on top"), c=cv.getContext("2d"); host.querySelector(".t7-cv-wrap").appendChild(cv);
-  const $=s=>host.querySelector(s), msg=$(".status"); let run=false, t=0; const prog=mats.map(()=>0), melted=mats.map(()=>null), drip=mats.map(()=>0);
+  const $=s=>host.querySelector(s), msg=$(".status"); let run=false, t=0; const NN=30, RC=[8960*385,2700*897,8000*500,2500*840,900*1900] /* density × specific heat, J/(m³·K) */, melted=mats.map(()=>null), drip=mats.map(()=>0);
+  let temp=[]; const cool=()=>{ temp=mats.map(()=>[90,...Array(NN).fill(20)]); melted.fill(null); drip.fill(0); }; cool();
+  const heat=(i,dt)=>{ const dx=.1/NN, a=mats[i][1]/RC[i], n=Math.ceil(dt/Math.min(.4*dx*dx/a,.5)), h=dt/n, loss=4*10/(RC[i]*.01);
+    for(let q=0;q<n;q++){ const o=temp[i], u=o.slice(); for(let j=1;j<=NN;j++) u[j]=o[j]+h*(a*(o[j-1]-2*o[j]+(j<NN?o[j+1]:o[NN-1]))/dx/dx-loss*(o[j]-20)); temp[i]=u; } };
+  const shade=(base,v)=>{ const f=Math.max(0,Math.min(1,(v-20)/70)), b=[1,3,5].map(k=>parseInt(base.slice(k,k+2),16)), r=[224,0,0]; return `rgb(${b.map((x,k)=>Math.round(x+(r[k]-x)*f)).join(",")})`; };
   const go=$('[data-r="go"]'), name=()=>{ const w=run?"Pause":"Start"; if(go.textContent!==w) go.textContent=w; };
-  go.addEventListener("click",()=>{ if(!run&&t>END){ t=0; prog.fill(0); melted.fill(null); drip.fill(0); msg.innerHTML=""; } run=!run; name(); if(run&&!msg.innerHTML) msg.innerHTML="Watch the color move up each rod. Which butter melts first?"; });
-  $('[data-r="rs"]').addEventListener("click",()=>{ run=false; name(); t=0; prog.fill(0); melted.fill(null); drip.fill(0); msg.innerHTML=""; });
-  const END=40, SP=2, /* the clock runs at twice real speed, so the race takes 20 s */ potX=70, potW=540, waterY=300, botY=380, topY=250, rodTop=80;
-  T.loop(cv,dt=>{ if(run){ dt*=SP; t+=dt; mats.forEach((m,i)=>{ prog[i]=Math.min(1,prog[i]+dt*.17*Math.sqrt(m[1]/401)); if(prog[i]>=1&&melted[i]==null) melted[i]=t; if(melted[i]!=null) drip[i]=Math.min(1,drip[i]+dt*.6); });
-      if(t>END){ run=false; name(); msg.innerHTML=`The metals melted their butter first: copper (k = 401) fastest, then aluminum (k = 205), then stainless steel (k = 16.2). Glass (k = 1.12) and plastic (k = 0.28) barely warmed up. <b>The higher the thermal conductivity, the faster heat travels through the material.</b>`; } }
+  go.addEventListener("click",()=>{ if(!run&&t>=END){ t=0; cool(); msg.innerHTML=""; } run=!run; name(); if(run&&!msg.innerHTML) msg.innerHTML="Watch the color move up each rod. Which butter melts first?"; });
+  $('[data-r="rs"]').addEventListener("click",()=>{ run=false; name(); t=0; cool(); msg.innerHTML=""; });
+  const END=900, /* 15 min: 4 times real speed for the first 30 s, then up to 80 times */ potX=70, potW=540, waterY=300, botY=380, topY=250, rodTop=80;
+  T.loop(cv,dt=>{ if(run){ const real=dt; dt=Math.min(END-t,dt*(t<30?4:Math.min(80,4+(t-30))));
+      const n=Math.max(1,Math.ceil(dt/.25)); for(let q=0;q<n;q++){ t+=dt/n; mats.forEach((m,i)=>{ heat(i,dt/n); if(temp[i][NN]>=35&&melted[i]==null) melted[i]=t; }); }
+      mats.forEach((m,i)=>{ if(melted[i]!=null) drip[i]=Math.min(1,drip[i]+real*1.2); });
+      if(melted[1]!=null&&melted[2]==null) msg.innerHTML="Copper and aluminum have melted their butter. The clock now runs faster to see whether the others catch up.";
+      if(t>=END-1e-6){ run=false; name(); msg.innerHTML=`The metals melted their butter: copper (k = 401) after ${melted[0].toFixed(0)} s, aluminum (k = 205) after ${melted[1].toFixed(0)} s and stainless steel (k = 16.2) after ${melted[2].toFixed(0)} s. The tops of the glass (k = 1.12) and plastic (k = 0.28) rods were still at room temperature after 15 minutes. <b>The higher the thermal conductivity, the faster heat travels through the material.</b>`; } }
     $('[data-r="tm"]').innerHTML=`Time: <b>${t.toFixed(0)} s</b>`;
     c.fillStyle="#fff"; c.fillRect(0,0,W,H);
     /* steam */ c.strokeStyle="#b9c4c9"; c.lineWidth=3; for(let k=0;k<4;k++){ const x=potX+163+k*96; c.beginPath(); for(let y=0;y<40;y+=2){ const xx=x+Math.sin(y/7+t*3+k)*6; y?c.lineTo(xx,topY-4-y):c.moveTo(xx,topY-4); } c.stroke(); }
-    /* rods */ mats.forEach((m,i)=>{ const x=potX+115+i*96, w=18; const g=c.createLinearGradient(0,waterY,0,rodTop); const p=prog[i];
-      g.addColorStop(0,"#E00000"); g.addColorStop(Math.max(.001,p*.85),T.tcol(70)); g.addColorStop(Math.min(.999,p*.85+.12),m[2]); g.addColorStop(1,m[2]);
+    /* rods */ mats.forEach((m,i)=>{ const x=potX+115+i*96, w=18; const g=c.createLinearGradient(0,waterY,0,rodTop);
+      for(let j=0;j<=NN;j+=2) g.addColorStop(j/NN,shade(m[2],temp[i][j]));
       c.fillStyle=g; c.fillRect(x-w/2,rodTop,w,botY-20-rodTop); c.lineWidth=2.5; c.strokeStyle=INK; c.strokeRect(x-w/2,rodTop,w,botY-20-rodTop);
       /* butter */ const bm=melted[i]!=null; c.fillStyle="#ffe58a"; c.strokeStyle=INK; c.lineWidth=2;
       if(!bm){ c.beginPath(); c.rect(x-16,rodTop-18,32,18); c.fill(); c.stroke(); }
       else { const dd=drip[i]; c.beginPath(); c.ellipse(x,rodTop-3,18,5,0,0,7); c.fill(); c.stroke(); c.beginPath(); c.moveTo(x-w/2,rodTop); c.quadraticCurveTo(x-w/2-6,rodTop+40*dd,x-w/2-1,rodTop+60*dd); c.lineTo(x-w/2+5,rodTop+50*dd); c.closePath(); c.fill(); c.stroke(); }
-      label(c,x,rodTop-30,bm?`melted ${melted[i].toFixed(0)} s`:"",{fs:12,c:"#c40000"});
+      label(c,x,rodTop-30,bm?`melted ${melted[i].toFixed(0)} s`:t>=END?`${temp[i][NN].toFixed(0)} °C`:"",{fs:13,c:bm?"#c40000":"#5f6b72"});
       label(c,x,botY+30-0,m[0].replace(" (polypropylene)",""),{fs:13}); label(c,x,botY+30+17,`k = ${m[1]}`,{fs:13,c:"#5f6b72",w:600}); });
     /* pot and water (drawn over the rod bottoms) */
     c.fillStyle="rgba(232,85,58,.30)"; c.fillRect(potX,waterY,potW,botY-waterY); c.lineWidth=4; c.strokeStyle=INK; c.beginPath(); c.moveTo(potX-10,topY); c.lineTo(potX,topY+6); c.lineTo(potX,botY); c.lineTo(potX+potW,botY); c.lineTo(potX+potW,topY+6); c.lineTo(potX+potW+10,topY); c.stroke();
@@ -14874,21 +14896,25 @@ Z.ConcSolve=function(host,o={}){ const types=o.types||["M"]; let P=null, step=1,
   host._cs={P:()=>P}; next(); };
 
 /* ---------- gas solubility: a sealed container of water under a piston (pressure) in a water bath (temperature) ---------- */
+/* mole fraction (× 1000) of CO₂ in water with 100 kPa of CO₂ above it: CRC Handbook, "Solubility of Selected Gases in Water".
+   Henry's law (solubility is proportional to pressure) extends it to 4 atm. The number of molecules drawn is in proportion to the solubility. */
+Z.CO2SOL={0:1.337,5:1.123,10:.950,15:.814,20:.704,25:.614,30:.541,35:.481,40:.431,45:.389,50:.354,55:.325,60:.300};
 Z.GasSolLab=function(host){ let P=1, Tc=20, last=0, mol=[], topD=null;
-  host.innerHTML=`<div class="lab-b"><p class="how">Carbon dioxide gas sits above water in a sealed container. Push the piston down to raise the pressure, and change the temperature of the water bath. Count the CO₂ molecules dissolved in the water.</p>
+  host.innerHTML=`<div class="lab-b"><p class="how">Carbon dioxide gas sits above water in a sealed container. Push the piston down to raise the pressure, and change the temperature of the water bath. Compare how much CO₂ dissolves.</p>
+   <p class="how"><b>About the numbers:</b> the grams of CO₂ come from published measurements. The number of molecules drawn in the water is in proportion to them.</p>
    <div class="controls g8-ctl"><label class="g8-sl"><span>Pressure</span><input type="range" min="1" max="4" step=".5" value="1" data-r="p"><b data-r="pv"></b></label><label class="g8-sl"><span>Temperature</span><input type="range" min="0" max="60" step="5" value="20" data-r="t"><b data-r="tv"></b></label></div>
    <div class="g8-row"><canvas width="420" height="380" class="z9-cv" aria-label="Carbon dioxide above and dissolved in water"></canvas><div class="g8-side"><div class="g8-key"><b>Key</b><span><svg width="34" height="14" aria-hidden="true"><circle cx="9" cy="7" r="4.4" fill="#E00000" stroke="#1b2328"/><circle cx="25" cy="7" r="4.4" fill="#E00000" stroke="#1b2328"/><circle cx="17" cy="7" r="4.6" fill="#3b4247" stroke="#1b2328"/></svg><em>CO<sub>2</sub> molecule (C dark gray, O red)</em></span></div><div class="g8-read" data-r="read" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div><div class="t7-card" data-r="info"></div></div></div></div>`;
   const cv=host.querySelector("canvas"), c=cv.getContext("2d"), $=k=>host.querySelector(`[data-r="${k}"]`); const N=26, rnd=T.rng(9);
-  const want=()=>Math.round(N*Math.min(.85,.18*P*Math.exp(-(Tc-20)/40)));
+  const frac=()=>Z.CO2SOL[Tc]/1000*1.01325*P, grams=()=>{ const x=frac(); return x/(1-x)*1000/18.015*44.01; }, want=()=>Math.max(1,Math.round(frac()*1000/5.42*22));
   for(let i=0;i<N;i++) mol.push({x:rnd(),y:rnd(),a:rnd()*6.283,inW:false,r:rnd()*3.1416,w:(rnd()-.5)*3});
   function read(){ $("pv").textContent=P.toFixed(1)+" atm"; $("tv").textContent=Tc+" °C"; const d=mol.filter(m=>m.inW).length;
-    $("read").innerHTML=`<div><small>CO₂ dissolved</small><b>${d} of ${N}</b></div><div><small>CO₂ in the gas</small><b>${N-d}</b></div>`;
-    $("info").innerHTML=`<b>${P>=3&&Tc<=10?"Most soluble":P<=1&&Tc>=50?"Least soluble":"Gas solubility"}</b><span>At ${P.toFixed(1)} atm and ${Tc} °C, ${want()} of the ${N} CO₂ molecules stay dissolved. ${P>1?"The higher pressure pushes more gas molecules into the water. ":""}${Tc>30?"In warm water, the dissolved molecules move fast enough to escape back into the gas. ":""}</span>`; }
+    $("read").innerHTML=`<div><small>CO₂ dissolved</small><b>${d} of ${N}</b></div><div><small>CO₂ in the gas</small><b>${N-d} of ${N}</b></div><div style="grid-column:1/-1"><small>CO₂ that can dissolve in 1000 g of water</small><b>${grams().toFixed(1)} g</b></div>`;
+    $("info").innerHTML=`<b>${P>=3&&Tc<=10?"Most soluble":P<=1&&Tc>=50?"Least soluble":"Gas solubility"}</b><span>At ${P.toFixed(1)} atm and ${Tc} °C, ${grams().toFixed(1)} g of CO₂ can dissolve in 1000 g of water. ${P>1?"The higher pressure pushes more gas molecules into the water. ":""}${Tc>30?"In warm water, the dissolved molecules move fast enough to escape back into the gas. ":""}</span>`; }
   function loop(now){ if(!host.isConnected) return; const dt=Math.min(.05,last?(now-last)/1000:0); last=now; const W=420,H=380, bx=60, bw=240, wl=250, bot=350; /* higher pressure: the piston is pushed farther down, squeezing the gas */ const topT=70+(P-1)/3*100; topD=topD==null?topT:topD+(topT-topD)*Math.min(1,dt*4); const top=topD;
     const target=want(); let d=mol.filter(m=>m.inW).length;
     if(d<target&&Math.random()<dt*9){ const m=mol.find(q=>!q.inW&&q.y>.7); if(m){ m.inW=true; m.y=.02; } } if(d>target&&Math.random()<dt*9){ const m=mol.find(q=>q.inW&&q.y<.3); if(m){ m.inW=false; m.y=.98; } }
     for(let i=0;i<mol.length;i++) for(let j=i+1;j<mol.length;j++){ const a=mol[i], q=mol[j]; if(a.inW!==q.inW) continue; const hgt=a.inW?(bot-wl-16):(wl-top-20), dx=(q.x-a.x)*(bw-20), dy=(q.y-a.y)*hgt, d=Math.hypot(dx,dy), md=27; if(d>0&&d<md){ const o=(md-d)/2; a.x-=dx/d*o/(bw-20); q.x+=dx/d*o/(bw-20); a.y-=dy/d*o/hgt; q.y+=dy/d*o/hgt; [a,q].forEach(m=>{ m.x=Math.max(0,Math.min(1,m.x)); m.y=Math.max(0,Math.min(1,m.y)); }); } }
-    const sp=.12*(1+Tc/60); mol.forEach(m=>{ m.r+=m.w*dt*(m.inW?.5:1)*(1+Tc/60); m.x+=Math.cos(m.a)*sp*dt*(m.inW?.5:1); m.y+=Math.sin(m.a)*sp*dt*(m.inW?.5:1)*1.4; if(m.x<0||m.x>1){ m.a=Math.PI-m.a; m.x=Math.max(0,Math.min(1,m.x)); } if(m.y<0||m.y>1){ m.a=-m.a; m.y=Math.max(0,Math.min(1,m.y)); } });
+    const sp=.12*(1+Tc/60); mol.forEach(m=>{ if(m.inW&&d>target) m.y-=dt*.3; /* extra gas rises out of the water */ m.r+=m.w*dt*(m.inW?.5:1)*(1+Tc/60); m.x+=Math.cos(m.a)*sp*dt*(m.inW?.5:1); m.y+=Math.sin(m.a)*sp*dt*(m.inW?.5:1)*1.4; if(m.x<0||m.x>1){ m.a=Math.PI-m.a; m.x=Math.max(0,Math.min(1,m.x)); } if(m.y<0||m.y>1){ m.a=-m.a; m.y=Math.max(0,Math.min(1,m.y)); } });
     c.fillStyle="#fff"; c.fillRect(0,0,W,H);
     /* water bath */ const bathC=Tc<=10?"#d6ebfb":Tc>=40?"#fde2d8":"#eef4f6"; c.fillStyle=bathC; c.fillRect(bx-28,wl-30,bw+56,bot-wl+44); c.strokeStyle=GRAY; c.lineWidth=2; c.strokeRect(bx-28,wl-30,bw+56,bot-wl+44);
     c.fillStyle="#f7fbfd"; c.fillRect(bx,top,bw,wl-top); c.fillStyle="#cfe5f6"; c.fillRect(bx,wl,bw,bot-wl);
@@ -14904,14 +14930,16 @@ Z.GasSolLab=function(host){ let P=1, Tc=20, last=0, mol=[], topD=null;
 
 /* ---------- rate of dissolving race ---------- */
 Z.RateRace=function(host){ let cfg={hot:false,crushed:false,stir:false}, runs=[], run=null, last=0;
-  host.innerHTML=`<div class="lab-b"><p class="how">Choose the conditions, then drop 5 g of sugar into 100 mL of water. The timer stops when all of the sugar has dissolved. Change one condition at a time and compare your times.</p>
-   <div class="controls"><span class="ctl-label">Water</span><div class="seg" data-r="hot"><button type="button" data-v="0" aria-pressed="true">Cold (10 °C)</button><button type="button" data-v="1" aria-pressed="false">Hot (70 °C)</button></div>
+  host.innerHTML=`<div class="lab-b"><p class="how">Choose the conditions, then drop 4.0 g of sugar (about one teaspoon) into the water. The timer stops when all of the sugar has dissolved. Change one condition at a time and compare your times. The clock runs faster than real time.</p>
+   <p class="how"><b>About the numbers:</b> the times come from a model. Granulated sugar stirred into cold and hot tap water takes 53 s and 21 s, the average times measured by people at home for the National Physical Laboratory in the United Kingdom. The times for a sugar cube and for water that is not stirred are estimates.</p>
+   <div class="controls"><span class="ctl-label">Water</span><div class="seg" data-r="hot"><button type="button" data-v="0" aria-pressed="true">Cold tap water</button><button type="button" data-v="1" aria-pressed="false">Hot tap water</button></div>
     <span class="ctl-label">Sugar</span><div class="seg" data-r="crushed"><button type="button" data-v="0" aria-pressed="true">Sugar cube</button><button type="button" data-v="1" aria-pressed="false">Granulated</button></div>
     <span class="ctl-label">Stirring</span><div class="seg" data-r="stir"><button type="button" data-v="0" aria-pressed="true">Off</button><button type="button" data-v="1" aria-pressed="false">On</button></div>
     <button type="button" class="btn" data-r="go">Drop in the sugar</button></div>
    <div class="g8-row"><canvas width="380" height="330" class="z9-cv" aria-label="Sugar dissolving in a beaker of water"></canvas><div class="g8-side"><table class="nt" data-r="tbl"></table><div class="t7-card" data-r="info"></div></div></div></div>`;
   const cv=host.querySelector("canvas"), c=cv.getContext("2d"), $=k=>host.querySelector(`[data-r="${k}"]`);
-  const time=()=>60/((cfg.hot?3:1)*(cfg.crushed?4:1)*(cfg.stir?3:1)); /* seconds, simulated */
+  /* seconds: stirred granulated sugar is measured (NPL, 2020: cold tap 53 s, hot tap 21 s); not stirring (3 times longer) and a cube (4 times longer) are estimates */
+  const time=()=>(cfg.hot?21:53)*(cfg.crushed?1:4)*(cfg.stir?1:3);
   ["hot","crushed","stir"].forEach(k=>A.$$(`[data-r="${k}"] button`,host).forEach(b=>b.addEventListener("click",()=>{ if(run) return; cfg[k]=b.dataset.v==="1"; A.$$(`[data-r="${k}"] button`,host).forEach(x=>x.setAttribute("aria-pressed",String(x===b))); })));
   function table(){ $("tbl").innerHTML=`<tr><th>Water</th><th>Sugar</th><th>Stirring</th><th>Time to dissolve</th></tr>`+(runs.length?runs.map(r=>`<tr><td>${r.hot?"hot":"cold"}</td><td>${r.crushed?"granulated":"cube"}</td><td>${r.stir?"on":"off"}</td><td class="mth">${r.t.toFixed(0)} s</td></tr>`).join(""):`<tr><td colspan="4" class="muted">No trials yet</td></tr>`);
     const both=[["hot",runs.some(r=>r.hot)&&runs.some(r=>!r.hot)],["crushed",runs.some(r=>r.crushed)&&runs.some(r=>!r.crushed)],["stir",runs.some(r=>r.stir)&&runs.some(r=>!r.stir)]], n=both.filter(b=>b[1]).length;
@@ -14919,7 +14947,7 @@ Z.RateRace=function(host){ let cfg={hot:false,crushed:false,stir:false}, runs=[]
   $("go").addEventListener("click",()=>{ if(run) return; const n=cfg.crushed?40:1; const rnd=T.rng(runs.length+3); run={cfg:{...cfg},t:0,T:time(),p:[...Array(n)].map(()=>({x:.3+rnd()*.4,y:0,vy:0,a:rnd()*6.28,r:cfg.crushed?1:1})),dots:[]}; });
   function loop(now){ if(!host.isConnected) return; const dt=Math.min(.05,last?(now-last)/1000:0); last=now; const W=380,H=330, bx=60,bw=220,top=40,wl=110,bot=300;
     c.fillStyle="#fff"; c.fillRect(0,0,W,H); const hot=run?run.cfg.hot:cfg.hot; Z.cvLiquid(c,bx,bw,wl,bot,hot?"#fdeee7":"#e5f1fb",hot?"#f9cdb9":"#bcdcf2");
-    if(run){ run.t+=dt*Math.min(8,run.T/6); /* up to 8 simulated seconds per real second; a trial lasts at least 6 s */ const f=Math.min(1,run.t/run.T), cr=run.cfg.crushed;
+    if(run){ run.t=Math.min(run.T,run.t+dt*run.T/(3+run.T/90)); /* a trial lasts 3 to 10 s on the screen, and a longer time still takes longer to watch */ const f=Math.min(1,run.t/run.T), cr=run.cfg.crushed;
       run.p.forEach(p=>{ p.vy+=dt*300; p.y=Math.min(bot-(cr?8:24),p.y+p.vy*dt); if(run.cfg.stir){ p.x+=Math.cos(now/400+p.a)*dt*.12; p.x=Math.max(.1,Math.min(.9,p.x)); } });
       if(Math.random()<dt*10*(1+f)) run.dots.push({x:.1+Math.random()*.8,y:.4+Math.random()*.6,a:Math.random()*6.28});
       run.dots.forEach(d=>{ d.x+=Math.cos(d.a)*dt*(run.cfg.stir?.12:.03); d.y+=Math.sin(d.a)*dt*(run.cfg.stir?.12:.03); if(d.x<.04||d.x>.96) d.a=Math.PI-d.a; if(d.y<.02||d.y>.98) d.a=-d.a; });
@@ -15446,12 +15474,13 @@ L.figControl=()=>{ const W=700,H=300; let s="";
   return T.svg(W,H,s,"Four bean plants in identical pots. The control group gets no fertilizer; three experimental groups get 1, 2 and 3 grams of fertilizer. Everything else is kept the same."); };
 
 /* ---------- LAB: Design a Fair Test ---------- */
-/* question: does water temperature change how long a sugar cube takes to dissolve? (illustrative times: faster in hotter water) */
+/* question: does water temperature change how long sugar takes to dissolve? The times come from a simple model, and the lab tells students so. */
 const OPTS={temp:[10,20,40,60,80],mass:[2,4],vol:[100,200],stir:["no","yes"]};
 const LAB={temp:"Water temperature (°C)",mass:"Mass of sugar (g)",vol:"Volume of water (mL)",stir:"Stirred?"};
 const timeFor=r=>{ /* seconds: hotter, smaller, more water and stirring all speed dissolving */ const base=300*Math.pow(.976,r.temp-10)*(r.mass/2)*(r.vol===200?.85:1)*(r.stir==="yes"?.45:1); return Math.round(base); };
 L.FairTest=function(host){ let rows=[{temp:20,mass:2,vol:100,stir:"no"},{temp:40,mass:4,vol:100,stir:"no"},{temp:60,mass:2,vol:200,stir:"no"},{temp:80,mass:2,vol:100,stir:"yes"}], ran=false;
   host.innerHTML=`<div class="lab-b"><p class="how"><b>Question:</b> Does the temperature of the water change how long it takes sugar to dissolve? A student planned the four trials below, but the plan is not a controlled experiment. Change the settings so the experiment answers the question, then press <b>Run the experiment</b>.</p>
+   <p class="how"><b>About the numbers:</b> the times in this lab come from a simple model and were not measured. In the model, as with real sugar, warmer water, less sugar, more water and stirring all make the sugar dissolve in less time.</p>
    <div class="tbl-wrap"><table class="nt ft-t"><tr><th>Trial</th>${Object.values(LAB).map(l=>`<th>${l}</th>`).join("")}<th>Time to dissolve (s)</th></tr>${rows.map((r,i)=>`<tr data-i="${i}"><td><b>${i+1}</b></td>${Object.keys(LAB).map(k=>`<td><select class="inp ft-s" data-k="${k}" aria-label="Trial ${i+1}: ${LAB[k]}">${OPTS[k].map(v=>`<option value="${v}"${String(r[k])===String(v)?" selected":""}>${v}</option>`).join("")}</select></td>`).join("")}<td class="ft-time" data-t="${i}">?</td></tr>`).join("")}</table></div>
    <div class="controls" style="justify-content:flex-end"><button type="button" class="btn" data-r="run">Run the experiment</button></div>
    <div class="status" data-r="msg" aria-live="polite">Look at each column. Which variable should change from trial to trial, and which should stay the same?</div>
@@ -17287,7 +17316,7 @@ K.FoodLab=function(host){ let q="temp", fridgeT=4, clock=0, running=false, raf=0
   const B=(d,t)=>d.loc?5*(1-Math.exp(-k(d)*t)):0;
   host.innerHTML=`<div class="lab-b fl3"><p class="lab-purpose"><b>Purpose:</b> Design a fair test to find out what speeds up or slows down the reaction that turns cut apple brown, collect your own data, and explain the results with collision theory.</p>
    <div class="fl3-intro"><p>When an apple is cut, compounds in the apple react with <b>oxygen</b> from the air and form brown products. This is the same kind of change that makes cut fruit and vegetables look old long before they are unsafe to eat. Grocery stores, restaurants and food companies all need to know how to slow it down.</p>
-   <p>You have four dishes of cut apple (A, B, C and D) and a kitchen with four places to store them. Choose a question, set up a <b>control</b> dish and <b>test</b> dishes, run the clock for 8 hours and score how brown each dish turns.</p></div>
+   <p>You have four dishes of cut apple (A, B, C and D) and a kitchen with four places to store them. Choose a question, set up a <b>control</b> dish and <b>test</b> dishes, run the clock for 8 hours and score how brown each dish turns.</p><p><b>About the numbers:</b> the browning scores come from a model and were not measured on real apples. In the model, the reaction goes about twice as fast for every 10 °C rise in temperature, which is true of many reactions near room temperature. The effects of slicing and of plastic wrap are estimates.</p></div>
    <div data-r="track"></div>
    <div class="fl3-card" data-r="qbox"><b class="fl3-t">1. Choose your question</b>${seg("q",Object.entries(QS).map(([a,o])=>[a,o.t]),q)}<p class="fl3-small" data-r="qv"></p></div>
    <div class="fl3-main"><div class="fl3-scene"><div data-r="scene"></div>
@@ -24315,7 +24344,7 @@ const li=([c,m])=>`<li class="${c}">${c==="ok"?"✔":c==="mid"?"•":"✘"} ${es
 CR.Sandbox=function(host){ const K=window.CERKit, S=window.SANDBOX; if(!K||!S) return; if(window.CERKIT_DICT&&!CR._dict){ K.setDict(window.CERKIT_DICT); CR._dict=1; }
   let iv="mat", rows=null, results=null, seed=1+Math.floor(Math.random()*997);
   const V=S.VARS, keys=Object.keys(V);
-  const g=A.Game(host,{how:"Choose a question, plan four conditions that change only that variable, and run three trials of each. Then write a claim, evidence and reasoning using your own data.",scoreText:()=>results?"Data collected":"Plan your test"});
+  const g=A.Game(host,{how:"Choose a question, plan four conditions that change only that variable, and run three trials of each. Then write a claim, evidence and reasoning using your own data.<br><b>About the numbers:</b> the melting times come from a simple model with small random differences between trials. They were not measured with real ice cubes.",scoreText:()=>results?"Data collected":"Plan your test"});
   g.seg("Question:",[["mat","Material"],["mass","Ice mass"],["temp","Block temperature"]],iv,v=>{ iv=v; load(); });
   g.button("Run 3 trials",()=>runIt()); g.button("Check",()=>check(),"ghost");
   const def=()=>[0,1,2,3].map(()=>Object.fromEntries(keys.map(k=>[k,V[k].def])));
@@ -28945,7 +28974,7 @@ const sugar=(c,x,y,r=7.5,al=1)=>{ c.save(); c.globalAlpha=al; hexP(c,x,y,r); c.f
 /* ---------------- Dissolving Race: zoom on the sugar's surface + drag the sugar in ---------------- */
 const RR=Z.RateRace;
 if(RR) Z.RateRace=function(host){ RR(host); const cv0=host.querySelector("canvas"); if(!cv0) return;
-  const wrap=document.createElement("div"); wrap.innerHTML=MO.tray([{k:"sugar",html:`<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="4" y="4" width="14" height="14" rx="2" fill="#fff" stroke="${INK}" stroke-width="1.4"/></svg><span>5 g of sugar</span>`,title:"Drag the sugar into the beaker"}],"Drag into the beaker")+`<div data-r="z"></div>`;
+  const wrap=document.createElement("div"); wrap.innerHTML=MO.tray([{k:"sugar",html:`<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="4" y="4" width="14" height="14" rx="2" fill="#fff" stroke="${INK}" stroke-width="1.4"/></svg><span>4.0 g of sugar</span>`,title:"Drag the sugar into the beaker"}],"Drag into the beaker")+`<div data-r="z"></div>`;
   cv0.parentNode.parentNode.insertBefore(wrap.firstChild,cv0.parentNode); host.querySelector(".lab-b").appendChild(wrap);
   const chip=host.querySelector('.mo-chip[data-tool="sugar"]'); MO.drag(chip,cv0,{onDrop(){ const go=host.querySelector('[data-r="go"]'); go&&go.click(); }});
   const zel=wrap.querySelector('[data-r="z"]'); zel.className="mo-zoomwrap"; zel.innerHTML=`<div class="mo-zcap">Zoom: the surface of the sugar (particles not to scale)</div><div data-r="cv"></div><p class="mo-hint" data-r="zt"></p>`;
@@ -28985,17 +29014,19 @@ Z.SuperSat=function(host){ let st=0, Tc=22, tgt=22, dis=0, cr=0, seedAt=null, t=
     {k:"2",html:`<svg width="30" height="20" viewBox="0 0 30 20" aria-hidden="true"><rect x="1" y="13" width="28" height="5" fill="#c8a77a" stroke="${INK}"/></svg><span>Lab bench (cool slowly)</span>`},
     {k:"3",html:`<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2l3 8-3 8-3-8z" fill="#fff" stroke="#9b7bd0" stroke-width="1.6"/></svg><span>Seed crystal</span>`}];
   host.innerHTML=`<div class="lab-b"><p class="how">Follow the steps to make a supersaturated solution of sodium acetate, the solution inside a reusable hand warmer. Predict what will happen at each step, then <b>drag each item onto the flask</b> (or press the step button).</p>
+   <p class="how"><b>About the numbers:</b> the mass that can normally dissolve at each temperature comes from published measurements. When real sodium acetate crystallizes, some of the water becomes part of the crystals. This model leaves that out.</p>
    ${MO.tray(tools,"Drag onto the flask")}<div class="controls" data-r="btns"></div>
    <div class="g8-row"><canvas width="760" height="640" style="max-width:380px" class="z9-cv" aria-label="A flask of sodium acetate solution"></canvas><div class="g8-side"><div class="g8-read" data-r="read" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div><div class="t7-card" data-r="info"></div></div></div>
    <div class="mo-zoomwrap"><div class="mo-zcap">Zoom: particle level inside the flask (not to scale)</div><div data-r="z"></div>${A.SOLV?T.svg(250,30,A.SOLV.ion("nac",16,15,1)+T.t(32,21,"Na⁺",{fs:16,a:"start",math:false})+A.SOLV.ion("ac",84,15,1)+T.t(104,21,"C₂H₃O₂⁻ (acetate)",{fs:16,a:"start",math:false}),"Key: sodium ion and acetate ion",{bg:false}):""}<p class="mo-hint" data-r="zt"></p></div></div>`;
   const cv=host.querySelector("canvas"), c=cv.getContext("2d"), $=k=>host.querySelector(`[data-r="${k}"]`);
-  const sol=T0=>46.5+(T0-20)*1.6;
+  /* grams of sodium acetate that dissolve in 100 g of water: mass percents from the CRC Handbook, "Aqueous Solubility of Inorganic Compounds at Various Temperatures" */
+  const PCT=[26.5,28.8,31.8,35.5,39.9,45.1,58.3,59.3,60.5], sol=T0=>{ const u=Math.max(0,Math.min(80,T0))/10, i=Math.min(7,Math.floor(u)), w=PCT[i]+(PCT[i+1]-PCT[i])*(u-i); return w/(100-w)*100; };
   function ui(){ $("btns").innerHTML=steps.map((s,i)=>`<button type="button" class="btn ${i===st?"":"ghost"} sm" data-i="${i}" ${i===st?"":"disabled"}>${i<st?"✔ ":""}${i+1}. ${s.split(".")[0]}</button>`).join("")+`<button type="button" class="btn ghost sm" data-r="rs">Start over</button>`;
     const b=$("btns").querySelector(`[data-i="${st}"]`); b&&b.addEventListener("click",act); $("rs").addEventListener("click",reset);
     host.querySelectorAll(".mo-chip").forEach(ch=>ch.classList.toggle("off",+ch.dataset.tool!==st));
     const lab= st===0?"Ready" : st===1?"Saturated, with solid on the bottom" : st===2?"Unsaturated (hot)" : st===3?"Supersaturated" : "Saturated again";
     $("read").innerHTML=`<div><small>Dissolved</small><b>${st>=1?Math.round(dis):0} g</b></div><div><small>Can normally dissolve</small><b>${Math.round(sol(Math.round(Tc)))} g</b></div>`;
-    $("info").innerHTML=`<b>${lab}</b><span>${st===0?steps[0]:st===1?"At 22 °C, 100 g of water can dissolve only about 47 g. The rest stays on the bottom. Next: "+steps[1]:st===2?"Hot water can dissolve more, so all 120 g dissolves. Next: "+steps[2]:st===3?"The solution now holds 120 g of dissolved solute, far more than the 47 g it normally holds at 22 °C. It is supersaturated and unstable. Next: "+steps[3]:"The extra solute crystallized around the seed crystal almost instantly, and the flask warmed up: crystallizing releases heat. That heat is what a reusable hand warmer gives off. What remains is a saturated solution with a lot of solid."}</span>`; }
+    $("info").innerHTML=`<b>${lab}</b><span>${st===0?steps[0]:st===1?"At 22 °C, 100 g of water can dissolve only about "+Math.round(sol(22))+" g. The rest stays on the bottom. Next: "+steps[1]:st===2?"Hot water can dissolve more, so all 120 g dissolves. Next: "+steps[2]:st===3?"The solution now holds 120 g of dissolved solute, far more than the "+Math.round(sol(22))+" g it normally holds at 22 °C. It is supersaturated and unstable. Next: "+steps[3]:"The extra solute crystallized around the seed crystal almost instantly, and the flask warmed up: crystallizing releases heat. That heat is what a reusable hand warmer gives off. What remains is a saturated solution with a lot of solid."}</span>`; }
   function reset(){ st=0; dis=0; tgt=22; Tc=22; cr=0; seedAt=null; zbuild(); ui(); }
   function act(){ if(st===0){ dis=sol(22); } if(st===1){ tgt=80; } if(st===2){ tgt=22; } if(st===3){ seedAt=t; } st++; ui(); }
   host.querySelectorAll(".mo-chip").forEach(ch=>MO.drag(ch,cv,{onDrop(){ if(+ch.dataset.tool===st) act(); }}));
@@ -29021,7 +29052,7 @@ Z.SuperSat=function(host){ let st=0, Tc=22, tgt=22, dis=0, cr=0, seedAt=null, t=
     zsv.innerHTML=s;
     $("zt").innerHTML=st===0?"Pure water. No sodium acetate yet.":st===1?"Some ions are spread among the water molecules; the rest stay locked in the solid on the bottom.":st===2?"The hot, fast-moving water molecules pull the rest of the solid apart. All of it dissolves.":st===3?"Cooled slowly, the solution holds far more ions than it normally can. Nothing has started a crystal, so they stay dissolved.":"The ions line up on the seed crystal's pattern, one layer after another. As they lock into place they release energy, and the flask warms up."; }
   function loop(dt){ t+=dt; if(Math.abs(Tc-tgt)>.3) Tc+=(tgt-Tc)*dt*(st>=4?.2:.8); if(st===2) dis=Math.min(120,Math.max(dis,sol(Tc)));
-    if(st>=4){ const tt=t-seedAt; cr=Math.min(1,tt/3); dis=120-(120-sol(22))*cr; if(tt<.6) Tc=Math.max(Tc,22+26*tt/.6); else if(tgt!==22) tgt=22; if(tt>.6&&tt<.7) tgt=22; }
+    if(st>=4){ const tt=t-seedAt; cr=Math.min(1,tt/3); dis=Math.min(120,Math.max(120-(120-sol(22))*cr,sol(Tc))); /* a warm flask still holds more */ if(tt<.6) Tc=Math.max(Tc,22+26*tt/.6); else if(tgt!==22) tgt=22; if(tt>.6&&tt<.7) tgt=22; }
     if(Math.floor(t*3)!==Math.floor((t-dt)*3)) $("read").innerHTML=`<div><small>Dissolved</small><b>${st>=1?Math.round(dis):0} g</b></div><div><small>Can normally dissolve</small><b>${Math.round(sol(Math.round(Tc)))} g</b></div>`;
     zstep(dt); zdraw();
     const W=380,H=320, bx=70,bw=200,top=60,wl=120,bot=290; c.setTransform(2,0,0,2,0,0); c.fillStyle="#fff"; c.fillRect(0,0,W,H);
@@ -43353,14 +43384,14 @@ const W=A.CHOICE_HINTS={
 ]
 },
 "b-imfprops": {
-"in the viscosity race the marble fell fastest through hexane which statement explains this": [
+"in the viscosity race the bead fell fastest through hexane which statement explains this": [
 "Hexane is only C and H, so it can’t form hydrogen bonds. Are its attractions strong or weak?",
 "",
 "Hexane is made of nonmetals, so it is made of molecules, not ions.",
 "Size isn’t the reason. How strongly do hexane molecules attract one another?"
 ],
-"in the viscosity race the marble fell most slowly through glycerol because glycerol": [
-"Weak forces would let the marble fall quickly. Look at the O–H groups in glycerol.",
+"in the viscosity race the bead fell most slowly through glycerol because glycerol": [
+"Weak forces would let the bead fall quickly. Look at the O–H groups in glycerol.",
 "",
 "Glycerol is made of nonmetals, so it is made of molecules. Look at its O–H groups.",
 "Glycerol is larger than water. Look at its O–H groups."
@@ -46385,3 +46416,18 @@ const go=()=>{ A.eqMain(); if(document.fonts&&document.fonts.ready) document.fon
 if(document.readyState!=="loading") go(); else document.addEventListener("DOMContentLoaded",go);
 })();
 /* ===== end of main equations ===== */
+
+/* ===== sources for the numbers in labs: added to the page's Data Sources list, which is started if the page has none ===== */
+(function(){ const A=window.AS; if(!A||!A.U3||!A.U3.addSources) return; const a=(u,x)=>`<a href="${u}" target="_blank" rel="noopener">${x}</a>`;
+const CRC="J. R. Rumble (ed.), <i>CRC Handbook of Chemistry and Physics</i>";
+const LIST={
+  "sol-rate":[`Dissolving Race: average times to dissolve granulated sugar in cold tap water (53 s) and hot tap water (21 s): National Physical Laboratory (UK), “Measuring tap water temperature using sugar,” 2020. ${a("https://www.npl.co.uk/getattachment/ce27ea2c-b1eb-4697-8590-be08105c8bc3/Sugar-REPORT.pdf?lang=en-GB","npl.co.uk")}`],
+  "b-imfprops":[`Drops on a Penny: a completed “Lab Investigation: Properties of Water” class sheet hosted by the University of Maryland. ${a("https://terpconnect.umd.edu/~dsrivas1/SGC/Downloads/Bio%20water%20lab.pdf","terpconnect.umd.edu")}`,`Viscosity Race: viscosities of hexane, water and glycerol at 25 °C: ${CRC}. Falling times were calculated from these values.`],
+  "sol-factors":[`Gas Solubility Lab: solubility of carbon dioxide in water: “Solubility of Selected Gases in Water,” ${CRC}. Values above 100 kPa were calculated with Henry’s law.`],
+  "sol-saturation":[`Making a Supersaturated Solution: solubility of sodium acetate: “Aqueous Solubility of Inorganic Compounds at Various Temperatures,” ${CRC}.`],
+  "k-factors":[`Keep the Food Fresh: many reactions go about twice as fast for every 10 °C rise in temperature: OpenStax, <i>Chemistry 2e</i>, Section 12.2. ${a("https://openstax.org/books/chemistry-2e/pages/12-2-factors-affecting-reaction-rates","openstax.org")}`]};
+const old=A.U3.addSources; A.U3.addSources=function(slug){ const out=old.apply(this,arguments), L=LIST[slug], wrap=document.querySelector(".wrap"); if(!L||!wrap) return out;
+  let ol=wrap.querySelector(".sources ol"); if(!ol){ const box=A.h("section",{class:"sources"}); box.innerHTML="<h3>Data Sources</h3><ol></ol>"; const lc=wrap.querySelector(".part.lc"); lc? wrap.insertBefore(box,lc) : wrap.appendChild(box); ol=box.querySelector("ol"); }
+  ol.insertAdjacentHTML("beforeend",L.map(x=>`<li>${x}</li>`).join("")); return out; };
+})();
+/* ===== end of lab sources ===== */
