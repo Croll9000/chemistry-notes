@@ -1656,9 +1656,12 @@ C["ec-balance#bc"]={p:"Check whether a redox equation is balanced.",
 C["ec-balance#build-half"]={p:"Combine two half-reactions into one balanced equation.",
   say:"Aluminum loses three electrons, and each silver ion gains one. Multiply so that the electrons cancel, and write the overall equation without any electrons in it.",
   art:t=>show(go(t,.2,.7),big(180,62,"Al → Al³⁺ + 3e⁻",28)+big(180,112,"Ag⁺ + e⁻ → Ag",28)+`<path d="M60 130H300" stroke="${INK}" stroke-width="3"/>`)+show(go(t,1.2,1.7),big(180,178,"?",36))};
-C["ec-balance-ab#bab"]={p:"Balance a redox reaction in an acidic or basic solution.",
-  say:"In these reactions, water and H⁺ or OH⁻ take part too. Balance oxygen with water, balance hydrogen with H⁺, and then add electrons so that the charge matches.",
-  art:t=>show(go(t,.2,.7),big(180,72,"MnO₄⁻ → Mn²⁺",34))+["H₂O","H⁺","e⁻"].map((q,i)=>show(go(t,1+i*.4,1.4+i*.4),box(42+i*96,122,84,48,"#e2f4f8")+big(84+i*96,154,q,22))).join("")};
+C["ec-balance-ab#build-acid"]={p:"Write balanced equations for redox reactions in an acidic solution.",
+  say:"In an acidic solution, there is plenty of water and H⁺. Balance oxygen with water, balance hydrogen with H⁺, and then add electrons so that the charge matches.",
+  art:t=>show(go(t,.2,.7),big(180,72,"NO₃⁻ → NO₂",32))+["H₂O","H⁺","e⁻"].map((q,i)=>show(go(t,1+i*.4,1.4+i*.4),box(42+i*96,122,84,48,"#e2f4f8")+big(84+i*96,154,q,22))).join("")};
+C["ec-balance-ab#build-base"]={p:"Write balanced equations for redox reactions in a basic solution.",
+  say:"In a basic solution, there is plenty of water and OH⁻. Balance oxygen with water, balance hydrogen with water and OH⁻, and then add electrons so that the charge matches.",
+  art:t=>show(go(t,.2,.7),big(180,72,"NO₃⁻ → NO₂⁻",32))+["H₂O","OH⁻","e⁻"].map((q,i)=>show(go(t,1+i*.4,1.4+i*.4),box(42+i*96,122,84,48,"#e2f4f8")+big(84+i*96,154,q,22))).join("")};
 C["ec-activity#act"]=C["ec-practice#a4"]={p:"Use the activity series to predict whether a metal will react with a solution.",
   say:"If you leave a copper wire in silver nitrate, silver crystals grow on it, but nothing happens if you put silver in copper(II) nitrate. Find both elements on Table J, make a prediction, and then test it.",
   art:t=>{ const u=go(t,1.2,3.2); return beak(100,56,160,126,.78,"","#e3f2fb")+`<rect x="168" y="20" width="24" height="140" fill="#d98a4a" stroke="${INK}" stroke-width="2.5"/>`+Array.from({length:Math.round(u*14)},(_,i)=>`<circle cx="${i%2?197:163}" cy="${96+Math.floor(i/2)*9}" r="6" fill="#dfe5e9" stroke="${INK}" stroke-width="1.5"/>`).join(""); }};

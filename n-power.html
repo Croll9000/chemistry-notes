@@ -7,9 +7,9 @@
 <title>Nuclear Power Plants</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=3d4e25258e">
-<link rel="stylesheet" href="folds.css?v=2d6c02312e">
-<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
+<link rel="stylesheet" href="site.css?v=8578857e28">
+<link rel="stylesheet" href="folds.css?v=c8eb89716c">
+<link rel="stylesheet" href="boxes.css?v=ea099599a5">
 </head>
 <body>
 <main class="wrap">
@@ -77,13 +77,13 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=5b46c79cfc"></script>
-<script src="title-cards.js?v=2af6ff2c2f"></script>
-<script src="folds.js?v=8db1ba52e2"></script>
-<script src="curve.js?v=e5193bebee"></script>
-<script src="label-builder.js?v=fdc30f49a0"></script>
-<script src="label-drawings.js?v=013e65d392"></script>
-<script src="label-questions.js?v=f1725169f1"></script>
+<script src="site.js?v=439279c82d"></script>
+<script src="title-cards.js?v=7099213903"></script>
+<script src="folds.js?v=6d3a58032a"></script>
+<script src="curve.js?v=9e10f301a8"></script>
+<script src="label-builder.js?v=055c2270b3"></script>
+<script src="label-drawings.js?v=ef64605134"></script>
+<script src="label-questions.js?v=48c5cd2b3e"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -91,7 +91,7 @@ const N=A.NUC;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${N.figPlant()}</div>`;
 A.$("#pp-fig").innerHTML=N.figPlant(); N.PowerPlant(A.$("#pp-host")); A.LABEL.quiz(A.$("#pl-host"),[A.LABEL.Q.plant],{key:"label-builder-n-power"}); N.EnergyOrder(A.$("#eo-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "Rods that absorb neutrons to control the chain reaction are ___ rods.", "a": "control"}, {"s": "A material that slows neutrons is a ___.", "a": "moderator"}, {"s": "Steam from the reactor spins a ___.", "a": "turbine"}, {"s": "The turbine turns a ___ that produces electricity.", "a": "generator"}]);
-A.QSet(A.$("#qs"),[{"type": "mc", "stem": "In a nuclear power plant, the control rods", "choices": ["speed up neutrons", "absorb neutrons", "produce steam", "generate electricity"], "ans": 2, "explain": "They absorb neutrons to slow the chain reaction."}, {"type": "mc", "stem": "Which type of nuclear reaction produces the energy in a nuclear power plant?", "choices": ["fusion", "fission", "alpha decay", "electron capture"], "ans": 2, "explain": "Uranium-235 nuclei are split."}, {"type": "mc", "stem": "Which sequence shows the energy changes in a nuclear power plant?", "choices": ["nuclear → heat → mechanical → electrical", "chemical → heat → electrical → mechanical", "nuclear → electrical → heat → mechanical", "heat → nuclear → mechanical → electrical"], "ans": 1, "explain": "Fission heats water, steam turns the turbine, the generator makes electricity."}, {"type": "mc", "stem": "One risk of nuclear power plants is", "choices": ["production of carbon dioxide", "storage of radioactive waste", "running out of fuel within a year", "acid rain from smokestacks"], "ans": 2, "explain": "Used fuel stays radioactive for thousands of years."}, {"type": "cr", "stem": "Using your knowledge of chain reactions, explain how lowering the control rods slows the reaction in a nuclear reactor.", "parts": ["Explanation"], "model": ["The control rods absorb neutrons, so fewer neutrons strike U-235 nuclei, so fewer fissions occur."], "noCredit": "Saying the rods cool the reactor or absorb heat."}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "In a nuclear power plant, the control rods", "choices": ["speed up neutrons", "absorb neutrons", "produce steam", "generate electricity"], "ans": 2, "explain": "They absorb neutrons to slow the chain reaction."}, {"type": "mc", "stem": "Which type of nuclear reaction produces the energy in a nuclear power plant?", "choices": ["fusion", "electron capture", "alpha decay", "fission"], "ans": 4, "explain": "Uranium-235 nuclei are split."}, {"type": "mc", "stem": "Which sequence shows the energy changes in a nuclear power plant?", "choices": ["nuclear → heat → mechanical → electrical", "chemical → heat → electrical → mechanical", "nuclear → electrical → heat → mechanical", "heat → nuclear → mechanical → electrical"], "ans": 1, "explain": "Fission heats water, steam turns the turbine, the generator makes electricity."}, {"type": "mc", "stem": "One risk of nuclear power plants is", "choices": ["production of carbon dioxide", "acid rain from smokestacks", "running out of fuel within a year", "storage of radioactive waste"], "ans": 4, "explain": "Used fuel stays radioactive for thousands of years."}, {"type": "cr", "stem": "Using your knowledge of chain reactions, explain how lowering the control rods slows the reaction in a nuclear reactor.", "parts": ["Explanation"], "model": ["The control rods absorb neutrons, so fewer neutrons strike U-235 nuclei, so fewer fissions occur."], "noCredit": "Saying the rods cool the reactor or absorb heat."}]);
 
 })();</script>
 <script>AS.U3.addSources("n-power");AS.completion(document.querySelector(".wrap"),"n-power");AS.chrome("n-power");</script>

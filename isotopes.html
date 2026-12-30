@@ -7,9 +7,9 @@
 <title>Isotopes</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=3d4e25258e">
-<link rel="stylesheet" href="folds.css?v=2d6c02312e">
-<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
+<link rel="stylesheet" href="site.css?v=8578857e28">
+<link rel="stylesheet" href="folds.css?v=c8eb89716c">
+<link rel="stylesheet" href="boxes.css?v=ea099599a5">
 </head>
 <body>
 <style>
@@ -115,9 +115,9 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=5b46c79cfc"></script>
-<script src="title-cards.js?v=2af6ff2c2f"></script>
-<script src="folds.js?v=8db1ba52e2"></script>
+<script src="site.js?v=439279c82d"></script>
+<script src="title-cards.js?v=7099213903"></script>
+<script src="folds.js?v=6d3a58032a"></script>
 <script>(function(){
 
 const A=AS;
@@ -183,7 +183,7 @@ A.SymbolGame(A.$("#writer-host"),{kind:"isotope"});
 A.VocabCheck(A.$("#vc-host"),[{"s": "Atoms of the same element with different numbers of neutrons are ___.", "a": "isotopes"}, {"s": "Isotopes of an element have the same number of ___.", "a": "protons"}, {"s": "Isotopes of an element have different ___ numbers.", "a": "mass"}]);
 A.QSet(A.$("#qs"),[
  {type:"mc",stem:"Which pair of atoms are isotopes of the same element?",choices:[A.iso({A:14,Z:6,sym:"C"})+" and "+A.iso({A:14,Z:7,sym:"N"}),A.iso({A:35,Z:17,sym:"Cl"})+" and "+A.iso({A:37,Z:17,sym:"Cl"}),A.iso({A:40,Z:18,sym:"Ar"})+" and "+A.iso({A:40,Z:20,sym:"Ca"}),A.iso({A:16,Z:8,sym:"O"})+" and "+A.iso({A:16,Z:8,sym:"O"})],ans:2,explain:"Cl-35 and Cl-37 have the same atomic number (17) but different mass numbers.",why:{0:"Different atomic numbers mean different elements.",2:"Different atomic numbers mean different elements.",3:"These are the same isotope."}},
- {type:"mc",stem:"Isotopes of an element have the same number of protons but a different number of",choices:["electrons","neutrons","energy levels","valence electrons"],ans:2,explain:"Isotopes differ only in neutrons, which changes the mass number."},
+ {type:"mc",stem:"Isotopes of an element have the same number of protons but a different number of",choices:["electrons","valence electrons","energy levels","neutrons"],ans:4,explain:"Isotopes differ only in neutrons, which changes the mass number."},
  {type:"mc",stem:"Carbon-12 and carbon-14 have similar chemical properties because they have the same",choices:["mass number","number of neutrons","number of electrons","nuclear stability"],ans:3,explain:"Chemical properties depend on electrons, especially the outermost ones. Both isotopes have 6 electrons (2-4)."},
  {type:"num",stem:"How many <b>neutrons</b> are in an atom of "+A.hy("chlorine",37)+"?",ans:20,tol:0,explain:"Chlorine’s atomic number is 17. Neutrons = 37 − 17 = 20."},
  {type:"mc",stem:"An atom of "+A.hy("magnesium",26)+" and an atom of "+A.hy("magnesium",24)+" differ in their",choices:["number of protons","number of electrons","number of neutrons","atomic number"],ans:3,explain:"Both have 12 protons and 12 electrons. Mg-26 has 14 neutrons and Mg-24 has 12."},

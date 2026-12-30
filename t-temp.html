@@ -7,12 +7,12 @@
 <title>Temperature & Temperature Scales</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=3d4e25258e">
-<link rel="stylesheet" href="folds.css?v=2d6c02312e">
-<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
-<link rel="stylesheet" href="setup.css?v=5537514131">
-<link rel="stylesheet" href="math-line.css?v=c3c2145db8">
-<link rel="stylesheet" href="work.css?v=7abc4132be">
+<link rel="stylesheet" href="site.css?v=8578857e28">
+<link rel="stylesheet" href="folds.css?v=c8eb89716c">
+<link rel="stylesheet" href="boxes.css?v=ea099599a5">
+<link rel="stylesheet" href="setup.css?v=b36d55cbda">
+<link rel="stylesheet" href="math-line.css?v=927ce490e0">
+<link rel="stylesheet" href="work.css?v=9014780269">
 </head>
 <body>
 <main class="wrap">
@@ -176,12 +176,12 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=5b46c79cfc"></script>
-<script src="title-cards.js?v=2af6ff2c2f"></script>
-<script src="folds.js?v=8db1ba52e2"></script>
-<script src="math-line.js?v=bb5dccd09f"></script>
-<script src="setup.js?v=edab9a3b5d"></script>
-<script src="work.js?v=10999041af"></script><script>AS.WORK.use()</script>
+<script src="site.js?v=439279c82d"></script>
+<script src="title-cards.js?v=7099213903"></script>
+<script src="folds.js?v=6d3a58032a"></script>
+<script src="math-line.js?v=0de38dbe3b"></script>
+<script src="setup.js?v=d06b56227c"></script>
+<script src="work.js?v=0369c57f3d"></script><script>AS.WORK.use()</script>
 <script>(function(){
 
 const A=AS, T=A.U7, L=A.U0, P=A.U3, S=A.U6, INK="#1b2328";
@@ -221,7 +221,7 @@ L.TempGame(A.$("#tc-host"));
 T.TriThermo(A.$("#tri-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "A measurement of the average kinetic energy of the particles in a sample is ___.", "a": "temperature"}, {"s": "The lowest possible temperature, 0 K, is ___.", "a": "absolute zero"}, {"s": "Temperature is measured with a ___.", "a": "thermometer"}, {"s": "The temperature scale that starts at 0 K is the ___.", "a": "Kelvin scale"}]);
 A.QSet(A.$("#qs"),[
- {type:"mc",stem:"Temperature is a measure of the",choices:["total energy of a sample","average kinetic energy of the particles in a sample","heat stored in a sample","potential energy of the particles in a sample"],ans:2,explain:"Temperature measures the average kinetic energy of the particles."},
+ {type:"mc",stem:"Temperature is a measure of the",choices:["total energy of a sample","potential energy of the particles in a sample","heat stored in a sample","average kinetic energy of the particles in a sample"],ans:4,explain:"Temperature measures the average kinetic energy of the particles."},
  {type:"text",stem:"A healthy person has a body temperature of 37 °C. Convert this temperature to kelvin.",unit:"K",width:110,check:v=>A.lenient(v,310.15,{dp:0}),explain:"K = 37 + 273.15 = 310.15 K (310 K)."},
  {type:"text",stem:"Liquid nitrogen, used to freeze food quickly, boils at 77 K. Convert this temperature to degrees Celsius.",unit:"°C",width:110,check:v=>A.lenient(v,-196.15,{dp:0}),explain:"°C = 77 − 273.15 = −196.15 °C (−196 °C)."},
  {type:"mc",stem:"A sample is heated so that its temperature rises by 15 °C. By how many kelvins does its temperature rise?",choices:["15 K","258 K","273 K","288 K"],ans:1,explain:"A change of 1 °C equals a change of 1 K, so a 15 °C rise is a 15 K rise."},
