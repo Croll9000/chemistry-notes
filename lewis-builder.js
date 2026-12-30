@@ -286,7 +286,7 @@ AS.DOT.pad=function(host,o={}){
     else if(D.k==="box"){ U.box={x0:Math.min(D.px,p.x),y0:Math.min(D.py,p.y),x1:Math.max(D.px,p.x),y1:Math.max(D.py,p.y)}; sel=inBox(S,U.box); U.lit=sel.ids; }
     else if(D.k==="set"){ if(inB) moveSet(S,D.q,p.x-D.px,p.y-D.py,W,H); else D.out=true; sel=D.q; }
     else if(D.k==="e"){ const src=D.b!=null?S.bonds[D.b]:byId(S,D.a), T=D.b==null?angs(S,src):[], ring=T.length&&inB?dist(p,src):0;
-      if(ring>10&&ring<56){ const o=lone(src).filter(x=>x!==D.s).map(Number), t=Math.round(angOf(src,p)/7.5)*7.5; if(o.concat(T).every(u=>adiff(u,t)>=40)){ rekey(S,src,lone(src),lone(src).map(x=>x===D.s?t:+x)); src.pin=1; } if(D.g) D.g.style.display="none"; arrange(S,W,H); render(); return; }
+      if(ring>10&&ring<56&&hit(p).k!=="bond"){ /* around the atom the dot slides; over a bond it becomes a shared electron */ const o=lone(src).filter(x=>x!==D.s).map(Number), t=Math.round(angOf(src,p)/7.5)*7.5; if(o.concat(T).every(u=>adiff(u,t)>=40)){ rekey(S,src,lone(src),lone(src).map(x=>x===D.s?t:+x)); src.pin=1; } if(D.g) D.g.style.display="none"; arrange(S,W,H); render(); return; }
       if(D.b!=null) src.e--; else { src.e[D.s]--; if(!src.e[D.s]) delete src.e[D.s]; } g=true; const h=inB?hit(p):{k:""};
       const a=h.k==="side"?h.a:h.k==="atom"?h.a:null; if(h.k==="bond"&&h.b.l*2+h.b.e<6){ h.b.e++; g=false; } else if(a){ const t=angOf(a,p), s=h.k==="side"&&(a.e[h.s]||0)<2?h.s:sides(S,a).filter(s=>(a.e[s]||0)<2).sort((x,y)=>adiff(+x,t)-adiff(+y,t))[0]; if(s){ a.e[s]=(a.e[s]||0)+1; g=false; } } }
     else if(D.k==="turn"){ const u=D.ids.length>1?15:90; turn(S,D.ids,Math.round((angOf(D.c,p)-D.a0)/u)*u); apart(S,D.ids,W,H); }

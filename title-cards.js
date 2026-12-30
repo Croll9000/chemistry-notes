@@ -689,7 +689,7 @@ C["m-atoms#symgame"]={p:"Write the symbols of the elements.",
 C["m-bonds#break"]={p:"Find out whether breaking a bond absorbs or releases energy.",
   say:"Two magnets that are stuck together won’t come apart by themselves. Add energy to a hydrogen molecule until its bond breaks, and then let the atoms bond again. Keep track of the energy each time.",
   art:C["b-bonds#breaker"].art};
-C["m-bonds#builder"]={p:"Bond atoms together, and decide whether you made a molecule, a compound or both.",
+C["m-bonds#builder"]={p:"Bond atoms together, and decide whether you made only a molecule or also a compound.",
   say:"Hydrogen and oxygen can make water, and with one more oxygen atom they make hydrogen peroxide. Combine different atoms, and decide what kind of particle you made.",
   art:t=>{ const u=go(t,.6,2); return atom(180,112,34,"O")+atom(180-46-90*(1-u),112+32+20*(1-u),23,"H")+atom(180+46+90*(1-u),112+32+20*(1-u),23,"H"); }};
 C["m-bonds#mcsort"]={p:"Decide whether each particle is a molecule of an element, a compound or a single atom.",
