@@ -6214,7 +6214,7 @@ B.ionDipoleArt=(t,o={})=>{ const W=o.w||460, H=o.h||250; let s=`<svg viewBox="0 
       const near= ion>0? at[0] : at[1];
       const ir=ion>0?15:20, d=Math.hypot(near.x-cx,near.y-cy), ux=(near.x-cx)/d, uy=(near.y-cy)/d;
       q+=B.imfLine(cx+ux*(ir+1),cy+uy*(ir+1),near.x-ux*(near.r+1),near.y-uy*(near.r+1),"id",{k:.75});
-      q+=B.atomsDraw(at); const lx=x+Math.cos(a)*(ion>0?24:22), ly=y+Math.sin(a)*(ion>0?24:22);
+      q+=B.atomsDraw(at); /* the δ+ sits beside the hydrogen that faces the ion, on the side away from the other hydrogen */ const e=a+(Math.sin(Math.atan2(at[2].y-cy,at[2].x-cx)-Math.atan2(near.y-cy,near.x-cx))>0?-1:1)*Math.PI/2, lx=near.x+Math.cos(e)*17, ly=near.y+Math.sin(e)*17;
       lab+= ion>0? qlab(at[0].x+Math.cos(a+Math.PI/2)*21,at[0].y+Math.sin(a+Math.PI/2)*21+4,"δ−",10.5) : qlab(lx,ly+4,"δ+",10.5); }
     return q+lab+B.ion(cx,cy,ion>0,{r:ion>0?15:20}); };
   s+=ring(W*.28,H/2,1,t*.25)+ring(W*.72,H/2,-1,-t*.2);
@@ -36600,7 +36600,7 @@ if(document.readyState!=="loading") go(); else document.addEventListener("DOMCon
   /* bonds in polyatomic ions: atoms are as large as they can be while at least one third of the larger atom's radius of every bond is visible */
   const clearBonds=(a,b)=>{ const f=Math.min(1,...b.map(([i,j])=>{ const p=a[i], q=a[j]; return Math.hypot(p[1]-q[1],p[2]-q[2])/(p[3]+q[3]+Math.max(p[3],q[3])/3+1.6); })); return a.map(p=>[p[0],p[1],p[2],+(p[3]*f).toFixed(2)]); };
   for(const k in IONS){ const q=IONS[k]; if(q.a) q.a=clearBonds(q.a,q.b||q.a.slice(1).map((p,i)=>[0,i+1])); }
-  const ion=(e,x,y)=>{ const q=IONS[e]; if(!q.a) return atom(x,y,q.r,"").replace("#999",colOf(q.e||e))+A.STD.letter(x,y+q.r*.3,q.r*((q.e||e).length>1&&q.r<25?.76:.84),q.e||e)+(Math.abs(q.c||1)>1&&q.r<27?charge(x+q.r*1.02,y-q.r*.86,q.c):charge(x+q.r*.74,y-q.r*.72,q.c)) /* the wide charge of a small ion sits farther out, so it does not cover the symbol */; const [c,...o]=q.a;
+  const ion=(e,x,y)=>{ const q=IONS[e]; if(!q.a) return atom(x,y,q.r,"").replace("#999",colOf(q.e||e))+A.STD.letter(x,y+q.r*.3,q.r*((q.e||e).length>1&&q.r<25?.76:.84),q.e||e)+(Math.abs(q.c||1)>1&&q.r<27?charge(x+q.r*1.02,y-q.r*.86,q.c):q.r<18?charge(x+q.r*.95,y-q.r*.93,q.c):charge(x+q.r*.74,y-q.r*.72,q.c)) /* the charge of a small ion sits farther out, so it does not cover the symbol */; const [c,...o]=q.a;
     return `<circle cx="${f1(x)}" cy="${f1(y)}" r="${q.r}" fill="#fff" stroke="${INK}" stroke-width="1.6" stroke-dasharray="5 4"/>`+(q.b||o.map((p,i)=>[0,i+1])).map(([i,j])=>bond(x+q.a[i][1],y+q.a[i][2],x+q.a[j][1],y+q.a[j][2])).join("")+o.map(p=>atomM(x+p[1],y+p[2],p[3],p[0])).join("")+atomM(x+c[1],y+c[2],c[3],c[0])+charge(x+q.r*.74,y-q.r*.72,q.c); };
 A.PARTICLE={clearBonds,water:h2o,ion,atom,ions:Object.keys(IONS),ionR:e=>IONS[e].r,ionQ:e=>IONS[e].c||-1,poly:e=>!!IONS[e].a};
 })();
