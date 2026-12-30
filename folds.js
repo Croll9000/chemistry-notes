@@ -28,12 +28,21 @@ function copy(s){ const L=[...s.querySelectorAll("svg,canvas")].map(e=>[e,e.getB
   const e=L[0]; if(e.tagName==="CANVAS"){ const c=document.createElement("canvas"); c.width=e.width; c.height=e.height; try{ c.getContext("2d").drawImage(e,0,0); }catch(x){ return null; } return c; }
   if(!e.getAttribute("viewBox")) return null; const c=e.cloneNode(true); c.querySelectorAll("[tabindex]").forEach(x=>x.removeAttribute("tabindex")); c.removeAttribute("tabindex"); c.removeAttribute("style"); c.setAttribute("preserveAspectRatio","xMidYMid meet"); return c; }
 
+/* a copied picture often has empty space for what comes later, so show only the part that has something in it */
+function crop(e){ if(!e.viewBox||!e.getScreenCTM) return; try{ const m=e.getScreenCTM().inverse(), v=e.viewBox.baseVal; let a=1e9,b=1e9,c=-1e9,d=-1e9;
+    const gone=x=>{ for(let n=x;n&&n!==e;n=n.parentNode){ const y=getComputedStyle(n); if(+y.opacity<.05||y.display==="none"||y.visibility==="hidden"||/^(defs|clipPath|mask|pattern|marker)$/.test(n.tagName)) return true; } return false; };
+    e.querySelectorAll("path,circle,ellipse,line,rect,text,polygon,polyline,image").forEach(x=>{ const r=x.getBoundingClientRect(); if(!r.width&&!r.height||gone(x)) return; const p=new DOMPoint(r.left,r.top).matrixTransform(m), q=new DOMPoint(r.right,r.bottom).matrixTransform(m);
+      if(x.tagName==="rect"&&q.x-p.x>v.width*.9&&q.y-p.y>v.height*.9) return; a=Math.min(a,p.x); b=Math.min(b,p.y); c=Math.max(c,q.x); d=Math.max(d,q.y); });
+    a=Math.max(a-8,v.x); b=Math.max(b-8,v.y); c=Math.min(c+8,v.x+v.width); d=Math.min(d+8,v.y+v.height); if(c-a<40||d-b<30) return;
+    /* a small picture is not blown up */ const w=Math.max(c-a,v.width/2.6), h=Math.max(d-b,v.height/2.6); e.setAttribute("viewBox",`${(a+c-w)/2} ${(b+d-h)/2} ${w} ${h}`); }catch(x){ /* the whole picture stays */ } }
+
 function play(s,done){ const c=CARDS[slug+"#"+s.id]||{}, p=c.say||purpose(s), el=document.createElement("div"), still=calm(); el.className="tcard";
   let pic=null; if(c.art){ pic=document.createElementNS("http://www.w3.org/2000/svg","svg"); pic.setAttribute("viewBox",`0 0 ${W} ${H}`); } else pic=copy(s);
   el.innerHTML=`<div class="tc-art" aria-hidden="true"></div><div class="tc-words"><p class="tc-t">${title(s).innerHTML}</p><p class="tc-p">${p}</p></div><i class="tc-bar"></i>`;
+  const copied=pic&&!c.art;
   if(pic) el.querySelector(".tc-art").append(pic); else { el.classList.add("no-art"); el.querySelector(".tc-art").remove(); }
   const skip=button("Skip","Skip to "+title(s).textContent.trim()); el.append(skip);
-  s.querySelector(".lab-h").after(el); skip.focus({preventScroll:true}); s.classList.add("carding");
+  s.querySelector(".lab-h").after(el); skip.focus({preventScroll:true}); s.classList.add("carding"); if(copied) crop(pic);
   /* long enough to read the purpose at an easy pace */
   const time=Math.max(4.5,2+(p.replace(/<[^>]+>/g,"").split(/\s+/).length)*.3), bar=el.querySelector(".tc-bar"); let last=performance.now(), t=0, over=false;
   const end=()=>{ if(over) return; over=true; document.removeEventListener("keydown",key,true); const had=el.contains(document.activeElement); el.classList.add("out"); setTimeout(()=>{ el.remove(); s.classList.remove("carding"); done(had); },still?0:280); };

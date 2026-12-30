@@ -1768,4 +1768,195 @@ C["n-uses#ic"]=C["n-practice#a7"]={p:"Choose the best radioisotope for a job.",
   say:"Carbon-14 can tell you the age of a wooden tool but not the age of a rock. Compare the half-life and the radiation of each isotope, and choose the one that fits the job.",
   art:t=>cards(t,[[20,40,98,70,"C-14","#e2f4f8",22],[131,40,98,70,"I-131","#e2f4f8",22],[242,40,98,70,"U-238","#e2f4f8",22]],{gap:.45})+show(go(t,1.7,2.2),big(180,164,"How old is this rock?",21))};
 [["ab","acids and bases"],["ec","oxidation and reduction"]].forEach(q=>{ C[q[0]+"-practice#a0"]=Object.assign({},C["practice#a-ccc"],{say:"Each question describes a real situation. Use the data and what you know about "+q[1]+" to explain what is happening."}); });
+/* ---- Unit 16 ---- */
+/* a molecule drawn by the site's own structural (st) or skeletal (sk) drawing, inside a box */
+const OM={}, om=(how,smi,x,y,w,h)=>{ const O=A.ORG; if(!O||!O.structSVG) return ""; const k=how+smi, r=OM[k]||(OM[k]=O[how==="sk"?"skelSVG":"structSVG"](O.from(smi),how==="sk"?{L:46,fs:17}:{L:54,fs:20})); const z=Math.min(1.35,w/r.W,h/r.H); return `<g transform="translate(${f(x+(w-r.W*z)/2)} ${f(y+(h-r.H*z)/2)}) scale(${z.toFixed(3)})">${r.svg}</g>`; };
+const one=(how,smi,q,fs)=>t=>show(go(t,.2,.7),om(how,smi,30,14,300,142))+(q?show(go(t,1,1.5),big(180,194,q,fs||22)):"");
+/* reactants, an arrow and a question mark */
+const rxn=(a,b,q)=>t=>{ const two=b&&/^C[^l]/.test(b), Y=q?150:170; return show(go(t,.2,.7),two?om("st",a,6,8,186,112)+big(200,72,"+",28)+om("st",b,214,8,140,112):om("st",a,16,8,328,112)+(b?big(134,Y+9,"+ "+b,27):""))+show(go(t,.9,1.4),arrow2(b&&!two?188:140,Y,b&&!two?234:186)+big(b&&!two?258:212,Y+11,"?",36))+(q?show(go(t,1.5,2),big(180,207,q,18.5)):""); };
+const CLS={
+  halides:["halide","halides","CCCl","CC(Cl)C","Chloroethane is sprayed on sports injuries because it cools and numbs the skin."],
+  alcohols:["alcohol","alcohols","CCO","CC(O)C","Methanol can cause blindness, but glycerol, which has three –OH groups, is used in toothpaste."],
+  ethers:["ether","ethers","COC","CCOCC","In the 1840s, doctors began using diethyl ether to put patients to sleep during surgery."],
+  aldket:["aldehyde or ketone","aldehydes and ketones","CCC=O","CC(=O)C","The smell of cinnamon comes from an aldehyde, and many nail polish removers are made with a ketone."],
+  acids:["organic acid","organic acids","CC(=O)O","CCC(=O)O","The sour taste of vinegar and the sting of some ants both come from organic acids."],
+  esters:["ester","esters","CC(=O)OC","CC(=O)OCC","Bananas and pineapples get much of their smell from esters."],
+  amines:["amine or amide","amines and amides","CCN","CC(=O)N","The smell of old fish comes from amines, and nylon is held together by amide groups."]};
+const NMS={
+  halides:"A halogen is named as a branch, so bonding Cl to ethane makes chloroethane. Find the longest chain, number it, and put the halogen’s name in front.",
+  alcohols:"The ending -ol tells you that a molecule is an alcohol, as in ethanol. Find the chain with the –OH group, number it, and build the name one part at a time.",
+  ethers:"The oxygen in an ether splits the molecule into two chains. Name each chain, and put the two names in front of the word ether.",
+  aldket:"The endings -al and -one look for the same C=O group in two different places. Check whether it is at the end of the chain or in the middle, and then build the name.",
+  acids:"Ethanoic acid is the chemical name for the acid in vinegar. Count the carbon atoms, including the one in the –COOH group, and add the ending for an acid.",
+  esters:"An ester has a two-part name, as in methyl ethanoate. Find the C=O group first, because the chain that has it gives you the second part of the name.",
+  amines:"Look at the carbon next to the nitrogen. If it has a C=O group, the molecule is an amide, and if it doesn’t, it is an amine. Choose the ending, and build the name."};
+Object.keys(CLS).forEach(k=>{ const [n,N,a,b,fact]=CLS[k], an=/^[aeo]/.test(n)?"an":"a", P="oc-"+k+"#";
+  C[P+"gf"]={p:"Find the functional group in a molecule.",say:`Most of a molecule is usually plain carbon and hydrogen, so look for the part that is different. Find the O, N or halogen, look at what is bonded to it, and choose the class.`,art:one("st",b,"Which part is the functional group?",19)};
+  C[P+"sg"]={p:`Name ${an} ${n} one step at a time.`,say:NMS[k],art:one("st",b,"First: which carbon is number 1?",19)};
+  C[P+"ng"]={p:`Write the names of ${N}.`,say:`This time, you write the whole name yourself. Find the parent chain, check which end is closer to the functional group, and include a number if the name needs one.`,art:one("sk",b,"Name: ?",26)};
+  C[P+"fw"]={p:`Write molecular and condensed formulas for ${N}.`,say:`A molecular formula only counts the atoms, but a condensed formula also shows the order they are in. Read the drawing from left to right, and count the hydrogen atoms on each carbon.`,art:one("st",a,"Formula: ?",26)};
+  C[P+"ds"]={p:`Draw structural formulas for ${N}.`,say:`The name tells you everything you need to draw the molecule. Draw the carbon chain first, add the functional group on the correct carbon, and check that every carbon has four bonds.`,art:t=>show(go(t,.2,.7),box(80,18,200,46,"#e2f4f8")+big(180,49,({halides:"2-chloropropane",alcohols:"2-propanol",ethers:"diethyl ether",aldket:"propanone",acids:"propanoic acid",esters:"ethyl ethanoate",amines:"ethanamide"})[k],20))+show(go(t,1,1.5),`<path d="M70 136H290" stroke="${INK}" stroke-width="3" stroke-dasharray="18 26"/>`+[92,136,180,224,268].map(x=>"").join("")+["C","C","C"].map((c,i)=>`<circle cx="${100+i*80}" cy="136" r="20" fill="#fff"/>`+big(100+i*80,145,c,28)).join("")).replace(/^$/,"")};
+  C[P+"ds"].art=t=>show(go(t,.2,.7),box(70,16,220,48,"#e2f4f8")+big(180,48,({halides:"2-chloropropane",alcohols:"2-propanol",ethers:"diethyl ether",aldket:"propanone",acids:"propanoic acid",esters:"ethyl ethanoate",amines:"ethanamide"})[k],21))+show(go(t,.9,1.4),box(70,84,220,116,"#fff")+big(180,156,"?",44));
+  C[P+"dk"]={p:`Draw skeletal formulas for ${N}.`,say:`In a skeletal formula, each corner and each end of the zigzag is a carbon atom, and the hydrogen atoms on carbon are left out. Draw the zigzag, and then add the functional group.`,art:one("sk",b,"Where are the carbon atoms?",20)};
+  C[P+"meet"]={p:`Learn about some common ${N} and what they are used for.`,say:fact+" Click each molecule to see its structure, its properties and where it is used.",art:t=>show(go(t,.2,.7),om("sk",a,16,40,150,120))+show(go(t,.9,1.4),om("sk",b,194,40,150,120))}; });
+C["oc-ethers#sg"].art=one("st","CCOCC","First: which two chains?",20); C["oc-esters#sg"].art=one("st","CC(=O)OCC","First: which chain has the C=O?",19);
+C["oc-ethers#ng"].say="This time, you write the whole name yourself. Find the oxygen, name the carbon chain on each side of it, and finish with the word ether.";
+C["oc-esters#ng"].say="This time, you write the whole name yourself. Name the chain that is bonded to the single-bonded oxygen first, and then name the chain that has the C=O group.";
+C["oc-aldket#gf"].say="An aldehyde and a ketone both have a C=O group, so finding it isn’t enough. Look at whether the C=O is at the end of the chain or between two other carbons, and choose the class.";
+C["oc-acids#gf"].say="A –COOH group has a C=O and an –OH on the same carbon, so it isn’t an alcohol or a ketone. Look at everything that is bonded to that carbon before you choose the class.";
+C["oc-esters#gf"].say="An ester looks a lot like an organic acid, but the hydrogen on the –COOH group is replaced by a carbon chain. Look at both sides of the oxygen before you choose the class.";
+
+C["oc-intro#bc"]={p:"Build molecules, and find out how many bonds each element makes.",
+  say:"Carbon makes four bonds in every molecule that you will draw in this unit. Add atoms to the board, watch the formula and the name change, and count the bonds on each kind of atom.",
+  art:t=>{ const u=go(t,.4,2.6)*4, L=[[0,-52],[52,0],[0,52],[-52,0]]; return L.map((q,i)=>u>i?`<path d="M${180+q[0]*.36} ${100+q[1]*.36}L${180+q[0]*.78} ${100+q[1]*.78}" stroke="${INK}" stroke-width="3.5"/>`+big(180+q[0]*1.08,109+q[1]*1.08,"H",26):"").join("")+big(180,111,"C",34)+show(go(t,2.6,3),big(180,204,"4 bonds",22)); }};
+C["oc-intro#ps"]={p:"Decide which properties belong to organic compounds.",
+  say:"Candle wax is an organic compound. It melts easily, floats on water and doesn’t conduct electricity. Think about the forces between its molecules, and decide which properties fit.",art:bins(["Organic","Not organic"],{fs:20})};
+C["oc-formulas#dm"]={p:"Compare the structural and skeletal drawings of the same molecule.",
+  say:"Chemists leave out most of the letters when they draw large molecules. Draw a molecule, switch between the two views, and find where each carbon atom is in the skeletal formula.",
+  art:t=>show(go(t,.2,.7),om("st","CCCC",14,36,190,120))+show(go(t,1,1.5),om("sk","CCCC",222,56,124,80))+big(110,190,"Structural",18)+big(284,190,"Skeletal",18)};
+C["oc-formulas#ft"]={p:"Name four ways to write the formula of a molecule.",
+  say:"C₄H₁₀ and CH₃CH₂CH₂CH₃ are the same molecule, but one of them tells you a lot more. Look at what each formula shows and what it leaves out, and choose its name.",
+  art:t=>cards(t,[[92,18,176,42,"C₃H₈","#e2f4f8",22],[92,68,176,42,"CH₃CH₂CH₃","#e2f4f8",20]],{gap:.6})+show(go(t,1.4,1.9),om("st","CCC",20,122,170,88))+show(go(t,2,2.5),om("sk","CCC",220,136,110,60))};
+const FW=smi=>({p:"Write molecular and condensed formulas from a drawing.",say:"Start at the left end of the drawing, and write each carbon with the hydrogen atoms that are bonded to it. For the molecular formula, add up all of the atoms of each element.",art:one("st",smi,"C?H?",28)});
+C["oc-formulas#fw"]=FW("CCC"); C["oc-practice#a3"]=FW("CC=C");
+C["oc-hydrocarbons#sf"]={p:"Decide whether a hydrocarbon is an alkane, an alkene or an alkyne.",
+  say:"Propane has 8 hydrogen atoms, propene has 6, and propyne has only 4. Compare the number of hydrogen atoms with the number of carbon atoms, and use the general formulas to choose the series.",art:bins(["Alkane","Alkene","Alkyne"],{fs:19})};
+C["oc-hydrocarbons#dh"]={p:"Draw hydrocarbons from their names.",
+  say:"The beginning of the name tells you how many carbon atoms to draw, and the ending tells you whether there is a double or triple bond. Draw the carbons first, and then add the hydrogens.",
+  art:t=>show(go(t,.2,.7),box(110,16,140,48,"#e2f4f8")+big(180,48,"ethene",24))+show(go(t,.9,1.4),box(70,84,220,116,"#fff")+big(180,156,"?",44))};
+const BP={p:"Decide which of two substances has the higher boiling point.",
+  say:"Butane in a lighter turns into a gas as soon as it gets out, but the octane in gasoline is a liquid. Compare the sizes of the molecules and the forces between them, and choose the one that boils at a higher temperature.",
+  art:t=>show(go(t,.2,.7),om("sk","CCCC",20,50,120,70)+big(80,166,"Butane",20))+show(go(t,.9,1.4),om("sk","CCCCCCCC",164,50,184,70)+big(256,166,"Octane",20))};
+C["oc-series#wh"]=C["oc-practice#a8"]=BP;
+C["oc-naming#sg"]={p:"Name a hydrocarbon one step at a time.",
+  say:"In 2-pentene, pent- means five carbons, -ene means a double bond, and 2 tells you where the double bond starts. Work out each part of the name in order.",art:one("st","CC=CC","First: how many carbons?",20)};
+C["oc-naming#nh"]={p:"Name straight-chain hydrocarbons.",
+  say:"Count the carbon atoms, look for a double or triple bond, and number the chain from the end that is closer to it. Then type the whole name.",art:one("sk","C=CCC","Name: ?",26)};
+C["oc-naming#dw"]={p:"Draw a hydrocarbon as a structural formula and as a skeletal formula.",
+  say:"The same name can be drawn both ways. Draw every atom for the structural formula, but only the bonds between carbon atoms for the skeletal formula.",
+  art:t=>show(go(t,.2,.7),box(110,14,140,46,"#e2f4f8")+big(180,45,"1-butene",22))+show(go(t,.9,1.4),box(20,78,152,96,"#fff")+big(96,138,"?",38)+box(188,78,152,96,"#fff")+big(264,138,"?",38)+big(96,200,"Structural",17)+big(264,200,"Skeletal",17))};
+C["oc-branched#sg"]={p:"Name a branched hydrocarbon one step at a time.",
+  say:"The longest chain isn’t always drawn in a straight line. Find it first, number it from the end that is closer to a branch, and then name the branches.",art:one("st","CC(C)CC","Which chain is the longest?",20)};
+C["oc-branched#nb"]={p:"Name branched hydrocarbons.",
+  say:"In 2-methylbutane, a –CH₃ branch is on the second carbon of a chain of four. Name each molecule in the same way, and use di- or tri- when a branch appears more than once.",art:one("sk","CC(C)CC(C)C","Name: ?",26)};
+C["oc-branched#db"]={p:"Draw branched hydrocarbons from their names.",
+  say:"Read the name backward. The end of the name gives you the parent chain, and the numbers in front tell you where to put each branch. Draw the chain first.",
+  art:t=>show(go(t,.2,.7),box(70,16,220,48,"#e2f4f8")+big(180,48,"2-methylbutane",22))+show(go(t,.9,1.4),box(70,84,220,116,"#fff")+big(180,156,"?",44))};
+C["oc-rings#meet"]={p:"Learn about some common ring molecules and what they are used for.",
+  say:"The smell of mothballs comes from a ring molecule, and so does the smell of vanilla. Click each molecule to see its structure, its properties and where it is used.",art:t=>show(go(t,.2,.7),om("sk","C1CCCCC1",24,40,140,120))+show(go(t,.9,1.4),om("sk","C1=CC=CC=C1",196,40,140,120))};
+C["oc-rings#dr"]={p:"Draw ring molecules from their names.",
+  say:"Cyclo- means that the carbon chain is closed into a ring. Count the carbons in the name to choose the ring, and then add the groups that are bonded to it.",
+  art:t=>show(go(t,.2,.7),box(90,16,180,48,"#e2f4f8")+big(180,48,"cyclohexanol",22))+show(go(t,.9,1.4),box(70,84,220,116,"#fff")+big(180,156,"?",44))};
+C["oc-rings#nr"]={p:"Name ring molecules.",
+  say:"Count the corners of the ring to find the number of carbon atoms, and look for the circle or the three double bonds that mean benzene. Then name any group that is bonded to the ring.",art:one("sk","CC1CCCCC1","Name: ?",26)};
+C["oc-fg#cy"]={p:"Decide whether a molecule has a carbonyl group.",
+  say:"Five of the classes in this unit have a carbon with a double bond to oxygen, and the others don’t. Look for the C=O, even when a condensed formula hides it.",art:bins(["Carbonyl","No carbonyl"],{fs:20})};
+C["oc-fg#bg"]={p:"See how adding a functional group changes the name of a molecule.",
+  say:"Replacing one hydrogen atom in ethane with –OH turns a gas into the alcohol in hand sanitizer. Put different groups on the chain, and watch which part of the name changes.",
+  art:t=>{ const i=Math.floor(t/1.3)%4; return om("st",["CC","CCO","CCCl","CCN"][i],40,20,280,120)+big(180,192,["ethane","ethanol","chloroethane","ethanamine"][i],24); }};
+C["oc-isomers#ik"]={p:"Decide how two isomers are different from each other.",
+  say:"Ethanol and dimethyl ether have the same formula, C₂H₆O, but one of them is the liquid in hand sanitizer and the other is a gas. Compare the two molecules in each pair, and choose the kind of isomer.",
+  art:t=>show(go(t,.2,.7),om("st","CCO",10,34,164,120))+show(go(t,.9,1.4),om("st","COC",186,34,164,120))+show(go(t,1.6,2.1),big(180,194,"What is different?",21))};
+const IH=(f,n)=>({p:"Find every isomer of a molecular formula.",
+  say:"Turning a molecule around or bending its chain doesn’t make a new isomer. Start with the longest chain, make it one carbon shorter each time, and move the branches to find the others.",
+  art:t=>show(go(t,.2,.7),big(180,62,f,46))+[0,1,2].slice(0,n).map(i=>show(go(t,.9+i*.4,1.3+i*.4),box(180-n*52+i*104+4,96,96,84,"#fff")+big(180-n*52+i*104+52,150,"?",34))).join("")});
+C["oc-isomers#ih"]=IH("C₄H₁₀",2); C["oc-practice#a5"]=IH("C₅H₁₂",3);
+C["oc-practice#a9"]={p:"Name any molecule in the unit one step at a time.",
+  say:"These molecules could be hydrocarbons, or they could have a functional group. Decide which kind of molecule it is before you look for the parent chain.",art:one("st","CC(O)CC","What kind of molecule is it?",20)};
+C["oc-practice#a1"]={p:"Name molecules from the whole unit.",
+  say:"Look for a functional group first, because it decides the ending of the name. Then find the parent chain, number it, and add any branches.",art:one("sk","CC(C)CC(=O)C","Name: ?",26)};
+C["oc-practice#a2"]={p:"Draw molecules from their names.",
+  say:"Every part of a name is an instruction. Draw the parent chain first, then add the functional group and the branches, and count the bonds on each carbon to check your work.",
+  art:t=>show(go(t,.2,.7),box(60,16,240,48,"#e2f4f8")+big(180,48,"2,2-dimethylpropane",21))+show(go(t,.9,1.4),box(70,84,220,116,"#fff")+big(180,156,"?",44))};
+C["oc-practice#a4"]={p:"Find the functional group in molecules from the whole unit.",
+  say:"An acid, an ester and an amide all have a C=O group, so you have to look at what is next to it. Find the group, and choose the class that it belongs to.",art:one("st","CC(=O)N","Which class is it?",21)};
+
+const TK=smi=>({p:"Show which bonds break and which bonds form in a reaction.",
+  say:"In every reaction on this page, only a few bonds change, and the rest of the molecule stays the same. Break the bonds that have to go, and then join the pieces to make the products.",
+  art:t=>show(go(t,.2,.7),om("st",smi,40,18,280,130))+show(go(t,1,1.5),big(180,194,"Which bonds break?",21))});
+[["oc-cracking","CCCCCC"],["oc-eadd","CC=C"],["oc-elim","CCO"],["oc-lg","CCBr"],["oc-mech","CBr"],["oc-oxid","CCO"],["oc-polymer","C=C"],["oc-saponify","CC(=O)OC"],["oc-sn","CCBr"],["oc-reactions","C=C"]].forEach(q=>{ C[q[0]+"#tk"]=TK(q[1]); });
+C["oc-eas#tk"]=Object.assign(TK("CCO"),{art:t=>show(go(t,.2,.7),om("sk","C1=CC=CC=C1",100,18,160,130))+show(go(t,1,1.5),big(180,194,"Which bonds break?",21))});
+C["oc-reactions#tk"].say="The bonds that break depend on the kind of reaction. Decide what kind it is first, break the bonds that change, and then join the pieces to make the products.";
+C["oc-saponify#tk"].say="A fat is broken apart at its ester groups when it reacts with a strong base. Break the bonds that change, and join the pieces to make the soap and the glycerol.";
+const PP=(smi,b,say)=>({p:"Predict the product of an organic reaction.",say,art:rxn(smi,b,"What will it make?")});
+C["oc-practice#a6"]=PP("CC=C","H₂O","You don’t have to memorize every reaction. Look at the reactants and the conditions, decide which family the reaction belongs to, and build the product.");
+C["oc-eadd#pp"]=PP("C=CCC","HCl","There are two carbons that the hydrogen could go to, but one product forms much more than the other. Use Markovnikov’s rule to decide where the H goes, and build the main product.");
+C["oc-eas#pp"]={p:"Predict the product when a group is added to a benzene ring.",say:"Benzene keeps its ring of shared electrons, so the new group replaces a hydrogen instead of adding across a double bond. Read the conditions, and build the product.",
+  art:t=>show(go(t,.2,.7),om("sk","C1=CC=CC=C1",14,34,110,110)+big(150,98,"+",30)+big(206,99,"Br₂",26))+show(go(t,.9,1.4),arrow2(248,90,294)+big(328,102,"?",36))+show(go(t,1.5,2),big(180,194,"What will it make?",20))};
+C["oc-elim#pp"]=PP("CC(Br)CC","KOH","When this molecule loses an H and a Br, the double bond could form in more than one place. Use Zaitsev’s rule to decide which alkene is the main product, and draw it.");
+C["oc-oxid#pp"]=PP("CC(O)CC","[O]","What an alcohol turns into depends on the carbon that holds the –OH. Decide whether it is primary, secondary or tertiary, and then build the product.");
+const LV=(p,say,a,b)=>({p,say,art:rxn(a,b,"What will it make?")});
+C["oc-addition#lv"]=LV("Predict the products of addition reactions.","Watch a few reactions first, and look at what happens to the double bond each time. Then join the pieces yourself, and finally draw the product without any help.","C=C","Br₂");
+C["oc-substitution#lv"]=LV("Predict the products of substitution reactions.","Watch which atom leaves the chain and which one takes its place. Then do the swap yourself, and don’t forget that there is a second product.","CC","Cl₂");
+C["oc-condense#lv"]=LV("Predict the products of condensation reactions.","Two molecules join, and a small piece comes off each one. Watch the examples to see which atoms leave, and then join the larger pieces yourself.","CC(=O)O","CN");
+C["oc-esterify#lv"]=LV("Predict the ester that an acid and an alcohol make.","If you warm ethanoic acid with the right alcohol, the mixture starts to smell like fruit. Watch which atoms leave as water, and then join the other two pieces to make the ester.","CC(=O)O","CO");
+C["oc-etherify#lv"]=LV("Predict the ether that two alcohols make.","Two alcohols can join end to end and lose a molecule of water. Watch which atoms leave, and then work out what holds the two chains together.","CO","CO");
+const SM=(p,say,smi,b)=>({p,say,art:rxn(smi,b,"Try different molecules")});
+C["oc-combustion#sim"]=SM("Burn different molecules, and compare the products.","Propane burns in a grill, and butane burns in a lighter. Choose a fuel, change how much oxygen it gets, and compare the products that form.","CCC","O₂");
+C["oc-cracking#sim"]=SM("Break large alkanes into smaller molecules.","Oil has more large molecules in it than we need, so refineries break them into gasoline and other smaller molecules. Choose an alkane, and compare the pieces with the molecule you started with.","CCCCCC","");
+C["oc-ferment#sim"]={p:"Find out what sugar turns into during fermentation.",say:"Bread rises because yeast makes a gas as it uses up sugar. Add the yeast, run the reaction, and count the carbon atoms to see where they all go.",
+  art:t=>beak(110,44,140,140,.75,[0,1,2,3,4].map(i=>{ const q=(t*.35+i/5)%1; return `<circle cx="${132+i*24}" cy="${f(174-q*88)}" r="${4+i%2*2}" fill="#fff" stroke="${INK}" stroke-width="1.5"/>`; }).join(""),"#f1dca0")+big(180,206,"Sugar, water and yeast",17)};
+C["oc-oxid#sim"]=SM("Compare how different alcohols react with an oxidizing agent.","Wine left open slowly turns into vinegar because its ethanol is oxidized. Try primary, secondary and tertiary alcohols, and find out which ones react and what they become.","CCO","[O]");
+C["oc-polymer#sim"]=SM("Link small molecules into a long chain.","The plastic in a milk jug starts out as a gas called ethene. Choose a monomer, run the reaction, and find the part of the chain that repeats.","C=C","");
+C["oc-saponify#sim"]={p:"Make soap from a fat and a strong base.",say:"People made soap from animal fat and wood ashes for hundreds of years. Combine a fat with a strong base, and find out which product is the soap.",
+  art:t=>show(go(t,.2,.7),box(24,66,110,60,"#fff3df")+big(79,104,"Fat",24)+big(156,106,"+",30)+box(178,66,84,60,"#e2f4f8")+big(220,104,"NaOH",20))+show(go(t,.9,1.4),arrow2(272,96,306)+big(333,108,"?",36))+show(go(t,1.6,2.1),big(180,186,"Which product is the soap?",20))};
+const RL=(p,say)=>({p,say,art:rxn("CC=C","Cl₂","Build it, then react it")});
+C["oc-reactions#rl"]=RL("Build your own molecule, and find out how it reacts.","You choose both the molecule and what to mix it with. Make a prediction, run the reaction, and then change one thing to see whether you get a different kind of reaction.");
+C["oc-practice#a0"]=RL("Test your predictions for reactions from the whole unit.","Build any molecule, choose what to add to it, and predict the product before you press React. If nothing happens, work out what the molecule is missing.");
+C["oc-sn#rl"]={p:"See the steps of substitution reactions with different molecules.",say:"The same swap can happen in one step or in two. Build a molecule, run the reaction with the curved arrows turned on, and find out how the carbon chain changes the steps.",art:rxn("CCBr","OH⁻","One step or two?")};
+C["oc-combustion#fe"]={p:"Predict the products of combustion, and balance the equation.",say:"Complete combustion of a hydrocarbon always makes the same two products. Write them in, balance the carbon first and then the hydrogen, and leave the oxygen for last.",art:eq2("C₃H₈ + ? O₂ → ? + ?","How much oxygen does it need?",28)};
+C["oc-combustion#ci"]={p:"Decide whether combustion is complete or incomplete.",say:"A yellow, smoky flame isn’t getting enough oxygen, and it can make poisonous carbon monoxide. Look at the products in each example, and decide which kind of combustion it is.",art:bins(["Complete","Incomplete"],{fs:20})};
+C["oc-cracking#fe"]={p:"Use the number of atoms to find a missing product.",say:"Cracking doesn’t create or destroy any atoms. Add up the carbon and hydrogen atoms on each side, and find the formula that makes both sides equal.",art:eq2("C₈H₁₈ → C₆H₁₄ + ?","What is missing?",31)};
+C["oc-ferment#fe"]={p:"Complete the equation for fermentation.",say:"One molecule of glucose has 6 carbon atoms, and all of them have to be in the products. Fill in what is missing, and count each kind of atom on both sides.",art:eq2("C₆H₁₂O₆ → 2? + 2?","Where do the 6 carbons go?",30)};
+C["oc-ferment#sf"]={p:"Tell apart saponification, fermentation and esterification.",say:"Soap, bread dough and banana flavoring are made by three different reactions. Look at what each reaction starts with, and use it to choose the name.",
+  art:t=>cards(t,[[60,20,240,46,"Saponification","#e2f4f8",20],[60,80,240,46,"Fermentation","#e2f4f8",20],[60,140,240,46,"Esterification","#e2f4f8",20]],{gap:.45})};
+C["oc-saponify#fe"]={p:"Balance the equation for making soap.",say:"One fat molecule has three ester groups, and each one reacts with the base. Use that to find how much base is needed and how many units of soap form.",art:eq2("Fat + ? NaOH → glycerol + ? soap","How many of each?",21)};
+C["oc-addition#sa"]={p:"Decide whether a reaction is a substitution or an addition.",say:"Ethane and ethene both react with chlorine, but in different ways. Check whether the molecule has a double or triple bond, count the products, and choose the kind of reaction.",art:bins(["Substitution","Addition"],{fs:20})};
+C["oc-polymer#pt"]={p:"Decide whether a polymer is made by addition or by condensation.",say:"The plastic in a milk jug forms without making anything else, but nylon gives off a small molecule at every link. Look at the monomer, and decide which way it joins.",art:bins(["Addition","Condensation"],{fs:19})};
+const RS={p:"Decide which family an organic reaction belongs to.",say:"Look at what happens to the molecule. It can burn, trade an atom, gain atoms, join with another molecule or break apart. Read each example, and choose the family.",
+  art:t=>cards(t,[[24,30,150,50,"Combustion","#e2f4f8",18],[186,30,150,50,"Substitution","#e2f4f8",18],[24,96,150,50,"Addition","#e2f4f8",18],[186,96,150,50,"Condensation","#e2f4f8",18]],{gap:.35})+show(go(t,1.8,2.3),big(180,192,"Which family is it?",21))};
+C["oc-reactions#rs"]=C["oc-practice#a7"]=RS;
+C["oc-oxid#pt"]={p:"Classify an alcohol as primary, secondary or tertiary.",say:"Count how many carbon atoms are bonded to the carbon that holds the –OH, and not how many are in the whole molecule. That number tells you what the alcohol can turn into.",art:bins(["Primary","Secondary","Tertiary"],{fs:17.5})};
+const AG=(smi,q)=>({p:"Draw curved arrows to show where electrons move.",say:"A curved arrow starts at a pair of electrons and points to where the pair goes. It never starts at a positive charge or at a hydrogen atom. Find the pair first, and then decide where it moves.",
+  art:t=>{ const u=go(t,.8,2.2); return big(70,120,"HO⁻",30)+big(268,120,"CH₃–Br",30)+`<circle cx="50" cy="86" r="4" fill="${INK}"/><circle cx="62" cy="86" r="4" fill="${INK}"/><path d="M60 74Q130 0 ${218} 84" fill="none" stroke="#c40000" stroke-width="4" stroke-dasharray="${f(220*u)} 400"/>`+show(u>=1?1:0,`<path d="M223 92L207 84L219 72Z" fill="#c40000"/>`)+big(180,204,"Where does the pair go?",20); }});
+["oc-eadd","oc-elim","oc-lg","oc-mech","oc-sn"].forEach(k=>{ C[k+"#ag"]=AG("CBr"); });
+C["oc-eadd#ag"]=Object.assign({},C["oc-eadd#ag"],{art:t=>show(go(t,.2,.7),om("st","C=C",20,34,170,120)+big(222,102,"+",30)+big(286,102,"H–Br",28))+show(go(t,1,1.5),big(180,194,"Which electrons move first?",20))});
+C["oc-lg#gp"]={p:"Decide whether a group is a good leaving group or a poor one.",say:"A group leaves easily if it is stable by itself with the extra pair of electrons. Add an H⁺ to the group, decide whether the acid you get is strong, and use that to choose.",art:bins(["Good","Poor"],{fs:23})};
+C["oc-lg#wl"]={p:"Predict whether a substitution or elimination will happen.",say:"Hydroxide is a poor leaving group, so an alcohol often won’t react until an acid is added. Find the group that would have to leave in each example, and decide whether it can.",art:bins(["Reacts","No reaction"],{fs:20})};
+C["oc-mech#ne"]={p:"Decide whether a particle is a nucleophile or an electrophile.",say:"A nucleophile has a pair of electrons to give, and an electrophile has room to accept one. Look for lone pairs, double bonds and charges to decide which one each particle is.",art:bins(["Nucleophile","Electrophile"],{fs:19})};
+C["oc-mech#sg"]={p:"Find the atoms that give and accept electrons in a reaction.",say:"In a polar bond, one atom is slightly positive, and that is where a nucleophile attacks. Click the atom or bond that gives the electrons, and then click the atom that accepts them.",art:rxn("CBr","OH⁻","Which atom gives the electrons?")};
+C["oc-sn#sw"]={p:"Decide whether a molecule reacts by SN1 or SN2.",say:"If the carbon that holds the leaving group is crowded, a nucleophile can’t get to it until the group is gone. Count the carbons bonded to it, and choose the mechanism.",art:bins(["SN1","SN2"],{fs:24})};
+
+/* the animations and simple models show a copy of their own first picture */
+const SAY=(k,p,say)=>{ C[k]={p,say}; };
+SAY("oc-addition#bm","See what happens to a double bond in an addition reaction.","Orange bromine water turns colorless when it is shaken with ethene. Play the model, and find out where the two bromine atoms go and which bond has to open.");
+SAY("oc-substitution#bm","See how one atom takes the place of another.","Methane has no room for more atoms, because its carbon already has four bonds. Play the model, and find out what has to happen before chlorine can bond to it.");
+SAY("oc-combustion#bm","See how the atoms in a fuel are rearranged when it burns.","A gas stove turns methane and oxygen into two gases that you can’t see. Play the model, follow the carbon and hydrogen atoms, and find out what they end up bonded to.");
+SAY("oc-combustion#ma","Follow every atom through a combustion reaction.","The atoms in the fuel don’t disappear when it burns. Step through the reaction, and watch where each carbon, hydrogen and oxygen atom goes.");
+SAY("oc-condense#bm","See how two molecules join and make water.","Esters, ethers, amides and starch are all made in the same way. Choose a pair of molecules, play the model, and look for the atoms that leave each time.");
+SAY("oc-esterify#bm","See how an acid and an alcohol make an ester.","Banana flavoring can be made in a lab from an acid and an alcohol. Play the model, and find out which atoms leave and which ones hold the ester together.");
+SAY("oc-etherify#bm","See how two alcohols make an ether.","Two molecules of the same alcohol can react with each other. Play the model, watch which atoms leave, and count how many oxygen atoms are left in the larger product.");
+SAY("oc-polymer#bm","See how small molecules link into a polymer.","A plastic bag is made of chains that are thousands of units long. Play the model, and find out what has to happen to each double bond before the molecules can link.");
+SAY("oc-polymer#mp","Follow the bonds as a polymer forms.","Each new molecule is added in the same way as the one before it. Step through the reaction, and look for the part of the chain that repeats.");
+SAY("oc-cracking#bm","See how a long alkane breaks into two smaller molecules.","There aren’t enough hydrogen atoms for both pieces to be alkanes. Play the model, and find out what the two carbons do when the bond between them breaks.");
+SAY("oc-cracking#mk","Follow the atoms as an alkane is cracked.","The octane in this example breaks into two smaller molecules. Step through the reaction, and compare the bonds in each product with the bonds in the molecule you started with.");
+SAY("oc-saponify#bm","See how a base breaks a fat into soap and glycerol.","A fat has three long chains held together by ester groups. Play the model, and find out which bond breaks and what the pieces turn into.");
+SAY("oc-saponify#ms","Follow the atoms as soap is made.","Soap has a long carbon chain and an end with a charge. Step through the reaction, and find out how the charged end forms.");
+SAY("oc-ferment#bm","See where the carbon atoms in sugar go during fermentation.","Glucose has a chain of 6 carbon atoms. Play the model, count how many end up in ethanol, and count how many end up in carbon dioxide.");
+SAY("oc-mech#bm","See how a nucleophile bonds to an electrophile.","Ammonia has a pair of electrons that it isn’t sharing, and H⁺ has no electrons at all. Play the model, and watch where the new bond comes from.");
+SAY("oc-mech#ma","Learn how to read a reaction mechanism.","An equation only shows what you start and end with, but a mechanism shows each step in between. Follow each curved arrow from the electrons to the place where they go.");
+SAY("oc-lg#bm","See what a leaving group takes with it.","When a bond breaks, both electrons can go with one of the atoms. Compare the two leaving groups in the model, and watch what happens to the pair of electrons in the bond.");
+SAY("oc-lg#ma","See when the leaving group leaves in a mechanism.","In some reactions, the leaving group goes first, and in others it is pushed out. Step through each mechanism, and find the arrow that shows the leaving group taking its electrons.");
+SAY("oc-sn#bm","See how a nucleophile takes the place of a leaving group.","The carbon in this molecule can’t have five bonds, so one group has to go as another one arrives. Play the model, and compare the molecule before and after.");
+SAY("oc-sn#ma","Compare the SN1 and SN2 mechanisms.","Both mechanisms trade one group for another, but the order of the steps is different. Step through each one, and look at when the old bond breaks and when the new one forms.");
+SAY("oc-elim#bm","See how a double bond forms in an elimination.","An elimination is the opposite of an addition. Play the model, and find out which two atoms or groups leave and what the carbons do with the electrons that are left.");
+SAY("oc-elim#ma","Compare the E1 and E2 mechanisms.","Both mechanisms end with an alkene, but one of them has a carbocation in the middle and the other doesn’t. Step through each one, and find out what the base does.");
+SAY("oc-eadd#bm","See the two steps of an electrophilic addition.","HBr doesn’t add to both carbons at the same time. Play the model one step at a time, and look at the charge on the carbon after the first step.");
+SAY("oc-eadd#ma","Follow the electrons in an electrophilic addition.","The electrons in a double bond are easy to reach, so they start the reaction. Step through each mechanism, and find out what forms before the final product.");
+SAY("oc-eas#bm","See how a group replaces a hydrogen on benzene.","Benzene reacts with bromine more slowly than an alkene does, and it keeps its ring at the end. Play the model, and find out which atom leaves the ring.");
+SAY("oc-eas#mb","Follow the electrons in an aromatic substitution.","The ring gives up a pair of electrons and then gets it back. Step through the mechanism, and find out why the ring loses a hydrogen instead of keeping both groups.");
+SAY("oc-oxid#bm","See what an oxidizing agent takes from an alcohol.","The oxygen atom in this model takes two hydrogen atoms from methanol. Play it, and find out what the carbon and oxygen do after their hydrogen atoms are gone.");
+SAY("oc-oxid#ma","Compare the oxidation of different alcohols.","A primary alcohol and a secondary alcohol don’t make the same product. Step through each reaction, and watch the carbon that holds the –OH.");
+SAY("oc-reactions#bm","Compare the main kinds of organic reactions.","Millions of organic reactions fit into just a few families. Choose each one, play the model, and compare what happens to the molecules.");
+C["oc-ferment#bm"].art=t=>show(go(t,.2,.7),[0,1,2,3,4,5].map(i=>(i?`<path d="M${40+i*56-42} 84H${40+i*56-14}" stroke="${INK}" stroke-width="5"/>`:"")).join("")+[0,1,2,3,4,5].map(i=>atom(40+i*56,84,19,"C")).join("")+big(180,136,"The carbon atoms in glucose",18))+show(go(t,1.2,1.7),big(180,188,"Where do they go?",22));
 })();
