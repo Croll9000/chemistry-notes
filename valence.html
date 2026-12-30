@@ -7,7 +7,7 @@
 <title>Valence Electrons & Stability</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=bb757f736d">
+<link rel="stylesheet" href="site.css?v=e11aa80b18">
 <link rel="stylesheet" href="folds.css?v=2d6c02312e">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
@@ -43,7 +43,7 @@
       <p>Elements in the <span class="kr">same group</span> on the periodic table possess the <span class="kr">same number of valence (outermost) electrons</span>. Therefore, they possess <span class="kr">similar chemical properties</span>.</p>
       <figure class="added" style="display:flex;gap:22px;align-items:center;justify-content:center;flex-wrap:wrap">
         <div id="vp-fig" style="display:flex;flex-direction:column;align-items:center;padding:4px 12px 8px"></div>
-        <figcaption style="max-width:300px;text-align:left">Lithium and sodium are both in <b>group 1</b>. Sodium has one more energy level, but both atoms have <b>1 valence electron</b> (gold) in their outermost shell, so they react in similar ways.</figcaption>
+        <figcaption style="max-width:300px;text-align:left">Lithium and sodium are both in <b>group 1</b>. Sodium has one more energy level, but both atoms have <b>1 valence electron</b> in their outermost shell (light teal), so they react in similar ways.</figcaption>
       </figure>
     </div>
   </section>
@@ -126,18 +126,18 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=32c892a37d"></script>
+<script src="site.js?v=cd776d01e6"></script>
 <script src="title-cards.js?v=3c7a932d0c"></script>
 <script src="folds.js?v=5eb27fa9bc"></script>
 <script>(function(){
 
 const A=AS;
-A.$("#vp-fig").innerHTML=`<b style="font-size:17px;color:var(--ink)">Group 1</b>`+[3,11].map(z=>{ const e=A.EL[z], sh=A.shells(z); return `<div style="display:flex;align-items:center;gap:10px">${A.bohrSVG({p:z,n:e.A-z,shells:sh,size:z===3?150:190,valence:true,valenceGold:true,label:`Bohr model of ${e.name} with its valence electron highlighted`})}<div style="display:flex;flex-direction:column;gap:2px;min-width:92px"><b style="color:var(--ink);font-size:16px">${e.name}</b><span class="muted">${A.shellStr(sh)}</span><span class="muted">1 valence e⁻</span></div></div>`; }).join(`<span style="font-size:22px;color:var(--teal);line-height:1">↓</span>`);
-A.$("#hero").innerHTML=A.bohrSVG({p:15,n:16,shells:[2,8,5],size:250,valence:true,valenceGold:true})+`<div style="margin-left:12px">${A.lewisSVG("P",5,110)}</div>`;
-A.$("#p-art").innerHTML=A.bohrSVG({p:15,n:16,shells:[2,8,5],size:300,valence:true,valenceGold:true});
+A.$("#vp-fig").innerHTML=`<b style="font-size:17px;color:var(--ink)">Group 1</b>`+[3,11].map(z=>{ const e=A.EL[z], sh=A.shells(z); return `<div style="display:flex;align-items:center;gap:10px">${A.bohrSVG({p:z,n:e.A-z,shells:sh,size:z===3?150:190,valence:true,label:`Bohr model of ${e.name} with its valence electron highlighted`})}<div style="display:flex;flex-direction:column;gap:2px;min-width:92px"><b style="color:var(--ink);font-size:16px">${e.name}</b><span class="muted">${A.shellStr(sh)}</span><span class="muted">1 valence e⁻</span></div></div>`; }).join(`<span style="font-size:22px;color:var(--teal);line-height:1">↓</span>`);
+A.$("#hero").innerHTML=A.bohrSVG({p:15,n:16,shells:[2,8,5],size:250,valence:true})+`<div style="margin-left:12px">${A.lewisSVG("P",5,110)}</div>`;
+A.$("#p-art").innerHTML=A.bohrSVG({p:15,n:16,shells:[2,8,5],size:300,valence:true});
 A.$("#p-sym").innerHTML=A.iso({A:31,Z:15,sym:"P"});
-A.$("#ne-art").innerHTML=A.iso({A:20,Z:10,sym:"Ne",cls:"mid"})+A.bohrSVG({p:10,n:10,shells:[2,8],size:240,valence:true,valenceGold:true});
-A.$("#he-art").innerHTML=A.iso({A:4,Z:2,sym:"He",cls:"mid"})+A.bohrSVG({p:2,n:2,shells:[2],size:200,valence:true,valenceGold:true});
+A.$("#ne-art").innerHTML=A.iso({A:20,Z:10,sym:"Ne",cls:"mid"})+A.bohrSVG({p:10,n:10,shells:[2,8],size:240,valence:true});
+A.$("#he-art").innerHTML=A.iso({A:4,Z:2,sym:"He",cls:"mid"})+A.bohrSVG({p:2,n:2,shells:[2],size:200,valence:true});
 A.PTExplorer(A.$("#ptx-host"),{modes:["valence","lewis","shell"],mode:"valence",start:15,spdf:false});
 A.IonPT(A.$("#ionpt-host"),{start:9,mainOnly:true,maxZ:56});
 A.ElementDetective(A.$("#det-host"));
