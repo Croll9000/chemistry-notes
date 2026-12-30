@@ -53,3 +53,4 @@
 .orb .ldb-nav .more{padding:0 16px;margin-left:6px}
 @media (max-width:600px){ .orb .ldb-nav{flex-wrap:wrap} .orb .ldb-nav button{flex:0 0 36px} .orb .ldb-nav .free,.orb .ldb-nav .more{flex:0 0 auto;padding:0 14px} .orb .ldb-nav+.ldb-q{flex-wrap:nowrap} }
 .orb .ldb-ring .wd{width:50px;height:34px;border-radius:17px}
+.orb .ldb-model.many{display:flex;flex-wrap:wrap;align-items:center;gap:14px}.orb .ldb-model.many[hidden]{display:none}.orb .ldb-model.many>b:first-child{flex:0 0 100%}

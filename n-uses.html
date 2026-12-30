@@ -7,7 +7,7 @@
 <title>Uses of Radioisotopes</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=bb757f736d">
+<link rel="stylesheet" href="site.css?v=451a9e8f64">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
@@ -198,14 +198,14 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=32c892a37d"></script>
+<script src="site.js?v=799ecb8989"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
 const N=A.NUC;
 /* Uses of Radioisotopes figures (Dec 25): drawn here so the shared site.js does not change */
 const UF=(function(){
-const AL="#e8590c", BE="#E00000", GA="#7048e8", GR="#5f6b72", OUT="#3b332e", CC="#00B050", NN="#7030A0", UU="#f2b705", PB="#868e96";
+const AL="#e8590c", BE="#E00000", GA="#7048e8", GR="#5f6b72", OUT="#3b332e", CC="#00B050", UU=ELC.U, PB=ELC.Pb;
 const f=n=>+(+n).toFixed(1);
 const t=(x,y,s,o={})=>`<text x="${f(x)}" y="${f(y)}" text-anchor="${o.a||"middle"}" font-family="Inter,Arial,sans-serif" font-size="${o.fs||14}" font-weight="${o.w||600}" fill="${o.c||INK}">${s}</text>`;
 const ln=(x1,y1,x2,y2,c,w=3)=>{ const a=Math.atan2(y2-y1,x2-x1), h=10, bx=x2-Math.cos(a)*h, by=y2-Math.sin(a)*h, px=Math.sin(a)*5.5, py=-Math.cos(a)*5.5;
@@ -280,7 +280,7 @@ function beams(){ const W=700,H=386; let g="";
 const c14=(x,y,r=13)=>dot(x,y,r,CC,1.5)+t(x,y+4.5,"14",{fs:12,c:"#fff",w:800});
 function cycle(){ const W=660,H=430; let g=`<rect x="0" y="0" width="${W}" height="118" rx="12" fill="#e7f5ff"/><rect x="0" y="356" width="${W}" height="42" fill="#d8c3a5"/><rect x="0" y="350" width="${W}" height="9" fill="#8bc37a"/>`;
   g+=t(14,24,"upper atmosphere",{a:"start",c:"#1c6dd0",w:700});
-  g+=dot(96,66,8,CC)+t(96,70.5,"0",{fs:12,c:"#fff",w:800})+t(96,98,"neutron",{fs:13})+t(128,72,"+",{fs:20})+dot(168,66,17,NN,1.6)+t(168,71,"14",{fs:13,c:"#fff",w:800})+t(168,103,"N-14",{fs:14,w:700})+ln(196,66,240,66,INK,2.4)+dot(270,66,17,CC,1.6)+t(270,71,"14",{fs:13,c:"#fff",w:800})+t(270,103,"C-14",{fs:14,w:700})+t(303,72,"+",{fs:20})+dot(334,66,8,"#0070C0")+t(334,70.5,"+",{fs:13,c:"#fff",w:800})+t(334,98,"proton",{fs:13});
+  g+=dot(96,66,8,CC)+t(96,70.5,"0",{fs:12,c:"#fff",w:800})+t(96,98,"neutron",{fs:13})+t(128,72,"+",{fs:20})+dot(168,66,17,ELC.N,1.6)+t(168,71,"14",{fs:13,c:"#fff",w:800})+t(168,103,"N-14",{fs:14,w:700})+ln(196,66,240,66,INK,2.4)+dot(270,66,17,CC,1.6)+t(270,71,"14",{fs:13,c:"#fff",w:800})+t(270,103,"C-14",{fs:14,w:700})+t(303,72,"+",{fs:20})+dot(334,66,8,"#0070C0")+t(334,70.5,"+",{fs:13,c:"#fff",w:800})+t(334,98,"proton",{fs:13});
   g+=ln(362,66,426,66,INK,2.4)+t(394,54,"+ O₂",{fs:14});
   const X=500; g+=`<path d="M${X-34} 63H${X+34}M${X-34} 70H${X+34}" stroke="${INK}" stroke-width="2.4"/>`+dot(X-38,66,14,"#E00000",1.6)+dot(X+38,66,14,"#E00000",1.6)+dot(X,66,16,CC,1.6)+t(X,71,"14",{fs:13,c:"#fff",w:800})+t(X,103,"CO₂ with C-14",{w:700});
   /* plant */ const px=130; g+=`<path d="M${px} 352V262" stroke="#4c8a3a" stroke-width="7" stroke-linecap="round"/>`+[[-1,322],[1,306],[-1,288],[1,272]].map(([s,y])=>`<path d="M${px} ${y}Q${px+s*20} ${y-30} ${px+s*52} ${y-24}Q${px+s*38} ${y+4} ${px} ${y}Z" fill="#69b34c" stroke="${OUT}" stroke-width="2"/>`).join("")+`<path d="M${px} 264Q${px-18} 240 ${px} 218Q${px+18} 240 ${px} 264Z" fill="#69b34c" stroke="${OUT}" stroke-width="2"/>`;
