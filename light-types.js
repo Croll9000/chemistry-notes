@@ -24,8 +24,9 @@ const RAD="#0070C0";
   LT3:`Why visible light, but not microwaves, passes through the screen in the door: BCIT, <i>Physics Demonstration Manual</i>, “Faraday Cage.” ${a("https://commons.bcit.ca/physics-resources/physics-demonstration-manual/electromagnetism/dem81-faraday-cage/","commons.bcit.ca")}`,
   LT4:`Thermal cameras and firefighters: National Institute of Standards and Technology, “Evaluation of Thermal Imaging Cameras Used in Fire Fighting Applications.” ${a("https://www.nist.gov/node/626421","nist.gov")}`,
   LT5:`Ultraviolet light and DNA: RCSB Protein Data Bank, “Molecule of the Month: Thymine Dimers.” ${a("https://pdb101.rcsb.org/motm/91","pdb101.rcsb.org")}`,
+  LT7:`Ultraviolet light, DNA damage and sunburn: StatPearls, “Sunburn,” National Library of Medicine. ${a("https://www.ncbi.nlm.nih.gov/books/NBK534837/","ncbi.nlm.nih.gov")}`,
   LT6:`Why bones are white on an X-ray image: National Institute of Biomedical Imaging and Bioengineering, “X-rays.” ${a("https://www.nibib.nih.gov/science-education/science-topics/x-rays","nibib.nih.gov")}` });
-  D.PAGES.emspectrum.push("LT1","LT2","LT3","LT4","LT5","LT6"); } }
+  D.PAGES.emspectrum.push("LT1","LT2","LT3","LT4","LT5","LT7","LT6"); } }
 
 /* radio: the electrons in the antenna move up and down with the wave that is passing it */
 { const w=64, tipX=203, base=art("radioSet",6,92,.86), cx=330, cy=116, r=76;
