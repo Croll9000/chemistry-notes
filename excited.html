@@ -8,6 +8,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=bb757f736d">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
@@ -73,7 +74,6 @@
     </div>
   </section>
 
-  <p class="bridge">Classify each configuration as the ground state, an excited state or impossible.</p>
 
   <section class="lab" id="goe">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Ground, Excited, or Impossible?</h3></div>
@@ -120,7 +120,7 @@
   <p class="bridge">Choose an amount of energy and send it into the atom. Only the marked amounts move the outermost electron to a higher level; any amount past the last mark ionizes the atom. <b>Compare</b> tests two elements with the same energy.</p>
 
   <section class="lab" id="excite">
-    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Excite an Atom</h3></div>
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Exciting an Electron</h3></div>
     <div class="lab-b">
       <div class="controls"><span class="ctl-label">Atom</span><select class="sel" id="xs-a"></select><label class="switch"><input type="checkbox" id="xs-cmp"> Compare with</label><select class="sel" id="xs-b" disabled></select>
         <span class="lab-seg" style="margin-left:auto"><span class="ctl-label">Speed</span><div class="seg" id="xs-speed" role="group" aria-label="Animation speed"><button type="button" aria-pressed="true" data-v="1">Normal</button><button type="button" aria-pressed="false" data-v="2.2">Slow</button><button type="button" aria-pressed="false" data-v="4">Very slow</button></div></span></div>
@@ -149,7 +149,9 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=3867da6fdd"></script>
+<script src="site.js?v=32c892a37d"></script>
+<script src="title-cards.js?v=3c7a932d0c"></script>
+<script src="folds.js?v=5eb27fa9bc"></script>
 <script src="particle-kit.js?v=a309998ebd"></script>
 <script src="answer-builders.js?v=d525f10266"></script>
 <script src="answer-questions.js?v=330ef0ef85"></script>

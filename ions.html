@@ -8,6 +8,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=bb757f736d">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
@@ -82,10 +83,9 @@
     </div>
   </section>
 
-<p class="bridge">Remove electrons from an atom or add extra ones to see how the charge and symbol change. A warning appears for ions that do not normally form.</p>
 
   <section class="lab" id="ionlab">
-    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Ion Lab: Take or Give Electrons</h3></div>
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Forming Ions</h3></div>
     <div id="ionlab-host"></div>
     <div class="labq" id="lq-ionlab"></div>
   </section>
@@ -113,10 +113,9 @@
     </div>
   </section>
 
-<p class="bridge">Practice writing ion symbols from a Bohr model or from the numbers of protons, neutrons and electrons.</p>
 
   <section class="lab" id="ion-game">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Ion Symbol Writer</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Writing Ion Symbols</h3></div>
     <div id="ion-game-host"></div>
   </section>
 
@@ -181,7 +180,9 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=3867da6fdd"></script>
+<script src="site.js?v=32c892a37d"></script>
+<script src="title-cards.js?v=3c7a932d0c"></script>
+<script src="folds.js?v=5eb27fa9bc"></script>
 <script src="particle-kit.js?v=a309998ebd"></script>
 <script src="answer-builders.js?v=d525f10266"></script>
 <script src="answer-questions.js?v=330ef0ef85"></script>
@@ -221,7 +222,7 @@ A.QSet(A.$("#qs"),[
 ],{id:"io",title:"Regents-Style Questions"});
 
 /* lab questions: what each lab showed */
-A.QSet(A.$("#lq-ionlab"),[{"type": "mc", "stem": "In the Ion Lab, removing an electron from a neutral atom produced", "choices": ["a positive ion", "a negative ion", "a neutral atom of a different element", "an isotope"], "ans": 1, "explain": "With one fewer electron than protons, the particle has a net positive charge."}, {"type": "num", "stem": "A neutral atom with 17 protons gains 1 electron. How many electrons does the ion have?", "ans": 18, "tol": 0, "explain": "17 + 1 = 18 electrons. The ion is Cl⁻."}],{id:"lq-ionlab",title:"Lab Questions"});
+A.QSet(A.$("#lq-ionlab"),[{"type": "mc", "stem": "In the Forming Ions simulation, removing an electron from a neutral atom produced", "choices": ["a positive ion", "a negative ion", "a neutral atom of a different element", "an isotope"], "ans": 1, "explain": "With one fewer electron than protons, the particle has a net positive charge."}, {"type": "num", "stem": "A neutral atom with 17 protons gains 1 electron. How many electrons does the ion have?", "ans": 18, "tol": 0, "explain": "17 + 1 = 18 electrons. The ion is Cl⁻."}],{id:"lq-ionlab",title:"Lab Questions"});
 
 })();</script>
 <script>AS.BUILD.lesson("bohr",document.getElementById("build-bohr-host"),"ions");</script>
