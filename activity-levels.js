@@ -3,7 +3,7 @@
    LV.rounds(pane, {how, n, draw(i, R)})            numbered questions. R = {g, stage, i, msg(html, kind), win(html), miss([hint1, hint2], help), next}
      Each question keeps its work, and Next appears when it is right
    LV.hold(button, fn, ms)                          a button that repeats while it is held down
-   LV.val(input)                                    the number in a box, or null
+   LV.val(input, units)                             the number in a box, or null. NaN when it has a unit that is not in the list
    LV.near(a, b, part)                              a is within part of b, such as .01 for 1%
    LV.predict(host, {...})                          students predict before a simulation opens, and then explain what they saw
      ask: [{q, opts:[[words or picture, id]]}]      the predictions. The simulation in the host opens when every one is chosen
@@ -34,7 +34,8 @@ const rounds=(pane,o)=>{ const g=A.Game(pane,{how:o.how,score:false}), nav=el("d
   show(0); return {show,g}; };
 const hold=(b,fn,ms=130)=>{ let t=0,d=0; const off=()=>{ clearTimeout(d); clearInterval(t); t=0; }; b.classList.add("lv-hold"); b.addEventListener("pointerdown",e=>{ if(b.disabled||e.button>0) return; off(); d=setTimeout(()=>{ b._held=true; t=setInterval(()=>{ if(b.disabled||!b.isConnected) return off(); fn(); },ms); },350); }); ["pointerup","pointerleave","pointercancel","blur"].forEach(k=>b.addEventListener(k,off)); b.addEventListener("contextmenu",e=>e.preventDefault());
   b.addEventListener("click",()=>{ if(b._held){ b._held=false; return; } fn(); }); };
-const val=i=>{ const s=String(i.value||"").trim().replace(/\s*(?:%|[A-Za-zµμ°][^×^]*)$/,""); if(!s) return null; const p=A.parseTyped(s.replace(/,/g,"")); return p&&isFinite(p.v)?p.v:null; };
+/* units: the ones that are right after this box, such as ["g","grams"]. A number with another unit gives NaN, so that 30 kg is not read as 30 g */
+const val=(i,units)=>{ const t=String(i.value||"").trim(), n=x=>{ const p=A.parseTyped(x.replace(/,(?=\d{3}(?:\D|$))/g,"")); return p&&isFinite(p.v)?p.v:null; }, a=n(t); if(a!=null) return a; const m=/^(.*?\d\.?)\s*((?![eE]\s*[-−+]?\d)(?:%|[A-Za-zµμ°][^×^]*))$/.exec(t); if(!m||/\s[\d.]/.test(m[2])) return null; const v=n(m[1]); return v!=null&&units&&!units.some(u=>m[2].trim().split(/\s/)[0].toLowerCase()===u.toLowerCase()&&(u.length>2||m[2].trim().split(/\s/)[0]===u||u==="g"))?NaN:v; };
 const near=(a,b,p=.02)=>a!=null&&Math.abs(a-b)<=Math.abs(b)*p+1e-12;
 const sf=(x,n=3)=>{ if(!x) return "0"; const d=Math.max(0,n-1-Math.floor(Math.log10(Math.abs(+x.toPrecision(n))))); const t=(+x.toPrecision(n)).toFixed(d); return d===0&&/0$/.test(t)&&t.replace(/^0+/,"").length===n&&n>1?t+".":t; };
 const fr=(a,b)=>`<span class="lv-fr"><span>${a}</span><span>${b}</span></span>`;
