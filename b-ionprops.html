@@ -8,6 +8,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=451a9e8f64">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
@@ -92,10 +93,9 @@
     </div>
   </section>
 
-  <p class="bridge">Push the top layers of a salt crystal and watch what happens when like charges line up.</p>
 
   <section class="lab" id="push">
-    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Push the Lattice</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Pushing an Ionic Crystal</h3></div>
     <div id="lp-host"></div>
     <div class="labq" id="lq-push"></div>
   </section>
@@ -126,15 +126,13 @@
     </div>
   </section>
 
-  <p class="bridge">Dissolve or melt each sample yourself, then close the switch. Zoom in to see whether its charged particles are free to move.</p>
 
   <section class="lab" id="tester">
-    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Conductivity Tester</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Testing Conductivity</h3></div>
     <div id="ct-host"></div>
     <div class="labq" id="lq-tester"></div>
   </section>
 
-  <p class="bridge">Decide whether each sample will conduct electricity.</p>
 
   <section class="lab" id="conduct">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Will It Conduct?</h3></div>
@@ -152,7 +150,9 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=799ecb8989"></script>
+<script src="site.js?v=7110ee5631"></script>
+<script src="title-cards.js?v=5b903c70e9"></script>
+<script src="folds.js?v=5eb27fa9bc"></script>
 <script>(function(){
 
 const A=AS, B=A.U4, P=A.U3;
@@ -185,12 +185,12 @@ A.$("#elec-art").innerHTML=(()=>{ let s=`<svg viewBox="0 0 360 260" width="360" 
 /* labs */
 B.LatticePush(A.$("#lp-host"));
 A.QSet(A.$("#lq-push"),[
- {type:"mc",stem:"In the Push the Lattice lab, what happened when the top layers were pushed only part of the way?",choices:["The crystal broke apart.","The layers sprang back into place.","The ions changed charge.","The ions melted."],ans:2,explain:"As long as each ion was still next to oppositely charged ions, the attractions pulled the layers back."},
+ {type:"mc",stem:"In the Pushing an Ionic Crystal lab, what happened when the top layers were pushed only part of the way?",choices:["The crystal broke apart.","The layers sprang back into place.","The ions changed charge.","The ions melted."],ans:2,explain:"As long as each ion was still next to oppositely charged ions, the attractions pulled the layers back."},
  {type:"mc",stem:"The crystal broke apart when the layers moved one ion over because",choices:["opposite charges were lined up and attracted","like charges were lined up and repelled","electrons were shared between the layers","the ions lost their charges"],ans:2,explain:"Positive ions ended up next to positive ions and negative next to negative. Like charges repel."}
 ],{id:"lq-push",title:"Lab Questions"});
 B.Conductivity(A.$("#ct-host"));
 A.QSet(A.$("#lq-tester"),[
- {type:"mc",stem:"In the Conductivity Tester, which sample did <b>not</b> light the bulb?",choices:["NaCl(l)","NaCl(aq)","NaCl(s)","MgCl<sub>2</sub>(aq)"],ans:3,explain:"In solid NaCl the ions are locked in the lattice, so they cannot move to carry a current."},
+ {type:"mc",stem:"In the Testing Conductivity lab, which sample did <b>not</b> light the bulb?",choices:["NaCl(l)","NaCl(aq)","NaCl(s)","MgCl<sub>2</sub>(aq)"],ans:3,explain:"In solid NaCl the ions are locked in the lattice, so they cannot move to carry a current."},
  {type:"mc",stem:"Why did the sugar solution fail to conduct electricity?",choices:["The sugar molecules were locked in a lattice.","Sugar molecules have no charge.","There was not enough water.","Sugar molecules are too large to move."],ans:2,explain:"Sugar is a molecular compound. Its dissolved molecules are neutral, so there are no charged particles to carry a current."}
 ],{id:"lq-tester",title:"Lab Questions"});
 P.TapSort(A.$("#wc-host"),{prompt:"This sample will…",picToggle:"Show the sample",picOn:true,pic:c=>`<div class="center">${B.sampleMacro(c[4])}</div>`,how:"A sample conducts only if it contains charged particles (ions) that are free to move. Ionic compounds conduct when dissolved (aq) or melted (l), not as solids (s).",

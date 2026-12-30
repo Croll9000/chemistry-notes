@@ -55,24 +55,24 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=799ecb8989"></script>
+<script src="site.js?v=7110ee5631"></script>
 <script>(function(){
 
 const A=AS, R=A.U5;
 A.$("#hero-art").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px" id="hero-a"></div>`; R.RxnPlayer(A.$("#hero-a"),{r:["CH4","O2"],p:["CO2","H2O"],c:[1,2,1,2]},{w:320,h:170});
 const blurbs={
- "r-reactions":["Chemical reactions, chemical equations, reactants and products, and what coefficients and subscripts mean.",["Parts of an equation","Count the atoms","Coefficient or subscript?"]],
- "r-conservation":["Conservation of mass, atoms, energy and charge, and predicting a missing mass.",["Open or closed flask?","Missing mass","Is charge conserved?"]],
- "r-balancing":["Balancing equations with coefficients, step by step, with tables that count the atoms on each side.",["Worked examples","Balance it"]],
- "r-systems":["Systems and surroundings; open, closed and isolated systems; heat; endothermic and exothermic reactions.",["Open, closed or isolated?","Heat flow","Endothermic or exothermic?"]],
- "r-bonds":["Breaking bonds absorbs energy and forming bonds releases it; enthalpy (ΔH), simple potential energy diagrams, changing ΔH, and why a large bond energy means a low, stable potential energy.",["Break them, then make them","Build the PE diagram","How deep is the well?"]],
- "r-types":["Synthesis, decomposition, single replacement, double replacement and combustion, with animations of the atoms rearranging.",["Reaction animations","Name that reaction"]],
- "r-predict-sd":["Predicting the products of synthesis and decomposition reactions; oxides in water and acid rain.",["Predict the products"]],
- "r-predict-sd2":["Enrichment: synthesis and decomposition of oxides, chlorates and carbonates.",["Predict the products"]],
- "r-predict-rep":["The activity series and predicting single and double replacement reactions.",["Single replacement predictor","Double replacement predictor"]],
- "r-soltable":["Enrichment: using a solubility table to predict precipitates in double replacement reactions.",["Double replacement with the solubility table"]],
- "r-predict-comb":["Predicting and balancing combustion reactions.",["Burn it and balance it"]],
- "r-practice":["Games from every subtopic plus Regents-style questions.",["Balance it","Count the atoms","Regents practice"]]};
+ "r-reactions":["Chemical reactions, chemical equations, reactants and products, and what coefficients and subscripts mean.",["Parts of an equation","Counting atoms","Coefficient or subscript?"]],
+ "r-conservation":["Conservation of mass, atoms, energy and charge, and predicting a missing mass.",["Open and closed bottles","Finding a missing mass","Is charge conserved?"]],
+ "r-balancing":["Balancing equations with coefficients, step by step, with tables that count the atoms on each side.",["Worked examples","Balancing equations"]],
+ "r-systems":["Systems and surroundings; open, closed and isolated systems; heat; endothermic and exothermic reactions.",["Open, closed or isolated?","Energy and matter flow","Endothermic or exothermic?"]],
+ "r-bonds":["Breaking bonds absorbs energy and forming bonds releases it; enthalpy (ΔH), simple potential energy diagrams, changing ΔH, and why a large bond energy means a low, stable potential energy.",["Breaking and forming bonds","Drawing a potential energy diagram","Comparing potential energy wells"]],
+ "r-types":["Synthesis, decomposition, single replacement, double replacement and combustion, with animations of the atoms rearranging.",["Reaction animations","Identifying types of reactions"]],
+ "r-predict-sd":["Predicting the products of synthesis and decomposition reactions; oxides in water and acid rain.",["Predicting products"]],
+ "r-predict-sd2":["Enrichment: synthesis and decomposition of oxides, chlorates and carbonates.",["Predicting products"]],
+ "r-predict-rep":["The activity series and predicting single and double replacement reactions.",["Single replacement","Double replacement"]],
+ "r-soltable":["Enrichment: using a solubility table to predict precipitates in double replacement reactions.",["Using a solubility table"]],
+ "r-predict-comb":["Predicting and balancing combustion reactions.",["Testing the products","Balancing combustion reactions"]],
+ "r-practice":["Games from every subtopic plus Regents-style questions.",["Balancing equations","Counting atoms","Regents practice"]]};
 A.$("#toc").innerHTML=A.UNIT5.map((p,i)=>{ const b=blurbs[p.slug]; const last=p.slug==="r-practice"; return `<a class="tcard${last?" arcade":p.enr?" enr":""}" href="${p.slug}.html"><span class="num">${last?"★":i+1}</span><span class="tc"><h3>${p.title}${p.enr?' <span style="color:var(--purple);font-size:13px;font-weight:800">ENRICHMENT</span>':""}</h3><p>${b[0]}</p><span class="tools">${b[1].map(t=>`<span>${t}</span>`).join("")}</span></span></a>`; }).join("");
 
 })();</script>

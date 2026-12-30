@@ -8,6 +8,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=451a9e8f64">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
 <link rel="stylesheet" href="lewis-builder.css?v=056bcea6ea">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
@@ -93,25 +94,22 @@
     </div>
   </section>
 
-  <p class="bridge">Choose two elements and watch the tug of war over the shared pair of electrons.</p>
 
   <section class="lab" id="tug">
-    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Electron Tug of War</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Sharing Electrons in a Bond</h3></div>
     <div id="tug-host"></div>
     <div class="labq" id="lq-tug"></div>
   </section>
 
-  <p class="bridge">Subtract the electronegativities, classify each bond, and find its δ− end.</p>
 
   <section class="lab" id="classify">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Bond Polarity Classifier</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Classifying Bonds by Polarity</h3></div>
     <div id="bc-host"></div>
   </section>
 
-  <p class="bridge">Draw each molecule, then label the partial charge on every atom.</p>
 
   <section class="lab" id="draw-delta">
-    <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Label the Partial Charges</h3></div>
+    <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Labeling Partial Charges</h3></div>
     <div id="ldb-host" style="padding:16px 18px"></div>
   </section>
 
@@ -126,7 +124,9 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=799ecb8989"></script>
+<script src="site.js?v=7110ee5631"></script>
+<script src="title-cards.js?v=5b903c70e9"></script>
+<script src="folds.js?v=5eb27fa9bc"></script>
 <script src="lewis-builder.js?v=36513c91e9"></script>
 <script>(function(){
 
@@ -141,7 +141,7 @@ A.$("#spec-art").innerHTML=(()=>{ const W=640, x=v=>40+v/3.3*560; let s=`<svg vi
   return s+`<text x="440" y="164" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="700" fill="#1b2328">Electronegativity difference →</text></svg>`; })();
 P.ENTug(A.$("#tug-host"));
 A.QSet(A.$("#lq-tug"),[
- {type:"mc",stem:"In the Electron Tug of War, where was the shared pair of electrons when both atoms were the same element?",choices:["closer to the left atom","exactly in the middle","completely on the right atom","outside both atoms"],ans:2,explain:"Equal electronegativities pull equally, so the electrons are shared equally: a nonpolar bond."},
+ {type:"mc",stem:"In the Sharing Electrons in a Bond lab, where was the shared pair of electrons when both atoms were the same element?",choices:["closer to the left atom","exactly in the middle","completely on the right atom","outside both atoms"],ans:2,explain:"Equal electronegativities pull equally, so the electrons are shared equally: a nonpolar bond."},
  {type:"mc",stem:"When hydrogen was paired with oxygen, the shared electrons moved toward oxygen because oxygen has",choices:["a lower electronegativity","a higher electronegativity","more protons than neutrons","fewer valence electrons"],ans:2,explain:"Oxygen (3.44) attracts electrons more strongly than hydrogen (2.20)."}
 ],{id:"lq-tug",title:"Lab Questions"});
 B.BondClassifier(A.$("#bc-host"));
