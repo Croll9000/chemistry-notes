@@ -39940,26 +39940,6 @@ const W=A.CHOICE_HINTS={
 ""
 ]
 },
-"ec-balance-ab": {
-"when balancing a redox half reaction in acidic solution oxygen atoms are balanced by adding": [
-"The reaction is in water, not oxygen gas. What does the solution have plenty of?",
-"OH⁻ is used in basic solution. What balances oxygen in acidic solution?",
-"H⁺ balances the hydrogen atoms. What balances the oxygen?",
-""
-],
-"in the balanced half reaction mno4 8h e mn2 4h2o how many electrons are needed": [
-"Find the total charge on each side: −1 + 8 on the left and 2+ on the right.",
-"Find the total charge on each side: −1 + 8 on the left and 2+ on the right.",
-"",
-"7 is the charge on the left. What is the charge on the right?"
-],
-"when a redox reaction is balanced in basic solution oh ions are added to": [
-"Adding to one side only would unbalance the equation. What does OH⁻ do to H⁺?",
-"Adding to one side only would unbalance the equation. What does OH⁻ do to H⁺?",
-"",
-"Both sides is right. Which ions is the OH⁻ there to cancel?"
-]
-},
 "ec-activity": {
 "which ion is most easily reduced": [
 "Zinc is more active than another metal here. Does an active metal hold on to its electrons or lose them?",
