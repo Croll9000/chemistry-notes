@@ -9,8 +9,9 @@
                  pic = a small drawing over the heading, c = a color for the heading when it has a meaning,
                  op = true for a narrow column that holds × or =, left = true or false to choose how the words line up (sentences start at the left, and everything else is centered)
      rows        [[cell, ...]]   the first cell of a row names the row, unless head:false
-                 cell = words or a number, or {ans, abs, miss, how, w}: a box that students type into
+                 cell = words or a number, or {ans, calc, abs, miss, how, w}: a box that students type into
                    ans = the right value (a list when there are several), or a function (typed text => true, false or a hint)
+                   calc = the working of a calculated value, as in AS.CALC.grade, so that the accepted answers fit the question
                    abs = how far off a reading may be        miss = the hint after a wrong value        how = the hint after three tries
      total       [cell, ...]   the last row, under a line        note   a line of small words under the table
      say         words beside the Check button at the start       done   called once, when every box is right
