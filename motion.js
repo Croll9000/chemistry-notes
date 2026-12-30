@@ -780,7 +780,7 @@ M.RIPPLE=2.2;
 M.photon=function(o={}){
   const el=make("g",{"data-fx":1}), ink="#1b2328", st={fill:"none","stroke-linecap":"round","stroke-linejoin":"round"}, a=make("path",{...st,stroke:ink,"stroke-width":5.4},el), b=make("path",{...st,"stroke-width":3.4},el), head=make("path",{d:"M2 0L-11 -7V7Z",stroke:ink,"stroke-width":1.3,"stroke-linejoin":"round"},el);
   const api={el,draw,L:0};
-  function draw(s){ const w=Math.max(14,s.wavelength||o.wavelength||24), L=api.L=s.length||o.length||clamp(3.5*w,58,130), amp=s.amp||o.amp||7.5, c=s.color||o.color||"#FFC000", [x0,y0]=s.from, [x1,y1]=s.to, D=Math.hypot(x1-x0,y1-y0), front=s.s, tail=front-L, on=front>0&&tail<D-2; el.setAttribute("display",on?"inline":"none"); if(!on) return api;
+  function draw(s){ const w=Math.max(14,s.wavelength||o.wavelength||24), L=api.L=s.length||o.length||clamp(3.5*w,58,130), amp=s.amp||o.amp||7.5, c=s.color||o.color||"#EE7008", [x0,y0]=s.from, [x1,y1]=s.to, D=Math.hypot(x1-x0,y1-y0), front=s.s, tail=front-L, on=front>0&&tail<D-2; el.setAttribute("display",on?"inline":"none"); if(!on) return api;
     el.setAttribute("transform",`translate(${f1(x0)} ${f1(y0)}) rotate(${(Math.atan2(y1-y0,x1-x0)*180/Math.PI).toFixed(2)})`);
     const ph=(s.t||0)*(s.ripple==null?M.RIPPLE:s.ripple), lo=Math.max(0,tail), hi=Math.min(D,front-9); let d=""; if(hi>lo+1){ const n=Math.ceil((hi-lo)/1.5); for(let i=0;i<=n;i++){ const u=lerp(lo,hi,i/n), k=u-tail, env=smooth(k/16)*smooth((L-k-5)/16)*smooth((u+2)/9)*smooth((D-u+2)/9); d+=(i?"L":"M")+f1(u)+" "+f1(Math.sin(((k-L)/w-ph)*TAU)*amp*env); } }
     [a,b].forEach(p=>{ p.setAttribute("d",d||"M0 0"); p.setAttribute("visibility",d?"visible":"hidden"); }); b.setAttribute("stroke",c);

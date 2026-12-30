@@ -7,7 +7,7 @@
 <title>Ionization Energy</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=7f9c2dd086">
+<link rel="stylesheet" href="site.css?v=575ec5dd31">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
@@ -179,20 +179,20 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=a73f9c7720"></script>
+<script src="site.js?v=f55e45e15c"></script>
 <script>(function(){
 
 const A=AS, P=A.U3, T=P.T;
 const E=(x,y,r=P.ER+1)=>A.P.electron(x,y,r);
-const ring=(cx,cy,r)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#1b2328" stroke-width="1.4" stroke-dasharray="5 4"/>`;
+const ring=(cx,cy,r)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${A.VIS.RING}" stroke-width="1.4"/>`;
 const spot=(x,y)=>`<circle cx="${x}" cy="${y}" r="${P.ER+1}" fill="#fff" stroke="#1b2328" stroke-width="1.3" stroke-dasharray="2.5 2"/>`;
 A.$("#def-art").innerHTML=(()=>{ const cx=150, cy=150, r1=44, r2=96; let s=`<svg viewBox="0 0 470 290" width="470" style="max-width:100%" role="img" aria-label="Energy is added to a lithium atom and its valence electron leaves the atom">`;
   s+=ring(cx,cy,r1)+ring(cx,cy,r2)+P.nucleus(cx,cy,3)+E(cx-r1,cy)+E(cx+r1,cy);
   const a=-Math.PI/4, vx=cx+r2*Math.cos(a), vy=cy+r2*Math.sin(a), fx=vx+120, fy=vy-38;
   s+=spot(vx,vy)+P.arrow(vx+10,vy-3,fx-12,fy+4,{c:"#1b2328",w:3})+E(fx,fy);
   s+=P.photon(vx-88,vy-56,vx-10,vy-8,{amp:6,w:3.5});
-  s+=T(vx-96,vy-64,"energy added",{fs:14,c:"#b38600"})+T(fx+4,fy-18,"electron leaves",{fs:14});
-  s+=T(cx,cy+r2+28,"Li atom → Li⁺ ion + e⁻",{fs:15});
+  s+=T(vx-96,vy-64,"energy added",{fs:14})+T(fx+4,fy-18,"electron leaves",{fs:14});
+  s+=P.isoT(cx,cy+r2+32,3,{fs:22,after:"atom → Li⁺ ion + e⁻",afs:16});
   return s+`</svg>`; })();
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:4px">${A.$("#def-art").innerHTML}</div>`;
 A.$("#li-art").innerHTML=(()=>{ const cx=150, cy=130, r1=44, r2=96; let s=`<svg viewBox="0 0 680 260" width="680" style="max-width:100%" role="img" aria-label="Removing lithium's valence electron takes 520 kJ/mol; removing an inner electron takes 7298 kJ/mol">`;
@@ -200,7 +200,7 @@ A.$("#li-art").innerHTML=(()=>{ const cx=150, cy=130, r1=44, r2=96; let s=`<svg 
   const a=-Math.PI/4, vx=cx+r2*Math.cos(a), vy=cy+r2*Math.sin(a), ix=cx+r1*Math.cos(Math.PI/4), iy=cy+r1*Math.sin(Math.PI/4);
   s+=E(vx,vy)+P.photon(vx+70,vy-46,vx+10,vy-6,{amp:4,w:2.5})+T(vx+78,vy-48,"1st ionization energy = 520 kJ/mol",{fs:14,a:"start"});
   s+=E(ix,iy)+P.photon(ix+150,iy+46,ix+10,iy+5,{amp:7,w:5})+T(ix+158,iy+52,"2nd ionization energy = 7298 kJ/mol",{fs:14,a:"start"});
-  s+=T(cx,cy+r2+30,"lithium: 2-1",{fs:14})+T(560,118,"thicker wave = more energy",{fs:12,c:"#5f6b72",fw:500});
+  s+=P.isoT(cx,cy+r2+30,3,{fs:22,after:"2-1"})+T(560,118,"thicker wave = more energy",{fs:12,c:"#5f6b72",fw:500});
   return s+`</svg>`; })();
 A.$("#succ-art").innerHTML=(()=>{ const C=A.PLOT.C.line, pic=A.PLOT.html(A.PLOT.bars({W:520,H:330,aria:"Successive ionization energies of magnesium: 738, 1451, 7733 and 10,543 kilojoules per mole",key:[{c:C[0],name:"valence electrons (shell 3)",kind:"area"},{c:C[1],name:"inner electrons (shell 2)",kind:"area"}],y:{max:12000,step:2000,title:"Ionization energy (kJ/mol)"},x:{title:"Electron removed"},cats:[["1st",738],["2nd",1451],["3rd",7733],["4th",10543]].map(([n,v],i)=>({name:n,v,c:C[i<2?0:1]}))}));
   return `<div class="fig-pair"><div class="col">${pic}<span class="muted" style="font-size:14px">Successive ionization energies of magnesium (NIST data).</span></div><div class="loc">${P.locPT([],{cur:12,w:300,label:"magnesium highlighted"})}</div></div>`; })();
