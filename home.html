@@ -62,7 +62,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=d9d457957d"></script>
+<script src="site.js?v=0ac10c4e8e"></script>
 <script>(function(){
 
 const A=AS;
@@ -71,23 +71,23 @@ const hrefOf = slug => slug+".html";   /* in the Google Sites version these beco
 const tgt = '';
 A.$("#hero-art").innerHTML=A.bohrSVG({p:3,n:4,shells:[2,1],size:250,label:"Bohr model of lithium-7"})+`<div style="display:flex;flex-direction:column;gap:10px;align-items:flex-start;margin-left:8px">${A.iso({A:7,Z:3,sym:"Li",cls:"big"})}${A.legendHTML().replace('class="legend"','class="legend" style="flex-direction:column;align-items:flex-start;gap:6px"')}</div>`;
 const blurbs={
- overview:["Protons, neutrons and electrons: where they are, their mass and charge, and what holds an atom together.",["Clickable atom","Particle sort"]],
- history:["Democritus to the modern model, and the evidence that changed each one.",["Cathode ray tube sim","Gold foil sim","Evidence match (drag & drop)"]],
- counting:["Atomic number, mass number, atomic mass, isotope symbols and hyphen notation.",["Particle counter","Symbol writer game"]],
- coulomb:["Positive and negative charge, net charge, and how charge and distance change the force between particles, including inside the atom.",["Net charge counter","Charges and distance"]],
- ions:["How atoms gain or lose electrons, cations and anions, and the charges each group forms.",["Ion Lab","Ion charge periodic table","Ion symbol writer"]],
- isotopes:["Same element, different number of neutrons.",["Isotope explorer (compare two)","Isotopes or not?","Isotope symbol writer"]],
- bohr:["Energy levels, filling them in order, and writing shell notation.",["Atom builder + symbol challenge","Bohr periodic table","Shell notation sprint"]],
- lewis:["Showing valence electrons as dots, and the patterns down a group and across a period.",["Lewis dot periodic table","Group vs. period explorer","Dot drawing game"]],
- valence:["Outermost electrons decide chemical properties. Why noble gases are stable.",["Valence explorer","Element Detective"]],
- excited:["Electrons absorb energy, jump up, fall back, and give off light.",["Excite an atom (compare two)","Ground or excited?"]],
- spectra:["Each element gives off its own pattern of light. Use it to identify elements and mixtures.",["Spectroscope sim","Spectrum ID game"]],
+ overview:["Protons, neutrons and electrons: where they are, their mass and charge, and what holds an atom together.",["Locating subatomic particles","Properties of subatomic particles"]],
+ history:["Democritus to the modern model, and the evidence that changed each one.",["Cathode ray tube","Gold foil experiment","Evidence for each atomic model"]],
+ counting:["Atomic number, mass number, atomic mass, isotope symbols and hyphen notation.",["Counting particles in an atom","Writing isotope symbols"]],
+ coulomb:["Positive and negative charge, net charge, and how charge and distance change the force between particles, including inside the atom.",["Calculating net charge","Charges and distance"]],
+ ions:["How atoms gain or lose electrons, cations and anions, and the charges each group forms.",["Forming ions","Ion charge periodic table","Writing ion symbols"]],
+ isotopes:["Same element, different number of neutrons.",["Building isotopes","Identifying isotopes","Writing isotope symbols"]],
+ bohr:["Energy levels, filling them in order, and writing shell notation.",["Build an atom","Bohr periodic table","Writing shell notation"]],
+ lewis:["Showing valence electrons as dots, and the patterns down a group and across a period.",["Lewis dot periodic table","Comparing groups and periods","Drawing Lewis dot diagrams"]],
+ valence:["Outermost electrons decide chemical properties. Why noble gases are stable.",["Valence explorer","Identifying elements from clues"]],
+ excited:["Electrons absorb energy, jump up, fall back, and give off light.",["Exciting an electron","Ground or excited?"]],
+ spectra:["Each element gives off its own pattern of light. Use it to identify elements and mixtures.",["Viewing emission spectra","Identifying elements by their spectra"]],
  greenhouse:["The types of light in sunlight, how the ozone layer absorbs ultraviolet light, and how greenhouse gases keep Earth warm.",["Greenhouse gas simulation","Ozone layer or greenhouse effect?"]],
  light:["What a wave is, the speed of light, wavelength and frequency.",["Wavelength and Frequency"]],
  emspectrum:["The types of light, their energy, and what we use them for.",["Identifying Types of Light","Ranking Photons by Energy"]],
- avgmass:["The weighted average of an element’s isotopes, calculated two ways.",["Step-by-step calculator","Fill-in practice"]],
- "avgmass-ms":["Enrichment: how a mass spectrometer separates isotopes by mass, and how to read a mass spectrum.",["Mass spectrum reader"]],
- practice:["Games from every subtopic in one place.",["Shell notation","Isotope symbols","Element Detective","Free practice"]]
+ avgmass:["The weighted average of an element’s isotopes, calculated two ways.",["Average atomic mass in steps","Calculating average atomic mass"]],
+ "avgmass-ms":["Enrichment: how a mass spectrometer separates isotopes by mass, and how to read a mass spectrum.",["Reading a mass spectrum"]],
+ practice:["Games from every subtopic in one place.",["Shell notation","Isotope symbols","Identifying elements from clues","Free practice"]]
 };
 A.$("#toc-en").innerHTML=A.ENRICH.map((p,i)=>`<a class="tcard enr" href="${hrefOf(p.slug)}"${tgt}><span class="num">${i+1}</span><span class="tc"><h3>${p.title}</h3>${p.slug==="orb-6-exceptions"?"<p>Optional</p>":""}</span></a>`).join("");
 A.$("#toc").innerHTML=A.SITE.map((p,i)=>{ const b=blurbs[p.slug]; const last=p.slug==="practice"; return `<a class="tcard${last?" arcade":""}" href="${hrefOf(p.slug)}"${tgt}><span class="num">${last?"★":i+1}</span><span class="tc"><h3>${p.title}</h3><p>${b[0]}</p><span class="tools">${b[1].map(t=>`<span>${t}</span>`).join("")}</span></span></a>`; }).join("");
