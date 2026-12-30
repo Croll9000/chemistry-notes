@@ -8082,7 +8082,7 @@ S.LimitingGame=function(host,o={}){ let done=0, cur=null, mode=o.mode||"lim", st
   if(!o.mode) g.seg("Find",[["lim","Limiting reagent"],["yield","Theoretical & percent yield"]],mode,v=>{ mode=v; next(); });
   g.seg("Mode",A.HELP.modes,lvl,v=>{ lvl=v; next(); });
   g.button("New problem",()=>next(),"ghost");
-  g.stage.innerHTML=`<div class="qp"><small>Problem</small><div class="qp-t txt" data-r="q" style="font-size:18px!important"></div></div><div data-r="t" style="margin-top:10px;display:flex;flex-direction:column;gap:12px"></div>`;
+  g.stage.innerHTML=`<div class="qp"><small>Problem</small><div class="qp-t txt" data-r="q"></div></div><div data-r="t" style="margin-top:10px;display:flex;flex-direction:column;gap:12px"></div>`;
   const $=r=>g.stage.querySelector(`[data-r="${r}"]`);
   function calc(c){ const P=c.p[c.q], cP=c.c[c.r.length+c.q]; const mol=c.mm.map((m,i)=>m/S.mm(c.r[i])), pr=mol.map((m,i)=>m*cP/c.c[i]); const lim=pr[0]<=pr[1]?0:1; return {P,cP,mol,pr,lim,theo:pr[lim]*S.mm(P)}; }
   /* 1 mol = the molar mass. Rounded atomic masses are accepted too */
