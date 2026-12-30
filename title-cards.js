@@ -1112,4 +1112,352 @@ C["r-types#classify"]={p:"Identify the type of reaction from its equation.",
   say:"You can recognize most reactions by their patterns, such as two reactants becoming one product. Look at how many substances are on each side, and choose the type of reaction.",
   art:t=>show(go(t,.3,.8),big(180,70,"A + B → AB",28))+show(go(t,1,1.5),big(180,118,"AB → A + B",28))+show(go(t,1.7,2.2),big(180,166,"A + BC → AC + B",28))};
 C["r-practice#g-bal"]=C["r-balancing#balance"];
+/* ---- Units 9 to 12 ---- */
+const beak=(x,y,w,h,v,s="",c="#cbe6f8")=>`<rect x="${f(x)}" y="${f(y+h*(1-v))}" width="${w}" height="${f(h*v)}" fill="${c}"/>${s}<path d="M${x} ${y}V${y+h}H${x+w}V${y}" fill="none" stroke="${INK}" stroke-width="3"/>`;
+const spots=(x,y,w,h,n,c,t,r=6)=>Array.from({length:n},(_,i)=>{ const a=Math.ceil(Math.sqrt(n*w/h)), b=Math.ceil(n/a); return `<circle cx="${f(x+w*((i%a)+.5)/a+Math.sin(t*1.3+i*2)*3)}" cy="${f(y+h*(Math.floor(i/a)+.5)/b+Math.cos(t*1.1+i*3)*3)}" r="${r}" fill="${Array.isArray(c)?c[i%c.length]:c}" stroke="${INK}" stroke-width="1.5"/>`; }).join("");
+const ionC=(x,y,r,s,q)=>atom(x,y,r,s)+`<circle cx="${f(x+r*.8)}" cy="${f(y-r*.8)}" r="${f(Math.max(9,r*.42))}" fill="#fff" stroke="${INK}" stroke-width="1.6"/>`+big(x+r*.8,y-r*.8+5,q,14);
+const LN="#2E75D6", scurve=(k,c)=>{ let d=""; for(let i=0;i<=40;i++) d+=(i?"L":"M")+f(56+i*6.6)+" "+f(158-k*Math.pow(i/40,1.8)*110-8); return `<path d="${d}" fill="none" stroke="${c}" stroke-width="3.5"/>`; };
+/* a potential energy curve: reactants, top, products */
+const pec=(a,b,c,u=1)=>{ let d=""; const N=Math.round(70*u); for(let i=0;i<=N;i++){ const q=i/70, s=q<.2?a:q>.8?c:q<.5?a+(b-a)*(1-Math.cos((q-.2)/.3*Math.PI))/2:b+(c-b)*(1-Math.cos((q-.5)/.3*Math.PI))/2; d+=(i?"L":"M")+f(62+q*262)+" "+f(s); } return `<path d="${d}" fill="none" stroke="${INK}" stroke-width="3.5"/>`; };
+const pe2=(u,A=[116,60,96,72,150])=>{ let d=""; const N=Math.round(90*u), K=[[0,A[0]],[.12,A[0]],[.32,A[1]],[.5,A[2]],[.68,A[3]],[.88,A[4]],[1,A[4]]]; for(let i=0;i<=N;i++){ const q=i/90; let j=0; while(j<5&&q>K[j+1][0]) j++; const w=(q-K[j][0])/(K[j+1][0]-K[j][0]); d+=(i?"L":"M")+f(62+q*262)+" "+f(K[j][1]+(K[j+1][1]-K[j][1])*(1-Math.cos(w*Math.PI))/2); } return `<path d="${d}" fill="none" stroke="${INK}" stroke-width="3.5"/>`; };
+const PEA=XY("Reaction coordinate","Potential energy");
+const watch=(x,y,t)=>`<rect x="${x-6}" y="${y-46}" width="12" height="12" fill="${INK}"/><circle cx="${x}" cy="${y}" r="35" fill="#fff" stroke="${INK}" stroke-width="3.5"/><path d="M${x} ${y}L${f(x+Math.sin(t*1.6)*25)} ${f(y-Math.cos(t*1.6)*25)}" stroke="#c40000" stroke-width="4" stroke-linecap="round"/>`;
+const AB=(x,y)=>ball2(x,y,15,"#2E75D6","A",16)+ball2(x+28,y,15,"#E00000","B",16);
+const eqb=(a,b,o={})=>t=>show(go(t,.2,.7),big(180,o.y||78,a,o.fs||30))+show(go(t,1.1,1.6),big(180,o.y2||150,b,o.fs2||24));
+const probs=(e,g,fs)=>problem(e,g,fs);
+const CALC=(p,say,e,g,fs)=>({p,say,art:probs(e,g,fs)});
+const FR=(l,a,b)=>math(82,88,l+" =",36)+math(226,64,a,28)+`<path d="M140 76H312" stroke="${INK}" stroke-width="3"/>`+math(226,104,b,28), prob2=(l,a,b,g)=>t=>show(go(t,.2,.7),FR(l,a,b))+g.map((q,i)=>show(go(t,1.1+i*.45,1.5+i*.45),box(18+i*112,148,100,42,"#e2f4f8")+big(68+i*112,175,q,16.5))).join("");
+
+C["sol-solutions#ssg"]={p:"Identify the solute and the solvent in a solution.",
+  say:"In sweet tea, the sugar is dissolved in the water. Read about each solution, look at its particles, and decide which substance is dissolved and which one is doing the dissolving.",
+  art:t=>beak(100,34,160,150,.75,spots(108,80,144,96,9,"#ffb000",t,8))+show(go(t,1,1.5),big(310,110,"?",40))};
+C["sol-solutions#zm"]={p:"Test mixtures to find out whether each one is a solution, a colloid or a suspension.",
+  say:"Milk and salt water both look the same all the way through, but only one of them is a solution. Shine a light through each mixture, let it sit, and filter it to find out what kind it is.",
+  art:t=>`<path d="M20 98H78V122H20Z" fill="#7a868d" stroke="${INK}" stroke-width="2.5"/><path d="M78 88H92V132H78Z" fill="#7a868d" stroke="${INK}" stroke-width="2.5"/>`+show(go(t,.6,1.1),`<path d="M93 96L336 82V138L93 124Z" fill="#ffe28a" opacity=".75"/>`)+beak(148,50,110,130,.85,"","rgba(203,230,248,.7)")+show(go(t,1.2,1.7),big(180,24,"Can you see the beam?",18))};
+C["sol-solutions#mixg"]={p:"Classify a mixture as a solution, a colloid or a suspension.",
+  say:"The size of the particles decides what kind of mixture it is. Muddy water settles if you leave it alone, and salt water never does. Use clues like that to sort each mixture.",
+  art:bins(["Solution","Colloid","Suspension"],{fs:17})};
+C["sol-dissolve#particles"]={p:"Draw water molecules around dissolved ions.",
+  say:"Water pulls salt apart because one end of the molecule is slightly positive and the other end is slightly negative. Turn each water molecule so that the correct end faces the ion.",
+  art:t=>ionC(180,108,30,"Cl","−")+[[78,108],[282,108]].map((q,i)=>`<g transform="rotate(${f(t*60*(i?-1:1))} ${q[0]} ${q[1]})">${water(q[0],q[1]-6,1)}</g>`).join("")};
+C["sol-dissolve#tw"]={p:"Compare how an ionic substance and a molecular substance dissolve.",
+  say:"Salt and sugar both disappear in water, but their particles don’t come apart in the same way. Move water molecules to each solid, and compare what ends up in the water.",
+  art:t=>beak(24,44,140,130,.8)+beak(196,44,140,130,.8)+show(go(t,.4,.9),ionC(66,128,16,"Na","+")+ionC(120,106,19,"Cl","−"))+show(go(t,1,1.5),`<path d="M246 108L266 96L286 108V130L266 142L246 130Z" fill="#fff" stroke="${INK}" stroke-width="3"/>`)+big(94,200,"Salt",19)+big(266,200,"Sugar",19)};
+C["sol-dissolve#bk"]={p:"Choose the picture that shows a dissolved substance correctly.",
+  say:"When CaCl₂ dissolves, it makes one calcium ion and two chloride ions. For each substance, decide whether it separates into ions, and count how many of each particle you should see.",
+  art:t=>[0,1].map(i=>show(go(t,.3+i*.6,.8+i*.6),beak(30+i*160,40,140,130,.85,i?ionC(224,92,16,"Ca","2+")+ionC(290,118,19,"Cl","−")+ionC(232,146,19,"Cl","−"):atom(66,120,19,"Cl")+atom(134,120,19,"Cl")+atom(100,120,17,"Ca")))).join("")+show(go(t,1.6,2.1),big(180,202,"Which one is CaCl₂(aq)?",19))};
+C["sol-factors#lk"]={p:"Find out which solutes dissolve in polar and in nonpolar solvents.",
+  say:"Oil paint won’t wash off a brush with water, but it comes off with paint thinner. Predict which solvent will dissolve each solute, mix them, and look for a pattern.",
+  art:C["b-imfprops#dissolve"].art};
+C["sol-factors#ts"]={p:"Find out how temperature affects the amount of a solid that dissolves.",
+  say:"You can dissolve more sugar in hot tea than in iced tea. Change the temperature of the water, record how much of each solid dissolves, and see whether every solid acts the same way.",
+  art:t=>{ const u=go(t,.8,2.6); return beak(70,46,130,134,.85,spots(80,74,110,60,3+Math.round(u*7),"#7048e8",t,6)+solid(92,170,Math.max(1,Math.round(6-u*4)),1,16,7,"#7048e8",t,.3))+thermo(276,34,106,.2+u*.6); }};
+C["sol-factors#gs"]={p:"Find out how pressure and temperature affect the amount of a gas that dissolves.",
+  say:"A warm bottle of soda fizzes over more than a cold one. Change the pressure of the gas and the temperature of the water, and count how many carbon dioxide molecules stay dissolved.",
+  art:t=>{ const h=30+go(t,1,2.6)*34; return `<rect x="106" y="110" width="148" height="74" fill="#cbe6f8"/>`+gas(108,h+10,144,96-h,5,t,{r:6})+[0,1,2,3,4].map(i=>t>1+i*.35||i<2?`<circle cx="${f(126+i*27+Math.sin(t+i)*4)}" cy="${140+(i%2)*22}" r="6" fill="#2E75D6" stroke="${INK}" stroke-width="1.5"/>`:"").join("")+`<path d="M104 22V186H256V22" fill="none" stroke="${INK}" stroke-width="3"/><rect x="106" y="${f(h-4)}" width="148" height="12" fill="#7a868d" stroke="${INK}" stroke-width="2"/><path d="M180 ${f(h-4)}V6" stroke="${INK}" stroke-width="5"/>`; }};
+C["sol-factors#dw"]={p:"See what happens to dissolved carbon dioxide when deep water comes to the surface.",
+  say:"The water at the bottom of Lake Nyos is under a lot of pressure from the water above it. Bring a sample up to the surface, and watch what happens to its dissolved gas as the pressure drops.",
+  art:t=>{ const u=go(t,.8,3), y=158-u*104; return `<rect x="60" y="34" width="240" height="160" fill="#4f93c9"/><path d="M60 34H300" stroke="${INK}" stroke-width="2.5"/><rect x="150" y="${f(y-22)}" width="60" height="48" rx="6" fill="#e3f2fb" stroke="${INK}" stroke-width="2.5"/>`+[0,1,2,3,4,5].map(i=>i/6<u?`<circle cx="${161+(i%3)*18}" cy="${f(y-10+Math.floor(i/3)*20)}" r="${f(2.5+u*4)}" fill="#fff" stroke="${INK}" stroke-width="1.3"/>`:"").join("")+big(180,24,"Surface",16); }};
+C["sol-rate#race"]={p:"Find out what makes a solid dissolve faster.",
+  say:"A sugar cube takes a while to dissolve in cold water. Change the temperature, the stirring or the size of the pieces, but only one at a time, and compare how long the sugar takes to dissolve.",
+  art:t=>{ const u=Math.min(1,t/4), s=30*(1-u*.35), g=[0,1,2,3,4,5,6,7,8]; return beak(34,60,110,120,.8,`<rect x="${f(89-s/2)}" y="${f(178-s)}" width="${f(s)}" height="${f(s)}" fill="#fff" stroke="${INK}" stroke-width="2.5"/>`)+beak(164,60,110,120,.8,g.map(i=>{ const q=9*Math.max(0,1-u*1.3); return q>1?`<rect x="${f(174+i*10)}" y="${f(178-q)}" width="${f(q)}" height="${f(q)}" fill="#fff" stroke="${INK}" stroke-width="1.5"/>`:""; }).join(""))+watch(318,112,t)+big(89,202,"Cube",17)+big(219,202,"Crystals",17); }};
+C["sol-rules#sg"]=C["sol-practice#a3"]={p:"Use the Reference Tables to decide whether an ionic compound dissolves in water.",
+  say:"Table salt dissolves in water, but chalk doesn’t. You don’t have to memorize which compounds are soluble. Find the ions in each formula on Table F, and check for exceptions.",
+  art:bins(["Soluble","Not soluble"],{fs:21})};
+C["sol-srules#sr"]={p:"Use the solubility rules to decide whether a compound dissolves in water.",
+  say:"Every compound with sodium in it is soluble, so that rule comes before the others. Start at the top of the list, and stop at the first rule that fits the compound.",
+  art:bins(["Soluble","Insoluble"],{fs:21})};
+C["sol-saturation#ss"]={p:"Make a supersaturated solution, and see what happens when a crystal is added.",
+  say:"A reusable hand warmer is full of liquid until you click the metal disk, and then it turns solid and heats up. Follow the steps to make the solution inside, and predict what each step will do.",
+  art:t=>{ const u=go(t,1.2,3.4); return beak(100,40,160,144,.8,`<circle cx="180" cy="128" r="${f(u*84)}" fill="#fff" opacity=".85" clip-path="inset(0)"/>`.replace(/<circle.*$/,"")+Array.from({length:Math.round(u*26)},(_,i)=>{ const a=i*2.4, r=Math.sqrt(i)*13; const x=180+Math.cos(a)*r, y=126+Math.sin(a)*r*.75; return `<path d="M${f(x-7)} ${f(y)}L${f(x)} ${f(y-7)}L${f(x+7)} ${f(y)}L${f(x)} ${f(y+7)}Z" fill="#fff" stroke="${INK}" stroke-width="1.5"/>`; }).join(""))+(u<.02?`<path d="M173 ${f(20+t*70)}l7 -7l7 7l-7 7Z" fill="#fff" stroke="${INK}" stroke-width="2"/>`:""); }};
+const SAT={p:"Decide whether a solution is unsaturated, saturated or supersaturated.",
+  say:"If you keep adding sugar to a glass of water, some of it will finally stay on the bottom. Compare the mass that is dissolved with the most that can dissolve, and classify each solution.",
+  art:t=>[2,6,6].map((n,i)=>show(go(t,.3+i*.5,.8+i*.5),beak(18+i*116,44,92,116,.8,spots(24+i*116,72,80,56,[3,8,14][i],"#7048e8",t,5)+(i===1?solid(34+i*116,150,4,1,16,6,"#7048e8",t,.3):"")))).join("")+show(go(t,1.9,2.4),big(180,196,"Which one is it?",20))};
+C["sol-saturation#satg"]=C["sol-practice#a2"]=SAT;
+C["sol-curves#cg"]=C["sol-practice#a1"]={p:"Use solubility curves to answer questions about solutions.",
+  say:"Table G shows how many grams of a substance will dissolve in 100 grams of water. Find the temperature at the bottom, go up to the curve for that substance, and read across.",
+  art:t=>{ const u=go(t,.7,1.7), v=go(t,1.9,2.8), y=150-Math.pow(.62,1.8)*110; return XY("Temperature","Solubility")+scurve(1,"#2E75D6")+scurve(.42,"#c40000")+`<path d="M219.7 172V${f(172-(172-y)*u)}" stroke="#E8590C" stroke-width="3" stroke-dasharray="7 5"/>`+(v>0?`<path d="M219.7 ${f(y)}H${f(219.7-163.7*v)}" stroke="#E8590C" stroke-width="3" stroke-dasharray="7 5"/>`:""); }};
+C["sol-curves#sl"]={p:"Connect a point on a solubility curve to what you would see in the beaker.",
+  say:"When a hot saturated solution cools, some of the solid comes back out. Move the point above and below the curve, and compare what is dissolved with what is on the bottom of the beaker.",
+  art:t=>{ const u=.5+.36*Math.sin(t*1.1); return XY("Temperature","Solubility")+scurve(1,"#2E75D6")+`<circle cx="190" cy="${f(40+u*110)}" r="9" fill="#E8590C" stroke="${INK}" stroke-width="2"/>`; }};
+C["sol-molarity#mg"]=CALC("Use n = MV to solve problems about molarity.","A 2.0 M solution has 2.0 moles of solute in every liter. Find the values in each problem, check that the volume is in liters, and solve for the one that is missing.","n = MV",["2.0 M","0.50 L","n = ?"]);
+C["sol-dilution#dlab"]={p:"Dilute a solution, and find out what happens to its concentration.",
+  say:"If you add water to a cup of juice, you still have the same amount of juice in it. Measure out some of a concentrated solution, add water, and compare the particles before and after.",
+  art:t=>show(go(t,.2,.7),beak(40,98,96,86,.86,spots(46,114,84,64,8,"#7048e8",t,6),"#cdbdf0"))+arrow2(158,130,196)+show(go(t,1.2,1.7),beak(214,38,112,146,.9,spots(220,62,100,114,8,"#7048e8",t,6),"#ece5fa"))};
+C["sol-dilution#dgame"]=CALC("Use M₁V₁ = M₂V₂ to solve dilution problems.","The number of moles of solute doesn’t change when you add water. Decide which values go with the solution before it is diluted and which go with it afterward, and then solve.","M"+sb("1")+"V"+sb("1")+" = M"+sb("2")+"V"+sb("2"),["6.0 M","0.10 M","? mL"]);
+C["sol-ppm#pzoom"]={p:"See how small one part per million is.",
+  say:"One part per million is about one minute in two years. Zoom into a tank of water until you can see single grams, and look for the few that are lead.",
+  art:t=>{ const u=(t*.5)%1; return Array.from({length:100},(_,i)=>`<rect x="${100+(i%10)*16}" y="${26+Math.floor(i/10)*16}" width="16" height="16" fill="${i===47?"#E8590C":"#e2f4f8"}" stroke="#7a868d" stroke-width="1"/>`).join("")+`<rect x="${f(212-u*0-u*8)}" y="${f(90-u*8)}" width="${f(16+u*16)}" height="${f(16+u*16)}" fill="none" stroke="#c40000" stroke-width="3.5"/>`; }};
+const pctf=k=>t=>show(go(t,.2,.7),big(180,46,"mass of solute",20)+`<path d="M92 58H268" stroke="${INK}" stroke-width="3"/>`+big(180,82,"mass of solution",20)+big(180,122,k,21))+show(go(t,1.2,1.7),big(180,180,"= ?",32));
+C["sol-ppm#pg"]={p:"Calculate very small concentrations in parts per million.",
+  say:"Lead in drinking water is dangerous even at a few parts per billion, so percent isn’t a useful unit for it. Find the mass of the solute and the mass of the whole solution, and calculate ppm.",art:pctf("× 1,000,000")};
+C["sol-percent#pcg"]={p:"Calculate the percent concentration of a solution.",
+  say:"If you mix 5 g of salt with 95 g of water, the solution has a mass of 100 g. Divide by the mass of the whole solution, and not just the water, in each problem.",art:pctf("× 100")};
+C["sol-percent#pcg"].say="If you mix 5.0 g of salt with 95.0 g of water, the solution has a mass of 100.0 g. In each problem, divide by the mass of the whole solution, and not just the mass of the water.";
+C["sol-molality#mlg"]={p:"Use the molality equation to solve problems.",
+  say:"Molality uses the kilograms of solvent, and molarity uses the liters of solution. Check which one a problem is asking for, find the values, and solve for the one that is missing.",art:prob2("m","mol solute","kg solvent",["0.50 mol","2.0 kg","m = ?"])};
+C["sol-fpbp#fpg"]=CALC("Calculate how much a solute changes a freezing point or boiling point.","Antifreeze keeps the water in a car’s engine from freezing in the winter. Use the molality and the number of particles to find how many degrees the freezing point or boiling point changes.","ΔT = iKm",["i = 2","m = 1.0","ΔT = ?"]);
+C["sol-colligative#cl"]={p:"Find out how a dissolved solute changes the freezing point and boiling point of water.",
+  say:"Trucks spread salt on icy roads in the winter. Dissolve a solute in water, change the temperature slowly, and compare when the solution freezes and boils with pure water.",
+  art:t=>[0,1].map(i=>show(go(t,.3+i*.6,.8+i*.6),beak(30+i*168,44,132,130,.82,i?spots(204,80,120,86,8,"#7048e8",t,6):"")+big(96+i*168,200,["Pure water","Solution"][i],18))).join("")};
+C["sol-colligative#ig"]={p:"Count the particles that a solute forms in water.",
+  say:"One formula unit of NaCl makes two ions, but one molecule of sugar stays as one molecule. Find how many particles each solute makes, and use the number to compare freezing points.",
+  art:t=>cards(t,[[24,34,140,48,"NaCl","#e2f4f8",22],[24,92,140,48,"CaCl₂","#e2f4f8",22],[24,150,140,48,"C₆H₁₂O₆","#e2f4f8",22]],{gap:.4})+[66,124,182].map((y,i)=>show(go(t,.8+i*.4,1.2+i*.4),big(256,y,"? particles",21))).join("")};
+C["sol-colligative#fc"]=C["sol-practice#a5"]={p:"Decide which solution has the lowest freezing point.",
+  say:"The freezing point depends on how many particles are dissolved, and not on what they are. Count the particles in each beaker, and choose the solution that freezes at the lowest temperature.",
+  art:t=>[3,6,9].map((n,i)=>show(go(t,.3+i*.5,.8+i*.5),beak(18+i*116,44,92,116,.8,spots(24+i*116,72,80,84,n,"#2E75D6",t,6)))).join("")+show(go(t,1.9,2.4),big(180,196,"Which one freezes last?",20))};
+C["sol-practice#a4"]={p:"Solve problems about molarity, ppm, percent and other concentrations.",
+  say:"There are several ways to describe the concentration of a solution. Look at the units you are given, choose the equation that uses them, and solve the problem.",
+  art:t=>cards(t,[[36,30,132,52,"M","#e2f4f8",22],[192,30,132,52,"ppm","#e2f4f8",22],[36,110,132,52,"%","#e2f4f8",22],[192,110,132,52,"m","#e2f4f8",22]],{gap:.4})};
+const arrow2=(x,y,X)=>`<path d="M${x} ${y}H${X}M${X-11} ${y-9}L${X} ${y}L${X-11} ${y+9}" fill="none" stroke="${INK}" stroke-width="3"/>`;
+
+C["k-anatomy#sg"]={p:"Follow two molecules through a collision that makes new products.",
+  say:"Nitrogen dioxide and carbon monoxide can trade an oxygen atom, but only if they hit each other in the right way. Move through one collision a stage at a time, and look at which bonds are breaking and forming.",
+  art:t=>{ const g=40*(1-go(t,.5,2)); return mol(118-g,104,[[0,0,"N",0,24],[-34,-28,"O",[0,0],21],[40,14,"O",[0,0],21]])+mol(224+g,122,[[0,0,"C",0,22],[42,10,"O",[0,0],21]]); }};
+C["k-anatomy#od"]={p:"Put the stages of a reaction in order.",
+  say:"Ozone and nitrogen monoxide react in polluted air. The pictures of their reaction are out of order, and one of them doesn’t belong. Choose the pictures in the order that they happen.",
+  art:t=>[0,1,2].map(i=>show(go(t,.3+i*.5,.8+i*.5),box(16+i*114,54,100,92,"#fff")+big(66+i*114,114,["2?","1?","3?"][i],32))).join("")};
+C["k-catalyst#iod"]={p:"Find out how iodide ions speed up the breakdown of hydrogen peroxide.",
+  say:"A bottle of hydrogen peroxide breaks down slowly on its own, but it foams if you add a little potassium iodide. Send molecules past an iodide ion, and keep track of what happens to the ion.",
+  art:t=>ionC(180,112,36,"I","−")+mol(70,92,[[0,0,"O",0,18],[36,0,"O",[0,0],18],[-20,-18,"H",[0,0],12],[56,18,"H",[36,0],12]])+show(go(t,1,1.5),big(286,122,"?",48))};
+C["k-catalyst#fc"]={p:"Find the catalyst in a reaction with more than one step.",
+  say:"A catalyst goes into a reaction and comes back out at the end. Read both steps of the reaction, and look for the substance that is used in one step and made again in the other.",
+  art:eqb("Step 1:  A + X → AX","Step 2:  AX + B → AB + X",{fs:25})};
+C["k-catalyst#pd"]=C["k-mechanism#pd"]={p:"Draw a potential energy diagram for a reaction with two steps.",
+  say:"Each step of a reaction has its own activation energy, so the curve has two hills. Draw both hills, put the intermediate between them, and end at the correct energy for the products.",
+  art:t=>PEA+pe2(go(t,.5,3))};
+C["k-catalyst#pd"]=Object.assign({},C["k-mechanism#pd"],{p:"Add the path with a catalyst to a potential energy diagram.",say:"A catalyst gives the reaction a different path with a lower activation energy. The start and the end stay the same. Draw the new path for hydrogen peroxide, which has two steps when iodide ions are there.",art:t=>PEA+pec(104,38,150)+show(go(t,1.4,1.9),big(292,60,"Catalyst?",17))});
+C["k-catalyst#sf"]={p:"Find out how a platinum surface speeds up a reaction.",
+  say:"The catalytic converter in a car changes carbon monoxide into carbon dioxide before it leaves the exhaust. Drop molecules onto the platinum, and find out what the surface does to each one.",
+  art:t=>{ const u=go(t,.5,1.8); return [0,1,2,3,4,5,6].map(i=>atom(48+i*44,176,22,"Pt")).join("")+mol(104,40+u*62,[[0,24,"C",0,18],[0,-8,"O",[0,24],18]])+mol(216,60+u*14,[[0,0,"O",0,18],[36,0,"O",[0,0],18]]); }};
+C["k-catalyst#ez"]={p:"Find out why an enzyme works on only one kind of molecule.",
+  say:"People who are lactose intolerant don’t make enough of the enzyme lactase. Try different sugars on the enzyme to see which one reacts, and then find out what heat does to it.",
+  art:t=>{ const u=go(t,.7,2); return `<path d="M96 96Q92 190 180 190T264 96H216V122H200V104H160V122H144V96Z" fill="#cfe9b8" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M147 ${f(28+u*66)}H213V${f(52+u*66)}H197V${f(34+u*66)}H163V${f(52+u*66)}H147Z" fill="#ffb000" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`; }};
+C["k-collision#or"]=C["k-practice#a4"]={p:"Find out what makes a collision turn reactants into products.",
+  say:"Two molecules can hit each other and simply bounce apart. Turn the molecule, set the speed, and fire the atom at it to find out which collisions make a product.",
+  art:t=>{ const u=(t*.55)%1, a=t*22; return ball2(38+u*96,108,18,"#00B050","C",19)+`<g transform="rotate(${f(a%360)} 256 108)"><path d="M234 108H278" stroke="${INK}" stroke-width="6"/>${ball2(232,108,21,"#2E75D6","")}${ball2(280,108,21,"#E00000","")}</g>`; }};
+C["k-collision#coll2"]={p:"Predict whether a collision will make a product.",
+  say:"A collision needs enough energy, and the particles have to hit in the right direction. Check both of these before each collision happens, and then watch to see whether you were right.",
+  art:t=>ball2(76,96,21,"#2E75D6","A",20)+arrow2(106,96,152)+`<path d="M196 96H246" stroke="${INK}" stroke-width="6"/>`+ball2(190,96,21,"#E00000","B",20)+ball2(250,96,21,"#00B050","C",20)+show(go(t,1,1.5),big(180,172,"Effective or not?",22))};
+C["k-complex#hill"]={p:"Find out what can happen to an activated complex.",
+  say:"If you push a ball up a hill and let go right at the top, it could roll down either side. Push two molecules together, let go at different points on the curve, and see which way the reaction goes.",
+  art:t=>{ const u=.5-.36*Math.cos(t*.9), q=u, s=q<.2?120:q>.8?152:q<.5?120+(44-120)*(1-Math.cos((q-.2)/.3*Math.PI))/2:44+(152-44)*(1-Math.cos((q-.5)/.3*Math.PI))/2; return PEA+pec(120,44,152)+`<circle cx="${f(62+q*262)}" cy="${f(s-9)}" r="9" fill="#E00000" stroke="${INK}" stroke-width="2"/>`; }};
+const RATE=(p,say,a,b)=>({p,say,art:t=>show(go(t,.2,.7),box(20,40,122,122,"#f3f9fd")+a(t))+show(go(t,.9,1.4),box(156,40,122,122,"#f3f9fd")+b(t))+watch(320,108,t)});
+const two=["#2E75D6","#E00000"], gb=(x,n,v)=>t=>gas(x+1,41,120,120,n,t,{v,r:7,c:two});
+C["k-factors#nat"]=RATE("Compare how quickly ions and molecules react.","Two clear solutions can make a solid the moment they touch, but iron takes days to rust. Time a reaction between ions and one between molecules, and look at which bonds have to break.",t=>ionC(52,82,16,"Ag","+")+ionC(104,128,18,"Cl","−"),t=>mol(180,84,[[0,0,"H",0,14],[25,0,"H",[0,0],14]])+mol(214,130,[[0,0,"O",0,16],[30,0,"O",[0,0],16]]));
+C["k-factors#conc"]=RATE("Find out how the concentration of the reactants affects the rate of a reaction.","It is easier to bump into someone in a crowded hallway than in an empty one. Change the number of particles in the container, and time how long it takes to make the product.",gb(20,4,.6),gb(156,11,.6));
+C["k-factors#surf"]=RATE("Find out how the surface area of a solid affects the rate of a reaction.","A log burns for hours, but sawdust can burn in a flash. Use one large piece of a solid and then small pieces, and time how long each one takes to react.",t=>solid(52,72,4,4,19,9,"#E00000",t,.3),t=>[[182,66],[240,70],[186,124],[238,126]].map(q=>solid(q[0]-9,q[1]-4,2,2,19,9,"#E00000",t,.3)).join(""));
+C["k-factors#temp"]=RATE("Find out how temperature affects the rate of a reaction.","Milk lasts for days in the refrigerator, but it spoils quickly on the counter. Change the temperature of the particles, and time how long it takes to make the product.",gb(20,6,.3),gb(156,6,1.3));
+C["k-factors#pres"]=RATE("Find out how pressure affects the rate of a reaction between gases.","When you push a piston down on a gas, the particles have less space. Change the pressure on two gases, and find out whether it affects how quickly they react.",gb(20,8,.6),t=>spots(162,100,110,56,8,two,t,7)+`<rect x="157" y="82" width="120" height="12" fill="#7a868d" stroke="${INK}" stroke-width="2"/><path d="M217 82V42" stroke="${INK}" stroke-width="5"/>`);
+C["k-factors#cat"]=RATE("Find out how a catalyst affects the rate of a reaction.","Your body breaks down food at 37 °C because enzymes act as catalysts. Run the same reaction with and without a catalyst, and compare how long each one takes.",gb(20,6,.6),t=>gas(157,41,120,86,6,t,{v:.6,r:7,c:two})+`<rect x="158" y="142" width="118" height="19" fill="#ffd200" stroke="${INK}" stroke-width="2"/>`);
+C["k-factors#edist"]={p:"See how temperature changes the number of collisions that have enough energy.",
+  say:"Raising the temperature by only 10 °C can make some reactions go about twice as fast. Change the temperature on the graph, and compare the number of collisions with at least the activation energy.",
+  art:t=>{ const L=k=>{ let d=""; for(let i=0;i<=50;i++){ const x=i/50*5; d+=(i?"L":"M")+f(58+i*5.2)+" "+f(170-245*Math.sqrt(x)*Math.exp(-x/k)/Math.pow(k,1.5)*.62); } return d; }; return XY("Energy","Collisions")+`<path d="${L(.8)}" fill="none" stroke="#2E75D6" stroke-width="3.5"/><path d="${L(1.25)}" fill="none" stroke="#c40000" stroke-width="3.5"/><path d="M236 40V172" stroke="${INK}" stroke-width="2.5" stroke-dasharray="7 5"/>`+big(262,58,"Eₐ",20); }};
+C["k-factors#food"]={p:"Design an experiment to find out what affects how quickly a cut apple turns brown.",
+  say:"A slice of apple turns brown because it reacts with oxygen in the air. Choose one condition to change, keep the others the same, and collect data to find out what slows the reaction down.",
+  art:t=>{ const u=go(t,.6,3.4), k=(a,b)=>Math.round(a+(b-a)*u); return [0,1].map(i=>{ const c=i?`rgb(${k(255,190)},${k(246,140)},${k(214,86)})`:"#fff6d6", x=100+i*160; return `<path d="M${x-54} 84Q${x} 60 ${x+54} 84Q${x+50} 160 ${x} 164Q${x-50} 160 ${x-54} 84Z" fill="${c}" stroke="#c40000" stroke-width="6" stroke-linejoin="round"/><path d="M${x-7} 112q7 -14 0 18M${x+9} 112q-7 -14 0 18" stroke="${INK}" stroke-width="3" fill="none"/>`; }).join("")+show(go(t,1.8,2.3),big(180,204,"What slows it down?",19)); }};
+C["k-factors#race"]=C["k-practice#a2"]={p:"Predict which of two reactions will finish first.",
+  say:"Two containers have the same reaction with one difference between them. Decide which one will make its product first, choose the reason, and then run them side by side.",
+  art:t=>[0,1].map(i=>box(26+i*164,36,144,112,"#f3f9fd")+gas(27+i*164,37,142,110,i?11:5,t,{v:.7,r:7,c:two})+big(98+i*164,178,"AB"[i],24)).join("")};
+C["k-mechanism#ad"]={p:"Add the steps of a mechanism to find the overall reaction.",
+  say:"If something is made in one step and used up in the next, it doesn’t appear in the overall equation. Cancel the substances that are on both sides, and add what is left.",
+  art:t=>show(go(t,.2,.7),big(180,56,"A + A → B + C",25)+big(180,98,"C + D → A + E",25)+`<path d="M84 116H276" stroke="${INK}" stroke-width="3"/>`)+show(go(t,1.4,1.9),`<path d="M252 66L276 38M88 108L112 80" stroke="#c40000" stroke-width="4"/>`+big(180,154,"?",32))};
+C["k-mechanism#pa"]={p:"Connect each part of a two-step energy diagram to the bonds that are breaking and forming.",
+  say:"The diagram for this reaction has two hills with a low spot between them. Move along the curve slowly, and watch the molecules to find out what is happening at each point.",
+  art:t=>{ const u=.5-.5*Math.cos(t*.7); return PEA+pe2(1)+`<path d="M${f(62+u*262)} 30V172" stroke="#E8590C" stroke-width="3" stroke-dasharray="7 5"/>`; }};
+C["k-mechanism#rl"]={p:"Find out which step controls the rate of a reaction.",
+  say:"If one checkout line is slow, it doesn’t matter how fast people are walking to it. Change the activation energy of each step, run the reaction, and see which step decides how fast the product is made.",
+  art:t=>["A","I","B"].map((w,i)=>ball2(64+i*116,96,28,["#2E75D6","#00B050","#E00000"][i],w,26)).join("")+arrow2(102,96,142)+arrow2(218,96,258)+show(go(t,1,1.5),big(122,160,"Fast?",20)+big(238,160,"Slow?",20))};
+C["k-pe#pe1"]={p:"Learn what each part of a potential energy diagram shows.",
+  say:"A potential energy diagram has all of the energy changes in a reaction on one graph. Click each arrow and the top of the curve, and read what it measures and how large it is.",
+  art:t=>PEA+pec(120,44,152)+show(go(t,.8,1.3),thin(193,50,-90,70,UPE)+big(212,104,"?",24))+show(go(t,1.6,2.1),thin(296,152,90,32,DNE)+big(316,140,"?",24))};
+C["k-pe#pe2"]={p:"See how a potential energy diagram matches what the molecules are doing.",
+  say:"The curve goes up while the molecules are being pushed together and their bonds are stretching. Move the reaction forward, and watch the graph and the molecules at the same time.",
+  art:t=>PEA+pec(120,44,152,go(t,.4,3.4))};
+C["k-pe#pe3"]=C["k-practice#a3"]={p:"Find the part of a potential energy diagram that matches a description.",
+  say:"Regents questions often ask which arrow shows the heat of reaction or the activation energy. Read each description, and find the arrow or point that it belongs to.",
+  art:t=>PEA+pec(120,44,152)+show(go(t,.8,1.3),big(98,142,"1",20)+big(193,38,"2",20)+big(298,140,"3",20))};
+C["k-practice#a3"]=Object.assign({},C["k-pe#pe3"],{p:"Read values from a potential energy diagram.",say:"Each value on the diagram is the difference between two energies. Find where the change starts and where it ends, and use the numbers on the axis to answer the question."});
+C["k-pe#pe4"]={p:"Draw and label a potential energy diagram.",
+  say:"Burning methane releases heat, so the products have less energy than the reactants. Draw the curve for the reaction, and label the reactants, the products and the activated complex.",
+  art:t=>PEA+pec(104,44,150,go(t,.5,2.6))+show(go(t,2.8,3.3),big(92,94,"?",20)+big(193,38,"?",20)+big(300,142,"?",20))};
+C["k-practice#a1"]={p:"Decide how a change affects the rate of a reaction.",
+  say:"Crushing an antacid tablet makes it work faster. Read each change, decide whether the reaction gets faster, slower or stays the same, and choose the reason.",
+  art:bins(["Faster","Slower","No change"],{fs:17.5})};
+const ORD=[["Zero",()=>.5],["First",u=>u*.62],["Second",u=>u*u*.62]];
+C["k-ratelaw#kog"]={p:"Compare how the rate changes for reactions of different orders.",
+  say:"Doubling the concentration doesn’t always double the rate. Change the concentration of A, and compare what happens to the rate on the graphs for zero, first and second order.",
+  art:t=>ORD.map((q,i)=>show(go(t,.3+i*.5,.8+i*.5),`<path d="M${22+i*114} 46V148H${120+i*114}" fill="none" stroke="${INK}" stroke-width="2.5"/><path d="${Array.from({length:21},(_,k)=>(k?"L":"M")+f(22+i*114+k*4.4)+" "+f(148-q[1](k/20)*130)).join("")}" fill="none" stroke="#2E75D6" stroke-width="3.5"/>`+big(70+i*114,178,q[0],18))).join("")};
+C["k-ratelaw#rll"]={p:"Use rate data to find the rate law of an unknown reaction.",
+  say:"You can’t find a rate law by looking at the balanced equation, because it has to come from an experiment. Change one concentration at a time, measure the rate, and work out each order.",
+  art:t=>show(go(t,.2,.7),math(180,100,"rate = k[A]<tspan dy=\"-.5em\" font-size=\"62%\">?</tspan><tspan dy=\".31em\">[B]</tspan><tspan dy=\"-.5em\" font-size=\"62%\">?</tspan>",40))};
+C["k-ratelaw#og"]={p:"Find the order of a reactant from a table of data.",
+  say:"Look for two experiments where only one concentration changed. If the concentration doubled and the rate became four times as large, you can tell the order of that reactant.",
+  art:t=>[["[X]","[Y]","Rate"],["0.10","0.10","2.0"],["0.20","0.10","8.0"],["0.10","0.20","4.0"]].map((r,i)=>show(go(t,.2+i*.4,.6+i*.4),r.map((c,j)=>box(39+j*94,20+i*44,94,44,i?"#fff":"#e2f4f8")+big(86+j*94,49+i*44,c,19)).join(""))).join("")};
+const dec=(u=1)=>{ let d=""; for(let i=0;i<=60*u;i++) d+=(i?"L":"M")+f(60+i*4.3)+" "+f(168-132*Math.exp(-i/22)); return `<path d="${d}" fill="none" stroke="#2E75D6" stroke-width="3.5"/>`; };
+C["k-rates#slow"]={p:"Find out how the rate changes as the reactants are used up.",
+  say:"A reaction is usually fastest at the beginning. Run the reaction, watch the particles and the graph together, and compare the rate near the start with the rate near the end.",
+  art:t=>XY("Time","[A]")+dec(go(t,.4,3.4))};
+C["k-rates#rr"]={p:"Use a balanced equation to compare the rates of different substances.",
+  say:"If a car factory uses 4 tires for every car, it uses up tires four times as fast as it makes cars. Use the coefficients in each equation to compare the rates in the same way.",
+  art:eqb("2N₂O₅ → 4NO₂ + O₂","Rate of NO₂ = ?")};
+C["k-rates#rg"]={p:"Find the average rate and the instantaneous rate from a graph.",
+  say:"Your average speed on a trip isn’t the same as the speed on your speedometer. Draw a line between two times to find the average rate, and a line at one point to find the instantaneous rate.",
+  art:t=>XY("Time","[A]")+dec()+show(go(t,.6,1.1),`<path d="M80 50L240 160" stroke="#c40000" stroke-width="3"/>`.replace("M80 50L240 160",`M${f(60+6*4.3)} ${f(168-132*Math.exp(-6/22))}L${f(60+44*4.3)} ${f(168-132*Math.exp(-2))}`))+show(go(t,1.6,2.1),(()=>{ const i=20, x=60+i*4.3, y=168-132*Math.exp(-i/22), m=132*Math.exp(-i/22)/22/4.3; return `<path d="M${f(x-52)} ${f(y-52*m)}L${f(x+52)} ${f(y+52*m)}" stroke="#E8590C" stroke-width="3"/><circle cx="${f(x)}" cy="${f(y)}" r="6" fill="#E8590C" stroke="${INK}" stroke-width="1.5"/>`; })())};
+
+const pairs=(t,l,r,cl,cr)=>`<path d="M180 30V190" stroke="#7a868d" stroke-width="0"/>`+gas(29,37,302,130,l+r,t,{v:.6,r:9,c:[...Array(l).fill(cl),...Array(r).fill(cr)]});
+const revA=(x,y,w=62)=>`<path d="M${x} ${y-6}H${x+w}L${x+w-12} ${y-16}M${x+w} ${y+6}H${x}L${x+12} ${y+16}" fill="none" stroke="${INK}" stroke-width="3.5"/>`;
+const rates=(t,o={})=>{ let a="",b=""; const N=Math.round(60*Math.min(1,t/3.2)); for(let i=0;i<=N;i++){ const e=Math.exp(-i/13); a+=(i?"L":"M")+f(60+i*4.3)+" "+f(104-66*e); b+=(i?"L":"M")+f(60+i*4.3)+" "+f((o.gap?122:104)+(o.gap?44:62)*e); } return `<path d="${a}" fill="none" stroke="#2E75D6" stroke-width="3.5"/><path d="${b}" fill="none" stroke="#c40000" stroke-width="3.5"/>`; };
+C["e-chemeq#re"]={p:"Watch a reaction reach equilibrium in a closed container.",
+  say:"Brown nitrogen dioxide turns into a colorless gas, and the colorless gas turns back. Start with only one of them, and watch the two rates until the amounts stop changing.",
+  art:t=>XY("Time","Rate")+rates(t)};
+C["e-chemeq#ec"]=C["e-practice#a1"]={p:"Use a graph to decide whether a reaction is at equilibrium.",
+  say:"At equilibrium, the concentrations stay constant, but they don’t have to be equal. Look at the marked time on each graph, and decide whether the amounts are still changing.",
+  art:t=>XY("Time","Concentration")+rates(t,{gap:1})+show(go(t,2,2.5),`<path d="M190 30V172" stroke="${INK}" stroke-width="2.5" stroke-dasharray="7 5"/>`+big(206,44,"?",24))};
+C["e-types#pe"]={p:"Compare the rates of vaporization and condensation in a closed container.",
+  say:"A puddle dries up, but the water in a closed bottle doesn’t. Compare an open container with a closed one, and find out when the amounts of liquid and gas stop changing.",
+  art:t=>beak(100,40,160,144,.42,"","#cbe6f8")+`<rect x="92" y="28" width="176" height="13" fill="#7a868d" stroke="${INK}" stroke-width="2"/>`+gas(103,42,154,78,5,t,{r:6,v:.5,c:["#E00000"]})};
+C["e-types#se"]={p:"Compare the rates of dissolving and crystallizing as a solution becomes saturated.",
+  say:"The salt at the bottom of a saturated solution looks like it isn’t doing anything. Watch the ions leave the solid and return to it, and compare the two rates over time.",
+  art:t=>beak(90,40,180,144,.82,spots(98,72,164,70,6,["#82C5FF","#FF8BBB"],t,8)+Array.from({length:16},(_,i)=>`<circle cx="${124+(i%8)*16}" cy="${156+Math.floor(i/8)*16}" r="8" fill="${(i+Math.floor(i/8))%2?"#82C5FF":"#FF8BBB"}" stroke="${INK}" stroke-width="1.5"/>`).join(""))};
+C["e-ice#strat"]={p:"Choose the best way to start an equilibrium problem.",
+  say:"Some problems give you every concentration at equilibrium, and others only give you the starting amounts. Read what each problem gives you, and choose a strategy before you calculate anything.",
+  art:t=>cards(t,[[40,24,280,46,"Solve for K","#e2f4f8",19],[40,84,280,46,"Use an ICE table","#e2f4f8",19],[40,144,280,46,"Compare Q and K","#e2f4f8",19]],{gap:.5})};
+const ICE=t=>["I","C","E"].map((r,i)=>show(go(t,.2+i*.45,.6+i*.45),box(48,34+i*50,48,50,"#e2f4f8")+big(72,67+i*50,r,24)+[0,1,2].map(j=>box(96+j*72,34+i*50,72,50,"#fff")+big(132+j*72,66+i*50,[["0.40","0.30","0"],["−x","−x","+2x"],["?","?","?"]][i][j],20)).join(""))).join("");
+C["e-ice#ice"]={p:"Set up an ICE table and use it to solve an equilibrium problem.",
+  say:"ICE stands for initial, change and equilibrium. Fill in what you start with, use the coefficients to write how each amount changes, and add them to get the amounts at equilibrium.",art:ICE};
+C["e-ice#build-ice"]={p:"Fill in an ICE table on your own.",
+  say:"This table has nothing filled in for you. Start with the values in the problem, use x for the change, and check that each change matches its coefficient and its direction.",art:ICE};
+C["e-keq#kx"]={p:"Write the equilibrium expression for a reaction.",
+  say:"In an equilibrium expression, the products go on the top and the reactants go on the bottom, and pure solids and liquids are left out. Put each substance in its place, and set the exponents.",
+  art:t=>show(go(t,.2,.7),FR("K","[products]","[reactants]"))+show(go(t,1.3,1.8),big(180,176,"What is left out?",21))};
+C["e-keq#qk"]={p:"Compare Q with K to predict which way a reaction will shift.",
+  say:"You can use Q to check whether a mixture is already at equilibrium. Calculate it from the concentrations you have, compare it with K, and predict the shift before you run the reaction.",
+  art:t=>{ const u=go(t,1,3); return `<path d="M40 130H320" stroke="${INK}" stroke-width="4"/><path d="M220 100V160" stroke="#c40000" stroke-width="5"/>`+big(220,190,"K",24)+`<circle cx="${f(90+u*70)}" cy="130" r="13" fill="#2E75D6" stroke="${INK}" stroke-width="2.5"/>`+big(90+u*70,104,"Q",24); }};
+C["e-ksp#fc"]={p:"Find a calculation that gives the same value for every saturated solution of one compound.",
+  say:"Lead(II) iodide dissolves less when one of its ions is already in the water. Measure the ions in several saturated solutions, and try different calculations until one gives the same number every time.",
+  art:t=>[0,1,2].map(i=>show(go(t,.3+i*.5,.8+i*.5),beak(18+i*116,44,92,116,.8,spots(24+i*116,72,80,56,[4,6,8][i],["#003602","#FFD4E3"],t,7)+solid(30+i*116,152,4,1,16,6,"#ffd200",t,.2)))).join("")+show(go(t,2,2.5),big(180,196,"What stays the same?",20))};
+C["e-ksp#eb"]={p:"Write the dissolving equation and the Ksp expression for a compound.",
+  say:"When one unit of PbI₂ dissolves, it makes one lead ion and two iodide ions. Write the equation for each compound, and use its coefficients as the exponents in the expression.",
+  art:eqb("PbI₂(s) ⇌ Pb²⁺ + 2I⁻","Ksp = ?",{fs:29,fs2:30})};
+C["e-ksp#cs"]={p:"Decide which of two compounds is more soluble.",
+  say:"A larger Ksp usually means that a compound is more soluble, but only if both compounds make the same number of ions. Count the ions first, and then compare the values.",
+  art:t=>cards(t,[[28,44,144,86,"Ksp = 10⁻¹⁰","#e2f4f8",20],[188,44,144,86,"Ksp = 10⁻¹²","#e2f4f8",20]],{gap:.6})+show(go(t,1.7,2.2),big(180,178,"Can you compare them?",20))};
+C["e-ksp#kc"]=CALC("Solve problems with Ksp one step at a time.","If you know how much of a solid dissolves, you can find its Ksp, and you can also go the other way. Write the ion concentrations first, and then put them into the expression.","K"+sb("sp")+" = [A][B]",["[A] = ?","[B] = ?","Ksp = ?"]);
+C["e-ksp#mp"]={p:"Predict whether a solid forms when two solutions are mixed.",
+  say:"When you mix two solutions, each one gets diluted by the other. Find the new concentrations of the ions, calculate Q, and compare it with Ksp to predict whether you will see a solid.",
+  art:t=>beak(24,46,92,96,.7,spots(30,78,80,56,4,"#E5C169",t,7))+beak(244,46,92,96,.7,spots(250,78,80,56,4,"#FF8BBB",t,7))+show(go(t,1,1.5),big(180,108,"Solid?",24))+big(180,190,"Q or Ksp: which is larger?",19)};
+C["e-ksp#cc"]={p:"Calculate how much of a solid dissolves when one of its ions is already in the solution.",
+  say:"Silver chloride dissolves less in salt water than in pure water, because salt water already has chloride ions in it. Work out how much dissolves in each one, and compare them.",
+  art:t=>[0,1].map(i=>show(go(t,.3+i*.6,.8+i*.6),beak(30+i*168,44,132,130,.82,i?spots(204,80,120,80,8,"#FF8BBB",t,8):spots(36,80,120,80,2,["#E5C169","#FF8BBB"],t,8))+big(96+i*168,200,["Pure water","Salt water"][i],18))).join("")};
+const SHIFT=(p,say,tag)=>({p,say,art:t=>{ const u=go(t,1.2,2.4); return big(82,110,"2NO₂",32)+revA(146,102)+big(278,110,"N₂O₄",32)+show(u,big(180,44,tag,22))+show(go(t,2.4,2.9),big(180,176,"Which way?",22)); }});
+C["e-lechat#s1"]=SHIFT("Find out which way an equilibrium shifts when more of a substance is added.","Adding more of one gas upsets the balance between the two reactions. Predict which way the equilibrium will shift, add the gas, and watch the amounts change.","Add NO₂");
+C["e-lechat#s2"]=SHIFT("Find out which way an equilibrium shifts when a substance is removed.","If you keep taking away a product, the reaction keeps making more of it. Predict the shift for each substance that you remove, and then check it with the container.","Remove N₂O₄");
+C["e-lechat#s3"]=SHIFT("Find out which way an equilibrium shifts when the temperature changes.","A tube of these two gases is dark brown in hot water and much lighter in ice water. Treat heat as part of the equation, predict the shift, and then heat or cool the container.","Heat it or cool it");
+C["e-lechat#s4"]=SHIFT("Find out which way a gas equilibrium shifts when the pressure changes.","Two moles of gas on one side make one mole on the other. Count the moles of gas on each side, predict the shift, and then push the piston down.","Raise the pressure");
+C["e-lechat#s5"]=SHIFT("Find out whether a catalyst shifts an equilibrium.","A catalyst makes reactions faster, but there are two reactions going on here. Predict what a catalyst will do to the amounts of the two gases, and then add it.","Add a catalyst");
+C["e-lechat#ci"]=C["e-practice#a4"]={p:"Find out how adding an ion that is already in the solution affects a dissolving equilibrium.",
+  say:"This solution is already full of dissolved lead(II) iodide. Add a different salt that has lead ions or iodide ions in it, and watch what happens to the yellow solid on the bottom.",
+  art:t=>{ const u=go(t,1.4,3); return beak(90,40,180,144,.82,spots(98,74,164,60,7,["#003602","#FFD4E3","#FFD4E3"],t,8)+solid(118,170,Math.round(5+u*3),1,18,8,"#ffd200",t,.2)+(u>.3?solid(136,154,Math.round(u*5),1,18,8,"#ffd200",t,.2):"")); }};
+C["e-lechat#hp"]=C["e-practice#a5"]={p:"Choose the best temperature and pressure for making ammonia.",
+  say:"Ammonia is used to make the fertilizer that grows much of the world’s food. The conditions that make the most ammonia aren’t the fastest or the cheapest, so test different settings and decide what is worth it.",
+  art:t=>show(go(t,.2,.7),big(180,66,"N₂ + 3H₂ ⇌ 2NH₃",30))+["Yield","Rate","Cost"].map((w,i)=>{ const h=[.75,.45,.6][i]*70*go(t,.8+i*.3,1.6+i*.3)+4*Math.sin(t*1.5+i*2); return `<rect x="${64+i*92}" y="${f(180-h)}" width="48" height="${f(Math.max(1,h))}" fill="${["#2E75D6","#c40000","#00843C"][i]}" stroke="${INK}" stroke-width="2"/>`+big(88+i*92,204,w,17); }).join("")};
+C["e-lechat#hb"]={p:"Follow the molecules in the ammonia equilibrium as you change the conditions.",
+  say:"This container has nitrogen, hydrogen and ammonia in it at the same time. Add a stress, predict the shift, and count the molecules before and after to see whether you were right.",
+  art:t=>box(60,26,240,150,"#f3f9fd")+mol(100,66,[[0,0,"N",0,16],[30,0,"N",[0,0],16]])+[[196,58],[96,136],[236,148]].map(q=>mol(q[0],q[1],[[0,0,"H",0,12],[21,0,"H",[0,0],12]])).join("")+mol(252,92,[[0,0,"N",0,17],[-24,14,"H",[0,0],11],[24,14,"H",[0,0],11],[0,-26,"H",[0,0],11]])+big(180,200,"Which way will it shift?",18)};
+C["e-lechat#sg"]=C["e-practice#a2"]={p:"Predict how an equilibrium shifts when it is disturbed.",
+  say:"An equilibrium shifts in the direction that partly undoes the change. Read the equation and the stress, choose the direction, and decide whether the substance increases or decreases.",
+  art:t=>show(go(t,.2,.7),big(76,108,"A + B",32)+revA(150,99)+big(280,108,"C",32))+show(go(t,1.2,1.7),big(120,176,"Left?",22)+big(240,176,"Right?",22))};
+C["e-practice#a3"]=Object.assign(SHIFT("Predict and test how an equilibrium responds to each kind of stress.","You can change the amount of a gas, the temperature or the pressure in this container. Predict what each change will do, and then try it to check your prediction.","Choose a stress"),{});
+C["e-soleq#tr"]={p:"Find out whether a saturated solution is still dissolving at equilibrium.",
+  say:"The solid at the bottom of a saturated solution never seems to change. Add a crystal with radioactive ions in it, and use a detector to find out whether any of its ions get into the water.",
+  art:t=>{ const u=go(t,1,3.4); return beak(70,48,150,136,.82,solid(92,168,7,1,18,8,"#ffd200",t,.2)+[0,1,2].map(i=>`<circle cx="${100+i*42}" cy="${f(160-u*(30+i*20))}" r="8" fill="#ffd200" stroke="#7300C3" stroke-width="3.5"/>`).join(""))+box(256,84,80,58,"#dfe5e9")+`<rect x="266" y="94" width="60" height="26" fill="#16323a"/>`+`<text x="296" y="113" text-anchor="middle" font-family="Inter,Arial" font-weight="700" font-size="16" fill="#9df0c2">?</text>`+big(296,166,"Detector",16); }};
+C["e-soleq#eb"]={p:"Write the equation for an ionic solid dissolving in water.",
+  say:"A solid that barely dissolves still sends a few ions into the water. Split each compound into its ions, and use coefficients to show how many of each one it makes.",
+  art:eqb("BaSO₄(s) ⇌ ? + ?","Which ions does it make?",{fs:31})};
+C["e-soleq#st"]={p:"Find out how a saturated solution responds when it is disturbed.",
+  say:"Le Châtelier’s principle works for dissolving too. Choose a change, predict what will happen to the solid and the ions, and use the bars to compare the amounts before and after.",
+  art:t=>beak(34,46,140,136,.82,spots(42,80,124,58,6,["#00647D","#E00000","#E00000"],t,8)+solid(56,172,6,1,18,8,"#fff",t,.2))+["Ca²⁺","OH⁻"].map((w,i)=>`<rect x="${226+i*58}" y="${f(122-i*34+12*Math.sin(t*1.4+i))}" width="34" height="${f(48+i*34-12*Math.sin(t*1.4+i))}" fill="${["#00647D","#E00000"][i]}" stroke="${INK}" stroke-width="2"/>`+big(243+i*58,196,w,17)).join("")};
+C["e-soleq#sg"]={p:"Decide whether a change makes more solid or less solid in a saturated solution.",
+  say:"If ions are added to a saturated solution, some of them have to go somewhere. Read each change, decide which way the equilibrium shifts, and choose what happens to the solid.",
+  art:bins(["More solid","Less solid"],{fs:20})};
+
+C["th-why#dir"]={p:"Put pictures in the order that things happen on their own.",
+  say:"You would know right away if a video of a glass breaking was playing backward. Look at the two pictures for each event, and put them in the order that happens without any help.",
+  art:t=>[0,1].map(i=>show(go(t,.3+i*.6,.8+i*.6),box(28+i*164,40,140,120,"#fff")+`<path d="M${36+i*164} 78Q${78+i*164} 80 ${98+i*164} 116T${160+i*164} 150" fill="none" stroke="#00843C" stroke-width="4"/>`+ball2(i?316:52,i?130:66,11,"#2E75D6",""))).join("")+show(go(t,1.7,2.2),big(180,196,"Which comes first?",20))};
+C["th-why#val"]={p:"See what happens to the energy of a ball as it settles at the bottom of a valley.",
+  say:"A ball in a bowl rolls back and forth and finally stops at the bottom. Let the ball go, and follow where its energy has gone by the time it stops moving.",
+  art:t=>{ const a=Math.cos(t*2.6)*Math.exp(-t*.28), x=180+a*118; return `<path d="${Array.from({length:41},(_,i)=>(i?"L":"M")+(40+i*7)+" "+f(60+116*(1-Math.pow((i-20)/20,2)))).join("")}" fill="none" stroke="${INK}" stroke-width="4"/>`+ball2(x,60+116*(1-Math.pow((x-180)/140,2))-15,13,"#2E75D6",""); }};
+C["th-why#mix"]={p:"Find out whether a reaction that absorbs heat can happen on its own.",
+  say:"When these two solids are stirred together, the beaker gets cold enough to freeze to a wet piece of wood. Make a prediction, mix them, and find out why the reaction happens anyway.",
+  art:t=>beak(84,40,130,128,.55,spots(92,104,114,58,14,["#fff","#dfe5e9"],t,8),"#eef3f6")+`<rect x="60" y="169" width="178" height="16" fill="#b9854f" stroke="${INK}" stroke-width="2.5"/>`+thermo(292,34,106,.62-go(t,.8,3)*.5)};
+C["th-why#rnd"]={p:"Find out where random motion takes a particle.",
+  say:"If someone opens a bottle of perfume, you can soon smell it across the room, even though no particle is trying to get to you. Let the particle move at random, and keep track of where it goes.",
+  art:t=>{ let x=180,y=104,d=`M${x} ${y}`; const N=Math.min(34,Math.floor(t*8)); for(let i=0;i<N;i++){ const k=[0,1,3,0,2,1,1,0,3,2,2,1,0,0,3,1,2,3,3,0,1,1,0,2,3,0,0,1,2,2,1,0,3,3][i]; x+=[22,0,-22,0][k]; y+=[0,20,0,-20][k]; x=Math.max(80,Math.min(280,x)); y=Math.max(44,Math.min(164,y)); d+=`L${x} ${y}`; } return box(60,26,240,156,"#f3f9fd")+`<path d="${d}" fill="none" stroke="#7a868d" stroke-width="2.5"/>`+ball2(x,y,10,"#E8590C",""); }};
+C["th-why#frc"]={p:"Identify the driving force that favors a change.",
+  say:"A fire releases energy, and a melting ice cube spreads its particles out. Each of these changes has something that favors it. Decide which driving force is at work in each example.",
+  art:bins(["Lower energy","More disorder"],{fs:19})};
+C["th-laws#z"]={p:"Find out what happens to the temperatures of two objects that are touching.",
+  say:"A cold spoon and a hot cup of tea end up at the same temperature if you leave them together. Set the temperatures of two blocks, predict where they will end up, and put them in contact.",
+  art:C["t-heat#equil"].art};
+C["th-laws#f"]={p:"Keep track of the heat and the work that go into and out of a gas.",
+  say:"You can warm up a gas by heating it, and you can also warm it up by squeezing it. Add heat or do work, and use the signs to find the change in the energy of the gas.",
+  art:t=>{ const u=.5-.5*Math.cos(t*1.2), y=54+u*30; return `<path d="M120 30V170H240V30" fill="#fdecea" stroke="${INK}" stroke-width="3"/>`+gas(123,y+14,114,154-y,7,t,{r:7,v:.7})+`<rect x="121.5" y="${f(y)}" width="117" height="13" fill="#7a868d" stroke="${INK}" stroke-width="2"/><path d="M180 ${f(y)}V14" stroke="${INK}" stroke-width="6"/>`+arrow(116,140,0,56,28)+big(66,182,"Heat",18)+big(290,60,"Work",18); }};
+C["th-laws#s"]={p:"Find out how likely it is that spread-out particles will go back where they started.",
+  say:"Air never collects on one side of a room by itself, but no law of motion says it can’t. Open the valve, and count how often every particle is back on the left side.",
+  art:t=>{ const u=t>1.4; return `<rect x="28" y="40" width="304" height="124" fill="#f3f9fd" stroke="${INK}" stroke-width="3"/>`+(u?gas(30,42,300,120,9,t-1.4,{r:8,v:.8}):gas(30,42,146,120,9,t,{r:8,v:.8}))+`<path d="M180 40V${u?78:164}M180 126V164" stroke="${INK}" stroke-width="5"/>`+big(180,196,u?"Open":"Closed",18); }};
+C["th-enthalpy#ss"]=C["th-practice#a4"]={p:"Decide whether a process is endothermic or exothermic from the temperature of the surroundings.",
+  say:"An athlete’s instant cold pack is at room temperature until someone squeezes it. Choose a pack, squeeze it, and use the thermometer to decide which way the heat is moving.",
+  art:t=>{ const b=Math.sin(t*5)*(t>1&&t<2.2?4:0); return `<path d="M50 ${f(60+b)}Q130 ${f(46-b)} 210 ${f(60+b)}V${f(150-b)}Q130 ${f(164+b)} 50 ${f(150-b)}Z" fill="#a8cdf0" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><ellipse cx="130" cy="106" rx="40" ry="24" fill="#e3f2fb" stroke="${INK}" stroke-width="2.5"/>`+big(130,112,"Water",16)+thermo(276,32,108,.5)+show(go(t,2,2.5),big(318,96,"?",34)); }};
+C["th-enthalpy#heat2"]={p:"Decide which way heat moves between a system and its surroundings.",
+  say:"Your hand feels cold when you hold an ice cube, because heat is leaving your hand. Read about each process, choose the direction of the heat, and decide whether it is endothermic or exothermic.",
+  art:C["r-systems#flow"].art};
+C["th-entropy#eg"]=C["th-practice#a1"]={p:"Decide whether entropy increases or decreases.",
+  say:"A gas has more entropy than a liquid, because its particles can be arranged in many more ways. Compare each pair, and decide what happens to the system and to its surroundings.",
+  art:t=>phase("s",60,48,t)+phase("g",208,48,t)+show(go(t,1,1.5),big(180,190,"Which has more entropy?",20))};
+C["th-geq#gc"]={p:"Find out where a reaction stops changing on a graph of free energy.",
+  say:"A ball rolls downhill until it reaches the lowest point, and a reaction mixture does something similar. Set ΔG°, start the reaction from different places, and find where it settles.",
+  art:t=>{ const q=.1+.52*go(t,.6,2.8), Y=v=>150-Math.pow((v-.62)/.62,2)*96; return `<path d="M52 24V176H336" fill="none" stroke="${INK}" stroke-width="2.5"/><g transform="translate(34 100) rotate(-90)">${big(0,0,"Free energy",16)}</g><path d="${Array.from({length:41},(_,i)=>(i?"L":"M")+f(66+i*6.4)+" "+f(Y(i/40))).join("")}" fill="none" stroke="${INK}" stroke-width="3.5"/>`+ball2(66+q*256,Y(q)-11,10,"#E8590C","")+big(98,200,"Reactants",16)+big(292,200,"Products",16); }};
+C["th-gibbs#gl"]=C["th-practice#a3"]={p:"Find out how enthalpy, entropy and temperature decide whether a reaction happens on its own.",
+  say:"Ice melts on its own at room temperature but not in the freezer. Change ΔH, ΔS and the temperature, and look for the combinations that make ΔG negative.",
+  art:probs("ΔG = ΔH − TΔS",["ΔH","T","ΔS"],38)};
+C["th-spont#sg"]=C["th-practice#a2"]={p:"Use the signs of ΔH and ΔS to decide whether a process is spontaneous.",
+  say:"Water freezes on its own at −10 °C but not at 10 °C. For each process, decide whether heat is absorbed or released and whether entropy goes up or down, and then use the temperature.",
+  art:t=>cards(t,[[36,30,132,56,"ΔH: + or −?","#e2f4f8",18],[192,30,132,56,"ΔS: + or −?","#e2f4f8",18]],{gap:.6})+show(go(t,1.6,2.1),big(180,152,"Spontaneous?",27))};
+C["th-spont#sp2"]={p:"Sort processes by the signs of ΔH and ΔS, and see which ones depend on temperature.",
+  say:"Some processes happen at any temperature, and others only happen when it is hot or cold enough. Put each process in its box, and then change the temperature to see which ones are spontaneous.",
+  art:t=>[0,1,2,3].map(i=>show(go(t,.2+i*.4,.6+i*.4),box(48+(i%2)*134,24+(i>1?84:0),130,80,["#e2f4f8","#fff3df","#efe8f8","#fff"][i])+big(113+(i%2)*134,58+(i>1?84:0),"ΔH "+(i>1?"+":"−"),18)+big(113+(i%2)*134,84+(i>1?84:0),"ΔS "+(i%2?"−":"+"),18))).join("")};
+C["th-soln#side"]={p:"Predict why some solids dissolve in water and others don’t.",
+  say:"Potassium chloride absorbs heat when it dissolves, but it still dissolves. Choose the side you agree with, and then use the evidence on this page to decide whether to change your mind.",
+  art:bins(["Agree","Disagree"],{fs:22})};
+C["th-soln#calc"]=CALC("Calculate ΔG for different solids dissolving in water.","ΔH is measured in kilojoules, but ΔS is measured in joules, so change one of them before you subtract. Calculate ΔG for each solid, and use its sign to decide whether it dissolves well.","ΔG = ΔH − TΔS",["ΔH in kJ","298 K","ΔS in J"],38);
+C["th-soln#heat"]={p:"Find out how temperature changes ΔG for a solid dissolving in water.",
+  say:"More of some solids will dissolve if you heat the water. Move each mixture between the ice bath and the hot plate, and watch how the −TΔS part of the equation changes.",
+  art:t=>{ const u=.5+.36*Math.sin(t*1.1); return beak(60,46,130,130,.82,spots(68,82,114,60,Math.round(4+u*6),["#004D9A","#FF8BBB"],t,8)+solid(84,164,Math.round(7-u*4),1,18,8,"#fff",t,.2))+thermo(274,32,108,u); }};
+C["sol-lattice#pull"]={p:"Find out what makes the ions of a solid hard to pull apart.",
+  say:"Table salt melts at about 800 °C, but magnesium oxide doesn’t melt until about 2,850 °C. Pull different pairs of ions apart, and compare how their charges and sizes change the energy it takes.",
+  art:t=>{ const g=26+go(t,.8,3)*62; return ionC(180-g,106,24,"Na","+")+ionC(180+g+6,106,32,"Cl","−")+thin(180-g-66,106,180,0.01,"#fff").replace(/.*/,"")+arrow2(180+g+46,106,180+g+82)+`<path d="M${f(180-g-32)} 106H${f(180-g-68)}M${f(180-g-57)} 97L${f(180-g-68)} 106L${f(180-g-57)} 115" fill="none" stroke="${INK}" stroke-width="3"/>`; }};
+C["sol-lattice#rank"]={p:"Put ionic solids in order of lattice energy.",
+  say:"Ions with larger charges attract each other more strongly, and so do ions that are closer together. Check the charges first, then the sizes, and put the solids in order.",
+  art:tiles(["NaCl","MgO","KBr"],"Least to greatest?")};
+C["sol-lattice#rank"].art=t=>["NaCl","MgO","KBr"].map((s,i)=>show(go(t,.3+i*.5,.8+i*.5),box(26+i*106,54,96,76,"#e2f4f8")+big(74+i*106,102,s,28))).join("")+show(go(t,1.9,2.4),big(180,180,"Least to greatest?",21));
+C["sol-hydration#cu"]={p:"Find out what happens when water is removed from blue crystals and added back.",
+  say:"These copper(II) sulfate crystals are blue because water is trapped inside them. Heat the crystals to drive the water off, add water again, and pay attention to the temperature each time.",
+  art:t=>{ const u=go(t,.8,3), k=(a,b)=>Math.round(a+(b-a)*u); return `<path d="M96 128H264L244 160H116Z" fill="#fff" stroke="${INK}" stroke-width="3"/>`+[0,1,2,3,4,5,6,7].map(i=>`<path d="M${122+i*15} 127l9 -${16+(i%3)*8}l9 ${16+(i%3)*8}Z" fill="rgb(${k(30,240)},${k(120,244)},${k(220,248)})" stroke="${INK}" stroke-width="2"/>`).join("")+[0,1,2].map(i=>{ const q=(t*.6+i/3)%1; return `<path d="M${150+i*30} ${f(88-q*34)}q7 -7 0 -14t0 -14" fill="none" stroke="#7a868d" stroke-width="3" opacity="${f((1-q)*u)}"/>`; }).join("")+fire(172,212,.55); }};
+C["sol-hydration#sur"]={p:"Compare how strongly water is attracted to different ions.",
+  say:"Water molecules move in around an ion as soon as it enters the water, and energy is released. Compare two ions at a time, and find out how size and charge change the amount of energy.",
+  art:C["b-imf#orient"].art};
+C["sol-hydration#match"]={p:"Match ions to their hydration energies.",
+  say:"A small ion with a large charge attracts water very strongly. Compare the charge and the radius of each ion, and use them to decide which hydration energy belongs to it.",
+  art:t=>show(go(t,.3,.8),ionC(70,96,19,"Mg","2+")+ionC(176,96,28,"Na","+")+ionC(284,96,36,"K","+"))+show(go(t,1.3,1.8),big(180,180,"Which releases the most energy?",19))};
+C["sol-enthalpy#pred"]={p:"Use lattice energy and hydration energy to predict whether water gets warmer or colder.",
+  say:"It takes energy to pull a solid’s ions apart, and energy is released when water surrounds them. Compare the two amounts for each solid, and predict what the thermometer will do.",
+  art:t=>show(go(t,.3,.8),thin(96,46,-90,104,UPE)+big(96,184,"Pull apart",17))+show(go(t,1,1.5),thin(196,150,90,104,DNE)+big(196,184,"Surround",17))+show(go(t,1.8,2.3),thermo(284,40,96,.5)+big(326,100,"?",32))};
+C["sol-enthalpy#lb"]={p:"Measure the heat of dissolving, and compare it with your calculation.",
+  say:"You predicted an enthalpy of solution from two other values. Dissolve the solid in a calorimeter, measure the temperature change, and find out how close the prediction was.",
+  art:C["t-calorimetry#lab"].art};
+C["sol-enthalpy#calcpad"]={p:"Set up a calculation for the enthalpy of solution.",
+  say:"Lattice energy is positive because it is absorbed, and hydration energy is negative because it is released. Add them for lithium chloride, and keep track of the signs.",
+  art:t=>show(go(t,.2,.7),big(180,66,"848 + (−884)",30))+show(go(t,1.1,1.6),big(180,140,"= ? kJ/mol",30))};
+["sol","k","e","th"].forEach((k,i)=>{ const u=["solutions","reaction rates","equilibrium","energy and entropy"][i]; C[k+"-practice#a"+(k==="sol"?"-ccc":"0")]=Object.assign({},C["practice#a-ccc"],{p:k==="sol"?"Use real data to answer questions about solutions.":C["practice#a-ccc"].p,say:k==="sol"?"The U.S. Geological Survey measures oxygen in rivers and salt in the ocean. Read values from the graphs and tables, and use them to answer each question.":"Each question describes a real situation. Use the data and what you know about "+u+" to explain what is happening."}); });
 })();
