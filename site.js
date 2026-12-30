@@ -2915,7 +2915,7 @@ P.T=T;
 /* a distance, such as the atomic radius, a bond length or a wavelength: a red curly bracket with its label at the point, never a line with arrowheads.
    The bracket sits above what it measures, or under it with o.below. o.from=[y at x1, y at x2] adds thin dashed guides. */
 P.measure=(x1,x2,y,label,o={})=>{ const c="#c40000", b=o.below, d=o.d||18, fs=o.fs||16, k=b?-6:6;
-  return `<g class="measure">${o.from?`<path d="M${x1} ${o.from[0]}V${y+k}M${x2} ${o.from[1]}V${y+k}" stroke="${c}" stroke-width="1.3" stroke-dasharray="3 3"/>`:""}${b?P.brace(x2,y,x1,y,{d,w:o.w||3}):P.brace(x1,y,x2,y,{d,w:o.w||3})}${T((x1+x2)/2,b?y+d+fs*.95:y-d-6,label,{fs,c})}</g>`; };
+  return `<g class="measure">${o.from?`<path d="M${x1} ${o.from[0]}V${y+k}M${x2} ${o.from[1]}V${y+k}" stroke="${c}" stroke-width="1.3" stroke-dasharray="3 3"/>`:""}${b?P.brace(x2,y,x1,y,{d,w:o.w||3}):P.brace(x1,y,x2,y,{d,w:o.w||3})}${T((x1+x2)/2,b?y+d+fs*.95+3:y-d-6,label,{fs,c})}</g>`; };
 P.brace=(x1,y1,x2,y2,o={})=>{ const L=Math.hypot(x2-x1,y2-y1), a=Math.atan2(y2-y1,x2-x1)*180/Math.PI, h=(o.d||14)/2, c=o.c||"#c40000", w=o.w||2.5;
   return `<path transform="translate(${x1.toFixed(1)} ${y1.toFixed(1)}) rotate(${a.toFixed(2)})" d="M0 0Q0 ${-h} ${h} ${-h}L${L/2-h} ${-h}Q${L/2} ${-h} ${L/2} ${-2*h}Q${L/2} ${-h} ${L/2+h} ${-h}L${L-h} ${-h}Q${L} ${-h} ${L} 0" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`; };
 /* straight arrow with a proper head: from (x1,y1) to the tip (x2,y2) */
