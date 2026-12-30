@@ -72,7 +72,7 @@ function hydro(S){ const H=[], L={}; S.atoms.forEach(a=>{ const k=hidden(S,a); i
     const pts=hDirs(S,a,k).map(t=>step(S,a,t,ARM)), bad=p=>S.atoms.some(b=>b!==a&&dist(b,p)<24)||H.some(h=>dist(h,p)<20)||S.bonds.some(b=>b.a!==a.id&&b.b!==a.id&&segDist(p,at(S,b.a),at(S,b.b))<11);
     if(pts.length<k||pts.some(bad)) L[a.id]=k; else pts.forEach(p=>H.push({x:p.x,y:p.y,a:a.id})); }); return {H,L}; }
 const shown=(S,a,Y)=>!S.skel||a.el!=="C"||Y.L[a.id]!=null&&!bondsOf(S,a.id).length;
-const txt=(x,y,t,fs,c,w=700)=>`<text x="${F(x)}" y="${F(y)}" text-anchor="middle" font-family="Inter,Arial" font-size="${fs}" font-weight="${w}" fill="${c}">${t}</text>`;
+const txt=(x,y,t,fs,c,w=700)=>`<text x="${F(x)}" y="${F(y)}" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="${fs}" font-weight="${w}" fill="${c}">${t}</text>`;
 /* a letter and, beside it, its hydrogens on the side away from the bonds */
 function side(S,a){ const T=angs(S,a), s=t=>Math.min(75,...T.map(u=>adiff(t,u))); return [[0,3],[180,2],[90,1],[270,1]].map(([t,b])=>[s(t)+b,t]).sort((x,y)=>y[0]-x[0])[0][1]; }
 function label(S,a,h){ const c=colorOf(a.el), fs=a.el==="H"?17:20, w=a.el.length>1?22:15; let s=txt(a.x,a.y+7,a.el,fs,c); if(!h) return s; const d=side(S,a), sub=h>1?9:0;

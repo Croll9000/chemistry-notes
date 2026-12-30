@@ -7,9 +7,9 @@
 <title>Bond Polarity</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=9cad3a5ef4">
+<link rel="stylesheet" href="site.css?v=5bf6f1c4fb">
 <link rel="stylesheet" href="folds.css?v=c8eb89716c">
-<link rel="stylesheet" href="lewis-builder.css?v=d5b9f1084a">
+<link rel="stylesheet" href="lewis-builder.css?v=3be0b650fc">
 <link rel="stylesheet" href="boxes.css?v=ea099599a5">
 </head>
 <body>
@@ -124,10 +124,10 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=ce3cec3110"></script>
-<script src="title-cards.js?v=81836cdd5a"></script>
+<script src="site.js?v=a2f4e61836"></script>
+<script src="title-cards.js?v=73cbe3caab"></script>
 <script src="folds.js?v=65d15634ae"></script>
-<script src="lewis-builder.js?v=06be1182f8"></script>
+<script src="lewis-builder.js?v=902d95d245"></script>
 <script>(function(){
 
 const A=AS, B=A.U4, P=A.U3;
@@ -136,9 +136,9 @@ A.$("#hcl-art").innerHTML=B.dipoleSVG(1,17);
 A.$("#dip-art").innerHTML=`<div class="lw-row" style="gap:16px">${B.dipoleSVG(1,17,{w:300})}${B.dipoleSVG(1,8,{w:300})}</div>`;
 A.$("#cl2-art").innerHTML=B.dipoleSVG(17,17);
 A.$("#spec-art").innerHTML=(()=>{ const W=640, x=v=>40+v/3.3*560; let s=`<svg viewBox="0 0 ${W} 170" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="Electronegativity difference scale: 0 to 0.4 nonpolar covalent, 0.4 to 1.7 polar covalent, above 1.7 ionic"><defs><linearGradient id="bpg" x1="0" x2="1"><stop offset="0" stop-color="#bfe3f5"/><stop offset=".5" stop-color="#f6c3cc"/><stop offset="1" stop-color="#E00000" stop-opacity=".75"/></linearGradient></defs><rect x="40" y="50" width="560" height="34" rx="6" fill="url(#bpg)" stroke="#1b2328" stroke-width="1.5"/>`;
-  [0,0.4,1.7,3.3].forEach(v=>{ s+=`<path d="M${x(v)} 46V90" stroke="#1b2328" stroke-width="2"/><text x="${x(v)}" y="108" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="700">${v===3.3?"3.3":v}</text>`; });
-  [[0,.4,["Nonpolar","covalent"],["equal","sharing"]],[.4,1.7,["Polar covalent"],["unequal sharing"]],[1.7,3.3,["Ionic"],["complete transfer"]]].forEach(([a,b,t,u])=>{ const m=(x(a)+x(b))/2; t.forEach((w,i)=>s+=`<text x="${m}" y="${(t.length>1?20:36)+i*16}" text-anchor="middle" font-family="Inter,Arial" font-size="${t.length>1?13:15}" font-weight="800">${w}</text>`); u.forEach((w,i)=>s+=`<text x="${m}" y="${128+i*14}" text-anchor="middle" font-family="Inter,Arial" font-size="12" fill="#5f6b72">${w}</text>`); });
-  return s+`<text x="440" y="164" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="700" fill="#1b2328">Electronegativity difference →</text></svg>`; })();
+  [0,0.4,1.7,3.3].forEach(v=>{ s+=`<path d="M${x(v)} 46V90" stroke="#1b2328" stroke-width="2"/><text x="${x(v)}" y="108" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="14" font-weight="700">${v===3.3?"3.3":v}</text>`; });
+  [[0,.4,["Nonpolar","covalent"],["equal","sharing"]],[.4,1.7,["Polar covalent"],["unequal sharing"]],[1.7,3.3,["Ionic"],["complete transfer"]]].forEach(([a,b,t,u])=>{ const m=(x(a)+x(b))/2; t.forEach((w,i)=>s+=`<text x="${m}" y="${(t.length>1?20:36)+i*16}" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="${t.length>1?13:15}" font-weight="800">${w}</text>`); u.forEach((w,i)=>s+=`<text x="${m}" y="${128+i*14}" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="12" fill="#5f6b72">${w}</text>`); });
+  return s+`<text x="440" y="164" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="13" font-weight="700" fill="#1b2328">Electronegativity difference →</text></svg>`; })();
 P.ENTug(A.$("#tug-host"));
 A.QSet(A.$("#lq-tug"),[
  {type:"mc",stem:"In the Sharing Electrons in a Bond lab, where was the shared pair of electrons when both atoms were the same element?",choices:["closer to the left atom","exactly in the middle","completely on the right atom","outside both atoms"],ans:2,explain:"Equal electronegativities pull equally, so the electrons are shared equally: a nonpolar bond."},
