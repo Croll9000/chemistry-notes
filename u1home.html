@@ -55,22 +55,22 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=32c892a37d"></script>
+<script src="site.js?v=c50b017ff2"></script>
 <script>(function(){
 
 const A=AS, U=A.U1;
 A.$("#hero-art").innerHTML=`<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center">`+[["H2O","Water"],["CO2","Carbon dioxide"],["O2","Oxygen"]].map(([f,n])=>`<div class="col" style="color:#fff;font-weight:700;gap:4px"><svg viewBox="-60 -50 120 100" width="130" height="108" role="img" aria-label="${n} molecule">${U.particleSVG(0,0,22,f,true)}</svg>${n}</div>`).join("")+`</div>`;
 const blurbs={
- "m-chemistry":["What chemistry studies, what counts as matter, and how energy is different from matter.",["Matter or not? (drag & drop)","Energy chain"]],
- "m-atoms":["Atoms are the building blocks of matter. Elements are types of atoms, organized on the periodic table.",["Zoom into matter","Periodic table explorer"]],
- "m-bonds":["Atoms join with chemical bonds to make molecules and compounds. Structure decides properties.",["Molecule builder","Break a bond","Atom counter"]],
- "m-classify":["Pure substances and mixtures, reading and drawing particle diagrams, homogeneous and heterogeneous mixtures, solutions.",["Iron + sulfur lab","Particle diagram maker","Mixture magnifier"]],
+ "m-chemistry":["What chemistry studies, what counts as matter, and how energy is different from matter.",["Matter or not?","Following energy changes"]],
+ "m-atoms":["Atoms are the building blocks of matter. Elements are types of atoms, organized on the periodic table.",["Zooming in on matter","Exploring the elements"]],
+ "m-bonds":["Atoms join with chemical bonds to make molecules and compounds. Structure decides properties.",["Building molecules","Breaking a bond","Counting atoms"]],
+ "m-classify":["Pure substances and mixtures, reading and drawing particle diagrams, homogeneous and heterogeneous mixtures, solutions.",["Iron and sulfur","Drawing particle diagrams","Making mixtures"]],
  "m-props":["Physical and chemical properties, and intensive vs. extensive properties.",["Physical or chemical? (drag & drop)"]],
- "m-changes":["Physical changes keep a substance’s identity; chemical changes (reactions) make new substances.",["Reaction lab","Physical or chemical?"]],
- "m-phases":["Temperature as particle motion, and how attractions and temperature decide the phase. Phase changes and energy.",["Thermometer & particles","Heat it up (phase sim)","Endo/exo sort"]],
- "m-density":["Mass, volume and density, and using density, melting point and boiling point to identify a substance.",["Density lab","Density Detective","Mystery substance"]],
- "m-separate":["Separating mixtures by their physical properties: filtration, distillation and chromatography.",["Distillation sim","Chromatography sim","Pick the method"]],
- "m-practice":["Games from every subtopic in one place.",["Particle diagrams","Classify it","Density ID"]]
+ "m-changes":["Physical changes keep a substance’s identity; chemical changes (reactions) make new substances.",["Before and after a change","Physical or chemical?"]],
+ "m-phases":["Temperature as particle motion, and how attractions and temperature decide the phase. Phase changes and energy.",["Temperature and particle motion","Heating a substance","Endothermic or exothermic?"]],
+ "m-density":["Mass, volume and density, and using density, melting point and boiling point to identify a substance.",["Density lab","Identifying a metal","Identifying an unknown substance"]],
+ "m-separate":["Separating mixtures by their physical properties: filtration, distillation and chromatography.",["Distillation lab","Chromatography lab","Choosing a method"]],
+ "m-practice":["Games from every subtopic in one place.",["Particle diagrams","Classifying matter","Density"]]
 };
 A.$("#toc").innerHTML=A.UNIT1.map((p,i)=>{ const b=blurbs[p.slug]; const last=p.slug==="m-practice"; return `<a class="tcard${last?" arcade":""}" href="${p.slug}.html"><span class="num">${last?"★":i+1}</span><span class="tc"><h3>${p.title}</h3><p>${b[0]}</p><span class="tools">${b[1].map(t=>`<span>${t}</span>`).join("")}</span></span></a>`; }).join("");
 

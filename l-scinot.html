@@ -8,6 +8,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=bb757f736d">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
@@ -93,10 +94,9 @@
     </div>
   </section>
 
-  <p class="bridge">Move the decimal point. The exponent changes so the value stays the same.</p>
 
   <section class="lab" id="hopper">
-    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Decimal Hopper</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Moving the Decimal Point</h3></div>
     <div class="lab-b">
       <p class="how">Each hop of the decimal point to the left divides the number by 10, so the exponent goes up by 1 to keep the value the same. Each hop to the right makes the exponent go down by 1. Hop until there is one nonzero digit in front of the decimal point.</p>
       <div class="controls"><button class="btn ghost sm" type="button" id="dh-new">New number</button><span class="ctl-label">or type one</span><input class="inp" id="dh-own" style="width:170px" placeholder="e.g. 0.00052" inputmode="decimal"><button class="btn ghost sm" type="button" id="dh-go">Use it</button></div>
@@ -131,17 +131,15 @@
     </div>
   </section>
 
-  <p class="bridge">Convert in both directions. Type the coefficient and the exponent in the dotted boxes.</p>
 
   <section class="lab" id="conv">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Scientific Notation Converter</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Converting Scientific Notation</h3></div>
     <div id="sn-host"></div>
   </section>
 
-  <p class="bridge">Compare numbers written in scientific notation, including numbers with negative exponents.</p>
 
   <section class="lab" id="cmp">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Which Is Larger?</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Comparing Numbers in Scientific Notation</h3></div>
     <div id="cmp-host"></div>
   </section>
 
@@ -156,7 +154,9 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=32c892a37d"></script>
+<script src="site.js?v=c50b017ff2"></script>
+<script src="title-cards.js?v=68871aa60b"></script>
+<script src="folds.js?v=5eb27fa9bc"></script>
 <script>(function(){
 
 const A=AS, L=A.U0, T=L.T;
@@ -231,7 +231,7 @@ A.QSet(A.$("#qs"),[
 ],{id:"scin",title:"Regents-Style Questions"});
 
 /* lab questions: what each lab showed */
-A.QSet(A.$("#lq-hopper"),[{"type": "mc", "stem": "In the Decimal Hopper, the decimal point hopped 3 places to the left. To keep the value the same, the exponent", "choices": ["increased by 3", "decreased by 3", "stayed the same", "doubled"], "ans": 1, "explain": "Each hop to the left divides the number by 10, so the exponent goes up by 1 for each hop."}],{id:"lq-hopper",title:"Lab Questions"});
+A.QSet(A.$("#lq-hopper"),[{"type": "mc", "stem": "In the Moving the Decimal Point lab, the decimal point moved 3 places to the left. To keep the value the same, the exponent", "choices": ["increased by 3", "decreased by 3", "stayed the same", "doubled"], "ans": 1, "explain": "Each hop to the left divides the number by 10, so the exponent goes up by 1 for each hop."}],{id:"lq-hopper",title:"Lab Questions"});
 
 })();</script>
 <script>AS.U3.addSources("l-scinot");AS.completion(document.querySelector(".wrap"),"l-scinot");AS.chrome("l-scinot");</script>

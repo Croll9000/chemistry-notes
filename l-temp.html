@@ -8,6 +8,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=bb757f736d">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 <link rel="stylesheet" href="setup.css?v=5537514131">
 <link rel="stylesheet" href="math-line.css?v=c3c2145db8">
@@ -50,10 +51,9 @@
     </div>
   </section>
 
-  <p class="bridge">Change the temperature to see how the motion of the particles changes.</p>
 
   <section class="lab" id="motion">
-    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Particle Motion</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Particle Motion and Temperature</h3></div>
     <div class="lab-b">
       <div class="controls"><span class="ctl-label">Temperature</span><input type="range" id="pm-r" min="0" max="600" step="1" value="298" style="flex:1;min-width:200px" aria-label="Temperature in kelvin"><span class="chip" id="pm-v" style="min-width:150px;text-align:center;font-variant-numeric:tabular-nums"></span></div>
       <div class="two" style="align-items:center"><canvas id="pm-c" width="420" height="280" style="width:100%;max-width:420px;background:#fff;border:3px solid #1b2328;border-radius:4px"></canvas>
@@ -114,10 +114,9 @@
     </div>
   </section>
 
-  <p class="bridge">Both thermometers show the same temperature on different scales.</p>
 
   <section class="lab" id="dual">
-    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Celsius–Kelvin Thermometer</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Comparing Celsius and Kelvin</h3></div>
     <div class="lab-b">
       <div class="controls"><span class="ctl-label">Temperature</span><input type="range" id="du-r" min="-273.15" max="150" step="0.05" value="25" style="flex:1;min-width:200px" aria-label="Temperature in degrees Celsius"></div>
       <div class="controls tk"><button class="btn ghost sm" type="button" data-c="-273.15">Absolute zero</button><button class="btn ghost sm" type="button" data-c="0">Water freezes</button><button class="btn ghost sm" type="button" data-c="22">Room temperature</button><button class="btn ghost sm" type="button" data-c="37">Body temperature</button><button class="btn ghost sm" type="button" data-c="100">Water boils</button></div>
@@ -145,10 +144,9 @@
     </div>
   </section>
 
-  <p class="bridge">Enter the numbers in the dotted boxes, then convert.</p>
 
   <section class="lab" id="tconv">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Kelvin Sprint</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Converting Temperatures</h3></div>
     <div id="tc-host"></div>
   </section>
 
@@ -163,7 +161,9 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=32c892a37d"></script>
+<script src="site.js?v=c50b017ff2"></script>
+<script src="title-cards.js?v=68871aa60b"></script>
+<script src="folds.js?v=5eb27fa9bc"></script>
 <script src="math-line.js?v=bb5dccd09f"></script>
 <script src="setup.js?v=edab9a3b5d"></script>
 <script>(function(){
@@ -244,7 +244,7 @@ A.QSet(A.$("#qs"),[
 ],{id:"temp",title:"Regents-Style Questions"});
 
 /* lab questions: what each lab showed */
-A.QSet(A.$("#lq-motion"),[{"type": "mc", "stem": "As the temperature was raised in the Particle Motion lab, the particles", "choices": ["moved more slowly", "moved faster", "stopped moving", "got larger"], "ans": 2, "explain": "Higher temperature means higher average kinetic energy, so the particles move faster."}],{id:"lq-motion",title:"Lab Questions"});
+A.QSet(A.$("#lq-motion"),[{"type": "mc", "stem": "As the temperature was raised in the Particle Motion and Temperature lab, the particles", "choices": ["moved more slowly", "moved faster", "stopped moving", "got larger"], "ans": 2, "explain": "Higher temperature means higher average kinetic energy, so the particles move faster."}],{id:"lq-motion",title:"Lab Questions"});
 A.QSet(A.$("#lq-dual"),[{"type": "num", "stem": "Water freezes at 0 °C. What is this temperature in kelvin?", "ans": 273.15, "tol": 0.2, "explain": "K = °C + 273.15 = 0 + 273.15 = 273.15 K.", "unit": "K"}],{id:"lq-dual",title:"Lab Questions"});
 
 })();</script>
