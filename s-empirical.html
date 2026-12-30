@@ -7,7 +7,7 @@
 <title>Empirical & Molecular Formulas</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=46e0966487">
+<link rel="stylesheet" href="site.css?v=015904bbd8">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 <link rel="stylesheet" href="work.css?v=95270597c2">
 <link rel="stylesheet" href="folds.css?v=2d6c02312e">
@@ -110,13 +110,13 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=10f02fc40e"></script>
+<script src="site.js?v=ffb82a2d3d"></script>
 <script src="title-cards.js?v=de509d7948"></script><script src="folds.js?v=168e55ef28"></script>
 <script src="work.js?v=10999041af"></script><script>AS.WORK.use()</script>
 <script>(function(){
 
 const A=AS, S=A.U6, R=A.U5;
-const pair=(m,e)=>`<div class="col" style="gap:6px;align-items:center"><div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap;justify-content:center"><div class="center" style="flex-direction:column;gap:2px">${R.molBox(m,1,{w:170,h:120,max:2})}<b>Molecular: ${S.f(m)}</b></div><span style="font-size:26px;color:#5f6b72">→</span><div class="center" style="flex-direction:column;gap:2px;font-size:26px;font-weight:800;min-height:120px;white-space:nowrap">${S.f(e)}<b style="font-size:16px;white-space:nowrap">Empirical: ${S.f(e)}</b></div></div></div>`;
+const pair=(m,e)=>`<div class="col" style="gap:6px;align-items:center"><div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap;justify-content:center"><div class="center" style="flex-direction:column;gap:2px">${R.molBox(m,1,{w:170,h:120,max:2})}<b>Molecular: ${S.f(m)}</b></div><span style="font-size:26px;color:var(--ink)">→</span><div class="center" style="flex-direction:column;gap:2px;font-size:26px;font-weight:800;min-height:120px;white-space:nowrap">${S.f(e)}<b style="font-size:16px;white-space:nowrap">Empirical: ${S.f(e)}</b></div></div></div>`;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:8px">${pair("C2H6","CH3")}</div>`;
 A.$("#emp-art").innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:22px;justify-content:center">${pair("H2O2","HO")}${pair("C2H6","CH3")}</div>`;
 S.EmpiricalGame(A.$("#em-host"));
