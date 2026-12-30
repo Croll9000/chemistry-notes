@@ -161,7 +161,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=7110ee5631"></script>
+<script src="site.js?v=a50cbf0bf2"></script>
 <script src="title-cards.js?v=5b903c70e9"></script>
 <script src="folds.js?v=5eb27fa9bc"></script>
 <script src="math-line.js?v=bb5dccd09f"></script>
@@ -193,9 +193,9 @@ function oneSVG(kind){ const W=300, H=400, top=34, bot=H-36, min=-280, max=130, 
 A.$("#th-c").innerHTML=oneSVG("C"); A.$("#th-k").innerHTML=oneSVG("K");
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${dualSVG(37,{h:300,ww:300})}</div>`;
 /* kinetic energy pictures */
-function gasBox(n,seed,hot){ const r=U.rng(seed); const col=hot?"#E00000":"#2E75D6"; let s=`<svg width="220" height="160" viewBox="0 0 220 160" aria-hidden="true"><rect x="2" y="2" width="216" height="156" fill="#fff" stroke="#1b2328" stroke-width="3"/>`;
+function gasBox(n,seed,hot){ const r=U.rng(seed); const col="#2E75D6"; let s=`<svg width="220" height="160" viewBox="0 0 220 160" aria-hidden="true"><rect x="2" y="2" width="216" height="156" fill="#fff" stroke="#1b2328" stroke-width="3"/>`;
   for(let i=0;i<n;i++){ const x=40+(i%3)*70+(r()-.5)*16, y=32+Math.floor(i/3)*48+(r()-.5)*10, Ln=hot?26:8; let a=r()*6.28; const tx0=x-Math.cos(a)*(12+Ln), ty0=y-Math.sin(a)*(12+Ln); if(tx0<8||tx0>212||ty0<8||ty0>152) a+=Math.PI; const c=Math.cos(a), sn=Math.sin(a), px=-sn, py=c;
-    [-4,0,4].forEach(o=>{ const l=o?Ln*0.7:Ln; s+=`<line x1="${(x-c*10+px*o).toFixed(1)}" y1="${(y-sn*10+py*o).toFixed(1)}" x2="${(x-c*(10+l)+px*o).toFixed(1)}" y2="${(y-sn*(10+l)+py*o).toFixed(1)}" stroke="${col}" stroke-width="1.8" stroke-linecap="round" opacity=".55"/>`; });
+    [-4,0,4].forEach(o=>{ const l=o?Ln*0.7:Ln; s+=`<line x1="${(x-c*10+px*o).toFixed(1)}" y1="${(y-sn*10+py*o).toFixed(1)}" x2="${(x-c*(10+l)+px*o).toFixed(1)}" y2="${(y-sn*(10+l)+py*o).toFixed(1)}" stroke="#5f6b72" stroke-width="1.8" stroke-linecap="round"/>`; });
     s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="${col}" stroke="#1b2328" stroke-width="1.2"/>`; }
   return s+`</svg>`; }
 A.$("#ke-lo").innerHTML=`<b style="color:#005ea3">Low temperature</b>${gasBox(9,3,false)}<span class="muted">Slow particles: low average kinetic energy</span>`;
