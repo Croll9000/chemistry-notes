@@ -7,7 +7,7 @@
 <title>History of the Atom</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=1db5f0a828">
+<link rel="stylesheet" href="site.css?v=46e0966487">
 <link rel="stylesheet" href="folds.css?v=2d6c02312e">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
@@ -313,8 +313,8 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=dbd291b6ce"></script>
-<script src="title-cards.js?v=5f7ba8cf88"></script>
+<script src="site.js?v=81a67f9d25"></script>
+<script src="title-cards.js?v=93d3a3f140"></script>
 <script src="folds.js?v=36cdcf5d12"></script>
 <script>(function(){
 
@@ -331,10 +331,10 @@ function icon(kind,s=64){
 }
 const TL=[["democritus","Democritus",null],["dalton","Dalton","dalton"],["thomson","Thomson","thomson"],["rutherford","Rutherford","ruth"],["bohr","Bohr","bohr"],["modern","Modern","modern"]];
 A.$("#timeline-art").innerHTML=`<div style="display:flex;align-items:flex-end;gap:6px;flex-wrap:wrap;justify-content:center">`+TL.slice(1).map(([id,n,k],i)=>`<a href="#${id}" style="text-decoration:none;color:var(--ink);display:flex;flex-direction:column;align-items:center;font-weight:700;font-size:14px"><u>${n}</u>${icon(k,62)}</a>${i<4?'<svg width="22" height="20" viewBox="0 0 22 20"><path d="M1 6h11V1l9 9-9 9v-5H1z" fill="#e00000" stroke="#000" stroke-width=".8"/></svg>':""}`).join("")+`</div>`;
-A.$("#dalton-art").innerHTML=[["H","#0070C0"],["O","#e00000"],["F",ELC.F]].map(([t,c])=>`<svg width="96" height="96" viewBox="0 0 96 96"><circle cx="48" cy="48" r="42" fill="${c}" stroke="#000" stroke-width="3"/><text x="48" y="60" font-size="34" font-weight="800" text-anchor="middle" fill="#000" font-family="Inter,Arial">${t}</text></svg>`).join("");
+A.$("#dalton-art").innerHTML=[["H","#0070C0"],["O","#e00000"],["F",ELC.F]].map(([t,c])=>`<svg width="96" height="96" viewBox="0 0 96 96"><circle cx="48" cy="48" r="42" fill="${c}" stroke="#000" stroke-width="3"/><text x="48" y="60" font-size="34" font-weight="800" text-anchor="middle" fill="#000" font-family="InterSupSub,Inter,Arial">${t}</text></svg>`).join("");
 const plusP=(x,y,k=13)=>`<path d="M${x-k} ${y-k*.32}h${k*.68}v${-k*.68}h${k*.64}v${k*.68}h${k*.68}v${k*.64}h${-k*.68}v${k*.68}h${-k*.64}v${-k*.68}h${-k*.68}z" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="miter"/>`;
-A.$("#plum-art").innerHTML=`<svg width="380" height="230" viewBox="0 0 380 230" role="img" aria-label="Plum pudding model: electrons in a sphere of positive charge"><circle cx="160" cy="115" r="90" fill="#0070C0" stroke="#000" stroke-width="3"/>${[[130,85],[195,100],[140,155],[185,155],[160,117]].map(([x,y])=>A.P.electron(x,y,15)).join("")}${[[182,62],[112,122],[216,138],[160,184],[132,50]].map(([x,y])=>plusP(x,y)).join("")}<text x="10" y="28" font-size="15" font-weight="600" fill="#1b2328" font-family="Inter,Arial">Electron</text><line x1="50" y1="34" x2="118" y2="77" stroke="#1b2328" stroke-width="1.5"/><text x="262" y="186" font-size="15" font-weight="600" fill="#1b2328" font-family="Inter,Arial">Sphere of</text><text x="262" y="204" font-size="15" font-weight="600" fill="#1b2328" font-family="Inter,Arial">Positive Charge</text><line x1="258" y1="184" x2="226" y2="170" stroke="#1b2328" stroke-width="1.5"/></svg>`;
-A.$("#ruth-art").innerHTML=`<svg width="320" height="240" viewBox="0 0 320 240"><circle cx="160" cy="120" r="100" fill="#ffc000" stroke="#000" stroke-width="2"/><circle cx="160" cy="120" r="24" fill="#5aa9e6" stroke="#000" stroke-width="2"/>${A.P.proton(152,113,8)}${A.P.proton(168,113,8)}${A.P.proton(160,128,8)}${[[118,72],[232,112],[140,192]].map(([x,y])=>A.P.electron(x,y,10)).join("")}<text x="122" y="44" font-size="13" fill="#1b2328" font-family="Inter">“empty space”</text><text x="188" y="152" font-size="13" fill="#1b2328" font-family="Inter">Nucleus</text></svg>`;
+A.$("#plum-art").innerHTML=`<svg width="380" height="230" viewBox="0 0 380 230" role="img" aria-label="Plum pudding model: electrons in a sphere of positive charge"><circle cx="160" cy="115" r="90" fill="#0070C0" stroke="#000" stroke-width="3"/>${[[130,85],[195,100],[140,155],[185,155],[160,117]].map(([x,y])=>A.P.electron(x,y,15)).join("")}${[[182,62],[112,122],[216,138],[160,184],[132,50]].map(([x,y])=>plusP(x,y)).join("")}<text x="10" y="28" font-size="15" font-weight="600" fill="#1b2328" font-family="InterSupSub,Inter,Arial">Electron</text><line x1="50" y1="34" x2="118" y2="77" stroke="#1b2328" stroke-width="1.5"/><text x="262" y="186" font-size="15" font-weight="600" fill="#1b2328" font-family="InterSupSub,Inter,Arial">Sphere of</text><text x="262" y="204" font-size="15" font-weight="600" fill="#1b2328" font-family="InterSupSub,Inter,Arial">Positive Charge</text><line x1="258" y1="184" x2="226" y2="170" stroke="#1b2328" stroke-width="1.5"/></svg>`;
+A.$("#ruth-art").innerHTML=`<svg width="320" height="240" viewBox="0 0 320 240"><circle cx="160" cy="120" r="100" fill="#ffc000" stroke="#000" stroke-width="2"/><circle cx="160" cy="120" r="24" fill="#5aa9e6" stroke="#000" stroke-width="2"/>${A.P.proton(152,113,8)}${A.P.proton(168,113,8)}${A.P.proton(160,128,8)}${[[118,72],[232,112],[140,192]].map(([x,y])=>A.P.electron(x,y,10)).join("")}<text x="122" y="44" font-size="13" fill="#1b2328" font-family="InterSupSub,Inter">“empty space”</text><text x="188" y="152" font-size="13" fill="#1b2328" font-family="InterSupSub,Inter">Nucleus</text></svg>`;
 A.$("#bohr-art").innerHTML=A.bohrSVG({p:12,n:12,shells:[2,8,2],size:300,labels:true});
 
 /* Bohr: an atom gives off only specific wavelengths */
@@ -342,22 +342,22 @@ A.$("#bohr-art").innerHTML=A.bohrSVG({p:12,n:12,shells:[2,8,2],size:300,labels:t
   const wave=(x1,y1,x2,y2,col,wl=16,amp=7)=>{ const L=Math.hypot(x2-x1,y2-y1), ux=(x2-x1)/L, uy=(y2-y1)/L, n=Math.floor((L-14)/2); let d=`M${x1} ${y1}`; for(let i=1;i<=n;i++){ const t=i*2, o=amp*Math.sin(t/wl*2*Math.PI); d+=`L${(x1+ux*t-uy*o).toFixed(1)} ${(y1+uy*t+ux*o).toFixed(1)}`; } const hx=x2, hy=y2, bx=x2-ux*12, by=y2-uy*12; return `<path d="${d}" fill="none" stroke="${col}" stroke-width="3.2" stroke-linecap="round"/><path d="M${hx} ${hy}L${bx-uy*7} ${by+ux*7}L${bx+uy*7} ${by-ux*7}z" fill="${col}" stroke="#000" stroke-width=".8"/>`; };
   const cx=160, cy=150, rs=[24,52,92,132];
   let g=`<svg viewBox="0 0 720 312" width="100%" style="max-width:720px" role="img" aria-label="Electrons dropping to lower energy levels give off light of only certain wavelengths">`;
-  rs.forEach((r,i)=>{ g+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#000" stroke-width="2"/><text x="${cx-r-3}" y="${cy+4}" text-anchor="end" font-family="Inter,Arial" font-size="11" fill="#6b777c">n=${i+1}</text>`; });
+  rs.forEach((r,i)=>{ g+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#000" stroke-width="2"/><text x="${cx-r-3}" y="${cy+4}" text-anchor="end" font-family="InterSupSub,Inter,Arial" font-size="11" fill="#6b777c">n=${i+1}</text>`; });
   g+=A.P.proton(cx,cy,13);
   const drop=(ang,from,to,col,nm,ty)=>{ const a=ang*Math.PI/180, r1=rs[from-1], r2=rs[to-1]; const x1=cx+r1*Math.cos(a), y1=cy+r1*Math.sin(a), x2=cx+r2*Math.cos(a), y2=cy+r2*Math.sin(a);
     let o=`<circle cx="${x1}" cy="${y1}" r="9" fill="#fff" stroke="#1b2328" stroke-width="1.6" stroke-dasharray="3 2"/>`;
     const ux=Math.cos(a), uy=Math.sin(a), sx=x1-ux*11, sy=y1-uy*11, ex=x2+ux*13, ey=y2+uy*13;
     o+=`<path d="M${sx} ${sy}L${ex+ux*7} ${ey+uy*7}" stroke="#000" stroke-width="2.6"/><path d="M${ex} ${ey}L${ex+ux*9-uy*6} ${ey+uy*9+ux*6}L${ex+ux*9+uy*6} ${ey+uy*9-ux*6}z" fill="#000"/>`;
     o+=A.P.electron(x2,y2,9);
-    o+=wave(x2+14,y2,560,ty,col)+`<text x="${(x2+560)/2+10}" y="${(y2+ty)/2-12}" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="700" fill="#1b2328">${nm} nm photon</text>`;
+    o+=wave(x2+14,y2,560,ty,col)+`<text x="${(x2+560)/2+10}" y="${(y2+ty)/2-12}" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="13" font-weight="700" fill="#1b2328">${nm} nm photon</text>`;
     return o; };
   g+=drop(-42,3,2,"#e00000","656",110)+drop(32,4,2,"#00a6c8","486",196);
   // spectrum strip
   const X=wl=>575+(wl-400)/(700-400)*130;
   g+=`<rect x="575" y="78" width="130" height="150" fill="#111" stroke="#000"/>`;
   [[410,"#8a2be2"],[434,"#4b4bff"],[486,"#00a6c8"],[656,"#e00000"]].forEach(([wl,c])=>{ g+=`<rect x="${X(wl)-2}" y="78" width="4" height="150" fill="${c}"/>`; });
-  g+=`<text x="640" y="66" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="700" fill="#1b2328">Hydrogen’s light</text><text x="575" y="246" font-family="Inter,Arial" font-size="11" fill="#4a5257">400 nm</text><text x="705" y="246" text-anchor="end" font-family="Inter,Arial" font-size="11" fill="#4a5257">700 nm</text>`;
-  g+=`<text x="${cx}" y="${cy+rs[3]+16}" text-anchor="middle" font-family="Inter,Arial" font-size="12.5" fill="#1b2328">hydrogen atom (Bohr model)</text></svg>`;
+  g+=`<text x="640" y="66" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="13" font-weight="700" fill="#1b2328">Hydrogen’s light</text><text x="575" y="246" font-family="InterSupSub,Inter,Arial" font-size="11" fill="#4a5257">400 nm</text><text x="705" y="246" text-anchor="end" font-family="InterSupSub,Inter,Arial" font-size="11" fill="#4a5257">700 nm</text>`;
+  g+=`<text x="${cx}" y="${cy+rs[3]+16}" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="12.5" fill="#1b2328">hydrogen atom (Bohr model)</text></svg>`;
   A.$("#bohr-emit").innerHTML=g+`<figcaption>When an electron drops from a higher energy level to a lower one, it gives off a photon with a specific amount of energy. Hydrogen only gives off a few wavelengths, so its light shows only a few colored lines instead of a full rainbow.</figcaption>`;
 })();
 
@@ -370,14 +370,14 @@ A.$("#bohr-art").innerHTML=A.bohrSVG({p:12,n:12,shells:[2,8,2],size:300,labels:t
   for(let i=0;i<900;i++){ const r=Math.abs(gauss())*42+6, a=rnd()*2*Math.PI; if(r>90) continue; c+=`<circle cx="${(cx+r*Math.cos(a)).toFixed(1)}" cy="${(cy+r*Math.sin(a)).toFixed(1)}" r="1.6" fill="#e00000" opacity=".75"/>`; }
   c+=A.P.proton(cx,cy,10);
   c+=`<circle cx="${cx}" cy="${cy}" r="96" fill="none" stroke="#000" stroke-width="1.5" stroke-dasharray="5 4"/>`;
-  c+=`<path d="M${cx+68} ${cy-68}L238 40" stroke="#1b2328" stroke-width="1.5"/><text x="240" y="30" font-family="Inter,Arial" font-size="14" font-weight="700" fill="#1b2328">Orbital</text><text x="240" y="46" font-family="Inter,Arial" font-size="11.5" fill="#4a5257">(electron cloud)</text>`;
-  c+=`<path d="M${cx+9} ${cy+7}L232 210" stroke="#1b2328" stroke-width="1.5"/><text x="234" y="222" font-family="Inter,Arial" font-size="14" font-weight="700" fill="#1b2328">Nucleus</text></svg>`;
+  c+=`<path d="M${cx+68} ${cy-68}L238 40" stroke="#1b2328" stroke-width="1.5"/><text x="240" y="30" font-family="InterSupSub,Inter,Arial" font-size="14" font-weight="700" fill="#1b2328">Orbital</text><text x="240" y="46" font-family="InterSupSub,Inter,Arial" font-size="11.5" fill="#4a5257">(electron cloud)</text>`;
+  c+=`<path d="M${cx+9} ${cy+7}L232 210" stroke="#1b2328" stroke-width="1.5"/><text x="234" y="222" font-family="InterSupSub,Inter,Arial" font-size="14" font-weight="700" fill="#1b2328">Nucleus</text></svg>`;
   let o=`<svg viewBox="0 0 320 260" width="320" role="img" aria-label="Several orbitals overlap around the nucleus">`;
   const ox=140, oy=130;
   for(let k=0;k<4;k++) o+=`<ellipse cx="${ox}" cy="${oy}" rx="105" ry="38" fill="rgba(46,117,214,.28)" stroke="#2E75D6" stroke-width="1.6" transform="rotate(${k*45} ${ox} ${oy})"/>`;
   o+=A.P.proton(ox,oy,11);
-  o+=`<path d="M${ox+100} ${oy-6}L272 70" stroke="#1b2328" stroke-width="1.5"/><text x="262" y="60" font-family="Inter,Arial" font-size="14" font-weight="700" fill="#1b2328">Orbital</text>`;
-  o+=`<path d="M${ox+9} ${oy+8}L236 226" stroke="#1b2328" stroke-width="1.5"/><text x="238" y="238" font-family="Inter,Arial" font-size="14" font-weight="700" fill="#1b2328">Nucleus</text></svg>`;
+  o+=`<path d="M${ox+100} ${oy-6}L272 70" stroke="#1b2328" stroke-width="1.5"/><text x="262" y="60" font-family="InterSupSub,Inter,Arial" font-size="14" font-weight="700" fill="#1b2328">Orbital</text>`;
+  o+=`<path d="M${ox+9} ${oy+8}L236 226" stroke="#1b2328" stroke-width="1.5"/><text x="238" y="238" font-family="InterSupSub,Inter,Arial" font-size="14" font-weight="700" fill="#1b2328">Nucleus</text></svg>`;
   A.$("#modern-art").innerHTML=`<figure>${c}<figcaption>The thicker the cloud, the more likely the electron is there. The electron’s exact position can’t be pinpointed.</figcaption></figure><figure>${o}<figcaption>An atom has many orbitals. Each one is a region where electrons are most likely to be found.</figcaption></figure>`;
 })();
 A.$("#alpha-sym").innerHTML=A.iso({A:4,Z:2,sym:"He"})+" or "+A.iso({A:4,Z:2,sym:"α"});
@@ -430,11 +430,11 @@ drawCut();
     const colOf=s=>s==="+"?"#e00000":s==="−"?"#1b2328":"#bfc5ca";
     ctx.fillStyle=colOf(top); ctx.fillRect(P1,100,P2-P1,14); ctx.strokeRect(P1,100,P2-P1,14);
     ctx.fillStyle=colOf(bot); ctx.fillRect(P1,226,P2-P1,14); ctx.strokeRect(P1,226,P2-P1,14);
-    ctx.font="bold 18px Inter,Arial"; ctx.fillStyle="#fff"; ctx.textAlign="center";
+    ctx.font="bold 18px InterSupSub,Inter,Arial"; ctx.fillStyle="#fff"; ctx.textAlign="center";
     if(top) for(let i=0;i<4;i++){ ctx.fillText(top,P1+25+i*40,113); ctx.fillText(bot,P1+25+i*40,239); }
     // labels
-    ctx.fillStyle="#1b2328"; ctx.font=`bold ${FS}px Inter,Arial`;
-    if(PH){ ctx.textAlign="left"; ctx.fillText("Cathode",30,56); ctx.fillText("Anode",206,56); ctx.textAlign="center"; } else { ctx.fillText("Cathode ("+metal+")",X0,58); ctx.fillText("Anode",ANODE+6,58); } ctx.font=`${FS}px Inter,Arial`; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(X0-4,64); ctx.lineTo(X0-4,117); ctx.moveTo(ANODE+6,64); ctx.lineTo(ANODE+6,107); ctx.stroke();
+    ctx.fillStyle="#1b2328"; ctx.font=`bold ${FS}px InterSupSub,Inter,Arial`;
+    if(PH){ ctx.textAlign="left"; ctx.fillText("Cathode",30,56); ctx.fillText("Anode",206,56); ctx.textAlign="center"; } else { ctx.fillText("Cathode ("+metal+")",X0,58); ctx.fillText("Anode",ANODE+6,58); } ctx.font=`${FS}px InterSupSub,Inter,Arial`; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(X0-4,64); ctx.lineTo(X0-4,117); ctx.moveTo(ANODE+6,64); ctx.lineTo(ANODE+6,107); ctx.stroke();
     ctx.fillText(plates===0?"Plate (no charge)":(top==="+"?"Positive Plate":"Negative Plate"),(P1+P2)/2,PH?80:82);
     ctx.fillText(plates===0?"Plate (no charge)":(bot==="+"?"Positive Plate":"Negative Plate"),(P1+P2)/2,PH?282:268);
     ctx.fillText(PH?"Screen":"Glowing screen",SCREEN-30,PH?284:272);
@@ -442,8 +442,8 @@ drawCut();
     ctx.strokeStyle="#1b2328"; ctx.lineWidth=2;
     ctx.beginPath(); ctx.moveTo(X0-4,220); ctx.lineTo(X0-4,345); ctx.lineTo(300,345); ctx.moveTo(ANODE+6,230); ctx.lineTo(ANODE+6,330); ctx.lineTo(300,330); ctx.stroke();
     ctx.fillStyle=on?"#f2b705":"#e7e7e7"; const VW=PH?330:184; ctx.fillRect(300,316,VW,44); ctx.strokeRect(300,316,VW,44);
-    ctx.fillStyle="#1b2328"; ctx.font=`bold ${FS}px Inter,Arial`; ctx.fillText(on?"HIGH VOLTAGE ON":"Voltage source (off)",300+VW/2,PH?349:343);
-    ctx.font=`bold ${PH?30:18}px Inter,Arial`; ctx.fillText("−",X0-20,350); ctx.fillText("+",ANODE+22,326);
+    ctx.fillStyle="#1b2328"; ctx.font=`bold ${FS}px InterSupSub,Inter,Arial`; ctx.fillText(on?"HIGH VOLTAGE ON":"Voltage source (off)",300+VW/2,PH?349:343);
+    ctx.font=`bold ${PH?30:18}px InterSupSub,Inter,Arial`; ctx.fillText("−",X0-20,350); ctx.fillText("+",ANODE+22,326);
     if(on){
       // faint beam
       ctx.strokeStyle="rgba(80,200,120,.35)"; ctx.lineWidth=6; ctx.beginPath(); ctx.moveTo(X0+5,CY);
@@ -452,7 +452,7 @@ drawCut();
       parts.forEach(p=>{ const y=Math.max(118,Math.min(222,beamY(p.x))), r=8; ctx.beginPath(); ctx.arc(p.x,y+p.j,r,0,7); ctx.fillStyle="#ff2020"; ctx.fill(); ctx.strokeStyle="#000"; ctx.lineWidth=1.3; ctx.stroke(); ctx.fillStyle="#fff"; ctx.fillRect(p.x-r*.55,y+p.j-r*.17,r*1.1,r*.34); ctx.strokeStyle="#000"; ctx.lineWidth=.7; ctx.strokeRect(p.x-r*.55,y+p.j-r*.17,r*1.1,r*.34); });
       // glow spot
       const hy=hitY(); const g=ctx.createRadialGradient(SCREEN+7,hy,1,SCREEN+7,hy,22); g.addColorStop(0,"rgba(60,255,90,1)"); g.addColorStop(1,"rgba(60,255,90,0)"); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(SCREEN+7,hy,22,0,7); ctx.fill();
-      ctx.fillStyle="#1b2328"; ctx.font=`${FS}px Inter,Arial`; ctx.fillText(PH?"electrons":"Cathode ray (electrons, −)",PH?330:348,plates===1?140:plates===-1?(PH?216:212):(PH?146:150));
+      ctx.fillStyle="#1b2328"; ctx.font=`${FS}px InterSupSub,Inter,Arial`; ctx.fillText(PH?"electrons":"Cathode ray (electrons, −)",PH?330:348,plates===1?140:plates===-1?(PH?216:212):(PH?146:150));
     }
   }
   function step(){
@@ -488,7 +488,7 @@ drawCut();
     ctx.fillStyle="#fff"; ctx.fillRect(FX-R-12,FY-10,26,20);
     // source
     ctx.fillStyle="#3a3a3a"; ctx.fillRect(30,FY-40,80,80); ctx.fillStyle="#2cc36b"; ctx.fillRect(48,FY-16,40,32); ctx.strokeStyle="#000"; ctx.strokeRect(30,FY-40,80,80); ctx.strokeRect(48,FY-16,40,32);
-    ctx.fillStyle="#1b2328"; ctx.font=`${FS}px Inter,Arial`; ctx.textAlign="left"; if(PH) ["Radiation","source","(radium)"].forEach((t,i)=>ctx.fillText(t,8,FY+72+i*34)); else { ctx.fillText("Radiation source",8,FY+60); ctx.fillText("(radium, in lead box)",8,FY+80); } ctx.textAlign="center";
+    ctx.fillStyle="#1b2328"; ctx.font=`${FS}px InterSupSub,Inter,Arial`; ctx.textAlign="left"; if(PH) ["Radiation","source","(radium)"].forEach((t,i)=>ctx.fillText(t,8,FY+72+i*34)); else { ctx.fillText("Radiation source",8,FY+60); ctx.fillText("(radium, in lead box)",8,FY+80); } ctx.textAlign="center";
     // beam
     ctx.strokeStyle="rgba(224,0,0,.25)"; ctx.lineWidth=6; ctx.beginPath(); ctx.moveTo(110,FY); ctx.lineTo(FX,FY); ctx.stroke();
     // foil
@@ -499,7 +499,7 @@ drawCut();
     // flying
     flying.forEach(p=>{ ctx.fillStyle="#e00000"; ctx.beginPath(); ctx.arc(p.x,p.y,4,0,7); ctx.fill(); ctx.strokeStyle="#000"; ctx.lineWidth=1; ctx.stroke(); });
     // angle guide labels
-    ctx.fillStyle="#59656b"; ctx.font=`${FS}px Inter,Arial`; ctx.textAlign="left"; const LH=PH?36:19; ctx.fillText("0°",FX+R+16,FY+5-LH); ctx.fillText("(straight",FX+R+16,FY+5); ctx.fillText("through)",FX+R+16,FY+5+LH); ctx.textAlign="center"; ctx.fillText("90°",FX,FY+R+(PH?36:26)); if(PH){ ctx.textAlign="right"; ctx.fillText("180° (bounced back)",FX-120,FY+R+36); ctx.textAlign="center"; } else ctx.fillText("180° (bounced back)",FX-R-36,FY+R*0.62+40);
+    ctx.fillStyle="#59656b"; ctx.font=`${FS}px InterSupSub,Inter,Arial`; ctx.textAlign="left"; const LH=PH?36:19; ctx.fillText("0°",FX+R+16,FY+5-LH); ctx.fillText("(straight",FX+R+16,FY+5); ctx.fillText("through)",FX+R+16,FY+5+LH); ctx.textAlign="center"; ctx.fillText("90°",FX,FY+R+(PH?36:26)); if(PH){ ctx.textAlign="right"; ctx.fillText("180° (bounced back)",FX-120,FY+R+36); ctx.textAlign="center"; } else ctx.fillText("180° (bounced back)",FX-R-36,FY+R*0.62+40);
   }
   function step(){
     if(streaming && Math.random()<0.5) fire();
@@ -542,14 +542,14 @@ drawCut();
     alphas=alphas.filter(a=>a.x>-20&&a.x<zc.width+20&&a.y>-20&&a.y<zc.height+20);
     z.fillStyle="#fff"; z.fillRect(0,0,zc.width,zc.height);
     if(model==="r"){
-      nuclei.forEach(n=>{ z.fillStyle="rgba(255,192,0,.18)"; z.beginPath(); z.arc(n.x,n.y,40,0,7); z.fill(); z.strokeStyle="rgba(0,0,0,.15)"; z.setLineDash([3,3]); z.stroke(); z.setLineDash([]); z.fillStyle="#5aa9e6"; z.beginPath(); z.arc(n.x,n.y,6,0,7); z.fill(); z.strokeStyle="#000"; z.lineWidth=1; z.stroke(); z.fillStyle="#fff"; z.font="bold 10px Inter"; z.textAlign="center"; z.fillText("+",n.x,n.y+3.5); });
-      z.fillStyle="#1b2328"; z.font=`${PH?28:16}px Inter,Arial`; z.textAlign="left"; if(PH) ["Gold atoms: tiny positive nucleus, mostly empty space.","Alpha particles (+2) come in from the left."].forEach((t,i)=>z.fillText(t,12,340+i*38)); else z.fillText("Gold atoms: tiny positive nucleus, mostly empty space",330,296);
+      nuclei.forEach(n=>{ z.fillStyle="rgba(255,192,0,.18)"; z.beginPath(); z.arc(n.x,n.y,40,0,7); z.fill(); z.strokeStyle="rgba(0,0,0,.15)"; z.setLineDash([3,3]); z.stroke(); z.setLineDash([]); z.fillStyle="#5aa9e6"; z.beginPath(); z.arc(n.x,n.y,6,0,7); z.fill(); z.strokeStyle="#000"; z.lineWidth=1; z.stroke(); z.fillStyle="#fff"; z.font="bold 10px InterSupSub,Inter"; z.textAlign="center"; z.fillText("+",n.x,n.y+3.5); });
+      z.fillStyle="#1b2328"; z.font=`${PH?28:16}px InterSupSub,Inter,Arial`; z.textAlign="left"; if(PH) ["Gold atoms: tiny positive nucleus, mostly empty space.","Alpha particles (+2) come in from the left."].forEach((t,i)=>z.fillText(t,12,340+i*38)); else z.fillText("Gold atoms: tiny positive nucleus, mostly empty space",330,296);
     } else {
       nuclei.forEach(n=>{ z.fillStyle="rgba(0,112,192,.28)"; z.beginPath(); z.arc(n.x,n.y,42,0,7); z.fill(); for(let k=0;k<4;k++){ const ang=k*1.6+n.x; z.fillStyle="#ff2020"; z.beginPath(); z.arc(n.x+20*Math.cos(ang),n.y+20*Math.sin(ang),3.5,0,7); z.fill(); } });
-      z.fillStyle="#1b2328"; z.font=`${PH?28:16}px Inter,Arial`; z.textAlign="left"; if(PH) ["Plum pudding atoms: positive charge spread thinly.","Alpha particles (+2) come in from the left."].forEach((t,i)=>z.fillText(t,12,340+i*38)); else z.fillText("Plum pudding atoms: positive charge spread thinly through each atom",330,296);
+      z.fillStyle="#1b2328"; z.font=`${PH?28:16}px InterSupSub,Inter,Arial`; z.textAlign="left"; if(PH) ["Plum pudding atoms: positive charge spread thinly.","Alpha particles (+2) come in from the left."].forEach((t,i)=>z.fillText(t,12,340+i*38)); else z.fillText("Plum pudding atoms: positive charge spread thinly through each atom",330,296);
     }
     alphas.forEach(a=>{ z.strokeStyle="rgba(224,0,0,.35)"; z.lineWidth=1.5; z.beginPath(); a.trail.forEach(([x,y],i)=>i?z.lineTo(x,y):z.moveTo(x,y)); z.stroke(); z.fillStyle="#e00000"; z.beginPath(); z.arc(a.x,a.y,4,0,7); z.fill(); });
-    z.fillStyle="#1b2328"; z.font="16px Inter,Arial"; z.textAlign="left"; if(!PH) z.fillText("Alpha particles (+2) →",12,16);
+    z.fillStyle="#1b2328"; z.font="16px InterSupSub,Inter,Arial"; z.textAlign="left"; if(!PH) z.fillText("Alpha particles (+2) →",12,16);
     requestAnimationFrame(zstep);
   }
   zstep();

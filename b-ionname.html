@@ -7,7 +7,7 @@
 <title>Ionic Formulas & Naming</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=1db5f0a828">
+<link rel="stylesheet" href="site.css?v=46e0966487">
 <link rel="stylesheet" href="folds.css?v=2d6c02312e">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
@@ -180,8 +180,8 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=dbd291b6ce"></script>
-<script src="title-cards.js?v=5f7ba8cf88"></script>
+<script src="site.js?v=81a67f9d25"></script>
+<script src="title-cards.js?v=93d3a3f140"></script>
 <script src="folds.js?v=36cdcf5d12"></script>
 <script>(function(){
 
@@ -191,7 +191,7 @@ const box=(t,art,note)=>`<div class="ex-box">${t?`<p><b>${t}</b></p>`:""}${art?`
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:10px">${B.rods([{lab:"Al³⁺",q:3,n:2}],[{lab:"O²⁻",q:-2,n:3}],{U:34})}</div>`;
 
 /* criss-cross picture: Ca2+  O2-  with crossing arrows to the subscripts */
-const cross=(m,qm,n,qn)=>{ const t=(x,y,txt,fs,c,a="start")=>`<text x="${x}" y="${y}" text-anchor="${a}" font-family="Inter,Arial" font-size="${fs}" font-weight="800" fill="${c}">${txt}</text>`, B1="#005ea3", R1="#c40000", mx=30, nx=120, mw=m.length*19, nw=n.length*21;
+const cross=(m,qm,n,qn)=>{ const t=(x,y,txt,fs,c,a="start")=>`<text x="${x}" y="${y}" text-anchor="${a}" font-family="InterSupSub,Inter,Arial" font-size="${fs}" font-weight="800" fill="${c}">${txt}</text>`, B1="#005ea3", R1="#c40000", mx=30, nx=120, mw=m.length*19, nw=n.length*21;
   return `<svg viewBox="0 0 210 150" width="210" role="img" aria-label="Criss-cross: the charge of each ion becomes the subscript of the other ion">${t(mx,44,m,32,B1)}${t(mx+mw+2,26,qm,18,B1)}${t(nx,44,n,32,R1)}${t(nx+nw+2,26,qn,18,R1)}
   <path d="M${mx+mw+10} 32L${nx+nw+4} 112" stroke="#00B050" stroke-width="3"/><path d="M${nx+nw+4} 120l-9 -11 10 -4z" fill="#00B050"/><path d="M${nx+nw+10} 32L${mx+mw+8} 112" stroke="#F28C28" stroke-width="3"/><path d="M${mx+mw+8} 120l-1 -14 10 4z" fill="#F28C28"/>
   ${t(mx,140,m,32,"#1b2328")}${t(mx+mw+2,148,qm.replace(/[+−-]/,""),20,"#F28C28")}${t(nx,140,n,32,"#1b2328")}${t(nx+nw+2,148,qn.replace(/[+−-]/,""),20,"#00B050")}</svg>`; };

@@ -7,7 +7,7 @@
 <title>Separating Mixtures</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=1db5f0a828">
+<link rel="stylesheet" href="site.css?v=46e0966487">
 <link rel="stylesheet" href="folds.css?v=2d6c02312e">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
@@ -196,17 +196,17 @@ canvas.sim,svg.sim{width:100%;max-width:560px;height:auto;background:#fff;border
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=dbd291b6ce"></script>
-<script src="title-cards.js?v=5f7ba8cf88"></script>
+<script src="site.js?v=81a67f9d25"></script>
+<script src="title-cards.js?v=93d3a3f140"></script>
 <script src="folds.js?v=36cdcf5d12"></script>
-<script src="curve.js?v=e5193bebee"></script>
-<script src="label-builder.js?v=777bd3e508"></script>
-<script src="label-drawings.js?v=013e65d392"></script>
-<script src="label-questions.js?v=685da2387d"></script>
+<script src="curve.js?v=898fdda33f"></script>
+<script src="label-builder.js?v=b71cab249d"></script>
+<script src="label-drawings.js?v=e5b8ce1bf2"></script>
+<script src="label-questions.js?v=69eb0ddc16"></script>
 <script>(function(){
 
 const A=AS, U=A.U1;
-const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||"middle"}" font-family="Inter,Arial" font-size="${o.fs||14}" font-weight="${o.fw||700}" fill="${o.c||"#1b2328"}">${t}</text>`;
+const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||"middle"}" font-family="InterSupSub,Inter,Arial" font-size="${o.fs||14}" font-weight="${o.fw||700}" fill="${o.c||"#1b2328"}">${t}</text>`;
 const lead=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#1b2328" stroke-width="1.5"/>`;
 const TT=(...a)=>T(...a);
 /* ---------- distillation apparatus, from the equipment library ---------- */
@@ -326,8 +326,8 @@ A.$("#chrom-art").innerHTML=`<svg width="360" height="310" viewBox="0 0 360 310"
   function drawGraph(){ const W=440,H=340,x0=52,y0=290,w=360,h=250, tmax=Math.max(30,t+2); gc.fillStyle="#fff"; gc.fillRect(0,0,W,H); const X=s=>x0+s/tmax*w, Y=v=>y0-v/120*h;
     gc.strokeStyle="#cfdde1"; gc.lineWidth=1; [BP1,BP2].forEach(v=>{ gc.beginPath(); gc.moveTo(x0,Y(v)); gc.lineTo(x0+w,Y(v)); gc.stroke(); });
     gc.strokeStyle="#1b2328"; gc.lineWidth=2.5; gc.beginPath(); gc.moveTo(x0,y0-h); gc.lineTo(x0,y0); gc.lineTo(x0+w,y0); gc.stroke();
-    gc.fillStyle="#1b2328"; gc.font="13px Inter,Arial"; gc.textAlign="right"; [0,20,40,60,80,100,120].forEach(v=>gc.fillText(v,x0-6,Y(v)+4)); gc.textAlign="left"; gc.fillStyle="#4a5257"; gc.textAlign="right"; gc.fillText("65 °C: methanol boils",x0+w-4,Y(BP1)+16); gc.fillText("100 °C: water boils",x0+w-4,Y(BP2)-7);
-    gc.fillStyle="#1b2328"; gc.textAlign="center"; gc.font="bold 15px Inter,Arial"; gc.fillText("Time →",x0+w/2,y0+30); gc.save(); gc.translate(16,y0-h/2); gc.rotate(-Math.PI/2); gc.fillText("Temperature (°C)",0,0); gc.restore();
+    gc.fillStyle="#1b2328"; gc.font="13px InterSupSub,Inter,Arial"; gc.textAlign="right"; [0,20,40,60,80,100,120].forEach(v=>gc.fillText(v,x0-6,Y(v)+4)); gc.textAlign="left"; gc.fillStyle="#4a5257"; gc.textAlign="right"; gc.fillText("65 °C: methanol boils",x0+w-4,Y(BP1)+16); gc.fillText("100 °C: water boils",x0+w-4,Y(BP2)-7);
+    gc.fillStyle="#1b2328"; gc.textAlign="center"; gc.font="bold 15px InterSupSub,Inter,Arial"; gc.fillText("Time →",x0+w/2,y0+30); gc.save(); gc.translate(16,y0-h/2); gc.rotate(-Math.PI/2); gc.fillText("Temperature (°C)",0,0); gc.restore();
     gc.strokeStyle="#e00000"; gc.lineWidth=3; gc.beginPath(); hist.forEach(([s,v],i)=>i?gc.lineTo(X(s),Y(v)):gc.moveTo(X(s),Y(v))); gc.stroke(); }
   function readout(){ A.$("#ds-read").innerHTML=`<span>Thermometer: <b>${T.toFixed(0)} °C</b></span><span>${meth>0&&T>=BP1?"<b style='color:#7030A0'>Methanol is boiling</b>":wat>0&&T>=BP2?"<b style='color:#2e75d6'>Water is boiling</b>":heating?"Warming up…":""}</span><span class="muted">Collecting in beaker ${beaker}</span>`; }
   let last=performance.now();
@@ -348,8 +348,8 @@ A.$("#chrom-art").innerHTML=`<svg width="360" height="310" viewBox="0 0 360 310"
   function draw(){ c.fillStyle="#fff"; c.fillRect(0,0,W,H);
     c.fillStyle="#f8f9fa"; c.fillRect(40,topY,380,base-topY+40); c.strokeStyle="#1b2328"; c.lineWidth=2; c.strokeRect(40,topY,380,base-topY+40);
     const front=base-(base-topY-20)*f; c.fillStyle="rgba(159,211,242,.35)"; c.fillRect(41,front,378,base+39-front); c.strokeStyle="#6aa9d4"; c.setLineDash([5,4]); c.beginPath(); c.moveTo(40,front); c.lineTo(420,front); c.stroke(); c.setLineDash([]);
-    c.strokeStyle="#8a979c"; c.beginPath(); c.moveTo(40,base); c.lineTo(420,base); c.stroke(); c.fillStyle="#4a5257"; c.font="12px Inter,Arial"; c.textAlign="left"; c.fillText("start line",426,base+4); if(f>0.08) c.fillText("solvent front",426,front+4);
-    INKS.forEach(([n,ps],i)=>{ const x=88+i*95; c.fillStyle="#1b2328"; c.font="bold 16px Inter,Arial"; c.textAlign="center"; c.fillText(n,x,base+30);
+    c.strokeStyle="#8a979c"; c.beginPath(); c.moveTo(40,base); c.lineTo(420,base); c.stroke(); c.fillStyle="#4a5257"; c.font="12px InterSupSub,Inter,Arial"; c.textAlign="left"; c.fillText("start line",426,base+4); if(f>0.08) c.fillText("solvent front",426,front+4);
+    INKS.forEach(([n,ps],i)=>{ const x=88+i*95; c.fillStyle="#1b2328"; c.font="bold 16px InterSupSub,Inter,Arial"; c.textAlign="center"; c.fillText(n,x,base+30);
       if(f<0.02){ c.fillStyle= ps.length>1? (n==="Ink A"?"#2e8b57":n==="Ink C"?"#3a3f44":"#8a4a8f") : PIG[ps[0]][0]; c.beginPath(); c.arc(x,base,8,0,7); c.fill(); }
       else ps.forEach(p=>{ const [col,rf]=PIG[p]; const y=base-(front-base)*-1*rf; c.fillStyle=col; c.globalAlpha=.9; c.beginPath(); c.ellipse(x,y,9,7+4*f,0,0,7); c.fill(); c.globalAlpha=1; }); });
   }

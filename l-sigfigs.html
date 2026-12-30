@@ -7,7 +7,7 @@
 <title>Significant Figures</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=1db5f0a828">
+<link rel="stylesheet" href="site.css?v=46e0966487">
 <link rel="stylesheet" href="folds.css?v=2d6c02312e">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
@@ -143,8 +143,8 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=dbd291b6ce"></script>
-<script src="title-cards.js?v=5f7ba8cf88"></script>
+<script src="site.js?v=81a67f9d25"></script>
+<script src="title-cards.js?v=93d3a3f140"></script>
 <script src="folds.js?v=36cdcf5d12"></script>
 <script>(function(){
 
@@ -159,7 +159,7 @@ A.$("#e7").innerHTML=ex("1000")+" &nbsp;but&nbsp; "+ex("1000.");
 A.$("#e8").innerHTML=L.sigMap("0.00050").map(d=>d.isDigit?`<span class="${d.sig?"s":"n"}">${d.ch}</span>`:d.ch).join("");
 A.$("#e9").innerHTML=L.sigMap("9,050,000").map(d=>d.isDigit?`<span class="${d.sig?"s":"n"}">${d.ch}</span>`:d.ch).join("");
 /* certain + estimated figure */
-A.$("#sf-art").innerHTML=`<div style="display:flex;gap:4px;align-items:flex-end;font-size:56px;color:#1b2328"><div class="col" style="gap:2px"><span><span style="color:#2E75D6">2.8</span></span><b style="font-family:Inter;font-size:13px;color:#2E75D6;border-top:3px solid #2E75D6;padding-top:2px">certain digits</b></div><div class="col" style="gap:2px"><span style="color:#E00000">1</span><b style="font-family:Inter;font-size:13px;color:#E00000;border-top:3px solid #E00000;padding-top:2px">estimated</b></div><div class="col" style="gap:2px"><span style="font-size:40px">&nbsp;cm</span><b style="font-family:Inter;font-size:13px;border-top:3px solid transparent">&nbsp;</b></div></div><b style="font-size:17px;color:var(--ink)">3 significant figures</b>`;
+A.$("#sf-art").innerHTML=`<div style="display:flex;gap:4px;align-items:flex-end;font-size:56px;color:#1b2328"><div class="col" style="gap:2px"><span><span style="color:#2E75D6">2.8</span></span><b style="font-family:InterSupSub,Inter;font-size:13px;color:#2E75D6;border-top:3px solid #2E75D6;padding-top:2px">certain digits</b></div><div class="col" style="gap:2px"><span style="color:#E00000">1</span><b style="font-family:InterSupSub,Inter;font-size:13px;color:#E00000;border-top:3px solid #E00000;padding-top:2px">estimated</b></div><div class="col" style="gap:2px"><span style="font-size:40px">&nbsp;cm</span><b style="font-family:InterSupSub,Inter;font-size:13px;border-top:3px solid transparent">&nbsp;</b></div></div><b style="font-size:17px;color:var(--ink)">3 significant figures</b>`;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:16px 20px;display:flex;flex-direction:column;gap:8px;align-items:flex-start;font-size:30px">${["0.00050","9,050,000","23.30","1000."].map(v=>`<div class="ex" style="font-size:30px">${ex(v)}</div>`).join("")}</div>`;
 
 /* why-it-matters figure: a person beside a height chart, a zoom on the top of the head, and two claims */
@@ -203,12 +203,12 @@ function apSVG(num, prog=1){ /* prog 0..1 animation of the counting arrow */
   const firstNZ=map.findIndex(d=>d.isDigit&&d.ch!=="0"), lastNZ=map.length-1-[...map].reverse().findIndex(d=>d.isDigit&&d.ch!=="0");
   chars.forEach((c,i)=>{ const d=map[i]; const shown= d.isDigit && d.sig && (hasDot? (i-firstNZ)/(chars.length-firstNZ) <= prog-0.0001 || prog>=1 : (lastNZ-i)/(lastNZ+1) <= prog-0.0001 || prog>=1);
     if(d.isDigit) s+=`<rect x="${x0+i*cw+2}" y="96" width="${cw-4}" height="54" rx="6" fill="${shown?"#d9f2df":"#fff"}" stroke="${shown?"#00843c":"#c8d3d8"}" stroke-width="2"/>`;
-    s+=T(x0+i*cw+cw/2,136,c,{fs:34,fw:shown?700:500,ff:"Inter,Arial",c: d.isDigit? (d.sig? (shown?"#00843c":"#1b2328") : "#9aa7ad") : "#1b2328"}); });
+    s+=T(x0+i*cw+cw/2,136,c,{fs:34,fw:shown?700:500,ff:"InterSupSub,Inter,Arial",c: d.isDigit? (d.sig? (shown?"#00843c":"#1b2328") : "#9aa7ad") : "#1b2328"}); });
   /* arrow from the ocean side */
   const ax= hasDot? 150 : W-150, tx= hasDot? x0+firstNZ*cw : x0+(lastNZ+1)*cw, ex2= hasDot? Math.min(x0+chars.length*cw, tx+(x0+chars.length*cw-tx)*prog) : Math.max(x0, tx-(tx-x0)*prog), col=hasDot?"#2E75D6":"#E00000";
   s+=`<path d="M${ax} 80H${tx}" stroke="${col}" stroke-width="2.5" stroke-dasharray="6 4"/>`;
   s+=`<path d="M${tx} 80H${ex2}" stroke="${col}" stroke-width="5"/><path d="M${ex2} 80l${hasDot?-10:10} -7v14z" fill="${col}"/>`;
-  const halo=(x,y,t,c)=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="Inter,Arial" font-size="17" font-weight="700" fill="${c}" stroke="#e9f3e0" stroke-width="5" paint-order="stroke">${t}</text>`;
+  const halo=(x,y,t,c)=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="17" font-weight="700" fill="${c}" stroke="#e9f3e0" stroke-width="5" paint-order="stroke">${t}</text>`;
   s+=halo((ax+tx)/2,70,"skip zeros",col)+halo(hasDot?(tx+x0+chars.length*cw)/2:(tx+x0)/2,70,"count",col);
   return s+`</svg>`; }
 A.$("#ap-art").innerHTML=`<div class="two" style="gap:6px">${apSVG("0.00050")}${apSVG("9,050,000")}</div>`;

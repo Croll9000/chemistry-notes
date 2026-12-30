@@ -7,7 +7,7 @@
 <title>Properties of Matter</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=1db5f0a828">
+<link rel="stylesheet" href="site.css?v=46e0966487">
 <link rel="stylesheet" href="folds.css?v=2d6c02312e">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
@@ -149,14 +149,14 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=dbd291b6ce"></script>
-<script src="title-cards.js?v=5f7ba8cf88"></script>
+<script src="site.js?v=81a67f9d25"></script>
+<script src="title-cards.js?v=93d3a3f140"></script>
 <script src="folds.js?v=36cdcf5d12"></script>
 <script>(function(){
 
 const A=AS, U=A.U1;
 A.U0.SampleSlicer(A.$("#ss-host"));
-const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||"middle"}" font-family="Inter,Arial" font-size="${o.fs||14}" font-weight="${o.fw||700}" fill="${o.c||"#1b2328"}">${t}</text>`;
+const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||"middle"}" font-family="InterSupSub,Inter,Arial" font-size="${o.fs||14}" font-weight="${o.fw||700}" fill="${o.c||"#1b2328"}">${t}</text>`;
 const balance=(reading,obj,o)=>U.balance(reading,obj||"",o||{w:240,h:171});
 const shade=(hex,k)=>{ const n=parseInt(hex.slice(1),16); let r=n>>16,g=n>>8&255,b=n&255; const f=v=>Math.max(0,Math.min(255,Math.round(k>0? v+(255-v)*k : v*(1+k)))); return "#"+[f(r),f(g),f(b)].map(v=>v.toString(16).padStart(2,"0")).join(""); };
 const cubeSVG=(x,y,s,col="#b87333")=>`<path d="M${x} ${y}l${s*.3} ${-s*.3}h${s}l${-s*.3} ${s*.3}z" fill="${shade(col,.35)}" stroke="#000" stroke-width="2" stroke-linejoin="round"/><path d="M${x+s} ${y}l${s*.3} ${-s*.3}v${s}l${-s*.3} ${s*.3}z" fill="${shade(col,-.25)}" stroke="#000" stroke-width="2" stroke-linejoin="round"/><rect x="${x}" y="${y}" width="${s}" height="${s}" fill="${col}" stroke="#000" stroke-width="2"/><path d="M${x+s*.12} ${y+s*.15}l${s*.25} ${-s*.08}" stroke="#fff" stroke-width="${Math.max(1.5,s*.05)}" stroke-linecap="round" opacity=".6"/>`;
@@ -174,9 +174,9 @@ A.$("#cu-art").innerHTML=`<div class="cu-cmp"><div style="display:flex;gap:26px;
  A.$("#phys-pics").innerHTML=[
   fig(`${[["#e00000",14],["#f2c230",40],["#2E75D6",66]].map(([c,x])=>`<rect x="${x}" y="22" width="22" height="34" rx="4" fill="${c}" stroke="#1b2328" stroke-width="2"/>`).join("")}`,"Color"),
   fig(`${U.thermo(39,10,52,10,8,.6)}<path d="M60 50l8-12h14l6 12z" fill="#e6f6fd" stroke="#6aa9d4" stroke-width="2"/><path d="M56 64q16-6 34 0z" fill="#9fd3f2" stroke="#6aa9d4" stroke-width="1.5"/>`,"Melting point"),
-  fig(`<path d="M30 64H8V16H96V64H74" fill="none" stroke="#1b2328" stroke-width="2.5"/><rect x="30" y="56" width="44" height="16" rx="2" fill="#1b2328"/><rect x="30" y="56" width="14" height="16" rx="2" fill="#f2b705"/><text x="60" y="68" text-anchor="middle" font-family="Inter,Arial" font-size="10" font-weight="800" fill="#fff">+</text><circle cx="52" cy="16" r="10" fill="#ffe680" stroke="#1b2328" stroke-width="2"/><path d="M48 16l2-4 2 4 2-4" stroke="#e07b00" stroke-width="1.5" fill="none"/><rect x="90" y="28" width="12" height="26" fill="#d2843b" stroke="#1b2328" stroke-width="1.5"/>`,"Electrical conductivity"),
+  fig(`<path d="M30 64H8V16H96V64H74" fill="none" stroke="#1b2328" stroke-width="2.5"/><rect x="30" y="56" width="44" height="16" rx="2" fill="#1b2328"/><rect x="30" y="56" width="14" height="16" rx="2" fill="#f2b705"/><text x="60" y="68" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="10" font-weight="800" fill="#fff">+</text><circle cx="52" cy="16" r="10" fill="#ffe680" stroke="#1b2328" stroke-width="2"/><path d="M48 16l2-4 2 4 2-4" stroke="#e07b00" stroke-width="1.5" fill="none"/><rect x="90" y="28" width="12" height="26" fill="#d2843b" stroke="#1b2328" stroke-width="1.5"/>`,"Electrical conductivity"),
   fig(`${beaker("#bfe3f7")}${[[40,48],[52,56],[62,46],[46,62],[60,62]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.5" fill="#fff" stroke="#5f6b72" stroke-width=".8"/>`).join("")}<rect x="46" y="4" width="12" height="9" fill="#fff" stroke="#7a8a90"/>`,"Solubility"),
-  fig(`<g transform="translate(-26 0)"><path d="M38 6v66h28V6" fill="none" stroke="#1b2328" stroke-width="2.5"/><rect x="39.5" y="20" width="25" height="16" fill="#f6d55c"/><rect x="39.5" y="36" width="25" height="18" fill="#9fd3f2"/><rect x="39.5" y="54" width="25" height="16.5" fill="#c98a2b"/><rect x="45" y="13" width="14" height="9" rx="2" fill="#d9a35b" stroke="#1b2328" stroke-width="1.5"/><circle cx="52" cy="44" r="5" fill="#e00000" stroke="#1b2328" stroke-width="1.5"/><rect x="45" y="65" width="14" height="4" rx="1" fill="#9aa7ad" stroke="#1b2328" stroke-width="1"/><text x="70" y="32" font-family="Inter,Arial" font-size="11" font-weight="700" fill="#1b2328">oil</text><text x="70" y="49" font-family="Inter,Arial" font-size="11" font-weight="700" fill="#1b2328">water</text><text x="70" y="66" font-family="Inter,Arial" font-size="11" font-weight="700" fill="#1b2328">syrup</text></g>`,"Density (less dense floats)")].join("");
+  fig(`<g transform="translate(-26 0)"><path d="M38 6v66h28V6" fill="none" stroke="#1b2328" stroke-width="2.5"/><rect x="39.5" y="20" width="25" height="16" fill="#f6d55c"/><rect x="39.5" y="36" width="25" height="18" fill="#9fd3f2"/><rect x="39.5" y="54" width="25" height="16.5" fill="#c98a2b"/><rect x="45" y="13" width="14" height="9" rx="2" fill="#d9a35b" stroke="#1b2328" stroke-width="1.5"/><circle cx="52" cy="44" r="5" fill="#e00000" stroke="#1b2328" stroke-width="1.5"/><rect x="45" y="65" width="14" height="4" rx="1" fill="#9aa7ad" stroke="#1b2328" stroke-width="1"/><text x="70" y="32" font-family="InterSupSub,Inter,Arial" font-size="11" font-weight="700" fill="#1b2328">oil</text><text x="70" y="49" font-family="InterSupSub,Inter,Arial" font-size="11" font-weight="700" fill="#1b2328">water</text><text x="70" y="66" font-family="InterSupSub,Inter,Arial" font-size="11" font-weight="700" fill="#1b2328">syrup</text></g>`,"Density (less dense floats)")].join("");
  A.$("#chem-pics").innerHTML=[
   fig(`<rect x="46" y="40" width="8" height="34" fill="#d9a35b" stroke="#8b6b3d" stroke-width="1.5"/><path d="M50 40c-10-10 0-16 0-30 10 12 14 18 8 30z" fill="#ff7a1a" stroke="#c40000" stroke-width="2"/><path d="M50 38c-4-6 0-8 0-14 5 6 6 9 3 14z" fill="#ffd200"/>`,"Flammable"),
   fig(`${beaker("#e6f2c4")}<path d="M44 66l4-8h10l4 8z" fill="#9aa7ad" stroke="#1b2328" stroke-width="1.5"/>${[[48,50],[56,46],[52,40],[60,54],[44,44]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.6" fill="#fff" stroke="#5f6b72" stroke-width="1"/>`).join("")}`,"Reacts with acid"),

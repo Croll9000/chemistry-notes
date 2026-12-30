@@ -7,7 +7,7 @@
 <title>Electric Charge & Coulomb’s Law</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=1db5f0a828">
+<link rel="stylesheet" href="site.css?v=46e0966487">
 <link rel="stylesheet" href="folds.css?v=2d6c02312e">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
@@ -174,13 +174,13 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=dbd291b6ce"></script>
-<script src="title-cards.js?v=5f7ba8cf88"></script>
+<script src="site.js?v=81a67f9d25"></script>
+<script src="title-cards.js?v=93d3a3f140"></script>
 <script src="folds.js?v=36cdcf5d12"></script>
 <script>(function(){
 
 const A=AS, U=A.U1;
-const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||"middle"}" font-family="Inter,Arial" font-size="${o.fs||14}" font-weight="${o.fw||700}" fill="${o.c||"#1b2328"}">${t}</text>`;
+const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||"middle"}" font-family="InterSupSub,Inter,Arial" font-size="${o.fs||14}" font-weight="${o.fw||700}" fill="${o.c||"#1b2328"}">${t}</text>`;
 const Q=(x,y,s,r=20)=> s>0? A.P.proton(x,y,r) : A.P.electron(x,y,r);
 const arr=(x1,x2,y,col=A.VIS.ATTRACT)=>A.blockArrow(x1,y,x2,y,col,8);
 A.$("#hero").innerHTML=`<svg width="300" height="140" viewBox="0 0 300 140" role="img" aria-label="A positive and a negative charge attract">${Q(60,70,1,30)}${Q(240,70,-1,30)}${arr(95,140,70)}${arr(205,160,70)}</svg>`;
@@ -192,7 +192,7 @@ const netTxt=(p,n)=>`<i class="math" style="text-align:center">net charge = posi
 A.$("#net1").innerHTML=chargeBox(3,2,3)+`<span style="text-align:center;color:var(--ink)">This object possesses 3 positive charges and 2 negative charges.</span>`+netTxt(3,2);
 A.$("#net2").innerHTML=chargeBox(1,4,8)+`<span style="text-align:center;color:var(--ink)">This object possesses 1 positive charge and 4 negative charges.</span>`+netTxt(1,4);
 A.$("#neutral-art").innerHTML=chargeBox(2,2,5)+netTxt(2,2);
-A.$("#c-art").innerHTML=`<svg width="320" height="170" viewBox="0 0 320 170" role="img" aria-label="Two charges with equal and opposite forces"><text x="60" y="30" text-anchor="middle" font-family="Inter,Arial" font-style="italic" font-size="22" fill="#1b2328">q<tspan dy="5" font-size="14">1</tspan></text><text x="260" y="30" text-anchor="middle" font-family="Inter,Arial" font-style="italic" font-size="22" fill="#1b2328">q<tspan dy="5" font-size="14">2</tspan></text>${Q(60,80,1,28)}${Q(260,80,-1,28)}${arr(92,140,80)}${arr(228,180,80)}<text x="112" y="62" font-family="Inter,Arial" font-style="italic" font-size="20" fill="#1b2328">F</text><text x="200" y="62" font-family="Inter,Arial" font-style="italic" font-size="20" fill="#1b2328">F</text>${A.U3.measure(60,260,116,'<tspan font-style="italic">d</tspan>',{fs:20,below:1})}</svg>`;
+A.$("#c-art").innerHTML=`<svg width="320" height="170" viewBox="0 0 320 170" role="img" aria-label="Two charges with equal and opposite forces"><text x="60" y="30" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-style="italic" font-size="22" fill="#1b2328">q<tspan dy="5" font-size="14">1</tspan></text><text x="260" y="30" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-style="italic" font-size="22" fill="#1b2328">q<tspan dy="5" font-size="14">2</tspan></text>${Q(60,80,1,28)}${Q(260,80,-1,28)}${arr(92,140,80)}${arr(228,180,80)}<text x="112" y="62" font-family="InterSupSub,Inter,Arial" font-style="italic" font-size="20" fill="#1b2328">F</text><text x="200" y="62" font-family="InterSupSub,Inter,Arial" font-style="italic" font-size="20" fill="#1b2328">F</text>${A.U3.measure(60,260,116,'<tspan font-style="italic">d</tspan>',{fs:20,below:1})}</svg>`;
 /* graphs */
 function graph(kind,o={}){ const C=A.PLOT.C.line; return A.PLOT.html({W:300,H:230,sketch:1,aria:`Graph of force versus ${kind}`,x:{min:0,max:4,title:kind==="charge"?"Charge":"Distance"},y:{min:0,max:4,title:"Force"},lines:[kind==="charge"?{pts:[[0,0],[3.8,3.7]],c:C[0]}:{f:d=>1/(d*d),from:.45,to:4,c:C[1]}],...o}); }
 const ex=(q1,q2,d,F)=>`<div style="border:1.5px solid var(--ink);padding:6px 10px;display:flex;flex-direction:column;align-items:center;background:#fff"><span class="math">q₁ = ${q1}, q₂ = ${q2}, d = ${d}</span><b style="color:var(--ink)">F = ${F}</b></div>`;
@@ -201,7 +201,7 @@ A.$("#g-dist").innerHTML=graph("distance")+`<div style="display:flex;flex-direct
 A.$("#atom-art").innerHTML=(()=>{ const cx=250, cy=165; let g=`<svg width="520" height="340" viewBox="0 0 520 340" role="img" aria-label="The nucleus attracts a close electron strongly and a far electron weakly"><circle cx="${cx}" cy="${cy}" r="80" fill="none" stroke="${A.VIS.RING}" stroke-width="1.5"/><circle cx="${cx}" cy="${cy}" r="150" fill="none" stroke="${A.VIS.RING}" stroke-width="1.5"/>${A.P.proton(cx,cy,24)}`;
   const arrow=(x1,x2,y,w)=>A.blockArrow(x1,y,x2,y,A.VIS.ATTRACT,w);
   g+=A.P.electron(cx-80,cy,15)+arrow(cx-64,cx-30,cy,8)+A.P.electron(cx+150,cy,15)+arrow(cx+134,cx+112,cy,3);
-  g+=`<text x="${cx-80}" y="${cy-28}" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="700" fill="#1b2328">close: strong pull</text><text x="${cx+150}" y="${cy-28}" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="700" fill="#1b2328">far: weak pull</text><text x="${cx}" y="${cy+46}" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="700" fill="#1b2328">nucleus (+)</text><text x="${cx}" y="${cy+150+20}" text-anchor="middle" font-family="Inter,Arial" font-size="12" font-weight="600" fill="#5f6b72">arrow size = strength of the attraction</text>`;
+  g+=`<text x="${cx-80}" y="${cy-28}" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="14" font-weight="700" fill="#1b2328">close: strong pull</text><text x="${cx+150}" y="${cy-28}" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="14" font-weight="700" fill="#1b2328">far: weak pull</text><text x="${cx}" y="${cy+46}" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="13" font-weight="700" fill="#1b2328">nucleus (+)</text><text x="${cx}" y="${cy+150+20}" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="12" font-weight="600" fill="#5f6b72">arrow size = strength of the attraction</text>`;
   return g+`</svg>`; })();
 
 /* ---------- net charge game ---------- */
