@@ -522,6 +522,11 @@ A.bohrGeom = function(o){
   er=Math.max(2.6,er);
   return {size,cx,cy,rings,er,nr,plan,step,nShells};
 };
+/* Colors with one meaning everywhere: attraction gold, repulsion purple, energy and heat orange, energy levels solid dark gray. */
+A.VIS={ATTRACT:"#FFC000",REPEL:"#7030A0",ENERGY:"#EE7008",RING:"#56616a"};
+/* block arrow with a black outline, for forces and energy. A stronger force has a larger w; the length means nothing. */
+A.blockArrow=(x1,y1,x2,y2,c,w=8)=>{ const L=Math.hypot(x2-x1,y2-y1)||1, a=Math.atan2(y2-y1,x2-x1)*180/Math.PI, h=Math.min(L*.6,w*1.35+5), k=w*1.05+4, f=v=>v.toFixed(1);
+  return `<path transform="translate(${f(x1)} ${f(y1)}) rotate(${f(a)})" d="M0 ${f(-w/2)}H${f(L-h)}V${f(-k)}L${f(L)} 0L${f(L-h)} ${f(k)}V${f(w/2)}H0z" fill="${c}" stroke="#1b2328" stroke-width="1.3" stroke-linejoin="round"/>`; };
 A.eAngle = (i,j,k) => (-90 + (j+0.5)*360/k + i*17) * Math.PI/180;
 /* Bohr model.
    opts: p, n, shells[], size, labels (n= labels, subtle), valence, valenceGold, ghost {shell,idx}, eFill(i,j), shellIds, nucleusHit, minShells, label */
@@ -535,7 +540,7 @@ A.bohrSVG = function(o){
   rings.forEach((r,i)=>{
     const isVal = o.valence && i===sh.length-1;
     if(o.shellIds) s+=`<circle class="shell-hit" data-shell="${i}" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="transparent" stroke-width="${Math.max(16,g.step*.85)}" style="cursor:copy"/>`;
-    s+=`<circle class="ring" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${isVal?"#e0a400":"#1b2328"}" stroke-width="${isVal?2.6:Math.max(1.1,size/220)*(o.solid?1.3:1)}"${o.solid?"":` stroke-dasharray="${isVal?"6 4":"5 4"}"`} pointer-events="none"/>`;
+    s+=`<circle class="ring" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${isVal?"#e0a400":A.VIS.RING}" stroke-width="${isVal?2.6:Math.max(1.2,size/200).toFixed(2)}" pointer-events="none"/>`;
     if(o.labels===true && size>=150){ const fs=innerWidth<600&&size>=300?14:11, kk=(sh[i]||0)+((o.ghost&&o.ghost.shell===i)?1:0); let ad=146; if(kk){ let best=1e9; for(let j=0;j<kk;j++){ const m=o.angle? (o.angle(i,j,kk)*180/Math.PI+180/kk) : (-90+(j+1)*360/kk+i*17); const d=Math.abs((((m-146)%360)+540)%360-180); if(d<best){ best=d; ad=m; } } } const a=ad*Math.PI/180; s+=`<text x="${cx+r*Math.cos(a)}" y="${cy+r*Math.sin(a)+fs*.35}" text-anchor="middle" font-size="${fs}" font-weight="600" fill="#5f6b72" font-family="Inter,Arial" pointer-events="none" stroke="#fff" stroke-width="2.6" paint-order="stroke">n=${i+1}</text>`; }
   });
   rings.forEach((r,i)=>{
@@ -2928,7 +2933,7 @@ P.atom=(o)=>{ const {cx,cy}=o, r=Math.max(o.r,(o.nr||P.NR)+10), nr=o.nr||P.NR, e
   if(o.ghostR) s+=`<circle cx="${cx}" cy="${cy}" r="${o.ghostR}" fill="none" stroke="#5f6b72" stroke-width="1.5" stroke-dasharray="6 5"/>`;
   const rr=P.shellRadii(sh.length,r,nr);
   if(o.shield&&sh.length>1) s+=`<circle cx="${cx}" cy="${cy}" r="${(rr[sh.length-2]+er+3).toFixed(1)}" fill="#2E75D6" opacity=".13"/>`;
-  rr.forEach((R,i)=>{ const val=i===sh.length-1; s+=`<circle cx="${cx}" cy="${cy}" r="${R.toFixed(1)}" fill="none" stroke="${val&&o.valenceGold?"#e0a400":"#1b2328"}" stroke-width="${val&&o.valenceGold?2.4:1.4}" stroke-dasharray="5 4"/>`; });
+  rr.forEach((R,i)=>{ const val=i===sh.length-1; s+=`<circle cx="${cx}" cy="${cy}" r="${R.toFixed(1)}" fill="none" class="ring" stroke="${val&&o.valenceGold?"#e0a400":A.VIS.RING}" stroke-width="${val&&o.valenceGold?2.4:1.4}"/>`; });
   const mode=o.electrons===undefined?"all":o.electrons;
   rr.forEach((R,i)=>{ const k=sh[i], val=i===sh.length-1; if(!mode||(mode==="valence"&&!val)) return;
     const fits=2*Math.PI*R/k>=er*2.3;
@@ -2967,7 +2972,7 @@ P.locPT=(Zs,o={})=>{ const set=new Set(Zs), cur=o.cur; return P.miniPT({stair:fa
 P.ionStep=(Z,q,o={})=>{ const e=A.EL[Z], k=o.k||.6, sh0=A.shells(Z), sh1=A.shells(Z-q), R0=o.r0||e.radius*k, ri=A.IONR[e.sym]?A.IONR[e.sym][1]:e.radius, R1=o.r1||ri*k, er=6, n=Math.abs(q);
   const box=Math.max(R0,R1)+er+44, W=2*box+(q>0?60:0), H=2*box;
   const ringsSVG=(cx,cy,shs,R,hideLast,extra)=>{ const rr=P.shellRadii(shs.length,R); let s="";
-    rr.forEach((r,i)=>{ s+=`<circle cx="${cx}" cy="${cy}" r="${r.toFixed(1)}" fill="none" stroke="#1b2328" stroke-width="1.4" stroke-dasharray="5 4"/>`; });
+    rr.forEach((r,i)=>{ s+=`<circle cx="${cx}" cy="${cy}" r="${r.toFixed(1)}" fill="none" stroke="${A.VIS.RING}" stroke-width="1.4"/>`; });
     rr.forEach((r,i)=>{ const kk=shs[i]+(i===shs.length-1?extra:0); for(let j=0;j<kk;j++){ const a=-Math.PI/2+(j+.5)*2*Math.PI/kk+i*.3, x=cx+r*Math.cos(a), y=cy+r*Math.sin(a);
       if(i===shs.length-1&&hideLast&&j>=kk-hideLast) s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${er}" fill="#fff" stroke="#1b2328" stroke-width="1.3" stroke-dasharray="2.5 2"/>`;
       else s+=A.P.electron(x,y,er); } });
@@ -3056,7 +3061,7 @@ P.AtomBuilder=function(host,o={}){
   const root=A.h("div",{class:"lab-b ab"}); host.appendChild(root);
   const tools= mode==="period"
     ? `<div class="src" data-src="proton">${A.particleSVG("proton",34)}Proton</div><div class="src" data-src="electron">${A.particleSVG("electron",34)}Electron</div>`
-    : `<div class="src" data-src="shell"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="#1b2328" stroke-width="2" stroke-dasharray="5 4"/></svg>Energy level</div>`;
+    : `<div class="src" data-src="shell"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="${A.VIS.RING}" stroke-width="2"/></svg>Energy level</div>`;
   root.innerHTML=`<p class="how">${mode==="period"
       ? "Drag a proton into the nucleus, then drag an electron onto the atom to make it neutral again. To take particles away, drag an outer electron or the nucleus off the atom. The buttons do the same thing."
       : "Drag a new energy level onto the atom to move down the group. Drag the outermost energy level off the atom to move back up. The buttons do the same thing."}</p>
@@ -3064,7 +3069,7 @@ P.AtomBuilder=function(host,o={}){
    <div class="controls"><div class="toolbox">${tools}</div><span class="spacer"></span>${mode==="period"
       ? `<button class="btn sm ghost" type="button" data-r="p-">− Proton</button><button class="btn sm" type="button" data-r="p+">+ Proton</button><button class="btn sm ghost" type="button" data-r="e-">− Electron</button><button class="btn sm" type="button" data-r="e+">+ Electron</button>`
       : `<button class="btn sm ghost" type="button" data-r="s-">− Energy level</button><button class="btn sm" type="button" data-r="s+">+ Energy level</button>`}</div>
-   <div class="tsim"><div class="ab-stage"><div class="ab-wrap"><div data-r="pic" class="ab-pic"></div><div data-r="iso" class="ab-iso"></div></div><div data-r="loc" class="ab-loc"></div></div><div class="tsim-r"><div data-r="name" class="tsim-name"></div><div data-r="meters"></div>${o.record?`<div class="controls"><button class="btn sm" type="button" data-r="rec">Record ${A.PROP[o.record].label.toLowerCase()}</button><button class="btn sm ghost" type="button" data-r="clr">Clear graph</button></div><div data-r="graph" class="ab-graph"></div>`:""}<div class="status" data-r="msg" style="min-height:5.2em" aria-live="polite"></div>${o.pull||o.shield?`<div class="pt-key">${o.pull?`<span><svg width="34" height="14" aria-hidden="true"><path d="M2 7H22" stroke="#00843c" stroke-width="4"/><path d="M32 7l-11 -6v12z" fill="#00843c"/></svg>Pull of the nucleus on a valence electron</span>`:""}${o.shield?`<span><i class="sw" style="background:#2E75D6;opacity:.25"></i>Inner electrons (shielding)</span>`:""}</div>`:""}</div></div>`;
+   <div class="tsim"><div class="ab-stage"><div class="ab-wrap"><div data-r="pic" class="ab-pic"></div><div data-r="iso" class="ab-iso"></div></div><div data-r="loc" class="ab-loc"></div></div><div class="tsim-r"><div data-r="name" class="tsim-name"></div><div data-r="meters"></div>${o.record?`<div class="controls"><button class="btn sm" type="button" data-r="rec">Record ${A.PROP[o.record].label.toLowerCase()}</button><button class="btn sm ghost" type="button" data-r="clr">Clear graph</button></div><div data-r="graph" class="ab-graph"></div>`:""}<div class="status" data-r="msg" style="min-height:5.2em" aria-live="polite"></div>${o.pull||o.shield?`<div class="pt-key">${o.pull?`<span><svg width="34" height="14" aria-hidden="true">${A.blockArrow(2,7,32,7,A.VIS.ATTRACT,4)}</svg>Pull of the nucleus on a valence electron</span>`:""}${o.shield?`<span><i class="sw" style="background:#2E75D6;opacity:.25"></i>Inner electrons (shielding)</span>`:""}</div>`:""}</div></div>`;
   const $=k=>root.querySelector(`[data-r="${k}"]`);
   const maxPull=8/Math.pow(.6,2);
   const pullOf=Z=>{ const sh=A.shells(Z), core=Z-sh[sh.length-1], r=A.EL[Z].radius||32; return (Z-core)/Math.pow(r/100,2); };
@@ -3075,7 +3080,7 @@ P.AtomBuilder=function(host,o={}){
     if(o.pull&&sh.length&&neutral){ const rr=P.shellRadii(sh.length,r), i=sh.length-1, k=sh[i], a=-Math.PI/2+(.5)*2*Math.PI/k+i*.3, R=rr[i];
       /* fixed-length arrow from the valence electron toward the nucleus; only its thickness shows the strength of the pull */
       const ex=cx+Math.cos(a)*R, ey=cy+Math.sin(a)*R, w=2.5+7*Math.min(1,pullOf(p)/maxPull), len=Math.min(44,R-P.NR-12);
-      s+=P.arrow(ex-Math.cos(a)*(P.ER+3),ey-Math.sin(a)*(P.ER+3),ex-Math.cos(a)*(P.ER+3+len),ey-Math.sin(a)*(P.ER+3+len),{c:"#00843c",w}); }
+      s+=A.blockArrow(ex-Math.cos(a)*(P.ER+3),ey-Math.sin(a)*(P.ER+3),ex-Math.cos(a)*(P.ER+3+len),ey-Math.sin(a)*(P.ER+3+len),A.VIS.ATTRACT,w); }
     return s+`</svg>`; }
   function targetR(){ const el=A.EL[p]; return (el.radius||32)*sc; }
   function draw(msg,cls){ const el=A.EL[p], neutral=e===p, sh=A.shells(p), core=p-sh[sh.length-1];
@@ -3147,7 +3152,7 @@ P.AtomBuilder=function(host,o={}){
   if(o.record){ $("rec").onclick=()=>{ const prop=o.record; if(e!==p){ draw("Make the atom neutral before recording.","warn"); return; } if(A.EL[p][prop]==null){ draw(`${A.EL[p].name} has no ${A.PROP[prop].label.toLowerCase()} value. Noble gases rarely form bonds.`,"warn"); return; } recs.add(p); graph(); };
     $("clr").onclick=()=>{ recs.clear(); graph(); }; }
   const inAtom=(x,y)=>{ const sv=$("pic").querySelector("svg"); if(!sv) return false; const r=sv.getBoundingClientRect(), k=r.width/W, R=(rNow||targetR())+P.ER+14; return Math.hypot(x-(r.left+cx*k),y-(r.top+cy*k))<=Math.max(R,40)*k; };
-  A.dnd({sources:A.$$(".src",root).map(el=>({el,type:el.dataset.src})), ghost:t=>t==="shell"?`<svg width="60" height="60"><circle cx="30" cy="30" r="26" fill="none" stroke="#1b2328" stroke-width="2.5" stroke-dasharray="6 5"/></svg>`:A.particleSVG(t,30),
+  A.dnd({sources:A.$$(".src",root).map(el=>({el,type:el.dataset.src})), ghost:t=>t==="shell"?`<svg width="60" height="60"><circle cx="30" cy="30" r="26" fill="none" stroke="${A.VIS.RING}" stroke-width="2.5"/></svg>`:A.particleSVG(t,30),
     findTarget:(x,y)=>inAtom(x,y)?{hotEl:$("pic")}:null, onDrop:t=>{ t==="proton"?addP():t==="electron"?addE():addS(); },
     onArm:t=>{ $("pic").style.cursor=t?"copy":""; $("pic").onclick=t?()=>{ t==="proton"?addP():t==="electron"?addE():addS(); }:null; }});
   /* drag particles off the atom */
@@ -3157,7 +3162,7 @@ P.AtomBuilder=function(host,o={}){
       mv(ev); document.addEventListener("pointermove",mv); document.addEventListener("pointerup",up); }); };
     if(mode==="period"){ A.$$("g.e",sv).forEach(g=>{ if(+g.dataset.shell!==sh.length-1) return; grab(g,A.particleSVG("electron",30),rmE); });
       const nuc=[...sv.querySelectorAll("circle")].find(c=>c.getAttribute("fill")==="#0070C0"); if(nuc) grab(nuc,A.particleSVG("proton",30),rmP); }
-    else { const rings=[...sv.querySelectorAll('circle[stroke-dasharray="5 4"]')]; const outer=rings[rings.length-1]; if(outer){ const hit=document.createElementNS("http://www.w3.org/2000/svg","circle"); ["cx","cy","r"].forEach(k=>hit.setAttribute(k,outer.getAttribute(k))); hit.setAttribute("fill","none"); hit.setAttribute("stroke","transparent"); hit.setAttribute("stroke-width","22"); hit.setAttribute("pointer-events","stroke"); sv.appendChild(hit); grab(hit,`<svg width="60" height="60"><circle cx="30" cy="30" r="26" fill="none" stroke="#1b2328" stroke-width="2.5" stroke-dasharray="6 5"/></svg>`,rmS); } } }
+    else { const rings=[...sv.querySelectorAll("circle.ring")]; const outer=rings[rings.length-1]; if(outer){ const hit=document.createElementNS("http://www.w3.org/2000/svg","circle"); ["cx","cy","r"].forEach(k=>hit.setAttribute(k,outer.getAttribute(k))); hit.setAttribute("fill","none"); hit.setAttribute("stroke","transparent"); hit.setAttribute("stroke-width","22"); hit.setAttribute("pointer-events","stroke"); sv.appendChild(hit); grab(hit,`<svg width="60" height="60"><circle cx="30" cy="30" r="26" fill="none" stroke="${A.VIS.RING}" stroke-width="2.5"/></svg>`,rmS); } } }
   draw(mode==="period"?`${A.EL[p].name}: ${p} protons and ${e} electrons.`:`Group ${grp}: every element has ${A.valence(p)} valence electron${A.valence(p)>1?"s":""}.`);
 };
 P.TrendSim=(host,o={})=>P.AtomBuilder(host,o);
@@ -3207,7 +3212,7 @@ P.IonGame=function(host){
 };
 
 /* wavy photon (energy) arrow from (x1,y1) toward (x2,y2), with an arrowhead at the end */
-P.photon=(x1,y1,x2,y2,o={})=>{ const c=o.c||"#E0A800", L=Math.hypot(x2-x1,y2-y1), ux=(x2-x1)/L, uy=(y2-y1)/L, n=Math.max(3,Math.round((L-14)/14)), amp=o.amp||6; let d=`M${x1.toFixed(1)} ${y1.toFixed(1)}`;
+P.photon=(x1,y1,x2,y2,o={})=>{ const c=o.c||A.VIS.ENERGY, L=Math.hypot(x2-x1,y2-y1), ux=(x2-x1)/L, uy=(y2-y1)/L, n=Math.max(3,Math.round((L-14)/14)), amp=o.amp||6; let d=`M${x1.toFixed(1)} ${y1.toFixed(1)}`;
   for(let i=1;i<=n*4;i++){ const t=i/(n*4)*(L-14), w=Math.sin(i*Math.PI/2)*amp, x=x1+ux*t-uy*w, y=y1+uy*t+ux*w; d+=`L${x.toFixed(1)} ${y.toFixed(1)}`; }
   const bx=x1+ux*(L-14), by=y1+uy*(L-14);
   return `<path d="${d}" fill="none" stroke="${c}" stroke-width="${o.w||3}" stroke-linejoin="round"/>`+`<path d="M${x2.toFixed(1)} ${y2.toFixed(1)}L${(bx-uy*7).toFixed(1)} ${(by+ux*7).toFixed(1)}L${(bx+uy*7).toFixed(1)} ${(by-ux*7).toFixed(1)}z" fill="${c}"/>`; };
@@ -3243,7 +3248,7 @@ P.IonizeGame=function(host){
     let s=`<svg viewBox="0 0 ${W} ${W-60}" width="${W}" style="max-width:100%" role="img" aria-label="${e.name} atom with an electron being removed">`;
     s+=P.atom({cx,cy,r,shells:sh,p:Z,tint:P.tintOf(Z),rot0:true,skip:true});
     if(frac>0||flying) s+=`<circle cx="${cx+R}" cy="${cy}" r="${P.ER}" fill="#fff" stroke="#1b2328" stroke-width="1.3" stroke-dasharray="2.5 2"/>`;
-    if(!flying&&frac>0) s+=P.arrow(ex-P.ER-3,ey,ex-P.ER-3-36,ey,{c:"#00843c",w:1.5+4.5*(1-frac)});  /* fixed length; it only gets thinner as the electron moves away */
+    if(!flying&&frac>0) s+=A.blockArrow(ex-P.ER-3,ey,ex-P.ER-3-36,ey,A.VIS.ATTRACT,2+6*(1-frac));  /* fixed length; it only gets thinner as the electron moves away */
     photons.forEach(ph=>{ const x2=ph.x0+(ex-ph.x0)*ph.t, y2=ph.y0+(ey-ph.y0)*ph.t, L=46, d=Math.hypot(ex-ph.x0,ey-ph.y0), ux=(ex-ph.x0)/d, uy=(ey-ph.y0)/d; s+=P.photon(x2-ux*L,y2-uy*L,x2,y2,{amp:4,w:2.5}); });
     if(flying) s+=P.arrow(cx+R+12,ey,ex-P.ER-4,ey,{c:"#1b2328",w:3});
     s+=`<g data-r="eg" style="cursor:pointer">${A.P.electron(Math.min(ex,W-12),ey,P.ER+2)}</g>`;
@@ -5364,7 +5369,7 @@ B.BondSeries=function(host){
     A.$$("[data-i]",t).forEach(b=>b.addEventListener("click",()=>{ idx=+b.dataset.i; tabs(); draw(); }));
     g.stage.querySelector(".bs-tbl").innerHTML=`<table class="nt" style="max-width:600px;margin:8px auto 0"><tr><th>Bond</th><th>Bond length (pm)</th><th>Energy to break (kJ/mol)</th></tr>${S.items.map((it,i)=>`<tr${i===idx?' class="sel"':""}><td>${it[0]}</td><td>${it[4]}</td><td>${it[5]}</td></tr>`).join("")}</table>`; }
   function atom(x,y,sym,r,lp,side){ const n=per(sym); let s=`<circle cx="${x}" cy="${y}" r="${r.toFixed(1)}" fill="url(#bsg)" stroke="#4a5a63" stroke-width="2"/>`;
-    for(let k=1;k<n;k++) s+=`<circle cx="${x}" cy="${y}" r="${(r*k/n).toFixed(1)}" fill="none" stroke="#9aa7ad" stroke-width="1.1" stroke-dasharray="3 3"/>`;
+    for(let k=1;k<n;k++) s+=`<circle cx="${x}" cy="${y}" r="${(r*k/n).toFixed(1)}" fill="none" stroke="${A.VIS.RING}" stroke-width="1.2"/>`;
     s+=`<circle cx="${x}" cy="${y}" r="7" fill="#d62828" stroke="#7a1010"/><text x="${x}" y="${y+3.6}" text-anchor="middle" font-family="Inter,Arial" font-size="10" font-weight="900" fill="#fff">+</text>`;
     const dirs=[[0,-1],[0,1],[side,0]].slice(0,lp); dirs.forEach(([dx,dy])=>{ const cx=x+dx*r*.8, cy=y+dy*r*.8, px=dy?1:0, py=dx?1:0; s+=`<ellipse cx="${cx}" cy="${cy}" rx="${dy?10:6}" ry="${dy?6:10}" fill="#e6d3f3" stroke="#7030A0" stroke-width="1.2"/><circle cx="${cx-px*4}" cy="${cy-py*4}" r="2.8" fill="#000"/><circle cx="${cx+px*4}" cy="${cy+py*4}" r="2.8" fill="#000"/>`; });
     return s; }
@@ -5591,7 +5596,7 @@ B.Bench=function(host){
 B.bohrAtomPair=(a,b,L,o={})=>{ const P=A.U3, Za=A.bySym[a.toLowerCase()].Z, Zb=A.bySym[b.toLowerCase()].Z, rad=s=>({H:37,C:77,N:75,O:73,F:71,Cl:99,Br:114,I:133}[s]);
   const k=o.k||.6, n=o.n||1, la=o.la||0, lb=o.lb||0, ra=rad(a)*k, rb=rad(b)*k, er=o.er||5, nr=o.nr||13, pad=er+6;
   const x1=(o.x0||20)+ra+pad, x2=x1+L*k, y=o.y||(Math.max(ra,rb)+pad+6);
-  const atom=(x,Z,r,lp,side)=>{ const sh=A.shells(Z), rr=P.shellRadii(sh.length,r,nr); let q=rr.map(R=>`<circle cx="${x}" cy="${y}" r="${R.toFixed(1)}" fill="none" stroke="#1b2328" stroke-width="1.3" stroke-dasharray="5 4"/>`).join("");
+  const atom=(x,Z,r,lp,side)=>{ const sh=A.shells(Z), rr=P.shellRadii(sh.length,r,nr); let q=rr.map(R=>`<circle cx="${x}" cy="${y}" r="${R.toFixed(1)}" fill="none" stroke="${A.VIS.RING}" stroke-width="1.3"/>`).join("");
     q+=P.nucleus(x,y,Z,nr); const R=rr[rr.length-1];
     [[0,-1],[0,1],[side,0]].slice(0,lp).forEach(([dx,dy])=>{ const cx=x+dx*R, cy=y+dy*R, px=dy?1:0, py=dx?1:0; q+=A.P.electron(cx-px*er*1.15,cy-py*er*1.15,er)+A.P.electron(cx+px*er*1.15,cy+py*er*1.15,er); }); return q; };
   let s=atom(x1,Za,ra,la,-1)+atom(x2,Zb,rb,lb,1);
@@ -7410,7 +7415,7 @@ R.energyBars=(o)=>{ const W=o.W||320, H=o.H||270, base=H-46, sum=L=>L.reduce((a,
   /* bracket next to the heat segment */
   [o.before,o.after].forEach((stack,j)=>{ let y=base; stack.forEach(seg=>{ const h=seg.v*k; y-=h; if(seg.kind!=="heat") return; const x=j?xs[j]+bw/2+5:xs[j]-bw/2-5, d=j?6:-6; s+=`<path d="M${x} ${y+1}h${d}V${y+h-1}h${-d}" fill="none" stroke="#1b2328" stroke-width="1.8"/>`; }); });
   return s+`</svg>`; };
-R.energyKey=()=>`<div class="en-key"><span><i style="background:#2E75D6"></i>chemical potential energy (stored in the particles of the substances)</span><span><i style="background:#FFC000"></i>heat (and light)</span></div>`;
+R.energyKey=()=>`<div class="en-key"><span><i style="background:#2E75D6"></i>chemical potential energy (stored in the particles of the substances)</span><span><i style="background:#EE7008"></i>heat (and light)</span></div>`;
 })();
 
 /* ================= Which way does it flow? (round 6): drag arrows; every situation has a chemical equation ================= */
@@ -7425,8 +7430,8 @@ R.FLOWS=[
  {s:"Water boils in an open beaker on a hot plate.",eq:"H₂O(l) + heat → H₂O(g)",sys:"the water",e:"in",m:"out",why:"The hot plate transfers heat into the water. The water vapor leaves the open beaker."},
  {s:"A strip of zinc reacts with copper(II) sulfate solution in an open beaker. The solution warms up and copper metal forms. No gas forms.",eq:"Zn(s) + CuSO₄(aq) → ZnSO₄(aq) + Cu(s) + heat",sys:"the reacting particles",e:"out",m:"none",why:"Heat is a product, so energy flows out. Every product stays in the beaker (no gas), so no matter crosses."},
  {s:"Magnesium reacts with hydrochloric acid inside a sealed, perfectly insulated container.",eq:"Mg(s) + 2HCl(aq) → MgCl₂(aq) + H₂(g) + heat",sys:"everything inside the container",e:"none",m:"none",why:"The seal keeps the gas in and the insulation keeps the heat in: an isolated system. Nothing crosses the boundary."}];
-const ARR=(x1,x2,y,c,lab,op=1)=>`<g opacity="${op}">${c==="#FFC000"?`<path d="M${x1} ${y}H${x2+(x2>x1?-12:12)}" stroke="#1b2328" stroke-width="9"/>`:""}<path d="M${x1} ${y}H${x2+(x2>x1?-12:12)}" stroke="${c}" stroke-width="6"/><path d="M${x2} ${y}l${x2>x1?-13:13} -8v16z" fill="${c}" stroke="#1b2328" stroke-width="${c==="#FFC000"?1.5:0}"/><text x="${(x1+x2)/2}" y="${y-10}" text-anchor="middle" font-family="Inter,Arial" font-size="12" font-weight="800" fill="${TXC(c)}">${lab}</text></g>`;
-const COL={e:"#FFC000",m:"#7030A0"}, TXC=c=>c==="#FFC000"?"#1b2328":c, NAME={e:"energy",m:"matter"};
+const ARR=(x1,x2,y,c,lab,op=1)=>`<g opacity="${op}">${c==="#EE7008"?`<path d="M${x1} ${y}H${x2+(x2>x1?-12:12)}" stroke="#1b2328" stroke-width="9"/>`:""}<path d="M${x1} ${y}H${x2+(x2>x1?-12:12)}" stroke="${c}" stroke-width="6"/><path d="M${x2} ${y}l${x2>x1?-13:13} -8v16z" fill="${c}" stroke="#1b2328" stroke-width="${c==="#EE7008"?1.5:0}"/><text x="${(x1+x2)/2}" y="${y-10}" text-anchor="middle" font-family="Inter,Arial" font-size="12" font-weight="800" fill="${TXC(c)}">${lab}</text></g>`;
+const COL={e:"#EE7008",m:"#7030A0"}, TXC=c=>c==="#EE7008"?"#1b2328":c, NAME={e:"energy",m:"matter"};
 const chipSVG=(k,v)=>v==="none"?`<span class="fw-x" style="color:${TXC(COL[k])}">✕</span>`:`<svg viewBox="0 0 60 20" width="54" height="18" aria-hidden="true"><path d="M${v==="out"?6:54} 10H${v==="out"?46:14}" stroke="${COL[k]}" stroke-width="4"/><path d="M${v==="out"?54:6} 10l${v==="out"?-11:11} -7v14z" fill="${COL[k]}"/></svg>`;
 R.FlowGame=function(host){ let order=[], k=0, cur=null, pick={}, done=0, tries=0, shown=false, pen="e", live=null;
   const g=A.Game(host,{how:"Read the situation and its equation. Choose Energy or Matter, then draw an arrow on the picture: press inside the system and drag out, or press in the surroundings and drag into the system. Use the ✕ buttons if nothing crosses. Then press Check.",scoreText:()=>`Correct ${done}`});
@@ -9016,7 +9021,7 @@ T.ball=(x,y,r,col,o={})=>`<circle cx="${(+x).toFixed(1)}" cy="${(+y).toFixed(1)}
 T.arrow=(x1,y1,x2,y2,col,w=4,head=12)=>{ const a=Math.atan2(y2-y1,x2-x1), bx=x2-Math.cos(a)*head, by=y2-Math.sin(a)*head;
   return `<line x1="${x1}" y1="${y1}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="${col}" stroke-width="${w}"/><path d="M${x2} ${y2}L${(bx+Math.sin(a)*head*.6).toFixed(1)} ${(by-Math.cos(a)*head*.6).toFixed(1)}L${(bx-Math.sin(a)*head*.6).toFixed(1)} ${(by+Math.cos(a)*head*.6).toFixed(1)}Z" fill="${col}"/>`; };
 /* block arrow with a label inside, like the "Heat" arrows on the slides */
-T.heatArrow=(x,y,w,h,lab="Heat",dir=1,col="#F2B705")=>{ const hh=h*.9, tip=dir>0?x+w:x, base=dir>0?x+w-hh*.8:x+hh*.8, tail=dir>0?x:x+w;
+T.heatArrow=(x,y,w,h,lab="Heat",dir=1,col="#EE7008")=>{ const hh=h*.9, tip=dir>0?x+w:x, base=dir>0?x+w-hh*.8:x+hh*.8, tail=dir>0?x:x+w;
   return `<path d="M${tail} ${y+h*.22}H${base}V${y-hh*.05}L${tip} ${y+h/2}L${base} ${y+h+hh*.05}V${y+h*.78}H${tail}Z" fill="${col}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>${T.t((tail+base)/2,y+h/2+5,lab,{fs:Math.min(15,h*.42)})}`; };
 /* temperature → color, cold blue → yellow → hot red (as on the slides' blocks) */
 T.tcol=(t,lo=0,hi=100)=>{ const f=Math.max(0,Math.min(1,(t-lo)/(hi-lo))); const c=f<.5?[[46,117,214],[242,195,40]]:[[242,195,40],[224,0,0]]; const g=f<.5?f*2:(f-.5)*2; return `rgb(${c[0].map((v,i)=>Math.round(v+(c[1][i]-v)*g)).join(",")})`; };
@@ -9081,7 +9086,7 @@ T.SpringSim=function(host){ const W=640,H=230;
   const spring=(x1,x2,y)=>T.coil(x1,x2,y,{b:22,n:7});
   const draw=()=>{ const gap=70+(d>=0?d*2.2:Math.max(-45,d*.75)), x1=W/2-gap/2-60, x2=W/2+gap/2+60, y=110, E=Math.max(1e-9,Etot), pe=Math.min(100,d*d/100), kev=Math.max(0,Math.min(100,E-pe));
     box.innerHTML=T.svg(W,H,`${spring(x1+28,x2-28,y)}${T.ball(x1,y,30,"#2E75D6",{sw:2})}${T.t(x1,y+7,"H",{fs:22,c:"#fff"})}${T.ball(x2,y,30,"#E00000",{sw:2})}${T.t(x2,y+7,"O",{fs:22,c:"#fff"})}
-      ${d>5&&!anim?T.arrow(x1-36,y,x1-84,y,"#00843c",7,18)+T.arrow(x2+36,y,x2+84,y,"#00843c",7,18):""}${T.t(W/2,206,anim?"Let go: the particles spring back together":d>5?"Particles pulled apart: energy stored in the stretched spring":"Particles together",{fs:18.5})}`,"Two particles joined by a spring");
+      ${d>5&&!anim?T.arrow(x1-36,y,x1-84,y,"#1b2328",7,18)+T.arrow(x2+36,y,x2+84,y,"#1b2328",7,18):""}${T.t(W/2,206,anim?"Let go: the particles spring back together":d>5?"Particles pulled apart: energy stored in the stretched spring":"Particles together",{fs:18.5})}`,"Two particles joined by a spring");
     meter.innerHTML=`<div><div class="t7-bar pe"><i style="height:${Math.max(2,pe)}%"></i></div><b>Potential<br>energy</b></div><div><div class="t7-bar"><i style="height:${Math.max(2,anim?kev:0)}%"></i></div><b>Kinetic<br>energy</b></div><div><div class="t7-bar heat"><i style="height:${Math.max(2,heat)}%"></i></div><b>Heat to<br>surroundings</b></div>`; };
   let Etot=0, heat=0;
   sl.addEventListener("input",()=>{ if(anim) return; d=+sl.value; Etot=d*d/100; heat=0; draw(); msg.innerHTML=d>5? "Pulling the particles apart takes energy. It is stored as <b>potential energy</b>. The farther apart the particles, the more potential energy they have." : "The particles are close together: low potential energy."; });
@@ -9587,7 +9592,7 @@ T.EquilSim=function(host,o={}){ const W=o.W||660,H=o.H||330, r=15, gap=9, cols=4
     const pad=8; [[0,sh,bx-pad-apart,bw+pad+1],[1,sc,bx+bw+1+apart,bw+pad+1]].forEach(([i,tt,x,ww])=>{ c.fillStyle=T.hcol(tt); c.globalAlpha=.16; c.fillRect(x,by-pad,ww,bh+2*pad); c.globalAlpha=1; c.lineWidth=3; c.strokeStyle=INK; c.strokeRect(x,by-pad,ww,bh+2*pad);
       label(c,x+ww/2,by-pad-12,`${tt.toFixed(0)} °C`,{fs:20,c:T.hcol(tt)}); label(c,x+ww/2,by+bh+pad+22,o.compact?(i?"Cold object":"Hot object"):(i?"Right block":"Left block"),{fs:17}); });
     c.save(); L.P.forEach(p=>{ if(apart){ p._ox=p.x; p.x+=p.b?apart:-apart; } }); L.draw(c,{colorOf:p=>T.hcol(p.b?sc:sh),trails:false}); L.P.forEach(p=>{ if(apart) p.x=p._ox; }); c.restore();
-    if(!apart){ const diff=sh-sc; if(Math.abs(diff)>1&&!done){ const s=Math.min(1,Math.abs(diff)/80); blockArrow(c,W/2-50,by-66,100,22+s*14,"Heat","#F2B705",diff>0?1:-1); }
+    if(!apart){ const diff=sh-sc; if(Math.abs(diff)>1&&!done){ const s=Math.min(1,Math.abs(diff)/80); blockArrow(c,W/2-50,by-66,100,22+s*14,"Heat","#EE7008",diff>0?1:-1); }
       else if(done) label(c,W/2,H-12,"No net flow of heat",{fs:17,c:"#00843c"}); } });
   reset(); return {reset}; };
 
@@ -10452,7 +10457,7 @@ T.figKC=()=>{ let s="";
   s+=`<path d="M425 200h110v80q0 8-8 8h-94q-8 0-8-8z" fill="#9fd3f2" stroke="${INK}" stroke-width="2.5"/>`+TT(480,250,"100.0 g water",{fs:13});
   s+=`<rect x="600" y="215" width="100" height="60" rx="5" fill="#8e979c" stroke="${INK}" stroke-width="2.5"/>`+TT(650,250,"100.0 g iron",{fs:13,c:"#fff"});
   s+=thermo(560,.22,"+4.8 °C",B)+thermo(728,.85,"+44.5 °C",R);
-  s+=`<rect x="438" y="292" width="300" height="22" rx="5" fill="#F2B705" stroke="${INK}" stroke-width="1.5"/>`+TT(588,308,"2000 J of heat added to each",{fs:13});
+  s+=`<rect x="438" y="292" width="300" height="22" rx="5" fill="#EE7008" stroke="${INK}" stroke-width="1.5"/>`+TT(588,308,"2000 J of heat added to each",{fs:13});
   s+=TT(585,334,"c (water) = 4.18   ·   c (iron) = 0.449 J/g·K",{fs:13.5,c:P});
   return T.svg(790,372,s,"Thermal conductivity: a copper spoon handle gets hot quickly while a plastic one stays cool. Specific heat capacity: 2000 joules warms 100 grams of water by 4.8 degrees but 100 grams of iron by 44.5 degrees"); };
 
@@ -10520,8 +10525,8 @@ T.BondPE=function(host){ const W=760,H=380, x0=80,y0=40,w=420,h=290, De=436, re=
     const cx=640, sc=.42, R0=22, vis=Math.max(r*sc,R0*1.7); const ax=cx-vis/2, bx=cx+vis/2;
     s+=`<rect x="530" y="70" width="220" height="150" rx="10" fill="#fbfdfe" stroke="#cfe3ea" stroke-width="2"/>`+T.ball(ax,145,R0,"#0070C0",{sw:2})+T.ball(bx,145,R0,"#0070C0",{sw:2})+TT(ax,150,"H",{fs:15,c:"#fff"})+TT(bx,150,"H",{fs:15,c:"#fff"});
     const zone= r<re-6?"rep": r<=re+8?"bond": r<190?"att":"far";
-    if(zone==="rep") s+=T.arrow(ax-8,108,ax-40,108,R,3,9)+T.arrow(bx+8,108,bx+40,108,R,3,9)+TT(640,90,"repel",{fs:14,c:R});
-    if(zone==="att") s+=T.arrow(ax-18,108,ax+12,108,G,3,9)+T.arrow(bx+18,108,bx-12,108,G,3,9)+TT(640,90,"attract",{fs:14,c:G});
+    if(zone==="rep") s+=A.blockArrow(ax-8,108,ax-40,108,A.VIS.REPEL,7)+A.blockArrow(bx+8,108,bx+40,108,A.VIS.REPEL,7)+TT(640,90,"repel",{fs:14});
+    if(zone==="att") s+=A.blockArrow(ax-18,108,ax+12,108,A.VIS.ATTRACT,7)+A.blockArrow(bx+18,108,bx-12,108,A.VIS.ATTRACT,7)+TT(640,90,"attract",{fs:14});
     ({rep:["Too close:","the nuclei repel"],bond:["Bonded:","lowest potential energy"],att:["Attracted:","potential energy falls"],far:["Far apart:","almost no attraction"]}[zone]).forEach((ln,i)=>{ s+=TT(640,190+i*20,ln,{fs:14}); });
     $("pic").innerHTML=T.svg(W,H,s,"Potential energy of two hydrogen atoms against the distance between their nuclei");
     $("msg").className="status "+(zone==="bond"?"good":"");
@@ -14294,7 +14299,7 @@ T.KCDemo=function(host){ const W=760,H=360; let t=0, run=false;
     const q=2000*t/tmax, Tw=20+q/(100*4.18), Ti=20+q/(100*.449);
     const blk=(x,lab,fill,Tc)=>{ c.fillStyle=fill; c.fillRect(x-12,250,114,60); c.strokeStyle=INK; c.lineWidth=2.5; c.strokeRect(x-12,250,114,60); T.label(c,x+45,287,lab,{fs:16,c:"#fff"}); A.U1.cvThermo(c,x+45,96,130,14,13,(Tc-10)/60,"#e23b3b",Tc.toFixed(1)+" °C"); };
     blk(420,"100.0 g water","#4c9ad6",Tw); blk(600,"100.0 g iron","#7b878d",Ti); if(run) [492,672].forEach((x,k)=>{ const ph=(performance.now()/1300+k/2)%1; AS.EN.heatC(c,x,226+ph*12,180,22,.35+.65*Math.sin(ph*Math.PI)); });
-    c.fillStyle="#F2B705"; c.fillRect(408,318,294,24); c.strokeStyle=INK; c.lineWidth=1.5; c.strokeRect(408,318,294,24); T.label(c,555,336,`heat added to each: ${Math.round(q)} J`,{fs:16,c:INK});
+    c.fillStyle="#EE7008"; c.fillRect(408,318,294,24); c.strokeStyle=INK; c.lineWidth=1.5; c.strokeRect(408,318,294,24); T.label(c,555,336,`heat added to each: ${Math.round(q)} J`,{fs:16,c:INK});
     host.querySelector('[data-r="t"]').innerHTML=`Time: <b>${(t*10).toFixed(0)} s</b>`; });
 };
 
@@ -24140,7 +24145,7 @@ CR.ModelFit=function(host,list){ const R=list||ROUNDS; let i=0,pick=null,tries=0
    Every function returns SVG text. Sizes are in the drawing's own units. */
 (function(){
 "use strict";
-const A=window.AS=window.AS||{}, N=A.EN={KE:"#E00000",PE:"#2E75D6",HEAT:"#FFC000",TOTAL:"#5f6b72",INK:"#1b2328",START:"#7b878d"};
+const A=window.AS=window.AS||{}, N=A.EN={KE:"#E00000",PE:"#2E75D6",HEAT:"#EE7008",TOTAL:"#5f6b72",INK:"#1b2328",START:"#7b878d"};
 const f=v=>(+v).toFixed(1), rect=(x,y,z,a)=>`<rect x="${f(x+z*.04)}" y="${f(y+z*.04)}" width="${f(z*.92)}" height="${f(z*.92)}" rx="${f(z*.15)}" ${a}/>`;
 /* one block of kinetic energy: solid red. x, y = top left corner, z = size */
 N.ke=(x,y,z=17)=>rect(x,y,z,`fill="${N.KE}" stroke="${N.INK}" stroke-width="1.3"`);
@@ -24148,7 +24153,7 @@ N.ke=(x,y,z=17)=>rect(x,y,z,`fill="${N.KE}" stroke="${N.INK}" stroke-width="1.3"
 N.pe=(x,y,z=17)=>rect(x,y,z,`fill="${N.PE}" stroke="${N.INK}" stroke-width="1.3"`);
 /* where a block was at the start: dashed outline */
 N.start=(x,y,z=17)=>rect(x,y,z,`fill="none" stroke="${N.START}" stroke-width="1.3" stroke-dasharray="3 2"`);
-/* one block's worth of heat being transferred: gold arrow centered on x, y. deg: 0 up, 90 right, 180 down, 270 left. z = length */
+/* one block's worth of heat being transferred: orange arrow centered on x, y. deg: 0 up, 90 right, 180 down, 270 left. z = length */
 N.heat=(x,y,deg=0,z=27)=>`<path transform="translate(${f(x)} ${f(y)}) rotate(${f(deg)}) scale(${(z/27).toFixed(3)})" d="M0-14L12-1H6V13H-6V-1H-12Z" fill="${N.HEAT}" stroke="${N.INK}" stroke-width="1.5" stroke-linejoin="round"/>`;
 /* n blocks in rows of per; kind "ke" | "pe"; from = starting number, so lost blocks show as dashed outlines */
 N.row=(kind,n,x,y,o={})=>{ const z=o.z||17, per=o.per||10, s=z*1.09; return Array.from({length:Math.max(n,o.from||0)},(_,i)=>N[i<n?kind:"start"](x+(i%per)*s,y+Math.floor(i/per)*s,z)).join(""); };
@@ -24157,7 +24162,7 @@ N.css={ke:N.KE,pe:N.PE,heat:N.HEAT,total:N.TOTAL};
 /* SVG bars: fill with N.KE, N.PE, N.HEAT or N.TOTAL. N.defs stays only so that older callers still work: a plain blue fill, url(#id) */
 N.defs=(id="en-pe")=>`<defs><linearGradient id="${id}"><stop stop-color="${N.PE}"/></linearGradient></defs>`;
 /* key: a small drawing with all three names; parts picks which to show */
-N.key=(parts=["heat","ke","pe"])=>{ const L={heat:["Heat",70],ke:["Kinetic energy (KE)",178],pe:["Potential energy (PE)",186]}; let x=0; const g=parts.map(p=>{ const h=(p==="heat"?N.heat(x+14,15,0,24):N[p](x+4,6,18))+`<text x="${x+30}" y="20" font-family="Inter,Arial" font-size="14" font-weight="700" fill="${N.INK}">${L[p][0]}</text>`; x+=L[p][1]+14; return h; }).join(""); return `<svg viewBox="0 0 ${x} 30" width="${x}" style="max-width:100%;height:auto" role="img" aria-label="Key: ${parts.map(p=>({heat:"gold arrow, heat",ke:"solid red block, kinetic energy",pe:"solid blue block, potential energy"})[p]).join("; ")}">${g}</svg>`; };
+N.key=(parts=["heat","ke","pe"])=>{ const L={heat:["Heat",70],ke:["Kinetic energy (KE)",178],pe:["Potential energy (PE)",186]}; let x=0; const g=parts.map(p=>{ const h=(p==="heat"?N.heat(x+14,15,0,24):N[p](x+4,6,18))+`<text x="${x+30}" y="20" font-family="Inter,Arial" font-size="14" font-weight="700" fill="${N.INK}">${L[p][0]}</text>`; x+=L[p][1]+14; return h; }).join(""); return `<svg viewBox="0 0 ${x} 30" width="${x}" style="max-width:100%;height:auto" role="img" aria-label="Key: ${parts.map(p=>({heat:"orange arrow, heat",ke:"solid red block, kinetic energy",pe:"solid blue block, potential energy"})[p]).join("; ")}">${g}</svg>`; };
 })();
 
 /* c9a_pte.js (Dec 12): Predict, Then Explain on the site. Step 1 choose a prediction (and say why, ungraded),
@@ -24347,11 +24352,11 @@ NUC.figForces=function(){ const W=620,H=250, id="ff"; let g=defs(id)+`<rect widt
   /* left: two protons far apart (repel), right: touching nucleons (strong force) */
   const ball=(x,y,p)=>A.P[p?"proton":"neutron"](x,y,20);
   g+=t(155,26,"Protons a few nucleons apart",{fs:14})+ball(95,110,1)+ball(215,110,1);
-  g+=T.arrow(72,110,22,110,ORANGE,3,11)+T.arrow(238,110,288,110,ORANGE,3,11)+t(155,160,"electric repulsion pushes them apart",{fs:15,c:ORANGE})+t(155,180,"(the strong force cannot reach this far)",{fs:13.5,c:GRAY,w:500});
+  g+=A.blockArrow(72,110,22,110,A.VIS.REPEL,8)+A.blockArrow(238,110,288,110,A.VIS.REPEL,8)+t(155,160,"electric repulsion pushes them apart",{fs:15})+t(155,180,"(the strong force cannot reach this far)",{fs:13.5,c:GRAY,w:500});
   g+=`<line x1="310" y1="20" x2="310" y2="${H-20}" stroke="${LINE}"/>`;
   g+=t(465,26,"Protons and neutrons touching",{fs:14})+ball(420,110,1)+ball(458,110,0)+ball(496,110,1);
-  g+=T.arrow(392,70,414,92,GREEN,2.6,9)+T.arrow(524,70,502,92,GREEN,2.6,9)+t(466,160,"the strong force pulls neighbors together",{fs:15,c:GREEN})+t(466,180,"much stronger than the repulsion up close",{fs:13.5,c:GRAY,w:500});
-  g+=`<g transform="translate(150 212)">${A.P.proton(0,0,8)}`+t(12,5,"proton",{fs:13.5,a:"start",w:600})+A.P.neutron(90,0,8)+t(102,5,"neutron",{fs:13.5,a:"start",w:600})+`<line x1="190" y1="0" x2="214" y2="0" stroke="${ORANGE}" stroke-width="3"/>`+t(220,5,"repulsion",{fs:13.5,a:"start",w:600})+`<line x1="300" y1="0" x2="324" y2="0" stroke="${GREEN}" stroke-width="3"/>`+t(330,5,"strong force",{fs:13.5,a:"start",w:600})+`</g>`;
+  g+=A.blockArrow(408,72,450,72,A.VIS.ATTRACT,11)+A.blockArrow(508,72,466,72,A.VIS.ATTRACT,11)+t(466,160,"the strong force pulls neighbors together",{fs:15})+t(466,180,"much stronger than the repulsion up close",{fs:13.5,c:GRAY,w:500});
+  g+=`<g transform="translate(150 212)">${A.P.proton(0,0,8)}`+t(12,5,"proton",{fs:13.5,a:"start",w:600})+A.P.neutron(90,0,8)+t(102,5,"neutron",{fs:13.5,a:"start",w:600})+`${A.blockArrow(186,0,214,0,A.VIS.REPEL,5)}`+t(220,5,"repulsion",{fs:13.5,a:"start",w:600})+`${A.blockArrow(296,0,324,0,A.VIS.ATTRACT,5)}`+t(330,5,"strong force",{fs:13.5,a:"start",w:600})+`</g>`;
   return T.svg(W,H,g,"Strong force and electric repulsion between nucleons",{w:"100%"}); };
 NUC.figBand=()=>{ const mid=z=>z+.0062*z*z, w=z=>1+.06*z, C=A.PLOT.C;
   return A.PLOT.html({W:580,H:420,aria:"Graph of number of neutrons against atomic number for stable nuclei. The band of stability starts on the N = Z line and curves above it",x:{min:0,max:90,step:10,title:"Number of protons (Z)"},y:{min:0,max:140,step:20,title:"Number of neutrons (N)"},
@@ -28784,7 +28789,7 @@ TH.SysSurr=function(host){ const W=760,H=336, ZX=650, ZY=[104,270], ZRS=[100,62]
       for(let k=0;k<3;k++){ const th=q.a+k*2.094, d=rr+11, wx=q.x+Math.cos(th)*d, wy=q.y+Math.sin(th)*d; MO.water(c,wx,wy,io[4]>0?th-Math.PI/2:th+Math.PI/2,.42,.95); }
       MO.dot(c,q.x,q.y,rr,io[1],INK,1); });
     free=free.filter(q=>q.t<6);
-    sparks.forEach(s=>{ s.t+=dt; const exo=mode==="exo", d=exo?s.t*40:(1-s.t)*40, op=Math.sin(Math.min(1,s.t)*Math.PI); c.save(); c.globalAlpha=op; AS.EN.heatC(c,s.x,s.y-8-d*.4,exo?0:180,18); c.restore(); });   /* Dec 25: heat = gold arrow (AS.EN), up when it leaves, down when it comes in */
+    sparks.forEach(s=>{ s.t+=dt; const exo=mode==="exo", d=exo?s.t*40:(1-s.t)*40, op=Math.sin(Math.min(1,s.t)*Math.PI); c.save(); c.globalAlpha=op; AS.EN.heatC(c,s.x,s.y-8-d*.4,exo?0:180,18); c.restore(); });   /* Dec 25: heat = orange arrow (AS.EN), up when it leaves, down when it comes in */
     sparks=sparks.filter(s=>s.t<1); c.restore(); }
   /* KI-style system zoom (A.SOLV): one ion at a time leaves the crystal with its water shell; a small gold heat arrow
      leaves the spot (hot pack) or comes into it (cold pack). Old ions drift out of view so the picture never crowds. */
@@ -33934,7 +33939,7 @@ F.Lab=function(host,o={}){ let kp=null, set="hal", Tc=T0, aim=null, held=false, 
    <div class="controls"><span class="ctl-label">Substances</span><div class="seg" role="group" aria-label="Substances" data-r="set"><button type="button" data-s="hal" aria-pressed="true">Halogens</button><button type="button" data-s="oth" aria-pressed="false">Other molecules</button></div><button data-keep class="btn ghost sm" type="button" data-r="re">Start over at −200 °C</button><span class="ctl-label">Speed</span><div class="seg" role="group" aria-label="Speed" data-r="sp"><button type="button" data-s="1" aria-pressed="true">Slow</button><button type="button" data-s="0" aria-pressed="false">Fast</button></div></div>
    <div class="controls"><label class="ctl-label" for="br-t">Set the temperature</label><input type="range" id="br-t" data-r="st" min="-200" max="120" step="1" value="-200"><b data-r="stv"></b></div>
    <div class="br-pic" role="group" aria-label="Tubes in one metal block, with a close-up of the molecules above each tube"><div class="br-cols" data-r="s"></div><div class="br-bar" data-r="bar"><div class="br-lcd" data-r="lcd" aria-live="off"></div><button type="button" class="br-sw" data-r="sw" aria-pressed="false"><i></i><span><b>heater</b><small data-r="swt"></small></span></button></div></div>
-   <div data-r="key">${B.imfKey(["hb","dd","ldf"])}</div><div class="vac-key"><em>Molecules are not to scale, and time is sped up. A thicker line is a stronger attraction. The pressure is 1 atm. The gold arrows show heat entering every tube at the same rate. Each bar below is a different substance, and all of the bars end at the temperature of the block.</em></div>
+   <div data-r="key">${B.imfKey(["hb","dd","ldf"])}</div><div class="vac-key"><em>Molecules are not to scale, and time is sped up. A thicker line is a stronger attraction. The pressure is 1 atm. The orange arrows show heat entering every tube at the same rate. Each bar below is a different substance, and all of the bars end at the temperature of the block.</em></div>
    <div class="vac-gr br-gr"><h4>State of each substance as the block is heated</h4><div data-r="g"></div></div>
    <div class="vac-low"><div class="br-tb"><table class="nt vac-tbl ml-nb br-nb"><thead><tr><th>Substance</th><th>Molar mass (g/mol)</th><th>Strongest attraction between molecules</th><th>Boiling point (°C)</th></tr></thead><tbody>${ALL.map(q=>`<tr data-m="${q[0]}"><td>${q[1]}</td><td>${q[2].toFixed(2)}</td><td><select class="inp" data-k="f" aria-label="strongest attraction in ${q[1]}"><option value="">Choose</option><option value="ldf">London dispersion</option><option value="dd">dipole–dipole</option><option value="hb">hydrogen bonding</option></select></td><td><input class="inp" data-k="b" inputmode="text" aria-label="boiling point of ${q[1]}" disabled></td></tr>`).join("")}</tbody></table><p class="vac-pm" data-r="nm" aria-live="polite"></p></div></div>
    <div class="vac-why" data-r="why"></div></div>`;
@@ -34147,7 +34152,7 @@ F.Sim=function(host,o={}){ let cur={ma:100,ta:80,mb:100,tb:20}, t=0, xh=0, xc=0,
     const left=()=>!seen.diff?!same:!seen.same?same:!seen.mass?ms&&!same:false, w=o=>task.set(o);
     if(!can()) return w({do:"Type your two <b>predictions</b> in the boxes. Then click <b>Submit prediction</b>.",look:"The blocks unlock after you submit them."});
     if(joined&&s.done){ const n=next(); return w(open?n:Object.assign({},n,{look:"This trial is done. In the last 12 collisions, how many passed energy each way?"})); }
-    if(joined) return w({tag:"Watch",do:same?"Watch the <b>collisions</b> between the blocks until the next step appears here.":"Watch the <b>small gold arrows</b> between the blocks until both thermometers read the same.",look:same?"Both blocks started at the same temperature. Does either temperature change?":"Which block passes energy more often?"});
+    if(joined) return w({tag:"Watch",do:same?"Watch the <b>collisions</b> between the blocks until the next step appears here.":"Watch the <b>small orange arrows</b> between the blocks until both thermometers read the same.",look:same?"Both blocks started at the same temperature. Does either temperature change?":"Which block passes energy more often?"});
     if(t>0) return w({do:"Drag the <b>blocks</b> back together until they touch.",look:"The blocks are apart, so their particles cannot collide.",at:bl});
     if(open) return w(next());
     w(left()?{do:"Drag <b>Block A</b> and <b>Block B</b> together until they touch, or click one of them.",look:same?"Both blocks are at the same temperature.":"First, compare the motion of the particles in the two blocks.",at:bl}:next()); }
@@ -34746,11 +34751,11 @@ const go=()=>{ setTimeout(W.lay,60); setTimeout(W.lay,1700); }; if(document.read
      w = wavelength on the screen in picture units. Never less than 22 for a beam or 14 for a photon. AS.WAVE.px(u) spreads a scale from 0 (shortest) to 1 (longest) over 22 to 72.
      Every wave moves at the same speed, SPEED, because all light does. The speed is very slow: the shortest wave passes fewer than 1 crest a second, so nothing flickers.
      The height is the same for every wavelength, because height shows brightness and not energy.
-     Color: visible light has its own color (AS.WAVE.color(nm)); infrared is the gold of heat; ultraviolet, X-rays and gamma rays are violet. A thin dark edge keeps yellow readable. */
+     Color: visible light has its own color (AS.WAVE.color(nm)); infrared is the orange of heat; ultraviolet, X-rays and gamma rays are violet. A thin dark edge keeps yellow readable. */
 (function(){
 "use strict";
 const A=window.AS; if(!A) return; const INK="#1b2328", f1=v=>(+v).toFixed(1), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const W=A.WAVE={SPEED:16,MIN:22,MAX:72,IR:"#FFC000",HIGH:"#7048e8"};
+const W=A.WAVE={SPEED:16,MIN:22,MAX:72,IR:"#EE7008",HIGH:"#7048e8"};
 W.px=u=>W.MIN+(W.MAX-W.MIN)*clamp(u,0,1);
 const VC=[[400,112,60,196],[460,34,96,224],[500,18,165,184],[540,38,160,62],[580,240,205,20],[620,255,138,0],[700,214,40,40]];
 W.color=nm=>{ if(nm<380) return W.HIGH; if(nm>750) return W.IR; nm=clamp(nm,400,700); let i=0; while(i<VC.length-2&&nm>VC[i+1][0]) i++; const a=VC[i], b=VC[i+1], u=(nm-a[0])/(b[0]-a[0]); return `rgb(${[1,2,3].map(k=>Math.round(a[k]+(b[k]-a[k])*u)).join(",")})`; };
@@ -45762,7 +45767,7 @@ const dress=b=>{ const t=b.textContent.trim(), f=!b.querySelector("svg,img,i.ic"
 A.BTN={dress};
 /* the strip under an animation: AS.MOVE.player from motion.js, which is loaded the first time it is needed.
    o = its options, and rest = how long the picture rests at each stage. Play and Step skip the rest that is left. show(t) draws the picture at that second. begin:true = it plays by itself once, when it is first on the screen. ready(player), frame() runs on every frame */
-let mv=null; const motion=()=>mv||(mv=new Promise((ok,no)=>{ if(A.MOVE&&A.MOVE.player) return ok(); const c=document.createElement("script"); c.src="motion.js?v=50faffc6ff"; c.onload=ok; c.onerror=no; document.head.append(c); }));
+let mv=null; const motion=()=>mv||(mv=new Promise((ok,no)=>{ if(A.MOVE&&A.MOVE.player) return ok(); const c=document.createElement("script"); c.src="motion.js?v=0420f45d86"; c.onload=ok; c.onerror=no; document.head.append(c); }));
 A.BTN.player=(o,ready,frame)=>motion().then(()=>{ if(!o.host.isConnected) return; const p=A.MOVE.player(Object.assign({auto:false},o)), G=o.stages.map(x=>x[0]);
   p.el.addEventListener("click",e=>{ if(p.playing||!e.target.closest(".mv-play,.mv-step")) return; const g=G.filter(x=>x<=p.t+.02).pop(); if(g<o.length-.02&&p.t<g+o.rest-.05) p.seek(g+o.rest-.05); },true);
   let last=performance.now(), at=-1; const loop=now=>{ if(!p.el.isConnected) return; const dt=Math.min(.05,(now-last)/1000); last=now; if(p.playing) p.tick(dt); if(o.show&&p.t!==at) o.show(at=p.t); if(frame) frame(); requestAnimationFrame(loop); }; requestAnimationFrame(loop); if(ready) ready(p);

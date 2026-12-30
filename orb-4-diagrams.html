@@ -375,7 +375,7 @@ function bohrSVG(shells, opts) {
   const ext = R0 + (Math.max(nmax, 1) - 1) * dR + er + (opts.labels === false ? 4 : 16); let h = "";
   for (let n = 1; n <= nmax; n++) {
     const r = R0 + (n - 1) * dR;
-    h += '<circle r="' + r + '" fill="none" stroke="' + LV[n] + '" stroke-width="2" stroke-dasharray="5 4"/>';
+    h += '<circle r="' + r + '" fill="none" stroke="' + LV[n] + '" stroke-width="2"/>';
     if (opts.labels !== false) h += '<text x="0" y="' + (-r + 4) + '" dy="-9" text-anchor="middle" font-size="12" font-weight="700" fill="' + LVT[n] + '" style="paint-order:stroke" stroke="#fff" stroke-width="4">n=' + n + '</text>';
   }
   shells.forEach((c, i) => {
@@ -741,7 +741,7 @@ const refresh = makeCompletion(document.getElementById('done'), 'DIAG', 'Orbital
   ready: finished, score: res.filter(x => x === true).length, total: MISSION.length, remaining: 'Finish all ' + MISSION.length + ' elements to unlock your code.' }));
 load(Z);
 </script><script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=735e42c4f7"></script>
+<script src="site.js?v=1d8b626e17"></script>
 <script>/* Wrap each h2 section of an orbital page into a notes card (teal tile + body), like the notes pages */
 (function(){
   var wrap=document.querySelector('.wrap'); if(!wrap) return;

@@ -7,7 +7,7 @@
 <title>Ground/Excited States</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=7f9c2dd086">
+<link rel="stylesheet" href="site.css?v=575ec5dd31">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
@@ -128,7 +128,7 @@
       <div class="controls"><button class="btn" type="button" id="xs-go">Send the photon</button><button class="btn ghost" type="button" id="xs-replay">Replay</button><button class="btn ghost" type="button" id="xs-reset">Start over</button></div>
       <div class="status" id="xs-msg" aria-live="polite">Set the photon’s energy with the slider (or type it), then send it into the atom. Compare it with the energy levels on the ladder.</div>
       <div class="xs-grid" id="xs-panels"></div>
-      <p class="muted">Energies are in electron-volts (eV), a very small unit used for single atoms. Values are the real energies of each atom’s outermost electron (NIST Atomic Spectra Database). Simplified picture: each outer dashed ring stands for one of the electron’s allowed excited levels. The ladder beside the atom shows the same levels by energy.</p>
+      <p class="muted">Energies are in electron-volts (eV), a very small unit used for single atoms. Values are the real energies of each atom’s outermost electron (NIST Atomic Spectra Database). Simplified picture: each outer ring stands for one of the electron’s allowed excited levels. The ladder beside the atom shows the same levels by energy.</p>
     </div>
     <div class="labq" id="lq-excite"></div>
   </section>
@@ -149,9 +149,9 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=735e42c4f7"></script>
+<script src="site.js?v=1d8b626e17"></script>
 <script src="particle-kit.js?v=45593815fb"></script>
-<script src="answer-builders.js?v=a17eaf39e6"></script>
+<script src="answer-builders.js?v=d525f10266"></script>
 <script src="answer-questions.js?v=330ef0ef85"></script>
 <script>(function(){
 
@@ -168,7 +168,7 @@ A.$("#g-art").innerHTML=A.bohrSVG({p:12,n:12,shells:[2,8,2],size:280})+A.iso({A:
   const strip=t=>t.replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"");
   const sx=W-10, sy=22, L=Math.hypot(ex-sx,ey-sy), d=g.er+5, tx=ex+(sx-ex)/L*d, ty=ey+(sy-ey)/L*d;
   const left=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="Ground state magnesium: a photon hits one electron in the second energy level"><svg x="0" y="${oy}" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}" overflow="visible">${strip(A.bohrSVG({p:12,n:12,shells:[2,8,2],size:S,eFill:(i,j)=>i===1&&j===7?"#f2b705":"#FF0000"}))}</svg>${wavy(sx,sy,tx,ty,"#e0a400")}<text x="${W-4}" y="${sy+28}" text-anchor="end" font-family="Inter,Arial" font-size="14" font-weight="800" fill="#8a4b00">photon</text><text x="${W-4}" y="${sy+44}" text-anchor="end" font-family="Inter,Arial" font-size="12.5" fill="#8a4b00">(light energy)</text></svg>`;
-  A.$("#x-art").innerHTML=`<div class="col">${left}<i class="math">Ground state configuration: 2-8-2</i></div>${arrowLbl("Energy absorbed","#f2b705")}<div class="col">${A.bohrSVG({p:12,n:12,shells:[2,7,3],size:240,ghost:{shell:1},jumpTo:{shell:2,idx:2},eFill:(i,j)=>i===2&&j===2?"#f2b705":"#FF0000"})}<i class="math">Excited state configuration: 2-7-3</i></div>`;
+  A.$("#x-art").innerHTML=`<div class="col">${left}<i class="math">Ground state configuration: 2-8-2</i></div>${arrowLbl("Energy absorbed","#EE7008")}<div class="col">${A.bohrSVG({p:12,n:12,shells:[2,7,3],size:240,ghost:{shell:1},jumpTo:{shell:2,idx:2},eFill:(i,j)=>i===2&&j===2?"#f2b705":"#FF0000"})}<i class="math">Excited state configuration: 2-7-3</i></div>`;
 })();
 /* photon: a wavy arrow with a long, calm wavelength */
 function wavy(x1,y1,x2,y2,col,amp=6,wl=26){ const dx=x2-x1, dy=y2-y1, L=Math.hypot(dx,dy), ux=dx/L, uy=dy/L, nx=-uy, ny=ux; let d=""; const end=L-16; for(let t=0;t<=end;t+=2){ const w=Math.sin(t/wl*2*Math.PI)*amp; d+=(t?"L":"M")+(x1+ux*t+nx*w).toFixed(1)+" "+(y1+uy*t+ny*w).toFixed(1); } const bx=x2-ux*16, by=y2-uy*16; return `<path d="${d}" fill="none" stroke="${col}" stroke-width="3.4" stroke-linecap="round"/><path d="M${x2} ${y2}L${bx+nx*8} ${by+ny*8}L${bx-nx*8} ${by-ny*8}z" fill="${col}" stroke="#000" stroke-width=".8"/>`; }
@@ -238,7 +238,7 @@ function wavy(x1,y1,x2,y2,col,amp=6,wl=26){ const dx=x2-x1, dy=y2-y1, L=Math.hyp
   /* ----- one atom panel: Bohr model + energy ladder ----- */
   function Panel(key, side){
     const at=ATOMS[key], SIZE=360, PAD=34;
-    /* the rings must be computed with the same electron size the picture is drawn with, or the highlight misses the dashed ring */
+    /* the rings must be computed with the same electron size the picture is drawn with, or the highlight misses the ring */
     const geo0=A.bohrGeom({p:at.Z,n:at.A-at.Z,shells:at.core.concat([1,0,0,0,0]),size:SIZE}), geo=A.bohrGeom({p:at.Z,n:at.A-at.Z,shells:at.core.concat([1,0,0,0,0]),size:SIZE,er:geo0.er});
     const gi=at.core.length, ringOf=l=>geo.rings[gi+l], ang=-38*Math.PI/180;
     const posFor=r=>[geo.cx+r*Math.cos(ang), geo.cy+r*Math.sin(ang)];
