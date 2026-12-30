@@ -151,7 +151,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=34f3507f9e"></script>
+<script src="site.js?v=bb4d74f8e0"></script>
 <script>(function(){
 
 const A=AS;
@@ -180,7 +180,7 @@ A.$("#examples").innerHTML=[
     const Z=A.rand(1,36), e=A.EL[Z]; const st=A.isoOptions(Z);
     const ion=ions && A.isMain(Z) && A.ionCharge(Z) && Math.random()<.6, ch=ion?A.ionCharge(Z):0;
     const fmt=ch?"iso":A.pick(["iso","hy","tile"]);
-    cur={Z,A:fmt==="tile"?e.A:A.pick(st),ch,fmt}; g.fresh();
+    cur={Z,A:fmt==="tile"?Math.round(e.mass):A.pick(st),ch,fmt}; g.fresh();
     const it=A.$("#pc-item");
     if(fmt==="iso") it.innerHTML=A.iso({A:cur.A,Z:(ch||Math.random()<.5)?Z:null,sym:e.sym,charge:ch,cls:"huge"});
     else if(fmt==="hy") it.innerHTML=A.hy(A.pick([e.name,e.sym]),cur.A,"big");

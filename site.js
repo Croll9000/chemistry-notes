@@ -339,6 +339,8 @@ function pos(z){
   if(z<=103) return [10,z-86]; return [7,z-100];
 }
 A.EL = [null];
+/* A = mass number of the most common isotope, or of the longest-lived one when none is stable. It is not the average mass rounded: bromine is 79, not 80. */
+const MASSNO=[0,1,4,7,9,11,12,14,16,19,20,23,24,27,28,31,32,35,40,39,40,45,48,51,52,55,56,59,58,63,64,69,74,75,80,79,84,85,88,89,90,93,98,97,102,103,106,107,114,115,120,121,130,127,132,133,138,139,140,141,142,145,152,153,158,159,164,165,166,169,174,175,180,181,184,187,192,193,195,197,202,205,208,209,209,210,222,223,226,227,232,231,238];
 RAW.split(";").forEach(s=>{
   const [z,sym,name,m]=s.split(",");
   const Z=+z, [row,col]=pos(Z);
@@ -346,7 +348,7 @@ RAW.split(";").forEach(s=>{
   const mass = parseFloat(m.replace(/[()]/g,""));
   const fblock = row>=9;
   const period = fblock ? (row===9?6:7) : row;
-  A.EL.push({Z, sym, name, massStr:m.replace(/[()]/g,""), mass, est, row, col, group: fblock?null:col, period, A: Math.round(mass)});
+  A.EL.push({Z, sym, name, massStr:m.replace(/[()]/g,""), mass, est, row, col, group: fblock?null:col, period, A: MASSNO[Z]||Math.round(mass)});
 });
 A.bySym = {}; A.EL.forEach(e=>{ if(e) A.bySym[e.sym.toLowerCase()] = e; });
 A.isMain = Z => { const g=A.EL[Z].group; return g===1||g===2||(g>=13&&g<=18); };
@@ -1311,7 +1313,7 @@ A.PTExplorer = function(host, o={}){
     else if(mode==="ions"){ h+=A.ionCard(Z); }
     else if(PROPM.includes(mode)||mode==="metal"||mode==="phase"||mode==="family"){ h+=A.propCard(Z,mode); }
     else {
-      h+=grid(A.tableBohr(Z,{opts:{valence:mode==="valence",valenceGold:mode==="valence"}}), `<div class="ptx-iso">${A.iso({A:e.A,Z,sym:e.sym,cls:"big"})}${A.hy(e.name,e.A)}</div><div class="kv">${kvMain}</div><div class="muted" style="font-size:14px">Mass number ${e.A} = average atomic mass ${e.massStr} rounded${e.est?" (for this element the periodic table lists the mass number of its longest-lived isotope)":""}. ${Z>20&&!main?"Transition elements don’t follow the simple 2-8-8 filling pattern from the notes.":""}</div>${o.spdf!==false?`<details class="enr-box"><summary>Electron configuration (orbitals)</summary><div class="spdf">${A.spdf(Z)}</div><div class="spdf muted">${A.spdf(Z,true)}</div></details>`:""}`);
+      h+=grid(A.tableBohr(Z,{opts:{valence:mode==="valence",valenceGold:mode==="valence"}}), `<div class="ptx-iso">${A.iso({A:e.A,Z,sym:e.sym,cls:"big"})}${A.hy(e.name,e.A)}</div><div class="kv">${kvMain}</div><div class="muted" style="font-size:14px">${e.est?`Mass number ${e.A} is the longest-lived isotope.`:`${A.hy(e.name,e.A)} is the most common isotope. The average atomic mass of all the isotopes is ${e.massStr} u.`} ${Z>20&&!main?"Transition elements don’t follow the simple 2-8-8 filling pattern from the notes.":""}</div>${o.spdf!==false?`<details class="enr-box"><summary>Electron configuration (orbitals)</summary><div class="spdf">${A.spdf(Z)}</div><div class="spdf muted">${A.spdf(Z,true)}</div></details>`:""}`);
     }
     card.innerHTML=h;
     o.onPick&&o.onPick(Z);
@@ -2932,9 +2934,7 @@ P.ionTsp=(sym,c)=> c===0? sym : `${sym}<tspan baseline-shift="super" font-size="
    The nucleus never changes size. Only the shells move in or out. */
 const TINT={red:"#fde8e8",green:"#e5f6ea",purple:"#f1e8f8",gray:"#f2f4f5",blue:"#e6f0fb"};
 P.NR=22; P.ER=6;
-/* mass number of the most abundant isotope (or the best-known one when none is stable) */
-const MASS=[0,1,4,7,9,11,12,14,16,19,20,23,24,27,28,31,32,35,40,39,40,45,48,51,52,55,56,59,58,63,64,69,74,75,80,79,84,85,88,89,90,93,98,98,102,103,106,107,114,115,120,121,130,127,132,133,138,139,140,141,142,145,152,153,158,159,164,165,166,169,174,175,180,181,184,187,192,193,195,197,202,205,208,209,209,210,222,223,226,227,232,231,238];
-P.massNo=Z=>MASS[Z]||A.EL[Z].A;
+P.massNo=Z=>A.EL[Z].A;
 /* the nucleus: one proton and one neutron, each with its count */
 P.nucleus=(cx,cy,p,nr=P.NR)=>`<g class="nuc">${A.nucleusSVG(cx,cy,p,P.massNo(p)-p,{maxDraw:0,R:nr})}</g>`;
 /* isotope symbol in a drawing. The whole symbol, with any words after it, is centered on x (or starts at x with a:"start"). o: {q: charge, fs, after: words, afs: size of the words, c: color of the words} */
