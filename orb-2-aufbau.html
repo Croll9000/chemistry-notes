@@ -392,21 +392,24 @@ function fillBoxes(type, count) {
 /* In your notes: "Place 1 electron with a 'spin up' in each orbital of a subshell before pairing them up."
    true = single electrons must be spin up; false = any matching spin is accepted. */
 const SPIN_UP_FIRST = true;
-const LV = { 1: '#1aa64a', 2: '#7030a0', 3: '#f0b400', 4: '#2e75b6' };
-const LVT = { 1: '#138a3c', 2: '#7030a0', 3: '#a87800', 4: '#2e75b6' };
+/* sublevel colors, the same on every page: s red, p blue, d green, f orange. SCT is for words. Energy levels are gray */
+const SC = { s: '#E00000', p: '#2E75D6', d: '#00B050', f: '#F28C28' };
+const SCT = { s: '#C40000', p: '#005EA3', d: '#00843C', f: '#B45F06' };
+const RING = '#56616a', INK = '#1b2328';
+const subOf = (label, boxes) => (String(label).match(/[spdf]/) || [{ 1: 's', 3: 'p', 5: 'd', 7: 'f' }[boxes.length] || 's'])[0];
 const BLOCK = { s: '#f4b8b8', p: '#b9e3f2', d: '#cdeab0', f: '#f8c99a' };
 const ORBNAMES = { s: [''], p: ['x', 'y', 'z'], d: ['xy', 'xz', 'yz', 'x²−y²', 'z²'], f: ['', '', '', '', '', '', ''] };
 function arrow(ch) { return ch === 'u' ? '↑' : ch === 'd' ? '↓' : ''; }
-function arrowSVG(a, h) {
-  h = h || 30; const up = a === 'u', w = 12;
+function arrowSVG(a, h, c) {
+  h = h || 30; c = c || '#111'; const up = a === 'u', w = 12;
   return '<svg class="arw ' + a + '" width="' + w + '" height="' + h + '" viewBox="0 0 12 36" aria-hidden="true">' +
-    '<line x1="6" y1="' + (up ? 8 : 1) + '" x2="6" y2="' + (up ? 35 : 28) + '" stroke="#111" stroke-width="2.4"/>' +
-    '<path d="' + (up ? 'M0.5,12 L6,0.5 L11.5,12Z' : 'M0.5,24 L6,35.5 L11.5,24Z') + '" fill="#111" stroke="#111"/></svg>';
+    '<line x1="6" y1="' + (up ? 8 : 1) + '" x2="6" y2="' + (up ? 35 : 28) + '" stroke="' + c + '" stroke-width="2.4"/>' +
+    '<path d="' + (up ? 'M0.5,12 L6,0.5 L11.5,12Z' : 'M0.5,24 L6,35.5 L11.5,24Z') + '" fill="' + c + '" stroke="' + c + '"/></svg>';
 }
-function obHTML(label, boxes, n) {
-  n = n || +label[0] || 1;
-  return '<span class="ob" style="--c:' + LV[n] + ';--ct:' + LVT[n] + '"><span class="boxes">' +
-    boxes.map(b => '<span class="bx" aria-label="' + (b ? b.split('').map(arrow).join('') : 'empty') + '">' + b.split('').map(c => arrowSVG(c)).join('') + '</span>').join('') +
+function obHTML(label, boxes, n, t) {
+  t = t || subOf(label, boxes);
+  return '<span class="ob" style="--c:' + SC[t] + ';--ct:' + SCT[t] + '"><span class="boxes">' +
+    boxes.map(b => '<span class="bx" aria-label="' + (b ? b.split('').map(arrow).join('') : 'empty') + '">' + b.split('').map(c => arrowSVG(c, 0, '#7030A0')).join('') + '</span>').join('') +
     '</span>' + (label ? '<span class="lbl orb">' + label + '</span>' : '') + '</span>';
 }
 function diagramHTML(rows) { return '<div>' + rows.map(r => obHTML(r[0], r[1])).join('') + '</div>'; }
@@ -435,8 +438,8 @@ function bohrSVG(shells, opts) {
   const ext = R0 + (Math.max(nmax, 1) - 1) * dR + er + (opts.labels === false ? 4 : 16); let h = "";
   for (let n = 1; n <= nmax; n++) {
     const r = R0 + (n - 1) * dR;
-    h += '<circle r="' + r + '" fill="none" stroke="' + LV[n] + '" stroke-width="2"/>';
-    if (opts.labels !== false) h += '<text x="0" y="' + (-r + 4) + '" dy="-9" text-anchor="middle" font-size="12" font-weight="700" fill="' + LVT[n] + '" style="paint-order:stroke" stroke="#fff" stroke-width="4">n=' + n + '</text>';
+    h += '<circle r="' + r + '" fill="none" stroke="' + RING + '" stroke-width="2"/>';
+    if (opts.labels !== false) h += '<text x="0" y="' + (-r + 4) + '" dy="-9" text-anchor="middle" font-size="12" font-weight="700" fill="' + INK + '" style="paint-order:stroke" stroke="#fff" stroke-width="4">n=' + n + '</text>';
   }
   shells.forEach((c, i) => {
     const n = i + 1, r = R0 + i * dR;
@@ -697,7 +700,7 @@ function makeArrowBoard(root, opts) {
   function render() {
     board.innerHTML = '';
     subs.forEach(s => {
-      const n = +s[0], g = document.createElement('div'); g.className = 'grp'; g.style.setProperty('--c', LV[n]); g.style.setProperty('--ct', LVT[n]);
+      const n = +s[0], g = document.createElement('div'); g.className = 'grp'; g.style.setProperty('--c', SC[s[1]]); g.style.setProperty('--ct', SCT[s[1]]);
       const bx = document.createElement('div'); bx.className = 'boxes';
       boxes[s].forEach((arr, i) => {
         const b = document.createElement('button'); b.className = 'gbox'; b.dataset.s = s; b.dataset.i = i;
@@ -792,7 +795,7 @@ for (let p = 1; p <= 4; p++) {
     b.style.gridColumn = POS[Z][1] + 1; b.style.gridRow = r; b.style.background = BLOCK[blockOf(Z)]; b.title = NAME[Z]; b.setAttribute('aria-label', NAME[Z] + ', atomic number ' + Z);
     b.addEventListener('click', () => setZ(Z)); pt.appendChild(b); cells[Z] = b;
   }
-  ROWLBL[p].forEach(([g, span, t]) => addDiv('bl', '←' + t + '→', g + 1, r + 1, span, 'color:' + LVT[+t[0]]));
+  ROWLBL[p].forEach(([g, span, t]) => addDiv('bl', '←' + t + '→', g + 1, r + 1, span, 'color:' + SCT[t[1]]));
 }
 /* ---- builder ---- */
 let Z = 8, prevZ = 0;
@@ -817,9 +820,9 @@ function setZ(z) {
   const occ = []; cfg.forEach(([s, cnt]) => { const n = +s[0], t = s[1], k = NORB[t]; for (let i = 0; i < Math.min(cnt, k); i++) occ.push([n, t, i]); });
   occ.sort((a, b) => b[0] - a[0]);
   occ.forEach(([n, t, i]) => { const isNew = (n + t) === ns && i === ni; const R = 18 + n * 20;
-    om += '<g' + (isNew && added ? ' class="popin"' : '') + '>' + orbitalSVG(t, i, R, LV[n], isNew ? .75 : .32).replace(/stroke-width="1.4"/g, 'stroke-width="' + (isNew ? 2.6 : 1) + '"' + (isNew ? '' : ' stroke-opacity=".55"')) + '</g>'; });
+    om += '<g' + (isNew && added ? ' class="popin"' : '') + '>' + orbitalSVG(t, i, R, SC[t], isNew ? .75 : .32).replace(/stroke-width="1.4"/g, 'stroke-width="' + (isNew ? 2.6 : 1) + '"' + (isNew ? '' : ' stroke-opacity=".55"')) + '</g>'; });
   document.getElementById('omodel').innerHTML = om;
-  document.getElementById('newTxt').innerHTML = 'Newest electron went into a <b class="orb" style="color:' + LVT[+ns[0]] + '">' + orbitalLabel(+ns[0], ns[1], ni) + '</b> orbital (outlined).';
+  document.getElementById('newTxt').innerHTML = 'Newest electron went into a <b class="orb" style="color:' + SCT[ns[1]] + '">' + orbitalLabel(+ns[0], ns[1], ni) + '</b> orbital (outlined).';
   // ladder
   ladder.querySelectorAll('.lrow').forEach(r => { const s = r.dataset.s; r.innerHTML = obHTML(s, fillBoxes(s[1], m[s] || 0)); r.classList.toggle('cur', s === last); });
   // configs + block path
@@ -846,7 +849,7 @@ window.addEventListener('resize', () => setZ(Z));
 let orderPos = 0, orderMistakes = 0, orderDone = false;
 const chips = document.getElementById('chips'), built = document.getElementById('built'), orderFb = document.getElementById('orderFb');
 shuffle(ORDER).forEach(s => {
-  const b = document.createElement('button'); b.textContent = s; b.style.color = LVT[+s[0]]; b.style.borderColor = LV[+s[0]]; chips.appendChild(b);
+  const b = document.createElement('button'); b.textContent = s; b.style.color = SCT[s[1]]; b.style.borderColor = SC[s[1]]; chips.appendChild(b);
   b.addEventListener('click', () => {
     if (orderDone) return;
     if (s === ORDER[orderPos]) {
@@ -883,7 +886,7 @@ const refresh = makeCompletion(document.getElementById('done'), 'AUFB', 'Aufbau 
   ready: quiz.allDone() && orderDone, score: quiz.score() + (orderDone && orderMistakes === 0 ? 1 : 0), total: quiz.total + 1,
   remaining: 'Finish the filling-order challenge and all ' + quiz.total + ' questions to unlock your code.' }));
 </script><script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=bb4d74f8e0"></script>
+<script src="site.js?v=79507b1b66"></script>
 <script>/* Wrap each h2 section of an orbital page into a notes card (teal tile + body), like the notes pages */
 (function(){
   var wrap=document.querySelector('.wrap'); if(!wrap) return;

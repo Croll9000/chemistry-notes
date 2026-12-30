@@ -7,7 +7,7 @@
 <title>Electronegativity</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=575ec5dd31">
+<link rel="stylesheet" href="site.css?v=7457b0ddf9">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
@@ -165,12 +165,12 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=bb4d74f8e0"></script>
+<script src="site.js?v=79507b1b66"></script>
 <script>(function(){
 
 const A=AS, P=A.U3, T=P.T;
 /* H–Cl: one combined electron cloud, densest around chlorine */
-A.$("#hcl-art").innerHTML=`<div class="col">`+P.bondPic(1,17,{k:.75,dist:250,label:"Electron density around hydrogen and chlorine is larger around chlorine"}).svg+`<div class="pt-key" style="justify-content:center;display:flex"><span><i class="sw" style="background:#3cbf5b;opacity:.5"></i>electron density (larger bubble = more electron density)</span></div></div>`;
+A.$("#hcl-art").innerHTML=`<div class="col">`+P.bondPic(1,17,{k:.75,dist:250,label:"Electron density around hydrogen and chlorine is larger around chlorine"}).svg+`<div class="pt-key" style="justify-content:center;display:flex"><span><i class="sw" style="background:#e00000;opacity:.5"></i>more electron density</span><span><i class="sw" style="background:#1f7fd6;opacity:.5"></i>less electron density</span></div></div>`;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:4px">${P.bondPic(1,17,{k:.75,dist:250}).svg.replace(/width="\d+"/,'width="320"')}</div>`;
 A.$("#per-art").innerHTML=P.barFig([3,4,5,6,7,8,9],"en",{title:"Period 2 electronegativities: increase",tcol:"#005ea3"});
 A.$("#grp-art").innerHTML=P.barFig([9,17,35,53],"en",{title:"Group 17 electronegativities: decrease",tcol:"#c40000",color:"#E00000"});
