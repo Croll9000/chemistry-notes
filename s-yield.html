@@ -7,10 +7,11 @@
 <title>Theoretical & Percent Yield</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=87dc1d14fa">
+<link rel="stylesheet" href="site.css?v=3fd373bda0">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 <link rel="stylesheet" href="setup.css?v=5537514131">
 <link rel="stylesheet" href="math-line.css?v=c3c2145db8">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
 </head>
 <body>
 <main class="wrap">
@@ -60,6 +61,7 @@
           <li>Subtract the moles of excess reagent consumed from the starting moles of excess reagent. Using molar mass, convert moles of excess reagent into mass, if necessary.</li></ol></li>
       </ul>
       <div class="center" id="ty-art"></div>
+      <div id="ex1" style="margin-top:12px"></div>
     </div>
   </section>
 
@@ -90,8 +92,14 @@
   <p class="bridge enr">Find the limiting reagent, then the theoretical and percent yield.</p>
 
   <section class="lab enr" id="yld">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Percent Yield Calculator</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Percent Yield Problems</h3></div>
     <div id="py-host"></div>
+  </section>
+
+
+  <section class="lab" id="calcpad">
+    <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Show Your Calculation</h3></div>
+    <div class="lab-b"><div id="calcpad-host"></div></div>
   </section>
 
     <section class="lab" id="vocab">
@@ -105,25 +113,42 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=413c6080b5"></script>
+<script src="site.js?v=6a69960356"></script>
+<script src="title-cards.js?v=b4217a5b1c"></script><script src="folds.js?v=8db1ba52e2"></script>
 <script src="math-line.js?v=bb5dccd09f"></script>
-<script src="setup.js?v=8b366bda1b"></script>
+<script src="setup.js?v=feafe0fe25"></script>
 <script>(function(){
 
 const A=AS, S=A.U6;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:8px">${S.yieldArt("20.0","17.0","product")}</div>`;
 A.$("#ty-art").innerHTML=S.yieldArt("20.0","17.0","product").replace(/<text[^>]*>% yield[^<]*<\/text>/,"");
+S.workedTabs(A.$("#ex1"),[{label:"Theoretical yield",...S.wk("Ex: 9.2 g of Ca reacts with 9.2 g of H<sub>2</sub>O. What is the theoretical yield of Ca(OH)<sub>2</sub>, in grams?",[
+ ["Determine the limiting and excess reagents. Ca makes less Ca(OH)<sub>2</sub>, so Ca is the limiting reagent.","Ca + 2H<sub>2</sub>O → Ca(OH)<sub>2</sub> + H<sub>2</sub>"+"<div style='height:12px'></div>"+`${S.q("9.2","g","Ca",1)}${S.cf(1,"mol","Ca","40.08","g","Ca",0,1)} = 0.23 ${S.u("mol","Ca")}`+"<div style='height:12px'></div>"+`${S.q("9.2","g","H2O",1)}${S.cf(1,"mol","H2O","18.02","g","H2O",0,1)} = 0.51 ${S.u("mol","H2O")}`+"<div style='height:12px'></div>"+`${S.q("0.23","mol","Ca",1)}${S.cf(1,"mol","Ca(OH)2",1,"mol","Ca",0,1)} = 0.23 ${S.u("mol","Ca(OH)2")}`+"<div style='height:12px'></div>"+`${S.q("0.51","mol","H2O",1)}${S.cf(1,"mol","Ca(OH)2",2,"mol","H2O",0,1)} = 0.26 ${S.u("mol","Ca(OH)2")}`],
+ ["Convert moles of the limiting reagent (Ca) into moles of product, using the mole ratio.",`${S.q("0.23","mol","Ca",1)}${S.cf(1,"mol","Ca(OH)2",1,"mol","Ca",0,1)} = 0.23 ${S.u("mol","Ca(OH)2")}`],
+ ["Convert moles of product into mass of product, using molar mass.",`${S.q("0.23","mol","Ca(OH)2",1)}${S.cf("74.10","g","Ca(OH)2",1,"mol","Ca(OH)2",0,1)} = 17 ${S.u("g","Ca(OH)2")}`]])},{label:"Leftover excess reagent",...S.wk("Ex: 9.5 g of N<sub>2</sub> reacts with 1.4 g of H<sub>2</sub>. How many moles of the excess reagent are left over?",[
+ ["Determine the limiting and excess reagents. H<sub>2</sub> makes less NH<sub>3</sub>, so H<sub>2</sub> is the limiting reagent.","N<sub>2</sub> + 3H<sub>2</sub> → 2NH<sub>3</sub>"+"<div style='height:12px'></div>"+`${S.q("9.5","g","N2",1)}${S.cf(1,"mol","N2","28.02","g","N2",0,1)} = 0.34 ${S.u("mol","N2")}`+"<div style='height:12px'></div>"+`${S.q("1.4","g","H2",1)}${S.cf(1,"mol","H2","2.02","g","H2",0,1)} = 0.69 ${S.u("mol","H2")}`+"<div style='height:12px'></div>"+`${S.q("0.34","mol","N2",1)}${S.cf(2,"mol","NH3",1,"mol","N2",0,1)} = 0.68 ${S.u("mol","NH3")}`+"<div style='height:12px'></div>"+`${S.q("0.69","mol","H2",1)}${S.cf(2,"mol","NH3",3,"mol","H2",0,1)} = 0.46 ${S.u("mol","NH3")}`],
+ ["Convert moles of the limiting reagent into moles of excess reagent (N<sub>2</sub>) consumed, using the mole ratio.",`${S.q("0.69","mol","H2",1)}${S.cf(1,"mol","N2",3,"mol","H2",0,1)} = 0.23 ${S.u("mol","N2")}`],
+ ["Subtract the moles of excess reagent consumed from the starting moles of excess reagent.",`0.34 mol − 0.23 mol = 0.11 ${S.u("mol","N2")}`]])}]);
 A.$("#py-art").innerHTML=S.yieldArt("20.0","17.0","product");
 S.LimitingGame(A.$("#py-host"),{mode:"yield"});
 A.STO.Copper(A.$("#cy-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "The maximum amount of product that can be made is the ___.", "a": "theoretical yield"}, {"s": "The amount of product that is truly produced is the ___.", "a": "actual yield"}, {"s": "The actual yield as a percent of the theoretical yield is the ___.", "a": "percent yield"}]);
 A.QSet(A.$("#qs"),[
- {type:"text",stem:"A student makes aspirin in a lab. The theoretical yield is 42.0 g, and the student collects 35.7 g of aspirin. What is the percent yield?",unit:"%",width:100,check:v=>A.lenient(v,85.0,{sf:3}),explain:"(35.7 ÷ 42.0) × 100 = 85.0%."},
+ {type:"text",stem:"A student makes aspirin in a lab. The theoretical yield is 42.0 g, and the student collects 35.7 g of aspirin. What is the percent yield?",unit:"%",width:100,check:v=>A.lenient(v,85.0,{sf:3,calc:{t:[35.7,100],b:[42],N:3,sf:3}}),explain:"(35.7 ÷ 42.0) × 100 = 85.0%."},
  {type:"mc",stem:"Which statement describes the theoretical yield?",choices:["the amount of product collected in the lab","the maximum amount of product that can form from the limiting reagent","the amount of excess reagent left over","the mass of all of the reactants"],ans:2,explain:"Theoretical yield is the maximum product, calculated from the limiting reagent."},
  {type:"mc",stem:"Which is a likely reason for a percent yield below 100%?",choices:["Some product was lost while it was filtered and transferred.","The balanced equation was used to find the mole ratio.","The limiting reagent was used to calculate the theoretical yield.","The product was weighed on a balance."],ans:1,explain:"Product lost in transfers (or a reaction that does not go to completion) lowers the actual yield."},
- {type:"text",stem:"A student calculates a theoretical yield of 1.27 g of copper but collects only 1.14 g. What is the percent yield?",unit:"%",width:100,check:v=>A.lenient(v,89.8,{sf:3}),explain:"(1.14 g ÷ 1.27 g) × 100 = 89.8%."}]);
+ {type:"text",stem:"A student calculates a theoretical yield of 1.27 g of copper but collects only 1.14 g. What is the percent yield?",unit:"%",width:100,check:v=>A.lenient(v,89.8,{sf:3,calc:{t:[1.14,100],b:[1.27],N:3,sf:3}}),explain:"(1.14 g ÷ 1.27 g) × 100 = 89.8%."}]);
+/* a typed number: x with rounding room, then the common mistakes, then a general hint */
+const H=(v,x,sf,hint,wrong,calc)=>{ const r=A.lenient(v,x,{sf,calc}); if(r!==false) return r; const n=A.parseTyped(String(v)), w=n&&wrong.find(k=>Math.abs(n.v/k[0]-1)<.012); return w?w[1]:hint; };
+A.RegentsSet(A.$("#qs"),[{title:"Making Aspirin in the Lab",intro:"<p>Students can make aspirin, C<sub>9</sub>H<sub>8</sub>O<sub>4</sub>, from salicylic acid, C<sub>7</sub>H<sub>6</sub>O<sub>3</sub>. The aspirin forms as wet crystals, which are filtered, washed and dried.</p><p class=\"eq-main\">C<sub>7</sub>H<sub>6</sub>O<sub>3</sub> + C<sub>4</sub>H<sub>6</sub>O<sub>3</sub> → C<sub>9</sub>H<sub>8</sub>O<sub>4</sub> + C<sub>2</sub>H<sub>4</sub>O<sub>2</sub></p><p>A student uses 2.00 g of salicylic acid and an excess of the other reactant.</p><div class=\"tbl-wrap\"><table class=\"nt\" style=\"margin:6px auto\"><tr><th>Substance</th><th>Molar mass (g/mol)</th></tr><tr><td>salicylic acid, C<sub>7</sub>H<sub>6</sub>O<sub>3</sub></td><td>138.13</td></tr><tr><td>aspirin, C<sub>9</sub>H<sub>8</sub>O<sub>4</sub></td><td>180.17</td></tr></table></div><p class=\"muted\" style=\"font-size:14px;text-align:center;text-indent:0\">Source: <a href=\"https://edu.rsc.org/download?ac=525943\" target=\"_blank\" rel=\"noopener\">Royal Society of Chemistry, The Preparation of Aspirin</a></p>",qs:[
+ {type:"mc",stem:"Which substance is the limiting reagent?",choices:["C<sub>7</sub>H<sub>6</sub>O<sub>3</sub>","C<sub>4</sub>H<sub>6</sub>O<sub>3</sub>","C<sub>9</sub>H<sub>8</sub>O<sub>4</sub>","C<sub>2</sub>H<sub>4</sub>O<sub>2</sub>"],ans:1,why:["","This reactant is in excess, so some of it is left over.","This is a product.","This is a product."],explain:"The other reactant is in excess, so the salicylic acid runs out first."},
+ {type:"text",stem:"What is the theoretical yield of aspirin, in grams?",unit:"g",width:110,check:v=>H(v,2.61,3,"Convert grams of salicylic acid to moles, use the mole ratio, and then convert to grams of aspirin.",[[1.53,"You switched the two molar masses."],[0.0145,"This is the number of moles. Convert it to grams of aspirin."],[2.00,"This is the mass of salicylic acid."]],[{t:[2,180.17],b:[138.13],N:3,sf:3},{t:[2,180],b:[138],N:3,sf:3}]),explain:"2.00 g ÷ 138.13 g/mol = 0.0145 mol; the mole ratio is 1 to 1; 0.0145 mol × 180.17 g/mol = 2.61 g."},
+ {type:"cr",stem:"The student weighs the crystals before they are dry. The mass is 3.05 g. Calculate the percent yield, and explain why it is more than 100%.",parts:["Percent yield","Explanation"],model:["(3.05 g ÷ 2.61 g) × 100 = 117%","The crystals were still wet, so the balance also measured the mass of the water."],noCredit:"An answer that says that extra aspirin was made."}]}],{fixed:true,start:A.$$("#qs .q").length+1});
 
 })();</script>
+<script src="calc-builder.js?v=389c0f52f0"></script>
+<script src="calc-questions.js?v=3472153167"></script>
+<script>AS.CALCPAD.lesson(document.getElementById("calcpad-host"),"s-yield");</script>
 <script>AS.U3.addSources("s-yield");AS.completion(document.querySelector(".wrap"),"s-yield");AS.chrome("s-yield");</script>
 </body>
 </html>
