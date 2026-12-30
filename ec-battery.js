@@ -21,21 +21,23 @@ B.bench=(o={},lab="")=>{ const u=o.u||0; let s="";
     s+=Q.inside(bk,bx,by,inn)+(o.zn?t(sx-32,68,"Zn",{fs:18,w:800}):"")+t(bx+95,by+244,"Copper(II) nitrate solution",{fs:16,w:700});
     return T.svg(300,344,s,lab||"Lab setup"); }
   const run=!!o.run; s+=Q.cell2({left:o.zn?"Zn":null,right:o.cu?"Cu":null,wl:24-6*u,coatR:u>0?{m:"Cu",u}:null,cL:ZL,cR:lerpHex(CL,"#8ecbfa",u),dev:o.dev||null,on:run,turn:run&&o.dev==="motor"?(o.ms||0)*.35:20,bridge:o.bridge}).g;
-  if(o.zn) s+=t(G.xl-32,G.top+18,"Zn",{fs:18,w:800}); if(o.cu) s+=t(G.xr+34,G.top+18,"Cu",{fs:18,w:800});
-  if(o.bridge) s+=t(W/2,G.sy+38,"Salt bridge",{fs:16,w:700});
-  s+=t(G.lx+G.bw/2,H-8,"Zinc nitrate solution",{fs:16,w:700})+t(G.rx+G.bw/2,H-8,"Copper(II) nitrate solution",{fs:16,w:700});
+  const big=innerWidth<=560; if(o.zn) s+=t(G.xl-(big?38:32),G.top+18,"Zn",{fs:big?26:18,w:800}); if(o.cu) s+=t(G.xr+(big?40:34),G.top+18,"Cu",{fs:big?26:18,w:800});
+  if(o.bridge) s+=big?t(W/2,G.sy+44,"Salt",{fs:25,w:700})+t(W/2,G.sy+71,"bridge",{fs:25,w:700}):t(W/2,G.sy+38,"Salt bridge",{fs:16,w:700});
+  /* on a phone the picture shrinks, so the words are drawn larger and the names of the solutions take two lines */
+  const nm=(x,a)=>big?t(x,H,a,{fs:25,w:700})+t(x,H+27,"solution",{fs:25,w:700}):t(x,H-8,a+" solution",{fs:16,w:700});
+  s+=nm(G.lx+G.bw/2,"Zinc nitrate")+nm(G.rx+G.bw/2,"Copper(II) nitrate");
   if(run){ const pt=Q.cell2.path(o.dev); for(let k=0;k<9;k++){ const [x,y]=along(pt.p,((o.ms||0)/4000+k/9)%1); if(Math.abs(x-W/2)<pt.hide+8) continue; s+=A.P.electron(+f1(x),+f1(y),7); }
     /* ions in the salt bridge start in the middle and go to opposite sides */
     if(o.bridge){ const a=(G.sr-G.sl)/2, dn=G.sb-24-G.sy, P2=d=>[[W/2,G.sy],[W/2+d*a,G.sy],[W/2+d*a,G.sy+dn]]; [["K",1],["NO3",-1]].forEach(([e,d])=>{ for(let k=0;k<3;k++){ const z=((o.ms||0)/6200+k/3)%1, p=along(P2(d),.07+.93*z); s+=at(p[0],p[1],e==="K"?.3:.25,P.ion(e,0,0),cl(z*8)*cl((1-z)*8)); } }); } }
   [[G.xl+44,306],[G.xl+84,336],[G.xl+44,366]].slice(0,o.nq||0).forEach(p=>s+=chg(p[0],p[1],"+",13)); [[G.xr-44,306],[G.xr-84,336],[G.xr-44,366]].slice(0,o.nq||0).forEach(p=>s+=chg(p[0],p[1],"−",13));
   if(o.spots) s+=SPOTS.filter(k=>o.spots[k[0]]).map(([k,x,y,r])=>{ const on=o.zoom===k, q=r*.71; return `<g data-zm="${k}" data-ov="ok" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="${r}" fill="${on?"#40BAD2":"#fff"}" fill-opacity="${on?.22:.01}" stroke="#fff" stroke-width="6"/><path d="M${f1(x+q)} ${f1(y+q)}l11 11" stroke="#fff" stroke-width="10" stroke-linecap="round"/><path d="M${f1(x+q)} ${f1(y+q)}l11 11" stroke="#0E5F72" stroke-width="6" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#0E5F72" stroke-width="${on?4.4:2.6}"/></g>`; }).join("");
-  return T.svg(W,H,s,lab||"Lab setup"); };
+  return T.svg(W,H+(big?36:0),s,lab||"Lab setup"); };
 
 /* ---------- the particles at the metal surface ----------
    The metal is a slab with one row of surface atoms. Electrons move through the slab behind the atoms. */
 const ZH=236, R=17, PIT=50, Y0=43, row=i=>Y0+i*PIT, GY=row(1)+PIT/2;
 const zn2=(x,y)=>P.atom(x,y,R,"Zn")+chg(x+15,y-15,"2+"), cu2=(x,y,d=1)=>P.atom(x,y,R,"Cu")+chg(x+15*d,y-15,"2+");
-const pane=(w,liq,metal,right,g,name)=>{ const id="bkp"+(++ID), sx=right?w-94:0; return `<clipPath id="${id}"><rect x="2" y="2" width="${w-4}" height="${ZH-4}" rx="14"/></clipPath><g clip-path="url(#${id})"><rect width="${w}" height="${ZH}" fill="${liq}"/><rect x="${sx}" width="94" height="${ZH}" fill="${metal==="Zn"?"#dbe4ec":"#ffcdac"}"/>${g}</g><rect x="2" y="2" width="${w-4}" height="${ZH-4}" rx="14" fill="none" stroke="${INK}" stroke-width="2.4"/>`+t(w/2,ZH+20,name,{fs:15,w:700}); };
+const pane=(w,liq,metal,right,g,name)=>{ const id="bkp"+(++ID), sx=right?w-94:0; return `<clipPath id="${id}"><rect x="2" y="2" width="${w-4}" height="${ZH-4}" rx="14"/></clipPath><g clip-path="url(#${id})"><rect width="${w}" height="${ZH}" fill="${liq}"/><rect x="${sx}" width="94" height="${ZH}" fill="${metal==="Zn"?"#dbe4ec":"#ffcdac"}"/>${g}</g><rect x="2" y="2" width="${w-4}" height="${ZH-4}" rx="14" fill="none" stroke="${INK}" stroke-width="2.4"/>`+t(w/2,ZH+20,innerWidth<=560?name.replace(/^Surface of the (.)/,(m,c)=>c.toUpperCase()):name,{fs:innerWidth<=560?22:15,w:700}); };
 const el=(x,y)=>A.P.electron(+f1(x),+f1(y),6.5), ZXP=70;
 const surf=(x,e,skip)=>[0,1,2,3].filter(i=>i!==skip).map(i=>P.atom(x,row(i),R,e)).join("");
 B.oneZoom=(u,w=360)=>{ /* 0–.3 the copper ion arrives, .35–.55 two electrons cross, .55–.9 the zinc ion leaves */
@@ -49,7 +51,7 @@ B.twoZoom=(u,run)=>{ const w=268, gap=24, e=seg(u,.08,.42), go=seg(u,.42,.9), to
   return T.svg(2*w+gap,ZH+28,pane(w,"#e4f6ff","Zn",false,l,"Surface of the zinc strip")+`<g transform="translate(${w+gap} 0)">${pane(w,"#c7e3ff","Cu",true,r,"Surface of the copper strip")}</g>`,run?"Zinc atoms lose electrons into the strip and become zinc ions. Copper(II) ions gain electrons from the other strip and become copper atoms.":"No electrons are being transferred."); };
 
 /* one part of the cell, close up. k = zn, cu, wire, dev or bridge; run = electrons are moving; ms = clock; motor = the device is a motor */
-const ZW=560, frame=(liq,g,name)=>{ const id="bkp"+(++ID); return `<clipPath id="${id}"><rect x="2" y="2" width="${ZW-4}" height="${ZH-4}" rx="14"/></clipPath><g clip-path="url(#${id})"><rect width="${ZW}" height="${ZH}" fill="${liq}"/>${g}</g><rect x="2" y="2" width="${ZW-4}" height="${ZH-4}" rx="14" fill="none" stroke="${INK}" stroke-width="2.4"/>`+t(ZW/2,ZH+20,name,{fs:15,w:700}); };
+const ZW=560, frame=(liq,g,name)=>{ const id="bkp"+(++ID); return `<clipPath id="${id}"><rect x="2" y="2" width="${ZW-4}" height="${ZH-4}" rx="14"/></clipPath><g clip-path="url(#${id})"><rect width="${ZW}" height="${ZH}" fill="${liq}"/>${g}</g><rect x="2" y="2" width="${ZW-4}" height="${ZH-4}" rx="14" fill="none" stroke="${INK}" stroke-width="2.4"/>`+t(ZW/2,ZH+20,name,{fs:innerWidth<=560?22:15,w:700}); };
 const rnd=i=>((i*7919+37)%101)/101, wig=(ms,i,a)=>a*Math.sin(ms/260+i*2.1);
 /* electrons move between the rows of metal atoms, toward the right */
 const flow=(run,ms,rows,n)=>rows.map((y,r)=>[...Array(n)].map((_,i)=>{ const z=((run?ms/5200:0)+i/n+r*.37)%1; return el(-14+(ZW+28)*z,y+wig(run?ms:0,i+r*3,5)); }).join("")).join("");
