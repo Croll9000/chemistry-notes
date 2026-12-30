@@ -6195,7 +6195,7 @@ B.ionDipoleArt=(t,o={})=>{ const W=o.w||460, H=o.h||250; let s=`<svg viewBox="0 
       const near= ion>0? at[0] : at[1];
       const ir=ion>0?15:20, d=Math.hypot(near.x-cx,near.y-cy), ux=(near.x-cx)/d, uy=(near.y-cy)/d;
       q+=B.imfLine(cx+ux*(ir+1),cy+uy*(ir+1),near.x-ux*(near.r+1),near.y-uy*(near.r+1),"id",{k:.75});
-      q+=B.atomsDraw(at); const lx=x+Math.cos(a)*(ion>0?24:22), ly=y+Math.sin(a)*(ion>0?24:22);
+      q+=B.atomsDraw(at); /* the δ+ sits beside the hydrogen that faces the ion, on the side away from the other hydrogen */ const e=a+(Math.sin(Math.atan2(at[2].y-cy,at[2].x-cx)-Math.atan2(near.y-cy,near.x-cx))>0?-1:1)*Math.PI/2, lx=near.x+Math.cos(e)*17, ly=near.y+Math.sin(e)*17;
       lab+= ion>0? qlab(at[0].x+Math.cos(a+Math.PI/2)*21,at[0].y+Math.sin(a+Math.PI/2)*21+4,"δ−",10.5) : qlab(lx,ly+4,"δ+",10.5); }
     return q+lab+B.ion(cx,cy,ion>0,{r:ion>0?15:20}); };
   s+=ring(W*.28,H/2,1,t*.25)+ring(W*.72,H/2,-1,-t*.2);
