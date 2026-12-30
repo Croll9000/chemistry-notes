@@ -175,7 +175,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=9e235f5bc3"></script>
+<script src="site.js?v=d9d457957d"></script>
 <script>(function(){
 
 const A=AS, U=A.U1;
@@ -191,7 +191,7 @@ const netTxt=(p,n)=>`<i class="math" style="text-align:center">net charge = posi
 A.$("#net1").innerHTML=chargeBox(3,2,3)+`<span style="text-align:center;color:var(--ink)">This object possesses 3 positive charges and 2 negative charges.</span>`+netTxt(3,2);
 A.$("#net2").innerHTML=chargeBox(1,4,8)+`<span style="text-align:center;color:var(--ink)">This object possesses 1 positive charge and 4 negative charges.</span>`+netTxt(1,4);
 A.$("#neutral-art").innerHTML=chargeBox(2,2,5)+netTxt(2,2);
-A.$("#c-art").innerHTML=`<svg width="320" height="170" viewBox="0 0 320 170" role="img" aria-label="Two charges with equal and opposite forces"><text x="60" y="30" text-anchor="middle" font-family="Inter,Arial" font-style="italic" font-size="22" fill="#1b2328">q<tspan dy="5" font-size="14">1</tspan></text><text x="260" y="30" text-anchor="middle" font-family="Inter,Arial" font-style="italic" font-size="22" fill="#1b2328">q<tspan dy="5" font-size="14">2</tspan></text>${Q(60,80,1,28)}${Q(260,80,-1,28)}${arr(92,140,80)}${arr(228,180,80)}<text x="112" y="62" font-family="Inter,Arial" font-style="italic" font-size="20" fill="#1b2328">F</text><text x="200" y="62" font-family="Inter,Arial" font-style="italic" font-size="20" fill="#1b2328">F</text><path d="M60 125V150M260 125V150M60 140H260" stroke="#1b2328" stroke-width="2"/><text x="160" y="166" text-anchor="middle" font-family="Inter,Arial" font-style="italic" font-size="20" fill="#1b2328">d</text></svg>`;
+A.$("#c-art").innerHTML=`<svg width="320" height="170" viewBox="0 0 320 170" role="img" aria-label="Two charges with equal and opposite forces"><text x="60" y="30" text-anchor="middle" font-family="Inter,Arial" font-style="italic" font-size="22" fill="#1b2328">q<tspan dy="5" font-size="14">1</tspan></text><text x="260" y="30" text-anchor="middle" font-family="Inter,Arial" font-style="italic" font-size="22" fill="#1b2328">q<tspan dy="5" font-size="14">2</tspan></text>${Q(60,80,1,28)}${Q(260,80,-1,28)}${arr(92,140,80)}${arr(228,180,80)}<text x="112" y="62" font-family="Inter,Arial" font-style="italic" font-size="20" fill="#1b2328">F</text><text x="200" y="62" font-family="Inter,Arial" font-style="italic" font-size="20" fill="#1b2328">F</text>${A.U3.measure(60,260,116,"d",{fs:20,below:1})}</svg>`;
 /* graphs */
 function graph(kind,o={}){ const C=A.PLOT.C.line; return A.PLOT.html({W:300,H:230,sketch:1,aria:`Graph of force versus ${kind}`,x:{min:0,max:4,title:kind==="charge"?"Charge":"Distance"},y:{min:0,max:4,title:"Force"},lines:[kind==="charge"?{pts:[[0,0],[3.8,3.7]],c:C[0]}:{f:d=>1/(d*d),from:.45,to:4,c:C[1]}],...o}); }
 const ex=(q1,q2,d,F)=>`<div style="border:1.5px solid var(--ink);padding:6px 10px;display:flex;flex-direction:column;align-items:center;background:#fff"><span class="math">q₁ = ${q1}, q₂ = ${q2}, d = ${d}</span><b style="color:var(--ink)">F = ${F}</b></div>`;
