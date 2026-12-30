@@ -60,3 +60,4 @@
 .ac-bk{font-size:28px}#sd svg text[font-size="20"]{font-size:26px}#sd svg text[font-size="11"]{font-size:22px;transform:translateY(8px)}
 .sl-line{font-size:26px}.sl-ml{font-size:23px}.sl-t{display:none}}
 #ps svg{overflow:visible}
+.sc-leg>span>span,.sc-leg>span>span *{display:inline}
