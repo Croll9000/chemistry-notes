@@ -498,20 +498,23 @@ function nucleusDraw(cx,cy,p,n,plan){
     let s=""; for(let i=total-1;i>=0;i--) s+=P[types[i]](cx+pts[i][0],cy+pts[i][1],plan.pr);
     return s;
   }
-  const R=plan.r, ir=R*.27, fs=R*.42;
-  return `<circle cx="${cx}" cy="${cy}" r="${R}" fill="#eef6fb" stroke="#000" stroke-width="${Math.max(1.2,R*.06)}"/>`+
-    P.proton(cx-R*.36,cy-R*.33,ir)+`<text x="${cx-R*.05}" y="${cy-R*.33+fs*.36}" font-size="${fs}" font-weight="800" fill="#0a2f52" font-family="Inter,Arial">${p}</text>`+
-    P.neutron(cx-R*.36,cy+R*.36,ir)+`<text x="${cx-R*.05}" y="${cy+R*.36+fs*.36}" font-size="${fs}" font-weight="800" fill="#0a3d22" font-family="Inter,Arial">${n}</text>`;
+  /* one proton and one neutron, each with its count */
+  /* The symbols and counts are centered left to right as one block, however wide the longer count is. */
+  const R=plan.r, ir=R*.255, dy=R*.385, gap=R*.09, f=v=>v.toFixed(2);
+  const DW=[.692,.441,.638,.657,.688,.634,.662,.588,.664,.662], wOf=v=>[...String(v)].reduce((a,d)=>a+DW[+d],0)-.07;  /* width of the bold digits, in font sizes */
+  const long=Math.max(String(p).length,String(n).length)>2, fs=R*(long?.46:.62), W=2*ir+gap+Math.max(wOf(p),wOf(n))*fs, x0=cx-W/2;
+  const num=(y,v)=>`<text x="${f(x0+2*ir+gap-.035*fs)}" y="${f(y+fs*.36)}" font-size="${f(fs)}" font-weight="800" fill="#1b2328" font-family="Inter,Arial">${v}</text>`;
+  return `<circle cx="${cx}" cy="${cy}" r="${R}" fill="#eef6fb" stroke="#000" stroke-width="${Math.max(1.2,R*.06)}"/>`+P.proton(x0+ir,cy-dy,ir)+num(cy-dy,p)+P.neutron(x0+ir,cy+dy,ir)+num(cy+dy,n);
 }
 A.nucleusSVG = (cx,cy,p,n,opt={}) => nucleusDraw(cx,cy,p,n,nucleusPlan(p,n,opt,opt.maxR??40));
-/* Geometry shared by the drawings and the simulations */
+/* Geometry shared by the drawings and the simulations. The nucleus shows its counts. Pages about the particles themselves pass maxDraw to draw each one. */
 A.bohrGeom = function(o){
   const size=o.size||300, cx=size/2, cy=size/2;
   const sh=o.shells||[], nShells=Math.max(sh.length,o.minShells||0);
   const er0=o.er||Math.max(4.2,Math.min(11,size*.034));
   const rOut=size/2-er0-3;
   const frac=nShells<=1?.42:nShells===2?.36:nShells===3?.3:nShells===4?.23:.19;
-  const plan=nucleusPlan(o.p||0,o.n||0,o,o.step?(o.nucR||26):rOut*frac);
+  const plan=nucleusPlan(o.p||0,o.n||0,Object.assign({maxDraw:0},o),o.step?(o.nucR||26):rOut*frac);
   const nr=plan.r;
   const avail=Math.max(10,rOut-nr-er0*.4);
   let step=o.step|| (nShells? avail/(nShells-1+0.9) : 30);
@@ -577,11 +580,11 @@ A.bohrSVG = function(o){
 };
 /* The one Bohr model used on every interactive periodic table (all units).
    Fixed geometry: same nucleus size and same spacing between energy levels for every element, so more energy levels = larger drawing.
-   Nucleus: every proton and neutron is drawn when there are 16 particles or fewer; above that, the counts are listed.
+   Nucleus: one proton and one neutron, each with its count.
    Atoms past krypton (more than 4 energy levels) show only their valence electrons. */
 A.TB_SIZE=390;
 A.tableBohr = (Z, o={}) => { const e=A.EL[Z], ch=o.charge||0, sh=o.shells||(ch?A.ionShells(Z,ch):A.shells(Z)), big=sh.length>4;
-  const svg=A.bohrSVG(Object.assign({p:Z,n:e.A-Z,shells:sh,size:A.TB_SIZE,step:22,nucR:26,er:6.5,maxDraw:16,pr:9,valenceOnly:big,label:`Bohr model of ${e.name}${ch?" ion":""}`},o.opts||{}));
+  const svg=A.bohrSVG(Object.assign({p:Z,n:e.A-Z,shells:sh,size:A.TB_SIZE,step:22,nucR:26,er:6.5,valenceOnly:big,label:`Bohr model of ${e.name}${ch?" ion":""}`},o.opts||{}));
   const n=Math.max(sh.length,1), D=Math.round(2*(26+4+22*n+6.5+8)), c=A.TB_SIZE/2, svg2=svg.replace(`viewBox="0 0 ${A.TB_SIZE} ${A.TB_SIZE}" width="${A.TB_SIZE}" height="${A.TB_SIZE}"`,`viewBox="${c-D/2} ${c-D/2} ${D} ${D}" width="${D}" height="${D}"`);
   return `<div class="tb">${svg2}${big?`<div class="tb-note">Only the valence electrons are shown.</div>`:""}</div>`; };
 A.bohrFor = (Z, opt={}) => A.bohrSVG(Object.assign({p:Z, n:A.EL[Z].A-Z, shells:A.shells(Z), label:`Bohr model of ${A.EL[Z].name}`}, opt));
@@ -2924,15 +2927,12 @@ P.ionTsp=(sym,c)=> c===0? sym : `${sym}<tspan baseline-shift="super" font-size="
        electrons:"all"|"valence"|false, nr (nucleus radius, fixed), er (electron radius), tint ("red"|"green"|"purple"|"gray"|null), label}
    The nucleus never changes size. Only the shells move in or out. */
 const TINT={red:"#fde8e8",green:"#e5f6ea",purple:"#f1e8f8",gray:"#f2f4f5",blue:"#e6f0fb"};
-P.NR=15; P.ER=6;
+P.NR=22; P.ER=6;
 /* mass number of the most abundant isotope (or the best-known one when none is stable) */
 const MASS=[0,1,4,7,9,11,12,14,16,19,20,23,24,27,28,31,32,35,40,39,40,45,48,51,52,55,56,59,58,63,64,69,74,75,80,79,84,85,88,89,90,93,98,98,102,103,106,107,114,115,120,121,130,127,132,133,138,139,140,141,142,145,152,153,158,159,164,165,166,169,174,175,180,181,184,187,192,193,195,197,202,205,208,209,209,210,222,223,226,227,232,231,238];
 P.massNo=Z=>MASS[Z]||A.EL[Z].A;
-/* the nucleus: 20 or fewer protons and neutrons are all drawn. A larger nucleus is one proton and one neutron, and the isotope symbol under the atom gives the counts. */
-P.nucleus=(cx,cy,p,nr=P.NR)=>{ const m=P.massNo(p), hit=`<circle cx="${cx}" cy="${cy}" r="${nr}" fill="#fff" fill-opacity="0"/>`;  /* the gaps between the particles can be grabbed too */
-  if(m===1) return `<g class="nuc">${hit}${A.P.proton(cx,cy,nr*.42)}</g>`;
-  if(m<=20){ const pr=Math.min(nr*.42,(nr+3.5)/(.92*Math.sqrt(m)+1)); return `<g class="nuc">${hit}${A.nucleusSVG(cx,cy,p,m-p,{maxDraw:20,maxR:nr+3.6,size:300,pr})}</g>`; }
-  return `<g class="nuc"><circle cx="${cx}" cy="${cy}" r="${nr}" fill="#eef6fb" stroke="#1b2328" stroke-width="1.4"/>${A.P.proton(cx-nr*.41,cy,nr*.42)}${A.P.neutron(cx+nr*.43,cy,nr*.42)}</g>`; };
+/* the nucleus: one proton and one neutron, each with its count */
+P.nucleus=(cx,cy,p,nr=P.NR)=>`<g class="nuc">${A.nucleusSVG(cx,cy,p,P.massNo(p)-p,{maxDraw:0,R:nr})}</g>`;
 /* isotope symbol in a drawing. The whole symbol, with any words after it, is centered on x (or starts at x with a:"start"). o: {q: charge, fs, after: words, afs: size of the words, c: color of the words} */
 P.isoT=(x,y,Z,o={})=>{ const fs=o.fs||22, ns=fs*.58, m=String(P.massNo(Z)), sym=A.EL[Z].sym, q=o.q||0, ch=q?(Math.abs(q)>1?Math.abs(q):"")+(q>0?"+":"−"):"", afs=o.afs||fs*.72;
   const cw=(t,f)=>[...t].reduce((a,k)=>a+(/[MWm]/.test(k)?.9:/[A-Z]/.test(k)?.72:/[li.,: 1]/.test(k)?.36:.6),0)*f, nw=Math.max(m.length,String(Z).length)*ns*.64, sw=cw(sym,fs), qw=ch?ch.length*ns*.64+1:0, aw=o.after?cw(o.after,afs)+fs*.35:0;
@@ -3010,10 +3010,10 @@ P.arrowSVG=(c)=>`<svg width="96" height="36" viewBox="0 0 96 36" aria-hidden="tr
 /* ---------- trend figures: a period drawn as a horizontal row, a group as a vertical column, with a locator table ----------
    o: {k (px per pm), label (Z=>text), title, color, electrons ("valence"|"all"|false)} */
 const VNOTE=o=>(o.electrons??"valence")==="valence"?`<span class="muted" style="font-size:14px">Only valence electrons are shown.</span>`:"";
-P.rowFig=(Zs,o={})=>{ const k=o.k||.5, gap=18; let x=10, s=""; const H=Math.max(...Zs.map(Z=>(A.EL[Z].radius||32)*k))*2+84;
+P.rowFig=(Zs,o={})=>{ const k=o.k||.72, gap=18; let x=10, s=""; const H=Math.max(...Zs.map(Z=>(A.EL[Z].radius||32)*k))*2+84;
   Zs.forEach(Z=>{ const e=A.EL[Z], r=Math.max((e.radius||32)*k,P.NR+10); x+=r+P.ER; s+=P.atom({cx:x,cy:H/2-22,r,shells:A.shells(Z),p:Z,tint:P.tintOf(Z),electrons:o.electrons??"valence"})+P.isoT(x,H-24,Z,{fs:20})+T(x,H-5,o.label?o.label(Z):`${e.radius} pm`,{fs:14}); x+=r+P.ER+gap; });
   const W=x; return `<div class="fig-pair"><div class="col"><svg viewBox="0 0 ${W} ${H+24}" width="${W}" style="max-width:100%" role="img" aria-label="${o.title||"atoms in a period"}">${s}${P.arrow(20,H+13,W-20,H+13,{c:"#2E75D6",w:6})}</svg>${o.title?`<b style="color:#005ea3">${o.title}</b>`:""}${VNOTE(o)}</div><div class="loc">${P.locPT(Zs,{w:380})}</div></div>`; };
-P.colFig=(Zs,o={})=>{ const k=o.k||.42, gap=14; let y=10, s=""; const Wd=Math.max(...Zs.map(Z=>(A.EL[Z].radius||32)*k))*2+30, W=Wd+150;
+P.colFig=(Zs,o={})=>{ const k=o.k||.5, gap=14; let y=10, s=""; const Wd=Math.max(...Zs.map(Z=>(A.EL[Z].radius||32)*k))*2+30, W=Wd+150;
   Zs.forEach(Z=>{ const e=A.EL[Z], r=Math.max((e.radius||32)*k,P.NR+10); y+=r+P.ER; s+=P.atom({cx:Wd/2+20,cy:y,r,shells:A.shells(Z),p:Z,tint:P.tintOf(Z),electrons:o.electrons??"valence"})+P.isoT(Wd+40,y+6,Z,{fs:22,a:"start",after:o.label?o.label(Z):`${e.radius} pm`,afs:16}); y+=r+P.ER+gap; });
   const H=y; return `<div class="fig-pair"><div class="col"><svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%" role="img" aria-label="${o.title||"atoms in a group"}">${P.arrow(10,14,10,H-10,{c:"#E00000",w:6})}${s}</svg>${o.title?`<b style="color:#c40000">${o.title}</b>`:""}${VNOTE(o)}</div><div class="loc">${P.locPT(Zs,{w:380})}</div></div>`; };
 /* bar chart of a property for a list of elements, with a locator table beside it */
@@ -3192,7 +3192,7 @@ P.IonGame=function(host){
    <div class="ig-row"><div id="ig-atom" class="ig-box"></div><div id="ig-arrow" class="ig-arrow"></div><div id="ig-ion" class="ig-box"></div></div>
    <div class="kv" id="ig-kv" style="margin:6px auto 0"></div>`;
   LIST.forEach(s=>{ const b=A.h("button",{type:"button","aria-pressed":String(s===sym)},s); b.onclick=()=>{ sym=s; d=0; A.$$("#ig-seg button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); draw(); }; A.$("#ig-seg").appendChild(b); });
-  const sc=P.scale(220,132), BW=320;
+  const sc=P.scale(220,172), BW=400;
   const box=(inner,lbl)=>`<svg viewBox="0 0 ${BW} ${BW}" width="${BW}" style="max-width:100%;touch-action:none" role="img" aria-label="${lbl}">${inner}</svg>`;
   function draw(msg){ const el=A.bySym[sym.toLowerCase()], Z=el.Z, [q,rion]=A.IONR[sym], ne=Z+d, charge=-d, done=charge===q;
     const nAt=A.shells(Z).length, sh=A.shells(ne).filter(x=>x>0), shPad=sh.slice(); while(shPad.length<nAt) shPad.push(0);
@@ -3250,7 +3250,7 @@ P.IonizeGame=function(host){
   const $=k=>g.stage.querySelector(`[data-r="${k}"]`);
   LIST.forEach(z=>{ const b=A.h("button",{type:"button","aria-pressed":String(z===Z)},A.EL[z].sym); b.onclick=()=>{ Z=z; A.$$("button",$("seg")).forEach(x=>x.setAttribute("aria-pressed",String(x===b))); reset(); }; $("seg").appendChild(b); });
   const need=()=> removed===0? A.EL[Z].ie : (IE_NEXT[Z]||[])[removed-1];
-  const W=440, cx=140, cy=W/2-30, sc=P.scale(200,115);
+  const W=440, cx=160, cy=W/2-30, sc=P.scale(200,142);
   /* photons: each one travels from the right toward the electron; when it arrives, its energy is added */
   let photons=[], holding=false, lastSpawn=0, raf=null, flying=0;
   const dE=()=>{ const N=need(); return N>4000? N/30 : 120; };
@@ -5375,7 +5375,7 @@ B.BondSeries=function(host){
   let set="hx", idx=0;
   const g=A.Game(host,{how:"Choose a set of bonds, then click each bond. Atoms are drawn to scale, with their electron shells and valence electrons. Compare the bond length and the energy needed to break the bond.",score:false});
   g.seg("Compare",Object.entries(B.SERIES).map(([k,v])=>[k,v.lab]),set,v=>{ set=v; idx=0; tabs(); draw(); });
-  g.stage.innerHTML=`<div class="qc-o bs-tabs" style="margin-bottom:8px"></div><svg class="sim" viewBox="0 0 580 300" role="img" aria-label="Two bonded atoms drawn to scale with electron shells, lone pairs, bond length and bond energy"></svg><div class="tbl-wrap bs-tbl"></div>`;
+  g.stage.innerHTML=`<div class="qc-o bs-tabs" style="margin-bottom:8px"></div><svg class="sim" viewBox="0 0 580 345" role="img" aria-label="Two bonded atoms drawn to scale with electron shells, lone pairs, bond length and bond energy"></svg><div class="tbl-wrap bs-tbl"></div>`;
   const svg=g.stage.querySelector("svg");
   const rad=sym=>({H:37,C:77,N:75,O:73,F:71,Cl:99,Br:114,I:133}[sym]), per=sym=>({H:1,C:2,N:2,O:2,F:2,Cl:3,Br:4,I:5}[sym]);
   function tabs(){ const t=g.stage.querySelector(".bs-tabs"), S=B.SERIES[set]; t.innerHTML=S.items.map((it,i)=>`<button type="button" data-i="${i}"${i===idx?' class="sel"':""}>${it[0]}</button>`).join("");
@@ -5386,9 +5386,9 @@ B.BondSeries=function(host){
     s+=`<circle cx="${x}" cy="${y}" r="7" fill="#d62828" stroke="#7a1010"/><text x="${x}" y="${y+3.6}" text-anchor="middle" font-family="Inter,Arial" font-size="10" font-weight="900" fill="#fff">+</text>`;
     const dirs=[[0,-1],[0,1],[side,0]].slice(0,lp); dirs.forEach(([dx,dy])=>{ const cx=x+dx*r*.8, cy=y+dy*r*.8, px=dy?1:0, py=dx?1:0; s+=`<ellipse cx="${cx}" cy="${cy}" rx="${dy?10:6}" ry="${dy?6:10}" fill="#e6d3f3" stroke="#7030A0" stroke-width="1.2"/><circle cx="${cx-px*4}" cy="${cy-py*4}" r="2.8" fill="#000"/><circle cx="${cx+px*4}" cy="${cy+py*4}" r="2.8" fill="#000"/>`; });
     return s; }
-  function draw(){ const S=B.SERIES[set], [lab,a,b,n,L,E]=S.items[idx], [la,lb]=S.lp[idx], k=.72, ra=rad(a)*k, rb=rad(b)*k, y=128, X1=200-L*k/2, X2=X1+L*k;
-    let s=`<defs><radialGradient id="bsg" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9e6ee"/></radialGradient><marker id="rpa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#F28C28"/></marker></defs><rect width="580" height="300" fill="#fff"/>`;
-    s+=B.bohrAtomPair(a,b,L,{k,n,la,lb,x0:X1-ra-11,y,er:5,nr:13}).g;
+  function draw(){ const S=B.SERIES[set], [lab,a,b,n,L,E]=S.items[idx], [la,lb]=S.lp[idx], k=set==="x2"?.72:.95, ra=rad(a)*k, rb=rad(b)*k, y=140, X1=220-L*k/2, X2=X1+L*k;
+    let s=`<defs><radialGradient id="bsg" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9e6ee"/></radialGradient><marker id="rpa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#F28C28"/></marker></defs><rect width="580" height="345" fill="#fff"/>`;
+    s+=B.bohrAtomPair(a,b,L,{k,n,la,lb,x0:X1-ra-11,y,er:5,vpair:n===1}).g;
 
     const yl=y+Math.max(ra,rb)+33; s+=A.U3.isoT(X1,yl,A.bySym[a.toLowerCase()].Z)+A.U3.isoT(X2,yl,A.bySym[b.toLowerCase()].Z);
     const yb=yl+30; s+=`<path d="M${X1} ${yb-8}V${yb+4}M${X2} ${yb-8}V${yb+4}M${X1} ${yb-2}H${X2}" stroke="#2E75D6" stroke-width="2.5"/><text x="${(X1+X2)/2}" y="${yb-8}" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="800" fill="#005ea3">${L} pm</text>`;
@@ -5607,7 +5607,7 @@ B.Bench=function(host){
 /* two bonded atoms in the site's standard atom style (solid energy levels, protons and neutrons in the nucleus, red electrons), drawn to scale.
    Only valence electrons are drawn: shared pairs between the nuclei and lone pairs on the outside. */
 B.bohrAtomPair=(a,b,L,o={})=>{ const P=A.U3, Za=A.bySym[a.toLowerCase()].Z, Zb=A.bySym[b.toLowerCase()].Z, rad=s=>({H:37,C:77,N:75,O:73,F:71,Cl:99,Br:114,I:133}[s]);
-  const k=o.k||.6, n=o.n||1, la=o.la||0, lb=o.lb||0, ra=rad(a)*k, rb=rad(b)*k, er=o.er||5, nr=o.nr||13, pad=er+6;
+  const k=o.k||.6, n=o.n||1, la=o.la||0, lb=o.lb||0, ra=rad(a)*k, rb=rad(b)*k, er=o.er||5, nr=o.nr||18, pad=er+6;
   const x1=(o.x0||20)+ra+pad, x2=x1+L*k, y=o.y||(Math.max(ra,rb)+pad+6);
   const atom=(x,Z,r,lp,side)=>{ const sh=A.shells(Z), rr=P.shellRadii(sh.length,r,nr); let q=rr.map(R=>`<circle cx="${x}" cy="${y}" r="${R.toFixed(1)}" fill="none" stroke="${A.VIS.RING}" stroke-width="1.3"/>`).join("");
     q+=P.nucleus(x,y,Z,nr); const R=rr[rr.length-1];

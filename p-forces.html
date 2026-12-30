@@ -148,7 +148,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=f55e45e15c"></script>
+<script src="site.js?v=0180caa32e"></script>
 <script>(function(){
 
 const A=AS, P=A.U3, T=P.T;
@@ -165,7 +165,7 @@ A.$("#sh-art").innerHTML=`<div class="fig-pair"><div class="col" style="gap:6px"
 A.$("#shield-art").innerHTML=(()=>{ const cx=170, cy=135, r1=46, r2=112; let s=`<svg viewBox="0 0 650 270" width="650" style="max-width:100%" role="img" aria-label="Lithium atom: the nucleus attracts the valence electron while the two inner electrons repel it">`;
   s+=`<circle cx="${cx}" cy="${cy}" r="${r1+16}" fill="#2E75D6" opacity=".12"/>`;
   s+=`<circle cx="${cx}" cy="${cy}" r="${r1}" fill="none" stroke="${A.VIS.RING}" stroke-width="1.4"/><circle cx="${cx}" cy="${cy}" r="${r2}" fill="none" stroke="${A.VIS.RING}" stroke-width="1.4"/>`;
-  s+=A.nucleusSVG(cx,cy,3,4,{maxR:22});
+  s+=A.nucleusSVG(cx,cy,3,4,{maxDraw:0,R:22});
   const inner=[[cx+r1*Math.cos(-1.2),cy+r1*Math.sin(-1.2)],[cx+r1*Math.cos(1.2),cy+r1*Math.sin(1.2)]], vx=cx+r2, vy=cy;
   inner.forEach(([x,y])=>{ s+=E(x,y,10); });
   s+=E(vx,vy,11);

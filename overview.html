@@ -127,12 +127,12 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=f55e45e15c"></script>
+<script src="site.js?v=0180caa32e"></script>
 <script>(function(){
 
 const A=AS;
-A.$("#hero").innerHTML=A.bohrSVG({p:2,n:2,shells:[2],size:220,solid:true,label:"Helium-4"})+A.legendHTML().replace('class="legend"','class="legend" style="flex-direction:column;align-items:flex-start;gap:8px;margin-left:10px"');
-A.$("#he-fig").innerHTML=A.legendHTML().replace('class="legend"','class="legend" style="flex-direction:column;align-items:flex-start;gap:10px"')+`<div class="col">${A.iso({A:4,Z:2,sym:"He",cls:"mid"})}${A.bohrSVG({p:2,n:2,shells:[2],size:270,solid:true,callouts:true,label:"Helium-4 atom with the nucleus and energy level labeled"})}</div>`;
+A.$("#hero").innerHTML=A.bohrSVG({p:2,n:2,shells:[2],size:220,maxDraw:20,solid:true,label:"Helium-4"})+A.legendHTML().replace('class="legend"','class="legend" style="flex-direction:column;align-items:flex-start;gap:8px;margin-left:10px"');
+A.$("#he-fig").innerHTML=A.legendHTML().replace('class="legend"','class="legend" style="flex-direction:column;align-items:flex-start;gap:10px"')+`<div class="col">${A.iso({A:4,Z:2,sym:"He",cls:"mid"})}${A.bohrSVG({p:2,n:2,shells:[2],size:270,maxDraw:20,solid:true,callouts:true,label:"Helium-4 atom with the nucleus and energy level labeled"})}</div>`;
 A.$("#sym-p").innerHTML=A.iso({A:1,Z:1,sym:"p"}); A.$("#sym-n").innerHTML=A.iso({A:1,Z:0,sym:"n"}); A.$("#sym-e").innerHTML=A.iso({sym:"e",charge:-1});
 A.$("#rt-p").innerHTML=A.iso({A:1,Z:1,sym:"H"}); A.$("#rt-p2").innerHTML=A.iso({A:1,Z:1,sym:"p"}); A.$("#rt-n").innerHTML=A.iso({A:1,Z:0,sym:"n"});
 
