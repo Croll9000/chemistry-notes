@@ -2938,7 +2938,8 @@ P.massNo=Z=>MASS[Z]||A.EL[Z].A;
 P.nucleus=(cx,cy,p,nr=P.NR)=>`<g class="nuc">${A.nucleusSVG(cx,cy,p,P.massNo(p)-p,{maxDraw:0,R:nr})}</g>`;
 /* isotope symbol in a drawing. The whole symbol, with any words after it, is centered on x (or starts at x with a:"start"). o: {q: charge, fs, after: words, afs: size of the words, c: color of the words} */
 P.isoT=(x,y,Z,o={})=>{ const fs=o.fs||22, ns=fs*.58, m=String(P.massNo(Z)), sym=A.EL[Z].sym, q=o.q||0, ch=q?(Math.abs(q)>1?Math.abs(q):"")+(q>0?"+":"−"):"", afs=o.afs||fs*.72;
-  const cw=(t,f)=>[...t].reduce((a,k)=>a+(/[MWm]/.test(k)?.9:/[A-Z]/.test(k)?.72:/[li.,: 1]/.test(k)?.36:.6),0)*f, nw=Math.max(m.length,String(Z).length)*ns*.64, sw=cw(sym,fs), qw=ch?ch.length*ns*.64+1:0, aw=o.after?cw(o.after,afs)+fs*.35:0;
+  const LW={I:.28,i:.27,l:.27," ":.24,".":.33,":":.33,r:.41,f:.4,t:.37,1:.43,J:.58,L:.57,F:.59,E:.61,M:.93,W:1.04,m:.91,B:.66,P:.65,R:.66,S:.65,Z:.66,T:.67,A:.75,G:.75,H:.75,N:.76,O:.77,V:.75,"→":1,"⁺":.43,"⁻":.43};  /* widths of the bold letters, in font sizes */
+  const cw=(t,f)=>[...t].reduce((a,k)=>a+(LW[k]||(/[A-Z]/.test(k)?.73:.62)),0)*f, nw=Math.max(m.length,String(Z).length)*ns*.64, sw=cw(sym,fs), qw=ch?ch.length*ns*.64+1:0, aw=o.after?cw(o.after,afs)+fs*.35:0;
   const x0=(o.a==="start"?x:x-(nw+2+sw+qw+aw)/2)+nw, F=v=>v.toFixed(1), t=(X,Y,s,f,a,c)=>`<text x="${F(X)}" y="${F(Y)}" text-anchor="${a}" font-size="${F(f)}"${c?` fill="${c}"`:""}>${s}</text>`;
   return `<g class="iso-t" font-family="Inter,Arial" font-weight="700" fill="#1b2328">${t(x0,y-fs*.42,m,ns,"end")}${t(x0,y+fs*.13,Z,ns,"end")}${t(x0+2,y,sym,fs,"start")}${ch?t(x0+3+sw,y-fs*.42,ch,ns,"start"):""}${o.after?t(x0+2+sw+qw+fs*.35,y,o.after,afs,"start",o.c):""}</g>`; };
 P.shellRadii=(n,r,nr=P.NR)=>{ const out=[]; for(let i=0;i<n;i++) out.push(nr+(r-nr)*(i+1)/n); return out; };  /* energy levels equally spaced from the nucleus to the outermost level */
