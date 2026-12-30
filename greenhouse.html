@@ -26,16 +26,16 @@
     <div class="body">
       <div class="prose"><p>The Sun gives off many types of light at once. Almost all of the energy in sunlight comes from three of them: ultraviolet light, visible light and infrared radiation. Visible light makes up just under half of the energy. Most of the rest is infrared, and only a small part is ultraviolet.</p>
 <div class="pr-slot" data-fig="0"></div>
-<p>Before sunlight can warm the ground, it has to pass through the atmosphere. <span class="kr">Each type of light is absorbed by different gases.</span> Most of the visible light passes straight through the air, and some of the infrared radiation is absorbed by water vapor. Very little ultraviolet light gets to the ground, because it is absorbed by oxygen and ozone high in the atmosphere.</p>
+<p>Before sunlight can warm the ground, it has to pass through the atmosphere. <span class="kr">Each type of light is absorbed by different gases.</span> Most of the visible light passes straight through the air, and some of the infrared radiation is absorbed by water vapor. Oxygen and ozone high in the atmosphere absorb the ultraviolet light with the highest energy, but some of the lower-energy ultraviolet light reaches the ground.</p>
 <div class="pr-slot" data-fig="1"></div></div><!--/prose-->
       <ul><li>Most of the energy in sunlight is <span class="kr">visible light</span> and <span class="ko">infrared radiation</span>. A small part is <span class="kp">ultraviolet light</span>.</li>
         <li>Each type of light is absorbed by different gases in the atmosphere.
-          <ul><li>Most visible light reaches the ground.</li><li>Water vapor absorbs some of the infrared radiation.</li><li>Oxygen and ozone absorb most of the ultraviolet light.</li></ul></li></ul>
+          <ul><li>Most visible light reaches the ground.</li><li>Water vapor absorbs some of the infrared radiation.</li><li>Oxygen and ozone absorb the ultraviolet light with the highest energy.</li></ul></li></ul>
       <div class="tbl-wrap"><table class="nt" style="max-width:760px;margin:6px auto"><tr><th>Type of light</th><th>Wavelength</th><th>Energy of each photon</th><th>Effect on us</th></tr>
         <tr><td><b>Ultraviolet</b></td><td>shorter than 400 nm</td><td>highest</td><td>causes sunburn</td></tr>
         <tr><td><b>Visible</b></td><td>400 to 700 nm</td><td>in between</td><td>lets us see</td></tr>
         <tr><td><b>Infrared</b></td><td>longer than 700 nm</td><td>lowest</td><td>feels warm on our skin</td></tr></table></div>
-      <figure id="fg-sun" data-wide="yes"><div class="gh-row" data-pic></div><figcaption>Most of the ultraviolet light is absorbed high in the atmosphere, and most of the visible light reaches the ground.</figcaption></figure>
+      <figure id="fg-sun" data-wide="yes"><div class="gh-row" data-pic></div><figcaption>Some of the ultraviolet light is absorbed high in the atmosphere, and most of the visible light reaches the ground.</figcaption></figure>
     </div>
   </section>
 
@@ -48,11 +48,11 @@
 <p class="pr-def"><span class="def">Ozone Layer</span> – region of the atmosphere that contains most of Earth’s ozone.</p>
 <p>Ultraviolet light from the Sun has enough energy to break the bond in O<sub>2</sub>. Each oxygen atom can then bond with another O<sub>2</sub> molecule and form ozone. When ozone absorbs ultraviolet light, one of its own bonds breaks, and the oxygen atom that comes off can form ozone again.</p>
 <div class="pr-slot" data-fig="0"></div>
-<p>As these reactions repeat, <span class="kp">the ozone layer absorbs most of the Sun’s ultraviolet light</span>, including all of the ultraviolet light with the highest energy. Ultraviolet light causes sunburn and can damage the DNA in our cells, so the ozone layer protects living things on the ground.</p></div><!--/prose-->
+<p>As these reactions repeat, <span class="kp">the ozone layer absorbs the ultraviolet light with the highest energy</span> before it reaches the ground. This light can damage the DNA in our cells, so the ozone layer protects living things. Some ultraviolet light with less energy still reaches the ground, which is why we can get a sunburn.</p></div><!--/prose-->
       <ul><li><span class="def">Ozone Layer</span> – region of the atmosphere that contains most of Earth’s ozone.
           <ul><li>It is about 10 to 50 kilometers above the ground.</li></ul></li>
         <li>Ultraviolet light breaks O<sub>2</sub> into oxygen atoms, which bond with other O<sub>2</sub> molecules to form <span class="kr">ozone, O<sub>3</sub></span>.</li>
-        <li>The ozone layer <span class="kp">absorbs most of the Sun’s ultraviolet light</span>.</li></ul>
+        <li>The ozone layer <span class="kp">absorbs the ultraviolet light with the highest energy</span>.</li></ul>
       <figure id="fg-o3" data-wide="yes"><div class="gh-row" data-pic></div><figcaption>Ozone forms from O<sub>2</sub>, and it is broken apart when it absorbs ultraviolet light.</figcaption></figure>
     </div>
   </section>
@@ -187,12 +187,12 @@ const moving=(sel,draw)=>{ const el=typeof sel==="string"?A.$(sel):sel; let t=0;
 moving("#hero",t=>{ const u=(t%4)/4, vis=Math.min(1,u*8,(1-u)*8); return svg(360,240,sun(62,62,32)+earth(262,150,66)+`<circle cx="262" cy="150" r="80" fill="none" stroke="#9fd0ee" stroke-width="10" opacity=".55"/>`
   +`<g opacity="${vis.toFixed(2)}">`+W.photon(160+u*32,103+u*12,21,{t,w:16,L:42,c:VIS})+`</g>`,"The Sun shining on Earth, which has a thin layer of air around it"); });
 
-/* sunlight on its way to the ground. Photons of each type fall in lanes; o.stop = the height where the gases absorb it. Visible light passes, some infrared is absorbed low in the air, most ultraviolet in the ozone layer */
+/* sunlight on its way to the ground. Photons of each type fall in lanes; o.stop = the height where the gases absorb it. Visible light passes, some infrared is absorbed low in the air, half of the ultraviolet in the ozone layer */
 moving("#fg-sun [data-pic]",t=>{ if(calm) t=2; const G=300, H=356, OZ=60;
   const fall=(x,d,c,w,stop)=>{ const u=(t*.2+d)%1, to=stop||G-4, y=6+(G-10)*u, on=Math.min(1,(y-34)/16,(to-y)/12); return on>0?`<g opacity="${on.toFixed(2)}">`+W.photon(x,y,90,{t,w,L:46,c})+`</g>`:""; };
   const band=`<rect y="0" width="480" height="${G}" fill="#eaf5fc"/><rect y="34" width="480" height="56" fill="#d9cff5"/><rect y="${G}" width="480" height="${H-G}" fill="#9fc38a"/><path d="M0 ${G}H480" stroke="#4c7a3d" stroke-width="2.5"/>`;
-  const L=[[132,0,UV,15,92],[160,.36,UV,15,92],[188,.7,UV,15,92],[216,.15,UV,15,0],[268,.1,VIS,18,0],[298,.45,VIS,18,0],[328,.8,VIS,18,0],[378,.25,IR,28,0],[405,.6,IR,28,216],[432,.95,IR,28,0],[459,.42,IR,28,226]];
-  return svg(480,H,band+L.map(a=>fall(...a)).join("")+tx(174,G+34,"Ultraviolet",{fs:17})+tx(298,G+34,"Visible",{fs:17})+tx(418,G+34,"Infrared",{fs:17})+tx(10,68,"Ozone layer",{a:"start",fs:17}),"Sunlight passes through the atmosphere. Most of the ultraviolet light stops in the ozone layer, the visible light reaches the ground, and some of the infrared radiation is absorbed by the air"); });
+  const L=[[132,0,UV,15,92],[160,.36,UV,15,0],[188,.7,UV,15,92],[216,.15,UV,15,0],[268,.1,VIS,18,0],[298,.45,VIS,18,0],[328,.8,VIS,18,0],[378,.25,IR,28,0],[405,.6,IR,28,216],[432,.95,IR,28,0],[459,.42,IR,28,226]];
+  return svg(480,H,band+L.map(a=>fall(...a)).join("")+tx(174,G+34,"Ultraviolet",{fs:17})+tx(298,G+34,"Visible",{fs:17})+tx(418,G+34,"Infrared",{fs:17})+tx(10,68,"Ozone layer",{a:"start",fs:17}),"Sunlight passes through the atmosphere. Some of the ultraviolet light stops in the ozone layer, the visible light reaches the ground, and some of the infrared radiation is absorbed by the air"); });
 
 moving("#fg-ch4 [data-pic]",t=>{ const p=calm?1:t%7, go=Math.min(1,p/1.6), hit=p>=1.6, amp=.18+(hit?.82*sm((p-1.6)/.5)*(1-sm((p-6)/.8)):0), fade=1-sm((go-.9)/.1);
   return svg(360,190,(hit?"":`<g opacity="${(fade*sm(p/.25)).toFixed(2)}">`+W.photon(92+go*112,90,0,{t,w:30,L:72,c:IR})+`</g>`)+methane(252,90,1.35,Math.sin(t*9)*amp)+tx(98,150,"Infrared radiation")+tx(252,176,"Methane, CH₄"),"Infrared radiation reaches a methane molecule, is absorbed, and the bonds of the molecule bend back and forth more"); });
@@ -236,7 +236,7 @@ A.GREEN.Sim(A.$("#gh-host")); A.SIMQ.qset(A.$("#gh-q"),A.GREEN.questions,{title:
   setup();
 })();
 
-A.VocabCheck(A.$("#vc-host"),[{s:"A gas that absorbs infrared radiation is a ___ gas.",a:"greenhouse"},{s:"The region of the atmosphere that absorbs most of the Sun’s ultraviolet light is the ___ layer.",a:"ozone"}]);
+A.VocabCheck(A.$("#vc-host"),[{s:"A gas that absorbs infrared radiation is a ___ gas.",a:"greenhouse"},{s:"The region of the atmosphere that absorbs the ultraviolet light with the highest energy is the ___ layer.",a:"ozone"}]);
 
 A.QSet(A.$("#qs"),[
  {type:"mc",stem:"Compared with the light given off by the ground, the visible light given off by the Sun has",choices:["a longer wavelength and less energy","a longer wavelength and more energy","a shorter wavelength and less energy","a shorter wavelength and more energy"],ans:4,explain:"The ground gives off infrared radiation. Visible light has a shorter wavelength than infrared radiation, so it has more energy.",
@@ -245,7 +245,7 @@ A.QSet(A.$("#qs"),[
   why:["These two gases make up most of the air. What did they do in the simulation?","One of these is a greenhouse gas. What about N₂?","","One of these is a greenhouse gas. What about O₂?"]},
  {type:"mc",stem:"What happens to the energy of infrared radiation when a CO<sub>2</sub> molecule absorbs it?",choices:["The energy becomes energy of vibration.","The energy is destroyed.","The energy breaks the molecule into atoms.","The energy changes the molecule into ozone."],ans:1,explain:"The bonds in the molecule bend and stretch more. Energy is conserved, and infrared radiation does not have enough energy to break the bonds.",
   why:["","Recall that energy is conserved. Where could it go?","Infrared radiation has less energy than ultraviolet light. Is it enough to break the bonds?","Ozone contains only oxygen atoms. What do the bonds in CO₂ do when they gain energy?"]},
- {type:"mc",stem:"Which type of sunlight is mostly absorbed before it reaches the ground?",choices:["green light","infrared radiation","red light","ultraviolet light"],ans:4,explain:"Oxygen and ozone high in the atmosphere absorb most of the ultraviolet light.",
+ {type:"mc",stem:"Which type of sunlight does the ozone layer absorb the most?",choices:["green light","infrared radiation","red light","ultraviolet light"],ans:4,explain:"Ozone absorbs the ultraviolet light with the highest energy, which could damage living cells.",
   why:["Green is a color of visible light. If it were absorbed, would we see green plants?","Water vapor absorbs some of it, but we can still feel the infrared radiation in sunlight. Which type does ozone absorb?","Red is a color of visible light. Does most visible light pass through the air?",""]},
  {type:"mc",stem:"Which statement explains how the ozone layer protects living things?",choices:["Ozone absorbs infrared radiation from the ground.","Ozone absorbs ultraviolet light from the Sun.","Ozone reflects visible light back to space.","Ozone releases oxygen that people breathe."],ans:2,explain:"Ozone absorbs ultraviolet light, which can cause sunburn and damage DNA.",
   why:["Ozone does absorb some infrared radiation. However, which type of light damages living cells?","","Most visible light passes through the air. Which type of light damages living cells?","The oxygen we breathe is near the ground, but the ozone layer is far above it. What does the ozone absorb?"]},

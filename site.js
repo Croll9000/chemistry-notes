@@ -21755,7 +21755,7 @@ const S={
  CO2C:`Yearly average carbon dioxide at Mauna Loa: NOAA Global Monitoring Laboratory. ${a("https://gml.noaa.gov/ccgg/trends/data.html","gml.noaa.gov")}`,
  EMS:`Properties and uses of each type of light: NASA, <i>Tour of the Electromagnetic Spectrum</i>. ${a("https://science.nasa.gov/ems","science.nasa.gov")}`,
  SUNL:`The types of light in sunlight and what absorbs them: NASA Earth Observatory, “Solar Radiation and Climate Experiment (SORCE) Fact Sheet.” ${a("https://science.nasa.gov/earth/earth-observatory/solar-radiation-and-climate-experiment-sorce-fact-sheet/","science.nasa.gov")}`,
- OZL:`Ozone and ultraviolet light: NASA Ozone Watch, “Ozone Facts.” ${a("https://ozonewatch.gsfc.nasa.gov/facts/SH.html","ozonewatch.gsfc.nasa.gov")}`,
+ OZL:`Ozone and ultraviolet light: NASA Ozone Watch, “Ozone Facts.” ${a("https://ozonewatch.gsfc.nasa.gov/facts/SH.html","ozonewatch.gsfc.nasa.gov")}; U.S. Environmental Protection Agency, “Basic Ozone Layer Science.” ${a("https://www.epa.gov/ozone-layer-protection/basic-ozone-layer-science","epa.gov")}`,
  OZR:`CFCs, the Montreal Protocol and the recovery of the ozone layer: NASA, “NASA Data Aids Ozone Hole’s Journey to Recovery.” ${a("https://www.nasa.gov/earth-and-climate/nasa-data-aids-ozone-holes-journey-to-recovery/","nasa.gov")}`,
  RATE1:`Rate data for nitrogen monoxide and chlorine: OpenStax, <i>Chemistry 2e</i>, 12.3 Rate Laws, Example 12.5. ${a("https://openstax.org/books/chemistry-2e/pages/12-3-rate-laws","openstax.org")}`,
  WHY1:`Spontaneous changes and the spreading out of matter and energy: OpenStax, <i>Chemistry 2e</i>, 16.1 Spontaneity. ${a("https://openstax.org/books/chemistry-2e/pages/16-1-spontaneity","openstax.org")}`,
