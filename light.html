@@ -154,7 +154,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=0180caa32e"></script>
+<script src="site.js?v=d727281abb"></script>
 <script>(function(){
 
 const A=AS;
@@ -181,7 +181,7 @@ function photonSVG(W=560,H=250){
 }
 A.$("#hero").innerHTML=photonSVG(440,226);
 A.$("#sun-art").insertAdjacentHTML("afterbegin",photonSVG(600,256));
-A.$("#wl-art").innerHTML=`<svg width="560" height="220" viewBox="0 0 560 220"><line x1="20" y1="110" x2="550" y2="110" stroke="var(--ink)" stroke-width="1.5"/><line x1="30" y1="20" x2="30" y2="200" stroke="var(--ink)" stroke-width="1.5"/><path d="${wavePath(30,540,110,70,200,0)}" stroke="#e00000" stroke-width="3.5" fill="none"/><line x1="80" y1="26" x2="280" y2="26" stroke="#0070C0" stroke-width="2.5" marker-start="url(#ah)" marker-end="url(#ah)"/><text x="180" y="18" text-anchor="middle" font-family="Inter,Arial" font-style="italic" font-size="20" fill="#0070C0">wavelength</text><line x1="180" y1="196" x2="380" y2="196" stroke="#0070C0" stroke-width="2.5" marker-start="url(#ah)" marker-end="url(#ah)"/><text x="280" y="216" text-anchor="middle" font-family="Inter,Arial" font-style="italic" font-size="20" fill="#0070C0">wavelength</text><text x="300" y="44" font-size="17" font-weight="700" fill="var(--ink)" font-family="Inter">Crest</text><text x="400" y="190" font-size="17" font-weight="700" fill="var(--ink)" font-family="Inter">Trough</text><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="#0070C0"/></marker></defs></svg>`;
+A.$("#wl-art").innerHTML=`<svg width="560" height="262" viewBox="0 -20 560 262"><line x1="20" y1="110" x2="550" y2="110" stroke="var(--ink)" stroke-width="1.5"/><line x1="30" y1="20" x2="30" y2="200" stroke="var(--ink)" stroke-width="1.5"/><path d="${wavePath(30,540,110,70,200,0)}" stroke="#e00000" stroke-width="3.5" fill="none"/>${A.U3.measure(80,280,28,"wavelength",{fs:19})}${A.U3.measure(180,380,190,"wavelength",{fs:19,below:true})}<text x="300" y="44" font-size="17" font-weight="700" fill="var(--ink)" font-family="Inter">Crest</text><text x="400" y="190" font-size="17" font-weight="700" fill="var(--ink)" font-family="Inter">Trough</text></svg>`;
 A.$("#en-art").innerHTML=`<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center"><div style="text-align:center;color:var(--blue-t)"><b style="font-size:20px">Low Energy</b><br>Long wavelength<br>Low frequency<br><svg width="140" height="60"><path d="${wavePath(0,140,30,22,120)}" stroke="#0070C0" stroke-width="3" fill="none"/></svg></div><svg width="260" height="70" viewBox="0 0 260 70"><path d="M0 31L214 12V2l44 33-44 33V58L0 39z" fill="#f2b705" stroke="var(--ink)" stroke-width="1.5"/><text x="105" y="40" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="800" fill="#1b2328">energy increases</text></svg><div style="text-align:center;color:var(--red-t)"><b style="font-size:20px">High Energy</b><br>Short wavelength<br>High frequency<br><svg width="140" height="60"><path d="${wavePath(0,140,30,22,22)}" stroke="#e00000" stroke-width="3" fill="none"/></svg></div></div>`;
 
 /* EM chart: regions on top, then separate rows for wavelength, frequency and energy */
