@@ -4238,6 +4238,6 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 .bm-ghost{width:52px;height:56px;border:2px solid #1b2328;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;color:var(--ink)}.bm-ghost small{font-size:13px;font-weight:700}.bm-ghost b{font-size:23px}
 .bmk .bm-res{display:flex!important;width:auto;justify-content:center;gap:12px;margin:0 0 8px}
 .bmk .bm-why{text-align:center!important;margin:10px auto 0;line-height:1.5;border:0;background:none;padding:0}
-.bmk .bm-en{text-align:center;margin:4px 0 0;font-size:16px;color:#005ea3}
+.bmk .bm-en{text-align:center;margin:6px 0;font-size:16px;color:var(--ink)}.bmk [data-ion]{text-align:center}.bmk [data-ion] .btn{margin:2px auto 0;display:inline-flex;float:none}.bm-ion{display:block;margin:0 auto;max-width:100%;height:auto;max-height:640px}
 /* a phone still swipes the table sideways. Dragging an element up picks it up */
 @media(max-width:560px){.bmk .bm-el{touch-action:pan-x}}

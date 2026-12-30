@@ -3612,7 +3612,7 @@ B.pairInfo=(a,b)=>{ const ea=A.EL[a], eb=A.EL[b], ca=B.cat(a), cb=B.cat(b), k=ke
     const m=ca==="metal"?a:b, n=m===a?b:a, em=A.EL[m], en=A.EL[n];
     const qm=A.ionCharge(m), qn= n===1? -1 : A.ionCharge(n);
     let formula=null; if(qm&&qn&&qm>0&&qn<0){ const g=B.gcd(qm,-qn); formula=`${em.sym}${-qn/g>1?-qn/g:""}${en.sym}${qm/g>1?qm/g:""}`; }
-    let note= n===1? `Hydrogen gains an electron from the metal, forming a metal hydride (H<sup>−</sup> ion).` : qm? `${em.name} loses ${qm} electron${qm>1?"s":""} and ${en.name.toLowerCase()} gains ${-qn}.` : `${em.name} can form ions with more than one charge, so the formula depends on its charge.`;
+    let note= n===6? `Carbon can form more than one kind of ion with metals, so the formula depends on the metal.` : n===1? `Hydrogen gains an electron from the metal, forming a metal hydride (H<sup>−</sup> ion).` : qm>0? `Each ${em.name.toLowerCase()} atom loses ${qm} electron${qm>1?"s":""}, and each ${en.name.toLowerCase()} atom gains ${-qn}.` : `${em.name} can form ions with more than one charge, so the formula depends on its charge.`;
     if(n===6||n===15&&(qm===1)) note+=` Compounds of ${en.name.toLowerCase()} with metals are less common.`;
     return {type:"ionic",real:true,formula,note:note+radio}; }
   if(ca==="metalloid"&&cb==="metal"||cb==="metalloid"&&ca==="metal") return {type:"unusual",real:false,note:`Metalloids have properties of both metals and nonmetals. Compounds of metalloids with metals (such as Mg<sub>2</sub>Si) are unusual and are not covered in this course.${radio}`};
@@ -3670,7 +3670,50 @@ B.seaSVG=(o={})=>{ const W=o.w||300,H=o.h||170,r=o.r||17; let s=`<svg viewBox="0
   return s+`</svg>`; };
 
 /* picture for any pair */
-B.pairPic=(a,b,info)=>{ if(info.type==="ionic"||info.type==="covalent"&&a!==b&&!B.NOBLE.has(a)&&!B.NOBLE.has(b)) return P.bondPic(a,b,{k:.6,label:`${A.EL[a].name} and ${A.EL[b].name}: ${info.type} bond`}).svg;
+/* ---------- ionic bond: electrons leave the metal and fill the empty places of the nonmetal, in the ratio of the formula ----------
+   m, n = the metal and the nonmetal. qm, qn = their charges. o.flip puts the nonmetal on the left, o.still draws one electron and its path (a metal with more than one charge).
+   Returns {W, H, T, draw(t), fewer}: draw gives the inside of the SVG at t seconds, T = when it is finished, fewer = only valence electrons are drawn. */
+B.ionicScene=(m,n,qm,qn,o={})=>{ const g=o.still?1:B.gcd(qm,-qn), NM=o.still?1:-qn/g, NN=o.still?1:qm/g, sm=A.shells(m), sn=A.shells(n), er=P.ER, fewer=Math.max(sm.length,sn.length)>4;
+  const ease=u=>{ u=Math.max(0,Math.min(1,u)); return u*u*(3-2*u); }, mix=(a,b,u)=>a+(b-a)*u, F=v=>v.toFixed(1), STEP=.8, GO=1.1, START=.9;
+  /* metal atoms are larger than their ions, and nonmetal atoms are smaller than theirs. The sizes are not to scale */
+  const lm=sm.length, ln=sn.length, dm=[Math.min(17,72/lm),Math.min(14,56/lm)], dn=[Math.min(14,58/ln),Math.min(17,72/ln)], pad=er+8;
+  const bm=[P.NR+dm[0]*lm+pad, lm>1?P.NR+dm[1]*(lm-1)+pad:P.NR+pad], bn=[P.NR+dn[0]*ln+pad,P.NR+dn[1]*ln+pad];
+  const RM=bm[0], RN=bn[1], rowM=2*RM+46, rowN=2*RN+46, H=Math.max(NM*rowM,NN*rowN)+6, W=2*RM+2*RN+70, X=x=>o.flip?W-x:x, d=o.flip?-1:1;
+  const ys=(k,row)=>Array.from({length:k},(_,i)=>H/2-k*row/2+row*i+(row-40)/2), my=ys(NM,rowM), ny=ys(NN,rowN), mx=X(RM+4), nx=X(W-RN-4);
+  /* places on the outer level, counted from the side that faces the other atom */
+  const face=(k,i)=>{ const j=Math.ceil(i/2)*(i%2?1:-1); return j*2*Math.PI/k; };
+  const val=sm[lm-1], full=n===1?2:8, have=sn[ln-1], out=o.still?1:qm, need=full-have;
+  const mAng=i=>(d>0?0:Math.PI)+d*(val===1?0:face(Math.max(val,6),i)), nAng=i=>(d>0?Math.PI:0)-d*face(full,i);
+  const at=(x,y,R,a)=>[x+R*Math.cos(a),y+R*Math.sin(a)];
+  const jobs=[]; for(let i=0;i<NM*out;i++) jobs.push({mi:Math.floor(i/out),e:i%out,ni:Math.floor(i/need),h:i%need,t0:START+i*STEP});
+  /* the electrons of one metal leave in order from top to bottom, and fill places in the same order, so that paths don't cross */
+  const byY=(list,ang,R)=>list.sort((p,q)=>R*Math.sin(ang(p))-R*Math.sin(ang(q))), mo=byY([...Array(out).keys()],mAng,1), no=byY([...Array(need).keys()],nAng,1); jobs.forEach(j=>{ j.e=mo[j.e]; j.h=no[j.h]; });
+  const end=o.still?0:START+(jobs.length-1)*STEP+GO, T=o.still?0:end+1.3;
+  const inner=(x,y,sh,k,R)=>{ let q=""; if(fewer) return q; for(let i=0;i<k;i++) for(let j=0;j<sh[i];j++){ const p=at(x,y,R(i),-Math.PI/2+(j+.5)*2*Math.PI/sh[i]+i*.3); q+=A.P.electron(p[0],p[1],er); } return q; };
+  const ring=(x,y,R,op)=>op>0?`<circle cx="${F(x)}" cy="${F(y)}" r="${F(R)}" fill="none" stroke="${A.VIS.RING}" stroke-width="1.4" opacity="${F(op)}"/>`:"";
+  const cloud=(x,y,R)=>`<circle cx="${F(x)}" cy="${F(y)}" r="${F(R)}" fill="#3cbf5b" opacity=".4"/>`;
+  /* the charge has its place from the start, so the symbol doesn't move when the charge appears */
+  const name=(x,y,Z,q,u)=>{ const l=P.isoT(x,y,Z,{fs:24,q:q||0}); return q?l.replace(/<text([^>]*)>([^<]*)<\/text><\/g>$/,`<text$1 opacity="${u.toFixed(2)}">$2</text></g>`):l; };
+  const draw=t=>{ const u=o.still?0:ease((t-end)/1), Rm=i=>P.NR+mix(dm[0],dm[1],u)*(i+1), Rn=i=>P.NR+mix(dn[0],dn[1],u)*(i+1); let s="", top="";
+    my.forEach((y,k)=>{ s+=cloud(mx,y,mix(bm[0],bm[1],u)); for(let i=0;i<lm;i++) s+=ring(mx,y,Rm(i),i===lm-1?1-u:1); s+=inner(mx,y,sm,lm-1,Rm)+P.nucleus(mx,y,m,P.NR)+name(mx,y+RM+24,m,o.still?0:qm,u);
+      for(let i=0;i<val;i++) if(!jobs.some(j=>j.mi===k&&j.e===i&&t>=j.t0)){ const p=at(mx,y,Rm(lm-1),mAng(i)); s+=A.P.electron(p[0],p[1],er); } });
+    ny.forEach((y,k)=>{ s+=cloud(nx,y,mix(bn[0],bn[1],u)); for(let i=0;i<ln;i++) s+=ring(nx,y,Rn(i),1); s+=inner(nx,y,sn,ln-1,Rn)+P.nucleus(nx,y,n,P.NR)+name(nx,y+RN+24,n,o.still?0:qn,u);
+      for(let i=0;i<full;i++){ const p=at(nx,y,Rn(ln-1),nAng(i)), j=jobs.find(j=>j.ni===k&&j.h===i); if(i>=need||j&&!o.still&&t>=j.t0+GO) s+=A.P.electron(p[0],p[1],er); } });
+    /* an electron that moves, and the thin red arrow that it travels along */
+    jobs.forEach(j=>{ const v=o.still?0:(t-j.t0)/GO; if(!o.still&&(v<0||v>=1)) return; const a=at(mx,my[j.mi],Rm(lm-1),mAng(j.e)), b=at(nx,ny[j.ni],Rn(ln-1),nAng(j.h)), c=[(a[0]+b[0])/2,(a[1]+b[1])/2-34], k=ease(v), q=i=>(1-k)*(1-k)*a[i]+2*k*(1-k)*c[i]+k*k*b[i];
+      const L=Math.hypot(b[0]-c[0],b[1]-c[1]), hx=(b[0]-c[0])/L, hy=(b[1]-c[1])/L, e=[b[0]-hx*2,b[1]-hy*2];
+      top+=`<path d="M${F(a[0])} ${F(a[1])}Q${F(c[0])} ${F(c[1])} ${F(e[0]-hx*8)} ${F(e[1]-hy*8)}" fill="none" stroke="#E00000" stroke-width="2"/><path d="M${F(e[0])} ${F(e[1])}L${F(e[0]-hx*11-hy*5.5)} ${F(e[1]-hy*11+hx*5.5)}L${F(e[0]-hx*11+hy*5.5)} ${F(e[1]-hy*11-hx*5.5)}Z" fill="#E00000"/>`+A.P.electron(q(0),q(1),er); });
+    return s+top; };
+  return {W:Math.round(W),H:Math.round(H),T,draw,fewer}; };
+/* puts the scene in host, plays it once, and adds a button to play it again. With less motion, the button switches between the atoms and the ions */
+B.playIonic=(host,a,b)=>{ const flip=B.cat(a)!=="metal", m=flip?b:a, n=flip?a:b, qm=A.ionCharge(m), qn=n===1?-1:A.ionCharge(n), still=!(qm>0&&qn<0), S=B.ionicScene(m,n,qm,qn,{flip,still}), calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  host.innerHTML=`<svg class="bm-ion" viewBox="0 0 ${S.W} ${S.H}" width="${S.W}" role="img" aria-label="${still?`An electron moves from ${A.EL[m].name.toLowerCase()} to ${A.EL[n].name.toLowerCase()}`:`Electrons move from ${A.EL[m].name.toLowerCase()} to ${A.EL[n].name.toLowerCase()}, and both become ions`}"></svg><p class="bm-en">${S.fewer?"Only valence electrons are shown. ":""}Sizes are not to scale.</p>`;
+  const svg=host.firstChild; if(still){ svg.innerHTML=S.draw(0); return; }
+  const btn=A.h("button",{type:"button",class:"btn ghost sm"},"Play again"); host.appendChild(btn); let run=0;
+  const play=()=>{ const id=++run, t0=performance.now(), tick=now=>{ if(id!==run||!svg.isConnected) return; const t=Math.max(0,(now-t0)/1000); svg.innerHTML=S.draw(Math.min(t,S.T)); if(t<S.T) requestAnimationFrame(tick); }; svg.innerHTML=S.draw(0); requestAnimationFrame(tick); };
+  if(calm){ let ions=true; const show=()=>{ svg.innerHTML=S.draw(ions?S.T:0); btn.textContent=ions?"Show the atoms":"Show the ions"; }; btn.addEventListener("click",()=>{ ions=!ions; show(); }); show(); }
+  else { btn.addEventListener("click",play); play(); } };
+B.pairPic=(a,b,info)=>{ if(info.type==="ionic") return `<div data-ion></div>`; if(info.type==="covalent"&&a!==b&&!B.NOBLE.has(a)&&!B.NOBLE.has(b)) return P.bondPic(a,b,{k:.6,label:`${A.EL[a].name} and ${A.EL[b].name}: ${info.type} bond`}).svg;
   if(info.type==="covalent") return P.bondPic(a,b,{k:.6}).svg;
   if(info.type==="metallic") return B.seaSVG({w:300,h:150});
   return `<div class="bm-no">${[a,b].map(z=>A.lewisSVG(A.EL[z].sym,A.valence(z),0,{scale:1.2})).join(`<span class="bm-x">✕</span>`)}</div>`; };
@@ -3714,7 +3757,8 @@ B.BondMaker=function(host){
     const head=`<div class="bm-res"><span class="bm-type" style="background:${B.TYPEC[info.type]}">${B.TYPE[info.type]}</span>${info.formula?`<span class="bm-f">${sub(info.formula)}</span>`:""}</div>`;
     const why= info.type==="ionic"? "A metal and a nonmetal: electrons are transferred from the metal to the nonmetal." : info.type==="covalent"? (B.cat(a)==="metalloid"||B.cat(b)==="metalloid"? "A metalloid and a nonmetal (or two metalloids): electrons are shared." : "Two nonmetals: electrons are shared.") : info.type==="metallic"? "Metal atoms: a sea of mobile electrons holds the metal ions together." : "";
     const pic=B.pairPic(a,b,info);
-    $("out").innerHTML=head+`<div class="center">${pic}</div><p class="bm-why">${why?why+" ":""}${info.note}</p>${pic.includes("#005EA3")?`<p class="bm-en">The blue numbers are the electronegativity of each element.</p>`:""}`; $("out").hidden=false;
+    $("out").innerHTML=head+`<div class="center">${pic}</div><p class="bm-why">${why?why+" ":""}${info.note}</p>${pic.includes("#005EA3")?`<p class="bm-en">Only valence electrons are shown. The blue numbers are the electronegativity of each element.</p>`:""}`; $("out").hidden=false;
+    const ion=$("out").querySelector("[data-ion]"); if(ion) B.playIonic(ion,a,b);
     if(mode!=="make") return;
     lock=true;
     if(info.type===goal&&info.real&&!info.rare){ g.win(); g.msg(`✔ ${ea.name} + ${eb.name.toLowerCase()} form a ${B.TYPE[goal].toLowerCase()}.`,"good"); }
