@@ -53,7 +53,7 @@ const RAD="#0070C0";
 { const lane=[["red",700,136],["green",530,206],["blue",470,276]], Y=150;
   fig("#fg-leaf",-1,420,260,art("sun",4,2,.62)+art("leaf",50,136,1.62)+art("eye",334,16,1.5),
    t=>{ const p=calm?2.5:t%6, go=sm(p/2.2), out=sm((p-2.2)/2.4); return lane.map(([n,l,x])=>{ const x0=x-26, y0=62, X=x0+go*(x-x0), y=y0+go*(Y-y0), a=Math.atan2(Y-y0,x-x0)*180/Math.PI; return fade(Math.min(1,p*4)*(p<2.2?1:0)*Math.min(1,(1-go)*14),W.photon(X,y,a,{t,w:l*.034,L:44,c:W.color(l)})); }).join("")+(p>=2.2?fade(Math.min(1,(p-2.2)*4,(1-out)*8),W.photon(214+out*104,Y-24-out*78,-32,{t,w:18,L:44,c:W.color(530)})):""); },
-   tx(364,72,"Green light")+tx(200,252,"Red and blue light are absorbed"),"Red, green and blue light from the Sun reach a leaf. The leaf absorbs the red and blue light and reflects green light to an eye",3.4); }
+   tx(364,72,"Your eye")+tx(200,252,"Red and blue light are absorbed"),"Red, green and blue light from the Sun reach a leaf. The leaf absorbs the red and blue light and reflects green light to an eye",3.4); }
 
 /* ultraviolet: one photon can bond two neighboring bases (T and T) of DNA to each other. Visible light passes through */
 { const BC={A:"#ffd43b",T:"#ff922b",G:"#69db7c",C:"#74c0fc"}, top="ATTG", bot="TAAC", B=(x,y,k,a=0)=>`<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(a)})"><rect x="-15" y="-17" width="30" height="34" rx="4" fill="${BC[k]}" stroke="${INK}" stroke-width="1.8"/>${tx(0,6,k)}</g>`;
