@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=8578857e28">
 <link rel="stylesheet" href="folds.css?v=c8eb89716c">
+<link rel="stylesheet" href="levels.css?v=d9319abbcf">
 <link rel="stylesheet" href="boxes.css?v=ea099599a5">
 <link rel="stylesheet" href="work.css?v=9014780269">
 </head>
@@ -78,13 +79,13 @@
 <script>window.SITE_MODE="gsites";</script>
 <script src="site.js?v=439279c82d"></script>
 <script src="title-cards.js?v=7099213903"></script>
-<script src="folds.js?v=6d3a58032a"></script>
+<script src="folds.js?v=6d3a58032a"></script><script src="levels.js?v=2c05f95f70"></script><script src="acid-activities.js?v=96c9c05524"></script>
 <script src="work.js?v=0369c57f3d"></script><script>AS.WORK.use()</script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${AC.figBuffer()}</div>`;
-A.$("#buf-art").innerHTML=AC.figBuffer(); AC.BufferLab(A.$("#bl-host"));
+A.$("#buf-art").innerHTML=AC.figBuffer(); A.ACID.buffer(A.$("#bl-host"));
 S.workedTabs(A.$("#ex1"),[{label:"Buffer pH",enr:true,...S.wk("Ex: A buffer is made from 0.60 mol of acetic acid and 0.55 mol of acetate in 1.0 L of solution (K<sub>a</sub> = 1.8 × 10⁻⁵). What is its pH?",[["Write down the balanced equation.","CH₃COOH ⇌ H⁺ + CH₃COO⁻"],["Create an ICE table.","Initial: 0.60 M, 0, 0.55 M. Change: −x, +x, +x. Equilibrium: 0.60 − x, x, 0.55 + x"],["Insert into the K<sub>a</sub> expression.","1.8 × 10⁻⁵ = <span class='wf'><span>(x)(0.55 + x)</span><span>0.60 − x</span></span> ≈ <span class='wf'><span>0.55x</span><span>0.60</span></span>"],["Solve for x.","x = [H⁺] = 2.0 × 10⁻⁵ M"],["Find the pH.","pH = −log(2.0 × 10⁻⁵) = 4.71"]])},
 {label:"After adding HCl",enr:true,...S.wk("Ex: 0.020 mol of HCl is added to the buffer above. What is the new pH?",[["Write down the balanced equation.","CH₃COOH ⇌ H⁺ + CH₃COO⁻"],["Shift completely for the added acid.","CH₃COOH: 0.60 + 0.020 = 0.62 M; CH₃COO⁻: 0.55 − 0.020 = 0.53 M"],["Create an ICE table.","Initial: 0.62 M, 0, 0.53 M. Change: −x, +x, +x. Equilibrium: 0.62 − x, x, 0.53 + x"],["Insert and solve for x.","1.8 × 10⁻⁵ = <span class='wf'><span>0.53x</span><span>0.62</span></span>, so x = 2.1 × 10⁻⁵ M"],["Find the pH.","pH = −log(2.1 × 10⁻⁵) = 4.68"]])}]);
 A.VocabCheck(A.$("#vc-host"),[{"s": "A solution that resists a change in pH is a ___.", "a": "buffer"}, {"s": "A buffer contains a weak acid and its conjugate ___.", "a": "base"}, {"s": "The amount of acid or base a buffer can absorb is its buffer ___.", "a": "capacity"}]);

@@ -64,7 +64,7 @@ const temps=p=>V.rounds(p,{how:"Decide the signs of ΔH and ΔS on your own firs
 function spont(host){ V.shell(host,[["Use the Signs",p=>TH.SpontGame(p)],["Sort the Processes",p=>A.X87.SpontMap(p)],["Find the Temperature",temps]]); }
 
 /* ---------- ΔG calculations ---------- */
-const WB=(u,t)=>`Source: <a href="${u}" target="_blank" rel="noopener">${t}</a>`, GQ=(o)=>({ask:o.ask,src:o.src||"",good:o.good,traps:[[new RegExp(o.H.replace("−","")+"(?!.*1000).*"+o.S.replace("−","")+"\\)?(?:J/K)?\\)?\\)?(?:=|$)"),"ΔH is in kilojoules, and ΔS is in joules. Change one of them so that the units match."]],steps:[
+const WB=(u,t)=>`Source: <a href="${u}" target="_blank" rel="noopener">${t}</a>`, GQ=(o)=>({ask:o.ask,src:o.src||"",good:o.good,early:[[new RegExp(o.H.replace("−","")+"(?!.*1000).*"+o.S.replace("−","")+"\\)?(?:J/K)?\\)?\\)?(?:=|$)"),"ΔH is in kilojoules, and ΔS is in joules. Change one of them so that the units match."]],steps:[
   {title:"Find <i>T</i>ΔS",formula:"X = T × S",find:"X",vars:{X:{h:"TΔS",type:["TΔS"],n:"entropy part",u:"J"},T:{t:o.T,u:"K",n:"Kelvin temperature"},S:{t:o.S,u:"J/K",h:"ΔS",type:["ΔS"],n:"change in entropy"}}},
   {title:"Change joules to kilojoules",start:{from:0,u:"J",n:"TΔS"},factors:[[{t:"1",u:"kJ"},{t:"1000",u:"J"}]],want:{u:"kJ"}},
   {title:"Find ΔG",formula:"G = H - X",find:"G",vars:{G:{h:"ΔG",type:["ΔG"],n:"change in free energy",u:"kJ"},H:{t:o.H,u:"kJ",h:"ΔH",type:["ΔH"],n:"change in enthalpy"},X:{from:1,u:"kJ",h:"TΔS",type:["TΔS"],n:"entropy part"}}}]});
