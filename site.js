@@ -9619,12 +9619,13 @@ T.figBond=()=>{ const C=(x,y)=>T.ball(x,y,20,"#00B050")+T.t(x,y+6,"C",{fs:16,c:"
 const SRC=A.SOURCES||{};
 Object.assign(SRC,{
  RT11:`Heats of reaction: New York State Education Department, <i>Reference Tables for Physical Setting/Chemistry</i>, 2011 Edition, Table I (at 101.3 kPa and 298 K).`,
+ CELS:`The first Celsius scale and how it was turned around: Uppsala University, “Anders Celsius.” <a href="https://www.uu.se/en/about-uu/history/celsius" target="_blank" rel="noopener">uu.se</a>`,
  RT25T:`Heat equations, Kelvin conversion and standard temperature: New York State Education Department, <i>Reference Tables for Physical Science: Chemistry</i>, 2025 Edition.`,
  CAP:`Specific heat capacities (25 °C) and thermal conductivities of copper: J. R. Rumble (ed.), <i>CRC Handbook of Chemistry and Physics</i>, 104th ed., CRC Press, 2023. Water: c = 4.18 J/g·K, H<sub>f</sub> = 334 J/g, H<sub>v</sub> = 2260 J/g.`,
  KREG:`Thermal conductivities of aluminum, steel, glass, polypropylene, polystyrene foam, air and water: New York State Education Department, Regents Examination in Physical Science: Chemistry, August 2026, Figure 2.`,
  ZUM:`Average bond energies: S. S. Zumdahl and S. A. Zumdahl, <i>Chemistry</i>, 10th ed., Cengage, 2018, Table 8.5.`,
  PRES:`Solids that are less dense than their liquids (water, gallium, bismuth, silicon, germanium, antimony): N. N. Greenwood and A. Earnshaw, <i>Chemistry of the Elements</i>, 2nd ed., Butterworth-Heinemann, 1997.`});
-const PAGES={"t-energy":["CAP"],"t-heat":["CAP","KREG"],"t-temp":["RT25T"],"t-phases":["CAP","PRES"],"t-diagrams":["PRES"],"t-curves":["CAP"],"t-calc":["RT25T","CAP"],"t-calcpc":["RT25T","CAP"],"t-calcsolve":["RT25T","CAP"],"t-calorimetry":["CAP","RT11"],"t-enthalpy":["RT11","ZUM"],"t-hess":["RT11"],"t-practice":["RT11","CAP","ZUM"]};
+const PAGES={"t-energy":["CAP"],"t-heat":["CAP","KREG"],"t-temp":["RT25T","CELS"],"t-phases":["CAP","PRES"],"t-diagrams":["PRES"],"t-curves":["CAP"],"t-calc":["RT25T","CAP"],"t-calcpc":["RT25T","CAP"],"t-calcsolve":["RT25T","CAP"],"t-calorimetry":["CAP","RT11"],"t-enthalpy":["RT11","ZUM"],"t-hess":["RT11"],"t-practice":["RT11","CAP","ZUM"]};
 const old=A.U3&&A.U3.addSources; if(A.U3) A.U3.addSources=(slug)=>{ if(!PAGES[slug]) return old&&old(slug); const wrap=document.querySelector(".wrap"); if(!wrap||wrap.querySelector(".sources")) return;
   const box=A.h("section",{class:"sources"}); box.innerHTML=`<h3>Data Sources</h3><ol>${PAGES[slug].map(k=>`<li>${SRC[k]}</li>`).join("")}</ol>`; const lc=wrap.querySelector(".part.lc"); lc? wrap.insertBefore(box,lc) : wrap.appendChild(box); };
 })();
@@ -11335,7 +11336,7 @@ G.vpOpt=(o={},show)=>({H:400,keyUnder:420,aria:"Vapor pressure curves of propano
   guides:[{y:101.3,name:"101.3 kPa"}],lines:G.LIQ.filter(l=>!show||show[l.k]).map(l=>({f:t=>G.vp(l.k,t),from:l.k==="ethanoic"?17:0,to:125,c:l.col,name:l.name.replace(" ","\n")})),...o});
 G.VPCurve=function(host,o={}){ let tSel=50, pSel=101.3, show={propanone:1,ethanol:1,water:1,ethanoic:1}; const tMax=125, pMax=200;
   host.innerHTML=`<div class="lab-b"><p class="how">Drag the <b style="color:#A34700">vertical dashed line</b> to choose a temperature and read each liquid’s vapor pressure. Drag the <b style="color:#A34700">horizontal dashed line</b> to set the pressure on the liquid’s surface; each liquid boils where its curve crosses that line.</p>
-    <div class="g8-chips" role="group" aria-label="Pressure presets"><span class="ctl-label">Pressure on the surface:</span>${[["101.3","Sea level (101.3 kPa)"],["83.4","Denver (83.4 kPa)"],["31.4","Mount Everest (31.4 kPa)"],["200","Pressure cooker (about 200 kPa)"]].map(([v,t])=>`<button type="button" class="chip-b" data-p="${v}" aria-pressed="${v==="101.3"?"true":"false"}">${t}</button>`).join("")}</div>
+    <div class="g8-chips" role="group" aria-label="Pressure presets"><span class="ctl-label">Pressure on the surface:</span>${[["101.3","Sea level (101.3 kPa)"],["83.4","Denver (83.4 kPa)"],["33.1","Mount Everest (33.1 kPa)"],["200","Pressure cooker (about 200 kPa)"]].map(([v,t])=>`<button type="button" class="chip-b" data-p="${v}" aria-pressed="${v==="101.3"?"true":"false"}">${t}</button>`).join("")}</div>
     <div class="g8-row"><div class="t7-svg g8-vpc" data-r="g" ></div><div class="g8-side"><table class="nt g8-tbl" data-r="tbl"></table><div class="t7-card" data-r="info"></div></div></div></div>`;
   const gEl=host.querySelector('[data-r="g"]');
   function draw(){ const L=G.LIQ.filter(l=>show[l.k]), at=L.filter(l=>G.vp(l.k,tSel)<=pMax&&(l.k!=="ethanoic"||tSel>=17)), bo=L.filter(l=>{ const b=G.bp(l.k,pSel); return b>=0&&b<=tMax; });
@@ -11813,7 +11814,7 @@ L.SlopeGame=function(host){ const g=A.Game(host,{how:"Read two points on the lin
   host._sl={P:()=>({m,u:C.u}),help:()=>H}; next(); };
 
 /* ---------- sources ---------- */
-(function(){ const SRC={CO2:'Mauna Loa annual mean carbon dioxide, 1959–2023: X. Lan, P. Tans and K. W. Thoning, <i>Trends in globally-averaged CO<sub>2</sub> determined from NOAA Global Monitoring Laboratory measurements</i>, NOAA GML. <a href="https://gml.noaa.gov/ccgg/trends/data.html" target="_blank" rel="noopener">gml.noaa.gov/ccgg/trends</a>',
+(function(){ const SRC={CO2:'Mauna Loa annual mean carbon dioxide, 1959–2023: X. Lan, NOAA Global Monitoring Laboratory, and R. Keeling, Scripps Institution of Oceanography, <i>Trends in Atmospheric Carbon Dioxide</i>. <a href="https://gml.noaa.gov/ccgg/trends/data.html" target="_blank" rel="noopener">gml.noaa.gov/ccgg/trends</a>',
     DENS:'Densities of zinc (7.14 g/cm³), aluminum, nickel, silver, lead and gold: J. R. Rumble (ed.), <i>CRC Handbook of Chemistry and Physics</i>, 104th ed., CRC Press, 2023.'};
   const PAGES={"l-graphs":["CO2","DENS"]};
   const old=A.U3&&A.U3.addSources; if(A.U3) A.U3.addSources=(slug)=>{ if(!PAGES[slug]) return old&&old(slug); const wrap=document.querySelector(".wrap"); if(!wrap||wrap.querySelector(".sources")) return;
@@ -15152,7 +15153,7 @@ const FACTS=[
   fact:"Diamond and the graphite in a pencil are both made of nothing but carbon atoms. Diamond is the hardest natural material, while graphite is soft enough to rub off onto paper.",
   q:"If both are pure carbon, why are their properties so different?",
   a:"Their atoms are bonded differently. In diamond, every carbon atom is covalently bonded to four others in a rigid 3-D network. In graphite, the atoms are bonded in flat layers, and the layers are held together only weakly, so they slide off onto the paper.",
-  src:[["Royal Society of Chemistry Periodic Table: Carbon","https://www.rsc.org/periodic-table/element/6/carbon"]],
+  src:[["Royal Society of Chemistry Periodic Table: Carbon","https://periodic-table.rsc.org/element/6/carbon"]],
   art:()=>{ let d="",at=[]; const xs=[24,50,76,102,128], ys=[30,58,86,114]; ys.forEach((y,r)=>xs.forEach((x,c)=>{ const X=x+(r%2?13:0); if(X<=134) at.push([X,y]); }));
     at.forEach(([x,y])=>at.forEach(([X,Y])=>{ if(Y===y+28&&Math.abs(X-x)===13) d+=`<line x1="${x}" y1="${y}" x2="${X}" y2="${Y}" stroke="${INK}" stroke-width="2"/>`; }));
     at.forEach(([x,y])=>d+=`<circle cx="${x}" cy="${y}" r="6" fill="#4a5258"/>`);
@@ -15248,7 +15249,7 @@ const MORE=[
   fact:"Water striders can walk across a pond without sinking. The water molecules at the surface pull on one another so strongly that the surface acts like a stretchy skin. This is called surface tension.",
   q:"Which attractions between water molecules hold the surface together?",
   a:"Hydrogen bonds. Water molecules are polar, and the partially positive hydrogen of one molecule is attracted to the partially negative oxygen of the next, so the molecules at the surface pull tightly on one another.",
-  src:[["USGS Water Science School, “Surface Tension and Water”","https://www.usgs.gov/special-topics/water-science-school/science/surface-tension-and-water"]],
+  src:[["USGS Water Science School, “Surface Tension and Water”","https://www.usgs.gov/special-topics/water-science-school/science/surface-tension-and-water"],["OpenStax, Chemistry 2e, 10.2 Properties of Liquids","https://openstax.org/books/chemistry-2e/pages/10-2-properties-of-liquids"]],
   art:()=>svg(320,170,`<defs>${LG("wsW","#bfe1f6","#5aa7d9")}</defs><rect y="96" width="320" height="74" fill="url(#wsW)"/><path d="M0 96H320" stroke="#fff" stroke-width="2"/>${[[96,"#3d3027"]].map(()=>"").join("")}<ellipse cx="160" cy="84" rx="22" ry="6" fill="#4a3a2c"/><circle cx="184" cy="82" r="5" fill="#4a3a2c"/>${[[-1,1],[1,1],[-1,-1],[1,-1]].map(([sx,sy])=>`<path d="M${160+sx*10} 86q${sx*26} ${-14} ${sx*52} 10" fill="none" stroke="#4a3a2c" stroke-width="2"/><path d="M${160+sx*62-4} 96q4 4 8 0" fill="none" stroke="#2a6f9e" stroke-width="1.6"/>`).join("")}<path d="M98 96q4 6 8 0M214 96q4 6 8 0" fill="none" stroke="#2a6f9e" stroke-width="1.6"/>${[[40,130],[80,142],[120,128],[200,136],[250,126],[290,144]].map(([x,y],i)=>`<g transform="translate(${x} ${y}) rotate(${i*55})"><circle r="6" fill="${RED}"/><circle cx="-7" cy="5" r="3.5" fill="#0070C0"/><circle cx="7" cy="5" r="3.5" fill="#0070C0"/></g>`).join("")}${tx(8,22,"the surface acts like a stretchy skin",{fs:12.5,b:1})}`,"a water strider standing on the surface of water, its feet making small dents without breaking through")},
  {u:8, link:"g-dalton", title:"What is in a breath of air?",
   fact:"Dry air is about 78% nitrogen and 21% oxygen by volume, with about 1% argon and small amounts of other gases.",
@@ -21757,7 +21758,7 @@ const S={
  CO2C:`Yearly average carbon dioxide at Mauna Loa: NOAA Global Monitoring Laboratory. ${a("https://gml.noaa.gov/ccgg/trends/data.html","gml.noaa.gov")}`,
  EMS:`Properties and uses of each type of light: NASA, <i>Tour of the Electromagnetic Spectrum</i>. ${a("https://science.nasa.gov/ems","science.nasa.gov")}`,
  SUNL:`The types of light in sunlight and what absorbs them: NASA Earth Observatory, “Solar Radiation and Climate Experiment (SORCE) Fact Sheet.” ${a("https://science.nasa.gov/earth/earth-observatory/solar-radiation-and-climate-experiment-sorce-fact-sheet/","science.nasa.gov")}`,
- OZL:`Ozone and ultraviolet light: NASA Ozone Watch, “Ozone Facts.” ${a("https://ozonewatch.gsfc.nasa.gov/facts/SH.html","ozonewatch.gsfc.nasa.gov")}`,
+ OZL:`Ozone and ultraviolet light: NASA Ozone Watch, “Ozone Facts.” ${a("https://ozonewatch.gsfc.nasa.gov/facts/SH.html","ozonewatch.gsfc.nasa.gov")}; U.S. Environmental Protection Agency, “Basic Ozone Layer Science.” ${a("https://www.epa.gov/ozone-layer-protection/basic-ozone-layer-science","epa.gov")}`,
  OZR:`CFCs, the Montreal Protocol and the recovery of the ozone layer: NASA, “NASA Data Aids Ozone Hole’s Journey to Recovery.” ${a("https://www.nasa.gov/earth-and-climate/nasa-data-aids-ozone-holes-journey-to-recovery/","nasa.gov")}`,
  RATE1:`Rate data for nitrogen monoxide and chlorine: OpenStax, <i>Chemistry 2e</i>, 12.3 Rate Laws, Example 12.5. ${a("https://openstax.org/books/chemistry-2e/pages/12-3-rate-laws","openstax.org")}`,
  WHY1:`Spontaneous changes and the spreading out of matter and energy: OpenStax, <i>Chemistry 2e</i>, 16.1 Spontaneity. ${a("https://openstax.org/books/chemistry-2e/pages/16-1-spontaneity","openstax.org")}`,
@@ -45281,7 +45282,7 @@ const W=A.CHOICE_HINTS={
 ]
 },
 "g-practice": {
-"at stp which sample of gas has the same number of particles as 3 l of neon": [
+"at stp which sample of gas has the same number of particles as 3 0 l of neon": [
 "This isn’t the same volume as the neon. What do equal volumes of gases have in common?",
 "",
 "This is 1 mole of gas at STP. Is 3 L of neon 1 mole?",
