@@ -522,8 +522,8 @@ A.bohrGeom = function(o){
   er=Math.max(2.6,er);
   return {size,cx,cy,rings,er,nr,plan,step,nShells};
 };
-/* Colors with one meaning everywhere: attraction gold, repulsion green, energy and heat orange, energy levels solid dark gray. */
-A.VIS={ATTRACT:"#FFC000",REPEL:"#00B050",ENERGY:"#EE7008",RING:"#56616a"};
+/* Colors with one meaning everywhere: attraction gold, repulsion purple, energy and heat orange, energy levels solid dark gray. */
+A.VIS={ATTRACT:"#FFC000",REPEL:"#7030A0",ENERGY:"#EE7008",RING:"#56616a"};
 /* block arrow with a black outline, for forces and energy. A stronger force has a larger w; the length means nothing. */
 A.blockArrow=(x1,y1,x2,y2,c,w=8)=>{ const L=Math.hypot(x2-x1,y2-y1)||1, a=Math.atan2(y2-y1,x2-x1)*180/Math.PI, h=Math.min(L*.6,w*1.35+5), k=w*1.05+4, f=v=>v.toFixed(1);
   return `<path transform="translate(${f(x1)} ${f(y1)}) rotate(${f(a)})" d="M0 ${f(-w/2)}H${f(L-h)}V${f(-k)}L${f(L)} 0L${f(L-h)} ${f(k)}V${f(w/2)}H0z" fill="${c}" stroke="#1b2328" stroke-width="1.3" stroke-linejoin="round"/>`; };
