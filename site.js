@@ -4122,9 +4122,12 @@ B.multi=Z=>A.commonCharges(Z).filter(c=>c>0).length>1;
 B.roman=Z=>B.multi(Z)||Z===28;
 B.nameOf=(Zm,qm,Zn)=>`${A.EL[Zm].name.toLowerCase()}${B.roman(Zm)?`(${B.ROMAN[qm]})`:""} ${B.ideName(Zn)}`;
 /* two ions have a second correct name or formula: bicarbonate, and acetate as C2H3O2 */
-B.sameF=(v,f)=>{ const k=s=>s.replace(/C2H3O2|CH3CO2/g,"CH3COO"); return k(v)===k(f); };
-B.normName=s=>s.toLowerCase().replace(/\bbicarbonate\b/g,"hydrogen carbonate").replace(/\bbisulfate\b/g,"hydrogen sulfate").replace(/\s+/g," ").replace(/\s*\(\s*/g,"(").replace(/\s*\)\s*/g,") ").trim();
-B.normF=s=>s.replace(/\s/g,"").replace(/[₀-₉]/g,c=>"0123456789"["₀₁₂₃₄₅₆₇₈₉".indexOf(c)]);
+B.sameF=(v,f)=>{ const k=s=>s.replace(/C2H3O2|CH3CO2/g,"CH3COO").replace(/^(CH3COO|\(CH3COO\)\d)([A-Z][a-z]?)$/,"$2$1").replace(/\(([^()]+)\)(?!\d)/g,"$1"); /* Na(HCO3) has one ion in parentheses that are not needed */ return k(v)===k(f); };
+/* British spellings and a period at the end count */
+B.normName=s=>s.toLowerCase().trim().replace(/\.+$/,"").replace(/sulph/g,"sulf").replace(/aluminium/g,"aluminum").replace(/caesium/g,"cesium").replace(/\bphosphorous(?= (tri|penta))/g,"phosphorus").replace(/\bbicarbonate\b/g,"hydrogen carbonate").replace(/\bbisulfate\b/g,"hydrogen sulfate").replace(/\s+/g," ").replace(/\s*\(\s*/g,"(").replace(/\s*\)\s*/g,") ").trim();
+/* iron II chloride: right, but the Roman numeral needs parentheses */
+B.noPar=s=>/^\s*[a-z]+[\s-]+(i{1,3}|iv|v|vi)[\s-]+[a-z]/i.test(s)?"Put the Roman numeral in parentheses, as in iron(II) chloride.":"";
+B.normF=s=>s.replace(/\s|_/g,"").replace(/\((s|l|g|aq)\)$/,"").replace(/[₀-₉]/g,c=>"0123456789"["₀₁₂₃₄₅₆₇₈₉".indexOf(c)]);
 /* Type I: metals with one charge; Type II: real compounds of metals with more than one charge (charges from the anion) */
 B.TYPE1=(()=>{ const M=[3,11,19,37,12,20,38,56,13,30,47], N=[9,17,35,53,8,16,7,15], L=[];
   M.forEach(Zm=>N.forEach(Zn=>{ if((Zm===47||Zm===30)&&B.ANION[Zn]===-3) return; L.push([Zm,A.commonCharges(Zm)[0],Zn]); })); return L; })();
@@ -4709,7 +4712,7 @@ B.Sprint=function(host){
   function start(){ score=0; left=60; g.paint(); ["in","go","skip"].forEach(k=>$(k).disabled=false); sb.textContent="Restart"; next(); clearInterval(timer);
     timer=setInterval(()=>{ left--; $("time").textContent=left+" s"; if(left<=0) stop(true); },1000); }
   function stop(end){ clearInterval(timer); ["in","go","skip"].forEach(k=>$(k).disabled=true); if(end){ best=Math.max(best,score); g.paint(); g.msg(`Time! You got ${score}.`,"good"); $("q").textContent="Press Restart to play again"; } else { $("q").textContent="Press Start"; $("time").textContent="60 s"; $("in").value=""; $("fp").innerHTML=""; g.msg(""); sb.textContent="Start"; } $("hint").innerHTML=""; }
-  const check=()=>{ const v=$("in").value; const ok= mode==="f2n"? (B.normName(v)===B.normName(cur.n)||(cur.cov&&B.normName(v)===B.covName(cur.f,true))) : B.sameF(B.normF(v),cur.f);
+  const check=()=>{ const v=$("in").value; if(mode==="f2n"&&B.noPar(v)) return g.msg(B.noPar(v),"warn"); const ok= mode==="f2n"? (B.normName(v)===B.normName(cur.n)||(cur.cov&&B.normName(v)===B.covName(cur.f,true))) : B.sameF(B.normF(v),cur.f);
     if(ok){ score++; g.paint(); g.msg(`✔ ${sub(cur.f)}: ${cur.n}`,"good"); next(); } else if(!v.trim()) g.msg("Type an answer first, or press Skip.",""); else g.msg(`Not quite. Try again or skip.`,"bad"); };
   $("go").addEventListener("click",check); $("in").addEventListener("keydown",e=>{ if(e.key==="Enter") check(); });
   $("in").addEventListener("input",()=>{ if(mode==="n2f") B.autoSub($("in")); if(mode==="n2f") $("fp").innerHTML=$("in").value?"→ "+sub(B.normF($("in").value)):""; });
@@ -4733,7 +4736,7 @@ B.Stepper=function(host,steps,o={}){
     btn.addEventListener("click",()=>{ const bd=el.querySelector(".skf-b"), ins=A.$$("input:not([type=hidden])",bd);
       /* an empty box is not a wrong answer: say what is missing, with no hint and no lost streak */
       const gap=ins.some(i=>!i.value.trim())?(ins.length>1?"Fill in every box first.":"Fill in the box first."):A.$$("input[type=hidden][data-k]",bd).some(i=>!i.value)?"Choose a charge for each ion first.":"";
-      if(gap){ m.className="status skf-m"; m.innerHTML=gap; const e=ins.find(i=>!i.value.trim()); e&&e.focus(); return; }
+      const par=gap?"":ins.map(i=>B.noPar(i.value)).find(Boolean); if(gap||par){ m.className="status skf-m"; m.innerHTML=gap||par; const e=ins.find(i=>!i.value.trim()); e&&e.focus(); return; }
       const now=ins.map(i=>i.value).join("|")+bd.innerHTML.replace(/ ?\b(no|ok)\b/g,""); if(now!==seen){ seen=now; tries++; } const r=steps[k].check(bd,el,tries); if(r===true){ ins.forEach(i=>{ i.classList.add("ok"); i.classList.remove("no"); }); m.className="status skf-m good"; m.innerHTML="✔ "+(steps[k].good||"Correct."); btn.disabled=true; el.classList.remove("on"); el.classList.add("done"); A.$$("input,select,button:not(.keep)",el.querySelector(".skf-b")).forEach(x=>x.disabled=true); el.querySelector(".skf-b").classList.add("locked"); steps[k].after&&steps[k].after(el.querySelector(".skf-b"),el); if(k+1<steps.length) open(k+1); else o.onFinish&&o.onFinish(); }
       else { const bk=(steps[k].bad&&steps[k].bad(el.querySelector(".skf-b")))||null; ins.forEach(i=>{ if(i.value.trim()&&(!bk||bk.includes(i.dataset.k))) i.classList.add("no"); }); m.className="status skf-m bad"; m.innerHTML=r||"This doesn’t match the problem. Look at this step again."; o.onMiss&&o.onMiss(k); } }); }
   open(0);
