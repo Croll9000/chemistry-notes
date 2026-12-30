@@ -5,6 +5,7 @@
    Load folds.css in the head, and title-cards.js and then folds.js after site.js.
 
    AS.CARDS["page#id"] = {p: purpose, art: t => the inside of a 360 x 220 SVG}   t = seconds since the card opened
+     say  what the card tells students. Left out: the card repeats the purpose
      p    left out: the activity's own purpose box is used
      art  left out: a copy of the activity's own picture is used
    Closing never removes anything, so a student's work is still there when the activity opens again.
@@ -27,14 +28,14 @@ function copy(s){ const L=[...s.querySelectorAll("svg,canvas")].map(e=>[e,e.getB
   const e=L[0]; if(e.tagName==="CANVAS"){ const c=document.createElement("canvas"); c.width=e.width; c.height=e.height; try{ c.getContext("2d").drawImage(e,0,0); }catch(x){ return null; } return c; }
   if(!e.getAttribute("viewBox")) return null; const c=e.cloneNode(true); c.querySelectorAll("[tabindex]").forEach(x=>x.removeAttribute("tabindex")); c.removeAttribute("tabindex"); c.removeAttribute("style"); c.setAttribute("preserveAspectRatio","xMidYMid meet"); return c; }
 
-function play(s,done){ const c=CARDS[slug+"#"+s.id]||{}, p=purpose(s), el=document.createElement("div"), still=calm(); el.className="tcard";
+function play(s,done){ const c=CARDS[slug+"#"+s.id]||{}, p=c.say||purpose(s), el=document.createElement("div"), still=calm(); el.className="tcard";
   let pic=null; if(c.art){ pic=document.createElementNS("http://www.w3.org/2000/svg","svg"); pic.setAttribute("viewBox",`0 0 ${W} ${H}`); } else pic=copy(s);
   el.innerHTML=`<div class="tc-art" aria-hidden="true"></div><div class="tc-words"><p class="tc-t">${title(s).innerHTML}</p><p class="tc-p">${p}</p></div><i class="tc-bar"></i>`;
   if(pic) el.querySelector(".tc-art").append(pic); else { el.classList.add("no-art"); el.querySelector(".tc-art").remove(); }
   const skip=button("Skip","Skip to "+title(s).textContent.trim()); el.append(skip);
   s.querySelector(".lab-h").after(el); skip.focus({preventScroll:true}); s.classList.add("carding");
   /* long enough to read the purpose at an easy pace */
-  const time=Math.max(4.5,2+(p.replace(/<[^>]+>/g,"").split(/\s+/).length)*.34), bar=el.querySelector(".tc-bar"); let last=performance.now(), t=0, over=false;
+  const time=Math.max(4.5,2+(p.replace(/<[^>]+>/g,"").split(/\s+/).length)*.3), bar=el.querySelector(".tc-bar"); let last=performance.now(), t=0, over=false;
   const end=()=>{ if(over) return; over=true; document.removeEventListener("keydown",key,true); const had=el.contains(document.activeElement); el.classList.add("out"); setTimeout(()=>{ el.remove(); s.classList.remove("carding"); done(had); },still?0:280); };
   const key=e=>{ if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); end(); } };
   const draw=()=>{ if(c.art&&pic) try{ pic.innerHTML=`<rect width="${W}" height="${H}" fill="#fff"/>`+c.art(still?3:t); }catch(x){ /* a picture never keeps a student out of the activity */ pic=null; el.classList.add("no-art"); el.querySelector(".tc-art").remove(); } bar.style.transform=`scaleX(${Math.min(1,t/time)})`; };

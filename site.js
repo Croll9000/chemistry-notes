@@ -3306,8 +3306,10 @@ P.bondPic=(Z1,Z2,o={})=>{ const e1=A.EL[Z1], e2=A.EL[Z2], k=o.k||.6, id="bd"+(++
   const dist=o.dist||Math.max(r1+r2+40,260);
   let L1=r1+16+46*(1-t), L2=r2+16+46*t;
   if(ionic){ if(f>0){ L1=r1*.55+8; L2=r2+16+46; } else { L2=r2*.55+8; L1=r1+16+46; } }
-  const cy=o.cy||Math.max(L1,L2)+14, H=o.H||Math.round(cy+Math.max(L1,L2)+(o.pair?90:44));
-  const W=o.W||Math.round(L1+dist+L2+30), x1=o.W? W/2-dist/2 : L1+15, x2=x1+dist;
+  /* room on each side for the outer energy level and its electrons, which can be wider than the electron density */
+  const M1=Math.max(L1,r1+P.ER+2), M2=Math.max(L2,r2+P.ER+2), M=Math.max(M1,M2);
+  const cy=o.cy||M+14, H=o.H||Math.round(cy+M+(o.pair?90:44));
+  const W=o.W||Math.round(M1+dist+M2+30), x1=o.W? W/2-dist/2 : M1+15, x2=x1+dist;
   const bh=ionic? 0 : Math.min(r1,r2)*.7+10;
   let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%" role="img" aria-label="${o.label||`Electron density around ${e1.name.toLowerCase()} and ${e2.name.toLowerCase()}`}"><defs><filter id="${id}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="14"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -11"/></filter></defs>`;
   /* one smooth bubble of electron density around both atoms (it splits into two separate bubbles when the electron is transferred) */
@@ -3673,28 +3675,46 @@ B.pairPic=(a,b,info)=>{ if(info.type==="ionic"||info.type==="covalent"&&a!==b&&!
   if(info.type==="metallic") return B.seaSVG({w:300,h:150});
   return `<div class="bm-no">${[a,b].map(z=>A.lewisSVG(A.EL[z].sym,A.valence(z),0,{scale:1.2})).join(`<span class="bm-x">✕</span>`)}</div>`; };
 
-/* ---------- Bond Maker: pick two elements → bond type; or make a given bond type ---------- */
+/* ---------- Predicting Bond Types: pick two elements → bond type; or make a given bond type ---------- */
 B.BondMaker=function(host){
-  let mode="explore", pick=[], goal=null, lock=false;
-  const g=A.Game(host,{how:"Explore: click any two elements to see which type of bond forms. Challenge: make the type of bond asked for.",scoreText:s=>mode==="make"?`Correct ${s.right} · Streak ${s.streak}`:"Explore mode"});
+  /* pick = the element in each box. Students drag an element into either box, or click it to fill the next empty box. */
+  let mode="explore", pick=[null,null], goal=null, lock=false, dragged=false;
+  host.classList.add("bmk");
+  const g=A.Game(host,{how:"Drag two elements from the periodic table into the boxes, or click them. In the challenge, choose two elements that form the type of bond asked for.",scoreText:s=>mode==="make"?`Correct ${s.right} · Streak ${s.streak}`:"Explore mode"});
   g.seg("Mode",[["explore","Explore"],["make","Challenge"]],"explore",v=>{ mode=v; reset(); });
-  g.button("Clear",()=>reset(),"ghost");
-  g.stage.innerHTML=`<div class="bm-goal" data-r="goal" hidden></div><div class="bm-slots"><div class="bm-slot" data-r="s0"><small>Element 1</small><b>?</b></div><span class="bm-plus">+</span><div class="bm-slot" data-r="s1"><small>Element 2</small><b>?</b></div></div><div class="rg-pt" data-r="pt"></div><div class="pt-key" style="display:flex;justify-content:center;gap:8px"><span><i class="sw" style="background:${A.CAT_BG.metal}"></i>Metal</span><span><i class="sw" style="background:${A.CAT_BG.nonmetal}"></i>Nonmetal</span><span><i class="sw" style="background:${A.CAT_BG.metalloid}"></i>Metalloid</span><span><i class="sw" style="background:#e9e3f5"></i>Noble gas</span></div><div class="ts-rv" data-r="out" hidden></div>`;
-  const $=k=>g.stage.querySelector(`[data-r="${k}"]`);
-  const ok=Z=>Z<=86&&!(Z>=58&&Z<=71);
-  $("pt").innerHTML=P.miniPT({w:760,click:true,label:"periodic table: pick two elements",fill:Z=>!ok(Z)?"#f1f3f4":B.NOBLE.has(Z)?"#e9e3f5":A.CAT_BG[A.EL[Z].cat]||"#fff"});
-  const slot=(i,Z)=>{ const e=Z?A.EL[Z]:null; $("s"+i).innerHTML= e? `<small>${B.CATNAME[B.cat(Z)]}</small><b>${e.sym}</b><span>${e.name}</span>` : `<small>Element ${i+1}</small><b>?</b>`; $("s"+i).classList.toggle("on",!!e); };
-  function mark(){ A.$$('[data-r="pt"] g[data-z]',g.stage).forEach(gz=>{ const r=gz.querySelector("rect"); const on=pick.includes(+gz.dataset.z); r.setAttribute("stroke",on?"#F28C28":"#1b2328"); r.setAttribute("stroke-width",on?"4":"1"); }); }
-  function reset(){ pick=[]; lock=false; slot(0); slot(1); $("out").hidden=true; mark(); g.fresh(); g.msg("");
+  g.button("Clear",()=>{ if(lock) return reset(); pick=[null,null]; draw(); },"ghost");
+  g.stage.innerHTML=`<div class="bm-goal" data-r="goal" hidden></div><div class="bm-slots"><div class="bm-slot"></div><span class="bm-plus">+</span><div class="bm-slot"></div></div><div class="rg-pt" data-r="pt"></div><div class="pt-key" style="display:flex;justify-content:center;gap:8px"><span><i class="sw" style="background:${A.CAT_BG.metal}"></i>Metal</span><span><i class="sw" style="background:${A.CAT_BG.nonmetal}"></i>Nonmetal</span><span><i class="sw" style="background:${A.CAT_BG.metalloid}"></i>Metalloid</span><span><i class="sw" style="background:#e9e3f5"></i>Noble gas</span></div><div class="ts-rv" data-r="out" hidden></div>`;
+  const $=k=>g.stage.querySelector(`[data-r="${k}"]`), slots=A.$$(".bm-slot",g.stage);
+  const ok=Z=>Z<=86&&!(Z>=58&&Z<=71), fill=Z=>!ok(Z)?"#f1f3f4":B.NOBLE.has(Z)?"#e9e3f5":A.CAT_BG[A.EL[Z].cat]||"#fff";
+  $("pt").innerHTML=P.miniPT({w:760,click:true,label:"periodic table: pick two elements",fill});
+  const svg=$("pt").querySelector("svg"), tops=document.createElementNS("http://www.w3.org/2000/svg","g"); tops.setAttribute("pointer-events","none"); svg.appendChild(tops);
+  A.$$("g[data-z]",svg).forEach(c=>{ const Z=+c.dataset.z; if(!ok(Z)){ c.style.cursor="default"; return; } c.classList.add("bm-el"); c.setAttribute("tabindex","0"); c.setAttribute("role","button"); c.setAttribute("aria-label",A.EL[Z].name); });
+  /* the highlight is drawn above every box, so the boxes beside it never cover one of its sides */
+  const mark=()=>{ tops.innerHTML=[...new Set(pick)].filter(Boolean).map(Z=>{ const q=svg.querySelector(`g[data-z="${Z}"] rect`), n=k=>+q.getAttribute(k); return `<rect x="${n("x")}" y="${n("y")}" width="${n("width")}" height="${n("height")}" fill="none" stroke="#F28C28" stroke-width="4"/>`; }).join(""); };
+  function draw(){ slots.forEach((el,i)=>{ const Z=pick[i], e=Z&&A.EL[Z]; el.innerHTML=e?`<small>${B.CATNAME[B.cat(Z)]}</small><b>${e.sym}</b><span>${e.name}</span>`:`<small>Element ${i+1}</small><b>?</b>`; el.classList.toggle("on",!!e); });
+    mark(); if(pick[0]&&pick[1]) result(); else $("out").hidden=true; }
+  function reset(){ pick=[null,null]; lock=false; g.fresh(); g.msg("");
     if(mode==="make"){ const opts=["ionic","covalent","metallic"].filter(x=>x!==goal); goal=A.pick(opts); $("goal").hidden=false; $("goal").innerHTML=`Pick two elements that form a <b style="color:${B.TYPEC[goal]}">${B.TYPE[goal].toLowerCase()}</b>.`; }
-    else { $("goal").hidden=true; goal=null; } }
-  $("pt").addEventListener("click",ev=>{ const gz=ev.target.closest("g[data-z]"); if(!gz||lock) return; const Z=+gz.dataset.z; if(!ok(Z)) return;
-    if(pick.length>=2) { pick=[]; slot(1); $("out").hidden=true; }
-    pick.push(Z); slot(pick.length-1,Z); mark(); if(pick.length===2) result(); });
+    else { $("goal").hidden=true; goal=null; } draw(); }
+  const put=(i,Z)=>{ if(lock) return; pick[i]=Z; draw(); };
+  const choose=Z=>{ if(lock||!ok(Z)) return; if(pick[0]&&pick[1]) pick=[null,null]; put(pick[0]?1:0,Z); };
+  svg.addEventListener("click",ev=>{ if(dragged){ dragged=false; return; } const c=ev.target.closest("g[data-z]"); if(c) choose(+c.dataset.z); });
+  svg.addEventListener("keydown",ev=>{ const c=ev.target.closest(".bm-el"); if(c&&(ev.key==="Enter"||ev.key===" ")){ ev.preventDefault(); choose(+c.dataset.z); } });
+  /* drag: from the table into a box, from one box to the other, or out of a box to empty it */
+  g.stage.addEventListener("pointerdown",ev=>{ dragged=false; if(lock||ev.button) return; const c=ev.target.closest(".bm-el"), from=c?-1:slots.indexOf(ev.target.closest(".bm-slot")), Z=c?+c.dataset.z:pick[from]; if(!Z) return;
+    const sx=ev.clientX, sy=ev.clientY, id=ev.pointerId; let ghost=null, hot=null;
+    const over=e=>slots.find(el=>{ const q=el.getBoundingClientRect(); return e.clientX>=q.left-8&&e.clientX<=q.right+8&&e.clientY>=q.top-8&&e.clientY<=q.bottom+8; })||null;
+    const mv=e=>{ if(e.pointerId!==id) return; if(!ghost){ if(Math.hypot(e.clientX-sx,e.clientY-sy)<6) return; ghost=A.h("div",{class:"dd-ghost bm-ghost"},`<small>${Z}</small><b>${A.EL[Z].sym}</b>`); ghost.style.background=fill(Z); document.body.appendChild(ghost); getSelection().removeAllRanges(); }
+      ghost.style.left=e.clientX+"px"; ghost.style.top=e.clientY+"px"; const h=over(e); if(h!==hot){ if(hot) hot.classList.remove("drop-hot"); hot=h; if(hot) hot.classList.add("drop-hot"); } };
+    const up=e=>{ if(e.pointerId!==id) return; document.removeEventListener("pointermove",mv); document.removeEventListener("pointerup",up); document.removeEventListener("pointercancel",up); if(hot) hot.classList.remove("drop-hot"); if(!ghost) return; ghost.remove(); if(e.type==="pointercancel"||lock) return;
+      dragged=!!c; setTimeout(()=>{ dragged=false; },0); const to=slots.indexOf(over(e));
+      if(from<0){ if(to>=0) put(to,Z); } else if(to!==from){ pick[from]=to>=0?pick[to]:null; if(to>=0) pick[to]=Z; draw(); } };
+    document.addEventListener("pointermove",mv); document.addEventListener("pointerup",up); document.addEventListener("pointercancel",up); });
   function result(){ const [a,b]=pick, info=B.pairInfo(a,b), ea=A.EL[a], eb=A.EL[b];
     const head=`<div class="bm-res"><span class="bm-type" style="background:${B.TYPEC[info.type]}">${B.TYPE[info.type]}</span>${info.formula?`<span class="bm-f">${sub(info.formula)}</span>`:""}</div>`;
     const why= info.type==="ionic"? "A metal and a nonmetal: electrons are transferred from the metal to the nonmetal." : info.type==="covalent"? (B.cat(a)==="metalloid"||B.cat(b)==="metalloid"? "A metalloid and a nonmetal (or two metalloids): electrons are shared." : "Two nonmetals: electrons are shared.") : info.type==="metallic"? "Metal atoms: a sea of mobile electrons holds the metal ions together." : "";
-    $("out").innerHTML=head+`<div class="center">${B.pairPic(a,b,info)}</div><p class="bm-why">${why?why+" ":""}${info.note}</p>`; $("out").hidden=false;
+    const pic=B.pairPic(a,b,info);
+    $("out").innerHTML=head+`<div class="center">${pic}</div><p class="bm-why">${why?why+" ":""}${info.note}</p>${pic.includes("#005EA3")?`<p class="bm-en">The blue numbers are the electronegativity of each element.</p>`:""}`; $("out").hidden=false;
     if(mode!=="make") return;
     lock=true;
     if(info.type===goal&&info.real&&!info.rare){ g.win(); g.msg(`✔ ${ea.name} + ${eb.name.toLowerCase()} form a ${B.TYPE[goal].toLowerCase()}.`,"good"); }
@@ -3707,7 +3727,7 @@ B.BondMaker=function(host){
   reset();
 };
 
-/* ---------- Bond Breaker: pull two bonded atoms apart (energy absorbed), let them bond (energy released) ----------
+/* ---------- Breaking and Forming Bonds: pull two bonded atoms apart (energy absorbed), let them bond (energy released) ----------
    Bond energies (kJ/mol): Darwent, B. deB. (1970) NSRDS-NBS 31 / CRC Handbook, rounded. */
 B.BONDS=[{f:"H2",a:1,b:1,n:1,E:436,lab:"H–H"},{f:"Cl2",a:17,b:17,n:1,E:243,lab:"Cl–Cl"},{f:"HCl",a:1,b:17,n:1,E:432,lab:"H–Cl"},{f:"O2",a:8,b:8,n:2,E:498,lab:"O=O"},{f:"N2",a:7,b:7,n:3,E:945,lab:"N≡N"}];
 B.BondBreaker=function(host){
@@ -16672,7 +16692,7 @@ const P={
 "|Boiling Race":"Compare the boiling points of liquids with different intermolecular forces.",
 "|Drops on a Penny":"Compare how many drops of different liquids fit on a penny, and connect the result to intermolecular forces.",
 "|Viscosity Race":"Compare how quickly liquids with different intermolecular forces flow.",
-"|Bond Breaker":"Find out how much energy it takes to break different bonds.",
+"|Breaking and Forming Bonds":"Find out how much energy it takes to break different bonds.",
 "|Break a Bond":"Find out whether breaking a bond absorbs or releases energy.",
 "|Bond Length &amp; Strength":"Find out how the length of a covalent bond is related to its strength.",
 "|Bond Strength Explorer":"Compare the strengths of single, double and triple bonds.",
@@ -16732,7 +16752,7 @@ const P={
 "|Testing the Products":"Identify the products of a combustion reaction with chemical tests.",
 "|Thermometer &amp; Particles":"Connect the temperature reading to the motion of the particles.",
 "|VSEPR Explorer":"Predict molecular shapes from the electron domains around the central atom.",
-"|Wave Explorer":"Find out how the wavelength and frequency of light are related.",
+"|Wavelength and Frequency":"Find out how the wavelength and frequency of light are related.",
 "|Where Is the Electron?":"Compare the Bohr model and the electron cloud model of the atom.",
 "|Zoom Into Matter":"Zoom from an everyday object down to its atoms.",
 "|Zoom Through the Metric System":"Compare the sizes represented by metric prefixes."};
@@ -21619,6 +21639,7 @@ const S={
  LIB2:`How the patina formed and why it protects the copper beneath: American Chemical Society, “How the Statue of Liberty Became Green” (Reactions infographic). ${a("https://www.acs.org/content/dam/acsorg/pressroom/reactions/infographics/statue-of-liberty-became-green.pdf","acs.org")}`,
  EPOT:`Standard reduction potentials (25 °C): P. Vanýsek, “Electrochemical Series,” <i>CRC Handbook of Chemistry and Physics</i>.`,
  THERMO:`Standard enthalpies of formation and standard entropies: “Standard Thermodynamic Properties of Chemical Substances,” <i>CRC Handbook of Chemistry and Physics</i>. Crossover temperatures were calculated from these values as T = ΔH° ÷ ΔS°.`,
+ GHG:`Greenhouse gases and the infrared radiation given off by the ground: NASA Earth Observatory, “Climate and Earth’s Energy Budget.” ${a("https://science.nasa.gov/earth/earth-observatory/climate-and-earths-energy-budget/","science.nasa.gov")}`,
  WHY1:`Spontaneous changes and the spreading out of matter and energy: OpenStax, <i>Chemistry 2e</i>, 16.1 Spontaneity. ${a("https://openstax.org/books/chemistry-2e/pages/16-1-spontaneity","openstax.org")}`,
  WHY2:`A falling object’s energy spreads out as the motion of particles: S. Lower, <i>Chem1</i>, 15.1 Energy Spreading Drives Spontaneous Change. ${a("https://chem.libretexts.org/Bookshelves/General_Chemistry/Chem1_(Lower)/15%3A_Thermodynamics_of_Chemical_Equilibria/15.01%3A_Energy_Spreading_Drives_Spontaneous_Change","chem.libretexts.org")}. The motion of the ball in the valley is simulated.`,
  WHY3:`Barium hydroxide and ammonium chloride (temperatures, frozen water and ΔH): Royal Society of Chemistry, “Endothermic solid–solid reactions.” ${a("https://edu.rsc.org/experiments/endothermic-solid-solid-reactions/739.article","edu.rsc.org")}. The temperatures between the first and last readings are simulated.`,
@@ -21634,7 +21655,7 @@ const PAGES={
  "ec-redox":["LIB1","LIB2"], "ec-potentials":["EPOT"], "ec-voltaic":["EPOT"], "ec-nernst":["EPOT"], "ec-practice":["EPOT"],
  "th-why":["WHY1","WHY2","WHY5","WHY3","WHY8","WHY6","WHY7","WHY4"], "th-spont":["THERMO"], "th-gibbs":["THERMO"],
  "l-method":["OZ1","OZ2","OZ3"], "l-observe":["LEADW","GEYS"], "l-hypothesis":["NYOS1","NYOS2"], "l-laws":["CUOX","ACID","COLDF"], "l-analyze":["PTFE1","PTFE2"], "l-cer":["INS"],
- "m-classify":["TIN","PHOTO0"]
+ "m-classify":["TIN","PHOTO0"], "light":["GHG"]
 };
 const orig=A.U3.addSources;
 A.U3.addSources=function(slug){ const keys=PAGES[slug]; if(!keys) return orig.apply(this,arguments);
@@ -33226,7 +33247,7 @@ V.questions=[
 ];
 })();
 
-/* c9zx_green.js (Dec 25): A.GREEN, "Greenhouse Gases and Infrared Radiation" (t-heat, after radiation).
+/* c9zx_green.js (Dec 25): A.GREEN, "Greenhouse Gases and Infrared Radiation" (light, after the electromagnetic spectrum).
    Part 1: turn a dial (or scan) through visible light (0.4 to 0.7 micrometers) and infrared wavelengths from 5 to 17 micrometers, with a break between them, aimed at one molecule. Part 2: infrared radiation from the ground passes through air.
    Facts used: N2 and O2 do not absorb infrared radiation (UCAR Center for Science Education; Columbia Climate School). CO2 absorbs near 15 micrometers (667 per cm, bending; GEO ExPro; MIT Climate Portal),
    and H2O near 6.3 micrometers (1595 per cm, bending). Near 10 micrometers most infrared radiation passes through both. An excited CO2 molecule near the ground almost always passes its energy on in a collision

@@ -7,7 +7,8 @@
 <title>Light Waves</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=575ec5dd31">
+<link rel="stylesheet" href="site.css?v=466cc11c2a">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
@@ -116,7 +117,7 @@
 <p class="bridge">Slide through the spectrum to see how wavelength, frequency and energy change together.</p>
 
   <section class="lab" id="wave">
-    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Wave Explorer</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Wavelength and Frequency</h3></div>
     <div class="lab-b">
       <p class="how">Change the wavelength <b>or</b> the frequency: drag either slider, or type a value and press Enter. Watch the wavelength, frequency and energy change together.</p>
 <div class="wv-grid">      <div class="wv-r"><span class="ctl-label">Wavelength</span><span class="muted">long</span><input type="range" id="wv-r" min="-12" max="1" step="0.001" value="-6.3" style="accent-color:var(--teal);direction:rtl" aria-label="Wavelength (log scale), long wavelengths on the left"><span class="muted">short</span><input class="inp wv-in" id="wv-lt" inputmode="decimal" aria-label="Type a wavelength in meters" placeholder="e.g. 5.0 × 10⁻⁷"><span>m</span></div>
@@ -131,16 +132,37 @@
     <div class="labq" id="lq-wave"></div>
   </section>
 
-<p class="bridge">Rank four photons from highest to lowest energy. Drag each one into a slot on the energy ladder.</p>
-
   <section class="lab" id="emgame">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Name That Light</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Identifying Types of Light</h3></div>
     <div id="emg-host"></div>
   </section>
 
+<p class="bridge">Rank four photons from highest to lowest energy. Drag each one into a slot on the energy ladder.</p>
+
   <section class="lab" id="rank">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Energy Ranking</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Ranking Photons by Energy</h3></div>
     <div id="rank-host"></div>
+  </section>
+
+  <section class="note">
+    <div class="tile"><h2>Greenhouse Gases</h2></div>
+    <div class="body">
+      <div class="prose"><p>Sunlight warms the ground during the day. The ground gives off this energy as infrared radiation, which we can’t see because its wavelength is longer than the wavelength of visible light.</p>
+<p>Before the infrared radiation can reach space, it has to pass through the air. The air is a mixture of gases, and each gas absorbs only certain wavelengths of light. A gas that absorbs infrared radiation is called a <span class="def">greenhouse gas</span>.</p>
+<p class="pr-def"><span class="def">Greenhouse Gas</span> – a gas that absorbs infrared radiation.</p>
+<p>When a greenhouse gas absorbs infrared radiation, it gains energy. This raises the temperature of the air.</p></div><!--/prose-->
+<ul>
+        <li>The ground gives off infrared radiation, which has a longer wavelength than visible light.</li>
+        <li><span class="def">Greenhouse Gas</span> – a gas that absorbs infrared radiation.
+          <ul><li>Each gas absorbs only certain wavelengths of light.</li><li>The energy that the gas absorbs raises the temperature of the air.</li></ul></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="lab" id="gh">
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Greenhouse Gases and Infrared Radiation</h3></div>
+    <div id="gh-host"></div>
+    <div class="labq" id="gh-q"></div>
   </section>
 
   <section class="lab" id="vocab">
@@ -154,7 +176,9 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=7e7d6a4f33"></script>
+<script src="site.js?v=8f31aca629"></script>
+<script src="title-cards.js?v=769772b225"></script>
+<script src="folds.js?v=5eb27fa9bc"></script>
 <script>(function(){
 
 const A=AS;
@@ -280,6 +304,7 @@ A.EMClickGame(A.$("#emg-host"));
   setup();
 })();
 
+A.GREEN.Sim(A.$("#gh-host")); A.SIMQ.qset(A.$("#gh-q"),A.GREEN.questions,{title:"Check Your Understanding",after:A.$("#gh-host")});
 A.VocabCheck(A.$("#vc-host"),[{"s": "The distance from one crest of a wave to the next is its ___.", "a": "wavelength"}, {"s": "The number of waves that pass a point each second is the ___.", "a": "frequency"}, {"s": "A packet of light energy is a ___.", "a": "photon"}, {"s": "All types of light arranged by wavelength form the electromagnetic ___.", "a": "spectrum"}]);
 A.QSet(A.$("#qs"),[
  {type:"mc",stem:"Which type of electromagnetic radiation has the highest energy?",choices:["radio waves","visible light","ultraviolet","gamma rays"],ans:4,explain:"Gamma rays have the shortest wavelength and highest frequency, so the highest energy."},
@@ -292,7 +317,7 @@ A.QSet(A.$("#qs"),[
 ],{id:"li",title:"Regents-Style Questions"});
 
 /* lab questions: what each lab showed */
-A.QSet(A.$("#lq-wave"),[{"type": "mc", "stem": "As you slid toward gamma rays in the Wave Explorer, the wavelength", "choices": ["increased and the energy increased", "increased and the energy decreased", "decreased and the energy increased", "decreased and the energy decreased"], "ans": 3, "explain": "Shorter wavelength means higher frequency and higher energy."}],{id:"lq-wave",title:"Lab Questions"});
+A.QSet(A.$("#lq-wave"),[{"type": "mc", "stem": "As you slid toward gamma rays in the Wavelength and Frequency lab, the wavelength", "choices": ["increased and the energy increased", "increased and the energy decreased", "decreased and the energy increased", "decreased and the energy decreased"], "ans": 3, "explain": "Shorter wavelength means higher frequency and higher energy."}],{id:"lq-wave",title:"Lab Questions"});
 
 })();</script>
 <script>AS.U3.addSources("light");AS.completion(document.querySelector(".wrap"),"light");AS.chrome("light");</script>
