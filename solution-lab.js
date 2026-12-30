@@ -98,9 +98,9 @@ function practice(host,o){ const qs=A.CALCPAD.Q.filter(q=>q.page===o.page).conca
 const one=p=>{ const seg=[...p.querySelectorAll("*")].filter(x=>/^\s*Level\s*Easy\s*(Medium\s*)?Hard\s*$/.test(x.textContent)).pop(); if(seg) seg.style.display="none"; p.querySelectorAll("b").forEach(b=>{ if(b.textContent==="Easy"){ const n=b.nextSibling; b.remove(); if(n) n.data=n.data.replace(/^:\s*d/,"D"); } }); };
 /* the title cards */
 const C=A.CARDS=A.CARDS||{}, at=(x,y,s,d)=>`<g transform="translate(${x} ${y}) scale(${s})">${d}</g>`, go=(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));
-C["sol-molarity#ml"]={p:"Make a solution with a certain molarity.",say:"A bottle in a lab has a label such as 0.200 M NaCl. Weigh the solid, dissolve it in a volumetric flask, and add water until the whole solution reaches the line.",
+C["sol-molarity#ml"]={p:"Prepare a solution with a certain molarity.",
   art:t=>{ const F=flask(.2+.8*go(t,.6,3.2),{max:250,c:mixC("#2f7fd0",.5)}), k=206/F.h; return at(180-F.w*k/2,7,k,F.g); }};
-C["sol-molarity#mg"]={p:"Calculate molarity, moles, mass and volume for a solution.",say:"A 2.0 M solution has 2.0 moles of solute in every liter. Start with one missing value, and work up to a whole calculation on your own.",art:C["sol-molarity#mg"]&&C["sol-molarity#mg"].art};
-C["sol-percent#pgrid"]={p:"Mix a solution to reach a certain percent by mass.",say:"A percent is the number of parts in every hundred parts of the whole solution. The sugar is part of the solution too, so watch the total as you mix.",
+C["sol-molarity#mg"]={p:"Calculate the molarity, moles, mass or volume of a solution.",art:C["sol-molarity#mg"]&&C["sol-molarity#mg"].art};
+C["sol-percent#pgrid"]={p:"Prepare a solution with a certain percent by mass.",
   art:t=>{ const n=Math.round(20*go(t,.4,2.6)); return at(58,50,1,Array.from({length:50},(_,i)=>`<rect x="${(i%10)*24}" y="${Math.floor(i/10)*24}" width="21" height="21" rx="4" fill="${i<n?SUG:WAT}" stroke="${i<n?"#8a5a00":"#4f93c9"}" stroke-width="1.6"/>`).join("")); }};
 A.SOLN={make,percent,practice}; })();

@@ -83,9 +83,9 @@ function collide(host){ const G=A.Game; let g=null; A.Game=(...a)=>g=G(...a); A.
   new MutationObserver(fix).observe(host,{childList:true,subtree:true}); fix(); }
 
 const C=A.CARDS=A.CARDS||{};
-C["k-factors#plan"]={p:"Plan a fair test of one variable.",say:"If you change two things at the same time, you can’t tell which one made the difference. Choose your own settings, run your trials, and see whether they answer the question.",
+C["k-factors#plan"]={p:"Design a fair test of one variable.",
  art:t=>{ const on=Math.min(3,Math.floor(t/.8)); return `<g font-family="Inter,Arial" font-size="17" fill="${INK}" text-anchor="middle">`+[["Trial","°C","M"],["1","10","1.2"],["2","25","1.2"],["3","40","1.2"]].slice(0,on+1).map((r,i)=>r.map((x,k)=>`<rect x="${60+k*80}" y="${34+i*38}" width="80" height="38" fill="${i===0?"#e7f6f9":k===1?"#fff4d6":"#fff"}" stroke="#7d8a92"/><text x="${100+k*80}" y="${59+i*38}" ${i===0||k===1?'font-weight="600"':""}>${x}</text>`).join("")).join("")+"</g>"; }};
 C["k-factors#edist"]={...C["k-factors#edist"],p:"Predict how temperature changes the number of collisions that have enough energy."};
-C["k-ratelaw#kog"]={...C["k-ratelaw#kog"],p:"Find the new rate for reactions of different orders."};
-C["k-collision#coll2"]={...C["k-collision#coll2"],p:"Predict whether a collision will make a product, and explain why."};
+C["k-ratelaw#kog"]={...C["k-ratelaw#kog"],p:"Calculate the new rate for reactions of different orders."};
+C["k-collision#coll2"]={...C["k-collision#coll2"],p:"Predict whether a collision will make a product."};
 A.RATE={factor,plan,energy,orders,collide}; })();
