@@ -50,7 +50,7 @@ function set(s,open,o={}){ const b=s.querySelector(":scope>.lab-h>.fold-b"), nam
   label(b,open,name);
   if(!open){ s.classList.add("folded"); if(line) line.hidden=false; shift(s); return; }
   const show=()=>{ s._skip=null; s.classList.remove("folded"); if(line) line.hidden=!!ownPurpose(s); dispatchEvent(new Event("resize")); };
-  if(o.now||seen(s)) return show(); see(s); play(s,had=>{ show(); if(had) b.focus({preventScroll:true}); }); }
+  /* an activity without a card or a purpose opens right away */ if(o.now||seen(s)||!(CARDS[slug+"#"+s.id]||purpose(s))) return show(); see(s); play(s,had=>{ show(); if(had) b.focus({preventScroll:true}); }); }
 
 /* one wording: a purpose box in the activity says the same thing as its card */
 function same(s){ const c=CARDS[slug+"#"+s.id], own=ownPurpose(s); if(c&&c.p&&own&&!/Vocabulary/.test(own.textContent)) own.innerHTML="<b>Purpose:</b> "+c.p; }

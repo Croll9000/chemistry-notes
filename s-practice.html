@@ -7,7 +7,7 @@
 <title>Stoichiometry Unit Practice</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=451a9e8f64">
+<link rel="stylesheet" href="site.css?v=87dc1d14fa">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 <link rel="stylesheet" href="setup.css?v=5537514131">
 <link rel="stylesheet" href="math-line.css?v=c3c2145db8">
@@ -32,7 +32,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=606f88b7f0"></script>
+<script src="site.js?v=f4d70b765d"></script>
 <script src="math-line.js?v=bb5dccd09f"></script>
 <script src="setup.js?v=edab9a3b5d"></script>
 <script>(function(){
@@ -45,7 +45,7 @@ S.PercentGame(A.$("#h-pct"));
 S.EmpiricalGame(A.$("#h-emp"));
 const tbl=(cap,head,rows)=>A.tbl(cap,head,rows);
 A.RegentsSet(A.$("#qs"),[
- {title:"Airbag Chemistry",intro:"<p>When a car crashes, a sensor triggers a small electrical spark inside the airbag. The spark causes solid sodium azide, NaN<sub>3</sub>, to decompose rapidly into sodium metal and nitrogen gas. The nitrogen gas inflates the airbag in less than 0.05 second. Equation 1 represents this reaction, and Figure 1 lists molar masses.</p><p style=\"text-align:center\">Equation 1: 2NaN<sub>3</sub>(s) → 2Na(s) + 3N<sub>2</sub>(g)</p>",fig:tbl("Figure 1: Molar Masses",["Substance","NaN<sub>3</sub>","Na","N<sub>2</sub>"],[["Molar mass (g/mol)","65.02","22.99","28.02"]]),
+ {title:"Airbag Chemistry",intro:"<p>In older cars, a crash sensor triggered a small electrical spark inside the airbag. The spark caused solid sodium azide, NaN<sub>3</sub>, to decompose rapidly into sodium metal and nitrogen gas. The nitrogen gas inflated the airbag in less than 0.05 second. Equation 1 represents this reaction, and Figure 1 lists molar masses.</p><p style=\"text-align:center\">Equation 1: 2NaN<sub>3</sub>(s) → 2Na(s) + 3N<sub>2</sub>(g)</p>",fig:tbl("Figure 1: Molar Masses",["Substance","NaN<sub>3</sub>","Na","N<sub>2</sub>"],[["Molar mass (g/mol)","65.02","22.99","28.02"]]),
   qs:[{type:"mc",stem:"What is the mole ratio of NaN<sub>3</sub> consumed to N<sub>2</sub> produced?",choices:["1 : 1","2 : 3","3 : 2","2 : 5"],ans:2,explain:"The coefficients are 2 for NaN₃ and 3 for N₂."},
    {type:"text",stem:"An airbag contains 130.0 g of NaN<sub>3</sub>. Calculate the number of moles of NaN<sub>3</sub> in the airbag.",unit:"mol",width:110,check:v=>A.lenient(v,2.000,{sf:4}),explain:"130.0 g ÷ 65.02 g/mol = 2.000 mol."},
    {type:"mc",stem:"What volume of N<sub>2</sub>(g) at STP is produced when 2.000 moles of NaN<sub>3</sub> decompose completely?",choices:["22.4 L","44.8 L","67.2 L","134 L"],ans:3,explain:"2.000 mol NaN₃ × (3 mol N₂ / 2 mol NaN₃) = 3.000 mol N₂; 3.000 mol × 22.4 L/mol = 67.2 L."},
