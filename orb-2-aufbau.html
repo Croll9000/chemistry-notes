@@ -414,7 +414,7 @@ function shellCounts(cfg) { const sh = []; cfg.forEach(([s, c]) => { const n = +
 
 /* ===== Bohr model in the style of the class notes ===== */
 /* nucleus: one proton and one neutron, each with its count (most abundant isotope), like AS.U3.nucleus */
-const MASSNO = [0,1,4,7,9,11,12,14,16,19,20,23,24,27,28,31,32,35,40,39,40,45,48,51,52,55,56,59,58,63,64,69,74,75,80,79,84,85,88,89,90,93,98,98,102,103,106,107,114,115,120,121,130,127,132,133,138,139,140,141,142,145,152,153,158,159,164,165,166,169,174,175,180,181,184,187,192,193,195,197,202,205,208,209,209,210,222,223,226,227,232,231,238];
+const MASSNO = [0,1,4,7,9,11,12,14,16,19,20,23,24,27,28,31,32,35,40,39,40,45,48,51,52,55,56,59,58,63,64,69,74,75,80,79,84,85,88,89,90,93,98,97,102,103,106,107,114,115,120,121,130,127,132,133,138,139,140,141,142,145,152,153,158,159,164,165,166,169,174,175,180,181,184,187,192,193,195,197,202,205,208,209,209,210,222,223,226,227,232,231,238];
 function nucleusSVG(Z) {
   /* the symbols and counts are centered left to right as one block */
   const n = (MASSNO[Z] || Z) - Z, R = 22, ir = 5.6, y = 8.5, gap = 2, DW = [.692, .441, .638, .657, .688, .634, .662, .588, .664, .662];
@@ -883,7 +883,7 @@ const refresh = makeCompletion(document.getElementById('done'), 'AUFB', 'Aufbau 
   ready: quiz.allDone() && orderDone, score: quiz.score() + (orderDone && orderMistakes === 0 ? 1 : 0), total: quiz.total + 1,
   remaining: 'Finish the filling-order challenge and all ' + quiz.total + ' questions to unlock your code.' }));
 </script><script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=7e7d6a4f33"></script>
+<script src="site.js?v=bb4d74f8e0"></script>
 <script>/* Wrap each h2 section of an orbital page into a notes card (teal tile + body), like the notes pages */
 (function(){
   var wrap=document.querySelector('.wrap'); if(!wrap) return;

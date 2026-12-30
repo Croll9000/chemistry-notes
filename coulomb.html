@@ -175,7 +175,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=7e7d6a4f33"></script>
+<script src="site.js?v=bb4d74f8e0"></script>
 <script>(function(){
 
 const A=AS, U=A.U1;
@@ -229,7 +229,7 @@ A.$("#atom-art").innerHTML=(()=>{ const cx=250, cy=165; let g=`<svg width="520" 
     const a=(x,dir)=>A.blockArrow(x,y,x+dir*len,y,att?A.VIS.ATTRACT:A.VIS.REPEL,8);
     const off=32;
     let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;display:block;margin:0 auto" role="img" aria-label="Two charges and the force between them">`;
-    s+=`<path d="M${x1} ${H-22}H${x2}" stroke="#8a979c" stroke-width="1.5" stroke-dasharray="4 4"/>${T(cx,H-8,"distance d = "+d.toFixed(2),{fs:innerWidth<600?21:16.5,fw:500})}`;
+    s+=`${A.U3.measure(x1,x2,H-46,"distance d = "+d.toFixed(2),{below:true,d:14,w:2.5,fs:innerWidth<600?21:17})}`;
     s+= att? a(x1+off,1)+a(x2-off,-1) : a(x1-off,-1)+a(x2+off,1);
     s+=ball(x1,y,q1)+ball(x2,y,q2)+`</svg>`;
     A.$("#f-stage").innerHTML=s; A.$("#f-dl").textContent=`force ∝ ${F.toFixed(2)}`;
