@@ -7,9 +7,9 @@
 <title>Mass Defect and Binding Energy</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=3d4e25258e">
+<link rel="stylesheet" href="site.css?v=87dc1d14fa">
 <link rel="stylesheet" href="folds.css?v=2d6c02312e">
-<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
+<link rel="stylesheet" href="boxes.css?v=ea099599a5">
 </head>
 <body>
 <main class="wrap">
@@ -71,8 +71,8 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=5b46c79cfc"></script>
-<script src="title-cards.js?v=3be6d19296"></script>
+<script src="site.js?v=439279c82d"></script>
+<script src="title-cards.js?v=7f3363853d"></script>
 <script src="folds.js?v=36cdcf5d12"></script>
 <script>(function(){
 
@@ -80,7 +80,7 @@ const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
 const N=A.NUC;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${N.figBEsmall()}</div>`;
 N.BindingCurve(A.$("#bc-host"));
-A.QSet(A.$("#qs"),[{"type": "mc", "stem": "The mass of a nucleus is less than the total mass of its separate protons and neutrons. This difference is called the", "choices": ["half-life", "mass defect", "mass number", "atomic mass"], "ans": 2, "explain": "It is the mass defect."}, {"type": "mc", "stem": "Which nucleus has the greatest binding energy per nucleon?", "choices": ["He-4", "C-12", "Fe-56", "U-235"], "ans": 3, "explain": "Iron-56 is near the peak of the curve."}, {"type": "cr", "stem": "Using your knowledge of binding energy, explain why both the fission of uranium-235 and the fusion of hydrogen-2 release energy.", "parts": ["Explanation"], "model": ["Both reactions form nuclei with greater binding energy per nucleon (closer to iron, more stable); the mass difference is released as energy."], "noCredit": "Saying only that mass becomes energy without comparing stability."}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "The mass of a nucleus is less than the total mass of its separate protons and neutrons. This difference is called the", "choices": ["half-life", "atomic mass", "mass number", "mass defect"], "ans": 4, "explain": "It is the mass defect."}, {"type": "mc", "stem": "Which nucleus has the greatest binding energy per nucleon?", "choices": ["He-4", "C-12", "Fe-56", "U-235"], "ans": 3, "explain": "Iron-56 is near the peak of the curve."}, {"type": "cr", "stem": "Using your knowledge of binding energy, explain why both the fission of uranium-235 and the fusion of hydrogen-2 release energy.", "parts": ["Explanation"], "model": ["Both reactions form nuclei with greater binding energy per nucleon (closer to iron, more stable); the mass difference is released as energy."], "noCredit": "Saying only that mass becomes energy without comparing stability."}]);
 
 })();</script>
 <script>AS.U3.addSources("n-binding");AS.completion(document.querySelector(".wrap"),"n-binding");AS.chrome("n-binding");</script>

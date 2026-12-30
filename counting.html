@@ -7,9 +7,9 @@
 <title>Subatomic Particles</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=3d4e25258e">
+<link rel="stylesheet" href="site.css?v=87dc1d14fa">
 <link rel="stylesheet" href="folds.css?v=2d6c02312e">
-<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
+<link rel="stylesheet" href="boxes.css?v=ea099599a5">
 </head>
 <body>
 <style>
@@ -150,8 +150,8 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=5b46c79cfc"></script>
-<script src="title-cards.js?v=3be6d19296"></script>
+<script src="site.js?v=439279c82d"></script>
+<script src="title-cards.js?v=7f3363853d"></script>
 <script src="folds.js?v=36cdcf5d12"></script>
 <script>(function(){
 
@@ -210,7 +210,7 @@ A.QSet(A.$("#qs"),[
  {type:"mc",stem:"The atomic number of an atom is always equal to the number of its",choices:["protons","neutrons","protons plus neutrons","neutrons plus electrons"],ans:1,explain:"Atomic number = number of protons. It is also the charge of the nucleus."},
  {type:"mc",stem:"Which particles add up to the mass number of an atom?",choices:["protons and electrons","protons and neutrons","neutrons and electrons","protons, neutrons, and electrons"],ans:2,explain:"Mass number = protons + neutrons. Electrons are not counted (their mass is almost 0 u)."},
  {type:"sym",stem:"Write the isotope symbol for an atom with 17 protons, 20 neutrons and 17 electrons. Include the atomic number.",ans:{A:37,Z:17,sym:"Cl",charge:0},explain:"17 protons means chlorine (Cl). Mass number = 17 + 20 = 37."},
- {type:"mc",stem:"The atomic mass of copper on the periodic table is 63.55 u. Why is this value not a whole number?",choices:["It includes the mass of the electrons only.","It is a weighted average of copper’s naturally occurring isotopes.","Copper atoms have half of a neutron.","Copper atoms have different numbers of protons."],ans:2,explain:"Atomic mass is a weighted average of the masses of all naturally occurring isotopes (Cu-63 and Cu-65)."},
+ {type:"mc",stem:"The atomic mass of copper on the periodic table is 63.55 u. Why is this value not a whole number?",choices:["It includes the mass of the electrons only.","Copper atoms have different numbers of protons.","Copper atoms have half of a neutron.","It is a weighted average of copper’s naturally occurring isotopes."],ans:4,explain:"Atomic mass is a weighted average of the masses of all naturally occurring isotopes (Cu-63 and Cu-65)."},
  {type:"text",stem:"Write the hyphen notation for an atom of argon with 22 neutrons (example format: Mg-24).",check:v=>{ const r=A.parseNotation(v); if(!r||r.error) return "Use the format Element-mass number."; if(r.el.Z!==18) return "Argon’s symbol is Ar."; return r.A===40?true:"Mass number = 18 protons + 22 neutrons."; },explain:"Argon has 18 protons; 18 + 22 = 40, so it is argon-40 (Ar-40)."}
 ],{id:"ct",title:"Regents-Style Questions"});
 
