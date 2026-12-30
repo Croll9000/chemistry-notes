@@ -13804,8 +13804,9 @@ G.KMTSpot=function(host){
   host.innerHTML=`<div class="lab-b game"><p class="how">Each box shows a gas that may <b>not</b> be following one of the postulates of the kinetic molecular theory. Watch the particles, then <b>click the postulate that the animation is breaking</b>. If the gas follows every postulate, click the last choice.</p>
     <div class="controls" style="justify-content:space-between"><span class="vs-score" data-r="sc"></span><span><button class="btn ghost" type="button" data-r="new">Start over</button> <button class="btn" type="button" data-r="nx" disabled>Next</button></span></div>
     <div class="msg" data-r="msg" aria-live="polite"></div>
+    <p class="g-ask">Which postulate is NOT being followed in the animation?</p>
     <div class="kp-stage"><div class="t7-svg kp-pic" data-r="pic"></div><div class="kp-badge" data-r="badge" aria-hidden="true"></div></div>
-    <p class="kp-ask"><b>Which postulate is NOT being followed in the animation?</b></p><div class="kp-opts" data-r="opts">${POST.map(([k,t],j)=>`<button type="button" class="kp-o" data-k="${k}"><b>${j+1}</b><span>${t}</span></button>`).join("")}<button type="button" class="kp-o kp-none" data-k="none"><b>✔</b><span>This gas follows every postulate.</span></button></div><div class="kp-exp" data-r="exp" hidden></div></div>`;
+    <div class="kp-opts" data-r="opts">${POST.map(([k,t],j)=>`<button type="button" class="kp-o" data-k="${k}"><b>${j+1}</b><span>${t}</span></button>`).join("")}<button type="button" class="kp-o kp-none" data-k="none"><b>✔</b><span>This gas follows every postulate.</span></button></div><div class="kp-exp" data-r="exp" hidden></div></div>`;
   A.frameUp(host,{btns:"[data-r=new],[data-r=nx]",score:"[data-r=sc]",msg:"[data-r=msg]"});
   const $=k=>host.querySelector(`[data-r="${k}"]`);
   const msg=(t,c)=>{ const m=$("msg"); m.className="msg"+(c?" "+c:""); m.innerHTML=t; };
@@ -20788,8 +20789,8 @@ AC.Showdown=function(host){ let P=null, flip=false, done={}, picked=false;
       if(done.cond){ const gl=k==="s"?1:.3, cx=x+190; s+=`<line x1="${cx-8}" y1="22" x2="${cx-8}" y2="${b.ly+100}" stroke="#59656c" stroke-width="4"/><line x1="${cx+8}" y1="22" x2="${cx+8}" y2="${b.ly+100}" stroke="#59656c" stroke-width="4"/><circle cx="${cx}" cy="16" r="${12+16*gl}" fill="#ffe680" opacity="${.25+.45*gl}"/><circle cx="${cx}" cy="16" r="11" fill="${gl>.5?"#fff27a":"#fbefb0"}" stroke="${INK}" stroke-width="1.5"/>`; }
       if(done.ph) s+=`<rect x="${x+232}" y="80" width="76" height="46" rx="8" fill="#26333a"/><text x="${x+270}" y="110" font-size="20" text-anchor="middle" font-family="'JetBrains Mono',ui-monospace,monospace" fill="#7CFC9A">${sub[2].toFixed(1)}</text><text x="${x+270}" y="140" font-size="11" text-anchor="middle" fill="#5f6b72">pH</text>`;
       s+=`<text x="${x+130}" y="236" font-size="15" text-anchor="middle" font-weight="700">Beaker ${"AB"[i]}: 0.10 M ${sub[0]}</text>`; });
-    g.stage.innerHTML=`<div class="controls">${tests.map(([k,l])=>`<button type="button" class="btn sm ${done[k]?"":"ghost"}" data-t="${k}">${l}</button>`).join("")}</div>${T.svg(660,250,s,"Two beakers of 0.10 M solutions with test results")}
-      <div class="ac-sd-q"><span>Which solution is the <b>strong</b> ${P.t}?</span><div class="seg" data-r="ch"><button type="button" data-i="0">Beaker A</button><button type="button" data-i="1">Beaker B</button></div></div>`;
+    g.stage.innerHTML=`<p class="g-ask">Which solution is the strong ${P.t}?</p><div class="controls">${tests.map(([k,l])=>`<button type="button" class="btn sm ${done[k]?"":"ghost"}" data-t="${k}">${l}</button>`).join("")}</div>${T.svg(660,250,s,"Two beakers of 0.10 M solutions with test results")}
+      <div class="ac-sd-q"><div class="seg" data-r="ch"><button type="button" data-i="0">Beaker A</button><button type="button" data-i="1">Beaker B</button></div></div>`;
     g.stage.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{ done[b.dataset.t]=true; draw(); });
     g.stage.querySelector('[data-r="ch"]').onclick=e=>{ const b=e.target.closest("button"); if(!b||picked) return; if(Object.keys(done).length<2){ g.msg("Run at least two tests first.","bad"); return; }
       const ok=side(+b.dataset.i)==="s"; picked=ok; b.classList.add(ok?"right":"wrong");
@@ -21320,7 +21321,7 @@ EC.RedoxID=function(host){ let lvl="easy", P=null, step=0, order=[], k=0, raf=0;
   const spH=(sp,side,i)=>{ const key=side+i, vis=lvl==="easy"||shown[key]; return `<span class="ec-sp" data-k="${key}" role="button" tabindex="0"><span class="ec-ox">${vis?sp[1].map(([el,o])=>`<span>${sgn(o)}</span>`).join(""):`<span class="muted">?</span>`}</span><span class="ec-f">${sp[0]}</span></span>`; };
   function eq(){ return `<div class="ec-eq">${P.L.map((s,i)=>spH(s,"L",i)).join('<span class="ac-ni-op">+</span>')}<span class="ac-ni-op">→</span>${P.R.map((s,i)=>spH(s,"R",i)).join('<span class="ac-ni-op">+</span>')}<svg class="ec-arc" data-r="arc"></svg></div>`; }
   const Q=["Click the reactant that was <b>oxidized</b> (its oxidation number went up).","Click the reactant that was <b>reduced</b> (its oxidation number went down).","Click the <b>reducing agent</b>.","Click the <b>oxidizing agent</b>."];
-  function draw(){ g.stage.innerHTML=`${eq()}<p class="ec-q" style="text-align:center">${step<4?Q[step]:""}</p><p class="muted ec-legend" style="text-align:center">Oxidation numbers are shown above each element, in the order the elements appear in the formula.</p>`;
+  function draw(){ g.stage.innerHTML=`<p class="ec-q" style="text-align:center">${step<4?Q[step]:""}</p>${eq()}<p class="muted ec-legend" style="text-align:center">Oxidation numbers are shown above each element, in the order the elements appear in the formula.</p>`;
     g.stage.querySelectorAll(".ec-sp").forEach(e=>e.onclick=()=>click(e.dataset.k)); }
   function click(key){ if(step>=4) return; const side=key[0], i=+key.slice(1);
     if(lvl==="hard"&&!shown[key]){ shown[key]=1; draw(); return; }
@@ -21417,7 +21418,7 @@ EC.Activity=function(host){ let P=null, raf=0, answered=false;
     if(!P.hal){ s+=`<rect x="128" y="10" width="24" height="200" rx="3" fill="${MCOL[P.m]||"#aaa"}" stroke="${INK}"/>`; if(after>0){ for(let i=0;i<14;i++) s+=`<circle cx="${126+(i%2)*28}" cy="${b.ly+10+i*9}" r="${3+after*3}" fill="${MCOL[P.ionEl]||"#888"}" opacity="${after}" stroke="${INK}" stroke-width=".6"/>`; } }
     else { if(after>0) s+=`<rect x="44" y="${b.ly}" width="192" height="${226-b.ly}" fill="${P.ionEl==="Br₂"?"#d9822b":"#7a4b8e"}" opacity="${.45*after}"/>`; s+=`<text x="140" y="${b.ly+40}" font-size="14" text-anchor="middle">${P.m} added</text>`; }
     s+=b.front+`<text x="140" y="250" font-size="16" text-anchor="middle" font-weight="700">${P.hal?`${P.m} + solution of ${P.ion} ions`:`${P.m} strip in a solution of ${P.ion} ions`}</text>`; return T.svg(300,260,s,"Beaker test"); }
-  function draw(u){ g.stage.innerHTML=`<div class="ec-act"><div><div data-r="pic">${beaker(u)}</div><div style="text-align:center"><p>Will <b>${P.m}</b> react with <b>${P.ion}</b>?</p><div class="seg" data-r="ch"><button type="button" data-v="1">Yes, it reacts</button><button type="button" data-v="0">No reaction</button></div></div></div><div data-r="fig">${EC.activityFig([])}</div></div>`;
+  function draw(u){ g.stage.innerHTML=`<p class="g-ask">Will ${P.m} react with ${P.ion}?</p><div class="ec-act"><div><div data-r="pic">${beaker(u)}</div><div style="text-align:center"><div class="seg" data-r="ch"><button type="button" data-v="1">Yes, it reacts</button><button type="button" data-v="0">No reaction</button></div></div></div><div data-r="fig">${EC.activityFig([])}</div></div>`;
     g.stage.querySelector('[data-r="ch"]').onclick=e=>{ const b=e.target.closest("button"); if(!b||answered) return; answered=true; const ok=(b.dataset.v==="1")===P.go; b.classList.add(ok?"right":"wrong"); ok?g.win():g.lose();
       g.stage.querySelector('[data-r="fig"]').innerHTML=EC.activityFig([P.m,P.ionEl]);
       const why=P.hal?(P.go?`${P.m} is above ${P.ionEl} among the nonmetals, so it is more easily reduced: it takes electrons from ${P.ion}.`:`${P.m} is below ${P.ionEl}, so it cannot take electrons from ${P.ion}.`):(P.go?`${P.m} is above ${P.ionEl} in the activity series, so it is more easily oxidized. ${P.m} atoms give electrons to ${P.ion} ions, and ${P.ionEl} metal coats the strip.`:`${P.m} is below ${P.ionEl} in the activity series, so it cannot give its electrons to ${P.ion}. Nothing happens.`);
@@ -27614,7 +27615,7 @@ O.condensed=function(m,html=true){ if(O.rings(m).length) return null; const S=k=
 
 /* ---------- 2-D layouts ---------- */
 const DIRS=[[1,0],[0,-1],[-1,0],[0,1]];
-O.layoutGrid=function(m){ /* structural formula on a square grid: backbone across, branches up/down */
+O.layoutGrid=function(m,raw){ /* structural formula on a square grid: backbone across, branches up/down */
   if(O.rings(m).length) return O.layoutRing(m);
   const bb=O.backbone(m), pos={}, occ=new Map(), K=(x,y)=>x+","+y; const fails=[];
   bb.forEach((u,i)=>{ pos[u]=[i,0]; occ.set(K(i,0),u); });
@@ -27630,6 +27631,8 @@ O.layoutGrid=function(m){ /* structural formula on a square grid: backbone acros
     br.forEach((e,j)=>{ let d=order[j]||order[1]; if(occ.has(K(i+d[0],d[1]))) d=[-d[0],-d[1]]; place(e.n,u,i+d[0],d[1],d,1); });
     if(br.length===1) flip=1-flip; });
   Object.keys(pos).forEach(k=>{ pos[k]=[pos[k][0],pos[k][1]*1.3]; });
+  /* a halogen, or the O of a C=O, sits as close as an H does, so every bond around a carbon is drawn the same length. raw keeps the plain grid */
+  if(!raw) m.atoms.forEach(a=>{ const e=m.adj[a.i][0], X=/^(F|Cl|Br|I)$/.test(a.el); if(m.adj[a.i].length!==1||a.h||!(X||a.el==="O"&&e.o===2)||m.atoms[e.n].el!=="C") return; const p=pos[e.n], q=pos[a.i], d=Math.hypot(q[0]-p[0],q[1]-p[1]); if(d>1.4) return; const t=X?(a.el.length>1?.82:.75):.85; pos[a.i]=[p[0]+(q[0]-p[0])/d*t,p[1]+(q[1]-p[1])/d*t]; });
   return {pos,bb,fails}; };
 O.layoutRing=function(m){ const r=O.rings(m)[0], n=r.length, pos={}, R=0.5/Math.sin(Math.PI/n);
   r.forEach((u,i)=>{ const a=-Math.PI/2+i*2*Math.PI/n; pos[u]=[R*Math.cos(a),R*Math.sin(a)]; });
@@ -28215,7 +28218,7 @@ O.Builder=function(host,o={}){
     if(skel){ const lay=O.layoutSkel(m), P=lay.pos; const keys=m.atoms.map(a=>a.i); let minx=Math.min(...keys.map(k=>P[k][0])), miny=Math.min(...keys.map(k=>P[k][1]));
       const toL=(px,py)=>{ const c=Math.round((px-minx)/C30)+1; const r=Math.round((py-miny)-(c%2?0.5:0))+1; return [c,r]; };
       const ids={}; m.atoms.forEach(a=>{ const [c,r]=toL(P[a.i][0],P[a.i][1]); const at={id:nid++,el:a.el,c,r}; atoms.push(at); ids[a.i]=at.id; }); m.bonds.forEach(b=>bonds.push({a:ids[b.a],b:ids[b.b],o:b.o})); }
-    else { const lay=O.layoutGrid(m), P=lay.pos; const ks=m.atoms.map(a=>a.i); const minx=Math.min(...ks.map(k=>P[k][0])), miny=Math.min(...ks.map(k=>Math.round(P[k][1]/1.3)));
+    else { const lay=O.layoutGrid(m,true), P=lay.pos; const ks=m.atoms.map(a=>a.i); const minx=Math.min(...ks.map(k=>P[k][0])), miny=Math.min(...ks.map(k=>Math.round(P[k][1]/1.3)));
       const ids={}; m.atoms.forEach(a=>{ const c=(P[a.i][0]-minx)*2+1, r=(Math.round(P[a.i][1]/1.3)-miny)*2+1; const at={id:nid++,el:a.el,c,r}; atoms.push(at); ids[a.i]=at.id; }); m.bonds.forEach(b=>bonds.push({a:ids[b.a],b:ids[b.b],o:b.o}));
       if(hManual) atoms.filter(a=>a.el!=="H").forEach(a=>{ let k=VAL[a.el]-used(a); [[0,-1],[0,1],[-1,0],[1,0]].forEach(([dc,dr])=>{ if(k<=0) return; const c=a.c+dc, r=a.r+dr; if(atomAt(c,r)) return; if(bonds.some(q=>{ if(q.a!==a.id&&q.b!==a.id) return false; const b=byId(q.a===a.id?q.b:q.a); return Math.sign(b.c-a.c)===dc&&Math.sign(b.r-a.r)===dr; })) return; const h={id:nid++,el:"H",c,r}; atoms.push(h); bonds.push({a:a.id,b:h.id,o:1}); k--; }); }); }
     /* center */ const cs=atoms.map(a=>a.c), rs=atoms.map(a=>a.r); let dc=Math.floor((cols-1-Math.max(...cs)-Math.min(...cs))/2), dr=Math.floor((rows-1-Math.max(...rs)-Math.min(...rs))/2); if(skel){ dc-=dc%2; } atoms.forEach(a=>{ a.c+=dc; a.r+=dr; });
@@ -29236,8 +29239,8 @@ O.rxFig=function(parts,o={}){ const L=o.L||44;
     if(typeof x==="string"&&x[0]==="=") return `<span class="rxf-t">${x.slice(1)}</span>`;
     const [sm,op]=Array.isArray(x)?x:[x,{}]; const m=O.from(sm); const how=op.how||"struct";
     const bl=op.box?(Array.isArray(op.box[0])?op.box:[op.box]):[]; const bx=bl.length?{boxes:bl.map(a=>({atoms:a,col:op.col}))}:{};
-    return `<figure class="rxf-m">${pic(m,how,Object.assign({L,fs:15},bx))}<figcaption>${op.cap===undefined?O.name(m):op.cap}</figcaption></figure>`; };
-  return `<div class="rxf-wrap"><div class="rxf">${parts.map(cell).join("")}</div>${o.note?`<p class="rxf-note">${o.note}</p>`:""}</div>`; };
+    return `<figure class="rxf-m">${pic(m,how,Object.assign({L,fs:o.fs||15},bx))}<figcaption>${op.cap===undefined?O.name(m):op.cap}</figcaption></figure>`; };
+  return `<div class="rxf-wrap${o.big?" big":""}"><div class="rxf">${parts.map(cell).join("")}</div>${o.note?`<p class="rxf-note">${o.note}</p>`:""}</div>`; };
 /* simple horizontal bar chart (handles negative values). items: [[label, value, color]] */
 O.barChart=function(items,o={}){ const FAM=[[/acid$/,"carboxylic acids"],[/ether$/,"ethers"],[/oate$/,"esters"],[/amine$/,"amines"],[/ol$/,"alcohols"],[/al$/,"aldehydes"],[/one$/,"ketones"],[/^(meth|eth|prop|but)ane$/,"alkanes"]], cc={"#40BAD2":"#8a979c","#E00000":"#C40000","#7B3FA0":"#7030A0","#00a050":"#00843C"}, c=x=>cc[x]||x||"#2E75D6";
   const fam=items.map(x=>(FAM.find(f=>f[0].test(x[0]))||[])[1]), key=fam.every(Boolean)?[...new Set(fam)].map(f=>({kind:"area",name:f,c:c(items[fam.indexOf(f)][2])})):null, st=o.step||50, v=items.map(x=>x[1]);

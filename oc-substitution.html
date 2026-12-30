@@ -7,11 +7,11 @@
 <title>Substitution</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=bb757f736d">
+<link rel="stylesheet" href="site.css?v=5fa777c6f3">
 <link rel="stylesheet" href="lewis-builder.css?v=056bcea6ea">
 <link rel="stylesheet" href="organic-builder.css?v=3a71c237e9">
 <link rel="stylesheet" href="work.css?v=7abc4132be">
-<link rel="stylesheet" href="organic-steps.css?v=8a86e506c1">
+<link rel="stylesheet" href="organic-steps.css?v=d3c5feacfc">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
@@ -113,9 +113,9 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=3867da6fdd"></script>
+<script src="site.js?v=8ab028a31c"></script>
 <script src="lewis-builder.js?v=36513c91e9"></script>
-<script src="organic-builder.js?v=75b8c42769"></script>
+<script src="organic-builder.js?v=8bb1dc2cfb"></script>
 <script src="work.js?v=10999041af"></script><script>AS.WORK.use()</script>
 <script src="organic-steps.js?v=0407dc09e1"></script>
 <script src="reaction-motion.js?v=3daf7ee279"></script>
@@ -126,7 +126,7 @@ const O=A.ORG; const F=(id,h)=>{ const e=A.$("#"+id); if(e) e.innerHTML=h; };
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:10px">${O.structHTML(O.from("CCCl"),{L:54,fs:19})}</div>`;
 F("f-sub",O.rxFig(["CC", "+", "=Cl<sub>2</sub>", ">UV light", ["CCCl", {"box": [2]}], "+", "=HCl"],{"note": "The Cl atom (boxed) takes the place of one H; that H leaves as HCl."})+`<div class="rx-eq"> <span class="rx-nb">CH<sub>3</sub>CH<sub>3</sub></span> + <span class="rx-nb">Cl<sub>2</sub></span> <span class="rx-arr"><small>UV light</small><i></i></span> <span class="rx-nb">CH<sub>3</sub>CH<sub>2</sub>Cl</span> + <span class="rx-nb">HCl</span> </div>`);
 O.blocks(A.$("#bm-host"),{"how": "Press Play to watch which bonds break and which ones form. The new bonds are green.", "pieces": {"C1": {"at": "C"}, "H1": {"at": "H"}, "H2": {"at": "H"}, "H3": {"at": "H"}, "H4": {"at": "H"}, "Cl1": {"at": "Cl"}, "Cl2": {"at": "Cl"}}, "states": [{"m": [{"xy": {"C1": [0, 0], "H1": [-48.0, 0.0], "H2": [-0.0, -48.0], "H3": [0.0, 48.0], "H4": [48.0, 0.0]}, "ln": [["C1", "H1", 1], ["C1", "H2", 1], ["C1", "H3", 1], ["C1", "H4", 1]], "cap": "methane"}, {"xy": {"Cl1": [0, 0], "Cl2": [66.0, 0.0]}, "ln": [["Cl1", "Cl2", 1]], "cap": "chlorine"}]}, {"m": [{"xy": {"C1": [0, 0], "H1": [-48.0, 0.0], "H2": [-0.0, -48.0], "H3": [0.0, 48.0], "Cl1": [61.0, 0.0]}, "ln": [["C1", "H1", 1], ["C1", "H2", 1], ["C1", "H3", 1], ["C1", "Cl1", 1]], "cap": "chloromethane"}, {"xy": {"H4": [0, 0], "Cl2": [53.0, 0.0]}, "ln": [["H4", "Cl2", 1]], "cap": "hydrogen chloride"}], "text": "One Cl takes the place of an H. That H leaves with the other Cl."}]});
-F("f-use",O.rxFig([["C",{cap:"methane"}],">+ 3 Cl<sub>2</sub>, substitution",["C(Cl)(Cl)Cl",{cap:"trichloromethane"}],">+ HF",["C(F)(F)Cl",{cap:"HCFC-22"}],">more steps","=nonstick coating"],{L:38}));
+F("f-use",O.rxFig([["C",{cap:"methane"}],">+ 3 Cl<sub>2</sub>, substitution",["C(Cl)(Cl)Cl",{cap:"trichloromethane"}],">+ HF",["C(F)(F)Cl",{cap:"HCFC-22"}],">more steps","=nonstick coating"],{L:54,fs:19,big:true}));
 O.workRx(A.$("#wx-pr"),[{"label": "C<sub>2</sub>H<sub>6</sub> + Cl<sub>2</sub>", "ask": "Predict the products when ethane reacts with chlorine in ultraviolet light.", "rx": {"k": "sub", "r": ["CC", "ClCl"]}, "steps": [["<b>Check that the hydrocarbon is saturated.</b> Ethane has only single bonds.", "substitution"], ["<b>Break two bonds:</b> one C–H and the Cl–Cl.", "START"], ["<b>Join the pieces.</b> One Cl takes the place of the H. The H bonds to the other Cl.", "END"], ["<b>Write both products.</b> There are 2 C, 6 H and 2 Cl on each side.", "=C2H6 + Cl2 → C2H5Cl + HCl"], ["<b>Name the organic product.</b>", "chloroethane"]]}, {"label": "C<sub>4</sub>H<sub>10</sub> + Br<sub>2</sub>", "ask": "Predict the main products when butane reacts with bromine in ultraviolet light.", "rx": {"k": "sub", "r": ["CCCC", "BrBr"], "on": 1}, "steps": [["<b>Check that the hydrocarbon is saturated.</b> Butane has only single bonds.", "substitution"], ["<b>Break two bonds:</b> the Br–Br bond and a C–H bond. Carbon 2 has fewer H atoms than carbon 1, so use an H on carbon 2.", "START"], ["<b>Join the pieces.</b> One Br joins the chain, and the other Br joins the H.", "END"], ["<b>Write both products.</b> The formula of butane loses 1 H and gains 1 Br.", "=C4H10 + Br2 → C4H9Br + HBr"], ["<b>Name the organic product.</b> A little 1-bromobutane, an isomer, forms too.", "2-bromobutane"]]}]);
 O.RxLevels(A.$("#lv-host"),{
  see:{how:"Play each example. Watch which atom leaves the carbon chain and which atom takes its place.",list:[{a:"C",R:["Cl2","UV"]},{a:"CC",R:["Br2","UV"]},{a:"CCC",R:["Br2","UV"]}],

@@ -108,7 +108,7 @@ function tidy(S,G){ const c0=mid(box(S,G)), hs=G.filter(i=>at(S,i).el==="H"&&bon
   const c1=mid(box(S,G)); shift(S,G,c0.x-c1.x,c0.y-c1.y); }
 const mid=b=>({x:(b.x0+b.x1)/2,y:(b.y0+b.y1)/2});
 function place(T){ if(T.atoms.length<2) return; const R=rings(T), idx=new Map(T.atoms.map((a,i)=>[a.id,i]));
-  if(!R.length&&T.atoms.some(a=>a.el==="C")){ try{ const m=O.mol(T.atoms,T.bonds.map(b=>({a:idx.get(b.a),b:idx.get(b.b),o:b.o}))), P=(T.skel?O.layoutSkel(m):O.layoutGrid(m)).pos, ok=T.atoms.every((a,i)=>P[i]&&isFinite(P[i][0]+P[i][1]));
+  if(!R.length&&T.atoms.some(a=>a.el==="C")){ try{ const m=O.mol(T.atoms,T.bonds.map(b=>({a:idx.get(b.a),b:idx.get(b.b),o:b.o}))), P=(T.skel?O.layoutSkel(m):O.layoutGrid(m,true)).pos, ok=T.atoms.every((a,i)=>P[i]&&isFinite(P[i][0]+P[i][1]));
       if(ok){ const L=T.skel?52:60; T.atoms.forEach((a,i)=>{ a.x=P[i][0]*L; a.y=P[i][1]*L*(T.skel?1:70/60/1.3); }); if(crowd(T,ids(T))>(T.skel?34:50)) return; } }catch(e){} }
   /* rings, or a very branched molecule: build it up atom by atom, always into the most open space */
   const all=T.atoms.slice(), B=T.bonds.slice(), done=new Set(); T.atoms=[]; T.bonds=[]; const nb=i=>B.filter(b=>b.a===i||b.b===i), get=i=>all.find(a=>a.id===i);
