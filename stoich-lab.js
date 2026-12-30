@@ -106,7 +106,7 @@ F.BakingSoda=function(host,o={}){ let k=0, st="empty", where="bench", pos=null, 
   const shut=()=>{ o.questions.innerHTML=`<p class="muted">The questions open after Trial 3.</p>`; };
   function step(dt){ clock+=dt; if(pour>0&&pour<1){ pour=Math.min(1,pour+dt*(fast?1.4:.7)); if(pour>=1){ table(); msg(); } }
     if(lit){ min=Math.min(goal,min+dt*goal/(fast?3:k===0&&!cur().n?11:5)); if(min>=goal-1e-6){ min=goal; lit=false; cur().n+=1; hot=5; msg(); } } else if(hot>0){ hot=Math.max(0,hot-dt*(fast?4:1.6)); if(!hot) msg(); } }
-  if(o.questions) shut(); trial(0); T.loop(svg,dt=>{ if(!(dt>0)) return; dt=Math.min(dt,.05); step(dt); if(lit||hot>0||pour>0&&pour<1) paint(); tick+=dt; if(tick>.25){ tick=0; msg(); } });
+  if(o.questions) shut(); trial(0); T.loop(svg,dt=>{ if(!(dt>0)) return; dt=Math.min(dt,.05); const busy=()=>lit||hot>0||pour>0&&pour<1, was=busy(); step(dt); if(was||busy()) paint(); /* the last frame too, so the balance shows the new mass */ tick+=dt; if(tick>.25){ tick=0; msg(); } });
   host._t={get k(){ return k; },get st(){ return st; },get mass(){ return mass(); },get rows(){ return rows; },get m(){ return m; },get fin(){ return fin; }}; };
 F.bq=[
  {type:"mc",stem:"A student heats 8.40 g of NaHCO<sub>3</sub> until its mass stops changing. How many moles of Na<sub>2</sub>CO<sub>3</sub> form? (NaHCO<sub>3</sub> = 84.01 g/mol)",choices:["0.0500 mol","0.100 mol","0.200 mol","4.20 mol"],ans:1,explain:"8.40 g ÷ 84.01 g/mol = 0.100 mol NaHCO₃. Two moles of NaHCO₃ form 1 mole of Na₂CO₃, so 0.0500 mol forms."},
