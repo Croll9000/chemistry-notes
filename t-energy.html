@@ -7,10 +7,10 @@
 <title>Energy: Kinetic & Potential</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=9cad3a5ef4">
+<link rel="stylesheet" href="site.css?v=5bf6f1c4fb">
 <link rel="stylesheet" href="folds.css?v=c8eb89716c">
 <link rel="stylesheet" href="boxes.css?v=ea099599a5">
-<link rel="stylesheet" href="work.css?v=9014780269">
+<link rel="stylesheet" href="work.css?v=415ff44b13">
 </head>
 <body>
 <main class="wrap">
@@ -187,8 +187,8 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=ce3cec3110"></script>
-<script src="title-cards.js?v=81836cdd5a"></script>
+<script src="site.js?v=a2f4e61836"></script>
+<script src="title-cards.js?v=73cbe3caab"></script>
 <script src="folds.js?v=65d15634ae"></script>
 <script src="work.js?v=0369c57f3d"></script><script>AS.WORK.use()</script>
 <script>(function(){
@@ -199,7 +199,7 @@ A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6
 (function(){ const items=[["Light","#b58900",`<circle cx="0" cy="0" r="16" fill="#F2B705" stroke="${INK}" stroke-width="2"/>${[0,1,2,3,4,5,6,7].map(k=>{ const a=k*Math.PI/4; return `<line x1="${(22*Math.cos(a)).toFixed(1)}" y1="${(22*Math.sin(a)).toFixed(1)}" x2="${(32*Math.cos(a)).toFixed(1)}" y2="${(32*Math.sin(a)).toFixed(1)}" stroke="${INK}" stroke-width="3"/>`; }).join("")}`,"a light bulb"],
   ["Heat","#E00000",`<path d="M0 30c-18 0-24-14-18-28 4-10 12-14 10-28 10 6 18 18 16 28 4-4 6-8 6-12 8 10 8 22 4 30-4 6-10 10-18 10z" fill="#E00000" stroke="${INK}" stroke-width="2"/><path d="M0 30c-8 0-10-8-6-14 2-4 6-6 6-12 6 6 8 12 6 18-1 4-3 8-6 8z" fill="#F2B705"/>`,"a campfire"],
   ["Electrical","#2E75D6",`<path d="M6-32L-14 4h12L-6 32L16-6H4z" fill="#F2B705" stroke="${INK}" stroke-width="2"/>`,"a power outlet"],
-  ["Chemical","#00843c",`<rect x="-18" y="-30" width="36" height="58" rx="5" fill="#00B050" stroke="${INK}" stroke-width="2"/><rect x="-8" y="-36" width="16" height="7" fill="#5f6b72" stroke="${INK}" stroke-width="2"/><text x="0" y="6" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="800" fill="#fff">+ −</text>`,"food, fuel, batteries"],
+  ["Chemical","#00843c",`<rect x="-18" y="-30" width="36" height="58" rx="5" fill="#00B050" stroke="${INK}" stroke-width="2"/><rect x="-8" y="-36" width="16" height="7" fill="#5f6b72" stroke="${INK}" stroke-width="2"/><text x="0" y="6" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="13" font-weight="800" fill="#fff">+ −</text>`,"food, fuel, batteries"],
   ["Nuclear","#7030a0",`<circle r="9" fill="#E00000" stroke="${INK}" stroke-width="2"/>${[0,60,120].map(r=>`<ellipse rx="32" ry="11" transform="rotate(${r})" fill="none" stroke="#7030a0" stroke-width="2.5"/>`).join("")}`,"the Sun"]];
   A.$("#forms-art").innerHTML=T.svg(700,140,items.map(([n,c,g,ex],i)=>`<g transform="translate(${70+i*140} 52)">${g}</g>${T.t(70+i*140,112,n,{fs:15,c})}${T.t(70+i*140,130,ex,{fs:12,w:600,c:"#5f6b72"})}`).join(""),"Forms of energy: light, heat, electrical, chemical and nuclear"); })();
 A.$("#j-art").innerHTML=T.figJoules();

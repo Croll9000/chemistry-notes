@@ -8,7 +8,7 @@
 <title>Physical & Chemical Changes</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=9cad3a5ef4">
+<link rel="stylesheet" href="site.css?v=5bf6f1c4fb">
 <link rel="stylesheet" href="folds.css?v=c8eb89716c">
 <link rel="stylesheet" href="boxes.css?v=ea099599a5">
 </head>
@@ -162,13 +162,13 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=ce3cec3110"></script>
-<script src="title-cards.js?v=81836cdd5a"></script>
+<script src="site.js?v=a2f4e61836"></script>
+<script src="title-cards.js?v=73cbe3caab"></script>
 <script src="folds.js?v=65d15634ae"></script>
 <script>(function(){
 
 const A=AS, U=A.U1;
-const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||"middle"}" font-family="Inter,Arial" font-size="${o.fs||14}" font-weight="${o.fw||700}" fill="${o.c||"#1b2328"}">${t}</text>`;
+const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||"middle"}" font-family="InterSupSub,Inter,Arial" font-size="${o.fs||14}" font-weight="${o.fw||700}" fill="${o.c||"#1b2328"}">${t}</text>`;
 const F=f=>f.replace(/(\d+)(?![^<]*>)/g,(m,d,off,str)=>"<sub>"+d+"</sub>");
 /* a box of particles for reactions (labelled atoms) */
 const box=(items,seed,o={})=>U.diagram(Object.assign({items,w:o.w||220,h:o.h||170,r:o.r||12,seed,label:true},o));
@@ -280,11 +280,11 @@ const pair=(b,a,s)=>`<span class="ch-pair">${box(b,s,{w:150,h:110,r:8,label:fals
       s+=`<ellipse cx="${cx}" cy="${tl==="heat"?176:194}" rx="${30+m*70}" ry="${4+m*5}" fill="#bfe3f7" opacity="${m?1:0}"/><rect x="${cx-sz/2}" y="${(tl==="heat"?176:194)-sz}" width="${sz}" height="${sz}" rx="6" fill="#e6f6fd" stroke="#7fb6d6" stroke-width="2.5"/>`;
       if(tl==="match"&&p>0&&p<.95) s+=`<path d="M${cx+50} ${170}q-12 -26 0 -52q12 26 0 52z" fill="#F28C28" stroke="#e05a00" stroke-width="2"/>`; }
     if(sample==="water"){ s+=`<path d="M${cx-70} 90V196H${cx+70}V90" fill="#cfe9f8" stroke="#1b2328" stroke-width="3"/>`;
-      if(tl==="battery"){ s+=`<rect x="${cx-140}" y="40" width="44" height="26" fill="#1b2328"/><rect x="${cx-96}" y="47" width="6" height="12" fill="#1b2328"/><text x="${cx-118}" y="58" text-anchor="middle" font-size="12" fill="#fff" font-family="Inter,Arial">9 V</text><path d="M${cx-118} 66V80H${cx-30}V180M${cx-90} 53H${cx+30}V180" fill="none" stroke="#1b2328" stroke-width="2.5"/><rect x="${cx-34}" y="130" width="8" height="54" fill="#5f6b72"/><rect x="${cx+26}" y="130" width="8" height="54" fill="#5f6b72"/>`;
+      if(tl==="battery"){ s+=`<rect x="${cx-140}" y="40" width="44" height="26" fill="#1b2328"/><rect x="${cx-96}" y="47" width="6" height="12" fill="#1b2328"/><text x="${cx-118}" y="58" text-anchor="middle" font-size="12" fill="#fff" font-family="InterSupSub,Inter,Arial">9 V</text><path d="M${cx-118} 66V80H${cx-30}V180M${cx-90} 53H${cx+30}V180" fill="none" stroke="#1b2328" stroke-width="2.5"/><rect x="${cx-34}" y="130" width="8" height="54" fill="#5f6b72"/><rect x="${cx+26}" y="130" width="8" height="54" fill="#5f6b72"/>`;
         const rnd=A.U1.rng(Math.floor(p*40)); for(let i=0;i<Math.floor(p*14);i++){ s+=`<circle cx="${cx-30+(rnd()-.5)*10}" cy="${180-((i*23+p*300)%90)}" r="3.5" fill="#fff" stroke="#7fb6d6"/>`; if(i%2===0) s+=`<circle cx="${cx+30+(rnd()-.5)*10}" cy="${180-((i*31+p*260)%90)}" r="3.5" fill="#fff" stroke="#7fb6d6"/>`; } } }
     if(sample==="sugar"){ const d=tl==="stir"?Math.min(1,p):0; s+=`<path d="M${cx-70} 90V196H${cx+70}V90" fill="#cfe9f8" stroke="#1b2328" stroke-width="3"/>`+(d<1?`<path d="M${cx-40} 196q40 ${-24*(1-d)} 80 0z" fill="#fff" stroke="#c8c8c8"/>`:"")+(tl==="stir"&&p<1?`<path d="M${cx+30+20*Math.sin(p*20)} 60L${cx+10*Math.sin(p*20)} 180" stroke="#9aa7ad" stroke-width="6" stroke-linecap="round"/>`:""); }
-    if(sample==="nail"){ const r=tl==="time"?Math.min(1,p):0; s+=`<path d="M${cx-110} 176h200l12 6l-12 6h-200z" fill="${r>.5?"#8B3A1A":"#9aa3aa"}" stroke="#1b2328" stroke-width="2"/><rect x="${cx-118}" y="168" width="10" height="28" fill="${r>.5?"#8B3A1A":"#9aa3aa"}" stroke="#1b2328" stroke-width="2"/>`+(r>0?[...Array(Math.floor(r*24))].map((_,i)=>`<circle cx="${cx-100+i*8.5}" cy="${178+(i%3)*3}" r="${2+(i%2)}" fill="#b5541f" opacity=".9"/>`).join(""):"")+(tl==="time"&&p<1?`<text x="${cx}" y="120" text-anchor="middle" font-family="Inter,Arial" font-size="15" font-weight="700" fill="#5f6b72">Day ${Math.round(p*14)}</text>`:""); }
-    s+=`<text x="280" y="226" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="700" fill="#1b2328">${SAMPLES[sample]}</text>`;
+    if(sample==="nail"){ const r=tl==="time"?Math.min(1,p):0; s+=`<path d="M${cx-110} 176h200l12 6l-12 6h-200z" fill="${r>.5?"#8B3A1A":"#9aa3aa"}" stroke="#1b2328" stroke-width="2"/><rect x="${cx-118}" y="168" width="10" height="28" fill="${r>.5?"#8B3A1A":"#9aa3aa"}" stroke="#1b2328" stroke-width="2"/>`+(r>0?[...Array(Math.floor(r*24))].map((_,i)=>`<circle cx="${cx-100+i*8.5}" cy="${178+(i%3)*3}" r="${2+(i%2)}" fill="#b5541f" opacity=".9"/>`).join(""):"")+(tl==="time"&&p<1?`<text x="${cx}" y="120" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="15" font-weight="700" fill="#5f6b72">Day ${Math.round(p*14)}</text>`:""); }
+    s+=`<text x="280" y="226" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="14" font-weight="700" fill="#1b2328">${SAMPLES[sample]}</text>`;
     svg.innerHTML=s; }
   /* ---- particle views ---- */
   const chain=(x,y,n=4)=>{ let q=""; for(let i=0;i<n;i++) q+=`<polygon points="${[0,1,2,3,4,5].map(k=>`${(x+i*26+11*Math.cos(k*Math.PI/3)).toFixed(1)},${(y+11*Math.sin(k*Math.PI/3)).toFixed(1)}`).join(" ")}" fill="#c9f0d4" stroke="#00B050" stroke-width="2"/>`+(i<n-1?`<line x1="${x+i*26+11}" y1="${y}" x2="${x+i*26+15}" y2="${y}" stroke="#E00000" stroke-width="3"/>`:""); return q; };

@@ -7,7 +7,7 @@
 <title>Ground/Excited States</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=9cad3a5ef4">
+<link rel="stylesheet" href="site.css?v=5bf6f1c4fb">
 <link rel="stylesheet" href="folds.css?v=c8eb89716c">
 <link rel="stylesheet" href="boxes.css?v=ea099599a5">
 </head>
@@ -149,11 +149,11 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=ce3cec3110"></script>
-<script src="title-cards.js?v=81836cdd5a"></script>
+<script src="site.js?v=a2f4e61836"></script>
+<script src="title-cards.js?v=73cbe3caab"></script>
 <script src="folds.js?v=65d15634ae"></script>
-<script src="particle-kit.js?v=8d5be8597f"></script>
-<script src="answer-builders.js?v=3c6fb6c684"></script>
+<script src="particle-kit.js?v=9aa73c8f14"></script>
+<script src="answer-builders.js?v=e7577e4c56"></script>
 <script src="answer-questions.js?v=f862ec96b9"></script>
 <script>(function(){
 
@@ -169,7 +169,7 @@ A.$("#g-art").innerHTML=A.bohrSVG({p:12,n:12,shells:[2,8,2],size:280})+A.iso({A:
   const a=A.eAngle(1,7,8), ex=g.cx+g.rings[1]*Math.cos(a), ey=g.cy+g.rings[1]*Math.sin(a)+oy;
   const strip=t=>t.replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"");
   const sx=W-10, sy=22, L=Math.hypot(ex-sx,ey-sy), d=g.er+5, tx=ex+(sx-ex)/L*d, ty=ey+(sy-ey)/L*d;
-  const left=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="Ground state magnesium: a photon hits one electron in the second energy level"><svg x="0" y="${oy}" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}" overflow="visible">${strip(A.bohrSVG({p:12,n:12,shells:[2,8,2],size:S,watch:(i,j)=>i===1&&j===7}))}</svg>${wavy(sx,sy,tx,ty,"#e0a400")}<text x="${W-4}" y="${sy+28}" text-anchor="end" font-family="Inter,Arial" font-size="14" font-weight="800" fill="#8a4b00">photon</text><text x="${W-4}" y="${sy+44}" text-anchor="end" font-family="Inter,Arial" font-size="12.5" fill="#8a4b00">(light energy)</text></svg>`;
+  const left=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="Ground state magnesium: a photon hits one electron in the second energy level"><svg x="0" y="${oy}" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}" overflow="visible">${strip(A.bohrSVG({p:12,n:12,shells:[2,8,2],size:S,watch:(i,j)=>i===1&&j===7}))}</svg>${wavy(sx,sy,tx,ty,"#e0a400")}<text x="${W-4}" y="${sy+28}" text-anchor="end" font-family="InterSupSub,Inter,Arial" font-size="14" font-weight="800" fill="#8a4b00">photon</text><text x="${W-4}" y="${sy+44}" text-anchor="end" font-family="InterSupSub,Inter,Arial" font-size="12.5" fill="#8a4b00">(light energy)</text></svg>`;
   A.$("#x-art").innerHTML=`<div class="col">${left}<i class="math">Ground state configuration: 2-8-2</i></div>${arrowLbl("Energy absorbed","#EE7008")}<div class="col">${A.bohrSVG({p:12,n:12,shells:[2,7,3],size:240,ghost:{shell:1},jumpTo:{shell:2,idx:2},watch:(i,j)=>i===2&&j===2})}<i class="math">Excited state configuration: 2-7-3</i></div>`;
 })();
 /* photon: a wavy arrow with a long, calm wavelength */
@@ -188,8 +188,8 @@ function wavy(x1,y1,x2,y2,col,amp=6,wl=26){ const dx=x2-x1, dy=y2-y1, L=Math.hyp
     let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="${step===1?"An electron absorbs a photon and jumps from energy level 2 to energy level 3":"The electron falls from energy level 3 back to energy level 2 and gives off a photon"}"><svg x="0" y="${H-S-6}" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}" overflow="visible">${inner.replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"")}</svg>`;
     const oy=H-S-6;
     const toward=(px,py,qx,qy,d)=>{ const L=Math.hypot(qx-px,qy-py); return [px+(qx-px)/L*d, py+(qy-py)/L*d]; };
-    if(step===1){ const [ax,ay]=toward(x1,y1+oy,W-10,150,g.er+5); s+=wavy(W-10,150,ax,ay,"#e0a400")+`<text x="${W-6}" y="182" text-anchor="end" font-family="Inter,Arial" font-size="14" font-weight="800" fill="#8a4b00">energy absorbed</text>`; }
-    else { const [ax,ay]=toward(x2,y2+oy,W-10,34,g.er+8); s+=wavy(ax,ay,W-10,34,"#e00000")+`<text x="${W-6}" y="16" text-anchor="end" font-family="Inter,Arial" font-size="14" font-weight="800" fill="#c40000">light given off</text>`; }
+    if(step===1){ const [ax,ay]=toward(x1,y1+oy,W-10,150,g.er+5); s+=wavy(W-10,150,ax,ay,"#e0a400")+`<text x="${W-6}" y="182" text-anchor="end" font-family="InterSupSub,Inter,Arial" font-size="14" font-weight="800" fill="#8a4b00">energy absorbed</text>`; }
+    else { const [ax,ay]=toward(x2,y2+oy,W-10,34,g.er+8); s+=wavy(ax,ay,W-10,34,"#e00000")+`<text x="${W-6}" y="16" text-anchor="end" font-family="InterSupSub,Inter,Arial" font-size="14" font-weight="800" fill="#c40000">light given off</text>`; }
     return s+`</svg>`;
   }
   A.$("#steps-art").innerHTML=`<div class="col">${panel(1)}<b style="color:var(--ink)">Step 1: absorb energy, jump up</b></div><div class="col">${panel(2)}<b style="color:var(--ink)">Step 2: fall back, give off light</b></div>`;
@@ -204,10 +204,10 @@ function wavy(x1,y1,x2,y2,col,amp=6,wl=26){ const dx=x2-x1, dy=y2-y1, L=Math.hyp
   const tw=(px,py,qx,qy,d)=>{ const L=Math.hypot(qx-px,qy-py); return [px+(qx-px)/L*d, py+(qy-py)/L*d]; };
   const [pax,pay]=tw(ex,ey+oy,W-80,30,g.er+5);
   let a=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="The outer electron of lithium absorbs a photon"><svg x="${ox}" y="${oy}" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}" overflow="visible">${strip(A.bohrSVG({p:3,n:4,shells:[2,1],size:S,angle,watch:(i)=>i===1}))}</svg>`;
-  a+=wavy(W-80,30,pax,pay,"#e0a400")+`<text x="${W-76}" y="18" text-anchor="end" font-family="Inter,Arial" font-size="14" font-weight="800" fill="#8a4b00">energy absorbed</text></svg>`;
+  a+=wavy(W-80,30,pax,pay,"#e0a400")+`<text x="${W-76}" y="18" text-anchor="end" font-family="InterSupSub,Inter,Arial" font-size="14" font-weight="800" fill="#8a4b00">energy absorbed</text></svg>`;
   const free=[g.cx+(g.rings[1]+95)*Math.cos(AN), g.cy+(g.rings[1]+95)*Math.sin(AN)];
   let b=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="The electron has left the atom, which is now a lithium ion"><svg x="${ox}" y="${oy}" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}" overflow="visible">${strip(A.bohrSVG({p:3,n:4,shells:[2,0],size:S,minShells:2,angle,ghost:{shell:1,idx:0},jumpTo:{xy:free}}))}${A.watchE(free[0],free[1],g.er)}</svg>`;
-  b+=`<text x="${free[0]+ox-14}" y="${free[1]+oy-16}" text-anchor="end" font-family="Inter,Arial" font-size="14" font-weight="800" fill="#1b2328">electron leaves</text><text x="${free[0]+ox-30}" y="${free[1]+oy}" text-anchor="end" font-family="Inter,Arial" font-size="14" font-weight="800" fill="#1b2328">the atom</text></svg>`;
+  b+=`<text x="${free[0]+ox-14}" y="${free[1]+oy-16}" text-anchor="end" font-family="InterSupSub,Inter,Arial" font-size="14" font-weight="800" fill="#1b2328">electron leaves</text><text x="${free[0]+ox-30}" y="${free[1]+oy}" text-anchor="end" font-family="InterSupSub,Inter,Arial" font-size="14" font-weight="800" fill="#1b2328">the atom</text></svg>`;
   A.$("#ion-art").innerHTML=`<div class="col">${A.iso({A:7,Z:3,sym:"Li",cls:"mid"})}${a}<b style="color:var(--ink)">1. The outer electron absorbs a photon</b></div>${arrowLbl("","#f2b705")}<div class="col">${A.iso({A:7,Z:3,sym:"Li",charge:1,cls:"mid"})}${b}<b style="color:var(--ink)">2. The electron is free: Li becomes Li<sup>+</sup></b></div>`;
 })();
 
@@ -228,7 +228,7 @@ function wavy(x1,y1,x2,y2,col,amp=6,wl=26){ const dx=x2-x1, dy=y2-y1, L=Math.hyp
   const region=nm=>nm<380?"ultraviolet (invisible)":nm>750?"infrared (invisible)":A.colorName(nm);
   const pcol=nm=>nm>=380&&nm<=750? A.wl2rgb(nm) : "#8a979c";
   const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
-  const F="font-family=\"Inter,Arial\"";
+  const F="font-family=\"InterSupSub,Inter,Arial\"";
   /* a photon is a rigid wave packet: the same shape every frame, moved with a transform, so it never wobbles */
   const WAVE=(()=>{ let d=""; for(let t=-66;t<=-10;t+=2){ const env=Math.sin(Math.PI*(t+66)/56); d+=(t===-66?"M":"L")+t+" "+(Math.sin(t/12*2*Math.PI)*6.5*env).toFixed(2); } return d; })();
   function photon(x,y,deg,col,label,op=1){
