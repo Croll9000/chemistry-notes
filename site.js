@@ -21803,7 +21803,8 @@ const PAGES={
 };
 const orig=A.U3.addSources;
 A.U3.addSources=function(slug){ const keys=PAGES[slug]; if(!keys) return orig.apply(this,arguments);
-  const wrap=document.querySelector(".wrap"); if(!wrap||wrap.querySelector(".sources")) return;
+  const wrap=document.querySelector(".wrap"); if(!wrap) return; const had=wrap.querySelector(".sources");
+  if(had){ /* the organic pages list their own sources first */ const ol=had.querySelector("ol"); if(ol&&/^oc-/.test(slug)) ol.insertAdjacentHTML("beforeend",keys.map(k=>`<li>${S[k]}</li>`).join("")); return; }
   const box=A.h("section",{class:"sources"}); box.innerHTML=`<h3>Data Sources</h3><ol>${keys.map(k=>`<li>${S[k]}</li>`).join("")}</ol>`;
   const lc=wrap.querySelector(".part.lc"); lc? wrap.insertBefore(box,lc) : wrap.appendChild(box); };
 A.U3.addSources._dec=true;
