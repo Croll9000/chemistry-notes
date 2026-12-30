@@ -7,9 +7,10 @@
 <title>Empirical & Molecular Formulas</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=0945be1d2c">
-<link rel="stylesheet" href="boxes.css?v=ea099599a5">
-<link rel="stylesheet" href="work.css?v=9014780269">
+<link rel="stylesheet" href="site.css?v=a210124e6d">
+<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
+<link rel="stylesheet" href="work.css?v=7abc4132be">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
 </head>
 <body>
 <main class="wrap">
@@ -109,8 +110,9 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=c4636efc2f"></script>
-<script src="work.js?v=0369c57f3d"></script><script>AS.WORK.use()</script>
+<script src="site.js?v=f4ae279159"></script>
+<script src="title-cards.js?v=f30cc0face"></script><script src="folds.js?v=36cdcf5d12"></script>
+<script src="work.js?v=10999041af"></script><script>AS.WORK.use()</script>
 <script>(function(){
 
 const A=AS, S=A.U6, R=A.U5;
@@ -139,11 +141,17 @@ A.$("#mol-art2").innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:22px;jus
      ["Multiply the subscripts in the empirical formula by the answer from step 2.",`C<sub>1×6</sub>H<sub>2×6</sub>O<sub>1×6</sub> → ${big("C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>")}`]]}]); }
 A.VocabCheck(A.$("#vc-host"),[{"s": "A formula that shows how many atoms of each element are in a compound is a ___.", "a": "molecular formula"}, {"s": "A formula that shows the simplest whole-number ratio of elements is an ___.", "a": "empirical formula"}]);
 A.QSet(A.$("#qs"),[
- {type:"mc",stem:"Which formula is an empirical formula?",choices:["N<sub>2</sub>O<sub>4</sub>","P<sub>4</sub>O<sub>10</sub>","C<sub>3</sub>H<sub>6</sub>","NH<sub>3</sub>"],ans:4,explain:"NH₃ cannot be simplified. The others can be divided by 2."},
- {type:"mc",stem:"What is the empirical formula of a compound that has a carbon-to-hydrogen ratio of 2 to 6?",choices:["CH<sub>3</sub>","C<sub>2</sub>H<sub>6</sub>","C<sub>3</sub>H","C<sub>6</sub>H<sub>2</sub>"],ans:1,explain:"2 : 6 reduces to 1 : 3: CH₃."},
- {type:"mc",stem:"A compound has the empirical formula CH<sub>2</sub>O and a molar mass of 60. g/mol. What is the molecular formula?",choices:["CH<sub>2</sub>O","C<sub>4</sub>H<sub>8</sub>O<sub>4</sub>","C<sub>3</sub>H<sub>8</sub>O","C<sub>2</sub>H<sub>4</sub>O<sub>2</sub>"],ans:4,explain:"CH₂O = 30. g/mol; 60. ÷ 30. = 2; CH₂O × 2 = C₂H₄O₂."},
- {type:"mc",stem:"A compound used to make rubber tires has a molar mass of 54 g/mol and the empirical formula C<sub>2</sub>H<sub>3</sub>. What is the molecular formula of the compound?",choices:["C<sub>2</sub>H<sub>3</sub>","C<sub>4</sub>H<sub>6</sub>","C<sub>6</sub>H<sub>9</sub>","C<sub>8</sub>H<sub>12</sub>"],ans:2,explain:"C₂H₃ = 27 g/mol; 54 ÷ 27 = 2; C₄H₆."},
+ {type:"mc",stem:"Which formula is an empirical formula?",choices:["H<sub>2</sub>O<sub>2</sub>","CO<sub>2</sub>","C<sub>4</sub>H<sub>10</sub>","N<sub>2</sub>H<sub>4</sub>"],ans:2,explain:"CO₂ cannot be simplified. The others can be divided by 2."},
+ {type:"mc",stem:"One molecule of propylene, a gas used to make plastic, has 3 atoms of carbon and 6 atoms of hydrogen. What is the empirical formula of propylene?",choices:["CH<sub>2</sub>","C<sub>2</sub>H","C<sub>3</sub>H<sub>6</sub>","C<sub>6</sub>H<sub>3</sub>"],ans:1,explain:"3 : 6 reduces to 1 : 2: CH₂."},
+ {type:"mc",stem:"Antifreeze contains a compound with the empirical formula CH<sub>3</sub>O and a molar mass of 62.08 g/mol. What is the molecular formula?",choices:["CH<sub>3</sub>O","C<sub>2</sub>H<sub>6</sub>O<sub>2</sub>","C<sub>3</sub>H<sub>9</sub>O<sub>3</sub>","C<sub>4</sub>H<sub>12</sub>O<sub>4</sub>"],ans:2,explain:"CH₃O = 31.04 g/mol; 62.08 ÷ 31.04 = 2; CH₃O × 2 = C₂H₆O₂."},
+ {type:"mc",stem:"The gas in many welding torches has a molar mass of 26.04 g/mol and the empirical formula CH. What is the molecular formula of the gas?",choices:["CH","C<sub>2</sub>H<sub>2</sub>","C<sub>4</sub>H<sub>4</sub>","C<sub>6</sub>H<sub>6</sub>"],ans:2,explain:"CH = 13.02 g/mol; 26.04 ÷ 13.02 = 2; CH × 2 = C₂H₂."},
  {type:"text",stem:"Write the empirical formula of C<sub>8</sub>H<sub>18</sub>.",width:120,check:v=>A.U4.normF(v)==="C4H9"||"Divide both subscripts by 2.",explain:"8 and 18 are both divisible by 2: C₄H₉."}]);
+/* a typed number: x with rounding room, then the common mistakes, then a general hint */
+const H=(v,x,sf,hint,wrong,calc)=>{ const r=A.lenient(v,x,{sf,calc}); if(r!==false) return r; const n=A.parseTyped(String(v)), w=n&&wrong.find(k=>Math.abs(n.v/k[0]-1)<.012); return w?w[1]:hint; };
+A.RegentsSet(A.$("#qs"),[{title:"Four Compounds with One Ratio",intro:"<p>The compounds in the table are very different. Formaldehyde is a poisonous gas, acetic acid gives vinegar its sour taste, lactic acid is found in sour milk, and glucose is a sugar.</p><div class=\"tbl-wrap\"><table class=\"nt\" style=\"margin:6px auto\"><tr><th>Compound</th><th>Molecular formula</th><th>Molar mass (g/mol)</th></tr><tr><td>formaldehyde</td><td>CH<sub>2</sub>O</td><td>30.03</td></tr><tr><td>acetic acid</td><td>C<sub>2</sub>H<sub>4</sub>O<sub>2</sub></td><td>60.06</td></tr><tr><td>lactic acid</td><td>C<sub>3</sub>H<sub>6</sub>O<sub>3</sub></td><td>90.09</td></tr><tr><td>glucose</td><td>C<sub>6</sub>H<sub>12</sub>O<sub>6</sub></td><td>180.18</td></tr></table></div><p class=\"muted\" style=\"font-size:14px;text-align:center;text-indent:0\">Source: <a href=\"https://webbook.nist.gov/chemistry/\" target=\"_blank\" rel=\"noopener\">NIST Chemistry WebBook</a></p>",qs:[
+ {type:"text",stem:"Write the empirical formula that all four compounds share.",width:120,check:v=>A.U4.normF(v)==="CH2O"||"Divide the subscripts in each formula by their greatest common factor.",explain:"Every formula simplifies to CH₂O."},
+ {type:"text",stem:"Ribose, a sugar in RNA, has the same empirical formula and a molar mass of 150.15 g/mol. Write its molecular formula.",width:140,check:v=>A.U4.normF(v)==="C5H10O5"||(A.U4.normF(v)==="CH2O"?"This is the empirical formula. Divide 150.15 by the molar mass of CH₂O.":"Divide 150.15 by 30.03, then multiply every subscript by the answer."),explain:"150.15 ÷ 30.03 = 5, and CH₂O × 5 = C₅H₁₀O₅."},
+ {type:"cr",stem:"A lab report says that an unknown compound has the empirical formula CH<sub>2</sub>O. Explain why this is not enough information to identify the compound, and state one measurement that would help.",parts:["Explanation","Measurement"],model:["An empirical formula shows only the simplest ratio of the atoms. Many compounds, such as acetic acid and glucose, have the same ratio.","The molar mass of the compound."],noCredit:"An answer that does not say that different compounds can have the same ratio of atoms."}]}],{fixed:true,start:A.$$("#qs .q").length+1});
 
 })();</script>
 <script>AS.U3.addSources("s-empirical");AS.completion(document.querySelector(".wrap"),"s-empirical");AS.chrome("s-empirical");</script>

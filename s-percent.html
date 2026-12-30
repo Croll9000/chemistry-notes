@@ -7,11 +7,12 @@
 <title>Percent Composition & Hydrates</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=0945be1d2c">
-<link rel="stylesheet" href="boxes.css?v=ea099599a5">
-<link rel="stylesheet" href="setup.css?v=b36d55cbda">
-<link rel="stylesheet" href="math-line.css?v=927ce490e0">
-<link rel="stylesheet" href="work.css?v=9014780269">
+<link rel="stylesheet" href="site.css?v=a210124e6d">
+<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
+<link rel="stylesheet" href="setup.css?v=5537514131">
+<link rel="stylesheet" href="math-line.css?v=c3c2145db8">
+<link rel="stylesheet" href="work.css?v=7abc4132be">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
 </head>
 <body>
 <main class="wrap">
@@ -61,7 +62,7 @@
   <p class="bridge">Find the mass of the part and the mass of the whole, then divide.</p>
 
   <section class="lab" id="pct">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Percent Composition Calculator</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Percent Composition Problems</h3></div>
     <div id="pc-host"></div>
   </section>
 
@@ -77,7 +78,7 @@
     <div class="tile"><h2>Hydrated Compounds</h2></div>
     <div class="body">
       <div class="prose"><p>Gypsum, the mineral used to make the drywall in most homes, feels completely dry, yet about 21% of its mass is water. The water is not on its surface or soaked into its pores. It is part of the crystal itself.</p>
-<p>Recall that ionic compounds exist as crystal lattices. Sometimes molecules of water become embedded in the lattice in fixed positions between the ions. The result is a <span class="def">hydrated compound (hydrate)</span>. A compound that does not contain water is known as an <span class="def">anhydrous compound</span>.</p>
+<p>Ionic compounds exist as crystal lattices, and sometimes molecules of water become embedded in the lattice in fixed positions between the ions. The result is a <span class="def">hydrated compound (hydrate)</span>. A compound that does not contain water is known as an <span class="def">anhydrous compound</span>.</p>
 <p class="pr-def"><span class="def">Hydrated Compound (Hydrate)</span> – compound (usually ionic) that contains water.</p>
 <p class="pr-def"><span class="def">Anhydrous Compound</span> – compound that does not contain water.</p>
 <div class="pr-slot" data-fig="0"></div>
@@ -97,7 +98,7 @@
     <div class="tile"><h2>Naming Hydrated Compounds</h2></div>
     <div class="body">
       <div class="prose"><p>Water joins the crystal lattice of a hydrate in a fixed ratio, since each water molecule occupies a particular position in the repeating pattern. Gypsum always holds exactly 2 water molecules for every formula unit of calcium sulfate, never 1.5 or 3. The name and formula of a hydrate must therefore show this ratio, and they do so with the same Greek prefixes used to name covalent compounds.</p>
-<p>Gypsum is named calcium sulfate dihydrate and written CaSO<sub>4</sub>•2H<sub>2</sub>O. The dot in the formula shows that the water molecules are held in the crystal, not chemically bonded into the ionic compound.</p>
+<p>Gypsum is named calcium sulfate dihydrate and written CaSO<sub>4</sub>•2H<sub>2</sub>O. The dot in the formula shows that the water molecules are embedded in the crystal lattice, separate from the ionic compound.</p>
 <div class="proc">
 <p class="proc-lead">To name a hydrated compound:</p>
 <ol>
@@ -130,7 +131,7 @@
   <p class="bridge">Name the hydrate or write its formula.</p>
 
   <section class="lab" id="hname">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Name the Hydrate</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Naming Hydrates</h3></div>
     <div id="hn-host"></div>
   </section>
 
@@ -173,10 +174,11 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=c4636efc2f"></script>
-<script src="math-line.js?v=0de38dbe3b"></script>
-<script src="setup.js?v=d06b56227c"></script>
-<script src="work.js?v=0369c57f3d"></script><script>AS.WORK.use()</script>
+<script src="site.js?v=f4ae279159"></script>
+<script src="title-cards.js?v=f30cc0face"></script><script src="folds.js?v=36cdcf5d12"></script>
+<script src="math-line.js?v=bb5dccd09f"></script>
+<script src="setup.js?v=edab9a3b5d"></script>
+<script src="work.js?v=10999041af"></script><script>AS.WORK.use()</script>
 <script>(function(){
 
 const A=AS, S=A.U6;
@@ -216,16 +218,22 @@ S.HydrateName(A.$("#hn-host"));
 A.STO.Hydrate(A.$("#hl-host"),{questions:A.$("#hl-q")});
 A.VocabCheck(A.$("#vc-host"),[{"s": "The percent by mass of each element in a compound is its ___.", "a": "percent composition"}, {"s": "A compound that contains water is a ___.", "a": "hydrate"}, {"s": "A compound that does not contain water is ___.", "a": "anhydrous"}]);
 A.QSet(A.$("#qs"),[
- {type:"mc",stem:"Smelling salts contain (NH<sub>4</sub>)<sub>2</sub>CO<sub>3</sub> (molar mass = 96.0 g/mol). What is the percent composition by mass of nitrogen in this compound?",choices:["14.6%","29.2%","58.4%","87.5%"],ans:2,explain:"2 N × 14.01 = 28.02 g; (28.02 ÷ 96.0) × 100 = 29.2%."},
- {type:"mc",stem:"Some solar heating systems store heat in the hydrate Na<sub>2</sub>SO<sub>4</sub>•10H<sub>2</sub>O. The percent by mass of water in this hydrate is closest to",choices:["18%","44%","56%","76%"],ans:3,explain:"10 × 18.02 = 180.2 g of water; molar mass 322.2 g/mol; (180.2 ÷ 322.2) × 100 = 56%."},
- {type:"mc",stem:"Which compound has the greatest percent composition by mass of sulfur?",choices:["BaS","CaS","MgS","SrS"],ans:3,explain:"Each has one S atom (32.06). The lightest metal (Mg) gives the smallest molar mass, so S makes up the largest share."},
- {type:"mc",stem:"What is the name of CuSO<sub>4</sub>•5H<sub>2</sub>O?",choices:["copper(II) sulfate pentahydrate","copper sulfate hydrate","copper(II) sulfate heptahydrate","copper pentasulfate hydrate"],ans:1,explain:"Copper(II) sulfate + penta- (5 waters) + -hydrate."},
- {type:"text",stem:"A 5.00 g sample of a hydrate is heated until all of the water is driven off. The anhydrous compound has a mass of 3.20 g. What is the percent of water by mass in the hydrate?",unit:"%",width:100,check:v=>A.lenient(v,36.0,{sf:3}),explain:"Water lost = 5.00 − 3.20 = 1.80 g; (1.80 ÷ 5.00) × 100 = 36.0%."},
- {type:"mc",stem:"A product is prepared using a solution that is 37% formaldehyde by mass. What is the mass of formaldehyde in 1.5 × 10<sup>3</sup> g of the solution?",choices:["2.5 × 10<sup>−2</sup> g","2.5 × 10<sup>1</sup> g","5.6 × 10<sup>−1</sup> g","5.6 × 10<sup>2</sup> g"],ans:4,explain:"0.37 × 1500 g = 555 g ≈ 5.6 × 10² g."}]);
+ {type:"mc",stem:"Dentists use the gas N<sub>2</sub>O (molar mass = 44.02 g/mol) to help patients relax. What is the percent composition by mass of nitrogen in this compound?",choices:["31.8%","36.3%","63.7%","66.7%"],ans:3,explain:"2 N × 14.01 = 28.02 g; (28.02 ÷ 44.02) × 100 = 63.7%."},
+ {type:"mc",stem:"Washing soda, Na<sub>2</sub>CO<sub>3</sub>•10H<sub>2</sub>O, is a hydrate that is used to clean laundry. The percent by mass of water in this hydrate is closest to",choices:["17%","37%","63%","91%"],ans:3,explain:"10 × 18.02 = 180.2 g of water; molar mass 286.2 g/mol; (180.2 ÷ 286.2) × 100 = 63%."},
+ {type:"mc",stem:"Which compound has the greatest percent composition by mass of oxygen?",choices:["CO","CO<sub>2</sub>","SO<sub>2</sub>","SiO<sub>2</sub>"],ans:2,explain:"CO₂ is (32.00 ÷ 44.01) × 100 = 72.7% oxygen. CO is 57.1%, SiO₂ is 53.3% and SO₂ is 50.0%."},
+ {type:"mc",stem:"What is the name of CuSO<sub>4</sub>•5H<sub>2</sub>O?",choices:["copper sulfate hydrate","copper(II) sulfate pentahydrate","copper(II) sulfate heptahydrate","copper pentasulfate hydrate"],ans:2,explain:"Copper(II) sulfate + penta- (5 waters) + -hydrate."},
+ {type:"text",stem:"A student heats 4.00 g of a pink hydrate of cobalt(II) chloride until it turns blue and its mass stops changing. The blue anhydrous compound has a mass of 2.18 g. What is the percent of water by mass in the hydrate?",unit:"%",width:100,check:v=>A.lenient(v,45.5,{sf:3,calc:{t:[1.82,100],b:[4],N:3,sf:3}}),explain:"Water lost = 4.00 − 2.18 = 1.82 g; (1.82 ÷ 4.00) × 100 = 45.5%."},
+ {type:"mc",stem:"Seawater is about 3.5% salt by mass. What is the mass of salt in 2.0 × 10<sup>3</sup> g of seawater?",choices:["1.8 × 10<sup>−3</sup> g","7.0 × 10<sup>1</sup> g","5.7 × 10<sup>2</sup> g","7.0 × 10<sup>3</sup> g"],ans:2,explain:"0.035 × 2000 g = 70 g = 7.0 × 10¹ g."}]);
+/* a typed number: x with rounding room, then the common mistakes, then a general hint */
+const H=(v,x,sf,hint,wrong,calc)=>{ const r=A.lenient(v,x,{sf,calc}); if(r!==false) return r; const n=A.parseTyped(String(v)), w=n&&wrong.find(k=>Math.abs(n.v/k[0]-1)<.012); return w?w[1]:hint; };
+A.RegentsSet(A.$("#qs"),[{title:"Iron Ore",intro:"<p>Iron is made from rocks called iron ore. Most iron ore contains the mineral hematite or the mineral magnetite. Ore is bought and sold by its percent of iron, and one benchmark for ore used to make steel is 62.5% iron by mass.</p><div class=\"tbl-wrap\"><table class=\"nt\" style=\"margin:6px auto\"><tr><th>Mineral</th><th>Formula</th><th>Molar mass (g/mol)</th></tr><tr><td>hematite</td><td>Fe<sub>2</sub>O<sub>3</sub></td><td>159.70</td></tr><tr><td>magnetite</td><td>Fe<sub>3</sub>O<sub>4</sub></td><td>231.55</td></tr><tr><td>siderite</td><td>FeCO<sub>3</sub></td><td>115.86</td></tr></table></div><p class=\"muted\" style=\"font-size:14px;text-align:center;text-indent:0\">Source: <a href=\"https://pubs.usgs.gov/myb/vol1/2018/myb1-2018-iron-ore.pdf\" target=\"_blank\" rel=\"noopener\">U.S. Geological Survey, 2018 Minerals Yearbook, Iron Ore</a></p>",qs:[
+ {type:"text",stem:"What is the percent by mass of iron in hematite, Fe<sub>2</sub>O<sub>3</sub>?",unit:"%",width:110,check:v=>H(v,69.9,3,"Divide the mass of iron in 1 mole of Fe₂O₃ by the molar mass, then multiply by 100.",[[35.0,"You counted only 1 iron atom. The formula has 2."],[30.1,"This is the percent of oxygen."],[0.699,"Multiply by 100 to change this to a percent."]],[{t:[111.70,100],b:[159.70],N:3,sf:3},{t:[112,100],b:[160],N:3,sf:3}]),explain:"2 × 55.85 = 111.70 g of Fe; (111.70 ÷ 159.70) × 100 = 69.9%."},
+ {type:"mc",stem:"Which list has the minerals in order from the lowest percent of iron to the highest?",choices:["hematite, magnetite, siderite","magnetite, siderite, hematite","siderite, hematite, magnetite","siderite, magnetite, hematite"],ans:3,explain:"Siderite is 48.2% Fe, hematite is 69.9% Fe and magnetite is 72.4% Fe."},
+ {type:"cr",stem:"A sample of ore is 62.5% iron by mass. A student claims that the sample is pure hematite. Do you agree? Support your answer with a calculated value.",parts:["Answer","Evidence"],model:["No, the sample is not pure hematite.","Pure hematite is 69.9% iron, which is higher than 62.5%. The sample must contain other substances with less iron."],noCredit:"An answer that does not give the percent of iron in hematite."}]}],{fixed:true,start:A.$$("#qs .q").length+1});
 
 })();</script>
-<script src="calc-builder.js?v=decb5e8f76"></script>
-<script src="calc-questions.js?v=22062ca23c"></script>
+<script src="calc-builder.js?v=5e295ad350"></script>
+<script src="calc-questions.js?v=3472153167"></script>
 <script>AS.CALCPAD.lesson(document.getElementById("calcpad-host"),"s-percent");</script>
 <script>AS.U3.addSources("s-percent");AS.completion(document.querySelector(".wrap"),"s-percent");AS.chrome("s-percent");</script>
 </body>

@@ -3942,7 +3942,9 @@ table:is(.nt,.cmp,.k10-tab,.bm-res,.eq2-ice,.cc2-tb,.data):not(.tb){width:auto!i
 .btn-ask{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:10px 0;padding:8px 12px;border:1.5px solid #b26a00;border-radius:10px;background:#fff4d6;color:#1b2328}.btn-ask p{flex:1 1 280px;margin:0;font-size:16px;font-weight:600}
 .g-opt{display:inline-flex;align-items:center;gap:8px;max-width:100%}.g-opt:has(.seg[hidden]){display:none}
 /* the steps of a lab are not buttons: words joined by a line, a pale pill for this step and a green check for a finished one */
-.cy-steps{gap:6px 26px}.cy-st{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:32px;border-color:transparent;background:none;font-size:16px;font-weight:600}
+/* a formula in a button is one piece of text, with no gaps around its subscripts */
+.lab .lm-ch .btn{display:inline-block;line-height:1.4;text-align:center}.ctl-pair{display:inline-flex;flex-wrap:wrap;gap:6px 12px;align-items:center;max-width:100%}.ctl-pair:has(>input[type=range]){flex-wrap:nowrap}.ctl-pair>input[type=range]{min-width:60px;flex:0 1 130px}.ctl-pair>b{white-space:nowrap}
+.cy-steps{gap:6px 26px;overflow:hidden}.cy-st{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:32px;border-color:transparent;background:none;font-size:16px;font-weight:600}
 .cy-st+.cy-st::before{content:"";position:absolute;left:-24px;width:20px;border-top:2px solid var(--line)}
 .cy-st.on{border-color:var(--teal-ink);background:var(--ch-sel)}.cy-st.done{border-color:transparent;background:none}
 .cy-st.done::after{content:"";order:-1;width:15px;height:15px;background:currentColor;-webkit-mask:var(--ck) center/contain no-repeat;mask:var(--ck) center/contain no-repeat;--ck:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 8.6L6.2 12.3 13.5 4'/%3E%3C/svg%3E")}
