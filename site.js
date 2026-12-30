@@ -597,6 +597,34 @@ A.tableBohr = (Z, o={}) => { const e=A.EL[Z], ch=o.charge||0, sh=o.shells||(ch?A
 A.bohrFor = (Z, opt={}) => A.bohrSVG(Object.assign({p:Z, n:A.EL[Z].A-Z, shells:A.shells(Z), label:`Bohr model of ${A.EL[Z].name}`}, opt));
 
 /* ---------------- notation parsing ---------------- */
+/* Reads a sentence about a trend: "as x increases, y decreases", "inverse relationship", "it goes up", "it does not increase".
+   o = {y:/the quantity asked about/, x:/the quantity it is compared with/, want:1 or -1}. Words about anything else, such as "because the radius gets smaller", are left out.
+   Returns true, false, or null when the sentence has no trend in it. */
+A.trend = function(raw,o){
+  let s=" "+String(raw).toLowerCase().replace(/[’‘]/g,"'").replace(/n't\b/g," not").replace(/cannot/g,"can not")+" ";
+  s=s.replace(/\b(harder|more difficult|tougher)( and \w+)? (to|for)\b/g," increases ").replace(/\beasier to\b/g," decreases ").replace(/\bmore energy (is |are )?(needed|required|to)\b/g," increases ")
+     .replace(/\b(increas\w*|decreas\w*) (down|up) (a|the|each) (group|column|family)/g," ").replace(/\b(down|up) (a|the|each) (group|column|family)\b/g," ");
+  const UP=/^(inc\w*s\w*|larger|bigger|greater|higher|more|rises?|rising|rose|climbs?|climbing|grows?|growing|up|upwards?|gains?)$/, DN=/^(dec\w*s\w*|smaller|shrink\w*|drops?|dropping|falls?|falling|fell|lower\w*|less|reduc\w*|down|downwards?|diminish\w*|declin\w*)$/;
+  const NOT=/^(not|no|never|without|neither|nor)$/, OTHER=/^(charges?|protons?|electrons?|shells?|levels?|attractions?|shielding|distances?|radius|radii|atoms?|size|mass|number|energy|energies|pull|force|repulsion|reactivity)$/;
+  if(/\b(stays?|remains?|is|are|be|staying)( about| roughly)? (the )?(same|constant|unchanged)\b|\bno (change|trend|relationship|pattern|correlation)\b|\blevels? off\b|\bnot (really )?change\b/.test(s.split(/ because | since | due to /)[0])) return false;
+  if(/\bone (goes up|increases|rises|gets \w+)\b.*\bother (one )?(goes down|decreases|falls|drops)/.test(s)) return o.want===-1;
+  let rel=0; const inv=/\b(inverse(ly)?|indirect(ly)?|negative(ly)? (correlat|relat|slope)\w*|opposite(?! of))/.exec(s), dir=/(?:^|[^n])\b(direct(ly)?|positive(ly)? (correlat|relat|slope)\w*)\b/.exec(s);
+  if(inv) rel=-1; else if(dir) rel=1;
+  if(rel&&/\b(not|no|never|is not an?)\b[^,.;]{0,18}$/.test(s.slice(0,(inv||dir).index+1))) return false;
+  if(/\bopposite of\b/.test(s)) return false;
+  const y=[], x=[]; let any=false;
+  for(const part of s.split(/[,.;:]| as | when | whenever | because | since | while | and | but | then | so | which | due to | if /)){
+    let q=part; const mark=(re,m)=>{ if(re) q=q.replace(new RegExp(re.source,"gi"),m); }; mark(o.x," @x "); mark(o.y," @y ");
+    const both=/\bboth\b/.test(q); let sub=null, wait=null, neg=0, other=false;
+    const give=(t,d)=>{ if(t==="@y") y.push(d); else if(t==="@x") x.push(d); };
+    for(const w of q.split(/[^a-z@']+/).filter(Boolean)){ if(neg) neg--;
+      if(w==="@x"||w==="@y"||OTHER.test(w)){ const t=w[0]==="@"?w:"other"; if(t==="other") other=true; if(wait!==null&&!sub){ give(t,wait); wait=null; } else sub=t; continue; }
+      if(NOT.test(w)){ neg=5; continue; }
+      const d=UP.test(w)?1:DN.test(w)?-1:0; if(!d) continue; any=true; const e=neg?0:d; neg=0;
+      if(both){ y.push(e); x.push(e); } else if(sub){ give(sub,e); sub=null; } else if(wait===null) wait=e; }
+    if(wait!==null&&!other&&!sub) y.push(wait); }
+  if(!any&&!rel) return null; if(y.includes(0)||x.includes(0)||new Set(y).size>1||new Set(x).size>1) return false;
+  if(!y.length) return rel? rel===o.want : false; const r=y[0]*(x.length?x[0]:1); return r===o.want&&(!rel||rel===r); };
 A.normShell = function(str){
   const nums=(str.match(/\d+/g)||[]).map(Number);
   return nums.join("-");
@@ -621,7 +649,7 @@ A.parseNotation = function(raw){
   if(!s) return null;
   const m=s.match(/[A-Za-z]{1,2}/);
   // hyphen notation: Name or Symbol - mass
-  const hy = s.match(/^([A-Za-z]+)\s*-\s*(\d+)\s*(\d*[+-])?\s*$/);
+  const hy = s.match(/^([A-Za-z]+)\s*[- ]\s*(\d+)\s*(\d*[+-])?\s*$/);
   if(hy){
     const word=hy[1].toLowerCase();
     let el=A.bySym[word] || A.EL.find(e=>e&&e.name.toLowerCase()===word);
@@ -826,8 +854,8 @@ A.QSet = function(host, items, opts={}){
         if(it.type==="num"||it.calc||(it.type==="text"&&/lenient|lenAny|parseTyped|chk\(|checkDp|checkSig|checkReading/.test(String(it.check)))){ const T=A.typedNum(v,it); if(T.ask) return ask(T.ask); v=T.raw; }
         if(it.calc){ const r=A.CALC.grade(v,it.calc); if(r.ask) return ask(r.ask); ok=r.ok; if(!ok) msg=(it.msg&&it.msg(A.parseTyped(v).v))||r.miss; }
         else if(it.type==="num"){ const x=A.parseTyped(v).v; if(it.round){ const r=A.lenient(it.anySign? v.replace(/^[-−–+]\s*/,"") : v, it.anySign? Math.abs(it.ans) : it.ans, it.round); if(typeof r==="string"){ fb.hidden=false; fb.className="fb info"; fb.textContent=r; return; } ok=r===true; } else ok=Math.abs(x-it.ans)<=(it.tol??0.001); if(!ok&&it.msg) msg=it.msg(x); }
-        else if(it.type==="shell"){ ok=A.normShell(v)===it.ans; if(!ok) msg="Fill the lowest energy level first; n=1 holds 2, n=2 holds 8."; }
-        else { const r=it.check(v); if(typeof r==="string"&&/round|significant fig|decimal place|place\.|Type (a|your answer as a) number|Enter a number/i.test(r)){ fb.hidden=false; fb.className="fb info"; fb.textContent=r+" (This try does not count; your answer has not been graded yet.)"; return; } ok=r===true; if(typeof r==="string") msg=r; }
+        else if(it.type==="shell"){ const w=A.deUni(v).replace(/\b[K-Q]\s*[:=]?\s*(?=\d)/gi," ").trim(), one=/^\d{2,}$/.test(w); ok=A.normShell(w)===it.ans||one&&w===it.ans.replace(/-/g,""); if(!ok) msg="Fill the lowest energy level first; n=1 holds 2, n=2 holds 8."+(one?" Type a hyphen between the levels, such as 2-8-1.":""); }
+        else { const r=it.check(v); if(typeof r==="string"&&/round|significant fig|decimal place|place\.|Type (a|your answer as a) number|Enter a number/i.test(r)){ fb.hidden=false; fb.className="fb info"; fb.textContent=r+" (This try does not count; your answer has not been graded yet.)"; return; } if(r&&r.ask) return ask(r.ask); ok=r===true; if(typeof r==="string") msg=r; }
         if(result(ok,msg)||st.done){ inp.disabled=true; btn.disabled=true; }
       };
       btn.addEventListener("click",go); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); });
@@ -17881,7 +17909,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
     {type:"mc",stem:"Which pair of atoms are isotopes of one another?",choices:["<sup>14</sup>C and <sup>14</sup>N","<sup>35</sup>Cl and <sup>37</sup>Cl","<sup>40</sup>K and <sup>40</sup>Ca","<sup>16</sup>O and <sup>32</sup>S"],ans:2,explain:"Isotopes have the same element (same protons) but different mass numbers."}
   ];
   X["avgmass"]=[
-    {type:"text",stem:"Element X is 60.0% X-63 (62.93 u) and 40.0% X-65 (64.93 u). What is its average atomic mass?",unit:"u",width:110,calc:{steps:[()=>62.93*60,()=>64.93*40,v=>v[0]+v[1],v=>v[2]/100],N:3},explain:"(62.93)(0.600) + (64.93)(0.400) = 37.76 + 25.97 = 63.73 u."},
+    {type:"text",stem:"Element X is 60.0% X-63 (62.93 u) and 40.0% X-65 (64.93 u). What is its average atomic mass?",unit:"u",width:110,calc:{steps:[()=>62.93*60,()=>64.93*40,v=>v[0]+v[1],v=>v[2]/100],N:3,bad:[[63.93,"You averaged the two masses equally. Multiply each mass by its percent first."]]},explain:"(62.93)(0.600) + (64.93)(0.400) = 37.76 + 25.97 = 63.73 u."},
     {type:"mc",stem:"An element has two isotopes, with masses of 10 u and 11 u. Its average atomic mass is 10.81 u. Which isotope is more abundant?",choices:["the 10 u isotope","the 11 u isotope","They are equally abundant.","It cannot be determined."],ans:2,explain:"The average is closer to 11 u, so the heavier isotope must be more common."}
   ];
   X["avgmass-ms"]=[
@@ -30074,6 +30102,8 @@ const ECOL=e=>(B&&B.ATC&&B.ATC[e])||(R&&R.col?R.col(e):"#9aa7ad");
   C.grade=(raw,calc)=>{ const S=[].concat(calc), p=A.parseTyped(clean(raw)); if(!p||!isFinite(p.v)) return {ask:A.numMsg(raw)}; const x=S[0].anySign?Math.abs(p.v):p.v, sf=S[0].sf;
     const hits=(y,s)=>{ const L=s._r||(s._r=C.reach(s,[null,s.N,s.N+1])), few=C.sfOf(p.v)<s.N; return L.some(v=>{ if(Math.abs(y-v)<=Math.abs(v)*1e-6) return true; if(!s.v&&!few&&Math.abs(y-v)<=Math.abs(v)*.001) return true; for(let n=s.N;n<=7;n++) if(Math.abs(y-rs(v,n))<=Math.abs(v)*1e-6) return true; return false; }); };
     if(S.some(s=>hits(x,s))){ const [lo,hi]=sfRange(clean(raw)); if(sf&&lo>sf&&hi>sf) return {ask:`Your number is right. Now round it to ${plural(sf)}.`}; if(sf&&hi<sf) return {ask:`Your number is right, but it is rounded too much. Give it to ${plural(sf)}.`}; return {ok:true}; }
+    /* bad: [[a wrong answer, its hint], ...], for a common mistake that lands close to the right answer */
+    for(const [w,t] of S[0].bad||[]) for(let n=2;n<=7;n++) if(Math.abs(x-rs(w,n))<=Math.abs(w)*1e-6) return {ok:false,miss:t};
     if(S.some(s=>{ const L=[null]; for(let n=1;n<=s.N;n++) L.push(n); const w=s._r[0]; if(L.some(n=>n&&s._r.some(v=>Math.abs(x-rs(v,n))<=Math.abs(v)*1e-6))) return true; return Math.abs(x-w)<=Math.abs(w)*.1&&C.reach(s,L).some(v=>{ for(let n=1;n<=7;n++) if(Math.abs(x-rs(v,n))<=Math.abs(v)*1e-6) return true; return false; }); })) return {ask:C.roundTip(S[0].N)};
     /* one step off in the last figure, such as 1.55 for 1.5596: the calculation is right and the rounding is not */
     if(S.some(s=>{ const v=s._r[0], n=C.sfOf(p.v); return n>=s.N&&Math.abs(x-v)<=Math.abs(v)*.005&&Math.abs(x-v)<=1.0001*Math.pow(10,Math.floor(Math.log10(Math.abs(v)))-n+1); })) return {ask:"Your answer is very close. Check how you rounded the last digit."};
