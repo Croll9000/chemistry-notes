@@ -1,0 +1,40 @@
+/* folds.css: activities that stay closed until a student opens them, and the title card that plays first. Used with folds.js. */
+.fold>.lab-h{cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+.fold>.lab-h:hover{background:var(--row2)}
+.fold>.lab-h .fold-b{grid-column:3;grid-row:1}
+.fold>.lab-h .fold-p{grid-column:1/-1;margin:0;font-size:16px;line-height:1.45;color:var(--ink);max-width:1050px}
+.fold-b{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:4px 14px;border:2px solid var(--teal);border-radius:8px;background:#fff;color:var(--teal-ink);font:600 16px/1.2 var(--f-body);cursor:pointer;white-space:nowrap}
+.fold-b:hover{background:var(--row)}
+.fold-b svg{width:14px;height:9px;transition:transform .25s}
+.fold-b[aria-expanded=true] svg{transform:rotate(180deg)}
+.fold.folded>.lab-h{border-bottom:0}
+/* closed: the activity keeps its width, so everything inside is already the right size when it opens */
+.folded>:not(.lab-h):not(.tcard),.lc-folded{height:0!important;min-height:0!important;max-height:0!important;margin-block:0!important;padding-block:0!important;border-block-width:0!important;overflow:hidden!important;visibility:hidden!important}
+.folded>:not(.lab-h):not(.tcard) *,.lc-folded *{visibility:hidden!important}
+.fold>.bridge{border:0!important;border-radius:0;background:none;min-height:0;padding:12px 18px 0;margin:0}
+.fold>.bridge::before{display:none}
+.fold-end{display:flex;justify-content:flex-end;padding:0 18px 14px}
+.part.lc.lc-fold{cursor:pointer}
+.part.lc.lc-fold h2{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:6px}
+
+/* title card */
+.tcard{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:28px;width:100%;min-height:300px;padding:24px 28px 58px;background:var(--teal-deep);color:#fff;cursor:pointer;overflow:hidden;animation:tc-open .45s cubic-bezier(.2,.7,.3,1) both}
+.tcard.no-art{grid-template-columns:minmax(0,1fr)}
+.tc-art{background:#fff;border-radius:10px;overflow:hidden;animation:tc-up .5s .15s both}
+.tc-art svg,.tc-art canvas{display:block;width:100%;height:auto;max-height:300px}
+.tc-t{font-size:32px;line-height:1.15;font-weight:600;color:#fff;margin:0;animation:tc-up .5s .25s both}
+.tc-p{font-size:20px;line-height:1.45;margin:14px 0 0;color:#fff;animation:tc-up .5s .65s both}
+.tcard .fold-b{position:absolute;right:20px;bottom:14px}
+.tc-bar{position:absolute;left:0;bottom:0;height:5px;width:100%;background:#fff;transform-origin:left;transform:scaleX(0)}
+.tcard.out{animation:tc-out .3s both}
+@keyframes tc-open{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+@keyframes tc-up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes tc-out{to{opacity:0}}
+@media(max-width:760px){.tcard{grid-template-columns:minmax(0,1fr);gap:16px;padding:16px 16px 62px}.tc-t{font-size:25px}.tc-p{font-size:17px;margin-top:8px}.tc-words{order:-1}.fold>.lab-h{padding:10px 12px}}
+@media(max-width:460px){.fold>.lab-h{grid-template-columns:minmax(0,1fr) auto}.fold>.lab-h .tag{justify-self:start}.fold>.lab-h h3{grid-column:1/-1;grid-row:2}.fold>.lab-h .fold-b{grid-column:2}}
+@media(prefers-reduced-motion:reduce){.tcard,.tcard *,.tcard.out,.fold-b svg{animation:none!important;transition:none!important}}
+@media print{.tcard,.fold-b,.fold-end{display:none}}
+.fold.carding>.lab-h .fold-p{display:none}
+.fold.carding>.lab-h .fold-b{visibility:hidden}
+/* a lab that makes room for its direction box lines up with the page while it is closed */
+.folded.task-side:not(.carding){margin-inline:0!important}
