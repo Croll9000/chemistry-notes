@@ -185,7 +185,7 @@ table.nt td.hl{background:#fff3b0!important;box-shadow:inset 0 0 0 2px var(--ora
 .seg{display:inline-flex;gap:2px;padding:2px;border:1.5px solid var(--line);border-radius:10px;flex-wrap:wrap;background:#fff}
 .seg button{background:transparent;border:2px solid transparent;border-radius:7px;padding:4px 12px;color:var(--ink);cursor:pointer;font-weight:600;font-size:14px}
 .seg button:hover:not(:disabled){background:var(--ch-hov)}
-.seg button[aria-pressed="true"]{background:var(--ch-sel);border-color:var(--teal-ink)}
+.seg button[aria-pressed="true"],.seg button.on{background:var(--ch-sel);border-color:var(--teal-ink)}
 select.sel{border:1.5px solid var(--teal);border-radius:8px;padding:6px 10px;background:var(--panel);color:var(--ink)}
 input.inp{border:1.5px solid var(--line-strong);border-radius:6px;padding:7px 10px;background:var(--panel);color:var(--ink);min-width:0}
 input.inp:focus{border-color:var(--teal)}
@@ -4260,3 +4260,14 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 :root:root .fw-left:not(#z){text-align:center}:root:root .nm-q~*:not(#z){text-align:center;justify-content:center}:root:root .hp-q~:not(.g-msg):not(#z){margin-left:auto;margin-right:auto}
 /* a reaction figure that is the only one in its note */
 @media(min-width:900px){.rxf-wrap.big .rxf-t{font-size:22px;color:#1b2328}.rxf-wrap.big :is(.rxf-arrow small,figcaption){font-size:16px}}
+
+/* a wide picture on a phone keeps its words large enough to read and swipes sideways */
+@media (max-width:560px){
+.sw-pic{overflow-x:auto!important;max-width:100%}
+.sw-pic::before{content:"Swipe to see the whole picture.";position:sticky;left:0;display:block;width:max-content;font-size:14px;color:var(--muted);padding:2px 4px}
+.sw-pic>svg,.sw-pic>div{width:620px!important;max-width:none!important}
+.sw-pic canvas{touch-action:pan-x pan-y!important}}
+/* Parts per Million zoom: the squares beside the words on a laptop, above them on a phone */
+.u-pz{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:center}
+.u-pz-g{flex:0 1 340px;min-width:240px}.u-pz-g svg{display:block;width:100%!important;height:auto!important;max-width:none!important}
+.u-pz-t{flex:1 1 260px;max-width:340px;font-weight:600}.u-pz-t p{margin:0 0 10px}.u-pz-b{padding:10px 14px;border:1px solid #c8d3d9;border-radius:8px;background:#f7fafc}
