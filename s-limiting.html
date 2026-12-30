@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 <link rel="stylesheet" href="setup.css?v=5537514131">
 <link rel="stylesheet" href="math-line.css?v=c3c2145db8">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
 </head>
 <body>
 <main class="wrap">
@@ -69,6 +70,7 @@
           <li>The reactant that yields the smaller amount of product is the limiting reagent. The reactant that yields the larger amount of product is the excess reagent.</li></ol></li>
       </ul>
       <div id="sim-host"></div>
+      <div id="ex1" style="margin-top:12px"></div>
     </div>
   </section>
 
@@ -84,7 +86,11 @@
     <div id="lr-host"></div>
   </section>
 
-  <p class="bridge">Next: how much product forms, and how much is actually collected, on <a href="s-yield.html">Theoretical &amp; Percent Yield</a>.</p>
+
+  <section class="lab" id="particles">
+    <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Draw What Is Left</h3></div>
+    <div class="lab-b" id="pb-host"></div>
+  </section>
 
     <section class="lab" id="vocab">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
@@ -97,7 +103,8 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=3867da6fdd"></script>
+<script src="site.js?v=d242a3b934"></script>
+<script src="title-cards.js?v=38f941c3dc"></script><script src="folds.js?v=5eb27fa9bc"></script>
 <script src="math-line.js?v=bb5dccd09f"></script>
 <script src="setup.js?v=edab9a3b5d"></script>
 <script>(function(){
@@ -106,6 +113,11 @@ const A=AS, S=A.U6;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:8px;width:320px" id="hero-b"></div>`;
 S.BurgerLab(A.$("#burger-host"));
 S.LimitSim(A.$("#sim-host"));
+A.$("#ex1").innerHTML=S.worked("Ex: 5.0 g of Al reacts with 4.0 g of Cl<sub>2</sub>. Determine the limiting and excess reagents.",[
+ ["Make sure the chemical equation is balanced.","2Al + 3Cl<sub>2</sub> → 2AlCl<sub>3</sub>"],
+ ["Convert the starting amount of every reactant to moles.",`${S.q("5.0","g","Al",1)}${S.cf(1,"mol","Al","26.98","g","Al",0,1)} = 0.19 ${S.u("mol","Al")}`+"<div style='height:12px'></div>"+`${S.q("4.0","g","Cl2",1)}${S.cf(1,"mol","Cl2","70.90","g","Cl2",0,1)} = 0.056 ${S.u("mol","Cl2")}`],
+ ["Convert the moles of every reactant into moles of the product.",`${S.q("0.19","mol","Al",1)}${S.cf(2,"mol","AlCl3",2,"mol","Al",0,1)} = 0.19 ${S.u("mol","AlCl3")}`+"<div style='height:12px'></div>"+`${S.q("0.056","mol","Cl2",1)}${S.cf(2,"mol","AlCl3",3,"mol","Cl2",0,1)} = 0.037 ${S.u("mol","AlCl3")}`],
+ ["Compare the amounts of product.","Cl<sub>2</sub> yields less product, so Cl<sub>2</sub> is the limiting reagent. Al is the excess reagent."]]);
 S.LimitingGame(A.$("#lr-host"),{mode:"lim"});
 A.STO.Beakers(A.$("#lb-host"));
 (function(){ const h=A.$("#hero-b"); S.BurgerLab(h); A.$$(".controls",h).forEach(c=>c.remove()); A.$$(".status",h).forEach(c=>c.remove()); A.$$("p",h).forEach(c=>c.remove()); const sv=h.querySelector("svg"); if(sv){ sv.setAttribute("viewBox","0 0 342 186"); sv.setAttribute("width","342"); } })();
@@ -115,8 +127,18 @@ A.QSet(A.$("#qs"),[
  {type:"mc",stem:"Given 2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O, 4 moles of H<sub>2</sub> react with 4 moles of O<sub>2</sub>. Which is the limiting reagent?",choices:["H<sub>2</sub>","O<sub>2</sub>","H<sub>2</sub>O","neither"],ans:1,explain:"4 mol H₂ makes 4 mol H₂O; 4 mol O₂ could make 8 mol H₂O. H₂ makes less product."},
  {type:"mc",stem:"Aluminum foil is added to a blue copper(II) sulfate solution. When the reaction stops, the solution is still blue and no foil remains. Which statement is correct?",choices:["Aluminum is the limiting reagent.","Copper(II) sulfate is the limiting reagent.","Both reactants are completely used up.","Copper is the excess reagent."],ans:1,explain:"The foil is gone, so aluminum ran out first. The blue color shows that copper(II) sulfate is left over (excess)."},
  {type:"mc",stem:"A student places aluminum foil in copper(II) sulfate solution, and solid copper forms: 2Al + 3CuSO<sub>4</sub> → Al<sub>2</sub>(SO<sub>4</sub>)<sub>3</sub> + 3Cu. How many moles of CuSO<sub>4</sub> react with 0.010 mol of Al?",choices:["0.0067 mol","0.010 mol","0.015 mol","0.030 mol"],ans:3,explain:"0.010 mol Al × (3 mol CuSO₄ ÷ 2 mol Al) = 0.015 mol CuSO₄."}]);
+/* a typed number: x with rounding room, then the common mistakes, then a general hint */
+const H=(v,x,sf,hint,wrong)=>{ const r=A.lenient(v,x,{sf}); if(r!==false) return r; const n=A.parseTyped(String(v)), w=n&&wrong.find(k=>Math.abs(n.v/k[0]-1)<.012); return w?w[1]:hint; };
+A.RegentsSet(A.$("#qs"),[{title:"Fuel for a Moon Rocket",intro:"<p>The center section of NASA’s Space Launch System rocket carries liquid hydrogen and liquid oxygen. The engines burn them:</p><p class=\"eq-main\">2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O</p><div class=\"tbl-wrap\"><table class=\"nt\" style=\"margin:6px auto\"><tr><th>Reactant</th><th>Mass in the tank (metric tons)</th><th>Moles in the tank</th></tr><tr><td>H<sub>2</sub></td><td>143.8</td><td>7.12 × 10<sup>7</sup></td></tr><tr><td>O<sub>2</sub></td><td>843.7</td><td>2.64 × 10<sup>7</sup></td></tr></table></div><p class=\"muted\" style=\"font-size:14px;text-align:center;text-indent:0\">Source: <a href=\"https://www.nasa.gov/wp-content/uploads/2025/12/sls-5558-artemis-ii-sls-reference-guide.pdf\" target=\"_blank\" rel=\"noopener\">NASA, Artemis II SLS Reference Guide</a></p>",qs:[
+ {type:"text",stem:"How many moles of H<sub>2</sub>O could form if all of the O<sub>2</sub> in the tank reacted?",unit:"mol",width:150,check:v=>H(v,5.28e7,3,"Use the mole ratio of H₂O to O₂, 2 to 1.",[[1.32e7,"Your mole ratio is upside down. Put O₂ on the bottom."],[2.64e7,"This is the number of moles of O₂. Use the mole ratio."],[7.12e7,"This is the amount that the H₂ could make."]]),explain:"2.64 × 10⁷ mol O₂ × (2 mol H₂O / 1 mol O₂) = 5.28 × 10⁷ mol H₂O."},
+ {type:"mc",stem:"Which statement describes the reactants in the rocket?",choices:["O<sub>2</sub> is the limiting reagent, because it makes less H<sub>2</sub>O.","H<sub>2</sub> is the limiting reagent, because it has less mass.","H<sub>2</sub> is the limiting reagent, because its coefficient is larger.","Neither reactant is limiting, because the tanks hold the exact ratio."],ans:1,why:["","A smaller mass does not decide which reactant runs out. Compare the product that each one makes.","The coefficient is only part of the calculation. Compare the product that each one makes.","The exact ratio would be 2 moles of H₂ for each mole of O₂."],explain:"The H₂ could make 7.12 × 10⁷ mol of H₂O, but the O₂ can make only 5.28 × 10⁷ mol."},
+ {type:"cr",stem:"The rocket carries almost 6 times more mass of oxygen than hydrogen. Explain how oxygen can still run out first. Use the numbers of moles in the table.",parts:["Explanation"],model:["Each mole of O₂ reacts with 2 moles of H₂. To use up 2.64 × 10⁷ mol of O₂, only 5.28 × 10⁷ mol of H₂ is needed, and the rocket has 7.12 × 10⁷ mol. Some H₂ is left when the O₂ is gone."],noCredit:"An answer that does not use the mole ratio."}]}],{fixed:true,start:A.$$("#qs .q").length+1});
 
 })();</script>
+<script src="particle-kit.js?v=a309998ebd"></script>
+<script src="particle-builder.js?v=959f7e0ee3"></script>
+<script src="particle-questions.js?v=5bd56ddce0"></script>
+<script>AS.PBOX.quiz(document.getElementById("pb-host"),AS.PBOX.SETS["s-limiting"],{key:"particle-builder-s-limiting",free:false});</script>
 <script>AS.U3.addSources("s-limiting");AS.completion(document.querySelector(".wrap"),"s-limiting");AS.chrome("s-limiting");</script>
 </body>
 </html>

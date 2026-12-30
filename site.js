@@ -2828,7 +2828,7 @@ L.WhichFactor=function(host,opt={}){
 /* ---------------- randomized Regents-style question sets (Unit Practices) ----------------
    clusters: [{title, intro (passage html), fig (html), qs:[QSet items]}]  Each set shows n clusters. */
 A.RegentsSet=function(host,clusters,o={}){
-  if(o.fixed){ /* show every cluster, in order, with no reshuffle button (Learning Checks) */ let start=1; clusters.forEach((c,k)=>{ const box=A.h("div",{class:"rcl"}); box.innerHTML=`<div class="rcl-h">Base your answers to questions ${start} through ${start+c.qs.length-1} on the information below and on your knowledge of chemistry.</div><h4 class="rcl-t">${c.title}</h4><div class="rcl-p">${A.nbU(c.intro)}</div>${c.fig?`<div class="rcl-f">${c.fig}</div>`:""}<div class="rcl-q"></div>`; host.appendChild(box); A.QSet(box.querySelector(".rcl-q"),c.qs,{id:(o.id||"fx")+k,title:"Questions",start}); start+=c.qs.length; }); return; }
+  if(o.fixed){ /* show every cluster, in order, with no reshuffle button (Learning Checks) */ let start=o.start||1; clusters.forEach((c,k)=>{ const box=A.h("div",{class:"rcl"}); box.innerHTML=`<div class="rcl-h">Base your answers to questions ${start} through ${start+c.qs.length-1} on the information below and on your knowledge of chemistry.</div><h4 class="rcl-t">${c.title}</h4><div class="rcl-p">${A.nbU(c.intro)}</div>${c.fig?`<div class="rcl-f">${c.fig}</div>`:""}<div class="rcl-q"></div>`; host.appendChild(box); A.QSet(box.querySelector(".rcl-q"),c.qs,{id:(o.id||"fx")+k,title:"Questions",start}); start+=c.qs.length; }); return; }
   const n=o.n||2; let order=A.shuffle(clusters.map((_,i)=>i)), pos=0;
   const wrap=A.h("div"); host.appendChild(wrap);
   const bar=A.h("div",{class:"controls"}); bar.innerHTML=`<button class="btn" type="button">New question set</button><span class="muted" style="font-size:14px">Each set has ${n} Regents-style clusters, chosen at random. Your first answer to each question counts.</span>`;
@@ -19781,16 +19781,16 @@ add(106,"l-convert","Two-Step Conversions",
 
 /* 107 Dimensional analysis: units cancel like numbers */
 add(107,"s-moles","Dimensional Analysis",
- "Nurses use this method to turn a doctor’s order into a dose: a prescription in milligrams per kilogram of body mass, multiplied by the patient’s mass, gives the milligrams to give. Each conversion factor is chosen so that the unwanted unit cancels, leaving only the unit you want.",
+ "To convert 1.50 days to minutes, we use two conversion factors. The first one cancels days, and the second one cancels hours. The answer, 2160 minutes, has three significant figures.",
  "A chain of conversion factors where each unwanted unit is crossed out, leaving the desired unit.",
  ()=>{ const X=(t,c)=>`<tspan fill="${c}" text-decoration="line-through" style="text-decoration-thickness:2.5px">${t}</tspan>`;
    const line=(x,w)=>`<line x1="${x}" y1="100" x2="${x+w}" y2="100" stroke="#000" stroke-width="2"/>`;
-   let s=T(95,106,`36 ${X("g H₂O",C.R)}`,{s:17})+T(170,106,"×",{s:18});
-   s+=line(190,140)+T(260,88,`1 ${X("mol H₂O",C.B)}`,{s:17})+T(260,126,`18.02 ${X("g H₂O",C.R)}`,{s:17})+T(350,106,"×",{s:18});
-   s+=line(370,200)+T(470,88,"6.02 × 10²³ molecules",{s:17})+T(470,126,`1 ${X("mol H₂O",C.B)}`,{s:17});
-   s+=T(590,106,"= 1.20 × 10²⁴ molecules",{s:17,a:"start",w:800,c:C.green});
-   s+=T(400,170,"g cancels g, mol cancels mol: only “molecules” is left",{s:13,c:C.gray});
-   return svg(820,190,s,"A chain of conversion factors where each unwanted unit is crossed out, leaving the desired unit."); });
+   let s=T(105,106,`1.50 ${X("days",C.R)}`,{s:17})+T(180,106,"×",{s:18});
+   s+=line(200,120)+T(260,88,`24 ${X("hours",C.B)}`,{s:17})+T(260,126,`1 ${X("day",C.R)}`,{s:17})+T(340,106,"×",{s:18});
+   s+=line(360,140)+T(430,88,"60 minutes",{s:17})+T(430,126,`1 ${X("hour",C.B)}`,{s:17});
+   s+=T(520,106,"= 2160 minutes",{s:17,a:"start",w:800,c:C.green});
+   s+=T(350,170,"Days cancel days, and hours cancel hours. Only minutes are left.",{s:15,c:C.gray});
+   return svg(700,190,s,"A chain of conversion factors where each unwanted unit is crossed out, leaving the desired unit."); });
 
 /* 108 Endothermic and exothermic equations: cold and hot packs (shared with Unit 7) */
 add(108,"r-systems","Endothermic and Exothermic Equations",

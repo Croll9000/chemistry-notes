@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 <link rel="stylesheet" href="setup.css?v=5537514131">
 <link rel="stylesheet" href="math-line.css?v=c3c2145db8">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
 </head>
 <body>
 <main class="wrap">
@@ -25,6 +26,11 @@
   <section class="lab" id="g-mm"><div class="lab-h"><span class="tag t-game">Game</span><h3>Molar Mass Calculator</h3></div><div id="h-mm"></div></section>
   <section class="lab" id="g-pct"><div class="lab-h"><span class="tag t-game">Game</span><h3>Percent Composition Calculator</h3></div><div id="h-pct"></div></section>
   <section class="lab" id="g-emp"><div class="lab-h"><span class="tag t-game">Game</span><h3>Empirical or Molecular?</h3></div><div id="h-emp"></div></section>
+  <section class="lab" id="calcpad">
+    <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Show Your Calculation</h3></div>
+    <div class="lab-b"><div id="calcpad-host"></div></div>
+  </section>
+
 
   <div class="part lc" id="g-reg" data-short="Regents practice"><div class="pn"><small>Set</small><span>✓</span></div><h2>Regents Practice</h2><p>Question clusters from the whole unit.</p></div>
   <section class="note lc"><div class="body" id="qs"></div></section>
@@ -32,7 +38,8 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=3867da6fdd"></script>
+<script src="site.js?v=d242a3b934"></script>
+<script src="title-cards.js?v=38f941c3dc"></script><script src="folds.js?v=5eb27fa9bc"></script>
 <script src="math-line.js?v=bb5dccd09f"></script>
 <script src="setup.js?v=edab9a3b5d"></script>
 <script>(function(){
@@ -66,6 +73,9 @@ A.RegentsSet(A.$("#qs"),[
    {type:"cr",stem:"Using your knowledge of the particles, explain why the gas released from the bottle takes up much more space than the dissolved CO<sub>2</sub>.",parts:["Explanation"],model:["In the gas phase the CO₂ molecules are far apart and move freely, while dissolved CO₂ molecules are close together surrounded by water molecules. The same number of molecules spreads out over a much larger volume as a gas."],noCredit:"An answer that says the number of molecules increases."}]}],{n:2});
 
 })();</script>
+<script src="calc-builder.js?v=5e295ad350"></script>
+<script src="calc-questions.js?v=9c45c06cf6"></script>
+<script>AS.CALCPAD.quiz(document.getElementById("calcpad-host"),AS.CALCPAD.Q.filter(q=>/^s-/.test(q.page)),{key:"calc-s-practice",level:1});</script>
 <script>AS.U3.addSources("s-practice");AS.completion(document.querySelector(".wrap"),"s-practice");AS.chrome("s-practice");</script>
 </body>
 </html>
