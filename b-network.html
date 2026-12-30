@@ -8,6 +8,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=451a9e8f64">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
@@ -114,18 +115,16 @@
     </div>
   </section>
 
-  <p class="bridge">Heat a molecular solid and a network solid side by side.</p>
 
   <section class="lab" id="heat">
-    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Heat the Solids</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Heating Two Types of Solids</h3></div>
     <div id="ht-host"></div>
     <div class="labq" id="lq-heat"></div>
   </section>
 
-  <p class="bridge">Sort each covalent substance using its properties.</p>
 
   <section class="lab" id="sortnet">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Molecule or Network?</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Molecules or a Network?</h3></div>
     <div id="mn-host"></div>
   </section>
 
@@ -140,7 +139,9 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=63b5517e78"></script>
+<script src="site.js?v=a50cbf0bf2"></script>
+<script src="title-cards.js?v=5b903c70e9"></script>
+<script src="folds.js?v=5eb27fa9bc"></script>
 <script>(function(){
 
 const A=AS, B=A.U4, P=A.U3;
@@ -183,7 +184,7 @@ A.$("#mvn-art").innerHTML=`<div class="col" style="gap:4px"><div class="lw-box">
 
 B.HeatIt(A.$("#ht-host"));
 A.QSet(A.$("#lq-heat"),[
- {type:"mc",stem:"In the Heat the Solids lab, what happened to the I–I bonds when the iodine melted and boiled?",choices:["They all broke.","They stayed intact; only the attractions between molecules were overcome.","They became ionic bonds.","They became stronger."],ans:2,explain:"Melting and boiling a molecular substance separates whole molecules. The covalent bonds inside them do not break."},
+ {type:"mc",stem:"In the Heating Two Types of Solids lab, what happened to the I–I bonds when the iodine melted and boiled?",choices:["They all broke.","They stayed intact; only the attractions between molecules were overcome.","They became ionic bonds.","They became stronger."],ans:2,explain:"Melting and boiling a molecular substance separates whole molecules. The covalent bonds inside them do not break."},
  {type:"mc",stem:"Why did the quartz stay solid at temperatures where the iodine was already a gas?",choices:["Quartz molecules are heavier.","Melting quartz requires breaking strong covalent bonds throughout the network.","Quartz is an ionic compound.","Quartz has no bonds."],ans:2,explain:"In a network solid, every atom is held by covalent bonds, so a lot of energy is needed to melt it."}
 ],{id:"lq-heat",title:"Lab Questions"});
 /* Molecule or Network: a picture of each substance (photo or drawing) with its properties */
