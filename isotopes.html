@@ -8,6 +8,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=e11aa80b18">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
@@ -77,7 +78,7 @@
   <p class="bridge">Add or remove neutrons to see what changes and what stays the same. <b>Compare</b> places two isotopes of the same element side by side.</p>
 
   <section class="lab" id="explorer">
-    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Isotope Explorer</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Building Isotopes</h3></div>
     <div class="lab-b">
       <p class="how">Choose an element, then add or remove neutrons. The element stays the same, but the mass number and isotope symbol change. Is your isotope stable?</p>
       <div class="controls"><span class="ctl-label">Element</span><select class="sel" id="ie-el"></select><label class="switch"><input type="checkbox" id="ie-cmp"> Compare two isotopes side by side</label></div>
@@ -87,10 +88,9 @@
     <div class="labq" id="lq-explorer"></div>
   </section>
 
-  <p class="bridge">Classify each pair of atoms as isotopes, the same isotope or different elements. Compare the protons first.</p>
 
   <section class="lab" id="sorter">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Isotopes or Not?</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Identifying Isotopes</h3></div>
     <div id="sorter-host"></div>
   </section>
 
@@ -100,7 +100,7 @@
   <p class="bridge">Write the isotope symbol for each atom. These are less common isotopes, so the mass number comes from the neutrons, not from rounding the atomic mass.</p>
 
   <section class="lab" id="iso-writer">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Isotope Symbol Writer</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Writing Isotope Symbols</h3></div>
     <div id="writer-host"></div>
   </section>
 
@@ -115,7 +115,9 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=9e235f5bc3"></script>
+<script src="site.js?v=cd776d01e6"></script>
+<script src="title-cards.js?v=3c7a932d0c"></script>
+<script src="folds.js?v=5eb27fa9bc"></script>
 <script>(function(){
 
 const A=AS;
@@ -191,7 +193,7 @@ A.QSet(A.$("#qs"),[
 ],{id:"is",title:"Regents-Style Questions"});
 
 /* lab questions: what each lab showed */
-A.QSet(A.$("#lq-explorer"),[{"type": "mc", "stem": "In the Isotope Explorer, adding neutrons to an atom changed its", "choices": ["atomic number", "element", "mass number", "number of electrons"], "ans": 3, "explain": "Neutrons add to the mass number. The atomic number (protons), and so the element, stays the same."}, {"type": "mc", "stem": "Adding 1 neutron to an atom of carbon-12 produces", "choices": ["nitrogen-13", "carbon-13", "carbon-11", "boron-12"], "ans": 2, "explain": "The atom still has 6 protons (carbon), and its mass number goes up by 1: carbon-13."}],{id:"lq-explorer",title:"Lab Questions"});
+A.QSet(A.$("#lq-explorer"),[{"type": "mc", "stem": "In the Building Isotopes lab, adding neutrons to an atom changed its", "choices": ["atomic number", "element", "mass number", "number of electrons"], "ans": 3, "explain": "Neutrons add to the mass number. The atomic number (protons), and so the element, stays the same."}, {"type": "mc", "stem": "Adding 1 neutron to an atom of carbon-12 produces", "choices": ["nitrogen-13", "carbon-13", "carbon-11", "boron-12"], "ans": 2, "explain": "The atom still has 6 protons (carbon), and its mass number goes up by 1: carbon-13."}],{id:"lq-explorer",title:"Lab Questions"});
 
 })();</script>
 <script>AS.U3.addSources("isotopes");AS.completion(document.querySelector(".wrap"),"isotopes");AS.chrome("isotopes");</script>
