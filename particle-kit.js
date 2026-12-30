@@ -205,7 +205,7 @@ M.GROUPS=[
  {id:"polyunits",name:"Formula units with polyatomic ions",f:["NaOH","KOH","AgNO3","NaNO3","KNO3","NaHCO3","KClO3","NaC2H3O2","CaCO3","CuSO4","ZnSO4","BaSO4","NH4Cl","NH4NO3","Ca(OH)2","Mg(OH)2","Cu(NO3)2","Pb(NO3)2","Ba(NO3)2","Na2CO3","Na2SO4","(NH4)2SO4","Fe(OH)3","Na3PO4","Ca3(PO4)2","Al2(SO4)3"]}];
 
 /* ---------- whole atoms: one rule from hydrogen to the heaviest elements (proposed December 27, 2026) ----------
-   Nucleus: every proton and neutron is drawn up to M.LIMIT particles in all. Above that, one proton and one neutron with their counts.
+   M.bohr: one proton and one neutron with their counts. M.nucleus: every proton and neutron is drawn up to M.LIMIT particles in all.
    Electrons: every one is drawn up to 4 energy levels. Above that, the inner levels are empty rings and only the valence electrons are drawn.
    M.bohr(26)                 the Bohr model, the same one as on the periodic tables (AS.tableBohr)
    M.bohr(92,{inner:true})    every electron, for pages about inner electrons, such as electron configuration
@@ -215,7 +215,7 @@ M.LIMIT=20;
 const mid=(Z,n,svg)=>Z+n>1?svg:svg.replace(/(<g class="nucleus"[^>]*>|<svg[^>]*aria-label="Nucleus[^>]*>)([\s\S]*?<circle cx=")([\d.]+)("[\s\S]*)/,(m,a,b,x,c)=>{ const w=svg.match(/viewBox="([-\d.]+) [-\d.]+ ([\d.]+)/), dx=+w[1]+w[2]/2-x; return `${a}<g transform="translate(${n2(dx)} 0)">${b}${x}${c.replace(/<\/svg>/,"</g></svg>")}`; });
 /* the names of the energy levels (opts:{labels:true}) are dark, large enough to read, and clear of the dashes */
 const levels=h=>h.replace(/font-size="11" font-weight="600" fill="#5f6b72"([^>]*?)stroke-width="2.6"/g,'font-size="13" font-weight="800" fill="#1b2328"$1stroke-width="7"');
-M.bohr=(Z,o={})=>levels(mid(Z,A.EL[Z].A-Z,A.tableBohr(Z,{charge:o.charge,shells:o.shells,opts:{maxDraw:o.limit||M.LIMIT,...(o.inner?{valenceOnly:false}:{}),...(o.opts||{})}}).replace(o.inner?/<div class="tb-note">.*?<\/div>/:/$^/,"")));
+M.bohr=(Z,o={})=>levels(mid(Z,A.EL[Z].A-Z,A.tableBohr(Z,{charge:o.charge,shells:o.shells,opts:{maxDraw:o.limit||0,...(o.inner?{valenceOnly:false}:{}),...(o.opts||{})}}).replace(o.inner?/<div class="tb-note">.*?<\/div>/:/$^/,"")));
 M.nucleus=(Z,o={})=>{ const e=A.EL[Z], n=o.n==null?e.A-Z:o.n, w=o.size||120, r=w/2-3, all=o.every||Z+n<=(o.limit||M.LIMIT), pr=Math.min(w*.13,r/(.92*Math.sqrt(Z+n)+1)); return mid(Z,n,`<svg viewBox="0 0 ${w} ${w}" width="${w}" height="${w}" role="img" aria-label="Nucleus of ${e.name}: ${Z} protons and ${n} neutrons">${A.nucleusSVG(w/2,w/2,Z,n,all?{maxDraw:999,pr,size:300,maxR:r}:{maxDraw:0,R:Math.min(r,w*.42)})}</svg>`); };
 
 /* ---------- pieces that can be moved, for builders and labs ----------

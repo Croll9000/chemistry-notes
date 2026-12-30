@@ -115,12 +115,12 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=294954db9f"></script>
+<script src="site.js?v=7e7d6a4f33"></script>
 <script>(function(){
 
 const A=AS;
-const atomBox=(Z,Am,size=230)=>`<div class="col">${A.iso({A:Am,Z,sym:A.EL[Z].sym,cls:"mid"})}${A.bohrSVG({p:Z,n:Am-Z,shells:A.shells(Z),size})}${A.hy(A.EL[Z].name,Am)}<div class="mathbox mb-math" style="font-size:15px"><span>protons = ${Z}</span><span>electrons = ${Z}</span><span>neutrons = ${Am-Z}</span></div></div>`;
-A.$("#hero").innerHTML=[[1,1],[1,2],[1,3]].map(([Z,Am])=>`<div class="col" style="gap:0">${A.iso({A:Am,Z,sym:"H",cls:"mid"})}${A.bohrSVG({p:Z,n:Am-Z,shells:[1],size:125})}</div>`).join("");
+const atomBox=(Z,Am,size=230)=>`<div class="col">${A.iso({A:Am,Z,sym:A.EL[Z].sym,cls:"mid"})}${A.bohrSVG({p:Z,n:Am-Z,shells:A.shells(Z),size,maxDraw:20,pr:Am<=4?13:11})}${A.hy(A.EL[Z].name,Am)}<div class="mathbox mb-math" style="font-size:15px"><span>protons = ${Z}</span><span>electrons = ${Z}</span><span>neutrons = ${Am-Z}</span></div></div>`;
+A.$("#hero").innerHTML=[[1,1],[1,2],[1,3]].map(([Z,Am])=>`<div class="col" style="gap:0">${A.iso({A:Am,Z,sym:"H",cls:"mid"})}${A.bohrSVG({p:Z,n:Am-Z,shells:[1],size:125,maxDraw:20})}</div>`).join("");
 A.$("#he-fig").innerHTML=atomBox(2,3)+atomBox(2,4);
 A.$("#c-fig").innerHTML=atomBox(6,12,250)+atomBox(6,14,250);
 
@@ -132,7 +132,7 @@ A.$("#c-fig").innerHTML=atomBox(6,12,250)+atomBox(6,14,250);
   sel.value=Z;
   function panel(i){
     const e=A.EL[Z], n=N[i], Am=Z+n, st=A.isoStatus(Z,Am);
-    return `<div class="iso-panel">${cmp?`<h4>Isotope ${i?"B":"A"}</h4>`:""}<div class="controls"><button class="btn ghost sm" type="button" data-i="${i}" data-d="-1">− Remove neutron</button><button class="btn ghost sm" type="button" data-i="${i}" data-d="1">+ Add neutron</button></div>${A.bohrSVG({p:Z,n,shells:A.shells(Z),size:cmp?250:300})}${A.isoCard({A:Am,Z,sym:e.sym})}<div class="readout"><div><b>Protons</b><span>${Z}</span></div><div><b>Neutrons</b><span>${n}</span></div><div><b>Electrons</b><span>${Z}</span></div><div><b>Mass number</b><span>${Am}</span></div></div><div class="status ${st.stable?"good":"bad"}" style="width:100%">${st.text}</div></div>`;
+    return `<div class="iso-panel">${cmp?`<h4>Isotope ${i?"B":"A"}</h4>`:""}<div class="controls"><button class="btn ghost sm" type="button" data-i="${i}" data-d="-1">− Remove neutron</button><button class="btn ghost sm" type="button" data-i="${i}" data-d="1">+ Add neutron</button></div>${A.bohrSVG({p:Z,n,shells:A.shells(Z),size:cmp?250:300,maxDraw:Z+Math.max(n,cmp?N[1-i]:0)<=20?20:0})}${A.isoCard({A:Am,Z,sym:e.sym})}<div class="readout"><div><b>Protons</b><span>${Z}</span></div><div><b>Neutrons</b><span>${n}</span></div><div><b>Electrons</b><span>${Z}</span></div><div><b>Mass number</b><span>${Am}</span></div></div><div class="status ${st.stable?"good":"bad"}" style="width:100%">${st.text}</div></div>`;
   }
   function render(){
     A.$("#ie-panels").innerHTML=panel(0)+(cmp?panel(1):"");
