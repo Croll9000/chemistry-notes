@@ -7,7 +7,8 @@
 <title>Ground/Excited States</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=bb757f736d">
+<link rel="stylesheet" href="site.css?v=451a9e8f64">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
@@ -68,12 +69,11 @@
 <p>Electrons can absorb energy from their surroundings in the form of light or heat. After absorbing this energy, they move into a <span class="kr">higher energy level</span>. This is referred to as an <span class="kr">excited state</span>.</p>
       <ul><li><span class="def">Excited State</span> – A configuration in which electrons occupy <span class="fixed" data-orig="high energy levels than the ground state" data-why="Comparative: higher.">higher energy levels</span> than the ground state.</li></ul>
       <div class="center" id="x-art"></div>
-      <div class="center"><div class="callout">Notice how after absorbing light (energy) an electron in the 2<sup>nd</sup> shell “jumped” into the 3<sup>rd</sup> shell (gold electron). The dotted circle shows the spot it left. This means that the atom/electron are in an excited state. They possess more energy than they did in the ground state.</div></div>
+      <div class="center"><div class="callout">Notice how after absorbing light (energy) an electron in the 2<sup>nd</sup> shell “jumped” into the 3<sup>rd</sup> shell (light teal glow). The dotted circle shows the spot it left. This means that the atom/electron are in an excited state. They possess more energy than they did in the ground state.</div></div>
       <p class="added muted" style="padding:4px 6px">An excited state has the same total number of electrons as the ground state. Only their arrangement changes: at least one electron is in a higher level than it needs to be.</p>
     </div>
   </section>
 
-  <p class="bridge">Classify each configuration as the ground state, an excited state or impossible.</p>
 
   <section class="lab" id="goe">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Ground, Excited, or Impossible?</h3></div>
@@ -120,7 +120,7 @@
   <p class="bridge">Choose an amount of energy and send it into the atom. Only the marked amounts move the outermost electron to a higher level; any amount past the last mark ionizes the atom. <b>Compare</b> tests two elements with the same energy.</p>
 
   <section class="lab" id="excite">
-    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Excite an Atom</h3></div>
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Exciting an Electron</h3></div>
     <div class="lab-b">
       <div class="controls"><span class="ctl-label">Atom</span><select class="sel" id="xs-a"></select><label class="switch"><input type="checkbox" id="xs-cmp"> Compare with</label><select class="sel" id="xs-b" disabled></select>
         <span class="lab-seg" style="margin-left:auto"><span class="ctl-label">Speed</span><div class="seg" id="xs-speed" role="group" aria-label="Animation speed"><button type="button" aria-pressed="true" data-v="1">Normal</button><button type="button" aria-pressed="false" data-v="2.2">Slow</button><button type="button" aria-pressed="false" data-v="4">Very slow</button></div></span></div>
@@ -149,7 +149,9 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=0be79a54a0"></script>
+<script src="site.js?v=42a0950008"></script>
+<script src="title-cards.js?v=2d9ba13f6c"></script>
+<script src="folds.js?v=5eb27fa9bc"></script>
 <script src="particle-kit.js?v=a309998ebd"></script>
 <script src="answer-builders.js?v=d525f10266"></script>
 <script src="answer-questions.js?v=330ef0ef85"></script>
@@ -158,17 +160,17 @@
 const A=AS;
 A.PTExplorer(A.$("#gs-host"),{modes:["shell"],mode:"shell",start:12,spdf:false});
 const arrowLbl=(t,c="#0070C0")=>`<div class="col" style="font-weight:700;color:var(--ink);font-size:14px;gap:2px"><svg width="74" height="38" viewBox="0 0 74 38"><path d="M2 13h46V2l24 17-24 17V25H2z" fill="${c}" stroke="#000" stroke-width="1.2"/></svg>${t}</div>`;
-A.$("#hero").innerHTML=A.bohrSVG({p:12,n:12,shells:[2,7,3],size:250,ghost:{shell:1},jumpTo:{shell:2,idx:2},eFill:(i,j)=>i===2&&j===2?"#f2b705":"#FF0000"})+`<div style="font-size:24px;font-weight:700;color:var(--ink)">2-7-3<br><span class="muted" style="font-size:14px;font-weight:600">excited magnesium</span></div>`;
+A.$("#hero").innerHTML=A.bohrSVG({p:12,n:12,shells:[2,7,3],size:250,ghost:{shell:1},jumpTo:{shell:2,idx:2},watch:(i,j)=>i===2&&j===2})+`<div style="font-size:24px;font-weight:700;color:var(--ink)">2-7-3<br><span class="muted" style="font-size:14px;font-weight:600">excited magnesium</span></div>`;
 A.$("#g-art").innerHTML=A.bohrSVG({p:12,n:12,shells:[2,8,2],size:280})+A.iso({A:24,Z:12,sym:"Mg",cls:"mid"})+`<i class="math">Ground state configuration: 2-8-2</i>`;
-/* excited state: a photon hits one 2nd-level electron (gold), which jumps to the 3rd level */
+/* excited state: a photon hits one 2nd-level electron (light teal glow), which jumps to the 3rd level */
 (function(){
   const S=240, W=330, H=260, oy=H-S-4;
   const g=A.bohrGeom({p:12,n:12,shells:[2,8,2],size:S});
   const a=A.eAngle(1,7,8), ex=g.cx+g.rings[1]*Math.cos(a), ey=g.cy+g.rings[1]*Math.sin(a)+oy;
   const strip=t=>t.replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"");
   const sx=W-10, sy=22, L=Math.hypot(ex-sx,ey-sy), d=g.er+5, tx=ex+(sx-ex)/L*d, ty=ey+(sy-ey)/L*d;
-  const left=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="Ground state magnesium: a photon hits one electron in the second energy level"><svg x="0" y="${oy}" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}" overflow="visible">${strip(A.bohrSVG({p:12,n:12,shells:[2,8,2],size:S,eFill:(i,j)=>i===1&&j===7?"#f2b705":"#FF0000"}))}</svg>${wavy(sx,sy,tx,ty,"#e0a400")}<text x="${W-4}" y="${sy+28}" text-anchor="end" font-family="Inter,Arial" font-size="14" font-weight="800" fill="#8a4b00">photon</text><text x="${W-4}" y="${sy+44}" text-anchor="end" font-family="Inter,Arial" font-size="12.5" fill="#8a4b00">(light energy)</text></svg>`;
-  A.$("#x-art").innerHTML=`<div class="col">${left}<i class="math">Ground state configuration: 2-8-2</i></div>${arrowLbl("Energy absorbed","#EE7008")}<div class="col">${A.bohrSVG({p:12,n:12,shells:[2,7,3],size:240,ghost:{shell:1},jumpTo:{shell:2,idx:2},eFill:(i,j)=>i===2&&j===2?"#f2b705":"#FF0000"})}<i class="math">Excited state configuration: 2-7-3</i></div>`;
+  const left=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="Ground state magnesium: a photon hits one electron in the second energy level"><svg x="0" y="${oy}" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}" overflow="visible">${strip(A.bohrSVG({p:12,n:12,shells:[2,8,2],size:S,watch:(i,j)=>i===1&&j===7}))}</svg>${wavy(sx,sy,tx,ty,"#e0a400")}<text x="${W-4}" y="${sy+28}" text-anchor="end" font-family="Inter,Arial" font-size="14" font-weight="800" fill="#8a4b00">photon</text><text x="${W-4}" y="${sy+44}" text-anchor="end" font-family="Inter,Arial" font-size="12.5" fill="#8a4b00">(light energy)</text></svg>`;
+  A.$("#x-art").innerHTML=`<div class="col">${left}<i class="math">Ground state configuration: 2-8-2</i></div>${arrowLbl("Energy absorbed","#EE7008")}<div class="col">${A.bohrSVG({p:12,n:12,shells:[2,7,3],size:240,ghost:{shell:1},jumpTo:{shell:2,idx:2},watch:(i,j)=>i===2&&j===2})}<i class="math">Excited state configuration: 2-7-3</i></div>`;
 })();
 /* photon: a wavy arrow with a long, calm wavelength */
 function wavy(x1,y1,x2,y2,col,amp=6,wl=26){ const dx=x2-x1, dy=y2-y1, L=Math.hypot(dx,dy), ux=dx/L, uy=dy/L, nx=-uy, ny=ux; let d=""; const end=L-16; for(let t=0;t<=end;t+=2){ const w=Math.sin(t/wl*2*Math.PI)*amp; d+=(t?"L":"M")+(x1+ux*t+nx*w).toFixed(1)+" "+(y1+uy*t+ny*w).toFixed(1); } const bx=x2-ux*16, by=y2-uy*16; return `<path d="${d}" fill="none" stroke="${col}" stroke-width="3.4" stroke-linecap="round"/><path d="M${x2} ${y2}L${bx+nx*8} ${by+ny*8}L${bx-nx*8} ${by-ny*8}z" fill="${col}" stroke="#000" stroke-width=".8"/>`; }
@@ -180,8 +182,8 @@ function wavy(x1,y1,x2,y2,col,amp=6,wl=26){ const dx=x2-x1, dy=y2-y1, L=Math.hyp
     const g=A.bohrGeom({p:3,n:4,shells:[2,1,1],size:S,minShells:3});
     const xy=(r,a)=>[g.cx+r*Math.cos(a), g.cy+r*Math.sin(a)];
     const inner = step===1
-      ? A.bohrSVG({p:3,n:4,shells:[2,0,1],size:S,minShells:3,angle,ghost:{shell:1,idx:0},jumpTo:{shell:2,idx:0},eFill:(i)=>i===2?"#f2b705":"#FF0000"})
-      : A.bohrSVG({p:3,n:4,shells:[2,1,0],size:S,minShells:3,angle,ghost:{shell:2,idx:0},jumpTo:{shell:1,idx:0},eFill:(i)=>i===1?"#f2b705":"#FF0000"});
+      ? A.bohrSVG({p:3,n:4,shells:[2,0,1],size:S,minShells:3,angle,ghost:{shell:1,idx:0},jumpTo:{shell:2,idx:0},watch:(i)=>i===2})
+      : A.bohrSVG({p:3,n:4,shells:[2,1,0],size:S,minShells:3,angle,ghost:{shell:2,idx:0},jumpTo:{shell:1,idx:0},watch:(i)=>i===1});
     const [x1,y1]=xy(g.rings[1],A1), [x2,y2]=xy(g.rings[2],A2);
     let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="${step===1?"An electron absorbs a photon and jumps from energy level 2 to energy level 3":"The electron falls from energy level 3 back to energy level 2 and gives off a photon"}"><svg x="0" y="${H-S-6}" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}" overflow="visible">${inner.replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"")}</svg>`;
     const oy=H-S-6;
@@ -201,10 +203,10 @@ function wavy(x1,y1,x2,y2,col,amp=6,wl=26){ const dx=x2-x1, dy=y2-y1, L=Math.hyp
   const strip=t=>t.replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"");
   const tw=(px,py,qx,qy,d)=>{ const L=Math.hypot(qx-px,qy-py); return [px+(qx-px)/L*d, py+(qy-py)/L*d]; };
   const [pax,pay]=tw(ex,ey+oy,W-80,30,g.er+5);
-  let a=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="The outer electron of lithium absorbs a photon"><svg x="${ox}" y="${oy}" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}" overflow="visible">${strip(A.bohrSVG({p:3,n:4,shells:[2,1],size:S,angle,eFill:(i)=>i===1?"#f2b705":"#FF0000"}))}</svg>`;
+  let a=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="The outer electron of lithium absorbs a photon"><svg x="${ox}" y="${oy}" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}" overflow="visible">${strip(A.bohrSVG({p:3,n:4,shells:[2,1],size:S,angle,watch:(i)=>i===1}))}</svg>`;
   a+=wavy(W-80,30,pax,pay,"#e0a400")+`<text x="${W-76}" y="18" text-anchor="end" font-family="Inter,Arial" font-size="14" font-weight="800" fill="#8a4b00">energy absorbed</text></svg>`;
   const free=[g.cx+(g.rings[1]+95)*Math.cos(AN), g.cy+(g.rings[1]+95)*Math.sin(AN)];
-  let b=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="The electron has left the atom, which is now a lithium ion"><svg x="${ox}" y="${oy}" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}" overflow="visible">${strip(A.bohrSVG({p:3,n:4,shells:[2,0],size:S,minShells:2,angle,ghost:{shell:1,idx:0},jumpTo:{xy:free}}))}${A.P.electron(free[0],free[1],g.er,"#f2b705")}</svg>`;
+  let b=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="The electron has left the atom, which is now a lithium ion"><svg x="${ox}" y="${oy}" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}" overflow="visible">${strip(A.bohrSVG({p:3,n:4,shells:[2,0],size:S,minShells:2,angle,ghost:{shell:1,idx:0},jumpTo:{xy:free}}))}${A.watchE(free[0],free[1],g.er)}</svg>`;
   b+=`<text x="${free[0]+ox-14}" y="${free[1]+oy-16}" text-anchor="end" font-family="Inter,Arial" font-size="14" font-weight="800" fill="#1b2328">electron leaves</text><text x="${free[0]+ox-30}" y="${free[1]+oy}" text-anchor="end" font-family="Inter,Arial" font-size="14" font-weight="800" fill="#1b2328">the atom</text></svg>`;
   A.$("#ion-art").innerHTML=`<div class="col">${A.iso({A:7,Z:3,sym:"Li",cls:"mid"})}${a}<b style="color:var(--ink)">1. The outer electron absorbs a photon</b></div>${arrowLbl("","#f2b705")}<div class="col">${A.iso({A:7,Z:3,sym:"Li",charge:1,cls:"mid"})}${b}<b style="color:var(--ink)">2. The electron is free: Li becomes Li<sup>+</sup></b></div>`;
 })();
@@ -265,12 +267,12 @@ function wavy(x1,y1,x2,y2,col,amp=6,wl=26){ const dx=x2-x1, dy=y2-y1, L=Math.hyp
     const ladX=(lx1+lx2)/2;
     function draw(){
       let s=""; const rc=ringOf(st.level);
-      if(!st.ion&&st.ex===null) s+=`<circle cx="${geo.cx}" cy="${geo.cy}" r="${rc}" fill="none" stroke="#e0a400" stroke-width="2.4" opacity=".55"/>`;
+      if(!st.ion&&st.ex===null) s+=`<circle cx="${geo.cx}" cy="${geo.cy}" r="${rc}" fill="none" stroke="#40BAD2" stroke-width="2.4" opacity=".7"/>`;
       const [gx,gy]=posFor(ringOf(0)); const moved=st.ion||st.ex!==null||st.level>0;
       if(moved) s+=`<circle cx="${gx}" cy="${gy}" r="${geo.er}" fill="#fff" stroke="#1b2328" stroke-width="1.6" stroke-dasharray="3 2"/>`;
       if(!st.ion||st.ex!==null){ const [x,y]=st.ex!==null?[st.ex,st.ey]:posFor(rc);
-        if(st.flash>0) s+=`<circle cx="${x}" cy="${y}" r="${geo.er+6+18*(1-st.flash)}" fill="none" stroke="#f2b705" stroke-width="3" opacity="${st.flash.toFixed(2)}"/>`;
-        s+=`<circle cx="${x}" cy="${y}" r="${geo.er+5}" fill="rgba(242,183,5,.25)" stroke="#e0a400" stroke-width="2"/>`+A.P.electron(x,y,geo.er,"#f2b705"); }
+        if(st.flash>0) s+=`<circle cx="${x}" cy="${y}" r="${geo.er+6+18*(1-st.flash)}" fill="none" stroke="#40BAD2" stroke-width="3" opacity="${st.flash.toFixed(2)}"/>`;
+        s+=A.watchE(x,y,geo.er); }
       ov.innerHTML=s+st.ph;
       let l=st.lad; if(!st.ion||st.eE<=at.ie+.6) l+=`<circle cx="${ladX}" cy="${yE(Math.min(st.eE,at.ie+.55))}" r="7.5" fill="#f2b705" stroke="#1b2328" stroke-width="1.4" opacity="${st.ion&&st.ex===null?0:1}"/>`;
       lov.innerHTML=l;

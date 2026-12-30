@@ -7,7 +7,8 @@
 <title>History of the Atom</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=bb757f736d">
+<link rel="stylesheet" href="site.css?v=451a9e8f64">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
@@ -31,10 +32,9 @@
     </div>
   </section>
 
-<p class="bridge">Cut a piece of gold in half repeatedly to find how many cuts it takes to reach one atom.</p>
 
-  <section class="lab added">
-    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Keep Cutting the Gold</h3></div>
+  <section class="lab added" id="go-keep-cutting-the-gold">
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Cutting Gold in Half</h3></div>
     <div class="lab-b">
       <p class="how">Start with a 1 cm piece of gold. Each click cuts it in half. How many cuts until you reach a single gold atom (about 0.29 nm across)?</p>
       <div class="controls"><button class="btn" type="button" id="cut">Cut in half</button><button class="btn ghost" type="button" id="cut-reset">Start over</button></div>
@@ -88,7 +88,6 @@
     </div>
   </section>
 
-<p class="bridge">Run Thomson’s experiment: turn on the tube, charge the plates and change the metal. Observe the direction the beam bends.</p>
 
   <section class="lab" id="crt">
     <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Cathode Ray Tube</h3></div>
@@ -157,7 +156,6 @@
     </div>
   </section>
 
-<p class="bridge">Fire alpha particles at gold foil and compare the results with the plum pudding prediction. Note the rare particles that bounce back.</p>
 
   <section class="lab" id="foil">
     <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Gold Foil Experiment</h3></div>
@@ -272,9 +270,8 @@
     </div>
   </section>
 
-<p class="bridge">In the modern model, an electron’s exact location cannot be known. Locate hydrogen’s electron hundreds of times to see where it is most likely to be found.</p>
 
-  <section class="lab">
+  <section class="lab" id="go-where-is-the-electron">
     <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Where Is the Electron?</h3></div>
     <div class="lab-b">
       <p class="how">You can never know exactly where an electron is. Each click “looks” for hydrogen’s electron and marks where it was found. Keep looking and the cloud appears.</p>
@@ -299,10 +296,9 @@
     </div>
   </section>
 
-<p class="bridge">Match each piece of evidence to the model it led to. Drag the cards onto the models, then press Check.</p>
 
   <section class="lab" id="match-lab">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Evidence Match</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Evidence for Each Atomic Model</h3></div>
     <div id="match-host"></div>
   </section>
 
@@ -317,7 +313,9 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=0be79a54a0"></script>
+<script src="site.js?v=42a0950008"></script>
+<script src="title-cards.js?v=2d9ba13f6c"></script>
+<script src="folds.js?v=5eb27fa9bc"></script>
 <script>(function(){
 
 const A=AS;
@@ -328,8 +326,8 @@ function icon(kind,s=64){
   if(kind==="thomson") return `<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}"><circle cx="${c}" cy="${c}" r="${r}" fill="#0070C0" stroke="#000" stroke-width="2"/>${A.P.electron(c-r*.4,c-r*.35,s*.09)}${A.P.electron(c+r*.42,c+r*.3,s*.09)}<text x="${c+r*.35}" y="${c-r*.18}" font-size="${s*.25}" fill="#fff" font-weight="800" text-anchor="middle">+</text><text x="${c-r*.35}" y="${c+r*.55}" font-size="${s*.25}" fill="#fff" font-weight="800" text-anchor="middle">+</text></svg>`;
   if(kind==="ruth") return `<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}"><circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#000" stroke-width="1.5" stroke-dasharray="3 3"/>${A.P.proton(c,c,s*.1)}${A.P.electron(c+r*.75,c-r*.55,s*.08)}${A.P.electron(c-r*.8,c+r*.4,s*.08)}</svg>`;
   if(kind==="bohr") return `<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}"><circle cx="${c}" cy="${c}" r="${r*.55}" fill="none" stroke="#000" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#000" stroke-width="1.5" stroke-dasharray="3 3"/>${A.P.proton(c,c,s*.1)}${A.P.electron(c+r*.55,c,s*.075)}${A.P.electron(c-r*.7,c-r*.7,s*.075)}${A.P.electron(c+r*.7,c+r*.7,s*.075)}</svg>`;
-  // modern: overlapping red orbitals
-  let o=`<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}">`; for(let k=0;k<4;k++) o+=`<ellipse cx="${c}" cy="${c}" rx="${r}" ry="${r*.38}" fill="rgba(255,90,90,.35)" stroke="#e00000" stroke-width="1.2" transform="rotate(${k*45} ${c} ${c})"/>`; return o+A.P.proton(c,c,s*.09)+`</svg>`;
+  // modern: overlapping p orbitals, in blue
+  let o=`<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}">`; for(let k=0;k<4;k++) o+=`<ellipse cx="${c}" cy="${c}" rx="${r}" ry="${r*.38}" fill="rgba(46,117,214,.32)" stroke="#2E75D6" stroke-width="1.2" transform="rotate(${k*45} ${c} ${c})"/>`; return o+A.P.proton(c,c,s*.09)+`</svg>`;
 }
 const TL=[["democritus","Democritus",null],["dalton","Dalton","dalton"],["thomson","Thomson","thomson"],["rutherford","Rutherford","ruth"],["bohr","Bohr","bohr"],["modern","Modern","modern"]];
 A.$("#timeline-art").innerHTML=`<div style="display:flex;align-items:flex-end;gap:6px;flex-wrap:wrap;justify-content:center">`+TL.slice(1).map(([id,n,k],i)=>`<a href="#${id}" style="text-decoration:none;color:var(--ink);display:flex;flex-direction:column;align-items:center;font-weight:700;font-size:14px"><u>${n}</u>${icon(k,62)}</a>${i<4?'<svg width="22" height="20" viewBox="0 0 22 20"><path d="M1 6h11V1l9 9-9 9v-5H1z" fill="#e00000" stroke="#000" stroke-width=".8"/></svg>':""}`).join("")+`</div>`;
@@ -347,7 +345,7 @@ A.$("#bohr-art").innerHTML=A.bohrSVG({p:12,n:12,shells:[2,8,2],size:300,labels:t
   rs.forEach((r,i)=>{ g+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#000" stroke-width="2"/><text x="${cx-r-3}" y="${cy+4}" text-anchor="end" font-family="Inter,Arial" font-size="11" fill="#6b777c">n=${i+1}</text>`; });
   g+=A.P.proton(cx,cy,13);
   const drop=(ang,from,to,col,nm,ty)=>{ const a=ang*Math.PI/180, r1=rs[from-1], r2=rs[to-1]; const x1=cx+r1*Math.cos(a), y1=cy+r1*Math.sin(a), x2=cx+r2*Math.cos(a), y2=cy+r2*Math.sin(a);
-    let o=`<circle cx="${x1}" cy="${y1}" r="9" fill="#fff" stroke="#e00000" stroke-width="2" stroke-dasharray="3 2"/>`;
+    let o=`<circle cx="${x1}" cy="${y1}" r="9" fill="#fff" stroke="#1b2328" stroke-width="1.6" stroke-dasharray="3 2"/>`;
     const ux=Math.cos(a), uy=Math.sin(a), sx=x1-ux*11, sy=y1-uy*11, ex=x2+ux*13, ey=y2+uy*13;
     o+=`<path d="M${sx} ${sy}L${ex+ux*7} ${ey+uy*7}" stroke="#000" stroke-width="2.6"/><path d="M${ex} ${ey}L${ex+ux*9-uy*6} ${ey+uy*9+ux*6}L${ex+ux*9+uy*6} ${ey+uy*9-ux*6}z" fill="#000"/>`;
     o+=A.P.electron(x2,y2,9);
@@ -376,7 +374,7 @@ A.$("#bohr-art").innerHTML=A.bohrSVG({p:12,n:12,shells:[2,8,2],size:300,labels:t
   c+=`<path d="M${cx+9} ${cy+7}L232 210" stroke="#1b2328" stroke-width="1.5"/><text x="234" y="222" font-family="Inter,Arial" font-size="14" font-weight="700" fill="#1b2328">Nucleus</text></svg>`;
   let o=`<svg viewBox="0 0 320 260" width="320" role="img" aria-label="Several orbitals overlap around the nucleus">`;
   const ox=140, oy=130;
-  for(let k=0;k<4;k++) o+=`<ellipse cx="${ox}" cy="${oy}" rx="105" ry="38" fill="rgba(255,90,90,.30)" stroke="#e00000" stroke-width="1.6" transform="rotate(${k*45} ${ox} ${oy})"/>`;
+  for(let k=0;k<4;k++) o+=`<ellipse cx="${ox}" cy="${oy}" rx="105" ry="38" fill="rgba(46,117,214,.28)" stroke="#2E75D6" stroke-width="1.6" transform="rotate(${k*45} ${ox} ${oy})"/>`;
   o+=A.P.proton(ox,oy,11);
   o+=`<path d="M${ox+100} ${oy-6}L272 70" stroke="#1b2328" stroke-width="1.5"/><text x="262" y="60" font-family="Inter,Arial" font-size="14" font-weight="700" fill="#1b2328">Orbital</text>`;
   o+=`<path d="M${ox+9} ${oy+8}L236 226" stroke="#1b2328" stroke-width="1.5"/><text x="238" y="238" font-family="Inter,Arial" font-size="14" font-weight="700" fill="#1b2328">Nucleus</text></svg>`;

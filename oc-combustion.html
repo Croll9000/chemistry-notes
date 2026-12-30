@@ -7,11 +7,11 @@
 <title>Combustion</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=bb757f736d">
+<link rel="stylesheet" href="site.css?v=451a9e8f64">
 <link rel="stylesheet" href="lewis-builder.css?v=056bcea6ea">
-<link rel="stylesheet" href="organic-builder.css?v=89b639e624">
+<link rel="stylesheet" href="organic-builder.css?v=3a71c237e9">
 <link rel="stylesheet" href="work.css?v=7abc4132be">
-<link rel="stylesheet" href="organic-steps.css?v=51c95ab48e">
+<link rel="stylesheet" href="organic-steps.css?v=d3c5feacfc">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
@@ -131,12 +131,12 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=0be79a54a0"></script>
+<script src="site.js?v=42a0950008"></script>
 <script src="lewis-builder.js?v=36513c91e9"></script>
-<script src="organic-builder.js?v=0c5786e33a"></script>
+<script src="organic-builder.js?v=8bb1dc2cfb"></script>
 <script src="work.js?v=10999041af"></script><script>AS.WORK.use()</script>
-<script src="organic-steps.js?v=aee8081e9f"></script>
-<script src="reaction-motion.js?v=3daf7ee279"></script>
+<script src="organic-steps.js?v=d85fbc89cf"></script>
+<script src="reaction-motion.js?v=384ca74bbf"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -144,7 +144,7 @@ const O=A.ORG; const F=(id,h)=>{ const e=A.$("#"+id); if(e) e.innerHTML=h; };
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:10px">${O.structHTML(O.from("CCC"),{L:54,fs:19})}</div>`;
 F("f-cb",O.rxFig([["C", {"cap": "methane"}], "+", "=2 O<sub>2</sub>", ">spark", "=CO<sub>2</sub>", "+", "=2 H<sub>2</sub>O"])+`<div class="rx-eq"> <span class="rx-nb">CH<sub>4</sub></span> + <span class="rx-nb">2 O<sub>2</sub></span> <span class="rx-arr"><i></i></span> <span class="rx-nb">CO<sub>2</sub></span> + <span class="rx-nb">2 H<sub>2</sub>O</span> </div>`);
 F("f-inc",`<div class="rx-eq"> <span class="rx-nb">2 CH<sub>4</sub></span> + <span class="rx-nb">3 O<sub>2</sub></span> <span class="rx-arr"><i></i></span> <span class="rx-nb">2 CO</span> + <span class="rx-nb">4 H<sub>2</sub>O</span> </div><div class="rx-eq"> <span class="rx-nb">CH<sub>4</sub></span> + <span class="rx-nb">O<sub>2</sub></span> <span class="rx-arr"><i></i></span> <span class="rx-nb">C</span> + <span class="rx-nb">2 H<sub>2</sub>O</span> </div>`);
-O.blocks(A.$("#bm-host"),{"how": "Press Play to watch which bonds break and which ones form. The new bonds are green.", "dur": 5, "pieces": {"O3": {"at": "O"}, "O1": {"at": "O"}, "C1": {"at": "C"}, "H1": {"at": "H"}, "H2": {"at": "H"}, "H3": {"at": "H"}, "H4": {"at": "H"}, "O2": {"at": "O"}, "O4": {"at": "O"}}, "states": [{"m": [{"xy": {"O3": [0, 0], "O1": [58.0, 0.0]}, "ln": [["O3", "O1", 2]], "cap": "oxygen"}, {"xy": {"C1": [0, 0], "H1": [-48.0, 0.0], "H2": [-0.0, -48.0], "H3": [48.0, 0.0], "H4": [0.0, 48.0]}, "ln": [["C1", "H1", 1], ["C1", "H2", 1], ["C1", "H3", 1], ["C1", "H4", 1]], "cap": "methane (a fuel)"}, {"xy": {"O2": [0, 0], "O4": [58.0, 0.0]}, "ln": [["O2", "O4", 2]], "cap": "oxygen"}]}, {"m": [{"xy": {"O3": [0, 0], "H1": [-38.6, 30.2], "H2": [38.6, 30.2]}, "ln": [["O3", "H1", 1], ["O3", "H2", 1]], "cap": "water"}, {"xy": {"C1": [0, 0], "O1": [-57.0, 0.0], "O2": [57.0, 0.0]}, "ln": [["C1", "O1", 2], ["C1", "O2", 2]], "cap": "carbon dioxide"}, {"xy": {"O4": [0, 0], "H4": [-38.6, 30.2], "H3": [38.6, 30.2]}, "ln": [["O4", "H4", 1], ["O4", "H3", 1]], "cap": "water"}], "text": "All of the bonds break. The C atom leaves with oxygen as CO<sub>2</sub>, and the H atoms leave with oxygen as H<sub>2</sub>O."}]});
+O.blocks(A.$("#bm-host"),{"how": "Press Play to watch which bonds break and which ones form. The new bonds are red.", "dur": 5, "pieces": {"O3": {"at": "O"}, "O1": {"at": "O"}, "C1": {"at": "C"}, "H1": {"at": "H"}, "H2": {"at": "H"}, "H3": {"at": "H"}, "H4": {"at": "H"}, "O2": {"at": "O"}, "O4": {"at": "O"}}, "states": [{"m": [{"xy": {"O3": [0, 0], "O1": [58.0, 0.0]}, "ln": [["O3", "O1", 2]], "cap": "oxygen"}, {"xy": {"C1": [0, 0], "H1": [-48.0, 0.0], "H2": [-0.0, -48.0], "H3": [48.0, 0.0], "H4": [0.0, 48.0]}, "ln": [["C1", "H1", 1], ["C1", "H2", 1], ["C1", "H3", 1], ["C1", "H4", 1]], "cap": "methane (a fuel)"}, {"xy": {"O2": [0, 0], "O4": [58.0, 0.0]}, "ln": [["O2", "O4", 2]], "cap": "oxygen"}]}, {"m": [{"xy": {"O3": [0, 0], "H1": [-38.6, 30.2], "H2": [38.6, 30.2]}, "ln": [["O3", "H1", 1], ["O3", "H2", 1]], "cap": "water"}, {"xy": {"C1": [0, 0], "O1": [-57.0, 0.0], "O2": [57.0, 0.0]}, "ln": [["C1", "O1", 2], ["C1", "O2", 2]], "cap": "carbon dioxide"}, {"xy": {"O4": [0, 0], "H4": [-38.6, 30.2], "H3": [38.6, 30.2]}, "ln": [["O4", "H4", 1], ["O4", "H3", 1]], "cap": "water"}], "text": "All of the bonds break. The C atom leaves with oxygen as CO<sub>2</sub>, and the H atoms leave with oxygen as H<sub>2</sub>O."}]});
 O.MechDemo(A.$("#ma-host"),{arrows:false,how:"Press Play to watch the atoms rearrange, or step through one stage at a time.",list:[{"label": "Methane", "a": "C", "R": ["O2", "flame"]}, {"label": "Ethene", "a": "C=C", "R": ["O2", "flame"]}, {"label": "Methanol", "a": "CO", "R": ["O2", "flame"]}, {"label": "Methane, limited O₂", "a": "C", "R": ["O2l", "flame"]}]});
 O.RxSim(A.$("#sim-host"),{"name": "combustion", "match": "combustion", "pattern": "fuel + oxygen <small>(spark)</small> → carbon dioxide + water", "slots": [{"label": "Choose the fuel", "short": "fuel", "need": "", "palette": ["C", "O"], "opts": [["C", "methane"], ["CC", "ethane"], ["CCC", "propane"], ["C=C", "ethene"], ["CO", "methanol"], ["CCO", "ethanol"]]}], "partner": {"label": "Choose the oxygen supply", "opts": [{"R": ["O2", "flame"], "label": "O<sub>2</sub>", "sub": "plenty of oxygen, spark"}, {"R": ["O2l", "flame"], "label": "O<sub>2</sub>", "sub": "limited oxygen, spark"}, {"R": ["O2"], "label": "O<sub>2</sub>", "sub": "plenty of oxygen, no spark"}]}, "what": "<p>Every carbon atom ends up in CO<sub>2</sub> (or in CO when oxygen is limited), and every hydrogen atom ends up in H<sub>2</sub>O.</p>", "how": "Choose the starting molecule (or build your own), choose what to add, then press <b>React</b>. The animation plays slowly; use the Speed buttons under it to change that, or step through it one stage at a time."});
 P.TapSort(A.$("#ci-host"),{prompt:"This combustion is…",how:"Complete combustion makes only CO<sub>2</sub> and H<sub>2</sub>O. CO or C (soot) means there was not enough oxygen.",hint:{"c": "Complete combustion makes only CO<sub>2</sub> and H<sub>2</sub>O. Check the products again.", "i": "Incomplete combustion makes CO or C. Look for one of them in the products."},choices:[["c", "complete"], ["i", "incomplete"]],items:[["C<sub>3</sub>H<sub>8</sub> + 5 O<sub>2</sub> → 3 CO<sub>2</sub> + 4 H<sub>2</sub>O", "c", "Only CO<sub>2</sub> and H<sub>2</sub>O form."], ["2 C<sub>2</sub>H<sub>6</sub> + 5 O<sub>2</sub> → 4 CO + 6 H<sub>2</sub>O", "i", "Carbon monoxide forms."], ["C<sub>2</sub>H<sub>4</sub> + 3 O<sub>2</sub> → 2 CO<sub>2</sub> + 2 H<sub>2</sub>O", "c", "Only CO<sub>2</sub> and H<sub>2</sub>O form."], ["CH<sub>4</sub> + O<sub>2</sub> → C + 2 H<sub>2</sub>O", "i", "Soot (carbon) forms."], ["2 C<sub>8</sub>H<sub>18</sub> + 17 O<sub>2</sub> → 16 CO + 18 H<sub>2</sub>O", "i", "Carbon monoxide forms."], ["2 CH<sub>3</sub>OH + 3 O<sub>2</sub> → 2 CO<sub>2</sub> + 4 H<sub>2</sub>O", "c", "Only CO<sub>2</sub> and H<sub>2</sub>O form."]]});

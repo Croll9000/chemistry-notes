@@ -3,7 +3,7 @@
    Lattice and hydration energies: Lower, Chem1, Section 8.2.2D. One set of data is used on all three pages, because sources differ. MgO: OpenStax, Chemistry 2e, Section 7.5.
    Ionic radii (pm): Shannon, 1976, effective radii for a coordination number of 6. */
 (function(){ "use strict";
-const A=window.AS, T=A.U7, B=A.U4, P=A.PARTICLE, D=A.DSV, EQ=A.LABEQ, F=A.STO, O=A.OLDK, t=T.t, N=A.SEN={}, INK="#1b2328", GRAY="#5f6b72", ORANGE="#f08c3a", UP="#b45309", DOWN="#0070C0";
+const A=window.AS, T=A.U7, B=A.U4, P=A.PARTICLE, D=A.DSV, EQ=A.LABEQ, F=A.STO, O=A.OLDK, t=T.t, N=A.SEN={}, INK="#1b2328", GRAY="#5f6b72", ORANGE="#f08c3a", UP="#005EA3", DOWN="#C40000" /* endothermic blue, exothermic red */;
 const LAT=N.LAT={LiF:1031,LiCl:848,LiBr:803,NaF:918,NaCl:780,NaBr:742,KF:817,KCl:711,KBr:679,MgF2:2957,MgCl2:2526,MgBr2:2440,CaF2:2630,CaCl2:2258,CaBr2:2176}, HYD=N.HYD={Li:515,Na:405,K:321,Mg:1922,Ca:1592,F:503,Cl:369,Br:336}, RAD=N.RAD={Li:76,Na:102,K:138,Mg:72,Ca:100,F:133,Cl:181,Br:196}, TWO={Mg:1,Ca:1}, NEG={F:1,Cl:1,Br:1};
 const NM={Li:"lithium",Na:"sodium",K:"potassium",Mg:"magnesium",Ca:"calcium",F:"fluoride",Cl:"chloride",Br:"bromide"}, qOf=e=>NEG[e]?"−":TWO[e]?"2+":"+", H=e=>`${e}<sup>${qOf(e)}</sup>`, U=e=>e+(NEG[e]?"⁻":TWO[e]?"²⁺":"⁺"), fh=(c,a)=>c+a+(TWO[c]?"<sub>2</sub>":""), neg=v=>String(v).replace("-","−"), sg=v=>(v>0?"+":"")+neg(v);
 const MEAS="https://chem.libretexts.org/Courses/Howard_University/General_Chemistry%3A_An_Atoms_First_Approach/Unit_4%3A__Thermochemistry/09%3A_Thermochemistry/Chapter_9.05%3A_Enthalpies_of_Solution";
@@ -133,7 +133,8 @@ N.Match=host=>sets(host,"Use the charge and the radius of each ion to match it t
 
 /* ---------- Enthalpy of Solution ---------- */
 /* the two energy changes on one diagram. The distances between the levels are not to scale, so that the difference can be seen */
-const arrow=(x,y1,y2,c,w=9)=>Math.abs(y2-y1)<10?"":A.EN.heatLine(x,y1,x,y2,w,Math.min(20,Math.abs(y2-y1)*.5)).replace(/(fill|stroke)="#[0-9a-fA-F]{3,6}"/g,`$1="${c}"`);
+/* energy absorbed (up) or released (down) on a graph: one thin orange arrow */
+const arrow=(x,y1,y2)=>{ const c=y2<y1?UP:DOWN, d=Math.sign(y2-y1), h=Math.min(15,Math.abs(y2-y1)*.5); return Math.abs(y2-y1)<6?"":`<path d="M${x} ${y1}V${(y2-d*h).toFixed(1)}" stroke="${c}" stroke-width="4"/><path d="M${x} ${y2}l-8 ${(-d*h).toFixed(1)}h16z" fill="${c}"/>`; };
 N.animCycle=host=>{ const K={KCl:["K","Cl"],LiBr:["Li","Br"]}; let k="KCl"; host.innerHTML=`<div class="sen-seg"><div class="seg" role="group" aria-label="Solid">${Object.keys(K).map(q=>`<button type="button" data-k="${q}">${q}</button>`).join("")}</div></div><div data-r="s"></div>`; const s=host.querySelector('[data-r="s"]'), w=640, h=470, yg=96, ys=300;
   const draw=u=>{ const [c,a]=K[k], L=LAT[k], HY=HYD[c]+HYD[a], d=L-HY, yq=ys+(d>0?-44:44), p1=ease(cl(u)), p2=ease(cl(u-1)), p3=cl((u-2)*1.6); const lv=(x1,x2,y)=>`<path d="M${x1} ${y}H${x2}" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`; let g=box(w,h);
     g+=lv(24,250,ys)+t(28,ys+22,"Ionic solid + water",{fs:14,w:600,a:"start"})+ionAt(c,110-RAD[a]*.1,ys+80,.2)+ionAt(a,110+RAD[c]*.2-RAD[a]*.1+RAD[a]*.2,ys+80,.2);
@@ -173,7 +174,7 @@ Object.assign(A.KEYPOINTS||{},{sen_claim:["Claim: lattice and hydration energies
 /* ---------- pictures ---------- */
 N.heroLattice=()=>{ let g=""; for(let r=0;r<3;r++) for(let c=0;c<4;c++) g+=ionAt((c+r)%2?"Cl":"Na",64+c*56.6,62+r*56.6,.2); return svg(440,238,g+ionAt("Cl",376,86,.2)+ionAt("Na",356,176,.2),"Ions leaving a crystal of sodium chloride."); };
 N.heroHydration=()=>svg(440,238,hyd("Na",112,118,1,1.05)+hyd("Cl",322,118,1,1.05),"A sodium ion and a chloride ion, each surrounded by water molecules.");
-N.heroEnthalpy=()=>{ const T0=(v,x,n,c)=>D.inBeaker(130,140,.66,x,78,EQ.at(EQ.digitalThermometer({level:"scene",value:v,h:186}),x+38,8))+t(x+65,234,n,{fs:14,w:700,c}); return svg(440,240,T0("16.8",44,"Cools",DOWN)+T0("29.6",266,"Warms","#C00000"),"Two beakers with thermometers. One solution is colder and one is warmer."); };
+N.heroEnthalpy=()=>{ const T0=(v,x,n,c)=>D.inBeaker(130,140,.66,x,78,EQ.at(EQ.digitalThermometer({level:"scene",value:v,h:186}),x+38,8))+t(x+65,234,n,{fs:14,w:700,c}); return svg(440,240,T0("16.8",44,"Cools",UP)+T0("29.6",266,"Warms",DOWN),"Two beakers with thermometers. One solution is colder and one is warmer."); };
 /* Learning Check pictures */
 N.figCycle=()=>{ const g=box(520,290)+`<path d="M20 210H210M130 60H500M320 250H500" stroke="${INK}" stroke-width="3"/>`+t(24,232,"XY(s)",{fs:16,w:700,a:"start",math:false})+t(134,48,"X⁺(g) + Y⁻(g)",{fs:16,w:700,a:"start"})+t(496,240,"X⁺(aq) + Y⁻(aq)",{fs:16,w:700,a:"end"})+arrow(170,208,64,UP)+arrow(330,62,246,DOWN)+t(156,142,"A",{fs:20,w:800,a:"end",math:false})+t(346,150,"B",{fs:20,w:800,a:"start",math:false}); return "<div style=\"max-width:520px;margin:8px auto\">"+svg(520,290,g,"Energy diagram. Arrow A goes up from X Y solid to gaseous ions. Arrow B goes down from gaseous ions to dissolved ions, and ends below the solid.")+"</div>"; };
 

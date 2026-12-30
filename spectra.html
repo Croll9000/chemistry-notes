@@ -7,7 +7,8 @@
 <title>Emission Spectra</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=bb757f736d">
+<link rel="stylesheet" href="site.css?v=451a9e8f64">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
@@ -45,7 +46,7 @@
 <p class="bridge">Turn on the gas tube or flame. Each electron that falls back to a lower energy level sends one photon to the screen. <b>Very slow</b> follows one electron at a time.</p>
 
   <section class="lab" id="scope">
-    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Spectroscope</h3></div>
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Viewing Emission Spectra</h3></div>
     <div class="lab-b">
       <p class="how">Choose an element and turn on the energy source. Watch electrons jump up and fall back down in the energy level diagram. Each fall sends out one photon, and the spectroscope sorts the photons by wavelength into lines.</p>
       <div class="controls">
@@ -80,7 +81,7 @@
 <p class="bridge">Compare an unknown spectrum with the spectra of known elements. <b>Mixture</b> uses two elements at once.</p>
 
   <section class="lab" id="idgame">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Identify the Element</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Identifying Elements by Their Spectra</h3></div>
     <div id="id-host"></div>
   </section>
 
@@ -95,7 +96,9 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=0be79a54a0"></script>
+<script src="site.js?v=42a0950008"></script>
+<script src="title-cards.js?v=2d9ba13f6c"></script>
+<script src="folds.js?v=5eb27fa9bc"></script>
 <script>(function(){
 
 const A=AS;
@@ -137,7 +140,7 @@ A.$("#mix-fig").innerHTML=row("Element A",MA,{scale:false})+row("Element B",MB,{
     c.setLineDash([2,2]); c.strokeStyle="#1b2328"; c.lineWidth=1; c.beginPath(); c.arc(x,y,r,0,7); c.stroke(); c.setLineDash([]);
     c.fillStyle="#0070C0"; c.beginPath(); c.arc(x,y,3.2,0,7); c.fill();
     let er=r, col="#FF0000";
-    if(active){ er = ph<1? r+ (ph)*7 : r+7-Math.min(1,(ph-1)/1.4)*7; col="#f2b705"; c.strokeStyle="rgba(224,164,0,.7)"; c.lineWidth=2; c.beginPath(); c.arc(x,y,r+9,0,7); c.stroke(); }
+    if(active){ er = ph<1? r+ (ph)*7 : r+7-Math.min(1,(ph-1)/1.4)*7; c.strokeStyle="rgba(64,186,210,.9)"; c.lineWidth=2; c.beginPath(); c.arc(x,y,r+9,0,7); c.stroke(); }
     const a=-0.8+frame*0.02*(i+1); c.fillStyle=col; c.strokeStyle="#000"; c.lineWidth=.8; c.beginPath(); c.arc(x+er*Math.cos(a),y+er*Math.sin(a),3.2,0,7); c.fill(); c.stroke();
   }
   function draw(){
@@ -207,7 +210,7 @@ A.$("#mix-fig").innerHTML=row("Element A",MA,{scale:false})+row("Element B",MB,{
   g.seg("Mode",[["one","One element"],["mix","Mixture"]],mode,v=>{ mode=v; next(); });
   const chk=g.button("Check",()=>judge(A.$$("#id-choices input:checked").map(i=>i.value)));
   g.button("New unknown",()=>next(),"ghost");
-  g.stage.innerHTML=`<div id="id-known" style="display:flex;flex-direction:column;gap:4px"></div><div style="border-top:2px solid var(--ink);padding-top:8px" id="id-unknown"></div><div class="controls" id="id-choices"></div>`;
+  g.stage.innerHTML=`<p class="g-ask" id="id-ask"></p><div id="id-known" style="display:flex;flex-direction:column;gap:4px"></div><div style="border-top:2px solid var(--ink);padding-top:8px" id="id-unknown"></div><div class="controls" style="justify-content:center" id="id-choices"></div>`;
   function next(){
     const known=A.shuffle(keys).slice(0,mode==="one"?4:5);
     let ans; if(mode==="one") ans=[A.pick(known)]; else ans=A.shuffle(known).slice(0,2);
@@ -216,7 +219,7 @@ A.$("#mix-fig").innerHTML=row("Element A",MA,{scale:false})+row("Element B",MB,{
     cur={known,ans}; g.fresh();
     A.$("#id-known").innerHTML=known.map(k=>row(S[k].name,S[k].lines,{scale:false,h:26})).join("");
     A.$("#id-unknown").innerHTML=row(mode==="one"?"Unknown":"Mixture",lines,{scale:true,h:34});
-    A.$("#id-choices").innerHTML=(mode==="one"?`<span class="g-ask">Which element?</span>`:`<span class="g-ask">Tick every element present:</span>`)+known.map(k=>mode==="one"?`<button class="btn ghost" type="button" data-k="${k}">${S[k].name}</button>`:`<label class="switch"><input type="checkbox" value="${k}"> ${S[k].name}</label>`).join("");
+    A.$("#id-ask").textContent=mode==="one"?"Which element made the unknown spectrum?":"Which elements made the unknown spectrum?"; A.$("#id-choices").innerHTML=known.map(k=>mode==="one"?`<button class="btn ghost" type="button" data-k="${k}">${S[k].name}</button>`:`<label class="switch"><input type="checkbox" value="${k}"> ${S[k].name}</label>`).join("");
     chk.hidden=mode==="one";
     if(mode==="one") A.$$("#id-choices button").forEach(b=>b.addEventListener("click",()=>judge([b.dataset.k])));
     g.msg(mode==="mix"?"Tick every element that is present, then press Check. Careful: one element may have only some of its lines in the mixture.":"");

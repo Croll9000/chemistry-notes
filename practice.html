@@ -7,7 +7,8 @@
 <title>Atomic Structure Unit Practice</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=bb757f736d">
+<link rel="stylesheet" href="site.css?v=451a9e8f64">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
@@ -17,15 +18,15 @@
     <div class="hero-art" id="hero"></div>
   </section>
 
-  <nav class="controls" aria-label="Jump to a game"><span class="ctl-label">Jump to:</span><a class="btn ghost sm" href="#g-shell">Shell Notation Sprint</a><a class="btn ghost sm" href="#g-iso">Symbol Writer</a><a class="btn ghost sm" href="#g-ion">Ion Symbol Writer</a><a class="btn ghost sm" href="#g-det">Element Detective</a><a class="btn ghost sm" href="#g-free">Free Symbol Typing</a><a class="btn ghost sm" href="#g-reg">Regents Practice</a><a class="btn ghost sm" href="#g-pt">Periodic Table Explorer</a></nav>
+  <nav class="controls" aria-label="Jump to a game"><span class="ctl-label">Jump to:</span><a class="btn ghost sm" href="#g-shell">Writing Shell Notation</a><a class="btn ghost sm" href="#g-iso">Writing Isotope Symbols</a><a class="btn ghost sm" href="#g-ion">Writing Ion Symbols</a><a class="btn ghost sm" href="#g-det">Identifying Elements from Clues</a><a class="btn ghost sm" href="#g-free">Checking Any Symbol</a><a class="btn ghost sm" href="#g-reg">Regents Practice</a><a class="btn ghost sm" href="#g-pt">Periodic Table Explorer</a></nav>
 
-  <section class="lab" id="g-shell"><div class="lab-h"><span class="tag t-game">Game</span><h3>Shell Notation Sprint</h3></div><div id="h-shell"></div></section>
-  <section class="lab" id="g-iso"><div class="lab-h"><span class="tag t-game">Game</span><h3>Isotope Symbol Writer</h3></div><div id="h-iso"></div></section>
-  <section class="lab" id="g-ion"><div class="lab-h"><span class="tag t-game">Game</span><h3>Ion Symbol Writer</h3></div><div id="h-ion"></div></section>
-  <section class="lab" id="g-det"><div class="lab-h"><span class="tag t-game">Game</span><h3>Element Detective</h3></div><div id="h-det"></div></section>
+  <section class="lab" id="g-shell"><div class="lab-h"><span class="tag t-game">Game</span><h3>Writing Shell Notation</h3></div><div id="h-shell"></div></section>
+  <section class="lab" id="g-iso"><div class="lab-h"><span class="tag t-game">Game</span><h3>Writing Isotope Symbols</h3></div><div id="h-iso"></div></section>
+  <section class="lab" id="g-ion"><div class="lab-h"><span class="tag t-game">Game</span><h3>Writing Ion Symbols</h3></div><div id="h-ion"></div></section>
+  <section class="lab" id="g-det"><div class="lab-h"><span class="tag t-game">Game</span><h3>Identifying Elements from Clues</h3></div><div id="h-det"></div></section>
 
   <section class="lab" id="g-free">
-    <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Symbol Writer</h3></div>
+    <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Checking Any Symbol</h3></div>
     <div class="lab-b">
       <p class="how">Type any isotope or ion symbol: numbers <b>before</b> the symbol (mass number, then atomic number) and the charge <b>after</b>. It formats itself and counts the particles. Hyphen notation (like <code>Mg-24</code>) works too.</p>
       <div id="w-host"></div>
@@ -39,16 +40,18 @@
   <section class="lab" id="g-reg"><div class="lab-h"><span class="tag t-prac">Practice</span><h3>Regents Practice</h3></div><div class="lab-b" id="h-reg"></div></section>
 
   <section class="note"><div class="tile"><h2>More Games on the Notes Pages</h2></div><div class="body"><ul>
-    <li><a href="overview.html#lab-sort">Particle Sort</a> · <a href="history.html#match-lab">Evidence Match</a> · <a href="counting.html#counter">Particle Counter</a> · <a href="isotopes.html#sorter">Isotopes or Not?</a></li>
-    <li><a href="ions.html#ionlab">Ion Lab</a> · <a href="ions.html#ionpt">Ion Charge Periodic Table</a> · <a href="lewis.html#draw">Draw the Dots</a></li>
-    <li><a href="bohr.html#builder">Atom Builder &amp; symbol challenge</a> · <a href="excited.html#goe">Ground, Excited, or Impossible?</a> · <a href="spectra.html#idgame">Identify the Element</a></li>
-    <li><a href="emspectrum.html#rank">Ranking Photons by Energy</a> · <a href="avgmass.html#ms">Mass Spectrum Reader</a> · <a href="history.html#crt">Cathode ray</a> &amp; <a href="history.html#foil">gold foil</a> simulations</li>
+    <li><a href="overview.html#lab-sort">Properties of Subatomic Particles</a> · <a href="history.html#match-lab">Evidence for Each Atomic Model</a> · <a href="counting.html#counter">Counting Particles in an Atom</a> · <a href="isotopes.html#sorter">Identifying Isotopes</a></li>
+    <li><a href="ions.html#ionlab">Forming Ions</a> · <a href="ions.html#ionpt">Ion Charge Periodic Table</a> · <a href="lewis.html#draw">Drawing Lewis Dot Diagrams</a></li>
+    <li><a href="bohr.html#builder">Build an Atom</a> · <a href="excited.html#goe">Ground, Excited, or Impossible?</a> · <a href="spectra.html#idgame">Identifying Elements by Their Spectra</a></li>
+    <li><a href="emspectrum.html#rank">Ranking Photons by Energy</a> · <a href="avgmass-ms.html#ms">Reading a Mass Spectrum</a> · <a href="history.html#crt">Cathode Ray Tube</a> · <a href="history.html#foil">Gold Foil Experiment</a></li>
   </ul></div></section>
 </main>
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=0be79a54a0"></script>
+<script src="site.js?v=42a0950008"></script>
+<script src="title-cards.js?v=2d9ba13f6c"></script>
+<script src="folds.js?v=5eb27fa9bc"></script>
 <script>(function(){
 
 const A=AS;

@@ -423,9 +423,9 @@ function tempStrip(t0,t1){const one=(x,t,lab)=>T(x,16,lab,{fs:13,c:"#5b6b78"})+t
  window.RXN=R;window.pairSVG=r=>svgFrom(660,236,T(150,16,"Before",{fs:14,c:"#5b6b78"})+T(500,16,"After",{fs:14,c:"#5b6b78"})+labBeaker(70,96,r.t[0],r.b)+bigArrow(268,165,392)+labBeaker(420,96,r.t[1],r.a));
  const panel=r=>{
   return h("div",{class:"panel",style:"margin-bottom:12px"},h("div",{class:"nm"},`Reaction ${r.n}: ${r.name}`),h("div",{class:"small"},r.note),pairSVG(r),h("div",{class:"nm",style:"margin-top:8px"},`Zoomed-in model of Reaction ${r.n}`),zoomFig(Z[r.n]));};
- const sysFig=()=>{let m=`<rect x="10" y="10" width="640" height="250" rx="16" fill="#f3f6f8" stroke="#5b6b78" stroke-width="2"/>`+T(330,36,"SURROUNDINGS",{fs:15,c:"#5b6b78",fw:800})
+ const sysFig=()=>{let m=`<rect x="10" y="10" width="640" height="250" rx="16" fill="#E3F1FA" stroke="#9fb3bd" stroke-width="2"/>`+T(330,36,"SURROUNDINGS",{fs:15,c:"#5b6b78",fw:800})
   +T(330,58,"the water the acid is dissolved in, the beaker, the thermometer, the air, the lab table",{fs:13,fw:500,c:"#4a5257"})
-  +`<ellipse cx="330" cy="162" rx="275" ry="84" fill="#eaf7fb" stroke="#1f8fa8" stroke-width="2.5" stroke-dasharray="9 6"/>`+T(330,105,"SYSTEM: the substances that react and form",{fs:14,c:"#0e5f72",fw:800});
+  +`<ellipse cx="330" cy="162" rx="275" ry="84" fill="#FBDCDC" stroke="#1b2328" stroke-width="2.5" stroke-dasharray="9 6"/>`+T(330,105,"SYSTEM: the substances that react and form",{fs:14,c:"#1b2328",fw:800});
   m+=rowM(["Mg","HCl","HCl"],200,158,1.6,14)+bigArrow(302,158,366)+rowM(["MgCl2","H2"],460,158,1.3,18);
   m+=T(200,212,"Mg + 2HCl",{fs:15})+T(460,212,"MgCl₂ + H₂",{fs:15});return svgFrom(660,270,m);};
  const model=h("div",{class:"model"},h("h3",null,"Model 1 – Three Reactions in Beakers"),
