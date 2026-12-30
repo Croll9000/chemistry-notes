@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=8578857e28">
 <link rel="stylesheet" href="folds.css?v=c8eb89716c">
+<link rel="stylesheet" href="levels.css?v=bbadb11c50">
 <link rel="stylesheet" href="boxes.css?v=ea099599a5">
 </head>
 <body>
@@ -50,10 +51,6 @@
     <div id="sg-host"></div>
   </section>
 
-  <section class="lab" id="sp2">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Sorting by ΔH and ΔS</h3></div>
-    <div id="sp2-host"></div>
-  </section>
   <section class="lab" id="vocab">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
@@ -67,14 +64,13 @@
 <script>window.SITE_MODE="gsites";</script>
 <script src="site.js?v=439279c82d"></script>
 <script src="title-cards.js?v=7099213903"></script>
-<script src="folds.js?v=6d3a58032a"></script>
+<script src="folds.js?v=6d3a58032a"></script><script src="levels.js?v=2c05f95f70"></script><script src="thermo-activities.js?v=80eeee832e"></script>
 <script>(function(){
 
 const A=AS, G=A.U8, T=A.U7, S=A.U6, L=A.U0, P=A.U3, INK="#1b2328";
 const K=A.U10, E=A.EQ, TH=A.TH;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${TH.figLaws()}</div>`;
-TH.SpontGame(A.$("#sg-host"));
-A.X87.SpontMap(A.$("#sp2-host"));
+A.THERMO.spont(A.$("#sg-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "A change that happens on its own is ___.", "a": "spontaneous"}, {"s": "Spontaneous does not mean ___.", "a": "fast"}, {"s": "The two driving forces are lower energy and higher ___.", "a": "entropy"}]);
 A.QSet(A.$("#qs"),[
 {type:"mc",stem:"Which statement about a spontaneous reaction is true?",choices:["It always occurs quickly.", "It never needs activation energy.", "It always absorbs heat.", "It can occur without a continuous supply of outside energy."],ans:4,explain:"Spontaneous means it can happen on its own; it may be slow."},

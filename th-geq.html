@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=8578857e28">
 <link rel="stylesheet" href="folds.css?v=c8eb89716c">
+<link rel="stylesheet" href="levels.css?v=bbadb11c50">
 <link rel="stylesheet" href="boxes.css?v=ea099599a5">
 </head>
 <body>
@@ -58,13 +59,13 @@
 <script>window.SITE_MODE="gsites";</script>
 <script src="site.js?v=439279c82d"></script>
 <script src="title-cards.js?v=7099213903"></script>
-<script src="folds.js?v=6d3a58032a"></script>
+<script src="folds.js?v=6d3a58032a"></script><script src="levels.js?v=2c05f95f70"></script><script src="thermo-activities.js?v=80eeee832e"></script>
 <script>(function(){
 
 const A=AS, G=A.U8, T=A.U7, S=A.U6, L=A.U0, P=A.U3, INK="#1b2328";
 const K=A.U10, E=A.EQ, TH=A.TH;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${TH.figLaws()}</div>`;
-TH.GCurve(A.$("#gc-host"));
+A.THERMO.roll(A.$("#gc-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "At equilibrium, ΔG equals ___.", "a": "zero"}, {"s": "A negative ΔG° means K is ___ than 1.", "a": "greater"}]);
 A.QSet(A.$("#qs"),[
 {type:"mc",stem:"At equilibrium, the value of ΔG for a reaction is",choices:["negative", "positive", "0", "equal to ΔH"],ans:3,explain:"No direction lowers G at equilibrium."},
