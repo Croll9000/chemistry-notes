@@ -279,7 +279,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=fe1e15eb23"></script>
+<script src="site.js?v=03853db56f"></script>
 <script src="title-cards.js?v=81836cdd5a"></script>
 <script src="folds.js?v=65d15634ae"></script>
 <script src="work.js?v=0369c57f3d"></script><script>AS.WORK.use()</script>
@@ -322,8 +322,8 @@ A.QSet(A.$("#qs"),[
  {type:"mc",stem:"Which statement describes bond breaking and bond forming?",choices:["Both absorb energy.","Both release energy.","Breaking bonds absorbs energy; forming bonds releases energy.","Breaking bonds releases energy; forming bonds absorbs energy."],ans:3,explain:"Energy must be added to overcome the attraction in a bond; the same energy is released when the bond forms."},
  {type:"mc",stem:"An engineer tests a reaction to see if it could be used in a hand warmer. In the reaction, 1,200 kJ is absorbed to break the bonds in the reactants and 1,650 kJ is released when the bonds in the products form. The reaction is",choices:["endothermic, ΔH = +450 kJ","exothermic, ΔH = −450 kJ","endothermic, ΔH = −450 kJ","exothermic, ΔH = +2,850 kJ"],ans:2,explain:"More energy is released than absorbed: ΔH ≈ 1,200 − 1,650 = −450 kJ, exothermic."},
  {type:"mc",stem:"N<sub>2</sub>(g) + O<sub>2</sub>(g) + 182.6 kJ → 2NO(g). Which statement is true?",choices:["ΔH = −182.6 kJ and the reaction is exothermic.","The products have less energy than the reactants.","Heat is a product.","ΔH = +182.6 kJ and the reaction is endothermic."],ans:4,explain:"Heat is written as a reactant, so heat is absorbed: endothermic, ΔH positive."},
- {type:"text",stem:"Charcoal burns in a grill: C(s) + O<sub>2</sub>(g) → CO<sub>2</sub>(g) &nbsp;ΔH = −393.5 kJ. What is ΔH for 3C(s) + 3O<sub>2</sub>(g) → 3CO<sub>2</sub>(g)?",unit:"kJ",width:120,check:v=>{ const p=A.parseTyped(String(v).replace(/−/g,"-")); return !!p&&Math.abs(p.v+1180.5)<.06; },explain:"× 3: ΔH = 3 × (−393.5 kJ) = −1180.5 kJ."},
- {type:"text",stem:"A chemist makes hydrogen iodide gas: H<sub>2</sub>(g) + I<sub>2</sub>(g) → 2HI(g) &nbsp;ΔH = +53.0 kJ. What is ΔH for 2HI(g) → H<sub>2</sub>(g) + I<sub>2</sub>(g)?",unit:"kJ",width:120,check:v=>{ const p=A.parseTyped(String(v).replace(/−/g,"-")); return !!p&&Math.abs(p.v+53.0)<.06; },explain:"Reversed: switch the sign. ΔH = −53.0 kJ."},
+ {type:"text",stem:"Charcoal burns in a grill: C(s) + O<sub>2</sub>(g) → CO<sub>2</sub>(g) &nbsp;ΔH = −393.5 kJ. What is ΔH for 3C(s) + 3O<sub>2</sub>(g) → 3CO<sub>2</sub>(g)?",unit:"kJ",width:120,calc:{t:[-393.5,3],N:4},explain:"× 3: ΔH = 3 × (−393.5 kJ) = −1180.5 kJ."},
+ {type:"text",stem:"A chemist makes hydrogen iodide gas: H<sub>2</sub>(g) + I<sub>2</sub>(g) → 2HI(g) &nbsp;ΔH = +53.0 kJ. What is ΔH for 2HI(g) → H<sub>2</sub>(g) + I<sub>2</sub>(g)?",unit:"kJ",width:120,calc:{v:[-53],N:2},explain:"Reversed: switch the sign. ΔH = −53.0 kJ."},
  {type:"cr",stem:"The reaction 2H<sub>2</sub>(g) + O<sub>2</sub>(g) → 2H<sub>2</sub>O(ℓ) has ΔH = −571.6 kJ. Using your knowledge of bond breaking and bond forming, explain why the reaction is exothermic.",parts:["Explanation"],model:["More energy is released when the O–H bonds in the water molecules form than is absorbed to break the H–H and O=O bonds in the reactants, so there is a net release of energy."],noCredit:"“Because ΔH is negative” with no reference to bonds."}]);
 
 })();</script>

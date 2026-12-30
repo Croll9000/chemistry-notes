@@ -110,11 +110,11 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=fe1e15eb23"></script>
+<script src="site.js?v=03853db56f"></script>
 <script src="title-cards.js?v=81836cdd5a"></script>
 <script src="folds.js?v=65d15634ae"></script>
 <script src="math-line.js?v=0de38dbe3b"></script>
-<script src="setup.js?v=d06b56227c"></script>
+<script src="setup.js?v=aecb11594e"></script>
 <script src="work.js?v=0369c57f3d"></script><script>AS.WORK.use()</script>
 <script>(function(){
 
@@ -126,17 +126,17 @@ G.GasLawGame(A.$("#gl-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "The law that relates the pressure, volume and temperature of a fixed amount of gas is the ___.", "a": "combined gas law"}, {"s": "A variable held constant in a gas law problem ___ from both sides of the equation.", "a": "cancels"}, {"s": "Pressure and volume are ___ proportional.", "a": "inversely"}, {"s": "Standard temperature and pressure is abbreviated ___.", "a": "STP"}]);
 A.QSet(A.$("#qs"),[
 {type:"mc",stem:"An engineer tests a movable piston for a spacecraft. The cylinder contains 70.0 mL of gas at 300. K and 240. kPa. What is the volume of the gas at 150. K and 160. kPa?",choices:["35.0 mL","52.5 mL","70.0 mL","105 mL"],ans:2,explain:"(240)(70.0)/300 = (160)(V₂)/150, so V₂ = 52.5 mL."},
- {type:"text",stem:"An engine cylinder holds 6.40 L of oxygen gas at 300. K and 100. kPa. The piston compresses the gas to 2.40 L, and its temperature rises to 900. K. Determine the new pressure of the gas.",unit:"kPa",width:110,check:v=>A.lenient(v,800,{sf:3}),explain:"(100.)(6.40)/300. = P₂(2.40)/900., so P₂ = 800. kPa."},
- {type:"text",stem:"A sealed plastic bag holds 5.0 L of gas at STP. The bag is placed in a cold pressure chamber, where the gas cools to −30. °C and the pressure rises to 2.5 atm. What is the new volume of the bag?",unit:"L",width:100,check:v=>A.lenient(v,1.78,{sf:2}),explain:"T₁ = 273.15 K, T₂ = 243 K: (1.0 atm)(5.0 L)/273.15 = (2.5 atm)(V₂)/243, so V₂ = 1.8 L."},
+ {type:"text",stem:"An engine cylinder holds 6.40 L of oxygen gas at 300. K and 100. kPa. The piston compresses the gas to 2.40 L, and its temperature rises to 900. K. Determine the new pressure of the gas.",unit:"kPa",width:110,calc:{t:[100,6.4,900],b:[300,2.4],N:3,sf:3},explain:"(100.)(6.40)/300. = P₂(2.40)/900., so P₂ = 800. kPa."},
+ {type:"text",stem:"A sealed plastic bag holds 5.0 L of gas at STP. The bag is placed in a cold pressure chamber, where the gas cools to −30. °C and the pressure rises to 2.5 atm. What is the new volume of the bag?",unit:"L",width:100,calc:[{t:[1,5,243],b:[273,2.5],N:2,sf:2},{t:[1,5,243.15],b:[273.15,2.5],N:2,sf:2},{t:[101.3,5,243],b:[273,253.25],N:2,sf:2}],explain:"T₁ = 273.15 K, T₂ = 243 K: (1.0 atm)(5.0 L)/273.15 = (2.5 atm)(V₂)/243, so V₂ = 1.8 L."},
  {type:"mc",stem:"In the combined gas law, which variable cancels when a gas is heated in a sealed, rigid container?",choices:["pressure","volume","temperature","none"],ans:2,explain:"A rigid container keeps the volume constant, so V cancels."},
  {type:"mc",stem:"A gas is compressed to half its volume while its Kelvin temperature is doubled. Its pressure becomes",choices:["the same","2 times as large","4 times as large","half as large"],ans:3,explain:"Halving V doubles P, and doubling T doubles P again: 4 times."},
  {type:"cr",stem:"An aerosol can is a sealed, rigid container. Its label warns: “Do not store above 50 °C.” Using the combined gas law and the motion of the gas particles, explain why heating the can is dangerous.",parts:["Which variable cancels, and why","What happens to the pressure, in terms of particle collisions"],model:["The can is rigid, so its volume cannot change: V cancels and P/T stays constant, so the pressure rises in proportion to the Kelvin temperature.","Heating makes the particles move faster, so they hit the walls of the can more often and with more force. The pressure can rise until the can bursts."],noCredit:"An answer that says the gas expands (the volume cannot change in a rigid can), or that does not mention collisions with the walls."},
  {type:"mc",stem:"An engineer tests a sealed cylinder with a movable piston. The gas inside is heated from 200. K to 400. K while the piston moves out until the volume is doubled. What happens to the pressure of the gas?",choices:["It doubles.","It is cut in half.","It stays the same.","It is four times as large."],ans:3,explain:"Doubling T doubles P, and doubling V halves P; the two effects cancel, so the pressure stays the same."},
- {type:"text",stem:"A piston in a test engine holds 500. mL of gas at 27 °C and 100. kPa. The piston moves in until the volume is 250. mL, and the gas warms to 127 °C. What is the new pressure of the gas?",unit:"kPa",width:100,check:v=>A.lenient(v,100*500/250*400/300,{sf:3}),explain:"T₁ = 300. K, T₂ = 400. K: (100.)(500.)/300. = P₂(250.)/400., so P₂ = 267 kPa."}
+ {type:"text",stem:"A piston in a test engine holds 500. mL of gas at 27 °C and 100. kPa. The piston moves in until the volume is 250. mL, and the gas warms to 127 °C. What is the new pressure of the gas?",unit:"kPa",width:100,calc:[{t:[100,500,400],b:[300,250],N:3,sf:3},{t:[100,500,400.15],b:[300.15,250],N:3,sf:3}],explain:"T₁ = 300. K, T₂ = 400. K: (100.)(500.)/300. = P₂(250.)/400., so P₂ = 267 kPa."}
 ]);
 
 })();</script>
-<script src="calc-builder.js?v=a72fba5863"></script>
+<script src="calc-builder.js?v=b26f648835"></script>
 <script src="calc-questions.js?v=6b5a5ab44e"></script>
 <script>AS.CALCPAD.lesson(document.getElementById("calcpad-host"),"g-combined");</script>
 <script>AS.U3.addSources("g-combined");AS.completion(document.querySelector(".wrap"),"g-combined");AS.chrome("g-combined");</script>

@@ -93,11 +93,11 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=fe1e15eb23"></script>
+<script src="site.js?v=03853db56f"></script>
 <script src="title-cards.js?v=81836cdd5a"></script>
 <script src="folds.js?v=65d15634ae"></script>
 <script src="math-line.js?v=0de38dbe3b"></script>
-<script src="setup.js?v=d06b56227c"></script>
+<script src="setup.js?v=aecb11594e"></script>
 <script src="work.js?v=0369c57f3d"></script><script>AS.WORK.use()</script>
 <script>(function(){
 
@@ -109,10 +109,10 @@ A.VocabCheck(A.$("#vc-host"),[{"s": "The escape of gas particles through a tiny 
 A.QSet(A.$("#qs"),[
 {type:"mc",stem:"Helium (He, 4.00 g/mol) and sulfur dioxide (SO<sub>2</sub>, 64.07 g/mol) are in two tanks with the same tiny leak. The tanks are at the same temperature. According to Graham’s law, how many times faster does helium effuse than sulfur dioxide?",choices:["0.25","2.0","4.0","16"],ans:3,explain:"√(64.07 ÷ 4.00) = √16.0 = 4.0."},
  {type:"mc",stem:"At the same temperature, which gas effuses fastest?",choices:["Xe","O<sub>2</sub>","He","CO<sub>2</sub>"],ans:3,explain:"Helium has the smallest molar mass, so its particles move fastest."},
- {type:"text",stem:"Hydrogen is hard to store because it leaks through tiny cracks. At the same temperature, how many times faster does H<sub>2</sub> (2.02 g/mol) effuse than O<sub>2</sub> (32.00 g/mol)?",unit:"",width:100,check:v=>A.lenient(v,3.98,{sf:2}),explain:"√(32.00 ÷ 2.02) = 3.98."},
+ {type:"text",stem:"Hydrogen is hard to store because it leaks through tiny cracks. At the same temperature, how many times faster does H<sub>2</sub> (2.02 g/mol) effuse than O<sub>2</sub> (32.00 g/mol)?",unit:"",width:100,calc:{steps:[()=>32/2.02,v=>Math.sqrt(v[0])],N:3,sf:3},explain:"√(32.00 ÷ 2.02) = 3.98."},
  {type:"cr",stem:"Two gases are at the same temperature. Explain why the gas with lighter particles effuses faster.",parts:["Explanation"],model:["At the same temperature the gases have the same average kinetic energy (½mv²). Particles with a smaller mass must therefore move faster, so they reach and pass through the opening more often."],noCredit:"An answer that says smaller particles fit through the hole more easily."},
  {type:"mc",stem:"A balloon filled with helium shrinks overnight much faster than an identical balloon filled with air at the same temperature. Which statement explains this?",choices:["Helium atoms are lighter, so they move faster and pass through the rubber more quickly.","Helium atoms are heavier, so they push the rubber outward.","Helium reacts with the rubber.","Air particles move faster than helium atoms."],ans:1,explain:"At the same temperature, lighter particles move faster, so helium passes through the rubber faster than the nitrogen and oxygen in air."},
- {type:"text",stem:"Oxygen (O<sub>2</sub>, 32.00 g/mol) and methane (CH<sub>4</sub>, 16.04 g/mol) are in two tanks with the same tiny leak. The tanks are at the same temperature. How many times as fast as oxygen does methane effuse?",unit:"times",width:90,check:v=>A.lenient(v,Math.sqrt(32/16.04),{sf:3}),explain:"√(32.00 ÷ 16.04) = 1.41 times as fast."}
+ {type:"text",stem:"Oxygen (O<sub>2</sub>, 32.00 g/mol) and methane (CH<sub>4</sub>, 16.04 g/mol) are in two tanks with the same tiny leak. The tanks are at the same temperature. How many times as fast as oxygen does methane effuse?",unit:"times",width:90,calc:{steps:[()=>32/16.04,v=>Math.sqrt(v[0])],N:3,sf:3},explain:"√(32.00 ÷ 16.04) = 1.41 times as fast."}
 ]);
 
 })();</script>

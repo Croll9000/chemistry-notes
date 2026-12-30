@@ -177,7 +177,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=fe1e15eb23"></script>
+<script src="site.js?v=03853db56f"></script>
 <script src="title-cards.js?v=81836cdd5a"></script>
 <script src="folds.js?v=65d15634ae"></script>
 <script src="work.js?v=0369c57f3d"></script><script>AS.WORK.use()</script>
@@ -196,7 +196,7 @@ A.QSet(A.$("#qs"),[
 {type:"mc",stem:"On a graph of experimental data, the independent variable is usually plotted",choices:["on the x-axis","on the y-axis","as the title","as the line of best fit"],ans:1,explain:"Independent variable on the x-axis, dependent variable on the y-axis."},
  {type:"mc",stem:"The table shows data for two variables, x and y. Which statement describes the relationship between x and y?",table:`<table class="nt"><tr><th>x</th><td>1</td><td>2</td><td>4</td><td>8</td></tr><tr><th>y</th><td>40</td><td>20</td><td>10</td><td>5</td></tr></table>`,choices:["directly proportional","inversely proportional","linear, but not proportional","y remains constant as x changes"],ans:2,explain:"x × y = 40 for every pair, so y is inversely proportional to x."},
  {type:"mc",stem:"Based on the graph, what was the approximate carbon dioxide level in the air at Mauna Loa in 1985?",figure:`<div style="max-width:560px;margin:0 auto">${L.figCO2()}</div>`,choices:["330 ppm","346 ppm","362 ppm","380 ppm"],ans:2,explain:"Go up from 1985 to the line, then across: about 346 ppm, between the 1980 and 1990 values."},
- {type:"text",stem:"A graph of mass vs. volume for samples of a metal is a straight line through the points (2.0 cm³, 5.4 g) and (6.0 cm³, 16.2 g). Calculate the slope of the line.",unit:"g/cm³",width:100,check:v=>A.lenient(v,2.7,{sf:2}),explain:"Slope = (16.2 g − 5.4 g) ÷ (6.0 cm³ − 2.0 cm³) = 10.8 g ÷ 4.0 cm³ = 2.7 g/cm³, the density of the metal."},
+ {type:"text",stem:"A graph of mass vs. volume for samples of a metal is a straight line through the points (2.0 cm³, 5.4 g) and (6.0 cm³, 16.2 g). Calculate the slope of the line.",unit:"g/cm³",width:100,calc:{t:[10.8],b:[4],N:2,sf:2},explain:"Slope = (16.2 g − 5.4 g) ÷ (6.0 cm³ − 2.0 cm³) = 10.8 g ÷ 4.0 cm³ = 2.7 g/cm³, the density of the metal."},
  {type:"mc",stem:"Which graph shape shows that y is directly proportional to x?",choices:["a horizontal line","a straight line with a positive slope that passes through the origin","a straight line that crosses the y-axis above the origin","a curve that falls steeply and then levels off"],ans:2,explain:"Directly proportional: y ÷ x is constant, so the line passes through (0, 0)."},
  {type:"cr",stem:"Explain why a scientist draws a line of best fit through plotted data instead of connecting each point to the next.",parts:["Explanation"],model:["Every measurement has some error, so the points scatter a little. A line of best fit shows the overall trend of the data and averages out that scatter, while connecting the dots would follow every small error."]}
 ]);

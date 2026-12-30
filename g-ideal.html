@@ -144,11 +144,11 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=fe1e15eb23"></script>
+<script src="site.js?v=03853db56f"></script>
 <script src="title-cards.js?v=81836cdd5a"></script>
 <script src="folds.js?v=65d15634ae"></script>
 <script src="math-line.js?v=0de38dbe3b"></script>
-<script src="setup.js?v=d06b56227c"></script>
+<script src="setup.js?v=aecb11594e"></script>
 <script src="work.js?v=0369c57f3d"></script><script>AS.WORK.use()</script>
 <script>(function(){
 
@@ -159,12 +159,12 @@ S.workedTabs(A.$("#ex1"),[{label:"Find V",...S.wk("Ex: What volume will a 2.5 g 
 G.IdealGame(A.$("#ig-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "The law that relates pressure, volume, temperature and moles of a gas is the ___.", "a": "ideal gas law"}, {"s": "The constant R in PV = nRT is the ___.", "a": "ideal gas constant"}, {"s": "When pressure is in atmospheres, R = ___ L·atm/(mol·K).", "a": "0.08206"}, {"s": "To use R, the temperature must be in ___.", "a": "kelvin"}]);
 A.QSet(A.$("#qs"),[
-{type:"text",stem:"A 3.2 L bottle of compressed air is left in the sun. The gas inside is at 1.5 atm and 312 K. How many moles of gas are in the bottle? (R = 0.08206 L·atm/(mol·K))",unit:"mol",width:100,check:v=>A.lenient(v,0.1874,{sf:2}),explain:"n = PV ÷ RT = (1.5)(3.2) ÷ [(0.08206)(312)] = 0.19 mol."},
- {type:"text",stem:"A balloon high in the mountains holds 1.5 mol of helium. Sunlight has heated the gas to 50. °C, and the pressure is 78 kPa. What is the volume of the balloon? (R = 8.314 L·kPa/(mol·K))",unit:"L",width:100,check:v=>A.lenient(v,51.6,{sf:2}),explain:"V = nRT ÷ P = (1.5)(8.314)(323) ÷ 78 = 52 L."},
+{type:"text",stem:"A 3.2 L bottle of compressed air is left in the sun. The gas inside is at 1.5 atm and 312 K. How many moles of gas are in the bottle? (R = 0.08206 L·atm/(mol·K))",unit:"mol",width:100,calc:{t:[1.5,3.2],b:[.08206,312],N:2,sf:2},explain:"n = PV ÷ RT = (1.5)(3.2) ÷ [(0.08206)(312)] = 0.19 mol."},
+ {type:"text",stem:"A balloon high in the mountains holds 1.5 mol of helium. Sunlight has heated the gas to 50. °C, and the pressure is 78 kPa. What is the volume of the balloon? (R = 8.314 L·kPa/(mol·K))",unit:"L",width:100,calc:[{t:[1.5,8.314,323],b:[78],N:2,sf:2},{t:[1.5,8.314,323.15],b:[78],N:2,sf:2}],explain:"V = nRT ÷ P = (1.5)(8.314)(323) ÷ 78 = 52 L."},
  {type:"mc",stem:"Which value of R must be used when the pressure is given in kilopascals?",choices:["0.08206 L·atm/(mol·K)","8.314 L·kPa/(mol·K)","22.4 L/mol","101.3 kPa/atm"],ans:2,explain:"R must have the same pressure unit as the problem: 8.314 L·kPa/(mol·K)."},
  {type:"mc",stem:"At the same temperature and pressure, which gas has the greatest density?",choices:["He","N<sub>2</sub>","CO<sub>2</sub>","H<sub>2</sub>"],ans:3,explain:"Density is proportional to molar mass: CO<sub>2</sub> (44 g/mol) is the heaviest."},
  {type:"cr",stem:"Show that R = 0.0821 L·atm/(mol·K) using the molar volume of a gas at STP.",parts:["Calculation"],model:["<span class='mth'>R = <span class='wf'><span>PV</span><span>nT</span></span> = <span class='wf'><span>(1 atm)(22.4 L)</span><span>(1 mol)(273 K)</span></span> = 0.0821 L·atm/(mol·K)</span>."],noCredit:"An answer without the STP values substituted."},
- {type:"text",stem:"How many moles of air are in a 1.50 L bottle at 101.3 kPa and 298 K?",unit:"mol",width:110,check:v=>A.lenient(v,101.3*1.5/(8.314*298),{sf:3}),explain:"n = PV ÷ RT = (101.3 kPa)(1.50 L) ÷ (8.314 L·kPa/(mol·K))(298 K) = 0.0613 mol."},
+ {type:"text",stem:"How many moles of air are in a 1.50 L bottle at 101.3 kPa and 298 K?",unit:"mol",width:110,calc:{t:[101.3,1.5],b:[8.314,298],N:3,sf:3},explain:"n = PV ÷ RT = (101.3 kPa)(1.50 L) ÷ (8.314 L·kPa/(mol·K))(298 K) = 0.0613 mol."},
  {type:"mc",stem:"Carbon dioxide (44.01 g/mol) released in a closed cellar collects near the floor. Which statement explains this?",choices:["At the same temperature and pressure, CO<sub>2</sub> is denser than air because its molar mass is larger.","CO<sub>2</sub> molecules are attracted to the floor.","CO<sub>2</sub> is colder than air.","CO<sub>2</sub> has fewer molecules in each liter than air."],ans:1,explain:"D = PM ÷ RT: at the same P and T, the gas with the larger molar mass is denser, so it sinks below air (about 29 g/mol)."}
 ]);
 
