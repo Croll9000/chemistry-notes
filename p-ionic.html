@@ -7,7 +7,7 @@
 <title>Ionic Radius</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=7f9c2dd086">
+<link rel="stylesheet" href="site.css?v=575ec5dd31">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
@@ -84,15 +84,15 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=735e42c4f7"></script>
+<script src="site.js?v=7e7d6a4f33"></script>
 <script>(function(){
 
 const A=AS, P=A.U3, T=P.T;
 const sc=P.scale(220,95);
-const at=(sym,cx,cy,ion,lbl)=>{ const e=A.bySym[sym.toLowerCase()], [q,ri]=A.IONR[sym]; const ne=e.Z-(ion?q:0); return P.atom({cx,cy,r:(ion?ri:e.radius)*sc,shells:A.shells(ne),p:e.Z,tint:P.tintOf(e.Z),electrons:"valence",label:lbl}); };
+const at=(sym,cx,cy,ion)=>{ const e=A.bySym[sym.toLowerCase()], [q,ri]=A.IONR[sym]; const ne=e.Z-(ion?q:0); return P.atom({cx,cy,r:(ion?ri:e.radius)*sc,shells:A.shells(ne),p:e.Z,tint:P.tintOf(e.Z),electrons:"valence"})+P.isoT(cx,cy+(ion?ri:e.radius)*sc+P.ER+28,e.Z,{q:ion?q:0,fs:24}); };
 const harr=(x,y)=>`<path d="M${x} ${y}h30" stroke="#1b2328" stroke-width="3"/><path d="M${x+38} ${y}l-11 -7v14z" fill="#1b2328"/>`;
-A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px"><svg viewBox="0 0 380 400" width="260" aria-hidden="true">${at("Na",90,95,false,"Na")}${harr(170,95)}${at("Na",280,95,true,"Na⁺")}${at("Cl",90,295,false,"Cl")}${harr(146,295)}${at("Cl",286,295,true,"Cl⁻")}</svg></div>`;
-A.$("#ion-art").innerHTML=(()=>{ const fig=(Z,q)=>{ const e=A.EL[Z], f=P.ionStep(Z,q,{k:.72}), [qq,ri]=A.IONR[e.sym]; return `<div class="ion-row"><div class="col">${f.atom}<b>${e.sym} atom: ${e.radius} pm</b></div>${f.mid}<div class="col">${f.ion}<b>${P.ionName(e.sym,q)} ion: ${ri} pm</b></div></div>`; };
+A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px"><svg viewBox="0 0 380 425" width="260" aria-hidden="true">${at("Na",90,95,false)}${harr(170,95)}${at("Na",280,95,true)}${at("Cl",90,295,false)}${harr(146,295)}${at("Cl",286,295,true)}</svg></div>`;
+A.$("#ion-art").innerHTML=(()=>{ const fig=(Z,q)=>{ const e=A.EL[Z], f=P.ionStep(Z,q,{k:.72}), [qq,ri]=A.IONR[e.sym]; return `<div class="ion-row"><div class="col">${f.atom}<b class="iso-cap">${A.iso({A:P.massNo(Z),Z,sym:e.sym})} atom: ${e.radius} pm</b></div>${f.mid}<div class="col">${f.ion}<b class="iso-cap">${A.iso({A:P.massNo(Z),Z,sym:e.sym,charge:q})} ion: ${ri} pm</b></div></div>`; };
   return `<div class="col" style="gap:16px">${fig(11,1)}${fig(17,-1)}<div class="muted" style="text-align:center;font-size:14px">Atoms and ions are drawn to scale. For the positive ion, the dashed circle shows the size of the original atom.</div></div>`; })();
 P.IonGame(A.$("#ig-host"));
 A.$("#ion-tbl").innerHTML=`<tr><th>Element</th><th>Type</th><th>Atomic radius (pm)</th><th>Ion</th><th>Ionic radius (pm)</th><th>Ion is…</th></tr>`+["Li","Na","K","Mg","Ca","Al","N","O","S","F","Cl","Br","I"].map(s=>{ const e=A.bySym[s.toLowerCase()], [q,r]=A.IONR[s]; return `<tr><td>${e.name} (${s})</td><td>${e.cat}</td><td>${e.radius}</td><td>${P.ionName(s,q)}</td><td>${r}</td><td style="color:${r<e.radius?"#c40000":"#005ea3"};font-weight:600">${r<e.radius?"smaller":"larger"}</td></tr>`; }).join("");

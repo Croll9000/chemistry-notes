@@ -7,7 +7,7 @@
 <title>Bohr Models</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=7f9c2dd086">
+<link rel="stylesheet" href="site.css?v=575ec5dd31">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
@@ -202,9 +202,9 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=735e42c4f7"></script>
-<script src="particle-kit.js?v=45593815fb"></script>
-<script src="answer-builders.js?v=a17eaf39e6"></script>
+<script src="site.js?v=7e7d6a4f33"></script>
+<script src="particle-kit.js?v=a309998ebd"></script>
+<script src="answer-builders.js?v=d525f10266"></script>
 <script src="answer-questions.js?v=330ef0ef85"></script>
 <script>(function(){
 
@@ -244,7 +244,7 @@ fill();
   function draw(msg){
     trim();
     const nShow=Math.min(4,Math.max(3,sh.length+1));
-    svgBox.innerHTML=A.bohrSVG({p,n,shells:sh,size:SIZE,minShells:nShow,shellIds:true,nucleusHit:true,labels:true,label:"Atom you are building"});
+    svgBox.innerHTML=A.bohrSVG({p,n,shells:sh,size:SIZE,minShells:nShow,shellIds:true,nucleusHit:true,maxDraw:20,labels:true,label:"Atom you are building"});
     const e=total(), ch=p-e, el=p?A.EL[p]:null;
     A.$("#ab-sym").innerHTML= el? A.iso({A:p+n,Z:p,sym:el.sym,charge:ch,cls:"big"})+`<span class="hy">${el.name}&#8209;${p+n}${ch?(ch>0?" cation":" anion"):""}</span>` : `<span class="muted">Add a proton to make an element.</span>`;
     A.$("#ab-read").innerHTML=`<div><b>Protons</b><span>${p}</span></div><div><b>Neutrons</b><span>${n}</span></div><div><b>Electrons</b><span>${e}</span></div><div><b>Mass number</b><span>${p+n}</span></div><div><b>Charge</b><span>${ch===0?"0":(ch>0?"+":"−")+Math.abs(ch)}</span></div><div><b>Shell notation</b><span>${e?A.shellStr(sh):"—"}</span></div>`;

@@ -7,7 +7,7 @@
 <title>Atom Overview</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=7f9c2dd086">
+<link rel="stylesheet" href="site.css?v=575ec5dd31">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
@@ -127,12 +127,12 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=735e42c4f7"></script>
+<script src="site.js?v=7e7d6a4f33"></script>
 <script>(function(){
 
 const A=AS;
-A.$("#hero").innerHTML=A.bohrSVG({p:2,n:2,shells:[2],size:220,solid:true,label:"Helium-4"})+A.legendHTML().replace('class="legend"','class="legend" style="flex-direction:column;align-items:flex-start;gap:8px;margin-left:10px"');
-A.$("#he-fig").innerHTML=A.legendHTML().replace('class="legend"','class="legend" style="flex-direction:column;align-items:flex-start;gap:10px"')+`<div class="col">${A.iso({A:4,Z:2,sym:"He",cls:"mid"})}${A.bohrSVG({p:2,n:2,shells:[2],size:270,solid:true,callouts:true,label:"Helium-4 atom with the nucleus and energy level labeled"})}</div>`;
+A.$("#hero").innerHTML=A.bohrSVG({p:2,n:2,shells:[2],size:220,maxDraw:20,solid:true,label:"Helium-4"})+A.legendHTML().replace('class="legend"','class="legend" style="flex-direction:column;align-items:flex-start;gap:8px;margin-left:10px"');
+A.$("#he-fig").innerHTML=A.legendHTML().replace('class="legend"','class="legend" style="flex-direction:column;align-items:flex-start;gap:10px"')+`<div class="col">${A.iso({A:4,Z:2,sym:"He",cls:"mid"})}${A.bohrSVG({p:2,n:2,shells:[2],size:270,maxDraw:20,solid:true,callouts:true,label:"Helium-4 atom with the nucleus and energy level labeled"})}</div>`;
 A.$("#sym-p").innerHTML=A.iso({A:1,Z:1,sym:"p"}); A.$("#sym-n").innerHTML=A.iso({A:1,Z:0,sym:"n"}); A.$("#sym-e").innerHTML=A.iso({sym:"e",charge:-1});
 A.$("#rt-p").innerHTML=A.iso({A:1,Z:1,sym:"H"}); A.$("#rt-p2").innerHTML=A.iso({A:1,Z:1,sym:"p"}); A.$("#rt-n").innerHTML=A.iso({A:1,Z:0,sym:"n"});
 
