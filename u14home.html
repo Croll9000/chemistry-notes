@@ -7,8 +7,8 @@
 <title>Electrochemistry</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=39fc22d9a0">
-<link rel="stylesheet" href="boxes.css?v=ea099599a5">
+<link rel="stylesheet" href="site.css?v=3d4e25258e">
+<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
 
@@ -57,12 +57,12 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=01d0e5aada"></script>
+<script src="site.js?v=ff8528b01c"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
 const EC=A.U14; A.$("#hero-art").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px;max-width:460px">${EC.figVoltaic()}</div>`;
-const blurbs={"ec-redox": ["Losing and gaining electrons, and conservation of charge.", ["Electron transfer animation", "Oxidation or reduction?"]], "ec-oxnum": ["The rules for oxidation numbers and spotting redox reactions.", ["Oxidation number challenge", "Redox or not?"]], "ec-half": ["Writing half-reactions with electrons in the right place.", ["Which half-reaction?", "Half-reaction builder"]], "ec-agents": ["Oxidizing agents are reduced; reducing agents are oxidized.", ["Redox detective"]], "ec-balance": ["Balancing redox equations so electrons lost = electrons gained.", ["Balance it, then watch the electrons", "Balanced or not?"]], "ec-balance-ab": ["Enrichment: balancing with H₂O, H⁺ and OH⁻.", ["Step-by-step balancer"]], "ec-activity": ["Predicting which metals and halogens react.", ["Will it react?", "Most easily oxidized?"]], "ec-battery": ["How the same reaction can release heat in one beaker or light a bulb with two.", ["Build a battery", "Electrons or ions?"]], "ec-potentials": ["Enrichment: E° values and calculating E°<sub>cell</sub>.", ["Cell potential challenge"]], "ec-voltaic": ["Anodes, cathodes, salt bridges and electron flow.", ["Voltaic cell builder", "Anode or cathode?"]], "ec-electrolytic": ["Electroplating, electrolysis and comparing the two types of cell.", ["Electrolysis lab", "Voltaic or electrolytic?"]], "ec-nernst": ["Enrichment: cell voltage under nonstandard conditions.", ["Nernst explorer"]], "ec-practice": ["Games from every subtopic plus Regents-style questions.", ["Crosscutting challenge", "Regents practice"]]};
+const blurbs={"ec-redox": ["Losing and gaining electrons, and conservation of charge.", ["Electron transfer","Oxidation or reduction?"]], "ec-oxnum": ["The rules for oxidation numbers and spotting redox reactions.", ["Finding oxidation numbers","Redox or not?"]], "ec-half": ["Writing half-reactions with electrons in the right place.", ["Which half-reaction?","Writing half-reactions"]], "ec-agents": ["Oxidizing agents are reduced; reducing agents are oxidized.", ["Identifying oxidation and reduction"]], "ec-balance": ["Balancing redox equations so electrons lost = electrons gained.", ["Balancing redox equations","Is the equation balanced?"]], "ec-balance-ab": ["Enrichment: balancing with H₂O, H⁺ and OH⁻.", ["Balancing in acidic and basic solutions"]], "ec-activity": ["Predicting which metals and halogens react.", ["Will it react?"]], "ec-battery": ["How the same reaction can release heat in one beaker or light a bulb with two.", ["Building a battery","Electrons or ions?"]], "ec-potentials": ["Enrichment: E° values and calculating E°<sub>cell</sub>.", ["Measuring cell potentials","Cell potential problems"]], "ec-voltaic": ["Anodes, cathodes, salt bridges and electron flow.", ["Building a voltaic cell","Anode or cathode?"]], "ec-electrolytic": ["Electroplating, electrolysis and comparing the two types of cell.", ["Electrolysis and electroplating","Voltaic, electrolytic or both?"]], "ec-nernst": ["Enrichment: cell voltage under nonstandard conditions.", ["A battery running down"]], "ec-practice": ["Games from every subtopic plus Regents-style questions.", ["Data questions","Regents practice"]]};
 const groups={"ec-redox":"1. Redox Reactions","ec-balance":"2. Balancing and Predicting Reactions","ec-battery":"3. Electrochemical Cells","ec-practice":"Practice"};
 A.$("#toc").innerHTML=A.UNIT14.map((p,i)=>{ const b=blurbs[p.slug]||["",[]]; const last=p.slug==="ec-practice"; const gh=groups[p.slug]?`<h3 style="grid-column:1/-1;margin:14px 0 0;font-size:20px;color:var(--ink,#1B2328)">${groups[p.slug]}</h3>`:""; return gh+`<a class="tcard${last?" arcade":p.enr?" enr":""}" href="${p.slug}.html"><span class="num">${last?"★":i+1}</span><span class="tc"><h3>${p.title}${p.enr?' <span style="color:var(--purple);font-size:12px;font-weight:800;letter-spacing:.05em">ENRICHMENT</span>':""}</h3><p>${b[0]}</p><span class="tools">${b[1].map(t=>`<span>${t}</span>`).join("")}</span></span></a>`; }).join("");
 
