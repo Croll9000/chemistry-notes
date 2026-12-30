@@ -811,15 +811,18 @@ A.QSet = function(host, items, opts={}){
       q.appendChild(ch);
     } else if(it.type==="num"||it.type==="text"||it.type==="shell"){
       const row=A.h("div",{class:"row"});
-      const inp=A.h("input",{class:"inp",type:"text",id:`${id}-${i}`,"aria-label":"answer","data-sup":(it.type==="num"||it.sup||(it.type==="text"&&/lenient|parseTyped/.test(String(it.check))))?"1":"",style:`width:${it.width||160}px`, inputmode: it.type==="num"?"decimal":"text"});
+      const inp=A.h("input",{class:"inp",type:"text",id:`${id}-${i}`,"aria-label":"answer","data-sup":(it.type==="num"||it.sup||(it.type==="text"&&(it.calc||/lenient|parseTyped/.test(String(it.check)))))?"1":"",style:`width:${it.width||160}px`, inputmode: it.type==="num"?"decimal":"text"});
       const live=A.h("span",{class:"muted"});
       const btn=A.h("button",{class:"btn sm",type:"button"},"Check");
       row.append(it.pre? A.h("span",{},it.pre):"", inp, it.unit?A.h("span",{},it.unit):"", btn, live);
       if(it.type==="shell"){ inp.placeholder="e.g. 2-8-1"; inp.addEventListener("input",()=>{ const v=A.normShell(inp.value); live.innerHTML= v? `Reads as: <b>${v}</b>`:""; }); }
       const go=()=>{
-        if(st.done) return; const v=inp.value.trim(); if(!v) return;
+        if(st.done) return; let v=inp.value.trim(); if(!v) return;
         let ok=false, msg="";
-        if(it.type==="num"){ let vv=v.replace(/,/g,"").replace(/[−–]/g,"-").replace(/\s/g,""); const tr=vv.match(/^(\d+(?:\.\d+)?)([+-])$/); if(tr) vv=(tr[2]==="-"?"-":"")+tr[1]; const x=parseFloat(vv); if(isNaN(x)){ msg="Enter a number."; fb.hidden=false; fb.className="fb info"; fb.textContent=msg; return; } if(it.round){ const r=A.lenient(it.anySign? v.replace(/^[-−–+]\s*/,"") : v, it.anySign? Math.abs(it.ans) : it.ans, it.round); if(typeof r==="string"){ fb.hidden=false; fb.className="fb info"; fb.textContent=r; return; } ok=r===true; } else ok=Math.abs(x-it.ans)<=(it.tol??0.001); if(!ok&&it.msg) msg=it.msg(x); }
+        const ask=t=>{ fb.hidden=false; fb.className="fb info"; fb.textContent=t+" (This try does not count; your answer has not been graded yet.)"; };
+        if(it.type==="num"||it.calc||(it.type==="text"&&/lenient|lenAny|parseTyped|chk\(|checkDp|checkSig|checkReading/.test(String(it.check)))){ const T=A.typedNum(v,it); if(T.ask) return ask(T.ask); v=T.raw; }
+        if(it.calc){ const r=A.CALC.grade(v,it.calc); if(r.ask) return ask(r.ask); ok=r.ok; if(!ok) msg=(it.msg&&it.msg(A.parseTyped(v).v))||r.miss; }
+        else if(it.type==="num"){ const x=A.parseTyped(v).v; if(it.round){ const r=A.lenient(it.anySign? v.replace(/^[-−–+]\s*/,"") : v, it.anySign? Math.abs(it.ans) : it.ans, it.round); if(typeof r==="string"){ fb.hidden=false; fb.className="fb info"; fb.textContent=r; return; } ok=r===true; } else ok=Math.abs(x-it.ans)<=(it.tol??0.001); if(!ok&&it.msg) msg=it.msg(x); }
         else if(it.type==="shell"){ ok=A.normShell(v)===it.ans; if(!ok) msg="Fill the lowest energy level first; n=1 holds 2, n=2 holds 8."; }
         else { const r=it.check(v); if(typeof r==="string"&&/round|significant fig|decimal place|place\.|Type (a|your answer as a) number|Enter a number/i.test(r)){ fb.hidden=false; fb.className="fb info"; fb.textContent=r+" (This try does not count; your answer has not been graded yet.)"; return; } ok=r===true; if(typeof r==="string") msg=r; }
         if(result(ok,msg)||st.done){ inp.disabled=true; btn.disabled=true; }
@@ -1088,6 +1091,22 @@ document.addEventListener("DOMContentLoaded",()=>{ const m=document.querySelecto
     return {v, sf, dp:dec.length-e, unit:Math.pow(10,e-dec.length)}; };
   /* the message for a box that holds no plain number. "4.00 g" gets its own hint, because the number may be right */
   A.numMsg=(raw,m="Type your answer as a number.")=>/^\s*[-+−–]?\s*(\d[\d,]*\.?\d*|\.\d+)\s*(?:[x×*]\s*10\^?\s*[-−–]?\d+)?\s*[a-zµμ°%℃].*$/i.test(A.unsup(String(raw)))?"Type only the number, without the unit.":m;
+  /* one typed number, with or without its unit. it = {unit, stem} of the question. Returns {raw: the number as text} or {ask: a prompt}.
+     A unit that matches is dropped. Another unit, or a second number, is a prompt and not a try. */
+  const UN={l:"L",liter:"L",liters:"L",litre:"L",litres:"L",milliliter:"mL",milliliters:"mL",ml:"mL",gram:"g",grams:"g",milligram:"mg",milligrams:"mg",kilogram:"kg",kilograms:"kg",mole:"mol",moles:"mol",mols:"mol",joule:"J",joules:"J",j:"J",kilojoule:"kJ",kilojoules:"kJ",kj:"kJ",kelvin:"K",kelvins:"K",k:"K",degreesc:"°C",degreescelsius:"°C",celsius:"°C",c:"°C","ºc":"°C","°c":"°C",percent:"%",atmosphere:"atm",atmospheres:"atm",kilopascal:"kPa",kilopascals:"kPa",kpa:"kPa",mmhg:"mmHg",second:"s",seconds:"s",sec:"s",amu:"u",picometers:"pm",picometer:"pm",molar:"M","m/s":"M/s","g/ml":"g/mL","g/cc":"g/cm3",x:"times"};
+  const UL=new Set([...Object.values(UN),"g/mol","kg","km","cm","mm","nm","m","cm3","cm2","ppm","min","h","torr","Pa","cal","kcal","J/g","kJ/mol","mol/L"]);
+  const unitOf=t=>{ t=A.unsup(String(t||"").replace(/<[^>]+>/g,"")).replace(/[\^\s]/g,"").replace(/²/g,"2").replace(/³/g,"3").replace(/\.$/,""); return UL.has(t)?t:UN[t.toLowerCase()]||t; };
+  A.typedNum=(raw,it={})=>{ let s=A.unsup(String(raw)).trim().replace(/[−–—]/g,"-").replace(/^[=~≈]\s*/,"").replace(/^\((.*)\)$/,"$1").replace(/·\s*(?=10)/g,"x").replace(/^([-+\d.,\s]+e)\^/i,"$1").trim();
+    const ch=s.match(/^(\d+)([+-])$/); if(ch) s=(ch[2]==="-"?"-":"")+ch[1]; /* a charge such as 3- */
+    const m=s.match(/^([-+]?\s*(?:10\s*\^\s*[-+]?\d+|(?:\d[\d,]*\.?\d*|\.\d+)(?:\s*[x×*]\s*10\s*\^?\s*[-+]?\d+|e[-+]?\d+)?))\s*(.*)$/i); if(!m||!A.parseTyped(m[1])) return {ask:"Type your answer as a number."};
+    let r=m[2].trim().replace(/\.$/,""); const u=String(it.unit||"").replace(/<[^>]+>/g,"").trim(); if(!r) return {raw:m[1]};
+    const W=r.split(/\s+/), first=unitOf(W[0]), U=[unitOf(u),unitOf(u.split(/\s+/)[0])], tail=W.slice(1).join(" ");
+    if(U.includes(unitOf(r))||(u&&U.includes(first)&&W.length<5&&!/\b(or|and)\b|[=,;/]|(^|\s)[-+]?\d/.test(tail))) return {raw:m[1]};
+    if(/(^|[\s/,;=(])[-+]?\d/.test(r)||/^[-+*/x×=,;]/.test(r)||/\b(or|and)\b/i.test(r)) return {ask:"Type only one number."};
+    const stem=A.unsup(String(it.stem||"").replace(/<sub>|<sup>|<\/su[bp]>/g,"").replace(/<[^>]+>/g," ")).replace(/²/g,"2").replace(/³/g,"3");
+    if(UL.has(first)&&W.length===1){ if(u) return {ask:`Give your answer in ${u}.`}; if(stem.replace(/\^/g,"").includes(first)||/^(g\/mL|g\/cm3)$/.test(first)&&/densit/i.test(stem)) return {raw:m[1]}; }
+    else if(W.every(w=>stem.toLowerCase().includes(w.toLowerCase().replace(/s$/,"")))) return {raw:m[1]};
+    return {ask:u?`Type a number in ${u}.`:"Type only the number."}; };
   A.lenient = (str, exact, o={}) => { const p=A.parseTyped(str); if(!p) return A.numMsg(str);
     const err=Math.abs(p.v-exact), half=p.unit/2*(1+1e-9)+1e-12;
     if(o.sf&&p.sf<o.sf&&err<=p.unit*1.000001) return `Round to ${o.sf} significant figure${o.sf>1?"s":""}: your answer has only ${p.sf}.`;
@@ -2867,7 +2886,7 @@ L.U0BANK=[
   fig:A.tbl("Figure 1: Body Temperatures",["Condition","Temperature (°C)"],[["Normal","37.0"],["Patient with fever","39.2"]]),
   qs:[{type:"mc",stem:"What is the patient’s temperature in kelvin?",choices:["233.9 K","312.4 K","351.4 K","585.4 K"],ans:2,explain:"K = °C + 273.15 = 39.2 + 273.15 = 312.35 → 312.4 K (rounded to the tenths place, like 39.2)."},
       {type:"mc",stem:"Compared to the particles in a body at normal temperature, the particles in the patient’s body have a",choices:["lower average kinetic energy","higher average kinetic energy","lower total mass","higher total mass"],ans:2,explain:"A higher temperature means a higher average kinetic energy of the particles."},
-      {type:"text",stem:"Convert normal body temperature, 37.0 °C, to kelvin.",unit:"K",width:120,check:v=>A.lenient(v,310.15,{dp:1,abs:.16}),explain:"K = °C + 273.15 = 37.0 + 273.15 = 310.15 → 310.2 K."},
+      {type:"text",stem:"Convert normal body temperature, 37.0 °C, to kelvin.",unit:"K",width:120,calc:{v:[310.15,310],N:3},explain:"K = °C + 273.15 = 37.0 + 273.15 = 310.15 → 310.2 K."},
       {type:"mc",stem:"Which statement explains why there are no negative temperatures on the Kelvin scale?",choices:["The Kelvin scale is based on the boiling point of water.","The Kelvin scale starts at absolute zero, the lowest possible temperature.","Kelvin degrees are larger than Celsius degrees.","The Kelvin scale is only used for gases."],ans:2,explain:"0 K is absolute zero. Nothing can be colder, so Kelvin temperatures are never negative."}]},
  {topics:["scinot","metric"],title:"From the Very Large to the Very Small",
   intro:"<p>Scientists measure objects of every size, from the distance to the Moon to the width of a single hair. Figure 1 lists some measurements. Very large and very small values are easier to compare when they are written in scientific notation.</p>",
@@ -2881,14 +2900,14 @@ L.U0BANK=[
   fig:A.tbl("Figure 1: Balance Readings for a 10.00-g Standard",["Trial","Balance A (g)","Balance B (g)"],[["1","10.01","10.52"],["2","9.99","10.51"],["3","10.00","10.53"]]),
   qs:[{type:"mc",stem:"Which row describes the readings from balance B?",table:A.tbl("",["Row","Accurate?","Precise?"],[["(1)","yes","yes"],["(2)","yes","no"],["(3)","no","yes"],["(4)","no","no"]]),choices:["","","",""],ans:3,explain:"Balance B’s readings agree closely with each other (precise) but are all about 0.5 g too high (not accurate)."},
       {type:"cr",stem:"Make a claim about which balance is more accurate. Cite evidence from Figure 1 to support your claim.",parts:["Claim","Evidence"],model:["Claim: balance A is more accurate.","Evidence: balance A’s readings (9.99 to 10.01 g) are within 0.01 g of 10.00 g, while balance B’s readings (10.51 to 10.53 g) are about 0.5 g too high."],noCredit:"“Balance A is closer” with no values from Figure 1."},
-      {type:"text",stem:"Balance B’s average reading is 10.52 g. Calculate the percent error of balance B.",unit:"%",width:110,check:v=>A.lenient(v,5.2,{sf:2}),explain:"% error = (10.52 − 10.00) ÷ 10.00 × 100 = 5.2%."},
+      {type:"text",stem:"Balance B’s average reading is 10.52 g. Calculate the percent error of balance B.",unit:"%",width:110,calc:{t:[.52,100],b:[10],N:2,sf:2},explain:"% error = (10.52 − 10.00) ÷ 10.00 × 100 = 5.2%."},
       {type:"mc",stem:"Which change would most likely make balance B accurate?",choices:["Taking more trials","Recalibrating the balance with the standard mass","Rounding the readings to the ones place","Using a larger standard mass"],ans:2,explain:"B has a systematic error: every reading is too high by the same amount. Recalibrating (zeroing it against the standard) fixes that. More trials would not."}]},
  {topics:["convert","metric"],title:"Measuring a Liquid Medicine",
   intro:"<p>A pharmacist prepares a liquid antibiotic for a patient. The label on the bottle says the liquid contains 250 mg of the medicine in every 5.0 mL. The doctor’s order calls for a dose of 0.150 g of medicine.</p>",
   fig:A.tbl("Figure 1: Information from the Label",["Item","Value"],[["Concentration","250 mg per 5.0 mL"],["Ordered dose","0.150 g"]]),
   qs:[{type:"mc",stem:"Which conversion factor converts the ordered dose from grams into milligrams?",choices:["<span class='wf'><span>1 g</span><span>10<sup>3</sup> mg</span></span>","<span class='wf'><span>10<sup>3</sup> mg</span><span>1 g</span></span>","<span class='wf'><span>1 g</span><span>10<sup>−3</sup> mg</span></span>","<span class='wf'><span>10<sup>−3</sup> mg</span><span>1 g</span></span>"],ans:2,explain:"1 g = 10<sup>3</sup> mg. Put the desired unit (mg) on top and the given unit (g) on the bottom so grams cancel."},
       {type:"num",stem:"Express the ordered dose in milligrams.",unit:"mg",ans:150,tol:0.5,explain:"0.150 g × <span class='wf'><span>10<sup>3</sup> mg</span><span>1 g</span></span> = 150. mg."},
-      {type:"text",stem:"Using dimensional analysis, determine the volume of liquid that contains 150. mg of medicine.",unit:"mL",width:110,check:v=>A.lenient(v,3.0,{sf:2}),explain:"150. mg × <span class='wf'><span>5.0 mL</span><span>250 mg</span></span> = 3.0 mL. The milligrams cancel, leaving mL."}]},
+      {type:"text",stem:"Using dimensional analysis, determine the volume of liquid that contains 150. mg of medicine.",unit:"mL",width:110,calc:{t:[150,5],b:[250],N:2,sf:2},explain:"150. mg × <span class='wf'><span>5.0 mL</span><span>250 mg</span></span> = 3.0 mL. The milligrams cancel, leaving mL."}]},
  {topics:["sigfigs","measure"],title:"Choosing the Right Graduated Cylinder",
   intro:"<p>Two students each measure out water for an experiment. Student 1 uses a 10-mL graduated cylinder marked every 0.1 mL. Student 2 uses a 100-mL graduated cylinder marked every 1 mL. Figure 1 shows Student 1’s cylinder.</p>",
   fig:cylFig(6.45,10,0.1,1,"Figure 1: Student 1’s Cylinder"),
@@ -2901,7 +2920,7 @@ L.U0BANK=[
   fig:A.tbl("Figure 1: Walk Data",["Measurement","Value"],[["Length of one lap","402.3 m"],["Number of laps","4"],["Total time","18.5 min"]]),
   qs:[{type:"mc",stem:"The number of laps, 4, is an exact number because it",choices:["was measured with a measuring wheel","was counted","has one significant figure","is a whole number less than 10"],ans:2,explain:"The laps were counted, not measured, so there is no uncertainty. Counted numbers have unlimited significant figures."},
       {type:"mc",stem:"What is the total distance walked, expressed to the correct number of significant figures?",choices:["1,600 m","1,609 m","1,609.2 m","1,609.20 m"],ans:2,explain:"402.3 m × 4 = 1,609.2 m. This is multiplication, and the 4 is a counted (exact) number, so only 402.3 m (4 sig figs) limits the answer: 1,609 m."},
-      {type:"text",stem:"Convert the total time, 18.5 min, to seconds. (1 min = 60 s)",unit:"s",width:110,check:v=>A.lenient(v,1110,{sf:3}),explain:"18.5 min × (60 s ÷ 1 min) = 1,110 s. The 60 is defined, so the answer keeps 3 sig figs: 1.11 × 10<sup>3</sup> s."}]}
+      {type:"text",stem:"Convert the total time, 18.5 min, to seconds. (1 min = 60 s)",unit:"s",width:110,calc:{t:[18.5,60],N:3,sf:3},explain:"18.5 min × (60 s ÷ 1 min) = 1,110 s. The 60 is defined, so the answer keeps 3 sig figs: 1.11 × 10<sup>3</sup> s."}]}
 ];
 }
 
@@ -7956,7 +7975,7 @@ S.SteelWoolLab=function(host){ let t=-1, last=performance.now(), said=false, M0=
     if(step===4){ if(mark("o",val("o")!==null&&Math.abs(val("o")-dm)<.006)){ step=5; daRow(); wire(); g.msg(`✔ ${dm.toFixed(2)} g of oxygen from the air combined with the iron. Now convert grams of O₂ to moles.`,"good"); } }
     if(step===5){ const amOK=val("am")!==null&&(Math.abs(val("am")-16)<.006||val("am")===16); mark("am",amOK); const mmOK=amOK&&val("mm")!==null&&Math.abs(val("mm")-2*val("am"))<.011; mark("mm",mmOK);
       const M=mmOK?val("mm"):null, t1=val("t1"), b1=val("b1"), fOK=M!==null&&t1===1&&b1!==null&&Math.abs(b1-M)<.011; if(M!==null){ mark("t1",t1===1); mark("b1",b1!==null&&Math.abs(b1-M)<.011); }
-      if(fOK){ const mol=dm/M, n=val("n"), r=!inp("n")._f||near(n,dm*M,dm*M*.03)?false:S.chk&&inp("n").value.trim()?S.chk(inp("n").value,mol,{tol:.02}):(n!==null&&Math.abs(n-mol)<=Math.abs(mol)*.015), ok=r===true; mark("n",ok); if(typeof r==="string"){ inp("n").classList.remove("no"); ask=true; if(k==="n") g.msg(r,"warn"); }
+      if(fOK){ const mol=dm/M, n=val("n"), r=!inp("n")._f||near(n,dm*M,dm*M*.03)?false:inp("n").value.trim()?A.CALC.one(inp("n").value,[dm],[M],A.CALC.keep(dm.toFixed(2))):(n!==null&&Math.abs(n-mol)<=Math.abs(mol)*.015), ok=r===true; mark("n",ok); if(typeof r==="string"){ inp("n").classList.remove("no"); ask=true; if(k==="n") g.msg(r,"warn"); }
         if(ok){ step=6; g.msg(`✔ ${dm.toFixed(2)} g O₂ ÷ ${M} g/mol = ${S.num(mol,2)} mol of O₂, about ${S.sci(mol*S.AV,2)} molecules. The solid gained mass because atoms from the air joined it; mass is still conserved.`,"good"); } } }
     if(k&&step===at&&!(k==="n"&&ask)) hint(k);
     if(!k&&hinted&&!inp(hinted).classList.contains("no")){ hinted=null; g.msg(""); } /* the box is being corrected */
@@ -8933,7 +8952,7 @@ S.HydrateLab=function(host){ let cur=HYD[0], where="bench", heat=0, heated=false
     { const r=S.chk(inp("w").value,nv("b")-nv("a"),{tol:.005,minSf:1}); if(!mk("w",r===true)) return g.msg(typeof r==="string"?`Box 3: ${r}`:"Box 3: mass of water = mass before − mass after.","bad"); }
     if(!mk("w2",S.chk(inp("w2").value,nv("w"),{tol:.005,minSf:1})===true)) return g.msg("Box 4: the top of the fraction is the mass of water (box 3).","bad");
     if(!mk("b2",S.chk(inp("b2").value,nv("b"),{tol:.003,minSf:1})===true)) return g.msg("Box 5: the bottom is the mass of the whole hydrate (box 1), not the anhydrous compound.","bad");
-    const want=nv("w2")/nv("b2")*100, r=S.chk(inp("p").value,want,{tol:.02}); if(!mk("p",r===true)) return g.msg(typeof r==="string"?`Box 6: ${r}`:`Box 6: (${inp("w2").value} ÷ ${inp("b2").value}) × 100 = ?`,"bad");
+    const want=nv("w2")/nv("b2")*100, r=A.CALC.one(inp("p").value,[nv("w2"),100],[nv("b2")],A.CALC.keep(inp("w2").value,inp("b2").value)); if(!mk("p",r===true)) return g.msg(typeof r==="string"?`Box 6: ${r}`:`Box 6: (${inp("w2").value} ÷ ${inp("b2").value}) × 100 = ?`,"bad");
     const [f,,n]=cur, th=n*S.mm("H2O")/S.mm(S.hydF(f,n))*100; g.win();
     g.msg(`✔ ${S.num(want,3)}% water by mass. The formula ${S.f(S.hydF(f,n))} predicts (${n} × 18.02 g) ÷ ${S.mm(S.hydF(f,n)).toFixed(2)} g × 100 = ${th.toFixed(1)}%.`,"good"); }
   host._hl={M0:()=>M0,MA:()=>MA,pos:()=>POS,place:w=>{ where=w; if(w==="burner"){ heat=4; heated=true; } }};
@@ -9465,7 +9484,11 @@ T.CalLab=function(host,o={}){ let mode=o.mode||"rxn", st=null;
     box.innerHTML=`<div class="da-step"><h4>Calculate with your data</h4>${rows.map(([k,l,m,v,u,sg],i)=>`<div class="t7-calc${i?" locked":""}" data-c="${k}"><div><b>${i+1}.</b> ${l}</div><div class="controls"><span class="mth">${m} =</span><input class="inp" data-sup="1" inputmode="decimal" style="width:130px" aria-label="${l.replace(/<[^>]+>/g,"")}"><b>${u}</b><button class="btn sm" type="button">Check</button></div></div>`).join("")}</div>`;
     const vals={}; rows.forEach(([k,l,m,v,u,sg],i)=>{ const el=box.querySelector(`[data-c="${k}"]`), inp=el.querySelector("input");
       const go=()=>{ let want=v; if(k==="pe") want=Math.abs(vals.hf-334)/334*100; if(k==="qr"||k==="qi") want=-vals.qw; if(k==="dh") want=vals.qr/vals.n/1000; if(k==="hf") want=vals.qi/R.mi;
-        const raw=inp.value; let r=S.chk(raw,want,{tol:.02,minSf:2});
+        const raw=inp.value, C=A.CALC, N=C.keep(R.w,R.dT||1), near0=Math.abs(vals.hf-334);
+        /* accepted answers from the student's own earlier values, or from the notebook values without rounding */
+        const calc={qw:()=>({t:[R.w,4.18,R.dT],N}), qr:()=>({v:[-vals.qw,-qw],N}), qi:()=>({v:[-vals.qw,-qw],N}), n:()=>({t:[st.ms],b:[st.salt[3]],N:3}),
+          dh:()=>[{t:[vals.qr],b:[vals.n,1000],N},{v:[v],N}], hf:()=>[{t:[vals.qi],b:[R.mi],N:C.keep(R.w,R.dT||1,R.mi)},{v:[v],N}], pe:()=>({steps:[()=>near0,x=>x[0]/334,x=>x[1]*100],N:2})}[k]();
+        let r=want===0?S.chk(raw,want,{tol:.02,minSf:2}):C.of(raw,calc);
         if(r!==true&&sg!==false&&want!==0){ const p=A.parseTyped(raw.replace(/−/g,"-")); if(p&&Math.abs(Math.abs(p.v)-Math.abs(want))<=Math.abs(want)*.012&&Math.sign(p.v)!==Math.sign(want)) r="sign"; }
         if(k==="pe"&&r!==true){ const p=A.parseTyped(raw); if(p&&Math.abs(p.v-want)<=.15) r=true; }
         A.markBox(inp,r===true);
@@ -11117,7 +11140,7 @@ G.LawSim=function(host,o={}){ const law=o.law||"boyle", CW=420, CH=420, cx=120, 
         ${ist.length&&ist.length<3?`<p class="muted">Change at least one condition, then save state ${ist.length+1} of 3.</p>`:""}
         <p class="g8-inv-fb" aria-live="polite">${nR>=3?`✔ <b>All three states give the same value, about 8.31 L·kPa/(mol·K).</b> No matter how much gas there is or what its conditions are, ${Fq("PV","nT")} is the same for an ideal gas. This constant is the ideal gas constant, R. In atmospheres, R = 0.0821 L·atm/(mol·K).`:""}</p></div>`;
       A.$$("[data-ci]",gr).forEach(bt=>{ const i=+bt.dataset.ci, inp=gr.querySelector(`.g8-cin[data-i="${i}"]`), r=ist[i], fb=gr.querySelector(".g8-inv-fb"), want=r.P*r.V/(r.n*r.T);
-        const go=()=>{ const res=A.numCheck(inp.value,want,{tol:.02,sf:3}); A.markBox(inp,res===true); if(res!==true){ fb.className="g8-inv-fb bad"; fb.innerHTML= typeof res==="string"? res : "✘ Multiply the pressure by the volume. Then divide by the moles times the Kelvin temperature."; return; } r.R=want; graph(); };
+        const go=()=>{ const res=A.CALC.of(inp.value,[{t:[+r.P.toFixed(1),+r.V.toFixed(2)],b:[+r.n.toFixed(3),Math.round(r.T)],N:3},{v:[want],N:2}]); A.markBox(inp,res===true); if(res!==true){ fb.className="g8-inv-fb bad"; fb.innerHTML= typeof res==="string"? res : "✘ Multiply the pressure by the volume. Then divide by the moles times the Kelvin temperature."; return; } r.R=want; graph(); };
         bt.addEventListener("click",go); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); });
       return; }
     else { const F=(a,b)=>`<span class="cx-frac"><span>${a}</span><span>${b}</span></span>`, s2s=rec.filter(r=>r.lab!=="State 1"), last=s2s.slice(-1)[0];
@@ -11131,7 +11154,7 @@ G.LawSim=function(host,o={}){ const law=o.law||"boyle", CW=420, CH=420, cx=120, 
           <p class="g8-inv-fb" aria-live="polite">${n2>=2&&cmb.got.s1!=null?`✔ <b>Every state gives the same value</b>, about ${fx(cmb.got.s1,3)} kPa·L/K. Pressure, volume and temperature all changed, but ${F("PV","T")} did not. Thus, ${F("P<sub>1</sub>V<sub>1</sub>","T<sub>1</sub>")} = ${F("P<sub>2</sub>V<sub>2</sub>","T<sub>2</sub>")} for a fixed amount of gas.`:last?`Calculate ${F("PV","T")} for state 1 and for at least two different state 2 recordings.`:""}</p></div>`;
       gr.innerHTML=cmp;
       A.$$("[data-c]",gr).forEach(bt=>{ const id=bt.dataset.c, inp=gr.querySelector(`.g8-cin[data-id="${id}"]`), r=id==="s1"?s1:last, fb=gr.querySelector(".g8-inv-fb");
-        const go=()=>{ const res=A.numCheck(inp.value,kOf(r),{tol:.02,sf:3}); A.markBox(inp,res===true); if(res!==true){ fb.className="g8-inv-fb bad"; fb.innerHTML= typeof res==="string"? res : "✘ Multiply the pressure by the volume, then divide by the Kelvin temperature."; return; } cmb.got[id]=kOf(r); cmb.n++; graph(); };
+        const go=()=>{ const res=A.CALC.one(inp.value,[+r.P.toFixed(1),+r.V.toFixed(2)],[Math.round(r.T)],A.CALC.keep(r.P.toFixed(1),r.V.toFixed(2))); A.markBox(inp,res===true); if(res!==true){ fb.className="g8-inv-fb bad"; fb.innerHTML= typeof res==="string"? res : "✘ Multiply the pressure by the volume, then divide by the Kelvin temperature."; return; } cmb.got[id]=kOf(r); cmb.n++; graph(); };
         bt.addEventListener("click",go); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); });
       return; }
     if(INV&&inv.path&&inv.path.length>1) o2.extra=(o2.extra||[]).concat([{pts:inv.path,col:"#F28C28",w:3}]);
@@ -11939,7 +11962,7 @@ S.CopperYieldLab=function(host){ const AL=0.27, THEO=+(AL/26.98*1.5*63.55).toFix
       A.$$("[data-k]",P).forEach(b=>b.onclick=()=>{ dry=b.dataset.k; const water=dry==="wet"?0.135:0; actual=+(THEO-loss+water).toFixed(3); msg(dry==="dry"?"Dried: only copper is left on the paper.":"The paper and copper still hold water, and the balance will count that water as copper.",dry==="dry"?"good":"warn"); step=4; panel(); scene(); }); }
     else if(step===4){ P.innerHTML=`<b>Step 5: Weigh the copper.</b> The balance was zeroed (tared) with a clean, dry filter paper, so it shows the mass of whatever is on the paper.<div class="lg-btns"><button type="button" class="btn" data-r="w">Record the mass</button></div>`; $("w").onclick=()=>{ msg(`Actual yield = ${actual.toFixed(3)} g.`,""); step=5; panel(); }; }
     else if(step===5){ P.innerHTML=`<b>Step 6: Calculate the percent yield.</b><br>Percent yield = (actual yield ÷ theoretical yield) × 100 = (${actual.toFixed(3)} g ÷ ${THEO.toFixed(3)} g) × 100<div class="lg-ans"><input type="text" inputmode="decimal" class="lg-in" data-r="py" aria-label="percent yield"><span>%</span><button type="button" class="btn" data-r="c5">Check Step 6</button></div>`;
-      $("c5").onclick=()=>{ const v=parseFloat($("py").value), pyv=actual/THEO*100, ok=Math.abs(v-pyv)<=0.6||(!!A.CALC&&[THEO,.96,AL/27*1.5*63.55,AL/26.98*1.5*64].some(t=>A.CALC.check($("py").value,actual/t*100,{tol:.01})===true)); A.markBox($("py"),ok); if(!ok){ msg("Divide the actual yield by the theoretical yield, then multiply by 100.","bad"); return; }
+      $("c5").onclick=()=>{ const v=parseFloat($("py").value), pyv=actual/THEO*100, pr=A.CALC.one($("py").value,[actual,100],[THEO],3), ok=pr===true; A.markBox($("py"),ok); if(typeof pr==="string") return msg(pr,"warn"); if(!ok){ msg("Divide the actual yield by the theoretical yield, then multiply by 100.","bad"); return; }
         const why= pyv>100? `Over 100%: the damp copper carried water onto the balance, so the actual yield is too high.` : rinse? `Close to 100%: rinsing and drying kept the losses small. The little copper still lost stayed on the glassware.` : `Below 100%: copper left in the beaker was never weighed.`;
         P.innerHTML=`<b>Percent yield = ${pyv.toFixed(1)}%</b><br>${why}${!rinse&&dry==="wet"?" Here two errors partly cancel: lost copper lowers the mass while water raises it.":""}<div class="lg-btns"><button type="button" class="btn ghost" data-r="again">Try different choices</button></div>`; msg("✔ "+pyv.toFixed(1)+"%","good");
         $("again").onclick=()=>{ step=1; f=0; rinse=null; dry=null; msg("Theoretical yield is still "+THEO.toFixed(3)+" g. Run the reaction again."); panel(); scene(); }; }; } }
@@ -12926,9 +12949,9 @@ AB.TitrationLab=function(host){ const Va=25.0, Mb=0.100; let Ma, Veq, V0, Vb, st
     $("calc").querySelector('[data-r="c1"]').addEventListener("click",()=>{ const el=$("calc").querySelector('[data-r="vl"]'), ok=Math.abs(num(el.value)-VL)<=VL*.003+1e-6; A.markBox(el,ok); if(!ok){ say("Divide the milliliters by 1000 (1 L = 1000 mL).","bad"); return; }
       $("nb").querySelector("table").insertAdjacentHTML("beforeend",`<tr><th>Volume of NaOH used (L)</th><td><span class="t7-val" data-v="${VL}">${VL.toFixed(5).replace(/0+$/,"")} L</span></td></tr>`);
       say("Step 2: moles of NaOH. Drag the values from the notebook into n = MV.","");
-      A.U1.Calc($("calc").querySelector('[data-r="c2"]'),{drag:{src:$("nb"),tip:"Drag each value from the lab notebook into its box."},lhs:{sym:"n",name:"moles of NaOH",unit:"mol"},form:"line",terms:[{sym:"M",name:"molarity of NaOH",unit:"M",val:Mb},"×",{sym:"V",name:"volume of NaOH",unit:"L",val:VL,atol:VL*.002}],ans:n,tol:.01,check:v=>A.lenient(v,n,{sf:3}),ansText:n.toPrecision(3),
+      A.U1.Calc($("calc").querySelector('[data-r="c2"]'),{drag:{src:$("nb"),tip:"Drag each value from the lab notebook into its box."},lhs:{sym:"n",name:"moles of NaOH",unit:"mol"},form:"line",terms:[{sym:"M",name:"molarity of NaOH",unit:"M",val:Mb},"×",{sym:"V",name:"volume of NaOH",unit:"L",val:VL,atol:VL*.002}],ans:n,tol:.01,check:v=>A.CALC.one(v,[Mb,VL],[],3,{sf:3}),ansText:n.toPrecision(3),
         onCorrect:()=>{ say("The equation HCl + NaOH → NaCl + H<sub>2</sub>O shows 1 mol HCl reacts with 1 mol NaOH, so the moles of HCl equal the moles of NaOH. Step 3: the molarity of the acid.","good");
-          A.U1.Calc($("calc").querySelector('[data-r="c3"]'),{drag:{src:$("nb"),extras:[{v:+n.toPrecision(3),html:`${n.toPrecision(3)} mol`}],label:"From Step 2:",tip:"Drag each value from the lab notebook (or Step 2) into its box."},lhs:{sym:"M",name:"molarity of HCl",unit:"M"},form:"frac",num:{sym:"n",name:"moles of HCl",unit:"mol",val:n,atol:n*.01},den:{sym:"V",name:"volume of HCl",unit:"L",val:.025,atol:1e-5},ans:M,check:v=>A.lenient(v,M,{sf:3}),ansText:M.toPrecision(3),
+          A.U1.Calc($("calc").querySelector('[data-r="c3"]'),{drag:{src:$("nb"),extras:[{v:+n.toPrecision(3),html:`${n.toPrecision(3)} mol`}],label:"From Step 2:",tip:"Drag each value from the lab notebook (or Step 2) into its box."},lhs:{sym:"M",name:"molarity of HCl",unit:"M"},form:"frac",num:{sym:"n",name:"moles of HCl",unit:"mol",val:n,atol:n*.01},den:{sym:"V",name:"volume of HCl",unit:"L",val:.025,atol:1e-5},ans:M,check:v=>A.CALC.of(v,[{t:[+n.toPrecision(3)],b:[.025],N:3,sf:3},{v:[M],N:3,sf:3}]),ansText:M.toPrecision(3),
             onCorrect:()=>say(`✔ The HCl is ${M.toPrecision(3)} M. (The bottle’s true value was ${Ma.toFixed(3)} M.)`,"good")}); }}); }); }
   /* dragging bottles */
   A.$$(".tl-bot",host).forEach(b=>b.addEventListener("pointerdown",ev=>{ ev.preventDefault(); if(b.classList.contains("used")) return; const sx=ev.clientX, sy=ev.clientY; let gh=null;
@@ -14183,9 +14206,9 @@ G.lawInv=function(host,law,inv,rec,api){ const C=CFG[law], box=host.querySelecto
       A.markBox(iy,ri>=0); A.markBox(ix,ri>=0);
       if(ri<0){ fb.className="g8-inv-fb bad"; fb.innerHTML=`✘ Those two values are not from the same row of your data table. Copy the ${C.yn} and the ${C.xn} from one row.`; return; }
       if(rowsUsed.includes(ri)){ fb.className="g8-inv-fb bad"; fb.innerHTML=`✘ You already used row ${ri+1}. Pick a different row.`; A.markBox(iy,false); A.markBox(ix,false); return; }
-      const want=law==="boyle"?y*x:y/x, r=A.numCheck(ik.value,want,{tol:.02,sf:3}); A.markBox(ik,r===true);
+      const N=A.CALC.keep(iy.value,ix.value), r=law==="boyle"?A.CALC.one(ik.value,[y,x],[],N):A.CALC.one(ik.value,[y],[x],N); A.markBox(ik,r===true);
       if(r!==true){ fb.className="g8-inv-fb bad"; fb.innerHTML= typeof r==="string"? `✘ ${r}` : law==="boyle"?"✘ Multiply the pressure by the volume.":`✘ Divide the ${C.yn} by the ${C.xn}.`; return; }
-      inv.ks.push({row:ri,k:want});
+      inv.ks.push({row:ri,k:law==="boyle"?y*x:y/x});
       if(inv.ks.length<3){ G.lawInv(host,law,inv,rec,api); return; }
       inv.stage=3; inv.k=rec.reduce((a,rr)=>a+C.k(rr),0)/rec.length; api.table();
       api.msg.innerHTML=`✔ Three different rows, one value: about <b>${kFmt(inv.k)} ${C.ku}</b>. The last column of the table is now filled in for every row.`;
@@ -14212,7 +14235,7 @@ G.lawInv=function(host,law,inv,rec,api){ const C=CFG[law], box=host.querySelecto
       if(!ok){ say(inverse?"✘ The constant goes on top and the new volume goes on the bottom.":`✘ Multiply the constant by the new ${C.xn}: each value goes in its own parentheses.`,"bad"); return; }
       say("✔ The setup is correct. Now calculate.","good"); box.querySelector('[data-r="schk"]').disabled=true; box.querySelector('[data-r="calc"]').hidden=false; box.querySelector('[data-r="calc"] input').focus(); });
     const inp=box.querySelector('[data-r="calc"] input');
-    const chk=()=>{ const want=C.yv(inv.k,inv.target), r=A.numCheck(inp.value,want,{tol:.03,sf:3}); A.markBox(inp,r===true);
+    const chk=()=>{ const kr=parseFloat(kFmt(inv.k)), x=parseFloat(C.xs(inv.target)), sp=k=>inverse?{t:[k],b:[x],N:2}:{t:[k,x],N:2}, r=A.CALC.of(inp.value,[sp(kr),sp(inv.k)]); A.markBox(inp,r===true);
       if(r!==true){ say(typeof r==="string"? r : inverse?`✘ Divide ${kS} by ${xS}.`:`✘ Multiply ${kS} by ${xS}.`,"bad"); return; }
       inv.pred=parseFloat(inp.value); inv.stage=4; G.lawInv(host,law,inv,rec,api); };
     box.querySelector('[data-r="cchk"]').addEventListener("click",chk); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") chk(); }); return; }
@@ -16873,7 +16896,7 @@ L.LinLab=function(host){ let si=0, tr="x", done=false;
     if(!ok){ fb.className="g8-inv-fb bad"; fb.innerHTML="Still curved. Try another choice."; $("k").innerHTML=""; return; }
     fb.className="g8-inv-fb good"; fb.innerHTML=`✔ A straight line with a positive slope that passes through the origin: ${S.y} is directly proportional to ${T[tr].lab(S.x)}, so ${S.law}.`;
     const p=S.xs[2], q=yv(p); $("k").innerHTML=`<p style="margin:6px 0">The slope of this line is the constant, k. Use the point (${+T[tr].f(p).toPrecision(3)}, ${+q.toPrecision(3)}): slope = <span class="mth"><span class="wf"><span>rise</span><span>run</span></span></span>, measured from the origin.</p><span class="gc-row">k = <input class="inp" data-r="kin" inputmode="decimal" style="width:90px" aria-label="slope"> <button class="btn sm" type="button" data-r="kc">Check</button></span><p class="g8-inv-fb" data-r="kfb"></p>`;
-    const kc=()=>{ const r=A.numCheck($("kin").value,S.k,{tol:.02,sf:2}); A.markBox($("kin"),r===true); $("kfb").className="g8-inv-fb "+(r===true?"good":"bad"); $("kfb").innerHTML= r===true? `✔ k = ${S.k}. This is the constant ${S.kname}: it has the same value for every data point.` : typeof r==="string"? r : `Divide the y-value of the point by its x-value.`; };
+    const kc=()=>{ const r=A.CALC.of($("kin").value,[{t:[+q.toPrecision(3)],b:[+T[tr].f(p).toPrecision(3)],N:2},{v:[S.k],N:2}]); A.markBox($("kin"),r===true); $("kfb").className="g8-inv-fb "+(r===true?"good":"bad"); $("kfb").innerHTML= r===true? `✔ k = ${S.k}. This is the constant ${S.kname}: it has the same value for every data point.` : typeof r==="string"? r : `Divide the y-value of the point by its x-value.`; };
     $("kc").addEventListener("click",kc); $("kin").addEventListener("keydown",e=>{ if(e.key==="Enter") kc(); }); }
   $("set").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; si=+b.dataset.i; tr="x"; A.$$('[data-r="set"] button',host).forEach(x=>x.setAttribute("aria-pressed",String(x===b))); draw(); });
   $("tr").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; tr=b.dataset.t; draw(); });
@@ -17221,12 +17244,12 @@ G.GasCollect=function(host){ let yf=.975+Math.random()*.02, m=.035, Tc=22, Pa=10
         if(!okW){ say(`✘ Find ${Tc} °C in the vapor pressure table.`,"bad"); return; } if(!okP){ say(Math.abs(val("p")-Pa)<.06?"✘ That is the total pressure. Subtract the vapor pressure of water.":"✘ Subtract the vapor pressure of water from the air pressure.","bad"); return; }
         done(`<i>P</i><sub>H₂</sub> = ${Pa.toFixed(1)} kPa − ${VP[Tc].toFixed(1)} kPa = ${Ph.toFixed(1)} kPa`); rec.w=VP[Tc].toFixed(1); rec.p=Ph.toFixed(1); vpPick(false); sub=2; step(); }; return; }
     if(sub===2){ el.innerHTML=card(H6(2)+"Get the units ready","The gas constant, <i>R</i> = 8.314 L·kPa/(mol·K), uses liters and kelvin, so the volume and temperature must be in those units before they go into the equation.",`<div class="gc3-row"><i>V</i> = ${V.toFixed(1)} mL × ${F("1 L","1000 mL")} = ${inp("l",100,"volume in liters")} L</div><div class="gc3-row"><i>T</i> = ${Tc} °C + 273 = ${inp("k",80,"temperature in kelvin")} K</div><button type="button" class="btn sm" data-r="c">Check</button>`);
-      $q(el,"c").onclick=()=>{ const r=A.numCheck(box("l").value,V/1000,{tol:.006,sf:3}), okT=Math.abs(val("k")-Tk)<.2; A.markBox(box("l"),r===true); A.markBox(box("k"),okT); if(r!==true){ say(typeof r==="string"?r:"✘ Divide the volume in mL by 1000.","bad"); return; } if(!okT){ say("✘ Add 273 to the Celsius temperature.","bad"); return; } done(`<i>V</i> = ${V.toFixed(1)} mL × ${F("1 L","1000 mL")} = ${(V/1000).toPrecision(3)} L`); done(`<i>T</i> = ${Tc} °C + 273 = ${Tk} K`); sub=3; step(); }; return; }
+      $q(el,"c").onclick=()=>{ const r=A.CALC.one(box("l").value,[V],[1000],3), okT=Math.abs(val("k")-Tk)<.2; A.markBox(box("l"),r===true); A.markBox(box("k"),okT); if(r!==true){ say(typeof r==="string"?r:"✘ Divide the volume in mL by 1000.","bad"); return; } if(!okT){ say("✘ Add 273 to the Celsius temperature.","bad"); return; } done(`<i>V</i> = ${V.toFixed(1)} mL × ${F("1 L","1000 mL")} = ${(V/1000).toPrecision(3)} L`); done(`<i>T</i> = ${Tc} °C + 273 = ${Tk} K`); sub=3; step(); }; return; }
     if(sub===3){ el.innerHTML=card(H6(3)+"Calculate the moles of hydrogen","The ideal gas law, <i>PV</i> = <i>nRT</i>, connects the moles of a gas to its pressure, volume and temperature. Using the pressure of the hydrogen alone makes the answer count only hydrogen molecules. Solving for <i>n</i> gives <i>n</i> = "+F("<i>PV</i>","<i>RT</i>")+".",`<div class="gc3-row"><i>n</i> = ${F(`(${Ph.toFixed(1)} kPa)(${(V/1000).toPrecision(3)} L)`,`(8.314 L·kPa/(mol·K))(${Tk} K)`)} = ${inp("n",120,"moles of hydrogen")} mol</div><button type="button" class="btn sm" data-r="c">Check</button>`);
       $q(el,"c").onclick=()=>{ const r=(A.CALC&&A.CALC.gasN?A.CALC.gasN(box("n").value,nGas,Pa,Ph,Tk):A.numCheck(box("n").value,nGas,{tol:.02,sf:3})); A.markBox(box("n"),r===true); if(r!==true){ say(typeof r==="string"?r:"✘ "+A.SOLVE.slip(num(box("n").value),{ans:nGas,u:"<i>n</i>",num:[[Ph,"the pressure"],[V/1000,"the volume"]],den:[[8.314,"<i>R</i>"],[Tk,"the temperature"]],extra:[[nGas*Pa/Ph,"That number uses the total pressure. Use the pressure of the hydrogen alone."],[nGas*1000,"That number uses milliliters. Use the volume in liters."],[nGas*Tk/Tc,"That number uses the Celsius temperature. Use the kelvin temperature."],[1/nGas,"The division is upside down."]],fall:"Multiply the pressure by the volume, then divide by <i>R</i> times the temperature. Use your calculator’s EE key for scientific notation."}),"bad"); return; }
         done(`<i>n</i> = ${F(`(${Ph.toFixed(1)} kPa)(${(V/1000).toPrecision(3)} L)`,`(8.314 L·kPa/(mol·K))(${Tk} K)`)} = ${sci(nGas)} mol`); rec.n=nGas; sub=4; step(); }; return; }
     if(sub===4){ el.innerHTML=card(H6(4)+"Compare with the magnesium","The balanced equation shows 1 mol of H<sub>2</sub> for every 1 mol of Mg. If the experiment worked, the moles of hydrogen collected should match the moles of magnesium that reacted.",`<div class="gc3-row">moles of Mg = ${m.toFixed(3)} g × ${F("1 mol","24.31 g")} = ${inp("g",120,"moles of magnesium")} mol</div><button type="button" class="btn sm" data-r="c">Check</button>`);
-      $q(el,"c").onclick=()=>{ const r=A.numCheck(box("g").value,nMg,{tol:.02,sf:2}); /* the balance reads the mass to two sig figs */ A.markBox(box("g"),r===true); if(r!==true){ say(typeof r==="string"?r:"✘ Divide the mass of magnesium by its molar mass, 24.31 g/mol.","bad"); return; } done(`moles of Mg = ${m.toFixed(3)} g × ${F("1 mol","24.31 g")} = ${sci(nMg)} mol`); rec.nMg=nMg; sub=5; step(); conclusions(); }; return; }
+      $q(el,"c").onclick=()=>{ const r=A.CALC.one(box("g").value,[m],[24.31],2); /* the balance reads the mass to two sig figs */ A.markBox(box("g"),r===true); if(r!==true){ say(typeof r==="string"?r:"✘ Divide the mass of magnesium by its molar mass, 24.31 g/mol.","bad"); return; } done(`moles of Mg = ${m.toFixed(3)} g × ${F("1 mol","24.31 g")} = ${sci(nMg)} mol`); rec.nMg=nMg; sub=5; step(); conclusions(); }; return; }
     const diff=Math.abs(nGas-nMg)/nMg*100, wrong=Pa*(V/1000)/(8.314*Tk);
     el.innerHTML=card("✔ Results","",`<p>Moles of H<sub>2</sub> collected: <b>${sci(nGas)} mol</b>. Moles of Mg used: <b>${sci(nMg)} mol</b>. They differ by only ${diff.toFixed(1)}%, so the result supports the 1 : 1 mole ratio in the balanced equation. Small differences come from things like a little hydrogen dissolving in the water or an oxide coating on the magnesium.</p><p>If the water vapor had not been subtracted, the calculation would have given ${sci(wrong)} mol, about ${((wrong-nGas)/nGas*100).toFixed(1)}% too much hydrogen. Answer the questions below to finish the lab.</p><button type="button" class="btn ghost sm" data-r="again">Run it again with different conditions</button>`);
     $q(el,"again").onclick=()=>{ stage=0; sub=1; L=0; prog=0; s=27; rec={}; yf=.975+Math.random()*.02; Tc=15+Math.floor(Math.random()*16); Pa=Math.round((99+Math.random()*3.5)*2)/2; fig(0); step(); };
@@ -17740,7 +17763,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
     {type:"mc",stem:"Which number is the largest?",choices:["9.9 × 10<sup>2</sup>","1.0 × 10<sup>3</sup>","8.5 × 10<sup>−4</sup>","5.0 × 10<sup>2</sup>"],ans:2,explain:"Compare the exponents first. 10³ is the largest power of 10, so 1.0 × 10³ (1000) is larger than 990."}
   ];
   X["l-metric"]=[
-    {type:"text",stem:"A bottle of medicine contains 0.250 L of liquid. How many milliliters is this?",unit:"mL",width:100,check:num(250,3),explain:"1 L = 1000 mL, so 0.250 L × 1000 = 250. mL. Converting to a smaller unit gives a larger number."},
+    {type:"text",stem:"A bottle of medicine contains 0.250 L of liquid. How many milliliters is this?",unit:"mL",width:100,calc:{v:[250],N:2},explain:"1 L = 1000 mL, so 0.250 L × 1000 = 250. mL. Converting to a smaller unit gives a larger number."},
     {type:"mc",stem:"A student converts 4.5 g to milligrams and gets 0.0045 mg. Which statement best evaluates the answer?",choices:["Correct, because milli- means one thousandth.","Incorrect, because the student divided instead of multiplying; the answer is 4500 mg.","Incorrect, because the answer should be 45 mg.","Correct, because grams are larger than milligrams."],ans:2,explain:"Going from a larger unit (g) to a smaller unit (mg) means more units: 4.5 g × 1000 mg/g = 4500 mg."}
   ];
   X["l-measure"]=[
@@ -17749,7 +17772,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
   ];
   X["l-accuracy"]=[
     {type:"mc",stem:"Four students measure the density of a metal whose accepted value is 7.87 g/cm³. Which set of results is precise but not accurate?",choices:["7.86, 7.88, 7.87","7.10, 8.60, 7.90","7.42, 7.43, 7.41","6.20, 9.10, 8.30"],ans:3,explain:"7.42, 7.43 and 7.41 agree closely with one another (precise), but all are far from 7.87 (not accurate)."},
-    {type:"text",stem:"A student measures the boiling point of water as 98.6 °C. The accepted value is 100.0 °C. What is the percent error?",unit:"%",width:100,check:v=>{const p=A.parseTyped(String(v));return !!p&&(Math.abs(p.v+1.4)<0.051||Math.abs(p.v-1.4)<0.051);},explain:"(98.6 − 100.0) ÷ 100.0 × 100 = −1.4%. The negative sign shows the measurement was too low."}
+    {type:"text",stem:"A student measures the boiling point of water as 98.6 °C. The accepted value is 100.0 °C. What is the percent error?",unit:"%",width:100,calc:{t:[1.4,100],b:[100],N:2,anySign:1},explain:"(98.6 − 100.0) ÷ 100.0 × 100 = −1.4%. The negative sign shows the measurement was too low."}
   ];
   X["l-sigfigs"]=[
     {type:"mc",stem:"How many significant figures are in the measurement 0.03050 g?",choices:["3","4","5","6"],ans:2,explain:"Leading zeros are not significant. The 3, the sandwiched 0, the 5 and the trailing 0 after the decimal are significant: 4."},
@@ -17761,11 +17784,11 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
   ];
   X["l-temp"]=[
     {type:"mc",stem:"Two cups of water are at 20 °C and 40 °C. Which statement is correct?",choices:["The 40 °C water has twice the average kinetic energy of the 20 °C water.","The 40 °C water has a higher average kinetic energy, but not twice as high.","Both samples have the same average kinetic energy.","The 20 °C water has a higher average kinetic energy."],ans:2,explain:"Average kinetic energy is proportional to Kelvin temperature: 313 K is only about 7% more than 293 K, not double."},
-    {type:"text",stem:"Liquid nitrogen boils at 77 K. What is this temperature in degrees Celsius?",unit:"°C",width:100,check:v=>{const p=A.parseTyped(String(v));return !!p&&Math.abs(p.v+196)<0.6;},explain:"°C = K − 273.15 = 77 − 273.15 = −196 °C."}
+    {type:"text",stem:"Liquid nitrogen boils at 77 K. What is this temperature in degrees Celsius?",unit:"°C",width:100,calc:{v:[-196.15,-196],N:3},explain:"°C = K − 273.15 = 77 − 273.15 = −196 °C."}
   ];
   X["l-convert"]=[
     {type:"mc",stem:"Which conversion factor should be used to change 350 mL into liters?",choices:["1000 mL over 1 L","1 L over 1000 mL","1 mL over 1000 L","1000 L over 1 mL"],ans:2,explain:"The given unit (mL) goes on the bottom so it cancels, and the desired unit (L) goes on top."},
-    {type:"text",stem:"A car’s fuel tank holds 15.0 gallons. How many liters is this? (1 gallon = 3.785 L)",unit:"L",width:100,check:num(15*3.785,3),explain:"15.0 gal × (3.785 L ÷ 1 gal) = 56.8 L."}
+    {type:"text",stem:"A car’s fuel tank holds 15.0 gallons. How many liters is this? (1 gallon = 3.785 L)",unit:"L",width:100,calc:{t:[15,3.785],N:3,sf:3},explain:"15.0 gal × (3.785 L ÷ 1 gal) = 56.8 L."}
   ];
   X["l-method"]=[
     {type:"mc",stem:"A student notices that a puddle disappears faster on sunny days than on cloudy days. Which statement is a hypothesis based on this observation?",choices:["The puddle disappeared by 3:00 p.m.","If water is warmer, then it will evaporate faster.","Water evaporates.","Sunny days are better than cloudy days."],ans:2,explain:"A hypothesis is a testable prediction, often written “If … then …,” that connects a cause to an effect."},
@@ -17813,7 +17836,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
     /*p46*/{type:"mc",stem:"On a cold night, water vapor in the air turns directly into frost on a car window. Which phase change is this, and what happens to energy?",choices:["deposition, and energy is released", "deposition, and energy is absorbed", "sublimation, and energy is released", "sublimation, and energy is absorbed"],ans:1,explain:"Gas → solid is deposition. The particles move closer together, so energy is released."}
   ];
   X["m-density"]=[
-    {type:"text",stem:"A rock with a mass of 52.0 g is placed in a graduated cylinder, and the water level rises from 30.0 mL to 50.0 mL. What is the density of the rock?",unit:"g/mL",width:100,check:num(2.6,3),explain:"V = 50.0 − 30.0 = 20.0 mL; D = 52.0 g ÷ 20.0 mL = 2.60 g/mL."},
+    {type:"text",stem:"A rock with a mass of 52.0 g is placed in a graduated cylinder, and the water level rises from 30.0 mL to 50.0 mL. What is the density of the rock?",unit:"g/mL",width:100,calc:{t:[52],b:[20],N:3,sf:3},explain:"V = 50.0 − 30.0 = 20.0 mL; D = 52.0 g ÷ 20.0 mL = 2.60 g/mL."},
     {type:"mc",stem:"An object has a density of 0.85 g/mL. In which liquid will it sink?",choices:["water, 1.00 g/mL","seawater, 1.03 g/mL","ethanol, 0.79 g/mL","glycerin, 1.26 g/mL"],ans:3,explain:"An object sinks in a liquid that is less dense than the object. Only ethanol (0.79 g/mL) is less dense than 0.85 g/mL."}
   ];
   X["m-separate"]=[
@@ -17847,7 +17870,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
     {type:"mc",stem:"Which pair of atoms are isotopes of one another?",choices:["<sup>14</sup>C and <sup>14</sup>N","<sup>35</sup>Cl and <sup>37</sup>Cl","<sup>40</sup>K and <sup>40</sup>Ca","<sup>16</sup>O and <sup>32</sup>S"],ans:2,explain:"Isotopes have the same element (same protons) but different mass numbers."}
   ];
   X["avgmass"]=[
-    {type:"text",stem:"Element X is 60.0% X-63 (62.93 u) and 40.0% X-65 (64.93 u). What is its average atomic mass?",unit:"u",width:110,check:num(0.6*62.93+0.4*64.93,4),explain:"(62.93)(0.600) + (64.93)(0.400) = 37.76 + 25.97 = 63.73 u."},
+    {type:"text",stem:"Element X is 60.0% X-63 (62.93 u) and 40.0% X-65 (64.93 u). What is its average atomic mass?",unit:"u",width:110,calc:{steps:[()=>62.93*60,()=>64.93*40,v=>v[0]+v[1],v=>v[2]/100],N:3},explain:"(62.93)(0.600) + (64.93)(0.400) = 37.76 + 25.97 = 63.73 u."},
     {type:"mc",stem:"An element has two isotopes, with masses of 10 u and 11 u. Its average atomic mass is 10.81 u. Which isotope is more abundant?",choices:["the 10 u isotope","the 11 u isotope","They are equally abundant.","It cannot be determined."],ans:2,explain:"The average is closer to 11 u, so the heavier isotope must be more common."}
   ];
   X["avgmass-ms"]=[
@@ -17997,7 +18020,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
     {type:"mc",stem:"Which change would turn H<sub>2</sub>O into a different substance?",choices:["writing 2H<sub>2</sub>O","changing the formula to H<sub>2</sub>O<sub>2</sub>","writing H<sub>2</sub>O(g)","writing 3H<sub>2</sub>O"],ans:2,explain:"Changing a subscript changes the substance (H₂O₂ is hydrogen peroxide). Coefficients and phase symbols do not change identity."}
   ];
   X["r-conservation"]=[
-    {type:"text",stem:"When 10.0 g of calcium carbonate is heated, it decomposes into 5.6 g of calcium oxide and carbon dioxide gas. What mass of carbon dioxide is produced?",unit:"g",width:90,check:v=>{const p=A.parseTyped(String(v));return !!p&&Math.abs(p.v-4.4)<0.051;},explain:"Mass is conserved: 10.0 g = 5.6 g + x, so x = 4.4 g."},
+    {type:"text",stem:"When 10.0 g of calcium carbonate is heated, it decomposes into 5.6 g of calcium oxide and carbon dioxide gas. What mass of carbon dioxide is produced?",unit:"g",width:90,calc:{v:[4.4],N:2},explain:"Mass is conserved: 10.0 g = 5.6 g + x, so x = 4.4 g."},
     {type:"mc",stem:"A student burns a candle on a balance in an open room, and the mass reading decreases. Which statement explains this?",choices:["Mass was destroyed by the flame.","The products, carbon dioxide and water vapor, escaped into the air.","The candle turned into energy.","Burning is a physical change."],ans:2,explain:"In an open system, gaseous products leave the balance. In a sealed container, the total mass would not change."}
   ];
   X["r-balancing"]=[
@@ -18038,25 +18061,25 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
 
   /* ---------- Unit 6 ---------- */
   X["s-moles"]=[
-    {type:"text",stem:"How many molecules are in 0.250 mol of water?",unit:"molecules",width:150,check:num(0.25*6.02e23,3),explain:"0.250 mol × (6.02 × 10²³ molecules ÷ 1 mol) = 1.51 × 10²³ molecules."},
+    {type:"text",stem:"How many molecules are in 0.250 mol of water?",unit:"molecules",width:150,calc:{t:[.25,6.02e23],N:3,sf:3},explain:"0.250 mol × (6.02 × 10²³ molecules ÷ 1 mol) = 1.51 × 10²³ molecules."},
     {type:"mc",stem:"In the equation N<sub>2</sub> + 3H<sub>2</sub> → 2NH<sub>3</sub>, what do the coefficients tell us at the macroscopic level?",choices:["1 g of N<sub>2</sub> reacts with 3 g of H<sub>2</sub>.","1 mol of N<sub>2</sub> reacts with 3 mol of H<sub>2</sub> to form 2 mol of NH<sub>3</sub>.","1 L of N<sub>2</sub> forms 2 g of NH<sub>3</sub>.","The masses of the reactants and products are equal to the coefficients."],ans:2,explain:"Coefficients give the ratio of particles, and therefore of moles, never of grams."}
   ];
   X["s-molarmass"]=[
-    {type:"text",stem:"What is the molar mass of calcium hydroxide, Ca(OH)<sub>2</sub>? (Ca = 40.08, O = 16.00, H = 1.01)",unit:"g/mol",width:110,check:v=>(A.parseTyped(String(v))||{}).v===74||A.lenient(v,74.10,{sf:4}),explain:"40.08 + 2(16.00 + 1.01) = 74.10 g/mol."},
-    {type:"text",stem:"How many moles are in 9.00 g of water (18.02 g/mol)?",unit:"mol",width:100,check:v=>A.lenAny(v,[9/18.02,0.5],{sf:3}),explain:"9.00 g ÷ 18.02 g/mol = 0.499 mol."}
+    {type:"text",stem:"What is the molar mass of calcium hydroxide, Ca(OH)<sub>2</sub>? (Ca = 40.08, O = 16.00, H = 1.01)",unit:"g/mol",width:110,calc:{v:[74.1,74],N:2},explain:"40.08 + 2(16.00 + 1.01) = 74.10 g/mol."},
+    {type:"text",stem:"How many moles are in 9.00 g of water (18.02 g/mol)?",unit:"mol",width:100,calc:[{t:[9],b:[18.02],N:3,sf:3},{t:[9],b:[18],N:3}],explain:"9.00 g ÷ 18.02 g/mol = 0.499 mol."}
   ];
   X["s-molvolume"]=[
     {type:"mc",stem:"At STP, which sample occupies the largest volume?",choices:["1.0 mol of He(g)","1.0 mol of O<sub>2</sub>(g)","2.0 mol of H<sub>2</sub>(g)","1.0 mol of H<sub>2</sub>O(l)"],ans:3,explain:"Equal moles of gases fill equal volumes at the same conditions, so 2.0 mol fills twice as much (44.8 L). Liquid water takes up only about 18 mL per mole."},
-    {type:"text",stem:"What volume does 0.400 mol of CO<sub>2</sub> occupy at STP?",unit:"L",width:100,check:num(0.4*22.4,3),explain:"0.400 mol × 22.4 L/mol = 8.96 L."}
+    {type:"text",stem:"What volume does 0.400 mol of CO<sub>2</sub> occupy at STP?",unit:"L",width:100,calc:{t:[.4,22.4],N:3,sf:3},explain:"0.400 mol × 22.4 L/mol = 8.96 L."}
   ];
   X["s-ratios"]=[
-    {type:"text",stem:"In 2C<sub>4</sub>H<sub>10</sub> + 13O<sub>2</sub> → 8CO<sub>2</sub> + 10H<sub>2</sub>O, how many moles of CO<sub>2</sub> form from 3.0 mol of C<sub>4</sub>H<sub>10</sub>?",unit:"mol",width:100,check:num(12,2),explain:"3.0 mol C₄H₁₀ × (8 mol CO₂ ÷ 2 mol C₄H₁₀) = 12 mol CO₂."}
+    {type:"text",stem:"In 2C<sub>4</sub>H<sub>10</sub> + 13O<sub>2</sub> → 8CO<sub>2</sub> + 10H<sub>2</sub>O, how many moles of CO<sub>2</sub> form from 3.0 mol of C<sub>4</sub>H<sub>10</sub>?",unit:"mol",width:100,calc:{v:[12],N:2,sf:2},explain:"3.0 mol C₄H₁₀ × (8 mol CO₂ ÷ 2 mol C₄H₁₀) = 12 mol CO₂."}
   ];
   X["s-multistep"]=[
-    {type:"text",stem:"In 2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O, how many grams of water form from 4.00 g of H<sub>2</sub> (2.02 g/mol)? (H<sub>2</sub>O = 18.02 g/mol)",unit:"g",width:100,check:v=>A.lenAny(v,[4/2.02*18.02,36,4/2.02*18,4/2*18.02],{sf:3}),explain:"4.00 g ÷ 2.02 g/mol = 1.98 mol H₂ → 1.98 mol H₂O (1 : 1) → × 18.02 g/mol = 35.7 g."}
+    {type:"text",stem:"In 2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O, how many grams of water form from 4.00 g of H<sub>2</sub> (2.02 g/mol)? (H<sub>2</sub>O = 18.02 g/mol)",unit:"g",width:100,calc:[{t:[4,18.02],b:[2.02],N:3,sf:3},{t:[4,18],b:[2],N:3,sf:3},{t:[4,18],b:[2.02],N:3,sf:3},{t:[4,18.02],b:[2],N:3,sf:3}],explain:"4.00 g ÷ 2.02 g/mol = 1.98 mol H₂ → 1.98 mol H₂O (1 : 1) → × 18.02 g/mol = 35.7 g."}
   ];
   X["s-percent"]=[
-    {type:"text",stem:"What is the percent by mass of oxygen in CO<sub>2</sub> (44.01 g/mol)? (O = 16.00)",unit:"%",width:100,check:num(32/44.01*100,3),explain:"32.00 ÷ 44.01 × 100 = 72.7%."},
+    {type:"text",stem:"What is the percent by mass of oxygen in CO<sub>2</sub> (44.01 g/mol)? (O = 16.00)",unit:"%",width:100,calc:[{t:[32,100],b:[44.01],N:3,sf:3},{t:[32,100],b:[44],N:3,sf:3}],explain:"32.00 ÷ 44.01 × 100 = 72.7%."},
     {type:"mc",stem:"A student heats a hydrate but stops before all the water is driven off. How does this affect the calculated percent of water?",choices:["It is too high.","It is too low.","It is unaffected.","It becomes negative."],ans:2,explain:"Some water stays in the crystal, so the measured mass of water lost is too small, and the percent of water comes out too low."}
   ];
   X["s-empirical"]=[
@@ -18071,7 +18094,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
     {type:"cr",stem:"A student says the reactant with the smaller mass is always the limiting reagent. Explain why this is not correct.",parts:["Explanation"],model:["Substances react in mole ratios, not mass ratios. A reactant with a small mass may have a small molar mass (many moles), and the coefficients in the equation also change how many moles of each reactant are needed."],noCredit:"An answer that does not mention moles or the mole ratio."}
   ];
   X["s-yield"]=[
-    {type:"text",stem:"A reaction has a theoretical yield of 25.0 g of product, but only 21.5 g is collected. What is the percent yield?",unit:"%",width:100,check:num(86,3),explain:"21.5 g ÷ 25.0 g × 100 = 86.0%."},
+    {type:"text",stem:"A reaction has a theoretical yield of 25.0 g of product, but only 21.5 g is collected. What is the percent yield?",unit:"%",width:100,calc:{t:[21.5,100],b:[25],N:3,sf:3},explain:"21.5 g ÷ 25.0 g × 100 = 86.0%."},
     {type:"mc",stem:"A student reports a percent yield of 108%. Which is the most likely reason?",choices:["Extra product was created in the reaction.","The product was still wet when it was weighed.","Some product spilled.","The limiting reagent was used up."],ans:2,explain:"Mass cannot be created. A yield over 100% usually means the product contained water or impurities."}
   ];
 
@@ -18095,10 +18118,10 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
     {type:"mc",stem:"On a heating curve for water, the temperature stays at 100 °C for several minutes while heat is added. What is the added energy doing?",choices:["increasing the kinetic energy of the molecules","overcoming the attractions between molecules","breaking the O–H bonds in the molecules","raising the temperature of the container"],ans:2,explain:"During a phase change, added energy increases potential energy by separating molecules, not kinetic energy, so the temperature stays constant."}
   ];
   X["t-calc"]=[
-    {type:"text",stem:"How much heat is needed to raise the temperature of 50.0 g of water from 20.0 °C to 30.0 °C? (c = 4.18 J/g·°C)",unit:"J",width:110,check:num(50*4.18*10,3),explain:"q = mcΔT = (50.0 g)(4.18 J/g·°C)(10.0 °C) = 2090 J."}
+    {type:"text",stem:"How much heat is needed to raise the temperature of 50.0 g of water from 20.0 °C to 30.0 °C? (c = 4.18 J/g·°C)",unit:"J",width:110,calc:{t:[50,4.18,10],N:3},explain:"q = mcΔT = (50.0 g)(4.18 J/g·°C)(10.0 °C) = 2090 J."}
   ];
   X["t-calcpc"]=[
-    {type:"text",stem:"How much heat is needed to melt 25.0 g of ice at 0 °C? (H<sub>f</sub> = 334 J/g)",unit:"J",width:110,check:num(25*334,3),explain:"q = mH_f = (25.0 g)(334 J/g) = 8350 J."}
+    {type:"text",stem:"How much heat is needed to melt 25.0 g of ice at 0 °C? (H<sub>f</sub> = 334 J/g)",unit:"J",width:110,calc:{t:[25,334],N:3},explain:"q = mH_f = (25.0 g)(334 J/g) = 8350 J."}
   ];
   X["t-calcsolve"]=[
     /*p46*/{type:"mc",stem:"A 20.0 g ice cube at 0 °C melts in a glass. How much heat does the ice absorb as it melts at 0 °C? (H<sub>f</sub> = 334 J/g)",choices:["16.7 J", "83.6 J", "6,680 J", "45,200 J"],ans:3,explain:"Melting is a solid → liquid change at constant temperature: q = mH<sub>f</sub> = (20.0 g)(334 J/g) = 6,680 J."}
@@ -18136,29 +18159,29 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
   ];
   X["sol-curves"]=[
     {type:"mc",stem:"At 50 °C, the solubility of a salt is 80 g per 100 g of water. A solution contains 60 g of the salt in 100 g of water at 50 °C. How is it described?",choices:["saturated","unsaturated","supersaturated","saturated with solid on the bottom"],ans:2,explain:"60 g is below the 80 g maximum, so more salt can dissolve: unsaturated."},
-    {type:"text",stem:"A salt’s solubility is 40 g per 100 g of water. How many grams dissolve in 250 g of water at the same temperature?",unit:"g",width:90,check:num(100,2),explain:"250 g is 2.5 × 100 g, so 2.5 × 40 g = 100 g."}
+    {type:"text",stem:"A salt’s solubility is 40 g per 100 g of water. How many grams dissolve in 250 g of water at the same temperature?",unit:"g",width:90,calc:{t:[250,40],b:[100],N:2},explain:"250 g is 2.5 × 100 g, so 2.5 × 40 g = 100 g."}
   ];
   X["sol-molarity"]=[
-    {type:"text",stem:"How many grams of NaOH (40.00 g/mol) are needed to make 0.500 L of a 0.200 M solution?",unit:"g",width:100,check:num(4,3),explain:"n = MV = (0.200 mol/L)(0.500 L) = 0.100 mol; 0.100 mol × 40.00 g/mol = 4.00 g."}
+    {type:"text",stem:"How many grams of NaOH (40.00 g/mol) are needed to make 0.500 L of a 0.200 M solution?",unit:"g",width:100,calc:{t:[.2,.5,40],N:3,sf:3},explain:"n = MV = (0.200 mol/L)(0.500 L) = 0.100 mol; 0.100 mol × 40.00 g/mol = 4.00 g."}
   ];
   X["sol-dilution"]=[
-    {type:"text",stem:"What volume of 6.0 M HCl is needed to make 500. mL of 1.5 M HCl?",unit:"mL",width:100,check:num(125,2),explain:"V₁ = M₂V₂ ÷ M₁ = (1.5 M)(500. mL) ÷ 6.0 M = 125 mL (1.3 × 10² mL to 2 significant figures)."}
+    {type:"text",stem:"What volume of 6.0 M HCl is needed to make 500. mL of 1.5 M HCl?",unit:"mL",width:100,calc:{t:[1.5,500],b:[6],N:2},explain:"V₁ = M₂V₂ ÷ M₁ = (1.5 M)(500. mL) ÷ 6.0 M = 125 mL (1.3 × 10² mL to 2 significant figures)."}
   ];
   X["sol-ppm"]=[
-    {type:"text",stem:"A 2000. g sample of well water contains 0.010 g of dissolved iron. What is the concentration of iron in parts per million?",unit:"ppm",width:100,check:num(5,2),explain:"0.010 g ÷ 2000. g × 1,000,000 = 5.0 ppm."}
+    {type:"text",stem:"A 2000. g sample of well water contains 0.010 g of dissolved iron. What is the concentration of iron in parts per million?",unit:"ppm",width:100,calc:{t:[.01,1e6],b:[2000],N:2,sf:2},explain:"0.010 g ÷ 2000. g × 1,000,000 = 5.0 ppm."}
   ];
   X["sol-percent"]=[
-    {type:"text",stem:"What is the percent by mass of sugar in a solution made from 20.0 g of sugar and 80.0 g of water?",unit:"%",width:100,check:num(20,3),explain:"20.0 g ÷ (20.0 g + 80.0 g) × 100 = 20.0%. The whole solution goes in the denominator."}
+    {type:"text",stem:"What is the percent by mass of sugar in a solution made from 20.0 g of sugar and 80.0 g of water?",unit:"%",width:100,calc:{t:[20,100],b:[100],N:3,sf:3},explain:"20.0 g ÷ (20.0 g + 80.0 g) × 100 = 20.0%. The whole solution goes in the denominator."}
   ];
   X["sol-molality"]=[
-    {type:"text",stem:"What is the molality of a solution made by dissolving 0.50 mol of glucose in 250. g of water?",unit:"m",width:100,check:num(2,2),explain:"250. g = 0.250 kg; 0.50 mol ÷ 0.250 kg = 2.0 m."}
+    {type:"text",stem:"What is the molality of a solution made by dissolving 0.50 mol of glucose in 250. g of water?",unit:"m",width:100,calc:{t:[.5],b:[.25],N:2,sf:2},explain:"250. g = 0.250 kg; 0.50 mol ÷ 0.250 kg = 2.0 m."}
   ];
   X["sol-colligative"]=[
     /*p46*/{type:"mc",stem:"Drivers add antifreeze to the water in a car’s radiator. How does the dissolved antifreeze change the water?",choices:["It raises the freezing point and raises the boiling point.", "It raises the freezing point and lowers the boiling point.", "It lowers the freezing point and raises the boiling point.", "It lowers the freezing point and lowers the boiling point."],ans:3,explain:"Dissolved particles lower the freezing point and raise the boiling point, so the liquid does not freeze in winter or boil as easily in summer."},
     {type:"cr",stem:"Explain why a road treated with salt stays wet on a day when the air temperature is −5 °C.",parts:["Explanation"],model:["Dissolved salt ions get in the way of water molecules forming ice crystals, so the salt water freezes at a temperature below 0 °C (freezing point depression). At −5 °C the salt water is still above its freezing point, so it stays liquid."],noCredit:"An answer that says salt “melts ice by heating it” or does not mention the lower freezing point."}
   ];
   X["sol-fpbp"]=[
-    {type:"text",stem:"What is the boiling point of a solution containing 1.00 mol of NaCl dissolved in 1.00 kg of water? (K<sub>b</sub> = 0.512 °C/m)",unit:"°C",width:100,check:v=>{const p=A.parseTyped(String(v));return !!p&&Math.abs(p.v-101.024)<0.03;},explain:"ΔT = iKm = (2)(0.512 °C/m)(1.00 m) = 1.024 °C; boiling point = 100.000 + 1.024 = 101.024 °C."}
+    {type:"text",stem:"What is the boiling point of a solution containing 1.00 mol of NaCl dissolved in 1.00 kg of water? (K<sub>b</sub> = 0.512 °C/m)",unit:"°C",width:100,calc:{v:[101.024],N:4},explain:"ΔT = iKm = (2)(0.512 °C/m)(1.00 m) = 1.024 °C; boiling point = 100.000 + 1.024 = 101.024 °C."}
   ];
 })();
 
@@ -18180,7 +18203,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
     /*p46*/{type:"mc",stem:"A factory makes ammonia with a reaction that has a ΔH of −92 kJ. Under other conditions, the same amount of ammonia breaks back down into nitrogen and hydrogen. What is ΔH when it breaks down?",choices:["−92 kJ", "0 kJ", "+46 kJ", "+92 kJ"],ans:4,explain:"Breaking down is the reverse reaction. It goes from the products back up to the reactants, so the same amount of energy is absorbed instead of released."}
   ];
   X["k-rates"]=[
-    {type:"text",stem:"In a reaction, the concentration of a reactant falls from 0.90 M to 0.30 M in 20. s. What is the average rate at which the reactant is used up?",unit:"M/s",width:110,check:num(0.03,2),explain:"(0.90 − 0.30) M ÷ 20. s = 0.030 M/s."}
+    {type:"text",stem:"In a reaction, the concentration of a reactant falls from 0.90 M to 0.30 M in 20. s. What is the average rate at which the reactant is used up?",unit:"M/s",width:110,calc:{t:[.6],b:[20],N:2,sf:2},explain:"(0.90 − 0.30) M ÷ 20. s = 0.030 M/s."}
   ];
   X["k-ratelaw"]=[
     {type:"mc",stem:"When the concentration of reactant A is doubled, the rate of the reaction becomes 4 times as fast. What is the order of the reaction with respect to A?",choices:["0","1","2","4"],ans:3,explain:"2ⁿ = 4, so n = 2 (second order in A)."}
@@ -18218,7 +18241,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
     {type:"mc",stem:"Which combination always gives a spontaneous change?",choices:["ΔH &gt; 0 and ΔS &lt; 0","ΔH &lt; 0 and ΔS &gt; 0","ΔH &gt; 0 and ΔS &gt; 0","ΔH &lt; 0 and ΔS &lt; 0"],ans:2,explain:"When energy decreases and entropy increases, both driving forces favor the change at every temperature."}
   ];
   X["th-gibbs"]=[
-    {type:"text",stem:"For a reaction, ΔH = +30.0 kJ and ΔS = +0.100 kJ/K. What is ΔG at 400. K?",unit:"kJ",width:100,check:v=>{const p=A.parseTyped(String(v));return !!p&&Math.abs(p.v+10)<0.051;},explain:"ΔG = ΔH − TΔS = 30.0 kJ − (400. K)(0.100 kJ/K) = −10.0 kJ, so the reaction is spontaneous at 400. K."}
+    {type:"text",stem:"For a reaction, ΔH = +30.0 kJ and ΔS = +0.100 kJ/K. What is ΔG at 400. K?",unit:"kJ",width:100,calc:{v:[-10],N:2},explain:"ΔG = ΔH − TΔS = 30.0 kJ − (400. K)(0.100 kJ/K) = −10.0 kJ, so the reaction is spontaneous at 400. K."}
   ];
   X["th-geq"]=[
     {type:"mc",stem:"A reaction has a large negative ΔG°. What does this indicate about its equilibrium constant?",choices:["K is much less than 1.","K is equal to 1.","K is much greater than 1.","K is negative."],ans:3,explain:"A negative ΔG° means products are favored at equilibrium, so K is greater than 1."}
@@ -20235,13 +20258,13 @@ AC.PHCalc=function(host,o={}){ const kinds=o.kinds||["pH"]; let P=null, step=0, 
     pH:()=>{ const m=+(1+Math.random()*8.9).toFixed(1), e=-(2+Math.floor(Math.random()*10)), H=m*Math.pow(10,e), pH=-Math.log10(H);
       return {q:A.CTX.say("ph",{k:"pH",pH,x:sci(H)})||`What is the pH of a solution in which [H⁺] = ${sci(H)} M?`,giv:`[H⁺] = ${sci(H)} M`,f:[0],steps:[["pH",`pH = −log(${sci(H)})`,r2(pH),"",.02]]}; },
     mol:()=>{ const n=+(0.0010+Math.random()*0.02).toFixed(4), V=A.pick([0.250,0.500,1.00,2.00]), M=n/V, pH=-Math.log10(M);
-      return {q:A.CTX.say("ph",{k:"mol",pH,x:n,V:V.toFixed(V<1?3:2)})||`What is the pH of a solution containing ${n} mol of H⁺ dissolved in ${V.toFixed(V<1?3:2)} L of solution?`,giv:`n = ${n} mol H⁺, V = ${V.toFixed(V<1?3:2)} L`,f:[4,0],steps:[["[H⁺] (M)",`M = ${n} mol ÷ ${V} L`,M,"M",.02,"rel"],["pH",`pH = −log[H⁺]`,r2(pH),"",.02]]}; },
+      return {q:A.CTX.say("ph",{k:"mol",pH,x:n,V:V.toFixed(V<1?3:2)})||`What is the pH of a solution containing ${n} mol of H⁺ dissolved in ${V.toFixed(V<1?3:2)} L of solution?`,giv:`n = ${n} mol H⁺, V = ${V.toFixed(V<1?3:2)} L`,f:[4,0],steps:[["[H⁺] (M)",`M = ${n} mol ÷ ${V} L`,M,"M",.02,"rel",{t:[n],b:[V],N:2}],["pH",`pH = −log[H⁺]`,r2(pH),"",.02]]}; },
     H:()=>{ const pH=+(1+Math.random()*12).toFixed(1), H=Math.pow(10,-pH);
-      return {q:A.CTX.say("ph",{k:"H",pH,x:pH.toFixed(1)})||`A solution has a pH of ${pH.toFixed(1)}. What is its concentration of H⁺?`,giv:`pH = ${pH.toFixed(1)}`,f:[0],steps:[["[H⁺] (M)",`[H⁺] = 10<sup>−pH</sup> = 10<sup>−${pH.toFixed(1)}</sup>`,H,"M",.03,"rel"]]}; },
+      return {q:A.CTX.say("ph",{k:"H",pH,x:pH.toFixed(1)})||`A solution has a pH of ${pH.toFixed(1)}. What is its concentration of H⁺?`,giv:`pH = ${pH.toFixed(1)}`,f:[0],steps:[["[H⁺] (M)",`[H⁺] = 10<sup>−pH</sup> = 10<sup>−${pH.toFixed(1)}</sup>`,H,"M",.03,"rel",{v:[H],N:2}]]}; },
     pOH:()=>{ const m=+(1+Math.random()*8.9).toFixed(1), e=-(2+Math.floor(Math.random()*9)), OH=m*Math.pow(10,e), pOH=-Math.log10(OH);
       return {q:A.CTX.say("ph",{k:"pOH",pH:14-pOH,x:sci(OH)})||`If the concentration of OH⁻ in a solution is ${sci(OH)} M, what is the pH of the solution?`,giv:`[OH⁻] = ${sci(OH)} M`,f:[1,2],steps:[["pOH",`pOH = −log(${sci(OH)})`,r2(pOH),"",.02],["pH",`pH = 14 − pOH`,r2(14-r2(pOH)),"",.02]]}; },
     Kw:()=>{ const m=+(1+Math.random()*8.9).toFixed(1), e=-(3+Math.floor(Math.random()*9)), H=m*Math.pow(10,e), OH=1e-14/H;
-      return {q:A.CTX.say("ph",{k:"Kw",pH:-Math.log10(H),x:sci(H)})||`If the concentration of H⁺ in a solution is ${sci(H)} M, what is the concentration of OH⁻?`,giv:`[H⁺] = ${sci(H)} M`,f:[3],steps:[["[OH⁻] (M)",`1.0 × 10⁻¹⁴ = (${sci(H)})[OH⁻]`,OH,"M",.02,"rel"]]}; }};
+      return {q:A.CTX.say("ph",{k:"Kw",pH:-Math.log10(H),x:sci(H)})||`If the concentration of H⁺ in a solution is ${sci(H)} M, what is the concentration of OH⁻?`,giv:`[H⁺] = ${sci(H)} M`,f:[3],steps:[["[OH⁻] (M)",`1.0 × 10⁻¹⁴ = (${sci(H)})[OH⁻]`,OH,"M",.02,"rel",{t:[1e-14],b:[H],N:2}]]}; }};
   function next(){ g.fresh(); g.msg(""); H.reset(); const k=only==="all"?A.pick(kinds):only; P=GEN[k](); step=0;
     g.stage.innerHTML=`<div class="qp"><small>Problem</small><div class="qp-t">${P.q}</div></div>
      <div class="s6-flow ac-steps"><div class="ac-st"><b>1. Write down the given information.</b><div class="muted">${P.giv}</div></div>
@@ -20253,7 +20276,7 @@ AC.PHCalc=function(host,o={}){ const kinds=o.kinds||["pH"]; let P=null, step=0, 
       else { b.classList.add("wrong"); g.lose(); H.miss("f","That formula does not connect the given quantity to the unknown.",{setup:"choose the formula that has both the given quantity and the unknown in it",fill:()=>P.f.forEach(fi=>{ const bb=g.stage.querySelector(`[data-r="f"] button[data-i="${fi}"]`); bb&&!bb.classList.contains("right")&&bb.click(); })}); } }));
     P.steps.forEach((s,i)=>{ const box=g.stage.querySelector(`[data-s="${i}"]`), inp=box.querySelector("input"), go=()=>{ const v=AC.num(inp.value); if(!isFinite(v)){ g.msg("Type a number, for example 3.2e-4 or 3.2 x 10^-4.","warn"); return; }
         const pv=(P._v||[])[i-1], w2=(i>0&&s[0]==="pH"&&P.steps[i-1][5]==="rel"&&pv>0)? -Math.log10(pv) : null;
-        const rc= s[5]==="rel"&&A.CALC? A.CALC.check(inp.value,s[2],{tol:s[4],minSf:2}) : null; if(typeof rc==="string"&&A.CALC.isPrompted(inp)){ A.markBox(inp,null); g.msg(rc,"warn"); return; } const ok= s[5]==="rel"? (rc!=null? rc===true : Math.abs(v-s[2])<=Math.abs(s[2])*s[4]) : (Math.abs(v-s[2])<=s[4]+1e-9||(w2!=null&&Math.abs(v-w2)<=s[4]/2+.005+1e-9)); if(ok) (P._v=P._v||[])[i]=v; A.markBox(inp,ok);
+        const rc= s[5]==="rel"&&A.CALC? A.CALC.of(inp.value,s[6]) : null; if(typeof rc==="string"&&A.CALC.isPrompted(inp)){ A.markBox(inp,null); g.msg(rc,"warn"); return; } const ok= s[5]==="rel"? (rc!=null? rc===true : Math.abs(v-s[2])<=Math.abs(s[2])*s[4]) : (Math.abs(v-s[2])<=s[4]+1e-9||(w2!=null&&Math.abs(v-w2)<=s[4]/2+.005+1e-9)); if(ok) (P._v=P._v||[])[i]=v; A.markBox(inp,ok);
         if(!ok){ const m=s[0].startsWith("p")? (Math.abs(v+s[2])<=s[4]+1e-9?"Check the sign: pH = −log[H⁺], so the log of a small number is negative and the pH is positive.":Math.abs(v-s[2])<=.06?"Round to two decimal places.":"Recheck the calculation"+(s[1].includes("14")?": pH = 14 − pOH.":" with the formula above.")) : (v>0&&Math.abs(Math.log10(v/s[2]))>.9?"Check the exponent of 10 in your answer.":"Recheck the calculation with the formula above. Keep two or three significant figures."); if(m==="Round to two decimal places."){ A.markBox(inp,null); g.msg("Your number is close. Round pH and pOH to two decimal places.","warn"); return; } g.lose(); H.miss("s"+i,m,{setup:s[1],fill:()=>{ inp.value= s[5]==="rel"? A.HELP.ans(s[2],2) : s[2].toFixed(2); A.markBox(inp,null); go(); }}); return; }
         inp.disabled=true; if(i<P.steps.length-1){ open(i+1); g.msg("✔ "+s[0]+" = "+(s[5]==="rel"?sci(s[2],2):s[2].toFixed(2))+(s[3]?" "+s[3]:""),"good"); } else { H.win(); g.msg("✔ "+s[0]+" = "+(s[5]==="rel"?sci(s[2],2):s[2].toFixed(2))+(s[3]?" "+s[3]:"")+".","good"); H.done(); } };
       box.querySelector("button").addEventListener("click",go); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); }); }
@@ -29988,6 +30011,7 @@ const ECOL=e=>(B&&B.ATC&&B.ATC[e])||(R&&R.col?R.col(e):"#9aa7ad");
   /* ---- the older helpers, now one rule set ---- */
   const L0=A.lenient;
   A.lenient=(str,exact,o={})=>{ const s=clean(str); if(!s) return "Type your answer as a number.";
+    if(o.calc){ const r=C.grade(s,o.calc); if(r.ask) note(s); return r.ask||r.ok; }  /* accepted answers worked out from the numbers of the question */
     const oo={sf:o.sf, dp:o.dp, testSf:o.testSf, minSf:o.minSf};
     if(o.dp!=null&&o.sf==null){ const w0=Math.abs(Array.isArray(exact)?exact[0]:exact); oo.abs=Math.max(1.01*Math.pow(10,-o.dp), w0*.005); }  /* decimal-place answers: about one unit in the last place (temperatures pass abs .16 for 273 vs 273.15) */
     if(o.tol!=null) oo.tol=o.tol; if(o.abs!=null) oo.abs=o.abs; if(o.early) oo.early=o.early;
@@ -30007,7 +30031,7 @@ const ECOL=e=>(B&&B.ATC&&B.ATC[e])||(R&&R.col?R.col(e):"#9aa7ad");
 
 
   /* every answer a student gets by rounding each middle step (levels: sig figs, null = not rounded) */
-  const rs=(x,n)=>n?+Number(x).toPrecision(n):x;
+  const rs=(x,n)=>n?+(Number(x)*(1+1e-12)).toPrecision(n):x; /* a 5 rounds up, as students do it by hand */
   C.paths=(steps,levels=[null,3,2])=>{ const res=[]; const go=(i,vals)=>{ if(i===steps.length){ res.push(vals[vals.length-1]); return; } for(const n of levels){ let v; try{ v=rs(steps[i](vals),n); }catch(e){ return; } go(i+1,vals.concat([v])); } }; go(0,[]); return res.filter(isFinite); };
   /* Dec 26: rounding limits that come from the question, not a fixed percent.
      s = {t:[numbers multiplied], b:[numbers divided by], N}   or {sum:[[count, mass],...], N}   or a list of these when more than one setup is right.
@@ -30018,6 +30042,7 @@ const ECOL=e=>(B&&B.ATC&&B.ATC[e])||(R&&R.col?R.col(e):"#9aa7ad");
   C.sfOf=(...a)=>Math.min(...a.map(x=>String(x).replace(/[^\d.]/g,"").replace(/^[0.]+/,"").replace(".","").length));
   C.roundTip=N=>`Your answer is close, but it was rounded too much. Keep at least ${N} significant figure${N>1?"s":""} in each step.`;
   C.reach=(s,L)=>{ const out=new Set(), add=v=>{ if(isFinite(v)) out.add(+v.toPrecision(10)); };
+    if(s.v) return s.v.slice(); if(s.steps) return [...new Set(C.paths(s.steps,L).map(v=>+v.toPrecision(10)))];
     if(s.sum){ const go=(i,v)=>{ if(i===s.sum.length) return add(v); const [n,m]=s.sum[i]; [m,+m.toFixed(1),Math.round(m)].forEach(x=>go(i+1,v+n*x)); }; go(0,0); return [...out]; }
     const seen=new Set(), go=I=>{ const k=I.map(x=>x[0].toPrecision(9)+x[1]).sort().join(); if(seen.has(k)) return; seen.add(k); if(I.length===1){ if(I[0][1]) add(I[0][0]); return; }
       for(let i=0;i<I.length;i++) for(let j=i+1;j<I.length;j++){ const [x,X]=I[i], [y,Y]=I[j], v=X===Y?x*y:X?x/y:y/x, rest=I.filter((q,n)=>n!==i&&n!==j); L.forEach(n=>go(rest.concat([[rs(v,n),X||Y]]))); } };
@@ -30026,6 +30051,22 @@ const ECOL=e=>(B&&B.ATC&&B.ATC[e])||(R&&R.col?R.col(e):"#9aa7ad");
     for(const s of S0) if(C.reach(s,[null,s.N,s.N+1]).some(v=>eq(v,s.N))) return true;
     for(const s of S0){ const L=[null]; for(let n=1;n<=s.N;n++) L.push(n); if(C.reach(s,L).some(v=>eq(v,-1))) return C.roundTip(s.N); }
     const s=S0[0], w=s.sum?s.sum.reduce((a,x)=>a+x[0]*x[1],0):s.t.reduce((a,x)=>a*x,1)/(s.b||[]).reduce((a,x)=>a*x,1), h=C.check(raw,w,{tol:.002}); return typeof h==="string"&&/sign|power/.test(h)?h:false; };
+  /* Grades a question that carries its own numbers: calc = one spec for C.reach, or a list when more than one setup is right.
+     Two more kinds of spec: {steps:[functions of the earlier steps], N} for sums and roots, and {v:[exact answers], N}.
+     sf: the number of significant figures to ask for (leave it out when they don't matter). anySign: the sign doesn't matter.
+     Returns {ok:true}, {ask: a prompt, not a try} or {ok:false, miss: the hint}. */
+  C.grade=(raw,calc)=>{ const S=[].concat(calc), p=A.parseTyped(clean(raw)); if(!p||!isFinite(p.v)) return {ask:A.numMsg(raw)}; const x=S[0].anySign?Math.abs(p.v):p.v, sf=S[0].sf;
+    const hits=(y,s)=>{ const L=s._r||(s._r=C.reach(s,[null,s.N,s.N+1])), few=C.sfOf(p.v)<s.N; return L.some(v=>{ if(Math.abs(y-v)<=Math.abs(v)*1e-6) return true; if(!s.v&&!few&&Math.abs(y-v)<=Math.abs(v)*.001) return true; for(let n=s.N;n<=7;n++) if(Math.abs(y-rs(v,n))<=Math.abs(v)*1e-6) return true; return false; }); };
+    if(S.some(s=>hits(x,s))){ const [lo,hi]=sfRange(clean(raw)); if(sf&&lo>sf&&hi>sf) return {ask:`Your number is right. Now round it to ${plural(sf)}.`}; if(sf&&hi<sf) return {ask:`Your number is right, but it is rounded too much. Give it to ${plural(sf)}.`}; return {ok:true}; }
+    if(S.some(s=>{ const L=[null]; for(let n=1;n<=s.N;n++) L.push(n); const w=s._r[0]; if(L.some(n=>n&&s._r.some(v=>Math.abs(x-rs(v,n))<=Math.abs(v)*1e-6))) return true; return Math.abs(x-w)<=Math.abs(w)*.1&&C.reach(s,L).some(v=>{ for(let n=1;n<=7;n++) if(Math.abs(x-rs(v,n))<=Math.abs(v)*1e-6) return true; return false; }); })) return {ask:C.roundTip(S[0].N)};
+    if(S.some(s=>hits(-x,s))) return {ok:false,miss:"Check the sign of your answer."};
+    if(x) for(const k of [-6,-5,-4,-3,-2,-1,1,2,3,4,5,6]) if(S.some(s=>hits(x*Math.pow(10,k),s))) return {ok:false,miss:"That is off by a power of 10. Check your exponent or decimal point."};
+    return {ok:false,miss:"Check your setup, then your calculation."}; };
+  /* The same grading for a lab or game box: tops ÷ bottoms, from the numbers the student sees. figs = the values that decide how many figures to keep (2 to 3; default: all of them).
+     Returns true, false or a prompt, like A.numCheck. */
+  C.keep=(...a)=>Math.max(2,Math.min(3,C.sfOf(...a)));
+  C.one=(raw,t,b=[],N=3,o={})=>A.lenient(raw,null,{calc:Object.assign({t,b,N},o)});
+  C.of=(raw,calc)=>A.lenient(raw,null,{calc});
   /* answers made by rounding a middle step to 2 sig figs (beyond the 2% range): these count as right */
   const G=A.U8, T=A.U7;
   const gasVal=(Pb,k,c)=>{ const q=Pb.g[k]; if(!q||(Pb.cons&&k[0]===Pb.cons)) return 1; let [v,u]=q; if(u==="°C") v+=c; if(k[0]==="P"&&u!==Pb.pUnit) v=u==="atm"?v*101.3:v/101.3; return v; };
@@ -30038,12 +30079,10 @@ const ECOL=e=>(B&&B.ATC&&B.ATC[e])||(R&&R.col?R.col(e):"#9aa7ad");
       return P.unk==="q"? C.paths([()=>v.m[0]*v.c[0], x=>x[0]*dT],[null,2]) : C.paths([()=>v.c[0]*dT, x=>v.q[0]/x[0]],[null,2]); }catch(e){ return []; } };
   /* Dec 25: conversion chains (start × tops ÷ bottoms), one rounding after each factor */
   C.earlyChain=(start,tops,bots)=>{ try{ const st=[]; tops.forEach((t,i)=>st.push(v=>(i?v[v.length-1]:start)*t/bots[i])); return C.paths(st); }catch(e){ return []; } };
-  /* Dec 25: moles of gas collected over water, n = PV/RT. Rounding PV or PV/R counts (early); 273 or 273.15 and R = 8.31 or 8.314 count.
-     An answer made with the total pressure (forgot to subtract water's vapor pressure, 2-4% off) is wrong when it is closer to that than to the right answer. */
-  C.gasN=(raw,n,Pa,Ph,Tk)=>{ const VL=n*8.314*Tk/Ph, mk=P=>{ const o=[]; for(const R of [8.314,8.31]) for(const T of [Tk,Tk+.15]) o.push(...C.paths([()=>P*VL, v=>v[0]/R, v=>v[1]/T],[null,4,3]), ...C.paths([()=>R*T, v=>P*VL/v[0]],[null,4,3])); return o; };
-    const two=[]; for(const R of [8.314,8.31]) for(const T of [Tk,Tk+.15]) two.push(...C.paths([()=>Ph*VL, v=>v[0]/R, v=>v[1]/T],[null,3,2]));
-    const early=mk(Ph).concat(two), wrong=mk(Pa), r=A.numCheck(raw,n,{tol:.02,sf:3,early}); if(r!==true) return r; const p=A.parseTyped(raw); if(!p) return r;
-    const near=(a,l)=>l.some(e=>Math.abs(a-e)<=Math.abs(e)*.003); return near(p.v,wrong)&&!near(p.v,early)? false : true; };
+  /* Dec 25: moles of gas collected over water, n = PV/RT. Rounding any step to 3 or more figures counts; 273 or 273.15 and R = 8.31 or 8.314 count.
+     An answer made with the total pressure (forgot to subtract water's vapor pressure, 2-4% off) is a mistake, not a rounding prompt. */
+  C.gasN=(raw,n,Pa,Ph,Tk)=>{ const VL=+(n*8.314*Tk/Ph).toPrecision(8), mk=P=>[8.314,8.31].flatMap(R=>[Tk,Tk+.15].map(T=>({t:[P,VL],b:[R,T],N:3}))), r=C.of(raw,mk(Ph)); if(r===true) return r;
+    return C.grade(raw,mk(Pa)).ok===true? false : r; };
   /* problem generators: skip number sets where a common mistake lands within 9% of the right answer (early-rounding answers reach about 8%) */
   const far=(ans,bad)=>bad.every(b=>!isFinite(b)||Math.abs(b/ans-1)>.09);
   if(G&&G.gasProblem){ const g0=G.gasProblem; G.gasProblem=function(){ let Pb; for(let t=0;t<60;t++){ Pb=g0.apply(this,arguments); try{
@@ -31238,9 +31277,14 @@ S0.game=function(host,def){
         const cards=Object.entries(Pb.g).filter(([k])=>keys.includes(k)).map(([k,q])=>({id:k,html:ov[k]||S0.q(q)})).concat(Array.from({length:def.nUnk?def.nUnk(S):1},(_,i)=>({id:i?"unk"+i:"unk",html:"?"})));
         const srcs=A.$$(".t7-prob .t7-val",g.stage).map(el=>{ const k=el.dataset.k; if(!k||used.has(k)||ov[k]||!(k==="unk"||keys.includes(k)||/^x\d/.test(k))) return null; used.add(k); return {id:k,el,html:k==="unk"?"?":el.innerHTML}; }  /* the card reads exactly as the problem does (50.0 mL keeps its zero) */).filter(Boolean);
         dd=A.TextDrag({root:g.root,pool:body.querySelector('[data-r="pool"]'),targets:A.$$(".g8-slot",body).map(el=>({el,id:el.dataset.s})),sources:srcs,extras:cards.filter(c=>!used.has(c.id)),onChange:()=>{ ctl.reopen(); A.$$(".g8-slot",body).forEach(x=>x.classList.remove("bad")); }}); },
+      /* a unit typed after the number ("547 mL") moves to the unit box, unless that box already holds a different unit */
+      split(body,k){ const n=body.querySelector(`[data-sv="n-${k}"]`), u=body.querySelector(`[data-sv="u-${k}"]`); if(!n||!u) return;
+        const m=n.value.trim().match(/^([-+−–]?\s*(?:\d[\d,]*\.?\d*|\.\d+)(?:\s*[x×*]\s*10\s*\^?\s*[-+−–⁻]?[\d⁰-⁹]+|e[-+]?\d+)?)\s*([a-zµ°º%].*)$/i); if(!m) return;
+        const w=m[2].trim().replace(/\.$/,""); if(!u.value.trim()) u.value=w; else if(S0.normU(u.value)!==S0.normU(w)) return; n.value=m[1].trim(); },
       read(k,S,body){ if(S.level!=="hard"){ const pl=dd.placement(); const id=Object.keys(pl).find(i=>pl[i]===k); return id? (/^unk/.test(id)?"?":id) : null; }
         const n=(body.querySelector(`[data-sv="n-${k}"]`).value||"").trim(), u=(body.querySelector(`[data-sv="u-${k}"]`).value||"").trim(); if(n==="?") return "?"; if(!n) return null; return {v:num(n),u:S0.normU(u)}; },
       check(s,S,body){ const Pb=S.Pb; let bad=null; S.kT={};
+        if(S.level==="hard") A.$$("[data-s]",body).forEach(el=>TYPES.givens.split(body,el.dataset.s));
         if(A.$$("[data-s]",body).every(el=>TYPES.givens.read(el.dataset.s,S,body)==null)) return {prompt:S.level==="hard"?"Type the values from the problem into the table first.":"Drag the values from the problem into the table first."};
         A.$$("[data-s]",body).forEach(el=>{ const k=el.dataset.s, r=TYPES.givens.read(k,S,body), want=def.want? def.want(k,S) : Pb.unk===k? "?" : Pb.g[k]||null; let ok;
           if(want==="?") ok=r==="?"; else if(!want) ok=r==null; else if(S.level!=="hard") ok=r===k;
@@ -31268,7 +31312,7 @@ S0.game=function(host,def){
       wire(s,S,body,ctl){ const L=TYPES.convert.list(s,S); L.forEach((c,i)=>{ if(c.su) setup(body.querySelector(`[data-su="${i}"]`),s.id+i,c.su,()=>{ const all=L.every((d,j)=>d.su?S.su[s.id+j]&&S.su[s.id+j].v!=null:body.querySelector(`[data-sv="cv${j}"]`).value.trim()); if(all&&!S.done[s.id]) ctl.check(); }); }); },
       check(s,S,body){ const L=TYPES.convert.list(s,S), B=L.map((c,i)=>c.su?null:body.querySelector(`[data-sv="cv${i}"]`)); let ok=true;
         if(B.some(b=>b&&!b.value.trim())) return {prompt:B.filter(Boolean).length>1?"Type a number in every box first.":"Type a number in the box first."};
-        L.forEach((c,i)=>{ if(c.su) return; const inp=B[i], v=num(inp.value), good=c.ans.some(a=>near(v,a,c.rel??.01,c.abs||0)); A.markBox(inp,good); if(good) S.conv[c.k]=[v,c.to,inp.value.trim(),c.ans]; else ok=false; });
+        L.forEach((c,i)=>{ if(c.su) return; const inp=B[i], v=num(inp.value), good=c.ans.some(a=>near(v,a,c.rel??.002,c.abs||0)); A.markBox(inp,good); if(good) S.conv[c.k]=[v,c.to,inp.value.trim(),c.ans]; else ok=false; });
         if(!ok) return {ok:false,msg:s.hint?s.hint(S):"Check the conversion."};
         if(L.some((c,i)=>c.su&&S.su[s.id+i].v==null)) return L.some((c,i)=>!c.su)?{prompt:"Finish the other conversion in this step too."}:{wait:1};
         L.forEach((c,i)=>{ if(c.su) S.conv[c.k]=[S.su[s.id+i].v,c.to,S.su[s.id+i].t,c.ans,c.sf]; }); return {ok:true,msg:s.good?s.good(S):null}; },
@@ -31307,7 +31351,7 @@ S0.GAMES.ideal={ key:"ideal",
       right:S=>S.Pb.pu==="atm"?"0.08206":"8.314", bad:S=>`The pressure in this problem is in ${S.Pb.pu}, so R must use ${S.Pb.pu}.`, good:()=>"✔ R matches the pressure unit. Now Step 3.",
       setup:S=>`Look at the pressure unit in the problem: ${S.Pb.pu}.`},
     {id:"u",type:"convert",title:"Make sure the units are correct",
-      list:S=>{ const Pb=S.Pb, L=[]; if(Pb.g.T&&Pb.g.T[1]==="°C"&&!(S.kT&&S.kT.T!=null)) L.push({k:"T",eq:`T = ${Pb.g.T[0]} °C + 273 =`,eqHard:`T = ${Pb.g.T[0]} °C =`,ans:[Pb.g.T[0]+273,Pb.g.T[0]+273.15],to:"K",abs:.6});
+      list:S=>{ const Pb=S.Pb, L=[]; if(Pb.g.T&&Pb.g.T[1]==="°C"&&!(S.kT&&S.kT.T!=null)) L.push({k:"T",eq:`T = ${Pb.g.T[0]} °C + 273 =`,eqHard:`T = ${Pb.g.T[0]} °C =`,ans:[Pb.g.T[0]+273,Pb.g.T[0]+273.15],to:"K",rel:0,abs:.051});
         if(Pb.g.n&&Pb.g.n[1]==="g") L.push({k:"n",ans:[Pb.g.n[0]/Pb.gas[1],Pb.g.n[0]/Math.round(Pb.gas[1])],to:"mol",sf:Math.min(4,A.U0?A.U0.sigCount(String(Pb.g.n[0])):3),su:{title:"Convert the mass of the gas to moles",start:S0.qty({...S,conv:{}},"n",{s:Pb.gas[0],n:"mass of the gas"}),factors:[[{t:"1",u:"mol",s:Pb.gas[0]},{t:Pb.gas[1].toFixed(2),u:"g",s:Pb.gas[0],or:[Math.round(Pb.gas[1])]}]],want:{u:"mol",s:Pb.gas[0]}}}); return L; },
       none:S=>(S.kT&&S.kT.T!=null?"You already converted the temperature to kelvin in Step 1. ":"")+"The units already match R: volume in liters, amount in moles, temperature in kelvin.",
       hint:()=>"Kelvin = °C + 273. To find moles, divide the grams by the molar mass.", good:()=>"✔ The units match R. Substitute and solve (Step 4).",
@@ -31343,7 +31387,7 @@ S0.gasDef=function(o={}){ const ONLY=o.only||null, VARS=ONLY?LAWV[ONLY]:["P","V"
     givDone:()=>`✔ The given variables and the unknown are correct. Now check the ${ONLY==="boyle"?"pressure units":"temperatures"} (Step 2).`,
     steps:()=>[
       {id:"kel",type:"convert",title:ONLY==="boyle"?"If necessary, convert the pressures to the same unit":"If necessary, convert all temperatures to kelvin",
-        list:S=>{ const Pb=S.Pb, L=[]; ["T1","T2"].forEach(k=>{ const q=Pb.g[k]; if(q&&q[1]==="°C"&&!(S.kT&&S.kT[k]!=null)) L.push({k,eq:`${lab(k)} = ${q[0]} °C + 273 =`,eqHard:`${lab(k)} = ${q[0]} °C =`,ans:[q[0]+273,q[0]+273.15],to:"K",abs:.6}); });
+        list:S=>{ const Pb=S.Pb, L=[]; ["T1","T2"].forEach(k=>{ const q=Pb.g[k]; if(q&&q[1]==="°C"&&!(S.kT&&S.kT[k]!=null)) L.push({k,eq:`${lab(k)} = ${q[0]} °C + 273 =`,eqHard:`${lab(k)} = ${q[0]} °C =`,ans:[q[0]+273,q[0]+273.15],to:"K",rel:0,abs:.051}); });
           if(Pb.g.P1&&Pb.g.P2&&Pb.g.P1[1]!==Pb.g.P2[1]){ const q=Pb.g.P1; L.push({k:"P1",ans:[q[1]==="atm"?q[0]*101.3:q[0]/101.3,q[1]==="atm"?q[0]*101.325:q[0]/101.325],to:Pb.g.P2[1],su:{title:`Convert the initial pressure to ${Pb.g.P2[1]}`,start:S0.qty({...S,conv:{}},"P1",{n:"initial pressure"}),factors:[(a=>q[1]==="atm"?a:a.reverse())([{t:"101.3",u:"kPa",or:[101.325]},{t:"1",u:"atm"}])],want:{u:Pb.g.P2[1]}}}); } return L; },
         none:S=>{ const Pb=S.Pb, anyT=Pb.g.T1||Pb.g.T2; return (S.kT&&Object.keys(S.kT).length? "You already converted the temperatures to kelvin in Step 1, so this step is done." : !anyT? (ONLY==="boyle"?"Boyle’s law has no temperatures, so there is nothing to convert.":"No temperatures are given, so there is nothing to convert.") : "The temperatures are already in kelvin.")+(Pb.g.P1&&Pb.g.P2?" Both pressures use the same unit.":""); },
         hint:S=>S.Pb.g.P1&&S.Pb.g.P2&&S.Pb.g.P1[1]!==S.Pb.g.P2[1]?"Add 273 to a Celsius temperature to get kelvin. 1 atm = 101.3 kPa.":"Add 273 to a Celsius temperature to get kelvin.",
@@ -31576,9 +31620,9 @@ S0.grahamDef=function(){
     givBad:(k,want,r,S)=> want==="?"? "This is what the question asks for, so it goes in as ?." : k==="Ra"? `Put the given rate with the gas it belongs to (${S.Pb.ga.f}).` : S.level==="hard"? `Use the molar mass you calculated in Step 1 for ${(k==="Ma"?S.Pb.ga:S.Pb.gb).f}, with its unit.` : `Find the molar mass of ${(k==="Ma"?S.Pb.ga:S.Pb.gb).f} in the problem.`,
     givDone:()=>"✔ Your list is right. Now choose gas 1 and gas 2.",
     stepsFor(Pb,lv){ const ga=Pb.ga, gb=Pb.gb, g1=S=>S.pick.g1||"a", G1=S=>g1(S)==="a"?ga:gb, G2=S=>g1(S)==="a"?gb:ga, k1=S=>"M"+g1(S), k2=S=>g1(S)==="a"?"Mb":"Ma";
-      const L=[];
+      const L=[], U=A.U6, mm=x=>{ try{ const p=U.parse(x.f.replace(/<[^>]+>/g,"").replace(/[₀-₉]/g,d=>"₀₁₂₃₄₅₆₇₈₉".indexOf(d))), l=A.CALC.reach({sum:Object.entries(p).map(([e,n])=>[n,U.am(e)])}); return [x.M,Math.round(x.M),...l.filter(v=>isFinite(v)&&Math.abs(v-x.M)<=x.M*.03).flatMap(v=>[v,+v.toFixed(1)])]; }catch(e){ return [x.M,Math.round(x.M),+x.M.toFixed(1)]; } };
       if(lv==="hard") L.push({id:"mm",type:"convert",title:"Calculate the molar mass of each gas",
-        list:()=>[[ga,"Ma"],[gb,"Mb"]].map(([x,k])=>({k,lab:`Molar mass of ${x.f}`,eq:"M =",ans:[x.M,Math.round(x.M)],to:"g/mol",rel:.006})),
+        list:()=>[[ga,"Ma"],[gb,"Mb"]].map(([x,k])=>({k,lab:`Molar mass of ${x.f}`,eq:"M =",ans:mm(x),to:"g/mol",rel:3e-4})),
         hint:()=>"Add the atomic masses of every atom in the formula: for example, NH₃ = 14.01 + 3(1.01) = 17.04 g/mol. You may round each atomic mass to a whole number.",
         good:()=>"✔ Both molar masses are correct. Now list the given variables (Step 2).", setup:()=>"Molar mass = the sum of the atomic masses from the periodic table."});
       L.push({id:"g1",type:"choose",title:"Choose gas 1 and gas 2",tip:"Either gas can be gas 1. Keep the same choice for the rest of the problem.",
@@ -31593,7 +31637,7 @@ S0.grahamDef=function(){
           const vars={M1:M(a),M2:M(b)}; if(Pb.type==="ratio"){ vars.x={h:lv==="hard"?"x":FR(rate(G[a].f),rate(G[b].f)),n:"how many times as fast"}; return {formula:"x = √(M2 / M1)",find:"x",vars}; }
           vars.r1=a==="a"?S0.qty(S,"Ra",Rt("a")):{...Rt("b"),u:"mol/s"}; vars.r2=a==="a"?{...Rt("b"),u:"mol/s"}:S0.qty(S,"Ra",Rt("a")); return {formula:"r1 / r2 = √(M2 / M1)",find:a==="a"?"r2":"r1",vars,ans:{unit:true}}; }});
       if(Pb.type==="ratio") L.push({id:"fin",type:"convert",title:"Write the final answer",
-        list:S=>[{k:"fin",eq:`${ga.f} effuses`,ans:[Pb.ans].concat(S.answer? [g1(S)==="a"? S.answer : 1/S.answer] : []),to:`times as fast as ${gb.f}`,rel:.02}],
+        list:S=>[{k:"fin",eq:`${ga.f} effuses`,ans:[Pb.ans].concat(S.answer? [g1(S)==="a"? S.answer : 1/S.answer] : []).flatMap(v=>[v,+v.toPrecision(2),+v.toPrecision(3)]),to:`times as fast as ${gb.f}`,rel:.002}],
         hint:S=> g1(S)==="a"? "Use your answer from the step before." : `Your answer to the step before is the rate of ${gb.f} divided by the rate of ${ga.f}. The question asks for the reverse, so divide 1 by that answer.`,
         setup:()=>`The question asks for rate of ${ga.f} ÷ rate of ${gb.f}.`});
       return L; },
@@ -31705,7 +31749,7 @@ TB.percentDef=(o={})=>({ hostKey:"_pc", hook:gp=>({f:()=>gp().f,e:()=>gp().e}), 
     {k:"whole",ok:(V,raw)=>{ const r=sumOK(raw,TB.rowTotal(P.f,V)); return typeof r==="string"? `Molar mass: ${r}` : r; },bad:()=>"The whole is the sum of the last column (the molar mass).",setup:V=>`${S.order(P.f).map(x=>V.raw("t"+x)).join(" + ")} = ?`,fill:V=>f2(TB.rowTotal(P.f,V))},
     {k:"part",ok:(V,raw)=>chk(raw,V.n("t"+e),{tol:.003,minSf:1})===true,bad:V=>`The part is the mass of ${e} in one mole: the highlighted row (${V.raw("t"+e)}).`,setup:()=>`Copy the last box of the ${e} row.`,fill:V=>V.raw("t"+e)},
     {k:"whole2",ok:(V,raw)=>chk(raw,V.n("whole"),{tol:.003,minSf:1})===true,bad:()=>"The whole is the molar mass you just added up.",setup:()=>"Copy the molar mass from the bottom of the table.",fill:V=>V.raw("whole")},
-    {k:"pct",ok:(V,raw)=>{ const r=chk(raw,V.n("part")/V.n("whole2")*100,{tol:.02}); return r; },bad:()=>"Recheck the calculation. Divide the part by the whole, then multiply by 100.",setup:V=>`(${V.raw("part")} ÷ ${V.raw("whole2")}) × 100 = ?`,fill:V=>(V.n("part")/V.n("whole2")*100).toFixed(1)}]); },
+    {k:"pct",ok:(V,raw)=>{ return A.CALC.one(raw,[V.n("part"),100],[V.n("whole2")],A.CALC.keep(V.raw("part"),V.raw("whole2"))); },bad:()=>"Recheck the calculation. Divide the part by the whole, then multiply by 100.",setup:V=>`(${V.raw("part")} ÷ ${V.raw("whole2")}) × 100 = ?`,fill:V=>(V.n("part")/V.n("whole2")*100).toFixed(1)}]); },
   live(P,V,g){ const f=P.f, e=P.e, p=S.parse(f), els=S.order(f), ok=TB.rowsOK(f,V), M=els.reduce((s0,x)=>s0+p[x]*S.am(x),0), b=g.stage.querySelector('[data-r="bar"]'); if(!b||!S.pie) return;
     b.innerHTML=S.pie(els.map(x=>({name:x,val:ok.includes(x)?`${V.n("t"+x).toFixed(2)} g`:"",v:p[x]*S.am(x),col:ECOL(x),skip:!ok.includes(x),hi:x===e,cls:"s6-grow"})),{tot:M,noPct:1,title:`One mole of ${S.svgTxt(S.f(f))}: the ${e} part is outlined in orange`,aria:`Mass of each element in one mole of ${f}`}); },
   finish(P,V,g){ const pct=V.n("part")/V.n("whole2")*100, b=g.stage.querySelector('[data-r="bar"]'); if(b&&S.pctBar) b.innerHTML=S.pctBar(P.f);
@@ -31777,10 +31821,10 @@ TB.pctEmpDef=()=>({ hostKey:"_pe", newLabel:"New compound",
       <div class="qc-o" style="justify-content:center"><button type="button" data-choice="yn" data-v="y">Yes: round each ratio</button><button type="button" data-choice="yn" data-v="n">No: multiply first</button></div>
       <div data-r="s5"></div></div>`; },
   wire:(P,i)=>{ if(i.dataset.k==="f") i.addEventListener("input",()=>B.autoSub&&B.autoSub(i)); },
-  boxes:P=>{ const {c,E}=P; const L=[];
+  boxes:P=>{ const {c,E}=P; const L=[], p1=e=>c.find(x=>x[0]===e)[1].toFixed(1);
     c.forEach(([e,p])=>L.push({k:"g"+e,ok:(V,raw)=>chk(raw,p,{tol:.001,minSf:1})===true,bad:()=>`Step 1: recheck the mass of ${e}. How many grams of ${e} are in 100 g of the compound?`,setup:()=>`${p.toFixed(1)}% of 100 g = ${p.toFixed(1)} g of ${e}`,fill:()=>p}));
     E.forEach(e=>{ L.push({k:"a"+e,ok:V=>amOK(e,V.n("a"+e)),bad:V=>`Step 2: ${S.amMiss(e,V.n("a"+e))}`,setup:()=>`The mass of 1 mol of ${e} is ${S.am(e).toFixed(2)} g.`,fill:()=>S.am(e).toFixed(2)});
-      L.push({k:"m"+e,ok:(V,raw)=>{ const r=chk(raw,V.n("g"+e)/V.n("a"+e),{tol:.03}); return typeof r==="string"? `Step 2, ${e}: ${r}` : r; },bad:()=>`Step 2: recheck the moles of ${e}. Divide the mass by the atomic mass.`,setup:V=>`${V.raw("g"+e)} × 1 ÷ ${V.raw("a"+e)} = ?`,fill:V=>(V.n("g"+e)/V.n("a"+e)).toPrecision(3)}); });
+      L.push({k:"m"+e,ok:(V,raw)=>{ const r=A.CALC.one(raw,[V.n("g"+e)],[V.n("a"+e)],A.CALC.keep(p1(e))); return typeof r==="string"? `Step 2, ${e}: ${r}` : r; },bad:()=>`Step 2: recheck the moles of ${e}. Divide the mass by the atomic mass.`,setup:V=>`${V.raw("g"+e)} × 1 ÷ ${V.raw("a"+e)} = ?`,fill:V=>(V.n("g"+e)/V.n("a"+e)).toPrecision(3)}); });
     const mol=V=>E.map(e=>V.n("m"+e)), mn=V=>Math.min(...mol(V));
     L.push({k:"min",ok:(V,raw)=>chk(raw,mn(V),{tol:.001,minSf:1})===true,bad:()=>"Step 3: the smallest number of moles is the smallest value you found in Step 2.",fill:V=>V.raw("m"+E[mol(V).indexOf(mn(V))])});
     E.forEach(e=>L.push({k:"r"+e,ok:V=>{ const w=V.n("m"+e)/V.n("min"), x=V.n("r"+e); return x!=null&&Math.abs(x-w)<=Math.max(.06,w*.03); },bad:()=>`Step 3: divide the moles of ${e} by the smallest number of moles. Keep two decimal places, and do not round to a whole number yet.`,setup:V=>`${V.raw("m"+e)} ÷ ${V.raw("min")} = ?`,fill:V=>(V.n("m"+e)/V.n("min")).toFixed(2)}));
@@ -31868,7 +31912,7 @@ A.DRILL={
     const first=w=>Array.isArray(w)? w[0] : w;
     function check(){ if(inp.disabled) return; const raw=inp.value; if(!raw.trim()){ g.msg(d.empty||"Type your answer in the box first.","warn"); inp.focus(); return; }
       const p=A.parseTyped(String(raw).replace(/[−–]/g,"-")); const want=W();
-      let r= d.judge? d.judge(raw,p) : (p? A.CALC.check(raw,want,Object.assign({tol:.02,minSf:2},d.o||{})) : false);
+      let r= d.judge? d.judge(raw,p) : p&&d.calc? A.CALC.of(raw,d.calc) : (p? A.CALC.check(raw,want,Object.assign({tol:.02,minSf:2},d.o||{})) : false);
       if(typeof r==="string"&&(d.judge||!A.CALC.isPrompted||A.CALC.isPrompted(inp))){ A.markBox(inp,null); g.msg(r,"warn"); return; }
       const slip= typeof r==="string"? r : "";
       if(r===true){ A.markBox(inp,true); inp.disabled=true; btn.disabled=true; H.ok(id); d.onRight&&d.onRight(p); return; }
@@ -31995,7 +32039,7 @@ T.DeltaHGame=function(host){ let cur=null, mode="easy";
     if(mode==="easy"){ const opts=A.shuffle([...new Map([cur.nH,-cur.nH,cur.dH*(cur.rev?-1:1),cur.nH*(cur.f===1?2:1/cur.f)].concat([cur.dH]).map(x=>[+x.toFixed(2),x])).values()]).slice(0,4);
       if(!opts.some(x=>Math.abs(x-cur.nH)<1e-6)) opts[0]=cur.nH;
       A.DRILL.choice(g,H,box,{options:A.shuffle(opts).map(x=>({html:fm(x),v:x,ok:Math.abs(x-cur.nH)<1e-6})),hint:()=>hint,setup,onRight:done}); }
-    else A.DRILL.box(g,H,box,{pre:"ΔH =",unit:"kJ",label:"new delta H",want:cur.nH,o:{tol:.005},hint:()=>hint,setup,put:String(+cur.nH.toFixed(2)),empty:"Type a number, with a negative sign if ΔH is negative.",onRight:done}); }
+    else A.DRILL.box(g,H,box,{pre:"ΔH =",unit:"kJ",label:"new delta H",want:cur.nH,calc:{v:[cur.nH],N:3},hint:()=>hint,setup,put:String(+cur.nH.toFixed(2)),empty:"Type a number, with a negative sign if ΔH is negative.",onRight:done}); }
   host._dh={P:()=>cur,help:()=>H};
   next(); };
 V2.deltaH=1; }
@@ -32038,7 +32082,6 @@ if(NUC){
 /* ---------- 2. Mystery Rate Law Lab: solve for k one step at a time ---------- */
 const sci=v=>{ if(!isFinite(v)||v<=0) return String(v); const e=Math.floor(Math.log10(v)), m=v/Math.pow(10,e); return e>=-2&&e<=2?(+v.toPrecision(3)).toString():`${m.toFixed(2)} × 10<sup>${String(e).replace("-","−")}</sup>`; };
 const num=s=>{ s=String(s||"").replace(/\s+/g,"").replace(/×|x|\*/g,"x").replace(/[−–]/g,"-"); let m=s.match(/^([-+]?[0-9.]+)x10\^?([-+]?\d+)$/i); if(m) return +m[1]*Math.pow(10,+m[2]); m=s.match(/^([-+]?[0-9.]+(?:e[-+]?\d+)?)/i); return m?+m[1]:NaN; };
-const near=(raw,want,tol)=>{ if(A.CALC&&A.CALC.check){ const r=A.CALC.check(raw,want,{tol}); return r===true; } const v=num(raw); return isFinite(v)&&Math.abs(v-want)<=Math.abs(want)*tol; };
 if(K&&K.RateLawLab&&!K.RateLawLab._kstep){ const old=K.RateLawLab;
   K.RateLawLab=function(host){ const r=old.apply(this,arguments); const api=host._rl2; if(!api) return r;
     const card=host.querySelector(".t7-card"); if(!card) return r;
@@ -32059,9 +32102,9 @@ if(K&&K.RateLawLab&&!K.RateLawLab._kstep){ const old=K.RateLawLab;
       const q=k=>box.querySelector(`[data-k="${k}"]`);
       q("tr").addEventListener("click",e=>{ const bt=e.target.closest("button"); if(!bt) return; tr=+bt.dataset.v; s1=false; paint(); });
       const say=(k,ok,msg)=>{ const f=q(k); f.className="kst-fb "+(ok?"good":"bad"); f.innerHTML=msg; };
-      q("c1").onclick=()=>{ if(near(q("c").value,conc,.03)){ s1=true; const keep=q("c").value; paint(); q("c").value=keep; say("f1",true,"Right."); q("k").focus(); }
+      q("c1").onclick=()=>{ const rp=(x,k)=>Array(k).fill(+x.toFixed(2)), cr=m+n===0?A.CALC.of(q("c").value,{v:[1],N:1}):A.CALC.one(q("c").value,[...rp(a,m),...rp(b,n)],[],2); if(typeof cr==="string") return say("f1",false,cr); if(cr===true){ s1=true; const keep=q("c").value; paint(); q("c").value=keep; say("f1",true,"Right."); q("k").focus(); }
         else say("f1",false,m+n===0?"With both orders 0, the concentration part is 1.":`Raise each concentration to its order first, then multiply: ${[m?`${a.toFixed(2)}${m>1?`<sup>${m}</sup>`:""}`:"",n?`${b.toFixed(2)}${n>1?`<sup>${n}</sup>`:""}`:""].filter(Boolean).join(" × ")}.`); };
-      q("k1").onclick=()=>{ if(near(q("k").value,kk,.04)){ say("f2",true,`Right: k = ${sci(kk)}. It has been copied into the k box above. Press Check there to test your whole rate law.`); const ki=host.querySelector('[data-r="k"]'); if(ki){ ki.value=q("k").value; ki.dispatchEvent(new Event("input",{bubbles:true})); } }
+      q("k1").onclick=()=>{ const kr=A.CALC.of(q("k").value,[{t:[rt],b:[conc],N:2},{t:[+rt.toPrecision(3)],b:[+conc.toPrecision(2)],N:2}]); if(typeof kr==="string") return say("f2",false,kr); if(kr===true){ say("f2",true,`Right: k = ${sci(kk)}. It has been copied into the k box above. Press Check there to test your whole rate law.`); const ki=host.querySelector('[data-r="k"]'); if(ki){ ki.value=q("k").value; ki.dispatchEvent(new Event("input",{bubbles:true})); } }
         else say("f2",false,"Divide the rate by the number from step 3 (not the other way around)."); };
       [["c","c1"],["k","k1"]].forEach(([i,bn])=>q(i).addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); q(bn).click(); } }));
     }
@@ -34392,7 +34435,7 @@ F.combined=function(lab,{api,finish,task,LAST}){ const q=s=>lab.querySelector(s)
     if(step===1){ box.innerHTML=head(1,"Collect data: record three states of the gas.")+`<div class="g8-inv-dots">${[0,1,2].map(i=>`<i class="${i<S.length?"on":""}"></i>`).join("")}<small>${S.length} of 3 states</small></div>`; return; }
     if(step===2){ const i=ks.length; box.innerHTML=head(2,`Calculate ${PVT} for State ${i+1}. Use the values in the data table.`)+`<div class="g8-inv-in">${m(fr("PV","T")+" =")}${setup(`${m("(")}${inp("P","pressure")}${m("kPa)(")}${inp("V","volume",70)}${m("L)")}`,`${inp("T","temperature",70)}${m("K")}`)}</div><div class="g8-inv-in">${m("=")}${inp("k","value of PV over T",96)}${m(U)}<button type="button" class="btn sm">Check</button></div><p class="g8-inv-fb" aria-live="polite"></p>`;
       const e=k=>box.querySelector(`[data-v="${k}"]`), go=()=>{ const r=S[i]; if(["P","V","T","k"].some(k=>!e(k).value.trim())) return fb("Fill in every box.","warn"); const L=["P","V","T"].map(k=>{ const g=near(parseFloat(e(k).value),+(k==="T"?r.T:r[k])); A.markBox(e(k),g); return g; });
-        if(L.includes(false)) return fb(`✘ Copy the pressure, volume and temperature from the State ${i+1} row.`,"bad"); const z=A.numCheck(e("k").value,kOf(r),{tol:.02,sf:3}); A.markBox(e("k"),z===true); if(z!==true) return fb(typeof z==="string"?z:"✘ Multiply the pressure by the volume. Then divide by the Kelvin temperature.","bad"); ks.push(kOf(r)); if(ks.length===3) step=3; draw(); };
+        if(L.includes(false)) return fb(`✘ Copy the pressure, volume and temperature from the State ${i+1} row.`,"bad"); const z=A.CALC.one(e("k").value,[+r.P.toFixed(1),+r.V.toFixed(2)],[Math.round(r.T)],A.CALC.keep(r.P.toFixed(1),r.V.toFixed(2))); A.markBox(e("k"),z===true); if(z!==true) return fb(typeof z==="string"?z:"✘ Multiply the pressure by the volume. Then divide by the Kelvin temperature.","bad"); ks.push(kOf(r)); if(ks.length===3) step=3; draw(); };
       box.querySelector("button").addEventListener("click",go); e("k").addEventListener("keydown",v=>{ if(v.key==="Enter") go(); }); return; }
     if(step===3){ box.innerHTML=head(3,`Look at the three values of ${PVT} in your data table. What do they show?`)+`<div class="g8-inv-ch">${A.shuffle([[`${PVT} is constant.`,1],[`${PVT} increases when the temperature increases.`,0],[`${PVT} increases when the volume decreases.`,0]]).map(([t,k])=>`<button type="button" class="btn ghost" data-ok="${k}">${t}</button>`).join("")}</div><p class="g8-inv-fb" aria-live="polite"></p>`;
       box.querySelectorAll("[data-ok]").forEach(b=>b.addEventListener("click",()=>{ if(b.dataset.ok==="1"){ step=4; test=TG.find(t=>!S.some(r=>near(r.V,t[0])&&near(r.T,t[1]))); draw(); } else{ b.classList.add("no"); b.disabled=true; fb("✘ Compare the values in the last column of the data table.","bad"); } })); return; }
@@ -34405,7 +34448,7 @@ F.combined=function(lab,{api,finish,task,LAST}){ const q=s=>lab.querySelector(s)
       CH.forEach(b=>b.addEventListener("click",()=>{ if(b.dataset.ok!=="1"){ b.classList.add("no"); b.disabled=true; return fb(`✘ ${m("P")} is multiplied by ${m("V")} and divided by ${m("T")}. Undo both steps.`,"bad"); } CH.forEach(x=>{ x.disabled=true; if(x!==b) x.style.display="none"; }); b.classList.add("std-ok"); sub.hidden=false; fb("","");
         td=G.anyOrder(A.TextDrag({root:box,sources:["k","V","T"].map(id=>({id,el:box.querySelector(`[data-s="${id}"]`)})),targets:[...box.querySelectorAll(".g8-slot")].map(el=>({el,id:el.dataset.t})),onChange:()=>{}}),["k","T"]); }));
       box.querySelector('[data-r="schk"]').addEventListener("click",e=>{ const at={}; Object.entries(td.placement()).forEach(([id,sl])=>{ if(sl) at[sl]=id; }); if(!at.k||!at.T||!at.V) return fb("Drag a value into each box first.","warn"); td.mark((c,sl)=>sl===c.id); if(["k","T","V"].some(i=>at[i]!==i)) return fb("✘ The constant and the temperature are multiplied on top. Divide by the volume.","bad"); fb("✔ The setup is correct. Now calculate.","good"); e.currentTarget.disabled=true; cal.hidden=false; pi.focus({preventScroll:true}); });
-      const go=()=>{ const z=A.numCheck(pi.value,k*T1/V,{tol:.03,sf:3}); A.markBox(pi,z===true); if(z!==true) return fb(typeof z==="string"?z:"✘ Multiply the constant by the temperature. Then divide by the volume.","bad"); pred=parseFloat(pi.value); draw(); }; box.querySelector('[data-r="cchk"]').addEventListener("click",go); pi.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); return; }
+      const go=()=>{ const z=A.CALC.of(pi.value,[{t:[+k.toFixed(3),T1],b:[V],N:A.CALC.keep(k.toFixed(3),V.toFixed(2))},{t:[k,T1],b:[V],N:3}]); A.markBox(pi,z===true); if(z!==true) return fb(typeof z==="string"?z:"✘ Multiply the constant by the temperature. Then divide by the volume.","bad"); pred=parseFloat(pi.value); draw(); }; box.querySelector('[data-r="cchk"]').addEventListener("click",go); pi.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); return; }
     if(!meas){ box.innerHTML=head(4,`Your prediction: ${pred} kPa. Now test it. Set the volume to ${test[0].toFixed(2)} L and the temperature to ${test[1]} K. Then press Record the test.`); return; }
     const d=Math.abs(meas.P-pred)/meas.P*100; box.innerHTML=`<div class="g8-inv-h done"><span class="g8-inv-n">Investigation complete</span><b>Predicted ${pred} kPa · measured ${meas.P.toFixed(1)} kPa (${d<.05?"a match":d.toFixed(1)+"% apart"})</b></div><p class="g8-inv-tip">You can use this relationship to calculate one value when you know the others. Press Clear to start again with new states.</p>`; }
   btn.addEventListener("click",()=>{ const {P,V,T}=api.get(), r={P,V,T}; note("");
@@ -37116,7 +37159,7 @@ T.mount=(host,o)=>{ const tb=el("table","tb"+(o.head===false?" tb-plain":"")), c
   host.append(tb); arrange(tb,o); const w=slide(tb); if(o.note) w.append(el("p","tb-note",o.note));
   let msg=null; const say=(k,t)=>{ if(msg){ msg.className="tb-m "+k; msg.innerHTML=t; } };
   const place=b=>{ const h=plain((cols[b.c]&&cols[b.c].t)||""), rn=b.nm.split(", ")[0]; return rn&&h&&rn!==h?`${h}, ${rn}`:h||rn; };
-  const test=b=>{ const raw=b.i.value.trim(), v=b.v; if(typeof v.ans==="function") return v.ans(raw); const p=A.parseTyped?A.parseTyped(raw):{v:parseFloat(raw.replace(/[−–]/g,"-").replace(/,/g,""))}; if(!p||!isFinite(p.v)) return A.numMsg(raw,"Type a number."); const L=Array.isArray(v.ans)?v.ans:[v.ans];
+  const test=b=>{ const raw=b.i.value.trim(), v=b.v; if(typeof v.ans==="function") return v.ans(raw); if(v.calc&&A.CALC) return A.CALC.of(raw,v.calc); const p=A.parseTyped?A.parseTyped(raw):{v:parseFloat(raw.replace(/[−–]/g,"-").replace(/,/g,""))}; if(!p||!isFinite(p.v)) return A.numMsg(raw,"Type a number."); const L=Array.isArray(v.ans)?v.ans:[v.ans];
     if(v.abs!=null) return L.some(a=>Math.abs(p.v-a)<=v.abs+1e-9); if(v.exact||!A.CALC) return L.some(a=>Math.abs(p.v-a)<1e-9*Math.max(1,Math.abs(a))); return A.CALC.check(raw,L); };
   const api={el:tb,get done(){ return finished; },set(r,c,h){ const td=grid[r][c], i=td.querySelector("input"); if(i) i.value=plain(String(h)); else td.innerHTML=h; return api; },value:(r,c)=>{ const i=grid[r][c].querySelector("input"); return i?i.value.trim():c_text(grid[r][c]); },values:()=>grid.map(R=>R.map(td=>{ const i=td.querySelector("input"); return i?i.value.trim():c_text(td); })),
     check(){ const open=boxes.filter(b=>!b.right), typed=open.filter(b=>b.i.value.trim()); if(!open.length) return true; if(!typed.length){ say("warn","Type your values first."); open[0].i.focus(); return false; }
