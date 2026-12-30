@@ -115,8 +115,8 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=202ac386d1"></script>
-<script src="title-cards.js?v=f183a921fb"></script>
+<script src="site.js?v=a104aa3d7d"></script>
+<script src="title-cards.js?v=775e789ec1"></script>
 <script src="folds.js?v=6d3a58032a"></script>
 <script>(function(){
 
@@ -183,7 +183,7 @@ A.SymbolGame(A.$("#writer-host"),{kind:"isotope"});
 A.VocabCheck(A.$("#vc-host"),[{"s": "Atoms of the same element with different numbers of neutrons are ___.", "a": "isotopes"}, {"s": "Isotopes of an element have the same number of ___.", "a": "protons"}, {"s": "Isotopes of an element have different ___ numbers.", "a": "mass"}]);
 A.QSet(A.$("#qs"),[
  {type:"mc",stem:"Which pair of atoms are isotopes of the same element?",choices:[A.iso({A:14,Z:6,sym:"C"})+" and "+A.iso({A:14,Z:7,sym:"N"}),A.iso({A:35,Z:17,sym:"Cl"})+" and "+A.iso({A:37,Z:17,sym:"Cl"}),A.iso({A:40,Z:18,sym:"Ar"})+" and "+A.iso({A:40,Z:20,sym:"Ca"}),A.iso({A:16,Z:8,sym:"O"})+" and "+A.iso({A:16,Z:8,sym:"O"})],ans:2,explain:"Cl-35 and Cl-37 have the same atomic number (17) but different mass numbers.",why:{0:"Different atomic numbers mean different elements.",2:"Different atomic numbers mean different elements.",3:"These are the same isotope."}},
- {type:"mc",stem:"Isotopes of an element have the same number of protons but a different number of",choices:["electrons","neutrons","energy levels","valence electrons"],ans:2,explain:"Isotopes differ only in neutrons, which changes the mass number."},
+ {type:"mc",stem:"Isotopes of an element have the same number of protons but a different number of",choices:["electrons","valence electrons","energy levels","neutrons"],ans:4,explain:"Isotopes differ only in neutrons, which changes the mass number."},
  {type:"mc",stem:"Carbon-12 and carbon-14 have similar chemical properties because they have the same",choices:["mass number","number of neutrons","number of electrons","nuclear stability"],ans:3,explain:"Chemical properties depend on electrons, especially the outermost ones. Both isotopes have 6 electrons (2-4)."},
  {type:"num",stem:"How many <b>neutrons</b> are in an atom of "+A.hy("chlorine",37)+"?",ans:20,tol:0,explain:"Chlorine’s atomic number is 17. Neutrons = 37 − 17 = 20."},
  {type:"mc",stem:"An atom of "+A.hy("magnesium",26)+" and an atom of "+A.hy("magnesium",24)+" differ in their",choices:["number of protons","number of electrons","number of neutrons","atomic number"],ans:3,explain:"Both have 12 protons and 12 electrons. Mg-26 has 14 neutrons and Mg-24 has 12."},

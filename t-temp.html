@@ -176,8 +176,8 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=202ac386d1"></script>
-<script src="title-cards.js?v=f183a921fb"></script>
+<script src="site.js?v=a104aa3d7d"></script>
+<script src="title-cards.js?v=775e789ec1"></script>
 <script src="folds.js?v=6d3a58032a"></script>
 <script src="math-line.js?v=0de38dbe3b"></script>
 <script src="setup.js?v=d06b56227c"></script>
@@ -221,7 +221,7 @@ L.TempGame(A.$("#tc-host"));
 T.TriThermo(A.$("#tri-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "A measurement of the average kinetic energy of the particles in a sample is ___.", "a": "temperature"}, {"s": "The lowest possible temperature, 0 K, is ___.", "a": "absolute zero"}, {"s": "Temperature is measured with a ___.", "a": "thermometer"}, {"s": "The temperature scale that starts at 0 K is the ___.", "a": "Kelvin scale"}]);
 A.QSet(A.$("#qs"),[
- {type:"mc",stem:"Temperature is a measure of the",choices:["total energy of a sample","average kinetic energy of the particles in a sample","heat stored in a sample","potential energy of the particles in a sample"],ans:2,explain:"Temperature measures the average kinetic energy of the particles."},
+ {type:"mc",stem:"Temperature is a measure of the",choices:["total energy of a sample","potential energy of the particles in a sample","heat stored in a sample","average kinetic energy of the particles in a sample"],ans:4,explain:"Temperature measures the average kinetic energy of the particles."},
  {type:"text",stem:"A healthy person has a body temperature of 37 °C. Convert this temperature to kelvin.",unit:"K",width:110,check:v=>A.lenient(v,310.15,{dp:0}),explain:"K = 37 + 273.15 = 310.15 K (310 K)."},
  {type:"text",stem:"Liquid nitrogen, used to freeze food quickly, boils at 77 K. Convert this temperature to degrees Celsius.",unit:"°C",width:110,check:v=>A.lenient(v,-196.15,{dp:0}),explain:"°C = 77 − 273.15 = −196.15 °C (−196 °C)."},
  {type:"mc",stem:"A sample is heated so that its temperature rises by 15 °C. By how many kelvins does its temperature rise?",choices:["15 K","258 K","273 K","288 K"],ans:1,explain:"A change of 1 °C equals a change of 1 K, so a 15 °C rise is a 15 K rise."},

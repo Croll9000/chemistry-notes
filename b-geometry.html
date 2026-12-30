@@ -157,8 +157,8 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=202ac386d1"></script>
-<script src="title-cards.js?v=f183a921fb"></script>
+<script src="site.js?v=a104aa3d7d"></script>
+<script src="title-cards.js?v=775e789ec1"></script>
 <script src="folds.js?v=6d3a58032a"></script>
 <script src="lewis-builder.js?v=5a5a29a375"></script>
 <script src="lewis-games.js?v=291d11417e"></script>
@@ -204,19 +204,19 @@ A.$("#lp-art").innerHTML=`<div class="col" style="gap:4px"><div class="lw-box">$
 B.OctetBuilder(A.$("#ob-host"));
 B.VSEPR(A.$("#vs-host"));
 A.QSet(A.$("#lq-vs"),[
- {type:"mc",stem:"In the Building Molecular Shapes lab, what happened to the shape when one bonded atom of a tetrahedral molecule was replaced by a lone pair (4 bonded atoms → 3 bonded atoms and 1 lone pair)?",choices:["It became trigonal planar.","It became trigonal pyramidal.","It became linear.","It did not change."],ans:2,explain:"The lone pair still takes up one of the four positions, so the three atoms form a pyramid: trigonal pyramidal (NH₃)."},
+ {type:"mc",stem:"In the Building Molecular Shapes lab, what happened to the shape when one bonded atom of a tetrahedral molecule was replaced by a lone pair (4 bonded atoms → 3 bonded atoms and 1 lone pair)?",choices:["It became trigonal planar.","It did not change.","It became linear.","It became trigonal pyramidal."],ans:4,explain:"The lone pair still takes up one of the four positions, so the three atoms form a pyramid: trigonal pyramidal (NH₃)."},
  {type:"mc",stem:"Which shape has 6 bonded atoms and no lone pairs?",choices:["trigonal bipyramidal","square planar","octahedral","tetrahedral"],ans:3,explain:"Six bonded atoms spread out to the corners of an octahedron, 90° apart (SF₆)."}
 ],{id:"lq-vs",title:"Lab Questions"});
 B.RepelSim(A.$("#rp-host"),{enr:true});
 B.ShapeFinder(A.$("#sf-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "The 3-dimensional arrangement of atoms in a molecule is its ___.", "a": "molecular geometry"}, {"s": "Bonds and lone pairs arrange themselves to be as far apart as possible, according to ___ theory.", "a": "vsepr"}, {"s": "According to VSEPR theory, electron pairs ___ one another.", "a": "repel"}, {"s": "Shared pairs and lone pairs around the ___ determine the shape of a molecule.", "a": "central atom"}]);
 A.QSet(A.$("#qs"),[
- {type:"mc",stem:"According to VSEPR theory, the shape of a molecule is determined by",choices:["the mass of the central atom","the repulsion between electron pairs around the central atom","the number of protons in the central atom","the phase of the substance"],ans:2,explain:"Electron pairs (bonds and lone pairs) repel and spread as far apart as possible."},
+ {type:"mc",stem:"According to VSEPR theory, the shape of a molecule is determined by",choices:["the repulsion between electron pairs around the central atom","the mass of the central atom","the number of protons in the central atom","the phase of the substance"],ans:1,explain:"Electron pairs (bonds and lone pairs) repel and spread as far apart as possible."},
  {type:"mc",stem:"What is the shape of a molecule of water, H<sub>2</sub>O?",choices:["linear","bent","trigonal planar","tetrahedral"],ans:2,explain:"2 bonded atoms and 2 lone pairs on oxygen: bent."},
  {type:"mc",stem:"Which molecule has a central atom with fewer than 8 valence electrons?",choices:["CH<sub>4</sub>","NH<sub>3</sub>","BF<sub>3</sub>","H<sub>2</sub>O"],ans:3,explain:"Boron forms 3 bonds and has only 6 valence electrons."},
  {type:"mc",stem:"Why is the bond angle in NH<sub>3</sub> (about 107°) smaller than the bond angle in CH<sub>4</sub> (109.5°)?",choices:["Nitrogen is larger than carbon.","The lone pair on nitrogen repels more strongly than a bond and pushes the bonds closer together.","NH<sub>3</sub> has more bonds than CH<sub>4</sub>.","Hydrogen atoms attract each other."],ans:2,explain:"Lone pairs have more repulsive strength than bonding pairs."},
  {type:"num",stem:"How many valence electrons surround the sulfur atom in SF<sub>6</sub>?",ans:12,tol:0,explain:"6 single bonds × 2 electrons = 12: an expanded octet."},
- {type:"mc",stem:"In wedge-and-dash notation, a solid wedge represents a bond that",choices:["lies flat in the plane of the paper","points out of the paper toward the viewer","points into the paper away from the viewer","is a double bond"],ans:2,explain:"Wedge = toward you; dash = away; plain line = in the plane."}
+ {type:"mc",stem:"In wedge-and-dash notation, a solid wedge represents a bond that",choices:["lies flat in the plane of the paper","is a double bond","points into the paper away from the viewer","points out of the paper toward the viewer"],ans:4,explain:"Wedge = toward you; dash = away; plain line = in the plane."}
 ],{id:"geom"});
 
 })();</script>

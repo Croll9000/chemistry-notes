@@ -2872,7 +2872,7 @@ L.U0BANK=[
   qs:[{type:"mc",stem:"What is the patient’s temperature in kelvin?",choices:["233.9 K","312.4 K","351.4 K","585.4 K"],ans:2,explain:"K = °C + 273.15 = 39.2 + 273.15 = 312.35 → 312.4 K (rounded to the tenths place, like 39.2)."},
       {type:"mc",stem:"Compared to the particles in a body at normal temperature, the particles in the patient’s body have a",choices:["lower average kinetic energy","higher average kinetic energy","lower total mass","higher total mass"],ans:2,explain:"A higher temperature means a higher average kinetic energy of the particles."},
       {type:"text",stem:"Convert normal body temperature, 37.0 °C, to kelvin.",unit:"K",width:120,check:v=>A.lenient(v,310.15,{dp:1,abs:.16}),explain:"K = °C + 273.15 = 37.0 + 273.15 = 310.15 → 310.2 K."},
-      {type:"mc",stem:"Which statement explains why there are no negative temperatures on the Kelvin scale?",choices:["The Kelvin scale is based on the boiling point of water.","The Kelvin scale starts at absolute zero, the lowest possible temperature.","Kelvin degrees are larger than Celsius degrees.","The Kelvin scale is only used for gases."],ans:2,explain:"0 K is absolute zero. Nothing can be colder, so Kelvin temperatures are never negative."}]},
+      {type:"mc",stem:"Which statement explains why there are no negative temperatures on the Kelvin scale?",choices:["The Kelvin scale is based on the boiling point of water.","The Kelvin scale is only used for gases.","Kelvin degrees are larger than Celsius degrees.","The Kelvin scale starts at absolute zero, the lowest possible temperature."],ans:4,explain:"0 K is absolute zero. Nothing can be colder, so Kelvin temperatures are never negative."}]},
  {topics:["scinot","metric"],title:"From the Very Large to the Very Small",
   intro:"<p>Scientists measure objects of every size, from the distance to the Moon to the width of a single hair. Figure 1 lists some measurements. Very large and very small values are easier to compare when they are written in scientific notation.</p>",
   fig:A.tbl("Figure 1: Selected Measurements",["Object","Measurement"],[["Average distance from Earth to the Moon","384,400 km"],["Width of a human hair (about)","0.000070 m"],["Width of a red blood cell (about)","8 μm"]]),
@@ -2886,7 +2886,7 @@ L.U0BANK=[
   qs:[{type:"mc",stem:"Which row describes the readings from balance B?",table:A.tbl("",["Row","Accurate?","Precise?"],[["(1)","yes","yes"],["(2)","yes","no"],["(3)","no","yes"],["(4)","no","no"]]),choices:["","","",""],ans:3,explain:"Balance B’s readings agree closely with each other (precise) but are all about 0.5 g too high (not accurate)."},
       {type:"cr",stem:"Make a claim about which balance is more accurate. Cite evidence from Figure 1 to support your claim.",parts:["Claim","Evidence"],model:["Claim: balance A is more accurate.","Evidence: balance A’s readings (9.99 to 10.01 g) are within 0.01 g of 10.00 g, while balance B’s readings (10.51 to 10.53 g) are about 0.5 g too high."],noCredit:"“Balance A is closer” with no values from Figure 1."},
       {type:"text",stem:"Balance B’s average reading is 10.52 g. Calculate the percent error of balance B.",unit:"%",width:110,check:v=>A.lenient(v,5.2,{sf:2}),explain:"% error = (10.52 − 10.00) ÷ 10.00 × 100 = 5.2%."},
-      {type:"mc",stem:"Which change would most likely make balance B accurate?",choices:["Taking more trials","Recalibrating the balance with the standard mass","Rounding the readings to the ones place","Using a larger standard mass"],ans:2,explain:"B has a systematic error: every reading is too high by the same amount. Recalibrating (zeroing it against the standard) fixes that. More trials would not."}]},
+      {type:"mc",stem:"Which change would most likely make balance B accurate?",choices:["Taking more trials","Using a larger standard mass","Rounding the readings to the ones place","Recalibrating the balance with the standard mass"],ans:4,explain:"B has a systematic error: every reading is too high by the same amount. Recalibrating (zeroing it against the standard) fixes that. More trials would not."}]},
  {topics:["convert","metric"],title:"Measuring a Liquid Medicine",
   intro:"<p>A pharmacist prepares a liquid antibiotic for a patient. The label on the bottle says the liquid contains 250 mg of the medicine in every 5.0 mL. The doctor’s order calls for a dose of 0.150 g of medicine.</p>",
   fig:A.tbl("Figure 1: Information from the Label",["Item","Value"],[["Concentration","250 mg per 5.0 mL"],["Ordered dose","0.150 g"]]),
@@ -2903,7 +2903,7 @@ L.U0BANK=[
  {topics:["sigcalc","convert"],title:"A Walk Around the Track",
   intro:"<p>A student walks four laps around a school track. Each lap is measured with a measuring wheel to be 402.3 m. The student times the whole walk with a stopwatch: 18.5 minutes.</p>",
   fig:A.tbl("Figure 1: Walk Data",["Measurement","Value"],[["Length of one lap","402.3 m"],["Number of laps","4"],["Total time","18.5 min"]]),
-  qs:[{type:"mc",stem:"The number of laps, 4, is an exact number because it",choices:["was measured with a measuring wheel","was counted","has one significant figure","is a whole number less than 10"],ans:2,explain:"The laps were counted, not measured, so there is no uncertainty. Counted numbers have unlimited significant figures."},
+  qs:[{type:"mc",stem:"The number of laps, 4, is an exact number because it",choices:["was measured with a measuring wheel","is a whole number less than 10","has one significant figure","was counted"],ans:4,explain:"The laps were counted, not measured, so there is no uncertainty. Counted numbers have unlimited significant figures."},
       {type:"mc",stem:"What is the total distance walked, expressed to the correct number of significant figures?",choices:["1,600 m","1,609 m","1,609.2 m","1,609.20 m"],ans:2,explain:"402.3 m × 4 = 1,609.2 m. This is multiplication, and the 4 is a counted (exact) number, so only 402.3 m (4 sig figs) limits the answer: 1,609 m."},
       {type:"text",stem:"Convert the total time, 18.5 min, to seconds. (1 min = 60 s)",unit:"s",width:110,check:v=>A.lenient(v,1110,{sf:3}),explain:"18.5 min × (60 s ÷ 1 min) = 1,110 s. The 60 is defined, so the answer keeps 3 sig figs: 1.11 × 10<sup>3</sup> s."}]}
 ];
@@ -5558,32 +5558,36 @@ B.lensSVG=(x,y,r,inner,cap)=>`<defs><clipPath id="lensclip"><circle cx="${x}" cy
 /* Viscosity race (round 2): drag the magnifier onto a cylinder to see its molecules */
 /* B.ViscRace: old version removed (p25) */
 
-/* Drops on a Penny (round 2): a drop falls each time, the dome grows to the rim, then the dome breaks and spills; zoom in on the surface */
+/* Drops on a Penny (round 3, class data): a drop falls each time, the dome grows to the rim, then the dome breaks and spills; zoom in on the surface */
 B.PennyDrops=function(host){
-  const LIQ={water:{lab:"Water",max:38,why:"Water molecules hold onto each other with hydrogen bonds, so the surface can stretch into a tall dome.",col:"#9fd0ef"},alc:{lab:"Rubbing alcohol",max:12,why:"Each alcohol molecule has only one O–H group, so the attractions between molecules are weaker and the dome collapses sooner.",col:"#d9e9f2"},soap:{lab:"Soapy water",max:17,why:"Soap molecules crowd the surface and get between water molecules, weakening the attractions at the surface.",col:"#cfe6d8"}};
-  let key="water", n=0, spilled=false, zoom=false, fall=null, spillT=0; const results={};
-  const g=A.Game(host,{how:"Choose a liquid and add drops to the penny one at a time. How many fit before it spills? Turn on the magnifier to see the molecules at the surface. (Counts are typical classroom results.)",score:false});
-  g.seg("Liquid",Object.entries(LIQ).map(([k,v])=>[k,v.lab]),key,v=>{ key=v; n=0; spilled=false; fall=null; g.msg(""); });
-  const add=()=>{ if(spilled||fall) return; fall=performance.now(); };
-  g.button("Add a drop",add); g.button("+5 drops",()=>{ for(let i=0;i<5&&!spilled;i++){ n++; check(); } },"ghost"); g.button("Start over",()=>{ n=0; spilled=false; fall=null; g.msg(""); },"ghost");
+  /* five trials for each liquid, copied from a completed class lab sheet hosted by the University of Maryland (source on the page) */
+  const LIQ={water:{lab:"Water",d:[37,38,28,35,34],why:"Water molecules hold onto each other with hydrogen bonds, so the surface can stretch into a tall dome.",col:"#9fd0ef"},alc:{lab:"Rubbing alcohol (70%)",d:[18,25,21,25,26],why:"Each alcohol molecule has only one O–H group, so the attractions between molecules are weaker and the dome collapses sooner.",col:"#d9e9f2"},soap:{lab:"Soapy water",d:[15,12,15,20,9],why:"Soap molecules crowd the surface and get between water molecules, weakening the attractions at the surface.",col:"#cfe6d8"}};
+  const NT=5, TOP=38; let key="water", n=0, spilled=false, zoom=false, fall=null, spillT=0; const done={water:0,alc:0,soap:0};
+  const g=A.Game(host,{how:"Choose a liquid and add drops to the penny one at a time. How many fit before it spills? Run five trials of each liquid. Turn on the magnifier to see the molecules at the surface.<br><b>About the numbers:</b> the counts come from a completed class lab sheet for this experiment with real pennies. The counts for one liquid vary from trial to trial, so an average is used to compare the liquids.",score:false});
+  const full=()=>done[key]>=NT&&!spilled, max=()=>LIQ[key].d[Math.min(NT-1,spilled?done[key]-1:done[key])];
+  const clear=()=>{ n=0; spilled=false; fall=null; g.msg(full()?`You have all five trials for ${LIQ[key].lab.toLowerCase()}. Choose another liquid.`:""); };
+  g.seg("Liquid",Object.entries(LIQ).map(([k,v])=>[k,v.lab]),key,v=>{ key=v; clear(); });
+  const ready=()=>{ if(spilled) g.msg("The penny is wet. Press <b>Dry the penny</b> to start the next trial."); else if(full()) clear(); return !spilled&&!full(); };
+  g.button("Add a drop",()=>{ if(fall||!ready()) return; fall=performance.now(); }); g.button("+5 drops",()=>{ if(!ready()) return; for(let i=0;i<5&&!spilled;i++){ n++; check(); } },"ghost"); g.button("Dry the penny",clear,"ghost");
   { const lab=A.h("label",{class:"chk"}); lab.innerHTML=`<input type="checkbox"> Magnifier`; lab.querySelector("input").addEventListener("change",e=>{ zoom=e.target.checked; }); g.opts.appendChild(lab); }
   g.stage.innerHTML=`<svg class="sim" viewBox="0 0 560 270" role="img" aria-label="A penny with a dome of liquid on it"></svg>${B.imfKey(["hb","ldf"])}<div class="tbl-wrap pd-t"></div>`;
-  const svg=g.stage.querySelector("svg");
-  function check(){ if(n>LIQ[key].max){ n=LIQ[key].max+1; spilled=true; spillT=performance.now(); results[key]=LIQ[key].max; g.msg(`Spilled on drop ${LIQ[key].max+1}: the penny held ${LIQ[key].max} drops. ${LIQ[key].why}`,key==="water"?"good":""); table(); } }
-  function table(){ g.stage.querySelector(".pd-t").innerHTML=Object.keys(results).length?`<table class="nt" style="max-width:420px;margin:6px auto 0"><tr><th>Liquid</th><th>Drops held before spilling</th></tr>${Object.entries(results).map(([k,v])=>`<tr><td>${LIQ[k].lab}</td><td>${v}</td></tr>`).join("")}</table>`:""; }
+  const svg=g.stage.querySelector("svg"), mean=k=>(LIQ[k].d.reduce((a,b)=>a+b,0)/NT).toFixed(1);
+  function check(){ const m=max(); if(n>m){ n=m; fall=null; spilled=true; spillT=performance.now(); done[key]++; const left=NT-done[key], all=Object.values(done).every(v=>v>=NT);
+    g.msg(`Trial ${done[key]}: the penny held ${m} drops, and drop ${m+1} spilled it. ${LIQ[key].why}${all?" <b>On average, water held the most drops, since its molecules attract each other most strongly.</b>":left?` ${left} more trial${left>1?"s":""} for this liquid.`:" Now choose another liquid."}`); table(); } }
+  function table(){ g.stage.querySelector(".pd-t").innerHTML=`<table class="nt" style="max-width:620px;margin:6px auto 0"><tr><th>Drops held</th>${[1,2,3,4,5].map(i=>`<th>Trial ${i}</th>`).join("")}<th>Average</th></tr>${Object.entries(LIQ).map(([k,v])=>`<tr><td>${v.lab}</td>${v.d.map((x,i)=>`<td>${i<done[k]?x:""}</td>`).join("")}<td><b>${done[k]>=NT?mean(k):""}</b></td></tr>`).join("")}</table>`; }
   function draw(now){ if(!host.isConnected) return; const L=LIQ[key], cx=230, py=200, rx=130;
     if(fall&&now-fall>420){ fall=null; n++; check(); }
-    const f=Math.min(1,Math.min(n,L.max)/L.max), sp=spilled?Math.min(1,(now-spillT)/900):0;
+    const f=n/TOP, sp=spilled?Math.min(1,(now-spillT)/900):0;
     let s=`<rect width="560" height="270" fill="#fff"/><ellipse cx="${cx}" cy="${py+14}" rx="${rx+70}" ry="30" fill="#efe7da"/>`;
     if(spilled) s+=`<ellipse cx="${cx}" cy="${py+14}" rx="${rx+20+sp*55}" ry="${22+sp*10}" fill="${L.col}" opacity=".85" stroke="#5aa5d6" stroke-width="1.2"/>`;
     s+=`<ellipse cx="${cx}" cy="${py+6}" rx="${rx}" ry="22" fill="#b5651d" stroke="#7a3e10" stroke-width="2"/><ellipse cx="${cx}" cy="${py}" rx="${rx}" ry="22" fill="#d4874a" stroke="#7a3e10" stroke-width="2"/><ellipse cx="${cx}" cy="${py}" rx="${rx-14}" ry="16" fill="none" stroke="#b86b34" stroke-width="1.5"/>`;
-    if(n){ /* the dome: its footprint spreads to the rim first, then it gets taller */ const foot=spilled? rx : Math.min(rx, 40+f*3*rx), h=spilled? 6*(1-sp)+4 : 6+f*86;
+    if(n){ /* the dome: its footprint spreads to the rim first, then it gets taller. Its height depends only on the number of drops. */ const foot=spilled? rx : Math.min(rx, 40+f*5*rx), h=spilled? 6*(1-sp)+4 : 6+f*86;
       s+=`<path d="M${cx-foot} ${py}C${cx-foot} ${py-h*1.35} ${cx+foot} ${py-h*1.35} ${cx+foot} ${py}A${foot} ${foot*22/rx} 0 0 1 ${cx-foot} ${py}Z" fill="${L.col}" opacity=".9" stroke="#5aa5d6" stroke-width="1.5"/><path d="M${cx-foot*.5} ${py-h*.75}q${foot*.25} ${-h*.25} ${foot*.5} ${-h*.12}" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>`;
       if(spilled) s+=`<path d="M${cx-rx} ${py}q-14 ${10+sp*6} -26 ${16+sp*4}M${cx+rx} ${py}q14 ${10+sp*6} 26 ${16+sp*4}" stroke="#5aa5d6" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>`; }
     /* dropper and a falling drop */
     s+=`<path d="M${cx-8} 10h16v26l-8 10l-8 -10z" fill="#e9eef1" stroke="#5f6b72" stroke-width="2"/><rect x="${cx-10}" y="2" width="20" height="10" rx="3" fill="#5f6b72"/>`;
     if(fall){ const u=(now-fall)/420, y=50+u*u*(py-80-50); s+=`<path d="M${cx} ${y-8}q7 10 0 14q-7 -4 0 -14z" fill="${L.col}" stroke="#5aa5d6"/>`; }
-    s+=`<text x="16" y="34" font-family="Inter,Arial" font-size="15" font-weight="800">drops: ${Math.min(n,L.max)}${spilled?" (the next drop spilled it)":""}</text>`;
+    s+=`<text x="16" y="34" font-family="Inter,Arial" font-size="15" font-weight="800">drops: ${n}</text>`;
     if(zoom){ const c=B.ZOOMCAP[key]; s+=`<path d="M${cx+50} ${py-30}L412 120" stroke="#2c3438" stroke-width="1.5" stroke-dasharray="4 3"/><g>${B.lensSVG(470,78,60,B.zoomLiquid(key,now/1000),typeof c==="function"?c():c,560)}</g>`; }
     svg.innerHTML=s; requestAnimationFrame(draw); }
   table(); requestAnimationFrame(draw); };
@@ -6029,24 +6033,29 @@ B.ZOOMCAP={water:()=>{ const c=zcount("water"); return `Water, H₂O · ${c.coun
 const cap=k=>typeof B.ZOOMCAP[k]==="function"?B.ZOOMCAP[k]():B.ZOOMCAP[k];
 
 /* ---------- Viscosity race: hexane, water, glycerol (fastest to slowest) ---------- */
+/* fall times are calculated, not measured: a glass bead (1.0 mm wide, 2.5 g/cm³) falling 25 cm from rest, with Schiller–Naumann drag and the added mass of the
+   liquid. Viscosities at 25 °C from the CRC Handbook: hexane 0.300, water 0.890, glycerol 934 mPa·s. The clock runs at half speed for the first 2 s, then fast. */
 B.ViscRace=function(host){
-  const LQ=[["hex","Hexane","C₆H₁₄",.35,"#fbf6e2"],["water","Water","H₂O",1,"#cfe9f8"],["glyc","Glycerol","C₃H₈O₃",900,"#eef3f6"]];
-  let t=0, on=false, last=0, lens=[600,96];
-  const g=A.Game(host,{how:"Drop a marble into each liquid at the same time. Drag the magnifying glass onto a cylinder to zoom in on its molecules and count the attractions between them.",score:false});
-  g.button("Drop the marbles",()=>{ t=0; on=true; last=performance.now(); });
-  g.stage.innerHTML=`<svg class="sim" viewBox="0 0 700 330" style="touch-action:none" role="img" aria-label="Three tall cylinders of liquid with a marble sinking in each, and a magnifying glass"></svg>${B.imfKey(["hb","ldf"])}`;
+  const LQ=[["hex","Hexane","C₆H₁₄",.98,"#fbf6e2","0.98 s"],["water","Water","H₂O",1.7,"#cfe9f8","1.7 s"],["glyc","Glycerol","C₃H₈O₃",346,"#eef3f6","346 s"]], END=346;
+  let t=0, on=false, last=0, lens=[600,96], said=0;
+  const g=A.Game(host,{how:"Drop a small glass bead into each liquid at the same time. Drag the magnifying glass onto a cylinder to zoom in on its molecules and count the attractions between them.<br><b>About the numbers:</b> the times are calculated from the measured viscosity and density of each liquid at 25 °C, for a bead 1.0 mm wide falling 25 cm. The beads are drawn larger than they are.",score:false});
+  g.button("Drop the beads",()=>{ t=0; said=0; on=true; last=performance.now(); g.msg("The clock runs at half speed, since the first two beads fall quickly."); });
+  g.stage.innerHTML=`<svg class="sim" viewBox="0 0 700 330" style="touch-action:none" role="img" aria-label="Three tall cylinders of liquid with a glass bead sinking in each, and a magnifying glass"></svg>${B.imfKey(["hb","ldf"])}`;
   const svg=g.stage.querySelector("svg"), X=i=>90+i*150;
   B.svgDrag(svg,"[data-lens]",{onMove:(el,x,y)=>{ lens=[Math.max(70,Math.min(630,x)),Math.max(70,Math.min(200,y))]; },onDrop:()=>{},onTap:()=>{ const i=LQ.findIndex((q,k)=>Math.abs(lens[0]-X(k))<50); lens=[X((i+1)%3),110]; }});
-  function draw(now){ if(!host.isConnected) return; if(on){ t+=(now-last)/1000; last=now; } let s=`<rect width="700" height="330" fill="#fff"/>`;
-    LQ.forEach(([k,lb,f,v,c],i)=>{ const x=X(i), depth=Math.min(1,t*.5/Math.sqrt(v));
-      s+=`<rect x="${x-36}" y="30" width="72" height="210" fill="${c}" stroke="#1b2328" stroke-width="2.5"/><circle cx="${x}" cy="${44+depth*180}" r="11" fill="#5f6b72" stroke="#000"/><circle cx="${x-3}" cy="${41+depth*180}" r="3" fill="#fff" opacity=".7"/><text x="${x}" y="260" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="800">${lb}</text><text x="${x}" y="276" text-anchor="middle" font-family="Inter,Arial" font-size="11" fill="#5f6b72">${f}</text>`;
-      if(on) s+=`<text x="${x}" y="22" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="700" fill="${depth>=1?"#00843c":"#5f6b72"}">${depth>=1?"reached the bottom":"falling…"}</text>`; });
+  function draw(now){ if(!host.isConnected) return; if(on){ const dt=Math.min(.1,(now-last)/1000); last=now; t=Math.min(END,t+dt*(t<2?.5:Math.min(35,1+(t-2)*2))); }
+    if(on&&t>1.7&&said<1){ said=1; g.msg("Hexane is fastest: its nonpolar molecules attract each other only with weak London forces. Water is next: its molecules form hydrogen bonds. The bead in glycerol has barely moved, so the clock now runs up to 35 times faster than real time."); }
+    if(on&&t>=END&&said<2){ said=2; g.msg("Glycerol is slowest. Its bead took 346 s, almost 6 minutes. Three O–H groups per molecule make many hydrogen bonds, so the molecules hold on to each other and resist flowing."); }
+    let s=`<rect width="700" height="330" fill="#fff"/>`; const started=on||t>0;
+    LQ.forEach(([k,lb,f,T,c,tt],i)=>{ const x=X(i), depth=Math.min(1,t/T);
+      s+=`<rect x="${x-36}" y="30" width="72" height="210" fill="${c}" stroke="#1b2328" stroke-width="2.5"/><circle cx="${x}" cy="${44+depth*180}" r="11" fill="#5f6b72" stroke="#000"/><circle cx="${x-3}" cy="${41+depth*180}" r="3" fill="#fff" opacity=".7"/><text x="${x}" y="260" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="800">${lb}</text><text x="${x}" y="276" text-anchor="middle" font-family="Inter,Arial" font-size="12" fill="#5f6b72">${f}</text>`;
+      if(started) s+=`<text x="${x}" y="20" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="800" fill="${depth>=1?"#00843c":"#5f6b72"}">${depth>=1?"bottom: "+tt:"falling…"}</text>`; });
+    if(started) s+=`<text x="240" y="312" text-anchor="middle" font-family="Inter,Arial" font-size="17" font-weight="800" fill="#1b2328">Time: ${t<10?t.toFixed(1):Math.floor(t)} s</text>`;
     const over=LQ.findIndex((q,i)=>Math.abs(lens[0]-X(i))<46&&lens[1]<250);
     s+=`<g data-lens="1" style="cursor:grab">${B.lensSVG(lens[0],lens[1],62,over>=0?B.zoomLiquid(LQ[over][0],now/1000):"",over>=0?cap(LQ[over][0]):"",700)}</g>`;
     if(over<0) s+=`<text x="${lens[0]}" y="${lens[1]+4}" text-anchor="middle" font-family="Inter,Arial" font-size="11" font-weight="700" fill="#2c3438">drag me</text>`;
-    svg.innerHTML=s; if(on&&t>1) g.msg("Hexane is fastest: its nonpolar molecules attract each other only with weak London forces. Water is next: hydrogen bonds. Glycerol is slowest: three O–H groups per molecule make many hydrogen bonds, so the molecules hold on to each other and resist flowing.","");
-    requestAnimationFrame(draw); }
-  requestAnimationFrame(draw); };
+    svg.innerHTML=s; requestAnimationFrame(draw); }
+  requestAnimationFrame(draw); host._vr={skip:v=>{ t=v; }}; };
 
 /* ---------- Boiling race: halogens and other molecules in separate runs; every flask has a magnified particle view ---------- */
 B.BOILGROUPS={hal:{lab:"Halogens",items:[["F2","F₂",-188],["Cl2","Cl₂",-34],["Br2","Br₂",59]]},oth:{lab:"Other molecules",items:[["CH4","CH₄",-162],["HCl","HCl",-85],["NH3","NH₃",-33],["H2O","H₂O",100]]}};
@@ -7189,14 +7198,18 @@ R.FlaskLab=function(host){ let mode="open", t=-1; const M0=155.00, CO2=2.62;
 
 /* ---------- Open, Closed or Isolated? (round 5 drawing) ---------- */
 R.SystemSim=function(host){ let lid=false, ins=false;
-  const g=A.Game(host,{how:"Hot water in a beaker is the system. Put the lid on to stop matter from leaving. Add an insulated jacket to stop energy from leaving. The thermometer and the balance show what crosses the boundary.",score:false});
+  const g=A.Game(host,{how:"Hot water in a beaker is the system. Put the lid on to stop matter from leaving. Add an insulated jacket to stop energy from leaving. The thermometer and the balance show what crosses the boundary.<br><b>About the numbers:</b> the temperatures and masses are calculated for 250 g of water at 80 °C left in a 20 °C room for 30 minutes. The jacket is a perfect insulator here, which no real jacket is.",score:false});
   const lb=A.h("label",{class:"chk"}); lb.innerHTML=`<input type="checkbox"> Lid on`; lb.querySelector("input").addEventListener("change",e=>{ lid=e.target.checked; ts=performance.now(); }); g.opts.appendChild(lb);
   const ib=A.h("label",{class:"chk"}); ib.innerHTML=`<input type="checkbox"> Insulated jacket`; ib.querySelector("input").addEventListener("change",e=>{ ins=e.target.checked; ts=performance.now(); }); g.opts.appendChild(ib);
   g.button("Start over",()=>{ ts=performance.now(); },"ghost");
   g.stage.innerHTML=`<svg class="sim" viewBox="0 0 600 330" role="img" aria-label="A beaker of hot water on a balance; steam and heat may leave depending on the lid and insulation"></svg>`;
   const svg=g.stage.querySelector("svg"); let ts=performance.now();
+  /* temperature (°C) and mass (g) every 10 s for 30 min: evaporation (mass transfer coefficient 5 mm/s, air at 50% relative humidity, vapor pressure from the
+     Magnus equation, 2.33 kJ/g) and energy lost through the surface, the lid and the walls (8 to 10 W/m²·K) for a beaker 7 cm wide */
+  const run=[[0,0],[1,0],[0,1],[1,1]].map(([L,J])=>{ let q=80, m=250; const o=[[q,m]], TOP=3.85e-3, SIDE=.0143, rho=c=>611.2*Math.exp(17.62*c/(243.12+c))/(461.5*(c+273.15));
+    for(let i=0;i<180;i++){ let w=0, e=0; if(!L){ e=.005*TOP*(rho(q)-.5*rho(20)); w+=e*2.33e6+10*TOP*(q-20); } else if(!J) w+=8*TOP*(q-20); if(!J) w+=10*(SIDE+TOP)*(q-20); q-=w*10/(m*4.18); m-=e*1e4; o.push([q,m]); } return o; });
   const T=(x,y,s,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||"start"}" font-family="Inter,Arial" font-size="${o.fs||13}" font-weight="${o.w||700}" fill="${o.c||"#1b2328"}">${s}</text>`;
-  function draw(now){ if(!host.isConnected) return; const t=(now-ts)/1000, k=Math.min(1,t/20), temp=80-(ins?0:45*k), mass=250-(lid?0:12*k), kind=lid&&ins?"isolated":lid?"closed":"open";
+  function draw(now){ if(!host.isConnected) return; const t=(now-ts)/1000, k=Math.min(1,t/20), [temp,mass]=run[(lid?1:0)+(ins?2:0)][Math.round(k*180)], kind=lid&&ins?"isolated":lid?"closed":"open";
     let s=`<rect width="600" height="330" fill="#fbf7f0"/><rect x="0" y="300" width="600" height="30" fill="#d9c9ac"/>`;
     const B=U.balanceAt(148,62,mass.toFixed(1)+" g",1.25); s+=B.svg; const bw=86, bx=B.cx-bw/2, bh=120, by=B.panY-bh-(ins?18:1); /* the jacket reaches 18 below the beaker */
     s+=U.beakerSVG(bx,by,bw,bh,{level:.62,jacket:ins,lid});
@@ -7204,8 +7217,9 @@ R.SystemSim=function(host){ let lid=false, ins=false;
     if(!ins) for(let i=0;i<6;i++){ const ph=((t*.7+i/6)%1), side=i%2?1:-1, x=B.cx+side*(68+ph*50), y=by+40+(i%3)*28; s+=`<g opacity="${(1-ph).toFixed(2)}">${AS.EN.heat(x,y,side>0?90:270,24)}</g>`; }
     s+=U.thermoAt(470,96,150,(temp-10)/80)+T(490,120,temp.toFixed(1)+" °C",{fs:13,w:800});
     s+=T(18,30,kind==="open"?"Open system":kind==="closed"?"Closed system":"Isolated system",{fs:17,w:800});
-    s+=`<text x="18" y="54" font-family="Inter,Arial" font-size="13" font-weight="600" fill="#5f6b72">Matter (steam) leaves: <tspan font-weight="800" fill="${lid?"#00843c":"#c40000"}">${lid?"no":"yes"}</tspan></text><text x="18" y="74" font-family="Inter,Arial" font-size="13" font-weight="600" fill="#5f6b72">Energy (heat) leaves: <tspan font-weight="800" fill="${ins?"#00843c":"#c40000"}">${ins?"no":"yes"}</tspan></text>`;
-    if(!lid&&ins) s+=T(18,94,"Steam still carries energy out the top:",{fs:12,c:"#b45f06"})+T(18,110,"this is still an open system.",{fs:12,c:"#b45f06"});
+    s+=`<text x="18" y="54" font-family="Inter,Arial" font-size="13" font-weight="600" fill="#5f6b72">Matter (steam) leaves: <tspan font-weight="800" fill="${lid?"#00843c":"#c40000"}">${lid?"no":"yes"}</tspan></text><text x="18" y="74" font-family="Inter,Arial" font-size="13" font-weight="600" fill="#5f6b72">Energy (heat) leaves: <tspan font-weight="800" fill="${lid&&ins?"#00843c":"#c40000"}">${lid&&ins?"no":"yes"}</tspan></text>`;
+    if(!lid&&ins) s+=T(18,96,"The steam carries",{fs:13,c:"#b45f06"})+T(18,116,"energy out.",{fs:13,c:"#b45f06"});
+    s+=T(490,150,`Time: ${Math.round(k*30)} min`,{fs:14,w:800});
     svg.innerHTML=s; requestAnimationFrame(draw); }
   requestAnimationFrame(draw); };
 
@@ -9748,27 +9762,35 @@ T.figConduct=()=>{ let s=`<defs><linearGradient id="t7g-m" x1="0" x2="1"><stop o
   return T.svg(660,400,s,"A copper bar and a plastic bar heated at one end for the same time. Mobile electrons carry heat quickly through the copper, so its far end is hot; the far end of the plastic bar is still near room temperature."); };
 
 /* ---------- thermal conductivity race: rods standing in hot water, a pat of butter on top of each ----------
-   k in W/(m·K): copper (CRC Handbook); aluminum, stainless steel, glass, polypropylene (August 2026 Regents, Figure 2). Melting times are illustrative. */
+   k in W/(m·K): copper (CRC Handbook); aluminum, stainless steel, glass, polypropylene (August 2026 Regents, Figure 2). The temperatures along each rod are calculated from k, density and specific heat for one-dimensional conduction,
+   with loss of energy to the air (10 W/m²·K). Rods 1.0 cm wide standing 10 cm out of the water; the butter melts at about 35 °C. */
 T.ConductRace=function(host){ const W=680,H=452, mats=T.CONDUCT;
-  host.innerHTML=`<div class="lab-b"><p class="how">Five rods stand in a pot of hot water (90 °C). A pat of butter sits on top of each rod. Press <b>Start</b>: which butter melts first?</p><div class="controls"><button class="btn" type="button" data-r="go">Start</button><button class="btn ghost" type="button" data-r="rs">Start over</button><span class="t7-read" data-r="tm"></span></div><div class="t7-cv-wrap"></div><div class="status" aria-live="polite"></div></div>`;
+  host.innerHTML=`<div class="lab-b"><p class="how">Five rods stand in a pot of hot water (90 °C). A pat of butter sits on top of each rod. Press <b>Start</b>: which butter melts first?</p><p class="how"><b>About the numbers:</b> the times are calculated for rods 1.0 cm wide that stand 10 cm above the water in a 20 °C room. The butter melts at about 35 °C. The clock runs faster than real time.</p><div class="controls"><button class="btn" type="button" data-r="go">Start</button><button class="btn ghost" type="button" data-r="rs">Start over</button><span class="t7-read" data-r="tm"></span></div><div class="t7-cv-wrap"></div><div class="status" aria-live="polite"></div></div>`;
   const cv=T.canvas(W,H,"Rods of five materials standing in hot water with butter on top"), c=cv.getContext("2d"); host.querySelector(".t7-cv-wrap").appendChild(cv);
-  const $=s=>host.querySelector(s), msg=$(".status"); let run=false, t=0; const prog=mats.map(()=>0), melted=mats.map(()=>null), drip=mats.map(()=>0);
+  const $=s=>host.querySelector(s), msg=$(".status"); let run=false, t=0; const NN=30, RC=[8960*385,2700*897,8000*500,2500*840,900*1900] /* density × specific heat, J/(m³·K) */, melted=mats.map(()=>null), drip=mats.map(()=>0);
+  let temp=[]; const cool=()=>{ temp=mats.map(()=>[90,...Array(NN).fill(20)]); melted.fill(null); drip.fill(0); }; cool();
+  const heat=(i,dt)=>{ const dx=.1/NN, a=mats[i][1]/RC[i], n=Math.ceil(dt/Math.min(.4*dx*dx/a,.5)), h=dt/n, loss=4*10/(RC[i]*.01);
+    for(let q=0;q<n;q++){ const o=temp[i], u=o.slice(); for(let j=1;j<=NN;j++) u[j]=o[j]+h*(a*(o[j-1]-2*o[j]+(j<NN?o[j+1]:o[NN-1]))/dx/dx-loss*(o[j]-20)); temp[i]=u; } };
+  const shade=(base,v)=>{ const f=Math.max(0,Math.min(1,(v-20)/70)), b=[1,3,5].map(k=>parseInt(base.slice(k,k+2),16)), r=[224,0,0]; return `rgb(${b.map((x,k)=>Math.round(x+(r[k]-x)*f)).join(",")})`; };
   const go=$('[data-r="go"]'), name=()=>{ const w=run?"Pause":"Start"; if(go.textContent!==w) go.textContent=w; };
-  go.addEventListener("click",()=>{ if(!run&&t>END){ t=0; prog.fill(0); melted.fill(null); drip.fill(0); msg.innerHTML=""; } run=!run; name(); if(run&&!msg.innerHTML) msg.innerHTML="Watch the color move up each rod. Which butter melts first?"; });
-  $('[data-r="rs"]').addEventListener("click",()=>{ run=false; name(); t=0; prog.fill(0); melted.fill(null); drip.fill(0); msg.innerHTML=""; });
-  const END=40, SP=2, /* the clock runs at twice real speed, so the race takes 20 s */ potX=70, potW=540, waterY=300, botY=380, topY=250, rodTop=80;
-  T.loop(cv,dt=>{ if(run){ dt*=SP; t+=dt; mats.forEach((m,i)=>{ prog[i]=Math.min(1,prog[i]+dt*.17*Math.sqrt(m[1]/401)); if(prog[i]>=1&&melted[i]==null) melted[i]=t; if(melted[i]!=null) drip[i]=Math.min(1,drip[i]+dt*.6); });
-      if(t>END){ run=false; name(); msg.innerHTML=`The metals melted their butter first: copper (k = 401) fastest, then aluminum (k = 205), then stainless steel (k = 16.2). Glass (k = 1.12) and plastic (k = 0.28) barely warmed up. <b>The higher the thermal conductivity, the faster heat travels through the material.</b>`; } }
+  go.addEventListener("click",()=>{ if(!run&&t>=END){ t=0; cool(); msg.innerHTML=""; } run=!run; name(); if(run&&!msg.innerHTML) msg.innerHTML="Watch the color move up each rod. Which butter melts first?"; });
+  $('[data-r="rs"]').addEventListener("click",()=>{ run=false; name(); t=0; cool(); msg.innerHTML=""; });
+  const END=900, /* 15 min: 4 times real speed for the first 30 s, then up to 80 times */ potX=70, potW=540, waterY=300, botY=380, topY=250, rodTop=80;
+  T.loop(cv,dt=>{ if(run){ const real=dt; dt=Math.min(END-t,dt*(t<30?4:Math.min(80,4+(t-30))));
+      const n=Math.max(1,Math.ceil(dt/.25)); for(let q=0;q<n;q++){ t+=dt/n; mats.forEach((m,i)=>{ heat(i,dt/n); if(temp[i][NN]>=35&&melted[i]==null) melted[i]=t; }); }
+      mats.forEach((m,i)=>{ if(melted[i]!=null) drip[i]=Math.min(1,drip[i]+real*1.2); });
+      if(melted[1]!=null&&melted[2]==null) msg.innerHTML="Copper and aluminum have melted their butter. The clock now runs faster to see whether the others catch up.";
+      if(t>=END-1e-6){ run=false; name(); msg.innerHTML=`The metals melted their butter: copper (k = 401) after ${melted[0].toFixed(0)} s, aluminum (k = 205) after ${melted[1].toFixed(0)} s and stainless steel (k = 16.2) after ${melted[2].toFixed(0)} s. The tops of the glass (k = 1.12) and plastic (k = 0.28) rods were still at room temperature after 15 minutes. <b>The higher the thermal conductivity, the faster heat travels through the material.</b>`; } }
     $('[data-r="tm"]').innerHTML=`Time: <b>${t.toFixed(0)} s</b>`;
     c.fillStyle="#fff"; c.fillRect(0,0,W,H);
     /* steam */ c.strokeStyle="#b9c4c9"; c.lineWidth=3; for(let k=0;k<4;k++){ const x=potX+163+k*96; c.beginPath(); for(let y=0;y<40;y+=2){ const xx=x+Math.sin(y/7+t*3+k)*6; y?c.lineTo(xx,topY-4-y):c.moveTo(xx,topY-4); } c.stroke(); }
-    /* rods */ mats.forEach((m,i)=>{ const x=potX+115+i*96, w=18; const g=c.createLinearGradient(0,waterY,0,rodTop); const p=prog[i];
-      g.addColorStop(0,"#E00000"); g.addColorStop(Math.max(.001,p*.85),T.tcol(70)); g.addColorStop(Math.min(.999,p*.85+.12),m[2]); g.addColorStop(1,m[2]);
+    /* rods */ mats.forEach((m,i)=>{ const x=potX+115+i*96, w=18; const g=c.createLinearGradient(0,waterY,0,rodTop);
+      for(let j=0;j<=NN;j+=2) g.addColorStop(j/NN,shade(m[2],temp[i][j]));
       c.fillStyle=g; c.fillRect(x-w/2,rodTop,w,botY-20-rodTop); c.lineWidth=2.5; c.strokeStyle=INK; c.strokeRect(x-w/2,rodTop,w,botY-20-rodTop);
       /* butter */ const bm=melted[i]!=null; c.fillStyle="#ffe58a"; c.strokeStyle=INK; c.lineWidth=2;
       if(!bm){ c.beginPath(); c.rect(x-16,rodTop-18,32,18); c.fill(); c.stroke(); }
       else { const dd=drip[i]; c.beginPath(); c.ellipse(x,rodTop-3,18,5,0,0,7); c.fill(); c.stroke(); c.beginPath(); c.moveTo(x-w/2,rodTop); c.quadraticCurveTo(x-w/2-6,rodTop+40*dd,x-w/2-1,rodTop+60*dd); c.lineTo(x-w/2+5,rodTop+50*dd); c.closePath(); c.fill(); c.stroke(); }
-      label(c,x,rodTop-30,bm?`melted ${melted[i].toFixed(0)} s`:"",{fs:12,c:"#c40000"});
+      label(c,x,rodTop-30,bm?`melted ${melted[i].toFixed(0)} s`:t>=END?`${temp[i][NN].toFixed(0)} °C`:"",{fs:13,c:bm?"#c40000":"#5f6b72"});
       label(c,x,botY+30-0,m[0].replace(" (polypropylene)",""),{fs:13}); label(c,x,botY+30+17,`k = ${m[1]}`,{fs:13,c:"#5f6b72",w:600}); });
     /* pot and water (drawn over the rod bottoms) */
     c.fillStyle="rgba(232,85,58,.30)"; c.fillRect(potX,waterY,potW,botY-waterY); c.lineWidth=4; c.strokeStyle=INK; c.beginPath(); c.moveTo(potX-10,topY); c.lineTo(potX,topY+6); c.lineTo(potX,botY); c.lineTo(potX+potW,botY); c.lineTo(potX+potW,topY+6); c.lineTo(potX+potW+10,topY); c.stroke();
@@ -14876,21 +14898,25 @@ Z.ConcSolve=function(host,o={}){ const types=o.types||["M"]; let P=null, step=1,
   host._cs={P:()=>P}; next(); };
 
 /* ---------- gas solubility: a sealed container of water under a piston (pressure) in a water bath (temperature) ---------- */
+/* mole fraction (× 1000) of CO₂ in water with 100 kPa of CO₂ above it: CRC Handbook, "Solubility of Selected Gases in Water".
+   Henry's law (solubility is proportional to pressure) extends it to 4 atm. The number of molecules drawn is in proportion to the solubility. */
+Z.CO2SOL={0:1.337,5:1.123,10:.950,15:.814,20:.704,25:.614,30:.541,35:.481,40:.431,45:.389,50:.354,55:.325,60:.300};
 Z.GasSolLab=function(host){ let P=1, Tc=20, last=0, mol=[], topD=null;
-  host.innerHTML=`<div class="lab-b"><p class="how">Carbon dioxide gas sits above water in a sealed container. Push the piston down to raise the pressure, and change the temperature of the water bath. Count the CO₂ molecules dissolved in the water.</p>
+  host.innerHTML=`<div class="lab-b"><p class="how">Carbon dioxide gas sits above water in a sealed container. Push the piston down to raise the pressure, and change the temperature of the water bath. Compare how much CO₂ dissolves.</p>
+   <p class="how"><b>About the numbers:</b> the grams of CO₂ come from published measurements. The number of molecules drawn in the water is in proportion to them.</p>
    <div class="controls g8-ctl"><label class="g8-sl"><span>Pressure</span><input type="range" min="1" max="4" step=".5" value="1" data-r="p"><b data-r="pv"></b></label><label class="g8-sl"><span>Temperature</span><input type="range" min="0" max="60" step="5" value="20" data-r="t"><b data-r="tv"></b></label></div>
    <div class="g8-row"><canvas width="420" height="380" class="z9-cv" aria-label="Carbon dioxide above and dissolved in water"></canvas><div class="g8-side"><div class="g8-key"><b>Key</b><span><svg width="34" height="14" aria-hidden="true"><circle cx="9" cy="7" r="4.4" fill="#E00000" stroke="#1b2328"/><circle cx="25" cy="7" r="4.4" fill="#E00000" stroke="#1b2328"/><circle cx="17" cy="7" r="4.6" fill="#3b4247" stroke="#1b2328"/></svg><em>CO<sub>2</sub> molecule (C dark gray, O red)</em></span></div><div class="g8-read" data-r="read" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div><div class="t7-card" data-r="info"></div></div></div></div>`;
   const cv=host.querySelector("canvas"), c=cv.getContext("2d"), $=k=>host.querySelector(`[data-r="${k}"]`); const N=26, rnd=T.rng(9);
-  const want=()=>Math.round(N*Math.min(.85,.18*P*Math.exp(-(Tc-20)/40)));
+  const frac=()=>Z.CO2SOL[Tc]/1000*1.01325*P, grams=()=>{ const x=frac(); return x/(1-x)*1000/18.015*44.01; }, want=()=>Math.max(1,Math.round(frac()*1000/5.42*22));
   for(let i=0;i<N;i++) mol.push({x:rnd(),y:rnd(),a:rnd()*6.283,inW:false,r:rnd()*3.1416,w:(rnd()-.5)*3});
   function read(){ $("pv").textContent=P.toFixed(1)+" atm"; $("tv").textContent=Tc+" °C"; const d=mol.filter(m=>m.inW).length;
-    $("read").innerHTML=`<div><small>CO₂ dissolved</small><b>${d} of ${N}</b></div><div><small>CO₂ in the gas</small><b>${N-d}</b></div>`;
-    $("info").innerHTML=`<b>${P>=3&&Tc<=10?"Most soluble":P<=1&&Tc>=50?"Least soluble":"Gas solubility"}</b><span>At ${P.toFixed(1)} atm and ${Tc} °C, ${want()} of the ${N} CO₂ molecules stay dissolved. ${P>1?"The higher pressure pushes more gas molecules into the water. ":""}${Tc>30?"In warm water, the dissolved molecules move fast enough to escape back into the gas. ":""}</span>`; }
+    $("read").innerHTML=`<div><small>CO₂ dissolved</small><b>${d} of ${N}</b></div><div><small>CO₂ in the gas</small><b>${N-d} of ${N}</b></div><div style="grid-column:1/-1"><small>CO₂ that can dissolve in 1000 g of water</small><b>${grams().toFixed(1)} g</b></div>`;
+    $("info").innerHTML=`<b>${P>=3&&Tc<=10?"Most soluble":P<=1&&Tc>=50?"Least soluble":"Gas solubility"}</b><span>At ${P.toFixed(1)} atm and ${Tc} °C, ${grams().toFixed(1)} g of CO₂ can dissolve in 1000 g of water. ${P>1?"The higher pressure pushes more gas molecules into the water. ":""}${Tc>30?"In warm water, the dissolved molecules move fast enough to escape back into the gas. ":""}</span>`; }
   function loop(now){ if(!host.isConnected) return; const dt=Math.min(.05,last?(now-last)/1000:0); last=now; const W=420,H=380, bx=60, bw=240, wl=250, bot=350; /* higher pressure: the piston is pushed farther down, squeezing the gas */ const topT=70+(P-1)/3*100; topD=topD==null?topT:topD+(topT-topD)*Math.min(1,dt*4); const top=topD;
     const target=want(); let d=mol.filter(m=>m.inW).length;
     if(d<target&&Math.random()<dt*9){ const m=mol.find(q=>!q.inW&&q.y>.7); if(m){ m.inW=true; m.y=.02; } } if(d>target&&Math.random()<dt*9){ const m=mol.find(q=>q.inW&&q.y<.3); if(m){ m.inW=false; m.y=.98; } }
     for(let i=0;i<mol.length;i++) for(let j=i+1;j<mol.length;j++){ const a=mol[i], q=mol[j]; if(a.inW!==q.inW) continue; const hgt=a.inW?(bot-wl-16):(wl-top-20), dx=(q.x-a.x)*(bw-20), dy=(q.y-a.y)*hgt, d=Math.hypot(dx,dy), md=27; if(d>0&&d<md){ const o=(md-d)/2; a.x-=dx/d*o/(bw-20); q.x+=dx/d*o/(bw-20); a.y-=dy/d*o/hgt; q.y+=dy/d*o/hgt; [a,q].forEach(m=>{ m.x=Math.max(0,Math.min(1,m.x)); m.y=Math.max(0,Math.min(1,m.y)); }); } }
-    const sp=.12*(1+Tc/60); mol.forEach(m=>{ m.r+=m.w*dt*(m.inW?.5:1)*(1+Tc/60); m.x+=Math.cos(m.a)*sp*dt*(m.inW?.5:1); m.y+=Math.sin(m.a)*sp*dt*(m.inW?.5:1)*1.4; if(m.x<0||m.x>1){ m.a=Math.PI-m.a; m.x=Math.max(0,Math.min(1,m.x)); } if(m.y<0||m.y>1){ m.a=-m.a; m.y=Math.max(0,Math.min(1,m.y)); } });
+    const sp=.12*(1+Tc/60); mol.forEach(m=>{ if(m.inW&&d>target) m.y-=dt*.3; /* extra gas rises out of the water */ m.r+=m.w*dt*(m.inW?.5:1)*(1+Tc/60); m.x+=Math.cos(m.a)*sp*dt*(m.inW?.5:1); m.y+=Math.sin(m.a)*sp*dt*(m.inW?.5:1)*1.4; if(m.x<0||m.x>1){ m.a=Math.PI-m.a; m.x=Math.max(0,Math.min(1,m.x)); } if(m.y<0||m.y>1){ m.a=-m.a; m.y=Math.max(0,Math.min(1,m.y)); } });
     c.fillStyle="#fff"; c.fillRect(0,0,W,H);
     /* water bath */ const bathC=Tc<=10?"#d6ebfb":Tc>=40?"#fde2d8":"#eef4f6"; c.fillStyle=bathC; c.fillRect(bx-28,wl-30,bw+56,bot-wl+44); c.strokeStyle=GRAY; c.lineWidth=2; c.strokeRect(bx-28,wl-30,bw+56,bot-wl+44);
     c.fillStyle="#f7fbfd"; c.fillRect(bx,top,bw,wl-top); c.fillStyle="#cfe5f6"; c.fillRect(bx,wl,bw,bot-wl);
@@ -14906,14 +14932,16 @@ Z.GasSolLab=function(host){ let P=1, Tc=20, last=0, mol=[], topD=null;
 
 /* ---------- rate of dissolving race ---------- */
 Z.RateRace=function(host){ let cfg={hot:false,crushed:false,stir:false}, runs=[], run=null, last=0;
-  host.innerHTML=`<div class="lab-b"><p class="how">Choose the conditions, then drop 5 g of sugar into 100 mL of water. The timer stops when all of the sugar has dissolved. Change one condition at a time and compare your times.</p>
-   <div class="controls"><span class="ctl-label">Water</span><div class="seg" data-r="hot"><button type="button" data-v="0" aria-pressed="true">Cold (10 °C)</button><button type="button" data-v="1" aria-pressed="false">Hot (70 °C)</button></div>
+  host.innerHTML=`<div class="lab-b"><p class="how">Choose the conditions, then drop 4.0 g of sugar (about one teaspoon) into the water. The timer stops when all of the sugar has dissolved. Change one condition at a time and compare your times. The clock runs faster than real time.</p>
+   <p class="how"><b>About the numbers:</b> the times come from a model. Granulated sugar stirred into cold and hot tap water takes 53 s and 21 s, the average times measured by people at home for the National Physical Laboratory in the United Kingdom. The times for a sugar cube and for water that is not stirred are estimates.</p>
+   <div class="controls"><span class="ctl-label">Water</span><div class="seg" data-r="hot"><button type="button" data-v="0" aria-pressed="true">Cold tap water</button><button type="button" data-v="1" aria-pressed="false">Hot tap water</button></div>
     <span class="ctl-label">Sugar</span><div class="seg" data-r="crushed"><button type="button" data-v="0" aria-pressed="true">Sugar cube</button><button type="button" data-v="1" aria-pressed="false">Granulated</button></div>
     <span class="ctl-label">Stirring</span><div class="seg" data-r="stir"><button type="button" data-v="0" aria-pressed="true">Off</button><button type="button" data-v="1" aria-pressed="false">On</button></div>
     <button type="button" class="btn" data-r="go">Drop in the sugar</button></div>
    <div class="g8-row"><canvas width="380" height="330" class="z9-cv" aria-label="Sugar dissolving in a beaker of water"></canvas><div class="g8-side"><table class="nt" data-r="tbl"></table><div class="t7-card" data-r="info"></div></div></div></div>`;
   const cv=host.querySelector("canvas"), c=cv.getContext("2d"), $=k=>host.querySelector(`[data-r="${k}"]`);
-  const time=()=>60/((cfg.hot?3:1)*(cfg.crushed?4:1)*(cfg.stir?3:1)); /* seconds, simulated */
+  /* seconds: stirred granulated sugar is measured (NPL, 2020: cold tap 53 s, hot tap 21 s); not stirring (3 times longer) and a cube (4 times longer) are estimates */
+  const time=()=>(cfg.hot?21:53)*(cfg.crushed?1:4)*(cfg.stir?1:3);
   ["hot","crushed","stir"].forEach(k=>A.$$(`[data-r="${k}"] button`,host).forEach(b=>b.addEventListener("click",()=>{ if(run) return; cfg[k]=b.dataset.v==="1"; A.$$(`[data-r="${k}"] button`,host).forEach(x=>x.setAttribute("aria-pressed",String(x===b))); })));
   function table(){ $("tbl").innerHTML=`<tr><th>Water</th><th>Sugar</th><th>Stirring</th><th>Time to dissolve</th></tr>`+(runs.length?runs.map(r=>`<tr><td>${r.hot?"hot":"cold"}</td><td>${r.crushed?"granulated":"cube"}</td><td>${r.stir?"on":"off"}</td><td class="mth">${r.t.toFixed(0)} s</td></tr>`).join(""):`<tr><td colspan="4" class="muted">No trials yet</td></tr>`);
     const both=[["hot",runs.some(r=>r.hot)&&runs.some(r=>!r.hot)],["crushed",runs.some(r=>r.crushed)&&runs.some(r=>!r.crushed)],["stir",runs.some(r=>r.stir)&&runs.some(r=>!r.stir)]], n=both.filter(b=>b[1]).length;
@@ -14921,7 +14949,7 @@ Z.RateRace=function(host){ let cfg={hot:false,crushed:false,stir:false}, runs=[]
   $("go").addEventListener("click",()=>{ if(run) return; const n=cfg.crushed?40:1; const rnd=T.rng(runs.length+3); run={cfg:{...cfg},t:0,T:time(),p:[...Array(n)].map(()=>({x:.3+rnd()*.4,y:0,vy:0,a:rnd()*6.28,r:cfg.crushed?1:1})),dots:[]}; });
   function loop(now){ if(!host.isConnected) return; const dt=Math.min(.05,last?(now-last)/1000:0); last=now; const W=380,H=330, bx=60,bw=220,top=40,wl=110,bot=300;
     c.fillStyle="#fff"; c.fillRect(0,0,W,H); const hot=run?run.cfg.hot:cfg.hot; Z.cvLiquid(c,bx,bw,wl,bot,hot?"#fdeee7":"#e5f1fb",hot?"#f9cdb9":"#bcdcf2");
-    if(run){ run.t+=dt*Math.min(8,run.T/6); /* up to 8 simulated seconds per real second; a trial lasts at least 6 s */ const f=Math.min(1,run.t/run.T), cr=run.cfg.crushed;
+    if(run){ run.t=Math.min(run.T,run.t+dt*run.T/(3+run.T/90)); /* a trial lasts 3 to 10 s on the screen, and a longer time still takes longer to watch */ const f=Math.min(1,run.t/run.T), cr=run.cfg.crushed;
       run.p.forEach(p=>{ p.vy+=dt*300; p.y=Math.min(bot-(cr?8:24),p.y+p.vy*dt); if(run.cfg.stir){ p.x+=Math.cos(now/400+p.a)*dt*.12; p.x=Math.max(.1,Math.min(.9,p.x)); } });
       if(Math.random()<dt*10*(1+f)) run.dots.push({x:.1+Math.random()*.8,y:.4+Math.random()*.6,a:Math.random()*6.28});
       run.dots.forEach(d=>{ d.x+=Math.cos(d.a)*dt*(run.cfg.stir?.12:.03); d.y+=Math.sin(d.a)*dt*(run.cfg.stir?.12:.03); if(d.x<.04||d.x>.96) d.a=Math.PI-d.a; if(d.y<.02||d.y>.98) d.a=-d.a; });
@@ -15451,12 +15479,13 @@ L.figControl=()=>{ const W=700,H=300; let s="";
   return T.svg(W,H,s,"Four bean plants in identical pots. The control group gets no fertilizer; three experimental groups get 1, 2 and 3 grams of fertilizer. Everything else is kept the same."); };
 
 /* ---------- LAB: Design a Fair Test ---------- */
-/* question: does water temperature change how long a sugar cube takes to dissolve? (illustrative times: faster in hotter water) */
+/* question: does water temperature change how long sugar takes to dissolve? The times come from a simple model, and the lab tells students so. */
 const OPTS={temp:[10,20,40,60,80],mass:[2,4],vol:[100,200],stir:["no","yes"]};
 const LAB={temp:"Water temperature (°C)",mass:"Mass of sugar (g)",vol:"Volume of water (mL)",stir:"Stirred?"};
 const timeFor=r=>{ /* seconds: hotter, smaller, more water and stirring all speed dissolving */ const base=300*Math.pow(.976,r.temp-10)*(r.mass/2)*(r.vol===200?.85:1)*(r.stir==="yes"?.45:1); return Math.round(base); };
 L.FairTest=function(host){ let rows=[{temp:20,mass:2,vol:100,stir:"no"},{temp:40,mass:4,vol:100,stir:"no"},{temp:60,mass:2,vol:200,stir:"no"},{temp:80,mass:2,vol:100,stir:"yes"}], ran=false;
   host.innerHTML=`<div class="lab-b"><p class="how"><b>Question:</b> Does the temperature of the water change how long it takes sugar to dissolve? A student planned the four trials below, but the plan is not a controlled experiment. Change the settings so the experiment answers the question, then press <b>Run the experiment</b>.</p>
+   <p class="how"><b>About the numbers:</b> the times in this lab come from a simple model and were not measured. In the model, as with real sugar, warmer water, less sugar, more water and stirring all make the sugar dissolve in less time.</p>
    <div class="tbl-wrap"><table class="nt ft-t"><tr><th>Trial</th>${Object.values(LAB).map(l=>`<th>${l}</th>`).join("")}<th>Time to dissolve (s)</th></tr>${rows.map((r,i)=>`<tr data-i="${i}"><td><b>${i+1}</b></td>${Object.keys(LAB).map(k=>`<td><select class="inp ft-s" data-k="${k}" aria-label="Trial ${i+1}: ${LAB[k]}">${OPTS[k].map(v=>`<option value="${v}"${String(r[k])===String(v)?" selected":""}>${v}</option>`).join("")}</select></td>`).join("")}<td class="ft-time" data-t="${i}">?</td></tr>`).join("")}</table></div>
    <div class="controls" style="justify-content:flex-end"><button type="button" class="btn" data-r="run">Run the experiment</button></div>
    <div class="status" data-r="msg" aria-live="polite">Look at each column. Which variable should change from trial to trial, and which should stay the same?</div>
@@ -17298,7 +17327,7 @@ K.FoodLab=function(host){ let q="temp", fridgeT=4, clock=0, running=false, raf=0
   const B=(d,t)=>d.loc?5*(1-Math.exp(-k(d)*t)):0;
   host.innerHTML=`<div class="lab-b fl3"><p class="lab-purpose"><b>Purpose:</b> Design a fair test to find out what speeds up or slows down the reaction that turns cut apple brown, collect your own data, and explain the results with collision theory.</p>
    <div class="fl3-intro"><p>When an apple is cut, compounds in the apple react with <b>oxygen</b> from the air and form brown products. This is the same kind of change that makes cut fruit and vegetables look old long before they are unsafe to eat. Grocery stores, restaurants and food companies all need to know how to slow it down.</p>
-   <p>You have four dishes of cut apple (A, B, C and D) and a kitchen with four places to store them. Choose a question, set up a <b>control</b> dish and <b>test</b> dishes, run the clock for 8 hours and score how brown each dish turns.</p></div>
+   <p>You have four dishes of cut apple (A, B, C and D) and a kitchen with four places to store them. Choose a question, set up a <b>control</b> dish and <b>test</b> dishes, run the clock for 8 hours and score how brown each dish turns.</p><p><b>About the numbers:</b> the browning scores come from a model and were not measured on real apples. In the model, the reaction goes about twice as fast for every 10 °C rise in temperature, which is true of many reactions near room temperature. The effects of slicing and of plastic wrap are estimates.</p></div>
    <div data-r="track"></div>
    <div class="fl3-card" data-r="qbox"><b class="fl3-t">1. Choose your question</b>${seg("q",Object.entries(QS).map(([a,o])=>[a,o.t]),q)}<p class="fl3-small" data-r="qv"></p></div>
    <div class="fl3-main"><div class="fl3-scene"><div class="sw-pic" data-r="scene"></div>
@@ -17756,7 +17785,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
 
   /* ---------- Unit 0 ---------- */
   X["l-quantities"]=[
-    {type:"mc",stem:"A nurse records a patient’s dose of a medicine as “250.” Which statement best explains why this record is not acceptable?",choices:["The number has too many significant figures.","Without a unit, the record could mean 250 mg, 250 g or 250 mL.","The number should be written in scientific notation.","Doses are always measured in liters."],ans:2,explain:"Every measurement needs a magnitude and a unit. Without the unit, the size of the dose is unknown."},
+    {type:"mc",stem:"A nurse records a patient’s dose of a medicine as “250.” Which statement best explains why this record is not acceptable?",choices:["The number has too many significant figures.","Doses are always measured in liters.","The number should be written in scientific notation.","Without a unit, the record could mean 250 mg, 250 g or 250 mL."],ans:4,explain:"Every measurement needs a magnitude and a unit. Without the unit, the size of the dose is unknown."},
     {type:"mc",stem:"Which quantity is measured with a derived unit rather than an SI base unit?",choices:["the mass of a beaker","the temperature of a solution","the volume of a block","the amount of a substance in moles"],ans:3,explain:"Volume is length × length × length, so its unit (cm³) is built from the base unit of length. Mass, temperature and amount have base units (kg, K, mol)."}
   ];
   X["l-scinot"]=[
@@ -17765,7 +17794,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
   ];
   X["l-metric"]=[
     {type:"text",stem:"A bottle of medicine contains 0.250 L of liquid. How many milliliters is this?",unit:"mL",width:100,check:num(250,3),explain:"1 L = 1000 mL, so 0.250 L × 1000 = 250. mL. Converting to a smaller unit gives a larger number."},
-    {type:"mc",stem:"A student converts 4.5 g to milligrams and gets 0.0045 mg. Which statement best evaluates the answer?",choices:["Correct, because milli- means one thousandth.","Incorrect, because the student divided instead of multiplying; the answer is 4500 mg.","Incorrect, because the answer should be 45 mg.","Correct, because grams are larger than milligrams."],ans:2,explain:"Going from a larger unit (g) to a smaller unit (mg) means more units: 4.5 g × 1000 mg/g = 4500 mg."}
+    {type:"mc",stem:"A student converts 4.5 g to milligrams and gets 0.0045 mg. Which statement best evaluates the answer?",choices:["Correct, because milli- means one thousandth.","Correct, because grams are larger than milligrams.","Incorrect, because the answer should be 45 mg.","Incorrect, because the student divided instead of multiplying; the answer is 4500 mg."],ans:4,explain:"Going from a larger unit (g) to a smaller unit (mg) means more units: 4.5 g × 1000 mg/g = 4500 mg."}
   ];
   X["l-measure"]=[
     {type:"mc",stem:"A thermometer is marked every 1 °C. Which reading is recorded correctly?",choices:["23 °C","23.4 °C","23.45 °C","20 °C"],ans:2,explain:"The smallest marking is 1 °C, so the reading is estimated to one place beyond it: the tenths place."},
@@ -17784,7 +17813,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
     {type:"text",stem:"A block has a mass of 25.4 g and a volume of 3.2 cm³. What is its density, to the correct number of significant figures?",unit:"g/cm³",width:110,check:v=>{const p=A.parseTyped(String(v)); if(!p) return "Type a number."; if(Math.abs(p.v-7.9375)<0.0001) return "That is the calculator’s answer. Now round it to the correct number of significant figures."; return Math.abs(p.v-7.9)<0.0001 || (Math.abs(p.v-7.94)<0.006 ? "Too many significant figures: 3.2 has only 2." : false);},explain:"25.4 g ÷ 3.2 cm³ = 7.9375 g/cm³. 3.2 has only 2 significant figures, so the answer is 7.9 g/cm³."}
   ];
   X["l-temp"]=[
-    {type:"mc",stem:"Two cups of water are at 20 °C and 40 °C. Which statement is correct?",choices:["The 40 °C water has twice the average kinetic energy of the 20 °C water.","The 40 °C water has a higher average kinetic energy, but not twice as high.","Both samples have the same average kinetic energy.","The 20 °C water has a higher average kinetic energy."],ans:2,explain:"Average kinetic energy is proportional to Kelvin temperature: 313 K is only about 7% more than 293 K, not double."},
+    {type:"mc",stem:"Two cups of water are at 20 °C and 40 °C. Which statement is correct?",choices:["The 40 °C water has twice the average kinetic energy of the 20 °C water.","The 20 °C water has a higher average kinetic energy.","Both samples have the same average kinetic energy.","The 40 °C water has a higher average kinetic energy, but not twice as high."],ans:4,explain:"Average kinetic energy is proportional to Kelvin temperature: 313 K is only about 7% more than 293 K, not double."},
     {type:"text",stem:"Liquid nitrogen boils at 77 K. What is this temperature in degrees Celsius?",unit:"°C",width:100,check:v=>{const p=A.parseTyped(String(v));return !!p&&Math.abs(p.v+196)<0.6;},explain:"°C = K − 273.15 = 77 − 273.15 = −196 °C."}
   ];
   X["l-convert"]=[
@@ -17792,7 +17821,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
     {type:"text",stem:"A car’s fuel tank holds 15.0 gallons. How many liters is this? (1 gallon = 3.785 L)",unit:"L",width:100,check:num(15*3.785,3),explain:"15.0 gal × (3.785 L ÷ 1 gal) = 56.8 L."}
   ];
   X["l-method"]=[
-    {type:"mc",stem:"A student notices that a puddle disappears faster on sunny days than on cloudy days. Which statement is a hypothesis based on this observation?",choices:["The puddle disappeared by 3:00 p.m.","If water is warmer, then it will evaporate faster.","Water evaporates.","Sunny days are better than cloudy days."],ans:2,explain:"A hypothesis is a testable prediction, often written “If … then …,” that connects a cause to an effect."},
+    {type:"mc",stem:"A student notices that a puddle disappears faster on sunny days than on cloudy days. Which statement is a hypothesis based on this observation?",choices:["If water is warmer, then it will evaporate faster.","The puddle disappeared by 3:00 p.m.","Water evaporates.","Sunny days are better than cloudy days."],ans:1,explain:"A hypothesis is a testable prediction, often written “If … then …,” that connects a cause to an effect."},
     {type:"mc",stem:"Which statement best describes the difference between a scientific law and a scientific theory?",choices:["A law describes what happens; a theory explains why it happens.","A theory becomes a law once it is proven.","A law is a guess; a theory is a fact.","A theory describes what happens; a law explains why."],ans:1,explain:"A law summarizes a pattern in observations (such as conservation of mass), while a theory is a well-tested explanation (such as atomic theory). Theories do not turn into laws."}
   ];
   X["l-design"]=[
@@ -17800,21 +17829,21 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
     {type:"cr",stem:"A student tests a new plant fertilizer by giving it to one plant on a sunny windowsill and comparing it with one plant without fertilizer in a dark closet. The fertilized plant grows taller. Explain why this result cannot show that the fertilizer works.",parts:["Explanation"],model:["Two variables changed at once (fertilizer and light), so the extra growth could have been caused by the sunlight instead of the fertilizer. Only one variable should change, and more than one plant should be used in each group."],noCredit:"An answer that does not identify that light also changed."}
   ];
   X["l-graphs"]=[
-    {type:"mc",stem:"As the volume of a gas is doubled at constant temperature, its pressure is cut in half. What type of relationship is this?",choices:["direct","inverse","linear with a positive slope","constant"],ans:2,explain:"When one variable doubles and the other halves, their product stays constant: an inverse relationship."},
+    {type:"mc",stem:"As the volume of a gas is doubled at constant temperature, its pressure is cut in half. What type of relationship is this?",choices:["direct","constant","linear with a positive slope","inverse"],ans:4,explain:"When one variable doubles and the other halves, their product stays constant: an inverse relationship."},
     {type:"mc",stem:"A student plots time (s) on the x-axis and distance (m) on the y-axis. What are the units of the slope?",choices:["s/m","m·s","m/s","m"],ans:3,explain:"Slope is the change in y divided by the change in x, so its units are m ÷ s = m/s."}
   ];
   X["l-linearize"]=[
-    {type:"mc",stem:"Pressure and volume of a gas are inversely proportional. Which graph will form a straight line through the origin?",choices:["P vs. V","P vs. 1/V","P vs. V²","V vs. T"],ans:2,explain:"If P = k/V, then P = k × (1/V), so plotting P against 1/V gives a straight line through the origin with slope k."}
+    {type:"mc",stem:"Pressure and volume of a gas are inversely proportional. Which graph will form a straight line through the origin?",choices:["P vs. V","V vs. T","P vs. V²","P vs. 1/V"],ans:4,explain:"If P = k/V, then P = k × (1/V), so plotting P against 1/V gives a straight line through the origin with slope k."}
   ];
 
   /* ---------- Unit 1 ---------- */
   X["m-chemistry"]=[
-    /*p46*/{type:"mc",stem:"A flat basketball has a mass of 600. g. After air is pumped into it, its mass is 608 g. What does this show about air?",choices:["Air is a form of energy.", "Air has mass, so it is matter.", "Air has no mass.", "Air is not matter, because it cannot be seen."],ans:2,explain:"The added air has a mass of 8 g and fills the space inside the ball. Anything with mass and volume is matter."},
+    /*p46*/{type:"mc",stem:"A flat basketball has a mass of 600. g. After air is pumped into it, its mass is 608 g. What does this show about air?",choices:["Air is a form of energy.", "Air is not matter, because it cannot be seen.", "Air has no mass.", "Air has mass, so it is matter."],ans:4,explain:"The added air has a mass of 8 g and fills the space inside the ball. Anything with mass and volume is matter."},
     {type:"mc",stem:"When a battery powers a flashlight, which energy change takes place in the battery?",choices:["chemical energy to electrical energy","light energy to chemical energy","electrical energy to chemical energy","heat to chemical energy"],ans:1,explain:"A reaction in the battery converts stored chemical energy into electrical energy; the bulb then converts it into light and heat."}
   ];
   X["m-atoms"]=[
-    {type:"mc",stem:"Which property distinguishes an atom of one element from an atom of every other element?",choices:["its mass","its number of protons","its size","its number of neutrons"],ans:2,explain:"Each element has a unique number of protons (its atomic number)."},
-    {type:"mc",stem:"Which element is a metalloid?",choices:["Al","Si","S","Mg"],ans:2,explain:"Silicon touches the staircase line and is not aluminum, so it is a metalloid."}
+    {type:"mc",stem:"Which property distinguishes an atom of one element from an atom of every other element?",choices:["its mass","its number of neutrons","its size","its number of protons"],ans:4,explain:"Each element has a unique number of protons (its atomic number)."},
+    {type:"mc",stem:"Which element is a metalloid?",choices:["Al","Mg","S","Si"],ans:4,explain:"Silicon touches the staircase line and is not aluminum, so it is a metalloid."}
   ];
   X["m-bonds"]=[
     {type:"mc",stem:"How many atoms of oxygen are represented by the formula Ca(NO<sub>3</sub>)<sub>2</sub>?",choices:["3","5","6","9"],ans:3,explain:"The 2 outside the parentheses multiplies everything inside: 2 × 3 = 6 oxygen atoms."},
@@ -17822,7 +17851,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
   ];
   X["m-classify"]=[
     {type:"mc",stem:"A sample contains only H<sub>2</sub>O molecules. How is the sample classified?",choices:["element","compound","homogeneous mixture","heterogeneous mixture"],ans:2,explain:"Every particle is the same (a pure substance), and each particle contains two different elements bonded together (a compound)."},
-    {type:"mc",stem:"Which property shows that air is a mixture rather than a compound?",choices:["It is invisible.","Its composition can vary from place to place.","It contains gases.","It has mass."],ans:2,explain:"A compound has a fixed composition; a mixture’s proportions can vary, as air’s do (for example, more water vapor on a humid day)."}
+    {type:"mc",stem:"Which property shows that air is a mixture rather than a compound?",choices:["It is invisible.","It has mass.","It contains gases.","Its composition can vary from place to place."],ans:4,explain:"A compound has a fixed composition; a mixture’s proportions can vary, as air’s do (for example, more water vapor on a humid day)."}
   ];
   X["m-props"]=[
     {type:"mc",stem:"Which is a chemical property of iron?",choices:["It is gray.","It melts at 1538 °C.","It rusts in moist air.","It has a density of 7.87 g/cm³."],ans:3,explain:"Rusting describes how iron reacts to form a new substance, so it is a chemical property."},
@@ -17841,7 +17870,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
     {type:"mc",stem:"An object has a density of 0.85 g/mL. In which liquid will it sink?",choices:["water, 1.00 g/mL","seawater, 1.03 g/mL","ethanol, 0.79 g/mL","glycerin, 1.26 g/mL"],ans:3,explain:"An object sinks in a liquid that is less dense than the object. Only ethanol (0.79 g/mL) is less dense than 0.85 g/mL."}
   ];
   X["m-separate"]=[
-    {type:"mc",stem:"Which method would best separate a mixture of ethanol (boiling point 78 °C) and water (boiling point 100 °C)?",choices:["filtration","distillation","using a magnet","chromatography with filter paper"],ans:2,explain:"The two liquids have different boiling points, so distillation separates them."},
+    {type:"mc",stem:"Which method would best separate a mixture of ethanol (boiling point 78 °C) and water (boiling point 100 °C)?",choices:["filtration","chromatography with filter paper","using a magnet","distillation"],ans:4,explain:"The two liquids have different boiling points, so distillation separates them."},
     {type:"mc",stem:"A mixture of sand and salt is stirred into water and poured through filter paper. What is found on the filter paper?",choices:["salt only","sand only","salt and sand","nothing"],ans:2,explain:"Salt dissolves and passes through with the water; insoluble sand is trapped by the filter paper."}
   ];
 
@@ -17856,7 +17885,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
   ];
   X["counting"]=[
     {type:"mc",stem:"How many neutrons are in an atom of <sup>56</sup>Fe?",choices:["26","30","56","82"],ans:2,explain:"Neutrons = mass number − atomic number = 56 − 26 = 30."},
-    {type:"mc",stem:"Chlorine’s atomic mass on the periodic table is 35.45 u. Which statement explains why it is not a whole number?",choices:["Chlorine atoms contain fractions of protons.","It is a weighted average of the masses of chlorine’s isotopes.","Electrons have a mass of about 0.45 u.","It was measured incorrectly."],ans:2,explain:"Atomic mass is the weighted average of the naturally occurring isotopes (mostly Cl-35 and some Cl-37)."}
+    {type:"mc",stem:"Chlorine’s atomic mass on the periodic table is 35.45 u. Which statement explains why it is not a whole number?",choices:["Chlorine atoms contain fractions of protons.","It was measured incorrectly.","Electrons have a mass of about 0.45 u.","It is a weighted average of the masses of chlorine’s isotopes."],ans:4,explain:"Atomic mass is the weighted average of the naturally occurring isotopes (mostly Cl-35 and some Cl-37)."}
   ];
   X["coulomb"]=[
     {type:"mc",stem:"The distance between two charged particles is tripled. How does the force between them change?",choices:["It becomes 3 times as strong.","It becomes 1/3 as strong.","It becomes 1/9 as strong.","It does not change."],ans:3,explain:"Force is inversely proportional to the square of the distance: 1/3² = 1/9."},
@@ -17883,7 +17912,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
   ];
   X["lewis"]=[
     {type:"mc",stem:"How many dots are shown in the Lewis dot diagram of an atom of aluminum?",choices:["1","2","3","13"],ans:3,explain:"Aluminum (2-8-3) has 3 valence electrons, so its Lewis diagram has 3 dots."},
-    {type:"mc",stem:"Which Lewis diagram correctly shows a chloride ion?",choices:["Cl with 7 dots, no brackets","[Cl] with 8 dots and a − charge","[Cl] with no dots and a + charge","Cl with 8 dots and no charge"],ans:2,explain:"Cl⁻ has gained 1 electron to make 8 valence electrons, drawn inside brackets with the 1− charge outside."}
+    {type:"mc",stem:"Which Lewis diagram correctly shows a chloride ion?",choices:["Cl with 7 dots, no brackets","Cl with 8 dots and no charge","[Cl] with no dots and a + charge","[Cl] with 8 dots and a − charge"],ans:4,explain:"Cl⁻ has gained 1 electron to make 8 valence electrons, drawn inside brackets with the 1− charge outside."}
   ];
   X["valence"]=[
     {type:"mc",stem:"Which element is the most chemically reactive metal in period 3?",choices:["Na","Mg","Al","Si"],ans:1,explain:"Sodium has only 1 valence electron to lose, so it reacts most readily."},
@@ -17897,7 +17926,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
     {type:"mc",stem:"What happens when an electron in an atom moves from the third energy level to the second?",choices:["Energy is absorbed.","Energy is released as light.","The atom becomes an ion.","The nucleus gains a proton."],ans:2,explain:"Falling to a lower energy level releases the energy difference as a photon of light."}
   ];
   X["spectra"]=[
-    {type:"mc",stem:"Why does each element produce its own unique emission spectrum?",choices:["Each element has a different number of neutrons.","Each element has a unique set of electron energy levels.","Each element glows at a different temperature.","Each element has a different density."],ans:2,explain:"The lines come from electrons dropping between energy levels, and each element’s levels are different."},
+    {type:"mc",stem:"Why does each element produce its own unique emission spectrum?",choices:["Each element has a different number of neutrons.","Each element has a different density.","Each element glows at a different temperature.","Each element has a unique set of electron energy levels."],ans:4,explain:"The lines come from electrons dropping between energy levels, and each element’s levels are different."},
     {type:"cr",stem:"An unknown gas mixture shows every bright line of hydrogen and every bright line of helium, plus some other lines. A student claims the mixture contains lithium. What evidence would be needed to support the claim?",parts:["Evidence"],model:["Every one of lithium’s bright lines would have to appear in the mixture’s spectrum. If even one lithium line is missing, lithium is not present."],noCredit:"An answer that says only some lines must match."}
   ];
 })();
@@ -17909,7 +17938,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
 
   /* ---------- Unit 3 ---------- */
   X["p-building"]=[
-    {type:"mc",stem:"Mendeleev left a gap below silicon and predicted the properties of the missing element. Why was the later discovery of germanium important?",choices:["It proved that atoms contain electrons.","Its properties matched the prediction, showing the table reflected a real pattern.","It showed that elements should be ordered by mass.","It was the first metal ever discovered."],ans:2,explain:"A correct prediction about an undiscovered element convinced scientists that the periodic pattern was real."},
+    {type:"mc",stem:"Mendeleev left a gap below silicon and predicted the properties of the missing element. Why was the later discovery of germanium important?",choices:["It proved that atoms contain electrons.","It was the first metal ever discovered.","It showed that elements should be ordered by mass.","Its properties matched the prediction, showing the table reflected a real pattern."],ans:4,explain:"A correct prediction about an undiscovered element convinced scientists that the periodic pattern was real."},
     /*p46*/{type:"mc",stem:"Tellurium has a greater average atomic mass than iodine, but it comes before iodine on the periodic table. Which statement explains why?",choices:["Tellurium has fewer protons than iodine.", "Tellurium has fewer neutrons than iodine.", "Tellurium was discovered before iodine.", "Tellurium has more valence electrons than iodine."],ans:1,explain:"The modern table is in order of atomic number, not mass. Tellurium has 52 protons and iodine has 53."}
   ];
   X["p-organize"]=[
@@ -17925,10 +17954,10 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
     {type:"cr",stem:"Potassium reacts more violently with water than sodium does. Using your knowledge of atomic structure, explain this difference.",parts:["Explanation"],model:["Potassium has one more energy level than sodium, so its single valence electron is farther from the nucleus and more shielded by inner electrons. It is held more weakly and is lost more easily, so potassium reacts more readily."],noCredit:"An answer that says only “potassium is bigger” without connecting size to how easily the valence electron is lost."}
   ];
   X["p-forces"]=[
-    {type:"mc",stem:"Lithium and fluorine are both in period 2. Why does fluorine hold its valence electrons more tightly?",choices:["Fluorine has more energy levels.","Fluorine has a greater nuclear charge with the same number of inner electrons.","Fluorine has fewer protons.","Fluorine’s electrons are farther from the nucleus."],ans:2,explain:"Across a period, protons are added while the inner (shielding) electrons stay the same, so the net pull on the valence electrons increases."}
+    {type:"mc",stem:"Lithium and fluorine are both in period 2. Why does fluorine hold its valence electrons more tightly?",choices:["Fluorine has more energy levels.","Fluorine’s electrons are farther from the nucleus.","Fluorine has fewer protons.","Fluorine has a greater nuclear charge with the same number of inner electrons."],ans:4,explain:"Across a period, protons are added while the inner (shielding) electrons stay the same, so the net pull on the valence electrons increases."}
   ];
   X["p-radius"]=[
-    {type:"mc",stem:"Which list of elements is arranged in order of increasing atomic radius?",choices:["Na, Mg, Al","F, Cl, Br","K, Na, Li","Cs, Rb, K"],ans:2,explain:"Atomic radius increases down a group as energy levels are added: F < Cl < Br."},
+    {type:"mc",stem:"Which list of elements is arranged in order of increasing atomic radius?",choices:["Na, Mg, Al","Cs, Rb, K","K, Na, Li","F, Cl, Br"],ans:4,explain:"Atomic radius increases down a group as energy levels are added: F < Cl < Br."},
     {type:"cr",stem:"Explain why a magnesium atom is smaller than a sodium atom, even though magnesium has more electrons.",parts:["Explanation"],model:["Magnesium has one more proton than sodium, while both have three energy levels. The greater nuclear charge pulls the same shells in closer, so magnesium’s radius is smaller."],noCredit:"An answer that does not mention the greater nuclear charge or the same number of energy levels."}
   ];
   X["p-ionic"]=[
@@ -17940,11 +17969,11 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
     {type:"mc",stem:"Which element has the highest first ionization energy?",choices:["Li","Na","Ne","K"],ans:3,explain:"Ionization energy increases across a period and decreases down a group. Neon, a noble gas at the top right, holds its electrons most tightly."}
   ];
   X["p-iedips"]=[
-    {type:"mc",stem:"Oxygen has a lower first ionization energy than nitrogen. Which statement explains this?",choices:["Oxygen has fewer protons than nitrogen.","Oxygen’s fourth 2p electron is paired with another electron, and their repulsion makes it easier to remove.","Oxygen has more energy levels than nitrogen.","Nitrogen’s outermost electron is in a 2s orbital."],ans:2,explain:"In oxygen, two electrons share one 2p orbital. Their repulsion makes one of them easier to remove than any of nitrogen’s unpaired 2p electrons."}
+    {type:"mc",stem:"Oxygen has a lower first ionization energy than nitrogen. Which statement explains this?",choices:["Oxygen’s fourth 2p electron is paired with another electron, and their repulsion makes it easier to remove.","Oxygen has fewer protons than nitrogen.","Oxygen has more energy levels than nitrogen.","Nitrogen’s outermost electron is in a 2s orbital."],ans:1,explain:"In oxygen, two electrons share one 2p orbital. Their repulsion makes one of them easier to remove than any of nitrogen’s unpaired 2p electrons."}
   ];
   X["p-electroneg"]=[
     {type:"mc",stem:"In which bond is the shared pair of electrons pulled most strongly toward one atom?",choices:["H–H","H–Cl","H–F","H–Br"],ans:3,explain:"Fluorine has the highest electronegativity, so the H–F bond has the largest electronegativity difference."},
-    {type:"mc",stem:"Which statement explains why electronegativity decreases down group 17?",choices:["The nuclear charge decreases down the group.","The atoms get larger, so the nucleus is farther from the bonding electrons.","The atoms have fewer valence electrons.","The atoms become metals."],ans:2,explain:"Each step down adds an energy level, so the nucleus is farther from (and more shielded from) the electrons in a bond."}
+    {type:"mc",stem:"Which statement explains why electronegativity decreases down group 17?",choices:["The nuclear charge decreases down the group.","The atoms become metals.","The atoms have fewer valence electrons.","The atoms get larger, so the nucleus is farther from the bonding electrons."],ans:4,explain:"Each step down adds an energy level, so the nucleus is farther from (and more shielded from) the electrons in a bond."}
   ];
 
   /* ---------- Unit 4 ---------- */
@@ -17960,15 +17989,15 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
     {type:"cr",stem:"A salt crystal shatters when it is hit with a hammer. Using your knowledge of the ions in the crystal lattice, explain this property.",parts:["Explanation"],model:["The hammer shifts one layer of ions past another, which puts ions with the same charge next to each other. The like charges repel, pushing the layers apart, so the crystal breaks."],noCredit:"An answer that does not mention like charges being placed next to each other and repelling."}
   ];
   X["b-ionname"]=[
-    /*p46*/{type:"mc",stem:"The white color in many paints comes from titanium(IV) oxide. What is its formula?",choices:["TiO", "TiO<sub>2</sub>", "Ti<sub>2</sub>O", "TiO<sub>4</sub>"],ans:2,explain:"The Roman numeral means the titanium ion is 4+. Two O²⁻ ions (4−) balance it."},
+    /*p46*/{type:"mc",stem:"The white color in many paints comes from titanium(IV) oxide. What is its formula?",choices:["TiO<sub>2</sub>", "TiO", "Ti<sub>2</sub>O", "TiO<sub>4</sub>"],ans:1,explain:"The Roman numeral means the titanium ion is 4+. Two O²⁻ ions (4−) balance it."},
     {type:"mc",stem:"What is the name of FeCl<sub>3</sub>?",choices:["iron chloride","iron(II) chloride","iron(III) chloride","iron trichloride"],ans:3,explain:"Three Cl⁻ ions give 3−, so the iron ion must be 3+: iron(III) chloride. Ionic names do not use prefixes."}
   ];
   X["b-poly"]=[
-    {type:"mc",stem:"What is the correct formula for calcium nitrate?",choices:["CaNO<sub>3</sub>","Ca(NO<sub>3</sub>)<sub>2</sub>","Ca<sub>2</sub>NO<sub>3</sub>","CaN<sub>2</sub>O<sub>6</sub>"],ans:2,explain:"Ca²⁺ needs two NO₃⁻ ions. The polyatomic ion stays together, so parentheses are used: Ca(NO₃)₂."},
+    {type:"mc",stem:"What is the correct formula for calcium nitrate?",choices:["CaNO<sub>3</sub>","CaN<sub>2</sub>O<sub>6</sub>","Ca<sub>2</sub>NO<sub>3</sub>","Ca(NO<sub>3</sub>)<sub>2</sub>"],ans:4,explain:"Ca²⁺ needs two NO₃⁻ ions. The polyatomic ion stays together, so parentheses are used: Ca(NO₃)₂."},
     {type:"mc",stem:"Which compound contains both ionic and covalent bonds?",choices:["NaCl","CO<sub>2</sub>","K<sub>2</sub>SO<sub>4</sub>","H<sub>2</sub>O"],ans:3,explain:"The S–O bonds inside the sulfate ion are covalent, and the attraction between K⁺ and SO₄²⁻ is ionic."}
   ];
   X["b-covalent"]=[
-    {type:"mc",stem:"Which molecule contains a triple bond?",choices:["O<sub>2</sub>","N<sub>2</sub>","Cl<sub>2</sub>","H<sub>2</sub>"],ans:2,explain:"Each nitrogen atom needs 3 more electrons, so the two atoms share three pairs."},
+    {type:"mc",stem:"Which molecule contains a triple bond?",choices:["O<sub>2</sub>","H<sub>2</sub>","Cl<sub>2</sub>","N<sub>2</sub>"],ans:4,explain:"Each nitrogen atom needs 3 more electrons, so the two atoms share three pairs."},
     {type:"mc",stem:"Which list shows carbon–carbon bonds in order of increasing strength?",choices:["triple, double, single","single, double, triple","double, single, triple","single, triple, double"],ans:2,explain:"More shared pairs means a shorter, stronger bond: single < double < triple."}
   ];
   X["b-lewis"]=[
@@ -17978,10 +18007,10 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
     {type:"mc",stem:"How many valence electrons are used to draw the Lewis structure of the nitrate ion, NO<sub>3</sub><sup>−</sup>?",choices:["22","23","24","25"],ans:3,explain:"5 (N) + 3 × 6 (O) = 23, plus 1 extra electron for the 1− charge = 24."}
   ];
   X["b-geometry"]=[
-    {type:"mc",stem:"Why is the bond angle in water (104.5°) smaller than the bond angle in methane (109.5°)?",choices:["Water has fewer atoms.","The two lone pairs on oxygen repel the bonds more strongly than bonding pairs do.","Oxygen is smaller than carbon.","Water molecules are polar."],ans:2,explain:"Lone pairs repel more strongly than bonding pairs, pushing the two O–H bonds closer together."}
+    {type:"mc",stem:"Why is the bond angle in water (104.5°) smaller than the bond angle in methane (109.5°)?",choices:["Water has fewer atoms.","Water molecules are polar.","Oxygen is smaller than carbon.","The two lone pairs on oxygen repel the bonds more strongly than bonding pairs do."],ans:4,explain:"Lone pairs repel more strongly than bonding pairs, pushing the two O–H bonds closer together."}
   ];
   X["b-network"]=[
-    {type:"mc",stem:"Quartz (SiO<sub>2</sub>) melts at about 1700 °C, while dry ice (CO<sub>2</sub>) sublimes at −78 °C. Which statement explains the difference?",choices:["Si–O bonds are ionic, while C–O bonds are covalent.","Quartz is a network solid, so melting it breaks covalent bonds; dry ice is molecular, so only weak attractions between molecules are overcome.","CO<sub>2</sub> molecules are larger than SiO<sub>2</sub> molecules.","Quartz contains more oxygen."],ans:2,explain:"In quartz every atom is covalently bonded into one network; in dry ice the CO₂ molecules are held together only by weak intermolecular forces."}
+    {type:"mc",stem:"Quartz (SiO<sub>2</sub>) melts at about 1700 °C, while dry ice (CO<sub>2</sub>) sublimes at −78 °C. Which statement explains the difference?",choices:["Si–O bonds are ionic, while C–O bonds are covalent.","Quartz contains more oxygen.","CO<sub>2</sub> molecules are larger than SiO<sub>2</sub> molecules.","Quartz is a network solid, so melting it breaks covalent bonds; dry ice is molecular, so only weak attractions between molecules are overcome."],ans:4,explain:"In quartz every atom is covalently bonded into one network; in dry ice the CO₂ molecules are held together only by weak intermolecular forces."}
   ];
   X["b-covname"]=[
     /*p46*/{type:"mc",stem:"Dentists sometimes give patients laughing gas, which is named dinitrogen monoxide. What is its formula?",choices:["NO", "NO<sub>2</sub>", "N<sub>2</sub>O", "N<sub>2</sub>O<sub>2</sub>"],ans:3,explain:"Di- means 2 nitrogen atoms and mon- means 1 oxygen atom."},
@@ -17991,7 +18020,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
     {type:"mc",stem:"Which name is correct?",choices:["NH<sub>4</sub>Cl: nitrogen tetrahydrogen chloride","SO<sub>3</sub>: sulfur trioxide","MgO: magnesium monoxide","CuO: copper oxide"],ans:2,explain:"SO₃ is covalent (two nonmetals), so prefixes are used. NH₄Cl is ammonium chloride, MgO is magnesium oxide and CuO is copper(II) oxide."}
   ];
   X["b-metallic"]=[
-    {type:"mc",stem:"Which property of copper is best explained by its sea of mobile electrons?",choices:["It has a reddish color.","It conducts electricity.","It has a density of 8.96 g/cm³.","It has 29 protons."],ans:2,explain:"Electrons that are free to move through the metal carry an electric current."},
+    {type:"mc",stem:"Which property of copper is best explained by its sea of mobile electrons?",choices:["It has a reddish color.","It has 29 protons.","It has a density of 8.96 g/cm³.","It conducts electricity."],ans:4,explain:"Electrons that are free to move through the metal carry an electric current."},
     {type:"cr",stem:"Steel is iron with a small amount of carbon added. Explain why steel is harder than pure iron.",parts:["Explanation"],model:["The small carbon atoms sit in the spaces between the iron atoms and disrupt the even layers. The layers can no longer slide past one another easily, so the metal is harder (and less malleable)."],noCredit:"An answer that does not explain that the added atoms keep the layers from sliding."}
   ];
   X["b-bondpol"]=[
@@ -18005,7 +18034,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
     {type:"mc",stem:"Which bond requires the most energy to break?",choices:["H–I","H–Br","H–Cl","H–F"],ans:4,explain:"All are single bonds, so atom size decides: fluorine is smallest, so the H–F bond is shortest and strongest."}
   ];
   X["b-imf"]=[
-    /*p46*/{type:"mc",stem:"Hydrogen bonds form between the molecules in a glass of water. Each hydrogen bond is an attraction between",choices:["two hydrogen atoms in the same molecule", "a hydrogen atom of one molecule and an oxygen atom of another molecule", "the oxygen atoms of two different molecules", "a hydrogen atom and the oxygen atom it is covalently bonded to"],ans:2,explain:"The partially positive hydrogen of one water molecule is attracted to the partially negative oxygen of another. The O–H bond inside a molecule is a covalent bond."},
+    /*p46*/{type:"mc",stem:"Hydrogen bonds form between the molecules in a glass of water. Each hydrogen bond is an attraction between",choices:["two hydrogen atoms in the same molecule", "a hydrogen atom and the oxygen atom it is covalently bonded to", "the oxygen atoms of two different molecules", "a hydrogen atom of one molecule and an oxygen atom of another molecule"],ans:4,explain:"The partially positive hydrogen of one water molecule is attracted to the partially negative oxygen of another. The O–H bond inside a molecule is a covalent bond."},
     /*p46*/{type:"mc",stem:"Nitrogen gas, N<sub>2</sub>, becomes a liquid when it is cooled to −196 °C. Which attraction holds the N<sub>2</sub> molecules together in the liquid?",choices:["ionic bonds", "hydrogen bonding", "dipole–dipole forces", "London dispersion forces"],ans:4,explain:"N₂ is nonpolar, so London dispersion forces are the only attractions between its molecules."}
   ];
   X["b-imfprops"]=[
@@ -18018,11 +18047,11 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
   /* ---------- Unit 5 ---------- */
   X["r-reactions"]=[
     {type:"mc",stem:"In the equation 2H<sub>2</sub>O<sub>2</sub> → 2H<sub>2</sub>O + O<sub>2</sub>, how many oxygen atoms are on the reactant side?",choices:["2","4","6","8"],ans:2,explain:"2 molecules × 2 O atoms each = 4 oxygen atoms."},
-    {type:"mc",stem:"Which change would turn H<sub>2</sub>O into a different substance?",choices:["writing 2H<sub>2</sub>O","changing the formula to H<sub>2</sub>O<sub>2</sub>","writing H<sub>2</sub>O(g)","writing 3H<sub>2</sub>O"],ans:2,explain:"Changing a subscript changes the substance (H₂O₂ is hydrogen peroxide). Coefficients and phase symbols do not change identity."}
+    {type:"mc",stem:"Which change would turn H<sub>2</sub>O into a different substance?",choices:["writing 2H<sub>2</sub>O","writing 3H<sub>2</sub>O","writing H<sub>2</sub>O(g)","changing the formula to H<sub>2</sub>O<sub>2</sub>"],ans:4,explain:"Changing a subscript changes the substance (H₂O₂ is hydrogen peroxide). Coefficients and phase symbols do not change identity."}
   ];
   X["r-conservation"]=[
     {type:"text",stem:"When 10.0 g of calcium carbonate is heated, it decomposes into 5.6 g of calcium oxide and carbon dioxide gas. What mass of carbon dioxide is produced?",unit:"g",width:90,check:v=>{const p=A.parseTyped(String(v));return !!p&&Math.abs(p.v-4.4)<0.051;},explain:"Mass is conserved: 10.0 g = 5.6 g + x, so x = 4.4 g."},
-    {type:"mc",stem:"A student burns a candle on a balance in an open room, and the mass reading decreases. Which statement explains this?",choices:["Mass was destroyed by the flame.","The products, carbon dioxide and water vapor, escaped into the air.","The candle turned into energy.","Burning is a physical change."],ans:2,explain:"In an open system, gaseous products leave the balance. In a sealed container, the total mass would not change."}
+    {type:"mc",stem:"A student burns a candle on a balance in an open room, and the mass reading decreases. Which statement explains this?",choices:["Mass was destroyed by the flame.","Burning is a physical change.","The candle turned into energy.","The products, carbon dioxide and water vapor, escaped into the air."],ans:4,explain:"In an open system, gaseous products leave the balance. In a sealed container, the total mass would not change."}
   ];
   X["r-balancing"]=[
     {type:"mc",stem:"When the equation __Al + __O<sub>2</sub> → __Al<sub>2</sub>O<sub>3</sub> is balanced with the smallest whole numbers, what is the coefficient of O<sub>2</sub>?",choices:["1","2","3","4"],ans:3,explain:"4Al + 3O₂ → 2Al₂O₃: 4 Al and 6 O on each side."}
@@ -18037,21 +18066,21 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
   ];
   X["r-predict-sd"]=[
     {type:"mc",stem:"What is the product when calcium reacts with oxygen?",choices:["CaO<sub>2</sub>","Ca<sub>2</sub>O","CaO","Ca<sub>2</sub>O<sub>2</sub>"],ans:3,explain:"Ca²⁺ and O²⁻ balance one-to-one: 2Ca + O₂ → 2CaO."},
-    {type:"mc",stem:"Which gas, released by burning coal, combines with water in the atmosphere to form an acid?",choices:["N<sub>2</sub>","SO<sub>2</sub>","Ar","O<sub>2</sub>"],ans:2,explain:"Sulfur dioxide is a nonmetal oxide; with water and oxygen it forms sulfuric acid, a cause of acid rain."}
+    {type:"mc",stem:"Which gas, released by burning coal, combines with water in the atmosphere to form an acid?",choices:["N<sub>2</sub>","O<sub>2</sub>","Ar","SO<sub>2</sub>"],ans:4,explain:"Sulfur dioxide is a nonmetal oxide; with water and oxygen it forms sulfuric acid, a cause of acid rain."}
   ];
   X["r-predict-sd2"]=[
-    {type:"mc",stem:"What are the products when magnesium carbonate is heated strongly?",choices:["Mg + C + O<sub>2</sub>","MgO + CO<sub>2</sub>","MgO<sub>2</sub> + CO","Mg + CO<sub>3</sub>"],ans:2,explain:"A metal carbonate decomposes into a metal oxide and carbon dioxide: MgCO₃ → MgO + CO₂."}
+    {type:"mc",stem:"What are the products when magnesium carbonate is heated strongly?",choices:["Mg + C + O<sub>2</sub>","Mg + CO<sub>3</sub>","MgO<sub>2</sub> + CO","MgO + CO<sub>2</sub>"],ans:4,explain:"A metal carbonate decomposes into a metal oxide and carbon dioxide: MgCO₃ → MgO + CO₂."}
   ];
   X["r-predict-rep"]=[
     {type:"mc",stem:"Based on the activity series (Mg above Zn above Cu), which reaction will occur?",choices:["Cu + MgCl<sub>2</sub>","Zn + MgCl<sub>2</sub>","Mg + CuCl<sub>2</sub>","Cu + ZnCl<sub>2</sub>"],ans:3,explain:"Only a more active metal can replace a less active one in a compound. Magnesium is more active than copper."},
-    {type:"mc",stem:"Solutions of KI and Pb(NO<sub>3</sub>)<sub>2</sub> are mixed, and a yellow solid forms. Which compound is the precipitate?",choices:["KNO<sub>3</sub>","PbI<sub>2</sub>","K<sub>2</sub>Pb","I<sub>2</sub>"],ans:2,explain:"The ions swap partners. KNO₃ contains K⁺ and NO₃⁻, which always stay dissolved, so the solid must be PbI₂."}
+    {type:"mc",stem:"Solutions of KI and Pb(NO<sub>3</sub>)<sub>2</sub> are mixed, and a yellow solid forms. Which compound is the precipitate?",choices:["KNO<sub>3</sub>","I<sub>2</sub>","K<sub>2</sub>Pb","PbI<sub>2</sub>"],ans:4,explain:"The ions swap partners. KNO₃ contains K⁺ and NO₃⁻, which always stay dissolved, so the solid must be PbI₂."}
   ];
   X["r-soltable"]=[
     {type:"mc",stem:"Which pair of solutions forms a precipitate when mixed?",choices:["NaCl and KNO<sub>3</sub>","AgNO<sub>3</sub> and NaCl","KCl and NaNO<sub>3</sub>","NH<sub>4</sub>Cl and KNO<sub>3</sub>"],ans:2,explain:"AgNO₃ + NaCl gives AgCl, which is insoluble. In the other pairs every possible product is soluble."}
   ];
   X["r-predict-comb"]=[
     {type:"mc",stem:"When the equation for the complete combustion of ethane, __C<sub>2</sub>H<sub>6</sub> + __O<sub>2</sub> → __CO<sub>2</sub> + __H<sub>2</sub>O, is balanced with the smallest whole numbers, what is the coefficient of O<sub>2</sub>?",choices:["3","5","7","9"],ans:3,explain:"2C₂H₆ + 7O₂ → 4CO₂ + 6H₂O."},
-    {type:"mc",stem:"Why can a gas furnace with too little air produce dangerous carbon monoxide?",choices:["Carbon monoxide is a product of all combustion.","Without enough oxygen, combustion is incomplete, and some carbon forms CO instead of CO<sub>2</sub>.","Too little air makes the flame hotter.","Methane contains carbon monoxide."],ans:2,explain:"Complete combustion needs enough O₂ to turn every carbon atom into CO₂."}
+    {type:"mc",stem:"Why can a gas furnace with too little air produce dangerous carbon monoxide?",choices:["Carbon monoxide is a product of all combustion.","Methane contains carbon monoxide.","Too little air makes the flame hotter.","Without enough oxygen, combustion is incomplete, and some carbon forms CO instead of CO<sub>2</sub>."],ans:4,explain:"Complete combustion needs enough O₂ to turn every carbon atom into CO₂."}
   ];
 })();
 
@@ -18063,7 +18092,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
   /* ---------- Unit 6 ---------- */
   X["s-moles"]=[
     {type:"text",stem:"How many molecules are in 0.250 mol of water?",unit:"molecules",width:150,check:num(0.25*6.02e23,3),explain:"0.250 mol × (6.02 × 10²³ molecules ÷ 1 mol) = 1.51 × 10²³ molecules."},
-    {type:"mc",stem:"In the equation N<sub>2</sub> + 3H<sub>2</sub> → 2NH<sub>3</sub>, what do the coefficients tell us at the macroscopic level?",choices:["1 g of N<sub>2</sub> reacts with 3 g of H<sub>2</sub>.","1 mol of N<sub>2</sub> reacts with 3 mol of H<sub>2</sub> to form 2 mol of NH<sub>3</sub>.","1 L of N<sub>2</sub> forms 2 g of NH<sub>3</sub>.","The masses of the reactants and products are equal to the coefficients."],ans:2,explain:"Coefficients give the ratio of particles, and therefore of moles, never of grams."}
+    {type:"mc",stem:"In the equation N<sub>2</sub> + 3H<sub>2</sub> → 2NH<sub>3</sub>, what do the coefficients tell us at the macroscopic level?",choices:["1 g of N<sub>2</sub> reacts with 3 g of H<sub>2</sub>.","The masses of the reactants and products are equal to the coefficients.","1 L of N<sub>2</sub> forms 2 g of NH<sub>3</sub>.","1 mol of N<sub>2</sub> reacts with 3 mol of H<sub>2</sub> to form 2 mol of NH<sub>3</sub>."],ans:4,explain:"Coefficients give the ratio of particles, and therefore of moles, never of grams."}
   ];
   X["s-molarmass"]=[
     {type:"text",stem:"What is the molar mass of calcium hydroxide, Ca(OH)<sub>2</sub>? (Ca = 40.08, O = 16.00, H = 1.01)",unit:"g/mol",width:110,check:v=>(A.parseTyped(String(v))||{}).v===74||A.lenient(v,74.10,{sf:4}),explain:"40.08 + 2(16.00 + 1.01) = 74.10 g/mol."},
@@ -18088,7 +18117,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
     {type:"text",stem:"A compound has the empirical formula CH<sub>2</sub> (14.03 g/mol) and a molar mass of 56.12 g/mol. How many CH<sub>2</sub> units are in one molecule?",unit:"units",width:90,check:v=>{const p=A.parseTyped(String(v));return !!p&&Math.abs(p.v-4)<0.01;},explain:"56.12 ÷ 14.03 = 4, so the molecular formula is C₄H₈."}
   ];
   X["s-pct-empirical"]=[
-    /*p46*/{type:"mc",stem:"A lab tests a white solid from a cliff. The solid is 40.0% calcium, 12.0% carbon and 48.0% oxygen by mass. What is its empirical formula?",choices:["CaCO", "CaCO<sub>3</sub>", "Ca<sub>3</sub>CO<sub>4</sub>", "CaC<sub>2</sub>O<sub>4</sub>"],ans:2,explain:"In 100 g: 40.0 g ÷ 40 g/mol = 1.0 mol Ca, 12.0 g ÷ 12 g/mol = 1.0 mol C and 48.0 g ÷ 16 g/mol = 3.0 mol O. The ratio is 1 : 1 : 3."}
+    /*p46*/{type:"mc",stem:"A lab tests a white solid from a cliff. The solid is 40.0% calcium, 12.0% carbon and 48.0% oxygen by mass. What is its empirical formula?",choices:["CaCO", "CaC<sub>2</sub>O<sub>4</sub>", "Ca<sub>3</sub>CO<sub>4</sub>", "CaCO<sub>3</sub>"],ans:4,explain:"In 100 g: 40.0 g ÷ 40 g/mol = 1.0 mol Ca, 12.0 g ÷ 12 g/mol = 1.0 mol C and 48.0 g ÷ 16 g/mol = 3.0 mol O. The ratio is 1 : 1 : 3."}
   ];
   X["s-limiting"]=[
     /*p46*/{type:"mc",stem:"Fertilizer factories make ammonia with the reaction N<sub>2</sub> + 3H<sub>2</sub> → 2NH<sub>3</sub>. How many moles of NH<sub>3</sub> can be made from 2 mol of N<sub>2</sub> and 3 mol of H<sub>2</sub>?",choices:["2 mol", "3 mol", "4 mol", "5 mol"],ans:1,explain:"3 mol H₂ makes 2 mol NH₃, and 2 mol N₂ could make 4 mol NH₃. H₂ makes less, so it is the limiting reagent and 2 mol NH₃ forms."},
@@ -18096,7 +18125,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
   ];
   X["s-yield"]=[
     {type:"text",stem:"A reaction has a theoretical yield of 25.0 g of product, but only 21.5 g is collected. What is the percent yield?",unit:"%",width:100,check:num(86,3),explain:"21.5 g ÷ 25.0 g × 100 = 86.0%."},
-    {type:"mc",stem:"A student reports a percent yield of 108%. Which is the most likely reason?",choices:["Extra product was created in the reaction.","The product was still wet when it was weighed.","Some product spilled.","The limiting reagent was used up."],ans:2,explain:"Mass cannot be created. A yield over 100% usually means the product contained water or impurities."}
+    {type:"mc",stem:"A student reports a percent yield of 108%. Which is the most likely reason?",choices:["Extra product was created in the reaction.","The limiting reagent was used up.","Some product spilled.","The product was still wet when it was weighed."],ans:4,explain:"Mass cannot be created. A yield over 100% usually means the product contained water or impurities."}
   ];
 
   /* ---------- Unit 7 ---------- */
@@ -18104,19 +18133,19 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
     {type:"mc",stem:"A ball rolls down a ramp. Which statement describes its energy?",choices:["Potential energy is converted into kinetic energy.","Kinetic energy is converted into potential energy.","Energy is created as the ball speeds up.","The total energy decreases to zero."],ans:1,explain:"As the ball loses height it loses potential energy and gains kinetic energy; the total is conserved."}
   ];
   X["t-heat"]=[
-    {type:"mc",stem:"A hot metal block is placed in cool water in an insulated cup. Which statement describes the system when the temperatures stop changing?",choices:["The metal is hotter than the water.","The metal and the water are at the same temperature.","The water is hotter than the metal.","Heat continues to flow from the metal to the water."],ans:2,explain:"Heat flows from hot to cold until both reach the same temperature (thermal equilibrium)."}
+    {type:"mc",stem:"A hot metal block is placed in cool water in an insulated cup. Which statement describes the system when the temperatures stop changing?",choices:["The metal is hotter than the water.","Heat continues to flow from the metal to the water.","The water is hotter than the metal.","The metal and the water are at the same temperature."],ans:4,explain:"Heat flows from hot to cold until both reach the same temperature (thermal equilibrium)."}
   ];
   X["t-temp"]=[
     {type:"mc",stem:"Which sample has particles with the highest average kinetic energy?",choices:["100 g of water at 30 °C","10 g of water at 50 °C","1000 g of water at 20 °C","50 g of ice at 0 °C"],ans:2,explain:"Average kinetic energy depends only on temperature, not on mass."}
   ];
   X["t-phases"]=[
-    {type:"mc",stem:"Why does water have a much higher boiling point than methane, CH<sub>4</sub>?",choices:["Water molecules are much heavier.","Water molecules are held together by stronger intermolecular forces (hydrogen bonds).","Boiling water breaks its O–H bonds.","Methane is a liquid at room temperature."],ans:2,explain:"Boiling only separates molecules. Water’s hydrogen bonds take more energy to overcome than methane’s weak dispersion forces."}
+    {type:"mc",stem:"Why does water have a much higher boiling point than methane, CH<sub>4</sub>?",choices:["Water molecules are much heavier.","Methane is a liquid at room temperature.","Boiling water breaks its O–H bonds.","Water molecules are held together by stronger intermolecular forces (hydrogen bonds)."],ans:4,explain:"Boiling only separates molecules. Water’s hydrogen bonds take more energy to overcome than methane’s weak dispersion forces."}
   ];
   X["t-diagrams"]=[
-    /*p46*/{type:"mc",stem:"The triple point of carbon dioxide is at 5.1 atm. A block of dry ice, solid CO<sub>2</sub>, is left on a table at 1 atm. What happens as it warms?",choices:["It melts into a liquid and then boils.", "It sublimes directly into a gas.", "It stays a solid at any temperature.", "It reaches the critical point."],ans:2,explain:"At 1 atm the pressure is below the triple point, so the liquid region is never reached and the solid turns directly into a gas."}
+    /*p46*/{type:"mc",stem:"The triple point of carbon dioxide is at 5.1 atm. A block of dry ice, solid CO<sub>2</sub>, is left on a table at 1 atm. What happens as it warms?",choices:["It melts into a liquid and then boils.", "It reaches the critical point.", "It stays a solid at any temperature.", "It sublimes directly into a gas."],ans:4,explain:"At 1 atm the pressure is below the triple point, so the liquid region is never reached and the solid turns directly into a gas."}
   ];
   X["t-curves"]=[
-    {type:"mc",stem:"On a heating curve for water, the temperature stays at 100 °C for several minutes while heat is added. What is the added energy doing?",choices:["increasing the kinetic energy of the molecules","overcoming the attractions between molecules","breaking the O–H bonds in the molecules","raising the temperature of the container"],ans:2,explain:"During a phase change, added energy increases potential energy by separating molecules, not kinetic energy, so the temperature stays constant."}
+    {type:"mc",stem:"On a heating curve for water, the temperature stays at 100 °C for several minutes while heat is added. What is the added energy doing?",choices:["increasing the kinetic energy of the molecules","raising the temperature of the container","breaking the O–H bonds in the molecules","overcoming the attractions between molecules"],ans:4,explain:"During a phase change, added energy increases potential energy by separating molecules, not kinetic energy, so the temperature stays constant."}
   ];
   X["t-calc"]=[
     {type:"text",stem:"How much heat is needed to raise the temperature of 50.0 g of water from 20.0 °C to 30.0 °C? (c = 4.18 J/g·°C)",unit:"J",width:110,check:num(50*4.18*10,3),explain:"q = mcΔT = (50.0 g)(4.18 J/g·°C)(10.0 °C) = 2090 J."}
@@ -18139,15 +18168,15 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
 
   /* ---------- Unit 9 ---------- */
   X["sol-dissolve"]=[
-    {type:"mc",stem:"When sugar dissolves in water, which statement describes the sugar molecules?",choices:["They break into ions.","They separate from one another but stay whole.","They react with water to form a new substance.","They disappear."],ans:2,explain:"Sugar is molecular: its molecules spread out among the water molecules without breaking apart, so it is a nonelectrolyte."},
+    {type:"mc",stem:"When sugar dissolves in water, which statement describes the sugar molecules?",choices:["They break into ions.","They disappear.","They react with water to form a new substance.","They separate from one another but stay whole."],ans:4,explain:"Sugar is molecular: its molecules spread out among the water molecules without breaking apart, so it is a nonelectrolyte."},
     {type:"mc",stem:"When NaCl dissolves, which part of a water molecule is attracted to a Na<sup>+</sup> ion?",choices:["the hydrogen atoms, which are partially positive","the oxygen atom, which is partially negative","the whole molecule equally","neither part"],ans:2,explain:"Opposite charges attract: the partially negative oxygen end faces the positive sodium ion."}
   ];
   X["sol-factors"]=[
     /*p46*/{type:"mc",stem:"A sealed bottle of seltzer has no bubbles. When the cap is opened, bubbles of CO<sub>2</sub> form right away. Which statement explains this?",choices:["The pressure above the liquid drops, so less CO<sub>2</sub> can stay dissolved.", "The pressure above the liquid rises, so less CO<sub>2</sub> can stay dissolved.", "The temperature of the liquid rises, so more CO<sub>2</sub> dissolves.", "Opening the bottle starts a reaction that makes new CO<sub>2</sub>."],ans:1,explain:"The solubility of a gas decreases when the pressure decreases, so some of the dissolved CO₂ leaves the liquid as bubbles."},
-    {type:"mc",stem:"Iodine (I<sub>2</sub>) dissolves well in hexane but poorly in water. Which statement explains this?",choices:["Iodine is ionic.","Iodine and hexane are both nonpolar.","Water is nonpolar.","Hexane is a stronger solvent for all solutes."],ans:2,explain:"Like dissolves like: nonpolar iodine dissolves in nonpolar hexane."}
+    {type:"mc",stem:"Iodine (I<sub>2</sub>) dissolves well in hexane but poorly in water. Which statement explains this?",choices:["Iodine is ionic.","Hexane is a stronger solvent for all solutes.","Water is nonpolar.","Iodine and hexane are both nonpolar."],ans:4,explain:"Like dissolves like: nonpolar iodine dissolves in nonpolar hexane."}
   ];
   X["sol-rate"]=[
-    {type:"mc",stem:"Which change increases the rate at which sugar dissolves but does not change how much sugar can dissolve?",choices:["heating the water","stirring the mixture","using more water","cooling the water"],ans:2,explain:"Stirring brings fresh solvent to the surface, so sugar dissolves faster, but the solubility at that temperature is unchanged."}
+    {type:"mc",stem:"Which change increases the rate at which sugar dissolves but does not change how much sugar can dissolve?",choices:["heating the water","cooling the water","using more water","stirring the mixture"],ans:4,explain:"Stirring brings fresh solvent to the surface, so sugar dissolves faster, but the solubility at that temperature is unchanged."}
   ];
   X["sol-rules"]=[
     {type:"mc",stem:"Which compound is soluble in water according to the list of ions that always form aqueous solutions?",choices:["CaCO<sub>3</sub>","Ag<sub>3</sub>PO<sub>4</sub>","NH<sub>4</sub>Cl","BaSO<sub>4</sub>"],ans:3,explain:"NH₄Cl contains the ammonium ion, which forms soluble compounds with every ion."}
@@ -18200,7 +18229,7 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
     {type:"cr",stem:"Using your knowledge of particle collisions, explain why raising the temperature increases the rate of a reaction.",parts:["Explanation"],model:["At a higher temperature the particles move faster, so they collide more often, and a larger fraction of the collisions have energy equal to or greater than the activation energy. Both effects increase the number of effective collisions per second."],noCredit:"An answer that mentions only that particles move faster, without linking it to more frequent or more energetic (effective) collisions."}
   ];
   X["k-pe"]=[
-    {type:"mc",stem:"On a potential energy diagram for an exothermic reaction, which statement is true?",choices:["The products are higher than the reactants, and ΔH is positive.","The products are lower than the reactants, and ΔH is negative.","The activation energy is negative.","The activated complex is lower than the products."],ans:2,explain:"Exothermic products have less potential energy than the reactants, so ΔH = PE(products) − PE(reactants) is negative."},
+    {type:"mc",stem:"On a potential energy diagram for an exothermic reaction, which statement is true?",choices:["The products are higher than the reactants, and ΔH is positive.","The activated complex is lower than the products.","The activation energy is negative.","The products are lower than the reactants, and ΔH is negative."],ans:4,explain:"Exothermic products have less potential energy than the reactants, so ΔH = PE(products) − PE(reactants) is negative."},
     /*p46*/{type:"mc",stem:"A factory makes ammonia with a reaction that has a ΔH of −92 kJ. Under other conditions, the same amount of ammonia breaks back down into nitrogen and hydrogen. What is ΔH when it breaks down?",choices:["−92 kJ", "0 kJ", "+46 kJ", "+92 kJ"],ans:4,explain:"Breaking down is the reverse reaction. It goes from the products back up to the reactants, so the same amount of energy is absorbed instead of released."}
   ];
   X["k-rates"]=[
@@ -18218,11 +18247,11 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
     {type:"mc",stem:"A sealed flask contains liquid water and water vapor at constant temperature. The amount of liquid does not change. Which statement is true?",choices:["Evaporation has stopped.","The rate of evaporation equals the rate of condensation.","Condensation has stopped.","The water is boiling."],ans:2,explain:"This is phase equilibrium: evaporation and condensation continue at equal rates."}
   ];
   X["e-lechat"]=[
-    {type:"mc",stem:"For N<sub>2</sub>(g) + 3H<sub>2</sub>(g) ⇌ 2NH<sub>3</sub>(g) + heat, which change shifts the equilibrium to the right?",choices:["raising the temperature","removing NH<sub>3</sub>","decreasing the pressure","adding a catalyst"],ans:2,explain:"Removing a product makes the forward reaction faster than the reverse until a new equilibrium forms."},
+    {type:"mc",stem:"For N<sub>2</sub>(g) + 3H<sub>2</sub>(g) ⇌ 2NH<sub>3</sub>(g) + heat, which change shifts the equilibrium to the right?",choices:["raising the temperature","adding a catalyst","decreasing the pressure","removing NH<sub>3</sub>"],ans:4,explain:"Removing a product makes the forward reaction faster than the reverse until a new equilibrium forms."},
     {type:"cr",stem:"For 2SO<sub>2</sub>(g) + O<sub>2</sub>(g) ⇌ 2SO<sub>3</sub>(g), predict the effect of increasing the pressure, and explain your prediction.",parts:["Prediction","Explanation"],model:["The equilibrium shifts to the right, making more SO₃.","The reactant side has 3 moles of gas and the product side has 2. Increasing the pressure favors the side with fewer moles of gas, which relieves the stress."],noCredit:"A prediction without a comparison of the moles of gas on each side."}
   ];
   X["e-keq"]=[
-    {type:"mc",stem:"At 25 °C, a reaction has K<sub>eq</sub> = 4.5 × 10<sup>−6</sup>. Which statement describes the equilibrium mixture?",choices:["It is mostly products.","It is mostly reactants.","It has equal amounts of reactants and products.","It contains no products."],ans:2,explain:"A K much smaller than 1 means the denominator (reactants) is much larger than the numerator (products)."}
+    {type:"mc",stem:"At 25 °C, a reaction has K<sub>eq</sub> = 4.5 × 10<sup>−6</sup>. Which statement describes the equilibrium mixture?",choices:["It is mostly products.","It contains no products.","It has equal amounts of reactants and products.","It is mostly reactants."],ans:4,explain:"A K much smaller than 1 means the denominator (reactants) is much larger than the numerator (products)."}
   ];
   X["e-ice"]=[
     {type:"mc",stem:"For A(g) ⇌ 2B(g), the concentration of A decreases by 0.15 M as the system reaches equilibrium. By how much does the concentration of B change?",choices:["increases by 0.075 M","increases by 0.15 M","increases by 0.30 M","decreases by 0.30 M"],ans:3,explain:"The change follows the coefficients: −x for A gives +2x for B, so B increases by 2(0.15 M) = 0.30 M."}
@@ -18230,10 +18259,10 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
 
   /* ---------- Unit 12 ---------- */
   X["th-laws"]=[
-    {type:"mc",stem:"A hot cup of tea is left in a cool room. Which statement is consistent with the second law of thermodynamics?",choices:["Heat flows from the room into the tea.","Heat flows from the tea into the room until their temperatures are equal.","The tea’s energy is destroyed.","The tea gets hotter."],ans:2,explain:"Heat flows on its own only from hotter to colder, spreading energy out and increasing the entropy of the universe."}
+    {type:"mc",stem:"A hot cup of tea is left in a cool room. Which statement is consistent with the second law of thermodynamics?",choices:["Heat flows from the room into the tea.","The tea gets hotter.","The tea’s energy is destroyed.","Heat flows from the tea into the room until their temperatures are equal."],ans:4,explain:"Heat flows on its own only from hotter to colder, spreading energy out and increasing the entropy of the universe."}
   ];
   X["th-enthalpy"]=[
-    {type:"mc",stem:"A reaction has ΔH = +56 kJ. Which statement is correct?",choices:["The reaction releases heat, and the surroundings get warmer.","The reaction absorbs heat, and the surroundings get colder.","The products have less energy than the reactants.","The reaction cannot happen."],ans:2,explain:"A positive ΔH means endothermic: the system absorbs heat from the surroundings."}
+    {type:"mc",stem:"A reaction has ΔH = +56 kJ. Which statement is correct?",choices:["The reaction releases heat, and the surroundings get warmer.","The reaction cannot happen.","The products have less energy than the reactants.","The reaction absorbs heat, and the surroundings get colder."],ans:4,explain:"A positive ΔH means endothermic: the system absorbs heat from the surroundings."}
   ];
   X["th-entropy"]=[
     {type:"mc",stem:"Which change has a positive ΔS (an increase in entropy)?",choices:["H<sub>2</sub>O(g) → H<sub>2</sub>O(l)","N<sub>2</sub>(g) + 3H<sub>2</sub>(g) → 2NH<sub>3</sub>(g)","CaCO<sub>3</sub>(s) → CaO(s) + CO<sub>2</sub>(g)","NaCl(l) → NaCl(s)"],ans:3,explain:"A gas is produced from a solid, so the products are more disordered."}
@@ -24333,7 +24362,7 @@ const li=([c,m])=>`<li class="${c}">${c==="ok"?"✔":c==="mid"?"•":"✘"} ${es
 CR.Sandbox=function(host){ const K=window.CERKit, S=window.SANDBOX; if(!K||!S) return; if(window.CERKIT_DICT&&!CR._dict){ K.setDict(window.CERKIT_DICT); CR._dict=1; }
   let iv="mat", rows=null, results=null, seed=1+Math.floor(Math.random()*997);
   const V=S.VARS, keys=Object.keys(V);
-  const g=A.Game(host,{how:"Choose a question, plan four conditions that change only that variable, and run three trials of each. Then write a claim, evidence and reasoning using your own data.",scoreText:()=>results?"Data collected":"Plan your test"});
+  const g=A.Game(host,{how:"Choose a question, plan four conditions that change only that variable, and run three trials of each. Then write a claim, evidence and reasoning using your own data.<br><b>About the numbers:</b> the melting times come from a simple model with small random differences between trials. They were not measured with real ice cubes.",scoreText:()=>results?"Data collected":"Plan your test"});
   g.seg("Question:",[["mat","Material"],["mass","Ice mass"],["temp","Block temperature"]],iv,v=>{ iv=v; load(); });
   g.button("Run 3 trials",()=>runIt()); g.button("Check",()=>check(),"ghost");
   const def=()=>[0,1,2,3].map(()=>Object.fromEntries(keys.map(k=>[k,V[k].def])));
@@ -28979,7 +29008,7 @@ const sugar=(c,x,y,r=7.5,al=1)=>{ c.save(); c.globalAlpha=al; hexP(c,x,y,r); c.f
 /* ---------------- Dissolving Race: zoom on the sugar's surface + drag the sugar in ---------------- */
 const RR=Z.RateRace;
 if(RR) Z.RateRace=function(host){ RR(host); const cv0=host.querySelector("canvas"); if(!cv0) return;
-  const wrap=document.createElement("div"); wrap.innerHTML=MO.tray([{k:"sugar",html:`<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="4" y="4" width="14" height="14" rx="2" fill="#fff" stroke="${INK}" stroke-width="1.4"/></svg><span>5 g of sugar</span>`,title:"Drag the sugar into the beaker"}],"Drag into the beaker")+`<div data-r="z"></div>`;
+  const wrap=document.createElement("div"); wrap.innerHTML=MO.tray([{k:"sugar",html:`<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="4" y="4" width="14" height="14" rx="2" fill="#fff" stroke="${INK}" stroke-width="1.4"/></svg><span>4.0 g of sugar</span>`,title:"Drag the sugar into the beaker"}],"Drag into the beaker")+`<div data-r="z"></div>`;
   cv0.parentNode.parentNode.insertBefore(wrap.firstChild,cv0.parentNode); host.querySelector(".lab-b").appendChild(wrap);
   const chip=host.querySelector('.mo-chip[data-tool="sugar"]'); MO.drag(chip,cv0,{onDrop(){ const go=host.querySelector('[data-r="go"]'); go&&go.click(); }});
   const zel=wrap.querySelector('[data-r="z"]'); zel.className="mo-zoomwrap"; zel.innerHTML=`<div class="mo-zcap">Zoom: the surface of the sugar (particles not to scale)</div><div data-r="cv"></div><p class="mo-hint" data-r="zt"></p>`;
@@ -29019,17 +29048,19 @@ Z.SuperSat=function(host){ let st=0, Tc=22, tgt=22, dis=0, cr=0, seedAt=null, t=
     {k:"2",html:`<svg width="30" height="20" viewBox="0 0 30 20" aria-hidden="true"><rect x="1" y="13" width="28" height="5" fill="#c8a77a" stroke="${INK}"/></svg><span>Lab bench (cool slowly)</span>`},
     {k:"3",html:`<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2l3 8-3 8-3-8z" fill="#fff" stroke="#9b7bd0" stroke-width="1.6"/></svg><span>Seed crystal</span>`}];
   host.innerHTML=`<div class="lab-b"><p class="how">Follow the steps to make a supersaturated solution of sodium acetate, the solution inside a reusable hand warmer. Predict what will happen at each step, then <b>drag each item onto the flask</b> (or press the step button).</p>
+   <p class="how"><b>About the numbers:</b> the mass that can normally dissolve at each temperature comes from published measurements. When real sodium acetate crystallizes, some of the water becomes part of the crystals. This model leaves that out.</p>
    ${MO.tray(tools,"Drag onto the flask")}<div class="controls" data-r="btns"></div>
    <div class="g8-row"><canvas width="760" height="640" style="max-width:380px" class="z9-cv" aria-label="A flask of sodium acetate solution"></canvas><div class="g8-side"><div class="g8-read" data-r="read" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div><div class="t7-card" data-r="info"></div></div></div>
    <div class="mo-zoomwrap"><div class="mo-zcap">Zoom: particle level inside the flask (not to scale)</div><div data-r="z"></div>${A.SOLV?T.svg(250,30,A.SOLV.ion("nac",16,15,1)+T.t(32,21,"Na⁺",{fs:16,a:"start",math:false})+A.SOLV.ion("ac",84,15,1)+T.t(104,21,"C₂H₃O₂⁻ (acetate)",{fs:16,a:"start",math:false}),"Key: sodium ion and acetate ion",{bg:false}):""}<p class="mo-hint" data-r="zt"></p></div></div>`;
   const cv=host.querySelector("canvas"), c=cv.getContext("2d"), $=k=>host.querySelector(`[data-r="${k}"]`);
-  const sol=T0=>46.5+(T0-20)*1.6;
+  /* grams of sodium acetate that dissolve in 100 g of water: mass percents from the CRC Handbook, "Aqueous Solubility of Inorganic Compounds at Various Temperatures" */
+  const PCT=[26.5,28.8,31.8,35.5,39.9,45.1,58.3,59.3,60.5], sol=T0=>{ const u=Math.max(0,Math.min(80,T0))/10, i=Math.min(7,Math.floor(u)), w=PCT[i]+(PCT[i+1]-PCT[i])*(u-i); return w/(100-w)*100; };
   function ui(){ $("btns").innerHTML=steps.map((s,i)=>`<button type="button" class="btn ${i===st?"":"ghost"} sm" data-i="${i}" ${i===st?"":"disabled"}>${i<st?"✔ ":""}${i+1}. ${s.split(".")[0]}</button>`).join("")+`<button type="button" class="btn ghost sm" data-r="rs">Start over</button>`;
     const b=$("btns").querySelector(`[data-i="${st}"]`); b&&b.addEventListener("click",act); $("rs").addEventListener("click",reset);
     host.querySelectorAll(".mo-chip").forEach(ch=>ch.classList.toggle("off",+ch.dataset.tool!==st));
     const lab= st===0?"Ready" : st===1?"Saturated, with solid on the bottom" : st===2?"Unsaturated (hot)" : st===3?"Supersaturated" : "Saturated again";
     $("read").innerHTML=`<div><small>Dissolved</small><b>${st>=1?Math.round(dis):0} g</b></div><div><small>Can normally dissolve</small><b>${Math.round(sol(Math.round(Tc)))} g</b></div>`;
-    $("info").innerHTML=`<b>${lab}</b><span>${st===0?steps[0]:st===1?"At 22 °C, 100 g of water can dissolve only about 47 g. The rest stays on the bottom. Next: "+steps[1]:st===2?"Hot water can dissolve more, so all 120 g dissolves. Next: "+steps[2]:st===3?"The solution now holds 120 g of dissolved solute, far more than the 47 g it normally holds at 22 °C. It is supersaturated and unstable. Next: "+steps[3]:"The extra solute crystallized around the seed crystal almost instantly, and the flask warmed up: crystallizing releases heat. That heat is what a reusable hand warmer gives off. What remains is a saturated solution with a lot of solid."}</span>`; }
+    $("info").innerHTML=`<b>${lab}</b><span>${st===0?steps[0]:st===1?"At 22 °C, 100 g of water can dissolve only about "+Math.round(sol(22))+" g. The rest stays on the bottom. Next: "+steps[1]:st===2?"Hot water can dissolve more, so all 120 g dissolves. Next: "+steps[2]:st===3?"The solution now holds 120 g of dissolved solute, far more than the "+Math.round(sol(22))+" g it normally holds at 22 °C. It is supersaturated and unstable. Next: "+steps[3]:"The extra solute crystallized around the seed crystal almost instantly, and the flask warmed up: crystallizing releases heat. That heat is what a reusable hand warmer gives off. What remains is a saturated solution with a lot of solid."}</span>`; }
   function reset(){ st=0; dis=0; tgt=22; Tc=22; cr=0; seedAt=null; zbuild(); ui(); }
   function act(){ if(st===0){ dis=sol(22); } if(st===1){ tgt=80; } if(st===2){ tgt=22; } if(st===3){ seedAt=t; } st++; ui(); }
   host.querySelectorAll(".mo-chip").forEach(ch=>MO.drag(ch,cv,{onDrop(){ if(+ch.dataset.tool===st) act(); }}));
@@ -29055,7 +29086,7 @@ Z.SuperSat=function(host){ let st=0, Tc=22, tgt=22, dis=0, cr=0, seedAt=null, t=
     zsv.innerHTML=s;
     $("zt").innerHTML=st===0?"Pure water. No sodium acetate yet.":st===1?"Some ions are spread among the water molecules; the rest stay locked in the solid on the bottom.":st===2?"The hot, fast-moving water molecules pull the rest of the solid apart. All of it dissolves.":st===3?"Cooled slowly, the solution holds far more ions than it normally can. Nothing has started a crystal, so they stay dissolved.":"The ions line up on the seed crystal's pattern, one layer after another. As they lock into place they release energy, and the flask warms up."; }
   function loop(dt){ t+=dt; if(Math.abs(Tc-tgt)>.3) Tc+=(tgt-Tc)*dt*(st>=4?.2:.8); if(st===2) dis=Math.min(120,Math.max(dis,sol(Tc)));
-    if(st>=4){ const tt=t-seedAt; cr=Math.min(1,tt/3); dis=120-(120-sol(22))*cr; if(tt<.6) Tc=Math.max(Tc,22+26*tt/.6); else if(tgt!==22) tgt=22; if(tt>.6&&tt<.7) tgt=22; }
+    if(st>=4){ const tt=t-seedAt; cr=Math.min(1,tt/3); dis=Math.min(120,Math.max(120-(120-sol(22))*cr,sol(Tc))); /* a warm flask still holds more */ if(tt<.6) Tc=Math.max(Tc,22+26*tt/.6); else if(tgt!==22) tgt=22; if(tt>.6&&tt<.7) tgt=22; }
     if(Math.floor(t*3)!==Math.floor((t-dt)*3)) $("read").innerHTML=`<div><small>Dissolved</small><b>${st>=1?Math.round(dis):0} g</b></div><div><small>Can normally dissolve</small><b>${Math.round(sol(Math.round(Tc)))} g</b></div>`;
     zstep(dt); zdraw();
     const W=380,H=320, bx=70,bw=200,top=60,wl=120,bot=290; c.setTransform(2,0,0,2,0,0); c.fillStyle="#fff"; c.fillRect(0,0,W,H);
@@ -33519,8 +33550,8 @@ G.Sim=function(host){ const W=640,H=378,MX=322,MY=124, SX=92,SW=470,SY=290, GW=6
 G.questions=[
  {type:"mc",stem:"Which statement describes a CO<sub>2</sub> molecule after it absorbs infrared radiation?",choices:["Its atoms vibrate more, and its bonds do not break.","Its bonds break, and separate atoms of carbon and oxygen move away.","It gains electrons and becomes an ion.","Its mass increases, and it moves more slowly."],ans:1,explain:"The energy of the infrared radiation becomes energy of vibration. It is not enough to break the bonds."},
  {type:"mc",stem:"Visible light has wavelengths from 0.4 µm to 0.7 µm. The ground gives off infrared radiation with wavelengths near 10 µm. Compared with visible light, this infrared radiation has",choices:["a shorter wavelength and more energy","a shorter wavelength and less energy","a longer wavelength and more energy","a longer wavelength and less energy"],ans:4,explain:"10 µm is a longer wavelength than 0.7 µm. Radiation with a longer wavelength has less energy."},
- {type:"mc",stem:"A satellite in space measures the temperature of the ground by detecting infrared radiation. The air between them contains CO<sub>2</sub> and H<sub>2</sub>O. Based on your graph, which wavelength should the satellite detect?",choices:["6.3 µm, because H<sub>2</sub>O absorbs it","10 µm, because it passes through the air","15 µm, because CO<sub>2</sub> absorbs it","any wavelength, because the air does not absorb infrared radiation"],ans:2,explain:"Radiation from the ground must pass through the air to reach the satellite. Neither CO<sub>2</sub> nor H<sub>2</sub>O absorbed the 10 µm radiation."},
- {type:"mc",stem:"A CO<sub>2</sub> molecule absorbs infrared radiation and then collides with an N<sub>2</sub> molecule. After the collision, the N<sub>2</sub> molecule moves faster. Which statement explains this change?",choices:["The N<sub>2</sub> molecule absorbed infrared radiation from the ground.","The CO<sub>2</sub> molecule transferred energy to the N<sub>2</sub> molecule.","The collision created new energy.","The N<sub>2</sub> molecule reacted with the CO<sub>2</sub> molecule."],ans:2,explain:"Energy is conserved. The energy that the CO<sub>2</sub> absorbed became kinetic energy of the N<sub>2</sub>."},
+ {type:"mc",stem:"A satellite in space measures the temperature of the ground by detecting infrared radiation. The air between them contains CO<sub>2</sub> and H<sub>2</sub>O. Based on your graph, which wavelength should the satellite detect?",choices:["6.3 µm, because H<sub>2</sub>O absorbs it","any wavelength, because the air does not absorb infrared radiation","15 µm, because CO<sub>2</sub> absorbs it","10 µm, because it passes through the air"],ans:4,explain:"Radiation from the ground must pass through the air to reach the satellite. Neither CO<sub>2</sub> nor H<sub>2</sub>O absorbed the 10 µm radiation."},
+ {type:"mc",stem:"A CO<sub>2</sub> molecule absorbs infrared radiation and then collides with an N<sub>2</sub> molecule. After the collision, the N<sub>2</sub> molecule moves faster. Which statement explains this change?",choices:["The N<sub>2</sub> molecule absorbed infrared radiation from the ground.","The N<sub>2</sub> molecule reacted with the CO<sub>2</sub> molecule.","The collision created new energy.","The CO<sub>2</sub> molecule transferred energy to the N<sub>2</sub> molecule."],ans:4,explain:"Energy is conserved. The energy that the CO<sub>2</sub> absorbed became kinetic energy of the N<sub>2</sub>."},
  {type:"cr",key:["Refute the claim.","All of the visible light passed through the four gases."],stem:"A student claims that N<sub>2</sub>, O<sub>2</sub>, CO<sub>2</sub> and H<sub>2</sub>O in the air absorb most of the visible light from the Sun. Support or refute the student’s claim. Cite evidence from your graph.",parts:["Support or refute","Evidence"],model:["Refute.","None of the four gases absorbed light with wavelengths from 0.4 µm to 0.7 µm. All of the visible light passed through them."]},
  {type:"cr",key:["CO<sub>2</sub> or H<sub>2</sub>O.","Less infrared radiation reaches space."],stem:"Natural gas is mostly methane, CH<sub>4</sub>. The equation below represents methane burning.<br><br>CH<sub>4</sub> + 2O<sub>2</sub> → CO<sub>2</sub> + 2H<sub>2</sub>O<br><br>Identify <b>one</b> product that absorbs infrared radiation. Then state how adding this product to the air affects the amount of infrared radiation that reaches space.",parts:["Product","Effect on the infrared radiation that reaches space"],model:["CO<sub>2</sub> (or H<sub>2</sub>O)","Less infrared radiation reaches space."]},
  {type:"cr",key:["The amount of CO<sub>2</sub> is the variable that changes.","One variable that stays the same, such as the amount of infrared radiation or the amount of H<sub>2</sub>O."],stem:"A student wants to find out whether air with more CO<sub>2</sub> warms more than air with less CO<sub>2</sub>. Identify the variable that the student should change. Then identify <b>one</b> variable that should stay the same in every trial.",parts:["Variable to change","Variable that stays the same"],model:["The amount of CO<sub>2</sub> in the air","The amount of infrared radiation from the ground (or the amount of H<sub>2</sub>O in the air, or the starting temperature of the air)"]}
@@ -33787,7 +33818,7 @@ L.Sim=function(host){ const W=480,H=430, Y0=92,Y1=330, CX=287, PW=420,PH=430, WL
 
 L.questions=[
  {type:"mc",stem:"The water in a lake has the same temperature at every depth. At which depth can the most CO<sub>2</sub> dissolve in 1 L of the water?",choices:["0 m","50 m","100 m","200 m"],ans:4,explain:"The pressure is greatest at 200 m. A gas is more soluble at a higher pressure."},
- {type:"mc",stem:"Which statement describes the CO<sub>2</sub> molecules when bubbles form in the bag?",choices:["They break apart into carbon atoms and oxygen atoms.","They leave the solution and spread apart as a gas, and each molecule stays whole.","They join with water molecules to form the bubbles.","They become larger, and this makes the bubbles larger."],ans:2,explain:"The CO<sub>2</sub> changes from dissolved to a gas. Its molecules do not change."},
+ {type:"mc",stem:"Which statement describes the CO<sub>2</sub> molecules when bubbles form in the bag?",choices:["They break apart into carbon atoms and oxygen atoms.","They become larger, and this makes the bubbles larger.","They join with water molecules to form the bubbles.","They leave the solution and spread apart as a gas, and each molecule stays whole."],ans:4,explain:"The CO<sub>2</sub> changes from dissolved to a gas. Its molecules do not change."},
  {type:"mc",stem:"A sample of lake water holds 12 g/L of dissolved CO<sub>2</sub>. Based on the solubility curve, at which pressure will bubbles first form as the sample is raised?",choices:["about 2 atm","about 5 atm","about 8 atm","about 15 atm"],ans:3,explain:"On the solubility curve, 12 g/L of CO<sub>2</sub> matches a pressure of about 8 atm."},
  {type:"mc",stem:"The solubility of CO<sub>2</sub> in water is about 7 g/L at 5 atm and 25 °C. What does this mean?",choices:["At 5 atm, 7 g of CO<sub>2</sub> is always dissolved in 1 L of water.","At 5 atm, at most about 7 g of CO<sub>2</sub> can dissolve in 1 L of water.","At 5 atm, 7 g of CO<sub>2</sub> comes out of 1 L of water as bubbles.","At 5 atm, 1 L of water has a mass of 7 g."],ans:2,explain:"Solubility is the greatest amount of a substance that can dissolve in a given amount of water at a certain temperature and pressure. The water can hold less than this amount."},
  {type:"cr",key:["All of the CO<sub>2</sub> cannot stay dissolved, so bubbles will form.","The solubility at 5 atm is about 7 g/L, which is less than 10 g/L."],stem:"Water that holds 10 g/L of dissolved CO<sub>2</sub> is raised to a depth where the pressure is 5 atm. Use your solubility curve to determine whether bubbles will form in the water. Support your answer with a value from the curve.",parts:["Will bubbles form?","Evidence"],model:["Yes, bubbles will form.","At 5 atm, the solubility of CO<sub>2</sub> is about 7 g/L. The water holds 10 g/L, so some of the CO<sub>2</sub> comes out of the solution."]},
@@ -33940,7 +33971,7 @@ S.Sim=function(host){ const W=640,H=440, X0=136,X1=450,Y0=84,YW=190,Y1=392; let 
   S._last={plot(){ for(let i;(i=need())!=null;) PL.put(i); },where:PL.where,get s(){ return {lv,seen,plot,joined,pH:cur.pH,air:air.map(q=>[q.x,q.y]),drops,act:act&&act.s,cnt,L:L.map(p=>[p.k,p.x,p.y,p.r]),sea:sea.length}; },advance:s=>{ for(let t=0;t<s;t+=.02) step(.02); paint(); guide(); },advance2:s=>{ for(let t=0;t<s;t+=.02) step2(.02); paint2(); guide(); }}; };
 
 S.questions=[
- {type:"mc",stem:"When the CO<sub>2</sub> in the air increased from 280 ppm to 420 ppm, the pH of the seawater decreased from 8.17 to 8.03. Which statement describes this change?",choices:["The seawater became more basic, and its concentration of H<sup>+</sup> decreased.","The seawater became more acidic, but it is still basic.","The seawater became neutral.","The seawater changed from a base to an acid."],ans:2,explain:"A lower pH means a higher concentration of H<sup>+</sup>, so the seawater is more acidic than before. A pH greater than 7 is still basic."},
+ {type:"mc",stem:"When the CO<sub>2</sub> in the air increased from 280 ppm to 420 ppm, the pH of the seawater decreased from 8.17 to 8.03. Which statement describes this change?",choices:["The seawater became more basic, and its concentration of H<sup>+</sup> decreased.","The seawater changed from a base to an acid.","The seawater became neutral.","The seawater became more acidic, but it is still basic."],ans:4,explain:"A lower pH means a higher concentration of H<sup>+</sup>, so the seawater is more acidic than before. A pH greater than 7 is still basic."},
  {type:"mc",stem:"Which equation represents the reaction that forms carbonic acid in seawater?",choices:["CO<sub>2</sub> + H<sub>2</sub>O → H<sub>2</sub>CO<sub>3</sub>","H<sup>+</sup> + OH<sup>−</sup> → H<sub>2</sub>O","C + O<sub>2</sub> → CO<sub>2</sub>","CaCO<sub>3</sub> → CaO + CO<sub>2</sub>"],ans:1,explain:"CO<sub>2</sub> reacts with water and forms carbonic acid, H<sub>2</sub>CO<sub>3</sub>."},
  {type:"mc",stem:"If the CO<sub>2</sub> in the air continues to increase, the pH of the ocean surface could decrease from 8.1 to 7.1. How would the concentration of H<sup>+</sup> change?",choices:["It would decrease by a factor of 10.","It would increase by a factor of 2.","It would increase by a factor of 10.","It would increase by a factor of 100."],ans:3,explain:"A decrease of one pH unit is a tenfold increase in the concentration of H<sup>+</sup>."},
  {type:"mc",stem:"When carbonic acid, H<sub>2</sub>CO<sub>3</sub>, forms in seawater, the pH decreases. Which statement explains why?",choices:["H<sub>2</sub>CO<sub>3</sub> releases hydrogen ions, H<sup>+</sup>.","H<sub>2</sub>CO<sub>3</sub> releases hydroxide ions, OH<sup>−</sup>.","H<sub>2</sub>CO<sub>3</sub> removes hydrogen ions, H<sup>+</sup>, from the water.","H<sub>2</sub>CO<sub>3</sub> breaks apart into carbon atoms and oxygen atoms."],ans:1,explain:"H<sub>2</sub>CO<sub>3</sub> → HCO<sub>3</sub><sup>−</sup> + H<sup>+</sup>. A higher concentration of H<sup>+</sup> means a lower pH."},
@@ -34030,7 +34061,7 @@ P.questions=[
  {type:"mc",stem:"Which particle diagram change shows what happens when liquid ammonia, NH<sub>3</sub>, boils?",choices:["The NH<sub>3</sub> molecules move far apart, and each molecule stays whole.","The NH<sub>3</sub> molecules break into nitrogen atoms and hydrogen atoms.","The NH<sub>3</sub> molecules join to form larger molecules.","The NH<sub>3</sub> molecules move into fixed positions."],ans:1,explain:"Boiling overcomes the intermolecular forces between molecules. The covalent bonds inside each molecule do not break."},
  {type:"mc",stem:"Based on the data from the simulation, which statement describes the relationship between intermolecular forces and boiling point?",choices:["The stronger the intermolecular forces, the lower the boiling point.","The weaker the intermolecular forces, the higher the boiling point.","The stronger the intermolecular forces, the higher the boiling point.","The strength of the intermolecular forces does not affect the boiling point."],ans:3,explain:"Stronger intermolecular forces take more energy to overcome, so the substance boils at a higher temperature."},
  {type:"mc",stem:"At −100 °C, a sample of CH<sub>4</sub> is a gas and a sample of HCl is a liquid. Which statement explains this difference?",choices:["CH<sub>4</sub> has stronger covalent bonds than HCl.","CH<sub>4</sub> molecules are attracted to each other more strongly than HCl molecules.","HCl molecules have no attraction for each other.","HCl molecules are polar and are attracted to each other more strongly than CH<sub>4</sub> molecules."],ans:4,explain:"The attractions between the polar HCl molecules are strong enough to keep them together as a liquid at −100 °C. The weaker attractions between CH<sub>4</sub> molecules are not."},
- {type:"mc",stem:"When two water molecules attract each other, which parts of the molecules are closest together?",choices:["the oxygen atom of one molecule and the oxygen atom of the other","a hydrogen atom of one molecule and the oxygen atom of the other","a hydrogen atom of one molecule and a hydrogen atom of the other","the two centers of the molecules, in any direction"],ans:2,explain:"The partial positive charge on hydrogen is attracted to the partial negative charge on oxygen."},
+ {type:"mc",stem:"When two water molecules attract each other, which parts of the molecules are closest together?",choices:["the oxygen atom of one molecule and the oxygen atom of the other","the two centers of the molecules, in any direction","a hydrogen atom of one molecule and a hydrogen atom of the other","a hydrogen atom of one molecule and the oxygen atom of the other"],ans:4,explain:"The partial positive charge on hydrogen is attracted to the partial negative charge on oxygen."},
  {type:"cr",key:["NH<sub>3</sub> has the stronger intermolecular forces.", "Data for both NH<sub>3</sub> and HCl that support the claim."],stem:"Make a claim about which substance, HCl or NH<sub>3</sub>, has the stronger intermolecular forces. Cite evidence from your data table to support your claim.",parts:["Claim","Evidence"],model:["NH<sub>3</sub> has the stronger intermolecular forces.","It took 13.3 kJ/mol to separate two NH<sub>3</sub> molecules but only 8.3 kJ/mol to separate two HCl molecules. NH<sub>3</sub> also has the higher boiling point, −33 °C, compared with −85 °C for HCl."]},
  {type:"cr",key:["The bonds inside the molecule do not break when CH<sub>4</sub> boils.", "The intermolecular forces between CH<sub>4</sub> molecules are weak."],stem:"A student says that CH<sub>4</sub> boils at a low temperature because the bonds between its carbon and hydrogen atoms are weak. Explain why the student is incorrect.",parts:["Explanation"],model:["The bonds between carbon and hydrogen do not break when CH<sub>4</sub> boils. Its boiling point is low because the intermolecular forces between the nonpolar CH<sub>4</sub> molecules are weak, so little energy is needed to separate the molecules."]},
  {type:"cr",key:["The intermolecular forces between 2-propanol molecules are stronger than those between propane molecules."],stem:"Propane, C<sub>3</sub>H<sub>8</sub>, is nonpolar and boils at −42 °C. 2-Propanol, C<sub>3</sub>H<sub>8</sub>O, is polar and boils at 82 °C. At room temperature, propane is a gas and 2-propanol is a liquid. Explain this difference in terms of the strength of the intermolecular forces.",parts:["Explanation"],model:["The intermolecular forces between the polar 2-propanol molecules are stronger than the forces between the nonpolar propane molecules."]}
@@ -34184,7 +34215,7 @@ F.Lab=function(host,o={}){ let kp=null, set="hal", Tc=T0, aim=null, held=false, 
   F._last={get T(){ return Tc; },get on(){ return on; },sub:()=>sub,state:k=>state(item(k)),advance:s=>{ for(let i=0;i<s;i+=.02) step(.02); paint(); graph(); }}; };
 
 F.questions=[
- {type:"mc",stem:"Which change takes place when liquid Cl<sub>2</sub> boils?",choices:["The covalent bonds in the molecules break.","The attractions between the molecules are overcome.","The molecules become larger and take up more space.","The molecules lose mass and rise."],ans:2,explain:"The window showed whole Cl₂ molecules moving apart. The bond inside each molecule did not break."},
+ {type:"mc",stem:"Which change takes place when liquid Cl<sub>2</sub> boils?",choices:["The covalent bonds in the molecules break.","The molecules lose mass and rise.","The molecules become larger and take up more space.","The attractions between the molecules are overcome."],ans:4,explain:"The window showed whole Cl₂ molecules moving apart. The bond inside each molecule did not break."},
  {type:"mc",stem:"The molecules of iodine, I<sub>2</sub>, are larger than the molecules of Br<sub>2</sub>. Based on the pattern in your data, which temperature is the best estimate of the boiling point of I<sub>2</sub>?",choices:["−210 °C","−60 °C","20 °C","184 °C"],ans:4,explain:"Boiling point increases from F₂ to Cl₂ to Br₂ as the electron clouds get larger, so I₂ should boil above 59 °C."},
  {type:"mc",stem:"Which substance in your table is a gas at −50 °C?",choices:["H<sub>2</sub>O","Br<sub>2</sub>","HCl","NH<sub>3</sub>"],ans:3,explain:"HCl boils at −85 °C, so it is a gas at −50 °C. The other three boil at temperatures above −50 °C."},
  {type:"mc",stem:"HCl boils at −85 °C, and HBr boils at −66 °C. Both molecules are polar. Which statement explains the higher boiling point of HBr?",choices:["HBr has hydrogen bonds between its molecules.","HBr has a stronger covalent bond than HCl.","HBr has a larger electron cloud, so its London dispersion forces are stronger.","HBr has less mass, so its molecules move more slowly."],ans:3,explain:"Neither substance has hydrogen bonding, because the hydrogen is not bonded to N, O or F. The larger molecule has stronger London dispersion forces."},
@@ -34654,7 +34685,7 @@ F.Lab=function(host,o={}){ let cap=false, t=-1, tl=-1, clock=0, drift=0, slow=tr
 F.questions=[
  {type:"mc",stem:"A student states that some of the mass was destroyed in the open bottle. Which observation from the lab best refutes this statement?",choices:["Bubbles formed in both bottles.","The baking soda could no longer be seen after the reaction.","The reading for the open bottle decreased by 0.52 g.","The reading did not change when the same reaction took place with the cap on."],ans:4,explain:"The same reaction took place in both bottles. If the reaction destroyed mass, the reading would have decreased with the cap on as well."},
  {type:"mc",stem:"Which statement compares the atoms before the reaction with the atoms after the reaction?",choices:["The number of each type of atom is the same, but the atoms are bonded differently.","The number of each type of atom is the same, and the atoms are bonded the same way.","There are fewer atoms after the reaction, because a gas formed.","There are more atoms after the reaction, because three products formed from two reactants."],ans:1,explain:"The close-up showed 14 atoms before and after the reaction. Bonds broke and new bonds formed, but no atoms were created or destroyed."},
- {type:"mc",stem:"The capped bottle had a mass of 65.70 g after the reaction. After its cap was loosened, the mass decreased to 65.18 g. What does the difference represent?",choices:["the mass of the baking soda that did not react","the mass of the carbon dioxide that left the bottle","the mass of the bonds that broke during the reaction","the mass of the atoms that changed into energy"],ans:2,explain:"65.70 g − 65.18 g = 0.52 g. Loosening the cap let the carbon dioxide out of the system."},
+ {type:"mc",stem:"The capped bottle had a mass of 65.70 g after the reaction. After its cap was loosened, the mass decreased to 65.18 g. What does the difference represent?",choices:["the mass of the baking soda that did not react","the mass of the atoms that changed into energy","the mass of the bonds that broke during the reaction","the mass of the carbon dioxide that left the bottle"],ans:4,explain:"65.70 g − 65.18 g = 0.52 g. Loosening the cap let the carbon dioxide out of the system."},
  {type:"mc",stem:"A piece of copper is heated in an open dish. A black solid forms, and the mass of the solid is greater than the mass of the copper. Which statement explains the increase in mass?",choices:["Heating created new copper atoms.","Heat has mass, and the copper absorbed it.","Oxygen atoms from the air bonded with the copper.","The copper atoms became larger and heavier."],ans:3,explain:"An open system can gain matter as well as lose it. The mass of the copper plus the mass of the oxygen equals the mass of the black solid."},
  {type:"cr",gid:"mass_gas",stem:"A student claims that gases have no mass. Support or refute the claim. Cite evidence from your data table.",parts:["Support or refute","Evidence"],model:["Refute.","Evidence: the reading decreased from 65.70 g to 65.18 g when the gas left the bottle. Data from the open bottle or from the bottle with the loosened cap earn credit."],noCredit:"“Refute” with no data, or the statement that everything has mass."},
  {type:"cr",gid:"mass_atoms",stem:"Use the atom count table to show that atoms were conserved in the open bottle, even though the reading on the balance decreased.",parts:["Evidence"],model:["For each element, the atoms in the bottle plus the atoms outside the bottle equal the atoms before the reaction. For example, there were 5 O atoms before the reaction. Afterward, 3 were in the bottle and 2 were outside it, in the carbon dioxide."],noCredit:"An answer that counts only the atoms still in the bottle."},
@@ -35040,7 +35071,7 @@ F.Sim=function(host,o={}){ let n=12, Tk=T0, aim=null, cnt=[], busyN=false, busyT
 
 F.questions=[
  {type:"mc",stem:"More nitrogen gas is pumped into a rigid tank at constant temperature. Which statement describes the collisions of the particles with the walls?",choices:["They happen more often, and the average force of each collision stays the same.","They happen more often, and the average force of each collision increases.","They happen as often as before, and the average force of each collision increases.","They happen less often, because the particles have less space."],ans:1,explain:"More particles in the same volume hit the walls more often. The temperature did not change, so the average force of each collision stayed the same."},
- {type:"mc",stem:"The label on a sealed can of spray paint warns against leaving it in a hot car. Which statement explains the warning?",choices:["The gas particles expand as they get hotter and press on the walls.","The gas particles move faster and hit the walls more often and with more force, so the pressure increases.","More gas particles form inside the can as it gets hotter.","The gas particles stick to the walls and make the can heavier."],ans:2,explain:"The amount of gas and the volume of the can do not change. The higher average kinetic energy makes collisions more frequent and more forceful."},
+ {type:"mc",stem:"The label on a sealed can of spray paint warns against leaving it in a hot car. Which statement explains the warning?",choices:["The gas particles expand as they get hotter and press on the walls.","The gas particles stick to the walls and make the can heavier.","More gas particles form inside the can as it gets hotter.","The gas particles move faster and hit the walls more often and with more force, so the pressure increases."],ans:4,explain:"The amount of gas and the volume of the can do not change. The higher average kinetic energy makes collisions more frequent and more forceful."},
  {type:"mc",stem:"A rigid steel tank holds nitrogen gas at 100. kPa and 300. K. The tank is heated to 600. K, and no gas enters or leaves. What is the new pressure of the gas?",choices:["50.0 kPa","100. kPa","200. kPa","400. kPa"],ans:3,explain:"The Kelvin temperature doubles, so the pressure doubles. The particles move faster, so there are more collisions, and the average force of each collision is greater. Both changes increase the pressure."},
  {type:"mc",stem:"Gas is released from a rigid tank while the temperature stays the same. Which quantity does not change?",choices:["the pressure in the tank","the number of collisions with the walls each second","the number of particles in the tank","the average kinetic energy of the particles"],ans:4,explain:"Temperature is a measure of average kinetic energy. With fewer particles in the tank, there are fewer collisions, so the pressure decreases."},
  {type:"cr",gid:"press_double",stem:"A student claims that doubling the number of particles in a rigid tank at constant temperature doubles the pressure. Support or refute the claim. Cite evidence from your data table.",parts:["Support or refute","Evidence"],model:["Support.","Evidence: at 300 K, 12 particles had a pressure of 100 kPa and 24 particles had a pressure of 200 kPa. Any two rows at the same temperature in which one amount is twice the other earn credit."],noCredit:"Two rows at different temperatures, or data from only one row."},
@@ -37277,7 +37308,7 @@ FB.help=(after,title,html)=>{ const d=document.createElement("div"); d.className
 (function(){ "use strict"; const A=window.AS; if(!A||!A.QSet) return;
 const W=A.CHOICE_HINTS={
 "l-accuracy": {
-"in target practice the wind was on but your hands were steady the darts landed close together but away from the bull s eye these results are": [
+"in the darts lab the wind was on but your hands were steady the darts landed close together but away from the bull s eye these results are": [
 "Accurate darts land near the bull’s-eye. Where did these darts land?",
 "This reverses the two words. Which word describes darts that land close together?",
 "",
@@ -37285,9 +37316,9 @@ const W=A.CHOICE_HINTS={
 ],
 "the accuracy of a measurement describes how close the measurement is to": [
 "Closeness to other measurements is precision, not accuracy.",
-"",
+"The average can be wrong too. If every measurement is too high, so is their average.",
 "The smallest marking limits how precisely you can read an instrument. It doesn’t tell you if the reading is accurate.",
-"The average can be wrong too. If every measurement is too high, so is their average."
+""
 ],
 "the accepted value for the density of a metal is 7 87 g cm four students each measured the density three times click the row that shows a set of measurements that is precise but not accurate": [
 "Row 1 is precise, but its values are also very close to 7.87. Look for a row that misses the accepted value.",
@@ -37329,9 +37360,9 @@ const W=A.CHOICE_HINTS={
 ],
 "a student measures how much water evaporates from a dish in one day four trials gave 52 ml 50 ml 18 ml and 51 ml what should the student do first about the 18 ml trial": [
 "An unexpected result isn’t always wrong. What should the student find out before removing data?",
-"",
+"One odd trial isn’t enough reason to change the hypothesis. The other three trials agree.",
 "Averaging hides the problem. The 18 mL trial would pull the mean far below the other three.",
-"One odd trial isn’t enough reason to change the hypothesis. The other three trials agree."
+""
 ],
 "sample x has a mass of 40 g and a volume of 20 ml sample y has a mass of 45 g and a volume of 30 ml which comparison is the fairest way to tell which sample is made of the denser material": [
 "Sample Y has more mass, but it also has more volume. Mass alone doesn’t tell you the density.",
@@ -37342,8 +37373,8 @@ const W=A.CHOICE_HINTS={
 },
 "l-cer": {
 "what is the difference between a hypothesis and a claim": [
-"A hypothesis can turn out to be wrong. That is why it is tested.",
 "",
+"A hypothesis can turn out to be wrong. That is why it is tested.",
 "Either one can include numbers. Think about when each one is written.",
 "This isn’t what the words mean. A claim is based on data, so it is not a guess."
 ],
@@ -37355,9 +37386,9 @@ const W=A.CHOICE_HINTS={
 ],
 "which statement is an example of qualitative evidence": [
 "4.2 cm is a number with a unit, so this evidence is quantitative.",
-"",
+"22 °C is a number with a unit, so this evidence is quantitative.",
 "35 mL is a number with a unit, so this evidence is quantitative.",
-"22 °C is a number with a unit, so this evidence is quantitative."
+""
 ],
 "a student wrote dish b dried fastest dish b lost 40 ml and dish a lost 15 ml so dish b dried fastest because it lost more water what is wrong with the reasoning": [
 "The claim is there: “Dish B dried fastest.” Look at what comes after “because.”",
@@ -37401,9 +37432,9 @@ const W=A.CHOICE_HINTS={
 "l-design": {
 "in an experiment the variable that the experimenter changes on purpose is the": [
 "The dependent variable is the one that is measured. It responds to the change.",
-"",
+"The measured variable is the result. The question asks about the one the experimenter changes.",
 "A controlled variable is kept the same in every trial.",
-"The measured variable is the result. The question asks about the one the experimenter changes."
+""
 ],
 "a student tests how the mass of a reactant affects the volume of gas produced which variable should be kept the same in every trial": [
 "The mass of the reactant is what the student changes on purpose, so it can’t stay the same.",
@@ -37463,9 +37494,9 @@ const W=A.CHOICE_HINTS={
 ],
 "as the volume of a gas is doubled at constant temperature its pressure is cut in half what type of relationship is this": [
 "In a direct relationship, both quantities increase together. Here the volume goes up. What does the pressure do?",
-"",
+"Constant means the pressure wouldn’t change, but here it is cut in half.",
 "A positive slope means both quantities increase together. Here the volume goes up. What does the pressure do?",
-"Constant means the pressure wouldn’t change, but here it is cut in half."
+""
 ],
 "a student plots time s on the x axis and distance m on the y axis what are the units of the slope": [
 "This is upside down. Slope is the change in y divided by the change in x. Which unit is on the y-axis?",
@@ -37476,8 +37507,8 @@ const W=A.CHOICE_HINTS={
 },
 "l-hypothesis": {
 "a student notices that a puddle disappears faster on sunny days than on cloudy days which statement is a hypothesis based on this observation": [
-"This is an observation of what happened. A hypothesis predicts what will happen in a test.",
 "",
+"This is an observation of what happened. A hypothesis predicts what will happen in a test.",
 "This is a fact with no cause and effect. A hypothesis says how one change affects something else.",
 "This is an opinion. No measurement could test it."
 ],
@@ -37489,9 +37520,9 @@ const W=A.CHOICE_HINTS={
 ],
 "after many tests the evidence agrees with a hypothesis the hypothesis is best described as": [
 "Proven true means no future test could ever disagree. Can scientists be sure of that?",
-"",
+"A law describes a pattern in nature. A hypothesis doesn’t turn into a law.",
 "A hypothesis is ruled out when the evidence disagrees with it. Here the evidence agrees.",
-"A law describes a pattern in nature. A hypothesis doesn’t turn into a law."
+""
 ]
 },
 "l-laws": {
@@ -37509,9 +37540,9 @@ const W=A.CHOICE_HINTS={
 ],
 "every rock a student tests that contains calcite fizzes in dilute acid what would force the student to revise this pattern": [
 "If the ten new rocks fizz too, they only add support. What result would not fit the pattern?",
-"",
+"An equation is another way to write the same pattern. It doesn’t test it.",
 "Agreement doesn’t change a pattern. Only evidence can.",
-"An equation is another way to write the same pattern. It doesn’t test it."
+""
 ],
 "what do peer reviewers do": [
 "Repeating the experiment is replication, which other labs do later. What do reviewers look at?",
@@ -37520,8 +37551,8 @@ const W=A.CHOICE_HINTS={
 "The scientists collect their own data. Reviewers come in after that."
 ],
 "why was cold fusion rejected by the scientific community": [
-"It was announced and published. Think about what happened when other scientists tried it.",
 "",
+"It was announced and published. Think about what happened when other scientists tried it.",
 "The scientists were chemists. Think about what happened when other scientists tried it.",
 "Disagreeing with a theory isn’t enough. Strong evidence can change a theory, so what was missing here?"
 ]
@@ -37535,9 +37566,9 @@ const W=A.CHOICE_HINTS={
 ],
 "a graph of distance against time for a rolling ball is a straight line through the origin what does this show": [
 "Look at the x-axis again. The graph uses time², not time.",
-"",
+"If distance didn’t depend on time, the line would be horizontal.",
 "In an inverse proportion, distance would get smaller as time gets larger. This line goes up.",
-"If distance didn’t depend on time, the line would be horizontal."
+""
 ],
 "why do scientists linearize curved data": [
 "",
@@ -37553,9 +37584,9 @@ const W=A.CHOICE_HINTS={
 ],
 "pressure and volume of a gas are inversely proportional which graph will form a straight line through the origin": [
 "When two quantities are inversely proportional, this graph is a curve that falls and levels off.",
-"",
+"This graph leaves out the pressure. The relationship is between P and V.",
 "Pressure gets smaller as V² gets larger, so this graph is a curve that falls.",
-"This graph leaves out the pressure. The relationship is between P and V."
+""
 ]
 },
 "l-measure": {
@@ -37605,13 +37636,13 @@ const W=A.CHOICE_HINTS={
 ],
 "why are the steps of the scientific method often drawn as a loop": [
 "Scientists often skip, repeat or reorder steps. Think about what happens after a conclusion.",
-"",
+"Testing hypotheses is a main part of the method. Think about what happens after a conclusion.",
 "There is no set number of times to repeat an investigation. Think about what happens after a conclusion.",
-"Testing hypotheses is a main part of the method. Think about what happens after a conclusion."
+""
 ],
 "a student notices that a puddle disappears faster on sunny days than on cloudy days which statement is a hypothesis based on this observation": [
-"This is an observation of what happened. A hypothesis predicts what will happen in a test.",
 "",
+"This is an observation of what happened. A hypothesis predicts what will happen in a test.",
 "This is a fact with no cause and effect. A hypothesis says how one change affects something else.",
 "This is an opinion. No measurement could test it."
 ],
@@ -37661,17 +37692,17 @@ const W=A.CHOICE_HINTS={
 ],
 "a student converts 4 5 g to milligrams and gets 0 0045 mg which statement best evaluates the answer": [
 "Milli- does mean one thousandth. That makes a milligram smaller than a gram, so are there more or fewer milligrams?",
-"",
+"Grams are larger than milligrams. So does it take more or fewer milligrams to make 4.5 g?",
 "The answer is wrong, but 45 mg multiplies by only 10. How many milligrams are in 1 g?",
-"Grams are larger than milligrams. So does it take more or fewer milligrams to make 4.5 g?"
+""
 ]
 },
 "l-observe": {
 "a student writes the solution turned pink when phenolphthalein was added this statement is": [
 "An inference is a conclusion you draw. Did the student see the color change or work it out?",
-"",
+"A law describes a pattern that is always seen. This is one event.",
 "A theory is a well-tested explanation. This statement doesn’t explain why the color changed.",
-"A law describes a pattern that is always seen. This is one event."
+""
 ],
 "which statement is an inference": [
 "You can see that a gas has no color, so this is an observation.",
@@ -37737,9 +37768,9 @@ const W=A.CHOICE_HINTS={
 ],
 "which statement explains why there are no negative temperatures on the kelvin scale": [
 "Water boils at 373 K, which is not where the scale starts. What does 0 K stand for?",
-"",
+"The Kelvin scale is used for solids and liquids too. What does 0 K stand for?",
 "A change of 1 K is the same size as a change of 1 °C. What does 0 K stand for?",
-"The Kelvin scale is used for solids and liquids too. What does 0 K stand for?"
+""
 ],
 "which conversion factor converts the ordered dose from grams into milligrams": [
 "Grams on the top won’t cancel the grams you start with. Which unit belongs on the bottom?",
@@ -37749,9 +37780,9 @@ const W=A.CHOICE_HINTS={
 ],
 "the number of laps 4 is an exact number because it": [
 "The measuring wheel measured the length of one lap, 402.3 m. How did the student get the number 4?",
-"",
+"A small whole number can still be a measurement, such as 4 g. How did the student get the number 4?",
 "An exact number isn’t limited to one significant figure. How did the student get the number 4?",
-"A small whole number can still be a measurement, such as 4 g. How did the student get the number 4?"
+""
 ],
 "what is the total distance walked expressed to the correct number of significant figures": [
 "This has only 2 significant figures. The 4 laps were counted, so which number limits the answer?",
@@ -37785,17 +37816,17 @@ const W=A.CHOICE_HINTS={
 ],
 "which change would most likely make balance b accurate": [
 "More trials would still be about 0.5 g too high. What would fix the balance itself?",
-"",
+"A larger mass would still read too high. What would fix the balance itself?",
 "Rounding would give 11 g, which is still too high. What would fix the balance itself?",
-"A larger mass would still read too high. What would fix the balance itself?"
+""
 ]
 },
 "l-quantities": {
 "which quantity is the amount of space an object takes up": [
 "Mass is the amount of matter in an object, not the space it takes up.",
-"",
+"Energy is not a measure of space. Think of what a graduated cylinder measures.",
 "Temperature is related to how fast the particles move, not the space an object takes up.",
-"Energy is not a measure of space. Think of what a graduated cylinder measures."
+""
 ],
 "which instrument is used to measure the mass of a sample": [
 "A graduated cylinder measures the volume of a liquid.",
@@ -37835,9 +37866,9 @@ const W=A.CHOICE_HINTS={
 ],
 "a nurse records a patient s dose of a medicine as 250 which statement best explains why this record is not acceptable": [
 "The number of digits isn’t the problem. What is missing after the number?",
-"",
+"Doses can be measured in different units, such as milligrams. That is why something is missing from this record.",
 "Scientific notation wouldn’t help. What is missing after the number?",
-"Doses can be measured in different units, such as milligrams. That is why something is missing from this record."
+""
 ],
 "which quantity is measured with a derived unit rather than an si base unit": [
 "Mass is measured in kilograms, which is a base unit. Look for a quantity you find by multiplying others.",
@@ -37948,8 +37979,8 @@ const W=A.CHOICE_HINTS={
 ""
 ],
 "a student s balance reads 12 00 g why should the student record both zeros": [
-"Writing more digits doesn’t change the mass. Think about how closely the balance can measure.",
 "",
+"Writing more digits doesn’t change the mass. Think about how closely the balance can measure.",
 "Some zeros are significant. What does the decimal point tell you about the zeros after it?",
 "Accuracy is closeness to the accepted value. Writing down zeros doesn’t change that."
 ],
@@ -37999,9 +38030,9 @@ const W=A.CHOICE_HINTS={
 ],
 "two cups of water are at 20 c and 40 c which statement is correct": [
 "Twice the number of °C isn’t twice the energy. Change both temperatures to kelvin, then compare.",
-"",
+"This is reversed. Does a higher temperature mean more or less average kinetic energy?",
 "The two temperatures are different. What does temperature tell you about average kinetic energy?",
-"This is reversed. Does a higher temperature mean more or less average kinetic energy?"
+""
 ]
 },
 "m-atoms": {
@@ -38019,9 +38050,9 @@ const W=A.CHOICE_HINTS={
 ],
 "atoms of different elements are different because they contain different numbers of": [
 "Molecules are made of atoms, so an atom doesn’t contain molecules. What is inside an atom?",
-"",
+"Bonds join atoms together. What is inside an atom?",
 "A mixture is two or more substances together. What is inside an atom?",
-"Bonds join atoms together. What is inside an atom?"
+""
 ],
 "the elements on the periodic table are arranged in order of increasing": [
 "",
@@ -38049,15 +38080,15 @@ const W=A.CHOICE_HINTS={
 ],
 "which property distinguishes an atom of one element from an atom of every other element": [
 "Atoms of the same element can have different masses, because they can have different numbers of neutrons.",
-"",
+"Atoms of the same element can have different numbers of neutrons. What is unique to each element?",
 "Atoms of different elements can be close to the same size. What is unique to each element?",
-"Atoms of the same element can have different numbers of neutrons. What is unique to each element?"
+""
 ],
 "which element is a metalloid": [
 "Aluminum touches the staircase line, but it is a metal. It is an exception.",
-"",
+"Magnesium is far to the left of the staircase line, so it is a metal.",
 "Sulfur is to the right of the staircase line, so it is a nonmetal.",
-"Magnesium is far to the left of the staircase line, so it is a metal."
+""
 ]
 },
 "m-bonds": {
@@ -38074,8 +38105,8 @@ const W=A.CHOICE_HINTS={
 "Energy is never created. Did you have to put energy in, or did it come out?"
 ],
 "a chemical bond is best described as": [
-"This describes the attractions between molecules. A bond is between atoms, and it is stronger.",
 "",
+"This describes the attractions between molecules. A bond is between atoms, and it is stronger.",
 "A bond isn’t empty space. What keeps the atoms from moving apart?",
 "A mixture isn’t held together by bonds. What keeps the atoms in a molecule together?"
 ],
@@ -38099,9 +38130,9 @@ const W=A.CHOICE_HINTS={
 ],
 "which statement describes the energy involved in breaking a chemical bond": [
 "Energy is released when a bond forms. The question asks about breaking one.",
-"",
+"Energy is never destroyed. It is only absorbed, released or changed in form.",
 "The atoms attract each other. Can you pull them apart without energy?",
-"Energy is never destroyed. It is only absorbed, released or changed in form."
+""
 ],
 "how many atoms of oxygen are represented by the formula ca no3 2": [
 "This counts the oxygen atoms in only one NO₃. What does the 2 outside the parentheses mean?",
@@ -38117,7 +38148,7 @@ const W=A.CHOICE_HINTS={
 ]
 },
 "m-changes": {
-"in the change station which change produced a new substance": [
+"in the testing physical and chemical changes lab which change produced a new substance": [
 "The pieces are still paper. Look for a change that made something new.",
 "The liquid is still water. Look for a change that made something new.",
 "",
@@ -38173,7 +38204,7 @@ const W=A.CHOICE_HINTS={
 ]
 },
 "m-chemistry": {
-"in the energy chain lab the energy changed from one form to another the total amount of energy": [
+"in the following energy changes lab the energy changed from one form to another the total amount of energy": [
 "Changing form doesn’t add energy. Compare the total before and after.",
 "Some energy may become heat, but it still counts in the total.",
 "",
@@ -38204,22 +38235,22 @@ const W=A.CHOICE_HINTS={
 "A centimeter measures length."
 ],
 "when a flashlight is turned on which sequence of energy conversions takes place": [
-"This is the reverse order. Which form of energy is stored in the batteries?",
 "",
+"This is the reverse order. Which form of energy is stored in the batteries?",
 "Electrical energy isn’t stored in the batteries. What form do they store, and what comes out of the bulb?",
 "The flashlight doesn’t start with heat. Which form of energy is stored in the batteries?"
 ],
 "a student says a car uses up the energy in gasoline which statement is more accurate": [
 "Energy is never destroyed. The hot engine and the moving car are clues to where it goes.",
-"",
+"Energy is never created. The energy was already in the gasoline.",
 "Burning gasoline doesn’t turn energy into mass. The hot engine and the moving car are clues to where it goes.",
-"Energy is never created. The energy was already in the gasoline."
+""
 ],
 "a flat basketball has a mass of 600 g after air is pumped into it its mass is 608 g what does this show about air": [
 "Energy has no mass, but the ball gained 8 g. What does that tell you about air?",
-"",
+"Matter doesn’t have to be visible. What does the extra 8 g tell you?",
 "Compare 600. g and 608 g. What was added to the ball?",
-"Matter doesn’t have to be visible. What does the extra 8 g tell you?"
+""
 ],
 "when a battery powers a flashlight which energy change takes place in the battery": [
 "",
@@ -38230,16 +38261,16 @@ const W=A.CHOICE_HINTS={
 },
 "m-classify": {
 "before heating the magnet pulled the iron out of the mixture after heating it did not after heating the iron and sulfur": [
-"In a mixture, iron keeps its own properties, so the magnet would still pull it out.",
 "",
+"In a mixture, iron keeps its own properties, so the magnet would still pull it out.",
 "Heating doesn’t change atoms into new elements. The atoms are still iron and sulfur, but how are they held together?",
 "In a solution, iron would keep its own properties. What does it mean that the magnet stopped working?"
 ],
 "the magnifier showed the same particles in the same ratio at the top middle and bottom of a mixture this mixture is": [
 "Heterogeneous mixtures look different from one part to another. This one is the same throughout.",
-"",
+"An element has only one kind of atom. The question says this sample is a mixture.",
 "A compound has only one kind of particle. The question says this sample is a mixture.",
-"An element has only one kind of atom. The question says this sample is a mixture."
+""
 ],
 "which sample of matter is a mixture": [
 "H₂O(l) is pure liquid water, a compound. What do the letters in parentheses tell you?",
@@ -38260,8 +38291,8 @@ const W=A.CHOICE_HINTS={
 "Filtering separates some mixtures. It can’t break the bonds in a compound."
 ],
 "in a solution of sugar dissolved in water the water is the": [
-"The solute is the substance that gets dissolved. Which one is that here?",
 "",
+"The solute is the substance that gets dissolved. Which one is that here?",
 "A precipitate is a solid that forms when solutions are mixed.",
 "Water contains hydrogen and oxygen, so it isn’t an element."
 ],
@@ -38291,21 +38322,21 @@ const W=A.CHOICE_HINTS={
 ],
 "which property shows that air is a mixture rather than a compound": [
 "Some compounds are invisible too, such as CO₂ gas. What is true only of mixtures?",
-"",
+"All matter has mass. What is true only of mixtures?",
 "Some compounds are gases too, such as CO₂. What is true only of mixtures?",
-"All matter has mass. What is true only of mixtures?"
+""
 ]
 },
 "m-density": {
-"in the density explorer two samples have the same mass but sample b has a larger volume compared to sample a sample b has": [
+"in the mass volume and density lab two samples have the same mass but sample b has a larger volume compared to sample a sample b has": [
 "The same mass is spread over more space in B. Does that make it more or less tightly packed?",
-"",
+"The question says the masses are the same.",
 "The masses are equal, but the volumes are not. Density depends on both.",
-"The question says the masses are the same."
+""
 ],
 "mass is a measure of": [
-"The space an object takes up is its volume.",
 "",
+"The space an object takes up is its volume.",
 "How tightly packed an object is describes its density.",
 "Temperature is related to how fast the particles move."
 ],
@@ -38347,7 +38378,7 @@ const W=A.CHOICE_HINTS={
 "Particles move closer together when a gas is cooled. Here the temperature was raised.",
 "Heating a gas doesn’t change what it is. What changes is how the particles move."
 ],
-"in heat it up while the ice was melting the temperature": [
+"in the heating a substance lab while the ice was melting the temperature": [
 "The temperature rises before and after melting. Look at the flat part of the graph.",
 "Heat was being added, so the temperature didn’t go down. Look at the flat part of the graph.",
 "",
@@ -38367,9 +38398,9 @@ const W=A.CHOICE_HINTS={
 ],
 "compared to particles in the liquid phase particles of the same substance in the gas phase are": [
 "This is the reverse. Gas particles spread out to fill their container.",
-"",
+"Gas particles move quickly in all directions.",
 "A gas takes up much more space than the same amount of liquid. What does that say about the distance?",
-"Gas particles move quickly in all directions."
+""
 ],
 "which phase change is exothermic": [
 "Melting goes from solid to liquid. The particles need energy to separate, so it is endothermic.",
@@ -38453,13 +38484,13 @@ const W=A.CHOICE_HINTS={
 ],
 "the formation of rust is a chemical change because": [
 "A change in shape is a physical change. How is rust different from iron?",
-"",
+"Getting wet doesn’t change what iron is. How is rust different from iron?",
 "A phase change is a physical change. How is rust different from iron?",
-"Getting wet doesn’t change what iron is. How is rust different from iron?"
+""
 ],
 "the ability of iron to react with oxygen to form rust is": [
-"You can observe a physical property without making a new substance. Rust is a new substance.",
 "",
+"You can observe a physical property without making a new substance. Rust is a new substance.",
 "An extensive property depends on the size of the sample, such as mass.",
 "In a phase change, iron would still be iron. Rust is a new substance."
 ],
@@ -38538,8 +38569,8 @@ const W=A.CHOICE_HINTS={
 "In a phase change, iron would still be iron. Rust is a new substance."
 ],
 "which pair of properties could both be used to identify an unknown substance": [
-"Both of these depend on how much of the substance you have.",
 "",
+"Both of these depend on how much of the substance you have.",
 "Volume depends on how much you have, and temperature depends on the surroundings.",
 "Both of these depend on how much of the substance you have."
 ],
@@ -38565,13 +38596,13 @@ const W=A.CHOICE_HINTS={
 ],
 "in the chromatography lab the pigment that traveled farthest up the paper was": [
 "The least soluble pigment stays near the bottom. The solvent carries the pigments up the paper.",
-"",
+"The pigments aren’t separated by mass. What makes a pigment move along with the solvent?",
 "A pigment that is strongly attracted to the paper doesn’t travel far.",
-"The pigments aren’t separated by mass. What makes a pigment move along with the solvent?"
+""
 ],
 "distillation separates a mixture of liquids based on differences in their": [
-"Density isn’t used in distillation. What happens to the liquids as they are heated?",
 "",
+"Density isn’t used in distillation. What happens to the liquids as they are heated?",
 "Color isn’t used in distillation. What happens to the liquids as they are heated?",
 "Mass isn’t used in distillation. What happens to the liquids as they are heated?"
 ],
@@ -38583,9 +38614,9 @@ const W=A.CHOICE_HINTS={
 ],
 "in paper chromatography the components of a mixture separate because they": [
 "Boiling points are used in distillation. In chromatography, a solvent moves up the paper.",
-"",
+"Mass isn’t what separates them. What carries the components up the paper?",
 "Magnetism isn’t used in chromatography. What carries the components up the paper?",
-"Mass isn’t what separates them. What carries the components up the paper?"
+""
 ],
 "which method would best separate iron filings from sand": [
 "Distillation separates substances with different boiling points, and both of these are solids. What is special about iron?",
@@ -38595,9 +38626,9 @@ const W=A.CHOICE_HINTS={
 ],
 "mixtures can be separated by physical methods because": [
 "The components of a compound are chemically bonded. In a mixture, they are not.",
-"",
+"A mixture contains two or more substances.",
 "A compound has a fixed composition. A mixture’s composition can vary.",
-"A mixture contains two or more substances."
+""
 ],
 "when a mixture of two liquids is slowly heated in a distillation which liquid is collected first": [
 "A higher boiling point takes more heating to reach. Which liquid turns into a gas first?",
@@ -38607,9 +38638,9 @@ const W=A.CHOICE_HINTS={
 ],
 "which method would best separate a mixture of ethanol boiling point 78 c and water boiling point 100 c": [
 "Both liquids would pass through filter paper. Which property is different for the two liquids?",
-"",
+"Chromatography separates very small amounts. Which property in the question is different for the two liquids?",
 "Neither liquid is magnetic. Which property is different for the two liquids?",
-"Chromatography separates very small amounts. Which property in the question is different for the two liquids?"
+""
 ],
 "a mixture of sand and salt is stirred into water and poured through filter paper what is found on the filter paper": [
 "Salt dissolves, so it passes through the paper with the water.",
@@ -38633,9 +38664,9 @@ const W=A.CHOICE_HINTS={
 ],
 "the rate of a chemical reaction depends on the": [
 "The container doesn’t react. What has to happen between the particles?",
-"",
+"The number of products doesn’t set the speed. What has to happen between the particles?",
 "Color doesn’t change how particles collide. What has to happen between the particles?",
-"The number of products doesn’t set the speed. What has to happen between the particles?"
+""
 ],
 "two molecules collide with enough energy but bounce apart unchanged what is the most likely reason": [
 "Higher temperature helps reactions. They had enough energy, so what else could be wrong?",
@@ -38720,8 +38751,8 @@ const W=A.CHOICE_HINTS={
 "Look at stage 3. Is there any Rh in the new molecules?"
 ],
 "the student wants to compare the reaction with rhodium to the reaction without it how would the potential energy diagram for the reaction with rhodium be different": [
-"The products are the same with or without a catalyst. Which part of the path changes?",
 "",
+"The products are the same with or without a catalyst. Which part of the path changes?",
 "The reactants are the same with or without a catalyst. Which part of the path changes?",
 "The start and the end are the same, so this can’t change. Which part of the path changes?"
 ]
@@ -38735,9 +38766,9 @@ const W=A.CHOICE_HINTS={
 ],
 "two gas molecules collide with the correct orientation but the collision has less energy than the activation energy what happens to the molecules": [
 "The activated complex forms only if the energy reaches the activation energy. Did it?",
-"",
+"A catalyst gives a path with a lower activation energy. These are just reactant molecules.",
 "Without enough energy, no products form at all, even slowly.",
-"A catalyst gives a path with a lower activation energy. These are just reactant molecules."
+""
 ],
 "base your answers to questions 3 through 6 on the information below when a mixture of hydrogen gas and chlorine gas is exposed to bright light it explodes in one step of this reaction a chlorine atom collides with a hydrogen molecule cl g h2 g hcl g h g quantityenergy kj mol activation energy of this step17bond energy of h h436bond energy of h cl432which statement describes the activated complex in this step": [
 "Pulling them all apart would take far more than 17 kJ/mol. What do partial bonds look like?",
@@ -38879,9 +38910,9 @@ const W=A.CHOICE_HINTS={
 ],
 "on a potential energy diagram for an exothermic reaction which statement is true": [
 "This is an endothermic reaction. In an exothermic one, where does the energy go?",
-"",
+"The activated complex is the top of the hill. Compare the reactants and products.",
 "You always climb a hill to start, so this can’t be negative. Compare the reactants and products.",
-"The activated complex is the top of the hill. Compare the reactants and products."
+""
 ],
 "a factory makes ammonia with a reaction that has a h of 92 kj under other conditions the same amount of ammonia breaks back down into nitrogen and hydrogen what is h when it breaks down": [
 "This is for making ammonia. What changes when a reaction runs backward?",
@@ -38970,8 +39001,8 @@ const W=A.CHOICE_HINTS={
 },
 "e-dynamic": {
 "in the reversible reaction 2no2 g n2o4 g which change is the reverse reaction": [
-"This is the forward reaction, read from left to right.",
 "",
+"This is the forward reaction, read from left to right.",
 "A reverse reaction is still a chemical change in the container. Read the equation from right to left.",
 "That is a phase change. Read the equation from right to left."
 ],
@@ -39049,15 +39080,15 @@ const W=A.CHOICE_HINTS={
 ],
 "an engineer samples the gases inside a reaction tank the reaction has k 50 and the mixture in the tank has q 12 which statement is true": [
 "Q is less than K. Does the mixture need more products or more reactants?",
-"",
+"K changes only when the temperature changes. Q moves toward K.",
 "At equilibrium, Q equals K. Are 12 and 50 equal?",
-"K changes only when the temperature changes. Q moves toward K."
+""
 ],
 "at 25 c a reaction has keq 4 5 10 6 which statement describes the equilibrium mixture": [
 "10⁻⁶ is a very small number. Is the top or the bottom of the fraction larger?",
-"",
+"Every equilibrium mixture has some products. Is this K large or small?",
 "For equal amounts, K would be close to 1. Is this K large or small?",
-"Every equilibrium mixture has some products. Is this K large or small?"
+""
 ]
 },
 "e-lechat": {
@@ -39093,17 +39124,17 @@ const W=A.CHOICE_HINTS={
 ],
 "for n2 g 3h2 g 2nh3 g heat which change shifts the equilibrium to the right": [
 "Heat is a product here. Which way does adding a product shift it?",
-"",
+"A catalyst speeds up both directions equally, so there is no shift.",
 "There are 4 moles of gas on the left and 2 on the right. Which side does lower pressure favor?",
-"A catalyst speeds up both directions equally, so there is no shift."
+""
 ]
 },
 "e-ksp": {
 "rust colored iron iii hydroxide fe oh 3 settles out of some well water a small amount of the solid stays dissolved as fe3 and oh ions what is the ksp expression for iron iii hydroxide": [
 "The ions are right. What does the 3 in Fe(OH)₃ do in the expression?",
-"",
+"A solid is left out of a K expression. What is left?",
 "The exponent is on the wrong ion. How many of each ion form?",
-"A solid is left out of a K expression. What is left?"
+""
 ],
 "lead ii iodide pbi2 is a bright yellow solid a student stirs it into water until the solution is saturated the molar solubility of lead ii iodide is 0 0013 mol l what is the concentration of i in the saturated solution": [
 "You divided by 2. How many I⁻ ions does each PbI₂ make?",
@@ -39159,9 +39190,9 @@ const W=A.CHOICE_HINTS={
 "e-types": {
 "which statement describes a saturated solution of kcl with undissolved kcl at the bottom": [
 "If that were true, the solid would be disappearing. Is it?",
-"",
+"An unsaturated solution would dissolve the solid at the bottom.",
 "The amounts stay the same, but both processes keep going. How do their speeds compare?",
-"An unsaturated solution would dissolve the solid at the bottom."
+""
 ],
 "which conditions are needed for liquid water and water vapor to reach phase equilibrium": [
 "Vapor escapes from an open container. Also, heating favors one phase.",
@@ -39197,9 +39228,9 @@ const W=A.CHOICE_HINTS={
 ],
 "strontium for red fireworks comes from the mineral celestine srso4 a sample of the mineral is at the bottom of a saturated solution given the equilibrium srso4 s sr2 aq so42 aq which change causes more srso4 s to form": [
 "Water dilutes the ions. Would more solid dissolve or form?",
-"",
+"Sr²⁺ is on the right. Which way does removing it shift the equilibrium?",
 "Are Na⁺ or NO₃⁻ in the equilibrium? Look for a shared ion.",
-"Sr²⁺ is on the right. Which way does removing it shift the equilibrium?"
+""
 ],
 "a student has a saturated solution of calcium fluoride with a large amount of solid on the bottom the student adds 100 ml of water and stirs after equilibrium is reached again at the same temperature how do the results compare with the original solution": [
 "",
@@ -39249,9 +39280,9 @@ const W=A.CHOICE_HINTS={
 ],
 "a reaction has h 56 kj which statement is correct": [
 "This is for a negative ΔH. What does the + sign mean?",
-"",
+"Endothermic reactions do happen, as when baking soda reacts with an acid.",
 "Heat was absorbed. Do the products have more or less energy?",
-"Endothermic reactions do happen, as when baking soda reacts with an acid."
+""
 ]
 },
 "th-entropy": {
@@ -39379,17 +39410,17 @@ const W=A.CHOICE_HINTS={
 ],
 "a hot cup of tea is left in a cool room which statement is consistent with the second law of thermodynamics": [
 "Which one is hotter? Heat flows from hot to cold.",
-"",
+"The room is cooler than the tea. Which way does heat flow?",
 "Energy can’t be destroyed. Where does it go?",
-"The room is cooler than the tea. Which way does heat flow?"
+""
 ]
 },
 "th-spont": {
 "which statement about a spontaneous reaction is true": [
 "Rust forms on its own, but it takes a long time. Is spontaneous the same as fast?",
-"",
+"A match needs a strike before it burns. Is burning still spontaneous?",
 "Burning wood is spontaneous, and it releases heat.",
-"A match needs a strike before it burns. Is burning still spontaneous?"
+""
 ],
 "iron rusts spontaneously in moist air but it takes years this shows that": [
 "The question says it happens on its own. What does the time tell you?",
@@ -39445,15 +39476,15 @@ const W=A.CHOICE_HINTS={
 "ab-buffers": {
 "which pair of substances can form a buffer": [
 "HCl is a strong acid. What kind of acid does a buffer need?",
-"",
+"These are a strong acid and a strong base, so they neutralize each other.",
 "NaOH is a strong base. What kind of acid or base does a buffer need?",
-"These are a strong acid and a strong base, so they neutralize each other."
+""
 ],
 "when a small amount of hcl is added to an nh3 nh4 buffer the added h ions react with": [
 "NH₄⁺ is the acid in this buffer. Which part would accept an H⁺?",
-"",
+"Water is a much weaker base than one part of the buffer. Which part is it?",
 "Cl⁻ comes from a strong acid, so it hardly accepts H⁺. Which part of the buffer is a base?",
-"Water is a much weaker base than one part of the buffer. Which part is it?"
+""
 ],
 "which statement describes a buffer solution": [
 "It resists a change, but the pH does move a little. How much does it change?",
@@ -39462,8 +39493,8 @@ const W=A.CHOICE_HINTS={
 "A buffer can have many different pH values. What do all buffers do?"
 ],
 "which buffer keeps the ph of human blood between 7 35 and 7 45": [
-"HCl is a strong acid, and this would be stomach acid. Which pair is a weak acid and its conjugate base?",
 "",
+"HCl is a strong acid, and this would be stomach acid. Which pair is a weak acid and its conjugate base?",
 "NaOH is a strong base. Which pair is a weak acid and its conjugate base?",
 "H₂SO₄ is a strong acid. Which pair is a weak acid and its conjugate base?"
 ]
@@ -39910,26 +39941,6 @@ const W=A.CHOICE_HINTS={
 ""
 ]
 },
-"ec-balance-ab": {
-"when balancing a redox half reaction in acidic solution oxygen atoms are balanced by adding": [
-"The reaction is in water, not oxygen gas. What does the solution have plenty of?",
-"",
-"H⁺ balances the hydrogen atoms. What balances the oxygen?",
-"OH⁻ is used in basic solution. What balances oxygen in acidic solution?"
-],
-"in the balanced half reaction mno4 8h e mn2 4h2o how many electrons are needed": [
-"Find the total charge on each side: −1 + 8 on the left and 2+ on the right.",
-"Find the total charge on each side: −1 + 8 on the left and 2+ on the right.",
-"",
-"7 is the charge on the left. What is the charge on the right?"
-],
-"when a redox reaction is balanced in basic solution oh ions are added to": [
-"Adding to one side only would unbalance the equation. What does OH⁻ do to H⁺?",
-"Adding to one side only would unbalance the equation. What does OH⁻ do to H⁺?",
-"",
-"Both sides is right. Which ions is the OH⁻ there to cancel?"
-]
-},
 "ec-activity": {
 "which ion is most easily reduced": [
 "Zinc is more active than another metal here. Does an active metal hold on to its electrons or lose them?",
@@ -40042,8 +40053,8 @@ const W=A.CHOICE_HINTS={
 "Check the charge: 7+ on the left and 1+ on the right."
 ],
 "given the balanced ionic equation zn s cu2 aq zn2 aq cu s which equation represents the oxidation half reaction": [
-"Check the charge: 2− on the left and 2+ on the right.",
 "",
+"Check the charge: 2− on the left and 2+ on the right.",
 "Copper gains electrons in this reaction. Also check the charge on each side.",
 "This is balanced, but copper gains electrons. Which metal loses them?"
 ],
@@ -40161,9 +40172,9 @@ const W=A.CHOICE_HINTS={
 "ec-practice": {
 "which value changes when a cu atom becomes a cu2 ion": [
 "Electrons have almost no mass, so this stays the same. What does the 2+ show?",
-"",
+"Only electrons are lost. What does the 2+ show?",
 "A copper atom always has 29 protons. What does the 2+ show?",
-"Only electrons are lost. What does the 2+ show?"
+""
 ],
 "what is the oxidation number of manganese in kmno4": [
 "+1 is for potassium. What do the 4 oxygens add up to?",
@@ -40249,9 +40260,9 @@ const W=A.CHOICE_HINTS={
 ],
 "which observation is evidence that sunlight did not cause the images on becquerel s wrapped photographic plates": [
 "The paper blocked sunlight, but the first plates were still left in the sun. Which test had no sunlight at all?",
-"",
+"The cross blocked some of the rays. Which plates were never in sunlight?",
 "This made Becquerel think that sunlight did matter. Which test had no sunlight?",
-"The cross blocked some of the rays. Which plates were never in sunlight?"
+""
 ],
 "a nucleus of beryllium 10 contains 4 protons and 6 neutrons when it decays one neutron changes into a proton and an electron is given off which nucleus remains": [
 "A neutron is lost, but it becomes something else. What does it change into?",
@@ -40289,9 +40300,9 @@ const W=A.CHOICE_HINTS={
 "n-binding": {
 "the mass of a nucleus is less than the total mass of its separate protons and neutrons this difference is called the": [
 "Half-life is a length of time. This is a difference in mass.",
-"",
+"The atomic mass is the mass of a whole atom. This is a difference.",
 "The mass number counts protons and neutrons. This is a difference in mass.",
-"The atomic mass is the mass of a whole atom. This is a difference."
+""
 ],
 "which nucleus has the greatest binding energy per nucleon": [
 "Helium-4 is stable, but the curve keeps going up after it.",
@@ -40317,9 +40328,9 @@ const W=A.CHOICE_HINTS={
 "n-massenergy": {
 "the energy released by a nuclear reaction comes from": [
 "That is where chemical energy comes from. What does E = mc² say?",
-"",
+"The energy doesn’t come from rubbing. What does E = mc² say?",
 "That gives off light from an atom. What does E = mc² say?",
-"The energy doesn’t come from rubbing. What does E = mc² say?"
+""
 ],
 "compared to the total mass of the reactants in a fusion reaction the total mass of the products is": [
 "",
@@ -40380,8 +40391,8 @@ const W=A.CHOICE_HINTS={
 "A particle hits a nucleus here, but it doesn’t split in two."
 ],
 "which statement explains why fusion requires very high temperatures": [
-"They do lose their electrons, but that isn’t why. What do two positive nuclei do to each other?",
 "",
+"They do lose their electrons, but that isn’t why. What do two positive nuclei do to each other?",
 "That is for fission. What do two positive nuclei do to each other?",
 "Heat doesn’t make nuclei radioactive. What do two positive nuclei do to each other?"
 ],
@@ -40477,9 +40488,9 @@ const W=A.CHOICE_HINTS={
 ],
 "which type of nuclear reaction produces the energy in a nuclear power plant": [
 "Fusion joins small nuclei, as in the sun. What happens to uranium-235 in a plant?",
-"",
+"This is one kind of decay. What happens to uranium-235 when a neutron hits it?",
 "Uranium does this slowly on its own. What makes so much energy at once?",
-"This is one kind of decay. What happens to uranium-235 when a neutron hits it?"
+""
 ],
 "which sequence shows the energy changes in a nuclear power plant": [
 "",
@@ -40489,9 +40500,9 @@ const W=A.CHOICE_HINTS={
 ],
 "one risk of nuclear power plants is": [
 "Burning fuels makes carbon dioxide. Is anything burned here?",
-"",
+"Burning coal causes acid rain. Is anything burned here?",
 "Nuclear fuel lasts longer than that. What is left over after the fuel is used?",
-"Burning coal causes acid rain. Is anything burned here?"
+""
 ]
 },
 "n-properties": {
@@ -40613,9 +40624,9 @@ const W=A.CHOICE_HINTS={
 ],
 "which statement explains why a decay series ends": [
 "Lead still has 82 protons. Why doesn’t it decay any more?",
-"",
+"Energy doesn’t run out. What is different about the last nucleus?",
 "A nucleus that emits gamma rays is still radioactive. Why does the last one stop?",
-"Energy doesn’t run out. What is different about the last nucleus?"
+""
 ]
 },
 "n-stability": {
@@ -40709,9 +40720,9 @@ const W=A.CHOICE_HINTS={
 ],
 "what is the molecular formula of ethanoic acid": [
 "Draw ethanoic acid. How many oxygens are in –COOH?",
-"",
+"Draw CH₃COOH and count the hydrogens. Did you count the one on the O?",
 "Draw ethanoic acid. How many oxygens are in –COOH?",
-"Draw CH₃COOH and count the hydrogens. Did you count the one on the O?"
+""
 ],
 "an aqueous solution of propanoic acid will": [
 "",
@@ -40735,9 +40746,9 @@ const W=A.CHOICE_HINTS={
 ],
 "what is the molecular formula of 1 propanol": [
 "Draw CH₃CH₂CH₂OH and count the hydrogens. Did you count the one on the O?",
-"",
+"This has two fewer hydrogens. Are there any double bonds in 1-propanol?",
 "Draw CH₃CH₂CH₂OH. How many –OH groups does the name give?",
-"This has two fewer hydrogens. Are there any double bonds in 1-propanol?"
+""
 ],
 "1 propanol boils at 97 c but propane boils at 42 c this difference is mainly due to": [
 "",
@@ -40792,8 +40803,8 @@ const W=A.CHOICE_HINTS={
 "Butyl has 4 carbons. How many are in this group?"
 ],
 "what is the name of ch3ch ch3 ch3": [
-"It has 4 carbons in all, but the longest chain has 3. What is the group on the side?",
 "",
+"It has 4 carbons in all, but the longest chain has 3. What is the group on the side?",
 "Count the longest chain. Does it have 4 carbons?",
 "The longest chain is propane. What is the group on the side?"
 ],
@@ -40819,9 +40830,9 @@ const W=A.CHOICE_HINTS={
 ],
 "which compound contains nitrogen bonded to a carbonyl carbon": [
 "An amine has nitrogen but no C=O. Which class has both?",
-"",
+"An ether has no C=O and no nitrogen. Which class has both?",
 "An ester has a C=O but no nitrogen. Which class has both?",
-"An ether has no C=O and no nitrogen. Which class has both?"
+""
 ],
 "what is the name of ch3ch2ch2nh2": [
 "",
@@ -40895,9 +40906,9 @@ const W=A.CHOICE_HINTS={
 ],
 "which reaction is a condensation reaction": [
 "Two molecules join here, but nothing leaves. Which small molecule should form?",
-"",
+"HCl leaves here, not water. Which small molecule should form?",
 "Water forms, but this is burning. Do two molecules join into a larger one?",
-"HCl leaves here, not water. Which small molecule should form?"
+""
 ]
 },
 "oc-combustion": {
@@ -40981,9 +40992,9 @@ const W=A.CHOICE_HINTS={
 "oc-eas": {
 "why does benzene undergo substitution instead of addition with br2": [
 "The structure is often drawn with three double bonds. What is special about its electrons?",
-"",
+"Benzene is C₆H₆, with far fewer H atoms than a saturated ring. What would addition do to it?",
 "Bromine does bond to carbon in the product. What would addition do to the ring?",
-"Benzene is C₆H₆, with far fewer H atoms than a saturated ring. What would addition do to it?"
+""
 ],
 "which products form when benzene reacts with br2 and an febr3 catalyst": [
 "",
@@ -40993,9 +41004,9 @@ const W=A.CHOICE_HINTS={
 ],
 "what is the role of febr3 in this reaction": [
 "A nucleophile gives electrons. Does FeBr₃ give electrons to Br₂ or pull on them?",
-"",
+"The Br adds to the ring, not the FeBr₃. What is its job?",
 "It is written above the arrow, and it is still there at the end. What is its job?",
-"The Br adds to the ring, not the FeBr₃. What is its job?"
+""
 ],
 "in electrophilic aromatic substitution the electrophile replaces": [
 "The ring still has 6 carbons at the end. What leaves the ring?",
@@ -41025,9 +41036,9 @@ const W=A.CHOICE_HINTS={
 ],
 "which conditions favor elimination over substitution for a haloalkane": [
 "Water and gentle heat favor swapping in an –OH. What does strong heat favor?",
-"",
+"UV light is used for alkanes and halogens. What removes an H⁺ and the halogen?",
 "Cold slows the reaction down. What does it take to remove an H⁺ and the halogen?",
-"UV light is used for alkanes and halogens. What removes an H⁺ and the halogen?"
+""
 ]
 },
 "oc-esterify": {
@@ -41051,9 +41062,9 @@ const W=A.CHOICE_HINTS={
 ],
 "esterification is classified as a": [
 "No oxygen gas is used here. What small molecule leaves when the ester forms?",
-"",
+"Fermentation starts with sugar. What small molecule leaves here?",
 "Substitution swaps one atom for another. What small molecule leaves here?",
-"Fermentation starts with sugar. What small molecule leaves here?"
+""
 ]
 },
 "oc-esters": {
@@ -41141,9 +41152,9 @@ const W=A.CHOICE_HINTS={
 ],
 "in an ether the oxygen atom is bonded to": [
 "This describes an alcohol. What is on each side of the O in an ether?",
-"",
+"There is no nitrogen in an ether. What is on each side of the O?",
 "This describes a C=O. What is on each side of the O in an ether?",
-"There is no nitrogen in an ether. What is on each side of the O?"
+""
 ]
 },
 "oc-ferment": {
@@ -41181,9 +41192,9 @@ const W=A.CHOICE_HINTS={
 ],
 "in the general formula r oh the r represents": [
 "The H is already shown in –OH. What does R stand for?",
-"",
+"The O is already shown in –OH. What does R stand for?",
 "These compounds are made of nonmetals. What does R stand for?",
-"The O is already shown in –OH. What does R stand for?"
+""
 ],
 "which bond is found in a carbonyl group": [
 "This is in alcohols and ethers. What does a carbonyl have between C and O?",
@@ -41192,8 +41203,8 @@ const W=A.CHOICE_HINTS={
 "This is in alkynes. A carbonyl has an oxygen in it."
 ],
 "which two classes of compounds both contain a carbonyl group": [
-"Both of these have an O with single bonds. Which ones have a C=O?",
 "",
+"Both of these have an O with single bonds. Which ones have a C=O?",
 "Neither of these has oxygen in its group. Which ones have a C=O?",
 "Neither of these has any oxygen. Which ones have a C=O?"
 ]
@@ -41201,9 +41212,9 @@ const W=A.CHOICE_HINTS={
 "oc-formulas": {
 "which formula is a condensed formula": [
 "This only counts the atoms. Which one shows how they are connected?",
-"",
+"This only counts the atoms. Which one shows how they are connected?",
 "There is only one carbon, so this is the molecular formula. Which one shows a chain?",
-"This only counts the atoms. Which one shows how they are connected?"
+""
 ],
 "what is the molecular formula of ch3ch2ch2ch3": [
 "Add the hydrogens again: 3 + 2 + 2 + 3.",
@@ -41226,8 +41237,8 @@ const W=A.CHOICE_HINTS={
 },
 "oc-halides": {
 "which compound is a halide": [
-"This is an alcohol. Which one has an element from group 17?",
 "",
+"This is an alcohol. Which one has an element from group 17?",
 "This is an aldehyde. Which one has an element from group 17?",
 "This is an amine. Which one has an element from group 17?"
 ],
@@ -41244,8 +41255,8 @@ const W=A.CHOICE_HINTS={
 "The number is right. Is there a double bond?"
 ],
 "what is the molecular formula of 1 bromopropane": [
-"This has too many hydrogens. The Br takes the place of one H in C₃H₈.",
 "",
+"This has too many hydrogens. The Br takes the place of one H in C₃H₈.",
 "This has too few hydrogens. The Br takes the place of one H in C₃H₈.",
 "The name has only one bromine. How many does this formula have?"
 ],
@@ -41258,8 +41269,8 @@ const W=A.CHOICE_HINTS={
 },
 "oc-hydrocarbons": {
 "the general formula for the alkyne series is": [
-"Try it with ethyne, C₂H₂, and then propyne, C₃H₄. Does it work for both?",
 "",
+"Try it with ethyne, C₂H₂, and then propyne, C₃H₄. Does it work for both?",
 "This is for alkenes. How many more H atoms does a triple bond remove?",
 "This is for alkanes. How many H atoms does a triple bond remove?"
 ],
@@ -41315,9 +41326,9 @@ const W=A.CHOICE_HINTS={
 ],
 "why do cis 2 butene and trans 2 butene exist as separate compounds": [
 "Single bonds do rotate freely. Which bond is locked?",
-"",
+"Both of them have 4 carbons. Which bond is locked?",
 "Both of them are C₄H₈. Which bond is locked?",
-"Both of them have 4 carbons. Which bond is locked?"
+""
 ]
 },
 "oc-intro": {
@@ -41367,9 +41378,9 @@ const W=A.CHOICE_HINTS={
 ],
 "a curved arrow in a mechanism shows the movement of": [
 "The arrow starts at a bond or a lone pair. What are those made of?",
-"",
+"Neutrons don’t move in a chemical reaction. What is a bond or a lone pair made of?",
 "The arrow starts at a bond or a lone pair. What are those made of?",
-"Neutrons don’t move in a chemical reaction. What is a bond or a lone pair made of?"
+""
 ],
 "which statement describes an electrophile": [
 "This is a nucleophile. The ending -phile means loving, so what does an electrophile love?",
@@ -41424,8 +41435,8 @@ const W=A.CHOICE_HINTS={
 ""
 ],
 "when ethanol is oxidized and heated with excess oxidizing agent the final organic product is": [
-"This forms first. What does extra oxidizing agent do to an aldehyde?",
 "",
+"This forms first. What does extra oxidizing agent do to an aldehyde?",
 "This comes from losing water, not from oxidation.",
 "This comes from joining two ethanol molecules, not from oxidation."
 ]
@@ -41444,16 +41455,16 @@ const W=A.CHOICE_HINTS={
 "This is an alkane. What bond does a monomer need for addition?"
 ],
 "which type of reaction forms a polymer and water": [
-"Nothing leaves in addition polymerization. In which one does a small molecule leave?",
 "",
+"Nothing leaves in addition polymerization. In which one does a small molecule leave?",
 "Burning breaks molecules apart. Which one makes a long chain?",
 "Substitution swaps one atom for another. Which one makes a long chain?"
 ],
 "starch is a polymer its monomer is": [
 "Ethene makes polyethylene plastic. What sugar do plants make?",
-"",
+"Glycerol is part of a fat. What sugar do plants make?",
 "Amino acids make proteins. What sugar do plants make?",
-"Glycerol is part of a fat. What sugar do plants make?"
+""
 ]
 },
 "oc-practice": {
@@ -41553,13 +41564,13 @@ const W=A.CHOICE_HINTS={
 ],
 "which compound is an isomer of cyclohexane": [
 "Hexane is C₆H₁₄. How many H does cyclohexane have?",
-"",
+"Count the carbons. Cyclohexane has 6.",
 "Benzene is C₆H₆. How many H does cyclohexane have?",
-"Count the carbons. Cyclohexane has 6."
+""
 ],
 "benzene is classified as": [
-"Alkanes have only single bonds. What is the class for rings like benzene?",
 "",
+"Alkanes have only single bonds. What is the class for rings like benzene?",
 "An alcohol has an –OH. Does benzene, C₆H₆, have oxygen?",
 "A saturated ring with 6 carbons would have 12 H. How many does benzene have?"
 ],
@@ -41797,9 +41808,9 @@ const W=A.CHOICE_HINTS={
 ],
 "two particles that both have a negative charge will": [
 "Opposite charges attract. These two are the same.",
-"",
+"The particles keep their charges when they are near each other. What do like charges do?",
 "Charged particles always push or pull on each other. What do like charges do?",
-"The particles keep their charges when they are near each other. What do like charges do?"
+""
 ],
 "an object contains 5 positive charges and 5 negative charges the object is": [
 "There would have to be more positive charges than negative ones. Add +5 and −5.",
@@ -41859,9 +41870,9 @@ const W=A.CHOICE_HINTS={
 ],
 "the atomic mass of copper on the periodic table is 63 55 u why is this value not a whole number": [
 "Electrons have almost no mass, so they don’t explain the 0.55. Do all copper atoms have the same mass?",
-"",
+"Every copper atom has 29 protons. Do all copper atoms have the same mass?",
 "An atom can’t have part of a neutron. Do all copper atoms have the same mass?",
-"Every copper atom has 29 protons. Do all copper atoms have the same mass?"
+""
 ],
 "how many neutrons are in an atom of 56fe": [
 "26 is the atomic number of iron, which is the number of protons.",
@@ -41871,23 +41882,23 @@ const W=A.CHOICE_HINTS={
 ],
 "chlorine s atomic mass on the periodic table is 35 45 u which statement explains why it is not a whole number": [
 "An atom can’t have part of a proton. Do all chlorine atoms have the same mass?",
-"",
+"The value is correct. Do all chlorine atoms have the same mass?",
 "The mass of an electron is almost 0 u, far less than 0.45 u. Do all chlorine atoms have the same mass?",
-"The value is correct. Do all chlorine atoms have the same mass?"
+""
 ]
 },
 "excited": {
 "in the simulation an electron jumped to a higher energy level and then fell back down what did the atom give off as the electron fell": [
 "The nucleus didn’t change. What happened to the extra energy when the electron fell?",
-"",
+"The electron stayed in the atom. What happened to the extra energy when it fell?",
 "The nucleus didn’t change. What happened to the extra energy when the electron fell?",
-"The electron stayed in the atom. What happened to the extra energy when it fell?"
+""
 ],
 "compared to the atom in the ground state the atom in the excited state has": [
 "The electron moved to a higher level. Did the atom absorb or release energy to do that?",
-"",
+"The nucleus didn’t change. Only an electron moved.",
 "The electron moved to a different level, but it didn’t leave the atom.",
-"The nucleus didn’t change. Only an electron moved."
+""
 ],
 "which electron configuration represents a sodium atom in an excited state": [
 "This is the ground state of sodium. Each level is filled before the next one starts.",
@@ -41959,15 +41970,15 @@ const W=A.CHOICE_HINTS={
 ],
 "in thomson s cathode ray tube the beam bent toward the positive plate what does this show about the particles in the beam": [
 "A positive beam would be pushed away from a positive plate.",
-"",
+"The bending shows the charge of the particles. Which charge is pulled toward a positive plate?",
 "A beam with no charge would go straight.",
-"The bending shows the charge of the particles. Which charge is pulled toward a positive plate?"
+""
 ],
 "thomson got the same results with cathodes made of many different metals which conclusion did he draw": [
 "He tested only metals, but he decided the result was true for more than metals.",
-"",
+"This was Dalton’s idea. Thomson found a particle that is smaller than an atom.",
 "The particles were the same for every metal. What does that say about them?",
-"This was Dalton’s idea. Thomson found a particle that is smaller than an atom."
+""
 ],
 "which row describes the nucleus in rutherford s model": [
 "",
@@ -42051,7 +42062,7 @@ const W=A.CHOICE_HINTS={
 ]
 },
 "isotopes": {
-"in the isotope explorer adding neutrons to an atom changed its": [
+"in the building isotopes lab adding neutrons to an atom changed its": [
 "The atomic number counts protons, and no protons were added.",
 "The element depends on the protons, and no protons were added.",
 "",
@@ -42071,9 +42082,9 @@ const W=A.CHOICE_HINTS={
 ],
 "isotopes of an element have the same number of protons but a different number of": [
 "Neutral atoms with the same number of protons have the same number of electrons.",
-"",
+"Isotopes have the same electrons, so they have the same valence electrons.",
 "Isotopes have the same electrons, so they have the same energy levels.",
-"Isotopes have the same electrons, so they have the same valence electrons."
+""
 ],
 "carbon 12 and carbon 14 have similar chemical properties because they have the same": [
 "The mass numbers are 12 and 14, so they are different.",
@@ -42151,9 +42162,9 @@ const W=A.CHOICE_HINTS={
 ],
 "which lewis diagram correctly shows a chloride ion": [
 "This is a neutral chlorine atom. What happens when it becomes an ion?",
-"",
+"The 8 dots are right. If chlorine gained an electron, what should its charge be?",
 "Chlorine is a nonmetal. Does it lose its valence electrons or gain one?",
-"The 8 dots are right. If chlorine gained an electron, what should its charge be?"
+""
 ]
 },
 "light": {
@@ -42195,9 +42206,9 @@ const W=A.CHOICE_HINTS={
 ],
 "the unit hertz hz measures": [
 "Wavelength is a distance, so it is measured in meters or nanometers.",
-"",
+"Speed is measured in meters per second. 1 Hz means one wave each second.",
 "Energy is measured in joules.",
-"Speed is measured in meters per second. 1 Hz means one wave each second."
+""
 ],
 "compared with red light violet light has": [
 "This describes red light compared with violet light.",
@@ -42247,9 +42258,9 @@ const W=A.CHOICE_HINTS={
 "overview": {
 "which particle has a mass about 1 1836 the mass of a proton": [
 "A neutron has about the same mass as a proton.",
-"",
+"An alpha particle has 2 protons and 2 neutrons, so it has more mass than one proton.",
 "The nucleus contains all of the protons, so it can’t have less mass than one of them.",
-"An alpha particle has 2 protons and 2 neutrons, so it has more mass than one proton."
+""
 ],
 "which particles are found in the nucleus of an atom": [
 "Protons are in the nucleus, but so is another particle.",
@@ -42271,9 +42282,9 @@ const W=A.CHOICE_HINTS={
 ],
 "where is almost all of the mass of an atom located": [
 "Electrons have almost no mass. Which particles have a mass of about 1 u, and where are they?",
-"",
+"Empty space has no mass. Which particles have a mass of about 1 u, and where are they?",
 "The mass isn’t spread out. Which particles have a mass of about 1 u, and where are they?",
-"Empty space has no mass. Which particles have a mass of about 1 u, and where are they?"
+""
 ],
 "which statement explains why electrons stay in an atom": [
 "",
@@ -42359,19 +42370,19 @@ const W=A.CHOICE_HINTS={
 "spectra": {
 "each bright line in the spectroscope was produced when": [
 "This happens first, but it doesn’t give off light. What does the electron do next?",
-"",
 "The nucleus doesn’t change when an atom gives off this light. Which particles move?",
-"The nucleus doesn’t change when an atom gives off this light. Which particles move?"
+"The nucleus doesn’t change when an atom gives off this light. Which particles move?",
+""
 ],
 "different elements produced": [
-"Compare the lines of two elements. Are they in the same places?",
 "",
+"Compare the lines of two elements. Are they in the same places?",
 "Each element you tested did give off lines. Compare where they are.",
 "Most elements have several lines. Compare where they are."
 ],
 "an emission spectrum is produced when electrons": [
-"This is how light is absorbed. An emission spectrum shows light being given off.",
 "",
+"This is how light is absorbed. An emission spectrum shows light being given off.",
 "Removing an electron makes an ion. Light is given off when an electron moves inside the atom.",
 "Electrons aren’t added to the nucleus. They move between energy levels."
 ],
@@ -42401,9 +42412,9 @@ const W=A.CHOICE_HINTS={
 ],
 "why does each element produce its own unique emission spectrum": [
 "The lines come from electrons, not neutrons.",
-"",
+"Density has nothing to do with the lines. Which particles give off the light?",
 "Heating makes atoms glow, but the lines are the same at different temperatures.",
-"Density has nothing to do with the lines. Which particles give off the light?"
+""
 ]
 },
 "valence": {
@@ -42427,9 +42438,9 @@ const W=A.CHOICE_HINTS={
 ],
 "why are the noble gases unreactive": [
 "Every atom has electrons. What is special about the ones in the outermost shell?",
-"",
+"Neutral atoms have equal numbers of protons and electrons. What is special about their outermost shell?",
 "Only helium has just one energy level. What is special about the outermost shell of all noble gases?",
-"Neutral atoms have equal numbers of protons and electrons. What is special about their outermost shell?"
+""
 ],
 "which element is the most chemically reactive metal in period 3": [
 "",
@@ -42477,9 +42488,9 @@ const W=A.CHOICE_HINTS={
 ],
 "mendeleev left a gap below silicon and predicted the properties of the missing element why was the later discovery of germanium important": [
 "Electrons were discovered in a different experiment. What had Mendeleev predicted?",
-"",
+"People used metals such as gold and copper thousands of years earlier. What had Mendeleev predicted?",
 "The modern table is ordered by atomic number. What had Mendeleev predicted?",
-"People used metals such as gold and copper thousands of years earlier. What had Mendeleev predicted?"
+""
 ],
 "tellurium has a greater average atomic mass than iodine but it comes before iodine on the periodic table which statement explains why": [
 "",
@@ -42545,7 +42556,7 @@ const W=A.CHOICE_HINTS={
 ]
 },
 "p-electroneg": {
-"in the electron tug of war the electron density shifted toward": [
+"in the sharing electrons in a bond lab the electron density shifted toward": [
 "Lower electronegativity means a weaker pull on the shared electrons.",
 "",
 "Size isn’t what decides this, and larger atoms often pull less. What does electronegativity measure?",
@@ -42559,9 +42570,9 @@ const W=A.CHOICE_HINTS={
 ],
 "down a group electronegativity decreased because": [
 "The nuclear charge increases down a group. What else changes?",
-"",
+"Elements in a group have the same number of valence electrons. What else changes?",
 "The number of protons increases down a group. What else changes?",
-"Elements in a group have the same number of valence electrons. What else changes?"
+""
 ],
 "which term represents the strength of the attraction an atom has for the electrons in a chemical bond": [
 "Conductivity is about how well electricity flows. This question is about electrons in a bond.",
@@ -42607,9 +42618,9 @@ const W=A.CHOICE_HINTS={
 ],
 "which statement explains why electronegativity decreases down group 17": [
 "The nuclear charge increases down the group. What else changes?",
-"",
+"Bromine and iodine are nonmetals too. What happens to the size of the atoms?",
 "All of the halogens have 7 valence electrons. What else changes?",
-"Bromine and iodine are nonmetals too. What happens to the size of the atoms?"
+""
 ]
 },
 "p-iedips": {
@@ -42638,8 +42649,8 @@ const W=A.CHOICE_HINTS={
 "Ionization energy goes up from Cl to Ar, so there is no dip. Which element has a fourth 3p electron?"
 ],
 "oxygen has a lower first ionization energy than nitrogen which statement explains this": [
-"Oxygen has 8 protons and nitrogen has 7. How are the 2p electrons arranged in each atom?",
 "",
+"Oxygen has 8 protons and nitrogen has 7. How are the 2p electrons arranged in each atom?",
 "Both are in period 2, so they have the same number of energy levels.",
 "Nitrogen’s outermost electrons are in 2p, just like oxygen’s. How are they arranged?"
 ]
@@ -42653,9 +42664,9 @@ const W=A.CHOICE_HINTS={
 ],
 "down a group the pull on the valence electrons got weaker because": [
 "The nuclear charge increases down a group. What happens to the distance?",
-"",
+"Protons don’t leave the nucleus. What happens to the distance?",
 "Elements in a group have the same number of valence electrons. What happens to the distance?",
-"Protons don’t leave the nucleus. What happens to the distance?"
+""
 ],
 "the nuclear charge of an atom of magnesium is": [
 "2+ is the charge of a magnesium ion. The nuclear charge counts every proton.",
@@ -42689,13 +42700,13 @@ const W=A.CHOICE_HINTS={
 ],
 "lithium and fluorine are both in period 2 why does fluorine hold its valence electrons more tightly": [
 "Both are in period 2, so they have the same number of energy levels.",
-"",
+"Fluorine is a smaller atom than lithium, so its electrons are closer.",
 "Fluorine has 9 protons and lithium has 3.",
-"Fluorine is a smaller atom than lithium, so its electrons are closer."
+""
 ]
 },
 "p-ionic": {
-"in the ion builder removing electrons to make a positive ion made the particle": [
+"in the forming ions lab removing electrons to make a positive ion made the particle": [
 "The atom lost electrons, and often a whole shell. What does that do to its size?",
 "",
 "The radius changed when the electrons were removed. What happens if a whole shell is gone?",
@@ -42809,9 +42820,9 @@ const W=A.CHOICE_HINTS={
 ],
 "down a group first ionization energy decreased because": [
 "The nuclear charge increases down a group. What happens to the distance?",
-"",
+"The number of shells increases down a group. What does that do to the distance?",
 "The number of protons increases down a group. What happens to the distance?",
-"The number of shells increases down a group. What does that do to the distance?"
+""
 ],
 "which element requires the least amount of energy to remove the most loosely held electron from a gaseous atom in the ground state": [
 "Bromine is far to the right, so it holds its electrons strongly.",
@@ -42951,9 +42962,9 @@ const W=A.CHOICE_HINTS={
 ],
 "which element did mendeleev call eka silicon": [
 "Carbon is directly above silicon, and it was already known. Look below silicon.",
-"",
+"Gallium is directly below aluminum. Look directly below silicon.",
 "Tin is two places below silicon. Look directly below it.",
-"Gallium is directly below aluminum. Look directly below silicon."
+""
 ],
 "eka aluminum is the element directly below aluminum it is now called": [
 "Boron is directly above aluminum. Look below it.",
@@ -42975,13 +42986,13 @@ const W=A.CHOICE_HINTS={
 ]
 },
 "p-radius": {
-"in add protons across a period the atomic radius decreased because": [
+"in the atomic radius across a period lab the atomic radius decreased because": [
 "",
 "The number of shells stays the same across a period. What did you add?",
 "The atoms gained electrons across the period. What pulled them in closer?",
 "Neutrons have no charge, so they don’t pull the electrons in."
 ],
-"in add shells down a group the atomic radius increased because": [
+"in the atomic radius down a group lab the atomic radius increased because": [
 "The nuclear charge increases down a group. What did you add?",
 "",
 "The number of protons increases down a group. What did you add?",
@@ -43007,9 +43018,9 @@ const W=A.CHOICE_HINTS={
 ],
 "which list of elements is arranged in order of increasing atomic radius": [
 "This goes across period 3 from left to right. What happens to the radius?",
-"",
+"Rb is larger than K, so this list doesn’t increase to the end.",
 "K is the largest atom in this list, but it is first. Look for the smallest atom first.",
-"Rb is larger than K, so this list doesn’t increase to the end."
+""
 ]
 },
 "b-compare": {
@@ -43057,7 +43068,7 @@ const W=A.CHOICE_HINTS={
 ]
 },
 "b-bonds": {
-"in the bond breaker lab which molecule needed the most energy to break its bond": [
+"in the breaking and forming bonds lab which molecule needed the most energy to break its bond": [
 "H₂ has a single bond. Which molecule here shares the most pairs of electrons?",
 "Cl₂ has a single bond. Which molecule here shares the most pairs of electrons?",
 "O₂ has a double bond. Does another molecule here share more pairs?",
@@ -43113,7 +43124,7 @@ const W=A.CHOICE_HINTS={
 ]
 },
 "b-bondpol": {
-"in the electron tug of war where was the shared pair of electrons when both atoms were the same element": [
+"in the sharing electrons in a bond lab where was the shared pair of electrons when both atoms were the same element": [
 "Both atoms have the same electronegativity. Would one pull harder than the other?",
 "",
 "Both atoms have the same electronegativity. Would one win the tug of war?",
@@ -43127,9 +43138,9 @@ const W=A.CHOICE_HINTS={
 ],
 "which type of bond results when electrons are shared unequally between two atoms": [
 "Nonpolar means the electrons are shared equally.",
-"",
+"In a metallic bond, the electrons move freely among all the ions.",
 "In an ionic bond, electrons are transferred, not shared.",
-"In a metallic bond, the electrons move freely among all the ions."
+""
 ],
 "the electronegativity of carbon is 2 55 and of oxygen is 3 44 the bond between carbon and oxygen is": [
 "The difference is right. Nonpolar bonds have a difference smaller than 0.4.",
@@ -43159,13 +43170,13 @@ const W=A.CHOICE_HINTS={
 "b-covname": {
 "what is the name of the compound n2o5": [
 "This name doesn’t tell how many of each atom there are. What do the subscripts 2 and 5 tell you?",
-"",
+"The prefixes are switched. How many nitrogen atoms are there?",
 "Roman numerals are for metals with more than one charge. Are N and O metals?",
-"The prefixes are switched. How many nitrogen atoms are there?"
+""
 ],
 "which formula represents carbon tetrachloride": [
-"This has only 1 chlorine atom. What number does tetra- mean?",
 "",
+"This has only 1 chlorine atom. What number does tetra- mean?",
 "The 4 is on the wrong element. Which name has the prefix tetra-?",
 "Only one element has a prefix. How many carbon atoms does no prefix mean?"
 ],
@@ -43201,7 +43212,7 @@ const W=A.CHOICE_HINTS={
 ]
 },
 "b-covalent": {
-"in the bond length amp strength lab which carbon carbon bond had the shortest bond length": [
+"in the bond length and strength lab which carbon carbon bond had the shortest bond length": [
 "The single bond was the longest. What happened as you added shared pairs?",
 "The double bond was in the middle. What happened as you added shared pairs?",
 "",
@@ -43214,8 +43225,8 @@ const W=A.CHOICE_HINTS={
 "Every bond takes energy to break. Compare the energies for one pair and two pairs."
 ],
 "which type of bond results when one or more pairs of electrons are shared between two atoms": [
-"Ionic bonds form when electrons are transferred, not shared.",
 "",
+"Ionic bonds form when electrons are transferred, not shared.",
 "In metals, the electrons move freely among all the ions.",
 "Hydrogen bonding is an attraction between molecules. This is a bond inside a molecule."
 ],
@@ -43251,9 +43262,9 @@ const W=A.CHOICE_HINTS={
 ],
 "which molecule contains a triple bond": [
 "Each oxygen needs 2 more electrons, so O₂ has a double bond.",
-"",
+"Each hydrogen needs only 1 more electron, so H₂ has a single bond.",
 "Each chlorine needs only 1 more electron, so Cl₂ has a single bond.",
-"Each hydrogen needs only 1 more electron, so H₂ has a single bond."
+""
 ],
 "which list shows carbon carbon bonds in order of increasing strength": [
 "This goes from strongest to weakest. Read the question again: which order does it ask for?",
@@ -43263,11 +43274,11 @@ const W=A.CHOICE_HINTS={
 ]
 },
 "b-geometry": {
-"in the vsepr explorer what happened to the shape when one bonded atom of a tetrahedral molecule was replaced by a lone pair 4 bonded atoms 3 bonded atoms and 1 lone pair": [
+"in the building molecular shapes lab what happened to the shape when one bonded atom of a tetrahedral molecule was replaced by a lone pair 4 bonded atoms 3 bonded atoms and 1 lone pair": [
 "Trigonal planar has 3 bonded atoms, but no lone pairs. What does the lone pair do to the three bonds?",
-"",
+"The lone pair takes up a position, but it isn’t an atom. What shape do the 3 atoms make?",
 "Linear molecules have 2 bonded atoms or only 2 atoms. How many bonded atoms are left?",
-"The lone pair takes up a position, but it isn’t an atom. What shape do the 3 atoms make?"
+""
 ],
 "which shape has 6 bonded atoms and no lone pairs": [
 "Trigonal bipyramidal has 5 bonded atoms. You need one more.",
@@ -43276,8 +43287,8 @@ const W=A.CHOICE_HINTS={
 "Tetrahedral has 4 bonded atoms."
 ],
 "according to vsepr theory the shape of a molecule is determined by": [
-"The mass doesn’t set the shape. What do electron pairs do to one another?",
 "",
+"The mass doesn’t set the shape. What do electron pairs do to one another?",
 "Protons tell you which element it is. What do electron pairs do to one another?",
 "A molecule keeps its shape in any phase. What do electron pairs do to one another?"
 ],
@@ -43301,15 +43312,15 @@ const W=A.CHOICE_HINTS={
 ],
 "in wedge and dash notation a solid wedge represents a bond that": [
 "A plain line shows a bond in the plane of the paper.",
-"",
+"A double bond is drawn with two lines. What does the wide end of the wedge show?",
 "A dashed line shows a bond going away from you.",
-"A double bond is drawn with two lines. What does the wide end of the wedge show?"
+""
 ],
 "why is the bond angle in water 104 5 smaller than the bond angle in methane 109 5": [
 "The number of atoms doesn’t set the angle. What is around the oxygen besides its two bonds?",
-"",
+"Water is polar, but that is a result of its shape. What pushes the two bonds closer?",
 "Size isn’t the main reason. What is around the oxygen besides its two bonds?",
-"Water is polar, but that is a result of its shape. What pushes the two bonds closer?"
+""
 ]
 },
 "b-imf": {
@@ -43339,9 +43350,9 @@ const W=A.CHOICE_HINTS={
 ],
 "which statement explains why h2o has a higher boiling point than h2s": [
 "Boiling doesn’t break the covalent bonds inside molecules. What holds water molecules to one another?",
-"",
+"H and S are both nonmetals, so H₂S is covalent.",
 "H₂S molecules are larger. What is special about H bonded to O?",
-"H and S are both nonmetals, so H₂S is covalent."
+""
 ],
 "compared to f2 the london dispersion forces in i2 are": [
 "Larger is right. Do more electrons make temporary dipoles stronger or weaker?",
@@ -43351,9 +43362,9 @@ const W=A.CHOICE_HINTS={
 ],
 "hydrogen bonds form between the molecules in a glass of water each hydrogen bond is an attraction between": [
 "Both hydrogens are δ+, so they repel one another. What charge would they attract?",
-"",
+"This is the covalent bond inside a molecule. Hydrogen bonding is between molecules.",
 "Both oxygens are δ−, so they repel one another. What charge would they attract?",
-"This is the covalent bond inside a molecule. Hydrogen bonding is between molecules."
+""
 ],
 "nitrogen gas n2 becomes a liquid when it is cooled to 196 c which attraction holds the n2 molecules together in the liquid": [
 "Ionic bonds hold ions together. N₂ is a neutral molecule.",
@@ -43365,9 +43376,9 @@ const W=A.CHOICE_HINTS={
 "b-ionic": {
 "when a sodium atom and a chlorine atom form an ionic bond the sodium atom": [
 "Sodium is a metal with 1 valence electron. Is it easier to gain 7 or lose 1?",
-"",
+"Protons stay in the nucleus. The charge changes because of electrons.",
 "Sharing is a covalent bond. What does a metal do with its valence electron?",
-"Protons stay in the nucleus. The charge changes because of electrons."
+""
 ],
 "which statement explains why a metal atom transfers electrons to a nonmetal atom": [
 "Metals have low electronegativities. Which atom pulls harder?",
@@ -43395,14 +43406,14 @@ const W=A.CHOICE_HINTS={
 ]
 },
 "b-imfprops": {
-"in the viscosity race the marble fell fastest through hexane which statement explains this": [
+"in the comparing viscosity lab the bead fell fastest through hexane which statement explains this": [
 "Hexane is only C and H, so it can’t form hydrogen bonds. Are its attractions strong or weak?",
 "",
 "Hexane is made of nonmetals, so it is made of molecules, not ions.",
 "Size isn’t the reason. How strongly do hexane molecules attract one another?"
 ],
-"in the viscosity race the marble fell most slowly through glycerol because glycerol": [
-"Weak forces would let the marble fall quickly. Look at the O–H groups in glycerol.",
+"in the comparing viscosity lab the bead fell most slowly through glycerol because glycerol": [
+"Weak forces would let the bead fall quickly. Look at the O–H groups in glycerol.",
 "",
 "Glycerol is made of nonmetals, so it is made of molecules. Look at its O–H groups.",
 "Glycerol is larger than water. Look at its O–H groups."
@@ -43427,9 +43438,9 @@ const W=A.CHOICE_HINTS={
 ],
 "glycerol flows much more slowly than water because glycerol molecules": [
 "Glycerol has O–H groups, so it is polar. How do these groups attract one another?",
-"",
+"Glycerol is made of nonmetals, so it is made of molecules.",
 "Weaker forces would make it flow faster. Count the O–H groups.",
-"Glycerol is made of nonmetals, so it is made of molecules."
+""
 ],
 "compared with water at the same temperature a liquid with weaker intermolecular forces has": [
 "",
@@ -43477,13 +43488,13 @@ const W=A.CHOICE_HINTS={
 ],
 "which formula represents lithium nitride": [
 "Lithium is 1+ and nitride is 3−. Does one of each add up to zero?",
-"",
+"Check the total charge: 2+ from lithium and 9− from nitrogen.",
 "The 3 is on the wrong element. Which ion do you need more of?",
-"Check the total charge: 2+ from lithium and 9− from nitrogen."
+""
 ],
 "the white color in many paints comes from titanium iv oxide what is its formula": [
-"One O²⁻ balances only 2+. What charge does the (IV) tell you?",
 "",
+"One O²⁻ balances only 2+. What charge does the (IV) tell you?",
 "The 2 is on the wrong element. Which ion do you need more of?",
 "The (IV) is the charge of titanium, not the number of oxygen atoms."
 ],
@@ -43495,19 +43506,19 @@ const W=A.CHOICE_HINTS={
 ]
 },
 "b-ionprops": {
-"in the push the lattice lab what happened when the top layers were pushed only part of the way": [
-"It broke only when the layers moved a full ion over. What happened with a small push?",
+"in the pushing an ionic crystal lab what happened when the top layers were pushed only part of the way": [
 "",
+"It broke only when the layers moved a full ion over. What happened with a small push?",
 "Pushing the layers doesn’t move electrons between ions. What did the layers do when you let go?",
 "Melting takes heat. What did the layers do when you let go?"
 ],
 "the crystal broke apart when the layers moved one ion over because": [
-"Opposite charges attract, which holds a crystal together. What was lined up after the shift?",
 "",
+"Opposite charges attract, which holds a crystal together. What was lined up after the shift?",
 "Ionic compounds don’t share electrons. What charges were lined up after the shift?",
 "The ions kept their charges. Which charges were lined up after the shift?"
 ],
-"in the conductivity tester which sample did not light the bulb": [
+"in the testing conductivity lab which sample did not light the bulb": [
 "In a melted sample, the ions are free to move. In which sample are they locked in place?",
 "In a solution, the ions are free to move. In which sample are they locked in place?",
 "",
@@ -43515,9 +43526,9 @@ const W=A.CHOICE_HINTS={
 ],
 "why did the sugar solution fail to conduct electricity": [
 "The sugar was dissolved, so its molecules could move. What do they not have?",
-"",
+"Dissolved sugar molecules do move. What do they not have?",
 "Adding more water wouldn’t help. What do sugar molecules not have?",
-"Dissolved sugar molecules do move. What do they not have?"
+""
 ],
 "which property is generally characteristic of ionic compounds": [
 "Low melting points come from weak attractions. How strongly do ions attract?",
@@ -43527,9 +43538,9 @@ const W=A.CHOICE_HINTS={
 ],
 "which substance can conduct an electric current": [
 "KCl has ions, but they are locked in place in the solid.",
-"",
+"Methanol is made of molecules with no charge.",
 "This is dissolved sugar. Its molecules have no charge.",
-"Methanol is made of molecules with no charge."
+""
 ],
 "the chemical formula nacl represents": [
 "Sodium chloride is made of ions in a lattice, so there are no separate molecules.",
@@ -43577,9 +43588,9 @@ const W=A.CHOICE_HINTS={
 ],
 "ammonia nh3 forms a coordinate covalent bond with h which particle forms": [
 "This has fewer hydrogens than ammonia. What do you get when you add an H⁺?",
-"",
+"Count the hydrogens: NH₃ has 3, and H⁺ adds one more.",
 "This has two nitrogen atoms. Start with one NH₃ and add one H⁺.",
-"Count the hydrogens: NH₃ has 3, and H⁺ adds one more."
+""
 ],
 "the resonance structures of the carbonate ion differ only in": [
 "",
@@ -43615,7 +43626,7 @@ const W=A.CHOICE_HINTS={
 ]
 },
 "b-metallic": {
-"in the push the metal lab why didn t the metal break when its layers slid over": [
+"in the pushing layers of a metal lab why didn t the metal break when its layers slid over": [
 "This happens in an ionic crystal. What is moving around the metal ions?",
 "",
 "The ions stayed positive. What is moving around them?",
@@ -43623,11 +43634,11 @@ const W=A.CHOICE_HINTS={
 ],
 "when the battery was connected which particles moved through the metal": [
 "The ions stayed in place. Which particles are free to move?",
-"",
+"The atoms stayed in the lattice. Which smaller particles are free to move?",
 "Protons stay in the nucleus. Which particles are free to move?",
-"The atoms stayed in the lattice. Which smaller particles are free to move?"
+""
 ],
-"in the build an alloy lab why do carbon atoms go into the holes between iron atoms instead of replacing them": [
+"in the making an alloy lab why do carbon atoms go into the holes between iron atoms instead of replacing them": [
 "",
 "Large atoms couldn’t fit in the holes. Compare the sizes in the lab.",
 "Carbon is a nonmetal. Compare the sizes in the lab.",
@@ -43653,27 +43664,27 @@ const W=A.CHOICE_HINTS={
 ],
 "metals are malleable because": [
 "Metal ions are positive. What happens to them when the layers slide?",
-"",
+"Many malleable metals melt at high temperatures. What happens when the layers slide?",
 "The electrons in a metal are free to move. What does that do when the layers slide?",
-"Many malleable metals melt at high temperatures. What happens when the layers slide?"
+""
 ],
 "steel is an alloy of iron and carbon which type of alloy is steel and why": [
-"Carbon atoms are much smaller than iron atoms. Which type of alloy has small atoms in its holes?",
 "",
+"Carbon atoms are much smaller than iron atoms. Which type of alloy has small atoms in its holes?",
 "Carbon is too small to take the place of iron. Where does it fit?",
 "The type is right. Which atoms are small enough to fit in the holes?"
 ],
 "compared to pure copper bronze is generally": [
 "Alloy atoms make it harder for the layers to slide. What does that do to the hardness?",
-"",
+"Bronze is a mixture of metals. Does it still have mobile electrons?",
 "An alloy is a mixture, so the amounts can change.",
-"Bronze is a mixture of metals. Does it still have mobile electrons?"
+""
 ],
 "which property of copper is best explained by its sea of mobile electrons": [
 "The question is about moving electrons. What do they carry through the metal?",
-"",
+"The number of protons tells you the element. What do moving electrons carry?",
 "Density depends on the mass and size of the atoms and how they are packed.",
-"The number of protons tells you the element. What do moving electrons carry?"
+""
 ]
 },
 "b-molpol": {
@@ -43697,9 +43708,9 @@ const W=A.CHOICE_HINTS={
 ],
 "which statement explains why co2 is a nonpolar molecule": [
 "C and O have different electronegativities, so each bond is polar. Look at the shape.",
-"",
+"C and O are both nonmetals, so they share electrons. Look at the shape.",
 "Oxygen is 3.44 and carbon is 2.55. Look at the shape of the molecule.",
-"C and O are both nonmetals, so they share electrons. Look at the shape."
+""
 ],
 "a molecule of water is polar because it has": [
 "O and H have different electronegativities, and water is bent. Check both parts.",
@@ -43741,9 +43752,9 @@ const W=A.CHOICE_HINTS={
 ],
 "which formula is correct for dinitrogen trioxide": [
 "The prefix di- tells you the number of nitrogen atoms.",
-"",
+"This has only one of each atom. What do di- and tri- mean?",
 "The subscripts are switched. Which element has di-?",
-"This has only one of each atom. What do di- and tri- mean?"
+""
 ],
 "which name is correct for nh4cl": [
 "Don’t name each atom. NH₄⁺ is a polyatomic ion with its own name.",
@@ -43752,8 +43763,8 @@ const W=A.CHOICE_HINTS={
 "The ion’s name is right. Do ionic compounds use prefixes?"
 ],
 "why is the formula for nitrogen dioxide not reduced or changed to match ion charges": [
-"Nitrogen and oxygen are both nonmetals. What kind of compound is that?",
 "",
+"Nitrogen and oxygen are both nonmetals. What kind of compound is that?",
 "Oxygen forms a 2− ion in ionic compounds, but this one has no ions. What does the formula count?",
 "Only ionic formulas are always the simplest ratio. What does this formula count?"
 ],
@@ -43765,15 +43776,15 @@ const W=A.CHOICE_HINTS={
 ]
 },
 "b-network": {
-"in the heat the solids lab what happened to the i i bonds when the iodine melted and boiled": [
+"in the heating two types of solids lab what happened to the i i bonds when the iodine melted and boiled": [
 "The iodine gas was still made of I₂ molecules. What was pulled apart?",
-"",
+"Heating doesn’t strengthen the bonds. What was the gas made of?",
 "Heating doesn’t turn a covalent bond into an ionic one. What was the gas made of?",
-"Heating doesn’t strengthen the bonds. What was the gas made of?"
+""
 ],
 "why did the quartz stay solid at temperatures where the iodine was already a gas": [
-"Quartz isn’t made of separate molecules. What holds all of its atoms together?",
 "",
+"Quartz isn’t made of separate molecules. What holds all of its atoms together?",
 "Silicon and oxygen share electrons. What holds all of the atoms together?",
 "Quartz has many bonds. What kind are they, and how far do they go?"
 ],
@@ -43791,9 +43802,9 @@ const W=A.CHOICE_HINTS={
 ],
 "when ice melts which attractions are overcome": [
 "Liquid water is still made of H₂O molecules, so these didn’t break.",
-"",
+"Melting doesn’t change the nucleus. What moves apart when ice melts?",
 "H and O are both nonmetals, so water has no ionic bonds.",
-"Melting doesn’t change the nucleus. What moves apart when ice melts?"
+""
 ],
 "graphite can conduct electricity because": [
 "Graphite is only carbon atoms, with no ions. How many bonds does each carbon form?",
@@ -43809,15 +43820,15 @@ const W=A.CHOICE_HINTS={
 ],
 "quartz sio2 melts at about 1700 c while dry ice co2 sublimes at 78 c which statement explains the difference": [
 "Si and O share electrons, so these bonds are covalent too. How is quartz built?",
-"",
+"Both formulas have 2 oxygens. How is quartz built?",
 "Quartz isn’t made of separate molecules. How is it built?",
-"Both formulas have 2 oxygens. How is quartz built?"
+""
 ]
 },
 "b-poly": {
 "what is the chemical formula for ammonium sulfide the ammonium ion is nh4": [
-"Ammonium is 1+ and sulfide is 2−. Does one of each add up to zero?",
 "",
+"Ammonium is 1+ and sulfide is 2−. Does one of each add up to zero?",
 "The 2 is on the wrong ion. Which ion do you need two of?",
 "SO₄²⁻ is sulfate. What is the formula of the sulfide ion?"
 ],
@@ -43853,9 +43864,9 @@ const W=A.CHOICE_HINTS={
 ],
 "what is the correct formula for calcium nitrate": [
 "Calcium is 2+ and nitrate is 1−. Does one of each add up to zero?",
-"",
+"The atoms are counted correctly, but the nitrate ion has to stay together.",
 "The 2 is on the wrong ion. Which ion do you need two of?",
-"The atoms are counted correctly, but the nitrate ion has to stay together."
+""
 ],
 "which compound contains both ionic and covalent bonds": [
 "NaCl has no polyatomic ion, so it has only ionic bonds.",
@@ -43865,7 +43876,7 @@ const W=A.CHOICE_HINTS={
 ]
 },
 "b-strength": {
-"in the bond strength explorer as the halogen in h x changed from f to i the bond": [
+"in the comparing bond strengths lab as the halogen in h x changed from f to i the bond": [
 "Iodine is much larger than fluorine. What does that do to the bond length?",
 "",
 "Longer is right. Compare the energies: 570 kJ/mol for H–F and 299 kJ/mol for H–I.",
@@ -43911,9 +43922,9 @@ const W=A.CHOICE_HINTS={
 ],
 "which type of intermolecular force best explains the unusually high boiling point of h2o": [
 "There are no ions in a sample of pure water. What is H bonded to in H₂O?",
-"",
+"H and O are both nonmetals, so water has no ionic bonds. What is H bonded to?",
 "London forces alone would give H₂O the lowest boiling point here. What is H bonded to?",
-"H and O are both nonmetals, so water has no ionic bonds. What is H bonded to?"
+""
 ],
 "the bond in each molecule in figure 1 is": [
 "The two atoms are the same, so neither one takes electrons from the other.",
@@ -43954,8 +43965,8 @@ const W=A.CHOICE_HINTS={
 ""
 ],
 "why can a subscript not be changed to balance an equation": [
-"Look at H₂O and O₂. Their subscripts aren’t all 1.",
 "",
+"Look at H₂O and O₂. Their subscripts aren’t all 1.",
 "Subscripts do count atoms. Compare H₂O with H₂O₂: are they the same substance?",
 "Reactants have subscripts too, such as O₂. What happens to H₂O if you add a subscript?"
 ],
@@ -44013,9 +44024,9 @@ const W=A.CHOICE_HINTS={
 ],
 "in a chemical reaction which quantity is always conserved": [
 "Count the molecules in 2H₂ + O₂ → 2H₂O. There are 3 before and 2 after.",
-"",
+"In 2H₂ + O₂ → 2H₂O, 3 moles become 2 moles. What can’t be created or destroyed?",
 "Gases can react to form a liquid or a solid. What can’t be created or destroyed?",
-"In 2H₂ + O₂ → 2H₂O, 3 moles become 2 moles. What can’t be created or destroyed?"
+""
 ],
 "which equation shows conservation of charge": [
 "",
@@ -44031,9 +44042,9 @@ const W=A.CHOICE_HINTS={
 ],
 "a student burns a candle on a balance in an open room and the mass reading decreases which statement explains this": [
 "Mass can’t be destroyed in a chemical reaction. Where could the products have gone?",
-"",
+"Burning makes new substances, so it is a chemical change. Where did those products go?",
 "The wax changed into other substances. What phase are the products in?",
-"Burning makes new substances, so it is a chemical change. Where did those products go?"
+""
 ]
 },
 "r-practice": {
@@ -44068,8 +44079,8 @@ const W=A.CHOICE_HINTS={
 ""
 ],
 "which equation represents a decomposition reaction": [
-"Two reactants become one product here. Which equation starts with only one reactant?",
 "",
+"Two reactants become one product here. Which equation starts with only one reactant?",
 "Two compounds swap ions here. Which equation starts with only one reactant?",
 "A fuel burns in oxygen here. Which equation starts with only one reactant?"
 ],
@@ -44089,9 +44100,9 @@ const W=A.CHOICE_HINTS={
 ],
 "combustion reactions are": [
 "Think of a campfire. Does it take in heat or give it off?",
-"",
+"Heat is a product, so it is given off. What is that type of reaction called?",
 "Think of a campfire. Does its energy stay the same?",
-"Heat is a product, so it is given off. What is that type of reaction called?"
+""
 ],
 "when the equation for the complete combustion of ethane c2h6 o2 co2 h2o is balanced with the smallest whole numbers what is the coefficient of o2": [
 "Count the oxygen atoms in the products. Remember that both CO₂ and H₂O contain oxygen.",
@@ -44101,9 +44112,9 @@ const W=A.CHOICE_HINTS={
 ],
 "why can a gas furnace with too little air produce dangerous carbon monoxide": [
 "Complete combustion makes CO₂ and H₂O. What changes when there is too little air?",
-"",
+"Methane is CH₄, so it has no oxygen in it. Where does the oxygen come from?",
 "A flame with too little air is cooler. What does carbon need to become CO₂?",
-"Methane is CH₄, so it has no oxygen in it. Where does the oxygen come from?"
+""
 ]
 },
 "r-predict-rep": {
@@ -44139,9 +44150,9 @@ const W=A.CHOICE_HINTS={
 ],
 "solutions of ki and pb no3 2 are mixed and a yellow solid forms which compound is the precipitate": [
 "K⁺ and NO₃⁻ are both on the soluble list. Look at the other product.",
-"",
+"The iodide ions swap partners. Which positive ion do they pair with?",
 "K⁺ and Pb²⁺ are both positive, so they don’t form a compound with each other.",
-"The iodide ions swap partners. Which positive ion do they pair with?"
+""
 ]
 },
 "r-predict-sd": {
@@ -44183,9 +44194,9 @@ const W=A.CHOICE_HINTS={
 ],
 "which gas released by burning coal combines with water in the atmosphere to form an acid": [
 "Nitrogen makes up most of the air, and it doesn’t react with water.",
-"",
+"Oxygen is needed to burn coal. Which gas is an oxide of a nonmetal?",
 "Argon is a noble gas, so it doesn’t react.",
-"Oxygen is needed to burn coal. Which gas is an oxide of a nonmetal?"
+""
 ]
 },
 "r-predict-sd2": {
@@ -44215,17 +44226,17 @@ const W=A.CHOICE_HINTS={
 ],
 "what are the products when magnesium carbonate is heated strongly": [
 "It doesn’t break all the way down to elements. What two compounds could form?",
-"",
+"CO₃ isn’t a gas on its own. A metal carbonate forms a metal oxide and which gas?",
 "Magnesium is 2+ and oxide is 2−. What is the formula of magnesium oxide?",
-"CO₃ isn’t a gas on its own. A metal carbonate forms a metal oxide and which gas?"
+""
 ]
 },
 "r-reactions": {
 "in a chemical equation the substances to the left of the arrow are the": [
 "Products are what the reaction makes. Which way does the arrow point?",
-"",
+"A catalyst is written above the arrow.",
 "Coefficients are the numbers in front of the formulas.",
-"A catalyst is written above the arrow."
+""
 ],
 "in the equation n2 3h2 2nh3 the number 3 in front of h2 represents the": [
 "The small 2 in H₂ tells you the atoms in one molecule. What does the big number count?",
@@ -44253,9 +44264,9 @@ const W=A.CHOICE_HINTS={
 ],
 "which change would turn h2o into a different substance": [
 "This is 2 molecules of the same substance. What kind of number changes the formula itself?",
-"",
+"This is 3 molecules of the same substance. What kind of number changes the formula itself?",
 "The (g) tells you the phase. It is still water.",
-"This is 3 molecules of the same substance. What kind of number changes the formula itself?"
+""
 ]
 },
 "r-soltable": {
@@ -44279,9 +44290,9 @@ const W=A.CHOICE_HINTS={
 ],
 "which compound is an exception to the rule that sulfates are soluble": [
 "Compounds with group 1 ions are always soluble. Look at the exceptions for sulfates.",
-"",
+"Magnesium isn’t one of the exceptions. Look at the rule for sulfates again.",
 "Compounds with ammonium are always soluble. Look at the exceptions for sulfates.",
-"Magnesium isn’t one of the exceptions. Look at the rule for sulfates again."
+""
 ],
 "which pair of solutions forms a precipitate when mixed": [
 "The new pairs are NaNO₃ and KCl. Are they soluble?",
@@ -44343,9 +44354,9 @@ const W=A.CHOICE_HINTS={
 ],
 "which equation represents a single replacement reaction": [
 "Two elements combine into one product here. Look for an element and a compound as reactants.",
-"",
+"One compound breaks down here. Look for an element and a compound as reactants.",
 "Two compounds swap ions here. Look for an element and a compound as reactants.",
-"One compound breaks down here. Look for an element and a compound as reactants."
+""
 ],
 "the products of the complete combustion of a hydrocarbon are": [
 "Burning adds oxygen to the fuel. What do C and H each become when they join with oxygen?",
@@ -44381,9 +44392,9 @@ const W=A.CHOICE_HINTS={
 "s-empirical": {
 "which formula is an empirical formula": [
 "Both subscripts can be divided by 2. An empirical formula can’t be simplified.",
-"",
+"Both subscripts can be divided by 2. An empirical formula can’t be simplified.",
 "Both subscripts can be divided by 3. An empirical formula can’t be simplified.",
-"Both subscripts can be divided by 2. An empirical formula can’t be simplified."
+""
 ],
 "what is the empirical formula of a compound that has a carbon to hydrogen ratio of 2 to 6": [
 "",
@@ -44393,9 +44404,9 @@ const W=A.CHOICE_HINTS={
 ],
 "a compound has the empirical formula ch2o and a molar mass of 60 g mol what is the molecular formula": [
 "This is the empirical formula, with a mass of 30. g/mol. How many times does it fit into 60.?",
-"",
+"You multiplied by 4. How many times does 30. g/mol fit into 60. g/mol?",
 "The subscripts must keep the 1 : 2 : 1 ratio. Multiply all three by the same number.",
-"You multiplied by 4. How many times does 30. g/mol fit into 60. g/mol?"
+""
 ],
 "a compound used to make rubber tires has a molar mass of 54 g mol and the empirical formula c2h3 what is the molecular formula of the compound": [
 "This is the empirical formula, with a mass of 27 g/mol. How many times does it fit into 54?",
@@ -44483,9 +44494,9 @@ const W=A.CHOICE_HINTS={
 ],
 "in the equation n2 3h2 2nh3 what do the coefficients tell us at the macroscopic level": [
 "Coefficients don’t give grams. What do they count?",
-"",
+"Masses come from molar masses. What do the coefficients count?",
 "Coefficients don’t give grams. What do they count?",
-"Masses come from molar masses. What do the coefficients count?"
+""
 ]
 },
 "s-molvolume": {
@@ -44555,9 +44566,9 @@ const W=A.CHOICE_HINTS={
 ],
 "a lab tests a white solid from a cliff the solid is 40 0 calcium 12 0 carbon and 48 0 oxygen by mass what is its empirical formula": [
 "Check the moles of O: 48.0 g ÷ 16.00 g/mol.",
-"",
+"Check the moles of C, 12.0 g ÷ 12.01 g/mol, and of O, 48.0 g ÷ 16.00 g/mol.",
 "This is close to the ratio of the masses. Change each mass to moles first.",
-"Check the moles of C, 12.0 g ÷ 12.01 g/mol, and of O, 48.0 g ÷ 16.00 g/mol."
+""
 ]
 },
 "s-percent": {
@@ -44580,8 +44591,8 @@ const W=A.CHOICE_HINTS={
 "Each compound has one S. Would a heavy or a light metal give sulfur the largest share?"
 ],
 "what is the name of cuso4 5h2o": [
-"This name doesn’t give the charge of copper or the number of waters.",
 "",
+"This name doesn’t give the charge of copper or the number of waters.",
 "The prefix hepta- means 7. How many waters are in the formula?",
 "The prefix goes with the water, not the sulfate. The name also needs copper’s charge."
 ],
@@ -44631,9 +44642,9 @@ const W=A.CHOICE_HINTS={
 ],
 "a sample of the hydrate is heated until its mass stops changing which statement explains the decrease in mass": [
 "Atoms can’t be destroyed by heating. What is in a hydrate that can leave as a gas?",
-"",
+"The mass went down, not up. What is in a hydrate that can leave as a gas?",
 "Sulfate has no hydrogen, so it can’t become water. What can leave as a gas?",
-"The mass went down, not up. What is in a hydrate that can leave as a gas?"
+""
 ],
 "how many moles of co2 are dissolved in the bottle": [
 "",
@@ -44683,9 +44694,9 @@ const W=A.CHOICE_HINTS={
 ],
 "a student reports a percent yield of 108 which is the most likely reason": [
 "Mass can’t be created. What else could add to the mass on the balance?",
-"",
+"The limiting reagent is always used up. What would make the mass too high?",
 "Spilling product would make the yield lower. What would make the mass too high?",
-"The limiting reagent is always used up. What would make the mass too high?"
+""
 ]
 },
 "t-calcpc": {
@@ -44697,23 +44708,23 @@ const W=A.CHOICE_HINTS={
 ],
 "why does a burn from steam at 100 c usually cause more damage than a burn from the same mass of liquid water at 100 c": [
 "Both are at 100 °C. What happens to the steam when it touches cooler skin?",
-"",
+"Steam has more potential energy. What happens to that energy when it condenses?",
 "Liquid water’s specific heat capacity is higher than steam’s. What does steam do when it touches the skin?",
-"Steam has more potential energy. What happens to that energy when it condenses?"
+""
 ]
 },
 "t-calc": {
 "equal masses of water and aluminum each absorb 500 j of heat which statement is true": [
-"Water does have a higher specific heat capacity. Does that make it heat up more or less?",
 "",
+"Water does have a higher specific heat capacity. Does that make it heat up more or less?",
 "The heat is the same, but the materials are different. What does specific heat capacity tell you?",
 "It is aluminum, but check the reason. Conductivity is how fast heat moves through it."
 ],
 "a metal spoon and a plastic spoon are placed in the same cup of hot coffee the handle of the metal spoon becomes hot first because the metal has a": [
 "Metals have low specific heat capacities. Which property tells you how fast heat moves?",
-"",
+"The question doesn’t give the masses. Which property tells you how fast heat moves?",
 "The spoon doesn’t melt. Which property tells you how fast heat moves?",
-"The question doesn’t give the masses. Which property tells you how fast heat moves?"
+""
 ]
 },
 "t-calcsolve": {
@@ -44733,9 +44744,9 @@ const W=A.CHOICE_HINTS={
 "t-calorimetry": {
 "why is a calorimeter insulated": [
 "Insulation doesn’t change the speed of the reaction. What does a thermos do?",
-"",
+"The specific heat capacity of water stays the same. What does a thermos do?",
 "The lid does that. What does a thermos do?",
-"The specific heat capacity of water stays the same. What does a thermos do?"
+""
 ],
 "a solid dissolves in water in a calorimeter and the temperature of the water decreases the dissolving is": [
 "The water did lose heat. Where did that heat go?",
@@ -44771,9 +44782,9 @@ const W=A.CHOICE_HINTS={
 ],
 "a sample of a gas is kept at a constant temperature below its triple point temperature while the pressure is increased the sample will": [
 "The liquid region is above the triple point temperature. Move straight up from the gas region.",
-"",
+"Boiling goes from liquid to gas. This sample starts as a gas.",
 "A higher pressure pushes the particles together. Which line do you cross as you move up?",
-"Boiling goes from liquid to gas. This sample starts as a gas."
+""
 ],
 "why does the solid liquid line on water s phase diagram lean to the left": [
 "Does an ice cube sink or float in water?",
@@ -44783,9 +44794,9 @@ const W=A.CHOICE_HINTS={
 ],
 "the triple point of carbon dioxide is at 5 1 atm a block of dry ice solid co2 is left on a table at 1 atm what happens as it warms": [
 "The liquid needs at least 5.1 atm. Is the pressure on the table high enough?",
-"",
+"The critical point has a very high pressure. The table is at 1 atm.",
 "Dry ice left on a table disappears. What does it turn into?",
-"The critical point has a very high pressure. The table is at 1 atm."
+""
 ]
 },
 "t-curves": {
@@ -44815,9 +44826,9 @@ const W=A.CHOICE_HINTS={
 ],
 "on a heating curve for water the temperature stays at 100 c for several minutes while heat is added what is the added energy doing": [
 "Average kinetic energy goes with temperature, and the temperature stays at 100 °C.",
-"",
+"The temperature isn’t rising. What happens to the molecules as water becomes steam?",
 "Steam is still H₂O, so the O–H bonds don’t break. What is separated?",
-"The temperature isn’t rising. What happens to the molecules as water becomes steam?"
+""
 ]
 },
 "t-energy": {
@@ -44867,9 +44878,9 @@ const W=A.CHOICE_HINTS={
 ],
 "a pot of soup is heated on a stove the soup at the bottom warms rises cools and sinks this is heat transfer by": [
 "Conduction passes heat by contact, without the material moving. What is the soup doing?",
-"",
+"Insulation slows heat transfer. What is the soup doing?",
 "Radiation is heat carried by waves, as from the sun. What is the soup doing?",
-"Insulation slows heat transfer. What is the soup doing?"
+""
 ],
 "which material should be used for a pan so that heat moves into the food as quickly as possible": [
 "Glass doesn’t conduct heat well. Which kind of element does?",
@@ -44879,9 +44890,9 @@ const W=A.CHOICE_HINTS={
 ],
 "a hot metal block is placed in cool water in an insulated cup which statement describes the system when the temperatures stop changing": [
 "If the metal were hotter, heat would still be flowing. What stops the flow?",
-"",
+"If heat were still flowing, the temperatures would still be changing.",
 "Heat flows from the metal to the water only while the metal is hotter. When does it stop?",
-"If heat were still flowing, the temperatures would still be changing."
+""
 ]
 },
 "t-enthalpy": {
@@ -44899,9 +44910,9 @@ const W=A.CHOICE_HINTS={
 ],
 "n2 g o2 g 182 6 kj 2no g which statement is true": [
 "Look at which side the heat is on. Is it absorbed or released?",
-"",
+"Heat is added to the reactants. What does that do to the energy of the products?",
 "The heat is on the left side of the arrow. What are substances on that side called?",
-"Heat is added to the reactants. What does that do to the energy of the products?"
+""
 ],
 "for the reaction 2h2 g o2 g 2h2o g h 484 kj what is h for 2h2o g 2h2 g o2 g": [
 "This is ΔH for the first reaction. What changes when a reaction runs backward?",
@@ -44913,9 +44924,9 @@ const W=A.CHOICE_HINTS={
 "t-hess": {
 "enthalpy is a state function this means that the h of a reaction depends only on": [
 "Climbing a mountain by two trails gets you to the same height. Does the number of steps matter?",
-"",
+"The calorimeter only measures the heat. What two things does a change compare?",
 "Speed doesn’t change ΔH. What two things does a change compare?",
-"The calorimeter only measures the heat. What two things does a change compare?"
+""
 ],
 "a chemist combines several reactions to find the h of a new one one of the reactions has h 120 kj when this reaction is reversed and multiplied by 2 its h becomes": [
 "The number is right. What happens to the sign when you reverse a reaction?",
@@ -44924,8 +44935,8 @@ const W=A.CHOICE_HINTS={
 "The sign is right. Did you multiply by 2 or divide by 2?"
 ],
 "when reactions are added using hess s law a substance that appears on both the reactant side and the product side": [
-"Compare it to an equation in math. What happens to the same amount on both sides?",
 "",
+"Compare it to an equation in math. What happens to the same amount on both sides?",
 "You reverse a whole reaction, not one substance. What happens to the same amount on both sides?",
 "The sign of ΔH changes only when a reaction is reversed."
 ],
@@ -44944,8 +44955,8 @@ const W=A.CHOICE_HINTS={
 ""
 ],
 "during melting the particles of a substance": [
-"Melting takes in heat. Do the particles gain or lose energy?",
 "",
+"Melting takes in heat. Do the particles gain or lose energy?",
 "The temperature stays the same during melting. Which kind of energy goes with temperature?",
 "Melting takes in heat, and the temperature stays the same. Which kind of energy changes?"
 ],
@@ -44969,9 +44980,9 @@ const W=A.CHOICE_HINTS={
 ],
 "why does water have a much higher boiling point than methane ch4": [
 "Water is 18 g/mol and methane is 16 g/mol, so they are close. What holds the molecules together?",
-"",
+"Methane is a gas at room temperature. What holds the molecules together?",
 "Steam is still H₂O, so the O–H bonds don’t break. What holds the molecules to one another?",
-"Methane is a gas at room temperature. What holds the molecules together?"
+""
 ]
 },
 "t-practice": {
@@ -45015,9 +45026,9 @@ const W=A.CHOICE_HINTS={
 "t-temp": {
 "temperature is a measure of the": [
 "A bathtub of warm water has more total energy than a hot cup of tea. Which one is hotter?",
-"",
+"Temperature can stay the same while potential energy changes, as in melting.",
 "Heat is energy that moves between objects. What does a thermometer tell you about the particles?",
-"Temperature can stay the same while potential energy changes, as in melting."
+""
 ],
 "a sample is heated so that its temperature rises by 15 c by how many kelvins does its temperature rise": [
 "",
@@ -45067,9 +45078,9 @@ const W=A.CHOICE_HINTS={
 ],
 "a student says that heating a gas from 10 c to 20 c at constant pressure doubles its volume which statement best evaluates the claim": [
 "The Celsius number doubled. What are 10 °C and 20 °C in kelvins?",
-"",
+"Volume goes up when temperature goes up, so it isn’t inverse. What are the temperatures in kelvins?",
 "Think of a balloon in a freezer. Does its volume stay the same?",
-"Volume goes up when temperature goes up, so it isn’t inverse. What are the temperatures in kelvins?"
+""
 ]
 },
 "g-boyle": {
@@ -45107,9 +45118,9 @@ const W=A.CHOICE_HINTS={
 ],
 "an engineer designs a steel tank that will be stored outdoors in summer why must the tank be built to hold a higher pressure than the pressure it is filled to on a cool day": [
 "Steel doesn’t shrink when it is heated. What do the gas particles do on a hot day?",
-"",
+"Heating moves a gas farther from condensing. What do the particles do on a hot day?",
 "The tank is sealed, so no particles are added. What do the particles inside do on a hot day?",
-"Heating moves a gas farther from condensing. What do the particles do on a hot day?"
+""
 ]
 },
 "g-combined": {
@@ -45233,9 +45244,9 @@ const W=A.CHOICE_HINTS={
 ],
 "which statement about the particles in a sample of gas at 300 k is true": [
 "Look at the curve. Is it one line at one energy, or is it spread out?",
-"",
+"Particles have no kinetic energy only at 0 K. What does the shape of the curve show?",
 "Look at the start of the curve, near zero. Is the curve high or low there?",
-"Particles have no kinetic energy only at 0 K. What does the shape of the curve show?"
+""
 ],
 "the same sample of gas is heated from 300 k to 600 k how does the total number of particles represented by the distribution curve change": [
 "The Kelvin temperature doubles, but it is the same sample. Are any particles added?",
@@ -45244,8 +45255,8 @@ const W=A.CHOICE_HINTS={
 "300 is the change in temperature. Are any particles added?"
 ],
 "a glass of water at 20 c slowly evaporates even though its boiling point is 100 c which statement explains this": [
-"The average is in the middle of a wide range of energies. Are all molecules the same?",
 "",
+"The average is in the middle of a wide range of energies. Are all molecules the same?",
 "The attractions don’t turn off. Which molecules could overcome them?",
 "A puddle dries on a cool day, so evaporation happens below the boiling point."
 ],
@@ -45276,8 +45287,8 @@ const W=A.CHOICE_HINTS={
 "The units are right, but this is cooling. Would the volume get larger or smaller?"
 ],
 "which change is exothermic": [
-"Do you add or remove heat to boil a liquid?",
 "",
+"Do you add or remove heat to boil a liquid?",
 "Do you add or remove heat to melt ice?",
 "Sublimation goes from solid to gas. Do the particles need energy to separate?"
 ],
@@ -45291,9 +45302,9 @@ const W=A.CHOICE_HINTS={
 "g-pressure": {
 "why does a gas exert pressure on the walls of its container": [
 "Gas particles hardly attract anything. What happens when they reach a wall?",
-"",
+"Gas particles never stop moving. What happens when they reach a wall?",
 "Size isn’t the reason. What happens when the particles reach a wall?",
-"Gas particles never stop moving. What happens when they reach a wall?"
+""
 ],
 "the number of gas particles in a rigid container is doubled at constant temperature the pressure": [
 "More particles are in the same space. Do they hit the walls more or less often?",
@@ -45341,9 +45352,9 @@ const W=A.CHOICE_HINTS={
 ],
 "a student seals 0 50 mol of air in a syringe and measures its volume to let another class repeat the measurement and get the same volume which other information must the student report": [
 "These don’t change the volume of the air. Which conditions does a gas volume depend on?",
-"",
+"The room isn’t part of the sample. Which conditions does a gas volume depend on?",
 "The gas takes any shape, and the time doesn’t matter. Which conditions does a gas volume depend on?",
-"The room isn’t part of the sample. Which conditions does a gas volume depend on?"
+""
 ],
 "why can a 2 200 l sample of air at room pressure be packed into an 11 l scuba tank while 2 200 l of water could not be": [
 "Their sizes are close. How much space is between the particles in a gas and in a liquid?",
@@ -45501,9 +45512,9 @@ const W=A.CHOICE_HINTS={
 ],
 "a student writes the equation na2so4 s 2na aq s2 aq 4o2 aq for sodium sulfate dissolving in water what is the error in this equation": [
 "Sodium is a metal, so this compound is ionic. Look at what happened to the SO₄.",
-"",
+"Sodium is a metal and forms 1+ ions. Look at what happened to the SO₄.",
 "Sodium ions are separate from one another. Look at what happened to the SO₄.",
-"Sodium is a metal and forms 1+ ions. Look at what happened to the SO₄."
+""
 ],
 "a student shakes powdered chalk into one beaker of water and table salt into a second beaker after an hour chalk covers the bottom of the first beaker and the second beaker is clear with no solid which statement explains the difference": [
 "",
@@ -45513,9 +45524,9 @@ const W=A.CHOICE_HINTS={
 ],
 "when sugar dissolves in water which statement describes the sugar molecules": [
 "Sugar is made of nonmetals, so it doesn’t form ions.",
-"",
+"The water tastes sweet, so they are still there. What happened to them?",
 "It is still sugar, and it still tastes sweet. What happened to the molecules?",
-"The water tastes sweet, so they are still there. What happened to them?"
+""
 ],
 "when nacl dissolves which part of a water molecule is attracted to a na ion": [
 "Na⁺ and these atoms are both positive. Do they attract or repel?",
@@ -45563,9 +45574,9 @@ const W=A.CHOICE_HINTS={
 ],
 "iodine i2 dissolves well in hexane but poorly in water which statement explains this": [
 "I₂ is two of the same nonmetal atom, so it isn’t ionic.",
-"",
+"Salt doesn’t dissolve in hexane, so this isn’t true. Compare the polarity of each substance.",
 "Water has a bent shape and polar bonds. Is it polar or nonpolar?",
-"Salt doesn’t dissolve in hexane, so this isn’t true. Compare the polarity of each substance."
+""
 ]
 },
 "sol-enthalpy": {
@@ -45725,9 +45736,9 @@ const W=A.CHOICE_HINTS={
 "sol-rate": {
 "the solubility of a salt in a given volume of water depends primarily on the": [
 "A powder dissolves faster, but does more of it dissolve in the end?",
-"",
+"Pressure matters for gases. A salt is a solid.",
 "Stirring makes it dissolve faster, but does more of it dissolve in the end?",
-"Pressure matters for gases. A salt is a solid."
+""
 ],
 "which change would make 5 g of sugar dissolve faster in 100 ml of water": [
 "Would a sugar cube or loose sugar dissolve faster?",
@@ -45743,9 +45754,9 @@ const W=A.CHOICE_HINTS={
 ],
 "which change increases the rate at which sugar dissolves but does not change how much sugar can dissolve": [
 "Hot water dissolves sugar faster, but it also holds more. Which change affects only the rate?",
-"",
+"Cold water slows it down and holds less sugar. Which change affects only the rate?",
 "More water can hold more sugar. Which change affects only the rate?",
-"Cold water slows it down and holds less sugar. Which change affects only the rate?"
+""
 ]
 },
 "sol-practice": {
@@ -45781,9 +45792,9 @@ const W=A.CHOICE_HINTS={
 ],
 "which 1 0 m solution has the highest boiling point": [
 "NaCl makes 2 ions. Does another one make more?",
-"",
+"KNO₃ makes 2 ions, because nitrate stays together. Does another one make more?",
 "Glucose is molecular, so each unit stays as 1 particle.",
-"KNO₃ makes 2 ions, because nitrate stays together. Does another one make more?"
+""
 ]
 },
 "sol-rules": {
@@ -45795,9 +45806,9 @@ const W=A.CHOICE_HINTS={
 ],
 "which ion forms soluble compounds with every other ion listed on the reference table": [
 "Chalk is CaCO₃, and it doesn’t dissolve. Look at the list on the Reference Table.",
-"",
+"Many hydroxides don’t dissolve. Look at the list on the Reference Table.",
 "Chalk is CaCO₃, and it doesn’t dissolve. Look at the list on the Reference Table.",
-"Many hydroxides don’t dissolve. Look at the list on the Reference Table."
+""
 ],
 "when solutions of agno3 and nacl are mixed the precipitate is": [
 "Na⁺ and NO₃⁻ are both on the list, so this stays dissolved. Look at the other product.",
@@ -45821,9 +45832,9 @@ const W=A.CHOICE_HINTS={
 "sol-saturation": {
 "a solution that contains a precipitate of the solute at the bottom of the container is": [
 "An unsaturated solution can still dissolve more. Why is there solid at the bottom?",
-"",
+"Dilute means only a little solute. Would there be solid at the bottom?",
 "In a supersaturated solution, the extra solute is still dissolved. Is it here?",
-"Dilute means only a little solute. Would there be solid at the bottom?"
+""
 ],
 "if a relatively small amount of solute is dissolved in a relatively large amount of solvent the solution is": [
 "",
@@ -45885,9 +45896,9 @@ const W=A.CHOICE_HINTS={
 "sol-srules": {
 "according to the solubility rules which compound is insoluble in water": [
 "Compounds with group 1 ions are soluble. Which one has a carbonate without a group 1 ion?",
-"",
+"Chlorides are soluble, with a few exceptions, and calcium isn’t one of them.",
 "Nitrates are always soluble. Look at the rule for carbonates.",
-"Chlorides are soluble, with a few exceptions, and calcium isn’t one of them."
+""
 ],
 "which pair of solutions forms a precipitate when mixed": [
 "The new pairs are NaNO₃ and KCl. Are they soluble?",
@@ -46427,3 +46438,18 @@ const go=()=>{ A.eqMain(); if(document.fonts&&document.fonts.ready) document.fon
 if(document.readyState!=="loading") go(); else document.addEventListener("DOMContentLoaded",go);
 })();
 /* ===== end of main equations ===== */
+
+/* ===== sources for the numbers in labs: added to the page's Data Sources list, which is started if the page has none ===== */
+(function(){ const A=window.AS; if(!A||!A.U3||!A.U3.addSources) return; const a=(u,x)=>`<a href="${u}" target="_blank" rel="noopener">${x}</a>`;
+const CRC="J. R. Rumble (ed.), <i>CRC Handbook of Chemistry and Physics</i>";
+const LIST={
+  "sol-rate":[`Dissolving Race: average times to dissolve granulated sugar in cold tap water (53 s) and hot tap water (21 s): National Physical Laboratory (UK), “Measuring tap water temperature using sugar,” 2020. ${a("https://www.npl.co.uk/getattachment/ce27ea2c-b1eb-4697-8590-be08105c8bc3/Sugar-REPORT.pdf?lang=en-GB","npl.co.uk")}`],
+  "b-imfprops":[`Drops on a Penny: a completed “Lab Investigation: Properties of Water” class sheet hosted by the University of Maryland. ${a("https://terpconnect.umd.edu/~dsrivas1/SGC/Downloads/Bio%20water%20lab.pdf","terpconnect.umd.edu")}`,`Comparing Viscosity: viscosities of hexane, water and glycerol at 25 °C: ${CRC}. Falling times were calculated from these values.`],
+  "sol-factors":[`Gas Solubility Lab: solubility of carbon dioxide in water: “Solubility of Selected Gases in Water,” ${CRC}. Values above 100 kPa were calculated with Henry’s law.`],
+  "sol-saturation":[`Making a Supersaturated Solution: solubility of sodium acetate: “Aqueous Solubility of Inorganic Compounds at Various Temperatures,” ${CRC}.`],
+  "k-factors":[`Keep the Food Fresh: many reactions go about twice as fast for every 10 °C rise in temperature: OpenStax, <i>Chemistry 2e</i>, Section 12.2. ${a("https://openstax.org/books/chemistry-2e/pages/12-2-factors-affecting-reaction-rates","openstax.org")}`]};
+const old=A.U3.addSources; A.U3.addSources=function(slug){ const out=old.apply(this,arguments), L=LIST[slug], wrap=document.querySelector(".wrap"); if(!L||!wrap) return out;
+  let ol=wrap.querySelector(".sources ol"); if(!ol){ const box=A.h("section",{class:"sources"}); box.innerHTML="<h3>Data Sources</h3><ol></ol>"; const lc=wrap.querySelector(".part.lc"); lc? wrap.insertBefore(box,lc) : wrap.appendChild(box); ol=box.querySelector("ol"); }
+  ol.insertAdjacentHTML("beforeend",L.map(x=>`<li>${x}</li>`).join("")); return out; };
+})();
+/* ===== end of lab sources ===== */
