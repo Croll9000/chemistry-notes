@@ -18,6 +18,12 @@
 .rank-list li span{flex:1}
 .rank-list li.ok{border-color:var(--good);background:var(--good-bg)}
 .rank-list li.no{border-color:var(--bad);background:var(--bad-bg)}
+/* low energy stays on the left and high energy on the right at every width; when there is little room the wedge goes under both */
+.en-w{container-type:inline-size;width:100%;max-width:600px;margin:0 auto}.en-g{display:grid;grid-template-columns:minmax(0,140px) minmax(0,260px) minmax(0,140px);gap:6px 14px;align-items:center;justify-content:center;text-align:center;white-space:nowrap}
+.en-g b{font-size:20px}.en-g svg{width:100%;height:auto;display:block}.en-lo{color:var(--blue-t)}.en-hi{color:var(--red-t)}
+@container (max-width:480px){.en-g{grid-template-columns:repeat(2,minmax(0,140px));justify-content:space-around}.en-m{grid-column:1/-1;grid-row:2;max-width:300px;margin:0 auto}}
+@container (max-width:300px){.en-g{font-size:14px;column-gap:8px}.en-g b{font-size:17px}}
+@container (max-width:250px){.en-g{font-size:13px}}
 .wv-in{width:150px}.wv-msg{min-height:1.2em;margin:4px 0 0}
 .wv-grid{display:grid;grid-template-columns:auto auto minmax(160px,1fr) auto auto auto;gap:10px 10px;align-items:center;margin:8px 0}.wv-r{display:contents}.wv-grid input[type=range]{width:100%}.wv-grid .wv-in{width:150px;font-size:16px}
 @media(max-width:700px){.wv-grid{grid-template-columns:auto 1fr auto}.wv-grid .muted{display:none}}
@@ -158,7 +164,7 @@ function wavePath(x0,x1,y,amp,lam,ph=0){ let d=""; for(let x=x0;x<=x1;x+=2){ con
 /* hero: one wave whose wavelength gets shorter from left to right, in the colors of visible light in the middle */
 { const W=440, H=200, P=[]; let ph=0; for(let x=14;x<=426;x+=1){ const u=(x-14)/412, lam=92*Math.pow(9/92,u); ph+=2*Math.PI/lam; P.push([x,96-42*Math.sin(ph)*Math.min(1,(x-14)/14,(426-x)/14)]); } const d=P.map((p,i)=>(i?"L":"M")+p[0]+" "+p[1].toFixed(1)).join("");
   A.$("#hero").innerHTML=A.U7.svg(W,H,`<defs><linearGradient id="hv"><stop offset=".0" stop-color="#EE7008"/><stop offset=".36" stop-color="#EE7008"/>${[700,620,580,530,480,410].map((n,i)=>`<stop offset="${(.4+i*.04).toFixed(2)}" stop-color="${A.wl2rgb(n)}"/>`).join("")}<stop offset=".64" stop-color="#7048e8"/><stop offset="1" stop-color="#7048e8"/></linearGradient></defs><path d="${d}" fill="none" stroke="#1b2328" stroke-width="5.6" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="url(#hv)" stroke-width="3.4" stroke-linejoin="round"/>`+A.U7.t(14,176,"Low energy",{a:"start",fs:16,w:600})+A.U7.t(426,176,"High energy",{a:"end",fs:16,w:600}),"A wave with a long wavelength on the left and a short wavelength on the right"); }
-A.$("#en-art").innerHTML=`<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center"><div style="text-align:center;color:var(--blue-t)"><b style="font-size:20px">Low Energy</b><br>Long wavelength<br>Low frequency<br><svg width="140" height="60"><path d="${wavePath(0,140,30,22,120)}" stroke="#0070C0" stroke-width="3" fill="none"/></svg></div><svg width="260" height="70" viewBox="0 0 260 70">${A.U3.wedge(4,44,256,44,34)}<text x="130" y="64" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="800" fill="#1b2328">energy increases</text></svg><div style="text-align:center;color:var(--red-t)"><b style="font-size:20px">High Energy</b><br>Short wavelength<br>High frequency<br><svg width="140" height="60"><path d="${wavePath(0,140,30,22,22)}" stroke="#e00000" stroke-width="3" fill="none"/></svg></div></div>`;
+A.$("#en-art").innerHTML=`<div class="en-w"><div class="en-g"><div class="en-lo"><b>Low Energy</b><br>Long wavelength<br>Low frequency<br><svg viewBox="0 0 140 60"><path d="${wavePath(0,140,30,22,120)}" stroke="#0070C0" stroke-width="3" fill="none"/></svg></div><svg class="en-m" viewBox="0 0 260 70">${A.U3.wedge(4,44,256,44,34)}<text x="130" y="64" text-anchor="middle" font-family="Inter,Arial" font-size="15" font-weight="800" fill="#1b2328">energy increases</text></svg><div class="en-hi"><b>High Energy</b><br>Short wavelength<br>High frequency<br><svg viewBox="0 0 140 60"><path d="${wavePath(0,140,30,22,22)}" stroke="#e00000" stroke-width="3" fill="none"/></svg></div></div></div>`;
 A.$("#em-chart").innerHTML=A.emSpectrum();
 A.EMClickGame(A.$("#emg-host"));
 
