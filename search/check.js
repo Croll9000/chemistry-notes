@@ -53,7 +53,7 @@ let bad=0, good=0; const ok=(c,t)=>{ if(c) good++; else { bad++; console.log("FA
   (async()=>{ /* inside a tall frame on another site, the way the notes are embedded */
     const p=await open(base+"index.html"); await p.context().route("**/*",r=>/^(localhost|127\.0\.0\.1)$/.test(new URL(r.request().url()).hostname)?r.continue():r.abort());
     await p.goto(`http://127.0.0.1:${srv.address().port}/embed`); let f=p.frames()[1]; await f.waitForSelector(".srch input"); await loaded(f);
-    await type(f,p,"half life game"); const box=await f.locator(".srch-l").boundingBox(); ok(box.height<=562,"the list keeps its size in a tall frame");
+    await type(f,p,"random decay and half life"); const box=await f.locator(".srch-l").boundingBox(); ok(box.height<=562,"the list keeps its size in a tall frame");
     const id=await f.getAttribute('.srch-s a[data-slug="n-halflife"]',"data-id"); await f.click(`.srch-s a[data-slug="n-halflife"][data-id="${id}"]`); await p.waitForTimeout(3500);
     f=p.frames()[1]; ok(/n-halflife\.html/.test(f.url()),"embedded: opens the page in the same frame, got "+f.url()); ok(!!(await f.$("#"+id)),"embedded: the section is there");
     const y=await f.evaluate(id=>{ const e=document.getElementById(id), r=(e.classList.contains("gls-anchor")?e.parentNode:e).getBoundingClientRect(); return r.top; },id), fr=await p.locator("iframe").boundingBox(); ok(y+fr.y>-60&&y+fr.y<500,"embedded: lands on the section, "+Math.round(y+fr.y)+" px from the top");
