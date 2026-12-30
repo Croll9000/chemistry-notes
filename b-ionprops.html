@@ -150,7 +150,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=561e496108"></script>
+<script src="site.js?v=9b3135cac2"></script>
 <script src="title-cards.js?v=7099213903"></script>
 <script src="folds.js?v=6d3a58032a"></script>
 <script>(function(){
@@ -190,21 +190,21 @@ A.QSet(A.$("#lq-push"),[
 ],{id:"lq-push",title:"Lab Questions"});
 B.Conductivity(A.$("#ct-host"));
 A.QSet(A.$("#lq-tester"),[
- {type:"mc",stem:"In the Testing Conductivity lab, which sample did <b>not</b> light the bulb?",choices:["NaCl(l)","NaCl(aq)","NaCl(s)","MgCl<sub>2</sub>(aq)"],ans:3,explain:"In solid NaCl the ions are locked in the lattice, so they cannot move to carry a current."},
+ {type:"mc",stem:"In the Testing Conductivity lab, which sample did <b>not</b> light the bulb?",choices:["NaCl(ℓ)","NaCl(aq)","NaCl(s)","MgCl<sub>2</sub>(aq)"],ans:3,explain:"In solid NaCl the ions are locked in the lattice, so they cannot move to carry a current."},
  {type:"mc",stem:"Why did the sugar solution fail to conduct electricity?",choices:["The sugar molecules were locked in a lattice.","Sugar molecules are too large to move.","There was not enough water.","Sugar molecules have no charge."],ans:4,explain:"Sugar is a molecular compound. Its dissolved molecules are neutral, so there are no charged particles to carry a current."}
 ],{id:"lq-tester",title:"Lab Questions"});
-P.TapSort(A.$("#wc-host"),{prompt:"This sample will…",picToggle:"Show the sample",picOn:true,pic:c=>`<div class="center">${B.sampleMacro(c[4])}</div>`,how:"A sample conducts only if it contains charged particles (ions) that are free to move. Ionic compounds conduct when dissolved (aq) or melted (l), not as solids (s).",
+P.TapSort(A.$("#wc-host"),{prompt:"This sample will…",picToggle:"Show the sample",picOn:true,pic:c=>`<div class="center">${B.sampleMacro(c[4])}</div>`,how:"A sample conducts only if it contains charged particles (ions) that are free to move. Ionic compounds conduct when dissolved (aq) or melted (ℓ), not as solids (s).",
   items:[
    ["NaCl(aq)","yes","Sodium chloride is ionic. Dissolved in water, its ions are free to move.","Is it ionic? Is it dissolved or melted?",{ph:"aq",cat:["Na⁺",11,1],an:["Cl⁻",15,-1]}],
    ["KBr(aq)","yes","Potassium bromide is ionic (metal + nonmetal). Its dissolved ions are free to move.","K is a metal and Br is a nonmetal. What does (aq) tell you?",{ph:"aq",cat:["K⁺",12,1],an:["Br⁻",16,-1]}],
    ["MgCl<sub>2</sub>(aq)","yes","Magnesium chloride is ionic. Its Mg²⁺ and Cl⁻ ions are free to move in water.","Mg is a metal and Cl is a nonmetal. What does (aq) tell you?",{ph:"aq",cat:["Mg²⁺",11,1],an:["Cl⁻",14,-1],ratio:[1,2]}],
    ["KI(aq)","yes","Potassium iodide is ionic, and its dissolved ions are free to move.","K is a metal and I is a nonmetal. What does (aq) tell you?",{ph:"aq",cat:["K⁺",12,1],an:["I⁻",17,-1]}],
-   ["CaCl<sub>2</sub>(l)","yes","Melted calcium chloride: melting frees the ions from the lattice.","(l) means melted. Are the ions still locked in place?",{ph:"l",cat:["Ca²⁺",12,1],an:["Cl⁻",14,-1],ratio:[1,2]}],
+   ["CaCl<sub>2</sub>(ℓ)","yes","Melted calcium chloride: melting frees the ions from the lattice.","(ℓ) means melted. Are the ions still locked in place?",{ph:"l",cat:["Ca²⁺",12,1],an:["Cl⁻",14,-1],ratio:[1,2]}],
    ["NaCl(s)","no","In a solid, the ions are locked in place in the crystal lattice and cannot move.","Look at the phase. Can ions move in a solid?",{ph:"s",cat:["Na⁺",10,1],an:["Cl⁻",14,-1]}],
    ["CaO(s)","no","Calcium oxide is ionic, but as a solid its ions are locked in the lattice.","Look at the phase. Can ions move in a solid?",{ph:"s",cat:["Ca²⁺",10,1],an:["O²⁻",14,-1]}],
    ["C<sub>12</sub>H<sub>22</sub>O<sub>11</sub>(aq) (sugar)","no","Sugar contains only nonmetals. It is molecular, so its dissolved molecules have no charge.","Does this compound contain a metal? Does it form ions?",{ph:"aq",mol:"sugar"}],
    ["CH<sub>3</sub>OH(aq) (methanol)","no","Methanol contains only nonmetals. Its dissolved molecules are neutral.","Does this compound contain a metal? Does it form ions?",{ph:"aq",mol:"methanol"}],
-   ["H<sub>2</sub>O(l), distilled","no","Pure water is made of neutral molecules. With no ions, it is a very poor conductor.","Are there any ions in pure water?",{water:true}],
+   ["H<sub>2</sub>O(ℓ), distilled","no","Pure water is made of neutral molecules. With no ions, it is a very poor conductor.","Are there any ions in pure water?",{water:true}],
    ["HCl(aq) (an acid)","yes","Acids are electrolytes: in water they produce ions that are free to move.","Acids are one of the 3 types of electrolytes.",{ph:"aq",cat:["H₃O⁺",12,1],an:["Cl⁻",15,-1]}],
    ["NaOH(aq) (a base)","yes","Bases are electrolytes: dissolved in water, their ions are free to move.","Bases are one of the 3 types of electrolytes.",{ph:"aq",cat:["Na⁺",11,1],an:["OH⁻",14,-1]}]],
   choices:[["yes","Conduct electricity"],["no","Not conduct electricity"]],reveal:c=>`<div class="center col" style="gap:4px">${B.samplePD(Object.assign({label:"Particle diagram"},c[4]))}<span class="muted" style="font-size:14px">${c[4].cat?(c[4].ph==="s"?"Ions locked in a lattice":"Ions free to move"+(c[4].ph==="aq"?" among water molecules":"")):"Neutral molecules only"}</span></div>`});
@@ -212,7 +212,7 @@ P.TapSort(A.$("#wc-host"),{prompt:"This sample will…",picToggle:"Show the samp
 A.VocabCheck(A.$("#vc-host"),[{"s": "A large, 3-dimensional, repeating arrangement of ions is a ___.", "a": "crystal lattice"}, {"s": "The simplest ratio of ions in an ionic compound is a ___.", "a": "formula unit"}, {"s": "Substances that conduct electricity through the movement of charged ions are ___.", "a": "electrolytes"}, {"s": "Ionic solids break apart when struck because they are ___.", "a": "brittle"}]);
 A.QSet(A.$("#qs"),[
  {type:"mc",stem:"Which property is generally characteristic of ionic compounds?",choices:["low melting point","high melting point","good conductor of electricity as a solid","malleable as a solid"],ans:2,explain:"The strong attractions between many oppositely charged ions require a lot of energy to overcome."},
- {type:"mc",stem:"Which substance can conduct an electric current?",choices:["KCl(s)","CH<sub>3</sub>OH(l)","C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>(aq)","KCl(aq)"],ans:4,explain:"Dissolved KCl has ions that are free to move. Solid KCl has its ions locked in place, and the other two are molecular."},
+ {type:"mc",stem:"Which substance can conduct an electric current?",choices:["KCl(s)","CH<sub>3</sub>OH(ℓ)","C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>(aq)","KCl(aq)"],ans:4,explain:"Dissolved KCl has ions that are free to move. Solid KCl has its ions locked in place, and the other two are molecular."},
  {type:"mc",stem:"The chemical formula NaCl represents",choices:["one molecule of sodium chloride","the simplest ratio of ions in the crystal lattice","the total number of ions in a sample","two atoms that share electrons"],ans:2,explain:"Ionic compounds do not form molecules. NaCl shows the 1 : 1 ratio of Na⁺ to Cl⁻ ions in the lattice."},
  {type:"mc",stem:"Which statement explains why a crystal of sodium chloride shatters when it is struck with a hammer?",choices:["Shifted layers place like-charged ions next to each other and they repel.","The electrons are free to move between the ions.","The covalent bonds between the atoms break.","The ions gain energy and melt."],ans:1,explain:"When the layers shift, positive ions line up with positive ions and negative with negative. Like charges repel."},
  {type:"mc",stem:"When electrodes connected to a battery are placed in NaCl(aq), the Na<sup>+</sup> ions move toward the",choices:["positive electrode, because opposite charges attract","negative electrode, because opposite charges attract","positive electrode, because like charges attract","negative electrode, because like charges repel"],ans:2,explain:"Positive Na⁺ ions are attracted to the oppositely charged (negative) electrode."},

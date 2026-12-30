@@ -57,7 +57,7 @@ const chem=memo(k=>{ if(k==="e-") return {f:"e",q:-1,atoms:{}}; const m=k.includ
   const read=s=>{ const c={}; for(const t of s.matchAll(/\(([^()]*)\)(\d*)|([A-Z][a-z]?)(\d*)/g)){ if(t[1]!==undefined){ const r=read(t[1]); for(const e in r) c[e]=(c[e]||0)+r[e]*(+t[2]||1); } else c[t[3]]=(c[t[3]]||0)+(+t[4]||1); } return c; };
   return {f,q,atoms:read(f)}; });
 const sign=q=>q===0?"0":(Math.abs(q)>1?Math.abs(q):"")+(q>0?"+":MINUS), total=q=>q===0?"0":(q>0?"+":MINUS)+Math.abs(q);
-const fm=k=>{ const m=/\((aq|s|l|g)\)$/.exec(k), c=chem(m?k.slice(0,-m[0].length):k); return c.f.replace(/(\d+)/g,"<sub>$1</sub>")+(c.q?`<sup>${sign(c.q)}</sup>`:"")+(m?m[0]:""); };
+const fm=k=>{ const m=/\((aq|s|l|g)\)$/.exec(k), c=chem(m?k.slice(0,-m[0].length):k); return c.f.replace(/(\d+)/g,"<sub>$1</sub>")+(c.q?`<sup>${sign(c.q)}</sup>`:"")+(m?m[0].replace("(l)","(ℓ)"):""); };
 const say=k=>{ if(k==="e-") return "electron"; const c=chem(k); return c.f+(c.q?" "+(Math.abs(c.q)>1?Math.abs(c.q):"")+(c.q>0?" plus":" minus"):""); };
 const rich=s=>String(s).replace(/\{([^}]+)\}/g,(_,f)=>`<span class="bld-f">${fm(f)}</span>`).replace(/<=>/g,"⇌").replace(/->/g,"→");
 /* a coefficient: blank is 1 */
@@ -253,8 +253,8 @@ const BOHR={
 /* ---------- writing from scratch: students type plain letters and numbers, and each one is shown in its place ----------
    A line has a clear input on top of a formatted view. The text in the input is never changed, so undo, paste and a phone's keyboard work as usual.
    read() finds what each character is: G is a list of pieces {s, e, k, t} from s to e. k: "" plain, "sub", "sup", "op", "ar" (arrow), "gap" (hidden), "top", "bot", "sy". t is the number of its term */
-const ARROWS=/<=>|<-+>|⇌|[-−–—]+>|=+>|→|=/g, FLAT={"₀":"0","₁":"1","₂":"2","₃":"3","₄":"4","₅":"5","₆":"6","₇":"7","₈":"8","₉":"9","⁰":"0","¹":"1","²":"2","³":"3","⁴":"4","⁵":"5","⁶":"6","⁷":"7","⁸":"8","⁹":"9","⁺":"+","⁻":"-","−":"-","–":"-","—":"-"};
-const UP=/[⁰¹²³⁴-⁹⁺⁻]/, flat=s=>s.replace(/[₀-₉⁰¹²³⁴-⁹⁺⁻−–—]/g,c=>FLAT[c]), STATE=/\((?:aq|s|l|g)\)/y, stateAt=(s,i)=>{ STATE.lastIndex=i; const m=STATE.exec(s); return m?m[0]:""; };
+const ARROWS=/<=>|<-+>|⇌|[-−–—]+>|=+>|→|=/g, FLAT={"ℓ":"l","₀":"0","₁":"1","₂":"2","₃":"3","₄":"4","₅":"5","₆":"6","₇":"7","₈":"8","₉":"9","⁰":"0","¹":"1","²":"2","³":"3","⁴":"4","⁵":"5","⁶":"6","⁷":"7","⁸":"8","⁹":"9","⁺":"+","⁻":"-","−":"-","–":"-","—":"-"};
+const UP=/[⁰¹²³⁴-⁹⁺⁻]/, flat=s=>s.replace(/[₀-₉⁰¹²³⁴-⁹⁺⁻−–—ℓ]/g,c=>FLAT[c]), STATE=/\((?:aq|s|l|g)\)/y, stateAt=(s,i)=>{ STATE.lastIndex=i; const m=STATE.exec(s); return m?m[0]:""; };
 const real=f=>/^(?:[A-Z][a-z]?\d*|\((?:[A-Z][a-z]?\d*)+\)\d*)+$/.test(f)&&(f.match(/[A-Z][a-z]?/g)||[]).every(e=>SYM().slice(1).includes(e));
 /* could it be a formula with other capital letters? */
 const anyCase=f=>{ const L=SYM().slice(1).map(s=>s.toLowerCase()), t=f.toLowerCase().replace(/[()\d]/g,""), ok=i=>i===t.length||[1,2].some(n=>i+n<=t.length&&L.includes(t.slice(i,i+n))&&ok(i+n)); return !!t&&/^[a-z]+$/.test(t)&&ok(0); };
@@ -323,7 +323,7 @@ const inkHTML=(f,v,mode,label,uid,hint="")=>`<span class="bld-ink ${mode}" data-
 const base=q=>T[q.type], readEq=(q,t)=>(isChem(q)?readChem:readNuc)(t);
 const WRITE={
   start:()=>({t:""}), valid:S=>S&&typeof S.t==="string", empty:S=>!S.t.trim(), tiles:()=>[], move(){}, tidy(){}, input(q,S,f,v){ S.t=v; },
-  keys(q){ const c=isChem(q)&&Object.keys(q.want.L).concat(Object.keys(q.want.R)).some(k=>chem(k).q), P=q.phase?["s","l","g","aq"].map(p=>[`(${p})`,`(${p})`,{s:"Solid",l:"Liquid",g:"Gas",aq:"Dissolved in water"}[p]]):[];
+  keys(q){ const c=isChem(q)&&Object.keys(q.want.L).concat(Object.keys(q.want.R)).some(k=>chem(k).q), P=q.phase?["s","l","g","aq"].map(p=>[`(${p})`,p==="l"?"(ℓ)":`(${p})`,{s:"Solid",l:"Liquid",g:"Gas",aq:"Dissolved in water"}[p]]):[];
     return [[" -> ","→","Arrow"],[" + ","+","Plus sign"]].concat(isChem(q)?(c?[["e-","e<sup>−</sup>","Electron"],["^","x<sup>+</sup>","Charge"]]:[]):[["/",'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="8" height="7.500" rx="1.500"/><rect x="4" y="13.500" width="8" height="7.500" rx="1.500" fill="currentColor"/><path d="M18 5v13M15 15l3 3 3-3"/></svg>',"Go to the bottom number"],["-",MINUS,"Minus sign"],["gamma","γ","Gamma ray"]]).concat(P).map(([k,icon,name])=>({k,icon:`<b>${icon}</b>`,name,label:""})); },
   ring(q){ return this.keys(q); },
   foot(q,S){ const r=readEq(q,S.t), t=r.T[r.T.length-1]; if(isChem(q)) return !S.t.trim()?`Type the equation. The numbers move into place, so ${q.type==="half"?`Zn2+ becomes ${fm("Zn2+")}, and -> becomes →`:"H2O becomes H<sub>2</sub>O, and -> becomes →"}.`:!r.A.length?"Type -> when you are ready for the arrow.":"Type a number in front of a formula for its coefficient.";
