@@ -2912,6 +2912,9 @@ const P = A.U3 = {};
 const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||"middle"}" font-family="Inter,Arial" font-size="${o.fs||14}" font-weight="${o.fw||700}" fill="${o.c||"#1b2328"}">${t}</text>`;
 P.T=T;
 /* curly brace along the segment (x1,y1)→(x2,y2), bulging to the left of the direction of travel by d px */
+/* two-ended measuring line for a distance such as the atomic radius: a bar and an arrowhead at each end, with thin dashed guides down from o.from=[y at x1, y at x2] */
+P.measure=(x1,x2,y,label,o={})=>{ const c=o.c||"#005EA3", [a,b]=o.from||[y,y];
+  return `<g class="measure"><path d="M${x1} ${a}V${y-9}M${x2} ${b}V${y-9}" stroke="${c}" stroke-width="1.4" stroke-dasharray="4 3"/><path d="M${x1} ${y-9}v18M${x2} ${y-9}v18M${x1+9} ${y}H${x2-9}" stroke="${c}" stroke-width="3"/><path d="M${x1+2} ${y}l11 -6.5v13zM${x2-2} ${y}l-11 -6.5v13z" fill="${c}"/>${label?T((x1+x2)/2,y+29,label,{fs:o.fs||18,c}):""}</g>`; };
 P.brace=(x1,y1,x2,y2,o={})=>{ const L=Math.hypot(x2-x1,y2-y1), a=Math.atan2(y2-y1,x2-x1)*180/Math.PI, h=(o.d||14)/2, c=o.c||"#c40000", w=o.w||2.5;
   return `<path transform="translate(${x1.toFixed(1)} ${y1.toFixed(1)}) rotate(${a.toFixed(2)})" d="M0 0Q0 ${-h} ${h} ${-h}L${L/2-h} ${-h}Q${L/2} ${-h} ${L/2} ${-2*h}Q${L/2} ${-h} ${L/2+h} ${-h}L${L-h} ${-h}Q${L} ${-h} ${L} 0" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`; };
 /* straight arrow with a proper head: from (x1,y1) to the tip (x2,y2) */
@@ -2950,7 +2953,7 @@ P.atom=(o)=>{ const {cx,cy}=o, r=Math.max(o.r,(o.nr||P.NR)+10), nr=o.nr||P.NR, e
   rr.forEach((R,i)=>{ const k=sh[i], val=i===sh.length-1; if(!mode||(mode==="valence"&&!val)) return;
     const fits=2*Math.PI*R/k>=er*2.3;
     if(!fits){ s+=T(cx+R*Math.cos(-2.3),cy+R*Math.sin(-2.3)+4,k+" e⁻",{fs:11,c:"#c40000"}); return; }
-    for(let j=0;j<k;j++){ if(o.skip&&val&&j===0) continue; const a=-Math.PI/2+(j+.5)*2*Math.PI/k+i*.3+(val&&o.rot0!=null&&o.rot0!==false?(o.rot0===true?0:o.rot0)-(-Math.PI/2+.5*2*Math.PI/k+i*.3):0); const x=cx+R*Math.cos(a), y=cy+R*Math.sin(a); s+=`<g class="e" data-shell="${i}" data-idx="${j}">${A.P.electron(x,y,er,val&&o.valenceGold?"#f2b705":"#FF0000")}</g>`; } });
+    for(let j=0;j<k;j++){ if(o.skip&&val&&j===0) continue; const a=-Math.PI/2+(j+.5)*2*Math.PI/k+i*.3+(o.turn||0)+(val&&o.rot0!=null&&o.rot0!==false?(o.rot0===true?0:o.rot0)-(-Math.PI/2+.5*2*Math.PI/k+i*.3):0); const x=cx+R*Math.cos(a), y=cy+R*Math.sin(a); s+=`<g class="e" data-shell="${i}" data-idx="${j}">${A.P.electron(x,y,er,val&&o.valenceGold?"#f2b705":"#FF0000")}</g>`; } });
   s+=P.nucleus(cx,cy,o.p,nr);
   if(o.label) s+=T(cx,cy+r+er+20,o.label,{fs:14});
   return s; };
