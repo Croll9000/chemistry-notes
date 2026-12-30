@@ -29335,7 +29335,9 @@ O.rxFig=function(parts,o={}){ const L=o.L||44;
     const [sm,op]=Array.isArray(x)?x:[x,{}]; const m=O.from(sm); const how=op.how||"struct";
     const bl=op.box?(Array.isArray(op.box[0])?op.box:[op.box]):[]; const bx=bl.length?{boxes:bl.map(a=>({atoms:a,col:op.col}))}:{};
     return `<figure class="rxf-m">${pic(m,how,Object.assign({L,fs:o.fs||15},bx))}<figcaption>${op.cap===undefined?O.name(m):op.cap}</figcaption></figure>`; };
-  return `<div class="rxf-wrap${o.big?" big":""}"><div class="rxf">${parts.map(cell).join("")}</div>${o.note?`<p class="rxf-note">${o.note}</p>`:""}</div>`; };
+  /* a plus sign or a coefficient stays with the molecule after it when the equation wraps */
+  const units=[]; let hold=""; parts.forEach((x,i)=>{ const c=cell(x); if(i<parts.length-1&&(x==="+"||typeof x==="string"&&/^=(\d+|<i>n<\/i>|n)$/.test(x))){ hold+=c; return; } units.push(hold?`<span class="rxf-n">${hold+c}</span>`:c); hold=""; });
+  return `<div class="rxf-wrap${o.big?" big":""}"><div class="rxf">${units.join("")}</div>${o.note?`<p class="rxf-note">${o.note}</p>`:""}</div>`; };
 /* simple horizontal bar chart (handles negative values). items: [[label, value, color]] */
 O.barChart=function(items,o={}){ const FAM=[[/acid$/,"carboxylic acids"],[/ether$/,"ethers"],[/oate$/,"esters"],[/amine$/,"amines"],[/ol$/,"alcohols"],[/al$/,"aldehydes"],[/one$/,"ketones"],[/^(meth|eth|prop|but)ane$/,"alkanes"]], cc={"#40BAD2":"#8a979c","#E00000":"#C40000","#7B3FA0":"#7030A0","#00a050":"#00843C"}, c=x=>cc[x]||x||"#2E75D6";
   const fam=items.map(x=>(FAM.find(f=>f[0].test(x[0]))||[])[1]), key=fam.every(Boolean)?[...new Set(fam)].map(f=>({kind:"area",name:f,c:c(items[fam.indexOf(f)][2])})):null, st=o.step||50, v=items.map(x=>x[1]);
@@ -46470,3 +46472,59 @@ const old=A.U3.addSources; A.U3.addSources=function(slug){ const out=old.apply(t
   ol.insertAdjacentHTML("beforeend",L.map(x=>`<li>${x}</li>`).join("")); return out; };
 })();
 /* ===== end of lab sources ===== */
+/* ===== keep pictures that belong together in one row =====
+   A row of pictures wraps when there is not enough room, and the last one drops to a new line by itself.
+   For each row in the notes:
+   1. shrink the pictures a little so that they all fit in one row
+   2. if they would be too small to read, put a before and after pair in a column, with the arrow pointing down
+   3. split any other even set in equal rows (4 becomes 2 and 2)
+   A table that is cut off beside a picture gets its own row. */
+(function(){
+const MIN=.7, ROOT=".note:not(.lc) .body,.hero-art,.lab .ptx-row,.lab .ion-row,.lab .chain,.lab .r5-pl";
+const seen=e=>e.offsetWidth>0&&e.checkVisibility?e.checkVisibility():e.offsetWidth>0;
+const kids=e=>[...e.children].filter(x=>{ const r=x.getBoundingClientRect(), c=getComputedStyle(x); return r.width>3&&r.height>3&&!/absolute|fixed/.test(c.position)&&c.float==="none"; });
+const pics=e=>[...e.querySelectorAll("svg,img,canvas")].filter(x=>!x.parentElement.closest("svg")&&x.getBoundingClientRect().width>=30);
+const ART="svg:not(.ic),img,canvas", isArt=x=>x.matches(ART)||!!x.querySelector(ART);
+const arrowPic=x=>{ const s=x.matches("svg")?x:x.querySelector("svg"); return s&&/^0 0 (74 38|96 36|70 36)$/.test(s.getAttribute("viewBox")||"")?s:null; };
+const arrowText=x=>!x.querySelector("svg,img")&&/[→➜↔⟷]\s*$/.test(x.textContent)&&x.textContent.trim().length<30;
+const isArrow=x=>!!arrowPic(x)||arrowText(x);
+const rows=k=>{ const R=[]; k.forEach(x=>{ const r=x.getBoundingClientRect(), L=R[R.length-1]; if(L&&r.left>=L.right-3){ L.n++; L.right=r.right; } else R.push({n:1,right:r.right}); }); return R.map(r=>r.n); };
+/* only the arrow turns, not the words beside it */
+const turn=x=>{ const w=document.createTreeWalker(x,4); let n; while(n=w.nextNode()){ const i=n.data.search(/[→➜↔⟷]/); if(i<0) continue; const a=n.splitText(i); a.splitText(1); const s=document.createElement("span"); s.className="kr-ar"; a.replaceWith(s); s.append(a); return; } };
+const unturn=x=>x.querySelectorAll(".kr-ar").forEach(s=>{ const p=s.parentNode; s.replaceWith(...s.childNodes); p.normalize(); });
+function clear(e){ if(e.classList.contains("kr-col")) kids(e).forEach(x=>{ unturn(x); const s=arrowPic(x); if(s) s.classList.remove("kr-dn"); });
+  e.classList.remove("kr-one","kr-col","kr-even"); e.style.removeProperty("--kr-w"); }
+function fit(e){ clear(e); const k=kids(e); if(k.length<2) return;
+  /* a note box that sits between two of the pictures goes under all of them */
+  k.forEach((x,i)=>{ if(x.hasAttribute("data-fbadd")&&i<k.length-1&&!isArt(x)) x.classList.add("kr-last"); });
+  const end=k[k.length-1]; if(k.length>2&&!end.querySelector("svg,img")&&!end.matches("svg,img")&&!isArrow(end)&&end.textContent.trim().length>24&&k.filter(isArt).length>1) end.classList.add("kr-last");
+  const K=k.filter(x=>!x.classList.contains("kr-last")), art=K.filter(isArt), n=rows(K); const arrow=K.some(isArrow); if(n.length<2||art.length<(arrow?1:2)) return;
+  const P=pics(e), w0=P.map(x=>x.getBoundingClientRect().width), min=e.querySelector("as-plot")?.9:MIN, h0=K.map(x=>x.getBoundingClientRect().height);
+  if(!arrow&&K.length-art.length>1) return;
+  if(!arrow&&n.every(v=>v===n[0])&&n[0]>1) return;
+  K.forEach(x=>x.classList.toggle("kr-keep",isArrow(x)||!!x.querySelector("svg")&&!pics(x).length));
+  if(K.length<=9){ e.classList.add("kr-one"); const B=(e.closest(".body,.hero-art")||e.parentElement).getBoundingClientRect(), ok=rows(K).length===1&&K.every(x=>{ const r=x.getBoundingClientRect(); return r.left>=B.left-1&&r.right<=B.right+1; })&&e.scrollWidth<=e.clientWidth+1&&K.every(x=>x.scrollWidth<=x.clientWidth+2||x.matches("svg,span"))&&P.every((x,i)=>x.getBoundingClientRect().width>=w0[i]*min)&&K.every((x,i)=>x.getBoundingClientRect().height<=Math.max(h0[i]*1.35,h0[i]+50));
+    if(ok) return; e.classList.remove("kr-one"); }
+  if(arrow){ if(K.length>7) return; e.classList.add("kr-col"); K.forEach(x=>{ const s=arrowPic(x); if(s){ const r=s.getBoundingClientRect(); s.style.setProperty("--kr-m",Math.round((r.width-r.height)/2)+"px"); s.classList.add("kr-dn"); } else if(arrowText(x))turn(x); }); return; }
+  if(K.length%2===0&&art.length===K.length&&K.length<=8&&n[0]>K.length/2&&n.length===2){ const W=K.map(x=>x.getBoundingClientRect().width), g=parseFloat(getComputedStyle(e).columnGap)||0, h=K.length/2; const w=Math.max(W.slice(0,h).reduce((a,b)=>a+b),W.slice(h).reduce((a,b)=>a+b))+g*(h-1)+2; const c=getComputedStyle(e); e.style.setProperty("--kr-w",Math.ceil(w+(parseFloat(c.paddingLeft)||0)*2)+"px"); e.classList.add("kr-even"); }
+}
+/* a set of 3 in a grid with 2 columns */
+function grid(e){ e.classList.remove("kr-three"); const K=kids(e); if(K.length!==3||rows(K)[0]!==2) return; const P=pics(e), w0=P.map(x=>x.getBoundingClientRect().width); if(!P.length) return;
+  e.classList.add("kr-three"); if(K.some(x=>x.scrollWidth>x.clientWidth+2)||P.some((x,i)=>x.getBoundingClientRect().width<Math.min(w0[i]*MIN,190))) e.classList.remove("kr-three"); }
+function tables(b){ if(innerWidth<600) return; b.querySelectorAll(".kr-stack").forEach(x=>x.classList.remove("kr-stack")); b.querySelectorAll(".kr-snug").forEach(x=>x.classList.remove("kr-snug"));
+  b.querySelectorAll(".tbl-wrap").forEach(t=>{ if(!t.querySelector("table")||t.querySelector(".pt,.pt-wrap")) return; const s=t.querySelector(".tb-s")||t, cut=()=>s.scrollWidth>s.clientWidth+3; if(!t.offsetWidth||!cut()) return;
+    for(let n=t.parentElement;n&&n!==b;n=n.parentElement){ const c=getComputedStyle(n), side=c.display==="grid"||c.display==="flex"&&c.flexDirection==="row"; if(side&&kids(n).length>1&&rows(kids(n))[0]>1){ n.classList.add("kr-stack"); break; } }
+    if(cut()) t.classList.add("kr-snug"); }); }
+const last=new WeakMap();
+function run(b){ const list=b.matches(".body,.hero-art")?[...b.querySelectorAll("div,figure")]:[b];
+  if(b.matches(".body")) tables(b);
+  list.concat(b.matches(".hero-art")?[b]:[]).forEach(e=>{ if(!seen(e)||e.closest("svg,.rxf,.lab .note,button,[data-nokeep]")||e.querySelector("button,input,select,[draggable=true]")) return; const c=getComputedStyle(e); if(c.display==="grid") return grid(e); if(c.display!=="flex"||c.flexWrap!=="wrap"&&!/kr-/.test(e.className)) return; if(e.children.length<2||e.children.length>12||/^column/.test(c.flexDirection)&&!e.classList.contains("kr-col")) return; fit(e); }); }
+function start(){ let go=0; const Q=new Set(), later=b=>{ Q.add(b); if(!go) go=setTimeout(()=>{ go=0; const L=[...Q]; Q.clear(); L.forEach(b=>{ try{ run(b); }catch(x){} last.set(b,key(b)); }); },60); };
+  /* a change of view, such as paragraphs to bullets, changes the height but not the width */
+  const key=b=>b.clientWidth+":"+(b.closest(".note")?b.closest(".note").className:"")+":"+[...b.children].filter(x=>x.offsetWidth).length;
+  const ro=new ResizeObserver(E=>E.forEach(({target:b})=>{ if(b.clientWidth&&last.get(b)!==key(b)) later(b); }));
+  document.querySelectorAll(ROOT).forEach(b=>{ ro.observe(b); later(b); b.addEventListener("load",()=>later(b),true); });
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>document.querySelectorAll(ROOT).forEach(later)); }
+if(document.readyState==="complete") setTimeout(start,150); else addEventListener("load",()=>setTimeout(start,150));
+})();
+/* ===== end of keep pictures together ===== */
