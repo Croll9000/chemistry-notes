@@ -343,6 +343,23 @@ O.siteGame=function(host,o){ const g=A.Game(host,{how:o.how||"First click the at
     if(k(s)===k(S.nu)) return lose("That one gives the pair. Which atom takes it?"); lose(s.bond?"Click the atom that accepts the pair, not a bond.":x.elHint||"That atom is not short of electrons. Look for a positive charge or a δ+ atom."); };
   pic.addEventListener("click",act); pic.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); act(e); } }); load(0); };
 
+/* ---------- one reaction in three levels: see examples, break and form bonds, predict the product ---------- */
+/* O.RxLevels(host,{see, join, make})   Students can change levels at any time, and their work in each level stays.
+   see:  {list:[{label,a,b,R}], ask, cols:[heading, ...], rows:[[[accepted answers], ...], ...] (one row for each example), miss:[hint for each column], how:[hint after three tries], good}
+         text = what the step under the animation says, so that it does not give away what students look for
+   join: the options of O.takeApart        make: the options of O.ProductGame */
+O.RxLevels=function(host,o){ const NM=["See Examples","Break and Form Bonds","Predict the Product"], root=el("div","os-lv"), bar=el("div","os-lvbar"), panes=NM.map(()=>el("div","os-lvp")), made=[], RX=O.RX; let at=-1;
+  bar.setAttribute("role","group"); bar.setAttribute("aria-label","Level"); const btns=NM.map((n,i)=>{ const b=el("button","",`<small>Level ${i+1}</small>${n}`); b.type="button"; b.onclick=()=>go(i); bar.append(b); return b; });
+  root.append(bar,...panes); host.innerHTML=""; host.append(root);
+  function go(i,look){ if(i===at) return; at=i; btns.forEach((b,k)=>b.setAttribute("aria-pressed",String(k===i))); panes.forEach((p,k)=>{ p.hidden=k!==i; }); if(!made[i]){ made[i]=1; [see,p=>O.takeApart(p,o.join),p=>O.ProductGame(p,o.make)][i](panes[i]); } if(look) root.scrollIntoView({behavior:"smooth",block:"start"}); }
+  const plain=t=>t.toLowerCase().replace(/[₀-₉]/g,d=>"₀₁₂₃₄₅₆₇₈₉".indexOf(d)).replace(/\b(an?|one|1|the|atoms?|gas)\b/g,"").replace(/[^a-z0-9]/g,"");
+  function see(pane){ const S=o.see, b=el("div","lab-b"), seg=el("div","seg"), eq=el("div","rx-eq"), pic=el("div"), ask=el("p","os-lvq",S.ask), tb=el("div"), end=el("div","os-row"); let player=null;
+    seg.setAttribute("role","group"); seg.setAttribute("aria-label","Example"); b.append(el("p","how","Watch each example. Then fill in the table."),seg,eq,pic,ask,tb,end); pane.append(b);
+    const show=i=>{ const x=S.list[i], r=RX.react({m1:O.parse(x.a),m2:x.b?O.parse(x.b):null,R:new Set(x.R)}); [...seg.children].forEach((c,k)=>c.setAttribute("aria-pressed",String(k===i))); if(player){ try{ player.stop(); }catch(e){} } eq.innerHTML=r.eq; if(S.text) r.states.forEach((s,k)=>{ if(k) s.text=S.text; }); player=RX.Player(pic,r,{noArrows:true}); };
+    S.list.forEach((x,i)=>{ const c=el("button","",x.label); c.type="button"; c.onclick=()=>show(i); seg.append(c); }); show(0);
+    A.TABLE.mount(tb,{cols:[{t:"Example"},...S.cols.map(t=>({t}))],rows:S.rows.map((R,i)=>[S.list[i].label,...R.map((L,c)=>({ans:t=>L.some(w=>plain(w)===plain(t)),miss:S.miss[c],how:S.how[c],w:120}))]),good:S.good,done(){ const n=el("button","btn","Go to Level 2"); n.type="button"; n.onclick=()=>go(1,true); end.append(n); }}); }
+  go(0); };
+
 /* ---------- sources: added after the ones that the page already has ---------- */
 O.cite=list=>document.addEventListener("DOMContentLoaded",()=>{ const w=document.querySelector(".wrap"); if(!w) return; let b=w.querySelector(".sources"); if(!b){ b=A.h("section",{class:"sources"}); b.innerHTML="<h3>Data Sources</h3><ol></ol>"; const lc=w.querySelector(".part.lc"); lc?w.insertBefore(b,lc):w.append(b); } list.forEach(x=>b.querySelector("ol").append(el("li","",x))); });
 O.STEPS={build,flow,print,colors,parse};
