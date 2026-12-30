@@ -1,5 +1,5 @@
 /* naming.js: AS.NAMING, step-by-step naming of organic molecules. Load after site.js, with work.css and naming.css.
-   Blue = parent chain, red = ending (functional group or multiple bond), green = branches, in every picture and every name.
+   Blue = parent chain, yellow = ending (functional group or multiple bond), green = branches, in every picture and every name.
 
    AS.NAMING.anatomy(element, [[part, meaning, "b"|"c"|"e"], ...])   a name cut into its parts
    AS.NAMING.tabs(element, [{smi, ask, across, note}, ...])   worked examples, from a drawing to a name. The steps, pictures and numbers come from the molecule.
@@ -8,7 +8,7 @@
    AS.NAMING.Game(element, {list:[SMILES or [SMILES, across], ...], classes:["alcohol", ...]})   students do each step on the molecule
    AS.NAMING.look(SMILES)                                  what the steps are made from: parent chain, numbers, branches, name */
 (function(){ "use strict"; const A=window.AS, O=A&&A.ORG, T=A&&A.U7; if(!O||!T) return; const N=A.NAMING={};
-const HALO={F:"fluoro",Cl:"chloro",Br:"bromo",I:"iodo"}, CO=["acid","ald","amide"], BLUE="#cfe5f7", RED="#ffd0d0", GREEN="#c9efd6";
+const HALO={F:"fluoro",Cl:"chloro",Br:"bromo",I:"iodo"}, CO=["acid","ald","amide"], BLUE="#cfe5f7", YELLOW="#FFE98A", GREEN="#c9efd6";
 const WORD=["","one","two","three","four","five","six","seven","eight","nine","ten"], an=w=>/^[aeiou]/.test(w)?"an":"a", list=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
 const cmp=(x,y)=>{ for(let i=0;i<Math.max(x.length,y.length);i++){ const a=x[i]??99, b=y[i]??99; if(Array.isArray(a)||Array.isArray(b)){ const c=cmp(a===99?[]:a,b===99?[]:b); if(c) return c; } else if(a!==b) return a-b; } return 0; };
 const isC=(m,k)=>m.atoms[k].el==="C";
@@ -39,7 +39,7 @@ N.look=x=>{ const m=O.from(x), cls=O.classify(m), G=O.groups(m).filter(g=>g.t===
   Q.stem=O.PRE[n]; Q.un=un; Q.end=suf; Q.parent=Q.stem+un+(k?"e"+k:"")+suf; Q.alkane=Q.stem+un+"e";
   Q.useNum=new RegExp("\\d-"+Q.stem+un).test(Q.name); return Q; };
 
-/* the name in colors: branches green, chain blue, ending and its number red */
+/* the name in colors: branches green, chain blue, ending and its number gold */
 N.colors=Q=>{ const nm=Q.name, i=(c,s)=>s?`<i class="nm-${c}">${s}</i>`:""; let h;
   if(Q.cls==="ether") h=i("b",nm.replace(/ ether$/,""))+i("e"," ether");
   else if(Q.ring){ const b=Q.arom?"benzene":(nm.match(/cyclo\w+$/)||[nm])[0]; h=nm==="phenol"?i("c",nm):i("b",nm.slice(0,nm.length-b.length))+i("c",b); }
@@ -49,14 +49,14 @@ N.colors=Q=>{ const nm=Q.name, i=(c,s)=>s?`<i class="nm-${c}">${s}</i>`:""; let 
 
 /* ---------- pictures ---------- */
 const across=(bb,f)=>{ if(!bb) return f(); const old=O.backbone; O.backbone=()=>bb; try{ return f(); } finally{ O.backbone=old; } };
-/* o: {across, skel, L, chain:[atoms], ends:[[atoms],...] red, green:[[atoms],...], nums:[atoms in order], noH, hit:[atoms], on:[atoms]} */
+/* o: {across, skel, L, chain:[atoms], ends:[[atoms],...] yellow, green:[[atoms],...], nums:[atoms in order], noH, hit:[atoms], on:[atoms]} */
 N.pic=(m,o={})=>across(o.across,()=>{ const L=o.L||(o.skel?48:46), fs=o.fs||17, r=o.skel?O.skelSVG(m,{L,fs}):O.structSVG(m,{L,fs,noH:o.noH}), P=(o.skel?O.layoutSkel(m):O.layoutGrid(m)).pos, pad=o.skel?6:2;
   const xs=m.atoms.map(a=>P[a.i][0]*L), ys=m.atoms.map(a=>P[a.i][1]*L), x0=o.skel?Math.min(...xs)-24:r.minx, y0=o.skel?Math.min(...ys)-20:r.miny, at=k=>[P[k][0]*L-x0,P[k][1]*L-y0], f=v=>v.toFixed(1);
   /* where the hydrogens are, so that a color covers the whole group */
   const H=[...r.svg.matchAll(/<text x="([\d.-]+)" y="([\d.-]+)"[^>]*>H<\/text>/g)].map(q=>[+q[1],+q[2]-fs*.92*.36]), near=k=>o.skel?[]:H.filter(h=>Math.hypot(h[0]-at(k)[0],h[1]-at(k)[1])<L*.72+3);
   const line=(a,b,c,w)=>`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
   const blob=(ids,c,hs)=>{ let s=""; ids.forEach(k=>{ const p=at(k), t=o.skel&&m.atoms[k].el!=="C"&&m.atoms[k].h?[p[0]+15,p[1]]:p; s+=line(p,t,c,o.skel?26:28); if(hs) near(k).forEach(h=>{ s+=line(p,h,c,24); }); }); m.bonds.forEach(b=>{ if(ids.includes(b.a)&&ids.includes(b.b)) s+=line(at(b.a),at(b.b),c,o.skel?26:28); }); return s; };
-  let s=""; if(o.chain) s+=blob(o.chain,BLUE); (o.green||[]).forEach(g=>{ s+=blob(g,GREEN,true); }); (o.ends||[]).forEach(g=>{ s+=blob(g,RED,!isC(m,g[g.length-1])); }); s+=r.svg;
+  let s=""; if(o.chain) s+=blob(o.chain,BLUE); (o.green||[]).forEach(g=>{ s+=blob(g,GREEN,true); }); (o.ends||[]).forEach(g=>{ s+=blob(g,YELLOW,!isC(m,g[g.length-1])); }); s+=r.svg;
   if(o.nums){ const c=o.ringC?o.nums.reduce((q,k)=>[q[0]+at(k)[0]/o.nums.length,q[1]+at(k)[1]/o.nums.length],[0,0]):null;
     o.nums.forEach((k,i)=>{ const p=at(k); let d=[12,-13]; if(c){ const v=[c[0]-p[0],c[1]-p[1]], l=Math.hypot(...v); d=[v[0]/l*19,v[1]/l*19]; }
       else if(!o.skel){ const by=[...m.adj[k].map(e=>at(e.n)),...(o.noH?[]:near(k))].map(z=>[z[0]-p[0],z[1]-p[1]]), free=s=>!by.some(v=>v[1]*s>15&&Math.abs(v[0])<15); if(free(-1)) d=[0,-18]; else if(o.noH&&free(1)) d=[0,18]; }

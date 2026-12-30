@@ -9,9 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=451a9e8f64">
 <link rel="stylesheet" href="lewis-builder.css?v=056bcea6ea">
-<link rel="stylesheet" href="organic-builder.css?v=3a71c237e9">
+<link rel="stylesheet" href="organic-builder.css?v=b56de31283">
 <link rel="stylesheet" href="work.css?v=7abc4132be">
-<link rel="stylesheet" href="organic-steps.css?v=d3c5feacfc">
+<link rel="stylesheet" href="organic-steps.css?v=af1c2930ee">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
@@ -46,16 +46,6 @@
   </section>
   <section class="note"><div class="body"><div class="xbox"><span class="xtag">Example</span><div class="xbody"><div class="xl">Name the ester formed from propanoic acid and ethanol.</div><div class="xl">The alcohol, ethanol, gives the -yl part: <b>ethyl</b></div><div class="xl">The acid, propanoic acid, gives the -oate part: <b>propanoate</b></div><div class="xl">Ester: <b>ethyl propanoate</b>, CH<sub>3</sub>CH<sub>2</sub>COOCH<sub>2</sub>CH<sub>3</sub></div></div></div></div></section>
 
-  <section class="lab" id="mc">
-    <div class="lab-h"><span class="tag t-anim">Animation</span><h3>Watch Esterification</h3></div>
-    <div id="mc-host"></div>
-  </section>
-
-  <section class="lab" id="sim">
-    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Esterification Simulator</h3></div>
-    <div id="sim-host"></div>
-  </section>
-
   <div class="part" id="p2" data-short="Predicting Products"><div class="pn"><small>Part</small><span>2</span></div><h2>Predicting the Products</h2></div>
 
   <section class="note">
@@ -81,14 +71,9 @@
     </div>
   </section>
 
-  <section class="lab" id="tk">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Break and Form Bonds</h3></div>
-    <div id="tk-host"></div>
-  </section>
-
-  <section class="lab" id="pp">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Predict the Product</h3></div>
-    <div id="pp-host"></div>
+  <section class="lab" id="lv">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Practice Esterification</h3></div>
+    <div id="lv-host"></div>
   </section>
 
   <section class="note">
@@ -129,12 +114,12 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=39c457fe1e"></script>
+<script src="site.js?v=6d863e3b9b"></script>
 <script src="lewis-builder.js?v=36513c91e9"></script>
-<script src="organic-builder.js?v=8bb1dc2cfb"></script>
+<script src="organic-builder.js?v=cfec92ba70"></script>
 <script src="work.js?v=10999041af"></script><script>AS.WORK.use()</script>
-<script src="organic-steps.js?v=d85fbc89cf"></script>
-<script src="reaction-motion.js?v=384ca74bbf"></script>
+<script src="organic-steps.js?v=6a6d558654"></script>
+<script src="reaction-motion.js?v=495f629d0b"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -142,12 +127,14 @@ const O=A.ORG; const F=(id,h)=>{ const e=A.$("#"+id); if(e) e.innerHTML=h; };
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:10px">${O.structHTML(O.from("CC(=O)OCCC"),{L:54,fs:19})}</div>`;
 F("f-est",O.rxFig(["CC(=O)O", "+", "CO", ">H<sub>2</sub>SO<sub>4</sub>", ["CC(=O)OC", {"box": [1, 2, 3]}], "+", "=H<sub>2</sub>O"],{"note": "The new ester link is boxed."})+`<div class="rx-eq"> <span class="rx-nb">CH<sub>3</sub>COOH</span> + <span class="rx-nb">CH<sub>3</sub>OH</span> <span class="rx-arr"><small>H<sub>2</sub>SO<sub>4</sub></small><i></i></span> <span class="rx-nb">CH<sub>3</sub>COOCH<sub>3</sub></span> + <span class="rx-nb">H<sub>2</sub>O</span> </div>`);
 O.blocks(A.$("#bm-host"),{"how": "Press Play to watch which bonds break and which ones form. The new bonds are red.", "pieces": {"C1": {"at": "C"}, "H1": {"at": "H"}, "O1": {"at": "O"}, "O2": {"at": "O"}, "H2": {"at": "H"}, "O3": {"at": "O"}, "H3": {"at": "H"}, "C2": {"at": "C"}, "H4": {"at": "H"}, "H5": {"at": "H"}, "H6": {"at": "H"}}, "states": [{"m": [{"xy": {"C1": [0, 0], "H1": [-41.6, 24.0], "O1": [-0.0, -57.0], "O2": [49.4, 28.5], "H2": [91.8, 4.0]}, "ln": [["C1", "H1", 1], ["C1", "O1", 2], ["C1", "O2", 1], ["O2", "H2", 1]], "cap": "methanoic acid"}, {"xy": {"O3": [0, 0], "H3": [-11.9, -47.5], "C2": [57.0, 0.0], "H4": [57.0, -48.0], "H5": [105.0, 0.0], "H6": [57.0, 48.0]}, "ln": [["O3", "H3", 1], ["O3", "C2", 1], ["C2", "H4", 1], ["C2", "H5", 1], ["C2", "H6", 1]], "cap": "methanol"}]}, {"m": [{"xy": {"C1": [0, 0], "H1": [-41.6, 24.0], "O1": [-0.0, -57.0], "O3": [49.4, 28.5], "C2": [98.8, -0.0], "H4": [74.8, -41.6], "H5": [140.4, -24.0], "H6": [122.8, 41.6]}, "ln": [["C1", "H1", 1], ["C1", "O1", 2], ["C1", "O3", 1], ["O3", "C2", 1], ["C2", "H4", 1], ["C2", "H5", 1], ["C2", "H6", 1]], "cap": "methyl methanoate (an ester)"}, {"xy": {"O2": [0, 0], "H2": [-38.6, 30.2], "H3": [38.6, 30.2]}, "ln": [["O2", "H2", 1], ["O2", "H3", 1]], "cap": "water"}], "text": "The OH of the acid and the H of the alcohol make water. The two larger pieces join as an ester."}]});
-O.MechDemo(A.$("#mc-host"),{arrows:false,how:"Press Play to watch the atoms rearrange, or step through one stage at a time.",list:[{"label": "Ethanoic acid + methanol", "a": "CC(=O)O", "b": "CO", "R": ["H2SO4", "heat"]}, {"label": "Propanoic acid + ethanol", "a": "CCC(=O)O", "b": "CCO", "R": ["H2SO4", "heat"]}]});
-O.RxSim(A.$("#sim-host"),{"name": "esterification", "match": "Esterification", "pattern": "organic acid + alcohol <small>(H<sub>2</sub>SO<sub>4</sub>, heat)</small> → ester + water", "slots": [{"label": "Choose the organic acid", "short": "acid", "need": "Esterification needs an organic acid (–COOH) and an alcohol (–OH).", "palette": ["C", "O"], "opts": [["OC=O", "methanoic acid"], ["CC(=O)O", "ethanoic acid"], ["CCC(=O)O", "propanoic acid"], ["CCCC(=O)O", "butanoic acid"]]}, {"label": "Choose the alcohol", "short": "alcohol", "need": "", "palette": ["C", "O"], "opts": [["CO", "methanol"], ["CCO", "ethanol"], ["CCCO", "1-propanol"], ["CCCCCO", "1-pentanol"]]}], "partner": {"label": "Choose the conditions", "opts": [{"R": ["H2SO4", "heat"], "label": "H<sub>2</sub>SO<sub>4</sub> + heat", "sub": "acid catalyst", "cond": true}, {"R": [], "label": "No catalyst", "sub": "just mix them", "cond": true}]}, "what": "<p>The –OH from the acid and the H from the alcohol's –OH left together as <b>water</b>. The alcohol's oxygen then bonded to the acid's carbon, joining the two pieces into an <b>ester</b>. The ester is named for the alcohol first (as an \"-yl\" group), then the acid (as \"-oate\").</p>", "how": "Choose the starting molecule (or build your own), choose what to add, then press <b>React</b>. The animation plays slowly; use the Speed buttons under it to change that, or step through it one stage at a time."});
-O.ProductGame(A.$("#pp-host"),{"items": [{"a": "CC(=O)O", "b": "CO", "R": ["H2SO4", "heat"]}, {"a": "CCC(=O)O", "b": "CCO", "R": ["H2SO4", "heat"]}, {"a": "OC=O", "b": "CCO", "R": ["H2SO4", "heat"]}, {"a": "CCCC(=O)O", "b": "CO", "R": ["H2SO4", "heat"]}, {"a": "CC(=O)O", "b": "CCCO", "R": ["H2SO4", "heat"]}]});
 F("f-use",O.rxFig([["CC(=O)O",{cap:"ethanoic acid"}],"+",["OCCC(C)C",{how:"skel",cap:"3-methyl-1-butanol"}],">acid catalyst",["CC(=O)OCCC(C)C",{how:"skel",cap:"banana flavor"}],"+","=H<sub>2</sub>O"],{L:38}));
 O.workRx(A.$("#wx-pr"),[{"label": "CH<sub>3</sub>COOH + C<sub>2</sub>H<sub>5</sub>OH", "ask": "Predict the products when ethanoic acid reacts with ethanol.", "rx": {"k": "join", "r": ["CC(=O)O", "CCO"]}, "steps": [["<b>Identify the acid and the alcohol.</b>", "acid: CH<sub>3</sub>COOH<br>alcohol: C<sub>2</sub>H<sub>5</sub>OH"], ["<b>Break two bonds:</b> the C–OH of the acid and the O–H of the alcohol.", "START"], ["<b>Make water</b> from the –OH and the H.", "=H2O"], ["<b>Join the acid’s C=O carbon to the alcohol’s oxygen.</b>", "END"], ["<b>Name the ester.</b> Ethanol gives ethyl, and ethanoic acid gives ethanoate.", "ethyl ethanoate"], ["<b>Write the equation.</b>", "=CH3COOH + C2H5OH → CH3COOC2H5 + H2O"]]}, {"label": "missing reactants", "ask": "An acid reacts with an alcohol to form CH<sub>3</sub>CH<sub>2</sub>COOCH<sub>3</sub> and water. Identify the acid and the alcohol by working backward.", "rx": {"k": "join", "r": ["CCC(=O)O", "CO"]}, "steps": [["<b>Find the bond that formed.</b> It is between the C=O carbon and the single-bonded O.", "END"], ["<b>Split the ester at that bond.</b> Put –OH back on the C=O carbon, and put H back on the oxygen.", "START"], ["<b>Name the acid.</b> The piece with the C=O has 3 carbons.", "propanoic acid, CH<sub>3</sub>CH<sub>2</sub>COOH"], ["<b>Name the alcohol.</b> The other piece has 1 carbon.", "methanol, CH<sub>3</sub>OH"]]}]);
-O.takeApart(A.$("#tk-host"),{"items": [{"k": "join", "r": ["CC(=O)O", "CO"], "cond": "H₂SO₄", "why": "Methanol gives methyl, and ethanoic acid gives ethanoate."}, {"k": "join", "r": ["CCC(=O)O", "CCO"], "cond": "H₂SO₄", "why": "The ester has 3 carbons from the acid and 2 from the alcohol."}, {"k": "join", "r": ["C(=O)O", "CCO"], "cond": "H₂SO₄", "why": "Methanoic acid has only 1 carbon, the one in its C=O."}]});
+O.RxLevels(A.$("#lv-host"),{
+ see:{how:"Play each example. Watch which atoms leave as water and how the two larger pieces join.",list:[{"a": "CC(=O)O", "b": "CO", "R": ["H2SO4", "heat"]}, {"a": "CCC(=O)O", "b": "CCO", "R": ["H2SO4", "heat"]}],
+  point:"In both examples, <b>the OH of the acid and the H of the alcohol leave as water</b>. The two larger pieces join as an ester."},
+ join:{"items": [{"k": "join", "r": ["CC(=O)O", "CO"], "cond": "H₂SO₄", "why": "Methanol gives methyl, and ethanoic acid gives ethanoate."}, {"k": "join", "r": ["CCC(=O)O", "CCO"], "cond": "H₂SO₄", "why": "The ester has 3 carbons from the acid and 2 from the alcohol."}, {"k": "join", "r": ["C(=O)O", "CCO"], "cond": "H₂SO₄", "why": "Methanoic acid has only 1 carbon, the one in its C=O."}],drag:true,formulas:false,how:"Click each bond that breaks. Then drag the pieces together to make the products."},
+ make:Object.assign({key:"oc-esterify-products-1",how:"The steps for predicting products are above this card. If you get stuck, go back to Level 1 or Level 2.",
+  items:[{"eq": "CH<sub>3</sub>COOH + CH<sub>3</sub>OH", "cond": "H<sub>2</sub>SO<sub>4</sub>", "from": ["CC(=O)O", "CO"], "all": [["CC(=O)OC", "methyl ethanoate"], ["O", "water"]]}, {"eq": "CH<sub>3</sub>CH<sub>2</sub>COOH + CH<sub>3</sub>CH<sub>2</sub>OH", "cond": "H<sub>2</sub>SO<sub>4</sub>", "from": ["CCC(=O)O", "CCO"], "all": [["CCC(=O)OCC", "ethyl propanoate"], ["O", "water"]]}, {"eq": "HCOOH + CH<sub>3</sub>CH<sub>2</sub>OH", "cond": "H<sub>2</sub>SO<sub>4</sub>", "from": ["OC=O", "CCO"], "all": [["C(=O)OCC", "ethyl methanoate"], ["O", "water"]]}, {"eq": "CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>COOH + CH<sub>3</sub>OH", "cond": "H<sub>2</sub>SO<sub>4</sub>", "from": ["CCCC(=O)O", "CO"], "all": [["CCCC(=O)OC", "methyl butanoate"], ["O", "water"]]}, {"eq": "CH<sub>3</sub>COOH + CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>OH", "cond": "H<sub>2</sub>SO<sub>4</sub>", "from": ["CC(=O)O", "CCCO"], "all": [["CC(=O)OCCC", "propyl ethanoate"], ["O", "water"]]}]},O.rxHints.join("The O of the alcohol bonds to the carbon with the C=O."))});
 F("wx-hy",`<div class="os-fig"><div class="os-figs"><figure>${O.rxEnd({k:"join",r:["CC(=O)O","CO"]},480,"#0070C0")}<figcaption>Read this picture backward. The blue bonds break when water splits methyl ethanoate.</figcaption></figure></div></div><div class="os-eqn">${O.fx("CH3COOCH3 + H2O → CH3COOH + CH3OH")}</div>`);
 O.cite(["Old aspirin, ester hydrolysis and the smell of vinegar: Bloom, J., <a href=\"https://www.acsh.org/news/2026/01/30/when-aspirin-smells-vinegar-it-bad-49936\" target=\"_blank\" rel=\"noopener\">When Aspirin Smells Like Vinegar Is It Bad?</a>, American Council on Science and Health, January 30, 2026.", "Isoamyl acetate, its banana smell and its uses in food: Guan et al., <a href=\"https://doi.org/10.3390/ma18112476\" target=\"_blank\" rel=\"noopener\">Materials 18(11), 2476</a> (2025).", "PET in bottles: Sax, L., <a href=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC2854718\" target=\"_blank\" rel=\"noopener\">Polyethylene Terephthalate May Yield Endocrine Disruptors</a>, Environmental Health Perspectives 118, 445–448 (2010)."]);
 A.VocabCheck(A.$("#vc-host"),[{"s": "An acid and an alcohol combine to form an ester and water in ___.", "a": "esterification"}, {"s": "The catalyst for esterification is concentrated ___ acid.", "a": "sulfuric"}, {"s": "In an ester name, the -oate part comes from the ___.", "a": "acid"}]);
