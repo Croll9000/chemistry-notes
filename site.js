@@ -30444,7 +30444,7 @@ function localCheck(raw,want,o={}){ const v=Q2.num(raw), W=[].concat(want), tol=
   if(W.some(w=>near(-v,w))) return "Check the sign of your answer.";
   if(W.some(w=>{ const e=Math.log10(v/w); return v>0&&Math.abs(e-Math.round(e))<.01&&Math.round(e)!==0; })) return "That’s off by a power of 10. Check your exponent."; return false; }
 /* very small numbers are moved up by a power of ten first (the digits the student typed stay the same), so a fixed cut-off in a checker can never swallow them */
-X.check=(raw,want,o)=>{ raw=A.unsup?A.unsup(raw).replace(/\s/g,"").replace(/[−–]/g,"-").replace(/[x×*X]10\^?/,"e").replace(/^([+-]?)10\^/,"$11e"):raw; if(!A.CALC||!A.CALC.check) return localCheck(raw,want,o); const W=[].concat(want), k=Math.floor(Math.log10(Math.abs(W[0]))), m=String(raw).replace(/\s/g,"").match(/^([+-]?[\d.,]+)(?:(?:e|[x×*]10\^?)([+-]?\d+))?$/i);
+X.check=(raw,want,o)=>{ raw=A.unsup?A.unsup(raw).replace(/\s/g,"").replace(/[−–]/g,"-").replace(/[x×*X]10\^?/,"e").replace(/^([+-]?)10\^/,"$11e"):raw; /* the lists in want hold every answer that rounding can give, so the limit only allows for a last digit */ o={...o,tol:Math.min((o||{}).tol??.012,.012)}; if(!A.CALC||!A.CALC.check) return localCheck(raw,want,o); const W=[].concat(want).flatMap(w=>[w,w*(1+1e-9),w*(1-1e-9)]) /* 1.25 rounds to 1.3 or to 1.2 */, k=Math.floor(Math.log10(Math.abs(W[0]))), m=String(raw).replace(/\s/g,"").match(/^([+-]?[\d.,]+)(?:(?:e|[x×*]10\^?)([+-]?\d+))?$/i);
   return k<-3&&m? A.CALC.check(`${m[1]}e${(+m[2]||0)-k}`,W.map(w=>w/Math.pow(10,k)),o) : A.CALC.check(raw,W,o); };
 X.localCheck=localCheck;
 /* ================= figures ================= */
