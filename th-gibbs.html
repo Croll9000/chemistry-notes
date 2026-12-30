@@ -33,7 +33,7 @@
 <p class="proc-lead">To solve a ΔG problem:</p>
 <ol>
 <li><b>List the variables and the unknown,</b> with units.</li>
-<li><b>Convert units:</b> °C to K (add 273) and J/K to kJ/K (divide by 1000).</li>
+<li><b>Convert units:</b> °C to K (add 273.15) and J/K to kJ/K (divide by 1000).</li>
 <li><b>Write down the equation.</b></li>
 <li><b>Substitute and solve.</b></li>
 <li><b>Write the final answer with units, and decide whether the reaction is spontaneous.</b></li>
@@ -69,7 +69,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=ad2f6a45b4"></script>
+<script src="site.js?v=5b46c79cfc"></script>
 <script src="title-cards.js?v=2af6ff2c2f"></script>
 <script src="folds.js?v=8db1ba52e2"></script>
 <script src="work.js?v=10999041af"></script><script>AS.WORK.use()</script>
@@ -78,7 +78,7 @@
 const A=AS, G=A.U8, T=A.U7, S=A.U6, L=A.U0, P=A.U3, INK="#1b2328";
 const K=A.U10, E=A.EQ, TH=A.TH;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${TH.figLaws()}</div>`;
-S.workedTabs(A.$("#ex1"),[{label:"Ammonia",...S.wk("Ex: For N<sub>2</sub>(g) + 3H<sub>2</sub>(g) → 2NH<sub>3</sub>(g), ΔH = −92 kJ and ΔS = −199 J/K. Is the reaction spontaneous at 25 °C?",[["List the variables and the unknown.","ΔH = −92 kJ, ΔS = −199 J/K, T = 25 °C, ΔG = ?"],["Convert units.","T = 25 + 273 = 298 K; ΔS = <span class='wf'><span>−199 J/K</span><span>1000</span></span> = −0.199 kJ/K"],["Write down the equation.","Δ<i>G</i> = Δ<i>H</i> − <i>T</i>Δ<i>S</i>"],["Substitute and solve.","Δ<i>G</i> = −92 kJ − (298 K)(−0.199 kJ/K) = −92 kJ + 59 kJ"],["Write the final answer with units, and decide whether the reaction is spontaneous.","ΔG = −33 kJ; spontaneous at 25 °C"]])},{label:"Limestone",...S.wk("Ex: For CaCO<sub>3</sub>(s) → CaO(s) + CO<sub>2</sub>(g), ΔH = +178 kJ and ΔS = +161 J/K. Above what temperature is the reaction spontaneous?",[["List the variables and the unknown.","ΔH = +178 kJ, ΔS = +161 J/K, T = ? when ΔG = 0"],["Convert units.","ΔS = <span class='wf'><span>161 J/K</span><span>1000</span></span> = 0.161 kJ/K"],["Write down the equation.","0 = Δ<i>H</i> − <i>T</i>Δ<i>S</i>, so <i>T</i> = <span class='wf'><span>Δ<i>H</i></span><span>Δ<i>S</i></span></span>"],["Substitute and solve.","<i>T</i> = <span class='wf'><span>178 kJ</span><span>0.161 kJ/K</span></span>"],["Write the final answer with units, and decide whether the reaction is spontaneous.","T = 1106 K; the reaction is spontaneous above about 1106 K"]])}]);
+S.workedTabs(A.$("#ex1"),[{label:"Ammonia",...S.wk("Ex: For N<sub>2</sub>(g) + 3H<sub>2</sub>(g) → 2NH<sub>3</sub>(g), ΔH = −92 kJ and ΔS = −199 J/K. Is the reaction spontaneous at 25 °C?",[["List the variables and the unknown.","ΔH = −92 kJ, ΔS = −199 J/K, T = 25 °C, ΔG = ?"],["Convert units.","T = 25 + 273.15 = 298 K; ΔS = <span class='wf'><span>−199 J/K</span><span>1000</span></span> = −0.199 kJ/K"],["Write down the equation.","Δ<i>G</i> = Δ<i>H</i> − <i>T</i>Δ<i>S</i>"],["Substitute and solve.","Δ<i>G</i> = −92 kJ − (298 K)(−0.199 kJ/K) = −92 kJ + 59 kJ"],["Write the final answer with units, and decide whether the reaction is spontaneous.","ΔG = −33 kJ; spontaneous at 25 °C"]])},{label:"Limestone",...S.wk("Ex: For CaCO<sub>3</sub>(s) → CaO(s) + CO<sub>2</sub>(g), ΔH = +178 kJ and ΔS = +161 J/K. Above what temperature is the reaction spontaneous?",[["List the variables and the unknown.","ΔH = +178 kJ, ΔS = +161 J/K, T = ? when ΔG = 0"],["Convert units.","ΔS = <span class='wf'><span>161 J/K</span><span>1000</span></span> = 0.161 kJ/K"],["Write down the equation.","0 = Δ<i>H</i> − <i>T</i>Δ<i>S</i>, so <i>T</i> = <span class='wf'><span>Δ<i>H</i></span><span>Δ<i>S</i></span></span>"],["Substitute and solve.","<i>T</i> = <span class='wf'><span>178 kJ</span><span>0.161 kJ/K</span></span>"],["Write the final answer with units, and decide whether the reaction is spontaneous.","T = 1106 K; the reaction is spontaneous above about 1106 K"]])}]);
 TH.Gibbs(A.$("#gl-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "ΔG = ΔH − ___.", "a": "TΔS"}, {"s": "A negative ΔG means the reaction is ___.", "a": "spontaneous"}, {"s": "ΔG equals zero at ___.", "a": "equilibrium"}]);
 A.QSet(A.$("#qs"),[
