@@ -7,7 +7,7 @@
 <title>Electromagnetic Spectrum</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=9cad3a5ef4">
+<link rel="stylesheet" href="site.css?v=5bf6f1c4fb">
 <link rel="stylesheet" href="folds.css?v=c8eb89716c">
 <link rel="stylesheet" href="boxes.css?v=ea099599a5">
 </head>
@@ -206,8 +206,8 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=03853db56f"></script>
-<script src="title-cards.js?v=81836cdd5a"></script>
+<script src="site.js?v=2a06cc40bc"></script>
+<script src="title-cards.js?v=73cbe3caab"></script>
 <script src="folds.js?v=65d15634ae"></script>
 <script>(function(){
 
@@ -216,7 +216,7 @@ function wavePath(x0,x1,y,amp,lam,ph=0){ let d=""; for(let x=x0;x<=x1;x+=2){ con
 /* hero: one wave whose wavelength gets shorter from left to right, in the colors of visible light in the middle */
 { const W=440, H=200, P=[]; let ph=0; for(let x=14;x<=426;x+=1){ const u=(x-14)/412, lam=92*Math.pow(9/92,u); ph+=2*Math.PI/lam; P.push([x,96-42*Math.sin(ph)*Math.min(1,(x-14)/14,(426-x)/14)]); } const d=P.map((p,i)=>(i?"L":"M")+p[0]+" "+p[1].toFixed(1)).join("");
   A.$("#hero").innerHTML=A.U7.svg(W,H,`<defs><linearGradient id="hv"><stop offset=".0" stop-color="#EE7008"/><stop offset=".36" stop-color="#EE7008"/>${[700,620,580,530,480,410].map((n,i)=>`<stop offset="${(.4+i*.04).toFixed(2)}" stop-color="${A.wl2rgb(n)}"/>`).join("")}<stop offset=".64" stop-color="#7048e8"/><stop offset="1" stop-color="#7048e8"/></linearGradient></defs><path d="${d}" fill="none" stroke="#1b2328" stroke-width="5.6" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="url(#hv)" stroke-width="3.4" stroke-linejoin="round"/>`+A.U7.t(14,176,"Low energy",{a:"start",fs:16,w:600})+A.U7.t(426,176,"High energy",{a:"end",fs:16,w:600}),"A wave with a long wavelength on the left and a short wavelength on the right"); }
-A.$("#en-art").innerHTML=`<div class="en-w"><div class="en-g" data-nokeep><div class="en-lo"><b>Low Energy</b><br>Long wavelength<br>Low frequency<br><svg viewBox="0 0 140 60"><path d="${wavePath(0,140,30,22,120)}" stroke="#0070C0" stroke-width="3" fill="none"/></svg></div><svg class="en-m" viewBox="0 0 260 70">${A.U3.wedge(4,44,256,44,34)}<text x="130" y="64" text-anchor="middle" font-family="Inter,Arial" font-size="15" font-weight="800" fill="#1b2328">energy increases</text></svg><div class="en-hi"><b>High Energy</b><br>Short wavelength<br>High frequency<br><svg viewBox="0 0 140 60"><path d="${wavePath(0,140,30,22,22)}" stroke="#e00000" stroke-width="3" fill="none"/></svg></div></div></div>`;
+A.$("#en-art").innerHTML=`<div class="en-w"><div class="en-g" data-nokeep><div class="en-lo"><b>Low Energy</b><br>Long wavelength<br>Low frequency<br><svg viewBox="0 0 140 60"><path d="${wavePath(0,140,30,22,120)}" stroke="#0070C0" stroke-width="3" fill="none"/></svg></div><svg class="en-m" viewBox="0 0 260 70">${A.U3.wedge(4,44,256,44,34)}<text x="130" y="64" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="15" font-weight="800" fill="#1b2328">energy increases</text></svg><div class="en-hi"><b>High Energy</b><br>Short wavelength<br>High frequency<br><svg viewBox="0 0 140 60"><path d="${wavePath(0,140,30,22,22)}" stroke="#e00000" stroke-width="3" fill="none"/></svg></div></div></div>`;
 A.$("#em-chart").innerHTML=A.emSpectrum();
 A.EMClickGame(A.$("#emg-host"));
 
@@ -263,7 +263,7 @@ A.QSet(A.$("#qs"),[
 ],{id:"em",title:"Regents-Style Questions"});
 
 })();</script>
-<script src="light-types.js?v=6855bbebe2"></script>
+<script src="light-types.js?v=cae25ac01c"></script>
 <script>AS.U3.addSources("emspectrum");AS.completion(document.querySelector(".wrap"),"emspectrum");AS.chrome("emspectrum");</script>
 </body>
 </html>

@@ -7,7 +7,7 @@
 <title>Metals, Nonmetals & Metalloids</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=9cad3a5ef4">
+<link rel="stylesheet" href="site.css?v=5bf6f1c4fb">
 <link rel="stylesheet" href="folds.css?v=c8eb89716c">
 <link rel="stylesheet" href="boxes.css?v=ea099599a5">
 </head>
@@ -225,8 +225,8 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=03853db56f"></script>
-<script src="title-cards.js?v=81836cdd5a"></script>
+<script src="site.js?v=2a06cc40bc"></script>
+<script src="title-cards.js?v=73cbe3caab"></script>
 <script src="folds.js?v=65d15634ae"></script>
 <script>(function(){
 
@@ -242,7 +242,7 @@ AS.U4.FocusTable(A.$("#mnm-tbl"),{tip:"Click a column heading to focus on one gr
 A.PTExplorer(A.$("#pt-host"),{modes:["metal","phase","family"],mode:"metal",start:14});
 /* property icons (generated, notes style) */
 const ic={
- cond:(good)=>`<svg viewBox="0 0 160 110" width="150" aria-hidden="true"><path d="M30 80V30H70M90 30H130V80H104M56 80H30" fill="none" stroke="#1b2328" stroke-width="2.5"/><path d="M40 74v12M46 70v20" stroke="#1b2328" stroke-width="3"/><rect x="56" y="72" width="48" height="16" rx="3" fill="${good?"#c9d1d8":"#f0dc6a"}" stroke="#1b2328" stroke-width="2"/><circle cx="80" cy="30" r="12" fill="${good?"#ffe066":"#fff"}" stroke="#1b2328" stroke-width="2"/>${good?`<path d="M80 12V6M94 17l5-4M66 17l-5-4M98 30h6M56 30h6" stroke="#e0b400" stroke-width="2.5" stroke-linecap="round"/>`:""}<text x="80" y="104" text-anchor="middle" font-family="Inter,Arial" font-size="12" font-weight="700" fill="#5f6b72">${good?"metal: bulb lights":"sulfur: bulb stays off"}</text></svg>`,
+ cond:(good)=>`<svg viewBox="0 0 160 110" width="150" aria-hidden="true"><path d="M30 80V30H70M90 30H130V80H104M56 80H30" fill="none" stroke="#1b2328" stroke-width="2.5"/><path d="M40 74v12M46 70v20" stroke="#1b2328" stroke-width="3"/><rect x="56" y="72" width="48" height="16" rx="3" fill="${good?"#c9d1d8":"#f0dc6a"}" stroke="#1b2328" stroke-width="2"/><circle cx="80" cy="30" r="12" fill="${good?"#ffe066":"#fff"}" stroke="#1b2328" stroke-width="2"/>${good?`<path d="M80 12V6M94 17l5-4M66 17l-5-4M98 30h6M56 30h6" stroke="#e0b400" stroke-width="2.5" stroke-linecap="round"/>`:""}<text x="80" y="104" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="12" font-weight="700" fill="#5f6b72">${good?"metal: bulb lights":"sulfur: bulb stays off"}</text></svg>`,
  shine:(s)=> s? `<svg viewBox="0 0 160 110" width="150" aria-hidden="true"><path d="M30 78L52 34h70L100 78z" fill="#c9d1d8" stroke="#1b2328" stroke-width="2.5"/><path d="M100 78l22-44v14l-22 44z" fill="#a9b3bb" stroke="#1b2328" stroke-width="2.5"/><path d="M30 78h70v14H30z" fill="#b8c1c8" stroke="#1b2328" stroke-width="2.5"/><path d="M60 40l-14 32M74 40l-14 32" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".95"/><path d="M118 20l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#ffe066" stroke="#1b2328" stroke-width="1.2"/></svg>`
   : `<svg viewBox="0 0 160 110" width="150" aria-hidden="true"><path d="M34 82c-6-14 4-30 18-36 6-16 30-20 42-10 16-4 32 8 30 24 10 8 6 24-6 26-10 8-28 6-36 2-14 6-34 6-48-6z" fill="#e8d36a" stroke="#1b2328" stroke-width="2.5"/><circle cx="62" cy="64" r="2" fill="#b39d36"/><circle cx="88" cy="56" r="2.5" fill="#b39d36"/><circle cx="104" cy="74" r="2" fill="#b39d36"/></svg>`,
  hammer:(bend)=>`<svg viewBox="0 0 160 110" width="150" aria-hidden="true"><rect x="58" y="6" width="46" height="20" rx="3" fill="#7d868c" stroke="#1b2328" stroke-width="2"/><rect x="77" y="26" width="8" height="34" fill="#b5844a" stroke="#1b2328" stroke-width="2"/>${bend?`<path d="M20 86q60-14 120 0v8q-60-14-120 0z" fill="#c9d1d8" stroke="#1b2328" stroke-width="2"/><path d="M60 70l-6-6M100 70l6-6" stroke="#5f6b72" stroke-width="2" stroke-linecap="round"/>`:`<path d="M30 92l26-4 8 10-34 2zM70 86l18-2 4 12-24 2zM96 90l28 0-6 10-24-2z" fill="#e8d36a" stroke="#1b2328" stroke-width="2"/><path d="M60 74l-8-8M80 72v-8M100 74l8-8" stroke="#5f6b72" stroke-width="2" stroke-linecap="round"/>`}</svg>`,
