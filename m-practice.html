@@ -7,11 +7,11 @@
 <title>Matter Unit Practice</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=4cf303b7c7">
-<link rel="stylesheet" href="folds.css?v=c8eb89716c">
-<link rel="stylesheet" href="boxes.css?v=ea099599a5">
-<link rel="stylesheet" href="setup.css?v=e9d0597e4b">
-<link rel="stylesheet" href="math-line.css?v=927ce490e0">
+<link rel="stylesheet" href="site.css?v=8f78082325">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
+<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
+<link rel="stylesheet" href="setup.css?v=e87dd22e6b">
+<link rel="stylesheet" href="math-line.css?v=c3c2145db8">
 </head>
 <body>
 <style>
@@ -68,11 +68,11 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=0ff50f80ae"></script>
-<script src="title-cards.js?v=73cbe3caab"></script>
-<script src="folds.js?v=65d15634ae"></script>
-<script src="math-line.js?v=0de38dbe3b"></script>
-<script src="setup.js?v=aecb11594e"></script>
+<script src="site.js?v=aebeb1ace0"></script>
+<script src="title-cards.js?v=de509d7948"></script>
+<script src="folds.js?v=168e55ef28"></script>
+<script src="math-line.js?v=bb5dccd09f"></script>
+<script src="setup.js?v=d381d2ccba"></script>
 <script>(function(){
 
 const A=AS, U=A.U1;
@@ -180,7 +180,7 @@ const sh=(hex,k)=>{ const n=parseInt(hex.slice(1),16); let r=n>>16,g=n>>8&255,b=
     if(s.fes) macro+=Array.from({length:70},(_,i)=>{ const r=U.rng(i+40), x=100+r()*170, y=185+r()*95; return i%2? `<circle cx="${x}" cy="${y}" r="3" fill="#ffd200" stroke="#b8a000" stroke-width=".8"/>` : `<rect x="${x}" y="${y}" width="7" height="2.5" fill="#4b5157" transform="rotate(${r()*180} ${x} ${y})"/>`; }).join("");
     macro+=T(180,330,s.n,{fs:14});
     A.$("#cl-macro").innerHTML=macro; A.$("#cl-defs").innerHTML=`<g id="cl-part"><rect width="640" height="340" fill="#fdfefe"/>${s.layer(box.reg)}</g>`;
-    if(!lens) lens=L.lens(svg,"cl-part",{r:110,k:2.4,tx:180,ty:(box.reg[1]+box.reg[3])/2,wx:500,wy:170,label:"particles (zoomed in)"}); else { lens.move(180,(box.reg[1]+box.reg[3])/2,500,170); lens.raise(); }
+    if(!lens) lens=L.lens(svg,"cl-part",{r:110,k:2.4,tx:180,ty:(box.reg[1]+box.reg[3])/2,wx:500,wy:140,low:26,label:"particles (zoomed in)"}); else { lens.move(180,(box.reg[1]+box.reg[3])/2,500,140); lens.raise(); }
     A.$("#cl-name").textContent=s.n;
     const O=A.$("#cl-o"); O.innerHTML=Object.entries(NAME).map(([k,t])=>`<button type="button" data-k="${k}">${t}</button>`).join("");
     A.$$("button",O).forEach(b=>b.addEventListener("click",()=>{ if(done) return; if(b.dataset.k===cur.k){ done=true; b.classList.add("right"); g.win(); g.msg(`✔ ${NAME[cur.k]}. ${cur.why}`,"good"); } else { b.classList.add("wrong"); g.lose(); g.msg("Look at the zoom window. Are all the particles the same? If yes, it’s a pure substance (element or compound). If not, it’s a mixture: are the different particles spread evenly?","bad"); } })); }

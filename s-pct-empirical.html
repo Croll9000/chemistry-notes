@@ -7,9 +7,9 @@
 <title>Converting Percent Composition to Empirical Formulas</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=4cf303b7c7">
-<link rel="stylesheet" href="boxes.css?v=ea099599a5">
-<link rel="stylesheet" href="folds.css?v=c8eb89716c">
+<link rel="stylesheet" href="site.css?v=8f78082325">
+<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
 </head>
 <body>
 <main class="wrap">
@@ -68,12 +68,12 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=0ff50f80ae"></script>
-<script src="title-cards.js?v=73cbe3caab"></script><script src="folds.js?v=65d15634ae"></script>
+<script src="site.js?v=aebeb1ace0"></script>
+<script src="title-cards.js?v=de509d7948"></script><script src="folds.js?v=168e55ef28"></script>
 <script>(function(){
 
 const A=AS, S=A.U6, R=A.U5;
-const pair=(m,e)=>`<div class="col" style="gap:6px;align-items:center"><div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap;justify-content:center"><div class="center" style="flex-direction:column;gap:2px">${R.molBox(m,1,{w:170,h:120,max:2})}<b>Molecular: ${S.f(m)}</b></div><span style="font-size:26px;color:#5f6b72">→</span><div class="center" style="flex-direction:column;gap:2px;font-size:26px;font-weight:800;min-height:120px;white-space:nowrap">${S.f(e)}<b style="font-size:16px;white-space:nowrap">Empirical: ${S.f(e)}</b></div></div></div>`;
+const pair=(m,e)=>`<div class="col" style="gap:6px;align-items:center"><div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap;justify-content:center"><div class="center" style="flex-direction:column;gap:2px">${R.molBox(m,1,{w:170,h:120,max:2})}<b>Molecular: ${S.f(m)}</b></div><span style="font-size:26px;color:var(--ink)">→</span><div class="center" style="flex-direction:column;gap:2px;font-size:26px;font-weight:800;min-height:120px;white-space:nowrap">${S.f(e)}<b style="font-size:16px;white-space:nowrap">Empirical: ${S.f(e)}</b></div></div></div>`;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:8px">${pair("C2H6","CH3")}</div>`;
 A.$("#ex1").innerHTML=`<div class="exbox">Ex: A compound is found to be 25.2% hydrogen and 74.8% carbon by mass. Determine the compound’s empirical formula.</div><div class="tbl-wrap"><table class="nt calc-t" style="margin:6px auto"><tr><th>Element</th><th>Step 1: grams in 100 g</th><th>Step 2: moles</th><th>Step 3: divide by the smallest</th><th>Subscript</th></tr><tr><td><b>C</b></td><td>74.8 g</td><td><span class="mth"><span class="wf"><span>74.8 g</span><span>12.01 g/mol</span></span> = 6.23 mol</span></td><td><span class="mth"><span class="wf"><span>6.23 mol</span><span>6.23 mol</span></span> = 1.00</span></td><td>1</td></tr><tr><td><b>H</b></td><td>25.2 g</td><td><span class="mth"><span class="wf"><span>25.2 g</span><span>1.01 g/mol</span></span> = 25.0 mol</span></td><td><span class="mth"><span class="wf"><span>25.0 mol</span><span>6.23 mol</span></span> = 4.01</span></td><td>4</td></tr></table></div><p class="center"><b>Step 4:</b> the empirical formula is CH<sub>4</sub>.</p><div style="height:18px"></div><div class="exbox">Ex: Rust is 69.9% iron and 30.1% oxygen by mass. Determine its empirical formula.</div><div class="tbl-wrap"><table class="nt calc-t" style="margin:6px auto"><tr><th>Element</th><th>Step 1: grams in 100 g</th><th>Step 2: moles</th><th>Step 3: divide by the smallest</th><th>Multiply by 2</th></tr><tr><td><b>Fe</b></td><td>69.9 g</td><td><span class="mth"><span class="wf"><span>69.9 g</span><span>55.85 g/mol</span></span> = 1.25 mol</span></td><td><span class="mth"><span class="wf"><span>1.25 mol</span><span>1.25 mol</span></span> = 1.00</span></td><td>2</td></tr><tr><td><b>O</b></td><td>30.1 g</td><td><span class="mth"><span class="wf"><span>30.1 g</span><span>16.00 g/mol</span></span> = 1.88 mol</span></td><td><span class="mth"><span class="wf"><span>1.88 mol</span><span>1.25 mol</span></span> = 1.50</span></td><td>3</td></tr></table></div><p class="center"><b>Step 4:</b> 1.50 is not close to a whole number, so we multiply both values by 2. The empirical formula is Fe<sub>2</sub>O<sub>3</sub>.</p>`;
 S.PctEmpGame(A.$("#pe-host"));
