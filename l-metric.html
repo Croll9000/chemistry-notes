@@ -7,11 +7,11 @@
 <title>The Metric System</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=5bf6f1c4fb">
-<link rel="stylesheet" href="folds.css?v=c8eb89716c">
-<link rel="stylesheet" href="boxes.css?v=ea099599a5">
-<link rel="stylesheet" href="setup.css?v=e9d0597e4b">
-<link rel="stylesheet" href="math-line.css?v=927ce490e0">
+<link rel="stylesheet" href="site.css?v=46e0966487">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
+<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
+<link rel="stylesheet" href="setup.css?v=e87dd22e6b">
+<link rel="stylesheet" href="math-line.css?v=c3c2145db8">
 </head>
 <body>
 <style>
@@ -151,11 +151,11 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=bb4c20e1ed"></script>
-<script src="title-cards.js?v=78e3575d80"></script>
-<script src="folds.js?v=73fba54c4b"></script>
-<script src="math-line.js?v=0de38dbe3b"></script>
-<script src="setup.js?v=aecb11594e"></script>
+<script src="site.js?v=10f02fc40e"></script>
+<script src="title-cards.js?v=de509d7948"></script>
+<script src="folds.js?v=168e55ef28"></script>
+<script src="math-line.js?v=bb5dccd09f"></script>
+<script src="setup.js?v=d381d2ccba"></script>
 <script>(function(){
 
 const A=AS, L=A.U0, T=L.T;
@@ -184,7 +184,7 @@ A.$("#bub-art").innerHTML=(()=>{ const bub=(x,t1,t2)=>`<circle cx="${x}" cy="90"
   seg.innerHTML=LV.map((l,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===cur}">${l.u}</button>`).join("");
   A.$("#zm-pl").innerHTML=LV.map((l,i)=>`<span data-i="${i}">${l.e===0?"1 m = base unit":`1 ${l.u} = ${P10(l.e)} m`}</span>`).join("");
   function show(i){ cur=i; const l=LV[i]; A.$("#zm-svg").innerHTML=l.d(); A.$$("button",seg).forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.i===i))); A.$$("#zm-pl span").forEach(s=>s.classList.toggle("on",+s.dataset.i===i));
-    A.$("#zm-read").innerHTML=`<span class="big">${l.e===0?`<span style="color:#E00000">1 m</span> (base unit)`:`<span style="color:#E00000">1 ${l.u}</span> = ${P10(l.e)} m`}</span><span>1 ${l.n}${l.e===0?" is the base unit of length.":` = ${l.e>0?"1000":["","","1/100","1/1000","","","1/1,000,000","","","1/1,000,000,000"][-l.e]} of a meter.`}</span><span>${l.ex}</span>${i>0?`<span class="muted">Each step down this list is a smaller unit, so you need more of them to make one meter.</span>`:""}`; }
+    A.$("#zm-read").innerHTML=`<span class="big">${l.e===0?`<span style="color:#E00000">1 m</span> (base unit)`:`<span style="color:#E00000">1 ${l.u}</span> = ${P10(l.e)} m`}</span><span>1 ${l.n}${l.e===0?" is the base unit of length.":` = ${l.e>0?"1000":["","","1/100","1/1000","","","1/1,000,000","","","1/1,000,000,000"][-l.e]}${l.e>0?" meters.":" of a meter."}`}</span><span>${l.ex}</span>${i>0?`<span class="muted">Each step down this list is a smaller unit, so you need more of them to make one meter.</span>`:""}`; }
   A.$$("button",seg).forEach(b=>b.addEventListener("click",()=>show(+b.dataset.i)));
   show(1);
 })();

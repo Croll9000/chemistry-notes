@@ -7,9 +7,9 @@
 <title>Entropy</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=5bf6f1c4fb">
-<link rel="stylesheet" href="folds.css?v=c8eb89716c">
-<link rel="stylesheet" href="boxes.css?v=ea099599a5">
+<link rel="stylesheet" href="site.css?v=46e0966487">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
+<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
 <main class="wrap">
@@ -85,9 +85,9 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=bb4c20e1ed"></script>
-<script src="title-cards.js?v=78e3575d80"></script>
-<script src="folds.js?v=73fba54c4b"></script>
+<script src="site.js?v=10f02fc40e"></script>
+<script src="title-cards.js?v=de509d7948"></script>
+<script src="folds.js?v=168e55ef28"></script>
 <script>(function(){
 
 const A=AS, G=A.U8, T=A.U7, S=A.U6, L=A.U0, P=A.U3, INK="#1b2328";
@@ -96,8 +96,8 @@ A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6
 TH.EntropyLab(A.$("#el-host")); TH.EntropyGame(A.$("#eg-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "A measure of disorder is ___.", "a": "entropy"}, {"s": "Gases have ___ entropy than liquids.", "a": "more"}, {"s": "An exothermic process increases the entropy of the ___.", "a": "surroundings"}]);
 A.QSet(A.$("#qs"),[
-{type:"mc",stem:"Which change represents an increase in entropy?",choices:["H<sub>2</sub>O(g) → H<sub>2</sub>O(l)", "H<sub>2</sub>O(l) → H<sub>2</sub>O(s)", "H<sub>2</sub>O(l) → H<sub>2</sub>O(g)", "CO<sub>2</sub>(g) → CO<sub>2</sub>(s)"],ans:3,explain:"A gas is more disordered than a liquid."},
- {type:"mc",stem:"Which sample has the greatest entropy?",choices:["1 mole of H<sub>2</sub>O(s) at −10 °C", "1 mole of H<sub>2</sub>O(l) at 25 °C", "1 mole of H<sub>2</sub>O(l) at 90 °C", "1 mole of H<sub>2</sub>O(g) at 120 °C"],ans:4,explain:"Gas at the highest temperature."},
+{type:"mc",stem:"Which change represents an increase in entropy?",choices:["H<sub>2</sub>O(g) → H<sub>2</sub>O(ℓ)", "H<sub>2</sub>O(ℓ) → H<sub>2</sub>O(s)", "H<sub>2</sub>O(ℓ) → H<sub>2</sub>O(g)", "CO<sub>2</sub>(g) → CO<sub>2</sub>(s)"],ans:3,explain:"A gas is more disordered than a liquid."},
+ {type:"mc",stem:"Which sample has the greatest entropy?",choices:["1 mole of H<sub>2</sub>O(s) at −10 °C", "1 mole of H<sub>2</sub>O(ℓ) at 25 °C", "1 mole of H<sub>2</sub>O(ℓ) at 90 °C", "1 mole of H<sub>2</sub>O(g) at 120 °C"],ans:4,explain:"Gas at the highest temperature."},
  {type:"mc",stem:"For the reaction 2SO<sub>2</sub>(g) + O<sub>2</sub>(g) → 2SO<sub>3</sub>(g), the entropy of the system",choices:["decreases, because the moles of gas decrease", "increases, because the moles of gas increase", "decreases, because a solid forms", "does not change"],ans:1,explain:"3 moles of gas become 2."},
  {type:"cr",stem:"Water freezes in a freezer even though its entropy decreases. Using your knowledge of the system and the surroundings, explain how this is possible.",parts:["Explanation"],model:["Freezing releases heat into the surroundings, which increases the entropy of the surroundings by more than the water's entropy decreases, so the total entropy of the universe increases."],noCredit:"An answer that considers only the water."}
 ]);

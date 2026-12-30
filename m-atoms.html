@@ -7,9 +7,9 @@
 <title>Atoms & Elements</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=5bf6f1c4fb">
-<link rel="stylesheet" href="folds.css?v=c8eb89716c">
-<link rel="stylesheet" href="boxes.css?v=ea099599a5">
+<link rel="stylesheet" href="site.css?v=46e0966487">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
+<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
 <style>
@@ -159,9 +159,9 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=bb4c20e1ed"></script>
-<script src="title-cards.js?v=78e3575d80"></script>
-<script src="folds.js?v=73fba54c4b"></script>
+<script src="site.js?v=10f02fc40e"></script>
+<script src="title-cards.js?v=de509d7948"></script>
+<script src="folds.js?v=168e55ef28"></script>
 <script>(function(){
 
 const A=AS, U=A.U1;
@@ -207,7 +207,7 @@ A.$("#tree-art").innerHTML=`<svg width="360" height="230" viewBox="0 0 360 230" 
     helium:{name:"Helium balloon",levels:[
       svg(`<ellipse cx="320" cy="140" rx="85" ry="100" fill="#e00000" stroke="#000" stroke-width="3"/><path d="M312 240l8 10 8-10z" fill="#e00000" stroke="#000" stroke-width="2"/><path d="M320 250c-10 30 14 50 0 80" fill="none" stroke="#1b2328" stroke-width="2"/><ellipse cx="290" cy="105" rx="14" ry="26" fill="#fff" opacity=".5"/><circle cx="335" cy="150" r="16" fill="none" stroke="#ffd200" stroke-width="3"/>${T(320,352,"a helium balloon",{fs:16})}`),
       svg(bubble("#fff8ef",scatter(10,"He",14,0,{gap:46}),"helium atoms, far apart and moving fast")),
-      svg(`${U.atom(320,170,70,"He")}${T(320,290,"one helium atom",{fs:17})}${T(320,345,"helium atoms don’t bond to each other, so there are no molecules: just atoms",{fs:15})}`)
+      svg(`${U.atom(320,170,70,"He")}${T(320,290,"one helium atom",{fs:17})}${T(320,325,"Helium atoms don’t bond to each other,",{fs:15})}${T(320,347,"so helium gas has no molecules.",{fs:15})}`)
     ],crumbs:["Object","Atoms in the gas","One atom"],msg:["A balloon filled with helium gas.","Zoomed in: helium gas is made of single atoms, far apart from each other.","A single helium atom. Helium atoms stay single: they don’t bond to make molecules."]}
   };
   let obj="water", lv=0;
@@ -249,15 +249,16 @@ A.$("#sym-art").innerHTML=`<div style="display:flex;gap:12px;align-items:center;
 /* ---------- symbol sprint ---------- */
 (function(){
   const POOL=[1,2,3,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,26,29,30,47,50,53,79,80,82,27,24,28,35,36,54];
-  let cur=null, solved=false;
+  let cur=null, solved=false, tries=0;
   const g=A.Game(A.$("#sg-host"),{how:"Type the symbol for the element shown, then press Enter or Check. First letter capital, second letter lowercase."});
   g.button("Check",()=>check()); g.button("Skip",()=>next(),"ghost");
   g.stage.innerHTML=`<div class="clue-card" style="flex-direction:column;gap:10px"><div id="sg-name" style="font-size:30px;font-weight:800;color:var(--ink)"></div><input class="inp" id="sg-in" style="font-size:28px;width:120px;text-align:center" maxlength="3" autocomplete="off" spellcheck="false" autocapitalize="off" aria-label="Element symbol"></div>`;
   const inp=A.$("#sg-in");
-  function next(){ let z; do{ z=A.pick(POOL); }while(cur===z); cur=z; solved=false; g.fresh(); A.$("#sg-name").textContent=A.EL[z].name; inp.value=""; g.msg(""); inp.focus({preventScroll:true}); }
+  function next(){ let z; do{ z=A.pick(POOL); }while(cur===z); cur=z; solved=false; tries=0; g.fresh(); A.$("#sg-name").textContent=A.EL[z].name; inp.value=""; g.msg(""); inp.focus({preventScroll:true}); }
   function check(){
     if(solved) return; const v=inp.value.trim(), e=A.EL[cur]; if(!v){ g.msg("Type the symbol in the box first.","warn"); return; }
     if(v===e.sym){ solved=true; g.win(); g.msg(`✔ ${e.name} is <b>${e.sym}</b>.${["Na","K","Fe","Cu","Ag","Au","Pb","Sn","Hg"].includes(e.sym)?" (From its Latin name.)":""}`,"good"); g.later(next,990); }
+    else if(++tries>=3){ g.lose(); solved=true; g.over&&g.over(); g.msg(`The symbol for ${e.name.toLowerCase()} is <b>${e.sym}</b>. Press Next for another element.`,"bad"); }
     else if(v.toLowerCase()===e.sym.toLowerCase()){ g.lose(); g.msg(`Right letters, wrong capitals. The first letter of a symbol is a capital letter. A second letter is lowercase.`,"bad"); }
     else { g.lose(); g.msg(`Not quite. Find ${e.name} on the periodic table (open it from the top bar).`,"bad"); }
   }
