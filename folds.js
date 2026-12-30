@@ -1,0 +1,89 @@
+/* folds.js: labs, simulations, games, animations and practice stay closed, so a page opens as its notes.
+
+   Each closed activity shows its badge, its name, its purpose and an Open button. The first time it opens in a visit, a title
+   card plays for a few seconds. A click, Enter, Space or Esc skips it. The Learning Check is closed too, without a card.
+   Load folds.css in the head, and title-cards.js and then folds.js after site.js.
+
+   AS.CARDS["page#id"] = {p: purpose, art: t => the inside of a 360 x 220 SVG}   t = seconds since the card opened
+     say  what the card tells students. Left out: the card repeats the purpose
+     p    left out: the activity's own purpose box is used
+     art  left out: a copy of the activity's own picture is used
+   Closing never removes anything, so a student's work is still there when the activity opens again.
+   A link to an activity, or to anything inside it, opens it. AS.FOLD.open(element) does the same from code. */
+(function(){
+"use strict";
+const A=window.AS; if(!A) return;
+const CARDS=A.CARDS=A.CARDS||{}, slug=(document.body.dataset.slug)||(location.pathname.split("/").pop()||"").replace(/\.html?$/,"");
+const CHEV='<svg viewBox="0 0 14 9" aria-hidden="true"><path d="M1.5 1.5L7 7l5.5-5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const calm=()=>matchMedia("(prefers-reduced-motion:reduce)").matches, W=360, H=220;
+const seenKey=s=>"as:card:"+slug+"#"+s.id, seen=s=>{ try{ return sessionStorage.getItem(seenKey(s)); }catch(e){ return null; } }, see=s=>{ try{ sessionStorage.setItem(seenKey(s),"1"); }catch(e){} };
+const button=(words,name)=>{ const b=document.createElement("button"); b.type="button"; b.className="fold-b"; b.innerHTML=`<span>${words}</span>`; b.setAttribute("aria-label",name); return b; };
+const label=(b,open,name)=>{ b.setAttribute("aria-expanded",String(open)); b.setAttribute("aria-label",(open?"Close ":"Open ")+name); b.querySelector("span").textContent=open?"Close":"Open"; };
+const ownPurpose=s=>s.querySelector(".lab-purpose");
+const purpose=s=>{ const c=CARDS[slug+"#"+s.id]; if(c&&c.p) return c.p; const e=ownPurpose(s); if(!e) return ""; const m=e.innerHTML.match(/<b>\s*Purpose:\s*<\/b>\s*([\s\S]*?)(?=<br|<b>|<\/?div|$)/); return m?m[1].trim():""; };
+const title=s=>s.querySelector(".lab-h h3");
+
+/* a still copy of the largest picture in the activity */
+function copy(s){ const L=[...s.querySelectorAll("svg,canvas")].map(e=>[e,e.getBoundingClientRect()]).filter(x=>x[1].width>=220&&x[1].height>=110).sort((a,b)=>b[1].width*b[1].height-a[1].width*a[1].height)[0]; if(!L) return null;
+  const e=L[0]; if(e.tagName==="CANVAS"){ const c=document.createElement("canvas"); c.width=e.width; c.height=e.height; try{ c.getContext("2d").drawImage(e,0,0); }catch(x){ return null; } return c; }
+  if(!e.getAttribute("viewBox")) return null; const c=e.cloneNode(true); c.querySelectorAll("[tabindex]").forEach(x=>x.removeAttribute("tabindex")); c.removeAttribute("tabindex"); c.removeAttribute("style"); c.setAttribute("preserveAspectRatio","xMidYMid meet"); return c; }
+
+function play(s,done){ const c=CARDS[slug+"#"+s.id]||{}, p=c.say||purpose(s), el=document.createElement("div"), still=calm(); el.className="tcard";
+  let pic=null; if(c.art){ pic=document.createElementNS("http://www.w3.org/2000/svg","svg"); pic.setAttribute("viewBox",`0 0 ${W} ${H}`); } else pic=copy(s);
+  el.innerHTML=`<div class="tc-art" aria-hidden="true"></div><div class="tc-words"><p class="tc-t">${title(s).innerHTML}</p><p class="tc-p">${p}</p></div><i class="tc-bar"></i>`;
+  if(pic) el.querySelector(".tc-art").append(pic); else { el.classList.add("no-art"); el.querySelector(".tc-art").remove(); }
+  const skip=button("Skip","Skip to "+title(s).textContent.trim()); el.append(skip);
+  s.querySelector(".lab-h").after(el); skip.focus({preventScroll:true}); s.classList.add("carding");
+  /* long enough to read the purpose at an easy pace */
+  const time=Math.max(4.5,2+(p.replace(/<[^>]+>/g,"").split(/\s+/).length)*.3), bar=el.querySelector(".tc-bar"); let last=performance.now(), t=0, over=false;
+  const end=()=>{ if(over) return; over=true; document.removeEventListener("keydown",key,true); const had=el.contains(document.activeElement); el.classList.add("out"); setTimeout(()=>{ el.remove(); s.classList.remove("carding"); done(had); },still?0:280); };
+  const key=e=>{ if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); end(); } };
+  const draw=()=>{ if(c.art&&pic) try{ pic.innerHTML=`<rect width="${W}" height="${H}" fill="#fff"/>`+c.art(still?3:t); }catch(x){ /* a picture never keeps a student out of the activity */ pic=null; el.classList.add("no-art"); el.querySelector(".tc-art").remove(); } bar.style.transform=`scaleX(${Math.min(1,t/time)})`; };
+  const tick=n=>{ if(over) return; if(!el.isConnected){ over=true; document.removeEventListener("keydown",key,true); return; } t+=Math.min(.1,(n-last)/1000); last=n; if(!still||t>=time) draw(); if(t>=time) return end(); requestAnimationFrame(tick); };
+  document.addEventListener("keydown",key,true); el.addEventListener("click",end); draw(); requestAnimationFrame(tick);
+  s._skip=end; }
+
+const shift=s=>{ const top=s.getBoundingClientRect().top, bar=document.querySelector(".topbar"), h=bar?bar.offsetHeight:0; if(top<h) scrollBy({top:top-h-12,behavior:"instant"}); };
+function set(s,open,o={}){ const b=s.querySelector(":scope>.lab-h>.fold-b"), name=title(s).textContent.trim(), line=s.querySelector(":scope>.lab-h>.fold-p");
+  if(s._skip){ if(!o.now) return s._skip(); s._skip(); }
+  if(open===!s.classList.contains("folded")) return;
+  label(b,open,name);
+  if(!open){ s.classList.add("folded"); if(line) line.hidden=false; shift(s); return; }
+  const show=()=>{ s._skip=null; s.classList.remove("folded"); if(line) line.hidden=!!ownPurpose(s); dispatchEvent(new Event("resize")); };
+  if(o.now||seen(s)) return show(); see(s); play(s,had=>{ show(); if(had) b.focus({preventScroll:true}); }); }
+
+/* one wording: a purpose box in the activity says the same thing as its card */
+function same(s){ const c=CARDS[slug+"#"+s.id], own=ownPurpose(s); if(c&&c.p&&own&&!/Vocabulary/.test(own.textContent)) own.innerHTML="<b>Purpose:</b> "+c.p; }
+
+function lab(s){ if(s.classList.contains("fold")) return; const h=s.querySelector(":scope>.lab-h"); if(!h||!h.querySelector("h3")||h.querySelector(".tag.t-ref")) return;
+  const br=s.previousElementSibling; if(br&&br.matches("p.bridge")) h.after(br);
+  same(s);
+  const name=title(s).textContent.trim(), b=button("Open","Open "+name); b.insertAdjacentHTML("beforeend",CHEV); label(b,false,name); h.append(b);
+  const p=purpose(s); if(p){ const e=document.createElement("p"); e.className="fold-p"; e.innerHTML=p; h.append(e); }
+  const foot=document.createElement("div"), c=button("Close","Close "+name); foot.className="fold-end"; foot.append(c); s.append(foot);
+  c.addEventListener("click",()=>{ set(s,false); b.focus({preventScroll:true}); });
+  h.addEventListener("click",e=>{ if(e.target.closest("a,input,select,button:not(.fold-b)")) return; set(s,s.classList.contains("folded")); });
+  s.classList.add("fold","folded"); }
+
+/* the Learning Check: its title is the switch, and the completion card goes with it */
+let LC=null;
+function check(){ const h=document.querySelector(".part.lc"), box=[...document.querySelectorAll("main>.note.lc")]; if(!h||!box.length||h.classList.contains("lc-fold")) return;
+  const h2=h.querySelector("h2"), b=button("Open","Open Learning Check"); b.insertAdjacentHTML("beforeend",CHEV); h2.append(b); h.classList.add("lc-fold");
+  const put=open=>{ box.forEach(x=>x.classList.toggle("lc-folded",!open)); label(b,open,"Learning Check"); LC.shut=!open; if(open) dispatchEvent(new Event("resize")); };
+  LC={h,box,put,shut:true}; h.addEventListener("click",()=>put(LC.shut)); put(false); }
+
+/* open whatever holds this element */
+function open(e){ if(!e) return; if(LC&&LC.shut&&(LC.h.contains(e)||LC.box.some(x=>x.contains(e)))) LC.put(true); const s=e.closest(".fold.folded"); if(s) set(s,true,{now:e!==s}); }
+const to=h=>{ let id=String(h||"").replace(/^#/,""); try{ id=decodeURIComponent(id); }catch(x){} return id?document.getElementById(id):null; };
+
+function start(){ document.querySelectorAll("main section.lab").forEach(s=>{ if(!s.closest(".note.lc")) lab(s); }); check();
+  const here=()=>{ const e=to(location.hash); if(e&&(e.closest(".fold,.note.lc")||e.matches(".part.lc"))){ open(e); e.scrollIntoView({block:"start"}); } }; here(); addEventListener("hashchange",here);
+  document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest("a[href]"); if(!a) return; if(a.dataset.slug===slug&&a.dataset.id) return open(to(a.dataset.id)); const m=a.getAttribute("href").match(/^(?:([\w-]+)\.html)?(?:\?[^#]*)?#(.+)$/); if(m&&(!m[1]||m[1]===slug)) open(to(m[2])); },true);
+  if(FIND) open(to(FIND)); }
+/* the search box clears its note when the page starts, so read it now */
+let FIND=null; try{ const f=JSON.parse(sessionStorage.getItem("as:find")||"null"); if(f&&f.slug===slug) FIND=f.id; }catch(x){}
+A.FOLD={open,close:s=>set(s,false),set};
+if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",()=>setTimeout(start,0)); else setTimeout(start,0);
+/* purposes that the page adds after it loads */
+addEventListener("load",()=>setTimeout(()=>document.querySelectorAll(".fold").forEach(s=>{ same(s); const h=s.querySelector(".lab-h"), line=h.querySelector(".fold-p"); if(line){ if(!s.classList.contains("folded")) line.hidden=!!ownPurpose(s); return; } const p=purpose(s); if(p){ const e=document.createElement("p"); e.className="fold-p"; e.innerHTML=p; h.append(e); } }),60));
+})();
