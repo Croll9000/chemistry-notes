@@ -2365,8 +2365,18 @@ details.keypts .kp-body{padding:0 14px 8px;border-top:1px solid #dbe9ee}
 .note .prose>.wide-s{display:flex!important;flex-direction:column;align-items:center;gap:12px}
 .note .prose>p.pr-def{display:flow-root}
 .note .prose>.wide-c{clear:both}
+/* Everything narrower than the page stands in one centered column. AS.WIDE adds data-left to a part of a note with a picture at the right, where the words start at the left edge */
+.note>.body>:not(.prose,.wide-all,.tb-w,.dsv-key,[style*="auto"]),.note>.body>.prose.wide-t{margin-inline:max(0px,(100% - 1050px)/2)!important}
+.note .prose>:is(p,ul,ol,div,h2,h3,h4,h5,hr,section,aside,figure,table,details,.pr-in):not(.wide-r,.wide-all){margin-inline:auto!important}
+.note.note.note .prose>[data-left]:not(.wide-r,.eq-main,.pr-in),.note.note.note .prose.wide-m>:not(.wide-r,.eq-main,.pr-in){margin-inline:0!important}
 .lab .how,.lab-purpose,.lab .cr-ask,.labq p,.qset p{max-width:1050px}
 .lab svg.sim,.lab canvas.sim{max-width:1180px;margin-inline:auto}
+/* activities whose parts do not fill the row stand in the middle of it */
+.lab :is(.t7-row,.se-wrap,.nb-wrap,.ds-wrap,.hg-wrap,.ue-grid,.kog,.z9-mz,.co-side){justify-content:center}
+.lab .t7-vc-pool,.lab .stage>canvas,.lab .g-stage>svg,.lab .t7-svg>div[style*="max-width"]{margin-inline:auto}
+.lab .g8-side>.t7-card{width:100%;margin-inline:auto}
+.lab .g8-side>div>svg:only-child{display:block;margin-inline:auto}
+.lab .ue-grid{grid-template-columns:repeat(auto-fit,minmax(104px,150px))}
 }
 .note .prose .pr-eq{text-align:center;margin:12px 0;font-size:18px}
 /* math in the notes: 18.5 px inside a sentence, 20 px on a line of its own. .vr is a variable such as K or n */
