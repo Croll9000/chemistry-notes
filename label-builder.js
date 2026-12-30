@@ -45,16 +45,22 @@ const has=(o,k)=>!!o&&Object.prototype.hasOwnProperty.call(o,k);
 const nameOf=(q,l)=>has(q.show,l)?q.show[l]:esc(l), quote=(q,l)=>`“${nameOf(q,l)}”`;
 
 /* ---------- checking ---------- */
+const ARROW={"→":" right ","⟶":" right ","➡":" right ","←":" left ","⬅":" left ","↑":" up ","⬆":" up ","↓":" down ","⬇":" down "};
 const tidy=s=>String(s).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9+]+/g," ").trim().replace(/^(the|a|an) /,"");
 /* how many letters have to change to turn a into b. Two letters that traded places count as one */
 function far(a,b){ const D=[]; for(let i=0;i<=a.length;i++){ D[i]=[i]; for(let j=1;j<=b.length;j++) D[i][j]=i?Math.min(D[i-1][j]+1,D[i][j-1]+1,D[i-1][j-1]+(a[i-1]===b[j-1]?0:1),i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1]?D[i-2][j-2]+1:99):j; } return D[a.length][b.length]; }
 const words=(q,l)=>[l].concat(has(q.also,l)?q.also[l]:[]).map(tidy);
 /* a doubled letter, such as burrett, is always only a spelling mistake */
 const once=s=>s.replace(/(.)\1+/g,"$1"), typo=(t,w)=>{ const n=w.length; return n>=5&&(far(t,w)<=(n>=9?2:1)||far(once(t),once(w))===0); };
+/* "KE is increasing", "increase in KE" and "kinetic energy rises" all become "increases ke" */
+const energy=t=>{ if(/\bnot\b|\bno\b/.test(t)) return ""; const w=t.replace(/\b(?:average |avg )?kinetic(?: energy)?\b/g,"ke").replace(/\bpotential(?: energy)?\b/g,"pe").replace(/\b(?:goes|going|go|moves|gets) (up|down|higher|lower)\b/g,"$1").replace(/\b(?:increas(?:e|ing|ed)|ris(?:es?|ing)|up|more|higher|gain(?:s|ed)?|climbs?)\b/g,"increases").replace(/\b(?:decreas(?:e|ing|ed)|drop(?:s|ping)?|fall(?:s|ing)?|down|less|lower(?:s|ed|ing)?|lost|loses?|released?|reduc(?:es|ed))\b/g,"decreases").replace(/\b(?:is|are|in|of|the|an?|being|its)\b/g," ").trim().split(/\s+/); return w.length===2&&w.some(x=>x==="ke"||x==="pe")?w.sort().join(" "):""; };
+/* what a student may add without changing the label: a note in parentheses, or a second true part about the other energy */
+const forms=v=>{ const s=String(v), a=s.replace(/[→⟶➡←⬅↑⬆↓⬇]/g,c=>ARROW[c]).replace(/-+>/g," right ").replace(/<-+/g," left "), L=[s,a]; const cut=a.replace(/\([^()]*\)/g," "); if(tidy(cut)) L.push(cut); const P=a.split(/[,;]|\band\b/).filter(x=>x.trim()); if(P.length===2) P.forEach((p,i)=>{ if(/^(?:the )?(?:average )?(?:ke|pe|kinetic energy|potential energy) (?:stays|remains|is|does not|doesn t) (?:the same|constant|change)$/.test(tidy(P[1-i]))) L.push(p); }); return [...new Set(L.map(tidy))].filter(Boolean); };
 /* one box: "good", "bad", "empty", "spell" or {vague} */
 function judge(q,pl,v){ v=v==null?"":String(v); if(!v.trim()) return "empty"; const want=list(pl.is); if(!q.type) return want.includes(v)?"good":"bad";
-  const t=tidy(v); if(!t) return "bad"; const same=(l,f)=>words(q,l).some(w=>f(t,w)), plain=(a,b)=>a===b||a.replace(/ /g,"")===b.replace(/ /g,"")||a===b+"s"||a+"s"===b;
-  if(want.some(l=>same(l,plain))) return "good";
+  const F=forms(v), t=tidy(v)||F[0]; if(!t) return "bad"; const same=(l,f)=>words(q,l).some(w=>f(t,w)), plain=(a,b)=>a===b||a.replace(/ /g,"")===b.replace(/ /g,"")||a===b+"s"||a+"s"===b;
+  const holds=(l,t)=>words(q,l).some(w=>plain(t,w)||(w=>w&&w===energy(t))(energy(w)));
+  if(want.some(l=>holds(l,t))) return "good"; const other=t=>q.places.some(o=>list(o.is).some(l=>!want.includes(l)&&holds(l,t)))||(pl.not||[]).some(l=>holds(l,t)); if(F.some(t=>want.some(l=>holds(l,t))&&!other(t))) return "good";
   /* the exact name of another part is a wrong answer, never a spelling mistake */
   if(q.places.some(o=>list(o.is).some(l=>same(l,plain)))||(pl.not||[]).concat(q.extra||[]).some(l=>same(l,plain))) return "bad";
   if(want.some(l=>same(l,typo))) return "spell";

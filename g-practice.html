@@ -52,11 +52,11 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=86b0b04787"></script>
+<script src="site.js?v=75aeb31c24"></script>
 <script src="title-cards.js?v=5f7ba8cf88"></script>
 <script src="folds.js?v=36cdcf5d12"></script>
 <script src="math-line.js?v=bb5dccd09f"></script>
-<script src="setup.js?v=8f440d10c6"></script>
+<script src="setup.js?v=d381d2ccba"></script>
 <script>(function(){
 
 const A=AS, G=A.U8, P=A.U3, L=A.U0;
@@ -76,8 +76,8 @@ A.QSet(A.$("#qs"),[
  {type:"mc",stem:"Which temperature change would cause the volume of a sample of an ideal gas to double when the pressure remains the same?",choices:["from 200 °C to 400 °C","from 400 °C to 200 °C","from 200 K to 400 K","from 400 K to 200 K"],ans:3,explain:"Volume is proportional to the Kelvin temperature."},
  {type:"mc",stem:"Which change is exothermic?",choices:["condensation of water vapor","vaporization of ethanol","melting of ice","sublimation of iodine"],ans:1,explain:"Condensation releases heat as particles move closer together."},
  {type:"mc",fig:()=>G.vpFig(),stem:"Based on the vapor pressure curves below, which substance has the weakest intermolecular forces?",choices:["ethanoic acid","ethanol","propanone","water"],ans:3,explain:"Propanone has the highest vapor pressure at every temperature."},
- {type:"text",stem:"A sealed air bag holds 3.0 L of air underwater, where the pressure is 2.0 atm. The bag rises to a depth where the pressure is 1.5 atm. The temperature does not change. What is the new volume of the bag?",unit:"L",width:100,check:v=>A.lenient(v,4.0,{dp:1}),explain:"(2.0)(3.0) = (1.5)V₂, so V₂ = 4.0 L."},
- {type:"text",stem:"The air pressure in a town high in the mountains is 0.750 atm. Convert this pressure to mmHg.",unit:"mmHg",width:110,check:v=>A.lenient(v,570,{sf:3}),explain:"0.750 atm × 760 mmHg/atm = 570. mmHg."},
+ {type:"text",stem:"A sealed air bag holds 3.0 L of air underwater, where the pressure is 2.0 atm. The bag rises to a depth where the pressure is 1.5 atm. The temperature does not change. What is the new volume of the bag?",unit:"L",width:100,calc:{t:[2,3],b:[1.5],N:2},explain:"(2.0)(3.0) = (1.5)V₂, so V₂ = 4.0 L."},
+ {type:"text",stem:"The air pressure in a town high in the mountains is 0.750 atm. Convert this pressure to mmHg.",unit:"mmHg",width:110,calc:{t:[.75,760],N:3,sf:3},explain:"0.750 atm × 760 mmHg/atm = 570. mmHg."},
  {type:"cr",stem:"A sealed balloon is taken from a warm car into cold air. Using the kinetic molecular theory, explain what happens to the balloon’s volume.",parts:["Explanation"],model:["The gas particles lose kinetic energy and move more slowly, so they push less on the inside of the balloon. The balloon shrinks until the pressure inside equals the pressure outside: its volume decreases."],noCredit:"An answer that says the particles get smaller."}
 ]);
 

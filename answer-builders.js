@@ -172,7 +172,7 @@ const NUCLEAR=Object.assign(Object.create(EQ),{ grade(q,S){ const w=q.want, e0=b
 const eqOf=memo(s=>{ const [l,r]=s.split("<=>"), side=(t,v)=>t.split(" + ").map(p=>{ const m=/^(\d*)(.+)$/.exec(p.trim()), k=m[2]; return {n:+m[1]||1,k,v:v*(+m[1]||1),name:k.replace(/\((aq|s|l|g)\)$/,""),out:/\((s|l)\)$/.test(k)}; }); return {l:side(l,-1),r:side(r,1)}; });
 const colsOf=q=>{ const e=eqOf(q.eq); return e.l.concat(e.r).filter(s=>!s.out); };
 /* "0.40 - 2x" -> [0.4, -2]. x/2 and 1/2x are fine too. null when it can't be read */
-function linear(s){ s=String(s||"").replace(/[−–—]/g,"-").replace(/½/g,"0.5").replace(/[\s*·×,]/g,"").replace(/M$/,"").toLowerCase().replace(/^\(([^()]*)\)$/,"$1"); if(!s) return null; let a=0,b=0,i=0; const re=/([+-]?)(\d+\.?\d*|\.\d+)?(?:\/(\d+))?(x)?(?:\/(\d+))?/y;
+function linear(s){ s=String(s||"").replace(/[−–—]/g,"-").replace(/½/g,"0.5").replace(/[\s*·×,]/g,"").replace(/M$/,"").toLowerCase().replace(/([+-])\(([+-])(\d*\.?\d*x)\)/g,(m,a,b,c)=>(a===b?"+":"-")+c).replace(/(^|[+\-(\d])\((\d*\.?\d*x)\)/g,"$1$2").replace(/\((\d*\.?\d+)\)x/g,"$1x").replace(/^\(([^()]*)\)$/,"$1"); if(!s) return null; let a=0,b=0,i=0; const re=/([+-]?)(\d+\.?\d*|\.\d+)?(?:\/(\d+))?(x)?(?:\/(\d+))?/y;
   while(i<s.length){ re.lastIndex=i; const m=re.exec(s); if(!m||!m[0]||(m[2]===undefined&&(!m[4]||m[3]))||i>0&&!m[1]||m[5]&&!m[4]) return null; const v=(m[1]==="-"?-1:1)*(m[2]===undefined?1:+m[2])/(+m[3]||1)/(+m[5]||1); if(!isFinite(v)) return null; if(m[4]) b+=v; else a+=v; i+=m[0].length; } return [a,b]; }
 const pretty=s=>{ s=String(s||"").replace(/[-–—]/g,MINUS).replace(/X/g,"x").replace(/\s+/g,""); return s.replace(/(?!^)([+−])/g," $1 "); };
 const ROWS=[["I","Initial"],["C","Change"],["E","Equilibrium"]];
@@ -254,7 +254,7 @@ const BOHR={
    A line has a clear input on top of a formatted view. The text in the input is never changed, so undo, paste and a phone's keyboard work as usual.
    read() finds what each character is: G is a list of pieces {s, e, k, t} from s to e. k: "" plain, "sub", "sup", "op", "ar" (arrow), "gap" (hidden), "top", "bot", "sy". t is the number of its term */
 const ARROWS=/<=>|<-+>|⇌|[-−–—]+>|=+>|→|=/g, FLAT={"ℓ":"l","₀":"0","₁":"1","₂":"2","₃":"3","₄":"4","₅":"5","₆":"6","₇":"7","₈":"8","₉":"9","⁰":"0","¹":"1","²":"2","³":"3","⁴":"4","⁵":"5","⁶":"6","⁷":"7","⁸":"8","⁹":"9","⁺":"+","⁻":"-","−":"-","–":"-","—":"-"};
-const UP=/[⁰¹²³⁴-⁹⁺⁻]/, flat=s=>s.replace(/[₀-₉⁰¹²³⁴-⁹⁺⁻−–—ℓ]/g,c=>FLAT[c]), STATE=/\((?:aq|s|l|g)\)/y, stateAt=(s,i)=>{ STATE.lastIndex=i; const m=STATE.exec(s); return m?m[0]:""; };
+const UP=/[⁰¹²³⁴-⁹⁺⁻]/, flat=s=>s.replace(/[₀-₉⁰¹²³⁴-⁹⁺⁻₊₋−–—ℓ]/g,c=>c==="₋"?"-":c==="₊"?"+":FLAT[c]), STATE=/\((?:aq|s|l|g)\)/y, stateAt=(s,i)=>{ STATE.lastIndex=i; const m=STATE.exec(s); return m?m[0]:""; };
 const real=f=>/^(?:[A-Z][a-z]?\d*|\((?:[A-Z][a-z]?\d*)+\)\d*)+$/.test(f)&&(f.match(/[A-Z][a-z]?/g)||[]).every(e=>SYM().slice(1).includes(e));
 /* could it be a formula with other capital letters? */
 const anyCase=f=>{ const L=SYM().slice(1).map(s=>s.toLowerCase()), t=f.toLowerCase().replace(/[()\d]/g,""), ok=i=>i===t.length||[1,2].some(n=>i+n<=t.length&&L.includes(t.slice(i,i+n))&&ok(i+n)); return !!t&&/^[a-z]+$/.test(t)&&ok(0); };
@@ -298,7 +298,7 @@ function readNuc(raw){ const s=flat(raw), A=arrows(raw,s), G=[], T=[]; let err=n
         if(m=/^-\d+/.exec(s.slice(i,b))){ cur.bad=`Write the numbers in front of ${esc(cur.sym)}. ${how}`; cur.e=i+m[0].length; G.push({s:i,e:cur.e,k:"",t:T.length}); i=cur.e; continue; } close(); }
       if(/[\s,;^_/{}()·.]/.test(ch)){ if(open){ cur.gaps.push(i); cur.e=i+1; } else G.push({s:i,e:i+1,k:""}); i++; continue; }
       if(ch==="+"&&!open){ G.push({s:i,e:i+1,k:"op"}); if(!need) oops("There is a + without a particle in front of it."); need=false; i++; continue; }
-      if(m=(open&&cur.N.length?/^- *\d+|^[+-]?\d+|^[+-]/:/^[+-]?\d+|^[+-]/).exec(s.slice(i,b))){ if(!cur) cur={s:i,N:[],gaps:[]}; if(m[0].length>1||/\d/.test(m[0])) cur.N.push([i,i+m[0].length]); else { if(cur.N.length&&/\d/.test(s[i-1]||"")) cur.bad="Write the sign in front of the number, such as -1."; cur.N.push([i,i+1]); } i+=m[0].length; cur.e=i; continue; }
+      if(m=(open&&cur.N.length?/^- *\d+|^[+-]?\d+|^[+-]/:/^[+-]?\d+|^[+-]/).exec(s.slice(i,b))){ /* a pasted ²³⁸₉₂U: the number ends where the raised digits end */ const kind=c=>/[⁰¹²³⁴-⁹]/.test(c)?1:/[₀-₉₋]/.test(c)?2:0, kj=[...m[0]].findIndex((c,j)=>j&&/\d/.test(m[0][j-1])&&kind(raw[i+j])!==kind(raw[i+j-1])); if(kj>0) m=[m[0].slice(0,kj)]; if(!cur) cur={s:i,N:[],gaps:[]}; if(m[0].length>1||/\d/.test(m[0])) cur.N.push([i,i+m[0].length]); else { if(cur.N.length&&/\d/.test(s[i-1]||"")) cur.bad="Write the sign in front of the number, such as -1."; cur.N.push([i,i+1]); } i+=m[0].length; cur.e=i; continue; }
       if(m=/^[A-Za-zα-ωΑ-Ω]+/.exec(s.slice(i,b))){ if(!cur) cur={s:i,N:[],gaps:[]}; cur.y=[i,i+m[0].length]; cur.sym=GREEK[m[0].toLowerCase()]||m[0]; i+=m[0].length; cur.e=i; continue; }
       close(); G.push({s:i,e:i+1,k:""}); oops(`${esc(raw[i])} can't be read here.`); i++; }
     close(); return need; };
