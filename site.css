@@ -3721,7 +3721,7 @@ table.nt.vac-tbl{font-size:15px;width:100%;min-width:0}table.nt.vac-tbl th{font-
 /* Dec 25: KE solid red, PE solid blue, heat gold (AS.EN). Particles on a Spring had PE red and KE blue. */
 .t7-meter.two>div:nth-child(2) .t7-bar i{background:#E00000}
 .t7-bar.pe i{background:#2E75D6}
-.t7-bar.heat i{background:#FFC000}
+.t7-bar.heat i{background:#EE7008}
 .eb-pe{border-color:#2E75D6;background:#eaf2fc}
 .eb-heat{border-color:#c79600;background:#fff6d6;color:#7a5a00}
 .eb-chip.armed{box-shadow:0 0 0 3px #2E75D6}
@@ -3729,7 +3729,7 @@ table.nt.vac-tbl{font-size:15px;width:100%;min-width:0}table.nt.vac-tbl th{font-
 /* Which Way Does It Flow? (R.FlowGame): the energy pen is gold, so its words are ink */
 .fw-pen[data-p="e"],.fw-no[data-n="e"],.fw-pen.sel[data-p="e"]{color:#1b2328}
 /* figEnthalpy (t-enthalpy): the heat term in the equation is gold, words ink (heat is gold, absorbed or released) */
-.hx-part.hx-exo .hx-t,.hx-part.hx-endo .hx-t{background:#fff1bf;color:#1b2328;box-shadow:inset 0 0 0 2px #FFC000}
+.hx-part.hx-exo .hx-t,.hx-part.hx-endo .hx-t{background:#fde6d2;color:#1b2328;box-shadow:inset 0 0 0 2px #EE7008}
 .hx-part.hx-exo .hx-lab,.hx-part.hx-endo .hx-lab{color:#1b2328}
 
 /* Dec 25: words, units and check marks never sit on a box's outline. The small label under an answer box gets its own room,

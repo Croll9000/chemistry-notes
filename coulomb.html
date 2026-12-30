@@ -7,7 +7,7 @@
 <title>Electric Charge & Coulomb’s Law</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=7f9c2dd086">
+<link rel="stylesheet" href="site.css?v=575ec5dd31">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
@@ -175,17 +175,17 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=735e42c4f7"></script>
+<script src="site.js?v=d74a7a2e2c"></script>
 <script>(function(){
 
 const A=AS, U=A.U1;
 const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||"middle"}" font-family="Inter,Arial" font-size="${o.fs||14}" font-weight="${o.fw||700}" fill="${o.c||"#1b2328"}">${t}</text>`;
 const Q=(x,y,s,r=20)=> s>0? A.P.proton(x,y,r) : A.P.electron(x,y,r);
-const arr=(x1,x2,y,col="#00b050")=>{ const d=x2>x1?1:-1; return `<path d="M${x1} ${y}H${x2-d*12}" stroke="${col}" stroke-width="6"/><path d="M${x2} ${y}l${-d*15} -10v20z" fill="${col}"/>`; };
+const arr=(x1,x2,y,col=A.VIS.ATTRACT)=>A.blockArrow(x1,y,x2,y,col,8);
 A.$("#hero").innerHTML=`<svg width="300" height="140" viewBox="0 0 300 140" role="img" aria-label="A positive and a negative charge attract">${Q(60,70,1,30)}${Q(240,70,-1,30)}${arr(95,140,70)}${arr(205,160,70)}</svg>`;
 A.$("#law-art").innerHTML=`<svg width="620" height="200" viewBox="0 0 620 200" role="img" aria-label="Opposite charges attract; like charges repel">
  <rect x="10" y="10" width="290" height="180" fill="#fff" stroke="#1b2328" stroke-width="2"/>${T(155,36,"Opposites attract",{c:"#005ea3",fs:16})}${Q(60,100,1,24)}${Q(250,100,-1,24)}${arr(90,135,100)}${arr(220,175,100)}${T(155,165,"pulled toward each other",{fs:13,fw:500})}
- <rect x="320" y="10" width="290" height="180" fill="#fff" stroke="#1b2328" stroke-width="2"/>${T(465,36,"Like charges repel",{c:"#c40000",fs:16})}${Q(430,78,1,20)}${Q(500,78,1,20)}${arr(406,360,78)}${arr(524,570,78)}${Q(430,140,-1,20)}${Q(500,140,-1,20)}${arr(406,360,140)}${arr(524,570,140)}</svg>`;
+ <rect x="320" y="10" width="290" height="180" fill="#fff" stroke="#1b2328" stroke-width="2"/>${T(465,36,"Like charges repel",{c:"#c40000",fs:16})}${Q(430,78,1,20)}${Q(500,78,1,20)}${arr(406,360,78,A.VIS.REPEL)}${arr(524,570,78,A.VIS.REPEL)}${Q(430,140,-1,20)}${Q(500,140,-1,20)}${arr(406,360,140,A.VIS.REPEL)}${arr(524,570,140,A.VIS.REPEL)}</svg>`;
 function chargeBox(pos,neg,seed,W=170,H=150){ const rnd=U.rng(seed); const pts=[]; const n=pos+neg; for(let t=0;pts.length<n&&t<3000;t++){ const x=24+rnd()*(W-48), y=24+rnd()*(H-48); if(pts.every(p=>Math.hypot(p[0]-x,p[1]-y)>40)) pts.push([x,y]); } let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${pos} positive and ${neg} negative charges" class="nc-box"><rect x="2" y="2" width="${W-4}" height="${H-4}" fill="#fff" stroke="#000" stroke-width="3"/>`; pts.forEach((p,i)=>s+=Q(p[0],p[1],i<pos?1:-1,16)); return s+`</svg>`; }
 const netTxt=(p,n)=>`<i class="math" style="text-align:center">net charge = positive − negative<br>net charge = ${p} − ${n} = ${p-n>0?"+":""}${p-n}</i>`;
 A.$("#net1").innerHTML=chargeBox(3,2,3)+`<span style="text-align:center;color:var(--ink)">This object possesses 3 positive charges and 2 negative charges.</span>`+netTxt(3,2);
@@ -197,8 +197,8 @@ function graph(kind,o={}){ const C=A.PLOT.C.line; return A.PLOT.html({W:300,H:23
 const ex=(q1,q2,d,F)=>`<div style="border:1.5px solid var(--ink);padding:6px 10px;display:flex;flex-direction:column;align-items:center;background:#fff"><span class="math">q₁ = ${q1}, q₂ = ${q2}, d = ${d}</span><b style="color:var(--ink)">F = ${F}</b></div>`;
 A.$("#g-charge").innerHTML=graph("charge")+`<div style="display:flex;flex-direction:column;gap:8px;justify-content:center">${ex("1","1","1","1")}${ex("2","1","1","2")}${ex("0.5","1","1","0.5")}</div>`;
 A.$("#g-dist").innerHTML=graph("distance")+`<div style="display:flex;flex-direction:column;gap:8px;justify-content:center">${ex("1","1","1","1")}${ex("1","1","2","0.25")}${ex("1","1","0.5","4")}</div>`;
-A.$("#atom-art").innerHTML=(()=>{ const cx=250, cy=165; let g=`<svg width="520" height="340" viewBox="0 0 520 340" role="img" aria-label="The nucleus attracts a close electron strongly and a far electron weakly"><circle cx="${cx}" cy="${cy}" r="80" fill="none" stroke="#1b2328" stroke-width="1.5"/><circle cx="${cx}" cy="${cy}" r="150" fill="none" stroke="#1b2328" stroke-width="1.5"/>${A.P.proton(cx,cy,24)}`;
-  const arrow=(x1,x2,y,w)=>{ const d=x2>x1?1:-1; return `<line x1="${x1}" y1="${y}" x2="${x2-d*14}" y2="${y}" stroke="#0070C0" stroke-width="${w}"/><path d="M${x2} ${y}l${-d*16} ${-(w+5)}v${2*(w+5)}z" fill="#0070C0"/>`; };
+A.$("#atom-art").innerHTML=(()=>{ const cx=250, cy=165; let g=`<svg width="520" height="340" viewBox="0 0 520 340" role="img" aria-label="The nucleus attracts a close electron strongly and a far electron weakly"><circle cx="${cx}" cy="${cy}" r="80" fill="none" stroke="${A.VIS.RING}" stroke-width="1.5"/><circle cx="${cx}" cy="${cy}" r="150" fill="none" stroke="${A.VIS.RING}" stroke-width="1.5"/>${A.P.proton(cx,cy,24)}`;
+  const arrow=(x1,x2,y,w)=>A.blockArrow(x1,y,x2,y,A.VIS.ATTRACT,w);
   g+=A.P.electron(cx-80,cy,15)+arrow(cx-64,cx-30,cy,8)+A.P.electron(cx+150,cy,15)+arrow(cx+134,cx+112,cy,3);
   g+=`<text x="${cx-80}" y="${cy-28}" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="700" fill="#1b2328">close: strong pull</text><text x="${cx+150}" y="${cy-28}" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="700" fill="#1b2328">far: weak pull</text><text x="${cx}" y="${cy+46}" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="700" fill="#1b2328">nucleus (+)</text><text x="${cx}" y="${cy+150+20}" text-anchor="middle" font-family="Inter,Arial" font-size="12" font-weight="600" fill="#5f6b72">arrow size = strength of the attraction</text>`;
   return g+`</svg>`; })();
@@ -226,7 +226,7 @@ A.$("#atom-art").innerHTML=(()=>{ const cx=250, cy=165; let g=`<svg width="520" 
   function draw(){
     const W=520,H=180,cx=W/2, half=d*48, x1=cx-half, x2=cx+half, y=95;
     const F=Math.abs(q1*q2)/(d*d), att=q1*q2<0, len=16+90*Math.sqrt(F/4), col=att?"#0070C0":"#e00000";
-    const a=(x,dir)=>{ const xe=x+dir*len; return `<path d="M${x} ${y}H${xe-dir*12}" stroke="${col}" stroke-width="7"/><path d="M${xe} ${y}l${-dir*16} -11v22z" fill="${col}"/>`; };
+    const a=(x,dir)=>A.blockArrow(x,y,x+dir*len,y,att?A.VIS.ATTRACT:A.VIS.REPEL,8);
     const off=32;
     let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;display:block;margin:0 auto" role="img" aria-label="Two charges and the force between them">`;
     s+=`<path d="M${x1} ${H-22}H${x2}" stroke="#8a979c" stroke-width="1.5" stroke-dasharray="4 4"/>${T(cx,H-8,"distance d = "+d.toFixed(2),{fs:innerWidth<600?21:16.5,fw:500})}`;
