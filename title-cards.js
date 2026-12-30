@@ -547,7 +547,7 @@ C["m-atoms#symgame"]={p:"Write the symbols of the elements.",
 
 C["m-bonds#break"]={p:"Determine whether breaking a bond absorbs or releases energy.",
   art:C["b-bonds#breaker"].art};
-C["m-bonds#builder"]={p:"Bond atoms together, and classify the result as a molecule, a compound or both.",
+C["m-bonds#builder"]={p:"Bond atoms together, and decide whether you made only a molecule or also a compound.",
   art:t=>{ const u=go(t,.6,2); return atom(180,112,34,"O")+atom(180-46-90*(1-u),112+32+20*(1-u),23,"H")+atom(180+46+90*(1-u),112+32+20*(1-u),23,"H"); }};
 C["m-bonds#mcsort"]={p:"Classify each particle as a molecule of an element, a compound or a single atom.",
   art:t=>show(go(t,.3,.7),atom(70,96,28,"O")+atom(112,96,28,"O"))+show(go(t,1,1.4),mol(206,86,[[0,0,"O",0,26],[-30,26,"H",[0,0],17],[30,26,"H",[0,0],17]]))+show(go(t,1.7,2.1),atom(308,96,28,"He"))+show(go(t,2.4,2.8),big(180,186,"Which one is a compound?",20))};
