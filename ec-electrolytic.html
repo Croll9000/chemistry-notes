@@ -10,16 +10,17 @@
 <link rel="stylesheet" href="site.css?v=8578857e28">
 <link rel="stylesheet" href="folds.css?v=c8eb89716c">
 <link rel="stylesheet" href="boxes.css?v=ea099599a5">
+<link rel="stylesheet" href="ec-labs.css?v=9ff4b56650">
 </head>
 <body>
 <main class="wrap">
   <section class="hero">
-    <div class="hero-t"><span class="eyebrow">Electrochemistry · 11</span><h1>Electrolytic Cells</h1><p>A battery can also push a redox reaction backward, forcing a nonspontaneous reaction to happen. This is how metals are plated onto objects and how compounds are split into their elements.</p>
+    <div class="hero-t"><span class="eyebrow">Electrochemistry · 11</span><h1>Electrolytic Cells</h1><p>Some redox reactions do not happen on their own. A battery can supply the energy they need, which lets us coat objects with metal and break compounds into their elements.</p>
     <div class="pe-chips"><span>HS-PS1-2</span><span>HS-PS3-3</span><span>SEP: Developing &amp; Using Models</span><span>CCC: Energy &amp; Matter</span></div></div>
     <div class="hero-art" id="hero"></div>
   </section>
 
-  <div class="part" id="p1" data-short="Electrolytic Cells"><div class="pn"><small>Part</small><span>1</span></div><h2>Forcing a Reaction to Happen</h2></div>
+  <div class="part" id="p1" data-short="Electrolytic Cells"><div class="pn"><small>Part</small><span>1</span></div><h2>Reactions That Need a Battery</h2></div>
 
   <section class="note">
     <div class="tile"><h2>Electrolytic Cells</h2></div>
@@ -88,9 +89,10 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=439279c82d"></script>
-<script src="title-cards.js?v=7099213903"></script>
+<script src="site.js?v=e0c466c7e1"></script>
+<script src="title-cards.js?v=4c41794b3e"></script>
 <script src="folds.js?v=6d3a58032a"></script>
+<script src="ec-labs.js?v=ec0e2656fc"></script>
 <script src="curve.js?v=9e10f301a8"></script>
 <script src="label-builder.js?v=055c2270b3"></script>
 <script src="label-drawings.js?v=ef64605134"></script>
@@ -100,7 +102,7 @@
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
 const EC=A.U14;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${EC.figElectroplate()}</div>`;
-A.$("#plate-fig").innerHTML=EC.figElectroplate(); EC.ElectroLab(A.$("#el-host"));
+A.$("#plate-fig").innerHTML=EC.figElectroplate(); A.ECL.Electro(A.$("#el-host"));
 P.TapSort(A.$("#ts-host"),{prompt:"This describes…",how:"Ask where the energy comes from, and whether a power source is needed.",hint:{"v": "A voltaic cell runs on its own and produces electricity. Is this true only for that type?", "e": "An electrolytic cell needs a power source. Is this true only for that type?", "b": "This is true for only one type of cell. Does it need a power source or produce electricity?"},choices:[["v","a voltaic cell"],["e","an electrolytic cell"],["b","both"]],items:[
 ["converts chemical energy into electrical energy","v","A voltaic cell produces electricity."],["requires an external power source","e","The battery drives a nonspontaneous reaction."],["oxidation occurs at the anode","b","An Ox applies to every electrochemical cell."],["plating silver onto a spoon","e","Electroplating uses an electrolytic cell."],
 ["the reaction is spontaneous","v","Voltaic cells use spontaneous reactions."],["reduction occurs at the cathode","b","Red Cat applies to every cell."],["the anode is positive","e","The anode is connected to the battery's positive terminal."],["a flashlight battery powering a bulb","v","A battery in use is a voltaic cell."]]});

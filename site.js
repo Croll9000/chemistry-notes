@@ -21552,21 +21552,23 @@ const ELX={
  plate:{name:"Electroplating",metals:["Cu","Ag","Au"]},
  nacl:{name:"Molten NaCl"},
  water:{name:"Water"}};
+/* options: flip ("L" or "R") turns a battery that is not connected, wire sets one color for both wires, base is the color of the key,
+   nolab leaves out the Anode and Cathode labels. With neg = "L" in electroplating, the key is the anode, so it gets smaller and the bar grows. */
 /* one-beaker electrolytic cell, drawn with the asset library: electroplating (bar anode and key cathode), molten NaCl, water.
    Before a terminal is chosen (neg = null) the wires are not connected to the battery. For water, the wires go down into the beaker and up into two tubes, so nothing passes through the glass */
 function elecSVG(mode,coat,neg,run,t,o={}){ const Q=A.LABEQ, u=Math.min(1,t/8000), W=620, H=474, c=M[coat]||M.Ag, wat=mode==="water", BX=195, BY=172, BW=230, BH=264, TOP=140, CAP=TOP-38, FL=BY+BH-24, IK=Q.S.ink;
   const liq=mode==="nacl"?"#f3d9a8":mode==="plate"?c[5]:"", bk={level:"scene",w:BW,h:BH,fill:.76,liquid:liq,marks:false}, ly=BY+Q.beaker(bk).liquidY, ex=[246,374], cathI=neg==="L"?0:1, g01=run?u:0;
-  const hd=Q.batteryHolder({w:88,flip:neg==="R"}), hx=W/2-hd.w/2, hy=4, wy=hy+hd.l.y, ends=[hx+hd.l.x,hx+hd.r.x], isC=i=>i===cathI, col=i=>(neg?isC(i):i===0)?"#343a40":"#c92a2a";
+  const hd=Q.batteryHolder({w:88,flip:(neg||o.flip)==="R"}), hx=W/2-hd.w/2, hy=4, wy=hy+hd.l.y, ends=[hx+hd.l.x,hx+hd.r.x], isC=i=>i===cathI, col=i=>o.wire||((neg?isC(i):i===0)?"#343a40":"#c92a2a"), rev=mode==="plate"&&neg==="L";
   let s="", inn="", top="";
   /* wires */
   const WX=wat?[ex[0]-33,ex[1]+33]:ex, dn=FL-2, run1=i=>{ const e=neg?ends[i]:ends[i]+(i?13:-13); return wat?[[e,wy],[WX[i],wy],[WX[i],dn],[ex[i],dn],[ex[i],dn-16]]:[[e,wy],[WX[i],wy],[WX[i],CAP]]; };
   ex.forEach((x,i)=>{ const w=Q.wire(Q.route(run1(i),12),col(i)), e=run1(i)[0]; if(!neg) s+=`<path d="M${e[0]-(i?14:0)} ${wy}h14" stroke="${IK}" stroke-width="5"/><path d="M${e[0]-(i?13:0)} ${wy}h13" stroke="#e08a4f" stroke-width="2.4"/>`; if(wat) inn+=w; else s+=w; });
   s+=Q.at(hd,hx,hy);
-  if(mode==="plate"){ const w=30*(1-.3*g01), x=ex[1], cy=ly+66, id="eK", key=(f,op)=>`<g opacity="${op}"><path d="M${x-6.5} ${cy+20}H${x+6.5}V${cy+46}H${x+20}V${cy+54}H${x+6.5}V${cy+60}H${x+17}V${cy+68}H${x+6.5}V${cy+76}H${x-6.5}Z" fill="${f}" stroke="${IK}" stroke-width="1.6" stroke-linejoin="round"/><path fill-rule="evenodd" d="M${x} ${cy-24}a24 24 0 1 1 -.01 0ZM${x} ${cy-9}a9 9 0 1 0 .01 0Z" fill="${f}" stroke="${IK}" stroke-width="1.6"/><path d="M${x-16} ${cy-6}a17 17 0 0 1 11 -11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".5"/></g>`;
-    inn+=Q.electrode(ex[0],TOP,w,FL-TOP,coat)+Q.wire(`M${x} ${TOP+2}V${cy-18}a7 7 0 0 0 0 14`,"#adb5bd",2.4)+key("#7d868c",1)+(g01>0?key(c[4],g01.toFixed(2)):""); }
+  if(mode==="plate"){ const w=30*(1+(rev?.3:-.3)*g01), x=ex[1], cy=ly+66, id="eK", key=(f,op)=>`<g opacity="${op}"><path d="M${x-6.5} ${cy+20}H${x+6.5}V${cy+46}H${x+20}V${cy+54}H${x+6.5}V${cy+60}H${x+17}V${cy+68}H${x+6.5}V${cy+76}H${x-6.5}Z" fill="${f}" stroke="${IK}" stroke-width="1.6" stroke-linejoin="round"/><path fill-rule="evenodd" d="M${x} ${cy-24}a24 24 0 1 1 -.01 0ZM${x} ${cy-9}a9 9 0 1 0 .01 0Z" fill="${f}" stroke="${IK}" stroke-width="1.6"/><path d="M${x-16} ${cy-6}a17 17 0 0 1 11 -11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".5"/></g>`;
+    inn+=Q.electrode(ex[0],TOP,w,FL-TOP,coat)+Q.wire(`M${x} ${TOP+2}V${cy-18}a7 7 0 0 0 0 14`,"#adb5bd",2.4)+(rev&&g01>0?`<g transform="translate(${x} ${cy-18}) scale(${(1-.2*g01).toFixed(3)}) translate(${-x} ${18-cy})">${key(o.base||"#7d868c",1)}</g>`:key(o.base||"#7d868c",1)+(g01>0?key(c[4],g01.toFixed(2)):"")); }
   else if(!wat) ex.forEach(x=>inn+=Q.electrode(x,TOP,20,FL-TOP,"C"));
   const pill=(x,y,ch,r,f,op)=>`<g opacity="${op.toFixed(2)}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${f}" stroke="${INK}" stroke-width=".8"/><text x="${x.toFixed(1)}" y="${(y+3.5).toFixed(1)}" font-size="10" text-anchor="middle" font-weight="800">${ch}</text></g>`, fade=p=>p<.15?p/.15:p>.85?(1-p)/.15:1;
-  if(mode==="plate"&&run){ const R=T.rng(9); for(let k=0;k<9;k++){ const p=(t/2200+k/9)%1, y=ly+16+(k*5%9)*17+R()*4; inn+=pill(ex[0]+24+(ex[1]-34-ex[0]-24)*p,y,"+",8,ELC[coat],fade(p)); } }
+  if(mode==="plate"&&run){ const R=T.rng(9); for(let k=0;k<9;k++){ const p0=(t/2200+k/9)%1, p=rev?1-p0:p0, y=ly+16+(k*5%9)*17+R()*4; inn+=pill(ex[0]+24+(ex[1]-34-ex[0]-24)*p,y,"+",8,ELC[coat],fade(p)); } }
   if(wat) ex.forEach((x,i)=>{ const cath=isC(i), TT=BY-26, TB=FL-22, vol=run?(cath?2:1)*u*54:0; /* tube with a closed top, full of water at the start; gas collects at the top */
     inn+=Q.electrode(x,FL-66,11,50,"C")+`<path d="M${x-22} ${TB}V${TT+20}Q${x-22} ${TT} ${x} ${TT}Q${x+22} ${TT} ${x+22} ${TT+20}V${TB}" fill="${liq||"#a9d6f5"}" fill-opacity=".75" stroke="none"/>`+(vol>2?`<path d="M${x-22} ${TT+8+vol}V${TT+20}Q${x-22} ${TT} ${x} ${TT}Q${x+22} ${TT} ${x+22} ${TT+20}V${TT+8+vol}Z" fill="#fff"/><path d="M${x-21} ${TT+8+vol}H${x+21}" stroke="#4b8fc4" stroke-width="1.8"/>`:"");
     if(run) for(let k=0;k<(cath?6:3);k++){ const n=cath?6:3, y0=FL-60, y1=TT+12+vol; inn+=`<circle cx="${x+(k%2?9:-9)}" cy="${(y0+(y1-y0)*((t/1500+k/n)%1)).toFixed(1)}" r="3" fill="#fff" stroke="#5b8fb0" stroke-width="1.2"/>`; }
@@ -21580,7 +21582,7 @@ function elecSVG(mode,coat,neg,run,t,o={}){ const Q=A.LABEQ, u=Math.min(1,t/8000
   if(mode==="plate") s+=lab(150,120,coat+" bar")+lab(470,120,o.objLabel||"iron key")+lab(310,464,`solution of ${c[1]} ions`,14);
   else s+=lab(310,464,wat?"water with a little electrolyte":"molten sodium chloride",14);
   if(run&&!(mode==="plate")) ex.forEach((x,i)=>s+=lab(i?470:150,120,wat?(isC(i)?"H₂(g)":"O₂(g)"):(isC(i)?"Na":"Cl₂(g)")));
-  if(neg){ ex.forEach((x,i)=>{ const k=isC(i)?RED:BLUE, tx=i?492:128; s+=`<rect x="${tx-52}" y="132" width="104" height="24" rx="12" fill="#fff" stroke="${k}" stroke-width="1.6"/><text x="${tx}" y="149" font-size="14" text-anchor="middle" font-weight="800" fill="${k}">${isC(i)?"Cathode (−)":"Anode (+)"}</text>`; });
+  if(neg){ if(!o.nolab) ex.forEach((x,i)=>{ const k=isC(i)?RED:BLUE, tx=i?492:128; s+=`<rect x="${tx-52}" y="132" width="104" height="24" rx="12" fill="#fff" stroke="${k}" stroke-width="1.6"/><text x="${tx}" y="149" font-size="14" text-anchor="middle" font-weight="800" fill="${k}">${isC(i)?"Cathode (−)":"Anode (+)"}</text>`; });
     if(run){ const end=wat?BY-20:CAP-2, go=(P,f0)=>{ for(let k=0;k<3;k++){ const [x,y]=alongP(P,(t/2400+k/3+f0)%1); s+=A.P.electron(+x.toFixed(1),+y.toFixed(1),6.5); } }, an=1-cathI, P=i=>[[ends[i]+(i?10:-10),wy],[WX[i],wy],[WX[i],end]]; go(P(an).reverse(),0); go(P(cathI),.15); } }
   return T.svg(W,H,s,mode==="plate"?"Electroplating cell":mode==="nacl"?"Electrolysis of molten sodium chloride":"Electrolysis of water"); }
 EC.elecSVG=elecSVG;
@@ -21745,6 +21747,10 @@ const S={
  STOM:`Stomach pH: G. K. Schwalfenberg (2012), <i>Journal of Environmental and Public Health</i>, Table 1, “pH of selected fluids, organs, and membranes” (gastric pH 1.35–3.5). doi:10.1155/2012/727630 ${a("https://pmc.ncbi.nlm.nih.gov/articles/PMC3195546/table/tab1","ncbi.nlm.nih.gov")}`,
  LIB1:`Statue of Liberty copper (3/32 in thick, about two pennies) and the roughly thirty years it took to form its patina: National Park Service, Statue of Liberty National Monument, Frequently Asked Questions. ${a("https://www.nps.gov/stli/faqs.htm","nps.gov")}`,
  LIB2:`How the patina formed and why it protects the copper beneath: American Chemical Society, “How the Statue of Liberty Became Green” (Reactions infographic). ${a("https://www.acs.org/content/dam/acsorg/pressroom/reactions/infographics/statue-of-liberty-became-green.pdf","acs.org")}`,
+ ELEC:`Electrolysis of molten sodium chloride and water, and electroplating: OpenStax, <i>Chemistry 2e</i>, 17.7 Electrolysis. ${a("https://openstax.org/books/chemistry-2e/pages/17-7-electrolysis","openstax.org")}`,
+ OXR:`Rules for oxidation numbers: OpenStax, <i>Chemistry 2e</i>, 4.2 Classifying Chemical Reactions. ${a("https://openstax.org/books/chemistry-2e/pages/4-2-classifying-chemical-reactions","openstax.org")}`,
+ HOO:`Where and when the Sutton Hoo coins were made: Smarthistory, “Sutton Hoo Ship Burial.” ${a("https://smarthistory.org/?p=13830","smarthistory.org")}`,
+ TABJ:`Order of the metals and nonmetals: New York State Education Department, <i>Reference Tables for Physical Setting/Chemistry</i>, Table J.`,
  EPOT:`Standard reduction potentials (25 °C): P. Vanýsek, “Electrochemical Series,” <i>CRC Handbook of Chemistry and Physics</i>.`,
  THERMO:`Standard enthalpies of formation and standard entropies: “Standard Thermodynamic Properties of Chemical Substances,” <i>CRC Handbook of Chemistry and Physics</i>. Crossover temperatures were calculated from these values as T = ΔH° ÷ ΔS°.`,
  GHG:`Infrared radiation from the ground and the gases that absorb it: NASA Earth Observatory, “Climate and Earth’s Energy Budget.” ${a("https://science.nasa.gov/earth/earth-observatory/climate-and-earths-energy-budget/","science.nasa.gov")}`,
@@ -21769,7 +21775,7 @@ const S={
 const PAGES={
  "ab-ph":["ADK1","ADK2","ADK3"], "ab-titration":["VIN","KA"], "ab-kakb":["KA"], "ab-strength":["KA"], "ab-buffers":["KA","BLOOD"],
  "ab-props":["STOM"], "ab-neutral":["STOM"], "ab-practice":["KA"],
- "ec-redox":["LIB1","LIB2"], "ec-potentials":["EPOT"], "ec-voltaic":["EPOT"], "ec-nernst":["EPOT"], "ec-practice":["EPOT"],
+ "ec-redox":["LIB1","LIB2"], "ec-oxnum":["OXR"], "ec-activity":["TABJ","EPOT","HOO"], "ec-electrolytic":["ELEC","EPOT"], "ec-potentials":["EPOT"], "ec-voltaic":["EPOT"], "ec-nernst":["EPOT"], "ec-practice":["EPOT"],
  "th-why":["WHY1","WHY2","WHY5","WHY3","WHY8","WHY6","WHY7","WHY4"], "th-spont":["THERMO"], "th-gibbs":["THERMO"],
  "l-method":["OZ1","OZ2","OZ3"], "l-observe":["LEADW","GEYS"], "l-hypothesis":["NYOS1","NYOS2"], "l-laws":["CUOX","ACID","COLDF"], "l-analyze":["PTFE1","PTFE2"], "l-cer":["INS"],
  "m-classify":["TIN","PHOTO0"], "k-ratelaw":["RATE1"], "emspectrum":["EMS"], "greenhouse":["SUNL","OZL","OZR","GHG","GHE","CO2A","CO2B","CO2C"]

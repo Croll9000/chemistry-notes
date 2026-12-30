@@ -1588,21 +1588,22 @@ C["ec-redox#tr"]={p:"Follow the electrons as they move from one particle to anot
   art:t=>{ const u=go(t,.8,2.4); return atom(92,108,36,"Na")+atom(268,108,44,"Cl")+beta(134+u*82,108-Math.sin(u*Math.PI)*34,9); }};
 C["ec-redox#or"]={p:"Decide whether a particle is oxidized or reduced.",
   say:"When iron rusts, its charge goes from 0 to +3. Look at how the charge changes in each example, decide whether electrons were lost or gained, and choose the word for it.",art:bins(["Oxidation","Reduction"],{fs:21})};
+C["ec-redox#give"]={p:"Balance the electrons in a redox reaction, and find out how many atoms and ions react.",
+  say:"One zinc atom loses two electrons, but a silver ion can take only one of them. Move the electrons until every one has a place, and use the number of atoms and ions to balance the equation.",
+  art:t=>{ const u=go(t,.8,2.4); return atom(84,108,34,"Zn")+atom(276,60,30,"Ag")+show(go(t,2.4,2.9),atom(276,154,30,"Ag"))+beta(128+u*104,92-u*28,9)+beta(128,126,9); }};
 C["ec-oxnum#onb"]={p:"Learn how to assign oxidation numbers one step at a time.",
   say:"Oxygen is almost always −2 in a compound, so you can use it to find the number of the element next to it. Watch each rule being used, and check that the numbers add up to the charge.",
   art:t=>mol(180,84,[[0,0,"S",0,30],[-44,30,"O",[0,0],24],[44,30,"O",[0,0],24]])+show(go(t,.7,1.2),big(136,166,"−2",24)+big(224,166,"−2",24))+show(go(t,1.6,2.1),big(180,40,"?",30))};
 C["ec-oxnum#on"]=C["ec-practice#a1"]={p:"Find the oxidation number of an element in a compound or ion.",
   say:"Start with the elements that have a rule, such as hydrogen and oxygen. Multiply each number by the number of atoms, and find the value that makes the total equal the charge.",
   art:t=>show(go(t,.2,.7),big(180,112,"KMnO₄",58))+show(go(t,1.1,1.6),big(166,46,"?",32)+big(180,178,"Mn = ?",24))};
-C["ec-oxnum#rr"]={p:"Decide whether a reaction is a redox reaction.",
-  say:"A reaction is only redox if electrons move, and oxidation numbers can show you that. Check each element on both sides of the equation, and look for a number that changes.",art:bins(["Redox","Not redox"],{fs:22})};
 C["ec-half#hs"]={p:"Choose the half-reaction that is written correctly.",
   say:"In an oxidation half-reaction, the electrons are lost, so they are written with the products. Check where the electrons are, and make sure that the total charge is the same on both sides.",
   art:t=>cards(t,[[50,28,260,58,"Zn → Zn²⁺ + 2e⁻","#e2f4f8",22],[50,104,260,58,"Zn + 2e⁻ → Zn²⁺","#e2f4f8",22]],{gap:.6})+show(go(t,1.6,2.1),big(180,196,"Which one is correct?",20))};
 const HG={p:"Write half-reactions and combine them into a balanced equation.",
   say:"The number of electrons lost has to equal the number gained. Put the electrons on the correct side of each half-reaction, and multiply if you need to before you add them together.",
   art:t=>show(go(t,.2,.7),big(180,70,"Al → Al³⁺ + ? e⁻",28))+show(go(t,1,1.5),big(180,136,"Cu²⁺ + ? e⁻ → Cu",28))};
-C["ec-half#hg"]=C["ec-practice#a3"]=HG;
+C["ec-practice#a3"]=HG;
 C["ec-balance#hg"]=Object.assign({},HG,{p:"Balance a redox equation so that the electrons lost equal the electrons gained.",say:"Aluminum loses three electrons, but a copper ion gains only two. Balance the electrons in each reaction, and then watch them move to check that none are left over."});
 C["ec-half#build-half"]={p:"Write a half-reaction on your own.",
   say:"When zinc is put into copper(II) sulfate, the zinc slowly disappears into the solution. Write what happens to one zinc atom, and include the electrons that it loses.",
@@ -1622,6 +1623,11 @@ C["ec-balance-ab#build-acid"]={p:"Write balanced equations for redox reactions i
 C["ec-balance-ab#build-base"]={p:"Write balanced equations for redox reactions in a basic solution.",
   say:"In a basic solution, there is plenty of water and OH⁻. Balance oxygen with water, balance hydrogen with water and OH⁻, and then add electrons so that the charge matches.",
   art:t=>show(go(t,.2,.7),big(180,72,"NO₃⁻ → NO₂⁻",32))+["H₂O","OH⁻","e⁻"].map((q,i)=>show(go(t,1+i*.4,1.4+i*.4),box(42+i*96,122,84,48,"#e2f4f8")+big(84+i*96,154,q,22))).join("")};
+C["ec-activity#ms"]={p:"Find out which metals give up electrons most easily.",
+  say:"Put a strip of zinc in a solution of copper(II) ions, and copper forms on it. Put copper in a solution of zinc ions, and nothing happens. Test four metals, and use your results to rank them.",
+  art:t=>{ const u=go(t,1,3); return ["Zn","Cu"].map((m,i)=>{ const x=40+i*156; return beak(x,70,124,112,.78,"",i?"#e3f2fb":"#7fc0f5")+`<rect x="${x+50}" y="24" width="24" height="136" fill="${i?"#ec7a43":"#9fa9b0"}" stroke="${INK}" stroke-width="2.5"/>`+(i?"":`<rect x="${x+48}" y="96" width="28" height="64" fill="#c8743a" stroke="${INK}" stroke-width="1.5" opacity="${u.toFixed(2)}"/>`)+big(x+62,204,m+" in "+(i?"Zn²⁺":"Cu²⁺"),18); }).join(""); }};
+C["ec-activity#mr"]={p:"Use the activity series to decide whether a reaction happens.",
+  say:"Chlorine takes electrons from iodide ions, but iodine cannot take them from chloride ions. Find both elements on the activity series, and decide whether each reaction happens.",art:bins(["Reaction","No reaction"],{fs:21})};
 C["ec-activity#act"]=C["ec-practice#a4"]={p:"Use the activity series to predict whether a metal will react with a solution.",
   say:"If you leave a copper wire in silver nitrate, silver crystals grow on it, but nothing happens if you put silver in copper(II) nitrate. Find both elements on Table J, make a prediction, and then test it.",
   art:t=>{ const u=go(t,1.2,3.2); return beak(100,56,160,126,.78,"","#e3f2fb")+`<rect x="168" y="20" width="24" height="140" fill="#d98a4a" stroke="${INK}" stroke-width="2.5"/>`+Array.from({length:Math.round(u*14)},(_,i)=>`<circle cx="${i%2?197:163}" cy="${96+Math.floor(i/2)*9}" r="6" fill="#dfe5e9" stroke="${INK}" stroke-width="1.5"/>`).join(""); }};
@@ -1631,7 +1637,7 @@ C["ec-battery#bb"]={p:"Find out how a reaction can be used to light a bulb.",
 C["ec-battery#ei"]={p:"Decide whether electrons or ions are moving in each part of a cell.",
   say:"Electrons can’t swim through a solution, and ions can’t move through a wire. Read about each part of the cell, and decide which kind of particle carries the charge there.",art:bins(["Electrons","Ions"],{fs:22})};
 C["ec-voltaic#vl"]={p:"Build a voltaic cell and find out how each part of it works.",
-  say:"Choose two metals, and use Table J to decide which one will lose electrons. Then show which way the electrons and ions move, and watch the cell run to see if you were right.",
+  say:"Choose two metals, and use Table J to decide which one will lose electrons. Then show which way the electrons and ions move, and run the cell. Build at least three cells and compare them.",
   art:t=>cell()+show(go(t,.8,1.2),flowE(t))};
 C["ec-voltaic#lv"]={p:"Label the parts of a voltaic cell.",say:LBL,
   art:t=>cell()+[[102,38],[258,38],[180,70]].map((q,i)=>show(go(t,.5+i*.5,.9+i*.5),box(q[0]-20,q[1]-15,40,30,"#fff")+big(q[0],q[1]+7,"?",20))).join("")};
@@ -1639,7 +1645,7 @@ C["ec-voltaic#vq"]={p:"Decide whether a description fits the anode or the cathod
   say:"One electrode in a voltaic cell gets smaller while the other one gets larger. Read each description, think about where the electrons are lost, and choose the electrode.",art:bins(["Anode","Cathode"],{fs:22})};
 const ELC=t=>beak(90,70,180,112,.78,"","#e3f2fb")+`<rect x="126" y="54" width="20" height="100" fill="#7a868d" stroke="${INK}" stroke-width="2.5"/><rect x="214" y="54" width="20" height="100" fill="#7a868d" stroke="${INK}" stroke-width="2.5"/><path d="M136 54V24H168M224 54V24H192" fill="none" stroke="${INK}" stroke-width="3"/><path d="M170 10V38" stroke="${INK}" stroke-width="3.5"/><path d="M190 16V32" stroke="${INK}" stroke-width="6"/>`+[0,1,2,3,4,5,6,7,8].map(i=>{ const q=(t*.5+i/9)%1; return `<circle cx="${i%3?242:118}" cy="${f(150-q*52)}" r="2.6" fill="#fff" stroke="${INK}" stroke-width="1.5"/>`; }).join("");
 C["ec-electrolytic#el"]={p:"Use a battery to force a reaction that would not happen by itself.",
-  say:"Gold-plated jewelry has a thin layer of gold on top of a cheaper metal. Connect the battery, predict what will form at each electrode, and find out which side the object has to be on to get coated.",
+  say:"Steel nails are often coated with a thin layer of zinc so that they don’t rust. Turn the battery the way you want it, connect the wires, and find out which electrode the metal forms on.",
   art:t=>{ const u=go(t,1,3); return beak(90,70,180,112,.78,"","#e3f2fb")+`<rect x="126" y="54" width="20" height="100" fill="#dfe5e9" stroke="${INK}" stroke-width="2.5"/><path d="M136 54V24H168M224 54V24H192" fill="none" stroke="${INK}" stroke-width="3"/><path d="M170 10V38" stroke="${INK}" stroke-width="3.5"/><path d="M190 16V32" stroke="${INK}" stroke-width="6"/><circle cx="224" cy="102" r="15" fill="none" stroke="${INK}" stroke-width="11"/><path d="M224 60V88M224 116V160M224 148H238M224 158H236" stroke="${INK}" stroke-width="11"/><circle cx="224" cy="102" r="15" fill="none" stroke="${u>.5?"#dfe5e9":"#d98a4a"}" stroke-width="6"/><path d="M224 58V88M224 116V160M222 148H236M222 158H234" stroke="${u>.5?"#dfe5e9":"#d98a4a"}" stroke-width="6"/>`; }};
 C["ec-electrolytic#le"]={p:"Label the parts of an electrolytic cell.",
   say:"An electrolytic cell has a battery in it, so energy is being put in. Label each part, and draw which way the battery pushes the electrons. Compare your labels with a voltaic cell.",
@@ -1652,8 +1658,11 @@ C["ec-potentials#lad"]={p:"Find out how the voltage of a cell is related to the 
 C["ec-potentials#pg"]={p:"Calculate the standard potential of a cell.",
   say:"Look up both half-reactions in the table of standard reduction potentials. Reverse the one that happens at the anode, change its sign, and add the two values together.",
   art:t=>show(go(t,.2,.7),math(180,88,"E° = E°"+sb("red")+" + E°"+sb("ox"),35))+["0.34 V","0.76 V","? V"].map((q,i)=>show(go(t,1.1+i*.45,1.5+i*.45),box(18+i*112,148,100,42,"#e2f4f8")+big(68+i*112,175,q,17))).join("")};
+C["ec-nernst#nx"]={p:"Calculate the voltage of a cell when the ions are not at 1 M.",
+  say:"A zinc and nickel cell has a voltage of 0.50 volts, but only when both ions are at 1 M. Find Q, put each value in the Nernst equation, and calculate the voltage of the cell.",
+  art:t=>show(go(t,.2,.7),big(180,84,"E = E° − (RT/nF) ln Q",28))+["Q = ?","n = ?","T = ?"].map((q,i)=>show(go(t,1.1+i*.45,1.5+i*.45),box(18+i*112,140,100,44,"#e2f4f8")+big(68+i*112,169,q,19))).join("")};
 C["ec-nernst#bat"]={p:"Find out why a battery runs down.",
-  say:"A flashlight gets dimmer before the battery finally dies. Run this cell, watch the ion concentrations change, and find out what happens to the voltage as the copper(II) ions are used up.",
+  say:"A flashlight gets dimmer before the battery finally dies. Sketch how you think the voltage changes, and then run the cell and compare it with your sketch.",
   art:t=>{ let d=""; const u=go(t,.4,3.4); for(let i=0;i<=100*u;i++){ const x=i/100; d+=(i?"L":"M")+f(60+i*2.6)+" "+f(44+13*Math.log((1+x*.9995)/(1-x*.9995))); } return XY("Time","Voltage")+`<path d="${d}" fill="none" stroke="#2E75D6" stroke-width="3.5"/>`; }};
 
 C["n-reactions#rx"]={p:"Find out which nuclear changes turn one element into another.",
@@ -1771,4 +1780,5 @@ C["n-uses#ic"]=C["n-practice#a7"]={p:"Choose the best radioisotope for a job.",
   say:"Carbon-14 can tell you the age of a wooden tool but not the age of a rock. Compare the half-life and the radiation of each isotope, and choose the one that fits the job.",
   art:t=>cards(t,[[20,40,98,70,"C-14","#e2f4f8",22],[131,40,98,70,"I-131","#e2f4f8",22],[242,40,98,70,"U-238","#e2f4f8",22]],{gap:.45})+show(go(t,1.7,2.2),big(180,164,"How old is this rock?",21))};
 [["ab","acids and bases"],["ec","oxidation and reduction"]].forEach(q=>{ C[q[0]+"-practice#a0"]=Object.assign({},C["practice#a-ccc"],{say:"Each question describes a real situation. Use the data and what you know about "+q[1]+" to explain what is happening."}); });
+C["ec-practice#a0"]=Object.assign({},C["ec-practice#a0"],{p:"Use real data from a table or a graph to answer questions.",say:"A mechanic can test a car battery just by measuring its voltage. Read each table or graph, find the values you need, and use them to calculate your answer."});
 })();

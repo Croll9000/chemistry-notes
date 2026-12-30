@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="site.css?v=8578857e28">
 <link rel="stylesheet" href="folds.css?v=c8eb89716c">
 <link rel="stylesheet" href="boxes.css?v=ea099599a5">
+<link rel="stylesheet" href="ec-labs.css?v=9ff4b56650">
 </head>
 <body>
 <main class="wrap">
@@ -96,9 +97,10 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=439279c82d"></script>
-<script src="title-cards.js?v=7099213903"></script>
+<script src="site.js?v=e0c466c7e1"></script>
+<script src="title-cards.js?v=4c41794b3e"></script>
 <script src="folds.js?v=6d3a58032a"></script>
+<script src="ec-labs.js?v=ec0e2656fc"></script>
 <script src="work.js?v=0369c57f3d"></script><script>AS.WORK.use()</script>
 <script src="curve.js?v=9e10f301a8"></script>
 <script src="label-builder.js?v=055c2270b3"></script>
@@ -109,7 +111,7 @@
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
 const EC=A.U14;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${EC.figVoltaic()}</div>`;
-A.$("#volt-fig").innerHTML=EC.figVoltaic(); EC.VoltaicLab(A.$("#vl-host"));
+A.$("#volt-fig").innerHTML=EC.figVoltaic(); A.ECL.Voltaic(A.$("#vl-host"));
 P.TapSort(A.$("#ts-host"),{prompt:"In a voltaic cell, this happens at…",how:"An Ox, Red Cat. Oxidation (loss of electrons) happens at the anode; reduction happens at the cathode.",hint:{"a": "Oxidation happens at the anode. Does this describe a loss of electrons?", "c": "Reduction happens at the cathode. Does this describe a gain of electrons?", "b": "The salt bridge lets ions move between the half-cells. Is this about an electrode instead?"},choices:[["a","the anode"],["c","the cathode"],["b","the salt bridge"]],items:[
 ["oxidation","a","An Ox."],["reduction","c","Red Cat."],["Zn → Zn<sup>2+</sup> + 2e<sup>−</sup>","a","Zinc loses electrons."],["Cu<sup>2+</sup> + 2e<sup>−</sup> → Cu","c","Copper(II) ions gain electrons."],["the electrode slowly gains mass","c","Metal ions are reduced and stick to the cathode."],["the electrode slowly loses mass","a","Metal atoms are oxidized and dissolve."],["ions migrate to balance charge","b","The salt bridge lets ions flow."],["electrons leave the electrode and enter the wire","a","Electrons flow from the anode to the cathode."]]});
 S.workedTabs(A.$("#ex-vc"),[{label:"Zinc and silver",answer:false,...S.wk("Ex: Describe a voltaic cell made with zinc in Zn(NO<sub>3</sub>)<sub>2</sub> solution and silver in AgNO<sub>3</sub> solution.",[["<b>Find both metals.</b>","Zinc is higher on the activity series than silver."],["<b>Label the electrodes.</b>","Anode: Zn &nbsp;·&nbsp; Cathode: Ag"],["<b>Write the half-reactions.</b>","Anode: Zn → Zn<sup>2+</sup> + 2e<sup>−</sup><br>Cathode: Ag<sup>+</sup> + e<sup>−</sup> → Ag"],["<b>Show the movement of charge.</b>","Electrons move through the wire from Zn to Ag.<br>Negative ions in the salt bridge move toward the Zn side, and positive ions move toward the Ag side."]])},{label:"Nickel and aluminum",answer:false,...S.wk("Ex: Describe a voltaic cell made with nickel in Ni(NO<sub>3</sub>)<sub>2</sub> solution and aluminum in Al(NO<sub>3</sub>)<sub>3</sub> solution.",[["<b>Find both metals.</b>","Aluminum is higher on the activity series than nickel."],["<b>Label the electrodes.</b>","Anode: Al &nbsp;·&nbsp; Cathode: Ni"],["<b>Write the half-reactions.</b>","Anode: Al → Al<sup>3+</sup> + 3e<sup>−</sup><br>Cathode: Ni<sup>2+</sup> + 2e<sup>−</sup> → Ni"],["<b>Show the movement of charge.</b>","Electrons move through the wire from Al to Ni.<br>Negative ions in the salt bridge move toward the Al side, and positive ions move toward the Ni side."]])}]);
