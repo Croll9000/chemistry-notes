@@ -16,7 +16,7 @@
 <body>
 <main class="wrap">
   <section class="hero">
-    <div class="hero-t"><span class="eyebrow">Nuclear Chemistry · 10</span><h1>Half-Life</h1><p>No one can say when a single radioactive nucleus will decay, but a large sample decays at a steady, predictable rate.</p>
+    <div class="hero-t"><span class="eyebrow">Nuclear Chemistry · 10</span><h1>Half-Life</h1><p>It is impossible to predict when one radioactive nucleus will decay. However, a large sample decays at a rate that we can predict.</p>
     <div class="pe-chips"></div></div>
     <div class="hero-art" id="hero"></div>
   </section>
@@ -26,8 +26,9 @@
   <section class="note">
     <div class="tile"><h2>Decay Is Random but Predictable</h2></div>
     <div class="body">
-      <div class="prose"><p>Each radioactive nucleus has the same chance of decaying in a given amount of time, and nothing about it tells when it will decay. A nucleus that has existed for a million years is no more likely to decay next than one that just formed.</p>
-<p>With a large number of nuclei the randomness averages out. In a fixed amount of time, the same fraction of the remaining nuclei decays. The time it takes for half of the nuclei in a sample to decay is the <span class="def">half-life</span>. After one half-life, half of the sample remains; after two, one-fourth; after three, one-eighth.</p>
+      <div class="prose"><p>If we could watch one radioactive nucleus, we would have no way to tell when it will decay. Its age does not help us either. A nucleus that has existed for a million years is no more likely to decay next than one that just formed. All that we can know is its chance of decaying in a certain amount of time.</p>
+<p>Flipping coins works in a similar way. Say, for instance, that we flip 1,000 coins and remove every coin that lands on heads. We cannot predict which coins will be removed, but we know that about 500 will be left. If we flip those, about 250 will be left. Each flip removes about half of the remaining coins.</p>
+<p>Every nucleus of a radioactive isotope has the same chance of decaying, so a large sample follows the same pattern. The time it takes for half of the nuclei in a sample to decay is known as the <span class="def">half-life</span>. After one half-life, half of the sample remains. After two, one-fourth remains, and after three, one-eighth remains.</p>
 <div class="pr-slot" data-fig="0"></div></div><!--/prose-->
 <ul>
         <li><span class="def">Half-Life</span> – the amount of time required for half of a radioactive isotope to decay.
@@ -70,10 +71,17 @@
   <section class="note">
     <div class="tile"><h2>Solving Half-Life Problems</h2></div>
     <div class="body">
-      <div class="prose"><p>Find the number of half-lives first: divide the time elapsed by the half-life. Then cut the amount in half that many times. A table keeps the steps organized.</p></div><!--/prose-->
+      <div class="prose"><p>In each half-life, half of the nuclei that are left decay. Therefore, we divide the amount by 2 once for each half-life that passes.</p>
+<div class="proc">
+<p class="proc-lead">To find how much of a sample remains:</p>
+<ol>
+<li><b>Find the number of half-lives.</b> Divide the time elapsed by the half-life.</li>
+<li><b>Cut the amount in half</b> once for each half-life.</li>
+<li><b>Check your answer.</b> The mass that remains is always less than the starting mass.</li>
+</ol></div></div><!--/prose-->
 <ul>
         <li>Number of half-lives = time elapsed ÷ half-life</li>
-        <li><div class="xbox"><span class="xtag">Example</span><div class="xbody"><div class="xl">How much of a 40.0 g sample of iodine-131 (half-life 8.021 days) remains after 24.063 days?</div><div class="xl">Half-lives: 24.063 ÷ 8.021 = 3</div><div class="xl">40.0 g → 20.0 g → 10.0 g → 5.00 g</div><div class="xl">5.00 g remain</div></div></div></li>
+        <li><div class="xbox"><span class="xtag">Example</span><div class="xbody"><div class="xl">How much of a 40.0 g sample of iodine-131 (half-life 8.021 days) remains after 24.063 days?</div><div class="xl"><b>Find the number of half-lives:</b> 24.063 ÷ 8.021 = 3</div><div class="xl"><b>Cut the amount in half</b> 3 times: 40.0 g → 20.0 g → 10.0 g → 5.00 g</div><div class="xl"><b>Check your answer:</b> 5.00 g remain, which is less than 40.0 g.</div></div></div></li>
         <li>Fraction remaining = (1/2)<sup>number of half-lives</sup></li>
       </ul>
 <table class="cmp"><caption style="caption-side:top;font-weight:700;padding-bottom:6px">Iodine-131 sample</caption><tr><th>Half-lives</th><th>Time (days)</th><th>Mass of I-131 (g)</th><th>Fraction left</th></tr><tr><td>0</td><td>0</td><td>40.0</td><td>1</td></tr><tr><td>1</td><td>8.021</td><td>20.0</td><td>1/2</td></tr><tr><td>2</td><td>16.042</td><td>10.0</td><td>1/4</td></tr><tr><td>3</td><td>24.063</td><td>5.00</td><td>1/8</td></tr></table>
@@ -116,7 +124,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=e0c466c7e1"></script>
+<script src="site.js?v=617b3c3e87"></script>
 <script src="title-cards.js?v=4c41794b3e"></script>
 <script src="folds.js?v=6d3a58032a"></script>
 <script src="n-decay.js?v=6c5e46a87a"></script>
