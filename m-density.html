@@ -8,6 +8,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=451a9e8f64">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 <link rel="stylesheet" href="setup.css?v=5537514131">
 <link rel="stylesheet" href="math-line.css?v=c3c2145db8">
@@ -173,10 +174,9 @@
     </div>
   </section>
 
-  <p class="bridge">Change the mass and the volume to see how the density changes and whether the object floats in water.</p>
 
   <section class="lab" id="explore">
-    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Density Explorer</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Mass, Volume and Density</h3></div>
     <div class="lab-b">
       <div class="controls"><span class="ctl-label">Mass</span><input type="range" id="dx-m" min="5" max="60" step="1" value="20" style="flex:1;min-width:180px" aria-label="Mass in grams"><span class="score-chip" id="dx-ml"></span></div>
       <div class="controls"><span class="ctl-label">Volume</span><input type="range" id="dx-v" min="5" max="60" step="1" value="25" style="flex:1;min-width:180px" aria-label="Volume in cubic centimeters"><span class="score-chip" id="dx-vl"></span></div>
@@ -221,10 +221,9 @@
     </div>
   </section>
 
-  <p class="bridge">Measure a sample’s mass on the balance and its volume by displacement, then calculate its density.</p>
 
   <section class="lab" id="dlab">
-    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Density Lab: Mass, Volume, Density</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Density Lab</h3></div>
     <div class="lab-b">
       <div id="dl-task"></div>
       <div class="controls"><div class="cy-steps" id="dl-steps" style="margin:0"></div><button class="btn ghost" type="button" id="dl-new" data-keep style="margin-left:auto">Skip</button></div>
@@ -237,10 +236,9 @@
     <div class="labq" id="lq-dlab"></div>
   </section>
 
-  <p class="bridge">Solve for density, mass or volume.</p>
 
   <section class="lab" id="calc">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Density Calculator Practice</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Density Problems</h3></div>
     <div id="dc-host"></div>
   </section>
 
@@ -278,10 +276,9 @@
     </div>
   </section>
 
-  <p class="bridge">Measure the mass and volume of a mystery sample, calculate its density, and identify it.</p>
 
   <section class="lab" id="detective">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Density Detective</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Identifying a Metal by Its Density</h3></div>
     <div class="lab-b">
       <p class="how">Drag the mystery sample onto the balance, then onto the ruler (a block) or into the graduated cylinder (a rock). Record your measurements, do the calculations, and identify the metal.</p>
       <div class="g-top"><div class="g-opts"><div class="steps" id="dd-steps"></div></div><div class="g-btns"><button class="btn ghost" type="button" id="dd-new">New mystery sample</button></div><span class="score-chip" id="dd-score">Solved 0</span></div>
@@ -303,7 +300,7 @@
   <p class="bridge">Identify mystery substances from their melting and boiling points. Check the units: K or °C.</p>
 
   <section class="lab" id="mystery">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Mystery Substance: Melting &amp; Boiling Point Lab</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Identifying an Unknown Substance</h3></div>
     <div class="lab-b">
       <p class="how">The unknown starts frozen solid. Turn on the heat and watch the digital thermometer. Record the temperature while it <b>melts</b> and while it <b>boils</b> (the temperature stays constant during each phase change). Then identify the substance.</p>
       <div class="g-top"><div class="g-opts"><span class="ctl-label">Speed</span><div class="seg" id="ms-speed" role="group" aria-label="Animation speed"><button type="button" data-v="0.4">Slow</button><button type="button" data-v="1" aria-pressed="true">Normal</button></div></div><div class="g-btns"><button class="btn" type="button" id="ms-heat">Turn on the heat</button><button class="btn ghost" type="button" id="ms-restart">Start over</button><button class="btn ghost" type="button" id="ms-new">New unknown</button></div><span class="score-chip" id="ms-score">Solved 0</span></div>
@@ -325,7 +322,9 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=799ecb8989"></script>
+<script src="site.js?v=7110ee5631"></script>
+<script src="title-cards.js?v=5b903c70e9"></script>
+<script src="folds.js?v=5eb27fa9bc"></script>
 <script src="math-line.js?v=bb5dccd09f"></script>
 <script src="setup.js?v=edab9a3b5d"></script>
 <script>(function(){
@@ -604,7 +603,7 @@ A.QSet(A.$("#qs2"),[
 
 
 /* lab questions: what each lab showed */
-A.QSet(A.$("#lq-explore"),[{"type": "mc", "stem": "In the Density Explorer, two samples have the same mass, but sample B has a larger volume. Compared to sample A, sample B has", "choices": ["a higher density", "a lower density", "the same density", "a greater mass"], "ans": 2, "explain": "D = m/V. The same mass in a larger volume gives a lower density."}],{id:"lq-explore",title:"Lab Questions"});
+A.QSet(A.$("#lq-explore"),[{"type": "mc", "stem": "In the Mass, Volume and Density lab, two samples have the same mass, but sample B has a larger volume. Compared to sample A, sample B has", "choices": ["a higher density", "a lower density", "the same density", "a greater mass"], "ans": 2, "explain": "D = m/V. The same mass in a larger volume gives a lower density."}],{id:"lq-explore",title:"Lab Questions"});
 A.QSet(A.$("#lq-dlab"),[{"type": "num", "stem": "A student wants to identify a piece of scrap metal with a mass of 27.0 g. When the metal is placed in a graduated cylinder, the water level rises from 20.0 mL to 30.0 mL. What is its density?", "ans": 2.7, "tol": 0.01, "explain": "V = 30.0 − 20.0 = 10.0 mL. D = 27.0 g ÷ 10.0 mL = 2.70 g/mL.", "unit": "g/mL"}],{id:"lq-dlab",title:"Lab Questions"});
 
 })();</script>

@@ -8,6 +8,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=451a9e8f64">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
@@ -63,7 +64,6 @@ canvas.sim{width:100%;max-width:520px;height:auto;background:#fff;border:1px sol
     </div>
   </section>
 
-  <p class="bridge">Drag particles into the boxes to show how they are arranged in each phase.</p>
 
   <section class="lab" id="particles">
     <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Draw Solids, Liquids and Gases</h3></div>
@@ -138,10 +138,9 @@ canvas.sim{width:100%;max-width:520px;height:auto;background:#fff;border:1px sol
     </div>
   </section>
 
-  <p class="bridge">Change the temperature to see how the motion of the particles changes.</p>
 
   <section class="lab" id="thermo">
-    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Thermometer &amp; Particles</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Temperature and Particle Motion</h3></div>
     <div class="lab-b">
       <p class="how">Drag the slider. The particles are a gas; their speed shows their average kinetic energy.</p>
       <div class="controls"><span class="ctl-label">Temperature</span><input type="range" id="t-r" min="-273.15" max="400" step="0.05" value="25" style="flex:1;min-width:200px" aria-label="Temperature in degrees Celsius"><button class="btn ghost sm" type="button" id="t-0">0 K</button><button class="btn ghost sm" type="button" id="t-std">0 °C</button><button class="btn ghost sm" type="button" id="t-boil">100 °C</button></div>
@@ -217,7 +216,7 @@ canvas.sim{width:100%;max-width:520px;height:auto;background:#fff;border:1px sol
   </section>
 
   <section class="lab" id="forecast">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Phase Forecast</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Predicting the Phase</h3></div>
     <div id="pf-host"></div>
   </section>
 
@@ -264,10 +263,9 @@ canvas.sim{width:100%;max-width:520px;height:auto;background:#fff;border:1px sol
     </div>
   </section>
 
-  <p class="bridge">Add energy to ice and observe the particles, the phase and the temperature while the ice melts and while the water boils.</p>
 
   <section class="lab" id="heat">
-    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Heat It Up</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Heating a Substance</h3></div>
     <div class="lab-b">
       <p class="how">Choose <b>Heat</b> to add energy at a steady rate or <b>Cool</b> to remove it, or drag the <b>teal handle</b> below the curve. Change the pressure to see how the boiling point changes.</p>
       <div class="controls"><span class="ctl-label">Hot plate</span><div class="seg" id="hu-dir" role="group" aria-label="Hot plate"><button type="button" data-v="-1" aria-pressed="false">Cool</button><button type="button" data-v="0" aria-pressed="true">Off</button><button type="button" data-v="1" aria-pressed="false">Heat</button></div><span class="ctl-label">Speed</span><div class="seg" id="hu-speed"><button type="button" data-v="1" aria-pressed="true">Normal</button><button type="button" data-v="4" aria-pressed="false">Fast</button></div><span class="ctl-label">Pressure</span><div class="seg" data-slide="Pressure" id="hu-p"><button type="button" data-v="0.5">0.5 atm</button><button type="button" data-v="1" aria-pressed="true">1 atm</button><button type="button" data-v="2">2 atm</button></div><button class="btn ghost sm" type="button" id="hu-reset">Start over</button></div>
@@ -278,7 +276,6 @@ canvas.sim{width:100%;max-width:520px;height:auto;background:#fff;border:1px sol
     <div class="labq" id="lq-heat"></div>
   </section>
 
-  <p class="bridge">Classify each phase change as absorbing energy or releasing energy.</p>
 
   <section class="lab" id="sort">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Endothermic or Exothermic?</h3></div>
@@ -297,7 +294,9 @@ canvas.sim{width:100%;max-width:520px;height:auto;background:#fff;border:1px sol
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=799ecb8989"></script>
+<script src="site.js?v=7110ee5631"></script>
+<script src="title-cards.js?v=5b903c70e9"></script>
+<script src="folds.js?v=5eb27fa9bc"></script>
 <script src="scale.js?v=3d093b887f"></script>
 <script src="curve.js?v=e5193bebee"></script><script src="controls.js?v=fa8f3cf9f5"></script>
 <script>(function(){
@@ -538,7 +537,7 @@ A.$("#imf-art").innerHTML=(()=>{
 
 /* lab questions: what each lab showed */
 A.QSet(A.$("#lq-thermo"),[{"type": "mc", "stem": "As the thermometer’s temperature was raised, the gas particles", "choices": ["moved more slowly", "moved faster", "moved closer together and stopped", "changed into a different substance"], "ans": 2, "explain": "A higher temperature means a higher average kinetic energy: faster particles."}],{id:"lq-thermo",title:"Lab Questions"});
-A.QSet(A.$("#lq-heat"),[{"type": "mc", "stem": "In Heat It Up, while the ice was melting, the temperature", "choices": ["increased steadily", "decreased", "stayed the same", "rose very quickly"], "ans": 3, "explain": "During a phase change, the added energy goes into separating the particles, so the temperature stays constant."}, {"type": "mc", "stem": "When the pressure was raised to 2 atm, the boiling point of water was", "choices": ["lower than 100 °C", "exactly 100 °C", "higher than 100 °C", "the same as the melting point"], "ans": 3, "explain": "Higher pressure pushes the particles together, so more energy (a higher temperature) is needed to boil the water."}],{id:"lq-heat",title:"Lab Questions"});
+A.QSet(A.$("#lq-heat"),[{"type": "mc", "stem": "In the Heating a Substance lab, while the ice was melting, the temperature", "choices": ["increased steadily", "decreased", "stayed the same", "rose very quickly"], "ans": 3, "explain": "During a phase change, the added energy goes into separating the particles, so the temperature stays constant."}, {"type": "mc", "stem": "When the pressure was raised to 2 atm, the boiling point of water was", "choices": ["lower than 100 °C", "exactly 100 °C", "higher than 100 °C", "the same as the melting point"], "ans": 3, "explain": "Higher pressure pushes the particles together, so more energy (a higher temperature) is needed to boil the water."}],{id:"lq-heat",title:"Lab Questions"});
 
 })();</script>
 <script src="particle-kit.js?v=a309998ebd"></script>
