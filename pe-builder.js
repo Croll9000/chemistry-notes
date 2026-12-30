@@ -206,7 +206,7 @@ const CSS=`
 .peb-pill{position:absolute;display:flex;gap:2px;padding:3px;border-radius:10px;background:#fff;border:1.5px solid var(--peb-line);box-shadow:0 4px 14px rgba(14,95,114,.18)}.peb-pill .peb-ib{border:0}
 .peb-bar{flex:1;min-height:58px;padding:9px 10px 9px 16px;border-top:1.5px solid var(--peb-line);display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:16px;color:var(--peb-body)}
 .peb-bar.good{background:#e3f6ea;color:#00843c;font-weight:600}.peb-bar.bad{background:#fde8e8;color:#c40000;font-weight:600}.peb-bar.ask{background:#fff4d6;color:#8a4b00;font-weight:600}
-.peb-ghost{position:fixed;z-index:99;pointer-events:none;transform:translate(-50%,-50%);font:700 16px "Inter",Arial,sans-serif;color:#1b2328;white-space:nowrap}
+.peb-ghost{position:fixed;z-index:99;pointer-events:none;transform:translate(-50%,-50%);font:700 16px "InterSupSub","Inter",Arial,sans-serif;color:#1b2328;white-space:nowrap}
 .peb-ring{position:absolute;width:0;height:0;z-index:5}
 .peb-ring::before{content:"";position:absolute;left:-106px;top:-106px;width:212px;height:212px;border-radius:50%;background:rgba(245,250,251,.97);border:1.5px solid var(--peb-line);box-shadow:0 8px 28px rgba(14,95,114,.24)}
 .peb-ring button{position:absolute;transform:translate(-50%,-50%);width:54px;height:54px;padding:0;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--peb-line);background:#fff;font-weight:600;font-size:12px;line-height:1.1;color:var(--peb-ink)}

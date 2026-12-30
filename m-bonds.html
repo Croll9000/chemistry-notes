@@ -7,7 +7,7 @@
 <title>Bonds, Molecules & Compounds</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=9cad3a5ef4">
+<link rel="stylesheet" href="site.css?v=5bf6f1c4fb">
 <link rel="stylesheet" href="folds.css?v=c8eb89716c">
 <link rel="stylesheet" href="boxes.css?v=ea099599a5">
 </head>
@@ -250,13 +250,13 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=ce3cec3110"></script>
-<script src="title-cards.js?v=5ad56f7a29"></script>
+<script src="site.js?v=a2f4e61836"></script>
+<script src="title-cards.js?v=78e3575d80"></script>
 <script src="folds.js?v=73fba54c4b"></script>
 <script>(function(){
 
 const A=AS, U=A.U1;
-const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||"middle"}" font-family="Inter,Arial" font-size="${o.fs||14}" font-weight="${o.fw||700}" fill="${o.c||"#1b2328"}">${t}</text>`;
+const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||"middle"}" font-family="InterSupSub,Inter,Arial" font-size="${o.fs||14}" font-weight="${o.fw||700}" fill="${o.c||"#1b2328"}">${t}</text>`;
 const mol=(f,r,w,h,lbl)=>{ const R=U.particleRadius(f)*r+3; if(R*2>h){ r=r*(h/2-3)/(U.particleRadius(f)*r); } return `<svg viewBox="${-w/2} ${-h/2} ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${lbl||f}">${U.particleSVG(0,0,r,f,true)}</svg>`; };
 const NAMES={H2:"hydrogen",O2:"oxygen",N2:"nitrogen",Cl2:"chlorine",O3:"ozone",H2O:"water",H2O2:"hydrogen peroxide",CO2:"carbon dioxide",CO:"carbon monoxide",CH4:"methane",NH3:"ammonia",HCl:"hydrogen chloride",F2:"fluorine",Br2:"bromine",I2:"iodine"};
 
@@ -290,7 +290,7 @@ A.$("#dia-art").innerHTML=(()=>{ const C={x:150,y:128}; const N=[[150,44,1],[78,
   N.forEach(([x,y])=>s+=`<line x1="${C.x}" y1="${C.y}" x2="${x}" y2="${y}" stroke="#1b2328" stroke-width="5"/>`);
   N.slice().sort((a,b)=>a[2]-b[2]).forEach(([x,y,sc])=>s+=U.atom(x,y,15*sc,"C"));
   s+=U.atom(C.x,C.y,17,"C")+`<circle cx="${C.x}" cy="${C.y}" r="23" fill="none" stroke="#e07b00" stroke-width="3"/>`;
-  s+=`<text x="150" y="240" text-anchor="middle" font-family="Inter,Arial" font-size="12" font-weight="700" fill="#5f6b72">circled carbon: 4 bonds · dashed bonds continue</text>`;
+  s+=`<text x="150" y="240" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="12" font-weight="700" fill="#5f6b72">circled carbon: 4 bonds · dashed bonds continue</text>`;
   return s+`</svg><b style="color:var(--ink)">Diamond</b><span class="muted">every carbon bonded to 4 others in a 3-D network</span>`; })();
 A.$("#gra-art").innerHTML=(()=>{
   const R=28, sq=.45, V=new Map(), E=new Set();
@@ -302,7 +302,7 @@ A.$("#gra-art").innerHTML=(()=>{
   const verts=[...V.values()];
   layer.forEach((y0,L)=>{ if(L<2) verts.filter(p=>Math.abs(p[1])<1).forEach(p=>{ const [x,y]=P(p,y0); s+=`<line x1="${x}" y1="${y}" x2="${x}" y2="${y+92}" stroke="#7a8a90" stroke-width="2" stroke-dasharray="4 4"/>`; }); });
   layer.forEach(y0=>{ E.forEach(e=>{ const [a,b]=e.split("|").map(k=>P(V.get(k),y0)); s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#1b2328" stroke-width="3"/>`; }); verts.slice().sort((a,b)=>a[1]-b[1]).forEach(p=>{ const [x,y]=P(p,y0); s+=U.atom(x,y,9,"C"); }); });
-  s+=`<text x="398" y="${layer[0]+86}" text-anchor="end" font-family="Inter,Arial" font-size="12" font-weight="700" fill="#5f6b72">weak forces</text><text x="398" y="${layer[0]+100}" text-anchor="end" font-family="Inter,Arial" font-size="12" font-weight="700" fill="#5f6b72">between layers</text>`;
+  s+=`<text x="398" y="${layer[0]+86}" text-anchor="end" font-family="InterSupSub,Inter,Arial" font-size="12" font-weight="700" fill="#5f6b72">weak forces</text><text x="398" y="${layer[0]+100}" text-anchor="end" font-family="InterSupSub,Inter,Arial" font-size="12" font-weight="700" fill="#5f6b72">between layers</text>`;
   return s+`</svg><b style="color:var(--ink)">Graphite</b><span class="muted">flat sheets of hexagons held together weakly, so they slide past each other</span>`; })();
 
 /* ---------- Break a bond ---------- */

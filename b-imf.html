@@ -7,9 +7,9 @@
 <title>Intermolecular Forces</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=9cad3a5ef4">
+<link rel="stylesheet" href="site.css?v=5bf6f1c4fb">
 <link rel="stylesheet" href="folds.css?v=c8eb89716c">
-<link rel="stylesheet" href="lewis-builder.css?v=d5b9f1084a">
+<link rel="stylesheet" href="lewis-builder.css?v=3be0b650fc">
 <link rel="stylesheet" href="boxes.css?v=ea099599a5">
 </head>
 <body>
@@ -186,10 +186,10 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=ce3cec3110"></script>
-<script src="title-cards.js?v=5ad56f7a29"></script>
+<script src="site.js?v=a2f4e61836"></script>
+<script src="title-cards.js?v=78e3575d80"></script>
 <script src="folds.js?v=73fba54c4b"></script>
-<script src="lewis-builder.js?v=06be1182f8"></script>
+<script src="lewis-builder.js?v=902d95d245"></script>
 <script>(function(){
 
 const A=AS, B=A.U4;
@@ -197,12 +197,12 @@ let t0=performance.now();
 const live=(id,k,o)=>{ const el=A.$(id); const f=()=>{ if(el.isConnected) el.innerHTML=B.imfScene(k,Object.assign({t:(performance.now()-t0)/1000},o)); setTimeout(f,110); }; f(); };
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px" id="hero-live"></div>`; live("#hero-live","H2O",{w:300,h:190});
 /* intra vs inter: two water molecules */
-A.$("#intra-art").dataset.old=1; const _old_intra=(()=>{ const m=B.molG("H2O"); return `<svg viewBox="0 0 420 200" width="420" style="max-width:100%;height:auto" role="img" aria-label="Two water molecules: bonds inside each molecule are intramolecular; the attraction between them is intermolecular"><rect width="420" height="200" fill="#fff"/><g transform="translate(140 100) scale(2)">${m.g}</g><g transform="translate(300 100) scale(2)">${m.g}</g><line x1="166" y1="100" x2="258" y2="78" stroke="#E00000" stroke-width="3" stroke-dasharray="6 5"/><text x="214" y="50" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="800" fill="#c40000">intermolecular force</text><path d="M108 150L120 120" stroke="#1b2328" stroke-width="2"/><text x="96" y="168" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="800">intramolecular force</text><text x="96" y="184" text-anchor="middle" font-family="Inter,Arial" font-size="12" fill="#5f6b72">(covalent bond)</text></svg>`; })();
+A.$("#intra-art").dataset.old=1; const _old_intra=(()=>{ const m=B.molG("H2O"); return `<svg viewBox="0 0 420 200" width="420" style="max-width:100%;height:auto" role="img" aria-label="Two water molecules: bonds inside each molecule are intramolecular; the attraction between them is intermolecular"><rect width="420" height="200" fill="#fff"/><g transform="translate(140 100) scale(2)">${m.g}</g><g transform="translate(300 100) scale(2)">${m.g}</g><line x1="166" y1="100" x2="258" y2="78" stroke="#E00000" stroke-width="3" stroke-dasharray="6 5"/><text x="214" y="50" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="14" font-weight="800" fill="#c40000">intermolecular force</text><path d="M108 150L120 120" stroke="#1b2328" stroke-width="2"/><text x="96" y="168" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="14" font-weight="800">intramolecular force</text><text x="96" y="184" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="12" fill="#5f6b72">(covalent bond)</text></svg>`; })();
 A.$("#rank-art").innerHTML=B.imfStrengthArt();
 const anim=(id,fn)=>{ const el=A.$(id); const f=()=>{ if(!el.isConnected) return; el.innerHTML=fn((performance.now()-t0)/1000); setTimeout(f,60); }; f(); };
 anim("#intra-art",B.intraArt); anim("#id-art",t=>B.ionDipoleArt(t,{w:460,h:250}));
 live("#hb-art","H2O",{w:420,h:220}); live("#dd-art","HCl",{w:420,h:220}); anim("#ldf-art",t=>B.ldfArt(t/2.8));
-anim("#size-art",B.sizeArt); const _old_size=`<svg viewBox="0 0 420 170" width="420" style="max-width:100%;height:auto" role="img" aria-label="F2 is small with a small electron cloud; Br2 is larger with a larger electron cloud"><rect width="420" height="170" fill="#fff"/><g transform="translate(110 75)"><ellipse rx="40" ry="26" fill="#d9ecf7"/>${B.molG("F2").g}</g><g transform="translate(300 75)"><ellipse rx="66" ry="42" fill="#d9ecf7"/>${B.molG("Br2").g}</g><text x="110" y="140" text-anchor="middle" font-family="Inter,Arial" font-size="15" font-weight="800">F₂: gas at STP</text><text x="300" y="150" text-anchor="middle" font-family="Inter,Arial" font-size="15" font-weight="800">Br₂: liquid at STP</text><text x="110" y="158" text-anchor="middle" font-family="Inter,Arial" font-size="12" fill="#5f6b72">small electron cloud</text><text x="300" y="166" text-anchor="middle" font-family="Inter,Arial" font-size="12" fill="#5f6b72">large electron cloud</text></svg>`;
+anim("#size-art",B.sizeArt); const _old_size=`<svg viewBox="0 0 420 170" width="420" style="max-width:100%;height:auto" role="img" aria-label="F2 is small with a small electron cloud; Br2 is larger with a larger electron cloud"><rect width="420" height="170" fill="#fff"/><g transform="translate(110 75)"><ellipse rx="40" ry="26" fill="#d9ecf7"/>${B.molG("F2").g}</g><g transform="translate(300 75)"><ellipse rx="66" ry="42" fill="#d9ecf7"/>${B.molG("Br2").g}</g><text x="110" y="140" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="15" font-weight="800">F₂: gas at STP</text><text x="300" y="150" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="15" font-weight="800">Br₂: liquid at STP</text><text x="110" y="158" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="12" fill="#5f6b72">small electron cloud</text><text x="300" y="166" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="12" fill="#5f6b72">large electron cloud</text></svg>`;
 B.NameForce(A.$("#nf-host"));
 B.RankForces(A.$("#rk-host"));
 B.OrientWater(A.$("#ow-host"));

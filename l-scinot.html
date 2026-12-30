@@ -7,7 +7,7 @@
 <title>Scientific Notation</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=9cad3a5ef4">
+<link rel="stylesheet" href="site.css?v=5bf6f1c4fb">
 <link rel="stylesheet" href="folds.css?v=c8eb89716c">
 <link rel="stylesheet" href="boxes.css?v=ea099599a5">
 </head>
@@ -17,14 +17,14 @@
 .anat .pc{display:flex;flex-direction:column;align-items:center;gap:4px}
 .anat .pc b{font-size:46px;font-weight:600;line-height:1}
 .anat .pc sup{font-size:26px}
-.anat .pc span{font-family:Inter,Arial;font-size:13px;font-weight:700;border-top:3px solid;padding-top:3px;white-space:nowrap}
+.anat .pc span{font-family:InterSupSub,Inter,Arial;font-size:13px;font-weight:700;border-top:3px solid;padding-top:3px;white-space:nowrap}
 .hop{width:100%;max-width:560px;height:auto;display:block;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:10px}
 .dh-num{white-space:nowrap;min-width:0;font-size:44px;color:var(--ink);text-align:center;letter-spacing:.02em;min-height:64px}
 .dh-num .dpt{color:#E00000;font-weight:800}
 .dh-num sup{font-size:.6em}
 .calc-tip{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
 @media (max-width:700px){.calc-tip{grid-template-columns:1fr;justify-items:center}}
-.keys{display:flex;gap:6px;flex-wrap:wrap;font-family:Inter,Arial;font-weight:800}
+.keys{display:flex;gap:6px;flex-wrap:wrap;font-family:InterSupSub,Inter,Arial;font-weight:800}
 .keys span{border:2px solid #1b2328;border-radius:7px;padding:6px 10px;background:#fff;min-width:36px;text-align:center}
 .keys span.hl{background:#ffe9a8}
 </style>
@@ -154,8 +154,8 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=ce3cec3110"></script>
-<script src="title-cards.js?v=5ad56f7a29"></script>
+<script src="site.js?v=a2f4e61836"></script>
+<script src="title-cards.js?v=78e3575d80"></script>
 <script src="folds.js?v=73fba54c4b"></script>
 <script>(function(){
 
@@ -173,7 +173,7 @@ function withCommas(s){ const [a,b]=s.split("."); return a.replace(/\B(?=(\d{3})
 function hopFig(chars,from,to,label){ /* chars: digits only; from/to: number of digits left of the point */
   const n=chars.length, W=Math.max(300,n*30+60), x0=(W-n*30)/2, X=i=>x0+i*30, Y=88;
   let s=`<svg class="hop" viewBox="0 0 ${W} 120" role="img" aria-label="${label}">`;
-  chars.split("").forEach((c,i)=>{ s+=T(X(i)+15,Y,c,{fs:30,fw:500,ff:"Inter,Arial"}); });
+  chars.split("").forEach((c,i)=>{ s+=T(X(i)+15,Y,c,{fs:30,fw:500,ff:"InterSupSub,Inter,Arial"}); });
   const dir=to>from?1:-1; let k=0;
   for(let p=from;p!==to;p+=dir){ k++; const a=X(p), b=X(p+dir), mid=(a+b)/2; s+=`<path d="M${a} ${Y-28}Q${mid} ${Y-56} ${b} ${Y-28}" fill="none" stroke="#2E75D6" stroke-width="2"/><path d="M${b} ${Y-28}l${-dir*7} -5M${b} ${Y-28}l${-dir*2} -8" stroke="#2E75D6" stroke-width="2"/>`+T(mid,Y-50,k,{fs:12,c:"#2E75D6"}); }
   s+=`<circle cx="${X(from)}" cy="${Y+4}" r="4.5" fill="#9aa7ad"/><circle cx="${X(to)}" cy="${Y+4}" r="5.5" fill="#E00000"/>`;
@@ -202,7 +202,7 @@ A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:1
   function fit(){ ["#dh-orig","#dh-num"].forEach(q=>{ const e=A.$(q); e.style.fontSize=e.style.letterSpacing=""; const w=Math.min(e.clientWidth,e.parentElement.clientWidth-32)-8, r=document.createRange(); r.selectNodeContents(e);
     for(let i=0;i<4;i++){ const t=r.getBoundingClientRect().width; if(!w||t<=w) break; e.style.letterSpacing="0"; const fs=parseFloat(getComputedStyle(e).fontSize); e.style.fontSize=Math.max(13,Math.floor(fs*w/t))+"px"; } }); }
   window.addEventListener("resize",fit); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fit);
-  function draw(){ const v=view(); A.$("#dh-orig").innerHTML=`<span class="muted" style="font-size:16px;font-family:Inter;display:block">Starting number:</span> ${withCommas(orig)}`;
+  function draw(){ const v=view(); A.$("#dh-orig").innerHTML=`<span class="muted" style="font-size:16px;font-family:InterSupSub,Inter;display:block">Starting number:</span> ${withCommas(orig)}`;
     A.$("#dh-num").innerHTML=`${withCommas(v.left)}<span class="dpt">.</span>${v.right}${k!==0||true?` × 10<sup style="color:#E00000">${k<0?"−"+(-k):k}</sup>`:""}`;
     const ok=v.val>=1&&v.val<10;
     if(ok) msg(`✔ That’s scientific notation: one nonzero digit in front of the decimal point. ${withCommas(orig)} = ${v.left}${v.right?"."+v.right:""} × 10<sup>${k<0?"−"+(-k):k}</sup>. ${k>0?"The decimal moved left, so the exponent is positive (a large number).":k<0?"The decimal moved right, so the exponent is negative (a small number).":"No hops needed: the exponent is 0."}`,"good");

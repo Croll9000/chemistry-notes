@@ -1,19 +1,19 @@
 /* naming.css: the look of AS.NAMING (naming.js). Blue = parent chain, gold = ending (functional group or multiple bond), green = branches. The step cards use work.css */
-.nm-n{font:600 22px/1.3 var(--f-body,Inter,Arial,sans-serif);white-space:nowrap}
+.nm-n{font:600 22px/1.3 var(--f-body,InterSupSub,Inter,Arial,sans-serif);white-space:nowrap}
 .nm-n i{font-style:normal}.nm-c{color:#005ea3}.nm-e{color:#8a5a00}.nm-b{color:#00702f}
-.nm-t{font:400 17px/1.45 var(--f-body,Inter,Arial,sans-serif);text-wrap:balance}.nm-t b{font-weight:700}.nm-t+.nm-t{margin-top:4px}
+.nm-t{font:400 17px/1.45 var(--f-body,InterSupSub,Inter,Arial,sans-serif);text-wrap:balance}.nm-t b{font-weight:700}.nm-t+.nm-t{margin-top:4px}
 .nm-do{gap:8px}.nm-do svg{display:block}
 .nm-two{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 26px;width:100%}
 .nm-two figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;max-width:100%}
-.nm-two figcaption{color:#1b2328;font:400 16px/1.4 var(--f-body,Inter,Arial,sans-serif)}
+.nm-two figcaption{color:#1b2328;font:400 16px/1.4 var(--f-body,InterSupSub,Inter,Arial,sans-serif)}
 .nm-do .nm-mk{display:inline-block;width:18px;height:18px;margin-right:6px;vertical-align:-3px}
 /* rules: the step at the left and how to do it at the right */
-.nm-key{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin:10px 0 0;font:400 14px/1.4 var(--f-body,Inter,Arial,sans-serif)}
+.nm-key{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin:10px 0 0;font:400 14px/1.4 var(--f-body,InterSupSub,Inter,Arial,sans-serif)}
 .nm-key span::before{content:"";display:inline-block;width:18px;height:12px;margin-right:6px;border-radius:6px;vertical-align:-1px;background:var(--k)}
 /* the parts of a name, with what each one means under it */
 .nm-ana{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 8px;margin:4px 0}
 .nm-ana>div{display:flex;flex-direction:column;align-items:center;gap:4px;max-width:200px;padding:8px 12px;border:1.5px solid #cfdde1;border-radius:8px;background:#fff;text-align:center;font-size:14px;line-height:1.35}
-.nm-ana b{font:600 26px/1.2 var(--f-body,Inter,Arial,sans-serif)}
+.nm-ana b{font:600 26px/1.2 var(--f-body,InterSupSub,Inter,Arial,sans-serif)}
 /* the game */
 .nm-pic{display:flex;justify-content:center;padding:4px 0}.nm-pic svg{overflow:visible}
 .nm-hit{fill:transparent;cursor:pointer}.nm-g:focus{outline:none}.nm-g:hover .nm-hit{fill:#40bad2;fill-opacity:.22}.nm-g:focus-visible .nm-hit{stroke:#1b2328;stroke-width:2.5}.nm-on .nm-hit{fill:#40bad2;fill-opacity:.35;stroke:#0e5f72;stroke-width:2.5}
@@ -24,10 +24,10 @@
 .nm-no{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:var(--teal-deep,#1f8fa8);color:#fff;font-weight:700}
 .nm-ok .nm-no{background:#00843c}
 .nm-q{font-weight:600;font-size:18px}.nm-a{margin-top:4px}.nm-a .nm-n{font-size:20px}
-.nm-in{display:block;margin-top:8px;width:min(420px,100%);box-sizing:border-box;height:44px;padding:6px 12px;border:2px solid #7d8a92;border-radius:8px;background:#fff;color:#1b2328;font:400 18px var(--f-body,Inter,Arial,sans-serif)}
+.nm-in{display:block;margin-top:8px;width:min(420px,100%);box-sizing:border-box;height:44px;padding:6px 12px;border:2px solid #7d8a92;border-radius:8px;background:#fff;color:#1b2328;font:400 18px var(--f-body,InterSupSub,Inter,Arial,sans-serif)}
 .nm-in:focus{outline:2px solid #40bad2;outline-offset:1px}.nm-in.no{border-color:#c40000;background:#fde8e8}
 .nm-cl{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.nm-cl button{min-height:40px;padding:6px 16px;border:2px solid #40bad2;border-radius:8px;background:#fff;color:#0e5f72;font:600 16px var(--f-body,Inter,Arial,sans-serif);cursor:pointer}
+.nm-cl button{min-height:40px;padding:6px 16px;border:2px solid #40bad2;border-radius:8px;background:#fff;color:#0e5f72;font:600 16px var(--f-body,InterSupSub,Inter,Arial,sans-serif);cursor:pointer}
 .nm-cl button[aria-pressed=true]{background:#cdeaf3;border-color:#0e5f72}
 @media(max-width:560px){.nm-n{font-size:19px;white-space:normal}.nm-ana>div{max-width:145px;padding:6px 8px}.nm-ana b{font-size:22px}.nm-two{gap:12px}}
 .nm-nb{white-space:nowrap}

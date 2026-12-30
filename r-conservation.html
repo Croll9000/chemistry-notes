@@ -7,7 +7,7 @@
 <title>Conservation Laws</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=9cad3a5ef4">
+<link rel="stylesheet" href="site.css?v=5bf6f1c4fb">
 <link rel="stylesheet" href="folds.css?v=c8eb89716c">
 <link rel="stylesheet" href="boxes.css?v=ea099599a5">
 </head>
@@ -167,15 +167,15 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=ce3cec3110"></script>
-<script src="title-cards.js?v=5ad56f7a29"></script>
+<script src="site.js?v=a2f4e61836"></script>
+<script src="title-cards.js?v=78e3575d80"></script>
 <script src="folds.js?v=73fba54c4b"></script>
 <script>(function(){
 
 const A=AS, R=A.U5, B=A.U4, sub=R.sub;
 /* a two-pan balance: reactant particles on the left pan, product particles on the right pan, level */
 const scaleSVG=(L,Rt,tilt=0,o={})=>{ const W=o.w||480, H=o.h||240, cx=W/2, a=tilt*Math.PI/180, arm=150, ly=60+Math.sin(-a)*arm, ry=60+Math.sin(a)*arm;
-  const pan=(x,y,items,lab)=>`<path d="M${x} ${y}V${y+44}" stroke="#5f6b72" stroke-width="2"/><path d="M${x-62} ${y+44}h124l-14 18h-96z" fill="#cfd8dc" stroke="#5f6b72" stroke-width="2"/>${items}<text x="${x}" y="${y+84}" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="800" fill="#1b2328">${lab}</text>`;
+  const pan=(x,y,items,lab)=>`<path d="M${x} ${y}V${y+44}" stroke="#5f6b72" stroke-width="2"/><path d="M${x-62} ${y+44}h124l-14 18h-96z" fill="#cfd8dc" stroke="#5f6b72" stroke-width="2"/>${items}<text x="${x}" y="${y+84}" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="13" font-weight="800" fill="#1b2328">${lab}</text>`;
   return `<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="${o.label||"A balance: the reactants and the products have the same mass"}"><rect width="${W}" height="${H}" fill="#fff"/><path d="M${cx-40} ${H-14}h80l-30 -16h-20z" fill="#9aa7ad"/><path d="M${cx} ${H-30}V64" stroke="#5f6b72" stroke-width="6"/><path d="M${cx} 56l-9 14h18z" fill="#5f6b72"/><line x1="${cx-arm}" y1="${ly}" x2="${cx+arm}" y2="${ry}" stroke="#1b2328" stroke-width="5" stroke-linecap="round"/>${pan(cx-arm,ly,L,o.l||"Reactants")}${pan(cx+arm,ry,Rt,o.r||"Products")}</svg>`; };
 const onPan=(x,y,f,n)=>{ let s=""; for(let i=0;i<n;i++){ const c=n===1?0:(i-(n-1)/2)*40; s+=R.molSVG(f,x+c,y,{k:.85}); } return s; };
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${scaleSVG(onPan(78,90,"H2",2)+onPan(150,90,"O2",1),onPan(390,90,"H2O",2),0,{w:480,h:200,l:"2H₂ + O₂",r:"2H₂O"})}</div>`;
@@ -202,13 +202,13 @@ A.$("#energy-art").innerHTML=`<div class="en-cards"><div class="en-card en-exo">
 (function(){ const el=A.$("#charge-art"); const t0=performance.now(); const P=(t,n,q)=>({t,n,q});
   el.innerHTML=`<div class="ch-wrap"><div class="ch-anim"></div><div class="ch-side"><div class="rp-eq" style="font-size:22px"><span class="rp-side rp-r"><span class="rp-f"><span class="rp-co">3</span>Ag<sup>+</sup> + Al</span><span class="rp-br"></span><small>Reactants</small></span><span class="rp-ar">→</span><span class="rp-side rp-p"><span class="rp-f">Al<sup>3+</sup> + <span class="rp-co">3</span>Ag</span><span class="rp-br"></span><small>Products</small></span></div><div class="tbl-wrap">${R.chargeTable([P("Ag",3,1),P("Al",1,0)],[P("Al",1,3),P("Ag",3,0)])}</div></div></div>`;
   const svgBox=el.querySelector(".ch-anim");
-  const ion=(x,y,s,q)=>`${R.atom(x,y,s,{r:17})}${q?`<text x="${x+16}" y="${y-12}" font-family="Inter,Arial" font-size="13" font-weight="800" fill="#c40000">${q}</text>`:""}`;
+  const ion=(x,y,s,q)=>`${R.atom(x,y,s,{r:17})}${q?`<text x="${x+16}" y="${y-12}" font-family="InterSupSub,Inter,Arial" font-size="13" font-weight="800" fill="#c40000">${q}</text>`:""}`;
   function draw(){ if(!el.isConnected) return; const u=((performance.now()-t0)/1000%6)/6, mv=Math.max(0,Math.min(1,(u-.25)/.45));
     let s=`<svg viewBox="0 0 310 230" width="310" style="max-width:100%;height:auto" role="img" aria-label="Three electrons move from an aluminum atom to three silver ions"><rect width="310" height="230" fill="#fff"/>`;
     const cu=[[80,60],[80,120],[80,180]], fe=[230,120];
     cu.forEach(([x,y])=>s+=ion(x,y,"Ag",mv<1?"+":"")); s+=ion(fe[0],fe[1],"Al",mv>=1?"3+":"");
     cu.forEach(([x,y],i)=>{ const sx=fe[0]+26, sy=fe[1]+(i-1)*14, ex=x+22, ey=y; if(mv>0&&mv<1){ const px=sx+(ex-sx)*mv, py=sy+(ey-sy)*mv-Math.sin(mv*Math.PI)*30; s+=A.P.electron(px,py,6); } else if(mv===0) s+=A.P.electron(sx,sy,6); });
-    s+=`<text x="155" y="24" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="800">${mv<=0?"Before: 3Ag⁺ + Al":mv<1?"3 electrons move from Al to the Ag⁺ ions":"After: Al³⁺ + 3Ag"}</text>`;
+    s+=`<text x="155" y="24" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="13" font-weight="800">${mv<=0?"Before: 3Ag⁺ + Al":mv<1?"3 electrons move from Al to the Ag⁺ ions":"After: Al³⁺ + 3Ag"}</text>`;
     svgBox.innerHTML=s+`</svg>`; setTimeout(()=>requestAnimationFrame(draw),40); }
   draw(); })();
 /* Is charge conserved? fill a charge table for each side */
@@ -248,7 +248,7 @@ A.QSet(A.$("#qs"),[
 ],{id:"cons"});
 
 })();</script>
-<script src="particle-kit.js?v=8d5be8597f"></script>
+<script src="particle-kit.js?v=9aa73c8f14"></script>
 <script src="particle-builder.js?v=a41fdec383"></script>
 <script src="particle-questions.js?v=8d09a14547"></script>
 <script>AS.PBOX.quiz(document.getElementById("pb-host"),AS.PBOX.SETS["r-conservation"],{key:"particle-builder-r-conservation",free:false});</script>
