@@ -7,11 +7,12 @@
 <title>Molar Volume</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=78e24bd7d9">
-<link rel="stylesheet" href="boxes.css?v=ea099599a5">
-<link rel="stylesheet" href="setup.css?v=b36d55cbda">
-<link rel="stylesheet" href="math-line.css?v=927ce490e0">
-<link rel="stylesheet" href="work.css?v=9014780269">
+<link rel="stylesheet" href="site.css?v=e780c330d4">
+<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
+<link rel="stylesheet" href="setup.css?v=5537514131">
+<link rel="stylesheet" href="math-line.css?v=c3c2145db8">
+<link rel="stylesheet" href="work.css?v=7abc4132be">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
 </head>
 <body>
 <main class="wrap">
@@ -100,9 +101,17 @@
   <p class="bridge">Use 22.4 L as the conversion factor.</p>
 
   <section class="lab" id="conv">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Mole–Volume Converter</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Converting Moles and Volume</h3></div>
     <div id="mv-host"></div>
   </section>
+
+
+  <section class="lab" id="particles">
+    <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Draw Equal Volumes of Gas</h3></div>
+    <div class="lab-b" id="pb-host"></div>
+  </section>
+
+
 
     <section class="lab" id="vocab">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
@@ -115,10 +124,11 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=0bdf1bae04"></script>
-<script src="math-line.js?v=0de38dbe3b"></script>
+<script src="site.js?v=6365168a5f"></script>
+<script src="title-cards.js?v=1e1bcfbeed"></script><script src="folds.js?v=8db1ba52e2"></script>
+<script src="math-line.js?v=bb5dccd09f"></script>
 <script src="setup.js?v=8f440d10c6"></script>
-<script src="work.js?v=0369c57f3d"></script><script>AS.WORK.use()</script>
+<script src="work.js?v=10999041af"></script><script>AS.WORK.use()</script>
 <script>(function(){
 
 const A=AS, S=A.U6;
@@ -141,12 +151,26 @@ A.STO.Volumes(A.$("#av-host"),{questions:A.$("#av-q")});
 A.VocabCheck(A.$("#vc-host"),[{"s": "Equal volumes of gas at the same pressure and temperature contain the same number of molecules. This is ___.", "a": "avogadro’s law"}, {"s": "One mole of any gas at STP occupies ___ liters.", "a": "22.4"}, {"s": "STP stands for standard temperature and ___.", "a": "pressure"}]);
 A.QSet(A.$("#qs"),[
  {type:"mc",stem:"At STP, which sample contains the same number of molecules as 22.4 L of O<sub>2</sub>(g)?",choices:["11.2 L of N<sub>2</sub>(g)","22.4 L of CO<sub>2</sub>(g)","44.8 L of H<sub>2</sub>(g)","32.0 L of He(g)"],ans:2,explain:"Avogadro’s law: equal volumes at the same temperature and pressure contain equal numbers of particles."},
- {type:"text",stem:"A chip factory uses 2.50 moles of N<sub>2</sub> gas to fill bags of chips. What volume does the gas occupy at STP?",unit:"L",width:120,check:v=>A.lenient(v,56.0,{sf:3}),explain:"2.50 mol × 22.4 L/mol = 56.0 L."},
+ {type:"text",stem:"A chip factory uses 2.50 moles of N<sub>2</sub> gas to fill bags of chips. What volume does the gas occupy at STP?",unit:"L",width:120,check:v=>A.lenient(v,56.0,{sf:3,calc:{t:[2.5,22.4],N:3,sf:3}}),explain:"2.50 mol × 22.4 L/mol = 56.0 L."},
  {type:"mc",stem:"A student collects the gas from a bottle of soda and gets 5.60 L of CO<sub>2</sub> gas at STP. How many moles of CO<sub>2</sub> did the student collect?",choices:["0.250 mol","4.00 mol","5.60 mol","125 mol"],ans:1,explain:"5.60 L ÷ 22.4 L/mol = 0.250 mol."},
  {type:"mc",stem:"Standard temperature and pressure (STP) is",choices:["0 K and 1 atm","273.15 K and 1 atm","298 K and 1 atm","273.15 K and 0 atm"],ans:2,explain:"STP is 273.15 K (0 °C) and 1 atm."},
  {type:"cr",stem:"One mole of hydrogen gas and one mole of oxygen gas are each placed in a container at STP. The oxygen has about 16 times the mass of the hydrogen. Explain why the two gases occupy the same volume.",parts:["Explanation"],model:["Both samples contain one mole of molecules (6.02 × 10²³). At the same temperature and pressure, equal numbers of gas particles occupy equal volumes (Avogadro’s law), no matter how heavy the particles are, so each fills 22.4 L."],noCredit:"An answer based on the masses of the gases."}]);
+/* a typed number: x with rounding room, then the common mistakes, then a general hint */
+const H=(v,x,sf,hint,wrong,calc)=>{ const r=A.lenient(v,x,{sf,calc}); if(r!==false) return r; const n=A.parseTyped(String(v)), w=n&&wrong.find(k=>Math.abs(n.v/k[0]-1)<.012); return w?w[1]:hint; };
+A.RegentsSet(A.$("#qs"),[{title:"The Gas from Lake Nyos",intro:"<p>Lake Nyos is a deep lake in Cameroon that sits in an old volcano. Carbon dioxide from below had dissolved in the deep water. In August 1986, about 1.0 × 10<sup>12</sup> liters of CO<sub>2</sub> came out of the lake in one night. The gas flowed down the valleys, and about 1,700 people died. Engineers later put pipes in the lake to let the gas out slowly.</p><div class=\"tbl-wrap\"><table class=\"nt\" style=\"margin:6px auto\"><tr><th>Gas</th><th>Molar mass (g/mol)</th><th>Density at STP (g/L)</th></tr><tr><td>carbon dioxide, CO<sub>2</sub></td><td>44.01</td><td>?</td></tr><tr><td>air (average)</td><td>28.97</td><td>1.29</td></tr></table></div><p class=\"muted\" style=\"font-size:14px;text-align:center;text-indent:0\">Source: <a href=\"https://pubs.usgs.gov/of/1987/0097/report.pdf\" target=\"_blank\" rel=\"noopener\">U.S. Geological Survey, Open-File Report 87-97</a></p>",qs:[
+ {type:"text",stem:"If the CO<sub>2</sub> were at STP, how many moles of CO<sub>2</sub> came out of the lake?",unit:"mol",width:150,check:v=>H(v,4.46e10,2,"Use the molar volume, 22.4 L = 1 mol. Liters must cancel.",[[2.24e13,"You multiplied. Put 22.4 L on the bottom so that liters cancel."]],{t:[1.0e12],b:[22.4],N:2,sf:2}),explain:"(1.0 × 10¹² L) ÷ (22.4 L/mol) = 4.5 × 10¹⁰ mol."},
+ {type:"mc",stem:"One mole of CO<sub>2</sub> has a mass of 44.01 g. What is the density of CO<sub>2</sub> gas at STP?",choices:["0.509 g/L","1.96 g/L","22.4 g/L","986 g/L"],ans:2,why:["Density is mass divided by volume. This is volume divided by mass.","","This is the molar volume, not the density.","Divide the mass by the volume instead of multiplying."],explain:"44.01 g ÷ 22.4 L = 1.96 g/L."},
+ {type:"cr",stem:"Explain why the carbon dioxide flowed down into the valleys instead of rising. Use the densities of CO<sub>2</sub> and air.",parts:["Explanation"],model:["CO₂ has a density of 1.96 g/L at STP, and air has a density of 1.29 g/L. The CO₂ is denser than air, so it sank and stayed near the ground."],noCredit:"An answer that does not compare the two densities."}]}],{fixed:true,start:A.$$("#qs .q").length+1});
 
 })();</script>
+<script src="particle-kit.js?v=60b94b4e04"></script>
+<script src="particle-builder.js?v=b4e5afb4a5"></script>
+<script src="particle-questions.js?v=377e05f705"></script>
+<script>AS.PBOX.quiz(document.getElementById("pb-host"),AS.PBOX.SETS["s-molvolume"],{key:"particle-builder-s-molvolume",free:false});</script>
+<script src="calc-builder.js?v=784824219e"></script>
+<script src="calc-questions.js?v=3472153167"></script>
+<script src="levels.js?v=597ed77e53"></script>
+<script>AS.LEVELS(document.getElementById("conv"),AS.CALCPAD.Q.filter(q=>q.page==="s-molvolume"),"calc-s-molvolume");</script>
 <script>AS.U3.addSources("s-molvolume");AS.completion(document.querySelector(".wrap"),"s-molvolume");AS.chrome("s-molvolume");</script>
 </body>
 </html>

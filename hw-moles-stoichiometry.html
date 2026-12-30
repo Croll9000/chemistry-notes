@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Homework: Moles and Stoichiometry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600;700;800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="hw.css?v=4c4b9399d4">
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="back" href="homework.html">← All Homework</a><div class="eyebrow">Chemistry Homework</div><h1>Moles and Stoichiometry</h1></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+</div>
+<script>
+/* keeps progress if the Chromebook is reset; see save-link.js */
+window.SAVE_LINK={key:"hw-moles-stoichiometry-v1",after:"header.top",
+  count:function(s){return [Object.keys(s.q||{}).filter(function(k){return s.q[k].d;}).length,16];},
+  pack:function(s){s.last=0;s.t=0;if(s.stu)s.stu={};return s;}};
+</script>
+<script src="save-link.js?v=4e2b980d9a"></script>
+<script src="particle-base.js?v=01dc02a424"></script>
+<script src="particle-kit.js?v=60b94b4e04"></script>
+<script src="particle-builder.js?v=b4e5afb4a5"></script>
+<script src="hw-engine.js?v=081c4d8146"></script>
+<script>
+/* Performance expectation: HS-PS1-7, use mathematical representations to support the claim that atoms, and therefore mass, are conserved during a chemical reaction.
+   Average atomic masses are from the 2025 Reference Tables. Molar masses are never printed before a question is finished. */
+(function(){
+var M=HW.M,f=function(x){return M(HW.fm(x));},num=HW.num,mm=HW.mm;
+function link(u,t){return 'Source: <a href="'+u+'" target="_blank" rel="noopener">'+t+"</a>";}
+function src(u,t){return '<span class="pts">'+link(u,t)+"</span>";}
+/* a balanced equation: eqn({C2H2:2,O2:5},{CO2:4,H2O:2}) */
+function side(o){return Object.keys(o).map(function(k){return(o[k]>1?o[k]:"")+HW.fm(k);}).join(" + ");}
+function eqn(a,b){return '<span class="scroll" style="display:block;padding:8px 0">'+M(side(a)+" \u2192 "+side(b))+"</span>";}
+function all(a,b){var o={},k;for(k in a)o[k]=a[k];for(k in b)o[k]=b[k];return o;}
+function u(k,l){return l.map(function(x){return k.map(function(y){return y+" "+x;});}).reduce(function(a,b){return a.concat(b);},[]);}
+/* the sum that gives a molar mass */
+function sum(x){var a=HW.atoms(x),k=Object.keys(a);return k.map(function(e){return(a[e]>1?a[e]+"(":"")+mm(e).toFixed(2)+(a[e]>1?")":"");}).join(" + ");}
+function molar(x,slips){var m=HW.masses(x);return{ans:m[0],also:[m[1],m[2]],unit:"g/mol",units:["g/mol","mol/g","g"],show:m[0].toFixed(2)+" g/mol",ex:M(sum(x)+" = "+m[0].toFixed(2)+" g/mol"),slips:slips,hint:"Count each type of atom in the formula. Then add the average atomic masses of all of the atoms."};}
+function join(a,b){for(var k in b)a[k]=b[k];return a;}
+
+function questions(t){
+ var p=function(a,b,c){return[a,b,c][t];},Q=[],w,q,L,R;
+ /* ---- Part 1 ---- */
+ w=p(["SiO2","silicon dioxide",[[44.09,"Look at the subscript after O. How many oxygen atoms are in the formula?"]]],["HNO3","nitric acid",[[31.02,"Look at the subscript after O. How many oxygen atoms are in the formula?"]]],["PCl3","phosphorus trichloride",[[66.42,"Look at the subscript after Cl. How many chlorine atoms are in the formula?"]]]);
+ Q.push(join({id:"Q1",part:1,level:"Easy",topic:"Molar Mass",type:"calc",stem:"What is the molar mass of "+w[1]+", "+f(w[0])+"?"},molar(w[0],w[2])));
+ w=p(["Ca3(PO4)2","calcium phosphate",8,"PO4",4,2,["6","The 4 and the 2 were added. The subscript 2 means that there are 2 groups of "+f("PO4")+"."],["12","The subscript 3 belongs only to calcium."]],["Mg(NO3)2","magnesium nitrate",6,"NO3",3,2,["5","The 3 and the 2 were added. The subscript 2 means that there are 2 groups of "+f("NO3")+"."],["2","The subscript 2 is the number of "+f("NO3")+" groups. How many oxygen atoms are in each group?"]],["Al2(SO4)3","aluminum sulfate",12,"SO4",4,3,["7","The 4 and the 3 were added. The subscript 3 means that there are 3 groups of "+f("SO4")+"."],["8","The subscript 2 belongs only to aluminum."]]);
+ Q.push({id:"Q2",part:1,level:"Easy",topic:"Molar Mass",type:"mc",g2:1,order:p("2013","1302","3120"),stem:"How many moles of oxygen atoms are in 1 mole of "+w[1]+", "+f(w[0])+"?",
+  ch:[[M(w[2]+" mol")],[M(w[4]+" mol"),"This counts the oxygen in only 1 group of "+f(w[3])+"."],[M(w[6][0]+" mol"),w[6][1]],[M(w[7][0]+" mol"),w[7][1]]],
+  ex:"The subscript outside the parentheses multiplies every atom inside them: "+M(w[5]+" \u00d7 "+w[4]+" = "+w[2]+" mol")+" of oxygen atoms."});
+ var par="Look at the subscript outside the parentheses. It multiplies every atom inside them.";
+ w=p(["Mg(OH)2","magnesium hydroxide",[[41.32,par],[42.33,par],[57.32,par]]],["Cu(OH)2","copper(II) hydroxide",[[80.56,par],[81.57,par],[96.56,par]]],["Zn(NO3)2","zinc nitrate",[[127.39,par],[175.39,par],[141.4,par]]]);
+ Q.push(join({id:"Q3",part:1,level:"Medium",topic:"Molar Mass",type:"calc",stem:"What is the molar mass of "+w[1]+", "+f(w[0])+"?"},molar(w[0],w[2])));
+
+ /* ---- Part 2 ---- */
+ w=p(["Ti","titanium","60.0"],["Si","silicon","12.5"],["W","tungsten","75.0"]);
+ Q.push({id:"Q4",part:2,level:"Easy",topic:"Mole–Mass Conversions",type:"setup",n:1,pre:true,given:[w[2],"g "+w[0]],want:"mol "+w[0],units:["g "+w[0],"mol "+w[0],"atoms "+w[0]],
+  stem:"A sample of "+w[1]+" has a mass of "+w[2]+" g. How many moles of "+w[1]+" are in the sample?"});
+ w=p(["N2O","dinitrogen monoxide","0.250"],["H2S","hydrogen sulfide","0.150"],["SF6","sulfur hexafluoride","0.0750"]);
+ Q.push({id:"Q5",part:2,level:"Easy",topic:"Mole–Mass Conversions",type:"setup",n:1,given:[w[2],"mol "+w[0]],want:"g "+w[0],units:["mol "+w[0],"molecules "+w[0],"g "+w[0]],
+  stem:"What is the mass, in grams, of "+w[2]+" mole of "+w[1]+", "+f(w[0])+"?"});
+ w=p(["CO","CO2","SO2","Cl2"],["NH3","N2","O2","Cl2"],["HF","O2","CO2","SO3"]);
+ Q.push({id:"Q6",part:2,level:"Medium",topic:"Mole–Mass Conversions",type:"mc",g2:1,order:p("1203","3012","2130"),stem:"Each sample has a mass of 10.0 g. Which sample contains the greatest number of molecules?",
+  ch:w.map(function(x,i){return[M("10.0 g "+HW.fm(x)),i===3?"This substance has the largest molar mass, so 10.0 g of it is the smallest number of moles.":"Compare the molar masses. If each molecule has more mass, are more or fewer molecules needed to make 10.0 g?"];}),
+  ex:"The molecules of "+f(w[0])+" have the least mass, so more of them are needed to make 10.0 g. The sample with the smallest molar mass has the most moles and the most molecules."});
+ w=p(["C4H10","butane","7.50"],["C2H2","ethyne","3.25"],["C3H8O","isopropyl alcohol","12.0"]);
+ Q.push({id:"Q7",part:2,level:"Medium",topic:"Multistep Conversions",type:"setup",n:2,given:[w[2],"g "+w[0]],want:"molecules "+w[0],units:["g "+w[0],"mol "+w[0],"molecules "+w[0]],
+  stem:"How many molecules are in "+w[2]+" g of "+w[1]+", "+f(w[0])+"?"});
+
+ /* ---- Part 3 ---- */
+ w=p([{NO:2,O2:1},{NO2:2},{NO:4,O2:2},{NO2:4},["N","O"],"4 to 2 is the same ratio as 2 to 1, so 4 molecules of {NO2} form. The same 4 nitrogen atoms and 8 oxygen atoms are in both boxes."],
+     [{N2:1,O2:1},{NO:2},{N2:3,O2:3},{NO:6},["N","O"],"Each molecule of {N2} forms 2 molecules of {NO}, so 6 molecules of {NO} form. The same 6 nitrogen atoms and 6 oxygen atoms are in both boxes."],
+     [{O3:2},{O2:3},{O3:4},{O2:6},["O","N"],"4 molecules of {O3} are 2 times the 2 molecules in the equation, so 6 molecules of {O2} form. The same 12 oxygen atoms are in both boxes."]);
+ Q.push({id:"Q8",part:3,level:"Medium",topic:"Mole Ratios",type:"model",stem:"The Before box shows the reactants of this reaction:"+eqn(w[0],w[1])+"Draw the After box when the reaction is complete.",
+  q:{ask:"",tray:w[4],boxes:[{name:"Before",lock:true,start:w[2]},{name:"After",want:w[3]}],arrow:true,conserve:true},ex:w[5].replace(/\{(.*?)\}/g,function(_,x){return f(x);})});
+ w=p(["pentane",{C5H12:1,O2:8},{CO2:5,H2O:6},8,5,"8 to 6",6],["ethyne",{C2H2:2,O2:5},{CO2:4,H2O:2},5,4,"5 to 2",2],["heptane",{C7H16:1,O2:11},{CO2:7,H2O:8},11,7,"11 to 8",8]);
+ Q.push({id:"Q9",part:3,level:"Easy",topic:"Mole Ratios",type:"mc",g2:1,order:p("3102","0231","2310"),stem:"The balanced equation shows the combustion of "+w[0]+"."+eqn(w[1],w[2])+"What is the mole ratio of "+f("O2")+" to "+f("CO2")+"?",
+  ch:[[M(w[3]+" to "+w[4])],[M(w[4]+" to "+w[3]),"The numbers are correct, but the order is not. Which substance is first in the question?"],[M(w[5]),"This compares "+f("O2")+" with "+f("H2O")+"."],[M("1 to 1"),"The subscripts show atoms in 1 molecule. Use the coefficients."]],
+  ex:"The coefficients give the mole ratio. There are "+w[3]+" moles of "+f("O2")+" for every "+w[4]+" moles of "+f("CO2")+"."});
+ w=p([{NH3:4,O2:5},{NO:4,H2O:6},"3.20","NH3","H2O"],[{FeS2:4,O2:11},{Fe2O3:2,SO2:8},"2.50","O2","SO2"],[{Fe2O3:2,C:3},{Fe:4,CO2:3},"1.50","C","Fe"]);
+ Q.push({id:"Q10",part:3,level:"Easy",topic:"Mole Ratios",type:"setup",n:1,pre:true,given:[w[2],"mol "+w[3]],want:"mol "+w[4],eq:all(w[0],w[1]),units:u(["mol","g"],[w[3],w[4]]),
+  stem:"The balanced equation for a reaction is shown."+eqn(w[0],w[1])+"How many moles of "+f(w[4])+" are produced when "+w[2]+" moles of "+f(w[3])+" react completely?"});
+ w=p([{SO2:2,O2:1},{SO3:2},"2 moles of "+f("SO2")+" and 1 mole of "+f("O2"),"3 moles of "+f("SO3"),"3 moles of reactants form 2 moles of "+f("SO3")],[{PCl3:1,Cl2:1},{PCl5:1},"1 mole of "+f("PCl3")+" and 1 mole of "+f("Cl2"),"2 moles of "+f("PCl5"),"2 moles of reactants form 1 mole of "+f("PCl5")],[{NO:2,Cl2:1},{NOCl:2},"2 moles of "+f("NO")+" and 1 mole of "+f("Cl2"),"3 moles of "+f("NOCl"),"3 moles of reactants form 2 moles of "+f("NOCl")]);
+ Q.push({id:"Q11",part:3,level:"Medium",topic:"Conservation of Mass",type:"mc",order:p("1023","2301","3210"),stem:"The balanced equation for a reaction is shown."+eqn(w[0],w[1])+"A student claims that "+w[2]+" must form "+w[3]+" because matter is conserved. Which statement describes the error in this claim?",
+  ch:[["Atoms and mass are conserved, but the total number of moles can change."],["The total number of molecules is conserved, but the total number of moles can change.","A mole is a set number of particles. If the number of moles changes, what happens to the number of molecules?"],["Atoms are conserved in this reaction, but mass is not conserved.","Every atom has mass. If all of the atoms are still there, can the mass change?"],["The moles of the reactants should be multiplied instead of added.","The coefficients already show how many moles form."]],
+  ex:"Atoms are rearranged into different molecules. In this reaction, "+w[4]+", and the total mass stays the same."});
+ w=p([{LiOH:2,CO2:1},{Li2CO3:1,H2O:1},"525","LiOH","CO2","Lithium hydroxide removes carbon dioxide from the air that astronauts breathe.","What mass of "+f("CO2")+", in grams, can react with 525 g of "+f("LiOH")+"?",src("https://www.jpl.nasa.gov/edu/resources/lesson-plan/the-air-up-there-making-space-breathable/","NASA/JPL Edu, The Air Up There: Making Space Breathable")],
+     [{TiCl4:1,Mg:2},{Ti:1,MgCl2:2},"75.0","Mg","Ti","Titanium metal is produced from titanium tetrachloride and magnesium.","What mass of "+f("Ti")+", in grams, is produced when 75.0 g of "+f("Mg")+" reacts completely?",src("https://www.osti.gov/servlets/purl/900531","U.S. Department of Energy, Titanium Metal: Extraction to Application")],
+     [{CO2:1,H2:4},{CH4:1,H2O:2},"36.0","H2","H2O","NASA has tested this reaction as a way to use the carbon dioxide on Mars.","What mass of "+f("H2O")+", in grams, is produced when 36.0 g of "+f("H2")+" reacts completely?",src("https://ntrs.nasa.gov/api/citations/20170008840/downloads/20170008840.pdf","NASA, Testing and Modeling of the Mars Atmospheric Processing Module")]);
+ Q.push({id:"Q12",part:3,level:"Hard",topic:"Multistep Conversions",type:"setup",n:3,given:[w[2],"g "+w[3]],want:"g "+w[4],eq:all(w[0],w[1]),units:u(["g","mol"],[w[3],w[4]]),stem:w[5]+eqn(w[0],w[1])+w[6]+w[7]});
+
+ /* ---- Part 4: cluster ---- */
+ Q.push({id:"Q13",part:4,level:"Medium",topic:"Balancing Equations",type:"balance",left:["CO2"],right:["CO","O2"],ans:[2,2,1],stem:"Complete the equation for the reaction in MOXIE. Use the smallest whole-number coefficients.",
+  ex:"There are 2 carbon atoms and 4 oxygen atoms on each side."});
+ w=p([["For every 1 molecule of "+f("O2")+" produced, 2 molecules of "+f("CO")+" are produced."],["Equal numbers of "+f("CO")+" molecules and "+f("O2")+" molecules are produced.","One oxygen atom comes from each molecule of "+f("CO2")+". How many oxygen atoms are in a molecule of "+f("O2")+"?"]],
+     [["For every 1 mole of "+f("O2")+" produced, 2 moles of "+f("CO2")+" are used."],["For every 1 mole of "+f("O2")+" produced, 1 mole of "+f("CO2")+" is used.","One oxygen atom comes from each molecule of "+f("CO2")+". How many oxygen atoms are in a molecule of "+f("O2")+"?"]],
+     [["For every 4 molecules of "+f("CO2")+" used, 2 molecules of "+f("O2")+" are produced."],["For every 4 molecules of "+f("CO2")+" used, 4 molecules of "+f("O2")+" are produced.","One oxygen atom comes from each molecule of "+f("CO2")+". How many oxygen atoms are in a molecule of "+f("O2")+"?"]]);
+ Q.push({id:"Q14",part:4,level:"Medium",topic:"Mole Ratios",type:"mc",order:p("2310","0312","1203"),stem:"Which statement about the reaction in MOXIE is supported by the information provided?",
+  ch:[w[0],w[1],["The mass of "+f("O2")+" produced is equal to the mass of "+f("CO2")+" used.","Carbon monoxide is also produced, and it has mass."],["The total number of atoms decreases as "+f("CO2")+" is used.","Count the atoms on each side of the balanced equation."]],
+  ex:"Each molecule of "+f("CO2")+" loses 1 oxygen atom, and 2 oxygen atoms form 1 molecule of "+f("O2")+". The ratio of "+f("CO2")+" to "+f("CO")+" to "+f("O2")+" is "+M("2 to 2 to 1")+"."});
+ w=p(["9.8","on its 16th run"],["12","in 1 hour at its most efficient"],["122","during the whole mission"]);
+ Q.push({id:"Q15",part:4,level:"Hard",topic:"Multistep Conversions",type:"setup",n:3,sf:p(2,2,3),given:[w[0],"g O2"],want:"g CO2",eq:{CO2:2,CO:2,O2:1},units:u(["g","mol"],["O2","CO2","CO"]),
+  stem:"MOXIE produced "+w[0]+" g of "+f("O2")+" "+w[1]+". What mass of "+f("CO2")+", in grams, was used to produce this oxygen? Use the balanced equation from Question 13."});
+ Q.push({id:"Q16",part:4,level:"Medium",topic:"Conservation of Mass",type:"write",stem:"Explain how the balanced equation shows that mass is conserved in MOXIE. Include the number of each type of atom, or the total mass, on each side of the equation.",
+  parts:["<b>Numerical evidence for both sides of the equation.</b> Either the masses, "+M("88.02 g")+" of "+f("CO2")+" and "+M("56.02 g + 32.00 g")+" of products, or the atoms, 2 carbon and 4 oxygen on each side. Masses from rounded molar masses, such as "+M("88 g")+", are also correct.","<b>A comparison.</b> The total for the reactant is equal to the total for the products.","<b>A reason.</b> The atoms are only rearranged. No atoms are created or destroyed, so the total mass does not change."],
+  sample:"In the balanced equation, 2 moles of "+f("CO2")+" have a mass of 88.02 g. The products are 2 moles of "+f("CO")+", with a mass of 56.02 g, and 1 mole of "+f("O2")+", with a mass of 32.00 g. The total mass of the products is also 88.02 g. The masses are equal because the 2 carbon atoms and 4 oxygen atoms in the reactant are rearranged into new molecules, and no atoms are created or destroyed."});
+ return Q;
+}
+var moxie='<h3>Making Oxygen on Mars</h3><div class="two"><div><p>The atmosphere of Mars is mostly carbon dioxide. MOXIE is an instrument on the <i>Perseverance</i> rover that tested a way to make oxygen from this carbon dioxide. Astronauts could breathe the oxygen and use it to burn rocket fuel for the trip home.</p><p>MOXIE splits carbon dioxide into carbon monoxide and oxygen gas. One oxygen atom is separated from each molecule of carbon dioxide, and these atoms form molecules of '+f("O2")+'.</p><table class="dt"><caption>Oxygen Produced by MOXIE</caption><tr><th>Time</th><th>Mass of '+HW.fm("O2")+' (g)</th></tr><tr><td>Most in 1 hour</td><td>12</td></tr><tr><td>16th run</td><td>9.8</td></tr><tr><td>Whole mission</td><td>122</td></tr></table></div><figure><img src="hw-moxie.jpg" alt="The gold-plated MOXIE instrument inside the rover, with white tubes and wires connected to its top" width="720" height="540"><figcaption>MOXIE inside the rover. The largest white tube takes in the carbon dioxide.<br><span class="src">Photo: <a href="https://images.nasa.gov/details/PIA24203" target="_blank" rel="noopener">NASA/JPL-Caltech</a></span></figcaption></figure></div><p class="src">'+link("https://www.nasa.gov/missions/mars-2020-perseverance/nasas-oxygen-generating-experiment-moxie-completes-mars-mission/","NASA, NASA\u2019s Oxygen-Generating Experiment MOXIE Completes Mars Mission, 2023")+"</p>";
+HW.start({page:"hw-moles-stoichiometry",
+ intro:"This homework has 16 questions about molar mass, moles, mole ratios and the masses of substances in a reaction. Have your Reference Tables and a calculator ready, or open them at the top of the page. A correct first try earns full credit, and a correct second try earns half credit. You can round molar masses to the nearest whole number. Your work saves in this browser.",
+ parts:[["Molar Mass","Use the average atomic masses on the Periodic Table. A subscript outside parentheses multiplies every atom inside them."],["Moles, Mass and Particles","The unit you start with goes on the bottom of the conversion factor so that it cancels."],["Mole Ratios","The coefficients in a balanced equation compare moles, not grams."],["Oxygen on Mars","Base your answers to questions 13 through 16 on the information below and on your knowledge of chemistry.",moxie]],
+ topics:{"Molar Mass":["s-molarmass.html","Molar Mass"],"Mole–Mass Conversions":["s-molarmass.html","Molar Mass"],"Multistep Conversions":["s-multistep.html","Multistep Conversions"],"Mole Ratios":["s-ratios.html","Mole Ratios"],"Conservation of Mass":["r-conservation.html","Conservation Laws"],"Balancing Equations":["r-balancing.html","Balancing Chemical Equations"]},
+ questions:questions});
+})();
+</script>
+</body>
+</html>
