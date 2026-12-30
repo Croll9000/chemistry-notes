@@ -7,11 +7,12 @@
 <title>Molar Mass</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=8578857e28">
-<link rel="stylesheet" href="boxes.css?v=ea099599a5">
-<link rel="stylesheet" href="setup.css?v=b36d55cbda">
-<link rel="stylesheet" href="math-line.css?v=927ce490e0">
-<link rel="stylesheet" href="work.css?v=9014780269">
+<link rel="stylesheet" href="site.css?v=3fd373bda0">
+<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
+<link rel="stylesheet" href="setup.css?v=5537514131">
+<link rel="stylesheet" href="math-line.css?v=c3c2145db8">
+<link rel="stylesheet" href="work.css?v=7abc4132be">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
 </head>
 <body>
 <main class="wrap">
@@ -31,7 +32,7 @@
 <div class="pr-slot" data-fig="0"></div>
 <p>The samples on a balance can look very different: a few grams of carbon, a larger pile of magnesium, a small puddle of water. Yet if each is one mole, each contains exactly the same number of particles. This means that measuring mass on a balance is a way of counting particles.</p></div><!--/prose-->
 <ul>
-        <li>The unit of a mole has significance because one mole of C-12 atoms has a mass of 12 g. Recall that one C-12 atom has a mass of 12 u.
+        <li>The unit of a mole has significance because one mole of C-12 atoms has a mass of 12 g, and one C-12 atom has a mass of 12 u.
           <ul><li>This means that if you possess 1 mole of a substance, the mass, in grams (g), of that substance is equal to its atomic mass in unified atomic mass units (u).</li></ul></li>
         <li>The mass of 1 mole of any atom or molecule, in grams, is equal to its atomic mass (or the total mass of its atoms).</li>
       </ul>
@@ -41,7 +42,7 @@
   </section>
 
   <section class="lab" id="mscale">
-    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Weigh 1 Mole</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Mass of 1 Mole</h3></div>
     <div id="ms-host"></div>
     <div class="labq" id="ms-q"></div>
   </section>
@@ -55,13 +56,15 @@
 <p>Consider water. A water molecule contains two hydrogen atoms, each with a mass of 1.01 u, and one oxygen atom with a mass of 16.00 u:</p>
 <p class="pr-eq">2(1.01) + 16.00 = 18.02 g/mol</p>
 <p>One mole of water therefore has a mass of 18.02 g and fills only about 18 mL, a little more than a tablespoon.</p>
+<p>If a formula has parentheses, <span class="kr">the subscript outside multiplies every atom inside</span>. Calcium nitrate, Ca(NO<sub>3</sub>)<sub>2</sub>, has 1 calcium atom, 2 nitrogen atoms and 2 × 3 = 6 oxygen atoms.</p>
 <p>Notice how much the subscripts matter. CO, carbon monoxide, has a molar mass of 28.01 g/mol. CO<sub>2</sub>, carbon dioxide, has a molar mass of 44.01 g/mol. Molar mass is the bridge between the moles in a balanced equation and the grams on a balance. A reaction that calls for 2.00 moles of sodium chloride needs 2.00 × 58.44 = 117 g, an amount anyone can weigh out.</p></div><!--/prose-->
 <ul>
         <li><span class="def">Molar Mass</span> – mass of one mole of a substance.
           <ul><li><i>Unit</i> – grams/mole (g/mol)</li></ul></li>
         <li>Calculating molar mass:
           <ul><li>Elements: look up the atomic mass of the element on the periodic table. The value of the atomic mass in “u” is equal to the mass of 1 mole in “g.”<div class="xbox xs"><span class="xtag">Example</span><div class="xbody"><div class="xl">1 mole of Mg = 24.31 g</div></div></div></li>
-          <li>Compounds: add up the masses from the periodic table of the individual atoms that make up the compound.</li></ul></li>
+          <li>Compounds: add up the masses from the periodic table of the individual atoms that make up the compound.</li>
+          <li>A subscript outside parentheses multiplies every atom inside the parentheses.</li></ul></li>
       </ul>
       <div id="mm-ex"></div>
     </div>
@@ -70,7 +73,7 @@
   <p class="bridge">Count the atoms, look up their masses and add.</p>
 
   <section class="lab" id="mmcalc">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Molar Mass Calculator</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Molar Mass Problems</h3></div>
     <div id="mm-host"></div>
   </section>
 
@@ -110,7 +113,7 @@
   <p class="bridge">Use the molar mass as a conversion factor.</p>
 
   <section class="lab" id="conv">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Mole–Mass Converter</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Converting Moles and Mass</h3></div>
     <div id="mc-host"></div>
   </section>
 
@@ -121,10 +124,6 @@
     <div id="sw-host"></div>
   </section>
 
-    <section class="lab" id="calcpad">
-    <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Show Your Calculation</h3></div>
-    <div class="lab-b"><div id="calcpad-host"></div></div>
-  </section>
 
   <section class="lab" id="vocab">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
@@ -137,17 +136,18 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=439279c82d"></script>
-<script src="math-line.js?v=0de38dbe3b"></script>
-<script src="setup.js?v=d06b56227c"></script>
-<script src="work.js?v=0369c57f3d"></script><script>AS.WORK.use()</script>
+<script src="site.js?v=c1e80d863a"></script>
+<script src="title-cards.js?v=b4217a5b1c"></script><script src="folds.js?v=8db1ba52e2"></script>
+<script src="math-line.js?v=bb5dccd09f"></script>
+<script src="setup.js?v=edab9a3b5d"></script>
+<script src="work.js?v=10999041af"></script><script>AS.WORK.use()</script>
 <script>(function(){
 
 const A=AS, S=A.U6, B=A.U4;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${S.moleScaleArt([["C","12.01 g","#3b4148","#111","carbon"],["Mg","24.31 g","#c9cdd1","#7d878e","magnesium"]])}</div>`;
 A.$("#scale-art").innerHTML=S.moleScaleArt();
 A.STO.Mole(A.$("#ms-host"),{scale:true,questions:A.$("#ms-q")});
-A.$("#mm-ex").innerHTML=`<div class="exbox">Ex: Calculate the molar mass of water, H<sub>2</sub>O.</div><div class="tbl-wrap"><table class="nt calc-t" style="margin:6px auto"><tr><th>Element</th><th>Number of atoms</th><th></th><th>Atomic mass (g/mol)</th><th></th><th>Mass (g/mol)</th></tr><tr><td><b>H</b></td><td>2</td><td>×</td><td>1.01</td><td>=</td><td>2.02</td></tr><tr><td><b>O</b></td><td>1</td><td>×</td><td>16.00</td><td>=</td><td>16.00</td></tr><tr class="calc-tot"><td colspan="5" style="text-align:right"><b>Molar mass of H<sub>2</sub>O</b> (g/mol)</td><td><b>18.02</b></td></tr></table></div>`;
+A.$("#mm-ex").innerHTML=`<div class="exbox">Ex: Calculate the molar mass of water, H<sub>2</sub>O.</div><div class="tbl-wrap"><table class="nt calc-t" style="margin:6px auto"><tr><th>Element</th><th>Number of atoms</th><th></th><th>Atomic mass (g/mol)</th><th></th><th>Mass (g/mol)</th></tr><tr><td><b>H</b></td><td>2</td><td>×</td><td>1.01</td><td>=</td><td>2.02</td></tr><tr><td><b>O</b></td><td>1</td><td>×</td><td>16.00</td><td>=</td><td>16.00</td></tr><tr class="calc-tot"><td colspan="5" style="text-align:right"><b>Molar mass of H<sub>2</sub>O</b> (g/mol)</td><td><b>18.02</b></td></tr></table></div><div style="height:18px"></div><div class="exbox">Ex: Calculate the molar mass of calcium nitrate, Ca(NO<sub>3</sub>)<sub>2</sub>.</div><div class="tbl-wrap"><table class="nt calc-t" style="margin:6px auto"><tr><th>Element</th><th>Number of atoms</th><th></th><th>Atomic mass (g/mol)</th><th></th><th>Mass (g/mol)</th></tr><tr><td><b>Ca</b></td><td>1</td><td>×</td><td>40.08</td><td>=</td><td>40.08</td></tr><tr><td><b>N</b></td><td>2</td><td>×</td><td>14.01</td><td>=</td><td>28.02</td></tr><tr><td><b>O</b></td><td>2 × 3 = 6</td><td>×</td><td>16.00</td><td>=</td><td>96.00</td></tr><tr class="calc-tot"><td colspan="5" style="text-align:right"><b>Molar mass of Ca(NO<sub>3</sub>)<sub>2</sub></b> (g/mol)</td><td><b>164.10</b></td></tr></table></div>`;
 S.MolarMassGame(A.$("#mm-host"));
 S.SteelWoolLab(A.$("#sw-host"));
 A.$("#pm-art").innerHTML=S.pairArt("Mass (g)","Moles","÷ molar mass","× molar mass",{lc:"#e9f7ee",ls:"#00B050"});
@@ -163,19 +163,26 @@ const W2=S.wk("Ex: How many moles are in 45.30 g of H<sub>2</sub>O?",[
  ["<b>Step 3:</b> Set up the molar mass as a conversion factor, with grams on the bottom.",`${S.q("45.30","g","H2O",1)}${S.cf(1,"mol","H2O","18.02","g","H2O",0,1)}`],
  ["<b>Step 4:</b> Divide, then write the final answer with units.",`45.30 ÷ 18.02 = 2.514 ${S.u("mol","H2O")}`]]);
 S.workedTabs(A.$("#ex1"),[{label:"Moles → grams (H₂O)",...W1},{label:"Grams → moles (H₂O)",...W2}]);
-S.Converter(A.$("#mc-host"),{make:()=>S.mkMass()});
+S.Converter(A.$("#mc-host"),{make:()=>S.mkMass(),mmFrom2:true});
 A.VocabCheck(A.$("#vc-host"),[{"s": "The mass of one mole of a substance is its ___.", "a": "molar mass"}, {"s": "Molar mass is measured in ___.", "a": "g/mol"}, {"s": "To find molar mass, add the ___ masses of all of the atoms in the formula.", "a": "atomic"}]);
 A.QSet(A.$("#qs"),[
  {type:"mc",stem:"Dry ice is solid CO<sub>2</sub>. What is the molar mass of CO<sub>2</sub>?",choices:["28.01 g/mol","32.00 g/mol","44.01 g/mol","56.02 g/mol"],ans:3,explain:"12.01 + 2(16.00) = 44.01 g/mol."},
- {type:"mc",stem:"Farmers add Ca(OH)<sub>2</sub> to soil that is too acidic. What is the molar mass of Ca(OH)<sub>2</sub>?",choices:["57.09 g/mol","74.10 g/mol","58.09 g/mol","114.18 g/mol"],ans:2,explain:"40.08 + 2(16.00) + 2(1.01) = 74.10 g/mol. The subscript 2 multiplies both O and H."},
- {type:"text",stem:"A container of table salt holds 2.50 moles of NaCl (molar mass 58.44 g/mol). What is the mass of the salt?",unit:"g",width:120,check:v=>A.lenAny(v,[146.1,145],{sf:3}),explain:"2.50 mol × 58.44 g/mol = 146 g."},
+ {type:"mc",stem:"Farmers add Ca(OH)<sub>2</sub> to soil that is too acidic. What is the molar mass of Ca(OH)<sub>2</sub>?",choices:["57.09 g/mol","74.10 g/mol","58.10 g/mol","114.18 g/mol"],ans:2,explain:"40.08 + 2(16.00) + 2(1.01) = 74.10 g/mol. The subscript 2 multiplies both O and H."},
+ {type:"text",stem:"A container of table salt holds 2.50 moles of NaCl (molar mass 58.44 g/mol). What is the mass of the salt?",unit:"g",width:120,check:v=>A.lenAny(v,[146.1,145],{sf:3,calc:[{t:[2.5,58.44],N:3,sf:3},{t:[2.5,58],N:3,sf:3}]}),explain:"2.50 mol × 58.44 g/mol = 146 g."},
  {type:"mc",stem:"A spoon holds 9.01 g of H<sub>2</sub>O. How many moles of H<sub>2</sub>O are in the spoon?",choices:["0.500 mol","2.00 mol","9.01 mol","162 mol"],ans:1,explain:"9.01 g ÷ 18.02 g/mol = 0.500 mol."},
  {type:"cr",stem:"One mole of carbon has a mass of 12.01 g and one mole of magnesium has a mass of 24.31 g. Explain how both samples can contain the same number of atoms.",parts:["Explanation"],model:["Both samples contain one mole, 6.02 × 10²³ atoms. Each magnesium atom has about twice the mass of a carbon atom, so the same number of magnesium atoms has about twice the mass."],noCredit:"An answer that says the samples contain different numbers of atoms."}]);
+/* a typed number: x with rounding room, then the common mistakes, then a general hint */
+const H=(v,x,sf,hint,wrong,calc)=>{ const r=A.lenient(v,x,{sf,calc}); if(r!==false) return r; const n=A.parseTyped(String(v)), w=n&&wrong.find(k=>Math.abs(n.v/k[0]-1)<.012); return w?w[1]:hint; };
+A.RegentsSet(A.$("#qs"),[{title:"A Drink for Dehydration",intro:"<p>Oral rehydration salts are mixed with clean water to treat people who have lost too much fluid. One packet makes 1 liter of the drink. The table shows three of the substances in a packet.</p><div class=\"tbl-wrap\"><table class=\"nt\" style=\"margin:6px auto\"><tr><th>Substance in one packet</th><th>Formula</th><th>Mass (g)</th></tr><tr><td>glucose</td><td>C<sub>6</sub>H<sub>12</sub>O<sub>6</sub></td><td>13.5</td></tr><tr><td>sodium chloride</td><td>NaCl</td><td>2.6</td></tr><tr><td>potassium chloride</td><td>KCl</td><td>1.5</td></tr></table></div><p class=\"muted\" style=\"font-size:14px;text-align:center;text-indent:0\">Source: <a href=\"https://supply.unicef.org/s1561120.html\" target=\"_blank\" rel=\"noopener\">UNICEF Supply Division, Oral Rehydration Salts</a></p>",qs:[
+ {type:"text",stem:"What is the molar mass of potassium chloride, KCl?",unit:"g/mol",width:120,check:v=>H(v,74.55,4,"Add the atomic mass of K and the atomic mass of Cl.",[[54.45,"You used the atomic number of K. Use its atomic mass."],[36,"You added atomic numbers. Use atomic masses."]],{v:[74.55],N:4,sf:4}),explain:"39.10 + 35.45 = 74.55 g/mol."},
+ {type:"text",stem:"The molar mass of glucose is 180.18 g/mol. How many moles of glucose are in one packet?",unit:"mol",width:120,check:v=>H(v,0.0749,3,"Divide the mass of glucose by its molar mass.",[[13.35,"Your fraction is upside down. Grams must cancel."],[2432.4,"You multiplied. Put 180.18 g on the bottom so that grams cancel."]],[{t:[13.5],b:[180.18],N:3,sf:3},{t:[13.5],b:[180],N:3,sf:3}]),explain:"13.5 g ÷ 180.18 g/mol = 0.0749 mol."},
+ {type:"cr",stem:"The molar mass of NaCl is 58.44 g/mol. Determine whether one packet has more moles of NaCl or more moles of KCl. Support your answer with calculated values.",parts:["Answer","Calculations"],model:["The packet has more moles of NaCl.","2.6 g ÷ 58.44 g/mol = 0.044 mol NaCl, and 1.5 g ÷ 74.55 g/mol = 0.020 mol KCl."],noCredit:"An answer that compares only the masses."}]}],{fixed:true,start:A.$$("#qs .q").length+1});
 
 })();</script>
-<script src="calc-builder.js?v=decb5e8f76"></script>
-<script src="calc-questions.js?v=22062ca23c"></script>
-<script>AS.CALCPAD.lesson(document.getElementById("calcpad-host"),"s-molarmass");</script>
+<script src="calc-builder.js?v=5e295ad350"></script>
+<script src="calc-questions.js?v=3472153167"></script>
+<script src="levels.js?v=597ed77e53"></script>
+<script>AS.LEVELS(document.getElementById("conv"),AS.CALCPAD.Q.filter(q=>q.page==="s-molarmass"),"calc-s-molarmass");</script>
 <script>AS.U3.addSources("s-molarmass");AS.completion(document.querySelector(".wrap"),"s-molarmass");AS.chrome("s-molarmass");</script>
 </body>
 </html>
