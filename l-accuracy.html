@@ -8,6 +8,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=451a9e8f64">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 <link rel="stylesheet" href="setup.css?v=5537514131">
 <link rel="stylesheet" href="math-line.css?v=c3c2145db8">
@@ -61,10 +62,9 @@
     </div>
   </section>
 
-  <p class="bridge">Throw darts under different conditions and classify each set as accurate, precise, both or neither.</p>
 
   <section class="lab" id="darts">
-    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Target Practice</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Accuracy and Precision with Darts</h3></div>
     <div class="lab-b">
       <p class="how">Click the dartboard to throw a dart where you aim. Wind pushes every dart the same direction, like a balance that always reads too high (systematic error). Shaky hands make each dart land a little off at random (random error). Throw 5 darts, then read the result.</p>
       <div class="controls"><span class="ctl-label">Wind</span><input type="range" id="dt-aim" min="0" max="10" value="0" style="flex:1;min-width:160px" aria-label="Wind strength"><span class="ctl-label">Shaky hands</span><input type="range" id="dt-sh" min="0" max="10" value="2" style="flex:1;min-width:160px" aria-label="How shaky the throws are"></div>
@@ -95,17 +95,15 @@
     </div>
   </section>
 
-  <p class="bridge">Classify each student’s data.</p>
 
   <section class="lab" id="classify">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Accurate? Precise?</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Identifying Accuracy and Precision</h3></div>
     <div id="cl-host"></div>
   </section>
 
-  <p class="bridge">Place three trials on the number line to make a data set that fits the goal.</p>
 
   <section class="lab" id="place">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Place the Trials</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Placing Three Trials</h3></div>
     <div id="pt-host"></div>
   </section>
 
@@ -130,10 +128,9 @@
     </div>
   </section>
 
-  <p class="bridge">Check how accurate the lab equipment is. Measure a standard, then calculate the percent error step by step.</p>
 
   <section class="lab" id="calib">
-    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Calibration Check</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Checking an Instrument</h3></div>
     <div class="lab-b">
       <p class="how">A standard has a known (accepted) value. Read the instrument, record your measured value, then calculate the percent error in the dotted boxes.</p>
       <div class="controls"><span class="ctl-label">Instrument</span><div class="seg" id="cb-seg" role="group"><button type="button" data-k="bal" aria-pressed="true">Balance + standard mass</button><button type="button" data-k="th" aria-pressed="false">Thermometer in boiling water</button></div><button class="btn ghost sm" type="button" id="cb-new">New instrument</button></div>
@@ -144,10 +141,9 @@
     <div class="labq" id="lq-calib"></div>
   </section>
 
-  <p class="bridge">Practice calculating percent error.</p>
 
   <section class="lab" id="pepr">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Percent Error Practice</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Calculating Percent Error</h3></div>
     <div id="pe-host"></div>
   </section>
 
@@ -162,7 +158,9 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=63b5517e78"></script>
+<script src="site.js?v=a50cbf0bf2"></script>
+<script src="title-cards.js?v=5b903c70e9"></script>
+<script src="folds.js?v=5eb27fa9bc"></script>
 <script src="math-line.js?v=bb5dccd09f"></script>
 <script src="setup.js?v=edab9a3b5d"></script>
 <script src="scale.js?v=3d093b887f"></script>
@@ -257,7 +255,7 @@ A.QSet(A.$("#qs"),[
 ],{id:"accu",title:"Regents-Style Questions"});
 
 /* lab questions: what each lab showed */
-A.QSet(A.$("#lq-darts"),[{"type": "mc", "stem": "In Target Practice, the wind was on but your hands were steady. The darts landed close together but away from the bull’s-eye. These results are", "choices": ["accurate and precise", "accurate but not precise", "precise but not accurate", "neither accurate nor precise"], "ans": 3, "explain": "Close together means precise. Away from the accepted value (the bull’s-eye) means not accurate. This is systematic error."}],{id:"lq-darts",title:"Lab Questions"});
+A.QSet(A.$("#lq-darts"),[{"type": "mc", "stem": "In the darts lab, the wind was on but your hands were steady. The darts landed close together but away from the bull’s-eye. These results are", "choices": ["accurate and precise", "accurate but not precise", "precise but not accurate", "neither accurate nor precise"], "ans": 3, "explain": "Close together means precise. Away from the accepted value (the bull’s-eye) means not accurate. This is systematic error."}],{id:"lq-darts",title:"Lab Questions"});
 A.QSet(A.$("#lq-calib"),[{"type": "num", "stem": "A balance reads 10.12 g for a standard mass of exactly 10.00 g. What is the percent error?", "ans": 1.2, "tol": 0.05, "explain": "Percent error = (10.12 − 10.00) ÷ 10.00 × 100 = 1.2%.", "unit": "%"}],{id:"lq-calib",title:"Lab Questions"});
 
 })();</script>
