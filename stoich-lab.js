@@ -7,7 +7,7 @@
 (function(){
 "use strict";
 const A=window.AS; if(!A||!A.STO||!A.LOOK||!A.TASK||!A.SETUP) return;
-const F=A.STO, K=A.SIMK, Q=A.SIMQ, S=A.U6, T=A.U7, R=A.U5, EQ=A.LABEQ, LK=A.LOOK, O=A.OLDK, lt=LK.text, {clamp,f1}=K, INK="#1b2328", W=640, H=600, POW="#f7f7f2";
+const F=A.STO, K=A.SIMK, Q=A.SIMQ, S=A.U6, T=A.U7, R=A.U5, EQ=A.LABEQ, LK=A.LOOK, O=A.OLDK, lt=LK.text, {clamp,f1}=K, INK="#1b2328", W=640, POW="#f7f7f2";
 const ROWS={a:"Empty crucible",b:"Crucible and baking soda",h1:"After heating once",h2:"After heating twice",h3:"After the last heating"};
 const f2=v=>(+v).toFixed(2), f=S.f, sv=k=>S.svgTxt(S.f(k)), EQN=`2${f("NaHCO3")}(s) → ${f("Na2CO3")}(s) + ${f("H2O")}(g) + ${f("CO2")}(g)`;
 const SRC='<a href="https://edu.rsc.org/download?ac=15061" target="_blank" rel="noopener">Royal Society of Chemistry, Baking Powder</a>';
@@ -15,7 +15,7 @@ Object.assign(A.KEYPOINTS||{},{
  bs_concl:["Claim: the data support the equation.","Evidence: the predicted mass and the measured mass from one trial, with both numbers. The two masses are almost equal."],
  bs_short:["Prediction: the measured mass is greater than the predicted mass.","Explanation: some of the baking soda has not reacted, so less water vapor and carbon dioxide left the crucible."]});
 const MC=25.31, GOAL=[2,3,1.5], NM="NaHCO<sub>3</sub>";
-F.BakingSoda=function(host,o={}){ let k=0, st="empty", where="bench", pos=null, spos=null, u=0, min=0, lit=false, goal=0, hot=0, pour=0, clock=0, tick=9, hold=0, fast=false, rows=[], m=0, fin=0, ends=false, nextB=null, entry=null;
+F.BakingSoda=function(host,o={}){ const slim=F.phone(), H=slim?824:600, ZS=slim?1.5:1; let k=0, st="empty", where="bench", pos=null, spos=null, u=0, min=0, lit=false, goal=0, hot=0, pour=0, clock=0, tick=9, hold=0, fast=false, rows=[], m=0, fin=0, ends=false, nextB=null, entry=null;
   host.innerHTML=`<div class="lab-b"><div data-r="task"></div>
    <p class="lab-purpose"><b>Purpose:</b> Predict the mass of sodium carbonate that forms when baking soda is heated, then test your prediction.<br><b>Vocabulary:</b> mole ratio, molar mass, decomposition</p>
    <div class="controls"><button class="btn ghost" type="button" data-r="re">Start over</button><span class="ctl-label">Speed</span><div class="seg" role="group" aria-label="Speed" data-r="sp"><button type="button" data-s="0" aria-pressed="true">Slow</button><button type="button" data-s="1" aria-pressed="false">Fast</button></div></div>
@@ -23,9 +23,9 @@ F.BakingSoda=function(host,o={}){ let k=0, st="empty", where="bench", pos=null, 
    <div class="bs-side"><table class="nt vac-tbl bs-tb"><thead><tr><th>Mass (g)</th><th>Trial 1</th><th>Trial 2</th><th>Trial 3</th></tr></thead><tbody data-r="tb"></tbody></table><p class="vac-pm lm-tm" data-r="tm" aria-live="polite"></p>
    <div class="vac-key bs-key"><p><b>Molar masses</b><br>${f("NaHCO3")} = 84.01 g/mol<br>${f("Na2CO3")} = 105.99 g/mol</p><em>The close-up shows 2 formula units. A crystal contains a very large number of them. Particles are not to scale. Time is sped up.<br>Source for the reaction: ${SRC}</em></div></div></div>
    <div class="lm-log" data-r="lc"></div><div class="vac-why" data-r="why"></div></div>`;
-  const $=q=>host.querySelector(`[data-r="${q}"]`), task=A.TASK($("task")), svg=$("s"); LK.on(host); LK.fit(svg,W);
-  const BXW=184, bal=EQ.balance({level:"scene",w:BXW,value:"0.00",unit:"g"}), BX=16, YB=H-28, BY=YB-bal.h, rs=EQ.ringStand({level:"scene",h:330,clampY:.42,armLen:66}), RX=404, RY=YB-rs.h, RG=[RX+rs.clamp.x+16,RY+rs.clamp.y], bu=[false,true].map(v=>EQ.burner({level:"scene",h:132,on:v})), cr=EQ.crucible({w:74,lid:false}), wg=EQ.watchGlass({w:92});
-  const UX=RG[0]-bu[0].w*.42, UY=YB-14-bu[0].h, SPOT={balance:[BX+bal.pan.x,BY+bal.pan.y+3],burner:[RG[0],RG[1]+12],bench:[352,YB-6]}, POWDER=[252,YB-22], VX=16, VY=44, VW=400, VH=232;
+  const $=q=>host.querySelector(`[data-r="${q}"]`), task=A.TASK($("task")), svg=$("s"); LK.on(host); LK.fit(svg,W); F.pair(host);
+  const BXW=200, bal=EQ.balance({level:"scene",w:BXW,fs:24,value:"0.00",unit:"g"}), BX=6, YB=H-28, BY=YB-bal.h, rs=EQ.ringStand({level:"scene",h:330,clampY:.42,armLen:66}), RX=404, RY=YB-rs.h, RG=[RX+rs.clamp.x+16,RY+rs.clamp.y], bu=[false,true].map(v=>EQ.burner({level:"scene",h:132,on:v})), cr=EQ.crucible({w:74,lid:false}), wg=EQ.watchGlass({w:92});
+  const UX=RG[0]-bu[0].w*.42, UY=YB-14-bu[0].h, SPOT={balance:[BX+bal.pan.x,BY+bal.pan.y+3],burner:[RG[0],RG[1]+12],bench:[356,YB-6]}, POWDER=[260,YB-22], [VX,VY,VW,VH]=slim?[10,104,620,348]:[16,44,400,232];
   svg.innerHTML=`<defs><clipPath id="bs-c"><rect x="${VX}" y="${VY}" width="${VW}" height="${VH}" rx="12"/></clipPath></defs><path d="M0 ${YB-8}H${W}V${H}H0Z" fill="#e9dfc9"/><path d="M0 ${YB-8}H${W}" stroke="#b9a67e" stroke-width="2"/>
    <g data-r="rd"></g>${EQ.at(rs,RX,RY)}<g><ellipse cx="${RG[0]}" cy="${RG[1]}" rx="44" ry="9" fill="none" stroke="#4a5257" stroke-width="5"/></g>
    <g data-r="bu" class="vac-hit" role="button" tabindex="0" aria-label="Burner"><rect x="${UX-26}" y="${UY-6}" width="${bu[0].w+60}" height="${bu[0].h+10}" rx="10" fill="#fff" fill-opacity="0"/><g data-r="b0">${EQ.at(bu[0],UX,UY)}</g><g data-r="b1">${EQ.at(bu[1],UX,UY)}</g></g>
@@ -75,20 +75,21 @@ F.BakingSoda=function(host,o={}){ let k=0, st="empty", where="bench", pos=null, 
   /* ---- the close-up: 2 formula units of NaHCO3 become Na2CO3, H2O and CO2 ---- */
   const U=g=>R.unitLayout(g), kf=Math.min(1.5,176/U("NaHCO3").W,150/U("NaHCO3").H), kn=Math.min(1.5,230/U("Na2CO3").W,150/U("Na2CO3").H), MX=VX+VW/2, MY=VY+VH/2, show=(o1,s)=>o1<=.01?"":o1>=.99?s:`<g opacity="${o1.toFixed(2)}">${s}</g>`;
   const picA=[R.molSVG("NaHCO3",MX-98,MY,{k:kf}),R.molSVG("NaHCO3",MX+98,MY,{k:kf})], picB=R.molSVG("Na2CO3",MX,MY+44,{k:kn}), GASK=1.25, gasA=K.draw(K.MOL.H2O,0,0,0,GASK*.95), gasB=K.draw(K.MOL.CO2,0,0,0,GASK);
+  const big=z=>ZS===1?z:`<g transform="translate(${MX} ${MY}) scale(${ZS}) translate(${-MX} ${-MY})">${z}</g>`;
   let zk="";
   function zoom(){ const v=cur().n?1:lit?clamp(min/goal,0,1):0, jig=lit?Math.sin(clock*9)*1.3:0, a=1-clamp((v-.3)/.12,0,1), b=clamp((v-.36)/.12,0,1), up=clamp((v-.55)/.4,0,1), key=[cur().in&&pour>=1,v.toFixed(3),jig.toFixed(1)].join(); if(key===zk) return; zk=key;
     if(!(cur().in&&pour>=1)){ $("z").innerHTML=lt("label",MX,MY+5,"Add baking soda to see its particles."); return; }
-    $("z").innerHTML=show(a,`<g transform="translate(${f1(jig)} 0)">${picA[0]}</g><g transform="translate(${f1(-jig)} 0)">${picA[1]}</g>`)+show(b,`<g transform="translate(${f1(jig)} 0)">${picB}</g>`)+(b>0&&up<1?show(b,`<g transform="translate(${MX-86} ${f1(MY-62-up*110)})">${gasA}</g><g transform="translate(${MX+86} ${f1(MY-62-up*110)})">${gasB}</g>`):""); }
+    $("z").innerHTML=big(show(a,`<g transform="translate(${f1(jig)} 0)">${picA[0]}</g><g transform="translate(${f1(-jig)} 0)">${picA[1]}</g>`)+show(b,`<g transform="translate(${f1(jig)} 0)">${picB}</g>`)+(b>0&&up<1?show(b,`<g transform="translate(${MX-86} ${f1(MY-62-up*110)})">${gasA}</g><g transform="translate(${MX+86} ${f1(MY-62-up*110)})">${gasB}</g>`):"")); }
   let rk="", ck="", xk="";
   function paint(){ const [cx,cy]=pos||SPOT[where], full=cur().in?1:0;
     $("cr").setAttribute("transform",`translate(${f1(cx)} ${f1(cy)})`); const pow=cur().in?clamp(pour,0,1)*(1-.12*ext()):0, c2=pow.toFixed(2); if(ck!==c2){ ck=c2; $("cg").innerHTML=EQ.at(cr,-cr.w/2,-cr.h)+(pow>.02?`<path d="M-27 ${f1(-cr.h+9)}Q-13 ${f1(-cr.h+8-15*pow)} 0 ${f1(-cr.h+8-15*pow)}Q13 ${f1(-cr.h+8-15*pow)} 27 ${f1(-cr.h+9)}Q14 ${f1(-cr.h+15)} 0 ${f1(-cr.h+15)}Q-14 ${f1(-cr.h+15)} -27 ${f1(-cr.h+9)}Z" fill="${POW}" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"/>`:""); }
     $("b0").setAttribute("visibility",lit?"hidden":"visible"); $("b1").setAttribute("visibility",lit?"visible":"hidden"); $("bu").setAttribute("aria-pressed",lit);
     const pp=spos||(pour>0&&pour<1?[cx-4,cy-cr.h-34]:POWDER), gone=pour>=1; $("po").setAttribute("transform",`translate(${f1(pp[0])} ${f1(pp[1])})`+(pour>0&&pour<1?` rotate(${f1(Math.min(1,pour*3)*34)})`:"")); $("po").style.display=gone||pos&&!spos&&false?"none":""; const pl=pour<1?(1-pour):0, pk=pl.toFixed(1)+k; if($("pg").dataset.k!==pk){ $("pg").dataset.k=pk; $("pg").innerHTML=EQ.at(wg,-wg.w/2,-3)+(pl>.05?EQ.pile({w:30+k%2*8+pl*22,h:6+pl*13,c:POW}).at(0,4):""); }
-    const rd=where==="balance"&&!pos?f2(mass()-(cur().in&&pour<1?solid():0)):"0.00"; if(rk!==rd){ rk=rd; $("rd").innerHTML=EQ.at(EQ.balance({level:"scene",w:BXW,value:rd,unit:"g"}),BX,BY); }
+    const rd=where==="balance"&&!pos?f2(mass()-(cur().in&&pour<1?solid():0)):"0.00"; if(rk!==rd){ rk=rd; $("rd").innerHTML=EQ.at(EQ.balance({level:"scene",w:BXW,fs:24,value:rd,unit:"g"}),BX,BY); }
     const xs=VX+VW+14, a=where==="burner"&&!pos, key=[rd,where,!!pos,lit,f1(min),hot>0,pour>0,pour>0&&pour<1,cur().n,k,st].join(); if(xk!==key){ xk=key;
       $("tx").innerHTML=lt("label",VX+VW/2,30,!cur().in||pour<1?"Close-up of the crucible":cur().n?"2 formula units reacted":"2 formula units of "+sv("NaHCO3"))+(pour>0&&pour<1?"":lt("read",BX+BXW/2,BY-(where==="balance"&&!pos?88:16),rd+" g"))
-       +lt("read",xs,64,`Trial ${k+1}`,{a:"start"})+(cur().b!=null?lt("small",xs,92,"Baking soda:",{a:"start"})+lt("label",xs,114,f2(m)+" g",{a:"start"}):"")+(cur().p?lt("small",xs,144,"Predicted mass",{a:"start"})+lt("small",xs,164,"of "+sv("Na2CO3")+":",{a:"start"})+lt("label",xs,186,cur().p+" g",{a:"start"}):"")
-       +(lit?lt("label",304,YB-86,["Heating",`${f1(min)} min`]):hot>0&&a?lt("label",304,YB-66,"Cooling"):"")+(pour===0?lt("label",POWDER[0],POWDER[1]-34,"Baking soda"):""); }
+       +(slim?lt("read",20,68,`Trial ${k+1}`,{a:"start"})+(cur().b!=null?lt("small",140,66,"Baking soda:",{a:"start"})+lt("label",140,90,f2(m)+" g",{a:"start"}):"")+(cur().p?lt("small",320,66,"Predicted mass of "+sv("Na2CO3")+":",{a:"start"})+lt("label",320,90,cur().p+" g",{a:"start"}):""):lt("read",xs,64,`Trial ${k+1}`,{a:"start"})+(cur().b!=null?lt("small",xs,92,"Baking soda:",{a:"start"})+lt("label",xs,114,f2(m)+" g",{a:"start"}):"")+(cur().p?lt("small",xs,144,"Predicted mass",{a:"start"})+lt("small",xs,164,"of "+sv("Na2CO3")+":",{a:"start"})+lt("label",xs,186,cur().p+" g",{a:"start"}):""))
+       +(lit?lt("label",304,YB-86,["Heating",`${f1(min)} min`]):hot>0&&a?lt("label",304,YB-66,"Cooling"):"")+(pour===0?lt("label",POWDER[0],POWDER[1]-(slim?58:52),["Baking","soda"]):""); }
     $("vap").innerHTML=lit?[0,1,2].map(i=>{ const p=(clock*.4+i/3)%1; return `<g transform="translate(${f1(cx-24+i*24+Math.sin(p*6+i)*4)} ${f1(cy-cr.h-20-p*64)})" opacity="${f1(Math.min(1,(1-p)*3,p*5))}">${i%2?MINI[1]:MINI[0]}</g>`; }).join(""):""; zoom(); }
   const MINI=[K.draw(K.MOL.H2O,0,0,0,.62),K.draw(K.MOL.CO2,0,0,0,.56)];
   /* ---- moving things ---- */
