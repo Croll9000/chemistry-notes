@@ -1,4 +1,4 @@
-/* levels.js: AS.LV, one activity with levels. Load after site.js, with levels.css.
+/* activity-levels.js: AS.LV, one activity with levels. Load after site.js, with activity-levels.css.
    LV.shell(host, [[name, make(pane, api)], ...])   the level buttons. A level is made the first time it opens, and its work stays. api.go(i) opens a level
    LV.rounds(pane, {how, n, draw(i, R)})            numbered questions. R = {g, stage, i, msg(html, kind), win(html), miss([hint1, hint2], help), next}
      Each question keeps its work, and Next appears when it is right
@@ -10,6 +10,7 @@
      test   what to do with the simulation          ready() true when there is enough evidence, or a message about what is missing
      hide   a selector for parts of the simulation that would give the answer away
      then: [{q, opts:[[words, ok, hint]], pick:n, good, about, is}]   questions after the test. pick is how many answers to choose. about and is compare the answer with a prediction
+   LV.redraw(host, fix)                             runs fix(host) now, and again each time something in the host is drawn
    LV.sf(x, n)                                      x with n significant figures, never in e-notation */
 (function(){ "use strict"; const A=window.AS; if(!A||A.LV) return;
 const el=(t,c,h)=>{ const e=document.createElement(t); if(c) e.className=c; if(h!=null) e.innerHTML=h; return e; };
@@ -48,4 +49,7 @@ const predict=(host,o)=>{ const sim=el("div","lv-sim"), top=el("div","lv-pred"),
     if(n>1){ const r=el("div","lv-row"), c=el("button","btn","Check"); c.type="button"; c.onclick=()=>{ if(done) return; if(on.size!==n) return say(`Not yet. Choose ${n===2?"two":n} answers.`,"ask"); grade([...on],X); }; r.append(c); b.append(r); }
     b.append(m); foot.append(b); if(i) b.scrollIntoView({behavior:"smooth",block:"nearest"}); }
   return {sim,top,foot,get got(){ return got; }}; };
-A.LV={shell,rounds,hold,val,near,sf,fr,el,predict}; })();
+/* a drawing made by another file is adjusted each time it is drawn again. phone() is true on a narrow screen */
+const phone=()=>matchMedia("(max-width:560px)").matches;
+const redraw=(host,fix)=>{ let ob; const run=()=>{ ob.disconnect(); fix(host); ob.observe(host,{childList:true,subtree:true}); }; ob=new MutationObserver(run); run(); };
+A.LV={phone,redraw,shell,rounds,hold,val,near,sf,fr,el,predict}; })();

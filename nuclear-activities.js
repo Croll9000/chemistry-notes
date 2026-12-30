@@ -1,4 +1,4 @@
-/* nuclear-activities.js: the Unit 15 activities. Load after site.js and levels.js (and calc-builder.js for AS.NUCLEAR.defect).
+/* nuclear-activities.js: the Unit 15 activities. Load after site.js and activity-levels.js (and calc-builder.js for AS.NUCLEAR.defect).
    AS.NUCLEAR.decay(host)    find the product of a decay, and then watch it. Level 2 finds a missing particle
    AS.NUCLEAR.capture(host)  the same for electron capture
    AS.NUCLEAR.fission(host)  goals for the fission and the fusion simulations

@@ -1,4 +1,4 @@
-/* levels.css: the look of levels.js, one activity with levels. The colors and sizes are the same as the practice card on the organic pages */
+/* activity-levels.css: the look of activity-levels.js, one activity with levels. The colors and sizes are the same as the practice card on the organic pages */
 .lv-bar{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:10px;padding:14px 16px 6px}
 .lv-bar button{padding:9px 12px;border:2px solid var(--line,#cfdde1);border-radius:12px;background:#fff;color:var(--ink,#1b2328);font:600 17px/1.25 Inter,Arial;cursor:pointer}
 .lv-bar button small{display:block;font:600 14px/1.3 Inter,Arial;color:var(--teal-ink,#0e5f72)}
@@ -51,3 +51,12 @@
 @media(max-width:700px){.ac-ph15{grid-template-columns:1fr}.ac-ph1{display:grid;grid-template-columns:44px 1fr}.ac-ph1 [data-s],.ac-ph1 [data-s]:has(.tx-chip){min-height:44px;margin:0 0 0 6px;align-items:center}.ac-ph1 .tx-chip{writing-mode:horizontal-tb;padding:6px 10px}.ac-ph3{display:none}.ac-ph15+.ac-ph3+.lv-row{position:static}}
 .nu-eq{font-size:26px}.lv-eq .nu-in{display:grid;grid-template-columns:66px 74px;align-items:center;gap:4px;flex:none;width:144px}.nu-in>span{display:grid;gap:4px}.nu-in .lv-in{box-sizing:border-box;width:66px;min-width:0;margin:0}.nu-in>.lv-in{width:74px;font-size:24px}.nu-goals{padding:12px 16px 4px}
 @media(max-width:560px){.nu-eq{font-size:22px;gap:5px!important}.nu-in .lv-in{width:56px}.nu-in>.lv-in{width:60px;font-size:20px}.lv-eq .nu-in{grid-template-columns:56px 60px;width:120px}}
+
+/* a stress that can't be used again yet */
+.e61-st [aria-disabled="true"],.mo-chip.lv-off{opacity:.45;cursor:not-allowed}
+.ra-hit .ra-w{font-size:16px}
+/* words in drawings stay readable on a phone */
+@media(max-width:560px){.ra-hit .ra-w{font-size:23px}.ra-hit svg text[font-size="14"]{font-size:22px}.ra-hit svg text[font-size="17"]{font-size:20px}
+.ac-bk{font-size:28px}#sd svg text[font-size="20"]{font-size:26px}#sd svg text[font-size="11"]{font-size:22px;transform:translateY(8px)}
+.sl-line{font-size:26px}.sl-ml{font-size:23px}.sl-t{display:none}}
+#ps svg{overflow:visible}
