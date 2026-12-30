@@ -8,9 +8,9 @@
 <title>Physical & Chemical Changes</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=5bf6f1c4fb">
-<link rel="stylesheet" href="folds.css?v=c8eb89716c">
-<link rel="stylesheet" href="boxes.css?v=ea099599a5">
+<link rel="stylesheet" href="site.css?v=46e0966487">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
+<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
 <style>
@@ -162,9 +162,9 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=a2f4e61836"></script>
-<script src="title-cards.js?v=78e3575d80"></script>
-<script src="folds.js?v=73fba54c4b"></script>
+<script src="site.js?v=81a67f9d25"></script>
+<script src="title-cards.js?v=de509d7948"></script>
+<script src="folds.js?v=168e55ef28"></script>
 <script>(function(){
 
 const A=AS, U=A.U1;
@@ -194,14 +194,14 @@ function sugar(dissolved){ const W=220,H=170; let s=`<svg viewBox="0 0 ${W} ${H}
 A.$("#hero").innerHTML=`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center">${box([{f:"H2",n:4},{f:"O2",n:2}],5,{w:150,h:120,r:10})}<span style="font-size:30px;color:#fff;font-weight:800">→</span>${box([{f:"H2O",n:4}],6,{w:150,h:120,r:10})}</div>`;
 A.$("#ice-art").innerHTML=U.pairFig("Solid copper, Cu(s)",arranged("Cu","solid",320,230,13),"Liquid copper, Cu(ℓ)",arranged("Cu","liquid",320,230,13));
 A.$("#steel-art").innerHTML=U.pairFig("Steel wool (Fe) + oxygen (O₂)",box([{f:"Fe",n:4},{f:"O2",n:3}],12,{w:320,h:230,r:14}),"Iron(III) oxide, Fe₂O₃",box([{f:"Fe2O3",n:2}],13,{w:320,h:230,r:14}))+`<p class="muted" style="text-align:center;font-size:14px">Each shaded box is one formula unit of Fe₂O₃: two iron and three oxygen held together.</p>`;
-A.$("#eq-art").innerHTML=`<div class="rx-eq rp-eq"><span class="rp-side rp-r"><span class="rp-f"><b>2H<sub>2</sub>(g) + O<sub>2</sub>(g)</b></span><span class="rp-br"></span><small>Reactants</small></span> <span class="rp-ar">→</span> <span class="rp-side rp-p"><span class="rp-f"><b>2H<sub>2</sub>O(l)</b></span><span class="rp-br"></span><small>Products</small></span></div>`;
+A.$("#eq-art").innerHTML=`<div class="rx-eq rp-eq"><span class="rp-side rp-r"><span class="rp-f"><b>2H<sub>2</sub>(g) + O<sub>2</sub>(g)</b></span><span class="rp-br"></span><small>Reactants</small></span> <span class="rp-ar">→</span> <span class="rp-side rp-p"><span class="rp-f"><b>2H<sub>2</sub>O(ℓ)</b></span><span class="rp-br"></span><small>Products</small></span></div>`;
 A.$("#rx-art").innerHTML=U.pairFig(`<span style="color:#005ea3">Reactants: hydrogen and oxygen</span>`,box([{f:"H2",n:4},{f:"O2",n:2}],21,{w:320,h:230,r:14}),`<span style="color:#c40000">Product: water</span>`,box([{f:"H2O",n:4}],22,{w:320,h:230,r:14}))+`<p class="muted" style="text-align:center">Count the atoms: 8 hydrogen and 4 oxygen before, 8 hydrogen and 4 oxygen after. The atoms rearranged into new molecules.</p>`;
 
 /* ---------- Reaction Lab ---------- */
 (function(){
   const EXP=[
-    {name:"Melt an ice cube",kind:"p",before:()=>arranged("H2O","solid",280,210,9),after:()=>arranged("H2O","liquid",280,210,9),eq:`H<sub>2</sub>O(s) + heat → H<sub>2</sub>O(l)`,why:"The molecules are still H₂O. They only left their fixed positions and can now slide past each other: a phase change, so a physical change."},
-    {name:"Boil water",kind:"p",before:()=>arranged("H2O","liquid",280,210,9),after:()=>arranged("H2O","gas",280,210,9),eq:`H<sub>2</sub>O(l) + heat → H<sub>2</sub>O(g)`,why:"The bubbles are water vapor, still H₂O molecules. Boiling is a phase change: a physical change."},
+    {name:"Melt an ice cube",kind:"p",before:()=>arranged("H2O","solid",280,210,9),after:()=>arranged("H2O","liquid",280,210,9),eq:`H<sub>2</sub>O(s) + heat → H<sub>2</sub>O(ℓ)`,why:"The molecules are still H₂O. They only left their fixed positions and can now slide past each other: a phase change, so a physical change."},
+    {name:"Boil water",kind:"p",before:()=>arranged("H2O","liquid",280,210,9),after:()=>arranged("H2O","gas",280,210,9),eq:`H<sub>2</sub>O(ℓ) + heat → H<sub>2</sub>O(g)`,why:"The bubbles are water vapor, still H₂O molecules. Boiling is a phase change: a physical change."},
     {name:"Dissolve sugar in water",kind:"p",before:()=>sugar(false),after:()=>sugar(true),eq:`C<sub>12</sub>H<sub>22</sub>O<sub>11</sub>(s) → C<sub>12</sub>H<sub>22</sub>O<sub>11</sub>(aq)`,why:"The sugar molecules spread out among the water molecules, but they are still sugar and still water. Dissolving makes a mixture (a solution): a physical change.",note:"(yellow hexagon = one sugar molecule, simplified)"},
     {name:"Spark hydrogen and oxygen",kind:"c",before:()=>box([{f:"H2",n:4},{f:"O2",n:2}],41,{w:280,h:210,r:13}),after:()=>box([{f:"H2O",n:4}],42,{w:280,h:210,r:13}),eq:`<span class="rp-side rp-r"><span class="rp-f">2H<sub>2</sub>(g) + O<sub>2</sub>(g)</span><span class="rp-br"></span><small>Reactants</small></span> <span class="rp-ar">→</span> <span class="rp-side rp-p"><span class="rp-f">2H<sub>2</sub>O(g)</span><span class="rp-br"></span><small>Products</small></span>`,why:"The H–H and O=O bonds broke (a spark added energy) and the atoms rearranged into a new substance, water. Energy was released."},
     {name:"Burn methane (natural gas)",kind:"c",before:()=>box([{f:"CH4",n:2},{f:"O2",n:4}],51,{w:280,h:210,r:13}),after:()=>box([{f:"CO2",n:2},{f:"H2O",n:4}],52,{w:280,h:210,r:13}),eq:`<span class="rp-side rp-r"><span class="rp-f">CH<sub>4</sub> + 2O<sub>2</sub></span><span class="rp-br"></span><small>Reactants</small></span> <span class="rp-ar">→</span> <span class="rp-side rp-p"><span class="rp-f">CO<sub>2</sub> + 2H<sub>2</sub>O</span><span class="rp-br"></span><small>Products</small></span>`,why:"Methane and oxygen became carbon dioxide and water: new substances, so a chemical change. Burning gives off heat and light."},

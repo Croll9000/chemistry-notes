@@ -7,9 +7,9 @@
 <title>Atomic Structure Unit Practice</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=5bf6f1c4fb">
-<link rel="stylesheet" href="folds.css?v=c8eb89716c">
-<link rel="stylesheet" href="boxes.css?v=ea099599a5">
+<link rel="stylesheet" href="site.css?v=46e0966487">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
+<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
 <main class="wrap">
@@ -49,9 +49,9 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=a2f4e61836"></script>
-<script src="title-cards.js?v=78e3575d80"></script>
-<script src="folds.js?v=73fba54c4b"></script>
+<script src="site.js?v=81a67f9d25"></script>
+<script src="title-cards.js?v=de509d7948"></script>
+<script src="folds.js?v=168e55ef28"></script>
 <script>(function(){
 
 const A=AS;
@@ -67,8 +67,8 @@ function write(){
   if(!r){ out.innerHTML='<span class="muted">Start typing…</span>'; rd.innerHTML=""; m.textContent=""; return; }
   if(r.error){ out.innerHTML="…"; rd.innerHTML=""; m.className="status bad"; m.textContent=r.error; return; }
   const e=r.el;
-  out.innerHTML=A.isoCard({A:r.A,Z:r.Z,sym:e.sym,charge:r.charge},!!r.A);
-  rd.innerHTML=`<div><b>Element</b><span>${e.name}</span></div><div><b>Protons</b><span>${r.p}</span></div><div><b>Neutrons</b><span>${r.n===null?"need A":r.n}</span></div><div><b>Electrons</b><span>${r.e}</span></div><div><b>Shell notation</b><span>${r.e>=0&&r.e<=20&&e.Z<=20?A.shellStr(A.simpleShells(r.e)):A.shellStr(A.ionShells(e.Z,r.charge))}</span></div>`;
+  out.innerHTML=A.isoCard({A:r.A,Z:r.Z,sym:e.sym,charge:r.charge},!!r.A&&(r.Z===null||r.Z===e.Z)&&r.A>=e.Z);
+  rd.innerHTML=`<div><b>Element</b><span>${e.name}</span></div><div><b>Protons</b><span>${r.p}</span></div><div><b>Neutrons</b><span>${r.n===null?"need A":r.n<0?"not possible":r.n}</span></div><div><b>Electrons</b><span>${r.e}</span></div><div><b>Shell notation</b><span>${r.e>=0&&r.e<=20&&e.Z<=20?A.shellStr(A.simpleShells(r.e)):A.shellStr(A.ionShells(e.Z,r.charge))}</span></div>`;
   const notes=[...r.warnings]; if(r.A===null) notes.push("Add a mass number in front to count neutrons.");
   if(r.hyphen) notes.push(`Hyphen notation converted; atomic number ${e.Z} comes from the periodic table.`);
   m.className="status"+(r.warnings.length?" bad":""); m.innerHTML=notes.join(" ")||"Looks good.";

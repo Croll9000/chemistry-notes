@@ -7,12 +7,12 @@
 <title>Avogadro’s Law</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=5bf6f1c4fb">
-<link rel="stylesheet" href="folds.css?v=c8eb89716c">
-<link rel="stylesheet" href="boxes.css?v=ea099599a5">
-<link rel="stylesheet" href="setup.css?v=e9d0597e4b">
-<link rel="stylesheet" href="math-line.css?v=927ce490e0">
-<link rel="stylesheet" href="work.css?v=415ff44b13">
+<link rel="stylesheet" href="site.css?v=46e0966487">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
+<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
+<link rel="stylesheet" href="setup.css?v=e87dd22e6b">
+<link rel="stylesheet" href="math-line.css?v=c3c2145db8">
+<link rel="stylesheet" href="work.css?v=95270597c2">
 </head>
 <body>
 <main class="wrap">
@@ -104,18 +104,18 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=a2f4e61836"></script>
-<script src="title-cards.js?v=78e3575d80"></script>
-<script src="folds.js?v=73fba54c4b"></script>
-<script src="math-line.js?v=0de38dbe3b"></script>
-<script src="setup.js?v=130359efae"></script>
-<script src="work.js?v=0369c57f3d"></script><script>AS.WORK.use()</script>
+<script src="site.js?v=81a67f9d25"></script>
+<script src="title-cards.js?v=de509d7948"></script>
+<script src="folds.js?v=168e55ef28"></script>
+<script src="math-line.js?v=bb5dccd09f"></script>
+<script src="setup.js?v=4228da0284"></script>
+<script src="work.js?v=10999041af"></script><script>AS.WORK.use()</script>
 <script>(function(){
 
 const A=AS, G=A.U8, T=A.U7, S=A.U6, L=A.U0, P=A.U3, INK="#1b2328";
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:18px 14px;font-size:40px;font-weight:800;color:#1b2328;display:flex;justify-content:center" class="mth"><span class="cx-frac"><span>V<sub>1</sub></span><span>n<sub>1</sub></span></span>&nbsp;=&nbsp;<span class="cx-frac"><span>V<sub>2</sub></span><span>n<sub>2</sub></span></span></div>`;
 A.$("#gr-art").innerHTML=G.plot({W:340,H:250,xmin:0,xmax:2,ymin:0,ymax:50,xt:[0,.5,1,1.5,2],yt:[0,10,20,30,40,50],xl:"Amount of gas (mol)",yl:"Volume (L)",pts:[],curve:[[0,0],[2,48.9]],aria:"Volume against moles: a straight line with a positive slope that passes through the origin"});
-G.LawSim(A.$("#sim-host"),{law:"avogadro"}); G.BalloonLab(A.$("#bl-host"),{mode:"avogadro"});
+A.LAWLAB.Avogadro(A.$("#sim-host")); G.BalloonLab(A.$("#bl-host"),{mode:"avogadro"});
 S.workedTabs(A.$("#ex1"),[{label:"Find V₂",...S.wk("Ex: A balloon contains 0.250 mol of helium and has a volume of 6.10 L. More helium is added at constant temperature and pressure until the balloon holds 0.400 mol. What is the new volume of the balloon?",[["List the variables and the unknown.","V₁ = 6.10 L, n₁ = 0.250 mol, n₂ = 0.400 mol, V₂ = ?"],["If necessary, convert the units.","Both volumes are in liters, so no conversion is needed."],["Write down Avogadro’s law.","V₁/n₁ = V₂/n₂"],["Substitute and solve.","(6.10 L)/(0.250 mol) = (V₂)/(0.400 mol) → V₂ = (6.10 L)(0.400 mol)/(0.250 mol) → V₂ = 9.76 L"],["Write the final answer with units.","V₂ = 9.76 L"]])},{label:"Find n₂",...S.wk("Ex: A 3.00 L sample of nitrogen gas contains 0.125 mol. Some of the gas leaks out at constant temperature and pressure until the volume is 2.40 L. How many moles of nitrogen gas remain?",[["List the variables and the unknown.","V₁ = 3.00 L, n₁ = 0.125 mol, V₂ = 2.40 L, n₂ = ?"],["If necessary, convert the units.","Both volumes are in liters, so no conversion is needed."],["Write down Avogadro’s law.","V₁/n₁ = V₂/n₂"],["Substitute and solve.","(3.00 L)/(0.125 mol) = (2.40 L)/(n₂) → n₂ = (2.40 L)(0.125 mol)/(3.00 L) → n₂ = 0.100 mol"],["Write the final answer with units.","n₂ = 0.100 mol"]])}]);
 G.AvogadroGame(A.$("#av-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "At constant temperature and pressure, the volume of a gas is directly proportional to the number of ___ of gas.", "a": "moles"}, {"s": "Increasing the number of gas particles at constant temperature and pressure will ___ the volume.", "a": "increase"}, {"s": "Equal volumes of gases at the same temperature and pressure contain equal numbers of ___.", "a": "particles"}]);
