@@ -21746,6 +21746,7 @@ const S={
  NDEC:`Electron capture and the x-rays it produces: OpenStax, <i>Chemistry 2e</i>, 21.3 Radioactive Decay. ${a("https://openstax.org/books/chemistry-2e/pages/21-3-radioactive-decay","openstax.org")}`,
  NTRN:`Fission, fusion, moderators and control rods: OpenStax, <i>Chemistry 2e</i>, 21.4 Transmutation and Nuclear Energy. ${a("https://openstax.org/books/chemistry-2e/pages/21-4-transmutation-and-nuclear-energy","openstax.org")}`,
  NFIS:`How a uranium nucleus stretches and splits, and how water slows neutrons: OpenStax, <i>University Physics Volume 3</i>, 10.5 Fission. ${a("https://openstax.org/books/university-physics-volume-3/pages/10-5-fission","openstax.org")}`,
+ PIBD:`The two bonds in a double bond: OpenStax, <i>Chemistry 2e</i>, 8.1 Valence Bond Theory. ${a("https://openstax.org/books/chemistry-2e/pages/8-1-valence-bond-theory","openstax.org")}`,
  OSN2:`The SN2 mechanism: OpenStax, <i>Organic Chemistry</i>, 11.2 The SN2 Reaction. ${a("https://openstax.org/books/organic-chemistry/pages/11-2-the-sn2-reaction","openstax.org")}`,
  OSN3:`Crowding and the SN2 reaction: OpenStax, <i>Organic Chemistry</i>, 11.3 Characteristics of the SN2 Reaction. ${a("https://openstax.org/books/organic-chemistry/pages/11-3-characteristics-of-the-sn2-reaction","openstax.org")}`,
  OCAT:`Why some carbocations are more stable: OpenStax, <i>Organic Chemistry</i>, 7.9 Carbocation Structure and Stability. ${a("https://openstax.org/books/organic-chemistry/pages/7-9-carbocation-structure-and-stability","openstax.org")}`,
@@ -21792,7 +21793,7 @@ const S={
 };
 const PAGES={
  "n-binding":["NBE"], "n-massenergy":["NBE"], "n-fission":["NTRN","NFIS"], "n-power":["NTRN","NFIS"], "n-capture":["NDEC"],
- "oc-sn":["OSN2","OSN3","OCAT"], "oc-eadd":["OCAT","OMAR"], "oc-elim":["OZAI","OALK"], "oc-acids":["OACD"], "e-lechat":["ELEC2"], "e-keq":["EKEQ"],
+ "oc-sn":["OSN2","OSN3","OCAT"], "oc-eadd":["PIBD","OCAT","OMAR"], "oc-addition":["PIBD"], "oc-elim":["OZAI","OALK"], "oc-acids":["OACD"], "e-lechat":["ELEC2"], "e-keq":["EKEQ"],
  "ec-half":["HALFR"], "ec-agents":["BLCH","HWRM"],
  "ab-ph":["ADK1","ADK2","ADK3"], "ab-titration":["VIN","KA"], "ab-kakb":["KA"], "ab-strength":["ASTR","KA"], "ab-indicators":["AIND"], "ab-buffers":["KA","BLOOD"],
  "ab-props":["STOM"], "ab-neutral":["STOM"], "ab-practice":["KA"],
