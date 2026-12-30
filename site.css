@@ -4241,3 +4241,22 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 .bmk .bm-en{text-align:center;margin:6px 0;font-size:16px;color:var(--ink)}.bmk [data-ion]{text-align:center}.bmk [data-ion] .btn{margin:2px auto 0;display:inline-flex;float:none}.bm-ion{display:block;margin:0 auto;max-width:100%;height:auto;max-height:640px}
 /* a phone still swipes the table sideways. Dragging an element up picks it up */
 @media(max-width:560px){.bmk .bm-el{touch-action:pan-x}}
+
+/* ---------- questions are front and center: large, centered, and above the work, in every game, lab, simulation and builder ----------
+   24 px semibold, 20 px on a phone or in a narrow side panel. New activities: class g-ask. Regents-style question sets keep the layout of the exam. */
+:root{--ask:24px}@media(max-width:700px){:root{--ask:20px}}
+:root:root :is(.g-ask,.t7-prob,.id-title,.cc2-q,.qp-t,.nm-q,.cr-ask,.ec-q,.hp-q,.k60-q,.fs-q,.mist-q,.kp-ask,.mm-story,.ts-t,.cx-say,:is(.ldb-q,.bld-q,.pmb-q,.cb-q) p):not(#z):not(.num){font-size:var(--ask)!important;line-height:1.4;font-weight:600;color:var(--ink);text-align:center;text-wrap:balance;margin-left:auto;margin-right:auto}
+:root:root .qp:not(#z){text-align:center;align-items:center;justify-content:center;justify-items:center}
+:root:root :is(.cr-q,.vs-q):not(#z){text-align:center}:root:root :is(.cr-q p,.vs-q):not(#z){font-size:var(--ask);font-weight:600;line-height:1.4;text-wrap:balance}
+:root:root .ts-t:not(#z){font-size:20px!important}:root:root .ts-card:not(#z){margin-left:auto;margin-right:auto;text-align:center}
+:root:root :is(.t7-prob,.qp-t,.mm-story) .t7-val{font-size:.85em}
+:root:root :is(.ldb-q,.bld-q,.pmb-q):not(#z){display:grid;grid-template-columns:minmax(max-content,1fr) minmax(0,auto) minmax(max-content,1fr);gap:12px;align-items:center}
+:root:root :is(.ldb-q,.bld-q,.pmb-q)>:first-child:not(#z){grid-column:2;max-width:46rem}:root:root :is(.ldb-q,.bld-q,.pmb-q)>:nth-child(2):not(#z){grid-column:3;justify-self:end}
+:root:root .cb-q>div:first-child:not(#z){width:100%}:root:root :is(.bld-q,.pmb-q,.cb-q) small:not(#z){text-align:center}
+:root:root :is(.g8-side,.t7-side,aside,.fw-left,.pl-ans) :is(.t7-prob,.g-ask,.fs-q):not(#z){font-size:20px!important}
+@media(max-width:700px){:root:root :is(.ldb-q,.bld-q,.pmb-q):not(#z){grid-template-columns:minmax(0,1fr)}:root:root :is(.ldb-q,.bld-q,.pmb-q)>:is(:first-child,:nth-child(2)):not(#z){grid-column:1;justify-self:center}}
+:root:root .g-ask+:is(.seg,.controls):not(#z){display:flex;width:fit-content;max-width:100%;margin-left:auto;margin-right:auto;justify-content:center}:root:root .g-ask~svg:not(#z){display:block;margin-left:auto;margin-right:auto}
+:root:root .controls>.g-ask:not(#z){flex:1 1 100%}:root:root .controls:has(>.g-ask):not(#z){justify-content:center}
+:root:root .fw-left:not(#z){text-align:center}:root:root .nm-q~*:not(#z){text-align:center;justify-content:center}:root:root .hp-q~:not(.g-msg):not(#z){margin-left:auto;margin-right:auto}
+/* a reaction figure that is the only one in its note */
+@media(min-width:900px){.rxf-wrap.big .rxf-t{font-size:22px;color:#1b2328}.rxf-wrap.big :is(.rxf-arrow small,figcaption){font-size:16px}}

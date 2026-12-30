@@ -7,6 +7,8 @@ const C=A.CARDS=A.CARDS||{}, INK="#1b2328", HEAT="#EE7008", HOT="#e57a66", COLD=
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), go=(t,a,b)=>{ const u=clamp((t-a)/(b-a)); return u*u*(3-2*u); }, f=v=>(+v).toFixed(1);
 const atom=(x,y,r,s)=>A.STD.atomC(x,y,r,s), words=(x,y,s,o={})=>A.U7.t(x,y,s,Object.assign({fs:16,w:600},o));
 const show=(u,s)=>`<g opacity="${f(clamp(u)*100)/100}">${s}</g>`;
+/* a thin line arrow with its tip at x,y: green for pressure; on a graph, blue for energy absorbed and red for energy released */
+const PRESS="#00843C", UPE="#2E75D6", DNE="#c40000", thin=(x,y,deg,L,c)=>`<g transform="translate(${f(x)} ${f(y)}) rotate(${deg})"><path d="M${-L} 0H-9" stroke="${c}" stroke-width="4"/><path d="M0 0L-14 -8V8Z" fill="${c}"/></g>`;
 /* energy: the orange block arrow, with its tip at x,y */
 const arrow=(x,y,deg,L=52,h=26)=>`<path transform="translate(${f(x)} ${f(y)}) rotate(${deg})" d="M${-L} ${-h*.26}H${-h*.7}V${-h*.55}L0 0L${-h*.7} ${h*.55}V${h*.26}H${-L}Z" fill="${HEAT}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`;
 const box=(x,y,w,h,c)=>`<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="${c}" stroke="${INK}" stroke-width="2.5"/>`;
@@ -326,10 +328,10 @@ C["t-enthalpy#bondpe"]={p:"Find out how the potential energy of two atoms change
   art:t=>{ const g=42+38*(.5+.5*Math.cos(t*1.2)); return atom(180-g,84,30,"H")+atom(180+g,84,30,"H")+A.U3.measure(180-g,180+g,132,"Distance",{below:true,d:14,w:2.5,fs:16}); }};
 C["t-enthalpy#wells"]={p:"Compare the strength of two bonds by how far their potential energy falls.",
   say:"When two atoms form a bond, their potential energy falls. Form the bonds in two different molecules, and compare how far the energy falls with the energy it takes to pull the atoms apart.",
-  art:t=>[[36,70],[200,124]].map((q,i)=>show(go(t,.3+i*.7,.8+i*.7),`<path d="M${q[0]} 48H${q[0]+124}" stroke="#7a868d" stroke-width="2" stroke-dasharray="6 5"/><path d="M${q[0]} 34C${q[0]+16} ${60+q[1]*1.42} ${q[0]+42} ${60+q[1]*1.42} ${q[0]+58} 92S${q[0]+96} 52 ${q[0]+124} 50" fill="none" stroke="#c40000" stroke-width="3.5"/>`)).join("")};
+  art:t=>[[36,70],[200,124]].map((q,i)=>{ let d=""; for(let n=0;n<=310;n++){ const r=n*.4, e=Math.exp(-(r-30)/16), y=48+q[1]*(1-(1-e)*(1-e)); if(y>20) d+=(d?"L":"M")+f(q[0]+r)+" "+f(y); } return show(go(t,.3+i*.7,.8+i*.7),`<path d="M${q[0]} 48H${q[0]+124}" stroke="#7a868d" stroke-width="2" stroke-dasharray="6 5"/><path d="${d}" fill="none" stroke="${INK}" stroke-width="3.5"/>`); }).join("")};
 C["t-enthalpy#steps"]={p:"Follow the energy of a reaction as old bonds break and new bonds form.",
   say:"In a chemical reaction, some bonds break and new ones form. Go through a reaction one step at a time, and see how the two steps decide whether the reaction absorbs or releases energy overall.",
-  art:t=>{ const L=(x,y,w)=>`<path d="M${x} ${y}H${x+90}" stroke="${INK}" stroke-width="4"/>`+words(x+45,y-12,w,{fs:15}); return show(go(t,.2,.6),L(20,126,"Reactants"))+show(go(t,.9,1.4),L(136,50,"Atoms")+arrow(118,60,-90,46,24))+show(go(t,1.9,2.4),L(252,150,"Products")+arrow(238,140,90,70,24)); }};
+  art:t=>{ const L=(x,y,w)=>`<path d="M${x} ${y}H${x+90}" stroke="${INK}" stroke-width="4"/>`+words(x+45,y-12,w,{fs:15}); return show(go(t,.2,.6),L(20,126,"Reactants"))+show(go(t,.9,1.4),L(136,50,"Atoms")+thin(118,54,-90,66,UPE))+show(go(t,1.9,2.4),L(252,150,"Products")+thin(238,146,90,90,DNE)); }};
 C["t-enthalpy#arrows"]={p:"Add bond energies and compare the energy absorbed with the energy released.",
   say:"Breaking bonds absorbs energy and forming bonds releases it. Add up the bond energies on each side of the reaction, and choose the arrows that show which amount is larger.",
   art:t=>show(go(t,.3,.8),arrow(104,44,-90,96,56)+words(104,176,"Breaking bonds"))+show(go(t,1.1,1.6),arrow(260,142,90,96,56)+words(260,176,"Forming bonds"))+show(go(t,2,2.5),words(180,102,"?",{fs:44,math:false}))};
@@ -368,7 +370,7 @@ C["g-pressure#psim"]={p:"Find out how collisions between particles and the walls
   art:t=>box(104,30,152,152,"#f3f9fd")+gas(105,31,150,150,8,t,{v:.75,r:9})};
 C["g-pressure#baro"]={p:"See how a barometer uses a column of liquid to measure air pressure.",
   say:"The air around us pushes down on everything, including the liquid in this dish. Change the altitude and watch the height of the mercury in the tube, and then try the same thing with water.",
-  art:t=>{ const h=100+16*Math.sin(t*1.1); return `<path d="M168 24V168M192 24V168M168 24Q180 12 192 24" fill="none" stroke="${INK}" stroke-width="3"/><rect x="169.5" y="${f(168-h)}" width="21" height="${f(h)}" fill="#aeb6bd"/><path d="M102 156H258V188H102Z" fill="#aeb6bd"/><path d="M100 138V190H260V138" fill="none" stroke="${INK}" stroke-width="3"/>`+[126,234].map(x=>arrow(x,150,90,54,28)).join("")+words(66,96,"Air",{fs:18}); }};
+  art:t=>{ const h=100+16*Math.sin(t*1.1); return `<path d="M168 24V168M192 24V168M168 24Q180 12 192 24" fill="none" stroke="${INK}" stroke-width="3"/><rect x="169.5" y="${f(168-h)}" width="21" height="${f(h)}" fill="#aeb6bd"/><path d="M102 156H258V188H102Z" fill="#aeb6bd"/><path d="M100 138V190H260V138" fill="none" stroke="${INK}" stroke-width="3"/>`+[126,234].map(x=>thin(x,151,90,54,PRESS)).join("")+words(66,96,"Air",{fs:18}); }};
 C["g-pressure#pconv"]={p:"Convert pressures between atmospheres, kilopascals and millimeters of mercury.",
   say:"Pressure can be written in atm, kPa or mmHg. Set up the conversion factors so that the unit you don’t want cancels, and then calculate the pressure in the new unit.",
   art:t=>cards(t,[[24,38,140,48,"101.3 kPa","#e2f4f8",18],[196,38,140,48,"1 atm","#e2f4f8",18],[24,118,140,48,"760. mmHg","#e2f4f8",18],[196,118,140,48,"? kPa","#fff3df",18]])};
@@ -460,7 +462,7 @@ const VP=(k)=>{ let d=""; for(let x=0;x<=276;x+=6){ const y=176-7*Math.exp((x-k)
 const vax=`<path d="M50 26V176H334" fill="none" stroke="${INK}" stroke-width="2.5"/>`+words(192,201,"Temperature",{fs:15})+`<g transform="translate(36 102) rotate(-90)">${words(0,0,"Vapor pressure",{fs:15})}</g>`;
 C["g-vapor#flask"]={p:"Measure the vapor pressure of four liquids and compare them at the same temperature.",
   say:"Nail polish remover dries much faster than water does. Put different liquids in a sealed flask, wait until the pressure stops changing, and compare how much vapor each one makes.",
-  art:t=>{ let s=`<path d="M164 24V62L104 176Q100 190 114 190H246Q260 190 256 176L196 62V24" fill="#fff" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><rect x="158" y="14" width="44" height="16" fill="#7a868d" stroke="${INK}" stroke-width="2"/><path d="M121 146H239L255 177Q258 188 246 188.5H114Q102 188 105 177Z" fill="#cbe6f8"/><path d="M121 146H239" stroke="#4f93c9" stroke-width="2"/>`; for(let i=0;i<Math.min(6,1+Math.floor(t*1.3));i++) s+=`<circle cx="${f(180+(16+i*4)*Math.sin(t*(.9+i*.13)+i*2)*(i%2?.9:.6))}" cy="${f(112-i*7+8*Math.cos(t*1.3+i))}" r="6" fill="#2E75D6" stroke="${INK}" stroke-width="1.5"/>`; return s; }};
+  art:t=>{ let s=`<path d="M164 24V62L104 176Q100 190 114 190H246Q260 190 256 176L196 62V24" fill="#fff" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><rect x="158" y="14" width="44" height="16" fill="#7a868d" stroke="${INK}" stroke-width="2"/><path d="M121 146H239L255 177Q258 188 246 188.5H114Q102 188 105 177Z" fill="#cbe6f8"/><path d="M121 146H239" stroke="#4f93c9" stroke-width="2"/>`; for(let i=0;i<Math.min(6,1+Math.floor(t*1.3));i++) { const y=134-i*13+2*Math.cos(t*1.3+i), w=16+(y-62)*.526-9; s+=`<circle cx="${f(180+w*Math.sin(t*(.9+i*.13)+i*2))}" cy="${f(y)}" r="5" fill="#2E75D6" stroke="${INK}" stroke-width="1.5"/>`; } return s; }};
 C["g-vapor#vpc"]={p:"Use vapor pressure curves to compare liquids at any temperature or pressure.",
   say:"This is Table H from the Reference Tables, but you can move the lines. Choose a temperature to read each liquid’s vapor pressure, or choose a pressure to see where each liquid boils.",
   art:t=>vax+VP(60)+VP(110)+VP(150)+`<path d="M${f(190+60*Math.sin(t*1.1))} 28V176" stroke="#1f8aa0" stroke-width="3" stroke-dasharray="7 5"/>`};
@@ -473,7 +475,7 @@ C["g-vapor#bpq"]={p:"Use vapor pressure curves to find the boiling point of a li
 const pot=(t,on)=>{ let s=`<rect x="112" y="96" width="136" height="86" fill="#cbe6f8"/><path d="M112 96H248" stroke="#4f93c9" stroke-width="2"/><path d="M110 60V184H250V60" fill="none" stroke="${INK}" stroke-width="3"/>`; for(let i=0;i<6;i++){ const q=((t*.6+i*.17)%1); s+=on>i/6?`<circle cx="${128+i*21}" cy="${f(174-q*68)}" r="${f(4+q*5)}" fill="#fff" stroke="${INK}" stroke-width="1.5"/>`:""; } return s; };
 C["g-vapor#boil"]={p:"Find out what has to be true for water to boil at any pressure.",
   say:"Bubbles only form in water when the vapor inside them can push back as hard as the pressure on the surface. Change the temperature and the pressure, and find what is the same every time it boils.",
-  art:t=>pot(t,go(t,1,3))+[144,216].map(x=>arrow(x,90,90,56,30)).join("")+words(180,26,"Pressure",{fs:17})};
+  art:t=>pot(t,go(t,1,3))+[144,216].map(x=>thin(x,92,90,56,PRESS)).join("")+words(180,26,"Pressure",{fs:17})};
 C["g-vapor#vac"]={p:"Find out how the pressure on water affects the temperature at which it boils.",
   say:"A vacuum pump removes the air above a beaker of water. Predict what will happen to the water as the pressure falls, and then turn on the pump.",
   art:t=>`<path d="M84 196V84Q84 14 180 14T276 84V196" fill="#f7fbfd" stroke="#7a868d" stroke-width="3"/><path d="M60 197H300" stroke="${INK}" stroke-width="5"/><g transform="translate(36 40) scale(.8)">${pot(t,go(t,1.4,3.4))}</g>`};
