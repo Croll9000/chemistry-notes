@@ -7,9 +7,9 @@
 <title>Advanced Lewis Structures</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=542e61fdf0">
+<link rel="stylesheet" href="site.css?v=9d8aeb4410">
 <link rel="stylesheet" href="folds.css?v=c8eb89716c">
-<link rel="stylesheet" href="lewis-builder.css?v=d5b9f1084a">
+<link rel="stylesheet" href="lewis-builder.css?v=3be0b650fc">
 <link rel="stylesheet" href="boxes.css?v=ea099599a5">
 </head>
 <body>
@@ -138,10 +138,10 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=05cfb536ea"></script>
-<script src="title-cards.js?v=81836cdd5a"></script>
+<script src="site.js?v=49d78a24b1"></script>
+<script src="title-cards.js?v=73cbe3caab"></script>
 <script src="folds.js?v=65d15634ae"></script>
-<script src="lewis-builder.js?v=06be1182f8"></script>
+<script src="lewis-builder.js?v=902d95d245"></script>
 <script src="lewis-games.js?v=291d11417e"></script>
 <script>(function(){
 
@@ -179,7 +179,7 @@ const nh3=(o={})=>({s:"N",x:0,y:0,dots:o.lp?[{d:"r",n:2,c:"#E00000"}]:[]});
 A.$("#coord-art").innerHTML=`<div class="lw-row" style="gap:10px;flex-wrap:wrap">${L({atoms:[nh3({lp:true}),{s:"H",x:-1.25,y:0},{s:"H",x:0,y:-1.2},{s:"H",x:0,y:1.2}],bonds:[{a:0,b:1,n:1},{a:0,b:2,n:1},{a:0,b:3,n:1}]},{scale:.8})}<span style="font-size:24px;font-weight:800">+</span>${L({atoms:[{s:"B",x:0,y:0},{s:"F",x:1.3,y:0,dots:fp(["l"])},{s:"F",x:0,y:-1.25,dots:fp(["b"])},{s:"F",x:0,y:1.25,dots:fp(["t"])}],bonds:[{a:0,b:1,n:1},{a:0,b:2,n:1},{a:0,b:3,n:1}]},{scale:.8})}<span style="font-size:28px;color:#00B050;font-weight:800">→</span>${L({atoms:[{s:"N",x:0,y:0},{s:"H",x:-1.25,y:0},{s:"H",x:0,y:-1.2},{s:"H",x:0,y:1.2},{s:"B",x:1.45,y:0},{s:"F",x:2.75,y:0,dots:fp(["l"])},{s:"F",x:1.45,y:-1.25,dots:fp(["b"])},{s:"F",x:1.45,y:1.25,dots:fp(["t"])}],bonds:[{a:0,b:1,n:1},{a:0,b:2,n:1},{a:0,b:3,n:1},{a:0,b:4,n:1,col:"#E00000"},{a:4,b:5,n:1},{a:4,b:6,n:1},{a:4,b:7,n:1}]},{scale:.8})}</div><p class="muted" style="text-align:center;font-size:14px">The lone pair (red) on nitrogen becomes the shared pair of the N–B bond. Boron had only 6 valence electrons; now it has 8.</p>`;
 A.$("#coord2-art").innerHTML=`<div class="col" style="gap:6px"><div class="lw-row" style="gap:12px;flex-wrap:nowrap">${L({atoms:[nh3({lp:true}),{s:"H",x:-1.25,y:0},{s:"H",x:0,y:-1.2},{s:"H",x:0,y:1.2}],bonds:[{a:0,b:1,n:1},{a:0,b:2,n:1},{a:0,b:3,n:1}]},{scale:.7})}<span style="font-size:22px;font-weight:800">+</span><b style="font-size:26px;color:#005ea3">H<sup>+</sup></b><span style="font-size:24px;color:#00B050;font-weight:800">→</span>${L({atoms:[{s:"N",x:0,y:0},{s:"H",x:-1.25,y:0},{s:"H",x:0,y:-1.2},{s:"H",x:0,y:1.2},{s:"H",x:1.25,y:0}],bonds:[{a:0,b:1,n:1},{a:0,b:2,n:1},{a:0,b:3,n:1},{a:0,b:4,n:1,col:"#E00000"}],brackets:true,charge:1},{scale:.7})}</div><p class="muted" style="text-align:center;font-size:14px;margin:0">Another example: ammonia shares its lone pair with a hydrogen ion (which has no electrons) to form the ammonium ion, NH<sub>4</sub><sup>+</sup>.</p></div>`;
 const o3=k=>L({atoms:[{s:"O",x:0,y:0,dots:[{d:"t",n:2}]},{s:"O",x:-1.3,y:.8,dots:k?fp(["r"]).slice(0,3):[{d:"l",n:2},{d:"b",n:2}]},{s:"O",x:1.3,y:.8,dots:k?[{d:"r",n:2},{d:"b",n:2}]:fp(["l"]).slice(0,3)}],bonds:[{a:0,b:1,n:k?1:2},{a:0,b:2,n:k?2:1}]},{scale:.85,label:`Ozone resonance structure ${k+1}`});
-const o3h=`<svg viewBox="0 0 220 120" width="200" role="img" aria-label="Ozone resonance hybrid: two equal one-and-a-half bonds"><text x="110" y="42" text-anchor="middle" font-family="Inter,Arial" font-size="28" font-weight="800">O</text><text x="30" y="100" text-anchor="middle" font-family="Inter,Arial" font-size="28" font-weight="800">O</text><text x="190" y="100" text-anchor="middle" font-family="Inter,Arial" font-size="28" font-weight="800">O</text><path d="M92 46L48 76M126 46L170 76" stroke="#1b2328" stroke-width="3"/><path d="M98 54L54 84M120 54L164 84" stroke="#1b2328" stroke-width="3" stroke-dasharray="5 5"/></svg>`;
+const o3h=`<svg viewBox="0 0 220 120" width="200" role="img" aria-label="Ozone resonance hybrid: two equal one-and-a-half bonds"><text x="110" y="42" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="28" font-weight="800">O</text><text x="30" y="100" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="28" font-weight="800">O</text><text x="190" y="100" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="28" font-weight="800">O</text><path d="M92 46L48 76M126 46L170 76" stroke="#1b2328" stroke-width="3"/><path d="M98 54L54 84M120 54L164 84" stroke="#1b2328" stroke-width="3" stroke-dasharray="5 5"/></svg>`;
 A.$("#o3-art").innerHTML=`<div class="lw-row" style="gap:8px;align-items:center"><div class="col" style="gap:4px"><div class="lw-row" style="gap:6px">${o3(0)}${dbl}${o3(1)}</div><span class="muted" style="font-size:14px">Resonance structures</span></div><span style="font-size:26px;color:#00B050;font-weight:800">→</span><div class="col" style="gap:4px">${o3h}<span class="muted" style="font-size:14px">Reality</span></div></div>`;
 const r3=k=>co3([0,1,2].map(i=>i===k?2:1),{outer:(i,n)=>lp3(i,n===2?2:3),br:true});
 A.$("#res-art").innerHTML=`<div class="lw-row" style="gap:6px">${r3(0)}${dbl}${r3(1)}${dbl}${r3(2)}</div>`;
@@ -189,8 +189,8 @@ A.$("#res-art").innerHTML=`<div class="lw-row" style="gap:6px">${r3(0)}${dbl}${r
   function hybrid(){ const P=[[0,-1.3],[-1.4,0],[1.4,0]], U=62*1.2, cx=170, cy=138; let s=`<svg viewBox="0 0 340 210" width="340" role="img" aria-label="Resonance hybrid of carbonate: three equal partial double bonds"><rect width="340" height="210" fill="#fff"/>`;
     P.forEach(([x,y])=>{ const X=cx+x*U, Y=cy+y*U, dx=X-cx, dy=Y-cy, L2=Math.hypot(dx,dy), ux=dx/L2, uy=dy/L2, px=-uy*5, py=ux*5;
       s+=`<line x1="${cx+ux*20+px}" y1="${cy+uy*20+py}" x2="${X-ux*20+px}" y2="${Y-uy*20+py}" stroke="#1b2328" stroke-width="3"/><line x1="${cx+ux*20-px}" y1="${cy+uy*20-py}" x2="${X-ux*20-px}" y2="${Y-uy*20-py}" stroke="#1b2328" stroke-width="3" stroke-dasharray="6 5"/>`;
-      s+=`<text x="${X}" y="${Y+11}" text-anchor="middle" font-family="Inter,Arial" font-size="30" font-weight="800">O</text><text x="${X+(x<0?-24:x>0?24:26)}" y="${Y-14}" text-anchor="middle" font-family="Inter,Arial" font-size="17" font-weight="800" fill="#c40000">δ−</text>`; });
-    s+=`<text x="${cx}" y="${cy+11}" text-anchor="middle" font-family="Inter,Arial" font-size="30" font-weight="800">C</text><path d="M40 14H28V196H40M300 14H312V196H300" fill="none" stroke="#1b2328" stroke-width="2.5"/><text x="316" y="28" font-family="Inter,Arial" font-size="17" font-weight="700">2−</text></svg>`; return s; }
+      s+=`<text x="${X}" y="${Y+11}" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="30" font-weight="800">O</text><text x="${X+(x<0?-24:x>0?24:26)}" y="${Y-14}" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="17" font-weight="800" fill="#c40000">δ−</text>`; });
+    s+=`<text x="${cx}" y="${cy+11}" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="30" font-weight="800">C</text><path d="M40 14H28V196H40M300 14H312V196H300" fill="none" stroke="#1b2328" stroke-width="2.5"/><text x="316" y="28" font-family="InterSupSub,Inter,Arial" font-size="17" font-weight="700">2−</text></svg>`; return s; }
   function draw(){ g.stage.querySelector(".rv-art").innerHTML= k<3? r3(k) : hybrid();
     g.msg(k<3?`In structure ${k+1}, the double bond is to the ${["top","left","right"][k]} oxygen. The other two oxygens each carry a 1− charge.`:"The real carbonate ion: each C–O bond is the same length, between a single and a double bond. The dashed line shows the shared electrons spread over all three bonds, and each oxygen carries a partial negative charge (δ−).",""); }
   draw(); })();

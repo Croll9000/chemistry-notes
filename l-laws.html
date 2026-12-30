@@ -7,7 +7,7 @@
 <title>Laws, Theories and Peer Review</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=542e61fdf0">
+<link rel="stylesheet" href="site.css?v=9d8aeb4410">
 <link rel="stylesheet" href="folds.css?v=c8eb89716c">
 <link rel="stylesheet" href="boxes.css?v=ea099599a5">
 </head>
@@ -117,8 +117,8 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=05cfb536ea"></script>
-<script src="title-cards.js?v=81836cdd5a"></script>
+<script src="site.js?v=49d78a24b1"></script>
+<script src="title-cards.js?v=73cbe3caab"></script>
 <script src="folds.js?v=65d15634ae"></script>
 <script>(function(){
 
@@ -126,14 +126,14 @@ const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
 const SM=A.SM, L=A.U0;
 const W=SM.WWPIC;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:10px;font-size:15px;line-height:1.7"><b style="color:#E00000">Law:</b> what happens<br><b style="color:#0070C0">Theory:</b> why it happens<br><b>Peer review:</b> checked before it is trusted</div>`;
-const cuFig=()=>{ const at=(x,y,s)=>`<circle cx="${x}" cy="${y}" r="${s==="Cu"?15:11}" fill="${s==="Cu"?"#c87533":"#E00000"}" stroke="#000" stroke-width="1.2"/><text x="${x}" y="${y+4}" font-size="${s==="Cu"?11:10}" font-weight="700" text-anchor="middle" fill="#fff" font-family="Inter,Arial">${s}</text>`;
+const cuFig=()=>{ const at=(x,y,s)=>`<circle cx="${x}" cy="${y}" r="${s==="Cu"?15:11}" fill="${s==="Cu"?"#c87533":"#E00000"}" stroke="#000" stroke-width="1.2"/><text x="${x}" y="${y+4}" font-size="${s==="Cu"?11:10}" font-weight="700" text-anchor="middle" fill="#fff" font-family="InterSupSub,Inter,Arial">${s}</text>`;
   let s=`<rect x="0" y="0" width="460" height="190" rx="10" fill="#f8fbfd" stroke="#cfe0e8"/>`;
-  s+=`<rect x="20" y="18" width="190" height="50" rx="6" fill="#222"/><text x="115" y="48" text-anchor="middle" fill="#fff" font-size="13" font-weight="700" font-family="Inter,Arial">black powder</text>`;
-  s+=`<rect x="250" y="18" width="190" height="50" rx="6" fill="#b3261e"/><text x="345" y="48" text-anchor="middle" fill="#fff" font-size="13" font-weight="700" font-family="Inter,Arial">red powder</text>`;
+  s+=`<rect x="20" y="18" width="190" height="50" rx="6" fill="#222"/><text x="115" y="48" text-anchor="middle" fill="#fff" font-size="13" font-weight="700" font-family="InterSupSub,Inter,Arial">black powder</text>`;
+  s+=`<rect x="250" y="18" width="190" height="50" rx="6" fill="#b3261e"/><text x="345" y="48" text-anchor="middle" fill="#fff" font-size="13" font-weight="700" font-family="InterSupSub,Inter,Arial">red powder</text>`;
   s+=at(80,110,"Cu")+at(106,110,"O")+at(140,110,"Cu")+at(166,110,"O");
   s+=at(290,110,"Cu")+at(316,110,"O")+at(342,110,"Cu")+at(374,110,"Cu")+at(400,110,"O")+at(426,110,"Cu");
-  s+=`<text x="115" y="150" text-anchor="middle" font-size="12.5" font-weight="700" font-family="Inter,Arial">1 Cu : 1 O</text><text x="115" y="170" text-anchor="middle" font-size="12" font-family="Inter,Arial" fill="#5f6b72">0.25 g O per 1 g Cu</text>`;
-  s+=`<text x="358" y="150" text-anchor="middle" font-size="12.5" font-weight="700" font-family="Inter,Arial">2 Cu : 1 O</text><text x="358" y="170" text-anchor="middle" font-size="12" font-family="Inter,Arial" fill="#5f6b72">0.13 g O per 1 g Cu</text>`;
+  s+=`<text x="115" y="150" text-anchor="middle" font-size="12.5" font-weight="700" font-family="InterSupSub,Inter,Arial">1 Cu : 1 O</text><text x="115" y="170" text-anchor="middle" font-size="12" font-family="InterSupSub,Inter,Arial" fill="#5f6b72">0.25 g O per 1 g Cu</text>`;
+  s+=`<text x="358" y="150" text-anchor="middle" font-size="12.5" font-weight="700" font-family="InterSupSub,Inter,Arial">2 Cu : 1 O</text><text x="358" y="170" text-anchor="middle" font-size="12" font-family="InterSupSub,Inter,Arial" fill="#5f6b72">0.13 g O per 1 g Cu</text>`;
   return `<svg viewBox="0 0 460 190" style="width:100%;max-width:460px;height:auto" role="img" aria-label="Two oxides of copper: in the black powder one copper atom joins one oxygen atom; in the red powder two copper atoms share one oxygen atom">${s}</svg>`; };
 A.$("#cu-fig").innerHTML=A.U0F.cuox?A.U0F.cuox():cuFig();
 const WW=[["When two elements form more than one compound, their masses combine in small whole-number ratios.","what","It describes a pattern in measurements: what happens.","cu"],

@@ -7,9 +7,9 @@
 <title>Lewis Structures</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=542e61fdf0">
+<link rel="stylesheet" href="site.css?v=9d8aeb4410">
 <link rel="stylesheet" href="folds.css?v=c8eb89716c">
-<link rel="stylesheet" href="lewis-builder.css?v=d5b9f1084a">
+<link rel="stylesheet" href="lewis-builder.css?v=3be0b650fc">
 <link rel="stylesheet" href="boxes.css?v=ea099599a5">
 </head>
 <body>
@@ -72,8 +72,8 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=05cfb536ea"></script>
-<script src="title-cards.js?v=81836cdd5a"></script>
+<script src="site.js?v=49d78a24b1"></script>
+<script src="title-cards.js?v=73cbe3caab"></script>
 <script src="folds.js?v=65d15634ae"></script>
 <script>(function(){
 
@@ -104,7 +104,7 @@ const dbl=`<span style="font-size:26px;color:#1b2328;font-weight:800">⟷</span>
 const fp=(sk)=>["t","r","b","l"].filter(d=>!sk.includes(d)).map(d=>({d,n:2}));
 const nh3=(o={})=>({s:"N",x:0,y:0,dots:o.lp?[{d:"r",n:2,c:"#E00000"}]:[]});
 const o3=k=>L({atoms:[{s:"O",x:0,y:0,dots:[{d:"t",n:2}]},{s:"O",x:-1.3,y:.8,dots:k?fp(["r"]).slice(0,3):[{d:"l",n:2},{d:"b",n:2}]},{s:"O",x:1.3,y:.8,dots:k?[{d:"r",n:2},{d:"b",n:2}]:fp(["l"]).slice(0,3)}],bonds:[{a:0,b:1,n:k?1:2},{a:0,b:2,n:k?2:1}]},{scale:.85,label:`Ozone resonance structure ${k+1}`});
-const o3h=`<svg viewBox="0 0 220 120" width="200" role="img" aria-label="Ozone resonance hybrid: two equal one-and-a-half bonds"><text x="110" y="42" text-anchor="middle" font-family="Inter,Arial" font-size="28" font-weight="800">O</text><text x="30" y="100" text-anchor="middle" font-family="Inter,Arial" font-size="28" font-weight="800">O</text><text x="190" y="100" text-anchor="middle" font-family="Inter,Arial" font-size="28" font-weight="800">O</text><path d="M92 46L48 76M126 46L170 76" stroke="#1b2328" stroke-width="3"/><path d="M98 54L54 84M120 54L164 84" stroke="#1b2328" stroke-width="3" stroke-dasharray="5 5"/></svg>`;
+const o3h=`<svg viewBox="0 0 220 120" width="200" role="img" aria-label="Ozone resonance hybrid: two equal one-and-a-half bonds"><text x="110" y="42" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="28" font-weight="800">O</text><text x="30" y="100" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="28" font-weight="800">O</text><text x="190" y="100" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="28" font-weight="800">O</text><path d="M92 46L48 76M126 46L170 76" stroke="#1b2328" stroke-width="3"/><path d="M98 54L54 84M120 54L164 84" stroke="#1b2328" stroke-width="3" stroke-dasharray="5 5"/></svg>`;
 const r3=k=>co3([0,1,2].map(i=>i===k?2:1),{outer:(i,n)=>lp3(i,n===2?2:3),br:true});
 A.VocabCheck(A.$("#vc-host"),[{"s": "A pair of valence electrons that is not shared with another atom is a ___.", "a": "lone pair"}, {"s": "A diagram that shows shared pairs of electrons as lines and lone pairs as dots is a ___.", "a": "lewis structure"}]);
 A.QSet(A.$("#qs"),[
@@ -117,7 +117,7 @@ A.QSet(A.$("#qs"),[
 ],{id:"lwst"});
 
 })();</script>
-<script src="lewis-builder.js?v=06be1182f8"></script>
+<script src="lewis-builder.js?v=902d95d245"></script>
 <script>AS.DOT.quiz(document.getElementById("ldb-host"),[
  {ask:"Draw the Lewis structure of water, {H2O}.",want:["H2O"],good:"Correct. Oxygen shares one pair with each hydrogen atom and keeps two lone pairs."},
  {ask:"Draw the Lewis structure of ammonia, {NH3}.",want:["NH3"],good:"Correct. Nitrogen shares one pair with each hydrogen atom and keeps one lone pair."},

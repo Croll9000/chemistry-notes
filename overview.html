@@ -7,7 +7,7 @@
 <title>Atom Overview</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=542e61fdf0">
+<link rel="stylesheet" href="site.css?v=9d8aeb4410">
 <link rel="stylesheet" href="folds.css?v=c8eb89716c">
 <link rel="stylesheet" href="boxes.css?v=ea099599a5">
 </head>
@@ -126,8 +126,8 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=05cfb536ea"></script>
-<script src="title-cards.js?v=81836cdd5a"></script>
+<script src="site.js?v=49d78a24b1"></script>
+<script src="title-cards.js?v=73cbe3caab"></script>
 <script src="folds.js?v=65d15634ae"></script>
 <script>(function(){
 
@@ -143,20 +143,20 @@ A.$("#c12-fig").innerHTML=`<svg width="330" height="190" viewBox="0 0 330 190" r
 <path d="M60 150v-14h70v14M200 150v-14h70v14" fill="none" stroke="#1b2328" stroke-width="2.5"/>
 ${A.nucleusSVG(95,108,6,6,{size:300,maxR:28})}
 ${[...Array(12)].map((_,i)=>`<rect x="${203+(i%4)*16}" y="${92+Math.floor(i/4)*15}" width="14" height="13" rx="2" fill="#f2b705" stroke="#1b2328" stroke-width="1.4"/>`).join("")}
-<text x="95" y="38" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="700" fill="#1b2328">carbon-12 nucleus</text><text x="95" y="56" text-anchor="middle" font-family="Inter,Arial" font-size="13" fill="#4a5257">6 p + 6 n</text>
-<text x="235" y="38" text-anchor="middle" font-family="Inter,Arial" font-size="14" font-weight="700" fill="#1b2328">12 blocks of 1 u</text><text x="235" y="56" text-anchor="middle" font-family="Inter,Arial" font-size="13" fill="#4a5257">mass = 12 u</text></svg><figcaption>A <span class="hy">carbon&#8209;12</span> atom has a mass of exactly 12 u, so 1 u is <span class="frac"><span>1</span><span>12</span></span> of it. A proton or a neutron each has a mass of about 1 u.</figcaption>`;
+<text x="95" y="38" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="14" font-weight="700" fill="#1b2328">carbon-12 nucleus</text><text x="95" y="56" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="13" fill="#4a5257">6 p + 6 n</text>
+<text x="235" y="38" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="14" font-weight="700" fill="#1b2328">12 blocks of 1 u</text><text x="235" y="56" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="13" fill="#4a5257">mass = 12 u</text></svg><figcaption>A <span class="hy">carbon&#8209;12</span> atom has a mass of exactly 12 u, so 1 u is <span class="frac"><span>1</span><span>12</span></span> of it. A proton or a neutron each has a mass of about 1 u.</figcaption>`;
 
 /* charges attract / repel (notes style: blue +, red −, black outlines) */
 const Q=(x,y,s,r=22)=> s>0? A.P.proton(x,y,r) : A.P.electron(x,y,r);
 const arr=(x1,x2,y,col)=>{ const d=x2>x1?1:-1; return `<path d="M${x1} ${y}H${x2-d*10}" stroke="${col}" stroke-width="5"/><path d="M${x2} ${y}l${-d*14} -9v18z" fill="${col}"/>`; };
 A.$("#charges-fig").insertAdjacentHTML("afterbegin",`<svg width="660" height="170" viewBox="0 0 660 170" role="img" aria-label="Opposite charges attract; like charges repel">
-<text x="100" y="24" text-anchor="middle" font-family="Inter,Arial" font-size="17" font-weight="800" fill="#005ea3">Attract</text>
+<text x="100" y="24" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="17" font-weight="800" fill="#005ea3">Attract</text>
 ${Q(35,80,1)}${Q(165,80,-1)}${arr(61,96,80,"#0070C0")}${arr(139,104,80,"#0070C0")}
-<text x="310" y="24" text-anchor="middle" font-family="Inter,Arial" font-size="17" font-weight="800" fill="#c40000">Repel</text>
+<text x="310" y="24" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="17" font-weight="800" fill="#c40000">Repel</text>
 ${Q(275,80,1)}${Q(345,80,1)}${arr(249,214,80,"#e00000")}${arr(371,406,80,"#e00000")}
 ${Q(510,80,-1)}${Q(580,80,-1)}${arr(484,449,80,"#e00000")}${arr(606,641,80,"#e00000")}
-<text x="545" y="24" text-anchor="middle" font-family="Inter,Arial" font-size="17" font-weight="800" fill="#c40000">Repel</text>
-<text x="100" y="135" text-anchor="middle" font-family="Inter,Arial" font-size="14" fill="#1b2328">+ and −</text><text x="310" y="135" text-anchor="middle" font-family="Inter,Arial" font-size="14" fill="#1b2328">+ and +</text><text x="545" y="135" text-anchor="middle" font-family="Inter,Arial" font-size="14" fill="#1b2328">− and −</text></svg>`);
+<text x="545" y="24" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="17" font-weight="800" fill="#c40000">Repel</text>
+<text x="100" y="135" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="14" fill="#1b2328">+ and −</text><text x="310" y="135" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="14" fill="#1b2328">+ and +</text><text x="545" y="135" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="14" fill="#1b2328">− and −</text></svg>`);
 
 /* clickable atom */
 const atoms=[{Z:1,A:1},{Z:2,A:4},{Z:3,A:7},{Z:6,A:12},{Z:8,A:16}];

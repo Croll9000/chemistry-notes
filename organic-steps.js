@@ -94,7 +94,7 @@ function flow(g,W,o={}){ const pos={}, plus=[], fr=RX.frags(g).map(ids=>{ const 
   /* far: more room between particles, so an arrow that starts at a lone pair doesn't cross the plus sign */ const gap=o.plus===false?44:o.far?86:62, pad=o.pad||30, rows=[]; let row=null; fr.forEach(f=>{ if(!row||row.w+gap+f.w>W-2*pad){ row={w:f.w,h:f.h,L:[f]}; rows.push(row); } else { row.w+=gap+f.w; row.h=Math.max(row.h,f.h); row.L.push(f); } });
   const w=Math.max(o.min||0,...rows.map((r,i)=>r.w+(o.plus!==false&&i<rows.length-1?46:0)))+2*pad; let y=pad+(o.top||0); rows.forEach((r,ri)=>{ let x=(w-r.w)/2; r.L.forEach((f,i)=>{ if(i&&o.plus!==false) plus.push([x-(o.far?33:gap/2),y+r.h/2]); f.ids.forEach(id=>{ pos[id]=[f.p[id][0]-f.x0+x,f.p[id][1]-f.y0+y+(r.h-f.h)/2]; }); x+=f.w+gap; }); if(ri<rows.length-1&&o.plus!==false) plus.push([Math.min(w-14,x-gap/2),y+r.h/2]); y+=r.h+52; });
   return {pos,plus,W:w,H:y-52+pad+(o.bot||0)}; }
-const plusSVG=L=>L.plus.map(([x,y])=>`<text x="${F(x)}" y="${F(y+7)}" text-anchor="middle" font-family="Inter,Arial" font-weight="700" font-size="22" fill="${GRAY}">+</text>`).join("");
+const plusSVG=L=>L.plus.map(([x,y])=>`<text x="${F(x)}" y="${F(y+7)}" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-weight="700" font-size="22" fill="${GRAY}">+</text>`).join("");
 const svg=(L,s,o={})=>`<svg viewBox="0 0 ${F(L.W)} ${F(L.H)}" width="${F(L.W*(o.k||1.2))}" style="max-width:100%;height:auto;overflow:visible;display:block;margin:0 auto;touch-action:${o.touch||"auto"}" role="img" aria-label="${o.aria||"Structural formulas"}">${s}</svg>`;
 /* ---------- lone pairs, charges and curved arrows ----------
    The lone pairs of an atom share the open space around it evenly, so they are never bunched on one side. The charge goes in a gap between them. */
@@ -290,7 +290,7 @@ O.fillEq=function(host,o){ const g=A.Game(host,{how:o.how||"Type the missing num
 
 /* ---------- pictures of mechanisms ---------- */
 const near4=(P,a,b)=>[(P[a][0]+P[b][0])/2,(P[a][1]+P[b][1])/2];
-function charges(g,P,tags){ return (tags||[]).map(t=>{ const [x,y]=P[t[0]], dx=t[2]==null?0:t[2], dy=t[3]==null?-19:t[3]; return `<text x="${F(x+dx)}" y="${F(y+dy)}" text-anchor="middle" font-family="Inter,Arial" font-weight="700" font-size="${t[4]||15}" fill="${t[1][1]==="+"||t[1]==="+"?"#005EA3":t[1][1]==="−"?RED:t[5]||INK}">${t[1]}</text>`; }).join(""); }
+function charges(g,P,tags){ return (tags||[]).map(t=>{ const [x,y]=P[t[0]], dx=t[2]==null?0:t[2], dy=t[3]==null?-19:t[3]; return `<text x="${F(x+dx)}" y="${F(y+dy)}" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-weight="700" font-size="${t[4]||15}" fill="${t[1][1]==="+"||t[1]==="+"?"#005EA3":t[1][1]==="−"?RED:t[5]||INK}">${t[1]}</text>`; }).join(""); }
 /* where: [species, "el"] or [species, n] for the n-th atom, or [species, i, j] for a bond */
 const spot=(xs,w)=>{ const x=xs[w[0]], id=v=>typeof v==="string"?x.atoms.find(a=>a.el===v).id:(x.map?x.map[v]:x.atoms[v].id); return w.length>2?{bond:[id(w[1]),id(w[2])]}:{atom:id(w[1])}; };
 O.mechFig=function(list,arrows,o={}){ const xs=list.map((s,i)=>species(s,i+1)), G=RX.merge(...xs), L=flow(G,o.W||560,{top:14,bot:8,plus:o.plus,far:(arrows||[]).length>0}), ar=(arrows||[]).map(a=>({from:spot(xs,a.from),to:spot(xs,a.to),bend:a.bend})); ar.forEach(a=>{ if(a.from.bond) a.from.dy=a.dy; });

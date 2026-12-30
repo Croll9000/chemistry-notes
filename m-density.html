@@ -7,10 +7,10 @@
 <title>Density & Identifying Substances</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=542e61fdf0">
+<link rel="stylesheet" href="site.css?v=9d8aeb4410">
 <link rel="stylesheet" href="folds.css?v=c8eb89716c">
 <link rel="stylesheet" href="boxes.css?v=ea099599a5">
-<link rel="stylesheet" href="setup.css?v=b36d55cbda">
+<link rel="stylesheet" href="setup.css?v=e9d0597e4b">
 <link rel="stylesheet" href="math-line.css?v=927ce490e0">
 </head>
 <body>
@@ -81,7 +81,7 @@
 .steps span.done{border-color:var(--good);color:var(--good);background:var(--good-bg)}
 #dl-svg{display:block;width:100%;max-width:none;height:392px;box-sizing:border-box;background:linear-gradient(#fff 0 92.7%,#8b6b3d 92.7% 93.3%,#c9a77a 93.3%);border:1px solid var(--line);border-radius:10px;touch-action:none}
 .dl-data{margin-top:12px;padding:10px 12px 12px;background:#fff;border:1px solid var(--line);border-radius:10px}.dl-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}.dl-head h4,.dl-calc h4{margin:0;font-size:20px;color:var(--ink)}.dl-data .tbl-wrap,.dl-data table{width:100%;max-width:none;margin:0}.dl-data td,.dl-data th{text-align:center}.dl-data tbody td{height:46px}
-.dl-data input{width:92px;height:34px;box-sizing:border-box;font:16px Inter,Arial,sans-serif;text-align:center;border:1.6px solid #7d8a92;border-radius:7px;background:#fff;color:var(--ink)}.dl-data input.ok{border-color:var(--good);background:var(--good-bg)}.dl-data input.no{border-color:var(--bad);background:var(--bad-bg)}
+.dl-data input{width:92px;height:34px;box-sizing:border-box;font:16px InterSupSub,Inter,Arial,sans-serif;text-align:center;border:1.6px solid #7d8a92;border-radius:7px;background:#fff;color:var(--ink)}.dl-data input.ok{border-color:var(--good);background:var(--good-bg)}.dl-data input.no{border-color:var(--bad);background:var(--bad-bg)}
 @media (max-width:700px){
 #dl-svg{height:auto;aspect-ratio:560/400;background:#fff}
 #dl-svg>text{font-size:20px}#ms-svg>text[font-size="14"]{font-size:17px}#dd-svg>text{font-size:16px}
@@ -322,15 +322,15 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=05cfb536ea"></script>
-<script src="title-cards.js?v=81836cdd5a"></script>
+<script src="site.js?v=49d78a24b1"></script>
+<script src="title-cards.js?v=73cbe3caab"></script>
 <script src="folds.js?v=65d15634ae"></script>
 <script src="math-line.js?v=0de38dbe3b"></script>
 <script src="setup.js?v=36a0cb603d"></script>
 <script>(function(){
 
 const A=AS, U=A.U1;
-const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||"middle"}" font-family="Inter,Arial" font-size="${o.fs||14}" font-weight="${o.fw||700}" fill="${o.c||"#1b2328"}">${t}</text>`;
+const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||"middle"}" font-family="InterSupSub,Inter,Arial" font-size="${o.fs||14}" font-weight="${o.fw||700}" fill="${o.c||"#1b2328"}">${t}</text>`;
 /* every block, rock and balance on this page is placed by these numbers, so that things rest on what is under them */
 const shade=(hex,k)=>{ const n=parseInt(hex.slice(1),16); let r=n>>16,g=n>>8&255,b=n&255; const f=v=>Math.max(0,Math.min(255,Math.round(k>0? v+(255-v)*k : v*(1+k)))); return "#"+[f(r),f(g),f(b)].map(v=>v.toString(16).padStart(2,"0")).join(""); };
 const cubeSVG=(x,y,s,col="#b87333",sw=2)=>`<g stroke="#1b2328" stroke-width="${sw}" stroke-linejoin="round"><path d="M${x} ${y}l${s*.3} ${-s*.3}h${s}l${-s*.3} ${s*.3}z" fill="${shade(col,.35)}"/><path d="M${x+s} ${y}l${s*.3} ${-s*.3}v${s}l${-s*.3} ${s*.3}z" fill="${shade(col,-.25)}"/><path d="M${x} ${y}h${s}v${s}h${-s}z" fill="${col}"/></g>`;
@@ -341,7 +341,7 @@ const rock=(cx,by,w,col,flip)=>`<g transform="translate(${(+cx).toFixed(1)} ${(+
 /* the bottom of the feet of U.balance, in its own units (0 to 200) */
 const feet=191.7;
 /* a closer look at the water level, so each 1 mL line can be read: g = the cylinder drawing, (cx, y) = the middle of the level */
-const levelZoom=(g,cx,y)=>{ const X=34,Y=26,W=262,H=176,k=2.7; return `<clipPath id="lvz"><rect x="${X}" y="${Y}" width="${W}" height="${H}"/></clipPath><rect x="${X}" y="${Y}" width="${W}" height="${H}" fill="#fff"/><g clip-path="url(#lvz)" pointer-events="none"><g transform="translate(${(X+W/2-k*(cx+10)).toFixed(1)} ${(Y+H/2-k*y).toFixed(1)}) scale(${k})">${g}</g></g><rect x="${X}" y="${Y}" width="${W}" height="${H}" fill="none" stroke="#1b2328" stroke-width="2"/><text class="lv-t" x="${X+W/2}" y="${Y-7}" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="700" fill="#1b2328">zoomed in on the water level</text>`; };
+const levelZoom=(g,cx,y)=>{ const X=34,Y=26,W=262,H=176,k=2.7; return `<clipPath id="lvz"><rect x="${X}" y="${Y}" width="${W}" height="${H}"/></clipPath><rect x="${X}" y="${Y}" width="${W}" height="${H}" fill="#fff"/><g clip-path="url(#lvz)" pointer-events="none"><g transform="translate(${(X+W/2-k*(cx+10)).toFixed(1)} ${(Y+H/2-k*y).toFixed(1)}) scale(${k})">${g}</g></g><rect x="${X}" y="${Y}" width="${W}" height="${H}" fill="none" stroke="#1b2328" stroke-width="2"/><text class="lv-t" x="${X+W/2}" y="${Y-7}" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="13" font-weight="700" fill="#1b2328">zoomed in on the water level</text>`; };
 A.DENS={cubeSVG,onPan,rock,feet,levelZoom};
 const rockObj=(x0,cw,bot)=>rock(x0+cw/2,bot-1.5,cw*.72,"#8d8f91");
 function cylinder(max,level,o={}){ return U.cylinder(max,level,Object.assign({},o,{obj:o.rock?rockObj:null})); }
@@ -382,12 +382,12 @@ A.$("#calc-art").innerHTML=`<div style="display:flex;gap:10px;align-items:flex-e
     let s=`<rect width="560" height="400" fill="#fff"/><rect x="0" y="${TABLE}" width="560" height="28" fill="#c9a77a"/><line x1="0" y1="${TABLE}" x2="560" y2="${TABLE}" stroke="#8b6b3d" stroke-width="2"/>`;
     s+=`<g transform="translate(${BAL.x},${BAL.y+30}) scale(${BAL.w/280})">${U.balance(onPan? S.mass.toFixed(2)+" g" : "0.00 g","").replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"")}</g>`;
     const cyl=`<g transform="translate(${CYL.x0-44},${CYL.top-30})">${U.cylinder(CYL.max,level,{w:150,h:CYL.bot-CYL.top+64,step:1,major:10,half:true,obj: inCyl? (x0,cw,bot)=>rock(x0+cw/2,bot-1.5,ROCK,S.col,S.flip) : null}).replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"")}</g>`; s+=cyl+levelZoom(cyl,CYL.x0+28,cy(level));
-    s+=`<text x="${CYL.x0+28}" y="24" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="700" fill="#1b2328">graduated cylinder</text><text x="155" y="${TABLE+20}" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="700" fill="#1b2328">electronic balance</text>`;
+    s+=`<text x="${CYL.x0+28}" y="24" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="13" font-weight="700" fill="#1b2328">graduated cylinder</text><text x="155" y="${TABLE+20}" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="13" font-weight="700" fill="#1b2328">electronic balance</text>`;
     /* the mass and the starting water level stay on the bench after the sample is moved */
-    if(S.weighed&&!onPan) s+=`<text x="155" y="${BAL.y+66}" text-anchor="middle" font-family="Inter,Arial" font-size="16" font-weight="700" fill="#1b2328">Mass of sample: ${S.mass.toFixed(2)} g</text>`;
-    if(inCyl) s+=`<path d="M${CYL.x0-12} ${cy(S.vi).toFixed(1)}H${CYL.x0+10}" stroke="#c05600" stroke-width="2" stroke-dasharray="5 4"/><text x="${CYL.x0-16}" y="${(cy(S.vi)-4).toFixed(1)}" text-anchor="end" font-family="Inter,Arial" font-size="14" font-weight="700" fill="#a04700"><tspan x="${CYL.x0-16}">initial</tspan><tspan x="${CYL.x0-16}" dy="17">level</tspan></text>`;
+    if(S.weighed&&!onPan) s+=`<text x="155" y="${BAL.y+66}" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="16" font-weight="700" fill="#1b2328">Mass of sample: ${S.mass.toFixed(2)} g</text>`;
+    if(inCyl) s+=`<path d="M${CYL.x0-12} ${cy(S.vi).toFixed(1)}H${CYL.x0+10}" stroke="#c05600" stroke-width="2" stroke-dasharray="5 4"/><text x="${CYL.x0-16}" y="${(cy(S.vi)-4).toFixed(1)}" text-anchor="end" font-family="InterSupSub,Inter,Arial" font-size="14" font-weight="700" fill="#a04700"><tspan x="${CYL.x0-16}">initial</tspan><tspan x="${CYL.x0-16}" dy="17">level</tspan></text>`;
     if(!inCyl){ const p= onPan? {x:BAL.x+BAL.w/2, y:BAL.y+30+(103+(U.balDy||0))*BAL.w/280} : pos; s+=sampleSVG(drag?drag.x:p.x, drag?drag.y:p.y); }
-    if(where==="table"&&!drag) s+=`<text x="${pos.x}" y="${TABLE+20}" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="700" fill="#1b2328">sample</text>`;
+    if(where==="table"&&!drag) s+=`<text x="${pos.x}" y="${TABLE+20}" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="13" font-weight="700" fill="#1b2328">sample</text>`;
     svg.innerHTML=s; svg.setAttribute("data-level",level); if(!drag) guide();
   }
   const toSvg=e=>{ const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); };
@@ -469,7 +469,7 @@ A.QSet(A.$("#qs"),[
 })();</script>
 <script>(function(){
 const A=AS, U=A.U1;
-const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||"middle"}" font-family="Inter,Arial" font-size="${o.fs||14}" font-weight="${o.fw||700}" fill="${o.c||"#1b2328"}">${t}</text>`;
+const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||"middle"}" font-family="InterSupSub,Inter,Arial" font-size="${o.fs||14}" font-weight="${o.fw||700}" fill="${o.c||"#1b2328"}">${t}</text>`;
 const balance=(reading,obj,o)=>U.balance(reading,obj||"",o||{w:240,h:171});
 const {cubeSVG,onPan,rock,feet,levelZoom}=A.DENS;
 /* Be example: balance + cube with proper dimension lines, then the calculation */

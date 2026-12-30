@@ -7,7 +7,7 @@
 <title>Temperature & Phases of Matter</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=542e61fdf0">
+<link rel="stylesheet" href="site.css?v=9d8aeb4410">
 <link rel="stylesheet" href="folds.css?v=c8eb89716c">
 <link rel="stylesheet" href="boxes.css?v=ea099599a5">
 </head>
@@ -294,15 +294,15 @@ canvas.sim{width:100%;max-width:520px;height:auto;background:#fff;border:1px sol
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=05cfb536ea"></script>
-<script src="title-cards.js?v=81836cdd5a"></script>
+<script src="site.js?v=49d78a24b1"></script>
+<script src="title-cards.js?v=73cbe3caab"></script>
 <script src="folds.js?v=65d15634ae"></script>
-<script src="scale.js?v=10dd55eab7"></script>
-<script src="curve.js?v=9e10f301a8"></script><script src="controls.js?v=6bc8d25b11"></script>
+<script src="scale.js?v=37b4e2c0a3"></script>
+<script src="curve.js?v=257e9021c7"></script><script src="controls.js?v=ccdbb3d395"></script>
 <script>(function(){
 
 const A=AS, U=A.U1;
-const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||"middle"}" font-family="Inter,Arial" font-size="${o.fs||14}" font-weight="${o.fw||700}" fill="${o.c||"#1b2328"}">${t}</text>`;
+const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||"middle"}" font-family="InterSupSub,Inter,Arial" font-size="${o.fs||14}" font-weight="${o.fw||700}" fill="${o.c||"#1b2328"}">${t}</text>`;
 const COL={s:"#00B050",l:"#2E75D6",g:"#E00000"};
 /* the particles keep one color in every phase, since they are the same substance */
 function phaseBox(ph,W=150,H=130,r=11){ let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${ph==="s"?"Solid":ph==="l"?"Liquid":"Gas"} particles"><rect x="2" y="2" width="${W-4}" height="${H-4}" fill="#fff" stroke="#000" stroke-width="3"/>`;
@@ -485,7 +485,7 @@ A.QSet(A.$("#qs"),[
 <script>(function(){
 
 const A=AS, U=A.U1;
-const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||"middle"}" font-family="Inter,Arial" font-size="${o.fs||14}" font-weight="${o.fw||700}" fill="${o.c||"#1b2328"}">${t}</text>`;
+const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||"middle"}" font-family="InterSupSub,Inter,Arial" font-size="${o.fs||14}" font-weight="${o.fw||700}" fill="${o.c||"#1b2328"}">${t}</text>`;
 /* thermometer: one glass outline with the bulb joined to the stem */
 function thermo(frac,W=60,H=240,label){ const x=W/2-4, top=14, bot=H-44, h=bot-top, br=17, by=bot+20, lvl=bot-Math.max(0,Math.min(1,frac))*h, jy=by-Math.sqrt(br*br-100);
   let ticks=""; for(let k=0;k<=20;k++){ const y=bot-k*h/20; const big=k%5===0; ticks+=`<line x1="${x+10}" y1="${y.toFixed(1)}" x2="${x+10+(big?10:5)}" y2="${y.toFixed(1)}" stroke="#1b2328" stroke-width="${big?1.8:1}"/>`; }
@@ -541,7 +541,7 @@ A.QSet(A.$("#lq-thermo"),[{"type": "mc", "stem": "As the thermometer’s tempera
 A.QSet(A.$("#lq-heat"),[{"type": "mc", "stem": "In the Heating a Substance lab, while the ice was melting, the temperature", "choices": ["increased steadily", "decreased", "stayed the same", "rose very quickly"], "ans": 3, "explain": "During a phase change, the added energy goes into separating the particles, so the temperature stays constant."}, {"type": "mc", "stem": "When the pressure was raised to 2 atm, the boiling point of water was", "choices": ["lower than 100 °C", "exactly 100 °C", "higher than 100 °C", "the same as the melting point"], "ans": 3, "explain": "Higher pressure pushes the particles together, so more energy (a higher temperature) is needed to boil the water."}],{id:"lq-heat",title:"Lab Questions"});
 
 })();</script>
-<script src="particle-kit.js?v=8d5be8597f"></script>
+<script src="particle-kit.js?v=9aa73c8f14"></script>
 <script src="particle-builder.js?v=a41fdec383"></script>
 <script src="particle-questions.js?v=8d09a14547"></script>
 <script>AS.PBOX.quiz(document.getElementById("pb-host"),AS.PBOX.SETS["m-phases"],{key:"particle-builder-m-phases",free:false});</script>
