@@ -98,7 +98,7 @@
     <div class="tile"><h2>Naming Hydrated Compounds</h2></div>
     <div class="body">
       <div class="prose"><p>Water joins the crystal lattice of a hydrate in a fixed ratio, since each water molecule occupies a particular position in the repeating pattern. Gypsum always holds exactly 2 water molecules for every formula unit of calcium sulfate, never 1.5 or 3. The name and formula of a hydrate must therefore show this ratio, and they do so with the same Greek prefixes used to name covalent compounds.</p>
-<p>Gypsum is named calcium sulfate dihydrate and written CaSO<sub>4</sub>•2H<sub>2</sub>O. The dot in the formula shows that the water molecules are held in the crystal, not chemically bonded into the ionic compound.</p>
+<p>Gypsum is named calcium sulfate dihydrate and written CaSO<sub>4</sub>•2H<sub>2</sub>O. The dot in the formula shows that the water molecules are held in the crystal as separate molecules.</p>
 <div class="proc">
 <p class="proc-lead">To name a hydrated compound:</p>
 <ol>
@@ -226,14 +226,14 @@ A.QSet(A.$("#qs"),[
  {type:"mc",stem:"A product is prepared using a solution that is 37% formaldehyde by mass. What is the mass of formaldehyde in 1.5 × 10<sup>3</sup> g of the solution?",choices:["2.5 × 10<sup>−2</sup> g","2.5 × 10<sup>1</sup> g","5.6 × 10<sup>−1</sup> g","5.6 × 10<sup>2</sup> g"],ans:4,explain:"0.37 × 1500 g = 555 g ≈ 5.6 × 10² g."}]);
 /* a typed number: x with rounding room, then the common mistakes, then a general hint */
 const H=(v,x,sf,hint,wrong)=>{ const r=A.lenient(v,x,{sf}); if(r!==false) return r; const n=A.parseTyped(String(v)), w=n&&wrong.find(k=>Math.abs(n.v/k[0]-1)<.012); return w?w[1]:hint; };
-A.RegentsSet(A.$("#qs"),[{title:"Iron Ore",intro:"<p>Iron is made from rocks called iron ore. Most iron ore contains the mineral hematite or the mineral magnetite. Ore is bought and sold by its percent of iron, and a common standard is ore that is 62.5% iron by mass.</p><div class=\"tbl-wrap\"><table class=\"nt\" style=\"margin:6px auto\"><tr><th>Mineral</th><th>Formula</th><th>Molar mass (g/mol)</th></tr><tr><td>hematite</td><td>Fe<sub>2</sub>O<sub>3</sub></td><td>159.70</td></tr><tr><td>magnetite</td><td>Fe<sub>3</sub>O<sub>4</sub></td><td>231.55</td></tr><tr><td>siderite</td><td>FeCO<sub>3</sub></td><td>115.86</td></tr></table></div><p class=\"muted\" style=\"font-size:14px;text-align:center;text-indent:0\">Source: <a href=\"https://pubs.usgs.gov/myb/vol1/2018/myb1-2018-iron-ore.pdf\" target=\"_blank\" rel=\"noopener\">U.S. Geological Survey, 2018 Minerals Yearbook, Iron Ore</a></p>",qs:[
+A.RegentsSet(A.$("#qs"),[{title:"Iron Ore",intro:"<p>Iron is made from rocks called iron ore. Most iron ore contains the mineral hematite or the mineral magnetite. Ore is bought and sold by its percent of iron, and one benchmark for ore used to make steel is 62.5% iron by mass.</p><div class=\"tbl-wrap\"><table class=\"nt\" style=\"margin:6px auto\"><tr><th>Mineral</th><th>Formula</th><th>Molar mass (g/mol)</th></tr><tr><td>hematite</td><td>Fe<sub>2</sub>O<sub>3</sub></td><td>159.70</td></tr><tr><td>magnetite</td><td>Fe<sub>3</sub>O<sub>4</sub></td><td>231.55</td></tr><tr><td>siderite</td><td>FeCO<sub>3</sub></td><td>115.86</td></tr></table></div><p class=\"muted\" style=\"font-size:14px;text-align:center;text-indent:0\">Source: <a href=\"https://pubs.usgs.gov/myb/vol1/2018/myb1-2018-iron-ore.pdf\" target=\"_blank\" rel=\"noopener\">U.S. Geological Survey, 2018 Minerals Yearbook, Iron Ore</a></p>",qs:[
  {type:"text",stem:"What is the percent by mass of iron in hematite, Fe<sub>2</sub>O<sub>3</sub>?",unit:"%",width:110,check:v=>H(v,69.9,3,"Divide the mass of iron in 1 mole of Fe₂O₃ by the molar mass, then multiply by 100.",[[35.0,"You counted only 1 iron atom. The formula has 2."],[30.1,"This is the percent of oxygen."],[0.699,"Multiply by 100 to change this to a percent."]]),explain:"2 × 55.85 = 111.70 g of Fe; (111.70 ÷ 159.70) × 100 = 69.9%."},
  {type:"mc",stem:"Which list has the minerals in order from the lowest percent of iron to the highest?",choices:["hematite, magnetite, siderite","magnetite, siderite, hematite","siderite, hematite, magnetite","siderite, magnetite, hematite"],ans:3,explain:"Siderite is 48.2% Fe, hematite is 69.9% Fe and magnetite is 72.4% Fe."},
  {type:"cr",stem:"A sample of ore is 62.5% iron by mass. A student claims that the sample is pure hematite. Do you agree? Support your answer with a calculated value.",parts:["Answer","Evidence"],model:["No, the sample is not pure hematite.","Pure hematite is 69.9% iron, which is higher than 62.5%. The sample must contain other substances with less iron."],noCredit:"An answer that does not give the percent of iron in hematite."}]}],{fixed:true,start:A.$$("#qs .q").length+1});
 
 })();</script>
 <script src="calc-builder.js?v=5e295ad350"></script>
-<script src="calc-questions.js?v=8a94db3d52"></script>
+<script src="calc-questions.js?v=ca1c407d6d"></script>
 <script>AS.CALCPAD.lesson(document.getElementById("calcpad-host"),"s-percent");</script>
 <script>AS.U3.addSources("s-percent");AS.completion(document.querySelector(".wrap"),"s-percent");AS.chrome("s-percent");</script>
 </body>
