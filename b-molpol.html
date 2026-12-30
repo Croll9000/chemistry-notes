@@ -7,7 +7,7 @@
 <title>Molecular Polarity</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=2e48f2b31a">
+<link rel="stylesheet" href="site.css?v=610a7064ad">
 <link rel="stylesheet" href="folds.css?v=2d6c02312e">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
@@ -118,7 +118,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=d17b8b8780"></script>
+<script src="site.js?v=424f8a4d66"></script>
 <script src="title-cards.js?v=de509d7948"></script>
 <script src="folds.js?v=168e55ef28"></script><script src="flow.js?v=d27e179d54"></script><script src="flow-examples.js?v=6c01377e21"></script>
 <script>(function(){
@@ -137,7 +137,7 @@ A.$("#sym-art").innerHTML=[
  symBox("Asymmetrical",water({w:200,arrow:false}),"Water (H<sub>2</sub>O) is an asymmetrical molecule. The lone pairs push the O–H bonds closer together so that both hydrogen atoms end up on one side of the molecule."),
  symBox("Symmetrical",ch4,"Methane (CH<sub>4</sub>) is symmetrical both left-to-right and top-to-bottom due to the hydrogen atoms on each side."),
  symBox("Symmetrical",co2,"Carbon dioxide (CO<sub>2</sub>) is symmetrical since it has the same atoms (oxygen) on both the left and right sides of the molecule.")].join("");
-A.$("#co2-art").innerHTML=`<svg viewBox="0 0 400 150" width="400" style="max-width:100%;height:auto" role="img" aria-label="CO2: both oxygens pull electrons outward in opposite directions, so the pulls cancel">${T(80,82,"O")}${T(200,82,"C")}${T(320,82,"O")}<path d="M98 66H182M98 76H182M218 66H302M218 76H302" stroke="#1b2328" stroke-width="3"/>${T(80,44,"δ−",{fs:16,c:"#c40000"})}${T(200,44,"δ+",{fs:16,c:"#005ea3"})}${T(320,44,"δ−",{fs:16,c:"#c40000"})}<path d="M180 120H70" stroke="#1b2328" stroke-width="4"/><path d="M58 120l14 -8v16z" fill="#1b2328"/><path d="M220 120H330" stroke="#1b2328" stroke-width="4"/><path d="M342 120l-14 -8v16z" fill="#1b2328"/><text x="200" y="146" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="13" font-weight="700" fill="#1b2328">equal pulls in opposite directions cancel</text></svg>`;
+A.$("#co2-art").innerHTML=`<svg viewBox="0 0 400 150" width="400" style="max-width:100%;height:auto" role="img" aria-label="CO2: both oxygens pull electrons outward in opposite directions, so the pulls cancel">${T(80,82,"O")}${T(200,82,"C")}${T(320,82,"O")}<path d="M98 66H182M98 76H182M218 66H302M218 76H302" stroke="#1b2328" stroke-width="3"/>${T(80,44,"δ−",{fs:16,c:"#c40000"})}${T(200,44,"δ+",{fs:16,c:"#005ea3"})}${T(320,44,"δ−",{fs:16,c:"#c40000"})}<path d="M180 120H70M168 111v18" stroke="#1b2328" stroke-width="4"/><path d="M58 120l14 -8v16z" fill="#1b2328"/><path d="M220 120H330M232 111v18" stroke="#1b2328" stroke-width="4"/><path d="M342 120l-14 -8v16z" fill="#1b2328"/><text x="200" y="146" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="13" font-weight="700" fill="#1b2328">equal pulls in opposite directions cancel</text></svg>`;
 B.FieldSim(A.$("#fs-host"));
 B.HydrateIon(A.$("#hy-host"));
 A.QSet(A.$("#lq-fs"),[
