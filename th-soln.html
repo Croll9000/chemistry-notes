@@ -7,11 +7,12 @@
 <title>Spontaneity of Dissolving</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=39fc22d9a0">
-<link rel="stylesheet" href="boxes.css?v=ea099599a5">
-<link rel="stylesheet" href="setup.css?v=b36d55cbda">
-<link rel="stylesheet" href="math-line.css?v=927ce490e0">
-<link rel="stylesheet" href="sol-energy.css?v=6ffda2c5bf">
+<link rel="stylesheet" href="site.css?v=3d4e25258e">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
+<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
+<link rel="stylesheet" href="setup.css?v=5537514131">
+<link rel="stylesheet" href="math-line.css?v=c3c2145db8">
+<link rel="stylesheet" href="sol-energy.css?v=3b7a589368">
 <style>.ths-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center;font-size:18px}.ths-2 svg{width:100%!important;max-width:none!important;height:auto!important;display:block;margin-top:4px}.ths-r{border-top:1px solid #d5e2e6;margin-top:16px;padding-top:4px}.ths-r h4{margin:8px 0;font-size:18px;text-align:center}.ths-s{display:grid;grid-template-columns:1fr 150px 1fr;gap:10px;max-width:760px;margin:0 auto}.ths-z{min-height:136px;border:2px solid #9fb2bb;border-radius:12px;background:#f2f7f8;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;font-size:17px}.ths-z.mid{border-color:transparent;background:none;justify-content:center}.ths-t{background:none;border:0;padding:4px;cursor:grab;touch-action:none;position:relative;font:inherit;font-weight:700;font-size:17px;color:#1b2328;border-radius:10px}.ths-t svg{display:block;pointer-events:none}.ths-t span{display:block;pointer-events:none}.ths-t.up{z-index:50}.ths-t:disabled{cursor:default}.ths-e{max-width:760px;margin:12px auto;padding:10px 14px;border:1px solid #d5e2e6;border-left:5px solid #b45309;border-radius:10px;background:#fff;font-size:17px;line-height:1.5}.ths-e.b{border-left-color:#0070C0}.ths-e.c{border-left-color:#5f6b72}.ths-e p{margin:4px 0;text-indent:0}.ths-b{display:flex;gap:22px;align-items:center;justify-content:center;flex-wrap:wrap}.ths-b svg{width:150px!important;height:auto!important}.ths-f{display:inline-flex;flex-direction:column;align-items:center;gap:4px}.ths-f>span:first-child{border-bottom:2px solid #1b2328;padding-bottom:4px}.ths-k{text-align:center;font-size:22px;font-weight:800;margin:0 0 6px;text-indent:0}.ths-l{display:grid;grid-template-columns:36% 28% 36%;text-align:center;font-weight:700;font-size:16px;line-height:1.3;margin-top:6px}.ths-h svg{width:100%!important;max-width:none!important;height:auto!important;display:block}.ths-g{cursor:grab;touch-action:none}.ths-h>div:first-child{touch-action:pan-y}@media(max-width:600px){.ths-s{grid-template-columns:1fr 1fr}.ths-z.mid{grid-column:1/-1;grid-row:1;min-height:104px}.ths-z.mid:empty{display:none}.ths-z{min-height:120px;font-size:16px;text-align:center}.ths-2{grid-template-columns:1fr}}</style>
 </head>
 <body>
@@ -82,7 +83,7 @@
   </section>
 
   <section class="lab" id="side">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Take a Side</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>First Prediction: Dissolving</h3></div>
     <div id="side-host"></div>
   </section>
 
@@ -112,14 +113,14 @@
   </section>
 
   <section class="lab" id="calc">
-    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Calculate ΔG of Dissolving</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Calculating ΔG of Dissolving</h3></div>
     <div id="calc-host"></div>
   </section>
 
   <div class="part" id="p4" data-short="Temperature"><div class="pn"><small>Part</small><span>4</span></div><h2>Temperature and Solubility</h2></div>
 
   <section class="lab" id="heat">
-    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Heat and Cool the Mixtures</h3></div>
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Temperature and ΔG of Dissolving</h3></div>
     <div id="heat-host"></div>
   </section>
 
@@ -148,12 +149,14 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=b31ec3f999"></script>
-<script src="math-line.js?v=0de38dbe3b"></script>
+<script src="site.js?v=5509e13eee"></script>
+<script src="title-cards.js?v=2af6ff2c2f"></script>
+<script src="folds.js?v=8db1ba52e2"></script>
+<script src="math-line.js?v=bb5dccd09f"></script>
 <script src="setup.js?v=8f440d10c6"></script>
-<script src="sol-dissolve.js?v=ebb8fd5b3a"></script>
-<script src="sol-energy.js?v=56a6bebf5f"></script>
-<script src="th-soln.js?v=467711fefc"></script>
+<script src="sol-dissolve.js?v=28179aa3fd"></script>
+<script src="sol-energy.js?v=10b796a7df"></script>
+<script src="th-soln.js?v=354f935aed"></script>
 <script>(function(){
 
 const A=AS;
