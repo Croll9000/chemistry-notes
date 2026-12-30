@@ -7,7 +7,7 @@
 <title>Gas Laws Notes</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=39fc22d9a0">
+<link rel="stylesheet" href="site.css?v=451a9e8f64">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
@@ -55,25 +55,25 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=cb17e30df3"></script>
+<script src="site.js?v=799ecb8989"></script>
 <script>(function(){
 
 const A=AS, G=A.U8;
 A.$("#hero-art").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px;max-width:440px">${G.figLaw("boyle")}</div>`;
 const blurbs={
- "g-variables":["The four variables that describe a gas (P, V, T and n) and standard temperature and pressure.",["Variable, unit or instrument?"]],
- "g-pressure":["Why gases exert pressure, barometers and pressure gauges, and converting between atm, kPa and mmHg.",["Collisions make pressure","Barometer","Pressure conversions"]],
- "g-kmt":["The postulates of the kinetic molecular theory, and ideal gases compared with real gases.",["Ideal gas vs. real gas","True or false?"]],
+ "g-variables":["The four variables that describe a gas (P, V, T and n) and standard temperature and pressure.",["Units and instruments for gases"]],
+ "g-pressure":["Why gases exert pressure, barometers and pressure gauges, and converting between atm, kPa and mmHg.",["Gas pressure and particle collisions","Barometer","Pressure conversions"]],
+ "g-kmt":["The postulates of the kinetic molecular theory, and ideal gases compared with real gases.",["Comparing real and ideal gases","Identifying ideal behavior"]],
  "g-boyle":["Pressure and volume at constant temperature: P₁V₁ = P₂V₂.",["Boyle’s law lab","Boyle’s law problems"]],
  "g-charles":["Volume and Kelvin temperature at constant pressure: V₁/T₁ = V₂/T₂.",["Charles’s law lab","Charles’s law problems"]],
  "g-gaylussac":["Pressure and Kelvin temperature at constant volume: P₁/T₁ = P₂/T₂.",["Gay-Lussac’s law lab","Gay-Lussac’s law problems"]],
  "g-combined":["Pressure, volume and temperature together, and canceling the variable held constant.",["Combined gas law lab","Gas law problems"]],
- "g-avogadro":["Volume and the amount of gas at constant temperature and pressure: V₁/n₁ = V₂/n₂.",["Balloon demo","Avogadro’s law lab","Avogadro’s law problems"]],
+ "g-avogadro":["Volume and the amount of gas at constant temperature and pressure: V₁/n₁ = V₂/n₂.",["Filling a balloon","Avogadro’s law lab","Avogadro’s law problems"]],
  "g-maxwell":["Enrichment: the range of kinetic energies in a gas, and how the distribution curve changes with temperature.",["Particle energies and temperature"]],
  "g-ideal":["Enrichment: PV = nRT, the meaning of the ideal gas constant, and gas density.",["Finding R","Ideal gas law problems"]],
- "g-vapor":["Vapor pressure, reading vapor pressure curves, intermolecular forces, and boiling.",["Sealed flask","Interactive curves","When does water boil?"]],
- "g-dalton":["Enrichment: partial pressures in a mixture of gases.",["Mixing gases","Partial pressure problems"]],
- "g-graham":["Enrichment: why lighter gases effuse faster.",["Effusion race","Graham’s law problems"]],
+ "g-vapor":["Vapor pressure, reading vapor pressure curves, intermolecular forces, and boiling.",["Sealed flask","Comparing vapor pressure curves","When does water boil?"]],
+ "g-dalton":["Enrichment: partial pressures in a mixture of gases.",["Mixing gases","Dalton’s law problems"]],
+ "g-graham":["Enrichment: why lighter gases effuse faster.",["Comparing rates of effusion","Graham’s law problems"]],
  "g-practice":["Games from every subtopic plus Regents-style questions.",["Gas law problems","Regents practice"]]};
 A.$("#toc").innerHTML=A.UNIT8.map((p,i)=>{ const b=blurbs[p.slug]||["",[]]; const last=p.slug==="g-practice"; return `<a class="tcard${last?" arcade":p.enr?" enr":""}" href="${p.slug}.html"><span class="num">${last?"★":i+1}</span><span class="tc"><h3>${p.title}${p.enr?' <span style="color:var(--purple);font-size:12px;font-weight:800;letter-spacing:.05em">ENRICHMENT</span>':""}</h3><p>${b[0]}</p><span class="tools">${b[1].map(t=>`<span>${t}</span>`).join("")}</span></span></a>`; }).join("");
 
