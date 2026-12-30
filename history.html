@@ -8,6 +8,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=bb757f736d">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
@@ -31,10 +32,9 @@
     </div>
   </section>
 
-<p class="bridge">Cut a piece of gold in half repeatedly to find how many cuts it takes to reach one atom.</p>
 
-  <section class="lab added">
-    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Keep Cutting the Gold</h3></div>
+  <section class="lab added" id="go-keep-cutting-the-gold">
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Cutting Gold in Half</h3></div>
     <div class="lab-b">
       <p class="how">Start with a 1 cm piece of gold. Each click cuts it in half. How many cuts until you reach a single gold atom (about 0.29 nm across)?</p>
       <div class="controls"><button class="btn" type="button" id="cut">Cut in half</button><button class="btn ghost" type="button" id="cut-reset">Start over</button></div>
@@ -88,7 +88,6 @@
     </div>
   </section>
 
-<p class="bridge">Run Thomson’s experiment: turn on the tube, charge the plates and change the metal. Observe the direction the beam bends.</p>
 
   <section class="lab" id="crt">
     <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Cathode Ray Tube</h3></div>
@@ -157,7 +156,6 @@
     </div>
   </section>
 
-<p class="bridge">Fire alpha particles at gold foil and compare the results with the plum pudding prediction. Note the rare particles that bounce back.</p>
 
   <section class="lab" id="foil">
     <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Gold Foil Experiment</h3></div>
@@ -272,9 +270,8 @@
     </div>
   </section>
 
-<p class="bridge">In the modern model, an electron’s exact location cannot be known. Locate hydrogen’s electron hundreds of times to see where it is most likely to be found.</p>
 
-  <section class="lab">
+  <section class="lab" id="go-where-is-the-electron">
     <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Where Is the Electron?</h3></div>
     <div class="lab-b">
       <p class="how">You can never know exactly where an electron is. Each click “looks” for hydrogen’s electron and marks where it was found. Keep looking and the cloud appears.</p>
@@ -299,10 +296,9 @@
     </div>
   </section>
 
-<p class="bridge">Match each piece of evidence to the model it led to. Drag the cards onto the models, then press Check.</p>
 
   <section class="lab" id="match-lab">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Evidence Match</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Evidence for Each Atomic Model</h3></div>
     <div id="match-host"></div>
   </section>
 
@@ -317,7 +313,9 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=3867da6fdd"></script>
+<script src="site.js?v=32c892a37d"></script>
+<script src="title-cards.js?v=3c7a932d0c"></script>
+<script src="folds.js?v=5eb27fa9bc"></script>
 <script>(function(){
 
 const A=AS;
