@@ -96,8 +96,8 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=86da15afd3"></script>
-<script src="title-cards.js?v=2af6ff2c2f"></script>
+<script src="site.js?v=413c6080b5"></script>
+<script src="title-cards.js?v=7099213903"></script>
 <script src="folds.js?v=8db1ba52e2"></script>
 <script>(function(){
 
@@ -236,7 +236,7 @@ A.$("#mix-fig").innerHTML=row("Element A",MA,{scale:false})+row("Element B",MB,{
 const mixQ=row("Hydrogen",S.H.lines,{scale:false,h:24,w:520})+row("Helium",S.He.lines,{scale:false,h:24,w:520})+row("Sodium",S.Na.lines,{scale:false,h:24,w:520})+row("Mixture",[...S.H.lines,...S.Na.lines,[501.6,1]],{h:28,w:520});
 A.VocabCheck(A.$("#vc-host"),[{"s": "The pattern of colors an element gives off is its emission ___.", "a": "spectrum"}, {"s": "Each colored line is produced when electrons fall to ___ energy levels.", "a": "lower"}, {"s": "In a mixture, the lines of every element present must ___ in the spectrum.", "a": "appear"}]);
 A.QSet(A.$("#qs"),[
- {type:"mc",stem:"An emission spectrum is produced when electrons",choices:["absorb energy and move to higher energy levels","release energy as they return to lower energy levels","are removed from the atom","are added to the nucleus"],ans:2,explain:"Light is emitted when excited electrons fall back toward the ground state."},
+ {type:"mc",stem:"An emission spectrum is produced when electrons",choices:["release energy as they return to lower energy levels","absorb energy and move to higher energy levels","are removed from the atom","are added to the nucleus"],ans:1,explain:"Light is emitted when excited electrons fall back toward the ground state."},
  {type:"mc",stem:"Why can emission spectra be used to identify elements?",choices:["All elements produce the same lines.","Each element has its own unique energy levels and produces a unique set of lines.","Only metals produce emission spectra.","The lines show the number of neutrons in the atom."],ans:2,explain:"Unique energy levels → unique electron transitions → unique pattern of wavelengths."},
  {type:"mc",stem:"The bright-line spectra of three elements and a mixture are shown below. Which elements are present in the mixture?",figure:`<div style="width:100%;max-width:640px;display:flex;flex-direction:column;gap:4px">${mixQ}</div>`,choices:["hydrogen and helium, only","hydrogen and sodium, only","helium and sodium, only","hydrogen, helium, and sodium"],ans:2,explain:"All of hydrogen’s and sodium’s lines appear. Only one helium line (501.6 nm) appears, so helium cannot be confirmed."},
  {type:"mc",stem:"During a solar eclipse, scientists recorded spectral lines from iron at 530.3 nm, 637.4 nm, and 789.2 nm. Which types of electromagnetic radiation correspond to these spectral lines? Use the electromagnetic spectrum. (1 nm = 1 × 10<sup>−9</sup> m)",choices:["visible light, infrared, and ultraviolet","visible light and infrared","ultraviolet and visible light","ultraviolet and infrared"],ans:2,explain:"530.3 and 637.4 nm fall between 4.00 × 10⁻⁷ m and 7.00 × 10⁻⁷ m (visible). 789.2 nm = 7.892 × 10⁻⁷ m is longer than visible: infrared. (Aug. 2026 Regents, Q10)"},
@@ -245,7 +245,7 @@ A.QSet(A.$("#qs"),[
 ],{id:"sp",title:"Regents-Style Questions"});
 
 /* lab questions: what each lab showed */
-A.QSet(A.$("#lq-scope"),[{"type": "mc", "stem": "Each bright line in the spectroscope was produced when", "choices": ["an electron absorbed energy and moved up", "an electron fell to a lower energy level and released a photon", "a proton left the nucleus", "the atom gained a neutron"], "ans": 2, "explain": "Electrons release photons of specific energies as they fall to lower energy levels."}, {"type": "mc", "stem": "Different elements produced", "choices": ["the same pattern of lines", "different patterns of lines", "no lines at all", "only one line each"], "ans": 2, "explain": "Each element has its own energy levels, so it produces its own pattern of lines."}],{id:"lq-scope",title:"Lab Questions"});
+A.QSet(A.$("#lq-scope"),[{"type": "mc", "stem": "Each bright line in the spectroscope was produced when", "choices": ["an electron absorbed energy and moved up", "the atom gained a neutron", "a proton left the nucleus", "an electron fell to a lower energy level and released a photon"], "ans": 4, "explain": "Electrons release photons of specific energies as they fall to lower energy levels."}, {"type": "mc", "stem": "Different elements produced", "choices": ["different patterns of lines", "the same pattern of lines", "no lines at all", "only one line each"], "ans": 1, "explain": "Each element has its own energy levels, so it produces its own pattern of lines."}],{id:"lq-scope",title:"Lab Questions"});
 
 })();</script>
 <script>AS.U3.addSources("spectra");AS.completion(document.querySelector(".wrap"),"spectra");AS.chrome("spectra");</script>

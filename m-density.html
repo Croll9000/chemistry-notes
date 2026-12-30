@@ -322,8 +322,8 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=86da15afd3"></script>
-<script src="title-cards.js?v=2af6ff2c2f"></script>
+<script src="site.js?v=413c6080b5"></script>
+<script src="title-cards.js?v=7099213903"></script>
 <script src="folds.js?v=8db1ba52e2"></script>
 <script src="math-line.js?v=bb5dccd09f"></script>
 <script src="setup.js?v=55103eb5fb"></script>
@@ -459,7 +459,7 @@ A.$("#calc-art").innerHTML=`<div style="display:flex;gap:10px;align-items:flex-e
 
 A.VocabCheck(A.$("#vc-host"),[{"s": "The amount of space an object occupies is its ___.", "a": "volume"}, {"s": "Mass divided by volume is ___.", "a": "density"}, {"s": "Density does not change with sample size, so it is an ___ property.", "a": "intensive"}]);
 A.QSet(A.$("#qs"),[
- {type:"mc",stem:"Mass is a measure of",choices:["the space an object takes up","the amount of matter in an object","how tightly packed an object is","the temperature of an object"],ans:2,explain:"Mass is the amount of matter (“stuff”) in an object. Volume is the space it takes up; density is how tightly packed it is."},
+ {type:"mc",stem:"Mass is a measure of",choices:["the amount of matter in an object","the space an object takes up","how tightly packed an object is","the temperature of an object"],ans:1,explain:"Mass is the amount of matter (“stuff”) in an object. Volume is the space it takes up; density is how tightly packed it is."},
  {type:"num",stem:"A graduated cylinder contains 20.0 mL of water. When a stone is added, the water level rises to 26.5 mL. What is the volume of the stone, in mL?",ans:6.5,calc:{v:[6.5],N:2,sf:2},explain:"26.5 mL − 20.0 mL = 6.5 mL."},
  {type:"num",stem:"A metal part falls off a bicycle. The part has a mass of 54.0 g and a volume of 20.0 cm³. What is its density, in g/cm³?",ans:2.7,calc:{t:[54],b:[20],N:3,sf:3},explain:"D = m/V = 54.0 g ÷ 20.0 cm³ = 2.70 g/cm³."},
  {type:"mc",stem:"Block A and block B have the same volume, but block A has more mass. Compared to block B, block A has",choices:["a lower density","a higher density","the same density","a smaller volume"],ans:2,explain:"More mass in the same volume means the matter is more tightly packed: higher density."},
@@ -603,7 +603,7 @@ A.QSet(A.$("#qs2"),[
 
 
 /* lab questions: what each lab showed */
-A.QSet(A.$("#lq-explore"),[{"type": "mc", "stem": "In the Mass, Volume and Density lab, two samples have the same mass, but sample B has a larger volume. Compared to sample A, sample B has", "choices": ["a higher density", "a lower density", "the same density", "a greater mass"], "ans": 2, "explain": "D = m/V. The same mass in a larger volume gives a lower density."}],{id:"lq-explore",title:"Lab Questions"});
+A.QSet(A.$("#lq-explore"),[{"type": "mc", "stem": "In the Mass, Volume and Density lab, two samples have the same mass, but sample B has a larger volume. Compared to sample A, sample B has", "choices": ["a higher density", "a greater mass", "the same density", "a lower density"], "ans": 4, "explain": "D = m/V. The same mass in a larger volume gives a lower density."}],{id:"lq-explore",title:"Lab Questions"});
 A.QSet(A.$("#lq-dlab"),[{"type": "num", "stem": "A student wants to identify a piece of scrap metal with a mass of 27.0 g. When the metal is placed in a graduated cylinder, the water level rises from 20.0 mL to 30.0 mL. What is its density?", "ans": 2.7, "tol": 0.01, "explain": "V = 30.0 − 20.0 = 10.0 mL. D = 27.0 g ÷ 10.0 mL = 2.70 g/mL.", "unit": "g/mL"}],{id:"lq-dlab",title:"Lab Questions"});
 
 })();</script>

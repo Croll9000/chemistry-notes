@@ -340,8 +340,8 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=86da15afd3"></script>
-<script src="title-cards.js?v=2af6ff2c2f"></script>
+<script src="site.js?v=413c6080b5"></script>
+<script src="title-cards.js?v=7099213903"></script>
 <script src="folds.js?v=8db1ba52e2"></script><script src="flow.js?v=d27e179d54"></script><script src="flow-examples.js?v=6c01377e21"></script>
 <script>(function(){
 
@@ -566,7 +566,7 @@ A._clsQ1=([
  {type:"mc",stem:"Which sample of matter is a mixture?",choices:["H<sub>2</sub>O(l)","NaCl(s)","NaCl(aq)","CO<sub>2</sub>(g)"],ans:3,explain:"NaCl(aq) is salt dissolved in water, a homogeneous mixture (solution). The others are pure compounds."},
  {type:"mc",stem:"Which mixture is heterogeneous?",choices:["salt water","air","brass","sand and water"],ans:4,explain:"Sand and water are unevenly distributed (the sand settles). The others are uniform throughout."},
  {type:"mc",stem:"Which statement describes a compound?",choices:["Its elements are physically combined in any ratio.","Its elements are chemically combined in a fixed ratio.","It contains only one type of atom.","It can be separated by filtering."],ans:2,explain:"A compound is two or more elements chemically combined in a fixed proportion."},
- {type:"mc",stem:"In a solution of sugar dissolved in water, the water is the",choices:["solute","solvent","precipitate","element"],ans:2,explain:"The solvent does the dissolving and is present in the larger amount. Sugar is the solute."},
+ {type:"mc",stem:"In a solution of sugar dissolved in water, the water is the",choices:["solvent","solute","precipitate","element"],ans:1,explain:"The solvent does the dissolving and is present in the larger amount. Sugar is the solute."},
  {type:"cr",stem:"A student mixes iron filings with powdered sulfur. Describe one way to separate the iron from the sulfur, and explain why this works for a mixture.",parts:["Method","Explanation"],model:["Use a magnet to pull out the iron filings.","The iron and sulfur are only physically combined (a mixture), so each keeps its own properties. Iron is still attracted to a magnet and sulfur is not."],noCredit:"“Heat it” (heating makes a new compound, FeS, instead of separating them)."}
 ]);
 
@@ -696,8 +696,8 @@ A.QSet(A.$("#qs"),A._clsQ1.concat([
 ],),{id:"mcl",title:"Regents-Style Questions"});
 
 /* lab questions: what each lab showed */
-A.QSet(A.$("#lq-fes"),[{"type": "mc", "stem": "Before heating, the magnet pulled the iron out of the mixture. After heating, it did not. After heating, the iron and sulfur", "choices": ["were still a mixture", "had formed a compound", "had both become elements of a new type", "had melted into a solution"], "ans": 2, "explain": "Heating made the iron and sulfur atoms chemically combine into a compound with new properties, so the magnet no longer separates the iron."}],{id:"lq-fes",title:"Lab Questions"});
-A.QSet(A.$("#lq-mixer"),[{"type": "mc", "stem": "The magnifier showed the same particles in the same ratio at the top, middle and bottom of a mixture. This mixture is", "choices": ["heterogeneous", "homogeneous", "a compound", "an element"], "ans": 2, "explain": "Particles evenly distributed throughout means a homogeneous mixture."}],{id:"lq-mixer",title:"Lab Questions"});
+A.QSet(A.$("#lq-fes"),[{"type": "mc", "stem": "Before heating, the magnet pulled the iron out of the mixture. After heating, it did not. After heating, the iron and sulfur", "choices": ["had formed a compound", "were still a mixture", "had both become elements of a new type", "had melted into a solution"], "ans": 1, "explain": "Heating made the iron and sulfur atoms chemically combine into a compound with new properties, so the magnet no longer separates the iron."}],{id:"lq-fes",title:"Lab Questions"});
+A.QSet(A.$("#lq-mixer"),[{"type": "mc", "stem": "The magnifier showed the same particles in the same ratio at the top, middle and bottom of a mixture. This mixture is", "choices": ["heterogeneous", "an element", "a compound", "homogeneous"], "ans": 4, "explain": "Particles evenly distributed throughout means a homogeneous mixture."}],{id:"lq-mixer",title:"Lab Questions"});
 
 })();</script>
 <script>AS.U3.addSources("m-classify");AS.completion(document.querySelector(".wrap"),"m-classify");AS.chrome("m-classify");</script>

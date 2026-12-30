@@ -196,8 +196,8 @@ canvas.sim,svg.sim{width:100%;max-width:560px;height:auto;background:#fff;border
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=86da15afd3"></script>
-<script src="title-cards.js?v=2af6ff2c2f"></script>
+<script src="site.js?v=413c6080b5"></script>
+<script src="title-cards.js?v=7099213903"></script>
 <script src="folds.js?v=8db1ba52e2"></script>
 <script src="curve.js?v=e5193bebee"></script>
 <script src="label-builder.js?v=a140a24d9f"></script>
@@ -394,18 +394,18 @@ A.$("#chrom-art").innerHTML=`<svg width="360" height="310" viewBox="0 0 360 310"
 
 A.VocabCheck(A.$("#vc-host"),[{"s": "Separating a solid from a liquid by passing the mixture through paper is ___.", "a": "filtration"}, {"s": "Separating liquids by their boiling points is ___.", "a": "distillation"}, {"s": "Separating dyes by how far they travel up paper is ___.", "a": "chromatography"}]);
 A.QSet(A.$("#qs"),[
- {type:"mc",stem:"Distillation separates a mixture of liquids based on differences in their",choices:["densities","boiling points","colors","masses"],ans:2,explain:"Each liquid vaporizes at its own boiling point, so they can be collected one at a time."},
+ {type:"mc",stem:"Distillation separates a mixture of liquids based on differences in their",choices:["boiling points","densities","colors","masses"],ans:1,explain:"Each liquid vaporizes at its own boiling point, so they can be collected one at a time."},
  {type:"mc",stem:"A mixture of sand and salt water is poured through filter paper. The sand stays on the paper because",choices:["sand dissolves in water","sand particles are too large to pass through the paper","sand has a lower boiling point","sand is a compound"],ans:2,explain:"Filtration separates by particle size. Undissolved sand particles are too large; dissolved salt particles pass through."},
- {type:"mc",stem:"In paper chromatography, the components of a mixture separate because they",choices:["have different boiling points","have different solubilities in the solvent","are magnetic","have different masses only"],ans:2,explain:"Components more soluble in the solvent (mobile phase) travel farther up the paper."},
+ {type:"mc",stem:"In paper chromatography, the components of a mixture separate because they",choices:["have different boiling points","have different masses only","are magnetic","have different solubilities in the solvent"],ans:4,explain:"Components more soluble in the solvent (mobile phase) travel farther up the paper."},
  {type:"mc",stem:"Which method would best separate iron filings from sand?",choices:["distillation","chromatography","using a magnet","evaporation"],ans:3,explain:"Iron is attracted to a magnet; sand is not."},
- {type:"mc",stem:"Mixtures can be separated by physical methods because",choices:["the components are chemically bonded","each component keeps its own physical properties","mixtures have a fixed composition","mixtures contain only one substance"],ans:2,explain:"In a mixture the components are only physically combined and keep their own properties, such as boiling point and particle size."},
+ {type:"mc",stem:"Mixtures can be separated by physical methods because",choices:["the components are chemically bonded","mixtures contain only one substance","mixtures have a fixed composition","each component keeps its own physical properties"],ans:4,explain:"In a mixture the components are only physically combined and keep their own properties, such as boiling point and particle size."},
  {type:"mc",stem:"When a mixture of two liquids is slowly heated in a distillation, which liquid is collected first?",choices:["the one with the higher boiling point","the one with the lower boiling point","the one with the greater mass","the one with the greater volume"],ans:2,explain:"The liquid with the lower boiling point vaporizes first."},
  {type:"cr",stem:"A student has a mixture of sand, salt and water. Describe a procedure to obtain dry sand and dry salt from this mixture.",parts:["Procedure"],model:["Pour the mixture through filter paper: the sand (insoluble) is trapped on the paper and can be dried. The salt water passes through. Then heat the salt water to evaporate (boil off) the water, leaving the salt behind."],noCredit:"Using a magnet, or only one step (e.g., filtering without removing the water)."}
 ],{id:"sep",title:"Regents-Style Questions"});
 
 /* lab questions: what each lab showed */
 A.QSet(A.$("#lq-still"),[{"type": "mc", "stem": "Which liquid was collected in the first beaker?", "choices": ["water, because it has the higher boiling point", "methanol, because it has the lower boiling point", "water, because it has the greater density", "methanol, because it has the greater mass"], "ans": 2, "explain": "Methanol (65 °C) boils at a lower temperature than water (100 °C), so it vaporizes and is collected first."}, {"type": "mc", "stem": "While the methanol was boiling off, the thermometer reading", "choices": ["stayed near 65 °C", "stayed near 100 °C", "rose steadily", "dropped to 0 °C"], "ans": 1, "explain": "The temperature stays near the boiling point of the liquid that is boiling off."}],{id:"lq-still",title:"Lab Questions"});
-A.QSet(A.$("#lq-chrom"),[{"type": "mc", "stem": "In the Chromatography Lab, the pigment that traveled farthest up the paper was", "choices": ["the least soluble in the solvent", "the most soluble in the solvent", "the most attracted to the paper", "the heaviest pigment"], "ans": 2, "explain": "The most soluble pigment travels farthest with the solvent."}],{id:"lq-chrom",title:"Lab Questions"});
+A.QSet(A.$("#lq-chrom"),[{"type": "mc", "stem": "In the Chromatography Lab, the pigment that traveled farthest up the paper was", "choices": ["the least soluble in the solvent", "the heaviest pigment", "the most attracted to the paper", "the most soluble in the solvent"], "ans": 4, "explain": "The most soluble pigment travels farthest with the solvent."}],{id:"lq-chrom",title:"Lab Questions"});
 
 })();</script>
 <script>AS.LABEL.quiz(document.getElementById("lf-host"),[AS.LABEL.Q.filtration],{key:"label-builder-filtration"});</script>
