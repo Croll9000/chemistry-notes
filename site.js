@@ -31392,7 +31392,7 @@ S0.game=function(host,def){
       check(s,S,body){ const L=TYPES.convert.list(s,S), B=L.map((c,i)=>c.su?null:body.querySelector(`[data-sv="cv${i}"]`)); let ok=true;
         if(B.some(b=>b&&!b.value.trim())) return {prompt:B.filter(Boolean).length>1?"Type a number in every box first.":"Type a number in the box first."};
         L.forEach((c,i)=>{ if(c.su) return; const inp=B[i], v=num(inp.value), good=c.ans.some(a=>near(v,a,c.rel??.002,c.abs||0)); A.markBox(inp,good); if(good) S.conv[c.k]=[v,c.to,inp.value.trim(),c.ans]; else ok=false; });
-        if(!ok) return {ok:false,msg:s.hint?s.hint(S):"Check the conversion."};
+        if(!ok) return {ok:false,msg:s.hint?s.hint(S,B.map(b=>b?num(b.value):null)):"Check the conversion."};
         if(L.some((c,i)=>c.su&&S.su[s.id+i].v==null)) return L.some((c,i)=>!c.su)?{prompt:"Finish the other conversion in this step too."}:{wait:1};
         L.forEach((c,i)=>{ if(c.su) S.conv[c.k]=[S.su[s.id+i].v,c.to,S.su[s.id+i].t,c.ans,c.sf]; }); return {ok:true,msg:s.good?s.good(S):null}; },
       fill(s,S,body){ TYPES.convert.list(s,S).forEach((c,i)=>{ if(!c.su) body.querySelector(`[data-sv="cv${i}"]`).value=String(+c.ans[0].toPrecision(4)); }); } },
@@ -31717,7 +31717,7 @@ S0.grahamDef=function(){
           vars.r1=a==="a"?S0.qty(S,"Ra",Rt("a")):{...Rt("b"),u:"mol/s"}; vars.r2=a==="a"?{...Rt("b"),u:"mol/s"}:S0.qty(S,"Ra",Rt("a")); return {formula:"r1 / r2 = √(M2 / M1)",find:a==="a"?"r2":"r1",vars,ans:{unit:true}}; }});
       if(Pb.type==="ratio") L.push({id:"fin",type:"convert",title:"Write the final answer",
         list:S=>[{k:"fin",eq:`${ga.f} effuses`,ans:[Pb.ans].concat(S.answer? [g1(S)==="a"? S.answer : 1/S.answer] : []).flatMap(v=>[v,+v.toPrecision(2),+v.toPrecision(3)]),to:`times as fast as ${gb.f}`,rel:.002}],
-        hint:S=> g1(S)==="a"? "Use your answer from the step before." : `Your answer to the step before is the rate of ${gb.f} divided by the rate of ${ga.f}. The question asks for the reverse, so divide 1 by that answer.`,
+        hint:(S,B)=> B&&near(B[0],1/Pb.ans,.02)? `That is the rate of ${gb.f} divided by the rate of ${ga.f}. The question asks for the reverse.` : B&&near(B[0],Pb.ans*Pb.ans,.02)? "That is the ratio of the molar masses. Take its square root." : B&&B[0]===+Pb.ans.toPrecision(1)? "That is close, but it was rounded too much. Keep at least 2 significant figures." : g1(S)==="a"? "Use your answer from the step before." : `Your answer to the step before is the rate of ${gb.f} divided by the rate of ${ga.f}. The question asks for the reverse, so divide 1 by that answer.`,
         setup:()=>`The question asks for rate of ${ga.f} ÷ rate of ${gb.f}.`});
       return L; },
     finish:S=>{ const P=S.Pb, ga=P.ga, gb=P.gb; return P.type==="ratio"? `✔ ${ga.f} effuses ${f3(P.ans)} times as fast as ${gb.f}. ${P.ans>1?"It is faster because its molar mass is smaller.":"It is slower because its molar mass is larger."}`
