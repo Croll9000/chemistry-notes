@@ -9591,9 +9591,9 @@ T.figBond=()=>{ const C=(x,y)=>T.ball(x,y,20,"#00B050")+T.t(x,y+6,"C",{fs:16,c:"
   /* breaking: energy goes into the bond (blue dashes), and the atoms end up apart */
   const E=(x,y,d)=>A.EN.heat(x,y,d,34), D=(x1,x2,y,c)=>`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${c}" stroke-width="5" stroke-dasharray="7 5"/>`;
   let s=D(110,150,90,"#0070C0")+C(90,90)+C(170,90)+E(130,50,180)+M(152,56,"347 kJ",{a:"start"});
-  s+=T.arrow(130,122,130,168,"#0070C0",6,14)+C(70,206)+C(190,206)+T.t(130,252,"Breaking: 347 kJ absorbed",{fs:14,c:"#0070C0"});
+  s+=T.arrow(130,122,130,168,INK,3,10)+C(70,206)+C(190,206)+T.t(130,252,"Breaking: 347 kJ absorbed",{fs:14,c:"#0070C0"});
   /* forming: the atoms attract each other, a bond forms and energy comes out */
-  s+=C(380,90)+C(500,90)+A.blockArrow(404,90,434,90,A.VIS.ATTRACT,8)+A.blockArrow(476,90,446,90,A.VIS.ATTRACT,8)+T.arrow(440,122,440,168,"#0070C0",6,14)+`<line x1="420" y1="206" x2="460" y2="206" stroke="${INK}" stroke-width="5"/>`+C(400,206)+C(480,206)+E(524,206,90)+M(546,212,"347 kJ",{a:"start"});
+  s+=C(380,90)+C(500,90)+A.blockArrow(404,90,434,90,A.VIS.ATTRACT,8)+A.blockArrow(476,90,446,90,A.VIS.ATTRACT,8)+T.arrow(440,122,440,168,INK,3,10)+`<line x1="420" y1="206" x2="460" y2="206" stroke="#E00000" stroke-width="5"/>`+C(400,206)+C(480,206)+E(524,206,90)+M(546,212,"347 kJ",{a:"start"});
   s+=T.t(440,252,"Forming: 347 kJ released",{fs:14,c:"#E00000"});
   return T.svg(620,280,s,"Breaking a carbon–carbon single bond absorbs 347 kJ per mole, shown as an orange arrow going into the bond; forming it releases 347 kJ per mole, shown as an orange arrow coming out"); };
 /* a static heating curve with labels for the notes */
@@ -26789,8 +26789,8 @@ NUC.figChain=function(){ const W=720,H=440, id=uid("ch"); let g=sphereDefs(id)+`
   const cols=[[40,190,"#fff8f0"],[250,200,"#fff4e6"],[470,140,"#ffe8cc"]];
   cols.forEach(([x,w,c],i)=>{ g+=`<rect x="${x}" y="14" width="${w}" height="${H-70}" rx="14" fill="${c}"/>`+t(x+w/2,34,["1 fission","3 fissions","9 fissions"][i],{fs:17.5,w:800,c:"#a64a00"}); });
   const fission=(x,y,small)=>{ /* U-235 hit by a neutron, then splits */
-    if(small) return A.blockArrow(x+4,y-13,x+4,y-30,A.VIS.ENERGY,5)+ball(id,"U",x,y,13,"U-235",7.4)+ball(id,"F",x+44,y-11,6.5)+ball(id,"F",x+44,y+11,6)+arr(id,x+28,y-4,x+34,y-8,"#868e96",1.1)+arr(id,x+28,y+4,x+34,y+8,"#868e96",1.1);
-    let s=A.blockArrow(x+2,y-18,x+2,y-46,A.VIS.ENERGY,8)+ball(id,"U",x,y,16,"U-235",8);
+    if(small) return A.blockArrow(x+14,y,x+28,y,A.VIS.ENERGY,4)+ball(id,"U",x,y,13,"U-235",7.4)+ball(id,"F",x+44,y-11,6.5)+ball(id,"F",x+44,y+11,6)+arr(id,x+28,y-4,x+34,y-8,"#868e96",1.1)+arr(id,x+28,y+4,x+34,y+8,"#868e96",1.1);
+    let s=A.blockArrow(x+18,y,x+38,y,A.VIS.ENERGY,6)+ball(id,"U",x,y,16,"U-235",8);
     s+=ball(id,"F",x+56,y-20,10.5,"Ba",8.5)+ball(id,"F",x+56,y+20,9.5,"Kr",8.5);
     s+=arr(id,x+36,y-6,x+44,y-13,"#868e96",1.2)+arr(id,x+36,y+6,x+44,y+13,"#868e96",1.2); return s; };
   const cy=228, g1=[108,228,348], g2=[]; g1.forEach(y=>[-40,0,40].forEach(d=>g2.push(y+d)));
