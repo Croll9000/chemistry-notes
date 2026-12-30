@@ -16771,8 +16771,8 @@ function frame(g){ const step=(r,n,title,body,locked=true)=>`<div class="da-step
 /* Nov 25: every lab states its purpose up front. Keys: "slug|title" or "|title" (any page). Labs that already show a purpose are skipped. */
 (function(){ const A=window.AS; if(!A) return;
 const P={
-"|Add Protons: Across a Period":"Find out how adding protons across a period changes the size of an atom.",
-"|Add Shells: Down a Group":"Find out how adding energy levels down a group changes the size of an atom.",
+"|Atomic Radius Across a Period":"Find out how adding protons across a period changes the size of an atom.",
+"|Atomic Radius Down a Group":"Find out how adding energy levels down a group changes the size of an atom.",
 "|Add a Catalyst":"Find out whether a catalyst shifts an equilibrium.",
 "|Add a Substance":"Find out which way an equilibrium shifts when more of a reactant or product is added.",
 "|Remove a Substance":"Find out which way an equilibrium shifts when a reactant or product is removed.",
@@ -16782,73 +16782,73 @@ const P={
 "|Shift Lab":"Predict and test how an equilibrium responds to each kind of stress.",
 "|Common Ion Lab":"Find out how adding an ion that is already in solution changes a dissolving equilibrium.",
 "|Design an Ammonia Plant":"Choose the temperature and pressure for an ammonia plant by weighing yield, rate and cost.",
-"|Boiling Race":"Compare the boiling points of liquids with different intermolecular forces.",
+"|Comparing Boiling Points":"Compare the boiling points of liquids with different intermolecular forces.",
 "|Drops on a Penny":"Compare how many drops of different liquids fit on a penny, and connect the result to intermolecular forces.",
-"|Viscosity Race":"Compare how quickly liquids with different intermolecular forces flow.",
+"|Comparing Viscosity":"Compare how quickly liquids with different intermolecular forces flow.",
 "|Breaking and Forming Bonds":"Find out how much energy it takes to break different bonds.",
-"|Break a Bond":"Find out whether breaking a bond absorbs or releases energy.",
-"|Bond Length &amp; Strength":"Find out how the length of a covalent bond is related to its strength.",
-"|Bond Strength Explorer":"Compare the strengths of single, double and triple bonds.",
+"|Breaking a Bond":"Find out whether breaking a bond absorbs or releases energy.",
+"|Bond Length and Strength":"Find out how the length of a covalent bond is related to its strength.",
+"|Comparing Bond Strengths":"Compare the strengths of single, double and triple bonds.",
 "|Build a Graph":"Build a graph from a data table, step by step, and describe the relationship it shows.",
-"|Build an Alloy":"Find out why mixing in atoms of a different size makes a metal harder.",
+"|Making an Alloy":"Find out why mixing in atoms of a different size makes a metal harder.",
 "|Burning Steel Wool":"Find out whether the mass of steel wool changes when it burns, and explain why.",
-"|Calibration Check":"Check whether an instrument is accurate by comparing its readings with a known value.",
+"|Checking an Instrument":"Check whether an instrument is accurate by comparing its readings with a known value.",
 "|Calorimetry Lab":"Measure the heat released or absorbed in a calorimeter and use q = mcΔT.",
 "|Heat of Fusion of Ice":"Melt ice in warm water, and use your data to find the heat that melts 1 gram of ice.",
-"|Celsius–Kelvin Thermometer":"Compare the Celsius and Kelvin temperature scales and convert between them.",
-"|Change Station":"Decide whether each change is a physical change or a chemical change from the evidence.",
+"|Comparing Celsius and Kelvin":"Compare the Celsius and Kelvin temperature scales and convert between them.",
+"|Testing Physical and Chemical Changes":"Decide whether each change is a physical change or a chemical change from the evidence.",
 "|Charges and Distance":"Find out how the size of the charges and the distance between them change the force of attraction.",
 "|Chromatography Lab":"Separate the colors in an ink mixture by chromatography.",
 "|Locating Subatomic Particles":"Find each kind of particle in an atom, where it is, and its mass and charge.",
 "|Collect the Copper":"Measure the mass of copper produced in a reaction and calculate the percent yield.",
-"|Conductivity Tester":"Find out which substances conduct electricity as solids, as liquids and when dissolved.",
-"|Density Explorer":"Find out how the mass and volume of a sample are related to its density.",
-"|Density Lab: Mass, Volume, Density":"Measure the mass and volume of samples and calculate their densities.",
+"|Testing Conductivity":"Find out which substances conduct electricity as solids, as liquids and when dissolved.",
+"|Mass, Volume and Density":"Find out how the mass and volume of a sample are related to its density.",
+"|Density Lab":"Measure the mass and volume of samples and calculate their densities.",
 "|Design a Fair Test":"Design an experiment that changes only one variable at a time.","|Designing an Experiment":"Design an experiment that changes only one variable at a time.",
 "|Dissolving Race":"Find out how temperature, stirring and particle size change how fast a solute dissolves.",
 "|Distillation Lab":"Separate a mixture of liquids by distillation, using their different boiling points.",
-"|Electron Tug of War":"Compare the electronegativities of two bonded atoms and decide where the shared electrons spend more time.",
-"|Energy Chain":"Follow how energy changes form in a series of everyday events.",
+"|Sharing Electrons in a Bond":"Compare the electronegativities of two bonded atoms and decide where the shared electrons spend more time.",
+"|Following Energy Changes":"Follow how energy changes form in a series of everyday events.",
 "|Filling Energy Levels":"Place electrons in energy levels and find the pattern in the electron arrangements.",
 "|Free Energy Lab":"Find out how ΔH, ΔS and temperature decide whether a reaction is spontaneous.",
 "|Comparing Groups and Periods":"Compare the electron arrangements of elements in the same group and in the same period.",
-"|Heat It Up":"Watch the particles of a substance as it is heated through its phase changes.",
-"|Heat the Solids":"Compare the melting points of a molecular solid (iodine) and a network solid (quartz).",
+"|Heating a Substance":"Watch the particles of a substance as it is heated through its phase changes.",
+"|Heating Two Types of Solids":"Compare the melting points of a molecular solid (iodine) and a network solid (quartz).",
 "|Heating a Hydrate":"Heat a hydrate to drive off its water, then find the percent of water by mass.",
 "|Hot Pack or Cold Pack?":"Decide whether a dissolving process is endothermic or exothermic from temperature data.",
-"|Ion Builder":"Build ions by adding or removing electrons and find the charge each element forms.",
-"|Ionization Lab: Remove an Electron":"Remove electrons from atoms and compare the energy needed.",
-"p-ionization|Trend Lab: Across a Period":"Find out how ionization energy changes across a period.",
-"p-ionization|Trend Lab: Down a Group":"Find out how ionization energy changes down a group.",
-"p-electroneg|Trend Lab: Across a Period":"Find out how electronegativity changes across a period.",
-"p-electroneg|Trend Lab: Down a Group":"Find out how electronegativity changes down a group.",
+"|Forming Ions":"Build ions by adding or removing electrons and find the charge each element forms.",
+"|Removing Electrons from Atoms":"Remove electrons from atoms and compare the energy needed.",
+"p-ionization|Ionization Energy Across a Period":"Find out how ionization energy changes across a period.",
+"p-ionization|Ionization Energy Down a Group":"Find out how ionization energy changes down a group.",
+"p-electroneg|Electronegativity Across a Period":"Find out how electronegativity changes across a period.",
+"p-electroneg|Electronegativity Down a Group":"Find out how electronegativity changes down a group.",
 "|Building Isotopes":"Build isotopes and find out what changes when the number of neutrons changes.",
 "|Cutting Gold in Half":"Follow Democritus’s thought experiment to the idea of the atom.",
 "|Keep the Food Fresh":"Find out which factors slow down the reactions that spoil food.",
-"|Lab Bench &amp; Mystery Solid":"Identify the type of solid from its properties.",
+"|Testing Types of Solids":"Identify the type of solid from its properties.",
 "|Like Dissolves Like Lab":"Find out which solutes dissolve in polar and in nonpolar solvents.",
 "|Limiting Reactant Beakers":"Decide which reactant runs out first in each beaker from what is left over.",
 "|Make a Solution":"Prepare a solution of a given molarity.",
 "|Making a Supersaturated Solution":"Make a supersaturated solution and see what happens when a seed crystal is added.",
-"|Measurement Station":"Read measuring instruments to the correct number of decimal places.",
-"|Mixed or Bonded? Iron + Sulfur":"Compare a mixture of iron and sulfur with the compound iron sulfide.",
-"|Mixture Maker &amp; Magnifier":"Build mixtures and look at them at the particle level.",
+"|Reading Measuring Instruments":"Read measuring instruments to the correct number of decimal places.",
+"|Iron and Sulfur":"Compare a mixture of iron and sulfur with the compound iron sulfide.",
+"|Making Mixtures":"Build mixtures and look at them at the particle level.",
 "|Molecules in an Electric Field":"Find out which molecules are polar by watching how they line up in an electric field.",
 "|Mystery Rate Law Lab":"Use rate data to find the rate law of a mystery reaction.",
-"|Nucleus Tug of War: Across a Period":"Compare the pull of the nucleus on the valence electrons across a period.",
-"|Nucleus Tug of War: Down a Group":"Compare the pull of the nucleus on the valence electrons down a group.",
+"|Pull of the Nucleus Across a Period":"Compare the pull of the nucleus on the valence electrons across a period.",
+"|Pull of the Nucleus Down a Group":"Compare the pull of the nucleus on the valence electrons down a group.",
 "|Open or Closed Flask?":"Find out whether mass is conserved in an open flask and in a closed flask.",
-"|Particle Motion":"Compare the motion of particles at different temperatures.",
-"|Push the Lattice":"Find out why ionic crystals are brittle.",
-"|Push the Metal":"Find out why metals bend instead of shattering.",
-"|Target Practice":"Tell accuracy and precision apart from sets of measurements.",
+"|Particle Motion and Temperature":"Compare the motion of particles at different temperatures.",
+"|Pushing an Ionic Crystal":"Find out why ionic crystals are brittle.",
+"|Pushing Layers of a Metal":"Find out why metals bend instead of shattering.",
+"|Accuracy and Precision with Darts":"Tell accuracy and precision apart from sets of measurements.",
 "|Testing the Products":"Identify the products of a combustion reaction with chemical tests.",
-"|Thermometer &amp; Particles":"Connect the temperature reading to the motion of the particles.",
-"|VSEPR Explorer":"Predict molecular shapes from the electron domains around the central atom.",
+"|Temperature and Particle Motion":"Connect the temperature reading to the motion of the particles.",
+"|Building Molecular Shapes":"Predict molecular shapes from the electron domains around the central atom.",
 "|Wavelength and Frequency":"Find out how the wavelength and frequency of light are related.",
 "|Where Is the Electron?":"Compare the Bohr model and the electron cloud model of the atom.",
-"|Zoom Into Matter":"Zoom from an everyday object down to its atoms.",
-"|Zoom Through the Metric System":"Compare the sizes represented by metric prefixes."};
+"|Zooming In on Matter":"Zoom from an everyday object down to its atoms.",
+"|Sizes in the Metric System":"Compare the sizes represented by metric prefixes."};
 const add=()=>{ const slug=(document.body.dataset.slug)||(location.pathname.split("/").pop()||"").replace(/\.html$/,"");
   A.$$("section.lab").forEach(sec=>{ if(sec.querySelector(".lab-purpose")) return; const h=sec.querySelector(".lab-h h3"), tag=sec.querySelector(".lab-h .tag"); if(!h||!tag||tag.textContent.trim()!=="Lab") return;
     const t=h.innerHTML.trim(), p=P[slug+"|"+t]||P["|"+t]; if(!p) return; const el=A.h("p",{class:"lab-purpose"},`<b>Purpose:</b> ${p}`); sec.querySelector(".lab-h").insertAdjacentElement("afterend",el); }); };
@@ -37266,7 +37266,7 @@ FB.help=(after,title,html)=>{ const d=document.createElement("div"); d.className
 (function(){ "use strict"; const A=window.AS; if(!A||!A.QSet) return;
 const W=A.CHOICE_HINTS={
 "l-accuracy": {
-"in target practice the wind was on but your hands were steady the darts landed close together but away from the bull s eye these results are": [
+"in the darts lab the wind was on but your hands were steady the darts landed close together but away from the bull s eye these results are": [
 "Accurate darts land near the bull’s-eye. Where did these darts land?",
 "This reverses the two words. Which word describes darts that land close together?",
 "",
@@ -38106,7 +38106,7 @@ const W=A.CHOICE_HINTS={
 ]
 },
 "m-changes": {
-"in the change station which change produced a new substance": [
+"in the testing physical and chemical changes lab which change produced a new substance": [
 "The pieces are still paper. Look for a change that made something new.",
 "The liquid is still water. Look for a change that made something new.",
 "",
@@ -38162,7 +38162,7 @@ const W=A.CHOICE_HINTS={
 ]
 },
 "m-chemistry": {
-"in the energy chain lab the energy changed from one form to another the total amount of energy": [
+"in the following energy changes lab the energy changed from one form to another the total amount of energy": [
 "Changing form doesn’t add energy. Compare the total before and after.",
 "Some energy may become heat, but it still counts in the total.",
 "",
@@ -38286,7 +38286,7 @@ const W=A.CHOICE_HINTS={
 ]
 },
 "m-density": {
-"in the density explorer two samples have the same mass but sample b has a larger volume compared to sample a sample b has": [
+"in the mass volume and density lab two samples have the same mass but sample b has a larger volume compared to sample a sample b has": [
 "The same mass is spread over more space in B. Does that make it more or less tightly packed?",
 "The question says the masses are the same.",
 "The masses are equal, but the volumes are not. Density depends on both.",
@@ -38336,7 +38336,7 @@ const W=A.CHOICE_HINTS={
 "Particles move closer together when a gas is cooled. Here the temperature was raised.",
 "Heating a gas doesn’t change what it is. What changes is how the particles move."
 ],
-"in heat it up while the ice was melting the temperature": [
+"in the heating a substance lab while the ice was melting the temperature": [
 "The temperature rises before and after melting. Look at the flat part of the graph.",
 "Heat was being added, so the temperature didn’t go down. Look at the flat part of the graph.",
 "",
@@ -42040,7 +42040,7 @@ const W=A.CHOICE_HINTS={
 ]
 },
 "isotopes": {
-"in the isotope explorer adding neutrons to an atom changed its": [
+"in the building isotopes lab adding neutrons to an atom changed its": [
 "The atomic number counts protons, and no protons were added.",
 "The element depends on the protons, and no protons were added.",
 "",
@@ -42534,7 +42534,7 @@ const W=A.CHOICE_HINTS={
 ]
 },
 "p-electroneg": {
-"in the electron tug of war the electron density shifted toward": [
+"in the sharing electrons in a bond lab the electron density shifted toward": [
 "Lower electronegativity means a weaker pull on the shared electrons.",
 "",
 "Size isn’t what decides this, and larger atoms often pull less. What does electronegativity measure?",
@@ -42684,7 +42684,7 @@ const W=A.CHOICE_HINTS={
 ]
 },
 "p-ionic": {
-"in the ion builder removing electrons to make a positive ion made the particle": [
+"in the forming ions lab removing electrons to make a positive ion made the particle": [
 "The atom lost electrons, and often a whole shell. What does that do to its size?",
 "",
 "The radius changed when the electrons were removed. What happens if a whole shell is gone?",
@@ -42964,13 +42964,13 @@ const W=A.CHOICE_HINTS={
 ]
 },
 "p-radius": {
-"in add protons across a period the atomic radius decreased because": [
+"in the atomic radius across a period lab the atomic radius decreased because": [
 "",
 "The number of shells stays the same across a period. What did you add?",
 "The atoms gained electrons across the period. What pulled them in closer?",
 "Neutrons have no charge, so they don’t pull the electrons in."
 ],
-"in add shells down a group the atomic radius increased because": [
+"in the atomic radius down a group lab the atomic radius increased because": [
 "The nuclear charge increases down a group. What did you add?",
 "",
 "The number of protons increases down a group. What did you add?",
@@ -43046,7 +43046,7 @@ const W=A.CHOICE_HINTS={
 ]
 },
 "b-bonds": {
-"in the bond breaker lab which molecule needed the most energy to break its bond": [
+"in the breaking and forming bonds lab which molecule needed the most energy to break its bond": [
 "H₂ has a single bond. Which molecule here shares the most pairs of electrons?",
 "Cl₂ has a single bond. Which molecule here shares the most pairs of electrons?",
 "O₂ has a double bond. Does another molecule here share more pairs?",
@@ -43102,7 +43102,7 @@ const W=A.CHOICE_HINTS={
 ]
 },
 "b-bondpol": {
-"in the electron tug of war where was the shared pair of electrons when both atoms were the same element": [
+"in the sharing electrons in a bond lab where was the shared pair of electrons when both atoms were the same element": [
 "Both atoms have the same electronegativity. Would one pull harder than the other?",
 "",
 "Both atoms have the same electronegativity. Would one win the tug of war?",
@@ -43190,7 +43190,7 @@ const W=A.CHOICE_HINTS={
 ]
 },
 "b-covalent": {
-"in the bond length amp strength lab which carbon carbon bond had the shortest bond length": [
+"in the bond length and strength lab which carbon carbon bond had the shortest bond length": [
 "The single bond was the longest. What happened as you added shared pairs?",
 "The double bond was in the middle. What happened as you added shared pairs?",
 "",
@@ -43252,7 +43252,7 @@ const W=A.CHOICE_HINTS={
 ]
 },
 "b-geometry": {
-"in the vsepr explorer what happened to the shape when one bonded atom of a tetrahedral molecule was replaced by a lone pair 4 bonded atoms 3 bonded atoms and 1 lone pair": [
+"in the building molecular shapes lab what happened to the shape when one bonded atom of a tetrahedral molecule was replaced by a lone pair 4 bonded atoms 3 bonded atoms and 1 lone pair": [
 "Trigonal planar has 3 bonded atoms, but no lone pairs. What does the lone pair do to the three bonds?",
 "The lone pair takes up a position, but it isn’t an atom. What shape do the 3 atoms make?",
 "Linear molecules have 2 bonded atoms or only 2 atoms. How many bonded atoms are left?",
@@ -43384,13 +43384,13 @@ const W=A.CHOICE_HINTS={
 ]
 },
 "b-imfprops": {
-"in the viscosity race the bead fell fastest through hexane which statement explains this": [
+"in the comparing viscosity lab the bead fell fastest through hexane which statement explains this": [
 "Hexane is only C and H, so it can’t form hydrogen bonds. Are its attractions strong or weak?",
 "",
 "Hexane is made of nonmetals, so it is made of molecules, not ions.",
 "Size isn’t the reason. How strongly do hexane molecules attract one another?"
 ],
-"in the viscosity race the bead fell most slowly through glycerol because glycerol": [
+"in the comparing viscosity lab the bead fell most slowly through glycerol because glycerol": [
 "Weak forces would let the bead fall quickly. Look at the O–H groups in glycerol.",
 "",
 "Glycerol is made of nonmetals, so it is made of molecules. Look at its O–H groups.",
@@ -43484,7 +43484,7 @@ const W=A.CHOICE_HINTS={
 ]
 },
 "b-ionprops": {
-"in the push the lattice lab what happened when the top layers were pushed only part of the way": [
+"in the pushing an ionic crystal lab what happened when the top layers were pushed only part of the way": [
 "",
 "It broke only when the layers moved a full ion over. What happened with a small push?",
 "Pushing the layers doesn’t move electrons between ions. What did the layers do when you let go?",
@@ -43496,7 +43496,7 @@ const W=A.CHOICE_HINTS={
 "Ionic compounds don’t share electrons. What charges were lined up after the shift?",
 "The ions kept their charges. Which charges were lined up after the shift?"
 ],
-"in the conductivity tester which sample did not light the bulb": [
+"in the testing conductivity lab which sample did not light the bulb": [
 "In a melted sample, the ions are free to move. In which sample are they locked in place?",
 "In a solution, the ions are free to move. In which sample are they locked in place?",
 "",
@@ -43604,7 +43604,7 @@ const W=A.CHOICE_HINTS={
 ]
 },
 "b-metallic": {
-"in the push the metal lab why didn t the metal break when its layers slid over": [
+"in the pushing layers of a metal lab why didn t the metal break when its layers slid over": [
 "This happens in an ionic crystal. What is moving around the metal ions?",
 "",
 "The ions stayed positive. What is moving around them?",
@@ -43616,7 +43616,7 @@ const W=A.CHOICE_HINTS={
 "Protons stay in the nucleus. Which particles are free to move?",
 ""
 ],
-"in the build an alloy lab why do carbon atoms go into the holes between iron atoms instead of replacing them": [
+"in the making an alloy lab why do carbon atoms go into the holes between iron atoms instead of replacing them": [
 "",
 "Large atoms couldn’t fit in the holes. Compare the sizes in the lab.",
 "Carbon is a nonmetal. Compare the sizes in the lab.",
@@ -43754,7 +43754,7 @@ const W=A.CHOICE_HINTS={
 ]
 },
 "b-network": {
-"in the heat the solids lab what happened to the i i bonds when the iodine melted and boiled": [
+"in the heating two types of solids lab what happened to the i i bonds when the iodine melted and boiled": [
 "The iodine gas was still made of I₂ molecules. What was pulled apart?",
 "Heating doesn’t strengthen the bonds. What was the gas made of?",
 "Heating doesn’t turn a covalent bond into an ionic one. What was the gas made of?",
@@ -43854,7 +43854,7 @@ const W=A.CHOICE_HINTS={
 ]
 },
 "b-strength": {
-"in the bond strength explorer as the halogen in h x changed from f to i the bond": [
+"in the comparing bond strengths lab as the halogen in h x changed from f to i the bond": [
 "Iodine is much larger than fluorine. What does that do to the bond length?",
 "",
 "Longer is right. Compare the energies: 570 kJ/mol for H–F and 299 kJ/mol for H–I.",
@@ -46422,7 +46422,7 @@ if(document.readyState!=="loading") go(); else document.addEventListener("DOMCon
 const CRC="J. R. Rumble (ed.), <i>CRC Handbook of Chemistry and Physics</i>";
 const LIST={
   "sol-rate":[`Dissolving Race: average times to dissolve granulated sugar in cold tap water (53 s) and hot tap water (21 s): National Physical Laboratory (UK), “Measuring tap water temperature using sugar,” 2020. ${a("https://www.npl.co.uk/getattachment/ce27ea2c-b1eb-4697-8590-be08105c8bc3/Sugar-REPORT.pdf?lang=en-GB","npl.co.uk")}`],
-  "b-imfprops":[`Drops on a Penny: a completed “Lab Investigation: Properties of Water” class sheet hosted by the University of Maryland. ${a("https://terpconnect.umd.edu/~dsrivas1/SGC/Downloads/Bio%20water%20lab.pdf","terpconnect.umd.edu")}`,`Viscosity Race: viscosities of hexane, water and glycerol at 25 °C: ${CRC}. Falling times were calculated from these values.`],
+  "b-imfprops":[`Drops on a Penny: a completed “Lab Investigation: Properties of Water” class sheet hosted by the University of Maryland. ${a("https://terpconnect.umd.edu/~dsrivas1/SGC/Downloads/Bio%20water%20lab.pdf","terpconnect.umd.edu")}`,`Comparing Viscosity: viscosities of hexane, water and glycerol at 25 °C: ${CRC}. Falling times were calculated from these values.`],
   "sol-factors":[`Gas Solubility Lab: solubility of carbon dioxide in water: “Solubility of Selected Gases in Water,” ${CRC}. Values above 100 kPa were calculated with Henry’s law.`],
   "sol-saturation":[`Making a Supersaturated Solution: solubility of sodium acetate: “Aqueous Solubility of Inorganic Compounds at Various Temperatures,” ${CRC}.`],
   "k-factors":[`Keep the Food Fresh: many reactions go about twice as fast for every 10 °C rise in temperature: OpenStax, <i>Chemistry 2e</i>, Section 12.2. ${a("https://openstax.org/books/chemistry-2e/pages/12-2-factors-affecting-reaction-rates","openstax.org")}`]};

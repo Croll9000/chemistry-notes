@@ -8,6 +8,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=451a9e8f64">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
@@ -62,10 +63,9 @@
     <div class="labq" id="pl-q"></div>
   </section>
 
-  <p class="bridge">Heat the liquids and see which boils first. Run the halogens and the other molecules separately.</p>
 
   <section class="lab" id="boil">
-    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Boiling Race</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Comparing Boiling Points</h3></div>
     <div id="br-host"></div>
     <div class="labq" id="lq-br"></div>
   </section>
@@ -87,7 +87,6 @@
     </div>
   </section>
 
-  <p class="bridge">How many drops fit on a penny?</p>
 
   <section class="lab" id="penny">
     <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Drops on a Penny</h3></div>
@@ -114,10 +113,9 @@
     </div>
   </section>
 
-  <p class="bridge">Drop a glass bead into three liquids and race them to the bottom.</p>
 
   <section class="lab" id="visc">
-    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Viscosity Race</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Comparing Viscosity</h3></div>
     <div id="vr-host"></div>
     <div class="labq" id="lq-v"></div>
   </section>
@@ -150,10 +148,9 @@
     </div>
   </section>
 
-  <p class="bridge">Predict whether each solute dissolves, then mix and watch the particles.</p>
 
   <section class="lab" id="dissolve">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Like Dissolves Like</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Will It Dissolve?</h3></div>
     <div id="dl-host"></div>
   </section>
 
@@ -168,7 +165,9 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=3239c6a9a0"></script>
+<script src="site.js?v=8d26469c2d"></script>
+<script src="title-cards.js?v=5b903c70e9"></script>
+<script src="folds.js?v=5eb27fa9bc"></script>
 <script>(function(){
 
 const A=AS, B=A.U4;
@@ -184,8 +183,8 @@ B.PennyDrops(A.$("#pd-host"));
 B.ViscRace(A.$("#vr-host"));
 B.DissolveLab(A.$("#dl-host"));
 A.QSet(A.$("#lq-v"),[
- {type:"mc",stem:"In the Viscosity Race, the bead fell fastest through hexane. Which statement explains this?",choices:["Hexane molecules form many hydrogen bonds.","Hexane is nonpolar, so its molecules attract each other only with weak London forces.","Hexane is made of ions.","Hexane has the largest molecules."],ans:2,explain:"Weak attractions let the molecules slide past each other easily, so hexane has a low viscosity."},
- {type:"mc",stem:"In the Viscosity Race, the bead fell most slowly through glycerol because glycerol",choices:["has weak London forces only","forms many hydrogen bonds between its molecules","is made of ions","has the smallest molecules"],ans:2,explain:"Three O–H groups per molecule form many hydrogen bonds, so glycerol resists flowing."}
+ {type:"mc",stem:"In the Comparing Viscosity lab, the bead fell fastest through hexane. Which statement explains this?",choices:["Hexane molecules form many hydrogen bonds.","Hexane is nonpolar, so its molecules attract each other only with weak London forces.","Hexane is made of ions.","Hexane has the largest molecules."],ans:2,explain:"Weak attractions let the molecules slide past each other easily, so hexane has a low viscosity."},
+ {type:"mc",stem:"In the Comparing Viscosity lab, the bead fell most slowly through glycerol because glycerol",choices:["has weak London forces only","forms many hydrogen bonds between its molecules","is made of ions","has the smallest molecules"],ans:2,explain:"Three O–H groups per molecule form many hydrogen bonds, so glycerol resists flowing."}
 ],{id:"lq-v",title:"Lab Questions"});
 A.VocabCheck(A.$("#vc-host"),[{"s":"The temperature at which a liquid turns into a gas throughout the liquid is its ___.","a":"boiling point"},{"s":"The resistance of a liquid to flowing is its ___.","a":"viscosity"},{"s":"The inward pull on the molecules at the surface of a liquid causes ___.","a":"surface tension"},{"s":"How much of a substance dissolves in a given amount of solvent is its ___.","a":"solubility"},{"s":"Polar solutes dissolve in polar solvents: like dissolves ___.","a":"like"}]);
 A.QSet(A.$("#qs"),[

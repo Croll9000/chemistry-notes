@@ -8,6 +8,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=451a9e8f64">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
 <link rel="stylesheet" href="lewis-builder.css?v=056bcea6ea">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
@@ -57,10 +58,9 @@
     </div>
   </section>
 
-  <p class="bridge enr">Build Lewis structures for molecules that break the octet rule, using the electron-counting method.</p>
 
   <section class="lab enr" id="octets">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Octet Exception Builder</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Drawing Exceptions to the Octet Rule</h3></div>
     <div id="ob-host"></div>
   </section>
 
@@ -122,10 +122,9 @@
     </div>
   </section>
 
-  <p class="bridge">Why do the pairs spread out? Try to push them together and watch what happens.</p>
 
   <section class="lab enr" id="repel">
-    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Electron Pairs Repel</h3></div>
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Why Electron Pairs Spread Out</h3></div>
     <div id="rp-host"></div>
   </section>
 
@@ -134,18 +133,16 @@
     <div class="body"><div class="tbl-wrap" id="geo-tbl"></div></div>
   </section>
 
-  <p class="bridge">Build each geometry and turn it in 3-D.</p>
 
   <section class="lab enr" id="vsepr">
-    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>VSEPR Explorer</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Building Molecular Shapes</h3></div>
     <div id="vs-host"></div>
     <div class="labq" id="lq-vs"></div>
   </section>
 
-  <p class="bridge">Read each Lewis structure, count the bonded atoms and lone pairs on the central atom, then name the shape.</p>
 
   <section class="lab enr" id="shape">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Shape Finder</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Naming Molecular Shapes</h3></div>
     <div id="sf-host"></div>
   </section>
 
@@ -160,7 +157,9 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=3239c6a9a0"></script>
+<script src="site.js?v=8d26469c2d"></script>
+<script src="title-cards.js?v=5b903c70e9"></script>
+<script src="folds.js?v=5eb27fa9bc"></script>
 <script src="lewis-builder.js?v=36513c91e9"></script>
 <script src="lewis-games.js?v=cb36f235f1"></script>
 <script>(function(){
@@ -205,7 +204,7 @@ A.$("#lp-art").innerHTML=`<div class="col" style="gap:4px"><div class="lw-box">$
 B.OctetBuilder(A.$("#ob-host"));
 B.VSEPR(A.$("#vs-host"));
 A.QSet(A.$("#lq-vs"),[
- {type:"mc",stem:"In the VSEPR Explorer, what happened to the shape when one bonded atom of a tetrahedral molecule was replaced by a lone pair (4 bonded atoms → 3 bonded atoms and 1 lone pair)?",choices:["It became trigonal planar.","It did not change.","It became linear.","It became trigonal pyramidal."],ans:4,explain:"The lone pair still takes up one of the four positions, so the three atoms form a pyramid: trigonal pyramidal (NH₃)."},
+ {type:"mc",stem:"In the Building Molecular Shapes lab, what happened to the shape when one bonded atom of a tetrahedral molecule was replaced by a lone pair (4 bonded atoms → 3 bonded atoms and 1 lone pair)?",choices:["It became trigonal planar.","It did not change.","It became linear.","It became trigonal pyramidal."],ans:4,explain:"The lone pair still takes up one of the four positions, so the three atoms form a pyramid: trigonal pyramidal (NH₃)."},
  {type:"mc",stem:"Which shape has 6 bonded atoms and no lone pairs?",choices:["trigonal bipyramidal","square planar","octahedral","tetrahedral"],ans:3,explain:"Six bonded atoms spread out to the corners of an octahedron, 90° apart (SF₆)."}
 ],{id:"lq-vs",title:"Lab Questions"});
 B.RepelSim(A.$("#rp-host"),{enr:true});
