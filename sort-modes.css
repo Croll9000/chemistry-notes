@@ -1,0 +1,9 @@
+/* sort-modes.css: the look of sort-modes.js */
+.sm-bar{padding:14px 20px 0}
+.sm-card{border:1.5px solid var(--line,#cfdde1);border-radius:12px;background:#fff;padding:16px;text-align:center}
+.sm-ask,.sm-ask2{font-size:18px;font-weight:600;margin:0 0 10px}.sm-ask2{margin-top:18px}
+.sm-q{font-size:26px;font-weight:600;margin:6px 0 16px}
+.sm-ch,.sm-ev{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+.sm-ch .good{background:#e3f6ea!important;border-color:#00843c!important;color:#1b2328!important;opacity:1}.sm-ch .bad{background:#fdeeee!important;border-color:#c40000!important;color:#1b2328!important;opacity:1}
+.sm-rule{margin:14px auto 0;max-width:560px;padding:10px 14px;border-radius:8px;background:#eaf6f8;font-size:17px;line-height:1.5}
+.sm-i{width:90px;height:44px;border:1.5px solid #7d8a92;border-radius:9px;font:600 20px Inter,Arial;text-align:center;color:#1b2328;background:#fff}.sm-i:focus-visible{outline:3px solid #40bad2;outline-offset:1px}.sm-i.ok{background:#e3f6ea;border-color:#00843c}
