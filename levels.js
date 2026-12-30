@@ -5,6 +5,11 @@
    LV.hold(button, fn, ms)                          a button that repeats while it is held down
    LV.val(input)                                    the number in a box, or null
    LV.near(a, b, part)                              a is within part of b, such as .01 for 1%
+   LV.predict(host, {...})                          students predict before a simulation opens, and then explain what they saw
+     ask: [{q, opts:[[words or picture, id]]}]      the predictions. The simulation in the host opens when every one is chosen
+     test   what to do with the simulation          ready() true when there is enough evidence, or a message about what is missing
+     hide   a selector for parts of the simulation that would give the answer away
+     then: [{q, opts:[[words, ok, hint]], pick:n, good, about, is}]   questions after the test. pick is how many answers to choose. about and is compare the answer with a prediction
    LV.sf(x, n)                                      x with n significant figures, never in e-notation */
 (function(){ "use strict"; const A=window.AS; if(!A||A.LV) return;
 const el=(t,c,h)=>{ const e=document.createElement(t); if(c) e.className=c; if(h!=null) e.innerHTML=h; return e; };
@@ -32,4 +37,15 @@ const val=i=>{ const s=String(i.value||"").trim().replace(/\s*(?:%|[A-Za-zµμ°
 const near=(a,b,p=.02)=>a!=null&&Math.abs(a-b)<=Math.abs(b)*p+1e-12;
 const sf=(x,n=3)=>{ if(!x) return "0"; const d=Math.max(0,n-1-Math.floor(Math.log10(Math.abs(+x.toPrecision(n))))); const t=(+x.toPrecision(n)).toFixed(d); return d===0&&/0$/.test(t)&&t.replace(/^0+/,"").length===n&&n>1?t+".":t; };
 const fr=(a,b)=>`<span class="lv-fr"><span>${a}</span><span>${b}</span></span>`;
-A.LV={shell,rounds,hold,val,near,sf,fr,el}; })();
+const predict=(host,o)=>{ const sim=el("div","lv-sim"), top=el("div","lv-pred"), foot=el("div","lv-pred"); while(host.firstChild) sim.append(host.firstChild); host.append(top,sim,foot); if(o.hide) sim.querySelectorAll(o.hide).forEach(x=>{ x.style.display="none"; }); sim.hidden=true;
+  const got=[], strip=h=>{ const d=el("div","",h); return d.textContent.trim(); };
+  const start=()=>{ sim.hidden=false; if(!top.querySelector(".lv-test")) top.append(el("p","lv-test",o.test)); dispatchEvent(new Event("resize")); if(foot.childElementCount) return; next(0); };
+  o.ask.forEach((a,i)=>{ const b=el("div","lv-pq",`<p class="g-ask">${a.q}</p>`), row=el("div","lv-row"); a.opts.forEach(([t,id])=>{ const x=el("button","lv-opt"+(/<svg/.test(t)?" pic":""),t); x.type="button"; x.setAttribute("aria-pressed","false"); x.onclick=()=>{ if(!sim.hidden) return; got[i]=[id,strip(a.name?a.name[id]:t)]; row.querySelectorAll("button").forEach(y=>y.setAttribute("aria-pressed",String(y===x))); if(o.ask.every((_,k)=>got[k])){ top.querySelectorAll("button").forEach(y=>{ y.disabled=true; }); start(); } }; row.append(x); }); b.append(row); top.append(b); });
+  function next(i){ const q=(o.then||[])[i]; if(!q) return; const b=el("div","lv-pq",`<p class="g-ask">${q.q}</p>`), row=el("div","lv-row lv-col"), m=el("div","status g-msg fbk-bar"); m.setAttribute("role","status"); m.hidden=true; const n=q.pick||1, on=new Set(); let done=false;
+    const say=(t,k)=>{ m.hidden=false; m.className="status g-msg fbk-bar "+k; m.innerHTML=t; };
+    const grade=(S,X)=>{ if(done) return; const r=o.ready?o.ready():true; if(r!==true) return say("Not yet. "+r,"ask"); const bad=S.find(k=>!q.opts[k][1]); if(bad!=null){ X[bad].classList.add("bad"); return say("Not quite. "+(q.opts[bad][2]||q.hint||"Look at your results again."),"bad"); } done=true; [...row.querySelectorAll(".lv-opt")].forEach(x=>{ x.disabled=true; }); S.forEach(k=>X[k].classList.add("good")); const p=q.about!=null&&got[q.about]; say("Correct. "+(q.good||"")+(p?(p[0]===q.is?" Your prediction matches the results.":` You predicted “${p[1]}”, so the results are different from your prediction.`):""),"good"); next(i+1); };
+    const X=q.opts.map(([t],k)=>{ const x=el("button","lv-opt",t); x.type="button"; x.setAttribute("aria-pressed","false"); x.onclick=()=>{ if(done) return; x.classList.remove("bad"); if(n===1){ X.forEach(y=>y.classList.remove("bad")); return grade([k],X); } on.has(k)?on.delete(k):on.add(k); x.setAttribute("aria-pressed",String(on.has(k))); }; row.append(x); return x; }); b.append(row);
+    if(n>1){ const r=el("div","lv-row"), c=el("button","btn","Check"); c.type="button"; c.onclick=()=>{ if(done) return; if(on.size!==n) return say(`Not yet. Choose ${n===2?"two":n} answers.`,"ask"); grade([...on],X); }; r.append(c); b.append(r); }
+    b.append(m); foot.append(b); if(i) b.scrollIntoView({behavior:"smooth",block:"nearest"}); }
+  return {sim,top,foot,get got(){ return got; }}; };
+A.LV={shell,rounds,hold,val,near,sf,fr,el,predict}; })();
