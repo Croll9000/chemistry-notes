@@ -4277,3 +4277,13 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 .u-pz{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:center}
 .u-pz-g{flex:0 1 340px;min-width:240px}.u-pz-g svg{display:block;width:100%!important;height:auto!important;max-width:none!important}
 .u-pz-t{flex:1 1 260px;max-width:340px;font-weight:600}.u-pz-t p{margin:0 0 10px}.u-pz-b{padding:10px 14px;border:1px solid #c8d3d9;border-radius:8px;background:#f7fafc}
+
+/* pictures that belong together stay in one row (see the end of site.js) */
+.kr-one{flex-wrap:nowrap!important}.kr-one>*{min-width:0!important;flex-shrink:1}.kr-one svg:not(.ic),.kr-one img{max-width:100%;height:auto}.kr-one>span,.kr-one>.kr-keep{flex-shrink:0}.kr-one .math{font-size:14px;white-space:nowrap}
+.kr-three{grid-template-columns:repeat(3,minmax(0,1fr))!important}.kr-three svg:not(.ic),.kr-three img{max-width:100%;height:auto}
+.kr-col{flex-direction:column!important;flex-wrap:nowrap!important;align-items:center!important}.kr-col>*{align-self:center!important}.kr-ar{display:inline-block;transform:rotate(90deg)}.kr-dn{transform:rotate(90deg);margin:var(--kr-m,18px) 0}
+.kr-even{max-width:var(--kr-w)!important;margin-left:auto!important;margin-right:auto!important}
+.kr-last{order:9;flex-basis:100%!important}
+.kr-stack{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:center!important}.kr-stack>*{max-width:100%;width:auto!important}
+.kr-snug table{font-size:14px!important}.kr-snug :is(th,td){padding:5px 6px!important}
+.rxf-n{display:inline-flex;align-items:center;gap:10px;max-width:100%}.rxf-n .rxf-m{min-width:0}
