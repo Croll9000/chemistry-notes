@@ -363,21 +363,24 @@ function fillBoxes(type, count) {
 /* In your notes: "Place 1 electron with a 'spin up' in each orbital of a subshell before pairing them up."
    true = single electrons must be spin up; false = any matching spin is accepted. */
 const SPIN_UP_FIRST = true;
-const LV = { 1: '#1aa64a', 2: '#7030a0', 3: '#f0b400', 4: '#2e75b6' };
-const LVT = { 1: '#138a3c', 2: '#7030a0', 3: '#a87800', 4: '#2e75b6' };
+/* sublevel colors, the same on every page: s red, p blue, d green, f orange. SCT is for words. Energy levels are gray */
+const SC = { s: '#E00000', p: '#2E75D6', d: '#00B050', f: '#F28C28' };
+const SCT = { s: '#C40000', p: '#005EA3', d: '#00843C', f: '#B45F06' };
+const RING = '#56616a', INK = '#1b2328';
+const subOf = (label, boxes) => (String(label).match(/[spdf]/) || [{ 1: 's', 3: 'p', 5: 'd', 7: 'f' }[boxes.length] || 's'])[0];
 const BLOCK = { s: '#f4b8b8', p: '#b9e3f2', d: '#cdeab0', f: '#f8c99a' };
 const ORBNAMES = { s: [''], p: ['x', 'y', 'z'], d: ['xy', 'xz', 'yz', 'x²−y²', 'z²'], f: ['', '', '', '', '', '', ''] };
 function arrow(ch) { return ch === 'u' ? '↑' : ch === 'd' ? '↓' : ''; }
-function arrowSVG(a, h) {
-  h = h || 30; const up = a === 'u', w = 12;
+function arrowSVG(a, h, c) {
+  h = h || 30; c = c || '#111'; const up = a === 'u', w = 12;
   return '<svg class="arw ' + a + '" width="' + w + '" height="' + h + '" viewBox="0 0 12 36" aria-hidden="true">' +
-    '<line x1="6" y1="' + (up ? 8 : 1) + '" x2="6" y2="' + (up ? 35 : 28) + '" stroke="#111" stroke-width="2.4"/>' +
-    '<path d="' + (up ? 'M0.5,12 L6,0.5 L11.5,12Z' : 'M0.5,24 L6,35.5 L11.5,24Z') + '" fill="#111" stroke="#111"/></svg>';
+    '<line x1="6" y1="' + (up ? 8 : 1) + '" x2="6" y2="' + (up ? 35 : 28) + '" stroke="' + c + '" stroke-width="2.4"/>' +
+    '<path d="' + (up ? 'M0.5,12 L6,0.5 L11.5,12Z' : 'M0.5,24 L6,35.5 L11.5,24Z') + '" fill="' + c + '" stroke="' + c + '"/></svg>';
 }
-function obHTML(label, boxes, n) {
-  n = n || +label[0] || 1;
-  return '<span class="ob" style="--c:' + LV[n] + ';--ct:' + LVT[n] + '"><span class="boxes">' +
-    boxes.map(b => '<span class="bx" aria-label="' + (b ? b.split('').map(arrow).join('') : 'empty') + '">' + b.split('').map(c => arrowSVG(c)).join('') + '</span>').join('') +
+function obHTML(label, boxes, n, t) {
+  t = t || subOf(label, boxes);
+  return '<span class="ob" style="--c:' + SC[t] + ';--ct:' + SCT[t] + '"><span class="boxes">' +
+    boxes.map(b => '<span class="bx" aria-label="' + (b ? b.split('').map(arrow).join('') : 'empty') + '">' + b.split('').map(c => arrowSVG(c, 0, '#7030A0')).join('') + '</span>').join('') +
     '</span>' + (label ? '<span class="lbl orb">' + label + '</span>' : '') + '</span>';
 }
 function diagramHTML(rows) { return '<div>' + rows.map(r => obHTML(r[0], r[1])).join('') + '</div>'; }
@@ -406,8 +409,8 @@ function bohrSVG(shells, opts) {
   const ext = R0 + (Math.max(nmax, 1) - 1) * dR + er + (opts.labels === false ? 4 : 16); let h = "";
   for (let n = 1; n <= nmax; n++) {
     const r = R0 + (n - 1) * dR;
-    h += '<circle r="' + r + '" fill="none" stroke="' + LV[n] + '" stroke-width="2"/>';
-    if (opts.labels !== false) h += '<text x="0" y="' + (-r + 4) + '" dy="-9" text-anchor="middle" font-size="12" font-weight="700" fill="' + LVT[n] + '" style="paint-order:stroke" stroke="#fff" stroke-width="4">n=' + n + '</text>';
+    h += '<circle r="' + r + '" fill="none" stroke="' + RING + '" stroke-width="2"/>';
+    if (opts.labels !== false) h += '<text x="0" y="' + (-r + 4) + '" dy="-9" text-anchor="middle" font-size="12" font-weight="700" fill="' + INK + '" style="paint-order:stroke" stroke="#fff" stroke-width="4">n=' + n + '</text>';
   }
   shells.forEach((c, i) => {
     const n = i + 1, r = R0 + i * dR;
@@ -668,7 +671,7 @@ function makeArrowBoard(root, opts) {
   function render() {
     board.innerHTML = '';
     subs.forEach(s => {
-      const n = +s[0], g = document.createElement('div'); g.className = 'grp'; g.style.setProperty('--c', LV[n]); g.style.setProperty('--ct', LVT[n]);
+      const n = +s[0], g = document.createElement('div'); g.className = 'grp'; g.style.setProperty('--c', SC[s[1]]); g.style.setProperty('--ct', SCT[s[1]]);
       const bx = document.createElement('div'); bx.className = 'boxes';
       boxes[s].forEach((arr, i) => {
         const b = document.createElement('button'); b.className = 'gbox'; b.dataset.s = s; b.dataset.i = i;
@@ -732,13 +735,13 @@ const ORD = ['', '1st', '2nd', '3rd', '4th'];
   h += '<path d="' + tang(241, 150, 38, 470, 150, 118) + '" stroke="#555" stroke-width="1.5"/>';
   h += '<circle cx="241" cy="150" r="38" fill="none" stroke="#555" stroke-width="2.5"/>';
   h += '<circle cx="470" cy="150" r="118" fill="#fff" stroke="#111" stroke-width="2.5"/>';
-  h += '<g transform="translate(470,140)">' + axesSVG(80, true) + [0, 1, 2].map(i => orbitalSVG('p', i, 80, LV[2], .55)).join('') + '</g>';
-  h += '<text x="470" y="258" text-anchor="middle" font-size="17" font-family="Cambria Math,Cambria,serif" font-style="italic" fill="' + LVT[2] + '">2p subshell</text>';
+  h += '<g transform="translate(470,140)">' + axesSVG(80, true) + [0, 1, 2].map(i => orbitalSVG('p', i, 80, SC.p, .55)).join('') + '</g>';
+  h += '<text x="470" y="258" text-anchor="middle" font-size="17" font-family="Cambria Math,Cambria,serif" font-style="italic" fill="' + SCT.p + '">2p subshell</text>';
   h += '<circle cx="528" cy="140" r="34" fill="none" stroke="#555" stroke-width="2.5"/>';
   h += '<path d="' + tang(528, 140, 34, 700, 150, 105) + '" stroke="#555" stroke-width="1.5"/>';
   h += '<circle cx="700" cy="150" r="105" fill="#fff" stroke="#111" stroke-width="2.5"/>';
-  h += '<g transform="translate(700,140)">' + axesSVG(70, true) + orbitalSVG('p', 0, 70, LV[2], .85) + '</g>';
-  h += '<text x="700" y="235" text-anchor="middle" font-size="17" font-family="Cambria Math,Cambria,serif" font-style="italic" fill="' + LVT[2] + '">2p<tspan baseline-shift="sub" font-size="12">x</tspan> orbital</text>';
+  h += '<g transform="translate(700,140)">' + axesSVG(70, true) + orbitalSVG('p', 0, 70, SC.p, .85) + '</g>';
+  h += '<text x="700" y="235" text-anchor="middle" font-size="17" font-family="Cambria Math,Cambria,serif" font-style="italic" fill="' + SCT.p + '">2p<tspan baseline-shift="sub" font-size="12">x</tspan> orbital</text>';
   h += '<text x="135" y="290" text-anchor="middle" font-size="16" font-weight="700">Energy Level (shell)</text><text x="470" y="290" text-anchor="middle" font-size="16" font-weight="700">Subshell</text><text x="700" y="290" text-anchor="middle" font-size="16" font-weight="700">Orbital</text>';
   document.getElementById('zoom').innerHTML = h;
 })();
@@ -748,32 +751,32 @@ function mk(tag, attrs, parent) { const e = document.createElementNS(NS, tag); f
 const RR = { 1: 48, 2: 82, 3: 116, 4: 150 };
 for (let n = 4; n >= 1; n--) {
   const g = mk('g', { class: 'ring', tabindex: 0, role: 'button', 'aria-label': 'Energy level ' + n });
-  mk('circle', { r: RR[n], class: 'hit' }, g); mk('circle', { r: RR[n], class: 'vis', stroke: LV[n] }, g);
-  const t = mk('text', { x: 0, y: -RR[n] - 5, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, fill: LVT[n], stroke: '#fff', 'stroke-width': 5, style: 'paint-order:stroke' }, g); t.textContent = 'n=' + n;
+  mk('circle', { r: RR[n], class: 'hit' }, g); mk('circle', { r: RR[n], class: 'vis', stroke: RING }, g);
+  const t = mk('text', { x: 0, y: -RR[n] - 5, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, fill: INK, stroke: '#fff', 'stroke-width': 5, style: 'paint-order:stroke' }, g); t.textContent = 'n=' + n;
   g.dataset.n = n; g.addEventListener('click', () => openLevel(n));
   g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLevel(n); } });
 }
 const nuc = mk('g', { 'pointer-events': 'none' }); nuc.innerHTML = nucleusSVG(10, 7);
 const lb = document.getElementById('lvlbtns');
-[1, 2, 3, 4].forEach(n => { const b = document.createElement('button'); b.textContent = 'n = ' + n; b.dataset.n = n; b.style.borderColor = LV[n]; b.style.color = LVT[n]; b.addEventListener('click', () => openLevel(n)); lb.appendChild(b); });
+[1, 2, 3, 4].forEach(n => { const b = document.createElement('button'); b.textContent = 'n = ' + n; b.dataset.n = n; b.style.borderColor = RING; b.style.color = INK; b.addEventListener('click', () => openLevel(n)); lb.appendChild(b); });
 
 function orbFig(n, t, i) {
-  return '<div class="orbfig"><svg viewBox="-60 -58 120 112" aria-hidden="true">' + axesSVG(46, true) + orbitalSVG(t, i, 46, LV[n], .85) + '</svg>' +
-    '<div class="on orb" style="color:' + LVT[n] + '">' + orbitalLabel(n, t, i) + ' orbital</div><div class="e2">↓<br>2 electrons</div></div>';
+  return '<div class="orbfig"><svg viewBox="-60 -58 120 112" aria-hidden="true">' + axesSVG(46, true) + orbitalSVG(t, i, 46, SC[t], .85) + '</svg>' +
+    '<div class="on orb" style="color:' + SCT[t] + '">' + orbitalLabel(n, t, i) + ' orbital</div><div class="e2">↓<br>2 electrons</div></div>';
 }
 let curN = 2, combined = false;
 function openLevel(n) {
   curN = n;
   svg.querySelectorAll('.ring').forEach(g => g.classList.toggle('on', +g.dataset.n === n));
-  lb.querySelectorAll('button').forEach(b => { const on = +b.dataset.n === n; b.classList.toggle('on', on); b.style.background = on ? LV[n] : '#fff'; b.style.color = on ? '#fff' : LVT[+b.dataset.n]; });
-  const subs = LEVELS[n].split(''); const c = LV[n], ct = LVT[n];
-  let h = '<div class="lvl" style="color:' + ct + '">' + ORD[n] + ' Energy Level (shell)</div><div class="down" style="color:' + ct + '">↓</div><div class="subs">';
+  lb.querySelectorAll('button').forEach(b => { const on = +b.dataset.n === n; b.classList.toggle('on', on); b.style.background = on ? RING : '#fff'; b.style.color = on ? '#fff' : INK; });
+  const subs = LEVELS[n].split('');
+  let h = '<div class="lvl" style="color:' + INK + '">' + ORD[n] + ' Energy Level (shell)</div><div class="down" style="color:' + INK + '">↓</div><div class="subs">';
   for (const t of subs) {
-    h += '<div class="subgrp" style="--c:' + c + '"><div class="sh orb" style="color:' + ct + '">' + n + t + ' subshell</div><div class="si">' + NORB[t] + ' orbital' + (NORB[t] > 1 ? 's' : '') + ' · up to ' + CAP[t] + ' electrons</div><div class="down" style="color:' + ct + '">↓</div><div class="orbs">';
+    h += '<div class="subgrp" style="--c:' + SC[t] + '"><div class="sh orb" style="color:' + SCT[t] + '">' + n + t + ' subshell</div><div class="si">' + NORB[t] + ' orbital' + (NORB[t] > 1 ? 's' : '') + ' · up to ' + CAP[t] + ' electrons</div><div class="down" style="color:' + SCT[t] + '">↓</div><div class="orbs">';
     for (let i = 0; i < NORB[t]; i++) h += orbFig(n, t, i);
     h += '</div></div>';
   }
-  h += '</div><div class="tot">' + subs.map(t => '<span class="orb" style="color:' + ct + '">' + n + t + '</span> ' + CAP[t]).join(' + ') + ' = <b>' + 2 * n * n + ' electrons</b> in energy level ' + n + ' &nbsp;(' + n * n + ' orbitals × 2)</div>';
+  h += '</div><div class="tot">' + subs.map(t => '<span class="orb" style="color:' + SCT[t] + '">' + n + t + '</span> ' + CAP[t]).join(' + ') + ' = <b>' + 2 * n * n + ' electrons</b> in energy level ' + n + ' &nbsp;(' + n * n + ' orbitals × 2)</div>';
   if (n === 4) h += '<p class="small" style="margin:6px 0 0">The 4f subshell exists, but it does not fill until much later (after 6s). f orbital shapes are complex; you only need to know there are 7 of them.</p>';
   document.getElementById('tree').innerHTML = h;
   buildCombo(n);
@@ -784,17 +787,17 @@ function buildCombo(n) {
   let items = '', labels = '';
   subs.forEach((t, r) => {
     const k = NORB[t], gap = 104, x0 = W / 2 - (k - 1) * gap / 2 + 60, y = 70 + r * rowH;
-    labels += '<text class="olab" x="40" y="' + (y + 6) + '" font-size="17" font-family="Cambria Math,Cambria,serif" font-style="italic" fill="' + LVT[n] + '">' + n + t + ' subshell</text>';
+    labels += '<text class="olab" x="40" y="' + (y + 6) + '" font-size="17" font-family="Cambria Math,Cambria,serif" font-style="italic" fill="' + SCT[t] + '">' + n + t + ' subshell</text>';
     for (let i = 0; i < k; i++) {
       const x = x0 + i * gap;
-      items += '<g class="og" data-sx="' + x + '" data-sy="' + y + '" style="transform:translate(' + x + 'px,' + y + 'px) scale(1)">' + axesSVG(44, false) + orbitalSVG(t, i, 44, LV[n], .5) + '</g>';
-      labels += '<text class="olab" x="' + x + '" y="' + (y + 56) + '" text-anchor="middle" font-size="13" font-family="Cambria Math,Cambria,serif" font-style="italic" fill="' + LVT[n] + '">' + orbitalLabel(n, t, i).replace(/<sub>(.*?)<\/sub>/, '<tspan baseline-shift="sub" font-size="10">$1</tspan>') + '</text>';
+      items += '<g class="og" data-sx="' + x + '" data-sy="' + y + '" style="transform:translate(' + x + 'px,' + y + 'px) scale(1)">' + axesSVG(44, false) + orbitalSVG(t, i, 44, SC[t], .5) + '</g>';
+      labels += '<text class="olab" x="' + x + '" y="' + (y + 56) + '" text-anchor="middle" font-size="13" font-family="Cambria Math,Cambria,serif" font-style="italic" fill="' + SCT[t] + '">' + orbitalLabel(n, t, i).replace(/<sub>(.*?)<\/sub>/, '<tspan baseline-shift="sub" font-size="10">$1</tspan>') + '</text>';
     }
   });
   const sc = Math.min(2.6, (H - 40) / 2 / 46);
   const box = document.getElementById('combo');
   box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Orbitals of energy level ' + n + ', shown separately or overlapped">' + items + labels +
-    '<text id="wl" x="' + cx + '" y="' + (H - 12) + '" text-anchor="middle" font-size="18" font-weight="700" fill="' + LVT[n] + '" opacity="0" style="transition:opacity .6s">Energy level ' + n + ': all ' + n * n + ' orbital' + (n > 1 ? 's' : '') + ' together</text></svg>';
+    '<text id="wl" x="' + cx + '" y="' + (H - 12) + '" text-anchor="middle" font-size="18" font-weight="700" fill="' + INK + '" opacity="0" style="transition:opacity .6s">Energy level ' + n + ': all ' + n * n + ' orbital' + (n > 1 ? 's' : '') + ' together</text></svg>';
   box.dataset.cx = cx; box.dataset.cy = cy; box.dataset.sc = sc;
   document.getElementById('comboTitle').textContent = 'Put the orbitals of energy level ' + n + ' together';
   document.getElementById('comboNote').textContent = n === 1 ? 'Level 1 has only one orbital, so it already is the whole energy level. Try level 2 or 3.' : '';
@@ -841,7 +844,7 @@ const quiz = makeQuiz(document.getElementById('quiz'), [
 const refresh = makeCompletion(document.getElementById('done'), 'ATOM', 'Shells & Orbitals', () => ({
   ready: quiz.allDone(), score: quiz.score(), total: quiz.total, remaining: 'Finish all ' + quiz.total + ' questions to unlock your code.' }));
 </script><script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=ac8173b804"></script>
+<script src="site.js?v=cb17e30df3"></script>
 <script>/* Wrap each h2 section of an orbital page into a notes card (teal tile + body), like the notes pages */
 (function(){
   var wrap=document.querySelector('.wrap'); if(!wrap) return;

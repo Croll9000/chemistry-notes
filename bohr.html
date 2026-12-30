@@ -7,7 +7,7 @@
 <title>Bohr Models</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=5fa777c6f3">
+<link rel="stylesheet" href="site.css?v=39fc22d9a0">
 <link rel="stylesheet" href="folds.css?v=c8eb89716c">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
@@ -200,7 +200,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=ac8173b804"></script>
+<script src="site.js?v=cb17e30df3"></script>
 <script src="title-cards.js?v=29bee4d4af"></script>
 <script src="folds.js?v=66b1f5b2ad"></script>
 <script src="particle-kit.js?v=a309998ebd"></script>
@@ -363,11 +363,11 @@ const zsOfPeriod=p=>{ const out=[]; for(let z=1;z<=56;z++){ const e=A.EL[z]; if(
 function show(kind,val){
   const zs= kind==="g"? zsOfGroup(val):zsOfPeriod(val);
   const strip=A.$("#gp-strip");
-  const item=z=>{ const e=A.EL[z], sh=A.shells(z); return `<div class="gp-item">${A.bohrSVG({p:z,n:e.A-z,shells:sh,size:kind==="g"?Math.min(230,104+sh.length*22):170,valence:true,valenceGold:true})}<div class="gp-info" style="display:flex;flex-direction:column;align-items:center;gap:4px"><b>${e.name}</b>${A.lewisSVG(e.sym,A.valence(z),62)}<span class="muted">${A.shellStr(sh)}</span><span class="muted">${sh.length} shell${sh.length>1?"s":""} · ${A.valence(z)} valence</span></div></div>`; };
+  const item=z=>{ const e=A.EL[z], sh=A.shells(z); return `<div class="gp-item">${A.bohrSVG({p:z,n:e.A-z,shells:sh,size:kind==="g"?Math.min(230,104+sh.length*22):170,valence:true})}<div class="gp-info" style="display:flex;flex-direction:column;align-items:center;gap:4px"><b>${e.name}</b>${A.lewisSVG(e.sym,A.valence(z),62)}<span class="muted">${A.shellStr(sh)}</span><span class="muted">${sh.length} shell${sh.length>1?"s":""} · ${A.valence(z)} valence</span></div></div>`; };
   if(kind==="g"){ strip.className="gp-strip gp-down"; strip.innerHTML=`<div class="gp-arrow" aria-hidden="true"><span>Down group ${val}</span></div><div class="gp-stack">${zs.map(item).join("")}</div>`; }
   else { strip.className="gp-strip gp-across"; strip.innerHTML=zs.map(item).join(""); }
   const m=A.$("#gp-msg");
-  m.innerHTML = kind==="g" ? `Group ${val}: going down, each element adds <b>one energy level</b>, but ${val===18?"every element after helium":"every element"} keeps <b>${A.valence(zs[1]||zs[0])} valence electron${A.valence(zs[1]||zs[0])>1?"s":""}</b> (gold).${val===18?" Helium has 2, because its only level is full with 2.":""} Same dots → similar chemical properties.` : `Period ${val}: every element has <b>${val} energy level${val>1?"s":""}</b>. The valence electrons increase by one from left to right.`;
+  m.innerHTML = kind==="g" ? `Group ${val}: going down, each element adds <b>one energy level</b>, but ${val===18?"every element after helium":"every element"} keeps <b>${A.valence(zs[1]||zs[0])} valence electron${A.valence(zs[1]||zs[0])>1?"s":""}</b> (on the light teal level).${val===18?" Helium has 2, because its only level is full with 2.":""} Same dots → similar chemical properties.` : `Period ${val}: every element has <b>${val} energy level${val>1?"s":""}</b>. The valence electrons increase by one from left to right.`;
   A.$$("#gp-g button,#gp-p button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.k===kind&&+b.dataset.v===val)));
 }
 A.$("#gp-g").innerHTML=groups.map(g=>`<button type="button" data-k="g" data-v="${g}">${g}</button>`).join("");

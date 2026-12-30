@@ -7,7 +7,7 @@
 <title>Matter Unit Practice</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=5fa777c6f3">
+<link rel="stylesheet" href="site.css?v=39fc22d9a0">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 <link rel="stylesheet" href="setup.css?v=5537514131">
 <link rel="stylesheet" href="math-line.css?v=c3c2145db8">
@@ -67,7 +67,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=ac8173b804"></script>
+<script src="site.js?v=cb17e30df3"></script>
 <script src="math-line.js?v=bb5dccd09f"></script>
 <script src="setup.js?v=edab9a3b5d"></script>
 <script>(function(){
@@ -256,7 +256,7 @@ const sh=(hex,k)=>{ const n=parseInt(hex.slice(1),16); let r=n>>16,g=n>>8&255,b=
       if(cur===MIX[1]&&t>.6) s+=Array.from({length:14},(_,i)=>SAND(dx-34+i*5,214)).join("");
       if(cur===MIX[4]&&t>.6) s+=`<path d="M${dx-50} 212q50 20 100 0" stroke="#3b3b55" stroke-width="6" fill="none"/>`;
       if(cur===MIX[0]) s+=Array.from({length:20},(_,i)=> i%3? SAND(dx-40+i*4,214) : FE(dx-40+i*4,214,i*20)).join("");
-      s+=`${[0,1,2].map(i=>`<path d="M${dx-30+i*30} ${180-((t*60+i*15)%40)}q-6-10 0-20t0-20" stroke="#9fd3f2" stroke-width="3" fill="none" opacity="${cur===MIX[0]?0:.8}"/>`).join("")}</g>`; s+=mixPic(t); }
+      s+=`${[0,1,2].map(i=>`<path d="M${dx-30+i*30} ${180-((t*60+i*15)%40)}q-6-10 0-20t0-20" stroke="#9aa7ad" stroke-width="3" fill="none" opacity="${cur===MIX[0]?0:.8}"/>`).join("")}</g>`; s+=mixPic(t); }
     else if(tool==="distill"){ s+=mixPic(t); const f=Math.min(1,t*1.2); const works= cur===MIX[2]||cur===MIX[3], q=.55, X=v=>240+v*q, Y=v=>8+v*q; s+=EQ.at(EQ.distillation({receiver:"beaker",flow:works,liquid:ink,fill:cur===MIX[0]?0:.45-(works?.25*f:0),got:cur!==MIX[0]&&works?.6*f:0,product:"#cbe6f8"}),240,8,q);
       if(works) s+=`${[0,1,2,3].map(i=>{ const p=(t*2+i*.33)%1; return `<circle cx="${X(156+p*284).toFixed(1)}" cy="${Y(114+p*103).toFixed(1)}" r="3" fill="#2e75d6"/>`; }).join("")}`;
       if(cur===MIX[0]&&t>.25) s+=Array.from({length:16},(_,i)=> i%3? SAND(304+(i*7)%38,201-(i%2)*4) : FE(306+(i*7)%34,200-(i%2)*4,i*30)).join("");
