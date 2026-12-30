@@ -8,6 +8,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=39fc22d9a0">
+<link rel="stylesheet" href="folds.css?v=c8eb89716c">
 <link rel="stylesheet" href="boxes.css?v=ea099599a5">
 </head>
 <body>
@@ -46,10 +47,9 @@
     </div>
   </section>
 
-  <p class="bridge">Drag electrons off a metal atom or onto a nonmetal atom until it forms its most common ion. The ion appears to the right, drawn to scale.</p>
 
   <section class="lab" id="iongame">
-    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Ion Builder</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Forming Ions</h3></div>
     <div id="ig-host"></div>
     <div class="labq" id="lq-iongame"></div>
   </section>
@@ -84,7 +84,9 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=040aa5eeaf"></script>
+<script src="site.js?v=1520524351"></script>
+<script src="title-cards.js?v=4c4d693174"></script>
+<script src="folds.js?v=66b1f5b2ad"></script>
 <script>(function(){
 
 const A=AS, P=A.U3, T=P.T;
@@ -106,7 +108,7 @@ A.QSet(A.$("#qs"),[
 ],{id:"ionr",title:"Regents-Style Questions"});
 
 /* lab questions: what each lab showed */
-A.QSet(A.$("#lq-iongame"),[{"type": "mc", "stem": "In the Ion Builder, removing electrons to make a positive ion made the particle", "choices": ["larger", "smaller", "the same size", "neutral"], "ans": 2, "explain": "Losing electrons (often a whole shell) makes a positive ion smaller than its atom."}, {"type": "mc", "stem": "Adding electrons to make a negative ion made the particle", "choices": ["larger", "smaller", "the same size", "positive"], "ans": 1, "explain": "More electrons repel each other more, so a negative ion is larger than its atom."}],{id:"lq-iongame",title:"Lab Questions"});
+A.QSet(A.$("#lq-iongame"),[{"type": "mc", "stem": "In the Forming Ions lab, removing electrons to make a positive ion made the particle", "choices": ["larger", "smaller", "the same size", "neutral"], "ans": 2, "explain": "Losing electrons (often a whole shell) makes a positive ion smaller than its atom."}, {"type": "mc", "stem": "Adding electrons to make a negative ion made the particle", "choices": ["larger", "smaller", "the same size", "positive"], "ans": 1, "explain": "More electrons repel each other more, so a negative ion is larger than its atom."}],{id:"lq-iongame",title:"Lab Questions"});
 
 })();</script>
 <script>AS.U3.addSources("p-ionic");AS.completion(document.querySelector(".wrap"),"p-ionic");AS.chrome("p-ionic");</script>

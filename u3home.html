@@ -55,23 +55,23 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=040aa5eeaf"></script>
+<script src="site.js?v=1520524351"></script>
 <script>(function(){
 
 const A=AS, P=A.U3;
 A.$("#hero-art").innerHTML=`<div style="background:#fff;border-radius:10px;padding:8px">${P.miniPT({fill:Z=>A.FAM_BG[A.EL[Z].family],text:Z=>A.FAM_FG[A.EL[Z].family],stair:false,w:380,label:"periodic table colored by family"})}</div>`;
 const blurbs={
- "p-building":["Mendeleev’s table, his predictions of missing elements, and the periodic law: why today’s table is ordered by atomic number.",["Mendeleev’s card sort","Periodic table explorer"]],
- "p-organize":["The period number equals the number of energy levels; elements in a group have the same number of valence electrons. Reactivity and the octet.",["Periodic table explorer","Lose, gain or stay?"]],
- "p-metals":["The staircase line, the properties of metals, nonmetals and metalloids, phases of the elements at STP, and the trend in metallic character.",["Property sort","Solid, liquid or gas?","Classify the element"]],
- "p-families":["Alkali metals, alkaline earth metals, transition metals, halogens, noble gases, lanthanides and actinides: Regents facts and interesting facts.",["Name the family","Family match"]],
- "p-forces":["Nuclear charge, distance (energy levels) and shielding: the causes of the periodic trends.",["Nucleus tug of war"]],
- "p-radius":["Atomic radius decreases across a period and increases down a group, shown with atoms drawn to scale.",["Atom builder","Trend graph","Put in order"]],
- "p-ionic":["Metal ions are smaller than their atoms; nonmetal ions are larger than their atoms.",["Ion builder"]],
- "p-ionization":["The energy needed to remove an electron: 1st and 2nd ionization energy and the trends.",["Ionization lab","Trend lab","Trend graph","Put in order"]],
+ "p-building":["Mendeleev’s table, his predictions of missing elements, and the periodic law: why today’s table is ordered by atomic number.",["Mendeleev’s card sort","Exploring the periodic table"]],
+ "p-organize":["The period number equals the number of energy levels; elements in a group have the same number of valence electrons. Reactivity and the octet.",["Exploring the periodic table","Losing and gaining electrons"]],
+ "p-metals":["The staircase line, the properties of metals, nonmetals and metalloids, phases of the elements at STP, and the trend in metallic character.",["Metal or nonmetal property?","Solid, liquid or gas?","Metal, nonmetal or metalloid?"]],
+ "p-families":["Alkali metals, alkaline earth metals, transition metals, halogens, noble gases, lanthanides and actinides: Regents facts and interesting facts.",["Identifying families","Matching families to descriptions"]],
+ "p-forces":["Nuclear charge, distance (energy levels) and shielding: the causes of the periodic trends.",["Pull of the nucleus"]],
+ "p-radius":["Atomic radius decreases across a period and increases down a group, shown with atoms drawn to scale.",["Atomic radius across a period","Graph of atomic radius","Ordering by atomic radius"]],
+ "p-ionic":["Metal ions are smaller than their atoms; nonmetal ions are larger than their atoms.",["Forming ions"]],
+ "p-ionization":["The energy needed to remove an electron: 1st and 2nd ionization energy and the trends.",["Removing electrons from atoms","Graph of ionization energy","Ordering by ionization energy"]],
  "p-iedips":["Enrichment: why ionization energy dips at boron and oxygen, explained with orbitals.",[]],
- "p-electroneg":["An atom’s attraction for the electrons in a bond, and a summary of all the trends and their causes.",["Electron tug of war","Trend lab","Trend graph","Put in order"]],
- "p-practice":["Games from every subtopic plus Regents-style question sets.",["Put in order","Families","Regents practice"]]
+ "p-electroneg":["An atom’s attraction for the electrons in a bond, and a summary of all the trends and their causes.",["Sharing electrons in a bond","Graph of electronegativity","Ordering by electronegativity"]],
+ "p-practice":["Games from every subtopic plus Regents-style question sets.",["Ordering elements","Identifying families","Regents practice"]]
 };
 A.$("#toc").innerHTML=A.UNIT3.map((p,i)=>{ const b=blurbs[p.slug]; const last=p.slug==="p-practice"; return `<a class="tcard${last?" arcade":""}" href="${p.slug}.html"><span class="num">${last?"★":i+1}</span><span class="tc"><h3>${p.title}</h3><p>${b[0]}</p><span class="tools">${b[1].map(t=>`<span>${t}</span>`).join("")}</span></span></a>`; }).join("");
 

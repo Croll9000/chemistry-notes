@@ -8,6 +8,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=39fc22d9a0">
+<link rel="stylesheet" href="folds.css?v=c8eb89716c">
 <link rel="stylesheet" href="boxes.css?v=ea099599a5">
 </head>
 <body>
@@ -74,10 +75,9 @@
     </div>
   </section>
 
-  <p class="bridge">Push the layers of a metal, then connect a battery.</p>
 
   <section class="lab" id="push">
-    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Push the Metal</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Pushing Layers of a Metal</h3></div>
     <div id="mp-host"></div>
     <div class="labq" id="lq-mp"></div>
   </section>
@@ -136,10 +136,9 @@
     </div>
   </section>
 
-  <p class="bridge">Build bronze and steel atom by atom, then test how hard they are.</p>
 
   <section class="lab" id="alloy">
-    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Build an Alloy</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Making an Alloy</h3></div>
     <div id="ab-host"></div>
     <div class="labq" id="lq-ab"></div>
   </section>
@@ -155,7 +154,9 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=040aa5eeaf"></script>
+<script src="site.js?v=1520524351"></script>
+<script src="title-cards.js?v=4c4d693174"></script>
+<script src="folds.js?v=66b1f5b2ad"></script>
 <script>(function(){
 
 const A=AS, B=A.U4;
@@ -178,12 +179,12 @@ A.$("#alloy-art").innerHTML=`<div class="col" style="gap:4px"><div class="lw-box
 A.$("#hard-art").innerHTML=`<div class="col" style="gap:4px"><div class="lw-box">${grid({lab:"Pure iron: identical atoms in even layers",c:A.ELCOL.Fe,s:"Fe"})}</div><b>Pure iron (Fe)</b><span class="muted" style="font-size:14px;max-width:250px;text-align:center">All atoms are the same size, so layers of ions can slide past one another easily.</span></div><div class="col" style="gap:4px"><div class="lw-box">${grid({lab:"Steel: carbon atoms block the layers from slipping",c:A.ELCOL.Fe,s:"Fe",holes:[[0,0],[0,2],[1,1],[1,3]]})}</div><b>Steel alloy (Fe + C)</b><span class="muted" style="font-size:14px;max-width:250px;text-align:center">Atoms of different sizes prevent layers of metal ions from slipping easily. This increases the hardness of the alloy.</span></div>`;
 B.MetalPush(A.$("#mp-host"));
 A.QSet(A.$("#lq-mp"),[
- {type:"mc",stem:"In the Push the Metal lab, why didn’t the metal break when its layers slid over?",choices:["Like charges lined up and repelled.","The mobile electrons moved with the ions and kept them attracted.","The metal ions lost their charge.","Covalent bonds held the layers."],ans:2,explain:"The electron sea follows the ions, so the attraction holding the layers together is maintained."},
+ {type:"mc",stem:"In the Pushing Layers of a Metal lab, why didn’t the metal break when its layers slid over?",choices:["Like charges lined up and repelled.","The mobile electrons moved with the ions and kept them attracted.","The metal ions lost their charge.","Covalent bonds held the layers."],ans:2,explain:"The electron sea follows the ions, so the attraction holding the layers together is maintained."},
  {type:"mc",stem:"When the battery was connected, which particles moved through the metal?",choices:["positive metal ions","electrons","protons","whole atoms"],ans:2,explain:"Delocalized electrons are free to move, so they carry the current. The ions stay in place."}
 ],{id:"lq-mp",title:"Lab Questions"});
 B.AlloyBuilder(A.$("#ab-host"));
 A.QSet(A.$("#lq-ab"),[
- {type:"mc",stem:"In the Build an Alloy lab, why do carbon atoms go into the holes between iron atoms instead of replacing them?",choices:["Carbon atoms are much smaller than iron atoms.","Carbon atoms are much larger than iron atoms.","Carbon is a metal.","Carbon has a positive charge."],ans:1,explain:"Small atoms fit in the spaces between larger metal atoms: an interstitial alloy."},
+ {type:"mc",stem:"In the Making an Alloy lab, why do carbon atoms go into the holes between iron atoms instead of replacing them?",choices:["Carbon atoms are much smaller than iron atoms.","Carbon atoms are much larger than iron atoms.","Carbon is a metal.","Carbon has a positive charge."],ans:1,explain:"Small atoms fit in the spaces between larger metal atoms: an interstitial alloy."},
  {type:"mc",stem:"What happened when far too many alloy atoms were added?",choices:["The alloy became softer.","The alloy lost its malleability and became brittle.","The alloy turned into a compound.","Nothing changed."],ans:2,explain:"Too many mismatched atoms lock the layers in place, so the alloy can crack instead of bending."}
 ],{id:"lq-ab",title:"Lab Questions"});
 A.VocabCheck(A.$("#vc-host"),[{"s": "The attraction between positive metal ions and the sea of mobile electrons around them is a ___.", "a": "metallic bond"}, {"s": "Mixtures of metals and other substances are ___.", "a": "alloys"}, {"s": "Metals conduct electricity because their electrons are ___.", "a": "mobile"}]);
