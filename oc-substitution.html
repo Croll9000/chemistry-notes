@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="lewis-builder.css?v=056bcea6ea">
 <link rel="stylesheet" href="organic-builder.css?v=3a71c237e9">
 <link rel="stylesheet" href="work.css?v=7abc4132be">
-<link rel="stylesheet" href="organic-steps.css?v=3075db302f">
+<link rel="stylesheet" href="organic-steps.css?v=8a86e506c1">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
@@ -117,7 +117,7 @@
 <script src="lewis-builder.js?v=36513c91e9"></script>
 <script src="organic-builder.js?v=75b8c42769"></script>
 <script src="work.js?v=10999041af"></script><script>AS.WORK.use()</script>
-<script src="organic-steps.js?v=d27ca691b8"></script>
+<script src="organic-steps.js?v=0407dc09e1"></script>
 <script src="reaction-motion.js?v=3daf7ee279"></script>
 <script>(function(){
 
@@ -129,11 +129,8 @@ O.blocks(A.$("#bm-host"),{"how": "Press Play to watch which bonds break and whic
 F("f-use",O.rxFig([["C",{cap:"methane"}],">+ 3 Cl<sub>2</sub>, substitution",["C(Cl)(Cl)Cl",{cap:"trichloromethane"}],">+ HF",["C(F)(F)Cl",{cap:"HCFC-22"}],">more steps","=nonstick coating"],{L:38}));
 O.workRx(A.$("#wx-pr"),[{"label": "C<sub>2</sub>H<sub>6</sub> + Cl<sub>2</sub>", "ask": "Predict the products when ethane reacts with chlorine in ultraviolet light.", "rx": {"k": "sub", "r": ["CC", "ClCl"]}, "steps": [["<b>Check that the hydrocarbon is saturated.</b> Ethane has only single bonds.", "substitution"], ["<b>Break two bonds:</b> one C–H and the Cl–Cl.", "START"], ["<b>Join the pieces.</b> One Cl takes the place of the H. The H bonds to the other Cl.", "END"], ["<b>Write both products.</b> There are 2 C, 6 H and 2 Cl on each side.", "=C2H6 + Cl2 → C2H5Cl + HCl"], ["<b>Name the organic product.</b>", "chloroethane"]]}, {"label": "C<sub>4</sub>H<sub>10</sub> + Br<sub>2</sub>", "ask": "Predict the main products when butane reacts with bromine in ultraviolet light.", "rx": {"k": "sub", "r": ["CCCC", "BrBr"], "on": 1}, "steps": [["<b>Check that the hydrocarbon is saturated.</b> Butane has only single bonds.", "substitution"], ["<b>Break two bonds:</b> the Br–Br bond and a C–H bond. Carbon 2 has fewer H atoms than carbon 1, so use an H on carbon 2.", "START"], ["<b>Join the pieces.</b> One Br joins the chain, and the other Br joins the H.", "END"], ["<b>Write both products.</b> The formula of butane loses 1 H and gains 1 Br.", "=C4H10 + Br2 → C4H9Br + HBr"], ["<b>Name the organic product.</b> A little 1-bromobutane, an isomer, forms too.", "2-bromobutane"]]}]);
 O.RxLevels(A.$("#lv-host"),{
- see:{list:[{label:"Methane + Cl₂",a:"C",R:["Cl2","UV"],rx:{k:"sub",r:["C","ClCl"]}},{label:"Ethane + Br₂",a:"CC",R:["Br2","UV"],rx:{k:"sub",r:["CC","BrBr"]}},{label:"Propane + Br₂",a:"CCC",R:["Br2","UV"],rx:{k:"sub",r:["CCC","BrBr"],on:1}}],text:"Two bonds break, and two new bonds form.",
-  clicks:[{ask:"These are the reactants. Click an atom that leaves the carbon chain.",pic:"G",at:["brk",0,1],miss:"Play the example again. Watch which atom moves away from the carbon chain, and which carbon it leaves.",good:"This H leaves the carbon chain."},
-   {ask:"These are the products. Click the atom that took its place.",pic:"P",at:["frm",0,1],miss:"Look for an atom on the carbon chain that was not there at the start.",good:"A halogen atom took the place of the H."},
-   {ask:"Click the other product.",pic:"P",at:["frm",1,0],whole:true,miss:"That is the product with the carbon chain. Look for the small molecule.",good:"The H left with the other halogen atom."}],
-  sum:{ask:"What happened in all three reactions?",ch:["One H left, and one halogen atom took its place.","Both halogen atoms joined the carbon chain.","The carbon chain lost a carbon atom."],miss:"Look at the products of each example again.",good:"One halogen atom replaces one H, and the H leaves with the other halogen atom. There are always two products."}},
+ see:{how:"Play each example. Watch which atom leaves the carbon chain and which atom takes its place.",list:[{a:"C",R:["Cl2","UV"]},{a:"CC",R:["Br2","UV"]},{a:"CCC",R:["Br2","UV"]}],
+  point:"In every example, <b>one halogen atom takes the place of one H</b>. The H leaves with the other halogen atom, so there are always two products."},
  join:{"items": [{"k": "sub", "r": ["C", "ClCl"], "cond": "UV light", "why": "Most chloromethane is used to make silicones."}, {"k": "sub", "r": ["CCC", "ClCl"], "cond": "UV light", "why": "A different C–H bond would have given an isomer."}, {"k": "sub", "r": ["CC", "BrBr"], "cond": "UV light", "why": "Two products formed, as in every substitution."}, {"k": "sub", "r": ["CCl", "ClCl"], "cond": "UV light", "why": "This is the second swap on methane."}],drag:true,formulas:false,how:"Click each bond that breaks. Then drag the pieces together to make the products."},
  make:{key:"oc-substitution-products-1",how:"The steps for predicting products are above this card. If you get stuck, go back to Level 1 or Level 2.",
   items:[["CH<sub>4</sub> + Br<sub>2</sub>","CBr","bromomethane","Br"],["CH<sub>3</sub>CH<sub>3</sub> + Cl<sub>2</sub>","CCCl","chloroethane","Cl"],["CH<sub>3</sub>CH<sub>2</sub>CH<sub>3</sub> + Br<sub>2</sub>","CC(Br)C","2-bromopropane","Br"],["CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>CH<sub>3</sub> + Br<sub>2</sub>","CC(Br)CC","2-bromobutane","Br"],["CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>CH<sub>2</sub>CH<sub>3</sub> + Br<sub>2</sub>","CC(Br)CCC","2-bromopentane","Br"]].map(([eq,s,n,x])=>({eq,cond:"UV light",all:[[s,n],[x,x==="Br"?"hydrogen bromide":"hydrogen chloride"]]})),
