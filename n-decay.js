@@ -502,4 +502,6 @@ D.Stop=(host,o={})=>{ const rnd=o.rnd||Math.random; let k="asis", busy=false, as
      model:()=>`The untouched sample averaged ${avg("asis")} counts per minute, and the melted sample averaged ${avg("heat")}. These are about the same, so heating did not change how often the nuclei decay. Heating makes particles move faster and collide harder. This can change how electrons are transferred or shared, but it does not change the nucleus. Radioactive decay happens inside the nucleus.`,
      has:["values for both the untouched sample and the melted sample","chemical reactions involve the electrons, or collisions between particles","radioactive decay happens in the nucleus, and heating does not change the nucleus"],done(){ if(asked!==3){ asked=3; guide(); } }}); }
   show(); say("tip","Each card counts for 1 minute, three times."); paint(); };
+/* helpers that n-types.js also uses */
+D.kit={near,z,zz,anim,bar,q$,lines,t,sci};
 })();
