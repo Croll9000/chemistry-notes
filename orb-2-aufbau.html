@@ -283,10 +283,10 @@ body.gsites .topbar .crumbs,body.gsites .topbar .menu-btn{display:none}body.gsit
 <p>With the Bohr Model, you filled one energy level (shell) completely before moving to the next (fluorine is 2-7, argon is 2-8-8). Your notes warned that this only works for elements 1–18. This is because <b>an electron's energy depends on both its shell number and its subshell letter.</b></p>
 <ul>
   <li><b>Within an energy level</b>, the subshells increase in energy in the order <b>s &lt; p &lt; d &lt; f</b>.<ul><li>Example: 2s fills before 2p.</li><li>Example: 3s fills before 3p, which fills before 3d.</li></ul></li>
-  <li><b>Subshells from different energy levels overlap.</b><ul><li>The <span class="orb">4s</span> subshell is <b>lower in energy</b> than the <span class="orb">3d</span> subshell, so 4s fills <b>before</b> 3d.</li><li>That's why potassium (19) and calcium (20) put their last electrons in energy level 4 even though energy level 3 isn't full yet.</li><li>Example: potassium is 2-8-8-1.</li></ul></li>
+  <li><b>Subshells from different energy levels overlap.</b><ul><li>The <span class="orb">4s</span> subshell is <b>lower in energy</b> than the <span class="orb">3d</span> subshell, so 4s fills <b>before</b> 3d.</li><li>This explains why potassium (19) and calcium (20) put their last electrons in energy level 4 even though energy level 3 is not full yet.</li><li>Example: potassium is 2-8-8-1.</li></ul></li>
   <li>After 4s, the 3d subshell fills (scandium to zinc), and then 4p.</li>
 </ul>
-<p>Think of water poured into a container: it settles into the <b>lowest</b> space first and rises from there. Electrons do the same with energy.</p>
+<p>Think of water poured into a container. It settles into the <b>lowest</b> space first and rises from there. Electrons do the same with energy.</p>
 </div>
 
 <h2>The filling order</h2>
@@ -306,7 +306,7 @@ body.gsites .topbar .crumbs,body.gsites .topbar .menu-btn{display:none}body.gsit
 </div>
 
 <h2>Atom builder</h2>
-<p class="explain"><b>Click any element</b> on the periodic table, or use the <b>◀ ▶ buttons</b> (or your keyboard's arrow keys) to add or remove one electron at a time. The red ▼ marks the element you're building. Watch where each new electron goes.</p>
+<p class="explain"><b>Click any element</b> on the periodic table, or use the <b>◀ ▶ buttons</b> (or your keyboard's arrow keys) to add or remove one electron at a time. The red ▼ marks the element you are building. Watch where each new electron goes.</p>
 
 <div class="ptwrap"><div class="pt" id="pt"><div id="marker">▼</div></div></div>
 
@@ -335,7 +335,7 @@ body.gsites .topbar .crumbs,body.gsites .topbar .menu-btn{display:none}body.gsit
 <li><b>Count through each block</b> on the table leading up to that element.</li>
 <li><b>List the subshells and number of electrons</b> that must be added to reach the element’s position.</li>
 </ol></div>
-  <p class="small">Try it: click bromine (Br). The builder highlights every block you pass through on the way: 1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁵.</p>
+  <p class="small">Try it with bromine (Br). The builder highlights every block you pass through on the way: 1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁵.</p>
 </div>
 
 <h2>Challenge: build the filling order</h2>
@@ -886,7 +886,7 @@ const refresh = makeCompletion(document.getElementById('done'), 'AUFB', 'Aufbau 
   ready: quiz.allDone() && orderDone, score: quiz.score() + (orderDone && orderMistakes === 0 ? 1 : 0), total: quiz.total + 1,
   remaining: 'Finish the filling-order challenge and all ' + quiz.total + ' questions to unlock your code.' }));
 </script><script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=4296a5afee"></script>
+<script src="site.js?v=2a794de54b"></script>
 <script>/* Wrap each h2 section of an orbital page into a notes card (teal tile + body), like the notes pages */
 (function(){
   var wrap=document.querySelector('.wrap'); if(!wrap) return;
