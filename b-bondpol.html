@@ -124,8 +124,8 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=188ea37657"></script>
-<script src="title-cards.js?v=e995fc5069"></script>
+<script src="site.js?v=8d9d4c040f"></script>
+<script src="title-cards.js?v=cef2f8788e"></script>
 <script src="folds.js?v=806e9dbe02"></script>
 <script src="lewis-builder.js?v=d58d95457a"></script>
 <script>(function(){
@@ -135,7 +135,7 @@ A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:8
 A.$("#hcl-art").innerHTML=B.dipoleSVG(1,17);
 A.$("#dip-art").innerHTML=`<div class="lw-row" style="gap:16px">${B.dipoleSVG(1,17,{w:300})}${B.dipoleSVG(1,8,{w:300})}</div>`;
 A.$("#cl2-art").innerHTML=B.dipoleSVG(17,17);
-A.$("#spec-art").innerHTML=(()=>{ const W=640, x=v=>40+v/3.3*560; let s=`<svg viewBox="0 0 ${W} 170" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="Electronegativity difference scale: 0 to 0.4 nonpolar covalent, 0.4 to 1.7 polar covalent, above 1.7 ionic"><defs><linearGradient id="bpg" x1="0" x2="1"><stop offset="0" stop-color="#bfe3f5"/><stop offset=".5" stop-color="#f6c3cc"/><stop offset="1" stop-color="#E00000" stop-opacity=".75"/></linearGradient></defs><rect x="40" y="50" width="560" height="34" rx="6" fill="url(#bpg)" stroke="#1b2328" stroke-width="1.5"/>`;
+A.$("#spec-art").innerHTML=(()=>{ const W=640, x=v=>40+v/3.3*560; let s=`<svg viewBox="0 0 ${W} 170" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="Electronegativity difference scale: 0 to 0.4 nonpolar covalent, 0.4 to 1.7 polar covalent, above 1.7 ionic"><defs><linearGradient id="bpg" x1="0" x2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#2E75D6"/></linearGradient></defs><rect x="40" y="50" width="560" height="34" rx="6" fill="url(#bpg)" stroke="#1b2328" stroke-width="1.5"/>`;
   [0,0.4,1.7,3.3].forEach(v=>{ s+=`<path d="M${x(v)} 46V90" stroke="#1b2328" stroke-width="2"/><text x="${x(v)}" y="108" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="14" font-weight="700">${v===3.3?"3.3":v}</text>`; });
   [[0,.4,["Nonpolar","covalent"],["equal","sharing"]],[.4,1.7,["Polar covalent"],["unequal sharing"]],[1.7,3.3,["Ionic"],["complete transfer"]]].forEach(([a,b,t,u])=>{ const m=(x(a)+x(b))/2; t.forEach((w,i)=>s+=`<text x="${m}" y="${(t.length>1?20:36)+i*16}" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="${t.length>1?13:15}" font-weight="800">${w}</text>`); u.forEach((w,i)=>s+=`<text x="${m}" y="${128+i*14}" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="12" fill="#5f6b72">${w}</text>`); });
   return s+`<text x="440" y="164" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="13" font-weight="700" fill="#1b2328">Electronegativity difference →</text></svg>`; })();
