@@ -4068,7 +4068,7 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 :is(#wf-name,#wf-formula,#fn-host,#ff-host,#pp-host,#h-pol) :is(.wf-chart,.fl-chart)::before{content:"Swipe to see the whole flowchart."}#pl-host .g-stage::before{content:"Swipe the bench to see all of it."}#bs-host .g-stage::before{content:"Swipe the drawing to see all of it."}:is(#tug-host .loc,#bm-host .rg-pt,#h-maker .rg-pt,#nb-pt .mpt)::before{content:"Swipe to see the whole table."}
 :is(#len-art,#str-art,#order-art,#bp-art,#st-art,#visc-art,#sol-art,#hero-live,#polstr-art,#spec-art,#solv-art) svg{width:600px!important;max-width:none!important}#spec-art svg{width:640px!important}#polstr-art svg{width:760px!important}
 :is(#ble-host,#bs-host) .g-stage>svg{width:480px!important;max-width:none!important}
-:is(#tug-host .loc,#bm-host .rg-pt,#h-maker .rg-pt,#nb-pt .mpt) svg{width:720px!important;max-width:none!important}#nb-pt .mpt svg{width:836px!important}
+:is(#tug-host .loc,#bm-host .rg-pt,#h-maker .rg-pt,#nb-pt .mpt) svg{width:720px!important;max-width:none!important}#nb-pt .mpt svg{width:1012px!important}
 :is(#wf-name,#wf-formula,#fn-host,#ff-host,#pp-host,#h-pol) :is(.wf-chart,.fl-chart) svg{width:600px!important;max-width:none!important}:is(#pp-host,#h-pol) .fl-chart svg{width:540px!important}
 /* drawings with things to drag: a finger on a tool drags it, and a finger anywhere else swipes or scrolls */
 :is(#pl-host,#vr-host) .g-stage>svg{width:480px!important;max-width:none!important;touch-action:pan-x pan-y!important}:is(#pl-host [data-tool],#vr-host [data-lens]){touch-action:none}
@@ -4306,3 +4306,13 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 .kr-stack{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:center!important}.kr-stack>*{max-width:100%;width:auto!important}
 .kr-snug table{font-size:14px!important}.kr-snug :is(th,td){padding:5px 6px!important}
 .rxf-n{display:inline-flex;align-items:center;gap:10px;max-width:100%}.rxf-n .rxf-m{min-width:0}
+/* pictures in the notes: 24 px above and below. Each drawing has the size that suits what it shows */
+.note .prose .pr-in:not(.wide-r),.note .prose .rw.pr-in:not(.wide-r){margin-block:24px}
+.note>.body>.t7-fig,.note .prose>.t7-fig:not(.wide-r){margin-block:24px}
+/* photos of things that are compared stay in one row, up to five of them. Every photo is 4 wide by 3 tall */
+.note .photos{--n:3;gap:16px;margin:24px auto}.note .photos figure{width:min(320px,(100% - (var(--n) - 1)*16px)/var(--n));padding:8px}
+.note .photos:has(>figure:nth-child(4):last-child){--n:4;max-width:none!important}.note .photos:has(>figure:nth-child(5):last-child){--n:5;max-width:none!important}
+.note .photos img{aspect-ratio:4/3}.note .photos img:is([alt*="coin" i],[alt*="wire" i],[alt*="meteorite" i]){object-fit:contain;background:#dfe0e3}
+@media(max-width:860px){.note .photos:is(:has(>figure:nth-child(4):last-child),:has(>figure:nth-child(5):last-child)){--n:2}}
+@media(max-width:560px){.note .photos,.note .photos:has(>figure){--n:1!important}}
+.art-parts{display:flex;flex-direction:column;align-items:center;gap:18px}.art-parts svg{display:block;height:auto}

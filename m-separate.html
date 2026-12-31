@@ -7,7 +7,7 @@
 <title>Separating Mixtures</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=402934d4a7">
+<link rel="stylesheet" href="site.css?v=c05c38a342">
 <link rel="stylesheet" href="folds.css?v=59ff10f625">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
@@ -196,10 +196,10 @@ canvas.sim,svg.sim{width:100%;max-width:560px;height:auto;background:#fff;border
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=7f4a69370c"></script>
+<script src="site.js?v=4296a5afee"></script>
 <script src="title-cards.js?v=24842320a0"></script>
 <script src="folds.js?v=806e9dbe02"></script>
-<script src="curve.js?v=898fdda33f"></script>
+<script src="curve.js?v=c1c60cc4e6"></script>
 <script src="label-builder.js?v=b71cab249d"></script>
 <script src="label-drawings.js?v=e5b8ce1bf2"></script>
 <script src="label-questions.js?v=042f646f0e"></script>
@@ -249,22 +249,23 @@ A.$("#filt-art").innerHTML=(()=>{ const cx=380, top=104, W=124, SX=262, BENCH=34
   ${T(16,206,"Funnel",{a:"start",fs:13})}${lead(70,202,cx-9,190)}
   ${T(16,290,"Filtrate: the liquid",{a:"start",fs:13})}${T(16,306,"that passes through",{a:"start",fs:13})}${lead(150,298,cx-44,312)}</svg>`; })();
 /* sand + salt + water: four steps, with room for the arrows */
-A.$("#salt-art").innerHTML=(()=>{ const r=U.rng(7); const W=940, Y=170, BW=87, BH=103, C=Y+BH+38;
-  const arrow=(x,lab)=>`<path d="M${x} ${Y+50}h40" stroke="#0070C0" stroke-width="5"/><path d="M${x+40} ${Y+40}l16 10-16 10z" fill="#0070C0"/>${T(x+28,Y+30,lab,{fs:12,c:"#005ea3"})}`;
-  let mix=""; for(let i=0;i<10;i++) mix+=grain(45+i*7+r()*2,Y+BH-10-r()*6,.9,r()*90); for(let i=0;i<8;i++) mix+=`<rect x="${42+i*8.4+r()*3}" y="${Y+BH-26-r()*5}" width="7" height="7" fill="#fff" stroke="#7a8a90"/>`; for(let i=0;i<6;i++) mix+=grain(51+i*10,Y+BH-34-r()*4,.9,r()*90);
-  let sandW=""; for(let i=0;i<14;i++) sandW+=grain(254+i*5+r()*2,Y+BH-10-(i%3)*5,.85,r()*90); let dots=""; for(let i=0;i<16;i++) dots+=`<circle cx="${253+r()*70}" cy="${Y+40+r()*44}" r="2.2" fill="#ffffff" stroke="#7a8a90" stroke-width=".8"/>`;
-  const fx=520, R=A.OLDK.funnelRing(fx,Y-96,110,{x0:fx-86,x1:fx+66,yt:Y-116,yb:Y+BH+20});
-  return `<svg width="${W}" height="336" viewBox="0 0 ${W} 336" role="img" aria-label="Separating sand and salt: add water and stir, filter out the sand, then evaporate the water to get the salt">
-   ${beakerG(36,Y,BW,BH,0,"",mix)}${T(79,C,"1. Sand + salt",{fs:13})}
-   ${arrow(150,"add water")}
-   ${beakerG(246,Y,BW,BH,.7,"#cfe9f7",sandW+dots)}${T(289,C,"2. Stir: salt dissolves,",{fs:13})}${T(289,C+16,"sand does not",{fs:13})}
-   ${arrow(364,"filter")}
+const saltArt=only=>{ const r=U.rng(7); /* only: one step for a phone, where the steps stand closer together */ const wide=!only, sx=wide?246:185, bx=wide?36:16, W=wide?990:760, Y=wide?164:160, BW=87, BH=103, C=Y+BH+38;
+  const cap=(k,x,y,l)=>only&&only!==k?"":T(x,y,l,{fs:15}); const arrow=(x,lab)=>only&&only!==lab?"":`<path d="M${x} ${Y+50}h34" stroke="#0070C0" stroke-width="5"/><path d="M${x+34} ${Y+40}l16 10-16 10z" fill="#0070C0"/>${T(x+25,Y+30,lab,{fs:15,c:"#005ea3"})}`;
+  let mix=""; for(let i=0;i<10;i++) mix+=grain(bx+9+i*7+r()*2,Y+BH-10-r()*6,.9,r()*90); for(let i=0;i<8;i++) mix+=`<rect x="${bx+6+i*8.4+r()*3}" y="${Y+BH-26-r()*5}" width="7" height="7" fill="#fff" stroke="#7a8a90"/>`; for(let i=0;i<6;i++) mix+=grain(bx+15+i*10,Y+BH-34-r()*4,.9,r()*90);
+   let sandW=""; for(let i=0;i<14;i++) sandW+=grain(sx+8+i*5+r()*2,Y+BH-10-(i%3)*5,.85,r()*90); let dots=""; for(let i=0;i<16;i++) dots+=`<circle cx="${sx+7+r()*70}" cy="${Y+40+r()*44}" r="2.2" fill="#ffffff" stroke="#7a8a90" stroke-width=".8"/>`;
+  const fx=wide?520:438, ex=wide?860:680, R=A.OLDK.funnelRing(fx,Y-96,110,{x0:fx-86,x1:fx+66,yt:Y-116,yb:Y+BH+20});
+  return `<svg width="${W}" height="342" viewBox="0 0 ${W} 342" role="img" aria-label="Separating sand and salt: add water and stir, filter out the sand, then evaporate the water to get the salt">
+   ${beakerG(bx,Y,BW,BH,0,"",mix)}${cap("add water",bx+43,C,"1. Sand + salt")}
+   ${arrow(wide?160:118,"add water")}
+   ${beakerG(sx,Y,BW,BH,.7,"#cfe9f7",sandW+dots)}${cap("add water",sx+43,C,"2. Stir: salt dissolves,")}${cap("add water",sx+43,C+19,"sand does not")}
+   ${arrow(wide?376:289,"filter")}
    ${R.back}${beakerG(fx-BW/2,Y,BW,BH,.4,"#cfe9f7",R.g+coneFill(fx,Y-96,95.6,Y-80,true,false,11)+Array.from({length:8},(_,i)=>`<circle cx="${fx-34+i*9.6}" cy="${Y+82+(i%2)*8}" r="2" fill="#fff" stroke="#7a8a90" stroke-width=".8"/>`).join(""))}${R.front}
-   ${T(fx+66,Y-84,"sand stays on",{fs:12,a:"start"})}${T(fx+66,Y-70,"the paper (residue)",{fs:12,a:"start"})}${lead(fx+64,Y-81,fx+22,Y-78)}
-   ${T(fx,C,"3. Salt water passes",{fs:13})}${T(fx,C+16,"through (filtrate)",{fs:13})}
-   ${arrow(640,"evaporate")}
-   ${A.OLDK.standRing(726,852,Y-10,Y+BH+20,Y-116)}<g transform="translate(800 ${Y+BH+12})">${A.OLDK.burner(112,true)}</g>${(()=>{ const d=A.LABEQ.evapDish({w:126,solid:"#fff"}); return A.LABEQ.at(d,800-(126-8)/2,Y-9-d.h+5); })()}${[770,798,826].map(x=>`<path d="M${x} ${Y-74}q-5-9 0-18t0-18" stroke="#9aa7ad" stroke-width="2.4" fill="none"/>`).join("")}
-   ${T(798,C,"4. Water evaporates;",{fs:13})}${T(798,C+16,"salt is left behind",{fs:13})}</svg>`; })();
+   ${wide?T(fx+68,Y-88,"sand stays on",{fs:15,a:"start"})+T(fx+68,Y-69,"the paper (residue)",{fs:15,a:"start"})+lead(fx+66,Y-84,fx+22,Y-80):T(fx,Y-140,"sand stays on the paper (residue)",{fs:15})+lead(fx+12,Y-133,fx+12,Y-84)}
+   ${cap("filter",fx,C,"3. Salt water passes")}${cap("filter",fx,C+19,"through (filtrate)")}
+   ${arrow(wide?652:527,"evaporate")}
+   ${A.OLDK.standRing(ex-74,ex+52,Y-10,Y+BH+20,Y-116)}<g transform="translate(${ex} ${Y+BH+12})">${A.OLDK.burner(112,true)}</g>${(()=>{ const d=A.LABEQ.evapDish({w:126,solid:"#fff"}); return A.LABEQ.at(d,ex-(126-8)/2,Y-9-d.h+5); })()}${[ex-30,ex-2,ex+26].map(x=>`<path d="M${x} ${Y-74}q-5-9 0-18t0-18" stroke="#9aa7ad" stroke-width="2.4" fill="none"/>`).join("")}
+   ${cap("evaporate",ex-2,C,"4. Water evaporates;")}${cap("evaporate",ex-2,C+19,"salt is left behind")}</svg>`; };
+A.partsArt(A.$("#salt-art"),()=>saltArt(),()=>[["add water",0,100,312],["filter",286,0,278],["evaporate",515,30,245]].map(([l,x,y,w])=>[saltArt(l),[x,y,w,342-y]]));
 A.$("#chrom-art").innerHTML=`<svg width="360" height="310" viewBox="0 0 360 310" role="img" aria-label="Paper chromatography setup"><g transform="translate(70,0)">${A.OLDK.in(50,60,140,232,{level:.18,liquid:"#a9d8f5"},`<rect x="95" y="50" width="50" height="225" fill="#fff" stroke="#3b332e" stroke-width="2"/><rect x="96" y="252" width="48" height="22" fill="#bfe3f7" opacity=".7"/><circle cx="120" cy="80" r="7" fill="#e00000"/><circle cx="120" cy="120" r="7" fill="#00b050"/><circle cx="120" cy="160" r="7" fill="#2E75D6"/><circle cx="120" cy="230" r="7" fill="#3a3f44"/><line x1="98" y1="230" x2="142" y2="230" stroke="#8a979c" stroke-dasharray="3 3"/>`)}${A.OLDK.stir(36,50,204,50)}<path d="M95 55V47Q95 43 99 43H141Q145 43 145 47V55" fill="#fff" stroke="#3b332e" stroke-width="2"/>
  ${T(200,88,"Separated",{a:"start",fs:12})}${T(200,102,"pigments",{a:"start",fs:12})}${lead(198,92,130,84)}${T(200,214,"Mixture of",{a:"start",fs:12})}${T(200,228,"pigments",{a:"start",fs:12})}${lead(198,224,130,230)}</g>${T(4,150,"Filter paper",{a:"start",fs:12})}${lead(76,146,165,146)}${T(4,286,"Liquid solvent",{a:"start",fs:12})}${lead(92,282,140,276)}</svg>`;
 
