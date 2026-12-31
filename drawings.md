@@ -1,0 +1,1124 @@
+# Drawings in the library
+
+Every object, piece of equipment and lab setup that has a finished drawing. **Look here before you draw anything.** If the object is on this list, call its function. Never draw it again, and never paste its SVG into a page, because a pasted copy does not change when the drawing does.
+
+## How to use one
+```js
+const EQ = AS.LABEQ;                       // from tt-labeq.js
+box.innerHTML = EQ.svg(EQ.beaker({fill: 0.6, liquid: "#a5d8ff"}), {pad: 3});
+```
+A drawing function gives back `{g, w, h, …}`. `EQ.svg` turns that into a finished picture. The comment above each function in tt-labeq.js lists all of its options.
+
+Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecule.js, particle-kit.js). Graphs, tables and scales have theirs. Use those too.
+
+## When the object is not on the list
+1. Look for another name or a state of a drawing, such as `faucet({on: true})`.
+2. If there is really none, stop and ask for a new drawing. A new drawing is added to tt-labeq.js and to this list after it is approved. Page code never holds a drawing of an object.
+3. A graph, an arrow or a diagram that is not an object can have the comment `drawing-ok: reason` beside it.
+
+`node checks/library-drawings.js` finds pictures that were drawn from scratch.
+
+## Glassware
+
+- Beaker: `beaker()`
+- Buret: `buret()`
+- Condenser: `condenser()`
+- Cuvette: `cuvette()`
+- Desiccator: `desiccator()`
+- Desiccator lid: `desiccatorLid()`
+- Desiccator, lid off: `desiccator({lid: false})`
+- Dewar flask: `dewar()`
+- Dropper: `dropper()`
+- Dropper bottle: `dropperBottle()`
+- Dropper, squeezed: `dropper({squeeze: 1, drop: 1})`
+- Flask: `flask()`
+- Funnel: `funnel()`
+- Funnel with filter paper: `funnel({paper: true})`
+- Petri dish: `petriDish()`
+- Petri dish with a liquid: `petriDish({liquid: "#ffa8a8"})`
+- Petri dish with a solid: `petriDish({solid: "#4dabf7"})`
+- Petri dish with its lid: `petriDish({lid: true})`
+- Pipet: `pipet({max: 25})`
+- Reagent bottle: `reagentBottle()`
+- Round-bottom flask: `roundFlask()`
+- Rubber stopper, new shape: `stopper()`
+- Specimen jar: `specimenJar()`
+- Stopper tube: `stopperTube()`
+- Stopper tube, bent: `stopperTube({bend: true})`
+- Test tube: `testTube()`
+- Test tube rack: `rack()`
+- Vial: `vial()`
+- Volumetric flask: `volFlask()`
+- Wash bottle: `washBottle()`
+- Wash bottle, squeezed: `washBottle({squirt: true})`
+- Watch glass: `watchGlass()`
+- Watch glass with crystals: `watchGlass({solid: "#2f74c0", kind: "crystals"})`
+- Well plate: `wellPlate()`
+
+## Measuring tools
+
+- A standard mass on the balance: `analyticalWithMass()`
+- Analytical balance: `analyticalBalanceFront()`
+- Analytical balance, door open: `analyticalBalance({open: 1})`
+- Balance: `balance()`
+- Balance, turned off: `balance({on: false})`
+- Calculator: `calculator()`
+- Digital thermometer: `digitalThermometer()`
+- Graduated cylinder: `cylinder()`
+- Graduated cylinder, close view with numbers: `cylinder({max: 50})`
+- Height chart: `heightChart()`
+- Hydrometer: `hydrometer()`
+- Hydrometer test: `hydrometerTest()`
+- Measuring cup: `measuringCup()`
+- Measuring cup, 3/4 full: `measuringCup({level: 0.75})`
+- Meter stick: `meterStick()`
+- Old kilogram: `oldKilogram()`
+- Oxygen probe: `oxygenProbe()`
+- Pan balance: `panBalance()`
+- Pan balance, from a little above: `panBalance({view: "tilt"})`
+- pH meter: `pHMeter()`
+- Ruler: `ruler()`
+- Speedometer: `speedometer()`
+- Standard mass: `standardMass()`
+- Stopwatch: `stopwatch()`
+- Stopwatch, button pressed: `stopwatch({pressed: true})`
+- Syringe: `syringe()`
+- Tape measure: `tapeMeasure()`
+- Temperature probe: `tempProbe()`
+- Temperature probe in a beaker: `EQ.setup('probe', 15)`
+- Test strip: `strip()`
+- Test strip and pH chart: `pHMatch({value: 5})`
+- Thermometer: `thermometer()`
+- Triple beam balance: `tripleBeam()`
+
+## Heating, cooling and support
+
+- Bunsen burner: `burner()`
+- Bunsen burner, yellow flame: `burner({gas: 0.6, air: 0})`
+- Buret clamp: `clampJaws()`
+- Campfire: `campfire()`
+- Candle: `candle()`
+- Candle that is not lit: `candle({lit: false})`
+- Clay triangle: `clayTriangle()`
+- Cold pack: `pack({kind: "cold"})`
+- Cold pack after the inner bag breaks: `coldPackCut({used: 1})`
+- Cold pack, cut open: `coldPackCut()`
+- Cooler: `cooler({open: true})`
+- Crucible: `crucible()`
+- Crucible tongs, open: `tongs({open: 1})`
+- Dewar flask, from a little above: `dewar({tilt: true, fog: false})`
+- Flame loop: `flameLoop()`
+- Foam cup: `foamCup()`
+- Glass bowl over the ethanol, flame out: `ethanolCover({down: 1})`
+- Glowing splint: `splint()`
+- Hand warmer: `handWarmer()`
+- Heat lamp: `heatLamp()`
+- Heat lamp over water: `EQ.setup('lampHeating', 15, {temp: 30})`
+- Hot pack: `pack()`
+- Hot plate: `hotplate()`
+- Hot plate, off: `hotplate({on: false})`
+- Ice cube: `iceCube()`
+- Matchbox: `matchbox()`
+- Matchstick: `matchstick()`
+- Matchstick, not lit: `matchstick({lit: false})`
+- Meal heater: `rationHeater()`
+- Meal heater, water added: `rationHeater({on: true})`
+- pH match: `pHMatch()`
+- Ring stand: `ringStand({side: 1})`
+- Ring stand ring and its clamp: `ironRing()`
+- Self-heating can: `selfHeatingCan()`
+- Self-heating can, on: `selfHeatingCan({on: true})`
+- Striker: `striker()`
+- Wire gauze: `wireGauze()`
+- Wire gauze from above: `wireGauze({view: "top"})`
+
+## Small tools and safety
+
+- Beaker tongs: `beakerTongs()`
+- Beaker tongs, open: `beakerTongs({open: 1})`
+- Broken glass box: `glassBox()`
+- Eyewash station: `eyewash()`
+- Filter paper: `filterPaper()`
+- Filter paper folded in half: `filterPaper({fold: 1})`
+- Filter paper folded into quarters: `filterPaper({fold: 2})`
+- Filter paper, folded in a cone: `filterPaper({cone: true, solid: "#d9b38c"})`
+- Fire blanket: `fireBlanket()`
+- Fire extinguisher: `extinguisher()`
+- Fume hood: `fumeHood()`
+- Goggles: `goggles()`
+- Lab apron: `apron()`
+- Lab coat: `labCoat()`
+- Lab notebook: `labNotebook()`
+- Lab scoop: `labScoop()`
+- Lab table: `labTable()`
+- Molecular model kit: `modelKit()`
+- Mortar: `mortar()`
+- Paint brush: `paintBrush()`
+- Paper towel: `paperTowel()`
+- Rubber glove: `glove()`
+- Safety gear on hooks: `safetyHooks()`
+- Safety shower: `safetyShower({on: true})`
+- Sandpaper: `sandpaper()`
+- Scissors: `scissors()`
+- Scoopula: `scoopula()`
+- Scoopula, pouring: `scoopula({pour: true, solid: "#74c0fc"})`
+- Sink and faucet: `faucet({on: true})`
+- Sink, hot water on: `faucet({on: "hot"})`
+- Spray bottle: `sprayBottle()`
+- Spray bottle with a label: `sprayBottle({color: "#ffd43b", label: "NaCl"})`
+- Stir bar: `stirBar()`
+- Test tube holder, open: `tubeHolder({open: 1})`
+- Tongs: `tongs()`
+- Tube brush: `tubeBrush()`
+- Tube holder: `tubeHolder()`
+- Tweezers: `tweezers()`
+- Tweezers, closed: `tweezers({open: 0})`
+- Waste jug: `wasteJug()`
+- Waste jug, open: `wasteJug({open: true, fill: 0.7})`
+- Weighing boat: `weighBoat({solid: "#4dabf7"})`
+- Weighing paper: `weighPaper()`
+- Weighing paper with a solid: `weighPaper({solid: "#ffffff"})`
+- White crystals in a weighing boat: `weighBoat({solid: "#ffffff", kind: "crystals"})`
+
+## Gases and pumps
+
+- Ball pump: `ballPump()`
+- Balloon: `balloon()`
+- Bell jar: `bellJar()`
+- Bicycle pump: `bikePump({push: 1})`
+- Checking a tire: `tireCheck()`
+- Clear hose: `hosePiece({kind: "clear"})`
+- CO₂ cartridge: `co2Cartridge()`
+- Gas cylinder: `gasCylinder()`
+- Gas cylinder with a hose: `gasCylinder({hose: true})`
+- Gas cylinder with two gauges: `gasCylinder({gauges: 2})`
+- Gas cylinder, cut open: `gasCylinder({cut: true})`
+- Gas sample bag: `sampleBag()`
+- Gas syringe: `gasSyringe()`
+- Gas valve: `gasValve()`
+- Helium tank: `heliumTank()`
+- Hot air balloon: `hotAirBalloon()`
+- Pressure gauge: `gauge()`
+- Propane tank: `propaneTank({tilt: true})`
+- Rubber hose: `hosePiece({kind: "rubber"})`
+- Scuba tank: `scubaTank()`
+- Spray can: `aerosolCan()`
+- Trough: `trough()`
+- Vacuum hose: `hosePiece({kind: "vacuum"})`
+- Vacuum pump, simpler colors: `vacuumPump()`
+- Zipper bag filled with gas: `zipBag({puff: 1, liquid: "#ffd8a8"})`
+
+## Chemical reactions
+
+- Balloon on a flask, before: `balloonFlask({time: 0})`
+- Balloon on a flask, filling: `balloonFlask({time: 0.3})`
+- Breath tester: `breathTester()`
+- Bromine test: `bromineTest()`
+- Bromine test, after: `bromineTest({done: 1})`
+- Candle after the oxygen is used: `EQ.setup('candleJar', 15, {lit: false})`
+- Candle under a beaker: `EQ.setup('candleJar', 15)`
+- Closed flask after a reaction, same mass: `EQ.setup('closedFlask', 15, {vial: "empty", solid: "#ffd43b", liquid: "#fff3bf"})`
+- Closed flask before a reaction: `EQ.setup('closedFlask', 15, {vial: "#ffd43b"})`
+- Cloudy flask, start: `cloudyCross({time: 0})`
+- Cobalt chloride paper: `cobaltPaper()`
+- Cobalt chloride paper, dry: `cobaltPaper({wet: 0})`
+- Cobalt solution, hot water: `cobaltTube({temp: "hot"})`
+- Cobalt solution, ice water: `cobaltTube({temp: "cold"})`
+- Cooked potato in peroxide: `potatoPeroxide({cooked: 1})`
+- Copper on a zinc strip: `metalStrip({used: 0.2, coat: "#b8562a"})`
+- Cross under a cloudy flask: `cloudyCross()`
+- Cut sodium that turned dull: `cutSodium({dull: 1})`
+- Cutting sodium: `cutSodium()`
+- Egg vinegar: `eggVinegar()`
+- Enzyme column: `enzymeColumn()`
+- Fizzing tablet, partly used: `tablet({used: 0.7})`
+- Food before iodine: `starchTest({done: false})`
+- Golden rain: `goldenRain()`
+- Indicator row: `indicatorRow()`
+- Iodine clock, after: `iodineClock({dark: 1})`
+- Iodine on three foods: `starchTest()`
+- Knife partway through sodium: `cutSodium({cut: 0.5})`
+- Limewater, clear: `limewater({milky: 0})`
+- Lithium on water: `alkaliWater({metal: "Li", time: 0.1})`
+- Making soap: `soapMaking()`
+- Metal in a solution: `EQ.setup('metalInSolution', 15, {coat: "#b8562a", used: 0.2})`
+- Muddy jar: `muddyJar()`
+- Muddy jar, just shaken: `muddyJar({time: 0})`
+- Nail test: `nailTest()`
+- Nail tubes: `nailTubes()`
+- Nail, some rust: `nail({rust: 0.4})`
+- Nails at the start: `nailTubes({rust: 0})`
+- Peroxide bottle: `peroxideBottle()`
+- Potassium on water: `alkaliWater({metal: "K", time: 0.3})`
+- Potato peroxide: `potatoPeroxide()`
+- Shovel in copper solution: `shovelCopper()`
+- Silver mirror: `silverMirror()`
+- Silver mirror test, before: `silverMirror({done: false})`
+- Silver on a copper strip: `metalStrip({metal: "Cu", coat: "#d5dde3"})`
+- Silver plating, end: `silverPlating()`
+- Silver plating, start: `silverPlating({time: 0})`
+- Sparkler: `sparkler()`
+- Sparkler, not lit: `sparkler({lit: false})`
+- Steel wool burning: `steelWoolBurning()`
+- Steel wool burning, burning: `steelWoolBurning({burning: true})`
+- Steel wool, burning hot: `steelWool({glow: true})`
+- Tablet in hot water: `fizzyTablet({temp: "hot"})`
+- Test for hydrogen: `EQ.setup('splintTest', 15, {pop: true})`
+- Test for oxygen, splint relights: `EQ.setup('splintTest', 15, {state: "relit"})`
+- Thermite before: `thermiteWeld({on: false})`
+- Thermite welding: `thermiteWeld()`
+- Zinc strip, partly used up: `metalStrip({used: 0.7})`
+
+## Solutions and mixtures
+
+- Bar magnet with iron filings: `barMagnet({filings: true})`
+- Cloudy liquid, white solid: `beaker({liquid: "#a5d8ff", cloudy: 1})`
+- Cloudy liquid, yellow solid: `beaker({liquid: "#a5d8ff", cloudy: 0.8, cloud: "#ffd43b", settled: 0.3})`
+- Dilution row: `dilutionRow()`
+- Dissolving in hot water: `EQ.setup('dissolving', 15, {hot: true, left: 0.4, solid: "#b79ae8"})`
+- Dissolving with stirring: `EQ.setup('dissolving', 15, {stir: true, left: 0.4, solid: "#b79ae8"})`
+- Drops of water and alcohol: `dropsCompare()`
+- Hydrometer in alcohol, 0.79 g/mL: `hydrometerTest({density: 0.79})`
+- Ink in water: `inkInWater()`
+- Ink in water, spread out: `inkInWater({time: 1})`
+- Iodine in water, hexane on top: `iodineLayers({shaken: 0})`
+- Iron and sulfur: `ironSulfur()`
+- Iron and sulfur, after the reaction: `ironSulfur({state: "fes"})`
+- Iron and sulfur, iron only: `ironSulfur({state: "iron"})`
+- Laser through a solution and a colloid: `tyndallBeam()`
+- Magnet in the mixture: `magnetTest({up: 0})`
+- Magnet lifts nothing from iron(II) sulfide: `magnetTest({state: "fes"})`
+- Magnet lifts the iron: `magnetTest()`
+- Oil and vinegar, shaken: `oilVinegar({shaken: 1})`
+- Paint brush in thinner: `paintBrush({solvent: "thinner"})`
+- Pepper after soap: `pepperDish({soap: 1})`
+- Pepper dish: `pepperDish()`
+- Perfume: `perfume()`
+- Perfume spreads: `perfume({time: 0.6})`
+- Porous barrier: `porousBarrier()`
+- Precipitate, settled: `precipitate({settle: 1})`
+- Rock candy: `rockCandy()`
+- White solid that settled: `flask({liquid: "#a5d8ff", settled: 1})`
+- Yellow solid that settled: `beaker({liquid: "#a5d8ff", settled: 1, cloud: "#ffd43b"})`
+
+## Energy, gases and forces
+
+- Accurate and precise: `dartTarget({darts: [[-0.13, -0.01], [0.03, 0.1], [0.08, -0.09]]})`
+- Ball, round again: `dentedBall({time: 1})`
+- Balloon in liquid nitrogen, before: `balloonNitrogen({time: 0})`
+- Basketball on a balance, full of air: `airMass()`
+- Boring a cannon: `cannonBoring()`
+- Boring a cannon, start: `cannonBoring({time: 0})`
+- Both cups at the same temperature: `heatBar({t: 1})`
+- Boyle’s tube, more mercury: `jTube({trapped: 0.4})`
+- Charged comb and a nonpolar liquid: `combStream({polar: false})`
+- Charged tape strips: `chargedTape()`
+- Crushed can: `crushedCan()`
+- Dented table tennis ball: `dentedBall()`
+- Drops on three pennies: `threePennies()`
+- Dry and wet thermometers: `wetThermometer()`
+- Egg after two days: `eggVinegar({time: 1})`
+- Egg in a bottle, after: `eggBottle({time: 1})`
+- Egg in a bottle, new lip: `eggBottle()`
+- Egg, halfway in: `eggBottle({time: 0.5})`
+- Flask frozen to a board: `frozenFlask()`
+- Flask lifted with the board: `frozenFlask({lifted: 1})`
+- Gas in both bulbs: `gasBulbs({open: 1})`
+- Glass prism: `glassPrism()`
+- Graphite and tape: `graphiteTape()`
+- Hammer on lead: `hammerTest({sample: "lead"})`
+- Heat from a stove: `stoveHeat()`
+- Joule's paddle wheel: `joulePaddle()`
+- Joule’s paddle wheel, end: `joulePaddle({drop: 1})`
+- Lavoisier retort: `lavoisierRetort()`
+- Magdeburg hemispheres: `magdeburg()`
+- Magdeburg hemispheres, open: `magdeburg({open: true})`
+- Marshmallow syringe: `marshmallowSyringe()`
+- Marshmallow, less volume: `marshmallowSyringe({vol: 0.5})`
+- Marshmallow, more volume: `marshmallowSyringe({vol: 2})`
+- Metal bar that conducts heat: `heatBar()`
+- Mousetrap chain reaction: `mousetrapChain({fired: true})`
+- Particles, close: `rubberBand({stretch: 0})`
+- PET bottle after hot water: `petBottle({hot: true})`
+- Precise, but not accurate: `dartTarget({darts: [[0.3, -0.62], [0.52, -0.5], [0.42, -0.36]]})`
+- Prism, hydrogen light: `glassPrism({light: [656, 486, 434, 410], color: "#f5b8e0"})`
+- Rubbed balloon, away from the wall: `balloonWall({near: 0})`
+- Sulfur before the hammer: `hammerTest({sample: "sulfur", hit: false})`
+- The same ball, flat: `airMass({air: 0})`
+- Three balloons, trigonal planar: `vseprBalloons({n: 3})`
+- Torsion balance: `torsionBalance()`
+- Two balloons, linear: `vseprBalloons({n: 2})`
+- Two gases in a tube: `ringTube()`
+- Two tanks: `twoTanks()`
+- Van de Graaff generator: `vanDeGraaff()`
+- Van de Graaff generator with a spark: `vanDeGraaff({spark: 1})`
+
+## Elements, minerals and chemicals
+
+- Blue crystals: `crystal()`
+- Burning charcoal: `charcoal({lit: true})`
+- Calcium turnings: `caTurnings()`
+- Calcium turnings, partly used up: `caTurnings({used: 0.6})`
+- Charcoal: `charcoal()`
+- Chlorine: `halogenBulb({element: "Cl"})`
+- Copper: `elementChunk({element: "Cu"})`
+- Copper shot: `cuShot()`
+- Dry ice: `dryIce()`
+- Epsom salt: `epsomSalt()`
+- Fluorine: `halogenBulb({element: "F"})`
+- Geode with blue crystals: `celestineGeode()`
+- Gold: `elementChunk({element: "Au"})`
+- Gold bar: `goldBar()`
+- Gold leaf: `goldLeaf()`
+- Gold pan: `goldPan()`
+- Gypsum crystals, all in the soil: `oreSample({kind: "gypsum"})`
+- Hematite ore: `oreSample()`
+- Ice block: `iceBlock()`
+- Iodine: `elementChunk({element: "I"})`
+- Iron: `elementChunk({element: "Fe"})`
+- Lead bar: `elementChunk({element: "Pb"})`
+- Lead weight, solid: `metalCasting({solid: true})`
+- Magnesium ribbon: `mgRibbon()`
+- Magnesium strips: `mgStrips()`
+- Marble chips: `marbleChips()`
+- Marble chips, partly used up: `marbleChips({used: 0.8})`
+- Metal block: `metalBlock()`
+- Propanone: `solventBottle({kind: "propanone"})`
+- PTFE tape: `ptfeTape()`
+- Purple quartz: `quartzCluster()`
+- Pyrite crystals: `pyrite()`
+- Red phosphorus: `elementChunk({element: "P"})`
+- Rock: `rock()`
+- Rock salt: `rockSalt()`
+- Rock salt that split: `rockSalt({split: 0.5})`
+- Rubbing alcohol: `rubbingAlcohol()`
+- Silica gel packet: `silicaGel()`
+- Silicon: `elementChunk({element: "Si"})`
+- Solid block: `cube({c: "#d9822b"})`
+- Spill cleanup: `spillCleanup()`
+- Spool of copper wire: `copperWire()`
+- Sulfur: `elementChunk({element: "S"})`
+- Sulfur powder: `ironSulfur({state: "sulfur"})`
+- Tin: `elementChunk({element: "Sn"})`
+
+## Batteries and electricity
+
+- 9 V battery: `nineVolt()`
+- Ammeter: `ammeter()`
+- Bar magnet: `barMagnet()`
+- Battery: `battery()`
+- Battery and steel wool: `batteryWool()`
+- Battery and steel wool, touching: `batteryWool({on: true})`
+- Battery holder: `batteryHolder()`
+- Car battery: `carBattery()`
+- Car battery, cut open: `carBattery({cut: true})`
+- Coin cell: `coinCell()`
+- Computer chip: `computerChip()`
+- Conductivity probe: `conductivityProbe()`
+- Conductivity tester: `condTester()`
+- Doorknob spark: `doorknob({spark: 1})`
+- Drill with its battery out: `cordlessDrill({pack: false})`
+- Dry cell, cut open: `dryCellCut()`
+- Earbuds: `earbuds()`
+- Earbuds, cut open: `earbuds({cut: true})`
+- Generator: `generator()`
+- Hydrogen fuel cell: `fuelCell()`
+- Laptop: `laptop()`
+- Light bulb, on: `bulb({on: true})`
+- Lithium-ion battery, unrolled: `liIonCell()`
+- Magnet: `magnet()`
+- Motor: `motor()`
+- Phone battery: `lithiumBattery()`
+- Power supply: `powerSupply()`
+- Power supply, off: `powerSupply({on: false})`
+- Radio: `radioSet()`
+- Smartphone: `smartphone()`
+- Smartphone, open: `smartphone({open: true})`
+- Solar panel: `solarPanel()`
+- Telegraph key: `telegraphKey()`
+- Telegraph key, pressed: `telegraphKey({down: 1})`
+- Turbine: `turbine()`
+- Used battery box: `batteryBox()`
+- Voltaic: `voltaic()`
+- Voltmeter: `voltmeter()`
+- Wind turbine: `windTurbine()`
+
+## Light and radiation
+
+- Barium firework: `firework({metal: "Ba", time: 0.5})`
+- Bone scan: `boneScan({spot: true})`
+- Candies for half-life: `halfLifeCandy()`
+- Candies for half-life, start: `halfLifeCandy({n: 16, up: 16})`
+- Carbon dating, mummy: `carbonDating({kind: "mummy"})`
+- Cloud chamber: `cloudChamber()`
+- Cobalt-60 machine: `cobaltMachine()`
+- Control rods: `controlRods()`
+- Control rods, down: `controlRods({rods: 1})`
+- Control rods, up: `controlRods({rods: 0})`
+- Cyclotron: `cyclotron()`
+- Discharge tube: `dischargeTube()`
+- Dose badge: `doseBadge()`
+- Exit sign, not glowing: `exitSign({glow: 0})`
+- Firework: `firework({metal: "Ba", time: 0.35})`
+- Flashlight: `flashlight({on: true})`
+- Fuel cask, cut open: `fuelCask({cut: true})`
+- Fusion reactor: `tokamak()`
+- Geiger counter: `geiger()`
+- Glowing reactor pool: `glowReactor()`
+- Glowing splint, burning: `splint({state: "burning"})`
+- Headlights in fog: `fogHeadlights()`
+- Headlights, clear night: `fogHeadlights({fog: false})`
+- Lead block: `leadBlock()`
+- Moldy strawberries: `strawberryBox({time: 1})`
+- Neon sign: `neonSign()`
+- Neon sign, off: `neonSign({on: false})`
+- Nuclear power plant: `nuclearPlant()`
+- Nuclear reactor vessel: `reactorVessel()`
+- Ordinary and heavy water ice: `heavyWaterTest()`
+- PET scanner: `petScanner()`
+- Pool reactor, off: `glowReactor({on: false})`
+- Radiation from outside the body: `bodyRadiation()`
+- Radiation inside the body: `bodyRadiation({inside: true})`
+- Radiation sign: `radiationSign()`
+- Radon in a house: `radonHouse()`
+- Radon in a house, with a fan: `radonHouse({fan: true})`
+- Radon kit: `radonKit()`
+- Reactor vessel, rods pulled up: `reactorVessel({rods: 1})`
+- Smoke detector: `smokeDetector()`
+- Smoke detector, open: `smokeDetectorOpen()`
+- Spectroscope: `spectroscope()`
+- Stopping radiation: `stopRadiation()`
+- Strawberries, treated: `strawberryBox({treated: 1, time: 1})`
+- Streetlight: `streetlight({on: true})`
+- Strontium firework: `firework({metal: "Sr"})`
+- Thyroid gland: `thyroidNeck()`
+- Thyroid with iodine: `thyroidNeck({iodine: true})`
+- Used fuel cask: `fuelCask()`
+- X-ray of a hand: `xrayHand()`
+
+## Food and kitchen
+
+- A dozen donuts: `donutBox()`
+- Aluminum foil: `foil()`
+- Apple: `apple()`
+- Bag of chips: `chipBag()`
+- Bag of chips, high up: `chipBag({high: 1})`
+- Baking soda: `bakingSoda()`
+- Bananas: `bananas()`
+- Bananas with brown spots: `bananas({ripe: 1})`
+- Bananas, green: `bananas({ripe: 0})`
+- Bottle: `bottle()`
+- Bread dough: `breadDough()`
+- Bread dough before baking: `breadLoaf({baked: 0})`
+- Bread dough, start: `breadDough({time: 0})`
+- Burger patty: `burger({part: "patty"})`
+- Chocolate bar: `chocolateBar()`
+- Cinnamon sticks: `cinnamonSticks()`
+- Cleaner bottle: `cleanerBottle()`
+- Closed bottle: `closedBottle()`
+- Cocoa near room temperature: `coolingMug({t: 30})`
+- Coconut oil, melted: `cookingOil({melted: true})`
+- Coffee cooling down: `coolingMug()`
+- Coffee spoons: `coffeeSpoons()`
+- Cooking oil: `cookingOil()`
+- Cork: `cork()`
+- Egg carton: `eggCarton()`
+- Ethanoic acid bottle: `solventBottle({kind: "ethanoic"})`
+- Fish on ice: `fishOnIce()`
+- Food coloring: `foodColoring()`
+- Food label: `foodLabel()`
+- Foods with acids: `acidFoods()`
+- Frying pan: `fryingPan()`
+- Gas grill: `gasGrill()`
+- Gas grill, open and lit: `gasGrill({open: 1, lit: 1})`
+- Gelatin: `gelatin()`
+- Half a bun: `burger({part: "bun"})`
+- Half an apple: `appleSlice()`
+- Half an apple after an hour: `appleSlice({time: 1})`
+- Hamburger: `burger()`
+- Hammer test: `hammerTest()`
+- Hammer test, copper: `hammerTest({sample: "copper", hit: false})`
+- Honey jar: `honeyJar()`
+- Hot tea, sugar dissolved: `icedTea({hot: 1})`
+- Hydrangea in acidic soil: `hydrangea()`
+- Hydrangea in basic soil: `hydrangea({soil: "base"})`
+- Ibuprofen bottle: `ibuprofenBottle()`
+- Ice cream maker: `iceCreamBucket()`
+- Ice tray with water: `iceTray()`
+- Ice tray, frozen: `iceTray({frozen: 1})`
+- Iced tea, standard ice cubes: `icedTea()`
+- Iodine bottle: `iodineBottle()`
+- Jar: `jar()`
+- Kettle: `kettle()`
+- Kettle scale: `kettleScale()`
+- Knife: `knife()`
+- Knife switch, closed: `knifeSwitch({closed: true})`
+- Knife switch, open: `knifeSwitch()`
+- Lactose-free milk: `milkCarton({free: 1})`
+- Loaf of bread: `breadLoaf()`
+- Maple syrup: `mapleSyrup()`
+- Melted chocolate bar: `chocolateBar({melt: 1})`
+- Metal in oil: `metalInOil()`
+- Methanol bottle: `solventBottle({kind: "methanol"})`
+- Microwave oven: `microwaveOven({on: true})`
+- Milk carton: `milkCarton()`
+- Milk jug, HDPE: `plasticJug()`
+- Milk of magnesia: `milkOfMagnesia()`
+- Mineral oil: `mineralOil()`
+- Mug: `brokenMug()`
+- Mug heat: `mugHeat()`
+- Mug, broken: `brokenMug({broken: true})`
+- Nonstick pan with an egg: `nonstickPan()`
+- Oil vinegar: `oilVinegar()`
+- Olive oil: `cookingOil({kind: "olive"})`
+- Oven mitt: `ovenMitt()`
+- Package of 12 buns: `burger({part: "bag", n: 12})`
+- Paper cup: `paperCup()`
+- Paper cup with coffee: `paperCup({liquid: "#6b4226"})`
+- Parts for s’mores: `smores({made: 0})`
+- Peanut butter: `peanutButter()`
+- PET bottle: `petBottle()`
+- Pineapple: `pineapple()`
+- Plate of food: `foodPlate()`
+- Plum pudding: `plumPudding()`
+- Popcorn kernel: `popcorn()`
+- Popped popcorn: `popcorn({pop: true})`
+- Pot: `pot()`
+- Pressure cooker: `pressureCooker()`
+- Refrigerator: `refrigerator()`
+- Refrigerator, open: `refrigerator({open: 1})`
+- S'mores: `smores()`
+- Sandwich cookies: `sandwichCookies()`
+- Silver spoon: `silverSpoon()`
+- Silver spoon, tarnished: `silverSpoon({tarnish: true})`
+- Silver teapot: `silverTeapot()`
+- Soda bottle: `sodaBottle()`
+- Soda bottle, open: `sodaBottle({open: true})`
+- Soda can: `sodaCan()`
+- Soft spoon: `softSpoon()`
+- Solvent bottle: `solventBottle()`
+- Spoon: `spoon()`
+- Sports drink: `sportsDrink()`
+- Stick of butter: `butter()`
+- Stove burner: `stove()`
+- Strawberries: `strawberryBox()`
+- Toaster: `toaster()`
+- Toaster, toast up: `toaster({on: false})`
+- Trail mix: `trailMix()`
+- Travel mug: `travelMug()`
+- Vanilla flower and beans: `vanillaBeans()`
+- Vinegar bottle: `vinegarBottle()`
+- Wintergreen: `wintergreen()`
+
+## Home, clothes and products
+
+- Acid strengths: `acidStrengths()`
+- Alkali water: `alkaliWater()`
+- Antifreeze: `antifreeze()`
+- Balloon nitrogen: `balloonNitrogen()`
+- Bars of soap: `soapMaking({done: true})`
+- Bathtub: `bathtub()`
+- Bioplastic, peeled out of a dish: `bioplastic()`
+- Bleach: `bleachJug()`
+- Bottle with a label: `bottle({label: "water"})`
+- Brick: `brick()`
+- Bromine bulb: `halogenBulb()`
+- Bulb: `bulb()`
+- Buret, close view with numbers: `buret({max: 50})`
+- Cabbage row: `cabbageRow()`
+- Carbon dating: `carbonDating()`
+- Carbon dioxide dissolved in the water: `co2Cup({got: 1})`
+- Carbon monoxide alarm: `coAlarm({ppm: 90})`
+- Carbon monoxide alarm, sounding: `coAlarm({ppm: 180})`
+- Card deck: `cardDeck()`
+- Chest freezer: `chestFreezer()`
+- Clear cup without a lid: `clearCup({lid: false})`
+- Clear plastic cup with a lid: `clearCup()`
+- Clothesline: `clothesline()`
+- Clothesline, dry: `clothesline({dry: true})`
+- Cobalt tube: `cobaltTube()`
+- Comb stream: `combStream()`
+- Coolant: `washerFluid({kind: "coolant"})`
+- CO₂ cup: `co2Cup()`
+- Crumpled paper: `paperBall()`
+- Cylinder with a piston: `pistonCylinder()`
+- Cylinder with a piston, two masses: `pistonCylinder({mass: 2})`
+- Dartboard: `dartboard()`
+- Diamond gem: `diamondGem()`
+- Dish soap: `soapBottle()`
+- Doorknob: `doorknob()`
+- Drink glass: `drinkGlass()`
+- Epoxy glue: `epoxyGlue()`
+- Eudiometer: `eudiometer()`
+- Evap dish: `evapDish()`
+- Exit sign: `exitSign()`
+- Finger foam: `fingerFoam()`
+- Fuel pellets: `fuelPellets()`
+- Full glass: `fullGlass()`
+- Gas bulbs: `gasBulbs()`
+- Gas tank: `gasTank()`
+- Glass bowl above burning ethanol: `ethanolCover()`
+- Glow stick: `glowStick()`
+- Glow stick, before it is bent: `glowStick({on: false})`
+- Glow watch: `glowWatch()`
+- Glow-in-the-dark watch, in the dark: `glowWatch({glow: 1})`
+- Glycerin: `glycerin()`
+- Gold coins: `goldCoins()`
+- Gold ring: `goldRing()`
+- Hair dryer: `hairDryer({on: true})`
+- Hammer: `hammer()`
+- Household ammonia: `cleanerBottle({kind: "ammonia"})`
+- Iodine bulb: `halogenBulb({element: "I"})`
+- Iodine layers: `iodineLayers()`
+- J-tube: `jTube()`
+- Lamp, off: `lamp()`
+- Lamp, on: `lamp({on: true})`
+- Lemon: `lemon()`
+- Lighter: `lighter()`
+- Lighter, off: `lighter({on: false})`
+- Magnifier: `magnifier()`
+- Mercury dish: `mercuryDish()`
+- Metal strip: `metalStrip()`
+- Motor oil: `motorOil()`
+- Nail: `nail()`
+- Nail, very rusty: `nail({rust: 1})`
+- NO₂ tubes: `no2Tubes()`
+- Nylon rope: `nylonRope()`
+- Nylon stockings: `nylonStockings()`
+- Oil lamp: `keroseneLamp()`
+- Paper: `paper()`
+- Paper, partly burnt: `paper({burnt: 0.4})`
+- Paperclip: `paperclip()`
+- Pencil: `pencil()`
+- Penny: `coin()`
+- Penny drops: `pennyDrops()`
+- pH chart: `pHChart()`
+- Pile of dark powder: `pile()`
+- Pile of white powder: `powder()`
+- Plastic bag: `plasticBag()`
+- Pool test: `poolTest()`
+- Ream of paper: `paperReam()`
+- Recycling bin: `recycleBin()`
+- Salt box: `saltBox()`
+- Scratched can: `scratchedCan()`
+- Scratched can, tin: `scratchedCan({metal: "Sn"})`
+- Stained shirt: `stainedShirt()`
+- Stand: `oneStand({side: 1})`
+- Steel wool: `steelWool()`
+- Stir rod: `stirRod()`
+- Stretched rubber band: `rubberBand()`
+- Sugar cube: `sugarCube()`
+- Sweater: `sweater({pos: 2})`
+- Sweater after rubbing: `sweater({pos: 6})`
+- Tape dispenser: `clearTape()`
+- Teapot, before plating: `silverTeapot({silver: 0})`
+- Thermos, cut open: `thermosCut()`
+- Thiocyanate row: `thiocyanateRow()`
+- Toilet cleaner: `cleanerBottle({kind: "toilet"})`
+- Tomato juice: `tomatoJuice()`
+- Two half-cells: `cell2()`
+- Vsepr balloons: `vseprBalloons()`
+- Washer fluid: `washerFluid()`
+- Water test kit: `waterTestKit()`
+- Wrench: `wrench()`
+- Yogurt: `yogurt()`
+- Zinc bucket: `zincBucket({scratched: true})`
+- Zip bag: `zipBag()`
+- Zip bag, with water: `zipBag({liquid: "#8ecbef"})`
+
+## Sports, toys and motion
+
+- Ball on stairs: `ballStairs({step: 2})`
+- Ball on step 1: `ballStairs({step: 1})`
+- Ball on step 3: `ballStairs({step: 3})`
+- Basketball: `basketball()`
+- Basketball, low on air: `basketball({air: 0.2})`
+- Bicycle chain: `bikeChain()`
+- Bicycle chain with rust: `bikeChain({rust: true})`
+- Billiard ball: `billiardBall()`
+- Block on a ramp: `incline()`
+- Bolts and nuts: `boltsNuts()`
+- Bowling ball: `bowlingBall()`
+- Cordless drill: `cordlessDrill()`
+- Dart in a target: `dartTarget()`
+- Deck of cards, mixed: `cardDeck({mixed: true})`
+- Dominoes: `dominoes({time: 0.45})`
+- Dominoes, standing: `dominoes({time: 0})`
+- Door key: `doorKey()`
+- Escalators: `escalators()`
+- Forever wheel: `foreverWheel()`
+- Heat block: `heatBlock()`
+- Horseshoe: `horseshoe()`
+- Hot horseshoe: `horseshoe({hot: 1})`
+- Ice rink: `iceRink()`
+- Ice rink, melted: `iceRink({frozen: 0})`
+- Iodine clock: `iodineClock()`
+- Lock and key, opened: `lockAndKey({open: 1})`
+- Lock and the key that fits: `lockAndKey()`
+- Marble: `marble()`
+- Ping pong ball: `pingPongBall()`
+- Roller coaster: `rollerCoaster({at: 0.5})`
+- Roller coaster, bottom: `rollerCoaster({at: 0.26})`
+- Rusty chain: `rustyChain()`
+- Rusty chain, new: `rustyChain({rust: 0})`
+- Seesaw: `seesaw({tilt: 6})`
+- Skateboard: `skateboard()`
+- Sneaker: `shoe()`
+- Soccer ball: `soccerBall()`
+- Spring: `spring()`
+- Tennis ball: `tennisBall()`
+- Tire: `tire()`
+- Toy bricks: `toyBricks()`
+- Tug of war: `tugOfWar()`
+- Two teams pull a rope, one team stronger: `tugOfWar({pull: 1})`
+- Wrong key: `lockAndKey({fits: false})`
+
+## Body and medicine
+
+- Blood cells in pure water: `bloodCells({water: "pure"})`
+- Blood cells in salty water: `bloodCells({water: "salty"})`
+- Blood pressure cuff: `bloodPressure()`
+- Blood tube: `bloodTube()`
+- Bone: `bone()`
+- Broken tablet: `tablet({broken: true})`
+- DNA: `dnaStrand()`
+- DNA with both strands broken: `dnaStrand({broken: true})`
+- Eye: `eye()`
+- Fizzy tablet: `fizzyTablet()`
+- Fizzy tablet, crushed: `fizzyTablet({crushed: true})`
+- Hand sanitizer: `handSanitizer()`
+- IV bag: `ivBag()`
+- Kevlar vest, one corner cut away: `kevlarVest()`
+- Lung model: `lungModel()`
+- Lung model, breathing out: `lungModel({in: 0})`
+- Medicine release: `medicineRelease()`
+- Mitochondrion: `mitochondrion()`
+- Orange and vitamin C: `vitaminC()`
+- Oxygen mask: `oxygenMask({on: false})`
+- Person: `person()`
+- Pill bottle: `pillBottle()`
+- Red blood cells: `bloodCells()`
+- Runner: `runner()`
+- Stomach antacid: `stomachAntacid()`
+- Sunscreen: `sunscreen()`
+- Tablet: `tablet()`
+- Tablet bottle, open: `pillBottle({open: true})`
+- Tooth enamel: `toothEnamel()`
+- Tooth enamel, with acid: `toothEnamel({acid: true})`
+- Tube of toothpaste: `creamTube()`
+- Vitamin C bottle: `pillBottle({text: "vitamin C", dose: "500 mg", color: "#e8590c", n: 100})`
+- Zinc oxide cream: `creamTube({text: "sun cream", sub: "ZnO", color: "#e8590c"})`
+
+## Hands
+
+- Washing hands: `soapyHands()`
+
+## Nature and weather
+
+- Beach day: `beachDay()`
+- Bean plant, small: `pottedPlant({grow: 0.1})`
+- Bean plant, tall: `pottedPlant({grow: 1})`
+- Bleached coral: `coral({bleached: 1})`
+- Boiling at the top of a mountain: `boilingPlace({place: "peak"})`
+- Boiling water, sea level: `boilingPlace()`
+- Boulder after it falls: `cliffBoulder({fall: 1})`
+- Boulder falls: `cliffBoulder({fall: 0.5})`
+- Boulder on a cliff: `cliffBoulder()`
+- Campfire with hills and pines: `campfireHeat()`
+- Chloroplast: `chloroplast()`
+- Cloud: `cloud()`
+- Columns of air: `airColumns()`
+- Coral reef: `coral()`
+- Cotton balls: `cottonBalls()`
+- Cotton plant: `cottonPlant()`
+- Cotton swab dipped in a salt solution: `cottonSwab({tip: "#4dabf7"})`
+- Cotton swabs: `cottonSwab()`
+- Crater lake: `volcanoLake()`
+- Crater lake with gas: `volcanoLake({gas: 0.6})`
+- Firefly: `firefly()`
+- Firefly, dark: `firefly({glow: 0})`
+- Frozen lake: `frozenLake()`
+- Garden lime: `gardenLime()`
+- Gecko on glass: `geckoGlass()`
+- Glacier and iceberg: `glacierIceberg()`
+- Granite cliff: `graniteCliff()`
+- High climber: `highClimber()`
+- Hillside: `hillside()`
+- Ice in air, sand and water, later: `iceInThree({left: [0.85, 0.7, 0.25]})`
+- Ice in air, sand and water, start: `iceInThree()`
+- Icicles: `icicles()`
+- Inside of a leaf: `leafCut()`
+- Inside the sun: `sunCore()`
+- Leaf: `leaf()`
+- Lightning storm: `lightningStorm()`
+- Limestone cave: `limestoneCave()`
+- Log: `log()`
+- Log and kindling: `logKindling()`
+- Mountain: `mountain()`
+- Mountain lake: `mountainLake()`
+- Mountain lake with acid: `mountainLake({acid: true})`
+- Northern lights: `northernLights()`
+- Oysters: `oyster({pearl: true})`
+- Ozone layer: `ozoneLayer()`
+- Planet: `planet()`
+- Plant in a pot: `pottedPlant()`
+- Plant with no water: `pottedPlant({dry: 1})`
+- Rain cloud: `cloud({rain: true})`
+- River: `river()`
+- Sandcastle: `sandcastle()`
+- Sandcastle, washed away: `sandcastle({washed: true})`
+- Seashell: `seashell()`
+- Snowflake: `snowflake()`
+- Snowman: `snowman()`
+- Snowman melting: `snowman({melt: 0.6})`
+- Snowman, melted: `snowman({melt: 1})`
+- Sun: `sun()`
+- Tree: `tree()`
+- Trout in cold water: `trout()`
+- Trout, warm water: `trout({warm: 1})`
+- Valley: `valley()`
+- Water plant in the dark: `waterPlant({light: false})`
+- Water strider: `waterStrider()`
+- Waterfall: `waterfall()`
+- Weather balloon: `weatherBalloon()`
+- Weather balloon, high up: `weatherBalloon({height: 1})`
+
+## Vehicles
+
+- Airbag: `airbag({time: 0.2})`
+- Airbag, folded: `airbag({time: 0})`
+- Airplane window: `planeWindow()`
+- Astronaut on the Moon: `moonAstronaut()`
+- Boat: `boat()`
+- Bumper cars: `bumperCars()`
+- Bumper cars colliding: `bumperCars({hit: true})`
+- Car: `car()`
+- Car radiator: `carRadiator()`
+- Cart: `cart()`
+- Catalytic converter: `catalyticConverter()`
+- Deicing plane: `deicingPlane()`
+- Electric car: `electricCar()`
+- Electric car, driving: `electricCar({plugged: false})`
+- Electric scooter: `eScooter()`
+- Engine cylinder: `engineCylinder()`
+- Engine cylinder, fuel going in: `engineCylinder({turn: 110})`
+- Gas pump: `gasPump()`
+- Gasoline truck: `fuelTruck()`
+- Hydrogen bus: `hydrogenBus()`
+- James Webb Space Telescope: `webbTelescope()`
+- Jet plane: `jetPlane()`
+- Jet, wing tank almost empty: `jetPlane({fuel: 0.25})`
+- Mars rover: `marsRover()`
+- Mining truck: `oreTruck()`
+- Rocket: `rocket()`
+- Rocket with its engine on: `rocket({fire: true})`
+- Salt truck: `saltTruck()`
+- Scuba diver: `diverBubbles()`
+- Ship with zinc blocks: `shipZinc()`
+- Ship, zinc worn away: `shipZinc({worn: 1})`
+- Space shuttle tile: `shuttleTile()`
+- Space station: `spaceStation()`
+- Spark plug: `sparkPlug({spark: true})`
+- Steam train: `steamTrain()`
+
+## Buildings and industry
+
+- Ammonia plant: `ammoniaPlant()`
+- Blast furnace, cut open: `blastFurnace()`
+- Bronze bell: `bronzeBell()`
+- Buried steel pipe: `buriedPipe()`
+- Buried steel pipe, magnesium used up: `buriedPipe({used: 1})`
+- Casting lead: `metalCasting()`
+- Charged balloon and a wall: `balloonWall()`
+- Chemical reactor: `chemReactor()`
+- City with clean air: `smogCity({smog: 0})`
+- City with smog: `smogCity()`
+- Coal power plant: `coalPlant()`
+- Cooling tower: `coolingTower()`
+- Crystal tower: `crystalTower()`
+- Drywall in a fire: `drywallFire()`
+- Dust explosion: `dustExplosion({explode: true})`
+- Fertilizer: `fertilizerBag()`
+- Fertilizer spreader: `fertilizerSpreader()`
+- Fertilizer test on plants: `plantTest()`
+- Fireplace: `fireplace()`
+- Fireplace, only ash is left: `fireplace({burn: 1})`
+- Grain silos: `dustExplosion()`
+- House: `house()`
+- Hydroelectric dam: `damHydro()`
+- Lime kiln: `limeKiln()`
+- Making aluminum: `aluminumSmelter()`
+- Marble statue: `marbleStatue()`
+- Marble statue after years of acid rain: `marbleStatue({time: 1})`
+- Messy bedroom: `tidyRoom({messy: 1})`
+- Mountain road with no tunnel: `mountainTunnel({tunnel: false})`
+- Mountain tunnel: `mountainTunnel()`
+- Nitrate in a well: `nitrateWell()`
+- Oil barrel: `oilBarrel()`
+- Oil barrel, open: `oilBarrel({open: true})`
+- Oil refinery: `oilRefinery()`
+- Painting a bridge: `steelBridge({paint: 0.5})`
+- Plant: `plant()`
+- PVC pipe: `pvcPipe()`
+- Settling tank: `settlingTank()`
+- Solar tower power plant: `solarTower()`
+- Statue of Liberty: `statueOfLiberty()`
+- Statue of Liberty when it was new: `statueOfLiberty({age: 0})`
+- Steel bridge: `steelBridge()`
+- Tidy bedroom: `tidyRoom()`
+- Toll road: `tollRoad()`
+- Water heater with a magnesium rod: `waterHeater()`
+- Water heater with a used-up rod: `waterHeater({used: 0.8})`
+- Water plant: `waterPlant()`
+- Welding torch: `weldingTorch()`
+- Welding torch, off: `weldingTorch({on: false})`
+- Window with one pane: `windowCut({panes: 1})`
+- Window with two panes: `windowCut()`
+
+## Pouring and small setups
+
+- Beaker over a flame: `beakerOverFlame()`
+- Bomb calorimeter: `bombCalorimeter({labels: true})`
+- Büchner funnel and filter flask: `buchner()`
+- Calorimeter: `calorimeter()`
+- Calorimeter open: `calorimeterOpen({lid: false})`
+- Calorimeter, cut open: `calorimeter({cut: true})`
+- Cathode ray tube: `cathodeRayTube()`
+- Gold foil experiment: `goldFoil({labels: true})`
+- Gold foil experiment, from the side: `goldFoil({view: "side", labels: true})`
+- Hofmann apparatus: `hofmann()`
+- Ice bath: `EQ.setup('iceBath', 15)`
+- Liquid in filter paper: `funnel({paper: true, solid: "#ffd43b", liquid: "#a5d8ff", got: 0.75})`
+- Manometer: `manometer()`
+- Mass spectrometer: `massSpec({labels: true})`
+- Pouring into a beaker: `EQ.setup('pouring', 15, {into: "beaker", liquid: "#a5d8ff", v: {"liquid": "#a5d8ff"}})`
+- Pouring into a cylinder: `EQ.setup('pouring', 15, {into: "cylinder", liquid: "#a5d8ff", v: {"liquid": "#a5d8ff"}})`
+- Pouring into a flask: `EQ.setup('pouring', 15, {into: "flask", liquid: "#a5d8ff", v: {"liquid": "#a5d8ff"}})`
+- Separatory funnel: `sepFunnel()`
+- Solid left on filter paper: `funnel({paper: true, solid: "#ffd43b"})`
+- Spectrophotometer: `spectrophotometer()`
+- Spectrophotometer, closed: `spectrophotometer({lid: true})`
+- Spectrophotometer, empty: `spectrophotometer({cuvette: false})`
+- Water bath: `bath()`
+
+## Shown inside setups
+
+These drawings are already part of a lab setup in the last list. Use the setup when the whole experiment is shown.
+
+- Lemon battery: `lemonCell()`
+- Snack calorimeter: `snackCalorimeter()`
+- Ice calorimeter: `iceCalorimeter()`
+- Fermentation flask: `fermentFlask()`
+- Burning magnesium: `mgBurning()`
+
+## Hands
+
+`hand({pose: "…"})`, with `flip`, `sleeve: true`, `w` and `hold`. The poses are `palmSide`, `holdBar`, `cupOver`, `cupUnder`, `palm`, `palmOpen`, `back`, `backClosed`, `flatDown`, `flatSide`, `restTop`, `armUp`, `flatThumb`, `armThumb`, `cupSide`, `cupTop`, `reach`, `reachBack`, `pointSide`, `pointBack`, `pointPalm`, `press`, `pressBack`, `pinchSide`, `pinchPalm`, `pinchDown`, `pinchOpen`, `pinchBack`, `toolSide`, `toolPalm`, `rodBack`, `rodTop`, `tubePalm`, `tubeBack`, `bottlePalm`, `bottleBack`, `beakerBack`, `fingerTop`, `fingerPad`, `fingerSide`, `thumbTop`, `fistPalm`, `fistBack`, `fistSide`, `thumbUp`, `thumbUpBack`.
+
+## Whole lab setups
+
+Each one is built from the drawings above, at one scale and one line thickness: `EQ.svg(EQ.scene(name))`.
+
+- Heating a beaker on a ring stand: `scene('heat-beaker')`
+- Titration with an indicator: `scene('titration')`
+- Collecting gas over water from a flask: `scene('gas-water-flask')`
+- Weighing a solid in a weighing boat: `scene('mass-solid')`
+- Weighing a liquid in a beaker on a balance: `scene('mass-liquid')`
+- Measuring a volume in a graduated cylinder: `scene('vol-cylinder')`
+- Finding the volume of a solid by displacement: `scene('vol-displace')`
+- Measuring volume with an overflow can: `scene('vol-overflow')`
+- Measuring the temperature of a liquid: `scene('temp-beaker')`
+- Liquids of different density in layers: `scene('density-column')`
+- Heating a beaker on a hot plate with a thermometer: `scene('heat-hotplate')`
+- Heating a test tube in a tube holder: `scene('heat-tube')`
+- Heating a solid in a clamped test tube: `scene('heat-tube-clamped')`
+- Test tubes in a hot water bath: `scene('water-bath')`
+- Heating ice to make a heating curve: `scene('melting-curve')`
+- Heating a crucible on a clay triangle: `scene('crucible')`
+- Burning magnesium in a crucible with the lid tilted: `scene('crucible-lid')`
+- Heating a hydrate in an evaporating dish: `scene('hydrate-dish')`
+- Lighting a burner with a striker: `scene('light-burner')`
+- Gravity filtration: `scene('filtration')`
+- Vacuum filtration with a Büchner funnel: `scene('vacuum-filtration')`
+- Evaporating a salt solution over a burner: `scene('evaporation')`
+- Evaporating over a beaker of boiling water: `scene('steam-evaporation')`
+- Simple distillation: `scene('distillation')`
+- Fractional distillation: `scene('fractional-distillation')`
+- Separating two liquids with a separatory funnel: `scene('sep-funnel')`
+- Paper chromatography: `scene('chromatography')`
+- Separating iron from sulfur with a magnet: `scene('magnet-separation')`
+- Sublimation of iodine onto a cold dish: `scene('sublimation')`
+- Growing crystals on a string: `scene('crystallization')`
+- Flame test with a wire loop: `scene('flame-loop')`
+- Flame test with soaked wooden splints: `scene('flame-splint')`
+- Looking at a gas tube with a spectroscope: `scene('gas-tube-spectrum')`
+- Burning a magnesium ribbon: `scene('mg-burning')`
+- Burning steel wool on a balance: `scene('steel-wool-balance')`
+- Catching a gas in a balloon: `scene('balloon-flask')`
+- A reaction in a sealed bag on a balance: `scene('bag-balance')`
+- Testing metals in acid: `scene('metals-acid')`
+- Mixing two solutions to make a precipitate: `scene('precipitate')`
+- Testing for carbon dioxide with limewater: `scene('limewater')`
+- Testing a gas with a glowing splint: `scene('splint-test')`
+- Copper wire in silver nitrate solution: `scene('copper-silver')`
+- Collecting a gas over water while heating a solid: `scene('gas-water-heated')`
+- Magnesium and acid in a gas measuring tube: `scene('eudiometer')`
+- Collecting a gas in a gas syringe: `scene('gas-syringe')`
+- Timing how fast a gas is made: `scene('rate-syringe')`
+- Collecting a gas that is lighter than air: `scene('gas-upward')`
+- Collecting a gas that is heavier than air: `scene('gas-downward')`
+- Pressing on a gas with weights: `scene('boyle-weights')`
+- Measuring pressure and volume with a gauge: `scene('boyle-sensor')`
+- A balloon on a flask in hot and in ice water: `scene('charles-flask')`
+- A trapped gas that grows as it warms: `scene('charles-tube')`
+- Heating a gas in a closed flask: `scene('gay-lussac')`
+- Measuring gas pressure with a manometer: `scene('manometer')`
+- Measuring air pressure with a mercury barometer: `scene('barometer')`
+- Ammonia and hydrogen chloride meeting in a tube: `scene('graham-tube')`
+- Taking the air out of a bell jar: `scene('bell-jar')`
+- A hot can crushed by air pressure: `scene('can-crush')`
+- Finding the molar mass of butane from a lighter: `scene('butane')`
+- Making a solution in a volumetric flask: `scene('make-solution')`
+- Diluting a solution with a pipet: `scene('dilution')`
+- Dissolving a solid on a stir plate: `scene('stir-plate')`
+- Finding when crystals form as a solution cools: `scene('solubility-curve')`
+- Finding the freezing point of a solution: `scene('freezing-point')`
+- Finding a boiling point with a small tube: `scene('boiling-point')`
+- Testing a solution for conductivity: `scene('conductivity')`
+- Measuring heat with a foam cup calorimeter: `scene('coffee-cup')`
+- Finding the specific heat of a metal: `scene('metal-calorimeter')`
+- Burning a snack to heat water: `scene('food-calorimeter')`
+- Burning a fuel to heat water: `scene('fuel-calorimeter')`
+- A bomb calorimeter, cut open: `scene('bomb-calorimeter')`
+- Lavoisier's ice calorimeter, cut open: `scene('ice-calorimeter')`
+- Losing mass as a gas escapes: `scene('rate-balance')`
+- Timing how fast a cross disappears: `scene('rate-cross')`
+- The same tablet in cold, warm and hot water: `scene('rate-temperature')`
+- One lump and the same mass as powder: `scene('rate-surface')`
+- A catalyst that speeds up a reaction: `scene('catalyst')`
+- Measuring color with a spectrophotometer: `scene('colorimeter')`
+- Cobalt chloride in hot and in ice water: `scene('cobalt-baths')`
+- Nitrogen dioxide tubes in hot and in ice water: `scene('no2-baths')`
+- Shifting the iron thiocyanate equilibrium: `scene('iron-thiocyanate')`
+- Titration with a pH probe on a stir plate: `scene('titration-ph')`
+- Testing pH with paper strips: `scene('ph-strips')`
+- Measuring pH with a probe: `scene('ph-probe')`
+- Testing solutions with an indicator: `scene('indicators')`
+- A voltaic cell with a salt bridge: `scene('voltaic')`
+- A voltaic cell with a porous cup: `scene('voltaic-porous')`
+- Splitting water with a Hofmann apparatus: `scene('hofmann')`
+- Electrolysis with a power supply: `scene('electrolysis')`
+- Plating a spoon with copper: `scene('electroplating')`
+- A battery made from a lemon: `scene('fruit-battery')`
+- Finding what makes iron rust: `scene('corrosion')`
+- Heating under reflux: `scene('reflux')`
+- Making an ester in a hot water bath: `scene('ester')`
+- Making soap on a hot plate: `scene('soap')`
+- Yeast making carbon dioxide from sugar: `scene('fermentation')`
+- Cracking a hydrocarbon over a hot catalyst: `scene('cracking')`
+- Testing for a double bond with bromine water: `scene('bromine-test')`
+- Counting radiation at different distances: `scene('geiger-distance')`
+- Blocking radiation with lead: `scene('geiger-shield')`
+- Seeing tracks in a cloud chamber: `scene('cloud-chamber')`
+- Keeping a sample dry in a desiccator: `scene('desiccator')`
+- Working in a fume hood: `scene('fume-hood')`
