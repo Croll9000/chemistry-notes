@@ -102,7 +102,7 @@ D.figKinds=()=>{ const st=SMALL, W=st?330:660, H=st?600:346, V=A.WAVE, z=(x,y,w,
   g+=T.arrow(302,84,302,312,GRAY,2,9)+`<g transform="translate(294 198) rotate(-90)">${z(0,0,"more energy per photon",{fs:12,c:GRAY})}</g>`;
   const ox=st?8:338, oy=st?346:8, cx=ox+157, h=st?246:330, k=st?0:34; g+=box(ox,oy,h)+z(cx,oy+28,"Particles",{fs:18,w:700})+z(cx,oy+50,"matter moving at high speed",{fs:14});
   const y1=oy+98+k, y2=oy+178+k*1.6; g+=A.P.electron(ox+42,y1,10)+T.arrow(ox+58,y1,ox+124,y1,BETA,3,11)+z(ox+138,y1-3,"fast electron",{a:"start"})+z(ox+138,y1+15,"from beryllium-10",{fs:14,a:"start"});
-  g+=A.P.proton(ox+34,y2-8,10)+A.P.neutron(ox+50,y2-9,10)+A.P.neutron(ox+33,y2+8,10)+A.P.proton(ox+49,y2+8,10)+T.arrow(ox+68,y2,ox+124,y2,"#e8590c",3,11)+z(ox+138,y2-3,"fast helium nucleus",{a:"start"})+z(ox+138,y2+15,"from uranium-238",{fs:14,a:"start"});
+  g+=A.P.proton(ox+34,y2-8,10)+A.P.neutron(ox+50,y2-9,10)+A.P.neutron(ox+33,y2+8,10)+A.P.proton(ox+49,y2+8,10)+T.arrow(ox+68,y2,ox+124,y2,"#0070C0",3,11)+z(ox+138,y2-3,"fast helium nucleus",{a:"start"})+z(ox+138,y2+15,"from uranium-238",{fs:14,a:"start"});
   return T.svg(W,H,g,"Radiation can be light, from radio waves with the least energy per photon to gamma rays with the most, or particles, such as fast electrons and fast helium nuclei",{w:W}); };
 
 /* where each kind of change happens: the electrons or the nucleus */

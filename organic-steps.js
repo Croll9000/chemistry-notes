@@ -58,7 +58,7 @@ const free=(g,i)=>{ const a=RX.at(g,i); if(!VAL[a.el]) return 0; const used=g.bo
 const counts=f=>{ const c={}; f.atoms.forEach(a=>c[a.el]=(c[a.el]||0)+1); return c; }, sameC=(a,b)=>Object.keys({...a,...b}).every(k=>(a[k]||0)===(b[k]||0));
 
 /* ---------- which reaction happens ----------
-   A tertiary haloalkane reacts with water by SN1. A strong base takes an H from it instead (elimination), because the base can't reach the crowded carbon.
+   A tertiary halide reacts with water by SN1. A strong base takes an H from it instead (elimination), because the base can't reach the crowded carbon.
    Bromine replaces an H on the carbon that has the fewest H atoms. */
 /* benzene: while the catalyst holds the halogen, that halogen is + and the iron is −. In the last step the Br–Fe bond's electrons take the H+ */
 const easFix=rx=>{ if(!rx||!rx.states||rx.type!=="Electrophilic aromatic substitution") return rx; const [a,b]=rx.states, G=a.g, fe=G.atoms.find(z=>z.el==="Fe"), B=RX.nb(G,fe.id)[0]; RX.at(G,B).ch=1; RX.at(G,fe.id).ch=-1; const H=b.arrows[0].from.bond.find(z=>RX.el(b.g,z)==="H"); b.arrows.push({from:{bond:[B,fe.id]},to:{atom:H}}); return rx; };
@@ -84,7 +84,7 @@ function sn1(m,g,C,X){ const w=RX.smi("O",2), v=RX.smi("O",3), o=w.map[0], u=v.m
   const a=RX.clone(G); RX.unbond(a,C,X); RX.at(a,C).ch=1; RX.at(a,X).ch=-1; RX.at(a,X).g=2.5; const b=RX.clone(a); RX.bond(b,C,o); RX.at(b,C).ch=0; RX.at(b,o).ch=1; b.atoms.forEach(z=>{ if(z.g===2) z.g=1; });
   const p=RX.clone(b); RX.unbond(p,o,h); RX.bond(p,u,h); RX.at(p,u).ch=1; RX.at(p,o).ch=0; RX.at(p,h).g=3; const prod=RX.sub(p,RX.frags(p).find(ids=>ids.includes(C)));
   return {type:"Substitution (SN1)",family:"swap",mech:true,main:O.name(RX.toMol(prod)),eq:`${O.condensed(m)} + H<sub>2</sub>O → ${RX.label(prod)} + H${x}`,
-    note:`Three carbon groups crowd this carbon, so nothing can reach it from behind. The ${x} leaves first and makes a carbocation, which the three carbon groups stabilize. Then water bonds to it. The slow first step has only one particle in it, the haloalkane, so this is SN1. The H<sup>+</sup> and ${x}<sup>−</sup> stay in the water as H${x}(aq).`,
+    note:`Three carbon groups crowd this carbon, so nothing can reach it from behind. The ${x} leaves first and makes a carbocation, which the three carbon groups stabilize. Then water bonds to it. The slow first step has only one particle in it, the halide, so this is SN1. The H<sup>+</sup> and ${x}<sup>−</sup> stay in the water as H${x}(aq).`,
     states:[st(G,"",[{from:{bond:[C,X]},to:{atom:X,dy:14},bend:-1}]),st(a,`Step 1 (slow): the C–${x} bond breaks. ${x} leaves with both electrons as ${x}<sup>−</sup>, and a carbocation is left.`,[{from:{atom:o,dy:-14},to:{atom:C,dy:-12}}],{lp:[o]}),
       st(b,"Step 2 (fast): a lone pair on the oxygen of water bonds to the positive carbon.",[{from:{atom:u,dy:-14},to:{atom:h,dy:-10}},{from:{bond:[o,h]},to:{atom:o,dy:12},bend:-1}],{lp:[u]}),st(p,"Step 3 (fast): another water molecule takes the extra H<sup>+</sup>, and the alcohol is left.",[])]}; }
 
@@ -108,7 +108,7 @@ function chAngle(P,g,id,L){ const D=nbAng(P,g,id).concat(L||lpAngles(P,g,id)); l
 const dotPair=(A1,B1,r=2.3,op=1,c=INK)=>[A1,B1].map(q=>`<circle cx="${(+q[0]).toFixed(2)}" cy="${(+q[1]).toFixed(2)}" r="${(+r).toFixed(2)}" fill="${c}" opacity="${(+op).toFixed(2)}"/>`).join("");
 const pairAt=([x,y],a)=>{ const u=x+Math.cos(a)*LPR, v=y+Math.sin(a)*LPR, k=[-Math.sin(a)*3.5,Math.cos(a)*3.5]; return [[u+k[0],v+k[1]],[u-k[0],v-k[1]]]; };
 const bubble=(a,[x,y],ang,op=1)=>{ const c=a.ch>0?"#005EA3":RED, u=x+Math.cos(ang)*chR(a), v=y+Math.sin(ang)*chR(a); return `<g opacity="${(+op).toFixed(2)}"><circle cx="${u.toFixed(2)}" cy="${v.toFixed(2)}" r="7" fill="#fff" stroke="${c}" stroke-width="1.5"/><path d="M${(u-3.6).toFixed(2)} ${v.toFixed(2)}h7.2${a.ch>0?`M${u.toFixed(2)} ${(v-3.6).toFixed(2)}v7.2`:""}" stroke="${c}" stroke-width="1.8" fill="none"/></g>`; };
-const ARROW="#c2255c", q2=(s,c,e,t)=>{ const u=1-t; return [u*u*s[0]+2*u*t*c[0]+t*t*e[0],u*u*s[1]+2*u*t*c[1]+t*t*e[1]]; };
+const ARROW="#E00000", q2=(s,c,e,t)=>{ const u=1-t; return [u*u*s[0]+2*u*t*c[0]+t*t*e[0],u*u*s[1]+2*u*t*c[1]+t*t*e[1]]; };
 const near5=(P,b)=>[(P[b[0]][0]+P[b[1]][0])/2,(P[b[0]][1]+P[b[1]][1])/2];
 /* the shape of an arrow: it stays clear of the other atoms, lone pairs and charges. {s,c,e} are the ends and the middle of the curve */
 function arrowShape(P,g,r,L,CH,more=[]){ const at=r.to.atom!=null, to=at?P[r.to.atom]:near5(P,r.to.bond), short=!!(r.from.bond&&at&&r.from.bond.includes(r.to.atom)); let list; let pick=-1;
@@ -303,7 +303,7 @@ function arrowBoard(pic,G,o){ /* o: arrows (the answers), W, done(), msg, tags *
   const kf=e=>e.atom!=null?"a"+C.get(e.atom):"b"+bkey(C,e.bond), mid=e=>e.atom!=null?P[e.atom]:near4(P,...e.bond), srcs=G.atoms.filter(a=>lonePair(G,a.id)).map(a=>({atom:a.id})).concat(G.bonds.map(b=>({bond:[b.a,b.b]}))), ends=G.atoms.map(a=>({atom:a.id})).concat(G.bonds.map(b=>({bond:[b.a,b.b]})));
   const same=(e,f)=>e&&f&&(e.atom!=null?e.atom===f.atom:f.bond&&key(...e.bond)===key(...f.bond));
   function draw(d){ const p=dr?dr.s:pick, m=p&&mid(p); pic.innerHTML=svg(L,(p?p.atom!=null?`<circle cx="${F(m[0])}" cy="${F(m[1])}" r="20" fill="#CDEAF3" stroke="${TEAL}" stroke-width="2"/>`:`<line x1="${F(P[p.bond[0]][0])}" y1="${F(P[p.bond[0]][1])}" x2="${F(P[p.bond[1]][0])}" y2="${F(P[p.bond[1]][1])}" stroke="#CDEAF3" stroke-width="22" stroke-linecap="round"/>`:"")+plusSVG(L)+drawRX(G,P,{arrows:got,allLP:true,plus:L.plus})+charges(G,P,o.tags)+(lock?"":ends.map((e,i)=>{ const q=mid(e); return e.atom!=null?`<circle cx="${F(q[0])}" cy="${F(q[1])}" r="${RX.el(G,e.atom)==="H"?14:20}" fill="transparent" class="os-atom" tabindex="0" role="button" data-i="${i}" aria-label="${RX.el(G,e.atom)}${lonePair(G,e.atom)?" with a lone pair":""}"/>`:`<circle cx="${F(q[0])}" cy="${F(q[1])}" r="10" fill="transparent" class="os-atom" tabindex="0" role="button" data-i="${i}" aria-label="${RX.el(G,e.bond[0])} to ${RX.el(G,e.bond[1])} bond"/>`; }).join(""))+
-      (d?`<path d="M${F(m[0])} ${F(m[1])}Q${F((m[0]+d[0])/2)} ${F((m[1]+d[1])/2-34)} ${F(d[0])} ${F(d[1])}" fill="none" stroke="#c2255c" stroke-width="2.6" stroke-dasharray="6 5" pointer-events="none"/>`:""),{aria:"Drag from a pair of electrons to where it goes"}); }
+      (d?`<path d="M${F(m[0])} ${F(m[1])}Q${F((m[0]+d[0])/2)} ${F((m[1]+d[1])/2-34)} ${F(d[0])} ${F(d[1])}" fill="none" stroke="#E00000" stroke-width="2.6" stroke-dasharray="6 5" pointer-events="none"/>`:""),{aria:"Drag from a pair of electrons to where it goes"}); }
   function put(s,t){ pick=null; const isSrc=s.bond||lonePair(G,s.atom); const j=left.findIndex(a=>kf(a.from)===kf(s)&&kf(a.to)===kf(t)&&(a.from.bond&&a.to.atom!=null&&a.from.bond.includes(a.to.atom)?s.bond.includes(t.atom):true));
     if(j>=0){ const a=left.splice(j,1)[0]; got.push({...a,from:{...a.from,...s},to:{...a.to,...t}}); if(!left.length) lock=true; draw(); o.hit(left.length); if(lock) o.done(); return; }
     draw(); if(got.some(a=>same(a.from,s)&&same(a.to,t))) return o.msg("That arrow is already there. Look for another pair of electrons that moves.","warn");

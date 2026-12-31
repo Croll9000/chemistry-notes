@@ -1901,7 +1901,7 @@ make("cathodeRayTube",560,270,(q)=>{ const {o,p,l,b,e,grd}=q, on=o.field!==false
   if(o.labels) return {w:560,h:290,full:g+tag([[70,62,"cathode (−)","middle",`M72 66V88`],[160,62,"anodes (+)","middle","M160 66L146 88M160 66L176 88"],[272,48,"charged plates","middle",""],[498,18,"glowing screen","middle","M498 22V52"]])};
   return {w:560,h:264,full:g}; });
 /* Rutherford's experiment, seen from a little above. Most alpha particles pass straight through, a few bend, and very few bounce back */
-make("goldFoil",520,300,(q)=>{ const {o,p,l,b,e,grd}=q, cx=316, cy=140, rx=182, ry=84, h=46, AL="#e8590c", R=Math.PI/180, at=(a,k=1,dy=0)=>[(cx+rx*k*Math.cos(a*R)).toFixed(1),(cy+ry*k*Math.sin(a*R)+dy).toFixed(1)];
+make("goldFoil",520,300,(q)=>{ const {o,p,l,b,e,grd}=q, cx=316, cy=140, rx=182, ry=84, h=46, AL="#0070C0", R=Math.PI/180, at=(a,k=1,dy=0)=>[(cx+rx*k*Math.cos(a*R)).toFixed(1),(cy+ry*k*Math.sin(a*R)+dy).toFixed(1)];
   /* the round screen is a low wall with an opening at the left. a goes clockwise from the right */
   const wall=(a,z,sw)=>`M${at(a,1,-h/2).join(" ")}A${rx} ${ry} 0 ${Math.abs(z-a)>180?1:0} ${sw} ${at(z,1,-h/2).join(" ")}V${at(z,1,h/2)[1]}A${rx} ${ry} 0 ${Math.abs(z-a)>180?1:0} ${1-sw} ${at(a,1,h/2).join(" ")}Z`;
   let g=e(cx,cy+h/2+7,rx+16,ry+13,"#1b2328",0).replace("<ellipse",'<ellipse opacity=".07"')+p(wall(-166,0,1),grd("h","#b2ecbb","#ebfbee","#b9efc2"),.95)+l([...Array(12)].map((_,i)=>{ const a=-158+i*13.6; return `M${at(a,.997,-h/2+3).join(" ")}V${at(a,1,h/2-3)[1]}`; }).join(""),"#69c97a",1.1,.55);
