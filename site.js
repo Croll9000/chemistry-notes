@@ -32788,12 +32788,12 @@ const peTwo=(o={})=>{ const W=450,H=300,x0=44,xa=56,xm=250,xb=W-14; let s=axes(W
   s+=`<path d="M${xa} ${Yr}H${xb-30}" stroke="${GRAY}" stroke-width="1.2" stroke-dasharray="4 4"/><path d="${pathY(u=>hump(u,Yr,yUn,yP),xa,xb)}" fill="none" stroke="${INK}" stroke-width="3"/>`;
   s+=`<path d="${pathY(u=>hump(u,Yr,yC1,yV),xa,xm)}${pathY(u=>hump(u,yV,yC2,yP),xm,xb).replace("M","L")}" fill="none" stroke="${GREEN}" stroke-width="3" stroke-dasharray="7 5"/>`;
   s+=t(xa,Yr+20,"2H₂O₂",{fs:15.5,a:"start",math:false})+t(xb,yP+22,"2H₂O + O₂",{fs:15.5,a:"end",math:false})+t(302,52,"no catalyst",{fs:15.5,a:"start",c:INK})+t(196,216,"with iodide",{fs:15.5,a:"end",c:GREEN});
-  s+=eaArrow(64,Yr,yUn,246)+eaArrow(80,Yr,yC1,153)+t(56,41,"75 kJ/mol",{fs:14,a:"start",c:INK,math:false})+t(84,64,"56 kJ/mol",{fs:12.5,a:"start",c:GREEN,math:false})+(o.dot?"":acDot(246,yUn)+acDot(153,yC1)+acDot(343,yC2));
+  s+=eaArrow(58,Yr,yUn,246)+eaArrow(72,Yr,yC1,153)+t(51,41,"75 kJ/mol",{fs:14,a:"start",c:INK,math:false})+t(79,64,"56 kJ/mol",{fs:12.5,a:"start",c:GREEN,math:false})+(o.dot?"":acDot(246,yUn)+acDot(153,yC1)+acDot(343,yC2));
   if(o.lab) s+=t(152,164,"step 1",{fs:14,c:GREEN})+t(322,204,"step 2",{fs:14,c:GREEN})+t(xm-6,yV+22,"H₂O + IO⁻",{fs:12.5,c:GREEN,math:false});
   if(o.dot) s+=`<circle cx="${f1(o.dot[0])}" cy="${f1(o.dot[1])}" r="8" fill="${RED}" stroke="#000" stroke-width="1.5"/>`;
   return T.svg(W,H,s,"Potential energy diagram for the breakdown of hydrogen peroxide. Without a catalyst there is one tall hill. With iodide there are two smaller hills, one for each step. Blue arrows show an activation energy of 75 kilojoules per mole without a catalyst and 56 with iodide. The diagram is not drawn to scale."); };
 /* activation energy: a thin blue arrow with two heads to the left of the peak, from the start of the step up to a dashed line at the height of the peak. A dot marks the activated complex. */
-const eaArrow=(x,y0,y1,xp)=>`<path d="M${x-8} ${y1}H${xp}" stroke="${GRAY}" stroke-width="1.2" stroke-dasharray="4 4"/>`+T.arrow(x,(y0+y1)/2,x,y0,BLUE,1.8,8)+T.arrow(x,(y0+y1)/2,x,y1,BLUE,1.8,8), acDot=(x,y)=>`<circle cx="${x}" cy="${y}" r="5" fill="${INK}"/>`;
+const eaArrow=(x,y0,y1,xp)=>`<path d="M${x-8} ${y1}H${xp}" stroke="${GRAY}" stroke-width="1.2" stroke-dasharray="4 4"/>`+T.arrow(x,(y0+y1)/2,x,y0-4,BLUE,1.8,8)+T.arrow(x,(y0+y1)/2,x,y1,BLUE,1.8,8), acDot=(x,y)=>`<circle cx="${x}" cy="${y}" r="5" fill="${INK}"/>`;
 X.eaArrow=eaArrow; X.acDot=acDot;
 /* one hill with and without platinum, to scale for one mole of H2O2: 75 and 49 kJ, heat of reaction -98 kJ */
 X.figOne=()=>{ const W=450,H=300,x0=44,xa=56,xb=W-14,xp=246,Y=v=>130-v; let s=axes(W,H,x0,18,H-34,"Potential energy");
@@ -32991,7 +32991,7 @@ const ph=u=>u<.44?[1,u/.44]:u<=.56?[0,(u-.44)/.12]:[2,(u-.56)/.44];
 const at=u=>{ const [k,v]=ph(u); return k===1?[mix(X0,XM-12,v),hump(v,YR,Y1,YI)]:k===0?[mix(XM-12,XM+12,v),YI]:[mix(XM+12,XE,v),hump(v,YI,Y2,YP)]; };
 M.at=at;
 const SP={r:[X0+8,YR],a1:[145,Y1],i:[XM,YI],a2:[347,Y2],p:[XE-8,YP]};
-const pe=(o={})=>{ const W=450,H=300, ea=o.lab?X.eaArrow(74,YR,Y1,145)+X.eaArrow(272,YI,Y2,347):"", dots=o.lab?X.acDot(145,Y1)+X.acDot(347,Y2):""; let d=""; for(let i=0;i<=200;i++){ const p=at(i/200); d+=(i?"L":"M")+f1(p[0])+" "+f1(p[1]); }
+const pe=(o={})=>{ const W=450,H=300, ea=o.lab?X.eaArrow(68,YR,Y1,145)+X.eaArrow(268,YI,Y2,347):"", dots=o.lab?X.acDot(145,Y1)+X.acDot(347,Y2):""; let d=""; for(let i=0;i<=200;i++){ const p=at(i/200); d+=(i?"L":"M")+f1(p[0])+" "+f1(p[1]); }
   let s=`<path d="M44 14V266H440" fill="none" stroke="${INK}" stroke-width="2.2"/><text x="18" y="140" transform="rotate(-90 18 140)" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="15.5" font-weight="700" fill="${INK}">Potential energy</text>`+t(242,290,"Reaction coordinate",{fs:15.5})+ea+`<path d="${d}" fill="none" stroke="${INK}" stroke-width="3"/>`+dots;
   s+=t(X0,YR+25,"2NO₂ + CO",{fs:15.5,a:"start",math:false})+t(XM,YI+27,"NO₃ + NO + CO",{fs:15.5,math:false})+t(XE-32,YP+20,"NO + NO₂ + CO₂",{fs:15.5,a:"end",math:false});
   if(o.lab) s+=t(145,Y1-12,"activated complex",{fs:13,c:ORG})+t(145,Y1-28,"Step 1",{fs:13,w:800})+t(347,Y2-12,"activated complex",{fs:13,c:ORG})+t(347,Y2-28,"Step 2",{fs:13,w:800})+t(XM,YI+45,"intermediate: NO₃",{fs:13,c:BLUE,math:false});
