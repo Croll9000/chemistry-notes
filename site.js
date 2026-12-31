@@ -7422,26 +7422,26 @@ const ENV={fill:"#eef3f7",stroke:"#7f97a6"};
 R.ENV=ENV;
 const supq=q=>`${Math.abs(q)===1?"":Math.abs(q)}${q>0?"+":"−"}`;
 /* one ion: its atoms around its first (central) atom; "ref" = the outer atom that faces the partner ion */
-const ionGeom=f=>{ const atoms=R.layoutMol(f).map(a=>({s:a.s,x:a.x,y:a.y})); const c0={x:atoms[0].x,y:atoms[0].y}; atoms.forEach(a=>{ a.x-=c0.x; a.y-=c0.y; });
+const ionGeom=f=>{ const atoms=R.layoutMol(f).map(a=>({s:a.s,x:a.x,y:a.y})); const c0={x:atoms[0].x,y:atoms[0].y}; if(f==="OH"){ c0.x=(atoms[0].x+atoms[1].x)/2; c0.y=(atoms[0].y+atoms[1].y)/2; } atoms.forEach(a=>{ a.x-=c0.x; a.y-=c0.y; });
   const poly=atoms.length>1, ring=poly?Math.max(...atoms.map(a=>Math.hypot(a.x,a.y)+R.rad(a.s)))+1.5:R.rad(atoms[0].s);
   const ref=poly?atoms[1]:null, refA=ref?Math.atan2(ref.y,ref.x):0, away=f==="OH"; return {atoms,R:ring,poly,refA,away}; };
 const rot=(g,th)=>{ if(!g.poly) return g.atoms.map(a=>({...a})); const d=(g.away?th+Math.PI:th)-g.refA, c=Math.cos(d), s=Math.sin(d); return g.atoms.map(a=>({s:a.s,x:a.x*c-a.y*s,y:a.x*s+a.y*c})); };
-/* move an ion out from (cx,cy) along angle th until none of its atoms overlap atoms already placed (they just touch) */
-const touch=(placed,rel,cx,cy,th)=>{ const ux=Math.cos(th), uy=Math.sin(th);
-  for(let d=0;d<200;d+=.5){ const x=cx+ux*d, y=cy+uy*d; let ok=true;
+/* move an ion out from (cx,cy) along angle th until none of its atoms overlap atoms already placed (they just touch). The dashed circle of a polyatomic ion holds only that ion */
+const touch=(placed,rel,cx,cy,th,rings=[],r=0,lone=false)=>{ const ux=Math.cos(th), uy=Math.sin(th);
+  for(let d=0;d<200;d+=.5){ const x=cx+ux*d, y=cy+uy*d; let ok=rings.every(o=>(lone&&!o.poly)||Math.hypot(x-o.x,y-o.y)>=o.r+r+1);
     for(const a of rel){ for(const b of placed){ if(Math.hypot(x+a.x-b.x,y+a.y-b.y)<R.rad(a.s)+R.rad(b.s)-1.5){ ok=false; break; } } if(!ok) break; }
     if(ok) return [x,y]; } return [cx+ux*200,cy+uy*200]; };
 const memo={};
 R.unitLayout=f=>{ if(f in memo) return memo[f]; const I=R.ions(f); if(!I){ memo[f]=null; return null; }
-  const cat=I[0], an=I[1], gC=ionGeom(cat.f), gA=ionGeom(an.f), pos=[], placed=[];
-  const put=(ion,g,x,y,th)=>{ const atoms=rot(g,th).map(a=>({s:a.s,x:a.x+x,y:a.y+y})); placed.push(...atoms); pos.push({f:ion.f,q:ion.q,g,x,y,atoms}); };
-  if(cat.n===1&&an.n===1){ put(cat,gC,0,0,0); const [x,y]=touch(placed,rot(gA,Math.PI),0,0,0); put(an,gA,x,y,Math.PI); }
+  const cat=I[0], an=I[1], gC=ionGeom(cat.f), gA=ionGeom(an.f), pos=[], placed=[], rings=[];
+  const put=(ion,g,x,y,th)=>{ const atoms=rot(g,th).map(a=>({s:a.s,x:a.x+x,y:a.y+y})); placed.push(...atoms); rings.push({x,y,r:g.R,poly:g.poly}); pos.push({f:ion.f,q:ion.q,g,x,y,atoms}); };
+  if(cat.n===1&&an.n===1){ put(cat,gC,0,0,0); const [x,y]=touch(placed,rot(gA,Math.PI),0,0,0,rings,gA.R,!gA.poly); put(an,gA,x,y,Math.PI); }
   else if(cat.n===1||an.n===1){ /* the single ion in the middle, the others around it */
     const one=cat.n===1?[cat,gC]:[an,gA], many=cat.n===1?[an,gA]:[cat,gC], n=many[0].n, ang={2:[180,0],3:[180,0,90],4:[180,0,90,270]}[n]||[180,0,90,270,45,135];
-    put(one[0],one[1],0,0,ang[0]*D); for(let i=0;i<n;i++){ const th=ang[i]*D, back=th+Math.PI, [x,y]=touch(placed,rot(many[1],back),0,0,th); put(many[0],many[1],x,y,back); } }
+    put(one[0],one[1],0,0,ang[0]*D); for(let i=0;i<n;i++){ const th=ang[i]*D, back=th+Math.PI, [x,y]=touch(placed,rot(many[1],back),0,0,th,rings,many[1].R,!many[1].poly); put(many[0],many[1],x,y,back); } }
   else { /* zig-zag chain that alternates + and − ions, starting with the larger group */
     const big=cat.n>=an.n?[cat,gC]:[an,gA], small=cat.n>=an.n?[an,gA]:[cat,gC], N=cat.n+an.n;
-    put(big[0],big[1],0,0,-30*D); for(let i=1;i<N;i++){ const [ion,g]=i%2?small:big, th=(i%2?30:-30)*D, prev=pos[i-1], back=th+Math.PI, [x,y]=touch(placed,rot(g,back),prev.x,prev.y,th); put(ion,g,x,y,back); } }
+    put(big[0],big[1],0,0,-30*D); for(let i=1;i<N;i++){ const [ion,g]=i%2?small:big, th=(i%2?30:-30)*D, prev=pos[i-1], back=th+Math.PI, [x,y]=touch(placed,rot(g,back),prev.x,prev.y,th,rings,g.R,!g.poly); put(ion,g,x,y,back); } }
   /* charge labels: a small tag outside each ion where it does not cover any atom */
   const hitC=(bx,by,w,h,cx,cy,r)=>{ const qx=Math.max(bx-w,Math.min(cx,bx+w)), qy=Math.max(by-h,Math.min(cy,by+h)); return Math.hypot(qx-cx,qy-cy)<r+.5; };
   pos.forEach(p=>{ const w=(supq(p.q).length*5.6+6)/2, h=6.5; let best=null;
@@ -7745,7 +7745,7 @@ S.AV=6.02e23; S.AVH=`6.02 × ${S.sup(23)}`;
 (function(){ const A=window.AS, S=A&&A.U6; if(!S) return; const L=A.U0;
 const EQ={
   av:(sp)=>({id:"av-"+sp,a:[1,"1","mol",sp],b:[S.AV,S.AVH,S.pword(sp),sp]}),
-  mm:(sp)=>{ const m=S.mm(sp); return {id:"mm-"+sp,a:[1,"1","mol",sp],b:[m,S.num(m,m>=100?5:4).replace(/,/g,""),"g",sp]}; },
+  mm:(sp)=>{ const m=S.mm(sp); return {id:"mm-"+sp,a:[1,"1","mol",sp],b:[m,S.num(m,m>=100?5:m>=10?4:3).replace(/,/g,""),"g",sp]}; },
   mv:(sp)=>({id:"mv-"+sp,a:[1,"1","mol",sp],b:[22.4,"22.4","L",sp]}),
   ratio:(ca,A1,cb,B1)=>({id:"r-"+A1+"-"+B1,a:[ca,String(ca),"mol",A1],b:[cb,String(cb),"mol",B1]}),
   kg:(sp)=>({id:"kg-"+sp,a:[1,"1","kg",sp],b:[1000,S.sup(3),"g",sp]}),
@@ -7780,7 +7780,7 @@ S.Converter=function(host,o){ let done=0, mode="easy";
     $("map").innerHTML=`<div class="s6-road">${P0.map.map((t,i)=>`${i?`<span class="s6-ar">→</span>`:""}<span class="s6-st" data-i="${i}">${S.qIcon(us[i]||"mol",24)}<span>${t}</span></span>`).join("")}</div>`; };
   const needMM=()=>o.mmStep===false||(o.mmFrom2&&mode==="easy")? [] : [...new Set(P0.path.filter(e=>e.id.startsWith("mm-")).map(e=>e.a[3]))];
   /* the equivalences, with any molar mass the student calculated in place of the table value */
-  const curEqs=()=>eqs.map(e=>{ if(!e.id.startsWith("mm-")||!P0.need.includes(e.a[3])) return e; const v=P0.mmv[e.a[3]]; return v==null? Object.assign({},e,{hide:true}) : Object.assign({},e,{b:[v,S.num(v,v>=100?5:4).replace(/,/g,""),"g",e.b[3]]}); });
+  const curEqs=()=>eqs.map(e=>{ if(!e.id.startsWith("mm-")||!P0.need.includes(e.a[3])) return e; const v=P0.mmv[e.a[3]]; return v==null? Object.assign({},e,{hide:true}) : Object.assign({},e,{b:[v,S.num(v,v>=100?5:v>=10?4:3).replace(/,/g,""),"g",e.b[3]]}); });
   function chips(){ $("eqs").innerHTML=curEqs().map(e=>`<span class="e">${S.q(e.a[1],e.a[2],e.a[3])} = ${e.hide?`<b class="s6-qm">?</b>&thinsp;${S.u("g",e.b[3])}`:S.q(e.b[1],e.b[2],e.b[3])}</span>`).join(""); }
   function next(){ g.fresh(); g.msg(""); H.reset(); P0=o.make(lvl); P0.k=P0.path.length; P0.mmv={}; P0.need=needMM();
     $("q").innerHTML=P0.text; roadmap(); $("flair").innerHTML="";
@@ -7805,10 +7805,10 @@ S.Converter=function(host,o){ let done=0, mode="easy";
       if(!MK("m",!!m&&S.amIs(e,m.v))){ g.lose(); H.miss("mm"+sp,S.amMiss(e,m&&m.v),mmHelp(c)); return; }
       const pi=tr.querySelector('input[data-k="p"]'); if(pi){ const r=S.chk(pi.value,n.v*m.v,{tol:.002,minSf:1}); if(!MK("p",r===true)){ g.lose(); H.miss("mm"+sp,typeof r==="string"?`${e} row: ${r}`:`${e} row: recheck the multiplication. Multiply the number of atoms by the atomic mass.`,mmHelp(c)); return; } tot+=A.parseTyped(pi.value).v; } else tot+=n.v*m.v; }
     A.$$("input",c)[0].dispatchEvent(new Event("input")); const sm=A.parseTyped(c.querySelector('[data-k="sum"]').value); if(!A.markBox(c.querySelector('[data-k="sum"]'),!!sm&&(Math.abs(sm.v-tot)<=.02+tot*1e-4||S.tenth(sm.v,tot)||sm.v===Math.round(tot)))){ g.lose(); H.miss("mm"+sp,"Add up the last column to get the molar mass.",mmHelp(c)); return; }
-    P0.mmv[sp]=+sm.v; H.ok("mm"+sp); c.classList.add("ok"); A.$$("input,button",c).forEach(x=>x.disabled=true); c.querySelector(".s6-mmh").innerHTML=`✔ Molar mass of ${S.f(sp)} = ${S.num(sm.v,sm.v>=100?5:4).replace(/,/g,"")} g/mol`;
+    P0.mmv[sp]=+sm.v; H.ok("mm"+sp); c.classList.add("ok"); A.$$("input,button",c).forEach(x=>x.disabled=true); c.querySelector(".s6-mmh").innerHTML=`✔ Molar mass of ${S.f(sp)} = ${S.num(sm.v,sm.v>=100?5:sm.v>=10?4:3).replace(/,/g,"")} g/mol`;
     chips(); if(P0.need.every(x=>P0.mmv[x]!=null)){ g.msg("✔ Molar mass done. Now set up the conversion.","good"); buildSetup(); } else g.msg(`✔ ${S.f(sp)} done. Now the next molar mass.`,"good"); }
   /* step 2: the setup and the answer. A molar mass can be the student's own value or the one from the table, also rounded */
-  const qn=sd=>{ const [n,,u,sp]=sd, q={t:A.HELP.t(n),u,s:sp||undefined}; if(u==="g"&&sp&&n!==1000){ const m=S.mm(sp); q.t=S.num(n,n>=100?5:4).replace(/,/g,""); q.or=[...S.mmAlt(sp),m-.01,m+.01].map(x=>+x.toFixed(2)); } return q; };
+  const qn=sd=>{ const [n,,u,sp]=sd, q={t:A.HELP.t(n),u,s:sp||undefined}; if(u==="g"&&sp&&n!==1000){ const m=S.mm(sp); q.t=S.num(n,n>=100?5:n>=10?4:3).replace(/,/g,""); q.or=[...S.mmAlt(sp),m-.01,m+.01].map(x=>+x.toFixed(2)); } return q; };
   function buildSetup(){ if(!P0) return; const wait=P0.need.some(sp=>P0.mmv[sp]==null); $("eqs").closest(".da-step").hidden=mode==="hard"; { const N=[...(mode==="hard"?[]:["eqs"]),...(P0.need.length?["smm"]:[]),"s2"]; N.forEach((k,i)=>{ $(k).closest(".da-step").querySelector("h4 b").textContent=i+1; }); } $("su").innerHTML=wait?`<p class="muted" style="margin:0">Find the molar mass first.</p>`:""; if(wait) return;
     const pl=plan(), [gv,gu,gs]=P0.given, ce=curEqs().filter(e=>!e.hide), sf=P0.sf||3, gt=S.num(gv,sf).replace(/,/g,"");
     /* the mole ratios of the whole reaction are true too */
@@ -32296,7 +32296,7 @@ S.RatioPick=function(host){ let done=0;
   const $=r=>g.stage.querySelector(`[data-r="${r}"]`); let cur=null;
   function next(){ g.fresh(); g.msg(""); H.reset(); const e=pickA(S.RXN), all=e.r.concat(e.p); let i=Math.floor(Math.random()*all.length), j; do{ j=Math.floor(Math.random()*all.length); } while(j===i);
     $("eq").innerHTML=S.eqHTML(e); $("ask").innerHTML=`What is the mole ratio of ${S.f(all[i])} to ${S.f(all[j])}?`;
-    const ans=`${e.c[i]}:${e.c[j]}`, back=`${e.c[j]}:${e.c[i]}`, opts=new Set([ans,back]); all.forEach((f,k)=>{ if(k!==i) opts.add(`${e.c[i]}:${e.c[k]}`); }); opts.add(`1:1`); ["1:2","2:1","1:3","3:1","2:3"].forEach(t=>opts.add(t)); const val=t=>{ const [a,b]=t.split(" : "); return a/b; }; const L=A.shuffle([...opts].filter(t=>t===ans||Math.abs(val(t)-val(ans))>1e-9).slice(0,4));
+    const ans=`${e.c[i]}:${e.c[j]}`, back=`${e.c[j]}:${e.c[i]}`, opts=new Set([ans,back]); all.forEach((f,k)=>{ if(k!==i) opts.add(`${e.c[i]}:${e.c[k]}`); }); opts.add(`1:1`); ["1:2","2:1","1:3","3:1","2:3"].forEach(t=>opts.add(t)); const val=t=>{ const [a,b]=t.split(":"); return a/b; }; const L=A.shuffle([...opts].filter(t=>t===ans||Math.abs(val(t)-val(ans))>1e-9).slice(0,4));
     cur={e,i,j,ans}; $("pic").innerHTML="";
     const showPic=()=>{ $("pic").innerHTML=`<div class="r5-pl">${all.map((f,k)=>`${k===e.r.length?`<span class="r5-ar">→</span>`:k?`<span class="r5-op">+</span>`:""}<div class="r5-pc" style="${k===i||k===j?"border:2.5px solid #F28C28;background:#fff8ee":"opacity:.55"}"><div class="r5-pn">${e.c[k]} ${R.pnames(f,e.c[k])}</div>${R.molBox(f,e.c[k],{w:R.ions(f)?150:120,h:90,max:1.3})}</div>`).join("")}</div>`; };
     A.DRILL.choice(g,H,$("o"),{options:L.map(t=>({html:t,v:t,ok:t===ans})),
