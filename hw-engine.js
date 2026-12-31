@@ -23,7 +23,7 @@
               Correct boxes lock. The others get a second try for half credit. A spelling mistake gets a prompt.
      dot      q: a question for AS.DOT.check (see lewis-builder.js), such as {want:["H2O"]}, at: where each molecule goes in the correct drawing, ex
      build    q: a question for AS.BUILD (see answer-builders.js, which needs atom-base.js here), lv: 1, 2 or 3, ex
-     ions     q: a question for AS.IONS (see ion-builder.js, which also needs lewis-builder.js), such as {f: "CaCl2", do: ["ions", "formula"]}, lv: 1, 2 or 3, ex
+     task     q: a question for AS.SHELL (see builder-shell.js), such as {type: "ions", f: "CaCl2"}, {type: "sort", ...} or {type: "rank", ...}, lv: 1, 2 or 3, ex
      graph    q: a question for AS.GRAPH (see graph-builder.js), ex. Each part of the graph is worth 1 point.
      write    parts: [key points], sample. The student writes, then compares. It is not graded. */
 var HW=(function(){
@@ -181,7 +181,7 @@ function fresh(){return{stu:null,set:0,try:1,part:0,q:{},t:0,last:0,qs:{},res:{}
 function st(id){return S.q[id]||(S.q[id]={});}
 /* each question can come from a different set, so missed questions can be redone with new numbers */
 function build(){var all=[0,1,2].map(C.questions);Q=all[S.set].map(function(q,i){var t=S.qs[q.id];return all[t==null?S.set:t][i];});}
-function maxPts(q){return q.pts||(q.type==="graph"?4-(q.q.given||[]).length:{mc:1,calc:1,balance:1,formula:1,setup:2,model:2,table:2,dot:2,build:2,ions:2,write:0}[q.type]);}
+function maxPts(q){return q.pts||(q.type==="graph"?4-(q.q.given||[]).length:{mc:1,calc:1,balance:1,formula:1,setup:2,model:2,table:2,dot:2,build:2,task:2,write:0}[q.type]);}
 function qDone(q){return !!st(q.id).d;}
 function qPts(q){return st(q.id).pts||0;}
 function total(){return Q.reduce(function(a,q){return a+qPts(q);},0);}
@@ -419,10 +419,10 @@ var TYPES={
   grade:function(){return s.dr?AS.BUILD.grade(q.q,s.dr,q.lv):{wait:1,msg:q.q.type==="bohr"?"Add particles to the model first.":"Write the equation first."};},
   show:function(h,mine){h.innerHTML=AS.BUILD.figure(mine?s.dr:AS.BUILD.build(q.q,q.lv),q.q,q.lv);h.classList.add("bld");},
   pad:function(h,on){AS.BUILD.pad(h,{q:q.q,state:s.dr,onChange:on,level:q.lv});}});},
- ions:function(q,s,c){drawing(q,s,c,{on:window.AS&&AS.IONS,word:"model",
-  grade:function(){return AS.IONS.grade(q.q,s.dr||{},q.lv);},
-  show:function(h,mine){h.innerHTML=AS.IONS.figure(mine?s.dr:AS.IONS.build(q.q),q.q);h.classList.add("ldb");},
-  pad:function(h,on){h.classList.add("ldb");var p=AS.IONS.pad(h,{q:q.q,state:s.dr,onChange:on,level:q.lv});if(s.m==="no"&&!s.ed&&(s.bad||[]).length)p.say("bad","The part to look at is marked in red.",s.bad);}});},
+ task:function(q,s,c){var X=window.AS&&AS.SHELL,W={ions:"model",sort:"answer",rank:"answer",light:"diagram",flow:"flowchart"};drawing(q,s,c,{on:X,word:W[q.q.type]||"answer",
+  grade:function(){var r=X.grade(q.q,s.dr||undefined,q.lv);if(!r.ok&&s.n&&r.look)r.msg+=" "+r.look;r.msg=X.rich(r.msg);return r;},
+  show:function(h,mine){h.innerHTML=X.figure(mine?s.dr:X.build(q.q,q.lv),q.q,q.lv);h.classList.add("ldb");},
+  pad:function(h,on){h.classList.add("ldb");var p=X.pad(h,{q:q.q,state:s.dr,onChange:on,level:q.lv});if(s.m==="no"&&!s.ed&&(s.bad||[]).length)p.say("bad","The part to look at is marked in red.",s.bad);}});},
  graph:function(q,s,c){
   var P=window.AS&&AS.GRAPH,api=null,of=maxPts(q),chk=s.d||!P?null:btn("chk","Check",function(){
    if(api)s.dr=api.value();if(!s.dr||!(s.dr.pts||[]).length&&!(s.dr.sc&&(s.dr.sc.x||s.dr.sc.y))){s.ask=1;repaint(q);return;}
@@ -550,19 +550,28 @@ function copyText(t,done){
 
 /* ---- Reference Tables and calculator: windows that open over any question ---- */
 var WIN={};
-function toggle(k){var w=WIN[k]||(WIN[k]=k==="rt"?tables():calculator());w.hidden=!w.hidden;if(!w.hidden)place(w,w.offsetLeft,w.offsetTop);}
+function toggle(k){var w=WIN[k]||(WIN[k]=k==="rt"?tables():calculator());w.hidden=!w.hidden;if(!w.hidden)whole(w);}
+function whole(w){place(w,w.offsetLeft,Math.min(w.offsetTop,innerHeight-w.offsetHeight-8));}
 function place(w,x,y){w.style.left=Math.max(8,Math.min(innerWidth-w.offsetWidth-8,x))+"px";w.style.top=Math.max(8,Math.min(innerHeight-60,y))+"px";}
 function windowBox(id,title,x,y){
  var w=el("div","win"),h=el("div","wh","<span>"+title+"</span>");w.id=id;w.hidden=true;w.setAttribute("role","dialog");w.setAttribute("aria-label",title);h.append(btn("","Close",function(){w.hidden=true;}));w.append(h,el("div","wb"));document.body.append(w);w.style.left=x+"px";w.style.top=y+"px";
  h.onpointerdown=function(e){if(e.target.closest("button"))return;var dx=e.clientX-w.offsetLeft,dy=e.clientY-w.offsetTop;h.setPointerCapture(e.pointerId);h.onpointermove=function(m){place(w,m.clientX-dx,m.clientY-dy);};h.onpointerup=h.onpointercancel=function(){h.onpointermove=null;};};
  return w;
 }
+/* the tab in the bottom right corner of a window: drag it with a mouse, a finger or a pen, or use the arrow keys, to change the size */
+function sizer(w){
+ var g=btn("wz",'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5L5 21M21 12L12 21M21 19L19 21"/></svg>',function(){});g.title="Drag to change the size";g.setAttribute("aria-label","Change the size of the window with the arrow keys");
+ function size(a,b){w.style.width=Math.max(280,Math.min(innerWidth-w.offsetLeft-8,a))+"px";w.style.height=Math.max(240,Math.min(innerHeight-w.offsetTop-8,b))+"px";w.classList.add("sized");}
+ g.onpointerdown=function(e){if(e.button)return;e.preventDefault();g.focus({preventScroll:true});var a=w.offsetWidth-e.clientX,b=w.offsetHeight-e.clientY;g.setPointerCapture(e.pointerId);g.onpointermove=function(m){size(a+m.clientX,b+m.clientY);};g.onpointerup=g.onpointercancel=function(){g.onpointermove=null;};};
+ g.onkeydown=function(e){var d={ArrowLeft:[-30,0],ArrowRight:[30,0],ArrowUp:[0,-30],ArrowDown:[0,30]}[e.key];if(d){e.preventDefault();size(w.offsetWidth+d[0],w.offsetHeight+d[1]);}};
+ w.append(g);
+}
 function tables(){
  var w=windowBox("rt","Reference Tables",16,60),b=w.lastChild,bar=el("div","wbar"),sc=el("div","rts"),im=el("img"),page=1,zoom=innerWidth<700?200:100;
  sc.tabIndex=0;sc.append(im);
  function draw(){bar.innerHTML="";bar.append("Page");[1,2,3,4].forEach(function(p){var x=btn("",p,function(){page=p;sc.scrollTop=0;draw();});x.setAttribute("aria-pressed",p===page);x.setAttribute("aria-label","Page "+p);bar.append(x);});bar.append(" Zoom");[100,150,200].forEach(function(z){var x=btn("",z+"%",function(){zoom=z;draw();});x.setAttribute("aria-pressed",z===zoom);bar.append(x);});
   im.src="ref-tables-"+page+".png";im.alt="Reference Tables for Physical Science: Chemistry, 2025 Edition, page "+page;im.style.width=zoom+"%";}
- draw();b.append(bar,sc);return w;
+ im.onload=function(){if(!w.hidden&&!w.classList.contains("sized"))whole(w);};draw();b.append(bar,sc);sizer(w);return w;
 }
 /* a small expression reader, so nothing the student types is run as code */
 function evaluate(t){

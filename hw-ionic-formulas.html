@@ -7,7 +7,7 @@
 <title>Homework: Ionic Formulas and Names</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600;700;800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="hw.css?v=71002cb6b8">
+<link rel="stylesheet" href="hw.css?v=b878b3b996">
 <link rel="stylesheet" href="lewis-builder.css?v=45c4422d07">
 </head>
 <body>
@@ -26,8 +26,9 @@ window.SAVE_LINK={key:"hw-ionic-formulas-v1",after:"header.top",
 <script src="particle-base.js?v=263dcadf6d"></script>
 <script src="particle-kit.js?v=5c6f16656c"></script>
 <script src="lewis-builder.js?v=d58d95457a"></script>
-<script src="ion-builder.js?v=97030f4b04"></script>
-<script src="hw-engine.js?v=a81742d86a"></script>
+<script src="builder-shell.js?v=f21933d7b9"></script>
+<script src="ion-builder.js?v=0548c8c134"></script>
+<script src="hw-engine.js?v=e41a451bee"></script>
 <script>
 (function(){
 var M=HW.M,f=function(x){return M(HW.fm(x));},nuc=HW.nuc;
@@ -83,7 +84,7 @@ function questions(t){
  (function(){function g(s){var m=/^([A-Z][a-z]?)(\d?[+-])$/.exec(s);return ch(m[1],m[2]);}
  tb(1,"Easy","Ionic Formulas and Names","How many of each ion make a total charge of zero? Use the numbers to write the formula.",["Ions","Number of positive ions","Number of negative ions","Formula"],w.map(function(x){return[g(x[0])+" and "+g(x[1]),I(x[2],"Use the smallest number of ions that makes the total charge zero.",[[x[3],"The numbers may be switched. Multiply each charge by the number of ions and add."]]),I(x[3],"Use the smallest number of ions that makes the total charge zero.",[[x[2],"The numbers may be switched. Multiply each charge by the number of ions and add."]]),FO(x[4],"The number of each ion becomes its subscript. The number 1 is not written.")];}),"The number of each ion becomes its subscript in the formula.",{pts:3});})();
  w=p([["calcium","chlorine","CaCl2"]],[["sodium","sulfur","Na2S"]],[["aluminum","fluorine","AlF3"]])[0];
- add({part:1,level:"Easy",topic:"Ionic Formulas and Names",type:"ions",stem:"Build the compound made of "+w[0]+" and "+w[1]+". Then write its formula.",q:{f:w[2]},lv:1,ex:"The number of each ion on the board is its subscript in the formula."});
+ add({part:1,level:"Easy",topic:"Ionic Formulas and Names",type:"task",stem:"Build the compound made of "+w[0]+" and "+w[1]+". Then write its formula.",q:{type:"ions",f:w[2]},lv:1,ex:"The number of each ion on the board is its subscript in the formula."});
  var CROSS="The total positive charge has to equal the total negative charge.";
  w=p([["Al","3+","S","2-","Al2S3","AlS"],["Ba","2+","Br","-","BaBr2","BaBr"],["Mg","2+","N","3-","Mg3N2","MgN"]],[["Ca","2+","P","3-","Ca3P2","CaP"],["Al","3+","F","-","AlF3","AlF"],["Li","+","O","2-","Li2O","LiO"]],[["Sr","2+","Cl","-","SrCl2","SrCl"],["Al","3+","Se","2-","Al2Se3","AlSe"],["K","+","N","3-","K3N","KN"]]);
  add({part:1,level:"Medium",topic:"Ionic Formulas and Names",type:"table",pts:3,stem:"Write the formula of the compound that each pair of ions forms.",ins:"Type the formula. The subscripts form as you type.",cols:["Positive ion","Negative ion","Formula"],
@@ -107,7 +108,7 @@ function questions(t){
  w=p([["Na2SO4","sulfate"],["CaCO3","carbonate"],["NH4Cl","ammonium"]],[["KNO3","nitrate"],["Mg3(PO4)2","phosphate"],["Na2CO3","carbonate"]],[["(NH4)2S","ammonium"],["AlPO4","phosphate"],["Ca(NO3)2","nitrate"]]);
  tb(4,"Easy","Polyatomic Ions","Use the table of polyatomic ions above. Name the polyatomic ion in each compound.",["Formula","Polyatomic ion"],w.map(function(x){return[f(x[0]),W(x[1],"Look for the group of atoms in this formula in the table of polyatomic ions.")];}),"Look for a group of two or more atoms that stays together in the formula.");
  w=p(["calcium hydroxide","Ca(OH)2"],["ammonium sulfide","(NH4)2S"],["aluminum nitrate","Al(NO3)3"]);
- add({part:4,level:"Medium",topic:"Polyatomic Ions",type:"ions",stem:"Build "+w[0]+". Add the charge of each ion. Then write its formula.",q:{f:w[1]},lv:2,ex:"The parentheses show that the subscript belongs to the whole polyatomic ion."});
+ add({part:4,level:"Medium",topic:"Polyatomic Ions",type:"task",stem:"Build "+w[0]+". Add the charge of each ion. Then write its formula.",q:{type:"ions",f:w[1]},lv:2,ex:"The parentheses show that the subscript belongs to the whole polyatomic ion."});
  var PAR="Use parentheses when the formula has more than one of the same polyatomic ion.",G=[["ammonium","NH4","+"],["nitrate","NO3","-"],["carbonate","CO3","2-"],["sulfate","SO4","2-"],["phosphate","PO4","3-"]];
  w=p([["Ca(NO3)2","calcium nitrate",[["CaNO32",PAR],["CaNO3","The calcium ion has a charge of "+M("2+")+". One nitrate ion cannot balance it."]]],["Na3PO4","sodium phosphate",[["sodium phosphide","Phosphide is an ion of only phosphorus. Look for "+f("PO4")+" in the list of ions."]]]],
   [["(NH4)2S","ammonium sulfide",[["NH42S",PAR],["NH4S","The sulfide ion has a charge of "+M("2\u2212")+". One ammonium ion cannot balance it."]]],["K2CO3","potassium carbonate",[["potassium carbide","Carbide is an ion of only carbon. Look for "+f("CO3")+" in the list of ions."]]]],
