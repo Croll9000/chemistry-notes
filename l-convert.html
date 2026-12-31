@@ -7,12 +7,12 @@
 <title>Dimensional Analysis</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=9ef922f383">
+<link rel="stylesheet" href="site.css?v=06fb1cc8f7">
 <link rel="stylesheet" href="folds.css?v=59ff10f625">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 <link rel="stylesheet" href="setup.css?v=e87dd22e6b">
 <link rel="stylesheet" href="math-line.css?v=c3c2145db8">
-<link rel="stylesheet" href="work.css?v=e89cf371c0">
+<link rel="stylesheet" href="work.css?v=56b736f393">
 </head>
 <body>
 <style>
@@ -96,7 +96,7 @@
   <section class="note">
     <div class="tile"><h2>Two-Step Conversions</h2></div>
     <div class="body">
-      <p>Sometimes you will not know an equivalence directly between the units you are converting (like kilometers and centimeters). In that case, <span class="kr">convert to a common unit first</span>, which is the base unit. Your first conversion factor converts into the base unit, and your 2<sup>nd</sup> converts from the base unit into the desired unit.</p>
+      <p>Sometimes you will not know an equivalence directly between the units you are converting (like kilometers and centimeters). In that case, <span class="kr">convert to a common unit first</span>, which is the base unit. Your first conversion factor converts into the base unit, and your second converts from the base unit into the desired unit.</p>
       <div class="exbox">Example: How many centimeters are in 0.25 km?</div>
       <div class="center" id="ex-kmcm"></div>
       <div class="exbox">Example: Convert 66 micrometers to kilometers.</div>
@@ -127,7 +127,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=ff2dae046b"></script>
+<script src="site.js?v=0524147982"></script>
 <script src="title-cards.js?v=7760ef18ab"></script>
 <script src="folds.js?v=806e9dbe02"></script>
 <script src="math-line.js?v=bb5dccd09f"></script>
@@ -153,7 +153,7 @@ A.$("#ex-steps").innerHTML=A.U6.worked("Example: How many inches are in 2.00 mil
   [`Write down the given number and unit you wish to convert. <div class="s6-fnote">Here we are given 2.00 miles.</div>`,`${q("2.00","miles")}`],
   [`Identify the desired unit. <div class="s6-fnote">We wish to convert to inches.</div>`,`${q("2.00","miles")} &nbsp;&nbsp; = ___ ${un("inches")}`],
   [`Identify relevant equivalences. <div class="s6-fnote">These would have to be known or given in the problem.</div>`,`<span style="display:block;text-align:center;line-height:1.7">1 ${un("mile")} = 5280 ${un("feet")}<br>1 ${un("foot")} = 12 ${un("inches")}</span>`],
-  [`Set up the conversion factors. Place the given unit in the denominator and the desired unit in the numerator. <div class="s6-fnote">Miles go in the denominator of the 1<sup>st</sup> conversion factor to cancel it out. Then feet go in the denominator of the 2<sup>nd</sup> to cancel that.</div>`,`${q("2.00","miles")}${cf(5280,"feet",1,"mile")}${cf(12,"inches",1,"foot")} = ___ ${un("inches")}`],
+  [`Set up the conversion factors. Place the given unit in the denominator and the desired unit in the numerator. <div class="s6-fnote">Miles go in the denominator of the first conversion factor to cancel it out. Then feet go in the denominator of the second to cancel that.</div>`,`${q("2.00","miles")}${cf(5280,"feet",1,"mile")}${cf(12,"inches",1,"foot")} = ___ ${un("inches")}`],
   [`Cancel out units that are in both the numerator and denominator.`,`${q("2.00","miles",1)}${cf(5280,"feet",1,"mile",1,1)}${cf(12,"inches",1,"foot",0,1)} = ___ ${un("inches")}`],
   [`Multiply the given number by all numbers in the numerator, and divide by all numbers in the denominator.`,`2.00 × 5280 × 12 ÷ (1 × 1) = 126,720 → 127,000 ${un("inches")}`],
   [`Check to see that the final answer has the appropriate units.`,`The answer is in inches, the desired unit.`]]);

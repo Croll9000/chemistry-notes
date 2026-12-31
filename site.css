@@ -4318,3 +4318,23 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 @media(max-width:860px){.note .photos:is(:has(>figure:nth-child(4):last-child),:has(>figure:nth-child(5):last-child)){--n:2}}
 @media(max-width:560px){.note .photos,.note .photos:has(>figure){--n:1!important}}
 .art-parts{display:flex;flex-direction:column;align-items:center;gap:18px}.art-parts svg{display:block;height:auto}
+
+/* the key beside a formula: the same slanted math font as the formula, so symbols, words and units all match */
+.fbox~.mathbox,.fbox~.mathbox :is(span,i,b,.mv){font-family:var(--f-math);font-style:italic}
+.fbox~.mathbox{font-size:20px;line-height:1.4;padding:10px 14px;max-width:100%;box-sizing:border-box}
+.note .fbox~.mathbox .mv{font-size:1em}
+/* a fraction and the numbers beside it, such as × 100, line up with the equals sign */
+.fbox>span:has(>.cx-frac){position:relative;top:.1em}.fbox>span>.cx-frac{position:relative;top:-.1em}
+/* two formulas with a key each: the formulas share one width and so do the keys */
+.f-grid{display:grid;grid-template-columns:auto auto;align-items:stretch;gap:14px 18px}
+.f-grid>.fbox{justify-content:center}.f-grid>.mathbox{justify-content:center}
+@media(max-width:700px){.fbox~.mathbox{font-size:18px}.fbox{justify-content:center}.fbox>span:not([class]){white-space:normal;text-align:center}.f-grid{grid-template-columns:minmax(0,1fr)}.f-grid>.mathbox{justify-self:center;margin-bottom:6px}}
+/* every formula is in the slanted math font (see "every formula in the math font" in site.js) */
+.fm{font-family:var(--f-math);font-style:italic;font-size:1.09em}
+.fm .mth,.fm .vr,.fm .mv,.fm i,.fm-line .mth,.fm-line .vr{font-size:1em!important;color:inherit}
+.fm-line,.fm-line :not(.fm-chem,.fm-chem *,.ic,svg *){font-family:var(--f-math)!important;font-style:italic}
+.fm-line,.note .prose p.pr-eq.fm-line{font-size:20px}
+.fm-chem,.fm-chem *{font-style:normal!important}
+.fm-q{color:#C40000}
+@media(max-width:700px){.fm-line,.note .prose p.pr-eq.fm-line{font-size:18px}}
+.da-eqlist .fm-line{font-size:17.5px}
