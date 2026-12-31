@@ -173,7 +173,9 @@ const phase=(k,x,y,t)=>{ const c="#2E75D6", B=box(x,y,92,92,"#fff"); if(k==="s")
 /* a heating curve drawn as far as u, 0 to 1 */
 const HC=[[44,176],[84,142],[142,142],[196,88],[282,88],[318,52]], curve=(u,P=HC)=>{ let L=0, S=[]; for(let i=1;i<P.length;i++){ const d=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]); S.push(d); L+=d; } let r=u*L, d=`M${P[0]}`; for(let i=1;i<P.length&&r>0;i++){ const k=Math.min(1,r/S[i-1]); d+=`L${f(P[i-1][0]+(P[i][0]-P[i-1][0])*k)} ${f(P[i-1][1]+(P[i][1]-P[i-1][1])*k)}`; r-=S[i-1]; } return `<path d="${d}" fill="none" stroke="#c40000" stroke-width="4" stroke-linejoin="round"/>`; };
 const axes=(x,y)=>`<path d="M36 26V186H336" fill="none" stroke="${INK}" stroke-width="2.5"/>`+words(186,209,x,{fs:15,math:false})+`<g transform="translate(24 106) rotate(-90)">${words(0,0,y,{fs:15,math:false})}</g>`;
-const PD=`<path d="M36 186Q100 170 140 138" fill="none" stroke="#c40000" stroke-width="3.5"/><path d="M140 138Q240 112 300 52" fill="none" stroke="#c40000" stroke-width="3.5"/><path d="M140 138Q158 90 168 30" fill="none" stroke="#c40000" stroke-width="3.5"/>`;
+/* the same shape and colors as the diagrams on the page */
+const PD=(()=>{ const S=A.U7&&A.U7.PD; if(!S) return ""; const X=x=>f(36+x*300), Y=y=>f(186-y*160), {xt,yt,xc,yc}=S.P0, L=a=>a.map(([x,y])=>`L${X(x)} ${Y(y)}`).join(""), top=X(S.fus(1)), line=`fill="none" stroke="${INK}" stroke-width="3"`, dot=(x,y)=>`<circle cx="${X(x)}" cy="${Y(y)}" r="5.5" fill="#F2B705" stroke="${INK}" stroke-width="2"/>`;
+  return `<path d="M36 26H336V186H36Z" fill="#f5c9c9"/><path d="M${top} 26H${X(xc)}${L([[xc,yc]])}${L(S.vp.slice().reverse())}Z" fill="#bcd8f4"/><path d="M36 26H${top}${L([[xt,yt]])}${L(S.sb.slice().reverse())}V186Z" fill="#c4ebd2"/><path d="M${X(xc)} 26H336V${Y(yc)}H${X(xc)}Z" fill="#ddd0ee"/><path d="M${X(xc)} 26V${Y(yc)}H336" fill="none" stroke="#7030a0" stroke-width="1.5" stroke-dasharray="5 4"/><path d="M${L(S.sb).slice(1)}" ${line}/><path d="M${L(S.vp).slice(1)}" ${line}/><path d="M${X(xt)} ${Y(yt)}L${top} 26" ${line}/>${dot(xt,yt)}${dot(xc,yc)}<path d="M36 26V186H336" fill="none" stroke="${INK}" stroke-width="2.5"/>`; })();
 
 C["t-energy#spring"]={p:"Observe how the potential energy of two particles changes as they are pulled apart.",
   art:t=>{ const g=64+44*(.5-.5*Math.cos(t*1.5)), x=180-g, X=180+g, n=9; let d=`M${f(x+22)} 100`; for(let i=1;i<n*2;i++) d+=`L${f(x+22+(X-x-44)*i/(n*2))} ${i%2?84:116}`; return `<path d="${d}L${f(X-22)} 100" fill="none" stroke="#7a868d" stroke-width="3.5" stroke-linejoin="round"/>`+atom(x,100,26,"H")+atom(X,100,26,"H"); }};
@@ -190,11 +192,11 @@ C["t-temp#tri"]={p:"Compare the same temperature on the Celsius, Kelvin and Fahr
   art:t=>{ const u=.45+.3*Math.sin(t*1.2); return ["°C","K","°F"].map((k,i)=>thermo(80+i*100,24,120,u)+words(80+i*100,200,k,{fs:20,math:false})).join(""); }};
 
 C["t-diagrams#pdclick"]={p:"Identify what each region, line and point on a phase diagram represents.",
-  art:t=>axes("Temperature","Pressure")+PD+[[92,92,"?"],[222,64,"?"],[258,146,"?"]].map((q,i)=>show(go(t,.6+i*.6,1+i*.6),words(q[0],q[1]+10,q[2],{fs:32,math:false}))).join("")};
+  art:t=>axes("Temperature","Pressure")+PD+[[84,92,"?"],[206,72,"?"],[262,142,"?"]].map((q,i)=>show(go(t,.6+i*.6,1+i*.6),words(q[0],q[1]+10,q[2],{fs:32,math:false}))).join("")};
 C["t-diagrams#pd"]={p:"Determine how changing the temperature or the pressure changes the phase of a substance.",
   art:t=>{ const u=.5-.5*Math.cos(t*.9); return axes("Temperature","Pressure")+PD+`<path d="M80 82H300" stroke="#7a868d" stroke-width="2" stroke-dasharray="6 5"/><circle cx="${f(80+u*220)}" cy="82" r="10" fill="#1f8aa0" stroke="${INK}" stroke-width="2"/>`; }};
 C["t-diagrams#read"]={p:"Use a phase diagram to identify phases, points and phase changes.",
-  art:t=>axes("Temperature","Pressure")+PD+show(go(t,.6,1.1),`<path d="M196 84H288M276 74L290 84L276 94" fill="none" stroke="${INK}" stroke-width="4"/>`)+show(go(t,1.6,2.1),words(250,66,"?",{fs:32,math:false}))};
+  art:t=>axes("Temperature","Pressure")+PD+show(go(t,.6,1.1),`<path d="M196 84H288M276 74L290 84L276 94" fill="none" stroke="${INK}" stroke-width="4"/>`)+show(go(t,1.6,2.1),words(232,72,"?",{fs:32,math:false}))};
 
 C["t-phases#explore"]={p:"Observe what happens to the particles during each of the six phase changes.",
   art:t=>["s","l","g"].map((k,i)=>show(go(t,.3+i*.6,.8+i*.6),phase(k,18+i*116,46,t)+words(64+i*116,174,["Solid","Liquid","Gas"][i],{fs:18}))).join("")};
