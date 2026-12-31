@@ -242,7 +242,7 @@ function ranges(){ const W=640,H=606; let g="";
   const sy=o+138; g+=src(320,sy)+ln(310,sy-10,287,sy-31,AL,3.6)+ln(334,sy,398,sy,BE,3.6)+wave(309,sy+9,30,sy+98);
   g+=t(170,o+264,"healthy cells",{c:"#a5604f"})+t(320,o+264,"cancer cells",{c:"#a6456b"})+t(470,o+264,"healthy cells",{c:"#a5604f"});
   const ky=o+298; g+=ln(100,ky,136,ky,AL,3.4)+t(144,ky+5,"alpha (α)",{a:"start"})+ln(266,ky,302,ky,BE,3.4)+t(310,ky+5,"beta (β)",{a:"start"})+wave(420,ky,466,ky)+t(474,ky+5,"gamma (γ)",{a:"start"});
-  g+=t(320,ky+28,"Distances are not to scale.",{fs:13,w:500,c:GR});
+  g+=t(320,ky+28,"(Not to scale)",{fs:13,w:500,c:GR});
   return wrap(W,H,g,"Top: from a source outside the body, alpha is stopped at the skin, beta reaches a few millimeters into the tissue, and gamma passes through. Bottom: from a source inside the body, alpha and beta release their energy in the nearby cells and gamma passes out of the body."); }
 
 /* 3. iodine-131 */

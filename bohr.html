@@ -224,7 +224,7 @@ function fill(){
   A.$("#fl-svg").innerHTML=A.bohrSVG({p:fe,n:e.A-fe,shells:sh,size:310,labels:true,minShells:Math.min(4,sh.length+(full&&fe<20?1:0))});
   A.$("#fl-sym").innerHTML=A.isoCard({A:e.A,Z:fe,sym:e.sym});
   A.$("#fl-read").innerHTML=sh.map((k,i)=>`<div><b>n = ${i+1}</b><span>${k} / ${i===2?"8*":[2,8,18,32][i]}</span></div>`).join("")+`<div><b>Shell notation</b><span>${A.shellStr(sh)}</span></div>`;
-  A.$("#fl-msg").innerHTML= full ? `Energy level n=${last+1} is ${last===2?"holding 8 (its first 8)":"full"}.${fe<20?` The next electron goes into n=${last+2}.`:""}` : `The newest electron went into n=${last+1}, the lowest level that still has room.`;
+  A.$("#fl-msg").innerHTML= full ? `Energy level n = ${last+1} is ${last===2?"holding 8 (its first 8)":"full"}.${fe<20?` The next electron goes into n = ${last+2}.`:""}` : `The newest electron went into n = ${last+1}, the lowest level that still has room.`;
   A.$("#fl-range").value=fe; A.$("#fl-minus").disabled=fe<=1; A.$("#fl-plus").disabled=fe>=20;
 }
 A.$("#fl-plus").addEventListener("click",()=>{ if(fe<20){ fe++; fill(); } });
@@ -263,7 +263,7 @@ fill();
     else {
       if(total()>=24) return draw("That’s as many electrons as this builder holds.");
       if(fillMode==="auto"||shellIdx===undefined||shellIdx===null){ sh=A.simpleShells(total()+1).concat(); }
-      else { while(sh.length<=shellIdx) sh.push(0); if(sh[shellIdx]>=CAP[shellIdx]) return draw(`Energy level n=${shellIdx+1} can hold only ${CAP[shellIdx]} electrons.`); sh[shellIdx]++; }
+      else { while(sh.length<=shellIdx) sh.push(0); if(sh[shellIdx]>=CAP[shellIdx]) return draw(`Energy level n = ${shellIdx+1} can hold only ${CAP[shellIdx]} electrons.`); sh[shellIdx]++; }
     }
     draw();
   }
@@ -296,7 +296,7 @@ fill();
           if(!moved){ remove(type,shell); draw(); return; }
           const t=findTarget(u.clientX,u.clientY);
           if(!t||t.kind==="outside"){ remove(type,shell); draw(); return; }
-          if(type==="electron" && t.kind==="shell" && t.shell!==shell){ if(t.shell<CAP.length && (sh[t.shell]||0)>=CAP[t.shell]){ draw(`Energy level n=${t.shell+1} can hold only ${CAP[t.shell]} electrons.`); return; } sh[shell]--; while(sh.length<=t.shell) sh.push(0); sh[t.shell]++; draw(); return; }
+          if(type==="electron" && t.kind==="shell" && t.shell!==shell){ if(t.shell<CAP.length && (sh[t.shell]||0)>=CAP[t.shell]){ draw(`Energy level n = ${t.shell+1} can hold only ${CAP[t.shell]} electrons.`); return; } sh[shell]--; while(sh.length<=t.shell) sh.push(0); sh[t.shell]++; draw(); return; }
           draw("To remove a particle, drag it all the way off the atom.");
         };
         document.addEventListener("pointermove",mv); document.addEventListener("pointerup",up);

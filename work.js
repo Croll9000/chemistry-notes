@@ -127,11 +127,11 @@ const unwrap=(h,re)=>{ for(let k=0,m;k<20&&(m=h.match(re));k++){ let i=m.index+m
 const lean=h=>h.replace(/(\d) (?=f)/g,"$1 \u2009");
 const RAW=/<(svg|table|img|input|button|div)|class=["']?(hs-|da-|be-chip)/;
 /* {unit} cancels */
-W.x=u=>`<s class="wo-x">${u}</s>`;
+W.x=u=>`<s class="wo-x${/^[TVPnkM](?:<|[₁₂]|$)/.test(u)?"":" wo-cu"}">${u}</s>`;
 W.cf=(t,b)=>`<span class="wo-cf"><i class="l"></i><span class="wf"><span>${t}</span><span>${b}</span></span><i class="r"></i></span>`;
 function math(h,say,ctx){ h=String(h)
   /* a unit and its substance cancel together, with one line through both */
-  .replace(/<i class="xu"[^>]*>([^<]*)<\/i>(?:&nbsp;<span class="s6-sp xu">((?:(?!<\/?span)[\s\S])*)<\/span>)?/g,(m,u,x)=>W.x(x?`${u} ${x}`:u)).replace(/(?:&nbsp;| ){2,}(?=E°)/g,"; ").replace(/&nbsp;/g,"\u00a0").replace(/&thinsp;/g," ").replace(/\{([^{}]+)\}/g,(m,u)=>W.x(u));
+  .replace(/<span class="s6-us( xu)?"[^>]*><i>([^<]*)<\/i>(?:&nbsp;<span class="s6-sp">((?:(?!<\/?span)[\s\S])*)<\/span>)?<\/span>/g,(m,k,u,x)=>{ const t=x?`${u} ${x}`:u; return k?W.x(t):t; }).replace(/<i class="xu"[^>]*>([^<]*)<\/i>/g,(m,u)=>W.x(u)).replace(/(?:&nbsp;| ){2,}(?=E°)/g,"; ").replace(/&nbsp;/g,"\u00a0").replace(/&thinsp;/g," ").replace(/\{([^{}]+)\}/g,(m,u)=>W.x(u));
   if(RAW.test(h)) return `<div class="wo-raw mth">${h}</div>`;
   h=h.replace(/\u00a0/g," ").replace(/ {2,}/g," ").replace(/÷ \[(\([^\[\]]*\))\]/g,"÷ ($1)").trim();
   h=unwrap(h,/<span class=["']?mth["']?>/); const t=ice(h,ctx.eq)||points(h); if(t) return t;
@@ -154,9 +154,16 @@ const keep=t=>String(t).replace(/(\d\.?) (?=(?:°C|K|g|kg|mg|mL|L|kPa|atm|mol|mo
 const clean=t=>keep(String(t).replace(/^\s*Ex(?:ample)?(?: \(enrichment\))?[:.]\s*/,""));
 const step1=t=>keep(t).replace(/^\s*(<b>)?\s*Steps?\s+\d+(?:[–-]\d+)?\s*:?\s*(<\/b>)?\s*/i,"");
 /* ask: the question. steps: [[words, math], …] */
+/* chemical formulas are upright, also inside slanted math. A lone letter counts only after a unit, since K, C and N are also units. P and V are variables. */
+const ELS="He|Li|Be|Ne|Na|Mg|Al|Si|Cl|Ar|Ca|Sc|Ti|Cr|Mn|Fe|Co|Ni|Cu|Zn|Ga|Ge|As|Se|Br|Kr|Rb|Sr|Ag|Cd|Sn|Sb|Te|Xe|Cs|Ba|Pt|Au|Hg|Pb|Bi|Rn|Ra|Th|Pu|H|B|C|N|O|F|P|S|K|V|I|U", SB="(?:<sub>[\\dnx.]+<\\/sub>|[₀-₉]+)?", ATOMS=`(?:(?:${ELS})${SB})`;
+const FM=new RegExp(`(<[^>]*>)|(mol|g|L|atoms?|ions?|molecules?|moles?|particles)?([\\s\u00a0]|&nbsp;)?(?<![A-Za-zΔ\\d.])(\\d*(?:${ATOMS}|\\(${ATOMS}+\\)${SB})+|\\d*e(?=<sup>−|⁻))(<sup>\\d?[+−]</sup>|[²³⁴]?[⁺⁻])?(\\((?:aq|s|g|ℓ)\\))?(?![A-Za-z])`,"g");
+A.upright=el=>{ if(el.querySelector("svg,input,button,img")) return; const h=el.innerHTML, n=h.replace(FM,(m,tag,unit,sp,f,ch,st,at)=>{ if(tag||!f) return m; const t=f.replace(/<[^>]+>|[()]/g,"").replace(/^\d+/,""), bond=/^[–≡]/.test(h.slice(at+m.length))||/[–≡]$/.test(h.slice(0,at).replace(/<[^>]*>$/,""));
+    if(/^[PV\d₀-₉]+$/.test(t)||(t.length===1&&!unit&&!ch&&!st&&!bond)) return m; return `${unit||""}${sp||""}<span class="fm-up">${f}${ch||""}${st||""}</span>`; }); if(n!==h) el.innerHTML=n; };
 W.html=(ask,steps,o={})=>{ const chk=/^(check|compare with)/i.test(plain(step1(steps[steps.length-1][0])))&&steps.length>1, end=o.answer===false?-1:steps.length-(chk?2:1), ctx={rx:[],u:"",eq:(String(ask).match(/for ((?:<[^>]+>|[^.<])+⇌(?:<[^>]+>|[^.,<])+)/)||[])[1]};
   const box=document.createElement("div"); box.innerHTML=`<div class="wo${o.enr?" wo-enr":""}"><div class="wo-ask"><span class="wo-tag">Example${/^\s*Ex \(enrichment\)/.test(ask)?" (enrichment)":""}</span>${clean(ask)}</div><ol class="wo-s">${steps.map(([t,m],i)=>{ ctx.last=i===end; return `<li><span class="wo-i" aria-hidden="true">${i+1}</span><div class="wo-say">${(o.words==="short"?brief(step1(t)):step1(t)).replace(/\b([xy])-axis/g,'<span class="wo-nb">$1-axis</span>')}</div>${m?`<div class="wo-do">${math(m,plain(step1(t)),ctx)}</div>`:""}</li>`; }).join("")}</ol></div>`;
-  box.querySelectorAll(".wo-m,.wo-g td,.wo-t td,.wo-t thead th,.wo-tr th").forEach(letters); return box.innerHTML; };
+  box.querySelectorAll(".wo-m,.wo-g td,.wo-t td,.wo-t thead th,.wo-tr th").forEach(letters);
+  const PAL=["#0070C0","#00843c","#7030A0","#c55a11","#0b7a75","#8a5a00"], K=[]; box.querySelectorAll(".wo-cu").forEach(x=>{ const k=x.textContent.trim().replace(/^feet/,"foot").replace(/^inches/,"inch").replace(/^([a-z]{3,})s(?= |$)/,"$1"); let i=K.indexOf(k); if(i<0) i=K.push(k)-1; x.style.color=PAL[i%PAL.length]; });
+  box.querySelectorAll(".wo-do").forEach(A.upright); return box.innerHTML; };
 W.mount=(host,o)=>{ host.innerHTML=W.html(o.ask||o.title,o.steps,o); if(o.enr) host.classList.add("enr-scope"); if(!o.one) return;
   const li=[...host.querySelectorAll(".wo-s>li")], f=document.createElement("div"); f.className="wo-next"; f.innerHTML='<button type="button" class="btn">Show the next step</button><button type="button" class="btn ghost">Show all</button>'; host.firstChild.append(f);
   let n=0; const go=k=>{ for(;n<k&&n<li.length;n++){ li[n].hidden=false; li[n].classList.add("wo-in"); } if(n>=li.length) f.hidden=true; }; li.forEach(x=>x.hidden=true); li.forEach(x=>x.classList.remove("wo-in")); go(1);

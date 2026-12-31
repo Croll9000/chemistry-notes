@@ -141,7 +141,7 @@ const UCOL={miles:"#2E75D6",mile:"#2E75D6",feet:"#00B050",foot:"#00B050",inches:
 const uc=u=>UCOL[u]||"#2E75D6";
 const un=(u,x)=>`<i class="${x?"xu":""}" style="color:${uc(u)}">${u}</i>`;
 const q=(n,u,x)=>`${n}&thinsp;${un(u,x)}`;
-const cf=(tn,tu,bn,bu,xt,xb)=>`<span class="cf"><span class="pr">(</span><span class="fr"><span>${q(tn,tu,xt)}</span><span>${q(bn,bu,xb)}</span></span><span class="pr">)</span></span>`;
+const cf=(tn,tu,bn,bu,xt,xb)=>`<span class="cf"><span class="pr pl">(</span><span class="fr"><span>${q(tn,tu,xt)}</span><span>${q(bn,bu,xb)}</span></span><span class="pr pR">)</span></span>`;
 const P=e=>`10<sup>${e<0?"−"+(-e):e}</sup>`;
 
 /* equivalence figure */

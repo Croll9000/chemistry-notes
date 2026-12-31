@@ -170,7 +170,7 @@ A.$("#zoom-art").innerHTML=`<div class="lw-row" style="gap:0;flex-wrap:nowrap;al
 
 /* Part 3: before / after shifting the layers */
 const rowsSVG=(shift,lab)=>{ const D=40, X0=34, Y0=40; let s=`<svg viewBox="0 0 240 190" width="240" role="img" aria-label="${lab}"><rect width="240" height="190" fill="#fff" stroke="#000" stroke-width="2"/>`;
-  for(let i=0;i<3;i++) for(let j=0;j<5;j++){ const top=i===0, x=X0+j*D+(top?shift:0), y=Y0+i*D-(top&&shift?14:0); if(x>220) continue; s+=B.ion(x,y,(i+j)%2===0,{r:(i+j)%2===0?12:16,text:false}); }
+  for(let i=0;i<3;i++) for(let j=0;j<5;j++){ const top=i===0, x=X0+j*D+(top?shift:0), y=Y0+i*D-(top&&shift?14:0); if(x>220) continue; s+=B.ion(x,y,(i+j)%2===0,{r:(i+j)%2===0?16.5:23,text:false}); }
   if(shift){ for(let j=0;j<4;j++){ const x=X0+(j+1)*D, a=Y0-14+17, b=Y0+D-17; s+=(m=>A.blockArrow(x,m-1,x,a,A.VIS.REPEL,3)+A.blockArrow(x,m+1,x,b,A.VIS.REPEL,3))((a+b)/2); } }
   s+=T(120,182,lab,{fs:12}); return s+`</svg>`; };
 A.$("#brittle-art").innerHTML=`<div class="lw-row" style="gap:10px;flex-wrap:wrap"><div class="col">${rowsSVG(0,"Each ion is next to opposite charges")}</div><svg viewBox="0 0 60 40" width="56" aria-hidden="true"><path d="M4 20H44" stroke="#0070C0" stroke-width="7"/><path d="M56 20L40 8V32Z" fill="#0070C0"/></svg><div class="col">${rowsSVG(40,"Top layer shifted: like charges repel")}</div></div><div class="pt-key" style="display:flex;gap:10px;justify-content:center;margin-top:6px"><span><i class="sw" style="background:#82C5FF"></i>Na<sup>+</sup> (positive ion)</span><span><i class="sw" style="background:#FF8BBB"></i>Cl<sup>−</sup> (negative ion)</span><span><i class="sw" style="background:#7030A0"></i>repulsion</span></div>`;
@@ -178,8 +178,8 @@ A.$("#brittle-art").innerHTML=`<div class="lw-row" style="gap:10px;flex-wrap:wra
 /* Part 4: ions migrating to the electrodes */
 A.$("#elec-art").innerHTML=(()=>{ let s=`<svg viewBox="0 0 360 260" width="360" style="max-width:100%;height:auto" role="img" aria-label="NaCl solution with two electrodes: Na+ ions move to the negative electrode and Cl- ions move to the positive electrode"><rect width="360" height="260" fill="#fff"/>`;
   const D=A.OLDK, EQ=A.LABEQ; s+=D.wires(["M90 110V34H150","M210 34H270V110"])+B.battery(180,34,{label:false})+T(180,66,"battery",{fs:12,fw:600,c:"#5f6b72"}); let ins=EQ.electrode(90,104,16,121,"C")+EQ.electrode(270,104,16,121,"C");
-  [[140,140],[130,200],[175,170]].forEach(([x,y])=>{ ins+=`<path d="M${x-16} ${y}H${x-44}M${x-38} ${y-6}l-7 6 7 6" stroke="#7d5fc0" stroke-width="2.5" fill="none"/>`+B.ion(x,y,true,{r:12,lab:"Na⁺"}); });
-  [[215,150],[230,205],[165,212]].forEach(([x,y])=>{ ins+=`<path d="M${x+18} ${y}H${x+44}M${x+38} ${y-6}l7 6 -7 6" stroke="#F28C28" stroke-width="2.5" fill="none"/>`+B.ion(x,y,false,{r:15,lab:"Cl⁻"}); });
+  [[146,138],[146,220],[178,166]].forEach(([x,y])=>{ ins+=`<path d="M${x-16} ${y}H${x-44}M${x-38} ${y-6}l-7 6 7 6" stroke="#1b2328" stroke-width="1.8" fill="none"/>`+B.ion(x,y,true,{r:12,lab:"Na⁺"}); });
+  [[212,140],[212,222],[172,196]].forEach(([x,y])=>{ ins+=`<path d="M${x+18} ${y}H${x+44}M${x+38} ${y-6}l7 6 -7 6" stroke="#1b2328" stroke-width="1.8" fill="none"/>`+B.ion(x,y,false,{r:15,lab:"Cl⁻"}); });
   s+=D.in(38,96,284,142,{level:.8,liquid:"#cbe6f8"},ins)+T(74,84,"−",{fs:18,fw:800})+T(286,84,"+",{fs:18,fw:800})+T(180,255,"NaCl(aq)",{fs:13}); return s+`</svg>`; })();
 
 /* labs */

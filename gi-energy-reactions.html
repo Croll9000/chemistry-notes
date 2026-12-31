@@ -424,7 +424,7 @@ function tempStrip(t0,t1){const one=(x,t,lab)=>T(x,16,lab,{fs:13,c:"#5b6b78"})+t
  window.RXN=R;window.pairSVG=r=>svgFrom(660,236,T(150,16,"Before",{fs:14,c:"#5b6b78"})+T(500,16,"After",{fs:14,c:"#5b6b78"})+labBeaker(70,96,r.t[0],r.b)+bigArrow(268,165,392)+labBeaker(420,96,r.t[1],r.a));
  const panel=r=>{
   return h("div",{class:"panel",style:"margin-bottom:12px"},h("div",{class:"nm"},`Reaction ${r.n}: ${r.name}`),h("div",{class:"small"},r.note),pairSVG(r),h("div",{class:"nm",style:"margin-top:8px"},`Zoomed-in model of Reaction ${r.n}`),zoomFig(Z[r.n]));};
- const sysFig=()=>{let m=`<rect x="10" y="10" width="640" height="250" rx="16" fill="#E3F1FA" stroke="#9fb3bd" stroke-width="2"/>`+T(330,36,"SURROUNDINGS",{fs:15,c:"#5b6b78",fw:800})
+ const sysFig=()=>{let m=`<rect x="10" y="10" width="640" height="250" rx="16" fill="#E3F1FA" stroke="#9fb3bd" stroke-width="2"/>`+T(330,36,"Surroundings",{fs:15,c:"#5b6b78",fw:800})
   +T(330,58,"the water the acid is dissolved in, the beaker, the thermometer, the air, the lab table",{fs:13,fw:500,c:"#4a5257"})
   +`<ellipse cx="330" cy="162" rx="275" ry="84" fill="#FBDCDC" stroke="#1b2328" stroke-width="2.5" stroke-dasharray="9 6"/>`+T(330,105,"SYSTEM: the substances that react and form",{fs:14,c:"#1b2328",fw:800});
   m+=rowM(["Mg","HCl","HCl"],200,158,1.6,14)+bigArrow(302,158,366)+rowM(["MgCl2","H2"],460,158,1.3,18);
@@ -432,7 +432,7 @@ function tempStrip(t0,t1){const one=(x,t,lab)=>T(x,16,lab,{fs:13,c:"#5b6b78"})+t
  const model=h("div",{class:"model"},h("h3",null,"Model 1 – Three Reactions in Beakers"),
   h("p",{style:"margin:0 0 6px"},"Each reaction was carried out in a beaker containing a water solution at room temperature. A thermometer measured the temperature of the liquid in the beaker before the substances were mixed and after the reaction was complete."),
   R.map(panel),
-  h("p",{style:"margin:6px 0"},"In each zoomed-in model, the system (inside the dashed line) is the particles that react and the particles that form. Everything else, including the water molecules around them, the beaker and the thermometer, is the surroundings. Particles are not drawn to scale. To keep the models simple, HCl is drawn as molecules, even though in water it exists as H⁺ and Cl⁻ ions. In Reaction 3, water is a reactant: the water molecules that react are part of the system, and the rest of the water is part of the surroundings."),keyRow(["H","C","O","Na","Mg","Cl","Ca"]),
+  h("p",{style:"margin:6px 0"},"In each zoomed-in model, the system (inside the dashed line) is the particles that react and the particles that form. Everything else, including the water molecules around them, the beaker and the thermometer, is the surroundings. (Not to scale) To keep the models simple, HCl is drawn as molecules, even though in water it exists as H⁺ and Cl⁻ ions. In Reaction 3, water is a reactant: the water molecules that react are part of the system, and the rest of the water is part of the surroundings."),keyRow(["H","C","O","Na","Mg","Cl","Ca"]),
   src("Temperatures are illustrative values for small-scale classroom reactions."));
  const t1=h("table",{class:"tt"},h("tr",null,h("th",null,"Reaction"),h("th",null,"Starting temperature (°C)"),h("th",null,"Final temperature (°C)"),h("th",null,"Change in temperature, ΔT (°C)")),
   R.map((r,i)=>h("tr",null,h("td",{class:"l"},String(r.n)),h("td",null,r.t[0].toFixed(1)),h("td",null,r.t[1].toFixed(1)),h("td",null,numIn("q1_"+i,+(r.t[1]-r.t[0]).toFixed(1))))));
@@ -570,7 +570,7 @@ function stair(o){const k=o.k,yA=78,yR=yA+o.up*k,yP=yA+o.down*k,Hh=Math.max(yR,y
   h("p",{style:"margin:0 0 6px"},"Hydrogen gas reacts with chlorine gas to produce hydrogen chloride gas. The diagram imagines the reaction happening in two steps. In Step 1, every bond in the reactants is broken, leaving separate atoms. In Step 2, the atoms form the bonds in the products. The potential energy (PE) of the reactants is set at 0 kJ as a starting point."),
   eqDiv("","H2(g) + Cl2(g) → 2HCl(g)"),
   stair({k:.24,up:671,down:854,s:1.7,react:["H2","Cl2"],atoms:["H","H","Cl","Cl"],prod:["HCl","HCl"],rl:"H₂ + Cl₂",al:"2H + 2Cl",pl:"2HCl",upL:"? kJ",downL:"? kJ",pr:"PE = 0 kJ",pa:"PE = ? kJ",pp:"PE = ? kJ"}),
-  keyRow(["H","Cl"],h("span",null,"· The bond energies are in Model 5. Diagram not drawn to scale.")));
+  keyRow(["H","Cl"],h("span",null,"· The bond energies are in Model 5. (Not to scale)")));
  const row=(key,b,n,e)=>h("tr",null,h("td",{style:"font-weight:600;white-space:nowrap"},b),h("td",null,String(n)),h("td",null,String(e)),h("td",null,numIn(key,n*e)));
  const hd=()=>h("tr",null,h("th",null,"Bond"),h("th",null,"Moles of bonds"),h("th",null,"Bond energy (kJ/mol)"),h("th",null,"Energy (kJ)"));
  const tot=(key,lab,v,col)=>h("tr",null,h("td",{colspan:3,style:"text-align:right;font-weight:600;color:"+col},lab),h("td",null,numIn(key,v)));
@@ -585,7 +585,7 @@ function stair(o){const k=o.k,yA=78,yR=yA+o.up*k,yP=yA+o.down*k,Hh=Math.max(yR,y
   h("p",{style:"margin:0 0 6px"},"Inside a car engine, the high temperature causes some of the nitrogen and oxygen in the air to react, forming nitrogen monoxide, an air pollutant. Each NO molecule contains one N=O double bond."),
   eqDiv("","N2(g) + O2(g) → 2NO(g)"),
   stair({k:.13,up:1436,down:1214,s:1.7,react:["N2","O2"],atoms:["N","N","O","O"],prod:["NO","NO"],rl:"N₂ + O₂",al:"2N + 2O",pl:"2NO",upL:"? kJ",downL:"? kJ",pr:"PE = 0 kJ",pa:"PE = ? kJ",pp:"PE = ? kJ"}),
-  keyRow(["N","O"],h("span",null,"· Diagram not drawn to scale.")));
+  keyRow(["N","O"],h("span",null,"· (Not to scale)")));
  const meth0=["(1) More energy is absorbed breaking the bonds in CH₄ and O₂ than is released forming the bonds in CO₂ and H₂O.","(2) More energy is released forming the bonds in CO₂ and H₂O than is absorbed breaking the bonds in CH₄ and O₂.","(3) Energy is released when the bonds in CH₄ and O₂ are broken.","(4) Energy is absorbed when the bonds in CO₂ and H₂O are formed."];
  part("p4","Part 4",banner("Part 4: Bonds and the Energy of a Reaction","",`<p>Every reaction both breaks bonds and forms bonds, so every reaction both absorbs energy and releases energy. Whether a reaction warms or cools its surroundings depends on which of these two amounts is larger. In this part, you will follow the potential energy of the system through each step of a reaction, the same way you would follow a bank balance through a deposit and a withdrawal.</p>`),
  [model6,

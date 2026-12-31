@@ -193,8 +193,8 @@ A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:1
 /* criss-cross picture: Ca2+  O2-  with crossing arrows to the subscripts */
 const cross=(m,qm,n,qn)=>{ const t=(x,y,txt,fs,c,a="start")=>`<text x="${x}" y="${y}" text-anchor="${a}" font-family="InterSupSub,Inter,Arial" font-size="${fs}" font-weight="800" fill="${c}">${txt}</text>`, B1="#005ea3", R1="#c40000", mx=30, nx=120, mw=m.length*19, nw=n.length*21;
   return `<svg viewBox="0 0 210 150" width="210" role="img" aria-label="Criss-cross: the charge of each ion becomes the subscript of the other ion">${t(mx,44,m,32,B1)}${t(mx+mw+2,26,qm,18,B1)}${t(nx,44,n,32,R1)}${t(nx+nw+2,26,qn,18,R1)}
-  <path d="M${mx+mw+10} 32L${nx+nw+4} 112" stroke="#00B050" stroke-width="3"/><path d="M${nx+nw+4} 120l-9 -11 10 -4z" fill="#00B050"/><path d="M${nx+nw+10} 32L${mx+mw+8} 112" stroke="#F28C28" stroke-width="3"/><path d="M${mx+mw+8} 120l-1 -14 10 4z" fill="#F28C28"/>
-  ${t(mx,140,m,32,"#1b2328")}${t(mx+mw+2,148,qm.replace(/[+−-]/,""),20,"#F28C28")}${t(nx,140,n,32,"#1b2328")}${t(nx+nw+2,148,qn.replace(/[+−-]/,""),20,"#00B050")}</svg>`; };
+  <path d="M${mx+mw+10} 32L${nx+nw+4} 112" stroke="${B1}" stroke-width="3"/><path d="M${nx+nw+4} 120l-9 -11 10 -4z" fill="${B1}"/><path d="M${nx+nw+10} 32L${mx+mw+8} 112" stroke="${R1}" stroke-width="3"/><path d="M${mx+mw+8} 120l-1 -14 10 4z" fill="${R1}"/>
+  ${t(mx,140,m,32,"#1b2328")}${t(mx+mw+2,148,qn.replace(/[+−-]/,""),20,R1)}${t(nx,140,n,32,"#1b2328")}${t(nx+nw+2,148,qm.replace(/[+−-]/,""),20,B1)}</svg>`; };
 A.$("#cao-art").innerHTML=[
  box("Step 1: Write the symbol and charge for each ion in the compound.",`<div class="lw-row">${ion("Ca","2+")}${ion("O","2−")}</div>`,"Calcium is in Group 2 (2+). Oxygen is in Group 16 (2−)."),
  box("Step 2: “Criss-cross” the charges.",cross("Ca","2+","O","2−"),"The charge of each ion becomes the subscript of the other ion."),

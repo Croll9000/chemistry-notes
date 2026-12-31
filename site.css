@@ -1117,7 +1117,7 @@ p.center{display:block;text-align:center}
 
 .fl-nb input{width:74px}
 /* ===== Unit 6: stoichiometry ===== */
-.s6-sp{font-size:.82em;color:#1b2328;font-style:normal}
+.s6-sp{font-size:.82em;color:inherit;font-style:normal}.s6-us{display:inline-block;white-space:nowrap}.s6-us.xu{padding:0 1px 4px;margin-bottom:-4px;background:linear-gradient(to bottom right,transparent calc(50% - 1.2px),#E00000 calc(50% - .8px) calc(50% + .8px),transparent calc(50% + 1.2px))}.s6-us.xu::after{content:none}
 .dd-card.qcard .s6-sp{margin-left:.25em;font-size:.78em}
 .s6-eq{font-size:21px;font-weight:600;text-align:center;margin:6px 0}
 .s6-co{color:#c40000}
@@ -2735,7 +2735,9 @@ table.cmp td:first-child{font-weight:600}
 .ec-sp:hover{background:#f1f6f9}
 .ec-sp.ox{border-color:#0070C0;background:#eaf3fb}
 .ec-sp.red{border-color:#E00000;background:#fdeaea}
-.ec-ox{display:flex;gap:6px;font-size:13px;font-weight:800;color:#c55a11;min-height:18px}
+/* a catalyst or condition above the arrow */
+.cat-arr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 8px;min-width:58px;line-height:1.2;transform:translateY(-9px)}.cat-arr small{font-size:15px;font-weight:600;padding:0 8px 2px}.cat-arr i{position:relative;display:block;width:100%;height:12px}.cat-arr i::before{content:"";position:absolute;left:0;right:6px;top:5px;border-top:2.5px solid #1b2328}.cat-arr i::after{content:"";position:absolute;right:0;top:0;border-left:11px solid #1b2328;border-top:6px solid transparent;border-bottom:6px solid transparent}
+.ec-sp .ec-f{padding-top:22px}.ec-o{position:relative;display:inline-block;padding:0 2.5px}.ec-eq>.ac-ni-op{padding-top:18px}.ec-o b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:14px;line-height:1.2;font-weight:700;color:#1b2328;white-space:nowrap}.ec-o.ox b{color:#0070C0}.ec-o.red b{color:#E00000}
 .ec-f{font-family:var(--f-body)}
 .ec-arc{position:absolute;left:0;top:0;width:100%;pointer-events:none;overflow:visible}
 .ec-tag{display:inline-block;border-radius:999px;padding:2px 12px;font-weight:700;font-size:14px;margin:2px}

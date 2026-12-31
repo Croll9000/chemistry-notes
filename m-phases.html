@@ -340,7 +340,7 @@ A.$("#cycle-art").innerHTML=(()=>{ const cx=400; const box=(y,p,t)=>`<rect x="${
  ${arc(`M${cx+62} 66C${cx+120} 100 ${cx+120} 166 ${cx+62} 198`,B,"Melting (fusion)",cx+116,138,"start")}${arc(`M${cx-62} 198C${cx-120} 166 ${cx-120} 100 ${cx-62} 66`,R,"Freezing",cx-116,138,"end")}
  ${arc(`M${cx+62} 220C${cx+120} 254 ${cx+120} 320 ${cx+62} 352`,B,"Vaporization",cx+116,292,"start")}${arc(`M${cx-62} 352C${cx-120} 320 ${cx-120} 254 ${cx-62} 220`,R,"Condensation",cx-116,292,"end")}
  ${arc(`M${cx+62} 46C${cx+360} 70 ${cx+360} 350 ${cx+62} 374`,B,"Sublimation",cx+298,214,"start")}${arc(`M${cx-62} 374C${cx-360} 350 ${cx-360} 70 ${cx-62} 46`,R,"Deposition",cx-298,214,"end")}
- ${T(130,28,"EXOTHERMIC",{fs:17,c:R})}${T(130,46,"(energy released)",{fs:13,c:R})}${T(670,28,"ENDOTHERMIC",{fs:17,c:B})}${T(670,46,"(energy absorbed)",{fs:13,c:B})}</svg>`; })();
+ ${T(130,28,"Exothermic",{fs:17,c:R})}${T(130,46,"(energy released)",{fs:13,c:R})}${T(670,28,"Endothermic",{fs:17,c:B})}${T(670,46,"(energy absorbed)",{fs:13,c:B})}</svg>`; })();
 A.$("#endo-pics").innerHTML=(()=>{ const inA=(x,y,a,c)=>{ const dx=Math.cos(a), dy=Math.sin(a); return `<line x1="${x-dx*34}" y1="${y-dy*34}" x2="${x-dx*12}" y2="${y-dy*12}" stroke="${c}" stroke-width="5"/><path d="M${x-dx*4} ${y-dy*4}l${-dx*14-dy*8} ${-dy*14+dx*8}l${dy*16} ${-dx*16}z" fill="${c}"/>`; };
   const outA=(x,y,a,c)=>{ const dx=Math.cos(a), dy=Math.sin(a); return `<line x1="${x+dx*10}" y1="${y+dy*10}" x2="${x+dx*30}" y2="${y+dy*30}" stroke="${c}" stroke-width="5"/><path d="M${x+dx*40} ${y+dy*40}l${-dx*14-dy*8} ${-dy*14+dx*8}l${dy*16} ${-dx*16}z" fill="${c}"/>`; };
   const endo=`<svg width="320" height="240" viewBox="0 0 320 240" role="img" aria-label="An ice cube on a dish being heated by a flame: energy flows in">
