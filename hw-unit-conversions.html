@@ -304,6 +304,16 @@ function setupRight(q,sl){
 }
 function goodSlots(q){if(q.mode==="cards")return q.good.slice();var u={},o=[];q.good.forEach(function(g){g.forEach(function(i){var t=q.tiles[i];for(var j=0;j<q.tiles.length;j++)if(q.tiles[j]===t&&!u[j]){u[j]=1;o.push(j);break;}});});return o;}
 function parseNum(v){v=String(v).trim().replace(/[,\s]/g,"").replace(/[\u2212\u2013]/g,"-").replace(/(?:x|\u00d7|\*)10\^?\(?([+-]?\d+)\)?$/i,"e$1");return /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(v)?Number(v):NaN;}
+/* These answers have one multiplication, so the only rounding is at the end. N = the significant figures of the given value.
+   Right: the exact answer, or the answer rounded to N or more figures. Rounded to fewer: a prompt, which does not use up a try. */
+function figs(v){return String(v).toLowerCase().split(/[ex\u00d7*]/)[0].replace(/[^\d.]/g,"").replace(/^[0.]+/,"").replace(".","").length;}
+function grade(v,typed,q){
+ var a=q.ans,N=figs(q.given),n=figs(typed);
+ function at(k){return Math.abs(v-Number((a*(1+1e-12)).toPrecision(k)))<=Math.abs(a)*1e-6;}
+ for(var k=8;k>=1;k--)if(at(k))return k>=N?{ok:true}:{ok:false,ask:"Your answer is close, but it was rounded too much. Keep at least "+N+" significant figures."};
+ if(n>=N&&Math.abs(v-a)<=Math.abs(a)*.005&&Math.abs(v-a)<=1.0001*Math.pow(10,Math.floor(Math.log10(a))-n+1))return{ok:false,ask:"Your answer is very close. Check how you rounded the last digit."};
+ return{ok:false};
+}
 function buildCard(q){
  var s=st(q.id),c=el("div","card"),P=pieces(q),N=q.mode==="cards"?q.slots:q.slots*2;c.id="c-"+q.id;
  if(!s.sl)s.sl=Array(N).fill(null);
@@ -311,8 +321,9 @@ function buildCard(q){
  var chk=null;
  if(!s.d1){chk=btn("chk","Check",function(){s.n1=(s.n1||0)+1;var ok=setupRight(q,s.sl);if(s.n1===1)s.first=s.sl.slice();
    if(ok){s.d1=1;s.p1=credit(s.n1);s.m1="ok";}else if(s.n1>=2){s.d1=1;s.p1=0;s.m1="shown";s.sl=goodSlots(q);}else s.m1="no";sel=null;save();repaint(q);});chk.disabled=!full||s.m1==="no";}
- else if(!s.d2){chk=btn("chk","Check",function(){var v=parseNum(s.val||"");if(isNaN(v)){s.m2="bad";save();repaint(q);return;}
-   s.n2=(s.n2||0)+1;if(s.n2===1)s.fa=s.val+" "+s.u;var nOk=Math.abs(v-q.ans)<=Math.abs(q.ans)*0.0101,uOk=s.u===q.unit;s.nOk=nOk;s.uOk=uOk;
+ else if(!s.d2){chk=btn("chk","Check",function(){var v=parseNum(s.val||"");if(isNaN(v)){s.m2="bad";s.tip="";save();repaint(q);return;}
+   var fit=grade(v,s.val,q);if(fit.ask){s.m2="bad";s.tip=fit.ask;save();repaint(q);return;}
+   s.n2=(s.n2||0)+1;if(s.n2===1)s.fa=s.val+" "+s.u;var nOk=fit.ok,uOk=s.u===q.unit;s.nOk=nOk;s.uOk=uOk;
    if(nOk&&uOk){s.d2=1;s.p2=credit(s.n2);s.m2="ok";}else if(s.n2>=2){s.d2=1;s.p2=0;s.m2="shown";}else s.m2="no";save();repaint(q);});chk.disabled=!(s.val&&s.u);}
  c.append(head(q,chk));
  c.append(el("div","stepn","<span>1</span> "+(q.mode==="cards"?"Drag the conversion factor"+(q.slots>1?"s":"")+" into the setup so the units cancel.":"Drag the numbers and units into the numerator and denominator so the units cancel.")));
@@ -334,7 +345,7 @@ function buildCard(q){
   if(s.d2||s.m2==="no")inp.className=s.nOk?"ok":"no";
   inp.oninput=function(){s.val=inp.value;save();if(chk)chk.disabled=!(s.val&&s.u);};inp.onchange=save;inp.onkeydown=function(e){if(e.key==="Enter"&&chk&&!chk.disabled)chk.click();};a.append(inp);
   q.units.forEach(function(u){var b=btn("u"+(s.u===u?" sel":"")+(s.u===u&&(s.d2||s.m2==="no")?(s.uOk?" ok":" no"):""),u,function(){s.u=u;if(s.m2==="no")s.m2="edit";save();repaint(q);});b.disabled=!!s.d2;a.append(b);});c.append(a);
-  if(s.m2==="bad")c.append(fb(false,"Type only a number, such as 0.25 or 2.5 x 10^3."));
+  if(s.m2==="bad")c.append(fb(false,s.tip||"Type only a number, such as 0.25 or 2.5 x 10^3."));
   if(s.m2==="no"||s.m2==="edit"){c.append(fb(false,"<b>Incorrect.</b> "+(!s.nOk&&!s.uOk?"Check both the number and the unit. ":!s.nOk?"The unit is correct. Check the number: multiply by everything on top and divide by everything on the bottom. Put parentheses around powers of 10 in your calculator. ":"The number is correct. Check which unit is left after the others cancel. ")+"You have one more try."));}
   if(s.d2)c.append(fb(s.m2==="ok",(s.m2==="ok"?"<b>Correct.</b> ":"<b>Incorrect.</b> The answer is "+M(q.show)+". ")+"<div class='scroll'>"+q.ex+"</div>"));
  }
@@ -406,7 +417,7 @@ build();if(S.stu)progress();paint();
 /* links from the Homework page: #redo, #redo-missed and #q5 */
 (function(){var h=location.hash.slice(1);if(!S.stu||!/^(redo|redo-missed|q\d+)$/.test(h))return;try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}
  if(h==="redo"&&allDone())newNumbers();else if(h==="redo-missed"&&allDone())redoMissed();else if(/^q\d+$/.test(h))openQ(h.toUpperCase());})();
-window.__hw={state:function(){return S;},Q:function(){return Q;}};
+window.__hw={state:function(){return S;},Q:function(){return Q;},rebuild:build,openQ:openQ};
 })();
 </script>
 </body>
