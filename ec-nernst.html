@@ -7,7 +7,7 @@
 <title>The Nernst Equation</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=4514720aae">
+<link rel="stylesheet" href="site.css?v=6a65df0aab">
 <link rel="stylesheet" href="folds.css?v=59ff10f625">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 <link rel="stylesheet" href="ec-labs.css?v=9ff4b56650">
@@ -27,8 +27,10 @@
     <div class="tile"><h2>The Nernst Equation</h2></div>
     <div class="body">
       <div class="prose"><p>A new battery and a nearly dead battery contain the same substances, so they have the same E°<sub>cell</sub>. However, the nearly dead battery has a lower voltage. The difference between them is the concentration of their ions.</p>
-<p>Consider a cell with the reaction Zn + Ni<sup>2+</sup> → Zn<sup>2+</sup> + Ni. At the anode, zinc atoms become Zn<sup>2+</sup> ions and leave electrons behind. At the cathode, Ni<sup>2+</sup> ions take electrons. As the cell runs, there are fewer Ni<sup>2+</sup> ions to take electrons. There are also more Zn<sup>2+</sup> ions, and some of them take electrons back at the anode. Both of these changes weaken the push on the electrons, so the voltage drops.</p>
-<p>We can describe both changes with the reaction quotient, Q, which compares the concentrations of the products to the reactants. For this cell, Q = [Zn<sup>2+</sup>]/[Ni<sup>2+</sup>]. Solids such as Zn and Ni are left out, just as they are in an equilibrium expression. As the cell runs, Q increases. The <span class="def">Nernst equation</span> shows how this affects the voltage:</p>
+<p>Consider a cell with zinc and nickel electrodes:</p>
+<p class="pr-eq">Zn + Ni<sup>2+</sup> → Zn<sup>2+</sup> + Ni</p>
+<p>At the anode, zinc atoms become Zn<sup>2+</sup> ions and leave electrons behind. At the cathode, Ni<sup>2+</sup> ions take electrons. As the cell runs, there are fewer Ni<sup>2+</sup> ions to take electrons. There are also more Zn<sup>2+</sup> ions, and some of them take electrons back at the anode. Both of these changes weaken the push on the electrons, so the voltage drops.</p>
+<p>We can describe both changes with the reaction quotient, Q, which compares the concentrations of the products to the reactants. For this cell, Q = [Zn<sup>2+</sup>]/[Ni<sup>2+</sup>]. Solids such as zinc and nickel are left out, just as they are in an equilibrium expression. As the cell runs, Q increases. The <span class="def">Nernst equation</span> shows how this affects the voltage:</p>
 <div class="center"><div class="fbox"><span>E</span><span>=</span><span>E° − <span class="cx-frac"><span>RT</span><span>nF</span></span> ln Q</span></div><div class="mathbox"><span>E – cell potential (V)</span><span>E° – standard cell potential (V)</span><span>R – 8.314 J/(mol·K)</span><span>T – temperature (K)</span><span>n – moles of electrons transferred</span><span>F – 96,485 C/mol</span><span>Q – reaction quotient</span></div></div>
 <p>The equation starts with the standard potential, E°, and subtracts a correction for the concentrations. When Q = 1, ln Q = 0, so there is no correction and E = E°. When Q is less than 1, ln Q is negative. Subtracting a negative number makes E greater than E°. When Q is greater than 1, E is less than E°. Therefore, <span class="kr">as Q increases, E decreases</span>.</p>
 <table class="cmp"><caption style="caption-side:top;font-weight:700;padding-bottom:6px;white-space:nowrap">Zn–Ni Cell at 25 °C</caption><tr><th>Q</th><th>ln Q</th><th>E</th></tr><tr><td>0.0010</td><td>−6.9</td><td>0.59 V</td></tr><tr><td>1.0</td><td>0</td><td>0.50 V</td></tr><tr><td>1000</td><td>6.9</td><td>0.41 V</td></tr></table>
@@ -68,7 +70,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=4296a5afee"></script>
+<script src="site.js?v=2a794de54b"></script>
 <script src="title-cards.js?v=24842320a0"></script>
 <script src="folds.js?v=806e9dbe02"></script>
 <script src="ec-labs.js?v=9480b9e0a7"></script>

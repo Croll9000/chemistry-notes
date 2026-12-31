@@ -3864,6 +3864,8 @@ table.tb .tb-t{display:block}table.tb .tb-u{display:block;font-weight:600;font-s
 table.tb tbody th,table.tb tbody td{border-top:1px solid #e1eaed}
 table.tb thead+tbody tr:first-child>*{border-top:0}
 table.tb tbody tr:nth-child(even)>*{background:#f1f9fb}table.tb tbody tr:nth-child(odd)>*{background:#fff}
+/* rows merged into groups are shaded by group */
+table.tb tbody tr.rowset0>*{background:#fff}table.tb tbody tr.rowset1>*{background:#f1f9fb}
 table.tb tbody th{font-weight:600}table.tb tbody th.tb-long{font-weight:400}
 table.tb td.tb-l{text-align:left}table.tb .tb-1{white-space:nowrap}table.tb .tb-1 .mth{min-width:max-content}
 table.tb .tb-op{padding-left:2px;padding-right:2px;font-weight:600}
