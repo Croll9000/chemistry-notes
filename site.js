@@ -10081,7 +10081,8 @@ T.pdBase=o=>{ const {x0,y0,w,h,water}=o, lw=o.lw||3, F=Object.assign({region:22,
   const atm=dash(x0,Y(one),X(bp),Y(one))+dash(X(mp),Y(one),X(mp),y0)+dash(X(bp),Y(one),X(bp),y0)
     +T.t(x0-10,Y(one)+5,"1 atm",{fs:F.atm,a:"end"})+T.t(X(mp),y0+F.mp+5,water?"0 °C":"normal mp",{fs:F.mp})+T.t(X(bp),y0+F.mp+5,water?"100 °C":"normal bp",{fs:F.mp});
   const r=lw>3?7:6, dots=T.ball(X(P0.xt),Y(P0.yt),r,"#F2B705",{sw:2})+T.ball(X(P0.xc),Y(P0.yc),r,"#F2B705",{sw:2});
-  const names=T.t(Math.min(X(P0.xt)-14,X(mp)-(water?8:0)),Y(P0.yt)-F.name*17/9,"Triple point",{fs:F.name,a:"end"})+T.t(X(P0.xc)-14,Y(P0.yc)-12,"Critical point",{fs:F.name,a:"end"});
+  /* each name touches its point. Water's goes to the lower right, because its 0 °C line is just left of the point */
+  const names=(water? T.t(X(P0.xt)+r+3,Y(P0.yt)+F.name*.95,"Triple point",{fs:F.name,a:"start"}) : T.t(X(P0.xt)-r-4,Y(P0.yt)-F.name/3,"Triple point",{fs:F.name,a:"end"}))+T.t(X(P0.xc)-r-5,Y(P0.yc)+F.name*.3,"Critical point",{fs:F.name,a:"end"});
   const sc=o.sc||["Supercritical","fluid"], words=T.t(X(.1),Y(.6),"Solid",{fs:F.region,c:C.s})+T.t(X(.6),Y(.89),"Liquid",{fs:F.region,c:C.l})+T.t(X(.82),Y(.14),"Gas",{fs:F.region,c:C.g})
     +sc.map((t,i)=>T.t((X(P0.xc)+X(1))/2,Y(.93)+(i-(sc.length>2?.45:0))*(F.sc+3),t,{fs:F.sc,c:C.sc})).join("");
   const axes=`<line x1="${x0}" y1="${y0}" x2="${x0+w}" y2="${y0}" stroke="${INK}" stroke-width="2.5"/><line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y0-h}" stroke="${INK}" stroke-width="2.5"/>`+T.t(x0+w/2,o.ty||y0+F.mp+F.axis*2,"Temperature →",{fs:F.axis})+`<text transform="translate(${o.px||F.axis+3} ${y0-h/2}) rotate(-90)" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="${F.axis}" font-weight="700">Pressure →</text>`;
