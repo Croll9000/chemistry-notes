@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="site.css?v=af871f1993">
 <link rel="stylesheet" href="folds.css?v=92e7c65e8c">
 <link rel="stylesheet" href="boxes.css?v=ea099599a5">
+<link rel="stylesheet" href="activity-levels.css?v=1e6ffb6d6a">
 <style>
 .dsv-2{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}.dsv-2 svg{flex:0 1 auto}
 .dsv-c{text-align:center}.dsv-c h4{margin:0 0 6px;font-size:16px;color:#1b2328}.dsv-c small{display:block;font-size:14px;font-weight:500;color:#5f6b72}.dsv-c>b{display:block;margin:8px 0 4px;font-size:14px;color:#1b2328}.dsv-c p{margin:7px 0 0;font-size:16px;line-height:1.45;color:#1b2328}
@@ -197,13 +198,13 @@
 <script src="site.js?v=c2d6b5095b"></script>
 <script src="title-cards.js?v=8562fa008f"></script>
 <script src="folds.js?v=f36ff6a8d5"></script>
-<script src="sol-dissolve.js?v=ebb8fd5b3a"></script>
+<script src="sol-dissolve.js?v=ebb8fd5b3a"></script><script src="activity-levels.js?v=4963be85a2"></script><script src="ions-lab.js?v=740551d3b4"></script>
 <script>(function(){
 
 const A=AS, X=A.DSV;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${X.figHero()}</div>`;
 X.animSteps(A.$("#st-art")); X.animSoluble(A.$("#sv-art")); X.animShell(A.$("#sh-art")); X.animEnergy(A.$("#en-endo"),"NH4NO3"); X.animEnergy(A.$("#en-exo"),"NaOH"); X.animEq(A.$("#eq-nacl"),"NaCl"); X.animEq(A.$("#eq-kno3"),"KNO3"); X.animEq(A.$("#eq-meoh"),"CH3OH");
-X.Twin(A.$("#tw-host")); X.Beaker(A.$("#bk-host"));
+X.Twin(A.$("#tw-host")); A.IONSLAB(A.$("#bk-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "When its particles separate from one another and spread out evenly in a solvent, a substance ___.", "a": "dissolves"}, {"s": "Able to dissolve in a given solvent: ___.", "a": "soluble"}, {"s": "Not able to dissolve in a given solvent: ___.", "a": "insoluble"}, {"s": "The separation of an ionic compound into its ions when it dissolves is ___.", "a": "dissociation"}, {"s": "A substance that conducts electricity when dissolved in water is an ___.", "a": "electrolyte"}, {"s": "The net energy absorbed or released when 1 mole of a solute dissolves is the ___.", "a": "heat of solution"}]);
 A.QSet(A.$("#qs"),[
 {"type": "mc", "stem": "Which change takes place as solid potassium bromide, KBr, dissolves in water?", "choices": ["K<sup>+</sup> and Br<sup>−</sup> ions separate and are surrounded by water molecules.", "KBr molecules separate and are surrounded by water molecules.", "K<sup>+</sup> and Br<sup>−</sup> ions change into neutral atoms.", "KBr reacts with water to form new covalent bonds."], "ans": 1, "explain": "KBr is ionic. It has no molecules, and it separates into the ions that were already in the solid."},

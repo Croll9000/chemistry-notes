@@ -116,3 +116,15 @@
 .lv-box.cc-why{max-width:560px;margin:0 auto 10px;min-height:60px;display:flex;align-items:center;justify-content:center;font-size:17px;line-height:1.35}
 .lv-box.cc-why.bad{border:2px solid #c40000;background:#fde8e8}
 @media(max-width:560px){.cc-rec .lv-t th,.cc-rec .lv-t td{padding:7px 1px;font-size:14px}}
+.il-g{display:grid;gap:12px;max-width:940px;margin:8px auto}
+.il-p{padding:8px;border:2px solid #7d8a92;border-radius:12px;background:#fff;cursor:pointer}
+.il-p:hover:not(:disabled){border-color:#0e7c86}
+.il-p svg{display:block;width:100%;max-width:320px;height:auto;margin:0 auto}
+.il-p.no{border-color:#c40000;opacity:.55}
+.il-p.yes{border:3px solid #0a7d33}
+.il-w{display:flex;gap:18px;align-items:center;justify-content:center;flex-wrap:wrap}
+.il-s{text-align:center;font-size:17px}
+.il-s svg{display:block;width:220px;height:168px;margin:4px auto 0}
+.il-b{flex:0 1 500px}
+.il-b svg{max-width:100%;height:auto}
+@media(max-width:560px){.il-g{grid-template-columns:1fr!important}.il-p svg{max-width:220px}.il-s svg{width:170px;height:130px}.il-w{gap:4px}}
