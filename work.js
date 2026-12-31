@@ -1,5 +1,5 @@
 /* work.js: AS.WORK, one look for worked examples and given values.
-   It reads the same steps the pages already use: [["Write down Boyle’s law.", "P₁V₁ = P₂V₂"], ["Substitute and solve.", "… → V₂ = 1.60 L"], …]
+   It reads the same steps the pages already use: [["Write down Boyle’s Law.", "P₁V₁ = P₂V₂"], ["Substitute and solve.", "… → V₂ = 1.60 L"], …]
    and works out the layout: a table for given values, one line for each piece of work in the middle of the box,
    the formula in the yellow box, words in the text font, the unknown in red, and the final answer marked.
    Reactions that are added stand above a line with a + sign, and what cancels is crossed out (AS.WORK.sum([reactions], sum, {sign}) by hand).

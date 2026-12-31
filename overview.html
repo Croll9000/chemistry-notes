@@ -168,7 +168,7 @@ const info={
 };
 function drawAtom(){
   const el=A.EL[cur.Z], n=cur.A-cur.Z;
-  A.$("#click-atom").innerHTML=A.bohrSVG({p:cur.Z,n,shells:A.shells(cur.Z),size:310,pr:14,maxDraw:40,label:`Bohr model of ${el.name}-${cur.A}`});
+  A.$("#click-atom").innerHTML=A.bohrSVG({p:cur.Z,n,shells:A.shells(cur.Z),size:310,pr:14,maxDraw:40,label:`Bohr Model of ${el.name}-${cur.A}`});
   A.$("#click-sym").innerHTML=A.isoCard({A:cur.A,Z:cur.Z,sym:el.sym});
   A.$("#click-count").innerHTML=`<div><b>Protons</b><span>${cur.Z}</span></div><div><b>Neutrons</b><span>${n}</span></div><div><b>Electrons</b><span>${cur.Z}</span></div><div><b>Mass</b><span>${cur.A} u</span></div>`;
   A.$$("#click-atom g.pt, #click-atom g.e").forEach(g=>{ const t=g.classList.contains("e")?"electron":g.dataset.type; g.style.cursor="pointer"; g.addEventListener("click",ev=>{ ev.stopPropagation(); A.$("#click-info").innerHTML=info[t]; A.$$("#click-atom circle").forEach(x=>x.style.filter=""); g.querySelector("circle").style.filter="drop-shadow(0 0 5px #e07b00)"; }); });

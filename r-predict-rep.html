@@ -44,7 +44,7 @@
   <section class="note">
     <div class="tile"><h2>Predicting Single Replacement Reactions</h2></div>
     <div class="body">
-      <div class="prose"><p>A more active element can replace a less active element within a compound. When zinc metal is placed in a solution of copper(II) sulfate, zinc is more active than copper, so <span class="kr">it replaces copper in the compound</span>:</p>
+      <div class="prose"><p>A more active element can replace a less active element within a compound. When zinc metal is placed in a solution of copper (II) sulfate, zinc is more active than copper, so <span class="kr">it replaces copper in the compound</span>:</p>
 <p class="eq-main">Zn + CuSO<sub>4</sub> → ZnSO<sub>4</sub> + Cu</p>
 <p>If the lone element is less active than the element in the compound, however, <span class="kb">no reaction occurs</span>. Chlorine cannot replace fluorine in a fluoride compound, since fluorine is the more active element and it is already in the compound.</p>
 <p>Note that the comparison must always be between like elements. A lone metal is compared with the metal in the compound, and a lone nonmetal with the nonmetal.</p>
@@ -82,11 +82,11 @@
     <div class="tile"><h2>Solubility of Ionic Compounds</h2></div>
     <div class="body">
       <div class="prose"><p>Whether a double replacement reaction happens often depends on whether one of the products dissolves in water. An ionic compound that dissolves is <span class="def">soluble</span>. One that does not is <span class="def">insoluble</span>, and when an insoluble solid forms in a reaction, it is called a <span class="def">precipitate</span>.</p>
-<p class="pr-def"><span class="def">Soluble</span> – able to dissolve in water. A soluble ionic compound breaks apart into ions and is written with (aq).</p>
-<p class="pr-def"><span class="def">Insoluble</span> – does not dissolve in water. An insoluble ionic compound stays a solid and is written with (s).</p>
+<p class="pr-def"><span class="def">Soluble</span> – capable of being dissolved in a given solvent. In water, a soluble ionic compound breaks apart into ions and is written with (aq).</p>
+<p class="pr-def"><span class="def">Insoluble</span> – incapable of being dissolved in a given solvent. In water, an insoluble ionic compound stays a solid and is written with (s).</p>
 <p class="pr-def"><span class="def">Precipitate</span> – insoluble solid that forms and separates from a liquid during a chemical reaction.</p>
 <div class="pr-slot" data-fig="0"></div>
-<p>The Reference Table lists ions that always form aqueous solutions, such as the group 1 ions, ammonium and nitrate. <span class="kr">If either ion in a compound is on the list, the compound is soluble</span>, and it is written with (aq). If neither ion is on the list, the table does not decide, and the question will give the solubility, for example, “silver chloride, AgCl, does not dissolve in water.”</p>
+<p>The Reference Table lists ions that always form aqueous solutions, such as the Group 1 ions, ammonium and nitrate. <span class="kr">If either ion in a compound is on the list, the compound is soluble</span>, and it is written with (aq). If neither ion is on the list, the table does not decide, and the question will give the solubility, for example, “silver chloride, AgCl, does not dissolve in water.”</p>
 <p>The white crust that builds up inside a tea kettle in places with “hard water” is a precipitate. The water contains dissolved calcium ions, and when it is heated, insoluble calcium carbonate forms and coats the kettle.</p>
 <div class="proc">
 <p class="proc-lead">To decide whether a compound dissolves using the table:</p>
@@ -96,8 +96,8 @@
 <li><b>Decide whether the compound is soluble.</b><ul><li>If either ion is in the table, the compound is soluble and is written with (aq).</li><li>If neither ion is in the table, the table does not decide. The question gives the solubility, such as “Silver chloride, AgCl, does not dissolve in water.”</li></ul></li>
 </ol></div></div><!--/prose-->
 <ul>
-        <li><span class="def">Soluble</span> – able to dissolve in water. A soluble ionic compound breaks apart into ions and is written with (aq).</li>
-        <li><span class="def">Insoluble</span> – does not dissolve in water. An insoluble ionic compound stays a solid and is written with (s).</li>
+        <li><span class="def">Soluble</span> – capable of being dissolved in a given solvent. In water, a soluble ionic compound breaks apart into ions and is written with (aq).</li>
+        <li><span class="def">Insoluble</span> – incapable of being dissolved in a given solvent. In water, an insoluble ionic compound stays a solid and is written with (s).</li>
         <li><span class="def">Precipitate</span> – insoluble solid that forms and separates from a liquid during a chemical reaction.</li>
       </ul>
       <div class="center pic-sw" style="--sw:640px" id="ppt-art"></div>
@@ -178,7 +178,7 @@ R.RxnPlayer(A.$("#sr-anim"),{r:["Zn","CuSO4"],p:["ZnSO4","Cu"],c:[1,1,1,1]},{w:5
   const msg=host.querySelector(".g-msg");
   A.$$("[data-i]",host).forEach(b=>b.addEventListener("click",()=>{ const [f,pi,ni,row]=C[+b.dataset.i]; A.$$("[data-i]",host).forEach(x=>x.classList.toggle("sel",x===b)); A.$$(".rt-rep tr[data-row]").forEach(tr=>tr.classList.toggle("hl",tr.dataset.row===row));
     msg.className="status g-msg "+(row?"good":"");
-    msg.innerHTML=row?`${sub(f)}: ions ${pi} and ${ni}. ${row==="g1"?`${pi} is a group 1 ion`:`${row==="nh4"?pi:ni} is in the table`}, so ${sub(f)} is <b>soluble</b>: ${sub(f)}(aq).`:`${sub(f)}: ions ${pi} and ${ni}. <b>Neither ion is in the table</b>, so the table does not decide. The question must give its solubility (${sub(f)} is insoluble: ${sub(f)}(s)).`; })); })();
+    msg.innerHTML=row?`${sub(f)}: ions ${pi} and ${ni}. ${row==="g1"?`${pi} is a Group 1 ion`:`${row==="nh4"?pi:ni} is in the table`}, so ${sub(f)} is <b>soluble</b>: ${sub(f)}(aq).`:`${sub(f)}: ions ${pi} and ${ni}. <b>Neither ion is in the table</b>, so the table does not decide. The question must give its solubility (${sub(f)} is insoluble: ${sub(f)}(s)).`; })); })();
 (function(){ const el=A.$("#ppt-art"), t0=performance.now(); const f=()=>{ if(!el.isConnected) return; el.innerHTML=R.pptArt((performance.now()-t0)/1000); setTimeout(()=>requestAnimationFrame(f),50); }; f(); })();
 const SR=[
  {r:["Zn","CuSO4"],p:["ZnSO4","Cu"],c:[1,1,1,1],cmp:["Zn","Cu"],more:"Zn",ions:[["Zn²⁺","2+"],["SO₄²⁻","2−"]]},{r:["Cu","ZnSO4"],cmp:["Cu","Zn"],more:"Zn",none:true},
@@ -191,9 +191,9 @@ R.Predict(A.$("#sr-host"),{list:SR,steps:["active","react","write","bal"],how:"C
   noHint:it=>`${sub(it.more)} is more active, and it is ${it.more===it.r[0]?"the lone element":"already in the compound"}.`,yesHint:it=>`The lone element, ${sub(it.r[0])}, is more active than the element in the compound, so it can replace it.`,writeMiss:"the ion charges and the diatomic elements",
   onDone:(it,holder)=>{ if(it.none) return; const d=A.h("div",{class:"center",style:"margin-top:8px"}); holder.appendChild(d); R.RxnPlayer(d,{r:it.r,p:it.p,c:it.c},{w:520,h:200}); }});
 const DR=[
- {r:["AgNO3","NaCl"],p:["AgCl","NaNO3"],c:[1,1,1,1],ppt:"AgCl",given:"Silver chloride, AgCl, does not dissolve in water.",ions:[["Ag⁺","1+"],["NO₃⁻","1−"],["Na⁺","1+"],["Cl⁻","1−"]]},{r:["Pb(NO3)2","KI"],p:["PbI2","KNO3"],c:[1,2,1,2],ppt:"PbI2",given:"Lead(II) iodide, PbI₂, does not dissolve in water.",ions:[["Pb²⁺","2+"],["NO₃⁻","1−"],["K⁺","1+"],["I⁻","1−"]]},
- {r:["BaCl2","Na2SO4"],p:["BaSO4","NaCl"],c:[1,1,1,2],ppt:"BaSO4",given:"Barium sulfate, BaSO₄, does not dissolve in water.",ions:[["Ba²⁺","2+"],["Cl⁻","1−"],["Na⁺","1+"],["SO₄²⁻","2−"]]},{r:["CuSO4","NaOH"],p:["Cu(OH)2","Na2SO4"],c:[1,2,1,1],ppt:"Cu(OH)2",given:"Copper(II) hydroxide, Cu(OH)₂, does not dissolve in water.",ions:[["Cu²⁺","2+"],["SO₄²⁻","2−"],["Na⁺","1+"],["OH⁻","1−"]]},
- {r:["CaCl2","Na2CO3"],p:["CaCO3","NaCl"],c:[1,1,1,2],ppt:"CaCO3",given:"Calcium carbonate, CaCO₃, does not dissolve in water.",ions:[["Ca²⁺","2+"],["Cl⁻","1−"],["Na⁺","1+"],["CO₃²⁻","2−"]]},{r:["FeCl3","NaOH"],p:["Fe(OH)3","NaCl"],c:[1,3,1,3],ppt:"Fe(OH)3",given:"Iron(III) hydroxide, Fe(OH)₃, does not dissolve in water.",ions:[["Fe³⁺","3+"],["Cl⁻","1−"],["Na⁺","1+"],["OH⁻","1−"]]},
+ {r:["AgNO3","NaCl"],p:["AgCl","NaNO3"],c:[1,1,1,1],ppt:"AgCl",given:"Silver chloride, AgCl, does not dissolve in water.",ions:[["Ag⁺","1+"],["NO₃⁻","1−"],["Na⁺","1+"],["Cl⁻","1−"]]},{r:["Pb(NO3)2","KI"],p:["PbI2","KNO3"],c:[1,2,1,2],ppt:"PbI2",given:"Lead (II) iodide, PbI₂, does not dissolve in water.",ions:[["Pb²⁺","2+"],["NO₃⁻","1−"],["K⁺","1+"],["I⁻","1−"]]},
+ {r:["BaCl2","Na2SO4"],p:["BaSO4","NaCl"],c:[1,1,1,2],ppt:"BaSO4",given:"Barium sulfate, BaSO₄, does not dissolve in water.",ions:[["Ba²⁺","2+"],["Cl⁻","1−"],["Na⁺","1+"],["SO₄²⁻","2−"]]},{r:["CuSO4","NaOH"],p:["Cu(OH)2","Na2SO4"],c:[1,2,1,1],ppt:"Cu(OH)2",given:"Copper (II) hydroxide, Cu(OH)₂, does not dissolve in water.",ions:[["Cu²⁺","2+"],["SO₄²⁻","2−"],["Na⁺","1+"],["OH⁻","1−"]]},
+ {r:["CaCl2","Na2CO3"],p:["CaCO3","NaCl"],c:[1,1,1,2],ppt:"CaCO3",given:"Calcium carbonate, CaCO₃, does not dissolve in water.",ions:[["Ca²⁺","2+"],["Cl⁻","1−"],["Na⁺","1+"],["CO₃²⁻","2−"]]},{r:["FeCl3","NaOH"],p:["Fe(OH)3","NaCl"],c:[1,3,1,3],ppt:"Fe(OH)3",given:"Iron (III) hydroxide, Fe(OH)₃, does not dissolve in water.",ions:[["Fe³⁺","3+"],["Cl⁻","1−"],["Na⁺","1+"],["OH⁻","1−"]]},
  {r:["NaNO3","KCl"],p:["NaCl","KNO3"],c:[1,1,1,1],none:true,ions:[["Na⁺","1+"],["NO₃⁻","1−"],["K⁺","1+"],["Cl⁻","1−"]]},{r:["KBr","NaNO3"],p:["KNO3","NaBr"],c:[1,1,1,1],none:true,ions:[["K⁺","1+"],["Br⁻","1−"],["Na⁺","1+"],["NO₃⁻","1−"]]},
  {r:["Na2S","HCl"],p:["NaCl","H2S"],c:[1,2,2,1],gas:"H2S",given:"Hydrogen sulfide, H₂S, is a gas at room temperature.",ions:[["Na⁺","1+"],["S²⁻","2−"],["H⁺","1+"],["Cl⁻","1−"]]},
  {r:["HCl","NaOH"],p:["NaCl","H2O"],c:[1,1,1,1],water:true,ions:[["H⁺","1+"],["Cl⁻","1−"],["Na⁺","1+"],["OH⁻","1−"]],hint:"An acid and a base: H⁺ and OH⁻ combine to make water."}];
@@ -204,7 +204,7 @@ A.QSet(A.$("#qs"),[
  {type:"mc",stem:"Based on the activity series, which metal will react with CuSO<sub>4</sub>(aq)?",choices:["Ag","Au","Zn","Cu"],ans:3,explain:"Zn is above Cu, so it can replace copper."},
  {type:"mc",stem:"Which reaction will NOT occur?",choices:["Cl<sub>2</sub> + 2NaBr →","Br<sub>2</sub> + 2KI →","Mg + 2HCl →","Cu + ZnSO<sub>4</sub> →"],ans:4,explain:"Cu is less active than Zn, so it cannot replace it."},
  {type:"mc",stem:"When AgNO<sub>3</sub>(aq) and NaCl(aq) are mixed, the precipitate is",choices:["NaNO<sub>3</sub>","AgCl","NaCl","AgNO<sub>3</sub>"],ans:2,explain:"Silver chloride does not dissolve: it is the solid that forms. NaNO₃ contains Na⁺ and NO₃⁻, both on the Reference Table list, so it stays dissolved."},
- {type:"mc",stem:"Mixing solutions of NaNO<sub>3</sub> and KCl produces no reaction because",choices:["both possible products are soluble","sodium is more active than potassium","a gas forms","water forms"],ans:1,explain:"NaCl and KNO₃ both contain group 1 ions (and KNO₃ contains nitrate), so they stay dissolved."}
+ {type:"mc",stem:"Mixing solutions of NaNO<sub>3</sub> and KCl produces no reaction because",choices:["both possible products are soluble","sodium is more active than potassium","a gas forms","water forms"],ans:1,explain:"NaCl and KNO₃ both contain Group 1 ions (and KNO₃ contains nitrate), so they stay dissolved."}
 ],{id:"prrp"});
 
 })();</script>

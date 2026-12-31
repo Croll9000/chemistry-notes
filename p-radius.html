@@ -44,8 +44,8 @@
   <section class="note">
     <div class="tile"><h2>Atomic Radius in Periods</h2></div>
     <div class="body">
-      <div class="prose"><p>As we move across period 2 from lithium to fluorine, each atom has one more proton and one more electron than the one before. It might seem that adding electrons should make an atom larger. However, the opposite happens. A lithium atom has a radius of 130 pm, and a fluorine atom only 60 pm.</p>
-<p>The reason is the nuclear charge. Every element in period 2 has its valence electrons in the same second energy level, so the distance to the outer shell does not get any larger. At the same time, the number of protons rises from 3 to 9. <span class="kr">The greater the nuclear charge, the stronger the attraction to electrons and the smaller the atomic radius.</span> The stronger pull draws the same shell in closer to the nucleus.</p>
+      <div class="prose"><p>As we move across Period 2 from lithium to fluorine, each atom has one more proton and one more electron than the one before. It might seem that adding electrons should make an atom larger. However, the opposite happens. A lithium atom has a radius of 130 pm, and a fluorine atom only 60 pm.</p>
+<p>The reason is the nuclear charge. Every element in Period 2 has its valence electrons in the same second energy level (shell), so the distance to the outer energy level does not get any larger. At the same time, the number of protons rises from 3 to 9. <span class="kr">The greater the nuclear charge, the stronger the attraction to electrons and the smaller the atomic radius.</span> The stronger pull draws the same energy level in closer to the nucleus.</p>
 <div class="pr-slot" data-fig="0"></div>
 <div class="pr-slot" data-fig="1"></div>
 <p>Thus, <span class="kb">as we move from left to right across a period, the atomic radius decreases</span>.</p>
@@ -56,7 +56,7 @@
         <li>The greater the nuclear charge (# of protons), the stronger the attraction to electrons and the smaller the atomic radius.</li>
         <li>As you move from left to right across a period, the atomic radius <span class="kr">decreases</span>.
           <ul><li>The nuclear charge (# of protons) increases.</li>
-          <li class="added">The number of shells stays the same, so the stronger pull draws the same shells in closer.</li></ul></li>
+          <li class="added">The number of energy levels stays the same, so the stronger pull draws the same energy levels in closer.</li></ul></li>
       </ul>
       <div class="cause"><b>Cause:</b> the nuclear charge increases across a period while the number of energy levels stays the same.</div>
       <div id="per-art"></div>
@@ -66,8 +66,8 @@
   <section class="note">
     <div class="tile"><h2>Atomic Radius in Groups</h2></div>
     <div class="body">
-      <div class="prose"><p>If you recall, each new period begins a new energy level. Moving down a group therefore means adding a shell with every step. Lithium has two energy levels, sodium three and potassium four, and their radii grow from 130 pm to 160 pm to 200 pm.</p>
-<p>It is true that each step down a group also adds protons, which pull harder on the electrons. However, two effects outweigh it. The new shell places the valence electrons farther from the nucleus, and the extra inner electrons shield the valence electrons from the nucleus. Therefore, <span class="kr">as we move down a group, the atomic radius increases</span>.</p>
+      <div class="prose"><p>If you recall, each new period begins a new energy level. Moving down a group therefore means adding an energy level with every step. Lithium has two energy levels, sodium three and potassium four, and their radii grow from 130 pm to 160 pm to 200 pm.</p>
+<p>It is true that each step down a group also adds protons, which pull harder on the electrons. However, two effects outweigh it. The new energy level places the valence electrons farther from the nucleus, and the extra inner electrons shield the valence electrons from the nucleus. Therefore, <span class="kr">as we move down a group, the atomic radius increases</span>.</p>
 <div class="pr-slot" data-fig="0"></div>
 <div class="pr-slot" data-fig="1"></div></div><!--/prose-->
 <ul>
@@ -123,7 +123,7 @@
   <section class="lab" id="explore">
     <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Atomic Radius on the Periodic Table</h3></div>
     <div id="pt-host"></div>
-    <aside class="side-box below"><b>Gallium vs. aluminum</b><br>Click on aluminum (124 pm) and then gallium (123 pm). Gallium has a whole extra energy level, but the two atoms are almost the same size. Between aluminum and gallium sit the ten transition metals of period 4, which add ten protons to the nucleus. The inner electrons added along with them do a poor job of shielding the valence electrons, so gallium’s nucleus pulls its outer electrons in more tightly than expected.</aside>
+    <aside class="side-box below"><b>Gallium vs. aluminum</b><br>Click on aluminum (124 pm) and then gallium (123 pm). Gallium has a whole extra energy level, but the two atoms are almost the same size. Between aluminum and gallium sit the ten transition metals of Period 4, which add ten protons to the nucleus. The inner electrons added along with them do a poor job of shielding the valence electrons, so gallium’s nucleus pulls its outer electrons in more tightly than expected.</aside>
   </section>
 
 
@@ -175,12 +175,12 @@ A.QSet(A.$("#qs"),[
  {type:"mc",stem:"Which grouping of circles, when considered in order from the top to the bottom, best represents the relative size of the atoms of Li, Na, K, and Rb, respectively?",choices:[circ([7,9,12,15]),circ([10,8,12,9]),circ([12,15,6,8]),circ([15,12,9,7])],ans:1,explain:"Atomic radius increases down a group, so the circles should get larger from Li to Rb."},
  {type:"cr",stem:"Using your knowledge of nuclear charge, explain why the atomic radius of chlorine is smaller than the atomic radius of sodium.",parts:["Explanation"],model:["A chlorine atom has a greater nuclear charge (17 protons) than a sodium atom (11 protons), and both have 3 energy levels, so the nucleus of chlorine pulls its electrons closer."],noCredit:"“Chlorine is farther right” or “chlorine has more electrons” without the greater nuclear charge."},
  {type:"text",stem:"The table below shows the atomic radii of the elements in Period 3.<br>"+A.tbl("Atomic Radii of Period 3 Elements",["Element","Atomic number","Atomic radius (pm)"],[11,12,13,14,15,16,17].map(Z=>[A.EL[Z].name,Z,A.EL[Z].radius]))+"State the general relationship between atomic number and atomic radius for these elements.",check:v=>{ const r=A.trend(v,{y:/(atomic )?(radius|radii)|\b(size|atoms?|it|they)\b/,x:/atomic numbers?|(number|amount) of protons|\bnumber\b/,want:-1}); return r===null? {ask:"Say what happens to the radius as the atomic number increases."} : r||"Describe what happens to the radius as the atomic number increases."; },width:420,explain:"As atomic number increases, atomic radius decreases."},
- {type:"cr",stem:"Using your knowledge of atomic structure, explain why the atomic radius of iodine is greater than the atomic radius of fluorine.",parts:["Explanation"],model:["An iodine atom has more electron shells (5) than a fluorine atom (2), so its outermost electrons are farther from the nucleus."],noCredit:"“Iodine is heavier” or “iodine has more protons” (more protons alone would make it smaller)."},
- {type:"mc",stem:"As the elements in Group 2 are considered from top to bottom, the atomic radius",choices:["increases because the number of shells increases","increases because the nuclear charge decreases","decreases because the nuclear charge increases","decreases because the number of shells decreases"],ans:1,explain:"Down a group each element has one more shell, so the radius increases. (The nuclear charge actually increases down a group.)"}
+ {type:"cr",stem:"Using your knowledge of atomic structure, explain why the atomic radius of iodine is greater than the atomic radius of fluorine.",parts:["Explanation"],model:["An iodine atom has more energy levels (5) than a fluorine atom (2), so its outermost electrons are farther from the nucleus."],noCredit:"“Iodine is heavier” or “iodine has more protons” (more protons alone would make it smaller)."},
+ {type:"mc",stem:"As the elements in Group 2 are considered from top to bottom, the atomic radius",choices:["increases because the number of energy levels increases","increases because the nuclear charge decreases","decreases because the nuclear charge increases","decreases because the number of energy levels decreases"],ans:1,explain:"Down a group each element has one more energy level, so the radius increases. (The nuclear charge actually increases down a group.)"}
 ],{id:"radi",title:"Regents-Style Questions"});
 
 /* lab questions: what each lab showed */
-A.QSet(A.$("#lq-down"),[{"type": "mc", "stem": "In the Atomic Radius Across a Period lab, the atomic radius decreased because", "choices": ["the nuclear charge increased while the number of shells stayed the same", "more shells were added", "electrons were removed", "neutrons were added"], "ans": 1, "explain": "More protons pull the same shells in closer."}, {"type": "mc", "stem": "In the Atomic Radius Down a Group lab, the atomic radius increased because", "choices": ["the nuclear charge decreased", "more shells were added", "protons were removed", "the valence electrons were lost"], "ans": 2, "explain": "Each new shell is farther from the nucleus, so the atom gets larger."}],{id:"lq-down",title:"Lab Questions"});
+A.QSet(A.$("#lq-down"),[{"type": "mc", "stem": "In the Atomic Radius Across a Period lab, the atomic radius decreased because", "choices": ["the nuclear charge increased while the number of energy levels stayed the same", "more energy levels were added", "electrons were removed", "neutrons were added"], "ans": 1, "explain": "More protons pull the same energy levels in closer."}, {"type": "mc", "stem": "In the Atomic Radius Down a Group lab, the atomic radius increased because", "choices": ["the nuclear charge decreased", "more energy levels were added", "protons were removed", "the valence electrons were lost"], "ans": 2, "explain": "Each new energy level is farther from the nucleus, so the atom gets larger."}],{id:"lq-down",title:"Lab Questions"});
 
 })();</script>
 <script>AS.U3.addSources("p-radius");AS.completion(document.querySelector(".wrap"),"p-radius");AS.chrome("p-radius");</script>
