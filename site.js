@@ -27040,7 +27040,7 @@ NUC.FissionBalance=function(host){
 /* ===================== Half-life graph reader (game) ===================== */
 const GR=[["I",131,8.021,"d","days"],["P",32,14.28,"d","days"],["Rn",222,3.823,"d","days"],["Co",60,5.271,"y","years"],["Sr",90,29.1,"y","years"],["Cs",137,30.2,"y","years"],["H",3,12.31,"y","years"],["K",42,12.36,"h","hours"],["Fe",53,8.51,"min","minutes"],["Kr",85,10.73,"y","years"]];
 NUC.GraphReader=function(host){
-  const g=A.Game(host,{how:"Read the half-life from the decay graph. Click the graph to drop guide lines, then type the half-life. Answers within the width of one small grid square are accepted.",scoreText:s=>`Correct ${s.right} · Streak ${s.streak}`});
+  const g=A.Game(host,{how:"Read the half-life from the decay graph. Click the graph to drop guide lines, then type the half-life. Read between the small grid lines as closely as you can.",scoreText:s=>`Correct ${s.right} · Streak ${s.streak}`});
   g.button("New graph",()=>make(),"ghost"); let P=null; const HP=A.HELP(g); /*p24*/
   function make(){ g.fresh(); g.msg(""); HP.reset(); const [s,a,hl,u,un]=pick(GR), m0=pick([40,64,80,100,120]), ask=pick(["hl","hl","mass"]), nH=pick([2,3]);
     const nice=v=>{ const e=Math.pow(10,Math.floor(Math.log10(v))), f=v/e; return (f<=1?1:f<=2?2:f<=5?5:10)*e; }, step=nice(hl*4.2/8), tmax=Math.ceil(hl*4.2/step)*step;
