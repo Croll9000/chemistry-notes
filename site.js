@@ -21653,21 +21653,23 @@ const ELX={
  plate:{name:"Electroplating",metals:["Cu","Ag","Au"]},
  nacl:{name:"Molten NaCl"},
  water:{name:"Water"}};
+/* options: flip ("L" or "R") turns a battery that is not connected, wire sets one color for both wires, base is the color of the key,
+   nolab leaves out the Anode and Cathode labels. With neg = "L" in electroplating, the key is the anode, so it gets smaller and the bar grows. */
 /* one-beaker electrolytic cell, drawn with the asset library: electroplating (bar anode and key cathode), molten NaCl, water.
    Before a terminal is chosen (neg = null) the wires are not connected to the battery. For water, the wires go down into the beaker and up into two tubes, so nothing passes through the glass */
 function elecSVG(mode,coat,neg,run,t,o={}){ const Q=A.LABEQ, u=Math.min(1,t/8000), W=620, H=474, c=M[coat]||M.Ag, wat=mode==="water", BX=195, BY=172, BW=230, BH=264, TOP=140, CAP=TOP-38, FL=BY+BH-24, IK=Q.S.ink;
   const liq=mode==="nacl"?"#f3d9a8":mode==="plate"?c[5]:"", bk={level:"scene",w:BW,h:BH,fill:.76,liquid:liq,marks:false}, ly=BY+Q.beaker(bk).liquidY, ex=[246,374], cathI=neg==="L"?0:1, g01=run?u:0;
-  const hd=Q.batteryHolder({w:88,flip:neg==="R"}), hx=W/2-hd.w/2, hy=4, wy=hy+hd.l.y, ends=[hx+hd.l.x,hx+hd.r.x], isC=i=>i===cathI, col=i=>(neg?isC(i):i===0)?"#343a40":"#c92a2a";
+  const hd=Q.batteryHolder({w:88,flip:(neg||o.flip)==="R"}), hx=W/2-hd.w/2, hy=4, wy=hy+hd.l.y, ends=[hx+hd.l.x,hx+hd.r.x], isC=i=>i===cathI, col=i=>o.wire||((neg?isC(i):i===0)?"#343a40":"#c92a2a"), rev=mode==="plate"&&neg==="L";
   let s="", inn="", top="";
   /* wires */
   const WX=wat?[ex[0]-33,ex[1]+33]:ex, dn=FL-2, run1=i=>{ const e=neg?ends[i]:ends[i]+(i?13:-13); return wat?[[e,wy],[WX[i],wy],[WX[i],dn],[ex[i],dn],[ex[i],dn-16]]:[[e,wy],[WX[i],wy],[WX[i],CAP]]; };
   ex.forEach((x,i)=>{ const w=Q.wire(Q.route(run1(i),12),col(i)), e=run1(i)[0]; if(!neg) s+=`<path d="M${e[0]-(i?14:0)} ${wy}h14" stroke="${IK}" stroke-width="5"/><path d="M${e[0]-(i?13:0)} ${wy}h13" stroke="#e08a4f" stroke-width="2.4"/>`; if(wat) inn+=w; else s+=w; });
   s+=Q.at(hd,hx,hy);
-  if(mode==="plate"){ const w=30*(1-.3*g01), x=ex[1], cy=ly+66, id="eK", key=(f,op)=>`<g opacity="${op}"><path d="M${x-6.5} ${cy+20}H${x+6.5}V${cy+46}H${x+20}V${cy+54}H${x+6.5}V${cy+60}H${x+17}V${cy+68}H${x+6.5}V${cy+76}H${x-6.5}Z" fill="${f}" stroke="${IK}" stroke-width="1.6" stroke-linejoin="round"/><path fill-rule="evenodd" d="M${x} ${cy-24}a24 24 0 1 1 -.01 0ZM${x} ${cy-9}a9 9 0 1 0 .01 0Z" fill="${f}" stroke="${IK}" stroke-width="1.6"/><path d="M${x-16} ${cy-6}a17 17 0 0 1 11 -11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".5"/></g>`;
-    inn+=Q.electrode(ex[0],TOP,w,FL-TOP,coat)+Q.wire(`M${x} ${TOP+2}V${cy-18}a7 7 0 0 0 0 14`,"#adb5bd",2.4)+key("#7d868c",1)+(g01>0?key(c[4],g01.toFixed(2)):""); }
+  if(mode==="plate"){ const w=30*(1+(rev?.3:-.3)*g01), x=ex[1], cy=ly+66, id="eK", key=(f,op)=>`<g opacity="${op}"><path d="M${x-6.5} ${cy+20}H${x+6.5}V${cy+46}H${x+20}V${cy+54}H${x+6.5}V${cy+60}H${x+17}V${cy+68}H${x+6.5}V${cy+76}H${x-6.5}Z" fill="${f}" stroke="${IK}" stroke-width="1.6" stroke-linejoin="round"/><path fill-rule="evenodd" d="M${x} ${cy-24}a24 24 0 1 1 -.01 0ZM${x} ${cy-9}a9 9 0 1 0 .01 0Z" fill="${f}" stroke="${IK}" stroke-width="1.6"/><path d="M${x-16} ${cy-6}a17 17 0 0 1 11 -11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".5"/></g>`;
+    inn+=Q.electrode(ex[0],TOP,w,FL-TOP,coat)+Q.wire(`M${x} ${TOP+2}V${cy-18}a7 7 0 0 0 0 14`,"#adb5bd",2.4)+(rev&&g01>0?`<g transform="translate(${x} ${cy-18}) scale(${(1-.2*g01).toFixed(3)}) translate(${-x} ${18-cy})">${key(o.base||"#7d868c",1)}</g>`:key(o.base||"#7d868c",1)+(g01>0?key(c[4],g01.toFixed(2)):"")); }
   else if(!wat) ex.forEach(x=>inn+=Q.electrode(x,TOP,20,FL-TOP,"C"));
   const pill=(x,y,ch,r,f,op)=>`<g opacity="${op.toFixed(2)}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${f}" stroke="${INK}" stroke-width=".8"/><text x="${x.toFixed(1)}" y="${(y+3.5).toFixed(1)}" font-size="10" text-anchor="middle" font-weight="800">${ch}</text></g>`, fade=p=>p<.15?p/.15:p>.85?(1-p)/.15:1;
-  if(mode==="plate"&&run){ const R=T.rng(9); for(let k=0;k<9;k++){ const p=(t/2200+k/9)%1, y=ly+16+(k*5%9)*17+R()*4; inn+=pill(ex[0]+24+(ex[1]-34-ex[0]-24)*p,y,"+",8,ELC[coat],fade(p)); } }
+  if(mode==="plate"&&run){ const R=T.rng(9); for(let k=0;k<9;k++){ const p0=(t/2200+k/9)%1, p=rev?1-p0:p0, y=ly+16+(k*5%9)*17+R()*4; inn+=pill(ex[0]+24+(ex[1]-34-ex[0]-24)*p,y,"+",8,ELC[coat],fade(p)); } }
   if(wat) ex.forEach((x,i)=>{ const cath=isC(i), TT=BY-26, TB=FL-22, vol=run?(cath?2:1)*u*54:0; /* tube with a closed top, full of water at the start; gas collects at the top */
     inn+=Q.electrode(x,FL-66,11,50,"C")+`<path d="M${x-22} ${TB}V${TT+20}Q${x-22} ${TT} ${x} ${TT}Q${x+22} ${TT} ${x+22} ${TT+20}V${TB}" fill="${liq||"#a9d6f5"}" fill-opacity=".75" stroke="none"/>`+(vol>2?`<path d="M${x-22} ${TT+8+vol}V${TT+20}Q${x-22} ${TT} ${x} ${TT}Q${x+22} ${TT} ${x+22} ${TT+20}V${TT+8+vol}Z" fill="#fff"/><path d="M${x-21} ${TT+8+vol}H${x+21}" stroke="#4b8fc4" stroke-width="1.8"/>`:"");
     if(run) for(let k=0;k<(cath?6:3);k++){ const n=cath?6:3, y0=FL-60, y1=TT+12+vol; inn+=`<circle cx="${x+(k%2?9:-9)}" cy="${(y0+(y1-y0)*((t/1500+k/n)%1)).toFixed(1)}" r="3" fill="#fff" stroke="#5b8fb0" stroke-width="1.2"/>`; }
@@ -21681,7 +21683,7 @@ function elecSVG(mode,coat,neg,run,t,o={}){ const Q=A.LABEQ, u=Math.min(1,t/8000
   if(mode==="plate") s+=lab(150,120,coat+" bar")+lab(470,120,o.objLabel||"iron key")+lab(310,464,`solution of ${c[1]} ions`,14);
   else s+=lab(310,464,wat?"water with a little electrolyte":"molten sodium chloride",14);
   if(run&&!(mode==="plate")) ex.forEach((x,i)=>s+=lab(i?470:150,120,wat?(isC(i)?"H₂(g)":"O₂(g)"):(isC(i)?"Na":"Cl₂(g)")));
-  if(neg){ ex.forEach((x,i)=>{ const k=isC(i)?RED:BLUE, tx=i?492:128; s+=`<rect x="${tx-52}" y="132" width="104" height="24" rx="12" fill="#fff" stroke="${k}" stroke-width="1.6"/><text x="${tx}" y="149" font-size="14" text-anchor="middle" font-weight="800" fill="${k}">${isC(i)?"Cathode (−)":"Anode (+)"}</text>`; });
+  if(neg){ if(!o.nolab) ex.forEach((x,i)=>{ const k=isC(i)?RED:BLUE, tx=i?492:128; s+=`<rect x="${tx-52}" y="132" width="104" height="24" rx="12" fill="#fff" stroke="${k}" stroke-width="1.6"/><text x="${tx}" y="149" font-size="14" text-anchor="middle" font-weight="800" fill="${k}">${isC(i)?"Cathode (−)":"Anode (+)"}</text>`; });
     if(run){ const end=wat?BY-20:CAP-2, go=(P,f0)=>{ for(let k=0;k<3;k++){ const [x,y]=alongP(P,(t/2400+k/3+f0)%1); s+=A.P.electron(+x.toFixed(1),+y.toFixed(1),6.5); } }, an=1-cathI, P=i=>[[ends[i]+(i?10:-10),wy],[WX[i],wy],[WX[i],end]]; go(P(an).reverse(),0); go(P(cathI),.15); } }
   return T.svg(W,H,s,mode==="plate"?"Electroplating cell":mode==="nacl"?"Electrolysis of molten sodium chloride":"Electrolysis of water"); }
 EC.elecSVG=elecSVG;
@@ -21841,11 +21843,36 @@ const S={
  ADK2:`Adirondack Lakes Survey Corporation, <i>Adirondack Lakes Survey: An Interpretive Analysis of Fish Communities and Water Chemistry, 1984–1987</i> (1,469 lakes surveyed). ${a("https://www.osti.gov/biblio/6173689","osti.gov")}`,
  ADK3:`Brook trout losses (11–19% of lakes): <i>Fish population losses from Adirondack lakes: the role of surface water acidity and acidification</i>, <i>Water Resources Research</i>. ${a("https://www.osti.gov/biblio/6043662","osti.gov")}`,
  VIN:`Vinegar strength: New York Agriculture and Markets Law § 207 (at least 4 grams of acetic acid per 100 cm³ at 20 °C). ${a("https://www.nysenate.gov/legislation/laws/AGM/207","nysenate.gov")}`,
+ NBE:`Mass defect, binding energy and the most stable nuclei: OpenStax, <i>Chemistry 2e</i>, 21.1 Nuclear Structure and Stability. ${a("https://openstax.org/books/chemistry-2e/pages/21-1-nuclear-structure-and-stability","openstax.org")}`,
+ NDEC:`Electron capture and the x-rays it produces: OpenStax, <i>Chemistry 2e</i>, 21.3 Radioactive Decay. ${a("https://openstax.org/books/chemistry-2e/pages/21-3-radioactive-decay","openstax.org")}`,
+ NTRN:`Fission, fusion, moderators and control rods: OpenStax, <i>Chemistry 2e</i>, 21.4 Transmutation and Nuclear Energy. ${a("https://openstax.org/books/chemistry-2e/pages/21-4-transmutation-and-nuclear-energy","openstax.org")}`,
+ NSPL:`How a uranium nucleus stretches and splits: OpenStax, <i>College Physics 2e</i>, 32.6 Fission. ${a("https://openstax.org/books/college-physics-2e/pages/32-6-fission","openstax.org")}`,
+ SOLV:`How the solvent and temperature affect substitution and elimination: J. Clark, “Elimination versus Substitution in Halogenoalkanes,” <i>Chemguide</i>. ${a("https://chemguide.co.uk/mechanisms/elim/elimvsubst.html","chemguide.co.uk")}`,
+ NFIS:`How water slows neutrons: OpenStax, <i>University Physics Volume 3</i>, 10.5 Fission. ${a("https://openstax.org/books/university-physics-volume-3/pages/10-5-fission","openstax.org")}`,
+ PIBD:`The two bonds in a double bond: OpenStax, <i>Chemistry 2e</i>, 8.1 Valence Bond Theory. ${a("https://openstax.org/books/chemistry-2e/pages/8-1-valence-bond-theory","openstax.org")}`,
+ OSN2:`The SN2 mechanism: OpenStax, <i>Organic Chemistry</i>, 11.2 The SN2 Reaction. ${a("https://openstax.org/books/organic-chemistry/pages/11-2-the-sn2-reaction","openstax.org")}`,
+ OSN3:`Crowding and the SN2 reaction: OpenStax, <i>Organic Chemistry</i>, 11.3 Characteristics of the SN2 Reaction. ${a("https://openstax.org/books/organic-chemistry/pages/11-3-characteristics-of-the-sn2-reaction","openstax.org")}`,
+ OCAT:`Why some carbocations are more stable: OpenStax, <i>Organic Chemistry</i>, 7.9 Carbocation Structure and Stability. ${a("https://openstax.org/books/organic-chemistry/pages/7-9-carbocation-structure-and-stability","openstax.org")}`,
+ OMAR:`Markovnikov’s Rule: OpenStax, <i>Organic Chemistry</i>, 7.8 Orientation of Electrophilic Additions: Markovnikov’s Rule. ${a("https://openstax.org/books/organic-chemistry/pages/7-8-orientation-of-electrophilic-additions-markovnikovs-rule","openstax.org")}`,
+ OZAI:`Zaitsev’s Rule: OpenStax, <i>Organic Chemistry</i>, 11.7 Elimination Reactions: Zaitsev’s Rule. ${a("https://openstax.org/books/organic-chemistry/pages/11-7-elimination-reactions-zaitsevs-rule","openstax.org")}`,
+ OALK:`Why some alkenes are more stable: OpenStax, <i>Organic Chemistry</i>, 7.6 Stability of Alkenes. ${a("https://openstax.org/books/organic-chemistry/pages/7-6-stability-of-alkenes","openstax.org")}`,
+ OACD:`Acidity, hydrogen bonding and boiling points of organic acids: OpenStax, <i>Organic Chemistry</i>, 20.2 Structure and Properties of Carboxylic Acids. ${a("https://openstax.org/books/organic-chemistry/pages/20-2-structure-and-properties-of-carboxylic-acids","openstax.org")}`,
+ ELEC2:`Temperature and equilibrium: OpenStax, <i>Chemistry 2e</i>, 13.3 Shifting Equilibria: Le Châtelier’s Principle. ${a("https://openstax.org/books/chemistry-2e/pages/13-3-shifting-equilibria-le-chateliers-principle","openstax.org")}`,
+ EKEQ:`Equilibrium constants: OpenStax, <i>Chemistry 2e</i>, 13.2 Equilibrium Constants. ${a("https://openstax.org/books/chemistry-2e/pages/13-2-equilibrium-constants","openstax.org")}`,
+ ASTR:`Strong and weak acids, and the ionization of acetic acid: OpenStax, <i>Chemistry 2e</i>, 14.3 Relative Strengths of Acids and Bases. ${a("https://openstax.org/books/chemistry-2e/pages/14-3-relative-strengths-of-acids-and-bases","openstax.org")}`,
+ AIND:`How indicators change color: OpenStax, <i>Chemistry 2e</i>, 14.7 Acid-Base Titrations. ${a("https://openstax.org/books/chemistry-2e/pages/14-7-acid-base-titrations","openstax.org")}`,
+ BLCH:`How bleach works: P. May, “Bleach,” <i>Molecule of the Month</i>, University of Bristol (2011). ${a("https://www.chm.bris.ac.uk/motm/bleach/bleachh.htm","chm.bris.ac.uk")}`,
+ HWRM:`Iron and oxygen in hand warmers: A. Blackman, “How do instant heat packs work? A chemist explains,” <i>The Conversation</i> (August 3, 2026). ${a("https://theconversation.com/how-do-instant-heat-packs-work-a-chemist-explains-288396","theconversation.com")}`,
+ HALFR:`Half-reactions: OpenStax, <i>Chemistry 2e</i>, 17.1 Review of Redox Chemistry. ${a("https://openstax.org/books/chemistry-2e/pages/17-1-review-of-redox-chemistry","openstax.org")}`,
  KA:`Ka and Kb values: <i>CRC Handbook of Chemistry and Physics</i>, “Dissociation Constants of Inorganic Acids and Bases” and “Dissociation Constants of Organic Acids and Bases” (25 °C), converted from pKa and pKb.`,
  BLOOD:`Blood pH (7.35–7.45): OpenStax, <i>Fundamentals of Nursing</i>, 20.2 Acid-Base Balances. ${a("https://openstax.org/books/fundamentals-nursing/pages/20-2-acid-base-balances","openstax.org")}`,
  STOM:`Stomach pH: G. K. Schwalfenberg (2012), <i>Journal of Environmental and Public Health</i>, Table 1, “pH of selected fluids, organs, and membranes” (gastric pH 1.35–3.5). doi:10.1155/2012/727630 ${a("https://pmc.ncbi.nlm.nih.gov/articles/PMC3195546/table/tab1","ncbi.nlm.nih.gov")}`,
  LIB1:`Statue of Liberty copper (3/32 in thick, about two pennies) and the roughly thirty years it took to form its patina: National Park Service, Statue of Liberty National Monument, Frequently Asked Questions. ${a("https://www.nps.gov/stli/faqs.htm","nps.gov")}`,
  LIB2:`How the patina formed and why it protects the copper beneath: American Chemical Society, “How the Statue of Liberty Became Green” (Reactions infographic). ${a("https://www.acs.org/content/dam/acsorg/pressroom/reactions/infographics/statue-of-liberty-became-green.pdf","acs.org")}`,
+ ELEC:`Electrolysis of molten sodium chloride and water, and electroplating: OpenStax, <i>Chemistry 2e</i>, 17.7 Electrolysis. ${a("https://openstax.org/books/chemistry-2e/pages/17-7-electrolysis","openstax.org")}`,
+ OXR:`Rules for oxidation states: OpenStax, <i>Chemistry 2e</i>, 4.2 Classifying Chemical Reactions. ${a("https://openstax.org/books/chemistry-2e/pages/4-2-classifying-chemical-reactions","openstax.org")}`,
+ HOO:`Where and when the Sutton Hoo coins were made: Smarthistory, “Sutton Hoo Ship Burial.” ${a("https://smarthistory.org/?p=13830","smarthistory.org")}`,
+ TABJ:`Order of the metals and nonmetals: New York State Education Department, <i>Reference Tables for Physical Setting/Chemistry</i>, Table J.`,
  EPOT:`Standard reduction potentials (25 °C): P. Vanýsek, “Electrochemical Series,” <i>CRC Handbook of Chemistry and Physics</i>.`,
  THERMO:`Standard enthalpies of formation and standard entropies: “Standard Thermodynamic Properties of Chemical Substances,” <i>CRC Handbook of Chemistry and Physics</i>. Crossover temperatures were calculated from these values as T = ΔH° ÷ ΔS°.`,
  GHG:`Infrared radiation from the ground and the gases that absorb it: NASA Earth Observatory, “Climate and Earth’s Energy Budget.” ${a("https://science.nasa.gov/earth/earth-observatory/climate-and-earths-energy-budget/","science.nasa.gov")}`,
@@ -21868,16 +21895,20 @@ const S={
  WHY7:`A particle has no tendency to move toward empty space: B. Geller and E. Redish, “Diffusion and random walks,” <i>NEXUS/Physics</i>. ${a("https://www.compadre.org/nexusph/course/view.cfm?ID=395","compadre.org")}`
 };
 const PAGES={
- "ab-ph":["ADK1","ADK2","ADK3"], "ab-titration":["VIN","KA"], "ab-kakb":["KA"], "ab-strength":["KA"], "ab-buffers":["KA","BLOOD"],
+ "n-binding":["NBE"], "n-massenergy":["NBE"], "n-fission":["NTRN","NSPL"], "n-power":["NTRN","NFIS"], "n-capture":["NDEC"],
+ "oc-sn":["OSN2","OSN3","OCAT"], "oc-eadd":["PIBD","OCAT","OMAR"], "oc-addition":["PIBD"], "oc-elim":["SOLV","OZAI","OALK"], "oc-acids":["OACD"], "e-lechat":["ELEC2"], "e-keq":["EKEQ"],
+ "ec-half":["HALFR"], "ec-agents":["BLCH","HWRM"],
+ "ab-ph":["ADK1","ADK2","ADK3"], "ab-titration":["VIN","KA"], "ab-kakb":["KA"], "ab-strength":["ASTR","KA"], "ab-indicators":["AIND"], "ab-buffers":["KA","BLOOD"],
  "ab-props":["STOM"], "ab-neutral":["STOM"], "ab-practice":["KA"],
- "ec-redox":["LIB1","LIB2"], "ec-potentials":["EPOT"], "ec-voltaic":["EPOT"], "ec-nernst":["EPOT"], "ec-practice":["EPOT"],
+ "ec-redox":["LIB1","LIB2"], "ec-oxnum":["OXR"], "ec-activity":["TABJ","EPOT","HOO"], "ec-electrolytic":["ELEC","EPOT"], "ec-potentials":["EPOT"], "ec-voltaic":["EPOT"], "ec-nernst":["EPOT"], "ec-practice":["EPOT"],
  "th-why":["WHY1","WHY2","WHY5","WHY3","WHY8","WHY6","WHY7","WHY4"], "th-spont":["THERMO"], "th-gibbs":["THERMO"],
  "l-method":["OZ1","OZ2","OZ3"], "l-observe":["LEADW","GEYS"], "l-hypothesis":["NYOS1","NYOS2"], "l-laws":["CUOX","ACID","COLDF"], "l-analyze":["PTFE1","PTFE2"], "l-cer":["INS"],
  "m-classify":["TIN","PHOTO0"], "k-ratelaw":["RATE1"], "emspectrum":["EMS"], "greenhouse":["SUNL","OZL","OZR","GHG","GHE","CO2A","CO2B","CO2C"]
 };
 const orig=A.U3.addSources;
 A.U3.addSources=function(slug){ const keys=PAGES[slug]; if(!keys) return orig.apply(this,arguments);
-  const wrap=document.querySelector(".wrap"); if(!wrap||wrap.querySelector(".sources")) return;
+  const wrap=document.querySelector(".wrap"); if(!wrap) return; const had=wrap.querySelector(".sources");
+  if(had){ /* the organic pages list their own sources first */ const ol=had.querySelector("ol"); if(ol&&/^oc-/.test(slug)) ol.insertAdjacentHTML("beforeend",keys.map(k=>`<li>${S[k]}</li>`).join("")); return; }
   const box=A.h("section",{class:"sources"}); box.innerHTML=`<h3>Data Sources</h3><ol>${keys.map(k=>`<li>${S[k]}</li>`).join("")}</ol>`;
   const lc=wrap.querySelector(".part.lc"); lc? wrap.insertBefore(box,lc) : wrap.appendChild(box); };
 A.U3.addSources._dec=true;
@@ -28756,7 +28787,7 @@ function addHX(m,X){ const g=RX.fromMol(m,1), r=hx(X,2), G=RX.merge(g,r); const 
   const s1=st(i1,`The electrons of the double bond reach out and grab the hydrogen of H${X}, and the H–${X} bond breaks with both of its electrons going to ${X}. The hydrogen adds to the carbon that already has more hydrogens, leaving a positive charge on the other carbon (a carbocation).`,[{from:{atom:r.X,dy:-14},to:{atom:cX,dy:-10}}],{lp:[r.X]});
   const p=RX.clone(i1); RX.bond(p,cX,r.X); RX.at(p,cX).ch=0; RX.at(p,r.X).ch=0;
   return {type:"Addition (hydrohalogenation)",family:"add",eq:`${O.condensed(m)||O.formula(m)} + H${X} → ${RX.label(RX.sub(p,RX.frags(p)[0]))}`,main:nameFrag(p,RX.frags(p)[0]),
-    note:`H${X} adds across the double bond: H to one carbon, ${X} to the other. When the two carbons are different, the hydrogen goes to the carbon that already holds more hydrogens (Markovnikov's rule).`,
+    note:`H${X} adds across the double bond: H to one carbon, ${X} to the other. When the two carbons are different, the hydrogen goes to the carbon that already holds more hydrogens (Markovnikov's Rule).`,
     states:[s0,s1,st(p,`The negative ${X}<sup>−</sup> ion is attracted to the positive carbon and bonds to it.`,[])],mech:true}; }
 function hydrate(m){ const g=RX.fromMol(m,1), r=hydronium(2), w=water(3), G=RX.merge(g,r,w); const b=ccMulti(G)[0]; const [cH,cO]=markov(G,b);
   const s0=st(G,"",[{from:{bond:[b.a,b.b],dy:-4},to:{atom:r.H3,dy:-10}},{from:{bond:[r.O,r.H3],dy:8},to:{atom:r.O,dy:12},bend:-1}]);
@@ -28826,7 +28857,7 @@ function dehydrate(m){ const g=RX.fromMol(m,1); const gr=O.groups(m).find(x=>x.t
   const p=RX.clone(i2); RX.unbond(p,B,HB); RX.bond(p,r.O,HB); RX.at(p,r.O).ch=1; RX.bond(p,B,C,2); RX.at(p,C).ch=0;
   const main=nameFrag(p,RX.frags(p)[0]);
   return {type:"Elimination (dehydration)",family:"remove",eq:`${O.condensed(m)} → ${RX.label(RX.sub(p,RX.frags(p)[0]))} + H<sub>2</sub>O`,main,
-    note:"Hot concentrated sulfuric acid removes an –OH and an H from neighboring carbons, which leave as water. A double bond forms between those two carbons. When there is a choice, the H comes from the neighbor carbon that has fewer hydrogens, giving the more substituted alkene (Zaitsev's rule).",
+    note:"Hot concentrated sulfuric acid removes an –OH and an H from neighboring carbons, which leave as water. A double bond forms between those two carbons. When there is a choice, the H comes from the neighbor carbon that has fewer hydrogens, giving the more substituted alkene (Zaitsev's Rule).",
     states:[s0,s1,s2,st(p,"A water molecule removes a hydrogen ion from the carbon next door, and the electrons of that C–H bond form the new double bond. The acid catalyst is returned.",[])],mech:true}; }
 function oxidize(m,strong){ const g=RX.fromMol(m,1); const gr=O.groups(m).find(x=>x.t==="alcohol"); const C=g.map[gr.c], Oa=g.map[gr.atoms[1]]; const hC=freeH(g,C);
   const deg=nbC(g,C).length; if(!hC.length) return {none:"A tertiary alcohol has no hydrogen on the –OH carbon, so it cannot be oxidized. The orange dichromate solution stays orange."};
@@ -28862,7 +28893,7 @@ function elim(m,hal){ const g=RX.fromMol(m,1); const C=g.map[hal.c], X=g.map[hal
   const p=RX.clone(G); RX.unbond(p,B,HB); RX.unbond(p,C,X); RX.bond(p,base.O,HB); RX.at(p,base.O).ch=0; RX.at(p,base.O).g=2.2; RX.at(p,base.H).g=2.2; RX.at(p,HB).g=2.2; RX.bond(p,B,C,RX.bo(p,B,C)+1); RX.at(p,X).ch=-1; RX.at(p,X).g=2.6;
   const main=nameFrag(p,RX.frags(p).find(ids=>ids.includes(C)));
   return {type:"Elimination (E2)",family:"remove",eq:`${O.condensed(m)} + KOH → ${RX.label(RX.sub(p,RX.frags(p).find(ids=>ids.includes(C))))} + H<sub>2</sub>O + K${Xel}`,main,mech:true,
-    note:`In hot ethanol the hydroxide ion acts as a base instead of a nucleophile. It removes a hydrogen from the carbon next to the C–${Xel} carbon, the electrons of that C–H bond form a double bond, and ${Xel}<sup>−</sup> leaves, all in one step: E2 (elimination, 2 molecules in the step). When there is a choice, the more substituted alkene forms (Zaitsev's rule).`,
+    note:`In hot ethanol the hydroxide ion acts as a base instead of a nucleophile. It removes a hydrogen from the carbon next to the C–${Xel} carbon, the electrons of that C–H bond form a double bond, and ${Xel}<sup>−</sup> leaves, all in one step: E2 (elimination, 2 molecules in the step). When there is a choice, the more substituted alkene forms (Zaitsev's Rule).`,
     states:[st(G,"",[{from:{atom:base.O,dy:-14},to:{atom:HB,dy:-10}},{from:{bond:[B,HB]},to:{bond:[B,C]},bend:-1},{from:{bond:[C,X]},to:{atom:X,dy:14},bend:-1}],{lp:[base.O]}),st(p,`In one step: O–H forms, C–H breaks, the C=C double bond forms and ${Xel}<sup>−</sup> leaves.`,[])]}; }
 /* benzene: electrophilic aromatic substitution */
 function eas(m,X){ const g=RX.fromMol(m,1); const ring=rings(g)[0]; const ids=RX.frags(g)[0]; const Cs=g.atoms.filter(a=>a.el==="C"&&freeH(g,a.id).length);
@@ -41153,7 +41184,7 @@ const W=A.CHOICE_HINTS={
 },
 "oc-eadd": {
 "what is the major product when hbr adds to propene": [
-"Markovnikov’s rule: which carbon gets the H, the one with more H atoms or fewer?",
+"Markovnikov’s Rule: which carbon gets the H, the one with more H atoms or fewer?",
 "",
 "HBr has only one Br to add. Where do the H and the Br go?",
 "The double bond opens in an addition. Where do the H and the Br go?"
@@ -41171,7 +41202,7 @@ const W=A.CHOICE_HINTS={
 "An ester needs oxygen. What happens to the carbon after H⁺ adds?"
 ],
 "what is the major product when water adds to propene with an acid catalyst": [
-"Markovnikov’s rule: which carbon gets the H, the one with more H atoms or fewer?",
+"Markovnikov’s Rule: which carbon gets the H, the one with more H atoms or fewer?",
 "",
 "This is an aldehyde. When H and –OH add, does a C=O form?",
 "This has no oxygen. Where does the –OH from water go?"
@@ -41217,7 +41248,7 @@ const W=A.CHOICE_HINTS={
 "Fermentation starts with sugar. Which reaction opens a double bond?"
 ],
 "what is the major product when 2 butanol undergoes dehydration": [
-"This forms a little. Zaitsev’s rule: which double bond has more carbon groups on it?",
+"This forms a little. Zaitsev’s Rule: which double bond has more carbon groups on it?",
 "",
 "This has no double bond. What bond forms when water leaves?",
 "This comes from oxidation. What bond forms when water leaves?"

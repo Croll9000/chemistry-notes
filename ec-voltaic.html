@@ -5,11 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
 <title>Voltaic Cells</title>
+<link rel="stylesheet" href="work.css?v=e89cf371c0">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=f38e314256">
 <link rel="stylesheet" href="folds.css?v=59ff10f625">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
+<link rel="stylesheet" href="ec-labs.css?v=9ff4b56650">
 </head>
 <body>
 <main class="wrap">
@@ -24,8 +26,8 @@
   <section class="note">
     <div class="tile"><h2>Electrochemical Cells</h2></div>
     <div class="body">
-      <div class="prose"><p>When a zinc strip sits in a copper (II) sulfate solution, electrons move directly from zinc atoms to copper ions that touch the metal, and the energy released only warms the solution. If the zinc and the copper ions are kept in separate containers, however, the electrons can only reach the copper ions by traveling through a wire. Electrons moving through a wire are an electric current, and that current can light a bulb or run a phone.</p>
-<p>A device that uses a redox reaction this way is known as an <span class="def">electrochemical cell</span>. Each container, with its metal strip and solution of ions, is a half-cell, and each metal strip is an electrode. The electrode where oxidation happens is the <span class="def">anode</span>, and the electrode where reduction happens is the <span class="def">cathode</span>. A useful memory aid is An Ox, Red Cat: anode–oxidation, reduction–cathode.</p></div><!--/prose-->
+      <div class="prose"><p>As we’ve seen, zinc and copper (II) ions can be kept in separate containers so that the electrons have to travel through a wire. The energy that would have been released as heat can then be used to light a bulb or run a phone. This means that chemical energy is converted into electrical energy.</p>
+<p>A device that uses a redox reaction this way is known as an <span class="def">electrochemical cell</span>. Each container, with its metal strip and solution of ions, is a half-cell because one of the two half-reactions happens there. Each metal strip is an electrode. The electrode where oxidation happens is the <span class="def">anode</span>, and the electrode where reduction happens is the <span class="def">cathode</span>. A useful memory aid is An Ox, Red Cat: anode, oxidation; reduction, cathode.</p></div><!--/prose-->
 <ul>
         <li><span class="def">Electrochemical Cell</span> – device capable of converting chemical energy into electrical energy or electrical energy into chemical energy.</li>
         <li><span class="def">Anode</span> – site of oxidation in an electrochemical cell.</li>
@@ -44,9 +46,11 @@
   <section class="note">
     <div class="tile"><h2>Voltaic Cells</h2></div>
     <div class="body">
-      <div class="prose"><p>In the builder, the more active metal was always the anode. In a zinc–copper cell, zinc atoms are oxidized at the anode, Zn → Zn<sup>2+</sup> + 2e<sup>−</sup>, so the zinc strip slowly gets thinner. The electrons travel through the wire to the copper strip, where copper (II) ions from the solution are reduced, Cu<sup>2+</sup> + 2e<sup>−</sup> → Cu, so the copper strip slowly gets thicker. Since this reaction is spontaneous, the cell needs no outside power source. A cell like this is known as a <span class="def">voltaic cell</span>, or galvanic cell.</p>
+      <div class="prose"><p>In the lab, the more active metal was always the anode. This makes sense because the atoms of a more active metal lose electrons more easily, and losing electrons is oxidation. Zinc is more active than copper, so in a zinc and copper cell, zinc is the anode and copper is the cathode.</p>
+<p>At the anode, zinc atoms are oxidized: Zn → Zn<sup>2+</sup> + 2e<sup>−</sup>. The Zn<sup>2+</sup> ions enter the solution, so the zinc strip loses mass. The electrons stay behind in the metal, which makes the anode the negative electrode. They travel through the wire to the copper strip, which is the positive electrode. There, copper (II) ions from the solution gain the electrons: Cu<sup>2+</sup> + 2e<sup>−</sup> → Cu. The new copper atoms stick to the strip, so the cathode gains mass. <span class="kr">Electrons always travel through the wire from the anode to the cathode.</span></p>
+<p>This reaction is spontaneous, so the cell does not need an outside power source. A cell like this is known as a <span class="def">voltaic cell</span>, or galvanic cell.</p>
 <div class="pr-slot" data-fig="0"></div>
-<p>As the cell runs, the anode beaker fills with new Zn<sup>2+</sup> ions and the cathode beaker loses Cu<sup>2+</sup> ions. Without something to balance these charges, the current would stop almost at once, which is exactly what happened when the salt bridge was removed. The <span class="def">salt bridge</span> is a tube of salt solution that lets ions flow between the beakers: negative ions move toward the anode, and positive ions move toward the cathode. <span class="kr">Electrons flow through the wire from the anode to the cathode, and ions flow through the salt bridge</span>.</p></div><!--/prose-->
+<p>As the cell runs, Zn<sup>2+</sup> ions are added to the solution at the anode and Cu<sup>2+</sup> ions are removed from the solution at the cathode. The anode solution would become positive and the cathode solution would become negative, and the electrons would stop moving. This is what happened in the lab when there was no salt bridge. The <span class="def">salt bridge</span> is a tube of salt solution that keeps both solutions neutral. Its negative ions move toward the anode, where positive charge is building up, and its positive ions move toward the cathode, where positive charge is being removed.</p></div><!--/prose-->
 <ul>
         <li><span class="def">Voltaic (Galvanic) Cell</span> – electrochemical cell in which a spontaneous chemical reaction converts chemical energy into electrical energy.
           <ul><li>No outside power source is needed. Batteries are voltaic cells.</li><li>The more active metal (higher on the activity series) is the anode.</li><li>The anode loses mass; the cathode gains mass.</li></ul></li>
@@ -55,6 +59,19 @@
         <li>In a voltaic cell, the anode is the negative electrode and the cathode is the positive electrode.</li>
       </ul>
       <div class="t7-fig" id="volt-fig"></div>
+      <div class="proc">
+        <p class="proc-lead">To describe a voltaic cell made from two metals:</p>
+        <ol>
+          <li><b>Find both metals</b> on the activity series.</li>
+          <li><b>Label the electrodes.</b>
+            <ul><li>The more active metal is the anode.</li><li>The less active metal is the cathode.</li></ul></li>
+          <li><b>Write the half-reactions.</b>
+            <ul><li>Anode: metal atoms lose electrons.</li><li>Cathode: metal ions gain electrons.</li></ul></li>
+          <li><b>Show the movement of charge.</b>
+            <ul><li>Electrons move through the wire from the anode to the cathode.</li><li>In the salt bridge, negative ions move toward the anode and positive ions move toward the cathode.</li></ul></li>
+        </ol>
+      </div>
+      <div id="ex-vc" style="margin-top:12px"></div>
 
     </div>
   </section>
@@ -80,23 +97,26 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=a9ea1757f0"></script>
-<script src="title-cards.js?v=39f09e1727"></script>
+<script src="site.js?v=7f4a69370c"></script>
+<script src="title-cards.js?v=24842320a0"></script>
 <script src="folds.js?v=806e9dbe02"></script>
+<script src="ec-labs.js?v=9480b9e0a7"></script>
+<script src="work.js?v=0e600ea45c"></script><script>AS.WORK.use()</script>
 <script src="curve.js?v=898fdda33f"></script>
 <script src="label-builder.js?v=b71cab249d"></script>
 <script src="label-drawings.js?v=e5b8ce1bf2"></script>
-<script src="label-questions.js?v=69eb0ddc16"></script>
+<script src="label-questions.js?v=042f646f0e"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
 const EC=A.U14;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${EC.figVoltaic()}</div>`;
-A.$("#volt-fig").innerHTML=EC.figVoltaic(); EC.VoltaicLab(A.$("#vl-host"));
+A.$("#volt-fig").innerHTML=EC.figVoltaic(); A.ECL.Voltaic(A.$("#vl-host"));
 P.TapSort(A.$("#ts-host"),{prompt:"In a voltaic cell, this happens at…",how:"An Ox, Red Cat. Oxidation (loss of electrons) happens at the anode; reduction happens at the cathode.",hint:{"a": "Oxidation happens at the anode. Does this describe a loss of electrons?", "c": "Reduction happens at the cathode. Does this describe a gain of electrons?", "b": "The salt bridge lets ions move between the half-cells. Is this about an electrode instead?"},choices:[["a","the anode"],["c","the cathode"],["b","the salt bridge"]],items:[
 ["oxidation","a","An Ox."],["reduction","c","Red Cat."],["Zn → Zn<sup>2+</sup> + 2e<sup>−</sup>","a","Zinc loses electrons."],["Cu<sup>2+</sup> + 2e<sup>−</sup> → Cu","c","Copper (II) ions gain electrons."],["the electrode slowly gains mass","c","Metal ions are reduced and stick to the cathode."],["the electrode slowly loses mass","a","Metal atoms are oxidized and dissolve."],["ions migrate to balance charge","b","The salt bridge lets ions flow."],["electrons leave the electrode and enter the wire","a","Electrons flow from the anode to the cathode."]]});
+S.workedTabs(A.$("#ex-vc"),[{label:"Zinc and silver",answer:false,...S.wk("Example: Describe a voltaic cell made with zinc in Zn(NO<sub>3</sub>)<sub>2</sub> solution and silver in AgNO<sub>3</sub> solution.",[["<b>Find both metals.</b>","Zinc is higher on the activity series than silver."],["<b>Label the electrodes.</b>","Anode: Zn &nbsp;·&nbsp; Cathode: Ag"],["<b>Write the half-reactions.</b>","Anode: Zn → Zn<sup>2+</sup> + 2e<sup>−</sup><br>Cathode: Ag<sup>+</sup> + e<sup>−</sup> → Ag"],["<b>Show the movement of charge.</b>","Electrons move through the wire from Zn to Ag.<br>Negative ions in the salt bridge move toward the Zn side, and positive ions move toward the Ag side."]])},{label:"Nickel and aluminum",answer:false,...S.wk("Example: Describe a voltaic cell made with nickel in Ni(NO<sub>3</sub>)<sub>2</sub> solution and aluminum in Al(NO<sub>3</sub>)<sub>3</sub> solution.",[["<b>Find both metals.</b>","Aluminum is higher on the activity series than nickel."],["<b>Label the electrodes.</b>","Anode: Al &nbsp;·&nbsp; Cathode: Ni"],["<b>Write the half-reactions.</b>","Anode: Al → Al<sup>3+</sup> + 3e<sup>−</sup><br>Cathode: Ni<sup>2+</sup> + 2e<sup>−</sup> → Ni"],["<b>Show the movement of charge.</b>","Electrons move through the wire from Al to Ni.<br>Negative ions in the salt bridge move toward the Al side, and positive ions move toward the Ni side."]])}]);
 A.VocabCheck(A.$("#vc-host"),[{"s": "The electrode where oxidation occurs is the ___.", "a": "anode"}, {"s": "The electrode where reduction occurs is the ___.", "a": "cathode"}, {"s": "A cell that uses a spontaneous reaction to produce electrical energy is a ___ cell.", "a": "voltaic"}, {"s": "The part of a voltaic cell that lets ions flow between the half-cells is the salt ___.", "a": "bridge"}]);
-A.QSet(A.$("#qs"),[{"type": "mc", "stem": "A voltaic cell converts chemical energy to", "choices": ["electrical energy with an external power source", "nuclear energy with an external power source", "electrical energy without an external power source", "nuclear energy without an external power source"], "ans": 3, "explain": "A voltaic cell runs on a spontaneous reaction."}, {"type": "mc", "stem": "Which half-reaction can occur at the anode in a voltaic cell?", "choices": ["Ni<sup>2+</sup> + 2e<sup>−</sup> → Ni", "Sn + 2e<sup>−</sup> → Sn<sup>2+</sup>", "Zn → Zn<sup>2+</sup> + 2e<sup>−</sup>", "Fe<sup>3+</sup> → Fe<sup>2+</sup> + e<sup>−</sup>"], "ans": 3, "explain": "Oxidation, written correctly, happens at the anode."}, {"type": "mc", "stem": "Given the balanced ionic equation representing the reaction in an operating voltaic cell: Zn(s) + Cu<sup>2+</sup>(aq) → Zn<sup>2+</sup>(aq) + Cu(s). The flow of electrons through the external circuit in this cell is from the", "choices": ["Cu anode to the Zn cathode", "Cu cathode to the Zn anode", "Zn anode to the Cu cathode", "Zn cathode to the Cu anode"], "ans": 3, "explain": "Zinc is oxidized, so it is the anode."}, {"type": "mc", "stem": "An electrochemical setup consists of two half-cells, an anode, a cathode, an external circuit and a salt bridge. When a reaction occurs, ion migration takes place through the", "choices": ["anode", "cathode", "salt bridge", "external circuit"], "ans": 3, "explain": "Ions move through the salt bridge; electrons move through the wire."}, {"type": "cr", "stem": "A voltaic cell is made with a magnesium electrode in Mg(NO<sub>3</sub>)<sub>2</sub>(aq) and a lead electrode in Pb(NO<sub>3</sub>)<sub>2</sub>(aq). Identify the anode and explain your choice using the activity series.", "parts": ["Anode", "Explanation"], "model": ["Mg", "Mg is higher than Pb on the activity series, so Mg is more easily oxidized, and oxidation occurs at the anode."], "noCredit": "“Mg” with no explanation, or an explanation that does not mention oxidation."}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "A voltaic cell converts chemical energy to", "choices": ["electrical energy without an external power source", "electrical energy with an external power source", "nuclear energy with an external power source", "nuclear energy without an external power source"], "ans": 1, "explain": "A voltaic cell runs on a spontaneous reaction."}, {"type": "mc", "stem": "Which half-reaction can occur at the anode in a voltaic cell?", "choices": ["Ni<sup>2+</sup> + 2e<sup>−</sup> → Ni", "Sn + 2e<sup>−</sup> → Sn<sup>2+</sup>", "Zn → Zn<sup>2+</sup> + 2e<sup>−</sup>", "Fe<sup>3+</sup> → Fe<sup>2+</sup> + e<sup>−</sup>"], "ans": 3, "explain": "Oxidation, written correctly, happens at the anode."}, {"type": "mc", "stem": "Given the balanced ionic equation representing the reaction in an operating voltaic cell: Zn(s) + Cu<sup>2+</sup>(aq) → Zn<sup>2+</sup>(aq) + Cu(s). The flow of electrons through the external circuit in this cell is from the", "choices": ["Cu anode to the Zn cathode", "Zn anode to the Cu cathode", "Cu cathode to the Zn anode", "Zn cathode to the Cu anode"], "ans": 2, "explain": "Zinc is oxidized, so it is the anode."}, {"type": "mc", "stem": "An electrochemical setup consists of two half-cells, an anode, a cathode, an external circuit and a salt bridge. When a reaction occurs, ion migration takes place through the", "choices": ["anode", "cathode", "external circuit", "salt bridge"], "ans": 4, "explain": "Ions move through the salt bridge; electrons move through the wire."}, {"type": "cr", "stem": "A voltaic cell is made with a magnesium electrode in Mg(NO<sub>3</sub>)<sub>2</sub>(aq) and a lead electrode in Pb(NO<sub>3</sub>)<sub>2</sub>(aq). Identify the anode and explain your choice using the activity series.", "parts": ["Anode", "Explanation"], "model": ["Mg", "Mg is higher than Pb on the activity series, so Mg is more easily oxidized, and oxidation occurs at the anode."], "noCredit": "“Mg” with no explanation, or an explanation that does not mention oxidation."}]);
 
 })();</script>
 <script>AS.LABEL.quiz(document.getElementById("lv-host"),[AS.LABEL.Q.voltaic],{key:"label-builder-voltaic"});</script>
