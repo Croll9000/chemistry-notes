@@ -1031,15 +1031,20 @@ A.chrome = function(slug){
   if(idx<0){ const j=A.ENRICH.findIndex(p=>p.slug===slug); if(j>=0){ list=A.ENRICH; idx=j; enrich=true; if(!A.ENRICH[j].src) document.body.classList.add("enr-page"); } }
   const cur=list[idx];
   const top=A.h("header",{class:"topbar"});
+  /* the tools, from left to right. [id, label, shorter label for a narrow screen, tooltip]. The search box and the glossary add their own buttons */
+  const TOOLS=[["tb-nb","Notebook","","Open your notebook. It goes with you to every page."],["tb-calc","Calculator","","Open the calculator"],["tb-pt","Periodic Table","Periodic","Open a periodic table you can move anywhere"],["tb-rt","Reference Tables","Tables","Open the Reference Tables in a window you can move and resize"]];
+  const TI=p=>`<svg class="ti" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`, TICON={"tb-nb":TI('<rect x="5" y="3" width="15" height="18" rx="2"/><path d="M3 7.5h4M3 12h4M3 16.5h4M11 8h5M11 12h5"/>'),"tb-calc":TI('<rect x="4.5" y="3" width="15" height="18" rx="2"/><path d="M8 7.5h8M8.2 12h.01M12 12h.01M15.8 12h.01M8.2 16.5h.01M12 16.5h.01M15.8 16.5h.01"/>'),"tb-pt":TI('<path d="M3 4h4.5v16H3zM16.500 4H21v16h-4.500zM7.500 11h9v9h-9zM3 9.300h4.500M3 14.700h4.500M16.500 9.300H21M16.500 14.700H21M12 11v9M7.500 15.500h9"/>'),"tb-rt":TI('<path d="M5 3h10l4 4v14H5zM15 3v4h4M8.500 12h7M8.500 16h7"/>')};
   const mainLinks=UL.map((p,i)=>`<a href="${p.slug}.html"${p.slug===slug?' aria-current="page"':""}>${i<UL.length-1?(i+1)+". ":""}${p.short}</a>`).join("");
   const enLinks=A.ENRICH.map((p,i)=>`<a href="${p.slug}.html"${p.slug===slug?' aria-current="page"':""}>${i+1}. ${p.short}</a>`).join("");
-  top.innerHTML=`<div class="topbar-in"><nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Chemistry Notes</a><span class="sep">›</span><a href="${UHOME}.html">${UNAME}</a>${enrich?`<span class="sep">›</span><a href="home.html#enrich">Enrichment: Orbitals</a>`:""}${cur?`<span class="sep">›</span><b>${cur.short}</b>`:""}</nav><span class="spacer"></span><button class="tool-btn" type="button" id="tb-pt" aria-pressed="false" title="Open a periodic table you can move anywhere"><svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><path fill="currentColor" d="M0 0h3v3H0zM15 0h3v3h-3zM0 4h3v3H0zM4 4h3v3H4zM11 4h3v3h-3zM15 4h3v3h-3zM0 8h3v3H0zM4 8h3v3H4zM8 8h3v3H8zM11 8h3v3h-3zM15 8h3v3h-3z"/></svg><span class="tl">Periodic table</span></button><button class="tool-btn" type="button" id="tb-rt" aria-pressed="false" title="Open the Reference Tables in a window you can move and resize"><svg width="13" height="16" viewBox="0 0 13 16" aria-hidden="true"><path d="M1 .75h7.5L12.25 4.5v10.75H1z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 7h6M3.5 9.5h6M3.5 12h4" stroke="currentColor" stroke-width="1.3"/></svg><span class="tl">Reference Table</span></button><button class="tool-btn" type="button" id="tb-calc" aria-pressed="false" title="Open a calculator you can move anywhere"><svg width="13" height="16" viewBox="0 0 13 16" aria-hidden="true"><rect x=".75" y=".75" width="11.5" height="14.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="3" width="7" height="3" fill="currentColor"/><circle cx="4" cy="9" r="1" fill="currentColor"/><circle cx="6.5" cy="9" r="1" fill="currentColor"/><circle cx="9" cy="9" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="6.5" cy="12" r="1" fill="currentColor"/><circle cx="9" cy="12" r="1" fill="currentColor"/></svg><span class="tl">Calculator</span></button><button class="menu-btn" type="button" aria-expanded="false">All pages ▾</button></div><nav class="sitemenu" hidden aria-label="${USHORT} pages"><a href="${UHOME}.html"${slug===UHOME?' aria-current="page"':""}>${UNAME} (home)</a>${mainLinks}${U===2?`<span class="mh">Enrichment: Orbitals</span>${enLinks}`:""}<span class="mh">Other units</span>${[0,1,2,3,4].filter(u=>u!==U).map(u=>`<a href="${A.UNITS[u].home}.html">${A.UNITS[u].name}</a>`).join("")}${T?`<span class="mh">For teachers</span><a href="teacher.html"${slug==="teacher"?' aria-current="page"':""}>Teacher notes</a>`:""}</nav>`;
+  top.innerHTML=`<div class="topbar-in"><nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Chemistry Notes</a><span class="sep">›</span><a href="${UHOME}.html">${UNAME}</a>${enrich?`<span class="sep">›</span><a href="home.html#enrich">Enrichment: Orbitals</a>`:""}${cur?`<span class="sep">›</span><b>${cur.short}</b>`:""}</nav><span class="spacer"></span>${TOOLS.map(([id,t,n,d])=>`<button class="tool-btn" type="button" data-tok id="${id}" aria-pressed="false" title="${d}">${TICON[id]}<span class="tl">${t}</span>${n?`<span class="tl2">${n}</span>`:""}</button>`).join("")}<button class="menu-btn" type="button" aria-expanded="false">All pages ▾</button></div><nav class="sitemenu" hidden aria-label="${USHORT} pages"><a href="${UHOME}.html"${slug===UHOME?' aria-current="page"':""}>${UNAME} (home)</a>${mainLinks}${U===2?`<span class="mh">Enrichment: Orbitals</span>${enLinks}`:""}<span class="mh">Other units</span>${[0,1,2,3,4].filter(u=>u!==U).map(u=>`<a href="${A.UNITS[u].home}.html">${A.UNITS[u].name}</a>`).join("")}${T?`<span class="mh">For teachers</span><a href="teacher.html"${slug==="teacher"?' aria-current="page"':""}>Teacher notes</a>`:""}</nav>`;
   document.body.prepend(top);
   const mb=top.querySelector(".menu-btn"), sm=top.querySelector(".sitemenu");
   mb.addEventListener("click",()=>{ sm.hidden=!sm.hidden; mb.setAttribute("aria-expanded",String(!sm.hidden)); });
   top.querySelector("#tb-pt").addEventListener("click",()=>A.toggleFloatPT&&A.toggleFloatPT());
   top.querySelector("#tb-calc").addEventListener("click",()=>A.toggleCalc&&A.toggleCalc());
   top.querySelector("#tb-rt").addEventListener("click",()=>A.toggleRefTable&&A.toggleRefTable());
+  /* the bar stays at the top while students scroll. --bar is its height, so a link to a section stops below it */
+  const tall=()=>document.documentElement.style.setProperty("--bar",(getComputedStyle(top).position==="sticky"?top.offsetHeight:0)+"px"); tall(); if(window.ResizeObserver) new ResizeObserver(tall).observe(top); window.addEventListener("resize",tall);
   /* page roadmap built from the part dividers */
   const parts=A.$$(".part[id]"), hero=A.$(".hero");
   if(parts.length && hero){
@@ -1609,6 +1614,11 @@ A.floatWin = function(o){
   if(o.resizable) w.classList.add("resizable");
   document.body.appendChild(w);
   const body=w.querySelector(".fw-b"), head=w.querySelector(".fw-h");
+  /* the window that was used last is in front, and every window opens where the student left it */
+  const front=()=>{ if(+w.style.zIndex===A.floatWin.z&&A.floatWin.z) return; A.floatWin.z=(A.floatWin.z||60)+1; w.style.zIndex=A.floatWin.z; }; front(); w.addEventListener("pointerdown",front,true); w.addEventListener("focusin",front);
+  const spot="fw:"+(o.id||o.title), wide=()=>window.innerWidth>620; let moved=false, was=null; try{ was=JSON.parse(sessionStorage.getItem(spot)); }catch(e){}
+  const remember=()=>{ if(!wide()||!w.isConnected) return; const c=w.style, sized=o.resizable&&w._size&&(c.width!==w._size[0]||c.height!==w._size[1]); if(moved||sized||was) try{ sessionStorage.setItem(spot,JSON.stringify({x:Math.round(x),y:Math.round(y),w:sized||was&&was.w?w.offsetWidth:0,h:sized||was&&was.h?w.offsetHeight:0})); }catch(e){} };
+  if(was&&wide()) queueMicrotask(()=>{ if(!w.isConnected) return; if(was.w&&o.resizable){ w.style.width=Math.min(was.w,window.innerWidth-16)+"px"; w.style.height=Math.min(was.h,window.innerHeight-16)+"px"; } x=Math.min(was.x,window.innerWidth-120); y=Math.min(was.y,window.innerHeight-80); place(); }); setTimeout(()=>{ w._size=[w.style.width,w.style.height]; },0); window.addEventListener("pagehide",remember);
   o.build(body);
   const vw=window.innerWidth, vh=window.innerHeight, ww=Math.min(w.offsetWidth,vw-16), wh=Math.min(w.offsetHeight,vh-16);
   let x=o.x??Math.max(8,vw-ww-16), y=o.y??Math.max(60,Math.min(vh-wh-8,90));
@@ -1617,11 +1627,11 @@ A.floatWin = function(o){
   head.addEventListener("pointerdown",e=>{
     if(e.target.closest("button")) return; e.preventDefault();
     const sx=e.clientX-x, sy=e.clientY-y;
-    const mv=m=>{ x=m.clientX-sx; y=m.clientY-sy; place(); };
-    const up=()=>{ document.removeEventListener("pointermove",mv); document.removeEventListener("pointerup",up); };
-    document.addEventListener("pointermove",mv); document.addEventListener("pointerup",up);
+    const mv=m=>{ moved=true; x=m.clientX-sx; y=m.clientY-sy; place(); };
+    const up=()=>{ ["pointerup","pointercancel"].forEach(k=>document.removeEventListener(k,up)); document.removeEventListener("pointermove",mv); };
+    document.addEventListener("pointermove",mv); ["pointerup","pointercancel"].forEach(k=>document.addEventListener(k,up));
   });
-  const api={el:w, close(){ w.remove(); o.onClose&&o.onClose(); }};
+  const api={el:w, move:(a,b)=>{ x=a; y=b; place(); }, close(){ remember(); window.removeEventListener("pagehide",remember); window.removeEventListener("resize",place); w.remove(); o.onClose&&o.onClose(); }};
   w.querySelector(".fw-x").addEventListener("click",api.close);
   window.addEventListener("resize",place);
   return api;
@@ -1635,7 +1645,7 @@ A.toggleRefTable = function(){
   const btn=A.$("#tb-rt");
   if(frt){ frt.close(); return; }
   const vw=window.innerWidth, vh=window.innerHeight;
-  frt=A.floatWin({title:"Reference Tables for Physical Science: Chemistry", width:`min(620px, calc(100vw - 16px))`, x:Math.max(8,Math.round(vw/2-310)), y:60, resizable:true, onClose:()=>{ frt=null; btn&&btn.setAttribute("aria-pressed","false"); }, build(b){
+  frt=A.floatWin({title:"Reference Tables", width:`min(620px, calc(100vw - 16px))`, x:Math.max(8,Math.round(vw/2-310)), y:60, resizable:true, onClose:()=>{ frt=null; btn&&btn.setAttribute("aria-pressed","false"); }, build(b){
     const names=["Periodic Table of the Elements","The Electromagnetic Spectrum","Symbols Used in Nuclear Chemistry · Selected Ions","Mathematical Models · Units · Prefixes"];
     const bar=A.h("div",{class:"rt-bar"});
     bar.innerHTML=`<span>Zoom</span>`+[[100,"Fit"],[150,"150%"],[200,"200%"]].map(([z,t])=>`<button type="button" data-z="${z}" aria-pressed="${z===100}">${t}</button>`).join("")+`<span style="flex:1"></span><span>Page</span>`+names.map((n,i)=>`<button type="button" data-p="${i}" title="${n}">${i+1}</button>`).join("");
@@ -1688,60 +1698,28 @@ const OXS={1:"+1, −1",3:"+1",4:"+2",5:"+3",6:"−4, +2, +4",7:"−3, −2, −
   btn&&btn.setAttribute("aria-pressed","true");
 };
 
-/* ---------------- floating calculator ---------------- */
-function calcEval(src){
-  let i=0; const s=src.replace(/\s+/g,"");
-  const peek=()=>s[i];
-  function num(){ const m=s.slice(i).match(/^(\d+\.?\d*|\.\d+)(E-?\d+)?/); if(!m) throw 0; i+=m[0].length; return parseFloat(m[0]); }
-  function primary(){
-    if(s.startsWith("sqrt(",i)){ i+=5; const v=expr(); if(peek()!==")") throw 0; i++; return post(Math.sqrt(v)); }
-    if(peek()==="("){ i++; const v=expr(); if(peek()!==")") throw 0; i++; return post(v); }
-    return post(num());
-  }
-  function post(v){ while(true){ if(s.startsWith("^2",i)){ i+=2; v=v*v; } else if(peek()==="%"){ i++; v=v/100; } else return v; } }
-  function unary(){ if(peek()==="-"){ i++; return -unary(); } if(peek()==="+"){ i++; return unary(); } return primary(); }
-  function term(){ let v=unary(); while(peek()==="*"||peek()==="/"){ const op=s[i++]; const r=unary(); v= op==="*"? v*r : v/r; } return v; }
-  function expr(){ let v=term(); while(peek()==="+"||peek()==="-"){ const op=s[i++]; const r=term(); v= op==="+"? v+r : v-r; } return v; }
-  const v=expr(); if(i<s.length) throw 0; return v;
-}
-A.calcEval = calcEval;
-A.fmtNum = function(v){
-  if(!isFinite(v)) return "Error";
-  if(v!==0 && (Math.abs(v)>=1e10||Math.abs(v)<1e-5)){ const e=Math.floor(Math.log10(Math.abs(v))); const m=v/Math.pow(10,e); return `${+m.toPrecision(6)} × 10<sup>${String(e).replace("-","−")}</sup>`; }
-  return String(+v.toPrecision(10));
-};
+/* ---------------- files that load when they are first used ----------------
+   A.need("calculator.js") resolves when the file is on the page. A file that the page already has is not loaded twice.
+   The tags after ?v= are refreshed by builder-checks/versions.py */
+const FILES=["calculator.js?v=8f2854c240","notebook.js?v=3323388314","notebook.css?v=b0c0c41346"], HOME=(document.currentScript&&document.currentScript.src||location.href).replace(/[^\/]*$/,""), got={};
+A.need=function(...names){ return names.reduce((p,n)=>p.then(()=>{ const f=n.replace(/\?.*/,""), url=FILES.find(x=>x.startsWith(f+"?"))||n, css=/\.css$/.test(f); if(got[f]) return got[f];
+  const has=[...document.querySelectorAll(css?'link[rel="stylesheet"]':"script[src]")].some(e=>(e.href||e.src).replace(/[?#].*/,"").endsWith("/"+f)); if(has) return got[f]=Promise.resolve();
+  return got[f]=new Promise((ok,no)=>{ const e=document.createElement(css?"link":"script"); if(css){ e.rel="stylesheet"; e.href=HOME+url; } else { e.src=HOME+url; e.async=false; } e.onload=()=>ok(); e.onerror=()=>{ delete got[f]; e.remove(); no(new Error(f)); }; document.head.append(e); }); }),Promise.resolve()); };
+
+/* ---------------- floating calculator (calculator.js) ---------------- */
+/* the text box that the student used last. The calculator can type its answer there */
+let lastBox=null; document.addEventListener("focusin",e=>{ const t=e.target; if(t.matches&&t.matches("input:not([type]),input[type=text],input[type=number],textarea")&&!t.closest(".cl,.srch,.gls")) lastBox=t; });
 let fcalc=null;
 A.toggleCalc = function(){
   const btn=A.$("#tb-calc");
   if(fcalc){ fcalc.close(); return; }
-  fcalc=A.floatWin({title:"Calculator", x:Math.max(8,window.innerWidth-320), onClose:()=>{ fcalc=null; btn&&btn.setAttribute("aria-pressed","false"); }, build(b){
-    const keys=[["C","clr"],["⌫","clr"],["(","op"],[")","op"],["÷","op"],["7"],["8"],["9"],["×","op"],["x²","op"],["4"],["5"],["6"],["−","op"],["√","op"],["1"],["2"],["3"],["+","op"],["%","op"],["0"],["."],["×10ⁿ","op"],["(−)","op"],["=","eq"]];
-    const c=A.h("div",{class:"calc"});
-    c.innerHTML=`<div class="disp"><span class="expr" aria-live="polite">&nbsp;</span><span class="val">0</span></div>`+keys.map(([k,cl])=>`<button type="button" class="${cl||""}" data-k="${k}">${k}</button>`).join("");
-    b.appendChild(c);
-    let ex="", last=null, justEq=false;
-    const ED=c.querySelector(".expr"), VD=c.querySelector(".val");
-    const show=()=>{ ED.innerHTML=ex? ex.replace(/sqrt\(/g,"√(").replace(/\*/g,"×").replace(/\//g,"÷").replace(/\^2/g,"²").replace(/E/g,"×10^").replace(/-/g,"−") : "&nbsp;"; if(!justEq){ try{ const v=calcEval(ex); VD.innerHTML=A.fmtNum(v); }catch(e){ VD.innerHTML=VD.innerHTML; } } };
-    function press(k){
-      const map={"÷":"/","×":"*","−":"-","+":"+","(":"(",")":")",".":".","%":"%"};
-      if(justEq && /^[0-9.(]$|√/.test(k)) ex="";
-      if(justEq && (k in map) && !/[0-9.(]/.test(k)) ex=last!==null?String(last).replace("e","E").replace("+",""):"";
-      justEq=false;
-      if(/^\d$/.test(k)) ex+=k;
-      else if(k in map) ex+=map[k];
-      else if(k==="x²") ex+="^2";
-      else if(k==="√") ex+="sqrt(";
-      else if(k==="×10ⁿ") ex+="E";
-      else if(k==="(−)") ex+="-";
-      else if(k==="⌫") ex=ex.endsWith("sqrt(")?ex.slice(0,-5):ex.endsWith("^2")?ex.slice(0,-2):ex.slice(0,-1);
-      else if(k==="C"){ ex=""; VD.textContent="0"; }
-      else if(k==="="){ try{ const open=(ex.match(/\(/g)||[]).length-(ex.match(/\)/g)||[]).length; if(open>0) ex+=")".repeat(open); last=calcEval(ex); VD.innerHTML=A.fmtNum(last); justEq=true; }catch(e){ VD.textContent="Check the expression"; } }
-      show();
-    }
-    c.addEventListener("click",e=>{ const bt=e.target.closest("button[data-k]"); if(bt) press(bt.dataset.k); });
-    c.tabIndex=0;
-    c.addEventListener("keydown",e=>{ const m={"Enter":"=","=":"=","Backspace":"⌫","Escape":"C","*":"×","/":"÷","-":"−","+":"+","(":"(",")":")",".":".","%":"%","^":"x²","e":"×10ⁿ","E":"×10ⁿ"}; const k=/^\d$/.test(e.key)?e.key:m[e.key]; if(k){ e.preventDefault(); press(k); } });
-    setTimeout(()=>c.focus(),0);
+  const W=Math.min(360,window.innerWidth-16);
+  fcalc=A.floatWin({title:"Calculator", width:W+"px", x:Math.max(8,window.innerWidth-W-16), onClose:()=>{ fcalc=null; btn&&btn.setAttribute("aria-pressed","false"); }, build(b){
+    b.innerHTML='<p class="fw-wait">Opening the calculator…</p>';
+    A.need("calculator.js").then(()=>{ if(!b.isConnected) return; b.innerHTML="";
+      A.CALCULATOR.mount(b,{target:()=>lastBox&&lastBox.isConnected&&!lastBox.disabled&&!lastBox.readOnly&&lastBox.getClientRects().length?lastBox:null,
+        onAdd:(h,r,sci)=>A.Notebook.add({t:"b",k:"math",s:{L:[A.CALCULATOR.line(r,sci)]}})}).focus();
+      if(fcalc) fcalc.el.dispatchEvent(new Event("fw-fit")); },()=>{ b.innerHTML='<p class="fw-wait">The calculator could not be loaded. Check your internet connection, then close this window and open it again.</p>'; });
   }});
   btn&&btn.setAttribute("aria-pressed","true");
 };
@@ -8276,30 +8254,42 @@ S.eqFig=(a,b,note)=>`<div class="s6-eqfig"><div><b>Equivalence</b><div class="mt
 })();
 
 /* ================= STUDENT NOTEBOOK =================
-   A school-notebook window that follows the student from page to page (localStorage "chemNotebook").
-   Tabs: Notes · Equation Tool (drag an equation, givens → substitution → answer with units, checked)
-         · Equation Builder (fractions, exponents, subscripts, symbols) · Calculator · Save & Export (PDF, Word, backup).
-   Opens from the "Notebook" button in the top bar, or from the notebook icon on any section heading
-   (in a Google Sites embed the window opens next to that section). notebook.html is a full-page version. */
+   Notes that follow the student from page to page (localStorage "chemNotebook"). This part keeps the notes, so every page can add to them right away.
+   notebook.js has the notebook itself and the list of builders in it, and loads when the notebook opens. The note at its top says how to add a builder.
+   A.Notebook.add(note)          adds a note to the page the student is on. Returns the note, or false when the browser has no room for it
+   A.Notebook.keep(k, state, q)  the same for a builder: k is its short name in the list of notebook.js, q the part of its question that is needed to draw it
+   A.Notebook.open(anchor, {section, tool, show})   opens the notebook, for a section of the notes, with a new builder, or at one note */
 (function(){
 "use strict";
 const A=window.AS; if(!A) return;
 const NB=A.Notebook={};
 const KEY="chemNotebook";
 const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 /* ---------- storage ---------- */
 const blank=()=>({v:1,name:"",entries:[]});
-function load(){ try{ const d=JSON.parse(localStorage.getItem(KEY)||"null"); if(d&&Array.isArray(d.entries)) return d; }catch(e){} return blank(); }
-let D=load(), views=[];
-function save(){ try{ localStorage.setItem(KEY,JSON.stringify(D)); }catch(e){} views.forEach(f=>f()); }
-window.addEventListener("storage",e=>{ if(e.key===KEY){ D=load(); views.forEach(f=>f()); } });
-NB.data=()=>D; NB.setData=d=>{ if(d&&Array.isArray(d.entries)){ D=d; save(); } };
+/* D is read again before every change, so two open tabs never erase each other's notes. "ahead": the last change did not fit in the browser, or the notes came from another tab, so D is newer than what is stored */
+let ahead=false, D=blank(), fns=[];
+const read=()=>{ if(ahead) return D; let t; try{ t=localStorage.getItem(KEY); }catch(e){ return D; } if(!t) return blank(); try{ const d=JSON.parse(t); if(d&&Array.isArray(d.entries)) return d; }catch(e){} return blank(); };
+D=read();
+const tell=by=>fns.slice().forEach(f=>f(by)), save=by=>{ let ok=true; if(!NB.lent) try{ localStorage.setItem(KEY,JSON.stringify(D)); ahead=false; }catch(e){ ahead=true; ok=false; } tell(by); return ok; };
+window.addEventListener("storage",e=>{ if(e.key===KEY||e.key===null){ if(!ahead) D=read(); tell("tab"); } });
+NB.data=()=>D; NB.setData=(d,by)=>{ if(d&&Array.isArray(d.entries)){ D=d; return save(by); } return false; };
+NB.watch=f=>{ fns.push(f); return ()=>{ fns=fns.filter(x=>x!==f); }; };
+/* notes from a file or another window: only what a note can hold */
+NB.clean=L=>L.filter(e=>e&&typeof e==="object"&&/^\w{1,40}$/.test(e.id||"")&&/^\w{1,12}$/.test(e.t||"")).map(e=>{ if(/<[a-z!\/]/i.test(JSON.stringify([e.q||0,e.s||0]))) { delete e.q; if(e.t==="b"&&/<[a-z!\/]/i.test(JSON.stringify(e.s||0))) e.s=null; } return e; });
+/* a notebook that is only shown here, to be printed or saved */
+NB.borrow=d=>{ NB.lent=ahead=true; D={v:1,name:String(d.name||""),entries:NB.clean(d.entries)}; tell(); };
 
 /* where the student is */
 let SLUG="";
-const pageInfo=()=>{ const h=document.querySelector(".hero h1"); return {slug:SLUG, title:(h?h.textContent:document.title).trim()}; };
+NB.here=()=>{ if(!SLUG||SLUG==="notebook") return {slug:"notebook",title:"My notes"}; const h=document.querySelector(".hero h1"); return {slug:SLUG, title:(h?h.textContent:document.title).trim()}; };
+NB.make=(e,pg)=>{ e.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6); e.ts=Date.now(); e.pg=pg||NB.here(); if(!e.sec) delete e.sec; return e; };
+NB.put=(e,by,at)=>{ D=read(); const i=D.entries.findIndex(x=>x.id===e.id); if(i>=0) D.entries[i]=e; else D.entries.splice(at==null?D.entries.length:at,0,e); return save(by); };
+NB.remove=(id,by)=>{ D=read(); D.entries=D.entries.filter(x=>x.id!==id); return save(by); };
+NB.swap=(a,b,by)=>{ D=read(); const E=D.entries, i=E.findIndex(x=>x.id===a), j=E.findIndex(x=>x.id===b); if(i>=0&&j>=0) [E[i],E[j]]=[E[j],E[i]]; return save(by); };
+NB.add=function(e){ NB.make(e); if(NB.put(e)) return e; NB.remove(e.id); return false; };
+NB.keep=(k,s,q)=>NB.add(Object.assign({t:"b",k,s:JSON.parse(JSON.stringify(s))},q?{q:JSON.parse(JSON.stringify(q))}:{}));
 
 /* ---------- chemistry text: H2O → H₂O, Ca^2+ → Ca²⁺, x10^23 → ×10²³, -> → → ---------- */
 NB.fmt=function(s){
@@ -8312,417 +8302,22 @@ NB.fmt=function(s){
   return t.replace(/\n/g,"<br>");
 };
 
-/* ---------- equations ---------- */
-const Vr=(k,html,name,u,o={})=>Object.assign({k,html,name,u},o);
-const F=(n,d)=>({f:[n,d]}), v=k=>({v:k});
-NB.EQS=[
- {id:"gas",grp:"Equations",name:"Combined Gas Law",
-  vars:[Vr("P1","P<sub>1</sub>","initial pressure",["atm","kPa"]),Vr("V1","V<sub>1</sub>","initial volume",["L","mL"]),Vr("T1","T<sub>1</sub>","initial temperature",["K"]),
-        Vr("P2","P<sub>2</sub>","final pressure",["atm","kPa"]),Vr("V2","V<sub>2</sub>","final volume",["L","mL"]),Vr("T2","T<sub>2</sub>","final temperature",["K"])],
-  res:x=>x.P1*x.V1/x.T1-x.P2*x.V2/x.T2, lhs:"P2",
-  disp:[F([v("P1"),v("V1")],[v("T1")]),"=",F([v("P2"),v("V2")],[v("T2")])],
-  pair:{P1:"P2",P2:"P1",V1:"V2",V2:"V1",T1:"T2",T2:"T1"}},
- {id:"heat",grp:"Equations",name:"Heat (temperature change)",
-  vars:[Vr("q","q","heat",["J","kJ"]),Vr("m","m","mass",["g"]),Vr("c","c","specific heat capacity",["J/g·K","J/g·°C"]),Vr("dT","ΔT","change in temperature",["K","°C"])],
-  res:x=>x.q-x.m*x.c*x.dT, lhs:"q", disp:[v("q"),"=",v("m"),v("c"),v("dT")]},
- {id:"fus",grp:"Equations",name:"Heat of fusion",
-  vars:[Vr("q","q","heat",["J","kJ"]),Vr("m","m","mass",["g"]),Vr("Hf","H<sub>f</sub>","heat of fusion",["J/g"])],
-  res:x=>x.q-x.m*x.Hf, lhs:"q", disp:[v("q"),"=",v("m"),v("Hf")], unitOf:{q:["J"]}},
- {id:"vap",grp:"Equations",name:"Heat of vaporization",
-  vars:[Vr("q","q","heat",["J","kJ"]),Vr("m","m","mass",["g"]),Vr("Hv","H<sub>v</sub>","heat of vaporization",["J/g"])],
-  res:x=>x.q-x.m*x.Hv, lhs:"q", disp:[v("q"),"=",v("m"),v("Hv")], unitOf:{q:["J"]}},
- {id:"ppm",grp:"Equations",name:"Parts per million",
-  vars:[Vr("ppm","ppm","parts per million",["ppm"]),Vr("ms","mass of solute","mass of solute",["g"]),Vr("mt","mass of solution","mass of solution",["g"])],
-  res:x=>x.ppm-x.ms/x.mt*1e6, lhs:"ppm", disp:[v("ppm"),"=",F([v("ms")],[v("mt")]),"× 1,000,000"]},
- {id:"mol",grp:"Equations",name:"Molarity (n = MV)",
-  vars:[Vr("n","n","moles",["mol"]),Vr("M","M","molarity",["M","mol/L"]),Vr("V","V","volume",["L"])],
-  res:x=>x.n-x.M*x.V, lhs:"n", disp:[v("n"),"=",v("M"),v("V")]},
- {id:"kel",grp:"Equations",name:"Kelvin temperature",
-  vars:[Vr("K","K","temperature in kelvins",["K"]),Vr("C","°C","temperature in degrees Celsius",["°C"])],
-  res:x=>x.K-(x.C+273.15), lhs:"K", disp:[v("K"),"=",v("C"),"+ 273.15"], nounit:true},
- {id:"dens",grp:"From the notes",name:"Density",
-  vars:[Vr("D","D","density",["g/mL","g/cm³","g/L"]),Vr("m","m","mass",["g"]),Vr("V","V","volume",["mL","cm³","L"])],
-  res:x=>x.D-x.m/x.V, lhs:"D", disp:[v("D"),"=",F([v("m")],[v("V")])],
-  unit:(k,U)=>k==="D"&&U.V?["g/"+U.V]:k==="V"&&U.D?[U.D.split("/")[1]]:null},
- {id:"err",grp:"From the notes",name:"Percent error",
-  vars:[Vr("pe","% error","percent error",["%"]),Vr("me","measured value","measured value",[]),Vr("ac","accepted value","accepted value",[])],
-  res:x=>x.pe-(x.me-x.ac)/x.ac*100, lhs:"pe", disp:[v("pe"),"=",F([v("me"),"−",v("ac")],[v("ac")]),"× 100"],
-  unit:(k,U)=>k==="me"?(U.ac?[U.ac]:null):k==="ac"?(U.me?[U.me]:null):null},
- {id:"pc",grp:"From the notes",name:"Percent composition by mass",
-  vars:[Vr("pc","% composition","percent by mass",["%"]),Vr("mp","mass of part","mass of part",["g"]),Vr("mw","mass of whole","mass of whole",["g"])],
-  res:x=>x.pc-x.mp/x.mw*100, lhs:"pc", disp:[v("pc"),"=",F([v("mp")],[v("mw")]),"× 100"]},
- {id:"py",grp:"From the notes",name:"Percent yield",
-  vars:[Vr("py","% yield","percent yield",["%"]),Vr("ay","actual yield","actual yield",["g","mol"]),Vr("ty","theoretical yield","theoretical yield",["g","mol"])],
-  res:x=>x.py-x.ay/x.ty*100, lhs:"py", disp:[v("py"),"=",F([v("ay")],[v("ty")]),"× 100"],
-  unit:(k,U)=>k==="ay"?(U.ty?[U.ty]:null):k==="ty"?(U.ay?[U.ay]:null):null},
- {id:"mm",grp:"From the notes",name:"Moles from mass",
-  vars:[Vr("n","moles","moles",["mol"]),Vr("m","given mass","mass",["g"]),Vr("M","molar mass","molar mass",["g/mol"])],
-  res:x=>x.n-x.m/x.M, lhs:"n", disp:[v("n"),"=",F([v("m")],[v("M")])]},
- {id:"av",grp:"From the notes",name:"Particles from moles",
-  vars:[Vr("N","particles","number of particles",["particles","atoms","molecules","formula units","ions"]),Vr("n","moles","moles",["mol"])],
-  res:x=>x.N-x.n*6.02e23, lhs:"N", disp:[v("N"),"=",v("n"),"× 6.02 × 10<sup>23</sup>"]},
- {id:"stp",grp:"From the notes",name:"Gas volume at STP",
-  vars:[Vr("V","volume","volume at STP",["L"]),Vr("n","moles","moles",["mol"])],
-  res:x=>x.V-x.n*22.4, lhs:"V", disp:[v("V"),"=",v("n"),"× 22.4 L/mol"]}
-];
-const EQ=id=>NB.EQS.find(e=>e.id===id);
-
-/* draw an equation. mode: "sym" (symbols), "sub" (input boxes for knowns), "val" (values filled in) */
-function drawEq(eq,mode,o={}){
-  let oneList=null;
-  const one=t=>{ if(typeof t==="string") return `<span class="snb-op">${t}</span>`;
-    if(t.f) return `<span class="snb-fr"><span class="snb-n">${oneList(t.f[0])}</span><span class="snb-d">${oneList(t.f[1])}</span></span>`;
-    const V=eq.vars.find(x=>x.k===t.v);
-    if(mode==="sym"||t.v===o.unknown) return `<span class="snb-var${t.v===o.unknown?" unk":""}">${V.html}</span>`;
-    if(mode==="sub") return `<input class="snb-sub" data-k="${t.v}" data-sup="1" data-grow="1" aria-label="${esc(V.name)}" placeholder="${V.html.replace(/<[^>]+>/g,"")}" value="${esc((o.subs||{})[t.v]||"")}">`;
-    return `<span class="snb-val">${NB.fmt((o.subs||{})[t.v]||"")}</span>`; };
-  const list=ts=>ts.map((t,i)=>{ const h=one(t); const adj=mode!=="sym"&&t.v&&t.v!==o.unknown&&((ts[i-1]&&ts[i-1].v)||(ts[i+1]&&ts[i+1].v)); return adj?`<span class="snb-op">(</span>${h}<span class="snb-op">)</span>`:h; }).join("");
-  oneList=list;
-  return `<span class="snb-eq">${list(eq.disp)}</span>`;
-}
-
-/* solve res(x)=0 for one unknown (secant, with a few starting points) */
-function solveFor(eq,vals,k){
-  const f=x=>eq.res(Object.assign({},vals,{[k]:x}));
-  const mag=Object.values(vals).filter(isFinite).map(Math.abs).filter(x=>x>0);
-  const starts=[1,2,...mag,...mag.map(x=>x*2)];
-  for(let s=0;s<starts.length-1;s++){ let a=starts[s], b=starts[s+1]===a?a*1.5+1:starts[s+1], fa=f(a), fb=f(b);
-    for(let i=0;i<200&&isFinite(fa)&&isFinite(fb);i++){ if(fb===fa) break; const c=b-fb*(b-a)/(fb-fa); a=b; fa=fb; b=c; fb=f(b); if(Math.abs(b-a)<=1e-12*Math.max(1,Math.abs(b))) return b; } }
-  return NaN;
-}
-
-/* ---------- units ---------- */
-const nu=s=>String(s||"").trim().toLowerCase().replace(/\s+/g,"").replace(/cm\^?3|cc$/g,"cm³").replace(/[•·*.]/g,"·").replace(/deg|º/g,"°").replace(/^c$/,"°c").replace(/liters?|litres?/,"l").replace(/grams?$/,"g").replace(/moles?$/,"mol");
-const sameU=(a,b)=>nu(a)===nu(b);
-function expectUnits(eq,k,U){
-  if(eq.unit){ const r=eq.unit(k,U); if(r) return r; }
-  if(eq.pair&&U[eq.pair[k]]) return [U[eq.pair[k]]];
-  if(eq.unitOf&&eq.unitOf[k]) return eq.unitOf[k];
-  const V=eq.vars.find(x=>x.k===k); return V.u;
-}
-const splitNU=s=>{ const t=A.unsup(String(s||"")).trim(); const m=t.match(/^([-+−]?[\d.,]+(?:\s*(?:[x×*]\s*10\s*\^?\s*[-−+]?\d+|[eE][-−+]?\d+))?)\s*(.*)$/); return m?{num:m[1],unit:m[2].trim()}:{num:t,unit:""}; };
-const pnum=s=>{ const p=A.parseTyped(String(s).replace(/−/g,"-")); return p?p.v:NaN; };
-
 /* ---------- window ---------- */
 let win=null;
+const fail='<p class="fw-wait">The notebook could not be loaded. Your notes are safe. Check your internet connection, then close this window and open it again.</p>', files=()=>A.need("notebook.css","notebook.js");
 NB.open=function(anchor,o={}){
-  if(win){ if(anchor&&window.SITE_MODE==="gsites") place(anchor); if(o.section) setSection(o.section); return win; }
-  const vw=window.innerWidth;
-  win=A.floatWin({title:"Chemistry Notebook", width:"min(600px, calc(100vw - 16px))", x:Math.max(8,vw-Math.min(600,vw-16)-12), y:62, resizable:true,
-    onClose:()=>{ win=null; views=views.filter(f=>f!==paint); const b=A.$("#tb-nb"); b&&b.setAttribute("aria-pressed","false"); },
-    build(b){ b.classList.add("snb-host"); build(b); }});
-  win.el.classList.add("snb-win");
-  const b=A.$("#tb-nb"); b&&b.setAttribute("aria-pressed","true");
-  if(anchor&&window.SITE_MODE==="gsites") place(anchor);
-  if(o.section) setSection(o.section);
-  return win;
+  const near=()=>{ if(anchor&&window.SITE_MODE==="gsites"&&window.innerWidth>620&&window.top!==window) win.move(parseFloat(win.el.style.left)||8,Math.max(8,anchor.getBoundingClientRect().top)); };
+  if(win){ near(); if(win.api) win.api.go(o); else win.then=o; return win; }
+  const vw=window.innerWidth, W=Math.min(660,vw-16), b=A.$("#tb-nb");
+  win=A.floatWin({id:"notebook",title:"My Notebook", width:W+"px", x:Math.max(8,vw-W-12), y:Math.max(8,(A.$(".topbar")||{offsetHeight:52}).offsetHeight+10), resizable:true,
+    onClose:()=>{ const w=win; win=null; if(w&&w.api) w.api.close(); b&&b.setAttribute("aria-pressed","false"); },
+    build(h){ h.innerHTML='<p class="fw-wait">Opening your notebook…</p>'; files().then(()=>{ if(!win||!h.isConnected) return; h.innerHTML=""; const d=A.h("div",{class:"nbk-host"}); h.append(d); win.api=NB.mount(d,Object.assign({win},o)); if(win.then) win.api.go(win.then); },()=>{ h.innerHTML=fail; }); }});
+  win.el.classList.add("nbk-win"); win.el.querySelector(".fw-x").addEventListener("pointerdown",()=>{ if(win&&win.shrink) win.shrink(); });
+  b&&b.setAttribute("aria-pressed","true"); near(); return win;
 };
 NB.toggle=()=>{ if(win) win.close(); else NB.open(); };
-function place(anchor){ const r=anchor.getBoundingClientRect(); const y=Math.max(8,r.top); win.el.style.top=y+"px"; }
-
-let paint=()=>{}, setSection=()=>{};
-function build(host,full){
-  host.innerHTML=`<div class="snb">
-   <div class="snb-tabs" role="tablist">${[["notes","Notes"],["eq","Equation Tool"],["build","Equation Builder"],["calc","Calculator"],["exp","Save & Export"]].map(([k,t],i)=>`<button type="button" role="tab" class="snb-tab t${i}" data-t="${k}" aria-selected="${i?"false":"true"}">${t}</button>`).join("")}</div>
-   <div class="snb-paper"><div class="snb-holes" aria-hidden="true"><i></i><i></i><i></i></div>
-    <div class="snb-pane" data-p="notes"></div><div class="snb-pane" data-p="eq" hidden></div><div class="snb-pane" data-p="build" hidden></div><div class="snb-pane" data-p="calc" hidden></div><div class="snb-pane" data-p="exp" hidden></div>
-   </div></div>`;
-  const tabs=A.$$(".snb-tab",host), panes=A.$$(".snb-pane",host);
-  const show=k=>{ tabs.forEach(t=>t.setAttribute("aria-selected",String(t.dataset.t===k))); panes.forEach(p=>p.hidden=p.dataset.p!==k); };
-  tabs.forEach(t=>t.addEventListener("click",()=>show(t.dataset.t)));
-  const P=k=>panes.find(p=>p.dataset.p===k);
-  let lastInput=null; host.addEventListener("focusin",e=>{ if(e.target.matches("input,textarea")&&!e.target.closest(".snb-calc")) lastInput=e.target; });
-  notesPane(P("notes"),{show});
-  eqPane(P("eq"),{show});
-  builderPane(P("build"),{show});
-  calcPane(P("calc"),{show,target:()=>lastInput});
-  exportPane(P("exp"));
-  host._show=show;
-  return host;
-}
-
-/* ---------- entry display ---------- */
-function workHTML(e){
-  const eq=EQ(e.eq); if(!eq) return "";
-  const giv=eq.vars.filter(x=>x.k!==e.unk&&e.giv[x.k]).map(x=>`${x.html} = ${NB.fmt(e.giv[x.k])}`).join(", ");
-  return `<div class="snb-work"><div><b>${esc(eq.name)}</b></div>
-   <div class="snb-wl"><span class="snb-wk">Given:</span> ${giv}; ${eq.vars.find(x=>x.k===e.unk).html} = ?</div>
-   <div class="snb-wl"><span class="snb-wk">Equation:</span> ${drawEq(eq,"sym")}</div>
-   <div class="snb-wl"><span class="snb-wk">Substitution:</span> ${drawEq(eq,"val",{unknown:e.unk,subs:e.subs})}</div>
-   <div class="snb-wl"><span class="snb-wk">Answer:</span> <span class="snb-ans">${eq.vars.find(x=>x.k===e.unk).html} = ${NB.fmt(e.ans)}</span>${e.ok===true?` <span class="snb-ok">✓ checked</span>`:""}</div></div>`;
-}
-const pieceHTML=p=>p.t==="frac"?`<span class="snb-fr"><span class="snb-n">${NB.fmt(p.n)}</span><span class="snb-d">${NB.fmt(p.d)}</span></span>`:p.t==="sup"?`<sup>${esc(p.v)}</sup>`:p.t==="sub"?`<sub>${esc(p.v)}</sub>`:`<span>${NB.fmt(p.v)}</span>`;
-/* a picture: {t:"pic", src: a data URL, w, h, text: caption, alt} */
-const isPic=e=>/^data:image\/(png|jpeg);base64,[A-Za-z0-9+\/=]+$/.test(e.src||"");
-function entryHTML(e){
-  if(e.t==="text") return `<div class="snb-txt">${NB.fmt(e.text)}</div>`;
-  if(e.t==="work") return workHTML(e);
-  if(e.t==="pic"&&isPic(e)) return `<figure style="margin:4px 0"><img src="${e.src}" alt="${esc(e.alt||e.text||"Picture")}" style="display:block;max-width:100%;height:auto;border:1px solid #cfdde1;border-radius:6px"><figcaption>${NB.fmt(e.text||"")}</figcaption></figure>`;
-  if(e.t==="free"&&e.p) return `<div class="snb-free">${e.p.map(pieceHTML).join("")}</div>`;
-  return "";
-}
-NB.entryHTML=entryHTML;
-const when=ts=>{ try{ return new Date(ts).toLocaleDateString(undefined,{month:"short",day:"numeric"}); }catch(e){ return ""; } };
-
-/* ---------- Notes pane ---------- */
-function notesPane(p){
-  p.innerHTML=`<div class="snb-name"><label for="snb-nm">Name</label><input id="snb-nm" class="snb-line" autocomplete="off" value="${esc(D.name)}"></div>
-   <div class="snb-list" aria-live="polite"></div>
-   <div class="snb-new"><div class="snb-sec" hidden></div><label class="snb-lbl" for="snb-ta">New note</label>
-    <textarea id="snb-ta" class="snb-ta" rows="3" placeholder="Write a note. Type H2O for H₂O, Ca^2+ for Ca²⁺, 6.02x10^23 for 6.02 × 10²³, -> for an arrow."></textarea>
-    <div class="snb-prev" aria-label="Preview"></div>
-    <div class="snb-row"><button type="button" class="btn snb-add">Add to notebook</button><span class="snb-hint">Saved on this device. It goes with you to every page.</span></div></div>`;
-  const list=A.$(".snb-list",p), ta=A.$(".snb-ta",p), prev=A.$(".snb-prev",p), secEl=A.$(".snb-sec",p); let sec="";
-  A.$("#snb-nm",p).addEventListener("change",e=>{ D.name=e.target.value.trim(); save(); });
-  ta.addEventListener("input",()=>{ prev.innerHTML=ta.value?NB.fmt(ta.value):""; });
-  setSection=s=>{ sec=s; secEl.hidden=!s; secEl.innerHTML=s?`Section: <b>${esc(s)}</b> <button type="button" class="snb-x" aria-label="Remove section label">✕</button>`:""; const x=A.$(".snb-x",secEl); x&&x.addEventListener("click",()=>setSection("")); host()._show&&host()._show("notes"); setTimeout(()=>ta.focus(),0); };
-  const host=()=>p.closest(".snb-host");
-  A.$(".snb-add",p).addEventListener("click",()=>{ const t=ta.value.trim(); if(!t) { ta.focus(); return; } NB.add({t:"text",text:t,sec}); ta.value=""; prev.innerHTML=""; });
-  const render=()=>{
-    if(!D.entries.length){ list.innerHTML=`<p class="snb-empty">Your notebook is empty. Write a note below, or use the Equation Tool and press “Add to notebook.”</p>`; return; }
-    let last=""; list.innerHTML=D.entries.map(e=>{ const head=e.pg&&e.pg.title!==last?`<h4 class="snb-pg">${esc(e.pg.title)}</h4>`:""; if(e.pg) last=e.pg.title;
-      return `${head}<div class="snb-ent" data-id="${e.id}"><div class="snb-meta">${when(e.ts)}${e.sec?` · ${esc(e.sec)}`:""}</div>${entryHTML(e)}<div class="snb-tools">${e.t==="text"?`<button type="button" data-a="edit">Edit</button>`:""}<button type="button" data-a="up" aria-label="Move up">↑</button><button type="button" data-a="dn" aria-label="Move down">↓</button><button type="button" data-a="del">Delete</button></div></div>`; }).join("");
-    const nm=A.$("#snb-nm",p); if(document.activeElement!==nm) nm.value=D.name||"";
-  };
-  list.addEventListener("click",ev=>{ const b=ev.target.closest("button[data-a]"); if(!b) return; const el=b.closest(".snb-ent"), i=D.entries.findIndex(e=>e.id===el.dataset.id); if(i<0) return; const e=D.entries[i];
-    if(b.dataset.a==="del"){ if(b.dataset.sure){ D.entries.splice(i,1); save(); } else { b.dataset.sure="1"; b.textContent="Delete?"; b.classList.add("sure"); setTimeout(()=>{ if(b.isConnected){ delete b.dataset.sure; b.textContent="Delete"; b.classList.remove("sure"); } },2500); } }
-    if(b.dataset.a==="up"&&i>0){ [D.entries[i-1],D.entries[i]]=[D.entries[i],D.entries[i-1]]; save(); }
-    if(b.dataset.a==="dn"&&i<D.entries.length-1){ [D.entries[i+1],D.entries[i]]=[D.entries[i],D.entries[i+1]]; save(); }
-    if(b.dataset.a==="edit"){ const box=el.querySelector(".snb-txt"); box.innerHTML=`<textarea class="snb-ta" rows="3">${esc(e.text)}</textarea><div class="snb-row"><button type="button" class="btn snb-sv">Save</button></div>`;
-      const t=box.querySelector("textarea"); t.focus(); box.querySelector(".snb-sv").addEventListener("click",()=>{ e.text=t.value.trim()||e.text; save(); }); }
-  });
-  views.push(render); paint=render; render();
-}
-NB.add=function(e){ e.id=uid(); e.ts=Date.now(); e.pg=pageInfo(); D.entries.push(e); save(); };
-
-/* ---------- Equation Tool ---------- */
-function eqPane(p,ctx){
-  const grps=[...new Set(NB.EQS.map(e=>e.grp))];
-  p.innerHTML=`<p class="snb-how">Drag an equation onto the page (or tap it). Fill in the givens, plug them into the equation, then give your answer with units.</p>
-   <div class="snb-bank">${grps.map(g=>`<div class="snb-bg"><span class="snb-bgt">${g}</span><div class="snb-cards">${NB.EQS.filter(e=>e.grp===g).map(e=>`<button type="button" class="snb-card" data-eq="${e.id}" title="${esc(e.name)}">${drawEq(e,"sym")}<small>${esc(e.name)}</small></button>`).join("")}</div></div>`).join("")}</div>
-   <div class="snb-drop" tabindex="-1"><span>Drop an equation here</span></div>
-   <div class="snb-solve" hidden></div>`;
-  const drop=A.$(".snb-drop",p), sv=A.$(".snb-solve",p);
-  /* drag with pointer events (works with a mouse, a finger or a pen); a tap places it too */
-  A.$$(".snb-card",p).forEach(c=>{
-    c.addEventListener("pointerdown",ev=>{ if(ev.button>0) return; const sx=ev.clientX, sy=ev.clientY; let g=null;
-      const mv=m=>{ if(!g&&Math.hypot(m.clientX-sx,m.clientY-sy)>6){ g=c.cloneNode(true); g.classList.add("snb-ghost"); document.body.appendChild(g); c.classList.add("lift"); }
-        if(g){ g.style.left=(m.clientX-g.offsetWidth/2)+"px"; g.style.top=(m.clientY-g.offsetHeight/2)+"px"; const r=drop.getBoundingClientRect(); drop.classList.toggle("hot",m.clientX>r.left&&m.clientX<r.right&&m.clientY>r.top&&m.clientY<r.bottom); } };
-      const up=u=>{ document.removeEventListener("pointermove",mv); document.removeEventListener("pointerup",up);
-        if(g){ g.remove(); c.classList.remove("lift"); const r=drop.getBoundingClientRect(); drop.classList.remove("hot"); if(u.clientX>r.left&&u.clientX<r.right&&u.clientY>r.top&&u.clientY<r.bottom) use(c.dataset.eq); c._dragged=true; setTimeout(()=>c._dragged=false,50); } };
-      document.addEventListener("pointermove",mv); document.addEventListener("pointerup",up); });
-    c.addEventListener("click",()=>{ if(!c._dragged) use(c.dataset.eq); });
-  });
-  let eq=null, unk=null, tries=0;
-  function use(id){ eq=EQ(id); unk=eq.lhs; tries=0;
-    drop.innerHTML=`<div class="snb-big">${drawEq(eq,"sym")}</div><button type="button" class="snb-x" aria-label="Clear the equation">✕</button>`; drop.classList.add("full");
-    A.$(".snb-x",drop).addEventListener("click",()=>{ eq=null; drop.classList.remove("full"); drop.innerHTML="<span>Drop an equation here</span>"; sv.hidden=true; });
-    sv.hidden=false;
-    sv.innerHTML=`<div class="snb-step"><span class="snb-sn">1</span><b>Givens</b> <span class="snb-hint">Type each value with its unit. Pick the one you are solving for.</span></div>
-      <table class="snb-giv"><tbody>${eq.vars.map(x=>`<tr data-k="${x.k}"><th scope="row"><span class="snb-var">${x.html}</span><small>${esc(x.name)}</small></th><td><input class="snb-gv" data-sup="1" data-grow="1" aria-label="${esc(x.name)} value and unit" placeholder="${x.u&&x.u[0]?"value "+x.u[0]:"value and unit"}"></td><td><label class="snb-unk"><input type="radio" name="snb-unk" value="${x.k}"${x.k===unk?" checked":""}> solve for</label></td></tr>`).join("")}</tbody></table>
-      <div class="snb-step"><span class="snb-sn">2</span><b>Substitution</b> <span class="snb-hint">Plug the givens into the equation.</span></div>
-      <div class="snb-subline"></div>
-      <div class="snb-step"><span class="snb-sn">3</span><b>Answer</b></div>
-      <div class="snb-ansrow"><span class="snb-var unk lhs"></span> = <input class="snb-an" data-sup="1" data-grow="1" aria-label="Answer number"> <input class="snb-au" aria-label="Answer unit" placeholder="unit"></div>
-      <div class="snb-row"><button type="button" class="btn snb-chk">Check</button><button type="button" class="btn ghost snb-save">Add to notebook</button></div>
-      <div class="status snb-msg idle" aria-live="polite"></div>`;
-    const sub=A.$(".snb-subline",sv);
-    const drawSub=()=>{ const keep={}; A.$$(".snb-sub",sub).forEach(i=>keep[i.dataset.k]=i.value); sub.innerHTML=drawEq(eq,"sub",{unknown:unk,subs:keep}); A.$(".snb-ansrow .lhs",sv).innerHTML=eq.vars.find(x=>x.k===unk).html;
-      A.$$("tr",sv).forEach(r=>{ const on=r.dataset.k===unk; r.classList.toggle("is-unk",on); const i=r.querySelector(".snb-gv"); i.disabled=on; if(on) i.value=""; i.placeholder=on?"?":(eq.vars.find(x=>x.k===r.dataset.k).u[0]?"value "+eq.vars.find(x=>x.k===r.dataset.k).u[0]:"value and unit"); }); };
-    A.$$("input[name=snb-unk]",sv).forEach(r=>r.addEventListener("change",()=>{ unk=r.value; tries=0; drawSub(); }));
-    drawSub();
-    A.$(".snb-chk",sv).addEventListener("click",()=>check(true));
-    A.$(".snb-save",sv).addEventListener("click",()=>{ const r=check(true)||check(false); if(!r) return;
-      NB.add({t:"work",eq:eq.id,unk,giv:r.giv,subs:r.subs,ans:r.ans,ok:r.ok});
-      msg(`Added to your notebook${r.ok?"":" (not checked yet)"}. <button type="button" class="linkbtn snb-go">See it</button>`, "good");
-      const go=A.$(".snb-go",sv); go&&go.addEventListener("click",()=>ctx.show("notes")); });
-    setTimeout(()=>{ const f=A.$(".snb-gv:not([disabled])",sv); f&&f.focus(); },0);
-  }
-  const msg=(h,c="")=>{ const m=A.$(".snb-msg",sv); m.className="status snb-msg "+c; m.innerHTML=h; };
-  function check(grade){
-    const giv={}, vals={}, U={}, subs={};
-    for(const r of A.$$("tr",sv)){ const k=r.dataset.k; if(k===unk) continue; const raw=r.querySelector(".snb-gv").value.trim(); giv[k]=raw;
-      const s=splitNU(raw), n=pnum(s.num); if(!raw||!isFinite(n)){ if(grade){ msg(`Type a number for ${eq.vars.find(x=>x.k===k).html} in the givens.`,"bad"); r.querySelector(".snb-gv").focus(); } else if(!raw){ msg(`Fill in ${eq.vars.find(x=>x.k===k).html} first.`,"bad"); } if(grade||!raw) return null; }
-      vals[k]=n; U[k]=s.unit; }
-    A.$$(".snb-sub",sv).forEach(i=>subs[i.dataset.k]=i.value.trim());
-    const ansRaw=(A.$(".snb-an",sv).value.trim()+" "+A.$(".snb-au",sv).value.trim()).trim();
-    if(!grade) return {giv,subs,ans:ansRaw,ok:false};
-    const fmtU=a=>a.map(u=>NB.fmt(u)).join(" or ");
-    /* temperatures in the gas law must be kelvin */
-    for(const k in U) if(/^T\d$/.test(k)&&eq.id==="gas"&&U[k]&&!sameU(U[k],"K")){ msg("Gas law temperatures must be in kelvin. Use K = °C + 273.15 first.","bad"); return null; }
-    if(eq.pair){ for(const k in eq.pair){ const q=eq.pair[k]; if(U[k]&&U[q]&&!sameU(U[k],U[q])){ msg(`${eq.vars.find(x=>x.k===k).html} and ${eq.vars.find(x=>x.k===q).html} must be in the same unit.`,"bad"); return null; } } }
-    const exact=solveFor(eq,vals,unk);
-    if(!isFinite(exact)){ msg("These givens don’t give an answer. Check the numbers.","bad"); return null; }
-    /* substitution: each box holds the given number (a unit is optional) */
-    const badSub=Object.keys(subs).filter(k=>{ const s=splitNU(subs[k]); const n=pnum(s.num); return !isFinite(n)||Math.abs(n-vals[k])>1e-9*Math.max(1,Math.abs(vals[k]))||(s.unit&&U[k]&&!sameU(s.unit,U[k])); });
-    const an=pnum(A.$(".snb-an",sv).value), au=A.$(".snb-au",sv).value.trim();
-    const want=expectUnits(eq,unk,U), unitOK=eq.nounit||!want.length?true:want.some(w=>sameU(w,au));
-    const r=isFinite(an)?Math.abs(an-exact)/Math.max(Math.abs(exact),1e-300):Infinity, numOK=r<=0.01;
-    tries++;
-    const lines=[];
-    if(badSub.length) lines.push(`Substitution: check the box for ${badSub.map(k=>eq.vars.find(x=>x.k===k).html).join(", ")}. It should match your givens.`);
-    if(!isFinite(an)) lines.push("Answer: type a number.");
-    else if(!numOK) lines.push(tries>=2?`Answer: the calculator gives ${A.fmtNum(exact)}${want.length?" "+NB.fmt(want[0]):""}.`:"Answer: check your math. Solve for the unknown, then use the calculator tab.");
-    if(isFinite(an)&&!eq.nounit&&!au&&want.length) lines.push(`Units: add the unit (${fmtU(want)}).`);
-    else if(isFinite(an)&&!unitOK) lines.push(`Units: the answer should be in ${fmtU(want)}.`);
-    const ok=!lines.length;
-    msg(ok?"Correct: the substitution matches your givens and the answer has the right units.":lines.join("<br>"), ok?"good":"bad");
-    return {giv,subs,ans:ansRaw,ok};
-  }
-}
-
-/* ---------- Equation Builder ---------- */
-function builderPane(p){
-  const SYM=["×","÷","−","±","=","≈","→","⇌","Δ","°","·","√","π","λ","α","β","γ","≤","≥","⁺","⁻"];
-  p.innerHTML=`<p class="snb-how">Build any equation. Add pieces in order, then type in each box. Tap a symbol to put it where your cursor is.</p>
-   <div class="snb-row snb-pb"><button type="button" class="btn ghost" data-add="txt">+ Text</button><button type="button" class="btn ghost" data-add="frac">+ Fraction</button><button type="button" class="btn ghost" data-add="sup">+ Exponent x<sup>n</sup></button><button type="button" class="btn ghost" data-add="sub">+ Subscript x<sub>n</sub></button></div>
-   <div class="snb-syms">${SYM.map(s=>`<button type="button" data-s="${s}">${s}</button>`).join("")}</div>
-   <div class="snb-bline" aria-label="Your equation"></div>
-   <div class="snb-lbl">Preview</div><div class="snb-bprev"></div>
-   <div class="snb-row"><button type="button" class="btn snb-badd">Add to notebook</button><button type="button" class="btn ghost snb-bclr">Clear</button></div>`;
-  const line=A.$(".snb-bline",p), prev=A.$(".snb-bprev",p); let P=[{t:"txt",v:""}], focus=null;
-  const draw=()=>{ line.innerHTML=P.map((x,i)=>`<span class="snb-pc ${x.t}" data-i="${i}">${x.t==="frac"?`<span class="snb-fr"><input data-f="n" value="${esc(x.n||"")}" aria-label="numerator"><input data-f="d" value="${esc(x.d||"")}" aria-label="denominator"></span>`:`<input data-f="v" value="${esc(x.v||"")}" aria-label="${x.t==="sup"?"exponent":x.t==="sub"?"subscript":"text"}">`}<button type="button" class="snb-pcx" aria-label="Remove piece">✕</button></span>`).join(""); pv(); };
-  const pv=()=>{ prev.innerHTML=P.some(x=>(x.v||x.n||x.d||"").trim())?P.map(pieceHTML).join(""):`<span class="snb-hint">Your equation shows here.</span>`; };
-  line.addEventListener("input",e=>{ const i=+e.target.closest(".snb-pc").dataset.i; P[i][e.target.dataset.f]=e.target.value; e.target.style.width=Math.max(3,e.target.value.length+1)+"ch"; pv(); });
-  line.addEventListener("focusin",e=>{ if(e.target.matches("input")) focus=e.target; });
-  line.addEventListener("click",e=>{ const x=e.target.closest(".snb-pcx"); if(!x) return; P.splice(+x.parentNode.dataset.i,1); if(!P.length) P=[{t:"txt",v:""}]; draw(); });
-  A.$$("[data-add]",p).forEach(b=>b.addEventListener("click",()=>{ const t=b.dataset.add; P.push(t==="frac"?{t,n:"",d:""}:{t,v:""}); draw(); const ins=A.$$(".snb-pc:last-child input",line); ins[0]&&ins[0].focus(); }));
-  A.$$("[data-s]",p).forEach(b=>{ b.addEventListener("pointerdown",e=>e.preventDefault()); b.addEventListener("click",()=>{ const t=focus&&focus.isConnected?focus:A.$$("input",line).pop(); const s=t.selectionStart??t.value.length; t.value=t.value.slice(0,s)+b.dataset.s+t.value.slice(t.selectionEnd??s); t.setSelectionRange(s+b.dataset.s.length,s+b.dataset.s.length); t.focus(); t.dispatchEvent(new Event("input",{bubbles:true})); }); });
-  A.$(".snb-badd",p).addEventListener("click",()=>{ const q=P.filter(x=>(x.v||x.n||x.d||"").trim()); if(!q.length) return; NB.add({t:"free",p:q.map(x=>Object.assign({},x))}); P=[{t:"txt",v:""}]; draw(); prev.innerHTML=`<span class="snb-ok">Added to your notebook.</span>`; });
-  A.$(".snb-bclr",p).addEventListener("click",()=>{ P=[{t:"txt",v:""}]; draw(); });
-  draw();
-}
-
-/* ---------- Calculator ---------- */
-function calcEval2(src){
-  let i=0; const s=src.replace(/\s+/g,"");
-  const pk=()=>s[i];
-  const fn={"log(":Math.log10,"ln(":Math.log,"sqrt(":Math.sqrt};
-  function num(){ const m=s.slice(i).match(/^(\d+\.?\d*|\.\d+)(E[-+]?\d+)?/); if(!m) throw 0; i+=m[0].length; return parseFloat(m[0]); }
-  function prim(){ for(const k in fn) if(s.startsWith(k,i)){ i+=k.length; const x=expr(); if(pk()===")") i++; return fn[k](x); }
-    if(s.startsWith("ANS",i)){ i+=3; return NB._ans||0; }
-    if(pk()==="("){ i++; const x=expr(); if(pk()===")") i++; return x; } return num(); }
-  function pow(){ let b=prim(); if(pk()==="^"){ i++; const e=una(); b=Math.pow(b,e); } return b; }
-  function una(){ if(pk()==="-"){ i++; return -una(); } return pow(); }
-  function term(){ let x=una(); while(pk()==="*"||pk()==="/"){ const o=s[i++], y=una(); x=o==="*"?x*y:x/y; } return x; }
-  function expr(){ let x=term(); while(pk()==="+"||pk()==="-"){ const o=s[i++], y=term(); x=o==="+"?x+y:x-y; } return x; }
-  const x=expr(); if(i<s.length) throw 0; return x;
-}
-NB.calc=calcEval2;
-function calcPane(p,ctx){
-  const K=[["C","fn"],["⌫","fn"],["(",""],[")",""],["÷","op"],["log","fn"],["7"],["8"],["9"],["×","op"],["10ˣ","fn"],["4"],["5"],["6"],["−","op"],["x²","fn"],["1"],["2"],["3"],["+","op"],["√","fn"],["0"],["."],["(−)",""],["=","eq"],["ln","fn"],["EE","fn"],["^","fn"],["ANS","fn"]];
-  p.innerHTML=`<div class="snb-calc"><div class="snb-disp"><span class="snb-ex">&nbsp;</span><span class="snb-va">0</span></div><div class="snb-keys">${K.map(([k,c])=>`<button type="button" class="${c||""}" data-k="${k}">${k}</button>`).join("")}</div>
-   <div class="snb-row"><button type="button" class="btn ghost snb-put">Put answer in the box I was typing in</button></div><p class="snb-hint">EE enters “× 10 to the power”: 6.02 EE 23 = 6.02 × 10²³. Use ( ) around numbers in scientific notation when you divide.</p></div>`;
-  let ex="", last=null, done=false; const E=A.$(".snb-ex",p), Vd=A.$(".snb-va",p);
-  const shown=()=>ex.replace(/\*/g,"×").replace(/\//g,"÷").replace(/sqrt\(/g,"√(").replace(/E/g,"×10^").replace(/(?<![A-Z])-/g,"−");
-  const press=k=>{ const m={"÷":"/","×":"*","−":"-","+":"+","(":"(",")":")",".":"."};
-    if(done&&/^[\d.(]$|^(log|ln|√|10ˣ|ANS)$/.test(k)) ex=""; if(done&&k in m&&!/[\d.(]/.test(k)) ex="ANS"; if(done&&(k==="x²"||k==="^")) ex="ANS"; done=false;
-    if(/^\d$/.test(k)) ex+=k; else if(k in m) ex+=m[k]; else if(k==="x²") ex+="^2"; else if(k==="√") ex+="sqrt("; else if(k==="log") ex+="log("; else if(k==="ln") ex+="ln("; else if(k==="10ˣ") ex+="10^"; else if(k==="EE") ex+="E"; else if(k==="^") ex+="^"; else if(k==="(−)") ex+="-"; else if(k==="ANS") ex+="ANS";
-    else if(k==="⌫") ex=ex.replace(/(sqrt\(|log\(|ln\(|ANS|.)$/,""); else if(k==="C"){ ex=""; Vd.textContent="0"; }
-    else if(k==="="){ try{ const o=(ex.match(/\(/g)||[]).length-(ex.match(/\)/g)||[]).length; if(o>0) ex+=")".repeat(o); last=calcEval2(ex); NB._ans=last; Vd.innerHTML=A.fmtNum(last); done=true; }catch(e){ Vd.textContent="Check the expression"; } }
-    E.innerHTML=ex?esc(shown()):"&nbsp;"; };
-  p.addEventListener("click",e=>{ const b=e.target.closest("button[data-k]"); if(b) press(b.dataset.k); });
-  A.$(".snb-calc",p).tabIndex=0;
-  A.$(".snb-calc",p).addEventListener("keydown",e=>{ if(e.target.matches("input")) return; const m={"Enter":"=","=":"=","Backspace":"⌫","Escape":"C","*":"×","/":"÷","-":"−","+":"+","(":"(",")":")",".":".","^":"^","e":"EE","E":"EE"}; const k=/^\d$/.test(e.key)?e.key:m[e.key]; if(k){ e.preventDefault(); press(k); } });
-  A.$(".snb-put",p).addEventListener("click",()=>{ const t=ctx.target(); if(last==null){ Vd.textContent="Press = first"; return; } if(!t||!t.isConnected){ Vd.innerHTML=A.fmtNum(last)+" <small>(click a box first)</small>"; return; }
-    const v=Math.abs(last)>=1e5||(Math.abs(last)<1e-3&&last!==0)?(()=>{ const e=Math.floor(Math.log10(Math.abs(last))); return `${+(last/Math.pow(10,e)).toPrecision(6)} × 10${A.supify("x10^"+e).replace(/^.*10/,"")}`; })():String(+last.toPrecision(8));
-    const s=t.selectionStart??t.value.length; t.value=t.value.slice(0,s)+v+t.value.slice(t.selectionEnd??s); t.dispatchEvent(new Event("input",{bubbles:true}));
-    const tab=t.closest(".snb-pane"); if(tab) ctx.show(tab.dataset.p); t.focus(); });
-}
-
-/* ---------- Save & Export ---------- */
-const hasDownloads=()=>{ try{ return window.SITE_MODE!=="gsites"||window.top===window; }catch(e){ return false; } };
-const NBURL="notebook.html";
-function exportPane(p){
-  p.innerHTML=`<p class="snb-how">Your notebook is saved in this browser on this device. To hand it in or keep a copy, download it.</p>
-   <div class="snb-exp">
-    <button type="button" class="btn" data-x="pdf">Download PDF</button><span class="snb-hint">Opens the print window. Choose “Save as PDF” as the printer.</span>
-    <button type="button" class="btn" data-x="docx">Download Word file (.docx)</button><span class="snb-hint">To make a Google Doc: upload the file to Google Drive, then open it with Google Docs.</span>
-    <button type="button" class="btn ghost" data-x="backup">Save a backup file</button><span class="snb-hint">Use this to move your notebook to another computer.</span>
-    <label class="btn ghost snb-file">Load a backup file<input type="file" accept=".json,application/json" hidden></label><span class="snb-hint">Adds the notes from a backup file to this notebook.</span>
-   </div>
-   <div class="status snb-xmsg idle" aria-live="polite"></div>
-   <div class="snb-danger"><button type="button" class="btn ghost snb-clear">Erase this notebook</button></div>`;
-  const msg=(h,c="")=>{ const m=A.$(".snb-xmsg",p); m.className="status snb-xmsg "+c; m.innerHTML=h; };
-  A.$$("[data-x]",p).forEach(b=>b.addEventListener("click",()=>{ if(!D.entries.length&&b.dataset.x!=="backup"){ msg("Your notebook is empty.","bad"); return; } NB.exportAs(b.dataset.x,msg); }));
-  A.$(".snb-file input",p).addEventListener("change",e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d||!Array.isArray(d.entries)) throw 0; const have=new Set(D.entries.map(x=>x.id)); let n=0; d.entries.forEach(x=>{ if(!have.has(x.id)){ D.entries.push(x); n++; } }); if(!D.name&&d.name) D.name=d.name; save(); msg(`Added ${n} note${n===1?"":"s"} from the backup.`,"good"); }catch(err){ msg("That file is not a notebook backup.","bad"); } }; r.readAsText(f); e.target.value=""; });
-  const clr=A.$(".snb-clear",p); clr.addEventListener("click",()=>{ if(clr.dataset.sure){ D=blank(); save(); delete clr.dataset.sure; clr.textContent="Erase this notebook"; msg("The notebook was erased.",""); } else { clr.dataset.sure="1"; clr.textContent="Erase everything? Click again to erase"; setTimeout(()=>{ delete clr.dataset.sure; clr.textContent="Erase this notebook"; },4000); } });
-}
-
-/* Downloads are blocked inside a Google Sites embed, so the export opens the notebook page in a new tab and hands it the notes. */
-NB.exportAs=function(kind,msg=()=>{}){
-  if(!hasDownloads()){
-    let w=null; try{ w=window.open(NBURL+"#export-"+kind,"_blank"); }catch(e){}
-    if(!w){ msg(`Your browser blocked the new tab. <a href="${NBURL}" target="_blank" rel="opener">Open the notebook page</a> and export from there.`,"bad"); return; }
-    const send=e=>{ if(e.source===w&&e.data==="snb-ready"){ w.postMessage({snb:D},"*"); window.removeEventListener("message",send); } };
-    window.addEventListener("message",send); msg("The download opens in a new tab.","good"); return; }
-  if(kind==="pdf") return printView();
-  if(kind==="docx") return docx(msg);
-  if(kind==="backup") return dl(new Blob([JSON.stringify(D,null,1)],{type:"application/json"}),fname("json"));
-};
-const fname=ext=>`Chemistry Notebook${D.name?" - "+D.name.replace(/[^\w .-]/g,""):""}.${ext}`;
-function dl(blob,name){ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500); }
-
-function printView(){
-  let host=A.$("#snb-print"); if(!host){ host=A.h("div",{id:"snb-print"}); document.body.appendChild(host); }
-  let last=""; host.innerHTML=`<h1>Chemistry Notebook</h1>${D.name?`<p class="snb-pn">${esc(D.name)}</p>`:""}`+D.entries.map(e=>{ const h=e.pg&&e.pg.title!==last?`<h2>${esc(e.pg.title)}</h2>`:""; if(e.pg) last=e.pg.title; return `${h}<div class="snb-ent"><div class="snb-meta">${when(e.ts)}${e.sec?` · ${esc(e.sec)}`:""}</div>${entryHTML(e)}</div>`; }).join("");
-  document.body.classList.add("snb-printing");
-  const done=()=>{ document.body.classList.remove("snb-printing"); window.removeEventListener("afterprint",done); };
-  window.addEventListener("afterprint",done); setTimeout(()=>window.print(),60);
-}
-
-/* Word: docx.js (the same library the teacher builder uses), loaded only when needed */
-function loadDocx(){ return window.docx?Promise.resolve(window.docx):new Promise((ok,no)=>{ const s=document.createElement("script"); s.src="builder/lib/docx.js"; s.onload=()=>window.docx?ok(window.docx):no(); s.onerror=no; document.head.appendChild(s); }); }
-/* turn the site's HTML (sub/sup/fractions) into docx runs and math */
-function runsOf(html,X,o={}){
-  const box=document.createElement("div"); box.innerHTML=html; const out=[];
-  const walk=(n,st)=>{ if(n.nodeType===3){ if(n.textContent) out.push(new X.TextRun(Object.assign({text:n.textContent,font:"Calibri",size:24},st))); return; }
-    if(n.nodeType!==1) return; const t=n.tagName;
-    if(t==="BR"){ out.push(new X.TextRun({break:1})); return; }
-    if(t==="INPUT") return;
-    if(n.classList.contains("snb-fr")){ const num=n.querySelector(".snb-n"), den=n.querySelector(".snb-d"); out.push(new X.Math({children:[new X.MathFraction({numerator:mathOf(num,X),denominator:mathOf(den,X)})]})); return; }
-    const s=Object.assign({},st); if(t==="SUB") s.subScript=true; if(t==="SUP") s.superScript=true; if(t==="B"||t==="STRONG"||n.classList.contains("snb-ans")) s.bold=true;
-    n.childNodes.forEach(c=>walk(c,s)); };
-  box.childNodes.forEach(c=>walk(c,o)); return out;
-}
-function mathOf(el,X){ const out=[]; const walk=n=>{ if(n.nodeType===3){ if(n.textContent.trim()) out.push(new X.MathRun(n.textContent)); return; } if(n.nodeType!==1) return;
-  if(n.tagName==="SUB"){ const b=out.pop()||new X.MathRun(""); out.push(new X.MathSubScript({children:[b],subScript:[new X.MathRun(n.textContent)]})); return; }
-  if(n.tagName==="SUP"){ const b=out.pop()||new X.MathRun(""); out.push(new X.MathSuperScript({children:[b],superScript:[new X.MathRun(n.textContent)]})); return; }
-  if(n.classList&&n.classList.contains("snb-fr")){ out.push(new X.MathFraction({numerator:mathOf(n.querySelector(".snb-n"),X),denominator:mathOf(n.querySelector(".snb-d"),X)})); return; }
-  n.childNodes.forEach(walk); }; el.childNodes.forEach(walk); return out.length?out:[new X.MathRun(" ")]; }
-async function docx(msg){
-  msg("Making the Word file…");
-  let X; try{ X=await loadDocx(); }catch(e){ msg("The Word file could not be made here. Try Download PDF.","bad"); return; }
-  const P=(html,o={})=>new X.Paragraph(Object.assign({children:runsOf(html,X),spacing:{after:80,line:300}},o));
-  const kids=[new X.Paragraph({heading:X.HeadingLevel.TITLE,children:[new X.TextRun({text:"Chemistry Notebook",font:"Calibri"})]})];
-  if(D.name) kids.push(P(esc(D.name)));
-  let last="";
-  D.entries.forEach(e=>{
-    if(e.pg&&e.pg.title!==last){ kids.push(new X.Paragraph({heading:X.HeadingLevel.HEADING_2,children:[new X.TextRun({text:e.pg.title,font:"Calibri"})],spacing:{before:240,after:80}})); last=e.pg.title; }
-    kids.push(new X.Paragraph({children:[new X.TextRun({text:when(e.ts)+(e.sec?" · "+e.sec:""),italics:true,color:"6B7780",size:18,font:"Calibri"})]}));
-    if(e.t==="text") kids.push(P(NB.fmt(e.text)));
-    else if(e.t==="work"){ const tmp=document.createElement("div"); tmp.innerHTML=workHTML(e); A.$$(".snb-wl, .snb-work>div:first-child",tmp).forEach(l=>kids.push(P(l.innerHTML))); }
-    else if(e.t==="free") kids.push(P(e.p.map(pieceHTML).join("")));
-    else if(e.t==="pic"&&isPic(e)){ const k=Math.min(1,600/e.w); kids.push(new X.Paragraph({children:[new X.ImageRun({type:/^data:image\/png/.test(e.src)?"png":"jpg",data:Uint8Array.from(atob(e.src.split(",")[1]),c=>c.charCodeAt(0)),transformation:{width:Math.round(e.w*k),height:Math.round(e.h*k)}})]})); if(e.text) kids.push(P(NB.fmt(e.text))); }
-  });
-  const doc=new X.Document({styles:{default:{document:{run:{font:"Calibri",size:24}}}},sections:[{properties:{page:{margin:{top:1080,bottom:1080,left:1080,right:1080}}},children:kids}]});
-  const blob=await X.Packer.toBlob(doc); dl(blob,fname("docx")); msg("Downloaded. To make a Google Doc, upload it to Google Drive and open it with Google Docs.","good");
-}
-
-/* ---------- the full-page notebook (notebook.html) ---------- */
-NB.page=function(){
-  SLUG="notebook";
-  const main=A.$(".snb-full"); const host=A.h("div",{class:"snb-host full"}); main.appendChild(host); build(host,true);
-  const m=location.hash.match(/^#export-(pdf|docx|backup)$/);
-  if(m){ /* opened from a Sites embed: take the notes from the page that opened this tab */
-    const st=A.h("div",{class:"status snb-open-msg"},"Getting your notebook…"); main.insertBefore(st,host);
-    let got=false; const run=()=>{ st.textContent=m[1]==="pdf"?"Choose “Save as PDF” in the print window.":"Your download should start now. You can close this tab."; NB.exportAs(m[1],h=>st.innerHTML=h); };
-    window.addEventListener("message",e=>{ if(e.data&&e.data.snb&&!got){ got=true; D=e.data.snb; views.forEach(f=>f()); run(); } });
-    try{ window.opener&&window.opener.postMessage("snb-ready","*"); }catch(e){}
-    setTimeout(()=>{ if(!got){ got=true; run(); } },2500);
-    history.replaceState(null,"",location.pathname);
-  }
-};
+/* the full-page notebook (notebook.html) */
+NB.page=function(){ SLUG="notebook"; const main=A.$(".nbk-full"); files().then(()=>NB.full(main),()=>{ main.insertAdjacentHTML("beforeend",fail); }); };
 
 /* ---------- top-bar button and section buttons ---------- */
 const ICON=`<svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="2.5" y=".75" width="10.75" height="14.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M.5 4h3M.5 8h3M.5 12h3" stroke="currentColor" stroke-width="1.5"/><path d="M6 5h5M6 8h5" stroke="currentColor" stroke-width="1.2"/></svg>`;
@@ -8732,11 +8327,9 @@ A.chrome=function(slug){
   try{ A.addPics&&A.addPics(slug); }catch(e){}
   try{ A.stepCards&&A.stepCards(document); }catch(e){}
   try{
-    const bar=A.$(".topbar-in"), menu=bar&&bar.querySelector(".menu-btn");
-    if(bar&&!A.$("#tb-nb")){ const b=A.h("button",{class:"tool-btn",type:"button",id:"tb-nb","aria-pressed":"false",title:"Open your notebook. It follows you to every page."},`${ICON}<span class="tl">Notebook</span>`);
-      bar.insertBefore(b,menu||null); b.addEventListener("click",()=>NB.toggle()); }
+    const b=A.$("#tb-nb"); if(b) b.addEventListener("click",()=>NB.toggle());
     A.$$("section.note > .tile").forEach(tile=>{ const h=tile.querySelector("h2"); if(!h||tile.querySelector(".snb-pin")) return; const t=h.textContent.trim();
-      const b=A.h("button",{class:"snb-pin",type:"button","aria-label":`Write about “${t}” in your notebook`,title:"Write about this in your notebook"},ICON);
+      const b=A.h("button",{class:"snb-pin",type:"button","data-tok":"","aria-label":`Write about “${t}” in your notebook`,title:"Write about this in your notebook"},ICON);
       b.addEventListener("click",()=>NB.open(tile,{section:t})); tile.appendChild(b); });
   }catch(e){}
   return r;
@@ -9204,7 +8797,7 @@ A.chrome=function(slug){ const r=oldChrome.apply(this,arguments); here=slug;
     /* section anchors, so glossary links can land on the right section */
     A.$$("section.note > .tile h2").forEach(h=>{ const s=h.closest("section"); if(s&&!s.id) s.id=secId(h.innerHTML); else if(s&&!document.getElementById(secId(h.innerHTML))){ const a=document.createElement("span"); a.id=secId(h.innerHTML); a.className="gls-anchor"; s.prepend(a); } });
     const bar=A.$(".topbar-in"), menu=bar&&bar.querySelector(".menu-btn");
-    if(bar&&!A.$("#tb-gl")){ const b=A.h("button",{class:"tool-btn",type:"button",id:"tb-gl","aria-pressed":"false",title:"Open the glossary of terms"},`${BOOK}<span class="tl">Glossary</span>`); bar.insertBefore(b,menu||null); b.addEventListener("click",()=>A.Glossary.toggle()); }
+    if(bar&&!A.$("#tb-gl")){ const b=A.h("button",{class:"tool-btn","data-tok":"",type:"button",id:"tb-gl","aria-pressed":"false",title:"Open the glossary of terms"},`<svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5c3-1.200 6-1 8 1 2-2 5-2.200 8-1v14c-3-1.200-6-1-8 1-2-2-5-2.200-8-1zM12 6v14"/></svg><span class="tl">Glossary</span>`); bar.insertBefore(b,menu||null); b.addEventListener("click",()=>A.Glossary.toggle()); }
     const keys=new Set(build().map(e=>e.k));
     A.$$("section.note .def").forEach(d=>{ if(d.closest(".gls")) return; const k=norm(d.innerHTML); if(!keys.has(k)) return; d.classList.add("gls-link"); d.setAttribute("role","button"); d.setAttribute("tabindex","0"); d.title="Open in the glossary";
       const go=()=>open(k); d.addEventListener("click",go); d.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } }); });
@@ -15549,11 +15142,11 @@ A.Home=function(){
   /* --- tools shelf --- */
   const tools=A.$("#home-tools");
   if(tools){
-    const T=[["tb-nb","Notebook","Take notes that follow you to every page and export them.","nb"],["tb-nb","Equation Tool","Plug values into an equation step by step, with units.","eq"],["tb-rt","Reference Tables","The NYSED Reference Tables in a window you can move.","rt"],["tb-pt","Periodic Table","A clickable periodic table you can keep open.","pt"],["tb-calc","Calculator","A calculator with scientific notation.","calc"],["tb-gl","Glossary","Every definition from the notes, searchable.","gl"]];
+    const T=[["tb-nb","Notebook","Take notes that follow you to every page and export them.","nb"],["tb-nb","Equation Tool","Plug values into an equation step by step, with units.","eq"],["tb-rt","Reference Tables","The NYSED Reference Tables in a window you can move.","rt"],["tb-pt","Periodic Table","A clickable periodic table you can keep open.","pt"],["tb-calc","Calculator","Scientific notation, logs and powers. It keeps your last calculations.","calc"],["tb-gl","Glossary","Every definition from the notes, searchable.","gl"]];
     const ICON={nb:`<path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6zM9 3v18M12 8h4M12 12h4"/>`,eq:`<path d="M4 9h7M4 15h7M15 6l5 12M20 6l-5 12"/>`,rt:`<path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7"/>`,pt:`<path d="M3 5h4v4H3zM17 5h4v4h-4zM3 11h18v8H3zM9 11v8M15 11v8"/>`,calc:`<path d="M6 3h12v18H6zM9 7h6M9 12h1M12 12h1M15 12h1M9 16h1M12 16h1M15 16h1"/>`,gl:`<path d="M4 5c3-1 6-1 8 1v14c-2-2-5-2-8-1zM20 5c-3-1-6-1-8 1v14c2-2 5-2 8-1z"/>`};
     tools.innerHTML=T.map(([id,t,s,k])=>`<button type="button" class="ht-btn" data-tb="${id}" data-k="${k}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg><span><b>${t}</b><small>${s}</small></span></button>`).join("");
     A.$$(".ht-btn",tools).forEach(b=>b.addEventListener("click",()=>{ const tb=A.$("#"+b.dataset.tb); if(!tb) return; if(tb.getAttribute("aria-pressed")!=="true") tb.click();
-      if(b.dataset.k==="eq") setTimeout(()=>{ const t=A.$('.snb-tab[data-t="eq"]'); t&&t.click(); },60); }));
+      if(b.dataset.k==="eq") A.Notebook.open(null,{tool:"formula"}); }));
   }
   /* --- reset --- */
   const rs=A.$("#home-reset");
@@ -17302,7 +16895,7 @@ const STO={"-18":{n:"freezer",t:-18},"4":{n:"refrigerator",t:4},"22":{n:"kitchen
 /* Nov 26: "÷" in explanations, feedback and notes is shown as a stacked fraction (his rule: fractions, not ÷).
    Kept as ÷: worked-example boxes (common44 does those), SVG/canvas text, calculator keys and anything inside .keep-div. */
 (function(){ const A=window.AS; if(!A||!A._divFrac) return;
-const SKIP="svg,canvas,input,textarea,select,.s6-fmath,.keep-div,.snb,.eqt,.calc-keys,script,style";
+const SKIP="svg,canvas,input,textarea,select,.s6-fmath,.keep-div,.snb,.nbk,.cl,.eqt,.calc-keys,script,style";
 const LIVE="button,input,select,textarea,a,canvas,svg,label,[data-r],[data-c],[data-v],[data-ok]";
 function conv(el){ if(!el||el.nodeType!==1||el.closest(SKIP)) return; if(el.textContent.indexOf("÷")<0) return;
   if(!el.querySelector(LIVE+",.keep-div")){ const h=el.innerHTML, f=A._divFrac(h); if(f!==h) el.innerHTML=f; return; }
@@ -35232,7 +34825,7 @@ const later=()=>{ if(!due){ due=true; requestAnimationFrame(pick); } };
 addEventListener("scroll",later,{passive:true}); addEventListener("resize",later);
 A.TASK=function(el){ const lab=el.closest(".lab"); let box=lab&&lab.querySelector(":scope>.task-rail>.task-box"), last=null, lit=[];
   if(!box){ if(lab){ box=document.createElement("div"); const rail=document.createElement("div"), h=lab.querySelector(":scope>.lab-h"); rail.className="task-rail"; rail.append(box); if(h) h.after(rail); else lab.prepend(rail); lab.classList.add("task-lab"); el.hidden=true; } else box=el; box.className="task-box"; box.setAttribute("role","status"); boxes.push(box); } else el.hidden=true;
-  const bar=document.querySelector(".topbar"), h=bar&&bar.offsetParent!==null&&/sticky|fixed/.test(getComputedStyle(bar).position)?bar.offsetHeight:0; box.style.top=(h+6)+"px"; box.textContent=""; later();
+  box.textContent=""; later();
   return { set(o){ if(!el.isConnected) return; const tag=o.tag||"Next step", at=(o.at||[]).filter(Boolean), h=`<span class="task-tag">${tag}</span><div><p class="task-do">${o.do}</p>${o.look?`<p class="task-look">${o.look}</p>`:""}</div>`;
       lit.forEach(e=>{ if(!at.includes(e)) e.classList.remove("task-at"); }); at.forEach(e=>e.classList.add("task-at")); lit=at;
       if(h===last) return; last=h; box.innerHTML=h; box.dataset.tag=tag; box.classList.remove("task-new"); void box.offsetWidth; box.classList.add("task-new"); later(); },
@@ -52699,7 +52292,8 @@ function make(bar){ box=A.h("div",{class:"srch",role:"search"},`<label class="sr
 /* a name for every activity and orbital-page heading that has none, so a result can go straight to it */
 function ids(){ if(A.$(".toc,#home-map")) return; A.$$("section.lab:not([id]) .lab-h h3, .wrap h2").forEach(h=>{ const e=h.closest("section.lab")||h; if(e===h&&h.closest(".note,.part,.lab,.hero")) return; const id="go-"+norm(h.textContent).replace(/ /g,"-"); if(!e.id&&!document.getElementById(id)) e.id=id; }); }
 const oldChrome=A.chrome;
-A.chrome=function(slug){ const r=oldChrome.apply(this,arguments); here=slug; try{ ids(); const bar=A.$(".topbar-in"); if(bar&&!A.$(".srch")) make(bar); arrive(slug); }catch(e){} return r; };
+A.chrome=function(slug){ const r=oldChrome.apply(this,arguments); here=slug; try{ ids(); const bar=A.$(".topbar-in"); if(bar&&!A.$(".srch")){ make(bar); const b=A.h("button",{class:"tool-btn srch-t","data-tok":"",type:"button","aria-expanded":"false",title:"Search the notes"},`<svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500 21 21"/></svg><span class="tl">Search</span>`);
+    /* on a phone the box opens in a row of its own */ const turn=on=>{ bar.classList.toggle("srch-on",on); b.setAttribute("aria-expanded",String(on)); }; box.after(b); b.addEventListener("click",()=>{ const on=!bar.classList.contains("srch-on"); turn(on); if(on) inp.focus(); else hide(); }); if(A.$("#home-map")) turn(true); } arrive(slug); }catch(e){} return r; };
 })();
 /* ===== end of search ===== */
 
