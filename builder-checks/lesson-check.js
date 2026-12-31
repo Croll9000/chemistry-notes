@@ -8,7 +8,7 @@ let bad = 0, n = 0; const t = (ok, m) => { n++; if (!ok) { bad++; console.log("P
   const one = async (f, type, w) => {
     const c = await b.newContext({ viewport: { width: w, height: 900 }, hasTouch: w < 500, isMobile: w < 500 }), p = await c.newPage(), at = f + " " + w; p.setDefaultTimeout(15000);
     p.on("pageerror", e => t(0, at + " error: " + e.message)); await p.goto(SITE + "/" + f + ".html", { waitUntil: "domcontentloaded" }); const H = "#build-" + type;
-    await p.waitForSelector(H + " .bld-main"); await p.locator(H).scrollIntoViewIfNeeded();
+    /* the activity is closed at first */ await p.waitForSelector(H + ".fold .bld-main", { state: "attached" }); await p.evaluate(H => { const b = document.querySelector(H + ".folded .fold-b"); if (b) { b.click(); if (document.querySelector(H + ".carding")) b.click(); } }, H); await p.waitForSelector(H + " .bld-main"); await p.locator(H).scrollIntoViewIfNeeded();
     if (DIR) await p.locator(H).screenshot({ path: DIR + "/" + f + "-" + w + ".png" });
     const r = await p.evaluate(([type, f, H]) => {
       const out = [], Q = AS.BUILD.Q[type].filter(q => q.page === f), host = document.querySelector(H + "-host"); if (!Q.length) out.push("no questions");

@@ -302,7 +302,7 @@ G.curve=function(host,q){ K.style(); if(!document.getElementById("gc-css")){ con
   ring.addEventListener("click",e=>{ const b=e.target.closest("[data-q]"); if(!b) return; const k=b.dataset.q; shut(); paper.focus({preventScroll:true}); if(k==="bin"){ sel=spot; act.bin(); } else if(k==="x") draw(); else $(k).click(); });
   paper.addEventListener("contextmenu",e=>{ if(q.model) return; e.preventDefault(); if(hold||e.pointerType==="touch"||e.pointerType==="pen"||!g||ring.contains(e.target)||e.button!==2&&!ring.hidden) return; openRing(lim(at(e))); });
   document.addEventListener("pointerdown",e=>{ if(!ring.hidden&&!ring.contains(e.target)) shut(); if((pick!==null||sel)&&!box.contains(e.target)){ sel=null; pick=null; say(""); draw(); } },true);
-  K.saver($("save"),()=>fig(),say,"curve.png");
+  K.saver($("save"),()=>fig(),say,"curve.png",()=>A.Notebook.keep("curve",value(),["curve","x","y","know","cards","many","start","only"].reduce((o,k)=>{ if(q[k]!=null) o[k]=q[k]; return o; },{})));
 
   /* ---- checking ---- */
   if($("chk")) $("chk").addEventListener("click",()=>{ pick=null; sel=null; if(s.p.length>1) pen=false; const r=G.gradeCurve(q,s,3.5/g.c), wrong=r.rows.filter(x=>!x.ok&&!x.todo), todo=r.rows.find(x=>x.todo), now={bad:wrong.map(x=>x.k).join(),lab:s.lab.map(l=>l.c+":"+(l.i===undefined?l.at:l.i)).sort().join(),p:P()};
@@ -316,7 +316,7 @@ G.curve=function(host,q){ K.style(); if(!document.getElementById("gc-css")){ con
   /* after three tries, one correct curve appears below, also after a reload. The student's own curve stays */
   function answer(){ if(q.model||tries<3||!$("model").hidden) return; const m=$("model"), d=document.createElement("div"); m.innerHTML="<b>One correct curve</b>"; m.append(d); m.hidden=false; d.inert=true; G.curve(d,Object.assign({},q,{model:true,bare:true,story:"",check:false,tries:0,onChange:null,onCheck:null})).set(G.curveAnswer(q)); }
   new ResizeObserver(()=>{ if(!hold&&g&&g.W===paper.clientWidth) return; shut(); draw(); }).observe(paper); draw(); answer(); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ if(!hold&&!fly) draw(); });
-  return { get state(){ return s; }, value, set:v=>{ past=[]; next=[]; changed(); still=""; pen=!only&&(v.p||[]).length<2; load(v); }, grade:show=>{ const r=G.gradeCurve(q,value()); if(show){ R=r; draw(); } return r; }, at:(x,y)=>{ const r=svg.getBoundingClientRect(), z=px(u([x,y])); return [r.left+z[0]*r.width/g.W,r.top+z[1]*r.height/g.H]; }, get result(){ return R; } }; };
+  return { get state(){ return s; }, value, svg:()=>fig?fig():"", set:v=>{ past=[]; next=[]; changed(); still=""; pen=!only&&(v.p||[]).length<2; load(v); }, grade:show=>{ const r=G.gradeCurve(q,value()); if(show){ R=r; draw(); } return r; }, at:(x,y)=>{ const r=svg.getBoundingClientRect(), z=px(u([x,y])); return [r.left+z[0]*r.width/g.W,r.top+z[1]*r.height/g.H]; }, get result(){ return R; } }; };
 /* a correct drawing, as plain data */
 G.curveAnswer=q=>{ const cards=q.cards||[]; if(q.curve!=="titration") return {p:q.path,lab:(q.names||[]).map((n,i)=>({c:cards.indexOf([].concat(n)[0]),i}))}; const X=axis(q.x), v=[0,.1,.4,.7,.88,.96,.992,1,1.008,1.04,1.12,1.4].map(t=>t*q.ve).concat(X.hi).filter((x,i,a)=>x<=X.hi&&a.indexOf(x)===i); return {p:v.map(x=>[x,q.f(x)]),lab:Object.keys(q.marks||{}).map(n=>({c:cards.indexOf(n),at:q.marks[n].slice(0,2)}))}; };
 })();
