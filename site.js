@@ -10555,8 +10555,9 @@ T.figPD=(o={})=>{ const water=!!o.water, W=900,H=620, x0=96,y0=H-70,w=790,h=H-70
   const D=T.pdBase({x0,y0,w,h,water,lw:3.5,px:28,ty:y0+56,fs:{region:32,name:18,atm:18,mp:17,sc:17,axis:20}}), {X,Y}=D;
   let s=D.regions+D.atm;
   /* phase-change arrow pairs: each word stands at the tail of its own arrow. A word on a dashed line has a patch of the background behind it */
-  const pair=(x,y,hw,up,dn,cu,cd,patch)=>{ const X1=X(x)-hw, X2=X(x)+hw, yy=Y(y); return (patch?`<rect x="${X2+5}" y="${yy+1}" width="${dn.length*10.4+6}" height="24" fill="#f5c9c9"/>`:"")+T.arrow(X1,yy-13,X2,yy-13,cu,5,14)+T.arrow(X2,yy+13,X1,yy+13,cd,5,14)+TT(X1-9,yy-7,up,{fs:19,c:cu,a:"end"})+TT(X2+9,yy+19,dn,{fs:19,c:cd,a:"start"}); };
-  const yv=.4, ysb=.117; s+=pair(fus(.8,water),.8,46,"Melting","Freezing",B,R)+pair(onVap(yv),yv,46,"Vaporization","Condensation",B,R,1)+pair(P0.xt+Math.log(ysb/P0.yt)/5,ysb,30,"Sublimation","Deposition",B,R,1);
+  /* off: on a line that is not steep, each arrow moves this far along it, so that the middle of the arrow is on the line */
+  const pair=(x,y,hw,up,dn,cu,cd,patch,off=0)=>{ const X1=X(x)-hw+off, X2=X(x)+hw+off, Z1=X(x)-hw-off, Z2=X(x)+hw-off, yy=Y(y); return (patch?`<rect x="${Z2+(off?29:5)}" y="${yy+1}" width="${dn.length*10.4+(off?-18:6)}" height="24" fill="#f5c9c9"/>`:"")+T.arrow(X1,yy-13,X2,yy-13,cu,5,14)+T.arrow(Z2,yy+13,Z1,yy+13,cd,5,14)+TT(X1-9,yy-7,up,{fs:19,c:cu,a:"end"})+TT(Z2+9,yy+19,dn,{fs:19,c:cd,a:"start"}); };
+  const yv=.4, ysb=.105; s+=pair(fus(.8,water),.8,46,"Melting","Freezing",B,R)+pair(onVap(yv),yv,46,"Vaporization","Condensation",B,R,1)+pair(P0.xt+Math.log(ysb/P0.yt)/5,ysb,34,"Sublimation","Deposition",B,R,1,13*w/(5*ysb*h));
   s+=D.dots+D.names+D.words+D.axes+D.title;
   return T.svg(W,H,s,(water?"Phase diagram of water":"Phase diagram")+" with arrows for melting, freezing, vaporization, condensation, sublimation and deposition, the triple point and the critical point"); };
 
