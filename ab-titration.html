@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=af871f1993">
 <link rel="stylesheet" href="folds.css?v=92e7c65e8c">
-<link rel="stylesheet" href="activity-levels.css?v=6b14661f5e">
+<link rel="stylesheet" href="activity-levels.css?v=4f6ad9181b">
 <link rel="stylesheet" href="boxes.css?v=ea099599a5">
 <link rel="stylesheet" href="setup.css?v=e9d0597e4b">
 <link rel="stylesheet" href="math-line.css?v=927ce490e0">
@@ -67,11 +67,6 @@
   <section class="lab" id="tl">
     <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Performing a Titration</h3></div>
     <div id="tl-host"></div>
-  </section>
-
-  <section class="lab" id="tg">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Titration Problems</h3></div>
-    <div id="tg-host"></div>
   </section>
 
   <section class="lab" id="calcpad">
@@ -163,7 +158,7 @@
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${AC.figTitration()}</div>`;
-A.$("#tit-art").innerHTML=AC.figTitration(); A.STO.Titr(A.$("#tl-host")); AC.TitrGame(A.$("#tg-host")); A.ACID.curve(A.$("#tc-host"));
+A.$("#tit-art").innerHTML=AC.figTitration(); A.STO.Titr(A.$("#tl-host")); A.ACID.curve(A.$("#tc-host"));
 S.workedTabs(A.$("#ex1"),[{label:"Find M<sub>b</sub>",...S.wk("Example: If it takes 50.0 mL of 3.0 M HCl to completely neutralize 150.0 mL of KOH, what is the concentration of the KOH?",[["Write down the given information.","M<sub>a</sub> = 3.0 M, V<sub>a</sub> = 50.0 mL, V<sub>b</sub> = 150.0 mL, M<sub>b</sub> = ?"],["Choose the correct formula.","M<sub>a</sub>V<sub>a</sub> = M<sub>b</sub>V<sub>b</sub>"],["Make sure the units are correct.","Both volumes are in mL."],["Solve the equation algebraically.","(3.0 M)(50.0 mL) = M<sub>b</sub>(150.0 mL), so M<sub>b</sub> = <span class='wf'><span>(3.0 M)(50.0 mL)</span><span>150.0 mL</span></span>"],["Write the final answer with units.","M<sub>b</sub> = 1.0 M"]])},
 {label:"Find V<sub>b</sub>",...S.wk("Example: What volume of 3.0 M NaOH is required to titrate 400. mL of 6.0 M HCl to its endpoint?",[["Write down the given information.","M<sub>a</sub> = 6.0 M, V<sub>a</sub> = 400. mL, M<sub>b</sub> = 3.0 M, V<sub>b</sub> = ?"],["Choose the correct formula.","M<sub>a</sub>V<sub>a</sub> = M<sub>b</sub>V<sub>b</sub>"],["Make sure the units are correct.","V<sub>a</sub> is in mL, so V<sub>b</sub> will be in mL."],["Solve the equation algebraically.","(6.0 M)(400. mL) = (3.0 M)V<sub>b</sub>, so V<sub>b</sub> = <span class='wf'><span>(6.0 M)(400. mL)</span><span>3.0 M</span></span>"],["Write the final answer with units.","V<sub>b</sub> = 800. mL"]])}]);
 A.VocabCheck(A.$("#vc-host"),[{"s": "A procedure that finds an unknown concentration by neutralization is a ___.", "a": "titration"}, {"s": "The point at which the indicator changes color and stays is the ___.", "a": "endpoint"}, {"s": "At the endpoint, moles of H⁺ equal moles of ___.", "a": "OH⁻"}, {"s": "The titrant is added from a ___.", "a": "buret"}]);

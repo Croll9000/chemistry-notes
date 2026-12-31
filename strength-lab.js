@@ -11,7 +11,7 @@ const T=(x,y,s,z=20,w=600,a="middle")=>`<text x="${x}" y="${y}" font-family="${F
 /* ph at 0.10 M, s: strong, c and a: the ions, k: the kind */
 const S={HCl:{n:"HCl",ph:1.0,s:1,c:"H3O",a:"Cl",k:"sa"},HNO3:{n:"HNO3",ph:1.0,s:1,c:"H3O",a:"NO3",k:"sa"},HBr:{n:"HBr",ph:1.0,s:1,c:"H3O",a:"Br",k:"sa"},HF:{n:"HF",ph:2.1,c:"H3O",a:"F",k:"wa"},HAc:{n:"CH3COOH",ph:2.9,c:"H3O",a:"CH3COO",k:"wa"},NaOH:{n:"NaOH",ph:13.0,s:1,c:"Na",a:"OH",k:"sb"},NH3:{n:"NH3",ph:11.1,c:"NH4",a:"OH",k:"wb"}};
 const KIND={sa:"strong acid",wa:"weak acid",sb:"strong base",wb:"weak base"}, TOOL={c:["Conductivity tester"],p:["pH meter"],m:["Magnifier"]};
-const bulb=v=>{ const b=on=>Q.bulb({on}).g; return b(0)+(v?`<g opacity="${v===2?1:.3}">${b(1)}</g>`:""); };
+const bulb=v=>{ const F=Q.bulb({on:0}), N=Q.bulb({on:1}); return `<g transform="translate(${(N.w-F.w)/2} ${N.h-F.h})">${F.g}</g>`+(v?`<g opacity="${v===2?1:.3}">${N.g}</g>`:""); };
 const tester=(x,y,v,len=108)=>Q.electrode(x+16,y+112,11,len,"C")+Q.electrode(x+49,y+112,11,len,"C")+`<rect x="${x+2}" y="${y+93}" width="72" height="28" rx="6" fill="#2b3236" stroke="${INK}" stroke-width="2"/><rect x="${x+10}" y="${y+100}" width="56" height="14" rx="4" fill="#e8902c" stroke="${INK}" stroke-width="1.4"/><g transform="translate(${x} ${y})">${bulb(v)}</g>`;
 A.MOLS.CH3COOH={a:[["C",-10,0],["C",6,0],["O",13,-12],["O",14,11],["H",24,13],["H",-15,-10],["H",-21,2],["H",-13,10]],b:[[0,1,1],[1,2,2],[1,3,1],[3,4,1],[0,5,1],[0,6,1],[0,7,1]]};
 const mol=k=>k==="NH3"?A.molSVG("NH3",0,0,0,1.25):A.molSVG(k==="HAc"?"CH3COOH":k,0,0,0,k==="HAc"?1.1:2);
