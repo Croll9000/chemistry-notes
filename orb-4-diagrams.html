@@ -251,7 +251,7 @@ body.gsites .topbar .crumbs,body.gsites .topbar .menu-btn{display:none}body.gsit
   <div class="proc">
 <p class="proc-lead">To draw an orbital diagram:</p>
 <ol>
-<li><b>Draw boxes to represent each orbital.</b> Each box can hold a maximum of 2 electrons. Orbitals within the same subshell (2p, 3d, etc.) touch one another.</li>
+<li><b>Draw boxes to represent each orbital.</b> Each box can hold a maximum of 2 electrons. Orbitals within the same subshell (such as 2p or 3d) touch one another.</li>
 <li><b>Write the name of the subshell</b> beneath the orbitals.</li>
 <li><b>Draw arrows ↑↓ to represent electrons.</b> Always start with the lowest-energy subshells before moving to higher-energy subshells.</li>
 <li><b>Place 1 electron with a “spin up” in each orbital of a subshell</b> before pairing them up.</li>
@@ -285,7 +285,7 @@ body.gsites .topbar .crumbs,body.gsites .topbar .menu-btn{display:none}body.gsit
 
 <div id="freeWrap" class="card hidden">
   <h3 style="margin-top:0">Free practice</h3>
-  <p class="small">Pick any element from hydrogen to krypton. (Chromium and copper are exceptions; see the Exceptions page.)</p>
+  <p class="small">Pick any element from hydrogen to krypton. Chromium and copper are exceptions. See the Exceptions page.</p>
   <select id="freeSel"></select>
 </div>
 <div id="done"></div>
@@ -745,7 +745,7 @@ const refresh = makeCompletion(document.getElementById('done'), 'DIAG', 'Orbital
   ready: finished, score: res.filter(x => x === true).length, total: MISSION.length, remaining: 'Finish all ' + MISSION.length + ' elements to unlock your code.' }));
 load(Z);
 </script><script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=4f26223107"></script>
+<script src="site.js?v=8da510d88b"></script>
 <script>/* Wrap each h2 section of an orbital page into a notes card (teal tile + body), like the notes pages */
 (function(){
   var wrap=document.querySelector('.wrap'); if(!wrap) return;

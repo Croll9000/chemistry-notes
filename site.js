@@ -12021,7 +12021,7 @@ S.AvogadroBalloons=function(host){ const st=[{g:"He",n:1.0},{g:"CO2",n:1.0}]; le
   function pic(i,t){ const b=st[i], G=GASES[b.g], V=b.n*VM[cond], R=54*Math.sqrt(b.n)*(cond==="room"?1.045:1), cx=130, cy=130;
     let s=A.balloonSVG? A.balloonSVG(cx,cy+R*.05,R*1.06,G.col,{alpha:.16,string:Math.max(14,262-(cy+R*1.2)),wob:Math.sin(t*1.4)*2}) : `<ellipse cx="${cx}" cy="${cy}" rx="${R}" ry="${R*0.95}" fill="${G.col}" fill-opacity=".12" stroke="${G.col}" stroke-width="2.6"/>`;
     const pts=layout(b.n,R,9+i*31+Object.keys(GASES).indexOf(b.g),SP[b.g]); pts.forEach((p,k)=>{ const w=Math.sin(t*1.3+k*1.7)*1.4, w2=Math.cos(t*1.1+k*2.3)*1.4; s+=mol(b.g,cx+p[0]+w,cy+R*.1+p[1]+w2); });
-    s+=T.t(cx,20,`${G.n}: ${fx(b.n,1)} mol`,{fs:14})+T.t(cx,292,`Volume = ${fx(V,1)} L`,{fs:14,c:BLUE});
+    s+=T.t(cx,20,`${G.n}: ${fx(b.n,1)} mol`,{fs:14})+T.t(cx,292,`Volume: ${fx(V,1)} L`,{fs:14,c:BLUE});
     return T.svg(260,300,s,`Balloon of ${G.n} holding ${b.n} moles, volume ${fx(V,1)} liters`); }
   function table(){ $("tbl").innerHTML=`<tr><th></th><th>Gas</th><th>Moles</th><th>Particles</th><th>Volume (L)</th><th>Molar mass (g/mol)</th><th>Mass (g)</th></tr>`+st.map((b,i)=>{ const G=GASES[b.g]; return `<tr><td><b>${"AB"[i]}</b></td><td>${G.f}</td><td>${fx(b.n,1)}</td><td>${(()=>{ const v=b.n*6.02e23, e=Math.floor(Math.log10(v)); return fx(v/10**e,2)+" × 10<sup>"+e+"</sup>"; })()}</td><td>${fx(b.n*VM[cond],1)}</td><td>${fx(G.M,2)}</td><td>${fx(b.n*G.M,1)}</td></tr>`; }).join("");
     const [a,b]=st, same=a.n===b.n;

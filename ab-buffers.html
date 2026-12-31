@@ -7,7 +7,7 @@
 <title>Buffer Solutions</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=c05c38a342">
+<link rel="stylesheet" href="site.css?v=9ef922f383">
 <link rel="stylesheet" href="folds.css?v=59ff10f625">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 <link rel="stylesheet" href="work.css?v=e89cf371c0">
@@ -28,9 +28,13 @@
     <div class="tile"><h2>Buffer Solutions</h2></div>
     <div class="body">
       <div class="prose"><p>Many solutions, including the fluids in our own bodies, must stay within a narrow range of pH to work properly. Your blood, for instance, is kept between pH 7.35 and 7.45. If it drops below 7.35, a condition called acidosis, the enzymes and proteins in your cells stop working properly, and a pH outside about 6.8 to 7.8 can be fatal. However, every minute your cells release carbon dioxide, which forms carbonic acid in the blood, and the food you eat adds acids and bases of its own. Blood is able to stay within its narrow range because it is buffered.</p>
-<p>A <span class="def">buffer</span> is a solution containing a weak acid or base along with its conjugate, whose pH will change only slightly in response to the addition of a strong acid or base. For example, the same few milliliters of HCl that drop the pH of pure water by more than four units barely move the pH of an acetic acid–acetate buffer. In blood, the buffer is carbonic acid (H<sub>2</sub>CO<sub>3</sub>) and its conjugate base, the hydrogen carbonate ion (HCO<sub>3</sub><sup>−</sup>).</p>
+<p>A <span class="def">buffer</span> is a solution containing a weak acid or base along with its conjugate, whose pH will change only slightly in response to the addition of a strong acid or base. For example, the same few milliliters of hydrochloric acid that drop the pH of pure water by more than four units barely move the pH of an acetic acid–acetate buffer. In blood, the buffer is carbonic acid (H<sub>2</sub>CO<sub>3</sub>) and its conjugate base, the hydrogen carbonate ion (HCO<sub>3</sub><sup>−</sup>).</p>
 <div class="pr-slot" data-fig="0"></div>
-<p>Each part of a buffer reacts with one kind of addition. Consider a buffer of ammonia and ammonium ions. <span class="kr">When a strong acid is added, the weak base of the buffer accepts many of the H<sup>+</sup> ions produced</span>, so NH<sub>3</sub> + H<sup>+</sup> → NH<sub>4</sub><sup>+</sup>, and the added H<sup>+</sup> has little effect on the pH. <span class="kb">When a strong base is added, the weak acid of the buffer donates H<sup>+</sup> ions to neutralize the OH<sup>−</sup> ions</span>, so NH<sub>4</sub><sup>+</sup> + OH<sup>−</sup> → NH<sub>3</sub> + H<sub>2</sub>O. Either way, the added ion is used up and replaced by more of a weak acid or weak base, which barely ionizes. A buffer is not unlimited, however. Once one of its two parts has been used up, it can no longer absorb that kind of addition, and the pH changes sharply. The amount of acid or base a buffer can absorb is called its buffer capacity.</p></div><!--/prose-->
+<p>Each part of a buffer reacts with one kind of addition. Consider a buffer of ammonia and ammonium ions. <span class="kr">When a strong acid is added, the weak base of the buffer accepts many of the H<sup>+</sup> ions produced</span>:</p>
+<p class="pr-eq">NH<sub>3</sub> + H<sup>+</sup> → NH<sub>4</sub><sup>+</sup></p>
+<p>Thus, the added H<sup>+</sup> has little effect on the pH. <span class="kb">When a strong base is added, the weak acid of the buffer donates H<sup>+</sup> ions to neutralize the OH<sup>−</sup> ions</span>:</p>
+<p class="pr-eq">NH<sub>4</sub><sup>+</sup> + OH<sup>−</sup> → NH<sub>3</sub> + H<sub>2</sub>O</p>
+<p> Either way, the added ion is used up and replaced by more of a weak acid or weak base, which barely ionizes. A buffer is not unlimited, however. Once one of its two parts has been used up, it can no longer absorb that kind of addition, and the pH changes sharply. The amount of acid or base a buffer can absorb is called its buffer capacity.</p></div><!--/prose-->
 <ul>
         <li><span class="def">Buffer</span> – a solution containing a weak acid or base along with its conjugate, whose pH changes only slightly in response to the addition of a strong acid or base.
           <ul><li>Examples: CH<sub>3</sub>COOH and CH<sub>3</sub>COO<sup>−</sup>; NH<sub>3</sub> and NH<sub>4</sub><sup>+</sup>; H<sub>2</sub>CO<sub>3</sub> and HCO<sub>3</sub><sup>−</sup> (blood).</li></ul></li>
@@ -53,12 +57,13 @@
   <section class="note enr">
     <div class="tile"><h2>Calculating the pH of a Buffer</h2></div>
     <div class="body">
-      <div class="prose"><p>The pH of a buffer can be found with the same ICE table method used for a weak acid, with one difference: the conjugate base is already present at the start. If a strong acid or base is added to a buffer, it can be assumed that the addition shifts the equilibrium completely to the side opposite the addition. That is, an added strong acid is used up converting the weak base into the weak acid, so the concentration of the strong acid is subtracted from the initial concentration of the weak base and added to the initial concentration of the weak acid. The opposite is true for an added strong base.</p>
-<p>Consider a buffer made from 0.60 mol of acetic acid and 0.55 mol of acetate dissolved in 1.0 L of water. Before anything is added, solving the K<sub>a</sub> expression gives [H<sup>+</sup>] = 1.96 × 10<sup>−5</sup> M and a pH of 4.71. After 0.020 mol of HCl is added, the acid becomes 0.62 M and the acetate 0.53 M, and the pH falls only to 4.68. The same 0.020 mol of HCl added to 1.0 L of pure water would drop the pH from 7.00 to 1.70. <span class="kg">The buffer limited the change to 0.03 pH units instead of more than 5</span>.</p></div><!--/prose-->
+      <div class="prose"><p>The pH of a buffer can be found with the same ICE table method used for a weak acid, with one difference. The conjugate base is already present at the start.</p>
+<p>If a strong acid or base is added to a buffer, it can be assumed that the addition shifts the equilibrium completely to the side opposite the addition. That is, an added strong acid is used up converting the weak base into the weak acid, so the concentration of the strong acid is subtracted from the initial concentration of the weak base and added to the initial concentration of the weak acid. The opposite is true for an added strong base.</p>
+<p>Consider a buffer made from 0.60 moles of acetic acid and 0.55 moles of acetate dissolved in 1.0 liters of water. Before anything is added, solving the K<sub>a</sub> expression gives an H<sup>+</sup> concentration of 1.96 × 10<sup>−5</sup> M and a pH of 4.71. After 0.020 moles of hydrochloric acid is added, the acid becomes 0.62 M and the acetate 0.53 M, and the pH falls only to 4.68. The same 0.020 moles of hydrochloric acid added to 1.0 liters of pure water would drop the pH from 7.00 to 1.70. <span class="kg">The buffer limited the change to 0.03 pH units instead of more than 5</span>.</p></div><!--/prose-->
 <ul>
         <li>Steps to finding the pH of a buffer after a strong acid or base is added:
           <ol style="margin:4px 0;padding-left:22px"><li><b>Write down the balanced equation</b> for the weak acid’s dissociation.</li><li><b>Create an ICE table</b> with the initial concentrations of the weak acid and its conjugate base.</li><li><b>Shift completely for the addition.</b> Added strong acid: subtract it from the base and add it to the weak acid. Added strong base: do the opposite.</li><li><b>Treat the change as x</b>, insert the equilibrium values into the K<sub>a</sub> expression and solve for x = [H<sup>+</sup>].</li><li><b>Find the pH</b> with pH = −log[H<sup>+</sup>].</li></ol></li>
-        <li><span class="kg">A buffer limits the change in pH</span>: 0.020 mol HCl moves the buffer above from pH 4.71 to 4.68, but would move pure water from 7.00 to 1.70.</li>
+        <li><span class="kg">A buffer limits the change in pH</span>: 0.020 moles of HCl moves the buffer from pH 4.71 to 4.68, but would move pure water from 7.00 to 1.70.</li>
       </ul>
       <div id="ex1" style="margin-top:12px"></div>
 
@@ -76,7 +81,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=4f26223107"></script>
+<script src="site.js?v=8da510d88b"></script>
 <script src="title-cards.js?v=24842320a0"></script>
 <script src="folds.js?v=806e9dbe02"></script>
 <script src="work.js?v=0e600ea45c"></script><script>AS.WORK.use()</script>
