@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=757c2a26db">
 <link rel="stylesheet" href="folds.css?v=2d6c02312e">
+<link rel="stylesheet" href="activity-levels.css?v=0151d1b5ee">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 <link rel="stylesheet" href="work.css?v=95270597c2">
 </head>
@@ -40,7 +41,7 @@
   </section>
 
   <section class="lab" id="iod">
-    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Hydrogen Peroxide and Iodide Ions</h3></div>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>How a Catalyst Works</h3></div>
     <div id="iod-host"></div>
   </section>
 
@@ -194,14 +195,14 @@
 <script src="site.js?v=ab2fbe2032"></script>
 <script src="title-cards.js?v=de509d7948"></script>
 <script src="folds.js?v=168e55ef28"></script>
-<script src="work.js?v=10999041af"></script><script>AS.WORK.use()</script>
+<script src="activity-levels.js?v=cf67ae1e2b"></script><script src="catalyst-lab.js?v=3289d8911f"></script><script src="work.js?v=10999041af"></script><script>AS.WORK.use()</script>
 <script>(function(){
 
 const A=AS, S=A.U6, X=A.CATX;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${X.figTwo()}</div>`;
 A.$("#two-art").innerHTML=X.figTwo(); A.$("#pt-art").innerHTML=X.figMetal(); A.$("#sf-art").innerHTML=X.figSurf(); A.$("#ez-art").innerHTML=X.figEnz();
 S.workedTabs(A.$("#ex1"),[{label:"H₂O₂ with I⁻",...S.wk("Ex: Add the two steps to find the overall reaction.",[["Write step 1.", "H<sub>2</sub>O<sub>2</sub> + I<sup>−</sup> → H<sub>2</sub>O + IO<sup>−</sup>"], ["Write step 2.", "H<sub>2</sub>O<sub>2</sub> + IO<sup>−</sup> → H<sub>2</sub>O + O<sub>2</sub> + I<sup>−</sup>"], ["Add everything on the left and everything on the right.", "2H<sub>2</sub>O<sub>2</sub> + I<sup>−</sup> + IO<sup>−</sup> → 2H<sub>2</sub>O + O<sub>2</sub> + IO<sup>−</sup> + I<sup>−</sup>"], ["Cross out what appears on both sides.", "I<sup>−</sup> and IO<sup>−</sup> are on both sides."], ["Write the overall reaction.", "2H<sub>2</sub>O<sub>2</sub> → 2H<sub>2</sub>O + O<sub>2</sub>"]])}]);
-X.Iodide(A.$("#iod-host")); X.FindCat(A.$("#fc-host")); X.Surface(A.$("#sf-host")); X.Fit(A.$("#ez-host"));
+A.CATLAB(A.$("#iod-host")); X.FindCat(A.$("#fc-host")); X.Surface(A.$("#sf-host")); X.Fit(A.$("#ez-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "The series of steps by which a reaction takes place is its ___.", "a": "reaction mechanism"}, {"s": "A reactant fits into the ___ of an enzyme.", "a": "active site"}, {"s": "A ___ takes part in a reaction and is formed again by the end.", "a": "catalyst"}, {"s": "A catalyst provides a pathway with a lower ___.", "a": "activation energy"}, {"s": "A biological catalyst is called an ___.", "a": "enzyme"}]);
 A.QSet(A.$("#qs"),[
 {"type": "mc", "stem": "Hydrogen gas and oxygen gas react on the surface of platinum. An engineer has 5 grams of platinum and wants the reaction to be as fast as possible. Which form of the platinum should the engineer use?", "choices": ["one solid cube", "one thick wire", "several large beads", "a thin layer of fine powder"], "ans": 4, "explain": "The powder has the greatest surface area, so more platinum atoms can bond to the gas molecules."},

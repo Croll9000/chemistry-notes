@@ -85,3 +85,8 @@
 .rl-src{margin:6px 16px 14px;font-size:15px;line-height:1.5;color:#4a5257}
 @media(max-width:560px){.rl-rec .lv-t th,.rl-rec .lv-t td{padding:8px 5px;font-size:15.5px}}
 @media(max-width:760px){.rl-rec,.rl-two{grid-template-columns:1fr}.rl-sen{font-size:18px}}
+/* the lab on catalysts */
+.ct-steps{text-align:center;font-size:19px}.ct-steps p{margin:6px 0}
+.ct-rows{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;text-align:center}.ct-rows .lv-box{margin-top:4px;min-height:54px;display:flex;align-items:center;justify-content:center}.ct-rows .lv-box.bad{border:2px solid #c40000;background:#fde8e8}
+.ct-eq>span{text-align:center}.ct-eq{display:flex;gap:10px 16px;align-items:center;justify-content:center;flex-wrap:wrap;margin:14px 0;font-size:22px}.ct-eq>b{font-size:18px}.ct-eq .rl-b{min-width:92px;margin:3px 0}
+@media(max-width:760px){.ct-rows{grid-template-columns:1fr 1fr}.ct-eq{font-size:18px}.ct-eq .rl-b{min-width:66px}}
