@@ -17,6 +17,7 @@
      A click works too: with one place it goes there, and with more places the student clicks the place next. Enter does the same as a click
    LV.tool(k, picture, words)                       the card of a thing that can be dragged
    LV.cards(R, {boxes, cards, label, btn, check(P, D)})   cards into boxes. boxes = a selector for elements with data-s, cards = [{id, html}], P = {box: card}
+   LV.note(box, R)                                  a say(html, kind) for a lab bench. Put LV.noteBox in the HTML of the box, between the picture and the tools
    LV.redraw(host, fix)                             runs fix(host) now, and again each time something in the host is drawn
    LV.sf(x, n)                                      x with n significant figures, never in e-notation */
 (function(){ "use strict"; const A=window.AS; if(!A||A.LV) return;
@@ -83,4 +84,7 @@ const cards=(R,o)=>{ const st=o.root||R.stage, pool=el("div","lv-row lv-pool"), 
 /* a drawing made by another file is adjusted each time it is drawn again. phone() is true on a narrow screen */
 const phone=()=>matchMedia("(max-width:560px)").matches;
 const redraw=(host,fix)=>{ let ob; const run=()=>{ ob.disconnect(); fix(host); ob.observe(host,{childList:true,subtree:true}); }; ob=new MutationObserver(run); run(); };
-A.LV={phone,tools,tool,cards,redraw,shell,rounds,hold,val,near,sf,fr,el,predict}; })();
+/* a message right under the picture, so that the bar at the bottom of a phone never covers the tools */
+const noteBox='<div class="status g-msg fbk-bar lv-note" role="status" hidden></div>';
+const note=(box,R)=>(t,k)=>{ const n=box.querySelector(".lv-note"); R.msg(""); n.hidden=!t; n.className="status g-msg fbk-bar lv-note "+(k||""); n.innerHTML=t||""; };
+A.LV={noteBox,note,phone,tools,tool,cards,redraw,shell,rounds,hold,val,near,sf,fr,el,predict}; })();

@@ -35,7 +35,7 @@
 .lv-kog.lv-kog{justify-content:center;margin:0 auto;max-width:920px}
 @media(max-width:700px){.lv-kog.lv-kog{max-width:300px}}
 /* a message under a question stays with its question */
-.lv-pq .g-msg.fbk-bar.stick{position:relative;bottom:auto}
+.lv-note.lv-note{max-width:640px;margin:10px auto}.lv-note[hidden]{display:none!important}.lv-note.g-msg.fbk-bar.stick,.lv-pq .g-msg.fbk-bar.stick{position:relative;bottom:auto}
 /* on a phone, each row of a table with menus is its own card */
 @media(max-width:560px){.lv-stack,.lv-stack tbody,.lv-stack tr{display:block;width:100%}.lv-stack{border:0;background:none}.lv-stack thead{display:none}.lv-stack tr{margin:0 0 10px;border:1.5px solid #cfdde1;border-radius:12px;background:#fff;padding:4px 12px}.lv-stack td{display:flex;justify-content:space-between;align-items:center;border:0;padding:5px 0;min-height:36px}.lv-stack td::before{content:attr(data-l);font-weight:600}}
 .lv-goals{list-style:none;margin:8px auto 4px;padding:0;width:fit-content;max-width:100%;font-size:18px;line-height:1.45}.lv-goals li{display:flex;gap:10px;align-items:flex-start;margin:6px 0}.lv-goals i{flex:none;width:24px;height:24px;margin-top:1px;border:2px solid #7d8a92;border-radius:6px;background:#fff;color:#fff;font:700 16px/20px InterSupSub,Inter,Arial;text-align:center}.lv-goals .done i{background:#00843c;border-color:#00843c}.lv-goals .done i::after{content:"\2713"}
