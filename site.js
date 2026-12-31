@@ -1709,7 +1709,7 @@ const OXS={1:"+1, −1",3:"+1",4:"+2",5:"+3",6:"−4, +2, +4",7:"−3, −2, −
 /* ---------------- files that load when they are first used ----------------
    A.need("calculator.js") resolves when the file is on the page. A file that the page already has is not loaded twice.
    The tags after ?v= are refreshed by builder-checks/versions.py */
-const FILES=["calculator.js?v=8f2854c240","notebook.js?v=a3f47003c6","notebook.css?v=174041d800"], HOME=(document.currentScript&&document.currentScript.src||location.href).replace(/[^\/]*$/,""), got={};
+const FILES=["calculator.js?v=8f2854c240","notebook.js?v=db28e0d983","notebook.css?v=174041d800"], HOME=(document.currentScript&&document.currentScript.src||location.href).replace(/[^\/]*$/,""), got={};
 A.need=function(...names){ return names.reduce((p,n)=>p.then(()=>{ const f=n.replace(/\?.*/,""), url=FILES.find(x=>x.startsWith(f+"?"))||n, css=/\.css$/.test(f); if(got[f]) return got[f];
   const has=[...document.querySelectorAll(css?'link[rel="stylesheet"]':"script[src]")].some(e=>(e.href||e.src).replace(/[?#].*/,"").endsWith("/"+f)); if(has) return got[f]=Promise.resolve();
   return got[f]=new Promise((ok,no)=>{ const e=document.createElement(css?"link":"script"); if(css){ e.rel="stylesheet"; e.href=HOME+url; } else { e.src=HOME+url; e.async=false; } e.onload=()=>ok(); e.onerror=()=>{ delete got[f]; e.remove(); no(new Error(f)); }; document.head.append(e); }); }),Promise.resolve()); };
@@ -10336,7 +10336,7 @@ T.BondPE=function(host){ const W=760,H=380, x0=80,y0=40,w=420,h=290, De=436, re=
     s+=TT(x0+w-4,Y(0)-6,"separate atoms",{fs:14,a:"end",c:"#5f6b72"});
     s+=`<path d="${curve}" fill="none" stroke="#2E75D6" stroke-width="4"/>`;
     s+=`<line x1="${X(re)}" y1="${Y(-De)}" x2="${X(re)}" y2="${y0+h}" stroke="#5f6b72" stroke-dasharray="4 4"/>`+TT(X(re),y0+h+18,"bond length 74 pm",{fs:14,c:"#5f6b72"});
-    s+=T.arrow(X(185),Y(-De),X(185),Y(0)+2,R,3,10)+T.arrow(X(185),Y(0),X(185),Y(-De)-2,R,3,10)+TT(X(192),Y(-De/2),"bond energy",{fs:16,c:R,a:"start"})+TT(X(192),Y(-De/2)+17,"436 kJ/mol",{fs:14,c:R,a:"start"});
+    s+=T.arrow(X(re),Y(-De/2),X(re),Y(0)+1,R,3,10)+T.arrow(X(re),Y(-De/2),X(re),Y(-De)-4,R,3,10)+TT(X(re)-4,Y(0)-25,"bond energy",{fs:16,c:R,a:"start"})+TT(X(re)-4,Y(0)-8,"436 kJ/mol",{fs:14,c:R,a:"start"});
     s+=T.ball(X(r),Y(e),8,"#F28C28",{sw:2});
     s+=TT(x0+w/2,y0+h+42,"Distance between nuclei →",{fs:16})+`<text transform="translate(30 ${y0+h/2}) rotate(-90)" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="16" font-weight="700">Potential energy →</text>`;
     /* the two atoms */
@@ -11765,9 +11765,10 @@ K.PEDiagram=function(host){ let exo=true, cat=false, prog=0;
     const cx=X(prog), cy=Y(E(prog,L)); s+=`<circle cx="${cx}" cy="${cy}" r="8" fill="${ORANGE}" stroke="${INK}" stroke-width="2"/>`;
     /* labels appear once the reaction has reached them */
     s+=T.t(X(.1),Y(L.R)+18,"Reactants",{fs:15,c:INK});
-    if(prog>=.5){ const ax=X(.2); s+=`<line x1="${ax}" y1="${Y(L.top)}" x2="${X(.5)}" y2="${Y(L.top)}" stroke="${GRAY}" stroke-dasharray="3 4"/><path d="M${ax} ${Y(L.R)}V${Y(L.top)}" stroke="${BLUE}" stroke-width="2.2" marker-end="url(#k10a)" marker-start="url(#k10a)"/>`+T.t(ax-6,(Y(L.R)+Y(L.top))/2-2,"activation",{fs:15,c:BLUE,a:"end"})+T.t(ax-6,(Y(L.R)+Y(L.top))/2+13,"energy",{fs:15,c:BLUE,a:"end"})+`<circle cx="${X(.5)}" cy="${Y(L.top)}" r="5" fill="${INK}"/>`+(cat?`<path d="M${X(.52)} ${Y(L.top)}H${X(.65)}" stroke="${GRAY}" stroke-width="1.25"/>`+T.t(X(.66),Y(L.top)+3,"activated complex",{fs:14,c:INK,a:"start"}):T.t(X(.53),Y(L.top)-10,"activated complex",{fs:15,c:INK,a:"start"})); }
-    if(prog>=.85){ s+=T.t(X(.86),Y(L.P)+(exo?20:-10),"Products",{fs:15,c:INK})+`<path d="M${X(.97)} ${Y(L.R)}V${Y(L.P)}" stroke="${exo?"#C40000":"#005EA3"}" stroke-width="2.2" marker-end="url(#k10a)"/>`+`<line x1="${X(.25)}" y1="${Y(L.R)}" x2="${X(.99)}" y2="${Y(L.R)}" stroke="${GRAY}" stroke-dasharray="3 4"/>`+T.t(X(.95),(Y(L.R)+Y(L.P))/2+4,`ΔH ${exo?"< 0":"> 0"}`,{fs:15,c:exo?"#C40000":"#005EA3",a:"end"}); }
-    s+=`<defs><marker id="k10a" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>`;
+    const off=d=>d*4; /* an arrow stops 4 px from the middle of the curve, so its tip never covers the line */
+    if(prog>=.5){ const ax=X(.2); s+=`<line x1="${ax}" y1="${Y(L.top)}" x2="${X(.5)}" y2="${Y(L.top)}" stroke="${GRAY}" stroke-dasharray="3 4"/><path d="M${ax} ${Y(L.R)-off(1)}V${Y(L.top)+1}" stroke="${BLUE}" stroke-width="2.2" marker-end="url(#k10a)" marker-start="url(#k10a)"/>`+T.t(ax-9,(Y(L.R)+Y(L.top))/2-2,"activation",{fs:15,c:BLUE,a:"end"})+T.t(ax-9,(Y(L.R)+Y(L.top))/2+13,"energy",{fs:15,c:BLUE,a:"end"})+`<circle cx="${X(.5)}" cy="${Y(L.top)}" r="5" fill="${INK}"/>`+(cat?`<path d="M${X(.52)} ${Y(L.top)}H${X(.65)}" stroke="${GRAY}" stroke-width="1.25"/>`+T.t(X(.66),Y(L.top)+3,"activated complex",{fs:14,c:INK,a:"start"}):T.t(X(.53),Y(L.top)-10,"activated complex",{fs:15,c:INK,a:"start"})); }
+    if(prog>=.85){ s+=T.t(X(.86),Y(L.P)+(exo?20:-10),"Products",{fs:15,c:INK})+`<path d="M${X(.95)} ${Y(L.R)}V${Y(L.P)+off(exo?-1:1)}" stroke="${exo?"#C40000":"#005EA3"}" stroke-width="2.2" marker-end="url(#k10a)"/>`+`<line x1="${X(.25)}" y1="${Y(L.R)}" x2="${X(.99)}" y2="${Y(L.R)}" stroke="${GRAY}" stroke-dasharray="3 4"/>`+T.t(X(.93),(Y(L.R)+Y(L.P))/2+4,`ΔH ${exo?"< 0":"> 0"}`,{fs:15,c:exo?"#C40000":"#005EA3",a:"end"}); }
+    s+=`<defs><marker id="k10a" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>`;
     s+=`<path d="M${x0} ${y0-h-6}V${y0}H${x0+w+6}" fill="none" stroke="${INK}" stroke-width="2.5"/>`+T.t(x0+w/2,H-12,"Reaction coordinate (progress of the reaction) →",{fs:15})+`<text transform="translate(18 ${y0-h/2}) rotate(-90)" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="15" font-weight="700" fill="${INK}">Potential energy →</text>`;
     $("g").innerHTML=T.svg(W,H,s,"Potential energy diagram drawn up to the current point of the reaction"); }
   function particles(){ const p=prog, W=260,H=170; let s=`<rect x="1" y="1" width="${W-2}" height="${H-2}" rx="10" fill="#f6fafb" stroke="#dbe5ea"/>`;
@@ -15536,8 +15537,9 @@ function peSVG(L,o){ /* L:{R,P,Pr,C}; o:{cat,sel,marks,nums,hide:[]} */
   g+=`<path d="${curve(yP)}" fill="none" stroke="${INK}" stroke-width="3"/>`;
   if(o.cat) g+=`<path d="${curve(yC)}" fill="none" stroke="#00843c" stroke-width="2.6" stroke-dasharray="7 5"/>`;
   g+=`<path d="M200 ${yR}H452M128 ${yP}H408" stroke="${GRAY}" stroke-width="1.3" stroke-dasharray="4 4"/>`+(o.cat?`<path d="M162 ${yC}H290" stroke="#00843c" stroke-width="1.3" stroke-dasharray="4 4"/>`:"");
-  g+=T.t(160,yR+18,"Reactants",{fs:15,c:INK})+T.t(404,yPr+18,"Products",{fs:15,c:INK});
-  const arrows={per:[96,PY0,yR],ea:[136,yR,yP],eac:[170,yR,yC],ear:[400,yPr,yP],dh:[440,yR,yPr],pep:[478,PY0,yPr]};
+  g+=T.t(160,yR+18,"Reactants",{fs:15,c:INK})+T.t(395,yPr+18,"Products",{fs:15,c:INK});
+  /* an end that meets the curve stops 3.5 px from its middle, so no tip covers the line */
+  const E=3.5, dn=ex?-E:E, arrows={per:[96,PY0,yR+E],ea:[136,yR-E,yP],eac:[170,yR-E,yC],ear:[400,yPr-E,yP],dh:[440,yR,yPr+dn],pep:[478,PY0,yPr+E]};
   const ids=Object.keys(arrows).filter(k=>k!=="eac"||o.cat); let n=0; const marks={};
   [...ids,"ac"].forEach(k=>{ marks[k]=++n; });
   ids.forEach(k=>{ const [x,y1,y2]=arrows[k], on=o.sel===k, one=k==="dh", col=o.hit===k&&!on?"#00843c":one?(ex?"#c40000":"#005ea3"):on?"#c40000":"#2e75d6", d=y2<y1?1:-1; /* ΔH has one head: red and down when released, blue and up when absorbed */
