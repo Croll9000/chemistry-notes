@@ -29,15 +29,17 @@
 <p>A reaction that takes place in a single collision has one hill. In a <a class="xref" href="k-mechanism.html">reaction mechanism</a>, however, there is more than one step, and each step is a collision or a molecule breaking apart. The particles in step 1 need enough energy to react. Then, the particles in step 2 need enough energy to react as well. This means that every elementary step has its own activation energy and its own activated complex. Thus, <span class="kr">the diagram has one hill for each elementary step</span>.</p>
 <p>Take the reaction between nitrogen dioxide (NO<sub>2</sub>) and carbon monoxide (CO) below 225 °C, for instance. It takes place in two steps:</p>
 <p class="eq-main">Step 1: NO<sub>2</sub> + NO<sub>2</sub> → NO<sub>3</sub> + NO<br>Step 2: NO<sub>3</sub> + CO → NO<sub>2</sub> + CO<sub>2</sub></p>
-<p>The diagram shows the potential energy during this reaction. Notice how the curve rises and falls twice, once for each step.</p>
-<div class="pr-slot" data-fig="0"></div>
+<p>The diagram shows the potential energy during this reaction. Notice how the curve rises and falls twice, once for each step. Click a point or an arrow to see what the particles are doing at that place.</p>
+<section class="lab lab-in in-text" data-wide="no" id="pa">
+  <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Particles on a Potential Energy Diagram</h3></div>
+  <div id="pa-host"></div>
+</section>
 <p>We can read the diagram from left to right in the same order as the steps. The curve starts at the reactants and climbs the first hill as 2 molecules of nitrogen dioxide collide. It then falls to a low point, where step 1 is finished and nitrogen trioxide (NO<sub>3</sub>) has formed. <span class="kb">Nitrogen trioxide is the intermediate, so the intermediate is at the low point between the hills.</span> The curve climbs the second hill as nitrogen trioxide collides with carbon monoxide, and it falls to the products.</p></div><!--/prose-->
 <ul>
         <li><span class="kr">The potential energy diagram of a mechanism has one hill for each elementary step.</span></li>
         <li>Each step has its own activation energy and its own activated complex.</li>
         <li><span class="kb">The intermediate is at the low point between two hills.</span></li>
       </ul>
-      <div class="t7-fig" id="pe-art"></div>
 
     </div>
   </section>
@@ -45,8 +47,8 @@
   <section class="note enr">
     <div class="tile"><h2>Measuring the Activation Energy of Each Step</h2></div>
     <div class="body">
-      <div class="prose"><p>Be careful with the activation energy of the second step. Step 2 does not begin at the reactants. It begins at the low point, after step 1 is finished. Therefore, <span class="kr">the activation energy of step 2 is measured from the low point to the top of the second hill</span>. The activation energy of step 1 is measured from the reactants to the top of the first hill, just as it is for a reaction with one step.</p>
-<p>The heat of reaction does not depend on how many hills there are. It is still the difference between the potential energy of the products and the potential energy of the reactants.</p></div><!--/prose-->
+      <div class="prose"><p>The blue arrows on the diagram show the activation energy of each step. Be careful with the second one. Step 2 does not begin at the reactants. It begins at the low point, after step 1 is finished. Therefore, <span class="kr">the activation energy of step 2 is measured from the low point to the top of the second hill</span>. The activation energy of step 1 is measured from the reactants to the top of the first hill, just as it is for a reaction with one step.</p>
+<p>The heat of reaction does not depend on how many hills there are. It is still the difference between the potential energy of the products and the potential energy of the reactants, which is shown by the red arrow.</p></div><!--/prose-->
 <ul>
         <li>The activation energy of step 1 is measured from the reactants to the top of the first hill.</li>
         <li><span class="kr">The activation energy of step 2 is measured from the low point to the top of the second hill.</span></li>
@@ -76,11 +78,6 @@
     </div>
   </section>
 
-  <section class="lab enr" id="pa">
-    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Energy Diagram of a Two-Step Reaction</h3></div>
-    <div id="pa-host"></div>
-  </section>
-
   <section class="lab enr" id="pd">
     <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Draw a Two-Step Potential Energy Diagram</h3></div>
     <div class="lab-b"><div id="pd-host"></div></div>
@@ -100,12 +97,12 @@
 <script src="site.js?v=2b032207f8"></script>
 <script src="title-cards.js?v=b748b3cb97"></script>
 <script src="folds.js?v=806e9dbe02"></script>
-<script src="k-steps.js?v=6cee996b58"></script>
+<script src="k-steps.js?v=4508632155"></script>
 <script src="work.js?v=0e600ea45c"></script><script>AS.WORK.use()</script>
 <script>(function(){
 
 const A=AS, S=A.U6, X=A.MECH, C=A.CATX, K=A.KSTEP, hero=s=>{ A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${s}</div>`; };
-hero(X.figHero()); A.$("#pe-art").innerHTML=X.figPE(); X.Path(A.$("#pa-host"));
+hero(X.figHero()); K.PEMech(A.$("#pa-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "The highest point of each hill shows an ___.", "a": "activated complex"}, {"s": "The low point between two hills shows an ___.", "a": "intermediate"}, {"s": "The height of a hill, measured from the start of that step, is its ___.", "a": "activation energy"}]);
 A.QSet(A.$("#qs"),[
 {"type": "mc", "stem": "The diagram below shows the potential energy during a reaction that takes place in two steps.<div style=\"max-width:430px;margin:8px auto\">"+A.MECH.figLC()+"</div>Which letter shows the intermediate?", "choices": ["A", "B", "C", "D"], "ans": 3, "explain": "The intermediate is at the low point between the two hills."},
