@@ -107,3 +107,5 @@
 @media(max-width:560px){.en2{gap:8px}.en2-c{font-size:16px}}
 @media(min-width:561px){.xo-ord .lv-slot small{min-height:22px}.xo-ord .lv-slot [data-s]{min-height:78px}}
 .en2-c>b{display:flex;align-items:flex-end;min-height:2.5em}
+@media(min-width:621px){.ml-tools .lv-tool{min-width:78px}}.ml-tools .lv-tool svg{max-height:64px}.ml-calc{margin-top:14px}
+@media(max-width:620px){.sh-tools.ml-tools .lv-tool{font-size:14px;min-width:0}.sh-tools.ml-tools .lv-tool svg{max-height:46px;max-width:64px}}
