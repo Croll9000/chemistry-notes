@@ -1017,7 +1017,7 @@ C["e-ice#ice"]={p:"Set up an ICE table and use it to solve an equilibrium proble
 C["e-ice#build-ice"]={p:"Complete an ICE table.",art:ICE};
 C["e-keq#kx"]={p:"Write the equilibrium expression for a reaction.",
   art:t=>show(go(t,.2,.7),FR("K","[products]","[reactants]"))+show(go(t,1.3,1.8),big(180,176,"What is left out?",21))};
-C["e-keq#qk"]={p:"Compare Q with K to predict which way a reaction will shift.",
+C["e-keq#qk"]={p:"Compare Q with K<sub>eq</sub> to predict which way a reaction will shift.",
   art:t=>{ const u=go(t,1,3); return `<path d="M40 130H320" stroke="${INK}" stroke-width="4"/><path d="M220 100V160" stroke="#c40000" stroke-width="5"/>`+big(220,190,"K",24)+`<circle cx="${f(90+u*70)}" cy="130" r="13" fill="#2E75D6" stroke="${INK}" stroke-width="2.5"/>`+big(90+u*70,104,"Q",24); }};
 C["e-ksp#fc"]={p:"Determine which calculation gives the same value for every saturated solution of one compound.",
   art:t=>[0,1,2].map(i=>show(go(t,.3+i*.5,.8+i*.5),beak(18+i*116,44,92,116,.8,spots(24+i*116,72,80,56,[4,6,8][i],["#003602","#FFD4E3"],t,7)+solid(30+i*116,152,4,1,16,6,"#ffd200",t,.2)))).join("")+show(go(t,2,2.5),big(180,196,"What stays the same?",20))};
@@ -1109,7 +1109,7 @@ C["sol-enthalpy#calcpad"]={p:"Set up a calculation for the enthalpy of solution.
 ["sol","k","e","th"].forEach((k,i)=>{ const u=["solutions","reaction rates","equilibrium","energy and entropy"][i]; C[k+"-practice#a"+(k==="sol"?"-ccc":"0")]=Object.assign({},C["practice#a-ccc"],{p:k==="sol"?"Use real data to answer questions about solutions.":C["practice#a-ccc"].p}); });
 /* ---- Units 13 to 15 ---- */
 const ncl=(x,y,p,n,R)=>A.nucleusSVG(x,y,p,n,{maxDraw:300,maxR:R}), alph=(x,y)=>ncl(x,y,2,2,19), beta=(x,y,r=11)=>ball(x,y,r,"electron"), neu=(x,y,r=11)=>ball(x,y,r,"neutron"), pro=(x,y,r=11)=>ball(x,y,r,"proton");
-const wavy=(x,y,L,t=0)=>{ let d=""; for(let i=0;i<=L;i+=2) d+=(i?"L":"M")+f(x+i)+" "+f(y+Math.sin((i-t*30)/7)*8); return `<path d="${d}" fill="none" stroke="#7048e8" stroke-width="3.5"/>`; };
+const wavy=(x,y,L,t=0)=>{ let d=""; for(let i=0;i<=L;i+=2) d+=(i?"L":"M")+f(x+i)+" "+f(y+Math.sin((i-t*30)/7)*8); return `<path d="${d}" fill="none" stroke="#00843C" stroke-width="3.5"/>`; };
 const iso=(x,y,a,z,s,k=44)=>{ const T=(X,Y,S,F,A)=>`<text x="${f(X)}" y="${f(Y)}" text-anchor="${A}" font-family="InterSupSub,Inter,Arial,sans-serif" font-weight="700" font-size="${F}" fill="${INK}">${S}</text>`; return T(x,y,s,k,"start")+T(x-3,y-k*.45,a,k*.5,"end")+T(x-3,y+k*.16,z,k*.5,"end"); };
 const drop=(x,y,t,k,g)=>show(go(t,.2,.7),big(180,y||80,k,g||28));
 /* a pH scale with 0, 7 and 14 marked */
@@ -1305,7 +1305,7 @@ C["n-halflife#calcpad"]={p:"Set up a half-life calculation.",
 C["n-halflife#gr"]=C["n-practice#a6"]={p:"Read a half-life from a decay graph.",
   art:t=>{ const u=go(t,.8,1.6), v=go(t,1.8,2.6); return XY("Time","Amount left")+`<path d="${HL()}" fill="none" stroke="#2E75D6" stroke-width="3.5"/><path d="M58 106H${f(58+u*68)}" stroke="#E8590C" stroke-width="3" stroke-dasharray="7 5"/>`+(v>0?`<path d="M126 106V${f(106+v*66)}" stroke="#E8590C" stroke-width="3" stroke-dasharray="7 5"/>`:"")+show(go(t,2.6,3),big(144,164,"?",22)); }};
 C["n-halflife#it"]={p:"Look up common radioisotopes and what they are used for.",
-  art:t=>[["Isotope","Half-life"],["C-14","5,730 y"],["I-131","8.02 d"],["Tc-99m","6.0 h"]].map((r,i)=>show(go(t,.2+i*.4,.6+i*.4),r.map((c,j)=>box(50+j*130,20+i*44,130,44,i?"#fff":"#e2f4f8")+big(115+j*130,49+i*44,c,19)).join(""))).join("")};
+  art:t=>[["Isotope","Half-life"],["C-14","5,715 y"],["I-131","8.02 d"],["Tc-99m","6.0 h"]].map((r,i)=>show(go(t,.2+i*.4,.6+i*.4),r.map((c,j)=>box(50+j*130,20+i*44,130,44,i?"#fff":"#e2f4f8")+big(115+j*130,49+i*44,c,19)).join(""))).join("")};
 C["n-background#yr"]={p:"Identify the sources of the radiation that a person is exposed to in a year.",
   art:t=>{ let y=176; return `<path d="M130 24V178H230V24" fill="none" stroke="${INK}" stroke-width="2.5"/>`+[[58,"#7048e8"],[34,"#2E75D6"],[20,"#00843C"],[12,"#E8590C"]].map((q,i)=>{ const h=q[0]*go(t,.3+i*.6,.8+i*.6); y-=h; return h>1?`<rect x="131.5" y="${f(y)}" width="97" height="${f(h)}" fill="${q[1]}" stroke="${INK}" stroke-width="1.5"/>`:""; }).join("")+big(180,204,"One year",18); }};
 C["n-background#ex"]={p:"Distinguish between exposure and contamination.",art:bins(["Exposed","Contaminated"],{fs:18.5})};
