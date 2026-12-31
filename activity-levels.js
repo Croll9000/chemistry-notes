@@ -1,7 +1,10 @@
 /* activity-levels.js: AS.LV, one activity with levels. Load after site.js, with activity-levels.css.
-   LV.shell(host, [[name, make(pane, api)], ...])   the level buttons. A level is made the first time it opens, and its work stays. api.go(i) opens a level
+   LV.shell(host, [[name, make(pane, api)], ...], {lab: levels after the first are optional, tabs: buttons without level numbers})   the level buttons. A level is made the first time it opens, and its work stays. api.go(i) opens a level
    LV.rounds(pane, {how, n, draw(i, R)})            numbered questions. R = {g, stage, i, msg(html, kind), win(html), miss([hint1, hint2], help), next}
      Each question keeps its work, and Next appears when it is right
+   LV.open(host, {how, eq}, draw(box, R))           a simulation: one open screen, with no levels and nothing to check
+   LV.again(row, fn)                                its Start over button
+   LV.choose(at, label, [[words, value]], fn)       buttons that choose what it shows
    LV.hold(button, fn, ms)                          a button that repeats while it is held down
    LV.val(input, units)                             the number in a box, or null. NaN when it has a unit that is not in the list
    LV.near(a, b, part)                              a is within part of b, such as .01 for 1%
@@ -24,8 +27,8 @@
    LV.sf(x, n)                                      x with n significant figures, never in e-notation */
 (function(){ "use strict"; const A=window.AS; if(!A||A.LV) return;
 const el=(t,c,h)=>{ const e=document.createElement(t); if(c) e.className=c; if(h!=null) e.innerHTML=h; return e; };
-const shell=(host,L)=>{ const bar=el("div","lv-bar"), panes=L.map(()=>el("div","lv-p")), made=[]; let at=-1; bar.style.setProperty("--n",L.length); bar.setAttribute("role","group"); bar.setAttribute("aria-label","Level");
-  const btns=L.map(([n],i)=>{ const b=el("button","",`<small>Level ${i+1}</small>${n}`); b.type="button"; b.onclick=()=>go(i); bar.append(b); return b; }); host.innerHTML=""; host.append(bar,...panes);
+const shell=(host,L,o={})=>{ const bar=el("div","lv-bar"), panes=L.map(()=>el("div","lv-p")), made=[]; let at=-1; bar.style.setProperty("--n",L.length); bar.setAttribute("role","group"); bar.setAttribute("aria-label","Level");
+  const btns=L.map(([n],i)=>{ const b=el("button","",`<small>${o.tabs?"":`Level ${i+1}${o.lab&&i?", optional":""}`}</small>${n}`); b.type="button"; b.onclick=()=>go(i); bar.append(b); return b; }); host.innerHTML=""; host.append(bar,...panes);
   const api={go};
   function go(i,look){ if(i===at||!L[i]) return; at=i; btns.forEach((b,k)=>b.setAttribute("aria-pressed",String(k===i))); panes.forEach((p,k)=>{ p.hidden=k!==i; }); if(!made[i]){ made[i]=1; L[i][1](panes[i],api); } dispatchEvent(new Event("resize")); if(look) bar.scrollIntoView({behavior:"smooth",block:"center"}); }
   go(0); return api; };
@@ -42,6 +45,11 @@ const rounds=(pane,o)=>{ const g=A.Game(pane,{how:o.how,score:false}), nav=el("d
       o.draw(i,R); }
     say(i); }
   show(0); return {show,g}; };
+/* a simulation: one open screen, with no levels and nothing to check */
+const open=(host,o,draw)=>{ const g=A.Game(host,{how:o.how||"",score:false}), R={g,stage:g.stage,msg:(m,k="")=>g.msg(m,k)}; if(o.eq) g.stage.append(el("p","lab-eq rl-eq",o.eq)); const b=el("div"); g.stage.append(b); draw(b,R); return R; };
+const again=(row,f)=>{ const r=el("button","btn ghost","Start over"); r.type="button"; r.onclick=f; row.append(r); return r; };
+/* buttons that choose what a simulation shows. L = [[words, value]] */
+const choose=(at,label,L,f)=>{ const row=el("div","lv-row lv-choose"); row.setAttribute("role","group"); row.setAttribute("aria-label",label); const X=L.map(([t,v],i)=>{ const x=el("button","lv-opt",t); x.type="button"; x.onclick=()=>go(i); row.append(x); return x; }), go=i=>{ X.forEach((x,k)=>x.setAttribute("aria-pressed",String(k===i))); f(L[i][1],i); }; at.append(row); go(0); return go; };
 const hold=(b,fn,ms=130)=>{ let t=0,d=0; const off=()=>{ clearTimeout(d); clearInterval(t); t=0; }; b.classList.add("lv-hold"); b.addEventListener("pointerdown",e=>{ if(b.disabled||e.button>0) return; off(); d=setTimeout(()=>{ b._held=true; t=setInterval(()=>{ if(b.disabled||!b.isConnected) return off(); fn(); },ms); },350); }); ["pointerup","pointerleave","pointercancel","blur"].forEach(k=>b.addEventListener(k,off)); b.addEventListener("contextmenu",e=>e.preventDefault());
   b.addEventListener("click",()=>{ if(b._held){ b._held=false; return; } fn(); }); };
 /* units: the ones that are right after this box, such as ["g","grams"]. A number with another unit gives NaN, so that 30 kg is not read as 30 g */
@@ -100,4 +108,4 @@ const arrows=(x,y,L,words,gap=130)=>L.map(([n,l,c,back],i)=>{ const Y=y+i*36, a=
 /* cards in sentences. D = {html, cards, ans, hint, help, btn}. ok(P) runs when every card is right. A card id with a number at the end is a copy: same1, same2 */
 const sentence=(R,at,D,ok)=>{ const d=el("div","rl-end",`${D.ask===""?"":`<p class="g-ask">${D.ask||"Finish the sentences."}</p>`}<div class="rl-sen">${D.html}</div>`); at.append(d);
   cards(R,{btn:D.btn||"Check answer",root:d,into:d,boxes:"[data-s]",cards:D.cards,label:D.label||"Drag the cards into the sentences:",check:P=>{ const g={}; Object.keys(D.ans).forEach(s=>{ g[s]=String(P[s]).replace(/\d$/,"")===D.ans[s]; }); if(Object.values(g).every(Boolean)){ ok(P); return true; } R.miss([D.hint[Object.keys(g).find(s=>!g[s])]],D.help); return g; }}); return d; };
-A.LV={tx,plot,arrows,sentence,noteBox,note,phone,tools,tool,cards,redraw,shell,rounds,hold,val,near,sf,fr,el,predict}; })();
+A.LV={open,again,choose,tx,plot,arrows,sentence,noteBox,note,phone,tools,tool,cards,redraw,shell,rounds,hold,val,near,sf,fr,el,predict}; })();
