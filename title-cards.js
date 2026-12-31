@@ -974,7 +974,7 @@ C["k-mechpe#pa"]={p:"Match each part of a two-step energy diagram to the bonds t
 C["k-ratestep#rl"]={p:"Determine which step controls the rate of a reaction.",
   art:t=>["A","I","B"].map((w,i)=>ball2(64+i*116,96,28,["#2E75D6","#00B050","#E00000"][i],w,26)).join("")+arrow2(102,96,142)+arrow2(218,96,258)+show(go(t,1,1.5),big(122,160,"Fast?",20)+big(238,160,"Slow?",20))};
 C["k-pe#pe1"]={p:"Identify what each part of a potential energy diagram represents.",
-  art:t=>PEA+pec(120,44,152)+show(go(t,.8,1.3),thin(193,50,-90,70,UPE)+big(212,104,"?",24))+show(go(t,1.6,2.1),thin(296,152,90,32,DNE)+big(316,140,"?",24))};
+  art:t=>PEA+pec(120,44,152)+show(go(t,.8,1.3),thin(193,50,-90,70,UPE)+big(212,104,"?",24))+show(go(t,1.6,2.1),thin(296,146,90,26,DNE)+big(316,140,"?",24))};
 C["k-pe#pe2"]={p:"Compare a potential energy diagram with the motion of the molecules.",
   art:t=>PEA+pec(120,44,152,go(t,.4,3.4))};
 C["k-pe#pe3"]=C["k-practice#a3"]={p:"Match each description to a part of a potential energy diagram.",
