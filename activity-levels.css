@@ -128,3 +128,8 @@
 .il-b{flex:0 1 500px}
 .il-b svg{max-width:100%;height:auto}
 @media(max-width:560px){.il-g{grid-template-columns:1fr!important}.il-p svg{max-width:220px}.il-s svg{width:170px;height:130px}.il-w{gap:4px}}
+.gb-eq{text-align:center;font-size:18px;margin:8px 0;line-height:1.5}
+.gb-given{text-align:center;font-size:19px;margin:2px 0 10px}
+.gb-in label{font-size:20px;display:inline-flex;gap:8px;align-items:center}
+.gb-in input{width:110px;box-sizing:border-box;padding:8px 10px;border:2px solid #7d8a92;border-radius:8px;font:600 20px/1.2 InterSupSub,Inter,Arial;text-align:center}
+.sp-box .sp-h{font-size:17px;font-weight:600;color:#1b2328}.sp-axis-x{display:none}.sp-box{min-height:84px}
