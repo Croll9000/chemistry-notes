@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=610a7064ad">
 <link rel="stylesheet" href="folds.css?v=2d6c02312e">
-<link rel="stylesheet" href="activity-levels.css?v=8e701fd197">
+<link rel="stylesheet" href="activity-levels.css?v=550c712a33">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
@@ -189,9 +189,9 @@
     </div>
   </section>
 
-  <section class="lab" id="plan">
-    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Plan a Fair Test</h3></div>
-    <div id="plan-host"></div>
+  <section class="lab" id="ratelab">
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Reaction Rate Lab</h3></div>
+    <div id="ratelab-host"></div>
   </section>
 
   <section class="lab" id="food">
@@ -217,16 +217,16 @@
 <script>window.SITE_MODE="gsites";</script>
 <script src="site.js?v=7fdf03a2d4"></script>
 <script src="title-cards.js?v=de509d7948"></script>
-<script src="folds.js?v=168e55ef28"></script><script src="activity-levels.js?v=d096f58424"></script><script src="rate-activities.js?v=e1073f5bdc"></script><script src="controls.js?v=6d88274eb9"></script>
+<script src="folds.js?v=168e55ef28"></script><script src="activity-levels.js?v=cf67ae1e2b"></script><script src="motion.js?v=2ccfd89483"></script><script src="rate-lab.js?v=df70711100"></script><script src="controls.js?v=6d88274eb9"></script>
 <script>(function(){
 
 const A=AS, G=A.U8, T=A.U7, S=A.U6, L=A.U0, P=A.U3, INK="#1b2328";
 const K=A.U10;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${K.figConc()}</div>`;
 A.$("#conc-art").innerHTML=K.figConc();
-["nat","conc","surf","temp","pres","cat"].forEach(f=>A.RATE.factor(A.$("#"+f+"-host"),f));
+["nat","conc","surf","temp","pres","cat"].forEach(f=>K.FactorSim(A.$("#"+f+"-host"),{f}));
 K.FoodLab(A.$("#food-host")); K.FactorRace(A.$("#race-host"));
-A.RATE.energy(A.$("#edist-host")); A.RATE.plan(A.$("#plan-host"));
+K.EnergyDist(A.$("#edist-host")); A.RATELAB(A.$("#ratelab-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "Increasing the ___ crowds more particles into the same volume.", "a": "concentration"}, {"s": "Grinding a solid increases its ___.", "a": "surface area"}, {"s": "A substance that speeds up a reaction without being used up is a ___.", "a": "catalyst"}, {"s": "Pressure affects the rate only for reactants that are ___.", "a": "gases"}]);
 A.QSet(A.$("#qs"),[
 {type:"mc",stem:"Given the reaction: Mg + 2H<sub>2</sub>O → Mg(OH)<sub>2</sub> + H<sub>2</sub>. At which temperature will the reaction occur at the greatest rate?",choices:["25°C", "50°C", "75°C", "100°C"],ans:4,explain:"The highest temperature gives the most frequent and most energetic collisions."},

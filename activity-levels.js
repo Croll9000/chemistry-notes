@@ -10,6 +10,13 @@
      test   what to do with the simulation          ready() true when there is enough evidence, or a message about what is missing
      hide   a selector for parts of the simulation that would give the answer away
      then: [{q, opts:[[words, ok, hint]], pick:n, good, about, is}]   questions after the test. pick is how many answers to choose. about and is compare the answer with a prediction
+   LV.tools(root, {from, to, can(k,d), on(k,d), every, grab(k,dx,dy,end), ghost})   things that students drag onto other things
+     from, to  selectors. The value of data-k names the thing, and the value of data-d names the place
+     on(k, d)  the thing was let go over the place. every(k) = milliseconds: it repeats for as long as the thing is held over the place
+     grab      a thing that moves in its own way, such as a flask that is swirled. It returns true when it takes the drag
+     A click works too: with one place it goes there, and with more places the student clicks the place next. Enter does the same as a click
+   LV.tool(k, picture, words)                       the card of a thing that can be dragged
+   LV.cards(R, {boxes, cards, label, btn, check(P, D)})   cards into boxes. boxes = a selector for elements with data-s, cards = [{id, html}], P = {box: card}
    LV.redraw(host, fix)                             runs fix(host) now, and again each time something in the host is drawn
    LV.sf(x, n)                                      x with n significant figures, never in e-notation */
 (function(){ "use strict"; const A=window.AS; if(!A||A.LV) return;
@@ -50,7 +57,30 @@ const predict=(host,o)=>{ const sim=el("div","lv-sim"), top=el("div","lv-pred"),
     if(n>1){ const r=el("div","lv-row"), c=el("button","btn","Check"); c.type="button"; c.onclick=()=>{ if(done) return; if(on.size!==n) return say(`Not yet. Choose ${n===2?"two":n} answers.`,"ask"); grade([...on],X); }; r.append(c); b.append(r); }
     b.append(m); foot.append(b); if(i) b.scrollIntoView({behavior:"smooth",block:"nearest"}); }
   return {sim,top,foot,get got(){ return got; }}; };
+/* ---------- things to drag ---------- */
+const tools=(root,o)=>{ let armed=null, busy=false; const from=o.from||"[data-k]", to=o.to||"[data-d]", can=o.can||(()=>true), every=k=>o.every?o.every(k):0, vis=e=>e.getClientRects().length>0;
+  const places=k=>[...root.querySelectorAll(to)].filter(e=>vis(e)&&can(k,e.dataset.d)), off=e=>e.getAttribute("aria-disabled")==="true";
+  const arm=k=>{ armed=k; root.querySelectorAll(from).forEach(e=>e.classList.toggle("lv-armed",k!=null&&e.dataset.k===k)); root.querySelectorAll(to).forEach(e=>e.classList.toggle("lv-can",k!=null&&can(k,e.dataset.d))); };
+  const tap=(k,e)=>{ if(off(e)) return o.no&&o.no(k); if(o.grab&&o.grab(k,0,0,"tap")) return; const P=places(k), D=new Set(P.map(x=>x.dataset.d)); if(D.size===1){ arm(null); return o.on(k,[...D][0]); } arm(armed===k?null:k); };
+  root.addEventListener("pointerdown",ev=>{ if(busy||ev.button>0) return; const e=ev.target.closest(from); if(!e||!root.contains(e)) return; const k=e.dataset.k; if(armed!=null&&armed!==k&&e.closest(to)) return; if(!off(e)) ev.preventDefault(); const x0=ev.clientX, y0=ev.clientY, hold=e.closest(to); let moved=false, g=null, hot=null, t=0, w=0, own=false; busy=true;
+    const stop=()=>{ clearInterval(t); t=0; }, at=(x,y)=>{ const h=document.elementFromPoint(x,y), d=h&&h.closest(to); return d&&root.contains(d)&&can(k,d.dataset.d)&&d!==hold?d:null; }, light=d=>root.querySelectorAll(to).forEach(x=>x.classList.toggle("lv-over",d!=null&&x.dataset.d===d));
+    /* pressing without moving also repeats, when there is only one place */
+    if(every(k)&&!off(e)) w=setTimeout(()=>{ const D=new Set(places(k).map(x=>x.dataset.d)); if(!moved&&D.size===1){ own=true; const d=[...D][0]; o.on(k,d); t=setInterval(()=>o.on(k,d),every(k)); } },380);
+    const mv=m=>{ if(!moved&&Math.hypot(m.clientX-x0,m.clientY-y0)>5){ if(off(e)) return; moved=true; clearTimeout(w); if(!own&&o.grab&&o.grab(k,m.clientX-x0,m.clientY-y0,"start")) own=true; else if(!own){ arm(null); g=el("div","lv-ghost",o.ghost?o.ghost(k,e):(e.querySelector("svg")||e).outerHTML); document.body.append(g); e.classList.add("lv-away"); root.querySelectorAll(to).forEach(x=>x.classList.toggle("lv-can",can(k,x.dataset.d)&&x!==hold)); } }
+      if(!moved) return; m.preventDefault&&m.cancelable&&m.preventDefault(); if(own){ if(o.grab&&!t) o.grab(k,m.clientX-x0,m.clientY-y0,"move"); return; } g.style.left=m.clientX+"px"; g.style.top=m.clientY+"px"; const d=at(m.clientX,m.clientY), n=d?d.dataset.d:null; if(n!==hot){ stop(); hot=n; light(hot); if(hot!=null&&every(k)){ const h=hot; o.on(k,h); t=setInterval(()=>o.on(k,h),every(k)); } } };
+    const up=u=>{ clearTimeout(w); stop(); busy=false; document.removeEventListener("pointermove",mv); ["pointerup","pointercancel"].forEach(q=>document.removeEventListener(q,up)); if(g) g.remove(); root.querySelectorAll(".lv-away").forEach(x=>x.classList.remove("lv-away")); light(null); root.querySelectorAll(".lv-can").forEach(x=>x.classList.remove("lv-can")); if(u.type==="pointercancel"){ if(own&&o.grab) o.grab(k,0,0,"end"); return; } if(!moved){ if(!own) tap(k,e); return; } if(own){ if(o.grab) o.grab(k,u.clientX-x0,u.clientY-y0,"end"); return; } if(hot!=null&&!every(k)) o.on(k,hot); else if(hot==null&&o.miss) o.miss(k); };
+    document.addEventListener("pointermove",mv,{passive:false}); ["pointerup","pointercancel"].forEach(q=>document.addEventListener(q,up)); });
+  root.addEventListener("click",ev=>{ if(armed==null) return; const d=ev.target.closest(to); if(!d||!can(armed,d.dataset.d)||d.dataset.k===armed) return; const k=armed; arm(null); o.on(k,d.dataset.d); });
+  root.addEventListener("keydown",ev=>{ if(ev.key!=="Enter"&&ev.key!==" ") return; const d=ev.target.closest(to), e=ev.target.closest(from); if(armed!=null&&d&&can(armed,d.dataset.d)&&d.dataset.k!==armed){ ev.preventDefault(); const k=armed; arm(null); return o.on(k,d.dataset.d); } if(e){ ev.preventDefault(); tap(e.dataset.k,e); } });
+  return {arm}; };
+const tool=(k,pic,words,x="")=>`<div class="lv-tool" data-k="${k}" role="button" tabindex="0" ${x}>${pic}<span>${words}</span></div>`;
+/* cards into boxes, with one Check button. check gets the card in each box */
+const cards=(R,o)=>{ const st=o.root||R.stage, pool=el("div","lv-row lv-pool"), row=el("div","lv-row"), b=el("button","btn",o.btn||"Check"), S=[...st.querySelectorAll(o.boxes||"[data-s]")]; b.type="button"; row.append(b); (o.into||st).append(pool,row); let gone=false;
+  const D=A.TextDrag({root:st,pool,poolLabel:o.label||"Cards:",targets:S.map(e=>({el:e,id:(o.pre||"s")+e.dataset.s})),sources:[],extras:(o.sorted?o.cards:A.shuffle(o.cards)).map(c=>({id:c.id,html:c.html})),onChange:()=>{ S.forEach(x=>x.classList.remove("bad","good")); o.change&&o.change(read()); }});
+  const read=()=>{ const P=D.placement(), M={}; Object.keys(P).forEach(c=>{ if(P[c]) M[P[c].slice((o.pre||"s").length)]=c; }); return M; };
+  b.onclick=()=>{ if(gone) return; const P=read(); if(!o.some&&S.some(e=>!P[e.dataset.s])) return R.msg("Not yet. "+(o.empty||"Put a card in every box."),"ask"); const ok=o.check(P); if(ok===true){ gone=true; D.lock(); b.remove(); pool.hidden=true; } else if(ok) S.forEach(e=>{ if(ok[e.dataset.s]!=null) e.classList.toggle("bad",!ok[e.dataset.s]); }); };
+  return {D,read,button:b,pool,lock(){ gone=true; D.lock(); b.remove(); pool.hidden=true; }}; };
 /* a drawing made by another file is adjusted each time it is drawn again. phone() is true on a narrow screen */
 const phone=()=>matchMedia("(max-width:560px)").matches;
 const redraw=(host,fix)=>{ let ob; const run=()=>{ ob.disconnect(); fix(host); ob.observe(host,{childList:true,subtree:true}); }; ob=new MutationObserver(run); run(); };
-A.LV={phone,redraw,shell,rounds,hold,val,near,sf,fr,el,predict}; })();
+A.LV={phone,tools,tool,cards,redraw,shell,rounds,hold,val,near,sf,fr,el,predict}; })();
