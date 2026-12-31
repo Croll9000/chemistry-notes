@@ -914,6 +914,7 @@ C["sol-ppm#pzoom"]={p:"Compare the size of one part per million with the whole."
   art:t=>{ const u=(t*.5)%1; return Array.from({length:100},(_,i)=>`<rect x="${100+(i%10)*16}" y="${26+Math.floor(i/10)*16}" width="16" height="16" fill="${i===47?"#E8590C":"#e2f4f8"}" stroke="#7a868d" stroke-width="1"/>`).join("")+`<rect x="${f(212-u*0-u*8)}" y="${f(90-u*8)}" width="${f(16+u*16)}" height="${f(16+u*16)}" fill="none" stroke="#c40000" stroke-width="3.5"/>`; }};
 const pctf=k=>t=>show(go(t,.2,.7),big(180,46,"mass of solute",20)+`<path d="M92 58H268" stroke="${INK}" stroke-width="3"/>`+big(180,82,"mass of solution",20)+big(180,122,k,21))+show(go(t,1.2,1.7),big(180,180,"= ?",32));
 C["sol-ppm#pg"]={p:"Calculate very small concentrations in parts per million.",art:pctf("× 1,000,000")};
+C["sol-percent#ht"]={p:"Observe what happens to the mass and the volume of a liquid when its temperature changes."};
 C["sol-percent#pcg"]={p:"Calculate the percent concentration of a solution.",art:pctf("× 100")};
 C["sol-molality#mlg"]={p:"Use the molality equation to solve problems.",art:prob2("m","mol solute","kg solvent",["0.50 mol","2.0 kg","m = ?"])};
 C["sol-fpbp#fpg"]=CALC("Calculate the change in freezing point or boiling point caused by a solute.","ΔT = iKm",["i = 2","m = 1.0","ΔT = ?"]);
@@ -931,13 +932,13 @@ C["k-anatomy#sg"]={p:"Observe two molecules during a collision that forms new pr
   art:t=>{ const g=40*(1-go(t,.5,2)); return mol(118-g,104,[[0,0,"N",0,24],[-34,-28,"O",[0,0],21],[40,14,"O",[0,0],21]])+mol(224+g,122,[[0,0,"C",0,22],[42,10,"O",[0,0],21]]); }};
 C["k-anatomy#od"]={p:"Order the stages of a reaction.",
   art:t=>[0,1,2].map(i=>show(go(t,.3+i*.5,.8+i*.5),box(16+i*114,54,100,92,"#fff")+big(66+i*114,114,["2?","1?","3?"][i],32))).join("")};
-C["k-catalyst#iod"]={p:"Determine how iodide ions speed up the breakdown of hydrogen peroxide.",
+C["k-mechcat#iod"]={p:"Determine how iodide ions speed up the breakdown of hydrogen peroxide.",
   art:t=>ionC(180,112,36,"I","−")+mol(70,92,[[0,0,"O",0,18],[36,0,"O",[0,0],18],[-20,-18,"H",[0,0],12],[56,18,"H",[36,0],12]])+show(go(t,1,1.5),big(286,122,"?",48))};
-C["k-catalyst#fc"]={p:"Identify the catalyst in a reaction with more than one step.",
+C["k-mechcat#fc"]={p:"Identify the catalyst in a reaction with more than one step.",
   art:eqb("Step 1:  A + X → AX","Step 2:  AX + B → AB + X",{fs:25})};
-C["k-catalyst#pd"]=C["k-mechanism#pd"]={p:"Draw a potential energy diagram for a reaction with two steps.",
+C["k-mechpe#pd"]={p:"Draw a potential energy diagram for a reaction with two steps.",
   art:t=>PEA+pe2(go(t,.5,3))};
-C["k-catalyst#pd"]=Object.assign({},C["k-mechanism#pd"],{p:"Add the path with a catalyst to a potential energy diagram.",art:t=>PEA+pec(104,38,150)+show(go(t,1.4,1.9),big(292,60,"Catalyst?",17))});
+C["k-catalyst#pd"]=C["k-mechcat#pdc"]=Object.assign({},C["k-mechpe#pd"],{p:"Add the path with a catalyst to a potential energy diagram.",art:t=>PEA+pec(104,38,150)+show(go(t,1.4,1.9),big(292,60,"Catalyst?",17))});
 C["k-catalyst#sf"]={p:"Determine how a platinum surface speeds up a reaction.",
   art:t=>{ const u=go(t,.5,1.8); return [0,1,2,3,4,5,6].map(i=>atom(48+i*44,176,22,"Pt")).join("")+mol(104,40+u*62,[[0,24,"C",0,18],[0,-8,"O",[0,24],18]])+mol(216,60+u*14,[[0,0,"O",0,18],[36,0,"O",[0,0],18]]); }};
 C["k-catalyst#ez"]={p:"Explain why an enzyme works on only one kind of molecule.",
@@ -962,11 +963,15 @@ C["k-factors#food"]={p:"Design an experiment to determine what affects how quick
   art:t=>{ const u=go(t,.6,3.4), k=(a,b)=>Math.round(a+(b-a)*u); return [0,1].map(i=>{ const c=i?`rgb(${k(255,190)},${k(246,140)},${k(214,86)})`:"#fff6d6", x=100+i*160; return `<path d="M${x-54} 84Q${x} 60 ${x+54} 84Q${x+50} 160 ${x} 164Q${x-50} 160 ${x-54} 84Z" fill="${c}" stroke="#c40000" stroke-width="6" stroke-linejoin="round"/><path d="M${x-7} 112q7 -14 0 18M${x+9} 112q-7 -14 0 18" stroke="${INK}" stroke-width="3" fill="none"/>`; }).join("")+show(go(t,1.8,2.3),big(180,204,"What slows it down?",19)); }};
 C["k-factors#race"]=C["k-practice#a2"]={p:"Predict which of two reactions will finish first.",
   art:t=>[0,1].map(i=>box(26+i*164,36,144,112,"#f3f9fd")+gas(27+i*164,37,142,110,i?11:5,t,{v:.7,r:7,c:two})+big(98+i*164,178,"AB"[i],24)).join("")};
+C["k-ratestep#pd"]=Object.assign({},C["k-mechpe#pd"],{p:"Draw a potential energy diagram that shows the rate-determining step."});
+C["k-mechanism#fo"]={p:"Observe a substance that forms and is used up during a reaction."};
+C["k-evidence#tm"]={p:"Determine which of two mechanisms agrees with the results of an experiment.",
+  art:t=>box(20,40,122,122,"#f3f9fd")+gas(21,41,120,120,5,t,{v:.6,r:7,c:two})+box(156,40,122,122,"#f3f9fd")+gas(157,41,120,120,11,t,{v:.6,r:7,c:two})+show(go(t,.9,1.4),big(318,116,"?",44))};
 C["k-mechanism#ad"]={p:"Add the steps of a mechanism to determine the overall reaction.",
   art:t=>show(go(t,.2,.7),big(180,56,"A + A → B + C",25)+big(180,98,"C + D → A + E",25)+`<path d="M84 116H276" stroke="${INK}" stroke-width="3"/>`)+show(go(t,1.4,1.9),`<path d="M252 66L276 38M88 108L112 80" stroke="#c40000" stroke-width="4"/>`+big(180,154,"?",32))};
-C["k-mechanism#pa"]={p:"Match each part of a two-step energy diagram to the bonds that are breaking and forming.",
+C["k-mechpe#pa"]={p:"Match each part of a two-step energy diagram to the bonds that are breaking and forming.",
   art:t=>{ const u=.5-.5*Math.cos(t*.7); return PEA+pe2(1)+`<path d="M${f(62+u*262)} 30V172" stroke="#E8590C" stroke-width="3" stroke-dasharray="7 5"/>`; }};
-C["k-mechanism#rl"]={p:"Determine which step controls the rate of a reaction.",
+C["k-ratestep#rl"]={p:"Determine which step controls the rate of a reaction.",
   art:t=>["A","I","B"].map((w,i)=>ball2(64+i*116,96,28,["#2E75D6","#00B050","#E00000"][i],w,26)).join("")+arrow2(102,96,142)+arrow2(218,96,258)+show(go(t,1,1.5),big(122,160,"Fast?",20)+big(238,160,"Slow?",20))};
 C["k-pe#pe1"]={p:"Identify what each part of a potential energy diagram represents.",
   art:t=>PEA+pec(120,44,152)+show(go(t,.8,1.3),thin(193,50,-90,70,UPE)+big(212,104,"?",24))+show(go(t,1.6,2.1),thin(296,152,90,32,DNE)+big(316,140,"?",24))};
