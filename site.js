@@ -12326,7 +12326,7 @@ EC.Galvanic=function(host){ let L="Zn", R="Cu", t0=performance.now(), raf=0, run
       return g; };
     s+=cell(50,L,ro?(ro.anode===L?"anode":"cathode"):null)+cell(380,R,ro?(ro.anode===R?"anode":"cathode"):null);
     /* salt bridge */
-    s+=`<path d="M175 230V150q0-14 14-14h222q14 0 14 14V230" fill="none" stroke="#e8dcc0" stroke-width="22"/><path d="M175 230V150q0-14 14-14h222q14 0 14 14V230" fill="none" stroke="${INK}" stroke-width="1.5" stroke-dasharray="2 0" opacity=".25"/>`+T.t(300,128,"salt bridge (KNO₃)",{fs:12,c:GRAY});
+    s+=`<path d="M175 230V150q0-14 14-14h222q14 0 14 14V230" fill="none" stroke="#e8dcc0" stroke-width="22"/><path d="M175 230V150q0-14 14-14h222q14 0 14 14V230" fill="none" stroke="${INK}" stroke-width="1.5" stroke-dasharray="2 0" opacity=".25"/>`+T.t(300,170,"salt bridge (KNO₃)",{fs:12,c:GRAY});
     /* wire + voltmeter */
     s+=`<path d="M130 120V40H270M330 40H460V120" fill="none" stroke="${INK}" stroke-width="2.5"/><circle cx="300" cy="40" r="28" fill="#fff" stroke="${INK}" stroke-width="2.5"/>`+T.t(300,46,ro?fx(ro.E,2)+" V":"0.00 V",{fs:15});
     if(ro){ const dir=ro.anode===L?1:-1; /* electrons travel anode → cathode through the wire */
@@ -12335,7 +12335,7 @@ EC.Galvanic=function(host){ let L="Zn", R="Cu", t0=performance.now(), raf=0, run
       /* salt bridge ions: K+ drift toward the cathode, NO3- toward the anode */
       const br=[[175,230],[175,150],[189,136],[411,136],[425,150],[425,230]], bl=[80,20,222,20,80], btot=422, at=d=>{ let k=0; while(k<4&&d>bl[k]){ d-=bl[k]; k++; } const a=br[k], b=br[k+1], q=Math.min(1,d/bl[k]); return [a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q]; };
       const toR=ro.cathode===R; for(let i=0;i<4;i++){ const f=((t*0.12+i/4)%1); const [kx,ky]=at((toR?f:1-f)*btot), [nx,ny]=at((toR?1-f:f)*btot);
-        s+=`<circle cx="${kx}" cy="${ky}" r="5.5" fill="${ELC.K}" stroke="${INK}" stroke-width=".8"/><text x="${kx}" y="${ky+3}" text-anchor="middle" font-size="8" font-weight="800" fill="${INK}">+</text><circle cx="${nx}" cy="${ny}" r="5.5" fill="${ELC.N}" stroke="${INK}" stroke-width=".8"/><text x="${nx}" y="${ny+3}" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">−</text>`; } }
+        s+=A.U14.bridgeIon("K",kx,ky,9.6)+A.U14.bridgeIon("NO3",nx,ny,9.6); } }
     return T.svg(W,H,s,ro?`Galvanic cell: ${ro.anode} anode, ${ro.cathode} cathode, ${fx(ro.E,2)} volts`:"Two identical half-cells produce no voltage"); }
   function side(){ const ro=roles();
     $("tbl").innerHTML=`<tr><th>Half-reaction (reduction)</th><th>E° (V)</th></tr>`+Object.entries(EC.HALF).sort((a,b)=>b[1].E-a[1].E).map(([k,h])=>`<tr class="${k===L||k===R?"ec-on":""}"><td>${h.ion} + ${h.n}e<sup>−</sup> → ${k}</td><td>${h.E>0?"+":""}${fx(h.E,2)}</td></tr>`).join("");
@@ -12344,7 +12344,7 @@ EC.Galvanic=function(host){ let L="Zn", R="Cu", t0=performance.now(), raf=0, run
     $("info").innerHTML=`<b class="lab-val">E°<sub>cell</sub> = E°<sub>cathode</sub> − E°<sub>anode</sub> = (${c.E>0?"+":""}${fx(c.E,2)} V) − (${a.E>0?"+":""}${fx(a.E,2)} V) = ${fx(ro.E,2)} V</b>
       <span><b style="color:${RED}">Anode (oxidation):</b> ${ro.anode} → ${a.ion} + ${a.n}e<sup>−</sup>. The ${ro.anode} electrode loses mass.</span>
       <span><b style="color:${BLUE}">Cathode (reduction):</b> ${c.ion} + ${c.n}e<sup>−</sup> → ${ro.cathode}. Metal plates onto the ${ro.cathode} electrode.</span>
-      <span>In the salt bridge, K<sup>+</sup> ions (dark blue) move toward the cathode and NO<sub>3</sub><sup>−</sup> ions (yellow) move toward the anode, keeping both solutions neutral.</span><span>The metal with the lower (more negative) E° is oxidized. A positive E°<sub>cell</sub> means the reaction happens on its own.</span>`; }
+      <span>In the salt bridge, K<sup>+</sup> ions move toward the cathode and NO<sub>3</sub><sup>−</sup> ions move toward the anode, keeping both solutions neutral.</span><span>The metal with the lower (more negative) E° is oxidized. A positive E°<sub>cell</sub> means the reaction happens on its own.</span>`; }
   function loop(now){ if(!host.isConnected) return; const dt=last?(now-last)/1000:0; last=now; if(roles()) run+=dt; $("pic").innerHTML=scene((now-t0)/1000); raf=requestAnimationFrame(loop); }
   A.$$("[data-s]",host).forEach(sel=>sel.addEventListener("change",()=>{ if(sel.dataset.s==="L") L=sel.value; else R=sel.value; run=0; side(); }));
   $("reset").addEventListener("click",()=>{ run=0; });
@@ -21699,6 +21699,9 @@ EC.overall=(an,ca)=>{ const a=M[an], c=M[ca], L=a[2]*c[2]/gcd(a[2],c[2]), ma=L/a
   return {eq:`${k(ma)}${an} + ${k(mc)}${c[0]} → ${k(ma)}${a[0]} + ${k(mc)}${ca}`, ox:`${an} → ${a[0]} + ${a[2]>1?a[2]:""}e<sup>−</sup>`, red:`${c[0]} + ${c[2]>1?c[2]:""}e<sup>−</sup> → ${ca}`, n:L, E:c[3]-a[3]}; };
 
 /* ---------- shared cell drawing ---------- */
+/* an ion of the salt bridge: one ball in the color of the element (N for nitrate) with its symbol on it */
+function bridgeIon(e,x,y,r,op=1){ const k=e==="K"; return `<g opacity="${op.toFixed(2)}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${k?ELC.K:ELC.N}" stroke="${INK}" stroke-width=".9"/><text x="${x.toFixed(1)}" y="${(y+r*(k?.36:.27)).toFixed(1)}" font-size="${(r*(k?1.02:.8)).toFixed(1)}" text-anchor="middle" font-weight="800" fill="${ELTX(k?"K":"N")}">${k?"K⁺":"NO₃⁻"}</text></g>`; }
+EC.bridgeIon=bridgeIon;
 function cellSVG(o){ /* drawn with the asset library (AS.LABEQ.cell2). o: {L,R (metal keys), u:0..1 progress, t: time ms, run, bridge, anode:'L'|'R'|null, labels, volt, ions, ionCol} */
   const Q=A.LABEQ, G=Q.cell2.G, H=G.H+(o.anode?28:0), grow=o.run?o.u:0, xs=[G.xl,G.xr], bx=[G.lx,G.rx]; let s=`<defs><marker id="ecA" markerWidth="9" markerHeight="9" refX="5" refY="3" orient="auto"><path d="M0 0L9 3L0 6z" fill="${RED}"/></marker></defs>`;
   /* ions in the solutions; they stay between the wall of the beaker and the salt bridge */
@@ -21710,7 +21713,8 @@ function cellSVG(o){ /* drawn with the asset library (AS.LABEQ.cell2). o: {L,R (
   [0,1].forEach(i=>{ const x=bx[i]+G.bw/2, lab=o.labels&&o.labels[i]; if(lab) s+=`<text x="${x}" y="${G.H-9}" font-size="16" text-anchor="middle" font-weight="700">${lab}</text>`;
     if(an){ const a=an===(i?"R":"L"), col=a?BLUE:RED; s+=`<rect x="${x-44}" y="${G.H}" width="88" height="24" rx="12" fill="#fff" stroke="${col}" stroke-width="1.6"/><text x="${x}" y="${G.H+17}" font-size="14" text-anchor="middle" font-weight="800" fill="${col}">${a?"Anode":"Cathode"}</text>`; } });
   if(o.bridge){ s+=`<text x="${G.W/2}" y="${G.sy+36}" font-size="14" text-anchor="middle" font-weight="700">salt bridge</text>`;
-    if(o.run&&an){ s+=`<text x="${G.W/2}" y="${G.sy+54}" font-size="12" text-anchor="middle" fill="#5f6b72">K⁺ and NO₃⁻ ions</text>`; const sg=an==="L"?-1:1, h=(G.sr-G.sl)/2-22; [["−",sg,ELC.N],["+",-sg,ELC.K]].forEach(([c,d,f])=>{ for(let k=0;k<3;k++){ const p=(o.t/3400+k/3)%1, x=(G.W/2+d*(12+(h-12)*p)).toFixed(1), op=p<.12?p/.12:p>.88?(1-p)/.12:1; s+=`<g opacity="${op.toFixed(2)}"><circle cx="${x}" cy="${G.sy}" r="7" fill="${f}" stroke="${INK}" stroke-width=".8"/><text x="${x}" y="${G.sy+3.5}" font-size="10" text-anchor="middle" font-weight="800" fill="${c==="+"?"#fff":INK}">${c}</text></g>`; } }); } }
+    if(o.run&&an){ const sg=an==="L"?-1:1, h=(G.sr-G.sl)/2-24; [["NO3",sg],["K",-sg]].forEach(([e,d])=>{ for(let k=0;k<3;k++){ const p=(o.t/3400+k/3)%1; s+=bridgeIon(e,G.W/2+d*(16+(h-16)*p),G.sy,10.8,p<.12?p/.12:p>.88?(1-p)/.12:1); }
+      const x=G.W/2+d*32, y=G.sy+54, q=G.W/2+d*56; s+=`<text x="${x}" y="${y}" font-size="13" text-anchor="middle" font-weight="700">${e==="K"?"K⁺":"NO₃⁻"}</text><path d="M${q} ${y-4.5}H${q+d*26}M${q+d*20} ${y-8.5}L${q+d*26} ${y-4.5}L${q+d*20} ${y-0.5}" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`; }); } }
   if(o.run&&an){ const pt=Q.cell2.path("meter"), P=an==="L"?pt.p:pt.p.slice().reverse(), mid=G.W/2; for(let k=0;k<8;k++){ const [x,y]=alongP(P,(o.t/3400+k/8)%1); if(Math.abs(x-mid)<62) continue; s+=A.P.electron(+x.toFixed(1),+y.toFixed(1),6.5); }
     const d=an==="L"?1:-1, x0=mid-d*170; s+=`<path d="M${x0} ${G.wy-15}H${x0+d*62}" stroke="${RED}" stroke-width="2.4" marker-end="url(#ecA)"/><text x="${x0+d*33}" y="${G.wy-24}" font-size="14" text-anchor="middle" font-weight="700" fill="${RED}">e⁻ flow</text>`; }
   return T.svg(G.W,H,s,o.aria||"Electrochemical cell"); }
