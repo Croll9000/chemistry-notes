@@ -43,6 +43,6 @@ P.Heat=function(host){ let c=20;
     const k=1+(c-20)*.006; for(const [x,y] of HEX) s+=dot(430+x*k,216+y*k,8.4,ALC);
     q("fig").innerHTML=s; q("v").textContent=c+" °C"; q("t").textContent=c+" °C"; q("ml").innerHTML=`<b>${v.toFixed(1)} mL</b>`; }
   q("s").oninput=e=>{ c=+e.target.value; dr(); }; dr(); host._t={set:x=>{ c=x; q("s").value=x; dr(); }}; };
-const HEX=(()=>{ const L=[], R=rng(31); for(let r=-3;r<=3;r++) for(let i=-4;i<=4;i++){ const x=i*21+(r%2?10.5:0), y=r*19; if(Math.hypot(x,y)<66) L.push([x+(R()-.5)*2.4,y+(R()-.5)*2.4]); } return L; })();
+const HEX=(()=>{ const L=[], R=rng(31); for(let r=-4;r<=4;r++) for(let i=-5;i<=5;i++){ const x=i*21+(r%2?10.5:0), y=r*19; if(Math.hypot(x,y)<74) L.push([x+(R()-.5)*2.4,y+(R()-.5)*2.4]); } return L; })();
 P.sources=()=>{ const w=document.querySelector(".wrap"); if(!w||w.querySelector(".sources")) return; const b=A.h("section",{class:"sources"}); b.innerHTML=`<h3>Data Sources</h3><ol><li>Density of ethanol from 10 °C to 40 °C: Lange’s Handbook of Chemistry, 10th edition.</li><li>Measuring alcohol at 60 °F: United States Code of Federal Regulations, Title 27, section 30.22.</li><li>Percent by mass and percent by volume of consumer products: OpenStax, Chemistry, section 3.4.</li></ol>`; const lc=w.querySelector(".part.lc"); lc?w.insertBefore(b,lc):w.appendChild(b); };
 })();
