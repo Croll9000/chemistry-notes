@@ -394,13 +394,13 @@ const CSS=`
 @container (max-width:290px){.bld .bld-sums th{white-space:normal}.bld .bld-sums :is(th,td){padding:4px 5px}.bld .tall th{padding:8px 3px!important;font-size:13px!important}.bld .tall :is(th,td){padding-left:1px!important;padding-right:1px!important}.bld .tall input{width:19.5cqw}.bld .tall .bld-ink.head{width:24cqw}.bld .tall .bld-ink.head input{width:100%}}
 @media (max-width:360px){.bld-q{flex-wrap:wrap;gap:10px}}`;
 function styles(){ if(document.getElementById("bld-css")) return; const s=document.createElement("style"); s.id="bld-css"; s.textContent=CSS; document.head.appendChild(s); }
-const IC={undo:'<path d="M8 5 4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',redo:'<path d="m16 5 4 4-4 4"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>',bin:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>'};
+const IC={undo:'<path d="M8 5 4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',redo:'<path d="m16 5 4 4-4 4"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>',bin:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',book:'<rect x="5" y="3" width="15" height="18" rx="2"/><path d="M3 7.5h4M3 12h4M3 16.5h4M13 8.5v7M9.5 12h7"/>'};
 const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`, ib=(k,l)=>`<button type="button" data-tok class="bld-ib" data-act="${k}" aria-label="${l}" title="${l}">${icon(k)}</button>`;
 let UID=0;
 
 /* ---------- the board ---------- */
 function pad(host,o={}){ styles(); host.classList.add("bld");
-  host.innerHTML=`<div class="bld-main" data-nofmt><div class="bld-tray"><div class="bld-tiles"></div><div class="bld-more"></div></div><div class="bld-board"><div class="bld-stage"></div><div class="bld-ring" role="menu" aria-label="Quick menu" hidden></div><div class="bld-bar"><div class="bld-foot" role="status" aria-live="polite"></div><div class="bld-tools">${ib("undo","Undo")}${ib("redo","Redo")}${ib("bin","Start over")}</div></div></div></div>`;
+  host.innerHTML=`<div class="bld-main" data-nofmt><div class="bld-tray"><div class="bld-tiles"></div><div class="bld-more"></div></div><div class="bld-board"><div class="bld-stage"></div><div class="bld-ring" role="menu" aria-label="Quick menu" hidden></div><div class="bld-bar"><div class="bld-foot" role="status" aria-live="polite"></div><div class="bld-tools">${AS.Notebook&&AS.Notebook.keep?ib("book","Add to my notebook"):""}${ib("undo","Undo")}${ib("redo","Redo")}${ib("bin","Start over")}</div></div></div></div>`;
   const $=s=>host.querySelector(s), stage=$(".bld-stage"), board=$(".bld-board"), bar=$(".bld-bar"), foot=$(".bld-foot"), ring=$(".bld-ring"), uid="bld"+(++UID);
   let open=null, last=0, q=atLevel(o.q,o.level), touch=false, spot=null, S, past=[], next=[], armed=null, bad=null, done=false, note=null, typing=null, sel=null, hot=null, drag=null, w=700;
   const own=s=>kind(q).valid(s)?clone(s):kind(q).start(q); S=own(o.state);
@@ -473,7 +473,8 @@ function pad(host,o={}){ styles(); host.classList.add("bld");
   const sync=f=>{ if(host.querySelectorAll(".bld-ct [data-f^=e]").length!==S.e.length){ setTimeout(()=>{ if(host.isConnected&&!drag) render(); },0); return; } host.querySelectorAll(".bld-ct").forEach(r=>{ const i=r.querySelector("input"), k=i.dataset.f, v=k==="l"?S.e.length:k[0]==="e"?S.e[+k.slice(1)]:S[k]; if(i!==document.activeElement||k===f) i.value=v; r.querySelector("button").disabled=!v; }); };
   const cut=()=>{ const i=sel&&sel[0]; sel=null; if(i!=null) edit(()=>{ if(S.e[i]) S.e[i]--; }); };
   host.addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||!host.contains(b)) return; const act=b.dataset.act;
-    if(act==="undo") back(past,next); else if(act==="redo") back(next,past); else if(act==="bin"){ sel=null; armed=null; edit(()=>{ S=kind(q).start(q); }); }
+    if(act==="book"){ note=kind(q).empty(S)?{c:"ask",t:"There is nothing to add yet."}:AS.Notebook.keep(q.type,S,Object.assign({},q,{level:q.level||o.level}))?{c:"good",t:"Added to your notebook."}:{c:"bad",t:"This browser has no room left for new notes."}; footer(); }
+    else if(act==="undo") back(past,next); else if(act==="redo") back(next,past); else if(act==="bin"){ sel=null; armed=null; edit(()=>{ S=kind(q).start(q); }); }
     else if(b.dataset.key!=null) insert(b.dataset.key); else if(b.dataset.del) edit(()=>kind(q).move(q,S,+b.dataset.del,null));
     else if(b.dataset.add){ const [f,n]=b.dataset.add.split(":"); sel=null; edit(()=>kind(q).add(q,S,f,+n)); }
     /* a tile that is pressed with the keyboard. With a pointer, the drag code below does this */
@@ -527,6 +528,6 @@ function quiz(host,Qs,o={}){ styles(); const pick=o.levels!==false&&(Qs.length>1
   show(); return {pad:board,go,level:toLevel,check,grade:()=>grade(Q(),board.get(),at())}; }
 /* an answer without the ids and the order of its parts */
 const plain=S=>S.t!=null?S.t.replace(/\s+/g," ").trim():S.T?S.T.map(t=>[t.d,t.k,t.k==="nuclide"?[t.a,t.z,t.s]:coef(t.c)||t.c].join()).sort():S.v?Object.keys(S.v).sort().map(k=>k+String(linear(S.v[k])||S.v[k])):S;
-const on=f=>(q,...a)=>{ const l=f==="build"?a[0]:a[1], Q=atLevel(q,l); return kind(Q)[f](Q,a[0]); }, grade=on("grade"), build=on("build"), figure=(S,q,l)=>on("figure")(q,S,l), ask=(host,q,o={})=>quiz(host,[q],Object.assign({levels:false,level:q.level||3},o));
+const on=f=>(q,...a)=>{ const l=f==="build"?a[0]:a[1], Q=atLevel(q,l); return kind(Q)[f](Q,a[0]); }, grade=on("grade"), build=on("build"), figure=(S,q,l)=>{ if(typeof document!=="undefined") styles(); return on("figure")(q,S,l); }, ask=(host,q,o={})=>quiz(host,[q],Object.assign({levels:false,level:q.level||3},o));
 AS.BUILD={level:atLevel,read:(t,type)=>readEq({type:type||"half"},t),quiz,ask,pad,grade,build,figure,rich,fm,linear,types:T};
 })();
