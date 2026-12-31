@@ -28,7 +28,7 @@
   <section class="note">
     <div class="tile"><h2>Functional Groups</h2></div>
     <div class="body">
-      <div class="prose"><p>Most organic compounds are not plain hydrocarbons. A <span class="def">functional group</span> is an atom or group of atoms added to a basic hydrocarbon chain. The functional group gives a compound its characteristic properties and reactions, so compounds with the same functional group are grouped in the same class. In a general formula, the letter <b>R</b> stands for the rest of the hydrocarbon chain. In the drawings, each functional group is in a yellow box, and everything outside of the box is the hydrocarbon part of the molecule.</p>
+      <div class="prose"><p>Most organic compounds are not plain hydrocarbons. A <span class="def">functional group</span> is an atom or group of atoms added to a basic hydrocarbon chain. The functional group gives a compound its characteristic properties and reactions, so compounds with the same functional group are grouped in the same class. In a general formula, the letter <b>R</b> stands for the rest of the hydrocarbon chain. In the drawings, each functional group is in a box (yellow), and everything outside of the box is the hydrocarbon part of the molecule.</p>
 <div class="pr-slot" data-fig="0"></div>
 <p>Ethane and ethanol both have 2 carbon atoms. Ethane is a gas that does not mix with water. Ethanol, with an –OH group in place of one hydrogen, is a liquid that mixes with water in any amount. The functional group, not the chain, makes the difference.</p></div><!--/prose-->
 <ul>
@@ -132,7 +132,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=2a794de54b"></script>
+<script src="site.js?v=b0d48b8b4d"></script>
 <script src="title-cards.js?v=24842320a0"></script>
 <script src="folds.js?v=806e9dbe02"></script>
 <script src="lewis-builder.js?v=1662e2e618"></script>
@@ -144,7 +144,7 @@
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
 const O=A.ORG; const F=(id,h)=>{ const e=A.$("#"+id); if(e) e.innerHTML=h; };
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:10px">${O.structHTML(O.from("CC(O)C(=O)O"),{L:54,fs:19})}</div>`;
-F("f-fgintro",`<div class="rxf-wrap">`+O.figRow([["CC","ethane (hydrocarbon)"],["CCO","ethanol (alcohol group)","struct",{boxes:[{atoms:[2]}]}]],{L:38})+`<p class="cap" style="font-size:14px;color:#0e5f72;text-align:center;font-weight:700;margin-top:10px">The functional groups in this unit, each one in a yellow box</p>`+O.fgRow(["CCCl","CCO","COC","CC=O","CC(C)=O","CC(=O)O","CC(=O)OC","CCN","CC(N)=O"],{cls:true,L:36})+`</div>`);
+F("f-fgintro",`<div class="rxf-wrap">`+O.figRow([["CC","ethane (hydrocarbon)"],["CCO","ethanol (alcohol group)","struct",{boxes:[{atoms:[2]}]}]],{L:38})+`<p class="cap" style="font-size:14px;color:#0e5f72;text-align:center;font-weight:700;margin-top:10px">The functional groups in this unit, each one in a box (yellow)</p>`+O.fgRow(["CCCl","CCO","COC","CC=O","CC(C)=O","CC(=O)O","CC(=O)OC","CCN","CC(N)=O"],{cls:true,L:36})+`</div>`);
 F("f-car",O.figRow([["CCC=O", "aldehyde"], ["CC(C)=O", "ketone"], ["CC(=O)O", "organic acid"], ["CC(=O)OC", "ester"], ["CC(N)=O", "amide"]],{L:32}));
 P.TapSort(A.$("#cy-host"),{prompt:"This compound…",how:"Look for a C=O. In condensed formulas, CHO, CO, COOH, COO and CONH all contain one.",hint:{"y": "A carbonyl is a C=O. Check whether the oxygen has only single bonds.", "n": "Look for CHO, CO, COOH, COO or CONH in the formula. Each one contains a C=O."},choices:[["y", "has a carbonyl"], ["n", "has no carbonyl"]],items:[["CH<sub>3</sub>CH<sub>2</sub>OH", "n", "–OH on an ordinary carbon; no C=O."], ["CH<sub>3</sub>CHO", "y", "–CHO has a C=O at the end."], ["CH<sub>3</sub>COCH<sub>3</sub>", "y", "–CO– is a C=O in the middle."], ["CH<sub>3</sub>OCH<sub>3</sub>", "n", "Only single bonds to the O."], ["CH<sub>3</sub>COOH", "y", "–COOH contains a C=O."], ["CH<sub>3</sub>CH<sub>2</sub>NH<sub>2</sub>", "n", "N on an ordinary carbon."], ["CH<sub>3</sub>CONH<sub>2</sub>", "y", "–CONH<sub>2</sub> contains a C=O."], ["CH<sub>3</sub>CH<sub>2</sub>Cl", "n", "A halogen, no oxygen at all."], ["HCOOCH<sub>3</sub>", "y", "–COO– contains a C=O."]]});
 O.Builder(A.$("#bg-host"),{mode:"free",style:"struct",start:"CCC",how:"Drag a functional group onto a carbon atom and watch the name change. Click a group under the drawing to find it in the molecule.",examples:[["Vanillin","COC1=C(C=CC(=C1)C=O)O"],["Aspirin","CC(=O)OC1=CC=CC=C1C(=O)O"],["Ibuprofen","CC(C)CC1=CC=C(C=C1)C(C)C(=O)O"],["Menthol","CC1CCC(C(C1)O)C(C)C"],["Cinnamaldehyde","O=CC=CC1=CC=CC=C1"]]});
