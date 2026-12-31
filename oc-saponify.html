@@ -7,17 +7,18 @@
 <title>Saponification</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=8578857e28">
-<link rel="stylesheet" href="lewis-builder.css?v=d5b9f1084a">
-<link rel="stylesheet" href="organic-builder.css?v=3a71c237e9">
-<link rel="stylesheet" href="work.css?v=9014780269">
-<link rel="stylesheet" href="organic-steps.css?v=af1c2930ee">
-<link rel="stylesheet" href="boxes.css?v=ea099599a5">
+<link rel="stylesheet" href="site.css?v=402934d4a7">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
+<link rel="stylesheet" href="lewis-builder.css?v=45c4422d07">
+<link rel="stylesheet" href="organic-builder.css?v=b56de31283">
+<link rel="stylesheet" href="work.css?v=e89cf371c0">
+<link rel="stylesheet" href="organic-steps.css?v=3898d7538e">
+<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
 <main class="wrap">
   <section class="hero">
-    <div class="hero-t"><span class="eyebrow">Organic Chemistry · Organic Reactions</span><h1>Saponification</h1><p>Boil a fat with a strong base, and you get soap.</p>
+    <div class="hero-t"><span class="eyebrow">Organic Chemistry · Organic Reactions</span><h1>Saponification</h1><p>In saponification, a fat reacts with a strong base to form soap.</p>
     <div class="pe-chips"></div></div>
     <div class="hero-art" id="hero"></div>
   </section>
@@ -61,12 +62,12 @@
   </section>
 
   <section class="lab" id="ms">
-    <div class="lab-h"><span class="tag t-anim">Animation</span><h3>Watch Saponification</h3></div>
+    <div class="lab-h"><span class="tag t-anim">Animation</span><h3>Atoms During Saponification</h3></div>
     <div id="ms-host"></div>
   </section>
 
   <section class="lab" id="sim">
-    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Saponification Simulator</h3></div>
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Making Soap</h3></div>
     <div id="sim-host"></div>
   </section>
 
@@ -94,12 +95,12 @@
   </section>
 
   <section class="lab" id="tk">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Break and Form Bonds</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Breaking and Forming Bonds</h3></div>
     <div id="tk-host"></div>
   </section>
 
   <section class="lab" id="fe">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Balance the Soap Equation</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Balancing the Soap Equation</h3></div>
     <div id="fe-host"></div>
   </section>
 
@@ -128,17 +129,19 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=28234aecaf"></script>
-<script src="lewis-builder.js?v=5a5a29a375"></script>
-<script src="organic-builder.js?v=8bb1dc2cfb"></script>
-<script src="work.js?v=0369c57f3d"></script><script>AS.WORK.use()</script>
-<script src="organic-steps.js?v=6a6d558654"></script>
-<script src="reaction-motion.js?v=f69c9ad728"></script>
+<script src="site.js?v=f6dfba6728"></script>
+<script src="title-cards.js?v=24842320a0"></script>
+<script src="folds.js?v=168e55ef28"></script>
+<script src="lewis-builder.js?v=1662e2e618"></script>
+<script src="organic-builder.js?v=5a027f1939"></script>
+<script src="work.js?v=0e600ea45c"></script><script>AS.WORK.use()</script>
+<script src="organic-steps.js?v=fdee3d39b9"></script>
+<script src="reaction-motion.js?v=9e71756508"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
 const O=A.ORG; const F=(id,h)=>{ const e=A.$("#"+id); if(e) e.innerHTML=h; };
-A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:8px;font:700 18px Inter,Arial;color:#1B2328;text-align:center">fat + 3 NaOH → glycerol + 3 soap</div>`;
+A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:8px;font:700 18px InterSupSub,Inter,Arial;color:#1B2328;text-align:center">fat + 3 NaOH → glycerol + 3 soap</div>`;
 F("f-fat",O.figRow([["OCC(O)CO","glycerol (1,2,3-propanetriol)"],["CC(=O)OCC(OC(=O)C)COC(=O)C","a simple fat (short chains shown)","skel"]],{L:34}));
 F("f-sap",O.rxFig([["CC(=O)OCC(OC(=O)C)COC(=O)C", {"how": "skel", "cap": "a fat (short chains shown)"}], "+", "=3 NaOH", ">", ["OCC(O)CO", {"cap": "glycerol", "how": "skel"}], "+", "=3 CH<sub>3</sub>COO<sup>−</sup> Na<sup>+</sup>"],{"note": "The salt of a long-chain acid is a soap; this fat has short chains to keep the drawing small."})+`<div class="rx-eq"> <span class="rx-nb">fat</span> + <span class="rx-nb">3 NaOH</span> <span class="rx-arr"><i></i></span> <span class="rx-nb">glycerol</span> + <span class="rx-nb">3 soap</span> </div><p class="rx-cap">Each soap is the sodium salt of a fatty acid.</p>`);
 O.blocks(A.$("#bm-host"),{"how": "Press Play to watch which bonds break and which ones form. The new bonds are red.", "dur": 5, "pieces": {"C1": {"at": "C"}, "H1": {"at": "H"}, "O1": {"at": "O"}, "O2": {"at": "O"}, "C2": {"at": "C"}, "H4": {"at": "H"}, "H5": {"at": "H"}, "H6": {"at": "H"}, "O4": {"at": "O"}, "H7": {"at": "H"}, "Na1": {"at": "Na"}}, "states": [{"m": [{"xy": {"C1": [0, 0], "H1": [-41.6, 24.0], "O1": [-0.0, -57.0], "O2": [49.4, 28.5], "C2": [98.8, -0.0], "H4": [74.8, -41.6], "H5": [140.4, -24.0], "H6": [122.8, 41.6]}, "ln": [["C1", "H1", 1], ["C1", "O1", 2], ["C1", "O2", 1], ["O2", "C2", 1], ["C2", "H4", 1], ["C2", "H5", 1], ["C2", "H6", 1]], "cap": "an ester"}, {"xy": {"O4": [0, 0], "H7": [49.0, 0.0]}, "ln": [["O4", "H7", 1]], "cap": "hydroxide ion"}, {"xy": {"Na1": [0, 0]}, "ln": [], "cap": "sodium ion"}], "ion": [{"p": ["O4", "H7"], "c": "-"}], "ch": {"Na1": "+"}}, {"m": [{"xy": {"O2": [0, 0], "H7": [-11.9, -47.5], "C2": [57.0, 0.0], "H4": [57.0, -48.0], "H5": [105.0, 0.0], "H6": [57.0, 48.0]}, "ln": [["O2", "H7", 1], ["O2", "C2", 1], ["C2", "H4", 1], ["C2", "H5", 1], ["C2", "H6", 1]], "cap": "an alcohol"}, {"xy": {"C1": [0, 0], "H1": [-41.6, 24.0], "O1": [-0.0, -57.0], "O4": [49.4, 28.5]}, "ln": [["C1", "H1", 1], ["C1", "O1", 2], ["C1", "O4", 1]], "cap": "ion of the acid"}, {"xy": {"Na1": [0, 0]}, "ln": [], "cap": "sodium ion"}], "text": "The base breaks the ester bond. The alcohol piece gains an H, and the acid piece becomes a negative ion. This is the simplest ester. A fat has three ester groups and long carbon chains, so its products are glycerol and soap.", "ion": [{"p": ["C1", "H1", "O1", "O4"], "c": "-"}], "ch": {"Na1": "+"}}]});

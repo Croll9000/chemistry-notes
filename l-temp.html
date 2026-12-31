@@ -7,11 +7,11 @@
 <title>Temperature Conversions</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=8578857e28">
-<link rel="stylesheet" href="folds.css?v=c8eb89716c">
-<link rel="stylesheet" href="boxes.css?v=ea099599a5">
-<link rel="stylesheet" href="setup.css?v=b36d55cbda">
-<link rel="stylesheet" href="math-line.css?v=927ce490e0">
+<link rel="stylesheet" href="site.css?v=402934d4a7">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
+<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
+<link rel="stylesheet" href="setup.css?v=e87dd22e6b">
+<link rel="stylesheet" href="math-line.css?v=c3c2145db8">
 </head>
 <body>
 <style>
@@ -68,7 +68,7 @@
   <section class="note">
     <div class="tile"><h2>Celsius Scale</h2></div>
     <div class="body"><div class="prose"><p>The <span class="def">Celsius scale</span> is based on water: <span class="kr">water freezes at 0 °C and boils at 100 °C</span> at standard pressure (1 atm), and the space between those two points is divided into 100 equal degrees. Anything colder than freezing water has a negative Celsius temperature, such as dry ice at about −78 °C. The scale is named after the Swedish astronomer Anders Celsius, who created it in 1742. He originally set the boiling point of water at 0 degrees and its freezing point at 100, the reverse of the scale used today, and soon after his death the scale was flipped so that higher numbers mean hotter.</p>
-<p class="pr-def"><span class="def">Celsius Scale (°C)</span> – a temperature scale based on water, which freezes at 0 °C and boils at 100 °C.</p>
+<p class="pr-def"><span class="def">Celsius Scale (°C)</span> – temperature scale based on the freezing point and boiling point of water.</p>
 <div class="pr-slot" data-fig="0"></div></div><!--/prose-->
 <div class="two" style="align-items:center"><div>
       <ul>
@@ -81,9 +81,9 @@
 
   <section class="note">
     <div class="tile"><h2>Kelvin Scale</h2></div>
-    <div class="body"><div class="prose"><p>The <span class="def">Kelvin scale</span> is the SI temperature scale, and it starts at <span class="def">absolute zero (0 K)</span>, the lowest possible temperature, at which particles have the least possible kinetic energy. The scale was proposed in 1848 by the Scottish physicist William Thomson, later known as Lord Kelvin, who wanted a scale that starts at the coldest possible temperature rather than at the freezing point of water. Scientists have since cooled atoms to within a billionth of a degree of this limit, but never to the limit itself. Since no temperature can be colder, <span class="kr">there are no negative Kelvin temperatures</span>. Note that Kelvin temperatures are written with no degree sign: 298 K, not 298 °K.</p>
-<p class="pr-def"><span class="def">Kelvin Scale (K)</span> – the SI temperature scale, which starts at absolute zero.</p>
-<p class="pr-def"><span class="def">Absolute Zero (0 K)</span> – the lowest possible temperature, at which particles have the least possible kinetic energy.</p>
+    <div class="body"><div class="prose"><p>The <span class="def">Kelvin scale</span> is the SI temperature scale, and it starts at <span class="def">absolute zero (0 K)</span>, the lowest possible temperature, 0 K (−273.15 °C), where particles have the least possible kinetic energy. The scale was proposed in 1848 by the Scottish physicist William Thomson, later known as Lord Kelvin, who wanted a scale that starts at the coldest possible temperature rather than at the freezing point of water. Scientists have since cooled atoms to within a billionth of a degree of this limit, but never to the limit itself. Since no temperature can be colder, <span class="kr">there are no negative Kelvin temperatures</span>. Note that Kelvin temperatures are written with no degree sign: 298 K, not 298 °K.</p>
+<p class="pr-def"><span class="def">Kelvin Scale (K)</span> – temperature scale that starts at absolute zero (0 K), the lowest possible temperature.</p>
+<p class="pr-def"><span class="def">Absolute Zero (0 K)</span> – the lowest possible temperature, 0 K (−273.15 °C), where particles have the least possible kinetic energy.</p>
 <div class="pr-slot" data-fig="0"></div>
 <p>Scientists found absolute zero before they could ever come close to it. What they saw is that as a gas cools, its volume shrinks in a straight line. If that line is extended to the point where the volume would reach zero, it lands at −273.15 °C for every gas tested. Since a gas cannot have a volume less than zero, they concluded that no temperature can be colder than this.</p>
 <div class="pr-slot" data-fig="1"></div></div><!--/prose-->
@@ -161,11 +161,11 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=28234aecaf"></script>
-<script src="title-cards.js?v=4c41794b3e"></script>
-<script src="folds.js?v=6d3a58032a"></script>
-<script src="math-line.js?v=0de38dbe3b"></script>
-<script src="setup.js?v=d06b56227c"></script>
+<script src="site.js?v=f6dfba6728"></script>
+<script src="title-cards.js?v=24842320a0"></script>
+<script src="folds.js?v=168e55ef28"></script>
+<script src="math-line.js?v=bb5dccd09f"></script>
+<script src="setup.js?v=5a2051442d"></script>
 <script>(function(){
 
 const A=AS, L=A.U0, U=A.U1, T=L.T;
@@ -211,7 +211,7 @@ A.$("#ke-hi").innerHTML=`<b style="color:#c40000">High temperature</b>${gasBox(9
   const P=[...Array(N)].map((_,i)=>({x:30+(i%6)*70+rnd()*10, y:30+Math.floor(i/6)*65+rnd()*10, a:rnd()*6.283, f:.6+rnd()*.8}));
   let last=performance.now(), vis=true;
   new IntersectionObserver(e=>{ vis=e[0].isIntersecting; }).observe(cv);
-  function info(){ const K=+r.value, C=K-273.15; A.$("#pm-v").textContent=`${K} K = ${C.toFixed(0)} °C`;
+  function info(){ const K=+r.value, C=K-273.15; A.$("#pm-v").textContent=`${K} K = ${C.toFixed(0).replace("-","−")} °C`;
     const f=Math.sqrt(K/600); A.$("#pm-bar").innerHTML=`<div style="font-size:14px;color:#5f6b72">Average kinetic energy</div><div style="height:22px;border:2px solid #1b2328;border-radius:4px;background:#fff"><div style="height:100%;width:${(K/600*100).toFixed(1)}%;background:linear-gradient(90deg,#2E75D6,#E00000)"></div></div>`;
     const m=A.$("#pm-msg"); m.className="status"; m.innerHTML= K===0? "At absolute zero (0 K) the particles have the least possible kinetic energy. Nothing can be colder." : K<120? "Very cold: the particles barely move." : K<350? "Around room temperature: the particles move at a moderate speed." : "Hot: the particles move fast. Higher temperature means higher average kinetic energy."; }
   function frame(now){ const dt=Math.min(.05,(now-last)/1000); last=now; if(vis){ const K=+r.value, sp=Math.sqrt(K)*9;
@@ -232,15 +232,14 @@ A.$("#ke-hi").innerHTML=`<b style="color:#c40000">High temperature</b>${gasBox(9
 /* ---------- convert it ---------- */
 L.TempGame(A.$("#tc-host"));
 
-const tq=(exact,dp)=>v=>A.lenient(v,exact,{dp});
 A.VocabCheck(A.$("#vc-host"),[{"s": "A measurement of the average kinetic energy of the particles in a sample is ___.", "a": "temperature"}, {"s": "The lowest possible temperature is ___.", "a": "absolute zero"}, {"s": "The temperature scale with no negative values is the ___.", "a": "Kelvin scale"}, {"s": "Water freezes at 0 degrees on the ___.", "a": "Celsius scale"}]);
 A.QSet(A.$("#qs"),[
  {type:"mc",stem:"The temperature of a substance is a measure of the",choices:["average kinetic energy of its particles","total mass of its particles","number of its particles","amount of space its particles take up"],ans:1,explain:"Temperature measures the average kinetic energy of the particles."},
  {type:"mc",stem:"Which sample of water contains particles having the highest average kinetic energy?",choices:["25 mL of water at 95 °C","45 mL of water at 75 °C","75 mL of water at 75 °C","95 mL of water at 25 °C"],ans:1,explain:"The highest temperature (95 °C) means the highest average kinetic energy. The volume doesn’t matter."},
  {type:"mc",stem:"At night, part of the Moon’s surface is at 120. K. Which temperature is equal to 120. K?",choices:["−153 °C","−120. °C","+293 °C","+393 °C"],ans:1,explain:"°C = K − 273.15 = 120. − 273.15 = −153.15 → −153 °C."},
  {type:"mc",stem:"On a winter day in Antarctica, the air is −73 °C. Which Kelvin temperature is equal to −73 °C?",choices:["100 K","173 K","200 K","346 K"],ans:3,explain:"K = −73 + 273.15 = 200.15 → 200 K."},
- {type:"text",stem:"The water in a cup of hot tea is at 95 °C. Convert this temperature to kelvin.",unit:"K",width:120,check:tq(368.15,0),explain:"K = 95 + 273.15 = 368.15 → 368 K."},
- {type:"text",stem:"The temperature inside the human body is about 310 K. Convert this temperature to degrees Celsius.",unit:"°C",width:120,check:tq(36.85,0),explain:"°C = 310 − 273.15 = 36.85 → 37 °C (normal body temperature)."}
+ {type:"text",stem:"The water in a cup of hot tea is at 95 °C. Convert this temperature to kelvin.",unit:"K",width:120,calc:{v:[368.15,368],N:3},explain:"K = 95 + 273.15 = 368.15 → 368 K."},
+ {type:"text",stem:"The temperature inside the human body is about 310 K. Convert this temperature to degrees Celsius.",unit:"°C",width:120,calc:{v:[36.85,37],N:2},explain:"°C = 310 − 273.15 = 36.85 → 37 °C (normal body temperature)."}
 ],{id:"temp",title:"Regents-Style Questions"});
 
 /* lab questions: what each lab showed */

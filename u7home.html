@@ -7,8 +7,8 @@
 <title>Thermochemistry Notes</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=8578857e28">
-<link rel="stylesheet" href="boxes.css?v=ea099599a5">
+<link rel="stylesheet" href="site.css?v=402934d4a7">
+<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
 <style>
@@ -35,7 +35,7 @@
     <div class="hero-t">
       <span class="eyebrow">Regents Chemistry · Unit 7</span>
       <h1>Thermochemistry</h1>
-      <p>Energy in chemistry: kinetic and potential energy, heat and temperature, phases and phase changes, phase diagrams, heating and cooling curves, heat calculations, calorimetry, bond energies and heats of reaction.</p>
+      <p>Energy is absorbed or released during phase changes and chemical reactions. This unit covers how heat is transferred and how to calculate it.</p>
       <div class="pe-chips"><span>HS-PS1-4</span><span>HS-PS3-1</span><span>HS-PS3-2</span><span>HS-PS3-4</span><span>CCC: Energy &amp; Matter</span></div>
     </div>
     <div class="hero-art" id="hero-art"></div>
@@ -55,14 +55,14 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=28234aecaf"></script>
-<script src="curve.js?v=9e10f301a8"></script>
+<script src="site.js?v=f6dfba6728"></script>
+<script src="curve.js?v=898fdda33f"></script>
 <script>(function(){
 
 const A=AS, T=A.U7;
 A.$("#hero-art").innerHTML=`<div style="width:100%;box-sizing:border-box;background:#fff;border-radius:10px;padding:6px;max-width:560px">${T.figCurve(false)}</div>`;
 const blurbs={
- "t-energy":["Energy, potential energy and kinetic energy, and how particles store and use them.",["Particles on a spring","Speed and kinetic energy"]],
+ "t-energy":["Energy, and the difference between potential and kinetic energy.",["Particles on a spring","Speed and kinetic energy"]],
  "t-heat":["Heat, conduction, convection and radiation, thermal equilibrium and thermal conductivity.",["Conduction, convection and radiation","Thermal equilibrium","Comparing thermal conductivity"]],
  "t-temp":["Temperature, heat vs. temperature, the Celsius and Kelvin scales and important temperatures.",["Heat or temperature?","Converting temperatures","Comparing temperature scales"]],
  "t-phases":["Solids, liquids and gases, the six phase changes, phase equilibrium, and how intermolecular forces, temperature and pressure decide the phase.",["Particles during phase changes","Phase equilibrium"]],
@@ -73,7 +73,7 @@ const blurbs={
  "t-calcsolve":["The steps for solving any heat problem, and problems that combine all three heat equations.",["Choosing a heat equation","Heat along a heating curve","Heat equation problems"]],
  "t-calorimetry":["Measuring the heat of a reaction and the heat of fusion of ice with a calorimeter.",["Calorimetry lab"]],
  "t-enthalpy":["Bond energies, breaking and forming bonds, enthalpy (ΔH), and reversing or multiplying equations.",["Comparing bond energies","Changing an equation and its ΔH"]],
- "t-hess":["Enrichment: Hess’s law, adding reactions and their ΔH values to find an unknown enthalpy.",["Changing an equation and its ΔH"]],
+ "t-hess":["Enrichment: Hess’s Law, adding reactions and their ΔH values to find an unknown enthalpy.",["Changing an equation and its ΔH"]],
  "t-practice":["Games from every subtopic plus Regents-style questions.",["Heat equations","Regents practice"]]};
 A.$("#toc").innerHTML=A.UNIT7.map((p,i)=>{ const b=blurbs[p.slug]||["",[]]; const last=p.slug==="t-practice"; return `<a class="tcard${last?" arcade":p.enr?" enr":""}" href="${p.slug}.html"><span class="num">${last?"★":i+1}</span><span class="tc"><h3>${p.title}${p.enr?' <span style="color:var(--purple);font-size:13px;font-weight:800">ENRICHMENT</span>':""}</h3><p>${b[0]}</p><span class="tools">${b[1].map(t=>`<span>${t}</span>`).join("")}</span></span></a>`; }).join("");
 

@@ -1,5 +1,5 @@
-/* Answer builders: chemical equations, half-reactions and other ionic equations, nuclear equations, ICE tables and Bohr models.
-   Load after site.js. Bohr models also need particle-kit.js, which has the shared drawing (AS.MODELS.bohr). This file adds its own styles.
+/* Answer builders: chemical equations, half-reactions and other ionic equations, nuclear equations, ICE tables and Bohr Models.
+   Load after site.js. Bohr Models also need particle-kit.js, which has the shared drawing (AS.MODELS.bohr). This file adds its own styles.
    AS.BUILD.quiz(host, questions, {key})       a numbered set of questions. The types can be mixed
    AS.BUILD.ask(host, question, {key, bare, onCheck})   one question, for a lab or a Learning Check. bare: the words of the question are already on the page
    AS.BUILD.pad(host, {q, state, onChange})    only the board
@@ -57,7 +57,7 @@ const chem=memo(k=>{ if(k==="e-") return {f:"e",q:-1,atoms:{}}; const m=k.includ
   const read=s=>{ const c={}; for(const t of s.matchAll(/\(([^()]*)\)(\d*)|([A-Z][a-z]?)(\d*)/g)){ if(t[1]!==undefined){ const r=read(t[1]); for(const e in r) c[e]=(c[e]||0)+r[e]*(+t[2]||1); } else c[t[3]]=(c[t[3]]||0)+(+t[4]||1); } return c; };
   return {f,q,atoms:read(f)}; });
 const sign=q=>q===0?"0":(Math.abs(q)>1?Math.abs(q):"")+(q>0?"+":MINUS), total=q=>q===0?"0":(q>0?"+":MINUS)+Math.abs(q);
-const fm=k=>{ const m=/\((aq|s|l|g)\)$/.exec(k), c=chem(m?k.slice(0,-m[0].length):k); return c.f.replace(/(\d+)/g,"<sub>$1</sub>")+(c.q?`<sup>${sign(c.q)}</sup>`:"")+(m?m[0]:""); };
+const fm=k=>{ const m=/\((aq|s|l|g)\)$/.exec(k), c=chem(m?k.slice(0,-m[0].length):k); return c.f.replace(/(\d+)/g,"<sub>$1</sub>")+(c.q?`<sup>${sign(c.q)}</sup>`:"")+(m?m[0].replace("(l)","(ℓ)"):""); };
 const say=k=>{ if(k==="e-") return "electron"; const c=chem(k); return c.f+(c.q?" "+(Math.abs(c.q)>1?Math.abs(c.q):"")+(c.q>0?" plus":" minus"):""); };
 const rich=s=>String(s).replace(/\{([^}]+)\}/g,(_,f)=>`<span class="bld-f">${fm(f)}</span>`).replace(/<=>/g,"⇌").replace(/->/g,"→");
 /* a coefficient: blank is 1 */
@@ -172,7 +172,7 @@ const NUCLEAR=Object.assign(Object.create(EQ),{ grade(q,S){ const w=q.want, e0=b
 const eqOf=memo(s=>{ const [l,r]=s.split("<=>"), side=(t,v)=>t.split(" + ").map(p=>{ const m=/^(\d*)(.+)$/.exec(p.trim()), k=m[2]; return {n:+m[1]||1,k,v:v*(+m[1]||1),name:k.replace(/\((aq|s|l|g)\)$/,""),out:/\((s|l)\)$/.test(k)}; }); return {l:side(l,-1),r:side(r,1)}; });
 const colsOf=q=>{ const e=eqOf(q.eq); return e.l.concat(e.r).filter(s=>!s.out); };
 /* "0.40 - 2x" -> [0.4, -2]. x/2 and 1/2x are fine too. null when it can't be read */
-function linear(s){ s=String(s||"").replace(/[−–—]/g,"-").replace(/½/g,"0.5").replace(/[\s*·×,]/g,"").replace(/M$/,"").toLowerCase().replace(/^\(([^()]*)\)$/,"$1"); if(!s) return null; let a=0,b=0,i=0; const re=/([+-]?)(\d+\.?\d*|\.\d+)?(?:\/(\d+))?(x)?(?:\/(\d+))?/y;
+function linear(s){ s=String(s||"").replace(/[−–—]/g,"-").replace(/½/g,"0.5").replace(/[\s*·×,]/g,"").replace(/M$/,"").toLowerCase().replace(/([+-])\(([+-])(\d*\.?\d*x)\)/g,(m,a,b,c)=>(a===b?"+":"-")+c).replace(/(^|[+\-(\d])\((\d*\.?\d*x)\)/g,"$1$2").replace(/\((\d*\.?\d+)\)x/g,"$1x").replace(/^\(([^()]*)\)$/,"$1"); if(!s) return null; let a=0,b=0,i=0; const re=/([+-]?)(\d+\.?\d*|\.\d+)?(?:\/(\d+))?(x)?(?:\/(\d+))?/y;
   while(i<s.length){ re.lastIndex=i; const m=re.exec(s); if(!m||!m[0]||(m[2]===undefined&&(!m[4]||m[3]))||i>0&&!m[1]||m[5]&&!m[4]) return null; const v=(m[1]==="-"?-1:1)*(m[2]===undefined?1:+m[2])/(+m[3]||1)/(+m[5]||1); if(!isFinite(v)) return null; if(m[4]) b+=v; else a+=v; i+=m[0].length; } return [a,b]; }
 const pretty=s=>{ s=String(s||"").replace(/[-–—]/g,MINUS).replace(/X/g,"x").replace(/\s+/g,""); return s.replace(/(?!^)([+−])/g," $1 "); };
 const ROWS=[["I","Initial"],["C","Change"],["E","Equilibrium"]];
@@ -214,7 +214,7 @@ ICE.free=function(q,S){ const e=eqOf(q.eq), all=e.l.concat(e.r), C=colsOf(q), ha
     const i=C.indexOf(s); if(to[i]!=null) return no(`${fm(k)} has two columns.`,"Each substance gets one column.",["H"+j]); to[i]=j; }
   if(J.length<C.length) return wait("A substance is missing from the table."); C.forEach((_,i)=>ROWS.forEach(([r])=>v[r+i]=S.v[r+to[i]]||"")); const r=this.grade(Object.assign({},q,{heads:0}),{v}); return Object.assign(r,{bad:r.bad.map(f=>f[0]+to[f.slice(1)])}); };
 
-/* ---------- Bohr models: the drawing is AS.MODELS.bohr, the same one as on the periodic tables ---------- */
+/* ---------- Bohr Models: the drawing is AS.MODELS.bohr, the same one as on the periodic tables ---------- */
 const R0=30, STEP=22, MID=195, ringR=i=>R0+STEP*(i+1), CAP=[2,8,18,32,32,32,32], MOST=7, many=(n,w)=>`${n} ${w}${n===1?"":"s"}`;
 const chargeText=c=>c?sign(c).replace(/^([+−])$/,"1$1"):"";
 const BOHR={
@@ -225,7 +225,7 @@ const BOHR={
   /* a second way to change each number, which also works with a keyboard */
   extra(q,S,U){ const row=(f,l,v,a)=>`<div class="bld-ct"><span>${l}</span><button type="button" data-tok data-add="${f}:-1" aria-label="Remove one: ${a}"${v?"":" disabled"}>${MINUS}</button><input data-f="${f}" id="${U.uid}-${f}" value="${v}" inputmode="numeric" maxlength="3" autocomplete="off" data-nofmt data-nomath aria-label="${a}"><button type="button" data-tok data-add="${f}:1" aria-label="Add one: ${a}">+</button></div>`;
     return `<div class="bld-cts">${q.nucleus==="given"?"":row("p","Protons",S.p,"protons")+row("n","Neutrons",S.n,"neutrons")}${q.rings?"":row("l","Energy levels",S.e.length,"energy levels")}${S.e.map((n,i)=>row("e"+i,`Electrons, level ${i+1}`,n,`electrons in level ${i+1}`)).join("")}</div>`; },
-  svg(S,U={}){ if(!AS.MODELS) return ""; const n=S.p+S.n, L=Math.max(S.e.length,3), D=2*(ringR(L-1)+14.5), one=n===1; let h=AS.MODELS.bohr(one?1:6,{shells:S.e,opts:{p:S.p,n:S.n,valenceOnly:false,label:U.label||`Bohr model with ${many(S.p,"proton")}, ${many(S.n,"neutron")} and ${S.e.length?S.e.map((e,i)=>`${many(e,"electron")} in level ${i+1}`).join(", "):"no energy levels"}`}}).match(/<svg[\s\S]*<\/svg>/)[0];
+  svg(S,U={}){ if(!AS.MODELS) return ""; const n=S.p+S.n, L=Math.max(S.e.length,3), D=2*(ringR(L-1)+14.5), one=n===1; let h=AS.MODELS.bohr(one?1:6,{shells:S.e,opts:{p:S.p,n:S.n,valenceOnly:false,label:U.label||`Bohr Model with ${many(S.p,"proton")}, ${many(S.n,"neutron")} and ${S.e.length?S.e.map((e,i)=>`${many(e,"electron")} in level ${i+1}`).join(", "):"no energy levels"}`}}).match(/<svg[\s\S]*<\/svg>/)[0];
     const ring=(r,c,w,x="")=>`<circle cx="${MID}" cy="${MID}" r="${r}" fill="none" stroke="${c}" stroke-width="${w}"${x}/>`, sel=U.sel&&S.e[U.sel[0]]>U.sel[1]?U.sel:null; let under="";
     if(U.bad) U.bad.forEach(b=>under+=b==="nuc"?blob(MID,MID,37,"#f3a6a6"):ring(ringR(+b.slice(1)),"#f3a6a6",7)); if(sel) under+=((a,r)=>`<circle cx="${MID+r*Math.cos(a)}" cy="${MID+r*Math.sin(a)}" r="11" fill="#cdeaf3" stroke="#1f8fa8" stroke-width="2"/>`)(AS.eAngle(sel[0],sel[1],S.e[sel[0]]),ringR(sel[0])); if(U.hot!=null&&U.hot>=0) under+=ring(ringR(U.hot),"#a9dfea",9); if(U.hot===-1) under+=blob(MID,MID,37,"#a9dfea");
     h=h.replace(/(<g class="nucleus"[^>]*>)(<circle[^>]*(?:fill="#eef6fb"|stroke-dasharray)[^>]*>)?/,(_,g,c)=>g+(c||n>1?blob(MID,MID,29):""));
@@ -253,8 +253,8 @@ const BOHR={
 /* ---------- writing from scratch: students type plain letters and numbers, and each one is shown in its place ----------
    A line has a clear input on top of a formatted view. The text in the input is never changed, so undo, paste and a phone's keyboard work as usual.
    read() finds what each character is: G is a list of pieces {s, e, k, t} from s to e. k: "" plain, "sub", "sup", "op", "ar" (arrow), "gap" (hidden), "top", "bot", "sy". t is the number of its term */
-const ARROWS=/<=>|<-+>|⇌|[-−–—]+>|=+>|→|=/g, FLAT={"₀":"0","₁":"1","₂":"2","₃":"3","₄":"4","₅":"5","₆":"6","₇":"7","₈":"8","₉":"9","⁰":"0","¹":"1","²":"2","³":"3","⁴":"4","⁵":"5","⁶":"6","⁷":"7","⁸":"8","⁹":"9","⁺":"+","⁻":"-","−":"-","–":"-","—":"-"};
-const UP=/[⁰¹²³⁴-⁹⁺⁻]/, flat=s=>s.replace(/[₀-₉⁰¹²³⁴-⁹⁺⁻−–—]/g,c=>FLAT[c]), STATE=/\((?:aq|s|l|g)\)/y, stateAt=(s,i)=>{ STATE.lastIndex=i; const m=STATE.exec(s); return m?m[0]:""; };
+const ARROWS=/<=>|<-+>|⇌|[-−–—]+>|=+>|→|=/g, FLAT={"ℓ":"l","₀":"0","₁":"1","₂":"2","₃":"3","₄":"4","₅":"5","₆":"6","₇":"7","₈":"8","₉":"9","⁰":"0","¹":"1","²":"2","³":"3","⁴":"4","⁵":"5","⁶":"6","⁷":"7","⁸":"8","⁹":"9","⁺":"+","⁻":"-","−":"-","–":"-","—":"-"};
+const UP=/[⁰¹²³⁴-⁹⁺⁻]/, flat=s=>s.replace(/[₀-₉⁰¹²³⁴-⁹⁺⁻₊₋−–—ℓ]/g,c=>c==="₋"?"-":c==="₊"?"+":FLAT[c]), STATE=/\((?:aq|s|l|g)\)/y, stateAt=(s,i)=>{ STATE.lastIndex=i; const m=STATE.exec(s); return m?m[0]:""; };
 const real=f=>/^(?:[A-Z][a-z]?\d*|\((?:[A-Z][a-z]?\d*)+\)\d*)+$/.test(f)&&(f.match(/[A-Z][a-z]?/g)||[]).every(e=>SYM().slice(1).includes(e));
 /* could it be a formula with other capital letters? */
 const anyCase=f=>{ const L=SYM().slice(1).map(s=>s.toLowerCase()), t=f.toLowerCase().replace(/[()\d]/g,""), ok=i=>i===t.length||[1,2].some(n=>i+n<=t.length&&L.includes(t.slice(i,i+n))&&ok(i+n)); return !!t&&/^[a-z]+$/.test(t)&&ok(0); };
@@ -298,7 +298,7 @@ function readNuc(raw){ const s=flat(raw), A=arrows(raw,s), G=[], T=[]; let err=n
         if(m=/^-\d+/.exec(s.slice(i,b))){ cur.bad=`Write the numbers in front of ${esc(cur.sym)}. ${how}`; cur.e=i+m[0].length; G.push({s:i,e:cur.e,k:"",t:T.length}); i=cur.e; continue; } close(); }
       if(/[\s,;^_/{}()·.]/.test(ch)){ if(open){ cur.gaps.push(i); cur.e=i+1; } else G.push({s:i,e:i+1,k:""}); i++; continue; }
       if(ch==="+"&&!open){ G.push({s:i,e:i+1,k:"op"}); if(!need) oops("There is a + without a particle in front of it."); need=false; i++; continue; }
-      if(m=(open&&cur.N.length?/^- *\d+|^[+-]?\d+|^[+-]/:/^[+-]?\d+|^[+-]/).exec(s.slice(i,b))){ if(!cur) cur={s:i,N:[],gaps:[]}; if(m[0].length>1||/\d/.test(m[0])) cur.N.push([i,i+m[0].length]); else { if(cur.N.length&&/\d/.test(s[i-1]||"")) cur.bad="Write the sign in front of the number, such as -1."; cur.N.push([i,i+1]); } i+=m[0].length; cur.e=i; continue; }
+      if(m=(open&&cur.N.length?/^- *\d+|^[+-]?\d+|^[+-]/:/^[+-]?\d+|^[+-]/).exec(s.slice(i,b))){ /* a pasted ²³⁸₉₂U: the number ends where the raised digits end */ const kind=c=>/[⁰¹²³⁴-⁹]/.test(c)?1:/[₀-₉₋]/.test(c)?2:0, kj=[...m[0]].findIndex((c,j)=>j&&/\d/.test(m[0][j-1])&&kind(raw[i+j])!==kind(raw[i+j-1])); if(kj>0) m=[m[0].slice(0,kj)]; if(!cur) cur={s:i,N:[],gaps:[]}; if(m[0].length>1||/\d/.test(m[0])) cur.N.push([i,i+m[0].length]); else { if(cur.N.length&&/\d/.test(s[i-1]||"")) cur.bad="Write the sign in front of the number, such as -1."; cur.N.push([i,i+1]); } i+=m[0].length; cur.e=i; continue; }
       if(m=/^[A-Za-zα-ωΑ-Ω]+/.exec(s.slice(i,b))){ if(!cur) cur={s:i,N:[],gaps:[]}; cur.y=[i,i+m[0].length]; cur.sym=GREEK[m[0].toLowerCase()]||m[0]; i+=m[0].length; cur.e=i; continue; }
       close(); G.push({s:i,e:i+1,k:""}); oops(`${esc(raw[i])} can't be read here.`); i++; }
     close(); return need; };
@@ -323,7 +323,7 @@ const inkHTML=(f,v,mode,label,uid,hint="")=>`<span class="bld-ink ${mode}" data-
 const base=q=>T[q.type], readEq=(q,t)=>(isChem(q)?readChem:readNuc)(t);
 const WRITE={
   start:()=>({t:""}), valid:S=>S&&typeof S.t==="string", empty:S=>!S.t.trim(), tiles:()=>[], move(){}, tidy(){}, input(q,S,f,v){ S.t=v; },
-  keys(q){ const c=isChem(q)&&Object.keys(q.want.L).concat(Object.keys(q.want.R)).some(k=>chem(k).q), P=q.phase?["s","l","g","aq"].map(p=>[`(${p})`,`(${p})`,{s:"Solid",l:"Liquid",g:"Gas",aq:"Dissolved in water"}[p]]):[];
+  keys(q){ const c=isChem(q)&&Object.keys(q.want.L).concat(Object.keys(q.want.R)).some(k=>chem(k).q), P=q.phase?["s","l","g","aq"].map(p=>[`(${p})`,p==="l"?"(ℓ)":`(${p})`,{s:"Solid",l:"Liquid",g:"Gas",aq:"Dissolved in water"}[p]]):[];
     return [[" -> ","→","Arrow"],[" + ","+","Plus sign"]].concat(isChem(q)?(c?[["e-","e<sup>−</sup>","Electron"],["^","x<sup>+</sup>","Charge"]]:[]):[["/",'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="8" height="7.500" rx="1.500"/><rect x="4" y="13.500" width="8" height="7.500" rx="1.500" fill="currentColor"/><path d="M18 5v13M15 15l3 3 3-3"/></svg>',"Go to the bottom number"],["-",MINUS,"Minus sign"],["gamma","γ","Gamma ray"]]).concat(P).map(([k,icon,name])=>({k,icon:`<b>${icon}</b>`,name,label:""})); },
   ring(q){ return this.keys(q); },
   foot(q,S){ const r=readEq(q,S.t), t=r.T[r.T.length-1]; if(isChem(q)) return !S.t.trim()?`Type the equation. The numbers move into place, so ${q.type==="half"?`Zn2+ becomes ${fm("Zn2+")}, and -> becomes →`:"H2O becomes H<sub>2</sub>O, and -> becomes →"}.`:!r.A.length?"Type -> when you are ready for the arrow.":"Type a number in front of a formula for its coefficient.";
@@ -362,7 +362,7 @@ const CSS=`
 .bld-box{width:64px;height:60px;padding:0;border:2px dashed #7d8a92;border-radius:10px;background:#fff}.bld-box.gone{display:none}.bld-eq.still{gap:4px 14px}.still .bld-side{min-height:44px}.bld-side.hot .bld-box{background:#e6f5f9}
 .bld-term{position:relative;display:inline-flex;align-items:center;gap:7px;min-height:60px;padding:6px 14px 6px 8px;border:1.5px solid var(--b-line);border-radius:8px;background:#fff;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.bld-term:is(:hover,:focus-within){border-color:var(--b-teal)}.bld-term.no{border-color:#c40000;background:#fde8e8}.bld-term.away{opacity:.3}
 .bld input{margin:0;border:2px solid #7d8a92;border-radius:8px;background:#fff;color:var(--b-ink);text-align:center;font:italic 400 20px/1.2 var(--b-math);padding:0 2px;box-shadow:none;min-width:0}.bld input:focus{outline:3px solid #a9dfea;outline-offset:0;border-color:var(--b-deep)}
-.bld-term .c{width:40px;height:40px}.bld-nz{display:inline-flex;align-items:center;gap:5px}.bld-nz>span{display:grid;gap:4px}.bld-term .n{width:54px;height:32px;font-size:18px}.bld-term .s{width:54px;height:48px;font:600 24px/1 "Inter",Arial,sans-serif}
+.bld-term .c{width:40px;height:40px}.bld-nz{display:inline-flex;align-items:center;gap:5px}.bld-nz>span{display:grid;gap:4px}.bld-term .n{width:54px;height:32px;font-size:18px}.bld-term .s{width:54px;height:48px;font:600 24px/1 "InterSupSub","Inter",Arial,sans-serif}
 .bld-x{position:absolute;right:-11px;top:-11px;width:24px;height:24px;padding:0!important;display:grid;place-items:center;border:1.5px solid #7d8a92;border-radius:50%;background:#fff}.bld-x::after{content:"";position:absolute;inset:-8px}.bld-x:hover,.no>.bld-x{border-color:#c40000;color:#c40000!important}.bld-x svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:3.5;stroke-linecap:round}
 .bld-sums{display:grid;justify-content:center;margin-top:18px;color:var(--b-ink);overflow-x:auto}
 .bld .bld-ice{display:grid;justify-items:center;gap:14px;min-width:0}.bld-ice p{margin:0;font-size:14px;color:#5f6b72;text-align:center}.bld-rx{font-size:20px;font-weight:600;color:var(--b-ink);text-align:center}
@@ -378,7 +378,7 @@ const CSS=`
 /* Medium: once something is on a side, the next box waits until the student points at that side, holds a tile, or taps the side */
 .bld-unit.more{opacity:0;transition:opacity .15s}.bld-side:is(:hover,.hot,.open)>.more,.bld-unit.more:focus-within,.armed .bld-unit.more{opacity:1}.bld-term>.bld-x{opacity:0}.bld-term:is(:hover,:focus-within,.no)>.bld-x{opacity:1}@media (hover:none){.bld-term>.bld-x{opacity:1}}
 .bld-box:hover{border-color:var(--b-deep);background:#e7f6f9}.bld-box{cursor:pointer}
-.bld .bld-sums table{width:auto;margin:0;border-collapse:collapse;font-size:16px;background:none}.bld .bld-sums :is(th,td){padding:4px 14px;border:0;border-top:1.5px solid var(--b-line);background:none;color:var(--b-ink);text-align:center;font-weight:600;font-size:16px;text-transform:none;letter-spacing:0;white-space:nowrap}.bld .bld-sums tr:first-child th{border-top:0;color:#5f6b72}.bld .bld-sums th:first-child{text-align:left}
+.bld .bld-sums table{width:auto;margin:0;border-collapse:collapse;font-size:16px;background:none}.bld .bld-sums :is(th,td){padding:4px 14px;border:0;border-top:1.5px solid var(--b-line);background:none;color:var(--b-ink);text-align:center;font-weight:600;font-size:16px;text-transform:none;letter-spacing:0;white-space:nowrap}.bld .bld-sums tr:first-child th{border-top:0;color:#5f6b72}.bld .bld-sums th:first-child{text-align:center}
 .bld-ring{position:fixed;z-index:9998;width:0;height:0}.bld-ring::before{content:"";position:absolute;left:calc(-1*var(--r));top:calc(-1*var(--r));width:calc(2*var(--r));height:calc(2*var(--r));border-radius:50%;background:rgba(245,250,251,.97);border:1.5px solid var(--b-line);box-shadow:0 8px 28px rgba(14,95,114,.24)}
 .bld .bld-ring button{position:absolute;transform:translate(-50%,-50%);width:var(--d);height:var(--d);padding:0;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--b-line);background:#fff;color:var(--b-ink)}.bld .bld-ring button:hover{border-color:var(--b-teal);background:#e7f6f9}.bld .bld-ring .mid{left:0;top:0;width:38px;height:38px;color:var(--b-deep)}.bld-ring b{font-size:15px;font-weight:600;letter-spacing:-.02em;line-height:1.15;text-align:center}.bld-ring b.bld-m{font-size:18px}.bld-ring svg{max-width:38px;max-height:30px}.bld-ring .mid svg,.bld-ring b>svg,.bld-keys svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.bld-ring .nz{font-size:16px}
 .bld-write{display:grid;gap:16px;width:100%;min-width:0;cursor:text}.bld-ink{position:relative;display:block;min-width:0;color:var(--b-ink)}.bld-ink.chem,.bld-ink.nuc{min-height:88px;padding:18px 12px 14px;border-bottom:2px solid #7d8a92;font-size:30px;line-height:1.7;font-weight:600}.bld-ink.on.chem,.bld-ink.on.nuc{border-color:var(--b-deep)}
@@ -407,7 +407,7 @@ function pad(host,o={}){ styles(); host.classList.add("bld");
   const fire=()=>o.onChange&&o.onChange(clone(S)), clear=()=>{ note=null; bad=null; done=false; };
   const U=()=>({uid,open,w,bad,done,sel,hot});
   const buttons=()=>{ $("[data-act=undo]").disabled=!past.length; $("[data-act=redo]").disabled=!next.length; $("[data-act=bin]").disabled=same(S,kind(q).start(q)); };
-  const footer=()=>{ bar.className="bld-bar"+(note?" "+note.c:""); const t=note?note.t:armed?({bohr:armed==="electron"?"Click an energy level.":"Click the board to add it.",ice:"Click a box."}[q.type]||"Click a dashed box to add it."):sel?"Press Delete to remove this electron, or drag it to another energy level.":kind(q).foot(q,S); if(foot.innerHTML!==t) foot.innerHTML=t; };
+  const footer=()=>{ bar.className="bld-bar"+(note?" "+note.c:""); const t=note?note.t:armed?(matchMedia("(pointer:coarse)").matches?"Tap ":"Click ")+({bohr:armed==="electron"?"an energy level.":"the board to add it.",ice:"a box."}[q.type]||"a dashed box to add it."):sel?"Press Delete to remove this electron, or drag it to another energy level.":kind(q).foot(q,S); if(foot.innerHTML!==t) foot.innerHTML=t; };
   function render(){ const a=document.activeElement, id=a&&host.contains(a)&&(a.id||a.dataset.add&&`[data-add="${a.dataset.add}"]`), at=a&&a.id&&a.selectionStart, to=a&&a.id&&a.selectionEnd; stage.innerHTML=kind(q).board(q,S,U()); const more=kind(q).extra; $(".bld-more").innerHTML=more?more.call(kind(q),q,S,U()):""; paint(); board.classList.toggle("armed",!!armed); host.querySelectorAll(".bld-tile").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.k===armed))); footer(); buttons();
     if(id&&!document.contains(a)){ const b=id[0]==="["?host.querySelector(id):document.getElementById(id); if(b){ b.focus({preventScroll:true}); if(at!=null&&b.setSelectionRange) b.setSelectionRange(at,to); } } }
   function tray(){ const L=kind(q).tiles(q); $(".bld-main").classList.toggle("solo",!L.length); $(".bld-tray").hidden=!L.length; $(".bld-tiles").innerHTML=L.map(t=>`<button type="button" data-tok class="bld-tile" data-k="${esc(t.k)}" aria-label="${t.name}" aria-pressed="false">${t.icon}${t.label?`<span>${t.label}</span>`:""}</button>`).join(""); fitCards(); }
@@ -469,7 +469,7 @@ function pad(host,o={}){ styles(); host.classList.add("bld");
     if(e.key==="Escape"&&!ring.hidden){ closeRing(); return; }
     if(f&&kind(q)===WRITE&&(e.ctrlKey||e.metaKey)&&/^[zy]$/i.test(e.key)){ e.preventDefault(); if(/y/i.test(e.key)||e.shiftKey) back(next,past); else back(past,next); return; }
     if(f) return; if(e.key==="Escape"&&(armed||sel)){ armed=null; sel=null; render(); } else if((e.key==="Delete"||e.key==="Backspace")&&sel) cut(); else if((e.ctrlKey||e.metaKey)&&/^[zy]$/i.test(e.key)){ e.preventDefault(); if(/y/i.test(e.key)||e.shiftKey) back(next,past); else back(past,next); } });
-  /* the number boxes of a Bohr model. They are only drawn again when a level is added or removed, so a student who goes from box to box keeps the cursor */
+  /* the number boxes of a Bohr Model. They are only drawn again when a level is added or removed, so a student who goes from box to box keeps the cursor */
   const sync=f=>{ if(host.querySelectorAll(".bld-ct [data-f^=e]").length!==S.e.length){ setTimeout(()=>{ if(host.isConnected&&!drag) render(); },0); return; } host.querySelectorAll(".bld-ct").forEach(r=>{ const i=r.querySelector("input"), k=i.dataset.f, v=k==="l"?S.e.length:k[0]==="e"?S.e[+k.slice(1)]:S[k]; if(i!==document.activeElement||k===f) i.value=v; r.querySelector("button").disabled=!v; }); };
   const cut=()=>{ const i=sel&&sel[0]; sel=null; if(i!=null) edit(()=>{ if(S.e[i]) S.e[i]--; }); };
   host.addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||!host.contains(b)) return; const act=b.dataset.act;

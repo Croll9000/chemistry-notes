@@ -7,11 +7,11 @@
 <title>Matter Unit Practice</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=8578857e28">
-<link rel="stylesheet" href="folds.css?v=c8eb89716c">
-<link rel="stylesheet" href="boxes.css?v=ea099599a5">
-<link rel="stylesheet" href="setup.css?v=b36d55cbda">
-<link rel="stylesheet" href="math-line.css?v=927ce490e0">
+<link rel="stylesheet" href="site.css?v=402934d4a7">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
+<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
+<link rel="stylesheet" href="setup.css?v=e87dd22e6b">
+<link rel="stylesheet" href="math-line.css?v=c3c2145db8">
 </head>
 <body>
 <style>
@@ -68,11 +68,11 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=28234aecaf"></script>
-<script src="title-cards.js?v=4c41794b3e"></script>
-<script src="folds.js?v=6d3a58032a"></script>
-<script src="math-line.js?v=0de38dbe3b"></script>
-<script src="setup.js?v=d06b56227c"></script>
+<script src="site.js?v=f6dfba6728"></script>
+<script src="title-cards.js?v=24842320a0"></script>
+<script src="folds.js?v=168e55ef28"></script>
+<script src="math-line.js?v=bb5dccd09f"></script>
+<script src="setup.js?v=5a2051442d"></script>
 <script>(function(){
 
 const A=AS, U=A.U1;
@@ -180,7 +180,7 @@ const sh=(hex,k)=>{ const n=parseInt(hex.slice(1),16); let r=n>>16,g=n>>8&255,b=
     if(s.fes) macro+=Array.from({length:70},(_,i)=>{ const r=U.rng(i+40), x=100+r()*170, y=185+r()*95; return i%2? `<circle cx="${x}" cy="${y}" r="3" fill="#ffd200" stroke="#b8a000" stroke-width=".8"/>` : `<rect x="${x}" y="${y}" width="7" height="2.5" fill="#4b5157" transform="rotate(${r()*180} ${x} ${y})"/>`; }).join("");
     macro+=T(180,330,s.n,{fs:14});
     A.$("#cl-macro").innerHTML=macro; A.$("#cl-defs").innerHTML=`<g id="cl-part"><rect width="640" height="340" fill="#fdfefe"/>${s.layer(box.reg)}</g>`;
-    if(!lens) lens=L.lens(svg,"cl-part",{r:110,k:2.4,tx:180,ty:(box.reg[1]+box.reg[3])/2,wx:500,wy:170,label:"particles (zoomed in)"}); else { lens.move(180,(box.reg[1]+box.reg[3])/2,500,170); lens.raise(); }
+    if(!lens) lens=L.lens(svg,"cl-part",{r:110,k:2.4,tx:180,ty:(box.reg[1]+box.reg[3])/2,wx:500,wy:140,low:26,label:"particles (zoomed in)"}); else { lens.move(180,(box.reg[1]+box.reg[3])/2,500,140); lens.raise(); }
     A.$("#cl-name").textContent=s.n;
     const O=A.$("#cl-o"); O.innerHTML=Object.entries(NAME).map(([k,t])=>`<button type="button" data-k="${k}">${t}</button>`).join("");
     A.$$("button",O).forEach(b=>b.addEventListener("click",()=>{ if(done) return; if(b.dataset.k===cur.k){ done=true; b.classList.add("right"); g.win(); g.msg(`✔ ${NAME[cur.k]}. ${cur.why}`,"good"); } else { b.classList.add("wrong"); g.lose(); g.msg("Look at the zoom window. Are all the particles the same? If yes, it’s a pure substance (element or compound). If not, it’s a mixture: are the different particles spread evenly?","bad"); } })); }
@@ -291,14 +291,14 @@ const sh=(hex,k)=>{ const n=parseInt(hex.slice(1),16); let r=n>>16,g=n>>8&255,b=
     fig:tbl("Figure 1: Substances in Seawater",["Substance","Formula","Boiling Point at 1 atm (°C)"],[["Water","H₂O","100"],["Sodium chloride","NaCl","1465"],["Magnesium chloride","MgCl₂","1412"]]),
     qs:[{type:"mc",stem:"Seawater is classified as",choices:["an element","a compound","a homogeneous mixture","a heterogeneous mixture"],ans:3,explain:"The salts are dissolved evenly in the water: a solution, which is a homogeneous mixture."},
         {type:"mc",stem:"Which row identifies the separation method described in the passage and the property it is based on?",table:tbl("",["Row","Method","Property"],[["(1)","filtration","particle size"],["(2)","filtration","boiling point"],["(3)","distillation","particle size"],["(4)","distillation","boiling point"]]),choices:["","","",""],ans:4,explain:"Boiling the water and condensing the vapor is distillation. It works because water boils at a much lower temperature than the salts."},
-        {type:"cr",stem:"Using Figure 1, explain why the salts are left behind when the seawater is boiled.",parts:["Explanation"],model:["Water boils at 100 °C, but the salts boil at over 1400 °C, so only the water turns to vapor at the temperature used."],noCredit:"“The salt is heavier” or “the salt is a solid” without comparing boiling points."}]},
+        {type:"cr",stem:"Using Figure 1, explain why the salts are left behind when the seawater is boiled.",parts:["Explanation"],model:["Water boils at 100 °C, but the salts boil at over 1,400 °C, so only the water turns to vapor at the temperature used."],noCredit:"“The salt is heavier” or “the salt is a solid” without comparing boiling points."}]},
    {title:"Real Gold or Fool’s Gold?",intro:"<p>Pyrite, FeS₂, is a shiny yellow mineral that is often mistaken for gold. A student finds a shiny yellow nugget and measures its mass on a balance and its volume by water displacement. Figure 1 shows the student’s data. Figure 2 lists the densities of gold and pyrite.</p>",
     fig:tbl("Figure 1: Student Data",["Measurement","Value"],[["Mass of nugget","25.0 g"],["Initial water volume","20.0 mL"],["Final water volume","25.0 mL"]])+tbl("Figure 2: Densities",["Substance","Density (g/cm³)"],[["Gold, Au","19.3"],["Pyrite, FeS₂","5.0"]]),
     qs:[{type:"mc",stem:"What is the density of the nugget?",choices:["0.20 g/cm³","1.0 g/cm³","5.0 g/cm³","19.3 g/cm³"],ans:3,explain:"Volume = 25.0 mL − 20.0 mL = 5.0 mL = 5.0 cm³. D = 25.0 g ÷ 5.0 cm³ = 5.0 g/cm³."},
         {type:"cr",stem:"Make a claim identifying the nugget as gold or pyrite. Cite evidence from Figures 1 and 2 to support your claim.",parts:["Claim","Evidence"],model:["Claim: the nugget is pyrite.","Evidence: its density is 5.0 g/cm³, which matches pyrite (5.0 g/cm³) and not gold (19.3 g/cm³)."],noCredit:"A claim without the calculated density value, or evidence based on color."},
         {type:"mc",stem:"Pyrite is classified as a compound because it",choices:["contains only one kind of atom","has iron and sulfur chemically combined in a fixed ratio","can be separated by physical means","has a variable composition"],ans:2,explain:"FeS₂ always has 1 iron to 2 sulfur atoms, chemically bonded: a compound."}]},
    {title:"Making Maple Syrup",intro:"<p>In early spring, sap is collected from sugar maple trees in New York State. Sap is mostly water with about 2% sugar dissolved in it. The sap is boiled in large pans. As water vapor leaves the pans, the sugar becomes more concentrated. When the boiling syrup reaches about 104 °C, it is finished.</p>",
-    fig:`<div class="ft">Figure 1: Boiling Sap</div><svg width="300" height="150" viewBox="0 0 300 150" role="img" aria-label="A pan of sap over a fire with steam rising"><path d="M40 70h220v40H40z" fill="#e8c98b" stroke="#1b2328" stroke-width="2.5"/><path d="M44 80h212v26H44z" fill="#c8892b" opacity=".8"/>${[90,150,210].map(x=>`<path d="M${x} 62q-8-12 0-24t0-24" stroke="#9fd3f2" stroke-width="3" fill="none"/>`).join("")}<path d="M120 140c4-20 14-26 20-36 6 10 16 16 20 36z" fill="#F28C28"/><text x="150" y="128" font-family="Inter,Arial" font-size="0">.</text></svg>`,
+    fig:`<div class="ft">Figure 1: Boiling Sap</div><svg width="300" height="150" viewBox="0 0 300 150" role="img" aria-label="A pan of sap over a fire with steam rising"><path d="M40 70h220v40H40z" fill="#e8c98b" stroke="#1b2328" stroke-width="2.5"/><path d="M44 80h212v26H44z" fill="#c8892b" opacity=".8"/>${[90,150,210].map(x=>`<path d="M${x} 62q-8-12 0-24t0-24" stroke="#9fd3f2" stroke-width="3" fill="none"/>`).join("")}<path d="M120 140c4-20 14-26 20-36 6 10 16 16 20 36z" fill="#F28C28"/><text x="150" y="128" font-family="InterSupSub,Inter,Arial" font-size="0">.</text></svg>`,
     qs:[{type:"mc",stem:"Which phase change happens to the water in the sap as the sap boils?",choices:["melting","freezing","vaporization","condensation"],ans:3,explain:"Liquid water becomes water vapor: vaporization."},
         {type:"mc",stem:"Which statement describes the energy change of the water as it boils?",choices:["Energy is absorbed, so the change is endothermic.","Energy is absorbed, so the change is exothermic.","Energy is released, so the change is endothermic.","Energy is released, so the change is exothermic."],ans:1,explain:"Boiling requires energy to separate the particles: energy is absorbed (endothermic)."},
         {type:"mc",stem:"Boiling sap to make syrup is a physical change because",choices:["a new substance with a new formula forms","the sugar reacts with oxygen","the water changes phase but is still H₂O","the sap changes color"],ans:3,explain:"Removing water by boiling does not change any substance’s identity."}]},
@@ -307,7 +307,7 @@ const sh=(hex,k)=>{ const n=parseInt(hex.slice(1),16); let r=n>>16,g=n>>8&255,b=
     qs:[{type:"mc",stem:"Which phase change does dry ice undergo?",choices:["melting","sublimation","deposition","condensation"],ans:2,explain:"Solid directly to gas: sublimation."},
         {type:"mc",stem:"Which row describes the changes in the CO₂ particles as dry ice changes to a gas?",table:tbl("",["Row","Distance Between Particles","Attractions Between Particles"],[["(1)","decreases","increase"],["(2)","decreases","decrease"],["(3)","increases","increase"],["(4)","increases","decrease"]]),choices:["","","",""],ans:4,explain:"In a gas the particles are far apart and the attractions between them are overcome (much weaker)."},
         {type:"mc",stem:"The white fog forms when water vapor in the air",choices:["melts","sublimes","condenses","boils"],ans:3,explain:"Water vapor (gas) cooling into liquid droplets is condensation."}]},
-   {title:"Rust on a Steel Bridge",intro:"<p>Steel bridges are mostly iron. When iron is exposed to oxygen and water, it slowly forms rust, a reddish-brown compound called iron(III) oxide, Fe₂O₃. Painting a bridge keeps the oxygen and water away from the iron.</p>",
+   {title:"Rust on a Steel Bridge",intro:"<p>Steel bridges are mostly iron. When iron is exposed to oxygen and water, it slowly forms rust, a reddish-brown compound called iron (III) oxide, Fe₂O₃. Painting a bridge keeps the oxygen and water away from the iron.</p>",
     fig:"",
     qs:[{type:"mc",stem:"The formation of rust is a chemical change because",choices:["the iron changes shape","the iron gets wet","the iron changes phase","a new substance, Fe₂O₃, is formed"],ans:4,explain:"A new compound with a different formula forms: a chemical change."},
         {type:"mc",stem:"The ability of iron to react with oxygen to form rust is",choices:["a chemical property","a physical property","an extensive property","a phase change"],ans:1,explain:"Describing how a substance reacts is a chemical property."},

@@ -7,17 +7,18 @@
 <title>Substitution</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=8578857e28">
-<link rel="stylesheet" href="lewis-builder.css?v=d5b9f1084a">
-<link rel="stylesheet" href="organic-builder.css?v=3a71c237e9">
-<link rel="stylesheet" href="work.css?v=9014780269">
-<link rel="stylesheet" href="organic-steps.css?v=af1c2930ee">
-<link rel="stylesheet" href="boxes.css?v=ea099599a5">
+<link rel="stylesheet" href="site.css?v=402934d4a7">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
+<link rel="stylesheet" href="lewis-builder.css?v=45c4422d07">
+<link rel="stylesheet" href="organic-builder.css?v=b56de31283">
+<link rel="stylesheet" href="work.css?v=e89cf371c0">
+<link rel="stylesheet" href="organic-steps.css?v=3898d7538e">
+<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
 <main class="wrap">
   <section class="hero">
-    <div class="hero-t"><span class="eyebrow">Organic Chemistry · Organic Reactions</span><h1>Substitution</h1><p>A saturated molecule has no double bond to open. The only way in for a new atom is to push a hydrogen out.</p>
+    <div class="hero-t"><span class="eyebrow">Organic Chemistry · Organic Reactions</span><h1>Substitution</h1><p>In a substitution reaction, a hydrogen atom on a saturated molecule is replaced by another atom.</p>
     <div class="pe-chips"></div></div>
     <div class="hero-art" id="hero"></div>
   </section>
@@ -34,7 +35,7 @@
     <div class="body">
       <div class="prose"><p>An alkane is saturated: every carbon already has four single bonds, and there is no double bond to open. The only way to bring in a new atom is to remove one that is already there. In a <span class="def">substitution</span> reaction, one atom replaces a hydrogen on a saturated hydrocarbon. When ethane reacts with chlorine in the presence of ultraviolet light, one Cl atom takes the place of an H, and the H leaves with the other Cl atom as HCl.</p>
 <div class="pr-slot" data-fig="0"></div>
-<span class="kr">Substitution gives two products: the substituted organic molecule and a small molecule such as HCl.</span> Benzene also reacts by substitution instead of addition, because adding atoms would destroy its stable ring of shared electrons. Benzene reacts with bromine only when an iron(III) bromide catalyst is present.</div><!--/prose-->
+<span class="kr">Substitution gives two products: the substituted organic molecule and a small molecule such as HCl.</span> Benzene also reacts by substitution instead of addition, because adding atoms would destroy its stable ring of shared electrons. Benzene reacts with bromine only when an iron (III) bromide catalyst is present.</div><!--/prose-->
 <ul>
         <li><span class="def">Substitution</span> – one atom replaces a hydrogen on a saturated hydrocarbon.</li>
         <li><span class="kr">Saturated + halogen → halide + hydrogen halide (two products).</span></li>
@@ -113,12 +114,14 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=28234aecaf"></script>
-<script src="lewis-builder.js?v=5a5a29a375"></script>
-<script src="organic-builder.js?v=8bb1dc2cfb"></script>
-<script src="work.js?v=0369c57f3d"></script><script>AS.WORK.use()</script>
-<script src="organic-steps.js?v=6a6d558654"></script>
-<script src="reaction-motion.js?v=f69c9ad728"></script>
+<script src="site.js?v=f6dfba6728"></script>
+<script src="title-cards.js?v=24842320a0"></script>
+<script src="folds.js?v=168e55ef28"></script>
+<script src="lewis-builder.js?v=1662e2e618"></script>
+<script src="organic-builder.js?v=5a027f1939"></script>
+<script src="work.js?v=0e600ea45c"></script><script>AS.WORK.use()</script>
+<script src="organic-steps.js?v=fdee3d39b9"></script>
+<script src="reaction-motion.js?v=9e71756508"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -139,7 +142,7 @@ O.RxLevels(A.$("#lv-host"),{
   hint:(t,m)=>{ const c=O.count(m), w=O.count(O.from(t.all[0][0])), X=t.all[1][0], n=X==="Br"?"bromine":"chlorine", other=["O","N","F","Cl","Br","I"].find(e=>e!==X&&c[e]);
    if(other) return "Your drawing has an atom that is not in the reactants."; if(!c.C) return c[X]===2?`That is the ${n} molecule from the reactants. Its two atoms end up in different products.`:"Draw each product only once.";
    if(c.C!==w.C) return `The carbon chain does not get longer or shorter. Count the carbon atoms in the reactant.`; if(!c[X]) return `That is the hydrocarbon from the reactants. One ${n} atom has to take the place of an H.`; if(c[X]>1) return `Only one ${n} atom joins the chain. The other one leaves with the H.`;
-   if(c.H!==w.H) return "Every bond in the carbon chain stays a single bond."; return O.formula(m,false)===O.formula(O.from(t.all[0][0]),false)&&t.all[0][1].startsWith("2-")?"The atoms are right, but look at which carbon holds the bromine. Bromine mostly replaces an H on the carbon with the fewest H atoms.":"Draw each product only once."; }}});
+   if(c.H!==w.H) return "Every bond in the carbon chain stays a single bond."; if(m.atoms.some((a,i)=>a.el==="C"&&m.bonds.filter(b=>(b.a===i||b.b===i)&&m.atoms[b.a===i?b.b:b.a].el==="C").length>2)) return "Your carbon chain has a branch, but the chain in the reactant is straight. The carbon atoms stay joined in the same order."; return O.formula(m,false)===O.formula(O.from(t.all[0][0]),false)&&t.all[0][1].startsWith("2-")?"The atoms are right, but look at which carbon holds the bromine. Bromine mostly replaces an H on the carbon with the fewest H atoms.":"Draw each product only once."; }}});
 O.cite(["Uses of chloromethane, including silicones: Agency for Toxic Substances and Disease Registry, <a href=\"https://www.atsdr.cdc.gov/toxprofiles/tp106-c5.pdf\" target=\"_blank\" rel=\"noopener\">Toxicological Profile for Chloromethane, Chapter 5</a>.", "Uses of chloroform, including HCFC-22 and nonstick coatings: Agency for Toxic Substances and Disease Registry, <a href=\"https://www.atsdr.cdc.gov/toxprofiles/tp6-c5.pdf\" target=\"_blank\" rel=\"noopener\">Toxicological Profile for Chloroform, Chapter 5</a>.", "Products of propane and bromine: Chemistry LibreTexts, <a href=\"https://chem.libretexts.org/Bookshelves/Organic_Chemistry/Supplemental_Modules_(Organic_Chemistry)/Alkanes/Reactivity_of_Alkanes/Halogenation_of_Alkanes\" target=\"_blank\" rel=\"noopener\">Halogenation of Alkanes</a>."]);
 A.VocabCheck(A.$("#vc-host"),[{"s": "One atom replacing a hydrogen on a saturated hydrocarbon is ___.", "a": "substitution"}, {"s": "Substitution of an alkane with a halogen needs ___ light.", "a": "ultraviolet"}, {"s": "Besides the organic product, substitution with Cl<sub>2</sub> makes ___.", "a": "HCl"}]);
 A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Given the reaction: C<sub>2</sub>H<sub>6</sub> + Cl<sub>2</sub> → C<sub>2</sub>H<sub>5</sub>Cl + HCl. What type of reaction is represented?", "choices": ["addition", "esterification", "polymerization", "substitution"], "ans": 4, "explain": "Cl replaces an H on a saturated hydrocarbon."}, {"type": "mc", "stem": "Which products form when methane reacts with chlorine in ultraviolet light?", "choices": ["CH<sub>3</sub>Cl and HCl", "CH<sub>2</sub>Cl<sub>2</sub> and H<sub>2</sub>", "CH<sub>4</sub>Cl<sub>2</sub> only", "C and HCl"], "ans": 1, "explain": "One Cl swaps in for one H; the H leaves as HCl."}, {"type": "mc", "stem": "Which hydrocarbon reacts with Br<sub>2</sub> by substitution?", "choices": ["ethene", "propene", "ethane", "ethyne"], "ans": 3, "explain": "Ethane is saturated."}, {"type": "mc", "stem": "Why can an alkane not undergo an addition reaction?", "choices": ["It has no double or triple bond to open.", "It has no hydrogen atoms.", "It is ionic.", "It contains oxygen."], "ans": 1, "explain": "Alkanes are saturated."}, {"type": "mc", "stem": "Propane, C<sub>3</sub>H<sub>8</sub>, reacts with chlorine, Cl<sub>2</sub>, in ultraviolet light. Which pair of formulas represents the products?", "choices": ["C<sub>3</sub>H<sub>8</sub>Cl<sub>2</sub> only", "C<sub>3</sub>H<sub>7</sub>Cl and HCl", "C<sub>3</sub>H<sub>6</sub>Cl<sub>2</sub> and H<sub>2</sub>", "C<sub>3</sub>H<sub>7</sub>Cl and H<sub>2</sub>"], "ans": 2, "why": ["One product means that atoms were added. Does propane have a double bond to open?", "", "Two H atoms can’t leave as H<sub>2</sub>. What does the H bond to?", "The organic product is right. What happens to the second Cl atom?"], "explain": "One H is replaced, and it leaves with the other Cl atom."}, {"type": "mc", "stem": "Given the incomplete equation: C<sub>2</sub>H<sub>6</sub> + Br<sub>2</sub> → X + HBr. Which formula represents X?", "choices": ["C<sub>2</sub>H<sub>6</sub>Br<sub>2</sub>", "C<sub>2</sub>H<sub>4</sub>Br<sub>2</sub>", "C<sub>2</sub>H<sub>5</sub>Br", "C<sub>2</sub>H<sub>4</sub>"], "ans": 3, "why": ["Count the Br atoms. One of them is already in HBr.", "Count the H and Br atoms on both sides.", "", "X has to hold the second Br atom."], "explain": "2 C, 6 − 1 = 5 H, and 2 − 1 = 1 Br are left for X."}, {"type": "cr", "stem": "Ethane reacts with bromine, Br<sub>2</sub>, in ultraviolet light. Write the formulas of both products.", "parts": ["Products"], "model": ["C<sub>2</sub>H<sub>5</sub>Br (bromoethane) and HBr."], "noCredit": "Giving only one product, or C<sub>2</sub>H<sub>6</sub>Br<sub>2</sub>."}, {"type": "cr", "stem": "Methane reacts with excess chlorine in ultraviolet light, and one of the products is CH<sub>2</sub>Cl<sub>2</sub>. State how many hydrogen atoms were replaced in each methane molecule, and write the formula of the other product.", "parts": ["Number of H atoms and other product"], "model": ["Two H atoms were replaced, and the other product is HCl."], "noCredit": "Writing H<sub>2</sub> as the other product."}]);

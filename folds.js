@@ -1,12 +1,12 @@
 /* folds.js: labs, simulations, games, animations and practice stay closed, so a page opens as its notes.
 
-   Each closed activity shows its badge, its name, its purpose and an Open button. The first time it opens in a visit, a title
-   card plays for a few seconds. A click, Enter, Space or Esc skips it. The Learning Check is closed too, without a card.
+   Each closed activity shows its badge, its name, its objective and an Open button. The first time it opens in a visit, a title
+   card with the same objective plays for a few seconds. A click, Enter, Space or Esc skips it. The Learning Check is closed too, without a card.
    Load folds.css in the head, and title-cards.js and then folds.js after site.js.
 
-   AS.CARDS["page#id"] = {p: purpose, art: t => the inside of a 360 x 220 SVG}   t = seconds since the card opened
-     say  what the card tells students. Left out: the card repeats the purpose
-     p    left out: the activity's own purpose box is used
+   AS.CARDS["page#id"] = {p: objective, art: t => the inside of a 360 x 220 SVG}   t = seconds since the card opened
+     p    one sentence that starts with a verb, like the objective of a lab: "Determine how temperature affects the rate of a reaction."
+          Left out: the activity's own purpose box is used
      art  left out: a copy of the activity's own picture is used
    Closing never removes anything, so a student's work is still there when the activity opens again.
    A link to an activity, or to anything inside it, opens it. AS.FOLD.open(element) does the same from code. */
@@ -20,7 +20,7 @@ const seenKey=s=>"as:card:"+slug+"#"+s.id, seen=s=>{ try{ return sessionStorage.
 const button=(words,name)=>{ const b=document.createElement("button"); b.type="button"; b.className="fold-b"; b.innerHTML=`<span>${words}</span>`; b.setAttribute("aria-label",name); return b; };
 const label=(b,open,name)=>{ b.setAttribute("aria-expanded",String(open)); b.setAttribute("aria-label",(open?"Close ":"Open ")+name); b.querySelector("span").textContent=open?"Close":"Open"; };
 const ownPurpose=s=>s.querySelector(".lab-purpose");
-const purpose=s=>{ const c=CARDS[slug+"#"+s.id]; if(c&&c.p) return c.p; const e=ownPurpose(s); if(!e) return ""; const m=e.innerHTML.match(/<b>\s*Purpose:\s*<\/b>\s*([\s\S]*?)(?=<br|<b>|<\/?div|$)/); return m?m[1].trim():""; };
+const purpose=s=>{ const c=CARDS[slug+"#"+s.id]; if(c&&c.p) return c.p; const e=ownPurpose(s); if(!e) return ""; const m=e.innerHTML.match(/<b>\s*(?:Purpose|Objective):\s*<\/b>\s*([\s\S]*?)(?=<br|<b>|<\/?div|$)/); return m?m[1].trim():""; };
 const title=s=>s.querySelector(".lab-h h3");
 
 /* a still copy of the largest picture in the activity */
@@ -28,12 +28,21 @@ function copy(s){ const L=[...s.querySelectorAll("svg,canvas")].map(e=>[e,e.getB
   const e=L[0]; if(e.tagName==="CANVAS"){ const c=document.createElement("canvas"); c.width=e.width; c.height=e.height; try{ c.getContext("2d").drawImage(e,0,0); }catch(x){ return null; } return c; }
   if(!e.getAttribute("viewBox")) return null; const c=e.cloneNode(true); c.querySelectorAll("[tabindex]").forEach(x=>x.removeAttribute("tabindex")); c.removeAttribute("tabindex"); c.removeAttribute("style"); c.setAttribute("preserveAspectRatio","xMidYMid meet"); return c; }
 
-function play(s,done){ const c=CARDS[slug+"#"+s.id]||{}, p=c.say||purpose(s), el=document.createElement("div"), still=calm(); el.className="tcard";
+/* a copied picture often has empty space for what comes later, so show only the part that has something in it */
+function crop(e){ if(!e.viewBox||!e.getScreenCTM) return; try{ const m=e.getScreenCTM().inverse(), v=e.viewBox.baseVal; let a=1e9,b=1e9,c=-1e9,d=-1e9;
+    const gone=x=>{ for(let n=x;n&&n!==e;n=n.parentNode){ const y=getComputedStyle(n); if(+y.opacity<.05||y.display==="none"||y.visibility==="hidden"||/^(defs|clipPath|mask|pattern|marker)$/.test(n.tagName)) return true; } return false; };
+    e.querySelectorAll("path,circle,ellipse,line,rect,text,polygon,polyline,image").forEach(x=>{ const r=x.getBoundingClientRect(); if(!r.width&&!r.height||gone(x)) return; const p=new DOMPoint(r.left,r.top).matrixTransform(m), q=new DOMPoint(r.right,r.bottom).matrixTransform(m);
+      if(x.tagName==="rect"&&q.x-p.x>v.width*.9&&q.y-p.y>v.height*.9) return; a=Math.min(a,p.x); b=Math.min(b,p.y); c=Math.max(c,q.x); d=Math.max(d,q.y); });
+    a=Math.max(a-8,v.x); b=Math.max(b-8,v.y); c=Math.min(c+8,v.x+v.width); d=Math.min(d+8,v.y+v.height); if(c-a<40||d-b<30) return;
+    /* a small picture is not blown up */ const w=Math.max(c-a,v.width/2.6), h=Math.max(d-b,v.height/2.6); e.setAttribute("viewBox",`${(a+c-w)/2} ${(b+d-h)/2} ${w} ${h}`); }catch(x){ /* the whole picture stays */ } }
+
+function play(s,done){ const c=CARDS[slug+"#"+s.id]||{}, p=purpose(s), el=document.createElement("div"), still=calm(); el.className="tcard";
   let pic=null; if(c.art){ pic=document.createElementNS("http://www.w3.org/2000/svg","svg"); pic.setAttribute("viewBox",`0 0 ${W} ${H}`); } else pic=copy(s);
-  el.innerHTML=`<div class="tc-art" aria-hidden="true"></div><div class="tc-words"><p class="tc-t">${title(s).innerHTML}</p><p class="tc-p">${p}</p></div><i class="tc-bar"></i>`;
+  el.innerHTML=`<div class="tc-art" aria-hidden="true"></div><div class="tc-words"><p class="tc-t">${title(s).innerHTML}</p><p class="tc-p"><b>Objective:</b> ${p}</p></div><i class="tc-bar"></i>`;
+  const copied=pic&&!c.art;
   if(pic) el.querySelector(".tc-art").append(pic); else { el.classList.add("no-art"); el.querySelector(".tc-art").remove(); }
   const skip=button("Skip","Skip to "+title(s).textContent.trim()); el.append(skip);
-  s.querySelector(".lab-h").after(el); skip.focus({preventScroll:true}); s.classList.add("carding");
+  s.querySelector(".lab-h").after(el); skip.focus({preventScroll:true}); s.classList.add("carding"); if(copied) crop(pic);
   /* long enough to read the purpose at an easy pace */
   const time=Math.max(4.5,2+(p.replace(/<[^>]+>/g,"").split(/\s+/).length)*.3), bar=el.querySelector(".tc-bar"); let last=performance.now(), t=0, over=false;
   const end=()=>{ if(over) return; over=true; document.removeEventListener("keydown",key,true); const had=el.contains(document.activeElement); el.classList.add("out"); setTimeout(()=>{ el.remove(); s.classList.remove("carding"); done(had); },still?0:280); };
@@ -53,7 +62,8 @@ function set(s,open,o={}){ const b=s.querySelector(":scope>.lab-h>.fold-b"), nam
   /* an activity without a card or a purpose opens right away */ if(o.now||seen(s)||!(CARDS[slug+"#"+s.id]||purpose(s))) return show(); see(s); play(s,had=>{ show(); if(had) b.focus({preventScroll:true}); }); }
 
 /* one wording: a purpose box in the activity says the same thing as its card */
-function same(s){ const c=CARDS[slug+"#"+s.id], own=ownPurpose(s); if(c&&c.p&&own&&!/Vocabulary/.test(own.textContent)) own.innerHTML="<b>Purpose:</b> "+c.p; }
+function same(s){ const c=CARDS[slug+"#"+s.id], own=ownPurpose(s); if(!own) return; if(c&&c.p&&!/Vocabulary/.test(own.textContent)) own.innerHTML="<b>Objective:</b> "+c.p;
+  /* a box that also lists vocabulary keeps the list */ else own.innerHTML=own.innerHTML.replace(/<b>\s*(?:Purpose|Objective):\s*<\/b>\s*([\s\S]*?)(?=<br|<b>|<\/?div|$)/,(m,t)=>"<b>Objective:</b> "+(c&&c.p||t)); }
 
 function lab(s){ if(s.classList.contains("fold")) return; const h=s.querySelector(":scope>.lab-h"); if(!h||!h.querySelector("h3")||h.querySelector(".tag.t-ref")) return;
   const br=s.previousElementSibling; if(br&&br.matches("p.bridge")) h.after(br);

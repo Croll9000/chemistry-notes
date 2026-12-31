@@ -7,9 +7,9 @@
 <title>Atomic Structure Unit Practice</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=8578857e28">
-<link rel="stylesheet" href="folds.css?v=c8eb89716c">
-<link rel="stylesheet" href="boxes.css?v=ea099599a5">
+<link rel="stylesheet" href="site.css?v=402934d4a7">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
+<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
 <main class="wrap">
@@ -49,9 +49,9 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=28234aecaf"></script>
-<script src="title-cards.js?v=4c41794b3e"></script>
-<script src="folds.js?v=6d3a58032a"></script>
+<script src="site.js?v=f6dfba6728"></script>
+<script src="title-cards.js?v=24842320a0"></script>
+<script src="folds.js?v=168e55ef28"></script>
 <script>(function(){
 
 const A=AS;
@@ -67,8 +67,8 @@ function write(){
   if(!r){ out.innerHTML='<span class="muted">Start typing…</span>'; rd.innerHTML=""; m.textContent=""; return; }
   if(r.error){ out.innerHTML="…"; rd.innerHTML=""; m.className="status bad"; m.textContent=r.error; return; }
   const e=r.el;
-  out.innerHTML=A.isoCard({A:r.A,Z:r.Z,sym:e.sym,charge:r.charge},!!r.A);
-  rd.innerHTML=`<div><b>Element</b><span>${e.name}</span></div><div><b>Protons</b><span>${r.p}</span></div><div><b>Neutrons</b><span>${r.n===null?"need A":r.n}</span></div><div><b>Electrons</b><span>${r.e}</span></div><div><b>Shell notation</b><span>${r.e>=0&&r.e<=20&&e.Z<=20?A.shellStr(A.simpleShells(r.e)):A.shellStr(A.ionShells(e.Z,r.charge))}</span></div>`;
+  out.innerHTML=A.isoCard({A:r.A,Z:r.Z,sym:e.sym,charge:r.charge},!!r.A&&(r.Z===null||r.Z===e.Z)&&r.A>=e.Z);
+  rd.innerHTML=`<div><b>Element</b><span>${e.name}</span></div><div><b>Protons</b><span>${r.p}</span></div><div><b>Neutrons</b><span>${r.n===null?"need A":r.n<0?"not possible":r.n}</span></div><div><b>Electrons</b><span>${r.e}</span></div><div><b>Shell notation</b><span>${r.e>=0&&r.e<=20&&e.Z<=20?A.shellStr(A.simpleShells(r.e)):A.shellStr(A.ionShells(e.Z,r.charge))}</span></div>`;
   const notes=[...r.warnings]; if(r.A===null) notes.push("Add a mass number in front to count neutrons.");
   if(r.hyphen) notes.push(`Hyphen notation converted; atomic number ${e.Z} comes from the periodic table.`);
   m.className="status"+(r.warnings.length?" bad":""); m.innerHTML=notes.join(" ")||"Looks good.";
@@ -79,9 +79,9 @@ W.set("27 13 Al 3+");
 (function(){
   const tbl=A.tbl;
   const spec=(rows)=>{ const PH=innerWidth<600, W=PH?370:560,x=nm=>80+(nm-400)/(700-400)*(W-100); let s=`<svg viewBox="0 0 ${W} ${rows.length*58+40}" width="${W}" role="img" aria-label="Bright-line spectra">`;
-    rows.forEach(([lab,lines],i)=>{ const y=10+i*58; s+=`<text x="${x(400)-6}" y="${y+26}" text-anchor="end" font-family="Inter,Arial" font-size="13" font-weight="700" fill="#1b2328">${lab}</text><rect x="${x(400)}" y="${y+8}" width="${x(700)-x(400)}" height="30" fill="#1b2328"/>`+lines.map(n=>`<rect x="${x(n)-1.5}" y="${y+8}" width="3" height="30" fill="#fff"/>`).join(""); });
-    const yb=10+rows.length*58; for(let n=400;n<=700;n+=PH?100:50) s+=`<line x1="${x(n)}" y1="${yb-12}" x2="${x(n)}" y2="${yb-6}" stroke="#1b2328"/><text x="${x(n)}" y="${yb+8}" text-anchor="middle" font-family="Inter,Arial" font-size="${PH?13:11}" fill="#1b2328">${n}</text>`;
-    return s+`<text x="${x(550)}" y="${yb+24}" text-anchor="middle" font-family="Inter,Arial" font-size="12" font-weight="700" fill="#1b2328">Wavelength (nm)</text></svg>`; };
+    rows.forEach(([lab,lines],i)=>{ const y=10+i*58; s+=`<text x="${x(400)-6}" y="${y+26}" text-anchor="end" font-family="InterSupSub,Inter,Arial" font-size="13" font-weight="700" fill="#1b2328">${lab}</text><rect x="${x(400)}" y="${y+8}" width="${x(700)-x(400)}" height="30" fill="#1b2328"/>`+lines.map(n=>`<rect x="${x(n)-1.5}" y="${y+8}" width="3" height="30" fill="#fff"/>`).join(""); });
+    const yb=10+rows.length*58; for(let n=400;n<=700;n+=PH?100:50) s+=`<line x1="${x(n)}" y1="${yb-12}" x2="${x(n)}" y2="${yb-6}" stroke="#1b2328"/><text x="${x(n)}" y="${yb+8}" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="${PH?13:11}" fill="#1b2328">${n}</text>`;
+    return s+`<text x="${x(550)}" y="${yb+24}" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="12" font-weight="700" fill="#1b2328">Wavelength (nm)</text></svg>`; };
   const H=[410,434,486,656], Na=[589], Li=[460,610,671], He=[447,471,492,502,588,668];
   const C=[
    {title:"The Isotopes of Chlorine",intro:"<p>Chlorine is used to disinfect drinking water in many New York communities. Naturally occurring chlorine is a mixture of two isotopes. Figure 1 lists the atomic mass and natural abundance of each isotope.</p>",
@@ -95,7 +95,7 @@ W.set("27 13 Al 3+");
     qs:[{type:"mc",stem:"Which two elements are in the mixture?",choices:["H and He","H and Na","He and Li","Li and Na"],ans:2,explain:"Every line of hydrogen (410, 434, 486, 656 nm) and the sodium line (589 nm) appear in the mixture, and no other lines do."},
         {type:"mc",stem:"The bright lines are produced when electrons",choices:["move from lower to higher energy levels and absorb energy","move from lower to higher energy levels and release energy","move from higher to lower energy levels and absorb energy","move from higher to lower energy levels and release energy"],ans:4,explain:"Light is emitted when excited electrons fall back from higher to lower energy levels, releasing energy."},
         {type:"cr",stem:"Explain why a bright-line spectrum can be used to identify an element.",parts:["Explanation"],model:["Each element has a unique set of electron energy levels, so its atoms emit light only at specific wavelengths, producing a unique pattern of lines."],noCredit:"“Each element has a different color” without mentioning the unique pattern or energy levels."}]},
-   {title:"Rutherford’s Gold Foil Experiment",intro:"<p>In 1911, scientists working with Ernest Rutherford aimed a beam of positively charged alpha particles at a very thin sheet of gold foil. A screen around the foil glowed wherever an alpha particle struck it. Figure 1 summarizes the results.</p>",
+   {title:"Rutherford’s Gold Foil Experiment",intro:"<p>In 1909, scientists working with Ernest Rutherford aimed a beam of positively charged alpha particles at a very thin sheet of gold foil. A screen around the foil glowed wherever an alpha particle struck it. Figure 1 summarizes the results.</p>",
     fig:tbl("Figure 1: Results",["Observation","How Often"],[["Alpha particles passed straight through the foil","nearly all"],["Alpha particles were deflected at small angles","a few"],["Alpha particles bounced almost straight back","very rare"]]),
     qs:[{type:"mc",stem:"Which conclusion is supported by the observation that nearly all of the alpha particles passed straight through the foil?",choices:["The atom is mostly empty space.","The atom has a positive nucleus.","Electrons are found in specific energy levels.","Atoms of the same element are identical."],ans:1,explain:"If most particles hit nothing, most of the atom must be empty space."},
         {type:"mc",stem:"Which row describes the nucleus, based on the results?",table:tbl("",["Row","Size of Nucleus","Charge of Nucleus"],[["(1)","small","positive"],["(2)","small","negative"],["(3)","large","positive"],["(4)","large","negative"]]),choices:["","","",""],ans:1,explain:"Only a few particles were deflected (small target), and they were pushed away from a positive alpha particle (like charges repel): small and positive."},
@@ -103,8 +103,8 @@ W.set("27 13 Al 3+");
    {title:"Sodium Atoms and Sodium Ions",intro:"<p>Sodium is a soft, very reactive metal. In table salt, sodium is found as positive sodium ions, Na⁺. A sodium ion forms when a sodium atom loses one electron. Figure 1 compares a sodium atom and a sodium ion.</p>",
     fig:tbl("Figure 1: A Sodium Atom and a Sodium Ion",["Particle","Protons","Electrons","Electron Shell Configuration"],[["Na atom","11","11","2-8-1"],["Na⁺ ion","11","?","?"]]),
     qs:[{type:"mc",stem:"Which row shows the number of electrons and the electron shell configuration of the Na⁺ ion?",table:tbl("",["Row","Electrons","Configuration"],[["(1)","10","2-8"],["(2)","10","2-8-1"],["(3)","12","2-8-2"],["(4)","11","2-8"]]),choices:["","","",""],ans:1,explain:"Losing 1 electron leaves 10 electrons: 2-8. The outermost electron is the one lost."},
-        {type:"mc",stem:"The Na⁺ ion has the same electron configuration as an atom of",choices:["Mg","Ne","Ar","K"],ans:2,explain:"Neon has 10 electrons: 2-8. The ion now has a stable, full outer shell like a noble gas."},
-        {type:"mc",stem:"How many valence electrons does a neutral sodium atom have?",choices:["1","2","8","11"],ans:1,explain:"2-8-1: one electron in the outermost shell."},
+        {type:"mc",stem:"The Na⁺ ion has the same electron configuration as an atom of",choices:["Mg","Ne","Ar","K"],ans:2,explain:"Neon has 10 electrons: 2-8. The ion now has a stable, full outer energy level like a noble gas."},
+        {type:"mc",stem:"How many valence electrons does a neutral sodium atom have?",choices:["1","2","8","11"],ans:1,explain:"2-8-1: one electron in the outermost energy level."},
         {type:"cr",stem:"Explain why the sodium ion has a 1+ charge.",parts:["Explanation"],model:["It has 11 protons (positive) but only 10 electrons (negative), so there is one more positive charge than negative charge."],noCredit:"“It lost an electron” without comparing protons and electrons."}]}
   ];
   A.RegentsSet(A.$("#h-reg"),C,{n:2});

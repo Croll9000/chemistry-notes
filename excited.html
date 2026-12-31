@@ -7,9 +7,9 @@
 <title>Ground/Excited States</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=8578857e28">
-<link rel="stylesheet" href="folds.css?v=c8eb89716c">
-<link rel="stylesheet" href="boxes.css?v=ea099599a5">
+<link rel="stylesheet" href="site.css?v=402934d4a7">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
+<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
 <style>
@@ -29,7 +29,7 @@
 </style>
 <main class="wrap">
   <section class="hero">
-    <div class="hero-t"><span class="eyebrow">Atomic Structure · 14</span><h1>Ground/Excited States</h1><p>Electrons absorb energy and jump to higher energy levels. When they fall back, they give that energy off as light.</p><div class="pe-chips"><span>HS-PS1-1</span><span>HS-PS4-4</span><span>PS1.A</span></div></div>
+    <div class="hero-t"><span class="eyebrow">Atomic Structure · 14</span><h1>Ground/Excited States</h1><p>Electrons absorb energy and jump to higher energy levels (shells). When they fall back, they give that energy off as light.</p><div class="pe-chips"><span>HS-PS1-1</span><span>HS-PS4-4</span><span>PS1.A</span></div></div>
     <div class="hero-art" id="hero"></div>
   </section>
 
@@ -69,7 +69,7 @@
 <p>Electrons can absorb energy from their surroundings in the form of light or heat. After absorbing this energy, they move into a <span class="kr">higher energy level</span>. This is referred to as an <span class="kr">excited state</span>.</p>
       <ul><li><span class="def">Excited State</span> – A configuration in which electrons occupy <span class="fixed" data-orig="high energy levels than the ground state" data-why="Comparative: higher.">higher energy levels</span> than the ground state.</li></ul>
       <div class="center" id="x-art"></div>
-      <div class="center"><div class="callout">Notice how after absorbing light (energy) an electron in the 2<sup>nd</sup> shell “jumped” into the 3<sup>rd</sup> shell (light teal glow). The dotted circle shows the spot it left. This means that the atom/electron are in an excited state. They possess more energy than they did in the ground state.</div></div>
+      <div class="center"><div class="callout">Notice how after absorbing light (energy) an electron in the 2<sup>nd</sup> energy level “jumped” into the 3<sup>rd</sup> energy level (light teal glow). The dotted circle shows the spot it left. This means that the atom/electron are in an excited state. They possess more energy than they did in the ground state.</div></div>
       <p class="added muted" style="padding:4px 6px">An excited state has the same total number of electrons as the ground state. Only their arrangement changes: at least one electron is in a higher level than it needs to be.</p>
     </div>
   </section>
@@ -108,7 +108,7 @@
 <p class="pr-def"><span class="def">Ionization</span> – process by which an atom loses electrons and acquires a positive charge.</p>
 <div class="pr-slot" data-fig="0"></div>
 <div class="pr-slot" data-fig="1"></div>
-<p>The outermost electron is always the one removed first, since it is the farthest from the nucleus and the most weakly attracted to it. Atoms whose outer electrons are held weakly, such as the group 1 metals, have low ionization energies and form positive ions easily.</p>
+<p>The outermost electron is always the one removed first, since it is the farthest from the nucleus and the most weakly attracted to it. Atoms whose outer electrons are held weakly, such as the Group 1 metals, have low ionization energies and form positive ions easily.</p>
 <p>Many household smoke detectors depend on ionization. They contain a tiny amount of the element americium, which gives off radiation that knocks electrons off the molecules of air inside a small chamber. The ions that are left allow a small electric current to flow through the air. When smoke drifts into the chamber, it gets in the way of the current, and the alarm sounds.</p></div><!--/prose-->
 <p>Sometimes an electron can absorb so much energy that it doesn’t just jump up in energy level, it leaves the atom completely. If this happens, the atom loses <span class="fixed" data-orig="loses and electron" data-why="Typo.">an</span> electron and acquires a net positive charge. This process is called ionization.</p>
       <ul><li><span class="def">Ionization</span> – process by which an atom loses electrons and acquires a positive charge.</li><li class="added">The smallest amount of energy that removes the outermost electron is called the <span class="kr">ionization energy</span>.</li></ul>
@@ -149,12 +149,12 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=28234aecaf"></script>
-<script src="title-cards.js?v=4c41794b3e"></script>
-<script src="folds.js?v=6d3a58032a"></script>
-<script src="particle-kit.js?v=8d5be8597f"></script>
-<script src="answer-builders.js?v=bdb7e615ca"></script>
-<script src="answer-questions.js?v=f862ec96b9"></script>
+<script src="site.js?v=f6dfba6728"></script>
+<script src="title-cards.js?v=24842320a0"></script>
+<script src="folds.js?v=168e55ef28"></script>
+<script src="particle-kit.js?v=5c6f16656c"></script>
+<script src="answer-builders.js?v=df52643af3"></script>
+<script src="answer-questions.js?v=4243db9d42"></script>
 <script>(function(){
 
 const A=AS;
@@ -169,7 +169,7 @@ A.$("#g-art").innerHTML=A.bohrSVG({p:12,n:12,shells:[2,8,2],size:280})+A.iso({A:
   const a=A.eAngle(1,7,8), ex=g.cx+g.rings[1]*Math.cos(a), ey=g.cy+g.rings[1]*Math.sin(a)+oy;
   const strip=t=>t.replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"");
   const sx=W-10, sy=22, L=Math.hypot(ex-sx,ey-sy), d=g.er+5, tx=ex+(sx-ex)/L*d, ty=ey+(sy-ey)/L*d;
-  const left=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="Ground state magnesium: a photon hits one electron in the second energy level"><svg x="0" y="${oy}" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}" overflow="visible">${strip(A.bohrSVG({p:12,n:12,shells:[2,8,2],size:S,watch:(i,j)=>i===1&&j===7}))}</svg>${wavy(sx,sy,tx,ty,"#e0a400")}<text x="${W-4}" y="${sy+28}" text-anchor="end" font-family="Inter,Arial" font-size="14" font-weight="800" fill="#8a4b00">photon</text><text x="${W-4}" y="${sy+44}" text-anchor="end" font-family="Inter,Arial" font-size="12.5" fill="#8a4b00">(light energy)</text></svg>`;
+  const left=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="Ground state magnesium: a photon hits one electron in the second energy level"><svg x="0" y="${oy}" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}" overflow="visible">${strip(A.bohrSVG({p:12,n:12,shells:[2,8,2],size:S,watch:(i,j)=>i===1&&j===7}))}</svg>${wavy(sx,sy,tx,ty,"#e0a400")}<text x="${W-4}" y="${sy+28}" text-anchor="end" font-family="InterSupSub,Inter,Arial" font-size="14" font-weight="800" fill="#8a4b00">photon</text><text x="${W-4}" y="${sy+44}" text-anchor="end" font-family="InterSupSub,Inter,Arial" font-size="12.5" fill="#8a4b00">(light energy)</text></svg>`;
   A.$("#x-art").innerHTML=`<div class="col">${left}<i class="math">Ground state configuration: 2-8-2</i></div>${arrowLbl("Energy absorbed","#EE7008")}<div class="col">${A.bohrSVG({p:12,n:12,shells:[2,7,3],size:240,ghost:{shell:1},jumpTo:{shell:2,idx:2},watch:(i,j)=>i===2&&j===2})}<i class="math">Excited state configuration: 2-7-3</i></div>`;
 })();
 /* photon: a wavy arrow with a long, calm wavelength */
@@ -188,8 +188,8 @@ function wavy(x1,y1,x2,y2,col,amp=6,wl=26){ const dx=x2-x1, dy=y2-y1, L=Math.hyp
     let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="${step===1?"An electron absorbs a photon and jumps from energy level 2 to energy level 3":"The electron falls from energy level 3 back to energy level 2 and gives off a photon"}"><svg x="0" y="${H-S-6}" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}" overflow="visible">${inner.replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"")}</svg>`;
     const oy=H-S-6;
     const toward=(px,py,qx,qy,d)=>{ const L=Math.hypot(qx-px,qy-py); return [px+(qx-px)/L*d, py+(qy-py)/L*d]; };
-    if(step===1){ const [ax,ay]=toward(x1,y1+oy,W-10,150,g.er+5); s+=wavy(W-10,150,ax,ay,"#e0a400")+`<text x="${W-6}" y="182" text-anchor="end" font-family="Inter,Arial" font-size="14" font-weight="800" fill="#8a4b00">energy absorbed</text>`; }
-    else { const [ax,ay]=toward(x2,y2+oy,W-10,34,g.er+8); s+=wavy(ax,ay,W-10,34,"#e00000")+`<text x="${W-6}" y="16" text-anchor="end" font-family="Inter,Arial" font-size="14" font-weight="800" fill="#c40000">light given off</text>`; }
+    if(step===1){ const [ax,ay]=toward(x1,y1+oy,W-10,150,g.er+5); s+=wavy(W-10,150,ax,ay,"#e0a400")+`<text x="${W-6}" y="182" text-anchor="end" font-family="InterSupSub,Inter,Arial" font-size="14" font-weight="800" fill="#8a4b00">energy absorbed</text>`; }
+    else { const [ax,ay]=toward(x2,y2+oy,W-10,34,g.er+8); s+=wavy(ax,ay,W-10,34,"#e00000")+`<text x="${W-6}" y="16" text-anchor="end" font-family="InterSupSub,Inter,Arial" font-size="14" font-weight="800" fill="#c40000">light given off</text>`; }
     return s+`</svg>`;
   }
   A.$("#steps-art").innerHTML=`<div class="col">${panel(1)}<b style="color:var(--ink)">Step 1: absorb energy, jump up</b></div><div class="col">${panel(2)}<b style="color:var(--ink)">Step 2: fall back, give off light</b></div>`;
@@ -204,10 +204,10 @@ function wavy(x1,y1,x2,y2,col,amp=6,wl=26){ const dx=x2-x1, dy=y2-y1, L=Math.hyp
   const tw=(px,py,qx,qy,d)=>{ const L=Math.hypot(qx-px,qy-py); return [px+(qx-px)/L*d, py+(qy-py)/L*d]; };
   const [pax,pay]=tw(ex,ey+oy,W-80,30,g.er+5);
   let a=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="The outer electron of lithium absorbs a photon"><svg x="${ox}" y="${oy}" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}" overflow="visible">${strip(A.bohrSVG({p:3,n:4,shells:[2,1],size:S,angle,watch:(i)=>i===1}))}</svg>`;
-  a+=wavy(W-80,30,pax,pay,"#e0a400")+`<text x="${W-76}" y="18" text-anchor="end" font-family="Inter,Arial" font-size="14" font-weight="800" fill="#8a4b00">energy absorbed</text></svg>`;
+  a+=wavy(W-80,30,pax,pay,"#e0a400")+`<text x="${W-76}" y="18" text-anchor="end" font-family="InterSupSub,Inter,Arial" font-size="14" font-weight="800" fill="#8a4b00">energy absorbed</text></svg>`;
   const free=[g.cx+(g.rings[1]+95)*Math.cos(AN), g.cy+(g.rings[1]+95)*Math.sin(AN)];
   let b=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="The electron has left the atom, which is now a lithium ion"><svg x="${ox}" y="${oy}" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}" overflow="visible">${strip(A.bohrSVG({p:3,n:4,shells:[2,0],size:S,minShells:2,angle,ghost:{shell:1,idx:0},jumpTo:{xy:free}}))}${A.watchE(free[0],free[1],g.er)}</svg>`;
-  b+=`<text x="${free[0]+ox-14}" y="${free[1]+oy-16}" text-anchor="end" font-family="Inter,Arial" font-size="14" font-weight="800" fill="#1b2328">electron leaves</text><text x="${free[0]+ox-30}" y="${free[1]+oy}" text-anchor="end" font-family="Inter,Arial" font-size="14" font-weight="800" fill="#1b2328">the atom</text></svg>`;
+  b+=`<text x="${free[0]+ox-14}" y="${free[1]+oy-16}" text-anchor="end" font-family="InterSupSub,Inter,Arial" font-size="14" font-weight="800" fill="#1b2328">electron leaves</text><text x="${free[0]+ox-30}" y="${free[1]+oy}" text-anchor="end" font-family="InterSupSub,Inter,Arial" font-size="14" font-weight="800" fill="#1b2328">the atom</text></svg>`;
   A.$("#ion-art").innerHTML=`<div class="col">${A.iso({A:7,Z:3,sym:"Li",cls:"mid"})}${a}<b style="color:var(--ink)">1. The outer electron absorbs a photon</b></div>${arrowLbl("","#f2b705")}<div class="col">${A.iso({A:7,Z:3,sym:"Li",charge:1,cls:"mid"})}${b}<b style="color:var(--ink)">2. The electron is free: Li becomes Li<sup>+</sup></b></div>`;
 })();
 
@@ -228,7 +228,7 @@ function wavy(x1,y1,x2,y2,col,amp=6,wl=26){ const dx=x2-x1, dy=y2-y1, L=Math.hyp
   const region=nm=>nm<380?"ultraviolet (invisible)":nm>750?"infrared (invisible)":A.colorName(nm);
   const pcol=nm=>nm>=380&&nm<=750? A.wl2rgb(nm) : "#8a979c";
   const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
-  const F="font-family=\"Inter,Arial\"";
+  const F="font-family=\"InterSupSub,Inter,Arial\"";
   /* a photon is a rigid wave packet: the same shape every frame, moved with a transform, so it never wobbles */
   const WAVE=(()=>{ let d=""; for(let t=-66;t<=-10;t+=2){ const env=Math.sin(Math.PI*(t+66)/56); d+=(t===-66?"M":"L")+t+" "+(Math.sin(t/12*2*Math.PI)*6.5*env).toFixed(2); } return d; })();
   function photon(x,y,deg,col,label,op=1){
@@ -237,7 +237,7 @@ function wavy(x1,y1,x2,y2,col,amp=6,wl=26){ const dx=x2-x1, dy=y2-y1, L=Math.hyp
     return s;
   }
 
-  /* ----- one atom panel: Bohr model + energy ladder ----- */
+  /* ----- one atom panel: Bohr Model + energy ladder ----- */
   function Panel(key, side){
     const at=ATOMS[key], SIZE=360, PAD=34;
     /* the rings must be computed with the same electron size the picture is drawn with, or the highlight misses the ring */

@@ -7,10 +7,10 @@
 <title>Unit Practice</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=8578857e28">
-<link rel="stylesheet" href="folds.css?v=c8eb89716c">
-<link rel="stylesheet" href="data-questions.css?v=afa522a2c1">
-<link rel="stylesheet" href="boxes.css?v=ea099599a5">
+<link rel="stylesheet" href="site.css?v=402934d4a7">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
+<link rel="stylesheet" href="data-questions.css?v=a039000891">
+<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 <link rel="stylesheet" href="ec-labs.css?v=9ff4b56650">
 </head>
 <body>
@@ -19,7 +19,7 @@
     <div class="hero-t"><span class="eyebrow">Electrochemistry · Practice</span><h1>Unit Practice</h1><p>Games from the whole unit in one place, plus Regents-style questions. These games are for practice and do not give a completion code.</p></div>
     <div class="hero-art" id="hero"></div>
   </section>
-  <nav class="jump" aria-label="Jump to"><b>Jump to:</b> <a href="#a0">Data Questions</a> <a href="#a1">Writing Oxidation Numbers</a> <a href="#a2">Identifying Oxidation and Reduction</a> <a href="#a3">Writing Half-Reactions</a> <a href="#a4">Will It React?</a> <a href="#a5">Voltaic, Electrolytic or Both?</a> <a href="#lc">Regents Practice</a></nav>
+  <nav class="jump" aria-label="Jump to"><b>Jump to:</b> <a href="#a0">Data Questions</a> <a href="#a1">Writing Oxidation States</a> <a href="#a2">Identifying Oxidation and Reduction</a> <a href="#a3">Writing Half-Reactions</a> <a href="#a4">Will It React?</a> <a href="#a5">Voltaic, Electrolytic or Both?</a> <a href="#lc">Regents Practice</a></nav>
 
   <section class="lab" id="a0">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Data Questions</h3></div>
@@ -27,7 +27,7 @@
   </section>
 
   <section class="lab" id="a1">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Writing Oxidation Numbers</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Writing Oxidation States</h3></div>
     <div id="on-host"></div>
   </section>
 
@@ -57,11 +57,11 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=28234aecaf"></script>
-<script src="title-cards.js?v=4c41794b3e"></script>
-<script src="folds.js?v=6d3a58032a"></script>
-<script src="data-questions.js?v=fdf6d87f39"></script>
-<script src="ec-labs.js?v=ec0e2656fc"></script>
+<script src="site.js?v=f6dfba6728"></script>
+<script src="title-cards.js?v=24842320a0"></script>
+<script src="folds.js?v=168e55ef28"></script>
+<script src="data-questions.js?v=ab51ca3d21"></script>
+<script src="ec-labs.js?v=9480b9e0a7"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -69,7 +69,7 @@ const EC=A.U14; A.$("#hero").innerHTML=`<div style="background:#fff;border-radiu
 A.DATAQ.mount(A.$("#ccc-host"),A.ECL.DATA);
 A.ECL.Ox(A.$("#on-host")); EC.RedoxID(A.$("#rd-host")); EC.HalfGame(A.$("#hg-host")); EC.Activity(A.$("#act-host"));
 P.TapSort(A.$("#ts-host"),{prompt:"This describes…",how:"Ask where the energy comes from, and whether a power source is needed.",hint:{"v": "A voltaic cell runs on its own and produces electricity. Is this true only for that type?", "e": "An electrolytic cell needs a power source. Is this true only for that type?", "b": "This is true for only one type of cell. Does it need a power source or produce electricity?"},choices:[["v","a voltaic cell"],["e","an electrolytic cell"],["b","both"]],items:[["converts chemical energy into electrical energy","v","A voltaic cell produces electricity."],["requires an external power source","e","The battery drives a nonspontaneous reaction."],["oxidation occurs at the anode","b","An Ox applies to every cell."],["gold-plating a ring","e","Electroplating uses an electrolytic cell."],["the reaction is spontaneous","v","Voltaic cells use spontaneous reactions."],["reduction occurs at the cathode","b","Red Cat applies to every cell."],["decomposing water into H<sub>2</sub> and O<sub>2</sub>","e","Electrolysis forces a nonspontaneous reaction."],["a phone battery while the phone is in use","v","A battery in use is a voltaic cell."]]});
-A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which value changes when a Cu atom becomes a Cu<sup>2+</sup> ion?", "choices": ["mass number", "number of neutrons", "number of protons", "oxidation number"], "ans": 4, "explain": "Cu loses two electrons; its oxidation number goes from 0 to +2."}, {"type": "mc", "stem": "What is the oxidation number of manganese in KMnO<sub>4</sub>?", "choices": ["+1", "+4", "+7", "−1"], "ans": 3, "explain": "(+1) + x + 4(−2) = 0, so x = +7."}, {"type": "mc", "stem": "Given the reaction Zn(s) + 2HCl(aq) → ZnCl<sub>2</sub>(aq) + H<sub>2</sub>(g). Which statement correctly describes what occurs?", "choices": ["Atoms of Zn lose electrons and are oxidized.", "Atoms of Zn gain electrons and are reduced.", "There is a net loss of mass.", "There is a net gain of mass."], "ans": 1, "explain": "Zn goes from 0 to +2."}, {"type": "mc", "stem": "In the reaction 2Fe<sup>3+</sup> + S<sup>2−</sup> → 2Fe<sup>2+</sup> + S, the species oxidized is", "choices": ["Fe<sup>3+</sup>", "S<sup>2−</sup>", "Fe<sup>2+</sup>", "S"], "ans": 2, "explain": "S goes from −2 to 0."}, {"type": "mc", "stem": "Which metal will react spontaneously with Ni<sup>2+</sup>(aq)?", "choices": ["Cu", "Ag", "Au", "Zn"], "ans": 4, "explain": "Only Zn is above Ni on the activity series."}, {"type": "mc", "stem": "Which equation represents a reduction half-reaction?", "choices": ["Al → Al<sup>3+</sup> + 3e<sup>−</sup>", "Al<sup>3+</sup> + 3e<sup>−</sup> → Al", "Al + 3e<sup>−</sup> → Al<sup>3+</sup>", "Al<sup>3+</sup> → Al + 3e<sup>−</sup>"], "ans": 2, "explain": "Al³⁺ gains 3 electrons and the charge balances."}, {"type": "mc", "stem": "In a voltaic cell, electrons flow through the external circuit from the", "choices": ["cathode to the anode", "anode to the cathode", "salt bridge to the anode", "salt bridge to the cathode"], "ans": 2, "explain": "Electrons leave the anode, where oxidation occurs."}, {"type": "mc", "stem": "Which statement describes an electrolytic cell?", "choices": ["A spontaneous reaction produces electrical energy.", "Electrical energy drives a nonspontaneous reaction.", "No power source is connected.", "Oxidation occurs at the cathode."], "ans": 2, "explain": "Electrolytic cells need an outside power source."}, {"type": "cr", "stem": "One type of battery uses the reaction Zn(s) + HgO(s) → ZnO(s) + Hg(ℓ). Determine the change in the oxidation number of zinc during the operation of the cell.", "parts": ["Change in oxidation number"], "model": ["from 0 to +2"], "noCredit": "Only “+2” with no starting value."}, {"type": "cr", "stem": "A student places a strip of iron in a solution of copper(II) sulfate, and a reddish-brown coating forms on the iron. Write the balanced half-reaction for the reduction that occurs.", "parts": ["Reduction half-reaction"], "model": ["Cu<sup>2+</sup> + 2e<sup>−</sup> → Cu"], "noCredit": "Electrons on the product side, or a half-reaction for iron."}]);
+A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which value changes when a Cu atom becomes a Cu<sup>2+</sup> ion?", "choices": ["mass number", "number of neutrons", "number of protons", "oxidation state"], "ans": 4, "explain": "Cu loses two electrons; its oxidation state goes from 0 to +2."}, {"type": "mc", "stem": "What is the oxidation state of manganese in KMnO<sub>4</sub>?", "choices": ["+1", "+4", "+7", "−1"], "ans": 3, "explain": "(+1) + x + 4(−2) = 0, so x = +7."}, {"type": "mc", "stem": "Given the reaction Zn(s) + 2HCl(aq) → ZnCl<sub>2</sub>(aq) + H<sub>2</sub>(g). Which statement correctly describes what occurs?", "choices": ["Atoms of Zn lose electrons and are oxidized.", "Atoms of Zn gain electrons and are reduced.", "There is a net loss of mass.", "There is a net gain of mass."], "ans": 1, "explain": "Zn goes from 0 to +2."}, {"type": "mc", "stem": "In the reaction 2Fe<sup>3+</sup> + S<sup>2−</sup> → 2Fe<sup>2+</sup> + S, the species oxidized is", "choices": ["Fe<sup>3+</sup>", "S<sup>2−</sup>", "Fe<sup>2+</sup>", "S"], "ans": 2, "explain": "S goes from −2 to 0."}, {"type": "mc", "stem": "Which metal will react spontaneously with Ni<sup>2+</sup>(aq)?", "choices": ["Cu", "Ag", "Au", "Zn"], "ans": 4, "explain": "Only Zn is above Ni on the activity series."}, {"type": "mc", "stem": "Which equation represents a reduction half-reaction?", "choices": ["Al → Al<sup>3+</sup> + 3e<sup>−</sup>", "Al<sup>3+</sup> + 3e<sup>−</sup> → Al", "Al + 3e<sup>−</sup> → Al<sup>3+</sup>", "Al<sup>3+</sup> → Al + 3e<sup>−</sup>"], "ans": 2, "explain": "Al³⁺ gains 3 electrons and the charge balances."}, {"type": "mc", "stem": "In a voltaic cell, electrons flow through the external circuit from the", "choices": ["cathode to the anode", "anode to the cathode", "salt bridge to the anode", "salt bridge to the cathode"], "ans": 2, "explain": "Electrons leave the anode, where oxidation occurs."}, {"type": "mc", "stem": "Which statement describes an electrolytic cell?", "choices": ["A spontaneous reaction produces electrical energy.", "Electrical energy drives a nonspontaneous reaction.", "No power source is connected.", "Oxidation occurs at the cathode."], "ans": 2, "explain": "Electrolytic cells need an outside power source."}, {"type": "cr", "stem": "One type of battery uses the reaction Zn(s) + HgO(s) → ZnO(s) + Hg(ℓ). Determine the change in the oxidation state of zinc during the operation of the cell.", "parts": ["Change in oxidation state"], "model": ["from 0 to +2"], "noCredit": "Only “+2” with no starting value."}, {"type": "cr", "stem": "A student places a strip of iron in a solution of copper (II) sulfate, and a reddish-brown coating forms on the iron. Write the balanced half-reaction for the reduction that occurs.", "parts": ["Reduction half-reaction"], "model": ["Cu<sup>2+</sup> + 2e<sup>−</sup> → Cu"], "noCredit": "Electrons on the product side, or a half-reaction for iron."}]);
 
 })();</script>
 <script>AS.U3.addSources("ec-practice");AS.completion(document.querySelector(".wrap"),"ec-practice");AS.chrome("ec-practice");</script>

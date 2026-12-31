@@ -7,11 +7,11 @@
 <title>Accuracy, Precision & Percent Error</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=8578857e28">
-<link rel="stylesheet" href="folds.css?v=c8eb89716c">
-<link rel="stylesheet" href="boxes.css?v=ea099599a5">
-<link rel="stylesheet" href="setup.css?v=b36d55cbda">
-<link rel="stylesheet" href="math-line.css?v=927ce490e0">
+<link rel="stylesheet" href="site.css?v=402934d4a7">
+<link rel="stylesheet" href="folds.css?v=2d6c02312e">
+<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
+<link rel="stylesheet" href="setup.css?v=e87dd22e6b">
+<link rel="stylesheet" href="math-line.css?v=c3c2145db8">
 </head>
 <body>
 <style>
@@ -82,7 +82,7 @@
 <div class="pr-slot" data-fig="1"></div></div><!--/prose-->
 <ul>
         <li>Measurements can be precise without being accurate.
-          <ul><li>Precise but not accurate → usually a <span class="kr">systematic error</span> that affects every trial the same way (ex: a balance that was not zeroed).</li>
+          <ul><li>Precise but not accurate → usually a <span class="kr">systematic error</span> that affects every trial the same way (such as a balance that was not zeroed).</li>
           <li>Widely scattered results that average near the accepted value → <span class="kb">random error</span>.</li></ul></li>
       </ul>
 <p>Four students each measured the density of the same copper sample three times. The accepted value is 8.96 g/cm³.</p>
@@ -158,12 +158,12 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=28234aecaf"></script>
-<script src="title-cards.js?v=4c41794b3e"></script>
-<script src="folds.js?v=6d3a58032a"></script>
-<script src="math-line.js?v=0de38dbe3b"></script>
-<script src="setup.js?v=d06b56227c"></script>
-<script src="scale.js?v=d728f1d689"></script>
+<script src="site.js?v=f6dfba6728"></script>
+<script src="title-cards.js?v=24842320a0"></script>
+<script src="folds.js?v=168e55ef28"></script>
+<script src="math-line.js?v=bb5dccd09f"></script>
+<script src="setup.js?v=5a2051442d"></script>
+<script src="scale.js?v=80b899ebcb"></script>
 <script>(function(){
 
 const A=AS, L=A.U0, U=A.U1, T=L.T;
@@ -234,7 +234,7 @@ L.PlaceTrials(A.$("#pt-host"));
     i.classList.toggle("ok",ok); i.classList.toggle("no",!ok);
     if(!ok){ msg("Copy every digit the balance shows.","bad"); return; }
     const meas=L.num(v); msg("✔ Reading recorded. Now calculate the percent error.","good");
-    L.peCalc(A.$("#cb-calc"),meas,S.acc,S.u,S.dp,pe=>msg(`✔ Percent error = ${pe.toFixed(2)}%. ${pe>0?"The instrument reads high.":"The instrument reads low (negative percent error)."} ${Math.abs(pe)<1?"Less than 1% error: pretty accurate.":"That’s a noticeable error. A systematic error like this affects every measurement made with this instrument."} Press New instrument to test another.`,"good"));
+    L.peCalc(A.$("#cb-calc"),meas,S.acc,S.u,S.dp,pe=>msg(`✔ Percent error = ${pe.toFixed(2)}%. ${Math.abs(pe)<.005?"The reading matches the accepted value.":pe>0?"The instrument reads high.":"The instrument reads low (negative percent error)."} ${Math.abs(pe)<1?"Less than 1% error: pretty accurate.":"That’s a noticeable error. A systematic error like this affects every measurement made with this instrument."} Press New instrument to test another.`,"good"));
   });
   A.$$("#cb-seg button").forEach(b=>b.addEventListener("click",()=>{ mode=b.dataset.k; A.$$("#cb-seg button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); fresh(); }));
   A.$("#cb-new").addEventListener("click",fresh);
@@ -250,13 +250,13 @@ A.QSet(A.$("#qs"),[
  {type:"mc",stem:"The accepted value for the density of a metal is 7.87 g/cm³. Four students each measured the density three times. Click the row that shows a set of measurements that is precise but not accurate.",table:`<table class="nt"><tr><th>Row</th><th>Trial 1 (g/cm³)</th><th>Trial 2 (g/cm³)</th><th>Trial 3 (g/cm³)</th></tr><tr><td>(1)</td><td>7.86</td><td>7.88</td><td>7.87</td></tr><tr><td>(2)</td><td>6.10</td><td>9.40</td><td>8.10</td></tr><tr><td>(3)</td><td>8.52</td><td>8.53</td><td>8.51</td></tr><tr><td>(4)</td><td>7.40</td><td>8.30</td><td>7.88</td></tr></table>`,choices:["","","",""],ans:3,explain:"Row 3: 8.52, 8.53 and 8.51 agree closely with each other (precise) but are all far from 7.87 (not accurate)."},
  {type:"mc",stem:"A student in a laboratory determined the boiling point of a substance to be 71.8 °C. The accepted value for the boiling point of this substance is 70.2 °C. What is the percent error of the student’s measurement?",choices:["1.60%","2.28%","2.23%","160.%"],ans:2,explain:"(71.8 − 70.2) ÷ 70.2 × 100 = 2.28%. (Choice 3 divides by the measured value instead of the accepted value.)"},
  {type:"mc",stem:"A student measures the mass and volume of a sample of copper at room temperature and 101.3 kPa. The mass is 48.9 grams and the volume is 5.00 cubic centimeters. The accepted density of copper is 8.96 g/cm³. What is the percent error of the student’s calculated density?",choices:["7.4%","8.4%","9.2%","10.2%"],ans:3,explain:"Density = 48.9 g ÷ 5.00 cm³ = 9.78 g/cm³. Percent error = (9.78 − 8.96) ÷ 8.96 × 100 = 9.2%."},
- {type:"num",stem:"David measures the mass of 5.00 mL of water to be 4.75 g, so his measured density is 0.950 g/mL. The accepted density of water at 20 °C is 0.998 g/mL. What is David’s percent error?",unit:"%",ans:-4.8,round:{sf:2},anySign:true,explain:"(0.950 − 0.998) ÷ 0.998 × 100 = −4.8%. The negative sign means the measured value was lower than the accepted value. An answer of 4.8% is also accepted."},
+ {type:"num",stem:"David measures the mass of 5.00 mL of water to be 4.75 g, so his measured density is 0.950 g/mL. The accepted density of water at 20 °C is 0.998 g/mL. What is David’s percent error?",unit:"%",ans:-4.8,calc:{t:[.048,100],b:[.998],N:2,sf:2,anySign:1},explain:"(0.950 − 0.998) ÷ 0.998 × 100 = −4.8%. The negative sign means the measured value was lower than the accepted value. An answer of 4.8% is also accepted."},
  {type:"cr",stem:"A student measures the mass of a metal block three times on the balance shown. The true mass of the block is 25.02 g. The student’s measurements are in the table. Describe the student’s results in terms of accuracy and precision. Explain your answer.",figure:`<div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:center"><div class="col" style="gap:4px">${A.U1.balance("25.42 g",`<g transform="translate(140,100)"><path d="M-24 -30l8-8h40l-8 8z" fill="#c9cdd1" stroke="#1b2328" stroke-width="2"/><path d="M16 -30l8-8v30l-8 8z" fill="#9aa4ab" stroke="#1b2328" stroke-width="2"/><rect x="-24" y="-30" width="40" height="30" fill="#b4bcc2" stroke="#1b2328" stroke-width="2"/></g>`,{w:230,h:164})}<span style="color:#00843c">True mass of the block: 25.02 g</span></div><div class="tbl-wrap"><table class="nt"><tr><th>Trial</th><th>Measured Mass (g)</th></tr><tr><td>1</td><td>25.42</td></tr><tr><td>2</td><td>25.41</td></tr><tr><td>3</td><td>25.42</td></tr></table></div></div>`,parts:["Answer"],model:["The results are precise, because the three measurements are very close to one another (25.41 to 25.42 g).","The results are not accurate, because every measurement is about 0.40 g higher than the true mass of 25.02 g (a systematic error, such as a balance that needs to be zeroed)."],noCredit:"Saying the results are accurate because they agree with each other."}
 ],{id:"accu",title:"Regents-Style Questions"});
 
 /* lab questions: what each lab showed */
 A.QSet(A.$("#lq-darts"),[{"type": "mc", "stem": "In the darts lab, the wind was on but your hands were steady. The darts landed close together but away from the bull’s-eye. These results are", "choices": ["accurate and precise", "accurate but not precise", "precise but not accurate", "neither accurate nor precise"], "ans": 3, "explain": "Close together means precise. Away from the accepted value (the bull’s-eye) means not accurate. This is systematic error."}],{id:"lq-darts",title:"Lab Questions"});
-A.QSet(A.$("#lq-calib"),[{"type": "num", "stem": "A balance reads 10.12 g for a standard mass of exactly 10.00 g. What is the percent error?", "ans": 1.2, "tol": 0.05, "explain": "Percent error = (10.12 − 10.00) ÷ 10.00 × 100 = 1.2%.", "unit": "%"}],{id:"lq-calib",title:"Lab Questions"});
+A.QSet(A.$("#lq-calib"),[{"type": "num", "stem": "A balance reads 10.12 g for a standard mass of exactly 10.00 g. What is the percent error?", "ans": 1.2, "calc": {t:[.12,100],b:[10],N:2}, "explain": "Percent error = (10.12 − 10.00) ÷ 10.00 × 100 = 1.2%.", "unit": "%"}],{id:"lq-calib",title:"Lab Questions"});
 
 })();</script>
 <script>AS.U3.addSources("l-accuracy");AS.completion(document.querySelector(".wrap"),"l-accuracy");AS.chrome("l-accuracy");</script>

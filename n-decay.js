@@ -303,7 +303,7 @@ D.Plates=host=>{ const S={salt:false,cross:false,paper:false}, seen=[]; let loc=
     loc=to; busy=true; fx={t:to==="sun"?"sun":"drawer",u:0}; say("tip",to==="sun"?"The plate is left in the sunlight.":"The drawer is closed."); guide(); anim(host,2300,u=>{ fx.u=u; draw(); },()=>{ busy=false; fx=null; light=to==="sun"?"sun":"dark"; say("tip","The plate still looks the same. Its image appears only in the developer."); rest(); }); }
   D.grab(svg,W,H,{busy:()=>busy,at,move(k,x,y){ held={k,x,y}; draw(); },
     drop(k,x,y){ const to=["sun","drawer","tray","desk"].find(n=>Math.abs(x-C[n][0])<100&&Math.abs(y-C[n][1])<104); if(k==="plate"||(S[k]&&to&&to!==loc&&to!=="desk")) return to?go(to):rest(); /* what is on the plate brings the plate along */ put(k,near(x,y,C[loc],88)); },
-    tap(k){ if(k!=="plate") return put(k,!S[k]); if(light) return go("tray"); go(S.salt&&had(NEED[2])?"drawer":"sun"); },cancel:rest});
+    tap(k){ /* a tap on what lies on the plate moves the plate, unless the task is to take the crystals off; dragging still takes it off */ if(k!=="plate"&&!(S[k]&&(light||!/Take the/.test($("task").textContent)))) return put(k,!S[k]); if(light) return go("tray"); go(S.salt&&had(NEED[2])?"drawer":"sun"); },cancel:rest});
   say("tip","Drag things onto the plate, or click them."); rest(); };
 
 /* ===================== radium, a magnet and a photographic plate ===================== */
