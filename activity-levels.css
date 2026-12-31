@@ -54,9 +54,8 @@
 
 /* a stress that can't be used again yet */
 .e61-st [aria-disabled="true"],.mo-chip.lv-off{opacity:.45;cursor:not-allowed}
-.ra-hit .ra-w{font-size:16px}
 /* words in drawings stay readable on a phone */
-@media(max-width:560px){.ra-hit .ra-w{font-size:23px}.ra-hit svg text[font-size="14"]{font-size:22px}.ra-hit svg text[font-size="17"]{font-size:20px}
+@media(max-width:560px){
 .ac-bk{font-size:28px}#sd svg text[font-size="20"]{font-size:26px}#sd svg text[font-size="11"]{font-size:22px;transform:translateY(8px)}
 .sl-line{font-size:26px}.sl-ml{font-size:23px}.sl-t{display:none}}
 #ps svg{overflow:visible}
@@ -90,3 +89,5 @@
 .ct-rows{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;text-align:center}.ct-rows .lv-box{margin-top:4px;min-height:54px;display:flex;align-items:center;justify-content:center}.ct-rows .lv-box.bad{border:2px solid #c40000;background:#fde8e8}
 .ct-eq>span{text-align:center}.ct-eq{display:flex;gap:10px 16px;align-items:center;justify-content:center;flex-wrap:wrap;margin:14px 0;font-size:22px}.ct-eq>b{font-size:18px}.ct-eq .rl-b{min-width:92px;margin:3px 0}
 @media(max-width:760px){.ct-rows{grid-template-columns:1fr 1fr}.ct-eq{font-size:18px}.ct-eq .rl-b{min-width:66px}}
+/* order-lab.js */
+.ol-g{cursor:crosshair;touch-action:none;border-radius:8px}.ol-g:focus-visible{outline:3px solid #0e5f72}.ol-r{font-size:17px;font-weight:600;margin:4px 0}.kog-c.ol-bad{border-color:#c40000}.ol-x .rl-b{min-width:84px}
