@@ -35058,7 +35058,13 @@ const high=e=>{ const c=getComputedStyle(e); return e.getBoundingClientRect().he
 /* the width that the pictures in a block take up */
 const span=e=>{ let l=1e9, r=-1e9; e.querySelectorAll("img,svg,canvas,table,button,input,select").forEach(x=>{ if(x.parentNode.closest&&x.parentNode.closest("svg")) return; const b=x.getBoundingClientRect(); if(b.width<2) return; l=Math.min(l,b.left); r=Math.max(r,b.right); }); return r-l; };
 function reset(){ while(moved.length){ const [e,mark]=moved.pop(); mark.replaceWith(e); }
-  document.querySelectorAll(".wide-r,.wide-c").forEach(e=>{ e.classList.remove("wide-r","wide-s","wide-c"); e.style.removeProperty("--wide-w"); }); }
+  document.querySelectorAll(".wide-r,.wide-c").forEach(e=>{ e.classList.remove("wide-r","wide-s","wide-c"); e.style.removeProperty("--wide-w"); });
+  document.querySelectorAll("[data-left]").forEach(e=>e.removeAttribute("data-left")); document.querySelectorAll(".wide-t").forEach(e=>e.classList.remove("wide-t")); }
+/* the words and boxes that share a part of the note with a picture at the right start at the left edge. Every other part is a centered column.
+   This is an attribute because a paragraph with a class loses its indent */
+const left=pr=>{ let part=[]; const end=()=>{ if(part.some(e=>e.matches(".wide-r"))) part.forEach(e=>e.setAttribute("data-left","")); part=[]; }; [...pr.children].forEach(e=>{ if(e.matches(".wide-c")) end(); else part.push(e); }); end(); };
+/* words with no paragraph around them */
+const loose=pr=>[...pr.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());
 const move=(e,before)=>{ const m=document.createComment("wide"); e.replaceWith(m); moved.push([e,m]); before.before(e); };
 /* no picture or word sticks out of its block */
 const inside=e=>{ const b=e.getBoundingClientRect(); return [...e.querySelectorAll('*')].every(x=>{ if(x.parentNode.closest('svg')) return true; const q=x.getBoundingClientRect(); return !q.width||q.left>=b.left-2&&q.right<=b.right+2; }); };
@@ -35085,7 +35091,7 @@ function prose(pr){ const PW=pr.clientWidth; if(PW<1100) return; const cap=Math.
     while(hang()&&at>from&&items[at-1].t!=null){ at--; const m=moved[moved.length-1]; if(m&&m[0]===it.e) items[at].e.before(it.e); else move(it.e,items[at].e); }
     if(hang()||!inside(it.e)){ const m=moved[moved.length-1]; if(m&&m[0]===it.e){ m[1].replaceWith(it.e); moved.pop(); } it.e.classList.remove("wide-r","wide-s"); it.e.style.removeProperty("--wide-w"); it.e.classList.add("wide-c"); from=i+1; return; }
     from=to+1; }); }
-W.lay=()=>{ reset(); if(!MQ.matches) return; document.querySelectorAll(".note>.body>.prose").forEach(p=>{ if(p.offsetParent) prose(p); }); };
+W.lay=()=>{ reset(); if(!MQ.matches) return; document.querySelectorAll(".note>.body>.prose").forEach(p=>{ if(!p.offsetParent) return; if(loose(p)){ p.classList.add("wide-t"); return; } p.classList.add("wide-m"); try{ prose(p); }finally{ p.classList.remove("wide-m"); } left(p); }); };
 MQ.addEventListener("change",W.lay);
 const go=()=>{ setTimeout(W.lay,60); setTimeout(W.lay,1700); }; if(document.readyState==="complete") go(); else addEventListener("load",go);
 })();
