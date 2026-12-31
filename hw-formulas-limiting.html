@@ -25,7 +25,7 @@ window.SAVE_LINK={key:"hw-formulas-limiting-v1",after:"header.top",
 <script src="particle-base.js?v=01dc02a424"></script>
 <script src="particle-kit.js?v=5c6f16656c"></script>
 <script src="particle-builder.js?v=3c219ee9e2"></script>
-<script src="hw-engine.js?v=081c4d8146"></script>
+<script src="hw-engine.js?v=23bd4ced16"></script>
 <script>
 /* Performance expectation: HS-PS1-7, use mathematical representations to support the claim that atoms, and therefore mass, are conserved during a chemical reaction. Part 3 is Enriched.
    Average atomic masses are from the 2025 Reference Tables. Molar masses are never printed before a question is finished. */
@@ -38,10 +38,10 @@ function side(o){return Object.keys(o).map(function(k){return(o[k]>1?o[k]:"")+HW
 function eqn(a,b){return '<span class="scroll" style="display:block;padding:8px 0">'+M(side(a)+" \u2192 "+side(b))+"</span>";}
 function all(a,b){var o={},k;for(k in a)o[k]=a[k];for(k in b)o[k]=b[k];return o;}
 function u(k,l){return l.map(function(x){return k.map(function(y){return y+" "+x;});}).reduce(function(a,b){return a.concat(b);},[]);}
-/* percent by mass: part and whole are lists of [formula, how many]. Accepts whole-number molar masses too */
+/* percent by mass: part and whole are lists of [formula, how many]. Accepts rounded molar masses and rounding at any step */
 function mass(l,w){return l.reduce(function(t,x){return t+x[1]*HW.masses(x[0])[w];},0);}
-function percent(part,whole,name,slips,hint){var P=[0,1,2].map(function(w){return 100*mass(part,w)/mass(whole,w);}),a=mass(part,0),b=mass(whole,0);
- return{ans:P[0],also:[P[1],P[2]],unit:"%",units:["%","g","g/mol"],show:P[0].toFixed(1)+"%",ex:"<span class='set'>"+HW.F(a.toFixed(2)+" g",b.toFixed(2)+" g")+M("\u00d7 100 = "+P[0].toFixed(1)+"%")+"</span>",slips:[[P[0]/100,"This is a decimal. Multiply by 100 to change it to a percent."],[100*b/a,"The part and the whole are switched. Divide the mass of "+name+" by the mass of the whole compound."]].concat(slips||[]),hint:hint};}
+function percent(part,whole,name,slips,hint){var W=[0,1,2,3,4].map(function(w){return[mass(part,w),mass(whole,w)];}),P=HW.percents(W),a=mass(part,0),b=mass(whole,0);
+ return{ans:P[0],also:P.slice(1),wide:function(){return HW.percents(W.slice(0,1),[0,1,2,3]);},unit:"%",units:["%","g","g/mol"],show:P[0].toFixed(1)+"%",ex:"<span class='set'>"+HW.F(a.toFixed(2)+" g",b.toFixed(2)+" g")+M("\u00d7 100 = "+P[0].toFixed(1)+"%")+"</span>",slips:[[P[0]/100,"This is a decimal. Multiply by 100 to change it to a percent."],[100*b/a,"The part and the whole are switched. Divide the mass of "+name+" by the mass of the whole compound."]].concat(slips||[]),hint:hint};}
 function join(a,b){for(var k in b)a[k]=b[k];return a;}
 
 function questions(t){

@@ -55,7 +55,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=7e18c2de10"></script>
+<script src="site.js?v=a47db5ede4"></script>
 <script>(function(){
 
 const A=AS, K=A.U10;
@@ -65,11 +65,15 @@ const blurbs={
  "k-collision":["What a reaction rate is, and the orientation and energy a collision needs to be effective.",["Aiming a collision","Is the collision effective?"]],
  "k-factors":["The nature of the reactants, concentration, surface area, temperature, pressure and catalysts.",["Six factors that affect the rate","Which reaction is faster?","Slowing down apple browning"]],
  "k-pe":["Heat of reaction, activation energy, the activated complex and catalysts on a potential energy diagram.",["Parts of a potential energy diagram","Energy during a collision","Reading potential energy diagrams"]],
- "k-catalyst":["How ions, metals and enzymes take part in a reaction and lower its activation energy.",["Hydrogen peroxide and iodide ions","Reactions on a platinum surface","Lactase"]],
+ "k-catalyst":["How ions, metals and enzymes lower the activation energy of a reaction.",["Diagrams with a catalyst","Reactions on a platinum surface","Lactase"]],
  "k-complex":["Partial bonds, activation energy and the stability of the activated complex.",["Forming the activated complex"]],
  "k-rates":["Enrichment: average rates, rates of different substances, and instantaneous rates from a tangent line.",["Comparing rates with coefficients","Average and instantaneous rates"]],
  "k-ratelaw":["Enrichment: rate laws, orders and the rate constant from experimental data.",["Finding a rate law","Finding the order of a reactant"]],
- "k-mechanism":["Enrichment: elementary steps, intermediates and the rate-determining step.",["Adding elementary steps","Energy diagram of a two-step reaction","Rate of a two-step reaction"]],
+ "k-mechanism":["Enrichment: elementary steps, intermediates and the overall equation.",["Following an intermediate","Adding elementary steps"]],
+ "k-mechpe":["Enrichment: potential energy diagrams with more than one hill.",["Energy diagram of a two-step reaction","Two-step diagrams"]],
+ "k-ratestep":["Enrichment: the slowest step and how it limits the rate of a reaction.",["Rate of a two-step reaction","Drawing the slowest step"]],
+ "k-evidence":["Enrichment: how changes in concentration give evidence for a mechanism.",["Testing two mechanisms"]],
+ "k-mechcat":["Enrichment: how a catalyst takes part in the steps of a reaction.",["Hydrogen peroxide and iodide ions","Finding the catalyst"]],
  "k-practice":["Games from every subtopic plus Regents-style questions.",["Faster or slower?","Regents practice"]]};
 A.$("#toc").innerHTML=A.UNIT10.map((p,i)=>{ const b=blurbs[p.slug]||["",[]]; const last=p.slug==="k-practice"; return `<a class="tcard${last?" arcade":p.enr?" enr":""}" href="${p.slug}.html"><span class="num">${last?"★":i+1}</span><span class="tc"><h3>${p.title}${p.enr?' <span style="color:var(--purple);font-size:12px;font-weight:800;letter-spacing:.05em">ENRICHMENT</span>':""}</h3><p>${b[0]}</p><span class="tools">${b[1].map(t=>`<span>${t}</span>`).join("")}</span></span></a>`; }).join("");
 
