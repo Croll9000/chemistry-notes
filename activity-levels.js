@@ -18,6 +18,8 @@
    LV.tool(k, picture, words)                       the card of a thing that can be dragged
    LV.cards(R, {boxes, cards, label, btn, check(P, D)})   cards into boxes. boxes = a selector for elements with data-s, cards = [{id, html}], P = {box: card}
    LV.note(box, R)                                  a say(html, kind) for a lab bench. Put LV.noteBox in the HTML of the box, between the picture and the tools
+   LV.tx, LV.plot, LV.arrows                        a word, a graph against time, and two rate arrows, for the drawing of a lab
+   LV.sentence(R, at, {html, cards, ans, hint, help}, ok)   sentences with boxes for cards. ok runs when every card is right
    LV.redraw(host, fix)                             runs fix(host) now, and again each time something in the host is drawn
    LV.sf(x, n)                                      x with n significant figures, never in e-notation */
 (function(){ "use strict"; const A=window.AS; if(!A||A.LV) return;
@@ -87,4 +89,15 @@ const redraw=(host,fix)=>{ let ob; const run=()=>{ ob.disconnect(); fix(host); o
 /* a message right under the picture, so that the bar at the bottom of a phone never covers the tools */
 const noteBox='<div class="status g-msg fbk-bar lv-note" role="status" hidden></div>';
 const note=(box,R)=>(t,k)=>{ const n=box.querySelector(".lv-note"); R.msg(""); n.hidden=!t; n.className="status g-msg fbk-bar lv-note "+(k||""); n.innerHTML=t||""; };
-A.LV={noteBox,note,phone,tools,tool,cards,redraw,shell,rounds,hold,val,near,sf,fr,el,predict}; })();
+/* ---------- shared by the labs ---------- */
+const INK="#1b2328", FT="InterSupSub,Inter,Arial";
+const tx=(x,y,s,z=16,w=600,a="middle",c=INK)=>`<text x="${x}" y="${y}" font-family="${FT}" font-size="${z}" font-weight="${w}" text-anchor="${a}" fill="${c}">${s}</text>`;
+/* a graph against time. S = [[color, name, index in hist]], f(v) writes a number on the axis */
+const plot=({x,y,w,h},hist,marks,S,yl,ticks,f,T0=16)=>{ const T=Math.max(T0,hist[hist.length-1][0]+.4), ym=ticks[ticks.length-1], X=t=>x+t/T*w, Y=v=>y+h-Math.min(v,ym)/ym*h, st=Math.max(1,Math.floor(hist.length/260)), ln=i=>hist.filter((q,k)=>k%st===0||k===hist.length-1||q.cut).map((q,k)=>(k?"L":"M")+X(q[0]).toFixed(1)+" "+Y(q[i]).toFixed(1)).join("");
+  return ticks.map(v=>`<path d="M${x} ${Y(v)}h${w}" stroke="#dfe6ea"/>${tx(x-7,Y(v)+5,f(v),14,400,"end","#4a5257")}`).join("")+marks.map(t=>`<path d="M${X(t)} ${y}v${h}" stroke="#7d8a92" stroke-width="1.5" stroke-dasharray="4 4"/>`).join("")+S.map(([c,,i])=>`<path d="${ln(i)}" fill="none" stroke="${c}" stroke-width="3"/>`).join("")+`<path d="M${x} ${y}v${h}h${w}" fill="none" stroke="${INK}" stroke-width="2"/>${tx(x+w/2,y+h+22,"Time",16)}<text transform="translate(${x-44} ${y+h/2}) rotate(-90)" font-family="${FT}" font-size="16" font-weight="600" text-anchor="middle" fill="${INK}">${yl}</text>`+S.map(([c,n],k)=>`<path d="M${x+w*(.08+k*.46)} ${y-14}h22" stroke="${c}" stroke-width="4"/>${tx(x+w*(.08+k*.46)+28,y-8,n,16,600,"start",c)}`).join(""); };
+/* two arrows with the rates. L = [[name, length, color, points left]] */
+const arrows=(x,y,L,words,gap=130)=>L.map(([n,l,c,back],i)=>{ const Y=y+i*36, a=x+gap; return tx(x,Y+6,n,17,600,"start")+(l<4?tx(a,Y+6,"stopped",16,400,"start"):back?`<path d="M${a+14} ${Y}h${l}" stroke="${c}" stroke-width="9"/><path d="M${a+15} ${Y-9}l-15 9l15 9Z" fill="${c}"/>`:`<path d="M${a} ${Y}h${l}" stroke="${c}" stroke-width="9"/><path d="M${a+l} ${Y-9}l15 9l-15 9Z" fill="${c}"/>`); }).join("")+tx(x,y+68,words,16,400,"start");
+/* cards in sentences. D = {html, cards, ans, hint, help, btn}. ok(P) runs when every card is right. A card id with a number at the end is a copy: same1, same2 */
+const sentence=(R,at,D,ok)=>{ const d=el("div","rl-end",`${D.ask===""?"":`<p class="g-ask">${D.ask||"Finish the sentences."}</p>`}<div class="rl-sen">${D.html}</div>`); at.append(d);
+  cards(R,{btn:D.btn||"Check answer",root:d,into:d,boxes:"[data-s]",cards:D.cards,label:D.label||"Drag the cards into the sentences:",check:P=>{ const g={}; Object.keys(D.ans).forEach(s=>{ g[s]=String(P[s]).replace(/\d$/,"")===D.ans[s]; }); if(Object.values(g).every(Boolean)){ ok(P); return true; } R.miss([D.hint[Object.keys(g).find(s=>!g[s])]],D.help); return g; }}); return d; };
+A.LV={tx,plot,arrows,sentence,noteBox,note,phone,tools,tool,cards,redraw,shell,rounds,hold,val,near,sf,fr,el,predict}; })();

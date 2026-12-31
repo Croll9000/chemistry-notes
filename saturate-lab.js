@@ -1,8 +1,8 @@
-/* saturate-lab.js: the lab on solution equilibrium (e-types). Load after phase-lab.js, which has the graph, the arrows and the sentences.
+/* saturate-lab.js: the lab on solution equilibrium (e-types). Load after site.js, activity-levels.js and activity-levels.css.
    AS.SATLAB(host)   a beaker of water. Students drag scoops of NaCl and more water to it, and watch the ions and the two rates
    100 g of water holds 36 g of NaCl at 25 °C. One pair of ions in the drawing is 3 g of NaCl, or 3 g in 100 g of water. Time is not real. */
-(function(){ "use strict"; const A=window.AS, V=A&&A.LV, Q=A&&A.LABEQ, Y=A&&A.TYPES; if(!V||!Q||!Y||A.SATLAB) return;
-const {el}=V, {tx,plot,arrows,sentence}=Y, INK="#1b2328", CD="#0e6b7c", CC="#6a2fb5", SOL=36, SC=10, POUR=50, WMAX=300, NMAX=120;
+(function(){ "use strict"; const A=window.AS, V=A&&A.LV, Q=A&&A.LABEQ; if(!V||!Q||A.SATLAB) return;
+const {el}=V, {tx,plot,arrows,sentence}=V, INK="#1b2328", CD="#0e6b7c", CC="#6a2fb5", SOL=36, SC=10, POUR=50, WMAX=300, NMAX=120;
 const ION={}, ion=(k,x,y,a=1)=>`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(.43)"${a<1?` opacity="${a.toFixed(2)}"`:""}>${ION[k]||(ION[k]=A.PARTICLE.ion(k,0,0))}</g>`, g0=x=>String(Math.round(x)), wt=x=>g0(x)+".";
 const scoop=`<svg viewBox="0 0 92 40" width="84" height="37" aria-hidden="true">${Q.at(Q.pile({w:32,h:14,c:"#f4f6f7"}),4,2)}<path d="M4 23Q6 17 17 17L80 18.5Q89 19 90 23Q89 27 80 27.5L17 29Q6 29 4 23Z" fill="#ced4da" stroke="${INK}" stroke-width="1.8"/></svg>`;
 const jug=`<svg viewBox="0 0 56 58" width="54" height="56" aria-hidden="true">${Q.at(Q.beaker({level:"icon",w:50,h:52,fill:.6}),3,3)}</svg>`;
