@@ -127,3 +127,19 @@ table.dt td{border-top:1.5px solid var(--line);padding:7px 18px;text-align:cente
 .keys button.eq{background:var(--teal-deep);color:#fff}
 @media(max-width:700px){.read .two{grid-template-columns:1fr}.read figure{max-width:320px}}
 @media(max-width:600px){.eqn,.wr,.key{margin-left:0}.work{flex-wrap:wrap}.ff input{width:112px;font-size:18px}.eqn{gap:8px 6px;font-size:20px}.eqn>span{gap:5px}.eqn input{width:46px}.ff select{width:132px}.read{padding:14px}.fb{margin-left:0}nav button.rt{margin-left:0}#rt{width:100%}}
+/* tables that students fill in */
+.ftw{margin:12px 0 0 46px}
+table.ft{border-collapse:separate;border-spacing:0;border:1.5px solid var(--line);border-radius:10px;font-size:17px;background:#fff}
+table.ft th{background:var(--teal);color:#fff;padding:8px 14px;font-weight:600;text-align:center}
+table.ft tr:first-child th:first-child{border-top-left-radius:8px}table.ft tr:first-child th:last-child{border-top-right-radius:8px}
+table.ft td,table.ft tr+tr th{border-top:1.5px solid var(--line);padding:8px 14px;text-align:center}
+table.ft tr+tr th{background:var(--row);color:var(--ink);text-align:left}
+table.ft tr:last-child th:first-child{border-bottom-left-radius:8px}
+table.ft input{width:130px;text-align:center;padding:8px 8px}
+table.ft input:disabled{color:var(--ink);opacity:1}
+input.ask{background:var(--warn-bg);border-color:var(--warn)}
+.was{color:var(--bad);font-weight:600;font-size:16px;margin-top:3px}
+.fb ul{margin:6px 0 0;padding-left:20px}
+/* a finished drawing */
+.pad.still .gb-bar{display:none}
+@media(max-width:600px){.ftw{margin-left:0}table.ft td,table.ft th{padding:7px 6px}table.ft{font-size:16px}table.dt th,table.dt td{padding:7px 10px}}

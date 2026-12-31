@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Homework: Matter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600;700;800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="hw.css?v=b219792b55">
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="back" href="homework.html">← All Homework</a><div class="eyebrow">Chemistry Homework</div><h1>Matter</h1></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+</div>
+<script>
+/* keeps progress if the Chromebook is reset; see save-link.js */
+window.SAVE_LINK={key:"hw-matter-v1",after:"header.top",
+  count:function(s){return [Object.keys(s.q||{}).filter(function(k){return s.q[k].d;}).length,16];},
+  pack:function(s){s.last=0;s.t=0;if(s.stu)s.stu={};return s;}};
+</script>
+<script src="save-link.js?v=f545228dd7"></script>
+<script src="particle-base.js?v=01dc02a424"></script>
+<script src="particle-kit.js?v=5c6f16656c"></script>
+<script src="graph-builder.js?v=b242d0ba67"></script>
+<script src="particle-builder.js?v=3c219ee9e2"></script>
+<script src="hw-engine.js?v=558bd816c5"></script>
+<script>
+/* Performance expectation: HS-PS1-3 and HS-PS1-2, use evidence about properties to compare substances and to tell physical changes from chemical changes. */
+(function(){
+var M=HW.M,f=function(x){return M(HW.fm(x));};
+function link(u,t){return 'Source: <a href="'+u+'" target="_blank" rel="noopener">'+t+"</a>";}
+function src(u,t){return '<span class="pts">'+link(u,t)+"</span>";}
+/* a balanced equation: eqn({C2H2:2,O2:5},{CO2:4,H2O:2}) */
+function side(o){return Object.keys(o).map(function(k){return(o[k]>1?o[k]:"")+HW.fm(k);}).join(" + ");}
+function eqn(a,b){return '<span class="scroll" style="display:block;padding:8px 0">'+M(side(a)+" \u2192 "+side(b))+"</span>";}
+/* a box in a table that students fill in */
+function bx(k,ans,o){var x={k:k,ans:ans},i;for(i in o||{})x[i]=o[i];return x;}
+
+var NASA="https://www.nasa.gov/missions/station/iss-research/nasa-achieves-water-recovery-milestone-on-international-space-station/";
+var iss='<h3>Recycling Water on the International Space Station</h3>'+
+ '<p>Each crew member on the International Space Station needs about a gallon of water every day. Bringing it from Earth is expensive, so the station recycles it. Equipment collects moisture from breath and sweat out of the air. Urine is sent to a processor that uses vacuum distillation: the water becomes a vapor, is collected and turns back into a liquid. A salty liquid called brine is left behind, and it still contains some water.</p>'+
+ '<p>Before 2023, the station recovered 93 to 94% of its water. Then a new brine processor was tested. It holds the brine behind a special membrane and blows warm, dry air over it, and the water evaporates into the air. Moisture is collected from that air, too. With this step, the station reached its goal of recovering 98% of its water. At the end, filters and a chemical reactor clean the collected water, and iodine is added to stop microbes from growing.</p>'+
+ '<p class="src">'+link(NASA,"NASA, NASA Achieves Water Recovery Milestone on International Space Station, June 20, 2023")+'</p>';
+function text(a,o){return bx("text",a,o);}
+var PHYS=["physical","p","physical property","phys"],CHEM=["chemical","c","chemical property","chem"];
+
+function questions(t){
+ var p=function(a,b,c){return[a,b,c][t];},Q=[],w;
+ /* ---- Part 1 ---- */
+ w=p([["CH4","methane"],["Ar","argon"],["N2","nitrogen"],["Cu","copper"]],[["NH3","ammonia"],["Ne","neon"],["O2","oxygen"],["Zn","zinc"]],[["C3H8","propane"],["Kr","krypton"],["Cl2","chlorine"],["Ag","silver"]]);
+ Q.push({id:"Q1",part:1,level:"Easy",topic:"Compounds",type:"mc",g2:1,order:p("2013","1302","3120"),stem:"Which substance can be broken down into simpler substances by a chemical change?",
+  ch:w.map(function(x,i){return[x[1]+", "+f(x[0]),i?"This substance has only one type of atom, so it is an element. Elements cannot be broken down by a chemical change.":""];}),
+  ex:"The formula "+f(w[0][0])+" has two element symbols, so this substance is a compound. A chemical change can separate a compound into its elements."});
+ w=p([["C3H8O",3,12],["HNO3",3,5],["C6H12O6",3,24]],[["C2H4O2",3,8],["N2O4",2,6],["H2SO4",3,7]],[["C4H10",2,14],["H3PO4",3,8],["CHCl3",3,5]]);
+ Q.push({id:"Q2",part:1,level:"Easy",topic:"Compounds",type:"table",stem:"Complete the table for one molecule of each compound.",cols:["Formula","Number of elements","Total number of atoms"],
+  rows:w.map(function(x){return[f(x[0]),bx("int",x[1],{hint:"Each element symbol begins with a capital letter. Count the different symbols.",slips:[[x[2],"This is the number of atoms. Count the different element symbols."]]}),bx("int",x[2],{hint:"Add the subscripts to find the total number of atoms. A symbol without a subscript counts as 1 atom."})];}),
+  ex:"The number of symbols gives the number of elements. The subscripts add up to the total number of atoms in the molecule."});
+ w=p(["O","O2","oxygen",3,"He","helium",4],["N","N2","nitrogen",4,"Ne","neon",3],["Cl","Cl2","chlorine",3,"Ar","argon",5]);
+ (function(){var want={};want[w[1]]=w[3];want[w[4]]=w[6];
+ Q.push({id:"Q3",part:1,level:"Medium",topic:"Particle Models",type:"model",stem:"Draw a particle model of a mixture of two gases: "+w[3]+" molecules of "+w[2]+", "+f(w[1])+", and "+w[6]+" atoms of "+w[5]+", "+f(w[4])+". Drag the atoms into the box. Two atoms of "+w[2]+" join when they touch.",
+  q:{ask:"",tray:[w[0],w[4]],boxes:[{name:"Mixture",want:want,form:"gas"}]},
+  ex:"The "+w[2]+" atoms are in pairs because "+f(w[1])+" is a molecule with 2 atoms. The "+w[5]+" atoms are single. The two substances are mixed but not bonded to each other, so this is a mixture."});})();
+ w=p(["H2","Cl2","HCl","hydrogen","chlorine"],["N2","O2","NO","nitrogen","oxygen"],["H2","F2","HF","hydrogen","fluorine"]);
+ Q.push({id:"Q4",part:1,level:"Medium",topic:"Particle Models",type:"mc",order:p("1230","0312","2103"),stem:"One container holds a mixture of "+f(w[0])+" and "+f(w[1])+". Another container holds the compound "+f(w[2])+". Which statement is true about the mixture but not about the compound?",
+  ch:[["It can contain any ratio of "+w[3]+" to "+w[4]+"."],["It is made of "+w[3]+" atoms and "+w[4]+" atoms.","This is true about both containers."],["Its "+w[3]+" atoms are bonded to its "+w[4]+" atoms.","This is true about the compound. In the mixture, "+f(w[0])+" and "+f(w[1])+" are separate molecules."],["Its elements always have the same ratio.","This is true about the compound. The formula "+f(w[2])+" never changes."]],
+  ex:"The parts of a mixture are only physically combined, so they can be mixed in any ratio. A compound always has the ratio in its formula."});
+ /* ---- Part 2 ---- */
+ w=p([["Milk turns sour in a warm room."],["Butter melts in a hot pan.","The melted butter is the same substance in a different phase."],["Sugar dissolves in hot tea.","The sugar is still sugar. It is mixed with the tea."],["A glass bottle breaks.","Each piece is still glass."]],
+  [["A silver spoon turns black as it reacts with sulfur in the air."],["Dry ice, which is solid carbon dioxide, becomes a gas.","The gas is still carbon dioxide."],["Food coloring spreads through a glass of water.","The food coloring and the water are mixed, but no new substance is made."],["A candle maker melts wax.","The liquid wax is the same substance in a different phase."]],
+  [["Propane burns in a camping stove."],["Water vapor condenses on a cold window.","The liquid is still water."],["Sawdust is made when a board is cut.","Each small piece is still wood."],["Salt is left behind when seawater evaporates.","The salt was already in the seawater. It is not a new substance."]]);
+ Q.push({id:"Q5",part:2,level:"Easy",topic:"Physical and Chemical Changes",type:"mc",order:p("3120","0231","2301"),stem:"Which statement describes a chemical change?",ch:w,ex:"A chemical change makes at least one new substance with new properties."});
+ w=p(["sodium",[["It is soft enough to cut with a knife.",0],["It reacts with water to form hydrogen gas.",1],["It melts at 98 °C.",0],["It burns in chlorine gas.",1]]],
+  ["sulfur",[["It is a yellow solid.",0],["It burns in oxygen to form sulfur dioxide.",1],["It melts at 115 °C.",0],["It does not conduct electricity.",0]]],
+  ["aluminum",[["It conducts electricity.",0],["It reacts with hydrochloric acid.",1],["Its density is 2.70 g/cm³.",0],["It combines with oxygen to form aluminum oxide.",1]]]);
+ Q.push({id:"Q6",part:2,level:"Easy",topic:"Physical and Chemical Properties",type:"table",head:true,stem:"Classify each property of "+w[0]+" as physical or chemical.",cols:["Property of "+w[0],"Physical or chemical"],
+  rows:w[1].map(function(x){return[x[0],text(x[1]?CHEM:PHYS,{hint:"Ask whether "+w[0]+" becomes a different substance when this property is observed."})];}),
+  ex:"A chemical property describes how a substance reacts to form a new substance. A physical property can be observed without changing the identity of the substance."});
+ w=p(["Br2","bromine","Br"],["N2","nitrogen","N"],["Cl2","chlorine","Cl"]);
+ (function(){var n={};n[w[0]]=5;
+ Q.push({id:"Q7",part:2,level:"Medium",topic:"Phases of Matter",type:"model",stem:"The first box shows "+w[1]+", "+f(w[0])+", as a liquid. Draw the same sample in the second box after all of it becomes a gas.",
+  q:{ask:"",tray:[w[2],w[0]],boxes:[{name:"Liquid",lock:true,start:n,form:"liquid"},{name:"Gas",want:n,form:"gas"}],conserve:true},
+  ex:"The sample still has 5 molecules of "+f(w[0])+", and each molecule still has 2 atoms. Only the distance between the molecules changed, so vaporization is a physical change."});})();
+ w=p(["seltzer","A student opens a can of seltzer water and sees bubbles. The student says that a new substance formed, because bubbles are evidence of a chemical change. The label lists only water and carbon dioxide.","bubbles","The carbon dioxide was dissolved in the water before the can was opened. When the can was opened, the dissolved carbon dioxide came out of the water as bubbles."],
+  ["water","A student heats a pot of water. At 100 °C, large bubbles form in the water. The student says that a new substance formed, because bubbles are evidence of a chemical change.","bubbles","The bubbles are water vapor. The liquid water changed to a gas, and each particle is still a molecule of water."],
+  ["paint","A student mixes blue paint and yellow paint and sees green paint. The student says that a new substance formed, because a color change is evidence of a chemical change. With a strong microscope, the student sees separate blue and yellow specks.","a color change","The blue specks and yellow specks are still in the mixture. They are so small and so close together that they look green."]);
+ Q.push({id:"Q8",part:2,level:"Hard",topic:"Physical and Chemical Changes",type:"write",stem:w[1]+" State whether you agree with the student. Support your claim with evidence and reasoning.",
+  parts:["<b>Claim:</b> The student is incorrect. This is a physical change.","<b>Evidence:</b> The substances are the same before and after the change.","<b>Reasoning:</b> A chemical change has to make a new substance. No new substance formed, so "+w[2]+" alone cannot prove that a chemical change happened."],
+  sample:"I disagree with the student. This is a physical change. "+w[3]+" No new substance with new properties was made, so it is not a chemical change, even though the student saw "+w[2]+"."});
+ /* ---- Part 3 ---- */
+ w=p(["40.5","25.0","40.0",2.7,40.5/40,40.5/25],["63.0","30.0","38.0",7.875,63/38,63/30],["45.1","20.0","30.0",4.51,45.1/30,45.1/20]);
+ (function(){var v=+w[2]-+w[1],m=+w[0];
+ Q.push({id:"Q9",part:3,level:"Medium",topic:"Density",type:"calc",stem:"A piece of metal has a mass of "+w[0]+" g. A graduated cylinder holds "+w[1]+" mL of water. When the metal is placed in the water, the volume increases to "+w[2]+" mL. What is the density of the metal?",
+  ans:w[3],unit:"g/cm³",units:["g/cm³","cm³/g","g"],show:HW.num(w[3],3)+" g/cm³",slips:[[w[4],"The final volume includes the water. Subtract to find the volume of only the metal."],[w[5],"This uses the volume of the water. Subtract to find the volume of only the metal."],[v/m,"The mass and the volume are switched. Look at the density formula on your Reference Tables."]],
+  hint:"First find how much the water level rises. That is the volume of the metal. Then divide the mass by the volume.",
+  ex:"<br>Volume of the metal: "+M(w[2]+" mL \u2212 "+w[1]+" mL = "+v.toFixed(1)+" mL = "+v.toFixed(1)+" cm³")+"<br>"+M("d")+" = "+HW.F("m","V")+" = "+HW.F(w[0]+" g",v.toFixed(1)+" cm³")+" = "+M(HW.num(w[3],3)+" g/cm³")});})();
+ w=p(["mercury",13.5,"108",8,"8.00"],["ethanol",.789,"63.1",80,"80.0"],["glycerol",1.26,"94.5",75,"75.0"]);
+ Q.push({id:"Q10",part:3,level:"Medium",topic:"Density",type:"calc",stem:"The density of "+w[0]+" is "+w[1]+" g/mL. What is the volume of a sample with a mass of "+w[2]+" g?",
+  ans:+w[2]/w[1],unit:"mL",units:["mL","g","g/mL"],show:w[4]+" mL",slips:[[+w[2]*w[1],"The mass was multiplied by the density. Rearrange "+M("d = m/V")+" to solve for "+M("V")+"."],[w[1]/+w[2],"The density was divided by the mass. Rearrange "+M("d = m/V")+" to solve for "+M("V")+"."]],
+  hint:"Rearrange "+M("d = m/V")+" to solve for "+M("V")+".",ex:"<br>"+M("V")+" = "+HW.F("m","d")+" = "+HW.F(w[2]+" g",w[1]+" g/mL")+" = "+M(w[4]+" mL")});
+ w=p([[[5,13.6],[10,26.9],[15,40.6],[20,53.9],[25,67.6]],2.7,0],[[[5,22.4],[10,45.2],[15,67.6],[20,90.1],[25,112.8]],4.51,1],[[[5,8.8],[10,17.3],[15,26.2],[20,34.7],[25,43.6]],1.74,2]);
+ Q.push({id:"Q11",part:3,level:"Hard",topic:"Density",type:"graph",stem:"Students measured the mass and volume of five samples of the same metal. Graph the data. Label each axis, mark a scale, plot the points and draw a line of best fit.",
+  q:{x:{name:"Volume",unit:"cm³"},y:{name:"Mass",unit:"g"},labels:"type",fit:"line",data:w[0],text:w[0].map(function(r){return[r[0].toFixed(1),r[1].toFixed(1)];})},
+  ex:"The points form a straight line because mass increases at a steady rate as volume increases. The slope of the line is the density of the metal."});
+ (function(){var MET=[["aluminum",2.70],["titanium",4.51],["magnesium",1.74],["zinc",7.14]],r=w[0][3],o=[w[2]].concat([0,1,2,3].filter(function(i){return i!==w[2];}));
+ Q.push({id:"Q12",part:3,level:"Medium",topic:"Density",type:"mc",g2:1,order:p("1302","2013","0231"),stem:"The densities of four metals are magnesium 1.74 g/cm³, aluminum 2.70 g/cm³, titanium 4.51 g/cm³ and zinc 7.14 g/cm³. A 20.0 cm³ sample of one of these metals has a mass of "+r[1].toFixed(1)+" g. Which metal is it?",
+  ch:o.map(function(i,k){return[MET[i][0],k?"A "+r[0].toFixed(1)+" cm³ sample of "+MET[i][0]+" would have a mass of about "+(20*MET[i][1]).toFixed(1)+" g.":""];}),
+  ex:"The density of the sample is "+HW.F(r[1].toFixed(1)+" g",r[0].toFixed(1)+" cm³")+" = "+M(HW.num(r[1]/r[0],3)+" g/cm³")+", which matches "+MET[w[2]][0]+". Every sample of a pure substance has the same density at the same temperature."});})();
+ /* ---- Part 4 ---- */
+ Q.push({id:"Q13",part:4,level:"Easy",topic:"Separating Mixtures",type:"mc",order:p("2103","1032","3201"),stem:p("Vacuum distillation separates water from the substances dissolved in urine. Which property makes this possible?","The brine processor removes water from salty brine. Which property makes this possible?","Distillation leaves a salty brine behind. Which property explains why the salts stay in the brine?"),
+  ch:[["Water has a much lower boiling point than the dissolved salts."],["Water has a greater density than the dissolved salts.","The equipment does not separate the substances by density. It turns the water into a vapor."],["The dissolved salts are attracted to a magnet.","A magnet attracts metals such as iron. It does not separate dissolved salts from water."],["The particles of dissolved salt are too large to pass through filter paper.","Dissolved particles are small enough to pass through filter paper."]],
+  ex:"Water becomes a vapor much more easily than salts do. The vapor is collected, and the salts stay behind."});
+ w=p(["50.0",50],["25.0",25],["75.0",75]);
+ Q.push({id:"Q14",part:4,level:"Medium",topic:"Separating Mixtures",type:"calc",sf:2,stem:"The station collects "+w[0]+" L of used water. How many more liters are recovered with 98% recovery than with 94% recovery?",
+  ans:w[1]*.04,unit:"L",units:["L"],show:(w[1]*.04).toFixed(1)+" L",slips:[[w[1]*.98,"This is the volume recovered with 98% recovery. Compare it with the volume recovered with 94% recovery."],[w[1]*.94,"This is the volume recovered with 94% recovery. Compare it with the volume recovered with 98% recovery."],[w[1]*.02,"This is the volume that is lost with 98% recovery."],[4,"The difference is 4%, not 4 L. Find 4% of "+w[0]+" L."]],
+  hint:"Find each percent of "+w[0]+" L, then subtract.",ex:"<br>"+M("0.98 \u00d7 "+w[0]+" L = "+(w[1]*.98).toFixed(1)+" L")+"<br>"+M("0.94 \u00d7 "+w[0]+" L = "+(w[1]*.94).toFixed(1)+" L")+"<br>"+M((w[1]*.98).toFixed(1)+" L \u2212 "+(w[1]*.94).toFixed(1)+" L = "+(w[1]*.04).toFixed(1)+" L")+"<br>All of this water would have to be brought from Earth."});
+ var E=["element","e","an element"],K=["compound","c","a compound"],X=["mixture","m","a mixture","homogeneous mixture","solution"];
+ w=p([["Iodine, "+f("I2"),E],["Water, "+f("H2O"),K],["Brine",X],["Cabin air",X]],[["Brine",X],["Oxygen, "+f("O2"),E],["Sodium chloride, "+f("NaCl"),K],["Drinking water with iodine added",X]],[["Water, "+f("H2O"),K],["Urine",X],["Iodine, "+f("I2"),E],["Carbon dioxide, "+f("CO2"),K]]);
+ Q.push({id:"Q15",part:4,level:"Medium",topic:"Classifying Matter",type:"table",head:true,stem:"Classify each material on the station as an element, a compound or a mixture.",cols:["Material","Element, compound or mixture"],
+  rows:w.map(function(x){return[x[0],text(x[1],{hint:x[1]===X?"This material has more than one substance that is not bonded together.":x[1]===K?"The formula shows two different elements that are bonded together.":"The formula shows only one type of atom."})];}),
+  ex:"An element has one type of atom. A compound has two or more elements that are chemically bonded. A mixture has two or more substances that are only physically combined."});
+ Q.push({id:"Q16",part:4,level:"Hard",topic:"Separating Mixtures",type:"write",stem:p("Explain why recovering water from brine is a physical change. Use information from the reading and describe what happens to the water molecules.","A student says that the brine processor makes new water molecules. Explain why the student is incorrect. Use information from the reading.","Explain how the station can separate water from brine without a chemical reaction. Use information from the reading and describe what happens to the water molecules."),
+  parts:["Brine is a mixture. The water and the salts are only physically combined.","The reading says that warm, dry air makes the water evaporate, and that the moisture is collected from the air.","The water molecules move apart as they become a gas. They stay "+f("H2O")+", so no new substance is made."],
+  sample:"Brine is a mixture of water and salts, so its parts are only physically combined. In the brine processor, warm, dry air blows over the brine and the water evaporates. The water molecules spread apart and become a gas, but each one is still "+f("H2O")+". The moisture is then collected from the air as a liquid. The water only changes phase and no new substance is made, so this is a physical change."});
+ return Q;
+}
+HW.start({page:"hw-matter",
+ intro:"This homework has 16 questions about elements, compounds, mixtures, phases, density and separating mixtures. Have your Reference Tables and a calculator ready, or open them at the top of the page. A correct first try earns full credit, and a correct second try earns half credit. Your work saves in this browser.",
+ parts:[["Elements, Compounds and Mixtures","A formula shows which elements are in a substance and how many atoms of each."],["Properties and Changes","Ask whether a new substance is made."],["Density","Density compares the mass of a sample with its volume."],["Water on the Space Station","Base your answers to questions 13 through 16 on the information below and on your knowledge of chemistry.",iss]],
+ topics:{"Compounds":["m-bonds.html","Bonds, Molecules & Compounds"],"Particle Models":["m-classify.html","Classifying Matter & Particle Diagrams"],"Classifying Matter":["m-classify.html","Classifying Matter & Particle Diagrams"],"Physical and Chemical Changes":["m-changes.html","Physical & Chemical Changes"],"Physical and Chemical Properties":["m-props.html","Properties of Matter"],"Phases of Matter":["m-phases.html","Temperature & Phases of Matter"],"Density":["m-density.html","Density & Identifying Substances"],"Separating Mixtures":["m-separate.html","Separating Mixtures"]},
+ questions:questions});
+})();
+</script>
+</body>
+</html>

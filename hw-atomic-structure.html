@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Homework: Atomic Structure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600;700;800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="hw.css?v=b219792b55">
+<link rel="stylesheet" href="lewis-builder.css?v=45c4422d07">
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="back" href="homework.html">← All Homework</a><div class="eyebrow">Chemistry Homework</div><h1>Atomic Structure</h1></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+</div>
+<script>
+/* keeps progress if the Chromebook is reset; see save-link.js */
+window.SAVE_LINK={key:"hw-atomic-structure-v1",after:"header.top",
+  count:function(s){return [Object.keys(s.q||{}).filter(function(k){return s.q[k].d;}).length,16];},
+  pack:function(s){s.last=0;s.t=0;if(s.stu)s.stu={};return s;}};
+</script>
+<script src="save-link.js?v=f545228dd7"></script>
+<script src="particle-base.js?v=01dc02a424"></script>
+<script src="atom-base.js?v=4384a7960a"></script>
+<script src="particle-kit.js?v=5c6f16656c"></script>
+<script src="lewis-builder.js?v=1662e2e618"></script>
+<script src="answer-builders.js?v=df52643af3"></script>
+<script src="hw-engine.js?v=558bd816c5"></script>
+<script>
+/* Performance expectation: HS-PS1-1, use the electrons in the outermost energy level of atoms to predict properties. */
+(function(){
+var M=HW.M,f=function(x){return M(HW.fm(x));};
+function link(u,t){return 'Source: <a href="'+u+'" target="_blank" rel="noopener">'+t+"</a>";}
+function src(u,t){return '<span class="pts">'+link(u,t)+"</span>";}
+/* a balanced equation: eqn({C2H2:2,O2:5},{CO2:4,H2O:2}) */
+function side(o){return Object.keys(o).map(function(k){return(o[k]>1?o[k]:"")+HW.fm(k);}).join(" + ");}
+function eqn(a,b){return '<span class="scroll" style="display:block;padding:8px 0">'+M(side(a)+" \u2192 "+side(b))+"</span>";}
+/* a box in a table that students fill in */
+function bx(k,ans,o){var x={k:k,ans:ans},i;for(i in o||{})x[i]=o[i];return x;}
+
+var IMG="https://www.nasa.gov/image-article/example-of-spectrum-from-curiositys-chemcam-instrument/",JPL="https://www.jpl.nasa.gov/edu/resources/lesson-plan/studying-rocks-on-mars-using-light/";
+function spec(list,label){return window.AS&&AS.spectrumSVG?AS.spectrumSVG(list,{w:560,h:38,fs:15,label:label}):"";}
+function rows(L){return '<div class="sp">'+L.map(function(x){return '<div>'+x[0]+'</div><div>'+spec(x[1],"Emission spectrum of "+x[0])+'</div>';}).join("")+'<div></div><div class="nm">Wavelength (nm)</div></div>';}
+function lines(k){return AS.SPECTRA[k].lines;}
+var mars='<style>.sp{display:grid;grid-template-columns:96px minmax(0,560px);gap:8px 12px;align-items:start;max-width:680px;margin:6px 0 14px;font-size:16px;font-weight:600}.sp svg{display:block}.sp .nm{text-align:center;font-weight:400;font-size:15px}@media(max-width:600px){.sp{grid-template-columns:minmax(0,1fr);gap:3px;font-size:15px}.sp svg{margin-bottom:8px}}</style>'+
+ '<h3>A Laser on Mars</h3><p>The Curiosity rover carries an instrument called ChemCam. It fires a laser at a rock and heats a tiny spot to as high as 10,000 °C. The hot atoms give off light, and the instrument measures each wavelength of that light. NASA explains that “peaks in the intensity of light emitted at specific wavelengths are indicators of specific chemical elements in the target.” The spectrum of one rock, named Jake Matijevic, had peaks for sodium and potassium.</p>'+
+ '<p>The diagram shows some of the visible lines in the emission spectra of four elements.</p>'+rows([["Hydrogen",lines("H")],["Lithium",lines("Li")],["Sodium",lines("Na")],["Potassium",lines("K")]])+
+ '<p class="src">Sources: <a href="'+IMG+'" target="_blank" rel="noopener">NASA/JPL-Caltech/LANL, Example of Spectrum From Curiosity’s ChemCam Instrument</a>; <a href="'+JPL+'" target="_blank" rel="noopener">NASA Jet Propulsion Laboratory, Studying Rocks on Mars Using Light</a>. Wavelengths: NIST Atomic Spectra Database.</p>';
+
+function questions(t){
+ var p=function(a,b,c){return[a,b,c][t];},Q=[],w;
+ function iso(A,s){return M("<sup>"+A+"</sup>"+s);}
+ /* ---- Part 1 ---- */
+ w=p([["iron-56 atom",26,30,26],["aluminum-27 ion, "+M("Al<sup>3+</sup>"),13,14,10],["chlorine-37 ion, "+M("Cl<sup>\u2212</sup>"),17,20,18]],[["zinc-64 atom",30,34,30],["calcium-40 ion, "+M("Ca<sup>2+</sup>"),20,20,18],["sulfur-32 ion, "+M("S<sup>2\u2212</sup>"),16,16,18]],[["silver-107 atom",47,60,47],["potassium-39 ion, "+M("K<sup>+</sup>"),19,20,18],["bromine-79 ion, "+M("Br<sup>\u2212</sup>"),35,44,36]]);
+ Q.push({id:"Q1",part:1,level:"Easy",topic:"Subatomic Particles",type:"table",head:true,pts:3,stem:"Complete the table.",cols:["Atom or ion","Protons","Neutrons","Electrons"],
+  rows:w.map(function(x){var A=x[1]+x[2],ion=x[3]!==x[1];return[x[0],bx("int",x[1],{w:96,hint:"The number of protons is the atomic number on the Periodic Table."}),bx("int",x[2],{w:96,slips:[[A,A+" is the mass number, which counts protons and neutrons together."]],hint:"Subtract the atomic number from the mass number to find the neutrons."}),
+   bx("int",x[3],{w:96,slips:ion?[[x[1],"An ion has a different number of electrons and protons. Look at its charge."],[2*x[1]-x[3],"A negative ion has gained electrons, and a positive ion has lost electrons."]]:[],hint:ion?"Use the charge to compare the number of electrons with the number of protons.":"A neutral atom has the same number of electrons and protons."})];}),
+  ex:"The atomic number gives the protons. The mass number minus the atomic number gives the neutrons. The charge shows how the number of electrons differs from the number of protons."});
+ w=p([[29,36,27,"Cu","copper",65,2],[9,10,10,"F","fluorine",19,-1]],[[28,30,26,"Ni","nickel",58,2],[8,10,10,"O","oxygen",18,-2]],[[26,30,23,"Fe","iron",56,3],[35,46,36,"Br","bromine",81,-1]]);
+ function q0(c){return(Math.abs(c)>1?Math.abs(c):"")+(c>0?"+":"\u2212");}
+ Q.push({id:"Q2",part:1,level:"Medium",topic:"Isotopes",type:"table",pts:3,stem:"Two ions have the numbers of particles shown. Find the parts of each isotope symbol.",cols:["Protons","Neutrons","Electrons","Element symbol","Mass number","Charge"],
+  rows:w.map(function(x){return[""+x[0],""+x[1],""+x[2],bx("text",[x[3],x[4]],{w:84,hint:"Find the element whose atomic number equals the number of protons."}),bx("int",x[5],{w:84,slips:[[x[0]+x[1]+x[2],"Electrons are not included in the mass number."],[x[0],"This is the atomic number. The mass number also includes the neutrons."]],hint:"The mass number is the number of protons plus the number of neutrons."}),bx("int",x[6],{w:84,show:M(q0(x[6])),slips:[[-x[6],"The number is correct, but the sign is not. Electrons are negative."]],hint:"Compare the number of protons with the number of electrons."})];}),
+  ex:"The isotope symbols are "+w.map(function(x){return M("<sup>"+x[5]+"</sup>"+x[3]+"<sup>"+q0(x[6])+"</sup>");}).join(" and ")+". The charge is the number of protons minus the number of electrons."});
+ var H=[["Atoms are mostly empty space."],["The atom has a small, dense nucleus with a positive charge."],["Atoms contain particles with a negative charge."],["Electrons are found in energy levels around the nucleus."]];
+ w=p(["In the gold foil experiment, most of the alpha particles passed straight through the foil. Which conclusion does this evidence support?",[0,1,2,3],"If the atoms were solid, very few alpha particles could pass through the foil."],["In the gold foil experiment, a few of the alpha particles bounced back from the foil. Which conclusion does this evidence support?",[1,0,2,3],"Alpha particles are positive. A few of them came close to a small, dense and positive nucleus, which repelled them strongly."],["In a cathode ray tube, the ray bent toward a positively charged plate. Which conclusion does this evidence support?",[2,0,1,3],"Opposite charges attract, so the particles in the ray must be negative. These particles are electrons."]);
+ Q.push({id:"Q3",part:1,level:"Medium",topic:"History of the Atom",type:"mc",order:p("2013","3102","1230"),stem:w[0],ch:w[1].map(function(i,k){return[H[i][0],k?i===3?"This idea came from the study of light given off by atoms.":"Scientists learned this from different evidence. Think about what this observation shows.":""];}),ex:w[2]});
+ w=p(["gallium","Ga",69,68.93,60.11,71,70.92,39.89],["rubidium","Rb",85,84.91,72.17,87,86.91,27.83],["indium","In",113,112.9,4.29,115,114.9,95.71]);
+ (function(){var a=w[3]*w[4]/100,b=w[6]*w[7]/100,z=a+b,avg=(w[3]+w[6])/2,d=w[1]==="In"?1:2;
+ Q.push({id:"Q4",part:1,level:"Medium",topic:"Average Atomic Mass",type:"calc",sf:4,stem:"The element "+w[0]+" has two naturally occurring isotopes. Use the table to calculate its average atomic mass."+'<table class="dt" style="margin:12px 0 4px"><tr><th>Isotope</th><th>Mass (u)</th><th>Abundance (%)</th></tr><tr><td>'+iso(w[2],w[1])+"</td><td>"+w[3].toFixed(d)+"</td><td>"+w[4].toFixed(2)+"</td></tr><tr><td>"+iso(w[5],w[1])+"</td><td>"+w[6].toFixed(d)+"</td><td>"+w[7].toFixed(2)+"</td></tr></table>",
+  ans:z,unit:"u",units:["u"],show:HW.num(z,4)+" u",slips:[[z*100,"Change each percent to a decimal before you multiply."],[w[3]*w[7]/100+w[6]*w[4]/100,"Make sure that each mass is multiplied by its own percent abundance."],[avg,"One isotope is more common than the other, so the average is closer to its mass. Multiply each mass by its percent as a decimal, then add."]],
+  hint:"Multiply each mass by its percent as a decimal, then add the results.",ex:"<br><div class='scroll'>"+M("("+w[3].toFixed(d)+" u \u00d7 "+(w[4]/100).toFixed(4)+") + ("+w[6].toFixed(d)+" u \u00d7 "+(w[7]/100).toFixed(4)+") = "+HW.num(z,4)+" u")+"</div>The average is closer to the mass of "+iso(w[4]>w[7]?w[2]:w[5],w[1])+" because that isotope is more abundant."});})();
+ w=p(["silicon","28.09","Si",[28,29,30]],["magnesium","24.31","Mg",[24,25,26]],["sulfur","32.06","S",[32,33,34]]);
+ Q.push({id:"Q5",part:1,level:"Easy",topic:"Average Atomic Mass",type:"mc",g2:1,order:p("1032","2301","3012"),stem:"The three most common isotopes of "+w[0]+" are "+w[3].map(function(a){return iso(a,w[2]);}).join(", ").replace(/, ([^,]*)$/," and $1")+". The average atomic mass of "+w[0]+" is "+w[1]+" u. What does this show about the isotopes?",
+  ch:[["Most "+w[0]+" atoms are "+iso(w[3][0],w[2])+"."],["Most "+w[0]+" atoms are "+iso(w[3][1],w[2])+".","The average would be closer to "+w[3][1]+" u."],["Most "+w[0]+" atoms are "+iso(w[3][2],w[2])+".","The average would be closer to "+w[3][2]+" u."],["The three isotopes are equally abundant.","If the isotopes were equally abundant, the average would be about "+w[3][1]+" u."]],
+  ex:"The average atomic mass is a weighted average, so it is closest to the mass of the most abundant isotope."});
+ /* ---- Part 2 ---- */
+ w=p([15,31,"phosphorus-31"],[16,32,"sulfur-32"],[13,27,"aluminum-27"]);
+ (function(){var g=AS.shells?[2,8,w[0]-10]:[];
+ Q.push({id:"Q6",part:2,level:"Medium",topic:"Bohr Models",type:"build",lv:3,stem:"Draw a Bohr Model of a neutral "+w[2]+" atom in the ground state.",q:{type:"bohr",Z:w[0],A:w[1],good:""},ex:"The atom has "+w[0]+" protons, "+(w[1]-w[0])+" neutrons and "+w[0]+" electrons. Its electron configuration is "+M(g.join("-"))+"."});})();
+ w=p([19,39,1,"potassium-39","K+","lost","2-8-8"],[9,19,-1,"fluorine-19","F-","gained","2-8"],[20,40,2,"calcium-40","Ca2+","lost","2-8-8"]);
+ (function(){var ion=M(w[4].replace(/(\d?)([+-])$/,function(_,n,s){return "<sup>"+n+(s==="-"?"\u2212":s)+"</sup>";}));
+ Q.push({id:"Q7",part:2,level:"Medium",topic:"Ions",type:"build",lv:2,stem:"The nucleus of a "+w[3]+" ion, "+ion+", is shown. Complete the Bohr Model of the ion.",q:{type:"bohr",Z:w[0],A:w[1],charge:w[2],good:""},ex:"The atom "+w[5]+" "+(Math.abs(w[2])===1?"1 electron":"2 electrons")+" to form "+ion+". The electron configuration of the ion is "+M(w[6])+", so its valence shell is full."});})();
+ w=p(["Se","selenium",6],["As","arsenic",5],["Ge","germanium",4]);
+ Q.push({id:"Q8",part:2,level:"Easy",topic:"Lewis Dot Diagrams",type:"dot",pts:1,stem:"Draw the Lewis dot diagram of "+(w[1][0]==="a"?"an ":"a ")+w[1]+" atom.",q:{want:[w[0]]},ex:"The atom has "+w[2]+" valence electrons, so its symbol has "+w[2]+" dots."});
+ w=p([[[2,8,6],"S","sulfur",0],[[2,7,2],"Na","sodium",1],[[2,8,8,2],"Ca","calcium",0]],[[[2,6,1],"F","fluorine",1],[[2,8,3],"Al","aluminum",0],[[2,8,8,1],"K","potassium",0]],[[[2,8,5],"P","phosphorus",0],[[2,8,7,1],"Ar","argon",1],[[2,7],"F","fluorine",0]]);
+ Q.push({id:"Q9",part:2,level:"Hard",topic:"Ground and Excited States",type:"table",pts:3,stem:"Each electron configuration belongs to a neutral atom. Identify the element and classify its state as ground or excited.",cols:["Electron configuration","Element","Ground or excited"],
+  rows:w.map(function(x){var z=x[0].reduce(function(a,b){return a+b;},0);return[M(x[0].join("-")),bx("text",[x[1],x[2]],{show:x[2],hint:"Add all of the electrons. In a neutral atom, this equals the atomic number."}),bx("text",x[3]?["excited","excited state","e"]:["ground","ground state","g"],{hint:"Compare each configuration with the one on the Periodic Table for the same number of electrons."})];}),
+  ex:w.filter(function(x){return x[3];}).map(function(x){var z=x[0].reduce(function(a,b){return a+b;},0),g=AS.shells(z);return "The ground state configuration of "+x[2]+" is "+M(g.join("-"))+". In "+M(x[0].join("-"))+", one electron is in a higher energy level.";}).join(" ")});
+ w=p(["magnesium",12,"2+","2-8-2","2-8",1],["potassium",19,"1+","2-8-8-1","2-8-8",1],["sulfur",16,"2\u2212","2-8-6","2-8-8",0]);
+ (function(){var n=w[2][0]==="1"?"1 electron":"2 electrons",e=w[5]?w[1]-+w[2][0]:w[1]+ +w[2][0],one=w[2][0]==="1";
+ Q.push({id:"Q10",part:2,level:"Hard",topic:"Ions",type:"write",stem:"Explain, in terms of protons and electrons, why "+w[0]+" forms an ion with a charge of "+M(w[2])+". Include the number of protons and the number of electrons in the ion.",
+  parts:["The atom "+(w[5]?"loses ":"gains ")+n+".","The ion has a full valence shell, or the same number of valence electrons as a noble gas.","The ion has "+w[1]+" protons and "+e+" electrons, so its charge is "+w[2]+"."],
+  sample:"A "+w[0]+" atom has "+w[1]+" protons and "+w[1]+" electrons with the configuration "+M(w[3])+". It "+(w[5]?"loses its "+(one?"1 valence electron":"2 valence electrons"):"gains 2 electrons")+" to have a full valence shell, so the ion has the configuration "+M(w[4])+". The ion has "+w[1]+" protons and "+e+" electrons. It has "+(one?"1":"2")+" more "+(w[5]?(one?"proton than electrons":"protons than electrons"):"electrons than protons")+", so its charge is "+M(w[2])+"."});})();
+ w=p(["An electron in an atom moves from the third energy level to the second energy level. What happens?","The atom gives off energy as light.","The atom absorbs light energy.",0],["An electron in an atom moves from the second energy level to the fourth energy level. What happens?","The atom absorbs energy.","The atom gives off energy as light.",1],["An atom in an excited state returns to the ground state. What happens?","The atom gives off energy as light.","The atom absorbs light energy.",0]);
+ Q.push({id:"Q11",part:2,level:"Easy",topic:"Ground and Excited States",type:"mc",order:p("1023","2103","3210"),stem:w[0],ch:[[w[1]],[w[2],"Higher energy levels have more energy. Decide whether the electron moved to a higher or a lower level."],["The atom loses an electron and becomes an ion.","The electron changed energy levels, but it stayed in the atom."],["The atom becomes a different element.","The number of protons did not change, so the element is the same."]],
+  ex:w[3]?"An electron has to absorb energy to move to a higher energy level.":"An electron gives off energy when it moves to a lower energy level. The energy can be given off as light."});
+ w=p([["red light","700 nm"],["yellow light","580 nm"],["green light","530 nm"],["violet light","410 nm"]],[["orange light","600 nm"],["red light","680 nm"],["green light","520 nm"],["blue light","460 nm"]],[["infrared light","900 nm"],["red light","650 nm"],["blue light","470 nm"],["ultraviolet light","300 nm"]]);
+ (function(){var L=w.slice().sort(function(a,b){return parseInt(a[1])-parseInt(b[1]);});
+ Q.push({id:"Q12",part:2,level:"Easy",topic:"Light",type:"mc",g2:1,order:p("3021","1230","2013"),stem:"Which type of light has photons with the most energy?",ch:L.map(function(x,i){return[x[0]+", "+x[1],i?"This light has a longer wavelength than another choice. As wavelength increases, energy decreases.":""];}),ex:"Light with a shorter wavelength has a higher frequency and more energy per photon."});})();
+ /* ---- Part 3 ---- */
+ var N={H:"hydrogen",Li:"lithium",Na:"sodium",K:"potassium"};
+ w=p([["Li","Na"],["Na","K"],["Li","H"],["K","H"]],[["Li","H"],["Na","K"],["Na","H"],["Li","K"]],[["Na","H"],["Li","H"],["Na","K"],["Li","K"]]);
+ var both=lines(w[0][0]).concat(lines(w[0][1]));
+ Q.push({id:"Q13",part:3,level:"Medium",topic:"Emission Spectra",type:"mc",g2:1,order:p("1302","2031","3120"),stem:"This model shows lines from a sample that contains two of the elements in the diagram.",fig:rows([["Sample",both]]),stem2:"Which elements are in the sample?",
+  ch:w.map(function(x,i){var no=x.filter(function(e){return w[0].indexOf(e)<0;})[0];return[N[x[0]]+" and "+N[x[1]],i?"The sample does not have all of the lines of "+N[no]+". Every bright line of an element has to be in the spectrum of the sample.":""];}),
+  ex:"All of the lines of "+N[w[0][0]]+" and all of the lines of "+N[w[0][1]]+" are in the spectrum of the sample."});
+ Q.push({id:"Q14",part:3,level:"Medium",topic:"Emission Spectra",type:"mc",order:p("2130","0321","1203"),stem:"How does the energy from the laser cause the rock to give off light at specific wavelengths?",
+  ch:[["Electrons absorb energy and move to higher energy levels. They give off light when they return to lower levels."],["Electrons give off light when they move to higher energy levels. They absorb energy when they return to lower levels.","The two steps are switched. An electron needs to absorb energy to reach a higher level."],["Protons absorb energy and move to higher energy levels. They give off light when they return to the nucleus.","Protons stay in the nucleus. Which particles are found in energy levels?"],["The laser light bounces off the electrons, so the light from the rock has the same color as the laser.","The light from the rock has many wavelengths, and they depend on the elements in the rock."]],
+  ex:"The laser gives energy to the electrons. Each drop to a lower energy level gives off light with one specific wavelength."});
+ w=p(["hydrogen",[["410.2 nm"],["434.0 nm"],["486.1 nm"],["656.3 nm"]]],["lithium",[["460.3 nm"],["610.4 nm"],["670.8 nm"]]],["sodium",[["568.8 nm"],["589.0 nm"],["589.6 nm"],["615.4 nm"]]]);
+ (function(){var L=w[1].map(function(x){return x[0];});if(L.length<4)L.push("All of the lines have the same energy.");
+ Q.push({id:"Q15",part:3,level:"Medium",topic:"Emission Spectra",type:"mc",g2:1,order:p("3102","1320","2031"),stem:"Which line of "+w[0]+" is given off when an electron loses the greatest amount of energy?",ch:L.map(function(x,i){return[x,i?/All/.test(x)?"Each line has a different wavelength, so each line has a different energy.":"Another line of "+w[0]+" has a shorter wavelength.":""];}),ex:"The line at "+L[0]+" has the shortest wavelength, so its photons have the most energy. The energy of the photon equals the energy that the electron loses."});})();
+ w=p("sodium","potassium","lithium");
+ Q.push({id:"Q16",part:3,level:"Hard",topic:"Emission Spectra",type:"write",stem:"Explain why scientists can use an emission spectrum to identify "+w+" in a rock on Mars. Use the spectrum of "+w+" as evidence, and include at least one wavelength.",
+  parts:["<b>Evidence:</b> The spectrum of "+w+" has bright lines at specific wavelengths, such as "+p("589.0 nm","404.4 nm","670.8 nm")+".","The light is given off when electrons move from higher to lower energy levels.","The energy levels of each element are different, so each element has its own set of lines.","The lines of "+w+" are the same on Mars and on Earth."],
+  sample:"When the laser heats the rock, electrons in the atoms absorb energy and move to higher energy levels. They give off light as they return to lower energy levels. Each element has its own energy levels, so it gives off its own set of wavelengths. "+w[0].toUpperCase()+w.slice(1)+" always has bright lines at "+p("589.0 nm and 589.6 nm","404.4 nm and 693.9 nm","610.4 nm and 670.8 nm")+". If the light from the rock has all of these lines, then the rock contains "+w+"."});
+ return Q;
+}
+HW.start({page:"hw-atomic-structure",
+ intro:"This homework has 16 questions about subatomic particles, isotopes, ions, electrons and light. Have your Reference Tables and a calculator ready, or open them at the top of the page. A correct first try earns full credit, and a correct second try earns half credit. Your work saves in this browser.",
+ parts:[["Protons, Neutrons and Isotopes","The atomic number and the mass number tell you what is in the nucleus."],["Electrons and Light","Electrons fill the lowest energy levels first in the ground state."],["A Laser on Mars","Base your answers to questions 13 through 16 on the information below and on your knowledge of chemistry.",mars]],
+ topics:{"Subatomic Particles":["counting.html","Subatomic Particles"],"Isotopes":["isotopes.html","Isotopes"],"History of the Atom":["history.html","History of the Atom"],"Average Atomic Mass":["avgmass.html","Average Atomic Mass"],"Bohr Models":["bohr.html","Bohr Models"],"Ions":["ions.html","Ions"],"Lewis Dot Diagrams":["lewis.html","Lewis Dot Diagrams"],"Ground and Excited States":["excited.html","Ground/Excited States"],"Light":["light.html","Light Waves"],"Emission Spectra":["spectra.html","Emission Spectra"]},
+ questions:questions});
+})();
+</script>
+</body>
+</html>
