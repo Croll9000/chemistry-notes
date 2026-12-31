@@ -39,7 +39,7 @@ V.total=o=>model(o).total;
    ROOM is the least space, in px, between the rows of two names that are next to each other */
 const ROOM=12;
 const names5=(o,M,at5)=>c=>{ const m=o.cool?-1:1, tag=!!o.tags, pt=j=>{ const i=o.cool?5-j:j; return [m*c.X(M.xs[i]),c.Y(M.ht[i])]; }, Q=[0,1,2,3,4,5].map(pt), size=k=>at5[k]==null?[0,0]:c.size(c.lines[at5[k]]), left=o.cool?-c.x1:c.x0, right=o.cool?-c.x0:c.x1, out=[], gx=o.drag&&o.at!=null?m*c.X(o.at):null;
-  const put=(k,l,y)=>{ if(at5[k]==null) return [0,1e9,0,1e9]; const w=size(k)[0]; if(gx!=null&&(k===0||k===2||k!==4&&y>Q[k][1])&&gx>l-6&&gx<l+w+6) l=gx+9; if(tag&&k===1&&y>Q[1][1]) l+=20; out[at5[k]]=tag?{x:m*(l+w/2),y}:k===1||k===3?{x:m*(l+w/2),y}:(k===4)!==!!o.cool?{x:m*(k===4?l+w:l),y,a:"end"}:{x:m*(k===4?l+w:l),y,a:"start"}; return [l,y-size(k)[1]/2,l+w,y+size(k)[1]/2]; };
+  const put=(k,l,y)=>{ if(at5[k]==null) return [0,1e9,0,1e9]; const w=size(k)[0]; if(gx!=null&&(k===0||k===2||k!==4&&y>Q[k][1])&&gx>l-6&&gx<l+w+6) l=gx+9; if(tag&&k===1&&y>Q[1][1]) l+=20; out[at5[k]]=tag?{x:m*(l+w/2),y}:{x:m*(l+w/2),y}; return [l,y-size(k)[1]/2,l+w,y+size(k)[1]/2]; };
   const slope=j=>(Q[j][1]-Q[j+1][1])/(Q[j+1][0]-Q[j][0]), xOn=(j,y)=>Q[j][0]+(Q[j][1]-y)/slope(j), gap=tag?5:7;
   /* over a flat part: middle, moved left when the next slope is in the way */
   const flat=k=>{ const [w,h]=size(k), [a,y]=Q[k], b=Q[k+1][0], l=Math.min((a+b)/2-w/2,b-4-w); return l>=(o.cool&&M.S?left-19:left+3)?put(k,l,y-gap-h/2):put(k,Math.max(a+4,Math.min((a+b)/2-w/2,right-w-2)),y+gap+h/2); };

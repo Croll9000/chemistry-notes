@@ -7,7 +7,7 @@
 <title>Breaking and Forming Bonds</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=402934d4a7">
+<link rel="stylesheet" href="site.css?v=c05c38a342">
 <link rel="stylesheet" href="folds.css?v=59ff10f625">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 <link rel="stylesheet" href="work.css?v=e89cf371c0">
@@ -69,7 +69,7 @@
         <li>If more energy is needed to break the old bonds than is released forming the new bonds, there is a net absorption of energy and the reaction is <span class="kb">endothermic</span>.</li>
         <li>If more energy is released forming the new bonds than is needed to break the old bonds, there is a net release of energy and the reaction is <span class="kr">exothermic</span>.</li>
       </ul>
-      <div class="center pic-sw" style="--sw:900px" id="steps-art"></div>
+      <div class="center pic-sw" style="--sw:940px" id="steps-art"></div>
       <div class="xbox"><span class="xtag">Example</span><div class="xbody"><div class="xl"><b>2H<sub>2</sub>(g) + O<sub>2</sub>(g) → 2H<sub>2</sub>O(g)</b></div><div class="xl">Energy absorbed (breaking bonds): 2 H–H + 1 O=O = 2(436 kJ) + 498 kJ = 1,370 kJ</div><div class="xl">Energy released (forming bonds): 4 O–H = 4(464 kJ) = 1,856 kJ</div><div class="xl">More energy is released than absorbed: net release of 1,856 kJ − 1,370 kJ = 486 kJ. <b>Exothermic.</b></div></div></div>
 
 
@@ -103,7 +103,7 @@
           <li>If the ΔH of a reaction is <span class="kb">positive (+)</span>, the reaction is endothermic and heat is a reactant.</li>
           <li>If the ΔH of a reaction is <span class="kr">negative (−)</span>, the reaction is exothermic and heat is a product.</li></ul></li>
       </ul>
-      <div class="center pic-sw" style="--sw:900px" id="dh-art"></div>
+      <div class="center pic-sw" style="--sw:940px" id="dh-art"></div>
 
 
     </div>
@@ -201,7 +201,7 @@
         <li>The energy is released when the products form, because CO<sub>2</sub> and H<sub>2</sub>O are held together by very strong bonds.</li>
         <li>The products of combustion have less potential energy than the fuel and oxygen, so they are more stable.</li>
       </ul>
-      <div class="center pic-sw" style="--sw:900px" id="fuel-art"></div>
+      <div class="center pic-sw" style="--sw:940px" id="fuel-art"></div>
 
 
     </div>
@@ -228,7 +228,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=9e911a8ca4"></script>
+<script src="site.js?v=4f26223107"></script>
 <script src="title-cards.js?v=24842320a0"></script>
 <script src="folds.js?v=806e9dbe02"></script>
 <script src="work.js?v=0e600ea45c"></script><script>AS.WORK.use()</script>
@@ -242,9 +242,9 @@ A.$("#steps-art").innerHTML=BM.figSteps("water");
 A.$("#pe-art").innerHTML=BM.figPE();
 A.$("#wells-art").innerHTML=BM.figWells(["Cl2","N2"]);
 A.$("#flip-art").innerHTML=BM.figFlip();
-A.$("#fuel-art").innerHTML=BM.figSteps("ch4",{W:760,H:420});
+A.$("#fuel-art").innerHTML=BM.figSteps("ch4");
 BM.BreakMake(A.$("#bm-host"));
-A.$("#dh-art").innerHTML=BM.figSteps("hcl",{W:700,H:360});
+A.$("#dh-art").innerHTML=BM.figSteps("hcl");
 BM.PEBuild(A.$("#pe-host"));
 T.DeltaHGame(A.$("#dh-host"));
 BM.Wells(A.$("#wl-host"));
