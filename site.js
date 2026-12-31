@@ -10061,11 +10061,11 @@ T.PhaseEquil=function(host){ const W=660,H=390, X0=30,X1=330,Y0=60,Y1=350, r=10,
 
 /* ---------- the shape every phase diagram shares: the figures in the notes, the simulations and the game all draw it with T.pdBase ----------
    T.PD holds the shape in fractions of the axes (0 to 1). o = {x0, y0 (bottom left corner), w, h, water, lw (width of the lines), fs: {region, name, atm, mp, sc, axis}, sc (the lines of the supercritical label)} */
-T.PD=(()=>{ const P0={xt:.3,yt:.18,xc:.82,yc:.78}, one=.55, pts=n=>[...Array(n+1)].map((_,i)=>i/n);
+T.PD=(()=>{ const P0={xt:.33,yt:.27,xc:.82,yc:.78,k:8}, one=.55, pts=n=>[...Array(n+1)].map((_,i)=>i/n);
   const fus=(y,water)=> water? P0.xt-.07*(y-P0.yt)/(1-P0.yt) : P0.xt+.09*(y-P0.yt)/(1-P0.yt);
-  const vap=x=>P0.yt+(P0.yc-P0.yt)*Math.pow(Math.max(0,x-P0.xt)/(P0.xc-P0.xt),1.7), sbl=x=>P0.yt*Math.exp(5*(x-P0.xt));
+  const vap=x=>P0.yt+(P0.yc-P0.yt)*Math.pow(Math.max(0,x-P0.xt)/(P0.xc-P0.xt),1.7), sbl=x=>P0.yt*Math.exp(P0.k*(x-P0.xt)), onSbl=y=>P0.xt+Math.log(y/P0.yt)/P0.k;
   const onVap=y=>{ let lo=P0.xt,hi=P0.xc; for(let i=0;i<40;i++){ const m=(lo+hi)/2; vap(m)<y?lo=m:hi=m; } return (lo+hi)/2; };
-  return {P0,one,fus,vap,sbl,onVap,sb:pts(40).map(f=>[f*P0.xt,sbl(f*P0.xt)]),vp:pts(40).map(f=>{ const x=P0.xt+f*(P0.xc-P0.xt); return [x,vap(x)]; })}; })();
+  return {P0,one,fus,vap,sbl,onSbl,onVap,sb:pts(40).map(f=>[f*P0.xt,sbl(f*P0.xt)]),vp:pts(40).map(f=>{ const x=P0.xt+f*(P0.xc-P0.xt); return [x,vap(x)]; })}; })();
 /* the size of a diagram that has to fit the screen (the simulations, the game and the top of the page): on a phone it is drawn narrower, so its words stay readable. top = room above it for a title */
 T.pdFit=(top=12)=>{ const phone=matchMedia("(max-width:560px)").matches, W=phone?404:600, h=phone?300:338, x0=phone?72:78;
   return {W,H:top+h+(phone?62:66),x0,y0:top+h,w:W-x0-8,h,px:phone?13:17,sc:["Super-","critical","fluid"],fs:phone?{region:20,name:13,atm:14,mp:14,sc:13,axis:15,title:14}:{sc:14,region:24}}; };
@@ -10551,13 +10551,12 @@ T.CurveExplorer=function(host,o={}){ let cool=!!o.cool, water=false, sel=-1, f=0
 /* the same diagram without the arrows, with larger words for a small space such as the top of a page */
 T.figPDsmall=(o={})=>{ const water=!!o.water, F=T.pdFit(water?38:12), D=T.pdBase({...F,water});
   return T.svg(F.W,F.H,D.all,(water?"Phase diagram of water":"A phase diagram")+" with solid, liquid, gas and supercritical fluid regions, the triple point and the critical point"); };
-T.figPD=(o={})=>{ const water=!!o.water, W=900,H=620, x0=96,y0=H-70,w=790,h=H-70-(water?46:14), {P0,fus,onVap}=T.PD;
+T.figPD=(o={})=>{ const water=!!o.water, W=900,H=620, x0=96,y0=H-70,w=790,h=H-70-(water?46:14), {fus,onSbl,onVap}=T.PD;
   const D=T.pdBase({x0,y0,w,h,water,lw:3.5,px:28,ty:y0+56,fs:{region:32,name:18,atm:18,mp:17,sc:17,axis:20}}), {X,Y}=D;
   let s=D.regions+D.atm;
   /* phase-change arrow pairs: each word stands at the tail of its own arrow. A word on a dashed line has a patch of the background behind it */
-  /* off: on a line that is not steep, each arrow moves this far along it, so that the middle of the arrow is on the line */
-  const pair=(x,y,hw,up,dn,cu,cd,patch,off=0)=>{ const X1=X(x)-hw+off, X2=X(x)+hw+off, Z1=X(x)-hw-off, Z2=X(x)+hw-off, yy=Y(y); return (patch?`<rect x="${Z2+(off?29:5)}" y="${yy+1}" width="${dn.length*10.4+(off?-18:6)}" height="24" fill="#f5c9c9"/>`:"")+T.arrow(X1,yy-13,X2,yy-13,cu,5,14)+T.arrow(Z2,yy+13,Z1,yy+13,cd,5,14)+TT(X1-9,yy-7,up,{fs:19,c:cu,a:"end"})+TT(Z2+9,yy+19,dn,{fs:19,c:cd,a:"start"}); };
-  const yv=.4, ysb=.105; s+=pair(fus(.8,water),.8,46,"Melting","Freezing",B,R)+pair(onVap(yv),yv,46,"Vaporization","Condensation",B,R,1)+pair(P0.xt+Math.log(ysb/P0.yt)/5,ysb,34,"Sublimation","Deposition",B,R,1,13*w/(5*ysb*h));
+  const pair=(x,y,hw,up,dn,cu,cd,patch)=>{ const X1=X(x)-hw, X2=X(x)+hw, yy=Y(y); return (patch?`<rect x="${X2+5}" y="${yy+1}" width="${dn.length*10.4+6}" height="24" fill="#f5c9c9"/>`:"")+T.arrow(X1,yy-13,X2,yy-13,cu,5,14)+T.arrow(X2,yy+13,X1,yy+13,cd,5,14)+TT(X1-9,yy-7,up,{fs:19,c:cu,a:"end"})+TT(X2+9,yy+19,dn,{fs:19,c:cd,a:"start"}); };
+  const yv=.455, ysb=.155; s+=pair(fus(.8,water),.8,46,"Melting","Freezing",B,R)+pair(onVap(yv),yv,46,"Vaporization","Condensation",B,R,1)+pair(onSbl(ysb),ysb,46,"Sublimation","Deposition",B,R,1);
   s+=D.dots+D.names+D.words+D.axes+D.title;
   return T.svg(W,H,s,(water?"Phase diagram of water":"Phase diagram")+" with arrows for melting, freezing, vaporization, condensation, sublimation and deposition, the triple point and the critical point"); };
 
