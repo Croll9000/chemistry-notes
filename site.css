@@ -3842,6 +3842,7 @@ table.k10-tab td{background:#fff}table.k10-tab tr:nth-child(odd) td{background:v
 /* Tables: the outline is drawn by the cells, so that it stays right when a table slides sideways on a phone */
 table:is(.nt,.cmp,.k10-tab,.fl3-tb,.ss2-tb,.cc2-tb) :is(th,td){border:0 solid #e1eaed;border-top-width:1px}
 table:is(.nt,.cmp,.k10-tab,.fl3-tb,.ss2-tb,.cc2-tb) tr>:first-child{border-left:1px solid var(--line,#cfdde1)}table:is(.nt,.cmp,.k10-tab,.fl3-tb,.ss2-tb,.cc2-tb) tr>:last-child{border-right:1px solid var(--line,#cfdde1)}
+table:is(.nt,.cmp,.k10-tab,.fl3-tb,.ss2-tb,.cc2-tb) :is(th,td)+td{border-left:1px solid #e1eaed}
 table:is(.nt,.cmp,.k10-tab,.fl3-tb,.ss2-tb,.cc2-tb) tr>th+th{border-left:1px solid rgba(255,255,255,.6)}
 table:is(.nt,.cmp,.k10-tab,.fl3-tb,.ss2-tb,.cc2-tb)>:last-child>tr:last-child>*{border-bottom:1px solid var(--line,#cfdde1)}
 table:is(.nt,.cmp,.k10-tab,.fl3-tb,.ss2-tb,.cc2-tb)>:is(thead,tbody):first-of-type>tr:first-child>:first-child{border-top-left-radius:10px}table:is(.nt,.cmp,.k10-tab,.fl3-tb,.ss2-tb,.cc2-tb)>:is(thead,tbody):first-of-type>tr:first-child>:last-child{border-top-right-radius:10px}
@@ -3862,6 +3863,10 @@ table.tb thead tr{background:var(--teal,#40bad2)}table.tb sub,table.tb sup{line-
 table.tb thead th+th{border-left:1px solid rgba(255,255,255,.6)}
 table.tb .tb-t{display:block}table.tb .tb-u{display:block;font-weight:600;font-size:14px;white-space:nowrap}
 table.tb tbody th,table.tb tbody td{border-top:1px solid #e1eaed}
+/* a light line between columns. A narrow column with × or = has none */
+table.tb tbody :is(th,td)+:is(th,td){border-left:1px solid #e1eaed}table.tb tbody :is(.tb-op,.tb-op+*){border-left:0!important}
+/* a row that continues a merged first cell starts in the second column */
+table.tb tbody tr:has(>[rowspan]:first-child)~tr:not(:has(>[rowspan]))>:first-child{border-left:1px solid #e1eaed}
 table.tb thead+tbody tr:first-child>*{border-top:0}
 table.tb tbody tr:nth-child(even)>*{background:#f1f9fb}table.tb tbody tr:nth-child(odd)>*{background:#fff}
 /* rows merged into groups are shaded by group */

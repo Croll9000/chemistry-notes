@@ -210,7 +210,7 @@ function paint(){
  paintNav();app.innerHTML="";
  if(!S.stu)return start0();
  if(S.part===LAST)return finish();
- var p=C.parts[S.part-1];app.append(el("div","band","Part "+S.part+": "+p[0]),el("div","bandp",p[1]));if(p[2])app.append(el("div","read",p[2]));
+ var p=C.parts[S.part-1];app.append(el("div","band","Part "+S.part+": "+p[0]),el("div","bandp",p[1]));if(p[2]){var rd=el("div","read",p[2]);tidy(rd);app.append(rd);}
  Q.filter(function(q){return q.part===S.part;}).forEach(function(q){app.append(card(q));});
  var f=el("div","foot");f.append(S.part>1?btn("plain","\u2190 Back",function(){go(S.part-1);}):el("span"),btn("big",S.part<LAST-1?"Next part \u2192":"Finish \u2192",function(){go(S.part+1);}));app.append(f);
 }
@@ -219,9 +219,23 @@ function start0(){
  c.append(btn("big","Start",function(){S=fresh();S.stu={};S.set=Math.floor(Math.random()*3);build();go(1);}));app.append(c);
 }
 function repaint(q){save();var o=document.getElementById("c-"+q.id);if(o)o.replaceWith(card(q));paintNav();}
+/* tables follow the rules for tables in the notes: a column of sentences starts at the left, and numbers in a column line up at the decimal point */
+var NUMBER=/^([\u2212-]?\d[\d,]*)(\.\d+)?$/;
+function words(x){return x.textContent.trim();}
+function longest(a){return a.reduce(function(m,t){return t.length>m.length?t:m;},"");}
+function room(t){return "calc("+t.replace(/\D/g,"").length+"ch + "+(.34*t.replace(/\d/g,"").length).toFixed(2)+"em)";}
+function tidy(root){root.querySelectorAll("table.dt,table.ft").forEach(function(t){
+ var rows=[].slice.call(t.rows).filter(function(r){return r.querySelector("td");});
+ for(var i=0;rows.length&&i<rows[0].cells.length;i++){
+  var L=rows.map(function(r){return r.cells[i];}).filter(function(x){return x&&!x.querySelector("input,svg")&&words(x);});if(!L.length)continue;
+  if(L.filter(function(x){var w=words(x);return w.length>=38||w.length>24&&/[.?!]$/.test(w);}).length*2>=L.length)L.forEach(function(x){x.classList.add("l");});
+  var N=L.map(function(x){return x.children.length?null:NUMBER.exec(words(x));});
+  if(L.length>1&&N.every(Boolean)){var a=room(longest(N.map(function(n){return n[1];}))),b=room(longest(N.map(function(n){return n[2]||"";})));
+   L.forEach(function(x,k){x.innerHTML='<span class="dp"><span style="min-width:'+a+'">'+N[k][1].replace("-","\u2212")+'</span><span style="min-width:'+b+'">'+(N[k][2]||"")+"</span></span>";});}
+ }});}
 function card(q){
  var s=st(q.id),c=el("div","card");c.id="c-"+q.id;
- TYPES[q.type](q,s,c);return c;
+ TYPES[q.type](q,s,c);tidy(c);return c;
 }
 function head(q,c,chk){
  var h=el("div","qh"),m=maxPts(q),t=el("div","qp",q.stem+(q.fig?'<div class="scroll" style="padding:10px 0">'+q.fig+"</div>"+q.stem2:"")),nt=C.topics[q.topic];h.append(el("div","chip",n(q)));
