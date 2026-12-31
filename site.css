@@ -4329,3 +4329,12 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 .f-grid{display:grid;grid-template-columns:auto auto;align-items:stretch;gap:14px 18px}
 .f-grid>.fbox{justify-content:center}.f-grid>.mathbox{justify-content:center}
 @media(max-width:700px){.fbox~.mathbox{font-size:18px}.fbox{justify-content:center}.fbox>span:not([class]){white-space:normal;text-align:center}.f-grid{grid-template-columns:minmax(0,1fr)}.f-grid>.mathbox{justify-self:center;margin-bottom:6px}}
+/* every formula is in the slanted math font (see "every formula in the math font" in site.js) */
+.fm{font-family:var(--f-math);font-style:italic;font-size:1.09em}
+.fm .mth,.fm .vr,.fm .mv,.fm i,.fm-line .mth,.fm-line .vr{font-size:1em!important;color:inherit}
+.fm-line,.fm-line :not(.fm-chem,.fm-chem *,.ic,svg *){font-family:var(--f-math)!important;font-style:italic}
+.fm-line,.note .prose p.pr-eq.fm-line{font-size:20px}
+.fm-chem,.fm-chem *{font-style:normal!important}
+.fm-q{color:#C40000}
+@media(max-width:700px){.fm-line,.note .prose p.pr-eq.fm-line{font-size:18px}}
+.da-eqlist .fm-line{font-size:17.5px}
