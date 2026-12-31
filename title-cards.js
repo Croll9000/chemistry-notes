@@ -1194,12 +1194,11 @@ C["ec-oxnum#onb"]={p:"Assign oxidation states one step at a time.",
   art:t=>mol(180,84,[[0,0,"S",0,30],[-44,30,"O",[0,0],24],[44,30,"O",[0,0],24]])+show(go(t,.7,1.2),big(136,166,"−2",24)+big(224,166,"−2",24))+show(go(t,1.6,2.1),big(180,40,"?",30))};
 C["ec-oxnum#on"]=C["ec-practice#a1"]={p:"Determine the oxidation state of an element in a compound or ion.",
   art:t=>show(go(t,.2,.7),big(180,112,"KMnO₄",58))+show(go(t,1.1,1.6),big(166,46,"?",32)+big(180,178,"Mn = ?",24))};
-C["ec-oxnum#rr"]={p:"Determine whether a reaction is a redox reaction.",art:bins(["Redox","Not redox"],{fs:22})};
 C["ec-half#hs"]={p:"Choose the half-reaction that is written correctly.",
   art:t=>cards(t,[[50,28,260,58,"Zn → Zn²⁺ + 2e⁻","#e2f4f8",22],[50,104,260,58,"Zn + 2e⁻ → Zn²⁺","#e2f4f8",22]],{gap:.6})+show(go(t,1.6,2.1),big(180,196,"Which one is correct?",20))};
 const HG={p:"Write half-reactions and combine them into a balanced equation.",
   art:t=>show(go(t,.2,.7),big(180,70,"Al → Al³⁺ + ? e⁻",28))+show(go(t,1,1.5),big(180,136,"Cu²⁺ + ? e⁻ → Cu",28))};
-C["ec-half#hg"]=C["ec-practice#a3"]=HG;
+C["ec-practice#a3"]=HG;
 C["ec-balance#hg"]=Object.assign({},HG,{p:"Balance a redox equation so that the electrons lost equal the electrons gained."});
 C["ec-half#build-half"]={p:"Write a half-reaction.",
   art:t=>show(go(t,.2,.7),big(180,112,"Zn → ? + ?",40))};
@@ -1213,6 +1212,10 @@ C["ec-balance-ab#build-acid"]={p:"Write balanced equations for redox reactions i
   art:t=>show(go(t,.2,.7),big(180,72,"NO₃⁻ → NO₂",32))+["H₂O","H⁺","e⁻"].map((q,i)=>show(go(t,1+i*.4,1.4+i*.4),box(42+i*96,122,84,48,"#e2f4f8")+big(84+i*96,154,q,22))).join("")};
 C["ec-balance-ab#build-base"]={p:"Write balanced equations for redox reactions in a basic solution.",
   art:t=>show(go(t,.2,.7),big(180,72,"NO₃⁻ → NO₂⁻",32))+["H₂O","OH⁻","e⁻"].map((q,i)=>show(go(t,1+i*.4,1.4+i*.4),box(42+i*96,122,84,48,"#e2f4f8")+big(84+i*96,154,q,22))).join("")};
+C["ec-activity#ms"]={p:"Find out which metals give up electrons most easily.",
+  art:t=>{ const u=go(t,1,3); return ["Zn","Cu"].map((m,i)=>{ const x=40+i*156; return beak(x,70,124,112,.78,"",i?"#e3f2fb":"#7fc0f5")+`<rect x="${x+50}" y="24" width="24" height="136" fill="${i?"#ec7a43":"#9fa9b0"}" stroke="${INK}" stroke-width="2.5"/>`+(i?"":`<rect x="${x+48}" y="96" width="28" height="64" fill="#c8743a" stroke="${INK}" stroke-width="1.5" opacity="${u.toFixed(2)}"/>`)+big(x+62,204,m+" in "+(i?"Zn²⁺":"Cu²⁺"),18); }).join(""); }};
+C["ec-activity#mr"]={p:"Use the activity series to decide whether a reaction happens.",
+  art:bins(["Reaction","No reaction"],{fs:21})};
 C["ec-activity#act"]=C["ec-practice#a4"]={p:"Use the activity series to predict whether a metal will react with a solution.",
   art:t=>{ const u=go(t,1.2,3.2); return beak(100,56,160,126,.78,"","#e3f2fb")+`<rect x="168" y="20" width="24" height="140" fill="#d98a4a" stroke="${INK}" stroke-width="2.5"/>`+Array.from({length:Math.round(u*14)},(_,i)=>`<circle cx="${i%2?197:163}" cy="${96+Math.floor(i/2)*9}" r="6" fill="#dfe5e9" stroke="${INK}" stroke-width="1.5"/>`).join(""); }};
 C["ec-battery#bb"]={p:"Determine how a reaction can be used to light a bulb.",
@@ -1464,13 +1467,16 @@ SAY("oc-oxid#bm","Observe what an oxidizing agent takes from an alcohol.");
 SAY("oc-oxid#ma","Compare the oxidation of different alcohols.");
 SAY("oc-reactions#bm","Compare the main types of organic reactions.");
 C["oc-ferment#bm"].art=t=>show(go(t,.2,.7),[0,1,2,3,4,5].map(i=>(i?`<path d="M${40+i*56-42} 84H${40+i*56-14}" stroke="${INK}" stroke-width="5"/>`:"")).join("")+[0,1,2,3,4,5].map(i=>atom(40+i*56,84,19,"C")).join("")+big(180,136,"The carbon atoms in glucose",18))+show(go(t,1.2,1.7),big(180,188,"Where do they go?",22));
+C["ec-redox#give"]={p:"Balance the electrons lost and gained in a redox reaction.",
+  art:t=>{ const u=go(t,.8,2.4); return atom(84,108,34,"Zn")+atom(276,60,30,"Ag")+show(go(t,2.4,2.9),atom(276,154,30,"Ag"))+beta(128+u*104,92-u*28,9)+beta(128,126,9); }};
+C["ec-nernst#nx"]={p:"Calculate the voltage of a cell when the ions are not at 1 M.",
+  art:t=>show(go(t,.2,.7),big(180,84,"E = E° − (RT/nF) ln Q",28))+["Q = ?","n = ?","T = ?"].map((q,i)=>show(go(t,1.1+i*.45,1.5+i*.45),box(18+i*112,140,100,44,"#e2f4f8")+big(68+i*112,169,q,19))).join("")};
 /* these cards show a copy of the activity's own picture */
 C["ab-ph#phx"]={p:"Determine how the concentrations of hydronium and hydroxide ions change with pH."};
 C["ab-poh#pohs"]={p:"Determine how the concentrations of hydronium and hydroxide ions change with pOH."};
 C["ab-neutral#nq"]={p:"Identify neutralization reactions from their equations."};
 C["e-ice#ice2"]={p:"Complete an ICE table and use it to solve an equilibrium problem."};
 C["ec-activity#mr"]={p:"Use the activity series to predict whether a reaction will happen."};
-C["ec-nernst#nx"]={p:"Determine how ion concentrations and temperature affect the potential of a cell."};
 C["k-collision#cs"]={p:"Determine how temperature, concentration and a catalyst affect the rate of a reaction."};
 C["n-uses#ue"]={p:"Identify radioisotopes that are used in everyday objects."};
 C["sol-dissolve#dis"]={p:"Compare the particles of salt, sugar and ink as they dissolve in water."};
