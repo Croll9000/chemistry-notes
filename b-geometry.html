@@ -7,7 +7,7 @@
 <title>Octet Exceptions & Molecular Geometry</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=757c2a26db">
+<link rel="stylesheet" href="site.css?v=402934d4a7">
 <link rel="stylesheet" href="folds.css?v=2d6c02312e">
 <link rel="stylesheet" href="lewis-builder.css?v=45c4422d07">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
@@ -42,13 +42,13 @@
     <div class="body">
       <div class="prose"><p>Some atoms go the other way. Sulfur hexafluoride, SF<sub>6</sub>, has a sulfur atom bonded to six fluorine atoms, which surrounds the sulfur with 12 valence electrons, far more than an octet. This is known as an <span class="def">expanded octet</span>.</p>
 <p class="pr-def"><span class="def">Expanded Octet</span> – (hypervalent molecule) a molecule that contains a central atom with more than 8 electrons in its valence shell.</p>
-<p>Elements in period 3 and higher can hold more than 8 electrons in their valence shells, so when these elements are the central atom in a molecule, they sometimes form more than 4 total bonds. These atoms are larger, so more atoms can fit around them. Expanded octets usually form when the outer atoms are small and very electronegative, such as fluorine, chlorine or oxygen.</p>
+<p>Elements in Period 3 and higher can hold more than 8 electrons in their valence shells, so when these elements are the central atom in a molecule, they sometimes form more than 4 total bonds. These atoms are larger, so more atoms can fit around them. Expanded octets usually form when the outer atoms are small and very electronegative, such as fluorine, chlorine or oxygen.</p>
 <div class="pr-slot" data-fig="0"></div>
-<p>However, <span class="kr">period 2 atoms (C, N, O, F) are never found with more than 8 valence electrons</span>, since their second energy level has room for only 8.</p>
+<p>However, <span class="kr">Period 2 atoms (C, N, O, F) are never found with more than 8 valence electrons</span>, since their second energy level has room for only 8.</p>
 <div class="pr-slot" data-fig="1"></div>
 <p>SF<sub>6</sub> is so unreactive and such a poor conductor that power companies fill high-voltage switches with it to stop sparks from jumping between the metal parts.</p></div><!--/prose-->
 <ul>
-        <li>Elements in period 3 and higher can hold more than 8 electrons in their valence shells. When these elements are the central atom in a molecule, they will sometimes form more than 4 total bonds.
+        <li>Elements in Period 3 and higher can hold more than 8 electrons in their valence shells. When these elements are the central atom in a molecule, they will sometimes form more than 4 total bonds.
           <ul><li class="added">These atoms are larger, so more atoms can fit around them. Expanded octets usually form when the outer atoms are small and very electronegative, such as fluorine, chlorine or oxygen.</li>
           <li class="added">Period 2 atoms (C, N, O, F) are never found with more than 8 valence electrons.</li></ul></li>
         <li><b>Expanded Octet (Hypervalent Molecules)</b> – molecules that contain central atoms with more than 8 electrons in their valence shell.</li>
@@ -107,7 +107,7 @@
     <div class="tile"><h2>VSEPR Theory</h2></div>
     <div class="body">
       <div class="prose"><p>Tie a few balloons together at their knots and watch how they arrange themselves. Two balloons point in opposite directions. Three spread out in a flat triangle, and four point to the corners of a tetrahedron. Each balloon (an electron pair) pushes the others as far away as it can, and the shape that results is the one where they are farthest apart.</p>
-<p>This idea is called <span class="def">valence shell electron pair repulsion (VSEPR) theory</span>. The shape of a molecule is determined by the repulsion of the electrons in both the bonds and the lone pairs surrounding its central atom.</p>
+<p>This idea is called <span class="def">valence shell electron pair repulsion (VSEPR) Theory</span>. The shape of a molecule is determined by the repulsion of the electrons in both the bonds and the lone pairs surrounding its central atom.</p>
 <p class="pr-def"><span class="def">Valence Shell Electron Pair Repulsion (VSEPR) Theory</span> – negatively charged electrons will repel one another. Therefore, bonds and lone pairs will arrange themselves in such a way as to maximize the 3-dimensional space around the atom.</p>
 <div class="pr-slot" data-fig="0"></div>
 <div class="pr-slot" data-fig="1"></div>
@@ -157,11 +157,11 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=ab2fbe2032"></script>
-<script src="title-cards.js?v=de509d7948"></script>
+<script src="site.js?v=6a7e423f37"></script>
+<script src="title-cards.js?v=39f09e1727"></script>
 <script src="folds.js?v=168e55ef28"></script>
-<script src="lewis-builder.js?v=239d6bc43f"></script>
-<script src="lewis-games.js?v=79b8fd5996"></script>
+<script src="lewis-builder.js?v=1662e2e618"></script>
+<script src="lewis-games.js?v=6203c1c023"></script>
 <script>(function(){
 
 const A=AS, B=A.U4, L=B.lewis;
@@ -185,7 +185,7 @@ const tri=(lp)=>{ let s=`<svg viewBox="0 0 220 ${lp?226:200}" width="210" role="
   const cx=110, cy=lp?110:100, ang=lp?[-36.5,-143.5,90]:[-30,-150,90];
   if(lp) s+=`<ellipse cx="${cx}" cy="${cy-48}" rx="18" ry="34" fill="#d8c3ec" stroke="#7030A0" stroke-width="1.5"/><circle cx="${cx-6}" cy="${cy-60}" r="3.5"/><circle cx="${cx+6}" cy="${cy-60}" r="3.5"/>`;
   const R=lp?70:76; (lp?[[-60,48],[60,48],[0,70]]:[[-66,-38],[66,-38],[0,76]]).forEach(([x,y])=>{ s+=`<line x1="${cx+x*.25}" y1="${cy+y*.25}" x2="${cx+x*.78}" y2="${cy+y*.78}" stroke="#1b2328" stroke-width="3"/>${T(cx+x,cy+y+8,lp?"H":"F",{fs:20})}`; });
-  s+=T(cx,cy+9,lp?"N":"B")+`<text x="${cx}" y="${lp?220:24}" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="14" font-weight="700" fill="#c40000">${lp?"about 107°":"120°"}</text>`; return s+`</svg>`; };
+  s+=T(cx,cy+9,lp?"N":"B")+(()=>{ /* the arc between two bonds shows which angle is meant; it stops before it reaches the bond lines */ const [a,b]=lp?[48,80]:[-139,-41], r=lp?36:32, q=d=>[cx+r*Math.cos(d*Math.PI/180),cy+r*Math.sin(d*Math.PI/180)].map(v=>v.toFixed(1)).join(" "); return `<path d="M${q(a)}A${r} ${r} 0 0 1 ${q(b)}" fill="none" stroke="#c40000" stroke-width="2.4"/>`; })()+`<text x="${lp?172:cx}" y="${lp?198:cy-42}" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="14" font-weight="700" fill="#c40000">${lp?"about 107°":"120°"}</text>`; return s+`</svg>`; };
 A.$("#lp-art").innerHTML=`<div class="col" style="gap:4px"><div class="lw-box">${tri(false)}</div><b>BF<sub>3</sub></b><span class="muted" style="font-size:14px">3 bonds, 0 lone pairs</span></div><div class="col" style="gap:4px"><div class="lw-box">${tri(true)}</div><b>NH<sub>3</sub></b><span class="muted" style="font-size:14px">3 bonds, 1 lone pair</span></div>`;
 /* geometry table: Lewis structure + a small 3-D model (drag to turn) for each shape */
 (()=>{ const OPP={t:"b",b:"t",l:"r",r:"l",tl:"br",br:"tl",tr:"bl",bl:"tr"}, POS={t:[0,-1.35],b:[0,1.35],l:[-1.35,0],r:[1.35,0],tl:[-1.5,-1.5],tr:[1.5,-1.5],bl:[-1.5,1.5],br:[1.5,1.5]};
@@ -209,9 +209,9 @@ A.QSet(A.$("#lq-vs"),[
 ],{id:"lq-vs",title:"Lab Questions"});
 B.RepelSim(A.$("#rp-host"),{enr:true});
 B.ShapeFinder(A.$("#sf-host"));
-A.VocabCheck(A.$("#vc-host"),[{"s": "The 3-dimensional arrangement of atoms in a molecule is its ___.", "a": "molecular geometry"}, {"s": "Bonds and lone pairs arrange themselves to be as far apart as possible, according to ___ theory.", "a": "VSEPR"}, {"s": "According to VSEPR theory, electron pairs ___ one another.", "a": "repel"}, {"s": "Shared pairs and lone pairs around the ___ determine the shape of a molecule.", "a": "central atom"}]);
+A.VocabCheck(A.$("#vc-host"),[{"s": "The 3-dimensional arrangement of atoms in a molecule is its ___.", "a": "molecular geometry"}, {"s": "Bonds and lone pairs arrange themselves to be as far apart as possible, according to ___ theory.", "a": "VSEPR"}, {"s": "According to VSEPR Theory, electron pairs ___ one another.", "a": "repel"}, {"s": "Shared pairs and lone pairs around the ___ determine the shape of a molecule.", "a": "central atom"}]);
 A.QSet(A.$("#qs"),[
- {type:"mc",stem:"According to VSEPR theory, the shape of a molecule is determined by",choices:["the repulsion between electron pairs around the central atom","the mass of the central atom","the number of protons in the central atom","the phase of the substance"],ans:1,explain:"Electron pairs (bonds and lone pairs) repel and spread as far apart as possible."},
+ {type:"mc",stem:"According to VSEPR Theory, the shape of a molecule is determined by",choices:["the repulsion between electron pairs around the central atom","the mass of the central atom","the number of protons in the central atom","the phase of the substance"],ans:1,explain:"Electron pairs (bonds and lone pairs) repel and spread as far apart as possible."},
  {type:"mc",stem:"What is the shape of a molecule of water, H<sub>2</sub>O?",choices:["linear","bent","trigonal planar","tetrahedral"],ans:2,explain:"2 bonded atoms and 2 lone pairs on oxygen: bent."},
  {type:"mc",stem:"Which molecule has a central atom with fewer than 8 valence electrons?",choices:["CH<sub>4</sub>","NH<sub>3</sub>","BF<sub>3</sub>","H<sub>2</sub>O"],ans:3,explain:"Boron forms 3 bonds and has only 6 valence electrons."},
  {type:"mc",stem:"Why is the bond angle in NH<sub>3</sub> (about 107°) smaller than the bond angle in CH<sub>4</sub> (109.5°)?",choices:["Nitrogen is larger than carbon.","The lone pair on nitrogen repels more strongly than a bond and pushes the bonds closer together.","NH<sub>3</sub> has more bonds than CH<sub>4</sub>.","Hydrogen atoms attract each other."],ans:2,explain:"Lone pairs have more repulsive strength than bonding pairs."},

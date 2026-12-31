@@ -7,12 +7,12 @@
 <title>Gas Pressure</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=757c2a26db">
+<link rel="stylesheet" href="site.css?v=402934d4a7">
 <link rel="stylesheet" href="folds.css?v=2d6c02312e">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 <link rel="stylesheet" href="setup.css?v=e87dd22e6b">
 <link rel="stylesheet" href="math-line.css?v=c3c2145db8">
-<link rel="stylesheet" href="work.css?v=95270597c2">
+<link rel="stylesheet" href="work.css?v=e89cf371c0">
 </head>
 <body>
 <main class="wrap">
@@ -150,12 +150,12 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=ab2fbe2032"></script>
-<script src="title-cards.js?v=de509d7948"></script>
+<script src="site.js?v=6a7e423f37"></script>
+<script src="title-cards.js?v=39f09e1727"></script>
 <script src="folds.js?v=168e55ef28"></script>
 <script src="math-line.js?v=bb5dccd09f"></script>
 <script src="setup.js?v=5a2051442d"></script>
-<script src="work.js?v=10999041af"></script><script>AS.WORK.use()</script>
+<script src="work.js?v=0e600ea45c"></script><script>AS.WORK.use()</script>
 <script>(function(){
 
 const A=AS, G=A.U8, T=A.U7, S=A.U6, L=A.U0, P=A.U3, INK="#1b2328";
@@ -163,9 +163,9 @@ A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6
 G.CollideAnim(A.$("#col-art"));
 A.GASP.Sim(A.$("#ps-host"),{questions:A.$("#lq-ps")});
 G.Barometer(A.$("#ba-host"));
-S.workedTabs(A.$("#exF"),[{label:"Find P",...S.wk("Ex: A gas pushes on a piston with an area of 0.0050 m<sup>2</sup> with a total force of 500. N. What pressure does the gas exert, in kPa?",[["<b>Step 1:</b> List the variables and the unknown.","F = 500. N, A = 0.0050 m<sup>2</sup>, P = ?"],["<b>Step 2:</b> Write down the formula.","P = F ÷ A"],["<b>Step 3:</b> Substitute and solve.","P = (500. N) ÷ (0.0050 m<sup>2</sup>) = 100,000 Pa"],["<b>Step 4:</b> Write the final answer with units.","P = 100,000 Pa = 100. kPa (1 kPa = 1000 Pa)"]])}]);
+S.workedTabs(A.$("#exF"),[{label:"Find P",...S.wk("Example: A gas pushes on a piston with an area of 0.0050 m<sup>2</sup> with a total force of 500. N. What pressure does the gas exert, in kPa?",[["<b>Step 1:</b> List the variables and the unknown.","F = 500. N, A = 0.0050 m<sup>2</sup>, P = ?"],["<b>Step 2:</b> Write down the formula.","P = F ÷ A"],["<b>Step 3:</b> Substitute and solve.","P = (500. N) ÷ (0.0050 m<sup>2</sup>) = 100,000 Pa"],["<b>Step 4:</b> Write the final answer with units.","P = 100,000 Pa = 100. kPa (1 kPa = 1,000 Pa)"]])}]);
 const PCOL={kPa:"#00B050",atm:"#E00000",mmHg:"#2E75D6"}, PU=(u,x)=>`<i class="${x?"xu":""}" style="color:${PCOL[u]}">${u}</i>`, PCF=(tn,tu,bn,bu,xt,xb)=>`<span class="cf"><span class="pr pl">(</span><span class="fr"><span>${tn}&thinsp;${PU(tu,xt)}</span><span>${bn}&thinsp;${PU(bu,xb)}</span></span><span class="pr pR">)</span></span>`;
-const W1=(given,gu,to,f,ans,eqTxt)=>S.wk(`Ex: Convert ${given} ${gu} to ${({kPa:"kilopascals",atm:"atmospheres",mmHg:"millimeters of mercury"})[to]}.`,[
+const W1=(given,gu,to,f,ans,eqTxt)=>S.wk(`Example: Convert ${given} ${gu} to ${({kPa:"kilopascals",atm:"atmospheres",mmHg:"millimeters of mercury"})[to]}.`,[
   ["Write down the given quantity you wish to convert.",`${given}&thinsp;${PU(gu)}`],
   ["Write down the desired unit.",`${given}&thinsp;${PU(gu)} &nbsp;= ___ ${PU(to)}`],
   ["Identify the relevant equivalence.",`<span style="display:block;text-align:center">${eqTxt}</span>`],

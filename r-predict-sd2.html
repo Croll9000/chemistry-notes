@@ -7,7 +7,7 @@
 <title>Advanced Synthesis and Decomposition Reactions</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=757c2a26db">
+<link rel="stylesheet" href="site.css?v=402934d4a7">
 <link rel="stylesheet" href="folds.css?v=2d6c02312e">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
@@ -82,8 +82,8 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=ab2fbe2032"></script>
-<script src="title-cards.js?v=de509d7948"></script>
+<script src="site.js?v=6a7e423f37"></script>
+<script src="title-cards.js?v=39f09e1727"></script>
 <script src="folds.js?v=168e55ef28"></script>
 <script>(function(){
 
@@ -92,7 +92,7 @@ A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6
 R.RxnPlayer(A.$("#hero-a"),{r:["Mg","Cl2"],p:["MgCl2"],c:[1,1,1]},{w:320,h:170});
 const E=(r,p,c,x={})=>Object.assign({r,p,c},x);
 R.rxnTable(A.$("#syn2-t"),["Reactants","Product","How to write the formula","Example"],[
- [["Nonmetal + oxygen","Molecular compound","The formula must be given (ex: from the name)","S + O<sub>2</sub> → SO<sub>2</sub> (sulfur dioxide)"],E(["S","O2"],["SO2"],[1,1,1])],
+ [["Nonmetal + oxygen","Covalent compound","The formula must be given (such as from the name)","S + O<sub>2</sub> → SO<sub>2</sub> (sulfur dioxide)"],E(["S","O2"],["SO2"],[1,1,1])],
  [["Metal oxide + water","Metal hydroxide (a base)","Criss-cross the metal ion with OH<sup>−</sup>","CaO + H<sub>2</sub>O → Ca(OH)<sub>2</sub>"],E(["CaO","H2O"],["Ca(OH)2"],[1,1,1])],
  [["Nonmetal oxide + water","Acid","Combine all of the atoms; write H first","SO<sub>3</sub> + H<sub>2</sub>O → H<sub>2</sub>SO<sub>4</sub>"],E(["SO3","H2O"],["H2SO4"],[1,1,1])]]);
 R.rxnTable(A.$("#dec2-t"),["Starting compound","1st product","2nd product","Example"],[
@@ -101,12 +101,12 @@ R.rxnTable(A.$("#dec2-t"),["Starting compound","1st product","2nd product","Exam
  [["Carbonic acid (H<sub>2</sub>CO<sub>3</sub>)","CO<sub>2</sub>(g)","Water","H<sub>2</sub>CO<sub>3</sub> → H<sub>2</sub>O + CO<sub>2</sub>"],E(["H2CO3"],["H2O","CO2"],[1,1,1])],
  [["Metal chlorate (ClO<sub>3</sub><sup>−</sup>)","O<sub>2</sub>(g)","Metal chloride","2KClO<sub>3</sub> → 2KCl + 3O<sub>2</sub>"],E(["KClO3"],["KCl","O2"],[2,2,3])],
  [["Hydrogen peroxide (H<sub>2</sub>O<sub>2</sub>)","O<sub>2</sub>(g)","Water","2H<sub>2</sub>O<sub>2</sub> → 2H<sub>2</sub>O + O<sub>2</sub>"],E(["H2O2"],["H2O","O2"],[2,2,1])]]);
-const CAT1=[["mn","Metal + nonmetal → ionic compound","syn"],["hn","Hydrogen + nonmetal → molecular compound","syn"],["dbin","A binary compound → its two elements","dec"],["dcmp","A compound → two new compounds","dec"]];
+const CAT1=[["mn","Metal + nonmetal → ionic compound","syn"],["hn","Hydrogen + nonmetal → covalent compound","syn"],["dbin","A binary compound → its two elements","dec"],["dcmp","A compound → two new compounds","dec"]];
 const L1=[
  E(["Na","Cl2"],["NaCl"],[2,1,2],{cat:"mn",ions:[["Na⁺","1+"],["Cl⁻","1−"]]}),E(["Al","O2"],["Al2O3"],[4,3,2],{cat:"mn",ions:[["Al³⁺","3+"],["O²⁻","2−"]]}),E(["Mg","Cl2"],["MgCl2"],[1,1,1],{cat:"mn",ions:[["Mg²⁺","2+"],["Cl⁻","1−"]]}),E(["K","Br2"],["KBr"],[2,1,2],{cat:"mn",ions:[["K⁺","1+"],["Br⁻","1−"]]}),E(["Ca","O2"],["CaO"],[2,1,2],{cat:"mn",ions:[["Ca²⁺","2+"],["O²⁻","2−"]]}),E(["Li","N2"],["Li3N"],[6,1,2],{cat:"mn",ions:[["Li⁺","1+"],["N³⁻","3−"]]}),
  E(["H2","Cl2"],["HCl"],[1,1,2],{cat:"hn",hint:"H forms 1 bond; Cl needs 1 more electron, so it forms 1 bond."}),E(["H2","N2"],["NH3"],[3,1,2],{cat:"hn",hint:"N needs 3 more electrons (3 bonds); each H forms 1 bond."}),E(["H2","O2"],["H2O"],[2,1,2],{cat:"hn",hint:"O needs 2 more electrons (2 bonds); each H forms 1 bond."}),
  E(["HgO"],["Hg","O2"],[2,2,1],{cat:"dbin",hint:"Each element in its standard form. Oxygen is diatomic."}),E(["NaCl"],["Na","Cl2"],[2,2,1],{cat:"dbin",hint:"Each element in its standard form. Chlorine is diatomic."}),E(["H2O"],["H2","O2"],[2,2,1],{cat:"dbin",hint:"Hydrogen and oxygen are both diatomic."}),E(["KBr"],["K","Br2"],[2,2,1],{cat:"dbin",hint:"Bromine is diatomic."}),E(["Al2O3"],["Al","O2"],[2,4,3],{cat:"dbin",hint:"Aluminum is a metal (Al); oxygen is diatomic."})];
-const CAT2=[["mn","Metal + nonmetal → ionic compound","syn"],["hn","Hydrogen + nonmetal → molecular compound","syn"],["no","Nonmetal + oxygen → molecular compound (formula given)","syn"],["mow","Metal oxide + water → metal hydroxide","syn"],["now","Nonmetal oxide + water → acid","syn"],["dcarb","Metal carbonate → metal oxide + CO₂","dec"],["dhyd","Metal hydroxide → metal oxide + H₂O","dec"],["dchl","Metal chlorate → metal chloride + O₂","dec"],["dperox","Hydrogen peroxide → water + O₂","dec"],["dcarbac","Carbonic acid → water + CO₂","dec"],["dbin","Binary compound → its two elements","dec"]];
+const CAT2=[["mn","Metal + nonmetal → ionic compound","syn"],["hn","Hydrogen + nonmetal → covalent compound","syn"],["no","Nonmetal + oxygen → covalent compound (formula given)","syn"],["mow","Metal oxide + water → metal hydroxide","syn"],["now","Nonmetal oxide + water → acid","syn"],["dcarb","Metal carbonate → metal oxide + CO₂","dec"],["dhyd","Metal hydroxide → metal oxide + H₂O","dec"],["dchl","Metal chlorate → metal chloride + O₂","dec"],["dperox","Hydrogen peroxide → water + O₂","dec"],["dcarbac","Carbonic acid → water + CO₂","dec"],["dbin","Binary compound → its two elements","dec"]];
 const L2=[
  E(["C","O2"],["CO2"],[1,1,1],{cat:"no",hint:"The product is carbon dioxide."}),E(["S","O2"],["SO2"],[1,1,1],{cat:"no",hint:"The product is sulfur dioxide."}),
  E(["CaO","H2O"],["Ca(OH)2"],[1,1,1],{cat:"mow",ions:[["Ca²⁺","2+"],["OH⁻","1−"]]}),E(["Na2O","H2O"],["NaOH"],[1,1,2],{cat:"mow",ions:[["Na⁺","1+"],["OH⁻","1−"]]}),

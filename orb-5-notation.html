@@ -47,7 +47,7 @@ select{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid #b9c1cf;
 .big{font-size:1.35rem}
 .small{font-size:.92rem;color:var(--muted)}
 table.teal{border-collapse:collapse;background:#fff;font-size:1rem}
-table.teal th{background:var(--teal);color:#fff;font-weight:600;padding:7px 12px;text-align:left}
+table.teal th{background:var(--teal);color:#fff;font-weight:600;padding:7px 12px;text-align:center;vertical-align:middle}
 table.teal td{padding:6px 12px;border-bottom:1px solid #fff}
 table.teal tr:nth-child(odd) td{background:#dcf0f5}
 table.teal tr:nth-child(even) td{background:#eef8fa}
@@ -103,7 +103,7 @@ table.teal tr:nth-child(even) td{background:#eef8fa}
 .grp .lbl{font-size:1.2rem;margin-top:2px;color:var(--ct,#111)}
 .lowhigh{display:flex;justify-content:space-between;font-size:.82rem;color:var(--muted);margin-top:4px}
 
-/* Bohr model */
+/* Bohr Model */
 .bohr .e-new{animation:pop .7s ease-out}
 @keyframes pop{0%{transform:scale(2.2);opacity:.2}100%{transform:scale(1);opacity:1}}
 .bohr .e-new,.bohr circle{transform-box:fill-box;transform-origin:center}
@@ -365,7 +365,7 @@ function fillBoxes(type, count) {
 /* In your notes: "Place 1 electron with a 'spin up' in each orbital of a subshell before pairing them up."
    true = single electrons must be spin up; false = any matching spin is accepted. */
 const SPIN_UP_FIRST = true;
-/* sublevel colors, the same on every page: s red, p blue, d green, f orange. SCT is for words. Energy levels are gray */
+/* subshell colors, the same on every page: s red, p blue, d green, f orange. SCT is for words. Energy levels are gray */
 const SC = { s: '#E00000', p: '#2E75D6', d: '#00B050', f: '#F28C28' };
 const SCT = { s: '#C40000', p: '#005EA3', d: '#00843C', f: '#B45F06' };
 const RING = '#56616a', INK = '#1b2328';
@@ -388,7 +388,7 @@ function obHTML(label, boxes, n, t) {
 function diagramHTML(rows) { return '<div>' + rows.map(r => obHTML(r[0], r[1])).join('') + '</div>'; }
 function shellCounts(cfg) { const sh = []; cfg.forEach(([s, c]) => { const n = +s[0]; sh[n - 1] = (sh[n - 1] || 0) + c; }); for (let i = 0; i < sh.length; i++) sh[i] = sh[i] || 0; return sh; }
 
-/* ===== Bohr model in the style of the class notes ===== */
+/* ===== Bohr Model in the style of the class notes ===== */
 /* nucleus: one proton and one neutron, each with its count (most abundant isotope), like AS.U3.nucleus */
 const MASSNO = [0,1,4,7,9,11,12,14,16,19,20,23,24,27,28,31,32,35,40,39,40,45,48,51,52,55,56,59,58,63,64,69,74,75,80,79,84,85,88,89,90,93,98,97,102,103,106,107,114,115,120,121,130,127,132,133,138,139,140,141,142,145,152,153,158,159,164,165,166,169,174,175,180,181,184,187,192,193,195,197,202,205,208,209,209,210,222,223,226,227,232,231,238];
 function nucleusSVG(Z) {
@@ -420,7 +420,7 @@ function bohrSVG(shells, opts) {
   });
   const Z = shells.reduce((a, b) => a + b, 0);
   h += nucleusSVG(Math.max(Z, opts.nucleusZ || 0), 6);
-  return '<svg class="bohr" viewBox="' + (-ext) + ' ' + (-ext) + ' ' + 2 * ext + ' ' + 2 * ext + '" role="img" aria-label="Bohr model with ' + shells.join('-') + ' electrons">' + h + '</svg>';
+  return '<svg class="bohr" viewBox="' + (-ext) + ' ' + (-ext) + ' ' + 2 * ext + ' ' + 2 * ext + '" role="img" aria-label="Bohr Model with ' + shells.join('-') + ' electrons">' + h + '</svg>';
 }
 
 /* ===== Orbital shapes (flat drawings on x/y/z axes, like the class notes) =====
@@ -646,10 +646,10 @@ function validateBoard(boxes, subs, want, o) {
   const t = subs.reduce((a, s) => a + cnt(s), 0);
   if (t !== want) return o.countMsg ? o.countMsg(t) : (t < want ? 'You placed ' + t + ' electrons. You need ' + want + '. Add ' + (want - t) + ' more.' : 'You placed ' + t + ' electrons, but you need only ' + want + '. Remove ' + (t - want) + '.');
   for (const s of subs) for (const arr of boxes[s]) if (arr.length === 2 && arr[0] === arr[1])
-    return '<b>Pauli exclusion principle:</b> two electrons in the same ' + s + ' orbital have the same spin. No two electrons can be exactly identical, so one must be spin up and the other spin down (↑↓).';
+    return '<b>Pauli Exclusion Principle:</b> two electrons in the same ' + s + ' orbital have the same spin. No two electrons can be exactly identical, so one must be spin up and the other spin down (↑↓).';
   if (o.aufbau !== false) for (let i = 0; i < subs.length; i++) {
     const s = subs[i]; if (cnt(s) < CAP[s[1]]) { const later = subs.slice(i + 1).find(x => cnt(x) > 0);
-      if (later) return '<b>Aufbau principle:</b> the ' + s + ' subshell is not full, but you put electrons in ' + later + ', which is higher in energy. Fill the lowest-energy subshells first.'; }
+      if (later) return '<b>Aufbau Principle:</b> the ' + s + ' subshell is not full, but you put electrons in ' + later + ', which is higher in energy. Fill the lowest-energy subshells first.'; }
   }
   for (const s of subs) {
     const e = cnt(s), k = NORB[s[1]]; if (!e) continue;
@@ -690,7 +690,7 @@ function makeArrowBoard(root, opts) {
   }
   function place(s, i, a) {
     if (locked) return; const arr = boxes[s][i];
-    if (arr.length >= 2) { msg('<div class="fb bad">That orbital already holds 2 electrons. Each orbital can hold a maximum of 2 electrons (Pauli exclusion principle).</div>'); return; }
+    if (arr.length >= 2) { msg('<div class="fb bad">That orbital already holds 2 electrons. Each orbital can hold a maximum of 2 electrons (Pauli Exclusion Principle).</div>'); return; }
     arr.push(a); msg(''); render(); opts.onChange && opts.onChange();
   }
   function setSel(a) { selected = a; root.querySelectorAll('.token').forEach(x => x.classList.toggle('sel', x.dataset.a === a)); }
@@ -785,7 +785,7 @@ fin.addEventListener('keydown', e => { if (e.key === 'Enter') document.getElemen
 fin.addEventListener('input', () => ffb.innerHTML = '');
 document.getElementById('fshow').addEventListener('click', () => { const z = +fsel.value; ffb.innerHTML = '<div class="fb info">' + (fmode() === 'full' ? fullNotation(z) : abbrNotation(z)) + '</div>'; });
 </script><script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=ab2fbe2032"></script>
+<script src="site.js?v=6a7e423f37"></script>
 <script>/* Wrap each h2 section of an orbital page into a notes card (teal tile + body), like the notes pages */
 (function(){
   var wrap=document.querySelector('.wrap'); if(!wrap) return;

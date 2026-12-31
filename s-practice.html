@@ -7,7 +7,7 @@
 <title>Stoichiometry Unit Practice</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=757c2a26db">
+<link rel="stylesheet" href="site.css?v=402934d4a7">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 <link rel="stylesheet" href="setup.css?v=e87dd22e6b">
 <link rel="stylesheet" href="math-line.css?v=c3c2145db8">
@@ -38,8 +38,8 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=ab2fbe2032"></script>
-<script src="title-cards.js?v=de509d7948"></script><script src="folds.js?v=168e55ef28"></script>
+<script src="site.js?v=6a7e423f37"></script>
+<script src="title-cards.js?v=39f09e1727"></script><script src="folds.js?v=168e55ef28"></script>
 <script src="math-line.js?v=bb5dccd09f"></script>
 <script src="setup.js?v=5a2051442d"></script>
 <script>(function(){
@@ -53,11 +53,11 @@ S.EmpiricalGame(A.$("#h-emp"));
 const tbl=(cap,head,rows)=>A.tbl(cap,head,rows);
 A.RegentsSet(A.$("#qs"),[
  {title:"Airbag Chemistry",intro:"<p>In older cars, a crash sensor triggered a small electrical spark inside the airbag. The spark caused solid sodium azide, NaN<sub>3</sub>, to decompose rapidly into sodium metal and nitrogen gas. The nitrogen gas inflated the airbag in less than 0.05 second. Equation 1 represents this reaction, and Figure 1 lists molar masses.</p><p style=\"text-align:center\">Equation 1: 2NaN<sub>3</sub>(s) → 2Na(s) + 3N<sub>2</sub>(g)</p><p class=\"muted\" style=\"font-size:14px;text-align:center;text-indent:0\">Source: <a href=\"https://teachchemistry.org/pdf/2021/11/23/14/57/21/53524b03-0cd7-468a-91d5-9688ef155ba7/the-story-behind-defective-airbags.pdf\" target=\"_blank\" rel=\"noopener\">ChemMatters, The Story Behind Defective Airbags</a></p>",fig:tbl("Figure 1: Molar Masses",["Substance","NaN<sub>3</sub>","Na","N<sub>2</sub>"],[["Molar mass (g/mol)","65.02","22.99","28.02"]]),
-  qs:[{type:"mc",stem:"What is the mole ratio of NaN<sub>3</sub> consumed to N<sub>2</sub> produced?",choices:["1 : 1","2 : 3","3 : 2","2 : 5"],ans:2,explain:"The coefficients are 2 for NaN₃ and 3 for N₂."},
+  qs:[{type:"mc",stem:"What is the mole ratio of NaN<sub>3</sub> consumed to N<sub>2</sub> produced?",choices:["1:1","2:3","3:2","2:5"],ans:2,explain:"The coefficients are 2 for NaN₃ and 3 for N₂."},
    {type:"text",stem:"An airbag contains 130.0 g of NaN<sub>3</sub>. Calculate the number of moles of NaN<sub>3</sub> in the airbag.",unit:"mol",width:110,check:v=>A.lenient(v,2.000,{sf:4,calc:[{t:[130],b:[65.02],N:4,sf:4},{t:[130],b:[65],N:4,sf:4}]}),explain:"130.0 g ÷ 65.02 g/mol = 2.000 mol."},
    {type:"mc",stem:"What volume of N<sub>2</sub>(g) at STP is produced when 2.000 moles of NaN<sub>3</sub> decompose completely?",choices:["22.4 L","44.8 L","67.2 L","134 L"],ans:3,explain:"2.000 mol NaN₃ × (3 mol N₂ / 2 mol NaN₃) = 3.000 mol N₂; 3.000 mol × 22.4 L/mol = 67.2 L."},
    {type:"cr",stem:"A student claims that the mass of N<sub>2</sub> produced equals the mass of NaN<sub>3</sub> that decomposed. State whether you support or refute the claim, and justify your answer using the conservation of mass.",parts:["Support or refute","Justification"],model:["Refute.","The total mass of the products (Na and N₂) equals the mass of NaN₃. Some of the mass becomes sodium, so the N₂ alone has less mass than the NaN₃."],noCredit:"Support, or a justification that ignores the sodium produced."}]},
- {title:"Iron Supplements",intro:"<p>Iron is needed to make hemoglobin, the protein that carries oxygen in the blood. Many iron supplements contain iron(II) sulfate heptahydrate, FeSO<sub>4</sub>•7H<sub>2</sub>O. Figure 1 lists information about this compound.</p>",fig:tbl("Figure 1: Iron(II) Sulfate Heptahydrate",["Formula","Molar mass (g/mol)","Mass of water per mole (g)"],[["FeSO<sub>4</sub>•7H<sub>2</sub>O","278.05","126.14"]]),
+ {title:"Iron Supplements",intro:"<p>Iron is needed to make hemoglobin, the protein that carries oxygen in the blood. Many iron supplements contain iron (II) sulfate heptahydrate, FeSO<sub>4</sub>•7H<sub>2</sub>O. Figure 1 lists information about this compound.</p>",fig:tbl("Figure 1: Iron (II) Sulfate Heptahydrate",["Formula","Molar mass (g/mol)","Mass of water per mole (g)"],[["FeSO<sub>4</sub>•7H<sub>2</sub>O","278.05","126.14"]]),
   qs:[{type:"mc",stem:"The prefix in “heptahydrate” indicates that each formula unit of FeSO<sub>4</sub> is combined with",choices:["5 water molecules","6 water molecules","7 water molecules","8 water molecules"],ans:3,explain:"Hepta- means 7."},
    {type:"text",stem:"Calculate the percent by mass of water in FeSO<sub>4</sub>•7H<sub>2</sub>O.",unit:"%",width:100,check:v=>A.lenAny(v,[45.37,126/278*100],{sf:3,calc:[{t:[126.14,100],b:[278.05],N:3,sf:3},{t:[126,100],b:[278],N:3,sf:3},{t:[126.14,100],b:[278],N:3,sf:3}]}),explain:"(126.14 ÷ 278.05) × 100 = 45.4%."},
    {type:"mc",stem:"What is the percent by mass of iron in FeSO<sub>4</sub>•7H<sub>2</sub>O?",choices:["7.0%","20.1%","36.8%","55.9%"],ans:2,explain:"(55.85 ÷ 278.05) × 100 = 20.1%."},
@@ -73,7 +73,7 @@ A.RegentsSet(A.$("#qs"),[
    {type:"cr",stem:"Using your knowledge of the particles, explain why the gas released from the bottle takes up much more space than the dissolved CO<sub>2</sub>.",parts:["Explanation"],model:["In the gas phase the CO₂ molecules are far apart and move freely, while dissolved CO₂ molecules are close together surrounded by water molecules. The same number of molecules spreads out over a much larger volume as a gas."],noCredit:"An answer that says the number of molecules increases."}]}],{n:2});
 
 })();</script>
-<script src="calc-builder.js?v=6f130cd850"></script>
+<script src="calc-builder.js?v=e9811e8d93"></script>
 <script src="calc-questions.js?v=3472153167"></script>
 <script>AS.CALCPAD.quiz(document.getElementById("calcpad-host"),AS.CALCPAD.Q.filter(q=>/^s-/.test(q.page)),{key:"calc-s-practice",level:1});</script>
 <script>AS.U3.addSources("s-practice");AS.completion(document.querySelector(".wrap"),"s-practice");AS.chrome("s-practice");</script>

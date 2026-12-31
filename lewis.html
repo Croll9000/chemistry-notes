@@ -7,7 +7,7 @@
 <title>Lewis Dot Diagrams</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=757c2a26db">
+<link rel="stylesheet" href="site.css?v=402934d4a7">
 <link rel="stylesheet" href="folds.css?v=2d6c02312e">
 <link rel="stylesheet" href="lewis-builder.css?v=45c4422d07">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
@@ -59,7 +59,7 @@
 <p class="proc-lead">To draw a Lewis dot diagram:</p>
 <ol>
 <li><b>Write the element symbol.</b></li>
-<li><b>Find the number of valence electrons:</b> the last number in the shell notation, or from the group (groups 1–2: the group number; groups 13–18: the group number minus 10).</li>
+<li><b>Find the number of valence electrons:</b> the last number in the shell notation, or from the group (groups 1–2: the group number; Groups 13–18: the group number minus 10).</li>
 <li><b>Place the dots one at a time</b> on the four sides of the symbol (top, right, bottom, left) <span class="kb">before pairing any of them</span>. There can be at most 2 dots on a side (8 total).</li>
 </ol></div></div><!--/prose-->
 <ul>
@@ -112,7 +112,7 @@
   <section class="lab" id="gp">
     <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Comparing Groups and Periods</h3></div>
     <div class="lab-b">
-      <p class="how">Pick a group to look down a column (groups are the vertical columns of the periodic table), or a period to look across a row. Compare the Bohr models with the Lewis dot diagrams.</p>
+      <p class="how">Pick a group to look down a column (groups are the vertical columns of the periodic table), or a period to look across a row. Compare the Bohr Models with the Lewis dot diagrams.</p>
       <div class="controls"><span class="ctl-label">Group</span><div class="seg" id="gp-g" role="group" aria-label="Choose a group"></div></div>
       <div class="controls"><span class="ctl-label">Period</span><div class="seg" id="gp-p" role="group" aria-label="Choose a period"></div></div>
       <div class="status" id="gp-msg"></div>
@@ -132,11 +132,11 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=ab2fbe2032"></script>
-<script src="title-cards.js?v=de509d7948"></script>
+<script src="site.js?v=6a7e423f37"></script>
+<script src="title-cards.js?v=39f09e1727"></script>
 <script src="folds.js?v=168e55ef28"></script>
-<script src="lewis-builder.js?v=239d6bc43f"></script>
-<script src="lewis-games.js?v=79b8fd5996"></script>
+<script src="lewis-builder.js?v=1662e2e618"></script>
+<script src="lewis-games.js?v=6203c1c023"></script>
 <script>(function(){
 
 const A=AS;
@@ -153,7 +153,7 @@ function show(kind,val){
   const zs= kind==="g"? zsOfGroup(val):zsOfPeriod(val);
   const strip=A.$("#gp-strip");
   const item=z=>{ const e=A.EL[z], sh=A.shells(z); return `<div class="gp-item">${A.bohrSVG({p:z,n:e.A-z,shells:sh,size:kind==="g"?Math.min(230,104+sh.length*22):170,valence:true})}<div class="gp-info" style="display:flex;flex-direction:column;align-items:center;gap:4px"><b>${e.name}</b>${A.lewisSVG(e.sym,A.valence(z),62)}<span class="muted">${A.shellStr(sh)}</span><span class="muted">${sh.length} shell${sh.length>1?"s":""} · ${A.valence(z)} valence</span></div></div>`; };
-  if(kind==="g"){ strip.className="gp-strip gp-down"; strip.innerHTML=`<div class="gp-arrow" aria-hidden="true"><span>Down group ${val}</span></div><div class="gp-stack">${zs.map(item).join("")}</div>`; }
+  if(kind==="g"){ strip.className="gp-strip gp-down"; strip.innerHTML=`<div class="gp-arrow" aria-hidden="true"><span>Down Group ${val}</span></div><div class="gp-stack">${zs.map(item).join("")}</div>`; }
   else { strip.className="gp-strip gp-across"; strip.innerHTML=zs.map(item).join(""); }
   const m=A.$("#gp-msg");
   m.innerHTML = kind==="g" ? `Group ${val}: going down, each element adds <b>one energy level</b>, but ${val===18?"every element after helium":"every element"} keeps <b>${A.valence(zs[1]||zs[0])} valence electron${A.valence(zs[1]||zs[0])>1?"s":""}</b> (on the light teal level).${val===18?" Helium has 2, because its only level is full with 2.":""} Same dots → similar chemical properties.` : `Period ${val}: every element has <b>${val} energy level${val>1?"s":""}</b>. The valence electrons increase by one from left to right.`;
@@ -172,7 +172,7 @@ A.QSet(A.$("#qs"),[
  {type:"mc",stem:"Which Lewis dot diagram represents an atom of magnesium?",choices:[A.lewisSVG("Mg",1,56),A.lewisSVG("Mg",2,56),A.lewisSVG("Mg",3,56),A.lewisSVG("Mg",12,56).replace(/<circle[^>]*>/g,(m,i)=>m)],ans:2,explain:"Magnesium is 2-8-2: 2 valence electrons, so 2 dots.",why:{3:"The dots show only valence electrons, not all 12."}},
  {type:"mc",stem:"Elements in the same group have the same number of dots in their Lewis dot diagrams. This is because they have the same number of",choices:["energy levels","protons","valence electrons","neutrons"],ans:3,explain:"Each dot is a valence electron. Elements in the same group have the same number of valence electrons."},
  {type:"num",stem:"How many dots are in the Lewis dot diagram of a neutral selenium atom (group 16)?",ans:6,tol:0,explain:"Group 16 elements have 16 − 10 = 6 valence electrons."},
- {type:"mc",stem:"Going down group 1 from lithium to potassium, which statement is true?",choices:["The number of valence electrons increases.","The number of energy levels increases and the number of valence electrons stays the same.","The number of energy levels stays the same.","The Lewis dot diagrams gain one dot per element."],ans:2,explain:"Each period down adds an energy level; group 1 elements all have 1 valence electron."},
+ {type:"mc",stem:"Going down Group 1 from lithium to potassium, which statement is true?",choices:["The number of valence electrons increases.","The number of energy levels increases and the number of valence electrons stays the same.","The number of energy levels stays the same.","The Lewis dot diagrams gain one dot per element."],ans:2,explain:"Each period down adds an energy level; Group 1 elements all have 1 valence electron."},
  {type:"mc",stem:"Which diagram represents the ion formed by chlorine?",choices:[A.lewisSVG("Cl",7,62),A.lewisSVG("Cl",8,74,{brackets:true,charge:-1}),A.lewisSVG("Cl",0,62,{charge:1}),A.lewisSVG("Cl",6,74,{brackets:true,charge:1})],ans:2,explain:"Chlorine gains 1 electron to reach 8 valence electrons: [Cl]⁻ with 8 dots."},
  {type:"cr",stem:"Using the patterns of outermost electrons, explain why sodium and potassium have similar chemical properties.",parts:["Explanation"],model:["Sodium (2-8-1) and potassium (2-8-8-1) each have 1 outermost (valence) electron.","Chemical properties depend on the valence electrons, so having the same number gives them similar properties (both lose 1 electron to form 1+ ions)."],noCredit:"“They are in the same group” with no mention of outermost (valence) electrons."}
 ],{id:"lw",title:"Regents-Style Questions"});

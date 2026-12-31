@@ -7,7 +7,7 @@
 <title>Covalent Formulas & Naming</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=757c2a26db">
+<link rel="stylesheet" href="site.css?v=402934d4a7">
 <link rel="stylesheet" href="folds.css?v=2d6c02312e">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
@@ -37,7 +37,7 @@
 </ol></div></div><!--/prose-->
 <ul>
         <li class="added">Covalent compounds are made of nonmetals only.
-          <ul><li>Unlike ionic compounds, there are no charges to balance, so the same two elements can combine in more than one ratio (ex: CO and CO<sub>2</sub>).</li><li>The name must show the number of each atom.</li></ul></li>
+          <ul><li>Unlike ionic compounds, there are no charges to balance, so the same two elements can combine in more than one ratio (such as CO and CO<sub>2</sub>).</li><li>The name must show the number of each atom.</li></ul></li>
       </ul>
       <ul>
         <li class="added">When a prefix ending in “a” or “o” comes before “oxide,” the final vowel is dropped: mon<b>ox</b>ide, tetr<b>ox</b>ide, pent<b>ox</b>ide.</li>
@@ -104,8 +104,8 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=ab2fbe2032"></script>
-<script src="title-cards.js?v=de509d7948"></script>
+<script src="site.js?v=6a7e423f37"></script>
+<script src="title-cards.js?v=39f09e1727"></script>
 <script src="folds.js?v=168e55ef28"></script>
 <script>(function(){
 
@@ -114,17 +114,17 @@ const cap=t=>t[0].toUpperCase()+t.slice(1);
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:14px 18px;font-size:22px;line-height:1.8;color:var(--ink)"><div><b style="color:#005ea3">C</b><b style="color:#c40000">O</b> · <span style="color:#005ea3">carbon</span> <span style="color:#c40000">monoxide</span></div><div><b style="color:#005ea3">C</b><b style="color:#c40000">O<sub>2</sub></b> · <span style="color:#005ea3">carbon</span> <span style="color:#c40000">dioxide</span></div><div><b style="color:#005ea3">N<sub>2</sub></b><b style="color:#c40000">O<sub>4</sub></b> · <span style="color:#005ea3">dinitrogen</span> <span style="color:#c40000">tetroxide</span></div></div>`;
 A.$("#pre-tbl").innerHTML=`<table class="nt"><tr><th>Number of atoms</th><th>Prefix</th></tr>${B.PREFIX.slice(1).map((p,i)=>`<tr><td>${i+1}</td><td>${cap(p)}-</td></tr>`).join("")}</table>`;
 const split=(a,b,wa,wb,dir)=>B.nameSplit([[a,B.MCOL,wa],[b,B.NCOL,wb]],{dir});
-A.$("#co2-art").innerHTML=`<p><b>Ex: CO<sub>2</sub></b></p><div class="center">${split("C","O₂","Carbon","Dioxide")}</div><p class="muted" style="font-size:14px">Since the first element is singular, we can leave off the prefix “mono-”. There are 2 oxygens, so we use the prefix “di-”.</p>`;
-A.$("#n2o4-art").innerHTML=`<p><b>Ex: Dinitrogen Tetroxide</b></p><div class="center">${split("N₂","O₄","Dinitrogen","Tetroxide","up")}</div><p class="muted" style="font-size:14px">The prefix “di-” means 2, so we add a subscript of 2 after nitrogen’s symbol. “Tetra-” means 4, so we add a subscript of 4 after oxygen’s symbol.</p>`;
+A.$("#co2-art").innerHTML=`<p><b>Example: CO<sub>2</sub></b></p><div class="center">${split("C","O₂","Carbon","Dioxide")}</div><p class="muted" style="font-size:14px">Since the first element is singular, we can leave off the prefix “mono-”. There are 2 oxygens, so we use the prefix “di-”.</p>`;
+A.$("#n2o4-art").innerHTML=`<p><b>Example: Dinitrogen Tetroxide</b></p><div class="center">${split("N₂","O₄","Dinitrogen","Tetroxide","up")}</div><p class="muted" style="font-size:14px">The prefix “di-” means 2, so we add a subscript of 2 after nitrogen’s symbol. “Tetra-” means 4, so we add a subscript of 4 after oxygen’s symbol.</p>`;
 B.CovName(A.$("#cn-host"));
 P.TapSort(A.$("#ws-host"),{prompt:"To name this compound, use…",how:"Metal + nonmetal: ionic naming (no prefixes). Two nonmetals: covalent naming with prefixes.",
-  items:[["MgCl<sub>2</sub>","ion","Magnesium chloride: Mg is a metal, so no prefixes."],["CO","cov","Carbon monoxide: two nonmetals use prefixes."],["Na<sub>2</sub>O","ion","Sodium oxide: Na is a metal."],["SO<sub>3</sub>","cov","Sulfur trioxide: two nonmetals."],["CuCl<sub>2</sub>","ion","Copper(II) chloride: a metal with more than one charge gets a Roman numeral, not a prefix."],["N<sub>2</sub>O","cov","Dinitrogen monoxide: two nonmetals."],["PCl<sub>5</sub>","cov","Phosphorus pentachloride: two nonmetals."],["AlF<sub>3</sub>","ion","Aluminum fluoride: Al is a metal."],["CCl<sub>4</sub>","cov","Carbon tetrachloride: two nonmetals."],["Fe<sub>2</sub>O<sub>3</sub>","ion","Iron(III) oxide: Fe is a metal."],["SF<sub>6</sub>","cov","Sulfur hexafluoride: two nonmetals."],["K<sub>2</sub>S","ion","Potassium sulfide: K is a metal."]],
+  items:[["MgCl<sub>2</sub>","ion","Magnesium chloride: Mg is a metal, so no prefixes."],["CO","cov","Carbon monoxide: two nonmetals use prefixes."],["Na<sub>2</sub>O","ion","Sodium oxide: Na is a metal."],["SO<sub>3</sub>","cov","Sulfur trioxide: two nonmetals."],["CuCl<sub>2</sub>","ion","Copper (II) chloride: a metal with more than one charge gets a Roman numeral, not a prefix."],["N<sub>2</sub>O","cov","Dinitrogen monoxide: two nonmetals."],["PCl<sub>5</sub>","cov","Phosphorus pentachloride: two nonmetals."],["AlF<sub>3</sub>","ion","Aluminum fluoride: Al is a metal."],["CCl<sub>4</sub>","cov","Carbon tetrachloride: two nonmetals."],["Fe<sub>2</sub>O<sub>3</sub>","ion","Iron (III) oxide: Fe is a metal."],["SF<sub>6</sub>","cov","Sulfur hexafluoride: two nonmetals."],["K<sub>2</sub>S","ion","Potassium sulfide: K is a metal."]],
   hint:{"ion": "Ionic naming needs a metal or a polyatomic ion. Find each element on the periodic table.", "cov": "Prefixes are only for two nonmetals. Find each element on the periodic table."},choices:[["ion","Ionic naming"],["cov","Covalent prefixes"]]});
 A.VocabCheck(A.$("#vc-host"),[{"s": "Binary covalent compounds are named with ___ such as mono-, di- and tri-.", "a": "prefixes"}, {"s": "The prefix mono- is not used on the ___ element.", "a": "first"}, {"s": "The second element in a binary covalent name ends in ___.", "a": "ide"}, {"s": "Covalent compounds are made of two ___.", "a": "nonmetals"}]);
 A.QSet(A.$("#qs"),[
- {type:"mc",stem:"What is the name of the compound N<sub>2</sub>O<sub>5</sub>?",choices:["nitrogen oxide","pentanitrogen dioxide","nitrogen(V) oxide","dinitrogen pentoxide"],ans:4,explain:"di- = 2 nitrogen atoms, pent(a)- = 5 oxygen atoms."},
+ {type:"mc",stem:"What is the name of the compound N<sub>2</sub>O<sub>5</sub>?",choices:["nitrogen oxide","pentanitrogen dioxide","nitrogen (V) oxide","dinitrogen pentoxide"],ans:4,explain:"di- = 2 nitrogen atoms, pent(a)- = 5 oxygen atoms."},
  {type:"mc",stem:"Which formula represents carbon tetrachloride?",choices:["CCl<sub>4</sub>","CCl","C<sub>4</sub>Cl","C<sub>4</sub>Cl<sub>4</sub>"],ans:1,explain:"No prefix on carbon = 1; tetra- = 4 chlorine atoms."},
- {type:"mc",stem:"Which name is correct for SO<sub>2</sub>?",choices:["sulfur oxide","monosulfur dioxide","sulfur dioxide","sulfur(II) oxide"],ans:3,explain:"Leave off mono- on the first element; di- for 2 oxygens."},
+ {type:"mc",stem:"Which name is correct for SO<sub>2</sub>?",choices:["sulfur oxide","monosulfur dioxide","sulfur dioxide","sulfur (II) oxide"],ans:3,explain:"Leave off mono- on the first element; di- for 2 oxygens."},
  {type:"mc",stem:"Why is MgCl<sub>2</sub> not named “magnesium dichloride”?",choices:["Magnesium is a nonmetal.","Ionic compounds are named without prefixes.","The prefix should be “bi-”.","Chlorine should come first."],ans:2,explain:"Prefixes are used only for covalent compounds (two nonmetals)."},
  {type:"mc",stem:"What is the formula for diphosphorus pentoxide?",choices:["P<sub>5</sub>O<sub>2</sub>","PO<sub>5</sub>","P<sub>2</sub>O<sub>5</sub>","P<sub>2</sub>O"],ans:3,explain:"di- = 2 P, pent(a)- = 5 O."},
  {type:"cr",stem:"Carbon and oxygen form two compounds, CO and CO<sub>2</sub>. Explain why their names must include prefixes.",parts:["Explanation"],model:["Carbon and oxygen are both nonmetals, so they share electrons and can combine in more than one ratio. There are no ion charges to determine the ratio, so prefixes (mono-, di-) are needed to show the number of oxygen atoms: carbon monoxide vs. carbon dioxide."],noCredit:"“They are covalent” with no mention of the same elements forming different ratios."}

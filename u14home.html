@@ -7,7 +7,7 @@
 <title>Electrochemistry</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=757c2a26db">
+<link rel="stylesheet" href="site.css?v=402934d4a7">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
@@ -37,7 +37,7 @@
     <div class="hero-t">
       <span class="eyebrow">Regents Chemistry · Unit 14</span>
       <h1>Electrochemistry</h1>
-      <p>Oxidation and reduction, oxidation numbers, half-reactions, oxidizing and reducing agents, balancing redox equations, the activity series, voltaic cells and electrolytic cells, with enrichment pages on balancing in acid and base, reduction potentials and the Nernst equation.</p>
+      <p>Oxidation and reduction, oxidation states (oxidation numbers), half-reactions, oxidizing and reducing agents, balancing redox equations, the activity series, voltaic cells and electrolytic cells, with enrichment pages on balancing in acid and base, reduction potentials and the Nernst equation.</p>
       <div class="pe-chips"><span>HS-PS1-2</span><span>HS-PS1-7</span><span>HS-PS3-3</span><span>CCC: Energy &amp; Matter</span><span>CCC: Patterns</span></div>
     </div>
     <div class="hero-art" id="hero-art"></div>
@@ -57,12 +57,12 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=ab2fbe2032"></script>
+<script src="site.js?v=6a7e423f37"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
 const EC=A.U14; A.$("#hero-art").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px;max-width:460px">${EC.figVoltaic()}</div>`;
-const blurbs={"ec-redox": ["Losing and gaining electrons, and conservation of charge.", ["Electron transfer","Oxidation or reduction?"]], "ec-oxnum": ["The rules for oxidation numbers and spotting redox reactions.", ["Finding oxidation numbers","Redox or not?"]], "ec-half": ["Writing half-reactions with electrons in the right place.", ["Which half-reaction?","Writing half-reactions"]], "ec-agents": ["Oxidizing agents are reduced; reducing agents are oxidized.", ["Identifying oxidation and reduction"]], "ec-balance": ["Balancing redox equations so electrons lost = electrons gained.", ["Balancing redox equations","Is the equation balanced?"]], "ec-balance-ab": ["Enrichment: why redox reactions are balanced differently in acid and in base, and the steps for each.", ["Balancing in acid", "Balancing in base"]], "ec-activity": ["Predicting which metals and halogens react.", ["Will it react?"]], "ec-battery": ["How the same reaction can release heat in one beaker or light a bulb with two.", ["Building a battery","Electrons or ions?"]], "ec-potentials": ["Enrichment: E° values and calculating E°<sub>cell</sub>.", ["Measuring cell potentials","Cell potential problems"]], "ec-voltaic": ["Anodes, cathodes, salt bridges and electron flow.", ["Building a voltaic cell","Anode or cathode?"]], "ec-electrolytic": ["Electroplating, electrolysis and comparing the two types of cell.", ["Electrolysis and electroplating","Voltaic, electrolytic or both?"]], "ec-nernst": ["Enrichment: cell voltage under nonstandard conditions.", ["A battery running down"]], "ec-practice": ["Games from every subtopic plus Regents-style questions.", ["Data questions","Regents practice"]]};
+const blurbs={"ec-redox": ["Losing and gaining electrons, and conservation of charge.", ["Electron transfer","Oxidation or reduction?"]], "ec-oxnum": ["The rules for oxidation states and spotting redox reactions.", ["Finding oxidation states","Redox or not?"]], "ec-half": ["Writing half-reactions with electrons in the right place.", ["Which half-reaction?","Writing half-reactions"]], "ec-agents": ["Oxidizing agents are reduced; reducing agents are oxidized.", ["Identifying oxidation and reduction"]], "ec-balance": ["Balancing redox equations so electrons lost = electrons gained.", ["Balancing redox equations","Is the equation balanced?"]], "ec-balance-ab": ["Enrichment: why redox reactions are balanced differently in acid and in base, and the steps for each.", ["Balancing in acid", "Balancing in base"]], "ec-activity": ["Predicting which metals and halogens react.", ["Will it react?"]], "ec-battery": ["How the same reaction can release heat in one beaker or light a bulb with two.", ["Building a battery","Electrons or ions?"]], "ec-potentials": ["Enrichment: E° values and calculating E°<sub>cell</sub>.", ["Measuring cell potentials","Cell potential problems"]], "ec-voltaic": ["Anodes, cathodes, salt bridges and electron flow.", ["Building a voltaic cell","Anode or cathode?"]], "ec-electrolytic": ["Electroplating, electrolysis and comparing the two types of cell.", ["Electrolysis and electroplating","Voltaic, electrolytic or both?"]], "ec-nernst": ["Enrichment: cell voltage under nonstandard conditions.", ["A battery running down"]], "ec-practice": ["Games from every subtopic plus Regents-style questions.", ["Data questions","Regents practice"]]};
 const groups={"ec-redox":"1. Redox Reactions","ec-balance":"2. Balancing and Predicting Reactions","ec-battery":"3. Electrochemical Cells","ec-practice":"Practice"};
 A.$("#toc").innerHTML=A.UNIT14.map((p,i)=>{ const b=blurbs[p.slug]||["",[]]; const last=p.slug==="ec-practice"; const gh=groups[p.slug]?`<h3 style="grid-column:1/-1;margin:14px 0 0;font-size:20px;color:var(--ink,#1B2328)">${groups[p.slug]}</h3>`:""; return gh+`<a class="tcard${last?" arcade":p.enr?" enr":""}" href="${p.slug}.html"><span class="num">${last?"★":i+1}</span><span class="tc"><h3>${p.title}${p.enr?' <span style="color:var(--purple);font-size:12px;font-weight:800;letter-spacing:.05em">ENRICHMENT</span>':""}</h3><p>${b[0]}</p><span class="tools">${b[1].map(t=>`<span>${t}</span>`).join("")}</span></span></a>`; }).join("");
 

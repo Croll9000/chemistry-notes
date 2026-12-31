@@ -7,10 +7,10 @@
 <title>Balancing Redox Reactions</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=757c2a26db">
+<link rel="stylesheet" href="site.css?v=402934d4a7">
 <link rel="stylesheet" href="folds.css?v=2d6c02312e">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
-<link rel="stylesheet" href="work.css?v=95270597c2">
+<link rel="stylesheet" href="work.css?v=e89cf371c0">
 </head>
 <body>
 <main class="wrap">
@@ -25,13 +25,13 @@
   <section class="note">
     <div class="tile"><h2>Balancing Redox Reactions</h2></div>
     <div class="body">
-      <div class="prose"><p>Recall that a balanced redox equation must conserve both atoms and charge. Counting atoms alone is not enough. Take the equation Al + Cu<sup>2+</sup> → Al<sup>3+</sup> + Cu for instance. One aluminum and one copper on each side looks balanced, but the charges do not match: +2 on the left and +3 on the right. In the builder, the fix came from the electrons. Each aluminum atom loses 3 electrons and each copper(II) ion gains only 2, so the electrons can only match at 6.</p>
+      <div class="prose"><p>Recall that a balanced redox equation must conserve both atoms and charge. Counting atoms alone is not enough. Take the equation Al + Cu<sup>2+</sup> → Al<sup>3+</sup> + Cu for instance. One aluminum and one copper on each side looks balanced, but the charges do not match: +2 on the left and +3 on the right. In the builder, the fix came from the electrons. Each aluminum atom loses 3 electrons and each copper (II) ion gains only 2, so the electrons can only match at 6.</p>
 <p>This is the <span class="kr">half-reaction method</span>. After writing and balancing each half-reaction, multiply each one by a whole number so that <span class="kb">the electrons lost equal the electrons gained</span>. Here, the oxidation half is multiplied by 2 and the reduction half by 3. Then add the halves and cancel the electrons, which now appear equally on both sides:</p>
 <p class="eq-main">2 × (Al → Al<sup>3+</sup> + 3e<sup>−</sup>)<br>3 × (Cu<sup>2+</sup> + 2e<sup>−</sup> → Cu)<br>2Al + 3Cu<sup>2+</sup> → 2Al<sup>3+</sup> + 3Cu</p>
 <p>Check the result: there are 2 Al and 3 Cu on each side, and the total charge is 3(+2) = +6 on the left and 2(+3) = +6 on the right. A correctly balanced redox equation always passes both checks.</p></div><!--/prose-->
 <ul>
         <li>Steps to balancing simple redox reactions:
-          <ol style="margin:4px 0;padding-left:22px"><li><b>Assign oxidation numbers</b> and find the oxidized and reduced species.</li><li><b>Write the two half-reactions</b>, showing only the element that changes.</li><li><b>Add electrons</b> to balance the charge in each half.</li><li><b>Multiply</b> one or both halves so the electrons lost equal the electrons gained.</li><li><b>Add</b> the halves and cancel like terms.</li></ol></li>
+          <ol style="margin:4px 0;padding-left:22px"><li><b>Assign oxidation states (oxidation numbers)</b> and find the oxidized and reduced species.</li><li><b>Write the two half-reactions</b>, showing only the element that changes.</li><li><b>Add electrons</b> to balance the charge in each half.</li><li><b>Multiply</b> one or both halves so the electrons lost equal the electrons gained.</li><li><b>Add</b> the halves and cancel like terms.</li></ol></li>
         <li><span class="kb">The electrons lost must equal the electrons gained.</span></li>
         <li>Check: atoms <b>and</b> total charge are equal on both sides.</li>
       </ul>
@@ -66,20 +66,20 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=ab2fbe2032"></script>
-<script src="title-cards.js?v=de509d7948"></script>
+<script src="site.js?v=6a7e423f37"></script>
+<script src="title-cards.js?v=39f09e1727"></script>
 <script src="folds.js?v=168e55ef28"></script>
-<script src="particle-kit.js?v=5b0c49bcbd"></script>
-<script src="answer-builders.js?v=8407b83b5a"></script>
-<script src="answer-questions.js?v=330ef0ef85"></script>
-<script src="work.js?v=10999041af"></script><script>AS.WORK.use()</script>
+<script src="particle-kit.js?v=5c6f16656c"></script>
+<script src="answer-builders.js?v=df52643af3"></script>
+<script src="answer-questions.js?v=4243db9d42"></script>
+<script src="work.js?v=0e600ea45c"></script><script>AS.WORK.use()</script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
 const EC=A.U14;
 A.$("#hero").innerHTML=`<div class="ec-final" style="font-size:20px">2Al + 3Cu<sup>2+</sup> → 2Al<sup>3+</sup> + 3Cu<div style="font-size:15px;color:#5f6b72;margin-top:4px">6 e<sup>−</sup> lost = 6 e<sup>−</sup> gained</div></div>`;
 EC.HalfGame(A.$("#hg-host"));
-S.workedTabs(A.$("#ex-bal"),[{label:"Mg + Fe⁺",...S.wk("Ex: Balance Mg + Fe<sup>+</sup> → Mg<sup>2+</sup> + Fe.",[["Write the half-reactions.","Mg → Mg<sup>2+</sup> + 2e<sup>−</sup> &nbsp;·&nbsp; Fe<sup>+</sup> + e<sup>−</sup> → Fe"],["Match the electrons. Multiply the reduction half by 2.","2Fe<sup>+</sup> + 2e<sup>−</sup> → 2Fe"],["Add and cancel the electrons.","Mg + 2Fe<sup>+</sup> → Mg<sup>2+</sup> + 2Fe"]])},{label:"Mg + Cr³⁺",...S.wk("Ex: Balance Mg + Cr<sup>3+</sup> → Mg<sup>2+</sup> + Cr.",[["Half-reactions.","Mg → Mg<sup>2+</sup> + 2e<sup>−</sup> &nbsp;·&nbsp; Cr<sup>3+</sup> + 3e<sup>−</sup> → Cr"],["The lowest common multiple of 2 and 3 is 6.","3 × oxidation, 2 × reduction"],["Add and cancel the electrons.","<b>3Mg + 2Cr<sup>3+</sup> → 3Mg<sup>2+</sup> + 2Cr</b>"]])}]);
+S.workedTabs(A.$("#ex-bal"),[{label:"Mg + Fe⁺",...S.wk("Example: Balance Mg + Fe<sup>+</sup> → Mg<sup>2+</sup> + Fe.",[["Write the half-reactions.","Mg → Mg<sup>2+</sup> + 2e<sup>−</sup> &nbsp;·&nbsp; Fe<sup>+</sup> + e<sup>−</sup> → Fe"],["Match the electrons. Multiply the reduction half by 2.","2Fe<sup>+</sup> + 2e<sup>−</sup> → 2Fe"],["Add and cancel the electrons.","Mg + 2Fe<sup>+</sup> → Mg<sup>2+</sup> + 2Fe"]])},{label:"Mg + Cr³⁺",...S.wk("Example: Balance Mg + Cr<sup>3+</sup> → Mg<sup>2+</sup> + Cr.",[["Half-reactions.","Mg → Mg<sup>2+</sup> + 2e<sup>−</sup> &nbsp;·&nbsp; Cr<sup>3+</sup> + 3e<sup>−</sup> → Cr"],["The lowest common multiple of 2 and 3 is 6.","3 × oxidation, 2 × reduction"],["Add and cancel the electrons.","<b>3Mg + 2Cr<sup>3+</sup> → 3Mg<sup>2+</sup> + 2Cr</b>"]])}]);
 P.TapSort(A.$("#ts-host"),{prompt:"This redox equation is…",how:"Check atoms on both sides, then check the total charge on both sides.",hint:{"y": "Count the atoms on each side, and then add up the charge on each side. One of them doesn’t match.", "n": "Count the atoms and add up the charge on each side again."},choices:[["y","correctly balanced"],["n","not balanced"]],items:[
 ["Pb(s) + 2H<sup>+</sup>(aq) → Pb<sup>2+</sup>(aq) + H<sub>2</sub>(g)","y","Atoms balance, and the charge is +2 on both sides."],["Cr(s) + 3Fe<sup>2+</sup>(aq) → 2Cr<sup>3+</sup>(aq) + Fe(s)","n","Cr and Fe atoms do not match."],["Pb(s) + Ag<sup>+</sup>(aq) → Pb<sup>2+</sup>(aq) + Ag(s)","n","Atoms balance, but the charge is +1 on the left and +2 on the right."],["Zn(s) + Br<sub>2</sub>(aq) → Zn<sup>2+</sup>(aq) + Br<sup>−</sup>(aq)","n","Two Br on the left, one on the right."],
 ["Cu(s) + 2Ag<sup>+</sup>(aq) → Cu<sup>2+</sup>(aq) + 2Ag(s)","y","Charge: +2 on both sides."],["3Mg + 2Fe<sup>3+</sup> → 3Mg<sup>2+</sup> + 2Fe","y","Charge: +6 on both sides."],["Al + Cu<sup>2+</sup> → Al<sup>3+</sup> + Cu","n","Charge: +2 on the left, +3 on the right."]]});
