@@ -18,7 +18,7 @@ let bad=0, good=0; const ok=(c,t)=>{ if(c) good++; else { bad++; console.log("FA
   await new Promise(r=>srv.listen(0,r)); const base=`http://localhost:${srv.address().port}/`;
   const b=await chromium.launch();
   const open=async(url,o={})=>{ const c=await b.newContext({viewport:{width:o.w||1280,height:o.h||800}}); await c.route(u=>!/^(localhost|127\.0\.0\.1)$/.test(u.hostname),r=>r.abort()); if(o.noIndex) await c.route("**/search-index.json",r=>r.abort());
-    const p=await c.newPage(); p.on("pageerror",e=>ok(false,`${url}: ${e.message}`)); await p.goto(url); await p.waitForSelector(".srch input"); return p; };
+    const p=await c.newPage(); p.on("pageerror",e=>ok(false,`${url}: ${e.message}`)); await p.goto(url); /* on a phone, the Search button in the top bar opens the box. The home page shows it right away */ await p.waitForSelector(".srch input",{state:"attached"}); if(!await p.isVisible(".srch input")){ await p.click(".srch-t"); ok(await p.isVisible(".srch input"),`${url}: the Search button opens the box`); } return p; };
   const type=async(f,p,q)=>{ await f.click(".srch input"); await f.fill(".srch input",""); await p.keyboard.type(q); await f.waitForFunction(()=>!document.querySelector(".srch-pop").hidden); await p.waitForTimeout(450); };
   const loaded=f=>f.waitForFunction(()=>{ document.querySelector(".srch input").focus(); return AS.searchFind("water").res.some(o=>o.spots.length); },null,{timeout:15000});
   const near=async(f,id)=>f.evaluate(id=>{ const e=document.getElementById(id), t=e.classList.contains("gls-anchor")?e.parentNode:e; return Math.round(t.getBoundingClientRect().top); },id);

@@ -11,7 +11,7 @@
 const A=window.AS; if(!A||!A.DECAY||!A.DECAY.kit) return;
 const D=A.DECAY, T=A.U7, N=A.NUC, EQ=A.LABEQ, {near,z,zz,anim,bar,q$,t}=D.kit, R=A.RAD={};
 const INK="#1b2328", GRAY="#5f6b72", LINE="#c9d1d6", DARK="#3b332e", TABLE="#e7d3b1";
-const COL={alpha:"#E8590C",beta:"#FF0000",gamma:"#7048e8"}, GRK={alpha:"α",beta:"β",gamma:"γ"}, KS=["alpha","beta","gamma"];
+const COL={alpha:"#0070C0",beta:"#FF0000",gamma:"#00843C"}, GRK={alpha:"α",beta:"β",gamma:"γ"}, KS=["alpha","beta","gamma"];
 const SMALL=innerWidth<600;
 const css=document.createElement("style"); css.textContent=`
 .rd-cards{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;background:#F5FAFB;border:1.5px solid #CFDDE1;border-radius:12px;padding:12px;margin:12px 0;min-height:44px}
