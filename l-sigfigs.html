@@ -7,7 +7,7 @@
 <title>Significant Figures</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=bf2dd75968">
+<link rel="stylesheet" href="site.css?v=402934d4a7">
 <link rel="stylesheet" href="folds.css?v=2d6c02312e">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
@@ -90,7 +90,7 @@
           <ul><li>This is useful for showing that zeros were measured.</li></ul><div class="xbox xs"><span class="xtag">Example</span><div class="xbody"><div class="xl">3.00 × 10<sup>2</sup> m has 3 sig figs, but 300 m has only 1.</div></div></div></li>
         <li>A decimal point at the end of a whole number tells the reader the zeros were measured: <span class="ex" id="e7"></span></li>
       </ul>
-      <p class="muted" style="padding:2px 6px">Numbers that are counted (12 eggs, 3 trials) or defined (1 km = 1000 m) are exact. They have unlimited significant figures and never limit a calculation.</p>
+      <p class="muted" style="padding:2px 6px">Numbers that are counted (12 eggs, 3 trials) or defined (1 km = 1,000 m) are exact. They have unlimited significant figures and never limit a calculation.</p>
     </div>
   </section>
 
@@ -143,18 +143,18 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=2fd989e49d"></script>
-<script src="title-cards.js?v=de509d7948"></script>
+<script src="site.js?v=ed43ba4f51"></script>
+<script src="title-cards.js?v=39f09e1727"></script>
 <script src="folds.js?v=168e55ef28"></script>
 <script>(function(){
 
 const A=AS, L=A.U0, T=L.T;
 const ex=s=>L.sigMap(s).map(d=>d.isDigit? `<span class="${d.sig?"s":"n"}">${d.ch}</span>` : d.ch).join("")+` → ${L.sigCount(s)}`;
-[["e1","345"],["e2","202"],["e3","23.30"],["e4","0.00003"],["e5","30,000"],["e7","1000."]].forEach(([id,v])=>A.$("#"+id).innerHTML="Ex: "+ex(v));
-A.$("#e2").innerHTML+=" &nbsp;Ex: "+ex("54,003");
-A.$("#e4").innerHTML+=" &nbsp;Ex: "+ex("0.0563");
-A.$("#e5").innerHTML+=" &nbsp;Ex: "+ex("5,500");
-A.$("#e6").innerHTML=`Ex: <span class="s">7</span>.<span class="s">928</span> × 10<sup>−10</sup> → 4`;
+[["e1","345"],["e2","202"],["e3","23.30"],["e4","0.00003"],["e5","30,000"],["e7","1000."]].forEach(([id,v])=>A.$("#"+id).innerHTML="Example: "+ex(v));
+A.$("#e2").innerHTML+=" &nbsp;Example: "+ex("54,003");
+A.$("#e4").innerHTML+=" &nbsp;Example: "+ex("0.0563");
+A.$("#e5").innerHTML+=" &nbsp;Example: "+ex("5,500");
+A.$("#e6").innerHTML=`Example: <span class="s">7</span>.<span class="s">928</span> × 10<sup>−10</sup> → 4`;
 A.$("#e7").innerHTML=ex("1000")+" &nbsp;but&nbsp; "+ex("1000.");
 A.$("#e8").innerHTML=L.sigMap("0.00050").map(d=>d.isDigit?`<span class="${d.sig?"s":"n"}">${d.ch}</span>`:d.ch).join("");
 A.$("#e9").innerHTML=L.sigMap("9,050,000").map(d=>d.isDigit?`<span class="${d.sig?"s":"n"}">${d.ch}</span>`:d.ch).join("");

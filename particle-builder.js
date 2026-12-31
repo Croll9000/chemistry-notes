@@ -34,7 +34,7 @@ const F=v=>(+v).toFixed(1), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), clone=o=>J
 const NAME={H:"hydrogen",He:"helium",Li:"lithium",Be:"beryllium",B:"boron",C:"carbon",N:"nitrogen",O:"oxygen",F:"fluorine",Ne:"neon",Na:"sodium",Mg:"magnesium",Al:"aluminum",Si:"silicon",P:"phosphorus",S:"sulfur",Cl:"chlorine",Ar:"argon",K:"potassium",Ca:"calcium",Fe:"iron",Ni:"nickel",Cu:"copper",Zn:"zinc",Br:"bromine",Kr:"krypton",Ag:"silver",Sn:"tin",I:"iodine",Xe:"xenon",Ba:"barium",Au:"gold",Hg:"mercury",Pb:"lead"};
 /* atoms that are not in a molecule: metals and noble gases never join, and a metal atom is larger than its ion */
 const LONE={He:8,Ne:9.5,Ar:12,Kr:13,Xe:14,Li:14.5,Be:12.5,Na:17,Mg:15,Al:14,K:19.5,Ca:17,Fe:13.5,Ni:13.5,Cu:13.5,Zn:13.5,Ag:15,Sn:15,Ba:18.5,Au:15,Hg:14.5,Pb:16.5};
-const ANION={F:"fluoride",Cl:"chloride",Br:"bromide",I:"iodide",O:"oxide",S:"sulfide",N:"nitride",P:"phosphide",OH:"hydroxide",NO3:"nitrate",SO4:"sulfate",CO3:"carbonate",PO4:"phosphate",HCO3:"hydrogen carbonate",C2H3O2:"acetate",NH4:"ammonium",H3O:"hydronium"}, ROMAN={Fe:{2:"(II)",3:"(III)"},Cu:{1:"(I)",2:"(II)"},Pb:{2:"(II)"},Sn:{2:"(II)"}};
+const ANION={F:"fluoride",Cl:"chloride",Br:"bromide",I:"iodide",O:"oxide",S:"sulfide",N:"nitride",P:"phosphide",OH:"hydroxide",NO3:"nitrate",SO4:"sulfate",CO3:"carbonate",PO4:"phosphate",HCO3:"hydrogen carbonate",C2H3O2:"acetate",NH4:"ammonium",H3O:"hydronium"}, ROMAN={Fe:{2:" (II)",3:" (III)"},Cu:{1:" (I)",2:" (II)"},Pb:{2:" (II)"},Sn:{2:" (II)"}};
 const ion=memo(k=>{ const g=M.get(k), o=g.ions[0]; return {e:o.e,q:o.q,r:o.r,poly:o.poly}; }), isIon=k=>k[0]!=="@"&&/[+-]$/.test(k);
 function memo(f){ const m={}; return k=>m[k]||(m[k]=f(k)); }
 const tally=L=>L.reduce((c,k)=>(c[k]=(c[k]||0)+1,c),{});

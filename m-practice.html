@@ -7,7 +7,7 @@
 <title>Matter Unit Practice</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=bf2dd75968">
+<link rel="stylesheet" href="site.css?v=402934d4a7">
 <link rel="stylesheet" href="folds.css?v=2d6c02312e">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 <link rel="stylesheet" href="setup.css?v=e87dd22e6b">
@@ -68,8 +68,8 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=2fd989e49d"></script>
-<script src="title-cards.js?v=de509d7948"></script>
+<script src="site.js?v=ed43ba4f51"></script>
+<script src="title-cards.js?v=39f09e1727"></script>
 <script src="folds.js?v=168e55ef28"></script>
 <script src="math-line.js?v=bb5dccd09f"></script>
 <script src="setup.js?v=5a2051442d"></script>
@@ -291,7 +291,7 @@ const sh=(hex,k)=>{ const n=parseInt(hex.slice(1),16); let r=n>>16,g=n>>8&255,b=
     fig:tbl("Figure 1: Substances in Seawater",["Substance","Formula","Boiling Point at 1 atm (°C)"],[["Water","H₂O","100"],["Sodium chloride","NaCl","1465"],["Magnesium chloride","MgCl₂","1412"]]),
     qs:[{type:"mc",stem:"Seawater is classified as",choices:["an element","a compound","a homogeneous mixture","a heterogeneous mixture"],ans:3,explain:"The salts are dissolved evenly in the water: a solution, which is a homogeneous mixture."},
         {type:"mc",stem:"Which row identifies the separation method described in the passage and the property it is based on?",table:tbl("",["Row","Method","Property"],[["(1)","filtration","particle size"],["(2)","filtration","boiling point"],["(3)","distillation","particle size"],["(4)","distillation","boiling point"]]),choices:["","","",""],ans:4,explain:"Boiling the water and condensing the vapor is distillation. It works because water boils at a much lower temperature than the salts."},
-        {type:"cr",stem:"Using Figure 1, explain why the salts are left behind when the seawater is boiled.",parts:["Explanation"],model:["Water boils at 100 °C, but the salts boil at over 1400 °C, so only the water turns to vapor at the temperature used."],noCredit:"“The salt is heavier” or “the salt is a solid” without comparing boiling points."}]},
+        {type:"cr",stem:"Using Figure 1, explain why the salts are left behind when the seawater is boiled.",parts:["Explanation"],model:["Water boils at 100 °C, but the salts boil at over 1,400 °C, so only the water turns to vapor at the temperature used."],noCredit:"“The salt is heavier” or “the salt is a solid” without comparing boiling points."}]},
    {title:"Real Gold or Fool’s Gold?",intro:"<p>Pyrite, FeS₂, is a shiny yellow mineral that is often mistaken for gold. A student finds a shiny yellow nugget and measures its mass on a balance and its volume by water displacement. Figure 1 shows the student’s data. Figure 2 lists the densities of gold and pyrite.</p>",
     fig:tbl("Figure 1: Student Data",["Measurement","Value"],[["Mass of nugget","25.0 g"],["Initial water volume","20.0 mL"],["Final water volume","25.0 mL"]])+tbl("Figure 2: Densities",["Substance","Density (g/cm³)"],[["Gold, Au","19.3"],["Pyrite, FeS₂","5.0"]]),
     qs:[{type:"mc",stem:"What is the density of the nugget?",choices:["0.20 g/cm³","1.0 g/cm³","5.0 g/cm³","19.3 g/cm³"],ans:3,explain:"Volume = 25.0 mL − 20.0 mL = 5.0 mL = 5.0 cm³. D = 25.0 g ÷ 5.0 cm³ = 5.0 g/cm³."},
@@ -307,7 +307,7 @@ const sh=(hex,k)=>{ const n=parseInt(hex.slice(1),16); let r=n>>16,g=n>>8&255,b=
     qs:[{type:"mc",stem:"Which phase change does dry ice undergo?",choices:["melting","sublimation","deposition","condensation"],ans:2,explain:"Solid directly to gas: sublimation."},
         {type:"mc",stem:"Which row describes the changes in the CO₂ particles as dry ice changes to a gas?",table:tbl("",["Row","Distance Between Particles","Attractions Between Particles"],[["(1)","decreases","increase"],["(2)","decreases","decrease"],["(3)","increases","increase"],["(4)","increases","decrease"]]),choices:["","","",""],ans:4,explain:"In a gas the particles are far apart and the attractions between them are overcome (much weaker)."},
         {type:"mc",stem:"The white fog forms when water vapor in the air",choices:["melts","sublimes","condenses","boils"],ans:3,explain:"Water vapor (gas) cooling into liquid droplets is condensation."}]},
-   {title:"Rust on a Steel Bridge",intro:"<p>Steel bridges are mostly iron. When iron is exposed to oxygen and water, it slowly forms rust, a reddish-brown compound called iron(III) oxide, Fe₂O₃. Painting a bridge keeps the oxygen and water away from the iron.</p>",
+   {title:"Rust on a Steel Bridge",intro:"<p>Steel bridges are mostly iron. When iron is exposed to oxygen and water, it slowly forms rust, a reddish-brown compound called iron (III) oxide, Fe₂O₃. Painting a bridge keeps the oxygen and water away from the iron.</p>",
     fig:"",
     qs:[{type:"mc",stem:"The formation of rust is a chemical change because",choices:["the iron changes shape","the iron gets wet","the iron changes phase","a new substance, Fe₂O₃, is formed"],ans:4,explain:"A new compound with a different formula forms: a chemical change."},
         {type:"mc",stem:"The ability of iron to react with oxygen to form rust is",choices:["a chemical property","a physical property","an extensive property","a phase change"],ans:1,explain:"Describing how a substance reacts is a chemical property."},

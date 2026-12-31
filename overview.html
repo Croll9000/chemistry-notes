@@ -7,7 +7,7 @@
 <title>Atom Overview</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=bf2dd75968">
+<link rel="stylesheet" href="site.css?v=402934d4a7">
 <link rel="stylesheet" href="folds.css?v=2d6c02312e">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
@@ -126,8 +126,8 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=2fd989e49d"></script>
-<script src="title-cards.js?v=de509d7948"></script>
+<script src="site.js?v=ed43ba4f51"></script>
+<script src="title-cards.js?v=39f09e1727"></script>
 <script src="folds.js?v=168e55ef28"></script>
 <script>(function(){
 
@@ -168,7 +168,7 @@ const info={
 };
 function drawAtom(){
   const el=A.EL[cur.Z], n=cur.A-cur.Z;
-  A.$("#click-atom").innerHTML=A.bohrSVG({p:cur.Z,n,shells:A.shells(cur.Z),size:310,pr:14,maxDraw:40,label:`Bohr model of ${el.name}-${cur.A}`});
+  A.$("#click-atom").innerHTML=A.bohrSVG({p:cur.Z,n,shells:A.shells(cur.Z),size:310,pr:14,maxDraw:40,label:`Bohr Model of ${el.name}-${cur.A}`});
   A.$("#click-sym").innerHTML=A.isoCard({A:cur.A,Z:cur.Z,sym:el.sym});
   A.$("#click-count").innerHTML=`<div><b>Protons</b><span>${cur.Z}</span></div><div><b>Neutrons</b><span>${n}</span></div><div><b>Electrons</b><span>${cur.Z}</span></div><div><b>Mass</b><span>${cur.A} u</span></div>`;
   A.$$("#click-atom g.pt, #click-atom g.e").forEach(g=>{ const t=g.classList.contains("e")?"electron":g.dataset.type; g.style.cursor="pointer"; g.addEventListener("click",ev=>{ ev.stopPropagation(); A.$("#click-info").innerHTML=info[t]; A.$$("#click-atom circle").forEach(x=>x.style.filter=""); g.querySelector("circle").style.filter="drop-shadow(0 0 5px #e07b00)"; }); });

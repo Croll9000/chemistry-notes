@@ -7,11 +7,11 @@
 <title>Mole Ratios</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=bf2dd75968">
+<link rel="stylesheet" href="site.css?v=402934d4a7">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 <link rel="stylesheet" href="setup.css?v=e87dd22e6b">
 <link rel="stylesheet" href="math-line.css?v=c3c2145db8">
-<link rel="stylesheet" href="work.css?v=95270597c2">
+<link rel="stylesheet" href="work.css?v=e89cf371c0">
 <link rel="stylesheet" href="folds.css?v=2d6c02312e">
 </head>
 <body>
@@ -38,7 +38,7 @@
         <li>The coefficients in a balanced chemical equation represent the moles of substances taking part in the reaction.
           <ul><li>The ratio between the moles in the equation can be used as a conversion factor to determine the amount of a substance that will be produced or consumed in the reaction.</li><li><span class="def">Mole Ratio</span> – ratio between the moles of any two substances in a balanced chemical equation.</li></ul></li>
         
-      </ul><div class="xbox"><span class="xtag">Example</span><div class="xbody"><div class="xl" style="font-size:22px;text-align:center;margin:4px 0 8px">N<sub>2</sub> + <b style="color:#c40000">3</b>H<sub>2</sub> → <b style="color:#c40000">2</b>NH<sub>3</sub></div><div class="xl">The mole ratio of N<sub>2</sub> to H<sub>2</sub> is <b>1 : 3</b>.</div><div class="xl">The mole ratio of N<sub>2</sub> to NH<sub>3</sub> is <b>1 : 2</b>.</div><div class="xl">The mole ratio of H<sub>2</sub> to NH<sub>3</sub> is <b>3 : 2</b>.</div></div></div>
+      </ul><div class="xbox"><span class="xtag">Example</span><div class="xbody"><div class="xl" style="font-size:22px;text-align:center;margin:4px 0 8px">N<sub>2</sub> + <b style="color:#c40000">3</b>H<sub>2</sub> → <b style="color:#c40000">2</b>NH<sub>3</sub></div><div class="xl">The mole ratio of N<sub>2</sub> to H<sub>2</sub> is <b>1:3</b>.</div><div class="xl">The mole ratio of N<sub>2</sub> to NH<sub>3</sub> is <b>1:2</b>.</div><div class="xl">The mole ratio of H<sub>2</sub> to NH<sub>3</sub> is <b>3:2</b>.</div></div></div>
       <div id="rm-host"></div>
     </div>
   </section>
@@ -105,11 +105,11 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=2fd989e49d"></script>
-<script src="title-cards.js?v=de509d7948"></script><script src="folds.js?v=168e55ef28"></script>
+<script src="site.js?v=ed43ba4f51"></script>
+<script src="title-cards.js?v=39f09e1727"></script><script src="folds.js?v=168e55ef28"></script>
 <script src="math-line.js?v=bb5dccd09f"></script>
 <script src="setup.js?v=5a2051442d"></script>
-<script src="work.js?v=10999041af"></script><script>AS.WORK.use()</script>
+<script src="work.js?v=0e600ea45c"></script><script>AS.WORK.use()</script>
 <script>(function(){
 
 const A=AS, S=A.U6, R=A.U5;
@@ -117,11 +117,11 @@ A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6
 S.RatioMachine(A.$("#rm-host"));
 S.RatioPick(A.$("#rp-host"));
 A.$("#eq-r").innerHTML=`<div class="s6-eqfig"><div><b>Equation</b><div class="s6-eq">N<sub>2</sub> + <b class="s6-co">3</b>H<sub>2</sub> → <b class="s6-co">2</b>NH<sub>3</sub></div></div><div><b>Mole ratio of N<sub>2</sub> to NH<sub>3</sub></b><div class="mth" style="font-size:22px;gap:18px;display:flex;justify-content:center">${S.cf(2,"mol","NH3",1,"mol","N2")}${S.cf(1,"mol","N2",2,"mol","NH3")}</div></div></div>`;
-const W1=S.wk("Ex: Given N<sub>2</sub> + 3H<sub>2</sub> → 2NH<sub>3</sub>, how many moles of NH<sub>3</sub> are produced when 1.5 moles of N<sub>2</sub> are consumed?",[
+const W1=S.wk("Example: Given N<sub>2</sub> + 3H<sub>2</sub> → 2NH<sub>3</sub>, how many moles of NH<sub>3</sub> are produced when 1.5 moles of N<sub>2</sub> are consumed?",[
  ["<b>Step 1:</b> Write down the given quantity and the desired unit.",`${S.q("1.5","mol","N2")} = ___ ${S.u("mol","NH3")}`],
  ["<b>Step 2:</b> Set up the mole ratio from the coefficients, with the given substance (N<sub>2</sub>) on the bottom.",`${S.q("1.5","mol","N2",1)}${S.cf(2,"mol","NH3",1,"mol","N2",0,1)}`],
  ["<b>Step 3:</b> Multiply and divide, then write the final answer with units.",`1.5 × 2 ÷ 1 = 3.0 ${S.u("mol","NH3")}`]]);
-const W2=S.wk("Ex: Given N<sub>2</sub> + 3H<sub>2</sub> → 2NH<sub>3</sub>, how many moles of N<sub>2</sub> must be consumed to produce 0.50 moles of NH<sub>3</sub>?",[
+const W2=S.wk("Example: Given N<sub>2</sub> + 3H<sub>2</sub> → 2NH<sub>3</sub>, how many moles of N<sub>2</sub> must be consumed to produce 0.50 moles of NH<sub>3</sub>?",[
  ["<b>Step 1:</b> Write down the given quantity and the desired unit.",`${S.q("0.50","mol","NH3")} = ___ ${S.u("mol","N2")}`],
  ["<b>Step 2:</b> Set up the mole ratio from the coefficients, with the given substance (NH<sub>3</sub>) on the bottom.",`${S.q("0.50","mol","NH3",1)}${S.cf(1,"mol","N2",2,"mol","NH3",0,1)}`],
  ["<b>Step 3:</b> Multiply and divide, then write the final answer with units.",`0.50 × 1 ÷ 2 = 0.25 ${S.u("mol","N2")}`]]);
@@ -141,11 +141,11 @@ A.RegentsSet(A.$("#qs"),[{title:"Clean Air on Apollo 13",intro:"<p>In 1970, an e
  {type:"cr",stem:"A student says that 2 grams of LiOH will react completely with 1 gram of CO<sub>2</sub>. Explain the student’s mistake.",parts:["Explanation"],model:["The coefficients give the ratio of moles, not grams. Two moles of LiOH react with one mole of CO₂, and one mole of each substance has a different mass."],noCredit:"An answer that does not say that the coefficients represent moles (or molecules)."}]}],{fixed:true,start:A.$$("#qs .q").length+1});
 
 })();</script>
-<script src="particle-kit.js?v=9a22c91304"></script>
-<script src="particle-builder.js?v=b4e5afb4a5"></script>
-<script src="particle-questions.js?v=377e05f705"></script>
+<script src="particle-kit.js?v=5c6f16656c"></script>
+<script src="particle-builder.js?v=3c219ee9e2"></script>
+<script src="particle-questions.js?v=ba5a1ff9dc"></script>
 <script>AS.PBOX.quiz(document.getElementById("pb-host"),AS.PBOX.SETS["s-ratios"],{key:"particle-builder-s-ratios",free:false});</script>
-<script src="calc-builder.js?v=6f130cd850"></script>
+<script src="calc-builder.js?v=e9811e8d93"></script>
 <script src="calc-questions.js?v=3472153167"></script>
 <script src="levels.js?v=597ed77e53"></script>
 <script>AS.LEVELS(document.getElementById("conv"),AS.CALCPAD.Q.filter(q=>q.page==="s-ratios"),"calc-s-ratios");</script>

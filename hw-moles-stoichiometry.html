@@ -23,8 +23,8 @@ window.SAVE_LINK={key:"hw-moles-stoichiometry-v1",after:"header.top",
 </script>
 <script src="save-link.js?v=f545228dd7"></script>
 <script src="particle-base.js?v=01dc02a424"></script>
-<script src="particle-kit.js?v=9a22c91304"></script>
-<script src="particle-builder.js?v=b4e5afb4a5"></script>
+<script src="particle-kit.js?v=5c6f16656c"></script>
+<script src="particle-builder.js?v=3c219ee9e2"></script>
 <script src="hw-engine.js?v=081c4d8146"></script>
 <script>
 /* Performance expectation: HS-PS1-7, use mathematical representations to support the claim that atoms, and therefore mass, are conserved during a chemical reaction.
@@ -53,7 +53,7 @@ function questions(t){
   ch:[[M(w[2]+" mol")],[M(w[4]+" mol"),"This counts the oxygen in only 1 group of "+f(w[3])+"."],[M(w[6][0]+" mol"),w[6][1]],[M(w[7][0]+" mol"),w[7][1]]],
   ex:"The subscript outside the parentheses multiplies every atom inside them: "+M(w[5]+" \u00d7 "+w[4]+" = "+w[2]+" mol")+" of oxygen atoms."});
  var par="Look at the subscript outside the parentheses. It multiplies every atom inside them.";
- w=p(["Mg(OH)2","magnesium hydroxide",[[41.32,par],[42.33,par],[57.32,par]]],["Cu(OH)2","copper(II) hydroxide",[[80.56,par],[81.57,par],[96.56,par]]],["Zn(NO3)2","zinc nitrate",[[127.39,par],[175.39,par],[141.4,par]]]);
+ w=p(["Mg(OH)2","magnesium hydroxide",[[41.32,par],[42.33,par],[57.32,par]]],["Cu(OH)2","copper (II) hydroxide",[[80.56,par],[81.57,par],[96.56,par]]],["Zn(NO3)2","zinc nitrate",[[127.39,par],[175.39,par],[141.4,par]]]);
  Q.push(join({id:"Q3",part:1,level:"Medium",topic:"Molar Mass",type:"calc",stem:"What is the molar mass of "+w[1]+", "+f(w[0])+"?"},molar(w[0],w[2])));
 
  /* ---- Part 2 ---- */

@@ -7,7 +7,7 @@
 <title>Ionic Radius</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=bf2dd75968">
+<link rel="stylesheet" href="site.css?v=402934d4a7">
 <link rel="stylesheet" href="folds.css?v=2d6c02312e">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
@@ -27,16 +27,16 @@
       <div class="prose"><p>As we’ve seen, chemists often find it useful to measure the size, or radius, of atoms. It can provide useful information about how an atom will react and about the strength of the bonds it forms, among other things. When atoms form ions, they gain or lose electrons. This changes their radius, which in turn changes some of their properties. Chemists refer to this value as <span class="def">ionic radius</span>.</p>
 <p class="pr-def"><span class="def">Ionic Radius</span> – the size of a monatomic ion in a crystal lattice after it has gained or lost electrons</p>
 <p class="pr-def"><i>Unit</i> – picometers (pm)</p>
-<p>When metals form ions, they lose electrons to gain a stable valence electron configuration and acquire a positive charge. This usually involves losing their original outermost shell completely. With fewer shells, <span class="kr">a metal’s ionic radius is smaller than its atomic radius</span>. Additionally, fewer electrons in the atom means there is less electron-electron repulsion, and the remaining electrons are pulled closer to the nucleus. As an example, a sodium (Na) atom has an atomic radius of 160 pm. When it loses its single valence electron to form a sodium ion (Na<sup>+</sup>), its ionic radius is 102 pm. Notice how it shrinks to about two-thirds of its size when losing its outermost shell.</p>
+<p>When metals form ions, they lose electrons to gain a stable valence electron configuration and acquire a positive charge. This usually involves losing their original outermost energy level (shell) completely. With fewer energy levels, <span class="kr">a metal’s ionic radius is smaller than its atomic radius</span>. Additionally, fewer electrons in the atom means there is less electron-electron repulsion, and the remaining electrons are pulled closer to the nucleus. As an example, a sodium (Na) atom has an atomic radius of 160 pm. When it loses its single valence electron to form a sodium ion (Na<sup>+</sup>), its ionic radius is 102 pm. Notice how it shrinks to about two-thirds of its size when losing its outermost energy level.</p>
 <div class="pr-slot" data-fig="0"></div>
 <div class="pr-slot" data-fig="1"></div>
-<p>Nonmetals gain electrons to acquire a stable valence electron configuration, giving them a negative charge. Although they gain electrons, they do not gain an entirely new electron shell. However, with more electrons in the atom, there is increased electron-electron repulsion, and the electrons are pushed farther away from the nucleus, increasing the size of the ion. Thus, <span class="kb">a nonmetal’s ionic radius is larger than its atomic radius</span>. For example, a chlorine (Cl) atom has an atomic radius of 100 pm. When it gains an electron to form a chloride ion (Cl<sup>−</sup>), its ionic radius is 181 pm.</p></div><!--/prose-->
+<p>Nonmetals gain electrons to acquire a stable valence electron configuration, giving them a negative charge. Although they gain electrons, they do not gain an entirely new energy level. However, with more electrons in the atom, there is increased electron-electron repulsion, and the electrons are pushed farther away from the nucleus, increasing the size of the ion. Thus, <span class="kb">a nonmetal’s ionic radius is larger than its atomic radius</span>. For example, a chlorine (Cl) atom has an atomic radius of 100 pm. When it gains an electron to form a chloride ion (Cl<sup>−</sup>), its ionic radius is 181 pm.</p></div><!--/prose-->
 <ul>
         <li>Recall that ions are atoms that have gained or lost electrons to acquire a net charge.</li>
         <li class="added"><span class="def">Ionic Radius</span> – the size of a monatomic ion in a crystal lattice after it has gained or lost electrons.
           <ul><li class="qu"><i>Unit</i> – picometers (pm)</li></ul></li>
         <li><span class="kr">Metals</span> – when an atom loses electrons, its ionic radius is <span class="kr">smaller</span> than its original atomic radius.
-          <ul><li class="added">Main-group metals usually lose their whole outer shell, so the ion has one fewer shell than the atom.</li>
+          <ul><li class="added">Main-group metals usually lose their whole outer energy level, so the ion has one fewer energy level than the atom.</li>
           <li>Fewer electrons in the atom means there is less electron-electron repulsion.</li></ul></li>
         <li><span class="kb">Nonmetals</span> – when an atom gains electrons, its ionic radius is <span class="kb">larger</span> than its original atomic radius.
           <ul><li>With more electrons in the atom, there is stronger electron-electron repulsion.</li>
@@ -84,8 +84,8 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=2fd989e49d"></script>
-<script src="title-cards.js?v=de509d7948"></script>
+<script src="site.js?v=ed43ba4f51"></script>
+<script src="title-cards.js?v=39f09e1727"></script>
 <script src="folds.js?v=168e55ef28"></script>
 <script>(function(){
 
@@ -100,15 +100,15 @@ P.IonGame(A.$("#ig-host"));
 A.$("#ion-tbl").innerHTML=`<tr><th>Element</th><th>Type</th><th>Atomic radius (pm)</th><th>Ion</th><th>Ionic radius (pm)</th><th>Ion is…</th></tr>`+["Li","Na","K","Mg","Ca","Al","N","O","S","F","Cl","Br","I"].map(s=>{ const e=A.bySym[s.toLowerCase()], [q,r]=A.IONR[s]; return `<tr><td>${e.name} (${s})</td><td>${e.cat}</td><td>${e.radius}</td><td>${P.ionName(s,q)}</td><td>${r}</td><td style="color:${r<e.radius?"#c40000":"#005ea3"};font-weight:600">${r<e.radius?"smaller":"larger"}</td></tr>`; }).join("");
 A.VocabCheck(A.$("#vc-host"),[{"s": "The radius of an atom’s ion after it has gained or lost electrons is its ___.", "a": "ionic radius"}, {"s": "When a metal atom loses electrons, its ion is ___ than the atom.", "a": "smaller"}, {"s": "When a nonmetal atom gains electrons, its ion is ___ than the atom.", "a": "larger"}, {"s": "Atoms that have gained or lost electrons to acquire a net charge are ___.", "a": "ions"}]);
 A.QSet(A.$("#qs"),[
- {type:"mc",stem:"Which ion has the largest radius?",choices:["Br⁻","Cl⁻","F⁻","I⁻"],ans:4,explain:"All four have the same charge. Iodine is lowest in group 17, so I⁻ has the most shells and the largest radius."},
+ {type:"mc",stem:"Which ion has the largest radius?",choices:["Br⁻","Cl⁻","F⁻","I⁻"],ans:4,explain:"All four have the same charge. Iodine is lowest in Group 17, so I⁻ has the most energy levels and the largest radius."},
  {type:"mc",stem:"Which element has an ion with a radius that is larger than its atomic radius?",choices:["K","Cr","Zn","Cl"],ans:4,explain:"Chlorine is a nonmetal. It gains an electron, which increases electron repulsion, so Cl⁻ is larger than the Cl atom."},
- {type:"mc",stem:"When a magnesium atom forms a magnesium ion, the radius",choices:["decreases, because the atom loses electrons","decreases, because the atom gains electrons","increases, because the atom loses electrons","increases, because the atom gains electrons"],ans:1,explain:"Magnesium is a metal. It loses its 2 valence electrons (its whole outer shell), so Mg²⁺ is smaller than the Mg atom."},
- {type:"num",stem:"The radii of the F⁻, Cl⁻ and I⁻ ions are 133 pm, 181 pm and 220 pm. Estimate the radius of the Br⁻ ion, in pm.",unit:"pm",ans:196,tol:12,explain:"Br is between Cl and I in group 17, so Br⁻ should be between 181 and 220 pm. The measured value is 196 pm."},
- {type:"cr",stem:"Using your knowledge of electron shells, explain why the radius of a K⁺ ion is greater than the radius of an Na⁺ ion.",parts:["Explanation"],model:["A K⁺ ion has 3 electron shells (2-8-8), while an Na⁺ ion has only 2 (2-8), so the outer electrons of K⁺ are farther from the nucleus."],noCredit:"“Potassium is bigger” without referring to the number of shells."},
+ {type:"mc",stem:"When a magnesium atom forms a magnesium ion, the radius",choices:["decreases, because the atom loses electrons","decreases, because the atom gains electrons","increases, because the atom loses electrons","increases, because the atom gains electrons"],ans:1,explain:"Magnesium is a metal. It loses its 2 valence electrons (its whole outer energy level), so Mg²⁺ is smaller than the Mg atom."},
+ {type:"num",stem:"The radii of the F⁻, Cl⁻ and I⁻ ions are 133 pm, 181 pm and 220 pm. Estimate the radius of the Br⁻ ion, in pm.",unit:"pm",ans:196,tol:12,explain:"Br is between Cl and I in Group 17, so Br⁻ should be between 181 and 220 pm. The measured value is 196 pm."},
+ {type:"cr",stem:"Using your knowledge of energy levels, explain why the radius of a K⁺ ion is greater than the radius of an Na⁺ ion.",parts:["Explanation"],model:["A K⁺ ion has 3 energy levels (2-8-8), while an Na⁺ ion has only 2 (2-8), so the outer electrons of K⁺ are farther from the nucleus."],noCredit:"“Potassium is bigger” without referring to the number of energy levels."},
 ],{id:"ionr",title:"Regents-Style Questions"});
 
 /* lab questions: what each lab showed */
-A.QSet(A.$("#lq-iongame"),[{"type": "mc", "stem": "In the Forming Ions lab, removing electrons to make a positive ion made the particle", "choices": ["larger", "smaller", "the same size", "neutral"], "ans": 2, "explain": "Losing electrons (often a whole shell) makes a positive ion smaller than its atom."}, {"type": "mc", "stem": "Adding electrons to make a negative ion made the particle", "choices": ["larger", "smaller", "the same size", "positive"], "ans": 1, "explain": "More electrons repel each other more, so a negative ion is larger than its atom."}],{id:"lq-iongame",title:"Lab Questions"});
+A.QSet(A.$("#lq-iongame"),[{"type": "mc", "stem": "In the Forming Ions lab, removing electrons to make a positive ion made the particle", "choices": ["larger", "smaller", "the same size", "neutral"], "ans": 2, "explain": "Losing electrons (often a whole energy level) makes a positive ion smaller than its atom."}, {"type": "mc", "stem": "Adding electrons to make a negative ion made the particle", "choices": ["larger", "smaller", "the same size", "positive"], "ans": 1, "explain": "More electrons repel each other more, so a negative ion is larger than its atom."}],{id:"lq-iongame",title:"Lab Questions"});
 
 })();</script>
 <script>AS.U3.addSources("p-ionic");AS.completion(document.querySelector(".wrap"),"p-ionic");AS.chrome("p-ionic");</script>
