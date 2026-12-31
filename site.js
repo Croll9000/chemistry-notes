@@ -14912,14 +14912,12 @@ const SOLUTES=[["NaCl","sodium chloride",58.44],["KCl","potassium chloride",74.5
 /* ---------- concentration problems: the standard steps ----------
    spec: {text, rows:[[symbol, label, value|null(unknown), unit]], conv:[[label, html, answer, unit]], eqs:[html...], eq:index, sub:[html with {} boxes], subAns:[...], ans, unit, units:[...], why} */
 Z.GEN={
- M:()=>{ const [f,n,mm]=A.pick(SOLUTES), kind=A.pick(["gV","nV","MV"]);
+ M:()=>{ const [f,n,mm]=A.pick(SOLUTES), kind=A.pick(["gV","nV"]);
    if(kind==="gV"){ const g=R(5,50,1), mL=A.pick([250,500,750,1000,200]), mol=g/mm, L=mL/1000, M=mol/L;
      return {text:`What is the molarity of a solution that contains <v>${g.toFixed(1)} g</v> of ${n} (${f}, <v>${mm.toFixed(2)} g/mol</v>) in <v>${mL} mL</v> of solution?`,rows:[["n","moles of solute",null,"mol"],["V","volume of solution",mL,"mL"],["M","molarity",null,"M"]],
-       conv:[["Convert grams to moles",`n = ${fr(g+" g",mm.toFixed(2)+" g/mol")}`,mol,"mol"],["Convert milliliters to liters",`V = ${fr(mL+" mL","1000 mL/L")}`,L,"L"]],eqs:["n = MV","M = mV","q = mcΔT"],eq:0,sub:[`${sf(mol)} mol = M ({} L)`],subAns:[L],ans:M,unit:"M",units:["M","mol","g/L"],why:`n = MV, so ${sf(mol)} mol = M(${sf(L)} L) and M = ${fr(sf(mol)+" mol",sf(L)+" L")} = ${sf(M)} M.`,find:"M"}; }
-   if(kind==="nV"){ const mol=R(.10,2.5,2), L=R(Math.max(.25,mol/2),2,2), M=mol/L; /* 2 M at most, so every solute really dissolves */
-     return {text:`<v>${mol.toFixed(2)} mol</v> of ${n} (${f}) is dissolved in enough water to make <v>${L.toFixed(2)} L</v> of solution. What is the molarity?`,rows:[["n","moles of solute",mol,"mol"],["V","volume of solution",L,"L"],["M","molarity",null,"M"]],conv:[],eqs:["n = MV","M = mV","ppm = (mass of solute ÷ mass of solution) × 1,000,000"],eq:0,sub:[`{} mol = M ({} L)`],subAns:[mol,L],ans:M,unit:"M",units:["M","mol","L"],why:`M = ${fr(mol+" mol",L+" L")} = ${sf(M)} M.`,find:"M"}; }
-   const M=R(.10,2.5,2), L=R(.20,2,2), mol=M*L;
-   return {text:`How many moles of ${n} (${f}) are in <v>${L.toFixed(2)} L</v> of a <v>${M.toFixed(2)} M</v> solution?`,rows:[["M","molarity",M,"M"],["V","volume of solution",L,"L"],["n","moles of solute",null,"mol"]],conv:[],eqs:["n = MV","M = mV","PV = nRT"],eq:0,sub:[`n = ({} M)({} L)`],subAns:[M,L],ans:mol,unit:"mol",units:["mol","M","L"],why:`n = (${M} M)(${L} L) = ${sf(mol)} mol.`,find:"n"}; },
+       conv:[["Convert grams to moles",`n = ${fr(g+" g",mm.toFixed(2)+" g/mol")}`,mol,"mol"],["Convert milliliters to liters",`V = ${fr(mL+" mL","1000 mL/L")}`,L,"L"]],eqs:["M = n ÷ V","M = mV","q = mcΔT"],eq:0,sub:[`M = ${fr(sf(mol)+" mol","{} L")}`],subAns:[L],ans:M,unit:"M",units:["M","mol","g/L"],why:`M = ${fr(sf(mol)+" mol",sf(L)+" L")} = ${sf(M)} M.`,find:"M"}; }
+   { const mol=R(.10,2.5,2), L=R(Math.max(.25,mol/2),2,2), M=mol/L; /* 2 M at most, so every solute really dissolves */
+     return {text:`<v>${mol.toFixed(2)} mol</v> of ${n} (${f}) is dissolved in enough water to make <v>${L.toFixed(2)} L</v> of solution. What is the molarity?`,rows:[["n","moles of solute",mol,"mol"],["V","volume of solution",L,"L"],["M","molarity",null,"M"]],conv:[],eqs:["M = n ÷ V","M = mV","ppm = (mass of solute ÷ mass of solution) × 1,000,000"],eq:0,sub:[`M = ${fr("{} mol","{} L")}`],subAns:[mol,L],ans:M,unit:"M",units:["M","mol","L"],why:`M = ${fr(mol+" mol",L+" L")} = ${sf(M)} M.`,find:"M"}; } },
  ppm:()=>{ const kind=A.pick(["ss","sol"]); const sub=A.pick([["lead","Pb"],["fluoride ions","F<sup>−</sup>"],["dissolved oxygen","O<sub>2</sub>"],["nitrate ions","NO<sub>3</sub><sup>−</sup>"],["copper(II) ions","Cu<sup>2+</sup>"]]);
    if(kind==="ss"){ const g=R(.0010,.0500,4), w=A.pick([500,1000,2000,250]), tot=g+w, p=g/tot*1e6;
      return {text:`A sample of water contains <v>${g.toFixed(4)} g</v> of ${sub[0]} dissolved in <v>${w} g</v> of water. What is the concentration of ${sub[0]} in parts per million?`,rows:[["mass of solute","mass of solute",g,"g"],["mass of solvent","mass of water",w,"g"],["ppm","concentration",null,"ppm"]],
@@ -31652,7 +31650,7 @@ const pnum=x=>parseFloat(String(x).replace(/,/g,"")), unitOf=x=>String(x).replac
 const rs=(v,n)=>+(+v).toPrecision(n);
 /* the equation of each kind of problem. v: symbol -> [name, unit, html, other ways to type it], row: the symbol of each row of the table, cv: the symbol that each conversion finds,
    su: the conversions that are dimensional analysis. eqs = students choose the equation, and on Hard they write it themselves when it has only symbols */
-const EQN={ M:{f:"n = M V",v:{n:["moles of solute","mol"],M:["molarity","M"],V:["volume of solution","L"]},cv:["n","V"],sym:1},
+const EQN={ M:{f:"M = n / V",v:{n:["moles of solute","mol"],M:["molarity","M"],V:["volume of solution","L"]},cv:["n","V"],sym:1},
   ppm:{f:"ppm = a / b * 1000000",v:{ppm:["concentration","ppm","ppm"],a:["mass of solute","g","mass of solute"],b:["mass of solution","g","mass of solution"]},cv:["b"],row:{"mass of solute":"a","mass of solution":"b"}},
   pm:{f:"P = a / b * 100",v:{P:["percent by mass","%","% by mass",["percent","%"]],a:["mass of solute","g","mass of solute"],b:["mass of solution","g","mass of solution"]},cv:["b"],row:{"mass of solute":"a"}},
   pv:{f:"P = a / b * 100",v:{P:["percent by volume","%","% by volume",["percent","%"]],a:["volume of solute","mL","volume of solute"],b:["volume of solution","mL","volume of solution"]},cv:[],row:{"volume of solute":"a","volume of solution":"b"}},

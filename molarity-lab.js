@@ -98,4 +98,5 @@ function explain(R){ const model="The student is <b>not correct</b>. The volume 
    if(!no) return R.miss(["Think about the volume in M = n/V. Is it the volume of the water or the volume of the solution?"],model); if(!vol) return R.miss(["Now explain why. Write about the volume in M = n/V."],model); if(!sol) return R.miss(["You wrote about the volume. What happens to the volume when the salt goes into 1.00 L of water?"],model);
    e.target.remove(); T.readOnly=true; d.append(el("div","lv-help",model)); R.win("This is why you dissolve the solid first, and then fill the flask to the line."); }; }
 A.MOLARITYLAB=host=>{ host.innerHTML=""; return V.shell(host,[["Step by step",fixed(R1,1,1)],["Follow the recipe",fixed(R2,2,1)],["Your own solution",level3]]); };
-const C=A.CARDS=A.CARDS||{}; C["sol-molarity#ml"]={...C["sol-molarity#ml"],p:"Make a solution, and determine its molarity."}; })();
+const C=A.CARDS=A.CARDS||{}; C["sol-molarity#ml"]={...C["sol-molarity#ml"],p:"Make a solution, and determine its molarity.",
+  art:t=>{ const u=Math.max(0,Math.min(1,(t-.6)/2.6)), F=Q.volFlask({level:"read",w:150,lev:.2+.8*u,max:250,liquid:"#90b7e2"}), k=206/F.h; return `<g transform="translate(${180-F.w*k/2} 7) scale(${k})">${F.g}</g>`; }}; })();

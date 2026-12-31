@@ -109,3 +109,4 @@
 .en2-c>b{display:flex;align-items:flex-end;min-height:2.5em}
 @media(min-width:621px){.ml-tools .lv-tool{min-width:78px}}.ml-tools .lv-tool svg{max-height:64px}.ml-calc{margin-top:14px}
 @media(max-width:620px){.sh-tools.ml-tools .lv-tool{font-size:14px;min-width:0}.sh-tools.ml-tools .lv-tool svg{max-height:46px;max-width:64px}}
+.xo-src{text-align:center;font-size:15px;margin:4px auto 10px;color:#4a555c}
