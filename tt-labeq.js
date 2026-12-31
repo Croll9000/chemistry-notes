@@ -157,7 +157,7 @@ EQ.volFlask=function(o={}){
   const L=lvl(o), sw=SW(o), ve=VE(o), G=glassDefs(), W=o.w||(L==="icon"?50:L==="scene"?90:120), P=sw+5;
   const cx=W/2, nr=W*.08, y0=P+3, neckB=y0+W*(o.neck||1.05), bw=(W-2*P)/2, yb=neckB+W*.95, H=yb+P, r=W*.12;
   const vessel=`M${cx-nr} ${y0}V${neckB}C${cx-nr} ${neckB+W*.2} ${cx-bw} ${neckB+W*.32} ${cx-bw} ${yb-W*.25}Q${cx-bw} ${yb} ${cx-bw+r*2} ${yb}H${cx+bw-r*2}Q${cx+bw} ${yb} ${cx+bw} ${yb-W*.25}C${cx+bw} ${neckB+W*.32} ${cx+nr} ${neckB+W*.2} ${cx+nr} ${neckB}V${y0}`;
-  const mark=y0+(neckB-y0)*.4, yS=neckB+W*.22, ly=o.fill===0||o.lev===0?null:o.lev!=null?(o.lev<.9?yb-(yb-yS)*o.lev/.9:yS-(yS-mark)*(Math.min(1,o.lev)-.9)/.1):(o.filled===false?neckB+W*.5:mark);   /* neck = length of the neck, lev = how full, from 0 to 1 at the mark */
+  const mark=y0+(neckB-y0)*.4, yS=neckB+W*.22, ly=o.fill===0||o.lev===0?null:o.lev!=null?(o.lev<.9?yb-(yb-yS)*o.lev/.9:yS-(yS-mark)*(Math.min(1,o.lev)-.9)/.1):(o.filled===false?neckB+W*.5:mark-(o.rise||0));   /* neck = length of the neck, lev = how full, from 0 to 1 at the mark, rise = how far the liquid is above the mark (or below it, when negative) */
   let lq="", g=G.defs+`<path d="${vessel}Z" fill="${G.glass}"${ve}/>`;
   if(ly!=null) g+=lq=o.lev!=null&&ly>neckB+W*.05?liquid(vessel,cx-bw,cx+bw,ly,2.5,H,W,G,ve,o.liquid?{fill:o.liquid}:{}):liquid(vessel,cx-nr,cx+nr,ly,ly<neckB?1.5:2,H,W,G,ve,o.liquid?{fill:o.liquid}:{});
   const back=g; g="";
