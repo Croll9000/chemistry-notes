@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=757c2a26db">
 <link rel="stylesheet" href="folds.css?v=2d6c02312e">
-<link rel="stylesheet" href="activity-levels.css?v=8b9438c63f">
+<link rel="stylesheet" href="activity-levels.css?v=9a1cacf7e0">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
@@ -88,13 +88,13 @@
 <script>window.SITE_MODE="gsites";</script>
 <script src="site.js?v=ab2fbe2032"></script>
 <script src="title-cards.js?v=de509d7948"></script>
-<script src="folds.js?v=168e55ef28"></script><script src="activity-levels.js?v=4963be85a2"></script><script src="thermo-activities.js?v=9212d58c78"></script>
+<script src="folds.js?v=168e55ef28"></script><script src="activity-levels.js?v=4963be85a2"></script><script src="thermo-activities.js?v=157b0aee4c"></script><script src="entropy-lab.js?v=55565e80f9"></script>
 <script>(function(){
 
 const A=AS, G=A.U8, T=A.U7, S=A.U6, L=A.U0, P=A.U3, INK="#1b2328";
 const K=A.U10, E=A.EQ, TH=A.TH;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${TH.figLaws()}</div>`;
-A.THERMO.order(A.$("#el-host")); TH.EntropyGame(A.$("#eg-host"));
+A.ENTROPYLAB(A.$("#el-host")); TH.EntropyGame(A.$("#eg-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "A measure of disorder is ___.", "a": "entropy"}, {"s": "Gases have ___ entropy than liquids.", "a": "more"}, {"s": "An exothermic process increases the entropy of the ___.", "a": "surroundings"}]);
 A.QSet(A.$("#qs"),[
 {type:"mc",stem:"Which change represents an increase in entropy?",choices:["H<sub>2</sub>O(g) → H<sub>2</sub>O(ℓ)", "H<sub>2</sub>O(ℓ) → H<sub>2</sub>O(s)", "H<sub>2</sub>O(ℓ) → H<sub>2</sub>O(g)", "CO<sub>2</sub>(g) → CO<sub>2</sub>(s)"],ans:3,explain:"A gas is more disordered than a liquid."},
