@@ -120,7 +120,7 @@ function freeGrade(S){ const no=(msg,bad=[],o={})=>({ok:false,msg,bad,...o}), I=
 const i0=i=>!i.q;
 function build(q){ const P=parse(q.f), S=empty(), W=700, H=380, L=P.length<2?[P[0]]:[]; if(P.length>1){ const [a,b]=P[0].n>=P[1].n?P:[P[1],P[0]], A=Array(a.n).fill(a), B=Array(b.n).fill(b); while(A.length||B.length){ if(A.length) L.push(A.pop()); if(B.length) L.push(B.pop()); } }
   let x=60; L.forEach((p,k)=>{ const i={id:S.n++,e:p.e,q:p.q,x:0,y:80}, r=rad(p.e); i.x=k?x+r+1:x; if(!k) x=i.x; x=i.x+r; S.ions.push(i); }); S.formula=typing(formulaOf(P)); S.name=cap(nameOf(P)); return S; }
-function figure(S,q){ const d=q&&q.do||["ions","formula"]; return `<div class="bs-fig">${picture(S,{w:560})}${d.includes("formula")&&S.formula?`<p class="bs-f">${sub(flat(S.formula)).replace(/</g,m=>m)}</p>`:""}${d.includes("name")&&S.name?`<p>${S.name}</p>`:""}</div>`; }
+function figure(S,q){ const d=q&&q.do||["ions","formula"]; return `<div class="bs-fig">${picture(S,{w:560})}${d.includes("formula")&&S.formula?`<p class="bs-f">${sub(flat(S.formula).replace(/[<>&"]/g,""))}</p>`:""}${d.includes("name")&&S.name?`<p>${S.name.replace(/[<>&]/g,"")}</p>`:""}</div>`; }
 
 /* ---------- the few styles that lewis-builder.css does not have ---------- */
 const CSS=`.ldb .ion-tray{gap:12px}.ldb-pt+.ion-tm{margin-top:-4px}.ion-tm small{display:block;font-size:14px;line-height:18px;text-align:center;color:#5f6b72}
