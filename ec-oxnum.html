@@ -8,14 +8,15 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=aab37b69ee">
-<link rel="stylesheet" href="folds.css?v=92e7c65e8c">
-<link rel="stylesheet" href="boxes.css?v=ea099599a5">
+<link rel="stylesheet" href="folds.css?v=59ff10f625">
+<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
+<link rel="stylesheet" href="ec-labs.css?v=9ff4b56650">
 <link rel="stylesheet" href="work.css?v=78a5b12651">
 </head>
 <body>
 <main class="wrap">
   <section class="hero">
-    <div class="hero-t"><span class="eyebrow">Electrochemistry · 2</span><h1>Oxidation States</h1><p>Oxidation states (oxidation numbers) keep track of electrons. When an atom’s oxidation state goes up in a reaction, it was oxidized; when it goes down, it was reduced.</p>
+    <div class="hero-t"><span class="eyebrow">Electrochemistry · 2</span><h1>Oxidation States</h1><p>Oxidation states (oxidation numbers) keep track of electrons. When an atom’s oxidation state goes up in a reaction, it was oxidized. When it goes down, it was reduced.</p>
     <div class="pe-chips"><span>HS-PS1-2</span><span>SEP: Using Mathematics</span><span>CCC: Patterns</span></div></div>
     <div class="hero-art" id="hero"></div>
   </section>
@@ -25,10 +26,13 @@
   <section class="note">
     <div class="tile"><h2>Oxidation States</h2></div>
     <div class="body">
-      <div class="prose"><p>For ions such as Na<sup>+</sup> and Cl<sup>−</sup>, it is easy to see which particle lost electrons and which gained them. In many reactions, however, the substances are molecules, and their atoms share electrons instead of fully transferring them. To keep track of electrons in every kind of substance, chemists pretend that each compound is made of ions and give each atom the charge it would have. This bookkeeping charge is known as the <span class="def">oxidation state</span>, or oxidation number.</p>
-<p>Oxidation states follow a short list of rules. An element that is not combined with anything has an oxidation state of 0, and a monatomic ion has an oxidation state equal to its charge. A few elements almost always have the same oxidation state in compounds: Group 1 metals are +1, Group 2 metals are +2, fluorine is −1, oxygen is usually −2 and hydrogen is usually +1. Every other atom gets whatever value is needed to make the bookkeeping add up.</p>
-<div class="pr-slot" data-fig="0"></div>
-<p>The key rule is that <span class="kr">the oxidation states in a neutral compound add up to 0, and the oxidation states in a polyatomic ion add up to the charge of the ion</span>. In KMnO<sub>4</sub>, for instance, K is +1 and each of the four O is −2. For the total to be 0, Mn must be +7, since (+1) + (+7) + 4(−2) = 0. Be careful with the exceptions. Oxygen is −1 in peroxides such as H<sub>2</sub>O<sub>2</sub> and positive when combined with fluorine, and hydrogen is −1 when combined with a metal, as in NaH.</p></div><!--/prose-->
+      <div class="prose"><p>When sodium reacts with chlorine, it is easy to see which atom lost an electron and which atom gained one, because they become Na<sup>+</sup> and Cl<sup>−</sup>. In a molecule such as H<sub>2</sub>O, however, the atoms share electrons instead of transferring them. We need a way to keep track of electrons in these substances as well.</p>
+<p>To do this, we pretend that each pair of shared electrons belongs completely to the atom with the higher electronegativity. The charge that each atom would then have is known as its <span class="def">oxidation state</span>, or oxidation number. In H<sub>2</sub>O, oxygen attracts the shared electrons more strongly than hydrogen does. If the oxygen atom takes them, it gains 1 electron from each of the two hydrogen atoms. Therefore, oxygen has an oxidation state of −2, and each hydrogen has an oxidation state of +1.</p>
+<p>Most of the rules for oxidation states come from this idea. The two atoms in O<sub>2</sub> attract electrons equally, so neither one gains or loses any, and the oxidation state is 0. Fluorine has the highest electronegativity of all the elements and needs only 1 more electron, so it is always −1 in compounds. Oxygen needs 2 more electrons, so it is usually −2. Metals in Group 1 have 1 valence electron to lose, and metals in Group 2 have 2.</p>
+<p>The exceptions make sense in the same way. In OF<sub>2</sub>, fluorine attracts electrons more strongly than oxygen, so oxygen is +2. In hydrogen peroxide, H<sub>2</sub>O<sub>2</sub>, the two oxygen atoms are bonded to each other and share that pair equally, so each one gains only 1 electron and is −1. In NaH, hydrogen attracts electrons more strongly than sodium, so hydrogen is −1.</p>
+<table class="cmp"><caption style="caption-side:top;font-weight:700;padding-bottom:6px">Rules for Oxidation States</caption><tr><th>Substance</th><th>Oxidation state</th><th>Exceptions</th></tr><tr><td>Uncombined element</td><td>0</td><td>none</td></tr><tr><td>Monatomic ion</td><td>the charge of the ion</td><td>none</td></tr><tr><td>Group 1 metals in compounds</td><td>+1</td><td>none</td></tr><tr><td>Group 2 metals in compounds</td><td>+2</td><td>none</td></tr><tr><td>Fluorine in compounds</td><td>−1</td><td>none</td></tr><tr><td>Oxygen in compounds</td><td>−2</td><td>−1 in peroxides, +2 in OF<sub>2</sub></td></tr><tr><td>Hydrogen in compounds</td><td>+1</td><td>−1 with metals</td></tr></table>
+<p>Every electron that one atom gains is lost by another atom. This means that <span class="kr">the oxidation states in a neutral compound add up to 0, and the oxidation states in a polyatomic ion add up to the charge of the ion</span>. We can use this to find the oxidation state of an element that has no rule of its own. In KMnO<sub>4</sub>, for instance, K is +1 and each of the four O is −2. For the total to be 0, Mn must be +7, since (+1) + (+7) + 4(−2) = 0. Be careful, because +7 is not a real charge. The manganese atom still shares its electrons with oxygen.</p>
+<div class="pr-slot" data-fig="0"></div></div><!--/prose-->
 <ul>
         <li><span class="def">Oxidation State</span> – hypothetical charge an atom would possess if a compound was composed of ions.</li>
         <li>Rules for assigning oxidation states:
@@ -36,6 +40,15 @@
         <li><span class="kr">The oxidation states add up to 0 in a compound, and to the charge in a polyatomic ion.</span></li>
       </ul>
       <div class="t7-fig" id="ox-fig"></div>
+      <div class="proc">
+        <p class="proc-lead">To find an unknown oxidation state:</p>
+        <ol>
+          <li><b>Use the known values</b> from the table of rules.</li>
+          <li><b>Set the total equal to 0.</b>
+            <ul><li>If the formula is a polyatomic ion, set the total equal to its charge.</li><li>If there is more than one atom of an element, multiply its oxidation state by that number.</li></ul></li>
+          <li><b>Solve</b> for the unknown.</li>
+        </ol>
+      </div>
       <div id="ex-on" style="margin-top:12px"></div>
 
     </div>
@@ -47,7 +60,7 @@
   </section>
 
   <section class="lab" id="on">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Finding Oxidation States</h3></div>
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Writing Oxidation States</h3></div>
     <div id="on-host"></div>
   </section>
 
@@ -56,21 +69,26 @@
   <section class="note">
     <div class="tile"><h2>Identifying Redox Reactions</h2></div>
     <div class="body">
-      <div class="prose"><p>Oxidation states make it possible to spot a redox reaction without picturing any electrons at all. Assign an oxidation state to every atom on both sides of the equation, then compare. Since oxidation is a loss of negative electrons, <span class="kb">an atom whose oxidation state increases was oxidized, and an atom whose oxidation state decreases was reduced</span>.</p>
-<p>In the reaction Cu + 2AgNO<sub>3</sub> → 2Ag + Cu(NO<sub>3</sub>)<sub>2</sub>, copper goes from 0 to +2, so copper was oxidized, while silver goes from +1 to 0, so silver was reduced. Nitrogen stays +5 and oxygen stays −2: they are just along for the ride. Not every reaction is a redox reaction. In a double replacement or a neutralization reaction, the ions simply trade partners and every oxidation state stays the same.</p></div><!--/prose-->
+      <div class="prose"><p>In a redox reaction, electrons move from one substance to another. Since electrons are negative, <span class="kb">an atom that loses electrons has an oxidation state that increases, and an atom that gains electrons has an oxidation state that decreases</span>. This means that we can find out what was oxidized and what was reduced by comparing the oxidation states before and after the reaction.</p>
+<p>Consider the reaction Cu + 2AgNO<sub>3</sub> → 2Ag + Cu(NO<sub>3</sub>)<sub>2</sub>. Copper goes from 0 to +2, so each copper atom lost 2 electrons and was oxidized. Silver goes from +1 to 0, so each silver ion gained 1 electron and was reduced. Nitrogen stays at +5 and oxygen stays at −2, because the nitrate ion does not change.</p>
+<p>Not every reaction is a redox reaction. In double replacement and neutralization reactions, the ions trade partners, but no electrons are transferred. As a result, every oxidation state stays the same.</p></div><!--/prose-->
+<div class="proc">
+        <p class="proc-lead">To identify what was oxidized and what was reduced:</p>
+        <ol>
+          <li><b>Assign oxidation states</b> to every atom on both sides.</li>
+          <li><b>Compare the two sides</b> to find the oxidation states that change.
+            <ul><li>If none change, it is not a redox reaction.</li></ul></li>
+          <li><b>Identify</b> each atom that changes.
+            <ul><li>If its oxidation state increases, it was oxidized.</li><li>If its oxidation state decreases, it was reduced.</li></ul></li>
+        </ol>
+      </div>
 <ul>
-        <li>Steps to identifying oxidized and reduced species:
-          <ol style="margin:4px 0;padding-left:22px"><li><b>Assign oxidation states</b> to every atom on both sides.</li><li><b>Look for changes</b> from the reactant side to the product side. If none change, it is not a redox reaction.</li><li>An oxidation state that <b>increases</b> means that species was <b>oxidized</b>.</li><li>An oxidation state that <b>decreases</b> means that species was <b>reduced</b>.</li></ol></li>
         <li>Double replacement and neutralization reactions are not redox reactions.</li>
       </ul>
 <div class="xbox"><span class="xtag">Example</span><div class="xbody"><div class="xl"><span style="color:#c55a11">0 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; +1 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 0 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; +2</span></div><div class="xl">Cu + 2AgNO<sub>3</sub> → 2Ag + Cu(NO<sub>3</sub>)<sub>2</sub></div><div class="xl">Oxidized: Cu (0 → +2) &nbsp;·&nbsp; Reduced: Ag (+1 → 0)</div></div></div>
     </div>
   </section>
 
-  <section class="lab" id="rr">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Redox or Not?</h3></div>
-    <div id="ts-host"></div>
-  </section>
 
   <section class="lab" id="vocab">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
@@ -83,10 +101,11 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=478385dae2"></script>
-<script src="title-cards.js?v=5b312fc195"></script>
-<script src="folds.js?v=f36ff6a8d5"></script>
-<script src="work.js?v=1526e93a0f"></script><script>AS.WORK.use()</script>
+<script src="site.js?v=7f4a69370c"></script>
+<script src="title-cards.js?v=24842320a0"></script>
+<script src="folds.js?v=806e9dbe02"></script>
+<script src="ec-labs.js?v=9480b9e0a7"></script>
+<script src="work.js?v=0e600ea45c"></script><script>AS.WORK.use()</script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -94,12 +113,9 @@ const EC=A.U14;
 A.$("#hero").innerHTML=`<div class="ec-formula" style="background:#fff;border-radius:10px;padding:18px 10px;font-size:40px">K<span style="color:#c55a11">Mn</span>O<sub>4</sub><div style="font-size:16px;color:#5f6b72;margin-top:6px">(+1) + <b style="color:#c55a11">(+7)</b> + 4(−2) = 0</div></div>`;
 const OXF=()=>{ const rows=[["O<sub>2</sub>","0","uncombined element"],["Al<sup>3+</sup>","+3","monatomic ion"],["Na<b>Cl</b>","Na +1, Cl −1","Group 1 is +1"],["H<sub>2</sub>O<sub>2</sub>","H +1, O −1","peroxide"],["Na<b>H</b>","Na +1, H −1","H with a metal"],["<b>N</b>H<sub>4</sub><sup>+</sup>","N −3, H +1","ion adds to +1"]];
   return `<table class="cmp"><caption style="caption-side:top;font-weight:700;padding-bottom:6px">Oxidation State Examples</caption><tr><th>Formula</th><th>Oxidation states</th><th>Rule used</th></tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table>`; };
-A.$("#ox-fig").innerHTML=OXF(); EC.OxNum(A.$("#on-host")); EC.ONBook(A.$("#onb-host"));
-S.workedTabs(A.$("#ex-on"),[{label:"Compound",...S.wk("Example: Find the oxidation state of S in H<sub>2</sub>SO<sub>4</sub>.",[["Use the known values.","H is +1 and O is −2."],["Set the total equal to 0.","2(+1) + x + 4(−2) = 0"],["Solve.","2 + x − 8 = 0, so x = <b>+6</b>"]])},{label:"Polyatomic ion",...S.wk("Example: Find the oxidation state of Cr in CrO<sub>4</sub><sup>2−</sup>.",[["Use the known value.","O is −2."],["Set the total equal to the ion charge.","x + 4(−2) = −2"],["Solve.","x − 8 = −2, so x = <b>+6</b>"]])},{label:"Two atoms",...S.wk("Example: Find the oxidation state of S in Na<sub>2</sub>S<sub>2</sub>O<sub>3</sub>.",[["Use the known values.","Na is +1 and O is −2."],["There are two S atoms, so write 2x.","2(+1) + 2x + 3(−2) = 0"],["Solve.","2 + 2x − 6 = 0, so 2x = 4 and x = <b>+2</b>"]])}]);
-P.TapSort(A.$("#ts-host"),{prompt:"This reaction is…",how:"Assign oxidation states. If any oxidation state changes, it is a redox reaction.",hint:{"y": "In a redox reaction, oxidation states change. Assign them on both sides and compare.", "n": "Assign oxidation states on both sides again. Look for an element that changes."},choices:[["y","a redox reaction"],["n","not a redox reaction"]],items:[
-["Zn + CuSO<sub>4</sub> → ZnSO<sub>4</sub> + Cu","y","Zn goes from 0 to +2 and Cu from +2 to 0."],["HCl + KOH → KCl + H<sub>2</sub>O","n","Neutralization: no oxidation states change."],["2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O","y","H goes from 0 to +1 and O from 0 to −2."],["AgNO<sub>3</sub> + NaCl → AgCl + NaNO<sub>3</sub>","n","Double replacement: ions trade partners."],
-["2KClO<sub>3</sub> → 2KCl + 3O<sub>2</sub>","y","Cl goes from +5 to −1 and O from −2 to 0."],["CaCO<sub>3</sub> → CaO + CO<sub>2</sub>","n","Ca stays +2, C stays +4 and O stays −2."],["Cl<sub>2</sub> + 2NaBr → 2NaCl + Br<sub>2</sub>","y","Cl goes from 0 to −1 and Br from −1 to 0."],["BaCl<sub>2</sub> + Na<sub>2</sub>SO<sub>4</sub> → BaSO<sub>4</sub> + 2NaCl","n","Double replacement."]]});
-A.VocabCheck(A.$("#vc-host"),[{"s": "The charge an atom would have if a compound were made of ions is its ___ number.", "a": "oxidation"}, {"s": "The oxidation state of any uncombined element is ___.", "a": "0"}, {"s": "In a neutral compound, the oxidation states add up to ___.", "a": "0"}, {"s": "An atom whose oxidation state increases was ___.", "a": "oxidized"}]);
+A.$("#ox-fig").innerHTML=OXF(); A.ECL.Ox(A.$("#on-host")); EC.ONBook(A.$("#onb-host"));
+S.workedTabs(A.$("#ex-on"),[{label:"Compound",...S.wk("Example: Find the oxidation state of S in H<sub>2</sub>SO<sub>4</sub>.",[["<b>Use the known values.</b>","H is +1 and O is −2."],["<b>Set the total equal to 0.</b>","2(+1) + x + 4(−2) = 0"],["<b>Solve.</b>","2 + x − 8 = 0, so x = <b>+6</b>"]])},{label:"Polyatomic ion",...S.wk("Example: Find the oxidation state of Cr in CrO<sub>4</sub><sup>2−</sup>.",[["<b>Use the known value.</b>","O is −2."],["<b>Set the total equal to the charge</b> of the ion.","x + 4(−2) = −2"],["<b>Solve.</b>","x − 8 = −2, so x = <b>+6</b>"]])},{label:"Two atoms",...S.wk("Example: Find the oxidation state of S in Na<sub>2</sub>S<sub>2</sub>O<sub>3</sub>.",[["<b>Use the known values.</b>","Na is +1 and O is −2."],["<b>Set the total equal to 0.</b> There are two S atoms, so write 2x.","2(+1) + 2x + 3(−2) = 0"],["<b>Solve.</b>","2 + 2x − 6 = 0, so 2x = 4 and x = <b>+2</b>"]])}]);
+A.VocabCheck(A.$("#vc-host"),[{"s": "The charge an atom would have if a compound were made of ions is its ___ state.", "a": "oxidation"}, {"s": "An atom whose oxidation state increases was ___.", "a": "oxidized"}, {"s": "An atom whose oxidation state decreases was ___.", "a": "reduced"}]);
 A.QSet(A.$("#qs"),[{"type": "mc", "stem": "What is the oxidation state of nitrogen in the compound NH<sub>4</sub>Br?", "choices": ["−1", "+2", "−3", "+4"], "ans": 3, "explain": "NH₄⁺ has a +1 charge: x + 4(+1) = +1, so x = −3."}, {"type": "mc", "stem": "What is the oxidation state of sulfur in Na<sub>2</sub>S<sub>2</sub>O<sub>3</sub>?", "choices": ["−1", "+2", "+6", "+4"], "ans": 2, "explain": "2(+1) + 2x + 3(−2) = 0, so x = +2."}, {"type": "mc", "stem": "What is the oxidation state of chromium in the chromate ion, CrO<sub>4</sub><sup>2−</sup>?", "choices": ["+6", "+2", "+3", "+8"], "ans": 1, "explain": "x + 4(−2) = −2, so x = +6."}, {"type": "mc", "stem": "Given the reaction Zn(s) + CuSO<sub>4</sub>(aq) → ZnSO<sub>4</sub>(aq) + Cu(s). During this reaction, the oxidation state of Zn changes from", "choices": ["0 to +2", "0 to −2", "+2 to 0", "−2 to 0"], "ans": 1, "explain": "Zn starts uncombined (0) and ends as Zn²⁺."}, {"type": "mc", "stem": "Which equation represents a redox reaction?", "choices": ["HCl + KOH → KCl + H<sub>2</sub>O", "AgNO<sub>3</sub> + NaCl → AgCl + NaNO<sub>3</sub>", "2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O", "CaCO<sub>3</sub> → CaO + CO<sub>2</sub>"], "ans": 3, "explain": "H and O both change oxidation state."}, {"type": "cr", "stem": "Household bleach is made by reacting chlorine with sodium hydroxide: Cl<sub>2</sub> + 2OH<sup>−</sup> → ClO<sup>−</sup> + Cl<sup>−</sup> + H<sub>2</sub>O. State the change in oxidation state for chlorine when Cl<sub>2</sub> changes to Cl<sup>−</sup>.", "parts": ["Change in oxidation state"], "model": ["From 0 to −1."], "noCredit": "Only “−1” with no starting value, or “gains an electron” with no oxidation states."}]);
 
 })();</script>
