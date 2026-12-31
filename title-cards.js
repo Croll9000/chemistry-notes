@@ -932,13 +932,9 @@ C["k-anatomy#sg"]={p:"Observe two molecules during a collision that forms new pr
   art:t=>{ const g=40*(1-go(t,.5,2)); return mol(118-g,104,[[0,0,"N",0,24],[-34,-28,"O",[0,0],21],[40,14,"O",[0,0],21]])+mol(224+g,122,[[0,0,"C",0,22],[42,10,"O",[0,0],21]]); }};
 C["k-anatomy#od"]={p:"Order the stages of a reaction.",
   art:t=>[0,1,2].map(i=>show(go(t,.3+i*.5,.8+i*.5),box(16+i*114,54,100,92,"#fff")+big(66+i*114,114,["2?","1?","3?"][i],32))).join("")};
-C["k-mechcat#iod"]={p:"Determine how iodide ions speed up the breakdown of hydrogen peroxide.",
-  art:t=>ionC(180,112,36,"I","−")+mol(70,92,[[0,0,"O",0,18],[36,0,"O",[0,0],18],[-20,-18,"H",[0,0],12],[56,18,"H",[36,0],12]])+show(go(t,1,1.5),big(286,122,"?",48))};
-C["k-mechcat#fc"]={p:"Identify the catalyst in a reaction with more than one step.",
-  art:eqb("Step 1:  A + X → AX","Step 2:  AX + B → AB + X",{fs:25})};
 C["k-mechpe#pd"]={p:"Draw a potential energy diagram for a reaction with two steps.",
   art:t=>PEA+pe2(go(t,.5,3))};
-C["k-catalyst#pd"]=C["k-mechcat#pdc"]=Object.assign({},C["k-mechpe#pd"],{p:"Add the path with a catalyst to a potential energy diagram.",art:t=>PEA+pec(104,38,150)+show(go(t,1.4,1.9),big(292,60,"Catalyst?",17))});
+C["k-catalyst#pd"]=Object.assign({},C["k-mechpe#pd"],{p:"Add the path with a catalyst to a potential energy diagram.",art:t=>PEA+pec(104,38,150)+show(go(t,1.4,1.9),big(292,60,"Catalyst?",17))});
 C["k-catalyst#sf"]={p:"Determine how a platinum surface speeds up a reaction.",
   art:t=>{ const u=go(t,.5,1.8); return [0,1,2,3,4,5,6].map(i=>atom(48+i*44,176,22,"Pt")).join("")+mol(104,40+u*62,[[0,24,"C",0,18],[0,-8,"O",[0,24],18]])+mol(216,60+u*14,[[0,0,"O",0,18],[36,0,"O",[0,0],18]]); }};
 C["k-catalyst#ez"]={p:"Explain why an enzyme works on only one kind of molecule.",
@@ -964,6 +960,7 @@ C["k-factors#food"]={p:"Design an experiment to determine what affects how quick
 C["k-factors#race"]=C["k-practice#a2"]={p:"Predict which of two reactions will finish first.",
   art:t=>[0,1].map(i=>box(26+i*164,36,144,112,"#f3f9fd")+gas(27+i*164,37,142,110,i?11:5,t,{v:.7,r:7,c:two})+big(98+i*164,178,"AB"[i],24)).join("")};
 C["k-ratestep#pd"]=Object.assign({},C["k-mechpe#pd"],{p:"Draw a potential energy diagram that shows the rate-determining step."});
+C["k-mechanism#ca"]={p:"Observe a catalyst as it is used up and formed again."};
 C["k-mechanism#fo"]={p:"Observe a substance that forms and is used up during a reaction."};
 C["k-evidence#tm"]={p:"Determine which of two mechanisms agrees with the results of an experiment.",
   art:t=>box(20,40,122,122,"#f3f9fd")+gas(21,41,120,120,5,t,{v:.6,r:7,c:two})+box(156,40,122,122,"#f3f9fd")+gas(157,41,120,120,11,t,{v:.6,r:7,c:two})+show(go(t,.9,1.4),big(318,116,"?",44))};

@@ -1,6 +1,7 @@
 /* Figures and activities for the reaction mechanism pages (k-mechanism, k-mechpe, k-ratestep, k-evidence). Namespace AS.KSTEP. Loads after site.js (uses AS.CATX and AS.MECH).
    ltr: a letter in a colored circle. lanes: bars that show when each substance is there. figFlow: a reaction written as a series of steps.
    Chain: A + B -> C -> D + E as an animation. Follow: H+ + HCO3- -> H2CO3 -> H2O + CO2, with and without the intermediate in view.
+   Cat: H2O2 with I-, a catalyst that is used up in step 1 and formed again in step 2.
    PEMech: a diagram with two hills whose parts can be clicked, with the particles at that place enlarged; the second mode asks for each part.
    Laundry: a washer and a dryer, for the rate-determining step. RateSim: particles that climb two hills whose heights can be dragged.
    How: the collisions of the one-step and the two-step model of NO2 + CO, large. Test: guided questions and runs that count CO2 molecules for both models. */
@@ -19,16 +20,17 @@ const press=(box,k)=>box.querySelectorAll("[data-v]").forEach(z=>z.setAttribute(
 const box=(W,H,lab,mw)=>`<svg data-r="fig" viewBox="0 0 ${W} ${H}" role="img" aria-label="${lab}" style="display:block;width:100%;height:auto;max-width:${mw}px;margin:0 auto"></svg>`;
 
 /* ---------- when each substance is there: one row for each arrow in the reaction ---------- */
-/* rows: [[letters, words, color]], T1 and T2: when each step happens, L: the whole time, hid: the middle row was not seen */
+/* rows: [[letters, words, bars]]. bars: [[start, end, color]] for a substance that is there more than once. T1 and T2: when each step happens, L: the whole time, hid: the middle row was not seen */
 const LX=172, LE=508;
 const lanes=(y0,now,{rows,T1,T2,L,hid})=>{ const x=v=>LX+(LE-LX)*v/L, h=36, yb=y0+22+rows.length*h; let s="";
   if(hid) s+=`<rect x="${f1(x(T1))}" y="${y0+18}" width="${f1(x(T2)-x(T1))}" height="${yb-y0-14}" fill="#e9eef1"/>`;
-  rows.forEach(([ls,w],i)=>{ const y=y0+22+i*h+h/2, a=[0,T1,T2][i], b=[T1,T2,L][i]; if(i) s+=`<path d="M8 ${y-h/2}H${LE}" stroke="#dbe5ea" stroke-width="1.2"/>`;
+  rows.forEach(([ls,w,iv],i)=>{ const y=y0+22+i*h+h/2, a=[0,T1,T2][i], b=[T1,T2,L][i]; if(i) s+=`<path d="M8 ${y-h/2}H${LE}" stroke="#dbe5ea" stroke-width="1.2"/>`;
     if(w) s+=t(158,y+6,w,{fs:fz(18),a:"end",math:false}); else ls.split("").forEach((l,j,q)=>{ const xx=q.length===1?122:80+j*66; s+=ltr(l,xx,y,14)+(j?t(xx-33,y+6,"+",{fs:fz(19),w:700}):""); });
+    if(iv){ iv.forEach(([a,b,c])=>{ const e=Math.min(b,now); if(e>a) s+=`<rect x="${f1(x(a))}" y="${f1(y-10)}" width="${f1(x(e)-x(a))}" height="20" rx="3" fill="${c}" stroke="#000" stroke-width="1.2"/>`; }); return; }
     if(hid&&i===1){ s+=t(f1((x(T1)+x(T2))/2),y+6,now>=T2?"not seen":"",{fs:fz(18),c:GRAY,math:false}); return; }
     const e=Math.min(b,now); if(e>a) ls.split("").forEach((l,j,q)=>{ const hh=q.length===1?20:10; s+=`<rect x="${f1(x(a))}" y="${f1(y-(q.length===1?10:11)+j*12)}" width="${f1(x(e)-x(a))}" height="${hh}" rx="3" fill="${LT[l][0]}" stroke="#000" stroke-width="1.2"/>`; }); });
   if(!hid) [[T1,"Step 1"],[T2,"Step 2"]].forEach(([v,l])=>{ const on=now>=v-.45&&now<=v+.55; s+=`<path d="M${f1(x(v))} ${y0+19}V${yb+4}" stroke="${GRAY}" stroke-width="1.6" stroke-dasharray="5 4"/>`+t(f1(x(v)),y0+13,l,{fs:fz(18),w:800,c:on?ORG:INK}); });
-  s+=`<path d="M${LX} ${yb+4}H${LE}" stroke="${INK}" stroke-width="2"/>`+t((LX+LE)/2,yb+26,"Time",{fs:fz(18)})+T.arrow((LX+LE)/2+34,yb+20,(LX+LE)/2+80,yb+20,INK,2,9);
+  s+=`<path d="M${LX} ${yb+4}H${LE}" stroke="${INK}" stroke-width="2"/>`+t((LX+LE)/2,yb+fz(26,29),"Time",{fs:fz(18)})+T.arrow((LX+LE)/2+34,yb+20,(LX+LE)/2+80,yb+20,INK,2,9);
   s+=`<path d="M${f1(x(now))} ${y0+19}V${yb+4}" stroke="${INK}" stroke-width="2.6"/><circle cx="${f1(x(now))}" cy="${yb+4}" r="6" fill="${INK}"/>`; return s; };
 
 /* ---------- the whole reaction, what we observe, and each step, lined up in columns ---------- */
@@ -86,6 +88,21 @@ K.Follow=function(host){ const L=12, T1=4, T2=9; let all=true, P=null, now=0, wa
   Q(host,"fig").style.cursor="pointer"; Q(host,"fig").onclick=()=>P.toggle();
   host.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{ all=b.dataset.v==="1"; press(Q(host,"view"),b.dataset.v); make(false); });
   make(true); host._t={seek:v=>P.seek(v),L}; };
+
+/* ---------- a catalyst in a mechanism: H2O2 + I- -> H2O + IO-, then H2O2 + IO- -> H2O + O2 + I- ---------- */
+K.Cat=function(host){ const L=15, A1=1.2, B1=5.4, A2=8, B2=12.4, T1=3.7, T2=10.6, R1=X.rx.S1, R2=X.rx.S2; let was="";
+  host.innerHTML=`<div class="lab-b"><div class="mv-join"><div class="mv-top">${box(520,372,"An iodide ion takes an oxygen atom from hydrogen peroxide and becomes a hypoiodite ion. The hypoiodite ion reacts with another hydrogen peroxide molecule, and the iodide ion forms again. Below, bars show when each ion is there.",620)}</div><div data-r="bar"></div></div><div class="kcat-cap" data-r="cap" aria-live="polite"></div></div>`;
+  const still=(R,i,ks,bs,dx)=>{ const q=k=>[R.at[k][i][0]+dx,R.at[k][i][1]]; return bs.map(([a,b])=>bond(q(a),q(b),1)).join("")+ks.map(k=>atom(R.at[k][0],...q(k))).join(""); };
+  const io=()=>bond([300,150],[256,128])+atom("I",300,150)+atom("O",256,128,1,"⁻");
+  const show=v=>{ const k=v<A1?0:v<B1?1:v<A2?2:v<B2?3:4; let g;
+    if(k<2) g=draw(R1,clamp((v-A1)/(B1-A1),0,1)); else if(k>2) g=draw(R2,clamp((v-A2)/(B2-A2),0,1));
+    else { const w=ez((v-B1-.5)/.9), m=ez((v-A2+1.1)/1.1); g=(w<1?still(R1,3,["O2","H1","H2"],[["O2","H1"],["O2","H2"]],-230*w):"")+(m>0?still(R2,1,["O3","O4","H3","H4"],[["O3","O4"],["O3","H3"],["O4","H4"]],-230*(1-m)):"")+io(); }
+    const n=(x,y,a,o)=>t(x,y,a,Object.assign({fs:fz(20),w:800,math:false},o));
+    g=`<g transform="translate(60 -62)">${g}</g>`; if(k===0) g+=n(136,152,"H₂O₂")+n(360,142,"I⁻"); else if(k===2) g+=n(360,142,"IO⁻")+(v<B1+.5?n(148,142,"H₂O"):v>A2-.05?n(136,152,"H₂O₂"):""); else if(k===4) g+=n(130,72,"O₂")+n(306,182,"H₂O")+n(360,142,"I⁻");
+    Q(host,"fig").innerHTML=g+lanes(222,v,{rows:[["","I⁻",[[0,T1,GREEN],[T2,L,GREEN]]],["","IO⁻",[[T1,T2,CC]]]],T1,T2,L});
+    if(was!==k){ was=k; Q(host,"cap").innerHTML=["<b>Before the reaction:</b> the iodide ion, I<sup>−</sup>, is already there. It is the catalyst.","<b>Step 1:</b> the iodide ion takes an oxygen atom from H<sub>2</sub>O<sub>2</sub>. The iodide ion is used up.","<b>Between the steps:</b> IO<sup>−</sup> is there, and I<sup>−</sup> is not. IO<sup>−</sup> is the intermediate. Another H<sub>2</sub>O<sub>2</sub> molecule moves in.","<b>Step 2:</b> IO<sup>−</sup> gives up its oxygen atom to the second H<sub>2</sub>O<sub>2</sub> molecule.","<b>After the reaction:</b> the iodide ion is there again, and it can react with more H<sub>2</sub>O<sub>2</sub>."][k]; } };
+  const P=A.BTN.strip(Q(host,"bar"),{length:L,stages:[[0,"I⁻"],[A1,"Step 1"],[B1,"IO⁻"],[A2,"Step 2"],[B2,"I⁻ again"]],begin:true,look:Q(host,"fig"),show}); Q(host,"fig").style.cursor="pointer"; Q(host,"fig").onclick=()=>P.toggle();
+  host._t={seek:v=>P.seek(v),L}; };
 
 /* ---------- a diagram with two hills, and the particles at each place ---------- */
 /* NO2 + NO2 -> NO3 + NO, then NO3 + CO -> NO2 + CO2. u goes from 0 to 1: step 1, the low point (NO moves away and CO moves in), step 2 */
@@ -327,11 +344,10 @@ K.Test=function(host){ let P=[], n=0, cur=null, tm=0, busy=false, res={}, at=-1,
   table(); next(); host._t={state:()=>({busy,res,n,tm,P,at,zoom})}; };
 
 /* data sources */
-const SRC={"k-mechanism":["Lifetime of carbonic acid in water: Garg and Maren, Biochimica et Biophysica Acta, 1972.","Mechanisms of NO<sub>2</sub> + CO and H<sub>2</sub> + ICl: General Chemistry for Gee-Gees, University of Ottawa, section 7.7; UC Davis Chem 2C, LibreTexts, section 5.9.","Collisions of three particles, and NO<sub>2</sub> + CO at high temperatures: OpenStax, Chemistry 2e, section 12.6."],
+const SRC={"k-mechanism":["Lifetime of carbonic acid in water: Garg and Maren, Biochimica et Biophysica Acta, 1972.","Mechanisms of NO<sub>2</sub> + CO and H<sub>2</sub> + ICl: General Chemistry for Gee-Gees, University of Ottawa, section 7.7; UC Davis Chem 2C, LibreTexts, section 5.9.","Collisions of three particles, and NO<sub>2</sub> + CO at high temperatures: OpenStax, Chemistry 2e, section 12.6.","Mechanism of H<sub>2</sub>O<sub>2</sub> with iodide ions: UC Davis Chem 2C, LibreTexts, section 5.9."],
  "k-mechpe":["Mechanism of NO<sub>2</sub> + CO: General Chemistry for Gee-Gees, University of Ottawa, section 7.7; UC Davis Chem 2C, LibreTexts, section 5.9."],
  "k-ratestep":["Mechanism of NO<sub>2</sub> + CO: General Chemistry for Gee-Gees, University of Ottawa, section 7.7; UC Davis Chem 2C, LibreTexts, section 5.9.","Rate-limiting step of cholesterol synthesis and statins: StatPearls, National Library of Medicine."],
- "k-evidence":["Mechanism and rate data of NO<sub>2</sub> + CO: General Chemistry for Gee-Gees, University of Ottawa, section 7.7; UC Davis Chem 2C, LibreTexts, section 5.9."],
- "k-mechcat":["Activation energies for hydrogen peroxide: Royal Society of Chemistry, Education in Chemistry; Purdue University, Chemical Education Demonstrations."]};
+ "k-evidence":["Mechanism and rate data of NO<sub>2</sub> + CO: General Chemistry for Gee-Gees, University of Ottawa, section 7.7; UC Davis Chem 2C, LibreTexts, section 5.9."]};
 K.sources=slug=>{ const wrap=document.querySelector(".wrap"); if(!SRC[slug]||!wrap||wrap.querySelector(".sources")) return; const box=A.h("section",{class:"sources"}); box.innerHTML=`<h3>Data Sources</h3><ol>${SRC[slug].map(x=>`<li>${x}</li>`).join("")}</ol>`; const lc=wrap.querySelector(".part.lc"); lc?wrap.insertBefore(box,lc):wrap.appendChild(box); };
 document.head.appendChild(Object.assign(document.createElement("style"),{textContent:`.kstep-eq{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;font-size:21px;font-weight:600;margin:4px 0 8px}.kstep-eq span{padding:4px 12px;border-radius:9px;border:2px solid transparent}.kstep-eq span.on{border-color:#1F8FA8;background:#e6f5f8}.kstep-eq i{font-style:normal}
 .kstep-key{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;margin:8px 0;font-weight:700}.kstep-key span{display:flex;align-items:center;gap:5px}.kstep-tb{max-width:760px;margin:8px auto 14px}@media(min-width:561px){.kstep-tb td span{white-space:nowrap}}.kstep-r{max-width:760px;margin:0 auto}.kstep-mech{width:fit-content;max-width:100%;box-sizing:border-box;margin:0 auto 14px;border:1.5px solid #cdb6e3;border-radius:12px;background:#fff;padding:10px 20px;line-height:1.6;font-size:24px;font-weight:600}.kstep-h{margin:26px 0 10px;font-size:20px;text-align:center}.kstep-h:first-child{margin-top:8px}.kstep-c{border:1.5px solid #cfdde1;border-radius:12px;background:#fff;padding:14px 16px;margin:0 0 14px}.kstep-c .kstep-q.g-ask{margin-top:0;text-align:left!important;max-width:none!important;text-wrap:wrap}.kstep-c .kcat-ch{flex-direction:column;align-items:flex-start}.kstep-c .kcat-ch button{text-align:left}.kstep-t{margin:0 0 10px;line-height:1.5}.kstep-run{text-align:center}.kstep-hr{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 10px;font-size:21px;font-weight:600;color:#1b2328}.kstep-hr b{font-size:17px;color:#7030A0}.kstep-hr span+b{margin-top:14px}.kstep-run .kcat-cap{font-size:20px}.kstep-run .kcat-cap span{white-space:nowrap;margin:0 8px}.kstep-run .btn{margin:6px 0 8px}@media(max-width:560px){.kstep-mech{font-size:16px;padding:8px 10px}.kstep-run .kcat-cap{font-size:18px}.kstep-run .kcat-cap span{margin:0 4px}.kstep-tb th,.kstep-tb td{padding:7px 3px!important;font-size:14px}}
