@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="site.css?v=af871f1993">
 <link rel="stylesheet" href="folds.css?v=92e7c65e8c">
 <link rel="stylesheet" href="boxes.css?v=ea099599a5">
-<link rel="stylesheet" href="activity-levels.css?v=cc99502fd7">
+<link rel="stylesheet" href="activity-levels.css?v=6c2f1e9b4c">
 </head>
 <body>
 <main class="wrap">
@@ -84,14 +84,14 @@
 <script>window.SITE_MODE="gsites";</script>
 <script src="site.js?v=c2d6b5095b"></script>
 <script src="title-cards.js?v=8562fa008f"></script>
-<script src="folds.js?v=f36ff6a8d5"></script><script src="activity-levels.js?v=4963be85a2"></script><script src="collision-lab.js?v=ac7b2670b0"></script>
+<script src="folds.js?v=f36ff6a8d5"></script><script src="activity-levels.js?v=4963be85a2"></script><script src="collision-lab.js?v=ac7b2670b0"></script><script src="counter-lab.js?v=fc7c99c108"></script>
 <script>(function(){
 
 const A=AS, G=A.U8, T=A.U7, S=A.U6, L=A.U0, P=A.U3, INK="#1b2328";
 const K=A.U10;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${K.figCollide()}</div>`;
 A.$("#col-art").innerHTML=K.figCollide();
-A.COLLAB(A.$("#or-host")); K.CollisionSim(A.$("#cs-host"));
+A.COLLAB(A.$("#or-host")); A.COUNTER(A.$("#cs-host"));
 
 A.VocabCheck(A.$("#vc-host"),[{"s": "The study of reaction rates is called ___.", "a": "kinetics"}, {"s": "The minimum energy needed to start a reaction is the ___.", "a": "activation energy"}, {"s": "A collision that produces a reaction is an ___ collision.", "a": "effective"}, {"s": "Reactants must collide with the proper ___ and enough energy.", "a": "orientation"}]);
 A.QSet(A.$("#qs"),[
