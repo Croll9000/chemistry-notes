@@ -13531,7 +13531,8 @@ G.BalloonLab=function(host,o={}){ const mode=o.mode||"charles", W=420, H=330, cx
     const hue=Math.max(0,Math.min(1,(Tn-233)/160)), pc=`rgb(${Math.round(46+178*hue)},${Math.round(117-80*hue)},${Math.round(214-190*hue)})`;
     P.forEach(p=>{ s+=`<circle cx="${(cx+p.u*R).toFixed(1)}" cy="${(cy+p.v*R).toFixed(1)}" r="5.2" fill="${mode==="avogadro"?"#FFE0B3":pc}" stroke="${INK}" stroke-width="1.2"/>`; });
     $("pic").innerHTML=T.svg(W,H,s,`A balloon of gas, volume ${vol().toFixed(2)} liters`); }
-  function loop(now){ if(!host.isConnected) return; const dt=Math.min(.05,last?(now-last)/1000:0); last=now; const t=now/1000;
+  const seen=A.onScreen(host.closest(".lab")||host);
+  function loop(now){ if(!host.isConnected) return; const dt=Math.min(.05,last?(now-last)/1000:0); last=now; if(!seen()) return void(raf=requestAnimationFrame(loop)); const t=now/1000;
     R+=(Rt()-R)*Math.min(1,dt*3); /* the balloon eases to its new size */
     const v=spd()/R; P.forEach(p=>{ p.u+=Math.cos(p.a)*v*dt; p.v+=Math.sin(p.a)*v*dt; const ex=p.u/.86, ey=p.v/.9;
       if(ex*ex+ey*ey>1){ const m=Math.hypot(ex,ey), nx=ex/m, ny=ey/m; p.u=nx*.86*.995; p.v=ny*.9*.995; const dx=Math.cos(p.a), dy=Math.sin(p.a), d=dx*nx+dy*ny; if(d>0){ p.a=Math.atan2(dy-2*d*ny,dx-2*d*nx); hits.push({u:nx*.93,v:ny*.97,life:0,str:Math.min(1.3,spd()/45)}); } } });
@@ -46117,12 +46118,14 @@ const A=window.AS=window.AS||{};
 const SY=[[/^play$/i,"play"],[/^(?:run|start)\b(?! over| again| with| from| a new)/i,"play"],[/^(?:pause|stop)\b/i,"pause"],[/^(?:replay|run again|play again)\b/i,"replay"],[/^step$/i,"step"],[/^start (?:over|again)\b/i,"over"],[/^check\b/i,"check"],[/^skip\b/i,"skip"],[/^next\b(?! half| clue)/i,"next"],[/^clear\b/i,"clear"],[/^(?:collect|record)\b/i,"collect"]];
 const dress=b=>{ const t=b.textContent.trim(), f=!b.querySelector("svg,img,i.ic")&&SY.find(x=>x[0].test(t)), k=f?f[1]:""; if((b.dataset.sy||"")!==k){ if(k) b.dataset.sy=k; else delete b.dataset.sy; } };
 A.BTN={dress};
+/* AS.onScreen(element)() is false while the whole element is scrolled out of view. Animations wait then */
+A.onScreen=e=>{ let on=true; if(window.IntersectionObserver) new IntersectionObserver(v=>{ on=v[v.length-1].isIntersecting; }).observe(e); return ()=>on; };
 /* the strip under an animation: AS.MOVE.player from motion.js, which is loaded the first time it is needed.
    o = its options, and rest = how long the picture rests at each stage. Play and Step skip the rest that is left. show(t) draws the picture at that second. begin:true = it plays by itself once, when it is first on the screen. ready(player), frame() runs on every frame */
 let mv=null; const motion=()=>mv||(mv=new Promise((ok,no)=>{ if(A.MOVE&&A.MOVE.player) return ok(); const c=document.createElement("script"); c.src="motion.js?v=1252119415"; c.onload=ok; c.onerror=no; document.head.append(c); }));
 A.BTN.player=(o,ready,frame)=>motion().then(()=>{ if(!o.host.isConnected) return; const p=A.MOVE.player(Object.assign({auto:false},o)), G=o.stages.map(x=>x[0]);
   p.el.addEventListener("click",e=>{ if(p.playing||!e.target.closest(".mv-play,.mv-step")) return; const g=G.filter(x=>x<=p.t+.02).pop(); if(g<o.length-.02&&p.t<g+o.rest-.05) p.seek(g+o.rest-.05); },true);
-  let last=performance.now(), at=-1; const loop=now=>{ if(!p.el.isConnected) return; const dt=Math.min(.05,(now-last)/1000); last=now; if(p.playing) p.tick(dt); if(o.show&&p.t!==at) o.show(at=p.t); if(frame) frame(); requestAnimationFrame(loop); }; requestAnimationFrame(loop); if(ready) ready(p);
+  let last=performance.now(), at=-1; const seen=A.onScreen(p.el.closest(".lab")||p.el), loop=now=>{ if(!p.el.isConnected) return; const dt=Math.min(.05,(now-last)/1000); last=now; if(!seen()) return requestAnimationFrame(loop); if(p.playing) p.tick(dt); if(o.show&&p.t!==at) o.show(at=p.t); if(frame) frame(); requestAnimationFrame(loop); }; requestAnimationFrame(loop); if(ready) ready(p);
   if(o.begin&&!matchMedia("(prefers-reduced-motion:reduce)").matches&&window.IntersectionObserver){ let mine=false; const see=new IntersectionObserver(e=>{ if(!e[0].isIntersecting) return; see.disconnect(); if(!mine) p.play(); },{threshold:.5}); ["pointerdown","keydown"].forEach(k=>p.el.addEventListener(k,()=>mine=true,true)); see.observe(o.look||p.el); } }).catch(()=>{ mv=null; });
 /* a strip that can be made again, such as after another reaction is picked. slot = the empty place under the picture. In .play() and .toggle() nothing happens until the strip is ready */
 A.BTN.strip=(slot,o)=>{ const c={p:null,toggle(){ if(c.p) c.p.el.querySelector(".mv-play").click(); },seek(t){ if(c.p) c.p.seek(t); o.show(t); },play(){ c.go=true; if(c.p) c.p.play(); }}, b=document.createElement("div"); slot.replaceChildren(b); o.show(0); A.BTN.player(Object.assign({host:b,rest:0},o),p=>{ c.p=p; if(c.go) p.play(); }); return c; };

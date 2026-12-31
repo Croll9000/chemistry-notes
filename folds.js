@@ -1,4 +1,8 @@
-/* folds.js: labs, simulations, games, animations and practice stay closed, so a page opens as its notes.
+/* folds.js: labs, simulations, games and practice stay closed, so a page opens as its notes. Animations are part of the notes, so they start open.
+
+   An animation (badge t-anim) goes in one of two places:
+     class="lab lab-in in-text" inside .prose, right after the paragraph it explains: it looks like a picture in the notes, with no badge and no button
+     anywhere else: its own box, open when the page opens, with a Close button
 
    Each closed activity shows its badge, its name, its objective and an Open button. The first time it opens in a visit, a title
    card with the same objective plays for a few seconds. A click, Enter, Space or Esc skips it. The Learning Check is closed too, without a card.
@@ -65,7 +69,7 @@ function set(s,open,o={}){ const b=s.querySelector(":scope>.lab-h>.fold-b"), nam
 function same(s){ const c=CARDS[slug+"#"+s.id], own=ownPurpose(s); if(!own) return; if(c&&c.p&&!/Vocabulary/.test(own.textContent)) own.innerHTML="<b>Objective:</b> "+c.p;
   /* a box that also lists vocabulary keeps the list */ else own.innerHTML=own.innerHTML.replace(/<b>\s*(?:Purpose|Objective):\s*<\/b>\s*([\s\S]*?)(?=<br|<b>|<\/?div|$)/,(m,t)=>"<b>Objective:</b> "+(c&&c.p||t)); }
 
-function lab(s){ if(s.classList.contains("fold")) return; const h=s.querySelector(":scope>.lab-h"); if(!h||!h.querySelector("h3")||h.querySelector(".tag.t-ref")) return;
+function lab(s){ if(s.classList.contains("fold")||s.classList.contains("in-text")) return; const h=s.querySelector(":scope>.lab-h"); if(!h||!h.querySelector("h3")||h.querySelector(".tag.t-ref")) return;
   const br=s.previousElementSibling; if(br&&br.matches("p.bridge")) h.after(br);
   same(s);
   const name=title(s).textContent.trim(), b=button("Open","Open "+name); b.insertAdjacentHTML("beforeend",CHEV); label(b,false,name); h.append(b);
@@ -73,7 +77,7 @@ function lab(s){ if(s.classList.contains("fold")) return; const h=s.querySelecto
   const foot=document.createElement("div"), c=button("Close","Close "+name); foot.className="fold-end"; foot.append(c); s.append(foot);
   c.addEventListener("click",()=>{ set(s,false); b.focus({preventScroll:true}); });
   h.addEventListener("click",e=>{ if(e.target.closest("a,input,select,button:not(.fold-b)")) return; set(s,s.classList.contains("folded")); });
-  s.classList.add("fold","folded"); }
+  if(h.querySelector(".tag.t-anim")){ s.classList.add("fold"); label(b,true,name); see(s); const l=h.querySelector(".fold-p"); if(l) l.hidden=!!ownPurpose(s); } else s.classList.add("fold","folded"); }
 
 /* the Learning Check: its title is the switch, and the completion card goes with it */
 let LC=null;
@@ -87,7 +91,9 @@ function open(e){ if(!e) return; if(LC&&LC.shut&&(LC.h.contains(e)||LC.box.some(
 const to=h=>{ let id=String(h||"").replace(/^#/,""); try{ id=decodeURIComponent(id); }catch(x){} return id?document.getElementById(id):null; };
 
 function start(){ document.querySelectorAll("main section.lab").forEach(s=>{ if(!s.closest(".note.lc")) lab(s); }); check();
-  const here=()=>{ const e=to(location.hash); if(e&&(e.closest(".fold,.note.lc")||e.matches(".part.lc"))){ open(e); e.scrollIntoView({block:"start"}); } }; here(); addEventListener("hashchange",here);
+  const here=()=>{ const e=to(location.hash); if(e&&(e.closest(".fold,.note.lc,.in-text")||e.matches(".part.lc"))){ open(e); e.scrollIntoView({block:"start"}); return true; } };
+  /* pictures above it can still grow while the page loads, so go there once more unless the student has scrolled */
+  if(here()){ let mine=false; ["wheel","touchstart","pointerdown","keydown"].forEach(k=>addEventListener(k,()=>mine=true,{once:true,passive:true})); setTimeout(()=>{ if(!mine) here(); },450); } addEventListener("hashchange",here);
   document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest("a[href]"); if(!a) return; if(a.dataset.slug===slug&&a.dataset.id) return open(to(a.dataset.id)); const m=a.getAttribute("href").match(/^(?:([\w-]+)\.html)?(?:\?[^#]*)?#(.+)$/); if(m&&(!m[1]||m[1]===slug)) open(to(m[2])); },true);
   if(FIND) open(to(FIND)); }
 /* the search box clears its note when the page starts, so read it now */
