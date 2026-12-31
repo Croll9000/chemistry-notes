@@ -2061,7 +2061,7 @@ make("cathodeRayTube",560,270,(q)=>{ const {o,p,l,b,e,grd}=q, on=o.field!==false
   return {w:560,h:264,full:g,layers:[BK,g.slice(BK.length)]}; });
 /* the gold foil experiment, seen from straight above: the lead block, the foil and the round screen that flashes */
 /* the gold foil experiment from the side and above. The front of the screen is lower than the foil, so that you can see inside */
-const foilSide=({o,p,l,b,e,grd})=>{ const cx=340, fy=212, RX=160, RY=58, H=62, by=fy-44, AL="#e8590c", U=Math.PI/180, F=v=>v.toFixed(1), P=(a,k,y)=>[cx+RX*k*Math.cos(a*U),fy+y+RY*k*Math.sin(a*U)], S=(a0,a1,k,y,rev)=>{ const L=Array.from({length:41},(_,i)=>P(a0+(a1-a0)*i/40,k,y).map(F).join(" ")); return (rev?L.reverse():L).join("L"); };
+const foilSide=({o,p,l,b,e,grd})=>{ const cx=340, fy=212, RX=160, RY=58, H=62, by=fy-44, AL="#0070C0", U=Math.PI/180, F=v=>v.toFixed(1), P=(a,k,y)=>[cx+RX*k*Math.cos(a*U),fy+y+RY*k*Math.sin(a*U)], S=(a0,a1,k,y,rev)=>{ const L=Array.from({length:41},(_,i)=>P(a0+(a1-a0)*i/40,k,y).map(F).join(" ")); return (rev?L.reverse():L).join("L"); };
   const G0=166, G1=194, K=.93, SC=o.screen||"#ffffff";
   /* the round base, the inner side of the back wall, and its top edge */
   let g=`<ellipse cx="${cx+4}" cy="${fy+8}" rx="${RX+8}" ry="${RY+7}" fill="#0f1417" opacity=".16"/>`+e(cx,fy+3,RX+5,RY+5,grd("v","#868e96","#495057"),1)+e(cx,fy,RX*K,RY*K,grd("v","#dfe4e8","#f4f6f7"),.7);
@@ -2081,7 +2081,7 @@ const foilSide=({o,p,l,b,e,grd})=>{ const cx=340, fy=212, RX=160, RY=58, H=62, b
   g+=front(0,G0)+l(`M${S(38,80,1.03,-H*.24)}`,"#fff",2.4,.4);
   if(o.labels) return {w:520,h:330,full:g+tag([[70,236,"alpha particle"],[70,253,"source in lead"],[cx,fy-92,"gold foil"],[cx,300,"the front of the screen is cut lower"],[cx,120-26,"screen flashes where a particle hits"]].slice(0,2).concat([[cx,302,"screen, cut lower in front"],[cx,86,"gold foil","middle",`M${cx} 91V${fy-72}`]]))};
   return {w:520,h:290,full:g}; };
-make("goldFoil",520,330,(q)=>{ if(q.o.view==="side") return foilSide(q); const {o,p,l,b,e,grd}=q, cx=340, cy=164, R=146, AL="#e8590c", U=Math.PI/180, at=(a,r)=>[+(cx+r*Math.cos(a*U)).toFixed(1),+(cy+r*Math.sin(a*U)).toFixed(1)], arc=(r,a)=>`M${at(-a,r).join(" ")}A${r} ${r} 0 1 1 ${at(a,r).join(" ")}`, open=165;
+make("goldFoil",520,330,(q)=>{ if(q.o.view==="side") return foilSide(q); const {o,p,l,b,e,grd}=q, cx=340, cy=164, R=146, AL="#0070C0", U=Math.PI/180, at=(a,r)=>[+(cx+r*Math.cos(a*U)).toFixed(1),+(cy+r*Math.sin(a*U)).toFixed(1)], arc=(r,a)=>`M${at(-a,r).join(" ")}A${r} ${r} 0 1 1 ${at(a,r).join(" ")}`, open=165;
   /* a dark metal ring with a coating of zinc sulfide on its inner side (o.screen = its color) on its inner side. The gap at the left lets the beam in */
   const BT=s=>s.replace(/stroke-linecap="round"/g,'stroke-linecap="butt"'), ringBig=(r,a)=>`M${at(-a,r).join(" ")}A${r} ${r} 0 1 1 ${at(a,r).join(" ")}`;
   let g=BT(l(ringBig(R,open),INK,26))+BT(l(ringBig(R,open-.8),"#5c636a",21.6))+BT(l(ringBig(R+5,open-3),"#aab4bc",2.2,.75))+BT(l(ringBig(R-8,open-.4),INK,9))+BT(l(ringBig(R-8.6,open-.8),o.screen||"#ffffff",6.4));

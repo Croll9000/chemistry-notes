@@ -112,7 +112,7 @@ const EQ={
 /* the nucleus: a bumpy shape without an outline, like a cluster of particles, so that it does not look like an energy level */
 function blob(x,y,r,c="#d3dfe8",n=9,more=""){ const p=i=>{ const a=2*Math.PI*i/n-Math.PI/2; return `${(x+r*.9*Math.cos(a)).toFixed(2)} ${(y+r*.9*Math.sin(a)).toFixed(2)}`; }, b=(r*.9*Math.sin(Math.PI/n)*1.3).toFixed(2); return `<path class="nuc" d="M${p(0)}${Array.from({length:n},(_,i)=>`A${b} ${b} 0 0 1 ${p(i+1)}`).join("")}Z" fill="${c}"${more}/>`; }
 const ART={alpha:P=>P.proton(-7,-6,8)+P.neutron(7,-6,8)+P.proton(7,7,8)+P.neutron(-7,7,8),beta:P=>P.electron(0,0,9),neutron:P=>P.neutron(0,0,11),proton:P=>P.proton(0,0,11),electron:P=>P.electron(0,0,9),
-  positron:()=>`<circle r="9" fill="#c2255c" stroke="#000" stroke-width="1.200"/><path d="M-5 0H5M0 -5V5" stroke="#fff" stroke-width="2.800"/>`,gamma:()=>`<path d="M-20 0q4 -11 8 0t8 0t8 0t8 0t8 0" fill="none" stroke="#7048e8" stroke-width="2.600"/>`,
+  positron:()=>`<circle r="9" fill="#c2255c" stroke="#000" stroke-width="1.200"/><path d="M-5 0H5M0 -5V5" stroke="#fff" stroke-width="2.800"/>`,gamma:()=>`<path d="M-20 0q4 -11 8 0t8 0t8 0t8 0t8 0" fill="none" stroke="#00843C" stroke-width="2.600"/>`,
   level:()=>`<circle r="14.500" fill="none" stroke="#56616a" stroke-width="1.600"/>${blob(0,0,5.5)}`};
 const PLUS='<svg class="bld-plus" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M2 12h20" fill="none" stroke="#7d8a92" stroke-width="2.200" stroke-dasharray="3 1.250"/></svg>';
 const partIcon=k=>`<svg width="46" height="34" viewBox="-23 -17 46 34" aria-hidden="true">${ART[k](AS.P)}</svg>`;
