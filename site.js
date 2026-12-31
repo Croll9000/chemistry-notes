@@ -2936,7 +2936,7 @@ L.U0BANK=[
   qs:[{type:"mc",stem:"Which value is the width of the human hair expressed in scientific notation?",choices:["7.0 × 10<sup>−5</sup> m","7.0 × 10<sup>5</sup> m","70 × 10<sup>−6</sup> m","0.70 × 10<sup>−4</sup> m"],ans:1,explain:"Move the decimal 5 places right to get a coefficient from 1 to 10: 7.0 × 10<sup>−5</sup> m. (Choices 3 and 4 have coefficients outside 1 to 10.)"},
       {type:"mc",stem:"What is the Earth–Moon distance in meters?",choices:["3.844 × 10<sup>2</sup> m","3.844 × 10<sup>5</sup> m","3.844 × 10<sup>8</sup> m","3.844 × 10<sup>11</sup> m"],ans:3,explain:"1 km = 10<sup>3</sup> m, so 384,400 km = 3.844 × 10<sup>5</sup> km × 10<sup>3</sup> = 3.844 × 10<sup>8</sup> m."},
       {type:"num",stem:"How many significant figures are in the Earth–Moon distance, 384,400 km?",ans:4,tol:0,explain:"No decimal point, so start from the Atlantic (right) side: skip the two trailing zeros, then count 4, 4, 8, 3 → 4."},
-      {type:"mc",stem:"The prefix μ in the red blood cell width means",choices:["10<sup>−9</sup>","10<sup>−6</sup>","10<sup>−3</sup>","10<sup>3</sup>"],ans:2,explain:"Micro (μ) = 10<sup>−6</sup>. So 8 μm = 8 × 10<sup>−6</sup> m."}]},
+      {type:"mc",stem:"Which equivalence can be used to convert the width of the red blood cell to meters?",choices:["1 m = 10<sup>−6</sup> μm","1 μm = 10<sup>−6</sup> m","1 μm = 10<sup>−9</sup> m","1 μm = 10<sup>6</sup> m"],ans:2,explain:"The unit with the prefix gets the 1, so 1 μm = 10<sup>−6</sup> m. The width is 8 μm × (10<sup>−6</sup> m / 1 μm) = 8 × 10<sup>−6</sup> m."}]},
  {topics:["accuracy"],title:"Testing Two Balances",
   intro:"<p>A school checks two electronic balances using a standard mass. The standard mass is known to be exactly 10.00 g. A student places the standard on each balance three times and records the readings in Figure 1.</p>",
   fig:A.tbl("Figure 1: Balance Readings for a 10.00-g Standard",["Trial","Balance A (g)","Balance B (g)"],[["1","10.01","10.52"],["2","9.99","10.51"],["3","10.00","10.53"]]),
@@ -37989,7 +37989,7 @@ const W=A.CHOICE_HINTS={
 "one kilojoule is the same as": [
 "This would make a kilojoule smaller than a joule. The prefix kilo- makes a unit larger.",
 "This would make a kilojoule smaller than a joule. The prefix kilo- makes a unit larger.",
-"100 is the wrong power of 10. What number does kilo- stand for?",
+"100 is the wrong power of 10. Write the equivalence: 1 kJ = 10³ J.",
 ""
 ],
 "a rolling ball has 10 joules of energy how many kilojoules is this": [
@@ -38134,11 +38134,11 @@ const W=A.CHOICE_HINTS={
 "",
 "This multiplies by 10³ twice. How many meters are in 1 km?"
 ],
-"the prefix in the red blood cell width means": [
-"10⁻⁹ is the prefix nano- (n).",
+"which equivalence can be used to convert the width of the red blood cell to meters": [
+"This would make a meter smaller than a micrometer. The unit with the prefix gets the 1.",
 "",
-"10⁻³ is the prefix milli- (m).",
-"10³ is the prefix kilo- (k). A red blood cell is much smaller than a meter."
+"10⁻⁹ is the factor for nano- (n). Find the factor for micro- (μ).",
+"This would make a micrometer much larger than a meter. Check the sign of the exponent."
 ],
 "which row describes the readings from balance b": [
 "The readings are close to one another. Now compare them with the accepted value, 10.00 g.",

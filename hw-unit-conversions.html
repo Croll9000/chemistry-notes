@@ -127,19 +127,19 @@ function QUESTIONS(t){
  u=p(["kilojoule","kJ","J"],["kilogram","kg","g"],["kilometer","km","m"]);
  Q.push({id:"Q1",part:1,type:"mc",g2:1,stem:"Using the Selected Metric Prefixes, 1 "+u[0]+" ("+u[1]+") is equal to",
   ch:[[M(e10(3)+" "+u[2])],[M(e10(-3)+" "+u[2]),"That is the factor for milli\u2013. Find the row for kilo\u2013."],[M(e10(-6)+" "+u[2]),"That is the factor for micro\u2013. Find the row for kilo\u2013."],[M(e10(-9)+" "+u[2]),"That is the factor for nano\u2013. Find the row for kilo\u2013."]],
-  ex:"The factor for kilo\u2013 (k) is "+M(e10(3))+", so "+M("1 "+u[1]+" = "+e10(3)+" "+u[2])+"."});
+  ex:"The unit with the prefix gets the 1, and the base unit gets the factor for kilo\u2013: "+M("1 "+u[1]+" = "+e10(3)+" "+u[2])+"."});
  u=p(["milliliter","mL","L"],["milligram","mg","g"],["millimeter","mm","m"]);
  Q.push({id:"Q2",part:1,type:"mc",g2:1,stem:"Using the Selected Metric Prefixes, 1 "+u[0]+" ("+u[1]+") is equal to",
   ch:[[M(e10(-3)+" "+u[2])],[M(e10(3)+" "+u[2]),"Check the sign of the exponent. Is 1 "+u[1]+" larger or smaller than 1 "+u[2]+"?"],[M(e10(-6)+" "+u[2]),"That is the factor for micro\u2013. Find the row for milli\u2013."],[M(e10(-9)+" "+u[2]),"That is the factor for nano\u2013. Find the row for milli\u2013."]],
-  ex:"The factor for milli\u2013 (m) is "+M(e10(-3))+", so "+M("1 "+u[1]+" = "+e10(-3)+" "+u[2])+"."});
+  ex:"The unit with the prefix gets the 1, and the base unit gets the factor for milli\u2013: "+M("1 "+u[1]+" = "+e10(-3)+" "+u[2])+"."});
  u=p(["gram","g"],["liter","L"],["meter","m"]);
  Q.push({id:"Q3",part:1,type:"mc",g2:1,stem:"Which unit is equal to "+M(e10(-6))+" "+u[0]+"?",
   ch:[[M("1 \u03bc"+u[1])],[M("1 m"+u[1]),"The symbol m stands for milli\u2013. Look for the prefix whose factor is "+M(e10(-6))+"."],[M("1 n"+u[1]),"The symbol n stands for nano\u2013. Look for the prefix whose factor is "+M(e10(-6))+"."],[M("1 k"+u[1]),"The symbol k stands for kilo\u2013. Look for the prefix whose factor is "+M(e10(-6))+"."]],
-  ex:"Micro\u2013 (\u03bc) has the factor "+M(e10(-6))+", so "+M("1 \u03bc"+u[1]+" = "+e10(-6)+" "+u[1])+"."});
+  ex:"The factor for micro\u2013 (\u03bc) goes with the base unit: "+M("1 \u03bc"+u[1]+" = "+e10(-6)+" "+u[1])+"."});
  u=u[1];
  Q.push({id:"Q4",part:1,type:"mc",stem:"Which list shows the units in order from smallest to largest?",
   ch:[[M("n"+u+", \u03bc"+u+", m"+u+", "+u+", k"+u)],[M("k"+u+", "+u+", m"+u+", \u03bc"+u+", n"+u),"This list goes from largest to smallest."],[M("n"+u+", m"+u+", \u03bc"+u+", "+u+", k"+u),"Compare the factors for milli\u2013 and micro\u2013. Which one is smaller?"],[M("\u03bc"+u+", n"+u+", m"+u+", "+u+", k"+u),"Compare the factors for micro\u2013 and nano\u2013. Which one is smaller?"]],
-  ex:"The factors increase in this order: "+M(e10(-9))+", "+M(e10(-6))+", "+M(e10(-3))+", 1, "+M(e10(3))+"."});
+  ex:"Compare the size of 1 of each unit: "+M("1 n"+u+" = "+e10(-9)+" "+u)+", "+M("1 \u03bc"+u+" = "+e10(-6)+" "+u)+", "+M("1 m"+u+" = "+e10(-3)+" "+u)+", "+M("1 k"+u+" = "+e10(3)+" "+u)+"."});
  /* ---- Part 2 ---- */
  u=p(["joules","J","kilojoules","kJ"],["grams","g","kilograms","kg"],["meters","m","kilometers","km"]);
  Q.push({id:"Q5",part:2,type:"mc",g2:1,stem:"Which conversion factor should be used to convert "+u[0]+" to "+u[2]+"?",
@@ -155,15 +155,15 @@ function QUESTIONS(t){
   ex:setup(M(v+" "+X("kg")),TIMES,F(e10(3)+" g","1 "+X("kg")),EQ,M(num(v*1e3,2)+" g"))});
  w=p(["aspirin",325,3,"One tablet"],["naproxen sodium",220,2,"One tablet"],["aspirin",81,2,"One low-dose tablet"]);v=w[1];sf=w[2];
  Q.push({id:"Q8",part:2,type:"mc",g2:1,stem:w[3]+" of a pain reliever contains "+v+" mg of "+w[0]+". What is this mass in grams?",
-  ch:[[M(num(v/1e3,sf)+" g")],[M(num(v*1e3,sf)+" g"),"A gram is larger than a milligram, so the number of grams should be smaller."],[M(num(v/1e2,sf)+" g"),"Check the power of 10 for milli\u2013."],[M(num(v/1e6,sf)+" g"),"This uses the factor for micro\u2013. Check the factor for milli\u2013."]],
+  ch:[[M(num(v/1e3,sf)+" g")],[M(num(v*1e3,sf)+" g"),"A gram is larger than a milligram, so the number of grams should be smaller."],[M(num(v/1e2,sf)+" g"),"Check the power of 10. Start with the equivalence: 1 mg is equal to how many grams?"],[M(num(v/1e6,sf)+" g"),"This uses the factor for micro\u2013. Start with the equivalence: 1 mg is equal to how many grams?"]],
   ex:setup(M(v+" "+X("mg")),TIMES,F(e10(-3)+" g","1 "+X("mg")),EQ,M(num(v/1e3,sf)+" g"))});
  v=p("0.125","0.250","0.075");sf=p(3,3,2);w=Number(v);
  Q.push({id:"Q9",part:2,type:"mc",g2:1,stem:"A beaker holds "+v+" L of water. What is the volume of the water in milliliters?",
-  ch:[[M(num(w*1e3,sf)+" mL")],[M(num(w/1e3,sf)+" mL"),"A milliliter is smaller than a liter, so more milliliters are needed for the same volume."],[M(num(w*1e2,sf)+" mL"),"Check the power of 10 for milli\u2013."],[M(num(w*1e6,sf)+" mL"),"This uses the factor for micro\u2013. Check the factor for milli\u2013."]],
+  ch:[[M(num(w*1e3,sf)+" mL")],[M(num(w/1e3,sf)+" mL"),"A milliliter is smaller than a liter, so more milliliters are needed for the same volume."],[M(num(w*1e2,sf)+" mL"),"Check the power of 10. Start with the equivalence: 1 mL is equal to how many liters?"],[M(num(w*1e6,sf)+" mL"),"This uses the factor for micro\u2013. Start with the equivalence: 1 mL is equal to how many liters?"]],
   ex:setup(M(v+" "+X("L")),TIMES,F("1 mL",e10(-3)+" "+X("L")),EQ,M(num(w*1e3,sf)+" mL"))});
  w=p(["red",650],["green",532],["blue",450]);v=w[1];
  Q.push({id:"Q10",part:2,type:"mc",g2:1,stem:"A laser pointer produces "+w[0]+" light with a wavelength of "+v+" nm. What is this wavelength in meters?",
-  ch:[[M(sci(v*1e-9,3)+" m")],[M(sci(v*1e-6,3)+" m"),"This uses the factor for micro\u2013. Check the factor for nano\u2013."],[M(sci(v*1e-3,3)+" m"),"This uses the factor for milli\u2013. Check the factor for nano\u2013."],[M(sci(v*1e9,3)+" m"),"A meter is much larger than a nanometer. Check which unit cancels."]],
+  ch:[[M(sci(v*1e-9,3)+" m")],[M(sci(v*1e-6,3)+" m"),"This uses the factor for micro\u2013. Start with the equivalence: 1 nm is equal to how many meters?"],[M(sci(v*1e-3,3)+" m"),"This uses the factor for milli\u2013. Start with the equivalence: 1 nm is equal to how many meters?"],[M(sci(v*1e9,3)+" m"),"A meter is much larger than a nanometer. Check which unit cancels."]],
   ex:setup(M(v+" "+X("nm")),TIMES,F(e10(-9)+" m","1 "+X("nm")),EQ,M(sci(v*1e-9,3)+" m"))});
  v=p("0.750","0.300","0.500");
  Q.push({id:"Q11",part:2,type:"mc",stem:"A student is converting "+v+" L to milliliters. The student writes this setup:",fig:setup(M(v+" L"),TIMES,F(e10(-3)+" L","1 mL")),stem2:"Which statement identifies the error in the setup?",
@@ -173,7 +173,7 @@ function QUESTIONS(t){
  v=p(355,473,591);w=p("can","bottle","bottle");
  Q.push({id:"Q12",part:3,type:"build",mode:"cards",stem:"A "+w+" of water holds "+v+" mL. Construct a mathematical representation to convert this volume to liters.",
   given:v+" mL",slots:1,cards:[[e10(-3)+" L","1 mL"],["1 mL",e10(-3)+" L"],[e10(3)+" L","1 mL"],[e10(-6)+" L","1 mL"]],good:[0],
-  hint1:"Milliliters must be in the denominator to cancel, and the numbers must match the factor for milli\u2013.",
+  hint1:"Milliliters must be in the denominator to cancel, and the unit with the prefix (mL) gets the 1.",
   ans:v/1e3,unit:"L",units:["mL","L","g","kL"],show:num(v/1e3,3)+" L",
   ex:setup(M(v+" "+X("mL")),TIMES,F(e10(-3)+" L","1 "+X("mL")),EQ,M(num(v/1e3,3)+" L"))});
  v=p("7.2","3.6","0.95");
