@@ -32,7 +32,7 @@
         <li>Six factors affect the rate of a reaction:
           <ol style="margin:4px 0;padding-left:22px"><li>the nature of the reactants</li><li>concentration</li><li>surface area</li><li>temperature</li><li>pressure (gases only)</li><li>a catalyst</li></ol></li>
         <li><span class="kr">A change that increases the number of effective collisions per second increases the rate of the reaction.</span> A change that decreases the number of effective collisions decreases the rate.</li>
-        <li>In the labs on this page, each container makes the same product, AB, from reactants A and B. <span class="kb">The stopwatch times how long the container takes to make a set amount of product; the shorter the time, the faster the rate.</span></li>
+        <li><span class="kb">Rates are compared by timing how long each reaction takes to make the same amount of product; the shorter the time, the faster the rate.</span></li>
       </ul>
 
     </div>
@@ -53,10 +53,6 @@
     </div>
   </section>
 
-  <section class="lab" id="nat">
-    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Reacting Ions and Molecules</h3></div>
-    <div id="nat-host"></div>
-  </section>
 
   <div class="part" id="p2" data-short="Concentration"><div class="pn"><small>Part</small><span>3</span></div><h2>Concentration</h2></div>
 
@@ -76,10 +72,6 @@
     </div>
   </section>
 
-  <section class="lab" id="conc">
-    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Concentration and Reaction Rate</h3></div>
-    <div id="conc-host"></div>
-  </section>
 
   <div class="part" id="p3" data-short="Surface Area"><div class="pn"><small>Part</small><span>4</span></div><h2>Surface Area</h2></div>
 
@@ -98,10 +90,6 @@
     </div>
   </section>
 
-  <section class="lab" id="surf">
-    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Surface Area and Reaction Rate</h3></div>
-    <div id="surf-host"></div>
-  </section>
 
   <div class="part" id="p4" data-short="Temperature"><div class="pn"><small>Part</small><span>5</span></div><h2>Temperature</h2></div>
 
@@ -122,15 +110,7 @@
     </div>
   </section>
 
-  <section class="lab" id="temp">
-    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Temperature and Reaction Rate</h3></div>
-    <div id="temp-host"></div>
-  </section>
 
-  <section class="lab" id="edist">
-    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Energy of Collisions</h3></div>
-    <div id="edist-host"></div>
-  </section>
 
   <div class="part" id="p5" data-short="Pressure"><div class="pn"><small>Part</small><span>6</span></div><h2>Pressure</h2></div>
 
@@ -147,10 +127,6 @@
     </div>
   </section>
 
-  <section class="lab" id="pres">
-    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Pressure and Reaction Rate</h3></div>
-    <div id="pres-host"></div>
-  </section>
 
   <div class="part" id="p6" data-short="Catalyst"><div class="pn"><small>Part</small><span>7</span></div><h2>Catalysts</h2></div>
 
@@ -170,10 +146,6 @@
     </div>
   </section>
 
-  <section class="lab" id="cat">
-    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Catalysts and Reaction Rate</h3></div>
-    <div id="cat-host"></div>
-  </section>
 
   <div class="part" id="p7" data-short="Summary"><div class="pn"><small>Part</small><span>8</span></div><h2>Putting the Factors Together</h2></div>
 
@@ -194,10 +166,6 @@
     <div id="ratelab-host"></div>
   </section>
 
-  <section class="lab" id="food">
-    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Slowing Down Apple Browning</h3></div>
-    <div id="food-host"></div>
-  </section>
 
   <section class="lab" id="race">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Which Reaction Is Faster?</h3></div>
@@ -217,16 +185,16 @@
 <script>window.SITE_MODE="gsites";</script>
 <script src="site.js?v=c2d6b5095b"></script>
 <script src="title-cards.js?v=8562fa008f"></script>
-<script src="folds.js?v=f36ff6a8d5"></script><script src="activity-levels.js?v=4963be85a2"></script><script src="motion.js?v=4c1eccec28"></script><script src="rate-lab.js?v=afc9d364df"></script><script src="controls.js?v=ccdbb3d395"></script>
+<script src="folds.js?v=f36ff6a8d5"></script><script src="activity-levels.js?v=4963be85a2"></script><script src="motion.js?v=4c1eccec28"></script><script src="lab-parts.js?v=a5017e0d90"></script>
+<script src="rate-lab.js?v=3d64df3859"></script><script src="controls.js?v=ccdbb3d395"></script>
 <script>(function(){
 
 const A=AS, G=A.U8, T=A.U7, S=A.U6, L=A.U0, P=A.U3, INK="#1b2328";
 const K=A.U10;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${K.figConc()}</div>`;
 A.$("#conc-art").innerHTML=K.figConc();
-["nat","conc","surf","temp","pres","cat"].forEach(f=>K.FactorSim(A.$("#"+f+"-host"),{f}));
-K.FoodLab(A.$("#food-host")); K.FactorRace(A.$("#race-host"));
-K.EnergyDist(A.$("#edist-host")); A.RATELAB(A.$("#ratelab-host"));
+K.FactorRace(A.$("#race-host"));
+A.RATELAB(A.$("#ratelab-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "Increasing the ___ crowds more particles into the same volume.", "a": "concentration"}, {"s": "Grinding a solid increases its ___.", "a": "surface area"}, {"s": "A substance that speeds up a reaction without being used up is a ___.", "a": "catalyst"}, {"s": "Pressure affects the rate only for reactants that are ___.", "a": "gases"}]);
 A.QSet(A.$("#qs"),[
 {type:"mc",stem:"Given the reaction: Mg + 2H<sub>2</sub>O → Mg(OH)<sub>2</sub> + H<sub>2</sub>. At which temperature will the reaction occur at the greatest rate?",choices:["25°C", "50°C", "75°C", "100°C"],ans:4,explain:"The highest temperature gives the most frequent and most energetic collisions."},
