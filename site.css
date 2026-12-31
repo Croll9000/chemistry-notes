@@ -4304,3 +4304,14 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 .kr-stack{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:center!important}.kr-stack>*{max-width:100%;width:auto!important}
 .kr-snug table{font-size:14px!important}.kr-snug :is(th,td){padding:5px 6px!important}
 .rxf-n{display:inline-flex;align-items:center;gap:10px;max-width:100%}.rxf-n .rxf-m{min-width:0}
+
+/* the key beside a formula: the same slanted math font as the formula, so symbols, words and units all match */
+.fbox~.mathbox,.fbox~.mathbox :is(span,i,b,.mv){font-family:var(--f-math);font-style:italic}
+.fbox~.mathbox{font-size:20px;line-height:1.4;padding:10px 14px;max-width:100%;box-sizing:border-box}
+.note .fbox~.mathbox .mv{font-size:1em}
+/* a fraction and the numbers beside it, such as × 100, line up with the equals sign */
+.fbox>span:has(>.cx-frac){position:relative;top:.1em}.fbox>span>.cx-frac{position:relative;top:-.1em}
+/* two formulas with a key each: the formulas share one width and so do the keys */
+.f-grid{display:grid;grid-template-columns:auto auto;align-items:stretch;gap:14px 18px}
+.f-grid>.fbox{justify-content:center}.f-grid>.mathbox{justify-content:center}
+@media(max-width:700px){.fbox~.mathbox{font-size:18px}.fbox{justify-content:center}.fbox>span:not([class]){white-space:normal;text-align:center}.f-grid{grid-template-columns:minmax(0,1fr)}.f-grid>.mathbox{justify-self:center;margin-bottom:6px}}

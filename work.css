@@ -70,3 +70,5 @@
   .wo-tv th,.wo-tv th *{white-space:normal;overflow-wrap:normal}.wo-ask .hs-given{font-size:14px}.wo-ask .hs-given td{padding:3px 4px}.wo-sum{--fs:clamp(11px,calc(var(--room)/(var(--n,1)*.52)),16px)}.wo-se>.wo-sx{inset:-6px -5px}.wo-se>.wo-sb{margin-right:-5px}.wo-ar{padding:0 1px}}
 /* smallest phones: an ICE table or a sum of steps stays inside its box */
 @container (max-width:340px){.wo-do:has(>.wo-t){margin-left:-14px;padding-left:2px;padding-right:2px}.wo-t td,.wo-t th{padding:5px 1px;font-size:14px}.wo-t tbody th,.wo-t thead th{font-size:13px;letter-spacing:-.02em}.wo-sn{padding-right:4px}}
+/* words that are part of a formula, such as "mass of solute", match its slanted math font; other words stay in Inter */
+:is(.wo-f,.wo-u,.wo-do .wf,.wo-tv thead) .wo-w{font-family:var(--f-math);font-style:italic;font-size:1em}
