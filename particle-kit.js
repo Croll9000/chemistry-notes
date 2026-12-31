@@ -119,7 +119,10 @@ function ions(f){ if(f==="Fe3O4") return [{e:"Fe",q:3,n:2},{e:"O",q:-2,n:4},{e:"
 
 const POLY_S=.9; /* atoms of a polyatomic ion, next to the atoms of a molecule */
 /* one ion at the origin: {r, q, P, b, poly} */
-const oneIon=(e,q)=>{ if(!ION[e]){ const r=e==="H"&&q<0?HYDRIDE:MONO[e][1]; return {r,q,P:[{el:e,x:0,y:0,z:0,r}],b:[],poly:false}; } const {P,b}=place(ION[e][1]); P.forEach(p=>{ p.x*=POLY_S; p.y*=POLY_S; p.z*=POLY_S; p.r*=POLY_S; }); const c=ringOf(P); shift(P,c.x,c.y); return {r:c.r+3.5,q,P,b,poly:true}; };
+const oneIon=(e,q)=>{ if(!ION[e]){ const r=e==="H"&&q<0?HYDRIDE:MONO[e][1]; return {r,q,P:[{el:e,x:0,y:0,z:0,r}],b:[],poly:false}; } const {P,b}=place(ION[e][1]); P.forEach(p=>{ p.x*=POLY_S; p.y*=POLY_S; p.z*=POLY_S; p.r*=POLY_S; }); const c=ringOf(P);
+  /* an oxygen group with H atoms on it, such as HSO4: the group sits in the middle of the ring, and the ring is wide enough for the H */
+  if(/^H\d?(S|P|C)O\d$/.test(e)){ const h=ringOf(P.filter(p=>p.el!=="H")); c.x=h.x; c.y=h.y; c.r=Math.max(...P.map(p=>Math.hypot(p.x-c.x,p.y-c.y)+p.r)); }
+  shift(P,c.x,c.y); return {r:c.r+3.5,q,P,b,poly:true}; };
 const TAG=q=>Math.abs(q)>1?7.4:6;
 /* the bubble goes on the edge of its ion, where it covers no other atom, ion or bubble */
 const bubbles=L=>{ const done=[]; L.forEach(io=>{ const t=TAG(io.q), far=io.r+(!io.poly&&io.r<14?t*(io.r<8||io.P[0].el.length>1?.85:.45):0); let best=null; /* on a small ion the bubble sits farther out, so it does not cover the symbol */ for(const a of [-45,-60,-30,-90,-52,-38,-68,-22,-120,-135,-150,45,60,90,120,135,-75,-105,-15,15,0,180]){ const x=io.x+Math.cos(a*RAD)*far, y=io.y+Math.sin(a*RAD)*far; let bad=0;
