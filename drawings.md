@@ -1011,6 +1011,15 @@ These drawings are already part of a lab setup in the last list. Use the setup w
 - Fermentation flask: `fermentFlask()`
 - Burning magnesium: `mgBurning()`
 
+## Side views
+
+These drawings are seen from a little above. In a flat setup, use the side view:
+
+- Candle: `candle({side: true})`
+- Evaporating dish: `evapDish({side: true})`
+- Weighing boat: `weighBoat({side: true})`
+- Clay triangle: `clayTriangle({side: true})`
+
 ## Hands
 
 `hand({pose: "…"})`, with `flip`, `sleeve: true`, `w` and `hold`. The poses are `palmSide`, `holdBar`, `cupOver`, `cupUnder`, `palm`, `palmOpen`, `back`, `backClosed`, `flatDown`, `flatSide`, `restTop`, `armUp`, `flatThumb`, `armThumb`, `cupSide`, `cupTop`, `reach`, `reachBack`, `pointSide`, `pointBack`, `pointPalm`, `press`, `pressBack`, `pinchSide`, `pinchPalm`, `pinchDown`, `pinchOpen`, `pinchBack`, `toolSide`, `toolPalm`, `rodBack`, `rodTop`, `tubePalm`, `tubeBack`, `bottlePalm`, `bottleBack`, `beakerBack`, `fingerTop`, `fingerPad`, `fingerSide`, `thumbTop`, `fistPalm`, `fistBack`, `fistSide`, `thumbUp`, `thumbUpBack`.
