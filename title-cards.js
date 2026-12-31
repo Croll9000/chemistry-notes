@@ -62,7 +62,7 @@ C["greenhouse#sort"]={p:"Sort eight statements by whether they describe the ozon
 /* a symbol with its mass number, atomic number and charge, centered at x,y */
 const sym=(x,y,o,fs=64)=>{ const w=A.symW(o.s)*fs*1.04, k=fs*.42, t=(X,Y,v,a)=>`<text x="${f(X)}" y="${f(Y)}" font-family="InterSupSub,Inter,Arial" font-weight="700" font-size="${f(k)}" text-anchor="${a}" fill="${INK}">${v}</text>`;
   return `<text x="${x}" y="${f(y+fs*.36)}" font-family="InterSupSub,Inter,Arial" font-weight="700" font-size="${fs}" text-anchor="middle" fill="${INK}">${o.s}</text>`+(o.A?t(x-w/2-4,y-fs*.12,o.A,"end"):"")+(o.Z?t(x-w/2-4,y+fs*.48,o.Z,"end"):"")+(o.q?t(x+w/2+4,y-fs*.12,o.q,"start"):""); };
-/* a Bohr model with its corner at x,y */
+/* a Bohr Model with its corner at x,y */
 const bohr=(x,y,size,o)=>A.bohrSVG(Object.assign({size},o)).replace(/<svg [^>]*>/,`<svg x="${f(x)}" y="${f(y)}" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">`);
 const ball=(x,y,r,k)=>A.P[k](x,y,r);
 /* cards that arrive one after another: [x,y,w,h,words] */
@@ -78,9 +78,9 @@ C["history#go-keep-cutting-the-gold"]={p:"Determine how many times a piece of go
   art:t=>{ const n=Math.min(5,Math.floor(t/.8)), w=240/2**n; return box(180-w/2,64,w,80,"#f2c230")+`<path d="M180 44V164" stroke="#c40000" stroke-width="3" stroke-dasharray="7 5"/>`+words(180,200,n===1?"1 cut":n+" cuts",{fs:18}); }};
 C["history#crt"]={p:"Determine what a cathode ray is made of.",
   art:t=>{ const u=go(t,.3,1.4), x=30+u*290, on=go(t,2,2.4); return box(110,42,120,14,"#e9eef0")+box(110,150,120,14,"#e9eef0")+show(on,words(170,34,"+",{fs:26,math:false})+words(170,192,"−",{fs:26,math:false}))+`<path d="M30 103H${f(x)}" stroke="#2fae5b" stroke-width="5" opacity="${f(1-on)}"/>`+show(on,words(292,109,"?",{fs:44,math:false})+`<path d="M30 103H150" stroke="#2fae5b" stroke-width="5"/>`); }};
-C["history#foil"]={p:"Compare the results of the gold foil experiment with what the plum pudding model predicted.",
+C["history#foil"]={p:"Compare the results of the gold foil experiment with what the Plum Pudding Model predicted.",
   art:t=>{ let s=box(206,26,12,150,"#f2c230"); for(let i=0;i<4;i++){ const x=30+((t*70+i*43)%166); s+=`<g opacity="${f(Math.min(1,(196-x)/20))}">`+ball(x,56+i*30,9,"proton")+`</g>`; } return s+words(110,204,"Alpha particles")+words(270,204,"Gold foil")+show(go(t,1.6,2.1),words(292,114,"?",{fs:48,math:false})); }};
-C["history#go-where-is-the-electron"]={p:"Compare the Bohr model and the electron cloud model of the atom.",
+C["history#go-where-is-the-electron"]={p:"Compare the Bohr Model and the Electron Cloud Model of the atom.",
   art:t=>{ let s=`<circle cx="180" cy="110" r="78" fill="none" stroke="#56616a" stroke-width="2" stroke-dasharray="6 5"/>`+ball(180,110,13,"proton"); const k=[[60,20],[200,52],[310,74],[130,64],[20,88],[255,40],[95,58]], i=Math.floor(t/.7)%k.length, a=k[i][0]*Math.PI/180; return s+ball(180+Math.cos(a)*k[i][1],110+Math.sin(a)*k[i][1],7,"electron")+words(180,212,"Look "+(Math.floor(t/.7)+1),{fs:15}); }};
 C["history#match-lab"]={p:"Match each piece of evidence to the atomic model that it supports.",
   art:t=>cards(t,[[20,30,140,64,"Evidence","#fff3df"],[20,116,140,64,"Evidence","#fff3df"],[200,30,140,64,"Atomic model","#e2f4f8"],[200,116,140,64,"Atomic model","#e2f4f8"]])+show(go(t,2.2,2.7),`<path d="M160 62L200 148M160 148L200 62" stroke="#c40000" stroke-width="3" stroke-dasharray="6 5"/>`)};
@@ -101,7 +101,7 @@ C["ions#ionlab"]={p:"Determine what happens to the charge of an atom when it los
   art:t=>{ const u=go(t,1.2,2.8); return bohr(20,12,196,{p:11,n:12,shells:u>0?[2,8]:[2,8,1]})+(u>0?ball(118+u*180,24+u*70,7,"electron"):"")+show(go(t,2.8,3.2),words(290,150,"Charge = ?",{fs:18,math:false})); }};
 C["ions#ion-game"]={p:"Write the symbol of an ion from its protons, neutrons and electrons.",
   art:t=>["proton","neutron","electron"].map((k,i)=>show(go(t,.3+i*.4,.7+i*.4),ball(48,48+i*56,k==="electron"?12:20,k)+words(112,54+i*56,["12","12","10"][i],{fs:24,math:false}))).join("")+show(go(t,1.7,2.2),sym(268,104,{s:"?",A:"?",Z:"?",q:"?"},66))};
-["ions","bohr","excited"].forEach((p,i)=>{ C[p+"#build-bohr"]={p:["Draw the Bohr model of an ion.","Draw the Bohr model of a neutral atom.","Draw the Bohr model of an atom in an excited state."][i],
+["ions","bohr","excited"].forEach((p,i)=>{ C[p+"#build-bohr"]={p:["Draw the Bohr Model of an ion.","Draw the Bohr Model of a neutral atom.","Draw the Bohr Model of an atom in an excited state."][i],
   art:t=>`<g fill="none" stroke="#56616a" stroke-width="2"><circle cx="180" cy="110" r="52"/><circle cx="180" cy="110" r="88"/></g><circle cx="180" cy="110" r="24" fill="#eef6fb" stroke="${INK}" stroke-width="2"/>`+[[-150,62,"proton",0],[-128,150,"neutron",0],[150,96,"electron",1]].map((q,k)=>{ const u=go(t,.4+k*.8,1.3+k*.8), tx=q[3]?180+52*Math.cos(-.9):180+(k?10:-10), ty=q[3]?110+52*Math.sin(-.9):110, x0=180+q[0]; return ball(x0+(tx-x0)*u,q[1]+(ty-q[1])*u,q[3]?8:10,q[2]); }).join("")}; });
 
 C["isotopes#explorer"]={p:"Build isotopes and determine what changes when the number of neutrons changes.",
@@ -140,7 +140,7 @@ C["spectra#idgame"]={p:"Identify an unknown element by matching its emission spe
   art:t=>{ const band=(y,k,n,u)=>show(u,words(180,y-9,n,{fs:15})+`<rect x="30" y="${y}" width="300" height="42" fill="#000"/>`+A.SPECTRA[k].lines.map(l=>`<rect x="${f(30+(l[0]-380)/340*300-1.6)}" y="${y}" width="3.2" height="42" fill="${A.wl2rgb(l[0])}"/>`).join("")); return band(30,"He","Unknown",go(t,.2,.7))+band(98,"Na","Sodium",go(t,1,1.5))+band(166,"He","Helium",go(t,1.8,2.3)); }};
 
 C["orb-q-quantum#qexp"]={p:"Identify what each of the four quantum numbers describes.",
-  art:t=>["n","ℓ","m","m"].map((q,i)=>show(go(t,.3+i*.5,.8+i*.5),box(20+i*82,56,72,72,"#efe8f8")+`<text x="${56+i*82}" y="${103}" font-family="InterSupSub,Inter,Arial" font-size="32" font-style="italic" text-anchor="middle" fill="${INK}">${q}${i>1?`<tspan font-size="18" dy="8">${i===2?"ℓ":"s"}</tspan>`:""}</text>`+words(56+i*82,154,["Level","Sublevel","Orbital","Spin"][i],{fs:15}))).join("")};
+  art:t=>["n","ℓ","m","m"].map((q,i)=>show(go(t,.3+i*.5,.8+i*.5),box(20+i*82,56,72,72,"#efe8f8")+`<text x="${56+i*82}" y="${103}" font-family="InterSupSub,Inter,Arial" font-size="32" font-style="italic" text-anchor="middle" fill="${INK}">${q}${i>1?`<tspan font-size="18" dy="8">${i===2?"ℓ":"s"}</tspan>`:""}</text>`+words(56+i*82,154,["Level","Subshell","Orbital","Spin"][i],{fs:15}))).join("")};
 C["orb-q-quantum#qgame"]={p:"Use quantum numbers to describe electrons.",
   art:t=>show(go(t,.3,.8),words(180,96,"(2, 1, 0, +½)",{fs:34,math:false}))+show(go(t,1.4,1.9),words(180,160,"Is this set allowed?",{fs:20}))};
 
@@ -259,7 +259,7 @@ C["t-enthalpy#stations"]={p:"Predict whether a reaction will make its surroundin
 C["t-enthalpy#dh"]={p:"Determine the new ΔH when an equation is reversed or multiplied.",
   art:t=>show(go(t,.3,.8),words(120,70,"A + B → C",{fs:24,math:false})+words(290,70,"−50 kJ",{fs:22,math:false}))+show(go(t,1.2,1.7),words(120,140,"C → A + B",{fs:24,math:false})+words(290,140,"? kJ",{fs:22,math:false}))};
 C["t-hess#hgame"]=Object.assign({},C["t-enthalpy#dh"],{});
-C["t-hess#hbuild"]={p:"Use Hess’s law to determine the ΔH of a reaction.",
+C["t-hess#hbuild"]={p:"Use Hess’s Law to determine the ΔH of a reaction.",
   art:t=>["A → B","B → C"].map((e,i)=>show(go(t,.3+i*.6,.8+i*.6),words(180,58+i*44,e,{fs:26,math:false}))).join("")+show(go(t,1.7,2.1),`<path d="M96 122H264" stroke="${INK}" stroke-width="3"/>`+words(84,102,"+",{fs:28,math:false}))+show(go(t,2.3,2.8),words(180,162,"A → C",{fs:28,math:false}))};
 [["g-heat","t-calcsolve#game"],["g-curve","t-curves#match"],["g-temp","t-temp#conv"],["g-dh","t-enthalpy#dh"],["g-lab","t-calorimetry#lab"],["g-ice","t-calorimetry#lab-ice"]].forEach(q=>same("t-practice#"+q[0],q[1]));
 C["t-practice#a-ccc"]=Object.assign({},C["practice#a-ccc"],{});
@@ -282,7 +282,7 @@ C["g-pressure#baro"]={p:"Observe how a barometer uses a column of liquid to meas
   art:t=>{ const h=100+16*Math.sin(t*1.1); return `<path d="M168 24V168M192 24V168M168 24Q180 12 192 24" fill="none" stroke="${INK}" stroke-width="3"/><rect x="169.5" y="${f(168-h)}" width="21" height="${f(h)}" fill="#aeb6bd"/><path d="M102 156H258V188H102Z" fill="#aeb6bd"/><path d="M100 138V190H260V138" fill="none" stroke="${INK}" stroke-width="3"/>`+[126,234].map(x=>thin(x,151,90,54,PRESS)).join("")+words(66,96,"Air",{fs:18}); }};
 C["g-pressure#pconv"]={p:"Convert pressures between atmospheres, kilopascals and millimeters of mercury.",
   art:t=>cards(t,[[24,38,140,48,"101.3 kPa","#e2f4f8",18],[196,38,140,48,"1 atm","#e2f4f8",18],[24,118,140,48,"760. mmHg","#e2f4f8",18],[196,118,140,48,"? kPa","#fff3df",18]])};
-C["g-kmt#kmtg"]={p:"Identify the postulate of the kinetic molecular theory that a gas does not follow.",
+C["g-kmt#kmtg"]={p:"Identify the postulate of the Kinetic Molecular Theory that a gas does not follow.",
   art:t=>box(36,38,130,130,"#f3f9fd")+gas(37,39,128,128,6,t,{r:8})+box(194,38,130,130,"#f3f9fd")+gas(195,39,128,128,7,t,{r:17})+words(180,200,"Are both of these ideal?",{fs:18})};
 C["g-kmt#irsim"]={p:"Determine when a real gas behaves differently from an ideal gas.",
   art:t=>{ const g=76+22*Math.cos(t*1.2); return gasCyl(110,200,140,g)+gas(122,200-g-4,116,g-8,9,t,{r:8}); }};
@@ -293,31 +293,31 @@ C["g-boyle#bl"]={p:"Observe how pressure changes the volume of a balloon.",
   art:t=>{ const R=38+13*Math.sin(t*1.3); return `<rect x="96" y="20" width="168" height="176" rx="22" fill="#f3f9fd" stroke="${INK}" stroke-width="3"/>`+balloon(180,102,R); }};
 C["g-boyle#sim"]={p:"Determine how the volume of a gas depends on its pressure when the temperature stays the same.",
   art:t=>{ const g=70+30*Math.cos(t*1.2); return gasCyl(48,200,120,g)+gas(60,200-g-4,96,g-8,8,t)+A.STD.gauge(268,100,46,101.3*78/g,300).g; }};
-C["g-boyle#game"]={p:"Use Boyle’s law to calculate a missing pressure or volume.",
+C["g-boyle#game"]={p:"Use Boyle’s Law to calculate a missing pressure or volume.",
   art:law(TWO("P","V"),46,["2.0 L","4.0 atm","? L"])};
 C["g-charles#bl"]={p:"Observe how temperature changes the volume of a balloon.",
   art:t=>{ const s=Math.sin(t*1.2); return balloon(150,96,44+12*s)+thermo(286,34,110,.5+.3*s); }};
 C["g-charles#sim"]={p:"Determine how the volume of a gas depends on its temperature when the pressure stays the same.",
   art:t=>{ const s=Math.sin(t*1.2), g=74+18*s; return gasCyl(70,200,120,g,{top:"weight"})+gas(82,200-g-4,96,g-8,8,t)+thermo(286,40,110,.5+.3*s); }};
-C["g-charles#game"]={p:"Use Charles’s law to calculate a missing volume or temperature.",
+C["g-charles#game"]={p:"Use Charles’s Law to calculate a missing volume or temperature.",
   art:ratio("V","T",["3.0 L","300. K","? L"])};
 C["g-charles#mission"]={p:"Calculate the air temperature that a hot-air balloon needs to lift its load, and test it.",
   art:t=>{ const y=(1-go(t,1,3.6))*44; return `<g transform="translate(0 ${f(y)})"><path d="M160 118C112 82 124 14 180 14S248 82 200 118Z" fill="#c40000" stroke="${INK}" stroke-width="2.5"/><path d="M172 118C158 80 162 24 180 14C198 24 202 80 188 118Z" fill="#ffd200" stroke="${INK}" stroke-width="2"/><path d="M163 118L168 138M197 118L192 138" stroke="${INK}" stroke-width="2"/><rect x="164" y="138" width="32" height="22" fill="#a86b32" stroke="${INK}" stroke-width="2.5"/></g><path d="M20 206H340" stroke="#6aa84f" stroke-width="6"/>`; }};
 C["g-gaylussac#sim"]={p:"Determine how the pressure of a gas depends on its temperature when the volume stays the same.",
   art:t=>{ const s=Math.sin(t*1.2); return gasCyl(48,200,120,84,{top:"pins"})+gas(60,112,96,76,8,t)+A.STD.gauge(268,100,46,130+50*s,300).g; }};
-C["g-gaylussac#game"]={p:"Use Gay-Lussac’s law to calculate a missing pressure or temperature.",
+C["g-gaylussac#game"]={p:"Use Gay-Lussac’s Law to calculate a missing pressure or temperature.",
   art:ratio("P","T",["2.0 atm","300. K","? atm"])};
 C["g-combined#sim"]={p:"Determine how pressure, volume and temperature are related when all three can change.",
   art:t=>{ const g=76+22*Math.cos(t*1.2); return gasCyl(24,200,112,g)+gas(35,200-g-4,90,g-8,7,t)+A.STD.gauge(212,90,38,101.3*82/g,300).g+thermo(314,34,110,.5+.25*Math.sin(t*.8)); }};
-C["g-combined#game"]={p:"Use the combined gas law to calculate a missing pressure, volume or temperature.",
+C["g-combined#game"]={p:"Use the Combined Gas Law to calculate a missing pressure, volume or temperature.",
   art:t=>show(go(t,.2,.7),frac(100,84,"P"+sb("1")+"V"+sb("1"),"T"+sb("1"))+math(180,94,"=",38)+frac(260,84,"P"+sb("2")+"V"+sb("2"),"T"+sb("2")))+show(go(t,1.3,1.8),words(180,176,"Does anything stay the same?",{fs:18}))};
-C["g-combined#calcpad"]={p:"Set up a combined gas law calculation and show your work.",
+C["g-combined#calcpad"]={p:"Set up a Combined Gas Law calculation and show your work.",
   art:t=>{ const u=go(t,.6,3.6); return balloon(180,150-u*62,18+u*34,"#ffffff")+`<path d="M20 206H340" stroke="#6aa84f" stroke-width="6"/>`; }};
 C["g-avogadro#bl"]={p:"Observe how the amount of gas changes the volume of a balloon.",
   art:t=>{ const R=24+30*go(t,.4,3.4); return balloon(180,92,R); }};
 C["g-avogadro#sim"]={p:"Determine how the volume of a gas depends on the amount of gas when the temperature and pressure stay the same.",
   art:t=>{ const u=go(t,.6,3.4), g=46+u*44; return gasCyl(110,200,140,g,{top:"weight"})+gas(122,200-g-4,116,g-8,4+Math.round(u*5),t); }};
-C["g-avogadro#game"]={p:"Use Avogadro’s law to calculate a missing volume or number of moles.",
+C["g-avogadro#game"]={p:"Use Avogadro’s Law to calculate a missing volume or number of moles.",
   art:ratio("V","n",["5.0 L","2.0 mol","? L"])};
 C["g-ideal#rsim"]={p:"Determine the value of the ideal gas constant, R, from three different states of a gas.",
   art:t=>{ const g=70+20*Math.cos(t*1.2); return gasCyl(34,200,120,g)+gas(46,200-g-4,96,g-8,7,t)+show(go(t,.8,1.3),frac(238,96,"PV","nT")+words(306,106,"= ?",{fs:26,math:false})); }};
@@ -332,9 +332,9 @@ C["g-dalton#gcol"]={p:"Collect hydrogen over water and calculate the number of m
   art:t=>{ const u=go(t,.8,4), y=52+u*62; let s=`<path d="M60 128V196H300V128" fill="none" stroke="${INK}" stroke-width="3"/><rect x="61.5" y="144" width="237" height="50.5" fill="#cbe6f8"/><rect x="150" y="26" width="60" height="146" fill="#fff"/><rect x="151" y="${f(y)}" width="58" height="${f(172-y)}" fill="#cbe6f8"/><path d="M149 174V26Q180 10 211 26V174" fill="none" stroke="${INK}" stroke-width="3"/>`; for(let i=0;i<3;i++){ const q=((t*.5+i/3)%1), Y=172-q*(172-y); if(Y>y+8) s+=`<circle cx="${172+i*8}" cy="${f(Y)}" r="5" fill="#fff" stroke="${INK}" stroke-width="1.5"/>`; } return s+words(258,80,"Hydrogen",{fs:17}); }};
 C["g-dalton#dgame"]={p:"Use mole fractions to calculate the partial pressure of one gas in a mixture.",
   art:t=>box(36,40,130,130,"#f3f9fd")+gas(37,41,128,128,8,t,{r:9,c:["#2E75D6","#E00000","#2E75D6","#2E75D6"]})+show(go(t,.8,1.3),`<circle cx="258" cy="66" r="13" fill="#E00000" stroke="${INK}" stroke-width="2"/><path d="M214 92H302" stroke="${INK}" stroke-width="3"/>`+words(258,122,"All particles",{fs:18}))};
-C["g-graham#gsim"]={p:"Compare how fast two gases effuse at the same temperature, and test the ratio that Graham’s law predicts.",
+C["g-graham#gsim"]={p:"Compare how fast two gases effuse at the same temperature, and test the ratio that Graham’s Law predicts.",
   art:t=>`<path d="M180 36V96M180 116V180" stroke="${INK}" stroke-width="5"/><path d="M36 36H324V180H36Z" fill="none" stroke="${INK}" stroke-width="3"/>`+gas(37,37,140,142,8,t,{r:8,v:.7,c:["#2E75D6","#E00000"],rs:[6,11]})+(()=>{ const q=(t*.5)%1.4; return q<1?`<circle cx="${f(150+q*140)}" cy="106" r="6" fill="#2E75D6" stroke="${INK}" stroke-width="1.5"/>`:""; })()};
-C["g-graham#ggame"]={p:"Use Graham’s law to compare the rates of effusion of two gases.",
+C["g-graham#ggame"]={p:"Use Graham’s Law to compare the rates of effusion of two gases.",
   art:t=>show(go(t,.2,.7),math(98,86,"rate"+sb("1"),32)+`<path d="M52 100H146" stroke="${INK}" stroke-width="2.5"/>`+math(98,134,"rate"+sb("2"),32)+math(176,110,"=",34)+`<path d="M204 112L214 108L226 150L238 52H318" fill="none" stroke="${INK}" stroke-width="2.5"/>`+math(278,90,"M"+sb("2"),32)+`<path d="M246 100H310" stroke="${INK}" stroke-width="2.5"/>`+math(278,134,"M"+sb("1"),32))};
 C["g-maxwell#sim"]={p:"Observe how temperature changes the range of kinetic energies in a gas.",
   art:t=>{ const T=1+.8*go(t,1,3.4), P=k=>{ let d=""; for(let x=0;x<=280;x+=5){ const e=x/42; d+=(x?"L":"M")+(44+x)+" "+f(174-230*Math.sqrt(e)*Math.exp(-e/k)/Math.pow(k,1.5)); } return d; }; return `<path d="M44 26V175H334" fill="none" stroke="${INK}" stroke-width="2.5"/>`+words(188,200,"Kinetic energy",{fs:15})+`<g transform="translate(30 102) rotate(-90)">${words(0,0,"Number of particles",{fs:14})}</g><path d="${P(1)}" fill="none" stroke="#2E75D6" stroke-width="3.5"/>`+(T>1.01?`<path d="${P(T)}" fill="none" stroke="#c40000" stroke-width="3.5"/>`:""); }};
@@ -388,7 +388,7 @@ C["s-percent#hlab"]={p:"Heat a hydrate to remove its water, then calculate the p
 C["s-empirical#emp"]={p:"Convert between molecular formulas and empirical formulas."};
 C["s-pct-empirical#pemp"]={p:"Use percent composition to calculate an empirical formula."};
 C["s-limiting#beakers"]={p:"Determine which reactant will be used up first."};
-C["s-limiting#lim"]={p:"Calculate which reactant is the limiting reagent."};
+C["s-limiting#lim"]={p:"Calculate which reactant is the limiting reactant."};
 C["s-limiting#particles"]={p:"Draw the products and the reactant that is left over."};
 C["s-yield#copper"]={p:"Determine how your choices in the lab change the percent yield of copper."};
 C["s-yield#yld"]={p:"Calculate the theoretical yield and the percent yield of a reaction."};
@@ -547,7 +547,7 @@ C["m-atoms#symgame"]={p:"Write the symbols of the elements.",
 
 C["m-bonds#break"]={p:"Determine whether breaking a bond absorbs or releases energy.",
   art:C["b-bonds#breaker"].art};
-C["m-bonds#builder"]={p:"Bond atoms together, and classify the result as a molecule, a compound or both.",
+C["m-bonds#builder"]={p:"Bond atoms together, and decide whether you made only a molecule or also a compound.",
   art:t=>{ const u=go(t,.6,2); return atom(180,112,34,"O")+atom(180-46-90*(1-u),112+32+20*(1-u),23,"H")+atom(180+46+90*(1-u),112+32+20*(1-u),23,"H"); }};
 C["m-bonds#mcsort"]={p:"Classify each particle as a molecule of an element, a compound or a single atom.",
   art:t=>show(go(t,.3,.7),atom(70,96,28,"O")+atom(112,96,28,"O"))+show(go(t,1,1.4),mol(206,86,[[0,0,"O",0,26],[-30,26,"H",[0,0],17],[30,26,"H",[0,0],17]]))+show(go(t,1.7,2.1),atom(308,96,28,"He"))+show(go(t,2.4,2.8),big(180,186,"Which one is a compound?",20))};
@@ -637,7 +637,7 @@ const fire=(x,y,k=1)=>`<path transform="translate(${x} ${y}) scale(${k})" d="M0 
 C["p-building#predict"]={p:"Arrange the elements the way Mendeleev did, and predict the missing ones.",
   art:t=>[["Al","27"],["Si","28"],["P","31"],["?","?"],["?","?"],["As","75"]].map((e,i)=>show(go(t,.3+i*.35,.7+i*.35),box(54+(i%3)*88,24+(i>2?88:0),80,80,e[0]==="?"?"#ffe28a":"#fff")+big(94+(i%3)*88,68+(i>2?88:0),e[0],30)+(e[0]==="?"?"":big(94+(i%3)*88,94+(i>2?88:0),e[1],16)))).join("")};
 const PTL=(p,hl)=>({p,art:t=>{ const k=Math.floor(t*1.4); return ptab(18,46,18,(r,c)=>hl(r,c,k)); }});
-C["p-building#explore"]=PTL("Look up the Bohr model and the particles of any element.",(r,c,k)=>{ const n=k%8; return r===3&&c===(n<2?n+1:n+11)?"#ffe28a":"#e2f4f8"; });
+C["p-building#explore"]=PTL("Look up the Bohr Model and the particles of any element.",(r,c,k)=>{ const n=k%8; return r===3&&c===(n<2?n+1:n+11)?"#ffe28a":"#e2f4f8"; });
 C["p-organize#explore"]=PTL("Compare the electron arrangements of elements in the same group and in the same period.",(r,c,k)=>k%6<3?(c===1&&r>1?"#ffe28a":"#e2f4f8"):(r===3?"#ffe28a":"#e2f4f8"));
 C["p-metals#explore"]=PTL("Identify the type, phase and family of any element.",(r,c,k)=>["#e2f4f8","#ffe28a"][(r*5+c*3+k*7)%23===0?1:0]);
 C["p-families#explore"]=PTL("Look up the family of any element.",(r,c,k)=>({1:r>1&&"#f6c3cc",2:"#ffe0b0",17:"#cfe9b8",18:"#d9ccf3"})[c]||((c>2&&c<13)?"#dfe5e9":"#fff"));
@@ -645,7 +645,7 @@ const SHADE=(r,c,up)=>`hsl(190 60% ${f(94-up*46)}%)`;
 C["p-radius#explore"]=PTL("Look up the atomic radius of any element.",(r,c)=>SHADE(r,c,((r-1)/6+(18-c)/17)/2));
 C["p-ionization#explore"]=PTL("Look up the first ionization energy of any element.",(r,c)=>SHADE(r,c,((7-r)/6+(c-1)/17)/2));
 C["p-electroneg#explore"]=PTL("Look up the electronegativity of any element.",(r,c)=>c===18?"#fff":SHADE(r,c,((7-r)/6+(c-1)/16)/2));
-C["p-organize#octet"]={p:"Determine how many electrons an atom loses or gains to have a full outer shell.",
+C["p-organize#octet"]={p:"Determine how many electrons an atom loses or gains to have a full outer energy level.",
   art:t=>show(go(t,.2,.7),lew(110,96,"Na",[0,1,0,0]))+show(go(t,.8,1.3),lew(250,96,"Cl",[2,2,2,1]))+show(go(t,1.8,2.3),big(110,178,"Lose or gain?",19)+big(250,178,"Lose or gain?",19))};
 C["p-metals#propsort"]={p:"Match each property to the region of the periodic table that it describes.",
   art:t=>["Shiny?","Brittle?","Malleable?"].map((w,i)=>show(go(t,.3+i*.5,.8+i*.5),big(68+i*112,30,w,19))).join("")+ptab(27,50,17,(r,c)=>"#e2f4f8")};
@@ -695,7 +695,7 @@ C["b-compare#plab"]={p:"Use lab tests to identify the type of a solid.",
   art:t=>{ const a=-34*Math.abs(Math.sin(t*2)); return `<path d="M54 156L70 118H130L146 156Z" fill="#eef3f6" stroke="${INK}" stroke-width="2.5"/>`+`<g transform="rotate(${f(a)} 190 96)"><rect x="110" y="88" width="90" height="12" fill="#b9854f" stroke="${INK}" stroke-width="2"/><rect x="86" y="72" width="30" height="44" fill="#7a868d" stroke="${INK}" stroke-width="2.5"/></g>`+fire(268,158,.9)+big(100,190,"Brittle?",19)+big(282,190,"Melts easily?",19); }};
 C["b-compare#materials"]={p:"Use property data to choose the best material for a design.",
   art:t=>`<path d="M60 82H210V132Q210 156 186 156H84Q60 156 60 132Z" fill="#c9ced6" stroke="${INK}" stroke-width="3"/><rect x="210" y="90" width="112" height="18" rx="6" fill="${INK}"/>`+show(go(t,.6,1.1),big(135,126,"Metal",20))+show(go(t,1.4,1.9),big(268,144,"Metal?",20))};
-C["b-covalent#share"]={p:"Draw covalent bonds by sharing electrons until each atom has a full outer shell.",
+C["b-covalent#share"]={p:"Draw covalent bonds by sharing electrons until each atom has a full outer energy level.",
   art:t=>{ const g=70-go(t,.7,2)*36; return lew(180-g,104,"Cl",[2,1,2,2],50)+lew(180+g,104,"Cl",[2,2,2,1],50); }};
 C["b-covalent#nbonds"]={p:"Predict how many covalent bonds a nonmetal atom forms.",
   art:t=>show(go(t,.2,.7),lew(112,104,"N",[2,1,1,1],64))+show(go(t,1.1,1.6),big(262,112,"? bonds",30))};
@@ -1190,16 +1190,15 @@ C["ab-buffers#bl"]={p:"Compare how pure water and a buffer respond when acid or 
 C["ec-redox#tr"]={p:"Observe the transfer of electrons from one particle to another.",
   art:t=>{ const u=go(t,.8,2.4); return atom(92,108,36,"Na")+atom(268,108,44,"Cl")+beta(134+u*82,108-Math.sin(u*Math.PI)*34,9); }};
 C["ec-redox#or"]={p:"Determine whether a particle is oxidized or reduced.",art:bins(["Oxidation","Reduction"],{fs:21})};
-C["ec-oxnum#onb"]={p:"Assign oxidation numbers one step at a time.",
+C["ec-oxnum#onb"]={p:"Assign oxidation states one step at a time.",
   art:t=>mol(180,84,[[0,0,"S",0,30],[-44,30,"O",[0,0],24],[44,30,"O",[0,0],24]])+show(go(t,.7,1.2),big(136,166,"−2",24)+big(224,166,"−2",24))+show(go(t,1.6,2.1),big(180,40,"?",30))};
-C["ec-oxnum#on"]=C["ec-practice#a1"]={p:"Determine the oxidation number of an element in a compound or ion.",
+C["ec-oxnum#on"]=C["ec-practice#a1"]={p:"Determine the oxidation state of an element in a compound or ion.",
   art:t=>show(go(t,.2,.7),big(180,112,"KMnO₄",58))+show(go(t,1.1,1.6),big(166,46,"?",32)+big(180,178,"Mn = ?",24))};
-C["ec-oxnum#rr"]={p:"Determine whether a reaction is a redox reaction.",art:bins(["Redox","Not redox"],{fs:22})};
 C["ec-half#hs"]={p:"Choose the half-reaction that is written correctly.",
   art:t=>cards(t,[[50,28,260,58,"Zn → Zn²⁺ + 2e⁻","#e2f4f8",22],[50,104,260,58,"Zn + 2e⁻ → Zn²⁺","#e2f4f8",22]],{gap:.6})+show(go(t,1.6,2.1),big(180,196,"Which one is correct?",20))};
 const HG={p:"Write half-reactions and combine them into a balanced equation.",
   art:t=>show(go(t,.2,.7),big(180,70,"Al → Al³⁺ + ? e⁻",28))+show(go(t,1,1.5),big(180,136,"Cu²⁺ + ? e⁻ → Cu",28))};
-C["ec-half#hg"]=C["ec-practice#a3"]=HG;
+C["ec-practice#a3"]=HG;
 C["ec-balance#hg"]=Object.assign({},HG,{p:"Balance a redox equation so that the electrons lost equal the electrons gained."});
 C["ec-half#build-half"]={p:"Write a half-reaction.",
   art:t=>show(go(t,.2,.7),big(180,112,"Zn → ? + ?",40))};
@@ -1213,6 +1212,10 @@ C["ec-balance-ab#build-acid"]={p:"Write balanced equations for redox reactions i
   art:t=>show(go(t,.2,.7),big(180,72,"NO₃⁻ → NO₂",32))+["H₂O","H⁺","e⁻"].map((q,i)=>show(go(t,1+i*.4,1.4+i*.4),box(42+i*96,122,84,48,"#e2f4f8")+big(84+i*96,154,q,22))).join("")};
 C["ec-balance-ab#build-base"]={p:"Write balanced equations for redox reactions in a basic solution.",
   art:t=>show(go(t,.2,.7),big(180,72,"NO₃⁻ → NO₂⁻",32))+["H₂O","OH⁻","e⁻"].map((q,i)=>show(go(t,1+i*.4,1.4+i*.4),box(42+i*96,122,84,48,"#e2f4f8")+big(84+i*96,154,q,22))).join("")};
+C["ec-activity#ms"]={p:"Find out which metals give up electrons most easily.",
+  art:t=>{ const u=go(t,1,3); return ["Zn","Cu"].map((m,i)=>{ const x=40+i*156; return beak(x,70,124,112,.78,"",i?"#e3f2fb":"#7fc0f5")+`<rect x="${x+50}" y="24" width="24" height="136" fill="${i?"#ec7a43":"#9fa9b0"}" stroke="${INK}" stroke-width="2.5"/>`+(i?"":`<rect x="${x+48}" y="96" width="28" height="64" fill="#c8743a" stroke="${INK}" stroke-width="1.5" opacity="${u.toFixed(2)}"/>`)+big(x+62,204,m+" in "+(i?"Zn²⁺":"Cu²⁺"),18); }).join(""); }};
+C["ec-activity#mr"]={p:"Use the activity series to decide whether a reaction happens.",
+  art:bins(["Reaction","No reaction"],{fs:21})};
 C["ec-activity#act"]=C["ec-practice#a4"]={p:"Use the activity series to predict whether a metal will react with a solution.",
   art:t=>{ const u=go(t,1.2,3.2); return beak(100,56,160,126,.78,"","#e3f2fb")+`<rect x="168" y="20" width="24" height="140" fill="#d98a4a" stroke="${INK}" stroke-width="2.5"/>`+Array.from({length:Math.round(u*14)},(_,i)=>`<circle cx="${i%2?197:163}" cy="${96+Math.floor(i/2)*9}" r="6" fill="#dfe5e9" stroke="${INK}" stroke-width="1.5"/>`).join(""); }};
 C["ec-battery#bb"]={p:"Determine how a reaction can be used to light a bulb.",
@@ -1266,7 +1269,7 @@ C["n-radiation#cp"]={p:"Compare alpha, beta and gamma radiation in one table.",
   art:t=>show(go(t,.2,.7),alph(80,58)+big(210,66,"Alpha",24))+show(go(t,.8,1.3),beta(80,112,14)+big(210,120,"Beta",24))+show(go(t,1.4,1.9),wavy(50,166,64,t)+big(210,174,"Gamma",24))};
 C["n-radiation#un"]={p:"Identify the radiation from three unknown sources.",
   art:t=>[1,2,3].map((n,i)=>show(go(t,.2+i*.5,.7+i*.5),`<path d="M${30+i*110} 74H${110+i*110}V150H${30+i*110}Z" fill="#7a868d" stroke="${INK}" stroke-width="3"/>`+`<text x="${70+i*110}" y="124" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-weight="700" font-size="32" fill="#fff">${n}</text>`+big(70+i*110,58,"?",26))).join("")};
-C["n-equations#ds"]={p:"Predict the product when a radioactive isotope decays.",
+C["n-equations#ds"]={p:"Predict the product when a radioisotope decays.",
   art:t=>{ const u=go(t,.8,2.6); return ncl(130,106,20,24,52)+alph(150+u*160,106-u*40); }};
 C["n-equations#eq"]=C["n-practice#a1"]={p:"Identify the missing particle in a decay equation.",
   art:t=>show(go(t,.2,.7),iso(62,122,14,6,"C",44)+arrow2(112,106,158)+iso(204,122,14,7,"N",44)+big(262,118,"+",32)+big(310,122,"?",44))};
@@ -1464,13 +1467,16 @@ SAY("oc-oxid#bm","Observe what an oxidizing agent takes from an alcohol.");
 SAY("oc-oxid#ma","Compare the oxidation of different alcohols.");
 SAY("oc-reactions#bm","Compare the main types of organic reactions.");
 C["oc-ferment#bm"].art=t=>show(go(t,.2,.7),[0,1,2,3,4,5].map(i=>(i?`<path d="M${40+i*56-42} 84H${40+i*56-14}" stroke="${INK}" stroke-width="5"/>`:"")).join("")+[0,1,2,3,4,5].map(i=>atom(40+i*56,84,19,"C")).join("")+big(180,136,"The carbon atoms in glucose",18))+show(go(t,1.2,1.7),big(180,188,"Where do they go?",22));
+C["ec-redox#give"]={p:"Balance the electrons lost and gained in a redox reaction.",
+  art:t=>{ const u=go(t,.8,2.4); return atom(84,108,34,"Zn")+atom(276,60,30,"Ag")+show(go(t,2.4,2.9),atom(276,154,30,"Ag"))+beta(128+u*104,92-u*28,9)+beta(128,126,9); }};
+C["ec-nernst#nx"]={p:"Calculate the voltage of a cell when the ions are not at 1 M.",
+  art:t=>show(go(t,.2,.7),big(180,84,"E = E° − (RT/nF) ln Q",28))+["Q = ?","n = ?","T = ?"].map((q,i)=>show(go(t,1.1+i*.45,1.5+i*.45),box(18+i*112,140,100,44,"#e2f4f8")+big(68+i*112,169,q,19))).join("")};
 /* these cards show a copy of the activity's own picture */
 C["ab-ph#phx"]={p:"Determine how the concentrations of hydronium and hydroxide ions change with pH."};
 C["ab-poh#pohs"]={p:"Determine how the concentrations of hydronium and hydroxide ions change with pOH."};
 C["ab-neutral#nq"]={p:"Identify neutralization reactions from their equations."};
 C["e-ice#ice2"]={p:"Complete an ICE table and use it to solve an equilibrium problem."};
 C["ec-activity#mr"]={p:"Use the activity series to predict whether a reaction will happen."};
-C["ec-nernst#nx"]={p:"Determine how ion concentrations and temperature affect the potential of a cell."};
 C["k-collision#cs"]={p:"Determine how temperature, concentration and a catalyst affect the rate of a reaction."};
 C["n-uses#ue"]={p:"Identify radioisotopes that are used in everyday objects."};
 C["sol-dissolve#dis"]={p:"Compare the particles of salt, sugar and ink as they dissolve in water."};

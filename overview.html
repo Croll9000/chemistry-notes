@@ -7,9 +7,9 @@
 <title>Atom Overview</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=5bf6f1c4fb">
-<link rel="stylesheet" href="folds.css?v=c8eb89716c">
-<link rel="stylesheet" href="boxes.css?v=ea099599a5">
+<link rel="stylesheet" href="site.css?v=06fb1cc8f7">
+<link rel="stylesheet" href="folds.css?v=59ff10f625">
+<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
 <main class="wrap">
@@ -28,7 +28,7 @@
 <p class="pr-def"><span class="def">Protons</span> – massive, positively charged particles found in the nucleus</p>
 <p class="pr-def"><span class="def">Neutrons</span> – massive, neutral particles found in the nucleus</p>
 <p>The third particle, the <span class="def">electron</span>, carries a negative charge and is found outside the nucleus.</p>
-<p class="pr-def"><span class="def">Electrons</span> – light, negative particles found outside the nucleus</p>
+<p class="pr-def"><span class="def">Electrons</span> – light, negative particles found outside the nucleus</p><p>In the drawing of helium, notice how the protons and neutrons are together in the nucleus, and the electrons are outside of it.</p>
 <div class="pr-slot" data-fig="0"></div>
 <div class="pr-slot" data-fig="1"></div>
 <p>Protons and neutrons are described as massive because they are heavy compared with an electron. A proton or a neutron has about 1836 times the mass of an electron. As a result, nearly all of an atom’s mass is packed into its tiny nucleus, while its nearly massless electrons occupy the space around it.</p>
@@ -65,7 +65,7 @@
     <div class="body">
       <div class="prose"><p>A single carbon atom has a mass of about 0.000000000000000000000020 g. Numbers like this are so awkward that scientists created a unit of mass sized for atoms. They chose one particular atom, carbon-12, with 6 protons and 6 neutrons, and defined its mass as exactly 12 units. Every other atom is measured by comparison with it. This unit is referred to as the <span class="def">unified mass unit (u)</span>.</p>
 <p class="pr-def"><span class="def">Unified Mass Unit (u)</span> – unit of mass used to measure very small particles. Equal to <span class="mth"><span class="wf"><span>1</span><span>12</span></span></span> of the mass of a C-12 atom</p>
-<p>Since a carbon-12 nucleus holds 12 particles of nearly equal mass, <span class="kr">a proton and a neutron each have a mass of about 1 u</span>. An electron has a mass of only about 0.0005 u, so small that it is usually treated as 0.</p>
+<p>Since a carbon-12 nucleus holds 12 particles of nearly equal mass, <span class="kr">a proton and a neutron each have a mass of about 1 u</span>. An electron has a mass of only about 0.0005 u, so small that it is usually treated as 0. In the picture, notice how a carbon-12 nucleus balances 12 blocks of 1 u each, one for each proton and neutron.</p>
 <div class="pr-slot" data-fig="0"></div>
 <p>Charges are measured in units as well. <span class="kb">A proton has a charge of +1, an electron has a charge of −1 and a neutron has no charge.</span></p>
 <p>Putting these numbers together gives two useful shortcuts. The mass of an atom in u is about equal to its number of protons plus neutrons. The overall charge of an atom is its number of protons minus its number of electrons.</p></div><!--/prose-->
@@ -126,9 +126,9 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=2a06cc40bc"></script>
-<script src="title-cards.js?v=78e3575d80"></script>
-<script src="folds.js?v=73fba54c4b"></script>
+<script src="site.js?v=9fb8319b32"></script>
+<script src="title-cards.js?v=24842320a0"></script>
+<script src="folds.js?v=806e9dbe02"></script>
 <script>(function(){
 
 const A=AS;
@@ -168,7 +168,7 @@ const info={
 };
 function drawAtom(){
   const el=A.EL[cur.Z], n=cur.A-cur.Z;
-  A.$("#click-atom").innerHTML=A.bohrSVG({p:cur.Z,n,shells:A.shells(cur.Z),size:310,pr:14,maxDraw:40,label:`Bohr model of ${el.name}-${cur.A}`});
+  A.$("#click-atom").innerHTML=A.bohrSVG({p:cur.Z,n,shells:A.shells(cur.Z),size:310,pr:14,maxDraw:40,label:`Bohr Model of ${el.name}-${cur.A}`});
   A.$("#click-sym").innerHTML=A.isoCard({A:cur.A,Z:cur.Z,sym:el.sym});
   A.$("#click-count").innerHTML=`<div><b>Protons</b><span>${cur.Z}</span></div><div><b>Neutrons</b><span>${n}</span></div><div><b>Electrons</b><span>${cur.Z}</span></div><div><b>Mass</b><span>${cur.A} u</span></div>`;
   A.$$("#click-atom g.pt, #click-atom g.e").forEach(g=>{ const t=g.classList.contains("e")?"electron":g.dataset.type; g.style.cursor="pointer"; g.addEventListener("click",ev=>{ ev.stopPropagation(); A.$("#click-info").innerHTML=info[t]; A.$$("#click-atom circle").forEach(x=>x.style.filter=""); g.querySelector("circle").style.filter="drop-shadow(0 0 5px #e07b00)"; }); });

@@ -47,7 +47,7 @@ select{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid #b9c1cf;
 .big{font-size:1.35rem}
 .small{font-size:.92rem;color:var(--muted)}
 table.teal{border-collapse:collapse;background:#fff;font-size:1rem}
-table.teal th{background:var(--teal);color:#fff;font-weight:600;padding:7px 12px;text-align:left}
+table.teal th{background:var(--teal);color:#fff;font-weight:600;padding:7px 12px;text-align:center;vertical-align:middle}
 table.teal td{padding:6px 12px;border-bottom:1px solid #fff}
 table.teal tr:nth-child(odd) td{background:#dcf0f5}
 table.teal tr:nth-child(even) td{background:#eef8fa}
@@ -103,7 +103,7 @@ table.teal tr:nth-child(even) td{background:#eef8fa}
 .grp .lbl{font-size:1.2rem;margin-top:2px;color:var(--ct,#111)}
 .lowhigh{display:flex;justify-content:space-between;font-size:.82rem;color:var(--muted);margin-top:4px}
 
-/* Bohr model */
+/* Bohr Model */
 .bohr .e-new{animation:pop .7s ease-out}
 @keyframes pop{0%{transform:scale(2.2);opacity:.2}100%{transform:scale(1);opacity:1}}
 .bohr .e-new,.bohr circle{transform-box:fill-box;transform-origin:center}
@@ -280,13 +280,13 @@ body.gsites .topbar .crumbs,body.gsites .topbar .menu-btn{display:none}body.gsit
 
 <div class="explain">
 <p><b>Aufbau</b> is German for "building up." Imagine building an atom by adding its electrons <b>one at a time</b>. Each new electron goes into the <b>lowest-energy orbital that still has room</b>. Only when a subshell is full does the next electron move up to the next subshell.</p>
-<p>With the Bohr model, you filled one energy level completely before moving to the next (fluorine is 2-7, argon is 2-8-8). Your notes warned that this only works for elements 1–18. This is because <b>an electron's energy depends on both its shell number and its subshell letter.</b></p>
+<p>With the Bohr Model, you filled one energy level (shell) completely before moving to the next (fluorine is 2-7, argon is 2-8-8). Your notes warned that this only works for elements 1–18. This is because <b>an electron's energy depends on both its shell number and its subshell letter.</b></p>
 <ul>
-  <li><b>Within a shell</b>, the subshells increase in energy in the order <b>s &lt; p &lt; d &lt; f</b>.<ul><li>Ex: 2s fills before 2p.</li><li>Ex: 3s fills before 3p, which fills before 3d.</li></ul></li>
-  <li><b>Subshells from different shells overlap.</b><ul><li>The <span class="orb">4s</span> subshell is <b>lower in energy</b> than the <span class="orb">3d</span> subshell, so 4s fills <b>before</b> 3d.</li><li>That's why potassium (19) and calcium (20) put their last electrons in shell 4 even though shell 3 isn't full yet.</li><li>Ex: potassium is 2-8-8-1.</li></ul></li>
+  <li><b>Within an energy level</b>, the subshells increase in energy in the order <b>s &lt; p &lt; d &lt; f</b>.<ul><li>Example: 2s fills before 2p.</li><li>Example: 3s fills before 3p, which fills before 3d.</li></ul></li>
+  <li><b>Subshells from different energy levels overlap.</b><ul><li>The <span class="orb">4s</span> subshell is <b>lower in energy</b> than the <span class="orb">3d</span> subshell, so 4s fills <b>before</b> 3d.</li><li>This explains why potassium (19) and calcium (20) put their last electrons in energy level 4 even though energy level 3 is not full yet.</li><li>Example: potassium is 2-8-8-1.</li></ul></li>
   <li>After 4s, the 3d subshell fills (scandium to zinc), and then 4p.</li>
 </ul>
-<p>Think of water poured into a container: it settles into the <b>lowest</b> space first and rises from there. Electrons do the same with energy.</p>
+<p>Think of water poured into a container. It settles into the <b>lowest</b> space first and rises from there. Electrons do the same with energy.</p>
 </div>
 
 <h2>The filling order</h2>
@@ -306,7 +306,7 @@ body.gsites .topbar .crumbs,body.gsites .topbar .menu-btn{display:none}body.gsit
 </div>
 
 <h2>Atom builder</h2>
-<p class="explain"><b>Click any element</b> on the periodic table, or use the <b>◀ ▶ buttons</b> (or your keyboard's arrow keys) to add or remove one electron at a time. The red ▼ marks the element you're building. Watch where each new electron goes.</p>
+<p class="explain"><b>Click any element</b> on the periodic table, or use the <b>◀ ▶ buttons</b> (or your keyboard's arrow keys) to add or remove one electron at a time. The red ▼ marks the element you are building. Watch where each new electron goes.</p>
 
 <div class="ptwrap"><div class="pt" id="pt"><div id="marker">▼</div></div></div>
 
@@ -318,7 +318,7 @@ body.gsites .topbar .crumbs,body.gsites .topbar .menu-btn{display:none}body.gsit
 </div>
 
 <div class="views">
-  <div class="view"><h4>Bohr model (electrons per shell)</h4><div id="bohr"></div><div class="small" id="shellTxt"></div></div>
+  <div class="view"><h4>Bohr Model (electrons per shell)</h4><div id="bohr"></div><div class="small" id="shellTxt"></div></div>
   <div class="view"><h4>Orbital model (occupied orbitals overlap)</h4><svg id="omodel" viewBox="-118 -118 236 236" aria-label="Overlapping occupied orbitals"></svg><div class="small" id="newTxt" style="text-align:center"></div></div>
   <div class="view" style="flex:1 1 300px"><h4>Orbital diagram by energy</h4><div class="ladder" id="ladder"></div></div>
 </div>
@@ -335,7 +335,7 @@ body.gsites .topbar .crumbs,body.gsites .topbar .menu-btn{display:none}body.gsit
 <li><b>Count through each block</b> on the table leading up to that element.</li>
 <li><b>List the subshells and number of electrons</b> that must be added to reach the element’s position.</li>
 </ol></div>
-  <p class="small">Try it: click bromine (Br). The builder highlights every block you pass through on the way: 1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁵.</p>
+  <p class="small">Try it with bromine (Br). The builder highlights every block you pass through on the way: 1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁵.</p>
 </div>
 
 <h2>Challenge: build the filling order</h2>
@@ -392,7 +392,7 @@ function fillBoxes(type, count) {
 /* In your notes: "Place 1 electron with a 'spin up' in each orbital of a subshell before pairing them up."
    true = single electrons must be spin up; false = any matching spin is accepted. */
 const SPIN_UP_FIRST = true;
-/* sublevel colors, the same on every page: s red, p blue, d green, f orange. SCT is for words. Energy levels are gray */
+/* subshell colors, the same on every page: s red, p blue, d green, f orange. SCT is for words. Energy levels are gray */
 const SC = { s: '#E00000', p: '#2E75D6', d: '#00B050', f: '#F28C28' };
 const SCT = { s: '#C40000', p: '#005EA3', d: '#00843C', f: '#B45F06' };
 const RING = '#56616a', INK = '#1b2328';
@@ -415,7 +415,7 @@ function obHTML(label, boxes, n, t) {
 function diagramHTML(rows) { return '<div>' + rows.map(r => obHTML(r[0], r[1])).join('') + '</div>'; }
 function shellCounts(cfg) { const sh = []; cfg.forEach(([s, c]) => { const n = +s[0]; sh[n - 1] = (sh[n - 1] || 0) + c; }); for (let i = 0; i < sh.length; i++) sh[i] = sh[i] || 0; return sh; }
 
-/* ===== Bohr model in the style of the class notes ===== */
+/* ===== Bohr Model in the style of the class notes ===== */
 /* nucleus: one proton and one neutron, each with its count (most abundant isotope), like AS.U3.nucleus */
 const MASSNO = [0,1,4,7,9,11,12,14,16,19,20,23,24,27,28,31,32,35,40,39,40,45,48,51,52,55,56,59,58,63,64,69,74,75,80,79,84,85,88,89,90,93,98,97,102,103,106,107,114,115,120,121,130,127,132,133,138,139,140,141,142,145,152,153,158,159,164,165,166,169,174,175,180,181,184,187,192,193,195,197,202,205,208,209,209,210,222,223,226,227,232,231,238];
 function nucleusSVG(Z) {
@@ -447,7 +447,7 @@ function bohrSVG(shells, opts) {
   });
   const Z = shells.reduce((a, b) => a + b, 0);
   h += nucleusSVG(Math.max(Z, opts.nucleusZ || 0), 6);
-  return '<svg class="bohr" viewBox="' + (-ext) + ' ' + (-ext) + ' ' + 2 * ext + ' ' + 2 * ext + '" role="img" aria-label="Bohr model with ' + shells.join('-') + ' electrons">' + h + '</svg>';
+  return '<svg class="bohr" viewBox="' + (-ext) + ' ' + (-ext) + ' ' + 2 * ext + ' ' + 2 * ext + '" role="img" aria-label="Bohr Model with ' + shells.join('-') + ' electrons">' + h + '</svg>';
 }
 
 /* ===== Orbital shapes (flat drawings on x/y/z axes, like the class notes) =====
@@ -673,10 +673,10 @@ function validateBoard(boxes, subs, want, o) {
   const t = subs.reduce((a, s) => a + cnt(s), 0);
   if (t !== want) return o.countMsg ? o.countMsg(t) : (t < want ? 'You placed ' + t + ' electrons. You need ' + want + '. Add ' + (want - t) + ' more.' : 'You placed ' + t + ' electrons, but you need only ' + want + '. Remove ' + (t - want) + '.');
   for (const s of subs) for (const arr of boxes[s]) if (arr.length === 2 && arr[0] === arr[1])
-    return '<b>Pauli exclusion principle:</b> two electrons in the same ' + s + ' orbital have the same spin. No two electrons can be exactly identical, so one must be spin up and the other spin down (↑↓).';
+    return '<b>Pauli Exclusion Principle:</b> two electrons in the same ' + s + ' orbital have the same spin. No two electrons can be exactly identical, so one must be spin up and the other spin down (↑↓).';
   if (o.aufbau !== false) for (let i = 0; i < subs.length; i++) {
     const s = subs[i]; if (cnt(s) < CAP[s[1]]) { const later = subs.slice(i + 1).find(x => cnt(x) > 0);
-      if (later) return '<b>Aufbau principle:</b> the ' + s + ' subshell is not full, but you put electrons in ' + later + ', which is higher in energy. Fill the lowest-energy subshells first.'; }
+      if (later) return '<b>Aufbau Principle:</b> the ' + s + ' subshell is not full, but you put electrons in ' + later + ', which is higher in energy. Fill the lowest-energy subshells first.'; }
   }
   for (const s of subs) {
     const e = cnt(s), k = NORB[s[1]]; if (!e) continue;
@@ -717,7 +717,7 @@ function makeArrowBoard(root, opts) {
   }
   function place(s, i, a) {
     if (locked) return; const arr = boxes[s][i];
-    if (arr.length >= 2) { msg('<div class="fb bad">That orbital already holds 2 electrons. Each orbital can hold a maximum of 2 electrons (Pauli exclusion principle).</div>'); return; }
+    if (arr.length >= 2) { msg('<div class="fb bad">That orbital already holds 2 electrons. Each orbital can hold a maximum of 2 electrons (Pauli Exclusion Principle).</div>'); return; }
     arr.push(a); msg(''); render(); opts.onChange && opts.onChange();
   }
   function setSel(a) { selected = a; root.querySelectorAll('.token').forEach(x => x.classList.toggle('sel', x.dataset.a === a)); }
@@ -832,7 +832,7 @@ function setZ(z) {
     '<div class="cfgline">Electron configuration: <b class="orb">' + fullNotation(Z) + '</b></div>' +
     (core ? '<div class="cfgline">Condensed notation: <b class="orb">' + abbrNotation(Z) + '</b></div>' : '') +
     '<div class="small" style="margin-top:6px">Counting through the blocks to reach ' + NAME[Z] + ':</div><div class="path">' + path + '</div>' +
-    (EXCEPTIONS[Z] ? '<div class="note">⚠ <b>' + NAME[Z][0].toUpperCase() + NAME[Z].slice(1) + ' is an exception.</b> The Aufbau principle predicts <b class="orb">' + fmtConfig(aufbau(Z)) + '</b>, but one 4s electron moves into 3d. See the Exceptions page.</div>' : '');
+    (EXCEPTIONS[Z] ? '<div class="note">⚠ <b>' + NAME[Z][0].toUpperCase() + NAME[Z].slice(1) + ' is an exception.</b> The Aufbau Principle predicts <b class="orb">' + fmtConfig(aufbau(Z)) + '</b>, but one 4s electron moves into 3d. See the Exceptions page.</div>' : '');
 }
 document.getElementById('z').addEventListener('input', e => setZ(+e.target.value));
 document.getElementById('prev').addEventListener('click', () => setZ(Z - 1));
@@ -864,29 +864,29 @@ shuffle(ORDER).forEach(s => {
 });
 
 /* ---- questions ---- */
-const RULES = ['Follows all the rules', 'Breaks the Aufbau principle', 'Breaks the Pauli exclusion principle', "Breaks Hund's rule"];
+const RULES = ['Follows all the rules', 'Breaks the Aufbau Principle', 'Breaks the Pauli Exclusion Principle', "Breaks Hund's rule"];
 const quiz = makeQuiz(document.getElementById('quiz'), [
   { q: 'Which subshell fills immediately after 3p?', choices: ['3d', '4s', '4p', '3s'], answer: 2,
     hints: { 1: '3d seems next by number, but is 3d lower or higher in energy than 4s? Check the diagonal rule.', 3: '4p comes later.', 4: '3s fills before 3p.' }, why: '4s is lower in energy than 3d, so it fills right after 3p.' },
   { q: 'Why does the 4s subshell fill before the 3d subshell?', choices: ['The 4s subshell is lower in energy than the 3d subshell.', 'The 4s subshell holds more electrons than the 3d subshell.', 'Energy level 4 is closer to the nucleus than energy level 3.', 'A d subshell can fill only after every p subshell is full.'], answer: 1,
-    hints: { 2: 'Compare: s holds 2, d holds 10.', 3: 'Higher-numbered shells are farther from the nucleus.', 4: '4p is still empty while 3d fills.' }, why: 'Electrons fill the lowest available energy first, and 4s is lower in energy than 3d.' },
+    hints: { 2: 'Compare: s holds 2, d holds 10.', 3: 'Higher-numbered energy levels are farther from the nucleus.', 4: '4p is still empty while 3d fills.' }, why: 'Electrons fill the lowest available energy first, and 4s is lower in energy than 3d.' },
   { q: 'Potassium (atomic number 19) has the Bohr configuration 2-8-8-1. Its 19th electron goes into which subshell?', choices: ['3d', '4s', '3p', '4p'], answer: 2,
-    hints: { 1: 'If it went into 3d, shell 3 would have 9 electrons, not 8.', 3: '3p is already full with 6 electrons.', 4: '4p fills after 3d.' }, why: 'After 3p is full, the next lowest-energy subshell is 4s, so potassium is 1s² 2s² 2p⁶ 3s² 3p⁶ 4s¹.' },
+    hints: { 1: 'If it went into 3d, energy level 3 would have 9 electrons, not 8.', 3: '3p is already full with 6 electrons.', 4: '4p fills after 3d.' }, why: 'After 3p is full, the next lowest-energy subshell is 4s, so potassium is 1s² 2s² 2p⁶ 3s² 3p⁶ 4s¹.' },
   { q: 'This orbital diagram is meant to show <b>boron</b> (5 electrons).<div style="margin-top:8px">' + diagramHTML([['1s', ['ud']], ['2s', ['u']], ['2p', ['u', 'u', '']]]) + '</div>', choices: RULES, answer: 2,
     hints: { 1: 'Is the 2s subshell full before electrons go into 2p?', 3: 'Look at each orbital: are any two arrows the same?', 4: 'The 2p electrons are spread out with the same spin.' },
     why: 'The 2s subshell is not full, but electrons were placed in the higher-energy 2p subshell.' },
   { q: 'Using the periodic table, which subshell is being filled for <b>gallium (Ga)</b>?', choices: ['3d', '4s', '4p', '3p'], answer: 3,
-    hints: { 1: 'Gallium is just past the d block. Click Ga in the builder.', 2: 'The 4s block is groups 1 and 2.', 4: '3p is row 3.' }, why: 'Gallium is the first element in the 4p block: [Ar] 4s² 3d¹⁰ 4p¹.' },
+    hints: { 1: 'Gallium is just past the d block. Click Ga in the builder.', 2: 'The 4s block is Groups 1 and 2.', 4: '3p is row 3.' }, why: 'Gallium is the first element in the 4p block: [Ar] 4s² 3d¹⁰ 4p¹.' },
   { type: 'text', q: 'How many electrons are in the <b>3d</b> subshell of an iron atom (Fe, atomic number 26)?', placeholder: 'Type a number', answerText: '6',
     check: v => { const t = v.trim(); if (!t) return { empty: true }; const ok = +t === 6; return { ok, msg: ok ? '' : 'Count across the 3d block from scandium (Sc) to iron (Fe).' }; },
     why: 'Fe is the 6th element in the 3d block: [Ar] 4s² 3d⁶.' },
-  { q: 'Which rule states that electrons fill the orbitals and subshells of the lowest available energy first?', choices: ['Aufbau principle', 'Pauli exclusion principle', "Hund's rule", 'Condensed notation'], answer: 1, why: 'Aufbau means "building up": lowest energy first.' }
+  { q: 'Which rule states that electrons fill the orbitals and subshells of the lowest available energy first?', choices: ['Aufbau Principle', 'Pauli Exclusion Principle', "Hund's rule", 'Condensed notation'], answer: 1, why: 'Aufbau means "building up": lowest energy first.' }
 ], () => refresh());
 const refresh = makeCompletion(document.getElementById('done'), 'AUFB', 'Aufbau Principle', () => ({
   ready: quiz.allDone() && orderDone, score: quiz.score() + (orderDone && orderMistakes === 0 ? 1 : 0), total: quiz.total + 1,
   remaining: 'Finish the filling-order challenge and all ' + quiz.total + ' questions to unlock your code.' }));
 </script><script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=2a06cc40bc"></script>
+<script src="site.js?v=9fb8319b32"></script>
 <script>/* Wrap each h2 section of an orbital page into a notes card (teal tile + body), like the notes pages */
 (function(){
   var wrap=document.querySelector('.wrap'); if(!wrap) return;

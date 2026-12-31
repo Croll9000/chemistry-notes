@@ -38,8 +38,9 @@ function atoms(f){
   return c;}
  return group();
 }
-/* molar mass, and the two ways to round it to a whole number: each atomic mass first, or only the total */
-function masses(f){var a=atoms(f),t=0,w=0;for(var e in a){t+=a[e]*AM[e];w+=a[e]*Math.round(AM[e]);}return [t,w,Math.round(t)];}
+/* molar mass, and the ways to round it: each atomic mass or only the total, to a whole number or to 1 decimal place */
+function masses(f){var a=atoms(f),t=0,w=0,d=0;for(var e in a){t+=a[e]*AM[e];w+=a[e]*Math.round(AM[e]);d+=a[e]*rnd(AM[e]*10)/10;}return [t,w,rnd(t),d,rnd(t*10)/10].map(function(x){return Number(x.toPrecision(12));});}
+function rnd(x){return Math.round(x*(1+1e-12));}
 function mm(f){return masses(f)[0];}
 function fm(f){return f.replace(/(\d+)/g,"<sub>$1</sub>");}
 function uni(f){return f.replace(/\d/g,function(d){return "\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089"[d];});}
@@ -65,25 +66,48 @@ function parse(v){
 }
 
 /* ---- checking numbers ---- */
-function near(v,a){return Math.abs(v-a)<=Math.abs(a)*0.006;}
-/* within 0.6%, or the right value rounded to 2 or more significant figures */
-function good(v,a){if(near(v,a))return true;for(var k=2;k<8;k++)if(Math.abs(v-Number(a.toPrecision(k)))<=Math.abs(v)*1e-9)return true;return false;}
-/* every answer that comes from rounding after any step, to 2 or more significant figures. fs = [[top, bottom], ...] */
-function rounded(given,fs){
- var out=[],full=(1<<fs.length)-1;
- function step(v,used){
-  if(used===full){out.push(v);return;}
-  fs.forEach(function(f,i){if(used&1<<i)return;var x=v*f[0]/f[1];step(x,used|1<<i);if((used|1<<i)!==full){step(Number(x.toPrecision(2)),used|1<<i);step(Number(x.toPrecision(3)),used|1<<i);}});}
- step(given,0);return out;
+/* The accepted range comes from the numbers in each question. N = how many significant figures the given value has, from 2 to 3.
+   An answer is right if it can be reached by rounding any step, or only the end, to N or more significant figures.
+   An answer that needs a step rounded to fewer than N gets a prompt, which does not use up a try. */
+function rs(x,n){return n?Number((x*(1+1e-12)).toPrecision(n)):x;}
+function same(a,b){return Math.abs(a-b)<=Math.abs(b)*1e-6;}
+function figs(v){return String(v).toLowerCase().split(/[ex\u00d7*]/)[0].replace(/[^\d.]/g,"").replace(/^[0.]+/,"").replace(".","").length;}
+function keep(v){return Math.max(2,Math.min(3,figs(v)));}
+function uniq(l){var o={};return l.filter(function(x){var k=x.toPrecision(10);return o[k]?false:o[k]=1;});}
+/* every value that tops ÷ bottoms can give, in any order of the steps, with each step rounded to one of the levels L (0 = not rounded) */
+function reach(top,bot,L){
+ var out=[],seen={};
+ function go(I){
+  if(I.length===1){if(I[0][1])out.push(I[0][0]);return;}
+  var k=I.map(function(x){return x[0].toPrecision(9)+x[1];}).sort().join();if(seen[k])return;seen[k]=1;
+  for(var i=0;i<I.length;i++)for(var j=i+1;j<I.length;j++){
+   var x=I[i],y=I[j],v=x[1]===y[1]?x[0]*y[0]:x[1]?x[0]/y[0]:y[0]/x[0],rest=I.filter(function(q,n){return n!==i&&n!==j;}),up=x[1]||y[1];
+   uniq(L.map(function(n){return rs(v,n);})).forEach(function(z){go(rest.concat([[z,up]]));});}}
+ /* multiplying or dividing by 1 changes nothing */
+ function one(x){return x!==1;}
+ var I=top.filter(one).map(function(x){return[x,1];}).concat(bot.filter(one).map(function(x){return[x,0];}));
+ if(!I.some(function(x){return x[1];}))I.push([1,1]);go(I);return uniq(out);
 }
-function anyGood(v,list){return list.some(function(a){return good(v,a);});}
+/* list: the right values, the exact one first. wide(): the values that rounding too far gives. Returns {ok:true}, {ask: a prompt} or {ok:false} */
+function grade(v,typed,list,N,wide){
+ var few=figs(typed)<N,w=list[0],n;
+ if(list.some(function(a){if(same(v,a)||!few&&Math.abs(v-a)<=Math.abs(a)*.001)return true;for(var k=N;k<8;k++)if(same(v,rs(a,k)))return true;return false;}))return{ok:true};
+ function low(l){return l.some(function(a){for(var k=1;k<8;k++)if(same(v,rs(a,k)))return true;return false;});}
+ if(low(list)||Math.abs(v-w)<=Math.abs(w)*.1&&wide&&low(wide()))return{ok:false,ask:"Your answer is close, but it was rounded too much. Keep at least "+N+" significant figures in each step."};
+ n=figs(typed);if(n>=N&&Math.abs(v-w)<=Math.abs(w)*.005&&Math.abs(v-w)<=1.0001*Math.pow(10,Math.floor(Math.log10(Math.abs(w)))-n+1))return{ok:false,ask:"Your answer is very close. Check how you rounded the last digit."};
+ return{ok:false};
+}
+/* part \u00f7 whole \u00d7 100, with the masses rounded in each way and any step rounded. P = [[part, whole], ...] */
+function percents(P,L){L=L||[0,3,4];return uniq(P.reduce(function(o,x){L.forEach(function(a){L.forEach(function(b){L.forEach(function(c){o.push(100*rs(rs(x[0],a)/rs(x[1],b),c));});});});return o;},[]));}
 
 /* ---- setups ---- */
 /* how much of a unit goes with one mole of the reaction, for each way of rounding the molar mass */
-function per(q,u){var p=unitOf(u),c=q.eq&&q.eq[p.f]||1;return p.k==="mol"?[c]:p.k==="g"?masses(p.f).map(function(m){return m*c;}):p.k==="L"?[c*MV]:[c*NA];}
+function per(q,u){var p=unitOf(u),c=q.eq&&q.eq[p.f]||1;return p.k==="mol"?[c]:p.k==="g"?uniq(masses(p.f)).map(function(m){return m*c;}):p.k==="L"?[c*MV]:[NA,6.022e23,6.0221e23].map(function(n){return n*c;});}
+/* the two numbers have to be equal amounts. A ratio can be rounded to 3 or more significant figures. */
 function trueFactor(q,f){
- var a=per(q,f.u1),b=per(q,f.u2),r=f.v1/f.v2,exact=unitOf(f.u1).k===unitOf(f.u2).k&&unitOf(f.u1).k!=="g";
- return a.some(function(x){return b.some(function(y){return exact?Math.abs(r*y/x-1)<0.005:near(r,x/y);});});
+ var a=per(q,f.u1),b=per(q,f.u2),r=f.v1/f.v2;
+ function fits(x,y){if(same(x,y))return true;for(var k=3;k<8;k++)if(same(x,rs(y,k)))return true;return false;}
+ return a.some(function(x){return b.some(function(y){return fits(r,x/y)||fits(1/r,y/x);});});
 }
 function readFactors(q,s){var o=[];for(var i=0;i<q.n;i++){var r=s.f[i]||{};o.push({v1:parse(r.a),v2:parse(r.b),u1:r.ua,u2:r.ub});}return o;}
 function hintFor(q,f){
@@ -128,13 +152,17 @@ function worked(q,withAns){
  if(withAns)L.push(EQ,M(num(answer(q),q.sf||3)+" "+unitHtml(q.want)));
  return line.apply(null,L);
 }
-/* all of the right answers: the exact one, those from rounded molar masses, and those that follow from the student's own setup */
-function answers(q,s){
- var g=given(q),sol=solution(q),L=[[]];
- sol.forEach(function(p){var a=per(q,p[0]),b=per(q,p[1]),n=[];L.forEach(function(x){a.forEach(function(t){b.forEach(function(u){n.push(x.concat([[t,u]]));});});});L=n;});
- if(s.p1){var own=readFactors(q,s).map(function(f){return[f.v1,f.v2];});L.push(own);}
- return L.reduce(function(o,fs){return o.concat(rounded(g,fs));},[]);
+/* all of the right answers: the exact one first, those from rounded molar masses, and those that follow from the student's own setup */
+function sets(q,s){
+ var L=[[]];
+ solution(q).forEach(function(p){var x=pairOf(q,p),a=options(p[0],x[0]),b=options(p[1],x[1]),n=[];L.forEach(function(y){a.forEach(function(t){b.forEach(function(u){n.push(y.concat([[t,u]]));});});});L=n;});
+ if(s.p1)L.push(readFactors(q,s).map(function(f){return[f.v1,f.v2];}));
+ return L;
 }
+function options(u,v){var p=unitOf(u);return p.k==="g"?uniq(masses(p.f)):[v];}
+function results0(q,fs,L){return reach([given(q)].concat(fs.map(function(f){return f[0];})),fs.map(function(f){return f[1];}),L);}
+function answers(q,s){var N=keep(q.given[0]);return uniq([answer(q)].concat(sets(q,s).reduce(function(o,fs){return o.concat(results0(q,fs,[0,N,N+1]));},[])));}
+function wideAnswers(q,s){var N=keep(q.given[0]),L=[0],k;for(k=1;k<=N;k++)L.push(k);return results0(q,sets(q,{})[0],L);}
 
 /* ---- the page ---- */
 var C,KEY,PROG,S,Q,app,nav;
@@ -221,8 +249,8 @@ var TYPES={
   else if(s.out!=null)c.append(fb("no","<b>Incorrect.</b> "+q.ch[s.out][1]+AGAIN));
  },
  calc:function(q,s,c){
-  var chk=s.d?null:btn("chk","Check",function(){var v=parse(s.val);if(isNaN(v)){s.ask=1;repaint(q);return;}s.ask=0;s.n=(s.n||0)+1;
-   s.nOk=anyGood(v,[q.ans].concat(q.also||[]));s.uOk=s.u===q.unit;s.slip="";if(!s.nOk)(q.slips||[]).forEach(function(x){if(!s.slip&&Math.abs(v-x[0])<=Math.abs(x[0])*0.012)s.slip=x[1];});
+  var chk=s.d?null:btn("chk","Check",function(){var v=parse(s.val);s.tip="";if(isNaN(v)){s.ask=1;repaint(q);return;}s.ask=0;
+   var g=grade(v,s.val,[q.ans].concat(q.also||[]),3,q.wide);if(g.ask){s.ask=1;s.tip=g.ask;repaint(q);return;}s.n=(s.n||0)+1;s.nOk=g.ok;s.uOk=s.u===q.unit;s.slip="";if(!s.nOk)(q.slips||[]).forEach(function(x){if(!s.slip&&Math.abs(v-x[0])<=Math.abs(x[0])*0.012)s.slip=x[1];});
    if(s.nOk&&s.uOk){s.d=1;s.pts=credit(s.n);s.m2="ok";}else if(s.n>=2){s.d=1;s.m2="shown";}else s.m2="no";repaint(q);});
   if(chk)chk.disabled=!(s.val&&s.val.trim()&&s.u);head(q,c,chk);
   c.append(el("div","ins","Type the number and choose the unit."));var r=numberRow(q,s,chk,q.units);r.style.marginTop="8px";c.append(r);
@@ -236,8 +264,9 @@ var TYPES={
    if(readFactors(q,s).some(function(f){return !(f.v1>0&&f.v2>0);})){s.ask=1;repaint(q);return;}s.ask=0;
    s.ed=0;var r=checkSetup(q,s);s.n1=(s.n1||0)+1;s.bad=r.bad;s.msg=r.msg;
    if(r.ok){s.d1=1;s.p1=credit(s.n1);s.m1="ok";}else if(s.n1>=2){s.d1=1;s.p1=0;s.m1="shown";}else s.m1="no";repaint(q);});
-  else if(!s.d)chk=btn("chk","Check",function(){var v=parse(s.val);if(isNaN(v)){s.ask=1;repaint(q);return;}s.ask=0;s.n2=(s.n2||0)+1;
-   s.nOk=anyGood(v,answers(q,s));s.uOk=s.u===q.want;s.slip=!s.nOk&&powerSlip(v,answer(q))?"The digits are correct, but the power of 10 is not. Check how you entered "+M(sci(NA,3))+" in your calculator.":"";
+  else if(!s.d)chk=btn("chk","Check",function(){var v=parse(s.val);s.tip="";if(isNaN(v)){s.ask=1;repaint(q);return;}s.ask=0;
+   var g=grade(v,s.val,answers(q,s),keep(q.given[0]),function(){return wideAnswers(q,s);});if(g.ask){s.ask=1;s.tip=g.ask;repaint(q);return;}s.n2=(s.n2||0)+1;
+   s.nOk=g.ok;s.uOk=s.u===q.want;s.slip=!s.nOk&&powerSlip(v,answer(q))?"The digits are correct, but the power of 10 is not. Check how you entered "+M(sci(NA,3))+" in your calculator.":"";
    if(s.nOk&&s.uOk){s.d=1;s.pts=s.p1+credit(s.n2);s.m2="ok";}else if(s.n2>=2){s.d=1;s.pts=s.p1;s.m2="shown";}else s.m2="no";repaint(q);});
   if(chk)chk.disabled=s.d1?!(s.val&&s.val.trim()&&s.u):!full()||s.m1==="no"&&!s.ed;head(q,c,chk);
   c.append(el("div","stepn","<span>1</span> "+(q.pre?"Type the number that goes with each unit in the conversion factor.":q.n>1?"Fill in each conversion factor so that the units cancel.":"Fill in the conversion factor so that the units cancel.")));
@@ -338,7 +367,7 @@ function formulaHint(a,w){
 }
 function powerSlip(v,a){if(!v)return false;var r=v/a,k=Math.round(Math.log10(Math.abs(r)));return k!==0&&Math.abs(r/Math.pow(10,k)-1)<0.02;}
 function numberFeedback(q,s,c,hint,answer,explain){
- if(s.ask)c.append(fb("ask","Type only a number, such as 0.25 or 1.5 x 10^4."));
+ if(s.ask)c.append(fb("ask",s.tip||"Type only a number, such as 0.25 or 1.5 x 10^4."));
  else if(s.d)c.append(fb(s.m2==="ok"?"ok":"no",(s.m2==="ok"?"<b>Correct.</b> ":"<b>Incorrect.</b> The answer is "+M(answer)+". ")+explain));
  else if(s.m2==="no"||s.m2==="edit")c.append(fb("no","<b>Incorrect.</b> "+(!s.nOk?(s.uOk?"The unit is correct. ":"Check both the number and the unit. ")+(s.slip||hint):"The number is correct. Check the unit.")+AGAIN));
 }
@@ -402,7 +431,7 @@ function calculator(){
 }
 
 return {
- M:M,F:F,X:X,line:line,TIMES:TIMES,EQ:EQ,num:num,sci:sci,fm:fm,mm:mm,masses:masses,atoms:atoms,
+ M:M,F:F,X:X,line:line,TIMES:TIMES,EQ:EQ,num:num,sci:sci,fm:fm,mm:mm,masses:masses,percents:percents,atoms:atoms,
  start:function(o){
   C=o;KEY=o.page+"-v1";PROG="hw:"+o.page;LAST=o.parts.length+1;app=document.getElementById("main");nav=document.getElementById("nav");
   try{S=JSON.parse(localStorage.getItem(KEY))||fresh();}catch(e){S=fresh();}
@@ -411,6 +440,6 @@ return {
   var h=location.hash.slice(1);if(S.stu&&/^(redo|redo-missed|q\d+)$/.test(h)){try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}
    if(h==="redo"&&allDone())newNumbers();else if(h==="redo-missed"&&allDone())redoMissed();else if(/^q/.test(h))openQ(h.toUpperCase());}
  },
- test:{state:function(){return S;},Q:function(){return Q;},answer:answer,solution:solution,pairOf:pairOf,answers:answers,checkSetup:checkSetup,parse:parse,pretty:pretty,evaluate:evaluate,openQ:openQ,maxPts:maxPts}
+ test:{state:function(){return S;},Q:function(){return Q;},answer:answer,solution:solution,pairOf:pairOf,answers:answers,grade:grade,keep:keep,wideAnswers:wideAnswers,checkSetup:checkSetup,parse:parse,pretty:pretty,evaluate:evaluate,openQ:openQ,rebuild:build,maxPts:maxPts}
 };
 })();

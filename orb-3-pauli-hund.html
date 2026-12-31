@@ -47,7 +47,7 @@ select{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid #b9c1cf;
 .big{font-size:1.35rem}
 .small{font-size:.92rem;color:var(--muted)}
 table.teal{border-collapse:collapse;background:#fff;font-size:1rem}
-table.teal th{background:var(--teal);color:#fff;font-weight:600;padding:7px 12px;text-align:left}
+table.teal th{background:var(--teal);color:#fff;font-weight:600;padding:7px 12px;text-align:center;vertical-align:middle}
 table.teal td{padding:6px 12px;border-bottom:1px solid #fff}
 table.teal tr:nth-child(odd) td{background:#dcf0f5}
 table.teal tr:nth-child(even) td{background:#eef8fa}
@@ -103,7 +103,7 @@ table.teal tr:nth-child(even) td{background:#eef8fa}
 .grp .lbl{font-size:1.2rem;margin-top:2px;color:var(--ct,#111)}
 .lowhigh{display:flex;justify-content:space-between;font-size:.82rem;color:var(--muted);margin-top:4px}
 
-/* Bohr model */
+/* Bohr Model */
 .bohr .e-new{animation:pop .7s ease-out}
 @keyframes pop{0%{transform:scale(2.2);opacity:.2}100%{transform:scale(1);opacity:1}}
 .bohr .e-new,.bohr circle{transform-box:fill-box;transform-origin:center}
@@ -343,7 +343,7 @@ function fillBoxes(type, count) {
 /* In your notes: "Place 1 electron with a 'spin up' in each orbital of a subshell before pairing them up."
    true = single electrons must be spin up; false = any matching spin is accepted. */
 const SPIN_UP_FIRST = true;
-/* sublevel colors, the same on every page: s red, p blue, d green, f orange. SCT is for words. Energy levels are gray */
+/* subshell colors, the same on every page: s red, p blue, d green, f orange. SCT is for words. Energy levels are gray */
 const SC = { s: '#E00000', p: '#2E75D6', d: '#00B050', f: '#F28C28' };
 const SCT = { s: '#C40000', p: '#005EA3', d: '#00843C', f: '#B45F06' };
 const RING = '#56616a', INK = '#1b2328';
@@ -366,7 +366,7 @@ function obHTML(label, boxes, n, t) {
 function diagramHTML(rows) { return '<div>' + rows.map(r => obHTML(r[0], r[1])).join('') + '</div>'; }
 function shellCounts(cfg) { const sh = []; cfg.forEach(([s, c]) => { const n = +s[0]; sh[n - 1] = (sh[n - 1] || 0) + c; }); for (let i = 0; i < sh.length; i++) sh[i] = sh[i] || 0; return sh; }
 
-/* ===== Bohr model in the style of the class notes ===== */
+/* ===== Bohr Model in the style of the class notes ===== */
 /* nucleus: one proton and one neutron, each with its count (most abundant isotope), like AS.U3.nucleus */
 const MASSNO = [0,1,4,7,9,11,12,14,16,19,20,23,24,27,28,31,32,35,40,39,40,45,48,51,52,55,56,59,58,63,64,69,74,75,80,79,84,85,88,89,90,93,98,97,102,103,106,107,114,115,120,121,130,127,132,133,138,139,140,141,142,145,152,153,158,159,164,165,166,169,174,175,180,181,184,187,192,193,195,197,202,205,208,209,209,210,222,223,226,227,232,231,238];
 function nucleusSVG(Z) {
@@ -398,7 +398,7 @@ function bohrSVG(shells, opts) {
   });
   const Z = shells.reduce((a, b) => a + b, 0);
   h += nucleusSVG(Math.max(Z, opts.nucleusZ || 0), 6);
-  return '<svg class="bohr" viewBox="' + (-ext) + ' ' + (-ext) + ' ' + 2 * ext + ' ' + 2 * ext + '" role="img" aria-label="Bohr model with ' + shells.join('-') + ' electrons">' + h + '</svg>';
+  return '<svg class="bohr" viewBox="' + (-ext) + ' ' + (-ext) + ' ' + 2 * ext + ' ' + 2 * ext + '" role="img" aria-label="Bohr Model with ' + shells.join('-') + ' electrons">' + h + '</svg>';
 }
 
 /* ===== Orbital shapes (flat drawings on x/y/z axes, like the class notes) =====
@@ -624,10 +624,10 @@ function validateBoard(boxes, subs, want, o) {
   const t = subs.reduce((a, s) => a + cnt(s), 0);
   if (t !== want) return o.countMsg ? o.countMsg(t) : (t < want ? 'You placed ' + t + ' electrons. You need ' + want + '. Add ' + (want - t) + ' more.' : 'You placed ' + t + ' electrons, but you need only ' + want + '. Remove ' + (t - want) + '.');
   for (const s of subs) for (const arr of boxes[s]) if (arr.length === 2 && arr[0] === arr[1])
-    return '<b>Pauli exclusion principle:</b> two electrons in the same ' + s + ' orbital have the same spin. No two electrons can be exactly identical, so one must be spin up and the other spin down (↑↓).';
+    return '<b>Pauli Exclusion Principle:</b> two electrons in the same ' + s + ' orbital have the same spin. No two electrons can be exactly identical, so one must be spin up and the other spin down (↑↓).';
   if (o.aufbau !== false) for (let i = 0; i < subs.length; i++) {
     const s = subs[i]; if (cnt(s) < CAP[s[1]]) { const later = subs.slice(i + 1).find(x => cnt(x) > 0);
-      if (later) return '<b>Aufbau principle:</b> the ' + s + ' subshell is not full, but you put electrons in ' + later + ', which is higher in energy. Fill the lowest-energy subshells first.'; }
+      if (later) return '<b>Aufbau Principle:</b> the ' + s + ' subshell is not full, but you put electrons in ' + later + ', which is higher in energy. Fill the lowest-energy subshells first.'; }
   }
   for (const s of subs) {
     const e = cnt(s), k = NORB[s[1]]; if (!e) continue;
@@ -668,7 +668,7 @@ function makeArrowBoard(root, opts) {
   }
   function place(s, i, a) {
     if (locked) return; const arr = boxes[s][i];
-    if (arr.length >= 2) { msg('<div class="fb bad">That orbital already holds 2 electrons. Each orbital can hold a maximum of 2 electrons (Pauli exclusion principle).</div>'); return; }
+    if (arr.length >= 2) { msg('<div class="fb bad">That orbital already holds 2 electrons. Each orbital can hold a maximum of 2 electrons (Pauli Exclusion Principle).</div>'); return; }
     arr.push(a); msg(''); render(); opts.onChange && opts.onChange();
   }
   function setSel(a) { selected = a; root.querySelectorAll('.token').forEach(x => x.classList.toggle('sel', x.dataset.a === a)); }
@@ -715,7 +715,7 @@ document.getElementById('pauliEx').innerHTML =
 document.getElementById('hundFlow').innerHTML =
   '<div class="bo">' + bohrSVG([2, 8, 5]) + '<div class="orb" style="text-align:center">P</div></div>' +
   '<div>' + diagramHTML([['1s', ['ud']], ['2s', ['ud']], ['2p', ['ud', 'ud', 'ud']], ['3s', ['ud']], ['3p', ['u', 'u', 'u']]]) + '</div>' +
-  '<div class="callout">Note the 3 electrons belonging to the 3p subshell are placed in different orbitals. None of them are paired, according to Hund’s rule. The unpaired electrons must also have the same spin.</div>';
+  '<div class="callout">Note the 3 electrons belonging to the 3p subshell are placed in different orbitals. None of them are paired, according to Hund’s Rule. The unpaired electrons must also have the same spin.</div>';
 document.getElementById('hundEx').innerHTML =
   exHTML([['2p', ['ud', 'u', 'u']]], true, 'spread out, then pair') + exHTML([['2p', ['ud', 'ud', '']]], false, 'paired too early') + exHTML([['2p', ['ud', 'u', 'd']]], false, 'unpaired spins differ');
 
@@ -736,7 +736,7 @@ function pRender() {
   if (r.k === 'add') {
     q = r.st === 'ud' ? 'Another electron wants to enter this orbital. What happens?' : 'A second electron is entering this orbital. Which spin <b>must</b> it have?';
     btns = [['d', 'Spin down ' + arrowSVG('d', 22)], ['u', 'Spin up ' + arrowSVG('u', 22)], ['full', 'No room: the orbital is full']];
-  } else { q = 'Does this orbital follow the <b>Pauli exclusion principle</b>?'; btns = [['yes', '✔ Allowed'], ['no', '✘ Not allowed']]; }
+  } else { q = 'Does this orbital follow the <b>Pauli Exclusion Principle</b>?'; btns = [['yes', '✔ Allowed'], ['no', '✘ Not allowed']]; }
   document.getElementById('pq').innerHTML = q;
   document.getElementById('pbtns').innerHTML = btns.map(([v, l]) => '<button data-v="' + v + '">' + l + '</button>').join('');
   document.getElementById('pfb').innerHTML = ''; document.getElementById('pnext').classList.add('hidden');
@@ -781,7 +781,7 @@ const hfb = document.getElementById('hfb');
 const board = makeArrowBoard(document.getElementById('hboard'), { onMsg: h => hfb.innerHTML = h, onRender: () => { const [s, e] = HROUNDS[hi] || ['', 0]; const t = board ? board.total() : 0; const c = document.getElementById('hcount'); if (c) { c.textContent = t + ' / ' + e; c.style.color = t === e ? 'var(--good)' : t > e ? 'var(--bad)' : ''; } } });
 function hLoad() {
   const [s, e] = HROUNDS[hi]; hchecks = 0; hsolved = false;
-  document.getElementById('hq').innerHTML = 'Place <b>' + e + ' electrons</b> in the <b class="orb" style="color:' + SCT[s[1]] + '">' + s + '</b> subshell (' + NORB[s[1]] + ' degenerate orbitals) following Hund’s rule.';
+  document.getElementById('hq').innerHTML = 'Place <b>' + e + ' electrons</b> in the <b class="orb" style="color:' + SCT[s[1]] + '">' + s + '</b> subshell (' + NORB[s[1]] + ' degenerate orbitals) following Hund’s Rule.';
   board.setSubs([s]); hfb.innerHTML = '';
   ['hshow', 'hnext'].forEach(id => document.getElementById(id).classList.add('hidden'));
   document.getElementById('hcheck').disabled = false; document.getElementById('hclear').disabled = false;
@@ -806,12 +806,12 @@ document.getElementById('hshow').addEventListener('click', () => { const [s, e] 
 document.getElementById('hnext').addEventListener('click', () => {
   if (hi < HROUNDS.length - 1) { hi++; hLoad(); }
   else { hDone = true; document.getElementById('hnext').classList.add('hidden'); pDots(document.getElementById('hdots'), hres, -1);
-    hfb.innerHTML = '<div class="fb good">🎉 Hund’s rule game complete: ' + hres.filter(x => x).length + ' / ' + HROUNDS.length + ' on the first try.</div>'; refresh(); }
+    hfb.innerHTML = '<div class="fb good">🎉 Hund’s Rule game complete: ' + hres.filter(x => x).length + ' / ' + HROUNDS.length + ' on the first try.</div>'; refresh(); }
 });
 hLoad();
 
 /* ---- questions ---- */
-const RULES = ['Follows all the rules', 'Breaks the Aufbau principle', 'Breaks the Pauli exclusion principle', "Breaks Hund's rule"];
+const RULES = ['Follows all the rules', 'Breaks the Aufbau Principle', 'Breaks the Pauli Exclusion Principle', "Breaks Hund's rule"];
 const diagQ = (intro, rows, ans, why, hints) => ({ q: intro + '<div style="margin-top:8px">' + diagramHTML(rows) + '</div>', choices: RULES, answer: ans, why, hints });
 const quiz = makeQuiz(document.getElementById('quiz'), [
   diagQ('This diagram is meant to show <b>helium</b> (2 electrons).', [['1s', ['uu']]], 3, 'Two electrons in the same orbital must have opposite spins (↑↓).'),
@@ -819,18 +819,18 @@ const quiz = makeQuiz(document.getElementById('quiz'), [
   diagQ('This diagram is meant to show <b>oxygen</b> (8 electrons).', [['1s', ['ud']], ['2s', ['ud']], ['2p', ['ud', 'u', 'u']]], 1, 'Lower subshells are full, paired electrons have opposite spins, and the 2p electrons spread out before pairing.'),
   diagQ('This diagram is meant to show <b>nitrogen</b> (7 electrons).', [['1s', ['ud']], ['2s', ['ud']], ['2p', ['u', 'd', 'u']]], 4, "Hund's rule: the unpaired electrons in a subshell must all have the same spin."),
   { type: 'text', q: 'How many <b>unpaired</b> electrons does a nitrogen atom (1s² 2s² 2p³) have?', placeholder: 'Type a number', answerText: '3',
-    check: v => { const t = v.trim(); if (!t) return { empty: true }; const ok = +t === 3; return { ok, msg: ok ? '' : 'Draw the three 2p boxes and place 3 electrons using Hund’s rule. How many are alone in an orbital?' }; },
+    check: v => { const t = v.trim(); if (!t) return { empty: true }; const ok = +t === 3; return { ok, msg: ok ? '' : 'Draw the three 2p boxes and place 3 electrons using Hund’s Rule. How many are alone in an orbital?' }; },
     why: 'The three 2p electrons each occupy their own orbital, so all 3 are unpaired.' },
   { q: 'Degenerate orbitals are orbitals that', choices: ['have the same energy, like the three 2p orbitals', 'are in different energy levels', 'contain no electrons', 'can hold more than 2 electrons'], answer: 1,
     hints: { 2: 'Degenerate orbitals are in the same subshell.', 3: 'Degenerate describes energy, not how full the orbital is.', 4: 'Every orbital holds a maximum of 2 electrons.' }, why: 'Degenerate means same energy. All orbitals in one subshell are degenerate.' },
   { q: 'Two electrons occupy the same 3s orbital. Which statement must be true?', choices: ['One electron is spin up and the other is spin down.', 'Both electrons are spin up.', 'The electrons are in different subshells.', 'A third electron can also enter this orbital.'], answer: 1,
-    hints: { 2: 'Then the two electrons would be identical.', 3: 'A 3s orbital belongs to only one subshell.', 4: 'How many electrons can one orbital hold?' }, why: 'Pauli exclusion principle: electrons sharing an orbital must have opposite spins.' }
+    hints: { 2: 'Then the two electrons would be identical.', 3: 'A 3s orbital belongs to only one subshell.', 4: 'How many electrons can one orbital hold?' }, why: 'Pauli Exclusion Principle: electrons sharing an orbital must have opposite spins.' }
 ], () => refresh());
 const refresh = makeCompletion(document.getElementById('done'), 'RULE', 'Pauli & Hund', () => ({
   ready: quiz.allDone() && pDone && hDone, score: quiz.score() + pres.filter(x => x === true).length + hres.filter(x => x === true).length, total: quiz.total + PROUNDS.length + HROUNDS.length,
-  remaining: 'Finish Pauli Patrol, the Hund’s rule game, and all ' + quiz.total + ' questions to unlock your code.' }));
+  remaining: 'Finish Pauli Patrol, the Hund’s Rule game, and all ' + quiz.total + ' questions to unlock your code.' }));
 </script><script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=2a06cc40bc"></script>
+<script src="site.js?v=9fb8319b32"></script>
 <script>/* Wrap each h2 section of an orbital page into a notes card (teal tile + body), like the notes pages */
 (function(){
   var wrap=document.querySelector('.wrap'); if(!wrap) return;
