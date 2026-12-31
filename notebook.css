@@ -77,3 +77,4 @@
 @media print{body.snb-printing>*:not(#snb-print){display:none!important}body.snb-printing #snb-print{display:block;font-size:12pt;line-height:1.5;color:#000}
  #snb-print h1{font-size:22pt;margin:0 0 4pt}#snb-print h2{font-size:15pt;margin:14pt 0 6pt;padding-bottom:2pt;border-bottom:1.5pt solid #40bad2;break-after:avoid}#snb-print h3{font-size:12pt;margin:8pt 0 2pt;color:#0e5f72;break-after:avoid}#snb-print .nbk-v{padding:0;margin:0 0 8pt;break-inside:avoid}#snb-print .nbk-txt{break-inside:auto}
  #snb-print *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media (max-width:640px){.nbk-eh>[data-a="done"]{margin-left:auto}}

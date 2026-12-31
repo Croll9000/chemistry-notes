@@ -1701,7 +1701,7 @@ const OXS={1:"+1, −1",3:"+1",4:"+2",5:"+3",6:"−4, +2, +4",7:"−3, −2, −
 /* ---------------- files that load when they are first used ----------------
    A.need("calculator.js") resolves when the file is on the page. A file that the page already has is not loaded twice.
    The tags after ?v= are refreshed by builder-checks/versions.py */
-const FILES=["calculator.js?v=e8226d3ba8","notebook.js?v=ad9aae6b5f","notebook.css?v=8220757e71"], HOME=(document.currentScript&&document.currentScript.src||location.href).replace(/[^\/]*$/,""), got={};
+const FILES=["calculator.js?v=e8226d3ba8","notebook.js?v=e9a8813dba","notebook.css?v=b0c0c41346"], HOME=(document.currentScript&&document.currentScript.src||location.href).replace(/[^\/]*$/,""), got={};
 A.need=function(...names){ return names.reduce((p,n)=>p.then(()=>{ const f=n.replace(/\?.*/,""), url=FILES.find(x=>x.startsWith(f+"?"))||n, css=/\.css$/.test(f); if(got[f]) return got[f];
   const has=[...document.querySelectorAll(css?'link[rel="stylesheet"]':"script[src]")].some(e=>(e.href||e.src).replace(/[?#].*/,"").endsWith("/"+f)); if(has) return got[f]=Promise.resolve();
   return got[f]=new Promise((ok,no)=>{ const e=document.createElement(css?"link":"script"); if(css){ e.rel="stylesheet"; e.href=HOME+url; } else { e.src=HOME+url; e.async=false; } e.onload=()=>ok(); e.onerror=()=>{ delete got[f]; e.remove(); no(new Error(f)); }; document.head.append(e); }); }),Promise.resolve()); };

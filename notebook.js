@@ -12,7 +12,7 @@
      picks, pick                 optional: [[value, words], …] adds a menu, for a builder with a few versions. The choice is saved as s.pick
      live                        true when draw() needs to be on the page to lay itself out. It is printed as a picture then
    Most builders have pad(host, {state, onChange}) and figure(state), so an entry is a few lines. "ions" would be:
-     {k:"ions",name:"Ion",group:"Drawings",icon:"…",files:["ion-builder.js?v=0000000000"],mount:(h,s,ch)=>AS.SHELL.pad(h,{q:{type:"ions"},state:s,level:3,onChange:ch}),draw:(h,s)=>{ h.innerHTML=AS.SHELL.figure(s,{type:"ions"},3); },empty:s=>!s}
+     {k:"ions",name:"Ion",group:"Drawings",icon:"…",files:["builder-shell.js?v=0000000000","ion-builder.js?v=0000000000"],mount:(h,s,ch)=>AS.IONS.pad(h,{state:s,onChange:ch}),draw:(h,s)=>{ h.innerHTML=AS.IONS.figure(s); },empty:s=>!s}
 
    A note: {id, ts, pg:{slug,title}, sec, t, …}. t is "text" (text), "b" (a builder: k, s, q), "work" (a formula with its substitution and answer), "pic" (src, w, h, text), or "free" (an equation from an earlier version). */
 (function(){
