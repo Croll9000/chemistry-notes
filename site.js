@@ -14231,8 +14231,97 @@ A.fmtInlineEq=function(root){ (root||document).querySelectorAll(".note li,.note 
   const frag=document.createElement("span"); frag.innerHTML=out; head.forEach(k=>k.remove());
   const ref=kids[stop]||null; while(frag.firstChild) el.insertBefore(frag.firstChild,ref);
  }); };
-const go=()=>{ A.fmtInlineEq(); if(A.LOG_IEQ) console.log([...document.querySelectorAll('.note .mth')].map(e=>e.textContent).join(' | ')); };
+const go=()=>{ if(A.LOG_IEQ) console.log([...document.querySelectorAll('.note .mth')].map(e=>e.textContent).join(' | ')); };
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go();
+})();
+
+/* ===== every formula in the math font =====
+   .fm      a formula inside other words: slanted math font, 1.09 times the words around it, in their color
+   .fm-line a line that is only a formula: the whole line is in the math font at 20 px
+   .fm-chem a chemical formula inside math: upright
+   Runs on the page and on anything a lab, game or question adds later. Chemical equations (with an arrow), pictures and bonds such as C=O are left alone. */
+(function(){ const A=window.AS; if(!A) return;
+const SUB="\uE001", SUP="\uE002", FR="\uE003", VR="\uE004", NO="\uE009", IDX=`[${SUB}${SUP}₀-₉⁰¹²³⁴-⁹⁺⁻]*`, S="[ \\u00a0\\u2009]";
+const U="(?:°C|mmHg|torr|atm|kPa|Pa|MeV|eV|kcal|cal|kJ|J|mmol|mol|kg|mg|μg|g|mL|L|km|cm|mm|nm|μm|μs|pm|ms|ns|min|amu|ppm|M|m|s|h|y|K|V|N|C|u|Hz|W|bar)(?![A-Za-z])", UU=`${U}${SUP}?(?:[·/](?:\\(${U}${SUP}?(?:·${U}${SUP}?)*\\)|${U}${SUP}?))*`;
+const DG=`(?:${SUB}|[₀-₉]+)?`, CH=`(?<![A-Za-z])(?:[A-Z][a-z]?${DG}|\\((?:[A-Z][a-z]?${DG})+\\)${DG})+[${SUP}⁰-⁹⁺⁻]*(?![A-Za-z])`, NOUN="(?:gallons?|foot|feet|inch(?:es)?|moles?|bonds|(?:valence )?electrons|particles|molecules|atoms|Calories?)(?![A-Za-z])";
+const NUM=`(?<![\\d.])(?:\\d+(?:,\\d{3})*(?:\\.\\d+|\\.(?=${S}${U}|[)%]))?(?!\\d)…?|[½¼])`;
+const W="pH|pOH|pK|pKa|pKb|rate|slope|log|ln|constant|PV|nRT|RT|nF|DRT|PM|MV|KE|PE|mcT|mc|mH|kA|mv|iKm|iK|nT|kx|mx|nR|mMRT|force|yd|ft|mi";
+const LET=`(?:√?Δ?(?:${VR}|(?<![A-Za-z])(?:${W}|[A-Za-zℓχλνΣ])(?![A-Za-z]))°?${IDX})`;
+const ATOM=`(?:√?${NUM}${SUP}?(?:%|${S}(?:atoms|molecules)${S}${CH}|${S}${NOUN}|${S}${UU}(?:${S}${CH})?|${S}${VR}${IDX}|${S}?${CH})?|${LET}{1,6}|${CH}|${FR}|√\\((?:[^()\\[\\]=${NO}]|\\[[^\\]${NO}]*\\]){1,40}\\)|√?[([][^()\\[\\]=${NO}]{1,40}[)\\]]${IDX}|°C|(?<=[ \\u00a0])\\?(?:${S}${UU})?)`;
+const TERM=`[+−]?${ATOM}(?:(?:(?<=ln)${S}|${S}(?=ln${S}))?${ATOM})*`, OP=`(?:${S}+[=≈∝]${S}+|${S}*[+−×÷∝/]${S}*)`;
+const LONG="(?:(?<=^|[(·:;,.]|[·:;,.?][ \\u00a0])(?:[A-Z]?[a-z]+[ \\u00a0]){0,4}(?:[A-Z]?[a-z]{2,}|pressure|volume)[ \\u00a0](?:[×][ \\u00a0][a-z]+[ \\u00a0])?=[ \\u00a0](?="+`[+−]?(?:[\\d(${FR}]|ℓ)))?`;
+const RE=new RegExp(`${LONG}${TERM}(?:${OP}${TERM})*`,"g"), EQ=/[ \u00a0\u2009][=≈∝][ \u00a0\u2009]/;
+const LEFT=new RegExp(`${TERM}(?:${OP}${TERM})*${S}+=(?=${S}*(?:\uE005|$))`,"g");
+const SEG=new RegExp(`(?:[^.,:;?→⇌–=≈…·${NO}\uE005]|(?<=\\d)[.,](?=\\d)|(?<=[A-Z]|[A-Z].)[–=](?=[A-Z])|(?<=\\w)·(?=\\w)|=)+`,"g");
+const OK=new Set((W+"|and|or|to|per|in").split("|"));
+const UN=new RegExp(`^${U}$`);
+const words=s=>(s.replace(/[Δ°]/g," ").replace(new RegExp(NOUN,"g"),"").replace(/[₀-₉]+/g,"").match(/[A-Za-z]{2,}/g)||[]).every(w=>OK.has(w)||UN.test(w)||els(w));
+const SKIP="script,style,svg,textarea,select,input,title,math,.fm,.fm-line,.fbox,.mathbox,.iso,[contenteditable],[data-nofm]";
+const SYM=()=>SYM.s||(SYM.s=new Set(Object.values(A.EL||{}).map(e=>e&&e.sym).filter(Boolean)));
+const WORDS=new Set(["In","As","At","No","Pa","I","He","Be"]);
+/* all of the capitals and small letters are element symbols */
+function els(w){ const p=w.match(/[A-Z][a-z]?/g); return !!p&&p.join("")===w&&p.every(x=>SYM().has(x)); }
+const kind=k=>{ if(k.nodeType===3) return k.data; if(k.nodeType!==1) return ""; const t=k.tagName;
+  if(t==="SUB") return SUB; if(t==="SUP") return SUP; if(k.matches(".ssup")) return SUB;
+  if(k.matches(".mth,.wf,.cx-frac,.frac,.wrt")) return FR; if(k.matches("input,select,button,.inp,.slot,.da-slot,[role=button],[tabindex],[contenteditable]")) return "\uE005"; if(k.matches("b,strong,span:not([class])")&&![...k.children].some(c=>!/^SU[BP]$/.test(c.tagName))&&k.textContent.length<=22&&/^[\d.,+−()?%×·/ \u00a0°A-Za-z]+$/.test(k.textContent)&&/\d|\?/.test(k.textContent)&&words(k.textContent)) return FR; if(k.matches(".vr,.mv")||(t==="I"&&!k.children.length&&k.textContent.length<=3)) return k.textContent.length<=6?VR:NO; return NO; };
+const flat=el=>{ const m=[]; let s=""; el.childNodes.forEach(k=>{ const t=kind(k); for(let i=0;i<t.length;i++) m.push([k,k.nodeType===3?i:-1]); s+=t; }); return [s,m]; };
+const at=(r,m,i,end)=>{ const [k,o]=m[i]; if(end) o<0?r.setEndAfter(k):r.setEnd(k,o+1); else o<0?r.setStartBefore(k):r.setStart(k,o); };
+const wrap=(m,a,b,cls)=>{ const r=document.createRange(); at(r,m,a,false); at(r,m,b-1,true); const e=document.createElement("span"); e.className=cls; e.append(r.extractContents()); r.insertNode(e); return e; };
+const isMath=e=>/LippOps|Cambria/.test(getComputedStyle(e).fontFamily.split(",")[0]);
+/* chemical formulas inside math are upright */
+function chem(root){ const L=[root,...root.querySelectorAll("*")].filter(e=>!e.closest("svg,.fm-chem,.iso,input")&&[...e.childNodes].some(k=>k.nodeType===3&&/[A-Z]/.test(k.data)));
+  L.forEach(el=>{ const [s,m]=flat(el), re=new RegExp(`(?<![A-Za-zΔ])((?:\\(?[A-Z][a-z]?\\)?(?:${SUB}|[₀-₉]+)?)+)(${SUP}?)(?![A-Za-z])`,"g"), hit=[]; let x;
+    while(x=re.exec(s)){ let a=x.index, t=x[0], core=x[1]; if((core.match(/\(/g)||[]).length!==(core.match(/\)/g)||[]).length){ if(core[0]==="("&&!core.includes(")")){ a++; t=t.slice(1); core=core.slice(1); } else if(core.endsWith(")")&&!core.includes("(")){ t=t.slice(0,core.length-1); core=core.slice(0,-1); } else continue; }
+      const L=core.match(/[A-Z][a-z]?/g); if(!L||!L.every(q=>SYM().has(q))) continue;
+      const nodes=[...t].map((c,i)=>[c,m[a+i][0]]), num=nodes.filter(n=>n[0]===SUB).every(n=>/^(\d+|[nxy])$/.test(n[1].textContent)), ch=nodes.some(n=>n[0]===SUP&&/^\d*[+−]$/.test(n[1].textContent));
+      const before=s.slice(0,a), after=s.slice(a+t.length), unit=/(?:g|mol|moles|M|atoms?)[ \u00a0]$/.test(before), br=/\[$/.test(before)&&/^\]/.test(after);
+      if(!num) continue;
+      const vars=L.every(q=>/^[PVKMTCNFSHUWI]$/.test(q))&&!(L.includes("H")||L.length>1&&L.some(q=>/[CNFSI]/.test(q)))&&!(/^[NFSI]$/.test(L[0])&&core.includes(SUB));
+      if(L.length===1&&!/[\uE001₀-₉]/.test(core)&&!ch&&!unit&&!br&&!(/^[HO]$/.test(core)&&!before.trim()&&/^ = \d/.test(after))&&(L[0].length===1||WORDS.has(L[0]))) continue;
+      if(vars&&!ch&&!unit&&!br) continue;
+      hit.push([a,a+t.length]); }
+    hit.reverse().forEach(([a,b])=>wrap(m,a,b,"fm-chem")); }); }
+/* an unknown "?" is red */
+function ask(root){ const w=document.createTreeWalker(root,4), L=[]; let t; while(t=w.nextNode()) if(/(^|[= ])\?/.test(t.data)&&!t.parentElement.closest(".fm-q,.wo-q,button")) L.push(t);
+  L.forEach(t=>{ const i=t.data.search(/\?/), q=i?t.splitText(i):t; q.splitText(1); const e=document.createElement("span"); e.className="fm-q"; q.replaceWith(e); e.append(q); }); }
+const LINE=".pr-eq:not(.eq-main),.xl,.rel-eq,.rel-k,.calc-line,.id-eq,.pe-f,.p5-eq,.da-eqlist .e,.lr-eq.mth";
+const HALF=new RegExp(`^${S}*=${S}${TERM}(?:${OP}${TERM})*(?:${S}×${S}(?:meter|liter|gram))?${S}*$`);
+function one(el){ if(!el.isConnected||el.closest(SKIP)||isMath(el)) return;
+  const [s,m]=flat(el); if(!/=/.test(s)&&!EQ.test(s)&&!(el.matches(LINE)&&/=/.test(el.textContent))) return;
+  const all=el.textContent.trim();
+  if(el.matches(LINE)&&!el.closest(".fm-line")&&!/[→⇌]/.test(all)&&(el.matches(".id-eq,.p5-eq,.pr-eq")||!/[.:;](\s|$)/.test(all)&&!/[a-z]{3}.* (?:to|on|the|with) /.test(all))){ el.classList.add("fm-line"); chem(el); ask(el); return; }
+  /* a whole key fact in words (q of the solid = −q of the water), or the second half of a formula (= 1 × 10⁻³ m) */
+  if((el.matches(".kr,.mm-t")&&/^[^.,:;→⇌]* = [^.,:;→⇌=]*$/.test(all)&&!s.includes(NO))||(HALF.test(s)&&words(s.replace(/meter|liter|gram/,"")))){ const e=wrap(m,0,s.length,"fm"); chem(e); ask(e); return; }
+  const hit=[]; let x; RE.lastIndex=0; while(x=RE.exec(s)){ let a=x.index,b=a+x[0].length; if(!x[0]){ RE.lastIndex++; continue; } if(a===0&&/^\([1-4]\)/.test(s)&&el.closest(".choice,.choices,li,button")) a=3; const w=/^[A-Z]?[a-z]{3,}/.test(x[0])||/^[A-Z]?[a-z]+[ \u00a0][a-z]/.test(x[0]); while(/[ \u00a0\u2009]/.test(s[b-1])) b--; if(/\d/.test(s[b-1])&&/^[+−](?![ \u00a0\d])/.test(s.slice(b))) b++; const t=s.slice(a,b);
+    if(s[a]===SUB||s[a]===SUP||!EQ.test(t)||!words(w?t.slice(t.search(/=/)):t)) continue;
+    if(/\d[spdf][ \u00a0]?$/.test(s.slice(0,a))||/ a$/.test(t)&&/^[ \u00a0][a-z]/.test(s.slice(b))||/[A-Z]{2} $/.test(s.slice(0,a))||(/^\([a-z]/i.test(t)&&/[a-z]{3}[ \u00a0]$/.test(s.slice(0,a)))||/^ sig fig/.test(s.slice(b))) continue;
+    if(/[=≈∝+×−→⇌][ \u00a0\u2009]*$/.test(s.slice(0,a))||/^[ \u00a0\u2009]*[=≈∝×→⇌]/.test(s.slice(b))) continue;
+    if((t.match(/[([]/g)||[]).length!==(t.match(/[)\]]/g)||[]).length) continue;
+    hit.push([a,b]); }
+  /* a formula made of words, such as % yield = (fraction) × 100 */
+  for(const p of s.matchAll(SEG)){ let a=p.index, t=p[0]; if(!EQ.test(t)||!(t.includes(FR)||/[ \u00a0][+−×][ \u00a0]/.test(t)||/^ ?mass of reactants/i.test(t))) continue;
+    const q0=a+t.search(EQ)+1, on=hit.find(h=>h[0]<=q0&&h[1]>q0); if(on&&!/[+−×÷%][ \u00a0]*$/.test(s.slice(a,on[0]))&&!/^[ \u00a0]*[=≈+×−]/.test(s.slice(on[1]))) continue;
+    const c=[...t.slice(0,t.search(EQ)).matchAll(/(?<![A-Za-z])(?:we|take|since|that|so|is|are|gives|use|and|then|to|when|where|because|calculate|find|write|using|into) (?:the )?/gi)].pop(); if(c){ a+=c.index+c[0].length; t=t.slice(c.index+c[0].length); }
+    const n=(q,re)=>(q.match(re)||[]).length, op=q=>n(q,/\(/g)-n(q,/\)/g);
+    while(/^[ \u00a0]/.test(t)||(t[0]==="("&&op(t)>0)){ a++; t=t.slice(1); } while(/[ \u00a0]$/.test(t)||(t.endsWith(")")&&op(t)<0)) t=t.slice(0,-1);
+    if(!/^[A-Za-z%ΔΣ\d(]/.test(t)||!EQ.test(t)||op(t)||t.split(/[=+×−]/).some((q,i)=>i&&!q.trim()||q.trim().split(/\s+/).length>8)) continue;
+    const b=a+t.length; if(hit.some(h=>h[0]<=a&&h[1]>=b)) continue; for(let i=hit.length;i--;) if(hit[i][0]<b&&hit[i][1]>a) hit.splice(i,1); hit.push([a,b]); }
+  hit.forEach(h=>{ const u=/^[ \u00a0]*[+−×](?=[ \u00a0]*(?:\uE005|$))/.exec(s.slice(h[1])); if(u) h[1]+=u[0].length; });
+  /* the rest of a formula after a blank inside it: q = m[ ]ΔT */
+  hit.slice().forEach(h=>{ const u=new RegExp(`^\uE005(${TERM}(?:${OP}${TERM})*)`).exec(s.slice(h[1])); if(u&&words(u[1])) hit.push([h[1]+1,h[1]+u[0].length]); });
+  LEFT.lastIndex=0; while(x=LEFT.exec(s)){ const a=x.index,b=a+x[0].length; if(words(x[0])&&!hit.some(h=>h[0]<b&&h[1]>a)){ hit.push([a,b]); const u=new RegExp(`^${S}*\uE005(${S}*)(${UU})`).exec(s.slice(b)); if(u){ const q=b+u[0].length-u[2].length; hit.push([q,q+u[2].length]); } } }
+  hit.sort((p,q)=>p[0]-q[0]).reverse().forEach(([a,b])=>{ const e=wrap(m,a,b,"fm"); chem(e); ask(e); }); }
+const MATH=".fbox,.fbox~.mathbox,.eq-main.eq-f,.note .mth,.lab .mth,.wo-do";
+function run(root){ if(!root||root.nodeType!==1||!root.isConnected) return; const P=new Set(), w=document.createTreeWalker(root,4); let t; while(t=w.nextNode()) if(/[=≈∝]/.test(t.data)) P.add(t.parentElement);
+  root.querySelectorAll(LINE).forEach(e=>P.add(e)); if(root.matches(LINE)) P.add(root); P.forEach(one);
+  root.querySelectorAll(MATH).forEach(e=>{ if(!e.closest("svg")) chem(e); }); if(root.matches(MATH)) chem(root); }
+A.fmtMath=run;
+/* the few pages without site.css */
+const css=()=>{ if(document.querySelector('link[href*="site.css"]')) return; const e=document.createElement("style"); e.textContent='.fm,.fm-line{font-family:var(--f-math,Cambria,Caladea,serif);font-style:italic;font-size:1.09em}.fm-chem{font-style:normal}.fm-q{color:#C40000}'; document.head.append(e); };
+const start=()=>{ css(); run(document.body); let busy=false;
+  new MutationObserver(R=>{ if(busy) return; busy=true; const S=new Set(); R.forEach(r=>{ if(r.type==="characterData"){ if(r.target.parentElement) S.add(r.target.parentElement); } else r.addedNodes.forEach(n=>{ const e=n.nodeType===1?n:n.parentElement; if(e) S.add(e); }); });
+    S.forEach(e=>{ if(e.isConnected&&!e.closest("svg")) run(e); }); busy=false; }).observe(document.body,{childList:true,subtree:true}); };
+if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",start); else start();
 })();
 
 /* ===== common49: Unit 8 figures from the Nov 15 PowerPoint (Dalton's Law, mole fractions) ===== */
