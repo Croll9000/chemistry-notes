@@ -4272,6 +4272,8 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 
 /* the hint above the launcher keeps room for two lines, so the picture does not move under the finger while a student aims */
 @media (max-width:700px){.lab .rx-step,.rx-step{min-height:3.5em}}
+/* Keep the Food Fresh on a narrow screen: while students place the dishes, the dishes sit right under the kitchen */
+@media (max-width:860px){.fl3.fl3-set{display:flex;flex-direction:column}.fl3-set>.fl3-main:has(.fl3-scene){display:contents}.fl3-set>.fl3-main:has(.fl3-scene)~*{order:4}.fl3-set>.fl3-main:has(.fl3-scene)+.fl3-card{order:1}.fl3-set .fl3-side{order:2;margin-top:12px}}
 /* a wide picture on a phone keeps its words large enough to read and swipes sideways */
 @media (max-width:560px){
 .sw-pic{overflow-x:auto!important;max-width:100%}
