@@ -4309,7 +4309,7 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 /* pictures in the notes: at most 440 px tall and 760 px wide, with 24 px above and below. A few drawings with small words keep their size, because their words would be too small to read */
 .note .prose .pr-in:not(.wide-r),.note .prose .rw.pr-in:not(.wide-r){margin-block:24px}
 .note>.body>.t7-fig,.note .prose>.t7-fig:not(.wide-r){margin-block:24px}
-.note :is(.pr-in,.t7-fig):not(#em-chart,#salt-art,#grp-art,#steps-art,#dh-art,#fuel-art,#uf-ranges,#rate-art,#pd-art,#water-art,#map-art,#imf-art,#nb-pt,#mc-art,#per-art) svg{max-height:440px;max-width:min(100%,760px)!important}
+@media(min-width:561px){.note :is(.pr-in,.t7-fig):not(#em-chart,#salt-art,#grp-art,#steps-art,#dh-art,#fuel-art,#uf-ranges,#rate-art,#pd-art,#water-art,#map-art,#imf-art,#nb-pt,#mc-art,#per-art) svg{max-height:440px;max-width:min(100%,760px)!important}}
 /* up to three photos side by side, and four or more in two rows. Every photo is 4 wide by 3 tall */
 .note .photos{gap:16px;margin:24px auto}.note .photos figure{width:min(320px,(100% - 32px)/3);padding:8px}
 .note .photos:has(>figure:nth-child(4):last-child){max-width:656px!important}.note .photos:has(>figure:nth-child(4):last-child) figure{width:min(320px,(100% - 16px)/2)}
