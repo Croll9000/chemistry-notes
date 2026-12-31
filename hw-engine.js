@@ -8,6 +8,8 @@
      parts      [[title, words under it, html of a reading for a cluster (optional)], ...]
      topics     {name: [notes page, title of that page]}
      questions  function(t) that returns the list of questions with number set t (0, 1 or 2)
+     leave      ["Q5", "Q9"]: questions to leave out, for a shorter assignment (optional). The rest are numbered again.
+   In intro and parts, {n} becomes how many questions there are, and {Q14} the number that question 14 has now.
 
    Every question has id "Q1", part, level "Easy", "Medium" or "Hard", topic, type and stem.
      mc       ch: [[words, feedback], ...] with the correct choice first, order: "1302" (where each choice goes), ex. fig, stem2, g2 (two columns)
@@ -23,6 +25,8 @@
      dot      q: a question for AS.DOT.check (see lewis-builder.js), such as {want:["H2O"]}, at: where each molecule goes in the correct drawing, ex
      build    q: a question for AS.BUILD (see answer-builders.js, which needs atom-base.js here), lv: 1, 2 or 3, ex
      graph    q: a question for AS.GRAPH (see graph-builder.js), ex. Each part of the graph is worth 1 point.
+              With q.curve, it is a heating, cooling or titration curve (see curve-builder.js), and pts is the number of graded parts.
+     pe       q: a question for AS.PE (see pe-builder.js), ex. Students draw a potential energy diagram.
      write    parts: [key points], sample. The student writes, then compares. It is not graded. */
 var HW=(function(){
 "use strict";
@@ -178,8 +182,9 @@ function btn(c,h,f){var b=el("button",c,h);b.type="button";b.onclick=f;return b;
 function fresh(){return{stu:null,set:0,try:1,part:0,q:{},t:0,last:0,qs:{},res:{}};}
 function st(id){return S.q[id]||(S.q[id]={});}
 /* each question can come from a different set, so missed questions can be redone with new numbers */
-function build(){var all=[0,1,2].map(C.questions);Q=all[S.set].map(function(q,i){var t=S.qs[q.id];return all[t==null?S.set:t][i];});}
-function maxPts(q){return q.pts||(q.type==="graph"?4-(q.q.given||[]).length:{mc:1,calc:1,balance:1,formula:1,setup:2,model:2,table:2,dot:2,build:2,write:0}[q.type]);}
+function build(){var all=[0,1,2].map(C.questions);Q=all[S.set].map(function(q,i){var t=S.qs[q.id];return all[t==null?S.set:t][i];}).filter(function(q){return (C.leave||[]).indexOf(q.id)<0;});}
+function fill(h){return String(h).replace(/\{(n|Q\d+)\}/g,function(_,k){if(k==="n")return Q.length;var i=Q.map(function(q){return q.id;}).indexOf(k);return i<0?k.slice(1):i+1;});}
+function maxPts(q){return q.pts||(q.type==="graph"?4-(q.q.given||[]).length:{mc:1,calc:1,balance:1,formula:1,setup:2,model:2,table:2,dot:2,build:2,pe:2,write:0}[q.type]);}
 function qDone(q){return !!st(q.id).d;}
 function qPts(q){return st(q.id).pts||0;}
 function total(){return Q.reduce(function(a,q){return a+qPts(q);},0);}
@@ -187,7 +192,7 @@ function possible(){return Q.reduce(function(a,q){return a+maxPts(q);},0);}
 function credit(n){return n===1?1:n===2?SECOND_TRY:0;}
 function missed(){return Q.filter(function(q){return qDone(q)&&qPts(q)<maxPts(q);});}
 function allDone(){return Q.every(qDone);}
-function n(q){return Number(q.id.slice(1));}
+function n(q){var i=Q.map(function(x){return x.id;}).indexOf(q.id);return i<0?Number(q.id.slice(1)):i+1;}
 function brief(q){return String(q.stem).replace(/<span class="pts">.*?<\/span>/g,"").replace(/<table[\s\S]*?<\/table>/g," ").replace(/<span class="scroll".*?<\/span><\/span>/g," $& ").replace(/<(?!\/?su[pb]>)[^>]+>/g,"");}
 function save(){
  if(!S.stu)return;
@@ -209,12 +214,12 @@ function paint(){
  paintNav();app.innerHTML="";
  if(!S.stu)return start0();
  if(S.part===LAST)return finish();
- var p=C.parts[S.part-1];app.append(el("div","band","Part "+S.part+": "+p[0]),el("div","bandp",p[1]));if(p[2])app.append(el("div","read",p[2]));
+ var p=C.parts[S.part-1];app.append(el("div","band","Part "+S.part+": "+p[0]),el("div","bandp",fill(p[1])));if(p[2])app.append(el("div","read",p[2]));
  Q.filter(function(q){return q.part===S.part;}).forEach(function(q){app.append(card(q));});
  var f=el("div","foot");f.append(S.part>1?btn("plain","\u2190 Back",function(){go(S.part-1);}):el("span"),btn("big",S.part<LAST-1?"Next part \u2192":"Finish \u2192",function(){go(S.part+1);}));app.append(f);
 }
 function start0(){
- var c=el("div","card");c.append(el("p","",C.intro));
+ var c=el("div","card");c.append(el("p","",fill(C.intro)));
  c.append(btn("big","Start",function(){S=fresh();S.stu={};S.set=Math.floor(Math.random()*3);build();go(1);}));app.append(c);
 }
 function repaint(q){save();var o=document.getElementById("c-"+q.id);if(o)o.replaceWith(card(q));paintNav();}
@@ -394,17 +399,24 @@ var TYPES={
   grade:function(){return s.dr?AS.BUILD.grade(q.q,s.dr,q.lv):{wait:1,msg:q.q.type==="bohr"?"Add particles to the model first.":"Write the equation first."};},
   show:function(h,mine){h.innerHTML=AS.BUILD.figure(mine?s.dr:AS.BUILD.build(q.q,q.lv),q.q,q.lv);h.classList.add("bld");},
   pad:function(h,on){AS.BUILD.pad(h,{q:q.q,state:s.dr,onChange:on,level:q.lv});}});},
+ pe:function(q,s,c){drawing(q,s,c,{on:window.AS&&AS.PE,word:"diagram",
+  grade:function(){return s.dr?AS.PE.grade(q.q,s.dr):{wait:1,msg:"Draw the diagram first."};},
+  show:function(h,mine){h.innerHTML=AS.PE.figure(mine?s.dr:AS.PE.build(q.q),{scale:q.q.scale});},
+  pad:function(h,on){AS.PE.pad(h,{state:s.dr,onChange:on,scale:q.q.scale,lock:q.q.lock,axes:q.q.axes,start:q.q.start});}});},
  graph:function(q,s,c){
   var P=window.AS&&AS.GRAPH,api=null,of=maxPts(q),chk=s.d||!P?null:btn("chk","Check",function(){
-   if(api)s.dr=api.value();if(!s.dr||!(s.dr.pts||[]).length&&!(s.dr.sc&&(s.dr.sc.x||s.dr.sc.y))){s.ask=1;repaint(q);return;}
-   var r=AS.GRAPH.grade(q.q,s.dr);s.ask=0;s.n=(s.n||0)+1;s.ed=0;s.rows=r.rows.map(function(x){return[x.name,x.ok?1:0,x.say];});
+   if(api)s.dr=api.value();if(!s.dr||(q.q.curve?!(s.dr.p||[]).length:!(s.dr.pts||[]).length&&!(s.dr.sc&&(s.dr.sc.x||s.dr.sc.y)))){s.ask=1;repaint(q);return;}
+   var r=q.q.curve?AS.GRAPH.gradeCurve(q.q,s.dr):AS.GRAPH.grade(q.q,s.dr),todo=q.q.curve?r.rows.filter(function(x){return x.todo;}):[];
+   /* a part of a curve that is still missing gets a prompt, which does not use up a try */
+   if(todo.length){s.ask=1;s.tip=todo[0].say;repaint(q);return;}
+   s.ask=0;s.tip="";s.n=(s.n||0)+1;s.ed=0;s.rows=r.rows.map(function(x){return[x.name,x.ok?1:0,x.say];});
    if(s.n===1)s.p1=r.score;if(r.score>=of||s.n>=2){s.d=1;s.pts=s.n===1?r.score:s.p1+Math.max(0,r.score-s.p1)*SECOND_TRY;s.m=r.score>=of?"ok":"shown";}else s.m="no";repaint(q);});
   if(chk)chk.disabled=s.m==="no"&&!s.ed;head(q,c,chk);
   if(!P){c.append(fb("ask","The graph did not load. Refresh the page to try again."));return;}
   var h=el("div","pad"),o={},k;c.append(h);for(k in q.q)o[k]=q.q[k];o.check=false;o.onChange=function(v){if(s.d)return;s.dr=v;s.ed=1;s.ask=0;chk.disabled=false;save();};
-  requestAnimationFrame(function(){api=AS.GRAPH.build(h,o);if(s.dr)api.set(s.dr);if(s.d){h.inert=true;h.classList.add("still");if(s.m==="shown")api.grade(true);}});
+  requestAnimationFrame(function(){api=AS.GRAPH.build(h,o);if(s.dr)api.set(s.dr);if(s.d){h.inert=true;h.classList.add("still");if(s.m==="shown"){api.grade(true);if(q.q.curve){var m=el("div","pad still"),y={},j;for(j in o)y[j]=o[j];y.onChange=null;m.inert=true;h.after(el("div","ins","<b>A correct curve</b>"),m);AS.GRAPH.build(m,y).set(AS.GRAPH.curveAnswer(q.q));}}}});
   function list(){return "<ul>"+s.rows.map(function(x){return "<li>"+(x[1]?"\u2713 ":"<b>\u2717</b> ")+"<b>"+x[0]+":</b> "+x[2]+"</li>";}).join("")+"</ul>";}
-  if(s.ask)c.append(fb("ask","Plot your points on the graph first."));
+  if(s.ask)c.append(fb("ask",s.tip||(q.q.curve?"Draw the curve first.":"Plot your points on the graph first.")));
   else if(s.m==="ok")c.append(fb("ok","<b>Correct.</b> "+ex(q)));
   else if(s.m==="shown")c.append(fb("no","<b>"+s.rows.filter(function(x){return x[1];}).length+" of "+of+" parts are correct.</b>"+list()+ex(q)));
   else if(s.m==="no")c.append(fb("no","<b>"+s.rows.filter(function(x){return x[1];}).length+" of "+of+" parts are correct.</b>"+list()+AGAIN));
@@ -506,7 +518,7 @@ function finish(){
  if(m.length)r.append(btn("plain","Redo missed questions",redoMissed));
  r.append(btn("plain","Redo all questions",newNumbers),b);c.append(r);app.append(c);
 }
-function results(){return document.querySelector("h1").textContent+"\nScore: "+total()+" / "+possible()+" ("+pct()+"%)\n"+new Date().toLocaleString()+"\n\n"+Q.filter(maxPts).map(function(q){return q.id+": "+qPts(q)+" / "+maxPts(q);}).join("\n");}
+function results(){return document.querySelector("h1").textContent+"\nScore: "+total()+" / "+possible()+" ("+pct()+"%)\n"+new Date().toLocaleString()+"\n\n"+Q.filter(maxPts).map(function(q){return"Q"+n(q)+": "+qPts(q)+" / "+maxPts(q);}).join("\n");}
 function copyText(t,done){
  function old(){var a=el("textarea"),ok=false;a.value=t;a.style.cssText="position:fixed;top:0;opacity:0";document.body.append(a);a.select();try{ok=document.execCommand("copy");}catch(e){}a.remove();done(ok);}
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){done(true);},old);else old();
