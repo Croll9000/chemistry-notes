@@ -96,3 +96,5 @@
 /* phase-lab.js */
 @media(max-width:760px){.ph-rows.ph-rows{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .ph-c{display:flex;flex-direction:column;align-items:center;justify-content:space-between}.ph-c p{margin:4px 0;font-size:17px;line-height:1.35}.ph-c .lv-box{width:100%;box-sizing:border-box}.ph-p{height:150px;display:flex;align-items:flex-end;justify-content:center}
+/* saturate-lab.js */
+@media(max-width:560px){.sa-t.sa-t th,.sa-t.sa-t td{padding:8px 5px;font-size:15px}}
