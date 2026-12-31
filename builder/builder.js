@@ -6,7 +6,7 @@
 "use strict";
 /* the teacher code is checked against this SHA-256 hash (a deterrent, not real security) */
 const PASS_SHA="22b098870a5404367538814101edc9dd95aaa108c8193699bda0dce58c3a1296";
-const VER="ng26";
+const VER="ng27";
 const $=s=>document.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 /* house style: key phrases rotate red, blue, green, purple, orange */
 const KEYS=["FF0000","0070C0","00B050","7030A0","E07B00"], TEAL="40BAD2", PURPLE="7030A0", BLUE="0070C0", BODY="595959";
@@ -142,7 +142,7 @@ function save(blob,name){ const a=document.createElement("a"); a.href=URL.create
 /* ---------------- pictures ---------------- */
 /* figures: one bundle per page, builder/pics/<page>.bin (4-byte length, JSON index, WebP pictures). Photos: read from the website page itself. */
 const BUN={}, PHOTO={}, PNG={};
-const slugOf=f=>f.replace(/-s\d+$/,"");
+const slugOf=f=>f.replace(/-(s\d+|lc)$/,"");
 const bundle=slug=>BUN[slug]||(BUN[slug]=fetch(`builder/pics/${slug}.bin?v=${VER}`).then(r=>{ if(!r.ok) throw new Error("a picture file is missing ("+slug+")"); return r.arrayBuffer(); }).then(b=>{ const n=new DataView(b).getUint32(0,true); return {ix:JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),b,o:4+n}; }));
 async function loadImg(src){ const im=new Image(); im.src=src; await im.decode(); return im; }
 /* the picture as {data:Uint8Array, ext, url}; Word and PowerPoint cannot read WebP, so figures are redrawn as PNG and photos as JPEG */
@@ -377,7 +377,10 @@ async function makePptx(){ const Z=await JSZip.loadAsync(await (await fetch("bui
         const rx=X0+LW+6, rw=RW; let my=y+(o.h-o.mh)/2+2; if(o.g){ inner+=PIC(S,o.g.p,rx+(rw-o.g.w)/2,my,o.g.w,o.g.h,o.g.alt); my+=o.g.h+6; } if(o.mp){ inner+=PIC(S,o.mp.p,rx+(rw-o.mp.w)/2,my,o.mp.w,o.mp.h,o.mp.alt); my+=o.mp.h+6; } if(o.mt){ inner+=TB(S,{name:`Step ${i+j+1} math`,x:rx,y:my-2,w:rw,h:o.mt.h,paras:[{r:o.mt.r,al:"ctr",sz:o.mt.fs,o:{math:1}}]}); my+=o.mt.h; }
         let tbl=""; if(o.T) tbl=TBL(S,o.rows,rx+(rw-o.T.w)/2,my,rw,o.T); const g=GRP(S,`Step ${i+j+1}`,X0,y0,W0,GAP+o.h,inner); S.sh.push(g.xml); const ids=[g.id]; if(tbl){ S.sh.push(tbl); ids.push(S.id-1); } S.clicks.push(ids); y+=o.h; }
       i+=n; } };
-  const questionSlide=async(x,q,n)=>{ const S=content([{x:x.page.title}],false); let y=CY0; const stem=[{x:n+". ",b:1}].concat(q.s), sh=lineCount(stem,20,CW-12)*24.5+8; S.sh.push(TB(S,{name:"Question",x:CX0,y,w:CW,h:sh,paras:[{r:stem,sz:20}],anchor:"t"})); y+=sh+6;
+  const questionSlide=async(x,q,n)=>{ const S=content([{x:x.page.title}],false); let y=CY0; const stem=[{x:n+". ",b:1}].concat(q.s), low=(q.c&&!q.c.some(c=>c.f)?q.c.reduce((h,c)=>h+lineCount(c.r,18,CW-60)*22+7,8):0)+(q.f&&q.f.length?98:0)+lineCount([{x:"Answer: "}].concat(answer(q)),16,CW-20)*19.6+12;
+    /* a long question is set in smaller type when the choices would otherwise run under the answer box */
+    let qs=20, sh; for(;;qs--){ sh=lineCount(stem,qs,CW-12)*qs*1.225+8; if(qs<=14||CY0+sh+6+low<=534) break; }
+    S.sh.push(TB(S,{name:"Question",x:CX0,y,w:CW,h:sh,paras:[{r:stem,sz:qs}],anchor:"t"})); y+=sh+6;
     if(q.c&&q.c.some(c=>c.r&&hasFr(c.r))) q=Object.assign({},q,{c:await Promise.all(q.c.map(async c=>{ if(!c.r||!hasFr(c.r)) return c; const p=await mathPic(c.r,20,250); return {f:"math",pic:p,w:p.w,h:p.h,alt:uni(c.r)}; }))});
     const picC=q.c&&q.c.some(c=>c.f), ans=answer(q), afs=16, ah=lineCount([{x:"Answer: "}].concat(ans),afs,CW-20)*19.6+12; const chH=q.c?(picC?Math.min(210,2*Math.min(105,Math.max(...q.c.map(c=>(c.h||30)*FIG+6)))):q.c.reduce((a,c)=>a+lineCount(c.r,18,CW-60)*22+7,0)):0;
     let room=Math.max(90,CY0+CH+46-y-chH-ah-12); for(const f of q.f||[]){ if(f.t==="table"){ const T=tableSize(f.rows,CW); S.sh.push(TBL(S,f.rows,CX0+(CW-T.w)/2,y,CW,T)); y+=T.h+8; room-=T.h; } else { const k=Math.min(1.1,CW/f.w,room/f.h/(q.f.length)); S.sh.push(PIC(S,await picture(f),CX0+(CW-f.w*k)/2,y,f.w*k,f.h*k,f.alt)); y+=f.h*k+8; } }
