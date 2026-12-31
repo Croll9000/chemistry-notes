@@ -18,7 +18,8 @@
      balance  left, right: [formulas], ans: [coefficients], ex
      model    q: a question for AS.PBOX (see particle-builder.js), ex
      formula  ans: the formula, or [several], slips: [[formula, hint], ...], hint, ex. Students type C2H6 and the page makes the subscripts. The order of the elements does not matter.
-     table    cols: [headings], rows: [[words or box, ...], ...], head: true when the first column holds headings, ex. A box is {k: "int", "num", "text", "formula" or "ion", ans, slips, hint, w: width}; see judge().
+     table    cols: [headings], rows: [[words or box, ...], ...], head: true when the first column holds headings, ex. A box is {k: "int", "num", "chg", "text", "formula" or "ion", ans, slips, hint, w: width}; see judge().
+              A cell can also hold words with several boxes in them, such as a setup or a symbol: {t: "{0} \u2212 {1} = {2}", b: [box, box, box]}. See nuc() for an isotope symbol.
               Correct boxes lock. The others get a second try for half credit. A spelling mistake gets a prompt.
      dot      q: a question for AS.DOT.check (see lewis-builder.js), such as {want:["H2O"]}, at: where each molecule goes in the correct drawing, ex
      build    q: a question for AS.BUILD (see answer-builders.js, which needs atom-base.js here), lv: 1, 2 or 3, ex
@@ -371,15 +372,19 @@ var TYPES={
    repaint(q);});
   if(chk)chk.disabled=!full()||s.m==="no"&&!s.ed;head(q,c,chk);
   if(q.ins!=="")c.append(el("div","ins",q.ins||"Type your answers in the table."));
-  var w=el("div","scroll ftw"),t=el("table","ft"+(q.head?" side":"")),r0=el("tr");
-  q.cols.forEach(function(h){r0.append(el("th","",h));});t.append(r0);
-  q.rows.forEach(function(row,i){var tr=el("tr");row.forEach(function(x,j){
-   if(typeof x!=="object"){tr.append(el(j||!q.head?"td":"th","",x));return;}
-   var id=i+"-"+j,td=el("td"),k=s.k[id],bad=!k&&s.m&&s.m!=="ok"&&!s.ed,v=box(s.v[id],strip(q.cols[j])+(typeof row[0]==="string"?", "+strip(row[0]):""),function(y){s.v[id]=y;if(s.m==="no"&&!s.ed){s.ed=1;c.querySelectorAll("input.no").forEach(function(z){z.classList.remove("no");});}if(s.ask){s.ask="";s.at="";var f=c.querySelector(".fb.ask");if(f)f.remove();v.classList.remove("ask");}if(chk)chk.disabled=!full();save();});
+  function place1(id,x,say){
+   var o=el("span","bx"),k=s.k[id],bad=!k&&s.m&&s.m!=="ok"&&!s.ed,v=box(s.v[id],say,function(y){s.v[id]=y;if(s.m==="no"&&!s.ed){s.ed=1;c.querySelectorAll("input.no").forEach(function(z){z.classList.remove("no");});}if(s.ask){s.ask="";s.at="";var f=c.querySelector(".fb.ask");if(f)f.remove();v.classList.remove("ask");}if(chk)chk.disabled=!full();save();});
    if(x.k==="formula"||x.k==="ion"){v.setAttribute("autocapitalize","off");var on=v.oninput;v.oninput=function(){var end=v.selectionStart===v.value.length,p=x.k==="ion"?ionType(v.value):subType(v.value);if(p!==v.value){v.value=p;if(end)v.setSelectionRange(p.length,p.length);}on();};}
    v.disabled=!!(s.d||k);if(k)v.className="ok";else if(bad)v.className="no";else if(s.at===id)v.className="ask";
-   if(x.w)v.style.width=x.w+"px";enter(v,chk);td.append(v);
-   if(s.d&&!k)td.append(el("div","was",shown(x)));tr.append(td);});t.append(tr);});
+   if(x.w)v.style.width=x.w+"px";enter(v,chk);o.append(v);if(s.d&&!k)o.append(el("span","was",shown(x)));return o;}
+  var w=el("div","scroll ftw"),t=el("table","ft"+(q.head?" side":"")+(q.cols.length?"":" plain")),r0=el("tr");
+  if(q.cols.length){q.cols.forEach(function(h){r0.append(el("th","",h));});t.append(r0);}
+  q.rows.forEach(function(row,i){var tr=el("tr");row.forEach(function(x,j){
+   if(typeof x!=="object"){tr.append(el(j||!q.head?"td":"th","",x));return;}
+   var id=i+"-"+j,td=el("td"),say=strip(q.cols[j]||"Answer")+(typeof row[0]==="string"?", "+strip(row[0]):"");
+   if(x.t){td.innerHTML=x.t.replace(/\{(\d)\}/g,'<i data-b="$1"></i>');td.className="mix";x.b.forEach(function(y,n){td.querySelector('[data-b="'+n+'"]').replaceWith(place1(id+"-"+n,y,say+", box "+(n+1)));});}
+   else td.append(place1(id,x,say));
+   tr.append(td);});t.append(tr);});
   w.append(t);c.append(w);
   var m=(s.msg||[]).join(" ");
   if(s.ask)c.append(fb("ask",s.ask));
@@ -437,10 +442,13 @@ function dotPicture(h,d){
  g.setAttribute("style","display:block;margin:0 auto;height:auto;width:"+Math.round(b.width+2*P)+"px;max-width:100%");o.hidden=true;h.append(g);}
 /* ---- tables that students fill in ---- */
 function strip(h){return String(h).replace(/<[^>]+>/g,"");}
-function boxes(q){var o=[];q.rows.forEach(function(r,i){r.forEach(function(x,j){if(typeof x==="object")o.push({id:i+"-"+j,c:x});});});return o;}
+function boxes(q){var o=[];q.rows.forEach(function(r,i){r.forEach(function(x,j){if(x.t)x.b.forEach(function(y,k){o.push({id:i+"-"+j+"-"+k,c:y});});else if(typeof x==="object")o.push({id:i+"-"+j,c:x});});});return o;}
+/* an isotope symbol with a box, or a value, for the mass number, the atomic number and the charge. Leave out z or c to leave out that place */
+function nuc(sym,a,z,c){var b=[],h=function(x){if(typeof x!=="object")return x;x.w=0;b.push(x);return "{"+(b.length-1)+"}";},t='<span class="nuc"><span class="az"><span>'+h(a)+"</span>"+(z==null?"":"<span>"+h(z)+"</span>")+'</span><span class="el">'+h(sym)+"</span>"+(c==null?"":'<span class="q">'+h(c)+"</span>")+"</span>";return b.length?{t:t,b:b}:t;}
+function chg(n){return n===0?"0":(Math.abs(n)>1?Math.abs(n):"")+(n>0?"+":"\u2212");}
 /* full points for every box on the first try. A box corrected on the second try earns half. Rounded to the nearest half point */
 function tablePts(q,k){var B=boxes(q);return Math.round(maxPts(q)*B.reduce(function(a,b){return a+(k[b.id]||0);},0)/B.length*2)/2;}
-function shown(c){var a=c.show||[].concat(c.ans)[0];return c.k==="formula"?M(fm(a)):c.k==="ion"?M(ionType(a)):c.k==="num"||c.k==="int"?M(String(a).replace("-","\u2212")):a;}
+function shown(c){var a=c.show||[].concat(c.ans)[0];return c.k==="formula"?M(fm(a)):c.k==="ion"?M(ionType(a)):c.k==="chg"?M(chg(Number(a))):c.k==="num"||c.k==="int"?M(String(a).replace("-","\u2212")):a;}
 function subType(v){return v.replace(/([A-Za-z)\u2080-\u2089])(\d+)/g,function(_,x,n){return x+uni(n);});}
 /* Ca2+, Ca^2+ and Ca+2 all turn into Ca²⁺ */
 function ionType(v){return v.replace(/^\s*([A-Za-z]{1,2})\s*\^?\s*(\d?)\s*([+\-\u2212])$/,function(_,e,n,q){return e+(n?SUP[n]:"")+(q==="+"?"\u207a":"\u207b");}).replace(/^([A-Za-z]{1,2})([\u207a\u207b])(\d)$/,function(_,e,q,n){return e+(n==="1"?"":SUP[n])+q;}).replace("\u00b9\u207a","\u207a").replace("\u00b9\u207b","\u207b");}
@@ -449,11 +457,15 @@ function dist(a,b){var p=[],i,j,l;for(j=0;j<=b.length;j++)p[j]=j;for(i=1;i<=a.le
 /* a misspelled word gets a prompt. A different ending or prefix is a different substance, so it is a mistake */
 function ending(w){var m=/(ide|ine|ite|ate|ium|ygen|gen)$/.exec(w);return m?m[0]:"";}
 function prefix(w){var m=/^(mon|di|tri|tetr|pent|hex|hept|oct|non|dec|cat|an|pro|neu|ele|endo|exo|phys|chem)/.exec(w);return m?m[0]:"";}
-function nearly(v,a){v=v.split(" ");a=a.split(" ");if(v.length!==a.length)return false;var off=0;return a.every(function(w,i){var x=v[i];if(x===w)return true;if(w[0]==="("||w.length<5||/\d/.test(w+x))return false;off++;return ending(x)===ending(w)&&prefix(x)===prefix(w)&&dist(x,w)<=(w.length>8?2:1);})&&off>0;}
-/* c: {k: kind, ans: the answer or [several], slips: [[wrong value, hint], ...], hint}. Kinds: int, num (sf: figures, also: other right values), text, formula, ion (one atom) */
+function nearly(v,a){v=v.split(" ");a=a.split(" ");if(v.length!==a.length)return false;var off=0;return a.every(function(w,i){var x=v[i];if(x===w)return true;if(w[0]==="("||w.length<5||/\d/.test(w+x))return false;off++;return ending(x)===ending(w)&&(prefix(x)===prefix(w)||!prefix(x)&&x.length===w.length)&&dist(x,w)<=(w.length>8?2:1);})&&off>0;}
+/* c: {k: kind, ans: the answer or [several], slips: [[wrong value, hint], ...], hint}. Kinds: int, num (sf: figures, also: other right values), chg (a charge: 2+, +2, or + for 1+), text, formula, ion (one atom) */
 function judge(c,v){
  var L=[].concat(c.ans),n,g,a,t,i,msg="";v=String(v||"").trim();
  function slip(f){(c.slips||[]).forEach(function(x){if(!msg&&f(x[0]))msg=x[1];});return{ok:false,msg:msg||c.hint||""};}
+ if(c.k==="chg"){t=v.replace(/\s/g,"").replace(/[\u2212\u2013]/g,"-").replace(/^([+-])$/,"1$1").replace(/^0[+-]?$|^neutral$/i,"0");
+  if(/^[1-9]$/.test(t)&&Math.abs(L[0])==t)return{ask:"Write the sign of the charge, too, such as 2+ or 2\u2212."};
+  t=t.replace(/^(\d)([+-])$/,"$2$1");n=Number(t);if(!t||isNaN(n))return{ask:"Type a charge in the box marked in orange, such as 2+ or 2\u2212. If there is no charge, type 0."};
+  return n===Number(L[0])?{ok:true,as:chg(n)}:slip(function(x){return x===n;});}
  if(c.k==="int"||c.k==="num"){
   n=parse(v.replace(/^\+/,"").replace(/^(\d+)([+\-\u2212])$/,"$2$1").replace(/^\+/,"").replace(/%$/,""));if(isNaN(n))return{ask:"Type only a number in the box marked in orange."};
   if(c.k==="int")return n===Number(L[0])?{ok:true}:slip(function(x){return x===n;});
@@ -549,7 +561,7 @@ function calculator(){
 }
 
 return {
- M:M,F:F,X:X,line:line,TIMES:TIMES,EQ:EQ,num:num,sci:sci,fm:fm,mm:mm,masses:masses,percents:percents,atoms:atoms,
+ M:M,F:F,X:X,nuc:nuc,chg:chg,line:line,TIMES:TIMES,EQ:EQ,num:num,sci:sci,fm:fm,mm:mm,masses:masses,percents:percents,atoms:atoms,
  start:function(o){
   C=o;KEY=o.page+"-v1";PROG="hw:"+o.page;LAST=o.parts.length+1;app=document.getElementById("main");nav=document.getElementById("nav");
   try{S=JSON.parse(localStorage.getItem(KEY))||fresh();}catch(e){S=fresh();}

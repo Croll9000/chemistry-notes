@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Homework: Lewis Structures</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600;700;800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="hw.css?v=5f04227ef9">
+<link rel="stylesheet" href="lewis-builder.css?v=45c4422d07">
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="back" href="homework.html">← All Homework</a><div class="eyebrow">Chemistry Homework</div><h1>Lewis Structures</h1></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+</div>
+<script>
+/* keeps progress if the Chromebook is reset; see save-link.js */
+window.SAVE_LINK={key:"hw-lewis-structures-v1",after:"header.top",
+  count:function(s){return [Object.keys(s.q||{}).filter(function(k){return s.q[k].d;}).length,HW.test.Q().length];},
+  pack:function(s){s.last=0;s.t=0;if(s.stu)s.stu={};return s;}};
+</script>
+<script src="save-link.js?v=f545228dd7"></script>
+<script src="particle-base.js?v=263dcadf6d"></script>
+<script src="lewis-builder.js?v=1662e2e618"></script>
+<script src="hw-engine.js?v=7d6e1eba6f"></script>
+<script>
+(function(){
+var M=HW.M,f=function(x){return M(HW.fm(x));},nuc=HW.nuc;
+function link(u,t){return 'Source: <a href="'+u+'" target="_blank" rel="noopener">'+t+"</a>";}
+/* a balanced equation: eqn({C2H2:2,O2:5},{CO2:4,H2O:2}) */
+function side(o){return Object.keys(o).map(function(k){return(o[k]>1?o[k]:"")+HW.fm(k);}).join(" + ");}
+function eqn(a,b){return '<span class="scroll" style="display:block;padding:8px 0">'+M(side(a)+" \u2192 "+side(b))+"</span>";}
+function ch(s,q){return M(HW.fm(s)+(q?"<sup>"+q.replace("-","\u2212")+"</sup>":""));}
+function cap(s){return s[0].toUpperCase()+s.slice(1);}
+function an(s){return(/^[aeiou]/i.test(s)?"an ":"a ")+s;}
+/* boxes that students fill in: a whole number, a charge, a measurement, words, a formula and an ion */
+function bx(k,ans,o){var x={k:k,ans:ans},i;for(i in o||{})x[i]=o[i];return x;}
+function I(a,hint,slips,w){slips=(slips||[]).filter(function(x){return x[0]!==a;});return bx("int",a,{hint:hint,slips:slips,w:w||90});}
+function C(a,hint,slips){return bx("chg",a,{hint:hint,slips:slips,w:80});}
+function N(a,hint,slips,o){return bx("num",a,Object.assign({hint:hint,slips:slips,w:110},o));}
+function W(a,hint,slips,o){return bx("text",a,Object.assign({hint:hint,slips:slips,w:170},o));}
+function FO(a,hint,slips){return bx("formula",a,{hint:hint,slips:slips,w:140});}
+function IO(a,hint,slips){return bx("ion",a,{hint:hint,slips:slips,w:110});}
+/* the elements by atomic number */
+var EL="H hydrogen He helium Li lithium Be beryllium B boron C carbon N nitrogen O oxygen F fluorine Ne neon Na sodium Mg magnesium Al aluminum Si silicon P phosphorus S sulfur Cl chlorine Ar argon K potassium Ca calcium Sc scandium Ti titanium V vanadium Cr chromium Mn manganese Fe iron Co cobalt Ni nickel Cu copper Zn zinc Ga gallium Ge germanium As arsenic Se selenium Br bromine Kr krypton Rb rubidium Sr strontium Y yttrium Zr zirconium Nb niobium Mo molybdenum Tc technetium Ru ruthenium Rh rhodium Pd palladium Ag silver Cd cadmium In indium Sn tin Sb antimony Te tellurium I iodine Xe xenon Cs cesium Ba barium".split(" ");
+function Z(s){return EL.indexOf(s)/2+1;}
+function NM(s){return EL[EL.indexOf(s)+1];}
+var Q,T3,ORD=["2013","1302","3120","0231","1230","3201","2130","0312","1023","2301","3012","1320"];
+function add(o){o.id="Q"+(Q.length+1);Q.push(o);}
+function tb(part,level,topic,stem,cols,rows,ex,o){add(Object.assign({part:part,level:level,topic:topic,type:"table",stem:stem,cols:cols,rows:rows,ex:ex},o));}
+function mc(part,level,topic,stem,ch,ex,o){var k=ORD[(Q.length*5+T3*7)%12].split("").filter(function(d){return d<ch.length;}).join("");add(Object.assign({part:part,level:level,topic:topic,type:"mc",order:k,stem:stem,ch:ch.map(function(c){return[].concat(c);}),ex:ex},o));}
+function wr(part,topic,stem,parts,sample){add({part:part,level:"Hard",topic:topic,type:"write",stem:stem,parts:parts,sample:sample});}
+function text(a,o){return bx("text",a,o);}
+function name(a,o){return bx("text",a,Object.assign({w:230},o));}
+function form(a,o){return bx("formula",a,Object.assign({w:140},o));}
+function iso(A,s){return M("<sup>"+A+"</sup>"+s);}
+/* a worked example above the questions */
+function eg(h){return '<h3>Example</h3>'+h;}
+var EX1=eg('<p>Water, '+f("H2O")+', has 2 hydrogen atoms and 1 oxygen atom.</p><ul><li>Hydrogen: '+M("2 \u00d7 1 = 2")+' valence electrons</li><li>Oxygen: '+M("1 \u00d7 6 = 6")+' valence electrons</li><li>Total: '+M("2 + 6 = 8")+' valence electrons, or 4 pairs</li></ul>');
+var EX2=eg('<p>To draw water, put oxygen in the center and connect each hydrogen atom with a single bond. The 2 bonds use 4 electrons. The other 4 electrons are 2 lone pairs on oxygen.</p><p style="margin:0">Check: oxygen has 2 bonds and 2 lone pairs, so it has 8 valence electrons. Each hydrogen atom has 1 bond, so it has 2 valence electrons, which is a full valence shell for hydrogen.</p>');
+var EX3=eg('<p>Carbon dioxide, '+f("CO2")+', has '+M("4 + 2(6) = 16")+' valence electrons. With only single bonds, carbon would have 4 valence electrons. Each oxygen atom shares a second pair with carbon, so the structure is '+M("O=C=O")+' with 2 lone pairs on each oxygen atom. Now every atom has 8 valence electrons.</p>');
+var VE={H:1,B:3,C:4,Si:4,N:5,P:5,O:6,S:6,F:7,Cl:7,Br:7,I:7};
+
+function questions(t){
+ var p=function(a,b,c){return[a,b,c][t];},w;
+ Q=[];T3=t;
+ w=p(["H","N","Cl"],["C","S","Br"],["Si","P","F"]);
+ tb(1,"Easy","Valence Electrons","How many valence electrons does each atom have? How many more does it need for a full valence shell?",["Atom","Valence electrons","Electrons needed"],w.map(function(e){var v=VE[e],n=(e==="H"?2:8)-v;return[cap(NM(e)),I(v,e==="H"?"Hydrogen is in Group 1.":"Subtract 10 from the group number."),I(n,e==="H"?"The first energy level is full with 2 electrons.":"A full valence shell has 8 electrons.")];}),"The number of electrons that an atom needs is usually the number of bonds it forms.",{head:true});
+ w=p(["CH4","C",1,"H",4],["NF3","N",1,"F",3],["PCl3","P",1,"Cl",3]);
+ (function(){var a=VE[w[1]],b=VE[w[3]],T=a+w[4]*b;
+ tb(1,"Easy","Lewis Structures","Find the total number of valence electrons in one molecule of "+f(w[0])+".",["Element","Work"],[[cap(NM(w[1])),{t:"{0} \u00d7 {1} = {2}",b:[I(w[2],"Write the number of "+NM(w[1])+" atoms in the first box.",[[a,"Write the number of atoms first. Then write the valence electrons of one atom."]],64),I(a,"Write the valence electrons of one "+NM(w[1])+" atom.",[],64),I(a,"Multiply the two numbers.",[],64)]}],[cap(NM(w[3])),{t:"{0} \u00d7 {1} = {2}",b:[I(w[4],"Write the number of "+NM(w[3])+" atoms in the first box.",[[b,"Write the number of atoms first. Then write the valence electrons of one atom."]],64),I(b,"Write the valence electrons of one "+NM(w[3])+" atom.",[],64),I(w[4]*b,"Multiply the two numbers.",[],64)]}],["Total",{t:"{0} + {1} = {2}",b:[I(a,"Use the result for "+NM(w[1])+".",[],64),I(w[4]*b,"Use the result for "+NM(w[3])+".",[],64),I(T,"Add the two results.",[],64)]}]],"A correct Lewis structure of "+f(w[0])+" shows exactly "+T+" valence electrons.",{head:true,pts:3});})();
+ w=p([["HCl",8],["CCl4",32]],[["H2S",8],["CF4",32]],[["NH3",8],["SCl2",20]]);
+ tb(1,"Medium","Lewis Structures","Find the total number of valence electrons in each molecule.",["Molecule","Total valence electrons","Pairs of electrons"],w.map(function(x){return[f(x[0]),I(x[1],"Multiply the valence electrons of each atom by the number of those atoms. Then add."),I(x[1]/2,"Two electrons make one pair. Divide the total by 2.",[[x[1],"This is the number of electrons. Divide by 2 to find the pairs."]])];}),"The pairs become bonds and lone pairs in the Lewis structure.",{head:true});
+ w=p(["HCl","hydrogen chloride",1,3],["Cl2","chlorine",1,6],["HF","hydrogen fluoride",1,3]);
+ add({part:2,level:"Easy",topic:"Lewis Structures",type:"dot",stem:"Draw the Lewis structure of "+w[1]+", "+f(w[0])+". Connect the 2 atoms with one bond. Then add the lone pairs.",q:{want:[w[0]]},ex:"The molecule has "+(w[2]+w[3])*2+" valence electrons. They form 1 bond and "+w[3]+" lone pairs."});
+ w=p(["NH3","ammonia","Nitrogen",3,1],["H2O","water","Oxygen",2,2],["CH4","methane","Carbon",4,0]);
+ add({part:2,level:"Easy",topic:"Lewis Structures",type:"dot",stem:"Draw the Lewis structure of "+w[1]+", "+f(w[0])+". "+w[2]+" is the central atom.",q:{want:[w[0]]},ex:"The molecule has 8 valence electrons. They form "+w[3]+" bonds"+(w[4]?" and "+w[4]+" lone pair"+(w[4]>1?"s":""):" and no lone pairs")+"."});
+ w=p(["phosphorus trichloride","PCl3",26,3,10],["hydrogen sulfide","H2S",8,2,2],["silicon tetrachloride","SiCl4",32,4,12]);
+ add({part:2,level:"Medium",topic:"Lewis Structures",type:"dot",stem:"Draw the Lewis structure of "+w[0]+", "+f(w[1])+".",q:{want:[w[1]]},ex:"The molecule has "+w[2]+" valence electrons. They form "+w[3]+" single bonds and "+w[4]+" lone pairs."});
+ w=p(["O2","oxygen",2,"double",4],["N2","nitrogen",3,"triple",2],["O2","oxygen",2,"double",4]);
+ add({part:3,level:"Easy",topic:"Lewis Structures",type:"dot",stem:"Draw the Lewis structure of "+w[1]+", "+f(w[0])+". The 2 atoms are joined by a "+w[3]+" bond.",q:{want:[w[0]]},ex:"The atoms share "+w[2]+" pairs of electrons, and the molecule has "+w[4]+" lone pairs. Each atom has 8 valence electrons."});
+ w=p([["C\u2013C",1],["C=C",2],["C\u2261C",3]],[["N\u2261N",3],["N\u2013N",1],["N=N",2]],[["C=O",2],["C\u2261O",3],["C\u2013O",1]]);
+ tb(3,"Easy","Bond Strength","Complete the table for each bond.",["Bond","Shared pairs","Shared electrons","Single, double or triple"],w.map(function(x){return[M(x[0]),I(x[1],"Count the lines. Each line is one shared pair."),I(2*x[1],"Each shared pair has 2 electrons.",[[x[1],"This is the number of pairs. Each pair has 2 electrons."]]),W([["single"],["double"],["triple"]][x[1]-1].concat([["single bond"],["double bond"],["triple bond"]][x[1]-1]),"Count the lines between the two atoms.",[],{w:120})];}),"For the same two elements, a triple bond is the strongest and the shortest.",{head:true});
+ var LH="Add the valence electrons of all the atoms. Then give each atom a full valence shell. Each bond is one shared pair.";
+ w=p([["O2",2,4],["CF4",4,12]],[["Cl2",1,6],["NF3",3,10]],[["Br2",1,6],["SCl2",2,8]]);
+ add({part:3,level:"Medium",topic:"Lewis Structures",type:"table",stem:"Draw each Lewis structure on paper. Then count the shared pairs and the lone pairs of electrons in the whole molecule.",cols:["Molecule","Shared pairs","Lone pairs"],
+  rows:w.map(function(x){return[f(x[0]),bx("int",x[1],{w:96,hint:LH,slips:[[x[1]*2,"This is the number of shared electrons. Two electrons make one pair."]]}),bx("int",x[2],{w:96,hint:"Count the lone pairs on every atom, including the outer atoms.",slips:[[x[2]*2,"This is the number of electrons. Two electrons make one pair."]]})];}),
+  ex:w.map(function(x){return f(x[0])+" has "+(x[1]+x[2])*2+" valence electrons, which make "+(x[1]+x[2])+" pairs.";}).join(" ")});
+ w=p([["N\u2261N"],["O=O",2],["Cl\u2013Cl",1],["H\u2013Cl",1]],[["C\u2261N"],["C=N",2],["C\u2013N",1],["C\u2013H",1]],[["C\u2261C"],["C=C",2],["C\u2013C",1],["C\u2013H",1]]);
+ add({part:3,level:"Easy",topic:"Bond Strength",type:"mc",g2:1,order:p("3102","1230","2013"),stem:"Which bond needs the most energy to break?",ch:w.map(function(x,i){return[M(x[0]),i?"This bond has "+(x[1]===1?"1 shared pair":"2 shared pairs")+" of electrons. Another choice has more.":""];}),ex:"A triple bond has 3 shared pairs of electrons. More shared pairs attract the two nuclei more strongly, so a triple bond is stronger than a double bond or a single bond."});
+ w=p(["hydrogen cyanide","HCN","a triple bond between carbon and nitrogen"],["carbon disulfide","CS2","2 double bonds"],["formaldehyde","CH2O","a double bond between carbon and oxygen"]);
+ add({part:3,level:"Hard",topic:"Lewis Structures",type:"dot",stem:"Draw the Lewis structure of "+w[0]+", "+f(w[1])+". Carbon is the central atom.",q:{want:[w[1]]},ex:"The molecule needs "+w[2]+" so that every atom has a full valence shell."});
+ w=p(["N2","nitrogen","H2","hydrogen","triple",3],["O2","oxygen","F2","fluorine","double",2],["N2","nitrogen","Cl2","chlorine","triple",3]);
+ wr(3,"Bond Strength","The bond in "+w[1]+", "+f(w[0])+", needs more energy to break than the bond in "+w[3]+", "+f(w[2])+". Explain why, in terms of shared pairs of electrons.",["The atoms in "+f(w[0])+" share "+w[5]+" pairs of electrons, a "+w[4]+" bond.","The atoms in "+f(w[2])+" share 1 pair of electrons, a single bond.","More shared pairs attract the two nuclei more strongly, so more energy is needed to break the bond."],"The two atoms in "+f(w[0])+" are joined by a "+w[4]+" bond, which has "+w[5]+" shared pairs of electrons. The two atoms in "+f(w[2])+" are joined by a single bond, which has 1 shared pair. The nuclei are attracted to the electrons between them. More shared pairs make a stronger attraction, so more energy is needed to break the bond in "+f(w[0])+".");
+ return Q;
+}
+HW.start({page:"hw-lewis-structures",
+ intro:"This homework has 12 questions about counting valence electrons, drawing molecules, and single, double and triple bonds. The questions start with the basics and get harder. Have your Reference Tables ready, or open them at the top of the page. A correct first try earns full credit, and a correct second try earns half credit. Your work saves in this browser.",
+ parts:[["Count the Valence Electrons","For Groups 13 to 18, subtract 10 from the group number to find the valence electrons.",EX1],
+  ["Single Bonds","A single bond is one shared pair of electrons.",EX2],
+  ["Double and Triple Bonds","Atoms can share more than one pair of electrons to fill their valence shells.",EX3]],
+ topics:{"Valence Electrons": ["valence.html", "Valence Electrons & Stability"], "Lewis Structures": ["b-lewis.html", "Lewis Structures"], "Bond Strength": ["b-strength.html", "What Affects Bond Strength"]},
+ questions:questions});
+})();
+</script>
+</body>
+</html>

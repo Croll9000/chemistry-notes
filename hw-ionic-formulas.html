@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Homework: Ionic Formulas and Names</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600;700;800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="hw.css?v=5f04227ef9">
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="back" href="homework.html">← All Homework</a><div class="eyebrow">Chemistry Homework</div><h1>Ionic Formulas and Names</h1></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+</div>
+<script>
+/* keeps progress if the Chromebook is reset; see save-link.js */
+window.SAVE_LINK={key:"hw-ionic-formulas-v1",after:"header.top",
+  count:function(s){return [Object.keys(s.q||{}).filter(function(k){return s.q[k].d;}).length,HW.test.Q().length];},
+  pack:function(s){s.last=0;s.t=0;if(s.stu)s.stu={};return s;}};
+</script>
+<script src="save-link.js?v=f545228dd7"></script>
+<script src="hw-engine.js?v=7d6e1eba6f"></script>
+<script>
+(function(){
+var M=HW.M,f=function(x){return M(HW.fm(x));},nuc=HW.nuc;
+function link(u,t){return 'Source: <a href="'+u+'" target="_blank" rel="noopener">'+t+"</a>";}
+/* a balanced equation: eqn({C2H2:2,O2:5},{CO2:4,H2O:2}) */
+function side(o){return Object.keys(o).map(function(k){return(o[k]>1?o[k]:"")+HW.fm(k);}).join(" + ");}
+function eqn(a,b){return '<span class="scroll" style="display:block;padding:8px 0">'+M(side(a)+" \u2192 "+side(b))+"</span>";}
+function ch(s,q){return M(HW.fm(s)+(q?"<sup>"+q.replace("-","\u2212")+"</sup>":""));}
+function cap(s){return s[0].toUpperCase()+s.slice(1);}
+function an(s){return(/^[aeiou]/i.test(s)?"an ":"a ")+s;}
+/* boxes that students fill in: a whole number, a charge, a measurement, words, a formula and an ion */
+function bx(k,ans,o){var x={k:k,ans:ans},i;for(i in o||{})x[i]=o[i];return x;}
+function I(a,hint,slips,w){slips=(slips||[]).filter(function(x){return x[0]!==a;});return bx("int",a,{hint:hint,slips:slips,w:w||90});}
+function C(a,hint,slips){return bx("chg",a,{hint:hint,slips:slips,w:80});}
+function N(a,hint,slips,o){return bx("num",a,Object.assign({hint:hint,slips:slips,w:110},o));}
+function W(a,hint,slips,o){return bx("text",a,Object.assign({hint:hint,slips:slips,w:170},o));}
+function FO(a,hint,slips){return bx("formula",a,{hint:hint,slips:slips,w:140});}
+function IO(a,hint,slips){return bx("ion",a,{hint:hint,slips:slips,w:110});}
+/* the elements by atomic number */
+var EL="H hydrogen He helium Li lithium Be beryllium B boron C carbon N nitrogen O oxygen F fluorine Ne neon Na sodium Mg magnesium Al aluminum Si silicon P phosphorus S sulfur Cl chlorine Ar argon K potassium Ca calcium Sc scandium Ti titanium V vanadium Cr chromium Mn manganese Fe iron Co cobalt Ni nickel Cu copper Zn zinc Ga gallium Ge germanium As arsenic Se selenium Br bromine Kr krypton Rb rubidium Sr strontium Y yttrium Zr zirconium Nb niobium Mo molybdenum Tc technetium Ru ruthenium Rh rhodium Pd palladium Ag silver Cd cadmium In indium Sn tin Sb antimony Te tellurium I iodine Xe xenon Cs cesium Ba barium".split(" ");
+function Z(s){return EL.indexOf(s)/2+1;}
+function NM(s){return EL[EL.indexOf(s)+1];}
+var Q,T3,ORD=["2013","1302","3120","0231","1230","3201","2130","0312","1023","2301","3012","1320"];
+function add(o){o.id="Q"+(Q.length+1);Q.push(o);}
+function tb(part,level,topic,stem,cols,rows,ex,o){add(Object.assign({part:part,level:level,topic:topic,type:"table",stem:stem,cols:cols,rows:rows,ex:ex},o));}
+function mc(part,level,topic,stem,ch,ex,o){var k=ORD[(Q.length*5+T3*7)%12].split("").filter(function(d){return d<ch.length;}).join("");add(Object.assign({part:part,level:level,topic:topic,type:"mc",order:k,stem:stem,ch:ch.map(function(c){return[].concat(c);}),ex:ex},o));}
+function wr(part,topic,stem,parts,sample){add({part:part,level:"Hard",topic:topic,type:"write",stem:stem,parts:parts,sample:sample});}
+function text(a,o){return bx("text",a,o);}
+function name(a,o){return bx("text",a,Object.assign({w:230},o));}
+function form(a,o){return bx("formula",a,Object.assign({w:140},o));}
+function iso(A,s){return M("<sup>"+A+"</sup>"+s);}
+/* a worked example above the questions */
+function eg(h){return '<h3>Example</h3>'+h;}
+var JPL="https://www.jpl.nasa.gov/news/table-salt-compound-spotted-on-europa/";
+var europa='<h3>Salt on an Ocean Moon</h3><p>Europa is a moon of Jupiter. Under its icy surface is an ocean of liquid water. Parts of the surface are yellow, and scientists wanted to know which substance is there. For years, they thought that the salts on Europa were magnesium sulfates, like Epsom salt.</p>'+
+ '<p>In 2019, scientists used the Hubble Space Telescope to study visible light from Europa. They found that the yellow color in a region named Tara Regio comes from sodium chloride, the compound in table salt. White sodium chloride does not look yellow, so they tested it in a laboratory. They exposed ocean salts to radiation under conditions like those on the surface of Europa. The sodium chloride turned a shade of yellow, and its light matched the light from Tara Regio. The salt may come from the ocean below.</p>'+
+ '<p class="src">'+link(JPL,"NASA Jet Propulsion Laboratory, Table Salt Compound Spotted on Europa, June 12, 2019")+'</p>';
+function ch(s,q){return M(HW.fm(s)+(q?"<sup>"+q.replace("-","\u2212")+"</sup>":""));}
+function name(a,o){return bx("text",a,Object.assign({w:230},o));}
+function form(a,o){return bx("formula",a,Object.assign({w:140},o));}
+function cap(s){return s[0].toUpperCase()+s.slice(1);}
+var EX1=eg('<p>Aluminum oxide has '+ch("Al","3+")+' and '+ch("O","2-")+' ions.</p><ul><li>Two '+ch("Al","3+")+' ions have a total charge of '+M("6+")+'.</li><li>Three '+ch("O","2-")+' ions have a total charge of '+M("6\u2212")+'.</li><li>The charges add up to zero, so the formula is '+f("Al2O3")+'.</li></ul>');
+var EX2=eg('<p>To name '+f("MgCl2")+':</p><ul><li>Write the name of the metal: magnesium.</li><li>Write the name of the nonmetal with the ending -ide: chlorine becomes chloride.</li><li>The name is magnesium chloride. The subscript is not part of the name.</li></ul>');
+var EX3=eg('<p>Iron can form '+ch("Fe","2+")+' or '+ch("Fe","3+")+'. To name '+f("FeCl3")+':</p><ul><li>Three chloride ions have a total charge of '+M("3(1\u2212) = 3\u2212")+'.</li><li>The one iron ion has to have a charge of '+M("3+")+'.</li><li>The name is iron (III) chloride. The Roman numeral is the charge of the metal ion.</li></ul>');
+var EX4=eg('<div class="scroll"><table class="dt"><tr><th>Name</th><th>Formula</th><th>Name</th><th>Formula</th></tr><tr><td>ammonium</td><td>'+ch("NH4","+")+'</td><td>carbonate</td><td>'+ch("CO3","2-")+'</td></tr><tr><td>hydroxide</td><td>'+ch("OH","-")+'</td><td>sulfate</td><td>'+ch("SO4","2-")+'</td></tr><tr><td>nitrate</td><td>'+ch("NO3","-")+'</td><td>phosphate</td><td>'+ch("PO4","3-")+'</td></tr></table></div><p>Magnesium nitrate has '+ch("Mg","2+")+' and '+ch("NO3","-")+' ions. Two nitrate ions balance one magnesium ion, so the formula is '+f("Mg(NO3)2")+'. The parentheses show that the subscript 2 belongs to the whole nitrate ion.</p>');
+
+function questions(t){
+ var p=function(a,b,c){return[a,b,c][t];},w;
+ Q=[];T3=t;
+ w=p([["K","+"],["Mg","2+"],["Cl","-"],["O","2-"]],[["Na","+"],["Al","3+"],["S","2-"],["F","-"]],[["Li","+"],["Ca","2+"],["Br","-"],["N","3-"]]);
+ tb(1,"Easy","Ion Charges","Use the Periodic Table to write the ion that each element forms.",["Element","Ion"],w.map(function(x){return[cap(NM(x[0])),IO(x[0]+x[1],/\+/.test(x[1])?"This element is a metal. Its group shows how many electrons it loses.":"This element is a nonmetal. Subtract its valence electrons from 8 to find how many it gains.")];}),"Groups 1, 2 and 13 form "+M("1+")+", "+M("2+")+" and "+M("3+")+" ions. Groups 15, 16 and 17 form "+M("3\u2212")+", "+M("2\u2212")+" and "+M("1\u2212")+" ions.",{head:true,ins:"Type an ion with its charge, such as Be2+."});
+ w=p([["Na+","O2-",2,1,"Na2O"],["Ca2+","F-",1,2,"CaF2"]],[["K+","S2-",2,1,"K2S"],["Mg2+","Br-",1,2,"MgBr2"]],[["Ba2+","Cl-",1,2,"BaCl2"],["Li+","S2-",2,1,"Li2S"]]);
+ (function(){function g(s){var m=/^([A-Z][a-z]?)(\d?[+-])$/.exec(s);return ch(m[1],m[2]);}
+ tb(1,"Easy","Ionic Formulas and Names","How many of each ion make a total charge of zero? Use the numbers to write the formula.",["Ions","Number of positive ions","Number of negative ions","Formula"],w.map(function(x){return[g(x[0])+" and "+g(x[1]),I(x[2],"Use the smallest number of ions that makes the total charge zero.",[[x[3],"The numbers may be switched. Multiply each charge by the number of ions and add."]]),I(x[3],"Use the smallest number of ions that makes the total charge zero.",[[x[2],"The numbers may be switched. Multiply each charge by the number of ions and add."]]),FO(x[4],"The number of each ion becomes its subscript. The number 1 is not written.")];}),"The number of each ion becomes its subscript in the formula.",{pts:3});})();
+ var CROSS="The total positive charge has to equal the total negative charge.";
+ w=p([["Al","3+","S","2-","Al2S3","AlS"],["Ba","2+","Br","-","BaBr2","BaBr"],["Mg","2+","N","3-","Mg3N2","MgN"]],[["Ca","2+","P","3-","Ca3P2","CaP"],["Al","3+","F","-","AlF3","AlF"],["Li","+","O","2-","Li2O","LiO"]],[["Sr","2+","Cl","-","SrCl2","SrCl"],["Al","3+","Se","2-","Al2Se3","AlSe"],["K","+","N","3-","K3N","KN"]]);
+ add({part:1,level:"Medium",topic:"Ionic Formulas and Names",type:"table",pts:3,stem:"Write the formula of the compound that each pair of ions forms.",ins:"Type the formula. The subscripts form as you type.",cols:["Positive ion","Negative ion","Formula"],
+  rows:w.map(function(x){return[ch(x[0],x[1]),ch(x[2],x[3]),form(x[4],{hint:CROSS,slips:[[x[5],"The charges of one "+M(x[0])+" ion and one "+M(x[2])+" ion do not add up to zero."]]})];}),ex:CROSS+" For example, in "+f(w[0][4])+" the charges are "+p(M("2(3+) = 6+")+" and "+M("3(2\u2212) = 6\u2212"),M("3(2+) = 6+")+" and "+M("2(3\u2212) = 6\u2212"),M("2+")+" and "+M("2(1\u2212) = 2\u2212"))+"."});
+ w=p([["oxygen","oxide"],["bromine","bromide"],["nitrogen","nitride"]],[["sulfur","sulfide"],["fluorine","fluoride"],["phosphorus","phosphide"]],[["chlorine","chloride"],["iodine","iodide"],["oxygen","oxide"]]);
+ tb(2,"Easy","Ionic Formulas and Names","Write the name of the negative ion that each element forms.",["Element","Name of the ion"],w.map(function(x){return[cap(x[0]),W(x[1],"Change the ending of the element’s name to -ide.",[[x[0],"This is the name of the element. The ending changes when it forms an ion."]])];}),"The name of a negative ion of one element ends in -ide.",{head:true});
+ w=p([["NaCl","sodium chloride"],["CaO","calcium oxide"]],[["KBr","potassium bromide"],["MgS","magnesium sulfide"]],[["LiF","lithium fluoride"],["BaO","barium oxide"]]);
+ tb(2,"Easy","Ionic Formulas and Names","Write the name of each compound.",["Formula","Name"],w.map(function(x){return[f(x[0]),name([x[1]],{hint:"Write the name of the metal. Then write the name of the nonmetal with the ending -ide."})];}),"Write the metal first. Then change the ending of the nonmetal to -ide.");
+ var IDE="Name the metal first. Then change the ending of the nonmetal to -ide.";
+ w=p([["BaI2","barium iodide","barium diiodide"],["K2S","potassium sulfide","dipotassium sulfide"]],[["Na3P","sodium phosphide","trisodium phosphide"],["SrBr2","strontium bromide","strontium dibromide"]],[["AlF3","aluminum fluoride","aluminum trifluoride"],["Li2Se","lithium selenide","dilithium selenide"]]);
+ add({part:2,level:"Medium",topic:"Ionic Formulas and Names",type:"table",stem:"Write the name of each compound.",cols:["Formula","Name"],rows:w.map(function(x){return[f(x[0]),name([x[1]],{hint:IDE,slips:[[x[2],"Prefixes are used only for covalent compounds. This compound has a metal and a nonmetal."]]})];}),ex:IDE+" The names of ionic compounds do not have prefixes."});
+ w=p([["MgF2","magnesium fluoride","MgF"],["K3P","potassium phosphide","KP"]],[["Al2O3","aluminum oxide","AlO"],["CaI2","calcium iodide","CaI"]],[["Na2S","sodium sulfide","NaS"],["AlCl3","aluminum chloride","AlCl"]]);
+ tb(2,"Medium","Ionic Formulas and Names","Write the formula of each compound.",["Name","Formula"],w.map(function(x){return[cap(x[1]),form(x[0],{hint:"Write the charge of each ion. Then find the number of each ion that makes a total charge of zero.",slips:[[x[2],"Check the charges. One of each ion does not make a total charge of zero."]]})];}),"The name does not show the number of ions. Use the charges to find it.",{head:true,ins:"Type the formula. The subscripts form as you type."});
+ (function(){var R={1:["I","1"],2:["II","2"],3:["III","3"],4:["IV","4"]},r=p([["CuCl2","Cu","copper","chloride",2,1],["Fe2O3","Fe","iron","oxide",6,2]],[["SnBr4","Sn","tin","bromide",4,1],["Cu2O","Cu","copper","oxide",2,2]],[["FeS","Fe","iron","sulfide",2,1],["Co2O3","Co","cobalt","oxide",6,2]]);
+ tb(3,"Easy","Roman Numerals","Complete each step to find the Roman numeral.",["Formula","Total negative charge","Number of metal ions","Charge of each metal ion","Name"],r.map(function(x){var q=x[4]/x[5];return[f(x[0]),C(-x[4],"Multiply the charge of one negative ion by its subscript.",[[x[4],"The number is correct, but this charge is negative."]]),I(x[5],"Look at the subscript of the metal."),C(q,"The total positive charge is "+M(x[4]+"+")+". Divide it by the number of metal ions.",[[x[4],"This is the total positive charge. Divide it by the number of metal ions."]].filter(function(z){return z[0]!==q;})),{t:'<span style="font-family:var(--sans,Inter);font-size:17px">'+x[2]+" ({0}) "+x[3]+"</span>",b:[W(R[q].slice(0,1),"Write the charge of the metal ion as a Roman numeral.",[[""+q,"The number is correct. Write it as a Roman numeral."]],{w:64})]}];}),"The Roman numeral is the charge of one metal ion.",{pts:3});})();
+ var ROM="Use the charge of the negative ion to find the charge of the metal ion. Write that charge as a Roman numeral.";
+ w=p([["FeBr3","iron (III) bromide",[["iron bromide","Iron can have more than one charge, so the name needs a Roman numeral."],["iron (I) bromide",ROM],["iron (II) bromide",ROM],["iron tribromide","Prefixes are used only for covalent compounds. Use a Roman numeral for the charge of iron."]]],["Cu2S","copper (I) sulfide",[["CuS","The Roman numeral I means that each copper ion has a charge of "+M("1+")+". The sulfide ion has a charge of "+M("2\u2212")+"."]]]],
+  [["CoCl2","cobalt (II) chloride",[["cobalt chloride","Cobalt can have more than one charge, so the name needs a Roman numeral."],["cobalt (I) chloride",ROM],["cobalt (III) chloride",ROM],["cobalt dichloride","Prefixes are used only for covalent compounds. Use a Roman numeral for the charge of cobalt."]]],["PbO2","lead (IV) oxide",[["PbO","The Roman numeral IV means that the lead ion has a charge of "+M("4+")+"."],["Pb2O4","The charges are balanced. Now write the subscripts as the smallest whole numbers."],["PbO4","The oxide ion has a charge of "+M("2\u2212")+", so fewer oxide ions are needed to balance "+M("4+")+"."]]]],
+  [["SnF4","tin (IV) fluoride",[["tin fluoride","Tin can have more than one charge, so the name needs a Roman numeral."],["tin (I) fluoride",ROM],["tin (II) fluoride",ROM],["tin tetrafluoride","Prefixes are used only for covalent compounds. Use a Roman numeral for the charge of tin."]]],["Cr2O3","chromium (III) oxide",[["CrO3","The Roman numeral III is the charge of chromium, not the subscript of oxygen."],["CrO","The Roman numeral III means that each chromium ion has a charge of "+M("3+")+"."]]]]);
+ add({part:3,level:"Medium",topic:"Ionic Formulas and Names",type:"table",stem:"Each compound has a metal that can form ions with different charges. Complete the table.",cols:["Formula","Name"],rows:[[f(w[0][0]),name(w[0][1],{hint:ROM,slips:w[0][2]})],[form(w[1][0],{hint:CROSS,slips:w[1][2]}),w[1][1]]],ex:"The Roman numeral gives the charge of one metal ion. It is not the number of atoms in the formula."});
+ w=p([["Na2SO4","sulfate"],["CaCO3","carbonate"],["NH4Cl","ammonium"]],[["KNO3","nitrate"],["Mg3(PO4)2","phosphate"],["Na2CO3","carbonate"]],[["(NH4)2S","ammonium"],["AlPO4","phosphate"],["Ca(NO3)2","nitrate"]]);
+ tb(4,"Easy","Polyatomic Ions","Use the table of polyatomic ions above. Name the polyatomic ion in each compound.",["Formula","Polyatomic ion"],w.map(function(x){return[f(x[0]),W(x[1],"Look for the group of atoms in this formula in the table of polyatomic ions.")];}),"Look for a group of two or more atoms that stays together in the formula.");
+ var PAR="Use parentheses when the formula has more than one of the same polyatomic ion.",G=[["ammonium","NH4","+"],["nitrate","NO3","-"],["carbonate","CO3","2-"],["sulfate","SO4","2-"],["phosphate","PO4","3-"]];
+ w=p([["Ca(NO3)2","calcium nitrate",[["CaNO32",PAR],["CaNO3","The calcium ion has a charge of "+M("2+")+". One nitrate ion cannot balance it."]]],["Na3PO4","sodium phosphate",[["sodium phosphide","Phosphide is an ion of only phosphorus. Look for "+f("PO4")+" in the list of ions."]]]],
+  [["(NH4)2S","ammonium sulfide",[["NH42S",PAR],["NH4S","The sulfide ion has a charge of "+M("2\u2212")+". One ammonium ion cannot balance it."]]],["K2CO3","potassium carbonate",[["potassium carbide","Carbide is an ion of only carbon. Look for "+f("CO3")+" in the list of ions."]]]],
+  [["Al2(SO4)3","aluminum sulfate",[["Al2SO43",PAR],["AlSO4","The charges of one aluminum ion and one sulfate ion do not add up to zero."]]],["Mg(NO3)2","magnesium nitrate",[["magnesium nitride","Nitride is an ion of only nitrogen. Look for "+f("NO3")+" in the list of ions."],["magnesium dinitrate","Prefixes are used only for covalent compounds."]]]]);
+ add({part:4,level:"Medium",topic:"Polyatomic Ions",type:"table",stem:"Use the ions "+G.map(function(x){return x[0]+" "+ch(x[1],x[2]);}).join(", ").replace(/, ([^,]*)$/," and $1")+" to complete the table.",cols:["Formula","Name"],rows:[[form(w[0][0],{hint:CROSS,slips:w[0][2]}),w[0][1]],[f(w[1][0]),name(w[1][1],{hint:"Name the positive ion first. Then use the name of the polyatomic ion without changing its ending.",slips:w[1][2]})]],ex:PAR+" The name of a polyatomic ion stays the same in the name of a compound."});
+ w=p(["Ca(NO3)2",["CaNO32","CaNO₃₂"],"1 calcium, 2 nitrogen and 6 oxygen atoms","nitrate"],["Al(OH)3",["AlOH3","AlOH₃"],"1 aluminum, 3 oxygen and 3 hydrogen atoms","hydroxide"],["Mg3(PO4)2",["Mg3PO42","Mg₃PO₄₂"],"3 magnesium, 2 phosphorus and 8 oxygen atoms","phosphate"]);
+ wr(4,"Polyatomic Ions","A student writes "+M(HW.fm(w[1][0]))+" instead of "+f(w[0])+". Explain why the parentheses are needed.",["The formula has more than one "+w[3]+" ion.","The subscript outside the parentheses applies to every atom in the ion.","Without parentheses, the formula shows the wrong number of atoms."],"The compound has more than one "+w[3]+" ion. The parentheses show that the subscript outside applies to the whole ion, so "+f(w[0])+" has "+w[2]+". Without the parentheses, the numbers run together or apply only to the last atom, so the formula shows the wrong number of atoms.");
+ return Q;
+}
+HW.start({page:"hw-ionic-formulas",
+ intro:"This homework has 12 questions about writing formulas and names of ionic compounds, with Roman numerals and polyatomic ions. The questions start with the basics and get harder. Have your Reference Tables ready, or open them at the top of the page. A correct first try earns full credit, and a correct second try earns half credit. Your work saves in this browser.",
+ parts:[["Formulas","The total positive charge has to equal the total negative charge.",EX1],
+  ["Names","The names of ionic compounds do not have prefixes.",EX2],
+  ["Roman Numerals","Some metals can form ions with different charges.",EX3],
+  ["Polyatomic Ions","A polyatomic ion is a group of atoms that has a charge.",EX4]],
+ topics:{"Ion Charges": ["b-ionname.html", "Ionic Formulas & Naming"], "Ionic Formulas and Names": ["b-ionname.html", "Ionic Formulas & Naming"], "Roman Numerals": ["b-ionname.html", "Ionic Formulas & Naming"], "Polyatomic Ions": ["b-poly.html", "Polyatomic Ions"]},
+ questions:questions});
+})();
+</script>
+</body>
+</html>

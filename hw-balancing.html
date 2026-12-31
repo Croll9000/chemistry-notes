@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Homework: Balancing Equations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600;700;800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="hw.css?v=5f04227ef9">
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="back" href="homework.html">← All Homework</a><div class="eyebrow">Chemistry Homework</div><h1>Balancing Equations</h1></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+</div>
+<script>
+/* keeps progress if the Chromebook is reset; see save-link.js */
+window.SAVE_LINK={key:"hw-balancing-v1",after:"header.top",
+  count:function(s){return [Object.keys(s.q||{}).filter(function(k){return s.q[k].d;}).length,HW.test.Q().length];},
+  pack:function(s){s.last=0;s.t=0;if(s.stu)s.stu={};return s;}};
+</script>
+<script src="save-link.js?v=f545228dd7"></script>
+<script src="particle-base.js?v=263dcadf6d"></script>
+<script src="particle-kit.js?v=5c6f16656c"></script>
+<script src="particle-builder.js?v=3c219ee9e2"></script>
+<script src="hw-engine.js?v=7d6e1eba6f"></script>
+<script>
+(function(){
+var M=HW.M,f=function(x){return M(HW.fm(x));},nuc=HW.nuc;
+function link(u,t){return 'Source: <a href="'+u+'" target="_blank" rel="noopener">'+t+"</a>";}
+/* a balanced equation: eqn({C2H2:2,O2:5},{CO2:4,H2O:2}) */
+function side(o){return Object.keys(o).map(function(k){return(o[k]>1?o[k]:"")+HW.fm(k);}).join(" + ");}
+function eqn(a,b){return '<span class="scroll" style="display:block;padding:8px 0">'+M(side(a)+" \u2192 "+side(b))+"</span>";}
+function ch(s,q){return M(HW.fm(s)+(q?"<sup>"+q.replace("-","\u2212")+"</sup>":""));}
+function cap(s){return s[0].toUpperCase()+s.slice(1);}
+function an(s){return(/^[aeiou]/i.test(s)?"an ":"a ")+s;}
+/* boxes that students fill in: a whole number, a charge, a measurement, words, a formula and an ion */
+function bx(k,ans,o){var x={k:k,ans:ans},i;for(i in o||{})x[i]=o[i];return x;}
+function I(a,hint,slips,w){slips=(slips||[]).filter(function(x){return x[0]!==a;});return bx("int",a,{hint:hint,slips:slips,w:w||90});}
+function C(a,hint,slips){return bx("chg",a,{hint:hint,slips:slips,w:80});}
+function N(a,hint,slips,o){return bx("num",a,Object.assign({hint:hint,slips:slips,w:110},o));}
+function W(a,hint,slips,o){return bx("text",a,Object.assign({hint:hint,slips:slips,w:170},o));}
+function FO(a,hint,slips){return bx("formula",a,{hint:hint,slips:slips,w:140});}
+function IO(a,hint,slips){return bx("ion",a,{hint:hint,slips:slips,w:110});}
+/* the elements by atomic number */
+var EL="H hydrogen He helium Li lithium Be beryllium B boron C carbon N nitrogen O oxygen F fluorine Ne neon Na sodium Mg magnesium Al aluminum Si silicon P phosphorus S sulfur Cl chlorine Ar argon K potassium Ca calcium Sc scandium Ti titanium V vanadium Cr chromium Mn manganese Fe iron Co cobalt Ni nickel Cu copper Zn zinc Ga gallium Ge germanium As arsenic Se selenium Br bromine Kr krypton Rb rubidium Sr strontium Y yttrium Zr zirconium Nb niobium Mo molybdenum Tc technetium Ru ruthenium Rh rhodium Pd palladium Ag silver Cd cadmium In indium Sn tin Sb antimony Te tellurium I iodine Xe xenon Cs cesium Ba barium".split(" ");
+function Z(s){return EL.indexOf(s)/2+1;}
+function NM(s){return EL[EL.indexOf(s)+1];}
+var Q,T3,ORD=["2013","1302","3120","0231","1230","3201","2130","0312","1023","2301","3012","1320"];
+function add(o){o.id="Q"+(Q.length+1);Q.push(o);}
+function tb(part,level,topic,stem,cols,rows,ex,o){add(Object.assign({part:part,level:level,topic:topic,type:"table",stem:stem,cols:cols,rows:rows,ex:ex},o));}
+function mc(part,level,topic,stem,ch,ex,o){var k=ORD[(Q.length*5+T3*7)%12].split("").filter(function(d){return d<ch.length;}).join("");add(Object.assign({part:part,level:level,topic:topic,type:"mc",order:k,stem:stem,ch:ch.map(function(c){return[].concat(c);}),ex:ex},o));}
+function wr(part,topic,stem,parts,sample){add({part:part,level:"Hard",topic:topic,type:"write",stem:stem,parts:parts,sample:sample});}
+function text(a,o){return bx("text",a,o);}
+function name(a,o){return bx("text",a,Object.assign({w:230},o));}
+function form(a,o){return bx("formula",a,Object.assign({w:140},o));}
+function iso(A,s){return M("<sup>"+A+"</sup>"+s);}
+/* a worked example above the questions */
+function eg(h){return '<h3>Example</h3>'+h;}
+var NTRS="https://ntrs.nasa.gov/citations/20140002966";
+var hyd='<h3>A Rocket Fuel That Does Not Need Oxygen</h3><p>Many satellites and spacecraft use small rocket engines, called thrusters, to turn and to change speed. Some thrusters use hydrazine, '+f("N2H4")+', a liquid that does not need oxygen to react. The liquid flows over a solid catalyst that contains the metal iridium. A NASA report explains that the catalyst starts an “exothermic decomposition of the hydrazine” that produces ammonia, nitrogen and hydrogen gases. The hot gases rush out of the thruster and push the spacecraft.</p>'+
+ '<p>One of the reactions is '+M(HW.fm("N2H4")+" \u2192 "+HW.fm("N2")+" + 2"+HW.fm("H2"))+'. A hydrazine molecule has 1 '+M("N\u2013N")+' bond and 4 '+M("N\u2013H")+' bonds.</p>'+
+ '<table class="dt"><tr><th>Bond</th><th>Average bond energy (kJ/mol)</th></tr><tr><td>'+M("N\u2013N")+'</td><td>160</td></tr><tr><td>'+M("N\u2013H")+'</td><td>391</td></tr><tr><td>'+M("N\u2261N")+'</td><td>945</td></tr><tr><td>'+M("H\u2013H")+'</td><td>436</td></tr></table>'+
+ '<p class="src">'+link(NTRS,"Whitmore and others, NASA Technical Reports Server, 20140002966")+'. Bond energies: Zumdahl, Chemistry.</p>';
+function text(a,o){return bx("text",a,o);}
+function cap(s){return s[0].toUpperCase()+s.slice(1);}
+var EX1=eg('<p>How many atoms are in '+M("3"+HW.fm("CO2"))+'?</p><ul><li>The coefficient 3 means that there are 3 '+f("CO2")+' molecules.</li><li>Carbon: '+M("3 \u00d7 1 = 3")+' atoms</li><li>Oxygen: '+M("3 \u00d7 2 = 6")+' atoms</li></ul>');
+var EX2=eg('<p>Balance '+M(HW.fm("H2")+" + "+HW.fm("O2")+" \u2192 "+HW.fm("H2O"))+'.</p><ol><li>There are 2 oxygen atoms on the left and 1 on the right. Write a 2 in front of '+f("H2O")+'.</li><li>Now there are 4 hydrogen atoms on the right. Write a 2 in front of '+f("H2")+'.</li><li>Check: each side has 4 hydrogen atoms and 2 oxygen atoms. The equation is balanced.</li></ol>'+eqn({H2:2,O2:1},{H2O:2}));
+var EX3=eg('<p>When 4.0 g of hydrogen reacts completely with 32.0 g of oxygen, 36.0 g of water forms, because '+M("4.0 g + 32.0 g = 36.0 g")+'. The total mass of the reactants equals the total mass of the products.</p>');
+
+function questions(t){
+ var p=function(a,b,c){return[a,b,c][t];},w;
+ Q=[];T3=t;
+ w=p(["CH4",{CH4:1,O2:2},{CO2:1,H2O:2},"methane",2],["N2",{N2:1,H2:3},{NH3:2},"nitrogen",3],["Zn",{Zn:1,HCl:2},{ZnCl2:1,H2:1},"zinc",2]);
+ (function(){var L=Object.keys(w[1]),R=Object.keys(w[2]),k=L.filter(function(x){return w[1][x]>1;})[0];
+ tb(1,"Easy","Equations","Use this equation to complete the table."+eqn(w[1],w[2]),["Question","Answer"],[["Write the formula of one reactant.",form(L,{hint:"The reactants are on the left side of the arrow.",slips:R.map(function(x){return[x,"This is a product. The reactants are on the left side of the arrow."];})})],["Write the formula of one product.",form(R,{hint:"The products are on the right side of the arrow.",slips:L.map(function(x){return[x,"This is a reactant. The products are on the right side of the arrow."];})})],["What is the coefficient of "+f(k)+"?",I(w[1][k],"The coefficient is the number in front of the formula.")]],"Reactants are the starting substances, and products are the substances that form. A coefficient of 1 is not written.",{pts:3});})();
+ w=p([["2H2O",[["hydrogen",2,2],["oxygen",2,1]]]],[["4NH3",[["nitrogen",4,1],["hydrogen",4,3]]]],[["3SO3",[["sulfur",3,1],["oxygen",3,3]]]])[0];
+ tb(1,"Easy","Equations","How many atoms of each element are in "+M(w[0][0]+HW.fm(w[0].slice(1)))+"?",["Element","Coefficient \u00d7 subscript = atoms"],w[1].map(function(x){return[cap(x[0]),{t:"{0} \u00d7 {1} = {2}",b:[I(x[1],"The coefficient is the number in front of the formula.",[],64),I(x[2],"The subscript is the small number after the symbol. When there is no subscript, there is 1 atom.",[],64),I(x[1]*x[2],"Multiply the coefficient by the subscript.",[],64)]}];}),"The coefficient multiplies every atom in the formula.",{head:true});
+ w=p(["3Ca(NO3)2",[["calcium",3,1],["nitrogen",6,2],["oxygen",18,6]]],["2Al2(SO4)3",[["aluminum",4,2],["sulfur",6,3],["oxygen",24,12]]],["2(NH4)3PO4",[["nitrogen",6,3],["hydrogen",24,12],["oxygen",8,4]]]);
+ add({part:1,level:"Easy",topic:"Equations",type:"table",head:true,pts:3,stem:"How many atoms of each element are in "+M(w[0][0]+HW.fm(w[0].slice(1)))+"?",cols:["Element","Number of atoms"],
+  rows:w[1].map(function(x){return[x[0],bx("int",x[1],{hint:"The coefficient multiplies every atom in the formula. A subscript outside parentheses multiplies every atom inside them.",slips:[[x[2],"This is the number of atoms in 1 formula unit. Now multiply by the coefficient."]]})];}),
+  ex:"The coefficient is "+w[0][0]+", so there are "+w[0][0]+" formula units. Multiply the number of atoms in 1 formula unit by "+w[0][0]+"."});
+ w=p([{H2:1,Cl2:1},{HCl:1},[["H",2,1],["Cl",2,1]]],[{Ca:1,HCl:1},{CaCl2:1,H2:1},[["Ca",1,1],["H",1,2],["Cl",1,2]]],[{Al:1,O2:1},{Al2O3:1},[["Al",1,2],["O",2,3]]]);
+ tb(2,"Easy","Balancing Equations","This equation is not balanced. Count the atoms on each side."+eqn(w[0],w[1]),["Element","Atoms on the left","Atoms on the right","Are they equal?"],w[2].map(function(x){return[cap(NM(x[0])),I(x[1],"Count the atoms of this element in the reactants."),I(x[2],"Count the atoms of this element in the products."),W(x[1]===x[2]?["yes","y"]:["no","n"],"Compare the two numbers in this row.",[],{w:80})];}),"An equation is balanced when every row of this table is equal. Add coefficients to make the rows equal.",{ins:"Type yes or no in the last column.",pts:3});
+ w=p([["H2","Cl2"],["HCl"],[1,1,2]],[["Ca","HCl"],["CaCl2","H2"],[1,2,1,1]],[["Na","Cl2"],["NaCl"],[2,1,2]]);
+ add({part:2,level:"Easy",topic:"Balancing Equations",type:"balance",stem:"Balance the equation with the smallest whole-number coefficients. Type 1 when there is only 1.",left:w[0],right:w[1],ans:w[2],ex:"Only one element had to be fixed first. The number of atoms of each element is now the same on both sides."});
+ w=p([["N2","H2"],["NH3"],[1,3,2]],[["Mg","O2"],["MgO"],[2,1,2]],[["KClO3"],["KCl","O2"],[2,2,3]]);
+ add({part:2,level:"Easy",topic:"Balancing Equations",type:"balance",stem:"Balance the equation with the smallest whole-number coefficients.",left:w[0],right:w[1],ans:w[2],ex:"The number of atoms of each element is the same on both sides."});
+ w=p([["Al","O2"],["Al2O3"],[4,3,2]],[["Fe","Cl2"],["FeCl3"],[2,3,2]],[["K","H2O"],["KOH","H2"],[2,2,2,1]]);
+ add({part:2,level:"Medium",topic:"Balancing Equations",type:"balance",stem:"Balance the equation with the smallest whole-number coefficients.",left:w[0],right:w[1],ans:w[2],ex:"The number of atoms of each element is the same on both sides."});
+ w=p([["Al","H2SO4"],["Al2(SO4)3","H2"],[2,3,1,3],"Balance the sulfate ions as one group."],[["Na3PO4","MgCl2"],["Mg3(PO4)2","NaCl"],[2,3,1,6],"Balance the phosphate ions as one group."],[["Fe2O3","CO"],["Fe","CO2"],[1,3,2,3],"Each "+f("CO")+" molecule gains 1 oxygen atom, so 3 molecules are needed to remove the 3 oxygen atoms from "+f("Fe2O3")+"."]);
+ add({part:2,level:"Hard",topic:"Balancing Equations",type:"balance",stem:"Balance the equation with the smallest whole-number coefficients.",left:w[0],right:w[1],ans:w[2],ex:w[3]});
+ w=p([["6.0","16.0","22.0","carbon","oxygen","carbon dioxide"]],[["14.0","3.0","17.0","nitrogen","hydrogen","ammonia"]],[["2.0","71.0","73.0","hydrogen","chlorine","hydrogen chloride"]])[0];
+ (function(){function g(v,h){return{t:"{0} g",b:[N(+v,h,[],{w:90,show:v})]};}
+ tb(3,"Easy","Conservation of Mass","A "+w[0]+" g sample of "+w[3]+" reacts completely with "+w[1]+" g of "+w[4]+" to form "+w[5]+". Complete the table.",["Mass of "+w[3],"Mass of "+w[4],"Total mass of reactants","Mass of "+w[5]],[[g(w[0],"This mass is in the question."),g(w[1],"This mass is in the question."),g(w[2],"Add the masses of the two reactants."),g(w[2],"The mass of the product equals the total mass of the reactants.")]],"The total mass of the product equals the total mass of the reactants.",{pts:2});})();
+ w=p([{Mg:2,O2:1},{MgO:2},"A 12.2 g sample of magnesium reacts completely with oxygen to form 20.2 g of magnesium oxide. What mass of oxygen reacts?",8,32.4,"20.2 g \u2212 12.2 g = 8.0 g","8.0 g"],[{CaCO3:1},{CaO:1,CO2:1},"A 25.0 g sample of calcium carbonate decomposes completely and leaves 14.0 g of calcium oxide. What mass of carbon dioxide forms?",11,39,"25.0 g \u2212 14.0 g = 11.0 g","11.0 g"],[{KClO3:2},{KCl:2,O2:3},"A 24.5 g sample of potassium chlorate decomposes completely and leaves 14.9 g of potassium chloride. What mass of oxygen forms?",9.6,39.4,"24.5 g \u2212 14.9 g = 9.6 g","9.6 g"]);
+ add({part:3,level:"Easy",topic:"Conservation of Mass",type:"calc",sf:2,stem:w[2]+eqn(w[0],w[1]),ans:w[3],unit:"g",units:["g"],show:w[6],slips:[[w[4],"The two masses were added. Compare the total mass of the reactants with the total mass of the products."]],hint:"The total mass of the reactants equals the total mass of the products.",ex:"<br>"+M(w[5])+"<br>Atoms are not created or destroyed in a chemical reaction, so mass is conserved."});
+ w=p([{CO:2,O2:1},{CO2:2},{CO:4,O2:2},{CO2:4},["C","O"]],[{H2:1,F2:1},{HF:2},{H2:3,F2:3},{HF:6},["H","F"]],[{NO:2,O2:1},{NO2:2},{NO:4,O2:2},{NO2:4},["N","O"]]);
+ add({part:3,level:"Medium",topic:"Conservation of Mass",type:"model",stem:"The Before box shows the reactants of this reaction:"+eqn(w[0],w[1])+"Draw the After box when the reaction is complete.",
+  q:{ask:"",tray:w[4],boxes:[{name:"Before",lock:true,start:w[2],form:"gas"},{name:"After",want:w[3],form:"gas"}],arrow:true,conserve:true},ex:"The same atoms are in both boxes. They are arranged into new molecules, and no reactant molecules are left."});
+ w=p(["H2","O2","H2O","H2O2","water","hydrogen peroxide"],["C","O2","CO","CO2","carbon monoxide","carbon dioxide"],["S","O2","SO3","SO2","sulfur trioxide","sulfur dioxide"]);
+ wr(3,"Balancing Equations","A student is balancing the equation "+M(HW.fm(w[0])+" + "+HW.fm(w[1])+" \u2192 "+HW.fm(w[2]))+". The student changes "+f(w[2])+" to "+f(w[3])+" so that each side has 2 oxygen atoms. Explain why the student is incorrect, and describe the correct way to balance an equation.",["Changing a subscript changes the substance.",f(w[3])+" is "+w[5]+", not "+w[4]+".","Only the coefficients can be changed, because they change the number of molecules and not the substance."],"The student is incorrect because changing a subscript changes the substance. "+f(w[2])+" is "+w[4]+", but "+f(w[3])+" is "+w[5]+", which is a different compound. To balance an equation, change only the coefficients. They change how many molecules there are, but the substances stay the same.");
+ return Q;
+}
+HW.start({page:"hw-balancing",
+ intro:"This homework has 12 questions about counting atoms, balancing equations and conservation of mass. The questions start with the basics and get harder. Have your Reference Tables and a calculator ready, or open them at the top of the page. A correct first try earns full credit, and a correct second try earns half credit. Your work saves in this browser.",
+ parts:[["Count the Atoms","A subscript counts atoms in one formula. A coefficient counts how many formulas there are.",EX1],
+  ["Balance the Equation","Change only the coefficients when you balance an equation. Never change a subscript.",EX2],
+  ["Conservation of Mass","Atoms are not created or destroyed in a chemical reaction.",EX3]],
+ topics:{"Equations": ["r-reactions.html", "Chemical Reactions & Equations"], "Balancing Equations": ["r-balancing.html", "Balancing Chemical Equations"], "Conservation of Mass": ["r-conservation.html", "Conservation Laws"]},
+ questions:questions});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Homework: Types of Reactions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600;700;800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="hw.css?v=5f04227ef9">
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="back" href="homework.html">← All Homework</a><div class="eyebrow">Chemistry Homework</div><h1>Types of Reactions</h1></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+</div>
+<script>
+/* keeps progress if the Chromebook is reset; see save-link.js */
+window.SAVE_LINK={key:"hw-reaction-types-v1",after:"header.top",
+  count:function(s){return [Object.keys(s.q||{}).filter(function(k){return s.q[k].d;}).length,HW.test.Q().length];},
+  pack:function(s){s.last=0;s.t=0;if(s.stu)s.stu={};return s;}};
+</script>
+<script src="save-link.js?v=f545228dd7"></script>
+<script src="hw-engine.js?v=7d6e1eba6f"></script>
+<script>
+(function(){
+var M=HW.M,f=function(x){return M(HW.fm(x));},nuc=HW.nuc;
+function link(u,t){return 'Source: <a href="'+u+'" target="_blank" rel="noopener">'+t+"</a>";}
+/* a balanced equation: eqn({C2H2:2,O2:5},{CO2:4,H2O:2}) */
+function side(o){return Object.keys(o).map(function(k){return(o[k]>1?o[k]:"")+HW.fm(k);}).join(" + ");}
+function eqn(a,b){return '<span class="scroll" style="display:block;padding:8px 0">'+M(side(a)+" \u2192 "+side(b))+"</span>";}
+function ch(s,q){return M(HW.fm(s)+(q?"<sup>"+q.replace("-","\u2212")+"</sup>":""));}
+function cap(s){return s[0].toUpperCase()+s.slice(1);}
+function an(s){return(/^[aeiou]/i.test(s)?"an ":"a ")+s;}
+/* boxes that students fill in: a whole number, a charge, a measurement, words, a formula and an ion */
+function bx(k,ans,o){var x={k:k,ans:ans},i;for(i in o||{})x[i]=o[i];return x;}
+function I(a,hint,slips,w){slips=(slips||[]).filter(function(x){return x[0]!==a;});return bx("int",a,{hint:hint,slips:slips,w:w||90});}
+function C(a,hint,slips){return bx("chg",a,{hint:hint,slips:slips,w:80});}
+function N(a,hint,slips,o){return bx("num",a,Object.assign({hint:hint,slips:slips,w:110},o));}
+function W(a,hint,slips,o){return bx("text",a,Object.assign({hint:hint,slips:slips,w:170},o));}
+function FO(a,hint,slips){return bx("formula",a,{hint:hint,slips:slips,w:140});}
+function IO(a,hint,slips){return bx("ion",a,{hint:hint,slips:slips,w:110});}
+/* the elements by atomic number */
+var EL="H hydrogen He helium Li lithium Be beryllium B boron C carbon N nitrogen O oxygen F fluorine Ne neon Na sodium Mg magnesium Al aluminum Si silicon P phosphorus S sulfur Cl chlorine Ar argon K potassium Ca calcium Sc scandium Ti titanium V vanadium Cr chromium Mn manganese Fe iron Co cobalt Ni nickel Cu copper Zn zinc Ga gallium Ge germanium As arsenic Se selenium Br bromine Kr krypton Rb rubidium Sr strontium Y yttrium Zr zirconium Nb niobium Mo molybdenum Tc technetium Ru ruthenium Rh rhodium Pd palladium Ag silver Cd cadmium In indium Sn tin Sb antimony Te tellurium I iodine Xe xenon Cs cesium Ba barium".split(" ");
+function Z(s){return EL.indexOf(s)/2+1;}
+function NM(s){return EL[EL.indexOf(s)+1];}
+var Q,T3,ORD=["2013","1302","3120","0231","1230","3201","2130","0312","1023","2301","3012","1320"];
+function add(o){o.id="Q"+(Q.length+1);Q.push(o);}
+function tb(part,level,topic,stem,cols,rows,ex,o){add(Object.assign({part:part,level:level,topic:topic,type:"table",stem:stem,cols:cols,rows:rows,ex:ex},o));}
+function mc(part,level,topic,stem,ch,ex,o){var k=ORD[(Q.length*5+T3*7)%12].split("").filter(function(d){return d<ch.length;}).join("");add(Object.assign({part:part,level:level,topic:topic,type:"mc",order:k,stem:stem,ch:ch.map(function(c){return[].concat(c);}),ex:ex},o));}
+function wr(part,topic,stem,parts,sample){add({part:part,level:"Hard",topic:topic,type:"write",stem:stem,parts:parts,sample:sample});}
+function text(a,o){return bx("text",a,o);}
+function name(a,o){return bx("text",a,Object.assign({w:230},o));}
+function form(a,o){return bx("formula",a,Object.assign({w:140},o));}
+function iso(A,s){return M("<sup>"+A+"</sup>"+s);}
+/* a worked example above the questions */
+function eg(h){return '<h3>Example</h3>'+h;}
+var NTRS="https://ntrs.nasa.gov/citations/20140002966";
+var hyd='<h3>A Rocket Fuel That Does Not Need Oxygen</h3><p>Many satellites and spacecraft use small rocket engines, called thrusters, to turn and to change speed. Some thrusters use hydrazine, '+f("N2H4")+', a liquid that does not need oxygen to react. The liquid flows over a solid catalyst that contains the metal iridium. A NASA report explains that the catalyst starts an “exothermic decomposition of the hydrazine” that produces ammonia, nitrogen and hydrogen gases. The hot gases rush out of the thruster and push the spacecraft.</p>'+
+ '<p>One of the reactions is '+M(HW.fm("N2H4")+" \u2192 "+HW.fm("N2")+" + 2"+HW.fm("H2"))+'. A hydrazine molecule has 1 '+M("N\u2013N")+' bond and 4 '+M("N\u2013H")+' bonds.</p>'+
+ '<table class="dt"><tr><th>Bond</th><th>Average bond energy (kJ/mol)</th></tr><tr><td>'+M("N\u2013N")+'</td><td>160</td></tr><tr><td>'+M("N\u2013H")+'</td><td>391</td></tr><tr><td>'+M("N\u2261N")+'</td><td>945</td></tr><tr><td>'+M("H\u2013H")+'</td><td>436</td></tr></table>'+
+ '<p class="src">'+link(NTRS,"Whitmore and others, NASA Technical Reports Server, 20140002966")+'. Bond energies: Zumdahl, Chemistry.</p>';
+function text(a,o){return bx("text",a,o);}
+function cap(s){return s[0].toUpperCase()+s.slice(1);}
+var EX1=eg('<div class="scroll"><table class="dt"><tr><th>Type</th><th>Pattern</th></tr><tr><td>Synthesis</td><td>'+M("A + B \u2192 AB")+'</td></tr><tr><td>Decomposition</td><td>'+M("AB \u2192 A + B")+'</td></tr><tr><td>Single replacement</td><td>'+M("A + BC \u2192 AC + B")+'</td></tr><tr><td>Double replacement</td><td>'+M("AB + CD \u2192 AD + CB")+'</td></tr><tr><td>Combustion of a hydrocarbon</td><td>hydrocarbon + '+f("O2")+M(" \u2192 ")+f("CO2")+' + '+f("H2O")+'</td></tr></table></div>');
+var EX2=eg(eqn({Zn:1,CuCl2:1},{Cu:1,ZnCl2:1})+'<p>One reactant is an element, '+M("Zn")+', and the other is a compound, '+f("CuCl2")+'. Zinc takes the place of copper, so this is a single replacement reaction.</p>');
+var EX3=eg('<p>Zinc is more active than copper, so zinc reacts with a solution of copper (II) chloride. Copper is less active than zinc, so copper does not react with a solution of zinc chloride.</p>');
+
+function questions(t){
+ var p=function(a,b,c){return[a,b,c][t];},w;
+ Q=[];T3=t;
+ w=p([["One reactant forms two or more products.",1],["Two or more reactants form one product.",0],["Two compounds exchange ions.",3]],[["An element takes the place of another element in a compound.",2],["One reactant forms two or more products.",1],["A hydrocarbon reacts with oxygen to form carbon dioxide and water.",4]],[["Two compounds exchange ions.",3],["Two or more reactants form one product.",0],["An element takes the place of another element in a compound.",2]]);
+ var TN=[["synthesis","combination"],["decomposition"],["single replacement","single displacement","single"],["double replacement","double displacement","double"],["combustion"]];
+ tb(1,"Easy","Types of Reactions","Name the type of reaction that each sentence describes.",["Description","Type"],w.map(function(x){return[x[0],W(TN[x[1]],"Compare the description with the patterns in the table.",[],{w:190})];}),"Count the reactants and the products first. Then look for elements and compounds.",{ins:"Type synthesis, decomposition, single replacement, double replacement or combustion.",pts:3});
+ w=p([[{Mg:2,O2:1},{MgO:2}],[{H2O:2},{H2:2,O2:1}]],[[{H2O2:2},{H2O:2,O2:1}],[{N2:1,H2:3},{NH3:2}]],[[{Fe:2,Cl2:3},{FeCl3:2}],[{NH3:2},{N2:1,H2:3}]]);
+ tb(1,"Easy","Types of Reactions","Count the different reactants and products. Then identify the type.",["Reaction","Reactants","Products","Type"],w.map(function(x){var a=Object.keys(x[0]).length,b=Object.keys(x[1]).length;return[M(side(x[0])+" \u2192 "+side(x[1])),I(a,"Count the formulas on the left side of the arrow. Do not add the coefficients.",[],70),I(b,"Count the formulas on the right side of the arrow. Do not add the coefficients.",[],70),W(b===1?TN[0]:TN[1],b===1?"There is only one product.":"There is only one reactant.",[],{w:170})];}),"Synthesis has one product, and decomposition has one reactant.",{pts:3,ins:"Type synthesis or decomposition in the last column."});
+ w=p([[{Zn:1,HCl:2},{ZnCl2:1,H2:1},"element"],[{NaOH:1,HCl:1},{NaCl:1,H2O:1},"c"]],[[{Pb:1,CuSO4:1},{PbSO4:1,Cu:1},"element"],[{AgNO3:1,KCl:1},{AgCl:1,KNO3:1},"c"]],[[{Cl2:1,NaBr:2},{NaCl:2,Br2:1},"element"],[{BaCl2:1,K2SO4:1},{BaSO4:1,KCl:2},"c"]]);
+ tb(1,"Medium","Types of Reactions","Is the first reactant an element or a compound? Use your answer to tell single replacement from double replacement.",["Reaction","First reactant","Type"],w.map(function(x){var e=x[2]==="element";return[M(side(x[0])+" \u2192 "+side(x[1])),W(e?["element","an element"]:["compound","a compound"],e?"The formula has only one kind of atom.":"The formula has more than one kind of atom.",[],{w:130}),W(e?TN[2]:TN[3],e?"One element takes the place of another element.":"Both reactants are compounds, and they exchange ions.",[],{w:190})];}),"A single replacement reaction has an element and a compound on each side. In these double replacement reactions, there are two compounds on each side.",{pts:2});
+ w=p([{CH4:1,O2:2},{CO2:1,H2O:2},"CH4"],[{C3H8:1,O2:5},{CO2:3,H2O:4},"C3H8"],[{C2H4:1,O2:3},{CO2:2,H2O:2},"C2H4"]);
+ mc(2,"Easy","Types of Reactions","Which type of reaction does this equation show?"+eqn(w[0],w[1]),[["combustion"],["synthesis","A synthesis reaction has only one product. This reaction has two."],["decomposition","A decomposition reaction has only one reactant. This reaction has two."],["double replacement","In a double replacement reaction, both reactants are compounds. "+f("O2")+" is an element."]],"The hydrocarbon "+f(w[2])+" reacts with oxygen to form carbon dioxide and water, so this is a combustion reaction.",{g2:1});
+ var TY={s:[["synthesis","combination"],"Two or more reactants form one product."],d:[["decomposition"],"One reactant forms two or more products."],r:[["single replacement","single displacement","single"],"An element takes the place of another element in a compound."],b:[["double replacement","double displacement","double"],"Two compounds exchange ions."],c:[["combustion"],"A substance containing carbon and hydrogen reacts with oxygen to form carbon dioxide and water."]};
+ w=p([[{Zn:1,"Pb(NO3)2":1},{Pb:1,"Zn(NO3)2":1},"r"],[{C4H8:1,O2:6},{CO2:4,H2O:4},"c"],[{CaCO3:1},{CaO:1,CO2:1},"d"],[{Na2S:1,CuCl2:1},{CuS:1,NaCl:2},"b"]],[[{Ca:1,Cl2:1},{CaCl2:1},"s"],[{Fe:1,CuCl2:1},{Cu:1,FeCl2:1},"r"],[{AgNO3:1,NaBr:1},{AgBr:1,NaNO3:1},"b"],[{HgO:2},{Hg:2,O2:1},"d"]],[[{C3H6O:1,O2:4},{CO2:3,H2O:3},"c"],[{P4:1,Cl2:6},{PCl3:4},"s"],[{Cl2:1,KBr:2},{Br2:1,KCl:2},"r"],[{FeCl3:1,NaOH:3},{"Fe(OH)3":1,NaCl:3},"b"]]);
+ add({part:2,level:"Medium",topic:"Types of Reactions",type:"table",pts:4,stem:"Identify the type of each reaction as synthesis, decomposition, single replacement, double replacement or combustion.",cols:["Reaction","Type"],
+  rows:w.map(function(x){var y=TY[x[2]];return[M(side(x[0])+" \u2192 "+side(x[1])),text(y[0],{w:190,hint:y[1]})];}),ex:w.map(function(x){return cap(TY[x[2]][0][0])+": "+TY[x[2]][1].charAt(0).toLowerCase()+TY[x[2]][1].slice(1);}).join(" ")});
+ w=p([{CuO:1,H2:1},{Cu:1,H2O:1},"single replacement"],[{CaO:1,H2O:1},{"Ca(OH)2":1},"synthesis"],[{H2CO3:1},{H2O:1,CO2:1},"decomposition"]);
+ (function(){var R={"synthesis":"Two reactants form one product.","decomposition":"One reactant forms two products.","single replacement":"An element, hydrogen, takes the place of copper in a compound."},N0={"synthesis":"A synthesis reaction has only one product.","decomposition":"A decomposition reaction has only one reactant.","single replacement":"In a single replacement reaction, one of the reactants is an element and one is a compound.","double replacement":"In a double replacement reaction, two compounds exchange ions."};
+ wr(2,"Types of Reactions","Identify the type of this reaction, and explain how you know."+eqn(w[0],w[1]),["This is a "+w[2]+" reaction.",R[w[2]]],"This is a "+w[2]+" reaction. "+R[w[2]]+" "+(w[2]==="single replacement"?"The reactants are an element, "+f("H2")+", and a compound, "+f("CuO")+". The products are also an element and a compound.":w[2]==="synthesis"?"The compounds "+f("CaO")+" and "+f("H2O")+" combine to form "+f("Ca(OH)2")+".":"The compound "+f("H2CO3")+" breaks down into "+f("H2O")+" and "+f("CO2")+"."));})();
+ w=p([["magnesium","copper (II) sulfate","copper",1],["silver","zinc nitrate","zinc",0]],[["copper","iron (II) sulfate","iron",0],["zinc","silver nitrate","silver",1]],[["iron","copper (II) chloride","copper",1],["copper","magnesium chloride","magnesium",0]]);
+ tb(3,"Easy","Replacement Reactions","In order from most active to least active, some metals are magnesium, zinc, iron, copper and silver. Will a reaction occur?",["Metal","Solution","Which metal is more active?","Does it react?"],w.map(function(x){return[cap(x[0]),x[1],W(x[3]?[x[0]]:[x[2]],"Find both metals in the list. The more active metal is first.",[],{w:130}),W(x[3]?["yes","y"]:["no","n"],"A reaction occurs only when the metal is more active than the metal in the compound.",[],{w:80})];}),"The metal has to be more active than the metal in the compound to take its place.",{pts:2});
+ w=p(["zinc sulfate, "+f("ZnSO4"),"zinc",["magnesium","iron","copper","silver"]],["iron (II) chloride, "+f("FeCl2"),"iron",["zinc","nickel","copper","silver"]],["copper (II) chloride, "+f("CuCl2"),"copper",["nickel","silver","gold","platinum"]]);
+ add({part:3,level:"Medium",topic:"Replacement Reactions",type:"mc",g2:1,order:p("2013","3102","1230"),stem:"In order from most active to least active, some metals are magnesium, zinc, iron, nickel, copper, silver, platinum and gold. Which metal reacts with a solution of "+w[0]+"?",ch:w[2].map(function(x,i){return[x,i?cap(x)+" is less active than "+w[1]+", so it cannot take the place of "+w[1]+".":""];}),ex:cap(w[2][0])+" is more active than "+w[1]+", so it can take the place of "+w[1]+" in the compound."});
+ return Q;
+}
+HW.start({page:"hw-reaction-types",
+ intro:"This homework has 8 questions about synthesis, decomposition, single replacement, double replacement and combustion reactions. The questions start with the basics and get harder. Have your Reference Tables ready, or open them at the top of the page. A correct first try earns full credit, and a correct second try earns half credit. Your work saves in this browser.",
+ parts:[["Learn the Patterns","Each letter stands for an element, an ion or a group of atoms.",EX1],
+  ["Identify the Type","Look at the number of reactants and products first.",EX2],
+  ["Will It React?","A more active element can take the place of a less active element in a compound.",EX3]],
+ topics:{"Types of Reactions": ["r-types.html", "Types of Chemical Reactions"], "Replacement Reactions": ["r-predict-rep.html", "Predicting Replacement Reactions"]},
+ questions:questions});
+})();
+</script>
+</body>
+</html>

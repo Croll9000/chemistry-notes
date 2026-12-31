@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Homework: Ionic, Covalent and Metallic Bonds</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600;700;800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="hw.css?v=5f04227ef9">
+<link rel="stylesheet" href="lewis-builder.css?v=45c4422d07">
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="back" href="homework.html">← All Homework</a><div class="eyebrow">Chemistry Homework</div><h1>Ionic, Covalent and Metallic Bonds</h1></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+</div>
+<script>
+/* keeps progress if the Chromebook is reset; see save-link.js */
+window.SAVE_LINK={key:"hw-bond-types-v1",after:"header.top",
+  count:function(s){return [Object.keys(s.q||{}).filter(function(k){return s.q[k].d;}).length,HW.test.Q().length];},
+  pack:function(s){s.last=0;s.t=0;if(s.stu)s.stu={};return s;}};
+</script>
+<script src="save-link.js?v=f545228dd7"></script>
+<script src="particle-base.js?v=263dcadf6d"></script>
+<script src="particle-kit.js?v=5c6f16656c"></script>
+<script src="particle-builder.js?v=3c219ee9e2"></script>
+<script src="lewis-builder.js?v=1662e2e618"></script>
+<script src="hw-engine.js?v=7d6e1eba6f"></script>
+<script>
+(function(){
+var M=HW.M,f=function(x){return M(HW.fm(x));},nuc=HW.nuc;
+function link(u,t){return 'Source: <a href="'+u+'" target="_blank" rel="noopener">'+t+"</a>";}
+/* a balanced equation: eqn({C2H2:2,O2:5},{CO2:4,H2O:2}) */
+function side(o){return Object.keys(o).map(function(k){return(o[k]>1?o[k]:"")+HW.fm(k);}).join(" + ");}
+function eqn(a,b){return '<span class="scroll" style="display:block;padding:8px 0">'+M(side(a)+" \u2192 "+side(b))+"</span>";}
+function ch(s,q){return M(HW.fm(s)+(q?"<sup>"+q.replace("-","\u2212")+"</sup>":""));}
+function cap(s){return s[0].toUpperCase()+s.slice(1);}
+function an(s){return(/^[aeiou]/i.test(s)?"an ":"a ")+s;}
+/* boxes that students fill in: a whole number, a charge, a measurement, words, a formula and an ion */
+function bx(k,ans,o){var x={k:k,ans:ans},i;for(i in o||{})x[i]=o[i];return x;}
+function I(a,hint,slips,w){slips=(slips||[]).filter(function(x){return x[0]!==a;});return bx("int",a,{hint:hint,slips:slips,w:w||90});}
+function C(a,hint,slips){return bx("chg",a,{hint:hint,slips:slips,w:80});}
+function N(a,hint,slips,o){return bx("num",a,Object.assign({hint:hint,slips:slips,w:110},o));}
+function W(a,hint,slips,o){return bx("text",a,Object.assign({hint:hint,slips:slips,w:170},o));}
+function FO(a,hint,slips){return bx("formula",a,{hint:hint,slips:slips,w:140});}
+function IO(a,hint,slips){return bx("ion",a,{hint:hint,slips:slips,w:110});}
+/* the elements by atomic number */
+var EL="H hydrogen He helium Li lithium Be beryllium B boron C carbon N nitrogen O oxygen F fluorine Ne neon Na sodium Mg magnesium Al aluminum Si silicon P phosphorus S sulfur Cl chlorine Ar argon K potassium Ca calcium Sc scandium Ti titanium V vanadium Cr chromium Mn manganese Fe iron Co cobalt Ni nickel Cu copper Zn zinc Ga gallium Ge germanium As arsenic Se selenium Br bromine Kr krypton Rb rubidium Sr strontium Y yttrium Zr zirconium Nb niobium Mo molybdenum Tc technetium Ru ruthenium Rh rhodium Pd palladium Ag silver Cd cadmium In indium Sn tin Sb antimony Te tellurium I iodine Xe xenon Cs cesium Ba barium".split(" ");
+function Z(s){return EL.indexOf(s)/2+1;}
+function NM(s){return EL[EL.indexOf(s)+1];}
+var Q,T3,ORD=["2013","1302","3120","0231","1230","3201","2130","0312","1023","2301","3012","1320"];
+function add(o){o.id="Q"+(Q.length+1);Q.push(o);}
+function tb(part,level,topic,stem,cols,rows,ex,o){add(Object.assign({part:part,level:level,topic:topic,type:"table",stem:stem,cols:cols,rows:rows,ex:ex},o));}
+function mc(part,level,topic,stem,ch,ex,o){var k=ORD[(Q.length*5+T3*7)%12].split("").filter(function(d){return d<ch.length;}).join("");add(Object.assign({part:part,level:level,topic:topic,type:"mc",order:k,stem:stem,ch:ch.map(function(c){return[].concat(c);}),ex:ex},o));}
+function wr(part,topic,stem,parts,sample){add({part:part,level:"Hard",topic:topic,type:"write",stem:stem,parts:parts,sample:sample});}
+function text(a,o){return bx("text",a,o);}
+function name(a,o){return bx("text",a,Object.assign({w:230},o));}
+function form(a,o){return bx("formula",a,Object.assign({w:140},o));}
+function iso(A,s){return M("<sup>"+A+"</sup>"+s);}
+/* a worked example above the questions */
+function eg(h){return '<h3>Example</h3>'+h;}
+var JPL="https://www.jpl.nasa.gov/news/table-salt-compound-spotted-on-europa/";
+var europa='<h3>Salt on an Ocean Moon</h3><p>Europa is a moon of Jupiter. Under its icy surface is an ocean of liquid water. Parts of the surface are yellow, and scientists wanted to know which substance is there. For years, they thought that the salts on Europa were magnesium sulfates, like Epsom salt.</p>'+
+ '<p>In 2019, scientists used the Hubble Space Telescope to study visible light from Europa. They found that the yellow color in a region named Tara Regio comes from sodium chloride, the compound in table salt. White sodium chloride does not look yellow, so they tested it in a laboratory. They exposed ocean salts to radiation under conditions like those on the surface of Europa. The sodium chloride turned a shade of yellow, and its light matched the light from Tara Regio. The salt may come from the ocean below.</p>'+
+ '<p class="src">'+link(JPL,"NASA Jet Propulsion Laboratory, Table Salt Compound Spotted on Europa, June 12, 2019")+'</p>';
+function ch(s,q){return M(HW.fm(s)+(q?"<sup>"+q.replace("-","\u2212")+"</sup>":""));}
+function name(a,o){return bx("text",a,Object.assign({w:230},o));}
+function form(a,o){return bx("formula",a,Object.assign({w:140},o));}
+function cap(s){return s[0].toUpperCase()+s.slice(1);}
+var EX1=eg('<table class="dt"><tr><th>Elements</th><th>Type of bond</th><th>Valence electrons</th></tr><tr><td>metal and nonmetal</td><td>ionic</td><td>transferred</td></tr><tr><td>nonmetals only</td><td>covalent</td><td>shared</td></tr><tr><td>metals only</td><td>metallic</td><td>mobile (free to move)</td></tr></table>');
+var EX2=eg('<p>Calcium has 2 valence electrons, and oxygen has 6. A calcium atom loses 2 electrons and becomes '+ch("Ca","2+")+'. An oxygen atom gains 2 electrons and becomes '+ch("O","2-")+'. The opposite charges attract. This attraction is the ionic bond.</p>');
+
+function questions(t){
+ var p=function(a,b,c){return[a,b,c][t];},w;
+ Q=[];T3=t;
+ w=p([["Na",1],["Cl",0],["O",0],["Cu",1]],[["S",0],["Mg",1],["Fe",1],["N",0]],[["Ca",1],["F",0],["Al",1],["C",0]]);
+ tb(1,"Easy","Types of Bonds","Is each element a metal or a nonmetal?",["Element","Metal or nonmetal"],w.map(function(x){return[cap(NM(x[0]))+", "+M(x[0]),W(x[1]?["metal","m"]:["nonmetal","non-metal","non metal","n"],x[1]?"This element is to the left of the staircase line on the Periodic Table.":"This element is to the right of the staircase line on the Periodic Table.",[],{w:130})];}),"You need this step before you can identify the type of bond.",{head:true});
+ (function(){var ME=["metal","m"],NN=["nonmetal","non-metal","non metal","n"],IN=["ionic","ionic bond"],CO=["covalent","covalent bond"],r=p([["MgO","Mg","O"],["CO2","C","O"]],[["PCl3","P","Cl"],["LiF","Li","F"]],[["CaS","Ca","S"],["NO","N","O"]]);
+ tb(1,"Easy","Types of Bonds","Classify the elements in each compound. Then identify the type of bond.",["Compound","First element","Second element","Type of bond"],r.map(function(x){var m=/^(Mg|Li|Ca)$/.test(x[1]);return[f(x[0]),W(m?ME:NN,"Find "+NM(x[1])+" on the Periodic Table.",[],{w:115}),W(NN,"Find "+NM(x[2])+" on the Periodic Table.",[],{w:115}),W(m?IN:CO,m?"This compound has a metal and a nonmetal.":"This compound has only nonmetals.",[],{w:115})];}),"A metal and a nonmetal form an ionic bond. Two nonmetals form a covalent bond.",{pts:3,head:true});})();
+ var ION=["ionic","ionic bonding","ionic bond","ionic bonds"],COV=["covalent","covalent bonding","covalent bond","covalent bonds","polar covalent","molecular"],MTL=["metallic","metallic bonding","metallic bond","metallic bonds"];
+ w=p([["potassium bromide, "+f("KBr"),ION],["nitrogen dioxide, "+f("NO2"),COV],["titanium, "+f("Ti"),MTL]],[["phosphorus trichloride, "+f("PCl3"),COV],["calcium fluoride, "+f("CaF2"),ION],["tungsten, "+f("W"),MTL]],[["nickel, "+f("Ni"),MTL],["sulfur dioxide, "+f("SO2"),COV],["lithium oxide, "+f("Li2O"),ION]]);
+ add({part:1,level:"Medium",topic:"Types of Bonds",type:"table",head:true,pts:3,stem:"Identify the type of bonding in each substance as ionic, covalent or metallic.",cols:["Substance","Type of bonding"],
+  rows:w.map(function(x){return[x[0],bx("text",x[1],{hint:x[1]===ION?"This substance has a metal and a nonmetal. Think about what happens to the valence electrons.":x[1]===COV?"This substance has only nonmetals. Think about what happens to the valence electrons.":"This substance has only metal atoms."})];}),
+  ex:"A metal transfers electrons to a nonmetal in ionic bonding. Nonmetals share electrons in covalent bonding. Metal atoms are held together by a sea of mobile electrons."});
+ w=p([["K",1,"lost"],["S",2,"gained"],["Al",3,"lost"]],[["Mg",2,"lost"],["F",1,"gained"],["N",3,"gained"]],[["Li",1,"lost"],["Cl",1,"gained"],["Ba",2,"lost"]]);
+ tb(2,"Easy","Ionic Bonding","How many electrons does each atom lose or gain to have a full valence shell? Write the ion that forms.",["Atom","Electrons","Lost or gained","Ion"],w.map(function(x){var g=x[2]==="lost",c=(x[1]>1?x[1]:"")+(g?"+":"-");return[cap(NM(x[0])),I(x[1],g?"Count the valence electrons. A metal atom loses all of them.":"Subtract the number of valence electrons from 8."),W(g?["lost","lose","loses"]:["gained","gain","gains"],g?"A metal atom has few valence electrons, so it is easier to lose them.":"A nonmetal atom needs only a few more electrons to have 8.",[],{w:110}),IO(x[0]+c,"Write the symbol and the charge. Lost electrons make a positive ion.",[[x[0]+c.replace(/[+-]/,g?"-":"+"),"The number is correct, but the sign is not."]])];}),"Metals lose electrons and form positive ions. Nonmetals gain electrons and form negative ions.",{pts:3,head:true,ins:"Type an ion with its charge, such as Be2+."});
+ w=p(["sodium","chlorine","Na","Cl"],["potassium","chlorine","K","Cl"],["lithium","chlorine","Li","Cl"]);
+ add({part:2,level:"Easy",topic:"Ionic Bonding",type:"mc",order:p("1023","3102","2310"),stem:"What happens when an atom of "+w[0]+" and an atom of "+w[1]+" form an ionic bond?",ch:[["An electron moves from "+w[0]+" to "+w[1]+"."],["An electron moves from "+w[1]+" to "+w[0]+".","Chlorine has 7 valence electrons. It is easier for it to gain 1 electron than to lose 7."],["The atoms share one pair of electrons.","Sharing electrons is a covalent bond. This compound has a metal and a nonmetal."],["A proton moves from "+w[0]+" to "+w[1]+".","Protons stay in the nucleus when atoms form bonds."]],ex:cap(w[0])+" loses its 1 valence electron and "+w[1]+" gains it. Both ions have full valence shells, and their opposite charges attract."});
+ w=p(["potassium fluoride",["K+","F-"],"KF"],["lithium chloride",["Li+","Cl-"],"LiCl"],["sodium bromide",["Na+","Br-"],"NaBr"]);
+ add({part:2,level:"Medium",topic:"Ionic Bonding",type:"dot",stem:"Draw the Lewis dot diagram of the ionic compound "+w[0]+", "+f(w[2])+". Draw each ion with its charge.",q:{want:w[1]},ex:"The metal atom loses its valence electron and becomes a positive ion. The nonmetal atom gains that electron and becomes a negative ion with 8 valence electrons, shown inside brackets."});
+ (function(){var Y=["yes","y"],O=["no","n"],r=[["Ionic compound","solid",O],["Ionic compound","dissolved in water",Y],["Metal","solid",Y],["Molecular compound","solid",O]];r=p(r,[r[2],r[0],r[3],["Ionic compound","melted",Y]],[r[3],["Ionic compound","melted",Y],r[2],r[0]]);
+ tb(3,"Easy","Properties of Ionic Compounds","Does each substance conduct electricity? Most molecular compounds behave like the one in the table.",["Substance","State","Conducts electricity?"],r.map(function(x){return[x[0],x[1],W(x[2],x[2]===O?"No charged particles are free to move here.":x[0]==="Metal"?"The valence electrons of a metal are free to move.":"The ions are free to move here.",[],{w:90})];}),"A substance conducts electricity when it has charged particles that are free to move.",{head:true,ins:"Type yes or no."});})();
+ w=p(["copper wire","conduct electricity"],["a silver spoon","become hot quickly in soup"],["a gold ring","bend without breaking"]);
+ (function(){var bend=t===2;
+ add({part:3,level:"Easy",topic:"Metallic Bonding",type:"mc",order:p("1302","2031","3210"),stem:"Which statement explains why "+w[0]+" can "+w[1]+"?",
+  ch:[[bend?"The metal ions can slide past each other while the mobile electrons still hold them together.":"The valence electrons are free to move among the metal ions."],["The valence electrons are shared between two atoms in a molecule.","Shared pairs between two atoms are found in covalent bonds."],["The atoms transferred electrons and became positive and negative ions.","Oppositely charged ions are found in ionic compounds."],["The metal ions are free to move, and the electrons stay in place.","It is the other way around. The electrons are free to move."]],
+  ex:"The bonding in a metal is a sea of mobile electrons around positive metal ions."+(bend?" The electrons hold the ions together even when the ions change position.":" These moving electrons carry "+(t?"energy":"charge")+" through the metal.")});})();
+ w=p(["a high melting point, and it conducts electricity only when it is melted or dissolved","ionic compound"],["a low melting point, and it does not conduct electricity as a solid or a liquid","molecular compound"],["a high melting point, and it conducts electricity as a solid","metal"]);
+ (function(){var K=[["ionic compound","An ionic solid cannot conduct electricity, but it does conduct when it is melted or dissolved. It has a high melting point."],["molecular compound","A molecular compound usually has a low melting point, and it does not conduct electricity."],["metal","A metal conducts electricity as a solid because its valence electrons can move."],["noble gas","A noble gas is a gas at room temperature, so its melting point is very low."]],o=[t].concat([0,1,2,3].filter(function(i){return i!==t;}));
+ add({part:3,level:"Medium",topic:"Properties of Ionic Compounds",type:"mc",g2:1,order:p("2013","3120","1302"),stem:"An unknown solid has "+w[0]+". What type of substance is it?",ch:o.map(function(i,k){return[K[i][0],k?K[i][1]:""];}),ex:K[t][1]});})();
+ w=p(["potassium bromide","KBr"],["lithium chloride","LiCl"],["calcium chloride","CaCl2"]);
+ add({part:3,level:"Hard",topic:"Properties of Ionic Compounds",type:"write",stem:"Solid "+w[0]+", "+f(w[1])+", does not conduct electricity. When it is dissolved in water, the solution conducts electricity. Explain, in terms of ions, why both observations are true.",
+  parts:["Charged particles that can move are needed to conduct electricity.","In the solid, the ions are locked in place, or they can only vibrate.","In water, the ions separate and are free to move."],
+  sample:"A substance conducts electricity when charged particles can move through it. In solid "+w[0]+", strong attractions between oppositely charged ions hold the ions in fixed positions, so they cannot carry a charge from place to place. When the solid dissolves, its ions separate and move freely in the water. The mobile ions let the solution conduct electricity."});
+ w=p([["sodium chloride, "+f("NaCl"),"Na+","Cl-"],["magnesium sulfate, "+f("MgSO4"),"Mg2+",0]],[["magnesium chloride, "+f("MgCl2"),"Mg2+","Cl-"],["sodium sulfate, "+f("Na2SO4"),"Na+",0]],[["potassium chloride, "+f("KCl"),"K+","Cl-"],["magnesium sulfate, "+f("MgSO4"),"Mg2+",0]]);
+ add({part:4,level:"Medium",topic:"Ionic Bonding",type:"table",head:true,stem:"Ocean salts are ionic compounds. Write the symbol and charge of each missing ion.",ins:"Type a charge after the symbol, such as Li+ or O2-.",cols:["Salt","Positive ion","Negative ion"],
+  rows:w.map(function(x){return[x[0],bx("ion",x[1],{hint:"The charge of a metal ion in Group 1 or 2 is equal to the number of electrons the atom loses."}),x[2]?bx("ion",x[2],{hint:"A chlorine atom has 7 valence electrons. How many electrons does it gain?",slips:[["Cl2-","The subscript is the number of chloride ions, not the charge."]]}):ch("SO4","2-")];}),ex:"In each compound, the charges of the ions add up to zero."});
+ w=p([{"Na+":4,"Cl-":4},["Na+","Cl-"],"4 formula units of sodium chloride, "+f("NaCl"),"4 "+ch("Na","+")+" ions and 4 "+ch("Cl","-")+" ions"],[{"Mg2+":3,"Cl-":6},["Mg2+","Cl-"],"3 formula units of magnesium chloride, "+f("MgCl2"),"3 "+ch("Mg","2+")+" ions and 6 "+ch("Cl","-")+" ions"],[{"K+":5,"Cl-":5},["K+","Cl-"],"5 formula units of potassium chloride, "+f("KCl"),"5 "+ch("K","+")+" ions and 5 "+ch("Cl","-")+" ions"]);
+ add({part:4,level:"Medium",topic:"Properties of Ionic Compounds",type:"model",stem:"Draw the ions from "+w[2]+", after the salt dissolves in ocean water. Do not draw the water molecules.",q:{ask:"",tray:w[1],boxes:[{name:"Dissolved salt",want:w[0],form:"aq"}]},ex:"The model has "+w[3]+". The ions separate from each other when an ionic compound dissolves."});
+ add({part:4,level:"Hard",topic:"Types of Bonds",type:"write",stem:p("What substance causes the yellow color in Tara Regio? Support your claim with evidence from the reading and explain why the evidence supports it.","Scientists changed their idea about which salt is in Tara Regio. State the new idea, and support it with evidence from the reading and reasoning.","Sodium chloride is white, but Tara Regio is yellow. Do these facts prove that Tara Regio does not contain sodium chloride? Support your claim with evidence from the reading and reasoning."),
+  parts:["<b>Claim:</b> "+p("Sodium chloride causes the yellow color.","The salt is sodium chloride, not magnesium sulfate.","No. Tara Regio can contain sodium chloride."),"<b>Evidence:</b> Sodium chloride turned yellow when it was exposed to radiation in the laboratory.","<b>Evidence:</b> The light from the yellow salt matched the light from Tara Regio.","<b>Reasoning:</b> The conditions in the laboratory were like those on Europa. A substance with matching properties is likely the same substance."],
+  sample:p("Sodium chloride causes the yellow color. ","The salt in Tara Regio is sodium chloride, not magnesium sulfate. ","No, Tara Regio can still contain sodium chloride. ")+"Scientists exposed ocean salts to radiation under conditions like those on the surface of Europa, and the white sodium chloride turned yellow. The light from the yellow salt matched the light that the Hubble Space Telescope measured from Tara Regio. Each substance has its own properties, so a match shows that the same substance is probably on Europa."});
+ return Q;
+}
+HW.start({page:"hw-bond-types",
+ intro:"This homework has 13 questions about types of bonds, how ions form a bond and the properties that bonds explain. The questions start with the basics and get harder. Have your Reference Tables ready, or open them at the top of the page. A correct first try earns full credit, and a correct second try earns half credit. Your work saves in this browser.",
+ parts:[["Which Type of Bond?","Look at whether each element is a metal or a nonmetal.",EX1],
+  ["Ionic Bonding","A metal atom transfers electrons to a nonmetal atom.",EX2],
+  ["Properties","The type of bonding explains how a substance behaves."],
+  ["Salt on an Ocean Moon","Base your answers to questions 11 through 13 on the information below and on your knowledge of chemistry.",europa]],
+ topics:{"Types of Bonds": ["b-bonds.html", "Chemical Bonds & the Octet Rule"], "Ionic Bonding": ["b-ionic.html", "Ionic Bonding"], "Metallic Bonding": ["b-metallic.html", "Metallic Bonding & Alloys"], "Properties of Ionic Compounds": ["b-ionprops.html", "Properties of Ionic Compounds"]},
+ questions:questions});
+})();
+</script>
+</body>
+</html>

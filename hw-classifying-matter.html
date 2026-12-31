@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Homework: Elements, Compounds and Mixtures</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600;700;800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="hw.css?v=5f04227ef9">
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="back" href="homework.html">← All Homework</a><div class="eyebrow">Chemistry Homework</div><h1>Elements, Compounds and Mixtures</h1></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+</div>
+<script>
+/* keeps progress if the Chromebook is reset; see save-link.js */
+window.SAVE_LINK={key:"hw-classifying-matter-v1",after:"header.top",
+  count:function(s){return [Object.keys(s.q||{}).filter(function(k){return s.q[k].d;}).length,HW.test.Q().length];},
+  pack:function(s){s.last=0;s.t=0;if(s.stu)s.stu={};return s;}};
+</script>
+<script src="save-link.js?v=f545228dd7"></script>
+<script src="particle-base.js?v=263dcadf6d"></script>
+<script src="particle-kit.js?v=5c6f16656c"></script>
+<script src="particle-builder.js?v=3c219ee9e2"></script>
+<script src="hw-engine.js?v=7d6e1eba6f"></script>
+<script>
+(function(){
+var M=HW.M,f=function(x){return M(HW.fm(x));},nuc=HW.nuc;
+function link(u,t){return 'Source: <a href="'+u+'" target="_blank" rel="noopener">'+t+"</a>";}
+/* a balanced equation: eqn({C2H2:2,O2:5},{CO2:4,H2O:2}) */
+function side(o){return Object.keys(o).map(function(k){return(o[k]>1?o[k]:"")+HW.fm(k);}).join(" + ");}
+function eqn(a,b){return '<span class="scroll" style="display:block;padding:8px 0">'+M(side(a)+" \u2192 "+side(b))+"</span>";}
+function ch(s,q){return M(HW.fm(s)+(q?"<sup>"+q.replace("-","\u2212")+"</sup>":""));}
+function cap(s){return s[0].toUpperCase()+s.slice(1);}
+function an(s){return(/^[aeiou]/i.test(s)?"an ":"a ")+s;}
+/* boxes that students fill in: a whole number, a charge, a measurement, words, a formula and an ion */
+function bx(k,ans,o){var x={k:k,ans:ans},i;for(i in o||{})x[i]=o[i];return x;}
+function I(a,hint,slips,w){slips=(slips||[]).filter(function(x){return x[0]!==a;});return bx("int",a,{hint:hint,slips:slips,w:w||90});}
+function C(a,hint,slips){return bx("chg",a,{hint:hint,slips:slips,w:80});}
+function N(a,hint,slips,o){return bx("num",a,Object.assign({hint:hint,slips:slips,w:110},o));}
+function W(a,hint,slips,o){return bx("text",a,Object.assign({hint:hint,slips:slips,w:170},o));}
+function FO(a,hint,slips){return bx("formula",a,{hint:hint,slips:slips,w:140});}
+function IO(a,hint,slips){return bx("ion",a,{hint:hint,slips:slips,w:110});}
+/* the elements by atomic number */
+var EL="H hydrogen He helium Li lithium Be beryllium B boron C carbon N nitrogen O oxygen F fluorine Ne neon Na sodium Mg magnesium Al aluminum Si silicon P phosphorus S sulfur Cl chlorine Ar argon K potassium Ca calcium Sc scandium Ti titanium V vanadium Cr chromium Mn manganese Fe iron Co cobalt Ni nickel Cu copper Zn zinc Ga gallium Ge germanium As arsenic Se selenium Br bromine Kr krypton Rb rubidium Sr strontium Y yttrium Zr zirconium Nb niobium Mo molybdenum Tc technetium Ru ruthenium Rh rhodium Pd palladium Ag silver Cd cadmium In indium Sn tin Sb antimony Te tellurium I iodine Xe xenon Cs cesium Ba barium".split(" ");
+function Z(s){return EL.indexOf(s)/2+1;}
+function NM(s){return EL[EL.indexOf(s)+1];}
+var Q,T3,ORD=["2013","1302","3120","0231","1230","3201","2130","0312","1023","2301","3012","1320"];
+function add(o){o.id="Q"+(Q.length+1);Q.push(o);}
+function tb(part,level,topic,stem,cols,rows,ex,o){add(Object.assign({part:part,level:level,topic:topic,type:"table",stem:stem,cols:cols,rows:rows,ex:ex},o));}
+function mc(part,level,topic,stem,ch,ex,o){var k=ORD[(Q.length*5+T3*7)%12].split("").filter(function(d){return d<ch.length;}).join("");add(Object.assign({part:part,level:level,topic:topic,type:"mc",order:k,stem:stem,ch:ch.map(function(c){return[].concat(c);}),ex:ex},o));}
+function wr(part,topic,stem,parts,sample){add({part:part,level:"Hard",topic:topic,type:"write",stem:stem,parts:parts,sample:sample});}
+function text(a,o){return bx("text",a,o);}
+function name(a,o){return bx("text",a,Object.assign({w:230},o));}
+function form(a,o){return bx("formula",a,Object.assign({w:140},o));}
+function iso(A,s){return M("<sup>"+A+"</sup>"+s);}
+/* a worked example above the questions */
+function eg(h){return '<h3>Example</h3>'+h;}
+var EX1=eg('<p>'+f("C2H6O")+' is the formula of ethanol.</p><ul><li>Each element symbol begins with a capital letter, so there are 3 elements: carbon, hydrogen and oxygen.</li><li>The subscripts show 2 carbon atoms and 6 hydrogen atoms. A symbol without a subscript counts as 1 atom, so there is 1 oxygen atom.</li><li>The molecule has '+M("2 + 6 + 1 = 9")+' atoms in all.</li></ul>');
+var EX2=eg('<ul><li>Oxygen, '+f("O2")+', has only one type of atom. It is an <b>element</b>.</li><li>Water, '+f("H2O")+', has two elements that are bonded together. It is a <b>compound</b>.</li><li>Salt water has two substances, water and salt, that are only mixed. It is a <b>mixture</b>.</li></ul>');
+var EE=["element","an element","e"],KK=["compound","a compound","c"],XX=["mixture","a mixture","m"];
+
+function questions(t){
+ var p=function(a,b,c){return[a,b,c][t];},w;
+ Q=[];T3=t;
+ w=p(["CO2",["carbon",1],["oxygen",2],3],["NH3",["nitrogen",1],["hydrogen",3],4],["CCl4",["carbon",1],["chlorine",4],5]);
+ tb(1,"Easy","Compounds","How many atoms are in one molecule of "+f(w[0])+"?",["Atoms","Number in one molecule"],[[cap(w[1][0]),I(w[1][1],"A symbol without a subscript counts as 1 atom.")],[cap(w[2][0]),I(w[2][1],"The subscript after the symbol shows the number of atoms.")],["Total",I(w[3],"Add the atoms of both elements.")]],"The subscript after a symbol shows the number of atoms of that element.",{head:true});
+ w=p([["C3H8O",3,12],["HNO3",3,5],["C6H12O6",3,24]],[["C2H4O2",3,8],["N2O4",2,6],["H2SO4",3,7]],[["C4H10",2,14],["H3PO4",3,8],["CHCl3",3,5]]);
+ add({part:1,level:"Medium",topic:"Compounds",type:"table",stem:"Complete the table for one molecule of each compound.",cols:["Formula","Number of elements","Total number of atoms"],
+  rows:w.map(function(x){return[f(x[0]),bx("int",x[1],{hint:"Each element symbol begins with a capital letter. Count the different symbols.",slips:[[x[2],"This is the number of atoms. Count the different element symbols."]]}),bx("int",x[2],{hint:"Add the subscripts to find the total number of atoms. A symbol without a subscript counts as 1 atom."})];}),
+  ex:"The number of symbols gives the number of elements. The subscripts add up to the total number of atoms in the molecule."});
+ w=p([["He","helium",0],["NaCl","sodium chloride",1],["O3","ozone",0],["CO","carbon monoxide",1]],[["Co","cobalt",0],["H2O2","hydrogen peroxide",1],["Fe","iron",0],["CaO","calcium oxide",1]],[["NO","nitrogen monoxide",1],["S8","sulfur",0],["Si","silicon",0],["KBr","potassium bromide",1]]);
+ tb(2,"Easy","Classifying Matter","Is each substance an element or a compound?",["Substance","Element or compound"],w.map(function(x){return[cap(x[1])+", "+f(x[0]),W(x[2]?KK:EE,x[2]?"This formula has two capital letters, so it has two elements.":x[0].length===2&&!/\d/.test(x[0])?"A capital letter followed by a lowercase letter is the symbol of one element.":"This formula has only one element symbol.",[],{w:140})];}),"An element has only one type of atom. A compound has two or more elements that are bonded together. "+p(f("CO")+" is a compound, but "+f("Co")+" is the element cobalt.",f("Co")+" is the element cobalt, but "+f("CO")+" is a compound.",f("NO")+" is a compound, but "+f("No")+" is the element nobelium."),{head:true});
+ w=p([["CH4","methane"],["Ar","argon"],["N2","nitrogen"],["Cu","copper"]],[["NH3","ammonia"],["Ne","neon"],["O2","oxygen"],["Zn","zinc"]],[["C3H8","propane"],["Kr","krypton"],["Cl2","chlorine"],["Ag","silver"]]);
+ add({part:2,level:"Easy",topic:"Compounds",type:"mc",g2:1,order:p("2013","1302","3120"),stem:"Which substance can be broken down into simpler substances by a chemical change?",
+  ch:w.map(function(x,i){return[x[1]+", "+f(x[0]),i?"This substance has only one type of atom, so it is an element. Elements cannot be broken down by a chemical change.":""];}),
+  ex:"The formula "+f(w[0][0])+" has two element symbols, so this substance is a compound. A chemical change can separate a compound into its elements."});
+ w=p([["Pure water, "+f("H2O"),KK],["Lemonade",XX],["Aluminum, "+f("Al"),EE],["Air",XX]],[["Gold, "+f("Au"),EE],["Trail mix",XX],["Table sugar, "+f("C12H22O11"),KK],["Salt water",XX]],[["Milk",XX],["Carbon dioxide, "+f("CO2"),KK],["Copper, "+f("Cu"),EE],["Soil",XX]]);
+ tb(2,"Easy","Classifying Matter","Classify each material as an element, a compound or a mixture.",["Material","Element, compound or mixture"],w.map(function(x){return[x[0],W(x[1],x[1]===XX?"This material does not have one formula. It has more than one substance.":x[1]===KK?"The formula shows more than one element bonded together.":"The formula shows only one element.",[],{w:140})];}),"Elements and compounds are pure substances, so each has one symbol or formula. A mixture contains more than one substance.",{head:true});
+ (function(){var HO=["homogeneous","homogeneous mixture"],HE=["heterogeneous","heterogeneous mixture"],r=p([["Salt dissolved in water",1],["Sand and water",0],["Sterling silver (silver and copper)",1]],[["Trail mix",0],["Sugar dissolved in water",1],["Oil and vinegar",0]],[["Clean air",1],["Granite with visible crystals",0],["Vinegar (acetic acid and water)",1]]);
+ tb(2,"Medium","Classifying Matter","Classify each mixture as homogeneous or heterogeneous.",["Mixture","Homogeneous or heterogeneous"],r.map(function(x){return[x[0],W(x[1]?HO:HE,x[1]?"The substances are spread evenly, so every sample is the same.":"The substances are not spread evenly, so different samples can be different.",[],{w:180})];}),"The parts of a homogeneous mixture are spread evenly. The parts of a heterogeneous mixture are spread unevenly.",{head:true});})();
+ w=p(["H2","hydrogen","H",5],["O2","oxygen","O",4],["F2","fluorine","F",5]);
+ (function(){var n={};n[w[0]]=w[3];
+ add({part:3,level:"Easy",topic:"Particle Models",type:"model",stem:"Draw "+w[3]+" molecules of "+w[1]+" gas, "+f(w[0])+". Two atoms join when they touch.",q:{ask:"",tray:[w[2]],boxes:[{name:cap(w[1])+" gas",want:n,form:"gas"}]},ex:"Each molecule has 2 atoms, so the model has "+2*w[3]+" atoms. All of the atoms are the same, so "+f(w[0])+" is an element."});})();
+ w=p(["H2O","H","O",4],["CO2","C","O",3],["H2S","H","S",4]);
+ (function(){var n={};n[w[0]]=w[3];
+ add({part:3,level:"Medium",topic:"Particle Models",type:"model",stem:"Draw "+w[3]+" molecules of the compound "+f(w[0])+" as a gas.",q:{ask:"",tray:[w[1],w[2]],boxes:[{name:"Compound",want:n,form:"gas"}]},ex:"Every molecule is the same and has two different elements bonded together, so this is a compound."});})();
+ w=p(["O","O2","oxygen",3,"He","helium",4],["N","N2","nitrogen",4,"Ne","neon",3],["Cl","Cl2","chlorine",3,"Ar","argon",5]);
+ (function(){var want={};want[w[1]]=w[3];want[w[4]]=w[6];
+ add({part:3,level:"Medium",topic:"Particle Models",type:"model",stem:"Draw a particle model of a mixture of two gases: "+w[3]+" molecules of "+w[2]+", "+f(w[1])+", and "+w[6]+" atoms of "+w[5]+", "+f(w[4])+". Drag the atoms into the box. Two atoms of "+w[2]+" join when they touch.",
+  q:{ask:"",tray:[w[0],w[4]],boxes:[{name:"Mixture",want:want,form:"gas"}]},
+  ex:"The "+w[2]+" atoms are in pairs because "+f(w[1])+" is a molecule with 2 atoms. The "+w[5]+" atoms are single. The two substances are mixed but not bonded to each other, so this is a mixture."});})();
+ w=p(["H2","Cl2","HCl","hydrogen","chlorine"],["N2","O2","NO","nitrogen","oxygen"],["H2","F2","HF","hydrogen","fluorine"]);
+ add({part:3,level:"Medium",topic:"Particle Models",type:"mc",order:p("1230","0312","2103"),stem:"One container holds a mixture of "+f(w[0])+" and "+f(w[1])+". Another container holds the compound "+f(w[2])+". Which statement is true about the mixture but not about the compound?",
+  ch:[["It can contain any ratio of "+w[3]+" to "+w[4]+"."],["It is made of "+w[3]+" atoms and "+w[4]+" atoms.","This is true about both containers."],["Its "+w[3]+" atoms are bonded to its "+w[4]+" atoms.","This is true about the compound. In the mixture, "+f(w[0])+" and "+f(w[1])+" are separate molecules."],["Its elements always have the same ratio.","This is true about the compound. The formula "+f(w[2])+" never changes."]],
+  ex:"The parts of a mixture are only physically combined, so they can be mixed in any ratio. A compound always has the ratio in its formula."});
+ w=p(["air","nitrogen, "+f("N2")+", and oxygen, "+f("O2"),"nitrogen monoxide, "+f("NO")],["a balloon","hydrogen, "+f("H2")+", and oxygen, "+f("O2"),"water, "+f("H2O")],["a tank","hydrogen, "+f("H2")+", and nitrogen, "+f("N2"),"ammonia, "+f("NH3")]);
+ wr(3,"Classifying Matter","The gas in "+w[0]+" contains "+w[1]+". Another container holds "+w[2]+". Explain why the first gas is a mixture and the second is a compound.",["The first gas has two different substances, or two types of molecules.","The two substances in the first gas are not bonded to each other.","In the second gas, every molecule is the same and has two elements bonded together."],"The gas in "+w[0]+" is a mixture because it has two types of molecules, "+w[1]+". These molecules are not bonded to each other, so they can be mixed in any ratio. The second gas is a compound because every molecule is "+w[2]+". Its two elements are chemically bonded in a fixed ratio.");
+ return Q;
+}
+HW.start({page:"hw-classifying-matter",
+ intro:"This homework has 11 questions about chemical formulas, elements, compounds, mixtures and particle models. The questions start with the basics and get harder. Have your Reference Tables ready, or open them at the top of the page. A correct first try earns full credit, and a correct second try earns half credit. Your work saves in this browser.",
+ parts:[["Read a Formula","A formula shows which elements are in a substance and how many atoms of each.",EX1],
+  ["Element, Compound or Mixture?","Ask whether there is one substance or more than one. Then count the elements.",EX2],
+  ["Particle Models","Each ball is one atom. Atoms that touch or are joined by a line are bonded."]],
+ topics:{"Compounds": ["m-bonds.html", "Bonds, Molecules & Compounds"], "Classifying Matter": ["m-classify.html", "Classifying Matter & Particle Diagrams"], "Particle Models": ["m-classify.html", "Classifying Matter & Particle Diagrams"]},
+ questions:questions});
+})();
+</script>
+</body>
+</html>

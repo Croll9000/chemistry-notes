@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Homework: Phases and Separating Mixtures</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600;700;800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="hw.css?v=5f04227ef9">
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="back" href="homework.html">← All Homework</a><div class="eyebrow">Chemistry Homework</div><h1>Phases and Separating Mixtures</h1></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+</div>
+<script>
+/* keeps progress if the Chromebook is reset; see save-link.js */
+window.SAVE_LINK={key:"hw-phases-mixtures-v1",after:"header.top",
+  count:function(s){return [Object.keys(s.q||{}).filter(function(k){return s.q[k].d;}).length,HW.test.Q().length];},
+  pack:function(s){s.last=0;s.t=0;if(s.stu)s.stu={};return s;}};
+</script>
+<script src="save-link.js?v=f545228dd7"></script>
+<script src="particle-base.js?v=263dcadf6d"></script>
+<script src="particle-kit.js?v=5c6f16656c"></script>
+<script src="particle-builder.js?v=3c219ee9e2"></script>
+<script src="hw-engine.js?v=7d6e1eba6f"></script>
+<script>
+(function(){
+var M=HW.M,f=function(x){return M(HW.fm(x));},nuc=HW.nuc;
+function link(u,t){return 'Source: <a href="'+u+'" target="_blank" rel="noopener">'+t+"</a>";}
+/* a balanced equation: eqn({C2H2:2,O2:5},{CO2:4,H2O:2}) */
+function side(o){return Object.keys(o).map(function(k){return(o[k]>1?o[k]:"")+HW.fm(k);}).join(" + ");}
+function eqn(a,b){return '<span class="scroll" style="display:block;padding:8px 0">'+M(side(a)+" \u2192 "+side(b))+"</span>";}
+function ch(s,q){return M(HW.fm(s)+(q?"<sup>"+q.replace("-","\u2212")+"</sup>":""));}
+function cap(s){return s[0].toUpperCase()+s.slice(1);}
+function an(s){return(/^[aeiou]/i.test(s)?"an ":"a ")+s;}
+/* boxes that students fill in: a whole number, a charge, a measurement, words, a formula and an ion */
+function bx(k,ans,o){var x={k:k,ans:ans},i;for(i in o||{})x[i]=o[i];return x;}
+function I(a,hint,slips,w){slips=(slips||[]).filter(function(x){return x[0]!==a;});return bx("int",a,{hint:hint,slips:slips,w:w||90});}
+function C(a,hint,slips){return bx("chg",a,{hint:hint,slips:slips,w:80});}
+function N(a,hint,slips,o){return bx("num",a,Object.assign({hint:hint,slips:slips,w:110},o));}
+function W(a,hint,slips,o){return bx("text",a,Object.assign({hint:hint,slips:slips,w:170},o));}
+function FO(a,hint,slips){return bx("formula",a,{hint:hint,slips:slips,w:140});}
+function IO(a,hint,slips){return bx("ion",a,{hint:hint,slips:slips,w:110});}
+/* the elements by atomic number */
+var EL="H hydrogen He helium Li lithium Be beryllium B boron C carbon N nitrogen O oxygen F fluorine Ne neon Na sodium Mg magnesium Al aluminum Si silicon P phosphorus S sulfur Cl chlorine Ar argon K potassium Ca calcium Sc scandium Ti titanium V vanadium Cr chromium Mn manganese Fe iron Co cobalt Ni nickel Cu copper Zn zinc Ga gallium Ge germanium As arsenic Se selenium Br bromine Kr krypton Rb rubidium Sr strontium Y yttrium Zr zirconium Nb niobium Mo molybdenum Tc technetium Ru ruthenium Rh rhodium Pd palladium Ag silver Cd cadmium In indium Sn tin Sb antimony Te tellurium I iodine Xe xenon Cs cesium Ba barium".split(" ");
+function Z(s){return EL.indexOf(s)/2+1;}
+function NM(s){return EL[EL.indexOf(s)+1];}
+var Q,T3,ORD=["2013","1302","3120","0231","1230","3201","2130","0312","1023","2301","3012","1320"];
+function add(o){o.id="Q"+(Q.length+1);Q.push(o);}
+function tb(part,level,topic,stem,cols,rows,ex,o){add(Object.assign({part:part,level:level,topic:topic,type:"table",stem:stem,cols:cols,rows:rows,ex:ex},o));}
+function mc(part,level,topic,stem,ch,ex,o){var k=ORD[(Q.length*5+T3*7)%12].split("").filter(function(d){return d<ch.length;}).join("");add(Object.assign({part:part,level:level,topic:topic,type:"mc",order:k,stem:stem,ch:ch.map(function(c){return[].concat(c);}),ex:ex},o));}
+function wr(part,topic,stem,parts,sample){add({part:part,level:"Hard",topic:topic,type:"write",stem:stem,parts:parts,sample:sample});}
+function text(a,o){return bx("text",a,o);}
+function name(a,o){return bx("text",a,Object.assign({w:230},o));}
+function form(a,o){return bx("formula",a,Object.assign({w:140},o));}
+function iso(A,s){return M("<sup>"+A+"</sup>"+s);}
+/* a worked example above the questions */
+function eg(h){return '<h3>Example</h3>'+h;}
+var NASA="https://www.nasa.gov/missions/station/iss-research/nasa-achieves-water-recovery-milestone-on-international-space-station/";
+var iss='<h3>Recycling Water on the International Space Station</h3>'+
+ '<p>Each crew member on the International Space Station needs about a gallon of water every day. Bringing it from Earth is expensive, so the station recycles it. Equipment collects moisture from breath and sweat out of the air. Urine is sent to a processor that uses vacuum distillation: the water becomes a vapor, is collected and turns back into a liquid. A salty liquid called brine is left behind, and it still contains some water.</p>'+
+ '<p>Before 2023, the station recovered 93 to 94% of its water. Then a new brine processor was tested. It holds the brine behind a special membrane and blows warm, dry air over it, and the water evaporates into the air. Moisture is collected from that air, too. With this step, the station reached its goal of recovering 98% of its water. At the end, filters and a chemical reactor clean the collected water, and iodine is added to stop microbes from growing.</p>'+
+ '<p class="src">'+link(NASA,"NASA, NASA Achieves Water Recovery Milestone on International Space Station, June 20, 2023")+'</p>';
+function text(a,o){return bx("text",a,o);}
+var PHYS=["physical","p","physical property","phys"],CHEM=["chemical","c","chemical property","chem"];
+var EX1=eg('<p>Ethanol melts at \u2212114 °C and boils at 78 °C.</p><ul><li>Below \u2212114 °C, it is a solid.</li><li>Between \u2212114 °C and 78 °C, it is a liquid.</li><li>Above 78 °C, it is a gas.</li></ul><p style="margin:0">Room temperature, 25 °C, is between the two values, so ethanol is a liquid at room temperature.</p>');
+var EX2=eg('<table class="dt"><tr><th>Method</th><th>Property that is different</th><th>What it separates</th></tr><tr><td>Filtration</td><td>particle size</td><td>a solid that did not dissolve from a liquid</td></tr><tr><td>Evaporation</td><td>boiling point</td><td>a dissolved solid from a liquid</td></tr><tr><td>Distillation</td><td>boiling point</td><td>two liquids</td></tr><tr><td>Magnet</td><td>magnetism</td><td>iron from other solids</td></tr></table>');
+var S_=["solid","s"],L_=["liquid","l"],G_=["gas","g"];
+
+function questions(t){
+ var p=function(a,b,c){return[a,b,c][t];},w;
+ Q=[];T3=t;
+ w=[["The particles are close together and vibrate in place.",S_],["The particles are close together and move past each other.",L_],["The particles are far apart and move freely.",G_]];w=p(w,[w[2],w[0],w[1]],[w[1],w[2],w[0]]);
+ tb(1,"Easy","Phases of Matter","Name the phase that each statement describes.",["Particles","Solid, liquid or gas"],w.map(function(x){return[x[0],W(x[1],x[1]===S_?"A sample in this phase keeps its shape.":x[1]===L_?"A sample in this phase flows, but its volume stays the same.":"A sample in this phase fills its whole container.",[],{w:120})];}),"A solid keeps its shape. A liquid keeps its volume but takes the shape of its container. A gas fills its container.");
+ w=p([["solid to liquid",["melting","melts"]],["liquid to gas",["vaporization","boiling","evaporation","vaporizing","evaporating"]],["liquid to solid",["freezing","solidification","freezes"]]],[["gas to liquid",["condensation","condensing"]],["solid to liquid",["melting","melts"]],["solid to gas",["sublimation","subliming"]]],[["liquid to solid",["freezing","solidification","freezes"]],["gas to liquid",["condensation","condensing"]],["liquid to gas",["vaporization","boiling","evaporation","vaporizing","evaporating"]]]);
+ tb(1,"Easy","Phases of Matter","Name each phase change.",["Change","Name"],w.map(function(x){return[cap(x[0]),W(x[1],{"solid to liquid":"This happens to ice in a warm room.","liquid to gas":"This happens to water in a hot kettle.","liquid to solid":"This happens to water in a freezer.","gas to liquid":"This makes drops of water on a cold window.","solid to gas":"This happens to dry ice."}[x[0]])];}),"In a phase change, the particles stay the same. Only their arrangement and motion change.",{head:true});
+ w=p([25,100],[0,37],[20,78]);
+ tb(1,"Easy","Temperature","Change each temperature from degrees Celsius to kelvins. Use "+M("K = °C + 273.15")+".",["Temperature (°C)","Work"],w.map(function(x){return[x+" °C",{t:"{0} + {1} = {2} K",b:[I(x,"Write the temperature in degrees Celsius in the first box.",[],76),N(273.15,"The formula adds 273.15.",[],{sf:5,also:[273],w:92}),N(x+273.15,"Add 273.15 to the Celsius temperature.",[],{sf:5,also:[x+273],w:92})]}];}),"One kelvin is the same size as one degree Celsius. The Kelvin scale starts at absolute zero, so its numbers are larger by 273.15.");
+ w=p([["bromine","\u22127","59",L_],["oxygen","\u2212219","\u2212183",G_],["sodium","98","883",S_]],[["mercury","\u221239","357",L_],["sulfur","115","445",S_],["ammonia","\u221278","\u221233",G_]],[["iodine","114","184",S_],["methane","\u2212182","\u2212162",G_],["water","0","100",L_]]);
+ tb(1,"Medium","Phases of Matter","Use the melting point and the boiling point to find the phase of each substance at 25 °C.",["Substance","Melting point (°C)","Boiling point (°C)","Phase at 25 °C"],w.map(function(x){return[cap(x[0]),x[1],x[2],W(x[3],x[3]===S_?"25 °C is below the melting point.":x[3]===L_?"25 °C is between the melting point and the boiling point.":"25 °C is above the boiling point.",[],{w:120})];}),"A substance is a solid below its melting point, a liquid between its melting point and its boiling point, and a gas above its boiling point.",{head:true});
+ w=p(["Br2","bromine","Br"],["N2","nitrogen","N"],["Cl2","chlorine","Cl"]);
+ (function(){var n={};n[w[0]]=5;
+ add({part:1,level:"Medium",topic:"Phases of Matter",type:"model",stem:"The first box shows "+w[1]+", "+f(w[0])+", as a liquid. Draw the same sample in the second box after all of it becomes a gas.",
+  q:{ask:"",tray:[w[2],w[0]],boxes:[{name:"Liquid",lock:true,start:n,form:"liquid"},{name:"Gas",want:n,form:"gas"}],conserve:true},
+  ex:"The sample still has 5 molecules of "+f(w[0])+", and each molecule still has 2 atoms. Only the distance between the molecules changed, so vaporization is a physical change."});})();
+ (function(){var FI=["filtration","filter","filtering","filter paper"],EV=["evaporation","evaporate","evaporating","distillation"],DI=["distillation","distill","distilling"],MG=["magnet","magnetism","a magnet","use a magnet"],h={f:"One part is a solid that did not dissolve. Its pieces are too large to pass through the paper.",e:"One part is dissolved, so it passes through filter paper. Use the different boiling points.",d:"Both parts are liquids. Use the different boiling points.",m:"One of the solids is iron."},K={f:FI,e:EV,d:DI,m:MG};
+ var r=p([["Sand and water","f"],["Salt dissolved in water","e"],["Iron filings and sulfur","m"]],[["Iron filings and sand","m"],["Methanol and water, two liquids","d"],["Chalk powder and water","f"]],[["Sugar dissolved in water","e"],["Soil and water","f"],["Ethanol and water, two liquids","d"]]);
+ tb(2,"Easy","Separating Mixtures","Name a method that separates each mixture.",["Mixture","Method"],r.map(function(x){return[x[0],W(K[x[1]],h[x[1]])];}),"Filtration separates by particle size. Evaporation and distillation separate by boiling point. A magnet attracts iron.",{head:true});})();
+ w=p(["Salt water is poured through filter paper. What happens?","The salt and the water both pass through.","The dissolved salt particles are much smaller than the holes in the paper.","The salt stays on the paper, and the water passes through.","The water stays on the paper, and the salt passes through."],["A mixture of sand and salt water is poured through filter paper. What stays on the paper?","only the sand","The grains of sand are too large to pass through the holes. The dissolved salt passes through with the water.","the sand and the salt","only the salt"],["Muddy salt water is poured through filter paper. What is in the liquid that passes through?","water and salt","The pieces of soil are too large to pass through the holes. The dissolved salt passes through with the water.","only water","water and soil"]);
+ mc(2,"Medium","Separating Mixtures",w[0],[[w[1]],[w[3],"The salt is dissolved. Think about the size of dissolved particles."],[w[4],"Compare the size of each type of particle with the size of the holes."]],w[2]);
+ (function(){var FI=["filtration","filter","filtering"],EV=["evaporation","evaporate","evaporating","distillation","boiling"],MG=["magnet","a magnet","magnetism"],r=p(["iron filings, sand and salt",[["Remove the iron filings.",MG,"Iron is magnetic."],["Add water. Then remove the sand.",FI,"The sand does not dissolve."],["Get the salt back from the water.",EV,"The salt is dissolved, so use the different boiling points."]]],["sand, sugar and iron filings",[["Remove the iron filings.",MG,"Iron is magnetic."],["Add water. Then remove the sand.",FI,"The sand does not dissolve."],["Get the sugar back from the water.",EV,"The sugar is dissolved, so use the different boiling points."]]],["salt, iron filings and chalk",[["Remove the iron filings.",MG,"Iron is magnetic."],["Add water. Then remove the chalk.",FI,"The chalk does not dissolve."],["Get the salt back from the water.",EV,"The salt is dissolved, so use the different boiling points."]]]);
+ tb(2,"Medium","Separating Mixtures","A mixture contains "+r[0]+". Name the method for each step.",["Step","Method"],r[1].map(function(x,i){return[i+1+". "+x[0],W(x[1],x[2])];}),"Each step uses a property that only one part of the mixture has.",{head:true});})();
+ add({part:3,level:"Easy",topic:"Separating Mixtures",type:"mc",order:p("2103","1032","3201"),stem:p("Vacuum distillation separates water from the substances dissolved in urine. Which property makes this possible?","The brine processor removes water from salty brine. Which property makes this possible?","Distillation leaves a salty brine behind. Which property explains why the salts stay in the brine?"),
+  ch:[["Water has a much lower boiling point than the dissolved salts."],["Water has a greater density than the dissolved salts.","The equipment does not separate the substances by density. It turns the water into a vapor."],["The dissolved salts are attracted to a magnet.","A magnet attracts metals such as iron. It does not separate dissolved salts from water."],["The particles of dissolved salt are too large to pass through filter paper.","Dissolved particles are small enough to pass through filter paper."]],
+  ex:"Water becomes a vapor much more easily than salts do. The vapor is collected, and the salts stay behind."});
+ w=p(["50.0",50],["25.0",25],["75.0",75]);
+ add({part:3,level:"Medium",topic:"Separating Mixtures",type:"calc",sf:2,stem:"The station collects "+w[0]+" L of used water. How many more liters are recovered with 98% recovery than with 94% recovery?",
+  ans:w[1]*.04,unit:"L",units:["L"],show:(w[1]*.04).toFixed(1)+" L",slips:[[w[1]*.98,"This is the volume recovered with 98% recovery. Compare it with the volume recovered with 94% recovery."],[w[1]*.94,"This is the volume recovered with 94% recovery. Compare it with the volume recovered with 98% recovery."],[w[1]*.02,"This is the volume that is lost with 98% recovery."],[4,"The difference is 4%, not 4 L. Find 4% of "+w[0]+" L."]],
+  hint:"Find each percent of "+w[0]+" L, then subtract.",ex:"<br>"+M("0.98 \u00d7 "+w[0]+" L = "+(w[1]*.98).toFixed(1)+" L")+"<br>"+M("0.94 \u00d7 "+w[0]+" L = "+(w[1]*.94).toFixed(1)+" L")+"<br>"+M((w[1]*.98).toFixed(1)+" L \u2212 "+(w[1]*.94).toFixed(1)+" L = "+(w[1]*.04).toFixed(1)+" L")+"<br>All of this water would have to be brought from Earth."});
+ var E=["element","e","an element"],K=["compound","c","a compound"],X=["mixture","m","a mixture","homogeneous mixture","solution"];
+ w=p([["Iodine, "+f("I2"),E],["Water, "+f("H2O"),K],["Brine",X],["Cabin air",X]],[["Brine",X],["Oxygen, "+f("O2"),E],["Sodium chloride, "+f("NaCl"),K],["Drinking water with iodine added",X]],[["Water, "+f("H2O"),K],["Urine",X],["Iodine, "+f("I2"),E],["Carbon dioxide, "+f("CO2"),K]]);
+ add({part:3,level:"Medium",topic:"Classifying Matter",type:"table",head:true,stem:"Classify each material on the station as an element, a compound or a mixture.",cols:["Material","Element, compound or mixture"],
+  rows:w.map(function(x){return[x[0],text(x[1],{hint:x[1]===X?"This material has more than one substance that is not bonded together.":x[1]===K?"The formula shows two different elements that are bonded together.":"The formula shows only one type of atom."})];}),
+  ex:"An element has one type of atom. A compound has two or more elements that are chemically bonded. A mixture has two or more substances that are only physically combined."});
+ add({part:3,level:"Hard",topic:"Separating Mixtures",type:"write",stem:p("Explain why recovering water from brine is a physical change. Use information from the reading and describe what happens to the water molecules.","A student says that the brine processor makes new water molecules. Explain why the student is incorrect. Use information from the reading.","Explain how the station can separate water from brine without a chemical reaction. Use information from the reading and describe what happens to the water molecules."),
+  parts:["Brine is a mixture. The water and the salts are only physically combined.","The reading says that warm, dry air makes the water evaporate, and that the moisture is collected from the air.","The water molecules move apart as they become a gas. They stay "+f("H2O")+", so no new substance is made."],
+  sample:"Brine is a mixture of water and salts, so its parts are only physically combined. In the brine processor, warm, dry air blows over the brine and the water evaporates. The water molecules spread apart and become a gas, but each one is still "+f("H2O")+". The moisture is then collected from the air as a liquid. The water only changes phase and no new substance is made, so this is a physical change."});
+ return Q;
+}
+HW.start({page:"hw-phases-mixtures",
+ intro:"This homework has 12 questions about phases of matter, phase changes, temperature and ways to separate mixtures. The questions start with the basics and get harder. Have your Reference Tables and a calculator ready, or open them at the top of the page. A correct first try earns full credit, and a correct second try earns half credit. Your work saves in this browser.",
+ parts:[["Phases of Matter","The phase depends on how the particles are arranged and how they move.",EX1],
+  ["Separating Mixtures","Choose a property that is different for the parts of the mixture.",EX2],
+  ["Water on the Space Station","Base your answers to questions 9 through 12 on the information below and on your knowledge of chemistry.",iss]],
+ topics:{"Phases of Matter": ["m-phases.html", "Temperature & Phases of Matter"], "Temperature": ["m-phases.html", "Temperature & Phases of Matter"], "Separating Mixtures": ["m-separate.html", "Separating Mixtures"], "Classifying Matter": ["m-classify.html", "Classifying Matter & Particle Diagrams"]},
+ questions:questions});
+})();
+</script>
+</body>
+</html>

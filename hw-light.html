@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Homework: Light and Emission Spectra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600;700;800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="hw.css?v=5f04227ef9">
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="back" href="homework.html">← All Homework</a><div class="eyebrow">Chemistry Homework</div><h1>Light and Emission Spectra</h1></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+</div>
+<script>
+/* keeps progress if the Chromebook is reset; see save-link.js */
+window.SAVE_LINK={key:"hw-light-v1",after:"header.top",
+  count:function(s){return [Object.keys(s.q||{}).filter(function(k){return s.q[k].d;}).length,HW.test.Q().length];},
+  pack:function(s){s.last=0;s.t=0;if(s.stu)s.stu={};return s;}};
+</script>
+<script src="save-link.js?v=f545228dd7"></script>
+<script src="particle-base.js?v=263dcadf6d"></script>
+<script src="atom-base.js?v=4384a7960a"></script>
+<script src="particle-kit.js?v=5c6f16656c"></script>
+<script src="answer-builders.js?v=df52643af3"></script>
+<script src="hw-engine.js?v=7d6e1eba6f"></script>
+<script>
+(function(){
+var M=HW.M,f=function(x){return M(HW.fm(x));},nuc=HW.nuc;
+function link(u,t){return 'Source: <a href="'+u+'" target="_blank" rel="noopener">'+t+"</a>";}
+/* a balanced equation: eqn({C2H2:2,O2:5},{CO2:4,H2O:2}) */
+function side(o){return Object.keys(o).map(function(k){return(o[k]>1?o[k]:"")+HW.fm(k);}).join(" + ");}
+function eqn(a,b){return '<span class="scroll" style="display:block;padding:8px 0">'+M(side(a)+" \u2192 "+side(b))+"</span>";}
+function ch(s,q){return M(HW.fm(s)+(q?"<sup>"+q.replace("-","\u2212")+"</sup>":""));}
+function cap(s){return s[0].toUpperCase()+s.slice(1);}
+function an(s){return(/^[aeiou]/i.test(s)?"an ":"a ")+s;}
+/* boxes that students fill in: a whole number, a charge, a measurement, words, a formula and an ion */
+function bx(k,ans,o){var x={k:k,ans:ans},i;for(i in o||{})x[i]=o[i];return x;}
+function I(a,hint,slips,w){slips=(slips||[]).filter(function(x){return x[0]!==a;});return bx("int",a,{hint:hint,slips:slips,w:w||90});}
+function C(a,hint,slips){return bx("chg",a,{hint:hint,slips:slips,w:80});}
+function N(a,hint,slips,o){return bx("num",a,Object.assign({hint:hint,slips:slips,w:110},o));}
+function W(a,hint,slips,o){return bx("text",a,Object.assign({hint:hint,slips:slips,w:170},o));}
+function FO(a,hint,slips){return bx("formula",a,{hint:hint,slips:slips,w:140});}
+function IO(a,hint,slips){return bx("ion",a,{hint:hint,slips:slips,w:110});}
+/* the elements by atomic number */
+var EL="H hydrogen He helium Li lithium Be beryllium B boron C carbon N nitrogen O oxygen F fluorine Ne neon Na sodium Mg magnesium Al aluminum Si silicon P phosphorus S sulfur Cl chlorine Ar argon K potassium Ca calcium Sc scandium Ti titanium V vanadium Cr chromium Mn manganese Fe iron Co cobalt Ni nickel Cu copper Zn zinc Ga gallium Ge germanium As arsenic Se selenium Br bromine Kr krypton Rb rubidium Sr strontium Y yttrium Zr zirconium Nb niobium Mo molybdenum Tc technetium Ru ruthenium Rh rhodium Pd palladium Ag silver Cd cadmium In indium Sn tin Sb antimony Te tellurium I iodine Xe xenon Cs cesium Ba barium".split(" ");
+function Z(s){return EL.indexOf(s)/2+1;}
+function NM(s){return EL[EL.indexOf(s)+1];}
+var Q,T3,ORD=["2013","1302","3120","0231","1230","3201","2130","0312","1023","2301","3012","1320"];
+function add(o){o.id="Q"+(Q.length+1);Q.push(o);}
+function tb(part,level,topic,stem,cols,rows,ex,o){add(Object.assign({part:part,level:level,topic:topic,type:"table",stem:stem,cols:cols,rows:rows,ex:ex},o));}
+function mc(part,level,topic,stem,ch,ex,o){var k=ORD[(Q.length*5+T3*7)%12].split("").filter(function(d){return d<ch.length;}).join("");add(Object.assign({part:part,level:level,topic:topic,type:"mc",order:k,stem:stem,ch:ch.map(function(c){return[].concat(c);}),ex:ex},o));}
+function wr(part,topic,stem,parts,sample){add({part:part,level:"Hard",topic:topic,type:"write",stem:stem,parts:parts,sample:sample});}
+function text(a,o){return bx("text",a,o);}
+function name(a,o){return bx("text",a,Object.assign({w:230},o));}
+function form(a,o){return bx("formula",a,Object.assign({w:140},o));}
+function iso(A,s){return M("<sup>"+A+"</sup>"+s);}
+/* a worked example above the questions */
+function eg(h){return '<h3>Example</h3>'+h;}
+var IMG="https://www.nasa.gov/image-article/example-of-spectrum-from-curiositys-chemcam-instrument/",JPL="https://www.jpl.nasa.gov/edu/resources/lesson-plan/studying-rocks-on-mars-using-light/";
+function spec(list,label){return window.AS&&AS.spectrumSVG?AS.spectrumSVG(list,{w:560,h:38,fs:15,label:label}):"";}
+function rows(L){return '<div class="sp">'+L.map(function(x){return '<div>'+x[0]+'</div><div>'+spec(x[1],"Emission spectrum of "+x[0])+'</div>';}).join("")+'<div></div><div class="nm">Wavelength (nm)</div></div>';}
+function lines(k){return AS.SPECTRA[k].lines;}
+var mars='<style>.sp{display:grid;grid-template-columns:96px minmax(0,560px);gap:8px 12px;align-items:start;max-width:680px;margin:6px 0 14px;font-size:16px;font-weight:600}.sp svg{display:block}.sp .nm{text-align:center;font-weight:400;font-size:15px}@media(max-width:600px){.sp{grid-template-columns:minmax(0,1fr);gap:3px;font-size:15px}.sp svg{margin-bottom:8px}}</style>'+
+ '<h3>A Laser on Mars</h3><p>The Curiosity rover carries an instrument called ChemCam. It fires a laser at a rock and heats a tiny spot to as high as 10,000 °C. The hot atoms give off light, and the instrument measures each wavelength of that light. NASA explains that “peaks in the intensity of light emitted at specific wavelengths are indicators of specific chemical elements in the target.” The spectrum of one rock, named Jake Matijevic, had peaks for sodium and potassium.</p>'+
+ '<p>The diagram shows some of the visible lines in the emission spectra of four elements.</p>'+rows([["Hydrogen",lines("H")],["Lithium",lines("Li")],["Sodium",lines("Na")],["Potassium",lines("K")]])+
+ '<p class="src">Sources: <a href="'+IMG+'" target="_blank" rel="noopener">NASA/JPL-Caltech/LANL, Example of Spectrum From Curiosity’s ChemCam Instrument</a>; <a href="'+JPL+'" target="_blank" rel="noopener">NASA Jet Propulsion Laboratory, Studying Rocks on Mars Using Light</a>. Wavelengths: NIST Atomic Spectra Database.</p>';
+var EX1=eg('<p>A neutral magnesium atom has 12 electrons. They fill the lowest energy levels first, so the ground state is '+M("2-8-2")+'.</p><p style="margin:0">The configuration '+M("2-7-3")+' also has 12 electrons, but 1 electron has moved from the second energy level to the third. This is an excited state.</p>');
+var EX2=eg('<p>Red light has a wavelength of about 700 nm, and violet light has a wavelength of about 400 nm. Violet light has the shorter wavelength, so it has the higher frequency and more energy.</p>');
+
+function questions(t){
+ var p=function(a,b,c){return[a,b,c][t];},w;
+ Q=[];T3=t;
+ w=p([["carbon",[2,4],0],["carbon",[2,3,1],1],["sodium",[2,8,1],0],["sodium",[2,7,2],1]],[["oxygen",[2,5,1],1],["oxygen",[2,6],0],["aluminum",[2,8,3],0],["aluminum",[2,7,4],1]],[["nitrogen",[2,5],0],["silicon",[2,7,5],1],["silicon",[2,8,4],0],["nitrogen",[2,4,1],1]]);
+ tb(1,"Easy","Ground and Excited States","Compare each electron configuration with the ground state of the element. Classify it as ground state or excited state.",["Element","Ground state","Electron configuration","Ground or excited"],w.map(function(x){return[cap(x[0]),M(AS.shells(x[1].reduce(function(a,b){return a+b;},0)).join("-")),M(x[1].join("-")),W(x[2]?["excited","excited state","e"]:["ground","ground state","g"],x[2]?"This configuration does not match the ground state.":"This configuration matches the ground state.",[],{w:130})];}),"In the ground state, electrons are in the lowest energy levels possible. In an excited state, an electron is in a higher energy level.");
+ w=p(["An electron in an atom moves from the third energy level to the second energy level. What happens?","The atom gives off energy as light.","The atom absorbs light energy.",0],["An electron in an atom moves from the second energy level to the fourth energy level. What happens?","The atom absorbs energy.","The atom gives off energy as light.",1],["An atom in an excited state returns to the ground state. What happens?","The atom gives off energy as light.","The atom absorbs light energy.",0]);
+ add({part:1,level:"Easy",topic:"Ground and Excited States",type:"mc",order:p("1023","2103","3210"),stem:w[0],ch:[[w[1]],[w[2],"Higher energy levels have more energy. Decide whether the electron moved to a higher or a lower level."],["The atom loses an electron and becomes an ion.","The electron changed energy levels, but it stayed in the atom."],["The atom becomes a different element.","The number of protons did not change, so the element is the same."]],
+  ex:w[3]?"An electron has to absorb energy to move to a higher energy level.":"An electron gives off energy when it moves to a lower energy level. The energy can be given off as light."});
+ w=p([["The electron moves from level 2 to level 3.",1],["The electron moves from level 4 to level 2.",0],["The electron moves from level 3 to level 1.",0]],[["The electron moves from level 5 to level 2.",0],["The electron moves from level 1 to level 4.",1],["The electron moves from level 2 to level 1.",0]],[["The electron moves from level 1 to level 2.",1],["The electron moves from level 3 to level 5.",1],["The electron moves from level 6 to level 2.",0]]);
+ tb(1,"Easy","Ground and Excited States","Is energy absorbed or released in each change?",["Change","Absorbed or released"],w.map(function(x){return[x[0],W(x[1]?["absorbed","absorb","absorbs","a"]:["released","release","releases","given off","emitted","r"],x[1]?"The electron moves to a higher energy level, so it needs more energy.":"The electron moves to a lower energy level, so it has extra energy.",[],{w:130})];}),"An electron absorbs energy to move to a higher energy level. It releases energy when it moves to a lower energy level.",{head:true});
+ w=p([[[2,8,6],"S","sulfur",0],[[2,7,2],"Na","sodium",1],[[2,8,8,2],"Ca","calcium",0]],[[[2,6,1],"F","fluorine",1],[[2,8,3],"Al","aluminum",0],[[2,8,8,1],"K","potassium",0]],[[[2,8,5],"P","phosphorus",0],[[2,8,7,1],"Ar","argon",1],[[2,7],"F","fluorine",0]]);
+ add({part:1,level:"Hard",topic:"Ground and Excited States",type:"table",pts:3,stem:"Each electron configuration belongs to a neutral atom. Identify the element and classify its state as ground or excited.",cols:["Electron configuration","Element","Ground or excited"],
+  rows:w.map(function(x){var z=x[0].reduce(function(a,b){return a+b;},0);return[M(x[0].join("-")),bx("text",[x[1],x[2]],{show:x[2],hint:"Add all of the electrons. In a neutral atom, this equals the atomic number."}),bx("text",x[3]?["excited","excited state","e"]:["ground","ground state","g"],{hint:"In the ground state, the first energy level has 2 electrons and the second has 8 before the third gets any."})];}),
+  ex:w.filter(function(x){return x[3];}).map(function(x){var z=x[0].reduce(function(a,b){return a+b;},0),g=AS.shells(z);return "The ground state configuration of "+x[2]+" is "+M(g.join("-"))+". In "+M(x[0].join("-"))+", one electron is in a higher energy level.";}).join(" ")});
+ (function(){var U=["increases","increase","up","higher","goes up"],D=["decreases","decrease","down","lower","goes down"],r=p([["The wavelength gets shorter.",1],["The wavelength gets longer.",0]],[["The wavelength gets longer.",0],["The wavelength gets shorter.",1]],[["Red light is replaced with blue light.",1],["Green light is replaced with red light.",0]]);
+ tb(2,"Easy","Light","What happens to the frequency and the energy of the light in each change? Write increases or decreases.",["Change","Frequency","Energy"],r.map(function(x){return[x[0],W(x[1]?U:D,"Frequency and wavelength change in opposite directions.",[],{w:130}),W(x[1]?U:D,"Energy and frequency change in the same direction.",[],{w:130})];}),"A shorter wavelength means a higher frequency and more energy.",{head:true});})();
+ w=p([["red light","700 nm"],["yellow light","580 nm"],["green light","530 nm"],["violet light","410 nm"]],[["orange light","600 nm"],["red light","680 nm"],["green light","520 nm"],["blue light","460 nm"]],[["infrared light","900 nm"],["red light","650 nm"],["blue light","470 nm"],["ultraviolet light","300 nm"]]);
+ (function(){var L=w.slice().sort(function(a,b){return parseInt(a[1])-parseInt(b[1]);});
+ add({part:2,level:"Easy",topic:"Light",type:"mc",g2:1,order:p("3021","1230","2013"),stem:"Which type of light has photons with the most energy?",ch:L.map(function(x,i){return[x[0]+", "+x[1],i?"This light has a longer wavelength than another choice. As wavelength increases, energy decreases.":""];}),ex:"Light with a shorter wavelength has a higher frequency and more energy per photon."});})();
+ w=p([["blue","470 nm"],["green","530 nm"],["orange","610 nm"]],[["violet","410 nm"],["yellow","580 nm"],["red","690 nm"]],[["violet","420 nm"],["blue","480 nm"],["red","660 nm"]]);
+ tb(2,"Medium","Light","Rank these colors of light from most energy to least energy: "+[w[1],w[2],w[0]].map(function(x){return x[0]+" ("+x[1]+")";}).join(", ").replace(/, ([^,]*)$/," and $1")+".",["Most energy","Middle","Least energy"],[w.map(function(x){return W(x[0],"The light with the shortest wavelength has the most energy.",[],{w:130});})],"Energy increases as wavelength decreases, so the color with the smallest number of nanometers has the most energy.",{ins:"Type one color in each box."});
+ w=p(["Na",["Li","K","H"]],["H",["Na","Li","K"]],["Li",["H","Na","K"]]);
+ (function(){var NN={H:"hydrogen",Li:"lithium",Na:"sodium",K:"potassium"};
+ mc(3,"Easy","Emission Spectra","This model shows the lines from a sample of one element.",[[NN[w[0]]]].concat(w[1].map(function(e){return[NN[e],"The lines of "+NN[e]+" are at different wavelengths. Match every line in the sample."];})),"Every line in the sample matches a line in the spectrum of "+NN[w[0]]+".",{g2:1,fig:rows([["Sample",lines(w[0])]]),stem2:"Which element is in the sample?"});})();
+ var N={H:"hydrogen",Li:"lithium",Na:"sodium",K:"potassium"};
+ w=p([["Li","Na"],["Na","K"],["Li","H"],["K","H"]],[["Li","H"],["Na","K"],["Na","H"],["Li","K"]],[["Na","H"],["Li","H"],["Na","K"],["Li","K"]]);
+ var both=lines(w[0][0]).concat(lines(w[0][1]));
+ add({part:3,level:"Medium",topic:"Emission Spectra",type:"mc",g2:1,order:p("1302","2031","3120"),stem:"This model shows lines from a sample that contains two of the elements in the diagram.",fig:rows([["Sample",both]]),stem2:"Which elements are in the sample?",
+  ch:w.map(function(x,i){var no=x.filter(function(e){return w[0].indexOf(e)<0;})[0];return[N[x[0]]+" and "+N[x[1]],i?"The sample does not have all of the lines of "+N[no]+". Every bright line of an element has to be in the spectrum of the sample.":""];}),
+  ex:"All of the lines of "+N[w[0][0]]+" and all of the lines of "+N[w[0][1]]+" are in the spectrum of the sample."});
+ add({part:3,level:"Medium",topic:"Emission Spectra",type:"mc",order:p("2130","0321","1203"),stem:"How does the energy from the laser cause the rock to give off light at specific wavelengths?",
+  ch:[["Electrons absorb energy and move to higher energy levels. They give off light when they return to lower levels."],["Electrons give off light when they move to higher energy levels. They absorb energy when they return to lower levels.","The two steps are switched. An electron needs to absorb energy to reach a higher level."],["Protons absorb energy and move to higher energy levels. They give off light when they return to the nucleus.","Protons stay in the nucleus. Which particles are found in energy levels?"],["The laser light bounces off the electrons, so the light from the rock has the same color as the laser.","The light from the rock has many wavelengths, and they depend on the elements in the rock."]],
+  ex:"The laser gives energy to the electrons. Each drop to a lower energy level gives off light with one specific wavelength."});
+ w=p(["hydrogen",[["410.2 nm"],["434.0 nm"],["486.1 nm"],["656.3 nm"]]],["lithium",[["460.3 nm"],["610.4 nm"],["670.8 nm"]]],["sodium",[["568.8 nm"],["589.0 nm"],["589.6 nm"],["615.4 nm"]]]);
+ (function(){var L=w[1].map(function(x){return x[0];});if(L.length<4)L.push("All of the lines have the same energy.");
+ add({part:3,level:"Medium",topic:"Emission Spectra",type:"mc",g2:1,order:p("3102","1320","2031"),stem:"Which line of "+w[0]+" is given off when an electron loses the greatest amount of energy?",ch:L.map(function(x,i){return[x,i?/All/.test(x)?"Each line has a different wavelength, so each line has a different energy.":"Another line of "+w[0]+" has a shorter wavelength.":""];}),ex:"The line at "+L[0]+" has the shortest wavelength, so its photons have the most energy. The energy of the photon equals the energy that the electron loses."});})();
+ w=p("sodium","potassium","lithium");
+ add({part:3,level:"Hard",topic:"Emission Spectra",type:"write",stem:"Explain why scientists can use an emission spectrum to identify "+w+" in a rock on Mars. Use the spectrum of "+w+" as evidence, and include at least one wavelength.",
+  parts:["<b>Evidence:</b> The spectrum of "+w+" has bright lines at specific wavelengths, such as "+p("589.0 nm","404.4 nm","670.8 nm")+".","The light is given off when electrons move from higher to lower energy levels.","The energy levels of each element are different, so each element has its own set of lines.","The lines of "+w+" are the same on Mars and on Earth."],
+  sample:"When the laser heats the rock, electrons in the atoms absorb energy and move to higher energy levels. They give off light as they return to lower energy levels. Each element has its own energy levels, so it gives off its own set of wavelengths. "+w[0].toUpperCase()+w.slice(1)+" always has bright lines at "+p("589.0 nm and 589.6 nm","404.4 nm and 693.9 nm","610.4 nm and 670.8 nm")+". If the light from the rock has all of these lines, then the rock contains "+w+"."});
+ return Q;
+}
+HW.start({page:"hw-light",
+ intro:"This homework has 12 questions about ground and excited states, light waves and emission spectra. The questions start with the basics and get harder. Have your Reference Tables ready, or open them at the top of the page. A correct first try earns full credit, and a correct second try earns half credit. Your work saves in this browser.",
+ parts:[["Ground and Excited States","An atom in the ground state has its electrons in the lowest energy levels possible.",EX1],
+  ["Light Waves","Wavelength, frequency and energy are related.",EX2],
+  ["A Laser on Mars","Base your answers to questions 8 through 12 on the information below and on your knowledge of chemistry.",mars]],
+ topics:{"Ground and Excited States": ["excited.html", "Ground/Excited States"], "Light": ["light.html", "Light Waves"], "Emission Spectra": ["spectra.html", "Emission Spectra"]},
+ questions:questions});
+})();
+</script>
+</body>
+</html>

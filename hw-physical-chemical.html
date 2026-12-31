@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Homework: Physical and Chemical Changes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600;700;800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="hw.css?v=5f04227ef9">
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="back" href="homework.html">← All Homework</a><div class="eyebrow">Chemistry Homework</div><h1>Physical and Chemical Changes</h1></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+</div>
+<script>
+/* keeps progress if the Chromebook is reset; see save-link.js */
+window.SAVE_LINK={key:"hw-physical-chemical-v1",after:"header.top",
+  count:function(s){return [Object.keys(s.q||{}).filter(function(k){return s.q[k].d;}).length,HW.test.Q().length];},
+  pack:function(s){s.last=0;s.t=0;if(s.stu)s.stu={};return s;}};
+</script>
+<script src="save-link.js?v=f545228dd7"></script>
+<script src="particle-base.js?v=263dcadf6d"></script>
+<script src="particle-kit.js?v=5c6f16656c"></script>
+<script src="particle-builder.js?v=3c219ee9e2"></script>
+<script src="hw-engine.js?v=7d6e1eba6f"></script>
+<script>
+(function(){
+var M=HW.M,f=function(x){return M(HW.fm(x));},nuc=HW.nuc;
+function link(u,t){return 'Source: <a href="'+u+'" target="_blank" rel="noopener">'+t+"</a>";}
+/* a balanced equation: eqn({C2H2:2,O2:5},{CO2:4,H2O:2}) */
+function side(o){return Object.keys(o).map(function(k){return(o[k]>1?o[k]:"")+HW.fm(k);}).join(" + ");}
+function eqn(a,b){return '<span class="scroll" style="display:block;padding:8px 0">'+M(side(a)+" \u2192 "+side(b))+"</span>";}
+function ch(s,q){return M(HW.fm(s)+(q?"<sup>"+q.replace("-","\u2212")+"</sup>":""));}
+function cap(s){return s[0].toUpperCase()+s.slice(1);}
+function an(s){return(/^[aeiou]/i.test(s)?"an ":"a ")+s;}
+/* boxes that students fill in: a whole number, a charge, a measurement, words, a formula and an ion */
+function bx(k,ans,o){var x={k:k,ans:ans},i;for(i in o||{})x[i]=o[i];return x;}
+function I(a,hint,slips,w){slips=(slips||[]).filter(function(x){return x[0]!==a;});return bx("int",a,{hint:hint,slips:slips,w:w||90});}
+function C(a,hint,slips){return bx("chg",a,{hint:hint,slips:slips,w:80});}
+function N(a,hint,slips,o){return bx("num",a,Object.assign({hint:hint,slips:slips,w:110},o));}
+function W(a,hint,slips,o){return bx("text",a,Object.assign({hint:hint,slips:slips,w:170},o));}
+function FO(a,hint,slips){return bx("formula",a,{hint:hint,slips:slips,w:140});}
+function IO(a,hint,slips){return bx("ion",a,{hint:hint,slips:slips,w:110});}
+/* the elements by atomic number */
+var EL="H hydrogen He helium Li lithium Be beryllium B boron C carbon N nitrogen O oxygen F fluorine Ne neon Na sodium Mg magnesium Al aluminum Si silicon P phosphorus S sulfur Cl chlorine Ar argon K potassium Ca calcium Sc scandium Ti titanium V vanadium Cr chromium Mn manganese Fe iron Co cobalt Ni nickel Cu copper Zn zinc Ga gallium Ge germanium As arsenic Se selenium Br bromine Kr krypton Rb rubidium Sr strontium Y yttrium Zr zirconium Nb niobium Mo molybdenum Tc technetium Ru ruthenium Rh rhodium Pd palladium Ag silver Cd cadmium In indium Sn tin Sb antimony Te tellurium I iodine Xe xenon Cs cesium Ba barium".split(" ");
+function Z(s){return EL.indexOf(s)/2+1;}
+function NM(s){return EL[EL.indexOf(s)+1];}
+var Q,T3,ORD=["2013","1302","3120","0231","1230","3201","2130","0312","1023","2301","3012","1320"];
+function add(o){o.id="Q"+(Q.length+1);Q.push(o);}
+function tb(part,level,topic,stem,cols,rows,ex,o){add(Object.assign({part:part,level:level,topic:topic,type:"table",stem:stem,cols:cols,rows:rows,ex:ex},o));}
+function mc(part,level,topic,stem,ch,ex,o){var k=ORD[(Q.length*5+T3*7)%12].split("").filter(function(d){return d<ch.length;}).join("");add(Object.assign({part:part,level:level,topic:topic,type:"mc",order:k,stem:stem,ch:ch.map(function(c){return[].concat(c);}),ex:ex},o));}
+function wr(part,topic,stem,parts,sample){add({part:part,level:"Hard",topic:topic,type:"write",stem:stem,parts:parts,sample:sample});}
+function text(a,o){return bx("text",a,o);}
+function name(a,o){return bx("text",a,Object.assign({w:230},o));}
+function form(a,o){return bx("formula",a,Object.assign({w:140},o));}
+function iso(A,s){return M("<sup>"+A+"</sup>"+s);}
+/* a worked example above the questions */
+function eg(h){return '<h3>Example</h3>'+h;}
+var EX1=eg('<ul><li>Iron is gray and melts at 1,538 °C. These are <b>physical properties</b>, because the iron is still iron when we observe them.</li><li>Iron rusts when it reacts with oxygen and water. This is a <b>chemical property</b>, because it describes how iron becomes a new substance.</li></ul>');
+var EX2=eg('<ul><li>Ice melts. The ice and the liquid are both water, '+f("H2O")+', so this is a <b>physical change</b>.</li><li>Paper burns. It becomes ash, carbon dioxide and water vapor. These are new substances, so this is a <b>chemical change</b>.</li></ul>');
+var PHYS=["physical","p","physical property","phys","physical change"],CHEM=["chemical","c","chemical property","chem","chemical change"];
+
+function questions(t){
+ var p=function(a,b,c){return[a,b,c][t];},w;
+ Q=[];T3=t;
+ w=p([["Color",0],["Ability to burn",1],["Density",0],["Boiling point",0]],[["Melting point",0],["Mass",0],["Ability to rust",1],["Hardness",0]],[["Ability to react with acid",1],["Odor",0],["Boiling point",0],["Ability to conduct electricity",0]]);
+ tb(1,"Easy","Physical and Chemical Properties","Classify each property as physical or chemical.",["Property","Physical or chemical"],w.map(function(x){return[x[0],W(x[1]?CHEM:PHYS,x[1]?"To observe this property, the substance has to become a new substance.":"This property can be observed or measured, and the substance stays the same.",[],{w:140})];}),"A chemical property describes how a substance can become a new substance.",{head:true});
+ w=p(["sodium",[["It is soft enough to cut with a knife.",0],["It reacts with water to form hydrogen gas.",1],["It melts at 98 °C.",0],["It burns in chlorine gas.",1]]],
+  ["sulfur",[["It is a yellow solid.",0],["It burns in oxygen to form sulfur dioxide.",1],["It melts at 115 °C.",0],["It does not conduct electricity.",0]]],
+  ["aluminum",[["It conducts electricity.",0],["It reacts with hydrochloric acid.",1],["Its density is 2.70 g/cm³.",0],["It combines with oxygen to form aluminum oxide.",1]]]);
+ add({part:1,level:"Medium",topic:"Physical and Chemical Properties",type:"table",head:true,stem:"Classify each property of "+w[0]+" as physical or chemical.",cols:["Property of "+w[0],"Physical or chemical"],
+  rows:w[1].map(function(x){return[x[0],text(x[1]?CHEM:PHYS,{hint:"Ask whether "+w[0]+" becomes a different substance when this property is observed."})];}),
+  ex:"A chemical property describes how a substance reacts to form a new substance. A physical property can be observed without changing the identity of the substance."});
+ w=p([["Copper is reddish-brown."],["Copper reacts with nitric acid."],["Copper turns green in moist air over many years."],["Copper combines with sulfur to form copper sulfide."]],[["Gasoline has a density of about 0.75 g/mL."],["Gasoline burns in a car engine."],["Gasoline reacts with oxygen."],["Gasoline can form carbon dioxide and water."]],[["Zinc melts at 420 °C."],["Zinc reacts with hydrochloric acid."],["Zinc combines with oxygen to form zinc oxide."],["Zinc reacts with copper sulfate."]]);
+ mc(1,"Easy","Physical and Chemical Properties","Which statement describes a physical property?",w.map(function(x,i){return[x[0],i?"This statement describes a reaction that makes a new substance, so it is a chemical property.":""];}),"This property can be observed without making a new substance.");
+ w=p([["Water freezes.",0],["Iron rusts.",1],["Paper is cut.",0],["Wood burns.",1]],[["Milk turns sour.",1],["Sugar dissolves in water.",0],["Glass breaks.",0],["Bread is baked from dough.",1]],[["Alcohol evaporates.",0],["A match burns.",1],["Aluminum foil is folded.",0],["Food is digested.",1]]);
+ tb(2,"Easy","Physical and Chemical Changes","Classify each change as physical or chemical.",["Change","Physical or chemical"],w.map(function(x){return[x[0],W(x[1]?CHEM:PHYS,x[1]?"At least one new substance is made in this change.":"The substance has a new phase, size or shape, but it is still the same substance.",[],{w:140})];}),"Phase changes, dissolving, cutting and breaking are physical changes. Burning, rusting, baking, digesting and turning sour make new substances.",{head:true});
+ w=p([["Milk turns sour in a warm room."],["Butter melts in a hot pan.","The melted butter is the same substance in a different phase."],["Sugar dissolves in hot tea.","The sugar is still sugar. It is mixed with the tea."],["A glass bottle breaks.","Each piece is still glass."]],
+  [["A silver spoon turns black as it reacts with sulfur in the air."],["Dry ice, which is solid carbon dioxide, becomes a gas.","The gas is still carbon dioxide."],["Food coloring spreads through a glass of water.","The food coloring and the water are mixed, but no new substance is made."],["A candle maker melts wax.","The liquid wax is the same substance in a different phase."]],
+  [["Propane burns in a camping stove."],["Water vapor condenses on a cold window.","The liquid is still water."],["Sawdust is made when a board is cut.","Each small piece is still wood."],["Salt is left behind when seawater evaporates.","The salt was already in the seawater. It is not a new substance."]]);
+ add({part:2,level:"Medium",topic:"Physical and Chemical Changes",type:"mc",order:p("3120","0231","2301"),stem:"Which statement describes a chemical change?",ch:w,ex:"A chemical change makes at least one new substance with new properties."});
+ w=p([["A solid forms when two clear solutions are mixed."],["A solid forms when liquid water is cooled to 0 °C.","The water froze. Ice is the same substance as liquid water."],["A solid is left when salt water evaporates.","The salt was already in the water. It was not made by the change."],["A solid is crushed into a powder.","The powder is the same substance in smaller pieces."]],[["Bubbles form when a metal is added to an acid."],["Bubbles form when water boils.","The bubbles are water vapor, which is the same substance as liquid water."],["Bubbles form when a bottle of seltzer is opened.","The carbon dioxide was already dissolved in the water."],["Bubbles form when air is blown into water.","The bubbles are air. No new substance was made."]],[["A white solid turns black and gives off smoke when it is heated."],["A white solid turns to a clear liquid when it is heated.","The solid melted. The liquid is the same substance."],["A white solid disappears when it is stirred into water.","The solid dissolved. It is still in the water."],["A white solid is colored with red dye.","The solid and the dye are only mixed."]]);
+ mc(2,"Medium","Physical and Chemical Changes","Which observation is the best evidence of a chemical change?",w,"In this change, the substances react and form at least one new substance. In the other changes, the same substances are still there.");
+ w=p([{H2:1,O2:1},{H2O:2},{H2:4,O2:2},{H2O:4},["H","O"],"H2O"],[{},{},{H2:3,Cl2:3},{HCl:6},["H","Cl"],"HCl"],[{},{},{N2:2,O2:2},{NO:4},["N","O"],"NO"]);
+ add({part:3,level:"Medium",topic:"Particle Models",type:"model",stem:"The molecules in the Before box react and form "+f(w[5])+". Draw the After box when all of the molecules have reacted.",q:{ask:"",tray:w[4],boxes:[{name:"Before",lock:true,start:w[2],form:"gas"},{name:"After",want:w[3],form:"gas"}],arrow:true,conserve:true},ex:"The atoms are arranged into new molecules, so this is a chemical change. The number of atoms of each element stays the same."});
+ w=p(["evaporates","water, "+f("H2O"),"The molecules move apart. Each one is still "+f("H2O")+".","The molecules break apart into hydrogen atoms and oxygen atoms.","The molecules get larger."],["melts","solid carbon tetrachloride, "+f("CCl4"),"The molecules can move past each other. Each one is still "+f("CCl4")+".","The molecules break apart into carbon atoms and chlorine atoms.","The molecules become liquid."],["dissolves in water","sugar, "+f("C12H22O11"),"The molecules spread out among the water molecules. Each one is still "+f("C12H22O11")+".","The molecules break apart into carbon, hydrogen and oxygen atoms.","The molecules disappear."]);
+ mc(3,"Medium","Physical and Chemical Changes","What happens to the molecules when "+w[1]+", "+w[0]+"?",[[w[2]],[w[3],"This would make new substances. This change is physical, so the molecules stay the same."],[w[4],p("The size of a molecule does not change. Only the distance between molecules changes.","Solid and liquid describe a whole sample. One molecule does not change.","The mass stays the same, so the molecules are still there.")],["The molecules combine into new molecules.","This would be a chemical change. No new substance is made here."]],"In a physical change, the molecules stay the same. Only their arrangement and motion change.");
+ w=p(["seltzer","A student opens a can of seltzer water and sees bubbles. The student says that a new substance formed, because bubbles are evidence of a chemical change. The label lists only water and carbon dioxide.","bubbles","The carbon dioxide was dissolved in the water before the can was opened. When the can was opened, the dissolved carbon dioxide came out of the water as bubbles."],
+  ["water","A student heats a pot of water. At 100 °C, large bubbles form in the water. The student says that a new substance formed, because bubbles are evidence of a chemical change.","bubbles","The bubbles are water vapor. The liquid water changed to a gas, and each particle is still a molecule of water."],
+  ["paint","A student mixes blue paint and yellow paint and sees green paint. The student says that a new substance formed, because a color change is evidence of a chemical change. With a strong microscope, the student sees separate blue and yellow specks.","a color change","The blue specks and yellow specks are still in the mixture. They are so small and so close together that they look green."]);
+ add({part:3,level:"Hard",topic:"Physical and Chemical Changes",type:"write",stem:w[1]+" State whether you agree with the student. Support your claim with evidence and reasoning.",
+  parts:["<b>Claim:</b> The student is incorrect. This is a physical change.","<b>Evidence:</b> The substances are the same before and after the change.","<b>Reasoning:</b> A chemical change has to make a new substance. No new substance formed, so "+w[2]+" alone cannot prove that a chemical change happened."],
+  sample:"I disagree with the student. This is a physical change. "+w[3]+" No new substance with new properties was made, so it is not a chemical change, even though the student saw "+w[2]+"."});
+ return Q;
+}
+HW.start({page:"hw-physical-chemical",
+ intro:"This homework has 9 questions about physical and chemical properties and changes. The questions start with the basics and get harder. Have your Reference Tables ready, or open them at the top of the page. A correct first try earns full credit, and a correct second try earns half credit. Your work saves in this browser.",
+ parts:[["Properties","A physical property can be observed without making a new substance.",EX1],
+  ["Changes","Ask whether a new substance is made.",EX2],
+  ["Use Evidence","Look at the particles. If the molecules are the same, the change is physical."]],
+ topics:{"Physical and Chemical Properties": ["m-props.html", "Properties of Matter"], "Physical and Chemical Changes": ["m-changes.html", "Physical & Chemical Changes"], "Particle Models": ["m-changes.html", "Physical & Chemical Changes"]},
+ questions:questions});
+})();
+</script>
+</body>
+</html>

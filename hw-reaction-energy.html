@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Homework: Energy in Reactions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600;700;800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="hw.css?v=5f04227ef9">
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="back" href="homework.html">← All Homework</a><div class="eyebrow">Chemistry Homework</div><h1>Energy in Reactions</h1></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+</div>
+<script>
+/* keeps progress if the Chromebook is reset; see save-link.js */
+window.SAVE_LINK={key:"hw-reaction-energy-v1",after:"header.top",
+  count:function(s){return [Object.keys(s.q||{}).filter(function(k){return s.q[k].d;}).length,HW.test.Q().length];},
+  pack:function(s){s.last=0;s.t=0;if(s.stu)s.stu={};return s;}};
+</script>
+<script src="save-link.js?v=f545228dd7"></script>
+<script src="hw-engine.js?v=7d6e1eba6f"></script>
+<script>
+(function(){
+var M=HW.M,f=function(x){return M(HW.fm(x));},nuc=HW.nuc;
+function link(u,t){return 'Source: <a href="'+u+'" target="_blank" rel="noopener">'+t+"</a>";}
+/* a balanced equation: eqn({C2H2:2,O2:5},{CO2:4,H2O:2}) */
+function side(o){return Object.keys(o).map(function(k){return(o[k]>1?o[k]:"")+HW.fm(k);}).join(" + ");}
+function eqn(a,b){return '<span class="scroll" style="display:block;padding:8px 0">'+M(side(a)+" \u2192 "+side(b))+"</span>";}
+function ch(s,q){return M(HW.fm(s)+(q?"<sup>"+q.replace("-","\u2212")+"</sup>":""));}
+function cap(s){return s[0].toUpperCase()+s.slice(1);}
+function an(s){return(/^[aeiou]/i.test(s)?"an ":"a ")+s;}
+/* boxes that students fill in: a whole number, a charge, a measurement, words, a formula and an ion */
+function bx(k,ans,o){var x={k:k,ans:ans},i;for(i in o||{})x[i]=o[i];return x;}
+function I(a,hint,slips,w){slips=(slips||[]).filter(function(x){return x[0]!==a;});return bx("int",a,{hint:hint,slips:slips,w:w||90});}
+function C(a,hint,slips){return bx("chg",a,{hint:hint,slips:slips,w:80});}
+function N(a,hint,slips,o){return bx("num",a,Object.assign({hint:hint,slips:slips,w:110},o));}
+function W(a,hint,slips,o){return bx("text",a,Object.assign({hint:hint,slips:slips,w:170},o));}
+function FO(a,hint,slips){return bx("formula",a,{hint:hint,slips:slips,w:140});}
+function IO(a,hint,slips){return bx("ion",a,{hint:hint,slips:slips,w:110});}
+/* the elements by atomic number */
+var EL="H hydrogen He helium Li lithium Be beryllium B boron C carbon N nitrogen O oxygen F fluorine Ne neon Na sodium Mg magnesium Al aluminum Si silicon P phosphorus S sulfur Cl chlorine Ar argon K potassium Ca calcium Sc scandium Ti titanium V vanadium Cr chromium Mn manganese Fe iron Co cobalt Ni nickel Cu copper Zn zinc Ga gallium Ge germanium As arsenic Se selenium Br bromine Kr krypton Rb rubidium Sr strontium Y yttrium Zr zirconium Nb niobium Mo molybdenum Tc technetium Ru ruthenium Rh rhodium Pd palladium Ag silver Cd cadmium In indium Sn tin Sb antimony Te tellurium I iodine Xe xenon Cs cesium Ba barium".split(" ");
+function Z(s){return EL.indexOf(s)/2+1;}
+function NM(s){return EL[EL.indexOf(s)+1];}
+var Q,T3,ORD=["2013","1302","3120","0231","1230","3201","2130","0312","1023","2301","3012","1320"];
+function add(o){o.id="Q"+(Q.length+1);Q.push(o);}
+function tb(part,level,topic,stem,cols,rows,ex,o){add(Object.assign({part:part,level:level,topic:topic,type:"table",stem:stem,cols:cols,rows:rows,ex:ex},o));}
+function mc(part,level,topic,stem,ch,ex,o){var k=ORD[(Q.length*5+T3*7)%12].split("").filter(function(d){return d<ch.length;}).join("");add(Object.assign({part:part,level:level,topic:topic,type:"mc",order:k,stem:stem,ch:ch.map(function(c){return[].concat(c);}),ex:ex},o));}
+function wr(part,topic,stem,parts,sample){add({part:part,level:"Hard",topic:topic,type:"write",stem:stem,parts:parts,sample:sample});}
+function text(a,o){return bx("text",a,o);}
+function name(a,o){return bx("text",a,Object.assign({w:230},o));}
+function form(a,o){return bx("formula",a,Object.assign({w:140},o));}
+function iso(A,s){return M("<sup>"+A+"</sup>"+s);}
+/* a worked example above the questions */
+function eg(h){return '<h3>Example</h3>'+h;}
+var NTRS="https://ntrs.nasa.gov/citations/20140002966";
+var hyd='<h3>A Rocket Fuel That Does Not Need Oxygen</h3><p>Many satellites and spacecraft use small rocket engines, called thrusters, to turn and to change speed. Some thrusters use hydrazine, '+f("N2H4")+', a liquid that does not need oxygen to react. The liquid flows over a solid catalyst that contains the metal iridium. A NASA report explains that the catalyst starts an “exothermic decomposition of the hydrazine” that produces ammonia, nitrogen and hydrogen gases. The hot gases rush out of the thruster and push the spacecraft.</p>'+
+ '<p>One of the reactions is '+M(HW.fm("N2H4")+" \u2192 "+HW.fm("N2")+" + 2"+HW.fm("H2"))+'. A hydrazine molecule has 1 '+M("N\u2013N")+' bond and 4 '+M("N\u2013H")+' bonds.</p>'+
+ '<table class="dt"><tr><th>Bond</th><th>Average bond energy (kJ/mol)</th></tr><tr><td>'+M("N\u2013N")+'</td><td>160</td></tr><tr><td>'+M("N\u2013H")+'</td><td>391</td></tr><tr><td>'+M("N\u2261N")+'</td><td>945</td></tr><tr><td>'+M("H\u2013H")+'</td><td>436</td></tr></table>'+
+ '<p class="src">'+link(NTRS,"Whitmore and others, NASA Technical Reports Server, 20140002966")+'. Bond energies: Zumdahl, Chemistry.</p>';
+function text(a,o){return bx("text",a,o);}
+function cap(s){return s[0].toUpperCase()+s.slice(1);}
+var EX1=eg('<p>A hand warmer contains iron powder that reacts with oxygen. The hand warmer feels warm because the reaction releases energy to the surroundings. The reaction is exothermic.</p>');
+var EX2=eg('<p>In the reaction '+M(HW.fm("H2")+" + "+HW.fm("Cl2")+" \u2192 2HCl")+', the bond energies are 436 kJ/mol for '+M("H\u2013H")+', 243 kJ/mol for '+M("Cl\u2013Cl")+' and 432 kJ/mol for '+M("H\u2013Cl")+'.</p><ul><li>Bonds broken: '+M("436 + 243 = 679 kJ")+' absorbed</li><li>Bonds formed: '+M("2(432) = 864 kJ")+' released</li><li>Net energy released: '+M("864 kJ \u2212 679 kJ = 185 kJ")+'</li></ul>');
+
+function questions(t){
+ var p=function(a,b,c){return[a,b,c][t];},w;
+ Q=[];T3=t;
+ var EXO=["exothermic","exo"],END=["endothermic","endo"],REL=["releases","release","released","releasing"],ABS=["absorbs","absorb","absorbed","absorbing"];
+ w=p([["The surroundings become warmer.",1],["The surroundings become cooler.",0],["Energy moves from the surroundings to the system.",0]],[["Energy moves from the system to the surroundings.",1],["The container feels cold.",0],["The temperature of the surroundings increases.",1]],[["The temperature of the surroundings decreases.",0],["The container feels hot.",1],["Energy moves from the system to the surroundings.",1]]);
+ tb(1,"Easy","Energy in Reactions","Decide whether each reaction releases or absorbs energy. Then classify it.",["Observation","Releases or absorbs energy","Exothermic or endothermic"],w.map(function(x){return[x[0],W(x[1]?REL:ABS,x[1]?"The surroundings gain energy, so the reaction loses it.":"The surroundings lose energy, so the reaction gains it.",[],{w:130}),W(x[1]?EXO:END,x[1]?"A reaction that releases energy is exothermic.":"A reaction that absorbs energy is endothermic.",[],{w:150})];}),"Exothermic reactions release energy, and endothermic reactions absorb energy.",{pts:3});
+ w=p(["Two solutions are mixed in a beaker, and the temperature of the mixture increases from 21 °C to 34 °C.",1],["A solid reacts with a solution in a beaker, and the temperature of the mixture decreases from 22 °C to 9 °C.",0],["A reaction in a sealed bag makes the bag feel warm in your hand.",1]);
+ (function(){var a="The reaction is exothermic. Energy moves from the system to the surroundings.",b="The reaction is endothermic. Energy moves from the surroundings to the system.",x="The reaction is exothermic. Energy moves from the surroundings to the system.",y="The reaction is endothermic. Energy moves from the system to the surroundings.";
+ var S=["Look at the temperature of the surroundings. "+(w[1]?"They became warmer, so they gained energy.":"They became cooler, so they lost energy."),"The direction of the energy does not match the type of reaction."];
+ add({part:1,level:"Easy",topic:"Energy in Reactions",type:"mc",order:p("1302","2031","3210"),stem:w[0]+" Which statement describes the reaction?",ch:w[1]?[[a],[b,S[0]],[x,S[1]],[y,S[1]]]:[[b],[a,S[0]],[y,S[1]],[x,S[1]]],
+  ex:w[1]?"The surroundings became warmer, so the reaction released energy. A reaction that releases energy is exothermic.":"The surroundings became cooler, so the reaction absorbed energy. A reaction that absorbs energy is endothermic."});})();
+ w=p([["A log burns in a campfire.",1],["A cold pack becomes cold when its contents react.",0]],[["A candle burns.",1],["Baking soda and vinegar react, and the mixture becomes colder.",0]],[["Natural gas burns on a stove.",1],["Two solids are mixed in a beaker. They react, and frost forms on the beaker.",0]]);
+ tb(1,"Easy","Energy in Reactions","Classify each reaction. Then write the direction that energy moves.",["Reaction","Exothermic or endothermic","Energy moves into the"],w.map(function(x){return[x[0],W(x[1]?EXO:END,x[1]?"The surroundings become warmer.":"The surroundings become cooler.",[],{w:150}),W(x[1]?["surroundings","surrounding","the surroundings"]:["system","the system","reaction"],x[1]?"The reaction releases energy.":"The reaction absorbs energy.",[],{w:150})];}),"In an exothermic reaction, energy moves from the system to the surroundings. In an endothermic reaction, it moves from the surroundings to the system.",{ins:"In the last column, type system or surroundings.",pts:2});
+ w=p([["H\u2013H",0],["O=O",0],["O\u2013H",1]],[["N\u2261N",0],["H\u2013H",0],["N\u2013H",1]],[["H\u2013H",0],["Cl\u2013Cl",0],["H\u2013Cl",1]]);
+ tb(2,"Easy","Bond Energy","Look at the bonds in this reaction."+eqn.apply(null,p([{H2:2,O2:1},{H2O:2}],[{N2:1,H2:3},{NH3:2}],[{H2:1,Cl2:1},{HCl:2}]))+"Is each bond broken or formed? Is energy absorbed or released?",["Bond","Broken or formed","Energy absorbed or released"],w.map(function(x){return[M(x[0]),W(x[1]?["formed","form","forms"]:["broken","break","breaks","broke"],x[1]?"This bond is in the product.":"This bond is in a reactant.",[],{w:120}),W(x[1]?["released","release","releases"]:["absorbed","absorb","absorbs"],x[1]?"Forming bonds releases energy.":"Breaking bonds absorbs energy.",[],{w:130})];}),"Breaking bonds always absorbs energy, and forming bonds always releases energy.",{pts:3});
+ w=p([650,810,1],[920,700,0],[1200,1350,1]);
+ tb(2,"Medium","Bond Energy","In a reaction, breaking the bonds absorbs "+HW.num(w[0],String(w[0]).length)+" kJ and forming the new bonds releases "+HW.num(w[1],String(w[1]).length)+" kJ. Complete the table.",["Question","Answer"],[["Which is greater, the energy absorbed or released?",W(w[2]?["released","release","energy released"]:["absorbed","absorb","energy absorbed"],"Compare the two values.",[],{w:130})],["What is the difference?",{t:"{0} kJ \u2212 {1} kJ = {2} kJ",b:[I(Math.max(w[0],w[1]),"Start with the larger value.",[],84),I(Math.min(w[0],w[1]),"Subtract the smaller value.",[],84),I(Math.abs(w[0]-w[1]),"Subtract the smaller value from the larger value.",[],84)]}],["Is the reaction exothermic or endothermic?",W(w[2]?EXO:END,w[2]?"More energy is released than absorbed.":"More energy is absorbed than released.",[],{w:150})]],w[2]?"More energy is released than absorbed, so the reaction is exothermic.":"More energy is absorbed than released, so the reaction is endothermic.",{pts:3});
+ w=p([{H2:1,I2:1},{HI:2},["H\u2013H",436,"I\u2013I",151],["H\u2013I",299,2]],[{Cl2:1,F2:1},{ClF:2},["Cl\u2013Cl",243,"F\u2013F",159],["Cl\u2013F",253,2]],[{I2:1,F2:1},{IF:2},["I\u2013I",151,"F\u2013F",159],["I\u2013F",280,2]]);
+ (function(){var a=w[2][1],b=w[2][3],c=w[3][1],A=a+b,B=2*c;
+ tb(2,"Medium","Bond Energy","Find the energy absorbed and released in this reaction. The bond energies are "+a+" kJ/mol for "+M(w[2][0])+", "+b+" kJ/mol for "+M(w[2][2])+" and "+c+" kJ/mol for "+M(w[3][0])+"."+eqn(w[0],w[1]),["Step","Work"],[["Energy absorbed to break the bonds",{t:"{0} + {1} = {2} kJ",b:[bx("int",[a,b],{w:76,hint:"Write the energy of one bond in the reactants."}),bx("int",[b,a],{w:76,hint:"Write the energy of the other bond in the reactants."}),I(A,"Add the energies of the two bonds that break.",[],76)]}],["Energy released when bonds form",{t:"2 \u00d7 {0} = {1} kJ",b:[I(c,"Write the energy of one "+M(w[3][0])+" bond.",[],76),I(B,"The equation has 2 "+M(w[3][0])+" bonds. Multiply by 2.",[],76)]}],["Net energy released",{t:"{0} \u2212 {1} = {2} kJ",b:[I(B,"Start with the energy released.",[],76),I(A,"Subtract the energy absorbed.",[],76),I(B-A,"Subtract the energy absorbed from the energy released.",[],76)]}]],"Forming the bonds releases "+(B-A)+" kJ more than breaking the bonds absorbs, so the reaction is exothermic.",{pts:3});})();
+ w=p([{H2:1,Br2:1},{HBr:2},[["H\u2013H",436,1],["Br\u2013Br",193,1]],[["H\u2013Br",366,2]]],[{H2:1,F2:1},{HF:2},[["H\u2013H",436,1],["F\u2013F",159,1]],[["H\u2013F",570,2]]],[{H2O2:2},{H2O:2,O2:1},[["O\u2013H",464,4],["O\u2013O",146,2]],[["O\u2013H",464,4],["O=O",498,1]]]);
+ (function(){function sum(l){return l.reduce(function(a,b){return a+b[1]*b[2];},0);}function say(l){return l.map(function(x){return x[2]>1?x[2]+"("+x[1]+")":""+x[1];}).join(" + ");}function c0(n){return HW.num(n,String(n).length);}
+ var A=sum(w[2]),B=sum(w[3]),all=w[2].concat(w[3].filter(function(x){return !w[2].some(function(y){return y[0]===x[0];});})),one=w[3][0][1];
+ add({part:2,level:"Hard",topic:"Bond Energy",type:"calc",stem:"Use the bond energies to calculate the net amount of energy, in kilojoules, that this reaction releases."+eqn(w[0],w[1])+'<table class="dt" style="margin:4px 0"><tr><th>Bond</th><th>Bond energy (kJ/mol)</th></tr>'+all.map(function(x){return"<tr><td>"+M(x[0])+"</td><td>"+x[1]+"</td></tr>";}).join("")+"</table>",
+  ans:B-A,unit:"kJ",units:["kJ"],show:B-A+" kJ",slips:[[A-B,"The value is correct, but the question asks how much energy is released. Write it as a positive number."],[Math.abs(A-one),"The products have "+w[3][0][2]+" "+M(w[3][0][0])+" bonds. Count each one."],[A+B,"The two totals were added. Breaking bonds absorbs energy, and forming bonds releases energy."],[A,"This is the energy needed to break the bonds. Compare it with the energy released when the new bonds form."],[B,"This is the energy released when the new bonds form. Subtract the energy needed to break the bonds."]],
+  hint:"Find the total energy needed to break the bonds and the total energy released when the new bonds form. Then find the difference.",ex:"<br>Bonds broken: "+M(say(w[2])+" = "+c0(A)+" kJ")+" absorbed<br>Bonds formed: "+M(say(w[3])+" = "+c0(B)+" kJ")+" released<br>Net energy released: "+M(c0(B)+" kJ \u2212 "+c0(A)+" kJ = "+(B-A)+" kJ")});})();
+ w=p([["N2H4"],["NH3","N2"],[3,4,1],"Another reaction in the thruster produces ammonia and nitrogen. Balance its equation with the smallest whole-number coefficients."],[["N2H4"],["N2","H2"],[1,1,2],"One reaction in the thruster produces nitrogen and hydrogen. Balance its equation with the smallest whole-number coefficients."],[["NH3"],["N2","H2"],[2,1,3],"Some of the ammonia can also decompose. Balance the equation with the smallest whole-number coefficients."]);
+ add({part:3,level:"Medium",topic:"Balancing Equations",type:"balance",stem:w[3],left:w[0],right:w[1],ans:w[2],ex:"The nitrogen atoms and the hydrogen atoms are balanced on both sides. One reactant forms two products, so this is a decomposition reaction."});
+ w=p(["How much energy is needed to break all of the bonds in 1 mole of hydrazine?",1724,"1,724","160 + 4(391) = 1,724 kJ",[[551,"This counts only 1 "+M("N\u2013H")+" bond. Hydrazine has 4 of them."]],"Add the energies of 1 "+M("N\u2013N")+" bond and 4 "+M("N\u2013H")+" bonds."],["How much energy is released when all of the bonds in 1 mole of nitrogen and 2 moles of hydrogen form?",1817,"1,817","945 + 2(436) = 1,817 kJ",[[1381,"This counts only 1 mole of hydrogen. The equation has 2 moles."]],"Add the energies of 1 "+M("N\u2261N")+" bond and 2 "+M("H\u2013H")+" bonds."],["Breaking all of the bonds in 1 mole of hydrazine absorbs 1,724 kJ. Forming all of the bonds in the products releases 1,817 kJ. What is the net amount of energy released?",93,"93","1,817 kJ \u2212 1,724 kJ = 93 kJ",[[3541,"The two values were added. One is absorbed and the other is released."],[-93,"The value is correct, but the question asks how much energy is released. Write it as a positive number."]],"Subtract the energy absorbed from the energy released."]);
+ add({part:3,level:"Medium",topic:"Bond Energy",type:"calc",sf:t===2?2:4,stem:w[0],ans:w[1],unit:"kJ",units:["kJ"],show:w[2]+" kJ",slips:w[4],hint:w[5],ex:"<br>"+M(w[3])});
+ add({part:3,level:"Hard",topic:"Bond Energy",type:"write",stem:"Breaking the bonds in 1 mole of hydrazine absorbs 1,724 kJ, and forming the bonds in the products releases 1,817 kJ. "+p("Explain why the decomposition of hydrazine is exothermic. Use these values in your answer.","A student says that this reaction releases energy because bonds break. Explain why the student is incorrect. Use these values in your answer.","Explain why the gases that leave the thruster are hot. Use these values in your answer."),
+  parts:["Energy is absorbed when bonds break, and energy is released when bonds form.","More energy is released (1,817 kJ) than absorbed (1,724 kJ), so the reaction releases 93 kJ overall.",p("A reaction that releases more energy than it absorbs is exothermic.","The energy comes from forming the new bonds, not from breaking the old ones.","The energy released heats the gases, so the reaction is exothermic.")],
+  sample:p("","The student is incorrect because breaking bonds absorbs energy. ","")+"To break the bonds in hydrazine, 1,724 kJ is absorbed. When the bonds in nitrogen and hydrogen form, 1,817 kJ is released. More energy is released than absorbed, so the reaction releases 93 kJ overall. "+p("A reaction that releases energy to its surroundings is exothermic.","The energy that the reaction releases comes from the formation of the strong new bonds.","This energy makes the gases hot, so the reaction is exothermic.")});
+ return Q;
+}
+HW.start({page:"hw-reaction-energy",
+ intro:"This homework has 10 questions about exothermic and endothermic reactions, breaking and forming bonds, and bond energy. The questions start with the basics and get harder. Have your Reference Tables and a calculator ready, or open them at the top of the page. A correct first try earns full credit, and a correct second try earns half credit. Your work saves in this browser.",
+ parts:[["Exothermic and Endothermic","The system is the reaction. The surroundings are everything around it.",EX1],
+  ["Bond Energy","Breaking bonds absorbs energy. Forming bonds releases energy.",EX2],
+  ["A Rocket Fuel That Does Not Need Oxygen","Base your answers to questions 8 through 10 on the information below and on your knowledge of chemistry.",hyd]],
+ topics:{"Energy in Reactions": ["r-systems.html", "Systems, Surroundings & Energy"], "Bond Energy": ["r-bonds.html", "Breaking and Forming Bonds"], "Balancing Equations": ["r-balancing.html", "Balancing Chemical Equations"]},
+ questions:questions});
+})();
+</script>
+</body>
+</html>

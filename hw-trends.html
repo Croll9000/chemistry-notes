@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Homework: Periodic Trends</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600;700;800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="hw.css?v=5f04227ef9">
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="back" href="homework.html">← All Homework</a><div class="eyebrow">Chemistry Homework</div><h1>Periodic Trends</h1></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+</div>
+<script>
+/* keeps progress if the Chromebook is reset; see save-link.js */
+window.SAVE_LINK={key:"hw-trends-v1",after:"header.top",
+  count:function(s){return [Object.keys(s.q||{}).filter(function(k){return s.q[k].d;}).length,HW.test.Q().length];},
+  pack:function(s){s.last=0;s.t=0;if(s.stu)s.stu={};return s;}};
+</script>
+<script src="save-link.js?v=f545228dd7"></script>
+<script src="graph-builder.js?v=b242d0ba67"></script>
+<script src="hw-engine.js?v=7d6e1eba6f"></script>
+<script>
+(function(){
+var M=HW.M,f=function(x){return M(HW.fm(x));},nuc=HW.nuc;
+function link(u,t){return 'Source: <a href="'+u+'" target="_blank" rel="noopener">'+t+"</a>";}
+/* a balanced equation: eqn({C2H2:2,O2:5},{CO2:4,H2O:2}) */
+function side(o){return Object.keys(o).map(function(k){return(o[k]>1?o[k]:"")+HW.fm(k);}).join(" + ");}
+function eqn(a,b){return '<span class="scroll" style="display:block;padding:8px 0">'+M(side(a)+" \u2192 "+side(b))+"</span>";}
+function ch(s,q){return M(HW.fm(s)+(q?"<sup>"+q.replace("-","\u2212")+"</sup>":""));}
+function cap(s){return s[0].toUpperCase()+s.slice(1);}
+function an(s){return(/^[aeiou]/i.test(s)?"an ":"a ")+s;}
+/* boxes that students fill in: a whole number, a charge, a measurement, words, a formula and an ion */
+function bx(k,ans,o){var x={k:k,ans:ans},i;for(i in o||{})x[i]=o[i];return x;}
+function I(a,hint,slips,w){slips=(slips||[]).filter(function(x){return x[0]!==a;});return bx("int",a,{hint:hint,slips:slips,w:w||90});}
+function C(a,hint,slips){return bx("chg",a,{hint:hint,slips:slips,w:80});}
+function N(a,hint,slips,o){return bx("num",a,Object.assign({hint:hint,slips:slips,w:110},o));}
+function W(a,hint,slips,o){return bx("text",a,Object.assign({hint:hint,slips:slips,w:170},o));}
+function FO(a,hint,slips){return bx("formula",a,{hint:hint,slips:slips,w:140});}
+function IO(a,hint,slips){return bx("ion",a,{hint:hint,slips:slips,w:110});}
+/* the elements by atomic number */
+var EL="H hydrogen He helium Li lithium Be beryllium B boron C carbon N nitrogen O oxygen F fluorine Ne neon Na sodium Mg magnesium Al aluminum Si silicon P phosphorus S sulfur Cl chlorine Ar argon K potassium Ca calcium Sc scandium Ti titanium V vanadium Cr chromium Mn manganese Fe iron Co cobalt Ni nickel Cu copper Zn zinc Ga gallium Ge germanium As arsenic Se selenium Br bromine Kr krypton Rb rubidium Sr strontium Y yttrium Zr zirconium Nb niobium Mo molybdenum Tc technetium Ru ruthenium Rh rhodium Pd palladium Ag silver Cd cadmium In indium Sn tin Sb antimony Te tellurium I iodine Xe xenon Cs cesium Ba barium".split(" ");
+function Z(s){return EL.indexOf(s)/2+1;}
+function NM(s){return EL[EL.indexOf(s)+1];}
+var Q,T3,ORD=["2013","1302","3120","0231","1230","3201","2130","0312","1023","2301","3012","1320"];
+function add(o){o.id="Q"+(Q.length+1);Q.push(o);}
+function tb(part,level,topic,stem,cols,rows,ex,o){add(Object.assign({part:part,level:level,topic:topic,type:"table",stem:stem,cols:cols,rows:rows,ex:ex},o));}
+function mc(part,level,topic,stem,ch,ex,o){var k=ORD[(Q.length*5+T3*7)%12].split("").filter(function(d){return d<ch.length;}).join("");add(Object.assign({part:part,level:level,topic:topic,type:"mc",order:k,stem:stem,ch:ch.map(function(c){return[].concat(c);}),ex:ex},o));}
+function wr(part,topic,stem,parts,sample){add({part:part,level:"Hard",topic:topic,type:"write",stem:stem,parts:parts,sample:sample});}
+function text(a,o){return bx("text",a,o);}
+function name(a,o){return bx("text",a,Object.assign({w:230},o));}
+function form(a,o){return bx("formula",a,Object.assign({w:140},o));}
+function iso(A,s){return M("<sup>"+A+"</sup>"+s);}
+/* a worked example above the questions */
+function eg(h){return '<h3>Example</h3>'+h;}
+var FACT="https://www.nasa.gov/wp-content/uploads/2015/08/ionpropfact_sheet_ps-01628.pdf",DAWN="https://science.nasa.gov/mission/dawn/technology/ion-propulsion/";
+var engine='<h3>An Engine That Runs on Xenon</h3><p>NASA’s Dawn spacecraft visited two of the largest objects in the asteroid belt. Its ion engines carried 425 kg of xenon gas at launch. Inside an ion engine, moving electrons hit xenon atoms and knock electrons off them. The xenon atoms become positive ions, and charged grids push the ions out of the engine at up to 90,000 miles per hour. The ions going backward push the spacecraft forward.</p>'+
+ '<p>NASA explains that xenon is used because it is easily ionized, it has a high atomic mass, and it is chemically inert, so it does not react with the parts of the engine. The table shows the energy needed to remove one electron from an atom of each noble gas.</p>'+
+ '<table class="dt"><tr><th>Element</th><th>Period</th><th>First ionization energy (kJ/mol)</th></tr><tr><td>helium</td><td>1</td><td>2,372</td></tr><tr><td>neon</td><td>2</td><td>2,081</td></tr><tr><td>argon</td><td>3</td><td>1,521</td></tr><tr><td>krypton</td><td>4</td><td>1,351</td></tr><tr><td>xenon</td><td>5</td><td>1,170</td></tr></table>'+
+ '<p class="src">Sources: <a href="'+FACT+'" target="_blank" rel="noopener">NASA Glenn Research Center, Ion Propulsion fact sheet</a>; <a href="'+DAWN+'" target="_blank" rel="noopener">NASA, Dawn: Ion Propulsion</a>. Ionization energies: CRC Handbook of Chemistry and Physics.</p>';
+var EX1=eg('<ul><li><b>Across a period</b>, the number of protons increases and the number of energy levels stays the same. The nucleus pulls the electrons closer, so atoms get smaller.</li><li><b>Down a group</b>, each atom has one more energy level, so atoms get larger.</li></ul>');
+var EX2=eg('<p><b>First ionization energy</b> is the energy needed to remove one electron from an atom. <b>Electronegativity</b> is how strongly an atom attracts the electrons in a bond.</p><p style="margin:0">Fluorine is a small atom, so its nucleus attracts electrons strongly. Its values of both are high.</p>');
+var EX3=eg('<ul><li>A sodium atom has 3 energy levels with electrons. When it loses 1 electron, '+ch("Na","+")+' has only 2, so the ion is smaller than the atom.</li><li>When a chlorine atom gains 1 electron, the electrons repel each other more, so '+ch("Cl","-")+' is larger than the atom.</li></ul>');
+var UP=["increases","increase","goes up","up"],DN=["decreases","decrease","goes down","down"],SA=["stays the same","same","the same","no change"];
+
+function questions(t){
+ var p=function(a,b,c){return[a,b,c][t];},w;
+ Q=[];T3=t;
+ w=p(["Na","Cl",3],["Li","F",2],["K","Br",4]);
+ tb(1,"Easy","Atomic Radius","Compare "+NM(w[0])+" and "+NM(w[1])+", which are in the same period.",["Element","Protons","Energy levels with electrons"],[w[0],w[1]].map(function(e){return[cap(NM(e)),I(Z(e),"The number of protons is the atomic number."),I(w[2],"The period number is the number of energy levels with electrons.")];}),cap(NM(w[1]))+" has more protons but the same number of energy levels. Its nucleus pulls the electrons closer, so the "+NM(w[1])+" atom is smaller.",{head:true});
+ w=[["Number of protons",UP,UP],["Number of energy levels",SA,UP],["Atomic radius",DN,UP]];w=p(w,[w[1],w[0],w[2]],w);
+ tb(1,"Easy","Atomic Radius","What happens to each property? Write increases, decreases or stays the same.",["Property","From left to right across a period","From top to bottom down a group"],w.map(function(x){function c(a,d){return W(a,x[0]==="Atomic radius"?d?"Each step down adds an energy level.":"The nucleus has more protons, so it pulls the electrons closer.":x[0]==="Number of protons"?"Look at the atomic numbers on the Periodic Table.":"The period number is the number of energy levels with electrons.",[],{w:150});}return[x[0],c(x[1],0),c(x[2],1)];}),"More protons make an atom smaller. More energy levels make an atom larger.",{head:true,pts:3});
+ w=p([["K"],["Na","It is above potassium in Group 1, so it has fewer energy levels."],["Li","It is above potassium in Group 1, so it has fewer energy levels."],["H","It is above potassium in Group 1, so it has fewer energy levels."]],[["Br"],["Cl","It is above bromine in Group 17, so it has fewer energy levels."],["F","It is above bromine in Group 17, so it has fewer energy levels."],["He","This atom has only 1 energy level with electrons."]],[["Mg"],["Al","It is to the right of magnesium in Period 3, so it has more protons."],["S","It is to the right of magnesium in Period 3, so it has more protons."],["Cl","It is to the right of magnesium in Period 3, so it has more protons."]]);
+ mc(1,"Easy","Atomic Radius","Which atom has the largest atomic radius?",w.map(function(x){return[cap(NM(x[0])),x[1]||""];}),t===2?"All four elements are in Period 3. Magnesium has the fewest protons, so its electrons are the farthest from the nucleus.":cap(NM(w[0][0]))+" has the most energy levels with electrons, so it is the largest.",{g2:1});
+ var SM="An atom gets smaller across a period because it has more protons but the same number of energy levels. It gets larger down a group.";
+ function rank(L,hint){return[L.map(function(e){return bx("text",e,{hint:hint,show:e[0]});})];}
+ w=p([[["Cl","chlorine"],["Al","aluminum"],["Na","sodium"]],"aluminum, chlorine and sodium","3"],[[["Br","bromine"],["Ca","calcium"],["K","potassium"]],"potassium, bromine and calcium","4"],[[["F","fluorine"],["C","carbon"],["Li","lithium"]],"lithium, fluorine and carbon","2"]);
+ add({part:1,level:"Medium",topic:"Atomic Radius",type:"table",ins:"Type one element in each box.",stem:"Rank "+w[1]+" from smallest to largest atomic radius.",cols:["Smallest radius","Middle","Largest radius"],rows:rank(w[0],"All three elements are in Period "+w[2]+". Atomic radius decreases from left to right across a period."),ex:SM});
+ w=p([{name:"First ionization energy",unit:"kJ/mol"},[[2,520],[3,496],[4,419],[5,403],[6,376]],"first ionization energy","Group 1","decreases","The valence electrons are farther from the nucleus and more shielded, so they are easier to remove."],[{name:"Atomic radius",unit:"pm"},[[2,60],[3,100],[4,117],[5,136]],"atomic radius","Group 17","increases","Each element down the group has one more energy level."],[{name:"Atomic radius",unit:"pm"},[[2,99],[3,140],[4,174],[5,190],[6,206]],"atomic radius","Group 2","increases","Each element down the group has one more energy level."]);
+ add({part:1,level:"Medium",topic:p("Ionization Energy","Atomic Radius","Atomic Radius"),type:"graph",stem:"The table shows the "+w[2]+" of the elements in "+w[3]+". Graph the data. Label each axis, mark a scale and plot the points."+'<span class="pts">Data: CRC Handbook of Chemistry and Physics</span>',
+  q:{x:{name:"Period",unit:""},y:w[0],labels:"type",given:["fit"],fit:"line",data:w[1]},ex:"Going down "+w[3]+", the "+w[2]+" "+w[4]+". "+w[5]});
+ w=p(["chlorine","sodium",100,160,17,11,3],["bromine","potassium",117,200,35,19,4],["fluorine","lithium",60,130,9,3,2]);
+ add({part:1,level:"Hard",topic:"Causes of the Trends",type:"write",stem:"A "+w[0]+" atom has a radius of "+w[2]+" pm, and a "+w[1]+" atom has a radius of "+w[3]+" pm. Explain, in terms of protons and energy levels, why the "+w[0]+" atom is smaller.",
+  parts:["Both atoms have electrons in "+w[6]+" energy levels.","The "+w[0]+" atom has more protons ("+w[4]+") than the "+w[1]+" atom ("+w[5]+"), or it has a greater nuclear charge.","The nucleus of "+w[0]+" attracts its electrons more strongly and pulls them closer."],
+  sample:"Both atoms have electrons in "+w[6]+" energy levels, so their valence electrons are in the same energy level. However, "+w[0]+" has "+w[4]+" protons and "+w[1]+" has only "+w[5]+". The greater nuclear charge of "+w[0]+" attracts the electrons more strongly and pulls them closer to the nucleus. This makes the radius of "+w[0]+" smaller, 100 pm compared with 160 pm.".replace("100",w[2]).replace("160",w[3])});
+ w=[["First ionization energy",UP,DN],["Electronegativity",UP,DN]];if(t===1)w.reverse();
+ tb(2,"Easy","Ionization Energy","What usually happens to each property? Write increases or decreases.",["Property","From left to right across a period","From top to bottom down a group"],w.map(function(x){return[x[0],W(x[1],"Atoms get smaller across a period, so the nucleus attracts electrons more strongly.",[],{w:130}),W(x[2],"Atoms get larger down a group, so the nucleus attracts the valence electrons less strongly.",[],{w:130})];}),"Small atoms hold electrons strongly, so both properties are high at the top right of the table. Noble gases do not usually have electronegativity values.",{head:true});
+ w=p([["fluorine",3.98],["chlorine",3.16],["sulfur",2.58],["sodium",.93]],[["oxygen",3.44],["nitrogen",3.04],["carbon",2.55],["lithium",.98]],[["chlorine",3.16],["bromine",2.96],["phosphorus",2.19],["magnesium",1.31]]);
+ add({part:2,level:"Easy",topic:"Electronegativity",type:"mc",g2:1,order:p("2310","3102","1023"),stem:"Atoms of which element attract the electrons in a chemical bond most strongly?",ch:w.map(function(x,i){return[x[0],i?"The electronegativity of "+x[0]+" is "+x[1].toFixed(2)+". Another choice is closer to fluorine on the Periodic Table, so its value is higher.":""];}),ex:"Electronegativity measures how strongly an atom attracts the electrons in a bond. "+w[0][0][0].toUpperCase()+w[0][0].slice(1)+" has the highest value, "+w[0][1].toFixed(2)+"."});
+ w=p([[["Se","selenium"],["S","sulfur"],["O","oxygen"]],"oxygen, selenium and sulfur","16"],[[["Ca","calcium"],["Mg","magnesium"],["Be","beryllium"]],"magnesium, beryllium and calcium","2"],[[["Br","bromine"],["Cl","chlorine"],["F","fluorine"]],"chlorine, bromine and fluorine","17"]);
+ add({part:2,level:"Medium",topic:"Ionization Energy",type:"table",ins:"Type one element in each box.",stem:"Rank "+w[1]+" from lowest to highest first ionization energy.",cols:["Lowest energy","Middle","Highest energy"],rows:rank(w[0],"All three elements are in Group "+w[2]+". Ionization energy decreases from the top of a group to the bottom."),ex:"The atom at the top of the group has the fewest energy levels. Its valence electrons are closest to the nucleus, so they need the most energy to remove."});
+ w=p([["cesium"],["potassium"],["sodium"],["lithium"]],[["barium"],["calcium"],["magnesium"],["beryllium"]],[["rubidium"],["potassium"],["sodium"],["lithium"]]);
+ add({part:2,level:"Medium",topic:"Causes of the Trends",type:"mc",g2:1,order:p("3201","1032","2013"),stem:"Which metal loses its valence electrons most easily?",ch:w.map(function(x,i){return[x[0],i?"Another choice is lower in the group, so its valence electrons are farther from the nucleus.":""];}),ex:"The atoms of "+w[0][0]+" have the most energy levels of these four. Their valence electrons are the farthest from the nucleus and the most shielded, so the attraction is the weakest."});
+ w=p([["Na","+",1],["O","2-",0]],[["Mg","2+",1],["F","-",0]],[["Al","3+",1],["S","2-",0]]);
+ tb(3,"Easy","Ionic Radius","Complete the table for each ion.",["Ion","Did the atom lose or gain electrons?","Is the ion larger or smaller than the atom?"],w.map(function(x){return[ch(x[0],x[1]),W(x[2]?["lose","lost","loses"]:["gain","gained","gains"],"Look at the sign of the charge.",[],{w:120}),W([x[2]?"smaller":"larger"],x[2]?"The outermost energy level is gone.":"The added electrons repel the others.",[],{w:120})];}),"Positive ions are smaller than their atoms. Negative ions are larger than their atoms.",{head:true});
+ w=p([["potassium, "+M("K"),"K+","smaller",["K-"]],["bromine, "+M("Br"),"Br-","larger",["Br+"]]],[["calcium, "+M("Ca"),"Ca2+","smaller",["Ca2-"]],["nitrogen, "+M("N"),"N3-","larger",["N3+"]]],[["aluminum, "+M("Al"),"Al3+","smaller",["Al3-"]],["chlorine, "+M("Cl"),"Cl-","larger",["Cl+"]]]);
+ add({part:3,level:"Medium",topic:"Ionic Radius",type:"table",head:true,stem:"Write the symbol of the ion that each atom forms. Then compare the size of the ion with the size of its atom.",ins:"Type a charge after the symbol, such as Li+ or O2-.",cols:["Atom","Ion","The ion is larger or smaller"],
+  rows:w.map(function(x){return[x[0],bx("ion",x[1],{slips:[[x[3][0],"The sign is not correct. Metals lose electrons and nonmetals gain electrons."]],hint:"Find how many electrons the atom has to lose or gain to have a full valence shell."}),bx("text",[x[2]],{hint:x[2]==="smaller"?"A metal atom loses its valence electrons. Think about what happens to its outermost energy level.":"A nonmetal atom gains electrons. Think about how the electrons affect each other."})];}),
+  ex:"A metal atom loses its outermost energy level when it becomes an ion, so the ion is smaller. A nonmetal atom gains electrons that repel each other, so the ion is larger."});
+ add({part:4,level:"Easy",topic:"Families of Elements",type:"mc",order:p("1302","2130","3021"),stem:"Why does xenon almost never react with the parts of the engine?",ch:[["Its atoms have a full valence shell."],["Its atoms have a high atomic mass.","Mass does not determine how an element reacts. Think about the valence electrons."],["Its atoms have 1 valence electron.","Atoms with 1 valence electron are very reactive. Check the group number of xenon."],["Its atoms do not have electrons.","Every neutral atom has electrons. A xenon atom has 54."]],ex:"Xenon is a noble gas in Group 18. Its atoms have 8 valence electrons, so they are stable and do not tend to gain, lose or share electrons."});
+ w=p(["xenon","Xe",54],["krypton","Kr",36],["argon","Ar",18]);
+ add({part:4,level:"Medium",topic:"Ionization Energy",type:"table",head:true,stem:p("In the engine, a moving electron knocks one electron off a xenon atom.","Suppose an ion engine used krypton. A moving electron would knock one electron off a krypton atom.","Suppose an ion engine used argon. A moving electron would knock one electron off an argon atom.")+" Complete the table.",cols:["Particle","Protons","Electrons","Charge"],
+  rows:[["atom of "+w[0],""+w[2],bx("int",w[2],{w:90,hint:"A neutral atom has the same number of electrons and protons."}),"0"],["ion of "+w[0],bx("int",w[2],{w:90,hint:"Only an electron left. The nucleus did not change."}),bx("int",w[2]-1,{w:90,slips:[[w[2]+1,"The atom lost an electron. It did not gain one."]],hint:"Subtract the electron that was knocked off."}),bx("int",1,{w:90,show:"1+",slips:[[-1,"The ion has more protons than electrons, so its charge is not negative."]],hint:"Compare the number of protons with the number of electrons."})]],
+  ex:"The ion is "+M(w[1]+"<sup>+</sup>")+". It has 1 more proton than electrons, so its charge is 1+."});
+ add({part:4,level:"Medium",topic:"Ionization Energy",type:"mc",g2:1,order:p("2031","3210","1302"),stem:"Radon is the noble gas in Period 6. Based on the trend in the table, what is the most likely first ionization energy of radon?",ch:[["1,040 kJ/mol"],["1,170 kJ/mol","This is the value for xenon. The values keep decreasing down the group."],["1,350 kJ/mol","This is close to the value for krypton. The values keep decreasing down the group."],["2,500 kJ/mol","This is higher than the value for helium. Look at how the values change down the group."]],ex:"First ionization energy decreases down the group, so the value for radon is lower than 1,170 kJ/mol. The measured value is 1,037 kJ/mol."});
+ w=p(["neon",2,"2,081"],["argon",3,"1,521"],["helium",1,"2,372"]);
+ add({part:4,level:"Hard",topic:"Causes of the Trends",type:"write",stem:"Which gas is easier to ionize, xenon or "+w[0]+"? Support your claim with data from the table and explain your reasoning in terms of energy levels.",
+  parts:["<b>Claim:</b> Xenon is easier to ionize.","<b>Evidence:</b> The first ionization energy of xenon is 1,170 kJ/mol, and that of "+w[0]+" is "+w[2]+" kJ/mol.","<b>Reasoning:</b> Xenon has more energy levels, so its valence electrons are farther from the nucleus or more shielded.","The attraction between the nucleus and the valence electrons is weaker in xenon, so less energy is needed to remove one."],
+  sample:"Xenon is easier to ionize than "+w[0]+". Only 1,170 kJ/mol is needed to remove an electron from xenon, compared with "+w[2]+" kJ/mol for "+w[0]+". A xenon atom has electrons in 5 energy levels, and "+(w[1]===1?"a helium atom has only 1":w[0]==="argon"?"an argon atom has only 3":"a neon atom has only 2")+". The valence electrons of xenon are farther from the nucleus and more shielded by inner electrons, so the nucleus attracts them less strongly. This makes an electron easier to remove."});
+ return Q;
+}
+HW.start({page:"hw-trends",
+ intro:"This homework has 16 questions about atomic radius, ionization energy, electronegativity and ionic radius. The questions start with the basics and get harder. Have your Reference Tables ready, or open them at the top of the page. A correct first try earns full credit, and a correct second try earns half credit. Your work saves in this browser.",
+ parts:[["Atomic Radius","The atomic radius is a measure of the size of an atom.",EX1],
+  ["Ionization Energy and Electronegativity","Both of these are higher when the nucleus attracts electrons more strongly.",EX2],
+  ["Ionic Radius","An atom changes size when it loses or gains electrons.",EX3],
+  ["An Engine That Runs on Xenon","Base your answers to questions 13 through 16 on the information below and on your knowledge of chemistry.",engine]],
+ topics:{"Atomic Radius": ["p-radius.html", "Atomic Radius"], "Ionization Energy": ["p-ionization.html", "Ionization Energy"], "Electronegativity": ["p-electroneg.html", "Electronegativity"], "Ionic Radius": ["p-ionic.html", "Ionic Radius"], "Causes of the Trends": ["p-forces.html", "What Causes the Trends?"], "Families of Elements": ["p-families.html", "Families of the Periodic Table"]},
+ questions:questions});
+})();
+</script>
+</body>
+</html>

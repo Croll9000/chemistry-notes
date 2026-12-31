@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Homework: Bond Polarity and Molecular Polarity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600;700;800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="hw.css?v=5f04227ef9">
+<link rel="stylesheet" href="lewis-builder.css?v=45c4422d07">
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="back" href="homework.html">← All Homework</a><div class="eyebrow">Chemistry Homework</div><h1>Bond Polarity and Molecular Polarity</h1></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+</div>
+<script>
+/* keeps progress if the Chromebook is reset; see save-link.js */
+window.SAVE_LINK={key:"hw-polarity-v1",after:"header.top",
+  count:function(s){return [Object.keys(s.q||{}).filter(function(k){return s.q[k].d;}).length,HW.test.Q().length];},
+  pack:function(s){s.last=0;s.t=0;if(s.stu)s.stu={};return s;}};
+</script>
+<script src="save-link.js?v=f545228dd7"></script>
+<script src="particle-base.js?v=263dcadf6d"></script>
+<script src="lewis-builder.js?v=1662e2e618"></script>
+<script src="hw-engine.js?v=7d6e1eba6f"></script>
+<script>
+(function(){
+var M=HW.M,f=function(x){return M(HW.fm(x));},nuc=HW.nuc;
+function link(u,t){return 'Source: <a href="'+u+'" target="_blank" rel="noopener">'+t+"</a>";}
+/* a balanced equation: eqn({C2H2:2,O2:5},{CO2:4,H2O:2}) */
+function side(o){return Object.keys(o).map(function(k){return(o[k]>1?o[k]:"")+HW.fm(k);}).join(" + ");}
+function eqn(a,b){return '<span class="scroll" style="display:block;padding:8px 0">'+M(side(a)+" \u2192 "+side(b))+"</span>";}
+function ch(s,q){return M(HW.fm(s)+(q?"<sup>"+q.replace("-","\u2212")+"</sup>":""));}
+function cap(s){return s[0].toUpperCase()+s.slice(1);}
+function an(s){return(/^[aeiou]/i.test(s)?"an ":"a ")+s;}
+/* boxes that students fill in: a whole number, a charge, a measurement, words, a formula and an ion */
+function bx(k,ans,o){var x={k:k,ans:ans},i;for(i in o||{})x[i]=o[i];return x;}
+function I(a,hint,slips,w){slips=(slips||[]).filter(function(x){return x[0]!==a;});return bx("int",a,{hint:hint,slips:slips,w:w||90});}
+function C(a,hint,slips){return bx("chg",a,{hint:hint,slips:slips,w:80});}
+function N(a,hint,slips,o){return bx("num",a,Object.assign({hint:hint,slips:slips,w:110},o));}
+function W(a,hint,slips,o){return bx("text",a,Object.assign({hint:hint,slips:slips,w:170},o));}
+function FO(a,hint,slips){return bx("formula",a,{hint:hint,slips:slips,w:140});}
+function IO(a,hint,slips){return bx("ion",a,{hint:hint,slips:slips,w:110});}
+/* the elements by atomic number */
+var EL="H hydrogen He helium Li lithium Be beryllium B boron C carbon N nitrogen O oxygen F fluorine Ne neon Na sodium Mg magnesium Al aluminum Si silicon P phosphorus S sulfur Cl chlorine Ar argon K potassium Ca calcium Sc scandium Ti titanium V vanadium Cr chromium Mn manganese Fe iron Co cobalt Ni nickel Cu copper Zn zinc Ga gallium Ge germanium As arsenic Se selenium Br bromine Kr krypton Rb rubidium Sr strontium Y yttrium Zr zirconium Nb niobium Mo molybdenum Tc technetium Ru ruthenium Rh rhodium Pd palladium Ag silver Cd cadmium In indium Sn tin Sb antimony Te tellurium I iodine Xe xenon Cs cesium Ba barium".split(" ");
+function Z(s){return EL.indexOf(s)/2+1;}
+function NM(s){return EL[EL.indexOf(s)+1];}
+var Q,T3,ORD=["2013","1302","3120","0231","1230","3201","2130","0312","1023","2301","3012","1320"];
+function add(o){o.id="Q"+(Q.length+1);Q.push(o);}
+function tb(part,level,topic,stem,cols,rows,ex,o){add(Object.assign({part:part,level:level,topic:topic,type:"table",stem:stem,cols:cols,rows:rows,ex:ex},o));}
+function mc(part,level,topic,stem,ch,ex,o){var k=ORD[(Q.length*5+T3*7)%12].split("").filter(function(d){return d<ch.length;}).join("");add(Object.assign({part:part,level:level,topic:topic,type:"mc",order:k,stem:stem,ch:ch.map(function(c){return[].concat(c);}),ex:ex},o));}
+function wr(part,topic,stem,parts,sample){add({part:part,level:"Hard",topic:topic,type:"write",stem:stem,parts:parts,sample:sample});}
+function text(a,o){return bx("text",a,o);}
+function name(a,o){return bx("text",a,Object.assign({w:230},o));}
+function form(a,o){return bx("formula",a,Object.assign({w:140},o));}
+function iso(A,s){return M("<sup>"+A+"</sup>"+s);}
+/* a worked example above the questions */
+function eg(h){return '<h3>Example</h3>'+h;}
+var TITAN="https://science.nasa.gov/saturn/moons/titan/facts/";
+var titan='<h3>Lakes of Methane</h3><p>Titan is the largest moon of Saturn. NASA describes its surface temperature as about \u2212179 °C. At this temperature, water ice plays the role of rock. Titan is the only place besides Earth known to have rain, rivers, lakes and seas on its surface, but they are made of liquid methane and ethane. Its atmosphere is about 95% nitrogen and 5% methane.</p>'+
+ '<table class="dt"><tr><th>Substance</th><th>Melting point (°C)</th><th>Boiling point (°C)</th></tr><tr><td>methane, '+f("CH4")+'</td><td>\u2212182</td><td>\u2212162</td></tr><tr><td>ethane, '+f("C2H6")+'</td><td>\u2212183</td><td>\u221289</td></tr><tr><td>nitrogen, '+f("N2")+'</td><td>\u2212210</td><td>\u2212196</td></tr><tr><td>water, '+f("H2O")+'</td><td>0</td><td>100</td></tr></table>'+
+ '<p class="src">'+link(TITAN,"NASA, Titan: Facts")+'. Melting and boiling points at standard pressure: CRC Handbook of Chemistry and Physics.</p>';
+function text(a,o){return bx("text",a,o);}
+function cap(s){return s[0].toUpperCase()+s.slice(1);}
+var ENV={H:2.20,C:2.55,N:3.04,O:3.44,F:3.98,Na:.93,Mg:1.31,Si:1.90,P:2.19,S:2.58,Cl:3.16,K:.82,Ca:1.00,Br:2.96,I:2.66};
+function els(b){return b.split(/[\u2013=\u2261]/);}
+/* a table of the electronegativity values for a list of bonds */
+function ent(L){var u=[];L.forEach(function(x){els(x[0]).forEach(function(e){if(u.indexOf(e)<0)u.push(e);});});return'<div class="scroll"><table class="dt" style="margin:12px 0 4px"><tr><th>Element</th>'+u.map(function(e){return"<td>"+M(e)+"</td>";}).join("")+"</tr><tr><th>Electronegativity</th>"+u.map(function(e){return"<td>"+ENV[e].toFixed(2)+"</td>";}).join("")+"</tr></table></div>";}
+var EX1=eg('<p>The electronegativity of chlorine is 3.16, and that of hydrogen is 2.20.</p><ul><li>Difference = '+M("3.16 \u2212 2.20 = 0.96")+'</li><li>Below about 0.4, a bond is nonpolar covalent. From about 0.4 to 1.7, it is polar covalent. Above about 1.7, it is usually ionic.</li><li>0.96 is between 0.4 and 1.7, so the '+M("H\u2013Cl")+' bond is polar covalent.</li></ul>');
+var EX2=eg('<p>In an '+M("H\u2013Cl")+' bond, chlorine has the higher electronegativity. The shared electrons are closer to chlorine, so chlorine has a partial negative charge, '+M("δ−")+', and hydrogen has a partial positive charge, '+M("δ+")+'.</p>');
+var EX3=eg('<ul><li>'+f("CO2")+' has two polar bonds that pull in opposite directions. The shape is symmetrical, so the pulls cancel and the molecule is nonpolar.</li><li>'+f("H2O")+' has two polar bonds and two lone pairs on oxygen. The molecule is bent, so its shape is asymmetrical and the molecule is polar.</li></ul>');
+
+function questions(t){
+ var p=function(a,b,c){return[a,b,c][t];},w;
+ Q=[];T3=t;
+ w=p([["H\u2013Br"],["N\u2013H"]],[["C\u2013Cl"],["H\u2013O"]],[["H\u2013F"],["C\u2013O"]]);
+ tb(1,"Easy","Electronegativity","Find the electronegativity difference of each bond. Subtract the smaller value from the larger value."+ent(w),["Bond","Larger \u2212 smaller = difference"],w.map(function(x){var v=els(x[0]).map(function(e){return ENV[e];}).sort(function(a,b){return b-a;}),d=v[0]-v[1];return[M(x[0]),{t:"{0} \u2212 {1} = {2}",b:[N(v[0],"Start with the larger value.",[[v[1],"This is the smaller value. Start with the larger one."]],{w:80}),N(v[1],"Subtract the smaller value.",[],{w:80}),N(d,"Subtract the smaller value from the larger value.",[],{w:80,sf:2,show:d.toFixed(2)})]}];}),"A larger difference means that the electrons are shared less equally.");
+ w=p([["0.00",0],["0.89",1],["3.05",2]],[["0.97",1],["2.34",2],["0.35",0]],[["2.98",2],["0.08",0],["1.24",1]]);
+ (function(){var K=[["nonpolar covalent","nonpolar","non-polar covalent","non-polar"],["polar covalent","polar"],["ionic"]];
+ tb(1,"Easy","Bond Polarity","Use the difference to classify each bond.",["Electronegativity difference","Type of bond"],w.map(function(x){return[x[0],W(K[x[1]],["The difference is less than 0.4.","The difference is between 0.4 and 1.7.","The difference is greater than 1.7."][x[1]],[],{w:190})];}),"Below about 0.4 is nonpolar covalent, about 0.4 to 1.7 is polar covalent and above about 1.7 is usually ionic.",{ins:"Type nonpolar covalent, polar covalent or ionic."});})();
+ var NP=["nonpolar covalent","nonpolar","non-polar covalent","non-polar","non polar covalent","nonpolar covalent bond"],PC=["polar covalent","polar","polar covalent bond"],IO=["ionic","ionic bond"];
+ w=p([["Br\u2013Br",0,NP,"2.96 \u2212 2.96"],["P\u2013Cl",.97,PC,"3.16 \u2212 2.19"],["Na\u2013F",3.05,IO,"3.98 \u2212 0.93"]],[["C\u2013H",.35,NP,"2.55 \u2212 2.20"],["C\u2013O",.89,PC,"3.44 \u2212 2.55"],["K\u2013Cl",2.34,IO,"3.16 \u2212 0.82"]],[["N\u2013N",0,NP,"3.04 \u2212 3.04"],["Si\u2013Cl",1.26,PC,"3.16 \u2212 1.90"],["Ca\u2013O",2.44,IO,"3.44 \u2212 1.00"]]);
+ add({part:1,level:"Medium",topic:"Bond Polarity",type:"table",pts:3,stem:"Use the electronegativity values to complete the table. Classify each bond as nonpolar covalent, polar covalent or ionic."+ent(w),cols:["Bond","Electronegativity difference","Type of bond"],
+  rows:w.map(function(x){return[M(x[0]),bx("num",x[1],{w:100,show:x[1].toFixed(2),hint:"Subtract the smaller electronegativity from the larger one."}),text(x[2],{w:180,show:x[2][0],hint:"A difference between about 0.4 and 1.7 makes a covalent bond polar. The bond between a metal and a nonmetal is usually ionic."})];}),
+  ex:w.map(function(x){return M(x[0])+": "+M(x[3]+" = "+x[1].toFixed(2));}).join("<br>").replace(/^/,"<br>")});
+ w=p([["C\u2013F","F"],["H\u2013N","N"],["S\u2013O","O"]],[["H\u2013Cl","Cl"],["C\u2013O","O"],["P\u2013F","F"]],[["N\u2013O","O"],["C\u2013Cl","Cl"],["H\u2013O","O"]]);
+ tb(2,"Easy","Bond Polarity","Identify the partial charge on each atom."+ent(w),["Bond","Atom with "+M("δ+"),"Atom with "+M("δ−")],w.map(function(x){var e=els(x[0]),o=e[0]===x[1]?e[1]:e[0];return[M(x[0]),W([o,NM(o)],"The atom with the lower electronegativity has a partial positive charge.",[],{w:90,show:o}),W([x[1],NM(x[1])],"The atom with the higher electronegativity has a partial negative charge.",[],{w:90,show:x[1]})];}),"The shared electrons are closer to the atom with the higher electronegativity, so that atom is "+M("δ−")+".",{ins:"Type an element symbol in each box."});
+ w=p([["HBr"],{H:"+",Br:"-"},"hydrogen 2.20","bromine 2.96","Bromine","bromine"],[["PCl3"],{P:"+",Cl:"-"},"phosphorus 2.19","chlorine 3.16","Chlorine","each chlorine atom"],[["NF3"],{N:"+",F:"-"},"nitrogen 3.04","fluorine 3.98","Fluorine","each fluorine atom"]);
+ add({part:2,level:"Medium",topic:"Bond Polarity",type:"dot",stem:"Draw the Lewis structure of "+f(w[0][0])+". Label the partial charge on each atom. The electronegativity of "+w[2].replace(/ .*/,"")+" is "+w[2].replace(/.* /,"")+", and that of "+w[3].replace(/ .*/,"")+" is "+w[3].replace(/.* /,"")+".",q:{want:w[0],delta:w[1]},ex:w[4]+" has the higher electronegativity, so the shared electrons are closer to "+w[5]+". This gives "+w[5]+" a partial negative charge."});
+ (function(){var S=["symmetrical","symmetric"],A=["asymmetrical","asymmetric","not symmetrical","unsymmetrical"],r=p([["CH4",0,4,1],["NH3",1,3,0],["H2O",2,2,0]],[["CF4",0,4,1],["PCl3",1,3,0],["H2S",2,2,0]],[["SiCl4",0,4,1],["NF3",1,3,0],["SCl2",2,2,0]]);
+ tb(3,"Easy","Molecular Polarity","Think about the Lewis structure of each molecule. Then classify its shape.",["Molecule","Lone pairs on the central atom","Shape"],r.map(function(x){return[f(x[0]),I(x[1],"The central atom has 8 valence electrons. It has "+x[2]+" bonds, and the rest of its electrons are in lone pairs."),W(x[3]?S:A,x[3]?"The same atoms are on every side of the central atom, and it has no lone pairs.":"The lone pairs on the central atom make the two sides of the molecule different.",[],{w:170})];}),"These molecules have the same atoms around the central atom. In this case, a molecule with lone pairs on the central atom is asymmetrical.",{ins:"Type the number of lone pairs. Then type symmetrical or asymmetrical.",pts:3});})();
+ var SY=["symmetrical","symmetric"],AS_=["asymmetrical","asymmetric","not symmetrical","unsymmetrical"],PO=["polar"],NO=["nonpolar","non-polar","non polar"];
+ w=p([["CF4",0],["CHCl3",1],["NH3",1]],[["SiCl4",0],["PCl3",1],["CO2",0]],[["CCl4",0],["CH3Cl",1],["SCl2",1]]);
+ add({part:3,level:"Medium",topic:"Molecular Polarity",type:"table",pts:3,stem:"Every molecule in the table has polar bonds. Classify the shape of each molecule as symmetrical or asymmetrical, and classify the molecule as polar or nonpolar.",cols:["Molecule","Shape","Polar or nonpolar"],
+  rows:w.map(function(x){return[f(x[0]),text(x[1]?AS_:SY,{w:160,hint:"Draw the Lewis structure. A molecule is symmetrical when it has the same atoms on every side of the central atom and no lone pairs on the central atom."}),text(x[1]?PO:NO,{w:120,hint:"A molecule is polar when it has polar bonds and an asymmetrical shape."})];}),
+  ex:"In a symmetrical molecule, the pulls of the polar bonds cancel, so the molecule is nonpolar. In an asymmetrical molecule, they do not cancel, so the molecule has a partially positive end and a partially negative end."});
+ w=p(["CO2",["H2O","It has polar bonds, but its shape is bent, so the pulls do not cancel."],["NH3","It has polar bonds and a lone pair on nitrogen, so its shape is asymmetrical."],["HCl","It has only one bond, and that bond is polar."]],["CCl4",["CHCl3","The atoms around carbon are not all the same, so the pulls do not cancel."],["H2S","Its shape is bent because sulfur has lone pairs."],["HF","It has only one bond, and that bond is polar."]],["CF4",["NF3","Nitrogen has a lone pair, so the shape is asymmetrical."],["CH3F","The atoms around carbon are not all the same, so the pulls do not cancel."],["HBr","It has only one bond, and that bond is polar."]]);
+ mc(3,"Medium","Molecular Polarity","Which molecule has polar bonds but is nonpolar?",[[f(w[0])]].concat(w.slice(1).map(function(x){return[f(x[0]),x[1]+" This molecule is polar."];})),"The bonds in "+f(w[0])+" are polar, but the molecule is symmetrical. The pulls of the bonds cancel.",{g2:1});
+ w=p(["CF4","carbon","fluorine","C\u2013F","1.43"],["SiCl4","silicon","chlorine","Si\u2013Cl","1.26"],["CCl4","carbon","chlorine","C\u2013Cl","0.61"]);
+ add({part:3,level:"Hard",topic:"Molecular Polarity",type:"write",stem:"The bonds in "+f(w[0])+" are polar, but the molecule is nonpolar. Explain why both statements are true. Include the electronegativity difference for the bond.",
+  parts:["The electronegativity difference is "+w[4]+", so "+w[1]+" and "+w[2]+" share the electrons unequally.","The molecule is symmetrical, or its "+w[2]+" atoms are spread evenly around "+w[1]+".","The pulls of the bonds cancel, or the charge is evenly distributed."],
+  sample:"The electronegativity difference between "+w[1]+" and "+w[2]+" is "+w[4]+", so the electrons are shared unequally and each "+M(w[3])+" bond is polar. The molecule is symmetrical because its 4 "+w[2]+" atoms are spread evenly around the "+w[1]+" atom. The pulls of the 4 bonds cancel each other. The charge is evenly distributed, so the molecule is nonpolar."});
+ return Q;
+}
+HW.start({page:"hw-polarity",
+ intro:"This homework has 9 questions about electronegativity differences, partial charges, and polar and nonpolar molecules. The questions start with the basics and get harder. Have your Reference Tables and a calculator ready, or open them at the top of the page. A correct first try earns full credit, and a correct second try earns half credit. Your work saves in this browser.",
+ parts:[["Polar and Nonpolar Bonds","The electronegativity difference shows how equally two atoms share electrons.",EX1],
+  ["Partial Charges","The atom with the higher electronegativity has a partial negative charge.",EX2],
+  ["Polar and Nonpolar Molecules","A molecule is polar when it has polar bonds and an asymmetrical shape.",EX3]],
+ topics:{"Electronegativity": ["p-electroneg.html", "Electronegativity"], "Bond Polarity": ["b-bondpol.html", "Bond Polarity"], "Molecular Polarity": ["b-molpol.html", "Molecular Polarity"]},
+ questions:questions});
+})();
+</script>
+</body>
+</html>
