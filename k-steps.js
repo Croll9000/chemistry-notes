@@ -3,13 +3,13 @@
    Test: guided questions and runs that count CO2 molecules for a one-step and a two-step model of NO2 + CO at different concentrations. */
 (function(){ const A=window.AS, T=A&&A.U7, X=A&&A.CATX; if(!T||!X) return;
 const K=A.KSTEP={}, t=T.t, {atom,bond,draw}=X.engine, {Q,scene,play,ask,ez,f1,INK,GRAY,RED,BLUE,GREEN,ORG}=X.kit;
-const AC="#2E75D6", BC="#E00000", CC="#00843c";
+const AC="#2E75D6", BC="#E00000", CC="#7030A0";
 
 /* ---------- the whole reaction, what we observe, and each step, lined up in columns ---------- */
 K.figFlow=()=>{ const W=760, x=[262,312,362,498,616,666,716]; let s="";
   const L=(i,l,y,c)=>t(x[i],y+11,l,{fs:32,w:800,c}), P=(i,y)=>t(x[i],y+9,"+",{fs:26}), ar=(a,b,y)=>T.arrow(a,y,b,y,INK,3,11);
   const row=(k,y,l,bg)=>{ s+=`<rect x="6" y="${y-33}" width="748" height="66" rx="12" fill="${bg}" stroke="#cfdde1" stroke-width="1.5"/>`+t(24,y+6,l,{fs:16,w:800,a:"start"}); };
-  row(0,40,"The whole reaction","#fff"); s+=L(0,"A",40,AC)+P(1,40)+L(2,"B",40,BC)+ar(388,464,40)+`<circle cx="498" cy="40" r="25" fill="#eefaf1" stroke="${CC}" stroke-width="2.5" stroke-dasharray="6 4"/>`+L(3,"C",40,CC)+ar(532,590,40)+L(4,"D",40)+P(5,40)+L(6,"E",40);
+  row(0,40,"The whole reaction","#fff"); s+=L(0,"A",40,AC)+P(1,40)+L(2,"B",40,BC)+ar(388,464,40)+`<circle cx="498" cy="40" r="25" fill="#f3ecf8" stroke="${CC}" stroke-width="2.5" stroke-dasharray="6 4"/>`+L(3,"C",40,CC)+ar(532,590,40)+L(4,"D",40)+P(5,40)+L(6,"E",40);
   row(1,116,"What we observe","#eef6fc"); s+=L(0,"A",116,AC)+P(1,116)+L(2,"B",116,BC)+ar(388,590,116)+L(4,"D",116)+P(5,116)+L(6,"E",116);
   row(2,192,"Elementary step 1","#fff"); s+=L(0,"A",192,AC)+P(1,192)+L(2,"B",192,BC)+ar(388,464,192)+L(3,"C",192,CC);
   row(3,268,"Elementary step 2","#fff"); s+=L(3,"C",268,CC)+ar(532,590,268)+L(4,"D",268)+P(5,268)+L(6,"E",268);

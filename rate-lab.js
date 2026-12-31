@@ -11,7 +11,7 @@
    The mortar is the drawing of the asset library, in two layers, so that the solid and the pestle can go between them. */
 (function(){ "use strict"; const A=window.AS, V=A&&A.LV, Q=A&&A.LABEQ, M=A&&A.MOVE; if(!V||!Q||!M||A.RATELAB) return;
 const {el}=V, INK="#1b2328", FT="InterSupSub,Inter,Arial", MAX=60, FAST=30, PI=A.PARTICLE;
-const COL=["#1c64c8","#c40000","#00843c","#7a3fb5","#b85c00","#0e7c86","#8a3b12","#44505a"];
+const COL=["#2E75D6","#C40000","#00843C","#7030A0","#C65A00","#0e7c86","#8a3b12","#44505a"];
 const k=t=>Math.exp(2431*(1/298.15-1/(t+273.15)));
 const life=mm=>mm/2000*27077/.07;
 const FORM={tablet:["One chip",life(4.518)],pieces:["2 mm pieces",life(2)],powder:["0.5 mm grains",life(.5)]}, ACID={"1.0":1,"2.0":2,"3.0":3}, TEMP={25:"25 °C",40:"40 °C",60:"60 °C"};

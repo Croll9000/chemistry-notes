@@ -5995,7 +5995,7 @@ B.RepelSim=function(host,o={}){
 /* ---------- packet-style bond length / bond strength visual: Cl–Cl, O=O, N≡N with a trend arrow ---------- */
 B.bondTrendArt=function(kind){ const rows=[["Cl","Cl",1,199,243,"Single bond"],["O","O",2,121,498,"Double bond"],["N","N",3,110,945,"Triple bond"]];
   const W=600, rh=92, H=rh*3+34; let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="${kind==="len"?"Bond length: single 199 pm, double 121 pm, triple 110 pm":"Bond strength: single 243, double 498, triple 945 kilojoules per mole"}">`;
-  const len=kind==="len", ax=24, top=22, bot=top+rh*3-18, col=len?"#E00000":"#00B050";
+  const len=kind==="len", ax=24, top=22, bot=top+rh*3-18, col=len?"#E00000":"#EE7008";
   /* trend arrow along the left */
   s+=len?`<path class="wedge" d="M${ax-13} ${top}h26L${ax} ${bot+4}z" fill="#005EA3"/>`:`<path class="wedge" d="M${ax} ${top}L${ax+13} ${bot+4}h-26z" fill="#005EA3"/>`; /* the wide end marks the larger value */
   s+=`<text x="${ax+18}" y="${top+12}" font-family="InterSupSub,Inter,Arial" font-size="13" font-weight="800" fill="#1b2328">${len?"Longest":"Weakest"}</text><text x="${ax+18}" y="${bot+4}" font-family="InterSupSub,Inter,Arial" font-size="13" font-weight="800" fill="#1b2328">${len?"Shortest":"Strongest"}</text>`;
@@ -6007,8 +6007,8 @@ B.bondTrendArt=function(kind){ const rows=[["Cl","Cl",1,199,243,"Single bond"],[
     for(let j=0;j<n;j++){ const t=(j-(n-1)/2)*5.6*g; s+=`<line x1="${x1.toFixed(1)}" y1="${(cy+t).toFixed(2)}" x2="${x2.toFixed(1)}" y2="${(cy+t).toFixed(2)}" stroke="#1b2328" stroke-width="${(2.4*g).toFixed(2)}"/>`; }
     [[x1,a],[x2,b]].forEach(([x,e])=>{ const fs=r*(e.length>1?.92:1.1); s+=`<circle cx="${x.toFixed(1)}" cy="${cy}" r="${r.toFixed(1)}" fill="${B.ATC[e]}" stroke="#1b2328" stroke-width="${(1.5*g).toFixed(2)}"/>`+A.STD.letter(x,cy+fs*.364,fs,e); });
     if(len){ const y=cy-r-8; s+=`${A.U3.brace(x1,y+4,x2,y+4,{d:14,w:2.5})}<text x="${W-12}" y="${cy+6}" text-anchor="end" font-family="InterSupSub,Inter,Arial" font-size="17" font-weight="800" fill="#E00000">${pm} pm</text>`; }
-    else { const bw=kj/945*130; s+=`<rect x="${W-142}" y="${cy-9}" width="${bw.toFixed(1)}" height="18" rx="3" fill="#00B050"/><text x="${W-12}" y="${cy+30}" text-anchor="end" font-family="InterSupSub,Inter,Arial" font-size="15" font-weight="800" fill="#007a3a">${kj} kJ/mol</text>`; } });
-  return s+`<text x="${W/2+20}" y="${H-4}" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="11.5" fill="#5f6b72">${len?"Red bracket: distance between the two nuclei (the centers of the atoms), drawn to scale.":"Green bar: energy needed to break 1 mole of bonds."}</text></svg>`; };
+    else { const bw=kj/945*130; s+=`<rect x="${W-142}" y="${cy-9}" width="${bw.toFixed(1)}" height="18" rx="3" fill="#EE7008"/><text x="${W-12}" y="${cy+30}" text-anchor="end" font-family="InterSupSub,Inter,Arial" font-size="15" font-weight="800" fill="#1b2328">${kj} kJ/mol</text>`; } });
+  return s+`<text x="${W/2+20}" y="${H-4}" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="11.5" fill="#5f6b72">${len?"Red bracket: distance between the two nuclei (the centers of the atoms), drawn to scale.":"Orange bar: energy needed to break 1 mole of bonds."}</text></svg>`; };
 
 B.CountMethod=function(host){ return B.countGame(host,{}); };
 
@@ -10023,7 +10023,7 @@ T.PhaseExplorer=function(host){ const CW=420, CH=330, N=24;
 
 /* ---------- phase equilibrium in a closed container ---------- */
 T.PhaseEquil=function(host){ const W=660,H=390, X0=30,X1=330,Y0=60,Y1=350, r=10, cols=12;
-  host.innerHTML=`<div class="lab-b"><p class="how">Water at 100 °C in a container. Gas molecules are red and liquid molecules are blue. Compare the rate of vaporization with the rate of condensation, then watch how the amounts of liquid and gas change on the graph.</p>
+  host.innerHTML=`<div class="lab-b"><p class="how">Water at 100 °C in a container. Every circle is a water molecule. Compare the rate of vaporization (blue) with the rate of condensation (red), then watch how the amounts of liquid and gas change on the graph.</p>
     <div class="controls"><div class="seg" role="group" aria-label="Condition"><button type="button" data-m="eq" aria-pressed="true">Closed, no heat added</button><button type="button" data-m="heat" aria-pressed="false">Add heat</button><button type="button" data-m="open" aria-pressed="false">Open the lid</button></div><button class="btn ghost sm" type="button" data-r="rs">Start over</button></div>
     <div class="t7-cv-wrap"></div><div class="status" aria-live="polite"></div></div>`;
   const cv=T.canvas(W,H,"Water molecules vaporizing and condensing in a container, with a graph of the number of molecules in each phase"), c=cv.getContext("2d"); host.querySelector(".t7-cv-wrap").appendChild(cv); const msg=host.querySelector(".status");
@@ -10047,14 +10047,14 @@ T.PhaseEquil=function(host){ const W=660,H=390, X0=30,X1=330,Y0=60,Y1=350, r=10,
     c.fillStyle="#fff"; c.fillRect(0,0,W,H); const lv=levelY();
     c.fillStyle="#d8ecf8"; c.fillRect(X0,lv,X1-X0,Y1-lv);
     const sp=(X1-X0-2*r-8)/(cols-1); for(let i=0;i<nl;i++){ const row=Math.floor(i/cols), col=i%cols, j=jit[i%jit.length], x=X0+r+4+col*sp, y=Y1-r-2-row*(2*r+1); c.beginPath(); c.arc(x+j[0]*Math.sin(t*3+i),y+j[1]*Math.cos(t*3.3+i)*.6,r,0,7); c.fillStyle="#2E75D6"; c.fill(); c.lineWidth=1.2; c.strokeStyle=INK; c.stroke(); }
-    gas.forEach(p=>{ c.beginPath(); c.arc(p.x,p.y,r,0,7); c.fillStyle="#E00000"; c.fill(); c.lineWidth=1.2; c.strokeStyle=INK; c.stroke(); });
-    flashes.forEach(f=>{ const x=f.ref?f.ref.x:f.x, y=f.ref?f.ref.y:f.y; c.beginPath(); c.arc(x,y,r+3,0,7); c.lineWidth=2.5; c.strokeStyle=f.k==="v"?`rgba(196,0,0,${f.a})`:`rgba(0,94,163,${f.a})`; c.stroke(); });
+    gas.forEach(p=>{ c.beginPath(); c.arc(p.x,p.y,r,0,7); c.fillStyle="#2E75D6"; c.fill(); c.lineWidth=1.2; c.strokeStyle=INK; c.stroke(); });
+    flashes.forEach(f=>{ const x=f.ref?f.ref.x:f.x, y=f.ref?f.ref.y:f.y; c.beginPath(); c.arc(x,y,r+3,0,7); c.lineWidth=2.5; c.strokeStyle=f.k==="v"?`rgba(0,94,163,${f.a})`:`rgba(196,0,0,${f.a})`; c.stroke(); });
     c.lineWidth=4; c.strokeStyle=INK; c.beginPath(); c.moveTo(X0,Y0); c.lineTo(X0,Y1); c.lineTo(X1,Y1); c.lineTo(X1,Y0); c.stroke();
     if(mode!=="open"){ c.fillStyle="#9aa7ad"; c.fillRect(X0-12,Y0-14,X1-X0+24,14); c.lineWidth=2; c.strokeRect(X0-12,Y0-14,X1-X0+24,14); T.label(c,(X0+X1)/2,Y0-22,"lid on: closed system",{fs:13,c:"#5f6b72"}); } else T.label(c,(X0+X1)/2,Y0-10,"lid off: gas escapes",{fs:13,c:"#5f6b72"});
     if(mode==="heat"){ c.fillStyle="#e8553a"; c.fillRect(X0+20,Y1+8,X1-X0-40,12); c.lineWidth=2; c.strokeRect(X0+20,Y1+8,X1-X0-40,12); T.label(c,(X0+X1)/2,Y1+36,"heat added",{fs:12,c:R}); }
     /* rate meters */ const span=Math.min(10,Math.max(1,t-tw)), r0=evs.filter(e=>e[1]==="v").length/span, r1=evs.filter(e=>e[1]==="c").length/span, even=mode==="eq"&&t-tw>4, rv=even?(r0+r1)/2:r0, rc=even?(r0+r1)/2:r1, gx=380; /* at equilibrium the two counts differ only by the molecule or two in flight, so both bars show their average */
     const bar=(y,lab,v,col)=>{ T.label(c,gx,y,lab,{fs:14,c:col,a:"start"}); c.fillStyle="#eef2f4"; c.fillRect(gx,y+6,200,16); c.fillStyle=col; c.fillRect(gx,y+6,Math.min(200,v/3*200),16); c.lineWidth=1.5; c.strokeStyle=INK; c.strokeRect(gx,y+6,200,16); T.label(c,gx+208,y+20,v.toFixed(1)+" /s",{fs:13,a:"start"}); };
-    bar(26,"Vaporizing (rate)",rv,R); bar(66,"Condensing (rate)",rc,B);
+    bar(26,"Vaporizing (rate)",rv,B); bar(66,"Condensing (rate)",rc,R);
     /* the words follow the bars. In a closed container with no heat, the rates are equal once the counts settle */
     const calm=mode==="eq"&&t-tw>4, eq=calm; T.label(c,gx+125,112,eq?"Rates equal → no net change":mode==="eq"?"Counting molecules…":"Rates NOT equal → net change",{fs:14,c:eq?"#00843c":mode==="eq"?"#5f6b72":"#c40000"});
     /* graph: fills from the left, then scrolls (last 60 s) */ const gy=350, gh=170, gw=250, YM=50; c.lineWidth=2; c.strokeStyle=INK; c.beginPath(); c.moveTo(gx,gy-gh); c.lineTo(gx,gy); c.lineTo(gx+gw,gy); c.stroke();
@@ -10268,12 +10268,12 @@ T.LatentDemo=function(host){ const P=100, m=50, W=660,H=340;
     /* left: ice melting */ const lx=70, ly=110, bw=170, bh=150; const water=melted/m; c.fillStyle="#cfe9f7"; const wl=12+water*70; c.fillRect(lx+2,ly+bh-wl,bw-4,wl);
     const ice=1-water; if(ice>0.002){ const sz=36*Math.sqrt(ice); c.fillStyle="#f1fafe"; c.strokeStyle="#6aa9cf"; c.lineWidth=2.2; for(let k=0;k<4;k++){ const x=lx+14+k*38+(36-sz)/2, y=Math.min(ly+bh-3-sz,ly+bh-wl-sz*.45); c.fillRect(x,y,sz,sz); c.strokeRect(x,y,sz,sz); } }
     beaker(lx,ly,bw,bh); plate(lx,ly+bh,bw,run); if(run) [.3,.7].forEach((f,k)=>{ const ph=(t*.8+k/2)%1; AS.EN.heatC(c,lx+bw*f,ly+bh-8-ph*24,0,20,Math.sin(ph*Math.PI)); }); therm(lx+bw-20,ly-30,0);
-    T.label(c,lx+bw/2,40,"Ice at 0 °C: melting",{fs:16,c:"#00843c"}); T.label(c,lx+bw/2,ly+bh+66,`Melted: ${melted.toFixed(1)} g of 50.0 g`,{fs:15});
+    T.label(c,lx+bw/2,40,"Ice at 0 °C: melting",{fs:16,c:"#005EA3"}); T.label(c,lx+bw/2,ly+bh+66,`Melted: ${melted.toFixed(1)} g of 50.0 g`,{fs:15});
     /* right: water boiling */ const rx=420; const left=1-boiled/m, wl2=12+left*70; c.fillStyle="#cfe9f7"; c.fillRect(rx+2,ly+bh-wl2,bw-4,wl2);
     bub.forEach((b,i)=>{ if(run){ b.y+=dt*1.4; if(b.y>1){ b.y=0; b.x=Math.random(); } } const x=rx+14+b.x*(bw-28), y=ly+bh-6-b.y*(wl2-10); c.beginPath(); c.arc(x,y,3+b.y*3,0,7); c.lineWidth=1.5; c.strokeStyle="#5f6b72"; c.stroke(); });
     c.strokeStyle="#b9c4c9"; c.lineWidth=3; for(let k=0;k<3;k++){ const x=rx+30+k*36; c.beginPath(); for(let y=0;y<44;y+=2){ const xx=x+Math.sin(y/8+t*4+k)*6; y?c.lineTo(xx,ly-8-y):c.moveTo(xx,ly-8); } c.stroke(); }
     beaker(rx,ly,bw,bh); plate(rx,ly+bh,bw,run); if(run) [.3,.7].forEach((f,k)=>{ const ph=(t*.8+k/2)%1; AS.EN.heatC(c,rx+bw*f,ly+bh-8-ph*24,0,20,Math.sin(ph*Math.PI)); }); therm(rx+bw-20,ly-30,100);
-    T.label(c,rx+bw/2,40,"Water at 100 °C: boiling",{fs:16,c:"#c40000"}); T.label(c,rx+bw/2,ly+bh+66,`Boiled away: ${boiled.toFixed(1)} g of 50.0 g`,{fs:15}); });
+    T.label(c,rx+bw/2,40,"Water at 100 °C: boiling",{fs:16,c:"#005EA3"}); T.label(c,rx+bw/2,ly+bh+66,`Boiled away: ${boiled.toFixed(1)} g of 50.0 g`,{fs:15}); });
 };
 })();
 
@@ -10310,7 +10310,7 @@ T.u1imf=phone=>{ const bl=(x1,y1,x2,y2,n=1)=>{ let o=""; const d=Math.hypot(x2-x
   const c1=phone?188:250, c2=phone?580:770, mid=phone?380:510, W=phone?760:1020, H=phone?236:216, x1=c1-130, x2=c2-90;
   const hx=x2+41, hy=y-30, ox=x2+140, oy=y, L=Math.hypot(ox-hx,oy-hy), ux=(ox-hx)/L, uy=(oy-hy)/L, say=(x,a,b)=>phone?TT(x,198,a,{fs:15,fw:500})+TT(x,218,b,{fs:15,fw:500}):TT(x,200,a+" "+b,{fs:16,fw:500});
   const hbond=dl(hx+ux*19,hy+uy*19,ox-ux*29,oy-uy*29,2.6,10).replace(/#1b2328/g,A.U4.IMFSTY.hb.c);
-  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Weaker attractions between oxygen molecules; stronger attractions between water molecules" style="max-width:100%;height:auto">${TT(c1,30,"Weaker attractions",{fs:22,c:B})}${oxy(x1,y)+oxy(x1+192,y)+dots(x1+90,x1+162,y,false)}${TT(c1,172,"Oxygen (O₂) molecules",{fs:18})}${say(c1,"thin dotted line: weak attraction,","particles spread apart")}<line x1="${mid}" y1="16" x2="${mid}" y2="${H-12}" stroke="#c8d3d8" stroke-width="2"/>${TT(c2,30,"Stronger attractions",{fs:22,c:R})}${water(x2,y)+water(x2+140,y)+hbond}${TT(c2,172,"Water (H₂O) molecules",{fs:18})}${say(c2,"thick dotted line: stronger attraction,","particles held closer")}</svg>`; };
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Weaker attractions between oxygen molecules; stronger attractions between water molecules" style="max-width:100%;height:auto">${TT(c1,30,"Weaker attractions",{fs:22,c:INK})}${oxy(x1,y)+oxy(x1+192,y)+dots(x1+90,x1+162,y,false)}${TT(c1,172,"Oxygen (O₂) molecules",{fs:18})}${say(c1,"thin dotted line: weak attraction,","particles spread apart")}<line x1="${mid}" y1="16" x2="${mid}" y2="${H-12}" stroke="#c8d3d8" stroke-width="2"/>${TT(c2,30,"Stronger attractions",{fs:22,c:INK})}${water(x2,y)+water(x2+140,y)+hbond}${TT(c2,172,"Water (H₂O) molecules",{fs:18})}${say(c2,"thick dotted line: stronger attraction,","particles held closer")}</svg>`; };
 
 /* a phase change shown with two particle boxes, an arrow and heat flowing in or out */
 T.figChange=(a,b,endo,name,eq)=>{ const W=560,H=270; const inner=p=>pbox(p,150,130,11).replace(/^<svg[^>]*>|<\/svg>$/g,"");
@@ -10325,15 +10325,15 @@ T.figTransfer=()=>{ let s="";
   /* conduction: a pan on a burner with a hot handle */
   s+=`<g transform="translate(20 20)">${(()=>{ const hp=A.LABEQ.hotplate({level:"scene",w:156,on:true}); return A.LABEQ.at(hp,7,146-hp.top); })()}
     <path d="M20 112h130v26q0 8-8 8H28q-8 0-8-8z" fill="#9aa7ad" stroke="${INK}" stroke-width="2.5"/><rect x="150" y="118" width="80" height="12" rx="5" fill="url(#t7trg)" stroke="${INK}" stroke-width="2"/>
-    ${[0,1,2].map(k=>T.arrow(156+k*24,108,176+k*24,108,"#c40000",2.5,8)).join("")}${TT(120,24,"Conduction",{fs:17,c:R})}${TT(120,46,"the handle gets hot",{fs:13,fw:600})}</g>`;
+    ${[0,1,2].map(k=>T.arrow(156+k*24,108,176+k*24,108,"#EE7008",2.5,8)).join("")}${TT(120,24,"Conduction",{fs:17,c:INK})}${TT(120,46,"the handle gets hot",{fs:13,fw:600})}</g>`;
   /* convection: a pot with circulating arrows */
   s+=`<g transform="translate(265 20)">${(()=>{ const hp=A.LABEQ.hotplate({level:"scene",w:150,on:true}); return A.LABEQ.at(hp,-5,148-hp.top); })()}${A.OLDK.in(14,60,112,88,{level:.9,liquid:"#cbe6f8"})}<g transform="translate(0 -13)">
     <path d="M70 150V92" stroke="#c40000" stroke-width="3.5"/><path d="M62 102l8-12 8 12" fill="none" stroke="#c40000" stroke-width="3.5"/><path d="M70 88q30-6 40 20v36" fill="none" stroke="#005ea3" stroke-width="3.5"/><path d="M102 136l8 12 8-12" fill="none" stroke="#005ea3" stroke-width="3.5"/><path d="M70 88q-30-6-40 20v36" fill="none" stroke="#005ea3" stroke-width="3.5"/><path d="M22 136l8 12 8-12" fill="none" stroke="#005ea3" stroke-width="3.5"/></g>
-    ${TT(70,24,"Convection",{fs:17,c:R})}${TT(70,46,"currents in a fluid",{fs:13,fw:600})}</g>`;
+    ${TT(70,24,"Convection",{fs:17,c:INK})}${TT(70,46,"currents in a fluid",{fs:13,fw:600})}</g>`;
   /* radiation: the sun and Earth */
   s+=`<g transform="translate(450 20)"><circle cx="40" cy="110" r="30" fill="#F2B705" stroke="${INK}" stroke-width="2.5"/>${[...Array(10)].map((_,k)=>{ const a=k*Math.PI/5; return `<line x1="${40+38*Math.cos(a)}" y1="${110+38*Math.sin(a)}" x2="${40+48*Math.cos(a)}" y2="${110+48*Math.sin(a)}" stroke="${INK}" stroke-width="2.5"/>`; }).join("")}
-    <path d="M92 110q8-10 16 0t16 0t16 0t16 0" fill="none" stroke="#E84A3A" stroke-width="3"/><path d="M150 103l10 7-10 7" fill="none" stroke="#E84A3A" stroke-width="3"/><circle cx="196" cy="110" r="24" fill="#5b9be0" stroke="${INK}" stroke-width="2.5"/><path d="M182 100q8-6 14 2t12-2M184 118q10 6 20-2" fill="none" stroke="#00B050" stroke-width="4"/>
-    ${TT(120,24,"Radiation",{fs:17,c:R})}${TT(120,46,"light crossing empty space",{fs:13,fw:600})}</g>`;
+    <path d="M92 110q8-10 16 0t16 0t16 0t16 0" fill="none" stroke="#EE7008" stroke-width="3"/><path d="M150 103l10 7-10 7" fill="none" stroke="#EE7008" stroke-width="3"/><circle cx="196" cy="110" r="24" fill="#5b9be0" stroke="${INK}" stroke-width="2.5"/><path d="M182 100q8-6 14 2t12-2M184 118q10 6 20-2" fill="none" stroke="#00B050" stroke-width="4"/>
+    ${TT(120,24,"Radiation",{fs:17,c:INK})}${TT(120,46,"light crossing empty space",{fs:13,fw:600})}</g>`;
   return T.svg(700,226,`<defs><linearGradient id="t7trg" x1="0" x2="1"><stop offset="0" stop-color="#E00000"/><stop offset="1" stop-color="#F2B705"/></linearGradient></defs>`+s,"Conduction: a pan handle heats up. Convection: currents of water in a pot. Radiation: the Sun’s light crossing space to warm Earth"); };
 
 /* two blocks touching at the same temperature: energy passes both ways equally */
@@ -10444,16 +10444,16 @@ T.figManip=()=>{ const row=(y,eq,dh,col,note)=>`<rect x="10" y="${y}" width="640
 /* phase equilibrium: a sealed bottle with equal arrows up and down */
 T.figBottle=()=>{ let s=`<path d="M120 60h60v30q40 10 40 50v160q0 10-10 10H90q-10 0-10-10V140q0-40 40-50z" fill="#fff" stroke="${INK}" stroke-width="3"/><rect x="114" y="44" width="72" height="20" rx="3" fill="#5f6b72" stroke="${INK}" stroke-width="2"/><path d="M82 210h136v90q0 10-10 10H92q-10 0-10-10z" fill="#9fd3f2"/>`;
   [[110,130],[180,150],[140,175],[200,120]].forEach(([x,y])=>s+=T.ball(x,y,8,COL.l)); [[100,240],[130,236],[160,242],[190,238],[115,270],[145,268],[175,272],[200,266],[110,295],[150,296],[190,294]].forEach(([x,y])=>s+=T.ball(x,y,8,COL.l));
-  s+=T.arrow(140,226,140,184,INK,3.5,10)+T.arrow(170,184,170,226,INK,3.5,10)+TT(330,150,"Rate of",{fs:15,c:INK})+TT(330,170,"vaporization",{fs:15,c:INK})+TT(420,166,"=",{fs:30})+TT(510,150,"Rate of",{fs:15,c:INK})+TT(510,170,"condensation",{fs:15,c:INK})+TT(420,230,"No net change in the",{fs:14,fw:600})+TT(420,250,"amount of liquid or gas",{fs:14,fw:600});
+  s+=T.arrow(140,226,140,184,B,3.5,10)+T.arrow(170,184,170,226,R,3.5,10)+TT(330,150,"Rate of",{fs:15,c:B})+TT(330,170,"vaporization",{fs:15,c:B})+TT(420,166,"=",{fs:30})+TT(510,150,"Rate of",{fs:15,c:R})+TT(510,170,"condensation",{fs:15,c:R})+TT(420,230,"No net change in the",{fs:14,fw:600})+TT(420,250,"amount of liquid or gas",{fs:14,fw:600});
   return T.svg(600,330,s,"A sealed bottle of water: molecules vaporize and condense at the same rate, so the amounts of liquid and gas stay the same"); };
 
 /* evaporation vs. boiling */
 T.figBoilEvap=()=>{ const beaker=(x,boil)=>{ const EQ=A.LABEQ, bk={level:"scene",w:176.4,h:173.4,fill:.71,marks:false,liquid:"#a9d8f5"}; let s="", put=p=>EQ.at(EQ.beaker({...bk,part:p}),x-9.2,69.8);
     const hp=EQ.hotplate({level:"scene",w:190,on:true}), dn=boil?0:hp.h-hp.top-4; if(boil) s+=EQ.at(hp,x-15,238-hp.top);
     s+=put("back"); if(boil) [[30,210,9],[70,190,7],[110,215,10],[130,170,6],[50,160,6],[95,150,5]].forEach(([dx,y,r])=>s+=`<circle cx="${x+dx}" cy="${y}" r="${r}" fill="#fff" stroke="#5f6b72" stroke-width="1.5"/>`); s+=put("front");
-    [[30,110],[80,96],[130,108]].forEach(([dx,y])=>s+=T.ball(x+dx,y,7,COL.l)+T.arrow(x+dx,y-10,x+dx,y-36,INK,2,7)); return `<g transform="translate(0 ${dn.toFixed(1)})">${s}</g>`; };
+    [[30,110],[80,96],[130,108]].forEach(([dx,y])=>s+=T.ball(x+dx,y,7,COL.l)+T.arrow(x+dx,y-10,x+dx,y-36,B,2,7)); return `<g transform="translate(0 ${dn.toFixed(1)})">${s}</g>`; };
   const hq=A.LABEQ.hotplate({level:"scene",w:190}), by=238+30+hq.h-hq.top;
-  return T.svg(640,Math.ceil(by+44),A.OLDK.bench(640,Math.ceil(by+44),by-14)+`<g transform="translate(0 30)">`+beaker(40,false)+beaker(400,true)+`</g>`+TT(120,30,"Evaporation",{fs:17,c:R})+TT(120,50,"surface only, below the boiling point",{fs:13,fw:600})+TT(480,30,"Boiling",{fs:17,c:R})+TT(480,50,"throughout the liquid, at the boiling point",{fs:13,fw:600})+TT(120,by+32,"Example: a puddle drying up",{fs:13,fw:600,c:"#5f6b72"})+TT(480,by+32,"Bubbles of vapor form inside",{fs:13,fw:600,c:"#5f6b72"}),"Evaporation happens only at the surface of a liquid below its boiling point; boiling happens throughout the liquid at its boiling point"); };
+  return T.svg(640,Math.ceil(by+44),A.OLDK.bench(640,Math.ceil(by+44),by-14)+`<g transform="translate(0 30)">`+beaker(40,false)+beaker(400,true)+`</g>`+TT(120,30,"Evaporation",{fs:17,c:B})+TT(120,50,"surface only, below the boiling point",{fs:13,fw:600})+TT(480,30,"Boiling",{fs:17,c:B})+TT(480,50,"throughout the liquid, at the boiling point",{fs:13,fw:600})+TT(120,by+32,"Example: a puddle drying up",{fs:13,fw:600,c:"#5f6b72"})+TT(480,by+32,"Bubbles of vapor form inside",{fs:13,fw:600,c:"#5f6b72"}),"Evaporation happens only at the surface of a liquid below its boiling point; boiling happens throughout the liquid at its boiling point"); };
 
 /* temperature boxes: low and high average kinetic energy (no overlapping motion lines) */
 T.figTempBox=(hot)=>{ const pts=[[70,60],[160,52],[240,76],[110,120],[200,138],[60,170],[250,168],[150,186]]; const dirs=[[1,.2],[-.6,.8],[-1,.1],[.7,-.7],[-.2,-1],[.9,.4],[.85,-.5],[.3,.95]];
@@ -11423,7 +11423,7 @@ G.VaporFlask=function(host){ let liq="water", Tc=25, open=false; const W=560, H=
     if(hP>14){ c.strokeStyle=RED; c.lineWidth=2; c.beginPath(); c.moveTo(ux+90,base-hP/2); c.lineTo(ux+90,base+hP/2); c.stroke(); cvText(c,ux+96,base+4,"difference",{fs:11,c:RED,a:"left"}); cvText(c,ux+96,base+18,"= vapor pressure",{fs:11,c:RED,a:"left"}); }
     cvText(c,ux+48,344,"manometer (mercury)",{fs:16,c:GRAY}); cvText(c,fx0+fw/2,fy0+fh+24,"sealed flask",{fs:16,c:GRAY});
     cvText(c,fx0+fw/2,lvl-10,"",{});
-    cvText(c,16,26,`escaping: ${evRate.toFixed(1)} per s   returning: ${cdRate.toFixed(1)} per s`,{fs:16,c:GRAY,a:"left"});
+    cvText(c,16,26,`escaping: ${evRate.toFixed(1)} per s`,{fs:16,c:"#005EA3",a:"left"}); cvText(c,240,26,`returning: ${cdRate.toFixed(1)} per s`,{fs:16,c:"#C40000",a:"left"});
   });
   info(); };
 
@@ -12458,7 +12458,7 @@ EC.Electrolysis=function(host){ let on=false, t=0, raf=0, last=0, rnd=T.rng(41),
     /* electrodes */
     s+=`<rect x="126" y="200" width="12" height="80" fill="#9aa4ab" stroke="${INK}" stroke-width="1.5"/><rect x="286" y="200" width="12" height="80" fill="#9aa4ab" stroke="${INK}" stroke-width="1.5"/>`;
     s+=`<path d="M132 280V330H180M244 330H292V280" fill="none" stroke="${INK}" stroke-width="2.2"/><rect x="180" y="316" width="64" height="28" rx="4" fill="${on?"#ffe08a":"#eee"}" stroke="${INK}" stroke-width="2"/>`+T.t(212,335,"battery",{fs:11.5})+T.t(170,325,"+",{fs:15,c:RED})+T.t(254,325,"−",{fs:15,c:BLUE});
-    s+=T.t(132,354,"anode (+)",{fs:11,c:RED})+T.t(292,354,"cathode (−)",{fs:11,c:BLUE});
+    s+=T.t(132,354,"anode (+)",{fs:11,c:"#005EA3"})+T.t(292,354,"cathode (−)",{fs:11,c:"#C40000"});
     bub.forEach(b=>{ s+=`<circle cx="${b.x}" cy="${b.y}" r="${b.r}" fill="#fff" stroke="#8fb8cc" stroke-width="1"/>`; });
     return T.svg(W,H,s,`Electrolysis apparatus: ${fx(h2,1)} mL hydrogen and ${fx(o2,1)} mL oxygen`); }
   function side(){ const {h2,o2}=vols();
@@ -12552,9 +12552,9 @@ EC.Electroplate=function(host){ let on=false, q=0, raf=0, last=0, cur=1.0;
   /* copper moved (g): 63.55 g per 2 mol of electrons; 96 485 C per mol of electrons */
   const mCu=()=>q/96485/2*63.55;
   function scene(t){ const m=mCu(), f=Math.min(1,m/0.6); let s=`<path d="M70 120V300q0 12 12 12h256q12 0 12-12V120" fill="#fff" fill-opacity=".6" stroke="${INK}" stroke-width="2.5"/><path d="M72 150V300q0 10 10 10h256q10 0 10-10V150Z" fill="#7fb3e6" fill-opacity=".85"/>`;
-    const sw=30*(1-f*.45); s+=`<rect x="${120-sw/2}" y="90" width="${sw}" height="190" fill="#c87533" stroke="${INK}" stroke-width="2"/>`+T.t(120,330,"copper strip (anode, +)",{fs:12,c:RED});
+    const sw=30*(1-f*.45); s+=`<rect x="${120-sw/2}" y="90" width="${sw}" height="190" fill="#c87533" stroke="${INK}" stroke-width="2"/>`+T.t(120,330,"copper strip (anode, +)",{fs:12,c:"#005EA3"});
     const kc=`rgb(${Math.round(170+30*f)},${Math.round(176-60*f)},${Math.round(183-130*f)})`;
-    s+=`<g transform="translate(300 190)"><circle cx="0" cy="-50" r="22" fill="${kc}" stroke="${INK}" stroke-width="2"/><circle cx="0" cy="-50" r="8" fill="#7fb3e6" stroke="${INK}" stroke-width="1.5"/><path d="M-6 -28V70h12V58h10v-8H6v-6h8v-8H6V-28z" fill="${kc}" stroke="${INK}" stroke-width="2"/></g>`+T.t(300,330,"steel key (cathode, −)",{fs:12,c:BLUE});
+    s+=`<g transform="translate(300 190)"><circle cx="0" cy="-50" r="22" fill="${kc}" stroke="${INK}" stroke-width="2"/><circle cx="0" cy="-50" r="8" fill="#7fb3e6" stroke="${INK}" stroke-width="1.5"/><path d="M-6 -28V70h12V58h10v-8H6v-6h8v-8H6V-28z" fill="${kc}" stroke="${INK}" stroke-width="2"/></g>`+T.t(300,330,"steel key (cathode, −)",{fs:12,c:"#C40000"});
     s+=`<path d="M120 90V40H190M230 40H300V140" fill="none" stroke="${INK}" stroke-width="2.4"/><rect x="190" y="26" width="40" height="28" rx="4" fill="${on?"#ffe08a":"#eee"}" stroke="${INK}" stroke-width="2"/>`+T.t(210,45,"⚡",{fs:13});
     if(on) for(let i=0;i<4;i++){ const ff=((t*0.5*cur+i/4)%1), x=130+ff*160, y=230+Math.sin(ff*6+i)*18; s+=`<circle cx="${x}" cy="${y}" r="6" fill="#D2843B" stroke="${INK}" stroke-width=".8"/><text x="${x}" y="${y+3}" text-anchor="middle" font-size="7" font-weight="800" fill="#fff">2+</text>`; }
     return T.svg(420,340,s,"Electroplating cell"); }
@@ -12713,10 +12713,10 @@ K.RateEquil=function(host){ const W=460,H=320, rnd=T.rng(77); let box, t=0, raf=
     while(ev.length&&t-ev[0][0]>6) ev.shift();
     if(Math.floor(t)!==Math.floor(t-dt)){ const f=ev.filter(e=>e[1]>0).length/Math.min(6,Math.max(1,t)), r=ev.filter(e=>e[1]<0).length/Math.min(6,Math.max(1,t)); hist.push([t,f,r,box.M.filter(m=>m.k==="NO2").length,box.M.filter(m=>m.k==="N2O4").length]); } }
   function side(){ const n1=box.M.filter(m=>m.k==="NO2").length, n2=box.M.length-n1, L=hist[hist.length-1]||[0,0,0], tm=Math.max(40,Math.ceil(t/20)*20);
-    $("read").innerHTML=`<div><small>NO<sub>2</sub></small><b style="color:#8B2500">${n1}</b></div><div><small>N<sub>2</sub>O<sub>4</sub></small><b>${n2}</b></div><div><small>Time</small><b>${Math.floor(t)} s</b></div>`;
+    $("read").innerHTML=`<div><small>NO<sub>2</sub></small><b style="color:#A8541A">${n1}</b></div><div><small>N<sub>2</sub>O<sub>4</sub></small><b>${n2}</b></div><div><small>Time</small><b>${Math.floor(t)} s</b></div>`;
     const rm=Math.max(1,...hist.map(h=>Math.max(h[1],h[2])));
     $("rg").innerHTML=lineGraph(360,230,[{name:"forward rate",col:"#2E75D6",pts:hist.map(h=>[h[0],h[1]])},{name:"reverse rate",col:"#C40000",dash:1,pts:hist.map(h=>[h[0],h[2]])}],{xmax:tm,ymax:Math.ceil(rm*1.15*10)/10,xl:"Time (s)",yl:"Rate (changes/s)",legend:1});
-    $("cg").innerHTML=lineGraph(360,220,[{name:"NO₂",col:"#8B2500",pts:hist.map(h=>[h[0],h[3]])},{name:"N₂O₄",col:"#7030A0",dash:1,pts:hist.map(h=>[h[0],h[4]])}],{xmax:tm,ymax:22,xl:"Time (s)",yl:"Molecules",legend:1});
+    $("cg").innerHTML=lineGraph(360,220,[{name:"NO₂",col:"#A8541A",pts:hist.map(h=>[h[0],h[3]])},{name:"N₂O₄",col:"#7030A0",dash:1,pts:hist.map(h=>[h[0],h[4]])}],{xmax:tm,ymax:22,xl:"Time (s)",yl:"Molecules",legend:1});
     const close=hist.length>14&&hist.slice(-6).every(h=>Math.abs(h[1]-h[2])<=Math.max(.35,.3*(h[1]+h[2])/2)); if(close) seenEq=true;
     $("info").innerHTML= !hist.length? `<b>Predict</b><span>At the start, which reaction will be faster: forward (2NO<sub>2</sub> → N<sub>2</sub>O<sub>4</sub>) or reverse (N<sub>2</sub>O<sub>4</sub> → 2NO<sub>2</sub>)? Start the reaction and check the rate graph.</span>`
       : !seenEq? `<b>Watch the rates</b><span>${L[1]>L[2]?"Right now the forward rate is greater than the reverse rate.":"Right now the reverse rate is greater than the forward rate."} Keep watching how the two rates and the numbers of molecules change.</span>`
@@ -13474,8 +13474,8 @@ G.figVPimf=(o={})=>{ const W=600, Hh=420;
     s+=`<text x="${x0+8}" y="${y0+20}" font-size="12" fill="${GRAY}" font-style="italic">vapor</text>${kpT}<text x="${x0+8}" y="${surf+16}" font-size="12" fill="${GRAY}" font-style="italic">liquid</text>`;
     s+=`<text x="${x0+w/2}" y="${y0+h+26}" text-anchor="middle" font-size="14" font-weight="700" fill="${imf[0]}">${imf[1]}</text><text x="${x0+w/2}" y="${y0+h+46}" text-anchor="middle" font-size="13" fill="${INK}">${imf[2]}</text>`;
     return s; };
-  const s=box(20,"Water","H₂O, 20 °C",[16,7,2.6],[1,11],"2.3 kPa",2.3/30,["#2E75D6","Strong intermolecular forces","Few molecules escape: low vapor pressure"],"#cfe5f6",true)
-    +box(330,"Bromine","Br₂, 20 °C",[12,5,6.5],[6,23],"23.3 kPa",23.3/30,["#E00000","Weak intermolecular forces","Many molecules escape: high vapor pressure"],"#f6dccf",false);
+  const s=box(20,"Water","H₂O, 20 °C",[16,7,2.6],[1,11],"2.3 kPa",2.3/30,[INK,"Strong intermolecular forces","Few molecules escape: low vapor pressure"],"#cfe5f6",true)
+    +box(330,"Bromine","Br₂, 20 °C",[12,5,6.5],[6,23],"23.3 kPa",23.3/30,[INK,"Weak intermolecular forces","Many molecules escape: high vapor pressure"],"#f6dccf",false);
   return `<svg viewBox="0 0 ${W} ${Hh}" width="100%" style="max-width:${o.W||W}px" role="img" aria-label="Two sealed containers at 20 °C. Water is a polar molecule with partial charges; its molecules attract each other strongly (hydrogen bonds), one molecule is in the vapor, and the vapor pressure is 2.3 kilopascals. Bromine is a nonpolar molecule with no partial charges; its molecules attract each other weakly, six molecules are in the vapor, and the vapor pressure is 23.3 kilopascals." font-family="var(--f-body, sans-serif)">${s}</svg>`; };
 })();
 
@@ -14498,7 +14498,7 @@ T.figCalorimeter=()=>{ const W=760,H=420, cx=380, top=110, bot=330; let s="";
   const wy=top+70; s+=`<path d="M${cx-101} ${wy}L${cx-84} ${bot-3}L${cx+84} ${bot-3}L${cx+101} ${wy}Z" fill="#bfe0f5"/><line x1="${cx-102}" y1="${wy}" x2="${cx+102}" y2="${wy}" stroke="#5b93b8" stroke-width="2"/>`+cup(12,"none");
   s+=`<rect x="${cx-128}" y="${top-14}" width="256" height="16" rx="4" fill="#5f6b72" stroke="${INK}" stroke-width="2.5"/>`;
   const rx=cx-6, ry=bot-46; [[0,0],[14,6],[-12,8],[6,-10]].forEach(([a,b])=>{ s+=`<rect x="${rx+a-5}" y="${ry+b-5}" width="10" height="10" fill="#fff" stroke="${INK}" stroke-width="1.5" transform="rotate(20 ${rx+a} ${ry+b})"/>`; });
-  [[-30,-30],[24,-36],[-4,-50]].forEach(([dx,dy])=>{ s+=T.arrow(rx+dx*.4,ry+dy*.4,rx+dx,ry+dy,RED,3,9); });
+  [[-30,-30],[24,-36],[-4,-50]].forEach(([dx,dy])=>{ s+=T.arrow(rx+dx*.4,ry+dy*.4,rx+dx,ry+dy,"#EE7008",3,9); });
   const sx=cx-56; s+=`<line x1="${sx}" y1="${top-60}" x2="${sx}" y2="${bot-24}" stroke="#8a6d3b" stroke-width="4"/><ellipse cx="${sx}" cy="${bot-22}" rx="20" ry="6" fill="none" stroke="#8a6d3b" stroke-width="4"/><rect x="${sx-10}" y="${top-70}" width="20" height="12" rx="3" fill="#8a6d3b" stroke="${INK}" stroke-width="1.5"/>`;
   const tx=cx+48; s+=A.U1.thermo(tx,top-80,(bot-34)-(top-80),14,13,.62,"#e23b3b",2);
   const lab=(x1,y1,x2,y2,t,a)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${INK}" stroke-width="1.4"/>`+T.t(a==="end"?x2-6:x2+6,y2+5,t,{fs:18,a});
@@ -16323,13 +16323,13 @@ E.QK=function(host){ const Kc=50; let H2=.5,I2=.5,HI=.5, anim=null, task=0, done
    <div class="e61-gr" data-r="fig"></div><div class="g8-row"><div class="t7-card" data-r="calc"></div><div class="t7-card" data-r="task"></div></div></div>`;
   const Q=()=>HI*HI/(H2*I2);
   function fig(){ const W=600,H=220,x0=40,w=520,lo=-2,hi=4,X=v=>x0+(Math.log10(v)-lo)/(hi-lo)*w, q=Q(), y=96; let g="";
-    g+=`<rect x="${x0}" y="${y-10}" width="${X(Kc)-x0}" height="20" fill="#fde2df"/><rect x="${X(Kc)}" y="${y-10}" width="${x0+w-X(Kc)}" height="20" fill="#dbe9f7"/><path d="M${x0} ${y-10}h${w}v20h${-w}z" fill="none" stroke="${INK}" stroke-width="1.6"/>`;
+    g+=`<rect x="${x0}" y="${y-10}" width="${X(Kc)-x0}" height="20" fill="#dbe9f7"/><rect x="${X(Kc)}" y="${y-10}" width="${x0+w-X(Kc)}" height="20" fill="#fde2df"/><path d="M${x0} ${y-10}h${w}v20h${-w}z" fill="none" stroke="${INK}" stroke-width="1.6"/>`;
     for(let e=lo;e<=hi;e++){ const x=X(Math.pow(10,e)); g+=`<path d="M${x} ${y+10}v8" stroke="${INK}" stroke-width="1.5"/>`+T.t(x,y+32,({"-2":"0.01","-1":"0.1","0":"1","1":"10","2":"100","3":"1000","4":"10,000"})[e],{fs:12.5,c:GRAY}); }
     g+=`<path d="M${X(Kc)} ${y-26}V${y+10}" stroke="${GREEN}" stroke-width="3"/>`+T.t(X(Kc),y-34,"K = 50",{fs:15,c:GREEN});
     const qx=Math.max(x0,Math.min(x0+w,X(q))); g+=`<path d="M${qx} ${y+40}l-10 16h20z" fill="${INK}"/>`+T.t(qx,y+80,`Q = ${q<10?q.toFixed(2):q.toFixed(0)}`,{fs:15});
     const dir=Math.abs(Math.log(q/Kc))<.08?0:q<Kc?1:-1;
-    if(dir) g+=`<path d="M${qx+dir*18} ${y+48}H${qx+dir*72}" stroke="${dir>0?RED:BLUE}" stroke-width="4"/><path d="M${qx+dir*84} ${y+48}l${-dir*13} -7v14z" fill="${dir>0?RED:BLUE}"/>`;
-    g+=T.t(x0+4,y-18,"Q < K: the reaction goes forward",{fs:12.5,c:RED,a:"start"})+T.t(x0+w-4,y-18,"Q > K: it goes in reverse",{fs:12.5,c:BLUE,a:"end"});
+    if(dir) g+=`<path d="M${qx+dir*18} ${y+48}H${qx+dir*72}" stroke="${dir>0?BLUE:RED}" stroke-width="4"/><path d="M${qx+dir*84} ${y+48}l${-dir*13} -7v14z" fill="${dir>0?BLUE:RED}"/>`;
+    g+=T.t(x0+4,y-18,"Q < K: the reaction goes forward",{fs:12.5,c:BLUE,a:"start"})+T.t(x0+w-4,y-18,"Q > K: it goes in reverse",{fs:12.5,c:RED,a:"end"});
     g+=T.t(W/2,H-8,"Q and K on a scale where each mark is 10 times the last",{fs:11.5,c:GRAY});
     $q(host,"fig").innerHTML=T.svg(W,H,g,"Q compared with K");
     const fr=(a,b)=>`<span class="cx-frac"><span>${a}</span><span>${b}</span></span>`;
@@ -16889,7 +16889,7 @@ function jar(x,y,w,h,nv,o={}){ const rnd=T.rng(o.seed||7), lv=y+h-62; let s="";
   const P=[]; for(let i=0;i<nv;i++){ let px,py,k=0; do{ px=x+14+rnd()*(w-28); py=y+14+rnd()*(lv-y-34); k++; }while(k<400&&(P.some(q=>Math.hypot(q[0]-px,q[1]-py)<22)||(o.arrows&&py>lv-66&&[x+w*.3,x+w*.7].some(ax=>Math.abs(ax-px)<18)))); P.push([px,py]); }
   P.forEach(([px,py])=>{ s+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="7" fill="${WATER}" stroke="${INK}" stroke-width="1.2"/>`; });
   if(o.arrows){ const ar=(ax,up,col)=>{ const y1=up?lv-4:lv-46, y2=up?lv-46:lv-4; return `<line x1="${ax}" y1="${y1}" x2="${ax}" y2="${y2+(up?8:-8)}" stroke="${col}" stroke-width="3"/><path d="M${ax-6} ${y2+(up?8:-8)}L${ax+6} ${y2+(up?8:-8)}L${ax} ${y2}Z" fill="${col}"/>`; };
-    s+=ar(x+w*.3,true,INK)+ar(x+w*.7,false,INK); }
+    s+=ar(x+w*.3,true,"#005EA3")+ar(x+w*.7,false,"#C40000"); }
   s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${INK}" stroke-width="3.5"/>`;
   if(o.gauge!=null){ const gx=x+w/2, gy=y-34, gr=24, a0=Math.PI*.75, a=a0+Math.PI*1.5*o.gauge;
     s+=`<line x1="${gx}" y1="${y}" x2="${gx}" y2="${gy+gr}" stroke="${INK}" stroke-width="3"/><circle cx="${gx}" cy="${gy}" r="${gr}" fill="#fff" stroke="${INK}" stroke-width="2.5"/>`;
@@ -16897,8 +16897,8 @@ function jar(x,y,w,h,nv,o={}){ const rnd=T.rng(o.seed||7), lv=y+h-62; let s="";
     s+=`<line x1="${gx}" y1="${gy}" x2="${(gx+Math.cos(a)*(gr-6)).toFixed(1)}" y2="${(gy+Math.sin(a)*(gr-6)).toFixed(1)}" stroke="${RED}" stroke-width="3" stroke-linecap="round"/><circle cx="${gx}" cy="${gy}" r="3" fill="${INK}"/>`; }
   return s; }
 G.figVPeq=()=>{ const W=560,H=330; let s=jar(150,70,240,230,7,{arrows:1,gauge:.35,seed:4});
-  s+=T.t(130,250,"evaporation",{fs:14,c:INK,a:"end"})+T.t(130,266,"(liquid → gas)",{fs:12,c:GRAY,a:"end"});
-  s+=T.t(410,250,"condensation",{fs:14,c:INK,a:"start"})+T.t(410,266,"(gas → liquid)",{fs:12,c:GRAY,a:"start"});
+  s+=T.t(130,250,"evaporation",{fs:14,c:"#005EA3",a:"end"})+T.t(130,266,"(liquid → gas)",{fs:12,c:GRAY,a:"end"});
+  s+=T.t(410,250,"condensation",{fs:14,c:"#C40000",a:"start"})+T.t(410,266,"(gas → liquid)",{fs:12,c:GRAY,a:"start"});
   s+=T.t(300,30,"vapor pressure",{fs:13,c:RED,a:"start"});
   s+=T.t(270,322,"At equilibrium: rate of evaporation = rate of condensation",{fs:13});
   return T.svg(W,H,s,"A sealed container of liquid. Molecules evaporate from the surface and condense back at equal rates; the vapor above the liquid pushes on a pressure gauge."); };
@@ -27236,7 +27236,7 @@ NUC.nuclideList=function(){ const out=new Map(), key=(z,a)=>z+"-"+a;
   Object.values(NUC.CHAINS||{}).forEach(c=>c.list.forEach(r=>{ if(r.m&&r.m!=="stable") add(r.Z,r.A,r.hl,r.m); }));
   (NUC.RADIO_ALL||[]).forEach(r=>add(r[0],r[1],r[2].replace(/10\^(\d+)/,"10<sup>$1</sup>"),r[3]));
   return [...out.values()]; };
-const MCOL={st:"#1b2328",beta:"#1c6dd0",positron:"#d6336c",ec:"#d6336c",alpha:"#f59f00",other:"#868e96"};
+const MCOL={st:"#1b2328",beta:"#FF0000",positron:"#c2255c",ec:"#c2255c",alpha:"#0070C0",other:"#868e96"};
 NUC.StabilityChart=function(host){
   const all=NUC.nuclideList(), LV=[null,[100,160],[24,18],[10,7.5]];
   host.innerHTML=`<div class="sc"><div class="controls"><button type="button" class="btn ghost sm" data-r="out">− Zoom out</button><button type="button" class="btn ghost sm" data-r="in">+ Zoom in</button><span class="sc-pan"><button type="button" class="btn ghost sm" data-d="l" aria-label="pan left">◀</button><button type="button" class="btn ghost sm" data-d="u" aria-label="pan up">▲</button><button type="button" class="btn ghost sm" data-d="dn" aria-label="pan down">▼</button><button type="button" class="btn ghost sm" data-d="r" aria-label="pan right">▶</button></span><input class="inp sc-find" data-r="find" placeholder="Find, e.g. C-14" aria-label="find an isotope"><button type="button" class="btn sm" data-r="go">Find</button></div>
@@ -29862,14 +29862,14 @@ BM.figSteps=function(k,o={}){ const r=BM.RX[k], {brk,frm,dH}=BM.sums(k), W=1050,
   const lines=(x,y,ls,c,a)=>ls.map((l,i)=>tx(x,y+i*L,l,{fs:F,c,a})).join(""), dash=(x1,x2,y)=>`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${GRAY}" stroke-width="1.5" stroke-dasharray="4 4"/>`;
   const lvl=(x,w,y,lab,c)=>`<line x1="${x}" y1="${y}" x2="${x+w}" y2="${y}" stroke="${c}" stroke-width="4"/>`+tx(x+w/2,y+F+7,lab,{fs:F,c});
   if(o.dh!==false) s+=dash(xR+lw,xD+8,yR); else s+=dash(xR+lw,xB+10,yR);
-  s+=lvl(xR,lw,yR,r.rlab+" (reactants)",TEAL)+putRow(r.react,xR+(lw-RR.w)/2,yR,8);
+  s+=lvl(xR,lw,yR,r.rlab+" (reactants)",INK)+putRow(r.react,xR+(lw-RR.w)/2,yR,8);
   s+=`<line x1="${a1}" y1="${yA}" x2="${a2}" y2="${yA}" stroke="${GRAY}" stroke-width="3" stroke-dasharray="7 5"/>`+tx(mid,yA-52,"separate atoms",{fs:F,c:GRAY});
   let ax=mid-aw/2; atoms.forEach(e=>{ s+=atomS(ax+RAD[e],yA-8-RAD[e],e); ax+=2*RAD[e]+6; });
   s+=dash(xF-10,xP,yP);
   const y1=(yR+yA)/2, y2=(yA+Math.min(yP,yR))/2;
   s+=arrow(xB,yR-2,xB,yA+4,EO,3.4,14)+lines(xB+12,y1-4,["Step 1: break bonds",`${kj(brk)} kJ absorbed`],B,"start");
   s+=arrow(xF,yA+2,xF,yP-4,EO,3.4,14)+lines(xF+12,y2-4,["Step 2: form bonds",`${kj(frm)} kJ released`],R,"start");
-  s+=lvl(xP,pw,yP,r.plab+" (products)",cP)+putRow(r.prod,xP+(pw-PR.w)/2,yP,8);
+  s+=lvl(xP,pw,yP,r.plab+" (products)",INK)+putRow(r.prod,xP+(pw-PR.w)/2,yP,8);
   if(o.dh!==false) s+=arrow(xD,yR,xD,yP+(dH<0?-2:2),EO,3,11)+lines(xD+10,(yR+yP)/2-3,["ΔH =",`${sgn(dH)} kJ`],cP,"start");
   s+=tx(W/2,H-8,"(Not to scale)",{fs:15,c:GRAY,w:500});
   return svg(W,H,s,`Energy diagram for ${r.name}: breaking the reactant bonds absorbs ${brk} kilojoules and raises the system to separate atoms; forming the product bonds releases ${frm} kilojoules; overall delta H is ${dH} kilojoules.`); };
@@ -29878,8 +29878,8 @@ BM.figSteps=function(k,o={}){ const r=BM.RX[k], {brk,frm,dH}=BM.sums(k), W=1050,
 BM.figPE=function(){ const one=(x0,exo)=>{ const W=330, yR=exo?90:200, yP=exo?200:90, c=exo?R:B; let s="";
     s+=`<line x1="${x0+40}" y1="250" x2="${x0+40}" y2="40" stroke="${INK}" stroke-width="2.5"/><line x1="${x0+40}" y1="250" x2="${x0+W-10}" y2="250" stroke="${INK}" stroke-width="2.5"/>`;
     s+=`<text transform="translate(${x0+24} 145) rotate(-90)" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="12.5" font-weight="700" fill="${INK}">Potential energy</text>`+tx(x0+40+(W-50)/2,272,"Reaction progress",{fs:12.5});
-    s+=`<line x1="${x0+60}" y1="${yR}" x2="${x0+150}" y2="${yR}" stroke="${TEAL}" stroke-width="5"/>`+tx(x0+105,yR-10,"Reactants",{fs:13,c:TEAL});
-    s+=`<line x1="${x0+200}" y1="${yP}" x2="${x0+290}" y2="${yP}" stroke="${c}" stroke-width="5"/>`+tx(x0+245,yP-10,"Products",{fs:13,c});
+    s+=`<line x1="${x0+60}" y1="${yR}" x2="${x0+150}" y2="${yR}" stroke="${INK}" stroke-width="5"/>`+tx(x0+105,yR-10,"Reactants",{fs:13,c:INK});
+    s+=`<line x1="${x0+200}" y1="${yP}" x2="${x0+290}" y2="${yP}" stroke="${INK}" stroke-width="5"/>`+tx(x0+245,yP-10,"Products",{fs:13,c:INK});
     s+=`<line x1="${x0+150}" y1="${yR}" x2="${x0+300}" y2="${yR}" stroke="${GRAY}" stroke-width="1.5" stroke-dasharray="5 4"/>`;
     s+=arrow(x0+300,yR,x0+300,yP+(exo?-2:2),EO,3.4,12)+tx(x0+296,(yR+yP)/2-4,"ΔH",{fs:14,c,a:"end"})+tx(x0+296,(yR+yP)/2+13,exo?"(−)":"(+)",{fs:13,c,a:"end"});
     s+=tx(x0+W/2+15,22,exo?"Exothermic":"Endothermic",{fs:16,c});
@@ -29915,8 +29915,8 @@ BM.figH2=function(){ const W=620, H=250, yLo=190, yHi=70; let s="";
 BM.figFlip=function(){ const one=(x0,fwd)=>{ const yR=fwd?80:190, yP=fwd?190:80, c=fwd?R:B; let s="";
     s+=`<line x1="${x0+30}" y1="240" x2="${x0+30}" y2="40" stroke="${INK}" stroke-width="2.5"/><line x1="${x0+30}" y1="240" x2="${x0+310}" y2="240" stroke="${INK}" stroke-width="2.5"/>`;
     s+=`<text transform="translate(${x0+16} 140) rotate(-90)" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="12" font-weight="700" fill="${INK}">Potential energy</text>`;
-    s+=`<line x1="${x0+50}" y1="${yR}" x2="${x0+140}" y2="${yR}" stroke="${TEAL}" stroke-width="5"/>`+tx(x0+95,yR-10,fwd?"H₂ + Cl₂":"2HCl",{fs:13,c:TEAL});
-    s+=`<line x1="${x0+180}" y1="${yP}" x2="${x0+270}" y2="${yP}" stroke="${c}" stroke-width="5"/>`+tx(x0+225,yP-10,fwd?"2HCl":"H₂ + Cl₂",{fs:13,c});
+    s+=`<line x1="${x0+50}" y1="${yR}" x2="${x0+140}" y2="${yR}" stroke="${INK}" stroke-width="5"/>`+tx(x0+95,yR-10,fwd?"H₂ + Cl₂":"2HCl",{fs:13,c:INK});
+    s+=`<line x1="${x0+180}" y1="${yP}" x2="${x0+270}" y2="${yP}" stroke="${INK}" stroke-width="5"/>`+tx(x0+225,yP-10,fwd?"2HCl":"H₂ + Cl₂",{fs:13,c:INK});
     s+=`<line x1="${x0+140}" y1="${yR}" x2="${x0+300}" y2="${yR}" stroke="${GRAY}" stroke-width="1.5" stroke-dasharray="5 4"/>`+arrow(x0+290,yR,x0+290,yP+(fwd?-2:2),EO,3.4,12);
     s+=tx(x0+170,22,fwd?"Forward: ΔH = −184.6 kJ":"Reversed: ΔH = +184.6 kJ",{fs:14.5,c});
     s+=tx(x0+170,262,fwd?"exothermic":"endothermic",{fs:12.5,c:GRAY,w:600}); return s; };
@@ -30721,7 +30721,7 @@ X.figCave=()=>{ const W=720,H=280; let s=`<rect x="20" y="16" width="300" height
   s+=`<circle cx="520" cy="106" r="74" fill="#dff0f8" stroke="${INK}" stroke-width="2"/><path d="M236 162L449 84M236 169L463 154" stroke="#a9b2b7" stroke-width="1.6" stroke-dasharray="5 4"/>`;
   const hc=(x,y)=>A.SIMK.ion("HCO3",x,y,.52); s+=ball(469,104,"Ca",15)+hc(524,70)+hc(533,135);
   s+=T.arrow(566,72,640,40,RED,3.5,11)+t(662,30,"CO₂(g)",{fs:15,c:RED,math:false})+t(655,62,"escapes",{fs:13,c:RED});
-  s+=t(520,206,"drop of cave water",{fs:14,w:800})+t(520,236,"CaCO₃(s) + CO₂ + H₂O ⇌ Ca²⁺ + 2HCO₃⁻",{fs:15.5,math:false})+t(520,260,"← shifts left: solid CaCO₃ forms",{fs:14,c:BLUE,math:false});
+  s+=t(520,206,"drop of cave water",{fs:14,w:800})+t(520,236,"CaCO₃(s) + CO₂ + H₂O ⇌ Ca²⁺ + 2HCO₃⁻",{fs:15.5,math:false})+t(520,260,"← shifts left: solid CaCO₃ forms",{fs:14,c:"#00843C",math:false});
   return T.svg(W,H,s,"A cave with stalactites. In a drop of cave water, carbon dioxide escapes into the air, the equilibrium shifts left and solid calcium carbonate forms."); };
 X.figKspParts=()=>{ const W=720,H=250; let s=t(360,38,"PbI₂(s) ⇌ Pb²⁺(aq) + 2I⁻(aq)",{fs:24,math:false,w:700});
   s+=`<text x="360" y="126" text-anchor="middle" font-family="LippOps,Cambria,Caladea,serif" font-size="40" fill="${INK}"><tspan font-style="italic">K</tspan><tspan font-size="24" dy="8">sp</tspan><tspan dy="-8"> = [</tspan><tspan fill="${BLUE}">Pb²⁺</tspan>][<tspan fill="${PUR}">I⁻</tspan>]<tspan font-size="26" dy="-16" fill="${RED}">2</tspan></text>`;
@@ -30745,7 +30745,7 @@ X.figCommon=()=>{ const W=720,H=270; let s=""; [[60,"In pure water","1.3 × 10�
     s+=pile(x+130,196,m?15:11,["Ag","Cl"],10)+k.front+t(x+130,226,a,{fs:16,w:800,math:false})+t(x+130,250,b,{fs:13.5,c:m?RED:GRAY,math:false}); });
   return T.svg(W,H,s,"Silver chloride in pure water and in 0.10 molar sodium chloride. In the sodium chloride solution, chloride ions are already present and far less silver chloride dissolves."); };
 
-X.figRates=()=>{ const W=440,H=280, b=bk(10,14,420,230,.86); let s=b.back+pile(220,240,15,["Ag","Cl"],15); [[70,82,"Cl"],[370,86,"Ag"],[220,76,"Ag"],[282,112,"Cl"]].forEach(([x,y,k])=>s+=ball(x,y,k,15)); s+=T.arrow(150,172,150,104,INK,5,14)+T.arrow(316,104,316,172,INK,5,14)+t(140,146,"dissolving",{a:"end",fs:15,c:INK})+t(328,146,"crystallizing",{a:"start",fs:15,c:INK})+b.front+t(220,269,"AgCl(s) ⇌ Ag⁺(aq) + Cl⁻(aq)",{fs:17,math:false}); return T.svg(W,H,s,"Silver chloride solid in a saturated solution. Equal arrows show ions dissolving and crystallizing at the same rate."); };
+X.figRates=()=>{ const W=440,H=280, b=bk(10,14,420,230,.86); let s=b.back+pile(220,240,15,["Ag","Cl"],15); [[70,82,"Cl"],[370,86,"Ag"],[220,76,"Ag"],[282,112,"Cl"]].forEach(([x,y,k])=>s+=ball(x,y,k,15)); s+=T.arrow(150,172,150,104,"#005EA3",5,14)+T.arrow(316,104,316,172,"#C40000",5,14)+t(140,146,"dissolving",{a:"end",fs:15,c:"#005EA3"})+t(328,146,"crystallizing",{a:"start",fs:15,c:"#C40000"})+b.front+t(220,269,"AgCl(s) ⇌ Ag⁺(aq) + Cl⁻(aq)",{fs:17,math:false}); return T.svg(W,H,s,"Silver chloride solid in a saturated solution. Equal arrows show ions dissolving and crystallizing at the same rate."); };
 X.figKspHero=()=>{ let s=t(200,60,"PbI₂(s) ⇌ Pb²⁺(aq) + 2I⁻(aq)",{fs:22,math:false,w:700})+`<text x="200" y="150" text-anchor="middle" font-family="LippOps,Cambria,Caladea,serif" font-size="46" fill="${INK}"><tspan font-style="italic">K</tspan><tspan font-size="27" dy="9">sp</tspan><tspan dy="-9"> = [</tspan><tspan fill="${BLUE}">Pb²⁺</tspan>][<tspan fill="${PUR}">I⁻</tspan>]<tspan font-size="29" dy="-18" fill="${RED}">2</tspan></text>`; return T.svg(400,200,s,"The dissolving equation and solubility product expression for lead (II) iodide."); };
 X.figLabel=()=>{ const W=600,H=190; let s=""; [[150,"I⁻","iodide ion",0],[430,"I⁻","radioactive iodide ion",1]].forEach(([x,a,l,r])=>{ if(r) s+=[0,1,2,3,4].map(i=>{ const q=(i-2)*.5-Math.PI/2; return ""; }).join(""); s+=B.kion(x,74,false,28)+(r?A.LABEQ.radMark(x+24,50,13):"")+t(x,136,l,{fs:15,w:800})+t(x,158,r?"found by a radiation detector":"not found by a detector",{fs:13,c:GRAY}); }); s+=t(290,80,"same chemistry",{fs:14,c:GREEN}); return T.svg(W,H,s,"An iodide ion and a radioactive iodide ion. Both have the same chemistry, but only the radioactive ion can be found by a radiation detector."); };
 X.figTemp=()=>{ const W=720,H=240; let s=""; [[20,"Most ionic solids","heat + solid ⇌ ions",["cold",11],["hot",4]],[380,"Calcium hydroxide","solid ⇌ ions + heat",["cold",7],["hot",12]]].forEach(([x,a,e,L,R])=>{ s+=t(x+160,24,a,{fs:16,w:800})+t(x+160,48,e,{fs:14,math:false,c:GRAY}); [[x+16,L,"#e6f2fb"],[x+178,R,"#fde8dc"]].forEach(([bx,[l,n],c])=>{ const b=bk(bx,66,126,120,.8,c); s+=b.back; const rows=[]; let k=0,row=0; while(k<n){ const m=Math.min(8-row*2,n-k); for(let i=0;i<m;i++,k++) rows.push([bx+63+(i-(m-1)/2)*12.5,178-row*11]); row++; } s+=rows.map(([q,y])=>`<rect x="${f1(q-5.5)}" y="${y-5}" width="11" height="10" rx="2" fill="#fbfbf7" stroke="#8a979c" stroke-width="1.1"/>`).join("")+b.front+t(bx+63,210,l+" water",{fs:14,c:l==="hot"?RED:BLUE}); }); }); return T.svg(W,H,s+t(360,234,"The pictures compare the amount of solid left on the bottom.",{fs:12.5,c:GRAY,w:600,math:false}),"For most ionic solids less solid remains in hot water. For calcium hydroxide more solid remains in hot water."); };
@@ -32511,7 +32511,7 @@ Object.keys(A).forEach(k=>{ const ns=A[k]; if(!ns||typeof ns!=="object"||ns===A)
 /* Dec 25: e-dynamic visuals. E.EqLabel = highlighted 2NO2 ⇌ N2O4 with forward/reverse arrows and molecule pictures;
    E.EqAnim = one reaction at a time in a closed box, the matching arrow lights up, the counts stay the same. Pages: patch p27_eqpage.py. */
 (function(){ const A=window.AS, T=A&&A.U7; if(!A||!T||!A.molSVG||A._c9zq) return; A._c9zq=1;
-const E=A.EQ=A.EQ||{}, INK="#1b2328", RED="#c40000", BLUE="#2E75D6", BR="#8B2500", PU="#7030A0";
+const E=A.EQ=A.EQ||{}, INK="#1b2328", RED="#c40000", BLUE="#005EA3", BR="#A8541A", PU="#7030A0";
 const mol=(k,x,y,a=0,s=1)=>A.molSVG(k,x,y,a,s);
 const txt=(x,y,s,o={})=>`<text x="${x}" y="${y}" font-family="InterSupSub,Inter,Arial" font-size="${o.fs||14}" font-weight="${o.w||700}" text-anchor="${o.a||"middle"}" fill="${o.c||INK}">${s}</text>`;
 const sub=s=>s.replace(/(\d)/g,'<tspan baseline-shift="sub" font-size="75%">$1</tspan>');
@@ -32525,7 +32525,7 @@ function eqn(W,y,fw=0,rv=0,o={}){ const cx=W/2; let g="";
     return (on>0?`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y1}" stroke="${col}" stroke-opacity="${.25*on}" stroke-width="12" stroke-linecap="round"/>`:"")+
       `<line x1="${dir>0?x1:x1+8}" y1="${y1}" x2="${dir>0?x2-8:x2}" y2="${y1}" stroke="${col}" stroke-width="${w}"/><path d="${head}" fill="${col}"/>`+
       (o.arrows?txt(cx,dir>0?y1-9:y1+18,lab,{fs:12.5,c:col,w:on>.3?800:600}):""); };
-  g+=ar(y-12,1,INK,fw,"forward")+ar(y-2,-1,INK,rv,"reverse");
+  g+=ar(y-12,1,"#005EA3",fw,"forward")+ar(y-2,-1,"#C40000",rv,"reverse");
   return g; }
 
 /* ---------- E.EqLabel: the highlighted equation with molecule pictures under each side ---------- */
@@ -32535,15 +32535,15 @@ E.EqLabel=function(host,o={}){ const W=560,H=o.small?110:250; let g=`<rect width
   const cx=W/2;
   g+=mol("NO2",cx-150,165,-.3,1.25)+txt(cx-120,170,"+",{fs:20})+mol("NO2",cx-90,165,.4,1.25);
   g+=mol("N2O4",cx+120,165,0,1.25);
-  g+=`<path d="M${cx-38} 150 H${cx+30}" stroke="${INK}" stroke-width="2.4"/><path d="M${cx+38} 150 l-9 -6v12z" fill="${INK}"/>`+txt(cx,140,"two NO₂ join",{fs:11,c:INK});
-  g+=`<path d="M${cx+38} 182 H${cx-30}" stroke="${INK}" stroke-width="2.4"/><path d="M${cx-38} 182 l9 -6v12z" fill="${INK}"/>`+txt(cx,200,"one N₂O₄ splits",{fs:11,c:INK});
+  g+=`<path d="M${cx-38} 150 H${cx+30}" stroke="${BLUE}" stroke-width="2.4"/><path d="M${cx+38} 150 l-9 -6v12z" fill="${BLUE}"/>`+txt(cx,140,"two NO₂ join",{fs:11,c:BLUE});
+  g+=`<path d="M${cx+38} 182 H${cx-30}" stroke="${RED}" stroke-width="2.4"/><path d="M${cx-38} 182 l9 -6v12z" fill="${RED}"/>`+txt(cx,200,"one N₂O₄ splits",{fs:11,c:RED});
   g+=txt(cx-120,232,"brown gas",{fs:12,w:600,c:BR})+txt(cx+120,232,"colorless gas",{fs:12,w:600,c:PU});
   host.innerHTML=T.svg(W,H,g,"2NO2 forms N2O4 in the forward reaction; N2O4 splits into 2NO2 in the reverse reaction",{bg:false});
 };
 
 /* ---------- E.EqAnim: dynamic equilibrium, one change at a time ---------- */
 E.EqAnim=function(host){ const W=560,H=340, BX=40, BY=100, BW=480, BH=200, rnd=T.rng?T.rng(11):Math.random;
-  host.innerHTML=`<div class="eqa"><div data-r="s"></div><div class="eqa-row"><div class="eqa-c"><small>NO<sub>2</sub> molecules</small><b data-r="n1" style="color:${BR}">6</b></div><div class="eqa-c"><small>N<sub>2</sub>O<sub>4</sub> molecules</small><b data-r="n2" style="color:${PU}">3</b></div><div class="eqa-c"><small>forward reactions</small><b data-r="f" style="color:${RED}">0</b></div><div class="eqa-c"><small>reverse reactions</small><b data-r="r" style="color:${BLUE}">0</b></div><button type="button" class="btn ghost sm" data-r="p">Pause</button></div><p class="eqa-cap" data-r="cap">Watch: molecules join and split, one at a time.</p></div>`;
+  host.innerHTML=`<div class="eqa"><div data-r="s"></div><div class="eqa-row"><div class="eqa-c"><small>NO<sub>2</sub> molecules</small><b data-r="n1" style="color:${BR}">6</b></div><div class="eqa-c"><small>N<sub>2</sub>O<sub>4</sub> molecules</small><b data-r="n2" style="color:${PU}">3</b></div><div class="eqa-c"><small>forward reactions</small><b data-r="f" style="color:${BLUE}">0</b></div><div class="eqa-c"><small>reverse reactions</small><b data-r="r" style="color:${RED}">0</b></div><button type="button" class="btn ghost sm" data-r="p">Pause</button></div><p class="eqa-cap" data-r="cap">Watch: molecules join and split, one at a time.</p></div>`;
   const $=k=>host.querySelector(`[data-r="${k}"]`);
   const M=[]; const add=(k,x,y)=>{ const m={k,x,y,vx:(rnd()-.5)*18,vy:(rnd()-.5)*18,a:rnd()*6.3,va:(rnd()-.5)*.6}; M.push(m); return m; };
   [[110,150],[220,140],[330,250],[440,170],[160,250],[380,130]].forEach(([x,y])=>add("NO2",x,y)); [[270,210],[460,250],[90,200]].forEach(([x,y])=>add("N2O4",x,y));
@@ -32558,13 +32558,13 @@ E.EqAnim=function(host){ const W=560,H=340, BX=40, BY=100, BW=480, BH=200, rnd=T
   function step(dt){ t+=dt; pt+=dt; fw=Math.max(0,fw-dt*.7); rv=Math.max(0,rv-dt*.7); move(dt);
     if(ph==="wait"&&pt>2.2){ pt=0;
       if(next==="f"){ const ns=M.filter(m=>m.k==="NO2"); let best=null; for(let i=0;i<ns.length;i++) for(let j=i+1;j<ns.length;j++){ const d=Math.hypot(ns[i].x-ns[j].x,ns[i].y-ns[j].y); if(!best||d<best[2]) best=[ns[i],ns[j],d]; }
-        pair=best; pair[0].lock=pair[1].lock=true; pair[0].hl=pair[1].hl=RED; ph="join"; $("cap").innerHTML=`<b style="color:${RED}">Forward reaction:</b> two NO<sub>2</sub> molecules collide and join to form N<sub>2</sub>O<sub>4</sub>.`; }
-      else { const ds=M.filter(m=>m.k==="N2O4"); const m=ds[Math.floor(rnd()*ds.length)]; m.lock=true; m.hl=BLUE; pair=[m]; ph="split"; $("cap").innerHTML=`<b style="color:${BLUE}">Reverse reaction:</b> an N<sub>2</sub>O<sub>4</sub> molecule splits into two NO<sub>2</sub> molecules.`; } }
+        pair=best; pair[0].lock=pair[1].lock=true; pair[0].hl=pair[1].hl=BLUE; ph="join"; $("cap").innerHTML=`<b style="color:${BLUE}">Forward reaction:</b> two NO<sub>2</sub> molecules collide and join to form N<sub>2</sub>O<sub>4</sub>.`; }
+      else { const ds=M.filter(m=>m.k==="N2O4"); const m=ds[Math.floor(rnd()*ds.length)]; m.lock=true; m.hl=RED; pair=[m]; ph="split"; $("cap").innerHTML=`<b style="color:${RED}">Reverse reaction:</b> an N<sub>2</sub>O<sub>4</sub> molecule splits into two NO<sub>2</sub> molecules.`; } }
     else if(ph==="join"){ const [a,b]=pair, mx=(a.x+b.x)/2, my=(a.y+b.y)/2, k=Math.min(1,dt*1.6);
       a.x+=(mx-14-a.x)*k; a.y+=(my-a.y)*k; b.x+=(mx+14-b.x)*k; b.y+=(my-b.y)*k;
-      if(pt>1.6){ a.k="N2O4"; a.x=mx; a.y=my; a.a=0; a.lock=false; a.hl=RED; a.ht=1.2; M.splice(M.indexOf(b),1); nf++; fw=1; ph="wait"; pt=0; next="r"; } }
+      if(pt>1.6){ a.k="N2O4"; a.x=mx; a.y=my; a.a=0; a.lock=false; a.hl=BLUE; a.ht=1.2; M.splice(M.indexOf(b),1); nf++; fw=1; ph="wait"; pt=0; next="r"; } }
     else if(ph==="split"){ const [m]=pair;
-      if(pt>1.0){ const ca=Math.cos(m.a), sa=Math.sin(m.a); m.k="NO2"; const n=add("NO2",m.x+ca*22,m.y+sa*22); m.x-=ca*22; m.y-=sa*22; m.vx=-ca*16; m.vy=-sa*16; n.vx=ca*16; n.vy=sa*16; m.lock=false; m.hl=n.hl=BLUE; m.ht=n.ht=1.2; nr++; rv=1; ph="wait"; pt=0; next="f";
+      if(pt>1.0){ const ca=Math.cos(m.a), sa=Math.sin(m.a); m.k="NO2"; const n=add("NO2",m.x+ca*22,m.y+sa*22); m.x-=ca*22; m.y-=sa*22; m.vx=-ca*16; m.vy=-sa*16; n.vx=ca*16; n.vy=sa*16; m.lock=false; m.hl=n.hl=RED; m.ht=n.ht=1.2; nr++; rv=1; ph="wait"; pt=0; next="f";
         $("cap").innerHTML=`Both reactions keep happening at the same rate, so the numbers of NO<sub>2</sub> and N<sub>2</sub>O<sub>4</sub> molecules stay the same.`; } }
     M.forEach(m=>{ if(m.ht!=null){ m.ht-=dt; if(m.ht<=0){ m.ht=null; if(!m.lock) m.hl=null; } } }); }
   function draw(){ let g=`<rect width="${W}" height="${H}" fill="#fff"/>`+eqn(W,52,fw,rv,{arrows:1});
@@ -32975,7 +32975,7 @@ const SP={r:[X0+8,YR],a1:[145,Y1],i:[XM,YI],a2:[347,Y2],p:[XE-8,YP]};
 const pe=(o={})=>{ const W=450,H=300, ea=o.lab?X.eaArrow(68,YR,Y1,145)+X.eaArrow(268,YI,Y2,347):"", dots=o.lab?X.acDot(145,Y1)+X.acDot(347,Y2):""; let d=""; for(let i=0;i<=200;i++){ const p=at(i/200); d+=(i?"L":"M")+f1(p[0])+" "+f1(p[1]); }
   let s=`<path d="M44 14V266H440" fill="none" stroke="${INK}" stroke-width="2.2"/><text x="18" y="140" transform="rotate(-90 18 140)" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="15.5" font-weight="700" fill="${INK}">Potential energy</text>`+t(242,290,"Reaction coordinate",{fs:15.5})+ea+`<path d="${d}" fill="none" stroke="${INK}" stroke-width="3"/>`+dots;
   s+=t(X0,YR+25,"2NO₂ + CO",{fs:15.5,a:"start",math:false})+t(XM,YI+27,"NO₃ + NO + CO",{fs:15.5,math:false})+t(XE-32,YP+20,"NO + NO₂ + CO₂",{fs:15.5,a:"end",math:false});
-  if(o.lab) s+=t(145,Y1-12,"activated complex",{fs:13,c:ORG})+t(145,Y1-28,"Step 1",{fs:13,w:800})+t(347,Y2-12,"activated complex",{fs:13,c:ORG})+t(347,Y2-28,"Step 2",{fs:13,w:800})+t(XM,YI+45,"intermediate: NO₃",{fs:13,c:BLUE,math:false});
+  if(o.lab) s+=t(145,Y1-12,"activated complex",{fs:13,c:ORG})+t(145,Y1-28,"Step 1",{fs:13,w:800})+t(347,Y2-12,"activated complex",{fs:13,c:ORG})+t(347,Y2-28,"Step 2",{fs:13,w:800})+t(XM,YI+45,"intermediate: NO₃",{fs:13,c:"#7030A0",math:false});
   if(o.dot) s+=`<circle cx="${f1(o.dot[0])}" cy="${f1(o.dot[1])}" r="8" fill="${RED}" stroke="#000" stroke-width="1.5"/>`;
   if(o.pick) for(const k in SP) s+=`<circle class="kcat-pt${o.pick[k]?" "+o.pick[k]:""}" data-p="${k}" cx="${SP[k][0]}" cy="${SP[k][1]}" r="12" tabindex="0" role="button" aria-label="point ${Object.keys(SP).indexOf(k)+1} on the curve"/>`;
   return T.svg(W,H,s,"Potential energy diagram with two hills, one for each step of the mechanism. The first hill is higher. A low point between the hills is the intermediate, NO3. The diagram is not drawn to scale."); };
@@ -33056,7 +33056,7 @@ M.figMany=()=>{ const W=760,H=330,cx=380,cy=158; let s=""; const P=[["NH3",130,5
 M.figSteps=(speed=true)=>{ const W=760,H=350; let s=""; const row=(R,y,n,l,r,lab)=>{ s+=`<rect x="4" y="${y}" width="752" height="166" rx="12" fill="#fff" stroke="#cfdde1" stroke-width="1.5"/>`+t(20,y+26,"Step "+n,{fs:16,w:800,a:"start"})+(speed?t(740,y+26,lab,{fs:14,a:"end",c:n===1?ORG:GREEN}):"")+`<g transform="translate(20 ${y+14}) scale(.8)">${draw(R,0)}</g>`+T.arrow(352,y+100,398,y+100,INK,3.5,12)+`<g transform="translate(414 ${y+14}) scale(.8)">${draw(R,1)}</g>`+t(176,y+154,l,{fs:15,math:false})+t(570,y+154,r,{fs:15,math:false}); };
   row(M1,4,1,"NO₂ + NO₂","NO + NO₃","slow"); row(M2,180,2,"CO + NO₃","CO₂ + NO₂","fast"); return T.svg(W,H,s,`Two elementary steps. Step 1${speed?", slow":""}: two nitrogen dioxide molecules form nitrogen monoxide and NO3. Step 2${speed?", fast":""}: NO3 and carbon monoxide form nitrogen dioxide and carbon dioxide.`); };
 M.figRate=()=>{ const W=760,H=170; let s=""; const bx=(x,w,l1,l2,c)=>{ s+=`<rect x="${x}" y="40" width="${w}" height="70" rx="12" fill="${c||"#fff"}" stroke="${c?ORG:"#9fb2bb"}" stroke-width="2"/>`+t(x+w/2,71,l1,{fs:16,w:800,math:false})+t(x+w/2,94,l2,{fs:13,c:GRAY,math:false}); };
-  bx(6,120,"Reactants","large supply"); bx(182,160,"Step 1 (slow)","10 particles per second","#fff5ec"); bx(398,160,"Step 2 (fast)","up to 1,000 per second"); bx(614,140,"Products","10 per second"); [[130,176],[348,392],[564,608]].forEach(([a,b])=>s+=T.arrow(a,75,b,75,INK,3.5,12)); s+=t(262,136,"rate-determining step",{fs:15,w:800,c:ORG})+t(370,30,"intermediate",{fs:13,c:BLUE});
+  bx(6,120,"Reactants","large supply"); bx(182,160,"Step 1 (slow)","10 particles per second","#fff5ec"); bx(398,160,"Step 2 (fast)","up to 1,000 per second"); bx(614,140,"Products","10 per second"); [[130,176],[348,392],[564,608]].forEach(([a,b])=>s+=T.arrow(a,75,b,75,INK,3.5,12)); s+=t(262,136,"rate-determining step",{fs:15,w:800,c:ORG})+t(370,30,"intermediate",{fs:13,c:"#7030A0"});
   return T.svg(W,H,s,"Reactants pass through a slow first step that makes 10 particles per second and a fast second step that could use 1,000 per second. Products form at 10 per second."); };
 M.figStatin=()=>{ const W=760,H=236; let s=""; const E=x=>`<path d="M${x+20} 150 Q${x+10} 104 ${x+64} 104 H${x+96} V138 H${x+154} V104 H${x+186} Q${x+240} 104 ${x+230} 150 Q${x+220} 192 ${x+125} 192 Q${x+30} 192 ${x+20} 150Z" fill="#cfe3c8" stroke="#000" stroke-width="2"/>`+t(x+125,172,"HMG-CoA reductase",{fs:13}), re=(x,y)=>`<path d="M${x-40} ${y-24}H${x+40}V${y}H${x+27}V${y+32}H${x-27}V${y}H${x-40}Z" fill="#a9d6f5" stroke="#000" stroke-width="2"/>`+t(x,y-7,"HMG-CoA",{fs:12}), st=(x,y)=>`<path d="M${x-27} ${y-16}H${x+27}V${y+32}H${x-27}Z" fill="#f5b8a0" stroke="#000" stroke-width="2"/>`+t(x,y+12,"statin",{fs:12});
   s+=E(30)+re(155,104)+t(155,218,"The reactant fits in the active site.",{fs:14})+E(450)+st(575,104)+re(575,34)+t(575,218,"A statin blocks the active site.",{fs:14}); return T.svg(W,H,s,"Two drawings of the enzyme HMG-CoA reductase. In the first, the reactant sits in the active site. In the second, a statin molecule fills the active site and the reactant cannot enter."); };

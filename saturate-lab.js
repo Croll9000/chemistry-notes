@@ -2,7 +2,7 @@
    AS.SATLAB(host)   a beaker of water. Students drag scoops of NaCl and more water to it, and watch the ions and the two rates
    100 g of water holds 36 g of NaCl at 25 °C. One pair of ions in the drawing is 3 g of NaCl, or 3 g in 100 g of water. Time is not real. */
 (function(){ "use strict"; const A=window.AS, V=A&&A.LV, Q=A&&A.LABEQ; if(!V||!Q||A.SATLAB) return;
-const {el}=V, {tx,plot,arrows,sentence}=V, INK="#1b2328", CD="#0e6b7c", CC="#6a2fb5", SOL=36, SC=10, POUR=50, WMAX=300, NMAX=120;
+const {el}=V, {tx,plot,arrows,sentence}=V, INK="#1b2328", CD="#005EA3", CC="#C40000", SOL=36, SC=10, POUR=50, WMAX=300, NMAX=120;
 const ION={}, ion=(k,x,y,a=1)=>`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(.43)"${a<1?` opacity="${a.toFixed(2)}"`:""}>${ION[k]||(ION[k]=A.PARTICLE.ion(k,0,0))}</g>`, g0=x=>String(Math.round(x)), wt=x=>g0(x)+".";
 const scoop=`<svg viewBox="0 0 92 40" width="84" height="37" aria-hidden="true">${Q.at(Q.pile({w:32,h:14,c:"#f4f6f7"}),4,2)}<path d="M4 23Q6 17 17 17L80 18.5Q89 19 90 23Q89 27 80 27.5L17 29Q6 29 4 23Z" fill="#ced4da" stroke="${INK}" stroke-width="1.8"/></svg>`;
 const jug=`<svg viewBox="0 0 56 58" width="54" height="56" aria-hidden="true">${Q.at(Q.beaker({level:"icon",w:50,h:52,fill:.6}),3,3)}</svg>`;
@@ -14,7 +14,7 @@ function bench(box,o){ const ph=V.phone(), W=ph?380:790, BW=ph?142:240, BH=ph?19
   const $=q=>box.querySelector(`[data-r="${q}"]`), svg=$("s"), say=V.note(box,o.R), c=()=>S.d/S.w*100, rd=()=>S.s>.01?1:0, rc=()=>S.s>.01?c()/SOL:0;
   const pairs=()=>S.s<=.01?0:Math.max(1,Math.round(S.s/3)), want=()=>Math.round(c()/3), at=i=>[z.x+7+GAP/2+(i%COLS)*GAP,base-Math.floor(i/COLS)*GAP], kind=i=>(Math.floor(i/COLS)+i%COLS)%2?"Cl":"Na", topY=()=>base-Math.max(0,Math.ceil(2*pairs()/COLS)-1)*GAP-(pairs()?18:0);
   const words=()=>S.s<=.01?(S.d<.01?"There is no NaCl in the water yet.":"No solid is left, so nothing can crystallize."):S.eq?"The rates are equal, so this is equilibrium.":rd()>rc()?"Dissolving is faster than crystallizing.":"Crystallizing is faster than dissolving.";
-  function data(){ const L=r=>r<.02?0:Math.max(12,(ph?150:170)*r); $("ra").innerHTML=arrows(ph?16:24,ph?28:70,[["Dissolving",L(rd()),CD],["Crystallizing",L(rc()),CC,true]],words()); const g=ph?{x:62,y:152,w:316,h:142}:{x:470,y:34,w:300,h:150}; $("gr").innerHTML=plot(g,hist,marks,[["#a14a1e","Dissolved NaCl",1]],ph?"g per 100 g water":"g per 100 g water",[0,10,20,30,40],String,12); }
+  function data(){ const L=r=>r<.02?0:Math.max(12,(ph?150:170)*r); $("ra").innerHTML=arrows(ph?16:24,ph?28:70,[["Dissolving",L(rd()),CD],["Crystallizing",L(rc()),CC,true]],words()); const g=ph?{x:62,y:152,w:316,h:142}:{x:470,y:34,w:300,h:150}; $("gr").innerHTML=plot(g,hist,marks,[["#7030A0","Dissolved NaCl",1]],ph?"g per 100 g water":"g per 100 g water",[0,10,20,30,40],String,12); }
   const cols=`<th></th><th>Water (g)</th><th>Solid (g)</th><th>Dissolved (g per 100 g water)</th>`;
   const table=()=>{ $("tb").innerHTML=log.length>1?`<table class="lv-t sa-t"><thead><tr>${cols}</tr></thead><tbody>${log.map(q=>`<tr><th scope="row" style="text-align:left">${q[0]}</th><td>${q[1]}</td><td>${q[2]}</td><td>${q[3]}</td></tr>`).join("")}</tbody></table>`:""; }, row=w=>{ log.push([w,wt(S.w),g0(S.s),g0(c())]); table(); };
   const refresh=()=>{ $("do").innerHTML=o.next(S)||""; $("t").innerHTML=(o.tools.includes("salt")?V.tool("salt",scoop,`${SC} g of NaCl`,`aria-disabled="${!!S.end}"`):"")+(o.tools.includes("water")?V.tool("water",jug,`${POUR} g of water`,`aria-disabled="${!!S.end}"`):""); };

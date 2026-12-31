@@ -3,7 +3,7 @@
    The gas at equilibrium follows the vapor pressure of water: Antoine constants from the NIST Chemistry WebBook give 3.2 kPa at 25 °C and 20 kPa at 60 °C.
    One molecule of gas in the drawing is 0.64 kPa. The amount of liquid is not to scale, and time is not real. */
 (function(){ "use strict"; const A=window.AS, V=A&&A.LV, Q=A&&A.LABEQ; if(!V||!Q||!A.molSVG||A.PHASELAB) return;
-const {el}=V, INK="#1b2328", CG="#b3401a", CL="#1f5fbf";
+const {el}=V, INK="#1b2328", CG="#C40000", CL="#2E75D6", EV="#005EA3", CO="#C40000";
 const {tx,plot,arrows,sentence}=V;
 
 const VP=t=>Math.pow(10,4.6543-1435.264/(t+273.15-64.848))*100, KC=.28, N0=44, JW=180, JH=190, neq=t=>VP(t)/.64;
@@ -20,11 +20,11 @@ function bench(box,o){ const ph=V.phone(), W=ph?400:790, jx={bench:ph?96:120,pla
   const surf=n=>bot-Math.ceil(n/C)*ROW-1, posL=i=>[-I+9+(i%C)*(2*I-18)/(C-1),bot-8-Math.floor(i/C)*ROW];
   const put=()=>{ const x=S.hot?jx.plate:jx.bench, y=S.hot?hy+hp.top+4:fy; $("j").setAttribute("transform",`translate(${x} ${y})`); $("l").setAttribute("transform",S.lid?`translate(${x} ${y-JH+8})`:`translate(${shelf.x} ${shelf.y})`); $("j").setAttribute("aria-label",`The jar of water. ${S.hot?"Move it to the table":"Move it to the hot plate"}`); $("l").setAttribute("aria-label",S.lid?"The lid. Take it off the jar":"The lid. Put it on the jar"); $("j").setAttribute("aria-disabled",String(!o.jar||!!S.end)); $("l").setAttribute("aria-disabled",String(!o.lid||!!S.end)); };
   const words=()=>{ const a=re(), b=rc(); return S.eq?"The rates are equal, so this is equilibrium.":S.nl<=.01?"No liquid is left in the jar.":Math.abs(a/b-1)<.03?"The rates are almost equal.":a>b?"Evaporation is faster than condensation.":"Condensation is faster than evaporation."; };
-  function data(){ const L=r=>r<.05?0:Math.min(ph?170:190,Math.max(12,62*Math.sqrt(r/1.39))); $("ra").innerHTML=arrows(ph?16:24,ph?28:70,[["Evaporation",L(re()),CG],["Condensation",L(rc()),CL,true]],words()); $("gr").innerHTML=plot(ph?{x:62,y:146,w:316,h:140}:{x:470,y:34,w:300,h:150},hist,marks,[[CL,"Liquid",1],[CG,"Gas",2]],"Molecules",[0,10,20,30,40,50],String); }
+  function data(){ const L=r=>r<.05?0:Math.min(ph?170:190,Math.max(12,62*Math.sqrt(r/1.39))); $("ra").innerHTML=arrows(ph?16:24,ph?28:70,[["Evaporation",L(re()),EV],["Condensation",L(rc()),CO,true]],words()); $("gr").innerHTML=plot(ph?{x:62,y:146,w:316,h:140}:{x:470,y:34,w:300,h:150},hist,marks,[[CL,"Liquid",1],[CG,"Gas",2]],"Molecules",[0,10,20,30,40,50],String); }
   const table=()=>{ $("tb").innerHTML=log.length>1?`<table class="lv-t"><thead><tr><th>Molecules</th><th>Liquid</th><th>Gas</th></tr></thead><tbody>${log.map(q=>`<tr><th scope="row" style="text-align:left">${q[0]}</th><td>${q[1]}</td><td>${q[2]}</td></tr>`).join("")}</tbody></table>`:""; };
   const inside=()=>P.filter(p=>!p.out).length, row=w=>{ log.push([w,lc,inside()]); table(); }, refresh=()=>{ $("do").innerHTML=o.next(S)||""; put(); };
   const gas=(x,y)=>{ const a=-Math.PI*(.15+rn()*.7), v=38+rn()*22; P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:rn()*360,w:(rn()-.5)*90,f:0}); };
-  const evap=()=>{ if(lc<1) return; const [x]=posL(lc-1), y=surf(lc)-9; lc--; gas(x,y); P[P.length-1].f=1; P[P.length-1].c=CG; };
+  const evap=()=>{ if(lc<1) return; const [x]=posL(lc-1), y=surf(lc)-9; lc--; gas(x,y); P[P.length-1].f=1; P[P.length-1].c=EV; };
   const cond=()=>{ const L=P.filter(p=>!p.out&&!p.in&&p.f<=0); if(!L.length) return; const p=L.sort((a,b)=>b.y-a.y)[0]; P.splice(P.indexOf(p),1); lc++; const [x,y]=posL(lc-1); fl.push({x,y,f:1}); };
   let fl=[];
   function reset(){ const q={lid:true,hot:false,...(o.start||{})}; S={T:25,...q,eq:q.lid,end:false,out:0,dry:false,did:[],paused:!q.lid&&o.wait}; S.nv=q.lid?neq(25):.6; S.nl=N0-Math.round(S.nv); P=[]; fl=[]; lc=S.nl; const g=Math.round(S.nv); for(let i=0;i<g;i++) gas(-I+14+rn()*(2*I-28),topY+20+rn()*60); hist=[[0,S.nl,S.nv],[1,S.nl,S.nv]]; marks=[]; log=[]; row("Start"); data(); refresh(); }
@@ -46,7 +46,7 @@ function bench(box,o){ const ph=V.phone(), W=ph?400:790, jx={bench:ph?96:120,pla
       fl.forEach(f=>{ f.f-=dt*1.6; }); fl=fl.filter(f=>f.f>0); }
     const t=now/1000, sy=surf(lc), wob=S.paused?0:1; let g=lc?`<path d="M${-I-4} ${sy}V${bot+1}Q${-I-4} ${bot+7} ${-I+8} ${bot+7}H${I-8}Q${I+4} ${bot+7} ${I+4} ${bot+1}V${sy}Z" fill="#cfe6f6"/><path d="M${-I-4} ${sy}H${I+4}" stroke="#7fb3d1" stroke-width="2"/>`:"";
     for(let i=0;i<lc;i++){ const [x,y]=posL(i); g+=A.molSVG("H2O",x+Math.sin(t*2.3+i*1.7)*1.6*wob,y+Math.cos(t*2+i*2.3)*1.2*wob,Math.sin(i*5.1)*2+Math.sin(t*1.3+i)*.3*wob,.56); }
-    P.forEach(p=>{ g+=`<g${p.o!=null&&p.o<1?` opacity="${Math.max(0,p.o).toFixed(2)}"`:""}>${p.f>0?`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="13" fill="none" stroke="${CG}" stroke-width="3" opacity="${p.f.toFixed(2)}"/>`:""}${A.molSVG("H2O",p.x,p.y,p.g*Math.PI/180,.56)}</g>`; }); fl.forEach(f=>{ g+=`<circle cx="${f.x}" cy="${f.y}" r="13" fill="none" stroke="${CL}" stroke-width="3" opacity="${f.f.toFixed(2)}"/>`; });
+    P.forEach(p=>{ g+=`<g${p.o!=null&&p.o<1?` opacity="${Math.max(0,p.o).toFixed(2)}"`:""}>${p.f>0?`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="13" fill="none" stroke="${EV}" stroke-width="3" opacity="${p.f.toFixed(2)}"/>`:""}${A.molSVG("H2O",p.x,p.y,p.g*Math.PI/180,.56)}</g>`; }); fl.forEach(f=>{ g+=`<circle cx="${f.x}" cy="${f.y}" r="13" fill="none" stroke="${CO}" stroke-width="3" opacity="${f.f.toFixed(2)}"/>`; });
     $("m").innerHTML=g; const T=`Water at ${Math.round(S.T)} °C`; if($("lb")._t!==T+S.hot+S.paused){ $("lb")._t=T+S.hot+S.paused; const one=T+(S.paused?" (time is stopped)":""), x=S.hot?jx.plate:jx.bench, hw=one.length*4.4; $("lb").innerHTML=tx(Math.max(hw+4,Math.min(W-hw-4,x)),fy+22,one,17); } }
   reset(); raf=requestAnimationFrame(loop); return {reset,say,refresh,row,get S(){ return S; },pause(){ S.paused=true; },go(){ S.paused=false; },end(){ S.end=true; put(); },buttons:$("a")}; }
 

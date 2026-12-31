@@ -8,7 +8,7 @@
    in the real gas far fewer do. The average speed goes up with the square root of the kelvin temperature. A run always starts from the same places (SEED), one that is close to the average of 60 runs. */
 (function(){ "use strict"; const A=window.AS, V=A&&A.LV, Q=A&&A.LABEQ; if(!V||!Q||!A.molSVG||A.COUNTER) return;
 const {el}=V, INK="#1b2328", FT="InterSupSub,Inter,Arial", NS="http://www.w3.org/2000/svg";
-const COL=["#1c64c8","#c40000","#00843c","#7a3fb5","#b85c00","#0e7c86","#8a3b12","#44505a"];
+const COL=["#2E75D6","#C40000","#00843C","#7030A0","#C65A00","#0e7c86","#8a3b12","#44505a"];
 const tx=(x,y,s,z=16,w=600,a="middle",c=INK)=>`<text x="${x}" y="${y}" font-family="${FT}" font-size="${z}" font-weight="${w}" text-anchor="${a}" fill="${c}">${s}</text>`;
 Object.entries({NO:{a:[["O",-7,0],["N",7,0]],b:[[0,1,2]]},O3:{a:[["O",0,-4],["O",-12,3.4],["O",12,3.4]],b:[[0,1,1],[0,2,2]]}}).forEach(([k,m])=>{ if(!A.MOLS[k]) A.MOLS[k]=m; });
 
