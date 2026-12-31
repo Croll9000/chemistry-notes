@@ -7,12 +7,12 @@
 <title>Multistep Conversions</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=2bff313a1f">
-<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
-<link rel="stylesheet" href="setup.css?v=e87dd22e6b">
-<link rel="stylesheet" href="math-line.css?v=c3c2145db8">
-<link rel="stylesheet" href="work.css?v=afd1ae3069">
-<link rel="stylesheet" href="folds.css?v=2d6c02312e">
+<link rel="stylesheet" href="site.css?v=aab37b69ee">
+<link rel="stylesheet" href="boxes.css?v=ea099599a5">
+<link rel="stylesheet" href="setup.css?v=e9d0597e4b">
+<link rel="stylesheet" href="math-line.css?v=927ce490e0">
+<link rel="stylesheet" href="work.css?v=78a5b12651">
+<link rel="stylesheet" href="folds.css?v=c8eb89716c">
 </head>
 <body>
 <main class="wrap">
@@ -103,7 +103,7 @@
       <div class="prose"><p>Real problems often mix units. If we place a mole triangle on each side of the mole ratio, it covers every possible conversion between grams, particles and liters of any two substances in a reaction. No matter which units are given and wanted, <span class="kr">the middle step is always a mole ratio, from moles to moles</span>.</p>
 <p>Consider baking soda. When it is heated in an oven, it breaks down and releases carbon dioxide gas, which makes quick breads and biscuits rise:</p>
 <p class="eq-main">2NaHCO<sub>3</sub> → Na<sub>2</sub>CO<sub>3</sub> + H<sub>2</sub>O + CO<sub>2</sub></p>
-<p>A baker who wants to know how much gas a teaspoon of baking soda, about 4.6 g, will produce has to connect three different units. The 4.6 g of baking soda is 0.055 mole. The mole ratio, 2 : 1, gives 0.027 mole of carbon dioxide. At STP, that is about 0.61 L of gas, more than half a liter of bubbles from a single teaspoon.</p>
+<p>A baker who wants to know how much gas a teaspoon of baking soda, about 4.6 g, will produce has to connect three different units. The 4.6 g of baking soda is 0.055 mole. The mole ratio, 2:1, gives 0.027 mole of carbon dioxide. At STP, that is about 0.61 L of gas, more than half a liter of bubbles from a single teaspoon.</p>
 <div class="proc">
 <p class="proc-lead">To perform a multistep mole conversion:</p>
 <ol>
@@ -141,29 +141,29 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=ab2fbe2032"></script>
-<script src="title-cards.js?v=de509d7948"></script><script src="folds.js?v=168e55ef28"></script>
-<script src="math-line.js?v=bb5dccd09f"></script>
-<script src="setup.js?v=5a2051442d"></script>
-<script src="stoich-lab.js?v=0c5adbb7bf"></script>
-<script src="work.js?v=10999041af"></script><script>AS.WORK.use()</script>
+<script src="site.js?v=50832a8d86"></script>
+<script src="title-cards.js?v=5b312fc195"></script><script src="folds.js?v=73fba54c4b"></script>
+<script src="math-line.js?v=0de38dbe3b"></script>
+<script src="setup.js?v=d1f5f45697"></script>
+<script src="stoich-lab.js?v=06dda3ba61"></script>
+<script src="work.js?v=1526e93a0f"></script><script>AS.WORK.use()</script>
 <script>(function(){
 
 const A=AS, S=A.U6;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:10px;font-size:15px"><div class="s6-road"><span class="s6-st on">g</span><span class="s6-ar">→</span><span class="s6-st on">mol</span><span class="s6-ar">→</span><span class="s6-st on">mol</span><span class="s6-ar">→</span><span class="s6-st on">g</span></div></div>`;
 S.MoleMap(A.$("#map1"));
-A.$("#ex0").innerHTML=S.worked("Ex: How many molecules are in 5.00 g of CO<sub>2</sub>?",[
+A.$("#ex0").innerHTML=S.worked("Example: How many molecules are in 5.00 g of CO<sub>2</sub>?",[
  ["Start at the given unit on the mole triangle.",`${S.q("5.00","g","CO2")} → start at grams`],
  ["Move in the direction of the desired unit.","grams → moles → particles"],
  ["Follow the calculation shown on each arrow. Divide by the molar mass, then multiply by Avogadro’s number.",`${S.q("5.00","g","CO2",1)}${S.cf(1,"mol","CO2","44.01","g","CO2",1,1)}${S.cf(S.AVH,"molecules","CO2",1,"mol","CO2",0,1)}<br>(5.00 × 6.02 × 10<sup>23</sup>) ÷ 44.01 = 6.84 × 10<sup>22</sup> ${S.u("molecules","CO2")}`]]);
 S.Converter(A.$("#tr-host"),{make:()=>S.mkTriangle(),mmFrom2:true,map:true});
-A.$("#ex1").innerHTML=S.worked("Ex: Given 2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O, how many grams of H<sub>2</sub>O are produced from 8.00 g of H<sub>2</sub>?",[
+A.$("#ex1").innerHTML=S.worked("Example: Given 2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O, how many grams of H<sub>2</sub>O are produced from 8.00 g of H<sub>2</sub>?",[
  ["<b>Step 1:</b> Convert the mass of the given substance (H<sub>2</sub>) into moles using its molar mass.",`${S.q("8.00","g","H2",1)}${S.cf(1,"mol","H2","2.02","g","H2",0,1)} = 3.96 ${S.u("mol","H2")}`],
  ["<b>Step 2:</b> Convert moles of H<sub>2</sub> into moles of H<sub>2</sub>O using the mole ratio.",`${S.q("3.96","mol","H2",1)}${S.cf(2,"mol","H2O",2,"mol","H2",0,1)} = 3.96 ${S.u("mol","H2O")}`],
  ["<b>Step 3:</b> Convert moles of H<sub>2</sub>O into mass using its molar mass.",`${S.q("3.96","mol","H2O",1)}${S.cf("18.02","g","H2O",1,"mol","H2O",0,1)} = 71.4 ${S.u("g","H2O")}`],
  ["<b>All three steps in one line:</b>",`${S.q("8.00","g","H2",1)}${S.cf(1,"mol","H2","2.02","g","H2",1,1)}${S.cf(2,"mol","H2O",2,"mol","H2",1,1)}${S.cf("18.02","g","H2O",1,"mol","H2O",0,1)} = 71.4 ${S.u("g","H2O")}`]]);
 S.MoleMap(A.$("#map2"),{two:true});
-A.$("#ex2").innerHTML=S.worked("Ex: Given 2NaHCO<sub>3</sub> → Na<sub>2</sub>CO<sub>3</sub> + H<sub>2</sub>O + CO<sub>2</sub>, how many liters of CO<sub>2</sub> at STP are produced from 4.6 g of NaHCO<sub>3</sub>?",[
+A.$("#ex2").innerHTML=S.worked("Example: Given 2NaHCO<sub>3</sub> → Na<sub>2</sub>CO<sub>3</sub> + H<sub>2</sub>O + CO<sub>2</sub>, how many liters of CO<sub>2</sub> at STP are produced from 4.6 g of NaHCO<sub>3</sub>?",[
  ["Convert the given unit (grams) into moles using the molar mass of NaHCO<sub>3</sub>.",`${S.q("4.6","g","NaHCO3",1)}${S.cf(1,"mol","NaHCO3","84.01","g","NaHCO3",0,1)}`],
  ["Convert moles of the given substance (NaHCO<sub>3</sub>) into moles of the target substance (CO<sub>2</sub>) using the mole ratio.",`${S.q("4.6","g","NaHCO3",1)}${S.cf(1,"mol","NaHCO3","84.01","g","NaHCO3",1,1)}${S.cf(1,"mol","CO2",2,"mol","NaHCO3",0,1)}`],
  ["Convert moles of the target substance into the desired unit (liters) using the molar volume.",`${S.q("4.6","g","NaHCO3",1)}${S.cf(1,"mol","NaHCO3","84.01","g","NaHCO3",1,1)}${S.cf(1,"mol","CO2",2,"mol","NaHCO3",1,1)}${S.cf("22.4","L","CO2",1,"mol","CO2",0,1)}<br>(4.6 × 22.4) ÷ (84.01 × 2) = 0.61 ${S.u("L","CO2")}`]]);
@@ -175,7 +175,7 @@ A.QSet(A.$("#qs"),[
  {type:"text",stem:"A small tank at a hospital holds 64.0 g of O<sub>2</sub> (molar mass 32.00 g/mol). How many liters of O<sub>2</sub>(g) is this at STP?",unit:"L",width:110,check:v=>A.lenient(v,44.8,{sf:3,calc:{t:[64,22.4],b:[32],N:3,sf:3}}),explain:"64.0 g ÷ 32.00 g/mol = 2.00 mol; 2.00 mol × 22.4 L/mol = 44.8 L."},
  {type:"mc",stem:"A chip factory uses 11.2 L of N<sub>2</sub>(g) at STP to fill bags of chips. How many molecules of N<sub>2</sub> is this?",choices:["3.01 × 10<sup>23</sup>","6.02 × 10<sup>23</sup>","1.20 × 10<sup>24</sup>","6.74 × 10<sup>24</sup>"],ans:1,explain:"11.2 L ÷ 22.4 L/mol = 0.500 mol; 0.500 mol × 6.02 × 10²³ = 3.01 × 10²³ molecules."},
  {type:"text",stem:"A cook mixes 2.10 g of NaHCO<sub>3</sub> (molar mass 84.01 g/mol) into a batter that contains plenty of lemon juice. The citric acid in the juice makes the batter bubble. Given C<sub>6</sub>H<sub>8</sub>O<sub>7</sub> + 3NaHCO<sub>3</sub> → 3CO<sub>2</sub> + 3H<sub>2</sub>O + Na<sub>3</sub>C<sub>6</sub>H<sub>5</sub>O<sub>7</sub>, calculate the mass of CO<sub>2</sub> (molar mass 44.01 g/mol) produced.",unit:"g CO₂",width:110,check:v=>A.lenient(v,1.10,{sf:3,calc:{t:[2.1,44.01],b:[84.01],N:3,sf:3}}),explain:"2.10 g ÷ 84.01 g/mol = 0.0250 mol NaHCO₃ → × (3 mol CO₂ / 3 mol NaHCO₃) = 0.0250 mol CO₂ → × 44.01 g/mol = 1.10 g CO₂."},
- {type:"cr",stem:"Explain why 2.0 g of H<sub>2</sub> does not produce 2.0 g of H<sub>2</sub>O, even though the mole ratio of H<sub>2</sub> to H<sub>2</sub>O is 1 : 1.",parts:["Explanation"],model:["The mole ratio compares moles, not grams. One mole of H₂O (18.02 g) has a much greater mass than one mole of H₂ (2.02 g), so the same number of moles of water has a greater mass."],noCredit:"An answer that treats the mole ratio as a mass ratio."}]);
+ {type:"cr",stem:"Explain why 2.0 g of H<sub>2</sub> does not produce 2.0 g of H<sub>2</sub>O, even though the mole ratio of H<sub>2</sub> to H<sub>2</sub>O is 1:1.",parts:["Explanation"],model:["The mole ratio compares moles, not grams. One mole of H₂O (18.02 g) has a much greater mass than one mole of H₂ (2.02 g), so the same number of moles of water has a greater mass."],noCredit:"An answer that treats the mole ratio as a mass ratio."}]);
 /* a typed number: x with rounding room, then the common mistakes, then a general hint */
 const H=(v,x,sf,hint,wrong,calc)=>{ const r=A.lenient(v,x,{sf,calc}); if(r!==false) return r; const n=A.parseTyped(String(v)), w=n&&wrong.find(k=>Math.abs(n.v/k[0]-1)<.012); return w?w[1]:hint; };
 A.RegentsSet(A.$("#qs"),[{title:"Carbon Dioxide from a Car",intro:"<p>A gallon of gasoline has a mass of about 2.7 kg, but burning it releases about 8.9 kg of carbon dioxide. Gasoline is a mixture. One of the compounds in it is octane, C<sub>8</sub>H<sub>18</sub>, which has a molar mass of 114.26 g/mol:</p><p class=\"eq-main\">2C<sub>8</sub>H<sub>18</sub> + 25O<sub>2</sub> → 16CO<sub>2</sub> + 18H<sub>2</sub>O</p><p class=\"muted\" style=\"font-size:14px;text-align:center;text-indent:0\">Source: <a href=\"https://www.epa.gov/greenvehicles/greenhouse-gas-emissions-typical-passenger-vehicle\" target=\"_blank\" rel=\"noopener\">U.S. EPA, Greenhouse Gas Emissions from a Typical Passenger Vehicle</a></p>",qs:[
@@ -184,9 +184,9 @@ A.RegentsSet(A.$("#qs"),[{title:"Carbon Dioxide from a Car",intro:"<p>A gallon o
  {type:"cr",stem:"Explain how the mass of the carbon dioxide can be greater than the mass of the gasoline that burned.",parts:["Explanation"],model:["The gasoline reacts with oxygen from the air. The oxygen atoms become part of the CO₂, so their mass is added."],noCredit:"An answer that says mass was created."}]}],{fixed:true,start:A.$$("#qs .q").length+1});
 
 })();</script>
-<script src="calc-builder.js?v=6f130cd850"></script>
-<script src="calc-questions.js?v=3472153167"></script>
-<script src="levels.js?v=597ed77e53"></script>
+<script src="calc-builder.js?v=89a08da1b4"></script>
+<script src="calc-questions.js?v=6b5a5ab44e"></script>
+<script src="levels.js?v=6dd4c00aef"></script>
 <script>AS.LEVELS(document.getElementById("tri"),AS.CALCPAD.Q.filter(q=>q.page==="s-multistep").filter(q=>q.steps[0].factors.length===2),"calc-s-multistep-tri"); AS.LEVELS(document.getElementById("stoich"),AS.CALCPAD.Q.filter(q=>q.page==="s-multistep").filter(q=>q.steps[0].factors.length===3),"calc-s-multistep-stoich");</script>
 <script>AS.U3.addSources("s-multistep");AS.completion(document.querySelector(".wrap"),"s-multistep");AS.chrome("s-multistep");</script>
 </body>

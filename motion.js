@@ -204,7 +204,7 @@ M.into=function(o={}){
 
 /* ---------------- tint ----------------
    A color (a dissolved dye or ion, or an indicator) or a cloud (a solid that forms) that spreads through a liquid. New color comes in as wisps
-   that sink, curl and widen until they are part of the whole. How dark it looks follows Beer's law, so twice as much is not twice as dark.
+   that sink, curl and widen until they are part of the whole. How dark it looks follows Beer's Law, so twice as much is not twice as dark.
    The amount is kept: draw({add:[{x,y,q}]}) adds q, where 1 means enough to bring the whole liquid to full color.
    The liquid holds more color at the bottom until it is stirred. settle (picture units a second) lets a cloud sink and clears the liquid
    from the top; fade (share a second) lets a color go away, as an indicator does before the end point.

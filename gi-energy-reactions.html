@@ -110,7 +110,7 @@ textarea{width:100%;min-height:76px;padding:8px;border:1.5px solid #9aa8b3;borde
 .howto{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 18px}
 .howto li{margin:4px 0}
 .sumtab{border-collapse:collapse;width:100%;font-size:15px}
-.sumtab td,.sumtab th{border:1px solid #c9d3da;padding:6px 8px;vertical-align:top;text-align:left}
+.sumtab td,.sumtab th{border:1px solid #c9d3da;padding:6px 8px;vertical-align:top;text-align:left}.sumtab th{text-align:center;vertical-align:middle}
 .sumtab th{background:var(--teal);color:#fff;font-weight:600}
 .big{font-size:26px;font-weight:600;color:var(--teal-deep)}
 a.submit,button.submit{display:inline-block;background:var(--good);color:#fff;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:10px;font-size:18px;border:0;cursor:pointer}
@@ -424,7 +424,7 @@ function tempStrip(t0,t1){const one=(x,t,lab)=>T(x,16,lab,{fs:13,c:"#5b6b78"})+t
  window.RXN=R;window.pairSVG=r=>svgFrom(660,236,T(150,16,"Before",{fs:14,c:"#5b6b78"})+T(500,16,"After",{fs:14,c:"#5b6b78"})+labBeaker(70,96,r.t[0],r.b)+bigArrow(268,165,392)+labBeaker(420,96,r.t[1],r.a));
  const panel=r=>{
   return h("div",{class:"panel",style:"margin-bottom:12px"},h("div",{class:"nm"},`Reaction ${r.n}: ${r.name}`),h("div",{class:"small"},r.note),pairSVG(r),h("div",{class:"nm",style:"margin-top:8px"},`Zoomed-in model of Reaction ${r.n}`),zoomFig(Z[r.n]));};
- const sysFig=()=>{let m=`<rect x="10" y="10" width="640" height="250" rx="16" fill="#E3F1FA" stroke="#9fb3bd" stroke-width="2"/>`+T(330,36,"SURROUNDINGS",{fs:15,c:"#5b6b78",fw:800})
+ const sysFig=()=>{let m=`<rect x="10" y="10" width="640" height="250" rx="16" fill="#E3F1FA" stroke="#9fb3bd" stroke-width="2"/>`+T(330,36,"Surroundings",{fs:15,c:"#5b6b78",fw:800})
   +T(330,58,"the water the acid is dissolved in, the beaker, the thermometer, the air, the lab table",{fs:13,fw:500,c:"#4a5257"})
   +`<ellipse cx="330" cy="162" rx="275" ry="84" fill="#FBDCDC" stroke="#1b2328" stroke-width="2.5" stroke-dasharray="9 6"/>`+T(330,105,"SYSTEM: the substances that react and form",{fs:14,c:"#1b2328",fw:800});
   m+=rowM(["Mg","HCl","HCl"],200,158,1.6,14)+bigArrow(302,158,366)+rowM(["MgCl2","H2"],460,158,1.3,18);
@@ -432,7 +432,7 @@ function tempStrip(t0,t1){const one=(x,t,lab)=>T(x,16,lab,{fs:13,c:"#5b6b78"})+t
  const model=h("div",{class:"model"},h("h3",null,"Model 1 – Three Reactions in Beakers"),
   h("p",{style:"margin:0 0 6px"},"Each reaction was carried out in a beaker containing a water solution at room temperature. A thermometer measured the temperature of the liquid in the beaker before the substances were mixed and after the reaction was complete."),
   R.map(panel),
-  h("p",{style:"margin:6px 0"},"In each zoomed-in model, the system (inside the dashed line) is the particles that react and the particles that form. Everything else, including the water molecules around them, the beaker and the thermometer, is the surroundings. Particles are not drawn to scale. To keep the models simple, HCl is drawn as molecules, even though in water it exists as H⁺ and Cl⁻ ions. In Reaction 3, water is a reactant: the water molecules that react are part of the system, and the rest of the water is part of the surroundings."),keyRow(["H","C","O","Na","Mg","Cl","Ca"]),
+  h("p",{style:"margin:6px 0"},"In each zoomed-in model, the system (inside the dashed line) is the particles that react and the particles that form. Everything else, including the water molecules around them, the beaker and the thermometer, is the surroundings. (Not to scale) To keep the models simple, HCl is drawn as molecules, even though in water it exists as H⁺ and Cl⁻ ions. In Reaction 3, water is a reactant: the water molecules that react are part of the system, and the rest of the water is part of the surroundings."),keyRow(["H","C","O","Na","Mg","Cl","Ca"]),
   src("Temperatures are illustrative values for small-scale classroom reactions."));
  const t1=h("table",{class:"tt"},h("tr",null,h("th",null,"Reaction"),h("th",null,"Starting temperature (°C)"),h("th",null,"Final temperature (°C)"),h("th",null,"Change in temperature, ΔT (°C)")),
   R.map((r,i)=>h("tr",null,h("td",{class:"l"},String(r.n)),h("td",null,r.t[0].toFixed(1)),h("td",null,r.t[1].toFixed(1)),h("td",null,numIn("q1_"+i,+(r.t[1]-r.t[0]).toFixed(1))))));
@@ -570,7 +570,7 @@ function stair(o){const k=o.k,yA=78,yR=yA+o.up*k,yP=yA+o.down*k,Hh=Math.max(yR,y
   h("p",{style:"margin:0 0 6px"},"Hydrogen gas reacts with chlorine gas to produce hydrogen chloride gas. The diagram imagines the reaction happening in two steps. In Step 1, every bond in the reactants is broken, leaving separate atoms. In Step 2, the atoms form the bonds in the products. The potential energy (PE) of the reactants is set at 0 kJ as a starting point."),
   eqDiv("","H2(g) + Cl2(g) → 2HCl(g)"),
   stair({k:.24,up:671,down:854,s:1.7,react:["H2","Cl2"],atoms:["H","H","Cl","Cl"],prod:["HCl","HCl"],rl:"H₂ + Cl₂",al:"2H + 2Cl",pl:"2HCl",upL:"? kJ",downL:"? kJ",pr:"PE = 0 kJ",pa:"PE = ? kJ",pp:"PE = ? kJ"}),
-  keyRow(["H","Cl"],h("span",null,"· The bond energies are in Model 5. Diagram not drawn to scale.")));
+  keyRow(["H","Cl"],h("span",null,"· The bond energies are in Model 5. (Not to scale)")));
  const row=(key,b,n,e)=>h("tr",null,h("td",{style:"font-weight:600;white-space:nowrap"},b),h("td",null,String(n)),h("td",null,String(e)),h("td",null,numIn(key,n*e)));
  const hd=()=>h("tr",null,h("th",null,"Bond"),h("th",null,"Moles of bonds"),h("th",null,"Bond energy (kJ/mol)"),h("th",null,"Energy (kJ)"));
  const tot=(key,lab,v,col)=>h("tr",null,h("td",{colspan:3,style:"text-align:right;font-weight:600;color:"+col},lab),h("td",null,numIn(key,v)));
@@ -585,7 +585,7 @@ function stair(o){const k=o.k,yA=78,yR=yA+o.up*k,yP=yA+o.down*k,Hh=Math.max(yR,y
   h("p",{style:"margin:0 0 6px"},"Inside a car engine, the high temperature causes some of the nitrogen and oxygen in the air to react, forming nitrogen monoxide, an air pollutant. Each NO molecule contains one N=O double bond."),
   eqDiv("","N2(g) + O2(g) → 2NO(g)"),
   stair({k:.13,up:1436,down:1214,s:1.7,react:["N2","O2"],atoms:["N","N","O","O"],prod:["NO","NO"],rl:"N₂ + O₂",al:"2N + 2O",pl:"2NO",upL:"? kJ",downL:"? kJ",pr:"PE = 0 kJ",pa:"PE = ? kJ",pp:"PE = ? kJ"}),
-  keyRow(["N","O"],h("span",null,"· Diagram not drawn to scale.")));
+  keyRow(["N","O"],h("span",null,"· (Not to scale)")));
  const meth0=["(1) More energy is absorbed breaking the bonds in CH₄ and O₂ than is released forming the bonds in CO₂ and H₂O.","(2) More energy is released forming the bonds in CO₂ and H₂O than is absorbed breaking the bonds in CH₄ and O₂.","(3) Energy is released when the bonds in CH₄ and O₂ are broken.","(4) Energy is absorbed when the bonds in CO₂ and H₂O are formed."];
  part("p4","Part 4",banner("Part 4: Bonds and the Energy of a Reaction","",`<p>Every reaction both breaks bonds and forms bonds, so every reaction both absorbs energy and releases energy. Whether a reaction warms or cools its surroundings depends on which of these two amounts is larger. In this part, you will follow the potential energy of the system through each step of a reaction, the same way you would follow a bank balance through a deposit and a withdrawal.</p>`),
  [model6,
@@ -645,7 +645,7 @@ function stair(o){const k=o.k,yA=78,yR=yA+o.up*k,yP=yA+o.down*k,Hh=Math.max(yR,y
 <li><b>Reversing:</b> if a reaction is reversed, <span style="color:#0070C0;font-weight:700;font-style:italic">the sign of ΔH is switched but its size stays the same</span>, because the bonds that were formed are now broken. An exothermic reaction becomes endothermic, and an endothermic reaction becomes exothermic.</li></ul>
 <p>${EQ("H2(g) + Cl2(g) → 2HCl(g)")} <span class="dh">ΔH = −185 kJ</span><br>${EQ("4HCl(g) → 2H2(g) + 2Cl2(g)")} <span class="dh">ΔH = +370 kJ</span> (reversed and multiplied by 2)</p>`,()=>done("q33")&&done("q35")&&done("q36")&&saved("q37a")&&saved("q37b"),"Answer Questions 33 to 36 and save both rules in Question 37 to unlock this box."),
  level("Practice","Apply the rules to real reactions."),
- Q({id:"q38",num:"38",prompt:"A hand warmer heats up when iron powder inside it reacts with oxygen in the air to form iron(III) oxide.",body:[eqDiv("","4Fe(s) + 3O2(g) → 2Fe2O3(s)","ΔH = −1648 kJ"),h("div",{class:"frame"},
+ Q({id:"q38",num:"38",prompt:"A hand warmer heats up when iron powder inside it reacts with oxygen in the air to form iron (III) oxide.",body:[eqDiv("","4Fe(s) + 3O2(g) → 2Fe2O3(s)","ΔH = −1648 kJ"),h("div",{class:"frame"},
   h("span",{html:EQ("2Fe2O3(s) → 4Fe(s) + 3O2(g)")})," ΔH = ",numIn("q38a",1648)," kJ",h("br"),
   h("span",{html:EQ("8Fe(s) + 6O2(g) → 4Fe2O3(s)")})," ΔH = ",numIn("q38b",-3296)," kJ",h("br"),
   "The reaction 2Fe₂O₃(s) → 4Fe(s) + 3O₂(g) is ",sel("q38c",["exothermic","endothermic"],1),".")],hint:"Is each new equation reversed, multiplied, or both?"}),
@@ -670,7 +670,7 @@ function stair(o){const k=o.k,yA=78,yR=yA+o.up*k,yP=yA+o.down*k,Hh=Math.max(yR,y
   "Evidence: Equation 1 releases ",numIn("r4b",353)," kJ for each mole of Mg, while Equation 2 releases ",numIn("r4c",65)," kJ for each mole of CaO.");
  part("reg","Regents Check",banner("Regents Check: Heating Meals Without a Flame","",`<p>Base your answers to questions R1 through R5 on the information below and on your knowledge of chemistry. Your first answer to each question counts.</p>`),
  [h("div",{class:"model"},h("p",{style:"margin-top:0",html:"Soldiers in the field often heat their packaged meals without a stove or a flame. Each Meal, Ready-to-Eat (MRE) includes a flameless ration heater, a pad containing powdered magnesium mixed with a small amount of iron and salt. When about 60 mL of water is added, the magnesium reacts with the water, as shown in Equation 1. Within about 10 minutes, the temperature of the meal rises by about 55°C. The hydrogen gas that is produced escapes from the pouch, so the heater is used only in well-ventilated areas. Figure 1 shows the heater."}),
-  h("div",{style:"font-weight:700;text-align:center"},"Figure 1: Flameless Ration Heater"),f1,h("div",{class:"small",style:"text-align:center"},"(Not drawn to scale)"),
+  h("div",{style:"font-weight:700;text-align:center"},"Figure 1: Flameless Ration Heater"),f1,h("div",{class:"small",style:"text-align:center"},"(Not to scale)"),
   h("p",{html:"Some self-heating cans sold in stores use calcium oxide, also called quicklime, instead of magnesium. When the can is activated, water mixes with the calcium oxide, as shown in Equation 2. This reaction produces no gas."}),
   eqDiv("Equation 1:","Mg(s) + 2H2O(ℓ) → Mg(OH)2(s) + H2(g) + 353 kJ"),eqDiv("Equation 2:","CaO(s) + H2O(ℓ) → Ca(OH)2(s) + 65 kJ"),
   src("Heater description based on published descriptions of the U.S. military flameless ration heater; values approximate. Energy values calculated from standard enthalpies of formation (CRC Handbook), rounded.")),

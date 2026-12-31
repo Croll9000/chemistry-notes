@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
 <title>Equation and Bohr Model Builders</title>
-<meta name="description" content="Write chemical equations, half-reactions, nuclear equations and ICE tables, and draw Bohr models. Check each answer.">
+<meta name="description" content="Write chemical equations, half-reactions, nuclear equations and ICE tables, and draw Bohr Models. Check each answer.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=2bff313a1f">
-<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
+<link rel="stylesheet" href="site.css?v=aab37b69ee">
+<link rel="stylesheet" href="boxes.css?v=ea099599a5">
 </head>
 <body>
 <main class="wrap">
@@ -24,16 +24,16 @@
   <section class="note lc"><div class="body" id="qs"></div></section>
 </main>
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=ab2fbe2032"></script>
-<script src="particle-kit.js?v=5b0c49bcbd"></script>
-<script src="answer-builders.js?v=8407b83b5a"></script>
-<script src="answer-questions.js?v=330ef0ef85"></script>
+<script src="site.js?v=50832a8d86"></script>
+<script src="particle-kit.js?v=b9caddb880"></script>
+<script src="answer-builders.js?v=1884e618d6"></script>
+<script src="answer-questions.js?v=e6dc0c7525"></script>
 <script>
 Object.entries(AS.BUILD.Q).forEach(([k,L])=>AS.BUILD.quiz(document.getElementById(k+"-host"),L,{key:"answer2-"+k}));
 AS.QSet(document.getElementById("qs"),[
  {type:"mc",stem:"Which particle has a mass number of 0 and a charge of 1+?",choices:["alpha particle","beta particle","neutron","positron"],ans:4,explain:"A positron has no protons or neutrons, so its mass number is 0. It has the same mass as an electron and a charge of 1+."},
  {type:"build",stem:'Iodine-131 goes through beta decay. Write the nuclear equation.',build:{type:"nuclear",name:"beta decay",L:["I-131"],open:"R",tray:["nuclide","alpha","beta","positron"],want:{L:{"I-131":1},R:{"Xe-131":1,beta:1}},good:"The atomic number goes up by 1, so the product is xenon-131."}},
- {type:"build",stem:"Draw a Bohr model of a neutral fluorine-19 atom in the ground state.",build:{type:"bohr",Z:9,A:19,level:3,good:"The electron configuration is 2-7."}}
+ {type:"build",stem:"Draw a Bohr Model of a neutral fluorine-19 atom in the ground state.",build:{type:"bohr",Z:9,A:19,level:3,good:"The electron configuration is 2-7."}}
 ,{type:"build",stem:"Hydrogen gas and nitrogen gas react to form ammonia, NH<sub>3</sub>. Write the balanced equation.",build:{type:"reaction",level:3,want:{L:{N2:1,H2:3},R:{NH3:2}},good:"There are 2 nitrogen atoms and 6 hydrogen atoms on each side."}}
 ],{id:"answer-lc"});
 </script>

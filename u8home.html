@@ -7,8 +7,8 @@
 <title>Gas Laws Notes</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=2bff313a1f">
-<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
+<link rel="stylesheet" href="site.css?v=aab37b69ee">
+<link rel="stylesheet" href="boxes.css?v=ea099599a5">
 </head>
 <body>
 <style>
@@ -42,7 +42,7 @@
   </section>
 
   <section class="howto" aria-label="How to use these pages">
-    <div><b>Read the notes</b>Work through each page from top to bottom. The pages build on each other: the gas variables and pressure first, then the kinetic molecular theory, then the gas laws.</div>
+    <div><b>Read the notes</b>Work through each page from top to bottom. The pages build on each other: the gas variables and pressure first, then the Kinetic Molecular Theory, then the gas laws.</div>
     <div><b>Run the labs</b>Change the pressure, volume and temperature of a gas in a cylinder, record data, and watch the graph of each gas law appear.</div>
     <div><b>Check yourself</b>Every page ends with a Learning Check of Regents-style questions. Your first answer is the one that counts.</div><div><b>Enrichment</b>Purple sections and pages are enrichment.</div>
   </section>
@@ -55,7 +55,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=ab2fbe2032"></script>
+<script src="site.js?v=50832a8d86"></script>
 <script>(function(){
 
 const A=AS, G=A.U8;
@@ -63,17 +63,17 @@ A.$("#hero-art").innerHTML=`<div style="background:#fff;border-radius:10px;paddi
 const blurbs={
  "g-variables":["The four variables that describe a gas (P, V, T and n) and standard temperature and pressure.",["Units and instruments for gases"]],
  "g-pressure":["Why gases exert pressure, barometers and pressure gauges, and converting between atm, kPa and mmHg.",["Gas pressure and particle collisions","Barometer","Pressure conversions"]],
- "g-kmt":["The postulates of the kinetic molecular theory, and ideal gases compared with real gases.",["Comparing real and ideal gases","Identifying ideal behavior"]],
- "g-boyle":["Pressure and volume at constant temperature: P₁V₁ = P₂V₂.",["Boyle’s law lab","Boyle’s law problems"]],
- "g-charles":["Volume and Kelvin temperature at constant pressure: V₁/T₁ = V₂/T₂.",["Charles’s law lab","Charles’s law problems"]],
- "g-gaylussac":["Pressure and Kelvin temperature at constant volume: P₁/T₁ = P₂/T₂.",["Gay-Lussac’s law lab","Gay-Lussac’s law problems"]],
- "g-combined":["Pressure, volume and temperature together, and canceling the variable held constant.",["Combined gas law lab","Gas law problems"]],
- "g-avogadro":["Volume and the amount of gas at constant temperature and pressure: V₁/n₁ = V₂/n₂.",["Filling a balloon","Avogadro’s law lab","Avogadro’s law problems"]],
+ "g-kmt":["The postulates of the Kinetic Molecular Theory, and ideal gases compared with real gases.",["Comparing real and ideal gases","Identifying ideal behavior"]],
+ "g-boyle":["Pressure and volume at constant temperature: P₁V₁ = P₂V₂.",["Boyle’s Law lab","Boyle’s Law problems"]],
+ "g-charles":["Volume and Kelvin temperature at constant pressure: V₁/T₁ = V₂/T₂.",["Charles’s Law lab","Charles’s Law problems"]],
+ "g-gaylussac":["Pressure and Kelvin temperature at constant volume: P₁/T₁ = P₂/T₂.",["Gay-Lussac’s Law lab","Gay-Lussac’s Law problems"]],
+ "g-combined":["Pressure, volume and temperature together, and canceling the variable held constant.",["Combined Gas Law lab","Gas law problems"]],
+ "g-avogadro":["Volume and the amount of gas at constant temperature and pressure: V₁/n₁ = V₂/n₂.",["Filling a balloon","Avogadro’s Law lab","Avogadro’s Law problems"]],
  "g-maxwell":["Enrichment: the range of kinetic energies in a gas, and how the distribution curve changes with temperature.",["Particle energies and temperature"]],
- "g-ideal":["Enrichment: PV = nRT, the meaning of the ideal gas constant, and gas density.",["Finding R","Ideal gas law problems"]],
+ "g-ideal":["Enrichment: PV = nRT, the meaning of the ideal gas constant, and gas density.",["Finding R","Ideal Gas Law problems"]],
  "g-vapor":["Vapor pressure, reading vapor pressure curves, intermolecular forces, and boiling.",["Sealed flask","Comparing vapor pressure curves","When does water boil?"]],
- "g-dalton":["Enrichment: partial pressures in a mixture of gases.",["Mixing gases","Dalton’s law problems"]],
- "g-graham":["Enrichment: why lighter gases effuse faster.",["Comparing rates of effusion","Graham’s law problems"]],
+ "g-dalton":["Enrichment: partial pressures in a mixture of gases.",["Mixing gases","Dalton’s Law problems"]],
+ "g-graham":["Enrichment: why lighter gases effuse faster.",["Comparing rates of effusion","Graham’s Law problems"]],
  "g-practice":["Games from every subtopic plus Regents-style questions.",["Gas law problems","Regents practice"]]};
 A.$("#toc").innerHTML=A.UNIT8.map((p,i)=>{ const b=blurbs[p.slug]||["",[]]; const last=p.slug==="g-practice"; return `<a class="tcard${last?" arcade":p.enr?" enr":""}" href="${p.slug}.html"><span class="num">${last?"★":i+1}</span><span class="tc"><h3>${p.title}${p.enr?' <span style="color:var(--purple);font-size:12px;font-weight:800;letter-spacing:.05em">ENRICHMENT</span>':""}</h3><p>${b[0]}</p><span class="tools">${b[1].map(t=>`<span>${t}</span>`).join("")}</span></span></a>`; }).join("");
 

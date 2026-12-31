@@ -7,9 +7,9 @@
 <title>Calculations with Significant Figures</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=2bff313a1f">
-<link rel="stylesheet" href="folds.css?v=2d6c02312e">
-<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
+<link rel="stylesheet" href="site.css?v=aab37b69ee">
+<link rel="stylesheet" href="folds.css?v=c8eb89716c">
+<link rel="stylesheet" href="boxes.css?v=ea099599a5">
 </head>
 <body>
 <style>
@@ -114,13 +114,13 @@
     <div class="body">
       <div class="prose"><p>Not every number in a calculation is a measurement. Some numbers are exact, since they are not read from an instrument with limited markings. For instance, a teacher counting 24 students in a classroom does not have any uncertainty in that number, since there cannot be 23.8 or 24.1 students.</p>
 <div class="pr-slot" data-fig="0"></div>
-<p>A <span class="def">counted number</span> comes from counting whole objects rather than reading a measuring tool, such as 3 trials or 2 beakers. A <span class="def">defined equivalence</span> is a relationship that is true by definition, such as 1 m = 100 cm or 1 kJ = 1000 J. <span class="kr">Counted numbers and defined equivalences are exact</span>, which means they have unlimited significant figures and never limit the answer; only measured numbers do.</p>
+<p>A <span class="def">counted number</span> comes from counting whole objects rather than reading a measuring tool, such as 3 trials or 2 beakers. A <span class="def">defined equivalence</span> is a relationship that is true by definition, such as 1 m = 100 cm or 1 kJ = 1,000 J. <span class="kr">Counted numbers and defined equivalences are exact</span>, which means they have unlimited significant figures and never limit the answer; only measured numbers do.</p>
 <p class="pr-def"><span class="def">Counted Number</span> – a number that comes from counting whole objects, not from reading a measuring tool.</p>
 <p class="pr-def"><span class="def">Defined Equivalence</span> – a relationship that is true by definition.</p></div><!--/prose-->
 <ul><li><b>Counted Number</b> – a number that comes from counting whole objects, not from reading a measuring tool.
           <div class="xbox"><span class="xtag">Example</span><div class="xbody"><div class="xl">3 trials, 24 students, 2 beakers</div><div class="xl">You can’t have 2.7 beakers, so there is no estimated digit and no uncertainty.</div></div></div></li>
         <li><b>Defined Equivalence</b> – a relationship that is true by definition.
-          <div class="xbox xs"><span class="xtag">Example</span><div class="xbody"><div class="xl">1 m = 100 cm, 1 kJ = 1000 J</div></div></div></li>
+          <div class="xbox xs"><span class="xtag">Example</span><div class="xbody"><div class="xl">1 m = 100 cm, 1 kJ = 1,000 J</div></div></div></li>
         <li>Counted numbers and defined equivalences are <span class="kr">exact</span>.
           <ul><li>They have unlimited significant figures.</li><li>They never limit the answer.</li><li>Only measured numbers limit the answer.</li></ul></li>
         </ul><div class="xbox"><span class="xtag">Example</span><div class="xbody"><div class="xl">The average of three masses: <span class="mth"><span class="wf"><span>5.24 g + 5.31 g + 5.28 g</span><span>3</span></span> = 5.276666… → 5.28 g</span>
@@ -148,9 +148,9 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=ab2fbe2032"></script>
-<script src="title-cards.js?v=de509d7948"></script>
-<script src="folds.js?v=168e55ef28"></script>
+<script src="site.js?v=50832a8d86"></script>
+<script src="title-cards.js?v=5b312fc195"></script>
+<script src="folds.js?v=73fba54c4b"></script>
 <script>(function(){
 
 const A=AS, L=A.U0, T=L.T;
@@ -158,8 +158,8 @@ const A=AS, L=A.U0, T=L.T;
 function colFig(a,b,op,raw,fin){ const da=L.dp(a), db=L.dp(b), dmin=Math.min(da,db);
   const row=(o,v)=>{ const [i,f]=v.split("."); const fs=f===undefined?"":"."+f.slice(0,dmin)+(f.length>dmin?`${f.slice(dmin)}`:""); return `<span class="op">${o}</span><span class="i">${i}</span><span class="f">${fs}</span>`; };
   return `<div class="colsum">${row("",a)}${row(op,b)}<span class="ln"></span>${row("",raw)}</div><div class="cr" style="font-size:18px"><span><span class="crl">calculator’s answer</span><span class="bx">${raw}</span></span>→<span><span class="crl">final rounded answer</span><span class="fin">${fin}</span></span></div><span class="muted" style="text-align:center">${a} has ${da} decimal place${da===1?"":"s"}, ${b} has ${db}. Round to ${dmin} decimal place${dmin===1?"":"s"}. (Faded digits are past the last decimal place that every measurement has.)</span>`; }
-A.$("#add1").innerHTML=`<b>Ex: 0.56 + 0.153</b>`+colFig("0.56","0.153","+","0.713","0.71");
-A.$("#add2").innerHTML=`<b>Ex: 10.0 − 9.8742</b>`+colFig("10.0","9.8742","−","0.1258","0.1");
+A.$("#add1").innerHTML=`<b>Example: 0.56 + 0.153</b>`+colFig("0.56","0.153","+","0.713","0.71");
+A.$("#add2").innerHTML=`<b>Example: 10.0 − 9.8742</b>`+colFig("10.0","9.8742","−","0.1258","0.1");
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:14px 18px;display:flex;flex-direction:column;gap:8px;align-items:center"><div class="cr" style="margin:0"><span><span class="crl">measurements</span><span class="bx">32.27 × 1.54</span></span></div><div class="cr" style="margin:0"><span><span class="crl">calculator’s answer</span><span class="bx">49.6958</span></span>→<span><span class="crl">final answer</span><span class="fin">49.7</span></span></div><div class="cr" style="margin:0"><span><span class="crl">measurements</span><span class="bx">10.0 − 9.8742</span></span></div><div class="cr" style="margin:0"><span><span class="crl">calculator’s answer</span><span class="bx">0.1258</span></span>→<span><span class="crl">final answer</span><span class="fin">0.1</span></span></div></div>`;
 
 /* ---------- helpers: generate measurements ---------- */
