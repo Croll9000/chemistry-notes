@@ -7,7 +7,7 @@
 <title>Uses of Radioisotopes</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=f8d4a934d7">
+<link rel="stylesheet" href="site.css?v=af871f1993">
 <link rel="stylesheet" href="folds.css?v=92e7c65e8c">
 <link rel="stylesheet" href="activity-levels.css?v=cc99502fd7">
 <link rel="stylesheet" href="boxes.css?v=ea099599a5">
@@ -195,7 +195,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=50abad538a"></script>
+<script src="site.js?v=c2d6b5095b"></script>
 <script src="title-cards.js?v=8562fa008f"></script>
 <script src="folds.js?v=f36ff6a8d5"></script><script src="activity-levels.js?v=4963be85a2"></script><script src="nuclear-activities.js?v=86d591eca1"></script>
 <script>(function(){
@@ -220,26 +220,25 @@ const wrap=(W,H,g,aria)=>T.svg(W,H,g,aria,{bg:false});
 function decay(){ return AS.PLOT.html({W:600,H:370,aria:"Graph of percent of atoms remaining over 48 hours. Technetium-99m falls to 6.25% by 24 hours and almost zero by 48 hours, iodine-131 falls to about 84%, and cobalt-60 stays at almost 100%.",x:{min:0,max:48,step:12,title:"Time (hours)"},y:{min:0,max:100,step:25,title:"Atoms remaining (%)"},lines:[["Tc-99m",6,"6.0 hours"],["I-131",192.5,"8.021 days"],["Co-60",46200,"5.271 years"]].map(([n,h,q])=>({f:x=>100*Math.pow(.5,x/h),from:0,to:48,name:n,note:q}))}); }
 
 /* 2. the same source outside and inside the body */
-function ranges(){ const W=640,H=606; let g="";
-  const src=(x,y)=>`<circle cx="${x}" cy="${y}" r="13" fill="#ffd43b" stroke="${INK}" stroke-width="2"/>`;
-  const panel=(oy,title)=>{ g+=t(20,oy+20,title,{a:"start",fs:17,w:800}); };
-  panel(0,"Source outside the body");
-  const tissue=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff4f0"/>`;
-  g+=tissue(250,34,310,196)+`<rect x="250" y="34" width="14" height="196" fill="#e3b8a4"/>`;
-  for(let r=0;r<5;r++) for(let c=0;c<7;c++) g+=cell(288+c*42,56+r*38,14);
-  g+=src(96,132);
-  g+=ln(112,122,249,74,AL,3.4)+t(168,86,"α",{c:AL,fs:20,w:800});
-  g+=ln(112,132,330,132,BE,3.4)+t(214,124,"β",{c:BE,fs:20,w:800});
-  g+=wave(112,142,612,196)+t(170,176,"γ",{c:GA,fs:20,w:800});
-  g+=t(96,170,"source",{c:GR})+t(257,248,"skin",{c:GR})+t(420,248,"body tissue",{c:GR});
-  const o=268; panel(o,"Source inside the body");
-  g+=tissue(80,o+34,480,208);
-  for(let r=0;r<5;r++) for(let c=0;c<11;c++){ if(r===2&&c===5) continue; g+=cell(110+c*42,o+62+r*38,14,Math.abs(c-5)<2&&Math.abs(r-2)<2); }
-  const sy=o+138; g+=src(320,sy)+ln(310,sy-10,287,sy-31,AL,3.6)+ln(334,sy,398,sy,BE,3.6)+wave(309,sy+9,30,sy+98);
-  g+=t(170,o+264,"healthy cells",{c:"#a5604f"})+t(320,o+264,"cancer cells",{c:"#a6456b"})+t(470,o+264,"healthy cells",{c:"#a5604f"});
-  const ky=o+298; g+=ln(100,ky,136,ky,AL,3.4)+t(144,ky+5,"alpha (α)",{a:"start"})+ln(266,ky,302,ky,BE,3.4)+t(310,ky+5,"beta (β)",{a:"start"})+wave(420,ky,466,ky)+t(474,ky+5,"gamma (γ)",{a:"start"});
-  g+=t(320,ky+28,"(Not to scale)",{fs:13,w:500,c:GR});
-  return wrap(W,H,g,"Top: from a source outside the body, alpha is stopped at the skin, beta reaches a few millimeters into the tissue, and gamma passes through. Bottom: from a source inside the body, alpha and beta release their energy in the nearby cells and gamma passes out of the body."); }
+function ranges(phone){ const W=760,H=338; let g="";
+  const src=(x,y)=>`<circle cx="${x}" cy="${y}" r="13" fill="#ffd43b" stroke="${INK}" stroke-width="2"/>`, y0=36, th=210, row=r=>y0+29+r*38, my=row(2), cap=y0+th+22;
+  const tissue=(x,w)=>`<rect x="${x}" y="${y0}" width="${w}" height="${th}" fill="#fff4f0"/>`;
+  g+=t(4,20,"Source outside the body",{a:"start",fs:17,w:800})+t(394,20,"Source inside the body",{a:"start",fs:17,w:800});
+  /* left: the source is outside */
+  g+=tissue(150,196)+`<rect x="150" y="${y0}" width="14" height="${th}" fill="#e3b8a4"/>`;
+  for(let r=0;r<5;r++) for(let c=0;c<4;c++) g+=cell(188+c*42,row(r),14);
+  g+=src(34,my)+ln(49,my-9,149,my-52,AL,3.4)+t(92,my-46,"α",{c:AL,fs:20,w:800})+ln(50,my,226,my,BE,3.4)+t(118,my-8,"β",{c:BE,fs:20,w:800})+wave(49,my+10,374,my+72)+t(92,my+48,"γ",{c:GA,fs:20,w:800});
+  g+=t(34,my+34,"source",{c:GR,fs:15})+t(157,cap,"skin",{c:GR,fs:15})+t(262,cap,"body tissue",{c:GR,fs:15});
+  /* right: the source is inside */
+  const cx=566; g+=tissue(394,344);
+  for(let r=0;r<5;r++) for(let c=0;c<9;c++){ if(r===2&&c===4) continue; g+=cell(cx+(c-4)*38,row(r),14,Math.abs(c-4)<2&&Math.abs(r-2)<2); }
+  g+=src(cx,my)+ln(cx-10,my-10,cx-31,my-31,AL,3.6)+ln(cx+14,my,cx+76,my,BE,3.6)+wave(cx+11,my+9,758,my+97);
+  g+=t(438,cap,"healthy cells",{c:"#a5604f",fs:15})+t(cx,cap,"cancer cells",{c:"#a6456b",fs:15})+t(694,cap,"healthy cells",{c:"#a5604f",fs:15});
+  const ky=cap+30, key=(x,y,k)=>k===2?wave(x,y,x+46,y)+t(x+54,y+5,"gamma (γ)",{a:"start",fs:15}):ln(x,y,x+36,y,k?BE:AL,3.4)+t(x+44,y+5,k?"beta (β)":"alpha (α)",{a:"start",fs:15});
+  if(phone) return wrap(300,86,key(20,16,0)+key(170,16,1)+key(20,46,2)+t(150,76,"(Not to scale)",{fs:14,w:500,c:GR}),"Key: alpha, beta and gamma. Not to scale");
+  g+=key(160,ky,0)+key(326,ky,1)+key(480,ky,2);
+  g+=t(380,ky+32,"(Not to scale)",{fs:14,w:500,c:GR});
+  return wrap(W,H,g,"Left: from a source outside the body, alpha is stopped at the skin, beta reaches a few millimeters into the tissue, and gamma passes through. Right: from a source inside the body, alpha and beta release their energy in the nearby cells and gamma passes out of the body."); }
 
 /* 3. iodine-131 */
 const bust=(cx,y,s=1)=>`<g transform="translate(${cx} ${y}) scale(${s})"><path d="M-22 74V96Q-24 108 -46 114Q-84 122 -88 156V214H88V156Q84 122 46 114Q24 108 22 96V74Z" fill="#fbe3d6" stroke="${OUT}" stroke-width="2.4" stroke-linejoin="round"/><path d="M0 0Q36 0 36 42Q34 84 0 90Q-34 84 -36 42Q-36 0 0 0Z" fill="#fbe3d6" stroke="${OUT}" stroke-width="2.4"/></g>`;
@@ -315,7 +314,8 @@ function crystal(){ const W=640,H=330; let g=""; const ord=[14,3,20,9,0,17,6,23,
   g+=dot(222,304,9,UU)+t(238,309,"U-238 atom",{a:"start"})+dot(358,304,9,PB)+t(374,309,"Pb-206 atom",{a:"start"});
   return wrap(W,H,g,"A crystal starts with 24 uranium-238 atoms and no lead. After 2.24 billion years it has 17 uranium-238 and 7 lead-206 atoms, and after 4.47 billion years it has 12 of each."); }
 return {decay,ranges,iodine,beams,cycle,c14bars,crystal}; })();
-[["decay","decay"],["ranges","ranges"],["iodine","iodine"],["beams","beams"],["cycle","cycle"],["c14","c14bars"],["crystal","crystal"]].forEach(([id,k])=>{ A.$("#uf-"+id).innerHTML=UF[k](); });
+A.partsArt(A.$("#uf-ranges"),()=>UF.ranges(),()=>[[UF.ranges(),[0,0,378,276]],[UF.ranges(),[384,0,376,276]],[UF.ranges(true),[0,0,300,86]]]);
+[["decay","decay"],["iodine","iodine"],["beams","beams"],["cycle","cycle"],["c14","c14bars"],["crystal","crystal"]].forEach(([id,k])=>{ A.$("#uf-"+id).innerHTML=UF[k](); });
 A.$("#hero").innerHTML=N.figUsesHero();
 A.NUCLEAR.jobs(A.$("#ic-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "Thyroid disorders are treated with ___-131.", "a": "iodine"}, {"s": "Once-living materials are dated with ___-14.", "a": "carbon"}, {"s": "Cancer is treated with gamma rays from ___-60.", "a": "cobalt"}, {"s": "A radioisotope followed through a process is a ___.", "a": "tracer"}]);

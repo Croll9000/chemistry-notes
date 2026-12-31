@@ -3039,7 +3039,7 @@ P.miniPT=function(o={}){ const cw=34, ch=38, offX=o.arrows&&o.arrows.v?62:6, off
     if(!o.fblock && (Z>=58&&Z<=71||Z>=90&&Z<=103)) continue;
     const r= e.row>=9? e.row-9+7.3 : e.row-1, c=e.col-1;
     const x=offX+c*cw, y=offY+r*ch+(e.row>=9?4:0), f=o.fill?o.fill(Z):null, tc=o.text?o.text(Z)||"#1b2328":"#1b2328";
-    s+=`<g data-z="${Z}"${o.click?' style="cursor:pointer"':""}><rect x="${x}" y="${y}" width="${cw}" height="${ch}" fill="${f||"#fff"}" stroke="#1b2328" stroke-width="1"/>`+T(x+cw/2,y+12,Z,{fs:10,fw:700,c:tc})+T(x+cw/2,y+29,e.sym,{fs:14,fw:800,c:tc})+`</g>`;
+    s+=`<g data-z="${Z}"${o.click?' style="cursor:pointer"':""}><rect x="${x}" y="${y}" width="${cw}" height="${ch}" fill="${f||"#fff"}" stroke="#1b2328" stroke-width="1"/>`+(o.symOnly?T(x+cw/2,y+ch/2+7,e.sym,{fs:20,fw:800,c:tc}):T(x+cw/2,y+13,Z,{fs:11,fw:700,c:tc})+T(x+cw/2,y+30,e.sym,{fs:14,fw:800,c:tc}))+`</g>`;
     if(hl[Z]) top+=`<rect x="${x+1.5}" y="${y+1.5}" width="${cw-3}" height="${ch-3}" fill="none" stroke="${hl[Z]}" stroke-width="3.5"/>`; }
   s+=top;
   if(o.colLabels) o.colLabels.forEach((l,i)=>{ if(l) s+=T(offX+i*cw+cw/2,offY-9,l[0],{fs:l[2]||18,c:l[1]||"#1b2328"}); });
@@ -3050,7 +3050,7 @@ P.miniPT=function(o={}){ const cw=34, ch=38, offX=o.arrows&&o.arrows.v?62:6, off
     if(V){ const x=30, ya=offY+6, yb=offY+7*ch-6, D=up(V)!==!!o.arrows.vUp; s+=P.wedge(x,D?ya:yb,x,D?yb:ya,20,{flip:D})+`<text x="${x+18}" y="${(ya+yb)/2}" transform="rotate(-90 ${x+18} ${(ya+yb)/2})" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="15" font-weight="700" fill="#1b2328">${V}</text>`; } }
   return s+`</svg>`; };
 /* small locator table: highlights the given elements (used next to trend figures, graphs and simulations) */
-P.locPT=(Zs,o={})=>{ const set=new Set(Zs), cur=o.cur; return P.miniPT({stair:false,click:o.click,w:o.w||380,label:o.label||"periodic table with the elements highlighted",fill:Z=>Z===cur?"#F28C28":set.has(Z)?(o.color||"#ffe08a"):null,text:Z=>Z===cur?"#fff":null,hl:cur?{[cur]:"#b45f06"}:{}}); };
+P.locPT=(Zs,o={})=>{ const set=new Set(Zs), cur=o.cur; return P.miniPT({stair:false,symOnly:true,click:o.click,w:o.w||380,label:o.label||"periodic table with the elements highlighted",fill:Z=>Z===cur?"#F28C28":set.has(Z)?(o.color||"#ffe08a"):null,text:Z=>Z===cur?"#fff":null,hl:cur?{[cur]:"#b45f06"}:{}}); };
 /* ---------- atom → ion figure: every electron shown, energy levels equally spaced, arrows show electrons leaving or arriving ----------
    o.k: px per pm (drawn to scale) — or o.r0 / o.r1 to set the radii directly. Returns {atom, mid, ion} svg strings. */
 P.ionStep=(Z,q,o={})=>{ const e=A.EL[Z], k=o.k||.6, sh0=A.shells(Z), sh1=A.shells(Z-q), R0=o.r0||e.radius*k, ri=A.IONR[e.sym]?A.IONR[e.sym][1]:e.radius, R1=o.r1||ri*k, er=6, n=Math.abs(q);
@@ -3082,11 +3082,17 @@ P.arrowSVG=(c)=>`<svg width="96" height="36" viewBox="0 0 96 36" aria-hidden="tr
 /* ---------- trend figures: a period drawn as a horizontal row, a group as a vertical column, with a locator table ----------
    o: {k (px per pm), label (Z=>text), title, color, electrons ("valence"|"all"|false)} */
 const VNOTE=o=>(o.electrons??"valence")==="valence"?`<span class="muted" style="font-size:14px">Only valence electrons are shown.</span>`:"";
-P.rowFig=(Zs,o={})=>{ const k=o.k||.72, gap=18; let x=10, s=""; const H=Math.max(...Zs.map(Z=>(A.EL[Z].radius||32)*k))*2+84;
-  Zs.forEach(Z=>{ const e=A.EL[Z], r=Math.max((e.radius||32)*k,P.NR+10); x+=r+P.ER; s+=P.atom({cx:x,cy:H/2-22,r,shells:A.shells(Z),p:Z,tint:P.tintOf(Z),electrons:o.electrons??"valence"})+P.isoT(x,H-24,Z,{fs:20})+T(x,H-5,o.label?o.label(Z):`${e.radius} pm`,{fs:14}); x+=r+P.ER+gap; });
-  const W=x; return `<div class="fig-pair"><div class="col"><svg viewBox="0 0 ${W} ${H+24}" width="${W}" style="max-width:100%" role="img" aria-label="${o.title||"atoms in a period"}">${s}${P.wedge(W-20,H+20,20,H+20,16,{flip:1})}</svg>${o.title?`<b style="color:#005ea3">${o.title}</b>`:""}${VNOTE(o)}</div><div class="loc">${P.locPT(Zs,{w:380})}</div></div>`; };
-P.colFig=(Zs,o={})=>{ const k=o.k||.5, gap=14; let y=10, s=""; const Wd=Math.max(...Zs.map(Z=>(A.EL[Z].radius||32)*k))*2+30, W=Wd+150;
-  Zs.forEach(Z=>{ const e=A.EL[Z], r=Math.max((e.radius||32)*k,P.NR+10); y+=r+P.ER; s+=P.atom({cx:Wd/2+20,cy:y,r,shells:A.shells(Z),p:Z,tint:P.tintOf(Z),electrons:o.electrons??"valence"})+P.isoT(Wd+40,y+6,Z,{fs:22,a:"start",after:o.label?o.label(Z):`${e.radius} pm`,afs:16}); y+=r+P.ER+gap; });
+P.rowFig=(Zs,o={})=>{ const k=o.k||.42, gap=o.gap??16, rad=Z=>Math.max((A.EL[Z].radius||32)*k,P.NR+10);
+  /* one row of atoms. The wedge under it goes from height h0 to height h1, so two rows can share one wedge */
+  const line=(L,gap,h0,h1)=>{ let x=8, s=""; const H=Math.max(...L.map(rad))*2+72;
+    L.forEach(Z=>{ const e=A.EL[Z], r=rad(Z), c=Math.max(r+P.ER,34); x+=c; s+=P.atom({cx:x,cy:H/2-26,r,shells:A.shells(Z),p:Z,tint:P.tintOf(Z),electrons:o.electrons??"valence"})+P.isoT(x,H-27,Z,{fs:22})+T(x,H-6,o.label?o.label(Z):`${e.radius} pm`,{fs:16}); x+=c+gap; });
+    const W=Math.round(x-gap+8), y=H+26; return `<svg viewBox="0 0 ${W} ${H+28}" width="${W}" style="max-width:100%" role="img" aria-label="${o.title||"atoms in a row"}">${s}<path class="wedge" d="M14 ${y}H${W-14}V${y-h1}L14 ${y-h0}z" fill="#005EA3"/></svg>`; };
+  const m=Math.ceil(Zs.length/2), h=i=>16*(1-i/Zs.length), phone=innerWidth<=600;
+  return `<div class="fig-pair"><div class="col">${phone?line(Zs.slice(0,m),6,h(0),h(m))+line(Zs.slice(m),6,h(m),h(Zs.length)):line(Zs,gap,h(0),h(Zs.length))}${o.title?`<b style="color:${o.tcol||"#005ea3"}">${o.title}</b>`:""}${VNOTE(o)}</div><div class="loc">${P.locPT(Zs,{w:380})}</div></div>`; };
+/* a wide drawing on a computer, and its parts one under another on a phone. big: () => the whole drawing. parts: () => [the drawing, [x, y, w, h] of the part], ... */
+A.partsArt=(host,big,parts)=>{ const q=matchMedia("(max-width:600px)"), draw=()=>{ host.innerHTML=q.matches?`<div class="art-parts">${parts().map(([s,b])=>s.replace(/<svg[^>]*>/,m=>m.replace(/viewBox="[^"]*"/,`viewBox="${b.join(" ")}"`).replace(/ (width|height)="[^"]*"/g,"").replace("<svg",`<svg width="${b[2]}" height="${b[3]}"`).replace(/ style="[^"]*"/,""))).join("")}</div>`:big(); }; draw(); q.addEventListener("change",draw); };
+P.colFig=(Zs,o={})=>{ const k=o.k||.5, gap=14; let y=10, s=""; const Wd=Math.max(...Zs.map(Z=>(A.EL[Z].radius||32)*k))*2+30, W=Wd+190;
+  Zs.forEach(Z=>{ const e=A.EL[Z], r=Math.max((e.radius||32)*k,P.NR+10); y+=r+P.ER; s+=P.atom({cx:Wd/2+20,cy:y,r,shells:A.shells(Z),p:Z,tint:P.tintOf(Z),electrons:o.electrons??"valence"})+P.isoT(Wd+40,y+6,Z,{fs:24,a:"start",after:o.label?o.label(Z):`${e.radius} pm`,afs:20}); y+=r+P.ER+gap; });
   const H=y; return `<div class="fig-pair"><div class="col"><svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%" role="img" aria-label="${o.title||"atoms in a group"}">${P.wedge(4,14,4,H-10,16)}${s}</svg>${o.title?`<b style="color:#c40000">${o.title}</b>`:""}${VNOTE(o)}</div><div class="loc">${P.locPT(Zs,{w:380})}</div></div>`; };
 /* bar chart of a property for a list of elements, with a locator table beside it */
 P.barFig=(Zs,prop,o={})=>{ const pr=A.PROP[prop], hi=o.hi||(prop==="en"?4:prop==="ie"?2600:260), step=prop==="en"?1:hi>1200?400:hi>300?100:50, C=A.PLOT.C.line, cats=Zs.map(Z=>[Z,A.EL[Z]]).filter(([Z,e])=>e[prop]!=null);
@@ -5171,11 +5177,12 @@ B.ShareBuilder=function(host){
 B.NBEX={1:["H₂, HCl, CH₄"],6:["CH₄, CO₂"],14:["SiH₄, SiO₂"],7:["NH₃, N₂"],15:["PH₃, PCl₃"],33:["AsH₃"],8:["H₂O, O₂"],16:["H₂S"],34:["H₂Se"],9:["HF, F₂"],17:["HCl, Cl₂"],35:["HBr, Br₂"],53:["HI, I₂"],5:["BF₃ (only 3 bonds: an exception)"],52:["H₂Te"]};
 B.nBonds=Z=>{ if(Z===1) return 1; if(Z===84) return null; const e=A.EL[Z], c=B.cat(Z); if(c==="noble") return 0; if(c==="metal") return null; if(Z===5) return 3; const v=A.valence(Z); return v>=4? 8-v : null; };
 B.BONDCOL={0:"#e9e3f5",1:"#cfe8ff",2:"#ffd9a8",3:"#c9efcf",4:"#f6c6d6"};
-B.BondPT=function(host){ const cw=46, ch=54, X0=4, Y0=4, W=X0*2+18*cw, H=Y0*2+6*ch;
-  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="Periodic table colored by the number of covalent bonds each nonmetal usually forms">`;
+B.BondPT=function(host){ const cw=56, ch=60, X0=2, Y0=2, W=X0*2+18*cw, H=Y0*2+6*ch;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto;display:block;margin:0 auto" role="img" aria-label="Periodic table colored by the number of covalent bonds each nonmetal usually forms">`;
   for(let Z=1;Z<=86;Z++){ const e=A.EL[Z]; if(Z>=58&&Z<=71) continue; const x=X0+(e.col-1)*cw, y=Y0+(e.row-1)*ch, n=B.nBonds(Z), act=n!==null;
-    s+=`<g data-z="${Z}"${act?' style="cursor:pointer" tabindex="0" role="button"':""} aria-label="${e.name}${act?`: ${n} bond${n===1?"":"s"}`:": metal"}"><rect x="${x}" y="${y}" width="${cw}" height="${ch}" fill="${act?B.BONDCOL[n]:"#f4f4f4"}" stroke="#1b2328" stroke-width=".8"/><text x="${x+4}" y="${y+12}" font-family="InterSupSub,Inter,Arial" font-size="9.5" fill="#5f6b72">${Z}</text><text x="${x+cw/2}" y="${y+32}" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="17" font-weight="800" fill="${act?"#1b2328":"#a5adb1"}">${e.sym}</text>${act?`<text x="${x+cw/2}" y="${y+48}" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="10.5" font-weight="800" fill="#1b2328">${n} bond${n===1?"":"s"}</text>`:""}</g>`; }
-  s+=`<g font-family="InterSupSub,Inter,Arial" font-size="12.5" font-weight="700">${[1,2,3,4,0].map((n,i)=>`<rect x="${X0+2.6*cw+(i%3)*170}" y="${Y0+8+Math.floor(i/3)*24}" width="16" height="16" fill="${B.BONDCOL[n]}" stroke="#1b2328"/><text x="${X0+2.6*cw+22+(i%3)*170}" y="${Y0+21+Math.floor(i/3)*24}">${n===0?"0 bonds (noble gases)":n+" bond"+(n>1?"s":"")}</text>`).join("")}<rect x="${X0+2.6*cw+340}" y="${Y0+32}" width="16" height="16" fill="#f4f4f4" stroke="#1b2328"/><text x="${X0+2.6*cw+362}" y="${Y0+45}">metals (form ions)</text></g>`;
+    s+=`<g data-z="${Z}"${act?' style="cursor:pointer" tabindex="0" role="button"':""} aria-label="${e.name}${act?`: ${n} bond${n===1?"":"s"}`:": metal"}"><rect x="${x}" y="${y}" width="${cw}" height="${ch}" fill="${act?B.BONDCOL[n]:"#f4f4f4"}" stroke="#1b2328" stroke-width=".8"/><text x="${x+4}" y="${y+13}" font-family="InterSupSub,Inter,Arial" font-size="12" fill="#5f6b72">${Z}</text><text x="${x+cw/2}" y="${y+(act?34:39)}" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="20" font-weight="800" fill="${act?"#1b2328":"#a5adb1"}">${e.sym}</text>${act?`<text x="${x+cw/2}" y="${y+53}" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="12.5" font-weight="700" fill="#1b2328">${n} bond${n===1?"":"s"}</text>`:""}</g>`; }
+  const kx=n=>X0+2.6*cw+(n===0?0:(n-1)*110), ky=n=>Y0+(n===0?36:8);
+  s+=`<g font-family="InterSupSub,Inter,Arial" font-size="16" font-weight="700">${[1,2,3,4,0].map(n=>`<rect x="${kx(n)}" y="${ky(n)}" width="16" height="16" fill="${B.BONDCOL[n]}" stroke="#1b2328"/><text x="${kx(n)+22}" y="${ky(n)+13}">${n===0?"0 bonds (noble gases)":n+" bond"+(n>1?"s":"")}</text>`).join("")}<rect x="${X0+2.6*cw+220}" y="${Y0+36}" width="16" height="16" fill="#f4f4f4" stroke="#1b2328"/><text x="${X0+2.6*cw+242}" y="${Y0+49}">metals (form ions)</text></g>`;
   host.innerHTML=`<div class="mpt">${s}</svg></div><div class="bpt-out" aria-live="polite"><p class="muted" style="margin:0">Click a nonmetal to see why it forms that many bonds.</p></div>`;
   const out=host.querySelector(".bpt-out");
   const show=g=>{ const Z=+g.dataset.z, n=B.nBonds(Z); if(n===null) return; const e=A.EL[Z], v=A.valence(Z), full=Z===1?2:8;
@@ -10279,12 +10286,14 @@ T.u1icons=()=>({
   lowP:`<svg width="34" height="34" viewBox="0 0 34 34"><rect x="4" y="26" width="26" height="5" fill="#2E75D6" stroke="#1b2328"/>${A.U3.arrow(17,3,17,25,{c:"#00843C",w:3,hl:9,hw:5})}</svg>`,
   highP:`<svg width="34" height="34" viewBox="0 0 34 34"><rect x="4" y="26" width="26" height="5" fill="#2E75D6" stroke="#1b2328"/>${[7,17,27].map(x=>A.U3.arrow(x,2,x,25,{c:"#00843C",w:3,hl:9,hw:5})).join("")}</svg>`});
 T.u1three=()=>`<div class="ph-row" style="gap:40px;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;text-align:center"><div class="col"><svg width="150" height="70" viewBox="0 0 150 70" aria-hidden="true">${A.P.proton(25,35,18)}${A.blockArrow(47,35,72,35,A.VIS.ATTRACT,8)}${A.blockArrow(103,35,78,35,A.VIS.ATTRACT,8)}${A.P.electron(125,35,18)}</svg><b style="color:var(--ink)">Intermolecular forces</b></div><div class="col"><svg width="60" height="110" viewBox="0 0 60 110" aria-hidden="true">${U.thermo(30,6,84,18,16,.6,"#e23b3b",2.5)}</svg><b style="color:var(--ink)">Temperature</b></div><div class="col"><svg width="150" height="100" viewBox="0 0 150 100" aria-hidden="true"><path d="M15 80L45 60H140L110 80Z" fill="#2E75D6" stroke="#1b2328" stroke-width="2"/>${[55,80,105].map(x=>`<line x1="${x}" y1="8" x2="${x}" y2="54" stroke="#00843C" stroke-width="3.4"/><path d="M${x} 64l-7-12h14z" fill="#00843C"/>`).join("")}</svg><b style="color:var(--ink)">Pressure</b></div></div>`;
-T.u1imf=()=>{ const bl=(x1,y1,x2,y2,n=1)=>{ let o=""; const d=Math.hypot(x2-x1,y2-y1), nx=-(y2-y1)/d, ny=(x2-x1)/d; for(let k=0;k<n;k++){ const f=(k-(n-1)/2)*6; o+=`<line x1="${x1+nx*f}" y1="${y1+ny*f}" x2="${x2+nx*f}" y2="${y2+ny*f}" stroke="#1b2328" stroke-width="3"/>`; } return o; }, water=(x,y)=>bl(x,y,x+41,y+30)+bl(x,y,x+41,y-30)+U.atom(x,y,26,"O")+U.atom(x+41,y+30,17,"H")+U.atom(x+41,y-30,17,"H"), oxy=(x,y)=>bl(x,y,x+60,y,2)+U.atom(x,y,24,"O")+U.atom(x+60,y,24,"O");
+T.u1imf=phone=>{ const bl=(x1,y1,x2,y2,n=1)=>{ let o=""; const d=Math.hypot(x2-x1,y2-y1), nx=-(y2-y1)/d, ny=(x2-x1)/d; for(let k=0;k<n;k++){ const f=(k-(n-1)/2)*6; o+=`<line x1="${x1+nx*f}" y1="${y1+ny*f}" x2="${x2+nx*f}" y2="${y2+ny*f}" stroke="#1b2328" stroke-width="3"/>`; } return o; }, water=(x,y)=>bl(x,y,x+41,y+30)+bl(x,y,x+41,y-30)+U.atom(x,y,26,"O")+U.atom(x+41,y+30,17,"H")+U.atom(x+41,y-30,17,"H"), oxy=(x,y)=>bl(x,y,x+60,y,2)+U.atom(x,y,24,"O")+U.atom(x+60,y,24,"O");
   const dl=(x1,y1,x2,y2,r,gap)=>{ const L=Math.hypot(x2-x1,y2-y1), n=Math.max(2,Math.round(L/gap)), st=L/n; let o=""; for(let i=0;i<n;i++){ const f=(i+.5)*st/L; o+=`<circle cx="${(x1+(x2-x1)*f).toFixed(1)}" cy="${(y1+(y2-y1)*f).toFixed(1)}" r="${r}" fill="#1b2328"/>`; } return o; };
   const dots=(x1,x2,y,strong)=>dl(x1,y,x2,y,strong?2.6:1.5,strong?10:9).replace(/#1b2328/g,A.U4.IMFSTY.ldf.c); const y=100;
-  const hx=601, hy=y-30, ox=700, oy=y, L=Math.hypot(ox-hx,oy-hy), ux=(ox-hx)/L, uy=(oy-hy)/L;
+  /* phone: the two halves are narrower, and a sentence takes two lines */
+  const c1=phone?188:250, c2=phone?580:770, mid=phone?380:510, W=phone?760:1020, H=phone?236:216, x1=c1-130, x2=c2-90;
+  const hx=x2+41, hy=y-30, ox=x2+140, oy=y, L=Math.hypot(ox-hx,oy-hy), ux=(ox-hx)/L, uy=(oy-hy)/L, say=(x,a,b)=>phone?TT(x,198,a,{fs:15,fw:500})+TT(x,218,b,{fs:15,fw:500}):TT(x,200,a+" "+b,{fs:16,fw:500});
   const hbond=dl(hx+ux*19,hy+uy*19,ox-ux*29,oy-uy*29,2.6,10).replace(/#1b2328/g,A.U4.IMFSTY.hb.c);
-  return `<svg width="900" height="210" viewBox="0 0 900 210" role="img" aria-label="Weaker attractions between oxygen molecules; stronger attractions between water molecules" style="max-width:100%;height:auto">${TT(200,32,"Weaker attractions",{fs:19,c:B})}${oxy(70,y)+oxy(262,y)+dots(160,232,y,false)}${TT(200,166,"Oxygen (O₂) molecules",{fs:15})}${TT(200,188,"thin dotted line: weak attraction, particles spread apart",{fs:13,fw:500})}<line x1="450" y1="20" x2="450" y2="196" stroke="#c8d3d8" stroke-width="2"/>${TT(660,32,"Stronger attractions",{fs:19,c:R})}${water(560,y)+water(700,y)+hbond}${TT(660,166,"Water (H₂O) molecules",{fs:15})}${TT(660,188,"thick dotted line: stronger attraction, particles held closer",{fs:13,fw:500})}</svg>`; };
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Weaker attractions between oxygen molecules; stronger attractions between water molecules" style="max-width:100%;height:auto">${TT(c1,30,"Weaker attractions",{fs:22,c:B})}${oxy(x1,y)+oxy(x1+192,y)+dots(x1+90,x1+162,y,false)}${TT(c1,172,"Oxygen (O₂) molecules",{fs:18})}${say(c1,"thin dotted line: weak attraction,","particles spread apart")}<line x1="${mid}" y1="16" x2="${mid}" y2="${H-12}" stroke="#c8d3d8" stroke-width="2"/>${TT(c2,30,"Stronger attractions",{fs:22,c:R})}${water(x2,y)+water(x2+140,y)+hbond}${TT(c2,172,"Water (H₂O) molecules",{fs:18})}${say(c2,"thick dotted line: stronger attraction,","particles held closer")}</svg>`; };
 
 /* a phase change shown with two particle boxes, an arrow and heat flowing in or out */
 T.figChange=(a,b,endo,name,eq)=>{ const W=560,H=270; const inner=p=>pbox(p,150,130,11).replace(/^<svg[^>]*>|<\/svg>$/g,"");
@@ -10526,7 +10535,7 @@ T.CurveExplorer=function(host,o={}){ let cool=!!o.cool, water=false, sel=-1, f=0
   graph(); card(); };
 
 /* ---------- a full-size phase diagram for the notes: all six phase changes as arrows across the lines ---------- */
-T.figPD=(o={})=>{ const water=!!o.water, W=780,H=540, x0=90,y0=460,w=640,h=400, P0={xt:.3,yt:.18,xc:.82,yc:.78};
+T.figPD=(o={})=>{ const water=!!o.water, W=900,H=620, x0=96,y0=H-70,w=790,h=H-70-(water?46:14), P0={xt:.3,yt:.18,xc:.82,yc:.78};
   const X=x=>x0+x*w, Y=y=>y0-y*h;
   const fus=y=>water? P0.xt-.07*(y-P0.yt)/(1-P0.yt) : P0.xt+.09*(y-P0.yt)/(1-P0.yt);
   const vap=x=>P0.yt+(P0.yc-P0.yt)*Math.pow((x-P0.xt)/(P0.xc-P0.xt),1.7), sbl=x=>P0.yt*Math.exp(5*(x-P0.xt));
@@ -10540,18 +10549,16 @@ T.figPD=(o={})=>{ const water=!!o.water, W=780,H=540, x0=90,y0=460,w=640,h=400, 
   /* 1 atm, normal melting and boiling points */
   const one=.55, mp=fus(one), bp=bisect(vap,P0.xt,P0.xc,one);
   s+=`<line x1="${x0}" y1="${Y(one)}" x2="${X(bp)}" y2="${Y(one)}" stroke="#5f6b72" stroke-dasharray="6 5" stroke-width="1.6"/><line x1="${X(mp)}" y1="${Y(one)}" x2="${X(mp)}" y2="${y0}" stroke="#5f6b72" stroke-dasharray="6 5" stroke-width="1.6"/><line x1="${X(bp)}" y1="${Y(one)}" x2="${X(bp)}" y2="${y0}" stroke="#5f6b72" stroke-dasharray="6 5" stroke-width="1.6"/>`;
-  s+=TT(x0-10,Y(one)+5,"1 atm",{fs:15,a:"end"})+TT(X(mp),y0+22,water?"0 °C":"normal mp",{fs:14})+TT(X(bp),y0+22,water?"100 °C":"normal bp",{fs:14});
-  /* phase-change arrow pairs */
-  const pair=(xa,xb,y,up,dn,lx,ly,anchor="middle")=>{ const yy=Y(y); return T.arrow(X(xa),yy-8,X(xb),yy-8,R,4,12)+T.arrow(X(xb),yy+8,X(xa),yy+8,B,4,12)+TT(lx,ly,up,{fs:16,c:R,a:anchor,st:1})+TT(lx,ly+20,dn,{fs:16,c:B,a:anchor,st:1}); };
-  const ym=.84, xf=fus(ym); s+=T.arrow(X(xf-.07),Y(ym)-8,X(xf+.07),Y(ym)-8,B,4,12)+T.arrow(X(xf+.07),Y(ym)+8,X(xf-.07),Y(ym)+8,R,4,12)+TT(X(xf-.09),Y(ym)-3,"Melting →",{fs:16,c:B,a:"end",st:1})+TT(X(xf-.09),Y(ym)+17,"← Freezing",{fs:16,c:R,a:"end",st:1});
-  const yv=.42, xv=bisect(vap,P0.xt,P0.xc,yv); s+=`<g>`+T.arrow(X(xv-.08),Y(yv)-8+0,X(xv+.08),Y(yv)-8,B,4,12)+T.arrow(X(xv+.08),Y(yv)+8,X(xv-.08),Y(yv)+8,R,4,12)+`</g>`+TT(X(xv+.11),Y(yv)+40,"Vaporization →",{fs:16,c:B,a:"start",st:1})+TT(X(xv+.11),Y(yv)+60,"← Condensation",{fs:16,c:R,a:"start",st:1});
-  const ysb=.075, xsb=P0.xt+Math.log(ysb/P0.yt)/5; s+=T.arrow(X(xsb-.07),Y(ysb)-8,X(xsb+.07),Y(ysb)-8,B,4,12)+T.arrow(X(xsb+.07),Y(ysb)+8,X(xsb-.07),Y(ysb)+8,R,4,12)+TT(X(xsb-.07),Y(ysb)-44,"Sublimation →",{fs:16,c:B,a:"start"})+TT(X(xsb-.07),Y(ysb)-24,"← Deposition",{fs:16,c:R,a:"start"});
+  s+=TT(x0-10,Y(one)+5,"1 atm",{fs:18,a:"end"})+TT(X(mp),y0+22,water?"0 °C":"normal mp",{fs:17})+TT(X(bp),y0+22,water?"100 °C":"normal bp",{fs:17});
+  /* phase-change arrow pairs: each word stands at the tail of its own arrow. A word on a dashed line has a patch of the background behind it */
+  const pair=(x,y,hw,up,dn,cu,cd,patch)=>{ const X1=X(x)-hw, X2=X(x)+hw, yy=Y(y); return (patch?`<rect x="${X2+5}" y="${yy+1}" width="${dn.length*10.4+6}" height="24" fill="#f5c9c9"/>`:"")+T.arrow(X1,yy-13,X2,yy-13,cu,5,14)+T.arrow(X2,yy+13,X1,yy+13,cd,5,14)+TT(X1-9,yy-7,up,{fs:19,c:cu,a:"end"})+TT(X2+9,yy+19,dn,{fs:19,c:cd,a:"start"}); };
+  const yv=.4, ysb=.117; s+=pair(fus(.8),.8,46,"Melting","Freezing",B,R)+pair(bisect(vap,P0.xt,P0.xc,yv),yv,46,"Vaporization","Condensation",B,R,1)+pair(P0.xt+Math.log(ysb/P0.yt)/5,ysb,30,"Sublimation","Deposition",B,R,1);
   /* points and regions */
-  s+=T.ball(X(P0.xt),Y(P0.yt),7,"#F2B705",{sw:2})+TT(X(P0.xt)-14,Y(P0.yt)-34,"Triple point",{fs:15,a:"end",st:1});
-  s+=T.ball(X(P0.xc),Y(P0.yc),7,"#F2B705",{sw:2})+TT(X(P0.xc)-14,Y(P0.yc)-12,"Critical point",{fs:15,a:"end",st:1});
-  s+=TT(X(.1),Y(.6),"Solid",{fs:26,c:G})+TT(X(.6),Y(.93),"Liquid",{fs:26,c:B})+TT(X(.82),Y(.12),"Gas",{fs:26,c:R})+TT((X(P0.xc)+X(1))/2,Y(.93),"Supercritical",{fs:14,c:P})+TT((X(P0.xc)+X(1))/2,Y(.93)+17,"fluid",{fs:14,c:P});
-  s+=`<line x1="${x0}" y1="${y0}" x2="${x0+w}" y2="${y0}" stroke="${INK}" stroke-width="2.5"/><line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y0-h}" stroke="${INK}" stroke-width="2.5"/>`+TT(x0+w/2,y0+52,"Temperature →",{fs:17})+`<text transform="translate(28 ${y0-h/2}) rotate(-90)" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="17" font-weight="700">Pressure →</text>`;
-  if(water) s+=TT(x0+w/2,30,"Phase diagram of water (Not to scale)",{fs:17});
+  s+=T.ball(X(P0.xt),Y(P0.yt),7,"#F2B705",{sw:2})+TT(Math.min(X(P0.xt)-14,X(mp)-(water?8:0)),Y(P0.yt)-34,"Triple point",{fs:18,a:"end"});
+  s+=T.ball(X(P0.xc),Y(P0.yc),7,"#F2B705",{sw:2})+TT(X(P0.xc)-14,Y(P0.yc)-12,"Critical point",{fs:18,a:"end"});
+  s+=TT(X(.1),Y(.6),"Solid",{fs:32,c:G})+TT(X(.6),Y(.89),"Liquid",{fs:32,c:B})+TT(X(.82),Y(.14),"Gas",{fs:32,c:R})+TT((X(P0.xc)+X(1))/2,Y(.93),"Supercritical",{fs:17,c:P})+TT((X(P0.xc)+X(1))/2,Y(.93)+20,"fluid",{fs:17,c:P});
+  s+=`<line x1="${x0}" y1="${y0}" x2="${x0+w}" y2="${y0}" stroke="${INK}" stroke-width="2.5"/><line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y0-h}" stroke="${INK}" stroke-width="2.5"/>`+TT(x0+w/2,y0+56,"Temperature →",{fs:20})+`<text transform="translate(28 ${y0-h/2}) rotate(-90)" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="20" font-weight="700">Pressure →</text>`;
+  if(water) s+=TT(x0+w/2,28,"Phase diagram of water (Not to scale)",{fs:20});
   return T.svg(W,H,s,(water?"Phase diagram of water":"Phase diagram")+" with arrows for melting, freezing, vaporization, condensation, sublimation and deposition, the triple point and the critical point"); };
 
 /* ---------- Rate of heat transfer: a slab of material touching a hot block and a cold block ---------- */
@@ -12859,9 +12866,9 @@ A.EMVIS=[["Red",7.00e-7,6.25e-7,4.28e14,4.80e14,"#e8352e"],["Orange",6.25e-7,5.9
 A.emRegion=lg=>A.EMREG.find(r=>lg<=r[2]&&lg>r[3])||(lg>4?A.EMREG[0]:A.EMREG[6]);
 const shade=(h,k)=>"#"+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*k).toString(16).padStart(2,"0")).join("");
 /* layout follows the Reference Table: visible light expanded above (wavelengths) and below (frequencies), wavelength axis, overlapping region bars in three rows, frequency axis */
-A.emSpectrum=function(o={}){ const W=o.W||1000, L=40, R=W-20, hi=4.6, lo=-13.6, X=lg=>L+(hi-lg)/(hi-lo)*(R-L), id="em"+Math.random().toString(36).slice(2,7);
-  const yVt=34, hVb=30, yWl=136, yAx=176, yWave=186, yBar=[222,260,298], hB=28, yFx=344, yVb=420, H=o.game? yVb+hVb+54 : yVb+hVb+104;
-  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:${o.min||760}px;display:block" role="img" aria-label="The electromagnetic spectrum: radio, microwave, infrared, visible, ultraviolet, X-ray and gamma, from long wavelength and low frequency on the left to short wavelength and high frequency on the right">`;
+A.emSpectrum=function(o={}){ const W=o.W||760, L=24, R=W-16, hi=4.6, lo=-13.6, X=lg=>L+(hi-lg)/(hi-lo)*(R-L), id="em"+Math.random().toString(36).slice(2,7);
+  const yVt=40, hVb=28, yWl=99, yAx=134, yWave=137, yBar=[166,194,222], hB=25, yFx=256, yVb=316, H=o.game? yVb+hVb+44 : yVb+hVb+92;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:${o.min||720}px;max-width:${o.game?1000:760}px;margin:0 auto;display:block" role="img" aria-label="The electromagnetic spectrum: radio, microwave, infrared, visible, ultraviolet, X-ray and gamma, from long wavelength and low frequency on the left to short wavelength and high frequency on the right">`;
   const v0=X(Math.log10(7e-7)), v1=X(Math.log10(4e-7));
   s+=`<defs><linearGradient id="${id}v" x1="0" x2="1">${[700,650,600,560,520,480,440,400].map((nm,i)=>`<stop offset="${(i/7).toFixed(3)}" stop-color="${A.wl2rgb(nm)}"/>`).join("")}</linearGradient>
     <linearGradient id="${id}fl" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
@@ -12869,18 +12876,17 @@ A.emSpectrum=function(o={}){ const W=o.W||1000, L=40, R=W-20, hi=4.6, lo=-13.6, 
     <linearGradient id="${id}e" x1="0" x2="1"><stop offset="0" stop-color="#ffa8a8"/><stop offset=".5" stop-color="#ffd21f"/><stop offset="1" stop-color="#7a3fd0"/></linearGradient></defs>`;
   const T2=(x,y,t,fs=13,w=400,anc="middle",col=INK)=>`<text x="${x}" y="${y}" text-anchor="${anc}" ${FT} font-size="${fs}" font-weight="${w}" fill="${col}">${t}</text>`;
   /* visible light expansion: Blue/Violet is drawn twice as wide, as on the Reference Table */
-  const ex0=W/2-215, ex1=W/2+345, u=(ex1-ex0)/6, bx=i=>ex0+u*i, bw=i=>i===4?2*u:u;
-  const visStrip=(y,top)=>{ let t=""; A.EMVIS.forEach(([n,la,lb,fa,fb,col],i)=>{ t+=`<rect ${o.game?`class="em-hit" data-reg="vis-${i}"`:""} x="${bx(i)}" y="${y}" width="${bw(i)}" height="${hVb}" fill="${col}" stroke="#fff" stroke-width="2"/>`+`<g pointer-events="none">${T2(bx(i)+bw(i)/2,y+hVb/2+5,n,13,800,"middle",i===2?INK:"#fff")}</g>`; });
+  const ex0=W/2-324, ex1=W/2+324, u=(ex1-ex0)/6, bx=i=>ex0+u*i, bw=i=>i===4?2*u:u;
+  const visStrip=(y,top)=>{ let t=""; A.EMVIS.forEach(([n,la,lb,fa,fb,col],i)=>{ t+=`<rect ${o.game?`class="em-hit" data-reg="vis-${i}"`:""} x="${bx(i)}" y="${y}" width="${bw(i)}" height="${hVb}" fill="${col}" stroke="${INK}" stroke-width="2"/>`+`<g pointer-events="none">${T2(bx(i)+bw(i)/2,y+hVb/2+5,n,15,800,"middle",i===2?INK:"#fff")}</g>`; });
     t+=`<rect x="${ex0}" y="${y}" width="${ex1-ex0}" height="${hVb}" fill="none" stroke="${INK}" stroke-width="1.6" rx="2" pointer-events="none"/>`;
-    const labs= top? [...A.EMVIS.map(v=>v[1]),4.00e-7].map(v=>`${(v/1e-7).toFixed(2)} × ${P10(-7,11.5)}`) : [...A.EMVIS.map(v=>v[3]),7.50e14].map(v=>`${(v/1e14).toFixed(2)} × ${P10(14,11.5)}`);
-    labs.forEach((l,i)=>{ const x=i<5?bx(i):ex1; t+=`<path d="M${x} ${top?y-6:y+hVb}v6" stroke="${INK}"/>`+T2(x,top?y-10:y+hVb+18,l,11.5); }); return t; };
-  s+=visStrip(yVt,true)+T2(W/2+40,yVt+hVb+22,`Visible Light <tspan font-weight="500" fill="#5f6b72">(Not to scale)</tspan>`,13,800);
+    const labs= top? [...A.EMVIS.map(v=>v[1]),4.00e-7].map(v=>`${(v/1e-7).toFixed(2)} × ${P10(-7,14)}`) : [...A.EMVIS.map(v=>v[3]),7.50e14].map(v=>`${(v/1e14).toFixed(2)} × ${P10(14,14)}`);
+    labs.forEach((l,i)=>{ const x=i<5?bx(i):ex1; t+=`<path d="M${x} ${top?y-6:y+hVb}v6" stroke="${INK}"/>`+T2(i===0&&x<44?44:x,top?y-10:y+hVb+20,l,14); }); return t; };
+  s+=visStrip(yVt,true)+T2(W/2,13,`Visible Light <tspan font-weight="500" fill="#5f6b72">(Not to scale)</tspan>`,14.5,800);
   /* connectors stop above the tick labels so no line crosses text; a small rainbow cap marks where they point */
-  const cy1=yAx-38; s+=`<path d="M${ex0} ${yVt+hVb}L${v0} ${cy1}M${ex1} ${yVt+hVb}L${v1} ${cy1}" stroke="#9aa6aa" stroke-width="1.3" stroke-dasharray="5 4"/><rect x="${v0}" y="${cy1}" width="${v1-v0}" height="5" fill="url(#${id}v)"/>`;
-  if(!o.game) s+=`<rect x="${L}" y="12" width="${Math.min(170,ex0-L-40)}" height="78" rx="10" fill="#fff" stroke="${INK}" stroke-width="1.4"/>`+[`Spectral boundaries`,`are not discrete;`,`neighboring forms`,`of radiation overlap.`].map((t,i)=>T2(L+Math.min(170,ex0-L-40)/2,31+i*16,t,12,600)).join("");
+  const cy1=yAx-33; s+=`<path d="M${ex0} ${yVt+hVb}L${v0} ${cy1}M${ex1} ${yVt+hVb}L${v1} ${cy1}" stroke="#9aa6aa" stroke-width="1.3" stroke-dasharray="5 4"/><rect x="${v0}" y="${cy1}" width="${v1-v0}" height="5" fill="url(#${id}v)"/>`;
   /* wavelength axis */
-  s+=T2(L,yWl,`<tspan font-weight="800">Wavelength in a vacuum</tspan> (m)`,14,400,"start")+`<path d="M${L} ${yAx}H${R}" stroke="${INK}" stroke-width="2"/>`;
-  for(let k=4;k>=-13;k--) s+=`<path d="M${X(k)} ${yAx}v-8" stroke="${INK}" stroke-width="1.5"/>`+T2(X(k),yAx-14,P10(k),12.5);
+  s+=T2(L,yWl,`<tspan font-weight="800">Wavelength in a vacuum</tspan> (m)`,15,400,"start")+`<path d="M${L} ${yAx}H${R}" stroke="${INK}" stroke-width="2"/>`;
+  for(let k=4;k>=-13;k--) s+=`<path d="M${X(k)} ${yAx}v-8" stroke="${INK}" stroke-width="1.5"/>`+T2(X(k)+3,yAx-13,P10(k,14.5),14.5);
   /* a wave that gets shorter from left to right, on its own row (no labels on it) */
   let d="", ph=0; for(let x=L;x<=R;x+=1){ const lamPx=Math.max(7,150*Math.pow(.82,(x-L)/((R-L)/17))); ph+=2*Math.PI/lamPx; d+=(x===L?"M":"L")+x+" "+(yWave+12+Math.sin(ph)*8).toFixed(1); }
   s+=`<path d="${d}" fill="none" stroke="#7a8a90" stroke-width="1.6"/>`;
@@ -12890,13 +12896,13 @@ A.emSpectrum=function(o={}){ const W=o.W||1000, L=40, R=W-20, hi=4.6, lo=-13.6, 
   A.EMREG.forEach(r=>{ if(r[1]==="vis") return; const a=X(Math.min(hi,r[2])), b=X(Math.max(lo,r[3])), y=yBar[r[5]], col=r[4], openL=r[2]>=hi, openR=r[3]<=lo;
     s+=`<rect ${o.game?`class="em-hit" data-reg="${r[1]}"`:""} x="${a}" y="${y}" width="${b-a}" height="${hB}" rx="${openL||openR?0:7}" fill="${col}" stroke="${shade(col,.62)}" stroke-width="1.6"/>`;
     if(openL) s+=`<rect x="${a}" y="${y-1}" width="60" height="${hB+2}" fill="url(#${id}fl)" pointer-events="none"/>`; if(openR) s+=`<rect x="${b-60}" y="${y-1}" width="60" height="${hB+2}" fill="url(#${id}fr)" pointer-events="none"/>`;
-    /* the label always fits inside its bar: shrink the type for narrow bars (ultraviolet) */ const vis=Math.min(b,R)-Math.max(a,L), fs=Math.max(10.6,Math.min(13.5,(vis-8)/(r[0].length*.64))), half=r[0].length*fs*.32+6, m=Math.max(a+half+(openL?40:0),Math.min(b-half-(openR?40:0),(a+b)/2)); s+=`<g pointer-events="none">${T2(m,y+hB/2+fs*.37,r[0],fs.toFixed(1),800)}</g>`; });
+    /* a bar too short for its name (ultraviolet) has the name beside it */ const vis=Math.min(b,R)-Math.max(a,L), fs=15, half=r[0].length*fs*.31+5, out=2*half>vis, m=Math.max(a+half+(openL?40:0),Math.min(b-half-(openR?40:0),(a+b)/2)); s+=`<g pointer-events="none">${T2(out?b+7:m,y+hB/2+fs*.37,r[0],fs,800,out?"start":"middle")}</g>`; });
   /* frequency axis */
   s+=`<path d="M${L} ${yFx}H${R}" stroke="${INK}" stroke-width="2"/>`;
-  for(let n=5;n<=21;n++){ const lg=Math.log10(2.998e8)-n; if(lg>hi||lg<lo) continue; s+=`<path d="M${X(lg)} ${yFx}v8" stroke="${INK}" stroke-width="1.5"/>`+T2(X(lg),yFx+24,P10(n),12.5); }
-  s+=T2(L,yFx+52,`<tspan font-weight="800">Frequency</tspan> (Hz)`,14,400,"start");
-  const cy2=yFx+34; s+=`<rect x="${v0}" y="${cy2-5}" width="${v1-v0}" height="5" fill="url(#${id}v)"/><path d="M${v0} ${cy2}L${ex0} ${yVb}M${v1} ${cy2}L${ex1} ${yVb}" stroke="#9aa6aa" stroke-width="1.3" stroke-dasharray="5 4"/>`+visStrip(yVb,false)+T2(W/2+40,yVb+hVb+42,`Visible Light <tspan font-weight="500" fill="#5f6b72">(Not to scale)</tspan>`,13,800);
-  if(!o.game){ const ye=yVb+hVb+82; s+=A.U3.wedge(L+120,ye+10,R-122,ye+10,22)+T2(L+112,ye+5,"lower energy",13,800,"end")+T2(R-114,ye+5,"higher energy",13,800,"start"); }
+  for(let n=5;n<=21;n++){ const lg=Math.log10(2.998e8)-n; if(lg>hi||lg<lo) continue; s+=`<path d="M${X(lg)} ${yFx}v8" stroke="${INK}" stroke-width="1.5"/>`+T2(X(lg)+3,yFx+24,P10(n,14.5),14.5); }
+  s+=T2(L,yFx+49,`<tspan font-weight="800">Frequency</tspan> (Hz)`,15,400,"start");
+  const cy2=yFx+36; s+=`<rect x="${v0}" y="${cy2-5}" width="${v1-v0}" height="5" fill="url(#${id}v)"/><path d="M${v0} ${cy2}L${ex0} ${yVb}M${v1} ${cy2}L${ex1} ${yVb}" stroke="#9aa6aa" stroke-width="1.3" stroke-dasharray="5 4"/>`+visStrip(yVb,false)+T2(W/2,yVb+hVb+40,`Visible Light <tspan font-weight="500" fill="#5f6b72">(Not to scale)</tspan>`,14.5,800);
+  if(!o.game){ const ye=yVb+hVb+76; s+=A.U3.wedge(L+122,ye+10,R-128,ye+10,22)+T2(L+112,ye+5,"lower energy",15,800,"end")+T2(R-118,ye+5,"higher energy",15,800,"start"); }
   return s+`</svg>`; };
 
 /* ---------- game: click the region that matches a wavelength or frequency ---------- */
@@ -14712,7 +14718,7 @@ Z.figPressure=()=>{ let s=""; const W=600,H=306;
   return T.svg(W,H,s,"A sealed bottle of soda has high carbon dioxide pressure above the liquid and more dissolved carbon dioxide; an opened bottle has low pressure and the carbon dioxide bubbles out"); };
 
 /* 6. rate of dissolving: three comparisons */
-Z.figRate=(o={})=>{ let s=""; const only=o.only, W=600,H=only!=null?186:534, rowH=172, top=16;
+Z.figRate=(o={})=>{ let s=""; const only=o.only, wide=!!o.wide, W=wide?760:600,H=wide?246:only!=null?186:558, rowH=180, top=16;
   /* Nov 17: one factor per row, stacked, so the three comparisons do not run together */
   const glass=(x,y,w,h,liq,inner)=>{ const ly=y+34, bot=y+h; return `<path d="M${x+3} ${ly}H${x+w-3}V${bot-10}Q${x+w-3} ${bot-3} ${x+w-10} ${bot-3}H${x+10}Q${x+3} ${bot-3} ${x+3} ${bot-10}Z" fill="${liq}"/><path d="M${x+3} ${ly}Q${x+w/2} ${ly+4} ${x+w-3} ${ly}" fill="none" stroke="#fff" stroke-width="1.6" opacity=".8"/>`+inner(ly,bot)+
     `<path d="M${x-6} ${y-4}Q${x-2} ${y-3} ${x} ${y+4}V${bot-10}Q${x} ${bot} ${x+10} ${bot}H${x+w-10}Q${x+w} ${bot} ${x+w} ${bot-10}V${y+4}Q${x+w+2} ${y-3} ${x+w+6} ${y-4}" fill="none" stroke="#3f4a50" stroke-width="2.4" stroke-linejoin="round"/><rect x="${x+8}" y="${y+12}" width="5" height="${h-40}" rx="2.5" fill="#fff" opacity=".6"/>`; };
@@ -14729,7 +14735,14 @@ Z.figRate=(o={})=>{ let s=""; const only=o.only, W=600,H=only!=null?186:534, row
     ["Stirring","not stirred","stirred",
       (x,w)=>glass(x,0,w,124,"#dcecf8",(ly,bot)=>pile(x,w,bot,8,6,8)+dots(x,w,ly,bot,4,9)),
       (x,w)=>glass(x,0,w,124,"#dcecf8",(ly,bot)=>pile(x,w,bot,2,6,10)+dots(x,w,ly,bot,16,11)+`<path d="M${x+22} ${ly+52}a${w/2-22} 12 0 1 0 ${w-44} 0" fill="none" stroke="${GRAY}" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M${x+w-22} ${ly+52}l-7 -6m7 6l-9 2" stroke="${GRAY}" stroke-width="1.6" fill="none"/>`)+`<line x1="${x+w-26}" y1="-14" x2="${x+w/2+6}" y2="104" stroke="#8a6a3c" stroke-width="5" stroke-linecap="round"/>`]];
-  rows.forEach(([title,la,lb,fa,fb],i)=>{ if(only!=null&&i!==only) return; const y0=top+(only!=null?0:i)*rowH, bw=120, xa=200, xb=420;
+  /* wide: the three factors side by side, for a page */
+  if(wide){ const two={"one large crystal":["one large","crystal"],"crushed into small pieces":["crushed into","small pieces"]}, bw=88;
+    rows.forEach(([title,la,lb,fa,fb],i)=>{ const x=i*256, xa=x+8, xb=x+148;
+      if(i) s+=`<line x1="${x-6}" y1="8" x2="${x-6}" y2="${H-8}" stroke="#e1e8ec" stroke-width="1.5"/>`;
+      s+=t(x+122,20,title,{fs:17,c:INK,w:800})+`<g transform="translate(0 72)">${fa(xa,bw)}${fb(xb,bw)}</g>`;
+      const lab=(cx,l,c)=>(two[l]||[l]).forEach((q,k)=>{ s+=t(cx,217+k*18,q,{fs:15,c,w:700}); }); lab(xa+bw/2,la,GRAY); lab(xb+bw/2,lb,i===0?RED:GREEN);
+      s+=`<path d="M${xa+bw+9} 136H${xb-18}" stroke="${GRAY}" stroke-width="2"/><path d="M${xb-18} 130l9 6l-9 6z" fill="${GRAY}"/>`+t((xa+bw+xb)/2,125,"faster",{fs:14,c:GRAY,w:700}); }); }
+  else rows.forEach(([title,la,lb,fa,fb],i)=>{ if(only!=null&&i!==only) return; const y0=top+(only!=null?0:i)*rowH, bw=120, xa=200, xb=420;
     if(i&&only==null) s+=`<line x1="20" y1="${y0-8}" x2="${W-20}" y2="${y0-8}" stroke="#e1e8ec" stroke-width="1.2"/>`;
     s+=t(24,y0+64,title,{fs:16,c:INK,w:800,a:"start"});
     s+=`<g transform="translate(0 ${y0+18})">${fa(xa,bw)}${fb(xb,bw)}</g>`;
@@ -29731,7 +29744,7 @@ const tx=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||"middle"}" f
 const svg=(W,H,s,alt)=>`<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;display:block;margin:0 auto" role="img" aria-label="${esc(alt)}">${s}</svg>`;
 const arrow=(x1,y1,x2,y2,c,sw=4,hd=12)=>{ if(c===EO) c=y2<y1?B:R; const a=Math.atan2(y2-y1,x2-x1), L=Math.hypot(x2-x1,y2-y1); if(L<2) return ""; const h=Math.min(hd,L*.6), bx=x2-Math.cos(a)*h, by=y2-Math.sin(a)*h, px=-Math.sin(a)*h*.55, py=Math.cos(a)*h*.55;
   return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${sw}"/><path d="M${x2} ${y2}L${bx+px} ${by+py}L${bx-px} ${by-py}Z" fill="${c}"/>`; };
-const atomS=(x,y,e,o={})=>{ const r=RAD[e]||15; return `<circle cx="${x}" cy="${y}" r="${r}" fill="${EC[e]||"#999"}" stroke="${o.hl||"#000"}" stroke-width="${o.hl?3:1.4}"/>`+tx(x,y+r*.36,e,{fs:r*.9,c:"#fff"}); };
+const atomS=(x,y,e,o={})=>{ const r=RAD[e]||15; return `<circle cx="${x}" cy="${y}" r="${r}" fill="${EC[e]||"#999"}" stroke="${o.hl||"#000"}" stroke-width="${o.hl?3:1.4}"/>`+tx(x,y+Math.max(12.5,r*.9)*.36,e,{fs:Math.max(12.5,r*.9),c:"#fff"}); };
 const bondS=(x1,y1,x2,y2,n=1,c="#000",sw=3)=>{ let s=""; const dx=x2-x1, dy=y2-y1, L=Math.hypot(dx,dy)||1, px=-dy/L*4.5, py=dx/L*4.5; for(let i=0;i<n;i++){ const o=i-(n-1)/2; s+=`<line x1="${x1+px*o}" y1="${y1+py*o}" x2="${x2+px*o}" y2="${y2+py*o}" stroke="${c}" stroke-width="${sw}"/>`; } return s; };
 const BLEN=(a,b)=>(RAD[a]||15)+(RAD[b]||15)+12;
 /* a small molecule drawn at (cx,cy): diatomic [a,b,n] or bent water */
@@ -29767,26 +29780,26 @@ const list=l=>l.map(([b,n])=>`${n>1?n+" × ":""}${b} (${BM.BE[b]} kJ)`).join(" +
 const molBox=m=> m==="H2O"?{w:84,dn:42,up:21} : m==="CO2"?{w:2*BLEN("C","O")+34,dn:17,up:17} : m==="CH4"?{w:2*BLEN("C","H")*.85+26,dn:BLEN("C","H")*.85+13,up:BLEN("C","H")*.85+13} : {w:BLEN(m[0],m[1])+RAD[m[0]]+RAD[m[1]],dn:Math.max(RAD[m[0]],RAD[m[1]]),up:Math.max(RAD[m[0]],RAD[m[1]])};
 const row=(ms,gap=16)=>{ const bx=ms.map(molBox); return {bx,w:bx.reduce((t,b)=>t+b.w,0)+gap*(ms.length-1),up:Math.max(...bx.map(b=>b.up+b.dn))}; };
 const putRow=(ms,x0,yLine,gap=16)=>{ const R_=row(ms,gap); let s="", x=x0; ms.forEach((m,i)=>{ const b=R_.bx[i]; s+=molS(x+b.w/2,yLine-8-b.dn,m); x+=b.w+gap; }); return s; };
-BM.figSteps=function(k,o={}){ const r=BM.RX[k], {brk,frm,dH}=BM.sums(k), H=o.H||400;
+BM.figSteps=function(k,o={}){ const r=BM.RX[k], {brk,frm,dH}=BM.sums(k), W=1050, H=o.H||400, F=16, L=21;
   const atoms=[]; r.react.forEach(m=>{ if(m==="H2O") atoms.push("H","H","O"); else if(m==="CH4") atoms.push("C","H","H","H","H"); else atoms.push(m[0],m[1]); });
-  const RR=row(r.react), PR=row(r.prod), aw=atoms.reduce((t,e)=>t+2*RAD[e]+6,0);
-  const lw=Math.max(170,RR.w+24), pw=Math.max(170,PR.w+24);
-  const xR=70, xB=xR+lw+20, xS=xB+150, xF=xS+Math.max(aw,120)+20, xP=xF+150, xD=xP+pw+16, W=xD+110, F=Math.max(13,Math.round(W*.0118*2)/2);
-  const lo=Math.min(0,dH), hi=brk, top=64, bot=H-60, Y=e=>bot-(e-lo)/(hi-lo)*(bot-top);
-  const yR=Y(0), yA=Y(brk), yP=Y(dH);
-  let s=`<line x1="40" y1="${H-36}" x2="40" y2="22" stroke="${INK}" stroke-width="2.5"/><path d="M34 32L40 20L46 32" fill="none" stroke="${INK}" stroke-width="2.5"/>`+`<text transform="translate(24 ${(H-36+22)/2}) rotate(-90)" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="${F}" font-weight="700" fill="${INK}">Potential energy of the system</text>`;
-  const lvl=(x1,x2,y,lab,c=INK)=>`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${c}" stroke-width="4"/>`+tx((x1+x2)/2,y+F+5,lab,{fs:F,c});
-  s+=lvl(xR,xR+lw,yR,r.rlab+" (reactants)",TEAL)+putRow(r.react,xR+(lw-RR.w)/2,yR);
-  s+=`<line x1="${xS-10}" y1="${yA}" x2="${xS+aw+10}" y2="${yA}" stroke="${GRAY}" stroke-width="3" stroke-dasharray="7 5"/>`+tx(xS+aw/2,yA+F+5,"separate atoms",{fs:F,c:GRAY});
-  let ax=xS; atoms.forEach(e=>{ const rr=RAD[e]; s+=atomS(ax+rr,yA-8-rr,e); ax+=2*rr+6; });
-  s+=`<line x1="${xR+lw}" y1="${yR}" x2="${xB+10}" y2="${yR}" stroke="${GRAY}" stroke-width="1.5" stroke-dasharray="4 4"/><line x1="${xB-10}" y1="${yA}" x2="${xS-10}" y2="${yA}" stroke="${GRAY}" stroke-width="1.5" stroke-dasharray="4 4"/>`;
-  s+=arrow(xB,yR-2,xB,yA+4,EO,3.4,14)+tx(xB+10,(yR+yA)/2-F*.55,"Step 1: break bonds",{fs:F,c:B,a:"start"})+tx(xB+10,(yR+yA)/2+F*.7,`${kj(brk)} kJ absorbed`,{fs:F,c:B,a:"start"});
-  s+=`<line x1="${xS+aw+10}" y1="${yA}" x2="${xF+10}" y2="${yA}" stroke="${GRAY}" stroke-width="1.5" stroke-dasharray="4 4"/><line x1="${xF-10}" y1="${yP}" x2="${xP}" y2="${yP}" stroke="${GRAY}" stroke-width="1.5" stroke-dasharray="4 4"/>`;
-  s+=arrow(xF,yA+2,xF,yP-4,EO,3.4,14)+tx(xF+10,(yA+yP)/2-F*.55,"Step 2: form bonds",{fs:F,c:R,a:"start"})+tx(xF+10,(yA+yP)/2+F*.7,`${kj(frm)} kJ released`,{fs:F,c:R,a:"start"});
-  s+=lvl(xP,xP+pw,yP,r.plab+" (products)",dH<0?R:B)+putRow(r.prod,xP+(pw-PR.w)/2,yP);
-  if(o.dh!==false){ const c=dH<0?R:B; s+=`<line x1="${xR+lw}" y1="${yR}" x2="${xD+6}" y2="${yR}" stroke="${GRAY}" stroke-width="1.5" stroke-dasharray="5 4"/>`;
-    s+=arrow(xD,yR,xD,yP+(dH<0?-2:2),EO,3,11)+tx(xD+8,(yR+yP)/2-F*.25,"ΔH =",{fs:F,c,a:"start"})+tx(xD+8,(yR+yP)/2+F,`${sgn(dH)} kJ`,{fs:F,c,a:"start"}); }
-  s+=tx(W/2,H-10,"(Not to scale)",{fs:F-1,c:GRAY,w:500});
+  const RR=row(r.react,8), PR=row(r.prod,8), aw=atoms.reduce((t,e)=>t+2*RAD[e]+6,-6), lw=Math.max(190,RR.w+10), pw=Math.max(190,PR.w+10);
+  /* reactants, step 1, the separate atoms, step 2, products and ΔH go from left to right. The atoms may stand over the words of a step */
+  const x0=44, xR=x0+10, xB=xR+lw+18, xD=W-100, xP=xD-12-pw, /* the words of step 2 may stand above the products */ xF=Math.max(xP-186,Math.min(xP-20,xB+185)), mid=(xB+xF)/2, a1=Math.min(xB-10,mid-aw/2), a2=Math.max(xF+10,mid+aw/2);
+  const lo=Math.min(0,dH), hi=brk, top=76, bot=H-64, Y=e=>bot-(e-lo)/(hi-lo)*(bot-top), yR=Y(0), yA=Y(brk), yP=Y(dH), cP=dH<0?R:B;
+  let s=`<line x1="${x0-6}" y1="${H-36}" x2="${x0-6}" y2="14" stroke="${INK}" stroke-width="2.5"/><path d="M${x0-12} 24L${x0-6} 12L${x0} 24" fill="none" stroke="${INK}" stroke-width="2.5"/>`+`<text transform="translate(22 ${(H-36+14)/2}) rotate(-90)" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="${F}" font-weight="700" fill="${INK}">Potential energy of the system</text>`;
+  const lines=(x,y,ls,c,a)=>ls.map((l,i)=>tx(x,y+i*L,l,{fs:F,c,a})).join(""), dash=(x1,x2,y)=>`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${GRAY}" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+  const lvl=(x,w,y,lab,c)=>`<line x1="${x}" y1="${y}" x2="${x+w}" y2="${y}" stroke="${c}" stroke-width="4"/>`+tx(x+w/2,y+F+7,lab,{fs:F,c});
+  if(o.dh!==false) s+=dash(xR+lw,xD+8,yR); else s+=dash(xR+lw,xB+10,yR);
+  s+=lvl(xR,lw,yR,r.rlab+" (reactants)",TEAL)+putRow(r.react,xR+(lw-RR.w)/2,yR,8);
+  s+=`<line x1="${a1}" y1="${yA}" x2="${a2}" y2="${yA}" stroke="${GRAY}" stroke-width="3" stroke-dasharray="7 5"/>`+tx(mid,yA-52,"separate atoms",{fs:F,c:GRAY});
+  let ax=mid-aw/2; atoms.forEach(e=>{ s+=atomS(ax+RAD[e],yA-8-RAD[e],e); ax+=2*RAD[e]+6; });
+  s+=dash(xF-10,xP,yP);
+  const y1=(yR+yA)/2, y2=(yA+Math.min(yP,yR))/2;
+  s+=arrow(xB,yR-2,xB,yA+4,EO,3.4,14)+lines(xB+12,y1-4,["Step 1: break bonds",`${kj(brk)} kJ absorbed`],B,"start");
+  s+=arrow(xF,yA+2,xF,yP-4,EO,3.4,14)+lines(xF+12,y2-4,["Step 2: form bonds",`${kj(frm)} kJ released`],R,"start");
+  s+=lvl(xP,pw,yP,r.plab+" (products)",cP)+putRow(r.prod,xP+(pw-PR.w)/2,yP,8);
+  if(o.dh!==false) s+=arrow(xD,yR,xD,yP+(dH<0?-2:2),EO,3,11)+lines(xD+10,(yR+yP)/2-3,["ΔH =",`${sgn(dH)} kJ`],cP,"start");
+  s+=tx(W/2,H-8,"(Not to scale)",{fs:15,c:GRAY,w:500});
   return svg(W,H,s,`Energy diagram for ${r.name}: breaking the reactant bonds absorbs ${brk} kilojoules and raises the system to separate atoms; forming the product bonds releases ${frm} kilojoules; overall delta H is ${dH} kilojoules.`); };
 
 /* ---------- Figure: simplified PE diagrams (his Model 6 style), exothermic and endothermic side by side ---------- */

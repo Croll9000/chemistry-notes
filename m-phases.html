@@ -7,7 +7,7 @@
 <title>Temperature & Phases of Matter</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=f8d4a934d7">
+<link rel="stylesheet" href="site.css?v=af871f1993">
 <link rel="stylesheet" href="folds.css?v=92e7c65e8c">
 <link rel="stylesheet" href="boxes.css?v=ea099599a5">
 </head>
@@ -294,11 +294,11 @@ canvas.sim{width:100%;max-width:520px;height:auto;background:#fff;border:1px sol
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=50abad538a"></script>
+<script src="site.js?v=c2d6b5095b"></script>
 <script src="title-cards.js?v=8562fa008f"></script>
 <script src="folds.js?v=f36ff6a8d5"></script>
 <script src="scale.js?v=37b4e2c0a3"></script>
-<script src="curve.js?v=257e9021c7"></script><script src="controls.js?v=ccdbb3d395"></script>
+<script src="curve.js?v=662e367e7d"></script><script src="controls.js?v=ccdbb3d395"></script>
 <script>(function(){
 
 const A=AS, U=A.U1;
@@ -519,22 +519,7 @@ A.$("#highT").innerHTML=`<div style="display:flex;gap:10px;align-items:center">$
 })();
 
 
-A.$("#imf-art").innerHTML=(()=>{
-  /* intermolecular forces are drawn as dotted lines stretching from one molecule to the next (never solid lines or arrows) */
-  const bl=(x1,y1,x2,y2,n=1)=>{ let o=""; const d=Math.hypot(x2-x1,y2-y1), nx=-(y2-y1)/d, ny=(x2-x1)/d; for(let k=0;k<n;k++){ const f=(k-(n-1)/2)*6; o+=`<line x1="${x1+nx*f}" y1="${y1+ny*f}" x2="${x2+nx*f}" y2="${y2+ny*f}" stroke="#1b2328" stroke-width="3"/>`; } return o; }, water=(x,y)=>bl(x,y,x+41,y+30)+bl(x,y,x+41,y-30)+U.atom(x,y,26,"O")+U.atom(x+41,y+30,17,"H")+U.atom(x+41,y-30,17,"H"), oxy=(x,y)=>bl(x,y,x+60,y,2)+U.atom(x,y,24,"O")+U.atom(x+60,y,24,"O");
-  /* evenly spaced dots: the same gap between every pair of dots, and the same half-gap at each end */
-  const dl=(x1,y1,x2,y2,r,gap)=>{ const L=Math.hypot(x2-x1,y2-y1), n=Math.max(2,Math.round(L/gap)), st=L/n; let o=""; for(let i=0;i<n;i++){ const f=(i+.5)*st/L; o+=`<circle cx="${(x1+(x2-x1)*f).toFixed(1)}" cy="${(y1+(y2-y1)*f).toFixed(1)}" r="${r}" fill="#1b2328"/>`; } return o; };
-  const dots=(x1,x2,y,strong)=>dl(x1,y,x2,y,strong?2.6:1.5,strong?10:9).replace(/#1b2328/g,A.U4.IMFSTY.ldf.c);
-  const y=100;
-  const left=oxy(70,y)+oxy(262,y)+dots(160,232,y,false);
-  /* from a hydrogen of the left molecule to the oxygen of the right molecule (edge to edge) */
-  const hx=601, hy=y-30, ox=700, oy=y, L=Math.hypot(ox-hx,oy-hy), ux=(ox-hx)/L, uy=(oy-hy)/L;
-  const hbond=dl(hx+ux*19,hy+uy*19,ox-ux*29,oy-uy*29,2.6,10).replace(/#1b2328/g,A.U4.IMFSTY.hb.c);
-  const right=water(560,y)+water(700,y)+hbond;
-  return `<svg width="900" height="210" viewBox="0 0 900 210" role="img" aria-label="Weaker attractions: two oxygen molecules far apart joined by a thin dotted line. Stronger attractions: two water molecules close together joined by a thick dotted line." style="max-width:100%;height:auto">
-   ${T(200,32,"Weaker attractions",{fs:19,c:"#005ea3"})}${left}${T(200,166,"Oxygen (O₂) molecules",{fs:15,fw:700})}${T(200,188,"thin dotted line: weak attraction, particles spread apart",{fs:13,fw:500})}
-   <line x1="450" y1="20" x2="450" y2="196" stroke="#c8d3d8" stroke-width="2"/>
-   ${T(660,32,"Stronger attractions",{fs:19,c:"#c40000"})}${right}${T(660,166,"Water (H₂O) molecules",{fs:15,fw:700})}${T(660,188,"thick dotted line: stronger attraction, particles held closer",{fs:13,fw:500})}</svg>`; })();
+A.partsArt(A.$("#imf-art"),()=>A.U7.u1imf(),()=>[0,384].map(x=>[A.U7.u1imf(true),[x,0,376,230]]));
 
 /* lab questions: what each lab showed */
 A.QSet(A.$("#lq-thermo"),[{"type": "mc", "stem": "As the thermometer’s temperature was raised, the gas particles", "choices": ["moved more slowly", "moved faster", "moved closer together and stopped", "changed into a different substance"], "ans": 2, "explain": "A higher temperature means a higher average kinetic energy: faster particles."}],{id:"lq-thermo",title:"Lab Questions"});
