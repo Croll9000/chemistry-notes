@@ -7,7 +7,7 @@
 <title>Atoms & Elements</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=9ef922f383">
+<link rel="stylesheet" href="site.css?v=06fb1cc8f7">
 <link rel="stylesheet" href="folds.css?v=59ff10f625">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
@@ -159,7 +159,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=8da510d88b"></script>
+<script src="site.js?v=737a37d9ab"></script>
 <script src="title-cards.js?v=24842320a0"></script>
 <script src="folds.js?v=806e9dbe02"></script>
 <script>(function(){
@@ -241,7 +241,7 @@ A.$("#sym-art").innerHTML=`<div style="display:flex;gap:12px;align-items:center;
   A.$("#pt-host").insertAdjacentHTML("afterbegin",`<div class="fpt-key" style="margin:0 0 6px"><span><i style="background:${U.KIND_BG.metal}"></i>Metals</span><span><i style="background:${U.KIND_BG.metalloid}"></i>Metalloids</span><span><i style="background:${U.KIND_BG.nonmetal}"></i>Nonmetals</span><span><b class="stair"></b>Staircase line (metals are to the left)</span></div>`);
   function card(){
     const e=A.EL[sel], Z=sel, k=U.kind(Z), st=U.state(Z);
-    A.$("#pt-card").innerHTML=`<div class="elcard">${U.simpleBohr(Z,Z>36?240:220)}<div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">${elbox(Z,true)}<div style="display:flex;flex-direction:column;gap:4px;color:var(--ink)"><h3 style="font-size:22px">${e.name}</h3><span><b>Atomic number:</b> ${Z} <span class="muted">(${Z} proton${Z>1?"s":""} in every atom)</span></span><span><b>Type:</b> ${k}${U.radioactive(Z)?" · radioactive":""}</span><span><b>Phase at room temperature:</b> ${st}${U.DIATOMIC.has(Z)?` · found as ${e.sym}<sub>2</sub> molecules (diatomic)`:""}</span></div></div><div class="callout" style="max-width:none">${U.factFor(Z)}</div><p class="muted" style="font-size:14px">The center of the model shows the element’s protons (blue). Count them: the number of protons is the atomic number, and it is different for every element. The red particles around the center are electrons (more in Unit 2).</p></div></div>`;
+    A.$("#pt-card").innerHTML=`<div class="elcard">${U.simpleBohr(Z,Z>36?240:220)}<div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">${elbox(Z,true)}<div style="display:flex;flex-direction:column;gap:4px;color:var(--ink)"><h3 style="font-size:22px">${e.name}</h3><span><b>Atomic number:</b> ${Z} <span class="muted">(${Z} proton${Z>1?"s":""} in every atom)</span></span><span><b>Type:</b> ${k}${U.radioactive(Z)?" · radioactive":""}</span><span><b>Phase at room temperature:</b> ${st}${U.DIATOMIC.has(Z)?` · found as ${e.sym}<sub>2</sub> molecules (diatomic)`:""}</span></div></div><div class="callout" style="max-width:none">${U.factFor(Z)}</div><p class="muted" style="font-size:14px">The center of the model shows the element’s protons (blue). Count them: the number of protons is the atomic number, and it is different for every element. The particles around the center (red) are electrons (more in Unit 2).</p></div></div>`;
   }
   pt.select(sel); card();
 })();

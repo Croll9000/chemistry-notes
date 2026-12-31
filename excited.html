@@ -7,7 +7,7 @@
 <title>Ground/Excited States</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=9ef922f383">
+<link rel="stylesheet" href="site.css?v=06fb1cc8f7">
 <link rel="stylesheet" href="folds.css?v=59ff10f625">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
@@ -69,7 +69,7 @@
 <p>Electrons can absorb energy from their surroundings in the form of light or heat. After absorbing this energy, they move into a <span class="kr">higher energy level</span>. This is referred to as an <span class="kr">excited state</span>.</p>
       <ul><li><span class="def">Excited State</span> – A configuration in which electrons occupy <span class="fixed" data-orig="high energy levels than the ground state" data-why="Comparative: higher.">higher energy levels</span> than the ground state.</li></ul>
       <div class="center" id="x-art"></div>
-      <div class="center"><div class="callout">Notice how after absorbing light (energy) an electron in the 2<sup>nd</sup> energy level “jumped” into the 3<sup>rd</sup> energy level (light teal glow). The dotted circle shows the spot it left. This means that the atom/electron are in an excited state. They possess more energy than they did in the ground state.</div></div>
+      <div class="center"><div class="callout">Notice how after absorbing light (energy) an electron in the second energy level “jumped” into the third energy level (light teal glow). The dotted circle shows the spot it left. This means that the atom/electron are in an excited state. They possess more energy than they did in the ground state.</div></div>
       <p class="added muted" style="padding:4px 6px">An excited state has the same total number of electrons as the ground state. Only their arrangement changes. At least 1 electron is in a higher level than it needs to be.</p>
     </div>
   </section>
@@ -149,7 +149,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=8da510d88b"></script>
+<script src="site.js?v=737a37d9ab"></script>
 <script src="title-cards.js?v=24842320a0"></script>
 <script src="folds.js?v=806e9dbe02"></script>
 <script src="particle-kit.js?v=5c6f16656c"></script>
@@ -162,7 +162,7 @@ A.PTExplorer(A.$("#gs-host"),{modes:["shell"],mode:"shell",start:12,spdf:false})
 const arrowLbl=(t,c="#0070C0")=>`<div class="col" style="font-weight:700;color:var(--ink);font-size:14px;gap:2px"><svg width="74" height="38" viewBox="0 0 74 38"><path d="M2 13h46V2l24 17-24 17V25H2z" fill="${c}" stroke="#000" stroke-width="1.2"/></svg>${t}</div>`;
 A.$("#hero").innerHTML=A.bohrSVG({p:12,n:12,shells:[2,7,3],size:250,ghost:{shell:1},jumpTo:{shell:2,idx:2},watch:(i,j)=>i===2&&j===2})+`<div style="font-size:24px;font-weight:700;color:var(--ink)">2-7-3<br><span class="muted" style="font-size:14px;font-weight:600">excited magnesium</span></div>`;
 A.$("#g-art").innerHTML=A.bohrSVG({p:12,n:12,shells:[2,8,2],size:280})+A.iso({A:24,Z:12,sym:"Mg",cls:"mid"})+`<i class="math">Ground state configuration: 2-8-2</i>`;
-/* excited state: a photon hits one 2nd-level electron (light teal glow), which jumps to the 3rd level */
+/* excited state: a photon hits one 2nd-level electron (light teal glow), which jumps to the third level */
 (function(){
   const S=240, W=330, H=260, oy=H-S-4;
   const g=A.bohrGeom({p:12,n:12,shells:[2,8,2],size:S});
@@ -419,8 +419,8 @@ function wavy(x1,y1,x2,y2,col,amp=6,wl=26){ const dx=x2-x1, dy=y2-y1, L=Math.hyp
     if(kind==="g"){ why=`${A.EL[Z].name} has ${Z} electrons and they fill the lowest levels: ${A.shellStr(gs)}.`; }
     else if(kind==="x"){ let from; do{ from=A.rand(0,s.length-1); }while(s[from]===0); const up=A.rand(1,2); s[from]--; while(s.length<=from+up) s.push(0); s[from+up]++; why=`Still ${Z} electrons, but one is in a higher level than in the ground state (${A.shellStr(gs)}).`; }
     else {
-      if(Math.random()<.5 && s.length>=2){ const k=s.length===2?Math.min(1,Z-9):1; s=[2,9].concat(Z-11>0?[Z-11]:[]); if(Z<11) return make(); why="The 2nd energy level can hold only 8 electrons."; }
-      else { s[0]=3; s[s.length-1]-=1; if(s[s.length-1]<0) return make(); why="The 1st energy level can hold only 2 electrons."; }
+      if(Math.random()<.5 && s.length>=2){ const k=s.length===2?Math.min(1,Z-9):1; s=[2,9].concat(Z-11>0?[Z-11]:[]); if(Z<11) return make(); why="The second energy level can hold only 8 electrons."; }
+      else { s[0]=3; s[s.length-1]-=1; if(s[s.length-1]<0) return make(); why="The first energy level can hold only 2 electrons."; }
     }
     while(s.length>1&&s[s.length-1]===0) s.pop();
     if(s.reduce((a,b)=>a+b,0)!==Z) return make();
