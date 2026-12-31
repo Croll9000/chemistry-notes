@@ -91,3 +91,5 @@
 @media(max-width:760px){.ct-rows{grid-template-columns:1fr 1fr}.ct-eq{font-size:18px}.ct-eq .rl-b{min-width:66px}}
 /* order-lab.js */
 .ol-g{cursor:crosshair;touch-action:none;border-radius:8px}.ol-g:focus-visible{outline:3px solid #0e5f72}.ol-r{font-size:17px;font-weight:600;margin:4px 0}.kog-c.ol-bad{border-color:#c40000}.ol-x .rl-b{min-width:84px}
+/* shift-lab.js: on a phone the tools fit under the cylinder, so that a tool can reach it */
+@media(max-width:620px){.sh-tools.sh-tools{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.sh-tools .lv-tool{padding:4px 2px;font-size:14px;line-height:1.2}.sh-tools .lv-tool:only-child{grid-column:1/-1;justify-self:center;padding:6px 14px}.sh-tools .lv-tool svg{max-height:52px}}

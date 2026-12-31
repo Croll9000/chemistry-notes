@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=757c2a26db">
 <link rel="stylesheet" href="folds.css?v=2d6c02312e">
-<link rel="stylesheet" href="activity-levels.css?v=ed3e0e2bd9">
+<link rel="stylesheet" href="activity-levels.css?v=9de0466295">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
 <body>
@@ -206,14 +206,14 @@
 <script>window.SITE_MODE="gsites";</script>
 <script src="site.js?v=ab2fbe2032"></script>
 <script src="title-cards.js?v=de509d7948"></script>
-<script src="folds.js?v=168e55ef28"></script><script src="activity-levels.js?v=e0d5a922e3"></script><script src="equil-activities.js?v=9da772ef96"></script>
+<script src="folds.js?v=168e55ef28"></script><script src="activity-levels.js?v=e0d5a922e3"></script><script src="shift-lab.js?v=5063c003a3"></script>
 <script>(function(){
 
 const A=AS, G=A.U8, T=A.U7, S=A.U6, L=A.U0, P=A.U3, INK="#1b2328";
 const K=A.U10, E=A.EQ;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${E.seesaw(-9,{left:"reactants",right:"products",shift:"right"})}</div>`;
 A.$("#ss-art").innerHTML=`<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">${[[0,"1. At equilibrium: balanced",{}],[-10,"2. A stress (add reactant)",{}],[-4,"3. The system shifts right",{shift:"right"}],[0,"4. A new equilibrium",{}]].map(([t,l,o])=>`<figure style="margin:0;width:200px;text-align:center">${E.seesaw(t,Object.assign({left:"reactants",right:"products",fs:20},o))}<figcaption style="font-size:14px;font-weight:600">${l}</figcaption></figure>`).join("")}</div>`;
-A.EQUIL.shift(A.$("#shift-host"));
+A.SHIFTLAB(A.$("#shift-host"));
 E.IonEq(A.$("#ci-host"),{mode:"common"}); E.HaberPlant(A.$("#hp-host")); K.LeChat(A.$("#hb-host")); E.ShiftGame(A.$("#sg-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "A change in concentration, temperature or pressure is a ___.", "a": "stress"}, {"s": "Adding a reactant shifts the equilibrium to the ___.", "a": "right"}, {"s": "Raising the pressure shifts toward the side with ___ moles of gas.", "a": "fewer"}, {"s": "Adding an ion already in the equilibrium is the ___ ion effect.", "a": "common"}]);
 A.QSet(A.$("#qs"),[
