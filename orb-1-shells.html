@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Shells, Subshells and Orbitals</title>
+<title>Energy Levels, Subshells and Orbitals</title>
 <style>
 :root{
   --ink:#1d2433; --muted:#566074; --line:#d4dbe3; --bg:#ffffff; --panel:#f3f8fa;
@@ -47,7 +47,7 @@ select{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid #b9c1cf;
 .big{font-size:1.35rem}
 .small{font-size:.92rem;color:var(--muted)}
 table.teal{border-collapse:collapse;background:#fff;font-size:1rem}
-table.teal th{background:var(--teal);color:#fff;font-weight:600;padding:7px 12px;text-align:left}
+table.teal th{background:var(--teal);color:#fff;font-weight:600;padding:7px 12px;text-align:center;vertical-align:middle}
 table.teal td{padding:6px 12px;border-bottom:1px solid #fff}
 table.teal tr:nth-child(odd) td{background:#dcf0f5}
 table.teal tr:nth-child(even) td{background:#eef8fa}
@@ -103,7 +103,7 @@ table.teal tr:nth-child(even) td{background:#eef8fa}
 .grp .lbl{font-size:1.2rem;margin-top:2px;color:var(--ct,#111)}
 .lowhigh{display:flex;justify-content:space-between;font-size:.82rem;color:var(--muted);margin-top:4px}
 
-/* Bohr model */
+/* Bohr Model */
 .bohr .e-new{animation:pop .7s ease-out}
 @keyframes pop{0%{transform:scale(2.2);opacity:.2}100%{transform:scale(1);opacity:1}}
 .bohr .e-new,.bohr circle{transform-box:fill-box;transform-origin:center}
@@ -114,7 +114,7 @@ table.teal tr:nth-child(even) td{background:#eef8fa}
 .zoom>svg{width:100%;max-width:820px;display:block;margin:0 auto}
 @media (max-width:640px){.card.zoom{overflow-x:auto}.zoom>svg{width:680px;max-width:none}} /* on a phone the labels stay readable; swipe sideways */
 table.vs{border-collapse:collapse;width:100%;background:#fff;font-size:1.02rem}
-table.vs th,table.vs td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+table.vs th,table.vs td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}table.vs th{text-align:center;vertical-align:middle}
 table.vs th{background:var(--teal);color:#fff}
 table.vs td:first-child{font-weight:700;background:var(--panel)}
 .explorer{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
@@ -264,20 +264,20 @@ body.gsites .topbar .crumbs,body.gsites .topbar .menu-btn{display:none}body.gsit
 :root{--teal:#8a4fc4;--teal-deep:#7030a0;--teal-ink:#4b1d70;--row:#f4edfb;--row2:#e3d4f3}.snb-pin{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:8px;border:1.5px solid rgba(255,255,255,.7);background:rgba(255,255,255,.16);color:#fff;cursor:pointer;display:grid;place-items:center}.snb-pin:hover,.snb-pin:focus-visible{background:#fff;color:var(--teal-deep)}.fw.snb-win{border:2px solid #1b1b1b;border-radius:6px 12px 12px 6px;width:min(600px,calc(100vw - 16px));height:min(720px,calc(100vh - 80px));min-height:320px}.fw.snb-win .fw-h{background-color:#1d1d1d;background-image:radial-gradient(circle at 20% 30%,rgba(255,255,255,.55) 0 2px,transparent 3px),radial-gradient(circle at 70% 60%,rgba(255,255,255,.45) 0 1.5px,transparent 2.5px),radial-gradient(circle at 45% 80%,rgba(255,255,255,.35) 0 2.5px,transparent 3.5px),radial-gradient(circle at 85% 20%,rgba(255,255,255,.5) 0 1px,transparent 2px);background-size:23px 17px,31px 23px,41px 29px,13px 19px}.fw.snb-win .fw-h b{flex:0 1 auto;background:#fff;color:#1b2328;padding:2px 12px;border-radius:3px;font-family:var(--f-body);font-weight:700;margin-right:auto}.fw.snb-win .fw-b{padding:0;flex:1;min-height:0;display:flex}.snb-host{flex:1;min-height:0;display:flex;width:100%}.snb{flex:1;display:flex;flex-direction:column;min-height:0;background:#f2efe6}.snb-tabs{display:flex;gap:3px;padding:6px 8px 0 46px;flex-wrap:wrap}.snb-tab{border:1px solid #b9b39f;border-bottom:0;border-radius:8px 8px 0 0;padding:5px 10px;font:600 13px var(--f-body);color:#3b3b3b;cursor:pointer;opacity:.85}.snb-tab.t0{background:#fff3a6}.snb-tab.t1{background:#c9f0cf}.snb-tab.t2{background:#cfe3ff}.snb-tab.t3{background:#ffd6e0}.snb-tab.t4{background:#e6d6ff}.snb-tab[aria-selected="true"]{opacity:1;padding-bottom:8px;margin-bottom:-3px;position:relative;z-index:1;box-shadow:0 -2px 4px rgba(0,0,0,.08)}.snb-paper{position:relative;flex:1;min-height:0;overflow:auto;background-color:#fffef9;background-image:linear-gradient(90deg,transparent 43px,#e98a8a 43px,#e98a8a 45px,transparent 45px),repeating-linear-gradient(#fffef9 0 27px,#a9cbe8 27px 28px);background-attachment:local;padding:10px 14px 18px 56px;font-size:16px;font-feature-settings:"lnum" 1;font-family:var(--f-body);color:#1f2a44;line-height:28px}.snb-holes{position:absolute;left:12px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:space-around;pointer-events:none}.snb-holes i{width:16px;height:16px;border-radius:50%;background:#d9d4c4;box-shadow:inset 1px 2px 3px rgba(0,0,0,.35)}.snb-host.full .snb-holes{position:absolute}.snb-pane{display:flex;flex-direction:column;gap:6px}.snb-pane .btn,.snb-how,.snb-hint,.snb-lbl,.snb-tools,.snb-meta,.snb-calc,.snb-step,.snb-giv th small,.status{font-family:var(--f-body)}.snb-how{margin:0;font-size:14px;line-height:22px;color:#4a5257}.snb-hint{font-size:12.5px;color:#5f6b72;line-height:1.4}.snb-lbl{font-size:13px;font-weight:700;color:#4a5257}.snb-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0}.snb-name{display:flex;gap:8px;align-items:baseline}.snb-name label{font-weight:700}.snb-line{flex:1;border:0;border-bottom:1.5px solid #1f2a44;background:transparent;font:inherit;color:inherit;padding:0 4px;min-width:0}.snb-pg{font-size:18px;margin:10px 0 0;color:#0e5f72;text-decoration:underline;text-decoration-color:#40BAD2;text-underline-offset:4px}.snb-ent{position:relative;padding:2px 0 4px;border-bottom:1px dashed transparent}.snb-ent:hover{background:rgba(64,186,210,.06)}.snb-meta{font-size:11.5px;color:#5f6b72;line-height:18px}.snb-txt{white-space:normal;overflow-wrap:anywhere}.snb-tools{display:flex;gap:4px;justify-content:flex-end;opacity:0;transition:opacity .15s}.snb-ent:hover .snb-tools,.snb-ent:focus-within .snb-tools{opacity:1}.snb-tools button{font:600 12px var(--f-body);border:1px solid #cfdde1;background:#fff;border-radius:6px;padding:1px 8px;cursor:pointer;color:#0e5f72}.snb-tools button.sure{background:#c40000;color:#fff;border-color:#c40000}@media (hover:none){.snb-tools{opacity:1}}.snb-empty{color:#5f6b72;font-size:15px}.snb-new{margin-top:6px}.snb-sec{font-size:13px;font-family:var(--f-body);background:#fff3a6;border-radius:6px;padding:0 8px;align-self:flex-start;line-height:24px}.snb-x{border:0;background:transparent;cursor:pointer;font-size:13px;color:#5f6b72}.snb-ta{width:100%;font:inherit;line-height:28px;border:1.5px dashed #9ab3c5;border-radius:6px;background:rgba(255,255,255,.6);color:inherit;padding:0 8px;resize:vertical;box-sizing:border-box}.snb-prev{min-height:0;color:#0e5f72}.snb-ok{color:#00843c;font-family:var(--f-body);font-size:12.5px;font-weight:700}.snb-eq{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;line-height:1.2;vertical-align:middle}.snb-fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 2px}.snb-fr>.snb-n{border-bottom:1.6px solid currentColor;padding:0 4px 2px;display:inline-flex;gap:4px;align-items:center}.snb-fr>.snb-d{padding:2px 4px 0;display:inline-flex;gap:4px;align-items:center}.snb-var{font-style:italic;font-weight:700}.snb-var.unk{color:#c40000}.snb-op{white-space:nowrap}.snb-val{color:#1f4fa0;font-weight:700}.snb-bank{display:flex;flex-direction:column;gap:6px}.snb-bgt{font:700 12px var(--f-body);text-transform:uppercase;letter-spacing:.06em;color:#5f6b72}.snb-cards{display:flex;flex-wrap:wrap;gap:6px}.snb-card{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:1.5px solid #9ab3c5;border-radius:8px;padding:5px 9px;cursor:grab;font:15px var(--f-body);color:#1b2328;touch-action:none;box-shadow:0 1px 0 #cfdde1}.snb-card small{font-size:11px;color:#5f6b72;font-style:normal}.snb-card:hover,.snb-card:focus-visible{border-color:#1f8fa8;background:#effafc}.snb-card.lift{opacity:.4}.snb-ghost{position:fixed;z-index:999;pointer-events:none;box-shadow:0 8px 20px rgba(0,0,0,.25);transform:rotate(-2deg)}.snb-drop{border:2px dashed #9ab3c5;border-radius:10px;min-height:60px;display:flex;align-items:center;justify-content:center;gap:8px;color:#5f6b72;font-family:var(--f-body);font-size:14px;margin-top:4px;position:relative;background:rgba(255,255,255,.55)}.snb-drop.hot{border-color:#00843c;background:#eaf7ee}.snb-drop.full{border-style:solid;border-color:#1f8fa8;background:#fff}.snb-drop .snb-x{position:absolute;top:2px;right:4px}.snb-big{font-size:22px;color:#1b2328;padding:6px}.snb-step{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:14px}.snb-sn{width:22px;height:22px;border-radius:50%;background:#1f8fa8;color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800}.snb-giv{border-collapse:collapse;font-size:15px}.snb-giv th{text-align:left;padding:2px 10px 2px 0;font-weight:400;white-space:nowrap}.snb-giv th small{display:block;font-size:11px;color:#5f6b72;line-height:1.2}.snb-giv td{padding:2px 6px 2px 0}.snb-giv tr.is-unk th .snb-var{color:#c40000}.snb-unk{font:12.5px var(--f-body);color:#4a5257;white-space:nowrap;display:flex;align-items:center;gap:3px}.snb input.snb-gv,.snb input.snb-sub,.snb input.snb-an,.snb input.snb-au{font:16px var(--f-body);width:130px;max-width:100%;border:2px dashed #7a8a90;border-radius:6px;padding:2px 6px;background:#fff;color:#1b2328}.snb input.snb-sub{width:96px;text-align:center}.snb input.snb-au{width:80px}.snb input.snb-gv:disabled{background:#f6e9e9;border-style:solid;border-color:#e2b4b4}.snb-subline{font-size:19px;padding:4px 0}.snb-ansrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:19px}.snb-msg,.snb-xmsg{line-height:1.45}.snb-work{background:rgba(255,255,255,.65);border:1px solid #cfdde1;border-radius:8px;padding:4px 10px;margin:2px 0}.snb-wl{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.snb-wk{font:700 12.5px var(--f-body);color:#5f6b72;min-width:96px}.snb-ans{font-weight:700;border:1.5px solid #1f2a44;padding:0 6px;border-radius:3px}.snb-syms{display:flex;flex-wrap:wrap;gap:4px}.snb-syms button{min-width:32px;height:30px;border:1px solid #9ab3c5;background:#fff;border-radius:6px;font:600 15px var(--f-body);cursor:pointer}.snb-syms button:hover{background:#effafc}.snb-bline{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:60px;background:#fff;border:1.5px solid #9ab3c5;border-radius:8px;padding:6px}.snb-pc{display:inline-flex;align-items:center;gap:2px;position:relative}.snb-pc input{font:17px var(--f-body);width:5ch;min-width:3ch;border:1.5px dashed #9ab3c5;border-radius:5px;padding:1px 4px;text-align:center}.snb-pc.txt input{width:8ch}.snb-pc.sup input{font-size:13px;transform:translateY(-10px)}.snb-pc.sub input{font-size:13px;transform:translateY(10px)}.snb-pc .snb-fr input:first-child{border-bottom:2px solid #1b2328;border-radius:5px 5px 0 0}.snb-pcx{border:0;background:transparent;color:#9aa7ad;cursor:pointer;font-size:11px;padding:0 2px}.snb-bprev{font-size:20px;min-height:40px;display:flex;align-items:center;flex-wrap:wrap}.snb-free{font-size:18px;display:flex;align-items:center;flex-wrap:wrap;line-height:1.3}.snb-calc{max-width:330px;outline:none}.snb-disp{background:#dfeee0;border:2px solid #3c4449;border-radius:8px;padding:6px 10px;display:flex;flex-direction:column;align-items:flex-end;line-height:1.3;margin-bottom:6px}.snb-ex{font-size:13px;color:#4a5257;min-height:18px;word-break:break-all}.snb-va{font-size:24px;font-weight:700;color:#1b2328}.snb-keys{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.snb-keys button{height:38px;border-radius:7px;border:1px solid #9aa7ad;background:#fff;font:600 15px var(--f-body);cursor:pointer;color:#1b2328}.snb-keys button.op{background:#e7f6f9}.snb-keys button.fn{background:#f1f3f4}.snb-keys button.eq{background:#1f8fa8;color:#fff;border-color:#1f8fa8}.snb-keys button:active{transform:translateY(1px)}.snb-exp{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center}.snb-exp .btn{justify-self:start}.snb-file{cursor:pointer}@media (max-width:520px){.snb-exp{grid-template-columns:1fr}}.snb-danger{margin-top:14px}.snb-danger .btn{color:#c40000;border-color:#e2b4b4}.snb-full{max-width:900px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:10px}.snb-full .snb-cover{background-color:#1d1d1d;background-image:radial-gradient(circle at 20% 30%,rgba(255,255,255,.55) 0 2px,transparent 3px),radial-gradient(circle at 70% 60%,rgba(255,255,255,.45) 0 1.5px,transparent 2.5px),radial-gradient(circle at 45% 80%,rgba(255,255,255,.35) 0 2.5px,transparent 3.5px);background-size:23px 17px,31px 23px,41px 29px;border-radius:6px;padding:14px 18px}.snb-full .snb-cover h1{display:inline-block;background:#fff;padding:4px 16px;border-radius:3px;font-family:var(--f-body);font-size:26px}.snb-host.full{border:2px solid #1b1b1b;border-radius:6px;min-height:70vh;overflow:hidden}.snb-host.full .snb-paper{max-height:none}@media print{body.snb-printing>*:not(#snb-print){display:none!important}body.snb-printing #snb-print{display:block;font-family:var(--f-body);color:#000;font-size:12pt;line-height:1.6}#snb-print .snb-ent{break-inside:avoid;margin:0 0 8pt}#snb-print .snb-meta{font-family:var(--f-body);font-size:9pt;color:#555}#snb-print .snb-work{border:1pt solid #999;background:none}}.gls{position:fixed;top:0;left:0;bottom:0;width:min(440px,100vw);background:#fbfdfe;border-right:3px solid var(--teal);box-shadow:8px 0 26px rgba(0,0,0,.18);z-index:1200;display:flex;flex-direction:column;transform:translateX(-105%);transition:transform .25s ease;visibility:hidden}.gls.on{transform:none;visibility:visible}.gls-h{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--teal);color:#fff}.gls-h b{display:inline-flex;gap:8px;align-items:center;font-size:17px}.gls-x{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:8px;height:34px;padding:0 12px;cursor:pointer;font-size:15px;font-weight:600}.gls-x2{margin:8px 14px 12px;padding:10px;border-radius:10px;border:2px solid var(--teal);background:#fff;color:#0d6b7d;font-weight:700;font-size:15px;cursor:pointer}.gls-x2:hover{background:#e8f7fa}.gls-s{padding:10px 14px 4px}.gls-s input{width:100%;box-sizing:border-box;padding:9px 12px;border:2px solid #cfe3ea;border-radius:9px;font:inherit;background:#fff}.gls-n{margin:4px 14px 6px;color:#5f6b72;font-size:13px}.gls-main{flex:1;display:flex;min-height:0}.gls-list{overflow-y:auto;padding:0 10px 30px 14px;flex:1;position:relative}.gls-az{display:flex;flex-direction:column;justify-content:space-between;padding:6px 4px 10px;border-left:1px solid #e3eef2;background:#fff;overflow-y:auto}.gls-az button{background:none;border:0;padding:1px 6px;font:700 11.5px/1.35 var(--f-body);color:var(--teal-deep);cursor:pointer;border-radius:5px}.gls-az button:hover:not(:disabled){background:#e3f5fa}.gls-az button:disabled{color:#c3cdd1;cursor:default}.gls-l{position:sticky;top:0;background:#fbfdfe;color:var(--teal-ink);font-weight:800;font-size:22px;padding:10px 0 4px;border-bottom:2px solid var(--teal);z-index:1;margin-top:6px}.gls-e{margin:10px 0;padding:10px 12px;background:#fff;border:1px solid #e1ebef;border-radius:10px;scroll-margin-top:52px}.gls-e.enr{border-left:4px solid #8f63c9}.gls-e.gls-hl{background:#fff7d6;transition:background .4s}.gls-t{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:16px;font-weight:800;color:#1b2328}.gls-tag{background:#f4edfb;color:#7030a0;border:1px solid #d6c2ee;border-radius:999px;font-size:11px;font-weight:700;padding:1px 8px}.gls-d{margin:4px 0 6px;line-height:1.45;color:#1b2328;font-size:15px}.gls-w{font-size:13px}.gls-w summary{cursor:pointer;color:#5f6b72;font-weight:600;list-style-position:inside}.gls-w[open] summary{margin-bottom:4px}.gls-a{display:block;font-size:13px;color:var(--teal-deep);text-decoration:none;font-weight:600;padding:2px 0 2px 14px}.gls-a span{color:#5f6b72;font-weight:500}.gls-a em{font-style:normal;background:#e3f5fa;border-radius:6px;padding:0 6px;color:var(--teal-ink);font-size:11.5px;margin-left:4px}.gls-a:hover{text-decoration:underline}.def.gls-link{cursor:pointer}.def.gls-link:hover{color:var(--teal-deep)}.gls-flash{outline:3px solid #F28C28;outline-offset:4px;border-radius:10px;transition:outline-color .6s}.gls-n1{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#e3eef0;color:#1b5f6b;font-size:11px;font-weight:700;margin-right:6px;vertical-align:1px}.gls-d2{border-top:1px dashed #d5dee1;padding-top:5px}.gls-src{color:#6b777d;font-size:13px}.ce-eq,.da-eq,.dr-eq,.eb-eq,.en-eq,.fw-eq,.hs-eq,.hs-geq,.hs-dh,.hs-gdh,.hs-net,.id-eq,.id-eq2,.k10-eq,.lr-eq,.nu-eq,.p5-eq,.p5-eqn,.pe-eq,.r5-eq,.rp-eq,.s6-eq,.s6-calc,.s6-frac,.snb-eq,.t7-eq,.t7-eqline,.cx-sym,.cx-frac,.cx-op,.cx-q,.frac,.t7-calc .mth{font-family:var(--f-math);font-style:italic}.ce-eq,.dr-eq,.eb-eq,.en-eq,.hs-eq,.hs-geq,.hs-net,.id-eq,.id-eq2,.k10-eq,.lr-eq,.nu-eq,.p5-eq,.p5-eqn,.r5-eq,.rp-eq,.s6-eq,.snb-eq,.t7-eq{font-family:InterSupSub,Inter,Arial,sans-serif!important;font-style:normal!important}</style>
 </head><body><div class="wrap">
 
-<div class="band"><h1>Shells, Subshells &amp; Orbitals</h1><p>Where exactly are the electrons in an atom?</p></div>
+<div class="band"><h1>Energy Levels, Subshells &amp; Orbitals</h1><p>Where exactly are the electrons in an atom?</p></div>
 
-<p class="explain">According to the <b>modern model of the atom</b>, principal energy levels (<b>shells</b>) are subdivided into smaller regions known as <b>subshells</b>. Subshells are further divided into <b>orbitals</b>, each of which can hold a maximum of <b>2 electrons</b>.</p>
+<p class="explain">According to the <b>modern model of the atom</b>, principal energy levels (<b>energy levels</b>) are subdivided into smaller regions known as <b>subshells</b>. Subshells are further divided into <b>orbitals</b>, each of which can hold a maximum of <b>2 electrons</b>.</p>
 
 <div class="defs">
-  <div class="def"><h3>Electron Shell</h3><b class="term">Electron shell</b> – an electron energy level, numbered <i>n</i> = 1, 2, 3, 4…
-    <ul class="small" style="margin:.4em 0 0;padding-left:1.2em;color:var(--ink)"><li>Shells closer to the nucleus have <b>less</b> energy; shells farther away have <b>more</b>.</li><li>Shell <i>n</i> holds up to 2<i>n</i>² electrons: 2, 8, 18, 32.</li></ul></div>
+  <div class="def"><h3>Energy Level (Electron Shell)</h3><b class="term">Electron shell</b> – an electron energy level, numbered <i>n</i> = 1, 2, 3, 4…
+    <ul class="small" style="margin:.4em 0 0;padding-left:1.2em;color:var(--ink)"><li>Energy levels closer to the nucleus have <b>less</b> energy; energy levels farther away have <b>more</b>.</li><li>Energy level <i>n</i> holds up to 2<i>n</i>² electrons: 2, 8, 18, 32.</li></ul></div>
   <div class="def"><h3>Electron Subshell</h3><b class="term">Electron subshell</b> – a subdivision of an energy level (shell), grouped by energy and shape.
-    <ul class="small" style="margin:.4em 0 0;padding-left:1.2em;color:var(--ink)"><li>Each type gets a letter: <b>s, p, d, f</b>.</li><li>Shell <i>n</i> has <i>n</i> subshells.<ul><li>"<span class="orb">2p</span>" = the p subshell of shell 2</li></ul></li></ul></div>
+    <ul class="small" style="margin:.4em 0 0;padding-left:1.2em;color:var(--ink)"><li>Each type gets a letter: <b>s, p, d, f</b>.</li><li>Energy level <i>n</i> has <i>n</i> subshells.<ul><li>"<span class="orb">2p</span>" = the p subshell of energy level 2</li></ul></li></ul></div>
   <div class="def"><h3>Orbital</h3><b class="term">Orbital</b> – a region within a subshell where electrons are found: the most probable location of finding an electron.
     <ul class="small" style="margin:.4em 0 0;padding-left:1.2em;color:var(--ink)"><li>Each orbital holds a maximum of <b>2 electrons</b>.</li><li>s has 1 orbital, p has 3, d has 5, f has 7.</li></ul></div>
 </div>
 
-<h2>Zooming in: shell → subshell → orbital</h2>
+<h2>Zooming in: energy level → subshell → orbital</h2>
 <div class="card zoom"><svg id="zoom" viewBox="0 0 820 300" role="img" aria-label="A neon atom's second energy level, zoomed in to show the 2p subshell made of three orbitals, then zoomed in again to one 2p x orbital"></svg>
 <p class="small" style="text-align:center;margin-bottom:0">The 2nd energy level of neon contains the 2s and 2p subshells. Zoom in on the 2p subshell and you find three orbitals (2p<sub>x</sub>, 2p<sub>y</sub>, 2p<sub>z</sub>). Zoom in again: one orbital holds up to 2 electrons.</p></div>
 
@@ -291,11 +291,11 @@ body.gsites .topbar .crumbs,body.gsites .topbar .menu-btn{display:none}body.gsit
   <tr><td>Max electrons</td><td>2, 6, 10, or 14</td><td>Always <b>2</b></td></tr>
   <tr><td>In an orbital diagram</td><td>A group of boxes that touch</td><td>One box</td></tr>
 </table></div>
-<div class="note explain" style="flex:1 1 260px;margin:0"><b>Think of an apartment building.</b><br>A <b>shell</b> is a floor. A <b>subshell</b> is one apartment on that floor. An <b>orbital</b> is one bedroom in the apartment, with room for just <b>2</b> people. A p apartment always has 3 bedrooms, so it fits 6 people.</div>
+<div class="note explain" style="flex:1 1 260px;margin:0"><b>Think of an apartment building.</b><br>A <b>energy level</b> is a floor. A <b>subshell</b> is one apartment on that floor. An <b>orbital</b> is one bedroom in the apartment, with room for just <b>2</b> people. A p apartment always has 3 bedrooms, so it fits 6 people.</div>
 </div>
 
 <h2>Explore an energy level</h2>
-<p class="explain"><b>Click a shell</b> on the atom (or a button below it). You will see how that energy level breaks into subshells, and each subshell into orbitals.</p>
+<p class="explain"><b>Click an energy level</b> on the atom (or a button below it). You will see how that energy level breaks into subshells, and each subshell into orbitals.</p>
 <div class="explorer">
   <div class="left"><svg id="rings" viewBox="-164 -178 328 340" role="group" aria-label="Atom with four energy levels"></svg><div class="lvlbtns" id="lvlbtns"></div></div>
   <div class="right"><div class="tree" id="tree"></div></div>
@@ -363,7 +363,7 @@ function fillBoxes(type, count) {
 /* In your notes: "Place 1 electron with a 'spin up' in each orbital of a subshell before pairing them up."
    true = single electrons must be spin up; false = any matching spin is accepted. */
 const SPIN_UP_FIRST = true;
-/* sublevel colors, the same on every page: s red, p blue, d green, f orange. SCT is for words. Energy levels are gray */
+/* subshell colors, the same on every page: s red, p blue, d green, f orange. SCT is for words. Energy levels are gray */
 const SC = { s: '#E00000', p: '#2E75D6', d: '#00B050', f: '#F28C28' };
 const SCT = { s: '#C40000', p: '#005EA3', d: '#00843C', f: '#B45F06' };
 const RING = '#56616a', INK = '#1b2328';
@@ -386,7 +386,7 @@ function obHTML(label, boxes, n, t) {
 function diagramHTML(rows) { return '<div>' + rows.map(r => obHTML(r[0], r[1])).join('') + '</div>'; }
 function shellCounts(cfg) { const sh = []; cfg.forEach(([s, c]) => { const n = +s[0]; sh[n - 1] = (sh[n - 1] || 0) + c; }); for (let i = 0; i < sh.length; i++) sh[i] = sh[i] || 0; return sh; }
 
-/* ===== Bohr model in the style of the class notes ===== */
+/* ===== Bohr Model in the style of the class notes ===== */
 /* nucleus: one proton and one neutron, each with its count (most abundant isotope), like AS.U3.nucleus */
 const MASSNO = [0,1,4,7,9,11,12,14,16,19,20,23,24,27,28,31,32,35,40,39,40,45,48,51,52,55,56,59,58,63,64,69,74,75,80,79,84,85,88,89,90,93,98,97,102,103,106,107,114,115,120,121,130,127,132,133,138,139,140,141,142,145,152,153,158,159,164,165,166,169,174,175,180,181,184,187,192,193,195,197,202,205,208,209,209,210,222,223,226,227,232,231,238];
 function nucleusSVG(Z) {
@@ -418,7 +418,7 @@ function bohrSVG(shells, opts) {
   });
   const Z = shells.reduce((a, b) => a + b, 0);
   h += nucleusSVG(Math.max(Z, opts.nucleusZ || 0), 6);
-  return '<svg class="bohr" viewBox="' + (-ext) + ' ' + (-ext) + ' ' + 2 * ext + ' ' + 2 * ext + '" role="img" aria-label="Bohr model with ' + shells.join('-') + ' electrons">' + h + '</svg>';
+  return '<svg class="bohr" viewBox="' + (-ext) + ' ' + (-ext) + ' ' + 2 * ext + ' ' + 2 * ext + '" role="img" aria-label="Bohr Model with ' + shells.join('-') + ' electrons">' + h + '</svg>';
 }
 
 /* ===== Orbital shapes (flat drawings on x/y/z axes, like the class notes) =====
@@ -644,10 +644,10 @@ function validateBoard(boxes, subs, want, o) {
   const t = subs.reduce((a, s) => a + cnt(s), 0);
   if (t !== want) return o.countMsg ? o.countMsg(t) : (t < want ? 'You placed ' + t + ' electrons. You need ' + want + '. Add ' + (want - t) + ' more.' : 'You placed ' + t + ' electrons, but you need only ' + want + '. Remove ' + (t - want) + '.');
   for (const s of subs) for (const arr of boxes[s]) if (arr.length === 2 && arr[0] === arr[1])
-    return '<b>Pauli exclusion principle:</b> two electrons in the same ' + s + ' orbital have the same spin. No two electrons can be exactly identical, so one must be spin up and the other spin down (↑↓).';
+    return '<b>Pauli Exclusion Principle:</b> two electrons in the same ' + s + ' orbital have the same spin. No two electrons can be exactly identical, so one must be spin up and the other spin down (↑↓).';
   if (o.aufbau !== false) for (let i = 0; i < subs.length; i++) {
     const s = subs[i]; if (cnt(s) < CAP[s[1]]) { const later = subs.slice(i + 1).find(x => cnt(x) > 0);
-      if (later) return '<b>Aufbau principle:</b> the ' + s + ' subshell is not full, but you put electrons in ' + later + ', which is higher in energy. Fill the lowest-energy subshells first.'; }
+      if (later) return '<b>Aufbau Principle:</b> the ' + s + ' subshell is not full, but you put electrons in ' + later + ', which is higher in energy. Fill the lowest-energy subshells first.'; }
   }
   for (const s of subs) {
     const e = cnt(s), k = NORB[s[1]]; if (!e) continue;
@@ -688,7 +688,7 @@ function makeArrowBoard(root, opts) {
   }
   function place(s, i, a) {
     if (locked) return; const arr = boxes[s][i];
-    if (arr.length >= 2) { msg('<div class="fb bad">That orbital already holds 2 electrons. Each orbital can hold a maximum of 2 electrons (Pauli exclusion principle).</div>'); return; }
+    if (arr.length >= 2) { msg('<div class="fb bad">That orbital already holds 2 electrons. Each orbital can hold a maximum of 2 electrons (Pauli Exclusion Principle).</div>'); return; }
     arr.push(a); msg(''); render(); opts.onChange && opts.onChange();
   }
   function setSel(a) { selected = a; root.querySelectorAll('.token').forEach(x => x.classList.toggle('sel', x.dataset.a === a)); }
@@ -745,7 +745,7 @@ const ORD = ['', '1st', '2nd', '3rd', '4th'];
   h += '<text x="135" y="290" text-anchor="middle" font-size="16" font-weight="700">Energy Level (shell)</text><text x="470" y="290" text-anchor="middle" font-size="16" font-weight="700">Subshell</text><text x="700" y="290" text-anchor="middle" font-size="16" font-weight="700">Orbital</text>';
   document.getElementById('zoom').innerHTML = h;
 })();
-/* ---- clickable shells ---- */
+/* ---- clickable energy levels ---- */
 const svg = document.getElementById('rings'); const NS = 'http://www.w3.org/2000/svg';
 function mk(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); (parent || svg).appendChild(e); return e; }
 const RR = { 1: 48, 2: 82, 3: 116, 4: 150 };
@@ -821,7 +821,7 @@ openLevel(2);
 /* ---- questions ---- */
 const quiz = makeQuiz(document.getElementById('quiz'), [
   { q: 'How many orbitals make up a p subshell?', choices: ['1', '2', '3', '6'], answer: 3,
-    hints: { 4: '6 is how many <i>electrons</i> a p subshell holds. How many orbitals hold them?', 1: 'That is an s subshell. Click a shell that has a p subshell.', 2: 'Count the orbitals inside a p subshell group.' },
+    hints: { 4: '6 is how many <i>electrons</i> a p subshell holds. How many orbitals hold them?', 1: 'That is an s subshell. Click an energy level that has a p subshell.', 2: 'Count the orbitals inside a p subshell group.' },
     why: 'A p subshell has 3 orbitals (p<sub>x</sub>, p<sub>y</sub>, p<sub>z</sub>).' },
   { type: 'text', q: 'What is the maximum number of electrons the third energy level (<i>n</i> = 3) can hold?', placeholder: 'Type a number', answerText: '18',
     check: v => { const t = v.trim(); if (!t) return { empty: true }; const ok = +t === 18; return { ok, msg: ok ? '' : 'Click n = 3. Count its orbitals, then remember each orbital holds 2 electrons.' }; },
@@ -844,7 +844,7 @@ const quiz = makeQuiz(document.getElementById('quiz'), [
 const refresh = makeCompletion(document.getElementById('done'), 'ATOM', 'Shells & Orbitals', () => ({
   ready: quiz.allDone(), score: quiz.score(), total: quiz.total, remaining: 'Finish all ' + quiz.total + ' questions to unlock your code.' }));
 </script><script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=8d3a7c6132"></script>
+<script src="site.js?v=50abad538a"></script>
 <script>/* Wrap each h2 section of an orbital page into a notes card (teal tile + body), like the notes pages */
 (function(){
   var wrap=document.querySelector('.wrap'); if(!wrap) return;

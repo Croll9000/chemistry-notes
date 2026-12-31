@@ -3,7 +3,7 @@
    Then students find the molarity of the solution that they made with M = n / V, from their own mass. Every student gets a slightly different mass. */
 (function(){ "use strict"; const A=window.AS, V=A&&A.LV, Q=A&&A.LABEQ; if(!V||!Q||A.MOLARITYLAB) return;
 const {el,tx}=V, INK="#1b2328", ask=q=>`<p class="g-ask">${q}</p>`;
-const K={cu:{f:"CuSO4·5H2O",h:"CuSO<sub>4</sub>·5H<sub>2</sub>O",n:"copper(II) sulfate pentahydrate",M:"249.7",or:[249.7,249.68,249.69,250],col:["#8db9e5","#2f7fd0","#276baf"],sol:[40,120,215],ions:["Cu2","SO4"],w:"Cu²⁺ and SO₄²⁻ ions"},
+const K={cu:{f:"CuSO4·5H2O",h:"CuSO<sub>4</sub>·5H<sub>2</sub>O",n:"copper (II) sulfate pentahydrate",M:"249.7",or:[249.7,249.68,249.69,250],col:["#8db9e5","#2f7fd0","#276baf"],sol:[40,120,215],ions:["Cu2","SO4"],w:"Cu²⁺ and SO₄²⁻ ions"},
  na:{f:"NaCl",h:"NaCl",n:"sodium chloride",M:"58.44",or:[58.4,58.5,58.44,58.443],col:["#ffffff","#f1f3f4","#c9d1d6"],ions:["Na","Cl"],w:"Na⁺ and Cl⁻ ions"},
  kn:{f:"KNO3",h:"KNO<sub>3</sub>",n:"potassium nitrate",M:"101.1",or:[101,101.1,101.11,101.10],col:["#ffffff","#f1f3f4","#c9d1d6"],ions:["K","NO3"],w:"K⁺ and NO₃⁻ ions"}};
 const water=[178,216,242], tint=(k,C)=>{ const c=K[k].sol, u=c?Math.min(1,Math.sqrt(Math.max(0,C)/.45)):0; return "rgb("+water.map((v,i)=>Math.round(c?v+(c[i]-v)*u:v)).join(",")+")"; };
@@ -75,7 +75,7 @@ function bench(host,o){ const S0=K[o.k], ph=V.phone(), W=ph?372:800, fl=o.mL, FW
   const api={S:()=>S,end(l){ S.label=l; draw(); box.querySelector(".ml-tools").hidden=true; $("again").parentNode.hidden=true; },start}; start(); requestAnimationFrame(loop); return api; }
 
 /* the calculation, with the student's own mass */
-const calcQ=(k,g,mL,L1)=>{ const s=K[k], u=(t,u,s,x)=>({t,u,s,...x}); return {ask:"",is:[s.f,s.n],good:"This is the molarity of your solution.",steps:[
+const calcQ=(k,g,mL,L1)=>{ const s=K[k], u=(t,u,s,x)=>({t,u,s,...x}); return {ask:"",is:[s.f,s.n,s.n.replace(" (","(")],good:"This is the molarity of your solution.",steps:[
   {title:"Change grams to moles",start:u(g.toFixed(2),"g",s.f,{n:"mass of the solid"}),factors:[[u("1","mol",s.f),u(s.M,"g",s.f,{or:s.or,n:"molar mass",look:true,miss:"Check the molar mass."})]],want:{u:"mol",s:s.f}},
   ...(L1?[]:[{title:"Change milliliters to liters",start:{t:mLt(mL),u:"mL",n:"volume of the solution"},factors:[[{t:"1",u:"L"},{t:"1000",u:"mL"}]],want:{u:"L"}}]),
   {title:"Find the molarity",formula:"M = n / V",find:"M",vars:{M:{n:"molarity",u:"M",type:["molarity"]},n:{from:0,u:"mol",n:"moles of solute",type:["mol","moles"]},V:L1?{t:Lt(mL),u:"L",n:"volume of the solution",type:["L","liters"]}:{from:1,u:"L",n:"volume of the solution",type:["L","liters"]}}}]}; };

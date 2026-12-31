@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Homework: Gases, Formulas and Limiting Reagents</title>
+<title>Homework: Gases, Formulas and Limiting Reactants</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600;700;800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="hw.css?v=efe81ad64b">
+<link rel="stylesheet" href="hw.css?v=70f3b1e402">
 </head>
 <body>
 <div class="wrap">
-<header class="top"><a class="back" href="homework.html">← All Homework</a><div class="eyebrow">Chemistry Homework</div><h1>Gases, Formulas and Limiting Reagents</h1></header>
+<header class="top"><a class="back" href="homework.html">← All Homework</a><div class="eyebrow">Chemistry Homework</div><h1>Gases, Formulas and Limiting Reactants</h1></header>
 <nav id="nav"></nav>
 <main id="main"></main>
 </div>
@@ -21,11 +21,11 @@ window.SAVE_LINK={key:"hw-formulas-limiting-v1",after:"header.top",
   count:function(s){return [Object.keys(s.q||{}).filter(function(k){return s.q[k].d;}).length,16];},
   pack:function(s){s.last=0;s.t=0;if(s.stu)s.stu={};return s;}};
 </script>
-<script src="save-link.js?v=f545228dd7"></script>
-<script src="particle-base.js?v=01dc02a424"></script>
-<script src="particle-kit.js?v=5b0c49bcbd"></script>
-<script src="particle-builder.js?v=b4e5afb4a5"></script>
-<script src="hw-engine.js?v=081c4d8146"></script>
+<script src="save-link.js?v=e94dddb450"></script>
+<script src="particle-base.js?v=8e66a47a94"></script>
+<script src="particle-kit.js?v=b9caddb880"></script>
+<script src="particle-builder.js?v=cadffead6a"></script>
+<script src="hw-engine.js?v=f085f19aee"></script>
 <script>
 /* Performance expectation: HS-PS1-7, use mathematical representations to support the claim that atoms, and therefore mass, are conserved during a chemical reaction. Part 3 is Enriched.
    Average atomic masses are from the 2025 Reference Tables. Molar masses are never printed before a question is finished. */
@@ -62,7 +62,7 @@ function questions(t){
  w=p(["CO(NH2)2","urea",2],["(NH4)2SO4","ammonium sulfate",2],["Ca(NO3)2","calcium nitrate",2]);
  Q.push(join({id:"Q4",part:2,level:"Easy",topic:"Percent Composition",type:"calc",stem:"Farmers use "+w[1]+", "+f(w[0])+", as a fertilizer because it contains nitrogen. What is the percent by mass of nitrogen in "+w[1]+"?"},
   percent([["N",w[2]]],[[w[0],1]],"nitrogen",[[100*mm("N")/mm(w[0]),"This is the percent for only 1 nitrogen atom. How many nitrogen atoms are in the formula?"]],"Find the mass of all of the nitrogen in 1 mole of the compound. Then divide by the molar mass of the compound.")));
- w=p(["MgSO4","magnesium sulfate heptahydrate",7,"Epsom salt"],["CuSO4","copper(II) sulfate pentahydrate",5,"The blue solid"],["Na2CO3","sodium carbonate decahydrate",10,"Washing soda"]);
+ w=p(["MgSO4","magnesium sulfate heptahydrate",7,"Epsom salt"],["CuSO4","copper (II) sulfate pentahydrate",5,"The blue solid"],["Na2CO3","sodium carbonate decahydrate",10,"Washing soda"]);
  Q.push(join({id:"Q5",part:2,level:"Medium",topic:"Percent Composition",type:"calc",stem:w[3]+" is "+w[1]+", "+M(HW.fm(w[0])+" \u00b7 "+w[2]+HW.fm("H2O"))+". What is the percent by mass of water in this hydrate?"},
   percent([["H2O",w[2]]],[[w[0],1],["H2O",w[2]]],"water",[[100*w[2]*mm("H2O")/mm(w[0]),"The whole is the entire hydrate. Include the mass of the water in the total."],[100*mm("H2O")/(mm(w[0])+mm("H2O")),"This is for only 1 water molecule. The number in front of "+f("H2O")+" tells you how many water molecules there are."],[100*mm("H2O")/(mm(w[0])+w[2]*mm("H2O")),"The part has only 1 water molecule. The number in front of "+f("H2O")+" tells you how many water molecules there are."]],"Find the mass of all of the water in 1 mole of the hydrate. Then divide by the mass of 1 mole of the whole hydrate.")));
  w=p(["C8H18","octane","C4H9",2,"C2H4"],["C6H6","benzene","CH",6,"C3H3"],["N2O4","dinitrogen tetroxide","NO2",2,"NO"]);
@@ -83,22 +83,22 @@ function questions(t){
  w=p([{NO:2,O2:1},{NO2:2},{NO:4,O2:3},{NO2:4,O2:1},["N","O"],"The 4 molecules of {NO} need only 2 molecules of {O2}. They form 4 molecules of {NO2}, and 1 molecule of {O2} is left over."],
      [{N2:1,O2:1},{NO:2},{N2:2,O2:4},{NO:4,O2:2},["N","O"],"The 2 molecules of {N2} need only 2 molecules of {O2}. They form 4 molecules of {NO}, and 2 molecules of {O2} are left over."],
      [{NO:2,O2:1},{NO2:2},{NO:6,O2:2},{NO2:4,NO:2},["N","O"],"The 2 molecules of {O2} react with only 4 molecules of {NO}. They form 4 molecules of {NO2}, and 2 molecules of {NO} are left over."]);
- Q.push({id:"Q9",part:3,level:"Medium",topic:"Limiting Reagents",type:"model",stem:"The Before box shows a mixture of two reactants:"+eqn(w[0],w[1])+"Draw the After box when no more molecules can react.",
+ Q.push({id:"Q9",part:3,level:"Medium",topic:"Limiting Reactants",type:"model",stem:"The Before box shows a mixture of two reactants:"+eqn(w[0],w[1])+"Draw the After box when no more molecules can react.",
   q:{ask:"",tray:w[4],boxes:[{name:"Before",lock:true,start:w[2]},{name:"After",want:w[3]}],arrow:true,conserve:true},ex:w[5].replace(/\{(.*?)\}/g,function(_,x){return f(x);})});
  w=p([{H2:2,O2:1},{H2O:2},"3.0 moles of "+f("H2")+" and 2.0 moles of "+f("O2"),["H2","0.5","O2"],["H2","1.0","O2","The equation does not use equal moles of the reactants. How many moles of {O2} react with 3.0 moles of {H2}?"],["O2","1.0","H2","To use all 2.0 moles of {O2}, 4.0 moles of {H2} are needed. Is there enough {H2}?"],"3.0 moles of {H2} need 1.5 moles of {O2}, so 0.5 mole of {O2} is left over."],
      [{Al:2,Cl2:3},{AlCl3:2},"4.0 moles of "+f("Al")+" and 3.0 moles of "+f("Cl2"),["Cl2","2.0","Al"],["Cl2","1.0","Al","The equation does not use equal moles of the reactants. How many moles of {Al} react with 3.0 moles of {Cl2}?"],["Al","1.0","Cl2","To use all 4.0 moles of {Al}, 6.0 moles of {Cl2} are needed. Is there enough {Cl2}?"],"3.0 moles of {Cl2} need 2.0 moles of {Al}, so 2.0 moles of {Al} are left over."],
      [{Fe:4,O2:3},{Fe2O3:2},"6.0 moles of "+f("Fe")+" and 6.0 moles of "+f("O2"),["Fe","1.5","O2"],["Fe","3.0","O2","Use the mole ratio. How many moles of {O2} react with 6.0 moles of {Fe}?"],["O2","1.5","Fe","To use all 6.0 moles of {O2}, 8.0 moles of {Fe} are needed. Is there enough {Fe}?"],"6.0 moles of {Fe} need 4.5 moles of {O2}, so 1.5 moles of {O2} are left over."]);
  R=function(x){return x.replace(/\{(.*?)\}/g,function(_,y){return f(y);});};
- q=function(x){return f(x[0])+" is the limiting reagent, and "+x[1]+" mol of "+f(x[2])+" is left over.";};
- Q.push({id:"Q10",part:3,level:"Medium",topic:"Limiting Reagents",type:"mc",order:p("1203","3021","2310"),stem:"The balanced equation for a reaction is shown."+eqn(w[0],w[1])+"A container holds "+w[2]+". Which statement describes the reaction when it is complete?",
+ q=function(x){return f(x[0])+" is the limiting reactant, and "+x[1]+" mol of "+f(x[2])+" is left over.";};
+ Q.push({id:"Q10",part:3,level:"Medium",topic:"Limiting Reactants",type:"mc",order:p("1203","3021","2310"),stem:"The balanced equation for a reaction is shown."+eqn(w[0],w[1])+"A container holds "+w[2]+". Which statement describes the reaction when it is complete?",
   ch:[[q(w[3])],[q(w[4]),R(w[4][3])],[q(w[5]),R(w[5][3])],["Both reactants are used up, and nothing is left over.","This happens only when the moles of the reactants match the mole ratio in the equation."]],ex:R(w[6])});
  w=p([{Fe2O3:1,Al:2},{Al2O3:1,Fe:2},["Fe2O3","80.0"],["Al","30.0"],"Fe","80.0 g of "+f("Fe2O3")+" is mixed with 30.0 g of "+f("Al")+"."],
      [{N2:1,H2:3},{NH3:2},["H2","10.0"],["N2","56.0"],"NH3","10.0 g of "+f("H2")+" is mixed with 56.0 g of "+f("N2")+"."],
      [{Mg:2,O2:1},{MgO:2},["Mg","30.0"],["O2","24.0"],"MgO","30.0 g of "+f("Mg")+" is burned in a container that holds 24.0 g of "+f("O2")+"."]);
- [w[2],w[3]].forEach(function(x,i){Q.push({id:"Q"+(11+i),part:3,level:"Hard",topic:"Limiting Reagents",type:"setup",n:3,given:[x[1],"g "+x[0]],want:"g "+w[4],eq:all(w[0],w[1]),units:u(["g","mol"],[x[0],w[4]]),
+ [w[2],w[3]].forEach(function(x,i){Q.push({id:"Q"+(11+i),part:3,level:"Hard",topic:"Limiting Reactants",type:"setup",n:3,given:[x[1],"g "+x[0]],want:"g "+w[4],eq:all(w[0],w[1]),units:u(["g","mol"],[x[0],w[4]]),
   stem:i?"Use the same reaction as Question 11. What mass of "+f(w[4])+", in grams, could form if all "+x[1]+" g of "+f(x[0])+" reacted?":w[5]+eqn(w[0],w[1])+"What mass of "+f(w[4])+", in grams, could form if all "+x[1]+" g of "+f(x[0])+" reacted?"});});
  var big=Number(w[2][1])>Number(w[3][1])?w[2][0]:w[3][0],lim=w[2][0],exc=w[3][0],A=[w[2],w[3]].map(function(x){return HW.test.answer({given:[x[1],"g "+x[0]],want:"g "+w[4],eq:all(w[0],w[1])});});
- Q.push({id:"Q13",part:3,level:"Medium",topic:"Limiting Reagents",type:"mc",order:p("0231","2013","3120"),stem:"Compare your answers to Questions 11 and 12. Which reactant is the limiting reagent?",
+ Q.push({id:"Q13",part:3,level:"Medium",topic:"Limiting Reactants",type:"mc",order:p("0231","2013","3120"),stem:"Compare your answers to Questions 11 and 12. Which reactant is the limiting reactant?",
   ch:[[f(lim)+", because it can form less "+f(w[4])],[f(exc)+", because it can form more "+f(w[4]),"The reaction stops when the first reactant is used up. Does that reactant make the larger or the smaller amount of product?"],big===exc?[f(exc)+", because there are more grams of it","The mass in grams does not show how many moles are in the mixture. Compare how much product each reactant can form."]:[f(exc)+", because there are fewer grams of it","The mass in grams does not show how many moles are in the mixture. Compare how much product each reactant can form."],["Neither, because both reactants are used up","Your answers to Questions 11 and 12 are different, so one reactant is used up first."]],
   ex:f(lim)+" can form only "+M(num(A[0],3)+" g")+" of "+f(w[4])+", but "+f(exc)+" can form "+M(num(A[1],3)+" g")+". "+f(lim)+" is used up first, so the most "+f(w[4])+" that can form is "+M(num(A[0],3)+" g")+"."});
 
@@ -116,9 +116,9 @@ function questions(t){
 }
 var cattle='<h3>Methane from Cattle</h3><p>Cattle, sheep and goats are ruminants. These animals release methane gas, '+f("CH4")+', as they digest grass and other plants. Scientists measure the gas by keeping a cow in a closed chamber and testing the air that comes out.</p><table class="dt" style="min-width:min(330px,100%)"><caption>Methane Produced by 1 Cow in 1 Day</caption><tr><th>Amount</th><th>Volume of '+HW.fm("CH4")+' (L)</th></tr><tr><td>Smallest</td><td>250.</td></tr><tr><td>Largest</td><td>500.</td></tr></table><p>In these questions, the volumes are at STP.</p><p class="src">'+link("https://pubmed.ncbi.nlm.nih.gov/8567486/","Johnson and Johnson, Methane Emissions from Cattle, Journal of Animal Science, 1995")+"</p>";
 HW.start({page:"hw-formulas-limiting",
- intro:"This homework has 16 questions about the volume of a gas, percent composition, formulas and limiting reagents. Have your Reference Tables and a calculator ready, or open them at the top of the page. A correct first try earns full credit, and a correct second try earns half credit. You can round molar masses to the nearest whole number. Your work saves in this browser.",
- parts:[["Gas Volume","At STP, 1 mole of any gas occupies 22.4 L."],["Percent Composition and Formulas","Percent composition compares the mass of one part with the mass of the whole compound."],["Limiting Reagents (Enriched)","The reactant that is used up first is the limiting reagent. It determines how much product can form."],["Methane from Cattle","Base your answers to questions 14 through 16 on the information below and on your knowledge of chemistry.",cattle]],
- topics:{"Gas Volume":["s-molvolume.html","Molar Volume"],"Percent Composition":["s-percent.html","Percent Composition & Hydrates"],"Empirical and Molecular Formulas":["s-empirical.html","Empirical & Molecular Formulas"],"Percents to Formulas":["s-pct-empirical.html","Converting Percent Composition to Empirical Formulas"],"Limiting Reagents":["s-limiting.html","Limiting & Excess Reagents"],"Multistep Conversions":["s-multistep.html","Multistep Conversions"]},
+ intro:"This homework has 16 questions about the volume of a gas, percent composition, formulas and limiting reactants. Have your Reference Tables and a calculator ready, or open them at the top of the page. A correct first try earns full credit, and a correct second try earns half credit. You can round molar masses to the nearest whole number. Your work saves in this browser.",
+ parts:[["Gas Volume","At STP, 1 mole of any gas occupies 22.4 L."],["Percent Composition and Formulas","Percent composition compares the mass of one part with the mass of the whole compound."],["Limiting Reactants (Enriched)","The reactant that is used up first is the limiting reactant. It determines how much product can form."],["Methane from Cattle","Base your answers to questions 14 through 16 on the information below and on your knowledge of chemistry.",cattle]],
+ topics:{"Gas Volume":["s-molvolume.html","Molar Volume"],"Percent Composition":["s-percent.html","Percent Composition & Hydrates"],"Empirical and Molecular Formulas":["s-empirical.html","Empirical & Molecular Formulas"],"Percents to Formulas":["s-pct-empirical.html","Converting Percent Composition to Empirical Formulas"],"Limiting Reactants":["s-limiting.html","Limiting & Excess Reactants"],"Multistep Conversions":["s-multistep.html","Multistep Conversions"]},
  questions:questions});
 })();
 </script>

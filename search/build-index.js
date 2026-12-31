@@ -16,7 +16,7 @@ const serve=()=>new Promise(r=>{ const s=http.createServer((q,a)=>{ const f=path
 /* runs inside the page */
 function read(){
   const clean=s=>s.replace(/[\u200b\u00ad]/g,"").replace(/\s+/g," ").replace(/ ([,.;:)])/g,"$1").trim();
-  const SKIP="figure,.rw,.snb-pin,script,style,svg,button,input,.sr,[aria-hidden=true]";
+  const SKIP="figure,.rw,.snb-pin,script,style,svg,button,input,.sr,[aria-hidden=true],section.lab";
   const text=el=>{ let o=""; el.childNodes.forEach(n=>{
       if(n.nodeType===3) o+=n.nodeValue;
       else if(n.nodeType===1&&!n.matches(SKIP)){ const t=n.tagName.toLowerCase();
@@ -27,7 +27,7 @@ function read(){
   const T=el=>el?clean(text(el)):"";
   const spots=[]; /* [id, heading, writing] for notes, [id, name, "", kind] for activities */
   document.querySelectorAll("section.note,section.lab").forEach(s=>{
-    if(s.parentElement.closest("section.note,section.lab")) return;
+    if(s.parentElement.closest("section.note,section.lab")&&!s.matches(".in-text")) return;
     if(s.matches(".lab")){ const h=T(s.querySelector(".lab-h h3")), k=T(s.querySelector(".lab-h .tag")); if(h) spots.push([s.id,h,"",k||"Activity"]); return; }
     const h2=s.querySelector(".tile h2"); if(!h2) return;
     const id="sec-"+h2.innerHTML.toLowerCase().replace(/<[^>]+>/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");

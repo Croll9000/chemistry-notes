@@ -7,10 +7,10 @@
 <title>Polyatomic Ions</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=757c2a26db">
-<link rel="stylesheet" href="folds.css?v=2d6c02312e">
-<link rel="stylesheet" href="lewis-builder.css?v=45c4422d07">
-<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
+<link rel="stylesheet" href="site.css?v=f8d4a934d7">
+<link rel="stylesheet" href="folds.css?v=92e7c65e8c">
+<link rel="stylesheet" href="lewis-builder.css?v=3be0b650fc">
+<link rel="stylesheet" href="boxes.css?v=ea099599a5">
 </head>
 <body>
 <main class="wrap">
@@ -35,7 +35,7 @@
           <ul><li>Sometimes whole molecules can possess a net charge.</li><li>These are referred to as polyatomic ions.</li></ul></li>
         <li><span class="def">Polyatomic Ions</span> – groups of covalently bonded atoms that possess a charge.</li>
         <li>Polyatomic ions can take part in ionic bonding just like monatomic ions.
-          <ul><li class="added">Monatomic ion – an ion made of a single atom (ex: Na<sup>+</sup>, Cl<sup>−</sup>).</li></ul></li>
+          <ul><li class="added">Monatomic ion – an ion made of a single atom (such as Na<sup>+</sup>, Cl<sup>−</sup>).</li></ul></li>
       </ul>
       <div class="lw-row" id="pi-art"></div>
       <div class="center"><div class="callout">Both ammonium (NH<sub>4</sub><sup>+</sup>) and carbonate (CO<sub>3</sub><sup>2−</sup>) are examples of polyatomic ions. Notice how their structures include covalent bonds (lines) but they possess a net charge.</div></div>
@@ -66,11 +66,11 @@
 <ul>
         <li><span class="def">Oxyanion</span> – a polyatomic ion that contains oxygen and has a negative charge.</li>
         <li>Many oxyanions come in families with the same elements and the same charge but different numbers of oxygen atoms. Their names follow a pattern:
-          <ul><li><b>-ate</b>: the most common form (ex: nitrate, NO<sub>3</sub><sup>−</sup>)</li>
-          <li><b>-ite</b>: one less oxygen than the -ate ion (ex: nitrite, NO<sub>2</sub><sup>−</sup>)</li>
+          <ul><li><b>-ate</b>: the most common form (such as nitrate, NO<sub>3</sub><sup>−</sup>)</li>
+          <li><b>-ite</b>: one less oxygen than the -ate ion (such as nitrite, NO<sub>2</sub><sup>−</sup>)</li>
           <li><b>per- … -ate</b>: one more oxygen than the -ate ion</li>
           <li><b>hypo- … -ite</b>: one less oxygen than the -ite ion</li></ul></li>
-        <li>Adding “hydrogen” to the name adds an H to the formula and makes the charge 1 less negative (ex: carbonate CO<sub>3</sub><sup>2−</sup> → hydrogen carbonate HCO<sub>3</sub><sup>−</sup>).</li>
+        <li>Adding “hydrogen” to the name adds an H to the formula and makes the charge 1 less negative (such as carbonate CO<sub>3</sub><sup>2−</sup> → hydrogen carbonate HCO<sub>3</sub><sup>−</sup>).</li>
       </ul>
       <div class="center" id="oxy-art"></div>
     </div>
@@ -138,10 +138,10 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=8d3a7c6132"></script>
-<script src="title-cards.js?v=de509d7948"></script>
-<script src="folds.js?v=168e55ef28"></script>
-<script src="lewis-builder.js?v=239d6bc43f"></script>
+<script src="site.js?v=50abad538a"></script>
+<script src="title-cards.js?v=8562fa008f"></script>
+<script src="folds.js?v=f36ff6a8d5"></script>
+<script src="lewis-builder.js?v=887ac7cc73"></script>
 <script>(function(){
 
 const A=AS, B=A.U4, L=B.lewis, s=B.sub;
@@ -152,7 +152,7 @@ A.$("#pi-art").innerHTML=`<div class="col" style="gap:6px"><div class="lw-box">$
 
 /* the list from the notes, in the same two-table layout */
 const L1=["ammonium","nitrite","nitrate","sulfite","sulfate","hydrogen sulfate","thiosulfate","oxalate","hydroxide","phosphite","phosphate","hydrogen phosphate","dihydrogen phosphate","peroxide"];
-const L2=["perchlorate","chlorate","chlorite","hypochlorite","bromate","iodate","acetate","carbonate","hydrogen carbonate","chromate","dichromate","permanganate","cyanide","cyanate","thiocyanate","mercury(I)"];
+const L2=["perchlorate","chlorate","chlorite","hypochlorite","bromate","iodate","acetate","carbonate","hydrogen carbonate","chromate","dichromate","permanganate","cyanide","cyanate","thiocyanate","mercury (I)"];
 const cap=n=>n.replace(/(^|\s)\S/g,c=>c.toUpperCase());
 const tbl=list=>`<div class="tbl-wrap"><table class="nt"><tr><th>Name</th><th>Formula</th></tr>${list.map(k=>`<tr><td>${cap(k)}</td><td><b>${B.polyF(k)}</b>${k==="acetate"?`, C<sub>2</sub>H<sub>3</sub>O<sub>2</sub><sup>−</sup>`:""}</td></tr>`).join("")}</table></div>`;
 B.PolyTable(A.$("#poly-tables"),[L1,L2]);
@@ -167,13 +167,13 @@ A.$("#oxy-art").innerHTML=(()=>{ const F=[["Chlorine","Cl",["ClO4","ClO3","ClO2"
 const box=(t,art,note)=>`<div class="ex-box">${t?`<p><b>${t}</b></p>`:""}${art?`<div class="center">${art}</div>`:""}${note?`<p class="muted" style="font-size:14px">${note}</p>`:""}</div>`;
 const big=t=>`<div style="font-size:30px;font-weight:800;color:var(--ink);text-align:center">${t}</div>`;
 A.$("#caoh-art").innerHTML=[
- box("Ex: Calcium hydroxide. Step 1: Write the symbol and charge for each ion.",big(`<span style="color:#005ea3">Ca<sup>2+</sup></span> &nbsp; <span style="color:#c40000">OH<sup>−</sup></span>`),"Hydroxide is a polyatomic ion: OH<sup>−</sup> (given)."),
+ box("Example: Calcium hydroxide. Step 1: Write the symbol and charge for each ion.",big(`<span style="color:#005ea3">Ca<sup>2+</sup></span> &nbsp; <span style="color:#c40000">OH<sup>−</sup></span>`),"Hydroxide is a polyatomic ion: OH<sup>−</sup> (given)."),
  box("Step 2: Balance the charges.",B.rods([{lab:"Ca²⁺",q:2,n:1}],[{lab:"OH⁻",q:-1,n:2}],{U:44}),"1 Ca<sup>2+</sup> (2+) balances 2 OH<sup>−</sup> (2−)."),
  box("Step 3: Write the formula. Use parentheses for more than one OH<sup>−</sup>.",big(`Ca(OH)<sub>2</sub>`),"Not CaOH<sub>2</sub>: that would mean one O and two H atoms.")].join("");
 A.$("#pname-art").innerHTML=[
  box("",big(`<span style="color:#005ea3">Na</span><span style="color:#c40000">NO<sub>3</sub></span>`)+`<p style="text-align:center;font-size:18px;margin:0"><b style="color:#005ea3">sodium</b> <b style="color:#c40000">nitrate</b></p>`,"Sodium has one charge. NO<sub>3</sub><sup>−</sup> is nitrate."),
  box("",big(`<span style="color:#005ea3">(NH<sub>4</sub>)<sub>2</sub></span><span style="color:#c40000">SO<sub>4</sub></span>`)+`<p style="text-align:center;font-size:18px;margin:0"><b style="color:#005ea3">ammonium</b> <b style="color:#c40000">sulfate</b></p>`,"Both ions are polyatomic. The positive ion does not have to be a metal."),
- box("",big(`<span style="color:#005ea3">Fe</span><span style="color:#c40000">(OH)<sub>3</sub></span>`)+`<p style="text-align:center;font-size:18px;margin:0"><b style="color:#005ea3">iron(III)</b> <b style="color:#c40000">hydroxide</b></p>`,"3 OH<sup>−</sup> = 3−, so the one iron ion is 3+.")].join("");
+ box("",big(`<span style="color:#005ea3">Fe</span><span style="color:#c40000">(OH)<sub>3</sub></span>`)+`<p style="text-align:center;font-size:18px;margin:0"><b style="color:#005ea3">iron (III)</b> <b style="color:#c40000">hydroxide</b></p>`,"3 OH<sup>−</sup> = 3−, so the one iron ion is 3+.")].join("");
 
 B.SpotPoly(A.$("#sp-host"));
 B.PolySnap(A.$("#ps-host"));
@@ -185,7 +185,7 @@ A.QSet(A.$("#qs"),[
  {type:"mc",stem:"Which polyatomic ion is found in the compound represented by the formula NaHCO<sub>3</sub>?",choices:["carbonate","hydrogen carbonate","hydrogen sulfate","hydroxide"],ans:2,explain:"HCO₃⁻ is the hydrogen carbonate ion."},
  {type:"mc",stem:"The correct formula for aluminum sulfate is (The sulfate ion is SO<sub>4</sub><sup>2−</sup>.)",choices:["AlSO<sub>4</sub>","Al<sub>2</sub>SO<sub>4</sub>","Al<sub>3</sub>(SO<sub>4</sub>)<sub>2</sub>","Al<sub>2</sub>(SO<sub>4</sub>)<sub>3</sub>"],ans:4,explain:"2 Al³⁺ (6+) balance 3 SO₄²⁻ (6−)."},
  {type:"mc",stem:"In the formula X<sub>2</sub>(SO<sub>4</sub>)<sub>3</sub>, the X represents a metal. What is the charge of the X ion? (The sulfate ion is SO<sub>4</sub><sup>2−</sup>.)",choices:["1+","2+","3+","6+"],ans:3,explain:"3 SO₄²⁻ = 6−. Two X ions share 6+, so each is 3+."},
- {type:"mc",stem:"What is the name of the compound Fe(OH)<sub>2</sub>? (The hydroxide ion is OH<sup>−</sup>.)",choices:["iron hydroxide","iron(I) hydroxide","iron(II) hydroxide","iron(II) oxide"],ans:3,explain:"2 OH⁻ = 2−, so iron is 2+. Iron has more than one charge, so the name needs (II)."},
+ {type:"mc",stem:"What is the name of the compound Fe(OH)<sub>2</sub>? (The hydroxide ion is OH<sup>−</sup>.)",choices:["iron hydroxide","iron (I) hydroxide","iron (II) hydroxide","iron (II) oxide"],ans:3,explain:"2 OH⁻ = 2−, so iron is 2+. Iron has more than one charge, so the name needs (II)."},
  {type:"cr",stem:"Explain why the formula for calcium nitrate is written as Ca(NO<sub>3</sub>)<sub>2</sub> and not CaNO<sub>32</sub>. (The nitrate ion is NO<sub>3</sub><sup>−</sup>.)",parts:["Explanation"],model:["The compound needs two nitrate ions (2 × 1− = 2−) to balance one Ca²⁺ ion. Nitrate is a polyatomic ion that stays together as a unit, so its formula is placed in parentheses with the subscript 2 outside to show there are two NO₃⁻ units. Writing CaNO₃₂ would change the ion’s own subscript."],noCredit:"“Because of parentheses” or “because it is polyatomic” with no mention of needing two nitrate ions to balance the charge."}
 ],{id:"poly"});
 

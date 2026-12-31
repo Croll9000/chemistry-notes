@@ -10,7 +10,7 @@ const setup=(name,x,y)=>{ const it=ART[name]; return {g:at(it,x,y),pt:(n,p,d=[0,
 /* a graph is taller on a narrow screen, so that there is room for labels on it */
 const tall=el=>el.clientWidth&&el.clientWidth<440?450:360;
 L.Q={
- voltaic:{id:"voltaic",ask:"This voltaic cell uses zinc and copper. Label its parts, and show which way the electrons move through the black wire.",src:OS("17-2-galvanic-cells","section 17.2"),
+ voltaic:{id:"voltaic",ask:"This voltaic cell uses zinc and copper. Label its parts, and show which way the electrons move through the black wire.",src:link("https://saylordotorg.github.io/text_general-chemistry-principles-patterns-and-applications-v1.0/s23-01-describing-electrochemical-cel.html","General Chemistry: Principles, Patterns, and Applications, section 19.1"),
   places:[{id:"e",is:"e⁻ →",cap:"Electron flow",what:"the electron flow",hint:"Electrons leave the electrode where oxidation occurs."},
    {id:"an",is:"Anode",what:"the zinc strip",hint:"Zinc is more active than copper, so which metal is oxidized?"},
    {id:"ca",is:"Cathode",what:"the copper strip",hint:"Copper ions gain electrons here. Is that oxidation or reduction?"},
