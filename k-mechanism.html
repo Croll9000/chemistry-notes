@@ -15,7 +15,7 @@
 <body>
 <main class="wrap">
   <section class="hero">
-    <div class="hero-t"><span class="eyebrow">Kinetics · 9 · Enrichment</span><h1>Reaction Mechanisms</h1><p>Enrichment: the elementary steps of a reaction, the intermediates that form along the way and the step that determines the rate.</p>
+    <div class="hero-t"><span class="eyebrow">Kinetics · 9 · Enrichment</span><h1>Reaction Mechanisms</h1><p>Enrichment: the elementary steps of a reaction, the step that determines the rate and the way a catalyst takes part.</p>
     <div class="pe-chips"><span>HS-PS1-5</span><span>SEP: Constructing Explanations</span><span>CCC: Cause and Effect</span></div></div>
     <div class="hero-art" id="hero"></div>
   </section>
@@ -159,6 +159,62 @@
     </div>
   </section>
 
+  <div class="part enr" id="p4" data-short="Catalysts"><div class="pn"><small>Part</small><span>4</span></div><h2>Mechanisms with a Catalyst</h2></div>
+
+  <section class="note enr">
+    <div class="tile"><h2>Mechanism of a Catalyzed Reaction</h2></div>
+    <div class="body">
+      <div class="prose"><p>Although a catalyst is not used up, it does take part in the reaction. <span class="kr">A catalyst reacts in one step and is formed again in a later step.</span> For example, iodide ions (I<sup>−</sup>) are a catalyst for the decomposition of hydrogen peroxide:</p>
+<p class="eq-main">2H<sub>2</sub>O<sub>2</sub>(aq) → 2H<sub>2</sub>O(ℓ) + O<sub>2</sub>(g)</p>
+<p>When iodide ions are present, this reaction takes place in two steps:</p>
+<p class="eq-main">Step 1: H<sub>2</sub>O<sub>2</sub> + I<sup>−</sup> → H<sub>2</sub>O + IO<sup>−</sup><br>Step 2: H<sub>2</sub>O<sub>2</sub> + IO<sup>−</sup> → H<sub>2</sub>O + O<sub>2</sub> + I<sup>−</sup></p>
+<div class="pr-slot" data-fig="0"></div>
+<p>In the first step, an iodide ion takes an oxygen atom from a hydrogen peroxide molecule. This produces water and an IO<sup>−</sup> ion. In the second step, the IO<sup>−</sup> ion reacts with another hydrogen peroxide molecule to produce water, oxygen gas and an iodide ion. The IO<sup>−</sup> ion is an intermediate, and the iodide ion is the catalyst. Since the iodide ion has been formed again, it is able to react with more hydrogen peroxide. This means that a small amount of catalyst can speed up the reaction of a large amount of reactant.</p>
+<p>Each step in the mechanism has its own activated complex. In the first step, a bond between iodine and oxygen begins to form as the O–O bond in hydrogen peroxide breaks. The energy released by the new bond supplies part of the energy needed to break the old one. Thus, <span class="kb">each step has a lower activation energy than the reaction without a catalyst</span>. On a potential energy diagram, the single high hill is replaced by two lower hills. Many diagrams are simplified and show only one lower hill for the reaction with a catalyst.</p>
+<p>Notice that both curves begin and end at the same potential energy. The catalyst changes the pathway, but the reactants and products are still the same substances. Therefore, <span class="kg">the heat of reaction does not change</span>.</p></div><!--/prose-->
+<ul>
+        <li><span class="kr">A catalyst reacts in one step and is formed again in a later step.</span></li>
+        <li>Since the catalyst is formed again, a small amount can speed up the reaction of a large amount of reactant.</li>
+        <li><span class="kb">Each step has its own activated complex and a lower activation energy than the reaction without a catalyst.</span></li>
+        <li><span class="kg">The heat of reaction is the same with or without the catalyst.</span></li>
+      </ul>
+      <div class="t7-fig" id="two-art"></div>
+      <div id="ex2"></div>
+
+    </div>
+  </section>
+
+  <section class="lab enr" id="iod">
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Hydrogen Peroxide and Iodide Ions</h3></div>
+    <div id="iod-host"></div>
+  </section>
+
+  <section class="lab enr" id="fc">
+    <div class="lab-h"><span class="tag t-game">Game</span><h3>Finding the Catalyst</h3></div>
+    <div id="fc-host"></div>
+  </section>
+
+  <section class="lab enr" id="pdc">
+    <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Draw a Two-Step Diagram with a Catalyst</h3></div>
+    <div class="lab-b"><div id="pdc-host"></div></div>
+  </section>
+
+  <section class="note enr">
+    <div class="tile"><h2>Mechanism on a Metal Surface</h2></div>
+    <div class="body">
+      <div class="prose"><p>In a catalytic converter, platinum is a catalyst for the reaction between carbon monoxide and oxygen: 2CO(g) + O<sub>2</sub>(g) → 2CO<sub>2</sub>(g). The reaction between carbon monoxide and oxygen on platinum takes place in four steps:</p>
+<ol><li>CO and O<sub>2</sub> molecules collide with the surface and bond to it.</li><li>The O<sub>2</sub> molecule splits into two oxygen atoms.</li><li>A CO molecule and an oxygen atom that are next to each other combine.</li><li>The CO<sub>2</sub> molecule leaves the surface, and the platinum atoms can be used again.</li></ol>
+<div class="pr-slot" data-fig="0"></div>
+<p>The platinum atoms bond to the reactants in the first step and are free again after the last step. <span class="kr">Like the iodide ion, the platinum is not in the overall equation.</span></p></div><!--/prose-->
+<ul>
+        <li>On a metal surface, the reactants bond to the metal, bonds in the reactants break, new bonds form and the products leave.</li>
+        <li><span class="kr">The metal takes part in the steps, but it is not in the overall equation.</span></li>
+      </ul>
+      <div class="t7-fig" id="sf-art"></div>
+
+    </div>
+  </section>
+
   <section class="lab" id="vocab">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
@@ -170,8 +226,8 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=6a7e423f37"></script>
-<script src="title-cards.js?v=39f09e1727"></script>
+<script src="site.js?v=b59b3a8fbe"></script>
+<script src="title-cards.js?v=2f861a710f"></script>
 <script src="folds.js?v=168e55ef28"></script>
 <script src="work.js?v=0e600ea45c"></script><script>AS.WORK.use()</script>
 <script>(function(){
@@ -180,6 +236,8 @@ const A=AS, S=A.U6, X=A.MECH;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${X.figHero()}</div>`;
 A.$("#many-art").innerHTML=X.figMany(); A.$("#st-art").innerHTML=X.figSteps(); A.$("#pe-art").innerHTML=X.figPE(); A.$("#rt-art").innerHTML=X.figRate(); A.$("#sn-art").innerHTML=X.figStatin();
 S.workedTabs(A.$("#ex1"),[{label:"H₂ + ICl",enr:true,...S.wk("Example: Hydrogen gas reacts with iodine monochloride in two steps. Find the overall equation and the intermediate.<br>Step 1: H<sub>2</sub> + ICl → HI + HCl<br>Step 2: HI + ICl → I<sub>2</sub> + HCl",[["Write all of the reactants on the left and all of the products on the right.", "H<sub>2</sub> + ICl + HI + ICl → HI + HCl + I<sub>2</sub> + HCl"], ["Cancel the substances that appear on both sides.", "HI is on both sides, so it cancels."], ["Combine the substances that remain.", "H<sub>2</sub> + 2ICl → I<sub>2</sub> + 2HCl"], ["Identify the intermediate.", "HI is produced in step 1 and consumed in step 2."]])}]);
+S.workedTabs(A.$("#ex2"),[{label:"H₂O₂ with I⁻",enr:true,...S.wk("Example: Add the two steps to find the overall reaction.",[["Write step 1.", "H<sub>2</sub>O<sub>2</sub> + I<sup>−</sup> → H<sub>2</sub>O + IO<sup>−</sup>"], ["Write step 2.", "H<sub>2</sub>O<sub>2</sub> + IO<sup>−</sup> → H<sub>2</sub>O + O<sub>2</sub> + I<sup>−</sup>"], ["Add everything on the left and everything on the right.", "2H<sub>2</sub>O<sub>2</sub> + I<sup>−</sup> + IO<sup>−</sup> → 2H<sub>2</sub>O + O<sub>2</sub> + IO<sup>−</sup> + I<sup>−</sup>"], ["Cross out what appears on both sides.", "I<sup>−</sup> and IO<sup>−</sup> are on both sides."], ["Write the overall reaction.", "2H<sub>2</sub>O<sub>2</sub> → 2H<sub>2</sub>O + O<sub>2</sub>"]])}]);
+A.$("#two-art").innerHTML=A.CATX.figTwo(); A.$("#sf-art").innerHTML=A.CATX.figSurf(); A.CATX.Iodide(A.$("#iod-host")); A.CATX.FindCat(A.$("#fc-host"));
 X.AddSteps(A.$("#ad-host")); X.Path(A.$("#pa-host")); X.RateLab(A.$("#rl-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "A single step in a reaction mechanism is an ___.", "a": "elementary step"}, {"s": "A substance that is produced in one step and consumed in a later step is an ___.", "a": "intermediate"}, {"s": "The slowest step in a mechanism is the ___.", "a": "rate-determining step"}, {"s": "The series of steps by which a reaction takes place is its ___.", "a": "reaction mechanism"}, {"s": "A substance that is consumed in one step and produced again in a later step is a ___.", "a": "catalyst"}]);
 A.QSet(A.$("#qs"),[
@@ -203,6 +261,12 @@ A.QSet(A.$("#qs"),[
  {two:true,ask:"At high temperatures, nitrogen dioxide and carbon monoxide react in a single collision: {NO2} + {CO} → {NO} + {CO2}. The reaction releases energy. Draw its potential energy diagram and label the activated complex.",type:"exo",hills:1,names:["AC"],good:"Correct. A single collision is one step, so there is one hill and one activated complex."},
  {two:true,ask:"A reaction takes place in two steps.<br>Step 1: A + B → X, activation energy = 155 kJ<br>Step 2: X + B → C, activation energy = 65 kJ<br>The reactants are at 105 kJ, the intermediate X is at 175 kJ and the products are at 45 kJ. Draw the curve and label the intermediate.",type:"exo",hills:2,scale:{max:400,major:50,minor:10},given:true,v:{R:105,P:260,I:175,P2:240,Pr:45},names:["I"],good:"Correct. The peaks are at 105 kJ + 155 kJ = 260 kJ and 175 kJ + 65 kJ = 240 kJ. Step 1 has the greater activation energy, so it is the rate-determining step."}
 ],{key:"pe-builder-k-mechanism"});</script>
+<script>AS.PE.quiz(document.getElementById("pdc-host"),[
+ {two:true,ask:"This curve shows hydrogen peroxide, {H2O2}, breaking down without a catalyst. With iodide ions, {I−}, the reaction takes place in two steps. Add the curve with the catalyst.",start:{main:[200,350,90]},lock:["main"],type:"exo",cat:true,catHills:2,good:"Correct. Each step has its own lower hill, and the reactants and products are still at the same heights."},
+ {two:true,ask:"This diagram shows the same reaction with and without iodide ions. Use arrows to show the activation energy without a catalyst and the activation energy of step 1 with the catalyst.",start:{main:[180,350,80],cat:[180,280,205,250,80]},lock:["main","cat"],type:"exo",cat:true,catHills:2,arrows:["ea","eac1"],good:"Correct. Both are measured from the reactants, and the activation energy of step 1 is smaller."},
+ {two:true,ask:"A student added a curve for a catalyst that gives this reaction a two-step pathway. Find the two mistakes and fix them.",start:{main:[200,320,110],cat:[200,365,225,280,50]},lock:["main"],type:"exo",cat:true,catHills:2,good:"Correct. A catalyst lowers the activation energy. It does not change the products, so ΔH stays the same."},
+ {two:true,ask:"This curve shows one mole of hydrogen peroxide, {H2O2}, breaking down without a catalyst. With iodide ions, the reaction takes place in two steps, and the activation energy of step 1 is 56 kJ. Add the curve with the catalyst, and an arrow for the activation energy of step 1.",src:"Data: Royal Society of Chemistry, Education in Chemistry; Purdue University, Chemical Education Demonstrations.",type:"exo",scale:{max:200,major:50,minor:5},start:{main:[100,175,2]},lock:["main"],v:{R:100,P:175,Pr:2,C:156},cat:true,catHills:2,arrows:["eac1"],good:"Correct. The first peak is at 100 kJ + 56 kJ = 156 kJ. The reactants, the products and ΔH did not change."}
+],{key:"pe-builder-k-catalyst"});</script>
 <script>AS.U3.addSources("k-mechanism");AS.completion(document.querySelector(".wrap"),"k-mechanism");AS.chrome("k-mechanism");</script>
 </body>
 </html>
