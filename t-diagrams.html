@@ -7,7 +7,7 @@
 <title>Phase Diagrams</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=bf2dd75968">
+<link rel="stylesheet" href="site.css?v=402934d4a7">
 <link rel="stylesheet" href="folds.css?v=59ff10f625">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 </head>
@@ -101,8 +101,8 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=23ab90abc7"></script>
-<script src="title-cards.js?v=de509d7948"></script>
+<script src="site.js?v=a9ea1757f0"></script>
+<script src="title-cards.js?v=39f09e1727"></script>
 <script src="folds.js?v=806e9dbe02"></script>
 <script>(function(){
 
@@ -120,7 +120,7 @@ function pd(o={}){ const W=600,H=400, x0=70,y0=340,w=500,h=300, X=t=>x0+t*w, Y=p
     s+=`<rect x="${X(cp[0])}" y="${Y(1)}" width="${X(1)-X(cp[0])}" height="${Y(cp[1])-Y(1)}" fill="#8f63c9" fill-opacity=".14"/><path d="M${X(cp[0])} ${Y(1)}V${Y(cp[1])}H${X(1)}" fill="none" stroke="#7030a0" stroke-width="1.5" stroke-dasharray="5 4"/>`+T.t((X(cp[0])+X(1))/2,Y(.93),"Supercritical",{fs:13.5,c:"#7030a0"})+T.t((X(cp[0])+X(1))/2,Y(.88),"fluid",{fs:13.5,c:"#7030a0"}); }
   else o.letters.forEach(([l,x,y])=>{ s+=`<circle cx="${X(x)}" cy="${Y(y)}" r="13" fill="#fff" stroke="${INK}" stroke-width="2"/>`+T.t(X(x),Y(y)+5,l,{fs:14}); });
   s+=T.t(x0+w/2,y0+34,"Temperature →",{fs:15})+`<text transform="translate(26 ${y0-h/2}) rotate(-90)" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="15" font-weight="700">Pressure →</text>`;
-  if(o.water&&!o.letters) s+=T.t(X(.5),Y(1)-6,"Water (not to scale)",{fs:14,c:"#5f6b72"});
+  if(o.water&&!o.letters) s+=T.t(X(.5),Y(1)-6,"Water (Not to scale)",{fs:14,c:"#5f6b72"});
   return T.svg(W,H+10,s,o.water?"Phase diagram of water":"A phase diagram with solid, liquid and gas regions, the triple point and the critical point"); }
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${pd()}</div>`;
 A.$("#pd-art").innerHTML=T.figPD();

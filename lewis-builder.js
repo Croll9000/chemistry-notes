@@ -423,7 +423,7 @@ AS.DOT.fm=fm;
 const cap=s=>s[0].toUpperCase()+s.slice(1), plural=(n,s)=>`${n} ${s}${n===1?"":"s"}`;
 const around=(S,id)=>ne(byId(S,id))+bondsOf(S,id).reduce((x,b)=>x+b.l*2+b.e,0), /* the charge outside the brackets is the charge of the whole ion. Charges on the atoms inside are formal charges, so they are not counted again */
   chargeOf=(S,g)=>{ const b=brOf(S,g); return b&&b.q?b.q:g.reduce((x,i)=>x+byId(S,i).q,0); }, formal=(S,id)=>{ const a=byId(S,id); return VAL[a.s]-ne(a)-bondsOf(S,id).reduce((x,b)=>x+b.l+b.e/2,0); };
-/* boron, beryllium and aluminum can be stable with fewer than 8 valence electrons. Atoms in period 3 and below can hold more than 8 */
+/* boron, beryllium and aluminum can be stable with fewer than 8 valence electrons. Atoms in Period 3 and below can hold more than 8 */
 const LOW={Be:4,B:6,Al:6,Ga:6,In:6,Sn:6}, HIGH={H:2,He:2,Li:2,Be:8,B:8,C:8,N:8,O:8,F:8,Ne:8};
 function shells(S,g){ const low=[], odd=g.reduce((x,i)=>x+VAL[byId(S,i).s],0)-chargeOf(S,g);
   for(const id of g){ const s=byId(S,id).s, n=around(S,id); if(n>(HIGH[s]||99)) return {ok:false,over:1,bad:[id],msg:`${cap(NAME[s])} has ${n} electrons around it. That is more than its valence shell can hold.`}; if(n<(LOW[s]||(s==="H"||s==="He"?2:8))) low.push([id,s,n]); }

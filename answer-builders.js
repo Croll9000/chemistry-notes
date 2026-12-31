@@ -1,5 +1,5 @@
-/* Answer builders: chemical equations, half-reactions and other ionic equations, nuclear equations, ICE tables and Bohr models.
-   Load after site.js. Bohr models also need particle-kit.js, which has the shared drawing (AS.MODELS.bohr). This file adds its own styles.
+/* Answer builders: chemical equations, half-reactions and other ionic equations, nuclear equations, ICE tables and Bohr Models.
+   Load after site.js. Bohr Models also need particle-kit.js, which has the shared drawing (AS.MODELS.bohr). This file adds its own styles.
    AS.BUILD.quiz(host, questions, {key})       a numbered set of questions. The types can be mixed
    AS.BUILD.ask(host, question, {key, bare, onCheck})   one question, for a lab or a Learning Check. bare: the words of the question are already on the page
    AS.BUILD.pad(host, {q, state, onChange})    only the board
@@ -214,7 +214,7 @@ ICE.free=function(q,S){ const e=eqOf(q.eq), all=e.l.concat(e.r), C=colsOf(q), ha
     const i=C.indexOf(s); if(to[i]!=null) return no(`${fm(k)} has two columns.`,"Each substance gets one column.",["H"+j]); to[i]=j; }
   if(J.length<C.length) return wait("A substance is missing from the table."); C.forEach((_,i)=>ROWS.forEach(([r])=>v[r+i]=S.v[r+to[i]]||"")); const r=this.grade(Object.assign({},q,{heads:0}),{v}); return Object.assign(r,{bad:r.bad.map(f=>f[0]+to[f.slice(1)])}); };
 
-/* ---------- Bohr models: the drawing is AS.MODELS.bohr, the same one as on the periodic tables ---------- */
+/* ---------- Bohr Models: the drawing is AS.MODELS.bohr, the same one as on the periodic tables ---------- */
 const R0=30, STEP=22, MID=195, ringR=i=>R0+STEP*(i+1), CAP=[2,8,18,32,32,32,32], MOST=7, many=(n,w)=>`${n} ${w}${n===1?"":"s"}`;
 const chargeText=c=>c?sign(c).replace(/^([+−])$/,"1$1"):"";
 const BOHR={
@@ -225,7 +225,7 @@ const BOHR={
   /* a second way to change each number, which also works with a keyboard */
   extra(q,S,U){ const row=(f,l,v,a)=>`<div class="bld-ct"><span>${l}</span><button type="button" data-tok data-add="${f}:-1" aria-label="Remove one: ${a}"${v?"":" disabled"}>${MINUS}</button><input data-f="${f}" id="${U.uid}-${f}" value="${v}" inputmode="numeric" maxlength="3" autocomplete="off" data-nofmt data-nomath aria-label="${a}"><button type="button" data-tok data-add="${f}:1" aria-label="Add one: ${a}">+</button></div>`;
     return `<div class="bld-cts">${q.nucleus==="given"?"":row("p","Protons",S.p,"protons")+row("n","Neutrons",S.n,"neutrons")}${q.rings?"":row("l","Energy levels",S.e.length,"energy levels")}${S.e.map((n,i)=>row("e"+i,`Electrons, level ${i+1}`,n,`electrons in level ${i+1}`)).join("")}</div>`; },
-  svg(S,U={}){ if(!AS.MODELS) return ""; const n=S.p+S.n, L=Math.max(S.e.length,3), D=2*(ringR(L-1)+14.5), one=n===1; let h=AS.MODELS.bohr(one?1:6,{shells:S.e,opts:{p:S.p,n:S.n,valenceOnly:false,label:U.label||`Bohr model with ${many(S.p,"proton")}, ${many(S.n,"neutron")} and ${S.e.length?S.e.map((e,i)=>`${many(e,"electron")} in level ${i+1}`).join(", "):"no energy levels"}`}}).match(/<svg[\s\S]*<\/svg>/)[0];
+  svg(S,U={}){ if(!AS.MODELS) return ""; const n=S.p+S.n, L=Math.max(S.e.length,3), D=2*(ringR(L-1)+14.5), one=n===1; let h=AS.MODELS.bohr(one?1:6,{shells:S.e,opts:{p:S.p,n:S.n,valenceOnly:false,label:U.label||`Bohr Model with ${many(S.p,"proton")}, ${many(S.n,"neutron")} and ${S.e.length?S.e.map((e,i)=>`${many(e,"electron")} in level ${i+1}`).join(", "):"no energy levels"}`}}).match(/<svg[\s\S]*<\/svg>/)[0];
     const ring=(r,c,w,x="")=>`<circle cx="${MID}" cy="${MID}" r="${r}" fill="none" stroke="${c}" stroke-width="${w}"${x}/>`, sel=U.sel&&S.e[U.sel[0]]>U.sel[1]?U.sel:null; let under="";
     if(U.bad) U.bad.forEach(b=>under+=b==="nuc"?blob(MID,MID,37,"#f3a6a6"):ring(ringR(+b.slice(1)),"#f3a6a6",7)); if(sel) under+=((a,r)=>`<circle cx="${MID+r*Math.cos(a)}" cy="${MID+r*Math.sin(a)}" r="11" fill="#cdeaf3" stroke="#1f8fa8" stroke-width="2"/>`)(AS.eAngle(sel[0],sel[1],S.e[sel[0]]),ringR(sel[0])); if(U.hot!=null&&U.hot>=0) under+=ring(ringR(U.hot),"#a9dfea",9); if(U.hot===-1) under+=blob(MID,MID,37,"#a9dfea");
     h=h.replace(/(<g class="nucleus"[^>]*>)(<circle[^>]*(?:fill="#eef6fb"|stroke-dasharray)[^>]*>)?/,(_,g,c)=>g+(c||n>1?blob(MID,MID,29):""));
@@ -378,7 +378,7 @@ const CSS=`
 /* Medium: once something is on a side, the next box waits until the student points at that side, holds a tile, or taps the side */
 .bld-unit.more{opacity:0;transition:opacity .15s}.bld-side:is(:hover,.hot,.open)>.more,.bld-unit.more:focus-within,.armed .bld-unit.more{opacity:1}.bld-term>.bld-x{opacity:0}.bld-term:is(:hover,:focus-within,.no)>.bld-x{opacity:1}@media (hover:none){.bld-term>.bld-x{opacity:1}}
 .bld-box:hover{border-color:var(--b-deep);background:#e7f6f9}.bld-box{cursor:pointer}
-.bld .bld-sums table{width:auto;margin:0;border-collapse:collapse;font-size:16px;background:none}.bld .bld-sums :is(th,td){padding:4px 14px;border:0;border-top:1.5px solid var(--b-line);background:none;color:var(--b-ink);text-align:center;font-weight:600;font-size:16px;text-transform:none;letter-spacing:0;white-space:nowrap}.bld .bld-sums tr:first-child th{border-top:0;color:#5f6b72}.bld .bld-sums th:first-child{text-align:left}
+.bld .bld-sums table{width:auto;margin:0;border-collapse:collapse;font-size:16px;background:none}.bld .bld-sums :is(th,td){padding:4px 14px;border:0;border-top:1.5px solid var(--b-line);background:none;color:var(--b-ink);text-align:center;font-weight:600;font-size:16px;text-transform:none;letter-spacing:0;white-space:nowrap}.bld .bld-sums tr:first-child th{border-top:0;color:#5f6b72}.bld .bld-sums th:first-child{text-align:center}
 .bld-ring{position:fixed;z-index:9998;width:0;height:0}.bld-ring::before{content:"";position:absolute;left:calc(-1*var(--r));top:calc(-1*var(--r));width:calc(2*var(--r));height:calc(2*var(--r));border-radius:50%;background:rgba(245,250,251,.97);border:1.5px solid var(--b-line);box-shadow:0 8px 28px rgba(14,95,114,.24)}
 .bld .bld-ring button{position:absolute;transform:translate(-50%,-50%);width:var(--d);height:var(--d);padding:0;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--b-line);background:#fff;color:var(--b-ink)}.bld .bld-ring button:hover{border-color:var(--b-teal);background:#e7f6f9}.bld .bld-ring .mid{left:0;top:0;width:38px;height:38px;color:var(--b-deep)}.bld-ring b{font-size:15px;font-weight:600;letter-spacing:-.02em;line-height:1.15;text-align:center}.bld-ring b.bld-m{font-size:18px}.bld-ring svg{max-width:38px;max-height:30px}.bld-ring .mid svg,.bld-ring b>svg,.bld-keys svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.bld-ring .nz{font-size:16px}
 .bld-write{display:grid;gap:16px;width:100%;min-width:0;cursor:text}.bld-ink{position:relative;display:block;min-width:0;color:var(--b-ink)}.bld-ink.chem,.bld-ink.nuc{min-height:88px;padding:18px 12px 14px;border-bottom:2px solid #7d8a92;font-size:30px;line-height:1.7;font-weight:600}.bld-ink.on.chem,.bld-ink.on.nuc{border-color:var(--b-deep)}
@@ -469,7 +469,7 @@ function pad(host,o={}){ styles(); host.classList.add("bld");
     if(e.key==="Escape"&&!ring.hidden){ closeRing(); return; }
     if(f&&kind(q)===WRITE&&(e.ctrlKey||e.metaKey)&&/^[zy]$/i.test(e.key)){ e.preventDefault(); if(/y/i.test(e.key)||e.shiftKey) back(next,past); else back(past,next); return; }
     if(f) return; if(e.key==="Escape"&&(armed||sel)){ armed=null; sel=null; render(); } else if((e.key==="Delete"||e.key==="Backspace")&&sel) cut(); else if((e.ctrlKey||e.metaKey)&&/^[zy]$/i.test(e.key)){ e.preventDefault(); if(/y/i.test(e.key)||e.shiftKey) back(next,past); else back(past,next); } });
-  /* the number boxes of a Bohr model. They are only drawn again when a level is added or removed, so a student who goes from box to box keeps the cursor */
+  /* the number boxes of a Bohr Model. They are only drawn again when a level is added or removed, so a student who goes from box to box keeps the cursor */
   const sync=f=>{ if(host.querySelectorAll(".bld-ct [data-f^=e]").length!==S.e.length){ setTimeout(()=>{ if(host.isConnected&&!drag) render(); },0); return; } host.querySelectorAll(".bld-ct").forEach(r=>{ const i=r.querySelector("input"), k=i.dataset.f, v=k==="l"?S.e.length:k[0]==="e"?S.e[+k.slice(1)]:S[k]; if(i!==document.activeElement||k===f) i.value=v; r.querySelector("button").disabled=!v; }); };
   const cut=()=>{ const i=sel&&sel[0]; sel=null; if(i!=null) edit(()=>{ if(S.e[i]) S.e[i]--; }); };
   host.addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||!host.contains(b)) return; const act=b.dataset.act;
