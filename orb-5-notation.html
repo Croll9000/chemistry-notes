@@ -277,7 +277,7 @@ body.gsites .topbar .crumbs,body.gsites .topbar .menu-btn{display:none}body.gsit
 
 <h3>Try the auto-superscript box</h3>
 <div class="card demo">
-  <p>Type <b class="mono">1s2 2s2 2p6</b>. Any number typed right after <b>s, p, d,</b> or <b>f</b> becomes a superscript. You can also type a caret: <span class="mono">2p^6</span>.</p>
+  <p>Type <b class="mono">1s2 2s2 2p6</b>. Any number typed right after <b>s, p, d</b> or <b>f</b> becomes a superscript. You can also type a caret: <span class="mono">2p^6</span>.</p>
   <input type="text" id="demo" class="notein" placeholder="Type here: 1s2 2s2 2p6" aria-label="Notation practice box">
   <div class="meter small" id="meter">Total electrons: 0</div>
 </div>
@@ -785,7 +785,7 @@ fin.addEventListener('keydown', e => { if (e.key === 'Enter') document.getElemen
 fin.addEventListener('input', () => ffb.innerHTML = '');
 document.getElementById('fshow').addEventListener('click', () => { const z = +fsel.value; ffb.innerHTML = '<div class="fb info">' + (fmode() === 'full' ? fullNotation(z) : abbrNotation(z)) + '</div>'; });
 </script><script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=c2d6b5095b"></script>
+<script src="site.js?v=e172315fbf"></script>
 <script>/* Wrap each h2 section of an orbital page into a notes card (teal tile + body), like the notes pages */
 (function(){
   var wrap=document.querySelector('.wrap'); if(!wrap) return;

@@ -7,7 +7,7 @@
 <title>Heat During Temperature Changes</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=af871f1993">
+<link rel="stylesheet" href="site.css?v=a765ee37b0">
 <link rel="stylesheet" href="folds.css?v=92e7c65e8c">
 <link rel="stylesheet" href="boxes.css?v=ea099599a5">
 <link rel="stylesheet" href="setup.css?v=e9d0597e4b">
@@ -27,9 +27,9 @@
     <div class="body">
       <div class="prose"><p>Before the season starts, the crew at a hockey arena floods the concrete floor with water and runs a refrigeration system for several days to freeze it. We can calculate how much heat has to be removed. The water from the hose starts at about 15 °C. It must first be cooled to 0 °C, then frozen, and then the ice must be cooled a few more degrees below 0 °C so that it stays hard under the skates. Each of these steps is a different segment of a cooling curve, and each needs its own calculation.</p>
 <div class="pr-slot" data-fig="0"></div>
-<p>For a typical rink, the sheet of ice has a mass of about 30,000 kg. Cooling the water to 0 °C requires removing about 1.9 billion joules. Cooling the finished ice to −5 °C requires about 0.3 billion joules more. Freezing the water, however, requires removing about 10 billion joules. The phase change, where the temperature does not change at all, accounts for most of the work.</p>
-<p>Thus, a heat problem must always be broken into the segments of a heating or cooling curve, and two different kinds of equations are needed. On a <span class="kr">sloped segment</span>, the temperature changes, and the heat goes into the kinetic energy of the particles. The amount of heat depends on how much the temperature changes, so we calculate it with an equation that includes ΔT: q = mcΔT.</p>
-<p>On a <span class="kb">flat segment at the melting point</span>, the substance melts or freezes. On a <span class="kg">flat segment at the boiling point</span>, it vaporizes or condenses. On these segments the temperature does not change, so an equation built on ΔT would give zero, even though a great deal of heat is involved. Instead, the heat depends only on how much substance changes phase, and we calculate it with q = mH<sub>f</sub> or q = mH<sub>v</sub>. To choose the right equation, decide whether the temperature is changing or the phase is changing.</p></div><!--/prose-->
+<p>For a typical rink, the sheet of ice has a mass of about 30,000 kilograms. Cooling the water to 0 °C requires removing about 1.9 billion joules. Cooling the finished ice to −5 °C requires about 0.3 billion joules more. Freezing the water, however, requires removing about 10 billion joules. The phase change, where the temperature does not change at all, accounts for most of the work.</p>
+<p>Thus, a heat problem must always be broken into the segments of a heating or cooling curve, and two different kinds of equations are needed. On a <span class="kr">sloped segment</span>, the temperature changes, and the heat goes into the kinetic energy of the particles. The amount of heat depends on how much the temperature changes, so we calculate it with an equation that includes the change in temperature (ΔT): q = mcΔT.</p>
+<p>On a <span class="kb">flat segment at the melting point</span>, the substance melts or freezes. On a <span class="kg">flat segment at the boiling point</span>, it vaporizes or condenses. On these segments the temperature does not change, so an equation built on the change in temperature would give zero, even though a great deal of heat is involved. Instead, the heat depends only on how much substance changes phase, and we calculate it with q = mH<sub>f</sub> or q = mH<sub>v</sub>. To choose the right equation, decide whether the temperature is changing or the phase is changing.</p></div><!--/prose-->
 <ul>
         <li>We use several different equations to calculate the heat added to or removed from a substance. Which one to use depends on what is happening on the heating curve:
           <ul><li><span class="kr">Sloped segment</span> (temperature change): <span class="mth">q = mcΔT</span>.</li>
@@ -51,13 +51,14 @@
   <div class="lab-h"><span class="tag t-anim">Animation</span><h3>Heating Water</h3></div>
   <div id="ha-host"></div>
 </section>
-<p>If we look at each part of the equation, it becomes clear why it is built this way. The heat is directly proportional to the mass, since twice as much water contains twice as many molecules to speed up, so it needs twice the heat. The heat is also directly proportional to ΔT, since raising the temperature by 20 °C takes twice the heat of raising it by 10 °C. The specific heat capacity, c, accounts for the identity of the substance, since <span class="kb">not all substances change their temperature at the same rate</span>. Heating half a liter of water from 20 °C to 100 °C for tea takes about 170,000 J. Heating the same mass of iron through the same temperature change takes only about 18,000 J.</p>
+<p>If we look at each part of the equation, it becomes clear why it is built this way. The heat is directly proportional to the mass, since twice as much water contains twice as many molecules to speed up, so it needs twice the heat.</p>
+<p>The heat is also directly proportional to the change in temperature, since raising the temperature by 20 °C takes twice the heat of raising it by 10 °C. The specific heat capacity (c) accounts for the identity of the substance, since <span class="kb">not all substances change their temperature at the same rate</span>. Heating half a liter of water from 20 °C to 100 °C for tea takes about 170,000 joules. Heating the same mass of iron through the same temperature change takes only about 18,000 joules.</p>
 <p>The units confirm that the equation is put together correctly. Grams × J/(g·K) × K leaves only joules.</p>
-<p>The sign of q tells us the direction of heat flow. ΔT is always calculated as the final temperature minus the initial temperature, T<sub>f</sub> − T<sub>i</sub>. If the temperature goes up, ΔT and q are positive, meaning heat was absorbed. If the temperature goes down, ΔT and q are negative, meaning heat was released. Since a change of 1 °C is the same size as a change of 1 K, ΔT can be calculated with Celsius temperatures, and there is no need to convert to kelvins.</p></div><!--/prose-->
+<p>The sign of the heat tells us the direction of heat flow. The change in temperature is always calculated as the final temperature minus the initial temperature, T<sub>f</sub> − T<sub>i</sub>. If the temperature goes up, the change in temperature and the heat are positive, meaning heat was absorbed. If the temperature goes down, the change in temperature and the heat are negative, meaning heat was released. Since a change of 1 °C is the same size as a change of 1 K, the change in temperature can be calculated with Celsius temperatures, and there is no need to convert to kelvins.</p></div><!--/prose-->
 <ul>
         <li>When the temperature of a substance changes, the <span class="kr">kinetic energy</span> of its particles changes. The heat added to (or removed from) a substance during these intervals is proportional to its change in temperature.</li>
         <li><span class="kb">Not all substances change their temperature at the same rate.</span> The same amount of heat raises the temperature of some substances much more than others.</li>
-        <li>If the temperature goes up, ΔT and q are positive (heat absorbed). If the temperature goes down, ΔT and q are negative (heat released).</li>
+        <li>If the temperature goes up, the change in temperature and the heat are positive (heat absorbed). If the temperature goes down, the change in temperature and the heat are negative (heat released).</li>
       </ul>
       <div class="center"><div class="fbox"><span>q</span><span>=</span><span>mcΔT</span></div><div class="mathbox" style="font-size:16px"><span>q – heat (J)</span><span>m – mass of the sample (g)</span><span>c – specific heat capacity (J/g·K)</span><span>ΔT – change in temperature (K or °C) = T<sub>f</sub> − T<sub>i</sub></span></div></div>
     </div>
@@ -72,7 +73,8 @@
 <div class="pr-slot" data-fig="0"></div>
 <p>The definition leads directly to the equation for heat. If c is the heat needed per gram per degree, then the heat for m grams and ΔT degrees is c multiplied by m and by ΔT, so q = mcΔT. Rearranged, c = q/(mΔT), which is how specific heat capacities are measured.</p>
 <p>Specific heat capacity also tells us how a substance responds to heat. <span class="kr">The higher the specific heat capacity, the smaller the temperature change for the same amount of heat.</span> If 100 J is added to 1 g of water (c = 4.18 J/g·K), its temperature rises by about 24 °C. The same 100 J added to 1 g of aluminum (c = 0.897 J/g·K) raises its temperature by about 111 °C.</p>
-<p>Water’s specific heat capacity is one of the highest of any common substance. Some of the energy added to water goes into stretching and loosening the hydrogen bonds between its molecules rather than speeding them up, so more energy is needed for each degree of temperature change. This is what keeps the ocean cool on a hot afternoon, and it also shapes the weather on Long Island. Through the summer, the ocean slowly absorbs an enormous amount of heat while barely warming. Through the fall and winter, it slowly releases that heat while barely cooling. As a result, coastal towns have cooler summers and milder winters than towns far inland at the same latitude.</p>
+<p>Water’s specific heat capacity is one of the highest of any common substance. Some of the energy added to water goes into stretching and loosening the hydrogen bonds between its molecules rather than speeding them up, so more energy is needed for each degree of temperature change. This is what keeps the ocean cool on a hot afternoon, and it also shapes the weather on Long Island.</p>
+<p>Through the summer, the ocean slowly absorbs an enormous amount of heat while barely warming. Through the fall and winter, it slowly releases that heat while barely cooling. As a result, coastal towns have cooler summers and milder winters than towns far inland at the same latitude.</p>
 <div class="pr-slot" data-photo></div></div><!--/prose-->
 <ul>
         <li>How much the temperature of a substance changes when heat is added depends on the intermolecular forces in the substance, the complexity of its particles and its mass. We describe this with a value called specific heat capacity.
@@ -133,7 +135,7 @@
 <li><b>Solve for the unknown algebraically.</b></li>
 <li><b>Write the final answer with units.</b></li>
 </ol></div>
-<p>When the unknown is not q, substitute all of the known values first, then divide both sides by the quantities multiplied by the unknown. Say, for instance, that 2,090 J raises the temperature of a sample of water by 10.0 °C:</p>
+<p>When the unknown is not the heat, substitute all of the known values first, then divide both sides by the quantities multiplied by the unknown. Say, for instance, that 2,090 joules raises the temperature of a sample of water by 10.0 °C:</p>
 <p class="pr-eq">2,090 J = m(4.18 J/g·K)(10.0 K)</p>
 <p>Dividing both sides by (4.18 J/g·K)(10.0 K) gives m = 50.0 g.</p>
 <p>Finally, check that the answer is reasonable. Heat absorbed should be positive. A sample of a few grams should not need millions of joules, and a temperature change should not be larger than the temperatures given in the problem would allow.</p></div><!--/prose-->
@@ -168,7 +170,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=c2d6b5095b"></script>
+<script src="site.js?v=e172315fbf"></script>
 <script src="title-cards.js?v=8562fa008f"></script>
 <script src="folds.js?v=f36ff6a8d5"></script>
 <script src="math-line.js?v=0de38dbe3b"></script>
