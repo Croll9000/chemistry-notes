@@ -1,49 +1,9 @@
-/* catalyst-lab.js: two simulations on catalysts. Load after site.js and activity-levels.js.
+/* catalyst-lab.js: a simulation on catalysts. Load after site.js and activity-levels.js.
    AS.CATLAB.energy(host)   k-catalyst: push a collision over the energy hill. Students drag catalysts onto the diagram and change the energy of the collision
-   AS.CATLAB.steps(host)    k-mechcat: move the atoms of the two steps, with one iodide ion and four hydrogen peroxide molecules
-   Step 1: H2O2 + I- -> H2O + IO-.  Step 2: H2O2 + IO- -> H2O + O2 + I-. In step 2 both atoms of O2 come from hydrogen peroxide, and the oxygen of IO- goes to the water.
    Activation energies in kJ/mol: none 75, iodide 56, platinum 49 (Purdue University), catalase 18 (Royal Society of Chemistry). The activation energies are drawn to scale. The drop to the products is not. */
 (function(){ "use strict"; const A=window.AS, V=A&&A.LV; if(!V||!A.PARTICLE||A.CATLAB) return;
-const {el}=V, P=A.PARTICLE, INK="#1b2328", FT="InterSupSub,Inter,Arial", H2O2="H<sub>2</sub>O<sub>2</sub>", WAT="H<sub>2</sub>O", OX="O<sub>2</sub>", IM="I<sup>−</sup>", IOM="IO<sup>−</sup>";
+const {el}=V, P=A.PARTICLE, INK="#1b2328", FT="InterSupSub,Inter,Arial";
 const tx=(x,y,s,z=16,w=600,a="middle",c=INK)=>`<text x="${x}" y="${y}" font-family="${FT}" font-size="${z}" font-weight="${w}" text-anchor="${a}" fill="${c}">${s}</text>`;
-const minus=(x,y)=>`<circle cx="${x}" cy="${y}" r="8" fill="#fff" stroke="${INK}" stroke-width="1.3"/><path d="M${x-4} ${y}H${x+4}" stroke="${INK}" stroke-width="1.8"/>`;
-const STEP=[`${H2O2} + ${IM} → ${WAT} + ${IOM}`,`${H2O2} + ${IOM} → ${WAT} + ${OX} + ${IM}`];
-
-/* ---------- move the atoms ---------- */
-function atomsSim(host){ V.open(host,{how:"One iodide ion is in the water with four hydrogen peroxide molecules. Move the atoms, and watch what happens to the iodide ion."},(top,R)=>{
-  const ph=V.phone(), W=ph?380:760, H=ph?250:250, IX=ph?92:220, HX=ph?268:500, Y=H/2+8, rO=ph?18:20, rH=ph?12:13, rI=ph?25:28;
-  const box=el("div"), row=el("div","lv-row"); top.append(box,row); V.again(row,()=>{ host.innerHTML=""; atomsSim(host); });
-  box.innerHTML=`<p class="lv-card rl-do" role="status"></p><div class="lv-pic"><svg viewBox="0 0 ${W} ${H}" width="${W}" role="group" aria-label="An iodide ion and a hydrogen peroxide molecule"></svg></div><div class="lv-wrap"><table class="lv-t"><thead><tr><th></th><th>${H2O2}</th><th>${IM}</th><th>${WAT}</th><th>${OX}</th></tr></thead><tbody></tbody></table></div><div class="ct-steps"></div>`;
-  const svg=box.querySelector("svg"), Do=box.querySelector(".rl-do"), tb=box.querySelector("tbody"), steps=box.querySelector(".ct-steps");
-  let atoms=[], bonds=[], n={p:4,w:0,o:0}, st="I", last=0, busy=false, drag=null, id=0, over=false, tags=[]; const seen=[0,0];
-  const atom=(e,x,y,g)=>{ const a={id:++id,e,x,y,tx:x,ty:y,g}; atoms.push(a); return a; }, I=atom("I",IX,Y,"i"); let OI=null, mol=null;
-  const bring=()=>{ const s=W+80, o1=atom("O",s-rO*1.15,Y,"m"), o2=atom("O",s+rO*1.15,Y,"m"), h1=atom("H",s-rO*1.9,Y-rO*1.5,"m"), h2=atom("H",s+rO*1.9,Y+rO*1.5,"m"); mol={o1,o2,h1,h2}; bonds.push([o1,o2],[o1,h1],[o2,h2]); home(); };
-  const home=()=>{ if(!mol) return; const {o1,o2,h1,h2}=mol, to=(a,x,y)=>{ a.tx=x; a.ty=y; }; to(o1,HX-rO*1.15,Y); to(o2,HX+rO*1.15,Y); to(h1,HX-rO*1.9,Y-rO*1.5); to(h2,HX+rO*1.9,Y+rO*1.5); };
-  const rest=()=>{ I.tx=IX; I.ty=Y; if(OI){ OI.tx=IX+rI+rO*.75; OI.ty=Y; } home(); };
-  const cut=(a,b)=>{ bonds=bonds.filter(q=>!(q.includes(a)&&q.includes(b))); }, water=(o,h1,h2,x,y)=>{ o.tx=x; o.ty=y; h1.tx=x-rO*1.05; h1.ty=y+rO*1.1; h2.tx=x+rO*1.05; h2.ty=y+rO*1.1; bonds.push([o,h1],[o,h2]); };
-  const leave=(L,dx)=>L.forEach(a=>{ a.ty-=H+60; a.tx+=dx; a.out=true; });
-  function table(){ tb.innerHTML=`<tr><th scope="row">Start</th><td>4</td><td>1</td><td>0</td><td>0</td></tr><tr><th scope="row">Now</th><td><b>${n.p}</b></td><td><b>${st==="I"?"1":"0 (it is IO<sup>−</sup>)"}</b></td><td><b>${n.w}</b></td><td><b>${n.o}</b></td></tr>`; steps.innerHTML=STEP.map((s,i)=>seen[i]?`<p><b>Step ${i+1}:</b> ${s}</p>`:"").join(""); }
-  function tell(){ Do.innerHTML=over?"All four hydrogen peroxide molecules are gone, and the iodide ion is still there. A catalyst is not used up.":st==="I"?(n.p===4?"Step 1. Drag an oxygen atom from the hydrogen peroxide to the iodide ion.":`The iodide ion is back. Use it again on the ${n.p===2?"two molecules that are left":"next molecule"}.`):(n.p===3?"Step 2. Drag the oxygen atom from the iodine to the new hydrogen peroxide molecule.":"Now do step 2 again."); }
-  /* step 1: the oxygen atom o leaves, and its hydrogen atom stays with the other oxygen atom */
-  function one(o){ busy=true; R.msg(""); const {o1,o2,h1,h2}=mol, w=o===o1?o2:o1; bonds=bonds.filter(q=>![o1,o2].some(z=>q.includes(z))); OI=o; o.g="i"; mol=null; bonds.push([I,o]); water(w,h1,h2,HX,Y); tags=[[w,"water, H₂O",rO*2+20]]; st="IO"; rest(); setTimeout(()=>{ leave([w,h1,h2],30); n.p--; n.w++; seen[0]=1; table(); setTimeout(()=>{ bring(); busy=false; tell(); },500); },900); }
-  /* step 2: the oxygen atom of IO- takes both hydrogen atoms, and the two oxygen atoms of the molecule stay together as O2 */
-  function two(){ busy=true; R.msg(""); const {o1,o2,h1,h2}=mol, o=OI; cut(I,o); cut(o1,h1); cut(o2,h2); OI=null; mol=null; o.g="m"; water(o,h1,h2,HX-rO*3.2,Y-rO*2.4); o1.tx=HX-rO*.95+rO; o2.tx=HX+rO*.95+rO; o1.ty=o2.ty=Y+rO*1.6; bonds.push([o1,o2],[o1,o2,1]); tags=[[o,"water, H₂O",-rO-12],[o1,"oxygen gas, O₂",rO+22,rO*.95]]; st="I"; rest(); setTimeout(()=>{ leave([o,h1,h2],0); leave([o1,o2],60); n.p--; n.w++; n.o++; seen[1]=1; table(); setTimeout(()=>{ if(n.p){ bring(); busy=false; } else over=true; tell(); },500); },1100); }
-  const draw=()=>{ const r={O:rO,H:rH,I:rI}; let s=`<rect width="${W}" height="${H}" rx="12" fill="#eaf5fc"/>`; for(const [a,b,dbl] of bonds){ const d=Math.hypot(a.x-b.x,a.y-b.y); if(d>rO*4.6) continue; const nx=-(b.y-a.y)/(d||1)*4, ny=(b.x-a.x)/(d||1)*4, two=bonds.some(q=>q[2]&&q[0]===a&&q[1]===b), k=two?(dbl?1:-1):0; s+=`<path d="M${a.x+nx*k} ${a.y+ny*k}L${b.x+nx*k} ${b.y+ny*k}" stroke="${INK}" stroke-width="3"/>`; }
-    if(st==="IO"&&OI&&Math.hypot(OI.x-I.x,OI.y-I.y)<rI+rO*1.4) s+=`<rect x="${I.x-rI-9}" y="${I.y-rI-9}" width="${rI*2+rO*1.75+18}" height="${rI*2+18}" rx="${rI+9}" fill="none" stroke="#7d8a92" stroke-width="1.6" stroke-dasharray="5 4"/>`;
-    for(const a of [...atoms].sort((q,w)=>(q===drag)-(w===drag))) s+=`<g data-a="${a.id}" data-e="${a.e}" style="cursor:grab">${a.e==="I"&&st==="I"?`<g transform="translate(${a.x} ${a.y}) scale(${(rI/P.ionR("I")).toFixed(3)})">${P.ion("I",0,0)}</g>`:P.atom(a.x,a.y,r[a.e],a.e)}</g>`;
-    if(st==="IO"&&OI) s+=minus(I.x+rI+rO*1.75+12,I.y-rI-6); s+=tx(I.tx+(st==="IO"?rO*.8:0),Y+rI+36,st==="I"?"iodide ion, I⁻":"IO⁻ ion",16); if(mol&&!busy) s+=tx(HX,Y+rI+36,"hydrogen peroxide, H₂O₂",ph?15:16); for(const [a,w,dy,dx] of tags) if(!a.out) s+=tx(a.x+(dx||0),a.y+dy,w,16); svg.innerHTML=s; };
-  const loop=t=>{ if(!box.isConnected) return; requestAnimationFrame(loop); if(document.hidden||!svg.getClientRects().length){ last=t; return; } const dt=Math.min(.05,last?(t-last)/1000:0), k=1-Math.exp(-dt*6.5); last=t; let mv=!!drag; for(const a of atoms){ if(a===drag) continue; const dx=a.tx-a.x, dy=a.ty-a.y; if(Math.abs(dx)+Math.abs(dy)>.2) mv=true; a.x+=dx*k; a.y+=dy*k; } const gone=atoms.filter(a=>a.out&&a.y<-40); if(gone.length){ atoms=atoms.filter(a=>!gone.includes(a)); bonds=bonds.filter(q=>!gone.includes(q[0])&&!gone.includes(q[1])); } if(mv||!svg.firstChild) draw(); };
-  const say=m=>R.msg(m,"ask"), at=e=>{ const q=svg.getBoundingClientRect(), f=W/q.width; return [(e.clientX-q.left)*f,(e.clientY-q.top)*f]; };
-  const near=(x,y,L,d)=>L.filter(Boolean).some(a=>Math.hypot(a.x-x,a.y-y)<d);
-  function drop(a,x,y,tap){ const M=mol&&[mol.o1,mol.o2,mol.h1,mol.h2]; if(!mol) return;
-    if(st==="I"){ if(a===I||a===mol.o1||a===mol.o2){ const ok=tap||(a===I?near(x,y,M,rI+rO+22):near(x,y,[I],rI+rO+26)); if(ok) return one(a===I?(Math.hypot(mol.o1.x-x,mol.o1.y-y)<=Math.hypot(mol.o2.x-x,mol.o2.y-y)?mol.o1:mol.o2):a); return say("Not yet. Drop the oxygen atom on the iodide ion."); } return say("Not yet. Move an oxygen atom. The hydrogen atoms stay with the other oxygen atom and make water."); }
-    if(a===OI||a===I){ if(tap||near(x,y,M,rO*2+30)) return two(); return say("Not yet. Drop the oxygen atom on the hydrogen peroxide molecule."); } return say("Not yet. The iodine already has an oxygen atom. Move that oxygen atom to the hydrogen peroxide."); }
-  svg.style.touchAction="none"; svg.addEventListener("pointerdown",e=>{ const g=e.target.closest("[data-a]"); if(!g||busy||over||drag) return; const a=atoms.find(q=>q.id===+g.dataset.a); if(!a||a.out) return; e.preventDefault(); const [x0,y0]=at(e), sx=a.x-x0, sy=a.y-y0; let mv=false; drag=a;
-    const m=q=>{ const [x,y]=at(q); if(Math.hypot(x-x0,y-y0)>5) mv=true; a.x=Math.max(10,Math.min(W-10,x+sx)); a.y=Math.max(10,Math.min(H-10,y+sy)); if(a===I&&OI){ OI.x=a.x+rI+rO*.75; OI.y=a.y; } }, u=q=>{ removeEventListener("pointermove",m); removeEventListener("pointerup",u); removeEventListener("pointercancel",u); drag=null; if(q.type==="pointerup") drop(a,a.x,a.y,!mv); rest(); draw(); };
-    addEventListener("pointermove",m); addEventListener("pointerup",u); addEventListener("pointercancel",u); });
-  /* with the keyboard, Enter does the step */
-  svg.tabIndex=0; svg.addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ")&&!busy&&!over&&mol){ e.preventDefault(); st==="I"?one(mol.o1):two(); } });
-  bring(); table(); tell(); requestAnimationFrame(loop); }); }
 
 /* ---------- the energy hill ---------- */
 const CAT={none:["No catalyst",75],I:["Iodide ions, I<sup>−</sup>",56],Pt:["Platinum, Pt",49],cat:["Catalase",18]}, HEAT=98;
@@ -79,10 +39,8 @@ function hill(box,o){ const ph=V.phone(), W=ph?380:760, H=344, L=ph?34:52, K=1.3
   /* the place on the diagram must be found while something is dragged */
   box.addEventListener("pointerdown",ev=>{ if(!ev.target.closest(".lv-tool")) return; const z=svg.querySelector("[data-d]"); if(z) z.removeAttribute("pointer-events"); const f=()=>{ removeEventListener("pointerup",f); setTimeout(()=>{ const q=svg.querySelector("[data-d]"); if(q) q.setAttribute("pointer-events","none"); },0); }; addEventListener("pointerup",f); },true);
   tell(); requestAnimationFrame(loop); return {get tried(){ return tried; },tell}; }
-const C=A.CARDS=A.CARDS||{}; C["k-mechcat#iod"]={...(C["k-mechcat#iod"]||{}),p:"Move the atoms, and see how an iodide ion reacts and is formed again."};
-C["k-catalyst#ce"]={p:"Push a collision up the energy hill with and without a catalyst.",art:t=>{ const u=Math.max(0,Math.min(1,(t-.7)/1.1)), h=e=>`M50 110C110 110 120 ${110-e} 165 ${110-e}S215 172 310 172`; return `<path d="M36 24V198H330" fill="none" stroke="${INK}" stroke-width="3"/><path d="${h(82)}" fill="none" stroke="${INK}" stroke-width="4"/><path d="${h(82-46*u)}" fill="none" stroke="#00843c" stroke-width="4.5" stroke-dasharray="10 6"/><circle cx="66" cy="96" r="13" fill="#ffc000" stroke="${INK}" stroke-width="2.5"/>`; }};
+const C=A.CARDS=A.CARDS||{}; C["k-catalyst#ce"]={p:"Push a collision up the energy hill with and without a catalyst.",art:t=>{ const u=Math.max(0,Math.min(1,(t-.7)/1.1)), h=e=>`M50 110C110 110 120 ${110-e} 165 ${110-e}S215 172 310 172`; return `<path d="M36 24V198H330" fill="none" stroke="${INK}" stroke-width="3"/><path d="${h(82)}" fill="none" stroke="${INK}" stroke-width="4"/><path d="${h(82-46*u)}" fill="none" stroke="#00843c" stroke-width="4.5" stroke-dasharray="10 6"/><circle cx="66" cy="96" r="13" fill="#ffc000" stroke="${INK}" stroke-width="2.5"/>`; }};
 const src=`Activation energies: <a href="https://edu.rsc.org/feature/investigating-activation-energies/2020172.article" target="_blank" rel="noopener">Royal Society of Chemistry, Education in Chemistry</a>, and Purdue University, Chemical Education Demonstrations.`;
 const lab=(host,note,f)=>{ const b=el("div"), s=el("p","rl-src",note); host.innerHTML=""; host.append(b,s); return f(b); };
-A.CATLAB={energy:h=>lab(h,src+" The activation energies are drawn to scale, but the drop to the products is not. Each path with a catalyst is drawn as one hill, although it can have more than one step.",b=>V.open(b,{how:"Push the yellow ball up the hill. Drag a catalyst onto the diagram, or drag the red line to change the energy of the collision."},(d,R)=>hill(d,{energy:60,R}))),
- steps:h=>lab(h,"Water molecules around the ions are not drawn.",atomsSim)};
+A.CATLAB={energy:h=>lab(h,src+" The activation energies are drawn to scale, but the drop to the products is not. Each path with a catalyst is drawn as one hill, although it can have more than one step.",b=>V.open(b,{how:"Push the yellow ball up the hill. Drag a catalyst onto the diagram, or drag the red line to change the energy of the collision."},(d,R)=>hill(d,{energy:60,R})))};
 })();

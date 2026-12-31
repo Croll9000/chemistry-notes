@@ -9,7 +9,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=b87ee67849">
 <link rel="stylesheet" href="folds.css?v=34414a959f">
-<link rel="stylesheet" href="activity-levels.css?v=84a3bb7e26">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 <link rel="stylesheet" href="work.css?v=56b736f393">
 </head>
@@ -134,13 +133,13 @@
 <script src="site.js?v=c126ea6aac"></script>
 <script src="title-cards.js?v=b748b3cb97"></script>
 <script src="folds.js?v=806e9dbe02"></script>
-<script src="activity-levels.js?v=0d618553a6"></script><script src="catalyst-lab.js?v=932e403c4b"></script><script src="k-steps.js?v=6cee996b58"></script>
+<script src="k-steps.js?v=6cee996b58"></script>
 <script src="work.js?v=0e600ea45c"></script><script>AS.WORK.use()</script>
 <script>(function(){
 
 const A=AS, S=A.U6, X=A.MECH, C=A.CATX, K=A.KSTEP, hero=s=>{ A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${s}</div>`; };
 hero(C.figTwo()); S.workedTabs(A.$("#ex2"),[{label:"H₂O₂ with I⁻",enr:true,...S.wk("Example: Add the two steps to find the overall reaction.",[["Write step 1.", "H<sub>2</sub>O<sub>2</sub> + I<sup>−</sup> → H<sub>2</sub>O + IO<sup>−</sup>"], ["Write step 2.", "H<sub>2</sub>O<sub>2</sub> + IO<sup>−</sup> → H<sub>2</sub>O + O<sub>2</sub> + I<sup>−</sup>"], ["Write all of the reactants on the left and all of the products on the right.", "2H<sub>2</sub>O<sub>2</sub> + I<sup>−</sup> + IO<sup>−</sup> → 2H<sub>2</sub>O + O<sub>2</sub> + IO<sup>−</sup> + I<sup>−</sup>"], ["Cancel the substances that appear on both sides.", "I<sup>−</sup> and IO<sup>−</sup> are on both sides, so they cancel."], ["Combine the substances that remain.", "2H<sub>2</sub>O<sub>2</sub> → 2H<sub>2</sub>O + O<sub>2</sub>"]])}]);
-A.$("#two-art").innerHTML=C.figTwo(); A.$("#sf-art").innerHTML=C.figSurf(); A.CATLAB.steps(A.$("#iod-host")); C.FindCat(A.$("#fc-host"));
+A.$("#two-art").innerHTML=C.figTwo(); A.$("#sf-art").innerHTML=C.figSurf(); C.Iodide(A.$("#iod-host")); C.FindCat(A.$("#fc-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "A substance that is consumed in one step and produced again in a later step is a ___.", "a": "catalyst"}, {"s": "A substance that is produced in one step and consumed in a later step is an ___.", "a": "intermediate"}]);
 A.QSet(A.$("#qs"),[
 {"type": "mc", "stem": "<span class=\"kcat-stim\"><b>Base your answers to questions 1 and 2 on the information below.</b><br>A single chlorine atom can break down many ozone molecules high in the atmosphere:<br><b>Step 1: Cl + O<sub>3</sub> → ClO + O<sub>2</sub></b><br><b>Step 2: ClO + O → Cl + O<sub>2</sub></b></span>Which substance is the catalyst?", "choices": ["Cl", "O<sub>3</sub>", "ClO", "O<sub>2</sub>"], "ans": 1, "explain": "Cl is consumed in step 1 and produced again in step 2."},
