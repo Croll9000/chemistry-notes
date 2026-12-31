@@ -153,6 +153,7 @@ table.ft input:disabled{color:var(--ink);opacity:1}
 input.ask{background:var(--warn-bg);border-color:var(--warn)}
 .was{color:var(--bad);font-weight:600;font-size:16px;margin-top:3px}
 .fb ul{margin:6px 0 0;padding-left:20px}
+.acount{margin-top:14px}.acount table.dt{margin:0 auto}
 /* a finished drawing */
 .pad.still .gb-bar{display:none}
 @media(max-width:600px){.ftw{margin-left:0}table.ft td,table.ft th{padding:7px 6px}table.ft{font-size:16px}table.dt th,table.dt td{padding:7px 10px}}

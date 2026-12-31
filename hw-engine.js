@@ -15,7 +15,7 @@
      setup    given: [number, unit], want: unit, n: how many conversion factors, eq: {formula: coefficient}, units: the choices.
               pre: true fills in the units, so that students type only the numbers
               A unit is "g Ti", "mol Ti", "molecules CO2", or "L CO2" for a gas at STP. The page works out molar masses, the correct setup (or sol: [[top, bottom], ...] of units), the answer and the feedback.
-     balance  left, right: [formulas], ans: [coefficients], ex
+     balance  left, right: [formulas], ans: [coefficients], ex. An Easy question shows an atom counter, which adds up the atoms on each side as students type. count: true or false changes that.
      model    q: a question for AS.PBOX (see particle-builder.js), ex
      formula  ans: the formula, or [several], slips: [[formula, hint], ...], hint, ex. Students type C2H6 and the page makes the subscripts. The order of the elements does not matter.
      table    cols: [headings], rows: [[words or box, ...], ...], head: true when the first column holds headings, ex. A box is {k: "int", "num", "chg", "text", "formula" or "ion", ans, slips, hint, w: width}; see judge().
@@ -23,6 +23,7 @@
               Correct boxes lock. The others get a second try for half credit. A spelling mistake gets a prompt.
      dot      q: a question for AS.DOT.check (see lewis-builder.js), such as {want:["H2O"]}, at: where each molecule goes in the correct drawing, ex
      build    q: a question for AS.BUILD (see answer-builders.js, which needs atom-base.js here), lv: 1, 2 or 3, ex
+     ions     q: a question for AS.IONS (see ion-builder.js, which also needs lewis-builder.js), such as {f: "CaCl2", do: ["ions", "formula"]}, lv: 1, 2 or 3, ex
      graph    q: a question for AS.GRAPH (see graph-builder.js), ex. Each part of the graph is worth 1 point.
      write    parts: [key points], sample. The student writes, then compares. It is not graded. */
 var HW=(function(){
@@ -180,7 +181,7 @@ function fresh(){return{stu:null,set:0,try:1,part:0,q:{},t:0,last:0,qs:{},res:{}
 function st(id){return S.q[id]||(S.q[id]={});}
 /* each question can come from a different set, so missed questions can be redone with new numbers */
 function build(){var all=[0,1,2].map(C.questions);Q=all[S.set].map(function(q,i){var t=S.qs[q.id];return all[t==null?S.set:t][i];});}
-function maxPts(q){return q.pts||(q.type==="graph"?4-(q.q.given||[]).length:{mc:1,calc:1,balance:1,formula:1,setup:2,model:2,table:2,dot:2,build:2,write:0}[q.type]);}
+function maxPts(q){return q.pts||(q.type==="graph"?4-(q.q.given||[]).length:{mc:1,calc:1,balance:1,formula:1,setup:2,model:2,table:2,dot:2,build:2,ions:2,write:0}[q.type]);}
 function qDone(q){return !!st(q.id).d;}
 function qPts(q){return st(q.id).pts||0;}
 function total(){return Q.reduce(function(a,q){return a+qPts(q);},0);}
@@ -330,7 +331,12 @@ var TYPES={
    if(bal){s.d=1;s.pts=credit(s.n);s.m="ok";}else if(s.n>=2){s.d=1;s.m="shown";}else s.m="no";s.ed=0;repaint(q);});
   if(chk)chk.disabled=!full()||s.m==="no"&&!s.ed;head(q,c,chk);
   var w=el("div","eqn");all.forEach(function(f,i){if(i===q.left.length)w.append(el("span","m","\u2192"));else if(i)w.append(el("span","m","+"));
-   var b=box(s.c[i],"Coefficient of "+f,function(x){s.c[i]=x;s.ed=1;s.ask="";chk.disabled=!full();save();});b.disabled=!!s.d;if(s.m==="ok"||(s.m==="no"||s.m==="shown")&&!s.ed)b.className=s.m==="ok"?"ok":"no";enter(b,chk);var g=el("span");g.append(b,el("span","m",fm(f)));w.append(g);});c.append(w);
+   var b=box(s.c[i],"Coefficient of "+f,function(x){s.c[i]=x;s.ed=1;s.ask="";chk.disabled=!full();save();count();});b.disabled=!!s.d;if(s.m==="ok"||(s.m==="no"||s.m==="shown")&&!s.ed)b.className=s.m==="ok"?"ok":"no";enter(b,chk);var g=el("span");g.append(b,el("span","m",fm(f)));w.append(g);});c.append(w);
+  /* the atom counter. A formula without a coefficient counts once, as it does in an equation */
+  var ct=q.count==null?q.level==="Easy":q.count,els=[],box2=ct?el("div","scroll acount"):null;if(ct){all.forEach(function(f){for(var e in atoms(f))if(els.indexOf(e)<0)els.push(e);});c.append(box2);}
+  function side(e,a,z){var t=0;all.slice(a,z).forEach(function(f,i){var x=(s.c[a+i]||"").trim(),n=x?parse(x):1;t+=(atoms(f)[e]||0)*n;});return isNaN(t)?"\u2014":Number(t.toFixed(3));}
+  function count(){if(!ct)return;var L=q.left.length;box2.innerHTML='<table class="dt"><tr><th>Atoms</th>'+els.map(function(e){return"<th>"+M(e)+"</th>";}).join("")+"</tr>"+[["Left side",0,L],["Right side",L,all.length]].map(function(r){return"<tr><td><b>"+r[0]+"</b></td>"+els.map(function(e){return"<td>"+side(e,r[1],r[2])+"</td>";}).join("")+"</tr>";}).join("")+"</table>";}
+  count();
   if(s.ask)c.append(fb("ask",s.ask));
   else if(s.m==="ok")c.append(fb("ok","<b>Correct.</b> "+ex(q)));
   else if(s.m==="shown")c.append(fb("no","<b>Incorrect.</b> "+s.msg+" The balanced equation is "+M(all.map(function(f,i){return(i===q.left.length?"\u2192 ":i?"+ ":"")+(q.ans[i]>1?q.ans[i]:"")+fm(f);}).join(" "))+". "+ex(q)));
@@ -413,6 +419,10 @@ var TYPES={
   grade:function(){return s.dr?AS.BUILD.grade(q.q,s.dr,q.lv):{wait:1,msg:q.q.type==="bohr"?"Add particles to the model first.":"Write the equation first."};},
   show:function(h,mine){h.innerHTML=AS.BUILD.figure(mine?s.dr:AS.BUILD.build(q.q,q.lv),q.q,q.lv);h.classList.add("bld");},
   pad:function(h,on){AS.BUILD.pad(h,{q:q.q,state:s.dr,onChange:on,level:q.lv});}});},
+ ions:function(q,s,c){drawing(q,s,c,{on:window.AS&&AS.IONS,word:"model",
+  grade:function(){return AS.IONS.grade(q.q,s.dr||{},q.lv);},
+  show:function(h,mine){h.innerHTML=AS.IONS.figure(mine?s.dr:AS.IONS.build(q.q),q.q);h.classList.add("ldb");},
+  pad:function(h,on){h.classList.add("ldb");var p=AS.IONS.pad(h,{q:q.q,state:s.dr,onChange:on,level:q.lv});if(s.m==="no"&&!s.ed&&(s.bad||[]).length)p.say("bad","The part to look at is marked in red.",s.bad);}});},
  graph:function(q,s,c){
   var P=window.AS&&AS.GRAPH,api=null,of=maxPts(q),chk=s.d||!P?null:btn("chk","Check",function(){
    if(api)s.dr=api.value();if(!s.dr||!(s.dr.pts||[]).length&&!(s.dr.sc&&(s.dr.sc.x||s.dr.sc.y))){s.ask=1;repaint(q);return;}

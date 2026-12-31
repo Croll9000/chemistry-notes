@@ -300,7 +300,7 @@ AS.PBOX.pad=function(host,o={}){ styles(); host.classList.add("pmb");
   const inSet=p=>{ if(sel.length<2) return false; const b=bounds(sel); return p.x>=b.x0&&p.x<=b.x1&&p.y>=b.y0&&p.y<=b.y1; };
 
   /* ---- pointer: every move starts again from the drawing as it was, so what students see is what they get ---- */
-  function start(e,d){ drag=Object.assign({x:e.clientX,y:e.clientY,S0:clone(S),sel0:sel.slice(),on:false,id:e.pointerId},d); addEventListener("pointermove",move); addEventListener("pointerup",up); addEventListener("pointercancel",cancel); if(touch&&d.k!=="piece"&&d.k!=="turn") drag.hold=setTimeout(()=>{ if(drag&&!drag.on){ const p={clientX:drag.x,clientY:drag.y}; stop(); openRing(p); } },480); }
+  function start(e,d){ drag=Object.assign({x:e.clientX,y:e.clientY,S0:clone(S),sel0:sel.slice(),on:false,id:e.pointerId},d); addEventListener("pointermove",move); addEventListener("pointerup",up); addEventListener("pointercancel",cancel); if(touch&&d.k!=="piece"&&d.k!=="turn") drag.hold=setTimeout(()=>{ if(drag&&!drag.on){ const p={clientX:drag.x,clientY:drag.y}; stop(); openRing(p); /* lifting the finger is not a click on the menu */ svg.addEventListener("touchend",e=>e.preventDefault(),{once:true,passive:false}); } },480); }
   function stop(){ removeEventListener("pointermove",move); removeEventListener("pointerup",up); removeEventListener("pointercancel",cancel); if(drag){ clearTimeout(drag.hold); if(drag.g) drag.g.remove(); } over=null; drag=null; }
   function cancel(e){ if(!drag||e&&e.pointerId!==drag.id) return; S=drag.S0; sel=drag.sel0; stop(); render(); }
   /* several particles move together, and stop at the nearest place where all of them fit */
