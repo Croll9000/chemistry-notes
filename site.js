@@ -1602,11 +1602,19 @@ A.ElementDetective = function(host){
 const A = window.AS;
 
 /* ---------------- floating window ---------------- */
+/* the tab in the bottom right corner of a window (the homework windows have the same one, in hw-engine.js): drag it with a mouse, a finger or a pen, or use the arrow keys, to change the size */
+A.sizer = function(w){
+  const g=A.h("button",{type:"button",class:"fw-z",title:"Drag to change the size","aria-label":"Change the size of the window with the arrow keys"},'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5L5 21M21 12L12 21M21 19L19 21"/></svg>');
+  const size=(a,b)=>{ const r=w.getBoundingClientRect(); w.style.width=Math.max(280,Math.min(innerWidth-r.left-8,a))+"px"; w.style.height=Math.max(220,Math.min(innerHeight-r.top-8,b))+"px"; };
+  g.addEventListener("pointerdown",e=>{ if(e.button) return; e.preventDefault(); g.focus({preventScroll:true}); const a=w.offsetWidth-e.clientX, b=w.offsetHeight-e.clientY, mv=m=>size(a+m.clientX,b+m.clientY), up=()=>{ g.removeEventListener("pointermove",mv); g.removeEventListener("pointerup",up); g.removeEventListener("pointercancel",up); }; g.setPointerCapture(e.pointerId); g.addEventListener("pointermove",mv); g.addEventListener("pointerup",up); g.addEventListener("pointercancel",up); });
+  g.addEventListener("keydown",e=>{ const d={ArrowLeft:[-30,0],ArrowRight:[30,0],ArrowUp:[0,-30],ArrowDown:[0,30]}[e.key]; if(d){ e.preventDefault(); size(w.offsetWidth+d[0],w.offsetHeight+d[1]); } });
+  w.appendChild(g);
+};
 A.floatWin = function(o){
   const w=A.h("div",{class:"fw",role:"dialog","aria-label":o.title});
   w.innerHTML=`<div class="fw-h"><b>${o.title}</b>${o.extra||""}<button type="button" class="fw-x" aria-label="Close">✕</button></div><div class="fw-b"></div>`;
   if(o.width) w.style.width=o.width;
-  if(o.resizable) w.classList.add("resizable");
+  if(o.resizable){ w.classList.add("resizable"); A.sizer(w); }
   document.body.appendChild(w);
   const body=w.querySelector(".fw-b"), head=w.querySelector(".fw-h");
   o.build(body);

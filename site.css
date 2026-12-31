@@ -336,8 +336,10 @@ table.rowq th,table.rowq td{border:1px solid var(--line-strong);padding:5px 12px
 .fw-h b{font-size:14px;font-weight:600;flex:1}
 .fw-h button{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:6px;padding:1px 8px;cursor:pointer;font-size:14px;line-height:1.4}
 .fw-b{padding:10px;overflow:auto}
-.fw.resizable{resize:both;min-width:300px;min-height:220px}
-.fw.resizable .fw-b{flex:1;min-height:0}
+/* a window that can be stretched has a teal tab in its bottom right corner, with a strip of its own so that it covers nothing */
+.fw.resizable{min-width:280px;min-height:220px}
+.fw.resizable .fw-b{flex:1;min-height:0;margin-bottom:28px}
+.fw .fw-z{position:absolute;right:0;bottom:0;width:30px;height:28px;padding:3px 4px 3px 5px;border:0;border-radius:10px 0 9px 0;background:var(--teal-deep,#0e5f72);cursor:nwse-resize;touch-action:none}.fw .fw-z::before{content:"";position:absolute;inset:-10px 0 0 -10px}.fw .fw-z svg{display:block;width:100%;height:100%;fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;pointer-events:none}
 .fpt-wrap{container-type:inline-size;overflow:hidden}
 .fpt{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:.25cqw;font-variant-numeric:lining-nums tabular-nums}
 .fpt button{border:1px solid var(--line-strong);background:#fff;border-radius:2px;padding:.2cqw 0;cursor:pointer;line-height:1.05;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:1/1.16;min-width:0;overflow:hidden;font:inherit}
