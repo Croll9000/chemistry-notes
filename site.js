@@ -10063,8 +10063,38 @@ T.PhaseEquil=function(host){ const W=660,H=390, X0=30,X1=330,Y0=60,Y1=350, r=10,
     const tNow=t-t0, tS=Math.max(0,tNow-60), tx=v=>gx+(v-t0-tS)/60*gw, ty=v=>gy-Math.min(v,YM)/YM*gh; hist=hist.filter(h=>h[0]-t0>=tS);
     [[1,"#2E75D6","Liquid"],[2,"#E00000","Gas"]].forEach(([i,col,nm])=>{ c.beginPath(); hist.forEach((h,k)=>{ const X=tx(h[0]), Y=ty(h[i]); k?c.lineTo(X,Y):c.moveTo(X,Y); }); c.lineWidth=3; c.strokeStyle=col; c.stroke(); const last=hist[hist.length-1]; const lx=gx+(i===1?0:130); c.fillStyle=col; c.fillRect(lx,gy-gh-14,18,4); T.label(c,lx+24,gy-gh-8,`${nm}: ${last?last[i]:""}`,{fs:13,c:col,a:"start"}); }); }); };
 
+/* ---------- the shape every phase diagram shares: the figures in the notes, the simulations and the game all draw it with T.pdBase ----------
+   T.PD holds the shape in fractions of the axes (0 to 1). o = {x0, y0 (bottom left corner), w, h, water, lw (width of the lines), fs: {region, name, atm, mp, sc, axis}, sc (the lines of the supercritical label)} */
+T.PD=(()=>{ const P0={xt:.33,yt:.27,xc:.82,yc:.78,k:8}, one=.55, pts=n=>[...Array(n+1)].map((_,i)=>i/n);
+  const fus=(y,water)=> water? P0.xt-.07*(y-P0.yt)/(1-P0.yt) : P0.xt+.09*(y-P0.yt)/(1-P0.yt);
+  const vap=x=>P0.yt+(P0.yc-P0.yt)*Math.pow(Math.max(0,x-P0.xt)/(P0.xc-P0.xt),1.7), sbl=x=>P0.yt*Math.exp(P0.k*(x-P0.xt)), onSbl=y=>P0.xt+Math.log(y/P0.yt)/P0.k;
+  const onVap=y=>{ let lo=P0.xt,hi=P0.xc; for(let i=0;i<40;i++){ const m=(lo+hi)/2; vap(m)<y?lo=m:hi=m; } return (lo+hi)/2; };
+  return {P0,one,fus,vap,sbl,onSbl,onVap,sb:pts(40).map(f=>[f*P0.xt,sbl(f*P0.xt)]),vp:pts(40).map(f=>{ const x=P0.xt+f*(P0.xc-P0.xt); return [x,vap(x)]; })}; })();
+/* the size of a diagram that has to fit the screen (the simulations, the game and the top of the page): on a phone it is drawn narrower, so its words stay readable. top = room above it for a title */
+T.pdFit=(top=12)=>{ const phone=matchMedia("(max-width:560px)").matches, W=phone?404:600, h=phone?300:338, x0=phone?72:78;
+  return {W,H:top+h+(phone?62:66),x0,y0:top+h,w:W-x0-8,h,px:phone?13:17,sc:["Super-","critical","fluid"],fs:phone?{region:20,name:13,atm:14,mp:14,sc:13,axis:15,title:14}:{sc:14,region:24}}; };
+T.pdBase=o=>{ const {x0,y0,w,h,water}=o, lw=o.lw||3, F=Object.assign({region:22,name:16,atm:15,mp:15,sc:15,axis:17},o.fs), {P0,one,fus,onVap,sb,vp}=T.PD, C={s:"#00843c",l:"#005ea3",g:"#c40000",sc:"#7030a0"};
+  const X=x=>x0+x*w, Y=y=>y0-y*h, fusTop=fus(1,water), mp=fus(one,water), bp=onVap(one), xy=([x,y])=>`L${X(x).toFixed(1)} ${Y(y).toFixed(1)}`;
+  const solid=`M${X(0)} ${Y(1)}L${X(fusTop)} ${Y(1)}L${X(P0.xt)} ${Y(P0.yt)}${sb.slice().reverse().map(xy).join("")}L${X(0)} ${Y(0)}Z`;
+  const liquid=`M${X(fusTop)} ${Y(1)}L${X(P0.xc)} ${Y(1)}L${X(P0.xc)} ${Y(P0.yc)}${vp.slice().reverse().map(xy).join("")}Z`;
+  const line=arr=>`<polyline points="${arr.map(([x,y])=>`${X(x).toFixed(1)},${Y(y).toFixed(1)}`).join(" ")}" fill="none" stroke="${INK}" stroke-width="${lw}"/>`, dash=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#5f6b72" stroke-dasharray="6 5" stroke-width="1.6"/>`;
+  /* the regions and the lines between them; supercritical fluid has dashed edges, because no phase change happens there */
+  const regions=`<rect x="${x0}" y="${y0-h}" width="${w}" height="${h}" fill="#f5c9c9"/><path d="${liquid}" fill="#bcd8f4"/><path d="${solid}" fill="#c4ebd2"/><rect x="${X(P0.xc)}" y="${y0-h}" width="${X(1)-X(P0.xc)}" height="${Y(P0.yc)-(y0-h)}" fill="#ddd0ee"/>`
+    +`<path d="M${X(P0.xc)} ${y0-h}V${Y(P0.yc)}H${X(1)}" fill="none" stroke="${C.sc}" stroke-width="2" stroke-dasharray="6 4"/>`+line(sb)+line(vp)+`<line x1="${X(P0.xt)}" y1="${Y(P0.yt)}" x2="${X(fusTop)}" y2="${Y(1)}" stroke="${INK}" stroke-width="${lw}"/>`;
+  /* 1 atm, with the normal melting and boiling points */
+  const atm=dash(x0,Y(one),X(bp),Y(one))+dash(X(mp),Y(one),X(mp),y0)+dash(X(bp),Y(one),X(bp),y0)
+    +T.t(x0-10,Y(one)+5,"1 atm",{fs:F.atm,a:"end"})+T.t(X(mp),y0+F.mp+5,water?"0 °C":"normal mp",{fs:F.mp})+T.t(X(bp),y0+F.mp+5,water?"100 °C":"normal bp",{fs:F.mp});
+  const r=lw>3?7:6, dots=T.ball(X(P0.xt),Y(P0.yt),r,"#F2B705",{sw:2})+T.ball(X(P0.xc),Y(P0.yc),r,"#F2B705",{sw:2});
+  /* each name touches its point. Water's goes to the lower right, because its 0 °C line is just left of the point */
+  const names=(water? T.t(X(P0.xt)+r+3,Y(P0.yt)+F.name*.95,"Triple point",{fs:F.name,a:"start"}) : T.t(X(P0.xt)-r-4,Y(P0.yt)-F.name/3,"Triple point",{fs:F.name,a:"end"}))+T.t(X(P0.xc)-r-5,Y(P0.yc)+F.name*.3,"Critical point",{fs:F.name,a:"end"});
+  const sc=o.sc||["Supercritical","fluid"], words=T.t(X(.1),Y(.6),"Solid",{fs:F.region,c:C.s})+T.t(X(.6),Y(.89),"Liquid",{fs:F.region,c:C.l})+T.t(X(.82),Y(.14),"Gas",{fs:F.region,c:C.g})
+    +sc.map((t,i)=>T.t((X(P0.xc)+X(1))/2,Y(.93)+(i-(sc.length>2?.45:0))*(F.sc+3),t,{fs:F.sc,c:C.sc})).join("");
+  const axes=`<line x1="${x0}" y1="${y0}" x2="${x0+w}" y2="${y0}" stroke="${INK}" stroke-width="2.5"/><line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y0-h}" stroke="${INK}" stroke-width="2.5"/>`+T.t(x0+w/2,o.ty||y0+F.mp+F.axis*2,"Temperature →",{fs:F.axis})+`<text transform="translate(${o.px||F.axis+3} ${y0-h/2}) rotate(-90)" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="${F.axis}" font-weight="700">Pressure →</text>`;
+  const title=water? T.t(x0+w/2,y0-h-(F.title||F.axis)*.9,"Phase diagram of water (Not to scale)",{fs:F.title||F.axis}) : "";
+  return {X,Y,regions,atm,dots,names,words,axes,title,all:regions+atm+dots+names+words+axes+title}; };
+
 /* ---------- phase diagram with live particles ---------- */
-T.PhaseDiagram=function(host){ const W=600,H=440, x0=70,y0=370,w=500,h=330, CW=360, CH=290, BX=10, BY=58, BW=232, BH=220, N=22;
+T.PhaseDiagram=function(host){ const FIT=T.pdFit(38), {W,H,x0,y0,w,h}=FIT, CW=360, CH=290, BX=10, BY=58, BW=232, BH=220, N=22;
   host.innerHTML=`<div class="lab-b"><p class="how">Drag the dot (or use the sliders) to change the temperature and pressure. The particles change as you move.</p>
     <div class="controls"><span class="ctl-label">Substance</span><div class="seg" role="group" aria-label="Substance"><button type="button" data-s="gen" aria-pressed="true">Most substances</button><button type="button" data-s="w" aria-pressed="false">Water</button></div></div>
     <div class="t7-sliders two"><label><span>Temperature</span><input type="range" data-k="x" min="0" max="1" step="0.002" value="0.55"></label><label><span>Pressure</span><input type="range" data-k="y" min="0" max="1" step="0.002" value="0.6"></label></div>
@@ -10072,30 +10102,13 @@ T.PhaseDiagram=function(host){ const W=600,H=440, x0=70,y0=370,w=500,h=330, CW=3
   const $=s=>host.querySelector(s); let sub="gen", px=.55, py=.6, ph="l", main="l", cross="";
   const cv=T.canvas(CW,CH,"Particles at this temperature and pressure"), c=cv.getContext("2d"); $(".t7-cv-wrap").appendChild(cv);
   const E=T.Engine({W:BW,H:BH,n:N,cols:6,r:10});
-  const P0={xt:.3,yt:.18,xc:.82,yc:.78};
-  const fus=y=>sub==="w"? P0.xt-.07*(y-P0.yt)/(1-P0.yt) : P0.xt+.09*(y-P0.yt)/(1-P0.yt);
-  const vap=x=>P0.yt+(P0.yc-P0.yt)*Math.pow((x-P0.xt)/(P0.xc-P0.xt),1.7);
-  const sbl=x=>P0.yt*Math.exp(5*(x-P0.xt));
+  const {P0,vap,sbl}=T.PD, fus=y=>T.PD.fus(y,sub==="w");
   const phase=(x,y)=>{ const tol=.012; if(Math.hypot(x-P0.xt,y-P0.yt)<.02) return "triple"; if(Math.hypot(x-P0.xc,y-P0.yc)<.02) return "critical"; if(x>P0.xc&&y>P0.yc) return "sc";
     if(y>=P0.yt){ const xf=fus(y); if(Math.abs(x-xf)<tol) return "sl"; if(x<xf) return "s"; if(x<=P0.xc){ const yv=vap(x); if(Math.abs(y-yv)<tol) return "lg"; return y>yv?"l":"g"; } return "g"; }
     if(x<=P0.xt){ const ys=sbl(x); if(Math.abs(y-ys)<tol) return "sg"; return y>ys?"s":"g"; } const yv=vap(x); if(Math.abs(y-yv)<tol&&x<P0.xc) return "lg"; return y>yv&&x<fus(y)?"s":"g"; };
   const X=x=>x0+x*w, Y=y=>y0-y*h;
-  function draw(){ const pts=n=>[...Array(n+1)].map((_,i)=>i/n);
-    const fusTop=fus(1), sb=pts(40).map(f=>[f*P0.xt,sbl(f*P0.xt)]), vp=pts(40).map(f=>{ const x=P0.xt+f*(P0.xc-P0.xt); return [x,vap(x)]; });
-    const solid=`M${X(0)} ${Y(1)}L${X(fusTop)} ${Y(1)}L${X(P0.xt)} ${Y(P0.yt)}${sb.slice().reverse().map(([x,y])=>`L${X(x).toFixed(1)} ${Y(y).toFixed(1)}`).join("")}L${X(0)} ${Y(0)}Z`;
-    const liquid=`M${X(fusTop)} ${Y(1)}L${X(P0.xc)} ${Y(1)}L${X(P0.xc)} ${Y(P0.yc)}${vp.slice().reverse().map(([x,y])=>`L${X(x).toFixed(1)} ${Y(y).toFixed(1)}`).join("")}Z`;
-    const line=arr=>`<polyline points="${arr.map(([x,y])=>`${X(x).toFixed(1)},${Y(y).toFixed(1)}`).join(" ")}" fill="none" stroke="${INK}" stroke-width="3"/>`;
-    const one=.55, mp=fus(one), bpX=(()=>{ let lo=P0.xt,hi=P0.xc; for(let i=0;i<30;i++){ const m=(lo+hi)/2; vap(m)<one?lo=m:hi=m; } return lo; })();
-    let s=`<rect x="${x0}" y="${y0-h}" width="${w}" height="${h}" fill="#f5c9c9"/><path d="${liquid}" fill="#bcd8f4"/><path d="${solid}" fill="#c4ebd2"/><rect x="${X(P0.xc)}" y="${y0-h}" width="${X(1)-X(P0.xc)}" height="${Y(P0.yc)-(y0-h)}" fill="#ddd0ee"/>
-      <line x1="${X(P0.xc)}" y1="${Y(P0.yc)}" x2="${X(P0.xc)}" y2="${y0-h}" stroke="#7030a0" stroke-dasharray="5 4" stroke-width="2"/><line x1="${X(P0.xc)}" y1="${Y(P0.yc)}" x2="${X(1)}" y2="${Y(P0.yc)}" stroke="#7030a0" stroke-dasharray="5 4" stroke-width="2"/>
-      ${line(sb)}${line(vp)}<line x1="${X(P0.xt)}" y1="${Y(P0.yt)}" x2="${X(fusTop)}" y2="${Y(1)}" stroke="${INK}" stroke-width="3"/>
-      <line x1="${x0}" y1="${Y(one)}" x2="${X(bpX)}" y2="${Y(one)}" stroke="#5f6b72" stroke-dasharray="5 4"/><line x1="${X(mp)}" y1="${Y(one)}" x2="${X(mp)}" y2="${y0}" stroke="#5f6b72" stroke-dasharray="5 4"/><line x1="${X(bpX)}" y1="${Y(one)}" x2="${X(bpX)}" y2="${y0}" stroke="#5f6b72" stroke-dasharray="5 4"/>
-      ${T.t(x0-8,Y(one)+5,"1 atm",{a:"end",fs:14})}${T.t(X(mp),y0+20,"mp",{fs:15.5})}${T.t(X(bpX),y0+20,"bp",{fs:15.5})}
-      ${T.ball(X(P0.xt),Y(P0.yt),6,"#F2B705")}${T.t(X(P0.xt)+12,Y(P0.yt)+24,"Triple point",{a:"start",fs:15})}${T.ball(X(P0.xc),Y(P0.yc),6,"#F2B705")}${T.t(X(P0.xc)-12,Y(P0.yc)-10,"Critical point",{a:"end",fs:15,st:1})}
-      ${T.t(X(.12),Y(.62),"Solid",{fs:22,c:"#00843c"})}${T.t(X(.6),Y(.9),"Liquid",{fs:22,c:"#005ea3"})}${T.t(X(.72),Y(.18),"Gas",{fs:22,c:"#c40000"})}${T.t(X(1),y0-h-8,"Supercritical fluid ↓",{fs:15,c:"#7030a0",a:"end"})}
-      <line x1="${x0}" y1="${y0}" x2="${x0+w}" y2="${y0}" stroke="${INK}" stroke-width="2.5"/><line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y0-h}" stroke="${INK}" stroke-width="2.5"/>
-      ${T.t(x0+w/2,y0+44,"Temperature →",{fs:15})}<text transform="translate(22 ${y0-h/2}) rotate(-90)" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="15" font-weight="700">Pressure →</text>
-      <g data-r="pt" style="cursor:grab;touch-action:none">${T.ball(X(px),Y(py),11,"#F28C28",{sw:2.5})}<circle cx="${X(px)}" cy="${Y(py)}" r="22" fill="transparent"/></g>`;
+  function draw(){ const D=T.pdBase({...FIT,water:sub==="w"});
+    const s=D.all+`<g data-r="pt" style="cursor:grab;touch-action:none">${T.ball(X(px),Y(py),11,"#F28C28",{sw:2.5})}<circle cx="${X(px)}" cy="${Y(py)}" r="22" fill="transparent"/></g>`;
     $('[data-r="d"]').innerHTML=T.svg(W,H,s,`${sub==="w"?"Water":"A typical"} phase diagram with the current temperature and pressure marked`);
     ph=phase(px,py); if(["s","l","g","sc"].includes(ph)){ if(ph!==main){ const key=main+ph, CH={sl:["Melting",1],ls:["Freezing",0],lg:["Vaporization",1],gl:["Condensation",0],sg:["Sublimation",1],gs:["Deposition",0]}[key]; cross=CH? `<div class="t7-cross ${CH[1]?"endo":"exo"}">You crossed a line: <b>${CH[0]}</b> (heat ${CH[1]?"absorbed":"released"})</div>`:""; main=ph; } }
     const NM={s:"Solid",l:"Liquid",g:"Gas",sl:"Solid ⇌ liquid",lg:"Liquid ⇌ gas",sg:"Solid ⇌ gas",triple:"Triple point",critical:"Critical point",sc:"Supercritical fluid"};
@@ -10539,30 +10552,16 @@ T.CurveExplorer=function(host,o={}){ let cool=!!o.cool, water=false, sel=-1, f=0
   graph(); card(); };
 
 /* ---------- a full-size phase diagram for the notes: all six phase changes as arrows across the lines ---------- */
-T.figPD=(o={})=>{ const water=!!o.water, W=900,H=620, x0=96,y0=H-70,w=790,h=H-70-(water?46:14), P0={xt:.3,yt:.18,xc:.82,yc:.78};
-  const X=x=>x0+x*w, Y=y=>y0-y*h;
-  const fus=y=>water? P0.xt-.07*(y-P0.yt)/(1-P0.yt) : P0.xt+.09*(y-P0.yt)/(1-P0.yt);
-  const vap=x=>P0.yt+(P0.yc-P0.yt)*Math.pow((x-P0.xt)/(P0.xc-P0.xt),1.7), sbl=x=>P0.yt*Math.exp(5*(x-P0.xt));
-  const pts=n=>[...Array(n+1)].map((_,i)=>i/n), sb=pts(40).map(f=>[f*P0.xt,sbl(f*P0.xt)]), vp=pts(40).map(f=>{ const x=P0.xt+f*(P0.xc-P0.xt); return [x,vap(x)]; }), fusTop=fus(1);
-  const solid=`M${X(0)} ${Y(1)}L${X(fusTop)} ${Y(1)}L${X(P0.xt)} ${Y(P0.yt)}${sb.slice().reverse().map(([x,y])=>`L${X(x).toFixed(1)} ${Y(y).toFixed(1)}`).join("")}L${X(0)} ${Y(0)}Z`;
-  const liquid=`M${X(fusTop)} ${Y(1)}L${X(P0.xc)} ${Y(1)}L${X(P0.xc)} ${Y(P0.yc)}${vp.slice().reverse().map(([x,y])=>`L${X(x).toFixed(1)} ${Y(y).toFixed(1)}`).join("")}Z`;
-  const line=arr=>`<polyline points="${arr.map(([x,y])=>`${X(x).toFixed(1)},${Y(y).toFixed(1)}`).join(" ")}" fill="none" stroke="${INK}" stroke-width="3.5"/>`;
-  const bisect=(f,lo,hi,t)=>{ for(let i=0;i<40;i++){ const m=(lo+hi)/2; (f(m)<t)?lo=m:hi=m; } return (lo+hi)/2; };
-  let s=`<rect x="${x0}" y="${y0-h}" width="${w}" height="${h}" fill="#f5c9c9"/><path d="${liquid}" fill="#bcd8f4"/><path d="${solid}" fill="#c4ebd2"/><rect x="${X(P0.xc)}" y="${y0-h}" width="${X(1)-X(P0.xc)}" height="${Y(P0.yc)-(y0-h)}" fill="#ddd0ee"/>`;
-  s+=`<path d="M${X(P0.xc)} ${y0-h}V${Y(P0.yc)}H${X(1)}" fill="none" stroke="${P}" stroke-width="2" stroke-dasharray="6 4"/>`+line(sb)+line(vp)+`<line x1="${X(P0.xt)}" y1="${Y(P0.yt)}" x2="${X(fusTop)}" y2="${Y(1)}" stroke="${INK}" stroke-width="3.5"/>`;
-  /* 1 atm, normal melting and boiling points */
-  const one=.55, mp=fus(one), bp=bisect(vap,P0.xt,P0.xc,one);
-  s+=`<line x1="${x0}" y1="${Y(one)}" x2="${X(bp)}" y2="${Y(one)}" stroke="#5f6b72" stroke-dasharray="6 5" stroke-width="1.6"/><line x1="${X(mp)}" y1="${Y(one)}" x2="${X(mp)}" y2="${y0}" stroke="#5f6b72" stroke-dasharray="6 5" stroke-width="1.6"/><line x1="${X(bp)}" y1="${Y(one)}" x2="${X(bp)}" y2="${y0}" stroke="#5f6b72" stroke-dasharray="6 5" stroke-width="1.6"/>`;
-  s+=TT(x0-10,Y(one)+5,"1 atm",{fs:18,a:"end"})+TT(X(mp),y0+22,water?"0 °C":"normal mp",{fs:17})+TT(X(bp),y0+22,water?"100 °C":"normal bp",{fs:17});
+/* the same diagram without the arrows, with larger words for a small space such as the top of a page */
+T.figPDsmall=(o={})=>{ const water=!!o.water, F=T.pdFit(water?38:12), D=T.pdBase({...F,water});
+  return T.svg(F.W,F.H,D.all,(water?"Phase diagram of water":"A phase diagram")+" with solid, liquid, gas and supercritical fluid regions, the triple point and the critical point"); };
+T.figPD=(o={})=>{ const water=!!o.water, W=900,H=620, x0=96,y0=H-70,w=790,h=H-70-(water?46:14), {fus,onSbl,onVap}=T.PD;
+  const D=T.pdBase({x0,y0,w,h,water,lw:3.5,px:28,ty:y0+56,fs:{region:32,name:18,atm:18,mp:17,sc:17,axis:20}}), {X,Y}=D;
+  let s=D.regions+D.atm;
   /* phase-change arrow pairs: each word stands at the tail of its own arrow. A word on a dashed line has a patch of the background behind it */
   const pair=(x,y,hw,up,dn,cu,cd,patch)=>{ const X1=X(x)-hw, X2=X(x)+hw, yy=Y(y); return (patch?`<rect x="${X2+5}" y="${yy+1}" width="${dn.length*10.4+6}" height="24" fill="#f5c9c9"/>`:"")+T.arrow(X1,yy-13,X2,yy-13,cu,5,14)+T.arrow(X2,yy+13,X1,yy+13,cd,5,14)+TT(X1-9,yy-7,up,{fs:19,c:cu,a:"end"})+TT(X2+9,yy+19,dn,{fs:19,c:cd,a:"start"}); };
-  const yv=.4, ysb=.117; s+=pair(fus(.8),.8,46,"Melting","Freezing",B,R)+pair(bisect(vap,P0.xt,P0.xc,yv),yv,46,"Vaporization","Condensation",B,R,1)+pair(P0.xt+Math.log(ysb/P0.yt)/5,ysb,30,"Sublimation","Deposition",B,R,1);
-  /* points and regions */
-  s+=T.ball(X(P0.xt),Y(P0.yt),7,"#F2B705",{sw:2})+TT(Math.min(X(P0.xt)-14,X(mp)-(water?8:0)),Y(P0.yt)-34,"Triple point",{fs:18,a:"end"});
-  s+=T.ball(X(P0.xc),Y(P0.yc),7,"#F2B705",{sw:2})+TT(X(P0.xc)-14,Y(P0.yc)-12,"Critical point",{fs:18,a:"end"});
-  s+=TT(X(.1),Y(.6),"Solid",{fs:32,c:G})+TT(X(.6),Y(.89),"Liquid",{fs:32,c:B})+TT(X(.82),Y(.14),"Gas",{fs:32,c:R})+TT((X(P0.xc)+X(1))/2,Y(.93),"Supercritical",{fs:17,c:P})+TT((X(P0.xc)+X(1))/2,Y(.93)+20,"fluid",{fs:17,c:P});
-  s+=`<line x1="${x0}" y1="${y0}" x2="${x0+w}" y2="${y0}" stroke="${INK}" stroke-width="2.5"/><line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y0-h}" stroke="${INK}" stroke-width="2.5"/>`+TT(x0+w/2,y0+56,"Temperature →",{fs:20})+`<text transform="translate(28 ${y0-h/2}) rotate(-90)" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="20" font-weight="700">Pressure →</text>`;
-  if(water) s+=TT(x0+w/2,28,"Phase diagram of water (Not to scale)",{fs:20});
+  const yv=.455, ysb=.155; s+=pair(fus(.8,water),.8,46,"Melting","Freezing",B,R)+pair(onVap(yv),yv,46,"Vaporization","Condensation",B,R,1)+pair(onSbl(ysb),ysb,46,"Sublimation","Deposition",B,R,1);
+  s+=D.dots+D.names+D.words+D.axes+D.title;
   return T.svg(W,H,s,(water?"Phase diagram of water":"Phase diagram")+" with arrows for melting, freezing, vaporization, condensation, sublimation and deposition, the triple point and the critical point"); };
 
 /* ---------- Rate of heat transfer: a slab of material touching a hot block and a cold block ---------- */
@@ -14646,17 +14645,14 @@ T.CurveCalc=function(host){ const m=100.0, ci=2.09, cw=4.18, cs=2.01, Hf=334, Hv
 (function(){ const A=window.AS, T=A&&A.U7; if(!T) return;
 const INK="#1b2328", RED="#E00000", BLUE="#0070C0", GREEN="#00A04A", PURPLE="#7030A0", GRAY="#5f6b72";
 /* one diagram for "most substances" (the solid–liquid line leans right). Screen y grows downward, so a smaller y is a higher pressure. */
-const G={W:520,H:360,x0:50,y0:330,xr:500,yt:24, tp:[200,250], cp:[430,96], atm:200};
-const ySG=x=>G.y0-80*Math.pow(Math.max(0,(x-G.x0))/(G.tp[0]-G.x0),1.6);
-const yLG=x=>G.tp[1]-(G.tp[1]-G.cp[1])*Math.pow(Math.max(0,(x-G.tp[0]))/(G.cp[0]-G.tp[0]),1.5);
-const xSL=y=>G.tp[0]+(G.tp[1]-y)/(G.tp[1]-G.yt)*42;
-const curve=(f,a,b,n=60)=>[...Array(n+1)].map((_,i)=>{ const x=a+(b-a)*i/n; return [x,f(x)]; });
-const SG=curve(ySG,G.x0,G.tp[0]), LG=curve(yLG,G.tp[0],G.cp[0]), SL=[...Array(41)].map((_,i)=>{ const y=G.tp[1]-(G.tp[1]-G.yt)*i/40; return [xSL(y),y]; });
-const path=pts=>"M"+pts.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join("L");
+const PD=T.PD, P0=PD.P0, FIT=T.pdFit(), G={W:FIT.W,H:FIT.H,x0:FIT.x0,y0:FIT.y0,xr:FIT.x0+FIT.w,yt:FIT.y0-FIT.h};
+const gX=x=>G.x0+x*(G.xr-G.x0), gY=y=>G.y0-y*(G.y0-G.yt); G.tp=[gX(P0.xt),gY(P0.yt)]; G.cp=[gX(P0.xc),gY(P0.yc)];
+const fx=x=>(x-G.x0)/(G.xr-G.x0), fy=y=>(G.y0-y)/(G.y0-G.yt), ySG=x=>gY(PD.sbl(fx(x))), yLG=x=>gY(PD.vap(fx(x))), xSL=y=>gX(PD.fus(fy(y)));
+const on=a=>a.map(([x,y])=>[gX(x),gY(y)]), SG=on(PD.sb), LG=on(PD.vp), SL=[...Array(41)].map((_,i)=>{ const y=P0.yt+(1-P0.yt)*i/40; return [gX(PD.fus(y)),gY(y)]; });
 const dist=(pts,x,y)=>Math.min(...pts.map(p=>Math.hypot(p[0]-x,p[1]-y)));
 /* what is at a point: a region, a line or a special point */
 /* u = drawing units in one pixel of the screen: on a phone the points and lines are as easy to tap as on a laptop */
-T.pdWhere=(x,y,u=1)=>{ const R1=Math.max(12,14*u), R2=Math.max(8,9*u); if(Math.hypot(x-G.tp[0],y-G.tp[1])<R1) return "triple"; if(Math.hypot(x-G.cp[0],y-G.cp[1])<R1) return "critical";
+T.pdWhere=(x,y,u=1)=>{ const R1=Math.max(13,14*u), R2=Math.max(8,9*u); if(Math.hypot(x-G.tp[0],y-G.tp[1])<R1) return "triple"; if(Math.hypot(x-G.cp[0],y-G.cp[1])<R1) return "critical";
   if(dist(SL,x,y)<R2&&y<G.tp[1]) return "sl"; if(dist(LG,x,y)<R2) return "lg"; if(dist(SG,x,y)<R2) return "sg";
   if(x>G.cp[0]&&y<G.cp[1]) return "super";
   if(x<=G.tp[0]) return y>ySG(x)? "gas":"solid";
@@ -14692,22 +14688,8 @@ T.pdParticles=k=>{ const W=200,H=160; let s=`<rect x="2" y="2" width="${W-4}" he
   if(k==="t"){ s+=lattice(14,104,4,4,GREEN)+scatter([[90,148],[104,146],[118,148],[132,145],[146,148],[160,146],[174,148],[97,134],[111,133],[125,135],[139,133],[153,134],[167,135],[182,134]],BLUE)+scatter([[40,30],[110,40],[170,26],[140,80]],RED); }
   return T.svg(W,H,s,"Particle diagram"); };
 /* the diagram itself; extra = markup drawn on top */
-T.pdSvg=(extra="",o={})=>{ let s=`<rect x="${G.x0}" y="${G.yt}" width="${G.xr-G.x0}" height="${G.y0-G.yt}" fill="#fff"/>`;
-  const reg=(d,c)=>`<path d="${d}" fill="${c}"/>`;
-  /* the four regions as polygons bounded by the three lines */
-  const top=[xSL(G.yt),G.yt], P=pts=>path(pts)+"Z";
-  s+=reg(P([[G.x0,G.y0],...SG,...SL,[G.x0,G.yt]]),"#d6f0d9");
-  s+=reg(P([...SL,[G.cp[0],G.yt],[G.cp[0],G.cp[1]],...LG.slice().reverse()]),"#cfe3f7");
-  s+=reg(P([[G.x0,G.y0],...SG,...LG,[G.xr,G.cp[1]],[G.xr,G.y0]]),"#fbe0e0");
-  s+=reg(P([[G.cp[0],G.yt],[G.xr,G.yt],[G.xr,G.cp[1]],[G.cp[0],G.cp[1]]]),"#e9ddf6");
-  s+=`<path d="${path(SG)}" fill="none" stroke="${INK}" stroke-width="3"/><path d="${path(LG)}" fill="none" stroke="${INK}" stroke-width="3"/><path d="${path(SL)}" fill="none" stroke="${INK}" stroke-width="3"/>`;
-  s+=`<line x1="${G.cp[0]}" y1="${G.cp[1]}" x2="${G.cp[0]}" y2="${G.yt}" stroke="${PURPLE}" stroke-dasharray="4 4"/><line x1="${G.cp[0]}" y1="${G.cp[1]}" x2="${G.xr}" y2="${G.cp[1]}" stroke="${PURPLE}" stroke-dasharray="4 4"/>`;
-  if(o.atm!==false){ s+=`<line x1="${G.x0}" y1="${G.atm}" x2="${G.xr}" y2="${G.atm}" stroke="${GRAY}" stroke-dasharray="6 5"/>`+T.t(G.xr-6,G.atm-6,"1 atm",{fs:13,a:"end",c:GRAY,math:false}); }
-  s+=`<circle cx="${G.tp[0]}" cy="${G.tp[1]}" r="6" fill="#F2B705" stroke="${INK}" stroke-width="2"/><circle cx="${G.cp[0]}" cy="${G.cp[1]}" r="6" fill="#F2B705" stroke="${INK}" stroke-width="2"/>`;
-  if(o.labels!==false){ s+=T.t(112,150,"Solid",{fs:20,c:"#0a7a3a",math:false})+T.t(318,150,"Liquid",{fs:20,c:"#0b5ea8",math:false})+T.t(330,300,"Gas",{fs:20,c:"#c40000",math:false})+T.t(466,52,"Super-",{fs:15,c:PURPLE,math:false})+T.t(466,66,"critical",{fs:15,c:PURPLE,math:false}); }
-  s+=`<line x1="${G.x0}" y1="${G.y0}" x2="${G.xr}" y2="${G.y0}" stroke="${INK}" stroke-width="2.5"/><line x1="${G.x0}" y1="${G.y0}" x2="${G.x0}" y2="${G.yt}" stroke="${INK}" stroke-width="2.5"/>`;
-  s+=T.t((G.x0+G.xr)/2,G.y0+24,"Temperature →",{fs:15,math:false})+`<text transform="translate(16 ${(G.y0+G.yt)/2}) rotate(-90)" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="15" font-weight="700">Pressure →</text>`;
-  return T.svg(G.W,G.H,s+extra,o.aria||"Phase diagram with solid, liquid, gas and supercritical regions, the triple point and the critical point"); };
+T.pdSvg=(extra="",o={})=>{ const D=T.pdBase(FIT);
+  return T.svg(G.W,G.H,D.regions+(o.atm===false?"":D.atm)+D.dots+(o.names?D.names:"")+(o.labels===false?"":D.words)+D.axes+extra,o.aria||"Phase diagram with solid, liquid, gas and supercritical regions, the triple point and the critical point"); };
 const toSvg=(svg,ev)=>{ const r=svg.getBoundingClientRect(); return [(ev.clientX-r.left)*G.W/r.width,(ev.clientY-r.top)*G.H/r.height]; };
 
 /* click any region, line or point and see its particles */
@@ -14716,7 +14698,7 @@ T.PDClick=function(host){ let pick=null;
     <div class="t7-row t7-wr pdc"><div class="t7-svg pdc-d" data-r="d"></div><div class="pdc-side"><div class="pdc-p" data-r="p"></div><div class="t7-card" data-r="i"><b>Click the diagram</b><span>Try a region first, then a line between two regions.</span></div></div></div></div>`;
   const $=k=>host.querySelector(`[data-r="${k}"]`);
   function draw(){ const mk=pick?`<circle cx="${pick[0]}" cy="${pick[1]}" r="9" fill="none" stroke="${INK}" stroke-width="3"/><circle cx="${pick[0]}" cy="${pick[1]}" r="3" fill="${INK}"/>`:"";
-    $("d").innerHTML=T.pdSvg(mk); const svg=$("d").querySelector("svg"); svg.style.cursor="crosshair";
+    $("d").innerHTML=T.pdSvg(mk,{names:true}); const svg=$("d").querySelector("svg"); svg.style.cursor="crosshair";
     svg.addEventListener("click",ev=>{ const [x,y]=toSvg(svg,ev); if(x<G.x0||x>G.xr||y<G.yt||y>G.y0) return; pick=[x,y]; const w=T.pdWhere(x,y,pdUnit(svg)), inf=INFO[w]; $("p").innerHTML=T.pdParticles(inf[2]); $("i").innerHTML=`<b>${inf[0]}</b><span>${inf[1]}</span>`; draw(); }); }
   $("p").innerHTML=`<div class="pdc-empty">Particle diagram</div>`; draw(); };
 
@@ -14724,8 +14706,9 @@ T.PDClick=function(host){ let pick=null;
 T.PDGame=function(host){ let cur=null, idx=-1, done=false;
   const g=A.Game(host,{how:"Each task uses the phase diagram. Some ask you to click a place on the diagram; others show an arrow and ask which phase change happens."});
   g.button("Next task",()=>next(),"ghost");
-  const CLICK=[["Click a point where the substance is a <b>solid</b>.",w=>w==="solid","Solids are at low temperatures and high pressures (top left)."],["Click a point where the substance is a <b>liquid</b>.",w=>w==="liquid","The liquid region is between the solid–liquid line and the liquid–gas curve."],["Click a point where the substance is a <b>gas</b>.",w=>w==="gas","Gases are at high temperatures and low pressures (bottom right)."],["Click the <b>triple point</b>.",w=>w==="triple","The triple point is where all three lines meet."],["Click the <b>critical point</b>.",w=>w==="critical","The critical point is the end of the liquid–gas curve."],["Click a point where <b>liquid and gas</b> are in equilibrium.",w=>w==="lg","Liquid and gas are in equilibrium on the liquid–gas curve."],["Click a point where <b>solid and liquid</b> are in equilibrium.",w=>w==="sl","Solid and liquid are in equilibrium on the solid–liquid line."],["Click a point where the substance would <b>sublime</b> if it were heated.",w=>w==="solid"||w==="sg","Sublimation (solid → gas) happens below the triple-point pressure: start in the solid region below the triple point."]];
-  const ARROWS=[[[110,105],[300,105],"melting","Heating the solid at constant pressure carries it across the solid–liquid line: melting."],[[300,105],[110,105],"freezing","Cooling the liquid at constant pressure carries it across the solid–liquid line: freezing."],[[260,200],[420,200],"vaporization","Heating the liquid at 1 atm crosses the liquid–gas curve: vaporization (boiling)."],[[420,200],[260,200],"condensation","Cooling the gas at 1 atm crosses the liquid–gas curve: condensation."],[[100,290],[250,290],"sublimation","Below the triple-point pressure, heating the solid turns it directly into a gas: sublimation."],[[385,290],[385,115],"condensation","Raising the pressure on the gas at constant temperature pushes it across the liquid–gas curve: condensation."],[[250,290],[95,290],"deposition","Below the triple-point pressure, cooling the gas turns it directly into a solid: deposition."],[[385,115],[385,290],"vaporization","Lowering the pressure on the liquid at constant temperature carries it across the liquid–gas curve: vaporization."]];
+  const CLICK=[["Click a point where the substance is a <b>solid</b>.",w=>w==="solid","Solids are at low temperatures and high pressures (top left)."],["Click a point where the substance is a <b>liquid</b>.",w=>w==="liquid","The liquid region is between the solid–liquid line and the liquid–gas curve."],["Click a point where the substance is a <b>gas</b>.",w=>w==="gas","Gases are at high temperatures and low pressures (bottom right)."],["Click the <b>triple point</b>.",w=>w==="triple","The triple point is where all three lines meet."],["Click the <b>critical point</b>.",w=>w==="critical","The critical point is the end of the liquid–gas curve."],["Click a point where <b>liquid and gas</b> are in equilibrium.",w=>w==="lg","Liquid and gas are in equilibrium on the liquid–gas curve."],["Click a point where <b>solid and liquid</b> are in equilibrium.",w=>w==="sl","Solid and liquid are in equilibrium on the solid–liquid line."],["Click a point where the substance would <b>sublime</b> if it were heated.",(w,y)=>w==="sg"||(w==="solid"&&y>G.tp[1]),"Sublimation (solid → gas) happens below the triple-point pressure: start in the solid region below the triple point."]];
+  const at=(x,y)=>[gX(x),gY(y)];
+  const ARROWS=[[at(.13,.78),at(.56,.78),"melting","Heating the solid at constant pressure carries it across the solid–liquid line: melting."],[at(.56,.78),at(.13,.78),"freezing","Cooling the liquid at constant pressure carries it across the solid–liquid line: freezing."],[at(.52,.55),at(.86,.55),"vaporization","Heating the liquid at 1 atm crosses the liquid–gas curve: vaporization (boiling)."],[at(.86,.55),at(.52,.55),"condensation","Cooling the gas at 1 atm crosses the liquid–gas curve: condensation."],[at(.05,.11),at(.42,.11),"sublimation","Below the triple-point pressure, heating the solid turns it directly into a gas: sublimation."],[at(.72,.27),at(.72,.84),"condensation","Raising the pressure on the gas at constant temperature pushes it across the liquid–gas curve: condensation."],[at(.42,.11),at(.05,.11),"deposition","Below the triple-point pressure, cooling the gas turns it directly into a solid: deposition."],[at(.72,.84),at(.72,.27),"vaporization","Lowering the pressure on the liquid at constant temperature carries it across the liquid–gas curve: vaporization."]];
   const NAMES=["melting","freezing","vaporization","condensation","sublimation","deposition"];
   function next(){ g.fresh(); g.msg(""); done=false; let i; do{ i=Math.floor(Math.random()*(CLICK.length+ARROWS.length)); }while(i===idx); idx=i;
     cur= i<CLICK.length? {kind:"click",q:CLICK[i]} : {kind:"arrow",a:ARROWS[i-CLICK.length]};
@@ -14734,7 +14717,7 @@ T.PDGame=function(host){ let cur=null, idx=-1, done=false;
       g.stage.innerHTML=`<div class="t7-prob">A sample starts at the dot and is changed along the arrow. Which phase change happens?</div><div class="t7-row t7-wr" style="align-items:center"><div class="t7-svg pdc-d pdg">${T.pdSvg(ar)}</div><div class="pdg-ch">${NAMES.map(n=>`<button type="button" class="btn ghost" data-n="${n}">${n[0].toUpperCase()+n.slice(1)}</button>`).join("")}</div></div>`;
       A.$$("[data-n]",g.stage).forEach(b=>b.addEventListener("click",()=>{ if(done) return; const ok=b.dataset.n===cur.a[2]; A.markBox(b,ok); if(!ok){ g.lose(); g.msg("Not quite. Which line does the arrow cross, and in which direction?","bad"); return; } done=true; g.win(); g.msg("✔ "+cur.a[3],"good"); })); } }
   function drawClick(mk=""){ const d=g.stage.querySelector('[data-r="d"]'); d.innerHTML=T.pdSvg(mk,{labels:false}); const svg=d.querySelector("svg"); svg.style.cursor="crosshair";
-    svg.addEventListener("click",ev=>{ if(done) return; const [x,y]=toSvg(svg,ev); const w=T.pdWhere(x,y,pdUnit(svg)), ok=cur.q[1](w); const m=`<circle cx="${x}" cy="${y}" r="8" fill="${ok?"#0a7a3a":RED}" stroke="#fff" stroke-width="2"/>`;
+    svg.addEventListener("click",ev=>{ if(done) return; const [x,y]=toSvg(svg,ev); const w=T.pdWhere(x,y,pdUnit(svg)), ok=cur.q[1](w,y); const m=`<circle cx="${x}" cy="${y}" r="8" fill="${ok?"#0a7a3a":RED}" stroke="#fff" stroke-width="2"/>`;
       drawClick(m); if(!ok){ g.lose(); g.msg(`That point is ${AT[w]}. ${cur.q[2]}`,"bad"); return; } done=true; g.win(); g.msg(`✔ ${INFO[w][0]}. ${cur.q[2]}`,"good"); }); }
   host._pdg={cur:()=>cur};
   next(); };
