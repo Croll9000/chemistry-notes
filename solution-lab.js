@@ -24,5 +24,6 @@ const L3=[
  {is:salt,ask:"The drink for dehydration has 2.60 g of table salt, {NaCl}, in 1.00 L of solution. What is the molarity of the {NaCl}?",g:"2.60",mm:NACL,L:"1.00",src:ORS,good:"This is less than one third as concentrated as the salt water in an IV bag."}].map(make);
 const set=(Q,k)=>p=>{ const b=el("div"); b.style.padding="6px 16px 16px"; p.append(b); A.CALCPAD.quiz(b,Q,{key:"sol-molarity-p"+k,levels:false,level:k}); };
 const practice=host=>V.shell(host,[["Drag cards",set(L1,1)],["Fill in",set(L2,2)],["Write it all",set(L3,3)]]);
-const C=A.CARDS=A.CARDS||{}; C["sol-molarity#mg"]={...C["sol-molarity#mg"],p:"Calculate the molarity of a solution."};
+const C=A.CARDS=A.CARDS||{}; C["sol-molarity#mg"]={...C["sol-molarity#mg"],p:"Calculate the molarity of a solution.",
+ art:t=>{ const c=(x,y,q,z,w=700,f="InterSupSub,Inter,Arial")=>`<text x="${x}" y="${y}" font-family="${f}" font-size="${z}" font-weight="${w}" text-anchor="middle" fill="#1b2328">${q}</text>`; return `${c(128,88,"M =",38)}${c(214,64,"n",34)}<path d="M178 76H250" stroke="#1b2328" stroke-width="3"/>${c(214,108,"V",34)}${["0.500 mol","2.00 L","? M"].map((q,i)=>`<g opacity="${Math.max(0,Math.min(1,(t-.6-i*.4)*3)).toFixed(2)}"><rect x="${18+i*112}" y="138" width="100" height="42" rx="8" fill="#e2f4f8" stroke="#1b2328" stroke-width="2"/>${c(68+i*112,165,q,17)}</g>`).join("")}`; }};
 A.SOLN={practice}; })();
