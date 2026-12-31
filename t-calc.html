@@ -8,7 +8,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=402934d4a7">
-<link rel="stylesheet" href="folds.css?v=2d6c02312e">
+<link rel="stylesheet" href="folds.css?v=59ff10f625">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
 <link rel="stylesheet" href="setup.css?v=e87dd22e6b">
 <link rel="stylesheet" href="math-line.css?v=c3c2145db8">
@@ -47,6 +47,10 @@
     <div class="body">
       <div class="prose"><p>When the temperature of a substance changes, the <span class="kr">kinetic energy</span> of its particles changes, and we calculate the heat absorbed or released with q = mcΔT.</p>
 <div class="pr-slot" data-fig="0"></div>
+<section class="lab lab-in in-text" data-wide="no" id="heatanim">
+  <div class="lab-h"><span class="tag t-anim">Animation</span><h3>Heating Water</h3></div>
+  <div id="ha-host"></div>
+</section>
 <p>If we look at each part of the equation, it becomes clear why it is built this way. The heat is directly proportional to the mass, since twice as much water contains twice as many molecules to speed up, so it needs twice the heat. The heat is also directly proportional to ΔT, since raising the temperature by 20 °C takes twice the heat of raising it by 10 °C. The specific heat capacity, c, accounts for the identity of the substance, since <span class="kb">not all substances change their temperature at the same rate</span>. Heating half a liter of water from 20 °C to 100 °C for tea takes about 170,000 J. Heating the same mass of iron through the same temperature change takes only about 18,000 J.</p>
 <p>The units confirm that the equation is put together correctly. Grams × J/(g·K) × K leaves only joules.</p>
 <p>The sign of q tells us the direction of heat flow. ΔT is always calculated as the final temperature minus the initial temperature, T<sub>f</sub> − T<sub>i</sub>. If the temperature goes up, ΔT and q are positive, meaning heat was absorbed. If the temperature goes down, ΔT and q are negative, meaning heat was released. Since a change of 1 °C is the same size as a change of 1 K, ΔT can be calculated with Celsius temperatures, and there is no need to convert to kelvins.</p></div><!--/prose-->
@@ -59,10 +63,6 @@
     </div>
   </section>
 
-  <section class="lab" id="heatanim">
-    <div class="lab-h"><span class="tag t-anim">Animation</span><h3>Heating Water</h3></div>
-    <div id="ha-host"></div>
-  </section>
 
   <section class="note">
     <div class="tile"><h2>Specific Heat Capacity</h2></div>
@@ -97,6 +97,10 @@
     <div class="body">
       <div class="prose"><p>Thermal conductivity and specific heat capacity are easy to confuse, since both describe how a material behaves when it is heated. However, they answer different questions. <span class="kr">Thermal conductivity</span> describes <span class="kr">how quickly heat moves through</span> a material. <span class="kb">Specific heat capacity</span> describes <span class="kb">how much heat is needed to change the temperature</span> of a material.</p>
 <p>A material can be high in one and low in the other. Copper has a very high thermal conductivity, so heat from a burner spreads through it quickly. It also has a low specific heat capacity, so only a little heat raises its temperature. Together, these make a copper-bottomed pan heat up within seconds and cool down just as fast. Water is the reverse. It has a low thermal conductivity, so heat moves through it slowly, but a high specific heat capacity, so it takes a great deal of heat to warm it.</p>
+<section class="lab lab-in in-text" data-wide="no" id="kc">
+  <div class="lab-h"><span class="tag t-anim">Animation</span><h3>Conductivity vs. Specific Heat</h3></div>
+  <div id="kc-host"></div>
+</section>
 <p>Thermal conductivity describes the rate of heat transfer. Specific heat capacity is about the amount of heat.</p>
 <div class="pr-slot" data-fig="0"></div></div><!--/prose-->
 <ul>
@@ -113,10 +117,6 @@
     </div>
   </section>
 
-  <section class="lab" id="kc">
-    <div class="lab-h"><span class="tag t-anim">Animation</span><h3>Conductivity vs. Specific Heat</h3></div>
-    <div id="kc-host"></div>
-  </section>
 
   <div class="part" id="p2" data-short="Solving problems"><div class="pn"><small>Part</small><span>2</span></div><h2>Solving Temperature-Change Problems</h2></div>
 
@@ -168,9 +168,9 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=b59b3a8fbe"></script>
+<script src="site.js?v=4070b43a19"></script>
 <script src="title-cards.js?v=2f861a710f"></script>
-<script src="folds.js?v=168e55ef28"></script>
+<script src="folds.js?v=806e9dbe02"></script>
 <script src="math-line.js?v=bb5dccd09f"></script>
 <script src="setup.js?v=5a2051442d"></script>
 <script src="work.js?v=0e600ea45c"></script><script>AS.WORK.use()</script>

@@ -59,3 +59,11 @@
 .fold.carding>.lab-h .fold-b{visibility:hidden}
 /* a lab that makes room for its direction box lines up with the page while it is closed */
 .folded.task-side:not(.carding){margin-inline:0!important}
+/* an animation in the text looks like a picture in the notes: its name is centered over it, and it has no badge, button or colored edge */
+.note .lab.in-text{margin:20px auto 24px;border:1px solid #dbe5ea;border-radius:12px;background:#fff;box-shadow:none;scroll-margin-top:80px}
+.lab.in-text>.lab-h{display:block;background:none;border:0;padding:14px 18px 0;text-align:center}
+.lab.in-text>.lab-h>.tag,.lab.in-text .lab-purpose{display:none}
+.lab.in-text>.lab-h>h3{margin:0}
+.lab.in-text>div>.lab-b{padding-top:6px}
+.lab.in-text p{text-indent:0}
+@media(max-width:620px){.note .lab.in-text{border-width:1px 0;border-radius:0}.lab.in-text>.lab-h,.lab.in-text>div>.lab-b{padding-inline:0}}
