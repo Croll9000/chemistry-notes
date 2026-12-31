@@ -14,7 +14,7 @@
 <body>
 <main class="wrap">
   <section class="hero">
-    <div class="hero-t"><span class="eyebrow">Thermodynamics · 7 · Enrichment</span><h1>Gibbs Free Energy and Equilibrium</h1><p>Enrichment: how free energy decides the equilibrium mixture, and ΔG° = −RT ln K.</p>
+    <div class="hero-t"><span class="eyebrow">Thermodynamics · 7 · Enrichment</span><h1>Gibbs Free Energy and Equilibrium</h1><p>Enrichment: how free energy decides the equilibrium mixture, and ΔG° = −RT ln K<sub>eq</sub>.</p>
     <div class="pe-chips"><span>HS-PS1-6</span><span>CCC: Stability and Change</span></div></div>
     <div class="hero-art" id="hero"></div>
   </section>
@@ -26,17 +26,17 @@
     <div class="body">
       <div class="prose"><p>We have seen that a reaction is spontaneous when ΔG is negative, meaning that the change lowers the free energy of the system. This idea can be applied to every point along a reaction, not only its beginning and end. As reactants turn into products, the free energy of the reaction mixture changes.</p>
 <p><span class="kr">A reaction mixture always changes in the direction that lowers its free energy</span>, whether that means making more products or more reactants. It stops changing at the point where its free energy is the lowest it can be. This can be pictured as a ball released on the side of a valley. The ball rolls downhill until it comes to rest at the bottom, where it can roll no farther downhill in either direction.</p>
-<p>That lowest point is equilibrium. <span class="kb">At equilibrium, ΔG is 0 because neither direction lowers the free energy, so there is no net change.</span> The standard free energy change, ΔG°, is the change in free energy when every substance is at standard conditions. ΔG° is related to the equilibrium constant, K, so it tells us where the bottom of the valley lies:</p>
-<div class="pr-slot" data-fig="0"></div><p>In this equation, R is the gas constant, 8.314 J/(mol·K), and T is the Kelvin temperature. If K is greater than 1, ln K is positive, so ΔG° must be negative. Thus, <span class="kg">a negative ΔG° means that K is greater than 1, so products are favored</span>.</p>
-<p>If K is less than 1, ln K is negative, so ΔG° is positive and reactants are favored. The more negative ΔG° is, the larger K is and the farther toward products the equilibrium lies. This means that thermodynamics and equilibrium describe the same reaction from two sides. Free energy tells us which way a reaction will go, and K tells us where it will stop.</p></div><!--/prose-->
+<p>That lowest point is equilibrium. <span class="kb">At equilibrium, ΔG is 0 because neither direction lowers the free energy, so there is no net change.</span> The standard free energy change, ΔG°, is the change in free energy when every substance is at standard conditions. ΔG° is related to the equilibrium constant, K<sub>eq</sub>, so it tells us where the bottom of the valley lies:</p>
+<div class="pr-slot" data-fig="0"></div><p>In this equation, R is the gas constant, 8.314 J/(mol·K), and T is the Kelvin temperature. If K<sub>eq</sub> is greater than 1, ln K<sub>eq</sub> is positive, so ΔG° must be negative. Thus, <span class="kg">a negative ΔG° means that K<sub>eq</sub> is greater than 1, so products are favored</span>.</p>
+<p>If K<sub>eq</sub> is less than 1, ln K<sub>eq</sub> is negative, so ΔG° is positive and reactants are favored. The more negative ΔG° is, the larger K<sub>eq</sub> is and the farther toward products the equilibrium lies. This means that thermodynamics and equilibrium describe the same reaction from two sides. Free energy tells us which way a reaction will go, and K<sub>eq</sub> tells us where it will stop.</p></div><!--/prose-->
 <ul>
         <li><span class="kr">A reaction mixture always changes in the direction that lowers its free energy.</span></li>
         <li><span class="kb">At equilibrium, ΔG is 0 because neither direction lowers the free energy, so there is no net change.</span></li>
         <li>The standard free energy change, ΔG°, is related to the equilibrium constant:</li>
       </ul>
-      <div class="center"><div class="fbox"><span>Δ<i>G</i>°</span><span>=</span><span>−<i>RT</i> ln <i>K</i></span></div><div class="mathbox"><span><i>R</i> – 8.314 J/(mol·K)</span><span><i>T</i> – temperature (K)</span><span><i>K</i> – equilibrium constant</span></div></div>
+      <div class="center"><div class="fbox"><span>Δ<i>G</i>°</span><span>=</span><span>−<i>RT</i> ln <i>K</i><sub>eq</sub></span></div><div class="mathbox"><span><i>R</i> – 8.314 J/(mol·K)</span><span><i>T</i> – temperature (K)</span><span><i>K</i><sub>eq</sub> – equilibrium constant</span></div></div>
       <ul>
-        <li><span class="kg">ΔG° &lt; 0 means K &gt; 1 (products favored); ΔG° &gt; 0 means K &lt; 1 (reactants favored).</span></li>
+        <li><span class="kg">ΔG° &lt; 0 means K<sub>eq</sub> &gt; 1 (products favored); ΔG° &gt; 0 means K<sub>eq</sub> &lt; 1 (reactants favored).</span></li>
       </ul>
 
     </div>
@@ -58,8 +58,8 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=737a37d9ab"></script>
-<script src="title-cards.js?v=24842320a0"></script>
+<script src="site.js?v=5f251a809e"></script>
+<script src="title-cards.js?v=7f3f910ee9"></script>
 <script src="folds.js?v=806e9dbe02"></script>
 <script>(function(){
 
@@ -67,7 +67,7 @@ const A=AS, G=A.U8, T=A.U7, S=A.U6, L=A.U0, P=A.U3, INK="#1b2328";
 const K=A.U10, E=A.EQ, TH=A.TH;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${TH.figLaws()}</div>`;
 TH.GCurve(A.$("#gc-host"));
-A.VocabCheck(A.$("#vc-host"),[{"s": "At equilibrium, ΔG equals ___.", "a": "zero"}, {"s": "A negative ΔG° means K is ___ than 1.", "a": "greater"}]);
+A.VocabCheck(A.$("#vc-host"),[{"s": "At equilibrium, ΔG equals ___.", "a": "zero"}, {"s": "A negative ΔG° means K<sub>eq</sub> is ___ than 1.", "a": "greater"}]);
 A.QSet(A.$("#qs"),[
 {type:"mc",stem:"At equilibrium, the value of ΔG for a reaction is",choices:["negative", "positive", "0", "equal to ΔH"],ans:3,explain:"No direction lowers G at equilibrium."},
  {type:"mc",stem:"A reaction has ΔG° = +25 kJ at 298 K. Its equilibrium constant is",choices:["greater than 1", "less than 1", "equal to 1", "zero"],ans:2,explain:"Positive ΔG° means reactants are favored."},
