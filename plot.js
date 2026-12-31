@@ -149,7 +149,7 @@ function graph(o,W){
   (o.guides||[]).forEach((g,i)=>{ const v=g.x!=null, c=g.c||(g.drag?C.act:C.gray), p=v?X(g.x):Y(g.y), end=g.to!=null?(v?Y(g.to):X(g.to)):(v?y1:x0+w); g._={v,c,p};
     s.push(`<path d="${v?`M${f1(p)} ${f1(y0)}V${f1(end)}`:`M${f1(x0)} ${f1(p)}H${f1(end)}`}" stroke="${c}" stroke-width="${g.drag?2.5:1.75}" stroke-dasharray="6 5" fill="none"/>`);
     const L=Math.abs(v?y0-end:end-x0); for(let k=0;k<=L;k+=5) place.pts.push(v?[p,y0-k,.6]:[x0+k,p,.6]); });
-  yn.forEach(([v,n])=>{ const y=Y(v); s.push(`<path d="M${f1(x0)} ${f1(y)}H${f1(x0+w)}" stroke="${C.soft}" stroke-width="1.5" stroke-dasharray="6 5"/>`); top.push(text("note",x0-8,y,n,{a:"end",c:C.ink})); place.boxes.push(boxOf("note",x0-8,y,n,"end")); for(let k=0;k<=w;k+=5) place.pts.push([x0+k,y,.5]); });
+  yn.forEach(([v,n])=>{ const y=Y(v); s.push(`<path d="M${f1(x0)} ${f1(y)}H${f1(x0+w)}" stroke="${C.soft}" stroke-width="1.5" stroke-dasharray="6 5"/>`); const nx=x0-8-wide("note",n)/2; top.push(text("note",nx,y,n,{c:C.ink})); place.boxes.push(boxOf("note",nx,y,n)); for(let k=0;k<=w;k+=5) place.pts.push([x0+k,y,.5]); });
   /* axes */
   const head=(x,y,d)=>`<path d="${d==="x"?`M${f1(x)} ${f1(y)}l-10 -5v10Z`:`M${f1(x)} ${f1(y)}l-5 10h10Z`}" fill="${C.axis}"/>`;
   if(o.sketch) s.push(`<path d="M${f1(x0)} ${f1(y1-2)}V${f1(y0)}H${f1(x0+w+2)}" fill="none" stroke="${C.axis}" stroke-width="1.75" stroke-linejoin="round"/>`,head(x0+w+8,y0,"x"),head(x0,y1-8,"y"));
