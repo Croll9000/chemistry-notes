@@ -1701,7 +1701,7 @@ const OXS={1:"+1, −1",3:"+1",4:"+2",5:"+3",6:"−4, +2, +4",7:"−3, −2, −
 /* ---------------- files that load when they are first used ----------------
    A.need("calculator.js") resolves when the file is on the page. A file that the page already has is not loaded twice.
    The tags after ?v= are refreshed by builder-checks/versions.py */
-const FILES=["calculator.js?v=e8226d3ba8","notebook.js?v=e9a8813dba","notebook.css?v=b0c0c41346"], HOME=(document.currentScript&&document.currentScript.src||location.href).replace(/[^\/]*$/,""), got={};
+const FILES=["calculator.js?v=8f2854c240","notebook.js?v=e9a8813dba","notebook.css?v=b0c0c41346"], HOME=(document.currentScript&&document.currentScript.src||location.href).replace(/[^\/]*$/,""), got={};
 A.need=function(...names){ return names.reduce((p,n)=>p.then(()=>{ const f=n.replace(/\?.*/,""), url=FILES.find(x=>x.startsWith(f+"?"))||n, css=/\.css$/.test(f); if(got[f]) return got[f];
   const has=[...document.querySelectorAll(css?'link[rel="stylesheet"]':"script[src]")].some(e=>(e.href||e.src).replace(/[?#].*/,"").endsWith("/"+f)); if(has) return got[f]=Promise.resolve();
   return got[f]=new Promise((ok,no)=>{ const e=document.createElement(css?"link":"script"); if(css){ e.rel="stylesheet"; e.href=HOME+url; } else { e.src=HOME+url; e.async=false; } e.onload=()=>ok(); e.onerror=()=>{ delete got[f]; e.remove(); no(new Error(f)); }; document.head.append(e); }); }),Promise.resolve()); };
@@ -34758,7 +34758,7 @@ const later=()=>{ if(!due){ due=true; requestAnimationFrame(pick); } };
 addEventListener("scroll",later,{passive:true}); addEventListener("resize",later);
 A.TASK=function(el){ const lab=el.closest(".lab"); let box=lab&&lab.querySelector(":scope>.task-rail>.task-box"), last=null, lit=[];
   if(!box){ if(lab){ box=document.createElement("div"); const rail=document.createElement("div"), h=lab.querySelector(":scope>.lab-h"); rail.className="task-rail"; rail.append(box); if(h) h.after(rail); else lab.prepend(rail); lab.classList.add("task-lab"); el.hidden=true; } else box=el; box.className="task-box"; box.setAttribute("role","status"); boxes.push(box); } else el.hidden=true;
-  const bar=document.querySelector(".topbar"), h=bar&&bar.offsetParent!==null&&/sticky|fixed/.test(getComputedStyle(bar).position)?bar.offsetHeight:0; box.style.top=(h+6)+"px"; box.textContent=""; later();
+  box.textContent=""; later();
   return { set(o){ if(!el.isConnected) return; const tag=o.tag||"Next step", at=(o.at||[]).filter(Boolean), h=`<span class="task-tag">${tag}</span><div><p class="task-do">${o.do}</p>${o.look?`<p class="task-look">${o.look}</p>`:""}</div>`;
       lit.forEach(e=>{ if(!at.includes(e)) e.classList.remove("task-at"); }); at.forEach(e=>e.classList.add("task-at")); lit=at;
       if(h===last) return; last=h; box.innerHTML=h; box.dataset.tag=tag; box.classList.remove("task-new"); void box.offsetWidth; box.classList.add("task-new"); later(); },
