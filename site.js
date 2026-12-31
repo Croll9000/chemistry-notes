@@ -32787,17 +32787,20 @@ const pathY=(fn,x0,x1,n=60)=>{ let d=""; for(let i=0;i<=n;i++) d+=(i?"L":"M")+f1
 const peTwo=(o={})=>{ const W=450,H=300,x0=44,xa=56,xm=250,xb=W-14; let s=axes(W,H,x0,18,H-34,"Potential energy");
   s+=`<path d="M${xa} ${Yr}H${xb-30}" stroke="${GRAY}" stroke-width="1.2" stroke-dasharray="4 4"/><path d="${pathY(u=>hump(u,Yr,yUn,yP),xa,xb)}" fill="none" stroke="${INK}" stroke-width="3"/>`;
   s+=`<path d="${pathY(u=>hump(u,Yr,yC1,yV),xa,xm)}${pathY(u=>hump(u,yV,yC2,yP),xm,xb).replace("M","L")}" fill="none" stroke="${GREEN}" stroke-width="3" stroke-dasharray="7 5"/>`;
-  s+=t(xa,Yr+20,"2H₂O₂",{fs:15.5,a:"start",math:false})+t(xb,yP+22,"2H₂O + O₂",{fs:15.5,a:"end",math:false})+t(302,40,"no catalyst",{fs:15.5,a:"start",c:INK})+t(302,58,"75 kJ/mol",{fs:15.5,a:"start",c:INK,math:false});
-  s+=t(54,30,"with iodide",{fs:15.5,a:"start",c:GREEN})+t(54,47,"56 kJ/mol",{fs:15.5,a:"start",c:GREEN,math:false});
-  if(o.lab) s+=t(153,yC1-8,"step 1",{fs:13,c:GREEN})+t(287,168,"step 2",{fs:13,c:GREEN})+t(xm-6,yV+22,"H₂O + IO⁻",{fs:12.5,c:GREEN,math:false});
+  s+=t(xa,Yr+20,"2H₂O₂",{fs:15.5,a:"start",math:false})+t(xb,yP+22,"2H₂O + O₂",{fs:15.5,a:"end",math:false})+t(302,52,"no catalyst",{fs:15.5,a:"start",c:INK})+t(196,216,"with iodide",{fs:15.5,a:"end",c:GREEN});
+  s+=eaArrow(64,Yr,yUn,246)+eaArrow(80,Yr,yC1,153)+t(56,41,"75 kJ/mol",{fs:14,a:"start",c:INK,math:false})+t(84,64,"56 kJ/mol",{fs:12.5,a:"start",c:GREEN,math:false})+(o.dot?"":acDot(246,yUn)+acDot(153,yC1)+acDot(343,yC2));
+  if(o.lab) s+=t(152,164,"step 1",{fs:14,c:GREEN})+t(322,204,"step 2",{fs:14,c:GREEN})+t(xm-6,yV+22,"H₂O + IO⁻",{fs:12.5,c:GREEN,math:false});
   if(o.dot) s+=`<circle cx="${f1(o.dot[0])}" cy="${f1(o.dot[1])}" r="8" fill="${RED}" stroke="#000" stroke-width="1.5"/>`;
-  return T.svg(W,H,s,"Potential energy diagram for the breakdown of hydrogen peroxide. Without a catalyst there is one tall hill. With iodide there are two smaller hills, one for each step. The diagram is not drawn to scale."); };
+  return T.svg(W,H,s,"Potential energy diagram for the breakdown of hydrogen peroxide. Without a catalyst there is one tall hill. With iodide there are two smaller hills, one for each step. Blue arrows show an activation energy of 75 kilojoules per mole without a catalyst and 56 with iodide. The diagram is not drawn to scale."); };
+/* activation energy: a thin blue arrow with two heads to the left of the peak, from the start of the step up to a dashed line at the height of the peak. A dot marks the activated complex. */
+const eaArrow=(x,y0,y1,xp)=>`<path d="M${x-8} ${y1}H${xp}" stroke="${GRAY}" stroke-width="1.2" stroke-dasharray="4 4"/>`+T.arrow(x,(y0+y1)/2,x,y0,BLUE,1.8,8)+T.arrow(x,(y0+y1)/2,x,y1,BLUE,1.8,8), acDot=(x,y)=>`<circle cx="${x}" cy="${y}" r="5" fill="${INK}"/>`;
+X.eaArrow=eaArrow; X.acDot=acDot;
 /* one hill with and without platinum, to scale for one mole of H2O2: 75 and 49 kJ, heat of reaction -98 kJ */
-X.figOne=()=>{ const W=450,H=300,x0=44,xa=56,xb=W-14,Y=v=>130-v; let s=axes(W,H,x0,18,H-34,"Potential energy");
-  s+=`<path d="M${xa} ${Y(0)}H${xb-30}" stroke="${GRAY}" stroke-width="1.2" stroke-dasharray="4 4"/><path d="${pathY(u=>hump(u,Y(0),Y(75),Y(-98)),xa,xb)}" fill="none" stroke="${INK}" stroke-width="3"/><path d="${pathY(u=>hump(u,Y(0),Y(49),Y(-98)),xa,xb)}" fill="none" stroke="${GREEN}" stroke-width="3" stroke-dasharray="7 5"/>`;
-  s+=t(xa-4,Y(0)+22,"reactants",{fs:15.5,a:"start"})+t(xb,Y(-98)+24,"products",{fs:15.5,a:"end"})+t(302,40,"no catalyst",{fs:15.5,a:"start",c:INK})+t(302,58,"75 kJ/mol",{fs:15.5,a:"start",c:INK,math:false})+t(246,156,"with platinum",{fs:15.5,c:GREEN})+t(246,174,"49 kJ/mol",{fs:15.5,c:GREEN,math:false});
-  return T.svg(W,H,s,"Potential energy diagram for the breakdown of one mole of hydrogen peroxide. The activation energy is 75 kilojoules without a catalyst and 49 kilojoules with platinum. Both curves begin and end at the same heights."); };
-X.figTwo=()=>`<div>${peTwo({lab:true})}<div class="kcat-cap">(Not to scale)</div></div>`;
+X.figOne=()=>{ const W=450,H=300,x0=44,xa=56,xb=W-14,xp=246,Y=v=>130-v; let s=axes(W,H,x0,18,H-34,"Potential energy");
+  s+=`<path d="M${xa} ${Y(0)}H${xb-30}" stroke="${GRAY}" stroke-width="1.2" stroke-dasharray="4 4"/>`+eaArrow(66,Y(0),Y(75),xp)+eaArrow(90,Y(0),Y(49),xp)+`<path d="${pathY(u=>hump(u,Y(0),Y(75),Y(-98)),xa,xb)}" fill="none" stroke="${INK}" stroke-width="3"/><path d="${pathY(u=>hump(u,Y(0),Y(49),Y(-98)),xa,xb)}" fill="none" stroke="${GREEN}" stroke-width="3" stroke-dasharray="7 5"/>`+acDot(xp,Y(75))+acDot(xp,Y(49));
+  s+=t(xa-4,Y(0)+22,"Reactants",{fs:15.5,a:"start"})+t(xb,Y(-98)+24,"Products",{fs:15.5,a:"end"})+t(302,58,"no catalyst",{fs:15.5,a:"start",c:INK})+t(58,48,"75 kJ/mol",{fs:14,a:"start",c:INK,math:false})+t(246,156,"with platinum",{fs:15.5,c:GREEN})+t(97,75,"49 kJ/mol",{fs:14,a:"start",c:GREEN,math:false});
+  return T.svg(W,H,s,"Potential energy diagram for the breakdown of one mole of hydrogen peroxide. Blue arrows show the activation energy, which is 75 kilojoules without a catalyst and 49 kilojoules with platinum. Both curves begin and end at the same heights."); };
+X.figTwo=()=>`<div>${peTwo({lab:true})}<div class="kcat-cap">The blue arrows show the activation energy. (Not to scale)</div></div>`;
 const dotAt=(st,u)=>st===1?[mix(56,250,u),hump(u,Yr,yC1,yV)]:st===2?[mix(250,436,u),hump(u,yV,yC2,yP)]:null;
 const PXS=(k=.42)=>`<svg width="44" height="40" viewBox="22 72 100 122" aria-hidden="true">${bond([96,140],[54,120])+bond([96,140],[108,176])+bond([54,120],[36,90])+atom("O",96,140)+atom("O",54,120)+atom("H",108,176)+atom("H",36,90)}</svg>`;
 X.Iodide=function(host){ let cat=true, st="I", busy=false, n={p:0,w:0,o:0}, tries=0, dot=[56,Yr], frame=null;
@@ -32988,14 +32991,14 @@ const ph=u=>u<.44?[1,u/.44]:u<=.56?[0,(u-.44)/.12]:[2,(u-.56)/.44];
 const at=u=>{ const [k,v]=ph(u); return k===1?[mix(X0,XM-12,v),hump(v,YR,Y1,YI)]:k===0?[mix(XM-12,XM+12,v),YI]:[mix(XM+12,XE,v),hump(v,YI,Y2,YP)]; };
 M.at=at;
 const SP={r:[X0+8,YR],a1:[145,Y1],i:[XM,YI],a2:[347,Y2],p:[XE-8,YP]};
-const pe=(o={})=>{ const W=450,H=300; let d=""; for(let i=0;i<=200;i++){ const p=at(i/200); d+=(i?"L":"M")+f1(p[0])+" "+f1(p[1]); }
-  let s=`<path d="M44 14V266H440" fill="none" stroke="${INK}" stroke-width="2.2"/><text x="18" y="140" transform="rotate(-90 18 140)" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="15.5" font-weight="700" fill="${INK}">Potential energy</text>`+t(242,290,"Reaction coordinate",{fs:15.5})+`<path d="${d}" fill="none" stroke="${INK}" stroke-width="3"/>`;
+const pe=(o={})=>{ const W=450,H=300, ea=o.lab?X.eaArrow(74,YR,Y1,145)+X.eaArrow(272,YI,Y2,347):"", dots=o.lab?X.acDot(145,Y1)+X.acDot(347,Y2):""; let d=""; for(let i=0;i<=200;i++){ const p=at(i/200); d+=(i?"L":"M")+f1(p[0])+" "+f1(p[1]); }
+  let s=`<path d="M44 14V266H440" fill="none" stroke="${INK}" stroke-width="2.2"/><text x="18" y="140" transform="rotate(-90 18 140)" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="15.5" font-weight="700" fill="${INK}">Potential energy</text>`+t(242,290,"Reaction coordinate",{fs:15.5})+ea+`<path d="${d}" fill="none" stroke="${INK}" stroke-width="3"/>`+dots;
   s+=t(X0,YR+25,"2NO₂ + CO",{fs:15.5,a:"start",math:false})+t(XM,YI+27,"NO₃ + NO + CO",{fs:15.5,math:false})+t(XE-32,YP+20,"NO + NO₂ + CO₂",{fs:15.5,a:"end",math:false});
   if(o.lab) s+=t(145,Y1-12,"activated complex",{fs:13,c:ORG})+t(145,Y1-28,"Step 1",{fs:13,w:800})+t(347,Y2-12,"activated complex",{fs:13,c:ORG})+t(347,Y2-28,"Step 2",{fs:13,w:800})+t(XM,YI+45,"intermediate: NO₃",{fs:13,c:BLUE,math:false});
   if(o.dot) s+=`<circle cx="${f1(o.dot[0])}" cy="${f1(o.dot[1])}" r="8" fill="${RED}" stroke="#000" stroke-width="1.5"/>`;
   if(o.pick) for(const k in SP) s+=`<circle class="kcat-pt${o.pick[k]?" "+o.pick[k]:""}" data-p="${k}" cx="${SP[k][0]}" cy="${SP[k][1]}" r="12" tabindex="0" role="button" aria-label="point ${Object.keys(SP).indexOf(k)+1} on the curve"/>`;
   return T.svg(W,H,s,"Potential energy diagram with two hills, one for each step of the mechanism. The first hill is higher. A low point between the hills is the intermediate, NO3. The diagram is not drawn to scale."); };
-M.figPE=()=>`<div>${pe({lab:true})}<div class="kcat-cap">(Not to scale)</div></div>`;
+M.figPE=()=>`<div>${pe({lab:true})}<div class="kcat-cap">The blue arrows show the activation energy of each step. (Not to scale)</div></div>`;
 M.figHero=()=>`<div>${pe({lab:true})}</div>`;
 
 /* ---------- move through both steps, then find parts of the diagram ---------- */
@@ -33006,7 +33009,7 @@ M.Path=function(host){ let u=0, reach=0, st=-1, pick={}, order=[2,1,0,3,4];
    <div class="kcat-two"><div>${scene(400,246,"Two NO2 molecules and one CO molecule reacting in two steps")}<div class="kcat-cap" data-r="cap" aria-live="polite"></div></div><div data-r="pe"></div></div><p class="g-ask" data-r="ask" hidden></p><div class="kcat-fb" data-r="fb" aria-live="polite"></div></div>`;
   const cap=()=>{ const [k,v]=ph(u), s1=k===1; if(u<.04) return "<b>Reactants.</b> Two NO₂ molecules and one CO molecule."; if(u>.98) return "<b>Products.</b> NO₂, CO₂ and NO."; if(k===0) return "<b>Intermediate.</b> NO₃ has formed and all of its bonds are full bonds. NO moves away and CO moves in.";
     if(v>.42&&v<.58) return `<b>Activated complex of step ${s1?1:2}.</b> ${s1?"The oxygen atom is partly bonded to both nitrogen atoms.":"The oxygen atom is partly bonded to both N and C."}`; return s1?(v<.5?"<b>Step 1:</b> Two NO₂ molecules collide. One N–O bond stretches.":"<b>Step 1:</b> An oxygen atom moves to the other molecule, forming NO₃ and NO."):(v<.5?"<b>Step 2:</b> NO₃ collides with a CO molecule. One N–O bond stretches.":"<b>Step 2:</b> The oxygen atom moves to the carbon atom, forming CO₂ and NO₂."); };
-  function dr(){ Q(host,"fig").innerHTML=stage(u)+(()=>{ const [k,v]=ph(u); return k&&v>.3&&v<.7?t(200,24,"dashed = partial bond",{fs:13}):""; })(); Q(host,"cap").innerHTML=cap(); Q(host,"pe").innerHTML=pe({dot:at(u),pick:st>=0?pick:null})+`<div class="kcat-cap">(Not to scale)</div>`; Q(host,"p").value=Math.round(u*200);
+  function dr(){ Q(host,"fig").innerHTML=stage(u)+(()=>{ const [k,v]=ph(u); return k&&v>.3&&v<.7?(v>.42&&v<.58?`<rect x="98" y="58" width="236" height="104" rx="8" fill="none" stroke="${ORG}" stroke-width="2.5"/>`:"")+t(200,24,"dashed = partial bond",{fs:13}):""; })(); Q(host,"cap").innerHTML=cap(); Q(host,"pe").innerHTML=pe({dot:at(u),pick:st>=0?pick:null})+`<div class="kcat-cap">(Not to scale)</div>`; Q(host,"p").value=Math.round(u*200);
     host.querySelectorAll(".kcat-pt").forEach(c=>{ const go=()=>tap(c.dataset.p); c.addEventListener("click",go); c.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } }); }); }
   function q(){ const a=Q(host,"ask"); a.hidden=false; a.innerHTML=st<5?`${st+1}. Click the point on the diagram that shows the <b>${ASK[order[st]][0]}</b>.`:"You found all five parts of the diagram."; }
   function tap(k){ if(st<0||st>4) return; const [n,w,y]=ASK[order[st]], fb=Q(host,"fb"); if(k===w){ pick={}; pick[k]="ok"; fb.className="kcat-fb good"; fb.innerHTML=y; st++; q(); } else { pick={}; pick[k]="no"; fb.className="kcat-fb bad"; fb.innerHTML=w[0]==="a"?"An activated complex is at the highest point of a hill. Check which step is asked for.":w==="i"?"The intermediate forms after step 1 and is used up in step 2.":w==="r"?"The reactants are present before any bonds change.":"The products are present after the last step."; } dr(); }
@@ -39229,11 +39232,11 @@ const W=A.CHOICE_HINTS={
 "The reaction can still happen. Which step sets the overall rate?",
 "Which step is the slowest? Did the catalyst change that one?"
 ],
-"statins block the enzyme for the slowest step in the production of cholesterol why does this work better than blocking the enzyme for one of the faster steps": [
-"The rate depends on activation energy, not on the heat produced. What does the slowest step do to the overall rate?",
+"statins block the enzyme for the rate determining step in the production of cholesterol why does this work better than blocking the enzyme for one of the faster steps": [
+"The rate depends on activation energy, not on the heat produced. What does the rate-determining step do to the overall rate?",
 "",
-"The faster steps also use enzymes. What does the slowest step do to the overall rate?",
-"Every step takes part in the reaction. What does the slowest step do to the overall rate?"
+"The faster steps also use enzymes. What does the rate-determining step do to the overall rate?",
+"Every step takes part in the reaction. What does the rate-determining step do to the overall rate?"
 ],
 "the diagram below shows the potential energy during a reaction that takes place in two steps potential energyreaction coordinateabcdewhich step is the rate determining step and what is the evidence": [
 "Going first doesn’t make a step slow. Compare the heights of the two climbs.",

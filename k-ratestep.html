@@ -28,7 +28,7 @@
       <div class="prose"><p>The steps in a <a class="xref" href="k-mechanism.html">reaction mechanism</a> do not all happen at the same rate. Usually, one step is much slower than the others.</p>
 <p>Doing several loads of laundry is similar. Say, for instance, that a washer takes 30 minutes for each load and a dryer takes 60 minutes. While the first load is in the dryer, the second load finishes washing and has to wait. No matter how quickly the washer works, only one load is finished every 60 minutes. If you bought a faster washer, the wet clothes would just wait longer. If you bought a faster dryer, you would finish sooner.</p>
 <p>In a reaction, the elementary steps are like the washer and the dryer. Each step needs what was produced in the step before it. However, a reaction does not work on one load at a time. A huge number of particles go through the steps at once, so we compare how many particles complete each step every second.</p>
-<p>The diagram shows a mechanism in which the first step is the slow one. Step 1 produces 10 particles of the intermediate each second. Step 2 could use up 1,000 particles each second, but it cannot use particles that have not been produced yet. As a result, only 10 particles of the product form each second. Notice how this is the same as the rate of step 1.</p>
+<p>The diagram shows a mechanism with two steps. Step 1 produces 10 particles of the intermediate each second. Step 2 could use up 1,000 particles each second, but it cannot use particles that have not been produced yet. As a result, only 10 particles of the product form each second. Notice how this is the same as the rate of step 1.</p>
 <div class="pr-slot" data-fig="0"></div>
 <p>Thus, <span class="kr">a reaction can only go as fast as its slowest step</span>. Chemists refer to this step as the <span class="def">rate-determining step</span>. It can be the first step, the last step or any step in between.</p>
 <p class="pr-def"><span class="def">Rate-determining step</span> – the slowest step in a reaction mechanism, which limits the rate of the overall reaction.</p></div><!--/prose-->
@@ -42,13 +42,13 @@
     </div>
   </section>
 
-  <div class="part enr" id="p2" data-short="Activation Energy"><div class="pn"><small>Part</small><span>2</span></div><h2>Activation Energy of the Slowest Step</h2></div>
+  <div class="part enr" id="p2" data-short="Activation Energy"><div class="pn"><small>Part</small><span>2</span></div><h2>Activation Energy of the Rate-Determining Step</h2></div>
 
   <section class="note enr">
     <div class="tile"><h2>Comparing Activation Energies</h2></div>
     <div class="body">
       <div class="prose"><p>One step is slower than another because of its <a class="xref" href="k-collision.html">activation energy</a>. Particles must collide with at least this much energy in order to react. The greater the activation energy of a step, the fewer collisions have enough energy, and the slower the step. Therefore, <span class="kr">the step with the greatest activation energy is usually the rate-determining step</span>.</p>
-<p>We can find this step on a <a class="xref" href="k-pe.html">potential energy diagram</a> by comparing the hills. Remember that the activation energy of each step is measured from where that step begins. The diagram shows the reaction between nitrogen dioxide and carbon monoxide below 225 °C. Notice how the climb from the reactants to the top of the first hill is greater than the climb from the low point to the top of the second hill.</p>
+<p>We can find this step on a <a class="xref" href="k-pe.html">potential energy diagram</a> by comparing the hills. Remember that the activation energy of each step is measured from where that step begins. The diagram shows the reaction between nitrogen dioxide and carbon monoxide below 225 °C. Each blue arrow shows the activation energy of a step. Notice how the arrow for step 1 is longer than the arrow for step 2.</p>
 <div class="pr-slot" data-fig="0"></div>
 <p>This means that step 1 has the greater activation energy. Fewer of its collisions are effective, so step 1 is the rate-determining step.</p></div><!--/prose-->
 <ul>
@@ -79,7 +79,7 @@
       <div class="prose"><p>To speed up or slow down a reaction, we must change its rate-determining step. Changing one of the faster steps has very little effect. Many medicines are designed with this in mind.</p>
 <p>Your liver produces cholesterol through a long series of steps, which are sped up by <a class="xref" href="k-catalyst.html#p3">enzymes</a>. In the rate-determining step, a compound called HMG-CoA reacts in the active site of an enzyme named HMG-CoA reductase. People with high cholesterol are often prescribed medicines known as statins. The diagram compares the enzyme with and without a statin. Notice how the statin fits in the active site, so the HMG-CoA cannot enter.</p>
 <div class="pr-slot" data-fig="0"></div>
-<p>When some of the enzymes are blocked, fewer molecules of HMG-CoA can react each second. The slowest step becomes slower, and since it limits the rate of the whole process, <span class="kr">the liver produces less cholesterol</span>. If a medicine blocked some of the enzymes for a faster step instead, that step could slow down quite a bit before it made a difference.</p></div><!--/prose-->
+<p>When some of the enzymes are blocked, fewer molecules of HMG-CoA can react each second. The rate-determining step becomes slower, and since it limits the rate of the whole process, <span class="kr">the liver produces less cholesterol</span>. If a medicine blocked some of the enzymes for a faster step instead, that step could slow down quite a bit before it made a difference.</p></div><!--/prose-->
 <ul>
         <li>To change the rate of a reaction, the rate-determining step must be changed.</li>
         <li><span class="kr">Statins block the enzyme for the rate-determining step, so the liver produces less cholesterol.</span></li>
@@ -100,21 +100,21 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=0524147982"></script>
-<script src="title-cards.js?v=7760ef18ab"></script>
+<script src="site.js?v=a7638d4478"></script>
+<script src="title-cards.js?v=e995fc5069"></script>
 <script src="folds.js?v=806e9dbe02"></script>
-<script src="k-steps.js?v=13996405cf"></script>
+<script src="k-steps.js?v=018792c2a5"></script>
 <script src="work.js?v=0e600ea45c"></script><script>AS.WORK.use()</script>
 <script>(function(){
 
 const A=AS, S=A.U6, X=A.MECH, C=A.CATX, K=A.KSTEP, hero=s=>{ A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${s}</div>`; };
 hero(X.figHero()); A.$("#rt-art").innerHTML=X.figRate(); A.$("#pe-art").innerHTML=X.figPE(); A.$("#sn-art").innerHTML=X.figStatin(); X.RateLab(A.$("#rl-host"));
-A.VocabCheck(A.$("#vc-host"),[{"s": "The slowest step in a mechanism is the ___.", "a": "rate-determining step"}, {"s": "The slowest step usually has the greatest ___.", "a": "activation energy"}]);
+A.VocabCheck(A.$("#vc-host"),[{"s": "The slowest step in a mechanism is the ___.", "a": "rate-determining step"}, {"s": "The rate-determining step usually has the greatest ___.", "a": "activation energy"}]);
 A.QSet(A.$("#qs"),[
 {"type": "mc", "stem": "A bottling machine fills 20 bottles each minute. The next machine can put caps on 50 bottles each minute. How many finished bottles are made each minute?", "choices": ["20", "30", "50", "70"], "ans": 1, "explain": "Only 20 filled bottles reach the second machine each minute, so the first machine limits the rate."},
 {"type": "mc", "stem": "The diagram below shows the potential energy during a reaction that takes place in two steps.<div style=\"max-width:430px;margin:8px auto\">"+A.MECH.figLC()+"</div>Which step is the rate-determining step, and what is the evidence?", "choices": ["Step 1, because it happens first", "Step 1, because its products have more potential energy than the reactants", "Step 2, because it happens last", "Step 2, because it has the greater activation energy"], "ans": 4, "explain": "The climb from C to D is greater than the climb from A to B."},
-{"type": "mc", "stem": "Step 1 of a reaction is slow and step 2 is fast. A chemist finds a catalyst that lowers the activation energy of step 2 but does not affect step 1. How does the rate of the overall reaction change?", "choices": ["It stays about the same.", "It doubles.", "It becomes zero.", "It becomes much faster."], "ans": 1, "explain": "Step 1 is the slow step, so it still limits the rate."},
-{"type": "mc", "stem": "Statins block the enzyme for the slowest step in the production of cholesterol. Why does this work better than blocking the enzyme for one of the faster steps?", "choices": ["The slowest step produces the most heat.", "The slowest step limits how much cholesterol can be produced.", "The faster steps do not need an enzyme.", "The faster steps do not take part in the reaction."], "ans": 2, "explain": "The rate of the whole process depends on its slowest step."}
+{"type": "mc", "stem": "Step 1 of a reaction is slow and step 2 is fast. A chemist finds a catalyst that lowers the activation energy of step 2 but does not affect step 1. How does the rate of the overall reaction change?", "choices": ["It stays about the same.", "It doubles.", "It becomes zero.", "It becomes much faster."], "ans": 1, "explain": "Step 1 is the rate-determining step, so it still limits the rate."},
+{"type": "mc", "stem": "Statins block the enzyme for the rate-determining step in the production of cholesterol. Why does this work better than blocking the enzyme for one of the faster steps?", "choices": ["The rate-determining step produces the most heat.", "The rate-determining step limits how much cholesterol can be produced.", "The faster steps do not need an enzyme.", "The faster steps do not take part in the reaction."], "ans": 2, "explain": "The rate of the whole process depends on its slowest step."}
 ]);
 
 })();</script>

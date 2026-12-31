@@ -961,7 +961,7 @@ C["k-factors#food"]={p:"Design an experiment to determine what affects how quick
   art:t=>{ const u=go(t,.6,3.4), k=(a,b)=>Math.round(a+(b-a)*u); return [0,1].map(i=>{ const c=i?`rgb(${k(255,190)},${k(246,140)},${k(214,86)})`:"#fff6d6", x=100+i*160; return `<path d="M${x-54} 84Q${x} 60 ${x+54} 84Q${x+50} 160 ${x} 164Q${x-50} 160 ${x-54} 84Z" fill="${c}" stroke="#c40000" stroke-width="6" stroke-linejoin="round"/><path d="M${x-7} 112q7 -14 0 18M${x+9} 112q-7 -14 0 18" stroke="${INK}" stroke-width="3" fill="none"/>`; }).join("")+show(go(t,1.8,2.3),big(180,204,"What slows it down?",19)); }};
 C["k-factors#race"]=C["k-practice#a2"]={p:"Predict which of two reactions will finish first.",
   art:t=>[0,1].map(i=>box(26+i*164,36,144,112,"#f3f9fd")+gas(27+i*164,37,142,110,i?11:5,t,{v:.7,r:7,c:two})+big(98+i*164,178,"AB"[i],24)).join("")};
-C["k-ratestep#pd"]=Object.assign({},C["k-mechpe#pd"],{p:"Draw a potential energy diagram that shows which step is the slowest."});
+C["k-ratestep#pd"]=Object.assign({},C["k-mechpe#pd"],{p:"Draw a potential energy diagram that shows the rate-determining step."});
 C["k-mechanism#fo"]={p:"Observe a substance that forms and is used up during a reaction."};
 C["k-evidence#tm"]={p:"Determine which of two mechanisms agrees with the results of an experiment.",
   art:t=>box(20,40,122,122,"#f3f9fd")+gas(21,41,120,120,5,t,{v:.6,r:7,c:two})+box(156,40,122,122,"#f3f9fd")+gas(157,41,120,120,11,t,{v:.6,r:7,c:two})+show(go(t,.9,1.4),big(318,116,"?",44))};
