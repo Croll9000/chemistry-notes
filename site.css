@@ -365,7 +365,7 @@ table.rowq th,table.rowq td{border:1px solid var(--line-strong);padding:5px 12px
 .calc button.clr{background:var(--bad-bg);border-color:#f3b4b4;color:var(--bad)}
 
 .fw.rtwin .fw-b{padding:0;display:flex;flex-direction:column}
-.rt-bar{display:flex;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid var(--line);font-size:13px;color:var(--body);flex-wrap:wrap}
+.rtwin .rt-bar{display:flex;margin:0;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid var(--line);font-size:13px;color:var(--body);flex-wrap:wrap}
 .rt-bar button{border:1px solid var(--line-strong);background:#fff;border-radius:6px;padding:2px 10px;cursor:pointer;font:inherit;font-weight:700;color:var(--ink)}
 .rt-bar button[aria-pressed="true"]{background:var(--teal);color:#fff;border-color:var(--teal)}
 .rt-scroll{flex:1;min-height:0;overflow:auto;background:#e9eef0;padding:8px}
