@@ -662,7 +662,7 @@ const GI_SAVEURL = "";
  g.innerHTML=`<h2>Start or continue</h2><div class="small">${GI_SAVEURL?"Your work saves to your teacher's sheet as you go, so you can close this page and pick up where you left off on any computer. Use the same name, period and PIN each time.":"Your work saves in this browser as you go. For a backup, press <b>Save progress file</b> at the top of the page. If your work ever disappears, load that file here."}</div>
  <label>First name<br><input id="gfirst" autocomplete="off"></label><label>Last name<br><input id="glast" autocomplete="off"></label><label>Class period<br><select id="gper">${opts}</select></label>
  ${GI_SAVEURL?'<label>4-digit PIN <span class="small">(make one up the first time and remember it)</span><br><input id="gpin" inputmode="numeric" maxlength="4" autocomplete="off" style="width:90px"></label>':""}
- <div class="row"><button type="button" id="ggo">Continue</button><span class="small">or</span><label style="margin:0;font-weight:400" class="small">load a progress file <input type="file" id="gfile" accept=".json,application/json"></label></div><div class="msg" id="gmsg"></div>`;
+ <div class="row"><button type="button" id="ggo">Continue</button><span class="small">or</span><label style="margin:0;font-weight:400;min-width:0;max-width:100%" class="small">load a progress file <input type="file" id="gfile" style="max-width:100%" accept=".json,application/json"></label></div><div class="msg" id="gmsg"></div>`;
  main.appendChild(g);
  const q=id=>g.querySelector("#"+id),msg=(t,bad)=>{const m=q("gmsg");m.textContent=t;m.className="msg"+(bad?" bad":"");};
  const fresh=st=>({stu:st,v:{},q:{},part:1});

@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
-<title>Flowchart Builder</title>
-<meta name="description" content="Build a flowchart of yes and no questions, then follow examples through it.">
+<title>Model Builder</title>
+<meta name="description" content="Show what happens with particles, energy, equipment and labels, then explain it.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=48e0723e48">
 <link rel="stylesheet" href="lewis-builder.css?v=45c4422d07">
@@ -13,17 +13,18 @@
 <body>
 <main class="wrap">
   <section class="hero">
-    <div class="hero-t"><span class="eyebrow">Practice</span><h1>Flowchart Builder</h1><p>Drag questions and answers into the boxes. Then follow examples through your flowchart.</p></div>
+    <div class="hero-t"><span class="eyebrow">Practice</span><h1>Model Builder</h1><p>Show what happens with particles, energy, equipment and labels. Then explain it.</p></div>
   </section>
 
-  <section class="lab" id="flow"><div class="lab-h"><span class="tag t-prac">Practice</span><h3>Build a Flowchart</h3></div><div class="lab-b" id="fl-host"></div></section>
+  <section class="lab" id="model"><div class="lab-h"><span class="tag t-prac">Practice</span><h3>Models</h3></div><div class="lab-b" id="md-host"></div></section>
 </main>
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=ce5f083435"></script>
+<script src="site.js?v=ae98e9da83"></script>
 <script src="particle-kit.js?v=5c6f16656c"></script>
-<script src="builder-shell.js?v=e4413a25e9"></script>
-<script src="flow-builder.js?v=e0907cd5bf"></script>
-<script src="flow-questions.js?v=05ce243da3"></script>
-<script>AS.FLOW.quiz(document.getElementById("fl-host"),AS.FLOW.Q,{key:"flow-builder"});</script>
+<script src="particle-builder.js"></script>
+<script src="builder-shell.js"></script>
+<script src="model-builder.js"></script>
+<script src="model-questions.js"></script>
+<script>AS.MODEL.quiz(document.getElementById("md-host"),AS.MODEL.Q);</script>
 </body>
 </html>

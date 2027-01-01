@@ -2,7 +2,7 @@
    Load lewis-builder.css, then this file, then the builders that the page uses.
 
    Every question is {type, ask, level, src, ...}. The type picks the builder, so one list can mix them:
-     ions (ion-builder.js)   sort, rank (sort-builder.js)   light (light-builder.js)   flow (flow-builder.js)
+     ions (ion-builder.js)   sort, rank (sort-builder.js)   model (model-builder.js)
      lewis (lewis-builder.js)   particles (particle-builder.js)   and every type of answer-builders.js, such as reaction or bohr
    In ask, {CaCl2} is written as a formula. ask3 replaces ask on Hard.
 
@@ -36,6 +36,7 @@ const CSS=`.bs-f{white-space:nowrap}.bs-top{display:flex;flex-wrap:wrap;justify-
 @media (max-width:600px){.ldb .bs-ans{padding:10px}.ldb .bs-ans label{width:100%;justify-content:center}.ldb .bs-ans input.bs-in{flex:1;width:auto;max-width:280px}.bs-stage{padding:12px 8px}.bs-top .ldb-nav{flex-basis:100%;flex-wrap:wrap}.bs-top .ldb-nav button{flex:0 0 38px;height:38px}.bs-top .ldb-nav .free{flex:0 0 auto;margin-left:auto;padding:0 14px}.bs-top .ldb-nav .free span{display:inline}}`;
 X.css=(id,css)=>{ if(document.getElementById(id)) return; const s=document.createElement("style"); s.id=id; s.textContent=css; document.head.appendChild(s); };
 const styles=X.styles=()=>X.css("bs-css",CSS);
+/* drawing-ok: small icons for the buttons */
 const IC=X.IC={undo:'<path d="M8 5 4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',redo:'<path d="m16 5 4 4-4 4"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>',bin:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',box:'<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M11 4h2M11 20h2M4 11v2M20 11v2"/>',save:'<path d="M12 3v12M7 10l5 5 5-5M4 17v3h16v-3"/>',move:'<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',plus:'<path d="M12 5v14M5 12h14"/>'};
 X.icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`; X.ib=(k,l,h)=>`<button type="button" data-tok class="ldb-ib" data-act="${k}" aria-label="${l}" title="${l}">${h||X.icon(k)}</button>`;
 const tone=(c,t)=>c==="ask"?c:AS.FB&&AS.FB.tone?AS.FB.tone(c,t):c;
@@ -80,11 +81,11 @@ X.quiz=function(host,Qs,o={}){ styles(); const key=o.key||"builder-questions", f
   const $=s=>host.querySelector(s), nav=()=>host.querySelectorAll(".ldb-nav button").forEach(b=>{ const i=b.dataset.i, q=Qs[i]; b.setAttribute("aria-current",String(cur)===i); b.classList.toggle("done",!!q&&!!mem.ok[(E(q).level===false?0:lv||q.level||2)+"-"+i]); });
   function model(){ const m=$(".ldb-model"); m.hidden=cur==="free"||(mem.t[id()]||0)<3; m.innerHTML=m.hidden?"":`<b>One correct answer</b>${X.figure(X.build(Q(),at()),Q(),at())}`; }
   function open(){ const q=Q(), box=$(".ldb-pad"), change=s=>{ const k=id(); mem.d[k]=s; if(mem.ok[k]&&mem.ok[k]!==X.sig(Q(),s)){ delete mem.ok[k]; nav(); } keep(); }; if(board&&board.close) board.close(); const n=document.createElement("div"); n.className="ldb-pad"; box.replaceWith(n); board=X.pad(n,{q,level:at(),state:mem.d[id()],onChange:change,onEnter:()=>check()});
-    $(".ldb-q p").innerHTML=X.rich(at()>2&&q.ask3||q.ask); const s=$(".ldb-q small"); s.hidden=!q.src; s.innerHTML=q.src||""; nav(); model(); host.querySelectorAll(".bs-lv button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.l===at()))); }
+    $(".ldb-q p").innerHTML=X.rich(at()>2&&q.ask3||q.ask); const s=$(".ldb-q small"); s.hidden=!q.src; s.innerHTML=q.src||""; nav(); model(); host.querySelectorAll(".bs-lv [data-l]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.l===at()))); }
   const go=i=>{ if(!full) mem=load(); cur=i; keep(); open(); }, level=l=>{ if(!full) mem=load(); lv=l; keep(); open(); };
   host.addEventListener("click",e=>{ const b=e.target.closest(".ldb-nav [data-i],.bs-lv [data-l]"); if(!b||!host.contains(b)) return; if(b.dataset.l){ if(+b.dataset.l!==at()) level(+b.dataset.l); } else go(b.dataset.i==="free"?"free":+b.dataset.i); });
   /* the same wrong answer again is not a new try */
   function check(){ const S=board.get(), q=Q(), k=id(), r=X.grade(q,S,at()); let t=r.msg||""; if(cur!=="free"){ if(r.ok) mem.ok[k]=X.sig(q,S); else { delete mem.ok[k]; if(!r.wait&&!r.almost){ const w=X.sig(q,S); if(mem.w[k]!==w){ mem.w[k]=w; mem.t[k]=(mem.t[k]||0)+1; } if(mem.t[k]>1&&r.look) t+=" "+r.look; } } mem.d[k]=S; } keep();
-    board.say(r.ok?"good":r.wait||r.almost?"ask":"bad",`<span>${r.ok?"Correct.":r.almost?"Almost.":r.wait?"Not yet.":"Not quite."} ${X.rich(t)}</span>`,r.bad,r.field||r.ok); nav(); model(); if(o.onCheck) o.onCheck(r,mem.t[k]||0); }
+    board.say(r.ok?"good":r.wait||r.almost?"ask":"bad",`<span>${r.note?"":r.ok?"Correct. ":r.almost?"Almost. ":r.wait?"Not yet. ":"Not quite. "}${X.rich(t)}</span>`,r.bad,r.field||r.ok); nav(); model(); if(o.onCheck) o.onCheck(r,mem.t[k]||0); }
   $(".ldb-check").addEventListener("click",()=>check()); open(); return {get pad(){ return board; },go,level,check}; };
 })();

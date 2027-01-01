@@ -68,7 +68,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=ce5f083435"></script>
+<script src="site.js?v=ae98e9da83"></script>
 <script src="title-cards.js?v=44f770d68a"></script>
 <script src="folds.js?v=806e9dbe02"></script>
 <script src="math-line.js?v=bb5dccd09f"></script>
@@ -260,11 +260,11 @@ const sh=(hex,k)=>{ const n=parseInt(hex.slice(1),16); let r=n>>16,g=n>>8&255,b=
       if(cur===MIX[4]&&t>.6) s+=`<path d="M${dx-50} 212q50 20 100 0" stroke="#3b3b55" stroke-width="6" fill="none"/>`;
       if(cur===MIX[0]) s+=Array.from({length:20},(_,i)=> i%3? SAND(dx-40+i*4,214) : FE(dx-40+i*4,214,i*20)).join("");
       s+=`${[0,1,2].map(i=>`<path d="M${dx-30+i*30} ${180-((t*60+i*15)%40)}q-6-10 0-20t0-20" stroke="#9aa7ad" stroke-width="3" fill="none" opacity="${cur===MIX[0]?0:.8}"/>`).join("")}</g>`; s+=mixPic(t); }
-    else if(tool==="distill"){ s+=mixPic(t); const f=Math.min(1,t*1.2); const works= cur===MIX[2]||cur===MIX[3], q=.55, X=v=>240+v*q, Y=v=>8+v*q; s+=EQ.at(EQ.distillation({receiver:"beaker",flow:works,liquid:ink,fill:cur===MIX[0]?0:.45-(works?.25*f:0),got:cur!==MIX[0]&&works?.6*f:0,product:"#cbe6f8"}),240,8,q);
+    else if(tool==="distill"){ s+=mixPic(t); const f=Math.min(1,t*1.2); const works= cur===MIX[2]||cur===MIX[3], q=.49, X=v=>240+v*q, Y=v=>8+v*q; s+=EQ.at(EQ.distillation({receiver:"beaker",flow:works,liquid:ink,fill:cur===MIX[0]?0:.45-(works?.25*f:0),got:cur!==MIX[0]&&works?.6*f:0,product:"#cbe6f8"}),240,8,q);
       if(works) s+=`${[0,1,2,3].map(i=>{ const p=(t*2+i*.33)%1; return `<circle cx="${X(156+p*284).toFixed(1)}" cy="${Y(114+p*103).toFixed(1)}" r="3" fill="#2e75d6"/>`; }).join("")}`;
-      if(cur===MIX[0]&&t>.25) s+=Array.from({length:16},(_,i)=> i%3? SAND(304+(i*7)%38,201-(i%2)*4) : FE(306+(i*7)%34,200-(i%2)*4,i*30)).join("");
-      if(cur===MIX[2]&&t>.7) s+=Array.from({length:10},(_,i)=>`<rect x="${302+i*4}" y="${198-(i%2)*3}" width="5" height="5" fill="#fff" stroke="#7a8a90"/>`).join("");
-      s+=works?T(515,295,cur===MIX[3]?"ethanol":"water",{fs:12}):""; }
+      if(cur===MIX[0]&&t>.25) s+=Array.from({length:16},(_,i)=> i%3? SAND(X(150)-17+(i*7)%35,Y(357)-4-(i%2)*4) : FE(X(150)-15+(i*7)%31,Y(357)-5-(i%2)*4,i*30)).join("");
+      if(cur===MIX[2]&&t>.7) s+=Array.from({length:10},(_,i)=>`<rect x="${X(150)-20+i*4}" y="${Y(357)-7-(i%2)*3}" width="5" height="5" fill="#fff" stroke="#7a8a90"/>`).join("");
+      s+=works?T(X(500),296,cur===MIX[3]?"ethanol":"water",{fs:12}):""; }
     else { /* chromatography */ const f=Math.min(1,t*1.1), front=232-170*f; s+=D.in(380,72,140,206,{level:.13,liquid:"#cbe6f8"},`<rect x="430" y="60" width="40" height="205" fill="#fff" stroke="#3b332e" stroke-width="2"/><rect x="431" y="${Math.max(62,front)}" width="38" height="${262-Math.max(62,front)}" fill="#e6f4fb"/>`)+D.stir(366,62,534,62)+`<path d="M430 76V59Q430 55 434 55H466Q470 55 470 59V76" fill="#fff" stroke="#3b332e" stroke-width="2"/><rect x="431.2" y="70" width="37.6" height="10" fill="#fff"/>`;
       if(cur===MIX[4]) s+=[["#2E75D6",.85],["#E00000",.55],["#FFD200",.3]].map(([c,rf])=>`<ellipse cx="450" cy="${232-(232-front)*rf}" rx="9" ry="6" fill="${c}"/>`).join("");
       else s+=`<ellipse cx="450" cy="232" rx="9" ry="6" fill="#9aa7ad" opacity=".6"/>`; s+=mixPic(t); }
