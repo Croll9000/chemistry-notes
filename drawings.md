@@ -660,6 +660,7 @@ Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecu
 - Evap dish: `evapDish()`
 - Exit sign: `exitSign()`
 - Finger foam: `fingerFoam()`
+- Foam shipping box, cut open: `foamShipper({wall: 2})` (wall in cm, up to 6)
 - Fuel pellets: `fuelPellets()`
 - Full glass: `fullGlass()`
 - Gas bulbs: `gasBulbs()`
@@ -810,6 +811,7 @@ Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecu
 - Oxygen mask: `oxygenMask({on: false})`
 - Person: `person()`
 - Pill bottle: `pillBottle()`
+- Red blood cell and bacterium at one scale: `cellAndBacterium()`
 - Red blood cells: `bloodCells()`
 - Runner: `runner()`
 - Stomach antacid: `stomachAntacid()`
@@ -846,6 +848,7 @@ Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecu
 - Cotton plant: `cottonPlant()`
 - Cotton swab dipped in a salt solution: `cottonSwab({tip: "#4dabf7"})`
 - Cotton swabs: `cottonSwab()`
+- Crater lake, cut open: `craterLakeCut()` (`{burned: true}` after a hot blast)
 - Crater lake: `volcanoLake()`
 - Crater lake with gas: `volcanoLake({gas: 0.6})`
 - Firefly: `firefly()`
@@ -868,6 +871,7 @@ Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecu
 - Limestone cave: `limestoneCave()`
 - Log: `log()`
 - Log and kindling: `logKindling()`
+- Map of New York State: `newYorkMap()`
 - Mountain: `mountain()`
 - Mountain lake: `mountainLake()`
 - Mountain lake with acid: `mountainLake({acid: true})`
