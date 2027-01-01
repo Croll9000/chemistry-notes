@@ -187,10 +187,9 @@ A.UNIT10 = [
   {slug:"k-mechpe", title:"Potential Energy Diagrams of Mechanisms", short:"PE Diagrams of Mechanisms", sites:"potential-energy-diagrams-of-mechanisms", sname:"Potential Energy Diagrams of Mechanisms", enr:true},
   {slug:"k-ratestep", title:"Rate-Determining Step", short:"Rate-Determining Step", sites:"rate-determining-step", sname:"Rate-Determining Step", enr:true},
   {slug:"k-evidence", title:"Evidence for a Mechanism", short:"Evidence for a Mechanism", sites:"evidence-for-a-mechanism", sname:"Evidence for a Mechanism", enr:true},
-  {slug:"k-mechcat", title:"Mechanisms with a Catalyst", short:"Mechanisms with a Catalyst", sites:"mechanisms-with-a-catalyst", sname:"Mechanisms with a Catalyst", enr:true},
   {slug:"k-practice", title:"Unit Practice", short:"Unit Practice", sites:"practice", sname:"Practice"}
 ];
-Object.assign(A.SECTIONS,{"k-anatomy":"ANAT","k-collision":"COLT","k-factors":"RFAC","k-pe":"PEDG","k-catalyst":"CTLY","k-complex":"ACCT","k-rates":"AIRT","k-ratelaw":"RLAW","k-mechanism":"RMCH","k-mechpe":"MCPE","k-ratestep":"RDST","k-evidence":"EVMC","k-mechcat":"MCAT"});
+Object.assign(A.SECTIONS,{"k-anatomy":"ANAT","k-collision":"COLT","k-factors":"RFAC","k-pe":"PEDG","k-catalyst":"CTLY","k-complex":"ACCT","k-rates":"AIRT","k-ratelaw":"RLAW","k-mechanism":"RMCH","k-mechpe":"MCPE","k-ratestep":"RDST","k-evidence":"EVMC"});
 A.UNIT11 = [
   {slug:"e-dynamic", title:"Reversible Reactions", short:"Reversible Reactions", sites:"dynamic-equilibrium", sname:"Reversible Reactions"},
   {slug:"e-chemeq", title:"Chemical Equilibrium", short:"Chemical Equilibrium", sites:"chemical-equilibrium", sname:"Chemical Equilibrium"},
@@ -16929,7 +16928,7 @@ const U={
  u7:["unit-7-thermochemistry",{"t-energy":"energy-and-heat/energy","t-heat":"energy-and-heat/heat","t-temp":"energy-and-heat/temperature","t-phases":"phases-of-matter/phases-of-matter","t-diagrams":"phases-of-matter/phase-diagrams","t-curves":"phases-of-matter/heating-and-cooling-curves","t-calc":"heat-calculations/heat-during-temperature-changes","t-calcpc":"heat-calculations/heat-during-phase-changes","t-calcsolve":"heat-calculations/solving-heat-problems","t-calorimetry":"heat-calculations/calorimetry","t-enthalpy":"heats-of-reaction/bond-energy-and-heats-of-reaction","t-hess":"heats-of-reaction/hesss-law","t-practice":"practice"}],
  u8:["unit-8-gas-laws",{"g-variables":"describing-gases/describing-gases","g-pressure":"describing-gases/pressure","g-kmt":"describing-gases/kinetic-molecular-theory","g-boyle":"gas-laws/boyles-law","g-charles":"gas-laws/charless-law","g-gaylussac":"gas-laws/gay-lussacs-law","g-combined":"gas-laws/combined-gas-law","g-avogadro":"gas-laws/avogadros-law","g-ideal":"gas-laws/ideal-gas-law","g-maxwell":"particles-in-motion/maxwell-boltzmann-distribution","g-vapor":"particles-in-motion/vapor-pressure","g-graham":"particles-in-motion/grahams-law-of-effusion","g-dalton":"particles-in-motion/daltons-law-of-partial-pressures","g-practice":"practice"}],
  u9:["unit-9-solutions",{"sol-solutions":"solutions","sol-dissolve":"what-happens-when-something-dissolves","sol-factors":"factors-affecting-solubility","sol-rate":"rate-of-dissolving","sol-rules":"solubility-of-ionic-compounds","sol-srules":"solubility-rules","sol-saturation":"saturation-and-concentration","sol-curves":"solubility-curves","sol-molarity":"molarity","sol-dilution":"molarity/dilutions","sol-ppm":"parts-per-million","sol-percent":"percent-by-mass-and-volume","sol-molality":"molality","sol-colligative":"colligative-properties","sol-fpbp":"calculating-freezing-points-and-boiling-points","sol-practice":"practice"}],
- u10:["unit-10-kinetics",{"k-anatomy":"what-happens-during-a-chemical-reaction","k-collision":"collision-theory","k-factors":"factors-affecting-reaction-rate","k-pe":"potential-energy-diagrams","k-catalyst":"catalysts","k-complex":"activated-complex","k-rates":"average-and-instantaneous-rates","k-ratelaw":"rate-laws","k-mechanism":"reaction-mechanisms","k-mechpe":"potential-energy-diagrams-of-mechanisms","k-ratestep":"rate-determining-step","k-evidence":"evidence-for-a-mechanism","k-mechcat":"mechanisms-with-a-catalyst","k-practice":"practice"}],
+ u10:["unit-10-kinetics",{"k-anatomy":"what-happens-during-a-chemical-reaction","k-collision":"collision-theory","k-factors":"factors-affecting-reaction-rate","k-pe":"potential-energy-diagrams","k-catalyst":"catalysts","k-complex":"activated-complex","k-rates":"average-and-instantaneous-rates","k-ratelaw":"rate-laws","k-mechanism":"reaction-mechanisms","k-mechpe":"potential-energy-diagrams-of-mechanisms","k-ratestep":"rate-determining-step","k-evidence":"evidence-for-a-mechanism","k-practice":"practice"}],
  u11:["unit-11-equilibrium",{"e-dynamic":"dynamic-equilibrium","e-chemeq":"chemical-equilibrium","e-types":"phase-and-solution-equilibrium","e-lechat":"le-châteliers-principle","e-keq":"equilibrium-constants","e-ice":"solving-equilibrium-problems","e-soleq":"solubility-equilibrium/solution-equilibrium","e-ksp":"solubility-equilibrium/solubility-product-constant","e-practice":"practice"}],
  u12:["unit-12-thermodynamics",{"th-why":"why-reactions-occur","th-laws":"laws-of-thermodynamics","th-enthalpy":"enthalpy","th-entropy":"entropy","th-spont":"spontaneous-reactions","th-gibbs":"gibbs-free-energy","th-geq":"gibbs-free-energy-and-equilibrium","sol-lattice":"thermodynamics-of-solutions/lattice-energy","sol-hydration":"thermodynamics-of-solutions/hydration-energy","sol-enthalpy":"thermodynamics-of-solutions/enthalpy-of-solution","th-soln":"thermodynamics-of-solutions/spontaneity-of-dissolving","th-practice":"practice"}],
  u13:["unit-13-acids-and-bases",{"ab-props":"acid-and-base-definitions/properties-of-acids-and-bases","ab-arrhenius":"acid-and-base-definitions/arrhenius-acids-and-bases","ab-bronsted":"acid-and-base-definitions/brønsted-lowry-acids-and-bases","ab-lewis":"acid-and-base-definitions/lewis-acids-and-bases","ab-conjugate":"acid-and-base-definitions/conjugate-acid-base-pairs","ab-strength":"acidbase-strength-and-neutralization-reactions/strong-and-weak-acids-and-bases","ab-neutral":"acidbase-strength-and-neutralization-reactions/neutralization-reactions","ab-ph":"the-ph-scale/the-ph-scale","ab-poh":"the-ph-scale/the-poh-scale-and-kw","ab-calcph":"the-ph-scale/calculating-ph","ab-indicators":"the-ph-scale/indicators","ab-titration":"titration/titration","ab-kakb":"equilibrium/ka-and-kb","ab-buffers":"equilibrium/buffer-solutions"}],
@@ -32294,7 +32293,9 @@ A.SKILLHELP={stuck,wrap};
 const X=A.CATX={}, t=T.t, INK="#1b2328", GRAY="#5f6b72", RED="#E00000", BLUE="#0070C0", GREEN="#00843c", ORG="#c55a11";
 const f1=v=>(+v).toFixed(1), clamp=(v,a,b)=>v<a?a:v>b?b:v, ez=u=>{ u=clamp(u,0,1); return u*u*(3-2*u); }, mix=(a,b,u)=>a+(b-a)*u;
 const RD={H:11,C:16,N:16,O:16,I:21,Pt:21,Pb:21}, COL=e=>ELC[e]||"#999", DARK={Pt:1};
-const atom=(e,x,y,k=1,ch)=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1((RD[e]||15)*k)}" fill="${COL(e)}" stroke="#000" stroke-width="1.5"/><text x="${f1(x)}" y="${f1(y+(RD[e]||15)*k*.35)}" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-weight="800" font-size="${f1((RD[e]||15)*k*(e.length>1||ch?.82:1))}" fill="${DARK[e]?INK:"#fff"}">${e}${ch||""}</text>`;
+/* the symbol is a shape, centered on the atom. A charge is drawn after it, so it does not push the letter to one side */
+const atom=(e,x,y,k=1,ch)=>{ const r=(RD[e]||15)*k, fs=r*(e.length>1||ch?.82:1), w=[...e].reduce((n,c)=>n+A.STD.GL[c][0],0)*fs/100, q=fs*.2;
+  return `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${COL(e)}" stroke="#000" stroke-width="1.5"/>`+(ch==="⁻"?`<path d="M${f1(x+w/2+q*1.35)} ${f1(y-fs*.24)}h${f1(fs*.24)}" stroke="${INK}" stroke-width="${f1(fs*.11+q)}" stroke-linecap="square"/>`:"")+A.STD.letter(x,y+fs*.364,fs,e)+(ch==="⁻"?`<path d="M${f1(x+w/2+q*1.35)} ${f1(y-fs*.24)}h${f1(fs*.24)}" stroke="#fff" stroke-width="${f1(fs*.11)}"/>`:""); };
 const bond=(a,b,n=1,part)=>{ const dx=b[0]-a[0], dy=b[1]-a[1], L=Math.hypot(dx,dy)||1, px=-dy/L*6, py=dx/L*6; let s=""; const m=part?1:n; for(let i=0;i<m;i++){ const o=i-(m-1)/2; s+=`<line x1="${f1(a[0]+px*o)}" y1="${f1(a[1]+py*o)}" x2="${f1(b[0]+px*o)}" y2="${f1(b[1]+py*o)}" stroke="${part||"#000"}" stroke-width="${part?4:3}"${part?' stroke-dasharray="6 5"':""}/>`; } return s; };
 /* a dashed bond is blue while it breaks and red while it forms */
 const BRKC="#0070C0", FRMC="#E00000";
@@ -38777,6 +38778,18 @@ const W=A.CHOICE_HINTS={
 "",
 "This is only step 2. Add the two steps and cancel what is on both sides.",
 "F is made in step 1 and used in step 2. What happens to it when you add the steps?"
+],
+"base your answers to questions 6 and 7 on the information below a single chlorine atom can break down many ozone molecules high in the atmosphere step 1 cl o3 clo o2step 2 clo o cl o2which substance is the catalyst": [
+"",
+"O₃ is consumed, but it is not produced again.",
+"ClO is produced first and consumed later. What do we call that?",
+"O₂ is a product. It is not consumed in either step."
+],
+"which substance is the intermediate": [
+"Cl is there before step 1, so it is the catalyst.",
+"O₃ is there before step 1, so it is a reactant.",
+"",
+"O is not produced in step 1, so it is a reactant."
 ]
 },
 "k-mechpe": {
@@ -38855,32 +38868,6 @@ const W=A.CHOICE_HINTS={
 "",
 "Mechanisms can have many steps.",
 "The steps of every mechanism must add up to the overall equation."
-]
-},
-"k-mechcat": {
-"which substance is the intermediate": [
-"Cl is there before step 1, so it is the catalyst.",
-"O₃ is there before step 1, so it is a reactant.",
-"",
-"O is not produced in step 1, so it is a reactant."
-],
-"why can a small amount of catalyst speed up the reaction of a large amount of reactant": [
-"A catalyst does not add energy. What happens to it at the end of the steps?",
-"",
-"The catalyst is not in the overall equation. What happens to it at the end of the steps?",
-"A catalyst does not form more reactant. What happens to it at the end of the steps?"
-],
-"hydrogen peroxide decomposes in one step without a catalyst and in two steps with iodide ions how is the potential energy diagram with iodide ions different": [
-"There is one hill for each step, and a catalyst lowers the activation energy.",
-"",
-"The products are the same substances with or without a catalyst.",
-"The reactants are the same substances with or without a catalyst."
-],
-"base your answers to questions 1 and 2 on the information below a single chlorine atom can break down many ozone molecules high in the atmosphere step 1 cl o3 clo o2step 2 clo o cl o2which substance is the catalyst": [
-"",
-"O₃ is consumed, but it is not produced again.",
-"ClO is produced first and consumed later. What do we call that?",
-"O₂ is a product. It is not consumed in either step."
 ]
 },
 "k-pe": {

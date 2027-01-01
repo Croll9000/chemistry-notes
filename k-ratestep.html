@@ -26,7 +26,13 @@
     <div class="tile"><h2>Rate-Determining Step</h2></div>
     <div class="body">
       <div class="prose"><p>The steps in a <a class="xref" href="k-mechanism.html">reaction mechanism</a> do not all happen at the same rate. Usually, one step is much slower than the others.</p>
-<p>Doing several loads of laundry is similar. Say, for instance, that a washer takes 30 minutes for each load and a dryer takes 60 minutes. While the first load is in the dryer, the second load finishes washing and has to wait. No matter how quickly the washer works, only one load is finished every 60 minutes. If you bought a faster washer, the wet clothes would just wait longer. If you bought a faster dryer, you would finish sooner.</p>
+<p>Doing several loads of laundry is similar. Say, for instance, that a washer takes 30 minutes for each load and a dryer takes 60 minutes. While the first load is in the dryer, the second load finishes washing and has to wait. No matter how quickly the washer works, only one load is finished every 60 minutes.</p>
+<p>Now say that you could replace one of the machines. The animation compares a faster washer with a faster dryer. Watch where the loads pile up.</p>
+<section class="lab lab-in in-text" data-wide="no" id="la">
+  <div class="lab-h"><span class="tag t-anim">Animation</span><h3>Finding the Slowest Step of Doing Laundry</h3></div>
+  <div id="la-host"></div>
+</section>
+<p>With a faster washer, the wet clothes just wait longer. With a faster dryer, you finish much sooner, because <span class="kb">the dryer was the slowest step</span>.</p>
 <p>In a reaction, the elementary steps are like the washer and the dryer. Each step needs what was produced in the step before it. However, a reaction does not work on one load at a time. A huge number of particles go through the steps at once, so we compare how many particles complete each step every second.</p>
 <p>The diagram shows a mechanism with two steps. Step 1 produces 10 particles of the intermediate each second. Step 2 could use up 1,000 particles each second, but it cannot use particles that have not been produced yet. As a result, only 10 particles of the product form each second. Notice how this is the same as the rate of step 1.</p>
 <div class="pr-slot" data-fig="0"></div>
@@ -35,6 +41,7 @@
 <ul>
         <li><span class="def">Rate-determining step</span> – the slowest step in a reaction mechanism, which limits the rate of the overall reaction.</li>
         <li><span class="kr">A reaction can only go as fast as its slowest step.</span></li>
+        <li>If a dryer is slower than a washer, wet clothes pile up in front of the dryer. A faster washer does not help, but a faster dryer does.</li>
         <li>The rate-determining step can be the first step, the last step or any step in between.</li>
       </ul>
       <div class="t7-fig" id="rt-art"></div>
@@ -62,7 +69,7 @@
   </section>
 
   <section class="lab enr" id="rl">
-    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Rate of a Two-Step Reaction</h3></div>
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Changing the Hills of a Two-Step Reaction</h3></div>
     <div id="rl-host"></div>
   </section>
 
@@ -100,15 +107,15 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=92183b5db4"></script>
-<script src="title-cards.js?v=b748b3cb97"></script>
+<script src="site.js?v=42202ac97b"></script>
+<script src="title-cards.js?v=44f770d68a"></script>
 <script src="folds.js?v=806e9dbe02"></script>
-<script src="k-steps.js?v=6cee996b58"></script>
+<script src="k-steps.js?v=23aeb20ff3"></script>
 <script src="work.js?v=0e600ea45c"></script><script>AS.WORK.use()</script>
 <script>(function(){
 
 const A=AS, S=A.U6, X=A.MECH, C=A.CATX, K=A.KSTEP, hero=s=>{ A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${s}</div>`; };
-hero(X.figHero()); A.$("#rt-art").innerHTML=X.figRate(); A.$("#pe-art").innerHTML=X.figPE(); A.$("#sn-art").innerHTML=X.figStatin(); X.RateLab(A.$("#rl-host"));
+hero(X.figHero()); A.$("#rt-art").innerHTML=X.figRate(); A.$("#pe-art").innerHTML=X.figPE(); A.$("#sn-art").innerHTML=X.figStatin(); K.Laundry(A.$("#la-host")); K.RateSim(A.$("#rl-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "The slowest step in a mechanism is the ___.", "a": "rate-determining step"}, {"s": "The rate-determining step usually has the greatest ___.", "a": "activation energy"}]);
 A.QSet(A.$("#qs"),[
 {"type": "mc", "stem": "A bottling machine fills 20 bottles each minute. The next machine can put caps on 50 bottles each minute. How many finished bottles are made each minute?", "choices": ["20", "30", "50", "70"], "ans": 1, "explain": "Only 20 filled bottles reach the second machine each minute, so the first machine limits the rate."},
