@@ -1,0 +1,31 @@
+/* Questions for the Card Builder (sort-builder.html).
+   Atomic radii and first ionization energies are the values in site.js (CRC Handbook of Chemistry and Physics). Boiling points are from the same handbook. */
+AS.SORT.Q=[
+ {type:"sort",ask:"Sort each substance as an element, a compound or a mixture.",
+  groups:[["Element","An element has only one kind of atom."],["Compound","A compound has two or more elements that are chemically bonded in a fixed ratio."],["Mixture","A mixture has two or more substances that are not chemically bonded to each other."]],
+  cards:[["{Cu}",0],["{H2O}",1],["Salt water",2],["{O2}",0,"The two atoms are the same element."],["{CO2}",1],["Air",2],["{NaCl}",1],["{He}",0],["Soil",2]]},
+ {type:"sort",ask:"Sort each change as physical or chemical.",
+  groups:[[["Physical change","Physical"],"In a physical change, no new substance forms."],[["Chemical change","Chemical"],"In a chemical change, at least one new substance forms."]],
+  cards:[["Ice melts",0],["Wood burns",1],["Iron rusts",1],["Sugar dissolves in water",0,"The sugar molecules are still there, spread out in the water."],["Glass breaks",0],["Milk turns sour",1],["Water boils",0,"The steam is still water, {H2O}."],["Hydrogen and oxygen form water",1]]},
+ {type:"sort",ask:"Sort each element as a metal, a nonmetal or a metalloid.",
+  groups:[["Metal","Metals are to the left of the zigzag line."],["Metalloid","Metalloids are next to the zigzag line."],["Nonmetal","Nonmetals are to the right of the zigzag line. Hydrogen is a nonmetal, too."]],
+  cards:[["{Mg}",0],["{Fe}",0],["{Ag}",0],["{Si}",1],["{As}",1],["{B}",1],["{N}",2],["{Br}",2],["{Ar}",2]]},
+ {type:"rank",ask:"Put these atoms in order from smallest to largest radius.",ends:["Smallest radius","Largest radius"],unit:"pm",why:"Going down a group, each atom has one more energy level, so the radius is larger.",
+  cards:[["{Na}",160],["{Li}",130],["{Rb}",215],["{K}",200]]},
+ {type:"rank",ask:"Put these atoms in order from smallest to largest radius.",ends:["Smallest radius","Largest radius"],unit:"pm",why:"Going across a period, each atom has more protons and the same number of energy levels. The nucleus pulls the electrons closer.",
+  cards:[["{Mg}",140],["{Cl}",100],["{Na}",160],["{P}",109],["{Al}",124]]},
+ {type:"rank",ask:"Put these atoms in order from lowest to highest first ionization energy.",ends:["Lowest energy","Highest energy"],unit:"kJ/mol",why:"The farther the valence electrons are from the nucleus, the easier it is to remove one.",
+  cards:[["{Ne}",2081],["{He}",2372],["{Kr}",1351],["{Ar}",1521]]},
+ {type:"sort",ask:"Sort each compound as ionic or covalent.",
+  groups:[["Ionic","An ionic compound has a metal and a nonmetal, or a polyatomic ion."],[["Covalent","Molecular"],"A covalent compound has only nonmetals."]],
+  cards:[["{NaCl}",0],["{H2O}",1],["{MgO}",0],["{CO2}",1],["{KNO3}",0],["{NH3}",1],["{CaBr2}",0],["{CH4}",1]]},
+ {type:"rank",ask:"Put these substances in order from lowest to highest boiling point.",ends:["Lowest boiling point","Highest boiling point"],unit:"°C",why:"Hydrogen bonds are stronger than dipole–dipole attractions, and nonpolar molecules this small have the weakest attractions.",
+  cards:[["pic:CH3OH|{CH3OH}",65],["pic:CH4|{CH4}",-161],["pic:CH3Cl|{CH3Cl}",-24]]},
+ {type:"venn",ask:"Sort each statement about solid NaCl and solid sugar, {C12H22O11}. What is true of both goes in the middle.",groups:[["{NaCl}","NaCl is an ionic compound."],["{C12H22O11}","Sugar is a covalent compound."]],both:["Both","This is true of NaCl and of sugar."],
+  cards:[["Made of ions",0],["Made of molecules",1],["Dissolves in water","both"],["Conducts electricity when dissolved",0,"A solution needs ions to conduct electricity."],["Is a compound","both","Each one has two or more elements that are chemically bonded."],["Has a lower melting point",1,"The forces between molecules are weaker than ionic bonds."]]},
+ {type:"steps",ask:"A solid is heated until it is a gas. Put the steps in order.",why:"Temperature goes up while the particles move faster, and stays the same while the phase changes.",
+  cards:["The solid gets warmer","The solid melts at a constant temperature","The liquid gets warmer","The liquid boils at a constant temperature","The gas gets warmer"]},
+ {type:"match",ask:"Match each ion with its symbol.",pairs:[["Sodium ion","{Na+}","Sodium is in Group 1."],["Magnesium ion","{Mg^2+}","Magnesium is in Group 2."],["Chloride ion","{Cl-}","Chlorine gains 1 electron."],["Oxide ion","{O^2-}","Oxygen gains 2 electrons."],["Aluminum ion","{Al^3+}","Aluminum loses 3 electrons."],["Nitride ion","{N^3-}","Nitrogen gains 3 electrons."]],extra:["{Na-}","{Cl+}"]},
+ {type:"table",ask:"Complete the table of subatomic particles.",head:["Particle","Charge","Mass","Location"],rows:[["Proton","[+1]","[1 u]","[Nucleus]"],["Neutron","[0]","[1 u]","[Nucleus]"],["Electron","[−1]","[Almost 0 u]","[Outside the nucleus]"]],hints:{"+1":"Protons are positive.","0":"Neutrons are neutral.","−1":"Electrons are negative.","1 u":"Protons and neutrons have almost the same mass.","Almost 0 u":"An electron has a much smaller mass than a proton.","Nucleus":"Protons and neutrons are in the center of the atom.","Outside the nucleus":"Electrons are around the nucleus."}},
+ {type:"fill",ask:"Complete the sentences about melting.",text:"When ice melts, it [absorbs] energy. The [potential] energy of the molecules increases, and the temperature [stays the same].",extra:["releases","kinetic","increases"],hints:{absorbs:"Melting is endothermic.",potential:"The average kinetic energy changes only when the temperature changes.","stays the same":"During a phase change, the heating curve is flat."}}
+];
