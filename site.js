@@ -19433,7 +19433,7 @@ add(13,{box:"Both containers have bubbles. The antacid tablet reacts with water 
    ${T(105,34,"antacid tablet in water",{s:13,w:800})}${T(105,214,"CO₂ bubbles: a new substance",{s:13,w:700,c:C.red})}${T(105,231,"chemical change",{s:13,w:800,c:C.red})}
    ${(()=>{ const hp=A.LABEQ.hotplate({level:"scene",w:164,on:true}); return A.LABEQ.at(hp,278,152-hp.top); })()}${A.OLDK.in(304,78,112,74,{level:.85},bub(312,96,408,146,13,29,"#d9effc","#2E75D6",3,6))}<path d="M326 60 q-8 -10 0 -20 q8 -10 0 -20 M360 60 q-8 -10 0 -20 q8 -10 0 -20 M394 60 q-8 -10 0 -20 q8 -10 0 -20" fill="none" stroke="#9aa7ad" stroke-width="2"/>
    
-   ${T(360,222,"water vapor bubbles: still H₂O",{s:13,w:700,c:C.blue})}${T(360,239,"physical change",{s:13,w:800,c:C.blue})}`,"chemical and physical change").replace('viewBox="0 0 470 236"','viewBox="0 0 470 248"'); }});
+   ${T(360,234,"water vapor bubbles: still H₂O",{s:13,w:700,c:C.blue})}${T(360,251,"physical change",{s:13,w:800,c:C.blue})}`,"chemical and physical change").replace('viewBox="0 0 470 236"','viewBox="0 0 470 260"'); }});
 
 /* 15 Identifying substances: the site's balance */
 add(15,{box:"These two bars are the same size and look the same. Real gold has a density of 19.3 g/cm³. A copper bar with a thin gold coating (about 9 g/cm³) has less than half the mass.",
@@ -19444,11 +19444,10 @@ add(15,{box:"These two bars are the same size and look the same. Real gold has a
 /* 16 Filtration: the site's beaker and flask; the beaker pours toward the funnel */
 add(16,{box:"Filtration separates by particle size. The sand is too large to pass through the filter paper, but the water passes through into the flask. Water treatment plants filter water through layers of sand and gravel.",
  alt:"A tilted beaker pours muddy water into a funnel lined with filter paper. The sand stays on the paper and clear water drips into a flask below.",
- art:()=>{ const F=U1.flaskSVG(250,232,100,122,{level:.3,marks:false});
-  const D=A.OLDK, EQ=A.LABEQ, pour=[186,60], fu=EQ.funnel({level:"scene",w:104,paper:true});
+ art:()=>{ const D=A.OLDK, EQ=A.LABEQ, F=EQ.flask({level:"scene",w:110,h:136,fill:.3,marks:false}), FL=q=>`<g transform="translate(195 101)">${q}</g>`, pour=[186,60], fu=EQ.funnel({level:"scene",w:104,paper:true});
   let sand=""; for(let y=101;y>=83;y-=6){ const hw=(109-y)*.8-5; for(let x=250-hw;x<=250+hw;x+=7) sand+=`<circle cx="${x.toFixed(1)}" cy="${y}" r="3" fill="#b58a4c" stroke="#000" stroke-width=".6"/>`; }
   return svg(480,280,`${D.tilt(pour[0],pour[1],60,72,58,"#c9a676")}
-   <g transform="translate(0 30)">${F.svg}${EQ.at(fu,198,50)}${sand}${D.front(F.svg)}<path d="M250 196 q-4 7 0 9 q4 -2 0 -9z" fill="#9fd3f2" stroke="${C.blue}"/>
+   <g transform="translate(0 30)">${FL(F.back)}${EQ.at(fu,198,50)}${sand}${FL(F.front)}<path d="M250 196 q-4 7 0 9 q4 -2 0 -9z" fill="#9fd3f2" stroke="${C.blue}"/>
    ${arr(370,90,282,96,C.ink,2)}${T(376,86,"sand stays on",{s:13,w:700,a:"start"})}${T(376,102,"the filter paper",{s:13,w:700,a:"start"})}
    ${arr(370,212,310,212,C.ink,2)}${T(376,208,"clear water",{s:13,w:700,a:"start"})}${T(376,224,"passes through",{s:13,w:700,a:"start"})}</g><path d="M${pour[0]} ${pour[1]} Q${pour[0]+36} ${pour[1]+4} 238 120" fill="none" stroke="#c9a676" stroke-width="5" stroke-linecap="round"/>
    ${T(110,134,"muddy water",{s:13,w:800})}${T(110,150,"(sand + water)",{s:12,c:C.gray})}`,"filtration"); }});
@@ -24768,7 +24767,8 @@ EQ.beaker=function(o={}){
   return {g:back+g,...parts,inner:{x0:x0+sw/2,x1:x1-sw/2,top:y0,bottom:yb-sw/2},base:[(x0+x1)/2,yb],w:W,h:H,mouth:{x:(x0+x1)/2,y:y0},liquidY:ly,read:{x:x1-W*.24,y:ly}};
 };
 /* a beaker at (x, y) with an object inside it. inner = the drawing of the object, in the coordinates of the picture */
-EQ.inside=(o,x,y,inner)=>EQ.at(EQ.beaker({...o,part:"back"}),x,y)+inner+EQ.at(EQ.beaker({...o,part:"front"}),x,y);
+/* the shine on the front is half clear here, so that the particles behind it can be seen and counted */
+EQ.inside=(o,x,y,inner)=>EQ.at(EQ.beaker({...o,part:"back"}),x,y)+inner+EQ.at(EQ.beaker({...o,part:"front"}),x,y).replace(/fill="none" stroke="#ffffff"/g,'fill="none" stroke="#ffffff" stroke-opacity=".45"');
 
 /* Erlenmeyer flask: smooth rounded base */
 EQ.flask=function(o={}){
@@ -34278,7 +34278,7 @@ F.Sim=function(host,o={}){ let cur={ma:100,ta:80,mb:100,tb:20}, t=0, xh=0, xc=0,
     [[xh-w0,w0,s.a,cur.ma],[xc,w1,s.b,cur.mb]].forEach(([x,w,v,m],i)=>{ const c=col(v), X=f1(x), th=EQ.digitalThermometer({level:"scene",w:104,h:210,value:n0(v)}), top=BT-DZ/2-170, cx=(i?x+w-48:x+34)+DZ/2,
         /* the front is cut away up to the side that touches the other block, so the particles of both blocks can be seen meeting */
         wx=i?x:x+FR, ww=w-FR, wy=BY-PAD, wh=BH+2*PAD, ix=i?x+w-FR:x+FR;
-      $("p"+i).innerHTML=`<path d="M${X} ${BB}H${f1(x+w)}l${DZ} ${-DZ}h9l${-DZ-4} ${DZ+5}H${X}Z" fill="#5b4a1c" opacity=".28"/><path d="M${X} ${BT}l${DZ} ${-DZ}h${f1(w)}l${-DZ} ${DZ}Z" fill="url(#teTop)" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><path d="M${f1(x+w)} ${BT}l${DZ} ${-DZ}V${BB-DZ}l${-DZ} ${DZ}Z" fill="url(#teSide)" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="${f1(cx)}" cy="${BT-DZ/2}" rx="11" ry="4.5" fill="#3a4247"/><svg x="${f1(cx-52)}" y="${top}" width="104" height="170">${th.g.replace(/font-size="[^"]*"/,'font-size="23"').replace(/<path[^>]*stroke="#fff" stroke-width="2.4"[^>]*>/,"").replace("°</text>"," °C</text>")}</svg><rect x="${X}" y="${BT}" width="${f1(w)}" height="${BB-BT}" fill="url(#teFe)" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/><rect x="${f1(wx)}" y="${wy}" width="${f1(ww)}" height="${wh}" fill="#fff"/><rect x="${f1(wx)}" y="${wy}" width="${f1(ww)}" height="${wh}" fill="${c}" fill-opacity=".2"/><path d="M${f1(wx)} ${wy+3}H${f1(wx+ww)}" stroke="#1b2328" stroke-width="6" opacity=".2" fill="none"/><path d="M${f1(i?x:x+w)} ${wy}H${f1(ix)}V${wy+wh}H${f1(i?x:x+w)}" fill="none" stroke="${INK}" stroke-width="2.2"/><path d="M${f1(i?x:x+w)} ${BT}V${BB}" stroke="${INK}" stroke-width="2.4"/>`+lt("label",x+w/2,BT+24,`${NM[i]}, ${m} g`)+parts(i); $("h"+i).setAttribute("x",f1(x)); $("h"+i).setAttribute("width",f1(w)); $("b"+i).classList.toggle("off",!ok); });
+      $("p"+i).innerHTML=`<path d="M${X} ${BB}H${f1(x+w)}l${DZ} ${-DZ}h9l${-DZ-4} ${DZ+5}H${X}Z" fill="#5b4a1c" opacity=".28"/><path d="M${X} ${BT}l${DZ} ${-DZ}h${f1(w)}l${-DZ} ${DZ}Z" fill="url(#teTop)" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><path d="M${f1(x+w)} ${BT}l${DZ} ${-DZ}V${BB-DZ}l${-DZ} ${DZ}Z" fill="url(#teSide)" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="${f1(cx)}" cy="${BT-DZ/2}" rx="11" ry="4.5" fill="#3a4247"/><svg x="${f1(cx-52)}" y="${top}" width="104" height="170">${th.g.replace(/font-size="[^"]*"/,`font-size="${/scale\(1\.6/.test(th.g)?11:23}"`).replace(/<path[^>]*stroke="#fff" stroke-width="2.4"[^>]*>/,"").replace("°</text>"," °C</text>")}</svg><rect x="${X}" y="${BT}" width="${f1(w)}" height="${BB-BT}" fill="url(#teFe)" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/><rect x="${f1(wx)}" y="${wy}" width="${f1(ww)}" height="${wh}" fill="#fff"/><rect x="${f1(wx)}" y="${wy}" width="${f1(ww)}" height="${wh}" fill="${c}" fill-opacity=".2"/><path d="M${f1(wx)} ${wy+3}H${f1(wx+ww)}" stroke="#1b2328" stroke-width="6" opacity=".2" fill="none"/><path d="M${f1(i?x:x+w)} ${wy}H${f1(ix)}V${wy+wh}H${f1(i?x:x+w)}" fill="none" stroke="${INK}" stroke-width="2.2"/><path d="M${f1(i?x:x+w)} ${BT}V${BB}" stroke="${INK}" stroke-width="2.4"/>`+lt("label",x+w/2,BT+24,`${NM[i]}, ${m} g`)+parts(i); $("h"+i).setAttribute("x",f1(x)); $("h"+i).setAttribute("width",f1(w)); $("b"+i).classList.toggle("off",!ok); });
     const dT=s.a-s.b, z=.5+.42*clamp(Math.abs(dT)/60,0,1), bx=(xh+xc)/2, mid=bx+DZ/2-7;
     /* a glow where two particles meet, and a small arrow for the energy passed */
     let h=joined?hits.filter(q=>q.done).map(q=>`<circle cx="${f1(bx)}" cy="${f1((q.a.sy+q.b.sy)/2)}" r="${f1(9+22*(q.u-.5))}" fill="none" stroke="#F2B705" stroke-width="4" opacity="${f1(2*(1-q.u))}"/>`).join("")+arrows.map(q=>{ const u=ease(clamp(q.u,0,1)); return `<g opacity="${f1(Math.min(1,(1-q.u)*4))}">${N.heat(bx+(q.dir?-1:1)*(u*56-14),q.y,q.dir?270:90,24)}</g>`; }).join(""):"";
@@ -34966,7 +34966,7 @@ F.Sim=function(host,o={}){ let n=12, Tk=T0, aim=null, cnt=[], busyN=false, busyT
    <table class="nt vac-tbl gp-tbl"><thead><tr><th>Particles</th><th>Temperature (K)</th><th>Collisions in 15 s</th><th>Average force of one collision*</th><th>Pressure (kPa)</th></tr></thead><tbody data-r="tb"></tbody></table><p class="vac-pm">*The average for all collisions at that temperature, compared with 1.0 at 300 K.</p>
    <div class="vac-why" data-r="w1"></div><div class="vac-why" data-r="w2"></div></div>`;
   const $=k=>host.querySelector(`[data-r="${k}"]`), task=A.TASK($("task")), goal=()=>aim??(on?TH:T0), steady=()=>Math.abs(Tk-goal())<.5, still=()=>!into.length&&!going.length, kPa=()=>F.kPa(gas.P.length,Tk), put=(k,key,f)=>{ if(old[k]!==key){ old[k]=key; $(k).innerHTML=f(); } }, LK=A.LOOK, lt=LK.text, lab=(x,y,a,b)=>lt("act",x,y,[a,b]); LK.on(host); LK.fit($("s"),SW); LK.fit($("g"),410);
-  const W=350, hp0=EQ.hotplate({level:"scene",w:W,on:false}), hp1=EQ.hotplate({level:"scene",w:W,on:true}), HX=(L0+R0)/2-W/2, HY=B0+12-hp0.top*.62, HB=HY+hp0.h-3, yi=PIN+GY, yo=POUT+GY, TB=HB-6, PY=TB-34, PX=100,
+  const W=350, hp0=EQ.hotplate({level:"scene",w:W,on:false}), hp1=EQ.hotplate({level:"scene",w:W,on:true}), HX=(L0+R0)/2-W/2, HY=B0+9-hp0.top, HB=HY+hp0.h-3, yi=PIN+GY, yo=POUT+GY, TB=HB-6, PY=TB-34, PX=100,
    metal=(x,y,w,h)=>`<rect x="${f1(x)}" y="${f1(y)}" width="${w}" height="${h}" rx="3" fill="#a9b3ba" stroke="#3b332e" stroke-width="2.2"/><path d="M${f1(x+w*.32)} ${f1(y+3)}V${f1(y+h-3)}" stroke="#e8edf0" stroke-width="2.4" stroke-linecap="round"/>`,
    /* the clear hose from the pump to the cylinder: one curve, used for the drawing and for the particles in it */
    HOSE=[[PX,PY],[PX+58,PY],[PX+2,yi],[L0-10,yi]], hoseD=`M${HOSE[0]}C${HOSE[1]} ${HOSE[2]} ${HOSE[3]}`, at=u=>{ const v=1-u, c=[v*v*v,3*v*v*u,3*v*u*u,u*u*u]; return [0,1].map(i=>HOSE.reduce((a,q,k)=>a+q[i]*c[k],0)); },
@@ -35094,7 +35094,7 @@ D.bulb=(x,y,on)=>{ const it=EQ().bulb({r:18,on}); return at(it,x-it.base.x,y-it.
 D.battery=(cx,cy,w)=>{ const it=EQ().battery({w}); return at(it,cx-w/2,cy-it.h/2); };
 D.rod=(x,y,w,h)=>EQ().bar(x+w/2,y,w,h,"Fe");
 /* burner with the bottom of its base at 0,0 and its tube on x=0. h = height with the flame; the flame is left out when it is off */
-D.burner=(h,on)=>{ const it=EQ().burner({h}), k=h/150, P=5.2, g=on?it.g:it.g.replace(/<path d="M[^"]*Z" fill="#d0ebff"[^>]*\/>\s*<path d="M[^"]*Z" fill="#4c6ef5"[^>]*\/>/,""); return `<g transform="translate(${-(P+32*k)} ${-(h-P)})">${g}</g>`; };
+D.burner=(h,on)=>{ const it=EQ().burner({h,on:!!on}), k=h/150, P=5.2; return `<g transform="translate(${-(P+32*k)} ${-(h-P)})">${it.g}</g>`; };
 D.paper=(x,y,w,h,col)=>{ const it=EQ().strip({w:h,h:w,color:col}); return `<g transform="translate(${x} ${y+h}) rotate(-90) translate(-3.8 -3.8)">${it.g}</g>`; };
 /* hot plate with the middle of its surface at x,y */
 D.plate=(cx,y,w,on)=>{ const it=EQ().hotplate({w,on:!!on}); return at(it,cx-w/2,y-it.top); };
@@ -35152,7 +35152,7 @@ D.equip=()=>{ const EQ=A.LABEQ, B=A.U4, U=A.U1; if(!EQ||D._e) return; D._e=1;
   if(U&&U.flaskSVG){ const f0=U.flaskSVG; U.flaskSVG=(cx,by,w,h,o={})=>{ if(D.off) return f0(cx,by,w,h,o); const H=h+17.4, W=w+14.4, it=EQ.flask({level:"scene",w:W,h:H,fill:Math.min(1,h*.55*(o.level===undefined?.32:o.level)/(h-H*.26)),...(o.marks===false?{marks:false}:{}),...(o.liquid?{liquid:o.liquid}:{})}); return {svg:`<g>${EQ.at(it,cx-W/2,by-H+7.2)}</g>`,mouth:[cx,by-h]}; }; }
   const L=A.U0; if(L&&L.beaker){ const c0=L.beaker; L.beaker=(x,y,w,h,lvl,col="#cfe9f7",inner="")=>D.off?c0(x,y,w,h,lvl,col,inner):D.in(x,y,w,h,{level:lvl,liquid:D.hex(col),marks:1},inner); }
   /* the beakers of the solutions and acids labs: the inside is still x..x+w and y..y+h, so what each lab draws in it stays in place */
-  const Z=A.U9; if(Z&&Z.beaker){ const z0=Z.beaker; Z.beaker=(x,y,w,h,lv=.75,o={})=>{ if(D.off) return z0(x,y,w,h,lv,o); const q={level:"scene",w:w+16.4,h:h+17.4,fill:lv<=0?0:lv*(h-4)/(h-8),marks:false,liquid:o.col2||o.col||"#cbe6f8"}, p=k=>EQ.at(EQ.beaker({...q,part:k}),x-9.2,y-10.2), gl=/<path [^>]*pathLength="100"[^>]*\/>/, f=p("front"), hi=(gl.exec(f)||[""])[0];   /* the shine is behind the particles, so it never covers a label */
+  const Z=A.U9; if(Z&&Z.beaker){ const z0=Z.beaker; Z.beaker=(x,y,w,h,lv=.75,o={})=>{ if(D.off) return z0(x,y,w,h,lv,o); const q={level:"scene",w:w+16.4,h:h+17.4,fill:lv<=0?0:lv*(h-4)/(h-8),marks:false,liquid:o.col2||o.col||"#cbe6f8"}, p=k=>EQ.at(EQ.beaker({...q,part:k}),x-9.2,y-10.2), gl=/<path [^>]*pathLength="100"[^>]*\/>/, f=p("front").replace(/fill="none" stroke="#ffffff"/g,'fill="none" stroke="#ffffff" stroke-opacity=".45"'), hi=(gl.exec(f)||[""])[0];   /* the shine is behind the particles, so it never covers a label */
     return {back:p("back").replace(/<\/g>$/,hi+"</g>"),front:f.replace(gl,""),ly:y+h-(h-4)*lv}; }; } };
 D.equip();
 /* D.keep() changes the older labs. It is off by default */

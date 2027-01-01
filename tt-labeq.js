@@ -118,7 +118,8 @@ EQ.beaker=function(o={}){
   return {g:back+g,...parts,inner:{x0:x0+sw/2,x1:x1-sw/2,top:y0,bottom:yb-sw/2},base:[(x0+x1)/2,yb],w:W,h:H,mouth:{x:(x0+x1)/2,y:y0},liquidY:ly,read:{x:x1-W*.24,y:ly}};
 };
 /* a beaker at (x, y) with an object inside it. inner = the drawing of the object, in the coordinates of the picture */
-EQ.inside=(o,x,y,inner)=>EQ.at(EQ.beaker({...o,part:"back"}),x,y)+inner+EQ.at(EQ.beaker({...o,part:"front"}),x,y);
+/* the shine on the front is half clear here, so that the particles behind it can be seen and counted */
+EQ.inside=(o,x,y,inner)=>EQ.at(EQ.beaker({...o,part:"back"}),x,y)+inner+EQ.at(EQ.beaker({...o,part:"front"}),x,y).replace(/fill="none" stroke="#ffffff"/g,'fill="none" stroke="#ffffff" stroke-opacity=".45"');
 
 /* Erlenmeyer flask: smooth rounded base */
 EQ.flask=function(o={}){
