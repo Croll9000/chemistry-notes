@@ -27,7 +27,8 @@
 .mq-pic svg{max-width:100%;height:auto;display:block;margin:0 auto}
 .note .rw figure.mq-meter{width:min(250px,100%)}
 @media (min-width:700px){.note .rw figure.mq-meter{width:520px;display:grid;grid-template-columns:230px 1fr;gap:18px;align-items:center;padding-right:18px}}
-#foot-art{margin:16px 0 22px!important}
+#deg-art{margin:16px 0 22px!important}
+.dq-v{display:none}@media (max-width:620px){.dq-h{display:none}.dq-v{display:block}}
 </style>
 <main class="wrap">
   <section class="hero">
@@ -93,10 +94,11 @@
   </section>
 
   <section class="note">
-    <div class="tile"><h2>Why We Need Standard Units</h2></div>
+    <div class="tile"><h2>Standardized Units</h2></div>
     <div class="body">
-      <div class="prose"><p>When we compare data with others, everyone needs to have the same point of reference. As an example, two students could measure the length of a room by counting their footsteps. One student may count 8 footsteps and the other may count 10, because one student takes longer footsteps than the other. In order for their measurements to match, both students need to use the same unit, such as the meter. Therefore, we need a standardized system of measurement.</p>
-<div class="center mq-pic" id="foot-art" data-wide="no"></div>
+      <div class="prose"><p>When we compare data with others, everyone needs to have the same point of reference. As an example, suppose you hear that it is 30 degrees outside. In the United States, temperature is usually measured in degrees Fahrenheit (°F), and 30 °F is cold enough for water to freeze. However, most other countries measure temperature in degrees Celsius (°C), and 30 °C is a hot summer day. A person in the United States and a person in France could both say that it is 30 degrees, but they would mean very different temperatures. Therefore, we need a standardized system of measurement that everyone uses.</p>
+<p>In the picture, notice how different 30 °F is from 30 °C.</p>
+<div class="center mq-pic" id="deg-art" data-wide="no"></div>
 <p>Scientists around the world use one agreed-upon set of units, which is referred to as the <span class="def">International System of Units (SI)</span>. The SI is based on the metric system, so its units are related by factors of 10.</p>
 <p class="pr-def"><span class="def">International System of Units (SI)</span> – the set of units used by scientists around the world.</p>
 <p>Using two different systems of units can cause serious problems. For instance, in 1999, NASA’s Mars Climate Orbiter was supposed to pass about 226 kilometers above Mars. Instead, investigators calculated that it came within about 57 kilometers of the surface. They also found that one team’s software gave the effect of the spacecraft’s thrusters in pound-force seconds, but another team’s software expected newton-seconds, the metric unit. Every number was correct in its own system, but no one had converted between them, and a spacecraft that cost more than $100 million was lost.</p>
@@ -187,7 +189,7 @@
   <section class="note">
     <div class="tile"><h2>Derived Quantities</h2></div>
     <div class="body">
-      <div class="prose"><p>The fundamental quantities that we have looked at so far are only a small handful of the measurements that we take. There are many quantities that we cannot measure directly. Take the energy in an apple, for instance. There is no tool that can measure this energy directly. Instead, scientists burn a dried sample of the apple and use the energy that is released to heat water. They measure the mass of the water and its change in temperature, and then combine these measurements to calculate the energy.</p>
+      <div class="prose"><p>The fundamental quantities that we have looked at so far are only a small handful of the measurements that we take. There are many quantities that we cannot measure directly. Take the energy in an apple, for instance. There is no tool that can measure this energy directly. Instead, scientists burn a dried sample of the apple and use the energy that is released to heat water. They measure the mass of the water and how much its temperature changes. Then, they multiply these two values by the specific heat of water, which is the energy needed to warm 1 gram of water by 1 °C. The result is the energy that was released by the apple.</p>
 <p>Quantities like this are referred to as <span class="def">derived quantities</span>, because we find them by combining other measurements.</p>
 <p>Volume is another example. To find the volume of a box, you multiply its length, width and height. If each side is measured in centimeters, the volume is in cubic centimeters (cm³). A unit that is made this way is called a <span class="def">derived unit</span>. The unit of energy, the joule (J), is a derived unit as well.</p>
 <p class="pr-def"><span class="def">Derived Quantity</span> – a quantity found by combining other measurements.</p>
@@ -253,7 +255,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=814e9b1846"></script>
+<script src="site.js?v=53a413edc8"></script>
 <script src="title-cards.js?v=44f770d68a"></script>
 <script src="folds.js?v=806e9dbe02"></script>
 <script>(function(){
@@ -272,13 +274,19 @@ A.$("#len-tool").innerHTML=(()=>{ const R=EQ.ruler({to:6,pxu:46,fs:13,nfs:13}), 
 A.$("#mass-tool").innerHTML=(()=>{ const B=EQ.onBalance({value:"12.50"}); return pic(B.w+4,B.h+6,put(B,2,4),"A block of wood on an electronic balance that reads 12.50 g"); })();
 A.$("#vol-tool").innerHTML=(()=>{ const C=EQ.cylinder({max:50,value:32,fs:13,nfs:12,tw:50}); return pic(C.w+8,C.h+8,put(C,4,2),"A graduated cylinder with 32 mL of water"); })();
 A.$("#time-tool").innerHTML=(()=>{ const C=EQ.stopwatch(), k=1.6; return pic(Math.ceil(C.w*k)+4,Math.ceil(C.h*k)+4,put(C,2,2,k),"A stopwatch"); })();
-A.$("#foot-art").innerHTML=(()=>{ const F=EQ.footstepFloor(); F.g=F.g.replace(/Person (\d)/g,"Student $1"); return pic(F.w,F.h+6,put(F,0,3),"The floor of a room, measured twice in footsteps. Student 1 needs 8 footsteps, and Student 2 needs 10 shorter footsteps for the same room."); })();
+/* the same number with two different units. Both thermometers cover the same temperatures: 14 to 122 °F is -10 to 50 °C */
+A.$("#deg-art").innerHTML=(()=>{ const H=250, y=38, a=EQ.thermometer({min:14,max:122,value:30,h:H,nfs:13,major:20,labelEvery:20,minor:2,mid:10}), b=EQ.thermometer({min:-10,max:50,value:30,h:H,nfs:13}), S=EQ.snowman(), U=EQ.sun(), ks=.44, ku=.86;
+  const half=(x,c,t,th,it,k,cy,l1,l2)=>T(x+84,24,t,{fs:22,c})+put(th,x+6,y)+put(it,x+122-it.w*k/2,cy-it.h*k/2,k)+T(x+84,y+H+24,l1,{fs:16})+T(x+84,y+H+45,l2,{fs:15,fw:500});
+  return pic(350,338,half(2,"#005EA3","30 °F",{g:a.g.replace("°C","°F")},S,ks,y+150,"a cold winter day","(about −1 °C)")+half(180,RED,"30 °C",b,U,ku,y+60,"a hot, sunny day","(86 °F)"),"Two thermometers that cover the same temperatures. On a cold winter day, one shows 30 °F, which is about −1 °C. On a hot, sunny day, the other shows 30 °C, which is 86 °F, and its liquid is much higher."); })();
 /* how energy and volume are found from other measurements */
-A.$("#derived-art").innerHTML=(()=>{ const bx=(x,y,a,b)=>`<rect x="${x}" y="${y}" width="68" height="54" rx="6" fill="#fff" stroke="${INK}" stroke-width="2"/>${T(x+34,y+23,a,{fs:16})}${T(x+34,y+43,b,{fs:15,fw:500})}`;
-  const out=(y,it,k,a,b)=>`<rect x="300" y="${y}" width="106" height="104" rx="6" fill="#d6f0f6" stroke="${INK}" stroke-width="2"/>${put(it,353-it.w*k/2,y+34-it.h*k/2,k)}${T(353,y+78,a,{fs:16})}${T(353,y+97,b,{fs:15,fw:500})}`;
-  const go=y=>`<path d="M257 ${y}H282" stroke="${INK}" stroke-width="3"/><path d="M294 ${y}l-14 -8v16z" fill="${INK}"/>`, X=[4,92,180], CU=EQ.cube(), AP=EQ.apple();
-  const two=(x,w,a,b,c)=>`<rect x="${x}" y="15" width="${w}" height="76" rx="6" fill="#fff" stroke="${INK}" stroke-width="2"/>${T(x+w/2,38,a,{fs:16})}${T(x+w/2,58,b,{fs:16})}${T(x+w/2,80,c,{fs:15,fw:500})}`;
-  return pic(410,236,two(4,106,"mass of","the water","g")+two(122,126,"change in","temperature","°C")+go(53)+out(1,AP,.5,"energy","J")+X.map(x=>bx(x,153,"length","cm")).join("")+T(82,186,"×",{fs:20})+T(170,186,"×",{fs:20})+go(180)+out(128,CU,.95,"volume","cm³"),"The energy in an apple is found from the mass of the water that it heats and the change in temperature of the water. Volume is found by multiplying three lengths."); })();
+A.$("#derived-art").innerHTML=(()=>{ const lab="Mass of the water times change in temperature times the specific heat of water, 4.18 joules per gram per degree Celsius, gives energy in joules. Length times length times length gives volume in cubic centimeters.";
+  const E=[[84,["mass of","the water","g"]],[104,["change in","temperature","°C"]],[112,["specific heat","of water","4.18 J/g·°C"]]], V=[[84,["length","cm"]],[104,["length","cm"]],[112,["length","cm"]]];
+  const row=(x,y,B)=>B.map(([w,t],i)=>{ const h=t.length>2?78:56, y0=y+(78-h)/2, x0=x; x+=w+17; return `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="6" fill="#fff" stroke="${INK}" stroke-width="2"/>`+t.map((q,k)=>T(x0+w/2,y0+23+k*(k===t.length-1?21.5:20),q,{fs:k===t.length-1?15:16,fw:k===t.length-1?500:600})).join("")+(i<2?T(x0+w+8.5,y+45,"×",{fs:20}):""); }).join("");
+  const res=(x,y,it,k,a,b)=>`<rect x="${x}" y="${y}" width="106" height="104" rx="6" fill="#d6f0f6" stroke="${INK}" stroke-width="2"/>${put(it,x+53-it.w*k/2,y+34-it.h*k/2,k)}${T(x+53,y+78,a,{fs:16})}${T(x+53,y+97,b,{fs:15,fw:500})}`;
+  const go=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0 0H24" stroke="${INK}" stroke-width="3"/><path d="M36 0l-14 -8v16z" fill="${INK}"/></g>`;
+  const both=(w,h,f,cls)=>`<div class="${cls}">${pic(w,h,f,lab)}</div>`;
+  return both(494,234,row(2,15,E)+go(340,54,0)+res(386,2,EQ.apple(),.5,"energy","J")+row(2,143,V)+go(340,182,0)+res(386,128,EQ.cube(),.95,"volume","cm³"),"dq-h")
+   +both(340,464,row(2,2,E)+go(170,88,90)+res(117,130,EQ.apple(),.5,"energy","J")+row(2,240,V)+go(170,316,90)+res(117,358,EQ.cube(),.95,"volume","cm³"),"dq-v"); })();
 A.$("#temp-tool").innerHTML=(()=>{ const M=EQ.thermometer({min:-10,max:110,value:22,h:400,nfs:12,fs:13}), x=224, tube=x+(M.bulb.x??M.bulb[0])-9; return pic(310,408,[[100,"100 °C: water boils"],[37,"37 °C: body temperature"],[22,"22 °C: room temperature"],[0,"0 °C: water freezes"]].map(([v,t])=>`<path d="M196 ${4+M.yAt(v)}H${tube}" stroke="${INK}" stroke-width="1.5"/>${T(190,9+M.yAt(v),t,{fs:15,fw:600,a:"end"})}`).join("")+put(M,x,4),"A thermometer that reads 22 °C. Water freezes at 0 °C, room temperature is 22 °C, body temperature is 37 °C and water boils at 100 °C."); })();
 A.$("#en-tool").innerHTML=(()=>{ const H=[22,80].map(t=>EQ.heatedWater({t,w:200})); return pic(408,Math.ceil(H[0].h)+8,put(H[0],0,6)+put(H[1],208,6),"The same beaker of water on a hot plate at two times. Arrows labeled heat go from the hot plate up into the water. First the thermometer reads 22 °C. Later it reads 80 °C."); })();
 A.$("#mol-art").innerHTML=(()=>{ const r=11, c=[330,86], at=[]; for(let j=-4;j<=4;j++) for(let i=-4;i<=4;i++){ const X=(i+(j&1)/2)*2*r, Y=j*r*1.732; if(Math.hypot(X,Y)<=58-r*.2) at.push([c[0]+X,c[1]+Y]); }
@@ -310,7 +318,7 @@ A.$("#hero").innerHTML=(()=>{ const C=EQ.cylinder({max:50,value:31,h:230,tw:52,n
 /* Mars Climate Orbiter, the same scene as in the animation. Both heights are to scale: 1 km = 1 unit */
 (()=>{ const p=(window.PICS05||[]).find(q=>q.slug==="l-quantities"); if(!p) return;
   p.box="One pound-force second equals 4.45 newton-seconds. The true effect of the thrusters was therefore 4.45 times as large as the second team’s software calculated."; p.alt="The planned and actual paths of the Mars Climate Orbiter.";
-  p.sec="Why We Need Standard Units";
+  p.sec="Standardized Units";
   p.art=()=>{ const w=640, h=446, B="#6cc3ff", R="#ff8a7c", r=3390, cx=330, gy=296, H=(x,k)=>gy+r-Math.sqrt((r+k)**2-(x-cx)**2), arc=(k,a,b)=>"M"+Array.from({length:41},(_,i)=>{ const x=a+(b-a)*i/40; return x.toFixed(1)+" "+H(x,k).toFixed(1); }).join("L");
     const O=EQ.marsOrbiter({w:84}), ship=(x,k,o)=>`<g opacity="${o}" transform="translate(${x-36} ${H(x,k)-36})">${O.g}</g>`, up=(x,k,c)=>{ const y=H(x,k)+5; return `<path d="M${x} ${H(x,0)-2}V${y+12}" stroke="${c}" stroke-width="4"/><path d="M${x} ${y}l-9 16h18z" fill="${c}"/>`; }, lb=(x,y,t,c,a)=>T(x,y,t,{fs:26,fw:700,c,a}).replace("<text",'<text stroke="#101c33" stroke-width="6" paint-order="stroke" stroke-linejoin="round"');
     const stars=[[30,40],[92,150],[150,28],[228,62],[262,190],[318,30],[372,120],[418,52],[486,24],[540,118],[598,46],[618,170],[40,232],[560,206]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${1+i%3*.5}" fill="#fff" opacity=".7"/>`).join("");
