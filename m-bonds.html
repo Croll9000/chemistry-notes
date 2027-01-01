@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="site.css?v=48e0723e48">
 <link rel="stylesheet" href="folds.css?v=34414a959f">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
+<link rel="stylesheet" href="lewis-builder.css?v=45c4422d07">
 </head>
 <body>
 <style>
@@ -134,7 +135,7 @@
 
   <section class="lab" id="mcsort">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Molecule or Compound?</h3></div>
-    <div id="mc-host"></div>
+    <div class="lab-b" id="mc-host"></div>
   </section>
 
   <div class="part" id="p3" data-short="Chemical formulas"><div class="pn"><small>Part</small><span>3</span></div><h2>Chemical Formulas</h2></div>
@@ -371,26 +372,6 @@ A.$("#gra-art").innerHTML=(()=>{
   draw();
 })();
 
-/* ---------- Molecule or Compound? ---------- */
-(function(){
-  const CARDS=[["He","n"],["Ne","n"],["Ar","n"],["N2","e"],["Cl2","e"],["O3","e"],["H2","e"],["H2O","c"],["CO2","c"],["CH4","c"],["NH3","c"],["HCl","c"]];
-  const BINS=[["n","Monatomic atom","single atom, not a molecule"],["e","Molecule of an element","molecule, not a compound"],["c","Molecule of a compound","molecule and compound"]];
-  let placed=0; const total=CARDS.length;
-  const g=A.Game(A.$("#mc-host"),{how:"Drag each particle into the right box, or tap a particle and then tap a box.",scoreText:()=>`${placed} of ${total} sorted`});
-  g.button("Start over",()=>setup(),"ghost");
-  const pool=A.h("div",{class:"dd-pool"}), bins=A.h("div",{class:"dd-bins"});
-  g.stage.append(pool,bins);
-  bins.innerHTML=BINS.map(([k,t,s])=>`<div class="dd-bin" data-k="${k}"><h4>${t}<span class="muted" style="font-weight:600;font-size:14px">(${s})</span></h4><div class="dd-body" style="display:flex;flex-wrap:wrap;gap:5px"></div></div>`).join("");
-  function setup(){
-    placed=0; A.$$(".dd-body",bins).forEach(b=>b.innerHTML=""); g.paint();
-    A.DragDrop({root:g.root,pool,mode:"immediate",targets:A.$$(".dd-bin",bins).map(el=>({el,id:el.dataset.k})),
-      cards:A.shuffle(CARDS).map(([f,k],i)=>({id:"c"+i,html:`${mol(f,12,f.length>2?78:60,44)}<b>${U.fmt(f)}</b>`,label:f,key:k})),
-      accept:(c,bin)=> c.key===bin ? true : "wrong",
-      onPlace:(c,bin,ok)=>{ const f=c.label; if(ok){ placed++; g.paint(); g.msg(placed===total?"✔ All sorted!":`✔ ${U.fmt(f)}: ${c.key==="n"?"a monatomic atom: one atom, no bonds.":c.key==="e"?"bonded atoms of only one element.":"bonded atoms of two or more different elements."}`,"good"); } else g.msg(`Not quite. Count the atoms in ${U.fmt(f)}, then count how many different elements they belong to.`,"bad"); }});
-    g.msg("");
-  }
-  setup();
-})();
 
 U.AtomCounter(A.$("#ac-host"));
 
@@ -410,6 +391,11 @@ A.QSet(A.$("#qs"),[
 A.QSet(A.$("#lq-break"),[{"type": "mc", "stem": "To break the bond in the H₂ molecule, energy had to be", "choices": ["added (absorbed)", "released", "destroyed", "created"], "ans": 1, "explain": "Breaking a bond absorbs energy."}, {"type": "mc", "stem": "When the two hydrogen atoms bonded again, energy was", "choices": ["absorbed", "released", "destroyed", "created"], "ans": 2, "explain": "Forming a bond releases energy."}],{id:"lq-break",title:"Lab Questions"});
 
 })();</script>
+<script src="particle-kit.js?v=5c6f16656c"></script>
+<script src="builder-shell.js?v=0"></script>
+<script src="sort-builder.js?v=0"></script>
+<script src="card-activities.js?v=0"></script>
+<script>AS.SORT.quiz(document.getElementById("mc-host"),AS.SORT.SETS["m-bonds"],{key:"cards-m-bonds"});</script>
 <script>AS.U3.addSources("m-bonds");AS.completion(document.querySelector(".wrap"),"m-bonds");AS.chrome("m-bonds");</script>
 </body>
 </html>
