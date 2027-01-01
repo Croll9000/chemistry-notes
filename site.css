@@ -2387,9 +2387,20 @@ details.keypts .kp-body{padding:0 14px 8px;border-top:1px solid #dbe9ee}
 .cc2-ch{display:flex;flex-direction:column;gap:6px}.cc2-ch .cc2-b{text-align:left;justify-content:flex-start;white-space:normal;font-size:16px}.cc2-b.good{background:var(--good-bg);border-color:#00843c}.cc2-b.bad{background:var(--bad-bg);border-color:#c40000}
 .cc2-tag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:10px;background:#ede4f7;color:#5a2a86;font-size:13px;font-weight:700}
 /* Key ideas button + panel (common96.js, Nov 27) */
-.tile.has-kip h2{padding-right:96px}
-.kip-pin{position:absolute;right:54px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:8px;border:1.5px solid rgba(255,255,255,.7);background:rgba(255,255,255,.16);color:#fff;cursor:pointer;display:grid;place-items:center}
-.kip-pin:hover,.kip-pin:focus-visible,.kip-pin.on{background:#fff;color:var(--teal-deep)}
+.kip-pin{display:inline-flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;border:2px solid #fff;cursor:pointer;font:600 16px/1 var(--f-body);white-space:nowrap;background:#fff;color:var(--teal-ink)}
+.kip-pin svg{width:22px;height:15px;flex:none}
+/* in the title band, where there is no room beside the notes */
+.tile.has-kip h2{padding-right:152px}
+.tile>.kip-pin{position:absolute;right:54px;top:50%;transform:translateY(-50%);height:38px;padding:0 13px 0 10px;border-radius:8px}
+.tile>.kip-pin:hover,.tile>.kip-pin:focus-visible,.tile>.kip-pin.on{background:var(--row);color:var(--teal-ink)}
+@media(max-width:760px){.tile.has-kip h2{padding-right:0}.tile>.kip-pin{position:static;transform:none;margin-top:8px}}
+/* the tab beside the notes */
+.kip-rail{position:absolute;width:70px;margin:0;pointer-events:none;z-index:20}.kip-rail[hidden]{display:none}
+.kip-rail>.kip-pin{pointer-events:auto;position:sticky;top:118px;width:70px;height:78px;padding:0;flex-direction:column;gap:6px;white-space:normal;line-height:1.15;text-align:center;border:0;border-radius:0 10px 10px 0;background:var(--teal-ink);color:#fff;box-shadow:0 2px 8px rgba(10,60,75,.25)}
+.kip-rail>.kip-pin svg{width:28px;height:19px}.kip-rail>.kip-pin span{width:46px}
+.kip-rail>.kip-pin:hover,.kip-rail>.kip-pin:focus-visible,.kip-rail>.kip-pin.on{background:#0a4a59}
+.kip-rail.enr{--teal-ink:#4b1d70}.kip-rail.enr>.kip-pin:hover,.kip-rail.enr>.kip-pin:focus-visible,.kip-rail.enr>.kip-pin.on,body.enr-page .kip-rail>.kip-pin:hover{background:#381455}
+@media print{.kip-rail,.tile>.kip-pin{display:none}}
 .kip{position:fixed;right:16px;top:80px;width:min(380px,32vw);max-height:calc(100vh - 32px);display:none;flex-direction:column;background:#fff;border:1.5px solid #bfdbe3;border-radius:12px;box-shadow:0 10px 32px rgba(10,60,75,.22);z-index:900;overflow:hidden}
 .kip.on{display:flex}
 .kip-head{position:relative;padding:12px 44px 10px 16px;background:var(--teal,#2aa3b8);color:#fff}
