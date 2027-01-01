@@ -34,6 +34,17 @@
   <div class="part" id="p1" data-short="Measurements"><div class="pn"><small>Part</small><span>1</span></div><h2>Measurements</h2></div>
 
   <section class="note">
+    <div class="tile"><h2>Quantities</h2></div>
+    <div class="body">
+      <div class="prose"><p>A <span class="def">quantity</span> is a property that can be measured, such as mass or temperature. A bottle of water, for instance, has a mass, a volume and a temperature, and we can measure each of them. Its brand is not a quantity, since there is no way to measure it.</p>
+<p class="pr-def"><span class="def">Quantity</span> – a property that can be measured.</p>
+<p>Quantities, units and measurements are easy to confuse. The quantity is what we measure, the unit is the standard we compare it to, and the measurement is the result. If the bottle of water has a mass of 515 grams, the quantity is mass, the unit is grams and the measurement is 515 grams. The table shows all three for the same bottle of water.</p>
+<div class="pr-slot" data-fig="0"></div></div><!--/prose-->
+      <div class="tbl-wrap"><table class="nt"><tr><th>Quantity</th><th>Unit</th><th>Measurement</th></tr><tr><td>Mass</td><td>grams</td><td>515 g</td></tr><tr><td>Volume</td><td>milliliters</td><td>500. mL</td></tr><tr><td>Temperature</td><td>degrees Celsius</td><td>22 °C</td></tr></table></div>
+    </div>
+  </section>
+
+  <section class="note">
     <div class="tile"><h2>Measurements</h2></div>
     <div class="body">
       <div class="prose"><p>Every <span class="def">measurement</span> is a number-based description of something, made by comparing it to a standard unit, and every measurement has two parts. The <span class="def">magnitude</span> is the number, which tells us how much. The <span class="def">unit</span> is the standard being used, which tells us what kind of quantity it is and what size. In 25.0 grams, for instance, the magnitude is 25.0 and the unit is grams.</p>
@@ -213,7 +224,11 @@ A.$("#len-tool").innerHTML=(()=>{ const R=EQ.ruler({to:6,pxu:46,fs:13,nfs:13}), 
 A.$("#mass-tool").innerHTML=(()=>{ const B=EQ.onBalance({value:"12.50"}); return pic(B.w+4,B.h+6,put(B,2,4),"A block of wood on an electronic balance that reads 12.50 g"); })();
 A.$("#vol-tool").innerHTML=(()=>{ const C=EQ.cylinder({max:50,value:32,fs:13,nfs:12,tw:50}); return pic(C.w+8,C.h+8,put(C,4,2),"A graduated cylinder with 32 mL of water"); })();
 A.$("#temp-tool").innerHTML=(()=>{ const M=EQ.thermometer({min:-10,max:110,value:22,h:400,nfs:12,fs:13}), x=224, tube=x+(M.bulb.x??M.bulb[0])-9; return pic(310,408,[[100,"100 °C: water boils"],[37,"37 °C: body temperature"],[22,"22 °C: room temperature"],[0,"0 °C: water freezes"]].map(([v,t])=>`<path d="M196 ${4+M.yAt(v)}H${tube}" stroke="${INK}" stroke-width="1.5"/>${T(190,9+M.yAt(v),t,{fs:15,fw:600,a:"end"})}`).join("")+put(M,x,4),"A thermometer that reads 22 °C. Water freezes at 0 °C, room temperature is 22 °C, body temperature is 37 °C and water boils at 100 °C."); })();
-A.$("#en-tool").innerHTML=(()=>{ const H=EQ.setup("hotplate",15); return pic(300,262,put(H,10,6)+A.EN.heat(118,118,0,48)+T(143,123,"heat",{fs:16,a:"start"}),"A beaker of water on a hot plate. Heat flows from the hot plate into the water."); })();
+A.$("#en-tool").innerHTML=(()=>{ const sc=10, one=(x,y,hot)=>{ const H=EQ.setup("hotplate",sc), cx=H.w/2, B=H.at("beaker","floor"), M=H.at("beaker","mouth"), b=B[1], bx=B[0], id="enw"+hot;
+  const wisps=[-15,0,15].map((d,i)=>`<path d="M${x+bx+d} ${y+M[1]-7-(i===1?4:0)}q-6 -6 0 -12t0 -12" fill="none" stroke="#8fb0c0" stroke-width="2.600" stroke-linecap="round"/>`).join(""), bub=[[-20,-6,2.2],[-9,-15,2.8],[3,-5,2],[11,-21,2.6],[19,-10,2.3],[-15,-26,1.8]].map(([a,c,r])=>`<circle cx="${x+bx+a}" cy="${y+b+c-2}" r="${r}" fill="#eaf7ff" stroke="#3b8fc4" stroke-width="1"/>`).join("");
+  return put(H,x,y)+(hot?`${bub}${wisps}`:[-19,0,19].map(d=>A.EN.heat(x+bx+d,y+b-8,0,24)).join(""))+T(x+bx,y+M[1]-(hot?44:14),hot?"80 °C":"22 °C",{fs:19,c:hot?RED:INK}); };
+  const H=EQ.setup("hotplate",sc), y=58, r=H.w+36;
+  return pic(H.w*2+40,y+H.h+30,one(2,y,0)+one(r,y,1)+`<path d="M${H.w+6} ${y+42}h18" stroke="${INK}" stroke-width="3"/><path d="M${H.w+34} ${y+42}l-13 -8v16z" fill="${INK}"/>`+T(2+H.w/2,y+H.h+22,"water absorbs heat",{fs:17})+T(r+H.w/2,y+H.h+22,"warmer water",{fs:17}),"Two pictures of a beaker of water on a hot plate. First, heat flows from the hot plate up into water at 22 °C. Later, the water is at 80 °C, with small bubbles and steam."); })();
 A.$("#mol-art").innerHTML=(()=>{ const r=11, c=[330,86], at=[]; for(let j=-4;j<=4;j++) for(let i=-4;i<=4;i++){ const X=(i+(j&1)/2)*2*r, Y=j*r*1.732; if(Math.hypot(X,Y)<=58-r*.2) at.push([c[0]+X,c[1]+Y]); }
   const B=EQ.onBalance({on:"carbon",value:"12.01"}), lx=B.spot[0], ly=26+B.spot[1];
   return pic(412,300,put(B,0,26)
