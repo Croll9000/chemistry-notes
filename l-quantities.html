@@ -104,7 +104,7 @@
 <p>Using two different systems of units can cause serious problems. For instance, in 1999, NASA’s Mars Climate Orbiter was supposed to pass about 226 kilometers above Mars. Instead, investigators calculated that it came within about 57 kilometers of the surface. They also found that one team’s software gave the effect of the spacecraft’s thrusters in pound-force seconds, but another team’s software expected newton-seconds, the metric unit. Every number was correct in its own system, but no one had converted between them, and a spacecraft that cost more than $100 million was lost.</p>
 <p>In the picture, compare the planned path of the spacecraft with the path that it actually took.</p>
 <div class="pr-slot" data-fig="0"></div>
-<div id="anim-mco"></div>
+<div class="tt-anim" id="anim-mco" data-anim="lmc" data-title="Why everyone needs the same units"></div>
 <p>Each unit has its own symbol, and these symbols are used whenever measurements are written.</p></div><!--/prose-->
 <ul>
         <li>Everyone who compares data needs the same point of reference, so we need standard units.</li>
@@ -163,7 +163,8 @@
     <div class="body">
       <div class="prose"><p><span class="def">Temperature</span> is a measurement of the <span class="kr">average kinetic energy</span> of the particles in a sample, the energy they have due to their motion. It is measured with a thermometer in degrees Celsius (°C) or kelvins (K), and the kelvin is the SI base unit.</p>
 <p class="pr-def"><span class="def">Temperature</span> – a measurement of the average kinetic energy of the particles in a sample.</p>
-<div id="anim-tkw"></div><p>On the thermometer in the picture, find the temperature of the room and compare it with the temperature of your body.</p>
+<div class="tt-anim" id="anim-tkw" data-anim="tkw" data-title="What a thermometer measures"></div>
+<p>On the thermometer in the picture, find the temperature of the room and compare it with the temperature of your body.</p>
 <div class="pr-slot" data-fig="0"></div>
 <p>Note that a thermometer can only ever measure its own temperature. When it is placed in a cup of hot water, energy flows from the water into the thermometer until the two are at the same temperature, and only then does the reading stop changing. A thermometer must therefore be left in a sample until its reading is steady. Until then, its reading is somewhere between its starting temperature and the temperature of the sample.</p></div><!--/prose-->
 <div class="qn"><div><ul>
@@ -257,9 +258,12 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=53a413edc8"></script>
+<script src="site.js?v=f06d290515"></script>
 <script src="title-cards.js?v=44f770d68a"></script>
 <script src="folds.js?v=806e9dbe02"></script>
+<script src="tt-anim.js?v=0000000000"></script>
+<script src="tt-anim-lmc.js?v=0000000000"></script>
+<script src="tt-anim-tkw.js?v=0000000000"></script>
 <script>(function(){
 
 const A=AS, L=A.U0, U=A.U1, T=L.T;
@@ -319,13 +323,13 @@ A.$("#mag-art").innerHTML=`<div class="col"><span style="color:#005EA3">magnitud
 A.$("#hero").innerHTML=(()=>{ const C=EQ.cylinder({max:50,value:31,h:230,tw:52,nfs:13}), M=EQ.thermometer({min:0,max:50,value:22,h:230,nfs:13}), B=EQ.onBalance({value:"12.50",w:190}), y=242; return `<div style="background:#fff;border-radius:10px;padding:10px">${pic(430,250,put(C,4,y-C.h)+put(M,126,y-M.h)+put(B,226,y-B.h),"A graduated cylinder, a thermometer and an electronic balance")}</div>`; })();
 /* Mars Climate Orbiter, the same scene as in the animation. Both heights are to scale: 1 km = 1 unit */
 (()=>{ const p=(window.PICS05||[]).find(q=>q.slug==="l-quantities"); if(!p) return;
-  p.box="One pound-force second equals 4.45 newton-seconds. The true effect of the thrusters was therefore 4.45 times as large as the second team’s software calculated."; p.alt="The planned and actual paths of the Mars Climate Orbiter.";
+  p.box=""; p.alt="The planned and actual paths of the Mars Climate Orbiter.";
   p.sec="Standardized Units";
   p.art=()=>{ const w=640, h=446, B="#6cc3ff", R="#ff8a7c", r=3390, cx=330, gy=296, H=(x,k)=>gy+r-Math.sqrt((r+k)**2-(x-cx)**2), arc=(k,a,b)=>"M"+Array.from({length:41},(_,i)=>{ const x=a+(b-a)*i/40; return x.toFixed(1)+" "+H(x,k).toFixed(1); }).join("L");
     const O=EQ.marsOrbiter({w:84}), ship=(x,k,o)=>`<g opacity="${o}" transform="translate(${x-36} ${H(x,k)-36})">${O.g}</g>`, up=(x,k,c)=>{ const y=H(x,k)+5; return `<path d="M${x} ${H(x,0)-2}V${y+12}" stroke="${c}" stroke-width="4"/><path d="M${x} ${y}l-9 16h18z" fill="${c}"/>`; }, lb=(x,y,t,c,a)=>T(x,y,t,{fs:26,fw:700,c,a}).replace("<text",'<text stroke="#101c33" stroke-width="6" paint-order="stroke" stroke-linejoin="round"');
     const stars=[[30,40],[92,150],[150,28],[228,62],[262,190],[318,30],[372,120],[418,52],[486,24],[540,118],[598,46],[618,170],[40,232],[560,206]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${1+i%3*.5}" fill="#fff" opacity=".7"/>`).join("");
-    /* the land and the craters of Mars come from the library drawing of the flyby */
-    const land=(EQ.marsFlyby({labels:false}).g.match(/<(path|ellipse)[^>]*fill="#(b0451a|f08a50|8f3410)"[^>]*>/g)||[]).join("");
+    /* the land and the craters of Mars */
+    const land=EQ.marsSurface().g;
     return pic(w,h,`<defs><linearGradient id="mco-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb98a" stop-opacity="0"/><stop offset=".5" stop-color="#ffb98a" stop-opacity=".5"/></linearGradient><clipPath id="mco-c"><rect width="${w}" height="${h}" rx="14"/></clipPath><clipPath id="mco-g"><path d="${arc(0,0,w)}V${h}H0Z"/></clipPath></defs><g clip-path="url(#mco-c)"><rect width="${w}" height="${h}" fill="#101c33"/>${stars}<path d="${arc(125,0,w)}V${h}H0Z" fill="url(#mco-a)"/><path d="${arc(0,0,w)}V${h}H0Z" fill="#d9622b"/><g clip-path="url(#mco-g)"><g transform="translate(-10 116)">${land}</g></g><path d="${arc(0,0,w)}" fill="none" stroke="${INK}" stroke-width="3"/><path d="${arc(226,0,w)}" fill="none" stroke="${B}" stroke-width="4" stroke-dasharray="11 9"/><path d="${arc(57,0,w)}" fill="none" stroke="${R}" stroke-width="4"/>${up(70,226,B)}${up(394,57,R)}${ship(560,226,.5)}${ship(560,57,1)}</g>${lb(88,179,"planned: 226 km",B,"start")}${lb(394,220,"actual: about 57 km",R,"middle")}${T(150,374,"Mars",{fs:28,fw:800,c:"#fff"})}`,"Two paths of a spacecraft above Mars. The planned path, a dashed blue line, is 226 km above the surface. The actual path, a red line, is about 57 km above the surface."); }; })();
 
 /* ---------- sort ---------- */
