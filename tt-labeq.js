@@ -832,10 +832,10 @@ EQ.bath=function(o={}){
   if(hp) g+=EQ.at(hp,(W-hp.w)/2,hpY);
   g+=EQ.at({g:big.back},bx,by);
   g+=EQ.at(tt,bx+big.w*.5,by+big.h-tt.h-5);
-  const tx=bx+big.w*.1; g+=EQ.at(th,tx,by-60);
+  const tx=bx+big.w*.16; g+=EQ.at(th,tx,by-60);
   if(ice){ const cubes=[[.15,.435,-14],[.42,.44,10],[.84,.435,-6],[.5,.55,18],[.84,.56,-20]] /* ice floats: the cubes stay at the surface */; cubes.forEach(([fx,fy,r],i)=>{ const c=EQ.iceCube({s:24-i%2*3,rot:r}); g+=EQ.at(c,bx+big.w*fx-c.w/2,by+big.h*fy-c.h/2); }); }
   g+=EQ.at({g:big.front},bx,by);
-  { const x=tx+th.w/2, e0=big.lipL?bx+big.lipL[0]:bx+4, ly=by+(big.lipL?big.lipL[1]:3)-1.5, O='stroke="#3b332e" stroke-width="2" stroke-linejoin="round"'; g+=`<path d="M${r1(e0-8)} ${r1(ly-9)}H${r1(x+10)}V${r1(ly)}H${r1(e0-3)}V${r1(ly+22)}H${r1(e0-8)}Z" fill="#495057" ${O}/><path d="M${r1(x-9)} ${r1(ly-17)}H${r1(x+9)}V${r1(ly)}H${r1(x-9)}Z" fill="#495057" ${O}/><path d="M${r1(x-5)} ${r1(ly-12)}H${r1(x+5)}" stroke="#adb5bd" stroke-width="2" stroke-linecap="round"/>`; } /* the clip that holds the thermometer on the rim */
+  { const x=tx+(th.bulb?th.bulb[0]:th.w/2), e0=big.lipL?bx+big.lipL[0]:bx+4, ly=by+(big.lipL?big.lipL[1]:3)-1.5, O='stroke="#3b332e" stroke-width="2.400" stroke-linejoin="round"'; g+=`<path d="M${r1(e0-8)} ${r1(ly-9)}H${r1(x)}V${r1(ly)}H${r1(e0-2.5)}V${r1(ly+22)}H${r1(e0-8)}Z" fill="#495057" ${O}/><rect x="${r1(x-12)}" y="${r1(ly-18)}" width="24" height="18" rx="3.500" fill="#495057" ${O}/><path d="M${r1(x-6)} ${r1(ly-12.5)}H${r1(x+6)}" stroke="#adb5bd" stroke-width="2" stroke-linecap="round"/>`; } /* the clip that holds the thermometer on the rim */
   return {g,w:W,h:H};
 };
 
@@ -2135,7 +2135,7 @@ D("strip",k=>k.dk("M.3 .12H.7",1,.25)+k.hi("M.36 .1V.9",1.6,.7));
 D("iceCube",k=>k.dot([[.42,.62],[.52,.68],[.6,.5],[.36,.52]],.7,"#fff",.95));
 D("calorimeter",k=>k.dk("M.22 .56Q.5 .59 .78 .56",1,.25)+k.dot([[.36,.66],[.6,.7],[.44,.82],[.66,.86],[.54,.6]],.9,INK,.3));
 /* heating and support */
-D("bath",k=>k.dot([[.42,.5],[.55,.56],[.48,.62]],2,"#fff",.7));
+D("bath",k=>k.dot([[.455,.5],[.48,.58],[.46,.66]],2,"#fff",.7));
 /* solids */
 D("metalBlock",k=>k.hi("M.09 .3H.91",1.8,.5));
 D("rock",k=>k.dot([[.2,.74],[.34,.7],[.36,.86],[.52,.7],[.68,.8],[.87,.7],[.7,.3],[.6,.22],[.24,.4]],.6,INK,.5));
@@ -10118,9 +10118,9 @@ artS("ethanolCover",o=>{ const d=o.down?1:0, y0=14+d*72, y1=y0+136, c=d?["#f8e58
   return g+(d?[[56,64],[68,88],[286,58],[276,92],[290,82],[110,34],[150,42],[204,33],[242,44],[58,110]].map(([x,y])=>DROPD(x,y0+y,.72)).join(""):ARW(165,y0+36,165,y0+82,"#ffffff",7)); });
 
 /* the same ice cube in air, sand and water. o.left = how much of each cube is left */
-artS("iceInThree",o=>{ const L=o.left==null?[1,1,1]:o.left; return [["air",0,4],["sand",.62,-3],["water",.7,-13]].map(([n,f,t],i)=>{ const cx=78+i*147, top=104, y1=236, V=REV(cx,[[56,top],[45,y1,8],...(T3?[[36,y1]]:[])],T3), s=50*(.45+.55*L[i]), ly=top+132*(1-f), base=n==="air"?y1-7:n==="sand"?y1-34:ly+s*.88, y=base-s, C=n==="sand"?["#f7dea0","#e8bf72","#c4934a"]:WAT, T=EQ.thermometer({level:"scene",w:17,value:t}), th=EQ.at(T,cx-T.bulb[0],y+s*.55-T.bulb[1]);
-    const ice=BR(F(cx-s/2),F(y),F(s),F(s),7,["#ffffff","#d9f0fc","#9fd0ee"],1.200,4,6,l(`M${F(cx-s*.32)} ${F(y+s*.24)}V${F(y+s*.5)}`,"#fff",4)); let g=sh(cx,y1+2+DWN(45,y1),54,4)+p(V.D,GLS[1],0)+clip(V.D,p(V.dark(.62),GLS[2],0).replace("/>",' opacity=".5"/>')), body=n==="air"?"":p(n==="sand"?`M0 ${F(ly)}Q${cx-20} ${F(ly-9)} ${cx} ${F(ly-4)}T500 ${F(ly)}V300H0Z`:`M0 ${F(ly)}H500V300H0Z`,C[1],0)+clip(`M0 ${F(ly-3)}H500V300H0Z`,p(V.dark(.62),C[2],0))+(n==="sand"?"":(T3?SURF(cx,ly,V.rAt(ly)-1,C):l(`M0 ${F(ly)}H500`,C[2],2.400)));
-    if(n==="water") g+=clip(V.D,body)+ice+th+clip(V.D,`<path d="M0 ${F(ly)}H500V300H0Z" fill="${C[1]}" opacity=".35"/>`); else if(n==="sand") g+=clip(V.D,body+SPQ(`M${cx-48} ${F(ly+2)}H${cx+48}L${cx+44} ${y1}H${cx-44}Z`,[C[2],"#fff0c4"],10,1.700,4,{m:4}))+`<g opacity=".55">${ice}</g>`+clip(`M0 0H500V${F(ly-5)}H0Z`,th)+`<g opacity=".6">${clip(`M0 ${F(ly-5)}H500V300H0Z`,th)}</g>`; else g+=ice+th;
+artS("iceInThree",o=>{ const L=o.left==null?[1,1,1]:o.left; return [["air",0,4],["sand",.62,-3],["water",.7,-13]].map(([n,f,t],i)=>{ const cx=78+i*147, top=104, y1=236, V=REV(cx,[[56,top],[45,y1,8],...(T3?[[36,y1]]:[])],T3), s=50*(.45+.55*L[i]), ly=top+132*(1-f), base=n==="air"?y1-7:n==="sand"?y1-34:ly+s*.88, y=base-s, C=n==="sand"?["#f7dea0","#e8bf72","#c4934a"]:WAT, T=EQ.thermometer({level:"scene",w:17,value:t}), th=`<g transform="translate(${F(cx)} ${F(y+s*.55)}) scale(.84) translate(${F(-T.bulb[0])} ${F(-T.bulb[1])})">${T.g}</g>`, SF=n==="sand"?`M${cx-62} ${F(ly)}Q${cx-22} ${F(ly-9)} ${cx} ${F(ly-4)}T${cx+62} ${F(ly)}`:`M${cx-62} ${F(ly-2)}Q${cx} ${F(ly+4)} ${cx+62} ${F(ly-2)}`, LO=SF+`V300H${cx-62}Z`, UP=SF+`V-90H${cx-62}Z`, LC=n==="sand"?"#a5761e":"#2f7fb8";
+    const ice=BR(F(cx-s/2),F(y),F(s),F(s),7,["#ffffff","#d9f0fc","#9fd0ee"],1.200,4,6,l(`M${F(cx-s*.32)} ${F(y+s*.24)}V${F(y+s*.5)}`,"#fff",4)); let g=sh(cx,y1+2+DWN(45,y1),54,4)+p(V.D,GLS[1],0)+clip(V.D,p(V.dark(.62),GLS[2],0).replace("/>",' opacity=".5"/>')), body=n==="air"?"":p(LO,C[1],0)+clip(LO,p(V.dark(.62),C[2],0));
+    if(n==="water") g+=clip(V.D,body)+ice+th+clip(V.D,`<path d="${LO}" fill="${C[1]}" opacity=".35"/>`+l(SF,LC,2.600)); else if(n==="sand") g+=clip(V.D,body+SPQ(`M${cx-48} ${F(ly+2)}H${cx+48}L${cx+44} ${y1}H${cx-44}Z`,[C[2],"#fff0c4"],10,1.700,4,{m:4}))+`<g opacity=".55">${ice}</g>`+clip(UP,th)+`<g opacity=".6">${clip(LO,th)}</g>`+clip(REV(cx,[[52.700,top],[41.700,y1,8]],T3).D,l(SF,LC,2.600)); else g+=ice+th;
     return g+HI(V,n==="air"?[[top+14,y1-22]]:[[top+13,ly-12],[ly+12,y1-22]],4.600,-.78)+p(V.D,"none",1.300)+(T3?RIM(cx,top,57):BR(cx-60,top-4,120,8,3.900,["#ffffff","#eaf7fd","#b5d9ec"],1.150,0,2))+clip(`M0 0H500V${top-3}H0Z`,"")+TX(cx,262+DWN(45,y1),n,18,INK); }).join(""); });
 
 /* a water plant under a funnel and a test tube. o.light = false turns the lamp off. o.gas = 0 to 1 fills the tube */
