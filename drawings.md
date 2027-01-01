@@ -9,6 +9,8 @@ box.innerHTML = EQ.svg(EQ.beaker({fill: 0.6, liquid: "#a5d8ff"}), {pad: 3});
 ```
 A drawing function gives back `{g, w, h, …}`. `EQ.svg` turns that into a finished picture. The comment above each function in tt-labeq.js lists all of its options.
 
+An object that stands on something is drawn from the same side as the thing that holds it, and its bottom line lies on the top line of the thing, with no gap. The balance, the hot plate and the ring stand are seen from the side, so nothing on them shows its top face.
+
 Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecule.js, particle-kit.js). Graphs, tables and scales have theirs. Use those too.
 
 ## When the object is not on the list
