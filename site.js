@@ -32285,7 +32285,9 @@ A.SKILLHELP={stuck,wrap};
 const X=A.CATX={}, t=T.t, INK="#1b2328", GRAY="#5f6b72", RED="#E00000", BLUE="#0070C0", GREEN="#00843c", ORG="#c55a11";
 const f1=v=>(+v).toFixed(1), clamp=(v,a,b)=>v<a?a:v>b?b:v, ez=u=>{ u=clamp(u,0,1); return u*u*(3-2*u); }, mix=(a,b,u)=>a+(b-a)*u;
 const RD={H:11,C:16,N:16,O:16,I:21,Pt:21,Pb:21}, COL=e=>ELC[e]||"#999", DARK={Pt:1};
-const atom=(e,x,y,k=1,ch)=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1((RD[e]||15)*k)}" fill="${COL(e)}" stroke="#000" stroke-width="1.5"/><text x="${f1(x)}" y="${f1(y+(RD[e]||15)*k*.35)}" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-weight="800" font-size="${f1((RD[e]||15)*k*(e.length>1||ch?.82:1))}" fill="${DARK[e]?INK:"#fff"}">${e}${ch||""}</text>`;
+/* the symbol is a shape, centered on the atom. A charge is drawn after it, so it does not push the letter to one side */
+const atom=(e,x,y,k=1,ch)=>{ const r=(RD[e]||15)*k, fs=r*(e.length>1||ch?.82:1), w=[...e].reduce((n,c)=>n+A.STD.GL[c][0],0)*fs/100, q=fs*.2;
+  return `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${COL(e)}" stroke="#000" stroke-width="1.5"/>`+(ch==="⁻"?`<path d="M${f1(x+w/2+q*1.35)} ${f1(y-fs*.24)}h${f1(fs*.24)}" stroke="${INK}" stroke-width="${f1(fs*.11+q)}" stroke-linecap="square"/>`:"")+A.STD.letter(x,y+fs*.364,fs,e)+(ch==="⁻"?`<path d="M${f1(x+w/2+q*1.35)} ${f1(y-fs*.24)}h${f1(fs*.24)}" stroke="#fff" stroke-width="${f1(fs*.11)}"/>`:""); };
 const bond=(a,b,n=1,part)=>{ const dx=b[0]-a[0], dy=b[1]-a[1], L=Math.hypot(dx,dy)||1, px=-dy/L*6, py=dx/L*6; let s=""; const m=part?1:n; for(let i=0;i<m;i++){ const o=i-(m-1)/2; s+=`<line x1="${f1(a[0]+px*o)}" y1="${f1(a[1]+py*o)}" x2="${f1(b[0]+px*o)}" y2="${f1(b[1]+py*o)}" stroke="${part||"#000"}" stroke-width="${part?4:3}"${part?' stroke-dasharray="6 5"':""}/>`; } return s; };
 /* a dashed bond is blue while it breaks and red while it forms */
 const BRKC="#0070C0", FRMC="#E00000";

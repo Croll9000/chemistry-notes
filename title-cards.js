@@ -630,7 +630,7 @@ const tiles=(L,q)=>t=>L.map((s,i)=>show(go(t,.3+i*.5,.8+i*.5),box(38+i*102,54,80
 const el=(x,y)=>`<circle cx="${f(x)}" cy="${f(y)}" r="5" fill="#ffd200" stroke="${INK}" stroke-width="1.5"/>`;
 /* a symbol with dots: sides 0 top, 1 right, 2 bottom, 3 left */
 const lew=(x,y,s,d,fs=44)=>big(x,y+fs*.36,s,fs)+d.map((n,i)=>{ const w=fs*.42+s.length*fs*.18, v=i%2?w:fs*.62, X=[0,1,0,-1][i]*v, Y=[-1,0,1,0][i]*v, a=i%2?0:7, b=i%2?7:0; return n===0?"":n===1?`<circle cx="${f(x+X)}" cy="${f(y+Y)}" r="4" fill="${INK}"/>`:`<circle cx="${f(x+X-a)}" cy="${f(y+Y-b)}" r="4" fill="${INK}"/><circle cx="${f(x+X+a)}" cy="${f(y+Y+b)}" r="4" fill="${INK}"/>`; }).join("");
-const ball2=(x,y,r,c,s,fs)=>`<circle cx="${f(x)}" cy="${f(y)}" r="${r}" fill="${c}" stroke="${INK}" stroke-width="2"/>`+(s?words(x,y+(fs||r)*.36,s,{fs:fs||r,math:false}):"");
+const ball2=(x,y,r,c,s,fs)=>`<circle cx="${f(x)}" cy="${f(y)}" r="${r}" fill="${c}" stroke="${INK}" stroke-width="2"/>`+(s?[...s].every(c=>A.STD.GL[c])?A.STD.letter(x-({B:1.25,D:.8,E:.45}[s]||0)*(fs||r)/100,y+(fs||r)*.364,fs||r,s):words(x,y+(fs||r)*.36,s,{fs:fs||r,math:false}):"");
 const layers=(t,far,ion)=>{ const u=go(t,.8,2.4)*far; let s=""; for(let r=0;r<4;r++) for(let c=0;c<6;c++){ const e=(r+c)%2, x=88+c*34+(r<2?u:0), y=50+r*34; s+=ion?ball2(x,y,16,e?"#bfe3f5":"#f6c3cc",e?"−":"+",20):ball2(x,y,16,"#c9ced6","+",18); } return s+`<path d="M22 67H58M48 57L60 67L48 77" fill="none" stroke="#00853b" stroke-width="5"/>`; };
 const eq=(s,fs=26,y=70)=>big(180,y,s,fs);
 const water=(x,y,k=1)=>mol(x,y,[[0,0,"O",0,20*k],[-22*k,17*k,"H",[0,0],13*k],[22*k,17*k,"H",[0,0],13*k]]);
@@ -963,13 +963,13 @@ C["k-ratestep#pd"]=Object.assign({},C["k-mechpe#pd"],{p:"Draw a potential energy
 C["k-mechanism#ca"]={p:"Observe a catalyst as it is used up and formed again."};
 C["k-mechanism#fo"]={p:"Observe a substance that forms and is used up during a reaction."};
 C["k-evidence#tm"]={p:"Determine which of two mechanisms agrees with the results of an experiment.",
-  art:t=>box(20,40,122,122,"#f3f9fd")+gas(21,41,120,120,5,t,{v:.6,r:7,c:two})+box(156,40,122,122,"#f3f9fd")+gas(157,41,120,120,11,t,{v:.6,r:7,c:two})+show(go(t,.9,1.4),big(318,116,"?",44))};
+  art:t=>{ const q=8*Math.sin(t*1.3), no2=(x,y)=>mol(x,y,[[0,0,"N",0,12],[-30,15,"O",[0,0],12],[30,15,"O",[0,0],12]]); return box(20,40,122,122,"#f3f9fd")+no2(80,68+q*.6)+mol(64,140-q*.6,[[0,0,"C",0,12],[34,0,"O",[0,0],12]])+box(156,40,122,122,"#f3f9fd")+no2(216,62+q*.6)+no2(216,126-q*.6)+show(go(t,.9,1.4),big(318,116,"?",44)); }};
 C["k-mechanism#ad"]={p:"Add the steps of a mechanism to determine the overall reaction.",
   art:t=>show(go(t,.2,.7),big(180,56,"A + A → B + C",25)+big(180,98,"C + D → A + E",25)+`<path d="M84 116H276" stroke="${INK}" stroke-width="3"/>`)+show(go(t,1.4,1.9),`<path d="M252 66L276 38M88 108L112 80" stroke="#c40000" stroke-width="4"/>`+big(180,154,"?",32))};
 C["k-mechpe#pa"]={p:"Match each part of a two-step energy diagram to the bonds that are breaking and forming.",
   art:t=>{ const u=.5-.5*Math.cos(t*.7); return PEA+pe2(1)+`<path d="M${f(62+u*262)} 30V172" stroke="#E8590C" stroke-width="3" stroke-dasharray="7 5"/>`; }};
 C["k-ratestep#rl"]={p:"Determine which step controls the rate of a reaction.",
-  art:t=>["A","I","B"].map((w,i)=>ball2(64+i*116,96,28,["#2E75D6","#00B050","#E00000"][i],w,26)).join("")+arrow2(102,96,142)+arrow2(218,96,258)+show(go(t,1,1.5),big(122,160,"Fast?",20)+big(238,160,"Slow?",20))};
+  art:t=>["A","I","B"].map((w,i)=>ball2(64+i*116,96,28,["#2E75D6","#7030A0","#E00000"][i],w,26)).join("")+arrow2(102,96,142)+arrow2(218,96,258)+show(go(t,1,1.5),big(122,160,"Fast?",20)+big(238,160,"Slow?",20))};
 C["k-pe#pe1"]={p:"Identify what each part of a potential energy diagram represents.",
   art:t=>PEA+pec(120,44,152)+show(go(t,.8,1.3),thin(193,50,-90,70,UPE)+big(212,104,"?",24))+show(go(t,1.6,2.1),thin(296,146,90,26,DNE)+big(316,140,"?",24))};
 C["k-pe#pe2"]={p:"Compare a potential energy diagram with the motion of the molecules.",
