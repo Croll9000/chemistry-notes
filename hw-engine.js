@@ -18,7 +18,7 @@
      balance  left, right: [formulas], ans: [coefficients], ex. An Easy question shows an atom counter, which adds up the atoms on each side as students type. count: true or false changes that.
      model    q: a question for AS.PBOX (see particle-builder.js), ex
      formula  ans: the formula, or [several], slips: [[formula, hint], ...], hint, ex. Students type C2H6 and the page makes the subscripts. The order of the elements does not matter.
-     table    cols: [headings], rows: [[words or box, ...], ...], head: true when the first column holds headings, ex. A box is {k: "int", "num", "chg", "text", "formula" or "ion", ans, slips, hint, w: width}; see judge().
+     table    cols: [headings], rows: [[words or box, ...], ...], head: true when the first column holds headings, ex. A box is {k: "int", "num", "chg", "text", "formula" or "ion", ans, slips, hint, w: width, caps: true when a formula must have its capital letters}; see judge().
               A cell can also hold words with several boxes in them, such as a setup or a symbol: {t: "{0} \u2212 {1} = {2}", b: [box, box, box]}. See nuc() for an isotope symbol.
               Correct boxes lock. The others get a second try for half credit. A spelling mistake gets a prompt.
      dot      q: a question for AS.DOT.check (see lewis-builder.js), such as {want:["H2O"]}, at: where each molecule goes in the correct drawing, ex
@@ -494,7 +494,7 @@ function judge(c,v){
   n=parse(v.replace(/^\+/,"").replace(/^(\d+)([+\-\u2212])$/,"$2$1").replace(/^\+/,"").replace(/%$/,""));if(isNaN(n))return{ask:"Type only a number in the box marked in orange."};
   if(c.k==="int")return n===Number(L[0])?{ok:true}:slip(function(x){return x===n;});
   g=grade(n,v.replace(/%$/,""),L.concat(c.also||[]).map(Number),c.sf||3);if(g.ok)return g;if(g.ask)return g;return slip(function(x){return Math.abs(n-x)<=Math.abs(x)*0.012;});}
- if(c.k==="formula"){a=readFormula(v,L[0]);if(!a)return{ask:"Type a formula with element symbols and subscripts in the box marked in orange, such as H\u2082O."};
+ if(c.k==="formula"){if(c.caps&&v&&!/[A-Z]/.test(v))return{ask:"Capital and lowercase letters matter here. Begin each element symbol with a capital letter."};a=readFormula(v,L[0]);if(!a)return{ask:"Type a formula with element symbols and subscripts in the box marked in orange, such as H\u2082O."};
   if(L.some(function(f){return sameFormula(a,atoms(f));})){t=String(v).replace(/[\u2080-\u2089]/g,function(d){return d.charCodeAt(0)-0x2080;}).replace(/\s/g,"");return{ok:true,as:uni(/[A-Z]/.test(t)?t:L[0])};}
   g=slip(function(x){return sameFormula(a,atoms(x));});if(!msg)g.msg=formulaHint(a,atoms(L[0]))||c.hint||"";return g;}
  if(c.k==="ion"){t=ionType(v);if(!/[\u207a\u207b]$/.test(t)&&L.some(function(x){return ionType(x).replace(/[^A-Za-z]/g,"").toLowerCase()===t.toLowerCase();}))return{ok:false,msg:"An ion has a charge. Write it after the symbol."};
