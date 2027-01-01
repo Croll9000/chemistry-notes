@@ -34,7 +34,7 @@ const EQUIP={
  flask:{n:"Flask",draw:o=>{ const w=170,h=200, it=EQ.flask({w,h,fill:o.lv,marks:false,level:"scene"}); if(o.lv) return it; const s=EQ.stopper({w:46}); return {w,h:h+16,g:`<g transform="translate(0 16)">${it.g}</g><g transform="translate(${w/2-s.w/2} 0)">${s.g}</g>`}; },d:{lv:0},inside:(x,y)=>y<-8&&y>-190&&Math.abs(x)<(y<-136?18:18+(136+y)*.45)},
  tank:{n:"Closed container",draw:tank,d:{},inside:box(-98,98,-168,-2)},
  piston:{n:"Piston",draw:o=>EQ.pistonCylinder({w:180,h:240,n:-1,frac:o.f,mass:o.m||0}),d:{f:.6,m:0},inside:o=>box(-74,74,-(14+216*o.f)+17,-15)},
- balloon:{n:"Balloon",draw:()=>{ const w=180,h=226; return {w,h,g:`<path d="M90 190q-9 10 0 18t-2 17" fill="none" stroke="${INK}" stroke-width="2"/><path d="M81 192L90 178L99 192Z" fill="#ffc9c9" stroke="${INK}" stroke-width="2.500" stroke-linejoin="round"/><path d="M90 182C40 168 4 130 4 86A86 82 0 0 1 176 86C176 130 140 168 90 182Z" fill="#ffe3e3" stroke="${INK}" stroke-width="2.500"/><path d="M30 74A58 54 0 0 1 62 32" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>`}; },d:{},inside:(x,y)=>(x/84)**2+((y+140)/84)**2<1},
+ /* the outline, shine and knot of the library's balloon, in a pale color so that the particles inside show */ balloon:{n:"Balloon",draw:()=>{ const r=80, w=168, h=234, n=h-27; return {w,h,g:`<path d="${EQ.balloonPath(r,w/2,n)}" fill="#ffe3e3" stroke="${INK}" stroke-width="2.500" stroke-linejoin="round"/>${EQ.balloonGlare(r,w/2,n)}${EQ.balloonKnot(r,w/2,n,"#ffc9c9",2.5)}`}; },d:{},inside:(x,y)=>y<-146?(x/80)**2+((y+146)/84)**2<1:y<-62&&Math.abs(x)<(y<-110?80:45+(-62-y)*.73)},
  testTube:{n:"Test tube",draw:o=>EQ.testTube({fill:o.lv}),d:{lv:.5}},
  foamCup:{n:"Foam cup",draw:()=>EQ.foamCup({}),d:{}},
  hotplate:{n:"Hot plate",draw:o=>EQ.hotplate({on:!!o.on,w:190}),d:{on:1}},
@@ -152,6 +152,7 @@ const CSS=`.mb-tabs{display:grid;grid-template-columns:repeat(4,auto);gap:2px;pa
 .mb-fig{display:grid;gap:8px;width:100%;color:#1b2328;font:400 16px/1.45 "InterSupSub","Inter",Arial,sans-serif}.mb-fig p{margin:0}.ldb-ghost.mb svg{display:block}
 @media (max-width:820px){.mb-tiles,.mb-tiles.two{display:flex;overflow-x:auto;padding-bottom:4px}.ldb .mb-tiles .ldb-tile{flex:0 0 92px;touch-action:pan-x}.ldb-tray.mb.all{contain:none;min-height:0}.mb-add{flex:0 0 230px;align-self:center}}@media (max-width:640px){.mb-set.n2,.mb-set.n3{grid-template-columns:minmax(0,1fr)}.ldb-board>.bs-stage.mb{padding:6px}}`;
 const styles=()=>X.css("mb-css",CSS);
+/* drawing-ok: small icons for the buttons */
 const SVG=(d)=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`, I={v0:SVG('<circle cx="12" cy="12" r="6"/>'),v1:SVG('<circle cx="16" cy="12" r="5"/><path d="M8 10H4M8 14H4"/>'),v2:SVG('<circle cx="17" cy="12" r="5"/><path d="M9 8H4M9 12H1M9 16H4"/>'),turn:SVG('<path d="M19 12a7 7 0 1 1-2.500-5.400M17 2v5h-5"/>'),five:SVG('<text x="12" y="17" text-anchor="middle" font-size="14" font-weight="700" fill="#0e5f72" stroke="none">×5</text>'),pen:SVG('<path d="M4 20l1-5L16 4l4 4L9 19z"/>'),up:SVG('<path d="M6 20h12v-7H6zM12 9V3M9 6h6"/>'),down:SVG('<path d="M6 20h12v-7H6zM9 6h6"/>'),on:SVG('<path d="M12 3v9M6.500 7a8 8 0 1 0 11 0"/>')};
 
 /* ---------- one board ---------- */
