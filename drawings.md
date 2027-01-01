@@ -882,6 +882,8 @@ Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecu
 - Waterfall: `waterfall()`
 - Weather balloon: `weatherBalloon()`
 - Weather balloon, high up: `weatherBalloon({height: 1})`
+- Earth from space: `earth()`, `earth({atmosphere: true})`
+- Mars: `mars()`, `mars({atmosphere: true})`
 
 ## Vehicles
 
@@ -920,6 +922,7 @@ Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecu
 - Space station: `spaceStation()`
 - Spark plug: `sparkPlug({spark: true})`
 - Steam train: `steamTrain()`
+- Mars Climate Orbiter: `marsOrbiter()`
 
 ## Buildings and industry
 
