@@ -84,6 +84,7 @@ Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecu
 - Pan balance, from a little above: `panBalance({view: "tilt"})`
 - pH meter: `pHMeter()`
 - Ruler: `ruler()`
+- Meter stick standing on the floor: `meterStick({pxu: 3.6})` (`pxu` = the height of 1 cm; `foot`, `top` and `yAt(cm)` give the height of a mark)
 - Speedometer: `speedometer()`
 - Standard mass: `standardMass()`
 - Stopwatch: `stopwatch()`
