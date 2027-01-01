@@ -62,6 +62,8 @@ Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecu
 - A standard mass on the balance: `analyticalWithMass()`
 - Analytical balance: `analyticalBalanceFront()`
 - Analytical balance, door open: `analyticalBalance({open: 1})`
+- Balance with an object that rests on the pan: `onBalance({on: "wood"})` (also `"metal"`, `"carbon"`, `"rock"`, `"apple"`, `"coins"` and `"sand"`)
+- Balance with a small pile of medicine in milligrams: `onBalance({on: "powder", unit: "mg", value: "500", amount: 500})`
 - Balance: `balance()`
 - Balance, turned off: `balance({on: false})`
 - Calculator: `calculator()`
@@ -131,6 +133,7 @@ Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecu
 - Self-heating can: `selfHeatingCan()`
 - Self-heating can, on: `selfHeatingCan({on: true})`
 - Striker: `striker()`
+- Water on a hot plate, at any temperature: `heatedWater({t: 22})`
 - Wire gauze: `wireGauze()`
 - Wire gauze from above: `wireGauze({view: "top"})`
 
@@ -647,7 +650,9 @@ Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecu
 - Cylinder with a piston, two masses: `pistonCylinder({mass: 2})`
 - Dartboard: `dartboard()`
 - Diamond gem: `diamondGem()`
+- Dime, face and edge: `dime()` (also `{view: "face"}` and `{view: "edge"}`)
 - Dish soap: `soapBottle()`
+- Door: `door()`
 - Doorknob: `doorknob()`
 - Drink glass: `drinkGlass()`
 - Epoxy glue: `epoxyGlue()`
@@ -701,9 +706,11 @@ Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecu
 - Pool test: `poolTest()`
 - Ream of paper: `paperReam()`
 - Recycling bin: `recycleBin()`
+- Rubber eraser: `eraser()` (`{len: 200}` sets its exact length)
 - Salt box: `saltBox()`
 - Scratched can: `scratchedCan()`
 - Scratched can, tin: `scratchedCan({metal: "Sn"})`
+- Stack of books: `bookStack()`
 - Stained shirt: `stainedShirt()`
 - Stand: `oneStand({side: 1})`
 - Steel wool: `steelWool()`
@@ -718,6 +725,7 @@ Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecu
 - Thiocyanate row: `thiocyanateRow()`
 - Toilet cleaner: `cleanerBottle({kind: "toilet"})`
 - Tomato juice: `tomatoJuice()`
+- Trash can: `trashCan()`
 - Two half-cells: `cell2()`
 - Vsepr balloons: `vseprBalloons()`
 - Washer fluid: `washerFluid()`
@@ -748,6 +756,7 @@ Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecu
 - Dominoes, standing: `dominoes({time: 0})`
 - Door key: `doorKey()`
 - Escalators: `escalators()`
+- Football field: `footballField()`
 - Forever wheel: `foreverWheel()`
 - Heat block: `heatBlock()`
 - Horseshoe: `horseshoe()`
@@ -785,7 +794,9 @@ Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecu
 - Broken tablet: `tablet({broken: true})`
 - DNA: `dnaStrand()`
 - DNA with both strands broken: `dnaStrand({broken: true})`
+- Eye from the side: `eyeSide()` (`{tilt: 20}` looks down)
 - Eye: `eye()`
+- Fingertip, close up: `fingertip()`
 - Fizzy tablet: `fizzyTablet()`
 - Fizzy tablet, crushed: `fizzyTablet({crushed: true})`
 - Hand sanitizer: `handSanitizer()`
@@ -844,6 +855,7 @@ Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecu
 - Gecko on glass: `geckoGlass()`
 - Glacier and iceberg: `glacierIceberg()`
 - Granite cliff: `graniteCliff()`
+- Ground of Mars with craters: `marsSurface()` (lay it on `#d9622b` and clip it at the surface)
 - High climber: `highClimber()`
 - Hillside: `hillside()`
 - Ice in air, sand and water, later: `iceInThree({left: [0.85, 0.7, 0.25]})`
@@ -925,6 +937,7 @@ Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecu
 - Spark plug: `sparkPlug({spark: true})`
 - Steam train: `steamTrain()`
 - Mars Climate Orbiter: `marsOrbiter()`
+- Traffic cone: `trafficCone()`
 
 ## Buildings and industry
 
@@ -1024,6 +1037,7 @@ These drawings are seen from a little above. In a flat setup, use the side view:
 - Evaporating dish: `evapDish({side: true})`
 - Weighing boat: `weighBoat({side: true})`
 - Clay triangle: `clayTriangle({side: true})`
+- Block seen straight from the side: `sideBlock()` (also `{c: "metal"}`)
 
 ## Hands
 
