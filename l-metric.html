@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="site.css?v=b87ee67849">
 <link rel="stylesheet" href="folds.css?v=34414a959f">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
+<link rel="stylesheet" href="lewis-builder.css?v=45c4422d07">
 <link rel="stylesheet" href="setup.css?v=e87dd22e6b">
 <link rel="stylesheet" href="math-line.css?v=c3c2145db8">
 </head>
@@ -102,7 +103,7 @@
 
   <section class="lab" id="match">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Matching Metric Prefixes</h3></div>
-    <div id="pm-host"></div>
+    <div class="lab-b" id="pm-host"></div>
   </section>
 
   <div class="part" id="p2" data-short="Converting"><div class="pn"><small>Part</small><span>2</span></div><h2>Converting To and From Base Units</h2></div>
@@ -151,7 +152,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=8dd44603b2"></script>
+<script src="site.js?v=9393130603"></script>
 <script src="title-cards.js?v=44f770d68a"></script>
 <script src="folds.js?v=806e9dbe02"></script>
 <script src="math-line.js?v=bb5dccd09f"></script>
@@ -189,19 +190,6 @@ A.$("#bub-art").innerHTML=(()=>{ const bub=(x,t1,t2)=>`<circle cx="${x}" cy="90"
   show(1);
 })();
 
-/* ---------- prefix match ---------- */
-(function(){
-  const PAIRS=[["1 km","10³ m"],["1 mg","10⁻³ g"],["1 μs","10⁻⁶ s"],["1 nm","10⁻⁹ m"],["1 cm","10⁻² m"],["1 kJ","1000 J"],["1 mL","0.001 L"],["1 kg","1000 g"]];
-  let placed=0; const total=PAIRS.length;
-  const g=A.Game(A.$("#pm-host"),{how:"Drag each amount onto the prefixed unit it equals, or tap a card and then tap a box.",scoreText:()=>`${placed} of ${total} matched`});
-  g.button("Start over",()=>setup(),"ghost");
-  const pool=A.h("div",{class:"dd-pool"}), bins=A.h("div",{class:"dd-bins pairs"}); g.stage.append(pool,bins);
-  function setup(){ placed=0; g.paint(); bins.innerHTML=A.shuffle(PAIRS).map(([a],i)=>`<div class="dd-bin" data-k="${a}"><h4 style="font-size:22px">${a} =</h4><div class="dd-body" style="min-height:40px"></div></div>`).join("");
-    A.DragDrop({root:g.root,pool,mode:"immediate",targets:A.$$(".dd-bin",bins).map(el=>({el,id:el.dataset.k})),cards:A.shuffle(PAIRS).map(([a,b],i)=>({id:"p"+i,html:b,key:a})),
-      accept:(c,bin)=>c.key===bin?true:"wrong", onPlace:(c,bin,ok)=>{ if(ok){ placed++; g.paint(); g.msg(placed===total?"✔ All matched!":`✔ ${c.key} = ${c.html}`,"good"); } else g.msg(`Check the prefix: what factor does it stand for? (kilo = 10³, centi = 10⁻², milli = 10⁻³, micro = 10⁻⁶, nano = 10⁻⁹)`,"bad"); }});
-    g.msg(""); }
-  setup();
-})();
 
 /* ---------- metric converter (scaffolded) ---------- */
 L.MetricGame(A.$("#mc-host"));
@@ -220,6 +208,10 @@ A.QSet(A.$("#qs"),[
 A.QSet(A.$("#lq-zoom"),[{"type": "num", "stem": "Zooming from 1 meter down to the millimeter scale, how many millimeters are in 1 meter?", "ans": 1000, "tol": 0, "explain": "Milli- means 10⁻³, so 1 m = 1000 mm."}],{id:"lq-zoom",title:"Lab Questions"});
 
 })();</script>
+<script src="builder-shell.js?v=0"></script>
+<script src="sort-builder.js?v=0"></script>
+<script src="card-activities.js?v=0"></script>
+<script>AS.SORT.quiz(document.getElementById("pm-host"),AS.SORT.SETS["l-metric"],{key:"cards-l-metric"});</script>
 <script>AS.U3.addSources("l-metric");AS.completion(document.querySelector(".wrap"),"l-metric");AS.chrome("l-metric");</script>
 </body>
 </html>

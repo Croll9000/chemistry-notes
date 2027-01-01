@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="site.css?v=b87ee67849">
 <link rel="stylesheet" href="folds.css?v=34414a959f">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
+<link rel="stylesheet" href="lewis-builder.css?v=45c4422d07">
 </head>
 <body>
 <main class="wrap">
@@ -87,7 +88,7 @@
 
   <section class="lab" id="lab-sort">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Properties of Subatomic Particles</h3></div>
-    <div id="sort-host"></div>
+    <div class="lab-b" id="sort-host"></div>
   </section>
 
   <div class="part" id="p3" data-short="Forces in the atom"><div class="pn"><small>Part</small><span>3</span></div><h2>Forces Inside the Atom</h2></div>
@@ -126,7 +127,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=8dd44603b2"></script>
+<script src="site.js?v=9393130603"></script>
 <script src="title-cards.js?v=44f770d68a"></script>
 <script src="folds.js?v=806e9dbe02"></script>
 <script>(function(){
@@ -176,31 +177,6 @@ function drawAtom(){
 atoms.forEach(a=>{ const b=A.h("button",{type:"button","aria-pressed":String(a===cur)},`${A.EL[a.Z].name}-${a.A}`); b.addEventListener("click",()=>{ cur=a; A.$$("#atom-pick button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); A.$("#click-info").textContent="Click a particle in the atom."; drawAtom(); }); A.$("#atom-pick").appendChild(b); });
 drawAtom();
 
-/* particle sort: 3 bins; cards marked ×2 belong in two bins */
-(function(){
-  const CARDS=[["Charge of +1","p"],["Charge of 0 (neutral)","n"],["Charge of −1","e"],["Mass of about 0 u","e"],["Found outside the nucleus","e"],["Found in energy levels","e"],["Gained or lost when an ion forms","e"],
-   [A.iso({A:1,Z:1,sym:"p"})+" (symbol)","p"],[A.iso({A:1,Z:0,sym:"n"})+" (symbol)","n"],["The number of these is the atomic number","p"],["Isotopes of an element have different numbers of these","n"],
-   ["Found in the nucleus","pn"],["Mass of about 1 u","pn"],["Counted in the mass number","pn"]];
-  const BINS=[["p","Proton","proton"],["n","Neutron","neutron"],["e","Electron","electron"]];
-  const total=CARDS.reduce((a,c)=>a+c[1].length,0);
-  let placed=0;
-  const g=A.Game(A.$("#sort-host"),{how:"Drag each card into the right box, or tap a card and then tap a box. A card marked <b>×2</b> goes in two boxes: drag it into both.",scoreText:()=>`${placed} of ${total} placed`});
-  g.button("Start over",()=>setup(),"ghost");
-  const pool=A.h("div",{class:"dd-pool"}), bins=A.h("div",{class:"dd-bins"});
-  g.stage.append(pool,bins);
-  bins.innerHTML=BINS.map(([k,t,ic])=>`<div class="dd-bin" data-k="${k}"><h4>${A.particleSVG(ic,24)} ${t}</h4><div class="dd-body" style="display:flex;flex-direction:column;gap:5px"></div></div>`).join("");
-  let dd;
-  function setup(){
-    placed=0; A.$$(".dd-body",bins).forEach(b=>b.innerHTML=""); g.paint();
-    dd=A.DragDrop({root:g.root,pool,mode:"immediate",targets:A.$$(".dd-bin",bins).map(el=>({el,id:el.dataset.k})),
-      cards:A.shuffle(CARDS).map(([html,k],i)=>({id:"c"+i,html,key:k,uses:k.length})),
-      accept:(c,bin)=>{ if(!c.key.includes(bin)) return "wrong"; const r=A.$$(`.dd-body .dd-card`,bins.querySelector(`[data-k="${bin}"]`)).some(x=>x.dataset.cid===c.id); return r?"dup":true; },
-      onPlace:(c,bin,ok,why)=>{ if(ok){ placed++; g.paint(); g.msg(placed===total?"✔ All sorted. Nice work!":`✔ Yes: “${A.h("div",{},c.html).textContent}” describes ${bin==="p"?"protons":bin==="n"?"neutrons":"electrons"}.${c.key.length>1&&c.key.length>(c._n=(c._n||0)+1)?" It belongs in one more box.":""}`,"good"); }
-        else g.msg(why==="dup"?"That card is already in this box. Its other match is a different particle.":`“${A.h("div",{},c.html).textContent}” doesn’t describe ${bin==="p"?"protons":bin==="n"?"neutrons":"electrons"}. Try another box.`,"bad"); }});
-    g.msg("");
-  }
-  setup();
-})();
 
 A.VocabCheck(A.$("#vc-host"),[{"s": "A positively charged particle in the nucleus is a ___.", "a": "proton"}, {"s": "A particle in the nucleus with no charge is a ___.", "a": "neutron"}, {"s": "A negatively charged particle outside the nucleus is an ___.", "a": "electron"}, {"s": "The small, dense center of an atom is the ___.", "a": "nucleus"}, {"s": "Protons, neutrons and electrons are called ___ particles.", "a": "subatomic"}]);
 A.QSet(A.$("#qs"),[
@@ -218,6 +194,10 @@ A.QSet(A.$("#qs"),[
 A.QSet(A.$("#lq-lab-atom"),[{"type": "mc", "stem": "Which particle has a mass about 1/1836 the mass of a proton?", "choices": ["neutron", "alpha particle", "nucleus", "electron"], "ans": 4, "explain": "The electron has a very small mass compared to protons and neutrons."}],{id:"lq-lab-atom",title:"Lab Questions"});
 
 })();</script>
+<script src="builder-shell.js?v=0"></script>
+<script src="sort-builder.js?v=0"></script>
+<script src="card-activities.js?v=0"></script>
+<script>AS.SORT.quiz(document.getElementById("sort-host"),AS.SORT.SETS["overview"],{key:"cards-overview"});</script>
 <script>AS.U3.addSources("overview");AS.completion(document.querySelector(".wrap"),"overview");AS.chrome("overview");</script>
 </body>
 </html>
