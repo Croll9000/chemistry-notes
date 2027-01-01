@@ -932,6 +932,13 @@ These also give `parts` (pieces that can move by themselves) and `pts` (named po
 - Cylinder with a piston over water: `pistonOverLiquid({gas: 1})`
 - Glass tube with a gas and metal ends: `gasTube({glow: "#ff7bb0"})`, without `glow` it is off
 - Cube of water: `waterCube()`
+- Box with 1 liter of water: `literBox({level: 1})`, cut into 1,000 cubes: `literBox({cut: true})`
+- Ruler with its thickness, 30 cm: `deepRuler()`, any other length: `deepRuler({cm: 15})`
+- Plant cell, cut open, with its small parts drawn large: `plantCell()`
+- Chloroplast from above: `chloroplastTop()`
+- Mitochondrion from above: `mitochondrionTop()`
+- Red blood cell of a bird: `birdBloodCell()`
+- DNA wound around proteins: `dnaBeads()`
 - Knife switch with its lever at any angle: `knifeSwitch({angle: 15})`
 
 ## Vehicles
