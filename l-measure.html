@@ -205,7 +205,7 @@ const put=(it,x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})">${it.g}
 const scene=(svg,id,w,h,inner)=>{ svg.innerHTML=`<g id="${id}"><rect width="${w}" height="${h}" fill="#fff"/>${inner}</g>`; return id; };
 /* a bar that lies on a ruler, with its left end at 0. x, y = the top left corner of the ruler */
 function rulerBar(x,y,to,pxu,len,o={}){ const Q=EQ.ruler({from:0,to,pxu,fs:15,sub:o.cm?1:10,midEvery:o.cm?1:.5,labelEvery:1}), a=x+Q.xAt(0), b=x+Q.xAt(len);
-  return {g:put(Q,x,y)+`<rect x="${a}" y="${y-16}" width="${b-a}" height="19" fill="#5aa9e6" stroke="${INK}" stroke-width="2"/><path d="M${a+6} ${y-11}H${b-6}" stroke="#a9d4f5" stroke-width="2.500" stroke-linecap="round"/>`,end:b}; }
+  return {g:put(Q,x,y)+`<rect x="${a+1}" y="${y-16}" width="${b-a-2}" height="19" fill="#5aa9e6" stroke="${INK}" stroke-width="2"/><path d="M${a+6} ${y-11}H${b-6}" stroke="#a9d4f5" stroke-width="2.500" stroke-linecap="round"/>`,end:b}; }
 const lineSvg=A.$("#f-line"), B1=rulerBar(1,164,3.2,96,2.81); L.lens(lineSvg,scene(lineSvg,"ln1",352,230,B1.g),{r:62,k:3.5,tx:B1.end,ty:166,wx:214,wy:72,fs:14.6,label:"Drag the red ring",side:true});
 A.$("#f-mm").innerHTML=rulerBar(1,26,3,97,2.64).g;
 A.$("#f-cm").innerHTML=rulerBar(1,26,3,97,2.64,{cm:true}).g;
@@ -242,7 +242,7 @@ L.Station(A.$("#st-host"));
   const INST=[["ruler marked in millimeters","cm",0.1,"rmm"],["ruler marked only in centimeters","cm",1,"rcm"],["graduated cylinder","mL",1,"c1"],["10-mL graduated cylinder","mL",0.1,"c01"],["thermometer","°C",1,"th"]];
   let zoom=null; /* where the magnifier looks */
   function pic(kind,v){ /* zoomed-in view of the instrument around the reading */
-    if(kind==="rmm"||kind==="rcm"){ const px=kind==="rmm"?90:60, start=Math.max(0,Math.floor(v)-1), x0=40-start*px; return `<defs><clipPath id="rrc"><rect x="10" y="10" width="340" height="240"/></clipPath></defs><g clip-path="url(#rrc)">${L.ruler(x0,140,{cm:start+5,px,mm:kind==="rmm",h:50,fs:18})}<rect x="${start?0:x0}" y="113.400" width="${(start?x0+v*px:v*px).toFixed(1)}" height="26" fill="#5aa9e6" stroke="#1b2328" stroke-width="1.5"/></g>`; }
+    if(kind==="rmm"||kind==="rcm"){ const px=kind==="rmm"?90:60, start=Math.max(0,Math.floor(v)-1), x0=40-start*px; return `<defs><clipPath id="rrc"><rect x="10" y="10" width="340" height="240"/></clipPath></defs><g clip-path="url(#rrc)">${L.ruler(x0,140,{cm:start+5,px,mm:kind==="rmm",h:50,fs:18})}<rect x="${start?-2:x0+.75}" y="113.400" width="${(start?x0+v*px+1.25:v*px-1.5).toFixed(1)}" height="26" fill="#5aa9e6" stroke="#1b2328" stroke-width="1.5"/></g>`; }
     if(kind==="c1"||kind==="c01"){ const max=kind==="c1"?50:10, step=kind==="c1"?1:0.1, major=kind==="c1"?10:1; const o={top:20,bot:240,max,step,major,cw:60,level:v,nfs:18}; zoom=[72,L.cylGeom(o).y(v)]; return L.cyl(46,o); }
     zoom=[78,L.thermoGeom({min:Math.max(-10,Math.floor(v/10)*10-10),px:6.3,bot:254}).yAt(v)]; return L.thermometer(70,{min:Math.max(-10,Math.floor(v/10)*10-10),max:Math.max(-10,Math.floor(v/10)*10-10)+30,px:6.3,bot:254,val:v,nfs:18}); }
   function next(){ g.fresh(); g.msg("");
@@ -260,7 +260,7 @@ L.Station(A.$("#st-host"));
 })();
 
 /* ---------- Learning Check ---------- */
-function figR(len,mm,cm){ const id="q"+Math.random().toString(36).slice(2,6); const s=`<svg viewBox="0 0 ${cm*90+80} 140" width="${Math.min(640,cm*120+100)}" style="background:#fff;border:1px solid var(--line);border-radius:8px" role="img" aria-label="Ruler reading"><rect width="2000" height="400" fill="#fff"/>${L.ruler(40,80,{cm,px:90,mm,fs:22})}<rect x="40" y="61.200" width="${len*90}" height="18" fill="#5aa9e6" stroke="#1b2328" stroke-width="1.5"/></svg>`; return s; }
+function figR(len,mm,cm){ const id="q"+Math.random().toString(36).slice(2,6); const s=`<svg viewBox="0 0 ${cm*90+80} 140" width="${Math.min(640,cm*120+100)}" style="background:#fff;border:1px solid var(--line);border-radius:8px" role="img" aria-label="Ruler reading"><rect width="2000" height="400" fill="#fff"/>${L.ruler(40,80,{cm,px:90,mm,fs:22})}<rect x="40.75" y="61.200" width="${len*90-1.5}" height="18" fill="#5aa9e6" stroke="#1b2328" stroke-width="1.5"/></svg>`; return s; }
 function figC(level){ const o={top:30,bot:250,max:20,step:1,major:5,cw:54,level,nfs:15}; return `<svg viewBox="0 0 200 280" width="250" style="background:#fff;border:1px solid var(--line);border-radius:8px" role="img" aria-label="Graduated cylinder">${L.cyl(50,o)}</svg>`; }
 function figT(val){ return `<svg viewBox="0 0 150 300" width="190" style="background:#fff;border:1px solid var(--line);border-radius:8px" role="img" aria-label="Thermometer">${L.thermometer(45,{min:10,max:40,px:7.6,bot:294,val,nfs:15})}</svg>`; }
 A.VocabCheck(A.$("#vc-host"),[{"s": "Every recorded measurement includes all of the certain digits plus one ___ digit.", "a": "estimated"}, {"s": "The volume of a liquid in a graduated cylinder is read at the bottom of the ___.", "a": "meniscus"}, {"s": "Mass is measured with a ___.", "a": "balance"}, {"s": "Volume of a liquid is measured with a ___.", "a": "graduated cylinder"}]);
