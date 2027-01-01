@@ -85,7 +85,7 @@
   function roles(t){ const o={r:Array(t.length).fill(""),hid:{}}, q=ion(t), b=q?q.b:t.length; for(let i=1;i<b;i++) if(/[0-9]/.test(t[i])&&(/[A-Za-z)\]]/.test(t[i-1])||/[0-9]/.test(t[i-1])&&o.r[i-1]==="b")) o.r[i]="b";
     if(q) for(let i=b;i<t.length;i++){ o.r[i]="p"; if(i<q.q0||i>=q.q1) o.hid[i]=1; } return o; }
   const reNuc=new RegExp(B0+"([0-9]{1,3})\\s?\\/\\s?(-?[0-9]{1,3})\\s?([A-Z][a-z]?|e|n|p|β|α)"+"(?=$|[^A-Za-z0-9.]|\\.(?![0-9])|[1-8][-+−])","g");
-  const reElectron=new RegExp(B0+"([0-9]*)e[-−]"+B1,"g");
+  const reElectron=new RegExp(B0+"([0-9]*)e\\^?[-−]"+B1,"g");
 
   /* ---- plain typing -> Unicode ---- */
   /* words that look like formulas: substitution and elimination reactions, standards, carbon to carbon bonds */
@@ -99,8 +99,11 @@
       if(any&&(real(f)||!/[0-9]/.test(f+(ch||""))&&!POLY[F])) return m;
       if(SKIP.test(f.replace(/[()]/g,""))) return m;
       if(/[0-9]{4}|[A-Za-z)\]]0/.test(f)) return m;  /* no 4-digit subscripts, and none that start with 0 */
-      const after=all.slice(off+m.length); if(/^[-–][0-9A-Za-z]/.test(after)&&!ch) return m;
-      if((b==="-"||b==="–")&&/[A-Za-z0-9]$/.test(all.slice(0,off))) return m;
+      /* U235 is an isotope, not 235 atoms */
+      if(/^[A-Za-z]{1,2}[0-9]{3}$/.test(f)) return m;
+      /* a dash joins the parts of a molecule, CH3-CH3, or a word, CO2-rich. Next to anything else the text stays */
+      const after=all.slice(off+m.length); if(/^[-–][0-9A-Za-z]/.test(after)&&!ch&&!(!any&&/^[-–](?:\(?[A-Z][a-z]?[0-9₀-₉]|(?:C|CH|OH|COOH|COO|COONa|CONH|NH|CHO|CO|H|O|S|Cl|Br|F|I)(?![A-Za-z])|[a-z]{3})/.test(after))) return m;
+      if((b==="-"||b==="–")&&/[A-Za-z0-9₀-₉]$/.test(all.slice(0,off))&&!(!any&&/(?:^|[^A-Za-z])(?:(?:C|N|O|H|S|Cl|Br|F|I|B|P|Si|Al|Na|K)[0-9₀-₉]?|\([A-Za-z0-9₀-₉]+\)[0-9₀-₉]*)+$/.test(all.slice(0,off)))) return m;
       if(!ch&&!/[0-9]/.test(f)) return m;
       if(!ch) return b+coef+subs(f);
       if(ch==="+"&&!any){ const nx=after.match(/^\s+[0-9]*\s*([A-Z][A-Za-z0-9()]*)/); if(nx&&isFormula(nx[1])&&joins(f,after,/→|⇌|=/.test(all)&&!/^[A-Z][a-z]?$/.test(nx[1]))) return b+coef+subs(f)+ch; }
@@ -118,12 +121,18 @@
   const SHELL={s:2,p:6,d:10,f:14};
   function format(text){
     let t=plain(text);
-    t=t.replace(/<=>|<->/g,"⇌").replace(/-->|->/g,"→");
-    /* powers of ten: 6.02 x 10^23, 6.02x10-5, 6.02*10^23, 6.02e23 */
+    t=t.replace(/<=>|<-+>/g,"⇌").replace(/-+>/g,"→");
+    /* 1s^22s^22p^6: a configuration with ^ is the same as one without it */
+    t=t.replace(/(^|[^A-Za-z0-9.^])((?:\s?[1-7][spdf](?:\^?[0-9]{1,2}?)?(?=\s?[1-7][spdf]|[^0-9]|$))+)/g,(m,b,c)=>/\^/.test(c)&&/[spdf]\^?[0-9]+\s?[1-7][spdf]/.test(c)?b+c.replace(/\^(?=[0-9])/g,""):m);
+    /* the charge after a group in parentheses: (SO4)2- and (SO4)-2 */
+    t=t.replace(/(^|[^A-Za-z0-9.)\]])\(([A-Z][A-Za-z0-9]*)\)\^?(?:([1-4]?)([-−+])|([-−+])([1-4]))(?=$|[\s,;.)\]])/g,(m,b,f,n,z,z2,n2)=>POLY[f]&&canBe(f,n||n2||"1",z||z2)?`${b}(${subs(f)})${sup((n||(n2==="1"?"":n2)||"")+(z||z2))}`:m);
+    /* SO4 -2, with a space: only when the ion has exactly that charge */
+    t=t.replace(/(^|[^A-Za-z0-9.)\]])((?:NH4|[A-Z][A-Za-z]*[0-9]*[A-Za-z]*O[0-9]?|CN|SCN)) ([-−+])([1-4])(?=$|[\s,;)])/g,(m,b,f,z,n)=>POLY[f]&&canBe(f,n,z)?b+f+"^"+(n==="1"?"":n)+z:m);
+    /* powers of ten: 6.02 x 10^23, 6.02x10-5, 6.02*10^23*/
     t=t.replace(/([0-9.])\s*[xX*×]\s*10\s*\^\s*[({]?([-−–+]?[0-9]+)[)}]?/g,(m,a,e)=>`${a} × 10${sup(e.replace("–","-"))}`);
     t=t.replace(/([0-9.])\s*[xX*×]\s*10([-−–][0-9]+)(?![0-9.])/g,(m,a,e)=>`${a} × 10${sup(e.replace("–","-"))}`);
     /* hydrates: CuSO4*5H2O, CuSO4.5H2O */
-    t=t.replace(/((?:[A-Z][a-z]?|\))[0-9]*)(?:\s?[*⋅]\s?|\.)([0-9]*)H2O(?![A-Za-z0-9])/g,(m,a,n)=>a+"·"+n+"H2O");
+    t=t.replace(/((?:[A-Z][a-z]?|\))[0-9]*)(?:\s?[*⋅]\s?|\.|\s\.\s(?=[0-9]))([0-9]*)H2O(?![A-Za-z0-9])/g,(m,a,n)=>a+"·"+n+"H2O");
     /* nuclear symbols: 222/86Rn, 222 86 Rn, ^222_86Rn. The bottom number must be the atomic number of the element, so an ordinary number is never taken */
     t=t.replace(/\^\{?([0-9]{1,3})\}?\s?_\{?(-?[0-9]{1,3})\}?\s?(?=[A-Za-zβα])/g,"$1/$2"); t=t.replace(/(^|[^A-Za-z0-9.])([0-9]{1,3}) (-?[0-9]{1,3}) ?([A-Z][a-z]?|e|n|p|β|α)(?=$|[^A-Za-z0-9.]|\.(?![0-9])|[1-8][-+−])/g,(m,b,A,z,s)=>Z[s]!==undefined&&+z===(s==="n"?0:Z[s])&&(+A>=+z||s==="e")&&(s==="e"?+A===0:+A<=Math.max(3,3*Math.abs(+z)))?b+A+"/"+z+s:m);
     t=t.replace(reNuc,(m,b,A,z,s)=>{ if(Z[s]===undefined||+z!==Z[s]&&!(s==="e"&&+z===1)||+A<Math.max(0,+z)&&s!=="e") return m; return b+sup(A)+sub(z)+s; });
@@ -360,7 +369,7 @@
     t=t.replace(/(\d)\s*[eE]\s*\(?([-−–]?\d+)\)?/g,(m,a,e)=>`${a} × 10${up(e)}`);
     t=t.replace(/(\d)\s*\^\s*\(?([-−–]?\d+)\)?/g,(m,a,e)=>a+up(e));
     if(factor) t=t.replace(/^\s*10(?:\s+|\^)\(?([-−–]?\d+)\)?/,(m,e)=>"10"+up(e));
-    return t.replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹⁻])([-−–]?\d+)/g,(m,a,d)=>a+up(d)); }
+    return t.replace(/(\d[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)([-−–]?\d+)/g,(m,a,d)=>a+up(d)); }
   /* a box for a unit: degC becomes °C, and g H2O becomes g H₂O */
   const degree=s=>String(s).replace(/deg\s*/gi,"°").replace(/\^\s*o/g,"°").replace(/°\s*c\b/g,"°C").replace(/°\s*c$/,"°C");
   const unit=s=>String(s).split(/(\s+)/).map(t=>/^[A-Z(][A-Za-z0-9()]*$/.test(t)&&/[A-Z]/.test(t)?t.replace(/\d+/g,sub):t).join("");

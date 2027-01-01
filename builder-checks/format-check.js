@@ -24,6 +24,8 @@ CH4 > CH₄ | CH3CH2OH > CH₃CH₂OH | CH3(CH2)4CH3 > CH₃(CH₂)₄CH₃ | CH
 235/92U > ²³⁵₉₂U | 235 92 U > ²³⁵₉₂U | ^235_92U > ²³⁵₉₂U | 4 2 He > ⁴₂He | 1 0 n > ¹₀n | 0 -1 e > ⁰₋₁e | 0/-1e > ⁰₋₁e | 27 13 Al 3+ > ²⁷₁₃Al³⁺ | C-14 | 238 92 U -> 234 90 Th + 4 2 He > ²³⁸₉₂U → ²³⁴₉₀Th + ⁴₂He | 1s2 2s2 2p6 > 1s² 2s² 2p⁶ | 1s22s22p6 > 1s²2s²2p⁶ | [Ne]3s2 3p4 > [Ne]3s² 3p⁴ | 2p^6 > 2p⁶
 # numbers, units and variables
 6.02 x 10^23 > 6.02 × 10²³ | 6.02x10^23 > 6.02 × 10²³ | 3.0*10^-5 > 3.0 × 10⁻⁵ | 10^-7. > 10⁻⁷. | cm3 > cm³ | g/cm3 > g/cm³ | m/s2 > m/s² | 0.05 s-1 > 0.05 s⁻¹ | x^2 > x² | P1V1=P2V2 > P₁V₁=P₂V₂ | V1/T1 = V2/T2 > V₁/T₁ = V₂/T₂ | M1V1 = M2V2 > M₁V₁ = M₂V₂ | deltaH = -286 kJ > ΔH = -286 kJ | E = mc^2. > E = mc².
+# the careless ways students type
+CH3-CH3 > CH₃-CH₃ | CH3-CH2-CH2-CH3 > CH₃-CH₂-CH₂-CH₃ | CH2=CH-CH3 > CH₂=CH-CH₃ | NH2-CH2-COOH > NH₂-CH₂-COOH | CH3–COO–C2H5 > CH₃–COO–C₂H₅ | F3B–NH3 > F₃B–NH₃ | CO2-rich air > CO₂-rich air | U235 | (SO4)2- > (SO₄)²⁻ | (SO4)-2 > (SO₄)²⁻ | (OH)- > (OH)⁻ | (NH4)2 > (NH₄)₂ | SO4 -2 > SO₄²⁻ | PO4 -3 > PO₄³⁻ | Mg +2 | 2e- > 2e⁻ | e^- > e⁻ | 1s^22s^22p^6 > 1s²2s²2p⁶ | 1s^2 2s^2 2p^3 > 1s² 2s² 2p³ | NH3 + H2O <--> NH4+ + OH- > NH₃ + H₂O ⇌ NH₄⁺ + OH⁻ | CuSO4 . 5H2O > CuSO₄·5H₂O | NH3+H2O<->NH4++OH- > NH₃+H₂O⇌NH₄⁺+OH⁻ | Fe2+/Fe3+ > Fe²⁺/Fe³⁺ | [H3O+][OH-] > [H₃O⁺][OH⁻] | [NH3]^2/[N2][H2]^3 > [NH₃]²/[N₂][H₂]³ | Al(H2O)63+ > Al(H₂O)₆³⁺ | 2h2+o2=2h2o > 2h₂+o₂=2h₂o
 # left alone
 in 1998-2001 | 5-3=2 | I have 2 dogs | PM2.5 | Group 2 | pH 7 | vitamin b12 | SN2 | no | so | he is | Oil A | 3-4 m | a+b | cl2 is 2 words later... > cl₂ is 2 words later... | Fe+3 | m/s-2`);
 const ONE=list(`
@@ -36,6 +38,8 @@ for(const f in F.IONS) for(const c of F.IONS[f]){ if(/^(N3|VO)$/.test(f)) contin
 /* typing the name of an isotope or a plain number never loses a digit */
 for(const e of F.ELEMENTS) for(const a of [1,2,3,14,35,60,131,238]) for(const s of ["","-"]){ n++; const w=e+s+a, k=F.plain([...w].reduce((v,c)=>F.format(v+c),"")); if(k!==w) X("isotope",w,"gave",k); }
 for(const a of ["","-","+"]) for(const b of ["2","0.50","1,000","3/4","100."]) for(const c of ["","+","-","e-3","%"," g"," J"," s"," n"," C"," M","°C"," : 1"]){ n++; const w=a+b+c, k=[...w].reduce((v,c)=>F.format(v+c),""); if(k!==w) X("number",w,"gave",k); }
+/* number boxes run ChemFmt.power before the shared format, so the two together are checked too */
+for(const [t,w] of [["I-131","I-131"],["F-18","F-18"],["SO42-","SO₄²⁻"],["Cl-","Cl⁻"],["6.02 x 10^23","6.02 × 10²³"],["1.5x10-12","1.5 × 10⁻¹²"],["1.5x10 -3","1.5 × 10⁻³"],["3.2e-14","3.2 × 10⁻¹⁴"],["12.50","12.50"],["-286","-286"],["2^3","2³"]]){ n++; const k=[...t].reduce((v,c)=>F.format(F.power(v+c)),""); if(k!==w) X("number box",t,"gave",k,"wanted",w); }
 /* random keys never break it */
 { const K="H2O+-^()[]3 4xCa.e/10_>=<·²⁺₂N"; for(let i=0;i<20000;i++){ let t=""; for(let j=0;j<12;j++) t+=K[Math.random()*K.length|0]; n++; try{ F.ionFormat(t); F.html(t,{fractions:true}); const a=F.format(t); if([...a].filter(c=>/[A-Za-z]/.test(c)).join("")!==[...t].filter(c=>/[A-Za-z]/.test(c)).join("").replace(/x(?=10)/g,"")&&!/x/.test(t)) X("letters lost in",t,a); }catch(e){ X("error for",t,e.message); } } }
 console.log(n,"checks of the formatter,",bad,"to look at");
