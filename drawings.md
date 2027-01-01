@@ -67,12 +67,14 @@ Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecu
 - Balance: `balance()`
 - Balance, turned off: `balance({on: false})`
 - Calculator: `calculator()`
+- Celsius and Kelvin thermometers, side by side: `twoThermometers({value: 25})` (also `min`, `max` and `marks`)
 - Digital thermometer: `digitalThermometer()`
 - Graduated cylinder: `cylinder()`
 - Graduated cylinder, close view with numbers: `cylinder({max: 50})`
 - Height chart: `heightChart()`
 - Hydrometer: `hydrometer()`
 - Hydrometer test: `hydrometerTest()`
+- Kelvin thermometer: `thermometer({unit: "K", min: 0, max: 400})`
 - Measuring cup: `measuringCup()`
 - Measuring cup, 3/4 full: `measuringCup({level: 0.75})`
 - Meter stick: `meterStick()`
@@ -636,6 +638,7 @@ Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecu
 - Carbon monoxide alarm: `coAlarm({ppm: 90})`
 - Carbon monoxide alarm, sounding: `coAlarm({ppm: 180})`
 - Card deck: `cardDeck()`
+- Cereal box: `cerealBox()`
 - Chest freezer: `chestFreezer()`
 - Clear cup without a lid: `clearCup({lid: false})`
 - Clear plastic cup with a lid: `clearCup()`
@@ -645,6 +648,7 @@ Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecu
 - Comb stream: `combStream()`
 - Coolant: `washerFluid({kind: "coolant"})`
 - CO₂ cup: `co2Cup()`
+- Crayon: `crayon()` (`{len: 200}` sets its exact length, also for `pencil`, `nail` and `doorKey`)
 - Crumpled paper: `paperBall()`
 - Cylinder with a piston: `pistonCylinder()`
 - Cylinder with a piston, two masses: `pistonCylinder({mass: 2})`
@@ -660,6 +664,7 @@ Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecu
 - Evap dish: `evapDish()`
 - Exit sign: `exitSign()`
 - Finger foam: `fingerFoam()`
+- Foam shipping box, cut open: `foamShipper({wall: 2})` (wall in cm, up to 6)
 - Fuel pellets: `fuelPellets()`
 - Full glass: `fullGlass()`
 - Gas bulbs: `gasBulbs()`
@@ -770,6 +775,7 @@ Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecu
 - Ping pong ball: `pingPongBall()`
 - Roller coaster: `rollerCoaster({at: 0.5})`
 - Roller coaster, bottom: `rollerCoaster({at: 0.26})`
+- Running track: `runningTrack()`
 - Rusty chain: `rustyChain()`
 - Rusty chain, new: `rustyChain({rust: 0})`
 - Seesaw: `seesaw({tilt: 6})`
@@ -800,6 +806,7 @@ Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecu
 - Fizzy tablet: `fizzyTablet()`
 - Fizzy tablet, crushed: `fizzyTablet({crushed: true})`
 - Hand sanitizer: `handSanitizer()`
+- Height of a person on a scale in feet: `heightReading({ft: 6.02})`
 - IV bag: `ivBag()`
 - Kevlar vest, one corner cut away: `kevlarVest()`
 - Lung model: `lungModel()`
@@ -810,6 +817,7 @@ Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecu
 - Oxygen mask: `oxygenMask({on: false})`
 - Person: `person()`
 - Pill bottle: `pillBottle()`
+- Red blood cell and bacterium at one scale: `cellAndBacterium()`
 - Red blood cells: `bloodCells()`
 - Runner: `runner()`
 - Stomach antacid: `stomachAntacid()`
@@ -846,6 +854,7 @@ Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecu
 - Cotton plant: `cottonPlant()`
 - Cotton swab dipped in a salt solution: `cottonSwab({tip: "#4dabf7"})`
 - Cotton swabs: `cottonSwab()`
+- Crater lake, cut open: `craterLakeCut()` (`{burned: true}` after a hot blast)
 - Crater lake: `volcanoLake()`
 - Crater lake with gas: `volcanoLake({gas: 0.6})`
 - Firefly: `firefly()`
@@ -854,6 +863,7 @@ Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecu
 - Garden lime: `gardenLime()`
 - Gecko on glass: `geckoGlass()`
 - Glacier and iceberg: `glacierIceberg()`
+- Grains of sand: `sandGrains()`
 - Granite cliff: `graniteCliff()`
 - Ground of Mars with craters: `marsSurface()` (lay it on `#d9622b` and clip it at the surface)
 - High climber: `highClimber()`
@@ -868,6 +878,7 @@ Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecu
 - Limestone cave: `limestoneCave()`
 - Log: `log()`
 - Log and kindling: `logKindling()`
+- Map of New York State: `newYorkMap()`
 - Mountain: `mountain()`
 - Mountain lake: `mountainLake()`
 - Mountain lake with acid: `mountainLake({acid: true})`
@@ -926,6 +937,7 @@ Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecu
 - Jet, wing tank almost empty: `jetPlane({fuel: 0.25})`
 - Mars rover: `marsRover()`
 - Mining truck: `oreTruck()`
+- NASA ER-2 research plane: `researchPlane()`
 - Rocket: `rocket()`
 - Rocket with its engine on: `rocket({fire: true})`
 - Salt truck: `saltTruck()`

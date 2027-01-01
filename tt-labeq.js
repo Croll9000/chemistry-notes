@@ -11520,6 +11520,110 @@ art("earth",100,100,(o={})=>{ const air=!!o.atmosphere, D="M10 50A40 40 0 1 1 90
    +clip(D,b(0,0,100,100,0,"#2f8fe6",0)+LD.map(d=>`<path d="${d}" fill="#55b84f" stroke="#2f7d32" stroke-width="1.300" stroke-linejoin="round"/>`).join("")+`<path d="M56.9 19.1Q56.2 21.0 54.4 19.9Q52.6 18.9 52.3 17.8Q51.9 16.8 50.4 15.7Q49.0 14.7 49.5 13.9Q50.0 13.2 51.1 12.9Q52.2 12.5 53.5 12.8Q54.8 13.0 56.2 14.0Q57.5 15.1 57.6 16.1Q57.7 17.1 56.9 19.1Z" fill="#ffffff" stroke="#a9c9de" stroke-width="1"/>`+CL(26,57,.95)+CL(66,33,.85)+CL(33,77,.8)
     +`<path d="M0 0H100V100H0ZM4 44A40 40 0 1 0 84 44A40 40 0 1 0 4 44Z" fill="#0a2f66" fill-opacity=".42" fill-rule="evenodd"/>`)+p(D,"none",1.350),more:k=>({r:40*k,air:47*k})}; });
 
+/* the NASA ER-2, a research plane that flies very high, with a pod on each wing for its instruments. Its one jet engine is inside the body, and only the end of it shows, at the tail. The places of all the parts come from a 3D model (a_er2.py), turned a little so that both wings show. It flies to the right.
+   more: nozzle = the back of the engine, pod = the front of the near pod */
+EQ.researchPlane=EQ.researchPlane||(()=>({g:"",w:330,h:238}));
+art("researchPlane",330,238,(o={})=>{ const W=["#ffffff","#f1f6fa","#b4c3d2"], WG=["#ffffff","#dbe5ee","#9fb1c3"], BL="#2b62c9", LN="#8ea1b5", id="er"+(EQ.zb=(EQ.zb||0)+1), K=1.190;
+  const X=d=>{ let i=0; return d.replace(/-?\d+(?:\.\d+)?/g,v=>+((+v-(i++%2?18:43))*K).toFixed(1)); };
+  const S=(d,C,m,hi,lo)=>B(X(d),C,m,hi,lo);
+  /* a pod: a long tank with a round nose and a pointed tail */
+  const pod=(d,c,j)=>S(d,W,1.200,3,5)+l(X(j),LN,2)+l(X(c),"#ffffff",2.600);
+  /* the far wing: its outer part, the pod, and the part between the pod and the body */
+  let g=S("M198 84L246.500 26Q248.800 23 252 22.600Q259 21.400 266 22.200Q269.500 22.600 268 25.600L236 84Z",WG,1.200,0,0)+l(X("M209 76.500L214.500 76.500L246.500 33"),LN,1.700)+l(X("M235.500 73L258.500 31"),"#ffffff",2.800);
+  g+=pod("M155.500 91.700C168 84 182 81.700 197 81.700C212 81.400 226 81.400 240 81.700C256 82 268 86 270.800 92C268 98.500 258 101.800 244 101.800C226 102 208 102 197 101.800C182 101.700 168 99 155.500 91.700Z","M176 88Q190 85.500 206 85.500","M240.500 83Q236.500 92 240.500 100.800");
+  g+=S("M178 110L187 97Q188.500 94.800 191.500 94.200Q214 89.800 227 93.600Q231.500 95.200 229 98.600L222 110Z",WG,1.150,0,0);
+  /* the far half of the tail is behind the fin. The fin: */
+  g+=S("M58 114L46.500 61.500Q45.800 58 49.500 58L63.500 58Q66.800 58 69 60.600L109 110Z",WG,1.200,2.500,0)+l(X("M58 66L67.500 104"),LN,1.700);
+  /* the end of the engine */
+  g+=S("M59 112.500L54 112.500Q50 119 53 126.500L60 127.500Z",["#8896a5","#4a5561","#2f3841"],1.150,1.500,4);
+  /* the slim body */
+  const BD="M57.500 112.500Q80 109 108.500 108C132 106.800 156 105.900 180 105.700C208 105.400 240 105.400 262 108.300C282 111 298 115.500 309.500 120Q312 121.300 309.500 122.700C292 129.500 272 133.300 248 134.600C232 135.400 218 135.500 202 135.200C160 134.400 116 132.600 73 129.600Q63 128.800 57.500 126.500Q55 119.500 57.500 112.500Z";
+  /* the seat of the pilot is under a small canopy */
+  g+=`<clipPath id="${id}"><path d="${X(BD)}"/></clipPath><path d="${X(BD)}" fill="${W[1]}"/><g clip-path="url(#${id})">`+p(X("M40 126.500C100 131 160 132 205 131.500C250 131 290 126.500 320 119.500L320 145L40 145Z"),W[2],0)+p(X("M50 119.600L258 120.600L263 106L320 100L320 121.500Q286 128 256 124.800L50 124Z"),BL,0)+p(X("M264.500 105L320 100L320 120.500Q290 120 260 119.600Z"),"#5b8be0",0)+l(X("M118 111.200Q150 109.700 200 109.400"),"#ffffff",2.800)+"</g>"+p(X(BD),"none",1.300);
+  g+=S("M231 109.200C234 101.500 242 98.600 249.500 98.800C257 99.200 263 103.500 267 110.300C255 113.800 241 113.400 231 109.200Z",["#dff3ff","#7cc4f2","#3f88c5"],1.200,3,3)+l(X("M248 99.500Q245.800 106 247 111.800"),INK,2);
+  /* the near half of the tail */
+  g+=S("M58.500 119.200Q60 117.600 62.500 117.300Q76 115.700 86.500 118Q90.500 119.300 87.500 121.600L66 134.800Q64 136.200 61 136.200L46.500 136.200Q43 136 45.300 133.200Z",WG,1.150,0,0);
+  /* the near wing: the part beside the body, the pod, and the outer part */
+  g+=S("M151 146L160 130.500Q161.500 128 165 127.500Q188 124.600 203.500 129Q207.500 130.500 205 133.600L193 146Z",WG,1.200,0,0);
+  g+=pod("M109 151.700C121 144.500 136 141.400 152 141.200C168 141 184 141 197 141.300C212 141.700 223 146 225.500 152C223 158.500 213 162 199 162.200C182 162.400 166 162.400 152 162.100C136 161.700 121 158.700 109 151.700Z","M132 147.700Q146 145.200 162 145.200","M195.500 142.600Q191.500 152 195.500 161");
+  g+=S("M141.500 156.800Q143 154.800 146 154.200Q167 150 179.500 153Q184 154.600 181 158L126 209.500Q123.800 211.800 120 211.900L106.500 211.500Q102.800 211 105 207.800Z",WG,1.250,0,0)+l(X("M141 164.500L146.500 164.500L115.500 204.500"),LN,1.800)+l(X("M169 161L129 200"),"#ffffff",2.800);
+  const q=(x,y)=>[(x-43)*K,(y-18)*K]; return {g,more:k=>({nozzle:q(51.500,119.500).map(v=>v*k),pod:q(225.500,152).map(v=>v*k)})}; });
+
+/* a deep lake in an old volcanic crater, cut open from the side, with a valley beside it (like Lake Nyos). The depth is drawn larger than it is.
+   burned = true: the same place after a hot blast. water = the color of the water at the top.
+   more: waterPath (the outline of the water, for clipping), waterY (the surface), bedY (the flat bottom), vent (where the crack meets the bottom), slope (points on the ground from the rim down to the valley) */
+EQ.craterLakeCut=EQ.craterLakeCut||(()=>({g:"",w:480,h:300}));
+art("craterLakeCut",480,300,(o={})=>{ const br=!!o.burned, id="cl"+(EQ.zb=(EQ.zb||0)+1), w0=o.water||"#8ecbef", w1=o.water?EQ.shade(w0,.84):"#63b3e6", w2=o.water?EQ.shade(w0,.68):"#3f93d3", wl=o.water?EQ.shade(w0,.55):"#2f7fb8";
+  const G=br?["#9a7a48","#75552f","#a58a5c","#86693f"]:["#7ccb4a","#4c9a2f","#a5cf9a","#82b878"], F="M6 18Q6 6 18 6H462Q474 6 474 18V282Q474 294 462 294H18Q6 294 6 282Z";
+  const TOP="M0 76Q18 72 30 84Q40 96 47 112C56 140 62 176 74 200Q79 208 90 208H286Q298 208 303 200C315 176 322 138 331 112Q337 96 346 96Q356 96 366 108C376 122 374 134 384 135H404C416 136 416 156 430 157H462Q474 158 484 162", GD=TOP+"V300H0Z", WT="M47 112C56 140 62 176 74 200Q79 208 90 208H286Q298 208 303 200C315 176 322 138 331 112Z";
+  /* the sky, the hills far away and the far wall of the crater */
+  let g=b(0,0,480,120,0,"#8fd0ff",0)+b(0,60,480,130,0,"#bfe5ff",0)+b(0,100,480,90,0,"#dff3ff",0);
+  const CL=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})">`+p("M-24 9A9 9 0 0 1 -20 -8A13 13 0 0 1 4 -12A10 10 0 0 1 21 -3A6.500 6.500 0 0 1 22 9Z","#ffffff",1/s)+"</g>"; g+=CL(96,36,1)+CL(390,42,.85);
+  g+=p("M300 150V112Q350 84 400 104Q440 118 484 100V200H300Z",G[2],.9)+p("M20 116V74Q40 58 74 66Q120 78 170 72Q226 64 268 76Q312 84 352 104V118H20Z",G[3],1.050)+p("M30 114V92Q60 84 110 91Q180 98 240 91Q300 88 346 104V114Z",br?"#8b6a4a":"#b58a5c",0)+l("M66 84V94M118 86V98M176 84V99M232 82V97M284 86V95","#7a5636",1.500);
+  /* the water: darker with depth */
+  g+=`<clipPath id="${id}w"><path d="${WT}"/></clipPath><g clip-path="url(#${id}w)">`+b(0,100,480,120,0,w0,0)+p("M0 138Q120 132 200 138T480 136V220H0Z",w1,0)+p("M0 174Q120 168 200 174T480 172V220H0Z",w2,0)+"</g>"+l("M48 112H330",wl,3)+l("M84 121H122M226 122H250M262 122H288","#ffffff",2.200,.85);
+  /* the ground, cut open. Old rock lies in flat layers. The explosion blew a funnel through them, and broken pieces fell back in. Ash and stones landed around the hole and made the rim. */
+  const SP=(L,c,o)=>`<path d="${L.map(([x,y,a,h])=>`M${x-a} ${y+h*.3}L${x-a*.5} ${y-h}L${x+a*.6} ${y-h*.8}L${x+a} ${y+h*.2}L${x+a*.3} ${y+h}L${x-a*.6} ${y+h*.9}Z`).join("")}" fill="${c}" stroke="${INK}" stroke-width="${o||1.300}" stroke-linejoin="round"/>`;
+  g+=`<clipPath id="${id}g"><path d="${GD}"/></clipPath><g clip-path="url(#${id}g)">`+b(0,60,480,240,0,"#8d7f78",0);
+  /* as at Lake Nyos: lava and older baked ash lie on granite. Each layer is as thick on the left as on the right */
+  const LY=[[138,"#6f6a72"],[160,"#b5654a"],[184,"#c6b6ab"],[236,"#8d919b"]], WV=y=>`M0 ${y}Q40 ${y-3} 90 ${y}T250 ${y+2}T400 ${y-1}T484 ${y+1}`;
+  g+=LY.map(([y,c])=>p(WV(y)+"V300H0Z",c,0)).join("")+l(LY.map(([y])=>WV(y)).join(""),INK,1.800);
+  /* marks for each kind of rock: columns in the lava, lines in the ash, crosses and cracks in the granite */
+  g+=l([8,22,36,340,354,368,382,396,410,424,438,452,466].map(x=>`M${x} 139V159`).join(""),"#4a464d",1.600)+l("M6 168H20M26 174H44M4 179H14M344 167H364M374 174H396M404 167H426M436 175H456M462 168H476","#8a4430",1.800)
+    +l([[14,198],[36,210],[12,224],[58,222],[342,198],[372,212],[400,196],[426,214],[452,198],[470,220],[336,224],[394,226]].map(([x,y])=>`M${x-4} ${y}H${x+4}M${x} ${y-4}V${y+4}`).join(""),"#8f7d72",1.800)+l("M26 186L30 200L25 212M356 186L352 204L360 222L356 234M436 184L440 200","#9a887d",1.600)
+    +l([[18,256],[50,272],[30,286],[78,262],[96,284],[290,284],[306,258],[336,274],[364,256],[388,284],[416,262],[444,282],[464,258]].map(([x,y])=>`M${x-4} ${y}H${x+4}M${x} ${y-4}V${y+4}`).join(""),"#636873",1.800);
+  /* the rim: layers of ash and stones from the explosion, thick beside the lake and thinner farther away */
+  g+=p("M0 60H110V138H0Z","#cdb48f",0)+p("M300 60H484V139H300Z","#cdb48f",0)+l("M0 100Q20 97 38 106T60 122M0 120Q24 117 46 128M322 124Q344 110 366 124M318 134Q346 124 376 137","#a68a62",1.800)+[[14,90,2.600],[28,98,2.200],[10,110,2],[32,116,2.800],[18,130,2.300],[344,104,2.400],[354,117,2.800],[336,118,2.200],[366,130,2.200],[348,131,2]].map(([x,y,r])=>e(x,y,r*1.200,r,"#6f6a72",.5)).join("");
+  g+=l(WV(138),INK,1.800);
+  /* the funnel of broken rock under the lake */
+  const FN="M70 190Q82 212 108 236Q142 268 160 300H220Q238 268 270 236Q296 212 306 190V180H70Z";
+  g+=`<clipPath id="${id}f"><path d="${FN}"/></clipPath><path d="${FN}" fill="#9a7f68"/><g clip-path="url(#${id}f)">`+SP([[112,222,9,6],[156,228,8,5.500],[228,224,9,6],[272,224,8,6],[150,262,7,5.500]],"#b5654a")+SP([[134,240,8,6],[178,222,7,4.500],[250,238,8,6],[222,262,7,5.500],[170,288,6,5]],"#c6b6ab")+SP([[134,221,6,4.500],[250,220,6,4.500],[160,246,7,5],[216,243,8,5.500],[213,286,6,5]],"#868b95")+SP([[96,216,5,4],[290,214,5,4],[232,252,5,4],[146,250,4.500,3.500],[166,270,5,4],[209,272,4.500,3.500]],"#6f6a72")+"</g>"+p(FN,"none",1.050)+"</g>";
+  /* the crack comes up to the bottom of the lake */
+  g+=p("M181 300L187 280L180 262L188 244L184 226L190 207L194 226L192 244L198 262L194 280L203 300Z","#2a2420",.9);
+  /* the grass follows the ground outside the lake */
+  const T1="M0 76Q18 72 30 84Q40 96 47 112", T2="M331 112Q337 96 346 96Q356 96 366 108C376 122 374 134 384 135H404C416 136 416 156 430 157H462Q474 158 484 162"; g+=l(T1+T2,INK,9)+l(T1+T2,G[1],6.400)+l("M0 74.800Q18 70.800 30.600 83M338 99Q342 95 346 94.800Q356 95 365.500 107C376 121 374 132.800 384 133.800H404C417 135 416 154.800 430 155.800H462Q474 156.800 484 160.800",G[0],2.600);
+  g+=l("M47 112C56 140 62 176 74 200Q79 208 90 208H286Q298 208 303 200C315 176 322 138 331 112",INK,2.700);
+  /* trees and houses stand on the slope */
+  const TR=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})">`+(br?l("M0 1V-34M0 -13L-11 -25M0 -18L11 -30M0 -27L-7 -37M0 -31L6 -41M-6 -19L-13 -20M6 -24L13 -23",INK,6/s)+l("M0 0V-34M0 -13L-11 -25M0 -18L11 -30M0 -27L-7 -37M0 -31L6 -41M-6 -19L-13 -20M6 -24L13 -23","#6b4a30",2.900/s)
+    :p("M-3.500 1L-2.500 -14H2.500L3.500 1Z","#9a5a28",1/s)+p("M-8 -12A8 8 0 0 1 -14 -23A9 9 0 0 1 -8 -36A9.500 9.500 0 0 1 9 -36A9 9 0 0 1 14 -22A8 8 0 0 1 8 -12Z","#3f9f35",1.050/s)+`<path d="M-11 -25A7 7 0 0 1 -6 -34A8 8 0 0 1 3 -38Q2 -31 -4 -30Q-6 -25 -11 -25Z" fill="#86d65a"/>`)+"</g>";
+  const HO=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})">`+p("M-14 3V-16H14V3Z",br?"#8c7b69":"#ffeec4",1/s)+p("M-4 3V-9H4V3Z",br?"#2a2420":"#2f6fe0",.8/s)+p("M7 -7V-12H11.500V-7Z",br?"#2a2420":"#9adcff",.7/s)+(br?p("M-19 -15L-9 -25L-6 -21L-1 -30L3 -26L6 -26L8 -20L19 -15Z","#4a3a30",1.050/s)+l("M-11 -13Q-9 -8 -11 -4","#4a3a30",2.600/s):p("M-19 -15L-1.500 -30Q0 -31 1.500 -30L19 -15Z","#d9622b",1.050/s)+l("M-11 -18L-2 -26","#f59a5b",2/s))+"</g>";
+  g+=TR(22,77,.72)+TR(353,96,.72)+HO(394,133,.8)+TR(417,149,.6)+HO(448,155,.85);
+  g=`<clipPath id="${id}"><path d="${F}"/></clipPath><g clip-path="url(#${id})">${g}</g>`+p(F,"none",1.350);
+  return {g,more:k=>({waterPath:WT.replace(/-?\d+(\.\d+)?/g,n=>+(n*k).toFixed(2)),waterY:112*k,bedY:208*k,vent:[190*k,207*k],slope:[[346,96],[366,108],[384,135],[404,135],[430,157],[474,159]].map(([x,y])=>[x*k,y*k])})}; });
+
+/* a foam shipping box with a lid, cut open from the front, with two cold packs and a vial of insulin. 10 units are 1 cm.
+   wall = how thick the foam is, 1 to 6 cm. The space inside stays 20 cm by 14 cm, so the box gets bigger on the outside. It always stands on the same floor.
+   thaw = 0 (the cold packs are frozen) to 1 (they are liquid). packs = false or vial = false leaves these out.
+   more: inside and outside = {x0,y0,x1,y1}, cm = the length of 1 cm, packs = the middles of the cold packs, vial = the middle of the vial */
+EQ.foamShipper=EQ.foamShipper||(()=>({g:"",w:340,h:292}));
+art("foamShipper",340,292,(o={})=>{ const n=o.wall==null?2:+o.wall, t=(n<1?1:n>6?6:n)*10, q=Math.max(0,Math.min(1,+o.thaw||0)), id="fs"+(EQ.zb=(EQ.zb||0)+1), f=v=>+v.toFixed(2);
+  const FL=280, x0=70, x1=270, y1=FL-t, y0=y1-140, X0=x0-t, X1=x1+t, Y0=y0-t, m=t/2, j=Math.min(10,t*.45);
+  const BX=`M${X0} ${y0}H${x0-m}V${y0+j}H${x0}V${y1}H${x1}V${y0+j}H${x1+m}V${y0}H${X1}V${FL-5}Q${X1} ${FL} ${X1-5} ${FL}H${X0+5}Q${X0} ${FL} ${X0} ${FL-5}Z`;
+  const LD=`M${X0} ${y0}V${Y0+5}Q${X0} ${Y0} ${X0+5} ${Y0}H${X1-5}Q${X1} ${Y0} ${X1} ${Y0+5}V${y0}H${x1+m}V${y0+j}H${x1}V${y0}H${x0}V${y0+j}H${x0-m}V${y0}Z`;
+  /* behind: the back wall inside the box, darker because it is farther away */
+  let g=e((X0+X1)/2,FL+2,(X1-X0)/2+4,5,"#d5d7da",0)+b(x0-m,y0-1,200+2*m,142,0,"#cbbd9f",0)+p(`M${x0} ${y0}L${x0+16} ${y0+12}V${y1-14}L${x0} ${y1}Z`,"#b9a988",0)+p(`M${x1} ${y0}L${x1-16} ${y0+12}V${y1-14}L${x1} ${y1}Z`,"#a99977",0)+p(`M${x0} ${y1}L${x0+16} ${y1-14}H${x1-16}L${x1} ${y1}Z`,"#e3d8c0",0)+p(`M${x0} ${y0}L${x0+16} ${y0+12}H${x1-16}L${x1} ${y0}Z`,"#a99977",0)
+    +l(`M${x0+16} ${y0+12}V${y1-14}M${x1-16} ${y0+12}V${y1-14}M${x0+16} ${y1-14}H${x1-16}M${x0+16} ${y0+12}H${x1-16}M${x0} ${y1}L${x0+16} ${y1-14}M${x1} ${y1}L${x1-16} ${y1-14}`,"#8a7a5a",1.300)+l(`M${x0+74} ${y1-8}H${x0+84}M${x0+118} ${y1-6}H${x0+124}`,"#cbb993",1.800)+l(`M${x0+28} ${y0+20}H${x0+52}M${x0+60} ${y0+20}H${x0+66}`,"#ded2b8",2.200);
+  /* a cold pack: a clear bag of gel. The frozen part gets smaller while it thaws, and the soft bag sinks a little */
+  const PK=(cx,s)=>{ const y=y1-3, h=112-10*q, w=29, u=5*q, T=y-h, c=id+s, D=`M${cx-w+3+u*.6} ${f(T)}H${cx+w-3-u*.6}Q${cx+w-u*.6} ${f(T)} ${cx+w-u*.6} ${f(T+4)}Q${f(cx+w-2-u*.4)} ${f(T+h*.4)} ${f(cx+w+u*.55)} ${f(y-14)}Q${f(cx+w+u*.5)} ${y} ${cx+w-7} ${y}H${cx-w+7}Q${f(cx-w-u*.5)} ${y} ${f(cx-w-u*.55)} ${f(y-14)}Q${f(cx-w+2+u*.4)} ${f(T+h*.4)} ${cx-w+u*.6} ${f(T+4)}Q${cx-w+u*.6} ${f(T)} ${cx-w+3+u*.6} ${f(T)}Z`.replace(/-?\d+\.\d+/g,v=>f(+v));
+    const k=Math.sqrt(1-q), iw=26*k, ih=(h-19)*k, iy=T+15, IC=k<.06?"":`<g>`+p(`M${f(cx-iw+3*k)} ${f(iy)}H${f(cx+iw-4*k)}L${f(cx+iw)} ${f(iy+5*k)}V${f(iy+ih-6*k)}L${f(cx+iw-6*k)} ${f(iy+ih)}H${f(cx-iw+4*k)}L${f(cx-iw)} ${f(iy+ih-5*k)}V${f(iy+3*k)}Z`,"#e9f7ff",0)+p(`M${f(cx+iw)} ${f(iy+5*k)}V${f(iy+ih-6*k)}L${f(cx+iw-6*k)} ${f(iy+ih)}H${f(cx-iw+4*k)}L${f(cx-iw+14*k)} ${f(iy+ih-14*k)}H${f(cx+iw-13*k)}V${f(iy+13*k)}Z`,"#bfe3fb",0)+l(`M${f(cx-10*k)} ${f(iy+18*k)}L${f(cx+4*k)} ${f(iy+34*k)}L${f(cx-6*k)} ${f(iy+50*k)}M${f(cx+4*k)} ${f(iy+34*k)}L${f(cx+11*k)} ${f(iy+30*k)}`,"#8ecbef",1.800)+l(`M${f(cx-iw+3*k)} ${f(iy)}H${f(cx+iw-4*k)}L${f(cx+iw)} ${f(iy+5*k)}V${f(iy+ih-6*k)}L${f(cx+iw-6*k)} ${f(iy+ih)}H${f(cx-iw+4*k)}L${f(cx-iw)} ${f(iy+ih-5*k)}V${f(iy+3*k)}Z`,"#6fb6e6",1.600)+`</g>`;
+    /* the top edge is pressed shut, with a hole to hang it by. A snowflake is printed on the front, and the soft bag has folds near the corners */
+    const SN=(x,y0,r)=>[0,60,120].map(a=>{ const z=a*Math.PI/180, u1=Math.cos(z), v1=Math.sin(z), T2=(s2)=>[1,-1].map(k2=>{ const w1=z+k2*.85; return `M${f(x+s2*r*.55*u1)} ${f(y0+s2*r*.55*v1)}L${f(x+s2*(r*.55*u1+r*.36*Math.cos(w1)))} ${f(y0+s2*(r*.55*v1+r*.36*Math.sin(w1)))}`; }).join(""); return `M${f(x-r*u1)} ${f(y0-r*v1)}L${f(x+r*u1)} ${f(y0+r*v1)}${T2(1)}${T2(-1)}`; }).join(""), sy=y-34+2*q;
+    return `<clipPath id="${c}"><path d="${D}"/></clipPath><path d="${D}" fill="#dff1fd"/><g clip-path="url(#${c})">`+b(cx-40,T+13,80,h,0,"#5fb3f0",0)+b(cx+w-9+u*.3,T+13,30,h,0,"#4a9fe2",0)+b(cx-40,y-10,80,12,0,"#3f93d3",0)+IC+b(cx-40,T,80,13,0,"#2b62d9",0)+b(cx-40,T,80,3.500,0,"#5b8be0",0)+l(`M${cx-40} ${f(T+13)}H${cx+40}`,INK,1.800)+l(Array.from({length:13},(_,z)=>`M${cx-24+z*4} ${f(T+10)}V${f(T+10.800)}`).join(""),"#1c429c",1.500)
+      +l(SN(cx,sy,11.500),"#ffffff",5.600)+l(SN(cx,sy,11.500),"#2b62d9",2.400)+l(`M${f(cx-w+4-u*.1)} ${f(y-10)}Q${f(cx-w+9)} ${f(y-14)} ${f(cx-w+10)} ${f(y-20)}M${f(cx+w-4+u*.1)} ${f(y-10)}Q${f(cx+w-9)} ${f(y-14)} ${f(cx+w-10)} ${f(y-20)}`,"#2f7fb8",1.600)+l(`M${f(cx-w+6.500)} ${f(T+40)}V${f(T+62)}`,"#ffffff",2.400)+"</g>"+p(D,"none",1.150)+e(cx,T+5.800,5,2.300,"#cbbd9f",.75); };
+  if(o.packs!==false) g+=PK(x0+37,"k1")+PK(x1-37,"k2");
+  /* the vial: a glass bottle with a rubber stopper under a metal ring */
+  if(o.vial!==false){ const c=170, y=y1-3; g+=p(`M${c-9} ${y-58}V${y-52}Q${c-17} ${y-49} ${c-17} ${y-42}V${y-5}Q${c-17} ${y} ${c-12} ${y}H${c+12}Q${c+17} ${y} ${c+17} ${y-5}V${y-42}Q${c+17} ${y-49} ${c+9} ${y-52}V${y-58}Z`,"#f3faff",1.150)+p(`M${c-14.300} ${y-39}H${c+14.300}V${y-5}Q${c+14.300} ${y-2.800} ${c+12} ${y-2.800}H${c-12}Q${c-14.300} ${y-2.800} ${c-14.300} ${y-5}Z`,"#d6ecfa",0)+l(`M${c-14.300} ${y-39.500}H${c+14.300}`,"#7fb6d8",1.800)
+    +b(c-16,y-33,32,22,0,"#ffffff",.9)+b(c-15.300,y-32.300,30.600,6,0,"#f08c00",0)+TX(c,y-16.500,"insulin",8.200,INK)+b(c-11,y-67,22,11,2,"#c5d0dd",1)+b(c-10,y-59.500,20,2.800,0,"#8d9cb0",0)+b(c-8,y-71,16,5,1.500,"#f08c00",1); }
+  /* the cut face of the foam: white, with the small beads that it is made of */
+  const PT=`<pattern id="${id}p" width="26" height="22" patternUnits="userSpaceOnUse">`+[[6,5,3.600],[18,4,2.800],[12.500,13,3.800],[23,14.500,2.600],[4,16.500,2.800]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#e4d9bf" stroke-width="1.300"/>`).join("")+`</pattern>`;
+  const FM=(d,sh)=>`<path d="${d}" fill="#fffaf0"/><path d="${d}" fill="url(#${id}p)"/>`+sh+p(d,"none",1.350);
+  g+=PT+FM(BX,b(X0,FL-5,X1-X0,5,0,"#d9ccb0",0).replace("<rect",`<rect clip-path="url(#${id}b)"`))+FM(LD,"");
+  /* the lid sits in the step, with a thin shadow under it. Packing tape on both sides holds it shut */
+  g+=l(`M${X0+3} ${y0+2.800}H${x0-m-2.500}M${X1-3} ${y0+2.800}H${x1+m+2.500}`,"#d3c5a4",2.200);
+  const TP=(x,sx)=>`<g transform="translate(${x} 0) scale(${sx} 1)">`+p(`M4 ${Y0-3.500}H-1Q-4.500 ${Y0-3.500} -4.500 ${Y0}V${y0+22}L-1.500 ${y0+20}L1 ${y0+22}V${Y0+1}H30L28 ${Y0-1}L30 ${Y0-3.500}Z`,"#d9a25f",1)+l(`M3 ${Y0-1}H24`,"#f3cf9a",1.500)+"</g>"; g+=TP(X0,1)+TP(X1,-1);
+  g=`<clipPath id="${id}b"><path d="${BX}"/></clipPath>`+g;
+  return {g,more:k=>{ const R=(a,b0,c,d)=>({x0:a*k,y0:b0*k,x1:c*k,y1:d*k}); return {inside:R(x0,y0,x1,y1),outside:R(X0,Y0,X1,FL),cm:10*k,packs:[[107*k,(y1-55)*k],[233*k,(y1-55)*k]],vial:[170*k,(y1-34)*k]}; }}; });
+
 /* a whole door in its frame, closed, seen from the front. 130 units are 1 m: the door is 2.03 m tall and the middle of the knob is 1 m above the floor.
    more: knob = the middle of the knob, floor = the floor line, side = the right side of the frame, m = the length of 1 m */
 EQ.door=EQ.door||(()=>({g:"",w:170,h:300}));
@@ -11574,6 +11678,21 @@ art("footballField",330,264,()=>{ const q=z=>1/(1+.0062*z), Y=z=>-168+398.700*q(
   g+=post(3,1);
   return {g,more:k=>({goal:[Y(10)*k,Y(110)*k],end:[Y(0)*k,Y(120)*k]})}; });
 
+/* a 400 m running track seen from a high seat at the middle of the long side, drawn with few, large parts: four wide lanes around the grass, in true perspective. more: finish = [x, y], the middle of the finish line */
+EQ.runningTrack=EQ.runningTrack||(()=>({g:"",w:370,h:252}));
+art("runningTrack",370,252,()=>{ const q=y=>1/(1+.0035*y), P=(x,y)=>[185+x*2.190*q(y),-402+634*q(y)-10], S=42, CY=50, LN=5.600, R0=50-4*LN, PT=L=>"M"+L.map(v=>P(...v).map(F).join(" ")).join("L"), RNG=r=>{ const L=[]; for(let i=0;i<=40;i++){ const a=-Math.PI/2+i*Math.PI/40; L.push([S+r*Math.cos(a),CY+r*Math.sin(a)]); } for(let i=0;i<=40;i++){ const a=Math.PI/2+i*Math.PI/40; L.push([-S+r*Math.cos(a),CY+r*Math.sin(a)]); } return PT(L)+"Z"; };
+  const OUT=RNG(50), INN=RNG(R0), T=14; let g="";
+  /* the side of the slab, from the left end to the right end around the near half */
+  { const L=[]; for(let a=-Math.PI;a<=Math.PI;a+=.02){ const c=Math.cos(a), n=Math.sin(a); L.push(P((c<0?-S:S)+50*c,CY+50*n)); } const A=L.reduce((m,v)=>v[0]<m[0]?v:m), Z=L.reduce((m,v)=>v[0]>m[0]?v:m), B2=L.filter((v,k)=>k<L.length/2+20&&v[1]>=A[1]).sort((u,v)=>u[0]-v[0]); g+=p(`M${F(A[0])} ${F(A[1])}V${F(A[1]+T)}L${B2.map(v=>F(v[0])+" "+F(v[1]+T)).join("L")}L${F(Z[0])} ${F(Z[1]+T)}V${F(Z[1])}Z`,"#a8381a",1.400); }
+  g+=p(OUT,"#ff6b35",0); /* the far bend and the far straight are a little darker, so the near side comes forward */
+  g+=l([1,2,3].map(i=>RNG(R0+i*LN)).join(""),"#ffffff",2.400)+p(INN,"#4fc562",0);
+  let st=""; for(let i=-4;i<4;i++) if(i%2) st+=PT([[i*20,0],[i*20+20,0],[i*20+20,100],[i*20,100]])+"Z"; g+=clip(INN,`<path d="${st}" fill="#7fe08a"/>`)+l(INN,"#ffffff",3.400)+p(OUT,"none",1.500);
+  /* the lane numbers and the finish line, on the near straight */
+  const X=26, FW=3.400; let w="", d=""; for(let i=0;i<8;i++) for(let j=0;j<2;j++){ const y=.9+i*(4*LN-1.800)/8, h=(4*LN-1.800)/8, D=PT([[X+j*FW,y],[X+(j+1)*FW,y],[X+(j+1)*FW,y+h],[X+j*FW,y+h]])+"Z"; if((i+j)%2) w+=D; else d+=D; }
+  g+=`<path d="${w}" fill="#ffffff"/><path d="${d}" fill="${INK}"/>`;
+  for(let i=0;i<4;i++){ const y=(3-i)*LN+1.150, c=P(X-7,y), z=10*q(y)**2; g+=`<text x="${F(c[0])}" y="${F(c[1])}" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="${F(z)}" text-anchor="middle" fill="#ffffff">${i+1}</text>`; }
+  return {g,more:k=>({finish:P(X+FW,2*LN).map(v=>v*k)})}; });
+
 /* water that takes in heat from a hot plate. t = the temperature of the water in °C (22): the thermometer, the warm water at the bottom, the bubbles and the steam follow it. For a before and after, call it with 22 and with 80.
    arrows = false: without the heat arrows. labels = false: without words. more: arrow = the tips of the three arrows, level = the water line, read = the middle of the temperature label */
 EQ.heatedWater=EQ.heatedWater||(()=>({g:"",w:280,h:330}));
@@ -11588,6 +11707,20 @@ art("heatedWater",280,330,(o={})=>{ const t=o.t==null?22:+o.t, hot=Math.max(0,Ma
   const rx=tx+M.bulb[0]-54, rd=by-10; if(o.labels!==false) g+=TX(rx,rd,`${t} °C`,25,INK,800);
   return {g,more:k=>({arrow:[[a1*k,top*k],[cx*k,low*k],[a2*k,top*k]],level:lv*k,read:[rx*k,rd*k]})}; });
 
+/* one red blood cell and one bacterium at one scale: 26 units are 1 µm. The cell is 8 µm across and the bacterium is 2 µm long and 0.8 µm wide.
+   more: cell and bacterium = {x0, x1, y0, y1}, um = the length of 1 µm */
+EQ.cellAndBacterium=EQ.cellAndBacterium||(()=>({g:"",w:330,h:220}));
+art("cellAndBacterium",330,220,()=>{ const U=26, c=[110,110], R=4*U, bx=246, by=110, L=2*U, h=.8*U, CI=(x,y,r)=>`M${x-r} ${y}A${r} ${r} 0 1 1 ${x+r} ${y}A${r} ${r} 0 1 1 ${x-r} ${y}Z`, D=`M${bx+h/2} ${by-h/2}H${bx+L-h/2}A${h/2} ${h/2} 0 0 1 ${bx+L-h/2} ${by+h/2}H${bx+h/2}A${h/2} ${h/2} 0 0 1 ${bx+h/2} ${by-h/2}Z`;
+  return {g:B(CI(...c,R),["#ff6a60","#ec3232","#b31d22"],1.350,7,10)+e(112,112,56,54,"#b31d22",0)+e(114,117,50,47,"#d2282b",0)+l("M34 84Q42 56 64 41","#ffd0cb",7)+l("M30 104V106","#ffd0cb",7)
+    +B(D,["#a5e887","#5fc24e","#37913a"],1.250,2.500,4)+l(`M${bx+14} ${by+1}q4 -6 8 0t8 0t8 0`,"#1f6b2a",2.200),
+    more:k=>({cell:{x0:(c[0]-R)*k,x1:(c[0]+R)*k,y0:(c[1]-R)*k,y1:(c[1]+R)*k},bacterium:{x0:bx*k,x1:(bx+L)*k,y0:(by-h/2)*k,y1:(by+h/2)*k},um:U*k})}; });
+
+/* two grains of quartz sand, close up. 120 units are 1 mm: each grain is about 0.75 mm across, which is about 0.56 mg. more: grains = the two grains {x0, x1, y0, y1}, mm = the length of 1 mm */
+EQ.sandGrains=EQ.sandGrains||(()=>({g:"",w:220,h:130}));
+art("sandGrains",220,130,()=>{ const G=(a,I,m)=>{ const n=a.length, O=RPQ(a,7), q=L=>RPQ(L,1); let f=""; a.forEach((v,i)=>{ const w=a[(i+1)%n]; f+=`<path d="${q([v,w,I[m[(i+1)%n]],I[m[i]]].filter((z,j,A)=>A.indexOf(z)===j))}" fill="${["#fae6bd","#fff3d9","#fffaf0","#f3d9a4","#e3bf82","#cfa263","#dbb272","#edcf98"][i]}"/>`; }); return clip(O,`<path d="${O}" fill="#f0c36a"/>`+f+`<path d="${q(I)}" fill="#fdeecb"/>`+l(a.map((v,i)=>`M${v.join(" ")}L${I[m[i]].join(" ")}`).join("")+q(I),"#c99b58",1.500))+p(O,"none",1.350); };
+  const a=[[11,72],[24,36],[58,19],[88,32],[101,64],[86,98],[50,108],[20,98]], b=[[120,64],[132,38],[164,26],[196,40],[208,70],[190,100],[156,110],[128,94]];
+  return {g:G(a,[[38,56],[64,42],[80,66],[56,86]],[0,0,1,1,2,2,3,3])+G(b,[[146,60],[172,48],[186,74],[158,88]],[0,0,1,1,2,2,3,3])+l("M47 58L60 51","#ffffff",4.500)+l("M155 62L168 56","#ffffff",4.500),
+    more:k=>({grains:[{x0:11*k,x1:101*k,y0:19*k,y1:108*k},{x0:120*k,x1:208*k,y0:26*k,y1:110*k}],mm:120*k})}; });
 /* petBottle also returns top and foot = its highest and lowest line, and x0, x1 (the shrunk bottle, hot: true, doesn't) */
 { const was=EQ.petBottle, f=(o={})=>{ const it=was(o), k=it.w/130; return o.hot?it:{...it,top:9.700*k,foot:263.500*k,x0:21.500*k,x1:108.500*k}; }; for(const q of Object.keys(was)) f[q]=was[q]; f.before=was; EQ.petBottle=f; }
 
@@ -11596,6 +11729,50 @@ EQ.marsSurface=EQ.marsSurface||(()=>({g:"",w:640,h:330}));
 art("marsSurface",640,330,()=>({g:p("M0 262Q70 214 170 226Q250 240 330 222Q420 206 520 232Q600 250 660 300V330H520Q400 262 300 276Q180 296 90 290Q40 292 0 312Z","#b0451a",0)+p("M120 200Q170 186 230 192Q210 206 160 208Z","#f08a50",0)+p("M420 192Q470 190 530 210Q480 216 440 206Z","#f08a50",0)
     +[[90,262,20],[262,203,11],[575,262,17],[396,246,12],[196,306,15],[470,300,20]].map(([x,y,r])=>e(x,y,r,r*.48,"#8f3410",0)+e(x+1,y+r*.16,r*.74,r*.28,"#f08a50",0)).join("")}));
 
+/* a person whose height is read on a scale in feet. The scale starts at 0 at the floor, and a flat board rests on the top of the head and reaches the scale, as in a doctor's office.
+   ft = the height (6.02), closeup = false leaves out the close-up. The close-up shows a mark every 0.1 ft. more: person = [x, y] of the middle, lens = [x, y, r], board = the y of the bottom of the board, yAt(ft) */
+EQ.heightReading=EQ.heightReading||(()=>({g:"",w:400,h:334}));
+art("heightReading",400,334,(o={})=>{ const ft=o.ft||6.02, U=44, FY=318, Y=v=>FY-v*U, q=EQ.person({w:78.4}), s=ft*U/222, by=Y(ft), cx=66, X=128, W=46, C=["#fff0c4","#f9dc9c","#d29d48"];
+  let g=`<path d="M8 ${FY}H${X+W+16}" fill="none" stroke="${INK}" stroke-width="3.400" stroke-linecap="round"/>`;
+  g+=b(X,Y(7),W,7*U,2,C[1],0)+b(X+W-6,Y(7),6,7*U,0,C[2],0)+b(X+W-8.500,Y(7),2.500,7*U,0,C[0],0);
+  let m="",M="",L="",n=""; for(let i=1;i<70;i++){ const d=`M${X} ${F(Y(i/10))}h${i%10?i%5?8:12:16}`; if(i%10===0) L+=d; else if(i%5===0) M+=d; else m+=d; }
+  for(let i=1;i<7;i++) n+=TX(X+27.500,Y(i)+5.300,String(i),15,INK,800); n+=TX(X+27.500,FY-4.500,"0",15,INK,800)+TX(X+25.500,Y(7)+14,"feet",12.500,INK,800);
+  g+=l(m,INK,1)+l(M,INK,1.500)+l(L,INK,2.200)+b(X,Y(7),W,7*U,2,"none",1.200)+n;
+  g+=`<g transform="translate(${F(cx-39.200*s)} ${F(FY-224.170*s)}) scale(${F(s)})">${q.g.replace(/<ellipse[^>]*opacity[^>]*\/>/,"")}</g>`;
+  g+=b(cx-34,by-6,X-cx+34,6,1.500,"#c3d0de",1)+b(cx-31,by-4.800,X-cx+29,1.800,0,"#ffffff",0);
+  if(o.closeup!==false){ const LX=300, LY=112, R=88, V=560, y=v=>LY+5-(v-6)*V, EX=LX-14, CL=`M${LX-R} ${LY}A${R} ${R} 0 1 1 ${LX+R} ${LY}A${R} ${R} 0 1 1 ${LX-R} ${LY}Z`, r=9;
+    g+=`<path d="M${X+1} ${F(by-r)}L${LX-30} ${LY-R+5}M${X+1} ${F(by+r)}L${LX-30} ${LY+R-5}" fill="none" stroke="${INK}" stroke-width="1.600"/><circle cx="${X}" cy="${F(by)}" r="${r}" fill="none" stroke="${INK}" stroke-width="2.200"/>`;
+    let k="",z=""; for(let i=57;i<=63;i++){ const v=i/10; k+=`M${EX} ${F(y(v))}h34`; z+=TX(EX+53,y(v)+6,v.toFixed(1),17,INK,800); }
+    g+=clip(CL,b(LX-R,LY-R,2*R,2*R,0,"#ffffff",0)+b(EX,LY-R-10,R+40,2*R+20,0,C[1],1.350)+l(k,INK,3)+z+b(LX-R-10,y(ft)-46,EX-LX+R+10,46,0,"#c3d0de",1.350)+b(LX-R,y(ft)-41,EX-LX+R-3,7,0,"#ffffff",0)+b(LX-R,y(ft)-10,EX-LX+R-2,7.500,0,"#8fa1b5",0))+p(CL,"none",1.600); }
+  return {g,more:k=>({person:[cx*k,(FY+by)/2*k],lens:[300*k,112*k,88*k],board:by*k,x1:(X+W)*k,yAt:v=>Y(v)*k})}; });
+
+/* a Celsius and a Kelvin thermometer side by side, with their scales lined up: every height is one temperature, read on the left in °C and on the right in K. value = the temperature in °C, 25 if left out: both liquids stand at it. min and max = the ends of the scale in °C (-273.15 and 150), such as {min: -10, max: 110} for a closer look.
+   marks = the dashed lines, [[°C, "words"], …], with the value of both scales beside the words. marks: [] = none. line = true: a thin dotted line at the height of both liquids, when no dashed line is near it.
+   more: yAt(°C), level = the top of the liquids, x0 and x1 = the left and the right end of the space between the tubes */
+EQ.twoThermometers=EQ.twoThermometers||(()=>({g:"",w:360,h:432}));
+art("twoThermometers",360,432,(o={})=>{ const A0=-273.15, LO=Math.max(A0,o.min==null?A0:+o.min), HI=o.max==null?150:+o.max, PX=304.700/(HI-LO), big=HI-LO>250?50:HI-LO>130?20:10, sm=big/5, v=Math.max(LO,Math.min(HI,o.value==null?25:+o.value)), XC=54, XK=314, T0=32, BY=404, Y=c=>58+(HI-c)*PX, lv=Y(v), RD="#C40000", BL="#005EA3", TK="#4f5b64";
+  const M=(o.marks||[[100,"water boils"],[0,"water freezes"],[A0,"absolute zero"]]).map(m=>Array.isArray(m)?m:[m,""]).filter(m=>m[0]>=LO&&m[0]<=HI).sort((a,b)=>b[0]-a[0]), num=n=>String(Math.round(n)).replace("-","−"), L=XC+8, R=XK-8, TT=(x,y,t,c,a)=>`<text x="${F(x)}" y="${F(y)}" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="15" text-anchor="${a}" fill="${c}">${t}</text>`;
+  let g=""; if(o.line&&M.every(m=>Math.abs(Y(m[0])-lv)>18)) g+=`<path d="M${L+2} ${F(lv)}H${R-2}" fill="none" stroke="#7d8a96" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round"/>`;
+  M.forEach(([c,t],i)=>{ const y=Y(c), low=i>0&&y-Y(M[i-1][0])<21, ty=low?y+15.500:y-6; g+=`<path d="M${L+2} ${F(y)}H${R-2}" fill="none" stroke="${INK}" stroke-width="1.800" stroke-dasharray="5 5"/>`+TT(L+7,ty,num(c)+" °C",RD,"start")+TT(R-7,ty,num(c+273.15)+" K",BL,"end")+(t?TT((L+R)/2+(c<-99?8:3),ty,t,INK,"middle"):""); });
+  const tube=(x,s,off,cap,col)=>{ const D=`M${x-8} ${BY-15}V${T0+8}A8 8 0 0 1 ${x+8} ${T0+8}V${BY-15}A17.500 17.500 0 1 1 ${x-8} ${BY-15}Z`; let m="", M2="", n="";
+    for(let q=Math.ceil((LO+off-.01)/sm)*sm;q<=HI+off+.01;q+=sm){ const y=F(Y(q-off)); if(q%big===0){ M2+=`M${x+s*7} ${y}H${x+s*1.800}`; n+=`<text x="${x+s*12}" y="${F(y+5.300)}" font-family="Inter,Arial,sans-serif" font-weight="700" font-size="15" text-anchor="${s<0?"end":"start"}" fill="${INK}">${num(q)}</text>`; } else m+=`M${x+s*7} ${y}H${x+s*3.800}`; }
+    return clip(D,b(x-20,T0-4,40,BY+30-T0,0,"#e3f3fc",0)+b(x-s*5.500-1,T0+10,2,BY-40-T0,1,"#ffffff",0)+b(x-2.600,T0+12,5.200,BY-T0-12,2.600,"#bfdcec",0)+b(x-2.600,F(lv),5.200,F(BY-lv),0,"#f03e3e",0)+e(x,BY,13,13,"#f03e3e",0)+`<path d="M${x-7} ${BY+1}A7.500 7.500 0 0 1 ${x-1} ${BY-7}" fill="none" stroke="#ffb3b3" stroke-width="3" stroke-linecap="round"/>`)+l(m,TK,1)+l(M2,INK,1.700)+p(D,"none",1.350)+n+`<text x="${x}" y="22" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="19" text-anchor="middle" fill="${col}">${cap}</text>`; };
+  g+=tube(XC,-1,0,"°C",RD)+tube(XK,1,273.15,"K",BL);
+  return {g,more:k=>({yAt:c=>Y(c)*k,level:lv*k,x0:L*k,x1:R*k})}; });
+
+/* New York State from real coordinates (U.S. Census Bureau boundaries). 0.52 units are 1 km. New York City and Albany are 217 km apart in a straight line.
+   line: a straight line between the two cities. scale = false: without the 100 km bar. labels = false: without words.
+   more: nyc, albany = the two cities, km = the length of 1 km */
+EQ.newYorkMap=EQ.newYorkMap||(()=>({g:"",w:400,h:300}));
+art("newYorkMap",400,300,(o={})=>{ const N=[260.0,261.6], A=[270.6,149.5], K=.52, D="M15.6 171.6L28.7 163.4L33.1 158.9L41.6 155.2L45.9 147.3L54.3 141.9L50.9 131.9L47.4 130.2L47.6 125.6L44.8 124.9L46.2 121.1L45.0 114.2L63.6 108.7L74.7 107.6L86.0 107.7L99.1 109.7L110.2 115.8L116.3 113.4L134.9 113.7L145.7 109.4L148.6 105.5L157.6 99.2L165.4 98.8L167.0 91.8L165.7 82.9L162.6 80.9L164.3 78.4L166.4 77.9L166.7 79.5L169.9 77.5L169.5 75.3L166.6 73.0L163.2 73.7L164.0 72.3L161.7 69.8L159.4 69.7L162.0 60.0L164.9 59.8L168.4 57.7L168.4 55.3L179.1 50.3L185.3 41.7L204.7 23.2L219.0 14.7L225.1 12.8L229.2 14.3L288.2 13.1L288.3 18.5L286.7 23.1L288.6 26.0L286.2 34.8L290.3 46.1L288.5 50.0L289.6 55.7L286.1 60.6L284.1 69.0L285.4 70.3L285.3 75.4L286.8 78.7L286.1 81.9L287.9 84.8L284.4 95.2L285.9 96.5L287.0 93.3L289.9 93.3L290.2 95.9L292.1 97.3L290.3 140.8L291.5 144.1L281.2 182.2L282.1 184.3L279.3 227.9L282.2 232.7L271.9 239.2L274.8 245.9L270.5 250.1L270.2 254.0L268.2 253.9L269.6 256.9L272.3 252.5L274.0 253.3L275.5 251.2L281.5 249.8L282.1 248.1L285.4 249.6L285.7 247.6L292.9 250.5L296.4 249.1L296.7 247.0L318.2 246.0L330.1 236.9L333.3 235.9L335.1 236.0L331.0 238.8L334.1 242.6L336.6 243.2L338.3 241.9L340.8 245.5L346.6 242.3L346.9 240.9L351.3 240.9L328.4 252.7L293.8 266.4L288.8 266.2L279.0 269.2L269.7 268.7L262.7 271.4L263.2 269.5L259.7 269.6L258.3 262.9L264.3 245.1L230.7 224.3L228.9 220.1L222.2 219.6L220.2 217.0L218.5 217.3L214.6 210.0L215.8 209.4L215.5 201.5L213.4 200.4L214.6 198.9L213.1 196.4L206.7 194.9L205.4 190.0L202.5 187.2L15.7 187.3ZM257.3 264.6L258.0 267.9L256.6 269.9L249.2 273.8L251.6 266.4Z", lab=o.labels!==false, T=(x,y,s,f,c="#3b332e")=>OT(TX(x,y,s,f,c,800),"#ffffff",4.500);
+  let g=`<path d="${D}" transform="translate(3.500 5)" fill="#1f6b33" stroke="#1f6b33" stroke-width="3" stroke-linejoin="round"/>`+`<path d="${D}" fill="#6fd07a" stroke="${INK}" stroke-width="3.200" stroke-linejoin="round"/>`
+    +`<path d="M259.4 262.4Q264.5 246.2 264.5 240.4Q264.5 234.6 263.2 231.1Q262.0 227.7 262.0 223.3Q262.0 219.0 262.4 211.8Q262.8 204.5 262.6 197.9Q262.4 191.2 263.9 186.3Q265.3 181.4 267.0 177.1Q268.7 172.7 269.4 167.0Q270.0 161.2 270.4 155.7Q270.8 150.2 272.1 147.0Q273.4 143.8 274.1 136.6Q274.7 129.4 276.2 122.1Q277.7 114.9 276.6 113.2Q275.5 111.4 271.5 113.5Q267.5 115.5 266.6 108.8Q265.8 102.2 263.2 95.5Q260.7 88.9 258.3 81.1Q256.0 73.3 259.4 69.2L262.8 65.2" fill="none" stroke="#2f7fb8" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/>`;
+  if(o.line) g+=l(`M${N.join(" ")}L${A.join(" ")}`,"#ffffff",7)+l(`M${N.join(" ")}L${A.join(" ")}`,"#C40000",3.400);
+  const DOT=([x,y])=>e(x,y,6,6,"#ffffff",1.500)+e(x,y,2.600,2.600,"#C40000",0);
+  g+=DOT(A)+DOT(N);
+  if(lab) g+=T(150,150,"NEW YORK",19,"#155724")+T(A[0]-35,A[1]+5,"Albany",15)+T(N[0]-68,N[1]+10,"New York City",15);
+  if(o.scale!==false) g+=l(`M30 268H${30+100*K}M30 262V274M${30+100*K} 262V274`,INK,2.400)+TX(30+50*K,290,"100 km",13,INK,700);
+  return {g,more:k=>({nyc:N.map(v=>v*k),albany:A.map(v=>v*k),km:K*k})}; });
 /* a block seen straight from the side: only its front face shows. The bottom line is flat, so it rests on a pan, a plate or a bench with no gap.
    c = "wood" (with grain) or "metal", s = [width, height] in units */
 EQ.sideBlock=EQ.sideBlock||(()=>({g:"",w:60,h:40}));
@@ -11635,6 +11812,14 @@ art("eyeSide",80,80,(o={})=>{ const L=o.look==="left"?-1:1, t=(o.tilt||0)*L, D="
   return {g:`<g transform="rotate(${t} 40 40)"><g transform="${L<0?"translate(80 0) scale(-1 1)":""}">${g}</g></g>`,more:k=>({front:[fx*k,fy*k]})}; });
 
 /* things to measure with a meter stick, from the side. more: top and foot = the highest and the lowest line, x0, x1 */
+EQ.cerealBox=EQ.cerealBox||(()=>({g:"",w:100,h:146}));
+art("cerealBox",100,146,()=>{ const C=["#ffe27a","#ffc928","#e0930c"], IN="M5.500 5H94.500V141H5.500Z", a=Array.from({length:12},(_,i)=>{ const t=i*Math.PI/6, r=150; return `M50 92L${F(50+r*Math.cos(t))} ${F(92+r*Math.sin(t))}L${F(50+r*Math.cos(t+.262))} ${F(92+r*Math.sin(t+.262))}Z`; }).join(""), id="cb"+(EQ.zb=(EQ.zb||0)+1);
+  const O=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="5.800" fill="none" stroke="${INK}" stroke-width="7"/><circle cx="${x}" cy="${y}" r="5.800" fill="none" stroke="${c}" stroke-width="4"/><path d="M${F(x-5.400)} ${F(y+3.400)}A6.400 6.400 0 0 0 ${F(x+6.200)} ${F(y+1.600)}" fill="none" stroke="#000000" stroke-opacity=".24" stroke-width="2.300" stroke-linecap="round"/><path d="M${F(x-5.800)} ${F(y-1.200)}A5.900 5.900 0 0 1 ${F(x-.8)} ${F(y-5.900)}" fill="none" stroke="#ffffff" stroke-opacity=".8" stroke-width="1.500" stroke-linecap="round"/>`, R="#f03e3e", G="#3fbf57", P="#9b5de5", W="#ff922b", BW="M13 92A37 9.500 0 0 0 87 92Q85 119 65 127H35Q15 119 13 92Z";
+  return {g:BR(5,3,90,140,3,C,1.350,0,0)+clip(IN,`<path d="${a}" fill="${C[0]}"/>`+b(88,0,8,146,0,C[2],0)+b(0,136,100,8,0,C[2],0))
+    +clip(IN,p("M0 19Q50 7 100 19V47Q50 35 0 47Z","#e02b2b",1.150)+p("M0 42Q50 30 100 42V45.500Q50 33.500 0 45.500Z","#a81c1c",0)+clip("M0 21Q50 9 100 21V45.500Q50 33.500 0 45.500Z",b(88,0,8,60,0,"#a81c1c",0)))+b(5,3,90,140,3,"none",1.350)
+    +`<path id="${id}" d="M5 40Q50 28 95 40" fill="none"/><text font-family="Inter,Arial,sans-serif" font-weight="900" font-size="18.500" fill="#ffffff" stroke="${INK}" stroke-width="4" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" letter-spacing=".6"><textPath href="#${id}" startOffset="50%">CEREAL</textPath></text>`
+    +e(50,92,37,9.500,"#ffffff",1.150)+clip("M13 92A37 9.500 0 0 0 87 92V50H13Z",[[28,84,R],[41,79,G],[55,78,W],[69,82,P],[34,91,W],[48,88,P],[62,89,R],[76,90,G],[54,97,G]].map(v=>O(...v)).join(""))
+    +B(BW,["#7db6ff","#2f7de1","#1d4f99"],1.150,2,5)+l("M21 103Q24 112 31 118","#ffffff",3.400),more:k=>({top:1.5*k,foot:144.5*k,x0:3.5*k,x1:96.5*k})}; });
 EQ.bookStack=EQ.bookStack||(()=>({g:"",w:140,h:110}));
 art("bookStack",140,110,()=>{ const C=[["#ff7a70","#e5322d","#a81c1c"],["#7db6ff","#2f7de1","#1d4f99"],["#7be08c","#35b04e","#1e7a34"],["#c9a3f2","#8a4fd0","#5b2d96"],["#ffe07a","#f5b91c","#bd850a"]], X=[[4,128],[12,118],[6,124],[14,110],[9,116]], H=[22,20,23,19,20]; let y=107, g=""; for(let i=0;i<5;i++){ y-=H[i]; const [x,w]=X[i]; g+=BR(x,y,w,H[i],3,C[i],1.250,2.500,4)+b(x+12,y+2,5,H[i]-4,0,"#ffffff",0)+b(x+w-17,y+2,5,H[i]-4,0,"#ffffff",0)+l(`M${x+w*.32} ${y+H[i]/2}H${x+w*.68}`,"#ffffff",3.600); } return {g,more:k=>({top:1.650*k,foot:108.350*k,x0:2.650*k,x1:133.350*k})}; });
 EQ.trashCan=EQ.trashCan||(()=>({g:"",w:100,h:140}));
@@ -16157,12 +16342,26 @@ EQ.chargedPlates=(o={})=>{ const I="#3b332e", F=v=>+v.toFixed(2), P=AS.P||(()=>{
 { const EQ=AS.LABEQ; "real iceCalorimeter bath distillation gasOverWater chromatography sepFunnel buchner hydrometerTest nailTest balloonFlask tyndallBeam enzymeColumn iodineClock no2Tubes cobaltTube twoTanks fermentFlask silverPlating cloudyCross heavyWaterTest frozenFlask fumeHood condTester electrolytic".split(" ").forEach(n=>{ const old=EQ[n]; if(!old) return; const f=(...a)=>{ const w=EQ.GLB; EQ.GLB=1; try{ return old(...a); } finally{ EQ.GLB=w; } }; for(const k of Object.keys(old)) f[k]=old[k]; EQ[n]=f; }); }
 
 (()=>{ const EQ=AS.LABEQ, {INK,F,p,l,b,clip}=EQ.KIT, RR=(x,y,w,h,r)=>`M${F(x+r)} ${F(y)}H${F(x+w-r)}Q${F(x+w)} ${F(y)} ${F(x+w)} ${F(y+r)}V${F(y+h-r)}Q${F(x+w)} ${F(y+h)} ${F(x+w-r)} ${F(y+h)}H${F(x+r)}Q${F(x)} ${F(y+h)} ${F(x)} ${F(y+h-r)}V${F(y+r)}Q${F(x)} ${F(y)} ${F(x+r)} ${F(y)}Z`;
-/* a rubber eraser from the side. len = the exact length from end to end, outline included, ht = the height. more: x0 = 0 and x1 = len */
+/* objects that lie along a ruler, from the side or from above: crayon, eraser, pencil, nail, doorKey. len = the exact length from end to end, outline included. Only the middle part gets longer; the ends keep their shape.
+   ht = the height. more: x0 = 0 and x1 = len. Without len, pencil, nail and doorKey are the usual drawings. */
 { const LAY={
-  eraser:(L,H,w)=>{ const h=w/2, D=RR(h,h,L-w,H-w,H*.16), x=L*.42; return clip(D,b(0,0,L,H,0,"#ffffff",0)+b(0,H*.7,L,H,0,"#cfd9e4",0)+b(0,0,x,H,0,"#2f7de1",0)+b(0,0,x,H*.24,0,"#7db6ff",0)+b(0,H*.7,x,H,0,"#1d4f99",0)+b(x*.62,0,x*.14,H,0,"#ffffff",0))+l(`M${F(x)} ${F(h)}V${F(H-h)}`,INK,w*.9)+l(D,INK,w); }},
-  HT={eraser:[.34,26,45]}, DEF={eraser:[130,44]};
+  crayon:(L,H,w)=>{ const h=w/2, u=H/30, t=24*u, a=h, c=L-h-t, C=["#ff8a80","#e8352e","#a81c1c"], y=h, Y=H-h, D=`M${F(a+3*u)} ${F(y)}H${F(c)}V${F(y+2.500*u)}L${F(L-h-3*u)} ${F(H/2-5*u)}Q${F(L-h)} ${F(H/2-5*u)} ${F(L-h)} ${F(H/2-2*u)}V${F(H/2+2*u)}Q${F(L-h)} ${F(H/2+5*u)} ${F(L-h-3*u)} ${F(H/2+5*u)}L${F(c)} ${F(Y-2.500*u)}V${F(Y)}H${F(a+3*u)}Q${F(a)} ${F(Y)} ${F(a)} ${F(Y-3*u)}V${F(y+3*u)}Q${F(a)} ${F(y)} ${F(a+3*u)} ${F(y)}Z`, bx=a+11*u, bw=c-bx;
+    return clip(D,b(0,0,L,H,0,C[1],0)+b(0,0,L,H*.3,0,C[0],0)+b(0,H*.74,L,H*.3,0,C[2],0)+b(bx,0,bw,H,0,"#ffd23e",0)+b(bx,0,bw,H*.28,0,"#ffe98f",0)+b(bx,H*.74,bw,H*.3,0,"#e0a010",0)+b(bx+6*u,0,4.500*u,H,0,C[1],0)+b(c-10.500*u,0,4.500*u,H,0,C[1],0))+l(`M${F(bx)} ${F(y)}V${F(Y)}M${F(c)} ${F(y)}V${F(Y)}`,INK,w*.8)+l(D,INK,w)+(bw>52*u?l(`M${F(bx+18*u)} ${F(H/2)}H${F(c-18*u)}`,C[1],6*u):""); },
+  eraser:(L,H,w)=>{ const h=w/2, D=RR(h,h,L-w,H-w,H*.16), x=L*.42; return clip(D,b(0,0,L,H,0,"#ffffff",0)+b(0,H*.7,L,H,0,"#cfd9e4",0)+b(0,0,x,H,0,"#2f7de1",0)+b(0,0,x,H*.24,0,"#7db6ff",0)+b(0,H*.7,x,H,0,"#1d4f99",0)+b(x*.62,0,x*.14,H,0,"#ffffff",0))+l(`M${F(x)} ${F(h)}V${F(H-h)}`,INK,w*.9)+l(D,INK,w); },
+  pencil:(L,H,w)=>{ const h=w/2, u=H/20, e0=h, f0=h+14*u, b0=f0+12*u, t=27*u, c=L-h-t, y=h, Y=H-h, D=`M${F(b0)} ${F(y)}H${F(c)}L${F(L-h)} ${F(H/2)}L${F(c)} ${F(Y)}H${F(b0)}Z`, W=`M${F(c)} ${F(y)}L${F(L-h)} ${F(H/2)}L${F(c)} ${F(Y)}Q${F(c+5*u)} ${F(H*.82)} ${F(c)} ${F(H*.66)}Q${F(c+5*u)} ${F(H*.5)} ${F(c)} ${F(H*.34)}Q${F(c+5*u)} ${F(H*.18)} ${F(c)} ${F(y)}Z`, E=RR(e0,y+u,16*u,H-w-2*u,4*u), S=RR(f0,y,b0-f0+u,H-w,1.500*u), tip=L-h-9.500*u;
+    return clip(E,b(0,0,20*u,H,0,"#f783ac",0)+b(0,0,20*u,H*.3,0,"#ffc0d6",0)+b(0,H*.72,20*u,H,0,"#d1507f",0))+l(E,INK,w)+clip(S,b(0,0,b0+2*u,H,0,"#c3d0de",0)+b(0,0,b0+2*u,H*.3,0,"#eef3f8",0)+b(0,H*.72,b0+2*u,H,0,"#8fa1b5",0))+l(S,INK,w)+l(`M${F(f0+4.300*u)} ${F(H*.3)}V${F(H*.7)}M${F(f0+8*u)} ${F(H*.3)}V${F(H*.7)}`,"#66788c",1.500*u)
+      +clip(D,b(0,0,L,H,0,"#ffc11f",0)+b(0,0,L,H*.36,0,"#ffe07a",0)+b(0,H*.7,L,H,0,"#e08f00",0)+p(W,"#ffe3b8",0)+p(`M${F(c)} ${F(H*.66)}L${F(L)} ${F(H/2)}L${F(c)} ${F(H)}Z`,"#e0a86a",0)+b(tip,0,20*u,H,0,"#3a4450",0))+l(D,INK,w); },
+  nail:(L,H,w)=>{ const h=w/2, u=H/30, hd=9*u, y=H/2-5.500*u, Y=H/2+5.500*u, c=L-h-20*u, D=`M${F(h+hd)} ${F(y)}H${F(c)}L${F(L-h)} ${F(H/2)}L${F(c)} ${F(Y)}H${F(h+hd)}Z`, K=RR(h,h,hd,H-w,3.500*u);
+    return clip(D,b(0,0,L,H,0,"#c3d0de",0)+b(0,H/2+1.500*u,L,H,0,"#8fa1b5",0))+l(`M${F(h+hd+5*u)} ${F(y+3.400*u)}H${F(c-6*u)}`,"#ffffff",2.200*u)+l(D,INK,w)+clip(K,b(0,0,hd+w,H,0,"#d3dde8",0)+b(0,H*.72,hd+w,H,0,"#8fa1b5",0))+l(K,INK,w); },
+  doorKey:(L,H,w)=>{ const h=w/2, u=H/58, Q=x=>x*u, r=H/2-h, cx=h+r, cy=H/2, c0=cx+r-Q(3), c1=c0+Q(8), y=cy-Q(7.500), Y=cy+Q(7.500), C=["#fff0a8","#ffcf3f","#d99a00"], e1=L-h, X=d=>F(e1-Q(d)), D=`M${F(c1-Q(2))} ${F(y)}H${X(12)}L${X(0)} ${F(cy)}L${X(8)} ${F(Y)}H${X(21)}L${X(24)} ${F(Y+Q(6.500))}L${X(28)} ${F(Y+Q(3.500))}L${X(31)} ${F(Y+Q(11))}L${X(36)} ${F(Y+Q(4.500))}L${X(40)} ${F(Y+Q(7.500))}L${X(44)} ${F(Y+Q(.5))}L${X(48)} ${F(Y+Q(8.500))}L${X(53)} ${F(Y+Q(3))}L${X(57)} ${F(Y+Q(11))}L${X(63)} ${F(Y)}H${F(c1-Q(2))}Z`, hx=cx-Q(1);
+    const hd=`M${F(h)} ${F(cy)}A${F(r)} ${F(r)} 0 1 1 ${F(h+2*r)} ${F(cy)}A${F(r)} ${F(r)} 0 1 1 ${F(h)} ${F(cy)}Z`, hole=`M${F(hx-Q(8))} ${F(cy)}a${F(Q(8))} ${F(Q(8))} 0 1 0 ${F(Q(16))} 0a${F(Q(8))} ${F(Q(8))} 0 1 0 ${F(-Q(16))} 0Z`, S=RR(c0,cy-Q(12),Q(8),Q(24),Q(3)), ring=clip(hd+hole,`<path d="${hd}" fill="${C[1]}"/>`);
+    return clip(D,b(0,0,L,H,0,C[1],0)+b(0,0,L,y+Q(4),0,C[0],0)+b(0,Y-Q(3.500),L,H,0,C[2],0))+l(`M${F(c1+Q(7))} ${F(cy+Q(.5))}H${X(24)}`,C[2],Q(2.600))+l(D,INK,w)+`<path d="${hd}${hole}" fill="${C[1]}" fill-rule="evenodd"/>`+l(`M${F(cx-r*.5)} ${F(cy+r*.68)}A${F(r*.84)} ${F(r*.84)} 0 0 0 ${F(cx+r*.72)} ${F(cy+r*.43)}`,C[2],Q(6))+l(`M${F(cx-r*.74)} ${F(cy-r*.1)}A${F(r*.76)} ${F(r*.76)} 0 0 1 ${F(cx-r*.2)} ${F(cy-r*.72)}`,C[0],Q(3.600))+l(hd,INK,w)+l(hole,INK,w)+clip(S,b(0,0,L,H,0,C[1],0)+b(0,cy+Q(5),L,H,0,C[2],0))+l(S,INK,w); } },
+  HT={crayon:[.15,18,34],eraser:[.34,26,45],pencil:[.11,15,30],nail:[.17,20,36],doorKey:[.32,28,45]}, DEF={crayon:[210,30],eraser:[130,44]};
   for(const n of Object.keys(LAY)){ const was=EQ[n], f=(o={})=>{ if(o.len==null&&was) return was(o); const s=o.len==null&&o.w?o.w/DEF[n][0]:1, L=o.len==null?DEF[n][0]*s:o.len, [a,lo,hi]=HT[n], H=o.ht||(o.len==null?DEF[n][1]*s:Math.max(lo,Math.min(hi,L*a))), w=Math.max(2,Math.min(3.200,H*.095)); return {g:LAY[n](L,H,w),w:L,h:H,x0:0,x1:L}; }; if(was){ for(const q of Object.keys(was)) f[q]=was[q]; f.before=was; } EQ[n]=f; } }
 
+/* thermometer: unit = "K" writes K beside the scale in place of °C. Choose min and max for it, such as {unit: "K", min: 0, max: 430}.
+   thermometer and cylinder: ufs = the size of the unit (11), so that it can be as large as the numbers */
+for(const [n,U] of [["thermometer","°C"],["cylinder","mL"]]){ const was=EQ[n], f=(o={})=>{ const it=was(o), u=n==="thermometer"&&o.unit||U, z=o.ufs; if(u===U&&!z) return it; const c=s=>s&&s.replace(new RegExp('<text x="([^"]*)"([^>]*)font-size="11"([^>]*)>'+U+'<'),(m,x,d,a)=>`<text x="${z?+x+5:x}"${d}font-size="${z||11}"${a}>${u}<`), r={...it,g:c(it.g)}; if(it.front) r.front=c(it.front); if(it.back) r.back=c(it.back); if(z) r.w=it.w+5+(z-11)*1.500; return r; }; for(const q of Object.keys(was)) f[q]=was[q]; f.before=was; EQ[n]=f; }
 })();
 /* ---------- WHOLE LAB SETUPS. EQ.scene(name) gives {w,h,g}: the whole setup at one scale, with one outline thickness. w = its width on the page. The names are in drawings.md ---------- */
 /* ---------- SCENES: whole setups made from the finished drawings, seen straight from the side ----------
