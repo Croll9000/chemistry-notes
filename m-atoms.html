@@ -159,7 +159,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=6ad8c48913"></script>
+<script src="site.js?v=8047d7593f"></script>
 <script src="title-cards.js?v=44f770d68a"></script>
 <script src="folds.js?v=806e9dbe02"></script>
 <script>(function(){
@@ -205,7 +205,7 @@ A.$("#tree-art").innerHTML=`<svg width="360" height="230" viewBox="0 0 360 230" 
       svg(`${(()=>{ let s=""; const cx=320,cy=170,R=90; const pts=[...Array(6)].map((_,i)=>[cx+R*Math.cos(i*Math.PI/3),cy+R*Math.sin(i*Math.PI/3)]); pts.forEach((p,i)=>{ const q=pts[(i+1)%6]; s+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="#1b2328" stroke-width="5"/>`; }); pts.forEach(p=>s+=U.atom(p[0],p[1],28,"C")); return s; })()}${T(470,64,"carbon atom",{a:"start"})}<path d="M490 70L388 88" stroke="#1b2328" stroke-width="1.5"/>${T(120,312,"chemical bond",{a:"start"})}<path d="M190 300L300 252" stroke="#1b2328" stroke-width="1.5"/>${T(320,345,"every particle is a carbon atom bonded to other carbon atoms",{fs:15})}`)
     ],crumbs:["Object","Layers","Atoms"],msg:["Pencil “lead” isn’t lead at all. It is graphite.","Zoomed in: graphite is made of flat sheets of atoms stacked in layers. The layers slide apart easily, which is why pencils leave a mark.","Every atom in graphite is a carbon atom. Graphite is pure carbon, bonded in rings."]},
     helium:{name:"Helium balloon",levels:[
-      svg(`<ellipse cx="320" cy="140" rx="85" ry="100" fill="#e00000" stroke="#000" stroke-width="3"/><path d="M312 240l8 10 8-10z" fill="#e00000" stroke="#000" stroke-width="2"/><path d="M320 250c-10 30 14 50 0 80" fill="none" stroke="#1b2328" stroke-width="2"/><ellipse cx="290" cy="105" rx="14" ry="26" fill="#fff" opacity=".5"/><circle cx="335" cy="150" r="16" fill="none" stroke="#ffd200" stroke-width="3"/>${T(320,352,"a helium balloon",{fs:16})}`),
+      svg(`${(b=>`<g transform="translate(${320-b.neck[0]} 24)">${b.g}</g>`)(AS.LABEQ.balloon({r:62,c:"#e03131"}))}<circle cx="336" cy="112" r="16" fill="none" stroke="#ffd200" stroke-width="3"/>${T(320,352,"a helium balloon",{fs:16})}`),
       svg(bubble("#fff8ef",scatter(10,"He",14,0,{gap:46}),"helium atoms, far apart and moving fast")),
       svg(`${U.atom(320,170,70,"He")}${T(320,290,"one helium atom",{fs:17})}${T(320,325,"Helium atoms don’t bond to each other,",{fs:15})}${T(320,347,"so helium gas has no molecules.",{fs:15})}`)
     ],crumbs:["Object","Atoms in the gas","One atom"],msg:["A balloon filled with helium gas.","Zoomed in: helium gas is made of single atoms, far apart from each other.","A single helium atom. Helium atoms stay single: they don’t bond to make molecules."]}
