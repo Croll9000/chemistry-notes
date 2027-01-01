@@ -194,8 +194,8 @@ if(typeof document==="undefined"){ if(typeof module!=="undefined") module.export
 
 /* ---------- styles: the same look as the Lewis and organic builders ---------- */
 const CSS=`
-.peb{--peb-ink:#1b2328;--peb-body:#4a5257;--peb-line:#cfdde1;--peb-teal:#40BAD2;--peb-deep:#1f8fa8;color:var(--peb-body);font:400 16px/1.45 "InterSupSub","Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:grid;gap:14px}
-.enr-page .peb,.enr .peb{--peb-teal:var(--teal,#40BAD2);--peb-deep:var(--teal-deep,#1f8fa8)}
+.peb{--peb-ink:#1b2328;--peb-body:#4a5257;--peb-line:#cfdde1;--peb-teal:#0E5F72;--peb-deep:#0b4c5b;color:var(--peb-body);font:400 16px/1.45 "InterSupSub","Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:grid;gap:14px}
+.enr-page .peb,.enr .peb{--peb-teal:var(--teal,#0E5F72);--peb-deep:var(--teal-deep,#0b4c5b)}
 .peb *{box-sizing:border-box}.peb button{font:inherit;color:inherit;cursor:pointer}.peb :focus-visible{outline:3px solid #e07b00;outline-offset:2px}.peb [hidden]{display:none!important}.peb sub,.peb sup{font-size:.72em;line-height:0}
 .peb-nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .peb-nav button{min-width:38px;height:38px;padding:0 10px;border:1.5px solid var(--peb-line);border-radius:19px;background:#fff;color:var(--peb-deep);font-weight:600}
