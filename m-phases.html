@@ -7,9 +7,10 @@
 <title>Temperature & Phases of Matter</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=b87ee67849">
+<link rel="stylesheet" href="site.css?v=da7e561688">
 <link rel="stylesheet" href="folds.css?v=34414a959f">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
+<link rel="stylesheet" href="lewis-builder.css?v=45c4422d07">
 </head>
 <body>
 <style>
@@ -279,7 +280,7 @@ canvas.sim{width:100%;max-width:520px;height:auto;background:#fff;border:1px sol
 
   <section class="lab" id="sort">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Endothermic or Exothermic?</h3></div>
-    <div id="eo-host"></div>
+    <div class="lab-b" id="eo-host"></div>
   </section>
 
   <section class="lab" id="vocab">
@@ -294,8 +295,8 @@ canvas.sim{width:100%;max-width:520px;height:auto;background:#fff;border:1px sol
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=f54243c7b2"></script>
-<script src="title-cards.js?v=44f770d68a"></script>
+<script src="site.js?v=4b7e36cf54"></script>
+<script src="title-cards.js?v=4798f4685e"></script>
 <script src="folds.js?v=806e9dbe02"></script>
 <script src="scale.js?v=eff8f1b068"></script>
 <script src="curve.js?v=c1c60cc4e6"></script><script src="controls.js?v=6d88274eb9"></script>
@@ -411,25 +412,6 @@ A.$("#endo-pics").innerHTML=(()=>{ const inA=(x,y,a,c)=>{ const dx=Math.cos(a), 
   requestAnimationFrame(loop);
 })();
 
-/* ---------- endo / exo sort ---------- */
-(function(){
-  const CARDS=[["Melting (solid → liquid)","n"],["Vaporization (liquid → gas)","n"],["Sublimation (solid → gas)","n"],["Freezing (liquid → solid)","x"],["Condensation (gas → liquid)","x"],["Deposition (gas → solid)","x"],["H₂O(s) + heat → H₂O(ℓ)","n"],["CO₂(g) → CO₂(s) + heat","x"],["Dry ice turning into a gas","n"],["Frost forming on a cold window","x"]];
-  let placed=0; const total=CARDS.length;
-  const g=A.Game(A.$("#eo-host"),{how:"Drag each phase change into the right box, or tap a card and then tap a box.",scoreText:()=>`${placed} of ${total} sorted`});
-  g.button("Start over",()=>setup(),"ghost");
-  const pool=A.h("div",{class:"dd-pool"}), bins=A.h("div",{class:"dd-bins"});
-  g.stage.append(pool,bins);
-  bins.innerHTML=[["n","Endothermic","energy absorbed"],["x","Exothermic","energy released"]].map(([k,t,s])=>`<div class="dd-bin" data-k="${k}"><h4>${t}<span class="muted" style="font-weight:600;font-size:14px">(${s})</span></h4><div class="dd-body" style="display:flex;flex-wrap:wrap;gap:5px"></div></div>`).join("");
-  function setup(){
-    placed=0; A.$$(".dd-body",bins).forEach(b=>b.innerHTML=""); g.paint();
-    A.DragDrop({root:g.root,pool,mode:"immediate",targets:A.$$(".dd-bin",bins).map(el=>({el,id:el.dataset.k})),
-      cards:A.shuffle(CARDS).map(([t,k],i)=>({id:"c"+i,html:t,key:k})),
-      accept:(c,bin)=> c.key===bin ? true : "wrong",
-      onPlace:(c,bin,ok)=>{ const t=A.h("div",{},c.html).textContent; if(ok){ placed++; g.paint(); g.msg(placed===total?"✔ All sorted!":`✔ ${c.key==="n"?"Moving toward gas (more spread out) absorbs energy.":"Moving toward solid (more tightly packed) releases energy."}`,"good"); } else g.msg("Not quite. Toward the gas phase = energy absorbed (endothermic). Toward the solid phase = energy released (exothermic). If heat is on the left of an equation, it’s endothermic.","bad"); }});
-    g.msg("");
-  }
-  setup();
-})();
 
 
 /* ---------- Phase Forecast: compare the outside temperature to the melting and boiling points ----------
@@ -530,6 +512,10 @@ A.QSet(A.$("#lq-heat"),[{"type": "mc", "stem": "In the Heating a Substance lab, 
 <script src="particle-builder.js?v=36b1283ff1"></script>
 <script src="particle-questions.js?v=ba5a1ff9dc"></script>
 <script>AS.PBOX.quiz(document.getElementById("pb-host"),AS.PBOX.SETS["m-phases"],{key:"particle-builder-m-phases",free:false});</script>
+<script src="builder-shell.js?v=0"></script>
+<script src="sort-builder.js?v=0"></script>
+<script src="card-activities.js?v=0"></script>
+<script>AS.SORT.quiz(document.getElementById("eo-host"),AS.SORT.SETS["m-phases"],{key:"cards-m-phases"});</script>
 <script>AS.U3.addSources("m-phases");AS.completion(document.querySelector(".wrap"),"m-phases");AS.chrome("m-phases");</script>
 </body>
 </html>

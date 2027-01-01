@@ -7,9 +7,10 @@
 <title>Measurements & Measurable Quantities</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=b87ee67849">
+<link rel="stylesheet" href="site.css?v=da7e561688">
 <link rel="stylesheet" href="folds.css?v=34414a959f">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
+<link rel="stylesheet" href="lewis-builder.css?v=45c4422d07">
 </head>
 <body>
 <style>
@@ -239,7 +240,7 @@
 
   <section class="lab" id="sort">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Units and Tools</h3></div>
-    <div id="sort-host"></div>
+    <div class="lab-b" id="sort-host"></div>
   </section>
 
 
@@ -259,10 +260,10 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=f54243c7b2"></script>
-<script src="title-cards.js?v=44f770d68a"></script>
+<script src="site.js?v=4b7e36cf54"></script>
+<script src="title-cards.js?v=4798f4685e"></script>
 <script src="folds.js?v=806e9dbe02"></script>
-<script src="tt-anim.js?v=1d16536072"></script>
+<script src="tt-anim.js?v=405114d3e9"></script>
 <script src="tt-anim-lmc.js?v=3ab8742fc8"></script>
 <script src="tt-anim-tkw.js?v=34326ad81d"></script>
 <script>(function(){
@@ -333,23 +334,6 @@ A.$("#hero").innerHTML=(()=>{ const C=EQ.cylinder({max:50,value:31,h:230,tw:52,n
     const land=EQ.marsSurface().g;
     return pic(w,h,`<defs><linearGradient id="mco-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb98a" stop-opacity="0"/><stop offset=".5" stop-color="#ffb98a" stop-opacity=".5"/></linearGradient><clipPath id="mco-c"><rect width="${w}" height="${h}" rx="14"/></clipPath><clipPath id="mco-g"><path d="${arc(0,0,w)}V${h}H0Z"/></clipPath></defs><g clip-path="url(#mco-c)"><rect width="${w}" height="${h}" fill="#101c33"/>${stars}<path d="${arc(125,0,w)}V${h}H0Z" fill="url(#mco-a)"/><path d="${arc(0,0,w)}V${h}H0Z" fill="#d9622b"/><g clip-path="url(#mco-g)"><g transform="translate(-10 116)">${land}</g></g><path d="${arc(0,0,w)}" fill="none" stroke="${INK}" stroke-width="3"/><path d="${arc(226,0,w)}" fill="none" stroke="${B}" stroke-width="4" stroke-dasharray="11 9"/><path d="${arc(57,0,w)}" fill="none" stroke="${R}" stroke-width="4"/>${up(70,226,B)}${up(394,57,R)}${ship(560,226,.5)}${ship(560,57,1)}</g>${lb(88,179,"planned: 226 km",B,"start")}${lb(394,220,"actual: about 57 km",R,"middle")}${T(150,374,"Mars",{fs:28,fw:800,c:"#fff"})}`,"Two paths of a spacecraft above Mars. The planned path, a dashed blue line, is 226 km above the surface. The actual path, a red line, is about 57 km above the surface."); }; })();
 
-/* ---------- sort ---------- */
-(function(){
-  const BINS=[["len","Length"],["mass","Mass"],["vol","Volume"],["temp","Temperature"],["en","Energy"],["mol","Amount (moles)"]];
-  const CARDS=[["m","len"],["cm","len"],["km","len"],["ruler","len"],["meter stick","len"],["g","mass"],["kg","mass"],["mg","mass"],["balance","mass"],["L","vol"],["mL","vol"],["cm³","vol"],["graduated cylinder","vol"],["°C","temp"],["K","temp"],["thermometer","temp"],["J","en"],["kJ","en"],["calorimeter","en"],["mol","mol"]];
-  let placed=0; const total=CARDS.length;
-  const g=A.Game(A.$("#sort-host"),{how:"Drag each card into the quantity it goes with, or tap a card and then tap a box.",scoreText:()=>`${placed} of ${total} sorted`});
-  g.button("Start over",()=>setup(),"ghost");
-  const pool=A.h("div",{class:"dd-pool"}), bins=A.h("div",{class:"dd-bins six"}); g.stage.append(pool,bins);
-  bins.innerHTML=BINS.map(([k,t])=>`<div class="dd-bin" data-k="${k}"><h4>${t}</h4><div class="dd-body" style="display:flex;flex-wrap:wrap;gap:5px"></div></div>`).join("");
-  const why={len:"distance",mass:"amount of matter",vol:"amount of space",temp:"average kinetic energy",en:"energy (heat)",mol:"number of particles"};
-  function setup(){ placed=0; A.$$(".dd-body",bins).forEach(b=>b.innerHTML=""); g.paint();
-    A.DragDrop({root:g.root,pool,mode:"immediate",targets:A.$$(".dd-bin",bins).map(el=>({el,id:el.dataset.k})),cards:A.shuffle(CARDS).map(([t,k],i)=>({id:"c"+i,html:t,key:k})),
-      accept:(c,bin)=>c.key===bin?true:"wrong",
-      onPlace:(c,bin,ok)=>{ const t=A.h("div",{},c.html).textContent; if(ok){ placed++; g.paint(); g.msg(placed===total?"✔ All sorted!":`✔ ${t} goes with ${BINS.find(b=>b[0]===c.key)[1].toLowerCase()} (${why[c.key]}).`,"good"); } else g.msg(`“${t}” doesn’t measure ${BINS.find(b=>b[0]===bin)[1].toLowerCase()}. Look back at the notes above.`,"bad"); }});
-    g.msg(""); }
-  setup();
-})();
 
 /* ---------- pick the unit (with a picture) ---------- */
 (function(){
@@ -394,6 +378,10 @@ A.QSet(A.$("#qs"),[
 ],{id:"quan",title:"Regents-Style Questions"});
 
 })();</script>
+<script src="builder-shell.js?v=0"></script>
+<script src="sort-builder.js?v=0"></script>
+<script src="card-activities.js?v=0"></script>
+<script>AS.SORT.quiz(document.getElementById("sort-host"),AS.SORT.SETS["l-quantities"],{key:"cards-l-quantities"});</script>
 <script>AS.U3.addSources("l-quantities");(()=>{ const d=document.createElement("section"), lc=document.querySelector(".wrap .part.lc"); d.className="sources"; d.innerHTML=`<h3>Data Sources</h3><ol><li>Mars Climate Orbiter, units: Mars Climate Orbiter Mishap Investigation Board (1999). <i>Phase I Report</i>. NASA. <a href="https://llis.nasa.gov/llis_lib/pdf/1009464main1_0641-mr.pdf" target="_blank" rel="noopener">llis.nasa.gov</a></li><li>Mars Climate Orbiter, distances from Mars: Mars Climate Orbiter Mishap Investigation Board. Report, Part 2. NASA. <a href="https://discovery.larc.nasa.gov/PDF_FILES/MCO_report_2.pdf" target="_blank" rel="noopener">discovery.larc.nasa.gov</a></li><li>Mars Climate Orbiter, cost: “Why the Mars Probe Went Off Course.” <i>IEEE Spectrum</i>. <a href="https://spectrum.ieee.org/why-the-mars-probe-went-off-course" target="_blank" rel="noopener">spectrum.ieee.org</a></li><li>The meter: National Institute of Standards and Technology. “Meter.” <a href="https://www.nist.gov/si-redefinition/meter" target="_blank" rel="noopener">nist.gov</a></li><li>The kilogram: National Institute of Standards and Technology. “Kilogram.” <a href="https://www.nist.gov/node/1338196" target="_blank" rel="noopener">nist.gov</a>; National Geographic. <a href="https://www.nationalgeographic.com/science/article/kilogram-forever-changed-why-mass-matters" target="_blank" rel="noopener">nationalgeographic.com</a></li><li>Medication orders: OpenStax. <i>Fundamentals of Nursing</i>, Section 11.1. <a href="https://openstax.org/books/fundamentals-nursing/pages/11-1-medication-orders" target="_blank" rel="noopener">openstax.org</a></li></ol>`; lc.before(d); })();AS.completion(document.querySelector(".wrap"),"l-quantities");AS.chrome("l-quantities");</script>
 </body>
 </html>
