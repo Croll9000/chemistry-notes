@@ -78,6 +78,7 @@ H.toQ=function(S,o={}){ const miss=[], V=H.values(S), hd=S.head?1:0, n=S.c.lengt
   return {q,miss}; };
 
 /* ---------- the editor ---------- */
+/* drawing-ok: small icons on the buttons of the table editor */
 const P=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`, grid='<path d="M4 4h16v16H4zM4 12h16M12 4v16"/>', IC={
   rowA:P('<path d="M4 13h16v7H4zM12 13v7"/><path class="n" d="M12 2v8M8 6h8"/>'),rowB:P('<path d="M4 4h16v7H4zM12 4v7"/><path class="n" d="M12 14v8M8 18h8"/>'),colL:P('<path d="M13 4h7v16h-7zM13 12h7"/><path class="n" d="M2 12h8M6 8v8"/>'),colR:P('<path d="M4 4h7v16H4zM4 12h7"/><path class="n" d="M14 12h8M18 8v8"/>'),
   rowX:P('<path d="M3 8h18v8H3zM12 8v8"/><path class="x" d="m8 4 8 16M16 4 8 20"/>'),colX:P('<path d="M8 3h8v18H8zM8 12h8"/><path class="x" d="m4 8 16 8M20 8 4 16"/>'),merge:P('<path d="M3 5h18v14H3zM3 5v14"/><path class="n" d="M6 12h4M18 12h-4M8 10l2 2-2 2M16 10l-2 2 2 2"/>'),split:P('<path d="M3 5h18v14H3zM12 5v14"/><path class="n" d="M10 12H6M14 12h4M8 10l-2 2 2 2M16 10l2 2-2 2"/>'),
