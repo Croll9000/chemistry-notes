@@ -84,8 +84,8 @@
 <li><b>Put the decimal point between the first and second nonzero digits</b> (#.###).</li>
 <li><b>Add “× 10<sup><i class="vr">y</i></sup>”,</b> where <i class="vr">y</i> is the number of places the decimal point had to move.<ul><li>If the original number is <span class="kr">10 or more</span>, make <i class="vr">y</i> <span class="kr">positive</span>.</li><li>If the original number is <span class="kb">less than 1</span>, make <i class="vr">y</i> <span class="kb">negative</span>.</li></ul></li>
 </ol></div></div><!--/prose-->
-      <div class="two"><div class="col"><b>Example 1: Convert 4,500,000 into scientific notation.</b><div id="hop1" style="width:100%"></div><span class="ans-big exl">4,500,000 = 4.5 × 10<sup>6</sup></span><span class="muted exl">The decimal moved 6 places to the left. The number is large, so the exponent is +6.</span></div>
-        <div class="col"><b>Example 2: Convert 0.0000462 into scientific notation.</b><div id="hop2" style="width:100%"></div><span class="ans-big exl">0.0000462 = 4.62 × 10<sup>−5</sup></span><span class="muted exl">The decimal moved 5 places to the right. The number is small, so the exponent is −5.</span></div></div>
+      <div class="two" data-wide="no"><div class="col"><b>Example 1: Convert 4,500,000 into scientific notation.</b><div id="hop1" style="width:100%"></div><span class="ans-big exl">4,500,000 = 4.5 × 10<sup>6</sup></span><span class="muted exl" style="text-wrap:balance">The decimal moved 6 places to the left. The number is large, so the exponent is +6.</span></div>
+        <div class="col"><b>Example 2: Convert 0.0000462 into scientific notation.</b><div id="hop2" style="width:100%"></div><span class="ans-big exl">0.0000462 = 4.62 × 10<sup>−5</sup></span><span class="muted exl" style="text-wrap:balance">The decimal moved 5 places to the right. The number is small, so the exponent is −5.</span></div></div>
     </div>
   </section>
 
@@ -103,8 +103,8 @@
 <li><b>Move the decimal point a number of places equal to the exponent, <i class="vr">y</i>.</b><ul><li>If <i class="vr">y</i> is <span class="kr">positive, move the decimal to the right</span> (the number gets bigger).</li><li>If <i class="vr">y</i> is <span class="kb">negative, move the decimal to the left</span> (the number gets smaller).</li></ul></li>
 <li><b>Fill any empty places with zeros.</b></li>
 </ol></div></div><!--/prose-->
-      <div class="two"><div class="col"><b>Example 3: Convert 7.98 × 10<sup>6</sup> into standard form.</b><div id="hop3" style="width:100%"></div><span class="ans-big exl">7.98 × 10<sup>6</sup> = 7,980,000</span><span class="muted exl">The exponent is +6, so the decimal moved 6 places to the right.</span></div>
-        <div class="col"><b>Example 4: Convert 7.2 × 10<sup>−7</sup> into standard form.</b><div id="hop4" style="width:100%"></div><span class="ans-big exl">7.2 × 10<sup>−7</sup> = 0.00000072</span><span class="muted exl">The exponent is −7, so the decimal moved 7 places to the left.</span></div></div>
+      <div class="two" data-wide="no"><div class="col"><b>Example 3: Convert 7.98 × 10<sup>6</sup> into standard form.</b><div id="hop3" style="width:100%"></div><span class="ans-big exl">7.98 × 10<sup>6</sup> = 7,980,000</span><span class="muted exl" style="text-wrap:balance">The exponent is +6, so the decimal moved 6 places to the right.</span></div>
+        <div class="col"><b>Example 4: Convert 7.2 × 10<sup>−7</sup> into standard form.</b><div id="hop4" style="width:100%"></div><span class="ans-big exl">7.2 × 10<sup>−7</sup> = 0.00000072</span><span class="muted exl" style="text-wrap:balance">The exponent is −7, so the decimal moved 7 places to the left.</span></div></div>
     </div>
   </section>
 
@@ -187,13 +187,15 @@ const pic=(w,h,inner,lab)=>`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${
 const put=(it,x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})">${it.g}</g>`;
 /* hop figure: show a number with arcs from the old decimal position to the new one. All four have the same size and scale */
 function hopFig(chars,from,to,c,label){ /* chars: digits only; from/to: number of digits left of the point; c: red for a positive exponent, blue for a negative one */
-  const n=chars.length, W=330, x0=(W-n*30)/2, X=i=>x0+i*30, Y=84;
-  let s=`<svg class="hop" viewBox="0 0 ${W} 116" role="img" aria-label="${label}">`;
-  chars.split("").forEach((d,i)=>{ s+=T(X(i)+15,Y,d,{fs:30,fw:500,ff:"InterSupSub,Inter,Arial"}); });
-  const dir=to>from?1:-1; let k=0;
-  for(let p=from;p!==to;p+=dir){ k++; const a=X(p), b=X(p+dir), mid=(a+b)/2; s+=`<path d="M${a} ${Y-28}Q${mid} ${Y-56} ${b} ${Y-28}" fill="none" stroke="${c}" stroke-width="2"/><path d="M${b} ${Y-28}l${-dir*7} -5M${b} ${Y-28}l${-dir*2} -8" stroke="${c}" stroke-width="2"/>`+T(mid,Y-48,k,{fs:15,c}); }
-  s+=[[from,"#7b878d"],[to,c]].map(([p,f])=>`<circle cx="${X(p)}" cy="${Y-4}" r="4.500" fill="${f}"/>`).join("");
-  s+=T(X(from),Y+22,"start",{fs:15,c:GRAY})+T(X(to),Y+22,"new",{fs:15,c});
+  const n=chars.length, W=330, D=34, x0=(W-n*D)/2, X=i=>x0+i*D, Y=40, R=21, dir=to>from?1:-1, N=Math.abs(to-from);
+  let s=`<svg class="hop" viewBox="0 0 ${W} 92" role="img" aria-label="${label}">`;
+  chars.split("").forEach((d,i)=>{ s+=T(X(i)+D/2,Y,d,{fs:38,fw:600,ff:"InterSupSub,Inter,Arial"}); });
+  /* the same jumps as in the animation: under the digits, numbered, with one arrowhead where the point ends up */
+  for(let i=0;i<N;i++){ const a=X(from+dir*i), m=i===N-1?.8:1, at=v=>[a+dir*D*v,Y-2+R*Math.sin(Math.PI*v)]; let d="";
+    for(let j=0;j<=14;j++) d+=(j?"L":"M")+at(m*j/14).map(v=>v.toFixed(1)).join(" ");
+    s+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/>`+T(a+dir*D/2,Y+R+17,i+1,{fs:17,c});
+    if(m<1){ const [x,y]=at(.8), an=Math.atan2(R*Math.PI*Math.cos(Math.PI*.8),dir*D)*180/Math.PI; s+=`<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${an.toFixed(1)})" d="M6 0L-6 -6V6Z" fill="${c}"/>`; } }
+  s+=[[from,"#7b878d"],[to,c]].map(([p,f])=>`<circle cx="${X(p)}" cy="${Y-3}" r="4.500" fill="${f}"/>`).join("");
   return s+`</svg>`; }
 A.$("#hop1").innerHTML=hopFig("4500000",7,1,RED,"The decimal point moves 6 places to the left in 4,500,000");
 A.$("#hop2").innerHTML=hopFig("00000462",1,6,BLUE,"The decimal point moves 5 places to the right in 0.0000462");
@@ -230,7 +232,7 @@ A.$("#sun-earth").innerHTML=(()=>{ const S=EQ.sun(), E=EQ.earth(), ks=1.2, ke=.3
     for(let i=0;i<4;i++){ const t=r.getBoundingClientRect().width; if(!w||t<=w) break; e.style.letterSpacing="0"; const fs=parseFloat(getComputedStyle(e).fontSize); e.style.fontSize=Math.max(13,Math.floor(fs*w/t))+"px"; } }); }
   window.addEventListener("resize",fit); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fit);
   function draw(){ const v=view(); A.$("#dh-orig").innerHTML=`<span class="muted" style="font-size:16px;font-family:InterSupSub,Inter;display:block">Starting number:</span> ${withCommas(orig)}`;
-    A.$("#dh-num").innerHTML=`${withCommas(v.left)}<span class="dpt">.</span>${v.right}${k!==0||true?` × 10<sup style="color:#E00000">${k<0?"−"+(-k):k}</sup>`:""}`;
+    A.$("#dh-num").innerHTML=`${withCommas(v.left)}<span class="dpt">.</span>${v.right}${k!==0||true?` × 10<sup style="color:${k>0?RED:k<0?BLUE:INK}">${k<0?"−"+(-k):k}</sup>`:""}`;
     const ok=v.val>=1&&v.val<10;
     if(ok) msg(`✔ That’s scientific notation: one nonzero digit in front of the decimal point. ${withCommas(orig)} = ${v.left}${v.right?"."+v.right:""} × 10<sup>${k<0?"−"+(-k):k}</sup>. ${k>0?"The decimal moved left, so the exponent is positive (a large number).":k<0?"The decimal moved right, so the exponent is negative (a small number).":"No hops needed: the exponent is 0."}`,"good");
     else msg(v.val>=10? "There is more than one digit in front of the decimal point. Hop left." : "The number in front is less than 1. Hop right.",""); fit(); }
