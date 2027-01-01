@@ -241,14 +241,28 @@ function styles(){ if(typeof document==="undefined"||document.getElementById("nm
 /* drawing-ok: small icons for the buttons */
 const IC={undo:'<path d="M8 5 4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',redo:'<path d="m16 5 4 4-4 4"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>',bin:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',par:'<path d="M8.5 4c-3.300 4.500-3.300 11.500 0 16M15.500 4c3.300 4.500 3.300 11.500 0 16"/>',check:'<path d="m5 12.500 4.500 4.500L19 7.500"/>'};
 const ib=(k,l)=>`<button type="button" data-tok class="ldb-ib" data-act="${k}" aria-label="${l}" title="${l}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg></button>`;
+/* numbers and charges take their place while students type, in capitals or not, because a letter in the wrong case is for the student to find.
+   fe2(so4)3 -> fe₂(so₄)₃   SO42-, SO4 2-, SO4-2, SO4^2- -> SO₄²⁻   Fe3+, Fe+3 -> Fe³⁺   CO3 (2-) -> CO₃²⁻. A box here holds one formula, so a sign is always a charge */
+const SB="₀₁₂₃₄₅₆₇₈₉", SP="⁰¹²³⁴⁵⁶⁷⁸⁹", up=t=>t.replace(/\d/g,d=>SP[d]).replace(/\+/g,"⁺").replace(/[-−–]/g,"⁻");
+function live(v){ let t=v.replace(/[₀-₉]/g,c=>SB.indexOf(c)).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+/g,(m,at,all)=>{ const p=[...m].map(c=>c==="⁺"?"+":c==="⁻"?"-":SP.indexOf(c)).join(""); return "^"+p; });
+  let q="", m=t.match(/^(.*[A-Za-z)\]\d])\s*\^([\d+−–-]*)([\d+−–-]*)$/); const low=x=>x.replace(/([A-Za-z)\]])(\d+)/g,(_,a,d)=>a+[...d].map(c=>SB[c]).join(""));
+  const sign=(d,z)=>(d==="1"?"":d)+z;
+  if(m&&m[2]){ t=m[1]; q=m[2]; const f=q.match(/^([+−–-])(\d)$/); const g=q.match(/^(\d)([+−–-])(\d)$/); if(f) q=sign(f[2],f[1]); else if(g){ t+=g[1]; q=sign(g[3],g[2]); } else if(/^1[+−–-]$/.test(q)) q=q[1]; }
+  else if(m=t.match(/^(.*[A-Za-z)\]\d])\s*\^?\(\s*(\d?)([+−–-])(\d?)\s*\)$/)){ t=m[1]; q=sign(m[2]||m[4],m[3]); }
+  else if(m=t.match(/^(.*[A-Za-z)\]\d])\s*([+−–-])(\d)$/)){ t=m[1]; q=sign(m[3],m[2]); }
+  else if(m=t.match(/^(.*[A-Za-z)\]\d])\s+(\d)([+−–-])$/)){ t=m[1]; q=sign(m[2],m[3]); }
+  /* with no space, the last digit is the charge after one element, such as Ca2+, or after another digit, such as SO42-. In NO3-, so4- and NH4+ it counts atoms */
+  else if((m=t.match(/^(.*[A-Za-z)\]\d])\s*([+−–-])$/))&&!/\(\s*\d?$/.test(m[1])){ t=m[1]; q=m[2]; const d=t.match(/\d+$/); if(d&&(d[0].length>1||d[0]==="1"||(q==="+"?/^(?!nh)[a-z][a-z]?\d$/i.test(t)&&!/^[A-Z]{2}/.test(t):/^([a-z]|se|te|as|si|sb)\d$/i.test(t)))){ q=sign(t.slice(-1),q); t=t.slice(0,-1); } }
+  return low(t)+up(q); }
+
 function pad(host,o){ styles(); host.classList.add("ldb","nmb"); const q=o.q, C=of(q.f); if(C.draw&&q.type==="formula") return drawing(host,o,C);
   const nm=q.type==="name", org=C.kind==="organic", ionic=!!q.ions&&C.kind==="ionic", HELP=ionic?`You can write the ions first. Type the whole ${nm?"name":"formula"}, and then press Check.`:nm?"Type the whole name, and then press Check.":"Type the whole formula, and then press Check. Numbers become subscripts as you type.";
-  const box=(k,l,c,fm)=>`<label class="nmb-in">${l}<input type="text" data-k="${k}" class="${c}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="${k==="v"?"done":"next"}" data-nomath ${k==="v"?"data-main":""} ${fm?"":"data-nofmt"}></label>`;
+  const box=(k,l,c,fm)=>`<label class="nmb-in">${l}<input type="text" data-k="${k}" class="${c}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="${k==="v"?"done":"next"}" data-nomath ${k==="v"?"data-main":""} ${fm?"data-live":""} data-nofmt></label>`;
   host.innerHTML=`<div class="ldb-main solo"><div class="ldb-board"><div class="nmb-stage"><div class="nmb-given${nm?"":" words"}">${nm?C.show||sub(q.f):C.name}</div>${ionic?`<div class="nmb-ions">${box("p","Positive ion","i",1)}${box("n","Negative ion","i",1)}</div>`:""}${box("v",nm?"Name":"Formula",nm?"n":"f",!nm)}${org&&NM()?'<button type="button" data-tok class="nmb-how" aria-expanded="false">Name it in steps</button>':""}</div><div class="ldb-ring nmb-ring" role="menu" aria-label="Quick menu" hidden></div><div class="ldb-bar"><div class="ldb-foot" role="status" aria-live="polite"></div><div class="ldb-tools">${ib("undo","Undo")}${ib("redo","Redo")}${ib("bin","Clear")}</div></div></div></div><div class="nmb-steps" hidden></div>`;
   const $=s=>host.querySelector(s), I=[...host.querySelectorAll(".nmb-in input")], main=I[I.length-1], bar=$(".ldb-bar"), foot=$(".ldb-foot"), B=[...$(".ldb-tools").children], read=()=>{ const s={}; I.forEach(i=>{ if(i===main||i.value) s[i.dataset.k]=i.value; }); return s; }, same=(a,b)=>JSON.stringify(a)===JSON.stringify(b), blank=s=>!s.v&&!s.p&&!s.n; let past=[], next=[], last, at=main;
   const quiet=()=>{ bar.className="ldb-bar"; foot.textContent=HELP; I.forEach(i=>i.classList.remove("no","ask","ok")); }, btns=()=>{ B[0].disabled=!past.length; B[1].disabled=!next.length; B[2].disabled=blank(read()); }, fill=s=>I.forEach(i=>{ i.value=s&&s[i.dataset.k]||""; }), fire=()=>{ if(o.onChange) o.onChange(read()); };
   const put=s=>{ fill(s); last=read(); quiet(); btns(); fire(); at.focus({preventScroll:true}); };
-  fill(o.state); last=read(); I.forEach(i=>{ if(i.dataset.nofmt==null&&AS.FMT) AS.FMT.attach(i);
+  fill(o.state); last=read(); I.forEach(i=>{ if(i.dataset.live!=null) i.addEventListener("input",()=>{ const v=i.value, f=live(v), at=i.selectionStart; if(f===v) return; const n=at===v.length?f.length:Math.min(f.length,live(v.slice(0,at)).length); i.value=f; i.setSelectionRange(n,n); });
     i.addEventListener("focus",()=>{ at=i; }); i.addEventListener("input",()=>{ const now=read(); if(same(now,last)) return; past.push(last); if(past.length>200) past.shift(); next=[]; last=now; quiet(); btns(); fire(); });
     i.addEventListener("keydown",e=>{ const z=(e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase(); if(z==="z"||z==="y"){ e.preventDefault(); $(`.ldb-tools [data-act="${z==="y"||e.shiftKey?"redo":"undo"}"]`).click(); return; } if(e.key!=="Enter"||e.isComposing) return; e.preventDefault(); if(e.repeat) return; if(i!==main) I[I.indexOf(i)+1].focus(); else if(o.onEnter) o.onEnter(); });
     /* the cursor stays where the student was typing */ i.addEventListener("mousedown",e=>{ if(e.button===2||e.button===0&&e.ctrlKey){ e.preventDefault(); if(at!==i){ i.focus({preventScroll:true}); i.setSelectionRange(i.value.length,i.value.length); } } }); });
@@ -308,7 +322,7 @@ function quiz(host,sets,o={}){ styles(); const key=o.key||"name-builder", one=!!
 const blankState=s=>!s||!s.v&&!s.p&&!s.n&&!(s.d&&s.d.atoms&&s.d.atoms.length);
 const ask=(host,q,o={})=>quiz(host,[{list:[q.f],type:q.type||"name",ions:q.ions}],Object.assign({one:true,key:"name-"+(q.type||"name")+"-"+q.f,ask:q.ask},o));
 
-AS.NAMES={quiz,ask,pad,grade,build,figure,of,sig,add:K=>{ KINDS.unshift(K); },
+AS.NAMES={live,quiz,ask,pad,grade,build,figure,of,sig,add:K=>{ KINDS.unshift(K); },
   /* real compounds, from easier to harder. Every one is used in both directions */
   SETS:[
    {name:"Ionic",ions:true,list:["NaCl","MgO","CaCl2","K2O","AlCl3","Na2S","BaF2","ZnS","Li3N","AgBr","Mg3N2","Al2O3"]},
