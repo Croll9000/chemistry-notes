@@ -1035,6 +1035,7 @@ These drawings are seen from a little above. In a flat setup, use the side view:
 - Evaporating dish: `evapDish({side: true})`
 - Weighing boat: `weighBoat({side: true})`
 - Clay triangle: `clayTriangle({side: true})`
+- Block seen straight from the side: `sideBlock()` (also `{c: "metal"}`)
 
 ## Hands
 
