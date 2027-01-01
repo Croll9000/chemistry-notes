@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="site.css?v=b87ee67849">
 <link rel="stylesheet" href="folds.css?v=34414a959f">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
+<link rel="stylesheet" href="lewis-builder.css?v=45c4422d07">
 </head>
 <body>
 <style>
@@ -188,11 +189,9 @@
     </div>
   </section>
 
-<p class="bridge">Rank four photons from highest to lowest energy. Drag each one into a slot on the energy ladder.</p>
-
   <section class="lab" id="rank">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Ranking Photons by Energy</h3></div>
-    <div id="rank-host"></div>
+    <div class="lab-b" id="rank-host"></div>
   </section>
 
   <section class="lab" id="vocab">
@@ -220,35 +219,6 @@ A.$("#en-art").innerHTML=`<div class="en-w"><div class="en-g" data-nokeep><div c
 A.$("#em-chart").innerHTML=A.emSpectrum();
 A.EMClickGame(A.$("#emg-host"));
 
-/* energy ranking: drag 4 photons onto an energy ladder */
-(function(){
-  const ITEMS=[["Radio wave",0],["Microwave",1],["Infrared",2],["Red light",3],["Green light",4],["Violet light",5],["Ultraviolet",6],["X-ray",7],["Gamma ray",8]];
-  const WL=[["λ = 1.0 × 10¹ m",0],["λ = 1.0 × 10⁻³ m",2],["λ = 7.0 × 10⁻⁷ m",4],["λ = 5.0 × 10⁻⁷ m",5],["λ = 1.0 × 10⁻⁸ m",6],["λ = 1.0 × 10⁻¹⁰ m",7]];
-  const g=A.Game(A.$("#rank-host"),{how:"Drag each photon onto a rung of the ladder, highest energy at the top (or tap a photon, then tap a rung). Then press Check."});
-  let kind="names";
-  g.seg("Photons",[["names","By type"],["wl","By wavelength"]],kind,v=>{ kind=v; setup(); });
-  g.button("Check order",()=>check()); g.button("New set",()=>setup(),"ghost");
-  const wrap=A.h("div",{style:"display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;align-items:start"});
-  const pool=A.h("div",{class:"dd-pool",style:"flex-direction:column;align-items:stretch"});
-  const ladder=A.h("div",{style:"display:grid;grid-template-columns:60px minmax(0,1fr);gap:8px"});
-  wrap.append(pool,ladder); g.stage.appendChild(wrap);
-  ladder.innerHTML=`<div style="grid-row:1/5;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4px 0"><b style="font-size:12px;color:var(--red-t);text-align:center;line-height:1.1">Highest<br>energy</b><svg width="26" height="100%" viewBox="0 0 26 200" preserveAspectRatio="none" style="flex:1;margin:6px 0"><defs><linearGradient id="lad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e00000"/><stop offset="1" stop-color="#0070C0"/></linearGradient></defs><path d="M13 0L24 16H17V200H9V16H2z" fill="url(#lad)"/></svg><b style="font-size:12px;color:var(--blue-t);text-align:center;line-height:1.1">Lowest<br>energy</b></div>`+[1,2,3,4].map(i=>`<div class="dd-slot" data-r="${i}" style="min-height:52px;gap:8px;padding:4px 8px"><span style="font-weight:800;color:var(--body);font-size:13px;min-width:18px">${i}</span><span class="dd-body" style="flex:1;display:flex"></span></div>`).join("");
-  let dd, set;
-  function setup(){
-    const src=kind==="names"?ITEMS:WL;
-    set=A.shuffle(src).slice(0,4);
-    dd=A.DragDrop({root:g.root,pool,mode:"later",targets:A.$$(".dd-slot",ladder).map(el=>({el,id:el.dataset.r})),cards:set.map(([t,e],i)=>({id:"p"+i,html:`<span style="font-weight:700">${t}</span>`,key:e})),onChange:()=>g.msg("")});
-    A.$$(".dd-slot",ladder).forEach(s=>s.classList.remove("filled")); g.fresh(); g.msg("");
-  }
-  function check(){
-    if(dd.remaining()){ g.msg(`Place all 4 photons on the ladder first.`); return; }
-    const order=set.slice().sort((a,b)=>b[1]-a[1]).map(x=>x[1]);
-    let ok=0; dd.mark((c,where)=>{ const r=order[+where-1]===c.key; if(r) ok++; return r; });
-    if(ok===4){ g.win(); g.msg("✔ Correct order. Shorter wavelength and higher frequency mean higher energy.","good"); }
-    else { g.lose(); g.msg(`${ok} of 4 in the right place. `+(g.tries>=2? `From highest to lowest energy: ${set.slice().sort((a,b)=>b[1]-a[1]).map(x=>kind==="names"?x[0].toLowerCase().replace("x-ray","X-ray"):x[0].slice(4)).join(", ")}. The wavelength gets longer from the first to the last.` : "Red ones are on the wrong rung. Remember: the shorter the wavelength, the higher the energy."),"bad"); }
-  }
-  setup();
-})();
 
 A.VocabCheck(A.$("#vc-host"),[{s:"All types of light arranged by wavelength form the electromagnetic ___.",a:"spectrum"},{s:"The type of light with the highest energy is ___ rays.",a:"gamma"},{s:"Warm objects give off ___ radiation.",a:"infrared"},{s:"The type of light that causes sunburn is ___ light.",a:"ultraviolet"}]);
 A.QSet(A.$("#qs"),[
@@ -264,6 +234,10 @@ A.QSet(A.$("#qs"),[
 
 })();</script>
 <script src="light-types.js?v=f62e7917d9"></script>
+<script src="builder-shell.js?v=0"></script>
+<script src="sort-builder.js?v=0"></script>
+<script src="card-activities.js?v=0"></script>
+<script>AS.SORT.quiz(document.getElementById("rank-host"),AS.SORT.SETS["emspectrum"],{key:"cards-emspectrum"});</script>
 <script>AS.U3.addSources("emspectrum");AS.completion(document.querySelector(".wrap"),"emspectrum");AS.chrome("emspectrum");</script>
 </body>
 </html>

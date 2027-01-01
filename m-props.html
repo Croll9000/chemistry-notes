@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="site.css?v=b87ee67849">
 <link rel="stylesheet" href="folds.css?v=34414a959f">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
+<link rel="stylesheet" href="lewis-builder.css?v=45c4422d07">
 </head>
 <body>
 <style>
@@ -102,7 +103,7 @@
 
   <section class="lab" id="propsort">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Physical or Chemical Property?</h3></div>
-    <div id="ps-host"></div>
+    <div class="lab-b" id="ps-host"></div>
   </section>
 
   <div class="part" id="p2" data-short="Intensive & extensive"><div class="pn"><small>Part</small><span>2</span></div><h2>Intensive and Extensive Properties</h2></div>
@@ -186,25 +187,6 @@ A.$("#cu-art").innerHTML=`<div class="cu-cmp"><div style="display:flex;gap:26px;
   fig(`<rect x="34" y="12" width="36" height="36" transform="rotate(45 52 30)" fill="#fff" stroke="#e00000" stroke-width="4"/><circle cx="52" cy="38" r="8" fill="none" stroke="#1b2328" stroke-width="3"/><path d="M52 30c-8-6-2-12 0-18 4 6 8 9 4 16" fill="#1b2328"/><path d="M38 46h28" stroke="#1b2328" stroke-width="3"/>`,"Oxidizer (helps other things burn)")].join("");
 })();
 
-/* ---------- property sort ---------- */
-(function(){
-  const CARDS=[["Color","p"],["Density","p"],["Melting point","p"],["Boiling point","p"],["Electrical conductivity","p"],["Solubility in water","p"],["Mass","p"],["Texture","p"],["Flammable","c"],["Reacts with acid","c"],["Corrosive","c"],["Rusts in moist air","c"],["Inert (does not react)","c"],["Reacts violently with water","c"]];
-  let placed=0; const total=CARDS.length;
-  const g=A.Game(A.$("#ps-host"),{how:"Drag each property into the right box, or tap a card and then tap a box.",scoreText:()=>`${placed} of ${total} sorted`});
-  g.button("Start over",()=>setup(),"ghost");
-  const pool=A.h("div",{class:"dd-pool"}), bins=A.h("div",{class:"dd-bins"});
-  g.stage.append(pool,bins);
-  bins.innerHTML=[["p","Physical property","observed without changing the substance"],["c","Chemical property","describes how it reacts"]].map(([k,t,s])=>`<div class="dd-bin" data-k="${k}"><h4>${t}<span class="muted" style="font-weight:600;font-size:14px">(${s})</span></h4><div class="dd-body" style="display:flex;flex-wrap:wrap;gap:5px"></div></div>`).join("");
-  function setup(){
-    placed=0; A.$$(".dd-body",bins).forEach(b=>b.innerHTML=""); g.paint();
-    A.DragDrop({root:g.root,pool,mode:"immediate",targets:A.$$(".dd-bin",bins).map(el=>({el,id:el.dataset.k})),
-      cards:A.shuffle(CARDS).map(([t,k],i)=>({id:"c"+i,html:t,key:k})),
-      accept:(c,bin)=> c.key===bin ? true : "wrong",
-      onPlace:(c,bin,ok)=>{ const t=A.h("div",{},c.html).textContent; if(ok){ placed++; g.paint(); g.msg(placed===total?"✔ All sorted!":`✔ ${t}: ${c.key==="p"?"you can measure it without making a new substance.":"you only see it when the substance reacts and changes."}`,"good"); } else g.msg(`Ask: to observe “${t.toLowerCase()}”, would the substance have to react and become something new?`,"bad"); }});
-    g.msg("");
-  }
-  setup();
-})();
 
 A.VocabCheck(A.$("#vc-host"),[{"s": "A characteristic observed without changing the identity of a substance is a ___.", "a": "physical property"}, {"s": "A characteristic that describes how a substance reacts is a ___.", "a": "chemical property"}, {"s": "A property that does not depend on the size of the sample is an ___.", "a": "intensive property"}, {"s": "A property that depends on the size of the sample is an ___.", "a": "extensive property"}]);
 A.QSet(A.$("#qs"),[
@@ -218,6 +200,10 @@ A.QSet(A.$("#qs"),[
 ],{id:"prp",title:"Regents-Style Questions"});
 
 })();</script>
+<script src="builder-shell.js?v=0"></script>
+<script src="sort-builder.js?v=0"></script>
+<script src="card-activities.js?v=0"></script>
+<script>AS.SORT.quiz(document.getElementById("ps-host"),AS.SORT.SETS["m-props"],{key:"cards-m-props"});</script>
 <script>AS.U3.addSources("m-props");AS.completion(document.querySelector(".wrap"),"m-props");AS.chrome("m-props");</script>
 </body>
 </html>
