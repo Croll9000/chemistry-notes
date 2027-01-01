@@ -13955,6 +13955,8 @@ function nums(root){ if(!root.closest("[data-nums]")){ root.querySelectorAll("[d
    L.forEach(n=>{ if(Array.isArray(n)){ n=n[0]; s+=NO; M.push(null); } const e=n.parentElement, off=e.closest(NU.SKN), up=e.closest("sup"), dn=e.closest("sub,.ssup"); if(off){ s+=NO; M.push(null); return; } if(up&&b.contains(up)){ s+=SUP; M.push(null); } else if(dn&&b.contains(dn)){ s+=SUB; M.push(null); } for(let i=0;i<n.data.length;i++) M.push([n,i]); s+=n.data; });
    const C=[], H=NU.find(s); H.forEach(([a,z])=>{ for(let i=a;i<z;i++) if(M[i]) C.push(M[i]); });
    const P=new Map(); C.forEach(([n,i])=>{ const q=P.get(n)||[]; const l=q[q.length-1]; if(l&&l[1]===i) l[1]++; else q.push([i,i+1]); P.set(n,q); });
+   /* in a flex box, the words and the value must stay one item */
+   P.forEach((q,n)=>{ const h=n.parentElement; if(/flex|grid/.test(getComputedStyle(h).display)&&(q.length>1||q[0][1]-q[0][0]<n.data.trim().length)){ const w=document.createElement("span"); n.before(w); w.append(n); } });
    P.forEach((q,n)=>q.reverse().forEach(([i,j])=>{ const r=document.createRange(); r.setStart(n,i); r.setEnd(n,j); const e=document.createElement("span"); e.className="fm-n"; e.append(r.extractContents()); r.insertNode(e); })); }); }
 A.fmtNums=nums;
 /* the same for a label in a picture: A.numT(x,y,text,{…}) is L.T with its values in the math font. A label that is only a number on a scale keeps {ax:true} */
