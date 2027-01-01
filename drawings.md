@@ -938,7 +938,9 @@ These also give `parts` (pieces that can move by themselves) and `pts` (named po
 - Chloroplast from above: `chloroplastTop()`
 - Mitochondrion from above: `mitochondrionTop()`
 - Red blood cell of a bird: `birdBloodCell()`
-- DNA wound around proteins: `dnaBeads()`
+- DNA wound around proteins: `dnaBeads()`, from farther away: `dnaBeads({far: true})`
+- Blood vessel of a bird, cut open: `bloodVesselCells()`, a piece that is 0.1 mm long: `bloodVesselCells({long: 600})`
+- Emperor penguin, 1 meter tall: `penguin()`
 - Knife switch with its lever at any angle: `knifeSwitch({angle: 15})`
 
 ## Vehicles
