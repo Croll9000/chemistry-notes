@@ -969,6 +969,7 @@ Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecu
 - Chemical reactor: `chemReactor()`
 - City with clean air: `smogCity({smog: 0})`
 - City with smog: `smogCity()`
+- Classroom with a thermometer: `classroom({t: 21})` (`t` = the temperature in °C, from 15 to 27)
 - Coal power plant: `coalPlant()`
 - Cooling tower: `coolingTower()`
 - Crystal tower: `crystalTower()`

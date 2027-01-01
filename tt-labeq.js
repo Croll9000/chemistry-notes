@@ -11766,6 +11766,38 @@ art("twoThermometers",360,432,(o={})=>{ const A0=-273.15, LO=Math.max(A0,o.min==
   g+=tube(XC,-1,0,"°C",RD)+tube(XK,1,273.15,"K",BL);
   return {g,more:k=>({yAt:c=>Y(c)*k,level:lv*k,x0:L*k,x1:R*k})}; });
 
+/* the front of a classroom with a thermometer on the wall, and a close-up of the thermometer, seen from the back of the room in one-point perspective (the back wall is 7 m away and 72 units are 1 m there; q(x, y, z) is a point in meters, and every line that runs away from us meets at VX, VY): the blackboard, the front panel of the teacher's desk, and a row of student desks with the backs of their chairs.
+   t = the temperature in °C, 15 to 27 (21). more: lens = [x, y, r] of the close-up, level = the top of the red liquid */
+EQ.classroom=EQ.classroom||(()=>({g:"",w:540,h:340}));
+art("classroom",540,340,(o={})=>{ const t=Math.max(15,Math.min(27,o.t==null?21:+o.t)), FY=226, VX=262, VY=89, q=(x,y,z)=>{ const k=504/z; return [VX+x*k,VY+(1.9-y)*k]; }, Q=(...A)=>"M"+A.map(v=>q(...v).map(F).join(" ")).join("L")+"Z", WD=["#f0b25e","#dc9440","#a8642a"], DW=["#c98445","#a5622a","#74401a"], RM="M17 3H523Q537 3 537 17V323Q537 337 523 337H17Q3 337 3 323V17Q3 3 17 3Z";
+  let g=b(0,0,540,FY,0,"#ffe6a3",0)+b(0,162,540,FY-162,0,"#8fd3c6",0)+b(-5,157,550,9,0,"#ffffff",1.100)+b(-5,FY-9,550,10,0,"#ffffff",1.100)+b(0,FY,540,120,0,"#d8b48a",0)+l(Array.from({length:19},(_,i)=>{ const x=(i-9)*.5, A=q(x,0,7), B2=q(x,0,3); return `M${F(A[0])} ${F(A[1])}L${F(B2[0])} ${F(B2[1])}`; }).join("")+[[-3.5,6.2],[-2.5,4.6],[-2,5.6],[-1.5,4],[-1,6.4],[-.5,4.6],[0,5.5],[.5,4.1],[1,6.2],[1.5,4.9],[2,5.8],[2.5,4.5],[3,6.3],[-3,5.2],[-2,3.8],[1,3.9]].map(([x,z])=>{ const A=q(x,0,z), B2=q(x+.5,0,z); return `M${F(A[0])} ${F(A[1])}H${F(B2[0])}`; }).join(""),"#b98d5c",1.500)+l(`M0 ${FY}H540`,INK,3.400);
+  /* a wooden window with six panes */
+  g+=b(18,18,76,108,3,WD[1],1.350)+clip("M26 26H86V118H26Z",b(26,26,60,92,0,"#7fd0fb",0)+e(41,46,10,5,"#ffffff",0)+e(46,41,6,5,"#ffffff",0)+e(73,62,8,4,"#ffffff",0)+p("M26 98Q42 82 58 96Q72 84 86 94V118H26Z","#4cc25a",0))+b(26,26,60,92,1,"none",1.100)+[56.500,87].map(y=>b(26,y-2,60,4,0,WD[0],.9)).join("")+b(53.500,26,5,92,0,WD[0],.9)+b(12,122,88,9,3,WD[0],1.250);
+  /* the blackboard with its chalk tray */
+  g+=b(112,18,168,98,4,DW[0],1.350)+b(121,27,150,80,2,"#2f4a40",1.100)+p("M125 31H190L150 103H125Z","#3a5a4e",0)+TX(196,68,"Chemistry",26,"#ffffff",800)+l("M152 82Q174 76 198 81T240 79","#ffd84d",3.600)+b(132,112,128,8,2,DW[1],1.150)+b(146,108,15,4.500,2,"#ffffff",.8)+b(166,108,15,4.500,2,"#ffd84d",.8)+b(216,104,26,8.500,2,"#7c8894",.9);
+  /* the thermometer on the wall, between the board and the close-up */
+  const tx=305, ty=54; g+=b(tx-9,ty,18,60,5,"#ffffff",1.300)+l(`M${tx} ${ty+10}V${ty+44}`,"#b9d3e6",5)+l(`M${tx} ${ty+27}V${ty+46}`,"#e02b2b",3.600)+e(tx,ty+48,5,5,"#e02b2b",1);
+  /* the teacher's desk: its front panel faces the class, and the drawers are on the other side */
+  const TY=F(q(0,.75,6.2)[1]), DX=-1.690, DZ=5.9, A=q(DX,.75,DZ), E2=q(DX+1.740,0,DZ), dw=E2[0]-A[0], dy=E2[1]-A[1];
+  g+=b(F(A[0]+8),F(A[1]+8),F(dw-16),F(dy-8),3,WD[1],1.350)+b(F(A[0]+10),F(A[1]+9),F(dw-20),8,0,WD[2],0)+b(F(A[0]+22),F(A[1]+23),F(dw-44),F(dy-33),3,WD[0],1.050)+p(Q([DX,.75,DZ+.6],[DX+1.740,.75,DZ+.6],[DX+1.740,.75,DZ],[DX,.75,DZ]),"#ffd08a",1.300)+b(F(A[0]),F(A[1]-.5),F(dw),9,2,WD[1],1.300);
+  const ON=(r,x,k,ft)=>`<g transform="translate(${F(x-r.w*k/2)} ${F(TY-ft*k)}) scale(${k})">${r.g}</g>`, BS=EQ.bookStack(), FL=EQ.flask({fill:.45,w:44,marks:false});
+  g+=ON(BS,150,.46,BS.foot)+ON(EQ.apple(),200,.36,90.500)+ON(FL,252,1,FL.base[1]);
+  /* one row of student desks with the backs of their chairs. Every part is placed in meters, so all desks share the one vanishing point */
+  /* bx = one box in meters: the front, the top, and the side that faces the middle of the room */
+  const LG="#6d7b8a", bx=(x0,x1,y0,y1,z0,z1,cf,ct,cs,sw)=>{ const X=x1<0?x1:x0>0?x0:null, A=q(x0,y1,z0), B2=q(x1,y0,z0);
+    return (X==null?"":p(Q([X,y1,z0],[X,y1,z1],[X,y0,z1],[X,y0,z0]),cs,sw))+(ct?p(Q([x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0]),ct,sw):"")+b(F(A[0]),F(A[1]),F(B2[0]-A[0]),F(B2[1]-A[1]),.8,cf,sw); };
+  const SD=(x,C)=>{ const z=4.1, d=.55, h=.53, c=4.02, R0=q(x-.24,.82,c), R1=q(x+.24,.5,c), LD="#4b5867", leg=(X,Z,y,w,e)=>bx(X-w/2,X+w/2,0,y,Z,Z+e,LG,null,LD,.850), pr=(f)=>x>0?f(1)+f(-1):f(-1)+f(1), X=x<0?x+.24:x-.24;
+    return pr(u=>leg(x+u*(h-.06),z+d-.15,.7,.06,.15))+pr(u=>leg(x+u*(h-.06),z+.03,.7,.06,.15))+bx(x-h,x+h,.68,.75,z,z+d,WD[1],"#ffd08a",WD[2],1.300)
+      +pr(u=>leg(x+u*.19,c+.28,.42,.055,.14))+pr(u=>leg(x+u*.19,c+.03,.4,.055,.14))+bx(x-.23,x+.23,.4,.45,c,c+.42,C[2],C[1],C[2],1.200)
+      +(x?p(Q([X,.79,c],[X,.79,c+.15],[X,.53,c+.15],[X,.53,c]),C[2],1.350):"")+BR(F(R0[0]),F(R0[1]),F(R1[0]-R0[0]),F(R1[1]-R0[1]),x?5:9,C,1.350,3,5)+b(F((R0[0]+R1[0])/2-10),F(R0[1]+7),20,5.500,2.700,C[2],.9); };
+  g+=SD(-1.390,["#7db6ff","#2f7de1","#1d4f99"])+SD(1.390,["#7db6ff","#2f7de1","#1d4f99"])+SD(0,["#ff8a80","#e8352e","#a81c1c"]);
+  /* the close-up */
+  const LX=430, LY=112, LR=98, sy=v=>LY-(v-21)*10, CL=`M${LX-LR} ${LY}A${LR} ${LR} 0 1 1 ${LX+LR} ${LY}A${LR} ${LR} 0 1 1 ${LX-LR} ${LY}Z`, CN=`M${tx+10} ${ty+2}L${LX-62} ${LY-70}V${LY+70}L${tx+10} ${ty+58}Z`;
+  g+=`<path fill-opacity=".6" d="${CN}" fill="#ffffff"/>`+l(`M${tx+10} ${ty+2}L${LX-62} ${LY-70}M${tx+10} ${ty+58}L${LX-62} ${LY+70}`,INK,2.400);
+  let k=""; for(let v=11;v<=31;v++) k+=`M${LX+10} ${F(sy(v))}h${v%5?11:20}`;
+  g+=clip(CL,b(LX-110,LY-110,220,220,0,"#ffffff",0)+b(LX-28,LY-150,28,300,0,"#dff1fc",1.250)+b(LX-20,sy(t),12,300,0,"#e02b2b",1)+l(k,INK,2.400)+[15,20,25].map(v=>TX(LX+50,sy(v)+8,String(v),23,INK,800)).join("")+TX(LX-60,LY-28,"°C",25,INK,800))+p(CL,"none",1.900);
+  return {g:clip(RM,g)+p(RM,"none",1.350),more:k=>({lens:[LX*k,LY*k,LR*k],level:sy(t)*k})}; });
+
 /* New York State from real coordinates (U.S. Census Bureau boundaries). 0.52 units are 1 km. New York City and Albany are 217 km apart in a straight line.
    line: a straight line between the two cities. scale = false: without the 100 km bar. labels = false: without words.
    more: nyc, albany = the two cities, km = the length of 1 km */
