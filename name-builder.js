@@ -1,5 +1,5 @@
 /* Naming and Formula Builder. Students write the name of a compound from its formula, or the formula from its name. Everything is typed.
-   Load after site.js, with lewis-builder.css. It looks and works like the Lewis Dot Diagram Builder.
+   Load after site.js, with lewis-builder.css. Organic questions also need lewis-builder.js, organic-builder.js and naming.js, with organic-builder.css, naming.css and work.css. It looks and works like the Lewis Dot Diagram Builder.
 
    AS.NAMES.quiz(host, sets, {key})            numbered questions with a menu of sets and both directions. sets: [{name:"Ionic", list:["NaCl", ...]}, ...]
    AS.NAMES.ask(host, question, {key, onCheck})   one question, for a lab or a Learning Check
@@ -9,15 +9,17 @@
    AS.NAMES.of("Fe2O3")                        what the builder knows about a compound: {kind, f, name, ...}
 
    A question is {type:"name", f:"Fe2O3"} (the formula is given) or {type:"formula", f:"Fe2O3"} (the name is given). f is always the formula.
-   A state is {v:"what the student typed"}.
+     An acid has (aq) after its formula: "HCl(aq)".   An organic molecule is org: and its SMILES: "org:CC(O)C". Its structure is given or drawn
+     ions:true   adds 2 boxes where students can write the ions and their charges first. They may stay empty. Don't use it when the question is whether a compound is ionic
+   A state is {v:"what the student typed", p:"positive ion", n:"negative ion"}, or {d:drawing} when students draw.
    When builder-shell.js is loaded first, both types also work in AS.SHELL.quiz and in homework.
 
-   TO ADD ANOTHER KIND, such as acids or organic molecules: AS.NAMES.add({is, of, name, formula, work}).
+   TO ADD ANOTHER KIND, such as hydrates: AS.NAMES.add({is, of, name, formula, work}).
      is(f)            true when this kind reads f
      of(f)            {kind, f, name, show}. show: the HTML that is given instead of the formula, such as a drawing
      name(C, text)    grades a name, and formula(C, text) grades a formula. Both return the same as grade
      work(C)          the lines of work for the answer card
-   Organic names should come from AS.ORG and AS.NAMING (naming.js), which already have the rules. */
+   Organic names, rules and steps come from AS.ORG and AS.NAMING (naming.js), and the drawing board is AS.ORG.Builder. */
 (function(){
 "use strict";
 const AS=window.AS=window.AS||{}; if(AS.NAMES) return;
@@ -139,87 +141,153 @@ const COVALENT={
   names:C=>{ const a=C.n>1?[prefixed(C.n,EL[C.x]),PRE[C.n]+EL[C.x]]:[EL[C.x]], b=[prefixed(C.k,IDE[C.y]),PRE[C.k]+IDE[C.y]]; return a.flatMap(x=>b.map(y=>x+" "+y)); },
   work:C=>[`${cap(EL[C.x])} and ${EL[C.y]} are both nonmetals, so the name uses prefixes.`,`${atoms(C.n,C.x)}: ${C.n>1?C.name.split(" ")[0]:`${EL[C.x]}, with no prefix`}`,`${atoms(C.k,C.y)}: ${C.name.split(" ")[1]}`,`<b>${sub(C.f)}</b> is <b>${C.name}</b>.`] };
 
+/* ================= acids ================= */
+const ACIDS={HF:"hydrofluoric",HCl:"hydrochloric",HBr:"hydrobromic",HI:"hydroiodic",H2S:"hydrosulfuric",HNO3:"nitric",HNO2:"nitrous",H2SO4:"sulfuric",H2SO3:"sulfurous",H3PO4:"phosphoric",H2CO3:"carbonic",HC2H3O2:"acetic",HClO:"hypochlorous",HClO2:"chlorous",HClO3:"chloric",HClO4:"perchloric"};
+const acidOf=w=>Object.keys(ACIDS).find(k=>ACIDS[k]===w), hyd=v=>{ v=v.replace(/^(CH3COO|CH3CO2)H$/,"H$1"); const m=/^H(\d*)(.+)$/.exec(v); if(!m) return null; const a=NEG().find(([k,w])=>m[2]===w||m[2]===`(${w})`); return a?{n:+(m[1]||1),a:a[0],par:m[2][0]==="("}:null; };
+const ACID={
+  is:f=>/\(aq\)$/.test(f)&&f.slice(0,-4) in ACIDS,
+  of(f){ const c=f.slice(0,-4), h=hyd(c); return {kind:"acid",f,core:c,n:h.n,a:h.a,qa:POLY[h.a]?POLY[h.a][0]:MONO[h.a],name:ACIDS[c]+" acid"}; },
+  rule(C){ const n=ionName(C.a); return /ide$/.test(n)?`A negative ion that ends in -ide gives hydro-, then -ic acid.`:/ate$/.test(n)?`A negative ion that ends in -ate gives an acid that ends in -ic.`:`A negative ion that ends in -ite gives an acid that ends in -ous.`; },
+  formula(C,v){ const h=hyd(v), L=`${ACID.rule(C)} This acid has the ${ionName(C.a)} ion, ${ion(C.a,C.qa)}.`, bal=`Each hydrogen ion is ${ion("H",1)}, and ${ionName(C.a)} is ${ion(C.a,C.qa)}.`;
+    if(!h){ const S=syms(v), need=syms(C.core), odd=S.find(s=>!need.includes(s)); if(!S.includes("H")) return no("The formula of an acid has hydrogen in it.","Hydrogen is written first."); if(odd) return no(`${odd} is the symbol for ${EL[odd]}, which is not in this acid.`,L); return v[0]!=="H"?no("Hydrogen is written first in the formula of an acid.",L):no("The formula of the negative ion is not right.",L); }
+    if(h.a!==C.a){ const q=POLY[h.a]?POLY[h.a][0]:MONO[h.a], k=Object.keys(ACIDS).find(x=>hyd(x).a===h.a); return no(`${ion(h.a,q)} is ${ionName(h.a)}${k?`, which is in ${ACIDS[k]} acid`:""}.`,L); }
+    if(h.n!==C.n) return no("The charges do not add up to zero with this number of hydrogen ions.",bal); if(h.par) return almost("Parentheses are only needed when there is more than 1 of a polyatomic ion."); return yes(`${C.n>1?`${C.n} ${ion("H",1)} ions cancel`:`1 ${ion("H",1)} ion cancels`} the charge of ${ion(C.a,C.qa)}.`); },
+  name(C,t){ const want=ACIDS[C.core], n=ionName(C.a), L=`The negative ion is ${n}, ${ion(C.a,C.qa)}. ${ACID.rule(C)}`, w=t.replace(/ ?\bacid\b ?/,"").trim();
+    if(w===want||C.a==="C2H3O2"&&w==="ethanoic") return /\bacid$/.test(t)?yes(ACID.rule(C)):almost("The name of an acid ends with the word acid.");
+    if(/^(di|tri)?hydrogen /.test(t)) return no("The (aq) shows that this compound is dissolved in water, so it is named as an acid.",L);
+    const all=Object.values(ACIDS), other=acidOf(w); if(other) return no(`${cap(w)} acid is ${sub(other)}.`,L);
+    if(w.replace(/ /g,"")===want) return almost("Check the spaces in the name."); if(all.every(x=>x===want||dist(w,x)>dist(w,want))&&dist(w,want)<=(want.length>8?2:1)) return almost("Check the spelling of the acid.");
+    if(/^hydro/.test(w)&&POLY[C.a]) return no("Hydro- is only for an acid with a negative ion that ends in -ide.",L);
+    if(!/^hydro/.test(w)&&!POLY[C.a]) return no("The beginning of the name is not right.",L); if(w===n||w===`hydro${n}`) return no("The name of the negative ion changes in the name of an acid.",L);
+    return no("This name does not match the negative ion in the acid.",L); },
+  work:C=>[`The negative ion is ${ion(C.a,C.qa)}, ${ionName(C.a)}.`,ACID.rule(C),`The charges cancel: ${C.n}(+1) + 1(−${-C.qa}) = 0`,`<b>${sub(C.f)}</b> is <b>${C.name}</b>.`] };
+
+/* ================= organic molecules: the rules, pictures and steps of naming.js ================= */
+const ORG=()=>AS.ORG, NM=()=>AS.NAMING, COUNT=["","one carbon","two carbons","three carbons","four carbons","five carbons","six carbons","seven carbons","eight carbons","nine carbons","ten carbons"], STEMS=/meth(?!yl|oxy)|eth(?!yl|oxy|er)|prop(?!yl)|but(?!yl)|pent|hex|hept|oct|non|dec/;
+const ENDS={acid:"an organic acid, and its name ends in -oic acid",ester:"an ester, and its name ends in -oate",amide:"an amide, and its name ends in -amide",ald:"an aldehyde, and its name ends in -al",ketone:"a ketone, and its name ends in -one",alcohol:"an alcohol, and its name ends in -ol",amine:"an amine, and its name ends in -amine"};
+const ORGANIC={
+  is:f=>f.startsWith("org:"),
+  of(f){ const smi=f.slice(4), Q=NM().look(smi); return {kind:"organic",f,smi,Q,name:Q.name,show:NM().pic(Q.m,{L:50,fs:18,aria:"The molecule to name"}),draw:true}; },
+  name(C,t,raw){ const Q=C.Q, P=NM().parts, a=P.tidy(raw), b=P.tidy(Q.name), sq=x=>x.replace(/[\s,-]/g,""), who=P.WHO[Q.cls], stemOf=x=>(x.match(STEMS)||[])[0], num=x=>(x.match(/\d+/g)||[]).sort().join();
+    if(NM().same(raw,Q.name,Q.cls)) return yes(Q.cls==="ester"?"The -yl part is the chain on the oxygen, and the other part has the C=O.":Q.cls==="ether"?"Both chains on the oxygen are named.":`The parent chain has ${COUNT[Q.path.length]}.`);
+    if(sq(a)===sq(b)||sq(a)===sq(P.tidy(ORG().altName(Q.name)))) return almost("Commas go between numbers, and hyphens go between a number and a word.");
+    if(Q.cls==="ether"){ const G=P.groups(a.replace(/ether/,"")).L.map(x=>x.trim()).sort().join(), W=Q.sides.map(s=>s.name).sort().join(); return !/ether$/.test(a)?no("The last word of the name tells what kind of molecule this is.","There is an O between two carbons, so this is an ether."):G!==W?no("Check the chains on the two sides of the oxygen.","Each chain ends in -yl. Count the carbons in each one."):no("The parts are right, but they are not put together correctly.","Use di- when both chains are the same."); }
+    if(Q.cls==="ester"){ const [x,y]=a.split(" "); if(!y) return no("The name of an ester has two words.","The first word is the chain on the –O–, and it ends in -yl."); if(!/oate$/.test(y)) return no("The ending of the name does not fit this molecule.",`This is ${ENDS.ester}.`); if(y!==Q.parent) return no("Check the chain that has the C=O.","Count its carbons, and include the carbon of the C=O."); return no("Check the chain on the other side of the –O–.","Count its carbons, and end its name in -yl."); }
+    const core=a.replace(P.GRP,"").replace(/[\d,-]/g,"").replace(/^(di|tri)(?=[a-z])/,"").trim(), st=stemOf(core), G=P.groups(a), W=P.groups(b), names=g=>g.L.map(x=>x.replace(/^\d*\s/,"")).sort().join();
+    if(!st) return no("The name has no parent chain that matches the number of carbons.",`Find the longest chain of carbons${who&&Q.cls!=="halide"?` with the ${who}`:""}, and count it.`);
+    if(st!==Q.stem) return no(`${cap(st)}- means ${COUNT[ORG().PRE.indexOf(st)]}, which does not match the parent chain.`,`Find the longest chain of carbons${who&&Q.cls!=="halide"?` with the ${who}`:""}. It can turn a corner.`);
+    const tail=x=>x.replace(st,""); if(core!==P.tidy(Q.parent)){ if(dist(tail(core),tail(Q.parent))===1&&!/^(an|en|yn)(e|ol|al|one|amine|amide|oic acid)?$/.test(tail(core))) return almost("Check the spelling of the ending."); return no("The ending of the name does not fit this molecule.",ENDS[Q.cls]?`This is ${ENDS[Q.cls]}.`:"Use -ane for only single bonds, -ene for a double bond and -yne for a triple bond."); }
+    if(names(G)!==names(W)) return no(G.L.length<W.L.length?"Something attached to the parent chain is missing from the name.":G.L.length>W.L.length?"The name has more branches than the molecule.":"Check the name of what is attached to the parent chain.",Q.cls==="halide"?"Use fluoro-, chloro-, bromo- or iodo- for a halogen.":"Count the carbons in each branch. Its name ends in -yl."); if(G.bad) return no(G.bad.replace(/<\/?b>/g,""));
+    if(num(a)!==num(b)) return no(num(a)?"The words are right, but a number is not.":"The words are right, but the name needs a number to show the position.","Number the chain from the end that gives the lowest number."); return no("The parts are right, but they are not in the correct order.","Write the branches first, and then the parent chain."); },
+  formula:()=>wait("Draw the molecule on the board."),
+  work(C){ return NM().steps({smi:C.smi}).map(([w,h])=>h); } };
+
+/* ================= the ions that students write first ================= */
+const readIon=(v,first)=>{ v=plain(v); const L=[first,...Object.keys(POLY),...Object.keys(MONO),...Object.keys(EL)].filter(Boolean); for(const k of L) for(const w of [k,...(ALSO[k]||[])]) for(const x of [w,`(${w})`]) if(v.startsWith(x)){ const m=/^\^?(\d?)\^?([+-])$|^\^?([+-])\^?(\d?)$/.exec(v.slice(x.length)); if(m) return {k,q:+(m[1]||m[4]||1)*((m[2]||m[3])==="+"?1:-1)}; if(v===x) return {k,q:0}; } return null; };
+function gradeIons(C,S){ for(const [box,k,q,word] of [["p",C.c,C.q,"positive"],["n",C.a,C.qa,"negative"]]){ const t=String(S[box]||"").trim(); if(!t) continue; const r=readIon(t,k), nm=ionName(k), bad=(...a)=>Object.assign(no(...a),{field:box});
+    const where=POLY[k]?`${cap(nm)} is a polyatomic ion, so it has its own formula and charge.`:C.vary&&box==="p"?"In a name, the Roman numeral is the charge. In a formula, find the charge from the negative ion.":GROUP[k]?`${cap(EL[k])} is in Group ${GROUP[k]} of the periodic table. Use its group to find the charge.`:`${cap(EL[k])} forms only one ion. Look up its charge.`;
+    if(!r) return bad(`The ${word} ion is not written as a formula with a charge.`,"Write the symbol first and then the charge, such as the 2+ in Ca2+."); if(r.k===k&&!r.q) return Object.assign(almost(`The ${word} ion needs its charge.`),{field:box});
+    if(r.k!==k){ if(r.k===(box==="p"?C.a:C.c)) return Object.assign(almost("The positive ion goes in the first box, and the negative ion goes in the second."),{field:box}); return bad(`The ${word} ion is not ${sub(r.k)}.`,where); }
+    if(r.q!==q) return bad(Math.sign(r.q)!==Math.sign(q)?`The ${word} ion has the wrong sign.`:`The size of the charge on ${sub(k)} is not right.`,where); } return null; }
+
 /* ================= grading ================= */
-const KINDS=[IONIC,COVALENT], memo={}, kindOf=f=>{ const K=KINDS.find(k=>k.is(f)); if(!K) throw new Error("AS.NAMES: no rules for "+f); return K; }, of=f=>memo[f]||(memo[f]=kindOf(f).of(f));
-function grade(q,S){ const C=of(q.f), K=kindOf(q.f), raw=String(S&&S.v||"").trim(), r=()=>{
+const KINDS=[ACID,ORGANIC,IONIC,COVALENT], memo={}, kindOf=f=>{ const K=KINDS.find(k=>k.is(f)); if(!K) throw new Error("AS.NAMES: no rules for "+f); return K; }, of=f=>memo[f]||(memo[f]=kindOf(f).of(f));
+/* the ions come first, because the formula and the name depend on them */
+function grade(q,S){ S=S||{}; const C=of(q.f), i=q.ions&&C.kind==="ionic"?gradeIons(C,S):null; if(i) return Object.assign({bad:[]},i); const some=q.ions&&(S.p||S.n); if(some&&!String(S.v||"").trim()) return Object.assign({bad:[]},wait(`The ion${S.p&&S.n?"s are":" is"} right. Now write the ${q.type==="name"?"name":"formula"}.`)); return gradeMain(q,S); }
+function gradeMain(q,S){ const C=of(q.f), K=kindOf(q.f), raw=String(S&&S.v||"").trim(), r=()=>{
   if(!raw) return wait(q.type==="name"?"Type the name in the box first.":"Type the formula in the box first.");
-  if(q.type==="name"){ const t=tidy(raw); if((COMMON[q.f]||[]).includes(t)) return almost("That is a common name. Write the name that follows the naming rules."); if(!/[a-z]{3}/.test(t)) return wait("Write the name in words."); if(C.kind!=="organic"&&plain(raw)===q.f) return wait("That is the formula. Write the name in words."); return K.name(C,t); }
-  let v=plain(raw); if(tidy(raw)===tidy(C.name)) return wait("That is the name. Write the formula with symbols."); 
+  if(q.type==="name"){ const t=tidy(raw); if((C.kind==="organic"?[]:COMMON[q.f]||[]).includes(t)) return almost("That is a common name. Write the name that follows the naming rules."); if(!/[a-z]{3}/.test(t)) return wait("Write the name in words."); if(C.kind!=="organic"&&plain(raw)===(C.core||q.f)) return wait("That is the formula. Write the name in words."); if(C.kind!=="acid"&&C.kind!=="organic"&&/\bacid$/.test(t)) return no("This compound is not an acid.","The formula of an acid starts with hydrogen."); return K.name(C,t,raw); }
+  if(C.draw) return K.formula(C);
+  const F=C.core||q.f; let v=plain(raw); if(tidy(raw)===tidy(C.name)) return wait("That is the name. Write the formula with symbols."); 
   if(/[+^-]/.test(v)) return almost("Leave the charges out of the finished formula.");
   if(/^\d/.test(v)) return no("A number in front is a coefficient. It is not part of the formula.","Write only symbols and subscripts.");
   if((v.match(/\(/g)||[]).length!==(v.match(/\)/g)||[]).length) return almost("One of the parentheses is missing.");
-  const same=v.toLowerCase()===q.f.toLowerCase()&&v!==q.f, real=TOK.test(v)&&syms(v).every(s=>EL[s]);
+  const same=v.toLowerCase()===F.toLowerCase()&&v!==F, real=TOK.test(v)&&syms(v).every(s=>EL[s]);
   if(same) return (real?no:almost)("Check the capital letters. The first letter of a symbol is a capital letter, and the second is lowercase."); if(/^[a-z]/.test(v)) return almost("A symbol starts with a capital letter.");
   if(!TOK.test(v)) return no("This is not written with symbols and subscripts.","Each symbol is 1 capital letter, sometimes with 1 lowercase letter after it."); const bad=syms(v).find(s=>!EL[s]); if(bad) return no(`There is no element with the symbol ${bad}.`,"Find each symbol on the periodic table.");
   const one=v.replace(/(?<=[A-Za-z)])1(?!\d)/g,""); if(one!==v){ const g=K.formula(C,one); return g.ok?almost("A subscript of 1 is not written."):g; }
   return K.formula(C,v); };
   return Object.assign({bad:[]},r()); }
-const build=q=>({v:q.type==="name"?of(q.f).name:q.f});
+const build=q=>({v:q.type==="name"?of(q.f).name:of(q.f).core||q.f});
 const figure=(S,q)=>{ styles(); return `<ol class="nmb-work">${kindOf(q.f).work(of(q.f)).map(t=>`<li>${t}</li>`).join("")}</ol>`; };
-const sig=S=>String(S&&S.v||"").trim().toLowerCase().replace(/\s+/g," ");
+const sig=S=>[S&&S.v,S&&S.p,S&&S.n].map(x=>String(x||"").trim().toLowerCase().replace(/\s+/g," ")).join("|");
 
 /* ================= the board ================= */
-const CSS=`.nmb .ldb-main{grid-template-columns:minmax(0,1fr)}.nmb-f{white-space:nowrap}.nmb-stage{display:grid;justify-items:center;align-content:center;gap:20px;min-height:220px;padding:26px 18px;color:var(--ink)}
+const CSS=`.nmb .ldb-main.solo{grid-template-columns:minmax(0,1fr)}.nmb-f{white-space:nowrap}.nmb-stage{display:grid;justify-items:center;align-content:center;gap:20px;min-height:220px;padding:26px 18px;color:var(--ink)}
 .nmb-given{font-size:34px;line-height:1.25;font-weight:600;text-align:center;overflow-wrap:anywhere}.nmb-given.words{font-size:28px}.nmb-in{display:grid;justify-items:center;gap:6px;width:100%;margin:0;font-size:16px;font-weight:600;color:var(--ink)}
 .ldb .nmb-in input{width:min(100%,440px);height:54px;margin:0;padding:0 14px;border:2px solid #7d8a92;border-radius:8px;background:#fff;color:var(--ink);text-align:center;font:600 24px/1.2 "InterSupSub","Inter",Arial,sans-serif;box-shadow:none}.ldb .nmb-in input.f{width:min(100%,300px);font-size:28px}.ldb .nmb-in input:focus{outline:3px solid #a9dfea;outline-offset:0;border-color:#1f8fa8}.ldb .nmb-in input.no{border-color:#c40000;background:#fde8e8}.ldb .nmb-in input.ask{border-color:#b26a00;background:#fff4d6}.ldb .nmb-in input.ok{border-color:#00843c;background:#e3f6ea}
 .nmb .ldb-bar{flex:none}.nmb .ldb-bar.ask{background:#fff4d6;color:#8a4b00;font-weight:600}.nmb-next{flex:none;height:38px;padding:0 16px;border:2px solid var(--teal);border-radius:8px;background:#fff;color:#0e5f72!important;font-weight:600!important}.nmb-next:hover{background:#e7f6f9}
-.nmb .ldb-board{position:relative}.nmb .ldb-ring::before{left:-94px;top:-94px;width:188px;height:188px}.nmb .ldb-ring svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.nmb .ldb-ring .mid:disabled{color:#a3b5bc}.nmb .ldb-ring button:disabled{cursor:default}.nmb .ldb-ring button:not(.mid):disabled{color:#a3b5bc;background:#fff;border-color:var(--line)}
+.nmb .ldb-board{position:relative}.nmb .nmb-ring::before{left:-94px;top:-94px;width:188px;height:188px}.nmb .nmb-ring svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.nmb .nmb-ring button:disabled{cursor:default}.nmb .nmb-ring button:not(.mid):disabled{color:#a3b5bc;background:#fff;border-color:var(--line)}
 .nmb-seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:2px;border:1.5px solid var(--line);border-radius:10px;background:#fff}.nmb-seg button{height:34px;padding:0 14px;border:2px solid transparent;border-radius:7px;background:transparent;color:var(--ink);font-weight:600}.nmb-seg button:hover{background:#e7f6f9}.nmb-seg button[aria-pressed=true]{background:#cdeaf3;border-color:#0e5f72}
+.nmb-ions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 20px;width:100%}.nmb-ions .nmb-in{width:150px}.ldb .nmb-ions .nmb-in input{width:150px;height:46px;font-size:22px}.nmb-given svg{display:block;max-width:100%;height:auto;margin:auto}.nmb-how{height:38px;padding:0 16px;border:2px solid var(--teal);border-radius:8px;background:#fff;color:#0e5f72!important;font-weight:600!important}.nmb-how:hover{background:#e7f6f9}
+.nmb-steps{border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:6px;margin-top:14px}.nmb-steps .score-chip{display:none}.nmb .nmb-draw .ldb-q[data-r="top"]{display:none!important}.nmb .nmb-molname{color:var(--ink);padding:4px 0 14px}.nmb .nmb-steps .btn:not(.ghost){color:#fff}.nmb-draw .lab-b.ob{padding:0;background:none}.nmb-draw .orb-read:empty{display:none}
 .nmb-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 16px}.nmb-ans{border:1.5px solid var(--line);border-radius:12px;padding:14px 18px;background:#fff;color:var(--ink)}.nmb-ans>b{display:block;margin-bottom:6px}.ldb ol.nmb-work{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:18px;line-height:1.45}.nmb-work li{margin:0;padding:0}.nmb-work li::before{content:none}.nmb-p{color:#005ea3}.nmb-n{color:#c40000}.nmb-work li:last-child{font-size:20px}
 @media (max-width:600px){.nmb-stage{min-height:190px;padding:20px 12px}.nmb-given{font-size:30px}.nmb-given.words{font-size:24px}.nmb .ldb-q{align-items:flex-start}.nmb-seg{width:100%}.nmb-seg button{flex:1 0 auto;padding:0 8px;white-space:nowrap}.nmb .ldb-nav{display:flex;flex-wrap:wrap}.nmb .ldb-nav button{flex:0 0 38px;height:38px}.nmb .ldb-bar{flex-wrap:wrap}.nmb .ldb-tools{margin-left:auto}}`;
 function styles(){ if(typeof document==="undefined"||document.getElementById("nmb-css")) return; const s=document.createElement("style"); s.id="nmb-css"; s.textContent=CSS; document.head.append(s); }
 /* drawing-ok: small icons for the buttons */
 const IC={undo:'<path d="M8 5 4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',redo:'<path d="m16 5 4 4-4 4"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>',bin:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',par:'<path d="M8.5 4c-3.300 4.500-3.300 11.500 0 16M15.500 4c3.300 4.500 3.300 11.500 0 16"/>',check:'<path d="m5 12.500 4.500 4.500L19 7.500"/>'};
 const ib=(k,l)=>`<button type="button" data-tok class="ldb-ib" data-act="${k}" aria-label="${l}" title="${l}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg></button>`;
-function pad(host,o){ styles(); host.classList.add("ldb","nmb"); const q=o.q, C=of(q.f), nm=q.type==="name", HELP=nm?"Type the whole name, and then press Check.":"Type the whole formula, and then press Check. Numbers become subscripts as you type.";
-  host.innerHTML=`<div class="ldb-main solo"><div class="ldb-board"><div class="nmb-stage"><div class="nmb-given${nm?"":" words"}">${nm?C.show||sub(q.f):C.name}</div><label class="nmb-in">${nm?"Name":"Formula"}<input type="text" class="${nm?"n":"f"}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" data-nomath ${nm?"data-nofmt":""}></label></div><div class="ldb-ring" role="menu" aria-label="Quick menu" hidden></div><div class="ldb-bar"><div class="ldb-foot" role="status" aria-live="polite"></div><div class="ldb-tools">${ib("undo","Undo")}${ib("redo","Redo")}${ib("bin","Clear")}</div></div></div></div>`;
-  const $=s=>host.querySelector(s), inp=$("input"), bar=$(".ldb-bar"), foot=$(".ldb-foot"), B=[...$(".ldb-tools").children]; let past=[], next=[], last="";
-  const quiet=()=>{ bar.className="ldb-bar"; foot.textContent=HELP; inp.classList.remove("no","ask","ok"); const n=$(".nmb-next"); if(n) n.remove(); }, btns=()=>{ B[0].disabled=!past.length; B[1].disabled=!next.length; B[2].disabled=!inp.value; };
-  const put=v=>{ inp.value=v; last=v; quiet(); btns(); if(o.onChange) o.onChange({v}); inp.focus({preventScroll:true}); };
-  inp.value=last=o.state&&o.state.v||""; if(!nm&&AS.FMT) AS.FMT.attach(inp);
-  inp.addEventListener("input",()=>{ if(inp.value===last) return; past.push(last); if(past.length>200) past.shift(); next=[]; last=inp.value; quiet(); btns(); if(o.onChange) o.onChange({v:last}); });
-  inp.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.isComposing){ e.preventDefault(); const n=$(".nmb-next"); if(n) n.click(); else if(o.onEnter) o.onEnter(); } });
-  $(".ldb-tools").addEventListener("click",e=>{ const b=e.target.closest("[data-act]"); if(!b) return; const k=b.dataset.act; if(k==="bin"){ past.push(last); next=[]; put(""); } else { const [a,c]=k==="undo"?[past,next]:[next,past]; if(a.length){ c.push(last); put(a.pop()); } } });
+function pad(host,o){ styles(); host.classList.add("ldb","nmb"); const q=o.q, C=of(q.f); if(C.draw&&q.type==="formula") return drawing(host,o,C);
+  const nm=q.type==="name", org=C.kind==="organic", ionic=!!q.ions&&C.kind==="ionic", HELP=ionic?`You can write the ions first. Type the whole ${nm?"name":"formula"}, and then press Check.`:nm?"Type the whole name, and then press Check.":"Type the whole formula, and then press Check. Numbers become subscripts as you type.";
+  const box=(k,l,c,fm)=>`<label class="nmb-in">${l}<input type="text" data-k="${k}" class="${c}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="${k==="v"?"done":"next"}" data-nomath ${fm?"":"data-nofmt"}></label>`;
+  host.innerHTML=`<div class="ldb-main solo"><div class="ldb-board"><div class="nmb-stage"><div class="nmb-given${nm?"":" words"}">${nm?C.show||sub(q.f):C.name}</div>${ionic?`<div class="nmb-ions">${box("p","Positive ion","i",1)}${box("n","Negative ion","i",1)}</div>`:""}${box("v",nm?"Name":"Formula",nm?"n":"f",!nm)}${org&&NM()?'<button type="button" data-tok class="nmb-how" aria-expanded="false">Name it in steps</button>':""}</div><div class="ldb-ring nmb-ring" role="menu" aria-label="Quick menu" hidden></div><div class="ldb-bar"><div class="ldb-foot" role="status" aria-live="polite"></div><div class="ldb-tools">${ib("undo","Undo")}${ib("redo","Redo")}${ib("bin","Clear")}</div></div></div></div><div class="nmb-steps" hidden></div>`;
+  const $=s=>host.querySelector(s), I=[...host.querySelectorAll(".nmb-in input")], main=I[I.length-1], bar=$(".ldb-bar"), foot=$(".ldb-foot"), B=[...$(".ldb-tools").children], read=()=>{ const s={}; I.forEach(i=>{ if(i===main||i.value) s[i.dataset.k]=i.value; }); return s; }, same=(a,b)=>JSON.stringify(a)===JSON.stringify(b), blank=s=>!s.v&&!s.p&&!s.n; let past=[], next=[], last, at=main;
+  const quiet=()=>{ bar.className="ldb-bar"; foot.textContent=HELP; I.forEach(i=>i.classList.remove("no","ask","ok")); const n=$(".nmb-next"); if(n) n.remove(); }, btns=()=>{ B[0].disabled=!past.length; B[1].disabled=!next.length; B[2].disabled=blank(read()); }, fill=s=>I.forEach(i=>{ i.value=s&&s[i.dataset.k]||""; }), fire=()=>{ if(o.onChange) o.onChange(read()); };
+  const put=s=>{ fill(s); last=read(); quiet(); btns(); fire(); at.focus({preventScroll:true}); };
+  fill(o.state); last=read(); I.forEach(i=>{ if(i.dataset.nofmt==null&&AS.FMT) AS.FMT.attach(i);
+    i.addEventListener("focus",()=>{ at=i; }); i.addEventListener("input",()=>{ const now=read(); if(same(now,last)) return; past.push(last); if(past.length>200) past.shift(); next=[]; last=now; quiet(); btns(); fire(); });
+    i.addEventListener("keydown",e=>{ if(e.key!=="Enter"||e.isComposing) return; e.preventDefault(); const n=$(".nmb-next"); if(n) n.click(); else if(i!==main) I[I.indexOf(i)+1].focus(); else if(o.onEnter) o.onEnter(); });
+    /* the cursor stays where the student was typing */ i.addEventListener("mousedown",e=>{ if(e.button===2||e.button===0&&e.ctrlKey){ e.preventDefault(); if(at!==i){ i.focus({preventScroll:true}); i.setSelectionRange(i.value.length,i.value.length); } } }); });
+  $(".ldb-tools").addEventListener("click",e=>{ const b=e.target.closest("[data-act]"); if(!b) return; const k=b.dataset.act; if(k==="bin"){ past.push(last); next=[]; put({}); } else { const [a,c]=k==="undo"?[past,next]:[next,past]; if(a.length){ c.push(last); put(a.pop()); } } });
+  /* the steps of naming.js, for the same molecule */
+  const how=$(".nmb-how"), steps=$(".nmb-steps"); if(how) how.addEventListener("click",()=>{ steps.hidden=!steps.hidden; how.setAttribute("aria-expanded",String(!steps.hidden)); how.textContent=steps.hidden?"Name it in steps":"Close the steps"; if(!steps.hidden&&!steps.firstChild) NM().Game(steps,{list:[C.smi],how:"Do each step on the drawing or type in the box, and then press Check.",onDone:(name,helped)=>{ if(!helped&&!main.value.trim()){ past.push(last); next=[]; put({v:name}); } foot.textContent=helped?"Now write the whole name in the box.":"Your name is in the box. Press Check."; }}); });
   /* the quick menu: a right-click, or Control and a click. A long press on a phone keeps the phone's own menu, with Paste */
-  const ring=$(".ldb-ring"), board=$(".ldb-board"), shut=f=>{ if(ring.hidden) return; ring.hidden=true; ring.innerHTML=""; if(f) inp.focus({preventScroll:true}); }, act=k=>{ const a=inp.selectionStart, b=inp.selectionEnd; shut(true); if(k==="check") return o.onEnter&&o.onEnter(); if(k!=="par") return $(`.ldb-tools [data-act="${k}"]`).click(); const v=inp.value; inp.value=v.slice(0,a)+"("+v.slice(a,b)+")"+v.slice(b); inp.setSelectionRange(b+1,b+1); inp.dispatchEvent(new Event("input",{bubbles:true})); };
+  const ring=$(".nmb-ring"), board=$(".ldb-board"), shut=f=>{ if(ring.hidden) return; ring.hidden=true; ring.innerHTML=""; if(f) at.focus({preventScroll:true}); }, act=k=>{ const a=at.selectionStart, b=at.selectionEnd; shut(true); if(k==="check") return o.onEnter&&o.onEnter(); if(k==="bin"){ past.push(last); next=[]; const s=read(); s[at.dataset.k]=""; return put(s); } if(k!=="par") return $(`.ldb-tools [data-act="${k}"]`).click(); const v=at.value; at.value=v.slice(0,a)+"("+v.slice(a,b)+")"+v.slice(b); at.setSelectionRange(b+1,b+1); at.dispatchEvent(new Event("input",{bubbles:true})); };
   let touch=false; board.addEventListener("pointerdown",e=>{ touch=e.pointerType==="touch"; if(!ring.hidden&&!ring.contains(e.target)) shut(); });
-  /* the cursor stays where the student was typing */ inp.addEventListener("mousedown",e=>{ if(e.button===2||e.button===0&&e.ctrlKey) e.preventDefault(); });
-  board.addEventListener("contextmenu",e=>{ if(touch) return; e.preventDefault(); const r=board.getBoundingClientRect(), x=Math.max(98,Math.min(r.width-98,e.clientX?e.clientX-r.left:r.width/2)), y=Math.max(98,Math.min(r.height-98,e.clientY?e.clientY-r.top:r.height/2)), off={undo:!past.length,redo:!next.length};
-    ring.style.left=x+"px"; ring.style.top=y+"px"; ring.hidden=false; ring.innerHTML=[["check","Check",0,-62],["par","Parentheses",62,0],["redo","Redo",0,62],["undo","Undo",-62,0]].map(([k,l,a,b])=>`<button type="button" data-tok role="menuitem" data-m="${k}" style="left:${a}px;top:${b}px" aria-label="${l}" title="${l}"${off[k]?" disabled":""}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg></button>`).join("")+`<button type="button" data-tok role="menuitem" data-m="${inp.value?"bin":"x"}" class="mid" style="left:0;top:0${inp.value?"":";color:#a3b5bc"}" aria-label="${inp.value?"Remove":"Nothing to remove here"}" title="${inp.value?"Remove":"Nothing to remove here"}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC.bin}</svg></button>`; });
+  board.addEventListener("contextmenu",e=>{ if(touch) return; e.preventDefault(); const r=board.getBoundingClientRect(), x=Math.max(98,Math.min(r.width-98,e.clientX?e.clientX-r.left:r.width/2)), y=Math.max(98,Math.min(r.height-98,e.clientY?e.clientY-r.top:r.height/2)), off={undo:!past.length,redo:!next.length}, v=at.value, l=v?"Remove":"Nothing to remove here";
+    ring.style.left=x+"px"; ring.style.top=y+"px"; ring.hidden=false; ring.innerHTML=[["check","Check",0,-62],["par","Parentheses",62,0],["redo","Redo",0,62],["undo","Undo",-62,0]].map(([k,l,a,b])=>`<button type="button" data-tok role="menuitem" data-m="${k}" style="left:${a}px;top:${b}px" aria-label="${l}" title="${l}"${off[k]?" disabled":""}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg></button>`).join("")+`<button type="button" data-tok role="menuitem" data-m="${v?"bin":"x"}" class="mid" style="left:0;top:0${v?"":";color:#a3b5bc"}" aria-label="${l}" title="${l}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC.bin}</svg></button>`; });
   ring.addEventListener("click",e=>{ const b=e.target.closest("[data-m]"); if(!b) return; if(b.dataset.m==="x") shut(true); else act(b.dataset.m); }); host.addEventListener("keydown",e=>{ if(e.key==="Escape") shut(true); });
   quiet(); btns();
-  return {get:()=>({v:inp.value}),set:s=>{ inp.value=last=s&&s.v||""; past=[]; next=[]; quiet(); btns(); },focus:()=>inp.focus({preventScroll:true}),
-    say(c,t,bad,ok,onNext){ quiet(); bar.className="ldb-bar "+c; foot.innerHTML=t; inp.classList.add(c==="good"?"ok":c==="bad"?"no":"ask"); if(onNext){ const b=document.createElement("button"); b.type="button"; b.className="nmb-next"; b.dataset.tok=""; b.textContent="Next"; b.addEventListener("click",onNext); foot.after(b); } }}; }
+  return {get:read,set:s=>{ fill(s); last=read(); past=[]; next=[]; quiet(); btns(); },focus:()=>main.focus({preventScroll:true}),
+    say(c,t,bad,ok,onNext,field){ quiet(); bar.className="ldb-bar "+c; foot.innerHTML=t; const cl=c==="good"?"ok":c==="bad"?"no":"ask"; if(field) $(`[data-k="${field}"]`).classList.add(cl); else { main.classList.add(cl); if(ok) I.forEach(i=>{ if(i.value) i.classList.add("ok"); }); } if(onNext) nextButton(foot,onNext); }}; }
+const nextButton=(foot,f)=>{ const old=foot.parentNode.querySelector(".nmb-next"); if(old) old.remove(); const b=document.createElement("button"); b.type="button"; b.className="nmb-next"; b.dataset.tok=""; b.textContent="Next"; b.addEventListener("click",f); foot.after(b); };
+/* draw a molecule from its name, on the board of the Organic Molecule Builder. It checks the drawing and names the mistake itself */
+function drawing(host,o,C){ host.innerHTML=`<div class="nmb-given words nmb-molname">${C.name}</div><div class="nmb-draw"></div>`; let wrong=0, b; const foot=()=>host.querySelector(".nmb-draw .ldb-foot");
+  b=ORG().Builder(host.querySelector(".nmb-draw"),{mode:"target",targets:[{smi:C.smi,name:C.name}],style:"struct",pieces:true,onLose:()=>{ wrong=1; },onChange:()=>{ const n=host.querySelector(".nmb-next"); if(n) n.remove(); if(b&&o.onChange) o.onChange({d:b.get()}); }}); if(o.state&&o.state.d) b.set(o.state.d);
+  return {get:()=>({d:b.get()}),set:s=>{ if(s&&s.d) b.set(s.d); else b.reset(); },focus:()=>{},say(){},check(){ wrong=0; const ok=!!b.check(); return {ok,wrong,bad:[]}; },next:f=>nextButton(foot(),f)}; }
 
 /* ================= sets of questions ================= */
-const DIR=[["name","Formula to Name"],["formula","Name to Formula"]], ASK={name:"Write the name of this compound.",formula:"Write the formula of this compound."};
+const DIR=[["name","Formula to Name"],["formula","Name to Formula"]], ASK=q=>{ const k=of(q.f).kind, w=k==="organic"?"molecule":k==="acid"?"acid":"compound"; return q.type==="name"?`Write the name of this ${w}.`:k==="organic"?"Draw this molecule.":`Write the formula of this ${w}.`; };
 function quiz(host,sets,o={}){ styles(); const key=o.key||"name-builder", one=!!o.one, PARTS=["d","ok","t","w","a","x"], load=()=>{ let m={}; try{ m=JSON.parse(localStorage.getItem(key))||{}; }catch(e){} if(typeof m!=="object"||Array.isArray(m)) m={}; PARTS.forEach(k=>{ if(!m[k]||typeof m[k]!=="object") m[k]={}; }); return m; };
   let mem=load(), full=false, board=null; let set=sets[mem.set]?mem.set:0, dir=one?sets[0].type:mem.dir==="formula"?"formula":"name", cur=(mem.at||{})[set+dir]||0; if(!sets[set].list[cur]) cur=0;
-  const Q=()=>({type:dir,f:sets[set].list[cur]}), idOf=f=>dir+" "+f, id=()=>idOf(Q().f);
+  const Q=()=>({type:dir,f:sets[set].list[cur],ions:!!sets[set].ions}), idOf=f=>dir+" "+f, id=()=>idOf(Q().f);
   /* another tab may have saved other questions since, so only this question is written over what is stored. When storage is full or turned off, everything stays in this tab */
   const keep=()=>{ if(!full){ const m=load(), k=id(); PARTS.forEach(p=>{ if(mem[p][k]!==undefined) m[p][k]=mem[p][k]; else delete m[p][k]; }); mem=m; } mem.set=set; mem.dir=dir; mem.at=Object.assign({},mem.at,{[set+dir]:cur}); try{ localStorage.setItem(key,JSON.stringify(mem)); full=false; }catch(e){ full=true; } };
   host.classList.add("ldb","nmb"); host.innerHTML=`${one?"":`<div class="nmb-top">${sets.length>1?`<div class="nmb-seg" role="group" aria-label="Kind of compound" data-g="set">${sets.map((s,i)=>`<button type="button" data-tok data-v="${i}">${s.name}</button>`).join("")}</div>`:""}<div class="nmb-seg" role="group" aria-label="Direction" data-g="dir">${DIR.map(([v,t])=>`<button type="button" data-tok data-v="${v}">${t}</button>`).join("")}</div></div><nav class="ldb-nav" aria-label="Questions"></nav>`}<div class="ldb-q"><div><p></p></div><button type="button" data-tok class="ldb-check">Check</button></div><div class="nmb-pad"></div><div class="nmb-ans" hidden></div>`;
   const $=s=>host.querySelector(s), L=()=>sets[set].list;
   const nav=()=>{ const n=$(".ldb-nav"); if(!n) return; if(n.children.length!==L().length) n.innerHTML=L().map((f,i)=>`<button type="button" data-tok data-i="${i}" aria-label="Question ${i+1}">${i+1}</button>`).join(""); [...n.children].forEach((b,i)=>{ b.setAttribute("aria-current",String(i===cur)); b.classList.toggle("done",!!mem.ok[idOf(L()[i])]); }); host.querySelectorAll(".nmb-seg").forEach(g=>[...g.children].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===String(g.dataset.g==="set"?set:dir))))); };
-  const answer=()=>{ const m=$(".nmb-ans"), k=id(); m.hidden=!((mem.t[k]||0)>=3||(mem.a[k]||0)>=3); m.innerHTML=m.hidden?"":`<b>One correct answer</b>${figure(null,Q())}`; };
-  function open(focus){ const n=document.createElement("div"); n.className="nmb-pad"; $(".nmb-pad").replaceWith(n); const k=id(); board=pad(n,{q:Q(),state:mem.d[k],onChange:s=>{ mem.d[k]=s; if(mem.ok[k]){ delete mem.ok[k]; nav(); } keep(); },onEnter:()=>check()}); $(".ldb-q p").textContent=o.ask||ASK[dir]; nav(); answer(); if(focus) board.focus(); }
+  const answer=()=>{ const m=$(".nmb-ans"), k=id(); m.hidden=!((mem.t[k]||0)>=3||(mem.a[k]||0)>=3); m.innerHTML=m.hidden?"":`<b>One correct answer</b>${figure(null,Q())}`; if(!m.hidden&&of(Q().f).kind==="organic"&&dir==="formula") m.innerHTML=`<b>One correct answer</b><div class="nmb-given">${of(Q().f).show}</div>`; };
+  function open(focus){ const n=document.createElement("div"); n.className="nmb-pad"; $(".nmb-pad").replaceWith(n); const k=id(); board=pad(n,{q:Q(),state:mem.d[k],onChange:s=>{ mem.d[k]=s; if(mem.ok[k]){ delete mem.ok[k]; nav(); } keep(); },onEnter:()=>check()}); $(".ldb-q p").textContent=o.ask||ASK(Q()); nav(); answer(); if(focus) board.focus(); }
   const go=(i,f)=>{ if(!full) mem=load(); cur=i; keep(); open(f); }, move=(s,d)=>{ if(!full) mem=load(); set=s; dir=d; cur=(mem.at||{})[set+dir]||0; if(!L()[cur]) cur=0; keep(); open(); };
   /* the next question that is not done yet */
   const after=()=>{ const n=L().length; for(let i=1;i<n;i++) if(!mem.ok[idOf(L()[(cur+i)%n])]) return (cur+i)%n; return -1; };
   /* the same wrong answer again is not a new try */
-  function check(){ const S=board.get(), k=id(), r=grade(Q(),S), s=sig(S); let t=r.msg; mem.d[k]=S; if(r.ok) mem.ok[k]=1; else { delete mem.ok[k]; if(!r.wait){ const p=r.almost?"a":"t", w=r.almost?"x":"w", had=mem[w][k]||[]; if(!had.includes(s)){ mem[w][k]=had.concat(s); mem[p][k]=(mem[p][k]||0)+1; } if(mem.t[k]>1&&r.look) t+=" "+r.look; } } keep();
-    const nx=r.ok&&!one?after():-1, all=r.ok&&!one&&nx<0; board.say(r.ok?"good":r.wait||r.almost?"ask":"bad",`<span>${r.ok?"Correct.":r.almost?"Almost.":r.wait?"Not yet.":"Not quite."} ${t}${all?" Every question in this set is done.":""}</span>`,[],r.ok,nx>=0?()=>go(nx,true):null); nav(); answer(); if(o.onCheck) o.onCheck(r,mem.t[k]||0); }
+  function check(){ const k=id(); if(board.check){ const r=board.check(); mem.d[k]=board.get(); if(r.ok) mem.ok[k]=1; else { delete mem.ok[k]; mem.t[k]=(mem.t[k]||0)+r.wrong; } keep(); const n=r.ok&&!one?after():-1; if(n>=0) board.next(()=>go(n,true)); nav(); answer(); if(o.onCheck) o.onCheck(r,mem.t[k]||0); return; }
+    const S=board.get(), r=grade(Q(),S), s=sig(S); let t=r.msg; mem.d[k]=S; if(r.ok) mem.ok[k]=1; else { delete mem.ok[k]; if(!r.wait){ const p=r.almost?"a":"t", w=r.almost?"x":"w", had=mem[w][k]||[]; if(!had.includes(s)){ mem[w][k]=had.concat(s); mem[p][k]=(mem[p][k]||0)+1; } if(mem.t[k]>1&&r.look) t+=" "+r.look; } } keep();
+    const nx=r.ok&&!one?after():-1, all=r.ok&&!one&&nx<0; board.say(r.ok?"good":r.wait||r.almost?"ask":"bad",`<span>${r.ok?"Correct.":r.almost?"Almost.":r.wait?"Not yet.":"Not quite."} ${t}${all?" Every question in this set is done.":""}</span>`,[],r.ok,nx>=0?()=>go(nx,true):null,r.field); nav(); answer(); if(o.onCheck) o.onCheck(r,mem.t[k]||0); }
   host.addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||!host.contains(b)) return; if(b.matches(".ldb-check")) check(); else if(b.dataset.i) go(+b.dataset.i); else if(b.dataset.v){ const g=b.parentNode.dataset.g; if(g==="set") move(+b.dataset.v,dir); else move(set,b.dataset.v); } });
   open(); return {check,go,move,get pad(){ return board; },grade:()=>grade(Q(),board.get())}; }
-const ask=(host,q,o={})=>quiz(host,[{list:[q.f],type:q.type||"name"}],Object.assign({one:true,key:"name-"+(q.type||"name")+"-"+q.f,ask:q.ask},o));
+const ask=(host,q,o={})=>quiz(host,[{list:[q.f],type:q.type||"name",ions:q.ions}],Object.assign({one:true,key:"name-"+(q.type||"name")+"-"+q.f,ask:q.ask},o));
 
 AS.NAMES={quiz,ask,pad,grade,build,figure,of,sig,add:K=>{ KINDS.unshift(K); },
   /* real compounds, from easier to harder. Every one is used in both directions */
   SETS:[
-   {name:"Ionic",list:["NaCl","MgO","CaCl2","K2O","AlCl3","Na2S","BaF2","ZnS","Li3N","AgBr","Mg3N2","Al2O3"]},
-   {name:"Roman Numerals",list:["FeCl2","CuO","FeCl3","NiO","Cu2O","SnF2","PbO2","CoCl2","Fe2O3","SnCl4","MnO2","Cr2O3"]},
-   {name:"Polyatomic Ions",list:["NaOH","KNO3","NH4Cl","CaCO3","Mg(OH)2","NaHCO3","Cu(NO3)2","KClO3","(NH4)2SO4","NaC2H3O2","Ca3(PO4)2","Al2(SO4)3"]},
+   {name:"Ionic",ions:true,list:["NaCl","MgO","CaCl2","K2O","AlCl3","Na2S","BaF2","ZnS","Li3N","AgBr","Mg3N2","Al2O3"]},
+   {name:"Roman Numerals",ions:true,list:["FeCl2","CuO","FeCl3","NiO","Cu2O","SnF2","PbO2","CoCl2","Fe2O3","SnCl4","MnO2","Cr2O3"]},
+   {name:"Polyatomic Ions",ions:true,list:["NaOH","KNO3","NH4Cl","CaCO3","Mg(OH)2","NaHCO3","Cu(NO3)2","KClO3","(NH4)2SO4","NaC2H3O2","Ca3(PO4)2","Al2(SO4)3"]},
    {name:"Covalent",list:["CO2","CO","CCl4","SO3","PCl3","N2O","N2O4","CS2","SF6","P2O5","Cl2O7","P4O10"]},
-   {name:"Mixed",list:["MgCl2","SCl2","Fe(OH)3","N2O3","NH4NO3","PbI2","PCl5","Na3PO4","CuSO4","SO2","NaNO2","N2O5"]}]};
+   {name:"Acids",list:["HCl","HNO3","H2SO4","HF","H3PO4","H2CO3","HNO2","H2S","HC2H3O2","H2SO3","HI","HClO3"].map(f=>f+"(aq)")},
+   {name:"Organic",list:["CCC","C=CC","CC(C)CC","CC=CC","CCCCl","CC(O)C","CCC=O","CCC(C)=O","CC(=O)O","CC(=O)OC","CCOCC","CCN"].map(f=>"org:"+f)},
+   {name:"Mixed",list:["MgCl2","SCl2","HBr(aq)","Fe(OH)3","N2O3","NH4NO3","PbI2","PCl5","HClO4(aq)","Na3PO4","CuSO4","NaNO2"]}]};
 if(AS.SHELL) ["name","formula"].forEach(t=>AS.SHELL.add(t,{level:false,css:"ldb",pad,grade,build,figure,sig:S=>sig(S)}));
 })();
