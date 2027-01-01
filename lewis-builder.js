@@ -318,7 +318,7 @@ AS.DOT.pad=function(host,o={}){
   svg.addEventListener("touchstart",e=>{ touch=true; const r=e.touches[0]; if(armed||sel&&sel.k==="set"||hit(pt(r)).k) e.preventDefault(); },{passive:false});
   /* with words on the page selected, the browser would start its own drag of them and stop ours */
   ["mousedown","dragstart"].forEach(t=>host.querySelector(".ldb-board").addEventListener(t,e=>e.preventDefault()));
-  svg.addEventListener("pointerdown",e=>{ svg.style.outline="none"; if(e.button||drag) return; touch=e.pointerType==="touch"; svg.focus({preventScroll:true}); if(rubber){ endRubber(pt(e)); return; } const p=pt(e), h=hit(p), P=armed;
+  svg.addEventListener("pointerdown",e=>{ svg.style.outline="none"; if(e.button||e.ctrlKey||drag) return; touch=e.pointerType==="touch"; svg.focus({preventScroll:true}); if(rubber){ endRubber(pt(e)); return; } const p=pt(e), h=hit(p), P=armed;
     if(P==="box"){ sel=null; return start(e,{k:"box",px:p.x,py:p.y,click:()=>{ armed=null; render(); }}); }
     if(!P&&sel&&sel.k==="set"){ const b=setBox(S,sel); if(p.x>=b.x0&&p.x<=b.x1&&p.y>=b.y0&&p.y<=b.y1) return start(e,{k:"set",q:sel,px:p.x,py:p.y,click:()=>{ sel=null; render(); }}); }
     if(P&&h.k!=="pm"){ if(P==="line"&&h.k==="bond"){ edit(()=>addLine(h.b)); return; }
@@ -339,7 +339,7 @@ AS.DOT.pad=function(host,o={}){
   const OUT=["H","C","N","O","F","Cl","Br","I","S","P","Na","Mg","K","Ca"], INN=["line","arrow","imf","br","+","-","d+","d-"]; let spotAt=null;
   function openRing(p){ const h=hit(p), on=h.k==="atom"||h.k==="side"||h.k==="mark"?h.a:null; armed=null; spotAt={p,on:on&&on.id,h}; sel=on?{k:"atom",id:on.id}:h.k==="con"?{k:"con",id:h.c.id}:h.k==="br"?{k:"br",id:h.b.a}:null; note=null; render();
     const btn=(k,i,n,r,html,name)=>{ const t=(-90+360*i/n)*RAD; return `<button type="button" data-tok role="menuitem" data-p="${k}" aria-label="${name}" title="${name}" class="${k.startsWith("el:")?"el":"pc"}" style="left:${F(Math.cos(t)*r)}px;top:${F(Math.sin(t)*r)}px">${html}</button>`; };
-    const thing=on||h.k==="con"||h.k==="br"||h.k==="bond"; ring.innerHTML=INN.map((k,i)=>btn(k,i,INN.length,62,PIECE[k].g,PIECE[k].n)).join("")+OUT.map((s,i)=>btn("el:"+s,i,OUT.length,111,ballIcon(s),cap(NAME[s]))).join("")+`<button type="button" data-tok role="menuitem" data-p="${thing?"bin":"x"}" class="mid" style="left:0;top:0" aria-label="${thing?"Remove":"Close"}" title="${thing?"Remove":"Close"}"><svg viewBox="0 0 24 24" aria-hidden="true">${thing?IC.bin:'<path d="M6 6l12 12M18 6 6 18"/>'}</svg></button>`;
+    const thing=on||h.k==="con"||h.k==="br"||h.k==="bond"; ring.innerHTML=INN.map((k,i)=>btn(k,i,INN.length,62,PIECE[k].g,PIECE[k].n)).join("")+OUT.map((s,i)=>btn("el:"+s,i,OUT.length,111,ballIcon(s),cap(NAME[s]))).join("")+`<button type="button" data-tok role="menuitem" data-p="${thing?"bin":"x"}" class="mid" style="left:0;top:0${thing?"":";color:#a3b5bc"}" aria-label="${thing?"Remove":"Nothing to remove here"}" title="${thing?"Remove":"Nothing to remove here"}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC.bin}</svg></button>`;
     ring.hidden=false; const m=134, w=W*K, hh=H*K; ring.style.left=Math.max(Math.min(m,w/2),Math.min(w-m,p.x*K))+"px"; ring.style.top=Math.max(m,Math.min(hh+(hh<2*m?20:0)-m,p.y*K))+"px"; }
   const closeRing=()=>{ if(!ring.hidden){ ring.hidden=true; ring.innerHTML=""; } };
   function pick(k){ const {p,on,h}=spotAt; closeRing(); const a=on!=null?byId(S,on):null;

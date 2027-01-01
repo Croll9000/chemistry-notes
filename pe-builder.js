@@ -357,7 +357,7 @@ AS.PE.pad=function(host,o={}){ styles(); host.classList.add("peb");
   /* what is selected after something is placed: a new arrow or label asks for its name */
   const ask=id=>({ids:[id],names:!(id in LINES)&&blank(id.slice(2)),pill:true});
   svg.addEventListener("touchstart",e=>{ touch=true; const r=e.touches[0]; if(armed||sel&&sel.ids.length>1||!["","spot"].includes(hit(pt(r)).k)) e.preventDefault(); },{passive:false});
-  svg.addEventListener("pointerdown",e=>{ svg.style.outline="none"; if(e.button||drag) return; touch=e.pointerType==="touch"; svg.focus({preventScroll:true}); const p=pt(e); if(rubber){ endRubber(p); return; }
+  svg.addEventListener("pointerdown",e=>{ svg.style.outline="none"; if(e.button||e.ctrlKey||drag) return; touch=e.pointerType==="touch"; svg.focus({preventScroll:true}); const p=pt(e); if(rubber){ endRubber(p); return; }
     if(armed==="box"){ sel=null; return start(e,{k:"box",px:p.x,py:p.y,click:()=>{ armed=null; render(); }}); }
     if(armed){ const P=armed, t=kindOf(P); if(t==="curve") return start(e,{k:"pen",c:P,pen:[{x:clamp(p.x,G.x0,G.x1),y:clamp(p.y,G.top,G.bot)}],click:()=>{ note={c:"",t:"Hold the button down and drag across the board to draw the curve."}; if(touch) note.t="Keep your finger down and drag across the board to draw the curve."; render(); }});
       if(t==="arrow") return start(e,{k:"new",p:P,px:p.x,py:p.y,from:endAt(p.y),click:()=>{ armed=null; edit(()=>{ sel=ask(drop(P,p)); }); }}); armed=null; const at=opt.axes&&axisAt(p)||nearSpot(S,G,p,touch?52:44), had=at&&S.L.find(l=>l.at===at); if(had){ sel={ids:["L:"+had.t],names:true}; render(); return; } edit(()=>{ sel=ask(drop(P,p)); }); return; }
@@ -376,7 +376,7 @@ AS.PE.pad=function(host,o={}){ styles(); host.classList.add("peb");
   /* ---- quick menu: right-click, or press and hold. Everything is always in the same place ---- */
   const SEAT=[["main",0,-66],["arrow",66,0],["cat",0,66],["label",-66,0]]; let seat=null;
   function openRing(p){ const h=hit(p), id=h.k==="lev"||h.k==="curve"?h.c:h.id, on=id&&!locked(id)?id:null; armed=null; seat={p,on}; sel=on?{ids:[on]}:null; note=null; render();
-    ring.innerHTML=SEAT.map(([k,x,y])=>`<button type="button" data-tok role="menuitem" data-p="${k}" style="left:${x}px;top:${y}px"${locked(k)?" disabled":""} aria-label="${TOOL[k].long||TOOL[k].n}" title="${TOOL[k].long||TOOL[k].n}">${TOOL[k].g}</button>`).join("")+`<button type="button" data-tok role="menuitem" class="mid" data-p="${on?"bin":"x"}" style="left:0;top:0" aria-label="${on?"Remove":"Close"}" title="${on?"Remove":"Close"}">${icon(on?"bin":"x")}</button>`;
+    ring.innerHTML=SEAT.map(([k,x,y])=>`<button type="button" data-tok role="menuitem" data-p="${k}" style="left:${x}px;top:${y}px"${locked(k)?" disabled":""} aria-label="${TOOL[k].long||TOOL[k].n}" title="${TOOL[k].long||TOOL[k].n}">${TOOL[k].g}</button>`).join("")+`<button type="button" data-tok role="menuitem" class="mid" data-p="${on?"bin":"x"}" style="left:0;top:0${on?"":";color:#a3b5bc"}" aria-label="${on?"Remove":"Nothing to remove here"}" title="${on?"Remove":"Nothing to remove here"}">${icon("bin")}</button>`;
     ring.hidden=false; const m=108; ring.style.left=(G.W<2*m?G.W/2:clamp(p.x,m,G.W-m))+"px"; ring.style.top=clamp(p.y,m,Math.max(m,G.H-m))+"px"; }
   const closeRing=()=>{ if(!ring.hidden){ ring.hidden=true; ring.innerHTML=""; } };
   function choose(k){ const {p,on}=seat; closeRing(); if(k==="x"){ render(); return; } if(k==="bin"){ edit(()=>{ remove([on]); sel=null; }); return; } const t=kindOf(k); sel=null;
