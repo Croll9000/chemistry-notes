@@ -124,6 +124,7 @@ svg text{font-family:InterSupSub,Inter,Arial,sans-serif}
 @media print{body{background:#fff}.wrap>*:not(#printsum){display:none!important}#printsum{display:block!important}}
 @media (min-width:1400px){:root{--page:min(1560px,calc(100vw - 60px))}}
 </style>
+<script src="autoformat.js?v=1dfab5ac19"></script>
 </head>
 <body>
 <div class="wrap">
@@ -184,11 +185,7 @@ function chooser(key,opts,ans,multi,col){const box=h("div",{class:"choices"+(col
  function paint(){btns.forEach((b,i)=>b.classList.toggle("sel",multi?cur.includes(i):cur===i));}btns.forEach(b=>box.append(b));paint();
  box._grade=()=>{if(multi?cur.length===0:cur==null)return[box,null];return[box,multi?(cur.length===ans.length&&ans.every(a=>cur.includes(a))):cur===ans];};
  box._reveal=()=>{cur=multi?ans.slice():ans;S.v[key]=cur;paint();};return box;}
-function autoSub(e,eq){e.addEventListener("input",()=>{let v=e.value,pos=e.selectionStart||0;
- if(eq){const bf=v.slice(0,pos),nb=bf.replace(/->/g,"→");pos-=bf.length-nb.length;v=nb+v.slice(bf.length).replace(/->/g,"→");}
- let out="",prev="";for(const ch of v){let c=ch;const isD=/[0-9]/.test(ch),isS=SUBC.includes(ch),ctx=prev!==""&&(/[A-Za-z)]/.test(prev)||SUBC.includes(prev));
-  if(isD&&ctx)c=SUBC[+ch];else if(isS&&!ctx)c=String(SUBC.indexOf(ch));out+=c;prev=c;}
- if(out!==e.value){e.value=out;try{e.setSelectionRange(pos,pos);}catch(x){}}});}
+function autoSub(e,eq){e.addEventListener("input",()=>ChemFmt.live(e,eq?ChemFmt.format:ChemFmt.formula));}   // the rules are in autoformat.js
 function fIn(key,answers){const e=h("input",{class:"f",autocomplete:"off",spellcheck:"false","aria-label":"formula"});autoSub(e,false);keep(e,key,()=>e.value,v=>{e.value=v;});
  e._grade=()=>e.value.trim()===""?[e,null]:[e,answers.includes(normF(e.value))];e._reveal=()=>{e.value=subify(answers[0]);S.v[key]=e.value;};return e;}
 const WMAX=300;

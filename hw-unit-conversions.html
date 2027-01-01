@@ -103,6 +103,7 @@ window.SAVE_LINK={key:"hw-unit-conversions-v1",after:"header.top",
   count:function(s){return [Object.keys(s.q||{}).filter(function(k){return s.q[k].done||s.q[k].d2;}).length,16];},
   pack:function(s){s.last=0;s.t=0;if(s.stu)s.stu={};return s;}};
 </script>
+<script src="autoformat.js?v=1dfab5ac19"></script>
 <script src="save-link.js"></script>
 <script id="hwdata">
 /* ===== TEACHER SETTINGS ===== */
@@ -303,7 +304,7 @@ function setupRight(q,sl){
  return got.sort().join(";")===want.join(";");
 }
 function goodSlots(q){if(q.mode==="cards")return q.good.slice();var u={},o=[];q.good.forEach(function(g){g.forEach(function(i){var t=q.tiles[i];for(var j=0;j<q.tiles.length;j++)if(q.tiles[j]===t&&!u[j]){u[j]=1;o.push(j);break;}});});return o;}
-function parseNum(v){v=String(v).trim().replace(/[,\s]/g,"").replace(/[\u2212\u2013]/g,"-").replace(/(?:x|\u00d7|\*)10\^?\(?([+-]?\d+)\)?$/i,"e$1");return /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(v)?Number(v):NaN;}
+function parseNum(v){v=ChemFmt.plain(v).trim().replace(/[,\s]/g,"").replace(/[\u2212\u2013]/g,"-").replace(/(?:x|\u00d7|\*)10\^?\(?([+-]?\d+)\)?$/i,"e$1");return /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(v)?Number(v):NaN;}
 /* These answers have one multiplication, so the only rounding is at the end. N = the significant figures of the given value.
    Right: the exact answer, or the answer rounded to N or more figures. Rounded to fewer: a prompt, which does not use up a try. */
 function figs(v){return String(v).toLowerCase().split(/[ex\u00d7*]/)[0].replace(/[^\d.]/g,"").replace(/^[0.]+/,"").replace(".","").length;}

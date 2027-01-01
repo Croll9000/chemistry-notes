@@ -1,5 +1,5 @@
 /* Naming and Formula Builder. Students write the name of a compound from its formula, or the formula from its name. Everything is typed.
-   Load after site.js and builder-next.js, with lewis-builder.css. Organic questions also need lewis-builder.js, organic-builder.js and naming.js, with organic-builder.css, naming.css and work.css. It looks and works like the Lewis Dot Diagram Builder.
+   Load after autoformat.js, site.js and builder-next.js, with lewis-builder.css. Organic questions also need lewis-builder.js, organic-builder.js and naming.js, with organic-builder.css, naming.css and work.css. It looks and works like the Lewis Dot Diagram Builder.
 
    AS.NAMES.quiz(host, sets, {key})            numbered questions with a menu of sets and both directions. sets: [{name:"Ionic", list:["NaCl", ...]}, ...]
    AS.NAMES.ask(host, question, {key, onCheck})   one question, for a lab or a Learning Check
@@ -241,20 +241,8 @@ function styles(){ if(typeof document==="undefined"||document.getElementById("nm
 /* drawing-ok: small icons for the buttons */
 const IC={undo:'<path d="M8 5 4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',redo:'<path d="m16 5 4 4-4 4"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>',bin:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',par:'<path d="M8.5 4c-3.300 4.500-3.300 11.500 0 16M15.500 4c3.300 4.500 3.300 11.500 0 16"/>',check:'<path d="m5 12.500 4.500 4.500L19 7.500"/>'};
 const ib=(k,l)=>`<button type="button" data-tok class="ldb-ib" data-act="${k}" aria-label="${l}" title="${l}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg></button>`;
-/* numbers and charges take their place while students type, in capitals or not, because a letter in the wrong case is for the student to find.
-   fe2(so4)3 -> fe₂(so₄)₃   SO42-, SO4 2-, SO4-2, SO4^2- -> SO₄²⁻   Fe3+, Fe+3 -> Fe³⁺   CO3 (2-) -> CO₃²⁻. A box here holds one formula, so a sign is always a charge */
-const SB="₀₁₂₃₄₅₆₇₈₉", SP="⁰¹²³⁴⁵⁶⁷⁸⁹", up=t=>t.replace(/\d/g,d=>SP[d]).replace(/\+/g,"⁺").replace(/[-−–]/g,"⁻");
-function live(v){ let t=v.replace(/[₀-₉]/g,c=>SB.indexOf(c)).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+/g,(m,at,all)=>{ const p=[...m].map(c=>c==="⁺"?"+":c==="⁻"?"-":SP.indexOf(c)).join(""); return "^"+p; });
-  let q="", m=t.match(/^(.*[A-Za-z)\]\d])\s*\^([\d+−–-]*)([\d+−–-]*)$/); const low=x=>x.replace(/([A-Za-z)\]])(\d+)/g,(_,a,d)=>a+[...d].map(c=>SB[c]).join(""));
-  const sign=(d,z)=>(d==="1"?"":d)+z;
-  if(m&&m[2]){ t=m[1]; q=m[2]; const f=q.match(/^([+−–-])(\d)$/); const g=q.match(/^(\d)([+−–-])(\d)$/); if(f) q=sign(f[2],f[1]); else if(g){ t+=g[1]; q=sign(g[3],g[2]); } else if(/^1[+−–-]$/.test(q)) q=q[1]; }
-  else if(m=t.match(/^(.*[A-Za-z)\]\d])\s*\^?\(\s*(\d?)([+−–-])(\d?)\s*\)$/)){ t=m[1]; q=sign(m[2]||m[4],m[3]); }
-  else if(m=t.match(/^(.*[A-Za-z)\]\d])\s*([+−–-])(\d)$/)){ t=m[1]; q=sign(m[3],m[2]); }
-  else if(m=t.match(/^(.*[A-Za-z)\]\d])\s+(\d)([+−–-])$/)){ t=m[1]; q=sign(m[2],m[3]); }
-  /* with no space, the last digit is the charge after one element, such as Ca2+, or after another digit, such as SO42-. In NO3-, so4- and NH4+ it counts atoms */
-  else if((m=t.match(/^(.*[A-Za-z)\]\d])\s*([+−–-])$/))&&!/\(\s*\d?$/.test(m[1])){ t=m[1]; q=m[2]; const d=t.match(/\d+$/); if(d&&(d[0].length>1||d[0]==="1"||(q==="+"?/^(?!nh)[a-z][a-z]?\d$/i.test(t)&&!/^[A-Z]{2}/.test(t):/^([a-z]|se|te|as|si|sb)\d$/i.test(t)))){ q=sign(t.slice(-1),q); t=t.slice(0,-1); } }
-  return low(t)+up(q); }
-
+/* numbers and charges take their place while students type. The rules are in autoformat.js */
+const live=v=>globalThis.ChemFmt.ionFormat(v);
 function pad(host,o){ styles(); host.classList.add("ldb","nmb"); const q=o.q, C=of(q.f); if(C.draw&&q.type==="formula") return drawing(host,o,C);
   const nm=q.type==="name", org=C.kind==="organic", ionic=!!q.ions&&C.kind==="ionic", HELP=ionic?`You can write the ions first. Type the whole ${nm?"name":"formula"}, and then press Check.`:nm?"Type the whole name, and then press Check.":"Type the whole formula, and then press Check. Numbers become subscripts as you type.";
   const box=(k,l,c,fm)=>`<label class="nmb-in">${l}<input type="text" data-k="${k}" class="${c}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="${k==="v"?"done":"next"}" data-nomath ${k==="v"?"data-main":""} ${fm?"data-live":""} data-nofmt></label>`;
