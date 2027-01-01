@@ -204,7 +204,8 @@ function read(q,S){ if(!S.P.length) return {ok:false,wait:true,bad:[],msg:"The b
     const f=facing(L,dims(q),at); if(f) return {...f,msg:cap(f.msg)};
     const c=tally(L.map(kind)), p0=L[0], what=many?"a mixture":p0.q||new Set(p0.e).size>1?"a compound":"an element"; out.push(`${cap(at+(at?"there is ":"this box shows ")+what)}: ${listOf(Object.keys(c).map(k=>plural(c[k],k)))}.`); }
   if(q.arrow){ const a=elements(S.P.filter(p=>p.b===0)), c=elements(S.P.filter(p=>p.b===1)), k=Object.keys({...a,...c}).find(k=>(a[k]||0)!==(c[k]||0)); if(k) return {ok:false,bad:[],msg:`The Before box has ${a[k]||0} ${NAME[k]} atoms, but the After box has ${c[k]||0}.`}; return {ok:true,bad:[],msg:"Both boxes have the same atoms. "+out[1]}; } return {ok:true,bad:[],msg:out.join(" ")}; }
-AS.PBOX={grade,read,build,figure,startOf,draw,frame,kind,fm,rich,empty};
+AS.PBOX={grade,read,build,figure,startOf,draw,frame,kind,fm,rich,empty,make,nameOf,
+  /* one particle by its name, such as "H2O" or "Na+", for other builders: its picture, and how far it reaches from its middle */ one:(k,x,y,s=1,a=0)=>art({...make(k),a},x,y,s).join(""),reach:(k,s=1)=>reach(make(k),s)};
 
 /* ---------- styles: the same look as the other builders ---------- */
 const CSS=`

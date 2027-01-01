@@ -2,7 +2,7 @@
    Load lewis-builder.css, then this file, then the builders that the page uses.
 
    Every question is {type, ask, level, src, ...}. The type picks the builder, so one list can mix them:
-     ions (ion-builder.js)   sort, rank (sort-builder.js)   light (light-builder.js)   flow (flow-builder.js)
+     ions (ion-builder.js)   sort, rank (sort-builder.js)   model (model-builder.js)
      lewis (lewis-builder.js)   particles (particle-builder.js)   and every type of answer-builders.js, such as reaction or bohr
    In ask, {CaCl2} is written as a formula. ask3 replaces ask on Hard.
 
@@ -80,11 +80,11 @@ X.quiz=function(host,Qs,o={}){ styles(); const key=o.key||"builder-questions", f
   const $=s=>host.querySelector(s), nav=()=>host.querySelectorAll(".ldb-nav button").forEach(b=>{ const i=b.dataset.i, q=Qs[i]; b.setAttribute("aria-current",String(cur)===i); b.classList.toggle("done",!!q&&!!mem.ok[(E(q).level===false?0:lv||q.level||2)+"-"+i]); });
   function model(){ const m=$(".ldb-model"); m.hidden=cur==="free"||(mem.t[id()]||0)<3; m.innerHTML=m.hidden?"":`<b>One correct answer</b>${X.figure(X.build(Q(),at()),Q(),at())}`; }
   function open(){ const q=Q(), box=$(".ldb-pad"), change=s=>{ const k=id(); mem.d[k]=s; if(mem.ok[k]&&mem.ok[k]!==X.sig(Q(),s)){ delete mem.ok[k]; nav(); } keep(); }; if(board&&board.close) board.close(); const n=document.createElement("div"); n.className="ldb-pad"; box.replaceWith(n); board=X.pad(n,{q,level:at(),state:mem.d[id()],onChange:change,onEnter:()=>check()});
-    $(".ldb-q p").innerHTML=X.rich(at()>2&&q.ask3||q.ask); const s=$(".ldb-q small"); s.hidden=!q.src; s.innerHTML=q.src||""; nav(); model(); host.querySelectorAll(".bs-lv button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.l===at()))); }
+    $(".ldb-q p").innerHTML=X.rich(at()>2&&q.ask3||q.ask); const s=$(".ldb-q small"); s.hidden=!q.src; s.innerHTML=q.src||""; nav(); model(); host.querySelectorAll(".bs-lv [data-l]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.l===at()))); }
   const go=i=>{ if(!full) mem=load(); cur=i; keep(); open(); }, level=l=>{ if(!full) mem=load(); lv=l; keep(); open(); };
   host.addEventListener("click",e=>{ const b=e.target.closest(".ldb-nav [data-i],.bs-lv [data-l]"); if(!b||!host.contains(b)) return; if(b.dataset.l){ if(+b.dataset.l!==at()) level(+b.dataset.l); } else go(b.dataset.i==="free"?"free":+b.dataset.i); });
   /* the same wrong answer again is not a new try */
   function check(){ const S=board.get(), q=Q(), k=id(), r=X.grade(q,S,at()); let t=r.msg||""; if(cur!=="free"){ if(r.ok) mem.ok[k]=X.sig(q,S); else { delete mem.ok[k]; if(!r.wait&&!r.almost){ const w=X.sig(q,S); if(mem.w[k]!==w){ mem.w[k]=w; mem.t[k]=(mem.t[k]||0)+1; } if(mem.t[k]>1&&r.look) t+=" "+r.look; } } mem.d[k]=S; } keep();
-    board.say(r.ok?"good":r.wait||r.almost?"ask":"bad",`<span>${r.ok?"Correct.":r.almost?"Almost.":r.wait?"Not yet.":"Not quite."} ${X.rich(t)}</span>`,r.bad,r.field||r.ok); nav(); model(); if(o.onCheck) o.onCheck(r,mem.t[k]||0); }
+    board.say(r.ok?"good":r.wait||r.almost?"ask":"bad",`<span>${r.note?"":r.ok?"Correct. ":r.almost?"Almost. ":r.wait?"Not yet. ":"Not quite. "}${X.rich(t)}</span>`,r.bad,r.field||r.ok); nav(); model(); if(o.onCheck) o.onCheck(r,mem.t[k]||0); }
   $(".ldb-check").addEventListener("click",()=>check()); open(); return {get pad(){ return board; },go,level,check}; };
 })();
