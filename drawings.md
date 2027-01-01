@@ -756,6 +756,10 @@ Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecu
 - Bowling ball: `bowlingBall()`
 - Cordless drill: `cordlessDrill()`
 - Dart in a target: `dartTarget()`
+- Target with dots (`show: "holes"`), accurate and precise: `dartTarget({show: "holes", darts: [[-0.1, -0.08], [0.1, -0.05], [0, 0.12], [0.08, 0.1], [-0.08, -0.09]]})`
+- Target with dots, precise but not accurate: `dartTarget({show: "holes", darts: [[-0.1, -0.6], [0.1, -0.57], [0, -0.73], [0.11, -0.72], [-0.11, -0.48]]})`
+- Target with dots, accurate on average but not precise: `dartTarget({show: "holes", darts: [[-0.5, -0.42], [0.55, -0.3], [0.1, 0.62], [-0.55, 0.3], [0.4, -0.2]]})`
+- Target with dots, not accurate and not precise: `dartTarget({show: "holes", darts: [[0.15, 0.7], [0.72, 0.1], [0.6, -0.5], [0.3, 0.3], [0.85, 0.42]]})`
 - Deck of cards, mixed: `cardDeck({mixed: true})`
 - Dominoes: `dominoes({time: 0.45})`
 - Dominoes, standing: `dominoes({time: 0})`
@@ -836,6 +840,7 @@ Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecu
 
 ## Nature and weather
 
+- Map of the United States: `usaMap()`
 - Beach day: `beachDay()`
 - Bean plant, small: `pottedPlant({grow: 0.1})`
 - Bean plant, tall: `pottedPlant({grow: 1})`
