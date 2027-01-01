@@ -2386,13 +2386,13 @@ details.keypts .kp-body{padding:0 14px 8px;border-top:1px solid #dbe9ee}
 .cc2-tag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:10px;background:#ede4f7;color:#5a2a86;font-size:13px;font-weight:700}
 /* Key ideas button + panel (common96.js, Nov 27) */
 .kip-pin{display:inline-flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;border:2px solid #fff;cursor:pointer;font:600 16px/1 var(--f-body);white-space:nowrap;background:#fff;color:var(--teal-ink)}
-.kip-pin svg{width:22px;height:15px;flex:none}
+.kip-pin[hidden]{display:none}.kip-pin svg{width:22px;height:15px;flex:none}
 /* in the title band, where there is no room beside the notes */
 .tile.has-kip h2{padding-right:152px}
 .tile>.kip-pin{position:absolute;right:54px;top:50%;transform:translateY(-50%);height:38px;padding:0 13px 0 10px;border-radius:8px}
 .tile>.kip-pin:hover,.tile>.kip-pin:focus-visible,.tile>.kip-pin.on{background:var(--row);color:var(--teal-ink)}
 @media(max-width:760px){.tile.has-kip h2{padding-right:0}.tile>.kip-pin{position:static;transform:none;margin-top:8px}}
-/* the tab beside the notes */
+/* the one tab beside the notes */
 .kip-rail{position:absolute;width:70px;margin:0;pointer-events:none;z-index:20}.kip-rail[hidden]{display:none}
 .kip-rail>.kip-pin{pointer-events:auto;position:sticky;top:118px;width:70px;height:78px;padding:0;flex-direction:column;gap:6px;white-space:normal;line-height:1.15;text-align:center;border:0;border-radius:0 10px 10px 0;background:var(--teal-ink);color:#fff;box-shadow:0 2px 8px rgba(10,60,75,.25)}
 .kip-rail>.kip-pin svg{width:28px;height:19px}.kip-rail>.kip-pin span{width:46px}
