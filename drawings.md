@@ -62,6 +62,7 @@ Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecu
 - A standard mass on the balance: `analyticalWithMass()`
 - Analytical balance: `analyticalBalanceFront()`
 - Analytical balance, door open: `analyticalBalance({open: 1})`
+- Balance with an object that rests on the pan: `onBalance({on: "wood"})` (also `"metal"` and `"carbon"`)
 - Balance: `balance()`
 - Balance, turned off: `balance({on: false})`
 - Calculator: `calculator()`
@@ -131,6 +132,7 @@ Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecu
 - Self-heating can: `selfHeatingCan()`
 - Self-heating can, on: `selfHeatingCan({on: true})`
 - Striker: `striker()`
+- Water on a hot plate, at any temperature: `heatedWater({t: 22})`
 - Wire gauze: `wireGauze()`
 - Wire gauze from above: `wireGauze({view: "top"})`
 
@@ -647,7 +649,9 @@ Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecu
 - Cylinder with a piston, two masses: `pistonCylinder({mass: 2})`
 - Dartboard: `dartboard()`
 - Diamond gem: `diamondGem()`
+- Dime, face and edge: `dime()` (also `{view: "face"}` and `{view: "edge"}`)
 - Dish soap: `soapBottle()`
+- Door: `door()`
 - Doorknob: `doorknob()`
 - Drink glass: `drinkGlass()`
 - Epoxy glue: `epoxyGlue()`
@@ -748,6 +752,7 @@ Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecu
 - Dominoes, standing: `dominoes({time: 0})`
 - Door key: `doorKey()`
 - Escalators: `escalators()`
+- Football field: `footballField()`
 - Forever wheel: `foreverWheel()`
 - Heat block: `heatBlock()`
 - Horseshoe: `horseshoe()`
@@ -786,6 +791,7 @@ Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecu
 - DNA: `dnaStrand()`
 - DNA with both strands broken: `dnaStrand({broken: true})`
 - Eye: `eye()`
+- Fingertip, close up: `fingertip()`
 - Fizzy tablet: `fizzyTablet()`
 - Fizzy tablet, crushed: `fizzyTablet({crushed: true})`
 - Hand sanitizer: `handSanitizer()`
@@ -878,6 +884,7 @@ Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecu
 - Tree: `tree()`
 - Trout in cold water: `trout()`
 - Trout, warm water: `trout({warm: 1})`
+- Two paths of a spacecraft at Mars: `marsFlyby()`
 - Valley: `valley()`
 - Water plant in the dark: `waterPlant({light: false})`
 - Water strider: `waterStrider()`

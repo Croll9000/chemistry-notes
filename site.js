@@ -46528,6 +46528,133 @@ art("earth",100,100,(o={})=>{ const air=!!o.atmosphere, D="M10 50A40 40 0 1 1 90
    +clip(D,b(0,0,100,100,0,"#2f8fe6",0)+LD.map(d=>`<path d="${d}" fill="#55b84f" stroke="#2f7d32" stroke-width="1.300" stroke-linejoin="round"/>`).join("")+`<path d="M56.9 19.1Q56.2 21.0 54.4 19.9Q52.6 18.9 52.3 17.8Q51.9 16.8 50.4 15.7Q49.0 14.7 49.5 13.9Q50.0 13.2 51.1 12.9Q52.2 12.5 53.5 12.8Q54.8 13.0 56.2 14.0Q57.5 15.1 57.6 16.1Q57.7 17.1 56.9 19.1Z" fill="#ffffff" stroke="#a9c9de" stroke-width="1"/>`+CL(26,57,.95)+CL(66,33,.85)+CL(33,77,.8)
     +`<path d="M0 0H100V100H0ZM4 44A40 40 0 1 0 84 44A40 40 0 1 0 4 44Z" fill="#0a2f66" fill-opacity=".42" fill-rule="evenodd"/>`)+p(D,"none",1.350),more:k=>({r:40*k,air:47*k})}; });
 
+/* a whole door in its frame, closed, seen from the front. 130 units are 1 m: the door is 2.03 m tall and the middle of the knob is 1 m above the floor.
+   more: knob = the middle of the knob, floor = the floor line, side = the right side of the frame, m = the length of 1 m */
+EQ.door=EQ.door||(()=>({g:"",w:170,h:300}));
+art("door",170,300,()=>{ const W=["#e8a458","#d08436","#9c5a1c"], FR=["#ffffff","#e6ebf0","#b3bfca"], FL=290;
+  const PN=(x,y,w,h)=>b(x,y,w,h,3,"#b06a25",1)+p(`M${x+3} ${y+h-3}L${x+8} ${y+h-9}H${x+w-8}L${x+w-3} ${y+h-3}Z`,"#f0b873",0)+p(`M${x+w-3} ${y+3}L${x+w-8} ${y+9}V${y+h-9}L${x+w-3} ${y+h-3}Z`,"#dd9a4e",0)+b(x+8,y+9,w-16,h-18,2,"#d98d3e",0)+l(`M${x+12} ${y+15}H${x+w*.55}`,"#f0b873",2.200)
+    +l(`M${x+14} ${y+h*.42}V${y+h*.66}M${x+w*.5} ${y+h*.36}V${y+h*.5}M${x+w*.5} ${y+h*.58}V${y+h*.76}M${x+w-14} ${y+h*.5}V${y+h*.72}`,"#b06a25",1.400);
+  return {g:b(2,FL-2,166,8,2,"#8d9cb0",1)
+    +B(`M14 ${FL}V16Q14 12 18 12H152Q156 12 156 16V${FL}H144V26H26V${FL}Z`,FR,1.350,4,0)
+    +B(`M26 ${FL-2}V26H144V${FL-2}Z`,W,1.350,5,0)
+    +[[45,38],[90,38]].map(([x,y])=>PN(x,y,35,52)).join("")+[[45,102],[90,102]].map(([x,y])=>PN(x,y,35,84)).join("")+[[45,200],[90,200]].map(([x,y])=>PN(x,y,35,74)).join("")
+    +[46,150,254].map(y=>b(23,y,6,18,1.500,"#e8b233",1)).join("")
+    +b(128,144,13.500,36,3,"#e8b233",1.100)+e(134.700,161.500,7.500,7.500,INK,0)+e(134.700,160,7,7,"#ffd45e",1.100)+p("M129.200 163A6 6 0 0 0 140.200 162.500Q136.700 166 129.200 163Z","#c98a12",0)+e(132.700,158,1.800,1.800,"#fff6d8",0)+e(134.700,173.500,1.700,1.700,INK,0)+l("M134.700 174V177",INK,1.800),
+    more:k=>({knob:[134.700*k,160*k],floor:FL*k,side:156*k,m:130*k})}; });
+
+/* a dime: the face and the edge at one scale. 8 units are 1 mm: it is 17.9 mm across and 1.35 mm thick. view = "face" or "edge": only one of them.
+   more: face = the middle of the face, r, edge = {x0,x1,y0,y1}, mm = the length of 1 mm */
+EQ.dime=EQ.dime||(()=>({g:"",w:200,h:160}));
+art("dime",200,160,(o={})=>{ const v=o.view||"", R=71.600, cx=v==="edge"?-500:80, cy=80, ex=v==="edge"?75:172, tw=10.800, id="dm"+(EQ.zb=(EQ.zb||0)+1), D=`M${cx-R} ${cy}A${R} ${R} 0 1 1 ${cx+R} ${cy}A${R} ${R} 0 1 1 ${cx-R} ${cy}Z`, LT="#eef3f9", MD="#c5d0dd", DK="#8d9cb0", LN="#66758a"; let g="";
+  const arc=(r,s)=>s?`M${cx-r} ${cy}A${r} ${r} 0 0 0 ${cx+r} ${cy}`:`M${cx-r} ${cy}A${r} ${r} 0 0 1 ${cx+r} ${cy}`, CT=(t,i,r,s,fs,ls)=>`<path id="${id}${i}" d="${arc(r,s)}" fill="none"/><text font-family="Inter,Arial,sans-serif" font-weight="800" font-size="${fs}" letter-spacing="${ls}" fill="${LN}" text-anchor="middle"><textPath href="#${id}${i}" startOffset="50%">${t}</textPath></text>`;
+  const LF=(x,y,a,s=1)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})">`+p("M0 0Q-5 -7 0 -15Q5 -7 0 0Z",LT,.9)+"</g>";
+  if(v!=="edge") g+=clip(D,b(cx-R,cy-R,2*R,2*R,0,MD,0)+`<path d="M${cx-90} ${cy-90}H${cx+90}V${cy+90}H${cx-90}ZM${cx-R-5} ${cy-6}A${R} ${R} 0 1 0 ${cx+R-5} ${cy-6}A${R} ${R} 0 1 0 ${cx-R-5} ${cy-6}Z" fill="${DK}" fill-rule="evenodd"/>`)+p(D,"none",1.350)+`<circle cx="${cx}" cy="${cy}" r="${R-6}" fill="none" stroke="${LN}" stroke-width="1.800"/><circle cx="${cx-.6}" cy="${cy-.9}" r="${R-4.300}" fill="none" stroke="${LT}" stroke-width="1.600"/>`
+    +CT("UNITED STATES OF AMERICA","a",52.500,0,9.400,.7)+CT("ONE DIME","b",61,1,10.500,1.600)
+    /* the torch, with a branch on each side */
+    +l(`M${cx-15} ${cy+35}Q${cx-27} ${cy+14} ${cx-23} ${cy-14}M${cx+15} ${cy+35}Q${cx+27} ${cy+14} ${cx+23} ${cy-14}`,LN,2)
+    +[[-16,33,-62],[-22,20,-52],[-24,6,-40],[-23,-8,-20],[-20,24,22],[-24,10,24]].map(([x,y,a])=>LF(cx+x,cy+y,a,.9)+LF(cx-x,cy+y,-a,.9)).join("")
+    +p(`M${cx-6} ${cy-12}H${cx+6}L${cx+3.500} ${cy+37}H${cx-3.500}Z`,LT,1.100)+l(`M${cx-1.500} ${cy-7}L${cx-1} ${cy+33}M${cx+2} ${cy-7}L${cx+1.500} ${cy+33}`,DK,1.300)+b(cx-8.500,cy-17,17,6,2,LT,1.100)
+    +p(`M${cx} ${cy-43}Q${cx+4} ${cy-36} ${cx+8} ${cy-31}Q${cx+11} ${cy-24} ${cx+6} ${cy-18}H${cx-6}Q${cx-11} ${cy-23} ${cx-8} ${cy-30}Q${cx-5} ${cy-29} ${cx-4} ${cy-32}Q${cx-4} ${cy-37} ${cx} ${cy-43}Z`,LT,1.100)+l(`M${cx-2} ${cy-21}Q${cx-4} ${cy-26} ${cx} ${cy-32}`,DK,1.400)
+    +l(`M${cx-63} ${cy-14}A64.500 64.500 0 0 1 ${cx-51} ${cy-39.500}`,"#ffffff",3);
+  if(v!=="face"){ const y0=cy-R, y1=cy+R; g+=b(ex,y0,tw,y1-y0,2,MD,0)+b(ex+tw-3.200,y0+1,3.200,y1-y0-2,1,DK,0)+b(ex+4.300,y0+2,2.200,y1-y0-4,0,"#d9935a",0)+Array.from({length:35},(_,i)=>{ const a=(i-17)/18*Math.PI/2*.98; return l(`M${ex+2} ${F(cy+R*Math.sin(a))}H${ex+tw-2}`,LN,Math.cos(a)>.35?1.300:.8); }).join("")+b(ex,y0,tw,y1-y0,2,"none",1.200); }
+  return {g,more:k=>({face:[cx*k,cy*k],r:R*k,edge:{x0:ex*k,x1:(ex+tw)*k,y0:(cy-R)*k,y1:(cy+R)*k},mm:8*k})}; });
+
+/* fields on a slab of turf, seen from a high seat at the middle of the long side, with one vanishing point. P(x, y, z) is a point: x along the field, y away from us, z up */
+const RPQ=(P,r)=>{ const n=P.length; let d=""; for(let i=0;i<n;i++){ const a=P[(i+n-1)%n], b=P[i], c=P[(i+1)%n], u=Math.hypot(a[0]-b[0],a[1]-b[1]), v=Math.hypot(c[0]-b[0],c[1]-b[1]), q=Math.min(r,u/2,v/2); d+=`${i?"L":"M"}${F(b[0]+(a[0]-b[0])*q/u)} ${F(b[1]+(a[1]-b[1])*q/u)}Q${F(b[0])} ${F(b[1])} ${F(b[0]+(c[0]-b[0])*q/v)} ${F(b[1]+(c[1]-b[1])*q/v)}`; } return d+"Z"; };
+const FLD=(f,cx,D,H,y0)=>{ const P=(x,y,z=0)=>[cx+f*x/(y+D),y0+f*(H-z)/(y+D)], M=(x,y,ux,uy,s)=>{ const o=P(x,y), h=.05, a=P(x+ux*h,y+uy*h), c=P(x+uy*h,y-ux*h), k=s/10/h; return `matrix(${[(a[0]-o[0])*k,(a[1]-o[1])*k,(c[0]-o[0])*k,(c[1]-o[1])*k,...o].map(v=>+v.toFixed(3)).join(" ")})`; }, Q=a=>"M"+a.map(v=>P(...v).map(F).join(" ")).join("L");
+  const slab=(x,a,c)=>{ const [A,B2,C,E]=[[-x,c],[x,c],[x,a],[-x,a]].map(v=>P(...v)), T=13; return p(RPQ([A,B2,C,[C[0]-3,C[1]+T],[E[0]+3,E[1]+T],E],9),"#8a5a2b",1.350)+clip(RPQ([A,B2,C,[C[0]-3,C[1]+T],[E[0]+3,E[1]+T],E],9),b(0,E[1]+T-5,700,9,0,"#6b4220",0))+p(RPQ([A,B2,C,E],9),"#3fa34d",1.350); };
+  const tuft=(L,c="#2f8a3d")=>l(L.map(([x,y])=>{ const q=P(x,y); return `M${F(q[0]-3)} ${F(q[1]-4)}L${F(q[0])} ${F(q[1])}L${F(q[0]+3)} ${F(q[1]-4)}`; }).join(""),c,1.700);
+  return {P,M,Q,slab,tuft}; };
+
+/* an American football field, seen from behind one end zone, drawn with few, large parts. The stripes are 10 yards each, with a 10-yard end zone at each end, in true perspective.
+   more: goal = the y of the near and the far goal line, end = the y of the near and the far end line */
+EQ.footballField=EQ.footballField||(()=>({g:"",w:330,h:264}));
+art("footballField",330,264,()=>{ const q=z=>1/(1+.0062*z), Y=z=>-168+398.700*q(z), X=(u,z)=>165+u*153*q(z), A=(u,z)=>F(X(u,z))+" "+F(Y(z)), LW="#ffffff"; let g="";
+  const top=RPQ([[X(-1,0),Y(0)],[X(1,0),Y(0)],[X(1,120),Y(120)],[X(-1,120),Y(120)]],15), y0=Y(0), side=`M${F(X(-1,0)+4.300)} ${F(y0-6)}V${F(y0+13)}Q${F(X(-1,0)+4.300)} ${F(y0+26)} ${F(X(-1,0)+17)} ${F(y0+26)}H${F(X(1,0)-17)}Q${F(X(1,0)-4.300)} ${F(y0+26)} ${F(X(1,0)-4.300)} ${F(y0+13)}V${F(y0-6)}Z`;
+  g+=p(side,"#a86b3c",1.350)+clip(side,b(0,y0+17,330,14,0,"#7d4a26",0)+[44,96,150,204,258,294].map((x,i)=>e(x,y0+10+(i%2)*3,5,2.600,"#c98d5b",0)).join(""))+p(side,"none",1.350);
+  const R=(a,c,f)=>p(`M0 ${F(Y(a))}H330V${F(Y(c))}H0Z`,f,0); let f=R(-4,10,"#2f7de1")+R(110,124,"#ef3e36"); for(let i=0;i<10;i++) f+=R(10+i*10,20+i*10,i%2?"#45bf57":"#74dd7c");
+  for(let z=20;z<110;z+=10) f+=l(`M0 ${F(Y(z))}H330`,LW,F(4.400*q(z)**2)); for(const z of [10,110]) f+=l(`M0 ${F(Y(z))}H330`,LW,F(8*q(z)**2));
+  g+=clip(top,f)+p(top,"none",1.500);
+  const post=(z,k)=>{ const x=165, y=Y(z), W=36*k, H=28*k, U=44*k, c=8*k, d=`M${x} ${F(y)}V${F(y-H)}M${F(x-W)} ${F(y-H-U)}V${F(y-H-c)}Q${F(x-W)} ${F(y-H)} ${F(x-W+c)} ${F(y-H)}H${F(x+W-c)}Q${F(x+W)} ${F(y-H)} ${F(x+W)} ${F(y-H-c)}V${F(y-H-U)}`; return e(x,y+1,9*k,3.400*k,z<9?"#1d4f99":"#a81c1c",0)+l(d,INK,F(6.500+6*k))+l(d,"#ffc91f",F(2+5*k))+l(`M${F(x-W-1.200*k)} ${F(y-H-U+2)}V${F(y-H-U+14*k)}`,"#fff0a8",F(2*k)); };
+  g+=post(117,.72);
+  const BD="M-36 0Q-18 -22 0 -22Q18 -22 36 0Q18 22 0 22Q-18 22 -36 0Z";
+  g+=`<g transform="translate(165 ${F(Y(63))}) rotate(-12)">`+clip(BD,p(BD,"#b5602d",0)+p("M-36 4Q0 25 36 4V26H-36Z","#8a4319",0)+l("M-22 -20Q-16 0 -22 20M22 -20Q16 0 22 20",LW,4.800))+p(BD,"none",1.350)+l("M-9 -4H9",LW,3.400)+l("M-6 -8V0M0 -8V0M6 -8V0",LW,2.800)+"</g>";
+  g+=post(3,1);
+  return {g,more:k=>({goal:[Y(10)*k,Y(110)*k],end:[Y(0)*k,Y(120)*k]})}; });
+
+/* water that takes in heat from a hot plate. t = the temperature of the water in °C (22): the thermometer, the warm water at the bottom, the bubbles and the steam follow it. For a before and after, call it with 22 and with 80.
+   arrows = false: without the heat arrows. labels = false: without words. more: arrow = the tips of the three arrows, level = the water line, read = the middle of the temperature label */
+EQ.heatedWater=EQ.heatedWater||(()=>({g:"",w:280,h:330}));
+art("heatedWater",280,330,(o={})=>{ const t=o.t==null?22:+o.t, hot=Math.max(0,Math.min(1,(t-22)/58)), BO={fill:.68,w:176,marks:false}, H=EQ.hotplate({on:true,w:264}), B=EQ.beaker(BO), hy=328-H.h, ry=hy+H.rest[1], bx=140-88, by=ry-B.base[1], fy=by+B.inner.bottom, lv=by+B.liquidY, x0=bx+B.inner.x0, x1=bx+B.inner.x1, id="hw"+(EQ.zb=(EQ.zb||0)+1);
+  const AR=(x,y0,y1)=>`<path d="M${F(x-6.500)} ${F(y0)}V${F(y1+17)}H${F(x-13)}L${F(x)} ${F(y1)}L${F(x+13)} ${F(y1+17)}H${F(x+6.500)}V${F(y0)}Z" fill="#EE7008" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
+  const M=EQ.thermometer({min:0,max:100,value:t,h:212,level:"scene"}), cx=(x0+x1)/2, a1=cx-36, a2=cx+36, tx=x1-14.500-M.bulb[0], ty=fy-18-M.bulb[1], top=lv+22, low=fy-32, hh=26+hot*62;
+  const bb=[[62,-70,3],[78,-76,3.800],[92,-70,3],[70,-88,3.200],[86,-92,2.800],[56,-9,2.600],[98,-9,2.600],[60,-98,2.800]].slice(0,Math.round(hot*8)).map(([x,y,r])=>`<circle cx="${F(x0+x)}" cy="${F(fy+y)}" r="${r}" fill="#ffffff" stroke="#2f7fb8" stroke-width="1.700"/>`).join("");
+  const WL=(x,y,h,c)=>l(`M${F(x)} ${F(y)}q-7 ${-h/4} 0 ${-h/2}t0 ${-h/2}`,c,3.600);
+  const inner=`<linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d3e0" stop-opacity="0"/><stop offset=".45" stop-color="#f6cfc4" stop-opacity=".85"/><stop offset="1" stop-color="#ffab78"/></linearGradient><path d="M${F(x0+3.500)} ${F(fy-hh)}H${F(x1-3.500)}V${F(fy-15)}Q${F(x1-3.500)} ${F(fy-3)} ${F(x1-15)} ${F(fy-3)}H${F(x0+15)}Q${F(x0+3.500)} ${F(fy-3)} ${F(x0+3.500)} ${F(fy-15)}Z" fill="url(#${id}g)"/>`+bb+(hot>.5?[[34,44],[60,49],[86,44]].map(([x,h])=>WL(x0+x,lv-10,h,"#9fb6c9")).join(""):"")+EQ.at(M,tx,ty)+(o.arrows===false?"":AR(a1,fy+1,top)+AR(cx,fy+1,low)+AR(a2,fy+1,top));
+  let g=EQ.at(H,8,hy)+EQ.inside(BO,bx,by,inner)+WL(28,ry-9,30,"#ff8a1f")+WL(42,ry-14,38,"#ff8a1f")+WL(240,ry-14,38,"#ff8a1f")+WL(254,ry-9,30,"#ff8a1f");
+  if(o.arrows!==false){ if(o.labels!==false) g+=OT(TX(cx,fy-40,"heat",23,INK,800),"#ffffff",4); }
+  const rx=tx+M.bulb[0]-54, rd=by-10; if(o.labels!==false) g+=TX(rx,rd,`${t} °C`,25,INK,800);
+  return {g,more:k=>({arrow:[[a1*k,top*k],[cx*k,low*k],[a2*k,top*k]],level:lv*k,read:[rx*k,rd*k]})}; });
+
+/* petBottle also returns top and foot = its highest and lowest line, and x0, x1 (the shrunk bottle, hot: true, doesn't) */
+{ const was=EQ.petBottle, f=(o={})=>{ const it=was(o), k=it.w/130; return o.hot?it:{...it,top:9.700*k,foot:263.500*k,x0:21.500*k,x1:108.500*k}; }; for(const q of Object.keys(was)) f[q]=was[q]; f.before=was; EQ.petBottle=f; }
+
+/* the Mars Climate Orbiter at Mars in 1999: the planned path (226 km above the surface at its lowest point) and the real path (about 57 km).
+   The planet, the thin atmosphere (up to 125 km) and both heights are at one scale: 700 units are the radius of Mars, 3390 km. Each path is a true flyby curve around the middle of Mars. The spacecraft is drawn much larger.
+   labels = false: without words. more: planned and real = the lowest point of each path, ground = the surface under it, km = the length of 1 km */
+EQ.marsFlyby=EQ.marsFlyby||(()=>({g:"",w:640,h:330}));
+art("marsFlyby",640,330,(o={})=>{ const R=700, K=R/3390, cx=340, gy=172, cy=gy+R, BL="#005EA3", RD="#C40000", id="mf"+(EQ.zb=(EQ.zb||0)+1);
+  /* r = rp(1+e)/(1+e cos t), e = 1 + rp v²/GM with v = 2.65 km/s */
+  const pt=(h,t)=>{ const rp=3390+h, ec=1+rp*2.65*2.65/42828, r=rp*(1+ec)/(1+ec*Math.cos(t))*K; return [cx+r*Math.sin(t),cy-r*Math.cos(t)]; };
+  const PA=(h,a,z)=>"M"+Array.from({length:41},(_,i)=>pt(h,a+(z-a)*i/40).map(F).join(" ")).join("L");
+  const CI=r=>`M${cx-r} ${cy}A${r} ${r} 0 1 1 ${cx+r} ${cy}A${r} ${r} 0 1 1 ${cx-r} ${cy}Z`, AR=(h,t,c)=>{ const a=pt(h,t-.004), q=pt(h,t), an=Math.atan2(q[1]-a[1],q[0]-a[0])*180/Math.PI; return `<path transform="translate(${F(q[0])} ${F(q[1])}) rotate(${F(an)})" d="M13 0L-5 -8.500V8.500Z" fill="${c}"/>`; };
+  const P1=pt(226,0), P2=pt(57,0), DX=7;
+  let g=b(3,3,634,324,14,"#f4f8fc",0)+p(CI(R+125*K),"#ffe3cc",0)+p(CI(R+80*K),"#ffcfa8",0)+`<path d="${CI(R+125*K)}" fill="none" stroke="#f0a070" stroke-width="1.600" stroke-dasharray="3 5" stroke-linecap="round"/>`;
+  g+=clip(CI(R),b(-400,100,1500,1500,0,"#d9622b",0)+p(`M0 262Q70 214 170 226Q250 240 330 222Q420 206 520 232Q600 250 660 300V330H520Q400 262 300 276Q180 296 90 290Q40 292 0 312Z`,"#b0451a",0)+p("M120 200Q170 186 230 192Q210 206 160 208Z","#f08a50",0)+p("M420 192Q470 190 530 210Q480 216 440 206Z","#f08a50",0)
+    +[[90,262,20],[262,203,11],[575,262,17],[396,246,12],[196,306,15],[470,300,20]].map(([x,y,r])=>e(x,y,r,r*.48,"#8f3410",0)+e(x+1,y+r*.16,r*.74,r*.28,"#f08a50",0)).join(""))+p(CI(R),"none",1.350);
+  g+=`<path d="${PA(226,-.36,.335)}" fill="none" stroke="${BL}" stroke-width="4.500" stroke-dasharray="12 8" stroke-linecap="round"/>`+AR(226,.35,BL)+`<path d="${PA(57,-.36,.155)}" fill="none" stroke="${RD}" stroke-width="4.500" stroke-linecap="round"/>`+AR(57,.17,RD);
+  /* the two heights */
+  const HT=(x,h,c)=>{ const y0=pt(h,Math.asin((x-cx)/(R+h*K)))[1]+2.500, y1=cy-Math.sqrt(R*R-(x-cx)**2)-1.500, d=`M${x} ${F(y0+(h>100?7:0))}V${F(y1-(h>100?7:0))}`; return h>100?l(d,"#ffffff",8)+l(d,c,3)+`<path d="M${x} ${F(y0)}l-5.500 9.500h11ZM${x} ${F(y1)}l-5.500 -9.500h11Z" fill="${c}"/>`:""; };
+  g+=HT(cx-34,226,BL);
+  const or=EQ.marsOrbiter({w:84}), s=pt(57,-.36); g+=`<g transform="translate(${F(s[0]-42)} ${F(s[1]-or.h/2)}) rotate(-9 42 ${F(or.h/2)})">${or.g}</g>`;
+  if(o.labels!==false){ const TG=(x,y,w,t1,t2,c)=>b(x,y,w,46,8,"#ffffff",0)+`<rect x="${x}" y="${y}" width="${w}" height="46" rx="8" fill="none" stroke="${c}" stroke-width="2.500"/>`+TX(x+w/2,y+19,t1,15,c,800)+TX(x+w/2,y+38,t2,16,INK,800);
+    g+=l(`M${cx-34} 84V${F(P1[1]-5)}`,BL,2)+TG(cx-124,36,180,"planned path","226 km above Mars",BL)+l(`M${cx+70} ${F(P2[1]+5)}V204`,"#ffffff",5)+l(`M${cx+70} ${F(P2[1]+4)}V204`,RD,2.500)+TG(cx-38,204,216,"real path","about 57 km above Mars",RD)
+      +`<path id="${id}" d="M${F(cx+(R+8)*Math.sin(.2))} ${F(cy-(R+8)*Math.cos(.2))}A${R+8} ${R+8} 0 0 1 ${F(cx+(R+8)*Math.sin(.42))} ${F(cy-(R+8)*Math.cos(.42))}" fill="none"/><text font-family="Inter,Arial,sans-serif" font-weight="700" font-size="14" fill="${INK}"><textPath href="#${id}">thin atmosphere</textPath></text>`+OT(TX(86,312,"Mars",20,"#ffffff",800),INK,4); }
+  g=clip("M17 3H623Q637 3 637 17V313Q637 327 623 327H17Q3 327 3 313V17Q3 3 17 3Z",g)+b(3,3,634,324,14,"none",1.350);
+  return {g,more:k=>({planned:P1.map(v=>v*k),real:P2.map(v=>v*k),ground:[cx*k,gy*k],km:K*k})}; });
+
+/* a block seen straight from the side: only its front face shows. The bottom line is flat, so it rests on a pan, a plate or a bench with no gap.
+   c = "wood" (with grain) or "metal", s = [width, height] in units */
+EQ.sideBlock=EQ.sideBlock||(()=>({g:"",w:60,h:40}));
+art("sideBlock",60,40,(o={})=>{ const [W,H]=o.s||[54,34], X=(60-W)/2, Y=38-H, M=o.c==="metal", C=M?["#e3eaf1","#a9b7c6","#748598"]:["#f4c385","#dc9c53","#ad6c2c"], K=`M${X} 38V${Y+3}Q${X} ${Y} ${X+3} ${Y}H${X+W-3}Q${X+W} ${Y} ${X+W} ${Y+3}V38Z`;
+  const gr=M?l(`M${X+6} ${Y+8}V${Y+H*.6}`,"#ffffff",3):l(`M${X+5} ${F(Y+H*.3)}Q${F(X+W*.3)} ${F(Y+H*.2)} ${F(X+W*.55)} ${F(Y+H*.3)}T${X+W-5} ${F(Y+H*.28)}M${X+5} ${F(Y+H*.8)}Q${F(X+W*.4)} ${F(Y+H*.86)} ${F(X+W*.62)} ${F(Y+H*.79)}T${X+W-5} ${F(Y+H*.8)}M${F(X+W*.08)} ${F(Y+H*.54)}H${F(X+W*.3)}M${F(X+W*.74)} ${F(Y+H*.53)}H${F(X+W*.92)}`,C[2],1.700)+e(X+W*.52,Y+H*.54,W*.1,H*.11,"none",.9).replace(/stroke="[^"]*"/,`stroke="${C[2]}"`)+e(X+W*.52,Y+H*.54,W*.035,H*.035,C[2],0);
+  return {g:clip(K,p(K,C[0],0)+b(X,Y+2.600,W,H,0,C[1],0)+b(X,35,W,4,0,C[2],0)+gr)+p(K,"none",1.250),more:k=>({foot:38*k,x0:X*k,x1:(X+W)*k,top:Y*k})}; });
+
+/* the balance with something on the middle of its pan. The object is seen from the side, like the balance, and its bottom line lies on the top line of the pan, so there is no gap.
+   on = "wood", "metal", "carbon", "rock", "apple", "coins" "sand" (a beaker of sand) or "powder" (amount = its mass in mg, on weighing paper), unit = "g" or "mg", value = the reading, w = the width.
+   more: pan, rest = the same as balance(), item = {x0, x1, top, foot}, spot = a point on the object where a close-up can start */
+EQ.onBalance=EQ.onBalance||(()=>({g:"",w:240,h:180}));
+{ const mk=(o={})=>{ const k=(o.w||240)/240, B=EQ.balance({value:o.value==null?"12.50":o.value,...(o.unit?{unit:o.unit}:{})}), up={carbon:50,rock:36,apple:78,coins:30,sand:92,powder:34}[o.on]||30, cx=B.pan.x, ry=B.rest[1]+up; let it;
+  if(o.on==="carbon"){ const s=.56, a=Math.atan2(3,78)*180/Math.PI, r=EQ.elementChunk({element:"C"}), rg=r.g.replace(/<ellipse[^>]*\/>/,""), fx=69, fy=91.500; /* the long bottom edge is turned until it is level */ it={g:`<g transform="translate(${F(cx)} ${F(ry)}) scale(${s}) rotate(${F(a)}) translate(${-fx} ${-fy})">${rg}</g>`,x0:cx-59*s,x1:cx+54*s,top:ry-82*s,foot:ry,spot:[cx+30*s,ry-52*s]}; }
+  else if(o.on==="rock"){ const s=1.350, q=EQ.rock(); it={g:`<g transform="translate(${F(cx-27*s)} ${F(ry-31.400*s)}) scale(${s})">${q.g}</g>`,x0:cx-24*s,x1:cx+24*s,top:ry-28*s,foot:ry,spot:[cx+12*s,ry-16*s]}; }
+  else if(o.on==="apple"){ const s=.9, q=EQ.apple(); it={g:`<g transform="translate(${F(cx-45*s)} ${F(ry-91*s)}) scale(${s})">${q.g}</g>`,x0:cx-38*s,x1:cx+38*s,top:ry-88*s,foot:ry,spot:[cx+20*s,ry-45*s]}; }
+  else if(o.on==="coins"){ const CW=52, CH=7.400, N=5; let q=""; for(let i=0;i<N;i++) q+=BR(F(cx-CW/2+[0,2,-1.500,1,-.5][i]),F(ry-CH*(i+1)),CW,CH,2,["#ffc08a","#d9773a","#9c4a1c"],1.100,1.800,2); it={g:q,x0:cx-CW/2-1.500,x1:cx+CW/2+2,top:ry-CH*N,foot:ry,spot:[cx+14,ry-CH*3]}; }
+  else if(o.on==="powder"){ const mg=o.amount==null?500:o.amount, pw=64*Math.cbrt(mg/500), ph=pw*.4, PW=92, y=ry-3.400, a=cx-pw/2, D=`M${F(a)} ${F(y)}Q${F(a+pw*.16)} ${F(y-ph*.16)} ${F(a+pw*.3)} ${F(y-ph*.66)}Q${F(a+pw*.42)} ${F(y-ph*1.06)} ${F(cx+pw*.04)} ${F(y-ph)}Q${F(a+pw*.68)} ${F(y-ph*.84)} ${F(a+pw*.76)} ${F(y-ph*.42)}Q${F(a+pw*.88)} ${F(y-ph*.12)} ${F(a+pw)} ${F(y)}Z`, m=pw<30?.8:1.100;
+    it={g:clip(D,p(D,"#ffffff",0)+p(`M${F(cx+pw*.02)} ${F(y-ph*1.100)}Q${F(cx+pw*.1)} ${F(y-ph*.4)} ${F(cx-pw*.02)} ${F(y+1)}H${F(a+pw+2)}V${F(y-ph*1.100)}Z`,"#c9d6e2",0)+(pw>30?SPK(D,[a+6,y-ph*.7,pw-12,ph*.6],["#9fb2c4","#b7c6d4"],12,1.200,5):""))+p(D,"none",m)+p(`M${F(cx-PW/2)} ${F(ry-7)}Q${F(cx-PW/2+5)} ${F(ry-3.600)} ${F(cx-PW/2+13)} ${F(ry-3.600)}H${F(cx+PW/2-13)}Q${F(cx+PW/2-5)} ${F(ry-3.600)} ${F(cx+PW/2)} ${F(ry-7)}Q${F(cx+PW/2-3)} ${F(ry)} ${F(cx+PW/2-13)} ${F(ry)}H${F(cx-PW/2+13)}Q${F(cx-PW/2+3)} ${F(ry)} ${F(cx-PW/2)} ${F(ry-7)}Z`,"#dbeafc",.8),x0:cx-PW/2,x1:cx+PW/2,top:y-ph,foot:ry,spot:[cx,y-ph*.5]}; }
+  else if(o.on==="sand"){ const BO={fill:0,w:84,marks:false}, B2=EQ.beaker(BO), x=cx-B2.base[0], y=ry-B2.base[1], I=B2.inner, a=x+I.x0+2, c=x+I.x1-2, f=y+I.bottom-2, t=f-34, D=`M${F(a)} ${F(t+5)}Q${F(a+(c-a)*.3)} ${F(t-5)} ${F((a+c)/2)} ${F(t-1)}T${F(c)} ${F(t+3)}V${F(f-6)}Q${F(c)} ${F(f)} ${F(c-6)} ${F(f)}H${F(a+6)}Q${F(a)} ${F(f)} ${F(a)} ${F(f-6)}Z`; it={g:EQ.inside(BO,x,y,`<path d="${D}" fill="#f0cd85" stroke="#b98a3e" stroke-width="1.800"/>`+SPK(D,[a+3,t+5,c-a-6,f-t-8],["#c99a4c","#fbe6b8"],26,1.300,9)),x0:x+I.x0,x1:x+I.x1,top:y+I.top,foot:ry,spot:[cx+14,f-16]}; }
+  else { const S=o.s||[54,34], r=EQ.sideBlock({c:o.on||"wood",s:S}); it={g:`<g transform="translate(${F(cx-30)} ${F(ry-38)})">${r.g}</g>`,x0:cx-S[0]/2,x1:cx+S[0]/2,top:ry-S[1],foot:ry,spot:[cx+S[0]*.25,ry-S[1]*.6]}; }
+  const h=B.h+up, q=v=>v.map(z=>z*k), g=`<g transform="scale(${F(k*1000)/1000})"><g transform="translate(0 ${up})">${B.g}</g>${it.g}</g>`;
+  return {g,w:240*k,h:h*k,sht:(B.sht||[]).map(([a,b,c,d])=>[a,(b*B.h+up)/h,c,d]),pan:{...B.pan,x:B.pan.x*k,y:(B.pan.y+up)*k,rx:B.pan.rx*k,ry:B.pan.ry*k},rest:q([B.rest[0],ry]),item:{x0:it.x0*k,x1:it.x1*k,top:it.top*k,foot:it.foot*k,g:`<g transform="${k===1?"":`scale(${+k.toFixed(4)}) `}translate(${F(-cx)} ${F(-ry)})">${it.g}</g>`},spot:q(it.spot)}; }; EQ.onBalance=mk; }
+
+/* the end of a finger close up, from the nail side. 10 units are 1 mm: the nail is 1 cm wide. The picture runs off at the bottom edge.
+   more: nail = {x0, x1, y0, y1} */
+EQ.fingertip=EQ.fingertip||(()=>({g:"",w:200,h:290}));
+art("fingertip",200,290,()=>{ const T=["#ffbd85","#f48f4e","#c45f26"], O="M24 290V122C24 54 56 9 100 9C144 9 176 54 176 122V290", N="M50 82C50 52 68 38 100 38C132 38 150 52 150 82V132C150 160 130 176 100 176C70 176 50 160 50 132Z";
+  let g=clip(O+"Z",b(0,0,200,290,0,T[0],0)+p("M200 290V0H128C152 34 160 78 160 126V290Z",T[1],0)+l("M66 238Q100 226 134 238M76 254Q100 246 124 254",T[2],5));
+  g+=clip(N,b(40,20,120,170,0,"#ffae9f",0)+p("M40 20H160V72Q100 50 40 72Z","#ffffff",0)+p("M128 0H170V190H60Q128 176 128 130Z","#f78c7b",0)+p("M40 20H160V72Q100 50 40 72Z","#ffffff",0)+l("M68 94V122","#ffffff",8))+l(N,INK,5);
+  g+=l(O,INK,6);
+  return {g,more:k=>({nail:{x0:50*k,x1:150*k,y0:38*k,y1:176*k}})}; });
+
 /* the Sun, cut open. cut = false: only the outside */
 art("sunCore",380,240,(o={})=>{ const cut=o.cut!==false, lab=cut&&o.labels!==false, C=120, id="su"+(EQ.zb=(EQ.zb||0)+1);
   const fl=(a,k)=>`<g transform="translate(120 120) rotate(${a}) scale(${k})">`+p("M80 -13Q92 -12 98 -4Q104 2 114 0Q108 12 95 11Q88 12 80 13Z","#ff7a1a",1.100)+"</g>";
@@ -48253,7 +48380,9 @@ RIG("balance",it=>it.w/240,(o,it,k,m,t)=>{ const L=o.level||"read", ic=L==="icon
   else { g+=b(22.500,F(dy-4.500),119,39,8,"#262d36",1.100)+SCR(27,F(dy),110,30,!off,0)+MONO(128.500,dy+21.800+(EQ.BFS(o)-19.500)*.3,`${off?"":o.value==null?"12.50":o.value} ${off?"":o.unit||"g"}`,EQ.BFS(o),"#1c3a1c","end")+BTN(165,F(dy+15),10.500,WH)+BTN(198,F(dy+15),10.500,YE); if(L==="read") g+=TX(165,F(dy+38.500),"ON",10.500,"#ffffff")+TX(198,F(dy+38.500),"TARE",10.500,"#ffffff"); }
   const q=t?it.pan:{...it.pan,y:F(it.rest[1]),ry:1}; return {g,abs:o.obj?`<g transform="translate(${F(it.pan.x)} ${F(it.rest[1])})">${o.obj}</g>`:"",pan:q}; });
 /* a block that lies on the pan. On a flat pan its foot is on the top edge */
-{ const old=EQ.onPan; if(old) EQ.onPan=(bal,o={})=>{ const r=old(bal,o); if(bal.pan.ry>1.500) return r; const y=F(bal.rest[1]-r.item.h+(o.sw||2)+1.500); return {...r,y,g:EQ.at(r.item,r.x,y)}; }; }
+{ const was=EQ.onPan; EQ.onPan=(bal,o={})=>{ if(bal.pan.ry>1.500) return was(bal,o); const wd=Math.min(o.wd||bal.pan.rx*.62,bal.pan.rx*1.300), ht=o.ht||wd, sw=o.sw||2.500, c=o.c||"#9aa3ab", S=EQ.shade, K=`M${sw} ${F(ht+sw)}V${sw+3}Q${sw} ${sw} ${sw+3} ${sw}H${F(wd+sw-3)}Q${F(wd+sw)} ${sw} ${F(wd+sw)} ${sw+3}V${F(ht+sw)}Z`, x=bal.pan.x-wd/2-sw, y=bal.rest[1]-ht-sw;
+  const g=clip(K,`<path d="${K}" fill="${S(c,1.300)}"/><rect x="0" y="${F(sw+ht*.09)}" width="${F(wd*2)}" height="${F(ht*2)}" fill="${c}"/><rect x="${F(wd*.88+sw)}" y="0" width="${F(wd)}" height="${F(ht*2)}" fill="${S(c,.74)}"/><rect x="0" y="${F(sw+ht*.9)}" width="${F(wd*2)}" height="${F(ht)}" fill="${S(c,.74)}"/><path d="M${F(sw+wd*.15)} ${F(sw+ht*.22)}V${F(sw+ht*.52)}" stroke="#ffffff" stroke-width="${F(Math.max(2,wd*.07))}" stroke-linecap="round"/>`)+`<path d="${K}" fill="none" stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round"/>`, it={g,w:wd+2*sw,h:ht+2*sw};
+  return {g:EQ.at(it,F(x),F(y)),x:+F(x),y:+F(y),item:it}; }; }
 /* a glass bell jar on a pump plate. back and front go around the things inside */
 RIG("bellJar",()=>1,(o,it,k,m,t)=>{ const fy=t?178:it.floor, D=t?"M25 168V86C25 45 58 27 98 27C138 27 171 45 171 86V168A73 15.300 0 0 1 25 168Z":`M22 ${fy}V86C22 45 58 27 98 27C138 27 174 45 174 86V${fy}Z`;
   let back=(t?"":[24,146].map(x=>b(x,190,26,10,3,GY[2],1.150)).join(""))+BR(172,t?172:182,21,8.500,2.500,ST,1.100,2.500,3)+l(t?"M181 173.500V179M187 173.500V179":"M181 183.500V189M187 183.500V189","#66788b",1.800);
@@ -48732,7 +48861,8 @@ RIG("paperTowel",it=>it.w/124,()=>{ /* a 3D model: a roll 40 across from its cen
 /* a target */
 const TGT=()=>e(100,100,96.500,96.500,GY[1],1.350)+[["#ffffff",86],["#5c9bff",69],["#ffffff",52],["#5c9bff",35],["#f03e3e",18]].map(([c,r])=>e(100,100,r,r,c,1.050)).join("");
 RIG("dartboard",it=>it.w/200,()=>({g:TGT()}));
-RIG("dartTarget",it=>it.w/200,o=>({g:TGT()+(o.darts||[[0,0]]).map(([a,c])=>`<g data-part="dart" transform="translate(${F(100+a*92)} ${F(100+c*92)}) rotate(-38)">`+l("M0 0H10",INK,4)+l("M1 0H10",ST[1],1.600)+B("M36 0L42 -9H54L49 0L54 9H42Z",OR,1.100,2.500,3)+BR(9,-4,21,8,3,GY,1.050,2,2)+l("M31 0H38",INK,3.600)+"</g>").join("")}));
+/* dartTarget: show = "holes" marks where the darts landed with dots and leaves the darts out, so that the middle of a close group is easy to see. r = the size of a dot */
+RIG("dartTarget",it=>it.w/200,o=>({g:TGT()+(o.show==="holes"?(o.darts||[[0,0]]).map(([a,c])=>`<circle data-part="hole" cx="${F(100+a*92)}" cy="${F(100+c*92)}" r="${o.r||6.500}" fill="#1b2328" stroke="#ffffff" stroke-width="2.400"/>`).join(""):"")+(o.show==="holes"?[]:o.darts||[[0,0]]).map(([a,c])=>`<g data-part="dart" transform="translate(${F(100+a*92)} ${F(100+c*92)}) rotate(-38)">`+l("M0 0H10",INK,4)+l("M1 0H10",ST[1],1.600)+B("M36 0L42 -9H54L49 0L54 9H42Z",OR,1.100,2.500,3)+BR(9,-4,21,8,3,GY,1.050,2,2)+l("M31 0H38",INK,3.600)+"</g>").join("")}));
 /* a watch with hands that glow. glow = 0 to 1 */
 RIG("glowWatch",it=>it.w/120,o=>{ const k=CL(o.glow||0), D=MIX("#f8fbff","#16252b",k), G=MIX("#dfeccb","#7dff72",k), BRN=["#c98548","#96531f","#5f300d"]; let g=VBH("M38 5H82L86 62H34Z",BRN,34,86,1.300,.2,.22)+VBH("M34 138H86L81 189Q80 195 74 195H46Q40 195 39 189Z",BRN,34,86,1.300,.2,.22)+[166,177,188].map(y=>e(60,y,2.700,2.700,INK,0)).join("")+BR(107,92,11,16,3,ST,1.150,3,4)+B(RC(60,100,50),ST,1.350,5,7)+e(60,100,40,40,D,1.150);
   for(let i=0;i<12;i++){ const a=i*Math.PI/6, x=F(60+32*Math.sin(a)), y=F(100-32*Math.cos(a)); g+=(k?`<circle cx="${x}" cy="${y}" r="7" fill="#7dff72" opacity="${F(k*4)/10}"/>`:"")+`<circle cx="${x}" cy="${y}" r="${i%3?2.600:4.200}" fill="${k>.05?G:INK}"/>`; }
