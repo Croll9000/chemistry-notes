@@ -11591,6 +11591,11 @@ art("heatedWater",280,330,(o={})=>{ const t=o.t==null?22:+o.t, hot=Math.max(0,Ma
 /* petBottle also returns top and foot = its highest and lowest line, and x0, x1 (the shrunk bottle, hot: true, doesn't) */
 { const was=EQ.petBottle, f=(o={})=>{ const it=was(o), k=it.w/130; return o.hot?it:{...it,top:9.700*k,foot:263.500*k,x0:21.500*k,x1:108.500*k}; }; for(const q of Object.keys(was)) f[q]=was[q]; f.before=was; EQ.petBottle=f; }
 
+/* the ground of Mars near the edge of the planet: dark land, light patches and six craters, without the sky and without the ground itself. Lay it on #d9622b and clip it at the surface. */
+EQ.marsSurface=EQ.marsSurface||(()=>({g:"",w:640,h:330}));
+art("marsSurface",640,330,()=>({g:p("M0 262Q70 214 170 226Q250 240 330 222Q420 206 520 232Q600 250 660 300V330H520Q400 262 300 276Q180 296 90 290Q40 292 0 312Z","#b0451a",0)+p("M120 200Q170 186 230 192Q210 206 160 208Z","#f08a50",0)+p("M420 192Q470 190 530 210Q480 216 440 206Z","#f08a50",0)
+    +[[90,262,20],[262,203,11],[575,262,17],[396,246,12],[196,306,15],[470,300,20]].map(([x,y,r])=>e(x,y,r,r*.48,"#8f3410",0)+e(x+1,y+r*.16,r*.74,r*.28,"#f08a50",0)).join("")}));
+
 /* a block seen straight from the side: only its front face shows. The bottom line is flat, so it rests on a pan, a plate or a bench with no gap.
    c = "wood" (with grain) or "metal", s = [width, height] in units */
 EQ.sideBlock=EQ.sideBlock||(()=>({g:"",w:60,h:40}));
@@ -11613,6 +11618,15 @@ EQ.onBalance=EQ.onBalance||(()=>({g:"",w:240,h:180}));
   else { const S=o.s||[54,34], r=EQ.sideBlock({c:o.on||"wood",s:S}); it={g:`<g transform="translate(${F(cx-30)} ${F(ry-38)})">${r.g}</g>`,x0:cx-S[0]/2,x1:cx+S[0]/2,top:ry-S[1],foot:ry,spot:[cx+S[0]*.25,ry-S[1]*.6]}; }
   const h=B.h+up, q=v=>v.map(z=>z*k), g=`<g transform="scale(${F(k*1000)/1000})"><g transform="translate(0 ${up})">${B.g}</g>${it.g}</g>`;
   return {g,w:240*k,h:h*k,sht:(B.sht||[]).map(([a,b,c,d])=>[a,(b*B.h+up)/h,c,d]),pan:{...B.pan,x:B.pan.x*k,y:(B.pan.y+up)*k,rx:B.pan.rx*k,ry:B.pan.ry*k},rest:q([B.rest[0],ry]),item:{x0:it.x0*k,x1:it.x1*k,top:it.top*k,foot:it.foot*k,g:`<g transform="${k===1?"":`scale(${+k.toFixed(4)}) `}translate(${F(-cx)} ${F(-ry)})">${it.g}</g>`},spot:q(it.spot)}; }; EQ.onBalance=mk; }
+
+/* the end of a finger close up, from the nail side. 10 units are 1 mm: the nail is 1 cm wide. The picture runs off at the bottom edge.
+   more: nail = {x0, x1, y0, y1} */
+EQ.fingertip=EQ.fingertip||(()=>({g:"",w:200,h:290}));
+art("fingertip",200,290,()=>{ const T=["#ffbd85","#f48f4e","#c45f26"], O="M24 290V122C24 54 56 9 100 9C144 9 176 54 176 122V290", N="M50 82C50 52 68 38 100 38C132 38 150 52 150 82V132C150 160 130 176 100 176C70 176 50 160 50 132Z";
+  let g=clip(O+"Z",b(0,0,200,290,0,T[0],0)+p("M200 290V0H128C152 34 160 78 160 126V290Z",T[1],0)+l("M66 238Q100 226 134 238M76 254Q100 246 124 254",T[2],5));
+  g+=clip(N,b(40,20,120,170,0,"#ffae9f",0)+p("M40 20H160V72Q100 50 40 72Z","#ffffff",0)+p("M128 0H170V190H60Q128 176 128 130Z","#f78c7b",0)+p("M40 20H160V72Q100 50 40 72Z","#ffffff",0)+l("M68 94V122","#ffffff",8))+l(N,INK,5);
+  g+=l(O,INK,6);
+  return {g,more:k=>({nail:{x0:50*k,x1:150*k,y0:38*k,y1:176*k}})}; });
 
 /* an eye from the side, looking along a line. look = "right" or "left", tilt = degrees: 20 looks down, -20 looks up. more: front = where the line of sight starts */
 EQ.eyeSide=EQ.eyeSide||(()=>({g:"",w:80,h:80}));

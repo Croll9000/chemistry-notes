@@ -796,6 +796,7 @@ Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecu
 - DNA with both strands broken: `dnaStrand({broken: true})`
 - Eye from the side: `eyeSide()` (`{tilt: 20}` looks down)
 - Eye: `eye()`
+- Fingertip, close up: `fingertip()`
 - Fizzy tablet: `fizzyTablet()`
 - Fizzy tablet, crushed: `fizzyTablet({crushed: true})`
 - Hand sanitizer: `handSanitizer()`
@@ -854,6 +855,7 @@ Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecu
 - Gecko on glass: `geckoGlass()`
 - Glacier and iceberg: `glacierIceberg()`
 - Granite cliff: `graniteCliff()`
+- Ground of Mars with craters: `marsSurface()` (lay it on `#d9622b` and clip it at the surface)
 - High climber: `highClimber()`
 - Hillside: `hillside()`
 - Ice in air, sand and water, later: `iceInThree({left: [0.85, 0.7, 0.25]})`
