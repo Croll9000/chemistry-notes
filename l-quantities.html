@@ -227,9 +227,9 @@ A.$("#mol-art").innerHTML=(()=>{ const r=11, c=[330,86], at=[]; for(let j=-4;j<=
 /* real-world references. Pictures in a row are the same height */
 const R3=(inner,lab)=>pic(190,170,inner,lab), mid=(it,base,k=1)=>put(it,95-it.w*k/2,base-it.h*k,k);
 A.$("#len-refs").innerHTML=[
- card(R3(`<g transform="translate(20 26)"><rect x="40" y="6" width="70" height="130" fill="#c99a5e" stroke="#1b2328" stroke-width="2"/><circle cx="100" cy="76" r="6" fill="#ffd200" stroke="#1b2328" stroke-width="1.5"/><line x1="20" y1="136" x2="140" y2="136" stroke="#1b2328" stroke-width="2"/>${dim(126,76,126,136,"≈1 m",{tx:118,ty:66})}</g>`,"doorknob height"),"1 m ≈ the height of a doorknob"),
+ card(R3((()=>{ const D=EQ.door(), k=.53, x=26, y=8, X=x+D.w*k+14; return put(D,x,y,k)+br(X,y+D.knob[1]*k,X,y+D.floor*k,"≈1 m"); })(),"A door. The knob is about 1 m above the floor"),"1 m ≈ the height of a doorknob"),
  card(R3((()=>{ const F=EQ.hand({pose:"fingerTop",w:168}); return `<g transform="translate(150 28) rotate(90) scale(1.62)">${F.g}</g><path d="M0 171H190V300H0Z" fill="#fff"/>${br(88,26,128,26,"≈1 cm",null).replace('y="47"','y="14"')}`; })(),"A fingernail is about 1 cm wide"),"1 cm ≈ the width of a fingernail"),
- card(R3(`<g transform="translate(20 26)">${L.dimeFace(46,66,34)}${T(46,120,"face",{fs:12,c:"#5f6b72",fw:500})}${L.dimeEdge(103,32,68,8)}${T(107,24,"edge",{fs:12,c:"#5f6b72",fw:500})}<path d="M99 112h16M99 108v8M115 108v8" stroke="#E00000" stroke-width="2"/>${T(107,132,"≈1 mm",{fs:12,c:"#E00000"})}</g>`,"a dime, face and edge views"),"1 mm ≈ the thickness of a dime")].join("");
+ card(R3((()=>{ const D=EQ.dime(), k=.64, x=28, y=22, E=D.edge; return put(D,x,y,k)+br(x+E.x0*k-1,137,x+E.x1*k+1,137,"≈1 mm")+T(x+D.face[0]*k,143,"face",{fs:14,c:GRAY,fw:500})+T(x+(E.x0+E.x1)/2*k,16,"edge",{fs:14,c:GRAY,fw:500}); })(),"A dime, seen from the front and from its edge"),"1 mm ≈ the thickness of a dime")].join("");
 A.$("#mass-refs").innerHTML=[
  card(R3(mid(EQ.paperclip({w:130}),110),"A paperclip"),"1 g ≈ the mass of a paperclip (a penny is about 2.5 g)"),
  card(R3(mid(EQ.petBottle({w:76}),167),"A 1-liter bottle of water"),"1 kg ≈ the mass of a 1‑liter bottle of water"),
@@ -243,14 +243,11 @@ A.$("#en-refs").innerHTML=[
  card(R3(mid(EQ.apple(),158,1.35),"An apple"),"eating an apple gives your body about 400 kJ (400,000 J) of energy")].join("");
 A.$("#mag-art").innerHTML=`<div class="col"><span style="color:#005EA3">magnitude</span><span style="color:#005EA3;border-bottom:3px solid #005EA3;font-size:44px">25.0</span></div><div class="col"><span style="color:${RED}">unit</span><span style="color:${RED};border-bottom:3px solid ${RED};font-size:44px">g</span></div>`;
 A.$("#hero").innerHTML=(()=>{ const C=EQ.cylinder({max:50,value:31,h:230,tw:52,nfs:13}), M=EQ.thermometer({min:0,max:50,value:22,h:230,nfs:13}), B=EQ.balance({value:"12.50",w:190}), W=EQ.cube({...WOOD,s:42}), y=242; return `<div style="background:#fff;border-radius:10px;padding:10px">${pic(430,250,put(C,4,y-C.h)+put(M,126,y-M.h)+put(B,226,y-B.h)+put(W,226+B.pan.x-W.w/2,y-B.h+B.rest[1]-W.h),"A graduated cylinder, a thermometer and an electronic balance")}</div>`; })();
-/* Mars Climate Orbiter: two real flyby curves (hyperbolas with the center of Mars at the focus), so gravity always bends the path toward Mars */
+/* Mars Climate Orbiter: both heights are at true scale in the library drawing. The labels are larger, so they can be read on a phone */
 (()=>{ const p=(window.PICS05||[]).find(q=>q.slug==="l-quantities"); if(!p) return;
-  const X=268, Y=92, R=48, a=1.4*R, from=181*Math.PI/180;
-  const path=(rp,end)=>{ const e=1+rp/a, t0=Math.acos(-1/e), l=rp*(1+e), out=[]; for(let i=0;i<=90;i++){ const t=-t0+.02+(end+t0-.02)*i/90, d=l/(1+e*Math.cos(t)), g=from-t0-t; const x=X+d*Math.cos(g), y=Y+d*Math.sin(g); if(x>14&&d<900) out.push([x,y]); } return out; };
-  const D=q=>"M"+q.map(v=>v.map(n=>n.toFixed(1)).join(" ")).join("L"), head=(q,c)=>{ const [x2,y2]=q[q.length-1], [x1,y1]=q[q.length-3], g=Math.atan2(y2-y1,x2-x1)*180/Math.PI; return `<path d="M9 0L-5 -7V7Z" fill="${c}" transform="translate(${x2.toFixed(1)} ${y2.toFixed(1)}) rotate(${g.toFixed(1)})"/>`; };
-  const plan=path(1.85*R,.9), real=path(1.2*R,.9), O=EQ.marsOrbiter({w:84}), G="#005EA3";
+  const tag=(x,y,w,c,t)=>`<rect x="${x-w/2}" y="${y-25}" width="${w}" height="37" rx="7" fill="#fff" stroke="${c}" stroke-width="2"/>${T(x,y,t,{fs:26,c})}`;
   p.box="One pound-force second equals 4.45 newton-seconds. The true effect of the thrusters was therefore 4.45 times as large as the second team’s software calculated."; p.alt="The planned and actual paths of the Mars Climate Orbiter.";
-  p.art=()=>pic(400,262,`<path d="${D(plan)}" fill="none" stroke="${G}" stroke-width="3" stroke-dasharray="9 6"/>${head(plan,G)}<path d="${D(real)}" fill="none" stroke="${RED}" stroke-width="3"/>${head(real,RED)}${put(EQ.mars({w:2*R/.8,air:1}),X-R/.8,Y-R/.8)}${put(O,4,real[0][1]-38)}${T(92,real[0][1]-20,"actual: 57 km",{fs:17,c:RED,a:"start"})}${T(14,plan[0][1]+24,"planned: 226 km",{fs:17,c:G,a:"start"})}${T(392,plan[0][1]+24,"(Not to scale)",{fs:15,fw:500,c:GRAY,a:"end"})}${T(X-R-10,Y-18,"Mars",{fs:17,a:"end"})}`,"Two paths around Mars. The planned path stays 226 km above the surface. The actual path came within 57 km of it."); })();
+  p.art=()=>{ const M=EQ.marsFlyby({labels:false}), [x,y]=M.planned; return pic(M.w,M.h,`${M.g}<path d="M${x} ${y-4}V70" stroke="#005EA3" stroke-width="2"/>${tag(x,58,236,"#005EA3","planned: 226 km")}<path d="M430 ${M.real[1]+6}V230" stroke="${RED}" stroke-width="2"/>${tag(430,248,262,RED,"actual: about 57 km")}${T(36,308,"Mars",{fs:26,c:"#fff",a:"start"})}`,"Two paths of a spacecraft past Mars. The planned path stays 226 km above the surface. The actual path came within about 57 km of it, inside the atmosphere."); }; })();
 
 /* ---------- sort ---------- */
 (function(){
@@ -281,13 +278,13 @@ A.$("#hero").innerHTML=(()=>{ const C=EQ.cylinder({max:50,value:31,h:230,tw:52,n
    room:`<rect x="30" y="40" width="140" height="110" fill="#f4efe4" stroke="#1b2328" stroke-width="2"/><rect x="50" y="62" width="44" height="38" fill="#cfe9f7" stroke="#1b2328" stroke-width="2"/><rect x="120" y="70" width="10" height="56" rx="5" fill="#fff" stroke="#1b2328" stroke-width="1.5"/><circle cx="125" cy="128" r="8" fill="#e23b3b" stroke="#1b2328" stroke-width="1.5"/><rect x="122" y="96" width="6" height="30" fill="#e23b3b"/>`,
    car:obj(EQ.car(),180),
    spoon:`<g transform="rotate(90 100 90)">${obj(EQ.spoon(),60,165)}</g>`,
-   field:`<rect x="16" y="50" width="168" height="100" fill="#7cc576" stroke="#1b2328" stroke-width="2"/>${[1,2,3,4,5,6,7].map(i=>`<line x1="${16+i*21}" y1="50" x2="${16+i*21}" y2="150" stroke="#fff" stroke-width="2"/>`).join("")}<path d="M10 100h-6M190 100h6" stroke="#1b2328" stroke-width="3"/>`,
+   field:obj(EQ.footballField(),186),
    pot:(()=>{ const H=EQ.setup("hotplate",15); return obj({...H,g:H.g+[[96,112,4],[108,88,3.5],[117,105,5],[126,78,4],[137,116,4],[143,92,5],[154,76,3.5],[158,108,4.5],[101,74,3.5]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" fill-opacity=".8" stroke="#3b84bd" stroke-width="1"/>`).join("")},180,160); })(),
    pill:obj(EQ.tablet(),130),
    bottle:obj(EQ.sodaBottle(),100,164),
    map:`<rect x="20" y="40" width="160" height="110" fill="#e9f3e0" stroke="#1b2328" stroke-width="2"/><circle cx="70" cy="128" r="6" fill="#E00000"/><circle cx="130" cy="58" r="6" fill="#E00000"/><path d="M70 128L130 58" stroke="#2E75D6" stroke-width="3" stroke-dasharray="6 4"/>${T(66,146,"NYC",{fs:13})}${T(130,82,"Albany",{fs:13})}`,
    apple:obj(EQ.apple(),120),
-   dime:`<g transform="translate(25 20)">${L.dimeFace(46,66,34)}${L.dimeEdge(103,32,68,8)}</g>`
+   dime:obj(EQ.dime(),160)
   };
   const P=[["The mass of a paperclip is about 1 ___.","g",["g","kg","mg"],"clip"],["A can of soda holds about 355 ___.","mL",["mL","L","cm"],"can"],["A new pencil is about 19 ___ long.","cm",["cm","m","km"],"pencil"],["A comfortable classroom is about 21 ___.","°C",["°C","K","J"],"room"],["The mass of a car is about 1500 ___.","kg",["kg","g","mg"],"car"],["A teaspoon holds about 5 ___ of water.","mL",["mL","L","kg"],"spoon"],["A football field (with end zones) is about 110 ___ long.","m",["m","cm","km"],"field"],["Boiling water is about 373 ___.","K",["K","°C","J"],"pot"],["A tablet of medicine contains about 200 ___ of the drug.","mg",["mg","kg","mL"],"pill"],["A large bottle of soda holds 2 ___.","L",["L","mL","kg"],"bottle"],["The straight-line distance from New York City to Albany is about 220 ___.","km",["km","m","cm"],"map"],["A medium apple gives your body about 400 ___ of energy.","kJ",["kJ","kg","K"],"apple"],["A dime is about 1 ___ thick.","mm",["mm","cm","m"],"dime"]];
   const g=A.Game(A.$("#pick-host"),{how:"Look at the picture and choose the unit that makes the measurement sensible."});
