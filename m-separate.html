@@ -139,7 +139,7 @@ canvas.sim,svg.sim{width:100%;max-width:560px;height:auto;background:#fff;border
       <p class="how">The flask holds a mixture of methanol (boiling point 65 °C) and water (boiling point 100 °C). Heat it and collect each liquid in its own beaker. Swap beakers when the temperature starts to rise again.</p>
       <div class="controls"><button class="btn" type="button" id="ds-heat">Start heating</button><button class="btn" type="button" id="ds-swap">Swap to beaker 2</button><button class="btn ghost sm" type="button" id="ds-reset">Start over</button><span class="ctl-label">Speed</span><div class="seg" id="ds-speed" role="group" aria-label="Animation speed"><button type="button" data-v="0.4">Slow</button><button type="button" data-v="1" aria-pressed="true">Normal</button></div></div>
       <div class="ds-read" id="ds-read"></div>
-      <div class="ds-grid"><svg class="sim" id="ds-svg" viewBox="0 0 700 550" role="img" aria-label="Distillation apparatus"></svg><canvas class="sim" id="ds-g" width="440" height="340" aria-label="Temperature versus time"></canvas></div>
+      <div class="ds-grid"><svg class="sim" id="ds-svg" viewBox="0 0 700 610" role="img" aria-label="Distillation apparatus"></svg><canvas class="sim" id="ds-g" width="440" height="340" aria-label="Temperature versus time"></canvas></div>
       <div class="pv-row"><svg class="sim" id="ds-pv" viewBox="0 0 560 254" role="img" aria-label="Particle view of the flask and the condenser"></svg></div>
       <div class="status" id="ds-msg" aria-live="polite"></div>
       <p class="muted">This is a simplified model. In a real distillation a little of the higher-boiling liquid always comes over with the first one.</p>
@@ -196,12 +196,12 @@ canvas.sim,svg.sim{width:100%;max-width:560px;height:auto;background:#fff;border
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=158d227ea0"></script>
+<script src="site.js?v=d7f6bf614b"></script>
 <script src="title-cards.js?v=44f770d68a"></script>
 <script src="folds.js?v=806e9dbe02"></script>
 <script src="curve.js?v=c1c60cc4e6"></script>
 <script src="label-builder.js?v=b71cab249d"></script>
-<script src="label-drawings.js?v=4cb69e27d9"></script>
+<script src="label-drawings.js?v=4cdb398680"></script>
 <script src="label-questions.js?v=627bd1f336"></script>
 <script>(function(){
 
@@ -210,8 +210,8 @@ const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||"middle"}" fo
 const lead=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#1b2328" stroke-width="1.5"/>`;
 const TT=(...a)=>T(...a);
 /* ---------- distillation apparatus, from the equipment library ---------- */
-function distSVG(W=560,H=406){ return `<svg width="${W}" height="${H}" viewBox="0 0 690 500" style="max-width:100%;height:auto" role="img" aria-label="Distillation apparatus: a burner heats a flask with a thermometer, a condenser cools the vapor, and the liquid is collected in a second flask">${A.LABEQ.distillation({labels:true}).g}</svg>`; }
-A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${distSVG(500,362)}</div>`;
+function distSVG(W=560,H=454){ return `<svg width="${W}" height="${H}" viewBox="0 0 690 560" style="max-width:100%;height:auto" role="img" aria-label="Distillation apparatus: a burner heats a flask with a thermometer, a condenser cools the vapor, and the liquid is collected in a second flask">${A.LABEQ.distillation({labels:true}).g}</svg>`; }
+A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${distSVG(500,406)}</div>`;
 A.$("#dist-art").innerHTML=distSVG();
 /* ---------- shared lab glassware for the filtration figures ---------- */
 const SAND="#d9a35b", SANDE="#8b6b3d";
@@ -296,12 +296,12 @@ A.$("#chrom-art").innerHTML=`<svg width="360" height="310" viewBox="0 0 360 310"
     /* the apparatus is drawn again only when something in it changes */
     const key=[on,flow,liqCol,fill.toFixed(2),T.toFixed(0),beaker,cOf(cur),lvOf(cur).toFixed(2),cOf(oth),lvOf(oth).toFixed(2)].join();
     if(sv.dataset.k!==key||!sv.firstChild){ sv.dataset.k=key; const bo=EQ.beaker({level:"scene",w:110,fill:lvOf(oth),liquid:cOf(oth)});
-      sv.innerHTML=`<g>${EQ.distillation({on,flow,receiver:"beaker",liquid:liqCol,fill,got:lvOf(cur),product:cOf(cur),temp:T/120}).g}${EQ.at(bo,576,496-bo.h+7)}<path d="M0 496H700" stroke="#b9a67e" stroke-width="2"/></g><g></g>`; }
+      sv.innerHTML=`<g>${EQ.distillation({on,flow,receiver:"beaker",liquid:liqCol,fill,got:lvOf(cur),product:cOf(cur),temp:T/120}).g}${EQ.at(bo,576,556-bo.h+7)}<path d="M0 556H700" stroke="#b9a67e" stroke-width="2"/></g><g></g>`; }
     let s=""; if(flow){ const k=t*2, col=boilingM?"#7030A0":"#2E75D6", ly=298.6+64.8-129.6*fill; for(let i=0;i<6;i++){ const x=118+((i*17+k*23)%64), h=349-ly, y=349-((k*40+i*21)%Math.max(8,h-6)); s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="#fff" stroke="#5f6b72" stroke-width="1.2"/>`; }
       for(let i=0;i<8;i++){ const f=((t*.5+i/8)%1); let x,y; if(f<.3){ x=150; y=ly-12+(124-ly+12)*f/.3; } else { const g=(f-.3)/.7; x=150+290*g; y=112+106*g; } s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="${col}" opacity=".85"/>`; } }
     s+=`<rect x="172" y="10" width="86" height="32" rx="6" fill="#fff" stroke="#1b2328" stroke-width="1.5"/>`+TT(215,33,T.toFixed(0)+" °C",{fs:20});
-    const nm=(x,b,lab,act)=>TT(x,520,lab,{fs:18,c:act?"#b35c00":"#1b2328"})+TT(x,541,(b.m+b.w).toFixed(0)+" mL",{fs:18,fw:500});
-    s+=nm(500,cur,"Beaker "+beaker,true)+nm(631,oth,"Beaker "+(3-beaker),false)+TT(14,520,"Flask:",{a:"start",fs:18})+TT(14,541,`${meth.toFixed(0)} mL methanol, ${wat.toFixed(0)} mL water`,{a:"start",fs:18,fw:600});
+    const nm=(x,b,lab,act)=>TT(x,580,lab,{fs:18,c:act?"#b35c00":"#1b2328"})+TT(x,601,(b.m+b.w).toFixed(0)+" mL",{fs:18,fw:500});
+    s+=nm(500,cur,"Beaker "+beaker,true)+nm(631,oth,"Beaker "+(3-beaker),false)+TT(14,580,"Flask:",{a:"start",fs:18})+TT(14,601,`${meth.toFixed(0)} mL methanol, ${wat.toFixed(0)} mL water`,{a:"start",fs:18,fw:600});
     sv.lastChild.innerHTML=s;
     /* particle view */
     let p=`<rect width="560" height="254" fill="#fff"/>${TT(140,20,"Particle view: inside the flask",{fs:16})}${TT(420,20,"Vapor in the condenser",{fs:16})}`;
