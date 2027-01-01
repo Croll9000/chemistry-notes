@@ -18109,11 +18109,24 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
   ];
 })();
 
-/* common96.js (Nov 27): "Key ideas" button on each section heading, next to the notebook icon.
+/* common96.js (Nov 27): "Key ideas" button for each section.
+   Where there is room beside the notes, it is a tab on their right edge that stays in view while the section scrolls (.kip-rail).
+   On a narrower screen the same button moves into the title band, with the same key and words.
    Replaces the "Show the key points" dropdown built by common71.js: the dropdown is hidden and its contents
    are shown in a side panel (wide screens) or a pop-up window (phones). Closed by default. */
 (function(){ const A=window.AS; if(!A) return;
-const ICON=`<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="2.2" cy="3.5" r="1.3" fill="currentColor"/><circle cx="2.2" cy="8" r="1.3" fill="currentColor"/><circle cx="2.2" cy="12.5" r="1.3" fill="currentColor"/><path d="M5.5 3.5h9M5.5 8h9M5.5 12.5h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+const ICON=`<svg viewBox="2 5 21 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="12" r="4.3"/><path d="M11.8 12H21v4M17 12v3.2"/></svg><span>Key ideas</span>`;
+const ROOM=78, spots=[];
+/* each tab has a rail as tall as its section, so the tab can stick to the screen and stop at the end of the section */
+function fit(){ const w=document.documentElement.clientWidth;
+  spots.forEach(({sec,tile,b,rail})=>{ const r=sec.getBoundingClientRect(), side=r.width>0&&w-r.right>=ROOM, home=side?rail:tile;
+    rail.hidden=!side; tile.classList.toggle("has-kip",!side);
+    if(b.parentNode!==home){ const f=document.activeElement===b; home.appendChild(b); if(f) b.focus({preventScroll:true}); }
+    if(!side) return; const o=rail.offsetParent||document.body, p=o.getBoundingClientRect();
+    rail.style.left=(r.right-p.left-o.clientLeft)+"px"; rail.style.top=(r.top-p.top-o.clientTop)+"px"; rail.style.height=r.height+"px";
+    b.style.marginTop=Math.max(0,Math.min(62,r.height-88))+"px"; }); }
+let due=0; const later=()=>{ if(!due) due=requestAnimationFrame(()=>{ due=0; fit(); }); };
+const seen=window.ResizeObserver?new ResizeObserver(later):null; window.addEventListener("resize",later);
 let panel=null, cur=null;
 function close(){ if(!panel||!cur) { if(panel) panel.classList.remove("on"); return; }
   const kb=cur.det.querySelector(".kp-body"); const body=panel.querySelector(".kip-body"); while(body.firstChild) kb.appendChild(body.firstChild);
@@ -18126,16 +18139,19 @@ function make(){ panel=A.h("aside",{class:"kip",role:"dialog","aria-label":"Key 
 function open(sec,det,btn){ if(cur&&cur.det===det){ close(); return; } close(); if(!panel) make();
   const t=sec.querySelector(".tile h2"); panel.querySelector(".kip-title").textContent=t?t.textContent.trim():"";
   const body=panel.querySelector(".kip-body"), kb=det.querySelector(".kp-body"); while(kb.firstChild) body.appendChild(kb.firstChild);
-  cur={det,btn}; btn.setAttribute("aria-expanded","true"); btn.classList.add("on");
+  cur={det,btn,sec}; btn.setAttribute("aria-expanded","true"); btn.classList.add("on");
   const narrow=window.innerWidth<820; document.body.classList.toggle("kip-modal",narrow);
   if(!narrow){ const r=sec.getBoundingClientRect(); panel.style.top=Math.max(12,Math.min(r.top,window.innerHeight-200))+"px"; } else panel.style.top="";
   panel.classList.add("on"); body.scrollTop=0; panel.querySelector(".kip-x").focus({preventScroll:true}); }
 function wire(){ A.$$("section.note").forEach(sec=>{ const det=sec.querySelector(".body > details.keypts"), tile=sec.querySelector(":scope > .tile");
-    if(!det||!tile||tile.querySelector(".kip-pin")) return; det.hidden=true; det.classList.add("kip-src");
+    if(!det||!tile||spots.some(x=>x.sec===sec)) return; det.hidden=true; det.classList.add("kip-src");
+    const kb=det.querySelector(".kp-body"); if(!kb||!kb.textContent.trim()&&!kb.querySelector("svg,img")) return; /* no key ideas were written for this section */
     const t=(tile.querySelector("h2")||{}).textContent||"";
-    const b=A.h("button",{class:"kip-pin",type:"button","aria-expanded":"false","aria-label":`Show the key ideas for “${t.trim()}”`,title:"Key ideas"},ICON);
-    b.addEventListener("click",e=>{ e.stopPropagation(); open(sec,det,b); }); tile.appendChild(b); tile.classList.add("has-kip"); }); }
-window.addEventListener("scroll",()=>{ if(cur&&panel&&!document.body.classList.contains("kip-modal")){ const sec=cur.btn.closest("section.note"); const r=sec.getBoundingClientRect();
+    const b=A.h("button",{class:"kip-pin",type:"button","aria-expanded":"false","aria-label":`Show the key ideas for “${t.trim()}”`,title:"See the main points of this section"},ICON);
+    b.addEventListener("click",e=>{ e.stopPropagation(); open(sec,det,b); }); tile.appendChild(b);
+    const rail=A.h("div",{class:"kip-rail"}); rail.hidden=true; if(sec.classList.contains("enr")) rail.classList.add("enr"); sec.after(rail); spots.push({sec,tile,b,rail}); if(seen) seen.observe(sec); });
+  if(seen&&spots.length) seen.observe(document.body); fit(); }
+window.addEventListener("scroll",()=>{ if(cur&&panel&&!document.body.classList.contains("kip-modal")){ const r=cur.sec.getBoundingClientRect();
   if(r.bottom<0||r.top>window.innerHeight) close(); else panel.style.top=Math.max(12,Math.min(r.top,window.innerHeight-200))+"px"; } },{passive:true});
 function go(){ wire(); setTimeout(wire,400); setTimeout(wire,1500); }
 if(document.readyState==="complete") go(); else window.addEventListener("load",go);
