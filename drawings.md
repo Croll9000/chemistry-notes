@@ -943,6 +943,7 @@ These also give `parts` (pieces that can move by themselves) and `pts` (named po
 - Emperor penguin, 1 meter tall: `penguin()`
 - Sunflower, 1 meter tall: `sunflower()`
 - Sunflower leaf, close up: `sunflowerLeaf()`
+- Post in water, from the side: `waterPost()`
 - Knife switch with its lever at any angle: `knifeSwitch({angle: 15})`
 
 ## Vehicles
