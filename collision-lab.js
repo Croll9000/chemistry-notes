@@ -5,7 +5,7 @@
 (function(){ "use strict"; const A=window.AS, V=A&&A.LV; if(!V||!A.PARTICLE||A.COLLAB) return;
 const {el}=V, P=A.PARTICLE, INK="#1b2328", FT="InterSupSub,Inter,Arial", EA=132, MAX=240, CO="CO", NO2="NO<sub>2</sub>", CO2="CO<sub>2</sub>";
 const EQ=`CO(g) + NO<sub>2</sub>(g) → CO<sub>2</sub>(g) + NO(g)`, NAME={C:"carbon",O:"oxygen",N:"nitrogen"};
-const tx=(x,y,s,z=16,w=600,a="middle",c=INK)=>`<text x="${x}" y="${y}" font-family="${FT}" font-size="${z}" font-weight="${w}" text-anchor="${a}" fill="${c}">${s}</text>`;
+const tx=(x,y,s,z=16,w=600,a="middle",c=INK)=>`<text x="${x}" y="${y}" font-family="${FT}" font-size="${z}" font-weight="${w}" text-anchor="${a}" fill="${c}">${A.numL(s,z)}</text>`;
 const rad=d=>d*Math.PI/180, mod=d=>((d%360)+360)%360, gap=(a,b)=>Math.abs(mod(a-b+180)-180);
 /* the ways that each molecule can face. CO: the direction of C. NO2: the direction of its first O atom (the bond angle is 134 degrees) */
 const PCO=[0,90,180,270], PNO=[180,46,293], face={co:p=>p===0?"C":p===180?"O":"side",no:p=>p===293?"N":"O"};

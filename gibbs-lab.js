@@ -3,7 +3,7 @@
    ΔH and ΔS are kept the same at every temperature. Gases: NIST Chemistry WebBook (Chase, 1998). Hydrogen peroxide: OpenStax Chemistry 2e, Appendix G. */
 (function(){ "use strict"; const A=window.AS, V=A&&A.LV, Q=A&&A.LABEQ; if(!V||!Q||A.GIBBSLAB) return;
 const {el}=V, INK="#1b2328", FT="InterSupSub,Inter,Arial", GO="#0a7d33", NO="#c40000";
-const tx=(x,y,s,z=16,w=600,a="middle",c=INK)=>`<text x="${x}" y="${y}" font-family="${FT}" font-size="${z}" font-weight="${w}" text-anchor="${a}" fill="${c}">${s}</text>`;
+const tx=(x,y,s,z=16,w=600,a="middle",c=INK)=>`<text x="${x}" y="${y}" font-family="${FT}" font-size="${z}" font-weight="${w}" text-anchor="${a}" fill="${c}">${A.numL(s,z)}</text>`;
 const num=(v,d)=>(v<0?"−":"+")+Math.abs(v).toFixed(d), clean=(v,d)=>{ const s=num(v,d); return /^[−+]0(\.0+)?$/.test(s)?s.slice(1):s; };
 /* H in kJ, S in J/K, d: decimal places of H, lo and hi: the ends of the thermometer, t: where it starts */
 const RX={ice:{q:"H<sub>2</sub>O(s) → H<sub>2</sub>O(ℓ)",H:6.01,S:22,Ss:"22.0",d:2,lo:200,hi:350,t:225},

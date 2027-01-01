@@ -10,7 +10,7 @@
    AS.ACID.ampho(host)    one particle as an acid in one reaction and as a base in another */
 (function(){ "use strict"; const A=window.AS, V=A&&A.LV, AC=A&&A.U13, AB=A&&A.U11; if(!V||A.ACID) return;
 const {el}=V, INK="#1b2328", BLUE="#2E75D6", RED="#c40000", GREEN="#00843c", small=()=>innerWidth<600;
-const T=(x,y,t,s=17,w=600,a="middle",c=INK)=>`<text x="${x}" y="${y}" font-family="InterSupSub,Inter,Arial" font-size="${s}" font-weight="${w}" text-anchor="${a}" fill="${c}">${t}</text>`;
+const T=(x,y,t,s=17,w=600,a="middle",c=INK)=>`<text x="${x}" y="${y}" font-family="InterSupSub,Inter,Arial" font-size="${s}" font-weight="${w}" text-anchor="${a}" fill="${c}">${A.numL(t,s)}</text>`;
 const f=s=>s.replace(/([A-Za-z)])(\d+)/g,"$1<sub>$2</sub>"), up=s=>`<sup>${s}</sup>`;
 const pick=(R,at,q,opts,ok)=>{ const b=el("div","",`<p class="g-ask">${q}</p>`), row=el("div","lv-row"); let done=false; const X=opts.map(([t,right,h])=>{ const x=el("button","lv-opt",t); x.type="button"; x.onclick=()=>{ if(done) return; X.forEach(y=>y.classList.remove("bad")); if(!right){ x.classList.add("bad"); return R.miss([h]); } done=true; x.classList.add("good"); X.forEach(y=>{ y.disabled=true; }); ok(b); }; row.append(x); return x; }); b.append(row); at.append(b); return b; };
 

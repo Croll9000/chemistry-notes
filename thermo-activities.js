@@ -5,7 +5,7 @@
    AS.THERMO.roll(host)      a mixture moves to the lowest point of its free energy curve, where ΔG is 0 */
 (function(){ "use strict"; const A=window.AS, V=A&&A.LV, TH=A&&A.TH; if(!V||!TH||A.THERMO) return;
 const {el,val}=V, INK="#1b2328", BLUE="#2E75D6", RED="#c40000";
-const T=(x,y,t,s=17,w=600,a="middle",c=INK)=>`<text x="${x}" y="${y}" font-family="InterSupSub,Inter,Arial" font-size="${s}" font-weight="${w}" text-anchor="${a}" fill="${c}">${t}</text>`;
+const T=(x,y,t,s=17,w=600,a="middle",c=INK)=>`<text x="${x}" y="${y}" font-family="InterSupSub,Inter,Arial" font-size="${s}" font-weight="${w}" text-anchor="${a}" fill="${c}">${A.numL(t,s)}</text>`;
 /* one question with buttons, inside a round */
 const pick=(R,at,q,opts,ok,cls="lv-row")=>{ const b=el("div","",`<p class="g-ask">${q}</p>`), row=el("div",cls); let done=false; const X=opts.map(([t,right,h])=>{ const x=el("button","lv-opt",t); x.type="button"; x.onclick=()=>{ if(done) return; X.forEach(y=>y.classList.remove("bad")); if(!right){ x.classList.add("bad"); return R.miss([h]); } done=true; x.classList.add("good"); X.forEach(y=>{ y.disabled=true; }); ok(); }; row.append(x); return x; }); b.append(row); at.append(b); return b; };
 

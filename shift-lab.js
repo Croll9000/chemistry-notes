@@ -6,7 +6,7 @@
 (function(){ "use strict"; const A=window.AS, V=A&&A.LV, Q=A&&A.LABEQ; if(!V||!Q||!A.molSVG||A.SHIFTLAB) return;
 const {el}=V, INK="#1b2328", FT="InterSupSub,Inter,Arial", NO2="NO<sub>2</sub>", N2O4="N<sub>2</sub>O<sub>4</sub>", CN="#A8541A", CD="#7030A0", FW="#005EA3", RV="#C40000";
 const EQN=`2NO<sub>2</sub>(g) ⇌ N<sub>2</sub>O<sub>4</sub>(g) + heat`;
-const tx=(x,y,s,z=16,w=600,a="middle",c=INK)=>`<text x="${x}" y="${y}" font-family="${FT}" font-size="${z}" font-weight="${w}" text-anchor="${a}" fill="${c}">${s}</text>`;
+const tx=(x,y,s,z=16,w=600,a="middle",c=INK)=>`<text x="${x}" y="${y}" font-family="${FT}" font-size="${z}" font-weight="${w}" text-anchor="${a}" fill="${c}">${A.numL(s,z)}</text>`;
 const Kc=t=>{ const T=t+273.15, dH=9080-2*33100, dS=304.38-2*240.04; return Math.exp(-(dH-T*dS)/(8.314*T))*.083145*T; };
 const KF=25, AMT=.01, TW={0:"0 °C",25:"25 °C",80:"80 °C"}, sf=x=>x<.0001?"0":x.toFixed(4);
 /* moles of NO2 at equilibrium */

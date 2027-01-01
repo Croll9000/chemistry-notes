@@ -6,7 +6,7 @@
 (function(){ "use strict"; const A=window.AS, V=A&&A.LV; if(!V||A.PROTONS) return;
 const {el}=V, INK="#1b2328", FT="InterSupSub,Inter,Arial";
 const f=s=>s.replace(/([A-Za-z)])(\d+)/g,"$1<sub>$2</sub>"), ch=(n,c)=>f(n)+(c?`<sup>${Math.abs(c)>1?Math.abs(c):""}${c>0?"+":"−"}</sup>`:""), SUB="₀₁₂₃₄₅₆₇₈₉", pl=(n,c)=>n.replace(/([A-Za-z)])(\d+)/g,(_,a,d)=>a+SUB[d])+(c?(Math.abs(c)>1?"²":"")+(c>0?"⁺":"⁻"):"");
-const T=(x,y,s,z=20,w=700,c=INK)=>`<text x="${x}" y="${y}" font-family="${FT}" font-size="${z}" font-weight="${w}" text-anchor="middle" fill="${c}" style="pointer-events:none">${s}</text>`;
+const T=(x,y,s,z=20,w=700,c=INK)=>`<text x="${x}" y="${y}" font-family="${FT}" font-size="${z}" font-weight="${w}" text-anchor="middle" fill="${c}" style="pointer-events:none">${A.numL(s,z)}</text>`;
 /* the atoms that stay, the bonds between them, and the places for an H: [x, y, the atom it is bonded to]. on: the places that are full at the start. forms: number of H atoms → [formula, charge] */
 const O2=[[-29,29],[29,29]];
 const P={water:{a:[["O",0,0]],b:[],h:[[-27,20,0],[27,20,0],[0,-34,0]],on:[0,1],forms:{1:["OH",-1],2:["H2O",0],3:["H3O",1]}},

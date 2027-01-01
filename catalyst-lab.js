@@ -3,7 +3,7 @@
    Activation energies in kJ/mol: none 75, iodide 56, platinum 49 (Purdue University), catalase 18 (Royal Society of Chemistry). The activation energies are drawn to scale. The drop to the products is not. */
 (function(){ "use strict"; const A=window.AS, V=A&&A.LV; if(!V||!A.PARTICLE||A.CATLAB) return;
 const {el}=V, P=A.PARTICLE, INK="#1b2328", FT="InterSupSub,Inter,Arial";
-const tx=(x,y,s,z=16,w=600,a="middle",c=INK)=>`<text x="${x}" y="${y}" font-family="${FT}" font-size="${z}" font-weight="${w}" text-anchor="${a}" fill="${c}">${s}</text>`;
+const tx=(x,y,s,z=16,w=600,a="middle",c=INK)=>`<text x="${x}" y="${y}" font-family="${FT}" font-size="${z}" font-weight="${w}" text-anchor="${a}" fill="${c}">${A.numL(s,z)}</text>`;
 
 /* ---------- the energy hill ---------- */
 const CAT={none:["No catalyst",75],I:["Iodide ions, I<sup>−</sup>",56],Pt:["Platinum, Pt",49],cat:["Catalase",18]}, HEAT=98;

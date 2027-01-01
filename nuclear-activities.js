@@ -10,7 +10,7 @@
    AS.NUCLEAR.jobs(host)     choose a radioisotope for a job */
 (function(){ "use strict"; const A=window.AS, V=A&&A.LV, N=A&&A.NUC; if(!V||!N||A.NUCLEAR) return;
 const {el}=V, INK="#1b2328", RED="#c40000", GREEN="#00843c", BLUE="#2E75D6", PURPLE="#7030A0", cap=s=>s[0].toUpperCase()+s.slice(1), nm=(a,z)=>N.NAME[z]+"-"+a;
-const T=(x,y,t,s=17,w=600,a="middle",c=INK)=>`<text x="${x}" y="${y}" font-family="InterSupSub,Inter,Arial" font-size="${s}" font-weight="${w}" text-anchor="${a}" fill="${c}">${t}</text>`;
+const T=(x,y,t,s=17,w=600,a="middle",c=INK)=>`<text x="${x}" y="${y}" font-family="InterSupSub,Inter,Arial" font-size="${s}" font-weight="${w}" text-anchor="${a}" fill="${c}">${A.numL(t,s)}</text>`;
 const pick=(R,at,q,opts,ok)=>{ const b=el("div","",`<p class="g-ask">${nw(q)}</p>`), row=el("div","lv-row"); let done=false; const X=opts.map(([t,right,h])=>{ const x=el("button","lv-opt",t); x.type="button"; x.onclick=()=>{ if(done) return; X.forEach(y=>y.classList.remove("bad")); if(!right){ x.classList.add("bad"); return R.miss([h]); } done=true; x.classList.add("good"); X.forEach(y=>{ y.disabled=true; }); ok(b); }; row.append(x); return x; }); b.append(row); at.append(b); return b; };
 
 /* ---------- symbols that students write ---------- */

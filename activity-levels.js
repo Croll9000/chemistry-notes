@@ -26,6 +26,8 @@
    LV.redraw(host, fix)                             runs fix(host) now, and again each time something in the host is drawn
    LV.sf(x, n)                                      x with n significant figures, never in e-notation */
 (function(){ "use strict"; const A=window.AS; if(!A||A.LV) return;
+/* a value with its unit in a picture label goes in the math font. A bare number is a mark on a scale or an axis, and stays as it is */
+A.numL=(t,z)=>A.numStr&&!/^[−+-]?[\d.,]+$/.test(t)?A.numStr(t,z):t;
 const el=(t,c,h)=>{ const e=document.createElement(t); if(c) e.className=c; if(h!=null) e.innerHTML=h; return e; };
 const shell=(host,L,o={})=>{ const bar=el("div","lv-bar"), panes=L.map(()=>el("div","lv-p")), made=[]; let at=-1; bar.style.setProperty("--n",L.length); bar.setAttribute("role","group"); bar.setAttribute("aria-label","Level");
   const btns=L.map(([n],i)=>{ const b=el("button","",`<small>${o.tabs?"":`Level ${i+1}${o.lab&&i?", optional":""}`}</small>${n}`); b.type="button"; b.onclick=()=>go(i); bar.append(b); return b; }); host.innerHTML=""; host.append(bar,...panes);
@@ -33,7 +35,7 @@ const shell=(host,L,o={})=>{ const bar=el("div","lv-bar"), panes=L.map(()=>el("d
   function go(i,look){ if(i===at||!L[i]) return; at=i; btns.forEach((b,k)=>b.setAttribute("aria-pressed",String(k===i))); panes.forEach((p,k)=>{ p.hidden=k!==i; }); if(!made[i]){ made[i]=1; L[i][1](panes[i],api); } dispatchEvent(new Event("resize")); if(look) bar.scrollIntoView({behavior:"smooth",block:"center"}); }
   go(0); return api; };
 const rounds=(pane,o)=>{ const g=A.Game(pane,{how:o.how,score:false}), nav=el("div","lv-nav"), boxes=[], state=[]; let at=-1;
-  const B=[...Array(o.n)].map((_,i)=>{ const b=el("button","",String(i+1)); b.type="button"; b.setAttribute("aria-label","Question "+(i+1)); b.onclick=()=>show(i); nav.append(b); return b; }); if(o.n>1) g.stage.append(nav);
+  const B=[...Array(o.n)].map((_,i)=>{ const b=el("button","",String(i+1)); b.type="button"; b.setAttribute("aria-label","Question "+(i+1)); b.onclick=()=>show(i); nav.append(b); return b; }); nav.setAttribute("data-nonum",""); if(o.n>1) g.stage.append(nav);
   const say=i=>{ const s=state[i]; g.msg(s.m||"",s.k||""); };
   function show(i){ at=i; B.forEach((b,k)=>{ b.classList.toggle("on",k===i); b.setAttribute("aria-current",String(k===i)); }); boxes.forEach((b,k)=>{ if(b) b.hidden=k!==i; });
     if(!boxes[i]){ const box=boxes[i]=el("div"), foot=el("div","lv-foot"), st=el("div"); box.append(st,foot); g.stage.append(box); state[i]={tries:0}; const s=state[i];
@@ -99,7 +101,7 @@ const noteBox='<div class="status g-msg fbk-bar lv-note" role="status" hidden></
 const note=(box,R)=>(t,k)=>{ const n=box.querySelector(".lv-note"); R.msg(""); n.hidden=!t; n.className="status g-msg fbk-bar lv-note "+(k||""); n.innerHTML=t||""; };
 /* ---------- shared by the labs ---------- */
 const INK="#1b2328", FT="InterSupSub,Inter,Arial";
-const tx=(x,y,s,z=16,w=600,a="middle",c=INK)=>`<text x="${x}" y="${y}" font-family="${FT}" font-size="${z}" font-weight="${w}" text-anchor="${a}" fill="${c}">${s}</text>`;
+const tx=(x,y,s,z=16,w=600,a="middle",c=INK)=>`<text x="${x}" y="${y}" font-family="${FT}" font-size="${z}" font-weight="${w}" text-anchor="${a}" fill="${c}">${A.numL(s,z)}</text>`;
 /* a graph against time. S = [[color, name, index in hist]], f(v) writes a number on the axis */
 const plot=({x,y,w,h},hist,marks,S,yl,ticks,f,T0=16)=>{ const T=Math.max(T0,hist[hist.length-1][0]+.4), ym=ticks[ticks.length-1], X=t=>x+t/T*w, Y=v=>y+h-Math.min(v,ym)/ym*h, st=Math.max(1,Math.floor(hist.length/260)), ln=i=>hist.filter((q,k)=>k%st===0||k===hist.length-1||q.cut).map((q,k)=>(k?"L":"M")+X(q[0]).toFixed(1)+" "+Y(q[i]).toFixed(1)).join("");
   return ticks.map(v=>`<path d="M${x} ${Y(v)}h${w}" stroke="#dfe6ea"/>${tx(x-7,Y(v)+5,f(v),14,400,"end","#4a5257")}`).join("")+marks.map(t=>`<path d="M${X(t)} ${y}v${h}" stroke="#7d8a92" stroke-width="1.5" stroke-dasharray="4 4"/>`).join("")+S.map(([c,,i])=>`<path d="${ln(i)}" fill="none" stroke="${c}" stroke-width="3"/>`).join("")+`<path d="M${x} ${y}v${h}h${w}" fill="none" stroke="${INK}" stroke-width="2"/>${tx(x+w/2,y+h+22,"Time",16)}<text transform="translate(${x-44} ${y+h/2}) rotate(-90)" font-family="${FT}" font-size="16" font-weight="600" text-anchor="middle" fill="${INK}">${yl}</text>`+S.map(([c,n],k)=>`<path d="M${x+w*(.08+k*.46)} ${y-14}h22" stroke="${c}" stroke-width="4"/>${tx(x+w*(.08+k*.46)+28,y-8,n,16,600,"start",c)}`).join(""); };

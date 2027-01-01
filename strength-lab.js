@@ -7,7 +7,7 @@
    pH values: calculated for 0.10 M and 25 °C from Ka and Kb in OpenStax Chemistry 2e, Appendixes H and I. */
 (function(){ "use strict"; const A=window.AS, V=A&&A.LV, P=A&&A.PARTICLE, Q=A&&A.LABEQ; if(!V||!P||!Q||A.STRENGTHLAB) return;
 const {el}=V, INK="#1b2328", FT="InterSupSub,Inter,Arial", f=s=>s.replace(/([A-Za-z)])(\d+)/g,"$1<sub>$2</sub>");
-const T=(x,y,s,z=20,w=600,a="middle")=>`<text x="${x}" y="${y}" font-family="${FT}" font-size="${z}" font-weight="${w}" text-anchor="${a}" fill="${INK}">${s}</text>`, at=(x,y,k,s,r=0)=>`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k}) rotate(${r})">${s}</g>`;
+const T=(x,y,s,z=20,w=600,a="middle")=>`<text x="${x}" y="${y}" font-family="${FT}" font-size="${z}" font-weight="${w}" text-anchor="${a}" fill="${INK}">${A.numL(s,z)}</text>`, at=(x,y,k,s,r=0)=>`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k}) rotate(${r})">${s}</g>`;
 /* ph at 0.10 M, s: strong, c and a: the ions, k: the kind */
 const S={HCl:{n:"HCl",ph:1.0,s:1,c:"H3O",a:"Cl",k:"sa"},HNO3:{n:"HNO3",ph:1.0,s:1,c:"H3O",a:"NO3",k:"sa"},HBr:{n:"HBr",ph:1.0,s:1,c:"H3O",a:"Br",k:"sa"},HF:{n:"HF",ph:2.1,c:"H3O",a:"F",k:"wa"},HAc:{n:"CH3COOH",ph:2.9,c:"H3O",a:"CH3COO",k:"wa"},NaOH:{n:"NaOH",ph:13.0,s:1,c:"Na",a:"OH",k:"sb"},NH3:{n:"NH3",ph:11.1,c:"NH4",a:"OH",k:"wb"}};
 const KIND={sa:"strong acid",wa:"weak acid",sb:"strong base",wb:"weak base"}, TOOL={c:["Conductivity tester"],p:["pH meter"],m:["Magnifier"]};

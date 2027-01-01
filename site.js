@@ -13928,11 +13928,12 @@ const NU=(()=>{
  const word="(?:kilo|centi|milli|micro|nano|deci|mega)?(?:meters?|metres?|grams?|liters?|joules?|moles?|pascals?|seconds?)|kelvins?|degrees?|celsius|feet|foot|inch(?:es)?|ounces?|pounds?|tons?|gallons?|miles?|calories|minutes?|hours?|years?|percent|yards?|days?|atmospheres?|torr";
  const isWord=new RegExp(`^(?:${sp}|-)(?:${word})(?![a-z])`,"i");
  const link=/^(?:and|or|to|is|are|was|were|by|has|have|had|rounds?|stays?|gives?|in|with|than|as|since|because|means?|equals?|becomes?|instead|from|at|on|but|for|when|so|then|which|that|goes|marks?|lines?|comes?|must|would|could|can|cannot|will|does|do|has|itself|too|inside|under|above|below|before|after|beside|through|has|it|we|you|the|an?|if|while|though|even|also|not|only|times|here|there|now|up|down|makes?|tells?|keeps?|moves?|shows?|needs?|counts?|×|→|=)(?![a-z])/i;
- const name=/(?:figures?|steps?|parts?|questions?|examples?|ex\.?|groups?|periods?|levels?|trials?|units?|sections?|rows?|tables?|students?|pages?|labs?|labels?|problems?|samples?|lessons?|version|choice|streak|correct|no\.|january|february|march|april|may|june|july|august|september|october|november|december|STS)[ \u00a0]$/i;
+ const name=/(?:figures?|steps?|parts?|questions?|examples?|ex\.?|groups?|periods?|levels?|trials?|units?|sections?|rows?|tables?|students?|pages?|labs?|labels?|problems?|samples?|lessons?|version|choice|experiments?|runs?|containers?|flasks?|beakers?|streak|correct|no\.|january|february|march|april|may|june|july|august|september|october|november|december|STS)[ \u00a0]$/i;
  const val=(s,x)=>{ const t=x[0], a=x.index, after=s.slice(a+t.length), before=s.slice(0,a);
   if(/^(1[5-9]|20)\d\ds$/.test(x[0])) return false; // 1790s
   if(/notation takes $/.test(before)) return false; // a count of digits
   if(x[2]||isWord.test(after)) return true;
+  if(/^[A-Za-z]/.test(after)||/^[+−-](?![ \u00a0]?[\d(])/.test(after)) return false; // the 2 of 2HCl, and the 2 of a 2+ charge
   if(/[.,%…]\d?|[−+]|×|[⁻⁰¹²³⁴-⁹]/.test(t)||t.includes(SUP)) return true;
   if(name.test(before)||/^[A-Za-z’']/.test(after)||/^-[A-Za-z]/.test(after)||/^:\d/.test(after)||/\d:$/.test(before)) return false;
   if(/^(1[5-9]|20)\d\d$/.test(t)) return false;
@@ -13947,7 +13948,7 @@ const NU=(()=>{
    if(!join&&!(val(s,x)||/^\/[(\d]/.test(s.slice(x.index+x[0].length)))) continue; const z=x.index+x[0].length; if(join) l[1]=z; else H.push([x.index,z]); }
   H.forEach(h=>{ const t=s.slice(h[0],h[1]), o=(t.match(/\(/g)||[]).length-(t.match(/\)/g)||[]).length; if(o===1&&s[h[1]]===")") h[1]++; }); return H; };
  return {find,SKN,block}; })();
-function nums(root){ const host=root.closest("[data-nums]")||root.querySelector("[data-nums]"); if(!host) return; const top=host.contains(root)?root:host;
+function nums(root){ if(!root.closest("[data-nums]")){ root.querySelectorAll("[data-nums]").forEach(e=>{ if(!e.parentElement.closest("[data-nums]")) nums(e); }); return; } const top=root;
   const G=new Map(), w=document.createTreeWalker(top,5); let t, br=false;
   while(t=w.nextNode()){ if(t.nodeType===1){ if(/^(BR|IMG|INPUT|SELECT|TEXTAREA|svg)$/i.test(t.tagName)) br=true; continue; } if(!t.data) continue; const e=t.parentElement; if(!e||e.closest("svg,script,style")) continue; const b=NU.block(t); if(!G.has(b)) G.set(b,[]); G.get(b).push(br?[t]:t); br=false; }
   G.forEach((L,b)=>{ if(!L.some(n=>/\d/.test((n[0]||n).data))) return; let s=""; const M=[];
