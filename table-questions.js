@@ -22,5 +22,5 @@ AS.DATA.Q=[
  {type:"data",more:true,ask:"Measure the mass of different volumes of water in a graduated cylinder. Type your own measurements, then find the density of water in each trial.",caption:"Your measurements",
   cols:[{t:"Volume of water (mL)",range:[1,1000]},{t:"Mass of empty cylinder (g)",range:[1,1000]},{t:"Mass of cylinder and water (g)",range:[1,2500]},{t:"Mass of water (g)",f:"C-B",miss:"Subtract the mass of the empty cylinder."},{t:"Density (g/mL)",f:"D/A",miss:"Density is mass divided by volume."}],
   rows:[["[?10.0]","[?45.20]","[?55.17]","[=]","[=]"],["[?20.0]","[?45.20]","[?65.19]","[=]","[=]"],["[?30.0]","[?45.20]","[?75.12]","[=]","[=]"]],graph:{x:"A",y:"D",points:"auto",fit:"auto",kind:"line"},good:"Your calculations match your measurements. The slope of the best-fit line is also the density of water."}];
-AS.DATA.FREE={type:"data",free:true,ask:"Make your own table. Choose two columns to graph."};
+AS.DATA.FREE={type:"data",free:true,ask:"Make your own table. It can do math, and two of its columns can be graphed."};
 })();
